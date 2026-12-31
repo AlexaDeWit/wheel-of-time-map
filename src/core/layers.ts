@@ -11,4 +11,5 @@ import vegetation from '../layers/vegetation';
 import water from '../layers/water';
 
 export { terrain };
-export const layers: Layer[] = [sky, terrain, water, roads, vegetation, settlements, landmarks, labels, ui];
+// Sky comes after landmarks because smoke rises from where they stand this frame.
+export const layers: Layer[] = [terrain, water, roads, vegetation, settlements, landmarks, sky, labels, ui];
