@@ -127,7 +127,8 @@ export interface Flight {
   readonly pos: XY;
   /** Camera height above sea level in scene units, so ground at exaggeration e sits at elevFt / 6000 * e. */
   readonly altitudeMiles: number; readonly headingDeg: number;
-  flyTo(p: XY, opts?: { altitudeMiles?: number; seconds?: number }): Promise<void>;
+  /** look: end with p in the middle of the screen, not straight below. Heading is kept. */
+  flyTo(p: XY, opts?: { altitudeMiles?: number; seconds?: number; look?: boolean }): Promise<void>;
   enabled: boolean;                     // panels switch it off while open
 }
 export interface Quality {
