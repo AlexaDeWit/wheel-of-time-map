@@ -4,6 +4,8 @@ The map is at https://alexadewit.github.io/wheel-of-time-map/. The site is publi
 
 `.github/workflows/publish.yml` runs every night and on demand. It publishes the newest commit on `main` whose checks passed, and does nothing if that commit is live already. It tags `release-N` last, after flying over the live map, so a tag means that release was seen working. A red run may have changed the live map: look at which step failed.
 
+**"What's new" notes.** In `improved`, `release` can be any number: publishing gives each note the release it first appears in, by comparing with the live map. Changing a note's text makes it new again.
+
 **Try it here.** `npm run release -- --release 1` stages in `out/release/site`. Add `--world test-world` before a real world is baked. It builds, joins tiles into packs, runs the public check and flies over the exact files on a phone and a desktop screen. Screenshots are in `out/flight`.
 
 **Publish now.** Start the `publish` workflow by hand on `main`.
