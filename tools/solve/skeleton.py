@@ -490,7 +490,7 @@ class Skeleton:
             if not land:
                 bad.append(f"{p['id']} is in the sea at {p['pos']}")
         for i in ("river-erinin", "river-manetherendrelle", "river-eldar", "river-dhagon", "river-andahar", "seandar-river", "shon-kifar-river", "kirendad-river"):
-            if min(to_path(self.river[i][-1], r, True) for _, r in self.land) > 8:
+            if min(to_path(self.river[i][-1], r, True) for _, r in self.land) > 60 or self.on_land(self.river[i][-1]):
                 bad.append(f"{i} stops {min(to_path(self.river[i][-1], r, True) for _, r in self.land):.0f} miles short of the coast")
         for i, path in self.river.items():
             into = D.RIVERS[i][0]

@@ -208,9 +208,9 @@ RIVERS = {
     "river-sharia": ("river-eldar", [[-1360, -1225, .02], [-1330, -1330, .05], [-1220, -1345, .08], [-1120, -1395, .12], P("cormaed", .8, 0, .15)]),
     "river-gaean": ("river-sharia", [[-1262, -1235, .01], P("bellon", .3, 0, .02), [-1220, -1345, .03]]),
     "river-shal": ("river-manetherendrelle", [[-385, -1545, .02], [-415, -1605, .05], [-450, -1640, .08]]),
-    "seandar-river": (None, [[-12818, -350, .05], [-12820, -850, .2], P("seandar", 1, 0, .4), [-13220, -1610, .5], [-13310, -1460, .6], [-13480, -1430, .7]]),
+    "seandar-river": (None, [[-12818, -350, .05], [-12820, -850, .2], P("seandar", 1, 0, .4), [-13220, -1610, .5], [-13310, -1460, .6], [-13525, -1412, .7]]),
     "shon-kifar-river": (None, [[-13970, -3900, .05], [-13470, -4050, .2], [-12920, -3850, .4], [-12300, -3450, .5], P("shon-kifar", -2, -2, .6), P("shon-kifar", 5, -5, .7)]),
-    "kirendad-river": (None, [[-14050, -3750, .05], [-13990, -3450, .2], P("kirendad", 1, 0, .4), [-13982, -2766, .5]]),
+    "kirendad-river": (None, [[-14050, -3750, .05], [-13990, -3450, .2], P("kirendad", 1, 0, .4), [-14020, -2745, .5]]),
 }
 LAKES = {"lake-somal": (P("katar", -18, 12), 9, 6, 30), "seanchan-central-lake": (P("seanchan-central-lake"), 150, 80, 20), "seanchan-western-lake": (P("seanchan-western-lake"), 110, 70, 70)}
 THOUSAND_LAKES = (P("seven-towers", -18, 32), 42, 16)     # centre, spread, how many
