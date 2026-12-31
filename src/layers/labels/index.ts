@@ -118,7 +118,7 @@ function hidden(it: Item): boolean {
 function measure(it: Item) {
   const font = getComputedStyle(document.documentElement).getPropertyValue('--label-font') || 'sans-serif';
   pen.font = `600 ${it.fontPx}px ${font}`;
-  const land = it.of.kind === 'region' && !isWater(it.of.data.type); // these may be set in capitals
+  const land = it.of.kind === 'region' && !isWater(it.of.data.type); // drawn in capitals
   it.width = pen.measureText(land ? it.text.toUpperCase() : it.text).width + it.text.length * it.spacing * it.fontPx;
 }
 
