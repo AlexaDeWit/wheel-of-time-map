@@ -193,7 +193,8 @@ for (let i = 0, k = 0; k < 60; i++) { // a spiral over the continent
   k++;
 }
 const line = (id, type, pts, width, importance = 2) => ({
-  id: `test-${id}`, name: `Test ${id}`, type, importance, confidence: 'medium',
+  id: `test-${id}`, name: `Test ${id}`, type, importance, confidence: 'medium', // no sources, as real data may have none
+
   points: pts.map(([x, y]) => [round(x), round(y), Math.round(Math.max(0, height(x, y))), width]),
 });
 const along = (a, b, n = 60) => Array.from({ length: n + 1 }, (_, i) => [mix(a[0], b[0], i / n), mix(a[1], b[1], i / n) + 6 * Math.sin((i / n) * 9) * Math.sin((i / n) * Math.PI)]);
@@ -209,7 +210,7 @@ const coast = Array.from({ length: 721 }, (_, i) => {
 });
 const capital = places[0].pos;
 const lines = [
-  { id: 'test-river', name: 'Test River', type: 'river', importance: 1, confidence: 'high', points: river.map(([x, y, h, w]) => [round(x), round(y), Math.round(h), round(w)]) },
+  { id: 'test-river', name: 'Test River', type: 'river', importance: 1, confidence: 'high', look: 'An invented river for testing.', stated: true, src, points: river.map(([x, y, h, w]) => [round(x), round(y), Math.round(h), round(w)]) },
   line('coast', 'coast', coast, 0, 1),
   line('road-east', 'road', along(capital, [330, 90]), 0.01),
   line('road-west', 'road', along([-300, 40], capital), 0.01, 3),
@@ -219,7 +220,7 @@ const lines = [
 ];
 const region = (id, name, type, x, y, r, importance = 2) => ({
   id: `test-${id}`, name, type, importance, rings: [ring(x, y, r)], labelAt: [x, y], labelAngleDeg: 0,
-  look: `An invented ${type} for testing.`, confidence: 'medium', src,
+  look: `An invented ${type} for testing.`, confidence: 'medium', stated: type !== 'swamp', src,
 });
 const regions = [
   region('land', 'The Land of Testing', 'nation', 0, 0, 430, 1), region('continent', 'Testing', 'continent', 0, 0, 640, 1),

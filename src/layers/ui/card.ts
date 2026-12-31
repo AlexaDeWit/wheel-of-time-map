@@ -1,7 +1,7 @@
 // The card for one place, region or river. Each kind of detail has its own heading and its own edge.
 import type { Basis, Ctx, Fill, Source } from '../../contracts';
 import { h } from './dom';
-import { basisOf, cite, evidence, HEADINGS, positionNote, webLink } from './facts';
+import { basisOf, cite, evidence, HEADINGS, positionNote, readThrough, webLink } from './facts';
 import { capital, subtitle, type Feature } from './feature';
 import { goTo } from './goto';
 import { newsOf } from './news';
@@ -28,7 +28,7 @@ const fillList = (fills: Fill[]) => h('ul', {}, ...fills.map((f) => h('li', {}, 
 
 export function drawCard(ctx: Ctx, f: Feature, close: () => void): HTMLElement[] {
   const place = f.kind === 'place' ? f.data : null, basis = basisOf(f);
-  const src = f.kind === 'line' ? [] : f.data.src, look = f.kind === 'line' ? '' : f.data.look;
+  const src = f.data.src ?? [], look = f.data.look ?? '', second = readThrough(src);
   const fills = place?.fills ?? [], history = fills.filter((x) => x.basis === 'history'), guesses = fills.filter((x) => x.basis === 'guess');
   const state = place && !['inhabited', 'unknown'].includes(place.status) ? place.status : '';
   const news = place ? newsOf(ctx.world).filter((n) => n.targets.some((t) => t.placeId === place.id)) : [];
@@ -43,7 +43,7 @@ export function drawCard(ctx: Ctx, f: Feature, close: () => void): HTMLElement[]
         look ? h('p', {}, look) : h('p', { class: 'quiet' }, 'No description found yet.'),
         place && place.terrain ? h('p', {}, /[.!?]$/.test(place.terrain) ? capital(place.terrain) : `${capital(place.terrain)}.`) : null,
         h('p', { class: 'quiet' }, evidence(f.data.confidence, basis)),
-        src.some((s) => s.via) && h('p', { class: 'quiet' }, 'We read this through reference sites and notes, not in the novels themselves.'),
+        second && h('p', { class: 'quiet' }, second),
         sources(src)),
       history.length > 0 && block('history', HEADINGS.history,
         h('p', { class: 'quiet' }, 'The books don\u2019t say this. We made it up to fit, using real places as a model.'), fillList(history)),
