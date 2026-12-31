@@ -141,7 +141,7 @@ Alexandra asked on 31 Dec 2026 for threads to build autonomously and not rely on
 - **CI stands in for the human reviewer.** It runs `npm run check`, type check, unit tests, build, and the scripted flight. Red CI is never merged, and a check is never loosened in the same pull request as the work it blocks.
 - **Conflicts:** update from `main` and rerun the checks. If two threads need the same shared file, the foundation or integration owner makes that change alone, first.
 - **Rollback:** each release is a tag plus its baked files. A bad release is republished from the previous tag, then the offending commit is reverted on `main`. No history rewriting on `main`.
-- **Watchdog:** each cycle starts by loading the live map and running the scripted flight on it. A broken live map outranks all other work.
+- **Watchdog:** each cycle starts by comparing the live map with its manifest and flying over the same files (`RELEASE.md`). A broken live map outranks all other work.
 - **Two strikes:** a target that fails its checks in two cycles is parked with a note in `STATUS.json`, and the next one is picked. No endless retries.
 - **Stay quiet.** Improvements appear in the map's "what's new since your last visit" panel. Write to Alexandra only when something needs them: spending, sharing the map outside, changing hosting, changing the chosen style, or a problem that stops all cycles.
 
@@ -173,10 +173,12 @@ Areas sharing an edge are not worked at the same time, nor is an area together w
 Then someone who did not build it reads the area's facts against the map: right side of the river, right direction, right look, nothing from the TV series. They also ask whether the place makes sense as somewhere people live, and whether any fill contradicts the books or poses as a book fact.
 
 **5 Publish.** Only R publishes, one release at a time, from `main`:
-- take `main` after the area's pull request has merged, bake only changed tiles, raise `release`
-- publish first to a separate preview map, run the scripted flight there
-- publish the same files to the live map, always the same link
+- take `main` after the area's pull request has merged, bake only changed tiles
+- stage the release, fly over the exact files under the published page's rules, and publish them to the live map, always the same link
+- compare what is served with what was staged, byte for byte
 - tag the commit `release-N` and add a line to "what's new"
+
+The steps are in `RELEASE.md`. There is no separate preview map: the live page is private, so a scripted browser can't open it or a preview, and the staged flight plus the byte comparison covers the same ground.
 
 If the live map fails its check after publishing, republish the previous tag at once and fix on the branch. A failed area never blocks the others.
 
@@ -188,7 +190,7 @@ Later research will show some place is wrong. A move is its own cycle: re-solve 
 
 ### Limits
 
-Track total published size and file count in each release note. One publish call takes 256 files and 64 MB, so larger releases go in several calls: tiles first, then `world.json`, which is what makes them visible, and removals last. No total limit is documented that we found. If one appears, hold detail in packs per area or move hosting, which needs Alexandra's decision.
+Track total published size and file count in each release note. One publish call takes 256 files and 64 MB, so tiles are joined into packs and larger releases go in several calls: packs first, then `world.json`, which is what makes them visible, and removals last. No total limit is documented that we found. If one appears, hold detail in packs per area or move hosting, which needs Alexandra's decision.
 
 ## Commits
 
