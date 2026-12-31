@@ -140,8 +140,8 @@ Alexandra asked on 31 Dec 2026 for threads to build autonomously and not rely on
 - **Pull requests are the lock and the log.** Branch from `main`, open a draft, and mark it ready when done. The thread that did the work merges it (squash) once CI is green and a fresh reader who did not write it has passed it. No review is requested from Alexandra.
 - **CI stands in for the human reviewer.** It runs `npm run check`, type check, unit tests, build, and the scripted flight. Red CI is never merged, and a check is never loosened in the same pull request as the work it blocks.
 - **Conflicts:** update from `main` and rerun the checks. If two threads need the same shared file, the foundation or integration owner makes that change alone, first.
-- **Rollback:** each release is a tag plus its baked files. A bad release is republished from the previous tag, then the offending commit is reverted on `main`. No history rewriting on `main`.
-- **Watchdog:** each cycle starts by comparing the live map with its manifest and flying over the same files (`RELEASE.md`). A broken live map outranks all other work.
+- **Rollback:** each release is a tag. Revert the offending commit on `main`, and publish the last good tag at once (`RELEASE.md`). No history rewriting on `main`.
+- **Watchdog:** each cycle starts by checking that the last publish run was green (`RELEASE.md`). It flies over the live map itself. A broken live map outranks all other work.
 - **Two strikes:** a target that fails its checks in two cycles is parked with a note in `STATUS.json`, and the next one is picked. No endless retries.
 - **Stay quiet.** Improvements appear in the map's "what's new since your last visit" panel. Write to Alexandra only when something needs them: spending, sharing the map outside, changing hosting, changing the chosen style, or a problem that stops all cycles.
 
@@ -172,15 +172,12 @@ Areas sharing an edge are not worked at the same time, nor is an area together w
 
 Then someone who did not build it reads the area's facts against the map: right side of the river, right direction, right look, nothing from the TV series. They also ask whether the place makes sense as somewhere people live, and whether any fill contradicts the books or poses as a book fact.
 
-**5 Publish.** Only R publishes, one release at a time, from `main`:
-- take `main` after the area's pull request has merged, bake only changed tiles
-- stage the release, fly over the exact files under the published page's rules, and publish them to the live map, always the same link
-- compare what is served with what was staged, byte for byte
-- tag the commit `release-N` and add a line to "what's new"
+**5 Publish.** The map is a public site on GitHub Pages, chosen by Alexandra on 31 Dec 2026. The repository stays private. A workflow publishes every night, so a cycle only has to merge:
+- it takes the newest commit on `main` whose checks passed, and stops if that commit is already live
+- it stages the release, checks that nothing private or copied from the books is in it, and flies over the exact files
+- it publishes, tags the commit `release-N`, then flies over the live map
 
-The steps are in `RELEASE.md`. There is no separate preview map: the live page is private, so a scripted browser can't open it or a preview, and the staged flight plus the byte comparison covers the same ground.
-
-If the live map fails its check after publishing, republish the previous tag at once and fix on the branch. A failed area never blocks the others.
+It can also be run by hand. If a step fails before publishing, the live map stays as it was. Details and rollback are in `RELEASE.md`. A failed area never blocks the others.
 
 **6 Repeat** until Alexandra says stop. On stop: pick nothing new, publish what has already passed, leave the rest on branches. The live map stays as it is.
 
@@ -190,7 +187,7 @@ Later research will show some place is wrong. A move is its own cycle: re-solve 
 
 ### Limits
 
-Track total published size and file count in each release note. One publish call takes 256 files and 64 MB, so tiles are joined into packs and larger releases go in several calls: packs first, then `world.json`, which is what makes them visible, and removals last. No total limit is documented that we found. If one appears, hold detail in packs per area or move hosting, which needs Alexandra's decision.
+GitHub Pages allows a site of 1 GB and about 100 GB of traffic a month. Each publish run prints the size and file count. Tiles are joined into packs to keep requests low. If the site nears the limit, hold detail in packs per area or move hosting, which needs Alexandra's decision.
 
 ## Commits
 
