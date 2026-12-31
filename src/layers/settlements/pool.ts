@@ -1,9 +1,7 @@
 // Every town on screen shares one instanced mesh per part and material, so the number of draw calls
 // depends on how many kinds of part are in view and not on how many towns.
-import { DataTexture, DynamicDrawUsage, FloatType, InstancedBufferAttribute, InstancedMesh, NearestFilter, RGBAFormat, type BufferGeometry, type Material, type Scene } from 'three';
-import type { StylePack } from '../../contracts';
-import type { Role } from '../../contracts';
-import type { Mat } from './kits';
+import { Color, DataTexture, DynamicDrawUsage, FloatType, InstancedBufferAttribute, InstancedMesh, NearestFilter, RGBAFormat, type BufferGeometry, type Material, type Scene } from 'three';
+import type { Biome, Role, StylePack } from '../../contracts';
 import { Use, type Part } from './plan';
 import { placed } from './seat';
 import { shape, type Shape } from './shapes';
@@ -35,6 +33,7 @@ const PROJECT = /* glsl */ `
 
 /** One town's parts of one kind, ready to copy to the GPU. Sorted by use, then order. */
 export interface Batch {
+  /** Shape and role. Dyed parts of a shape share one white material and carry their colour themselves. */
   key: string;
   n: number;
   matrix: Float32Array; elev: Float32Array; tint: Float32Array; order: Float32Array;
@@ -42,10 +41,22 @@ export interface Batch {
   ends: [number, number, number, number];
   part: Part[];
 }
+const DYED = 'dyed';
+const dye = new Color();
+/** Colours each part: its own brightness, times its dye if it has one. */
+export function colour(list: Batch[], style: StylePack) {
+  const dyes = new Map<string, Color>();
+  for (const b of list) b.part.forEach((p, i) => {
+    const bar = p.mat.indexOf('|');
+    let c = dyes.get(p.mat);
+    if (!c) dyes.set(p.mat, (c = bar < 0 ? new Color(1, 1, 1) : new Color(style.biomeColor[Number(p.mat.slice(bar + 1)) as Biome])));
+    dye.copy(c).multiplyScalar(p.shade).toArray(b.tint, i * 3);
+  });
+}
 export function batches(parts: Part[]): Batch[] {
   const by = new Map<string, Part[]>();
   for (const p of parts) {
-    const key = `${p.shape}/${p.mat}`, list = by.get(key);
+    const key = `${p.shape}/${p.mat.includes('|') ? DYED : p.mat}`, list = by.get(key);
     if (list) list.push(p); else by.set(key, [p]);
   }
   return [...by].map(([key, part]) => {
@@ -58,7 +69,6 @@ export function batches(parts: Part[]): Batch[] {
       m[o + 5] = p.h * FT;
       m[o + 8] = -s * p.d * FT; m[o + 10] = c * p.d * FT;
       m[o + 12] = p.x * FT; m[o + 13] = p.up * FT; m[o + 14] = p.z * FT; m[o + 15] = 1;
-      out.tint.fill(p.shade, i * 3, i * 3 + 3);
       out.order[i] = p.order;
       for (let u = p.use; u < 4; u++) out.ends[u] = i + 1;
     });
@@ -138,9 +148,8 @@ export class Pool {
   private material(mat: string): Material {
     let m = this.materials.get(mat);
     if (!m) {
-      const [role, dye] = mat.split('|') as [Role, string?];
-      const tint = dye === undefined ? undefined : this.style.biomeColor[Number(dye) as keyof StylePack['biomeColor']];
-      m = placed(this.style.material(role, { tint, instanced: true }), 'town', { uTowns: { value: this.texture } }, HEAD, PROJECT);
+      const plain = mat === DYED ? this.style.material('wall', { tint: `#${new Color(1, 1, 1).getHexString()}`, instanced: true }) : this.style.material(mat as Role, { instanced: true });
+      m = placed(plain, 'town', { uTowns: { value: this.texture } }, HEAD, PROJECT);
       this.materials.set(mat, m);
     }
     return m;
@@ -161,7 +170,7 @@ export class Pool {
     }
     for (const [key, r] of runs) {
       let bin = this.bins.get(key);
-      const [part, mat] = key.split('/') as [Shape, Mat];
+      const [part, mat] = key.split('/') as [Shape, string];
       if (!bin) this.bins.set(key, (bin = new Bin(this.scene, shape(part), this.material(mat))));
       bin.begin(r.n);
       for (const run of r.list) bin.copy(...run);

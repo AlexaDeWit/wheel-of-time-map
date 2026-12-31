@@ -8,7 +8,7 @@ import { placed } from '../settlements/seat';
 import { coverAt } from '../settlements/site';
 
 const SPACING = 105 / FEET_PER_MILE;  // between trees up close, a little wider than life
-const CELLS = 16;                     // trees along a chunk's side
+const CELLS = 8;                      // trees along a chunk's side
 const TOP = 10;                       // coarsest level
 const POWER = 0.75;                   // how fast trees grow with distance
 const NEAR = { low: 0.7, mid: 1.2, high: 1.8 } as const;               // miles before they start to
@@ -75,7 +75,7 @@ const PROJECT = /* glsl */ `
   vec4 mvPosition = vec4(mat3(viewMatrix) * (root + grown), 1.0);
   gl_Position = projectionMatrix * mvPosition;`;
 
-let ctx: Ctx, stop: (() => void) | undefined, near: number, limit = 0, timer = 0, dirty = true, shown = '';
+let ctx: Ctx, stop: (() => void) | undefined, near: number, limit = 0, timer = 0, drawnNear = 1, dirty = true, shown = '';
 const uBase = { value: new Vector3() }, uGrow = { value: new Vector2(1, POWER) }, uCut = { value: 100 };
 const chunks = new Map<string, Chunk>(), base = { x: 0, y: 0 };
 let queue: Chunk[] = [], tick = 0;
@@ -126,11 +126,15 @@ function grow(c: Chunk) {
   c.stale = false;
 }
 
-const TREE_FT: Record<Kind, [wide: number, tall: number]> = { broad: [92, 84], conifer: [70, 120], scrub: [38, 22], dead: [58, 70] };
+const TREE_FT: Record<Kind, [wide: number, tall: number]> = { broad: [132, 96], conifer: [104, 132], scrub: [38, 22], dead: [58, 70] };
 
-function draw(list: Chunk[]) {
+/** Copies the trees to the GPU and says how many there are. */
+function draw(list: Chunk[]): number {
   // Everything hangs off a point near the camera, so that single precision holds.
   base.x = ctx.flight.pos[0]; base.y = ctx.flight.pos[1];
+  const over = heightOver();
+  drawnNear = near;
+  let total = 0;
   for (const kind of KINDS) {
     const need = list.reduce((n, c) => n + (c.trees ? c.trees[kind].length / FIELDS : 0), 0);
     let d = drawn.get(kind);
@@ -154,43 +158,60 @@ function draw(list: Chunk[]) {
       const t = c.trees?.[kind];
       if (!t) continue;
       const ox = wrapNear(c.x - base.x), oz = base.y - c.y;
-      for (let q = 0; q < t.length; q += FIELDS, n++) {
+      for (let q = 0; q < t.length; q += FIELDS) {
+        // Leave out trees that have shrunk away, with room for the camera to come closer before the next look.
+        const x = ox + t[q], z = oz + t[q + 2], big = Math.sqrt(x * x + z * z + over * over) * 0.75 / near;
+        if (big > 1 && POWER * Math.log2(big) > t[q + 5] + 1) continue;
         const o = n * 16, s = t[q + 3], cs = (Math.cos(t[q + 4]) * s * wide) / FEET_PER_MILE, sn = (Math.sin(t[q + 4]) * s * wide) / FEET_PER_MILE;
         m[o] = cs; m[o + 2] = sn; m[o + 5] = (s * tall) / FEET_PER_MILE; m[o + 8] = -sn; m[o + 10] = cs;
-        m[o + 12] = ox + t[q]; m[o + 13] = t[q + 1]; m[o + 14] = oz + t[q + 2]; m[o + 15] = 1;
+        m[o + 12] = x; m[o + 13] = t[q + 1]; m[o + 14] = z; m[o + 15] = 1;
         rank[n] = t[q + 5];
         tint[n * 3] = tint[n * 3 + 1] = tint[n * 3 + 2] = t[q + 6];
+        n++;
       }
     }
     d.mesh.count = n;
     d.mesh.visible = n > 0;
     for (const a of [d.mesh.instanceMatrix, d.mesh.instanceColor!, d.rank]) { a.clearUpdateRanges(); a.addUpdateRange(0, n * a.itemSize); a.needsUpdate = true; }
+    total += n;
   }
+  return total;
 }
+
+const heightOver = () => Math.max(0, ctx.camera.position.y - (ctx.terrain.elevFt(ctx.flight.pos) / FEET_PER_MILE) * ctx.space.exaggeration - 0.5);
 
 /** Walks down from the coarsest chunks and stops where one is fine enough for its distance. */
 function choose(): Chunk[] {
-  const { camera, space, flight } = ctx, out: Chunk[] = [], [px, py] = flight.pos, cut = uCut.value, ground = (ctx.terrain.elevFt(flight.pos) / FEET_PER_MILE) * space.exaggeration;
-  const over = Math.max(0, camera.position.y - ground - 0.5);
+  const { camera, space, flight } = ctx, out: Chunk[] = [], [px, py] = flight.pos, cut = uCut.value, over = heightOver();
   frustum.setFromProjectionMatrix(view.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
-  const visit = (level: number, i: number, j: number) => {
+  const wanted = new Set<Chunk>();
+  /** The best trees at hand for a square: null while there are none. A coarse chunk holds some of the very
+   *  same trees as the finer ones inside it, so it stands in for them until they have grown. */
+  const visit = (level: number, i: number, j: number): Chunk[] | null => {
     const size = SPACING * CELLS * 2 ** level, x = i * size, y = j * size, dx = Math.max(x - px, 0, px - x - size), dy = Math.max(y - py, 0, py - y - size);
-    const d = Math.hypot(dx, dy, over);
-    if (d > cut) return;
-    const known = chunks.get(`${level}/${i}/${j}`);
-    space.toScene([x + size / 2, y + size / 2], known?.high ?? 2000, at);
+    const d = Math.hypot(dx, dy, over), key = `${level}/${i}/${j}`;
+    if (d > cut) return [];
+    let c = chunks.get(key);
+    space.toScene([x + size / 2, y + size / 2], c?.trees ? c.high : 2000, at);
     ball.set(at, size * 0.75 + 0.3 * d ** 0.5);
-    if (!frustum.intersectsSphere(ball)) return;
-    if (level > 0 && d < reach(level)) { for (const a of [0, 1]) for (const b of [0, 1]) visit(level - 1, i * 2 + a, j * 2 + b); return; }
-    const key = `${level}/${i}/${j}`;
-    let c = known;
+    if (!frustum.intersectsSphere(ball)) return [];
     if (!c) chunks.set(key, (c = { key, level, i, j, x, y, size, trees: null, high: 0, stale: true, seen: tick }));
     c.seen = tick;
-    out.push(c);
+    if (c.stale) wanted.add(c);
+    const own = c.trees ? [c] : null;
+    if (level === 0 || d >= reach(level)) return own;
+    const parts: Chunk[] = [];
+    let whole = true;
+    for (const a of [0, 1]) for (const b of [0, 1]) {
+      const part = visit(level - 1, i * 2 + a, j * 2 + b);
+      if (part) parts.push(...part); else whole = false;
+    }
+    return whole || !own ? parts : own;
   };
   const top = SPACING * CELLS * 2 ** TOP, n = Math.ceil(cut / top);
   const ci = Math.floor(px / top), cj = Math.floor(py / top);
-  for (let i = ci - n; i <= ci + n; i++) for (let j = cj - n; j <= cj + n; j++) visit(TOP, i, j);
+  for (let i = ci - n; i <= ci + n; i++) for (let j = cj - n; j <= cj + n; j++) out.push(...(visit(TOP, i, j) ?? []));
+  queue = [...wanted].sort((a, b) => Number(!!a.trees) - Number(!!b.trees) || b.level - a.level);
   return out;
 }
 
@@ -198,7 +219,7 @@ const vegetation: Layer = {
   name: 'vegetation',
   init(c) {
     ctx = c;
-    near = limit = NEAR[c.quality.tier];
+    near = limit = drawnNear = NEAR[c.quality.tier];
     towns = c.world.places.filter(isTown).map((p) => ({ x: p.pos[0], y: p.pos[1], r: (radiusFt(p) * 1.1) / FEET_PER_MILE }));
     makeMaterials(c.style);
     stop = c.terrain.onRefine((x0, y0, x1, y1) => {
@@ -214,18 +235,21 @@ const vegetation: Layer = {
     // Above the clouds the ground's own colour shows the forests well enough.
     uCut.value = Math.max(25, camera.position.y * 7) * (1 - Math.min(1, Math.max(0, (camera.position.y - 500) / 500)));
     limit = Math.min(limit, NEAR[quality.tier]);
-    const until = performance.now() + SLICE_MS[quality.tier];
+    const until = performance.now() + Math.max(SLICE_MS[quality.tier], f.dt * 200); // a slow frame can spare more
     timer -= f.dt;
     let list: Chunk[] | undefined;
     if (timer <= 0) {
       timer = 0.15; tick++;
-      list = uCut.value > 1 ? choose() : [];
-      const total = list.reduce((n, k) => n + (k.trees ? KINDS.reduce((m, q) => m + k.trees![q].length / FIELDS, 0) : 0), 0);
-      if (total > cap) limit *= Math.max(0.8, (cap / total) ** 0.6); else if (total < cap * 0.7) limit = Math.min(NEAR[quality.tier], limit * 1.04);
-      queue = list.filter((k) => k.stale).sort((a, b) => Number(!!a.trees) - Number(!!b.trees) || b.level - a.level);
-      const sign = list.map((k) => (k.trees ? k.key : '')).join();
-      if (sign !== shown || dirty || Math.hypot(wrapNear(flight.pos[0] - base.x), flight.pos[1] - base.y) > 40) { draw(list); shown = sign; dirty = false; }
-      if (chunks.size > 1500) for (const [key, k] of chunks) if (k.seen < tick - 40) chunks.delete(key);
+      list = uCut.value > 1 ? choose() : (queue = []);
+      const sign = list.map((k) => k.key).join(), moved = Math.hypot(wrapNear(flight.pos[0] - base.x), flight.pos[1] - base.y);
+      if (sign !== shown || dirty || Math.abs(near / drawnNear - 1) > 0.08 || moved > 0.15 * heightOver() + 0.05) {
+        const total = draw(list), most = NEAR[quality.tier];
+        if (total > cap) limit = Math.max(most * 0.2, near * Math.max(0.6, (cap / total) ** 0.6));
+        else if (total < cap * 0.75) limit = Math.min(most, near * 1.15);
+        if (total > cap * 1.5) near = limit;
+        shown = sign; dirty = false;
+      }
+      if (chunks.size > 5000) for (const [key, k] of chunks) if (k.seen < tick - 40) chunks.delete(key);
     }
     near += (limit - near) * Math.min(1, f.dt * 2);
     while (queue.length && performance.now() < until) { grow(queue.shift()!); dirty = true; }

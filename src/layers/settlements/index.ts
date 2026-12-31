@@ -3,17 +3,17 @@
 import { Frustum, Matrix4, Sphere, Vector3 } from 'three';
 import { FEET_PER_MILE, type Ctx, type Landmark, type Layer, type Place, type XY } from '../../contracts';
 import { isTown, planTown, radiusFt } from './plan';
-import { batches, LEANS, Pool, STOPS, WET, type Batch, type Show } from './pool';
+import { batches, colour, LEANS, Pool, STOPS, WET, type Batch, type Show } from './pool';
 import { isWet, survey, type Clear } from './site';
 
-const BUDGET = { low: 3_600, mid: 14_000, high: 42_000 } as const; // parts drawn at once
+const BUDGET = { low: 4_500, mid: 14_000, high: 42_000 } as const; // parts drawn at once
 const SLICE_MS = { low: 3, mid: 4, high: 5 } as const;             // building time a frame
 
 interface TownState {
   place: Place; slot: number; R: number; pos: XY; elevFt: number; clear: Clear[]; fixed: boolean;
   batches: Batch[] | null; houses: number; others: number; fields: number;
   /** Has the ground here arrived, does the town need laying out, does it need seating again? */
-  known: boolean; stale: boolean; unseated: boolean; wetness: number;
+  known: boolean; stale: boolean; unseated: boolean; seated: number; wetness: number;
   grown: number; px: number; show: Show | null;
 }
 
@@ -46,6 +46,7 @@ function layOut(t: TownState) {
   const { shift, set } = survey(ctx, t.place.pos, t.R, t.clear, t.fixed), plan = planTown(t.place, set);
   t.pos = [t.place.pos[0] + shift[0] / FEET_PER_MILE, t.place.pos[1] - shift[1] / FEET_PER_MILE];
   t.batches = batches(plan.parts);
+  colour(t.batches, ctx.style);
   t.houses = t.others = t.fields = 0;
   for (const b of t.batches) {
     t.houses += b.ends[1] - b.ends[0];
@@ -54,16 +55,19 @@ function layOut(t: TownState) {
   }
   t.stale = false;
   t.unseated = true;
+  t.seated = 0;
+  t.show = null;
 }
 
 /** Stores the ground under every part, at each of the scales the town can be drawn at. */
-function seat(t: TownState) {
+function seat(t: TownState, until: number): boolean {
   const { terrain } = ctx, half = 60 / FEET_PER_MILE, drowned = isWet(terrain, t.pos);
   t.elevFt = terrain.elevFt(t.pos);
   const p: [number, number] = [0, 0], height = () => terrain.elevFt(p) / FEET_PER_MILE;
   const e = [0, 0, 0, 0];
-  for (const b of t.batches!) {
-    const lean = LEANS.has(b.part[0].shape);
+  for (; t.seated < t.batches!.length; t.seated++) {
+    if (performance.now() > until) return false; // carry on next frame
+    const b = t.batches![t.seated], lean = LEANS.has(b.part[0].shape);
     for (let i = 0; i < b.n; i++) {
       const dx = b.part[i].x / FEET_PER_MILE, dy = -b.part[i].z / FEET_PER_MILE;
       for (let k = 0; k < 4; k++) {
@@ -87,6 +91,8 @@ function seat(t: TownState) {
     }
   }
   t.unseated = false;
+  t.seated = 0;
+  return true;
 }
 
 /** Decides how much of each town to draw, from its size on screen, within the budget. */
@@ -104,7 +110,7 @@ function choose(): { batches: Batch[]; show: Show }[] {
   const wants = (t: TownState, thin: number) => {
     // One house for every patch of screen a few pixels across, so a small town is a few swollen houses.
     const houses = Math.min(t.houses, Math.max(14, t.px * t.px * 0.16 * thin));
-    return { houses: t.houses ? houses / t.houses : 0, walls: t.px * thin > 11, fields: s < 5 && t.px > 60 ? Math.min(1, (t.px * t.px * 0.02 * thin) / Math.max(1, t.fields)) : 0 };
+    return { houses: t.houses ? houses / t.houses : 0, walls: t.px * thin > 11, fields: s < 5 && t.px > 60 ? Math.min(1, (t.px * t.px * 0.05 * thin) / Math.max(1, t.fields)) : 0 };
   };
   const total = (thin: number) => seen.reduce((n, t) => { const w = wants(t, thin); return n + w.houses * t.houses + (w.walls ? t.others : 0) + w.fields * t.fields; }, 0);
   let thin = 1;
@@ -135,7 +141,7 @@ const settlements: Layer = {
       }
       towns.push({
         place, slot: towns.length, R, pos: place.pos, elevFt: place.elevFt, clear, fixed: !!mine, batches: null, houses: 0, others: 0, fields: 0,
-        known: false, stale: true, unseated: true, wetness: 0, grown: 0, px: 0, show: null,
+        known: false, stale: true, unseated: true, seated: 0, wetness: 0, grown: 0, px: 0, show: null,
       });
     }
     pool = new Pool(c.scene, c.style, towns.length);
@@ -145,6 +151,7 @@ const settlements: Layer = {
         if (x < x0 - m || x > x1 + m || t.place.pos[1] < y0 - m || t.place.pos[1] > y1 + m) continue;
         t.known = true;
         t.unseated = true;
+        t.seated = 0;
       }
     });
     // The ground may have come in before this layer was ready to hear of it.
@@ -165,12 +172,12 @@ const settlements: Layer = {
       d[o + 4] = Math.min(9, 1 / Math.sqrt(share)); d[o + 5] = Math.min(2.6, share ** -0.25); d[o + 6] = grow;
     }
     // Lay out and seat towns a few milliseconds at a time, the largest on screen first.
-    const until = performance.now() + SLICE_MS[quality.tier];
+    const until = performance.now() + Math.max(SLICE_MS[quality.tier], f.dt * 200);
     let changed = false;
     while (next && performance.now() < until) {
       if (!next.stale && Math.abs(wetness(next) - next.wetness) > 0.2) next.stale = true; // the coast has sharpened
       if (next.stale) layOut(next);
-      seat(next);
+      if (!seat(next, until)) break;
       changed = true;
       next = undefined;
       rank = 0;
@@ -184,7 +191,11 @@ const settlements: Layer = {
     } else if (changed) dirty = true;
     pool.flush();
   },
-  restyle(style) { pool.restyle(style); },
+  restyle(style) {
+    pool.restyle(style);
+    for (const t of towns) if (t.batches) colour(t.batches, style);
+    dirty = true;
+  },
   dispose() { stop?.(); pool.dispose(); towns = []; filled = ''; },
 };
 let dirty = true;

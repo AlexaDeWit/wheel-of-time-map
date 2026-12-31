@@ -328,11 +328,11 @@ function fields(b: Builder, kit: Kit, R: number, edge: (a: number) => number, ro
 function hold(b: Builder, kit: Kit, R: number) {
   // Two rock faces with a strip of green between, open at one end by a narrow cleft.
   const turn = b.rng() * Math.PI, c = Math.cos(turn), s = Math.sin(turn), at = (u: number, v: number): P2 => [u * c - v * s, u * s + v * c];
-  const wide = (u: number) => R * 0.13 * (0.35 + 0.65 * Math.sqrt(Math.max(0, 1 - (u / R) ** 2))), rock = kit.body[1];
+  const wide = (u: number) => R * 0.2 * (0.35 + 0.65 * Math.sqrt(Math.max(0, 1 - (u / R) ** 2))), rock = kit.body[1];
   for (const side of [-1, 1]) {
     for (let i = 0; i < 13; i++) {
-      const u = -R + (i / 12) * 2 * R, [x, z] = at(u, side * (wide(u) + R * 0.23 + b.rng() * R * 0.05));
-      b.add('crag', rock, Use.Mark, x, z, b.rng() * 6, R * b.between(0.24, 0.36), R * b.between(0.14, 0.24), R * b.between(0.3, 0.42));
+      const u = -R + (i / 12) * 2 * R, [x, z] = at(u, side * (wide(u) + R * 0.22 + b.rng() * R * 0.05));
+      b.add('crag', rock, Use.Mark, x, z, b.rng() * 6, R * b.between(0.24, 0.36), R * b.between(0.14, 0.24), R * b.between(0.24, 0.3));
     }
     for (let tier = 0; tier < 4; tier++) for (let u = -R * 0.86; u < R * 0.86; u += b.between(40, 70)) {
       if (b.rng() < 0.25 + tier * 0.1) continue;
@@ -349,9 +349,9 @@ function hold(b: Builder, kit: Kit, R: number) {
 function stedding(b: Builder, kit: Kit, R: number, lived: boolean) {
   // Trunks a hundred paces round and taller than towers. Mound houses in flower beneath them.
   const trees: P2[] = [];
-  for (let i = 0; i < 260 && trees.length < 46; i++) {
+  for (let i = 0; i < 700 && trees.length < 85; i++) {
     const a = b.rng() * TAU, r = R * Math.sqrt(b.rng()), x = r * Math.cos(a), z = r * Math.sin(a);
-    if (b.set.blocked(x, z) || trees.some(([u, v]) => Math.hypot(u - x, v - z) < R * 0.2)) continue;
+    if (b.set.blocked(x, z) || trees.some(([u, v]) => Math.hypot(u - x, v - z) < R * 0.13)) continue;
     trees.push([x, z]);
     const h = b.between(420, 640), w = b.between(70, 95), leaf = h * b.between(0.62, 0.8);
     b.add('tower', 'trunk', Use.Mark, x, z, b.rng() * 6, w, h * 0.6, w, 0, 1); b.add('crown', 'leaf', Use.Mark, x, z, b.rng() * 6, leaf, h * 0.62, leaf, h * 0.42);
@@ -385,7 +385,7 @@ export function planTown(place: Place, set: Setting): Town {
   const grain = city ? 1.55 + R / 9000 : village ? 1 : 1.15, gap = village ? kit.gap * 2.6 : kit.gap, depth = kit.depth * grain, spacing = depth * 2 + (village ? 130 : city ? 74 : 62);
 
   const wall = { ...kit.wall, ...mine.wall };
-  if (walled) for (const [i, share] of (mine.walls ?? [1]).entries()) ringWall(b, kit, i ? { ...wall, height: wall.height * 1.1 } : wall, R * share * (i ? 1 : 1.04), edge, gates, square, ruined || (place.id === 'lugard' && i > 0));
+  if (walled) for (const [i, share] of (mine.walls ?? [1]).entries()) ringWall(b, kit, i ? { ...wall, height: wall.height * 1.1 } : wall, R * share, edge, gates, square, ruined || (place.id === 'lugard' && i > 0));
   if (mine.inner?.wall) ringWall(b, kit, { ...wall, mat: mine.inner.wall, height: wall.height * 1.15 }, R * mine.inner.radius, edge, gates, square, ruined);
 
   const marks = village && place.importance > 3 ? kit.marks.filter((m) => m === 'inn') : place.type === 'town' && place.importance > 3 ? kit.marks.slice(0, 1) : kit.marks;
@@ -409,7 +409,7 @@ export function planTown(place: Place, set: Setting): Town {
     for (const [x0, z0, turn] of walk(st.pts, () => { w = b.between(...kit.front) * grain; return w + gap * (village ? b.between(0.5, 2) : b.between(0.4, 1.5)); })) {
       const off = side * (st.width / 2 + depth / 2 + 4 + (village ? b.between(0, 26) : square ? 0 : b.between(0, 6)));
       const x = x0 - off * Math.sin(turn), z = z0 + off * Math.cos(turn), r = Math.hypot(x, z), rel = r / (R * edge(Math.atan2(z, x)));
-      if (rel > (walled ? 0.96 : 1.08) || r < heart * 0.9) continue;
+      if (rel > (walled ? 0.965 : 1.08) || r < heart * 0.9) continue;
       if (rng() < ends + (village ? 0.12 : 0.03) + (walled ? 0.1 : 0.55) * Math.max(0, rel - 0.62)) continue; // gardens and yards towards the edge
       if (set.blocked(x, z) || !b.ground.free(x, z, w * 0.94, depth * 0.92, turn)) continue;
       b.ground.take(x, z, w * 0.94, depth * 0.92, turn);
