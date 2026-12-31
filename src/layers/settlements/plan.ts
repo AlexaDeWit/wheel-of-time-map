@@ -311,7 +311,7 @@ function* fields(b: Builder, kit: Kit, R: number, edge: (a: number) => number, r
     const strips = f.shape === 'squares' ? 1 : 2;
     for (let k = 0; k < strips; k++) {
       const [x, z] = at(0, (k - (strips - 1) / 2) * fd);
-      b.add('field', b.pick(CROPS), Use.Field, x, z, turn, fw * 0.97, 9, fd * 0.95, 2, b.between(0.8, 1.15));
+      b.add('field', b.pick(CROPS), Use.Field, x, z, turn, fw * 0.97, 12, fd * 0.95, 5, b.between(0.8, 1.15));
     }
     if (f.hedge && b.rng() < 0.75) {
       const [x, z] = at(0, fw * 0.5), [x2, z2] = at(fw * 0.5, 0), tall = f.hedge === 'stone' ? 6 : 13;
