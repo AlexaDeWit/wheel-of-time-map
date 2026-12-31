@@ -43,7 +43,7 @@ const flight: ServiceLayer<FlightService> = {
     mine.calm = still.matches;
     still.addEventListener('change', () => { mine.calm = still.matches; }, { signal });
     const touched = () => { northward = false; controls.dismissHint(); };
-    const faceNorth = () => { northward = true; };
+    const faceNorth = () => { mine.stop(); northward = true; };
     controls = new Controls(c.ui, touched, faceNorth);
     gestures = new Gestures(c.renderer.domElement, mine, touched, signal);
     listenForKeys(() => enabled, touched, faceNorth, signal);

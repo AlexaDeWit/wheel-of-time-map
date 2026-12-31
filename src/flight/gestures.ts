@@ -7,9 +7,9 @@
 import type { Grip, Rig } from './rig';
 import { ease } from './view';
 
-interface Finger { x: number; y: number; x0: number; y0: number; button: number; mouse: boolean }
+interface Finger { x: number; y: number; x0: number; y0: number; t0: number; button: number; mouse: boolean }
 type Mode = 'grab' | 'look' | 'orbit' | 'slide' | 'pinch' | 'tilt';
-const TAP_MS = 300, TAP_PX = 32, TWIST_START = 9;
+const TAP_MS = 300, TAP_PX = 32, TAP_MOVE = 10, TWIST_START = 9;
 
 export class Gestures {
   private readonly fingers = new Map<number, Finger>();
@@ -19,6 +19,9 @@ export class Gestures {
   private twist = 0;        // degrees turned before turning begins
   private speed = { x: 0, y: 0, zoom: 0 };
   private tap = { t: -1e9, x: 0, y: 0 };
+  private pair = false;     // two fingers have been down since the first landed
+  /** Speed when the first of two fingers left, used if the other follows at once. */
+  private parting = { t: -1e9, x: 0, y: 0, zoom: 0 };
   private second = false;   // the finger down now is the second of a double tap
   private wheel = { left: 0, x: 0, y: 0 };
   private on = true;
@@ -70,8 +73,9 @@ export class Gestures {
     this.wheel.left = 0;
     const near = Math.hypot(e.clientX - this.tap.x, e.clientY - this.tap.y) < TAP_PX;
     this.second = this.fingers.size === 0 && near && e.timeStamp - this.tap.t < TAP_MS;
+    this.pair = this.fingers.size > 0;
     this.fingers.set(e.pointerId, {
-      x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, button: e.ctrlKey ? 2 : e.button,
+      x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t0: e.timeStamp, button: e.ctrlKey ? 2 : e.button,
       mouse: e.pointerType === 'mouse',
     });
     this.restart();
@@ -83,12 +87,16 @@ export class Gestures {
     const { mode } = this, { x, y, zoom } = this.speed;
     this.fingers.delete(e.pointerId);
     this.tap.t = -1e9;
-    if (finished && !mode && this.fingers.size === 0 && f.button === 0) {
+    const brief = Math.hypot(f.x - f.x0, f.y - f.y0) < TAP_MOVE && e.timeStamp - f.t0 < TAP_MS;
+    if (finished && !mode && brief && !this.pair && f.button === 0) {
       const [sx, sy] = this.at(f.x, f.y);
       if (!this.second) this.tap = { t: e.timeStamp, x: f.x, y: f.y };
       else if (!this.rig.isSky(sx, sy)) this.closer(sx, sy);
     }
-    if (finished && (mode === 'grab' || mode === 'pinch' || mode === 'slide')) this.rig.release(x, y, zoom);
+    const { parting } = this, moving = mode === 'grab' || mode === 'pinch' || mode === 'slide';
+    if (this.fingers.size) this.parting = { t: moving && finished ? e.timeStamp : -1e9, x, y, zoom };
+    else if (finished && moving) this.rig.release(x, y, zoom);
+    else if (finished && !mode && e.timeStamp - parting.t < 150) this.rig.release(parting.x, parting.y, parting.zoom);
     this.restart();
   }
   private closer(sx: number, sy: number) {
@@ -113,12 +121,8 @@ export class Gestures {
     // Remember the speed of the last few frames, for the glide after letting go.
     if (dt <= 0) return;
     const k = ease(dt, 0.05), { speed } = this;
-    const dx = rig.pos[0] - from[0], dy = rig.pos[1] - from[1];
-    const seam = Math.abs(dx) > rig.y * 40 + 100; // the day the camera crossed the edge of the map
-    if (!seam) {
-      speed.x += (dx / dt - speed.x) * k;
-      speed.y += (dy / dt - speed.y) * k;
-    }
+    speed.x += (rig.lapDelta(from[0], rig.pos[0]) / dt - speed.x) * k;
+    speed.y += ((rig.pos[1] - from[1]) / dt - speed.y) * k;
     speed.zoom += (zoomed / dt - speed.zoom) * k;
   }
 

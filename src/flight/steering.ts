@@ -24,8 +24,9 @@ export function listenForKeys(ready: () => boolean, touched: () => void, faceNor
     const t = e.target instanceof Element ? e.target : null;
     if (!ready() || e.ctrlKey || e.metaKey || e.altKey) return;
     if (t?.closest('input, textarea, select, [contenteditable]')) return;
-    // A focused control keeps the keys it needs itself.
-    if (t?.closest('button, a, summary, [role], [tabindex]') && !/^Key/.test(e.code)) return;
+    // Buttons keep Space. Other focused things, such as lists, keep every key but the letters.
+    const button = t?.closest('button, a, summary');
+    if (button ? e.code === 'Space' : t?.closest('[role], [tabindex]') && !/^Key/.test(e.code)) return;
     if (e.code === 'KeyN' && !e.repeat) { touched(); faceNorth(); }
     if (!(e.code in KEYS)) return;
     held.add(e.code);
@@ -48,12 +49,12 @@ export function readSteering(touch: Pick<Steer, 'ahead' | 'turn' | 'climb'>): St
     try { pads = navigator.getGamepads(); } catch { padSeen = false; } // not allowed inside some frames
     const pad = pads.find((p) => p?.connected && p.mapping === 'standard');
     if (pad) {
-      s.side += soften(pad.axes[0]);
-      s.ahead -= soften(pad.axes[1]);
-      s.turn += soften(pad.axes[2]);
-      s.nod -= soften(pad.axes[3]);
-      s.climb += pad.buttons[7].value - pad.buttons[6].value;
-      if (pad.buttons[5].pressed || pad.buttons[10].pressed) s.fast = FAST;
+      s.side += soften(pad.axes[0] ?? 0);
+      s.ahead -= soften(pad.axes[1] ?? 0);
+      s.turn += soften(pad.axes[2] ?? 0);
+      s.nod -= soften(pad.axes[3] ?? 0);
+      s.climb += (pad.buttons[7]?.value ?? 0) - (pad.buttons[6]?.value ?? 0);
+      if (pad.buttons[5]?.pressed || pad.buttons[10]?.pressed) s.fast = FAST;
     }
   }
   for (const k of ['ahead', 'side', 'turn', 'climb', 'nod'] as const) s[k] = clamp(s[k], -1, 1);

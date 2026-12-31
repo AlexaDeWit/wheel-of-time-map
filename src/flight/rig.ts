@@ -54,7 +54,7 @@ export class Rig {
   get travelling() { return this.trip !== null; }
 
   /** Shortest way round the world. */
-  private lapDelta(a: number, b: number) {
+  lapDelta(a: number, b: number) {
     const lap = this.meta.xMax - this.meta.xMin, d = b - a;
     return d - Math.round(d / lap) * lap;
   }
