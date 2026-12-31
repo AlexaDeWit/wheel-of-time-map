@@ -10,6 +10,7 @@ export const WIDEST = 0.15;
 const ARCH_FT = 60, WIDE_FT = 34, DECK_FT = 26, HUMP_FT = 10, NEAR = 14;
 /** Arches at each end that slope down to the bank and sink into it. */
 const RAMP = 2;
+const PULL = 0.02;
 
 /** One arch, in feet: x along the bridge from -30 to 30, the deck at y = DECK_FT, footings well below water. */
 function arch(): BufferGeometry {
@@ -84,7 +85,15 @@ export class Bridges {
     const cam = this.ctx.camera.position;
     // Only the nearest few, so a land full of streams stays inside the phone budget.
     const near = this.groups.map((g) => ({ g, d: Math.hypot(g.mesh.position.x - cam.x, g.mesh.position.z - cam.z, cam.y) })).sort((a, b) => a.d - b.d);
-    near.forEach(({ g, d }, i) => { g.mesh.visible = i < 6 && d < NEAR; });
+    near.forEach(({ g: { mesh }, d }, i) => {
+      mesh.visible = i < 6 && d < NEAR;
+      if (!mesh.visible) return;
+      // The river is lifted and pulled towards the eye (see ribbons.ts), so do a little more to stay above it.
+      // Shrinking towards the camera looks the same and is nearer.
+      mesh.position.y += 0.003 * d;
+      mesh.position.lerp(cam, PULL);
+      mesh.scale.setScalar(1 - PULL);
+    });
   }
   restyle(style: StylePack) { for (const { mesh } of this.groups) mesh.material = this.material(style); }
   dispose() {
