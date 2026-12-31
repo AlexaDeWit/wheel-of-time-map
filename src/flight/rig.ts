@@ -1,0 +1,238 @@
+// The camera and how it moves. Knows nothing about fingers or keys, so it can be tested alone.
+import { FEET_PER_MILE, type WorldMeta, type XY } from '../contracts';
+import { exaggerationAt } from '../core/scale';
+import { clamp, comfortPitch, ease, RAD, ray, reach, smooth, zoomPath, type Lens } from './view';
+
+/** Closest approach to the ground in miles, about 70 feet. */
+export const MIN_CLEAR = 0.012;
+const CEILING = 9000;
+const PITCH_MIN = -89, PITCH_MAX = 60;
+const SPEED = 0.9;         // heights above ground a second, so it feels the same at any altitude
+const MIN_SPEED = 0.03;    // miles a second
+const TURN = 55, NOD = 40; // degrees a second
+const CLIMB = 1.1;         // e-folds a second
+const BANK = 13;           // degrees of roll in a full turn at full speed
+const ORBIT_ABOVE = -8;    // degrees; closer to level than this, tilting turns the head only
+
+/** Steering, each from -1 to 1. `fast` multiplies speed. */
+export interface Steer { ahead: number; side: number; turn: number; climb: number; nod: number; fast: number }
+/** A piece of ground held under a finger. */
+export interface Grip { p: XY; elevFt: number }
+export interface TripOptions { altitudeMiles?: number; seconds?: number; look?: boolean }
+
+interface Trip {
+  from: XY; dx: number; dy: number; path: ReturnType<typeof zoomPath>; alt1: number;
+  pitch0: number; pitch1: number; t: number; seconds: number; lift: number; done: () => void;
+}
+
+export class Rig {
+  pos: XY;
+  /** Above sea level, in scene units. */
+  y: number;
+  heading: number; pitch: number; roll = 0;
+  readonly lens: Lens = { tanV: Math.tan(27.5 * RAD), aspect: 1 };
+  /** No banking and no long swoops, for people who ask their device for less motion. */
+  calm = false;
+  private trip: Trip | null = null;
+  private v = { ahead: 0, side: 0, turn: 0, climb: 0, nod: 0 };
+  private glide = { x: 0, y: 0, zoom: 0 };
+  /** Height above ground to keep while flying. Null after a hand or a trip has moved the camera. */
+  private hold: number | null = null;
+
+  constructor(private readonly meta: WorldMeta, private readonly elevFt: (p: XY) => number) {
+    const { start } = meta;
+    this.pos = start.pos;
+    this.y = start.altitudeMiles;
+    this.heading = start.headingDeg;
+    this.pitch = start.pitchDeg;
+  }
+
+  private shown(elevFt: number, y = this.y) { return (elevFt / FEET_PER_MILE) * exaggerationAt(y); }
+  private groundFt(p: XY) { return Math.max(0, this.elevFt(p)); }
+  /** Height above the ground right below. */
+  get clear() { return Math.max(MIN_CLEAR, this.y - this.shown(this.groundFt(this.pos))); }
+  get travelling() { return this.trip !== null; }
+
+  /** Shortest way round the world. */
+  lapDelta(a: number, b: number) {
+    const lap = this.meta.xMax - this.meta.xMin, d = b - a;
+    return d - Math.round(d / lap) * lap;
+  }
+  private moveTo(x: number, y: number) {
+    const { xMin, xMax, yMin, yMax } = this.meta, lap = xMax - xMin;
+    this.pos = [x - Math.floor((x - xMin) / lap) * lap, clamp(y, yMin, yMax)];
+  }
+  /** The camera height that is `clear` above `elevFt`, allowing for exaggeration changing on the way. */
+  private above(elevFt: number, clear: number) {
+    let y = this.y;
+    for (let i = 0; i < 6; i++) y = this.shown(elevFt, y) + clear;
+    return Math.min(CEILING, y);
+  }
+  private stayAboveGround() {
+    const ft = this.groundFt(this.pos);
+    if (this.y < this.shown(ft) + MIN_CLEAR) this.y = this.above(ft, MIN_CLEAR);
+    this.y = Math.min(CEILING, this.y);
+  }
+
+  // ---------- Hands ----------
+  /** Stops whatever the camera is doing by itself. */
+  stop() {
+    this.glide.x = this.glide.y = this.glide.zoom = 0;
+    this.trip?.done();
+    this.trip = null;
+  }
+  isSky(sx: number, sy: number) { return ray(this.lens, this.heading, this.pitch, sx, sy).up > -0.02; }
+
+  /** The ground seen at a screen point. */
+  grip(sx: number, sy: number): Grip {
+    const d = ray(this.lens, this.heading, this.pitch, sx, sy), under = this.groundFt(this.pos), clear = this.clear;
+    // Walk out along the ray until it goes under the hills, then close in.
+    const point = (r: number): XY => [this.pos[0] + d.east * r, this.pos[1] + d.north * r];
+    const buried = (r: number) => this.shown(this.groundFt(point(r))) >= this.y + d.up * r;
+    let elev = under, near = 0;
+    const far = clear * reach(d.up) * 1.5;
+    for (let i = 1; i <= 32; i++) {
+      let r = far * (i / 32) ** 2;
+      if (!buried(r)) { near = r; continue; }
+      for (let k = 0; k < 10; k++) { const mid = (near + r) / 2; if (buried(mid)) r = mid; else near = mid; }
+      elev = this.groundFt(point(r));
+      break;
+    }
+    // A summit level with the camera gives no leverage, so hold it as if it were a little lower.
+    const top = ((this.y - clear * 0.2) * FEET_PER_MILE) / exaggerationAt(this.y);
+    elev = Math.min(elev, Math.max(0, top));
+    const r = Math.max(MIN_CLEAR / 2, this.y - this.shown(elev)) * reach(d.up);
+    return { p: point(r), elevFt: elev };
+  }
+  /** Moves the camera sideways so that the held ground sits at a screen point. */
+  put(g: Grip, sx: number, sy: number) {
+    const d = ray(this.lens, this.heading, this.pitch, sx, sy);
+    const r = Math.max(MIN_CLEAR / 2, this.y - this.shown(g.elevFt)) * reach(d.up);
+    this.moveTo(g.p[0] - d.east * r, g.p[1] - d.north * r);
+    this.hold = null;
+    this.stayAboveGround();
+  }
+  /** Changes height by a factor of e^amount, seen from the held ground, and eases the tilt to suit. */
+  zoom(amount: number, elevFt = this.groundFt(this.pos)) {
+    const was = this.clear, from = Math.max(MIN_CLEAR, this.y - this.shown(elevFt));
+    this.y = this.above(elevFt, Math.max(MIN_CLEAR, from * Math.exp(amount)));
+    this.hold = null;
+    this.stayAboveGround();
+    this.lean(was, this.clear);
+  }
+  private lean(from: number, to: number) {
+    this.pitch = clamp(this.pitch + comfortPitch(to) - comfortPitch(from), PITCH_MIN, PITCH_MAX);
+  }
+  look(turnDeg: number, nodDeg: number) {
+    this.heading = (((this.heading + turnDeg) % 360) + 360) % 360;
+    this.pitch = clamp(this.pitch + nodDeg, PITCH_MIN, PITCH_MAX);
+  }
+  /** Swings round the ground in the middle of the screen, keeping its distance. */
+  orbit(turnDeg: number, tiltDeg: number) {
+    const next = clamp(this.pitch + tiltDeg, PITCH_MIN, PITCH_MAX);
+    if (this.pitch > ORBIT_ABOVE || next > ORBIT_ABOVE) { this.look(turnDeg, tiltDeg); return; }
+    const g = this.grip(0, 0), dist = (this.y - this.shown(g.elevFt)) / Math.sin(-this.pitch * RAD);
+    this.look(turnDeg, tiltDeg);
+    this.y = this.above(g.elevFt, Math.max(MIN_CLEAR, dist * Math.sin(-this.pitch * RAD)));
+    this.put(g, 0, 0);
+  }
+  /** Lets go with some speed left: miles a second, and e-folds of height a second. */
+  release(vx: number, vy: number, vZoom = 0) {
+    const most = this.clear * 5, v = Math.hypot(vx, vy), k = v > most ? most / v : 1;
+    const still = v < this.clear * 0.08;
+    this.glide.x = still ? 0 : vx * k;
+    this.glide.y = still ? 0 : vy * k;
+    this.glide.zoom = Math.abs(vZoom) < 0.15 ? 0 : clamp(vZoom, -3, 3);
+  }
+
+  // ---------- Trips ----------
+  flyTo(p: XY, { altitudeMiles = this.y, seconds, look = false }: TripOptions = {}): Promise<void> {
+    this.stop();
+    const alt1 = clamp(altitudeMiles, MIN_CLEAR, CEILING);
+    let [x, y] = p, pitch1 = Math.min(this.pitch, -20); // low enough to see where it lands
+    if (look) { // stand back so that the place is in the middle of the screen
+      const clear = Math.max(MIN_CLEAR, alt1 - this.shown(this.groundFt(p), alt1));
+      pitch1 = Math.min(-14, comfortPitch(clear));
+      const back = clear / Math.tan(-pitch1 * RAD), h = this.heading * RAD;
+      x -= Math.sin(h) * back;
+      y -= Math.cos(h) * back;
+    }
+    y = clamp(y, this.meta.yMin, this.meta.yMax);
+    const dx = this.lapDelta(this.pos[0], x), dy = y - this.pos[1];
+    const path = zoomPath(Math.hypot(dx, dy), this.y * 1.6, alt1 * 1.6);
+    const time = this.calm ? 0 : seconds ?? clamp(path.length * 0.85, 1, 7);
+    return new Promise((done) => {
+      this.trip = { from: this.pos, dx, dy, path, alt1, pitch0: this.pitch, pitch1, t: 0, seconds: time, lift: 0, done };
+    });
+  }
+  private travel(trip: Trip, dt: number) {
+    trip.t = Math.min(1, trip.t + dt / Math.max(trip.seconds, 1e-3));
+    const at = trip.path.at(smooth(trip.t)), end = trip.t === 1;
+    const go = (along: number): XY => [trip.from[0] + trip.dx * along, trip.from[1] + trip.dy * along];
+    this.moveTo(...go(end ? 1 : at.along));
+    this.y = end ? trip.alt1 : Math.min(CEILING, at.span / 1.6);
+    if (!end) { // rise early for hills on the way
+      const next = go(trip.path.at(smooth(trip.t + 0.4 / trip.seconds)).along);
+      const need = this.shown(Math.max(this.groundFt(this.pos), this.groundFt(next))) + this.y * 0.1 - this.y;
+      trip.lift += (Math.max(0, need) * smooth((1 - trip.t) * 4) - trip.lift) * ease(dt, 0.15);
+      this.y += trip.lift;
+    }
+    this.hold = null;
+    this.stayAboveGround();
+    this.pitch = trip.pitch0 + (trip.pitch1 - trip.pitch0) * smooth(trip.t);
+    if (end) { this.trip = null; trip.done(); }
+  }
+
+  // ---------- Each frame ----------
+  step(dt: number, s: Steer) {
+    const steering = Boolean(s.ahead || s.side || s.turn || s.climb || s.nod);
+    if (steering && (this.trip || this.glide.x || this.glide.y || this.glide.zoom)) this.stop();
+    const { v, glide } = this;
+    const follow = (now: number, want: number) => {
+      const next = now + (want - now) * ease(dt, want ? 0.28 : 0.4);
+      return !want && Math.abs(next) < 0.004 ? 0 : next;
+    };
+    v.ahead = follow(v.ahead, s.ahead * s.fast);
+    v.side = follow(v.side, s.side * s.fast);
+    v.turn = follow(v.turn, s.turn);
+    v.climb = follow(v.climb, s.climb);
+    v.nod = follow(v.nod, s.nod);
+    this.roll = this.calm ? 0 : -BANK * v.turn * clamp(Math.abs(v.ahead), 0, 1);
+    if (this.trip) {
+      Object.assign(v, { ahead: 0, side: 0, turn: 0, climb: 0, nod: 0 });
+      this.roll = 0;
+      this.travel(this.trip, dt);
+      return;
+    }
+
+    if (v.turn || v.nod) this.look(v.turn * TURN * dt, v.nod * NOD * dt);
+    if (glide.zoom) {
+      this.zoom(glide.zoom * dt);
+      glide.zoom *= 1 - ease(dt, 0.25);
+      if (Math.abs(glide.zoom) < 0.02) glide.zoom = 0;
+    }
+    const pace = Math.max(MIN_SPEED, (this.hold ?? this.clear) * SPEED), h = this.heading * RAD;
+    const vx = (Math.sin(h) * v.ahead + Math.cos(h) * v.side) * pace + glide.x;
+    const vy = (Math.cos(h) * v.ahead - Math.sin(h) * v.side) * pace + glide.y;
+    if (glide.x || glide.y) {
+      const keep = 1 - ease(dt, 0.55);
+      glide.x *= keep;
+      glide.y *= keep;
+      if (Math.hypot(glide.x, glide.y) < this.clear * 0.01) glide.x = glide.y = 0;
+    }
+    if (vx || vy || v.climb) {
+      this.hold ??= this.clear;
+      const base = this.y - this.hold;
+      this.moveTo(this.pos[0] + vx * dt, this.pos[1] + vy * dt);
+      // Ride over the land at a steady height, looking a second ahead so that hills lift the camera gently.
+      const at = (t: number) => this.groundFt([this.pos[0] + vx * t, this.pos[1] + vy * t]);
+      const ground = this.shown(Math.max(at(0), at(0.5), at(1)));
+      const was = this.hold;
+      this.hold = clamp(was * Math.exp(v.climb * CLIMB * dt), MIN_CLEAR, CEILING);
+      if (v.climb) this.lean(was, this.hold);
+      this.y = base + (ground - base) * ease(dt, 0.6) + this.hold;
+      if (this.y >= CEILING) this.hold = Math.min(this.hold, CEILING - ground);
+    }
+    this.stayAboveGround();
+  }
+}

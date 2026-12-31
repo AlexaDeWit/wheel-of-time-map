@@ -1,7 +1,75 @@
-.place-card {
-  position: absolute; left: 12px; bottom: 12px; box-sizing: border-box; width: min(320px, calc(100% - 24px)); padding: 12px 16px;
-  pointer-events: auto; background: var(--ui-bg); color: var(--ui-text); border: 1px solid var(--ui-border); border-radius: 8px;
+/* Layout only: every colour and font comes from the style pack. */
+.map-ui { position: absolute; inset: 0; pointer-events: none; z-index: 2; font: 16px/1.45 var(--ui-font); color: var(--ui-text); }
+.map-ui [hidden] { display: none !important; }
+.map-ui * { box-sizing: border-box; }
+.map-ui button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; min-height: 44px; }
+.map-ui .icon { flex: none; width: 44px; padding: 0; }
+.map-ui :focus-visible { outline: 2px solid var(--ui-accent); outline-offset: 2px; }
+.map-ui h2:focus { outline: none; }
+.map-ui h2, .map-ui h3, .map-ui p, .map-ui ul { margin: 0; padding: 0; }
+.map-ui ul { list-style: none; }
+.map-ui h2 { font-size: 21px; line-height: 1.25; }
+.map-ui h3 { font-size: 14px; font-weight: 600; }
+.map-ui .quiet { color: var(--ui-muted); font-size: 14px; }
+.map-ui a, .map-ui summary { color: var(--ui-accent); }
+.map-ui summary { cursor: pointer; padding: 10px 0; font-size: 14px; }
+
+.map-ui .top {
+  position: absolute; left: max(12px, env(safe-area-inset-left)); right: max(12px, env(safe-area-inset-right)); top: max(12px, env(safe-area-inset-top));
+  display: flex; flex-direction: column; gap: 8px; max-height: calc(100% - 24px);
 }
-.place-card h2 { margin: 0 0 4px; font-size: 18px; }
-.place-card p { margin: 0 0 8px; color: var(--ui-muted); }
-.place-card button { min-height: 40px; margin-right: 8px; padding: 0 12px; font: inherit; color: var(--ui-accent); background: none; border: 1px solid var(--ui-border); border-radius: 6px; }
+.map-ui .bar { display: flex; gap: 8px; }
+.map-ui .search, .map-ui .news-button, .map-ui .top > ul, .map-ui .note, .place-card, .news-panel {
+  pointer-events: auto; background: var(--ui-bg); border: 1px solid var(--ui-border); border-radius: 8px;
+}
+.map-ui .search { display: flex; flex: 1; min-width: 0; }
+.map-ui .search input { flex: 1; min-width: 0; height: 44px; padding: 0 14px; font: inherit; color: inherit; background: none; border: 0; border-radius: 8px; }
+.map-ui .search input::placeholder { color: var(--ui-muted); opacity: 1; }
+.map-ui .news-button { flex: none; padding: 0 14px; color: var(--ui-accent); }
+.map-ui .news-button.fresh { font-weight: 700; border-color: var(--ui-accent); }
+.map-ui .top > ul { overflow-y: auto; overscroll-behavior: contain; padding: 4px 0; max-height: 60vh; max-height: 60dvh; }
+.map-ui .top > ul li { padding: 8px 14px; display: flex; flex-direction: column; }
+.map-ui [role=option] { cursor: pointer; }
+.map-ui [role=option][aria-selected=true], .map-ui [role=option]:hover { box-shadow: inset 3px 0 var(--ui-accent); }
+.map-ui .note { display: flex; }
+.map-ui .note > button:first-child { flex: 1; text-align: left; padding: 8px 0 8px 14px; color: var(--ui-accent); }
+.map-ui .where { align-self: flex-start; padding: 0 4px; font: 500 14px var(--label-font); color: var(--label-text); text-shadow: 0 0 3px var(--label-halo), 0 0 3px var(--label-halo), 0 0 6px var(--label-halo); }
+.map-ui.searching .where, .map-ui.searching .note, .map-ui.searching .news-button { display: none; }
+
+.place-card, .news-panel {
+  position: absolute; left: 0; right: 0; bottom: 0; overflow-y: auto; overscroll-behavior: contain;
+  border-width: 1px 0 0; border-radius: 12px 12px 0 0; padding-bottom: env(safe-area-inset-bottom);
+}
+.place-card { max-height: 45%; }
+.news-panel { max-height: 80%; }
+.map-ui.searching .place-card, .map-ui.reading .place-card { display: none; }
+.map-ui header { position: sticky; top: 0; z-index: 1; display: flex; justify-content: space-between; gap: 8px; padding: 12px 4px 8px 16px; background: var(--ui-bg); }
+.map-ui .body { display: flex; flex-direction: column; gap: 14px; padding: 0 16px 16px; }
+.map-ui .body .main { align-self: flex-start; padding: 0 16px; color: var(--ui-accent); border: 1px solid var(--ui-accent); border-radius: 6px; }
+
+/* Four kinds of detail, four edges: solid for the books, looser the further we are from them. */
+.map-ui .basis { display: flex; flex-direction: column; gap: 6px; padding-left: 12px; border-left: 3px solid var(--ui-accent); }
+.map-ui .basis.unsorted { border-left-color: var(--ui-border); }
+.map-ui .basis.inferred { border-left-style: dashed; }
+.map-ui .basis.history { border-left: 5px double var(--ui-muted); }
+.map-ui .basis.guess { border-left: 3px dotted var(--ui-muted); }
+.map-ui .basis.guess > p:not(.quiet), .map-ui .basis.guess li, .map-ui .basis.history li { font-style: italic; }
+.map-ui .basis li > .quiet { font-style: normal; }
+.map-ui .body ul { display: flex; flex-direction: column; gap: 10px; }
+.map-ui .via { display: block; font-size: 13px; font-style: normal; color: var(--ui-muted); overflow-wrap: anywhere; }
+.map-ui .via a { display: inline-block; padding: 4px 0; }
+.map-ui .sources li { font-size: 14px; }
+.news-panel li > * { display: flex; flex-direction: column; width: 100%; padding: 6px 0; text-align: left; }
+.news-panel li button strong { color: var(--ui-accent); }
+
+@media (min-width: 720px) {
+  .map-ui .top { width: 380px; right: auto; }
+  .place-card, .news-panel { width: 380px; right: auto; left: max(12px, env(safe-area-inset-left)); border-width: 1px; border-radius: 8px; }
+  .place-card, .news-panel { top: 104px; bottom: auto; max-height: calc(100% - 116px); }
+  .map-ui.has-card .note { display: none; }
+}
+/* A phone on its side: the card goes beside the view, not over half of it. */
+@media (max-height: 500px) and (max-width: 950px) and (orientation: landscape) {
+  .map-ui .top { width: 300px; right: auto; }
+  .place-card { left: auto; right: 0; top: 0; bottom: 0; width: 300px; max-height: none; border-width: 0 0 0 1px; border-radius: 0; }
+}
