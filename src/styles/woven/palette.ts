@@ -27,6 +27,6 @@ export const sky = ['#edc278', '#d98047', '#ad4545', '#702b4f', '#3b2454', '#211
 export const thread = {
   gold: '#e6b354', linen: '#e2cfa6', haze: '#cc7a4f', star: '#f2dba6',
   shade: '#75618f', // what shadow does to a dye: a multiplier, not a colour to see
-  foam: '#94b8b8', plum: ['#61385c', '#472b52'], ember: '#f2732b', smoke: ['#99859c', '#705c7a'],
+  foam: '#94b8b8', plum: ['#74466b', '#573663'], ember: '#f2732b', smoke: ['#99859c', '#705c7a'],
   quilt: ['#d19e42', '#78853d', '#b3613d', '#a3914a'],
 } as const;
