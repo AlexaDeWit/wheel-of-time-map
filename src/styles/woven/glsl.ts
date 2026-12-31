@@ -102,9 +102,10 @@ vec3 wvYarn(int b, WvCell w, float elev, float slope, vec3 base, float miles) {
   float near = w.size * 16.0 * (fract(w.dye * 23.0) < w.next ? 2.0 : 1.0);
   float drift = wvNoise(w.at / near, max(1.0, 1024.0 / near));
   if (b == ${B(Biome.Forest)} || b == ${B(Biome.Conifer)} || b == ${B(Biome.Jungle)}) { // crowns: a lit top, a dark foot
-    vec2 crown = mod(id, 3.0);
-    bool top = wvHash(floor(id / 3.0)) < 0.1 + 0.9 * drift;
-    vec3 leaf = crown.y > 1.5 && crown.x > 0.5 ? light * 1.3 : crown.y < 0.5 ? dark * 0.9 : mix(light, dark, 0.4);
+    vec2 crown = mod(id, 4.0), middle = (w.id - crown + 2.0) * w.size; // one tree: four threads by four
+    float wood = wvNoise(middle / (w.size * 16.0), max(1.0, 64.0 / w.size));
+    bool top = wvHash(id - crown) < 0.1 + 0.9 * wood;
+    vec3 leaf = crown.y > 2.5 && crown.x > 0.5 ? light * 1.3 : crown.y < 0.5 ? dark * 0.9 : mix(light, dark, 0.4);
     return top ? leaf : dark * (0.92 + 0.16 * drift);
   }
   // Bands of height, as in a layered cloth. They widen with distance.
