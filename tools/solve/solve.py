@@ -242,8 +242,9 @@ class Model:
             return
         if i != ORIGIN and self.shape[i][0] in ("pt", "disc"):
             for e in f.get("estimates") or ([f] if isinstance(f.get("pos"), list) else []):
-                # the distances file fitted its positions to statements that are used here as well
-                sig = (e.get("pos_err") or 300) * (2 if e.get("file") == "distances" else 1.3)
+                # the distances file averaged both printed maps and fitted them to the stated distances,
+                # so it is the frame. Seanchan and Shara have only the far-lands reading; the others read one map
+                sig = (e.get("pos_err") or 300) * {"distances": 0.2, "far-lands": 0.5}.get(e.get("file"), 2.0)
                 self.cons.append(Constraint(self.centre(i), None, f_target(e["pos"]), max(sig, 2),
                                             f"{i} estimated at {e['pos']} by {e.get('file', '')}", (i,), f["src"], "estimate"))
         rels = list(f.get("rel") or [])
