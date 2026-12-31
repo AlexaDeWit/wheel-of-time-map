@@ -1,7 +1,7 @@
 {
  "format": 1,
  "source_thread": "Research the southern and western Westlands",
- "coverage_note": "Novel text was not available. Every fact comes through a secondary source or recall, as marked in via. Rows with book null had no citation in the source. The TV series was not used.",
+ "coverage_note": "Checked against the full text of the novels, the Companion and the 1997 guide on 2026-12-31. A source without 'via' was read directly. 'Companion' and 'World' mark facts that come from those books; the novels win where they differ. 'Map' means the maps printed in the books, used for relative position only. Sources with 'via' are still second-hand. Positions of the main cities are in distances.json, not here. The TV series was not used.",
  "features": [
   {
    "id": "arad-doman",
@@ -44,22 +44,21 @@
    ],
    "terrain": "Coastal nation squeezed between the ocean and the mountains, with forest in the east. Unclaimed land separates it from Saldaea.",
    "architecture": "Bandar Eban's style: tall square timber buildings like stacked boxes, hung with banners.",
-   "banner": "A hand holding a sword (the Sword and Hand).",
+   "banner": "A silver hand gripping a silver sword, point down, on four green and three blue stripes.",
    "src": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Arad%20Doman"
+     "book": "TGS",
+     "ch": 29,
+     "note": "streets and houses of the capital"
     },
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://wot.fandom.com/wiki/Arad_Doman"
+     "book": "CoT",
+     "ch": "prologue",
+     "note": "campaign places"
     },
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://bafybeiemxf5abjwjbikoz4mc3a3dla6ual3jsgpdr4cjr3oz3evfyavhwq.ipfs.4everland.io/wiki/Andor_(Wheel_of_Time).html"
+     "book": "Companion",
+     "note": "banner; Companion entry"
     }
    ],
    "confidence": "high",
@@ -73,12 +72,6 @@
    "region": "arad-doman",
    "importance": 2,
    "status": "inhabited",
-   "pos": [
-    -1650,
-    -300
-   ],
-   "pos_err": 250,
-   "pos_note": "Own estimate from the book distances listed in this file plus general memory of the printed map; a seed for the solver, not a sourced value.",
    "rel": [
     {
      "to": "river-dhagon",
@@ -89,48 +82,49 @@
      "how": "on"
     }
    ],
-   "terrain": "River-mouth port on a gentle slope that falls to the harbour, the widest part of the city; wealthy heights on the east.",
-   "look": "Rows of tall, square wooden buildings shaped like stacked boxes, on packed-earth streets edged with boardwalks. Long banners hang everywhere and serve as signs.",
+   "terrain": "River-mouth port on a slope that falls to the sea. The wealthy heights are in the east and the port is the widest part. The harbour is on the south side, the wall runs round the north and east, and an arm of the river passes north of the city.",
+   "look": "Square, box-like wooden houses in rows on packed-earth streets edged with boardwalks. Long banners hang everywhere and serve as signs.",
    "landmarks": [
     {
-     "name": "City gates",
-     "look": "Massive gates through the city wall"
+     "name": "City gate",
+     "look": "Massive gate in the wall; three roads, for Saldaea, Katar and Tarabon, leave on the east side"
     },
     {
      "name": "Arandi Square",
-     "look": "Main square with copper fountains of horses leaping from a frothing wave"
+     "look": "Near the centre by the royal palace, with copper fountains of horses leaping from a frothing wave"
     },
     {
      "name": "House Chadmar mansion",
-     "look": "One of the grandest houses; richer than the king's palace"
+     "look": "One of the grandest houses, in the northeast"
     },
     {
      "name": "Gull's Feast",
-     "look": "Dockside spot where fishermen dump waste"
+     "look": "Dockside district in the southeast where fishermen dump waste"
     }
    ],
    "src": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Bandar%20Eban"
-    },
-    {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://wot.fandom.com/wiki/Bandar_Eban"
+     "book": "TGS",
+     "ch": 29,
+     "note": "streets, houses, fountains, banners"
     },
     {
      "book": "TGS",
      "ch": 32,
-     "note": "ghost procession circles the city walls",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Bandar%20Eban"
+     "note": "wall on the landward side, slope to the sea"
     },
     {
      "book": "LoC",
      "ch": 20,
-     "note": "successor to older cities on the site",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Bandar%20Eban"
+     "note": "successor to an older city"
+    },
+    {
+     "book": "Map",
+     "note": "city plan printed in TGS: docks, wall, gates, squares"
+    },
+    {
+     "book": "Companion",
+     "note": "eastern heights are the rich part; the port is the widest"
     }
    ],
    "confidence": "high",
@@ -148,25 +142,23 @@
     "bandar-eban"
    ],
    "mouth": "aryth-ocean",
-   "note": "Mouth is well attested. The source in the Mountains of Mist is inferred.",
+   "note": "Course from the Companion and the printed map; no novel traces it.",
    "src": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Bandar%20Eban"
+     "book": "LoC",
+     "ch": 20,
+     "note": "mountains above the river lie just north of Arad Doman"
     },
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://wot.fandom.com/wiki/Arad_Doman"
+     "book": "Companion",
+     "note": "flows west from the northern Mountains of Mist; joins the Akuum just east of Bandar Eban"
     },
     {
-     "book": null,
-     "note": "mountains with stedding lie north of it; secondary source gives no book or chapter",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Steddings"
+     "book": "Map",
+     "note": "same course"
     }
    ],
-   "confidence": "medium",
+   "confidence": "high",
    "stated": true
   },
   {
@@ -177,12 +169,6 @@
    "region": "arad-doman",
    "importance": 3,
    "status": "inhabited",
-   "pos": [
-    -1300,
-    -450
-   ],
-   "pos_err": 250,
-   "pos_note": "Own estimate from the book distances listed in this file plus general memory of the printed map; a seed for the solver, not a sourced value.",
    "rel": [
     {
      "to": "mountains-of-mist",
@@ -195,42 +181,51 @@
      "dir": "N"
     },
     {
-     "to": "lake-somal",
-     "how": "near"
-    },
-    {
      "to": "almoth-plain",
      "how": "in",
      "dir": "NE",
-     "note": "Wikipedia puts it in the disputed northeast corner"
+     "note": "edge; the printed map puts it just south of the Domani border"
+    },
+    {
+     "to": "bandar-eban",
+     "how": "direction",
+     "dir": "SE"
     }
    ],
    "terrain": "Mining city on the western skirts of the Mountains of Mist.",
-   "look": "Run by its own near-independent lords. No description of buildings found.",
+   "look": "Rich, near-independent mining city: mines, foundries and forges. No description of its buildings in any book.",
    "src": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Katar"
+     "book": "CoT",
+     "ch": "prologue",
+     "note": "mines, forges and wealth"
     },
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://wot.fandom.com/wiki/Arad_Doman"
+     "book": "CoT",
+     "ch": "glossary"
     },
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://bafybeiemxf5abjwjbikoz4mc3a3dla6ual3jsgpdr4cjr3oz3evfyavhwq.ipfs.4everland.io/wiki/Andor_(Wheel_of_Time).html"
+     "book": "TGS",
+     "ch": 31,
+     "note": "called neutral ground, not quite Arad Doman"
     },
     {
      "book": "World",
-     "note": "built on the site of Iman, capital of Safer; has a Waygate",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Katar"
+     "note": "on the site of Iman, capital of Safer"
+    },
+    {
+     "book": "Map",
+     "note": "just south of the Domani border, northeast edge of Almoth Plain"
     }
    ],
-   "confidence": "medium",
-   "stated": true
+   "confidence": "high",
+   "stated": true,
+   "pos": [
+    -1720.0,
+    -260.0
+   ],
+   "pos_err": 150,
+   "pos_note": "Own estimate: where the place sits on the printed Westlands map relative to cities already fitted in distances.json. Good to the stated error, no better."
   },
   {
    "id": "katar-waygate",
@@ -247,11 +242,17 @@
    ],
    "src": [
     {
+     "book": "LoC",
+     "ch": 20,
+     "note": "the Ogier elder lists Iman among cities with Waygates"
+    },
+    {
      "book": "World",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Katar"
+     "ch": 19,
+     "note": "Iman stood where Katar is"
     }
    ],
-   "confidence": "medium",
+   "confidence": "high",
    "stated": true
   },
   {
@@ -269,15 +270,9 @@
    ],
    "src": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://wot.fandom.com/wiki/Arad_Doman"
-    },
-    {
      "book": "CoT",
      "ch": "prologue",
-     "note": "battle site",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Arad%20Doman"
+     "note": "battle site"
     }
    ],
    "confidence": "medium",
@@ -301,8 +296,7 @@
     {
      "book": "CoT",
      "ch": "prologue",
-     "note": "named in Ituralde's campaign; no position given",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Arad%20Doman"
+     "note": "named in Ituralde's campaign; no position given"
     }
    ],
    "confidence": "low",
@@ -326,8 +320,7 @@
     {
      "book": "CoT",
      "ch": "prologue",
-     "note": "named in Ituralde's campaign; no position given",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Arad%20Doman"
+     "note": "named in Ituralde's campaign; no position given"
     }
    ],
    "confidence": "low",
@@ -351,8 +344,7 @@
     {
      "book": "CoT",
      "ch": "prologue",
-     "note": "named in Ituralde's campaign; no position given",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Arad%20Doman"
+     "note": "named in Ituralde's campaign; no position given"
     }
    ],
    "confidence": "low",
@@ -376,8 +368,7 @@
     {
      "book": "CoT",
      "ch": "prologue",
-     "note": "named in Ituralde's campaign; no position given",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Arad%20Doman"
+     "note": "named in Ituralde's campaign; no position given"
     }
    ],
    "confidence": "low",
@@ -393,20 +384,30 @@
    "rel": [
     {
      "to": "arad-doman",
-     "how": "in"
+     "how": "in",
+     "dir": "S"
     }
    ],
    "status": "unknown",
-   "note": "Name only in the sources read; no position.",
    "src": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Arad%20Doman"
+     "book": "TGS",
+     "ch": "prologue",
+     "note": "walled city"
+    },
+    {
+     "book": "TGS",
+     "ch": 6,
+     "note": "the battle"
+    },
+    {
+     "book": "Companion",
+     "note": "in southern Arad Doman"
     }
    ],
-   "confidence": "low",
-   "stated": true
+   "confidence": "high",
+   "stated": true,
+   "look": "Fairly large city behind a granite wall about twenty feet high."
   },
   {
    "id": "natrins-barrow",
@@ -430,40 +431,40 @@
      "stated": false
     }
    ],
-   "terrain": "Forested ridge above water in eastern Arad Doman.",
-   "look": "Tall rectangular palace-fort of stacked tiers that narrow toward the top; elegant yet fortified.",
+   "terrain": "On its own ridge beside a small three-cornered mountain lake, among pines.",
+   "look": "White stone palace-fort of rectangular tiers stacked and narrowing upward.",
    "changes": [
     {
-     "what": "Erased completely by balefire, leaving bare ground",
+     "what": "Erased by balefire, leaving bare ground",
      "src": [
       {
        "book": "TGS",
-       "ch": 37,
-       "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Arad%20Doman"
+       "ch": 37
+      },
+      {
+       "book": "ToM",
+       "ch": "prologue"
       }
      ]
     }
    ],
    "src": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://wot.fandom.com/wiki/Natrin%27s_Barrow"
-    },
-    {
      "book": "TGS",
      "ch": 37,
-     "note": "destroyed with balefire",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Arad%20Doman"
+     "note": "look, setting and destruction"
     },
     {
-     "book": "LoC",
-     "ch": 6,
-     "note": "Graendal's palace is in sight of the Mountains of Mist",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Arad%20Doman"
+     "book": "ToM",
+     "ch": "prologue",
+     "note": "the bare ground left"
+    },
+    {
+     "book": "Companion",
+     "note": "built to watch the passes of the Mountains of Mist"
     }
    ],
-   "confidence": "medium",
+   "confidence": "high",
    "stated": true
   },
   {
@@ -473,12 +474,6 @@
    "type": "plain",
    "region": "westlands",
    "importance": 2,
-   "pos": [
-    -1650,
-    -750
-   ],
-   "pos_err": 250,
-   "pos_note": "Own estimate from the book distances listed in this file plus general memory of the printed map; a seed for the solver, not a sourced value.",
    "rel": [
     {
      "to": [
@@ -499,24 +494,27 @@
    "note": "Site of the vanished nation of Almoth, which also held Toman Head.",
    "src": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Almoth%20Plain"
-    },
-    {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://wot.fandom.com/wiki/Almoth_Plain"
+     "book": "TGH",
+     "ch": 4,
+     "note": "disputed by Arad Doman and Tarabon"
     },
     {
      "book": "TGH",
-     "ch": 4,
-     "note": "long disputed by Arad Doman and Tarabon",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Tarabon"
+     "ch": 5,
+     "note": "towns answer to mayors only"
+    },
+    {
+     "book": "Companion"
     }
    ],
    "confidence": "high",
-   "stated": true
+   "stated": true,
+   "pos": [
+    -1950.0,
+    -430.0
+   ],
+   "pos_err": 180,
+   "pos_note": "Own estimate: where the place sits on the printed Westlands map relative to cities already fitted in distances.json. Good to the stated error, no better."
   },
   {
    "id": "paerish-swar",
@@ -545,13 +543,26 @@
    "terrain": "Very large dark forest along the western foot of the Mountains of Mist.",
    "src": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Paerish%20Swar"
+     "book": "LoC",
+     "ch": 20,
+     "note": "great forest beside the plain's abandoned stedding"
+    },
+    {
+     "book": "Companion"
+    },
+    {
+     "book": "Map",
+     "note": "west foot of the Mountains of Mist"
     }
    ],
-   "confidence": "medium",
-   "stated": true
+   "confidence": "high",
+   "stated": true,
+   "pos": [
+    -1730.0,
+    -430.0
+   ],
+   "pos_err": 180,
+   "pos_note": "Own estimate: where the place sits on the printed Westlands map relative to cities already fitted in distances.json. Good to the stated error, no better."
   },
   {
    "id": "abandoned-stedding-almoth-plain",
@@ -575,10 +586,10 @@
     {
      "book": "LoC",
      "ch": 20,
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Almoth%20Plain"
+     "note": "deep on the plain near the great forest"
     }
    ],
-   "confidence": "medium",
+   "confidence": "high",
    "stated": true
   },
   {
@@ -588,12 +599,6 @@
    "type": "other",
    "region": "westlands",
    "importance": 2,
-   "pos": [
-    -1900,
-    -750
-   ],
-   "pos_err": 250,
-   "pos_note": "Own estimate from the book distances listed in this file plus general memory of the printed map; a seed for the solver, not a sourced value.",
    "rel": [
     {
      "to": "almoth-plain",
@@ -618,27 +623,37 @@
     "falme",
     "atuans-mill"
    ],
-   "terrain": "Long hilly, forested peninsula running into the Aryth Ocean, with mountains along the north coast.",
-   "look": "Small villages, many emptied by the Seanchan during TGH.",
+   "terrain": "Long peninsula of low, lightly wooded hills, with modest mountains along the north. The coast is dark cliff broken by narrow strips of sand.",
+   "look": "Small independent towns and fishing villages, many emptied by the Seanchan.",
    "src": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Toman%20Head"
+     "book": "TGH",
+     "ch": 29,
+     "note": "coast and fishing villages"
     },
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://wot.fandom.com/wiki/Falme"
+     "book": "TGH",
+     "ch": 44,
+     "note": "low wooded hills"
     },
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://wot.fandom.com/wiki/Toman_Head"
+     "book": "LoC",
+     "ch": 20,
+     "note": "mountains along the north"
+    },
+    {
+     "book": "Map",
+     "note": "position"
     }
    ],
    "confidence": "high",
-   "stated": true
+   "stated": true,
+   "pos": [
+    -2240.0,
+    -370.0
+   ],
+   "pos_err": 180,
+   "pos_note": "Own estimate: where the place sits on the printed Westlands map relative to cities already fitted in distances.json. Good to the stated error, no better."
   },
   {
    "id": "toman-head-north-mountains",
@@ -659,10 +674,10 @@
     {
      "book": "LoC",
      "ch": 20,
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Toman%20Head"
+     "note": "low mountains along the north of the Head"
     }
    ],
-   "confidence": "medium",
+   "confidence": "high",
    "stated": true
   },
   {
@@ -682,11 +697,10 @@
    "src": [
     {
      "book": "LoC",
-     "ch": 20,
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Toman%20Head"
+     "ch": 20
     }
    ],
-   "confidence": "medium",
+   "confidence": "high",
    "stated": true
   },
   {
@@ -697,12 +711,6 @@
    "region": "toman-head",
    "importance": 1,
    "status": "inhabited",
-   "pos": [
-    -2050,
-    -770
-   ],
-   "pos_err": 250,
-   "pos_note": "Own estimate from the book distances listed in this file plus general memory of the printed map; a seed for the solver, not a sourced value.",
    "rel": [
     {
      "to": "toman-head",
@@ -715,12 +723,12 @@
      "how": "on"
     }
    ],
-   "terrain": "Fills a deep hollow with high cliffs around a harbour that opens west.",
-   "look": "Unwalled dark-stone town with slate roofs, cobbled streets and stone docks, climbing steeply from the water.",
+   "terrain": "On a spit at the very tip of Toman Head. Cliffs stand on both sides of the harbour mouth and the town climbs the hollow between them.",
+   "look": "Dark stone houses with slate roofs on cobbled streets, taller toward the top of the hollow, above stone docks.",
    "landmarks": [
     {
-     "name": "Tower of the Watchers",
-     "look": "Watchers Over the Waves keep watch from a tower on the cliff above the harbour"
+     "name": "Towers of the Watchers",
+     "look": "More than one tower on one of the cliffs, above the harbour mouth, where every ship must pass beneath"
     },
     {
      "name": "The Three Plum Blossoms",
@@ -734,34 +742,30 @@
      "src": [
       {
        "book": "TGH",
-       "ch": 47,
-       "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Falme"
+       "ch": 29
+      },
+      {
+       "book": "TGH",
+       "ch": 47
       }
      ]
     }
    ],
    "src": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Falme"
-    },
-    {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://wot.fandom.com/wiki/Falme"
-    },
-    {
      "book": "TGH",
      "ch": 29,
-     "note": "the Spray brought in",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Falme"
+     "note": "cliffs, towers, docks, houses"
     },
     {
      "book": "TGH",
      "ch": 47,
-     "note": "battle",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Falme"
+     "note": "battle"
+    },
+    {
+     "book": "World",
+     "ch": 19,
+     "note": "on the site of Miereallen"
     }
    ],
    "confidence": "high",
@@ -794,8 +798,7 @@
      "src": [
       {
        "book": "TGH",
-       "ch": 41,
-       "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Atuans%20Mill"
+       "ch": 41
       }
      ]
     }
@@ -803,12 +806,13 @@
    "src": [
     {
      "book": "TGH",
-     "ch": 41,
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Atuans%20Mill"
+     "ch": 41
     }
    ],
-   "confidence": "medium",
-   "stated": true
+   "confidence": "high",
+   "stated": true,
+   "look": "Village around a square, half deserted, with a burned patch in the square.",
+   "note": "A nearby hill village has a paved square at the top and flat-roofed stone houses."
   },
   {
    "id": "toman-head-waygate",
@@ -821,19 +825,28 @@
     {
      "to": "toman-head",
      "how": "in"
+    },
+    {
+     "to": "abandoned-stedding-toman-head",
+     "how": "near"
     }
    ],
-   "note": "Exact position not given in the sources read.",
+   "note": "Taking the stedding to be the one named in LoC 20 is an inference.",
    "src": [
     {
      "book": "TGH",
+     "ch": 34,
+     "note": "outside a long-abandoned stedding"
+    },
+    {
+     "book": "TGH",
      "ch": 40,
-     "note": "arrival by the Ways from Tar Valon",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Toman%20Head"
+     "note": "dense shrubs around it"
     }
    ],
-   "confidence": "medium",
-   "stated": true
+   "confidence": "high",
+   "stated": true,
+   "look": "Hidden by dense shrubs, with few trees near."
   },
   {
    "id": "tarabon",
@@ -880,14 +893,20 @@
    ],
    "src": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Tarabon"
+     "book": "TGH",
+     "ch": 4
     },
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://wot.fandom.com/wiki/Shadow_Coast"
+     "book": "KoD",
+     "ch": "prologue",
+     "note": "over 400 miles across for Ituralde's raid"
+    },
+    {
+     "book": "Companion"
+    },
+    {
+     "book": "Map",
+     "note": "borders"
     }
    ],
    "confidence": "high",
@@ -901,12 +920,6 @@
    "region": "tarabon",
    "importance": 2,
    "status": "inhabited",
-   "pos": [
-    -1750,
-    -1250
-   ],
-   "pos_err": 250,
-   "pos_note": "Own estimate from the book distances listed in this file plus general memory of the printed map; a seed for the solver, not a sourced value.",
    "rel": [
     {
      "to": "river-andahar",
@@ -917,24 +930,28 @@
      "how": "near"
     }
    ],
-   "terrain": "Steep hills on three peninsulas that reach south into Tanchico Bay: Verana (east), Maseta (middle), Calpene (west, nearest the sea).",
-   "look": "Huge sprawling harbour city, bigger than Tear, with a great open-air arena on each peninsula and forts ringing the bay.",
+   "terrain": "Steep hills on three peninsulas that point south into Tanchico Bay: Verana (east), Maseta (middle), Calpene (west, nearest the sea). The city spreads up the north shore behind them; the river comes in from the east and the bay opens west to the ocean about 3 to 4 miles past the Calpene (scale of the guide's plan).",
+   "look": "White buildings climbing the hills, hundreds of thin towers and pointed domes, some gilded, on cramped twisting streets. Bigger than Tear. The guide adds that the white plaster is cracking off brick and wood.",
    "landmarks": [
     {
      "name": "Panarch's Palace",
-     "look": "On the Verana; its white-columned hall is a museum of ancient relics and skeletons of extinct animals"
+     "look": "White palace on one of the highest hills, on the Verana, with broad stairs and a square; holds a museum of relics"
     },
     {
      "name": "Panarch's Circle",
-     "look": "Arena on the Verana, slightly smaller than the King's Circle"
+     "look": "Tall round wall of white stone on the Verana, under half a mile from the palace"
     },
     {
      "name": "King's Circle",
-     "look": "Largest arena, on the Maseta"
+     "look": "Arena on the Maseta; the largest, per the guide"
     },
     {
      "name": "Great Circle",
-     "look": "Smallest arena despite its name, on the Calpene; horse races and fireworks"
+     "look": "Arena on the Calpene; the smallest despite its name, per the guide"
+    },
+    {
+     "name": "Garden of Silver Breezes",
+     "look": "Wine garden on a hill in the middle of the Calpene"
     },
     {
      "name": "Harbour forts",
@@ -947,12 +964,15 @@
    ],
    "changes": [
     {
-     "what": "Seanchan destroy the Illuminators' Guild house",
+     "what": "Illuminators' chapter house blown apart and lost in the Seanchan conquest",
      "src": [
       {
        "book": "WH",
-       "ch": 15,
-       "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Tanchico"
+       "ch": 15
+      },
+      {
+       "book": "CoT",
+       "ch": "glossary"
       }
      ]
     }
@@ -961,22 +981,31 @@
     {
      "book": "TSR",
      "ch": 11,
-     "note": "three hilly peninsulas, circles and fortresses",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Tanchico"
+     "note": "peninsulas, circles, fortresses, palace"
     },
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://wot.fandom.com/wiki/Tanchico"
+     "book": "TSR",
+     "ch": 38,
+     "note": "Verana easternmost; flat-roofed house; garden on the Calpene"
     },
     {
-     "book": null,
-     "note": "about five miles up the Andahar; secondary source gives no book or chapter",
-     "via": "https://en-academic.com/dic.nsf/enwiki/194001"
+     "book": "TSR",
+     "ch": 39,
+     "note": "docks on the westernmost peninsula"
+    },
+    {
+     "book": "TSR",
+     "ch": 46,
+     "note": "cramped twisting streets"
+    },
+    {
+     "book": "World",
+     "note": "text and city plan"
     }
    ],
    "confidence": "high",
-   "stated": true
+   "stated": true,
+   "layout": "From the guide's plan: about 5 miles of built-up shore east to west; wall with round towers round the north side; forts at both ends of the wall, on the south shore and on both headlands at the bay mouth."
   },
   {
    "id": "tanchico-bay",
@@ -995,8 +1024,11 @@
    "src": [
     {
      "book": "TSR",
-     "ch": 11,
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Tanchico"
+     "ch": 11
+    },
+    {
+     "book": "World",
+     "note": "city plan"
     }
    ],
    "confidence": "high",
@@ -1014,20 +1046,22 @@
     "tanchico",
     "tanchico-bay"
    ],
-   "note": "Mouth stated. Source in the Mountains of Mist is inferred.",
+   "note": "Not named in the novels.",
    "src": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Tanchico"
+     "book": "Companion",
+     "note": "flows west-southwest into Tanchico Bay"
     },
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://wot.fandom.com/wiki/Tanchico"
+     "book": "World",
+     "note": "city plan: enters from the east"
+    },
+    {
+     "book": "Map",
+     "note": "course from the Mountains of Mist"
     }
    ],
-   "confidence": "medium",
+   "confidence": "high",
    "stated": true
   },
   {
@@ -1052,9 +1086,9 @@
    ],
    "src": [
     {
-     "book": "TGS",
+     "book": "KoD",
      "ch": "prologue",
-     "via": "https://13depository.blogspot.com/2009/10/storm-is-coming-13-mired-in-altara-part.html"
+     "note": "just over the border"
     }
    ],
    "confidence": "medium",
@@ -1077,9 +1111,9 @@
    "note": "Name only in the sources read; no position.",
    "src": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Tarabon"
+     "book": "TSR",
+     "ch": 51,
+     "note": "named only"
     }
    ],
    "confidence": "low",
@@ -1095,45 +1129,70 @@
    "status": "inhabited",
    "rel": [
     {
-     "to": "tarabon",
-     "how": "in"
+     "to": [
+      "tanchico",
+      "amador"
+     ],
+     "how": "between"
     }
    ],
-   "note": "Name only in the sources read; no position.",
    "src": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Tarabon"
+     "book": "KoD",
+     "ch": "prologue"
+    },
+    {
+     "book": "Companion",
+     "note": "about halfway from Tanchico to Amador"
+    },
+    {
+     "book": "Map",
+     "note": "on the road between them"
     }
    ],
-   "confidence": "low",
-   "stated": true
+   "confidence": "high",
+   "stated": true,
+   "pos": [
+    -1950.0,
+    -1020.0
+   ],
+   "pos_err": 150,
+   "pos_note": "Own estimate: where the place sits on the printed Westlands map relative to cities already fitted in distances.json. Good to the stated error, no better."
   },
   {
    "id": "alcruna",
    "name": "Alcruna",
    "kind": "place",
-   "type": "town",
+   "type": "village",
    "region": "tarabon",
    "importance": 4,
    "status": "inhabited",
    "rel": [
     {
      "to": "tarabon",
-     "how": "in"
+     "how": "in",
+     "dir": "NE"
+    },
+    {
+     "to": "almoth-plain",
+     "how": "near",
+     "dir": "S"
     }
    ],
-   "note": "Name only in the sources read; no position.",
    "src": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Tarabon"
+     "book": "TGH",
+     "ch": 5,
+     "note": "flyspeck near the northern border"
+    },
+    {
+     "book": "Companion",
+     "note": "in eastern Tarabon"
     }
    ],
-   "confidence": "low",
-   "stated": true
+   "confidence": "high",
+   "stated": true,
+   "terrain": "On a river at the edge of Almoth Plain."
   },
   {
    "id": "serana",
@@ -1145,20 +1204,24 @@
    "status": "inhabited",
    "rel": [
     {
-     "to": "tarabon",
-     "how": "in"
+     "to": [
+      "elmora",
+      "amadicia"
+     ],
+     "how": "between",
+     "note": "about halfway from Elmora to the Amadician border"
     }
    ],
-   "note": "Name only in the sources read; no position.",
    "src": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Tarabon"
+     "book": "KoD",
+     "ch": "prologue"
     }
    ],
-   "confidence": "low",
-   "stated": true
+   "confidence": "high",
+   "stated": true,
+   "terrain": "Flat grassy valley among forested hills.",
+   "look": "Wooden buildings under red, green and blue roof tiles."
   },
   {
    "id": "shadow-coast",
@@ -1167,12 +1230,6 @@
    "type": "other",
    "region": "westlands",
    "importance": 2,
-   "pos": [
-    -1600,
-    -1650
-   ],
-   "pos_err": 300,
-   "pos_note": "Own estimate from the book distances listed in this file plus general memory of the printed map; a seed for the solver, not a sourced value.",
    "rel": [
     {
      "to": "amadicia",
@@ -1186,7 +1243,7 @@
     }
    ],
    "bounds": {
-    "N": "river-sharia",
+    "N": "amadicia",
     "E": "altara",
     "S": "sea-of-storms",
     "W": "aryth-ocean"
@@ -1195,24 +1252,30 @@
    "look": "Nearly empty wilderness with dangerous animals.",
    "src": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Shadow%20Coast"
-    },
-    {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://wot.fandom.com/wiki/Shadow_Coast"
-    },
-    {
      "book": "LoC",
-     "ch": 20,
-     "note": "living and abandoned stedding here",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Shadow%20Coast"
+     "ch": 20
+    },
+    {
+     "book": "CoT",
+     "ch": 24,
+     "note": "stedding in its mountains"
+    },
+    {
+     "book": "Companion"
+    },
+    {
+     "book": "Map",
+     "note": "outside every border"
     }
    ],
    "confidence": "high",
-   "stated": true
+   "stated": true,
+   "pos": [
+    -1990.0,
+    -1400.0
+   ],
+   "pos_err": 170,
+   "pos_note": "Own estimate: where the place sits on the printed Westlands map relative to cities already fitted in distances.json. Good to the stated error, no better."
   },
   {
    "id": "windbiters-finger",
@@ -1221,18 +1284,12 @@
    "type": "other",
    "region": "shadow-coast",
    "importance": 3,
-   "pos": [
-    -1950,
-    -1900
-   ],
-   "pos_err": 350,
-   "pos_note": "Own estimate from the book distances listed in this file plus general memory of the printed map; a seed for the solver, not a sourced value.",
    "rel": [
     {
      "to": "shadow-coast",
-     "how": "near",
+     "how": "on",
      "dir": "SW",
-     "note": "runs several hundred miles out to sea; compass direction inferred"
+     "note": "from the middle of the coast, running southwest"
     }
    ],
    "terrain": "Jagged peninsula, partly drowned, so it breaks into rocks and islets.",
@@ -1240,16 +1297,22 @@
    "src": [
     {
      "book": "Companion",
-     "via": "https://wot.fandom.com/wiki/Windbiter%27s_Finger"
+     "note": "runs southwest from the middle of the Shadow Coast"
     },
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://wot.fandom.com/wiki/Shadow_Coast"
+     "book": "Map",
+     "note": "a chain of islets"
     }
    ],
    "confidence": "high",
-   "stated": true
+   "stated": true,
+   "note": "Not named in the novels.",
+   "pos": [
+    -2210.0,
+    -1610.0
+   ],
+   "pos_err": 170,
+   "pos_note": "Own estimate: where the place sits on the printed Westlands map relative to cities already fitted in distances.json. Good to the stated error, no better."
   },
   {
    "id": "river-sharia",
@@ -1259,24 +1322,23 @@
    "region": "amadicia",
    "importance": 4,
    "path": [
-    "shadow-coast",
-    "aryth-ocean"
+    "amadicia",
+    "river-eldar"
    ],
-   "note": "Southern border of Amadicia; rises in the eastern Shadow Coast. Westward outflow is inferred.",
+   "note": "First version wrongly drained it west to the Aryth Ocean. The novels do not name it; the printed map puts it near Amadicia's southern edge.",
    "src": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://wot.fandom.com/wiki/Amadicia"
+     "book": "Companion",
+     "note": "flows southeast through Amadicia into the Eldar"
     },
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://wot.fandom.com/wiki/Shadow_Coast"
+     "book": "Map",
+     "note": "same course"
     }
    ],
-   "confidence": "medium",
-   "stated": true
+   "confidence": "high",
+   "stated": true,
+   "tributary_of": "river-eldar"
   },
   {
    "id": "stedding-shadoon",
@@ -1294,13 +1356,9 @@
    ],
    "src": [
     {
-     "book": "World",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Shadow%20Coast"
-    },
-    {
      "book": "CoT",
      "ch": 24,
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Shadow%20Coast"
+     "note": "in the mountains on the Shadow Coast"
     }
    ],
    "confidence": "high",
@@ -1323,13 +1381,9 @@
    "terrain": "In the mountains of the Shadow Coast.",
    "src": [
     {
-     "book": "World",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Shadow%20Coast"
-    },
-    {
      "book": "CoT",
      "ch": 24,
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Shadow%20Coast"
+     "note": "in the mountains on the Shadow Coast"
     }
    ],
    "confidence": "high",
@@ -1353,11 +1407,10 @@
    "src": [
     {
      "book": "LoC",
-     "ch": 20,
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Shadow%20Coast"
+     "ch": 20
     }
    ],
-   "confidence": "medium",
+   "confidence": "high",
    "stated": true
   },
   {
@@ -1390,9 +1443,9 @@
     }
    ],
    "bounds": {
-    "N": "river-eldar",
+    "N": "ghealdan",
     "E": "river-eldar",
-    "S": "river-sharia",
+    "S": "shadow-coast",
     "W": "tarabon"
    },
    "towns": [
@@ -1407,18 +1460,25 @@
    "terrain": "Landlocked, around the southern end of the Mountains of Mist, with a little iron, silver and gold mining there.",
    "src": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Amadicia"
+     "book": "LoC",
+     "ch": "prologue"
     },
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://wot.fandom.com/wiki/Amadicia"
+     "book": "TFoH",
+     "ch": 13,
+     "note": "Bellon and the road"
+    },
+    {
+     "book": "Companion"
+    },
+    {
+     "book": "Map",
+     "note": "Shadow Coast lies outside its border, so it has no sea"
     }
    ],
    "confidence": "high",
-   "stated": true
+   "stated": true,
+   "banner": "A red thistle leaf on a silver six-pointed star, on blue and gold stripes."
   },
   {
    "id": "amador",
@@ -1428,12 +1488,6 @@
    "region": "amadicia",
    "importance": 2,
    "status": "inhabited",
-   "pos": [
-    -1450,
-    -1300
-   ],
-   "pos_err": 250,
-   "pos_note": "Own estimate from the book distances listed in this file plus general memory of the printed map; a seed for the solver, not a sourced value.",
    "rel": [
     {
      "to": "amadicia",
@@ -1446,15 +1500,27 @@
      "stated": false
     }
    ],
-   "look": "Human-built capital dominated by the Whitecloak fortress.",
+   "look": "High-walled city with crowded streets, dominated by the Fortress of the Light and the banner flying above it.",
    "landmarks": [
     {
      "name": "Fortress of the Light",
-     "look": "Headquarters of the Children of the Light; the audience chamber has a golden sunburst set in the floor"
+     "look": "Massive stone walls, many towers and banners, a main courtyard and big barracks. The Lord Captain Commander's audience room has a golden sunburst set in the floor"
+    },
+    {
+     "name": "Dome of Truth",
+     "look": "The Children's great hall, inside the Fortress; the guide gives it a gilded dome lit by about a thousand lamps"
     },
     {
      "name": "Seranda Palace",
-     "look": "King Ailron's residence"
+     "look": "King Ailron's residence, about two miles outside the city"
+    },
+    {
+     "name": "Oak and Thorn",
+     "look": "An inn"
+    },
+    {
+     "name": "Golden Head",
+     "look": "An inn"
     }
    ],
    "changes": [
@@ -1463,33 +1529,71 @@
      "src": [
       {
        "book": "TPoD",
-       "ch": 8,
-       "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Amador"
+       "ch": 8
       }
      ]
     }
    ],
    "src": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Amador"
+     "book": "WH",
+     "ch": 1,
+     "note": "high walls; banner over the Fortress"
     },
     {
-     "book": "EotW",
-     "ch": 13,
-     "note": "stronghold of the Children",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Amador"
+     "book": "LoC",
+     "ch": 31,
+     "note": "crowded streets, Fortress walls and court"
+    },
+    {
+     "book": "LoC",
+     "ch": 9,
+     "note": "farms, woods and road outside; sunburst floor"
+    },
+    {
+     "book": "TDR",
+     "ch": "prologue",
+     "note": "panelled rooms in the Fortress"
+    },
+    {
+     "book": "ACoS",
+     "ch": 26,
+     "note": "large barracks"
+    },
+    {
+     "book": "TFoH",
+     "ch": 18,
+     "note": "crowded"
     },
     {
      "book": "LoC",
      "ch": 20,
-     "note": "not Ogier-built",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Amador"
+     "note": "founded after the Trolloc Wars"
+    },
+    {
+     "book": "LoC",
+     "ch": "prologue",
+     "note": "palace two miles out"
+    },
+    {
+     "book": "Companion",
+     "note": "inns; capital"
+    },
+    {
+     "book": "World",
+     "note": "Dome of Truth interior"
     }
    ],
    "confidence": "high",
-   "stated": true
+   "stated": true,
+   "terrain": "Inland, amid woods, coppices and stone-fenced fields with thatched stone farmhouses, reached by hard dirt roads.",
+   "fills": [
+    {
+     "what": "Street pattern running from the gates to the Fortress, with stone and timber houses inside the high wall",
+     "why": "Only the wall, crowds, inns and Fortress are described",
+     "basis": "guess"
+    }
+   ]
   },
   {
    "id": "abila",
@@ -1499,12 +1603,6 @@
    "region": "amadicia",
    "importance": 4,
    "status": "inhabited",
-   "pos": [
-    -1250,
-    -1250
-   ],
-   "pos_err": 250,
-   "pos_note": "Own estimate from the book distances listed in this file plus general memory of the printed map; a seed for the solver, not a sourced value.",
    "rel": [
     {
      "to": "bethal",
@@ -1514,17 +1612,22 @@
      "stated": true
     }
    ],
-   "look": "Fairly large unwalled town with paved streets and a stone marketplace.",
+   "look": "Fairly large unwalled town: paved streets, watchtowers, and slate-roofed buildings up to four storeys. A wooden bridge leads in.",
    "src": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://wot.fandom.com/wiki/Abila"
+     "book": "TPoD",
+     "ch": 9,
+     "note": "distance from Bethal"
     },
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://13depository.blogspot.com/2009/10/storm-is-coming-13-mired-in-altara-part.html"
+     "book": "TPoD",
+     "ch": 30,
+     "note": "bridge, streets, houses"
+    },
+    {
+     "book": "WH",
+     "ch": 1,
+     "note": "no wall"
     }
    ],
    "confidence": "high",
@@ -1542,17 +1645,22 @@
     {
      "to": "amadicia",
      "how": "in"
+    },
+    {
+     "to": "abila",
+     "how": "direction",
+     "dir": "W",
+     "miles": 100
     }
    ],
    "src": [
     {
      "book": "WH",
      "ch": 1,
-     "note": "battlefield where Ailron's army was beaten",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Amadicia"
+     "note": "about 100 miles west of Abila; Ailron's army beaten here"
     }
    ],
-   "confidence": "medium",
+   "confidence": "high",
    "stated": true
   },
   {
@@ -1565,47 +1673,59 @@
    "status": "inhabited",
    "rel": [
     {
-     "to": "amadicia",
-     "how": "in"
+     "to": "amador",
+     "how": "direction",
+     "dir": "SW",
+     "miles": 100
     }
    ],
    "src": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Amadicia"
+     "book": "KoD",
+     "ch": 12,
+     "note": "100 miles southwest of Amador; raken field"
     },
     {
-     "book": "KoD",
-     "via": "https://13depository.blogspot.com/2009/10/storm-is-coming-13-mired-in-altara-part.html"
+     "book": "Companion",
+     "note": "paving, towers, no wall"
     }
    ],
-   "confidence": "low",
-   "stated": true
+   "confidence": "high",
+   "stated": true,
+   "look": "Unwalled town with six watchtowers, granite paving, and brick and stone buildings. A Seanchan field for flying beasts lies just north."
   },
   {
    "id": "bellon",
    "name": "Bellon",
    "kind": "place",
-   "type": "town",
+   "type": "village",
    "region": "amadicia",
    "importance": 4,
    "status": "inhabited",
    "rel": [
     {
-     "to": "amadicia",
-     "how": "in"
+     "to": "amador",
+     "how": "direction",
+     "dir": "E",
+     "miles": 20,
+     "note": "on the road from Sienda"
+    },
+    {
+     "to": "river-gaean",
+     "how": "on"
     }
    ],
-   "note": "No position in the sources read.",
    "src": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Amadicia"
+     "book": "TFoH",
+     "ch": 13
+    },
+    {
+     "book": "Companion",
+     "note": "about 20 miles from Amador, on the Gaean"
     }
    ],
-   "confidence": "low",
+   "confidence": "high",
    "stated": true
   },
   {
@@ -1618,55 +1738,63 @@
    "status": "inhabited",
    "rel": [
     {
-     "to": "amadicia",
-     "how": "in"
+     "to": "tarabon",
+     "how": "near",
+     "dir": "E",
+     "note": "first village east of the border, a few miles in"
     }
    ],
-   "note": "No position in the sources read.",
    "src": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Amadicia"
+     "book": "TFoH",
+     "ch": 8,
+     "note": "first village inside the border"
     },
     {
      "book": "TFoH",
-     "note": "on Nynaeve and Elayne's road east through Amadicia",
-     "via": "recall"
+     "ch": 9,
+     "note": "streets and buildings"
+    },
+    {
+     "book": "Companion",
+     "note": "a mile across, two hills, bridged stream"
     }
    ],
-   "confidence": "low",
-   "stated": true
+   "confidence": "high",
+   "stated": true,
+   "look": "About a mile across, over two hills with a small bridged stream between. Granite-paved streets, brick and stone buildings."
   },
   {
    "id": "sienda",
    "name": "Sienda",
    "kind": "place",
-   "type": "town",
+   "type": "village",
    "region": "amadicia",
    "importance": 4,
    "status": "inhabited",
    "rel": [
     {
-     "to": "amadicia",
-     "how": "in"
+     "to": "amador",
+     "how": "direction",
+     "dir": "E",
+     "miles": 60
     }
    ],
-   "note": "No position in the sources read.",
    "src": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Amadicia"
+     "book": "TFoH",
+     "ch": 13,
+     "note": "look"
     },
     {
      "book": "TFoH",
-     "note": "on Nynaeve and Elayne's road east through Amadicia",
-     "via": "recall"
+     "ch": 18,
+     "note": "about 60 miles east of Amador"
     }
    ],
-   "confidence": "low",
-   "stated": true
+   "confidence": "high",
+   "stated": true,
+   "look": "Stone and thatch houses on dirt streets."
   },
   {
    "id": "ghealdan",
@@ -1705,25 +1833,39 @@
     "samara",
     "sidon",
     "cosamelle",
-    "fyall",
     "jarra",
-    "samaha",
-    "tallan",
     "willar"
    ],
    "terrain": "Mountains and foothills in the west, rocky ground along the eastern cliffs, big forests between, including the Dhallin Forest.",
-   "architecture": "Walled towns with slate roofs (from Bethal and forum notes).",
+   "architecture": "Walled stone towns under slate or tile (Samara, Boannda, Bethal).",
    "ground": "Alum mining is the main trade.",
    "src": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Ghealdan"
+     "book": "EotW",
+     "ch": 4,
+     "note": "Forest of Shadows"
     },
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://wot.fandom.com/wiki/Ghealdan"
+     "book": "TPoD",
+     "ch": 7,
+     "note": "Bethal"
+    },
+    {
+     "book": "TFoH",
+     "ch": 37,
+     "note": "Samara"
+    },
+    {
+     "book": "ToM",
+     "ch": 2,
+     "note": "highland plains and the Jehannah Road"
+    },
+    {
+     "book": "Companion"
+    },
+    {
+     "book": "Map",
+     "note": "Mountains of Mist on its west"
     }
    ],
    "confidence": "high",
@@ -1737,12 +1879,6 @@
    "region": "ghealdan",
    "importance": 2,
    "status": "inhabited",
-   "pos": [
-    -1200,
-    -950
-   ],
-   "pos_err": 250,
-   "pos_note": "Own estimate from the book distances listed in this file plus general memory of the printed map; a seed for the solver, not a sourced value.",
    "rel": [
     {
      "to": "river-boern",
@@ -1760,27 +1896,48 @@
      "look": "Royal residence"
     }
    ],
-   "note": "On the site of Shanaine, a city of Manetheren.",
+   "note": "On the site of Shanaine, a city of Manetheren. No book describes its streets or buildings.",
    "src": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://wot.fandom.com/wiki/Jehannah"
+     "book": "TFoH",
+     "ch": 39,
+     "note": "Jheda Palace"
     },
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Ghealdan"
+     "book": "TFoH",
+     "ch": 49,
+     "note": "the Boern comes down from it"
     },
     {
-     "book": "TDR",
-     "ch": 33,
-     "note": "road from Jehannah to Lugard crosses at Remen",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Lugard"
+     "book": "ToM",
+     "ch": 2,
+     "note": "the road to it crosses highland plains"
+    },
+    {
+     "book": "Companion",
+     "note": "the swift Boern runs through the city"
+    },
+    {
+     "book": "World",
+     "ch": 19,
+     "note": "on the site of Shanaine"
     }
    ],
    "confidence": "high",
-   "stated": true
+   "stated": true,
+   "terrain": "City with the swift River Boern running through it, reached from the east across highland plains.",
+   "fills": [
+    {
+     "what": "Stone houses under gray slate, two or more stone bridges, and embankments along a fast river through the middle",
+     "why": "Samara, Boannda and Bethal, its neighbours, are all stone-walled and roofed in slate or tile, and the Boern is stated to run through",
+     "basis": "guess"
+    },
+    {
+     "what": "City wall and a palace on the higher bank",
+     "why": "Every other large Ghealdanin town seen has a wall",
+     "basis": "guess"
+    }
+   ]
   },
   {
    "id": "bethal",
@@ -1803,17 +1960,21 @@
      "dir": "S"
     }
    ],
-   "look": "Good-sized town of slate-roofed buildings, with about six tall stone ones.",
+   "look": "Good-sized walled town of slate roofs with half a dozen tall stone buildings, among farms.",
    "src": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Bethal"
+     "book": "TPoD",
+     "ch": 7,
+     "note": "walls, roofs, stone buildings"
     },
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://13depository.blogspot.com/2009/10/storm-is-coming-13-mired-in-altara-part.html"
+     "book": "TPoD",
+     "ch": 9,
+     "note": "40 leagues to Abila"
+    },
+    {
+     "book": "Companion",
+     "note": "southern Ghealdan"
     }
    ],
    "confidence": "high",
@@ -1839,15 +2000,14 @@
      "how": "upstream"
     }
    ],
-   "look": "Large river town facing Amadicia, with open clearings within half a mile.",
+   "look": "Large river town behind a high gray stone wall with squat gate towers. Stone buildings up to three storeys under slate or tile.",
    "changes": [
     {
      "what": "Packed with followers of the Prophet, then riots and fire",
      "src": [
       {
        "book": "TFoH",
-       "ch": 47,
-       "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Samara"
+       "ch": 47
       }
      ]
     }
@@ -1855,13 +2015,17 @@
    "src": [
     {
      "book": "TFoH",
-     "ch": 33,
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Samara"
+     "ch": 33
     },
     {
      "book": "TFoH",
      "ch": 37,
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Samara"
+     "note": "walls and buildings"
+    },
+    {
+     "book": "TFoH",
+     "ch": 47,
+     "note": "riots"
     }
    ],
    "confidence": "high",
@@ -1889,22 +2053,16 @@
      "how": "upstream"
     }
    ],
-   "look": "Large town at a river junction, with three towers and a small palace.",
+   "look": "Larger than Samara: tall gray walls, three towers, and a small white palace with red tiles.",
    "src": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://wot.fandom.com/wiki/Boannda"
-    },
-    {
      "book": "TFoH",
-     "ch": 48,
-     "note": "Boern joins the Eldar here",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Eldar%20River"
+     "ch": 49
     }
    ],
    "confidence": "high",
-   "stated": true
+   "stated": true,
+   "terrain": "On the point of land where the swift Boern meets the slower Eldar."
   },
   {
    "id": "jarra",
@@ -1917,54 +2075,65 @@
    "rel": [
     {
      "to": "ghealdan",
-     "how": "in"
+     "how": "in",
+     "dir": "S"
+    },
+    {
+     "to": "amadicia",
+     "how": "near",
+     "dir": "N"
     },
     {
      "to": "mountains-of-mist",
      "how": "direction",
-     "dir": "E",
-     "stated": false
+     "dir": "E"
     }
    ],
    "src": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Ghealdan"
+     "book": "TDR",
+     "ch": 7,
+     "note": "near the Amadician border at the foot of the mountains"
     },
     {
      "book": "TDR",
-     "note": "village at the foot of the Mountains of Mist",
-     "via": "recall"
+     "ch": 8,
+     "note": "houses and bridge"
     }
    ],
-   "confidence": "medium",
-   "stated": true
+   "confidence": "high",
+   "stated": true,
+   "look": "Gray stone, slate-roofed houses on a hillside above a stream with a wooden bridge."
   },
   {
    "id": "sidon",
    "name": "Sidon",
    "kind": "place",
-   "type": "town",
+   "type": "village",
    "region": "ghealdan",
    "importance": 5,
    "status": "inhabited",
    "rel": [
     {
-     "to": "ghealdan",
-     "how": "in"
+     "to": "river-boern",
+     "how": "on",
+     "dir": "W"
     }
    ],
-   "note": "Name only in the sources read; no position.",
    "src": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Ghealdan"
+     "book": "TDR",
+     "ch": 33,
+     "note": "burned village at the Boern bridge"
+    },
+    {
+     "book": "Companion"
     }
    ],
-   "confidence": "low",
-   "stated": true
+   "confidence": "high",
+   "stated": true,
+   "terrain": "West end of a stone arch bridge between fifty-foot cliffs.",
+   "look": "Burned out when travellers pass in TDR."
   },
   {
    "id": "cosamelle",
@@ -1983,9 +2152,9 @@
    "note": "Name only in the sources read; no position.",
    "src": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Ghealdan"
+     "book": "LoC",
+     "ch": 8,
+     "note": "named only"
     }
    ],
    "confidence": "low",
@@ -1995,100 +2164,135 @@
    "id": "fyall",
    "name": "Fyall",
    "kind": "place",
-   "type": "town",
-   "region": "ghealdan",
+   "type": "village",
+   "region": "altara",
    "importance": 5,
    "status": "inhabited",
    "rel": [
     {
-     "to": "ghealdan",
-     "how": "in"
+     "to": "tallan",
+     "how": "direction",
+     "dir": "E"
+    },
+    {
+     "to": "jehannah-road",
+     "how": "on"
     }
    ],
-   "note": "Name only in the sources read; no position.",
+   "note": "Listed under Ghealdan in the first version.",
    "src": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Ghealdan"
+     "book": "TDR",
+     "ch": 33,
+     "note": "villages in order on the way to Remen"
+    },
+    {
+     "book": "Companion",
+     "note": "in Altara (probably)"
     }
    ],
-   "confidence": "low",
+   "confidence": "medium",
    "stated": true
   },
   {
    "id": "samaha",
    "name": "Samaha",
    "kind": "place",
-   "type": "town",
-   "region": "ghealdan",
+   "type": "village",
+   "region": "altara",
    "importance": 5,
    "status": "inhabited",
    "rel": [
     {
-     "to": "ghealdan",
-     "how": "in"
+     "to": "willar",
+     "how": "direction",
+     "dir": "E"
+    },
+    {
+     "to": "jehannah-road",
+     "how": "on"
     }
    ],
-   "note": "Name only in the sources read; no position.",
+   "note": "Listed under Ghealdan in the first version.",
    "src": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Ghealdan"
+     "book": "TDR",
+     "ch": 33,
+     "note": "villages in order on the way to Remen"
+    },
+    {
+     "book": "Companion",
+     "note": "in Altara"
     }
    ],
-   "confidence": "low",
+   "confidence": "high",
    "stated": true
   },
   {
    "id": "tallan",
    "name": "Tallan",
    "kind": "place",
-   "type": "town",
-   "region": "ghealdan",
+   "type": "village",
+   "region": "altara",
    "importance": 5,
    "status": "inhabited",
    "rel": [
     {
-     "to": "ghealdan",
-     "how": "in"
+     "to": "samaha",
+     "how": "direction",
+     "dir": "E"
+    },
+    {
+     "to": "jehannah-road",
+     "how": "on"
     }
    ],
-   "note": "Name only in the sources read; no position.",
+   "note": "Listed under Ghealdan in the first version.",
    "src": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Ghealdan"
+     "book": "TDR",
+     "ch": 33,
+     "note": "villages in order on the way to Remen"
+    },
+    {
+     "book": "Companion",
+     "note": "in Altara"
     }
    ],
-   "confidence": "low",
+   "confidence": "high",
    "stated": true
   },
   {
    "id": "willar",
    "name": "Willar",
    "kind": "place",
-   "type": "town",
+   "type": "village",
    "region": "ghealdan",
    "importance": 5,
    "status": "inhabited",
    "rel": [
     {
-     "to": "ghealdan",
-     "how": "in"
+     "to": "river-boern",
+     "how": "direction",
+     "dir": "E"
+    },
+    {
+     "to": "jehannah-road",
+     "how": "on"
     }
    ],
-   "note": "Name only in the sources read; no position.",
    "src": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Ghealdan"
+     "book": "TDR",
+     "ch": 33,
+     "note": "first village east of the Boern"
+    },
+    {
+     "book": "Companion",
+     "note": "in Ghealdan"
     }
    ],
-   "confidence": "low",
+   "confidence": "high",
    "stated": true
   },
   {
@@ -2100,8 +2304,13 @@
    "importance": 3,
    "path": [
     {
-     "near": "river-manetherendrelle",
-     "dir": "S",
+     "near": "jehannah",
+     "dir": "N",
+     "miles": 120
+    },
+    {
+     "near": "jehannah",
+     "dir": "E",
      "miles": 100
     },
     {
@@ -2115,30 +2324,32 @@
      "to": "ghealdan",
      "how": "borders",
      "dir": "NE"
+    },
+    {
+     "to": "jehannah",
+     "how": "direction",
+     "dir": "E"
     }
    ],
    "terrain": "Long, effectively impassable cliff line on Ghealdan's northeast border.",
-   "note": "Path end points are inferred from the border and from the Damonas beginning near it.",
    "src": [
-    {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Garens%20Wall"
-    },
     {
      "book": "TPoD",
      "ch": 10,
-     "note": "in the queen's title",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Garens%20Wall"
+     "note": "in the queen's title"
     },
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://13depository.blogspot.com/2009/10/storm-is-coming-13-mired-in-altara-part.html"
+     "book": "Companion",
+     "note": "runs northwest to southeast just east of Jehannah, on the northeast border"
+    },
+    {
+     "book": "Map",
+     "note": "same line"
     }
    ],
    "confidence": "high",
-   "stated": true
+   "stated": true,
+   "note": "Line from the Companion and printed map; the mile figures are drawing estimates."
   },
   {
    "id": "forest-of-shadows",
@@ -2165,14 +2376,12 @@
    "terrain": "Roadless, uninhabited forest reaching more than 100 miles south of the Manetherendrelle.",
    "src": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://wot.fandom.com/wiki/Ghealdan"
+     "book": "EotW",
+     "ch": 4,
+     "note": "over 100 miles south of the White River; no roads or villages"
     },
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://13depository.blogspot.com/2009/10/storm-is-coming-13-mired-in-altara-part.html"
+     "book": "Companion"
     }
    ],
    "confidence": "high",
@@ -2193,12 +2402,11 @@
    ],
    "src": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://wot.fandom.com/wiki/Ghealdan"
+     "book": "EotW",
+     "ch": 3
     }
    ],
-   "confidence": "medium",
+   "confidence": "high",
    "stated": true
   },
   {
@@ -2213,6 +2421,7 @@
     "samara",
     "boannda",
     "salidar",
+    "sehar",
     "cormaed",
     "alkindar",
     "ebou-dar"
@@ -2221,25 +2430,23 @@
    "note": "Order from Samara to Boannda to Salidar is stated by the downstream voyage. Cormaed's place in the order is inferred.",
    "src": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Eldar%20River"
-    },
-    {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://wot.fandom.com/wiki/Eldar"
-    },
-    {
      "book": "TFoH",
-     "ch": 33,
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Samara"
+     "ch": 49,
+     "note": "Samara to Boannda to Salidar"
     },
     {
      "book": "CoT",
      "ch": 28,
-     "note": "ferry from Alkindar to Coramen",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Eldar%20River"
+     "note": "Alkindar to Coramen"
+    },
+    {
+     "book": "ACoS",
+     "ch": 34,
+     "note": "runs past the docks of Ebou Dar"
+    },
+    {
+     "book": "Companion",
+     "note": "western boundary of Altara"
     }
    ],
    "confidence": "high",
@@ -2262,17 +2469,22 @@
    "src": [
     {
      "book": "TFoH",
-     "ch": 48,
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Eldar%20River"
+     "ch": 49,
+     "note": "from Jehannah to Boannda; swifter than the Eldar"
     },
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://wot.fandom.com/wiki/Jehannah"
+     "book": "TDR",
+     "ch": 33,
+     "note": "bridge and cliffs"
+    },
+    {
+     "book": "Companion",
+     "note": "flows east and south past Jehannah to the Eldar"
     }
    ],
    "confidence": "high",
-   "stated": true
+   "stated": true,
+   "terrain": "Runs between fifty-foot cliffs where the Remen road crosses it on a stone arch bridge."
   },
   {
    "id": "altara",
@@ -2305,7 +2517,7 @@
    ],
    "bounds": {
     "N": "ghealdan",
-    "E": "damona-mountains",
+    "E": "river-manetherendrelle",
     "S": "sea-of-storms",
     "W": "river-eldar"
    },
@@ -2325,7 +2537,12 @@
     "coramen",
     "runnien-crossing",
     "weesin",
-    "so-tehar"
+    "so-tehar",
+    "samaha",
+    "tallan",
+    "fyall",
+    "sehar",
+    "nor-chasen"
    ],
    "terrain": "Coastal lowland and farms in the south, north-south ridges in the north, rough mountains in the east.",
    "ground": "Olive groves are common; salt comes from brine wells.",
@@ -2334,14 +2551,30 @@
    "note": "The queen's real authority reaches only about 100 miles from Ebou Dar.",
    "src": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Altara"
+     "book": "ACoS",
+     "ch": 12,
+     "note": "land north of the capital"
     },
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://wot.fandom.com/wiki/Altara"
+     "book": "KoD",
+     "ch": 11,
+     "note": "olive farms"
+    },
+    {
+     "book": "CoT",
+     "ch": 27,
+     "note": "northern towns"
+    },
+    {
+     "book": "Companion"
+    },
+    {
+     "book": "Map",
+     "note": "border follows the Eldar, then swings west of its mouth"
+    },
+    {
+     "book": "World",
+     "note": "the far north looks more like Andor"
     }
    ],
    "confidence": "high",
@@ -2355,12 +2588,6 @@
    "region": "altara",
    "importance": 1,
    "status": "inhabited",
-   "pos": [
-    -1100,
-    -1750
-   ],
-   "pos_err": 250,
-   "pos_note": "Own estimate from the book distances listed in this file plus general memory of the printed map; a seed for the solver, not a sourced value.",
    "rel": [
     {
      "to": "river-eldar",
@@ -2371,69 +2598,118 @@
      "how": "near"
     }
    ],
-   "terrain": "Low ground on both sides of the river mouth, facing a large bay. The main city is on the west bank and the Rahad on the east.",
-   "look": "Gleaming white city laced with canals and bridges. Palaces carry spires and pear- or turnip-shaped domes banded in crimson, blue and gold.",
+   "terrain": "Flat ground on both sides of the river mouth at the head of a large bay. The walled city is on the west bank and the Rahad on the east. The Cordese Hills close the west side and the Rhannon Hills the east side of the bay.",
+   "look": "Gleaming white-plastered city of canals and bridges, some lined with shops, under slender spires and domes ringed in colour.",
    "landmarks": [
     {
      "name": "City wall",
-     "look": "Very thick white wall with Moldine (south), Three Towers (west) and Dal Eira (north) gates"
+     "look": "Very thick, white-plastered, running into the water at both ends of the docks. Moldine Gate (south) is a broad pointed arch with a tunnel about ten spans long; Three Towers Gate is west and Dal Eira Gate north"
     },
     {
      "name": "Mol Hara",
-     "look": "Largest square, with a statue of a woman pointing to the sea"
+     "look": "Largest square, with a fountain and a queen's statue more than two spans tall pointing to the sea"
     },
     {
      "name": "Tarasin Palace",
-     "look": "White royal palace on the Mol Hara"
+     "look": "Marble and white plaster on the Mol Hara: screened balconies, columned walks up to four storeys, red and green banded domes and spires, gold-covered doors above wide white steps"
     },
     {
-     "name": "The Wandering Woman",
-     "look": "Inn facing the palace"
+     "name": "Chelsaine Palace",
+     "look": "Smaller palace near the Three Towers Gate"
     },
     {
      "name": "The Rahad",
-     "look": "Slum across the river: narrow alleys, refuse, buildings up to six storeys"
+     "look": "Poor quarter across the river: crumbling brick, flaking plaster, canals with plain broken bridges, gray stone landing steps"
     },
     {
-     "name": "Lighthouse",
-     "look": "At the western mouth of the bay, at the end of the Bay Road"
+     "name": "Docks",
+     "look": "Long gray stone fingers off a quay that runs the whole length of the city"
+    },
+    {
+     "name": "Lighttowers",
+     "look": "Westpoint at the end of the Bay Road and Eastpoint opposite, at the mouth of the bay"
     },
     {
      "name": "Circuit of Heaven",
      "look": "Racecourse north of the city"
     },
     {
+     "name": "Circuit of the Sun",
+     "look": "Racecourse west of the city"
+    },
+    {
      "name": "Silver Circuit",
-     "look": "Racecourse south of the city"
+     "look": "Racecourse just south of the wall"
+    },
+    {
+     "name": "The Wandering Woman",
+     "look": "Inn facing the palace"
     }
    ],
    "note": "On the site of Barashta, a city of Eharon.",
    "src": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Ebou%20Dar"
+     "book": "TPoD",
+     "ch": 1,
+     "note": "white, spires, coloured domes"
     },
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://wot.fandom.com/wiki/Ebou_Dar"
+     "book": "TPoD",
+     "ch": 5,
+     "note": "flat land"
     },
     {
      "book": "ACoS",
-     "ch": 39,
-     "note": "Bay Road from Moldine Gate to the lighthouse",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Ebou%20Dar"
+     "ch": 14,
+     "note": "gate, canals, bridges, racecourse"
+    },
+    {
+     "book": "ACoS",
+     "ch": 16,
+     "note": "palace"
+    },
+    {
+     "book": "ACoS",
+     "ch": 17,
+     "note": "statue"
+    },
+    {
+     "book": "ACoS",
+     "ch": 34,
+     "note": "walls reach the water"
+    },
+    {
+     "book": "ACoS",
+     "ch": 38,
+     "note": "the Rahad"
+    },
+    {
+     "book": "ACoS",
+     "ch": 30,
+     "note": "Rahad stands on old Barashta"
     },
     {
      "book": "WH",
-     "ch": 30,
-     "note": "Dal Eira Gate and the Great North Road",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Ebou%20Dar"
+     "ch": 16,
+     "note": "thickness of the wall"
+    },
+    {
+     "book": "WH",
+     "ch": 28,
+     "note": "harbour and quay"
+    },
+    {
+     "book": "Map",
+     "note": "city plan printed in ACoS"
+    },
+    {
+     "book": "World",
+     "note": "city plan with scale"
     }
    ],
    "confidence": "high",
-   "stated": true
+   "stated": true,
+   "layout": "From the guide's plan: the walled city is a rough rectangle about 4 by 3 miles, the Rahad about the same length but ragged and unwalled. The bay is about 10 miles long and 7 wide at its mouth. The plan's north points about 35 degrees left of the page top, so the river arrives from the north-northeast and the bay opens south-southwest."
   },
   {
    "id": "ebou-dar-waygate",
@@ -2451,11 +2727,10 @@
    "src": [
     {
      "book": "LoC",
-     "ch": 20,
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Ebou%20Dar"
+     "ch": 20
     }
    ],
-   "confidence": "medium",
+   "confidence": "high",
    "stated": true
   },
   {
@@ -2469,18 +2744,33 @@
     {
      "to": "ebou-dar",
      "how": "direction",
-     "dir": "NE",
-     "note": "the Kin's farm lay north of them, several miles northeast of the city"
+     "dir": "E",
+     "note": "east side of the bay, across the river; first version wrongly had them northeast"
+    },
+    {
+     "to": "kins-farm",
+     "how": "direction",
+     "dir": "S"
     }
    ],
    "src": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://wot.fandom.com/wiki/Altara"
+     "book": "TPoD",
+     "ch": 3
+    },
+    {
+     "book": "ACoS",
+     "ch": 39
+    },
+    {
+     "book": "Companion"
+    },
+    {
+     "book": "Map",
+     "note": "city plan: east side of the bay"
     }
    ],
-   "confidence": "medium",
+   "confidence": "high",
    "stated": true
   },
   {
@@ -2495,8 +2785,13 @@
     {
      "to": "ebou-dar",
      "how": "direction",
-     "dir": "NE",
-     "note": "several miles"
+     "dir": "N",
+     "note": "a few miles, on the east side of the river"
+    },
+    {
+     "to": "river-eldar",
+     "how": "direction",
+     "dir": "E"
     },
     {
      "to": "rhannon-hills",
@@ -2509,21 +2804,25 @@
      "what": "Destroyed in an explosion of the One Power",
      "src": [
       {
-       "book": null,
-       "note": "secondary source gives no book or chapter",
-       "via": "https://wot.fandom.com/wiki/Altara"
+       "book": "TPoD",
+       "ch": 6
       }
      ]
     }
    ],
    "src": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://wot.fandom.com/wiki/Altara"
+     "book": "ACoS",
+     "ch": 39,
+     "note": "across the river, a few miles north"
+    },
+    {
+     "book": "TPoD",
+     "ch": 5,
+     "note": "hills, city just out of sight to the south"
     }
    ],
-   "confidence": "medium",
+   "confidence": "high",
    "stated": true
   },
   {
@@ -2553,19 +2852,24 @@
    "note": "Town order from the wiki. The two passes sit between Maderin and Remen by inference. The road crosses the Eldar by ferry between Alkindar and Coramen, and the Manetherendrelle at Remen.",
    "src": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://wot.fandom.com/wiki/Great_North_Road"
-    },
-    {
-     "book": "WH",
-     "ch": 30,
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Ebou%20Dar"
-    },
-    {
      "book": "CoT",
-     "ch": 28,
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Jurador"
+     "ch": 28
+    },
+    {
+     "book": "KoD",
+     "ch": 11
+    },
+    {
+     "book": "KoD",
+     "ch": 36,
+     "note": "the Narrows"
+    },
+    {
+     "book": "Companion"
+    },
+    {
+     "book": "World",
+     "note": "city plan: leaves by the Dal Eira Gate"
     }
    ],
    "confidence": "high",
@@ -2594,17 +2898,13 @@
    "src": [
     {
      "book": "CoT",
-     "ch": 28,
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Eldar%20River"
-    },
-    {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://wot.fandom.com/wiki/Great_North_Road"
+     "ch": 28
     }
    ],
-   "confidence": "medium",
-   "stated": true
+   "confidence": "high",
+   "stated": true,
+   "terrain": "West bank of the Eldar.",
+   "look": "Walled stone town under tile roofs, facing Coramen."
   },
   {
    "id": "coramen",
@@ -2629,17 +2929,13 @@
    "src": [
     {
      "book": "CoT",
-     "ch": 28,
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Eldar%20River"
-    },
-    {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://wot.fandom.com/wiki/Great_North_Road"
+     "ch": 28
     }
    ],
-   "confidence": "medium",
-   "stated": true
+   "confidence": "high",
+   "stated": true,
+   "terrain": "East bank, below a ridge.",
+   "look": "Walled stone town under tile roofs, with half a dozen stone docks."
   },
   {
    "id": "jurador",
@@ -2657,22 +2953,24 @@
     {
      "to": "coramen",
      "how": "direction",
-     "dir": "NE",
-     "stated": false
+     "dir": "E"
     }
    ],
-   "terrain": "Salt flats and evaporation pans outside the walls.",
-   "look": "Large stone-walled town, stone buildings with reddish tile roofs. The lady's palace on the main square is hardly bigger than the salt merchants' mansions.",
+   "terrain": "Salt wells in the hills around it.",
+   "look": "Large stone-walled town with stone-paved streets, reddish tile roofs and a brine fountain.",
    "src": [
-    {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Jurador"
-    },
     {
      "book": "CoT",
      "ch": 28,
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Jurador"
+     "note": "three days from the river"
+    },
+    {
+     "book": "CoT",
+     "ch": 29,
+     "note": "streets, roofs, wells"
+    },
+    {
+     "book": "Companion"
     }
    ],
    "confidence": "high",
@@ -2694,17 +2992,19 @@
     {
      "to": "jurador",
      "how": "direction",
-     "dir": "NE",
-     "stated": false
+     "dir": "NE"
     }
    ],
-   "terrain": "Farmland and olive groves.",
-   "look": "Bigger than Jurador, stone-walled, with wide paved streets and mostly three- or four-storey brick buildings under tile roofs.",
+   "terrain": "Farms and olive groves run right up to the walls.",
+   "look": "Stone-walled with gate towers, a wide main street, and tile-roofed brick buildings of three and four storeys.",
    "src": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Maderin"
+     "book": "KoD",
+     "ch": 11
+    },
+    {
+     "book": "Companion",
+     "note": "about eight days northeast of Jurador"
     }
    ],
    "confidence": "high",
@@ -2722,17 +3022,26 @@
     {
      "to": "great-north-road",
      "how": "on"
+    },
+    {
+     "to": "ebou-dar",
+     "how": "direction",
+     "dir": "N",
+     "miles_range": [
+      0,
+      30
+     ]
     }
    ],
    "src": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://wot.fandom.com/wiki/Great_North_Road"
+     "book": "CoT",
+     "ch": 28
     }
    ],
-   "confidence": "medium",
-   "stated": true
+   "confidence": "high",
+   "stated": true,
+   "look": "Tiny thatched village."
   },
   {
    "id": "so-tehar",
@@ -2750,13 +3059,17 @@
    ],
    "src": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://wot.fandom.com/wiki/Great_North_Road"
+     "book": "LoC",
+     "ch": 47
+    },
+    {
+     "book": "Companion",
+     "note": "a day from Ebou Dar"
     }
    ],
-   "confidence": "medium",
-   "stated": true
+   "confidence": "high",
+   "stated": true,
+   "look": "White-plastered brick village."
   },
   {
    "id": "runnien-crossing",
@@ -2770,17 +3083,26 @@
     {
      "to": "great-north-road",
      "how": "on"
+    },
+    {
+     "to": "jurador",
+     "how": "direction",
+     "dir": "NE"
     }
    ],
    "src": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://wot.fandom.com/wiki/Great_North_Road"
+     "book": "KoD",
+     "ch": 8
+    },
+    {
+     "book": "Companion",
+     "note": "a day northeast of Jurador"
     }
    ],
-   "confidence": "medium",
-   "stated": true
+   "confidence": "high",
+   "stated": true,
+   "look": "Village with four three-storey inns and a stone bridge over a small river."
   },
   {
    "id": "remen",
@@ -2807,26 +3129,28 @@
      "stated": false
     }
    ],
-   "terrain": "River crossing in the far northeast of Altara, where the Lugard and Jehannah roads meet the Manetherendrelle.",
+   "terrain": "On the Manetherendrelle, over half a mile wide here, with no bridge. Barge-like ferries cross to the Murandian side.",
    "src": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Remen"
-    },
-    {
      "book": "TDR",
-     "ch": 33,
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Lugard"
+     "ch": 33
     },
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://wot.fandom.com/wiki/Remen"
+     "book": "World"
+    },
+    {
+     "book": "Companion"
     }
    ],
    "confidence": "high",
-   "stated": true
+   "stated": true,
+   "look": "Buildings of gray stone under yellow, red and purple tile, streets running every way round a paved square. Long stone docks and a few bulky warehouses on the river.",
+   "landmarks": [
+    {
+     "name": "Wayland's Forge",
+     "look": "Three-storey inn of polished gray stone with a purple roof"
+    }
+   ]
   },
   {
    "id": "salidar",
@@ -2836,12 +3160,6 @@
    "region": "altara",
    "importance": 3,
    "status": "abandoned",
-   "pos": [
-    -1250,
-    -1400
-   ],
-   "pos_err": 250,
-   "pos_note": "Own estimate from the book distances listed in this file plus general memory of the printed map; a seed for the solver, not a sourced value.",
    "rel": [
     {
      "to": "river-eldar",
@@ -2862,7 +3180,7 @@
      "dir": "E"
     }
    ],
-   "look": "Small village left empty after the Whitecloak War, then crowded with Aes Sedai and soldiers.",
+   "look": "Thatched houses of rounded river stones and three stone inns on fresh-dug earth streets.",
    "landmarks": [
     {
      "name": "The Little Tower",
@@ -2871,41 +3189,47 @@
    ],
    "changes": [
     {
-     "what": "Reoccupied by the rebel Aes Sedai from TFoH, abandoned again when they march",
+     "what": "Empty since the Whitecloak War, reoccupied by the rebel Aes Sedai in TFoH and abandoned again when they march",
      "src": [
       {
+       "book": "TFoH",
+       "ch": 26
+      },
+      {
        "book": "LoC",
-       "ch": 52,
-       "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Altara"
+       "ch": 52
       }
      ]
     }
    ],
    "src": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Salidar"
-    },
-    {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://wot.fandom.com/wiki/Salidar"
-    },
-    {
      "book": "TFoH",
      "ch": 26,
-     "note": "about a mile from the river",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Eldar%20River"
+     "note": "houses, inns, about a mile from the river"
+    },
+    {
+     "book": "LoC",
+     "ch": "prologue",
+     "note": "under three miles from the river"
     },
     {
      "book": "TFoH",
      "ch": 49,
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Salidar"
+     "note": "downstream of Boannda"
+    },
+    {
+     "book": "LoC",
+     "ch": 13,
+     "note": "few hundred miles above Ebou Dar"
+    },
+    {
+     "book": "World"
     }
    ],
    "confidence": "high",
-   "stated": true
+   "stated": true,
+   "terrain": "Low hills by a stream, close to the Eldar."
   },
   {
    "id": "so-eban",
@@ -2931,8 +3255,7 @@
    "src": [
     {
      "book": "TFoH",
-     "ch": 16,
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Salidar"
+     "ch": 16
     }
    ],
    "confidence": "medium",
@@ -2961,8 +3284,7 @@
    "src": [
     {
      "book": "TFoH",
-     "ch": 16,
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Salidar"
+     "ch": 16
     }
    ],
    "confidence": "medium",
@@ -2987,7 +3309,7 @@
     {
      "book": "TFoH",
      "ch": 56,
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Eldar%20River"
+     "note": "ferry, ten miles on from Sehar"
     }
    ],
    "confidence": "medium",
@@ -3015,35 +3337,42 @@
      "how": "between"
     }
    ],
-   "terrain": "North-south ridge country.",
-   "look": "Stone-walled town of timber and stone houses with slate roofs, a fortress in the northeast corner, and an aqueduct from a nearby reservoir.",
+   "terrain": "In a valley between ridges in far northern Altara.",
+   "look": "Gray granite walls with iron-strapped gates, slate roofs, and the lady's fortress at the north end. An aqueduct brings water from a lake five miles east. Wool and wine town.",
    "changes": [
     {
      "what": "Occupied by the Shaido, then stormed",
      "src": [
       {
        "book": "CoT",
-       "ch": 9,
-       "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Altara"
+       "ch": 9
+      },
+      {
+       "book": "KoD",
+       "ch": 28
       }
      ]
     }
    ],
    "src": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://wot.fandom.com/wiki/Malden"
+     "book": "KoD",
+     "ch": "prologue",
+     "note": "walls, fortress, aqueduct"
     },
     {
      "book": "CoT",
-     "ch": 9,
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Altara"
+     "ch": 9
     },
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://13depository.blogspot.com/2009/10/storm-is-coming-13-mired-in-altara-part.html"
+     "book": "KoD",
+     "ch": 26,
+     "note": "lake to the east"
+    },
+    {
+     "book": "KoD",
+     "ch": 28,
+     "note": "valley and ridges"
     }
    ],
    "confidence": "high",
@@ -3070,13 +3399,13 @@
    "status": "abandoned",
    "src": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://13depository.blogspot.com/2009/10/storm-is-coming-13-mired-in-altara-part.html"
+     "book": "CoT",
+     "ch": 5
     }
    ],
-   "confidence": "medium",
-   "stated": true
+   "confidence": "high",
+   "stated": true,
+   "look": "A few dozen families at most."
   },
   {
    "id": "so-habor",
@@ -3092,21 +3421,20 @@
      "how": "near"
     }
    ],
-   "terrain": "Open country beside a river.",
+   "terrain": "Hard by a small river crossed by two timber bridges.",
    "src": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://13depository.blogspot.com/2009/10/storm-is-coming-13-mired-in-altara-part.html"
+     "book": "CoT",
+     "ch": 26
     },
     {
      "book": "CoT",
-     "note": "walled grain town, filthy and haunted by ghosts",
-     "via": "recall"
+     "ch": 27
     }
    ],
-   "confidence": "medium",
-   "stated": true
+   "confidence": "high",
+   "stated": true,
+   "look": "Two massive stone walls with towers, warehouses between them, slate roofs, and a barge wharf. Filthy and haunted when seen."
   },
   {
    "id": "londaren-cor",
@@ -3118,35 +3446,29 @@
    "status": "ruined",
    "rel": [
     {
-     "to": "ebou-dar",
-     "how": "direction",
-     "dir": "NE",
-     "note": "several days' travel"
-    },
-    {
-     "to": "river-eldar",
-     "how": "near"
-    },
-    {
      "to": "great-north-road",
-     "how": "near"
+     "how": "on"
+    },
+    {
+     "to": "runnien-crossing",
+     "how": "direction",
+     "dir": "SW",
+     "stated": false
     }
    ],
    "terrain": "In or around three hills called the Dancers.",
-   "look": "Remains of the capital of Eharon, once counted among the most beautiful cities of its age.",
+   "look": "Nothing stands. Three hills, once called the Dancers, mark where the Ogier-built capital of Eharon was; the main road runs through it.",
    "src": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://wot.fandom.com/wiki/Londaren_Cor"
+     "book": "KoD",
+     "ch": 8
     },
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://wot.fandom.com/wiki/Great_North_Road"
+     "book": "LoC",
+     "ch": 20
     }
    ],
-   "confidence": "medium",
+   "confidence": "high",
    "stated": true
   },
   {
@@ -3178,17 +3500,19 @@
     "malvide-narrows",
     "molvaine-gap"
    ],
-   "terrain": "Unusually rugged mountains raised in the Breaking, full of false passes and dead ends.",
+   "terrain": "Rugged mountains, new in geological terms, full of false passes that lead nowhere.",
    "src": [
     {
-     "book": "CoT",
-     "ch": 29,
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Damona%20Mountains"
+     "book": "KoD",
+     "ch": 25,
+     "note": "young, rough, false passes"
     },
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://wot.fandom.com/wiki/Damona_Mountains"
+     "book": "KoD",
+     "ch": 36
+    },
+    {
+     "book": "Companion"
     }
    ],
    "confidence": "high",
@@ -3212,17 +3536,12 @@
      "dir": "SW"
     }
    ],
-   "look": "Road winding through foothills, good ambush country; about five miles wide.",
+   "look": "Five-mile-wide gap that carries the road from Ebou Dar to Lugard.",
    "src": [
     {
      "book": "KoD",
-     "ch": 26,
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Damona%20Mountains"
-    },
-    {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://13depository.blogspot.com/2009/10/storm-is-coming-13-mired-in-altara-part.html"
+     "ch": 36,
+     "note": "five-mile-wide gap carrying the Lugard road"
     }
    ],
    "confidence": "high",
@@ -3254,13 +3573,12 @@
    "src": [
     {
      "book": "KoD",
-     "ch": 27,
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Damona%20Mountains"
+     "ch": 27
     },
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://wot.fandom.com/wiki/Damona_Mountains"
+     "book": "KoD",
+     "ch": 36,
+     "note": "beyond the Narrows"
     }
    ],
    "confidence": "high",
@@ -3275,23 +3593,30 @@
    "importance": 3,
    "path": [
     "jehannah",
+    "willar",
+    "samaha",
+    "tallan",
+    "fyall",
     "remen",
     "lugard"
    ],
    "src": [
     {
      "book": "TDR",
-     "ch": 33,
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Lugard"
+     "ch": 33
     },
     {
-     "book": "TFoH",
-     "ch": 12,
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Lugard"
+     "book": "ToM",
+     "ch": 2
+    },
+    {
+     "book": "ToM",
+     "ch": 40
     }
    ],
    "confidence": "high",
-   "stated": true
+   "stated": true,
+   "note": "That the TDR villages stand on this road is the natural reading, not a stated fact."
   },
   {
    "id": "arran-head",
@@ -3310,26 +3635,20 @@
     }
    ],
    "terrain": "Headland at the western side of the mouth of Kabal Deep.",
-   "pos": [
-    -900,
-    -1780
-   ],
-   "pos_err": 250,
-   "pos_note": "Own estimate from the book distances listed in this file plus general memory of the printed map; a seed for the solver, not a sourced value.",
    "src": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://wot.fandom.com/wiki/Kabal_Deep"
-    },
-    {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://wot.fandom.com/wiki/User_blog:Moridin_2000/Canonical_Map_Distances"
+     "book": "TPoD",
+     "ch": 14
     }
    ],
    "confidence": "high",
-   "stated": true
+   "stated": true,
+   "pos": [
+    -960.0,
+    -1650.0
+   ],
+   "pos_err": 140,
+   "pos_note": "Own estimate: where the place sits on the printed Westlands map relative to cities already fitted in distances.json. Good to the stated error, no better."
   },
   {
    "id": "kabal-deep",
@@ -3347,22 +3666,25 @@
      "how": "between"
     }
    ],
-   "terrain": "Great gulf over 100 leagues across at the mouth. A few miles out, sounding lines find no bottom.",
+   "terrain": "Great gulf, a hundred leagues across at the mouth. A mile offshore, sounding lines find no bottom.",
    "climate": "Winter storms called cemaros strike hard here.",
    "src": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://wot.fandom.com/wiki/Kabal_Deep"
+     "book": "TPoD",
+     "ch": 14
     },
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://wot.fandom.com/wiki/User_blog:Moridin_2000/Canonical_Map_Distances"
+     "book": "Companion"
     }
    ],
    "confidence": "high",
-   "stated": true
+   "stated": true,
+   "pos": [
+    -750.0,
+    -1680.0
+   ],
+   "pos_err": 140,
+   "pos_note": "Own estimate: where the place sits on the printed Westlands map relative to cities already fitted in distances.json. Good to the stated error, no better."
   },
   {
    "id": "murandy",
@@ -3410,24 +3732,22 @@
    "architecture": "Gray stone under coloured tile roofs, often neglected (Lugard).",
    "src": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Murandy"
-    },
-    {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://wot.fandom.com/wiki/Murandy"
-    },
-    {
      "book": "TGH",
      "ch": 4,
-     "note": "loose collection of near-independent towns",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Lugard"
+     "note": "people name themselves by town or lord"
+    },
+    {
+     "book": "TGS",
+     "ch": 27,
+     "note": "Hinderstap"
+    },
+    {
+     "book": "Companion"
     }
    ],
    "confidence": "high",
-   "stated": true
+   "stated": true,
+   "banner": "A red bull on blue and white vertical stripes."
   },
   {
    "id": "lugard",
@@ -3437,12 +3757,6 @@
    "region": "murandy",
    "importance": 2,
    "status": "inhabited",
-   "pos": [
-    -700,
-    -1050
-   ],
-   "pos_err": 250,
-   "pos_note": "Own estimate from the book distances listed in this file plus general memory of the printed map; a seed for the solver, not a sourced value.",
    "rel": [
     {
      "to": "river-reisendrelle",
@@ -3470,19 +3784,15 @@
    ],
    "src": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Lugard"
-    },
-    {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://wot.fandom.com/wiki/Lugard"
-    },
-    {
      "book": "TFoH",
-     "ch": 11,
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Lugard"
+     "ch": 11
+    },
+    {
+     "book": "World"
+    },
+    {
+     "book": "Companion",
+     "note": "Storn and Reisendrelle meet here"
     }
    ],
    "confidence": "high",
@@ -3502,23 +3812,27 @@
     }
    ],
    "path": [
-    "lugard"
+    "lugard",
+    "river-manetherendrelle"
    ],
-   "note": "Meets the Storn at Lugard. Source and outflow not found; presumably drains to the Manetherendrelle.",
    "src": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Lugard"
+     "book": "ACoS",
+     "ch": 12,
+     "note": "about twenty paces wide where crossed"
     },
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://wot.fandom.com/wiki/Lugard"
+     "book": "Companion",
+     "note": "runs south from Lugard into the Manetherendrelle"
+    },
+    {
+     "book": "Map",
+     "note": "course"
     }
    ],
-   "confidence": "medium",
-   "stated": true
+   "confidence": "high",
+   "stated": true,
+   "tributary_of": "river-manetherendrelle"
   },
   {
    "id": "river-storn",
@@ -3534,29 +3848,38 @@
     }
    ],
    "path": [
+    {
+     "near": "lugard",
+     "dir": "NE",
+     "miles": 120
+    },
     "lugard"
    ],
-   "note": "Meets the Reisendrelle at Lugard; rest of course not found.",
+   "note": "The 120 miles is a drawing estimate.",
    "src": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Lugard"
+     "book": "TFoH",
+     "ch": 12,
+     "note": "reached by a road winding north from Lugard"
     },
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://wot.fandom.com/wiki/Lugard"
+     "book": "Companion",
+     "note": "runs southwest to Lugard and joins the Reisendrelle"
+    },
+    {
+     "book": "Map",
+     "note": "course"
     }
    ],
-   "confidence": "medium",
-   "stated": true
+   "confidence": "high",
+   "stated": true,
+   "tributary_of": "river-reisendrelle"
   },
   {
    "id": "hinderstap",
    "name": "Hinderstap",
    "kind": "place",
-   "type": "village",
+   "type": "town",
    "region": "murandy",
    "importance": 4,
    "status": "inhabited",
@@ -3566,26 +3889,25 @@
      "how": "in"
     },
     {
-     "to": "damona-mountains",
-     "how": "direction",
-     "dir": "NE",
-     "stated": false
+     "to": "mount-sardlen",
+     "how": "near"
     }
    ],
    "src": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Murandy"
+     "book": "TGS",
+     "ch": 20,
+     "note": "near Mount Sardlen"
     },
     {
      "book": "TGS",
-     "note": "stone village in a wooded valley",
-     "via": "recall"
+     "ch": 27
     }
    ],
-   "confidence": "medium",
-   "stated": true
+   "confidence": "high",
+   "stated": true,
+   "terrain": "In a valley with a mountain stream.",
+   "look": "Several hundred gray stone houses with chimneys and steep shingle roofs."
   },
   {
    "id": "inishlinn",
@@ -3601,12 +3923,12 @@
      "how": "in"
     }
    ],
-   "note": "Name only in the sources read; no position.",
+   "note": "The books name only its people; no position.",
    "src": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Murandy"
+     "book": "TGH",
+     "ch": 4,
+     "note": "people called Inishlinni"
     }
    ],
    "confidence": "low",
@@ -3626,12 +3948,16 @@
      "how": "in"
     }
    ],
-   "note": "Name only in the sources read; no position.",
+   "note": "The books name only its people; no position.",
    "src": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Murandy"
+     "book": "TFoH",
+     "ch": 28,
+     "note": "people called Mindeans"
+    },
+    {
+     "book": "LoC",
+     "ch": 5
     }
    ],
    "confidence": "low",
@@ -3647,20 +3973,26 @@
    "status": "inhabited",
    "rel": [
     {
-     "to": "murandy",
-     "how": "in"
+     "to": "hinderstap",
+     "how": "direction",
+     "dir": "NE",
+     "leagues": 20
     }
    ],
-   "note": "Name only in the sources read; no position.",
    "src": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Murandy"
+     "book": "TGS",
+     "ch": 28,
+     "note": "about 20 leagues northeast of Hinderstap"
+    },
+    {
+     "book": "TGS",
+     "ch": 34
     }
    ],
-   "confidence": "low",
-   "stated": true
+   "confidence": "high",
+   "stated": true,
+   "terrain": "Hollow beside a small lake among rolling hills."
   },
   {
    "id": "blinders-peak",
@@ -3679,11 +4011,10 @@
    "src": [
     {
      "book": "TGS",
-     "ch": 20,
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Murandy"
+     "ch": 20
     }
    ],
-   "confidence": "medium",
+   "confidence": "high",
    "stated": true
   },
   {
@@ -3703,11 +4034,10 @@
    "src": [
     {
      "book": "TGS",
-     "ch": 20,
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Murandy"
+     "ch": 20
     }
    ],
-   "confidence": "medium",
+   "confidence": "high",
    "stated": true
   },
   {
@@ -3727,11 +4057,10 @@
    "src": [
     {
      "book": "TGS",
-     "ch": 20,
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Murandy"
+     "ch": 20
     }
    ],
-   "confidence": "medium",
+   "confidence": "high",
    "stated": true
   },
   {
@@ -3751,8 +4080,7 @@
    "src": [
     {
      "book": "ACoS",
-     "ch": 11,
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Lugard"
+     "ch": 11
     }
    ],
    "confidence": "high",
@@ -3772,8 +4100,7 @@
    "src": [
     {
      "book": "TPoD",
-     "ch": 21,
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Lugard"
+     "ch": 21
     }
    ],
    "confidence": "high",
@@ -3825,6 +4152,20 @@
    "character": "Trunk of the continent's largest river network; navigable for about 3,000 miles from Maradon by way of the Arinelle to the sea at Illian.",
    "note": "Southern reach only. The Arinelle joins it south of Whitebridge; another thread has the north. It is Murandy's western border.",
    "src": [
+    {
+     "book": "TDR",
+     "ch": 33,
+     "note": "over half a mile wide at Remen"
+    },
+    {
+     "book": "TDR",
+     "ch": 41,
+     "note": "mouth at Illian"
+    },
+    {
+     "book": "ACoS",
+     "ch": 12
+    },
     {
      "book": null,
      "note": "secondary source gives no book or chapter",
@@ -3887,21 +4228,30 @@
    "towns": [
     "illian-city"
    ],
-   "terrain": "Forest and olive groves in the west, mountains with hill forts and castles in the north, wide marsh in the east opening on the Plains of Maredo.",
+   "terrain": "Mountains wall the west coast, forested hills stand near the eastern border, and miles of marsh surround the capital.",
    "src": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Illian%20(Country)"
+     "book": "LoC",
+     "ch": 4,
+     "note": "eastern hills"
     },
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://wot.fandom.com/wiki/Illian"
+     "book": "TPoD",
+     "ch": 21,
+     "note": "western mountains"
+    },
+    {
+     "book": "TDR",
+     "ch": 41,
+     "note": "marsh"
+    },
+    {
+     "book": "Companion"
     }
    ],
-   "confidence": "medium",
-   "stated": true
+   "confidence": "high",
+   "stated": true,
+   "banner": "Nine golden bees on green."
   },
   {
    "id": "illian-city",
@@ -3911,12 +4261,6 @@
    "region": "illian",
    "importance": 1,
    "status": "inhabited",
-   "pos": [
-    -500,
-    -1650
-   ],
-   "pos_err": 200,
-   "pos_note": "Own estimate from the book distances listed in this file plus general memory of the printed map; a seed for the solver, not a sourced value.",
    "rel": [
     {
      "to": "river-manetherendrelle",
@@ -3933,24 +4277,24 @@
      "leagues": 100
     }
    ],
-   "terrain": "Flat coastal marsh surrounds the city, reached by raised causeways.",
-   "look": "As big as Caemlyn, in pale dressed stone with hundreds of towers and brightly coloured roof tiles, and as many canals as streets. It has no protective wall.",
+   "terrain": "Surrounded by a marsh that runs for miles, crossed by raised earth causeways. A long breakwater guards the harbour.",
+   "look": "Unwalled city of pale stone, all towers and palaces, under red and green roof tiles and cut by canals, some about thirty paces wide.",
    "landmarks": [
     {
-     "name": "Square of Tammaz",
-     "look": "Huge central square where the Great Hunt of the Horn is called"
+     "name": "King's Palace and Great Hall of the Council",
+     "look": "Near-twin purple-roofed palaces facing each other across the Square of Tammaz; the council's is slightly smaller"
     },
     {
-     "name": "King's Palace",
-     "look": "At one end of the square"
-    },
-    {
-     "name": "Great Hall of the Council",
-     "look": "Near twin of the palace at the other end, slightly smaller"
+     "name": "Tallest tower",
+     "look": "Fifty paces, the highest point in the city"
     },
     {
      "name": "Harbour",
-     "look": "Giant round harbour, the largest known"
+     "look": "Great harbour behind a long breakwater, inside the ring of marsh"
+    },
+    {
+     "name": "Square of Tammaz",
+     "look": "Huge central square where the Great Hunt of the Horn is called"
     },
     {
      "name": "Perfumed Quarter",
@@ -3971,27 +4315,33 @@
    ],
    "src": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Illian%20(City)"
-    },
-    {
-     "book": "TPoD",
-     "ch": 21,
-     "note": "size, tiles, towers, causeway",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Illian%20(City)"
+     "book": "TDR",
+     "ch": 41,
+     "note": "no walls, marsh, breakwater, pale stone"
     },
     {
      "book": "TDR",
      "ch": 42,
-     "note": "Bridge of Flowers, Ogier work",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Illian%20(City)"
+     "note": "Perfumed Quarter, bridge"
+    },
+    {
+     "book": "ACoS",
+     "ch": 41,
+     "note": "square, palaces, roof tiles, tower"
+    },
+    {
+     "book": "TPoD",
+     "ch": 21,
+     "note": "size, tiles, causeway"
     },
     {
      "book": "KoD",
      "ch": 22,
-     "note": "largest harbour",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Illian%20(City)"
+     "note": "harbour, breakwater, marsh ring"
+    },
+    {
+     "book": "TGH",
+     "ch": 9
     }
    ],
    "confidence": "high",
@@ -4013,14 +4363,11 @@
    "src": [
     {
      "book": "LoC",
-     "ch": 20,
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Illian%20(City)"
+     "ch": 20
     },
     {
      "book": "KoD",
-     "ch": 20,
-     "note": "later sealed",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Illian%20(City)"
+     "ch": 20
     }
    ],
    "confidence": "high",
@@ -4038,25 +4385,23 @@
     {
      "near": "illian-city",
      "dir": "N",
-     "miles": 10
+     "miles": 2
     }
    ],
-   "terrain": "Raised road north through marsh; it then splits to Far Madding and Tear.",
-   "note": "The 10-mile length is a drawing placeholder, not a sourced figure.",
+   "terrain": "About two miles north through marsh, after which the road bears east toward Tear.",
    "src": [
     {
      "book": "TDR",
      "ch": 44,
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Illian%20(City)"
+     "note": "about two miles, then the road bears east for Tear"
     },
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Illian%20(City)"
+     "book": "Companion"
     }
    ],
    "confidence": "high",
-   "stated": true
+   "stated": true,
+   "look": "Wide packed-dirt road raised through the marsh."
   },
   {
    "id": "causeway-of-northern-star",
@@ -4074,16 +4419,19 @@
     }
    ],
    "terrain": "Arrow-straight raised road through marsh.",
-   "note": "The 10-mile length and north direction are drawing placeholders.",
+   "note": "Direction (due north) is stated. The 10 miles is still a drawing placeholder.",
    "src": [
     {
      "book": "TPoD",
-     "ch": 21,
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Illian%20(City)"
+     "ch": 21
+    },
+    {
+     "book": "Companion"
     }
    ],
    "confidence": "high",
-   "stated": true
+   "stated": true,
+   "look": "Straight raised earth road with flat stone bridges."
   },
   {
    "id": "gold-road",
@@ -4098,12 +4446,11 @@
    ],
    "src": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Illian%20(City)"
+     "book": "TPoD",
+     "ch": 21
     }
    ],
-   "confidence": "medium",
+   "confidence": "high",
    "stated": true
   },
   {
@@ -4119,12 +4466,11 @@
    ],
    "src": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Illian%20(City)"
+     "book": "TDR",
+     "ch": 44
     }
    ],
-   "confidence": "medium",
+   "confidence": "high",
    "stated": true
   },
   {
@@ -4137,19 +4483,39 @@
    "rel": [
     {
      "to": "illian",
-     "how": "in"
+     "how": "in",
+     "dir": "E"
+    },
+    {
+     "to": "river-manetherendrelle",
+     "how": "direction",
+     "dir": "E"
+    },
+    {
+     "to": "plains-of-maredo",
+     "how": "direction",
+     "dir": "W"
     }
    ],
-   "note": "Not confirmed in any source I could open.",
    "src": [
     {
      "book": "LoC",
-     "note": "fortified hills held by Sammael near the eastern border",
-     "via": "recall"
+     "ch": 4,
+     "note": "on the map: five forts about ten miles apart"
+    },
+    {
+     "book": "ACoS",
+     "ch": 7,
+     "note": "the forts attacked"
+    },
+    {
+     "book": "Companion"
     }
    ],
-   "confidence": "low",
-   "stated": false
+   "confidence": "high",
+   "stated": false,
+   "terrain": "Forested hills a little inside Illian's eastern border, with farms and vineyards.",
+   "look": "Five big hill forts with wooden walls, about ten miles apart, along the eastern edge."
   },
   {
    "id": "nemarellin-mountains",
@@ -4162,20 +4528,36 @@
     {
      "to": "illian",
      "how": "in",
-     "dir": "NW",
-     "stated": false
+     "dir": "W"
+    },
+    {
+     "to": "kabal-deep",
+     "how": "near",
+     "dir": "E"
     }
    ],
-   "note": "Not confirmed in any source I could open.",
    "src": [
     {
      "book": "TPoD",
-     "note": "high country toward Altara",
-     "via": "recall"
+     "ch": 21
+    },
+    {
+     "book": "TPoD",
+     "ch": 22
+    },
+    {
+     "book": "Companion"
     }
    ],
-   "confidence": "low",
-   "stated": false
+   "confidence": "high",
+   "stated": false,
+   "terrain": "Sharp dark peaks walling Illian's west coast along Kabal Deep.",
+   "pos": [
+    -630.0,
+    -1590.0
+   ],
+   "pos_err": 140,
+   "pos_note": "Own estimate: where the place sits on the printed Westlands map relative to cities already fitted in distances.json. Good to the stated error, no better."
   },
   {
    "id": "venir-mountains",
@@ -4186,24 +4568,44 @@
    "importance": 4,
    "rel": [
     {
-     "to": [
-      "altara",
-      "illian"
-     ],
-     "how": "between",
-     "stated": false
+     "to": "altara",
+     "how": "in",
+     "dir": "S"
+    },
+    {
+     "to": "arran-head",
+     "how": "direction",
+     "dir": "W"
+    },
+    {
+     "to": "ebou-dar",
+     "how": "direction",
+     "dir": "E"
     }
    ],
-   "note": "Not confirmed in any source I could open.",
    "src": [
     {
      "book": "TPoD",
-     "note": "site of fighting with the Seanchan near the Illian border",
-     "via": "recall"
+     "ch": 14
+    },
+    {
+     "book": "TPoD",
+     "ch": 24,
+     "note": "mountains, then hills, on the way to Ebou Dar"
+    },
+    {
+     "book": "Companion"
     }
    ],
-   "confidence": "low",
-   "stated": false
+   "confidence": "high",
+   "stated": false,
+   "terrain": "Run along Altara's south coast west from Arran Head and shrink to hills short of Ebou Dar.",
+   "pos": [
+    -1090.0,
+    -1630.0
+   ],
+   "pos_err": 150,
+   "pos_note": "Own estimate: where the place sits on the printed Westlands map relative to cities already fitted in distances.json. Good to the stated error, no better."
   },
   {
    "id": "plains-of-maredo",
@@ -4212,12 +4614,6 @@
    "type": "plain",
    "region": "westlands",
    "importance": 2,
-   "pos": [
-    -200,
-    -1350
-   ],
-   "pos_err": 250,
-   "pos_note": "Own estimate from the book distances listed in this file plus general memory of the printed map; a seed for the solver, not a sourced value.",
    "rel": [
     {
      "to": [
@@ -4242,18 +4638,22 @@
    "note": "Territory of the vanished nation of Maredo.",
    "src": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://wot.fandom.com/wiki/Plains_of_Maredo"
+     "book": "LoC",
+     "ch": 4
     },
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://wot.fandom.com/wiki/Illian"
+     "book": "Companion"
     }
    ],
    "confidence": "high",
-   "stated": true
+   "stated": true,
+   "look": "Flat grass where a fifty-foot rise counts as tall. Villages are few and burn dung.",
+   "pos": [
+    -220.0,
+    -1430.0
+   ],
+   "pos_err": 150,
+   "pos_note": "Own estimate: where the place sits on the printed Westlands map relative to cities already fitted in distances.json. Good to the stated error, no better."
   },
   {
    "id": "tear",
@@ -4293,22 +4693,24 @@
    "architecture": "Only villages outside the two cities, because the High Lords tax building heavily.",
    "src": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://dev.dragonmount.com/forums/topic/15023-tear-template/"
+     "book": "TSR",
+     "ch": 20,
+     "note": "towns taxed to stop them growing"
     },
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://wot.fandom.com/wiki/Tear"
+     "book": "TSR",
+     "ch": 18,
+     "note": "farms, then grassland"
     },
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://13depository.blogspot.com/2009/06/dragon-reborn-read-through-12-three.html"
+     "book": "Companion"
+    },
+    {
+     "book": "World",
+     "ch": 50
     }
    ],
-   "confidence": "medium",
+   "confidence": "high",
    "stated": true
   },
   {
@@ -4319,12 +4721,6 @@
    "region": "tear",
    "importance": 1,
    "status": "inhabited",
-   "pos": [
-    100,
-    -1620
-   ],
-   "pos_err": 200,
-   "pos_note": "Own estimate from the book distances listed in this file plus general memory of the printed map; a seed for the solver, not a sourced value.",
    "rel": [
     {
      "to": "river-erinin",
@@ -4342,8 +4738,8 @@
      "dir": "S"
     }
    ],
-   "terrain": "Flat ground on the river's east bank, just above the delta. Streets outside the inner wall turn to mud, so people wear raised clogs.",
-   "look": "Sprawling city of narrow winding streets. Wood and stone houses crowd the outer town; inside the dark gray inner wall are towers, balconies and white-domed palaces. The Stone looms over all of it.",
+   "terrain": "Flat ground beside the river just above the delta, with farms and then rolling grassland to the east. Only the outer streets turn to mud (guide), where people wear raised clogs.",
+   "look": "Sprawling, flat city of narrow winding streets. Roofs of slate and tile rise to sharp corners. Inside the high dark gray wall are balconied towers and palaces with squared white domes. The Stone looms over all of it.",
    "landmarks": [
     {
      "name": "Stone of Tear",
@@ -4376,45 +4772,54 @@
      "src": [
       {
        "book": "ToM",
-       "ch": 15,
-       "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Tear%20(City)"
+       "ch": 15
       }
      ]
     }
    ],
    "src": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Tear%20(City)"
-    },
-    {
-     "book": "KoD",
-     "ch": 21,
-     "note": "sprawling, narrow winding streets",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Tear%20(City)"
+     "book": "TDR",
+     "ch": 48,
+     "note": "wall, roofs, domes, towers"
     },
     {
      "book": "TDR",
      "ch": 49,
-     "note": "Tavar market",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Tear%20(City)"
+     "note": "mud and districts"
+    },
+    {
+     "book": "TDR",
+     "ch": 50,
+     "note": "arrival by ferry"
+    },
+    {
+     "book": "TSR",
+     "ch": 18,
+     "note": "outer town, grove and farms to the east"
+    },
+    {
+     "book": "KoD",
+     "ch": 21,
+     "note": "streets, roofs, Stone"
     },
     {
      "book": "EotW",
      "ch": 13,
-     "note": "greatest port on the Sea of Storms",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Tear%20(City)"
+     "note": "greatest port on the Sea of Storms"
     },
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://dev.dragonmount.com/forums/topic/15023-tear-template/"
+     "book": "ToM",
+     "ch": 15,
+     "note": "All Summers"
     },
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://13depository.blogspot.com/2009/06/dragon-reborn-read-through-8-map-of.html?m=1"
+     "book": "Map",
+     "note": "the dot sits on the river just above the delta"
+    },
+    {
+     "book": "World",
+     "ch": 50
     }
    ],
    "confidence": "high",
@@ -4433,46 +4838,44 @@
      "to": "tear-city",
      "how": "in",
      "dir": "NW",
-     "note": "blogger's reading of the ferry approach"
+     "note": "northwest is the best reading of the ferry approach"
     },
     {
      "to": "river-erinin",
      "how": "on"
     }
    ],
-   "terrain": "Riverbank at the northwest edge of the city.",
-   "look": "A small mountain of seamless gray stone, about a square mile or more, made with the One Power soon after the Breaking, with no joints or mortar. An open plaza surrounds it on the three landward sides, and it has docks of its own.",
+   "terrain": "Runs from the river into the heart of the city, on the northwest side.",
+   "look": "Like a sheer-sided hill of weathered gray stone without a joint, at least a square mile. The first battlements are a hundred paces up, the tallest tower stands at the centre, and it has walled docks of its own.",
    "landmarks": [
     {
      "name": "Heart of the Stone",
-     "look": "Great columned chamber where Callandor hung"
+     "look": "Vast chamber of thick redstone columns under a great dome, where Callandor hung"
     }
    ],
    "src": [
     {
-     "book": "EotW",
-     "ch": 13,
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Tear%20(City)"
-    },
-    {
      "book": "KoD",
-     "note": "Rand judges it a square mile or more",
-     "via": "https://13depository.blogspot.com/2009/06/dragon-reborn-read-through-8-map-of.html?m=1"
+     "ch": 21,
+     "note": "size, battlements, docks, central tower"
     },
     {
      "book": "TDR",
-     "note": "plaza on every side but the river; own docks",
-     "via": "https://13depository.blogspot.com/2009/06/dragon-reborn-read-through-8-map-of.html?m=1"
+     "ch": 49,
+     "note": "Heart of the Stone"
     },
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://dev.dragonmount.com/forums/topic/15023-tear-template/"
+     "book": "TSR",
+     "ch": 21
     },
     {
      "book": "TDR",
-     "note": "cliff-like gray mass and columned Heart of the Stone",
-     "via": "recall"
+     "ch": 50,
+     "note": "seen on the left from the ferry"
+    },
+    {
+     "book": "EotW",
+     "ch": 13
     }
    ],
    "confidence": "high",
@@ -4497,14 +4900,15 @@
     {
      "book": "TSR",
      "ch": 18,
-     "note": "the old grove is open grass",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Tear%20(City)"
+     "note": "the ride through the old grove"
     },
     {
      "book": "KoD",
-     "ch": 20,
-     "note": "later sealed",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Tear%20(City)"
+     "ch": 20
+    },
+    {
+     "book": "World",
+     "note": "the grove is now horse pasture"
     }
    ],
    "confidence": "high",
@@ -4523,16 +4927,17 @@
      "how": "in"
     }
    ],
-   "note": "Four; individual positions not found.",
+   "note": "The positions of the other three are not given.",
    "src": [
     {
-     "book": null,
-     "note": "says four are known in Tear; secondary source gives no book or chapter",
-     "via": "https://dev.dragonmount.com/forums/topic/15023-tear-template/"
+     "book": "TSR",
+     "ch": 22,
+     "note": "four in the country; one within an hour's ride of the city"
     }
    ],
-   "confidence": "low",
-   "stated": true
+   "confidence": "high",
+   "stated": true,
+   "look": "The one used lies on its side among a patch of low round grassy hills, under a square mile, with two long bent ridges beside them to the south."
   },
   {
    "id": "fingers-of-dragon",
@@ -4556,19 +4961,22 @@
    "look": "Uninhabited apart from a few fishermen; the High Lords allow no town there. Ships must take a Tairen pilot.",
    "src": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Tear%20(City)"
+     "book": "TDR",
+     "ch": 48,
+     "note": "fishing and wrecks"
     },
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://wot.fandom.com/wiki/Fingers_of_the_Dragon"
+     "book": "TSR",
+     "ch": 1,
+     "note": "boats among reeds"
     },
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://wot.fandom.com/wiki/Tear"
+     "book": "TDR",
+     "ch": 49,
+     "note": "dredged channels"
+    },
+    {
+     "book": "Companion"
     }
    ],
    "confidence": "high",
@@ -4616,15 +5024,19 @@
     "tear-city"
    ],
    "terrain": "Runs south on the Erinin's east side through forest and open country.",
-   "note": "Side worked out in conflicts.",
    "src": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://dev.dragonmount.com/forums/topic/15023-tear-template/"
+     "book": "LoC",
+     "ch": 22,
+     "note": "Mat's march, on the east side"
+    },
+    {
+     "book": "LoC",
+     "ch": 1,
+     "note": "Maerone faces Aringill in Andor across the river"
     }
    ],
-   "confidence": "medium",
+   "confidence": "high",
    "stated": true
   },
   {
@@ -4653,27 +5065,48 @@
      "dir": "SE"
     }
    ],
-   "terrain": "Coastal town on the western shore of the bay.",
-   "look": "Kept strong by the Tairen lords to watch Mayene.",
+   "terrain": "On the west shore of the Bay of Remara, near the tip of a small peninsula, at the end of the coast road from Tear.",
+   "look": "The one coastal town the High Lords let grow, as a strong presence facing Mayene. No book describes it.",
    "src": [
-    {
-     "book": "WH",
-     "ch": "glossary",
-     "via": "https://wot.fandom.com/wiki/Godan"
-    },
     {
      "book": "TSR",
      "ch": 14,
-     "via": "https://wot.fandom.com/wiki/Godan"
+     "note": "carriage from Tear, then ship to Mayene"
     },
     {
      "book": "TSR",
      "ch": 20,
-     "via": "https://wot.fandom.com/wiki/Godan"
+     "note": "allowed to thrive to overlook Mayene"
+    },
+    {
+     "book": "Companion",
+     "note": "village on the Bay of Remara"
+    },
+    {
+     "book": "Map",
+     "note": "near the tip of its own small peninsula, on the coast road from Tear"
     }
    ],
    "confidence": "high",
-   "stated": true
+   "stated": true,
+   "pos": [
+    680.0,
+    -1640.0
+   ],
+   "pos_err": 150,
+   "pos_note": "Own estimate: where the place sits on the printed Westlands map relative to cities already fitted in distances.json. Good to the stated error, no better.",
+   "fills": [
+    {
+     "what": "A compact walled port with a quay, warehouses, a garrison fort and a watch-tower facing the bay mouth",
+     "why": "It exists to keep a strong presence opposite Mayene and is the port for crossing there",
+     "basis": "guess"
+    },
+    {
+     "what": "Tairen roofs with sharp corners, in slate and tile",
+     "why": "Same country as Tear, whose roofs are described",
+     "basis": "guess"
+    }
+   ]
   },
   {
    "id": "bay-of-remara",
@@ -4699,18 +5132,26 @@
    "terrain": "Large bay in the far southeast corner, enclosed on the east by the Mayene peninsula and the Drowned Lands.",
    "src": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://wot.fandom.com/wiki/Bay_of_Remara"
+     "book": "TSR",
+     "ch": 20
     },
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://wot.fandom.com/wiki/Mayene"
+     "book": "KoD",
+     "ch": 21
+    },
+    {
+     "book": "Map",
+     "note": "position"
     }
    ],
    "confidence": "high",
-   "stated": true
+   "stated": true,
+   "pos": [
+    750.0,
+    -1630.0
+   ],
+   "pos_err": 150,
+   "pos_note": "Own estimate: where the place sits on the printed Westlands map relative to cities already fitted in distances.json. Good to the stated error, no better."
   },
   {
    "id": "mayene",
@@ -4720,12 +5161,6 @@
    "region": "westlands",
    "importance": 2,
    "status": "inhabited",
-   "pos": [
-    600,
-    -1850
-   ],
-   "pos_err": 250,
-   "pos_note": "Own estimate from the book distances listed in this file plus general memory of the printed map; a seed for the solver, not a sourced value.",
    "rel": [
     {
      "to": "sea-of-storms",
@@ -4743,23 +5178,58 @@
     }
    ],
    "terrain": "Southern tip of a peninsula running more than 100 miles from the mainland.",
-   "look": "Rich port behind stout walls and strong defences, living on the oilfish shoals. No fuller description found.",
-   "banner": "A golden hawk in flight.",
-   "note": "City-state; it controls most of the peninsula.",
+   "look": "Rich port living on the oilfish shoals. The palace is of stone, near enough the shore to hear waves and gulls. No book describes the streets.",
+   "banner": "A golden hawk in flight on blue; fringed with gold when the First is present.",
+   "note": "City-state. The ruined Mayene in AMoL 44 is seen in the world of dreams, so do not draw it.",
    "src": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://wot.fandom.com/wiki/Mayene"
+     "book": "TDR",
+     "ch": 32,
+     "note": "one city and a few leagues of land"
     },
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Mayene"
+     "book": "TSR",
+     "ch": "glossary"
+    },
+    {
+     "book": "AMoL",
+     "ch": 13,
+     "note": "the palace feast hall"
+    },
+    {
+     "book": "AMoL",
+     "ch": 37,
+     "note": "sea sounds and warmth"
+    },
+    {
+     "book": "Companion",
+     "note": "on a peninsula; banner"
+    },
+    {
+     "book": "World",
+     "ch": 50,
+     "note": "Tear on the west, Drowned Lands on the north"
+    },
+    {
+     "book": "Map",
+     "note": "at the tip"
     }
    ],
    "confidence": "high",
-   "stated": true
+   "stated": true,
+   "landmarks": [
+    {
+     "name": "Berelain's palace",
+     "look": "Stone palace by the sea with a long feast hall and a huge hearth at each end; a hospital in AMoL"
+    }
+   ],
+   "fills": [
+    {
+     "what": "A dense harbour city stepping down to moles and oil warehouses, with the walls strongest on the landward side",
+     "why": "A small rich maritime state living off lamp oil, under threat from Tear by land",
+     "basis": "guess"
+    }
+   ]
   },
   {
    "id": "drowned-lands",
@@ -4790,16 +5260,25 @@
    "src": [
     {
      "book": "Companion",
-     "via": "https://wot.fandom.com/wiki/Drowned_Lands"
+     "note": "saltwater swamp and jungle"
     },
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://wot.fandom.com/wiki/Mayene"
+     "book": "World",
+     "note": "wildlife, shallows, dry ground"
+    },
+    {
+     "book": "Map",
+     "note": "position"
     }
    ],
    "confidence": "high",
-   "stated": true
+   "stated": true,
+   "pos": [
+    900.0,
+    -1680.0
+   ],
+   "pos_err": 150,
+   "pos_note": "Own estimate: where the place sits on the printed Westlands map relative to cities already fitted in distances.json. Good to the stated error, no better."
   },
   {
    "id": "haddon-mirk",
@@ -4808,12 +5287,6 @@
    "type": "forest",
    "region": "westlands",
    "importance": 2,
-   "pos": [
-    280,
-    -1300
-   ],
-   "pos_err": 200,
-   "pos_note": "Own estimate from the book distances listed in this file plus general memory of the printed map; a seed for the solver, not a sourced value.",
    "rel": [
     {
      "to": "tear",
@@ -4836,28 +5309,31 @@
      "dir": "S"
     }
    ],
-   "terrain": "Immense tangled forest with no villages, roads or paths.",
+   "terrain": "Immense tangled forest without roads, on choppy, almost mountainous ground at its northern edge.",
    "look": "Thick enough to hide an army; a refuge for rebels and a false Dragon.",
    "note": "Site of the vanished nation of Mar Haddon.",
    "src": [
     {
      "book": "LoC",
      "ch": 4,
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Haddon%20Mirk"
+     "note": "tangled, roadless, broken high ground at its north edge"
     },
     {
      "book": "TGH",
-     "ch": 4,
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Haddon%20Mirk"
+     "ch": 4
     },
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://wot.fandom.com/wiki/Stedding"
+     "book": "Companion"
     }
    ],
    "confidence": "high",
-   "stated": true
+   "stated": true,
+   "pos": [
+    350.0,
+    -1240.0
+   ],
+   "pos_err": 150,
+   "pos_note": "Own estimate: where the place sits on the printed Westlands map relative to cities already fitted in distances.json. Good to the stated error, no better."
   },
   {
    "id": "stedding-jenshin",
@@ -4878,20 +5354,14 @@
    ],
    "src": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Steddings"
-    },
-    {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://wot.fandom.com/wiki/Stedding"
-    },
-    {
      "book": "LoC",
      "ch": 20,
-     "note": "one stedding in Haddon Mirk",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Haddon%20Mirk"
+     "note": "one stedding in Haddon Mirk, unnamed"
+    },
+    {
+     "book": "World",
+     "ch": 39,
+     "note": "spelled Jenshin"
     }
    ],
    "confidence": "high",
@@ -4909,20 +5379,18 @@
     "river-erinin"
    ],
    "tributary_of": "river-erinin",
-   "note": "Rises in the Spine, north of Haddon Mirk. Joining the Erinin is inferred.",
    "src": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://wot.fandom.com/wiki/Spine_of_the_World"
+     "book": "TGH",
+     "ch": 36,
+     "note": "stedding just above it"
     },
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://wot.fandom.com/wiki/Stedding"
+     "book": "Companion",
+     "note": "southwest from the Spine to the Erinin, joining halfway from Aringill to Tear"
     }
    ],
-   "confidence": "medium",
+   "confidence": "high",
    "stated": true
   },
   {
@@ -4951,22 +5419,33 @@
    ],
    "path": [
     "stedding-taijing",
+    "stedding-kolomon",
+    "stedding-daiting",
     "stedding-shangtai",
     "drowned-lands"
    ],
    "terrain": "Southern end of the great wall of mountains, dividing Tear from the Waste and the Termool. A narrow coastal strip below it leads only to the Drowned Lands.",
    "snowline": "year-round",
-   "note": "Segment of spine-of-the-world; merge with that id. High Lords fetching ice from it (via https://dev.dragonmount.com/forums/topic/15023-tear-template/) supports lasting snow, which is an inference.",
+   "note": "Segment of spine-of-the-world; merge with that id. Lasting snow this far south is an inference.",
    "src": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://wot.fandom.com/wiki/Spine_of_the_World"
+     "book": "TSR",
+     "ch": 18,
+     "note": "a hundred leagues or more east of Tear"
     },
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://wot.fandom.com/wiki/User_blog:Moridin_2000/Canonical_Map_Distances"
+     "book": "LoC",
+     "ch": 20,
+     "note": "thirteen stedding"
+    },
+    {
+     "book": "World",
+     "ch": 39,
+     "note": "order of the stedding; a breach at Haddon Mirk's eastern edge"
+    },
+    {
+     "book": "Map",
+     "note": "line"
     }
    ],
    "confidence": "high",
@@ -4983,36 +5462,45 @@
    "rel": [
     {
      "to": "southern-spine-of-the-world",
-     "how": "in"
+     "how": "in",
+     "dir": "E",
+     "note": "east side of the range on the printed map"
     },
     {
-     "to": "godan",
+     "to": "haddon-mirk",
      "how": "direction",
-     "dir": "N",
-     "note": "'above Godan' in one secondary source"
+     "dir": "E"
     }
    ],
    "note": "Loial's home; southernmost stedding in the Spine.",
    "src": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://wot.fandom.com/wiki/Stedding"
-    },
-    {
      "book": "TDR",
      "ch": 42,
-     "note": "its masons still maintain Illian",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Illian%20(City)"
+     "note": "its masons still work in Illian"
     },
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://13depository.blogspot.com/2009/06/dragon-reborn-read-through-12-three.html"
+     "book": "CoT",
+     "ch": 24
+    },
+    {
+     "book": "World",
+     "ch": 39,
+     "note": "southernmost; a breach south of the Iralell's source leads only here"
+    },
+    {
+     "book": "Map",
+     "note": "east side of the range"
     }
    ],
    "confidence": "high",
-   "stated": true
+   "stated": true,
+   "pos": [
+    920.0,
+    -1320.0
+   ],
+   "pos_err": 150,
+   "pos_note": "Own estimate: where the place sits on the printed Westlands map relative to cities already fitted in distances.json. Good to the stated error, no better."
   },
   {
    "id": "stedding-daiting",
@@ -5031,12 +5519,16 @@
    ],
    "src": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://wot.fandom.com/wiki/Stedding"
+     "book": "CoT",
+     "ch": 24,
+     "note": "not far from Shangtai"
+    },
+    {
+     "book": "World",
+     "ch": 39
     }
    ],
-   "confidence": "medium",
+   "confidence": "high",
    "stated": true
   },
   {
@@ -5058,12 +5550,11 @@
    ],
    "src": [
     {
-     "book": null,
-     "note": "place in north to south list; secondary source gives no book or chapter",
-     "via": "https://wot.fandom.com/wiki/Spine_of_the_World"
+     "book": "World",
+     "ch": 39
     }
    ],
-   "confidence": "medium",
+   "confidence": "high",
    "stated": true
   },
   {
@@ -5083,12 +5574,15 @@
    ],
    "src": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://wot.fandom.com/wiki/Stedding"
+     "book": "TGH",
+     "ch": 36
+    },
+    {
+     "book": "World",
+     "ch": 39
     }
    ],
-   "confidence": "medium",
+   "confidence": "high",
    "stated": true
   },
   {
@@ -5118,14 +5612,254 @@
    ],
    "src": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://wot.fandom.com/wiki/Stedding"
+     "book": "TGH",
+     "ch": 36,
+     "note": "just above the Iralell"
     },
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Steddings"
+     "book": "LoC",
+     "ch": 20
+    },
+    {
+     "book": "World",
+     "ch": 39
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "river-akuum",
+   "name": "River Akuum",
+   "kind": "line",
+   "type": "river",
+   "region": "arad-doman",
+   "importance": 4,
+   "path": [
+    "mountains-of-mist",
+    "katar",
+    "river-dhagon"
+   ],
+   "tributary_of": "river-dhagon",
+   "note": "Not named in the novels.",
+   "src": [
+    {
+     "book": "Companion",
+     "note": "flows northwest from the Mountains of Mist to the Dhagon"
+    },
+    {
+     "book": "Map",
+     "note": "same course, passing near Katar"
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "river-gaean",
+   "name": "River Gaean",
+   "kind": "line",
+   "type": "river",
+   "region": "amadicia",
+   "importance": 5,
+   "path": [
+    "bellon"
+   ],
+   "character": "Small and muddy.",
+   "src": [
+    {
+     "book": "TFoH",
+     "ch": 13
+    },
+    {
+     "book": "Companion",
+     "note": "muddy stream at Bellon"
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "amahnrukane-hand",
+   "name": "Statue hand by the Jehannah Road",
+   "kind": "place",
+   "type": "monument",
+   "region": "ghealdan",
+   "importance": 4,
+   "rel": [
+    {
+     "to": "jehannah-road",
+     "how": "near"
+    }
+   ],
+   "look": "Huge stone hand made for a statue that was never finished.",
+   "src": [
+    {
+     "book": "TGS",
+     "ch": 44
+    },
+    {
+     "book": "Companion"
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "cordese-hills",
+   "name": "Cordese Hills",
+   "kind": "range",
+   "type": "hills",
+   "region": "altara",
+   "importance": 4,
+   "rel": [
+    {
+     "to": "ebou-dar",
+     "how": "direction",
+     "dir": "W"
+    }
+   ],
+   "src": [
+    {
+     "book": "ACoS",
+     "ch": 39
+    },
+    {
+     "book": "Map",
+     "note": "city plan: along the west side"
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "sehar",
+   "name": "Sehar",
+   "kind": "place",
+   "type": "village",
+   "region": "altara",
+   "importance": 5,
+   "rel": [
+    {
+     "to": "river-eldar",
+     "how": "near"
+    },
+    {
+     "to": "cormaed",
+     "how": "near",
+     "miles": 10
+    }
+   ],
+   "status": "inhabited",
+   "src": [
+    {
+     "book": "TFoH",
+     "ch": 56
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "nor-chasen",
+   "name": "Nor Chasen",
+   "kind": "place",
+   "type": "village",
+   "region": "altara",
+   "importance": 5,
+   "rel": [
+    {
+     "to": "ebou-dar",
+     "how": "direction",
+     "dir": "E"
+    },
+    {
+     "to": "sea-of-storms",
+     "how": "on"
+    }
+   ],
+   "status": "inhabited",
+   "src": [
+    {
+     "book": "Companion",
+     "note": "coastal village east of Ebou Dar"
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "river-cary",
+   "name": "River Cary",
+   "kind": "line",
+   "type": "river",
+   "region": "murandy",
+   "importance": 4,
+   "path": [
+    {
+     "near": "four-kings",
+     "dir": "E",
+     "miles": 100
+    },
+    "river-manetherendrelle"
+   ],
+   "tributary_of": "river-manetherendrelle",
+   "src": [
+    {
+     "book": "Companion",
+     "note": "runs south between Four Kings and Caemlyn to the Manetherendrelle"
+    },
+    {
+     "book": "Map",
+     "note": "same course"
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "river-shal",
+   "name": "River Shal",
+   "kind": "line",
+   "type": "river",
+   "region": "illian",
+   "importance": 4,
+   "path": [
+    "hills-of-kintara",
+    "river-manetherendrelle"
+   ],
+   "tributary_of": "river-manetherendrelle",
+   "src": [
+    {
+     "book": "LoC",
+     "ch": 4,
+     "note": "branches from the Manetherendrelle beyond the Doirlon Hills"
+    },
+    {
+     "book": "Companion",
+     "note": "from the Hills of Kintara southwest to the Manetherendrelle"
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "stedding-shangtai-waygate",
+   "name": "Stedding Shangtai Waygate",
+   "kind": "place",
+   "type": "waygate",
+   "region": "stedding-shangtai",
+   "importance": 4,
+   "rel": [
+    {
+     "to": "stedding-shangtai",
+     "how": "near"
+    }
+   ],
+   "src": [
+    {
+     "book": "KoD",
+     "ch": 20
     }
    ],
    "confidence": "high",
@@ -5143,14 +5877,8 @@
    "confidence": "high",
    "src": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://wot.fandom.com/wiki/Abila"
-    },
-    {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://13depository.blogspot.com/2009/10/storm-is-coming-13-mired-in-altara-part.html"
+     "book": "TPoD",
+     "ch": 9
     }
    ]
   },
@@ -5165,9 +5893,8 @@
    "confidence": "high",
    "src": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://wot.fandom.com/wiki/User_blog:Moridin_2000/Canonical_Map_Distances"
+     "book": "TPoD",
+     "ch": 14
     }
    ]
   },
@@ -5181,9 +5908,8 @@
    "confidence": "high",
    "src": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://wot.fandom.com/wiki/User_blog:Moridin_2000/Canonical_Map_Distances"
+     "book": "TPoD",
+     "ch": 14
     }
    ]
   },
@@ -5198,9 +5924,8 @@
    "confidence": "high",
    "src": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://wot.fandom.com/wiki/User_blog:Moridin_2000/Canonical_Map_Distances"
+     "book": "TSR",
+     "ch": 18
     }
    ]
   },
@@ -5214,9 +5939,8 @@
    "confidence": "high",
    "src": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://wot.fandom.com/wiki/User_blog:Moridin_2000/Canonical_Map_Distances"
+     "book": "NS",
+     "ch": 3
     }
    ]
   },
@@ -5224,16 +5948,16 @@
    "from": "tar-valon",
    "to": "salidar",
    "miles": 2000,
-   "note": "'nearly' two thousand; straight line or road unclear",
+   "note": "Siuan followed her companion 'nearly' two thousand miles to Salidar, so this is travelled distance",
    "stated": true,
-   "confidence": "medium",
+   "confidence": "high",
    "src": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://wot.fandom.com/wiki/User_blog:Moridin_2000/Canonical_Map_Distances"
+     "book": "TFoH",
+     "ch": 27
     }
-   ]
+   ],
+   "route": "road"
   },
   {
    "from": "whitebridge",
@@ -5248,8 +5972,7 @@
    "src": [
     {
      "book": "TFoH",
-     "note": "book identified from the scene, chapter not checked",
-     "via": "https://wot.fandom.com/wiki/User_blog:Moridin_2000/Canonical_Map_Distances"
+     "ch": 33
     }
    ]
   },
@@ -5258,30 +5981,31 @@
    "to": "tear",
    "miles": 800,
    "dir": "S",
-   "note": "Tairen border is some 800 miles south of Caemlyn",
+   "note": "From the camp on the Plains of Maredo near the Tairen border",
    "stated": true,
-   "confidence": "medium",
+   "confidence": "high",
    "src": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://wot.fandom.com/wiki/User_blog:Moridin_2000/Canonical_Map_Distances"
+     "book": "LoC",
+     "ch": 4
     }
    ]
   },
   {
    "from": "maerone",
    "to": "tear-city",
-   "days": 21,
-   "note": "20 to 22 days, mode of travel not stated",
-   "stated": true,
-   "confidence": "low",
+   "note": "An army on the march was halfway or a little better after 11 days with one full rest day",
+   "stated": false,
+   "confidence": "medium",
    "src": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://dev.dragonmount.com/forums/topic/15023-tear-template/"
+     "book": "LoC",
+     "ch": 22
     }
+   ],
+   "days_range": [
+    20,
+    22
    ]
   },
   {
@@ -5310,8 +6034,7 @@
    "src": [
     {
      "book": "TFoH",
-     "ch": 26,
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Eldar%20River"
+     "ch": 26
     }
    ]
   },
@@ -5330,48 +6053,251 @@
      "via": "https://wot.fandom.com/wiki/Mayene"
     }
    ]
+  },
+  {
+   "from": "abila",
+   "to": "jeramel",
+   "miles": 100,
+   "dir": "W",
+   "note": "about",
+   "src": [
+    {
+     "book": "WH",
+     "ch": 1
+    }
+   ],
+   "stated": true,
+   "confidence": "high"
+  },
+  {
+   "from": "amador",
+   "to": "almizar",
+   "miles": 100,
+   "dir": "SW",
+   "src": [
+    {
+     "book": "KoD",
+     "ch": 12
+    }
+   ],
+   "stated": true,
+   "confidence": "high"
+  },
+  {
+   "from": "amador",
+   "to": "sienda",
+   "miles": 60,
+   "dir": "E",
+   "note": "about",
+   "src": [
+    {
+     "book": "TFoH",
+     "ch": 18
+    }
+   ],
+   "stated": true,
+   "confidence": "high"
+  },
+  {
+   "from": "amador",
+   "to": "bellon",
+   "miles": 20,
+   "dir": "E",
+   "src": [
+    {
+     "book": "Companion"
+    }
+   ],
+   "stated": true,
+   "confidence": "high"
+  },
+  {
+   "from": "hinderstap",
+   "to": "trustair",
+   "leagues": 20,
+   "dir": "NE",
+   "note": "about",
+   "src": [
+    {
+     "book": "TGS",
+     "ch": 28
+    }
+   ],
+   "stated": true,
+   "confidence": "high"
+  },
+  {
+   "from": "samara",
+   "to": "salidar",
+   "days": 5,
+   "mode": "boat",
+   "route": "river",
+   "note": "downstream; reached Boannda at dawn of the third day",
+   "src": [
+    {
+     "book": "TFoH",
+     "ch": 49
+    }
+   ],
+   "stated": true,
+   "confidence": "high"
+  },
+  {
+   "from": "lugard",
+   "to": "salidar",
+   "days": 15,
+   "dir": "SW",
+   "mode": "horse",
+   "route": "road",
+   "src": [
+    {
+     "book": "TFoH",
+     "ch": 26
+    }
+   ],
+   "stated": true,
+   "confidence": "high"
+  },
+  {
+   "from": "salidar",
+   "to": "ebou-dar",
+   "days_range": [
+    5,
+    6
+   ],
+   "mode": "horse",
+   "route": "road",
+   "src": [
+    {
+     "book": "LoC",
+     "ch": 44
+    }
+   ],
+   "stated": true,
+   "confidence": "high"
+  },
+  {
+   "from": "coramen",
+   "to": "jurador",
+   "days": 3,
+   "mode": "wagon",
+   "route": "road",
+   "note": "with a travelling show",
+   "src": [
+    {
+     "book": "CoT",
+     "ch": 28
+    }
+   ],
+   "stated": true,
+   "confidence": "high"
+  },
+  {
+   "from": "jurador",
+   "to": "maderin",
+   "days": 8,
+   "mode": "wagon",
+   "route": "road",
+   "note": "about",
+   "src": [
+    {
+     "book": "Companion"
+    }
+   ],
+   "stated": true,
+   "confidence": "medium"
+  },
+  {
+   "from": "doirlon-hills",
+   "to": "plains-of-maredo",
+   "miles": 250,
+   "dir": "E",
+   "note": "about; from the hills to the Tairen border camp on the plains",
+   "src": [
+    {
+     "book": "LoC",
+     "ch": 4
+    }
+   ],
+   "stated": true,
+   "confidence": "medium"
+  },
+  {
+   "from": "remen",
+   "to": "ghealdan",
+   "leagues": 100,
+   "dir": "W",
+   "note": "to the border, in an innkeeper's words",
+   "src": [
+    {
+     "book": "TDR",
+     "ch": 34
+    }
+   ],
+   "stated": true,
+   "confidence": "low"
+  },
+  {
+   "from": "tear-city",
+   "to": "tanchico",
+   "days": 10,
+   "mode": "ship",
+   "route": "sea",
+   "note": "Sea Folk ship, about; also in distances.json",
+   "src": [
+    {
+     "book": "TSR",
+     "ch": 35
+    }
+   ],
+   "stated": true,
+   "confidence": "high"
   }
  ],
  "conflicts": [
   {
    "about": "tear-city",
-   "claim_a": "The docks are on the west bank of the Erinin.",
+   "claim_a": "Tear is mostly built on the west bank, by one line.",
    "src_a": [
     {
      "book": "TDR",
-     "ch": 48,
-     "via": "https://13depository.blogspot.com/2009/06/dragon-reborn-read-through-8-map-of.html?m=1"
+     "ch": 48
     }
    ],
-   "claim_b": "Travellers coming overland from Illian in the west cross by ferry to reach the city, and the eastern gate leads out to the grove.",
+   "claim_b": "Travellers from Illian must take a ferry to reach the city, and the ride east from it meets no river.",
    "src_b": [
     {
      "book": "TDR",
-     "ch": 50,
-     "via": "https://13depository.blogspot.com/2009/06/dragon-reborn-read-through-8-map-of.html?m=1"
+     "ch": 50
+    },
+    {
+     "book": "TSR",
+     "ch": 18
     }
    ],
-   "suggest": "East bank. The ferry crossing and the TSR ride only work that way; treat the west-bank line as a slip."
+   "suggest": "Settled: east bank. Both scenes only work that way; the west-bank line is a slip."
   },
   {
    "about": "stone-of-tear",
-   "claim_a": "The Stone is at the northwest corner of the city, on the river.",
+   "claim_a": "The Stone stands on the river.",
    "src_a": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://13depository.blogspot.com/2009/06/dragon-reborn-read-through-8-map-of.html?m=1"
+     "book": "KoD",
+     "ch": 21
     }
    ],
-   "claim_b": "The Stone is on the north edge of the city.",
+   "claim_b": "It runs into the heart of the city, and is on the left as the ferry lands.",
    "src_b": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://wot.fandom.com/wiki/Tear"
+     "book": "KoD",
+     "ch": 21
+    },
+    {
+     "book": "TDR",
+     "ch": 50
     }
    ],
-   "suggest": "Northwest corner on the river. It satisfies both, and it needs its own docks."
+   "suggest": "Settled: northwest side, reaching from the river to the middle of the city, with its own docks."
   },
   {
    "about": "tanchico",
@@ -5379,8 +6305,7 @@
    "src_a": [
     {
      "book": "TSR",
-     "ch": 11,
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Tanchico"
+     "ch": 11
     }
    ],
    "claim_b": "Tanchico is about five miles up the Andahar.",
@@ -5391,7 +6316,7 @@
      "via": "https://en-academic.com/dic.nsf/enwiki/194001"
     }
    ],
-   "suggest": "Put the city around the bay at the river mouth, with the open ocean about five miles beyond the harbour. Both then hold."
+   "suggest": "Settled: at the head of the bay, on the north shore. The guide's plan puts the ocean 3 to 4 miles past the westernmost peninsula, not 5."
   },
   {
    "about": "ebou-dar",
@@ -5399,8 +6324,7 @@
    "src_a": [
     {
      "book": "ACoS",
-     "ch": 14,
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Ebou%20Dar"
+     "ch": 14
     }
    ],
    "claim_b": "It is called Moldaine.",
@@ -5411,21 +6335,15 @@
      "via": "https://wot.fandom.com/wiki/Ebou_Dar"
     }
    ],
-   "suggest": "Use Moldine, which comes with chapter citations."
+   "suggest": "Settled: Moldine, the novels' and both city plans' spelling."
   },
   {
    "about": "malvide-narrows",
    "claim_a": "The five-mile-wide pass is the Malvide Narrows, with the Molvaine Gap beyond it.",
    "src_a": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Damona%20Mountains"
-    },
-    {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://13depository.blogspot.com/2009/10/storm-is-coming-13-mired-in-altara-part.html"
+     "book": "KoD",
+     "ch": 36
     }
    ],
    "claim_b": "The Molvaine Gap is the five-mile-wide main pass, with the Narrows in the foothills before it.",
@@ -5436,7 +6354,7 @@
      "via": "https://wot.fandom.com/wiki/Damona_Mountains"
     }
    ],
-   "suggest": "Order from the southwest: Narrows, then Gap. Give the five-mile width to the Narrows, as two sources do."
+   "suggest": "Settled: the Narrows are the five-mile-wide gap; the Molvaine Gap lies beyond."
   },
   {
    "about": "amadicia",
@@ -5451,105 +6369,90 @@
    "claim_b": "Amadicia is landlocked and stops at the River Sharia, with the unclaimed Shadow Coast beyond.",
    "src_b": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://wot.fandom.com/wiki/Amadicia"
+     "book": "Map",
+     "note": "the border stops short of the Shadow Coast"
     },
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://en-academic.com/dic.nsf/enwiki/194001"
+     "book": "Companion"
     }
    ],
-   "suggest": "Landlocked. More sources agree, and the Shadow Coast is consistently described as unclaimed."
+   "suggest": "Settled: landlocked. The Sharia runs southeast to the Eldar, not west to the sea."
   },
   {
    "about": "altara",
    "claim_a": "The Eldar forms Amadicia's border with Altara for its whole lower course.",
    "src_a": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Altara"
+     "book": "Companion"
     }
    ],
    "claim_b": "Ebou Dar and Alkindar are Altaran yet lie on the west bank.",
    "src_b": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Ebou%20Dar"
+     "book": "CoT",
+     "ch": 28
     },
     {
-     "book": "CoT",
-     "ch": 28,
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Eldar%20River"
+     "book": "Map",
+     "note": "the border swings west of the river mouth"
     }
    ],
-   "suggest": "Use the river as the border in the north, then swing the border west of the river before Alkindar so the lower west bank is Altaran."
+   "suggest": "Settled: river border in the north, then west of the river before Alkindar."
   },
   {
    "about": "mayene",
    "claim_a": "Mayene is a coastal city on a peninsula in the Sea of Storms, east of the Bay of Remara.",
    "src_a": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://wot.fandom.com/wiki/Mayene"
-    },
-    {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Mayene"
+     "book": "Companion"
     }
    ],
    "claim_b": "Godan is across the bay in Tear, and one source puts the Drowned Lands north of Mayene while another puts them east of the bay.",
    "src_b": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Mayene"
+     "book": "TSR",
+     "ch": 20
     },
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://wot.fandom.com/wiki/Bay_of_Remara"
+     "book": "World",
+     "ch": 50
+    },
+    {
+     "book": "Map",
+     "note": "position"
     }
    ],
-   "suggest": "Drowned Lands fill the neck and root of the peninsula, northeast of the bay. North of Mayene and east of the bay are both true."
+   "suggest": "Settled: Drowned Lands on the north of Mayene and round the east of the bay."
   },
   {
    "about": "maerone-tear-road",
    "claim_a": "The road to Tear leaves from Maerone, across the river from Aringill.",
    "src_a": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://dev.dragonmount.com/forums/topic/15023-tear-template/"
+     "book": "LoC",
+     "ch": 1
     }
    ],
    "claim_b": "Mat travels the eastern bank from Maerone and plans to ferry over to the Maredo plains.",
    "src_b": [
     {
      "book": "LoC",
-     "via": "https://13depository.blogspot.com/2009/06/dragon-reborn-read-through-8-map-of.html?m=1"
+     "ch": 22
     }
    ],
-   "suggest": "Aringill is on the Andoran west bank, so Maerone and the road are on the east bank. Draw the road on the east side."
+   "suggest": "Settled: Maerone and the road are on the east bank."
   },
   {
    "about": "jehannah",
    "claim_a": "Mountains of Mist are west of Ghealdan.",
    "src_a": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Ghealdan"
+     "book": "Map",
+     "note": "position"
     },
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://wot.fandom.com/wiki/Ghealdan"
+     "book": "TDR",
+     "ch": 7
     }
    ],
    "claim_b": "Mountains of Mist lie to the east.",
@@ -5560,36 +6463,33 @@
      "via": "https://dev.dragonmount.com/forums/topic/110599-geography-countries-cultures/"
     }
    ],
-   "suggest": "West. The forum post is a slip."
+   "suggest": "Settled: west. The forum post is a slip."
   },
   {
    "about": "river-eldar",
-   "claim_a": "Salidar is about one mile from the Eldar.",
+   "claim_a": "Salidar is about a mile from the Eldar.",
    "src_a": [
     {
      "book": "TFoH",
-     "ch": 26,
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Eldar%20River"
+     "ch": 26
     }
    ],
-   "claim_b": "One or two miles inland.",
+   "claim_b": "It is under three miles away.",
    "src_b": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://wot.fandom.com/wiki/Salidar"
+     "book": "LoC",
+     "ch": "prologue"
     }
    ],
-   "suggest": "One mile, from the chapter-cited source."
+   "suggest": "Settled: one to two miles satisfies both."
   },
   {
    "about": "stedding-jenshin",
    "claim_a": "Spelled Jenshin.",
    "src_a": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Steddings"
+     "book": "World",
+     "ch": 39
     }
    ],
    "claim_b": "Spelled Janshin.",
@@ -5600,41 +6500,37 @@
      "via": "https://wot.fandom.com/wiki/Stedding"
     }
    ],
-   "suggest": "Unresolved without the text; keep Jenshin with Janshin as an alias."
+   "suggest": "Jenshin, as in the 1997 guide's text and map index. The novels never name it."
   },
   {
    "about": "tear-city",
-   "claim_a": "Tear has the greatest port on the Sea of Storms.",
+   "claim_a": "Tear is the greatest port on the Sea of Storms.",
    "src_a": [
     {
      "book": "EotW",
-     "ch": 13,
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Tear%20(City)"
+     "ch": 13
     }
    ],
-   "claim_b": "Illian has the largest harbour in the world, and one source ranks Tear third.",
+   "claim_b": "Ebou Dar has perhaps the largest harbour in the known world.",
    "src_b": [
     {
-     "book": "KoD",
-     "ch": 22,
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Illian%20(City)"
-    },
-    {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://wot.fandom.com/wiki/Tear"
+     "book": "WH",
+     "ch": 28
     }
    ],
-   "suggest": "Draw Illian's harbour largest. The early line reads as reputation."
+   "suggest": "Draw Ebou Dar's bay largest (guide's plan: about 10 by 7 miles) and Tear's river docks busiest. The claim for Illian comes from a wiki; I did not find it in the novels."
   },
   {
    "about": "falme",
    "claim_a": "Falme is the largest town of the Almoth Plain region.",
    "src_a": [
     {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://wot.fandom.com/wiki/Almoth_Plain"
+     "book": "TGH",
+     "ch": 44
+    },
+    {
+     "book": "Map",
+     "note": "position"
     }
    ],
    "claim_b": "Toman Head is hilly, wooded and not part of the plain.",
@@ -5645,7 +6541,44 @@
      "via": "https://wot.fandom.com/wiki/Falme"
     }
    ],
-   "suggest": "Keep Toman Head as its own region, west of the plain."
+   "suggest": "Settled: Toman Head is its own region west of the plain."
+  },
+  {
+   "about": "samaha",
+   "claim_a": "Samaha, Tallan and Fyall are listed as towns of Ghealdan by a wiki.",
+   "src_a": [
+    {
+     "book": null,
+     "note": "secondary source gives no book or chapter",
+     "via": "https://wot.fandom.com/wiki/Ghealdan"
+    }
+   ],
+   "claim_b": "They are in Altara; only Willar is in Ghealdan.",
+   "src_b": [
+    {
+     "book": "Companion"
+    }
+   ],
+   "suggest": "Altara. The novels list the villages east of the Boern without naming a country."
+  },
+  {
+   "about": "malden",
+   "claim_a": "The fortress is in the northeast corner, by a wiki.",
+   "src_a": [
+    {
+     "book": null,
+     "note": "secondary source gives no book or chapter",
+     "via": "https://wot.fandom.com/wiki/Malden"
+    }
+   ],
+   "claim_b": "It stands at the north end.",
+   "src_b": [
+    {
+     "book": "KoD",
+     "ch": "prologue"
+    }
+   ],
+   "suggest": "North end."
   }
  ]
 }

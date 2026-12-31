@@ -303,7 +303,7 @@ class Skeleton:
             elif f["kind"] == "region":
                 pts = self.s.get(i, {}).get("points")
                 lands = [r for n, r in self.land if n == i or n.rsplit("-", 1)[0] == i]
-                if i in D.LAND_FROM or i in D.ICE or i.startswith("aile-"):
+                if i in D.LAND_FROM or i in D.ICE or lands and f["type"] == "island-group":
                     rings = lands
                 elif i == "thousand-lakes":
                     rings = [g["ring"] for g in self.geometry if g["id"].startswith("thousand-lakes")]
@@ -316,7 +316,7 @@ class Skeleton:
                 rings = [band(self.range_path(i))] if self.range_path(i) else []
             if rings:
                 at, ang = label(rings[0])
-                if len(rings) > 1 and i.startswith(("aile", "thousand")):
+                if len(rings) > 1 and (f["type"] == "island-group" or i == "thousand-lakes"):
                     at = r1(np.mean([centroid(r) for r in rings], 0), 1)
             elif i in D.LABEL_ONLY:
                 at, ang = D.LABEL_ONLY[i], 0
@@ -450,7 +450,7 @@ class Skeleton:
                 self.lines.append({"id": i, "name": f["name"], "type": "road", "importance": f.get("importance", 4), "confidence": self.confidence(i),
                                    "look": f.get("look") or f.get("character") or "", "stated": bool(f["stated"]), "src": sources(f),
                                    "points": [[*p[:2], 0, w] for p in pts]})
-        for n in ("andor", "cairhien", "saldaea", "kandor", "arafel", "shienar", *[i for i in D.REGIONS if self.f[i]["type"] == "nation"]):
+        for n in dict.fromkeys(["andor", "saldaea", "kandor", "arafel", *[i for i in D.REGIONS if self.f[i]["type"] == "nation"]]):
             ring = self.rings[n][0]
             self.lines.append({"id": f"border-{n}", "name": f"Border of {self.f[n]['name']}", "type": "border", "importance": 3, "confidence": "low",
                                "points": [[*p, 0, 0] for p in ring + ring[:1]]})
@@ -465,7 +465,7 @@ class Skeleton:
             land = self.on_land(p["pos"])
             if not land:
                 bad.append(f"{p['id']} is in the sea at {p['pos']}")
-        for i in ("river-erinin", "river-manetherendrelle", "river-eldar", "river-dhagon", "river-andahar", "river-sharia"):
+        for i in ("river-erinin", "river-manetherendrelle", "river-eldar", "river-dhagon", "river-andahar", "seandar-river", "shon-kifar-river", "kirendad-river"):
             if min(to_path(self.river[i][-1], r, True) for _, r in self.land) > 8:
                 bad.append(f"{i} stops {min(to_path(self.river[i][-1], r, True) for _, r in self.land):.0f} miles short of the coast")
         for i, path in self.river.items():

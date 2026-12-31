@@ -165,6 +165,9 @@ def shifted(f, name, fixes):
             x0, y0, x1, y1 = c["box"]
             if c["file"] == name and x0 <= p[0] <= x1 and y0 <= p[1] <= y1:
                 return [p[0] + c["by"][0], p[1] + c["by"][1]]
+        for c in fixes.get("scale_estimates", []):
+            if c["file"] == name:
+                return [round(p[0] * c["by"][0], 1), round(p[1] * c["by"][1], 1)]
         return p
     if isinstance(f.get("pos"), list):
         f["pos"] = move(f["pos"])
@@ -203,7 +206,7 @@ def correct(doc, fixes):
             if {d["from"], d["to"]} == set(c["pair"]):
                 d.update({k: v for k, v in c.items() if k != "pair"})
         for c in fixes.get("ignore_distances", []):
-            if {d["from"], d["to"]} == set(c["pair"]) and c.get("leagues") in (None, d.get("leagues")):
+            if {d["from"], d["to"]} == set(c["pair"]) and c.get("leagues") in (None, d.get("leagues")) and (not c.get("days") or "days" in d or "days_range" in d):
                 d["ignored"] = c["why"]
 
 

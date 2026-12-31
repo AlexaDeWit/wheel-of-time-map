@@ -6,7 +6,7 @@ import unittest
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import design as D  # noqa: E402
-from skeleton import ROOT, Skeleton, crosses, inside  # noqa: E402
+from skeleton import ROOT, Skeleton, crosses, inside, to_path  # noqa: E402, to_path
 
 DIR = ROOT / "world/skeleton"
 
@@ -46,11 +46,16 @@ class World(unittest.TestCase):
         self.assertEqual(at["white-tower"], [0, 0])
         self.assertGreater(at["tear-city"][0], self.s.river["river-erinin"][-3][0])       # east bank
         self.assertLess(at["ebou-dar"][0], self.s.river["river-eldar"][-2][0])             # west bank
-        def bank(i, r, k):
-            a, b, p = self.s.river[r][k][:2], self.s.river[r][k + 1][:2], at[i]
+
+        def bank(i, r):
+            """Above 0 on the left bank, below 0 on the right."""
+            p, path = at[i], [q[:2] for q in self.s.river[r]]
+            a, b = min(zip(path, path[1:]), key=lambda e: to_path(p, e))
             return (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])
-        self.assertLess(bank("shadar-logoth", "river-arinelle", 6), 0)                    # right bank, going south: the Baerlon side
-        self.assertGreater(bank("field-of-merrilor", "river-mora", -2), 0)                 # left bank: the Shienaran side
+        self.assertLess(bank("shadar-logoth", "river-arinelle"), 0)     # west bank, the Baerlon side
+        self.assertGreater(bank("whitebridge", "river-arinelle"), 0)    # east bank
+        self.assertGreater(bank("salidar", "river-eldar"), 0)           # east bank
+        self.assertGreater(bank("field-of-merrilor", "river-mora"), 0)     # left bank: the Shienaran side
         self.assertLess(at["dragonmount"][0], 0)
         self.assertGreater(at["tear-city"][1], at["mayene"][1])
 
