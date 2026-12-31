@@ -284,13 +284,14 @@ function addMark(b: Builder, mark: Mark, kit: Kit, R: number, heart: number, slo
   }
 }
 
-function fields(b: Builder, kit: Kit, R: number, edge: (a: number) => number, roads: number[], square: boolean) {
+function* fields(b: Builder, kit: Kit, R: number, edge: (a: number) => number, roads: number[], square: boolean): Generator<void, void> {
   const f = kit.fields;
   if (f.shape === 'none') return;
   const from = b.parts.length, outer = R + Math.min(R * (f.reach - 1), 9000), fw = f.shape === 'plots' ? 300 : R > 2500 ? 1150 : 560, fd = f.shape === 'squares' ? fw : fw * 0.5, block = fw * (f.shape === 'squares' ? 1.05 : 1.07);
   const n = Math.ceil(outer / block);
   let rank = 0.5;
   for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) {
+    if (j === -n) yield;
     const jit = square ? 0 : 0.03, cx = (i + 0.5 + b.between(-jit, jit)) * block, cz = (j + 0.5 + b.between(-jit, jit)) * block, r = Math.hypot(cx, cz), a = Math.atan2(cz, cx);
     for (let k = b.parts.length - 1; k >= from && !b.parts[k].order; k--) b.parts[k].order = rank;
     rank = Math.min(0.999, r / outer);
@@ -364,7 +365,13 @@ function stedding(b: Builder, kit: Kit, R: number, lived: boolean) {
   }
 }
 
+/** The whole plan at once. */
 export function planTown(place: Place, set: Setting): Town {
+  for (const steps = planSteps(place, set); ;) { const s = steps.next(); if (s.done) return s.value; }
+}
+
+/** The plan in small steps, so that laying out a city never holds up a frame. */
+export function* planSteps(place: Place, set: Setting): Generator<void, Town> {
   const mine = own[place.id] ?? {}, base: Kit = kits[cultureOf(place)], kit: Kit = { ...base, ...mine.kit };
   const R = radiusFt(place), rng = seeded(hashText(place.id)), ruined = place.type === 'ruin' || place.status === 'ruined' || place.status === 'destroyed';
   const b = new Builder(rng, set, R * 1.45), done = (): Town => ({ radius: R, parts: mixed(b.parts, rng) });
@@ -391,11 +398,16 @@ export function planTown(place: Place, set: Setting): Town {
   marks.forEach((m, i) => addMark(b, m, kit, R, heart, i, city));
   if (fort && !marks.includes('keep')) addMark(b, 'keep', kit, R, heart, 0, false);
 
+  yield;
   const streets = square ? gridStreets(b, R, spacing) : organicStreets(b, R, heart, edge, gates, kit, spacing);
-  for (const st of streets) for (const [x, z, turn] of walk(st.pts, () => Math.max(16, st.width))) {
-    if (st.canal && Math.hypot(x, z) < R * 1.02 && !set.blocked(x, z)) b.add('strip', WATER, Use.Wall, x, z, turn, st.width * 1.15, 5, st.width * 0.72, 0, 1);
-    b.ground.take(x, z, st.width, st.width * 0.8, turn);
+  for (const st of streets) {
+    yield;
+    for (const [x, z, turn] of walk(st.pts, () => Math.max(16, st.width))) {
+      if (st.canal && Math.hypot(x, z) < R * 1.02 && !set.blocked(x, z)) b.add('strip', WATER, Use.Wall, x, z, turn, st.width * 1.15, 5, st.width * 0.72, 0, 1);
+      b.ground.take(x, z, st.width, st.width * 0.8, turn);
+    }
   }
+  yield;
   b.ground.take(0, 0, heart * 1.5, heart * 1.5, 0);
   if (!village && !square) b.add('strip', PAVING, Use.Wall, 0, 0, 0.3, heart * 1.3, 3, heart * 1.3, 0, 1);
 
@@ -404,6 +416,7 @@ export function planTown(place: Place, set: Setting): Town {
   let count = 0;
   for (const st of streets) for (const side of [-1, 1]) {
     if (count > most) break;
+    yield;
     let w = 0;
     for (const [x0, z0, turn] of walk(st.pts, () => { w = b.between(...kit.front) * grain; return w + gap * (village ? b.between(0.5, 2) : b.between(0.4, 1.5)); })) {
       const off = side * (st.width / 2 + depth / 2 + 4 + (village ? b.between(0, 26) : square ? 0 : b.between(0, 6)));
@@ -430,13 +443,15 @@ export function planTown(place: Place, set: Setting): Town {
     }
   }
   if (mine.outside) for (let i = 0; i < 2600; i++) { // no plan at all: whatever ground is free, thickest by the wall
+    if (i % 60 === 0) yield;
     const a = rng() * TAU, r = R * edge(a) * (1.04 + 0.3 * rng() ** 1.6), x = r * Math.cos(a), z = r * Math.sin(a), w = b.between(...kit.front) * grain * 0.8, turn = a + Math.PI / 2 + b.between(-0.35, 0.35);
     if (set.blocked(x, z) || gates.some((g) => Math.abs(r * Math.sin(a - g)) < 45 && Math.cos(a - g) > 0) || !b.ground.free(x, z, w * 1.15, depth * 0.9, turn)) continue;
     b.ground.take(x, z, w * 1.15, depth * 0.9, turn);
     house(b, kits.andoran, mine.outside, x, z, turn, w, depth * 0.72, rng() < 0.3 ? 2 : 1);
   }
   if (set.shore && (mine.docks || kit.marks.includes('masts')) && set.shore.distance < R * 1.3) docks(b, set.shore, R);
-  if (!ruined && place.status !== 'abandoned') fields(b, kit, mine.outside ? R * 1.36 : walled ? R * 1.12 : R, edge, roads, square);
+  if (!ruined && place.status !== 'abandoned') yield* fields(b, kit, mine.outside ? R * 1.36 : walled ? R * 1.12 : R, edge, roads, square);
+  yield;
   return done();
 }
 

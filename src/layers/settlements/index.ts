@@ -3,7 +3,7 @@
 import { Frustum, Matrix4, Sphere, Vector3 } from 'three';
 import { FEET_PER_MILE, type Ctx, type Landmark, type Layer, type Place, type XY } from '../../contracts';
 import { setFootprint } from './footprint';
-import { isTown, planTown, radiusFt, Use } from './plan';
+import { isTown, planSteps, radiusFt, Use } from './plan';
 import { batches, colour, LEANS, Pool, STOPS, WET, type Batch, type Show } from './pool';
 import { isWet, survey, type Clear } from './site';
 
@@ -12,11 +12,17 @@ const SLICE_MS = { low: 3, mid: 4, high: 5 } as const;             // building t
 
 interface TownState {
   place: Place; slot: number; R: number; pos: XY; /** Feet to the farthest part. */ reach: number; elevFt: number; clear: Clear[]; fixed: boolean;
+  /** The new layout while it is being drawn up. The old one stays on screen until it is ready. */
+  draft: Generator<void, void> | null;
   batches: Batch[] | null; houses: number; others: number; fields: number;
   /** Has the ground here arrived, does the town need laying out, does it need seating again? */
   known: boolean; stale: boolean; unseated: boolean; seated: number; wetness: number;
+  /** The ground that has changed since the town was last seated: miles from the place, x0, y0, x1, y1. */
+  box: [number, number, number, number]; job: [number, number, number, number];
   grown: number; px: number; show: Show | null;
 }
+
+const ALL = [-Infinity, -Infinity, Infinity, Infinity] as const, NONE = [Infinity, Infinity, -Infinity, -Infinity] as const;
 
 let ctx: Ctx, pool: Pool, towns: TownState[] = [], stop: (() => void) | undefined;
 let checkAt = 0, filled = '';
@@ -42,9 +48,10 @@ function wetness(t: TownState): number {
   return n / 24;
 }
 
-function layOut(t: TownState) {
+function* layOut(t: TownState): Generator<void, void> {
   t.wetness = wetness(t);
-  const { shift, set } = survey(ctx, t.place.pos, t.R, t.clear, t.fixed), plan = planTown(t.place, set);
+  const { shift, set } = survey(ctx, t.place.pos, t.R, t.clear, t.fixed), plan = yield* planSteps(t.place, set);
+  yield;
   t.pos = [t.place.pos[0] + shift[0] / FEET_PER_MILE, t.place.pos[1] - shift[1] / FEET_PER_MILE];
   t.batches = batches(plan.parts);
   colour(t.batches, ctx.style);
@@ -65,6 +72,7 @@ function layOut(t: TownState) {
   t.stale = false;
   t.unseated = true;
   t.seated = 0;
+  t.box = [...ALL];
   t.show = null;
 }
 
@@ -73,18 +81,22 @@ function seat(t: TownState, until: number): boolean {
   const { terrain } = ctx, half = 60 / FEET_PER_MILE, drowned = isWet(terrain, t.pos);
   t.elevFt = terrain.elevFt(t.pos);
   const p: [number, number] = [0, 0], height = () => terrain.elevFt(p) / FEET_PER_MILE;
-  const e = [0, 0, 0, 0];
+  if (t.seated === 0) { t.job = t.box; t.box = [...NONE]; } // changes from here on wait for the next round
+  const [x0, y0, x1, y1] = t.job, sx = t.pos[0] - t.place.pos[0], sy = t.pos[1] - t.place.pos[1];
   for (; t.seated < t.batches!.length; t.seated++) {
     if (performance.now() > until) return false; // carry on next frame
     const b = t.batches![t.seated], lean = LEANS.has(b.part[0].shape);
     for (let i = 0; i < b.n; i++) {
       const { use } = b.part[i], dx = b.part[i].x / FEET_PER_MILE, dy = -b.part[i].z / FEET_PER_MILE;
+      let near = false;
       for (let k = 0; k < 4; k++) {
+        const bx = sx + dx * STOPS[k], by = sy + dy * STOPS[k];
+        if (bx < x0 || bx > x1 || by < y0 || by > y1) continue;
+        near ||= k === 0;
         p[0] = t.pos[0] + dx * STOPS[k]; p[1] = t.pos[1] + dy * STOPS[k];
-        e[k] = !drowned && (k > 0 || use === Use.House) && isWet(terrain, p) ? WET : height(); // docks stand in the water
+        b.elev[i * 4 + k] = !drowned && (k > 0 || use === Use.House) && isWet(terrain, p) ? WET : height(); // docks stand in the water
       }
-      b.elev.set(e, i * 4);
-      if (!lean) continue;
+      if (!lean || !near) continue;
       // Tilt by the slope across the part's own length and depth.
       const m = b.matrix, o = i * 16;
       p[0] = t.pos[0] + dx; p[1] = t.pos[1] + dy;
@@ -99,7 +111,7 @@ function seat(t: TownState, until: number): boolean {
       m[o + 9] = slope(m[o + 8], m[o + 10]);
     }
   }
-  t.unseated = false;
+  t.unseated = t.box[0] <= t.box[2];
   t.seated = 0;
   return true;
 }
@@ -149,8 +161,8 @@ const settlements: Layer = {
         if (Math.hypot(x, z) < R * 2 + size) clear.push({ x, z, r: size / 2 + 40 });
       }
       towns.push({
-        place, slot: towns.length, R, reach: R * 1.6, pos: place.pos, elevFt: place.elevFt, clear, fixed: !!mine, batches: null, houses: 0, others: 0, fields: 0,
-        known: false, stale: true, unseated: true, seated: 0, wetness: 0, grown: 0, px: 0, show: null,
+        place, slot: towns.length, R, reach: R * 1.6, pos: place.pos, elevFt: place.elevFt, clear, fixed: !!mine, draft: null, batches: null, houses: 0, others: 0, fields: 0,
+        known: false, stale: true, unseated: true, seated: 0, wetness: 0, box: [...ALL], job: [...ALL], grown: 0, px: 0, show: null,
       });
     }
     pool = new Pool(c.scene, c.style, towns.length);
@@ -160,7 +172,8 @@ const settlements: Layer = {
         if (x < x0 - m || x > x1 + m || t.place.pos[1] < y0 - m || t.place.pos[1] > y1 + m) continue;
         t.known = true;
         t.unseated = true;
-        t.seated = 0;
+        const py = t.place.pos[1], pad = 0.02, b = t.box;
+        t.box = [Math.min(b[0], x0 - x - pad), Math.min(b[1], y0 - py - pad), Math.max(b[2], x1 - x + pad), Math.max(b[3], y1 - py + pad)];
       }
     });
     // The ground may have come in before this layer was ready to hear of it.
@@ -184,8 +197,14 @@ const settlements: Layer = {
     const until = performance.now() + Math.max(SLICE_MS[quality.tier], f.dt * 200);
     let changed = false;
     while (next && performance.now() < until) {
-      if (!next.stale && Math.abs(wetness(next) - next.wetness) > 0.2) next.stale = true; // the coast has sharpened
-      if (next.stale) layOut(next);
+      if (!next.stale && !next.seated && Math.abs(wetness(next) - next.wetness) > 0.2) next.stale = true; // the coast has sharpened
+      if (next.stale) {
+        next.draft ??= layOut(next);
+        let done = false;
+        while (!done && performance.now() < until) done = next.draft.next().done!;
+        if (!done) break;
+        next.draft = null;
+      }
       if (!seat(next, until)) break;
       changed = true;
       next = undefined;
