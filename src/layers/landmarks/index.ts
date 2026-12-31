@@ -1,41 +1,121 @@
-// STUB, owned by the Landmarks piece. Finds each model by folder name and stands it on the ground.
-// One level only for now: the real layer swaps levels by distance.
-import type { Object3D } from 'three';
-import { FEET_PER_MILE, type Ctx, type Landmark, type Layer, type StylePack } from '../../contracts';
+// Finds each model by folder name, stands it on the ground and swaps its detail by distance.
+import { ShaderMaterial, type InstancedMesh, type Mesh, type Object3D } from 'three';
+import { FEET_PER_MILE, type Ctx, type Layer, type StylePack, type XY } from '../../contracts';
 import { Anchors } from '../../core/anchors';
+import { groundData, type Ground, type PlacedLandmark } from '../../landmarks/kit';
+import { levelFor, milesTo, modelToWorld, sizeFactor, standAt, type Level, type Stand } from './place';
 
-const found = import.meta.glob<{ default: Landmark }>('../../landmarks/*/index.ts');
-const anchors = new Anchors();
+const RESEAT_EVERY = 0.5; // seconds, while tiles are streaming in
+const found = import.meta.glob<{ default: PlacedLandmark }>('../../landmarks/*/index.ts');
+const folder = (id: string) => `../../landmarks/${id}/index.ts`;
+
+interface Model { object: Object3D; riders: Object3D[]; stale: boolean }
+interface Standing {
+  landmark: PlacedLandmark; stand: Stand; levelFt: number; models: (Model | undefined)[]; shown: Level | null;
+  stale: boolean; anchor: Anchors;
+}
 let ctx: Ctx;
-let models: { landmark: Landmark; object: Object3D }[] = [];
-let ready: Landmark[] = [];
+let all: Standing[] = [];
+let stops: (() => void)[] = [];
+let waited = 0;
 
-function build(style: StylePack) {
-  for (const { object } of models) object.removeFromParent();
-  anchors.clear();
-  models = ready.map((landmark) => {
-    const place = ctx.world.places.find((p) => p.landmark === landmark.id)!;
-    const object = landmark.build(0, style);
-    anchors.add(object, place.pos, () => ctx.terrain.elevFt(place.pos), false);
-    ctx.scene.add(object);
-    return { landmark, object };
+function free({ object }: Model) {
+  object.removeFromParent();
+  object.traverse((o) => {
+    const mesh = o as Mesh;
+    if (!mesh.isMesh) return;
+    if ((mesh as InstancedMesh).isInstancedMesh) (mesh as InstancedMesh).dispose();
+    mesh.geometry.dispose();
+    // The pack owns and shares its own materials. The shaders built in the kit belong to one model.
+    if (groundData(mesh).exaggerated && mesh.material instanceof ShaderMaterial) mesh.material.dispose();
   });
+}
+function clear() {
+  for (const s of all) {
+    for (const m of s.models) if (m) free(m);
+    s.models = [];
+    s.shown = null;
+    s.anchor.clear();
+  }
+}
+
+const groundOf = (s: Standing): Ground => ({ levelFt: s.levelFt, at: (x, z) => ctx.terrain.elevFt(modelToWorld(s.stand, x, z)) });
+function findLevel(s: Standing) {
+  const { at } = groundOf(s), r = s.landmark.levelOverFt ?? 0;
+  s.levelFt = at(0, 0);
+  if (r) for (let i = 0; i < 96; i++) {
+    const a = i * Math.PI / 12, d = (r * (1 + Math.floor(i / 24))) / 4;
+    s.levelFt = Math.max(s.levelFt, at(d * Math.cos(a), d * Math.sin(a)));
+  }
+  s.levelFt += r * 0.0015; // the drawn ground can bulge a little between samples
+  s.stale = false;
+  for (const m of s.models) if (m) m.stale = true;
+}
+
+function modelAt(s: Standing, level: Level, style: StylePack): Model {
+  let m = s.models[level];
+  if (!m) {
+    const object = s.landmark.build(level, style, ctx.quality.tier !== 'low'), riders: Object3D[] = [];
+    object.rotation.y = s.stand.turn;
+    object.traverse((o) => { if (groundData(o).reseat) riders.push(o); });
+    s.anchor.add(object, s.stand.pos, () => s.levelFt, false);
+    ctx.scene.add(object);
+    s.models[level] = m = { object, riders, stale: true };
+  }
+  if (m.stale) {
+    const ground = groundOf(s);
+    for (const o of m.riders) groundData(o).reseat!(ground);
+    m.stale = false;
+  }
+  return m;
 }
 
 const landmarks: Layer = {
   name: 'landmarks',
   async init(c) {
     ctx = c;
-    // A place may name a landmark that nobody has modelled yet. That is normal.
-    const paths = c.world.places.flatMap((p) => (p.landmark ? [`../../landmarks/${p.landmark}/index.ts`] : [])).filter((p) => p in found);
-    ready = await Promise.all(paths.map(async (p) => (await found[p]()).default));
-    build(c.style);
+    // A place may name a landmark that nobody has modelled yet. That is normal. Without a name, its id will do.
+    const wanted = c.world.places.flatMap((p) => {
+      const path = folder(p.landmark ?? p.id);
+      return path in found ? [{ pos: p.pos as XY, path }] : [];
+    });
+    const rivers = c.world.lines.filter((l) => l.type === 'river');
+    all = await Promise.all(wanted.map(async ({ pos, path }): Promise<Standing> => {
+      const landmark = (await found[path]()).default;
+      return { landmark, stand: standAt(landmark, pos, rivers), levelFt: 0, models: [], shown: null, stale: true, anchor: new Anchors() };
+    }));
+    stops = [
+      c.terrain.onRefine((x0, y0, x1, y1) => {
+        const lap = c.world.meta.xMax - c.world.meta.xMin;
+        for (const s of all) {
+          const [x, y] = s.stand.pos, r = s.landmark.sizeFt / FEET_PER_MILE;
+          if (y + r > y0 && y - r < y1 && [-lap, 0, lap].some((k) => x + k + r > x0 && x + k - r < x1)) s.stale = true;
+        }
+      }),
+      c.bus.on('quality', clear), // phones get lighter models
+    ];
   },
-  update() {
-    anchors.update(ctx.space);
-    for (const { object } of models) object.scale.setScalar(ctx.space.propScale / FEET_PER_MILE);
+  update({ dt, altitudeMiles }) {
+    const { space, camera } = ctx, reseat = (waited += dt) > RESEAT_EVERY;
+    if (reseat) waited = 0;
+    for (const s of all) {
+      if (s.stale && (reseat || s.shown === null)) findLevel(s);
+      const size = sizeFactor(s.landmark, space.propScale, altitudeMiles) * s.stand.grow, miles = milesTo(space, camera.position, s.stand.pos, s.levelFt);
+      const level = levelFor(miles, (s.landmark.sizeFt / FEET_PER_MILE) * size, s.shown);
+      if (s.shown !== null && s.shown !== level) s.models[s.shown]!.object.visible = false;
+      const { object, riders } = modelAt(s, level, ctx.style), tall = space.exaggeration / size;
+      s.shown = level;
+      object.visible = true;
+      object.scale.setScalar(size / FEET_PER_MILE);
+      s.anchor.update(space);
+      for (const o of riders) {
+        const { rideFt, exaggerated } = groundData(o);
+        if (rideFt !== undefined) o.position.y = rideFt * tall;
+        if (exaggerated) o.scale.y = tall;
+      }
+    }
   },
-  restyle: build,
-  dispose() { for (const { object } of models) object.removeFromParent(); models = []; anchors.clear(); },
+  restyle: clear, // rebuilt in the new style on the next frame
+  dispose() { clear(); for (const stop of stops) stop(); all = []; },
 };
 export default landmarks;

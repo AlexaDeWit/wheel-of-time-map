@@ -1,0 +1,59 @@
+// Shayol Ghul: one great black slope over the fog-filled valley of Thakan'dar, with streaked clouds racing far
+// too fast over the peak. From the books: the slope, the fog, the clouds, the ledge and the tunnel to the Pit
+// of Doom. Ours: its height (none is given), the ring of crags that closes the valley, and every measurement.
+import { Group, Mesh } from 'three';
+import { Biome, FEET_PER_MILE as MILE } from '../../contracts';
+import { block, footFt, noise, patch, ridges, riding, sheet, smooth, type Ground, type PlacedLandmark } from '../kit';
+
+const SUMMIT_FT = 26_000, REACH = 18 * MILE;
+const PIT = { x: 0.1 * MILE, z: 2.1 * MILE }; // the ledge, on the south face
+
+function shapeFt(x: number, z: number, foot: number): number {
+  const X = x / MILE, Z = z / MILE, r = Math.hypot(X, Z * (Z > 0 ? 0.92 : 1.1));
+  const cone = Math.max(0, 1 - r / 9) ** 1.9;
+  const peak = cone + (ridges(X * 0.6 + 3, Z * 0.6, 5) - 0.6) * 0.3 * smooth(0, 0.35, cone) * (1 - 0.6 * smooth(0.7, 1, cone));
+  // Crags round the valley, open to the south where the way in runs.
+  const gap = smooth(0.12, 0.3, Math.abs(Math.atan2(X, Z)));
+  const crags = 0.3 * Math.exp(-(((r - 14) / 1.7) ** 2)) * (0.25 + ridges(X * 0.5, Z * 0.5 + 20, 5)) * gap;
+  return foot - 300 + (SUMMIT_FT - foot + 300) * Math.max(peak, crags);
+}
+
+const shayolGhul: PlacedLandmark = {
+  id: 'shayol-ghul', placeId: 'shayol-ghul', sizeFt: 2 * REACH, isGround: true,
+  build(level, style, rich = false) {
+    const [rings, segments] = ([rich ? [120, 200] : [60, 110], [36, 72], [18, 36]] as const)[level];
+    const onSlope = (x: number, z: number) => (g: Ground) => Math.max(shapeFt(x, z, footFt(g, REACH)), g.at(x, z));
+    let foot = 0;
+    const out = new Group().add(
+      patch(style, {
+        rings, segments,
+        point(ring, turn) {
+          const r = REACH * (ring / rings) ** 1.35, a = turn * 2 * Math.PI;
+          return [r * Math.sin(a), -r * Math.cos(a)];
+        },
+        height(x, z, ground, ring) {
+          if (ring === 0) foot = footFt(ground, REACH);
+          const land = ground.at(x, z), h = shapeFt(x, z, foot);
+          return ring < rings && h > land + 40 ? h : land - 200;
+        },
+        cover(x, z, _h, slope) {
+          const pale = smooth(0.55, 0.75, noise((x / MILE) * 0.9, (z / MILE) * 3)) * smooth(0.9, 0.3, slope);
+          return { a: Biome.BlastedLands, b: Biome.Rock, mix: 0.35 * pale };
+        },
+      }),
+      sheet(style, { // the fog of Thakan'dar, lapping round the foot
+        radiusFt: 13.5 * MILE, height: (g) => footFt(g, REACH) + 1_100, a: Biome.Rock, b: Biome.Ice, cover: 0.95, bands: false, speed: 0.002,
+      }),
+      sheet(style, {
+        radiusFt: 26 * MILE, height: () => SUMMIT_FT + 6_000, a: Biome.Blight, b: Biome.Rock, cover: 0.55, bands: true, speed: 0.05,
+      }),
+    );
+    if (level < 2) {
+      const mouth = new Mesh(block(900, 700, 500, 0.6).deleteAttribute('uv'), style.material('glow'));
+      mouth.position.set(PIT.x, 0, PIT.z);
+      out.add(riding(mouth, onSlope(PIT.x, PIT.z)));
+    }
+    return out;
+  },
+};
+export default shayolGhul;

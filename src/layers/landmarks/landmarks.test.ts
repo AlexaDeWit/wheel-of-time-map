@@ -1,0 +1,73 @@
+import { InstancedMesh, Mesh, type Object3D } from 'three';
+import { describe, expect, it } from 'vitest';
+import type { Line } from '../../contracts';
+import { groundData, type PlacedLandmark } from '../../landmarks/kit';
+import neutral from '../../styles/neutral';
+import { levelFor, modelToWorld, sizeFactor, standAt } from './place';
+
+const models = import.meta.glob<{ default: PlacedLandmark }>('../../landmarks/*/index.ts', { eager: true });
+const flatLand = { levelFt: 500, at: () => 500 };
+function count(root: Object3D) {
+  let calls = 0, triangles = 0, bad = 0;
+  root.traverse((o) => {
+    groundData(o).reseat?.(flatLand);
+    if (!(o instanceof Mesh)) return;
+    calls++;
+    const { index, attributes: { position, normal } } = o.geometry;
+    triangles += ((index ?? position).count / 3) * (o instanceof InstancedMesh ? o.count : 1);
+    for (const v of [...position.array, ...(normal?.array ?? [])]) if (!Number.isFinite(v)) bad++;
+  });
+  return { calls, triangles, bad };
+}
+
+describe('landmark models', () => {
+  it.each(Object.values(models).map((m) => [m.default.id, m.default] as const))('%s stays within its share', (_id, l) => {
+    for (const [level, most] of [[0, 30_000], [1, 12_000], [2, 2_500]] as const) {
+      const { calls, triangles, bad } = count(l.build(level, neutral, false));
+      expect(bad).toBe(0);
+      expect(calls).toBeLessThanOrEqual(6);
+      expect(triangles).toBeLessThanOrEqual(most);
+    }
+    expect(count(l.build(0, neutral, true)).triangles).toBeLessThanOrEqual(200_000);
+  });
+  it('gives Dragonmount a vent for the style to smoke from, at every level', () => {
+    const l = models['../../landmarks/dragonmount/index.ts'].default;
+    for (const level of [0, 1, 2] as const) {
+      const vent = l.build(level, neutral).getObjectByName('smoke-vent')!;
+      groundData(vent).reseat!(flatLand);
+      expect(vent.scale.x).toBeGreaterThan(0);
+      expect(groundData(vent).rideFt).toBeGreaterThan(15_000);
+    }
+  });
+});
+
+describe('placing', () => {
+  const river: Line = { id: 'r', name: 'r', type: 'river', importance: 1, confidence: 'high', points: [[0, 10, 9, 0.5], [0, -10, 1, 1.5]] };
+  const bridge = models['../../landmarks/white-bridge/index.ts'].default, stone = models['../../landmarks/stone-of-tear/index.ts'].default;
+  it('sets a bridge across the river with its square on the town side', () => {
+    for (const side of [1, -1]) {
+      const s = standAt(bridge, [side * 2, 0], [river]), foot = modelToWorld(s, 6000, 0);
+      expect(s.pos).toEqual([0, 0]);
+      expect(foot[0] * side).toBeGreaterThan(0.9);
+      expect(foot[1]).toBeCloseTo(0);
+      expect(s.grow).toBeGreaterThan(1);
+    }
+  });
+  it('keeps a bridge at its place when no river is near', () => expect(standAt(bridge, [50, 0], [river]).pos).toEqual([50, 0]));
+  it('turns the docks of the Stone to the river', () => {
+    const s = standAt(stone, [2, 1], [river]);
+    expect(modelToWorld(s, -6000, 0)[0]).toBeCloseTo(1);
+    expect(s.pos).toEqual([2, 1]);
+  });
+  it('swaps levels without flicker', () => {
+    expect(levelFor(1, 1, null)).toBe(0);
+    expect(levelFor(4.6, 1, null)).toBe(1);
+    expect(levelFor(4.6, 1, 0)).toBe(0);
+    expect(levelFor(500, 1, 1)).toBe(2);
+  });
+  it('grows small landmarks from afar and leaves mountains alone', () => {
+    expect(sizeFactor(stone, 5, 40)).toBe(5);
+    expect(sizeFactor(models['../../landmarks/dragonmount/index.ts'].default, 5, 40)).toBe(1);
+    expect(sizeFactor(models['../../landmarks/white-tower/index.ts'].default, 5, 40)).toBe(1);
+  });
+});
