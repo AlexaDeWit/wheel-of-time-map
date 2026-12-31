@@ -3,10 +3,10 @@ import { createHash } from 'node:crypto';
 
 export const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex');
 
-/** Tiles z0 to z2 in one pack, since every view needs them. Deeper, the four children of one tile. */
+/** The z0 tiles in one pack, since every view needs them. Deeper, the four children of one tile. */
 export function packKey(key) {
   const [z, tx, ty] = key.split('/').map(Number);
-  return z <= 2 ? '0' : `${z}_${Math.floor(tx / 2)}_${Math.floor(ty / 2)}`;
+  return z === 0 ? '0' : `${z}_${Math.floor(tx / 2)}_${Math.floor(ty / 2)}`;
 }
 
 /** Joins tiles into packs. `read(key, hash)` gives a tile's bytes.
@@ -55,7 +55,7 @@ export function findPrivate(files) {
   const problems = [];
   for (const [path, bytes] of Object.entries(files)) {
     if (!ALLOWED.some((r) => r.test(path))) problems.push(`${path}: this kind of file is not published`);
-    if (/\.(png|woff2)$/.test(path)) continue;
+    if (/\.(png|woff2)$/.test(path) || path === 'licenses.txt') continue; // licence texts name their authors
     const text = bytes.toString('utf8');
     for (const r of PRIVATE) { const m = r.exec(text); if (m) problems.push(`${path}: "${m[0]}"`); }
     if (path === 'world/world.json') JSON.parse(text, (key, v) => {
