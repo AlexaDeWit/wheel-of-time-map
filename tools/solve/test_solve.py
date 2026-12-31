@@ -21,7 +21,7 @@ def run(features, distances=(), **k):
     doc, _ = merge({"t": {"features": features, "distances": dist}})
     m = Model(doc)
     P, err, lost, _ = solve(m, 3, **k)
-    return output(m, P, err, lost), m
+    return output(m, P, err, lost, k.get("pin"), k.get("free_ids", ())), m
 
 
 class Solve(unittest.TestCase):
@@ -63,6 +63,7 @@ class Solve(unittest.TestCase):
         fs[1]["pos"], fs[2]["pos"] = [300, 0], [0, 300]
         again, _ = run(fs, pin=first, free_ids={"b"})
         self.assertEqual(again["features"]["a"]["pos"], first["features"]["a"]["pos"])
+        self.assertEqual(again["features"]["a"]["posErr"], first["features"]["a"]["posErr"])
         self.assertAlmostEqual(again["features"]["b"]["pos"][1], 300, delta=5)
 
     def test_wraps_round_the_world(self):

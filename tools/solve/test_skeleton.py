@@ -15,7 +15,7 @@ class World(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         load = lambda n: json.loads((DIR / n).read_text())
-        cls.s = Skeleton(load("merged.json"), load("places.solved.json"))
+        cls.s = Skeleton(load("merged.json"), load("places.solved.json"), load("spread.json"))
         cls.load = staticmethod(load)
 
     def test_nothing_is_out_of_place(self):
@@ -37,12 +37,20 @@ class World(unittest.TestCase):
             if p["id"] in self.s.guess:
                 self.assertEqual([f["basis"] for f in p["fills"]], ["guess"])
                 self.assertGreater(p["posErr"], 10)
+            if p["posErr"] >= 100:
+                self.assertTrue(p["fills"], p["id"])
+            self.assertTrue(all(isinstance(s["book"], str) for s in p["src"]), p["id"])
 
     def test_known_facts(self):
         at = {p["id"]: p["pos"] for p in self.s.places}
         self.assertEqual(at["white-tower"], [0, 0])
         self.assertGreater(at["tear-city"][0], self.s.river["river-erinin"][-3][0])       # east bank
         self.assertLess(at["ebou-dar"][0], self.s.river["river-eldar"][-2][0])             # west bank
+        def bank(i, r, k):
+            a, b, p = self.s.river[r][k][:2], self.s.river[r][k + 1][:2], at[i]
+            return (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])
+        self.assertLess(bank("shadar-logoth", "river-arinelle", 6), 0)                    # right bank, going south: the Baerlon side
+        self.assertGreater(bank("field-of-merrilor", "river-mora", -2), 0)                 # left bank: the Shienaran side
         self.assertLess(at["dragonmount"][0], 0)
         self.assertGreater(at["tear-city"][1], at["mayene"][1])
 

@@ -263,7 +263,7 @@ def merge(files, aliases=None, fixes=None):
 
     # One statement can be recorded by several threads.
     uniq = {}
-    for d in distances:
+    for d in sorted(distances, key=rank, reverse=True):
         k = key({x: v for x, v in d.items() if x in ("from", "to", *QUANTITY)})
         if k in uniq:
             uniq[k]["src"] = union(uniq[k].get("src"), d.get("src"))

@@ -100,7 +100,8 @@ def label(ring):
 
 
 class Skeleton:
-    def __init__(self, merged, solved):
+    def __init__(self, merged, solved, spread=None):
+        self.kept = spread or {}
         self.f = {x["id"]: x for x in merged["features"]}
         self.s = solved["features"]
         self.pos = {i: list(v["pos"]) for i, v in self.s.items() if self.f[i]["kind"] == "place"}
@@ -304,14 +305,13 @@ class Skeleton:
                 lands = [r for n, r in self.land if n == i or n.rsplit("-", 1)[0] == i]
                 if i in D.LAND_FROM or i in D.ICE or i.startswith("aile-"):
                     rings = lands
-                elif i == "great-blight":
-                    rings = [next(g[4] for g in D.GROUND if g[0] == "great-blight")]
                 elif i == "thousand-lakes":
                     rings = [g["ring"] for g in self.geometry if g["id"].startswith("thousand-lakes")]
                 elif i in D.LAKES:
                     rings = [g["ring"] for g in self.geometry if g["id"] == i]
                 elif pts and len(pts) > 2 and i != "seanchan-dividing-channel":
-                    rings = [[r1(p) for p in pts]]
+                    meet, field = self.river["river-mora"][-1][:2], self.pos["field-of-merrilor"]
+                    rings = [[meet if math.dist(p, field) < 10 else r1(p) for p in pts]]
             else:
                 rings = [band(self.range_path(i))] if self.range_path(i) else []
             if rings:
@@ -329,7 +329,7 @@ class Skeleton:
                 ang = 0
             self.rings[i] = rings
             self.regions.append({"id": i, "name": f["name"], "type": f["type"], "importance": f.get("importance", 4), "rings": rings, "labelAt": at, "labelAngleDeg": ang,
-                                 "look": f.get("look") or f.get("terrain") or "", "confidence": self.confidence(i), "src": f["src"]})
+                                 "look": f.get("look") or f.get("terrain") or "", "confidence": self.confidence(i), "stated": bool(f["stated"]), "src": sources(f)})
 
     def range_path(self, i):
         g = next((g for g in self.geometry if g["id"] == i and g["kind"] == "range"), None)
@@ -343,7 +343,7 @@ class Skeleton:
         homes = {}
         for i in loose:
             homes.setdefault(self.home(i), []).append(i)
-        taken = [p for i, p in self.pos.items() if i not in loose]
+        taken = [p for i, p in self.pos.items() if i not in loose] + [self.kept[i] for i in loose if i in self.kept]
         for home, ids in sorted(homes.items()):
             rings = self.rings_for(home)
             if not rings:
@@ -352,6 +352,12 @@ class Skeleton:
             lo, hi = a.min(0), a.max(0)
             size = math.sqrt(sum(abs(area(r)) for r in rings))
             for i in sorted(ids):
+                size_err = round(size / 2)
+                old = self.kept.get(i)  # a published guess stays put for as long as it still fits
+                if old and any(inside(old, r) for r in rings) and self.on_land(old):
+                    self.pos[i], self.guess[i] = old, size_err
+                    taken.append(old)
+                    continue
                 g, best, score = rnd(i), None, -1e9
                 kind, name = self.f[i]["type"], home
                 for _ in range(500):
@@ -371,7 +377,7 @@ class Skeleton:
                 if best is None:
                     raise SystemExit(f"no room for {i} in {home}")
                 self.pos[i] = r1(best, 1)
-                self.guess[i] = round(size / 2)
+                self.guess[i] = size_err
                 taken.append(self.pos[i])
 
     def heights(self):
@@ -408,7 +414,7 @@ class Skeleton:
             return "ogier"
         if i in D.CULTURE_OF:
             return D.CULTURE_OF[i]
-        r, seen = f.get("region"), set()
+        r, seen = i, set()
         while r and r not in seen:
             if r in D.CULTURE:
                 return D.CULTURE[r]
@@ -424,13 +430,16 @@ class Skeleton:
             err = self.guess.get(i) or max(s["posErr"], 0 if i in ("tar-valon", "white-tower") else 1)
             p = {"id": i, "name": f["name"], "aliases": f.get("aliases", []), "type": f["type"], "region": f.get("region"), "pos": r1(self.pos[i]), "posErr": err,
                  "area": self.area_of(self.pos[i]), "importance": f.get("importance", 5), "status": f.get("status", "unknown"), "culture": self.culture(i),
-                 "look": f.get("look", ""), "terrain": f.get("terrain", ""), "confidence": f["confidence"], "stated": bool(f["stated"]), "src": f["src"], "fills": []}
+                 "look": f.get("look", ""), "terrain": f.get("terrain", ""), "confidence": f["confidence"], "stated": bool(f["stated"]), "src": sources(f), "fills": []}
             if i in D.LANDMARK:
                 p["landmark"] = D.LANDMARK[i]
             if i in self.guess:
                 p["fills"].append({"what": "Its exact spot", "why": f"The books only place it in {self.f[self.home(i)]['name']}.", "basis": "guess", "src": []})
             elif i in self.moved:
                 p["fills"].append({"what": "Its exact spot", "why": D.MOVE[i][1], "basis": "guess", "src": []})
+            elif f.get("position") == "guess" or err >= 100:
+                p["fills"].append({"what": "Its exact spot", "why": f"Estimated from what is said of its surroundings, give or take {round(err)} miles.",
+                                   "basis": "guess" if f.get("position") == "guess" or err >= 300 else "inferred", "src": []})
             self.places.append(p)
 
     def build_lines(self):
@@ -439,6 +448,7 @@ class Skeleton:
                 pts = self.path(D.ROADS[i]) if i in D.ROADS else [r1(self.pos[p]) if isinstance(p, str) else r1(p) for p in f["path"] if not isinstance(p, dict)]
                 w = ROAD_WIDTH[f.get("importance", 4)]
                 self.lines.append({"id": i, "name": f["name"], "type": "road", "importance": f.get("importance", 4), "confidence": self.confidence(i),
+                                   "look": f.get("look") or f.get("character") or "", "stated": bool(f["stated"]), "src": sources(f),
                                    "points": [[*p[:2], 0, w] for p in pts]})
         for n in ("andor", "cairhien", "saldaea", "kandor", "arafel", "shienar", *[i for i in D.REGIONS if self.f[i]["type"] == "nation"]):
             ring = self.rings[n][0]
@@ -493,12 +503,18 @@ class Skeleton:
             text = json.dumps(doc, ensure_ascii=False, separators=(",", ":"))
             (out / name).write_text(text.replace('},{"id"', '},\n{"id"') + "\n")
         put("geometry.json", {"format": 1, "features": self.geometry})
+        put("spread.json", {i: self.pos[i] for i in sorted(self.guess)})
         put("places.json", self.places)
         put("lines.json", self.lines)
         put("regions.json", self.regions)
         put("meta.json", {"format": 1, "xMin": X0, "xMax": X1, "yMin": POLES[0], "yMax": POLES[1], "equatorY": EQUATOR,
                           "start": {"pos": [8, -60], "altitudeMiles": 30, "headingDeg": 350, "pitchDeg": -25}, "areas": self.areas, "spots": [],
                           "leftOut": D.LEFT_OUT, "unknownCourse": D.UNKNOWN_RIVERS})
+
+
+def sources(f):
+    """Some sources name no book, only the page that was read. The contract wants a string."""
+    return [{**s, "book": s.get("book") or "unknown"} for s in f["src"]]
 
 
 def crosses(a, b):
@@ -529,7 +545,9 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--dir", type=pathlib.Path, default=ROOT / "world/skeleton")
     a = ap.parse_args()
-    s = Skeleton(json.loads((a.dir / "merged.json").read_text()), json.loads((a.dir / "places.solved.json").read_text()))
+    spread = a.dir / "spread.json"
+    s = Skeleton(json.loads((a.dir / "merged.json").read_text()), json.loads((a.dir / "places.solved.json").read_text()),
+                 json.loads(spread.read_text()) if spread.exists() else None)
     s.write(a.dir)
     bad = s.check()
     print(f"{len(s.places)} places, {len(s.lines)} lines, {len(s.regions)} regions, {len(s.geometry)} shapes, {len(s.areas)} areas")

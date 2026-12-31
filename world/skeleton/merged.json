@@ -27435,6 +27435,397 @@
  ],
  "distances": [
   {
+   "from": "abila",
+   "to": "bethal",
+   "leagues": 40,
+   "dir": "N",
+   "route": "straight",
+   "stated": true,
+   "confidence": "high",
+   "src": [
+    {
+     "book": null,
+     "note": "secondary source gives no book or chapter",
+     "via": "https://wot.fandom.com/wiki/Abila"
+    },
+    {
+     "book": null,
+     "note": "secondary source gives no book or chapter",
+     "via": "https://13depository.blogspot.com/2009/10/storm-is-coming-13-mired-in-altara-part.html"
+    }
+   ],
+   "file": "heartlands-south"
+  },
+  {
+   "from": "taien",
+   "to": "jangai-pass",
+   "stated": true,
+   "confidence": "high",
+   "src": [
+    {
+     "book": "TFoH",
+     "ch": 23,
+     "via": "https://www.encyclopaedia-wot.org/Wiki.jsp?page=Jangai%20Pass"
+    }
+   ],
+   "days": 4,
+   "mode": "army",
+   "route": "road",
+   "conditions": "from Taien at the eastern end to the western exit",
+   "file": "far-lands"
+  },
+  {
+   "from": "rhuidean",
+   "to": "imre-stand",
+   "stated": true,
+   "confidence": "high",
+   "src": [
+    {
+     "book": "TSR",
+     "ch": 36,
+     "via": "https://www.encyclopaedia-wot.org/Wiki.jsp?page=Imre+Stand"
+    }
+   ],
+   "days": 1,
+   "mode": "wagon",
+   "route": "cross-country",
+   "file": "far-lands"
+  },
+  {
+   "from": "imre-stand",
+   "to": "cold-rocks-hold",
+   "stated": true,
+   "confidence": "high",
+   "src": [
+    {
+     "book": "TSR",
+     "ch": 48,
+     "via": "https://wot.fandom.com/wiki/The_Shadow_Rising/Chapter_48"
+    }
+   ],
+   "days": 12,
+   "mode": "wagon",
+   "route": "cross-country",
+   "conditions": "arrive on the twelfth day, Aiel pace with peddler wagons",
+   "file": "far-lands"
+  },
+  {
+   "from": "falme",
+   "to": "seanchan",
+   "stated": true,
+   "confidence": "high",
+   "src": [
+    {
+     "book": "RJ",
+     "note": "Robert Jordan's own notes for the world map, as quoted by Adam Whitehead",
+     "via": "https://thewertzone.blogspot.com/2022/09/tor-books-publish-new-and-possibly.html"
+    }
+   ],
+   "miles": 11000,
+   "unit": "statute-mile",
+   "mode": "ship",
+   "route": "straight",
+   "dir": "W",
+   "file": "far-lands"
+  },
+  {
+   "from": "falme",
+   "to": "spine-of-the-world",
+   "stated": true,
+   "confidence": "high",
+   "src": [
+    {
+     "book": "RJ",
+     "note": "Robert Jordan's own notes for the world map, as quoted by Adam Whitehead",
+     "via": "https://thewertzone.blogspot.com/2022/09/tor-books-publish-new-and-possibly.html"
+    },
+    {
+     "book": "RJ",
+     "via": "https://atlasoficeandfireblog.wordpress.com/2016/08/18/mapping-the-wheel-of-time/",
+     "note": "author's notes; which mile is not said"
+    }
+   ],
+   "miles": 3300,
+   "unit": "statute-mile",
+   "route": "straight",
+   "dir": "E",
+   "file": "far-lands"
+  },
+  {
+   "from": "seanchan",
+   "to": "shara",
+   "stated": true,
+   "confidence": "high",
+   "src": [
+    {
+     "book": "RJ",
+     "note": "Robert Jordan's own notes for the world map, as quoted by Adam Whitehead",
+     "via": "https://thewertzone.blogspot.com/2022/09/tor-books-publish-new-and-possibly.html"
+    },
+    {
+     "book": "RJ",
+     "via": "https://atlasoficeandfireblog.wordpress.com/2020/01/22/a-new-wheel-of-time-world-map/"
+    }
+   ],
+   "miles": 3000,
+   "unit": "statute-mile",
+   "route": "straight",
+   "dir": "W",
+   "file": "far-lands"
+  },
+  {
+   "from": "mountains-of-dhoom",
+   "to": "illian",
+   "stated": true,
+   "confidence": "high",
+   "src": [
+    {
+     "book": "RJ",
+     "note": "Robert Jordan's own notes for the world map, as quoted by Adam Whitehead",
+     "via": "https://thewertzone.blogspot.com/2022/09/tor-books-publish-new-and-possibly.html"
+    }
+   ],
+   "miles": 2700,
+   "unit": "statute-mile",
+   "route": "straight",
+   "dir": "S",
+   "file": "far-lands"
+  },
+  {
+   "from": "land-of-the-madmen",
+   "to": "southern-ice-cap",
+   "stated": true,
+   "confidence": "high",
+   "src": [
+    {
+     "book": "RJ",
+     "note": "Robert Jordan's own notes for the world map, as quoted by Adam Whitehead",
+     "via": "https://thewertzone.blogspot.com/2022/09/tor-books-publish-new-and-possibly.html"
+    }
+   ],
+   "miles_range": [
+    0,
+    500
+   ],
+   "unit": "statute-mile",
+   "route": "straight",
+   "dir": "S",
+   "file": "far-lands"
+  },
+  {
+   "from": "caemlyn",
+   "to": "cairhien-city",
+   "miles_range": [
+    600,
+    700
+   ],
+   "dir": "ENE",
+   "stated": true,
+   "confidence": "high",
+   "src": [
+    {
+     "via": "https://wot.fandom.com/wiki/User_blog:Moridin_2000/Canonical_Map_Distances",
+     "note": "more than 600, less than 700; wiki page collects book figures; book and chapter not visible to us"
+    }
+   ],
+   "file": "heartlands-north"
+  },
+  {
+   "from": "kinslayers-dagger",
+   "to": "river-erinin",
+   "leagues_min": 100,
+   "dir": "N",
+   "stated": true,
+   "confidence": "high",
+   "src": [
+    {
+     "book": "TGH",
+     "ch": 16,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Erinin%20River",
+     "note": "river is over 100 leagues north of the Dagger's western end"
+    }
+   ],
+   "file": "heartlands-north"
+  },
+  {
+   "from": "cairhien-city",
+   "to": "stedding-tsofu",
+   "days": 1.5,
+   "mode": "horse",
+   "dir": "SE",
+   "stated": true,
+   "confidence": "high",
+   "src": [
+    {
+     "book": "LoC",
+     "ch": 20,
+     "via": "https://wot.fandom.com/wiki/Stedding"
+    }
+   ],
+   "file": "heartlands-north"
+  },
+  {
+   "from": "jangai-pass",
+   "to": "selean",
+   "days": 4,
+   "mode": "army",
+   "route": "road",
+   "stated": true,
+   "confidence": "high",
+   "src": [
+    {
+     "book": "TFoH",
+     "ch": 23,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Jangai%20Pass",
+     "note": "four days to reach the western end after entering"
+    }
+   ],
+   "file": "heartlands-north"
+  },
+  {
+   "from": "manetheren-waygate",
+   "to": "emonds-field",
+   "days": 3,
+   "mode": "horse",
+   "route": "cross-country",
+   "dir": "E",
+   "stated": true,
+   "confidence": "high",
+   "src": [
+    {
+     "book": "TSR",
+     "ch": 29,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Mountains%20of%20Mist"
+    }
+   ],
+   "file": "heartlands-north"
+  },
+  {
+   "from": "caemlyn",
+   "to": "black-tower",
+   "leagues": 2,
+   "dir": "S",
+   "stated": true,
+   "confidence": "high",
+   "src": [
+    {
+     "book": "KoD",
+     "ch": 17,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Black%20Tower"
+    }
+   ],
+   "file": "heartlands-north"
+  },
+  {
+   "from": "arran-head",
+   "to": "illian-city",
+   "leagues": 100,
+   "mode": "ship",
+   "route": "sea",
+   "note": "across open water; described as over 100 leagues elsewhere",
+   "stated": true,
+   "confidence": "high",
+   "src": [
+    {
+     "book": null,
+     "note": "secondary source gives no book or chapter",
+     "via": "https://wot.fandom.com/wiki/User_blog:Moridin_2000/Canonical_Map_Distances"
+    }
+   ],
+   "file": "heartlands-south"
+  },
+  {
+   "from": "arran-head",
+   "to": "illian-city",
+   "leagues": 200,
+   "route": "cross-country",
+   "note": "around the coast of Kabal Deep",
+   "stated": true,
+   "confidence": "high",
+   "src": [
+    {
+     "book": null,
+     "note": "secondary source gives no book or chapter",
+     "via": "https://wot.fandom.com/wiki/User_blog:Moridin_2000/Canonical_Map_Distances"
+    }
+   ],
+   "file": "heartlands-south",
+   "ignored": "The way round the shore of Kabal Deep, not a distance between the two. The drawn coast should be about this long."
+  },
+  {
+   "from": "tear-city",
+   "to": "spine-of-the-world",
+   "leagues": 100,
+   "dir": "E",
+   "route": "straight",
+   "note": "a hundred leagues or more",
+   "stated": true,
+   "confidence": "high",
+   "src": [
+    {
+     "book": null,
+     "note": "secondary source gives no book or chapter",
+     "via": "https://wot.fandom.com/wiki/User_blog:Moridin_2000/Canonical_Map_Distances"
+    }
+   ],
+   "file": "heartlands-south"
+  },
+  {
+   "from": "tar-valon",
+   "to": "sea-of-storms",
+   "leagues": 400,
+   "dir": "S",
+   "route": "straight",
+   "stated": true,
+   "confidence": "high",
+   "src": [
+    {
+     "book": null,
+     "note": "secondary source gives no book or chapter",
+     "via": "https://wot.fandom.com/wiki/User_blog:Moridin_2000/Canonical_Map_Distances"
+    }
+   ],
+   "file": "heartlands-south"
+  },
+  {
+   "from": "salidar",
+   "to": "river-eldar",
+   "miles": 1,
+   "stated": true,
+   "confidence": "high",
+   "src": [
+    {
+     "book": "TFoH",
+     "ch": 26,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Eldar%20River"
+    }
+   ],
+   "file": "heartlands-south"
+  },
+  {
+   "from": "emonds-field",
+   "to": "taren-ferry",
+   "days": 1,
+   "mode": "hard-ride",
+   "route": "road",
+   "dir": "N",
+   "conditions": "one night, horses strengthened by Moiraine",
+   "stated": true,
+   "confidence": "medium",
+   "src": [
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2019/02/07/the-wheel-of-time-atlas-the-eye-of-the-world-part-1/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    },
+    {
+     "book": "EotW",
+     "ch": 11,
+     "via": "recall"
+    }
+   ],
+   "file": "heartlands-north"
+  },
+  {
    "from": "canluum",
    "to": "tar-valon",
    "miles": 600,
@@ -27689,24 +28080,6 @@
    "file": "distances"
   },
   {
-   "from": "samara",
-   "to": "whitebridge",
-   "miles_range": [
-    500,
-    600
-   ],
-   "stated": true,
-   "confidence": "low",
-   "src": [
-    {
-     "book": "unknown",
-     "via": "https://wot.fandom.com/wiki/User_blog:Moridin_2000/Canonical_Map_Distances",
-     "note": "Nynaeve, unsure of it"
-    }
-   ],
-   "file": "distances"
-  },
-  {
    "from": "emonds-field",
    "to": "great-blight",
    "leagues": 600,
@@ -27726,65 +28099,6 @@
    ],
    "file": "distances",
    "ignored": "The same 600 leagues is recorded to Tarwin's Gap, which is the place meant."
-  },
-  {
-   "from": "caemlyn-road",
-   "to": "illian",
-   "miles": 1000,
-   "stated": true,
-   "confidence": "low",
-   "src": [
-    {
-     "book": "unknown",
-     "via": "https://wot.fandom.com/wiki/User_blog:Moridin_2000/Canonical_Map_Distances",
-     "note": "Mat; a figure of speech"
-    }
-   ],
-   "file": "distances",
-   "ignored": "An idiom, not a measurement."
-  },
-  {
-   "from": "taren-ferry",
-   "to": "baerlon",
-   "miles_range": [
-    100,
-    120
-   ],
-   "dir": "N",
-   "stated": false,
-   "confidence": "low",
-   "src": [
-    {
-     "book": "EotW",
-     "via": "https://wot.fandom.com/wiki/User_blog:Moridin_2000/Canonical_Map_Distances",
-     "note": "the blog's estimate"
-    },
-    {
-     "via": "https://wot.fandom.com/wiki/User_blog:Moridin_2000/Canonical_Map_Distances",
-     "note": "wiki page collects book figures; book and chapter not visible to us"
-    }
-   ],
-   "file": "distances"
-  },
-  {
-   "from": "emonds-field",
-   "to": "taren-ferry",
-   "miles_range": [
-    50,
-    60
-   ],
-   "mode": "hard-ride",
-   "route": "road",
-   "stated": false,
-   "confidence": "low",
-   "src": [
-    {
-     "book": "EotW",
-     "via": "https://atlasoficeandfireblog.wordpress.com/2019/02/07/the-wheel-of-time-atlas-the-eye-of-the-world-part-1/",
-     "note": "one night's ride; miles are the blog's estimate"
-    }
-   ],
-   "file": "distances"
   },
   {
    "from": "illian-city",
@@ -27822,28 +28136,6 @@
   },
   {
    "from": "falme",
-   "to": "spine-of-the-world",
-   "miles": 3300,
-   "dir": "E",
-   "stated": true,
-   "confidence": "medium",
-   "src": [
-    {
-     "book": "RJ",
-     "via": "https://atlasoficeandfireblog.wordpress.com/2016/08/18/mapping-the-wheel-of-time/",
-     "note": "author's notes; which mile is not said"
-    },
-    {
-     "book": "RJ",
-     "note": "Robert Jordan's own notes for the world map, as quoted by Adam Whitehead",
-     "via": "https://thewertzone.blogspot.com/2022/09/tor-books-publish-new-and-possibly.html"
-    }
-   ],
-   "file": "distances",
-   "unit": "statute-mile"
-  },
-  {
-   "from": "falme",
    "to": "seanchan",
    "miles": 11000,
    "unit": "statute-mile",
@@ -27856,28 +28148,6 @@
      "book": "RJ",
      "via": "https://atlasoficeandfireblog.wordpress.com/2020/01/22/a-new-wheel-of-time-world-map/",
      "note": "across the Aryth Ocean"
-    }
-   ],
-   "file": "distances"
-  },
-  {
-   "from": "seanchan",
-   "to": "shara",
-   "miles": 3000,
-   "unit": "statute-mile",
-   "dir": "W",
-   "route": "sea",
-   "stated": true,
-   "confidence": "medium",
-   "src": [
-    {
-     "book": "RJ",
-     "via": "https://atlasoficeandfireblog.wordpress.com/2020/01/22/a-new-wheel-of-time-world-map/"
-    },
-    {
-     "book": "RJ",
-     "note": "Robert Jordan's own notes for the world map, as quoted by Adam Whitehead",
-     "via": "https://thewertzone.blogspot.com/2022/09/tor-books-publish-new-and-possibly.html"
     }
    ],
    "file": "distances"
@@ -28092,23 +28362,6 @@
    "why": "An Aiel march. The distances research puts it near 34 miles a day."
   },
   {
-   "from": "jangai-pass",
-   "to": "cairhien-city",
-   "days": 4,
-   "mode": "army",
-   "stated": true,
-   "confidence": "low",
-   "src": [
-    {
-     "book": "TFoH",
-     "via": "http://sevenspokes.com/chronology/3rd-ne-v05-tfoh.html",
-     "note": "chronology's count; hardcover p. 289"
-    }
-   ],
-   "file": "distances",
-   "ignored": "The four days probably start well past the pass."
-  },
-  {
    "from": "lugard",
    "to": "salidar",
    "days": 15,
@@ -28189,85 +28442,6 @@
    "file": "distances"
   },
   {
-   "from": "rhuidean",
-   "to": "jangai-pass",
-   "stated": false,
-   "confidence": "medium",
-   "src": [
-    {
-     "book": "TFoH",
-     "ch": 7,
-     "note": "leaves on 10 Maighdal",
-     "via": "https://dragonmount.com/books/fires_of_heaven/chapter-recaps/"
-    },
-    {
-     "book": "TFoH",
-     "ch": 20,
-     "note": "24 Maighdal",
-     "via": "https://dragonmount.com/books/fires_of_heaven/chapter-recaps/"
-    }
-   ],
-   "days": 14,
-   "mode": "aiel",
-   "route": "cross-country",
-   "conditions": "fast march with wagons; day count from a fan date chronology",
-   "file": "far-lands",
-   "why": "An Aiel march. The distances research puts it near 34 miles a day."
-  },
-  {
-   "from": "taien",
-   "to": "jangai-pass",
-   "stated": true,
-   "confidence": "high",
-   "src": [
-    {
-     "book": "TFoH",
-     "ch": 23,
-     "via": "https://www.encyclopaedia-wot.org/Wiki.jsp?page=Jangai%20Pass"
-    }
-   ],
-   "days": 4,
-   "mode": "army",
-   "route": "road",
-   "conditions": "from Taien at the eastern end to the western exit",
-   "file": "far-lands"
-  },
-  {
-   "from": "rhuidean",
-   "to": "imre-stand",
-   "stated": true,
-   "confidence": "high",
-   "src": [
-    {
-     "book": "TSR",
-     "ch": 36,
-     "via": "https://www.encyclopaedia-wot.org/Wiki.jsp?page=Imre+Stand"
-    }
-   ],
-   "days": 1,
-   "mode": "wagon",
-   "route": "cross-country",
-   "file": "far-lands"
-  },
-  {
-   "from": "imre-stand",
-   "to": "cold-rocks-hold",
-   "stated": true,
-   "confidence": "high",
-   "src": [
-    {
-     "book": "TSR",
-     "ch": 48,
-     "via": "https://wot.fandom.com/wiki/The_Shadow_Rising/Chapter_48"
-    }
-   ],
-   "days": 12,
-   "mode": "wagon",
-   "route": "cross-country",
-   "conditions": "arrive on the twelfth day, Aiel pace with peddler wagons",
-   "file": "far-lands"
-  },
-  {
    "from": "cold-rocks-hold",
    "to": "alcair-dal",
    "stated": true,
@@ -28302,82 +28476,6 @@
    "mode": "ship",
    "route": "sea",
    "dir": "W",
-   "file": "far-lands"
-  },
-  {
-   "from": "falme",
-   "to": "seanchan",
-   "stated": true,
-   "confidence": "high",
-   "src": [
-    {
-     "book": "RJ",
-     "note": "Robert Jordan's own notes for the world map, as quoted by Adam Whitehead",
-     "via": "https://thewertzone.blogspot.com/2022/09/tor-books-publish-new-and-possibly.html"
-    }
-   ],
-   "miles": 11000,
-   "unit": "statute-mile",
-   "mode": "ship",
-   "route": "straight",
-   "dir": "W",
-   "file": "far-lands"
-  },
-  {
-   "from": "mountains-of-dhoom",
-   "to": "illian",
-   "stated": true,
-   "confidence": "high",
-   "src": [
-    {
-     "book": "RJ",
-     "note": "Robert Jordan's own notes for the world map, as quoted by Adam Whitehead",
-     "via": "https://thewertzone.blogspot.com/2022/09/tor-books-publish-new-and-possibly.html"
-    }
-   ],
-   "miles": 2700,
-   "unit": "statute-mile",
-   "route": "straight",
-   "dir": "S",
-   "file": "far-lands"
-  },
-  {
-   "from": "taien",
-   "to": "cliffs-of-dawn",
-   "stated": false,
-   "confidence": "low",
-   "src": [
-    {
-     "book": "Map",
-     "note": "read off the printed world or Seanchan map by the linked author; I have not measured it",
-     "via": "https://atlasoficeandfireblog.wordpress.com/2018/09/23/the-wheel-of-time-atlas-the-aiel-waste/"
-    }
-   ],
-   "miles": 1100,
-   "unit": "statute-mile",
-   "route": "straight",
-   "dir": "E",
-   "file": "far-lands"
-  },
-  {
-   "from": "land-of-the-madmen",
-   "to": "southern-ice-cap",
-   "stated": true,
-   "confidence": "high",
-   "src": [
-    {
-     "book": "RJ",
-     "note": "Robert Jordan's own notes for the world map, as quoted by Adam Whitehead",
-     "via": "https://thewertzone.blogspot.com/2022/09/tor-books-publish-new-and-possibly.html"
-    }
-   ],
-   "miles_range": [
-    0,
-    500
-   ],
-   "unit": "statute-mile",
-   "route": "straight",
-   "dir": "S",
    "file": "far-lands"
   },
   {
@@ -28451,6 +28549,30 @@
    "file": "heartlands-north"
   },
   {
+   "from": "taren-ferry",
+   "to": "baerlon",
+   "miles_range": [
+    100,
+    120
+   ],
+   "route": "road",
+   "dir": "N",
+   "stated": true,
+   "confidence": "medium",
+   "src": [
+    {
+     "via": "https://wot.fandom.com/wiki/User_blog:Moridin_2000/Canonical_Map_Distances",
+     "note": "wiki page collects book figures; book and chapter not visible to us"
+    },
+    {
+     "book": "EotW",
+     "via": "https://wot.fandom.com/wiki/User_blog:Moridin_2000/Canonical_Map_Distances",
+     "note": "the blog's estimate"
+    }
+   ],
+   "file": "heartlands-north"
+  },
+  {
    "from": "tear",
    "to": "caemlyn",
    "miles_range": [
@@ -28483,24 +28605,6 @@
     {
      "via": "https://wot.fandom.com/wiki/User_blog:Moridin_2000/Canonical_Map_Distances",
      "note": "wiki page collects book figures; book and chapter not visible to us"
-    }
-   ],
-   "file": "heartlands-north"
-  },
-  {
-   "from": "caemlyn",
-   "to": "cairhien-city",
-   "miles_range": [
-    600,
-    700
-   ],
-   "dir": "ENE",
-   "stated": true,
-   "confidence": "high",
-   "src": [
-    {
-     "via": "https://wot.fandom.com/wiki/User_blog:Moridin_2000/Canonical_Map_Distances",
-     "note": "more than 600, less than 700; wiki page collects book figures; book and chapter not visible to us"
     }
    ],
    "file": "heartlands-north"
@@ -28555,92 +28659,6 @@
    "file": "heartlands-north"
   },
   {
-   "from": "kinslayers-dagger",
-   "to": "river-erinin",
-   "leagues_min": 100,
-   "dir": "N",
-   "stated": true,
-   "confidence": "high",
-   "src": [
-    {
-     "book": "TGH",
-     "ch": 16,
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Erinin%20River",
-     "note": "river is over 100 leagues north of the Dagger's western end"
-    }
-   ],
-   "file": "heartlands-north"
-  },
-  {
-   "from": "cairhien-city",
-   "to": "stedding-tsofu",
-   "days": 1.5,
-   "mode": "horse",
-   "dir": "SE",
-   "stated": true,
-   "confidence": "high",
-   "src": [
-    {
-     "book": "LoC",
-     "ch": 20,
-     "via": "https://wot.fandom.com/wiki/Stedding"
-    }
-   ],
-   "file": "heartlands-north"
-  },
-  {
-   "from": "jangai-pass",
-   "to": "selean",
-   "days": 4,
-   "mode": "army",
-   "route": "road",
-   "stated": true,
-   "confidence": "high",
-   "src": [
-    {
-     "book": "TFoH",
-     "ch": 23,
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Jangai%20Pass",
-     "note": "four days to reach the western end after entering"
-    }
-   ],
-   "file": "heartlands-north"
-  },
-  {
-   "from": "manetheren-waygate",
-   "to": "emonds-field",
-   "days": 3,
-   "mode": "horse",
-   "route": "cross-country",
-   "dir": "E",
-   "stated": true,
-   "confidence": "high",
-   "src": [
-    {
-     "book": "TSR",
-     "ch": 29,
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Mountains%20of%20Mist"
-    }
-   ],
-   "file": "heartlands-north"
-  },
-  {
-   "from": "caemlyn",
-   "to": "black-tower",
-   "leagues": 2,
-   "dir": "S",
-   "stated": true,
-   "confidence": "high",
-   "src": [
-    {
-     "book": "KoD",
-     "ch": 17,
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Black%20Tower"
-    }
-   ],
-   "file": "heartlands-north"
-  },
-  {
    "from": "canluum",
    "to": "chachin",
    "days": 8,
@@ -28673,27 +28691,223 @@
    "file": "heartlands-north"
   },
   {
-   "from": "emonds-field",
-   "to": "taren-ferry",
-   "days": 1,
-   "mode": "hard-ride",
-   "route": "road",
-   "dir": "N",
-   "conditions": "one night, horses strengthened by Moiraine",
+   "from": "tar-valon",
+   "to": "salidar",
+   "miles": 2000,
+   "note": "'nearly' two thousand; straight line or road unclear",
    "stated": true,
    "confidence": "medium",
    "src": [
     {
-     "via": "https://atlasoficeandfireblog.wordpress.com/2019/02/07/the-wheel-of-time-atlas-the-eye-of-the-world-part-1/",
-     "note": "fan atlas; measured or inferred, not a quotation"
-    },
-    {
-     "book": "EotW",
-     "ch": 11,
-     "via": "recall"
+     "book": null,
+     "note": "secondary source gives no book or chapter",
+     "via": "https://wot.fandom.com/wiki/User_blog:Moridin_2000/Canonical_Map_Distances"
     }
    ],
-   "file": "heartlands-north"
+   "file": "heartlands-south"
+  },
+  {
+   "from": "caemlyn",
+   "to": "tear",
+   "miles": 800,
+   "dir": "S",
+   "note": "Tairen border is some 800 miles south of Caemlyn",
+   "stated": true,
+   "confidence": "medium",
+   "src": [
+    {
+     "book": null,
+     "note": "secondary source gives no book or chapter",
+     "via": "https://wot.fandom.com/wiki/User_blog:Moridin_2000/Canonical_Map_Distances"
+    }
+   ],
+   "file": "heartlands-south",
+   "ignored": "The 800 miles to the Tairen border falls close to Tear city itself. The distances research says not to place anything by it."
+  },
+  {
+   "from": "river-eldar",
+   "to": "malden",
+   "days": 14,
+   "mode": "foot",
+   "route": "cross-country",
+   "conditions": "Shaido with captives; about two weeks",
+   "stated": true,
+   "confidence": "medium",
+   "src": [
+    {
+     "book": null,
+     "note": "secondary source gives no book or chapter",
+     "via": "https://13depository.blogspot.com/2009/10/storm-is-coming-13-mired-in-altara-part.html"
+    }
+   ],
+   "file": "heartlands-south"
+  },
+  {
+   "from": "samara",
+   "to": "whitebridge",
+   "miles_range": [
+    500,
+    600
+   ],
+   "stated": true,
+   "confidence": "low",
+   "src": [
+    {
+     "book": "unknown",
+     "via": "https://wot.fandom.com/wiki/User_blog:Moridin_2000/Canonical_Map_Distances",
+     "note": "Nynaeve, unsure of it"
+    }
+   ],
+   "file": "distances"
+  },
+  {
+   "from": "caemlyn-road",
+   "to": "illian",
+   "miles": 1000,
+   "stated": true,
+   "confidence": "low",
+   "src": [
+    {
+     "book": "unknown",
+     "via": "https://wot.fandom.com/wiki/User_blog:Moridin_2000/Canonical_Map_Distances",
+     "note": "Mat; a figure of speech"
+    }
+   ],
+   "file": "distances",
+   "ignored": "An idiom, not a measurement."
+  },
+  {
+   "from": "jangai-pass",
+   "to": "cairhien-city",
+   "days": 4,
+   "mode": "army",
+   "stated": true,
+   "confidence": "low",
+   "src": [
+    {
+     "book": "TFoH",
+     "via": "http://sevenspokes.com/chronology/3rd-ne-v05-tfoh.html",
+     "note": "chronology's count; hardcover p. 289"
+    }
+   ],
+   "file": "distances",
+   "ignored": "The four days probably start well past the pass."
+  },
+  {
+   "from": "whitebridge",
+   "to": "samara",
+   "miles_range": [
+    500,
+    600
+   ],
+   "note": "'at least'; speaker unsure",
+   "stated": true,
+   "confidence": "low",
+   "src": [
+    {
+     "book": "TFoH",
+     "note": "book identified from the scene, chapter not checked",
+     "via": "https://wot.fandom.com/wiki/User_blog:Moridin_2000/Canonical_Map_Distances"
+    }
+   ],
+   "file": "heartlands-south"
+  },
+  {
+   "from": "maerone",
+   "to": "tear-city",
+   "days": 21,
+   "note": "20 to 22 days, mode of travel not stated",
+   "stated": true,
+   "confidence": "low",
+   "src": [
+    {
+     "book": null,
+     "note": "secondary source gives no book or chapter",
+     "via": "https://dev.dragonmount.com/forums/topic/15023-tear-template/"
+    }
+   ],
+   "file": "heartlands-south"
+  },
+  {
+   "from": "rhuidean",
+   "to": "jangai-pass",
+   "stated": false,
+   "confidence": "medium",
+   "src": [
+    {
+     "book": "TFoH",
+     "ch": 7,
+     "note": "leaves on 10 Maighdal",
+     "via": "https://dragonmount.com/books/fires_of_heaven/chapter-recaps/"
+    },
+    {
+     "book": "TFoH",
+     "ch": 20,
+     "note": "24 Maighdal",
+     "via": "https://dragonmount.com/books/fires_of_heaven/chapter-recaps/"
+    }
+   ],
+   "days": 14,
+   "mode": "aiel",
+   "route": "cross-country",
+   "conditions": "fast march with wagons; day count from a fan date chronology",
+   "file": "far-lands",
+   "why": "An Aiel march. The distances research puts it near 34 miles a day."
+  },
+  {
+   "from": "mayene",
+   "to": "drowned-lands",
+   "miles": 100,
+   "dir": "N",
+   "note": "from a peninsula of 100+ miles with the city at its tip",
+   "stated": false,
+   "confidence": "medium",
+   "src": [
+    {
+     "book": null,
+     "note": "secondary source gives no book or chapter",
+     "via": "https://wot.fandom.com/wiki/Mayene"
+    }
+   ],
+   "file": "heartlands-south"
+  },
+  {
+   "from": "emonds-field",
+   "to": "taren-ferry",
+   "miles_range": [
+    50,
+    60
+   ],
+   "mode": "hard-ride",
+   "route": "road",
+   "stated": false,
+   "confidence": "low",
+   "src": [
+    {
+     "book": "EotW",
+     "via": "https://atlasoficeandfireblog.wordpress.com/2019/02/07/the-wheel-of-time-atlas-the-eye-of-the-world-part-1/",
+     "note": "one night's ride; miles are the blog's estimate"
+    }
+   ],
+   "file": "distances"
+  },
+  {
+   "from": "taien",
+   "to": "cliffs-of-dawn",
+   "stated": false,
+   "confidence": "low",
+   "src": [
+    {
+     "book": "Map",
+     "note": "read off the printed world or Seanchan map by the linked author; I have not measured it",
+     "via": "https://atlasoficeandfireblog.wordpress.com/2018/09/23/the-wheel-of-time-atlas-the-aiel-waste/"
+    }
+   ],
+   "miles": 1100,
+   "unit": "statute-mile",
+   "route": "straight",
+   "dir": "E",
+   "file": "far-lands"
   },
   {
    "from": "fal-dara",
@@ -28949,218 +29163,6 @@
     }
    ],
    "file": "heartlands-north"
-  },
-  {
-   "from": "abila",
-   "to": "bethal",
-   "leagues": 40,
-   "dir": "N",
-   "route": "straight",
-   "stated": true,
-   "confidence": "high",
-   "src": [
-    {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://wot.fandom.com/wiki/Abila"
-    },
-    {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://13depository.blogspot.com/2009/10/storm-is-coming-13-mired-in-altara-part.html"
-    }
-   ],
-   "file": "heartlands-south"
-  },
-  {
-   "from": "arran-head",
-   "to": "illian-city",
-   "leagues": 100,
-   "mode": "ship",
-   "route": "sea",
-   "note": "across open water; described as over 100 leagues elsewhere",
-   "stated": true,
-   "confidence": "high",
-   "src": [
-    {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://wot.fandom.com/wiki/User_blog:Moridin_2000/Canonical_Map_Distances"
-    }
-   ],
-   "file": "heartlands-south"
-  },
-  {
-   "from": "arran-head",
-   "to": "illian-city",
-   "leagues": 200,
-   "route": "cross-country",
-   "note": "around the coast of Kabal Deep",
-   "stated": true,
-   "confidence": "high",
-   "src": [
-    {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://wot.fandom.com/wiki/User_blog:Moridin_2000/Canonical_Map_Distances"
-    }
-   ],
-   "file": "heartlands-south",
-   "ignored": "The way round the shore of Kabal Deep, not a distance between the two. The drawn coast should be about this long."
-  },
-  {
-   "from": "tear-city",
-   "to": "spine-of-the-world",
-   "leagues": 100,
-   "dir": "E",
-   "route": "straight",
-   "note": "a hundred leagues or more",
-   "stated": true,
-   "confidence": "high",
-   "src": [
-    {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://wot.fandom.com/wiki/User_blog:Moridin_2000/Canonical_Map_Distances"
-    }
-   ],
-   "file": "heartlands-south"
-  },
-  {
-   "from": "tar-valon",
-   "to": "sea-of-storms",
-   "leagues": 400,
-   "dir": "S",
-   "route": "straight",
-   "stated": true,
-   "confidence": "high",
-   "src": [
-    {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://wot.fandom.com/wiki/User_blog:Moridin_2000/Canonical_Map_Distances"
-    }
-   ],
-   "file": "heartlands-south"
-  },
-  {
-   "from": "tar-valon",
-   "to": "salidar",
-   "miles": 2000,
-   "note": "'nearly' two thousand; straight line or road unclear",
-   "stated": true,
-   "confidence": "medium",
-   "src": [
-    {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://wot.fandom.com/wiki/User_blog:Moridin_2000/Canonical_Map_Distances"
-    }
-   ],
-   "file": "heartlands-south"
-  },
-  {
-   "from": "whitebridge",
-   "to": "samara",
-   "miles_range": [
-    500,
-    600
-   ],
-   "note": "'at least'; speaker unsure",
-   "stated": true,
-   "confidence": "low",
-   "src": [
-    {
-     "book": "TFoH",
-     "note": "book identified from the scene, chapter not checked",
-     "via": "https://wot.fandom.com/wiki/User_blog:Moridin_2000/Canonical_Map_Distances"
-    }
-   ],
-   "file": "heartlands-south"
-  },
-  {
-   "from": "caemlyn",
-   "to": "tear",
-   "miles": 800,
-   "dir": "S",
-   "note": "Tairen border is some 800 miles south of Caemlyn",
-   "stated": true,
-   "confidence": "medium",
-   "src": [
-    {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://wot.fandom.com/wiki/User_blog:Moridin_2000/Canonical_Map_Distances"
-    }
-   ],
-   "file": "heartlands-south",
-   "ignored": "The 800 miles to the Tairen border falls close to Tear city itself. The distances research says not to place anything by it."
-  },
-  {
-   "from": "maerone",
-   "to": "tear-city",
-   "days": 21,
-   "note": "20 to 22 days, mode of travel not stated",
-   "stated": true,
-   "confidence": "low",
-   "src": [
-    {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://dev.dragonmount.com/forums/topic/15023-tear-template/"
-    }
-   ],
-   "file": "heartlands-south"
-  },
-  {
-   "from": "river-eldar",
-   "to": "malden",
-   "days": 14,
-   "mode": "foot",
-   "route": "cross-country",
-   "conditions": "Shaido with captives; about two weeks",
-   "stated": true,
-   "confidence": "medium",
-   "src": [
-    {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://13depository.blogspot.com/2009/10/storm-is-coming-13-mired-in-altara-part.html"
-    }
-   ],
-   "file": "heartlands-south"
-  },
-  {
-   "from": "salidar",
-   "to": "river-eldar",
-   "miles": 1,
-   "stated": true,
-   "confidence": "high",
-   "src": [
-    {
-     "book": "TFoH",
-     "ch": 26,
-     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Eldar%20River"
-    }
-   ],
-   "file": "heartlands-south"
-  },
-  {
-   "from": "mayene",
-   "to": "drowned-lands",
-   "miles": 100,
-   "dir": "N",
-   "note": "from a peninsula of 100+ miles with the city at its tip",
-   "stated": false,
-   "confidence": "medium",
-   "src": [
-    {
-     "book": null,
-     "note": "secondary source gives no book or chapter",
-     "via": "https://wot.fandom.com/wiki/Mayene"
-    }
-   ],
-   "file": "heartlands-south"
   }
  ],
  "conflicts": [

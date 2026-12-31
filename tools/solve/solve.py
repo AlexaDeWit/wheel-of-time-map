@@ -689,7 +689,7 @@ def is_loose(model, f):
     return not any(r.get("how") != "in" or r.get("dir") or model.shape.get(str(r.get("to")), "pt")[0] == "pt" for r in f.get("rel") or [])
 
 
-def output(model, P, err, lost):
+def output(model, P, err, lost, pin=None, free_ids=()):
     feats = {}
     for i, f in sorted(model.features.items()):
         s = model.shape[i]
@@ -697,6 +697,9 @@ def output(model, P, err, lost):
             continue
         ns = s[1] if isinstance(s[1], list) else [s[1]]
         o = {"kind": f["kind"], "type": f["type"], "pos": [round(float(v), 1) for v in P[ns].mean(0)], "posErr": round(float(err[ns].mean()), 0)}
+        was = (pin or {}).get("features", {}).get(i)
+        if was and i not in free_ids and err[ns].max() == 0:
+            o["posErr"] = was["posErr"]  # held still, so no surer than before
         if s[0] == "disc":
             o["radius"] = s[2]
         elif s[0] in ("line", "poly"):
@@ -744,8 +747,9 @@ def main():
     over = pathlib.Path(__file__).parent / "shapes.json"
     model = Model(json.loads((a.dir / "merged.json").read_text()), json.loads(over.read_text()) if over.exists() else {})
     pin = json.loads(a.pin.read_text()) if a.pin else None
-    P, err, lost, costs = solve(model, a.starts, pin, set(filter(None, a.free.split(","))))
-    out = output(model, P, err, lost)
+    free = set(filter(None, a.free.split(",")))
+    P, err, lost, costs = solve(model, a.starts, pin, free)
+    out = output(model, P, err, lost, pin, free)
     (a.dir / "places.solved.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")).replace('},"', '},\n"') + "\n")
     (a.dir / "solve-report.md").write_text(report(model, P, err, lost, costs))
     print(f"{len(model.features)} features, {len(model.cons)} constraints, costs {[round(float(c), 1) for c in costs]}, skipped {len(model.skipped)}, unplaced {int(lost.sum())}")
