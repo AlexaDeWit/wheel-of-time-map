@@ -42,6 +42,9 @@ jobs:
           elif ! git cat-file -e "$sha:public/world/world.json" 2>/dev/null && ! git show "$sha:package.json" | grep -q '"bake":'; then echo 'There is no world to publish yet.'
           else git checkout -q "$sha"; echo go=true >> "$GITHUB_OUTPUT"; fi
       - if: steps.pick.outputs.go
+        id: pages
+        uses: actions/configure-pages@v6
+      - if: steps.pick.outputs.go
         uses: actions/setup-node@v7
         with: { node-version: 22, cache: npm }
       - if: steps.pick.outputs.go
@@ -54,10 +57,14 @@ jobs:
           wait $npm
           npx playwright install --with-deps --only-shell chromium
       - if: steps.pick.outputs.go
-        env: { RELEASE: '${{ steps.pick.outputs.release }}' }
-        run: npm run release -- --release "$RELEASE"
-      - if: steps.pick.outputs.go
-        uses: actions/configure-pages@v6
+        env: { RELEASE: '${{ steps.pick.outputs.release }}', SITE: '${{ steps.pages.outputs.base_url }}' }
+        run: |
+          # The live world says which "what's new" notes are already out. Only the first release has none.
+          if [ "$RELEASE" = 1 ]; then npm run release -- --release 1
+          else
+            curl -fsS --retry 3 -o "$RUNNER_TEMP/live.json" "$SITE/world/world.json"
+            npm run release -- --release "$RELEASE" --live "$RUNNER_TEMP/live.json"
+          fi
       - if: steps.pick.outputs.go
         uses: actions/upload-pages-artifact@v5
         with: { path: out/release/site }
