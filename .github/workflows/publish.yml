@@ -38,8 +38,8 @@ jobs:
           git merge-base --is-ancestor "$sha" origin/main || { echo "$sha is not on main."; exit 1; }
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
           echo "release=$(( ${last#release-} + 1 ))" >> "$GITHUB_OUTPUT"
-          if [ -n "$last" ] && [ "$(git rev-parse "$last^{commit}")" = "$sha" ]; then echo "$last is live already."
-          elif ! git cat-file -e "$sha:world/skeleton" 2>/dev/null; then echo 'There is no world to publish yet.'
+          if [ -z "$ASKED" ] && [ -n "$last" ] && [ "$(git rev-parse "$last^{commit}")" = "$sha" ]; then echo "$last is live already."
+          elif ! git cat-file -e "$sha:public/world/world.json" 2>/dev/null && ! git show "$sha:package.json" | grep -q '"bake":'; then echo 'There is no world to publish yet.'
           else git checkout -q "$sha"; echo go=true >> "$GITHUB_OUTPUT"; fi
       - if: steps.pick.outputs.go
         uses: actions/setup-node@v7
@@ -65,13 +65,15 @@ jobs:
         id: deploy
         uses: actions/deploy-pages@v5
       - if: steps.pick.outputs.go
-        env: { SHA: '${{ steps.pick.outputs.sha }}', RELEASE: '${{ steps.pick.outputs.release }}' }
-        run: gh api "repos/$REPO/git/refs" -f ref="refs/tags/release-$RELEASE" -f sha="$SHA" --silent
-      - if: steps.pick.outputs.go
         env: { URL: '${{ steps.deploy.outputs.page_url }}' }
         run: |
           node tools/release/live.mjs "$URL"
           node tools/flight/run.mjs --url "$URL"
+      # Tagged only once it is live and has passed. A rollback gets no tag, so the release it replaced
+      # still counts as published and doesn't come back the next night.
+      - if: steps.pick.outputs.go && !inputs.ref
+        env: { SHA: '${{ steps.pick.outputs.sha }}', RELEASE: '${{ steps.pick.outputs.release }}' }
+        run: gh api "repos/$REPO/git/refs" -f ref="refs/tags/release-$RELEASE" -f sha="$SHA" --silent
       - if: steps.pick.outputs.go && !cancelled()
         uses: actions/upload-artifact@v7
         with: { name: flight, path: out/flight, if-no-files-found: ignore, retention-days: 7 }

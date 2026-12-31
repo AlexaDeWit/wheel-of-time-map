@@ -2,14 +2,14 @@
 
 The map is at https://alexadewit.github.io/wheel-of-time-map/. The site is public and the repository is private, so only what `npm run release` stages may ever be uploaded.
 
-`.github/workflows/publish.yml` runs every night and on demand. It publishes the newest commit on `main` whose checks passed, and does nothing if that commit is live already. Release numbers come from the `release-N` tags and only go up.
+`.github/workflows/publish.yml` runs every night and on demand. It publishes the newest commit on `main` whose checks passed, and does nothing if that commit is live already. It tags `release-N` last, after flying over the live map, so a tag means that release was seen working. A red run may have changed the live map: look at which step failed.
 
 **Try it here.** `npm run release -- --release 1` stages in `out/release/site`. Add `--world test-world` before a real world is baked. It builds, joins tiles into packs, runs the public check and flies over the exact files on a phone and a desktop screen. Screenshots are in `out/flight`.
 
 **Publish now.** Start the `publish` workflow by hand on `main`.
 
-**Roll back.** Revert the bad commit on `main`, so the next night doesn't bring it back. Then start `publish` by hand with `ref` set to the last good tag, such as `release-12`.
+**Roll back.** Revert the bad commit on `main`, so the next night doesn't bring it back. Then start `publish` by hand with `ref` set to the last good tag, such as `release-12`. A run with `ref` never skips and adds no tag.
 
-**The public check** (`findPrivate` in `tools/release/stage.mjs`) refuses kinds of files that aren't part of the map, names, addresses and paths from the project, and quotations of 12 words or more in the world data. It can't recognise book text without quotation marks: `look`, `terrain` and `fills` must be in our own words. Everything in `world.json` can be read by anyone.
+**The public check** (`findPrivate` in `tools/release/stage.mjs`) refuses kinds of files that aren't part of the map, names, addresses and paths from the project, and quotations of 12 words or more in the world data. It can't recognise book text without quotation marks, and doesn't look for quotations in the code: `look`, `terrain` and `fills` must be in our own words. Everything in `world.json` can be read by anyone.
 
 **The page** loads only its own files, no other host. The staged flight enforces this and the 8 MB first view.

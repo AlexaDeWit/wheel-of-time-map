@@ -35,6 +35,8 @@ const PRIVATE = [/alexa\s?-?de\s?-?wit/i, /alexandra/i, /[\w.+-]+@(gmail|outlook
   /\/(home|mnt|root|Users)\/\w+/, /\b(ghp|gho|ghs|github_pat)_\w{20,}/, /sourceMappingURL/];
 /** A quotation this long would be the books' text, not a fact from them. */
 const QUOTE_WORDS = 12;
+/** Double, curly and single quotes. A curly quote that never closes counts to the end. */
+const QUOTES = /"([^"]+)"|\u201c([^\u201d]+)|\u2018(.+?)(?:\u2019(?!\w)|$)|(?<![\w])'(.+?)'(?!\w)/gs;
 
 /** What must not go public. `files` is { path: bytes }. Empty when the site is fine. */
 export function findPrivate(files) {
@@ -45,7 +47,8 @@ export function findPrivate(files) {
     const text = bytes.toString('utf8');
     for (const r of PRIVATE) { const m = r.exec(text); if (m) problems.push(`${path}: "${m[0]}"`); }
     if (path === 'world/world.json') JSON.parse(text, (key, v) => {
-      if (typeof v === 'string') for (const [, q] of v.matchAll(/["\u201c]([^"\u201d]+)["\u201d]/g)) {
+      if (typeof v === 'string') for (const m of v.matchAll(QUOTES)) {
+        const q = m.slice(1).find(Boolean);
         if (q.trim().split(/\s+/).length >= QUOTE_WORDS) problems.push(`${path}: long quotation in "${key}": ${q.slice(0, 80)}`);
       }
       return v;

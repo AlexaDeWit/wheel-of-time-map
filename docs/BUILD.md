@@ -175,7 +175,7 @@ Then someone who did not build it reads the area's facts against the map: right 
 **5 Publish.** The map is a public site on GitHub Pages, chosen by Alexandra on 31 Dec 2026. The repository stays private. A workflow publishes every night, so a cycle only has to merge:
 - it takes the newest commit on `main` whose checks passed, and stops if that commit is already live
 - it stages the release, checks that nothing private or copied from the books is in it, and flies over the exact files
-- it publishes, tags the commit `release-N`, then flies over the live map
+- it publishes, flies over the live map, then tags the commit `release-N`
 
 It can also be run by hand. If a step fails before publishing, the live map stays as it was. Details and rollback are in `RELEASE.md`. A failed area never blocks the others.
 
