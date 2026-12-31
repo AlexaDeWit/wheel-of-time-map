@@ -107,11 +107,16 @@ export interface Line {
   id: string; name: string; type: 'river' | 'road' | 'coast' | 'wall' | 'cliff' | 'border';
   importance: 1 | 2 | 3 | 4 | 5; confidence: Confidence;
   points: [x: number, y: number, elevFt: number, widthMiles: number][]; // rivers source to mouth
+  look?: string; src?: Source[];
+  /** true: the text says it. false: inferred. Missing: not recorded, and the card must say so. */
+  stated?: boolean;
 }
 export interface Region {
   id: string; name: string; type: string; importance: 1 | 2 | 3 | 4 | 5;
   rings: XY[][]; labelAt: XY; labelAngleDeg: number;
   look: string; confidence: Confidence; src: Source[];
+  /** As on Line. */
+  stated?: boolean;
 }
 export interface World { meta: WorldMeta; places: Place[]; lines: Line[]; regions: Region[] }
 
