@@ -1,20 +1,244 @@
-// STUB, owned by the Settlements and plants piece. A few cones in each forest. The real layer follows tree cover in the tiles.
-import { ConeGeometry } from 'three';
-import type { Layer } from '../../contracts';
-import { scatter } from '../../core/scatter';
+// Trees, from the tree cover in the terrain's tiles. They stand on one lattice for the whole world. With
+// distance, every second row and column shrinks away while the rest grow to cover for it, so a wood keeps
+// its density on screen from the ground to the clouds, and no tree ever pops in or out.
+import { BufferAttribute, BufferGeometry, DynamicDrawUsage, Frustum, InstancedBufferAttribute, InstancedMesh, Matrix4, Sphere, Vector2, Vector3, type Material } from 'three';
+import { Biome, FEET_PER_MILE, type Ctx, type Layer, type Role, type StylePack } from '../../contracts';
+import { isTown, radiusFt } from '../settlements/plan';
+import { placed } from '../settlements/seat';
+import { coverAt } from '../settlements/site';
 
-let trees: ReturnType<typeof scatter>;
+const SPACING = 105 / FEET_PER_MILE;  // between trees up close, a little wider than life
+const CELLS = 16;                     // trees along a chunk's side
+const TOP = 10;                       // coarsest level
+const POWER = 0.75;                   // how fast trees grow with distance
+const NEAR = { low: 0.7, mid: 1.2, high: 1.8 } as const;               // miles before they start to
+const BUDGET = { low: 2_600, mid: 9_000, high: 26_000 } as const;      // trees drawn at once
+const SLICE_MS = { low: 3, mid: 4, high: 5 } as const;
+
+type Kind = 'broad' | 'conifer' | 'scrub' | 'dead';
+const KINDS: Kind[] = ['broad', 'conifer', 'scrub', 'dead'];
+const ROLE: Record<Kind, Role> = { broad: 'leaf', conifer: 'leaf', scrub: 'leaf', dead: 'blighted' };
+/** Rings of [radius, height], bottom up, and the number of sides. */
+const PROFILE: Record<Kind, [rings: [number, number][], sides: number]> = {
+  broad: [[[0.1, 0.12], [0.5, 0.34], [0.44, 0.7], [0, 1]], 6],
+  conifer: [[[0.42, 0.1], [0.15, 0.52], [0.3, 0.52], [0, 1]], 6],
+  scrub: [[[0.5, -0.1], [0.42, 0.6], [0, 1]], 5],
+  dead: [[[0.12, -0.1], [0.05, 0.5], [0.34, 0.62], [0, 1]], 5],
+};
+function treeShape(kind: Kind): BufferGeometry {
+  const [rings, sides] = PROFILE[kind], pos: number[] = [], uv: number[] = [];
+  const put = (k: number, i: number) => {
+    const a = (i / sides) * 2 * Math.PI, r = rings[k][0] * (1 + 0.14 * Math.sin((i % sides) * 2.7 + k * 2));
+    pos.push(r * Math.cos(a), rings[k][1], r * Math.sin(a));
+    uv.push(i / sides, rings[k][1]);
+  };
+  for (let k = 1; k < rings.length; k++) for (let i = 0; i < sides; i++) {
+    put(k - 1, i); put(k, i);
+    if (rings[k][0] > 0) { put(k, i + 1); put(k - 1, i); put(k, i + 1); }
+    put(k - 1, i + 1);
+  }
+  const g = new BufferGeometry().setAttribute('position', new BufferAttribute(new Float32Array(pos), 3)).setAttribute('uv', new BufferAttribute(new Float32Array(uv), 2));
+  g.computeVertexNormals();
+  return g;
+}
+
+/** Even hash of a lattice point, 0 to 1. */
+export function dice(i: number, j: number, k: number): number {
+  let h = Math.imul(i, 374761393) ^ Math.imul(j, 668265263) ^ Math.imul(k, 1440662683);
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  h = Math.imul(h ^ (h >>> 16), 2246822519);
+  return ((h ^ (h >>> 13)) >>> 0) / 4294967296;
+}
+/** The coarsest level at which a lattice point still has a tree. */
+export function rankOf(i: number, j: number): number {
+  const v = i | j;
+  return v === 0 ? TOP : Math.min(TOP, 31 - Math.clz32(v & -v));
+}
+
+interface Chunk {
+  key: string; level: number; i: number; j: number; x: number; y: number; size: number;
+  trees: Record<Kind, Float32Array> | null; // x, elevation, z from the chunk's south-west corner in miles; size; turn; rank; shade
+  high: number; stale: boolean; seen: number;
+}
+const FIELDS = 7;
+
+const HEAD = /* glsl */ `
+  uniform vec3 uBase; uniform vec2 uGrow; uniform float uCut;
+  attribute float aRank;`;
+// uGrow: distance where trees start to grow, and how fast.
+const PROJECT = /* glsl */ `
+  vec3 root = vec3(instanceMatrix[3].x + uBase.x, instanceMatrix[3].y * uExaggeration + uBase.y, instanceMatrix[3].z + uBase.z);
+  float away = length(root), big = max(1.0, pow(away / uGrow.x, uGrow.y));
+  float stay = clamp(aRank + 1.0 - log2(big), 0.0, 1.0) * smoothstep(uCut, uCut * 0.7, away);
+  vec3 grown = mat3(instanceMatrix) * transformed * big * stay;
+  grown.y *= pow(big, -0.3);
+  vec4 mvPosition = vec4(mat3(viewMatrix) * (root + grown), 1.0);
+  gl_Position = projectionMatrix * mvPosition;`;
+
+let ctx: Ctx, stop: (() => void) | undefined, near: number, limit = 0, timer = 0, dirty = true, shown = '';
+const uBase = { value: new Vector3() }, uGrow = { value: new Vector2(1, POWER) }, uCut = { value: 100 };
+const chunks = new Map<string, Chunk>(), base = { x: 0, y: 0 };
+let queue: Chunk[] = [], tick = 0;
+interface Drawn { kind: Kind; mesh: InstancedMesh; rank: InstancedBufferAttribute; size: number }
+const drawn = new Map<Kind, Drawn>();
+let materials = new Map<Kind, Material>();
+let towns: { x: number; y: number; r: number }[] = [];
+const frustum = new Frustum(), view = new Matrix4(), ball = new Sphere(), at = new Vector3();
+
+function makeMaterials(style: StylePack) {
+  for (const m of materials.values()) m.dispose();
+  materials = new Map(KINDS.map((k) => [k, placed(
+    style.material(ROLE[k], { instanced: true, tint: k === 'conifer' ? style.biomeColor[Biome.Conifer] : k === 'scrub' ? style.biomeColor[Biome.Hills] : undefined }),
+    'tree', { uBase, uGrow, uCut }, HEAD, PROJECT)]));
+}
+
+const lap = () => ctx.world.meta.xMax - ctx.world.meta.xMin;
+const wrapNear = (dx: number) => dx - Math.round(dx / lap()) * lap();
+/** The distance at which a level is the finest one needed. */
+const reach = (level: number) => (level === 0 ? 0 : near * 2 ** (level / POWER));
+
+function kindAt(biome: Biome, elevFt: number, y: number, r: number): Kind {
+  if (biome === Biome.Blight || biome === Biome.BlastedLands) return 'dead';
+  if (biome === Biome.Conifer) return r < 0.93 ? 'conifer' : 'broad';
+  if (biome === Biome.Desert || biome === Biome.Steppe) return 'scrub';
+  if (biome === Biome.Jungle || biome === Biome.Swamp) return 'broad';
+  // Needles take over up high and towards the Borderlands.
+  const cold = Math.min(1, Math.max(0, (elevFt - 2500) / 4500) + Math.max(0, (y - 150) / 1100));
+  return r < cold ? 'conifer' : 'broad';
+}
+
+function grow(c: Chunk) {
+  const out: Record<Kind, number[]> = { broad: [], conifer: [], scrub: [], dead: [] }, step = 2 ** c.level, p: [number, number] = [0, 0];
+  const swell = Math.max(1, (reach(c.level) / 6) ** 0.6), mid = c.size / 2;
+  const by = towns.filter((t) => Math.abs(wrapNear(t.x - c.x - mid)) < mid + t.r * swell && Math.abs(t.y - c.y - mid) < mid + t.r * swell);
+  c.high = 0;
+  for (let a = 0; a < CELLS; a++) for (let b = 0; b < CELLS; b++) {
+    const i = c.i * CELLS * step + a * step, j = c.j * CELLS * step + b * step, rank = rankOf(i, j), wide = SPACING * 2 ** Math.min(rank, 6);
+    p[0] = i * SPACING + (dice(i, j, 1) - 0.5) * wide * 0.85; p[1] = j * SPACING + (dice(i, j, 2) - 0.5) * wide * 0.85;
+    const cover = coverAt(ctx.terrain, p);
+    if (!cover || cover.shore < 0 || cover.trees < 0.03 || cover.biome === Biome.City || dice(i, j, 3) > cover.trees * 1.05) continue;
+    if (by.some((t) => Math.hypot(wrapNear(t.x - p[0]), t.y - p[1]) < t.r * swell)) continue;
+    const elev = ctx.terrain.elevFt(p), kind = kindAt(cover.biome, elev, p[1], dice(i, j, 4));
+    c.high = Math.max(c.high, elev);
+    out[kind].push(p[0] - c.x, elev / FEET_PER_MILE, c.y - p[1], 0.75 + 0.55 * dice(i, j, 5), dice(i, j, 6) * 6.28, rank, 0.82 + 0.32 * dice(i, j, 7));
+  }
+  c.trees = Object.fromEntries(KINDS.map((k) => [k, new Float32Array(out[k])])) as Record<Kind, Float32Array>;
+  c.stale = false;
+}
+
+const TREE_FT: Record<Kind, [wide: number, tall: number]> = { broad: [92, 84], conifer: [70, 120], scrub: [38, 22], dead: [58, 70] };
+
+function draw(list: Chunk[]) {
+  // Everything hangs off a point near the camera, so that single precision holds.
+  base.x = ctx.flight.pos[0]; base.y = ctx.flight.pos[1];
+  for (const kind of KINDS) {
+    const need = list.reduce((n, c) => n + (c.trees ? c.trees[kind].length / FIELDS : 0), 0);
+    let d = drawn.get(kind);
+    if (!d && !need) continue;
+    if (!d || d.size < need) {
+      const size = Math.ceil(need * 1.4) + 64, g = d ? d.mesh.geometry : treeShape(kind);
+      if (d) { d.mesh.removeFromParent(); d.mesh.dispose(); }
+      const rank = new InstancedBufferAttribute(new Float32Array(size), 1).setUsage(DynamicDrawUsage), fresh = g.clone().setAttribute('aRank', rank);
+      g.dispose();
+      const mesh = new InstancedMesh(fresh, materials.get(kind)!, size);
+      mesh.instanceMatrix.setUsage(DynamicDrawUsage);
+      mesh.instanceColor = new InstancedBufferAttribute(new Float32Array(size * 3), 3).setUsage(DynamicDrawUsage);
+      mesh.frustumCulled = false;
+      mesh.matrixAutoUpdate = false;
+      ctx.scene.add(mesh);
+      drawn.set(kind, (d = { kind, mesh, rank, size }));
+    }
+    const m = d.mesh.instanceMatrix.array, tint = d.mesh.instanceColor!.array, rank = d.rank.array, [wide, tall] = TREE_FT[kind];
+    let n = 0;
+    for (const c of list) {
+      const t = c.trees?.[kind];
+      if (!t) continue;
+      const ox = wrapNear(c.x - base.x), oz = base.y - c.y;
+      for (let q = 0; q < t.length; q += FIELDS, n++) {
+        const o = n * 16, s = t[q + 3], cs = (Math.cos(t[q + 4]) * s * wide) / FEET_PER_MILE, sn = (Math.sin(t[q + 4]) * s * wide) / FEET_PER_MILE;
+        m[o] = cs; m[o + 2] = sn; m[o + 5] = (s * tall) / FEET_PER_MILE; m[o + 8] = -sn; m[o + 10] = cs;
+        m[o + 12] = ox + t[q]; m[o + 13] = t[q + 1]; m[o + 14] = oz + t[q + 2]; m[o + 15] = 1;
+        rank[n] = t[q + 5];
+        tint[n * 3] = tint[n * 3 + 1] = tint[n * 3 + 2] = t[q + 6];
+      }
+    }
+    d.mesh.count = n;
+    d.mesh.visible = n > 0;
+    for (const a of [d.mesh.instanceMatrix, d.mesh.instanceColor!, d.rank]) { a.clearUpdateRanges(); a.addUpdateRange(0, n * a.itemSize); a.needsUpdate = true; }
+  }
+}
+
+/** Walks down from the coarsest chunks and stops where one is fine enough for its distance. */
+function choose(): Chunk[] {
+  const { camera, space, flight } = ctx, out: Chunk[] = [], [px, py] = flight.pos, cut = uCut.value, ground = (ctx.terrain.elevFt(flight.pos) / FEET_PER_MILE) * space.exaggeration;
+  const over = Math.max(0, camera.position.y - ground - 0.5);
+  frustum.setFromProjectionMatrix(view.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+  const visit = (level: number, i: number, j: number) => {
+    const size = SPACING * CELLS * 2 ** level, x = i * size, y = j * size, dx = Math.max(x - px, 0, px - x - size), dy = Math.max(y - py, 0, py - y - size);
+    const d = Math.hypot(dx, dy, over);
+    if (d > cut) return;
+    const known = chunks.get(`${level}/${i}/${j}`);
+    space.toScene([x + size / 2, y + size / 2], known?.high ?? 2000, at);
+    ball.set(at, size * 0.75 + 0.3 * d ** 0.5);
+    if (!frustum.intersectsSphere(ball)) return;
+    if (level > 0 && d < reach(level)) { for (const a of [0, 1]) for (const b of [0, 1]) visit(level - 1, i * 2 + a, j * 2 + b); return; }
+    const key = `${level}/${i}/${j}`;
+    let c = known;
+    if (!c) chunks.set(key, (c = { key, level, i, j, x, y, size, trees: null, high: 0, stale: true, seen: tick }));
+    c.seen = tick;
+    out.push(c);
+  };
+  const top = SPACING * CELLS * 2 ** TOP, n = Math.ceil(cut / top);
+  const ci = Math.floor(px / top), cj = Math.floor(py / top);
+  for (let i = ci - n; i <= ci + n; i++) for (let j = cj - n; j <= cj + n; j++) visit(TOP, i, j);
+  return out;
+}
+
 const vegetation: Layer = {
   name: 'vegetation',
-  init(ctx) {
-    const spots = ctx.world.regions.filter((r) => r.type === 'forest').slice(0, 20).flatMap((r) =>
-      Array.from({ length: 40 }, (_, i) => ({
-        pos: [r.labelAt[0] + 4 * Math.sqrt(i) * Math.cos(i * 2.4), r.labelAt[1] + 4 * Math.sqrt(i) * Math.sin(i * 2.4)] as const, size: 0.2,
-      })));
-    trees = scatter(ctx, new ConeGeometry(0.4, 1, 6).translate(0, 0.5, 0), ctx.style.material('leaf', { instanced: true }), spots);
+  init(c) {
+    ctx = c;
+    near = limit = NEAR[c.quality.tier];
+    towns = c.world.places.filter(isTown).map((p) => ({ x: p.pos[0], y: p.pos[1], r: (radiusFt(p) * 1.1) / FEET_PER_MILE }));
+    makeMaterials(c.style);
+    stop = c.terrain.onRefine((x0, y0, x1, y1) => {
+      for (const k of chunks.values()) {
+        const far = wrapNear(k.x + k.size / 2 - (x0 + x1) / 2);
+        // Ground much finer than a chunk's own spacing hardly moves its trees.
+        if (Math.abs(far) < (x1 - x0 + k.size) / 2 && k.y < y1 && k.y + k.size > y0 && x1 - x0 > k.size * 0.4) k.stale = true;
+      }
+    });
   },
-  update() { trees.update(); },
-  restyle(style) { trees.restyle(style.material('leaf', { instanced: true })); },
-  dispose() { trees.dispose(); },
+  update(f) {
+    const { quality, camera, flight, space } = ctx, cap = BUDGET[quality.tier];
+    // Above the clouds the ground's own colour shows the forests well enough.
+    uCut.value = Math.max(25, camera.position.y * 7) * (1 - Math.min(1, Math.max(0, (camera.position.y - 500) / 500)));
+    limit = Math.min(limit, NEAR[quality.tier]);
+    const until = performance.now() + SLICE_MS[quality.tier];
+    timer -= f.dt;
+    let list: Chunk[] | undefined;
+    if (timer <= 0) {
+      timer = 0.15; tick++;
+      list = uCut.value > 1 ? choose() : [];
+      const total = list.reduce((n, k) => n + (k.trees ? KINDS.reduce((m, q) => m + k.trees![q].length / FIELDS, 0) : 0), 0);
+      if (total > cap) limit *= Math.max(0.8, (cap / total) ** 0.6); else if (total < cap * 0.7) limit = Math.min(NEAR[quality.tier], limit * 1.04);
+      queue = list.filter((k) => k.stale).sort((a, b) => Number(!!a.trees) - Number(!!b.trees) || b.level - a.level);
+      const sign = list.map((k) => (k.trees ? k.key : '')).join();
+      if (sign !== shown || dirty || Math.hypot(wrapNear(flight.pos[0] - base.x), flight.pos[1] - base.y) > 40) { draw(list); shown = sign; dirty = false; }
+      if (chunks.size > 1500) for (const [key, k] of chunks) if (k.seen < tick - 40) chunks.delete(key);
+    }
+    near += (limit - near) * Math.min(1, f.dt * 2);
+    while (queue.length && performance.now() < until) { grow(queue.shift()!); dirty = true; }
+    uGrow.value.x = near;
+    space.toScene([base.x, base.y], 0, at);
+    uBase.value.set(at.x - camera.position.x, -camera.position.y, at.z - camera.position.z);
+  },
+  restyle(style) { makeMaterials(style); for (const d of drawn.values()) d.mesh.material = materials.get(d.kind)!; },
+  dispose() {
+    stop?.();
+    for (const d of drawn.values()) { d.mesh.removeFromParent(); d.mesh.geometry.dispose(); d.mesh.dispose(); }
+    for (const m of materials.values()) m.dispose();
+    drawn.clear(); materials.clear(); chunks.clear(); queue = []; dirty = true; shown = '';
+  },
 };
 export default vegetation;

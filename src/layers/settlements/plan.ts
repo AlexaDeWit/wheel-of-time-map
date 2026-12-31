@@ -1,0 +1,464 @@
+// Lays out one town: streets first, then houses along them, then walls, towers and fields.
+// Pure and repeatable, with no three.js, so it can be tested and could run in a worker.
+// Feet from the town's centre, x east and z south.
+//
+// The order copies how unplanned towns grew: roads fix the gates, gates fix the main streets, plots line
+// the streets with their ends to them, and the space behind fills last. Fields lie in blocks of long
+// strips, close to the houses, as in open-field villages.
+import type { Place } from '../../contracts';
+import { absent, CROPS, cultureOf, kits, own, PAVING, WATER, type Kit, type Mark, type Mat } from './kits';
+import { hashText, seeded, type Rng } from './random';
+import type { Shape } from './shapes';
+
+/** What a part is for. It decides when the part is drawn. */
+export const enum Use {
+  Mark,   // always, however far away
+  House,  // as many as fit, the rest swelling to fill the gap
+  Wall,   // once the town is big enough on screen
+  Field,  // near by only
+}
+export interface Part {
+  shape: Shape; mat: Mat; use: Use;
+  x: number; z: number; turn: number;
+  /** Size in feet, and height of its base above the ground. */
+  w: number; h: number; d: number; up: number;
+  /** Brightness, near 1. */
+  shade: number;
+  /** 0 to 1 among parts of the same use. Showing only the low ones thins the town evenly. */
+  order: number;
+}
+export interface Setting {
+  /** Directions of roads leaving town, in radians: 0 east, a quarter turn south. */
+  roads: number[];
+  /** True where nothing can stand: rivers, sea, another model's ground. */
+  blocked(x: number, z: number): boolean;
+  /** Direction along the shore or river, if the town has one, and the side the water is on. */
+  shore?: { angle: number; distance: number };
+}
+export interface Town { radius: number; parts: Part[] }
+
+const TAU = Math.PI * 2, STOREY = 11;
+const SETTLED = new Set(['city', 'town', 'village', 'inn', 'fortress', 'ruin', 'stedding']);
+const RADIUS: Record<string, number[]> = { // by importance 1 to 5
+  city: [6200, 4600, 3700, 3000, 2600], town: [2400, 2000, 1500, 1150, 900], village: [900, 700, 560, 460, 380],
+  fortress: [1900, 1500, 1000, 800, 600], ruin: [3600, 2200, 1500, 1100, 700], stedding: [2600, 2400, 2100, 1700, 1500], inn: [180, 160, 140, 120, 120],
+};
+export const isTown = (p: Place) => SETTLED.has(p.type) && !absent.has(p.id);
+export const radiusFt = (p: Place): number => own[p.id]?.radius ?? RADIUS[p.type]?.[p.importance - 1] ?? 500;
+
+/** Marks which ground is taken, on a fine grid. */
+class Ground {
+  private readonly n: number;
+  private readonly used: Uint8Array;
+  constructor(private readonly half: number, private readonly cell: number) {
+    this.n = Math.ceil((half * 2) / cell) + 1;
+    this.used = new Uint8Array(this.n * this.n);
+  }
+  private each(x: number, z: number, wide: number, deep: number, turn: number, visit: (i: number) => boolean): boolean {
+    const w = Math.max(1, wide - this.cell), d = Math.max(1, deep - this.cell); // rounding to cells grows a shape by one
+    const c = Math.cos(turn), s = Math.sin(turn), nu = Math.max(1, Math.ceil(w / this.cell)), nv = Math.max(1, Math.ceil(d / this.cell));
+    for (let a = 0; a <= nu; a++) for (let b = 0; b <= nv; b++) {
+      const u = (a / nu - 0.5) * w, v = (b / nv - 0.5) * d;
+      const i = Math.round((x + u * c - v * s + this.half) / this.cell), j = Math.round((z + u * s + v * c + this.half) / this.cell);
+      if (i < 0 || j < 0 || i >= this.n || j >= this.n) return false;
+      if (!visit(j * this.n + i)) return false;
+    }
+    return true;
+  }
+  free(x: number, z: number, w: number, d: number, turn: number) { return this.each(x, z, w, d, turn, (i) => !this.used[i]); }
+  take(x: number, z: number, w: number, d: number, turn: number) { this.each(x, z, w, d, turn, (i) => { this.used[i] = 1; return true; }); }
+}
+
+type P2 = [number, number];
+interface Street { pts: P2[]; width: number; canal: boolean }
+
+class Builder {
+  readonly parts: Part[] = [];
+  readonly ground: Ground;
+  constructor(readonly rng: Rng, readonly set: Setting, reach: number) { this.ground = new Ground(reach, Math.max(7, reach / 520)); }
+  pick<T>(m: readonly T[]): T { return m[Math.min(m.length - 1, Math.floor(this.rng() * m.length))]; }
+  between(a: number, b: number) { return a + (b - a) * this.rng(); }
+  add(shape: Shape, mat: Mat, use: Use, x: number, z: number, turn: number, w: number, h: number, d: number, up = 0, shade = this.between(0.88, 1.1)) {
+    this.parts.push({ shape, mat, use, x, z, turn, w, h, d, up, shade, order: 0 });
+  }
+}
+
+/** Walks a polyline in even steps, giving the point and the heading. */
+function* walk(pts: P2[], step: () => number): Generator<[x: number, z: number, turn: number]> {
+  let left = step() / 2;
+  for (let i = 1; i < pts.length; i++) {
+    const [ax, az] = pts[i - 1], [bx, bz] = pts[i], len = Math.hypot(bx - ax, bz - az), turn = Math.atan2(bz - az, bx - ax);
+    let at = left;
+    for (; at < len; at += step()) yield [ax + ((bx - ax) * at) / len, az + ((bz - az) * at) / len, turn];
+    left = at - len;
+  }
+}
+
+/** The town's edge: a circle pushed in and out, or a square. */
+function outline(rng: Rng, square: boolean, wobble: number): (a: number) => number {
+  if (square) return (a) => 0.86 / Math.max(Math.abs(Math.cos(a)), Math.abs(Math.sin(a)));
+  const p1 = rng() * TAU, p2 = rng() * TAU, p3 = rng() * TAU;
+  return (a) => 1 + wobble * (0.6 * Math.sin(2 * a + p1) + 0.4 * Math.sin(3 * a + p2) + 0.25 * Math.sin(5 * a + p3));
+}
+
+/** Gates where real roads arrive, plus enough others that no side is shut out. */
+function gatesFor(rng: Rng, roads: number[], want: number): number[] {
+  const gates: number[] = [], apart = (a: number, b: number) => Math.abs(((a - b + Math.PI * 3) % TAU) - Math.PI);
+  for (const r of roads) if (gates.every((g) => apart(g, r) > 0.35)) gates.push(r);
+  for (let tries = 0; gates.length < want && tries < 60; tries++) {
+    const a = rng() * TAU;
+    if (gates.every((g) => apart(g, a) > (TAU / want) * 0.6)) gates.push(a);
+  }
+  return gates;
+}
+
+function organicStreets(b: Builder, R: number, heart: number, edge: (a: number) => number, gates: number[], kit: Kit, spacing: number): Street[] {
+  const streets: Street[] = [], bend = b.rng() * TAU;
+  const radial = (a: number, from: number, to: number, width: number, canal = false) => {
+    const pts: P2[] = [], sway = b.between(-0.16, 0.16);
+    for (let i = 0; i <= 8; i++) {
+      const t = i / 8, r = from + (to - from) * t, th = a + sway * Math.sin(t * Math.PI) + 0.03 * Math.sin(r / 700 + bend);
+      pts.push([r * Math.cos(th), r * Math.sin(th)]);
+    }
+    streets.push({ pts, width, canal });
+  };
+  for (const g of gates) radial(g, heart, R * edge(g) * 1.02, R > 1200 ? 46 : 30);
+  const rings = Math.round((R - heart) / spacing);
+  for (let k = 0; k <= rings; k++) {
+    const r = heart + 14 + k * spacing, canal = kit.canals !== undefined && k > 0 && b.rng() < kit.canals;
+    const n = Math.max(20, Math.min(90, Math.round((r * TAU) / 160))), pts: P2[] = [], ph = b.rng() * TAU, grow = r / R;
+    for (let i = 0; i <= n; i++) {
+      const a = (i / n) * TAU, rr = r * (1 + (edge(a) - 1) * grow) + spacing * 0.2 * Math.sin(3 * a + ph);
+      pts.push([rr * Math.cos(a), rr * Math.sin(a)]);
+    }
+    // Lanes break off here and there: few old towns have a full circle of streets.
+    if (k === 0 || canal) streets.push({ pts, width: canal ? 60 : 24, canal });
+    else for (let i = 0; i < n;) {
+      const run = Math.round(b.between(0.15, 0.4) * n), piece = pts.slice(i, Math.min(n, i + run) + 1);
+      if (piece.length > 2) streets.push({ pts: piece, width: 22, canal: false });
+      i += run + (b.rng() < 0.4 ? 1 : 0);
+    }
+    const lanes = Math.round((r * TAU) / (spacing * 3.4));
+    if (k < rings) for (let i = 0; i < lanes; i++) radial(((i + b.rng() * 0.7) / lanes) * TAU, r, r + spacing, 18, canal && b.rng() < 0.2);
+  }
+  return streets;
+}
+
+function gridStreets(b: Builder, R: number, spacing: number): Street[] {
+  const half = R * 0.86, n = Math.max(1, Math.floor(half / spacing)), streets: Street[] = [];
+  for (let k = -n; k <= n; k++) {
+    const at = k * spacing, width = k === 0 ? 70 : k % 3 === 0 ? 44 : 26;
+    streets.push({ pts: [[at, -half], [at, half]], width, canal: false }, { pts: [[-half, at], [half, at]], width, canal: false });
+  }
+  return streets;
+}
+
+interface Look { body: readonly Mat[]; roof: readonly Mat[] }
+interface Decay { ruined: number }
+
+/** One house, front along `turn`. */
+function house(b: Builder, kit: Kit, look: Look, x: number, z: number, turn: number, w: number, d: number, storeys: number, use = Use.House, decay?: Decay) {
+  const kind = b.pick(kit.shape), h = storeys * STOREY * b.between(0.9, 1.12), body = b.pick(look.body), shade = b.between(0.84, 1.1);
+  if (decay && b.rng() < decay.ruined) { // walls broken off short, no roof
+    b.add('block', body, use, x, z, turn + b.between(-0.03, 0.03), w * b.between(0.5, 1), h * b.between(0.15, 0.7), d * b.between(0.4, 1), 0, shade);
+    return;
+  }
+  if (kind === 'flat') { b.add('block', body, use, x, z, turn, w, h, d, 0, shade); return; }
+  if (kind === 'stack') { b.add('stack', body, use, x, z, turn + (b.rng() < 0.5 ? Math.PI : 0), w, h, d, 0, shade); return; }
+  b.add('body', body, use, x, z, turn, w, h, d, 0, shade);
+  const rise = kit.pitch * Math.min(w, d) * 0.62;
+  b.add(kind === 'gable' ? 'gable' : kind === 'cone' ? 'cone' : 'hip', b.pick(look.roof), use, x, z, turn, w, rise, d, h);
+}
+
+function towerAt(b: Builder, kind: 'tower' | 'square', mat: Mat, cap: Mat | undefined, use: Use, x: number, z: number, turn: number, w: number, h: number, capH = w * 0.9) {
+  b.add(kind === 'tower' ? 'tower' : 'block', mat, use, x, z, turn, w, h, w, 0, 1);
+  if (cap) b.add(kind === 'tower' ? 'cone' : 'hip', cap, use, x, z, turn, w, capH, w, h, 1);
+}
+
+function ringWall(b: Builder, kit: Kit, w: Kit['wall'], R: number, edge: (a: number) => number, gates: number[], square: boolean, ruined: boolean) {
+  const n = square ? 4 : Math.max(14, Math.min(72, Math.round((TAU * R) / 260))), corner = (i: number): P2 => {
+    const a = square ? Math.PI / 4 + (i / 4) * TAU : (i / n) * TAU, r = R * edge(a);
+    return [r * Math.cos(a), r * Math.sin(a)];
+  };
+  const cap = w.cap ?? (kit.pitch > 0.9 ? kit.markRoof[0] : undefined), tw = Math.max(w.thick * 1.9, w.height * 0.62);
+  let since = Infinity;
+  for (let i = 0; i < n; i++) {
+    const [ax, az] = corner(i), [bx, bz] = corner(i + 1), len = Math.hypot(bx - ax, bz - az), turn = Math.atan2(bz - az, bx - ax);
+    const cuts = square ? Math.max(3, Math.round(len / 330) | 1) : 1;
+    for (let k = 0; k < cuts; k++) {
+      const t = (k + 0.5) / cuts, x = ax + (bx - ax) * t, z = az + (bz - az) * t, here = Math.atan2(z, x);
+      const gate = square ? k === (cuts - 1) / 2 : gates.some((g) => Math.abs(((g - here + Math.PI * 3) % TAU) - Math.PI) < Math.PI / n);
+      const dry = !b.set.blocked(x, z);
+      if (gate) for (const side of [-1, 1]) { // twin gate towers with the road between
+        const o = Math.max(40, tw * 0.9) * side;
+        if (dry) towerAt(b, w.tower === 'tower' ? 'tower' : 'square', w.mat, cap, Use.Wall, x + o * Math.cos(turn), z + o * Math.sin(turn), turn, tw * 1.15, w.height * 1.5);
+      }
+      else if (dry && !(ruined && b.rng() < 0.45)) b.add('curtain', w.mat, Use.Wall, x, z, turn, len / cuts, w.height * (ruined ? b.between(0.3, 0.9) : 1), w.thick, 0, 1);
+      since += len / cuts;
+      if (w.tower !== 'none' && since >= w.every && (!ruined || b.rng() < 0.6)) {
+        const cx = ax + ((bx - ax) * k) / cuts, cz = az + ((bz - az) * k) / cuts;
+        if (!b.set.blocked(cx, cz)) towerAt(b, w.tower, w.mat, cap, Use.Wall, cx, cz, turn, tw, w.height * b.between(1.3, 1.5));
+        since = 0;
+      }
+    }
+  }
+}
+
+/** The buildings a traveller would name. Each one takes its ground before any house does. */
+function addMark(b: Builder, mark: Mark, kit: Kit, R: number, heart: number, slot: number, city: boolean) {
+  const { markMat: m } = kit, cap = b.pick(kit.markRoof), size = Math.min(R * 0.12, city ? 420 : 190);
+  const spot = (far: number): P2 => {
+    for (let i = 0; i < 30; i++) {
+      const a = b.rng() * TAU, r = heart + size + b.rng() * R * far, x = r * Math.cos(a), z = r * Math.sin(a);
+      if (!b.set.blocked(x, z) && b.ground.free(x, z, size, size, 0)) return [x, z];
+    }
+    return [heart + size, 0];
+  };
+  const claim = (x: number, z: number, w: number, d = w, turn = 0) => b.ground.take(x, z, w * 1.15, d * 1.15, turn);
+  switch (mark) {
+    case 'palace': {
+      const [x, z] = slot === 0 ? [0, -heart - size * 0.8] : spot(0.4), h = size * 0.28;
+      claim(x, z, size * 1.5, size);
+      b.add('body', m, Use.Mark, x, z, 0, size * 1.2, h, size * 0.5, 0, 1); b.add('hip', cap, Use.Mark, x, z, 0, size * 1.2, h * 0.5, size * 0.5, h);
+      for (const s of [-1, 1]) {
+        b.add('body', m, Use.Mark, x + s * size * 0.5, z + size * 0.32, 0, size * 0.24, h * 0.8, size * 0.6, 0, 1);
+        b.add('hip', cap, Use.Mark, x + s * size * 0.5, z + size * 0.32, 0, size * 0.24, h * 0.4, size * 0.6, h * 0.8);
+        towerAt(b, 'tower', m, cap, Use.Mark, x + s * size * 0.6, z - size * 0.22, 0, size * 0.16, h * 2.1, size * 0.26);
+      }
+      b.add('tower', m, Use.Mark, x, z, 0, size * 0.3, h * 1.9, size * 0.3, 0, 1); b.add('dome', cap, Use.Mark, x, z, 0, size * 0.3, size * 0.2, size * 0.3, h * 1.9, 1);
+      break;
+    }
+    case 'domes': for (let i = 0; i < (city ? 5 : 2); i++) {
+      const [x, z] = spot(0.6), s = size * b.between(0.45, 0.85);
+      claim(x, z, s * 1.3);
+      const h = s * 0.5, roof = b.pick(kit.markRoof);
+      b.add('block', m, Use.Mark, x, z, 0, s, h, s, 0, 1); b.add('onion', roof, Use.Mark, x, z, 0, s * 0.62, s * 0.8, s * 0.62, h, 1);
+      for (const [u, v] of [[-1, -1], [1, 1], [-1, 1], [1, -1]].slice(0, i % 2 ? 2 : 4)) towerAt(b, 'tower', m, roof, Use.Mark, x + u * s * 0.55, z + v * s * 0.55, 0, s * 0.13, s * 1.15, s * 0.25);
+    } break;
+    case 'spires': for (let i = 0; i < (city ? 14 : 3); i++) {
+      const [x, z] = spot(0.75), w = b.between(0.09, 0.16) * size, h = w * b.between(4, 7);
+      claim(x, z, w * 1.4);
+      towerAt(b, 'tower', m, b.pick(kit.markRoof), Use.Mark, x, z, 0, w, h, w * 1.7);
+    } break;
+    case 'square-towers': for (let i = 0; i < (city ? 16 : 3); i++) {
+      const [x, z] = spot(0.7), w = b.between(0.14, 0.2) * size, h = w * b.between(2.4, 4.6);
+      claim(x, z, w * 1.4);
+      b.add('block', m, Use.Mark, x, z, 0, w, h, w, 0, 1);
+      // Cairhien's great towers stand unfinished, under scaffolding.
+      if (kit.layout === 'grid' && i % 3 === 0) b.add('block', 'wood', Use.Mark, x, z, 0, w * 1.16, h * 0.16, w * 1.16, h * 0.86); else b.add('hip', cap, Use.Mark, x, z, 0, w, w * 0.35, w, h);
+    } break;
+    case 'keep': {
+      const [x, z] = slot === 0 ? [0, 0] : spot(0.35), s = size * 0.8, h = s * 0.42;
+      claim(x, z, s * 1.2);
+      b.add('block', m, Use.Mark, x, z, 0, s, h, s, 0, 1); b.add('block', m, Use.Mark, x, z, 0, s * 0.45, h * 1.9, s * 0.45, 0, 1);
+      b.add('hip', cap, Use.Mark, x, z, 0, s * 0.45, s * 0.3 * Math.min(1.3, kit.pitch + 0.2), s * 0.45, h * 1.9);
+      for (const [u, v] of [[-1, -1], [1, 1], [-1, 1], [1, -1]]) towerAt(b, 'square', m, cap, Use.Mark, x + u * s * 0.5, z + v * s * 0.5, 0, s * 0.2, h * 1.45, s * 0.2);
+      break;
+    }
+    case 'bells': for (let i = 0; i < (city ? 9 : 2); i++) {
+      const [x, z] = spot(0.75), w = b.between(0.1, 0.16) * size, h = w * b.between(3.4, 5);
+      claim(x, z, w * 1.5);
+      b.add('block', m, Use.Mark, x, z, 0, w, h, w, 0, 1); b.add('dome', cap, Use.Mark, x, z, 0, w * 0.7, w * 0.8, w * 0.7, h * 0.99, 1);
+      b.add('hip', m, Use.Mark, x, z, 0, w, w * 0.8, w, h + w * 0.75, 1);
+    } break;
+    case 'arena': for (const a of [2.5, 1.57, 0.64]) { // one open-air circle on each of three arms of land
+      const x = R * 0.62 * Math.cos(a), z = R * 0.62 * Math.sin(a), r = R * 0.07;
+      claim(x, z, r * 2.2);
+      for (let k = 0; k < 14; k++) b.add('block', m, Use.Mark, x + r * Math.cos((k / 14) * TAU), z + r * Math.sin((k / 14) * TAU), (k / 14) * TAU + Math.PI / 2, r * 0.48, r * 0.3, r * 0.34, 0, 1);
+    } break;
+    case 'black-towers': for (let i = 0; i < 13; i++) {
+      const a = (i / 13) * TAU, r = R * 0.55, x = r * Math.cos(a), z = r * Math.sin(a), w = size * 0.42;
+      if (b.set.blocked(x, z)) continue;
+      claim(x, z, w * 1.5);
+      const dark = kits.shadow.markMat;
+      b.add('block', dark, Use.Mark, x, z, a, w * 1.4, w * 0.8, w * 1.4, 0, 1); b.add('tower', dark, Use.Mark, x, z, a, w * 0.8, w * 2.6, w * 0.8, 0, 1);
+    } break;
+    case 'inn': {
+      // The biggest house in the village, on the green, with its stable behind.
+      const x = heart * 0.2, z = -heart - 34;
+      claim(x, z, 84, 46); claim(x + 14, z - 62, 60, 30);
+      b.add('body', 'stone', Use.Mark, x, z, 0, 78, 13, 38, 0, 1); b.add('body', 'whitestone', Use.Mark, x, z, 0, 82, 11, 42, 13, 1);
+      b.add('gable', 'roof', Use.Mark, x, z, 0, 82, 22, 42, 24, 1); b.add('body', 'wood', Use.House, x + 14, z - 62, 0, 56, 12, 26); b.add('gable', b.pick(kit.roof), Use.House, x + 14, z - 62, 0, 56, 14, 26, 12);
+      break;
+    }
+    case 'banners': case 'masts': break; // hung on houses and docks below
+  }
+}
+
+function fields(b: Builder, kit: Kit, R: number, edge: (a: number) => number, roads: number[], square: boolean) {
+  const f = kit.fields;
+  if (f.shape === 'none') return;
+  const from = b.parts.length, outer = R + Math.min(R * (f.reach - 1), 9000), fw = f.shape === 'plots' ? 300 : R > 2500 ? 1150 : 560, fd = f.shape === 'squares' ? fw : fw * 0.5, block = fw * (f.shape === 'squares' ? 1.05 : 1.07);
+  const n = Math.ceil(outer / block);
+  let rank = 0.5;
+  for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) {
+    const jit = square ? 0 : 0.03, cx = (i + 0.5 + b.between(-jit, jit)) * block, cz = (j + 0.5 + b.between(-jit, jit)) * block, r = Math.hypot(cx, cz), a = Math.atan2(cz, cx);
+    for (let k = b.parts.length - 1; k >= from && !b.parts[k].order; k--) b.parts[k].order = rank;
+    rank = Math.min(0.999, r / outer);
+    const rim = R * edge(a) + block * 0.62;
+    if (r < rim || r > outer) continue;
+    if (b.rng() < 0.04 + 0.7 * ((r - rim) / (outer - rim)) ** 1.4) continue; // farms thin out into pasture and wood
+    if (roads.some((g) => { const along = r * Math.cos(a - g); return along > 0 && Math.abs(r * Math.sin(a - g)) < block * 0.42; })) continue;
+    if (b.set.blocked(cx, cz) || b.set.blocked(cx + block / 2, cz) || b.set.blocked(cx - block / 2, cz) || b.set.blocked(cx, cz + block / 2) || b.set.blocked(cx, cz - block / 2)) continue;
+    // Neighbouring blocks turn against each other, so that the whole reads as patchwork.
+    const turn = square ? 0 : (Math.floor(b.rng() * 2) * Math.PI) / 2 + 0.1 * Math.sin(cx / 2100) + 0.1 * Math.cos(cz / 1700);
+    const c = Math.cos(turn), s = Math.sin(turn), at = (u: number, v: number): P2 => [cx + u * c - v * s, cz + u * s + v * c];
+    if (b.rng() < f.orchards) {
+      const step = fw / 6;
+      for (let u = -2.5; u <= 2.5; u++) for (let v = -2.5; v <= 2.5; v++) { const [x, z] = at(u * step, v * step * 0.9); b.add('crown', 'leaf', Use.Field, x, z, b.rng() * 6, step * 0.5, step * 0.42, step * 0.5); }
+      continue;
+    }
+    const strips = f.shape === 'squares' ? 1 : 2;
+    for (let k = 0; k < strips; k++) {
+      const [x, z] = at(0, (k - (strips - 1) / 2) * fd);
+      b.add('field', b.pick(CROPS), Use.Field, x, z, turn, fw * 0.97, 9, fd * 0.95, 2, b.between(0.8, 1.15));
+    }
+    if (f.hedge && b.rng() < 0.75) {
+      const [x, z] = at(0, fw * 0.5), [x2, z2] = at(fw * 0.5, 0), tall = f.hedge === 'stone' ? 6 : 13;
+      b.add('block', f.hedge, Use.Field, x, z, turn, fw, tall, tall * 1.1); b.add('block', f.hedge, Use.Field, x2, z2, turn + Math.PI / 2, fw, tall, tall * 1.1);
+    }
+    if (R < 2600 && b.rng() < 0.05) { // a farmstead among its fields
+      const [x, z] = at(fw * 0.5 + 40, fd * 0.7);
+      house(b, kit, kit, x, z, turn, 60, 32, 2, Use.Field); house(b, kit, kit, x + 60, z + 26, turn + Math.PI / 2, 46, 26, 1, Use.Field);
+    }
+  }
+  for (const p of b.parts.slice(from)) p.order ||= rank;
+}
+
+function hold(b: Builder, kit: Kit, R: number) {
+  // Two rock faces with a strip of green between, open at one end by a narrow cleft.
+  const turn = b.rng() * Math.PI, c = Math.cos(turn), s = Math.sin(turn), at = (u: number, v: number): P2 => [u * c - v * s, u * s + v * c];
+  const wide = (u: number) => R * 0.13 * (0.35 + 0.65 * Math.sqrt(Math.max(0, 1 - (u / R) ** 2))), rock = kit.body[1];
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < 13; i++) {
+      const u = -R + (i / 12) * 2 * R, [x, z] = at(u, side * (wide(u) + R * 0.23 + b.rng() * R * 0.05));
+      b.add('crag', rock, Use.Mark, x, z, b.rng() * 6, R * b.between(0.24, 0.36), R * b.between(0.14, 0.24), R * b.between(0.3, 0.42));
+    }
+    for (let tier = 0; tier < 4; tier++) for (let u = -R * 0.86; u < R * 0.86; u += b.between(40, 70)) {
+      if (b.rng() < 0.25 + tier * 0.1) continue;
+      const [x, z] = at(u, side * (wide(u) + tier * 34)), w = b.between(...kit.front);
+      b.add('block', b.pick(kit.body), Use.House, x, z, turn + b.between(-0.1, 0.1), w, 12 + tier * 20, kit.depth);
+    }
+  }
+  for (let u = -R * 0.8; u < R * 0.8; u += 105) for (const v of [-0.45, 0.45]) {
+    const [x, z] = at(u, v * wide(u));
+    b.add('field', b.pick(CROPS), Use.Field, x, z, turn, 92, 5, wide(u) * 0.7, 1);
+  }
+}
+
+function stedding(b: Builder, kit: Kit, R: number, lived: boolean) {
+  // Trunks a hundred paces round and taller than towers. Mound houses in flower beneath them.
+  const trees: P2[] = [];
+  for (let i = 0; i < 260 && trees.length < 46; i++) {
+    const a = b.rng() * TAU, r = R * Math.sqrt(b.rng()), x = r * Math.cos(a), z = r * Math.sin(a);
+    if (b.set.blocked(x, z) || trees.some(([u, v]) => Math.hypot(u - x, v - z) < R * 0.2)) continue;
+    trees.push([x, z]);
+    const h = b.between(420, 640), w = b.between(70, 95), leaf = h * b.between(0.62, 0.8);
+    b.add('tower', 'trunk', Use.Mark, x, z, b.rng() * 6, w, h * 0.6, w, 0, 1); b.add('crown', 'leaf', Use.Mark, x, z, b.rng() * 6, leaf, h * 0.62, leaf, h * 0.42);
+    b.ground.take(x, z, w * 1.4, w * 1.4, 0);
+  }
+  if (lived) for (let i = 0; i < 170; i++) {
+    const a = b.rng() * TAU, r = R * 0.8 * Math.sqrt(b.rng()), x = r * Math.cos(a), z = r * Math.sin(a), w = b.between(60, 100);
+    if (b.set.blocked(x, z) || !b.ground.free(x, z, w * 1.5, w * 1.5, 0)) continue;
+    b.ground.take(x, z, w * 1.5, w * 1.5, 0);
+    b.add('mound', b.pick(kit.body), Use.House, x, z, a + Math.PI / 2, w, w * 0.36, w, 0, b.between(0.85, 1.25));
+  }
+}
+
+export function planTown(place: Place, set: Setting): Town {
+  const mine = own[place.id] ?? {}, base: Kit = kits[cultureOf(place)], kit: Kit = { ...base, ...mine.kit };
+  const R = radiusFt(place), rng = seeded(hashText(place.id)), ruined = place.type === 'ruin' || place.status === 'ruined' || place.status === 'destroyed';
+  const b = new Builder(rng, set, R * 1.45), done = (): Town => ({ radius: R, parts: mixed(b.parts, rng) });
+
+  if (kit.layout === 'stedding') { stedding(b, kit, R, place.status !== 'abandoned' && !ruined); return done(); }
+  if (kit.layout === 'hold' && !ruined) { hold(b, kit, R); return done(); }
+  if (place.type === 'inn') {
+    house(b, kit, kit, 0, 0, 0, 76, 40, 3, Use.Mark); house(b, kit, kit, 58, 44, Math.PI / 2, 60, 28, 1, Use.House); house(b, kit, kit, -52, 50, Math.PI / 2, 44, 24, 1, Use.House);
+    return done();
+  }
+
+  const square = kit.layout === 'grid', city = R > 2500, village = place.type === 'village', fort = place.type === 'fortress';
+  const edge = outline(rng, square, village ? 0.2 : 0.11), roads = square && !set.roads.length ? [0, Math.PI / 2, Math.PI, -Math.PI / 2] : set.roads;
+  const gates = square ? [0, Math.PI / 2, Math.PI, -Math.PI / 2] : gatesFor(rng, roads, city ? 7 : village ? 3 : 4);
+  const heart = mine.heart ?? (city ? 230 : village ? 105 : 120), walled = (kit.walled as readonly string[]).includes(place.type);
+  // A house drawn in a big city stands for a short terrace.
+  const grain = city ? 1.55 + R / 9000 : village ? 1 : 1.15, gap = village ? kit.gap * 2.6 : kit.gap, depth = kit.depth * grain, spacing = depth * 2 + (village ? 130 : city ? 74 : 62);
+
+  const wall = { ...kit.wall, ...mine.wall };
+  if (walled) for (const [i, share] of (mine.walls ?? [1]).entries()) ringWall(b, kit, i ? { ...wall, height: wall.height * 1.1 } : wall, R * share * (i ? 1 : 1.04), edge, gates, square, ruined || (place.id === 'lugard' && i > 0));
+  if (mine.inner?.wall) ringWall(b, kit, { ...wall, mat: mine.inner.wall, height: wall.height * 1.15 }, R * mine.inner.radius, edge, gates, square, ruined);
+
+  const marks = village && place.importance > 3 ? kit.marks.filter((m) => m === 'inn') : place.type === 'town' && place.importance > 3 ? kit.marks.slice(0, 1) : kit.marks;
+  marks.forEach((m, i) => addMark(b, m, kit, R, heart, i, city));
+  if (fort && !marks.includes('keep')) addMark(b, 'keep', kit, R, heart, 0, false);
+
+  const streets = square ? gridStreets(b, R, spacing) : organicStreets(b, R, heart, edge, gates, kit, spacing);
+  for (const st of streets) for (const [x, z, turn] of walk(st.pts, () => Math.max(16, st.width))) {
+    if (st.canal && Math.hypot(x, z) < R * 1.02 && !set.blocked(x, z)) b.add('strip', WATER, Use.Wall, x, z, turn, st.width * 1.15, 5, st.width * 0.72, 0, 1);
+    b.ground.take(x, z, st.width, st.width * 0.8, turn);
+  }
+  b.ground.take(0, 0, heart * 1.5, heart * 1.5, 0);
+  if (!village && !square) b.add('strip', PAVING, Use.Wall, 0, 0, 0.3, heart * 1.3, 3, heart * 1.3, 0, 1);
+
+  const banners = kit.marks.includes('banners'), decay = ruined ? { ruined: place.type === 'ruin' ? 0.62 : 0.9 } : undefined;
+  const most = city ? 5200 : 1400, ends = ruined ? 0.45 : 0;
+  let count = 0;
+  for (const st of streets) for (const side of [-1, 1]) {
+    if (count > most) break;
+    let w = 0;
+    for (const [x0, z0, turn] of walk(st.pts, () => { w = b.between(...kit.front) * grain; return w + gap * (village ? b.between(0.5, 2) : b.between(0.4, 1.5)); })) {
+      const off = side * (st.width / 2 + depth / 2 + 4 + (village ? b.between(0, 26) : square ? 0 : b.between(0, 6)));
+      const x = x0 - off * Math.sin(turn), z = z0 + off * Math.cos(turn), r = Math.hypot(x, z), rel = r / (R * edge(Math.atan2(z, x)));
+      if (rel > (walled ? 0.96 : 1.08) || r < heart * 0.9) continue;
+      if (rng() < ends + (village ? 0.12 : 0.03) + (walled ? 0.1 : 0.55) * Math.max(0, rel - 0.62)) continue; // gardens and yards towards the edge
+      if (set.blocked(x, z) || !b.ground.free(x, z, w * 0.94, depth * 0.92, turn)) continue;
+      b.ground.take(x, z, w * 0.94, depth * 0.92, turn);
+      const inner = mine.inner && rel < mine.inner.radius ? mine.inner : undefined;
+      const most_ = kit.storeys[1], tall = Math.max(kit.storeys[0], Math.min(most_, Math.round(kit.storeys[0] + (most_ - kit.storeys[0]) * (1.15 - rel) * b.between(0.4, 1.2))));
+      house(b, kit, inner ?? kit, x, z, side < 0 ? turn : turn + Math.PI, w, depth * (inner ? 0.95 : 0.88), tall, Use.House, decay);
+      if (banners && rng() < 0.4) b.add('block', b.pick(['sail', ...base.markRoof]), Use.House, x + Math.sign(off) * depth * 0.5 * Math.sin(turn), z - Math.sign(off) * depth * 0.5 * Math.cos(turn), turn, w * 0.16, tall * STOREY * 0.7, 2.5, tall * 3);
+      count++;
+    }
+  }
+
+  // Beyond the gates: inns, tanners and late comers along the road.
+  if (walled && !village && !fort && !ruined) for (const g of roads.length ? roads : gates.slice(0, 2)) {
+    for (let r = R * edge(g) * 1.08; r < R * 1.38; r += b.between(...kit.front) * grain + gap * 2) for (const side of [-1, 1]) {
+      const x = r * Math.cos(g) - side * (depth * 0.9 + 20) * Math.sin(g), z = r * Math.sin(g) + side * (depth * 0.9 + 20) * Math.cos(g), w = b.between(...kit.front) * grain;
+      if (rng() < 0.3 || set.blocked(x, z) || !b.ground.free(x, z, w, depth, g)) continue;
+      b.ground.take(x, z, w, depth, g);
+      house(b, kit, kit, x, z, g, w, depth * 0.85, 1);
+    }
+  }
+  if (set.shore && (mine.docks || kit.marks.includes('masts')) && set.shore.distance < R * 1.3) docks(b, set.shore, R);
+  if (!ruined && place.status !== 'abandoned') fields(b, kit, walled ? R * 1.12 : R, edge, roads, square);
+  return done();
+}
+
+function docks(b: Builder, shore: NonNullable<Setting['shore']>, R: number) {
+  // Long wharves out from the bank, and boats lying at them.
+  const nx = Math.cos(shore.angle), nz = Math.sin(shore.angle), len = Math.min(520, Math.max(130, R * 0.16)), n = Math.max(3, Math.min(14, Math.round(R / 330)));
+  for (let i = 0; i < n; i++) {
+    const t = ((i + 0.5) / n - 0.5) * R * 1.1;
+    let d = shore.distance - 300; // walk out to the edge of the land
+    for (; d < shore.distance + 600 && !b.set.blocked(nx * d - nz * t, nz * d + nx * t); d += 20);
+    const x = nx * (d + len * 0.35) - nz * t, z = nz * (d + len * 0.35) + nx * t;
+    b.add('block', 'wood', Use.Wall, x, z, shore.angle, len, 9, 26);
+    if (b.rng() < 0.75) {
+      const s = b.rng() < 0.5 ? -34 : 34, bx = x - nz * s + nx * b.between(-60, 60), bz = z + nx * s + nz * b.between(-60, 60);
+      b.add('block', 'wood', Use.Wall, bx, bz, shore.angle, 84, 12, 22); b.add('block', 'sail', Use.Wall, bx, bz, shore.angle + 1.3, 34, 44, 3, 18);
+    }
+  }
+}
+
+/** Mixed evenly, so that the first few houses already sketch the whole town. A roof keeps its walls' order. */
+function mixed(parts: Part[], rng: Rng): Part[] {
+  let last: Part | undefined;
+  for (const p of parts) {
+    if (p.use === Use.Field) continue; // fields fill outwards from the houses instead
+    const same = last && last.use === p.use && Math.abs(last.x - p.x) + Math.abs(last.z - p.z) < 1e-6;
+    p.order = same ? last!.order : rng();
+    last = p;
+  }
+  return parts.sort((a, b) => a.use - b.use || a.order - b.order);
+}
