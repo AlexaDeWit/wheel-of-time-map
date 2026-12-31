@@ -59,6 +59,13 @@ class World(unittest.TestCase):
         self.assertLess(at["dragonmount"][0], 0)
         self.assertGreater(at["tear-city"][1], at["mayene"][1])
 
+    def test_a_place_on_the_wrong_side_is_caught(self):
+        self.assertEqual(list(self.s.wrong_way()), [])
+        for i, p, to in (("dorlan", [-9.5, -7], "tar-valon"), ("tower-of-ghenjei", [-950, -530], "river-arinelle")):
+            old, self.s.pos[i] = self.s.pos[i], p
+            self.assertIn((i, to), [(a, c) for a, _, c in self.s.wrong_way()])
+            self.s.pos[i] = old
+
 
 class Shapes(unittest.TestCase):
     def test_inside_and_crosses(self):

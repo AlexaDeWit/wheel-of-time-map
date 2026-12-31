@@ -18,7 +18,7 @@ MOVE = {
     # Bridge towns, where the bridges of the Tar Valon model end.
     "luagde": ([2.05, 2.85], "At the outer end of its bridge."), "daghain": ([3.0, .75], "At the outer end of its bridge."), "osenrein": ([3.45, -1.7], "At the outer end of its bridge."),
     "alindaer": ([-2.45, -2.8], "At the outer end of its bridge."), "darein": ([-2.9, -.1], "At the outer end of its bridge."), "jualdhe": ([-2.5, 2.45], "At the outer end of its bridge."),
-    "dorlan": ([-9.5, -7], "Between Tar Valon and Dragonmount."), "eldone-market": ([12, -10], "Near Tar Valon."),
+    "dorlan": ([9, -2], "East of Tar Valon, beyond the bridge villages."), "eldone-market": ([12, -10], "Near Tar Valon."),
     # Altara and the Eldar, spread along the river and the Great North Road in their stated order.
     "boannda": ([-985, -1233], "On the Eldar where the Boern joins it, between Samara and Salidar."),
     "salidar": ([-1041, -1328], "About a mile from the east bank of the Eldar."),
@@ -26,7 +26,7 @@ MOVE = {
     "sehar": ([-1050, -1411], "Near Cormaed and the Eldar."), "cormaed": ([-1058, -1420], "On the Eldar between Salidar and Alkindar."),
     "alkindar": ([-1075, -1500], "Great North Road order, west bank of the Eldar."), "coramen": ([-1071.5, -1499], "Great North Road order, east bank of the Eldar, facing Alkindar."),
     "londaren-cor": ([-1080, -1545], "By the Great North Road, south-west of Runnien Crossing."), "so-tehar": ([-1079, -1585], "Great North Road order."),
-    "weesin": ([-1062, -1676], "Great North Road order, near Ebou Dar."), "jurador": ([-1035, -1440], "Great North Road order, north-east of Coramen."),
+    "weesin": ([-1062, -1676], "Great North Road order, near Ebou Dar."), "jurador": ([-1013, -1485], "East of Coramen, three days by wagon."),
     "runnien-crossing": ([-985, -1395], "Great North Road order."), "maderin": ([-925, -1345], "Great North Road order."),
     "malvide-narrows": ([-832, -1290], "Great North Road order, entering the Damona Mountains."), "molvaine-gap": ([-775, -1222], "Great North Road order, leaving the Damona Mountains."),
     "remen": ([-690, -1085], "On the Manetherendrelle, on the road to Lugard."),
@@ -36,7 +36,7 @@ MOVE = {
     "nor-chasen": ([-930, -1693], "On the coast east of Ebou Dar."),
     "willar": ([-1055, -985], "On the Jehannah Road, east of the Boern."), "samaha": ([-890, -1035], "Towns of the Jehannah Road, spread in their stated order."),
     "tallan": ([-865, -1045], "Towns of the Jehannah Road, spread in their stated order."), "fyall": ([-800, -1062], "Towns of the Jehannah Road, spread in their stated order."),
-    "sidon": ([-1122, -974], "West bank of the Boern."), "amahnrukane-hand": ([-1085, -978], "By the Jehannah Road."), "jarra": ([-1235, -1050], "In the south of Ghealdan, east of the Mountains of Mist."),
+    "sidon": ([-1110.5, -969], "On the west bank of the Boern, where the road crosses."), "amahnrukane-hand": ([-1085, -978], "By the Jehannah Road."), "jarra": ([-1262, -1085], "At the foot of the Mountains of Mist, near the Amadician border."),
     # Amadicia and Tarabon
     "mardecin": ([-1435, -1190], "A few miles inside Amadicia."), "nassad": ([-1500, -1235], "In Tarabon, just across the Amadician border."), "serana": ([-1515, -1190], "Between Elmora and the Amadician border."),
     "elmora": ([-1595, -1145], "About halfway from Tanchico to Amador."), "alcruna": ([-1470, -850], "In the north-east of Tarabon, south of Almoth Plain."), "sienda": ([-1232, -1290], "Sixty miles east of Amador."),
@@ -47,7 +47,7 @@ MOVE = {
     "danabar": ([-330, -800], "In Andor, some way from the Lugard road."), "artur-hawkwing-statue-ruin": ([-483, -690], "North of the road between Whitebridge and Caemlyn."),
     # The Borderlands
     "camron-caan": ([515, 605], "Shienaran forts near the Blightborder, strung along it."), "fal-sion": ([640, 694], "Shienaran forts near the Blightborder, strung along it."), "mos-shirare": ([700, 690], "Shienaran forts near the Blightborder, strung along it."),
-    "herots-crossing": ([575, 628], "In Shienar, on the way north."), "fal-eisen": ([300, 440], "In the west of Shienar."),
+    "herots-crossing": ([600, 715], "In Malkier."), "fal-eisen": ([300, 440], "In the west of Shienar."),
     "heeth-tower": ([-300, 684], "Kandori border towers, strung along the Blightborder."), "barklan-tower": ([-330, 672], "Kandori border towers, strung along the Blightborder."),
     "farmay-tower": ([-200, 680], "Kandori border towers, strung along the Blightborder."), "rena-tower": ([-295, 689], "Kandori border towers, strung along the Blightborder."),
     "harad-dakar": ([330, 270], "Hardan's ruined capital, south of the upper Erinin."),
@@ -68,7 +68,15 @@ MOVE = {
     "sharan-trade-town-1": ([2197, 650], "The trade towns stand along the Cliffs of Dawn. Their spacing is a guess."), "sharan-trade-town-2": ([2107, 470], "The trade towns stand along the Cliffs of Dawn. Their spacing is a guess."),
     "sharan-trade-town-3": ([2057, 320], "The trade towns stand along the Cliffs of Dawn. Their spacing is a guess."), "sharan-trade-town-4": ([2016, 170], "The trade towns stand along the Cliffs of Dawn. Their spacing is a guess."),
     "sharan-trade-town-5": ([1914, 20], "The trade towns stand along the Cliffs of Dawn. Their spacing is a guess."), "sharan-trade-town-6": ([1795, -130], "The trade towns stand along the Cliffs of Dawn. Their spacing is a guess."),
-    "marendalar": ([-12120, -2800], "The large island off the east coast."), "seanchan-western-island": ([-15430, -1550], "Off the west coast."), "seanchan-southwestern-island": ([-15570, -6450], "Off the south-west coast."),
+    "marendalar": ([-12120, -2800], "Matching it to the unnamed island on the guide's map is a guess."), "seanchan-western-island": ([-15430, -1550], "Off the west coast."), "seanchan-southwestern-island": ([-15570, -6450], "Off the south-west coast."),
+    "tower-of-ghenjei": ([-925, -505], "On the eastern side of the Arinelle, back from the water."),
+    "manetheren-city": ([-1312, -645], "In the Mountains of Mist, at the head of the Manetherendrelle."),
+    "manetheren-waygate": ([-1310.5, -643], "By the ruined city, at the head of the Manetherendrelle."),
+    "harlon-bridge": ([-242, -748], "About ten miles south of Caemlyn."),
+    "cullens-crossing": ([-246, -746], "About ten miles south of Caemlyn."),
+    "ankor-dail": ([735, 525], "On the western side of the Spine."),
+    "shon-kifar": ([-12026, -3340], "At the tip of an eastern cape."),
+    "takisrom": ([-13558, -885], "On the dividing channel, east of Imfaral."),
     "shara-pass": ([1860, -53], "A way through the Cliffs of Dawn."), "merinloe": ([-10850, -4480], "By the eastern coast of Seanchan."),
 }
 
@@ -191,7 +199,7 @@ RIVERS = {
     "river-cary": ("river-manetherendrelle", [[-262, -690, .02], P("carysford", 0, 0, .05), [-303, -830, .06], [-361, -1060, .1], [-420, -1270, .12], [-478, -1450, .14]]),
     "river-storn": ("river-reisendrelle", [[-497, -963, .02], [-545, -1000, .06], P("lugard", 1, .5, .08)]),
     "river-reisendrelle": ("river-manetherendrelle", [[-505, -1085, .02], [-550, -1072, .05], P("lugard", 1, .5, .07), [-620, -1090, .1], [-676, -1180, .12]]),
-    "river-boern": ("river-eldar", [[-1285, -930, .02], P("jehannah", 0, -.5, .06), [-1068, -1070, .1], [-1000, -1165, .11], P("boannda", 0, -.5, .12)]),
+    "river-boern": ("river-eldar", [[-1285, -930, .02], P("jehannah", 0, .5, .06), [-1112, -955, .07], [-1105, -985, .08], [-1068, -1070, .1], [-1000, -1165, .11], P("boannda", 0, -.5, .12)]),
     "river-eldar": (None, [[-1285, -1115, .02], [-1160, -1190, .08], P("samara", 0, -.6, .15), P("boannda", 0, -.5, .2), [-996, -1285, .25], P("salidar", -1, 0, .3), P("so-eban", -.8, 0, .35),
                           P("mosra", -.8, 0, .35), P("cormaed", .8, 0, .4), P("alkindar", 1.6, .5, .4), [-1062, -1590, .5], [-1042, -1660, .6], P("ebou-dar", 1, 0, .7), P("ebou-dar", 1.5, -4, .8)]),
     "river-dhagon": (None, [[-1295, -75, .02], [-1500, -10, .08], [-1700, 25, .15], P("bandar-eban", 2, 0, .2), P("bandar-eban", -7, -1, .25)]),
@@ -201,7 +209,7 @@ RIVERS = {
     "river-gaean": ("river-sharia", [[-1262, -1235, .01], P("bellon", .3, 0, .02), [-1220, -1345, .03]]),
     "river-shal": ("river-manetherendrelle", [[-385, -1545, .02], [-415, -1605, .05], [-450, -1640, .08]]),
     "seandar-river": (None, [[-12818, -350, .05], [-12820, -850, .2], P("seandar", 1, 0, .4), [-13220, -1610, .5], [-13310, -1460, .6], [-13480, -1430, .7]]),
-    "shon-kifar-river": (None, [[-13970, -3900, .05], [-13470, -4050, .2], [-12920, -3850, .4], [-12300, -3450, .5], P("shon-kifar", 2, 1, .6), P("shon-kifar", 45, -10, .7)]),
+    "shon-kifar-river": (None, [[-13970, -3900, .05], [-13470, -4050, .2], [-12920, -3850, .4], [-12300, -3450, .5], P("shon-kifar", -2, -2, .6), P("shon-kifar", 5, -5, .7)]),
     "kirendad-river": (None, [[-14050, -3750, .05], [-13990, -3450, .2], P("kirendad", 1, 0, .4), [-13982, -2766, .5]]),
 }
 LAKES = {"lake-somal": (P("katar", -18, 12), 9, 6, 30), "seanchan-central-lake": (P("seanchan-central-lake"), 150, 80, 20), "seanchan-western-lake": (P("seanchan-western-lake"), 110, 70, 70)}
@@ -211,10 +219,10 @@ UNKNOWN_RIVERS = ["river-antaeo"]
 # ---- Cliffs: low side on the right of travel -----------------------------------------------------
 CLIFFS = {
     "worlds-end": (600, [[-1192, 790], [-1234, 530], [-1294, 352], [-1354, 249]]),
-    "garens-wall": (700, [[-1125, -850], [-1020, -930], [-905, -1070]]),
+    "garens-wall": (700, [[-1125, -850], [-1060, -885], [-1000, -935], [-985, -985]]),
     "cliffs-of-dawn": (400, [[1748, -178], P("sharan-trade-town-6", -10, 0), P("sharan-trade-town-5", -10, 0), P("sharan-trade-town-4", -10, 0),
                              P("sharan-trade-town-3", -10, 0), P("sharan-trade-town-2", -10, 0), P("sharan-trade-town-1", -10, 0), [2232, 735]]),
-    "emerald-cliffs": (500, [[-12362, -1300], [-12322, -1590]]),
+    "emerald-cliffs": (500, [[-12345, -1582], [-12378, -1301]]),
 }
 CLIFF_FLIP = {"cliffs-of-dawn"}  # drawn south to north for reading, reversed on output so the Waste is the low side
 RIFT = ([[1745, -200], [1879, -636], [2066, -1407], [2145, -1720], [2185, -1945]], 38, 10000)       # middle line, half width, depth in feet
