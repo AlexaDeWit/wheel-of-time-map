@@ -2,7 +2,10 @@
 // so they share the ground's light and texture.
 import { Color, Vector2 } from 'three';
 import { Biome, type Layer, type StylePack } from '../../contracts';
+import { Course } from '../water/course';
 import { Ribbons } from '../water/ribbons';
+import { Bridges } from './bridges';
+import { crossings } from './crossings';
 
 const look = ({ roads }: StylePack) => ({
   chunk: 'terrain' as const,
@@ -23,12 +26,19 @@ const look = ({ roads }: StylePack) => ({
     }`,
 });
 
-let ribbons: Ribbons | undefined;
+let ribbons: Ribbons | undefined, bridges: Bridges | undefined;
 const roads: Layer = {
   name: 'roads',
-  init(ctx) { ribbons = new Ribbons(ctx, ['road', 'wall'], look, 3); },
-  update(f) { ribbons?.update(f); },
-  restyle(style) { ribbons?.restyle(style); },
-  dispose() { ribbons?.dispose(); ribbons = undefined; },
+  init(ctx) {
+    ribbons = new Ribbons(ctx, ['road', 'wall'], look, 3);
+    const lap = ctx.world.meta.xMax - ctx.world.meta.xMin;
+    const rivers = ctx.world.lines.filter((l) => l.type === 'river' && l.points.length > 1).map((l) => new Course(l, lap, ctx.terrain));
+    const met = crossings(ribbons.courses.filter((c) => c.type === 'road'), rivers, lap);
+    for (const { road, along, span } of met) road.gaps.push([along - span / 2, along + span / 2]);
+    bridges = new Bridges(ctx, met);
+  },
+  update(f) { ribbons?.update(f); bridges?.update(f.dt); },
+  restyle(style) { ribbons?.restyle(style); bridges?.restyle(style); },
+  dispose() { ribbons?.dispose(); bridges?.dispose(); ribbons = bridges = undefined; },
 };
 export default roads;
