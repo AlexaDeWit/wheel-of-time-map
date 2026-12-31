@@ -5,7 +5,7 @@ import { fetchTile, parseTileKey, tileSource } from './tiles';
 
 describe('packs', () => {
   it('gives every tile back through tileSource and fetchTile, one request for siblings', async () => {
-    const tiles = { '0/-1/0': 'a', '2/0/0': 'b', '4/-1/-1': 'c', '4/-2/-2': 'dd', '4/0/0': 'e' };
+    const tiles = { '0/-1/0': 'a', '0/0/0': 'b', '4/-1/-1': 'c', '4/-2/-2': 'dd', '4/0/0': 'e' };
     const packed = packTiles(tiles, (k: string) => Buffer.from(`<${k}>`));
     expect(packed.files.size).toBe(3);
     const get = vi.fn(async (path: string) => new Response(packed.files.get(path)));
