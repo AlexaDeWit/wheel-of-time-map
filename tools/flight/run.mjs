@@ -60,14 +60,17 @@ async function fly({ name, tier, budget, ...screen }) {
   url.searchParams.set('tier', tier);
   if (args.world) url.searchParams.set('world', args.world);
 
-  /** Waits for `n` more frames, then checks the budget. */
-  const settle = async (label, n = 3) => {
-    const stats = await evaluate(async (n) => {
-      const { stats } = window.__map, end = stats.frames + n;
-      while (stats.frames < end) await new Promise(requestAnimationFrame);
+  /** Waits until the picture is loaded, with the triangle count unchanged for `calm` frames, then checks the budget. */
+  const settle = async (label, calm = 10, most = 120) => {
+    const stats = await evaluate(async ([calm, most]) => {
+      const { stats } = window.__map, end = stats.frames + most;
+      for (let since = stats.frames, seen = -1; stats.frames < Math.min(end, since + calm);) {
+        await new Promise(requestAnimationFrame);
+        if (stats.triangles !== seen) { seen = stats.triangles; since = stats.frames; }
+      }
       return { ...stats };
-    }, n);
-    for (const [k, most] of Object.entries(budget ?? {})) if (stats[k] > most) problems.push(`${label}: ${stats[k]} ${k}, budget ${most}`);
+    }, [calm, most]);
+    for (const [k, max] of Object.entries(budget ?? {})) if (stats[k] > max) problems.push(`${label}: ${stats[k]} ${k}, budget ${max}`);
     console.log(`${name} ${label}: ${stats.drawCalls} draw calls, ${stats.triangles} triangles`);
     await page.screenshot({ path: `out/flight/${name}-${label}.png` });
   };
