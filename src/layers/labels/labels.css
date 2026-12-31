@@ -1,4 +1,4 @@
-/* A pack may also set --label-water and --label-region. Without them, names use --label-text. */
+/* A pack may also set --label-water and --label-region for their colours. Without them, names use --label-text. */
 .map-labels { position: absolute; inset: 0; overflow: hidden; pointer-events: none; user-select: none; }
 .map-label { position: absolute; left: 0; top: 0; opacity: 0; transition: opacity 0.25s; will-change: transform; color: var(--label-text); }
 .map-label.on { opacity: 1; }
@@ -16,6 +16,7 @@
 .map-label.near::before { opacity: 0; }
 .map-label.region > span, .map-label.line > span { transform: translate(-50%, -50%); }
 .map-label.region { color: var(--label-region, var(--label-text)); }
+.map-label.region.land > span { text-transform: uppercase; }
 .map-label.region.on { opacity: 0.85; }
 .map-label.water { color: var(--label-water, var(--label-text)); }
 .map-label.water > span, .map-label.line > span { font-style: italic; font-weight: 500; }
