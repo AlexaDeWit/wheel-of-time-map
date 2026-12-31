@@ -1,7 +1,8 @@
 import { PerspectiveCamera, Scene, WebGLRenderer } from 'three';
 import type { Ctx, Frame, Layer } from '../contracts';
-import flight from '../flight';
+import flight, { type FlightService } from '../flight';
 import { createBus } from './bus';
+import { SkylineCulling } from './culling';
 import { layers, terrain } from './layers';
 import { loadWorld } from './loader';
 import { Post } from './post';
@@ -10,8 +11,13 @@ import { sceneUniforms } from './shader';
 import { MovingSpace } from './space';
 import { applyCss, loadStyle } from './styles';
 
-export interface Stats { frames: number; drawCalls: number; triangles: number }
-export interface MapHandle { ctx: Ctx; ready: Promise<void>; stats: Stats }
+export interface Stats {
+  frames: number; drawCalls: number; triangles: number;
+  /** Milliseconds of script in the last frame, by layer, plus `culling` and `render`. */
+  parts: Record<string, number>;
+  culling: SkylineCulling['stats'];
+}
+export interface MapHandle { ctx: Ctx; flight: FlightService; ready: Promise<void>; stats: Stats }
 
 export async function startApp(root: HTMLElement): Promise<MapHandle> {
   const params = new URLSearchParams(location.search);
@@ -32,8 +38,10 @@ export async function startApp(root: HTMLElement): Promise<MapHandle> {
   [space.patternOrigin.x, space.patternOrigin.y] = space.origin;
   const bus = createBus();
   const post = new Post(renderer);
+  const culling = new SkylineCulling(space, terrain.service, world.meta.xMax - world.meta.xMin);
+  culling.occlusion = params.get('cull') !== 'off';
   const ctx: Ctx = { renderer, scene, camera, ui, world, space, bus, quality, style, asset,
-    terrain: terrain.service, flight: flight.service };
+    terrain: terrain.service, culling, flight: flight.service };
 
   const resize = () => {
     const w = root.clientWidth, h = root.clientHeight;
@@ -48,6 +56,8 @@ export async function startApp(root: HTMLElement): Promise<MapHandle> {
   applyCss(style, document.documentElement);
   post.restyle(style);
 
+  const stats: Stats = { frames: 0, drawCalls: 0, triangles: 0, parts: {}, culling: culling.stats };
+
   // One broken layer must not take the map down: it is reported and left out.
   const running: Layer[] = [];
   const start = async (layer: Layer) => {
@@ -59,7 +69,8 @@ export async function startApp(root: HTMLElement): Promise<MapHandle> {
     } catch (e) { console.error(`Layer "${layer.name}" failed to start`, e); }
   };
   const update = (layer: Layer, f: Frame) => {
-    try { layer.update(f); } catch (e) {
+    const start = performance.now();
+    try { layer.update(f); stats.parts[layer.name] = performance.now() - start; } catch (e) {
       console.error(`Layer "${layer.name}" stopped`, e);
       running.splice(running.indexOf(layer), 1);
     }
@@ -83,7 +94,6 @@ export async function startApp(root: HTMLElement): Promise<MapHandle> {
   await start(flight);
   const ready = Promise.all(layers.map(start)).then(() => {});
 
-  const stats: Stats = { frames: 0, drawCalls: 0, triangles: 0 };
   const slow = new SlowFrameWatch();
   let last = performance.now();
   const time0 = last;
@@ -110,15 +120,19 @@ export async function startApp(root: HTMLElement): Promise<MapHandle> {
     const wrap = (v: number) => ((v % 1024) + 1024) % 1024;
     sceneUniforms.uOrigin.value.set(wrap(space.patternOrigin.x), wrap(space.patternOrigin.y));
 
+    culling.update(camera, clear);
     ctx.style.update?.(f);
     for (const l of [...running]) if (l !== flight) update(l, f);
 
     renderer.info.reset();
+    stats.parts.culling = culling.stats.ms; // also part of the time of the layer that asked first
+    const drawing = performance.now();
     post.render(scene, camera, quality);
+    stats.parts.render = performance.now() - drawing;
     stats.frames++;
     stats.drawCalls = renderer.info.render.calls;
     stats.triangles = renderer.info.render.triangles;
   });
 
-  return { ctx, ready, stats };
+  return { ctx, flight: flight.service, ready, stats };
 }

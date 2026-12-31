@@ -81,6 +81,16 @@ export class Rig {
     this.trip?.done();
     this.trip = null;
   }
+  /** Puts the camera somewhere at once, `clear` miles above the ground there. */
+  place(p: XY, clear: number, heading: number, pitch: number) {
+    this.stop();
+    this.moveTo(p[0], p[1]);
+    this.y = this.above(this.groundFt(this.pos), Math.max(MIN_CLEAR, clear));
+    this.heading = heading;
+    this.pitch = clamp(pitch, PITCH_MIN, PITCH_MAX);
+    this.roll = 0;
+    this.hold = null;
+  }
   isSky(sx: number, sy: number) { return ray(this.lens, this.heading, this.pitch, sx, sy).up > -0.02; }
 
   /** The ground seen at a screen point. */

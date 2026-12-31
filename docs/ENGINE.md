@@ -9,11 +9,12 @@
 | `npm run dev` | Opens the map. Builds the test world first if needed |
 | `npm test` | Unit tests |
 | `npm run flight` | Flies a route over `dist/` on a phone and a desktop screen. Screenshots go to `out/flight`. Run `npm run build` first |
+| `npm run smoothness` | Flies fixed routes and reports hitches. See [SMOOTHNESS.md](SMOOTHNESS.md) |
 | `npm run check` | All of it, as CI does. Tool tests need `pip install -r tools/requirements.txt` |
 
 If Chromium is missing, run `npx playwright install chromium`.
 
-Address options: `?world=test-world`, `?style=<id>`, `?tier=low|mid|high`. In the console, `__map.ctx` is the live context and `__map.stats` has draw calls and triangles.
+Address options: `?world=test-world`, `?style=<id>`, `?tier=low|mid|high`. In the console, `__map.ctx` is the live context and `__map.stats` has draw calls, triangles and script time by layer.
 
 The loader uses `public/world/world.json`, one file holding `World` with its `meta`, or the test world if that is missing.
 
@@ -21,7 +22,7 @@ The loader uses `public/world/world.json`, one file holding `World` with its `me
 
 1. Flight moves the camera.
 2. Space sets `exaggeration` and `propScale` from the camera's height, and moves the origin if the camera is over 256 miles from it.
-3. The app sets near, far and the shared shader uniforms.
+3. The app sets near, far, the shared shader uniforms and `ctx.culling`.
 4. The style updates, then each layer in the order in `src/core/layers.ts`.
 
 Layers start at the same time, so `ctx.terrain.elevFt()` can return 0 or a coarse height at first. Re-seat things on `onRefine`. A layer's `update` runs only after its `init` resolves, so a layer that streams should resolve early. A layer that throws is reported and dropped, and the rest of the map carries on.
@@ -47,6 +48,45 @@ The flight fails above 150 draw calls or 500,000 triangles in total on `low`. Ro
 | vegetation | 10 | 60,000 |
 | landmarks | 25 | 50,000 |
 | sky | 5 | 5,000 |
+
+## Hiding what cannot be seen
+
+three.js skips what is off screen, but only for objects whose bounds it knows, and ours move in the shader. It never skips what stands behind something else. `ctx.culling` (`src/core/culling.ts`) does both.
+
+**How.** Everything in this world stands on the ground, so for each compass direction there is a skyline: nothing beyond it shows unless its top rises above it. Once a frame, when a layer first asks, the culling reads the skyline from `terrain.elevFt()` out to about 350 miles and adds the solid boxes that towns have given it within half a mile. `sees(group)` then compares a group's top with the skyline in front of it. It errs towards showing. Above 20 miles it only skips what is off screen.
+
+**Ask for groups, not things.** One tile of ground, one city block (up to about 30 houses, 300 to 400 ft across), one stand of trees, one landmark. A group is one round area with one height, so a long thin or very uneven group is rarely hidden. Keep loading by distance and view, not by `sees()`: what a ridge hides now may show next second.
+
+**Draw calls stay flat.** Keep one instanced mesh for each shape and copy the visible groups' matrices into it, only when the set of visible groups changes. Each group's instances sit together, so a group is one copy. Do not make a mesh for each group.
+
+**What each layer does**
+
+| Layer | Asks `sees()` for | Gives solids |
+|---|---|---|
+| terrain | each patch it would draw, `sizeFt: 0` | no, its heights are read |
+| settlements | each block of a big town, or a small town whole | one a terrace or block, from the ground to the lowest eaves, plus town walls and keeps |
+| vegetation | each stand | never, since you can see through trees |
+| landmarks | each model | its solid core, if it is big |
+
+**Three promises keep it right.** Break one and things vanish that should show:
+
+1. A solid is never wider or taller than what is drawn, and has no gap to see through. Take it away while its town is drawn thinned out or enlarged.
+2. Ground drawn far off is no more than about 3 pixels (a slope of 0.004) lower than `elevFt()`.
+3. `onRefine` fires whenever `elevFt()` changes, also when it gets coarser.
+
+**What an area's data must carry.** Nothing new in the tiles. A town plan needs its blocks: which houses belong to each, the lowest and highest ground, the tallest part, and the runs of wall with no gap. The layer can work these out when it lays the town out.
+
+**Checking it.** `?cull=off` in the address turns the hiding off: the picture must not change. `__map.stats.culling` has what was asked, off screen and hidden.
+
+## Why three.js and WebGL 2
+
+Tested on 31 December 2026, when Alexandra asked if three.js would last. The stress scenes and results are in the project's files under `engine-stress/`.
+
+- The world's size doesn't matter to the engine, because tiles and instancing are ours. What costs is how much is in view, which culling and level of detail decide.
+- Hiding what is behind things is ours to write in any engine. three.js on WebGPU and Babylon.js offer hardware occlusion queries, whose answers come a frame or more late, so things pop in.
+- WebGPU can choose what to draw on the graphics card, which helps past some hundreds of thousands of objects in view. It isn't on every phone, and three.js's WebGPU renderer doesn't run our GLSL: every style, terrain and water shader would have to be rewritten.
+- To keep a later switch cheap: GLSL only in style packs and in shaders built by `styledMaterial()` or a layer's own material file, no direct WebGL calls in layers, and culling through `ctx.culling` alone.
+- Look again if a place needs more than about 100,000 instances in view on a computer after culling, or if script time for culling passes 4 ms on a phone.
 
 ## Shaders
 

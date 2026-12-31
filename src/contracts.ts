@@ -123,6 +123,28 @@ export interface Terrain {
   /** Fires when ground under an area sharpens, so props can re-seat. */
   onRefine(cb: (minX: number, minY: number, maxX: number, maxY: number) => void): () => void;
 }
+/** Things that stand together and are drawn or skipped together: a tile of ground, a city block, a stand
+ *  of trees, one landmark. */
+export interface Group {
+  pos: XY;
+  radiusMiles: number;                  // holds the foot of every member
+  groundFt: readonly [low: number, high: number]; // ground under it, before exaggeration
+  sizeFt: number;                       // the largest member, tall or wide, before propScale. 0 for ground
+}
+/** An upright box with nothing to see through, from the ground to its top: a terrace, a wall, a keep. */
+export interface Solid {
+  pos: XY;
+  widthFt: number; depthFt: number;     // along x and z before turning. Never wider than what is drawn
+  turn: number;                         // radians, as in three's rotation.y
+  groundFt: number;                     // lowest ground under it
+  heightFt: number;                     // its lowest solid top above that, such as the eaves, before propScale
+}
+export interface Culling {
+  /** False if the camera cannot see any of it: off screen, or behind hills or solids. Ask every frame. */
+  sees(g: Group): boolean;
+  /** Give one place's solids in one call. Returns a function that takes them away. */
+  addSolids(solids: readonly Solid[]): () => void;
+}
 export interface Flight {
   readonly pos: XY;
   /** Camera height above sea level in scene units, so ground at exaggeration e sits at elevFt / 6000 * e. */
@@ -146,7 +168,7 @@ export interface Bus {
 }
 export interface Ctx {
   renderer: WebGLRenderer; scene: Scene; camera: Camera; ui: HTMLElement;
-  world: World; space: Space; terrain: Terrain; flight: Flight; style: StylePack;
+  world: World; space: Space; terrain: Terrain; culling: Culling; flight: Flight; style: StylePack;
   quality: Quality; bus: Bus;
   /** URL of a file in the loaded world's folder, e.g. asset('tiles/0/0_0.abc.png'). */
   asset(path: string): string;

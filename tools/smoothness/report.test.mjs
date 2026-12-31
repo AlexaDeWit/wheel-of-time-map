@@ -1,0 +1,34 @@
+import { describe, expect, it } from 'vitest';
+import flights from './flights.json';
+import { compare, poseAt, summarise } from './report.mjs';
+
+const frame = (o = {}) => ({ ms: 4, between: 2, heapMB: 50, parts: { terrain: 1, render: 2 }, culling: { hidden: 3 }, drawCalls: 40, triangles: 9000, bufferKB: 20, textureKB: 0, shaders: 0, buffers: 0, fetches: 0, ...o });
+const calm = () => Array.from({ length: 200 }, () => frame());
+const causesOf = (o, at = 100) => { const frames = calm(); frames[at] = frame(o); return summarise({ frames, long: [] }, 200).worst[0].causes.join('; '); };
+
+describe('the smoothness report', () => {
+  it('finds nothing late in a calm flight', () => expect(summarise({ frames: calm(), long: [] }, 200).lateFrames).toBe(0));
+  it.each([
+    [{ ms: 60, shaders: 2 }, '2 shaders made'],
+    [{ ms: 40, textureKB: 900 }, '900 KB of textures uploaded'],
+    [{ ms: 40, bufferKB: 5000 }, '5000 KB of geometry uploaded'],
+    [{ ms: 30, heapMB: 20 }, 'memory clean-up of 30 MB'],
+    [{ ms: 45, parts: { terrain: 41, render: 2 } }, 'terrain took 41 ms'],
+    [{ between: 80 }, '80 ms between frames'],
+  ])('names the cause of %o', (o, cause) => expect(causesOf(o)).toContain(cause));
+
+  it('compares counts as they are, and times after allowing for the machine', () => {
+    const run = (o, machineMs = 10) => ({ machineMs, flights: { a: { ...summarise({ frames: calm(), long: [] }, 200), ...o } } });
+    expect(compare(run({}), run({}))).toEqual([]);
+    expect(compare(run({}), run({ most: { drawCalls: 90, triangles: 9000, uploadKB: 20 } }))).toEqual(['a: most draw calls 40 -> 90']);
+    const slow = { ms: { p50: 8, p95: 8, p99: 12, worst: 12 } };
+    expect(compare(run({}), run(slow))).toHaveLength(1);
+    expect(compare(run({}), run(slow, 30))).toEqual([]);
+  });
+
+  it.each(flights)('flight $id starts and ends on its keys and stays above ground', ({ keys }) => {
+    expect(poseAt(keys, 0)).toEqual(keys[0].map((v) => expect.closeTo(v, 3)));
+    expect(poseAt(keys, 1)).toEqual(keys.at(-1).map((v) => expect.closeTo(v, 2)));
+    for (let t = 0; t <= 1; t += 0.01) expect(poseAt(keys, t)[2]).toBeGreaterThan(0);
+  });
+});
