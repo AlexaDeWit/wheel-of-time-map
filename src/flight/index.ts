@@ -1,86 +1,78 @@
-// STUB, owned by the Flight piece. Drag to look, wheel to climb or drop, WASD or arrows to move.
+// Moves the camera. rig.ts holds how it moves, gestures.ts and steering.ts what people do with their hands.
+import { PerspectiveCamera } from 'three';
 import type { Ctx, Flight, ServiceLayer, XY } from '../contracts';
+import { Controls } from './controls';
+import { Gestures } from './gestures';
+import { Rig, type TripOptions } from './rig';
+import { dropKeys, listenForKeys, readSteering } from './steering';
+import { RAD } from './view';
 
-const RAD = Math.PI / 180;
-const CLEARANCE = 0.05;
-const keys = new Set<string>();
+/** With `look`, the trip ends with the place in the middle of the screen, not straight below. */
+export interface FlightService extends Flight { flyTo(p: XY, opts?: TripOptions): Promise<void> }
+
 const off = new AbortController();
 let ctx: Ctx;
-let pitch = 0;
-let trip: { from: XY; dx: number; dy: number; alt0: number; alt1: number; t: number; seconds: number; done: () => void } | null = null;
+let rig: Rig | undefined;
+let controls: Controls;
+let gestures: Gestures;
+let enabled = true;
+let northward = false;
 
-const state = { pos: [0, 0] as XY, altitudeMiles: 10, headingDeg: 0, enabled: true };
-/** Shortest way round the world from a to b. */
-const lapDelta = (a: number, b: number) => {
-  const lap = ctx.world.meta.xMax - ctx.world.meta.xMin, d = b - a;
-  return d - Math.round(d / lap) * lap;
-};
-
-const service: Flight = {
-  get pos() { return state.pos; },
-  get altitudeMiles() { return state.altitudeMiles; },
-  get headingDeg() { return state.headingDeg; },
-  get enabled() { return state.enabled; },
-  set enabled(on) { state.enabled = on; if (!on) keys.clear(); },
-  flyTo(p, { altitudeMiles = state.altitudeMiles, seconds = 2 } = {}) {
-    trip?.done();
-    return new Promise((done) => {
-      trip = { from: state.pos, dx: lapDelta(state.pos[0], p[0]), dy: p[1] - state.pos[1], alt0: state.altitudeMiles, alt1: altitudeMiles, t: 0, seconds, done };
-    });
+const service: FlightService = {
+  get pos() { return rig?.pos ?? [0, 0]; },
+  get altitudeMiles() { return rig?.y ?? 10; },
+  get headingDeg() { return rig?.heading ?? 0; },
+  get enabled() { return enabled; },
+  set enabled(on) {
+    enabled = on;
+    if (!rig) return;
+    gestures.enabled = controls.enabled = on;
+    if (!on) dropKeys();
   },
+  flyTo(p, opts) { northward = false; return rig?.flyTo(p, opts) ?? Promise.resolve(); },
 };
 
-const flight: ServiceLayer<Flight> = {
+const flight: ServiceLayer<FlightService> = {
   name: 'flight', service,
   init(c) {
     ctx = c;
-    const { start } = c.world.meta;
-    Object.assign(state, { pos: start.pos, altitudeMiles: start.altitudeMiles, headingDeg: start.headingDeg });
-    pitch = start.pitchDeg;
+    const { signal } = off, mine = new Rig(c.world.meta, (p) => ctx.terrain.elevFt(p));
+    rig = mine;
     c.camera.rotation.order = 'YXZ';
-    const el = c.renderer.domElement, { signal } = off;
-    el.addEventListener('pointerdown', (e) => el.setPointerCapture(e.pointerId), { signal });
-    el.addEventListener('pointermove', (e) => {
-      if (!e.buttons || !state.enabled) return;
-      state.headingDeg = (state.headingDeg - e.movementX * 0.15 + 360) % 360;
-      pitch = Math.min(89, Math.max(-89, pitch + e.movementY * 0.15));
-    }, { signal });
-    el.addEventListener('wheel', (e) => {
-      e.preventDefault();
-      if (state.enabled) state.altitudeMiles *= Math.exp(e.deltaY * 0.001);
-    }, { signal, passive: false });
-    addEventListener('keydown', (e) => {
-      if (state.enabled && !(e.target instanceof HTMLInputElement)) keys.add(e.code);
-    }, { signal });
-    addEventListener('keyup', (e) => keys.delete(e.code), { signal });
-    addEventListener('blur', () => keys.clear(), { signal });
+    const still = matchMedia('(prefers-reduced-motion: reduce)');
+    mine.calm = still.matches;
+    still.addEventListener('change', () => { mine.calm = still.matches; }, { signal });
+    const touched = () => { northward = false; controls.dismissHint(); };
+    const faceNorth = () => { northward = true; };
+    controls = new Controls(c.ui, touched, faceNorth);
+    gestures = new Gestures(c.renderer.domElement, mine, touched, signal);
+    listenForKeys(() => enabled, touched, faceNorth, signal);
+    addEventListener('blur', () => controls.drop(), { signal });
+    service.enabled = enabled;
   },
   update({ dt }) {
-    const { space, terrain, camera, world: { meta } } = ctx;
-    const axis = (plus: string[], minus: string[]) => Number(plus.some((k) => keys.has(k))) - Number(minus.some((k) => keys.has(k)));
-    const ahead = axis(['KeyW', 'ArrowUp'], ['KeyS', 'ArrowDown']), side = axis(['KeyD', 'ArrowRight'], ['KeyA', 'ArrowLeft']);
-    let [x, y] = state.pos;
-    if (trip) {
-      trip.t = Math.min(1, trip.t + dt / Math.max(trip.seconds, 1e-3));
-      const e = trip.t * trip.t * (3 - 2 * trip.t);
-      x = trip.from[0] + trip.dx * e;
-      y = trip.from[1] + trip.dy * e;
-      state.altitudeMiles = trip.alt0 * (trip.alt1 / trip.alt0) ** e;
-      if (trip.t === 1) { trip.done(); trip = null; }
-    } else if (ahead || side) {
-      const step = dt * Math.max(0.3, state.altitudeMiles * 0.8), h = state.headingDeg * RAD;
-      x += (Math.sin(h) * ahead + Math.cos(h) * side) * step;
-      y += (Math.cos(h) * ahead - Math.sin(h) * side) * step;
+    if (!rig) return;
+    const { camera, space } = ctx;
+    if (camera instanceof PerspectiveCamera) {
+      rig.lens.tanV = Math.tan((camera.fov / 2) * RAD);
+      rig.lens.aspect = camera.aspect;
     }
-    const lap = meta.xMax - meta.xMin;
-    x -= Math.floor((x - meta.xMin) / lap) * lap;
-    state.pos = [x, Math.min(meta.yMax, Math.max(meta.yMin, y))];
-    const at = space.toScene(state.pos, Math.max(0, terrain.elevFt(state.pos)));
-    state.altitudeMiles = Math.min(9000, Math.max(at.y + CLEARANCE, state.altitudeMiles));
-    camera.position.set(at.x, state.altitudeMiles, at.z);
-    camera.rotation.set(pitch * RAD, -state.headingDeg * RAD, 0);
+    const steer = readSteering(controls.touch);
+    if (!enabled) steer.ahead = steer.side = steer.turn = steer.climb = steer.nod = 0;
+    gestures.frame(dt, Boolean(steer.ahead || steer.side || steer.turn || steer.climb));
+    rig.step(dt, steer);
+    if (steer.turn) northward = false;
+    if (northward) {
+      const left = ((rig.heading + 180) % 360) - 180, turn = rig.calm || Math.abs(left) < 0.2 ? left : left * (1 - Math.exp(-dt / 0.16));
+      if (rig.pitch < -8) rig.orbit(-turn, 0); else rig.look(-turn, 0);
+      if (turn === left) northward = false;
+    }
+    const at = space.toScene(rig.pos);
+    camera.position.set(at.x, rig.y, at.z);
+    camera.rotation.set(rig.pitch * RAD, -rig.heading * RAD, rig.roll * RAD);
+    controls.update(rig.heading);
   },
   restyle() {},
-  dispose() { off.abort(); },
+  dispose() { off.abort(); controls.dispose(); },
 };
 export default flight;
