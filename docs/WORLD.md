@@ -1,19 +1,19 @@
 # From `world/` to the map
 
-`npm run bake` turns `world/` into `public/world/`: height tiles and `world.json`. The result isn't in git. The same input always gives the same files, so bake it again instead of copying it about.
+`npm run bake` turns `world/` into `public/world/`: height tiles and `world.json`. It ends by checking the result and fails if anything is wrong. The result isn't in git. The same input always gives the same files, so bake it again instead of copying it about.
 
 | Command | Does |
 |---|---|
 | `npm run bake -- --max-zoom 2` | A coarse world in under a minute |
 | `python3 tools/bake/preview.py out/p.png --box X0 Y0 X1 Y1 --names` | A shaded picture of any box, without baking |
-| `python3 tools/check/world.py` | Checks what is baked |
+| `python3 tools/check/world.py` | Checks what is baked, again |
 | `python3 tools/check/world.py --against OLD/world.json --target ID` | Also checks that no place outside that area or place moved |
 
 `npm run check` bakes the two coarsest levels and checks them.
 
 ## Input
 
-`world/skeleton/` holds `geometry.json`, `places.json`, `lines.json`, `regions.json` and `meta.json`. An area adds `world/areas/<id>/area.json` (an `Area`) and any of the first four. A spot adds `spots/<place-id>/spot.json` (a `Spot`) and `geometry.json`. Places, lines and regions have the shapes in `src/contracts.ts`; the bake fills in heights.
+`world/skeleton/` holds `geometry.json`, `places.json`, `lines.json`, `regions.json` and `meta.json`. An area adds `world/areas/<id>/area.json` (an `Area`) and any of the first four. A spot adds `spots/<place-id>/spot.json` (a `Spot`) and `geometry.json`, which can't hold rivers or lakes yet. Places, lines and regions have the shapes in `src/contracts.ts`; the bake fills in heights.
 
 `geometry.json` is `{"format": 1, "features": [...]}`. Each feature has `id` and `kind`:
 

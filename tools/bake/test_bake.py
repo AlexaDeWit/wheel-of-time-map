@@ -78,7 +78,9 @@ class Baked(unittest.TestCase):
         for line in self.base.river_lines.values():
             self.assertTrue((np.diff(line[:, 3]) <= 0).all())
         brook, river = self.base.river_lines["ex-brook"], self.base.river_lines["ex-river"]
-        self.assertLess(np.hypot(*(river[:, :2] - brook[-1, :2]).T).min(), 0.1)
+        gap = np.hypot(*(river[:, :2] - brook[-1, :2]).T)
+        self.assertLess(gap.min(), 0.1)
+        self.assertAlmostEqual(river[gap.argmin(), 3], brook[-1, 3], delta=1)
         for x, y, _, bed in river[50:-20:40]:
             self.assertLess(abs(self.height(x, y) - bed), 40)
 
@@ -99,6 +101,7 @@ class Baked(unittest.TestCase):
         data = json.loads(json.dumps(self.data))
         change(data)
         tiles, found = check.Tiles(self.out, data["meta"]["tiles"]), []
+        check.check_cover(data, tiles, found.append)
         check.check_records(data, tiles, found.append)
         check.check_rivers(data, tiles, found.append)
         check.check_against(data, self.data, "ex-town", found.append)
@@ -109,6 +112,9 @@ class Baked(unittest.TestCase):
         for change, words in (
             (lambda d: d["lines"][river]["points"][3].__setitem__(2, 99999), "climbs"),
             (lambda d: d["lines"][river].__setitem__("points", d["lines"][river]["points"][:4]), "ends on dry land"),
+            (lambda d: d["lines"][river]["points"].__delitem__(slice(-30, None)), "ends on dry land"),
+            (lambda d: [p.__setitem__(2, p[2] + 200) for ln in d["lines"] if ln["id"] == "ex-brook" for p in ln["points"]], "ft above its water"),
+            (lambda d: d["meta"]["tiles"].pop("2/0/0"), "2/0/0 is missing"),
             (lambda d: d["places"][0].__setitem__("elevFt", -5), "under water"),
             (lambda d: d["places"][0].__setitem__("src", []), "names no source"),
             (lambda d: d["places"][0]["fills"].append({"what": "a", "why": "b", "basis": "history", "src": []}), "no source"),

@@ -275,6 +275,8 @@ class Field:
         pad = np.concatenate([np.full(n // 2, bed[0]), bed, np.full(n // 2, bed[-1])])
         bed = np.minimum(np.convolve(pad, np.ones(n) / n, "valid"), bed)
         bed = np.maximum(bed, end + 0.12 * (run[-1] - run))  # never quite flat
+        left = run[-1] - run
+        bed = np.minimum(bed, end + 3 * left + 0.04 * left ** 2)  # down to exactly the water it joins
         if top is not None:
             bed = np.minimum(bed, top - (top - end) * run / run[-1] * 0.5)
             bed[0] = top
@@ -449,6 +451,7 @@ class Field:
                 bank = level + 8 + (25 + bulk[idx] / 14) * np.maximum(-d, 0) ** 1.15
                 h[idx] = np.where(d > 0, level, np.clip(h[idx], level + 5 * smooth(-d), bank))
                 lake[idx[d > 0]] = True
+        carved = np.zeros(len(x), bool)
         for _, track in self.rivers:
             q = track.query(x, y)
             if q is None:
@@ -460,7 +463,10 @@ class Field:
             off = np.maximum(d - floor, 0)
             side = (22 + bulk[idx] / 11) * off ** 1.25
             cut = np.minimum(h[idx], bed + 6 + side)
-            cut = blend(bed - 8, cut, smooth(off / max(0.25, 0.75 * step)))
+            bank = smooth(off / max(0.25, 0.75 * step))
+            cut = blend(bed - 8, cut, bank)
+            cut = np.where(carved[idx], np.minimum(cut, h[idx]), cut)  # a side river never dams the main one
+            carved[idx] |= bank < 1
             dry = land[idx] & ~lake[idx]
             h[idx] = np.where(dry, np.maximum(cut, 1), h[idx])
         biome, trees = self._cover(x, y, step, h, bulk, s, lake, weights)

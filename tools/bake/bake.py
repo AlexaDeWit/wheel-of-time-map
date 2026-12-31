@@ -1,6 +1,8 @@
 """Turns world/ into the files the map loads. See docs/WORLD.md.
 
     python3 tools/bake/bake.py [--world world] [--out public/world] [--max-zoom N] [--jobs N]
+
+Ends by checking the result with tools/check/world.py, and fails if anything is wrong.
 """
 import argparse
 import hashlib
@@ -41,13 +43,18 @@ def load_world(root):
     for key in ("places", "lines", "regions"):
         w[key] = read(skeleton / f"{key}.json", [])
     w["features"] += read(skeleton / "geometry.json", {})["features"]
+    # Names and sources of rivers, which geometry.json leaves to the research records.
+    w["records"] = {f["id"]: f for f in read(skeleton / "merged.json", {"features": []})["features"]}
     for folder in sorted(p.parent for p in (root / "areas").glob("*/area.json")):
         w["areas"].append(read(folder / "area.json", None))
         w["features"] += read(folder / "geometry.json", {}).get("features", [])
         for key in ("places", "lines", "regions"):
             w[key] += read(folder / f"{key}.json", [])
         for spot in sorted(p.parent for p in (folder / "spots").glob("*/spot.json")):
-            w["spots"].append((read(spot / "spot.json", None), read(spot / "geometry.json", {}).get("features", [])))
+            extra = read(spot / "geometry.json", {}).get("features", [])
+            if any(f["kind"] in ("river", "lake") for f in extra):
+                raise SystemExit(f"{spot}: water in a spot would be carved but not drawn. Put it in the area.")
+            w["spots"].append((read(spot / "spot.json", None), extra))
     if w["meta"].get("areas"):  # an area's own file wins over the skeleton's line for it
         own = {a["id"]: a for a in w["areas"]}
         first = [own.pop(a["id"], a) for a in w["meta"]["areas"]]
@@ -187,8 +194,10 @@ def world_json(w, base, world, meta, tiles):
     for i, pts in base.river_lines.items():
         pts = pts[:, [0, 1, 3, 2]].copy()  # every point, so that the water drawn lies in the bed carved
         pts[:, 2] = np.minimum.accumulate(np.round(pts[:, 2], 1))
-        f = {**rivers[i], **known.get(i, {})}
-        lines.append({"id": i, "name": f.get("name", i), "type": "river", "importance": f.get("importance", 3),
+        record = {k: v for k, v in w["records"].get(i, {}).items() if k in ("name", "importance", "confidence", "src", "stated", "look")}
+        f = {"name": w["records"].get(rivers[i].get("part_of"), {}).get("name", i.replace("-", " ").title()),
+             "importance": 5, **rivers[i], **record, **known.get(i, {})}
+        lines.append({"id": i, "name": f["name"], "type": "river", "importance": f["importance"],
                       "confidence": f.get("confidence", "low"), **sourced(f),
                       "points": [[*rounded(p[:2]), round(float(p[2]), 1), round(float(p[3]), 3)] for p in pts]})
     for f, ring in zip([f for f in w["features"] if f["kind"] == "land"], base.all_coasts):
@@ -259,8 +268,13 @@ def main(argv=None):
             p.unlink()
     for i, miles in base.drowned:
         print(f"Warning: {i} lies {miles} miles out to sea and got an islet")
-    print(f"{len(tiles)} tiles, {size / 1e6:.1f} MB; world.json {len(text) / 1e6:.1f} MB; {time.time() - t0:.0f} s")
+    print(f"Baked {len(tiles)} tiles, {size / 1e6:.1f} MB; world.json {len(text) / 1e6:.1f} MB; {time.time() - t0:.0f} s")
+
+
+    return _out
 
 
 if __name__ == "__main__":
-    main()
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "check"))
+    import world as checker
+    sys.exit(checker.report(*checker.check(main())))

@@ -15,7 +15,7 @@ from PIL import Image
 
 N = 259
 ROOT = 8192
-LAKE = 2
+LAKE, ICE = 2, 19
 TILE_LIMIT = 170_000
 TOTAL_LIMIT = 150_000_000
 FIRST_VIEW_LIMIT = 8_000_000
@@ -90,6 +90,24 @@ def check_tiles(tiles, say):
     return total
 
 
+def check_cover(world, tiles, say):
+    """No holes: every tile of z0 to z3, and z4 wherever there is land other than ice."""
+    meta = world["meta"]
+    for key, t in tiles.data.items():
+        z, tx, ty = map(int, key.split("/"))
+        if isinstance(t, str) or z >= min(4, meta["maxZoom"]):
+            continue
+        half = ROOT / 2 ** (z + 1)
+        dry = ((t[0] > 0) & (t[1][..., 0] != ICE))[1:258, 1:258]
+        for k in range(4):
+            cx, cy = 2 * tx + (k & 1), 2 * ty + (k >> 1)
+            if (cx + 1) * half <= meta["xMin"] or cx * half >= meta["xMax"] or (cy + 1) * half <= meta["yMin"] or cy * half >= meta["yMax"]:
+                continue
+            quarter = dry[slice(128, 257) if k < 2 else slice(0, 129), slice(128, 257) if k & 1 else slice(0, 129)]
+            if (z < 3 or quarter.any()) and f"{z + 1}/{cx}/{cy}" not in tiles.names:
+                say(f"tile {z + 1}/{cx}/{cy} is missing")
+
+
 def check_records(world, tiles, say):
     meta, areas = world["meta"], {a["id"] for a in world["meta"]["areas"]}
     for group in ("places", "lines", "regions"):
@@ -135,11 +153,17 @@ def check_rivers(world, tiles, say):
             say(f"river {i} climbs {up[k]:.0f} ft near {p[k][:2].round().tolist()}")
         x, y = (p[-1, 0] - world["meta"]["xMin"]) % lap + world["meta"]["xMin"], p[-1, 1]
         found = tiles.at(x, y)
-        joins = any(np.min(np.hypot((q[:, 0] - p[-1, 0] + lap / 2) % lap - lap / 2, q[:, 1] - y)) < 25 for j, q in rivers.items() if j != i)
+        end, joins = p[-1, 2], False
+        for j, q in rivers.items():
+            gap = np.hypot((q[:, 0] - p[-1, 0] + lap / 2) % lap - lap / 2, q[:, 1] - y)
+            if j != i and gap.min() < 1:
+                joins = True
+                if abs(q[gap.argmin(), 2] - end) > 5:
+                    say(f"river {i} meets {j} {end - q[gap.argmin(), 2]:.0f} ft above its water")
         # Within a few samples of the sea counts, since the last mile may fall between samples.
         reach = ROOT / 2 ** int(found[0].split("/")[0]) / 256 * 2 if found else 0
         spots = [tiles.at(x + dx * reach, y + dy * reach) for dx in (-1, 0, 1) for dy in (-1, 0, 1)]
-        water = any(s and (s[1] <= 0 or s[2] == LAKE) for s in spots)
+        water = any(s and (s[1] <= 0 and end <= 1 or s[2] == LAKE) for s in spots)
         if not joins and not water:
             say(f"river {i} ends on dry land at {p[-1][:2].round().tolist()}, {p[-1][2]:.0f} ft up")
 
@@ -163,11 +187,21 @@ def check(folder, against=None, target=None):
     problems = []
     tiles = Tiles(folder, world["meta"]["tiles"])
     total = check_tiles(tiles, problems.append)
+    check_cover(world, tiles, problems.append)
     check_records(world, tiles, problems.append)
     check_rivers(world, tiles, problems.append)
     if against:
         check_against(world, json.loads(Path(against).read_text()), target, problems.append)
     return problems, f"{len(tiles.names)} tiles, {total / 1e6:.1f} MB, {len(world['places'])} places, {len(world['lines'])} lines"
+
+
+def report(found, summary):
+    for f in found[:60]:
+        print("  " + f)
+    if len(found) > 60:
+        print(f"  and {len(found) - 60} more")
+    print(f"{summary}: {len(found) or 'no'} problems")
+    return 1 if found else 0
 
 
 if __name__ == "__main__":
@@ -176,10 +210,4 @@ if __name__ == "__main__":
     ap.add_argument("--against")
     ap.add_argument("--target")
     a = ap.parse_args()
-    found, summary = check(a.folder, a.against, a.target)
-    for f in found[:60]:
-        print("  " + f)
-    if len(found) > 60:
-        print(f"  and {len(found) - 60} more")
-    print(f"{summary}: {len(found) or 'no'} problems")
-    sys.exit(1 if found else 0)
+    sys.exit(report(*check(a.folder, a.against, a.target)))
