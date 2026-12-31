@@ -28,6 +28,18 @@ export function packTiles(tiles, read) {
   return { tiles: out, files };
 }
 
+/** Numbers the "what's new" notes. A note that the live map already shows keeps its release; any other is new now.
+ *  So whoever writes a note needn't know which release it will ship in. `live` is the live world.json, or null. */
+export function numberNotes(meta, live, release) {
+  const shown = new Map();
+  const each = (m, cb) => {
+    for (const a of m.areas) for (const n of a.improved) cb(`area ${a.id} ${n.note}`, n);
+    for (const s of m.spots) for (const n of s.improved) cb(`spot ${s.placeId} ${n.note}`, n);
+  };
+  if (live) each(live.meta, (key, n) => shown.set(key, n.release));
+  each(meta, (key, n) => { n.release = shown.get(key) ?? release; });
+}
+
 /** Only these may be on the public site. Images are baked tiles, or files that a style pack imports. */
 const ALLOWED = [/^index\.html$/, /^licenses\.txt$/, /^assets\/[^/]+\.(js|css|png|svg|woff2)$/, /^world\/world\.json$/, /^world\/packs\/[^/]+\.png$/];
 /** Traces of the private repository, the project or a person. */
