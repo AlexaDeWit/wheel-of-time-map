@@ -5,8 +5,8 @@ const idOf = (path: string) => path.split('/').at(-2)!;
 
 const textured = new Set<StylePack>(); // packs whose textures are already loaded
 
-/** The pack shown when the address doesn't name one. The style piece changes this line. */
-export const DEFAULT_STYLE = 'neutral';
+/** The pack shown when the address doesn't name one. */
+export const DEFAULT_STYLE = 'woven';
 export const styleIds = Object.keys(packs).map(idOf);
 
 /** An unknown id gives the default pack. */

@@ -33,7 +33,7 @@ Layers start at the same time, so `ctx.terrain.elevFt()` can return 0 or a coars
 - `meta.xMin` to `meta.xMax` is one lap. Coarse tiles reach past the seam and repeat the far side, so clip them there. Give `toScene()` the middle of the part that is left, not of the whole tile, or it may land on the far side. A line that crosses the seam may jump by a lap between points.
 - A Lake sample's height is its water surface.
 - A landmark model fills a circle `sizeFt` across at its place. The settlements layer draws the town outside that circle and leaves the inside clear.
-- `scatter` and `draped` in `src/core` only serve the stubs. Delete each when nothing uses it.
+- `scatter` in `src/core` only serves the stubs. Delete it when nothing uses it.
 
 ## The ground
 
@@ -60,6 +60,12 @@ The flight fails above 150 draw calls or 500,000 triangles in total on `low`. Ro
 
 Build them with `styledMaterial()`. It joins the shared uniforms, the `Surface` struct and the pack's chunks. Write linear colour to `gl_FragColor`: tone mapping and colour space are added after it. `worldAt()` is for patterns only: it runs on across the seam, so it isn't a position. To restyle, make a new material and dispose the old one.
 
+## Water and roads in a style
+
+- `styleWater()` gets `s.shore` in **miles**, not samples: 0 at the shore, negative outwards. On a river it is the distance in from the nearer bank.
+- `flow` is 0 on seas and lakes. On a river it is 1 plus the miles downstream from the source, so `(flow, s.shore)` are coordinates that follow the current.
+- Roads call `styleTerrain()` with `s.baseColor` set to `roads.color` and biome `Beach`. `roads.dash` is in CSS pixels.
+
 ## Style packs
 
 A folder in `src/styles`. `npm test` checks it is complete. `DEFAULT_STYLE` is in `src/core/styles.ts`.
@@ -68,6 +74,16 @@ A folder in `src/styles`. `npm test` checks it is complete. `DEFAULT_STYLE` is i
 - CSS properties every pack sets: `--ui-bg`, `--ui-text`, `--ui-muted`, `--ui-accent`, `--ui-border`, `--ui-font`, `--label-text`, `--label-halo`. `--label-font` comes from `labelFont`.
 - `stylePost` can also read `uniform vec2 uResolution` and `uniform vec2 uNearFar`.
 - Outside the packs, `src/` has no colour values.
+- Two optional extras the sky layer looks for. `uniforms.uWheelDir` is a `Vector3` it points at the Wheel, which hangs over Dragonmount. `glsl.smoke` is `vec4 styleSmoke(vec2 q, float age, float seed)`: one puff, q from -1 to 1, age 0 to 1, alpha 0 or 1.
+- Smoke rises from every visible `Object3D` named `smoke-vent`. Its world scale is the vent's true radius. The plume is stretched by `space.exaggeration`, like the mountain under it, so vents belong on landmarks that are ground and don't grow with `propScale`.
+
+### Woven
+
+- Threads are anchored to the ground and double in size with distance, so they stay a few pixels wide. `wvAt()` gives a value at the middle of a thread: use it for anything that varies, so each thread keeps one colour.
+- It paints from `biomeA`, `biomeB` and `biomeMix`, not `baseColor`. `Beach` is the exception: it takes `baseColor`, so a road shader should pass `Beach` with its own colour there.
+- Call `styleTerrain` and `styleWater` outside any branch: they use screen derivatives.
+- Colours are mixed as they look on screen. `wvLin()` turns them linear at the end.
+- `Surface.world` repeats every 1,024 miles, so noise needs a period that divides it.
 
 ## Landmarks
 

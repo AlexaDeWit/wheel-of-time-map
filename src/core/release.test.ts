@@ -1,9 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 // @ts-expect-error plain JavaScript tool
-import { compareServed, MAX_FILES, packTiles, planPublish } from '../../tools/release/stage.mjs';
+import { findPrivate, packTiles } from '../../tools/release/stage.mjs';
 import { fetchTile, parseTileKey, tileSource } from './tiles';
-
-const f = (sha256: string, size = 10) => ({ sha256, size });
 
 describe('packs', () => {
   it('gives every tile back through tileSource and fetchTile, one request for siblings', async () => {
@@ -24,23 +22,16 @@ describe('packs', () => {
   });
 });
 
-describe('publishing', () => {
-  it('sends only changes, the world last, and removes what is gone', () => {
-    const live = { 'index.html': f('1'), 'a.js': f('1'), 'old.js': f('1'), 'world/world.json': f('1') };
-    const next = { 'index.html': f('2'), 'a.js': f('1'), 'z.js': f('1'), 'world/world.json': f('2') };
-    expect(planPublish(live, next)).toEqual({ calls: [['z.js', 'index.html', 'world/world.json']], remove: ['old.js'] });
+describe('the public site', () => {
+  const world = (look: string) => ({ 'world/world.json': Buffer.from(JSON.stringify({ places: [{ look }] })) });
+  it('lets the map through', () => {
+    const text = 'White walls. Called "the City of a Thousand Lamps" by some. The Queen\'s men, the soldiers\' boots, and Perrin\'s and Mat\'s farms all stand close by here for a while.';
+    expect(findPrivate({ ...world(text), 'index.html': Buffer.from('<p>'), 'assets/a-1.js': Buffer.from('1'), 'world/packs/0.ab.png': Buffer.from('x') })).toEqual([]);
   });
-  it('splits a big first release, with the page in the first call and the world in the last', () => {
-    const next: Record<string, unknown> = { 'index.html': f('1'), 'world/world.json': f('1') };
-    for (let i = 0; i < 600; i++) next[`t${i}`] = f('1');
-    const { calls } = planPublish({}, next);
-    expect(calls.length).toBe(3);
-    expect(calls[0]).toContain('index.html');
-    expect(calls.at(-1).at(-1)).toBe('world/world.json');
-    expect(Math.max(...calls.map((c: string[]) => c.length))).toBeLessThanOrEqual(MAX_FILES + 1);
-    expect(new Set(calls.flat()).size).toBe(602);
-  });
-  it('notices a live map that differs', () => {
-    expect(compareServed({ a: '1', c: '3' }, { a: f('2'), b: f('2') })).toEqual(['different: a', 'missing: b', 'left over: c']);
+  it('stops book text, private traces and stray files', () => {
+    const long = `it's ${'word '.repeat(11)}end`;
+    for (const q of [`"${long}"`, `“${long}”`, `“${long}`, `‘it’s ${long}’`, `'${long}'`]) expect(findPrivate(world(`It says ${q}`)), q).not.toEqual([]);
+    expect(findPrivate({ 'assets/a.js': Buffer.from('see https://claude.ai/code/x and /home/me') })).toHaveLength(2);
+    expect(findPrivate({ 'docs/notes.md': Buffer.from(''), 'assets/a.js.map': Buffer.from(''), 'cover.jpg': Buffer.from('') })).toHaveLength(3);
   });
 });
