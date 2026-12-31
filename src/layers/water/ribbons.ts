@@ -9,14 +9,14 @@ import { Course, eyeOf, type Node } from './course';
 const POINTS = { low: 8_000, mid: 16_000, high: 24_000 };
 /** Length of a piece as a share of its distance. */
 const DETAIL = { low: 0.02, mid: 0.015, high: 0.012 };
-/** How far off a line can be seen, by importance 1 to 5, in miles. */
-const REACH = [0, 60_000, 6_000, 2_600, 900, 320];
 
 export interface RibbonLook {
   chunk: 'water' | 'terrain';
   uniforms: Record<string, IUniform>;
   /** Pixels across at the least, by importance 1 to 5 with [0] unused. CSS pixels. */
   minPixels: number[];
+  /** How far off a line can be seen, in miles, by importance as above. */
+  reach: number[];
   head: string;
   /** Fills `Surface s` past the basics and sets `vec4 c`. Has vAcross, vHalf (miles), vAlong, vLeft, vNormal. */
   shade: string;
@@ -107,9 +107,11 @@ export class Ribbons {
       },
     });
     this.minPixels = look.minPixels;
+    this.reach = look.reach;
     this.last.x = Infinity;
   }
   private minPixels: number[] = [];
+  private reach: number[] = [];
 
   update(f: Frame) {
     const { ctx, last } = this;
@@ -143,7 +145,7 @@ export class Ribbons {
     for (let tries = 0; tries < 12; tries++, this.coarser *= 1.4) {
       n = k = 0;
       for (const c of this.courses) {
-        const reach = REACH[c.importance], half = this.minPixels[c.importance] / 2 * this.scale.value;
+        const reach = this.reach[c.importance], half = this.minPixels[c.importance] / 2 * this.scale.value;
         let shift = 0;
         c.walk(eye, DETAIL[quality.tier] * this.coarser, Math.min(reach, far), (p: Node, starts) => {
           if (n >= limit) { n++; return; }
