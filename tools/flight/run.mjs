@@ -41,10 +41,11 @@ async function serve() {
   return { count, base: `http://127.0.0.1:${server.address().port}/`, close: () => server.close() };
 }
 mkdirSync('out/flight', { recursive: true });
-const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 
 async function fly({ name, tier, budget, ...screen }) {
   const problems = [], local = args.url ? null : await serve(), base = args.url ?? local.base;
+  // A browser each: in a shared one, both screens' drawing waits in one queue.
+  const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   const page = await (await browser.newContext(screen)).newPage();
   // Software drawing on a small runner takes seconds a frame. Frames stop while __hold is set, or they
   // would starve the screenshot and the other screen.
@@ -52,6 +53,7 @@ async function fly({ name, tier, budget, ...screen }) {
     const draw = window.requestAnimationFrame.bind(window), held = [];
     let hold = false;
     window.requestAnimationFrame = (cb) => (hold ? (held.push(cb), 0) : draw(cb));
+    window.__drawn = () => new Promise(draw);
     Object.defineProperty(window, '__hold', { set(v) { hold = v; if (!v) held.splice(0).forEach((cb) => draw(cb)); } });
   });
   page.on('pageerror', (e) => problems.push(`page error: ${e.message}`));
@@ -84,11 +86,14 @@ async function fly({ name, tier, budget, ...screen }) {
       sharp(true);
       for (const last = stats.frames + 2; stats.frames < last;) await new Promise(requestAnimationFrame);
       window.__hold = true;
+      await window.__drawn(); // the frame that was already asked for
+      const gl = ctx.renderer.getContext();
+      gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); // waits until drawing is done
       return { ...stats };
     }, [calm, most]);
     for (const [k, max] of Object.entries(budget ?? {})) if (stats[k] > max) problems.push(`${label}: ${stats[k]} ${k}, budget ${max}`);
     console.log(`${name} ${label}: ${stats.drawCalls} draw calls, ${stats.triangles} triangles`);
-    await page.screenshot({ path: `out/flight/${name}-${label}.png` });
+    await page.screenshot({ path: `out/flight/${name}-${label}.png`, timeout: 90_000 });
   };
   try {
     await page.goto(url.href);
@@ -136,12 +141,11 @@ async function fly({ name, tier, budget, ...screen }) {
     await settle('restyled');
   } catch (e) { problems.push(e.message); }
   for (const p of problems) console.error(`FAIL ${name}: ${p}`);
-  await page.context().close();
+  await browser.close();
   local?.close();
   return problems.length;
 }
 // Both screens at once.
 const failures = (await Promise.all(SCREENS.map(fly))).reduce((a, b) => a + b);
-await browser.close();
 console.log(failures ? `Flight failed: ${failures} problem(s).` : 'Flight passed.');
 process.exit(failures ? 1 : 0);
