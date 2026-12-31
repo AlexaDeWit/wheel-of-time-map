@@ -1,25 +1,37 @@
 // The scripted flight. Serves dist/ (or takes --url), flies a route on a phone-sized and a desktop
 // screen, saves screenshots to out/flight and fails on any error or a broken budget.
-//   node tools/flight/run.mjs [--url https://...] [--world test-world]
+//   node tools/flight/run.mjs [--url https://...] [--world test-world] [--dir dist] [--published]
+// --published serves under the limits of the published page (see PAGE_RULES) and also checks what the
+// first view loads. The release uses it on the exact files it is about to publish.
 import { createServer } from 'node:http';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { extname, join, normalize } from 'node:path';
+import { gzipSync } from 'node:zlib';
 import { parseArgs } from 'node:util';
 import { chromium } from 'playwright';
 
-const { values: args } = parseArgs({ options: { url: { type: 'string' }, world: { type: 'string', default: 'test-world' } } });
+const { values: args } = parseArgs({ options: {
+  url: { type: 'string' }, world: { type: 'string' }, dir: { type: 'string', default: 'dist' }, published: { type: 'boolean', default: false },
+} });
+args.world ??= args.published ? '' : 'test-world'; // a published page has one world
+const FIRST_VIEW_BYTES = 8_000_000;
+// Only the page's own files: no other host, no eval, workers from own files or blobs.
+const PAGE_RULES = "sandbox allow-scripts allow-same-origin; default-src 'none'; script-src 'self' 'unsafe-inline' blob:; "
+  + "style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:";
 const SCREENS = [
   { name: 'phone', tier: 'low', viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, budget: { drawCalls: 150, triangles: 500_000 } },
   { name: 'desktop', tier: 'high', viewport: { width: 1280, height: 720 } },
 ];
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png' };
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.woff2': 'font/woff2', '.svg': 'image/svg+xml' };
+let sent = 0; // bytes on the wire, text counted compressed
 
 const server = createServer((req, res) => {
   const path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname));
   try {
     const file = path === '/' ? '/index.html' : path;
-    const body = readFileSync(join('dist', file));
-    res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' }).end(body);
+    const body = readFileSync(join(args.dir, file)), type = TYPES[extname(file)] ?? 'application/octet-stream';
+    if (args.published) sent += /^(text|application\/json)/.test(type) ? gzipSync(body).length : body.length;
+    res.writeHead(200, { 'content-type': type, ...(args.published && file.endsWith('.html') ? { 'content-security-policy': PAGE_RULES } : {}) }).end(body);
   } catch { res.writeHead(404).end(); }
 });
 let base = args.url;
@@ -33,6 +45,7 @@ let failures = 0;
 
 for (const { name, tier, budget, ...screen } of SCREENS) {
   const problems = [];
+  sent = 0;
   const page = await (await browser.newContext(screen)).newPage();
   page.on('pageerror', (e) => problems.push(`page error: ${e.message}`));
   page.on('console', (m) => {
@@ -64,6 +77,11 @@ for (const { name, tier, budget, ...screen } of SCREENS) {
     await page.goto(url.href);
     await page.waitForFunction(() => window.__map, null, { timeout: 60_000 });
     await evaluate(() => window.__map.ready);
+    if (args.published) {
+      await page.waitForLoadState('networkidle', { timeout: 90_000 });
+      console.log(`${name} first view: ${(sent / 1e6).toFixed(1)} MB`);
+      if (budget && sent > FIRST_VIEW_BYTES) problems.push(`first view loads ${sent} bytes, budget ${FIRST_VIEW_BYTES}`);
+    }
     await settle('start');
     // Low over the most important place, then the whole world, then across the seam, whatever the world holds.
     const route = await evaluate(() => {
