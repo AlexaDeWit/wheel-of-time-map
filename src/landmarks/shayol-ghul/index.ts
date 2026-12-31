@@ -1,12 +1,15 @@
-// Shayol Ghul: one great black slope over the fog-filled valley of Thakan'dar, with streaked clouds racing far
-// too fast over the peak. From the books: the slope, the fog, the clouds, the ledge and the tunnel to the Pit
-// of Doom. Ours: its height (none is given), the ring of crags that closes the valley, and every measurement.
-import { Group, Mesh } from 'three';
+// Shayol Ghul: black slopes over Thakan'dar, a valley that is always full of fog.
+// From the books: the slopes, the sea of fog against black cliffs, the forges glowing red beneath it, vents
+// that give off steam and smoke, and roiling grey clouds round the peak. The striped red, yellow and black
+// sky is seen only from inside the Pit of Doom, so it isn't here. Ours: the height (none is given), the
+// shape of the cliffs that ring the valley, and every measurement.
+import { Group } from 'three';
 import { Biome, FEET_PER_MILE as MILE } from '../../contracts';
-import { block, footFt, noise, patch, ridges, riding, sheet, smooth, type Ground, type PlacedLandmark } from '../kit';
+import { at, block, footFt, Kit, noise, patch, ridges, riding, sheet, smokeVent, smooth, type Ground, type PlacedLandmark } from '../kit';
 
 const SUMMIT_FT = 26_000, REACH = 18 * MILE;
-const PIT = { x: 0.1 * MILE, z: 2.1 * MILE }; // the ledge, on the south face
+/** The forge fires at the edge of the fog, and a steaming vent higher up. */
+const FORGES = [[0.1, 5.6], [-1.3, 5.3], [1.6, 5.2]], VENT = [1.1 * MILE, 1.9 * MILE] as const;
 
 function shapeFt(x: number, z: number, foot: number): number {
   const X = x / MILE, Z = z / MILE, r = Math.hypot(X, Z * (Z > 0 ? 0.92 : 1.1));
@@ -45,15 +48,15 @@ const shayolGhul: PlacedLandmark = {
         radiusFt: 13.5 * MILE, height: (g) => footFt(g, REACH) + 1_100, a: Biome.Rock, b: Biome.Ice, cover: 0.95, bands: false, speed: 0.002,
       }),
       sheet(style, {
-        radiusFt: 26 * MILE, height: () => SUMMIT_FT + 6_000, a: Biome.Blight, b: Biome.Rock, cover: 0.55, bands: true, speed: 0.05,
+        radiusFt: 26 * MILE, height: () => SUMMIT_FT + 6_000, a: Biome.Rock, b: Biome.Ice, cover: 0.6, bands: true, speed: 0.05,
       }),
     );
     if (level < 2) {
-      const mouth = new Mesh(block(900, 700, 500, 0.6).deleteAttribute('uv'), style.material('glow'));
-      mouth.position.set(PIT.x, 0, PIT.z);
-      out.add(riding(mouth, onSlope(PIT.x, PIT.z)));
+      const kit = new Kit();
+      for (const [x, z] of FORGES) kit.add('glow', block(700, 380, 420, 0.6), at(x * MILE, 0, z * MILE));
+      out.add(riding(kit.build(style), (g) => footFt(g, REACH) + 1_150));
     }
-    return out;
+    return out.add(smokeVent(...VENT, 700, onSlope(...VENT)));
   },
 };
 export default shayolGhul;
