@@ -27,6 +27,8 @@ export class Course {
   private readonly px: number[]; private readonly py: number[];
   private readonly tx: number[] = []; private readonly ty: number[] = [];
   private readonly nodes = new Map<number, Node>();
+  /** Stretches left undrawn, in miles along: where a road meets a river. */
+  readonly gaps: (readonly [from: number, to: number])[] = [];
 
   constructor(private readonly line: Line, private readonly lap: number, private readonly terrain: Pick<Terrain, 'elevFt'>) {
     const p = line.points.filter((q, i, all) => !i || q[0] !== all[i - 1][0] || q[1] !== all[i - 1][1]);
@@ -65,7 +67,8 @@ export class Course {
     return n;
   }
 
-  private make(s: number): Node {
+  /** The curve `s` miles along, without asking for the ground. `own` is the recorded height in feet. */
+  place(s: number) {
     const { at, px, py, tx, ty } = this, pts = this.line.points;
     let lo = 0, hi = at.length - 1;
     while (hi - lo > 1) { const m = (lo + hi) >> 1; if (at[m] <= s) lo = m; else hi = m; }
@@ -75,19 +78,23 @@ export class Course {
     const y = h00 * py[lo] + h10 * ty[lo] + h01 * py[hi] + h11 * ty[hi];
     const k = 6 * t2 - 6 * t, m0 = (3 * t2 - 4 * t + 1) * d, m1 = (3 * t2 - 2 * t) * d;
     const dx = k * (px[lo] - px[hi]) + m0 * tx[lo] + m1 * tx[hi], dy = k * (py[lo] - py[hi]) + m0 * ty[lo] + m1 * ty[hi];
-    const run = Math.hypot(dx, dy) || 1, halfWidth = (pts[lo][3] + (pts[hi][3] - pts[lo][3]) * t) / 2;
+    const run = Math.hypot(dx, dy) || 1, own = pts[lo][2] + (pts[hi][2] - pts[lo][2]) * t;
+    return { x, y, nx: -dy / run, ny: dx / run, own, halfWidth: (pts[lo][3] + (pts[hi][3] - pts[lo][3]) * t) / 2 };
+  }
+
+  private make(s: number): Node {
+    const { x, y, nx, ny, own, halfWidth } = this.place(s);
     const ground = this.terrain.elevFt([x, y]);
     let ft = ground, gx = 0, gy = 0;
     if (this.line.type === 'river') {
       // Its own surface where the ground is carved for it, else on top of ground too coarse to show the valley.
-      const own = pts[lo][2] + (pts[hi][2] - pts[lo][2]) * t;
       ft = Math.max(0, Math.min(ground + FLOAT_FT, Math.max(ground, own)));
     } else {
       const e = Math.max(0.01, halfWidth);
       gx = (this.terrain.elevFt([x + e, y]) - ground) / e / FEET_PER_MILE;
       gy = (this.terrain.elevFt([x, y + e]) - ground) / e / FEET_PER_MILE;
     }
-    return { x, y, nx: -dy / run, ny: dx / run, h: ft / FEET_PER_MILE, gx, gy, halfWidth, along: s };
+    return { x, y, nx, ny, h: ft / FEET_PER_MILE, gx, gy, halfWidth, along: s };
   }
 
   /** Forget heights in a box whose ground changed. */
@@ -116,6 +123,7 @@ export class Course {
         visit(depth + 1, i * 2 + 1, m, to);
         return;
       }
+      if (this.gaps.some(([a, b]) => m.along > a && m.along < b && len < b - a)) { open = false; return; }
       if (!open) emit(from, true);
       emit(to, false);
       open = true;

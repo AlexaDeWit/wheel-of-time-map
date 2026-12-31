@@ -1,0 +1,90 @@
+// Plain stone bridges over narrow rivers: rows of one arch, one draw call a bridge, only the nearest few.
+import { BufferGeometry, ExtrudeGeometry, InstancedMesh, Matrix4, Shape } from 'three';
+import { FEET_PER_MILE, type Ctx, type Place, type StylePack, type XY } from '../../contracts';
+import { Anchors } from '../../core/anchors';
+import { seated } from '../../core/shader';
+import type { Crossing } from './crossings';
+
+/** Widest water a plain bridge spans, in miles: about 900 ft. */
+export const WIDEST = 0.15;
+const ARCH_FT = 60, WIDE_FT = 34, DECK_FT = 26, HUMP_FT = 10, NEAR = 14, LAND_FT = 40;
+
+/** One arch, in feet: x along the bridge from -30 to 30, the deck at y = DECK_FT, footings well below water. */
+function arch(): BufferGeometry {
+  const h = ARCH_FT / 2, s = new Shape();
+  s.moveTo(-h, -40);
+  s.lineTo(-h, DECK_FT + 4);
+  s.lineTo(h, DECK_FT + 4);
+  s.lineTo(h, -40);
+  s.lineTo(h - 6, -40);
+  s.lineTo(h - 6, 0);
+  s.absellipse(0, 0, h - 6, DECK_FT - 5, 0, Math.PI, false, 0);
+  s.lineTo(-h + 6, -40);
+  s.closePath();
+  return new ExtrudeGeometry(s, { depth: WIDE_FT, bevelEnabled: false, curveSegments: 8 })
+    .translate(0, 0, -WIDE_FT / 2).scale(1 / FEET_PER_MILE, 1 / FEET_PER_MILE, 1 / FEET_PER_MILE);
+}
+
+export class Bridges {
+  private readonly groups: { at: XY; mesh: InstancedMesh; c: Crossing }[] = [];
+  private readonly anchors = new Anchors();
+  private readonly geometry = arch();
+  private stale = true;
+  private wait = 0;
+  private readonly unwatch: () => void;
+
+  constructor(private readonly ctx: Ctx, all: Crossing[]) {
+    // Leave places with their own bridge model alone.
+    const landmarks = ctx.world.places.filter((p) => p.landmark);
+    const mine = all.filter((c) => c.span <= WIDEST && !landmarks.some((p: Place) => Math.hypot(p.pos[0] - c.x, p.pos[1] - c.y) < 3));
+    const lap = ctx.world.meta.xMax - ctx.world.meta.xMin;
+    for (const c of mine) {
+      const n = this.arches(c), at: XY = [c.x - Math.floor((c.x - ctx.world.meta.xMin) / lap) * lap, c.y];
+      const mesh = new InstancedMesh(this.geometry, this.material(ctx.style), n);
+      mesh.frustumCulled = false; // placed on the GPU
+      mesh.visible = false;
+      this.groups.push({ at, mesh, c });
+      this.anchors.add(mesh, at, () => 0, false);
+      ctx.scene.add(mesh);
+    }
+    this.unwatch = ctx.terrain.onRefine(() => { this.stale = true; });
+  }
+
+  private material(style: StylePack) { return seated(style.material('stone', { instanced: true })); }
+  private arches(c: Crossing) { return Math.max(1, Math.ceil((c.span * FEET_PER_MILE + 2 * LAND_FT) / ARCH_FT)); }
+
+  private seat() {
+    const m = new Matrix4();
+    for (const { at, mesh, c } of this.groups) {
+      const ft = this.ctx.terrain.elevFt(at), n = mesh.count, step = ARCH_FT / FEET_PER_MILE;
+      for (let i = 0; i < n; i++) {
+        const k = i - (n - 1) / 2, half = n / 2, rise = 1 - (k / half) ** 2, tilt = (-2 * k * HUMP_FT) / (half * half) / ARCH_FT;
+        // Columns: along the road (tilted with the hump), up, across, then the seat.
+        m.set(
+          c.dx, 0, c.dy, k * step * c.dx,
+          tilt, 1, 0, (ft + HUMP_FT * rise) / FEET_PER_MILE,
+          -c.dy, 0, c.dx, -k * step * c.dy,
+          0, 0, 0, 1);
+        mesh.setMatrixAt(i, m);
+      }
+      mesh.instanceMatrix.needsUpdate = true;
+    }
+  }
+
+  update(dt: number) {
+    this.wait -= dt;
+    if (this.stale && this.wait <= 0) { this.seat(); this.stale = false; this.wait = 0.5; }
+    this.anchors.update(this.ctx.space);
+    const cam = this.ctx.camera.position;
+    // Only the nearest few, so a land full of streams stays inside the phone budget.
+    const near = this.groups.map((g) => ({ g, d: Math.hypot(g.mesh.position.x - cam.x, g.mesh.position.z - cam.z, cam.y) })).sort((a, b) => a.d - b.d);
+    near.forEach(({ g, d }, i) => { g.mesh.visible = i < 4 && d < NEAR; });
+  }
+  restyle(style: StylePack) { for (const { mesh } of this.groups) mesh.material = this.material(style); }
+  dispose() {
+    this.unwatch();
+    for (const { mesh } of this.groups) { mesh.removeFromParent(); mesh.dispose(); }
+    this.geometry.dispose();
+    this.anchors.clear();
+  }
+}

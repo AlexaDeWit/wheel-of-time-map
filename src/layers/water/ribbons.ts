@@ -57,7 +57,7 @@ void main() {
 }`;
 
 export class Ribbons {
-  private readonly courses: Course[];
+  readonly courses: Course[];
   private readonly mesh = new Mesh<BufferGeometry, ShaderMaterial>();
   private readonly view = { value: new Vector2(1, 1) };
   private readonly scale = { value: 1 };
