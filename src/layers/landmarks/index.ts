@@ -79,14 +79,13 @@ const landmarks: Layer = {
       const path = folder(p.landmark ?? p.id);
       return path in found ? [{ pos: p.pos as XY, path }] : [];
     });
-    const rivers = c.world.lines.filter((l) => l.type === 'river');
+    const lap = c.world.meta.xMax - c.world.meta.xMin, rivers = c.world.lines.filter((l) => l.type === 'river');
     all = await Promise.all(wanted.map(async ({ pos, path }): Promise<Standing> => {
       const landmark = (await found[path]()).default;
-      return { landmark, stand: standAt(landmark, pos, rivers), levelFt: 0, models: [], shown: null, stale: true, anchor: new Anchors() };
+      return { landmark, stand: standAt(landmark, pos, rivers, lap), levelFt: 0, models: [], shown: null, stale: true, anchor: new Anchors() };
     }));
     stops = [
       c.terrain.onRefine((x0, y0, x1, y1) => {
-        const lap = c.world.meta.xMax - c.world.meta.xMin;
         for (const s of all) {
           const [x, y] = s.stand.pos, r = s.landmark.sizeFt / FEET_PER_MILE;
           if (y + r > y0 && y - r < y1 && [-lap, 0, lap].some((k) => x + k + r > x0 && x + k - r < x1)) s.stale = true;

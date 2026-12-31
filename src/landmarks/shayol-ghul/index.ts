@@ -1,8 +1,8 @@
 // Shayol Ghul: black slopes over Thakan'dar, a valley that is always full of fog.
 // From the books: the slopes, the sea of fog against black cliffs, the forges glowing red beneath it, vents
 // that give off steam and smoke, and roiling grey clouds round the peak. The striped red, yellow and black
-// sky is seen only from inside the Pit of Doom, so it isn't here. Ours: the height (none is given), the
-// shape of the cliffs that ring the valley, and every measurement.
+// sky is seen only from inside the Pit of Doom, so it isn't here. Ours: the height (none is given), a cloud
+// lid low enough for the peak to show, which the books say is hidden, the shape of the cliffs that ring the valley, and every measurement.
 import { Group } from 'three';
 import { Biome, FEET_PER_MILE as MILE } from '../../contracts';
 import { at, block, footFt, Kit, noise, patch, ridges, riding, sheet, smokeVent, smooth, type Ground, type PlacedLandmark } from '../kit';

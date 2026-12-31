@@ -21,11 +21,12 @@ export function sizeFactor(l: PlacedLandmark, propScale: number, altitudeMiles: 
 export interface Stand { pos: XY; turn: number; grow: number }
 
 /** Finds the nearest river within reach and sets the model across it, or facing it. */
-export function standAt(l: PlacedLandmark, pos: XY, rivers: Line[]): Stand {
+export function standAt(l: PlacedLandmark, pos: XY, rivers: Line[], lap: number): Stand {
   if (!l.river) return { pos, turn: 0, grow: 1 };
+  const near = (d: number) => d - Math.round(d / lap) * lap; // the short way round the world
   let best = l.river === 'span' ? 6 : 12, hit: { at: XY; dx: number; dy: number; width: number } | null = null;
   for (const { points } of rivers) for (let i = 1; i < points.length; i++) {
-    const [ax, ay, , aw] = points[i - 1], [bx, by, , bw] = points[i], dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy;
+    const [x0, ay, , aw] = points[i - 1], [x1, by, , bw] = points[i], ax = pos[0] + near(x0 - pos[0]), dx = near(x1 - x0), dy = by - ay, l2 = dx * dx + dy * dy;
     if (!l2) continue;
     const t = Math.min(1, Math.max(0, ((pos[0] - ax) * dx + (pos[1] - ay) * dy) / l2)), at: XY = [ax + dx * t, ay + dy * t];
     const d = Math.hypot(pos[0] - at[0], pos[1] - at[1]);

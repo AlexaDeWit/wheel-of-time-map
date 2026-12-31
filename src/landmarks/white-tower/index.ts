@@ -5,6 +5,8 @@
 // the tallest towers at the six bridge gates. Bridges of stone lace that leap to the far bank without a pier,
 // over fifty paces up. Lesser towers, some spiral, some fluted, joined by bridges in the air. Buildings shaped
 // like waves, fish and birds. From readers' atlases: 64 wall towers, and the heights of wall and towers.
+// The bridges are longer here, up to 1.6 miles against the novels' "nearly a mile", because the guide's plan
+// draws the river that wide.
 // Ours: the streets between the avenues, which building stands where, and the look of each one.
 import { CylinderGeometry, IcosahedronGeometry, Matrix4, SphereGeometry, Vector3 } from 'three';
 import { Biome, FEET_PER_MILE as MILE } from '../../contracts';
@@ -79,7 +81,7 @@ function sixBridges(kit: Kit, n: number, ribs: number) {
 }
 
 const whiteTower: PlacedLandmark = {
-  id: 'white-tower', placeId: 'white-tower', sizeFt: 11 * MILE, levelOverFt: 6.5 * MILE,
+  id: 'white-tower', placeId: 'white-tower', sizeFt: 14 * MILE, levelOverFt: 6.5 * MILE,
   build(level, style, rich = false) {
     const kit = new Kit(), rnd = random(4_242), near = level === 0;
     theTower(kit, [rich ? 48 : 22, 12, 8][level], near);
@@ -118,7 +120,7 @@ const whiteTower: PlacedLandmark = {
         const y = Math.min(a.y, b.y) * 0.82;
         kit.add('whitestone', bar(Array.from({ length: 7 }, (_, k) => a.clone().lerp(b, k / 6).setY(y + 26 * Math.sin(Math.PI * k / 6))), 12, 7));
       }
-      const half = new SphereGeometry(1, rich ? 12 : 6, rich ? 5 : 3, 0, Math.PI, 0, Math.PI / 2);
+      const shellShape = new SphereGeometry(1, rich ? 14 : 6, rich ? 5 : 3, 0, 2 * Math.PI, 0, Math.PI / 2);
       for (let i = 0; i < (rich ? 34 : 12); i++) {
         const Z = mix(NORTH + 0.5, SOUTH - 0.4, rnd()), X = mix(west(Z), east(Z), mix(0.12, 0.88, rnd())), x = X * MILE, z = Z * MILE;
         if (inGrounds(X, Z, 0.05) || inGrove(X, Z, 1.1) || onStreet(X, Z, 0.04)) continue;
@@ -126,7 +128,7 @@ const whiteTower: PlacedLandmark = {
         for (let k = 0; k < 4; k++) { // four shells, or four breaking waves, one behind the other
           const size = mix(125, 60, k / 3), off = (k - 1.5) * 62;
           const m = i % 2 ? at(0, 0, off, 0, size, size * 1.35, size * 0.9) : at(off, 0, 0, 0, size * 0.9, size * 0.95, 130);
-          kit.add('whitestone', half, new Matrix4().multiplyMatrices(at(x, 0, z, turn), m));
+          kit.add('whitestone', shellShape, new Matrix4().multiplyMatrices(at(x, 0, z, turn), m));
         }
       }
     }

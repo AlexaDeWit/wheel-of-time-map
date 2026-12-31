@@ -1,5 +1,5 @@
-// The Stone of Tear: a grey stone hill of a fortress, fused into one piece with the One Power soon after the
-// Breaking. From the books: sheer sides of 100 to 120 paces before the first battlement, a banner at least 300
+// The Stone of Tear: a grey stone hill of a fortress, fused into one piece with the One Power during or soon
+// after the Breaking. From the books: sheer sides of 100 to 120 paces before the first battlement, a banner at least 300
 // paces above the river, the river at its foot, and a broad street or plaza round the other sides. A pace is
 // taken as three feet. Its area, a square mile or more, is Rand's own guess. Ours: how the masses, towers and
 // docks are arranged.
@@ -37,7 +37,8 @@ const stoneOfTear: PlacedLandmark = {
       }
       kit.add('stone', turned([[340, 740], [335, 770], [295, 812], [200, 850], [80, 868], [0, 872]], sides * 2), at(-240, 0, 0));
     }
-    kit.add('wood', drum(9, 6, 1_000, 6), at(-240, 0, 0)).add('sail', block(330, 150, 4), at(-70, 835, 0)); // the banner
+    kit.add('wood', drum(9, 6, 1_130, 6), at(-240, 0, 0)).add('sail', block(330, 150, 4), at(-70, 970, 0)); // the banner
+    kit.add('stone', drum(120, 80, 930, sides), at(-240, 0, 0)).add('stone', drum(98, 98, 24, sides), at(-240, 910, 0)); // its tower, highest and at the centre
     // The plaza on the three landward sides, and the docks on the river.
     kit.add('road', block(3_300, 304, 6_600, 0.995), at(1_650, -300, 0));
     kit.add('road', block(3_200, 303, 1_000, 0.995), at(-1_500, -300, -2_800)).add('road', block(3_200, 303, 1_000, 0.995), at(-1_500, -300, 2_800));

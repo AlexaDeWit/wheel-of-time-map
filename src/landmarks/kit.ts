@@ -259,7 +259,7 @@ export function sheet(style: StylePack, o: SheetSpec): Mesh {
             : lmFbm(q * 9.0 + float(k) * 31.0);
           n += pattern * (1.0 - abs(2.0 * phase - 1.0));
         }
-        float edge = smoothstep(1.0, 0.7, r);
+        float edge = 1.0 - smoothstep(0.7, 1.0, r);
         if (n < mix(1.0, 0.72 - 0.45 * uSheet[1], edge)) discard;
         ${SURFACE}
         s.normal = vec3(0.0, 1.0, 0.0); s.slope = 0.0; s.elevFt = 9000.0;

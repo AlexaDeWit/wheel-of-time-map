@@ -46,16 +46,21 @@ describe('placing', () => {
   const bridge = models['../../landmarks/white-bridge/index.ts'].default, stone = models['../../landmarks/stone-of-tear/index.ts'].default;
   it('sets a bridge across the river with its square on the town side', () => {
     for (const side of [1, -1]) {
-      const s = standAt(bridge, [side * 2, 0], [river]), foot = modelToWorld(s, 6000, 0);
+      const s = standAt(bridge, [side * 2, 0], [river], 21900), foot = modelToWorld(s, 6000, 0);
       expect(s.pos).toEqual([0, 0]);
       expect(foot[0] * side).toBeGreaterThan(0.9);
       expect(foot[1]).toBeCloseTo(0);
       expect(s.grow).toBeGreaterThan(1);
     }
   });
-  it('keeps a bridge at its place when no river is near', () => expect(standAt(bridge, [50, 0], [river]).pos).toEqual([50, 0]));
+  it('keeps a bridge at its place when no river is near', () => expect(standAt(bridge, [50, 0], [river], 21900).pos).toEqual([50, 0]));
+  it('follows a river over the seam and never across the whole world', () => {
+    const over: Line = { ...river, points: [[10949, 0, 9, 0.5], [-10949, 0, 1, 0.5]] };
+    expect(standAt(stone, [0, 3], [over], 21900).turn).toBe(0);
+    expect(standAt(bridge, [-10949.5, 1], [over], 21900).pos[1]).toBeCloseTo(0);
+  });
   it('turns the docks of the Stone to the river', () => {
-    const s = standAt(stone, [2, 1], [river]);
+    const s = standAt(stone, [2, 1], [river], 21900);
     expect(modelToWorld(s, -6000, 0)[0]).toBeCloseTo(1);
     expect(s.pos).toEqual([2, 1]);
   });
