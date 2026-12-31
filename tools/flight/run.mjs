@@ -24,29 +24,27 @@ const SCREENS = [
   { name: 'desktop', tier: 'high', viewport: { width: 1280, height: 720 } },
 ];
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.woff2': 'font/woff2', '.svg': 'image/svg+xml' };
-let sent = 0; // bytes on the wire, text counted compressed
 
-const server = createServer((req, res) => {
-  const path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname));
-  try {
-    const file = path === '/' ? '/index.html' : path;
-    const body = readFileSync(join(args.dir, file)), type = TYPES[extname(file)] ?? 'application/octet-stream';
-    if (args.published) sent += /^(text|application\/json)/.test(type) ? gzipSync(body).length : body.length;
-    res.writeHead(200, { 'content-type': type, ...(args.published && file.endsWith('.html') ? { 'content-security-policy': PAGE_RULES } : {}) }).end(body);
-  } catch { res.writeHead(404).end(); }
-});
-let base = args.url;
-if (!base) {
+/** One server a screen, so that each counts its own first view: `sent` is bytes on the wire, text compressed. */
+async function serve() {
+  const count = { sent: 0 };
+  const server = createServer((req, res) => {
+    const path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname));
+    try {
+      const file = path === '/' ? '/index.html' : path;
+      const body = readFileSync(join(args.dir, file)), type = TYPES[extname(file)] ?? 'application/octet-stream';
+      if (args.published) count.sent += /^(text|application\/json)/.test(type) ? gzipSync(body).length : body.length;
+      res.writeHead(200, { 'content-type': type, ...(args.published && file.endsWith('.html') ? { 'content-security-policy': PAGE_RULES } : {}) }).end(body);
+    } catch { res.writeHead(404).end(); }
+  });
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
-  base = `http://127.0.0.1:${server.address().port}/`;
+  return { count, base: `http://127.0.0.1:${server.address().port}/`, close: () => server.close() };
 }
 mkdirSync('out/flight', { recursive: true });
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
-let failures = 0;
 
-for (const { name, tier, budget, ...screen } of SCREENS) {
-  const problems = [];
-  sent = 0;
+async function fly({ name, tier, budget, ...screen }) {
+  const problems = [], local = args.url ? null : await serve(), base = args.url ?? local.base;
   const page = await (await browser.newContext(screen)).newPage();
   page.on('pageerror', (e) => problems.push(`page error: ${e.message}`));
   page.on('console', (m) => {
@@ -80,6 +78,7 @@ for (const { name, tier, budget, ...screen } of SCREENS) {
     await evaluate(() => window.__map.ready);
     if (args.published) {
       await page.waitForLoadState('networkidle', { timeout: 90_000 });
+      const { sent } = local.count;
       console.log(`${name} first view: ${(sent / 1e6).toFixed(1)} MB`);
       if (budget && sent > FIRST_VIEW_BYTES) problems.push(`first view loads ${sent} bytes, budget ${FIRST_VIEW_BYTES}`);
     }
@@ -110,10 +109,12 @@ for (const { name, tier, budget, ...screen } of SCREENS) {
     await settle('restyled');
   } catch (e) { problems.push(e.message); }
   for (const p of problems) console.error(`FAIL ${name}: ${p}`);
-  failures += problems.length;
   await page.context().close();
+  local?.close();
+  return problems.length;
 }
+// Both screens at once.
+const failures = (await Promise.all(SCREENS.map(fly))).reduce((a, b) => a + b);
 await browser.close();
-server.close();
 console.log(failures ? `Flight failed: ${failures} problem(s).` : 'Flight passed.');
 process.exit(failures ? 1 : 0);
