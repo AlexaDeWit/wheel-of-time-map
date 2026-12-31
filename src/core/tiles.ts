@@ -11,8 +11,32 @@ export function parseTileKey(key: string): TileId {
   const [z, tx, ty] = key.split('/').map(Number);
   return { z, tx, ty };
 }
-/** Path to give to ctx.asset(). */
+/** Path to give to ctx.asset(). For a published world use tileSource(), which also knows packs. */
 export const tilePath = (t: TileId, hash: string) => `tiles/${t.z}/${t.tx}_${t.ty}.${hash}.png`;
+
+/** Where a tile's PNG is: a whole file, or bytes `start` to `end` of a pack.
+ *  The bake writes one file a tile and a plain hash in `meta.tiles`. A release joins sibling tiles end to
+ *  end into packs, to publish and fetch fewer files, and writes "<pack>@<start>-<end>" there instead. */
+export interface TileSource { path: string; start?: number; end?: number }
+export function tileSource(t: TileId, value: string): TileSource {
+  const m = /^(.+)@(\d+)-(\d+)$/.exec(value);
+  return m ? { path: `packs/${m[1]}.png`, start: Number(m[2]), end: Number(m[3]) } : { path: tilePath(t, value) };
+}
+
+const fetching = new Map<string, Promise<ArrayBuffer>>();
+/** The tile's PNG bytes. `url` is ctx.asset(source.path). Works in a worker. Siblings asked for together
+ *  share one request, and later ones come from the browser's cache. */
+export async function fetchTile(url: string, { start, end }: Pick<TileSource, 'start' | 'end'> = {}): Promise<Uint8Array> {
+  let body = fetching.get(url);
+  if (!body) {
+    body = fetch(url).then((res) => {
+      if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
+      return res.arrayBuffer();
+    }).finally(() => fetching.delete(url));
+    fetching.set(url, body);
+  }
+  return new Uint8Array(await body).slice(start, end);
+}
 export const tileSize = (z: number) => TILE_ROOT / 2 ** z;
 export const tileParent = (t: TileId): TileId | null =>
   t.z === 0 ? null : { z: t.z - 1, tx: Math.floor(t.tx / 2), ty: Math.floor(t.ty / 2) };
