@@ -96,8 +96,9 @@ export class SkylineCulling implements Culling {
     sphere.center.set(at.x, (top + low) / 2, at.z);
     sphere.radius = Math.hypot(radius, (top - low) / 2);
     if (!this.frustum.intersectsSphere(sphere)) { stats.offScreen++; return false; }
-    if (this.stale) this.build();
-    if (this.active && this.horizon.hides(at.x - eye.x, at.z - eye.z, radius, top - eye.y)) { stats.hidden++; return false; }
+    const x = at.x - eye.x, z = at.z - eye.z;
+    if (this.stale) this.build(); // uses `at` as well
+    if (this.active && this.horizon.hides(x, z, radius, top - eye.y)) { stats.hidden++; return false; }
     return true;
   }
 }

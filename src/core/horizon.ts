@@ -8,8 +8,8 @@
 /** Directions round the full circle. */
 export const BINS = 1024;
 const RINGS = 72, SUBSTEPS = 2;
-/** Skylines are lowered by this slope, about 3 pixels, since the ground drawn far away is simplified. */
-const GROUND_SLACK = 0.004;
+/** Skylines are lowered by this slope, about 8 pixels, since the ground drawn far away is simplified. */
+const GROUND_SLACK = 0.01;
 /** Directions between two looks at the ground. Its cells are coarser than a bin. */
 const RAY = 4;
 const TAU = Math.PI * 2;

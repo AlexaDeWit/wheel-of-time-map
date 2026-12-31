@@ -71,7 +71,7 @@ three.js skips what is off screen, but only for objects whose bounds it knows, a
 **Three promises keep it right.** Break one and things vanish that should show:
 
 1. A solid is never wider or taller than what is drawn, and has no gap to see through. Take it away while its town is drawn thinned out or enlarged.
-2. Ground drawn far off is no more than about 3 pixels (a slope of 0.004) lower than `elevFt()`.
+2. Ground drawn far off is no more than about 8 pixels (a slope of 0.01) lower than `elevFt()`. Less detail on `low` than today could break this.
 3. `onRefine` fires whenever `elevFt()` changes, also when it gets coarser.
 
 **What an area's data must carry.** Nothing new in the tiles. A town plan needs its blocks: which houses belong to each, the lowest and highest ground, the tallest part, and the runs of wall with no gap. The layer can work these out when it lays the town out.
