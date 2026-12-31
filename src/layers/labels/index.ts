@@ -49,11 +49,11 @@ function build(): Item[] {
   const lap = meta.xMax - meta.xMin;
   return [
     ...places.map((p) => make({ kind: 'place', data: p }, p.pos,
-      `place i${p.importance}${sureOfPosition(p) ? '' : ' unsure'}`, [0, 17, 15, 14, 13, 12][p.importance])),
+      `place i${p.importance}${sureOfPosition(p) ? '' : ' unsure'}`, [0, 18, 16, 15, 14, 13][p.importance])),
     ...regions.map((r) => {
       const a = (r.labelAngleDeg * Math.PI) / 180, reach = reachOf(r, lap), water = isWater(r.type);
       return make({ kind: 'region', data: r }, r.labelAt, `region ${water ? 'water' : 'land'}`, 16, {
-        reach, spacing: 0.16, text: water ? r.name : r.name.toUpperCase(),
+        reach, spacing: 0.16,
         toward: [r.labelAt[0] + Math.cos(a) * reach * 0.2, r.labelAt[1] + Math.sin(a) * reach * 0.2],
       });
     }),
@@ -67,7 +67,8 @@ function build(): Item[] {
   ];
 }
 
-const groundFt = (p: XY) => Math.max(0, ctx.terrain.elevFt(p));
+/** Never NaN, which would leave a name stuck in the corner of the screen. */
+const groundFt = (p: XY) => { const ft = ctx.terrain.elevFt(p); return ft > 0 ? ft : 0; };
 
 /** Works out where an item is on screen. False if it is behind the camera or well off the edge. */
 function project(it: Item): boolean {
@@ -81,7 +82,7 @@ function project(it: Item): boolean {
   at.project(camera);
   it.x = ((at.x + 1) / 2) * width;
   it.y = ((1 - at.y) / 2) * height;
-  if (Math.abs(at.x) > 1.3 || Math.abs(at.y) > 1.3) return false;
+  if (!(Math.abs(at.x) < 1.3 && Math.abs(at.y) < 1.3)) return false;
   it.lift = 0;
   if (placed) {
     // Clear the roofs, or the tower: both grow with propScale. Peaks are already ground.
@@ -117,7 +118,8 @@ function hidden(it: Item): boolean {
 function measure(it: Item) {
   const font = getComputedStyle(document.documentElement).getPropertyValue('--label-font') || 'sans-serif';
   pen.font = `600 ${it.fontPx}px ${font}`;
-  it.width = pen.measureText(it.text).width + it.text.length * it.spacing * it.fontPx;
+  const land = it.of.kind === 'region' && !isWater(it.of.data.type); // these may be set in capitals
+  it.width = pen.measureText(land ? it.text.toUpperCase() : it.text).width + it.text.length * it.spacing * it.fontPx;
 }
 
 function solve(altitude: number) {

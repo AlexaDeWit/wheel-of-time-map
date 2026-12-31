@@ -14,11 +14,11 @@ const f = (data: Place): Feature => ({ kind: 'place', data });
 describe('search', () => {
   const index = indexOf([
     place('Caemlyn', { importance: 2 }), place('Cairhien', { importance: 2 }), place("Emond's Field"), place('Tar Valon', { importance: 1 }),
-    place('Tarwin\u2019s Gap', { type: 'pass' }), place('Shadar Logoth', { aliases: ['Aridhol'] }), place('Stedding Tsofu', { type: 'stedding' }), place('Tear', { importance: 2 }),
+    place('Tarwin\u2019s Gap', { type: 'pass' }), place('Shadar Logoth', { aliases: ['Aridhol'] }), place('Stedding Tsofu', { type: 'stedding' }), place('Tear', { importance: 2 }), place('Erinin Road'), place('River Erinin'),
   ].map(f));
   const top = (q: string) => find(index, q)[0]?.feature.data.name;
   it.each([['tar', 'Tar Valon'], ['emonds field', "Emond's Field"], ['field', "Emond's Field"], ['camelyn', 'Caemlyn'], ['carhien', 'Cairhien'],
-    ['aridhol', 'Shadar Logoth'], ['shadarlogoth', 'Shadar Logoth'], ['tarwins', 'Tarwin\u2019s Gap'], ['the tear', 'Tear'], ['stedding', 'Stedding Tsofu']])('%s finds %s', (q, name) => {
+    ['aridhol', 'Shadar Logoth'], ['shadarlogoth', 'Shadar Logoth'], ['tarwins', 'Tarwin\u2019s Gap'], ['the tear', 'Tear'], ['stedding', 'Stedding Tsofu'], ['erinin', 'River Erinin']])('%s finds %s', (q, name) => {
     expect(top(q)).toBe(name);
   });
   it('says which alias matched', () => expect(find(index, 'aridhol')[0].alias).toBe('Aridhol'));
@@ -42,7 +42,7 @@ describe('cards', () => {
   it('joins sources by chapter, keeps every page, and puts those without a book last', () => {
     const c = cite([
       { book: null as unknown as string, note: 'secondary source gives no book or chapter', via: 'https://www.a.org/1' },
-      { book: 'TGH', ch: 47, note: 'battle', via: 'https://a.org/x' }, { book: 'TGH', ch: 47, via: 'https://b.org/y' }, { book: 'EotW', via: 'recall' },
+      { book: 'TGH', ch: 47, note: 'battle', via: 'https://a.org/x' }, { book: 'TGH', ch: 47, via: 'https://b.org/y' }, { book: 'EotW', via: 'recall' }, { book: 'unknown', via: 'https://www.a.org/1' },
       { book: 'TSR', ch: 'glossary', via: 'javascript:alert(1)' },
     ]);
     expect(c.map((x) => x.title)).toEqual(['The Great Hunt, chapter 47', 'The Eye of the World', 'The Shadow Rising, glossary', 'No book or chapter given']);

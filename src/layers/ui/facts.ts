@@ -55,7 +55,7 @@ export const webLink = (url: string | undefined) => (url && /^https?:\/\//i.test
 export function cite(src: Source[]): Cited[] {
   const all = new Map<string, Cited>();
   for (const s of src) {
-    const book = s.book ? BOOKS[s.book] ?? s.book : '';
+    const book = s.book && s.book !== 'unknown' ? BOOKS[s.book] ?? s.book : '';
     const ch = s.ch == null ? '' : typeof s.ch === 'number' ? `, chapter ${s.ch}` : `, ${s.ch}`;
     const title = book ? book + ch : 'No book or chapter given';
     let c = all.get(title);
