@@ -1,11 +1,6 @@
 // The parts of a release that are plain data in, data out. Tests: src/core/release.test.ts.
 import { createHash } from 'node:crypto';
 
-export const MAX_FILES = 250;          // one publish call takes 256
-export const MAX_BYTES = 60_000_000;   // the limit is 64 MiB; leave room
-/** Always sent last: they make everything else visible. */
-const LAST = ['index.html', 'world/world.json'];
-
 export const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex');
 
 /** Tiles z0 to z2 in one pack, since every view needs them. Deeper, the four children of one tile. */
@@ -33,36 +28,31 @@ export function packTiles(tiles, read) {
   return { tiles: out, files };
 }
 
-/** What to send to turn the live files into the new ones. Both are { path: { size, sha256 } }.
- *  Calls come in order: new files, then the page and the world, then removals. */
-export function planPublish(live, next) {
-  const changed = Object.keys(next).filter((p) => live[p]?.sha256 !== next[p].sha256).sort();
-  const calls = [];
-  let call = { files: [], bytes: 0 };
-  const flush = () => { if (call.files.length) calls.push(call); call = { files: [], bytes: 0 }; };
-  for (const p of changed.filter((p) => !LAST.includes(p))) {
-    if (call.files.length === MAX_FILES || call.bytes + next[p].size > MAX_BYTES) flush();
-    call.files.push(p);
-    call.bytes += next[p].size;
-  }
-  const last = LAST.filter((p) => changed.includes(p)), lastBytes = last.reduce((n, p) => n + next[p].size, 0);
-  if (call.files.length + last.length > MAX_FILES || call.bytes + lastBytes > MAX_BYTES) flush();
-  call.files.push(...last);
-  call.bytes += lastBytes;
-  flush();
-  // A new artifact needs its page in the first call.
-  if (!Object.keys(live).length && calls.length > 1) calls[0].files.push(calls.at(-1).files.splice(calls.at(-1).files.indexOf('index.html'), 1)[0]);
-  const remove = Object.keys(live).filter((p) => !(p in next)).sort();
-  return { calls: calls.map((c) => c.files), remove };
-}
+/** Only these may be on the public site. Images are baked tiles, or files that a style pack imports. */
+const ALLOWED = [/^index\.html$/, /^licenses\.txt$/, /^assets\/[^/]+\.(js|css|png|svg|woff2)$/, /^world\/world\.json$/, /^world\/packs\/[^/]+\.png$/];
+/** Traces of the private repository, the project or a person. */
+const PRIVATE = [/alexa\s?-?de\s?-?wit/i, /alexandra/i, /[\w.+-]+@(gmail|outlook|hotmail|icloud|proton\w*|yahoo)\.\w+/i, /claude\.ai/i, /\b(cmsg|chan|session|cse)_\w{12,}/,
+  /\/(home|mnt|root|Users)\/\w+/, /\b(ghp|gho|ghs|github_pat)_\w{20,}/, /sourceMappingURL/];
+/** A quotation this long would be the books' text, not a fact from them. */
+const QUOTE_WORDS = 12;
+/** Double, curly and single quotes. A curly quote that never closes counts to the end. */
+const QUOTES = /"([^"]+)"|\u201c([^\u201d]+)|\u2018(.+?)(?:\u2019(?!\w)|$)|(?<![\w])'(.+?)'(?!\w)/gs;
 
-/** Differences between what is served and the manifest. Empty when the live map is exactly this release. */
-export function compareServed(served, manifest) {
+/** What must not go public. `files` is { path: bytes }. Empty when the site is fine. */
+export function findPrivate(files) {
   const problems = [];
-  for (const [p, f] of Object.entries(manifest)) {
-    if (!served[p]) problems.push(`missing: ${p}`);
-    else if (served[p] !== f.sha256) problems.push(`different: ${p}`);
+  for (const [path, bytes] of Object.entries(files)) {
+    if (!ALLOWED.some((r) => r.test(path))) problems.push(`${path}: this kind of file is not published`);
+    if (/\.(png|woff2)$/.test(path)) continue;
+    const text = bytes.toString('utf8');
+    for (const r of PRIVATE) { const m = r.exec(text); if (m) problems.push(`${path}: "${m[0]}"`); }
+    if (path === 'world/world.json') JSON.parse(text, (key, v) => {
+      if (typeof v === 'string') for (const m of v.matchAll(QUOTES)) {
+        const q = m.slice(1).find(Boolean);
+        if (q.trim().split(/\s+/).length >= QUOTE_WORDS) problems.push(`${path}: long quotation in "${key}": ${q.slice(0, 80)}`);
+      }
+      return v;
+    });
   }
-  for (const p of Object.keys(served)) if (!manifest[p]) problems.push(`left over: ${p}`);
   return problems;
 }
