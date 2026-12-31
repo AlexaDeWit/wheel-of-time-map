@@ -52,6 +52,12 @@ The flight fails above 150 draw calls or 500,000 triangles in total on `low`. Ro
 
 Build them with `styledMaterial()`. It joins the shared uniforms, the `Surface` struct and the pack's chunks. Write linear colour to `gl_FragColor`: tone mapping and colour space are added after it. `worldAt()` is for patterns only: it runs on across the seam, so it isn't a position. To restyle, make a new material and dispose the old one.
 
+## Water and roads in a style
+
+- `styleWater()` gets `s.shore` in **miles**, not samples: 0 at the shore, negative outwards. On a river it is the distance in from the nearer bank.
+- `flow` is 0 on seas and lakes. On a river it is 1 plus the miles downstream from the source, so `(flow, s.shore)` are coordinates that follow the current.
+- Roads call `styleTerrain()` with `s.baseColor` set to `roads.color` and biome `Beach`. `roads.dash` is in CSS pixels.
+
 ## Style packs
 
 A folder in `src/styles`. `npm test` checks it is complete. `DEFAULT_STYLE` is in `src/core/styles.ts`.

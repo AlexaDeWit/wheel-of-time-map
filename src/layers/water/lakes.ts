@@ -3,7 +3,7 @@ import { BufferGeometry, Color, Float32BufferAttribute, Mesh, Sphere, Vector3, t
 import { Biome, type Ctx, type StylePack, type XY } from '../../contracts';
 import { styledMaterial } from '../../core/shader';
 
-const CELLS = 28;
+const CELLS = 28, MOST_CELLS = 96;
 
 /** Miles inside a ring, negative outside. */
 export function insideBy(ring: readonly XY[], x: number, y: number): number {
@@ -33,22 +33,32 @@ export class Lakes {
       const ring = raw.map(([x, y]): XY => [x - Math.round((x - raw[0][0]) / lap) * lap, y]);
       const xs = ring.map((p) => p[0]), ys = ring.map((p) => p[1]);
       const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
-      const mid: XY = [(x0 + x1) / 2, (y0 + y1) / 2], cell = (Math.max(x1 - x0, y1 - y0) * 1.1) / CELLS;
+      const mid: XY = [(x0 + x1) / 2, (y0 + y1) / 2], side = Math.max(x1 - x0, y1 - y0) * 1.1;
+      // A long thin lake needs cells smaller than it is wide: about twice its area over its shoreline.
+      let area = 0, around = 0;
+      ring.forEach(([ax, ay], i) => {
+        const [bx, by] = ring[(i + 1) % ring.length];
+        area += (ax * by - bx * ay) / 2;
+        around += Math.hypot(bx - ax, by - ay);
+      });
+      const width = (2 * Math.abs(area)) / around;
+      if (!(width > 0)) continue;
+      const cells = Math.min(MOST_CELLS, Math.max(CELLS, Math.ceil((side / width) * 2))), cell = side / cells;
       const at: number[] = [], shore: number[] = [], index: number[] = [];
       let deepest = -Infinity, levelAt = mid;
-      for (let r = 0; r <= CELLS; r++) for (let c = 0; c <= CELLS; c++) {
-        const x = (c - CELLS / 2) * cell, y = (CELLS / 2 - r) * cell, d = insideBy(ring, mid[0] + x, mid[1] + y);
+      for (let r = 0; r <= cells; r++) for (let c = 0; c <= cells; c++) {
+        const x = (c - cells / 2) * cell, y = (cells / 2 - r) * cell, d = insideBy(ring, mid[0] + x, mid[1] + y);
         if (d > deepest) { deepest = d; levelAt = [mid[0] + x, mid[1] + y]; }
         at.push(x, 0, -y);
         shore.push(d);
       }
-      for (let r = 0; r < CELLS; r++) for (let c = 0; c < CELLS; c++) {
-        const a = r * (CELLS + 1) + c, b = a + CELLS + 1;
+      for (let r = 0; r < cells; r++) for (let c = 0; c < cells; c++) {
+        const a = r * (cells + 1) + c, b = a + cells + 1;
         if (Math.max(shore[a], shore[a + 1], shore[b], shore[b + 1]) > 0) index.push(a, b, a + 1, a + 1, b, b + 1);
       }
       const g = new BufferGeometry().setIndex(index)
         .setAttribute('position', new Float32BufferAttribute(at, 3)).setAttribute('aIn', new Float32BufferAttribute(shore, 1));
-      g.boundingSphere = new Sphere(new Vector3(), cell * CELLS);
+      g.boundingSphere = new Sphere(new Vector3(), cell * cells);
       const mesh = new Mesh(g, this.material);
       mesh.renderOrder = 1;
       this.sheets.push({ mesh, mid, levelAt, elevFt: 0 });

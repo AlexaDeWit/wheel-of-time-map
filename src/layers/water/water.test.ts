@@ -1,7 +1,9 @@
+import { DataUtils } from 'three';
 import { describe, expect, it } from 'vitest';
-import type { Line } from '../../contracts';
+import type { Line, WorldMeta } from '../../contracts';
 import { Course, type Node } from './course';
-import { shoreDistance } from './field';
+import { Field, shoreDistance } from './field';
+import { MovingSpace } from '../../core/space';
 import { insideBy } from './lakes';
 
 const LAP = 21900;
@@ -24,6 +26,10 @@ describe('a course', () => {
     expect(pts.at(-1)!.x).toBeCloseTo(200);
     for (const [x, y] of bent.points) expect(Math.min(...pts.map((p) => Math.hypot(p.x - x, p.y - y)))).toBeLessThan(1);
     for (let i = 1; i < pts.length; i++) expect(pts[i].along).toBeGreaterThan(pts[i - 1].along);
+  });
+  it('keeps its full width at both ends', () => {
+    const c = new Course(bent, LAP, flat(0));
+    for (const i of [0, 1, 2]) { const n = c.node(1, i); expect(Math.hypot(n.nx, n.ny)).toBeCloseTo(1); }
   });
   it('is finer near the eye', () => {
     const pts = walk(new Course(bent, LAP, flat(0)), 0), step = (i: number) => pts[i].along - pts[i - 1].along;
@@ -62,6 +68,18 @@ it('finds the distance to a slanted shore', () => {
   const n = 32, ft = Float32Array.from({ length: n * n }, (_, i) => ((i % n) + Math.floor(i / n) - 30.5) * 10);
   const d = shoreDistance(ft, n, 2, 1000);
   for (const [c, r] of [[15, 15], [10, 12], [20, 18]]) expect(d[r * n + c]).toBeCloseTo(((c + r - 30.5) / Math.SQRT2) * 2, 0);
+});
+
+it('samples the seabed again when it changes part way through', () => {
+  const space = new MovingSpace({ xMin: -LAP / 2, xMax: LAP / 2 } as WorldMeta), f = new Field(16, 2), eye = { pos: [0, 0] as const, height: 4 };
+  let ft = 0;
+  const terrain = { elevFt: () => ft, onRefine: () => () => {} };
+  f.update(space, terrain, eye, 8);
+  ft = -500;
+  f.touch(space, -1, -1, 1, 1);
+  f.update(space, terrain, eye, 8);
+  f.update(space, terrain, eye, 16);
+  expect(DataUtils.fromHalfFloat((f.texture.image.data as unknown as Uint16Array)[0])).toBe(-500);
 });
 
 it('knows inside from outside a lake', () => {

@@ -6,9 +6,9 @@ import { styledMaterial } from '../../core/shader';
 import { Course, eyeOf, type Node } from './course';
 
 /** Points shared out by quality: twice as many triangles. */
-const POINTS = { low: 8_000, mid: 18_000, high: 36_000 };
+const POINTS = { low: 8_000, mid: 16_000, high: 24_000 };
 /** Length of a piece as a share of its distance. */
-const DETAIL = { low: 0.02, mid: 0.012, high: 0.008 };
+const DETAIL = { low: 0.02, mid: 0.015, high: 0.012 };
 /** How far off a line can be seen, by importance 1 to 5, in miles. */
 const REACH = [0, 60_000, 6_000, 2_600, 900, 320];
 
@@ -78,7 +78,7 @@ export class Ribbons {
     this.restyle(ctx.style);
     ctx.scene.add(this.mesh);
     this.unwatch.push(
-      ctx.terrain.onRefine((...box) => { this.stale.push(box); }),
+      ctx.terrain.onRefine((...box) => { if (this.courses.length) this.stale.push(box); }),
       ctx.bus.on('quality', () => { this.coarser = 1; this.last.x = Infinity; }),
     );
   }
@@ -147,6 +147,8 @@ export class Ribbons {
         let shift = 0;
         c.walk(eye, DETAIL[quality.tier] * this.coarser, Math.min(reach, far), (p: Node, starts) => {
           if (n >= limit) { n++; return; }
+          // A line long enough to reach the far side of the world breaks there and carries on round the other way.
+          if (Math.abs(p.x - shift) > lap / 2) starts = true;
           if (starts) shift = eye.pos[0] + Math.round((p.x - eye.pos[0]) / lap) * lap;
           for (const s of [0, 1]) {
             const o = (n * 2 + s) * 4;

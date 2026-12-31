@@ -52,10 +52,13 @@ export class Field {
 
   /** The ground in a box changed. */
   touch(space: Space, minX: number, minY: number, maxX: number, maxY: number) {
-    const s = this.shown;
-    if (!s || this.stale) return;
-    const mid = space.toScene([(minX + maxX) / 2, (minY + maxY) / 2]), at = space.toScene(s.pos);
-    this.stale = Math.abs(mid.x - at.x) < s.half + (maxX - minX) / 2 && Math.abs(mid.z - at.z) < s.half + (maxY - minY) / 2;
+    if (this.stale) return;
+    const mid = space.toScene([(minX + maxX) / 2, (minY + maxY) / 2]);
+    this.stale = [this.shown, this.next].some((s) => {
+      if (!s) return false;
+      const at = space.toScene(s.pos);
+      return Math.abs(mid.x - at.x) < s.half + (maxX - minX) / 2 && Math.abs(mid.z - at.z) < s.half + (maxY - minY) / 2;
+    });
   }
 
   /** Samples up to `rows` rows. Returns the rows it used. */

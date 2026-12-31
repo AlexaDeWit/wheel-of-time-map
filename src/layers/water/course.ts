@@ -43,7 +43,7 @@ export class Course {
     for (let i = 0; i < p.length; i++) {
       const a = Math.max(0, i - 1), b = Math.min(p.length - 1, i + 1);
       const back = this.slope(a, i), on = this.slope(i, b), da = this.at[i] - this.at[a], db = this.at[b] - this.at[i];
-      const w = da + db ? db / (da + db) : 0;
+      const w = !da ? 0 : !db ? 1 : db / (da + db); // at the ends, the one side there is
       this.tx.push(back[0] * w + on[0] * (1 - w));
       this.ty.push(back[1] * w + on[1] * (1 - w));
     }
@@ -104,7 +104,7 @@ export class Course {
   walk(eye: { pos: XY; height: number }, detail: number, reach: number, emit: (n: Node, starts: boolean) => void) {
     if (this.length <= 0) return;
     let open = false;
-    const visit = (depth: number, i: number) => {
+    const visit = (depth: number, i: number, from: Node, to: Node) => {
       const len = this.length / 2 ** depth, m = this.node(depth + 1, i * 2 + 1);
       let dx = m.x - eye.pos[0];
       dx -= Math.round(dx / this.lap) * this.lap;
@@ -112,15 +112,15 @@ export class Course {
       const near = Math.hypot(Math.max(0, Math.hypot(dx, m.y - eye.pos[1]) - len * 0.5), eye.height);
       if (near > reach) { open = false; return; }
       if (depth < DEPTH - 1 && (len > this.length / 4 || (len > detail * near && len > MIN_PIECE))) {
-        visit(depth + 1, i * 2);
-        visit(depth + 1, i * 2 + 1);
+        visit(depth + 1, i * 2, from, m);
+        visit(depth + 1, i * 2 + 1, m, to);
         return;
       }
-      if (!open) emit(this.node(depth, i), true);
-      emit(this.node(depth, i + 1), false);
+      if (!open) emit(from, true);
+      emit(to, false);
       open = true;
     };
-    visit(0, 0);
+    visit(0, 0, this.node(0, 0), this.node(0, 1));
   }
 }
 
