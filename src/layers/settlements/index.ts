@@ -2,7 +2,8 @@
 // plan.ts lays a town out, kits.ts says how a culture builds, pool.ts draws them all together.
 import { Frustum, Matrix4, Sphere, Vector3 } from 'three';
 import { FEET_PER_MILE, type Ctx, type Landmark, type Layer, type Place, type XY } from '../../contracts';
-import { isTown, planTown, radiusFt } from './plan';
+import { setFootprint } from './footprint';
+import { isTown, planTown, radiusFt, Use } from './plan';
 import { batches, colour, LEANS, Pool, STOPS, WET, type Batch, type Show } from './pool';
 import { isWet, survey, type Clear } from './site';
 
@@ -10,7 +11,7 @@ const BUDGET = { low: 4_500, mid: 14_000, high: 42_000 } as const; // parts draw
 const SLICE_MS = { low: 3, mid: 4, high: 5 } as const;             // building time a frame
 
 interface TownState {
-  place: Place; slot: number; R: number; pos: XY; elevFt: number; clear: Clear[]; fixed: boolean;
+  place: Place; slot: number; R: number; pos: XY; /** Feet to the farthest part. */ reach: number; elevFt: number; clear: Clear[]; fixed: boolean;
   batches: Batch[] | null; houses: number; others: number; fields: number;
   /** Has the ground here arrived, does the town need laying out, does it need seating again? */
   known: boolean; stale: boolean; unseated: boolean; seated: number; wetness: number;
@@ -47,6 +48,14 @@ function layOut(t: TownState) {
   t.pos = [t.place.pos[0] + shift[0] / FEET_PER_MILE, t.place.pos[1] - shift[1] / FEET_PER_MILE];
   t.batches = batches(plan.parts);
   colour(t.batches, ctx.style);
+  let built = 0;
+  t.reach = 0;
+  for (const p of plan.parts) {
+    const far = Math.hypot(p.x, p.z) + p.w / 2;
+    t.reach = Math.max(t.reach, far);
+    if (p.use !== Use.Field) built = Math.max(built, far);
+  }
+  setFootprint(t.place.id, { pos: t.pos, houses: built / FEET_PER_MILE, fields: t.reach / FEET_PER_MILE });
   t.houses = t.others = t.fields = 0;
   for (const b of t.batches) {
     t.houses += b.ends[1] - b.ends[0];
@@ -69,10 +78,10 @@ function seat(t: TownState, until: number): boolean {
     if (performance.now() > until) return false; // carry on next frame
     const b = t.batches![t.seated], lean = LEANS.has(b.part[0].shape);
     for (let i = 0; i < b.n; i++) {
-      const dx = b.part[i].x / FEET_PER_MILE, dy = -b.part[i].z / FEET_PER_MILE;
+      const { use } = b.part[i], dx = b.part[i].x / FEET_PER_MILE, dy = -b.part[i].z / FEET_PER_MILE;
       for (let k = 0; k < 4; k++) {
         p[0] = t.pos[0] + dx * STOPS[k]; p[1] = t.pos[1] + dy * STOPS[k];
-        e[k] = !drowned && k > 0 && isWet(terrain, p) ? WET : height();
+        e[k] = !drowned && (k > 0 || use === Use.House) && isWet(terrain, p) ? WET : height(); // docks stand in the water
       }
       b.elev.set(e, i * 4);
       if (!lean) continue;
@@ -103,7 +112,7 @@ function choose(): { batches: Batch[]; show: Show }[] {
   for (const t of towns) {
     if (!t.batches || t.unseated && !t.show) continue;
     ctx.space.toScene(t.pos, t.elevFt, at);
-    ball.set(at, (t.R * 1.6 * s) / FEET_PER_MILE + camera.position.distanceTo(at) * 0.12);
+    ball.set(at, (t.reach * s) / FEET_PER_MILE + camera.position.distanceTo(at) * 0.12);
     t.show = null;
     if (t.px > 0.7 && frustum.intersectsSphere(ball)) seen.push(t);
   }
@@ -140,14 +149,14 @@ const settlements: Layer = {
         if (Math.hypot(x, z) < R * 2 + size) clear.push({ x, z, r: size / 2 + 40 });
       }
       towns.push({
-        place, slot: towns.length, R, pos: place.pos, elevFt: place.elevFt, clear, fixed: !!mine, batches: null, houses: 0, others: 0, fields: 0,
+        place, slot: towns.length, R, reach: R * 1.6, pos: place.pos, elevFt: place.elevFt, clear, fixed: !!mine, batches: null, houses: 0, others: 0, fields: 0,
         known: false, stale: true, unseated: true, seated: 0, wetness: 0, grown: 0, px: 0, show: null,
       });
     }
     pool = new Pool(c.scene, c.style, towns.length);
     stop = c.terrain.onRefine((x0, y0, x1, y1) => {
       for (const t of towns) {
-        const m = (t.R * 3) / FEET_PER_MILE, mid = (x0 + x1) / 2, x = mid + (t.place.pos[0] - mid) - Math.round((t.place.pos[0] - mid) / lap) * lap;
+        const m = Math.max(t.R * 3, t.reach + t.R * 4) / FEET_PER_MILE, mid = (x0 + x1) / 2, x = mid + (t.place.pos[0] - mid) - Math.round((t.place.pos[0] - mid) / lap) * lap;
         if (x < x0 - m || x > x1 + m || t.place.pos[1] < y0 - m || t.place.pos[1] > y1 + m) continue;
         t.known = true;
         t.unseated = true;

@@ -19,9 +19,9 @@ export const CROPS: Mix<Mat> = [dyed('leaf', Biome.Farmland), dyed('leaf', Biome
 export type Mark =
   | 'palace' | 'domes' | 'keep' | 'bells' | 'spires' | 'square-towers' | 'banners' | 'masts' | 'arena' | 'black-towers' | 'inn';
 
-export interface Kit {
+export interface Look { body: Mix<Mat>; roof: Mix<Mat> }
+export interface Kit extends Look {
   layout: 'streets' | 'grid' | 'hold' | 'stedding';
-  body: Mix<Mat>; roof: Mix<Mat>;
   shape: Mix<'gable' | 'hip' | 'flat' | 'stack' | 'cone'>;
   /** Roof height against the house's depth. Steep sheds snow. */
   pitch: number;
@@ -29,7 +29,7 @@ export interface Kit {
   /** House front and depth in feet, and the gap to the next. Large ones stand for a terrace. */
   front: [number, number]; depth: number; gap: number;
   /** Walled when it is a: */
-  walled: Mix<'city' | 'town' | 'village' | 'fortress'>;
+  walled: Mix<'city' | 'town' | 'village' | 'fortress' | 'ruin'>;
   wall: { mat: Mat; height: number; thick: number; tower: 'tower' | 'square' | 'none'; cap?: Mat; every: number };
   marks: Mix<Mark>;
   markMat: Mat; markRoof: Mix<Mat>;
@@ -56,8 +56,8 @@ const BORDER: Kit = {
 
 export const kits = {
   andoran: ANDOR,
-  // Thatched houses on brick or stone, no walls; sheep, tabac, apples.
-  'two-rivers': { ...ANDOR, body: ['wall', 'wall', 'stone', 'wood'], roof: [THATCH], shape: ['gable', 'gable', 'hip'], pitch: 0.85, storeys: [1, 2], walled: [], marks: ['inn'], fields: { shape: 'strips', reach: 3.6, hedge: 'stone', orchards: 0.2 } },
+  // Frame houses on brick or stone, mostly thatched, no walls; sheep, tabac, apples.
+  'two-rivers': { ...ANDOR, body: ['wall', 'wood', 'wood', 'stone'], roof: [THATCH], shape: ['gable', 'gable', 'hip'], pitch: 0.85, storeys: [1, 2], walled: [], marks: ['inn'], fields: { shape: 'strips', reach: 3.6, hedge: 'stone', orchards: 0.2 } },
   shienaran: BORDER,
   arafellin: { ...BORDER, pitch: 1, roof: [SLATE, 'roof', 'wood'], marks: ['bells', 'keep'], markRoof: ['metal'] },
   // Bright glazed roof tiles over stone.
@@ -80,10 +80,11 @@ export const kits = {
   altaran: { ...ANDOR, body: ['stone', BRICK, 'wall', PLASTER], roof: ['roof', 'roof', OCHRE], shape: ['hip', 'gable', 'flat'], pitch: 0.32, storeys: [1, 3], marks: ['domes'], markRoof: ['roof', BLUE, OCHRE], fields: { shape: 'strips', reach: 2.8, hedge: 'stone', orchards: 0.42 } },
   // Gray stone under tiles of every colour, often neglected.
   murandian: { ...ANDOR, body: ['stone', 'stone', 'wall'], roof: [BLUE, 'roof', PLUM, GREEN], marks: ['keep'], wall: { ...GRAY_WALL, height: 32, every: 900 } },
-  // Pale dressed stone, towers by the hundred, bright tiles, canals for streets, no wall.
-  illianer: { ...ANDOR, body: ['whitestone', 'wall', 'whitestone'], roof: ['roof', BLUE, GREEN, TEAL, OCHRE], shape: ['hip', 'gable'], pitch: 0.4, storeys: [2, 4], walled: [], marks: ['palace', 'spires', 'spires'], markMat: 'whitestone', markRoof: ['roof', TEAL], canals: 0.5, fields: { shape: 'squares', reach: 2.2, hedge: null, orchards: 0.12 } },
-  // Narrow winding streets; wood outside, white-domed palaces within a dark gray wall.
-  tairen: { ...ANDOR, body: ['wood', 'stone', 'wall'], roof: ['roof', 'roof', SLATE], shape: ['hip', 'gable'], pitch: 0.35, storeys: [1, 3], front: [30, 50], gap: 6, walled: ['city', 'fortress'], wall: { ...GRAY_WALL, mat: DARK, height: 55 }, marks: ['domes', 'spires'], markMat: 'whitestone', markRoof: ['whitestone'], fields: { shape: 'squares', reach: 2.4, hedge: null, orchards: 0.3 } },
+  // Pale stone, towers and palaces under red and green tiles, purple on the greatest, cut by canals, no wall.
+  illianer: { ...ANDOR, body: ['whitestone', 'wall', 'whitestone'], roof: ['roof', GREEN], shape: ['hip', 'gable'], pitch: 0.4, storeys: [2, 4], walled: [], marks: ['palace', 'spires', 'spires'], markMat: 'whitestone', markRoof: [PLUM, 'roof', GREEN], canals: 0.5, fields: { shape: 'squares', reach: 2.2, hedge: null, orchards: 0.12 } },
+  // Narrow winding streets under slate and tile; towers and white-domed palaces within a dark gray wall.
+  // The timber in the outer town is a guess.
+  tairen: { ...ANDOR, body: ['wood', 'stone', 'wall'], roof: ['roof', SLATE], shape: ['hip', 'gable'], pitch: 0.35, storeys: [1, 3], front: [30, 50], gap: 6, walled: ['city', 'fortress'], wall: { ...GRAY_WALL, mat: DARK, height: 55 }, marks: ['domes', 'spires'], markMat: 'whitestone', markRoof: ['whitestone'], fields: { shape: 'squares', reach: 2.4, hedge: null, orchards: 0.3 } },
   mayener: { ...ANDOR, body: ['whitestone', 'stone', 'wall'], roof: ['roof', TEAL], shape: ['hip', 'gable'], pitch: 0.35, marks: ['palace', 'masts'], wall: { ...GRAY_WALL, height: 60 } },
   // Falme: dark stone, slate roofs, steep streets, no wall.
   'toman-head': { ...ANDOR, body: [DARK, DARK, 'stone'], roof: [SLATE], pitch: 0.6, walled: [], marks: ['masts'], storeys: [1, 2] },
@@ -93,11 +94,12 @@ export const kits = {
   sharan: { ...ANDOR, body: [CLAY, 'wall'], roof: ['roof', PLUM], shape: ['flat', 'flat', 'hip'], pitch: 0.3, storeys: [1, 2], walled: ['city', 'town', 'village', 'fortress'], wall: { mat: CLAY, height: 130, thick: 40, tower: 'square', every: 1100 }, marks: ['square-towers'], markMat: CLAY, markRoof: [PLUM], fields: { shape: 'squares', reach: 2, hedge: null, orchards: 0.1 } },
   // Little is described. Sweeping hipped roofs and tall towers are this map's guess.
   seanchan: { ...ANDOR, body: ['whitestone', 'wall', 'wood'], roof: [TEAL, 'roof', GREEN], shape: ['hip', 'hip', 'cone'], pitch: 0.6, storeys: [1, 4], marks: ['palace', 'spires', 'square-towers'], markMat: 'whitestone', markRoof: [TEAL, 'metal'], wall: { ...GRAY_WALL, mat: 'whitestone', height: 70 }, fields: { shape: 'squares', reach: 2.6, hedge: null, orchards: 0.12 } },
+  // Thatched huts on posts are this map's guess.
   seafolk: { ...ANDOR, body: ['wood', 'sail'], roof: [THATCH], shape: ['hip'], pitch: 0.7, storeys: [1, 1], walled: [], marks: ['masts'], fields: { shape: 'plots', reach: 1.6, hedge: null, orchards: 0.5 } },
   // Turf mounds in flower under the Great Trees.
   ogier: { ...ANDOR, layout: 'stedding', body: [TURF], roof: [TURF], walled: [], marks: [], fields: { shape: 'none', reach: 1, hedge: null, orchards: 0 } },
-  // Shadar Logoth: vast pale palaces, domes and broken towers.
-  aridhol: { ...ANDOR, body: ['whitestone', 'whitestone', 'stone'], roof: ['whitestone'], shape: ['flat', 'hip'], pitch: 0.3, storeys: [3, 7], front: [60, 110], depth: 60, marks: ['domes', 'palace', 'spires', 'domes'], markMat: 'whitestone', markRoof: ['whitestone'], fields: { shape: 'none', reach: 1, hedge: null, orchards: 0 } },
+  // Shadar Logoth: enormous breached walls, pale marble palaces, a dome on almost every building, broken towers.
+  aridhol: { ...ANDOR, walled: ['ruin'], wall: { ...GRAY_WALL, mat: 'whitestone', height: 75, thick: 40 }, body: ['whitestone', 'whitestone', 'stone'], roof: ['whitestone'], shape: ['flat', 'hip'], pitch: 0.3, storeys: [3, 7], front: [60, 110], depth: 60, marks: ['domes', 'palace', 'spires', 'domes'], markMat: 'whitestone', markRoof: ['whitestone'], fields: { shape: 'none', reach: 1, hedge: null, orchards: 0 } },
   shadow: { ...BORDER, body: ['blighted', DARK], roof: ['blighted'], wall: { ...BORDER.wall, mat: DARK, height: 90 }, marks: ['keep', 'black-towers'], markMat: DARK, markRoof: ['blighted'], fields: { shape: 'none', reach: 1, hedge: null, orchards: 0 } },
   generic: { ...ANDOR, marks: ['keep'] },
 } satisfies Record<string, Kit>;
@@ -118,8 +120,8 @@ export function cultureOf(p: { culture: string; region: string | null; type: str
   return ALSO[p.culture] ?? BY_REGION[p.region ?? ''] ?? 'generic';
 }
 
-/** What the books say about one place, where it differs from its culture's habit. Radii are guesses at a
- *  plausible size, in feet. Ring walls are fractions of that radius. */
+/** What the books say about one place, where it differs from its culture's habit. Radii, in feet, are
+ *  this map's choice, and the greatest cities are drawn smaller than told: Caemlyn's wall is over 24 miles long. Ring walls are fractions of that radius. */
 export interface Own {
   radius?: number; walls?: number[]; wall?: Partial<Kit['wall']>; kit?: Partial<Kit>;
   /** The middle of town: an open square or green, in feet. */
@@ -128,29 +130,33 @@ export interface Own {
   inner?: { radius: number; body: Mix<Mat>; roof: Mix<Mat>; wall?: Mat };
   /** Docks along the water. */
   docks?: boolean;
+  /** A crowded quarter outside the wall, and what it is built of. */
+  outside?: Look;
 }
 const HUGE = 6600;
 export const own: Record<string, Own> = {
-  // Gray silver-streaked wall 50 feet high with round towers; a white Inner City of domes and slim spires; markets outside.
-  caemlyn: { radius: HUGE, wall: { height: 50 }, inner: { radius: 0.36, body: ['whitestone'], roof: ['whitestone', 'metal'], wall: 'whitestone' }, kit: { marks: ['palace', 'domes', 'spires'] } },
-  // High gray walls in an exact square round a strict grid.
-  'cairhien-city': { radius: 5600, docks: true, wall: { height: 70 } },
+  // Gray silver-streaked wall with round towers; a white Inner City of purple, white and gold domes; Low Caemlyn
+  // outside. The wall's height is a guess.
+  caemlyn: { radius: HUGE, wall: { height: 50 }, inner: { radius: 0.36, body: ['whitestone'], roof: ['whitestone', PLUM, OCHRE], wall: 'whitestone' }, kit: { marks: ['palace', 'domes', 'spires'], markRoof: [OCHRE, PLUM, 'whitestone'] }, outside: ANDOR },
+  // High gray walls in an exact square round a strict grid; the timber Foregate crowds outside them.
+  'cairhien-city': { radius: 5600, docks: true, wall: { height: 70 }, outside: { body: ['wood', 'wall', 'wood'], roof: ['wood', 'roof'] } },
   'tear-city': { radius: HUGE, walls: [0.52], docks: true, inner: { radius: 0.5, body: ['whitestone', 'stone'], roof: ['whitestone', 'roof'] } },
   'illian-city': { radius: HUGE, docks: true },
   'ebou-dar': { radius: 6000, docks: true, kit: { body: [PLASTER], roof: [PLASTER, PLASTER, 'roof'], canals: 0.4, marks: ['domes', 'domes', 'spires'] } },
-  tanchico: { radius: 6800, docks: true, kit: { marks: ['arena', 'domes', 'spires', 'domes'] } },
+  // White, with hundreds of thin towers and pointed domes, some gilded, and three great open-air circles.
+  tanchico: { radius: 6800, docks: true, kit: { body: [PLASTER, PLASTER, 'wall'], marks: ['arena', 'domes', 'spires', 'domes', 'spires', 'spires'], markRoof: ['whitestone', OCHRE, 'whitestone'] } },
   'bandar-eban': { radius: 5200, docks: true }, amador: { radius: 4200 },
   // Tiled in blue, red, purple and green; gray walls crumbling, the inner ones worse.
   lugard: { radius: 4800, walls: [1, 0.5] },
   // Three tall ringwalls.
   chachin: { radius: 4600, walls: [1, 0.68, 0.38] },
   canluum: { radius: 3400 }, maradon: { radius: 3600 }, 'fal-moran': { radius: 3300 }, 'shol-arbela': { radius: 4000, kit: { marks: ['bells', 'bells', 'bells', 'palace'] } },
-  'fal-dara': { radius: 1900, walls: [1, 0.36] },
+  'fal-dara': { radius: 1900, walls: [1, 0.36], wall: { height: 50 } },
   mayene: { radius: 2800, docks: true }, godan: { docks: true, kit: { walled: ['town'] } },
-  // A log palisade nearly twenty feet high, wooden watchtowers.
-  baerlon: { radius: 1900, wall: { mat: 'wood', height: 20, thick: 6, tower: 'square', every: 420 }, kit: { body: ['wood', 'wall'], roof: ['roof'] } },
-  // Brick and timber round a great paved square at the bridge foot.
-  whitebridge: { radius: 1500, heart: 260, docks: true, kit: { body: [BRICK, 'wood'] } },
+  // A log wall nearly twenty feet high with timber watchtowers; stone and wood under slate and tile, no thatch.
+  baerlon: { radius: 1900, wall: { mat: 'wood', height: 20, thick: 6, tower: 'square', every: 420 }, kit: { body: ['wood', 'stone'], roof: ['roof', SLATE] } },
+  // Tall brick and stone houses round a paved square at the bridge foot.
+  whitebridge: { radius: 1500, heart: 260, docks: true, kit: { body: [BRICK, 'stone'], storeys: [2, 3] } },
   aringill: { radius: 1500, docks: true }, maerone: { docks: true }, 'four-kings': { radius: 1000, kit: { walled: [], body: ['wood', 'wall'] } },
   falme: { radius: 1700, docks: true },
   // Thatched houses scattered round a broad Green.
@@ -161,9 +167,9 @@ export const own: Record<string, Own> = {
   jurador: { radius: 1700 }, maderin: { radius: 2000, kit: { body: [BRICK, BRICK, 'stone'], storeys: [3, 4] } },
   malden: { radius: 1300, kit: { body: ['wood', 'stone'], roof: [SLATE], marks: ['keep'] } },
   'cold-rocks-hold': { radius: 1700 },
-  // Thirteen fortresses of unpolished black marble.
+  // Thirteen fortresses of unpolished black marble. Standing them in a ring is a guess.
   imfaral: { radius: 5400, kit: { marks: ['black-towers', 'palace'] } }, seandar: { radius: 7600, docks: true },
   'shadar-logoth': { radius: 5200 },
 };
-/** Never drawn here: another piece's model fills them, or at the start of the story nothing stands there. */
+/** Never drawn here: a landmark's own model fills them, hardly anything is left to see, or, for Rhuidean, fog hides it. */
 export const absent = new Set(['tar-valon', 'stone-of-tear', 'black-tower', 'artur-hawkwing-statue-ruin', 'manetheren-city', 'rhuidean']);

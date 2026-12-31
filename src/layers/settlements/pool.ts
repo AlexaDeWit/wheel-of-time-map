@@ -22,7 +22,9 @@ const PROJECT = /* glsl */ `
   float ts = t0.z;
   vec2 pair = ts < 3.0 ? aElev.xy : ts < 10.0 ? aElev.yz : aElev.zw;
   float part = ts < 3.0 ? (ts - 1.0) / 2.0 : ts < 10.0 ? (ts - 3.0) / 7.0 : min(1.0, (ts - 10.0) / 30.0);
-  float dry = min(pair.x, pair.y) < -5.0 ? 0.0 : 1.0;
+  // Water at one end: the part shrinks away towards it and keeps the height of the dry end.
+  float dry = pair.x < -5.0 ? (pair.y < -5.0 ? 0.0 : part) : pair.y < -5.0 ? 1.0 - part : 1.0;
+  if (pair.x < -5.0) pair.x = pair.y; else if (pair.y < -5.0) pair.y = pair.x;
   float swell = aTown.y < 0.5 ? t1.y : aTown.y < 1.5 ? t1.x : 1.0;
   mat3 townTurn = mat3(instanceMatrix);
   vec3 local = townTurn * vec3(transformed.x, 0.0, transformed.z) * vec3(1.0, uExaggeration, 1.0) + vec3(0.0, transformed.y * townTurn[1].y * t1.z, 0.0);

@@ -11,7 +11,7 @@ export function isWet(t: Terrain, p: XY): boolean {
 }
 
 /** Stretches of line near a town, in feet from its centre: x east, z south. */
-interface Stretch { type: Line['type']; ax: number; az: number; bx: number; bz: number; half: number }
+export interface Stretch { type: Line['type']; ax: number; az: number; bx: number; bz: number; half: number }
 
 export function linesNear(ctx: Ctx, pos: XY, reachFt: number): Stretch[] {
   const { xMin, xMax } = ctx.world.meta, lap = xMax - xMin, reach = reachFt / FEET_PER_MILE, out: Stretch[] = [];
@@ -33,17 +33,14 @@ function distance(s: Stretch, x: number, z: number): number {
 }
 
 /** Directions in which roads cross a circle round the town. */
-function roadsOut(near: Stretch[], r: number): number[] {
+export function roadsOut(near: Stretch[], r: number): number[] {
   const out: number[] = [];
   for (const s of near) {
     if (s.type !== 'road') continue;
-    const steps = Math.max(1, Math.ceil(Math.hypot(s.bx - s.ax, s.bz - s.az) / (r * 0.1)));
-    let was = Math.hypot(s.ax, s.az) < r;
-    for (let i = 1; i <= Math.min(steps, 4000); i++) {
-      const x = s.ax + ((s.bx - s.ax) * i) / steps, z = s.az + ((s.bz - s.az) * i) / steps, is = Math.hypot(x, z) < r;
-      if (is !== was) out.push(Math.atan2(z, x));
-      was = is;
-    }
+    // Where the segment enters and leaves the circle: |a + t(b - a)| = r.
+    const dx = s.bx - s.ax, dz = s.bz - s.az, A = dx * dx + dz * dz, B = s.ax * dx + s.az * dz, C = s.ax * s.ax + s.az * s.az - r * r, D = B * B - A * C;
+    if (A === 0 || D <= 0) continue;
+    for (const t of [(-B - Math.sqrt(D)) / A, (-B + Math.sqrt(D)) / A]) if (t >= 0 && t < 1) out.push(Math.atan2(s.az + t * dz, s.ax + t * dx));
   }
   return out;
 }

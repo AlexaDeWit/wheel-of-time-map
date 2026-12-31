@@ -6,7 +6,7 @@
 // the streets with their ends to them, and the space behind fills last. Fields lie in blocks of long
 // strips, close to the houses, as in open-field villages.
 import type { Place } from '../../contracts';
-import { absent, CROPS, cultureOf, kits, own, PAVING, WATER, type Kit, type Mark, type Mat } from './kits';
+import { absent, CROPS, cultureOf, kits, own, PAVING, WATER, type Kit, type Look, type Mark, type Mat } from './kits';
 import { hashText, seeded, type Rng } from './random';
 import type { Shape } from './shapes';
 
@@ -153,7 +153,6 @@ function gridStreets(b: Builder, R: number, spacing: number): Street[] {
   return streets;
 }
 
-interface Look { body: readonly Mat[]; roof: readonly Mat[] }
 interface Decay { ruined: number }
 
 /** One house, front along `turn`. */
@@ -241,11 +240,11 @@ function addMark(b: Builder, mark: Mark, kit: Kit, R: number, heart: number, slo
       towerAt(b, 'tower', m, b.pick(kit.markRoof), Use.Mark, x, z, 0, w, h, w * 1.7);
     } break;
     case 'square-towers': for (let i = 0; i < (city ? 16 : 3); i++) {
-      const [x, z] = spot(0.7), w = b.between(0.14, 0.2) * size, h = w * b.between(2.4, 4.6);
+      const [x, z] = spot(0.7), w = b.between(0.14, 0.2) * size, broken = kit.layout === 'grid' && i % 3 === 0, h = w * b.between(2.4, 4.6) * (broken ? 1.8 : 1);
       claim(x, z, w * 1.4);
       b.add('block', m, Use.Mark, x, z, 0, w, h, w, 0, 1);
-      // Cairhien's great towers stand unfinished, under scaffolding.
-      if (kit.layout === 'grid' && i % 3 === 0) b.add('block', 'wood', Use.Mark, x, z, 0, w * 1.16, h * 0.16, w * 1.16, h * 0.86); else b.add('hip', cap, Use.Mark, x, z, 0, w, w * 0.35, w, h);
+      // Cairhien's Topless Towers: tops broken in the Aiel War, wrapped in scaffolding.
+      if (broken) b.add('block', 'wood', Use.Mark, x, z, 0, w * 1.16, h * 0.16, w * 1.16, h * 0.86); else b.add('hip', cap, Use.Mark, x, z, 0, w, w * 0.35, w, h);
     } break;
     case 'keep': {
       const [x, z] = slot === 0 ? [0, 0] : spot(0.35), s = size * 0.8, h = s * 0.42;
@@ -275,10 +274,10 @@ function addMark(b: Builder, mark: Mark, kit: Kit, R: number, heart: number, slo
     } break;
     case 'inn': {
       // The biggest house in the village, on the green, with its stable behind.
-      const x = heart * 0.2, z = -heart - 34;
-      claim(x, z, 84, 46); claim(x + 14, z - 62, 60, 30);
-      b.add('body', 'stone', Use.Mark, x, z, 0, 78, 13, 38, 0, 1); b.add('body', 'whitestone', Use.Mark, x, z, 0, 82, 11, 42, 13, 1);
-      b.add('gable', 'roof', Use.Mark, x, z, 0, 82, 22, 42, 24, 1); b.add('body', 'wood', Use.House, x + 14, z - 62, 0, 56, 12, 26); b.add('gable', b.pick(kit.roof), Use.House, x + 14, z - 62, 0, 56, 14, 26, 12);
+      const x = heart + 34, z = 0, q = Math.PI / 2; // at the east end, like the Winespring Inn
+      claim(x, z, 46, 84); claim(x + 62, z + 14, 30, 60);
+      b.add('body', 'stone', Use.Mark, x, z, q, 78, 13, 38, 0, 1); b.add('body', 'whitestone', Use.Mark, x, z, q, 82, 11, 42, 13, 1);
+      b.add('gable', 'roof', Use.Mark, x, z, q, 82, 22, 42, 24, 1); b.add('body', 'wood', Use.House, x + 62, z + 14, q, 56, 12, 26); b.add('gable', b.pick(kit.roof), Use.House, x + 62, z + 14, q, 56, 14, 26, 12);
       break;
     }
     case 'banners': case 'masts': break; // hung on houses and docks below
@@ -430,8 +429,14 @@ export function planTown(place: Place, set: Setting): Town {
       house(b, kit, kit, x, z, g, w, depth * 0.85, 1);
     }
   }
+  if (mine.outside) for (let i = 0; i < 2600; i++) { // no plan at all: whatever ground is free, thickest by the wall
+    const a = rng() * TAU, r = R * edge(a) * (1.04 + 0.3 * rng() ** 1.6), x = r * Math.cos(a), z = r * Math.sin(a), w = b.between(...kit.front) * grain * 0.8, turn = a + Math.PI / 2 + b.between(-0.35, 0.35);
+    if (set.blocked(x, z) || gates.some((g) => Math.abs(r * Math.sin(a - g)) < 45 && Math.cos(a - g) > 0) || !b.ground.free(x, z, w * 1.15, depth * 0.9, turn)) continue;
+    b.ground.take(x, z, w * 1.15, depth * 0.9, turn);
+    house(b, kits.andoran, mine.outside, x, z, turn, w, depth * 0.72, rng() < 0.3 ? 2 : 1);
+  }
   if (set.shore && (mine.docks || kit.marks.includes('masts')) && set.shore.distance < R * 1.3) docks(b, set.shore, R);
-  if (!ruined && place.status !== 'abandoned') fields(b, kit, walled ? R * 1.12 : R, edge, roads, square);
+  if (!ruined && place.status !== 'abandoned') fields(b, kit, mine.outside ? R * 1.36 : walled ? R * 1.12 : R, edge, roads, square);
   return done();
 }
 

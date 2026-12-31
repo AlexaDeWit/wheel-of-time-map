@@ -3,6 +3,7 @@ import type { Place } from '../../contracts';
 import { cultureOf, kits, own } from './kits';
 import { planTown, radiusFt, Use, type Setting } from './plan';
 import { batches, upTo } from './pool';
+import { roadsOut } from './site';
 
 const place = (o: Partial<Place>): Place => ({
   id: 'somewhere', name: 'Somewhere', aliases: [], type: 'town', region: null, pos: [0, 0], posErr: 0, elevFt: 0, area: 'a', importance: 3,
@@ -29,6 +30,12 @@ describe('town plans', () => {
     const village = houses(place({ id: 'emonds-field', type: 'village', importance: 2, culture: 'two-rivers' })).length;
     expect(village).toBeGreaterThan(40);
     expect(village).toBeLessThan(160);
+  });
+  it('find a road that comes from far away', () => {
+    const near = (ax: number, bx: number) => roadsOut([{ type: 'road', ax, az: 0, bx, bz: 0, half: 0 }], 1000);
+    expect(near(5e6, 0)).toEqual([0]);
+    expect(near(-5e6, 5e6)).toHaveLength(2);
+    expect(near(5e6, 2000)).toHaveLength(0);
   });
   it('leave blocked ground clear', () => {
     const s: Setting = { ...open, blocked: (x) => x > 300 };

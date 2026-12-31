@@ -3,7 +3,7 @@
 // its density on screen from the ground to the clouds, and no tree ever pops in or out.
 import { BufferAttribute, BufferGeometry, DynamicDrawUsage, Frustum, InstancedBufferAttribute, InstancedMesh, Matrix4, Sphere, Vector2, Vector3, type Material } from 'three';
 import { Biome, FEET_PER_MILE, type Ctx, type Layer, type Role, type StylePack } from '../../contracts';
-import { isTown, radiusFt } from '../settlements/plan';
+import { footprints, onFootprint } from '../settlements/footprint';
 import { placed } from '../settlements/seat';
 import { coverAt } from '../settlements/site';
 
@@ -69,20 +69,19 @@ const HEAD = /* glsl */ `
 const PROJECT = /* glsl */ `
   vec3 root = vec3(instanceMatrix[3].x + uBase.x, instanceMatrix[3].y * uExaggeration + uBase.y, instanceMatrix[3].z + uBase.z);
   float away = length(root), big = max(1.0, pow(away / uGrow.x, uGrow.y));
-  float stay = clamp(aRank + 1.0 - log2(big), 0.0, 1.0) * smoothstep(uCut, uCut * 0.7, away);
+  float stay = clamp(aRank + 1.0 - log2(big), 0.0, 1.0) * (1.0 - smoothstep(uCut * 0.7, uCut, away));
   vec3 grown = mat3(instanceMatrix) * transformed * big * stay;
   grown.y *= pow(big, -0.3);
   vec4 mvPosition = vec4(mat3(viewMatrix) * (root + grown), 1.0);
   gl_Position = projectionMatrix * mvPosition;`;
 
-let ctx: Ctx, stop: (() => void) | undefined, near: number, limit = 0, timer = 0, drawnNear = 1, dirty = true, shown = '';
+let ctx: Ctx, stops: (() => void)[] = [], near: number, limit = 0, timer = 0, drawnNear = 1, dirty = true, shown = '';
 const uBase = { value: new Vector3() }, uGrow = { value: new Vector2(1, POWER) }, uCut = { value: 100 };
 const chunks = new Map<string, Chunk>(), base = { x: 0, y: 0 };
 let queue: Chunk[] = [], tick = 0;
 interface Drawn { kind: Kind; mesh: InstancedMesh; rank: InstancedBufferAttribute; size: number }
 const drawn = new Map<Kind, Drawn>();
 let materials = new Map<Kind, Material>();
-let towns: { x: number; y: number; r: number }[] = [];
 const frustum = new Frustum(), view = new Matrix4(), ball = new Sphere(), at = new Vector3();
 
 function makeMaterials(style: StylePack) {
@@ -110,14 +109,15 @@ function kindAt(biome: Biome, elevFt: number, y: number, r: number): Kind {
 function grow(c: Chunk) {
   const out: Record<Kind, number[]> = { broad: [], conifer: [], scrub: [], dead: [] }, step = 2 ** c.level, p: [number, number] = [0, 0];
   const swell = Math.max(1, (reach(c.level) / 6) ** 0.6), mid = c.size / 2;
-  const by = towns.filter((t) => Math.abs(wrapNear(t.x - c.x - mid)) < mid + t.r * swell && Math.abs(t.y - c.y - mid) < mid + t.r * swell);
+  const by = [...footprints.values()].filter((t) => Math.abs(wrapNear(t.pos[0] - c.x - mid)) < mid + t.fields * swell && Math.abs(t.pos[1] - c.y - mid) < mid + t.fields * swell);
   c.high = 0;
   for (let a = 0; a < CELLS; a++) for (let b = 0; b < CELLS; b++) {
     const i = c.i * CELLS * step + a * step, j = c.j * CELLS * step + b * step, rank = rankOf(i, j), wide = SPACING * 2 ** Math.min(rank, 6);
     p[0] = i * SPACING + (dice(i, j, 1) - 0.5) * wide * 0.85; p[1] = j * SPACING + (dice(i, j, 2) - 0.5) * wide * 0.85;
     const cover = coverAt(ctx.terrain, p);
     if (!cover || cover.shore < 0 || cover.trees < 0.03 || cover.biome === Biome.City || dice(i, j, 3) > cover.trees * 1.05) continue;
-    if (by.some((t) => Math.hypot(wrapNear(t.x - p[0]), t.y - p[1]) < t.r * swell)) continue;
+    // None among houses, and only the odd one among fields.
+    if (by.some((t) => { const d = Math.hypot(wrapNear(t.pos[0] - p[0]), t.pos[1] - p[1]) / swell; return d < t.houses * 1.04 || (d < t.fields && dice(i, j, 8) > 0.12); })) continue;
     const elev = ctx.terrain.elevFt(p), kind = kindAt(cover.biome, elev, p[1], dice(i, j, 4));
     c.high = Math.max(c.high, elev);
     out[kind].push(p[0] - c.x, elev / FEET_PER_MILE, c.y - p[1], 0.75 + 0.55 * dice(i, j, 5), dice(i, j, 6) * 6.28, rank, 0.82 + 0.32 * dice(i, j, 7));
@@ -220,15 +220,19 @@ const vegetation: Layer = {
   init(c) {
     ctx = c;
     near = limit = drawnNear = NEAR[c.quality.tier];
-    towns = c.world.places.filter(isTown).map((p) => ({ x: p.pos[0], y: p.pos[1], r: (radiusFt(p) * 1.1) / FEET_PER_MILE }));
     makeMaterials(c.style);
-    stop = c.terrain.onRefine((x0, y0, x1, y1) => {
+    stops = [onFootprint((_, was, now) => {
+      for (const k of chunks.values()) for (const f of was ? [was, now] : [now]) {
+        const mid = k.size / 2, r = mid + f.fields * Math.max(1, (reach(k.level) / 6) ** 0.6);
+        if (Math.abs(wrapNear(f.pos[0] - k.x - mid)) < r && Math.abs(f.pos[1] - k.y - mid) < r) k.stale = true;
+      }
+    }), c.terrain.onRefine((x0, y0, x1, y1) => {
       for (const k of chunks.values()) {
         const far = wrapNear(k.x + k.size / 2 - (x0 + x1) / 2);
         // Ground much finer than a chunk's own spacing hardly moves its trees.
         if (Math.abs(far) < (x1 - x0 + k.size) / 2 && k.y < y1 && k.y + k.size > y0 && x1 - x0 > k.size * 0.4) k.stale = true;
       }
-    });
+    })];
   },
   update(f) {
     const { quality, camera, flight, space } = ctx, cap = BUDGET[quality.tier];
@@ -259,7 +263,8 @@ const vegetation: Layer = {
   },
   restyle(style) { makeMaterials(style); for (const d of drawn.values()) d.mesh.material = materials.get(d.kind)!; },
   dispose() {
-    stop?.();
+    for (const stop of stops) stop();
+    stops = [];
     for (const d of drawn.values()) { d.mesh.removeFromParent(); d.mesh.geometry.dispose(); d.mesh.dispose(); }
     for (const m of materials.values()) m.dispose();
     drawn.clear(); materials.clear(); chunks.clear(); queue = []; dirty = true; shown = '';
