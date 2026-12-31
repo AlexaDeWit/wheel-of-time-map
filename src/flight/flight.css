@@ -32,4 +32,11 @@
   width: max-content; max-width: min(420px, calc(100% - 32px)); margin: 0; padding: 10px 14px; border-radius: 8px; text-align: center; font-size: 15px; line-height: 1.4;
   color: var(--ui-text); background: color-mix(in srgb, var(--ui-bg) 85%, transparent); border: 1px solid var(--ui-border); transition: opacity 1.2s;
 }
+/* On a narrow screen search and notices fill the top, so the hint sits beside the stick. */
+@media (max-width: 719px) and (min-height: 481px) {
+  .flight-hint {
+    top: auto; left: calc(14px + env(safe-area-inset-left)); bottom: calc(18px + env(safe-area-inset-bottom)); transform: none;
+    width: auto; max-width: none; right: calc(142px + env(safe-area-inset-right)); text-align: left;
+  }
+}
 .flight-hint.gone { opacity: 0; }
