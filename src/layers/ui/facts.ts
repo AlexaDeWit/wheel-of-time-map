@@ -14,18 +14,20 @@ export const HEADINGS: Record<Basis, string> = {
   book: 'From the books', inferred: 'Inferred from the books', history: 'Imagined from history', guess: 'Our own guess',
 };
 
-/** Which heading the main description goes under. */
-export function basisOf(f: Feature): Basis {
-  if (f.kind === 'place' && f.data.stated) return 'book';
+/** Which heading the main description goes under. Regions and lines don't record whether the books state
+ *  them or we inferred them, so theirs is null and the card must not claim either. */
+export function basisOf(f: Feature): Basis | null {
   if (f.data.confidence === 'low') return 'guess';
-  return f.kind === 'place' ? 'inferred' : 'book';
+  if (f.kind !== 'place') return null;
+  return f.data.stated ? 'book' : 'inferred';
 }
 
-export function evidence(c: Confidence, basis: Basis): string {
+export function evidence(c: Confidence, basis: Basis | null): string {
+  if (basis === null) return 'We have not recorded whether the books say this outright or we inferred it.';
+  if (basis === 'inferred') return 'No passage we know of says this outright. We worked it out from what the books do say.';
   if (basis === 'guess') return 'We found no passage that settles this.';
   if (c === 'high') return 'The evidence is good: several passages, or one that says it outright.';
-  if (c === 'medium') return 'The evidence is one passage, or a loose one.';
-  return 'The evidence is thin.';
+  return 'The evidence is one passage, or a loose one.';
 }
 
 export function positionNote(p: Place): string {

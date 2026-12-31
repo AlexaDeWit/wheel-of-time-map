@@ -22,8 +22,8 @@ export function reachOf(r: Region, lap: number): number {
   return all.reduce((a, b) => a + b, 0) / all.length;
 }
 
-/** The position is close enough to trust at a glance. */
-export const sureOfPosition = (p: Place) => p.posErr <= 60 && p.confidence !== 'low';
+/** The position is close enough to trust at a glance. The same line divides the wording on the card. */
+export const sureOfPosition = (p: Place) => p.posErr <= 60;
 
 /** Works for rings that cross the seam: the ring is unrolled first, then tried a lap either way. */
 export function inRing(x: number, y: number, ring: XY[], lap: number): boolean {

@@ -49,6 +49,7 @@
 
 /* Four kinds of detail, four edges: solid for the books, looser the further we are from them. */
 .map-ui .basis { display: flex; flex-direction: column; gap: 6px; padding-left: 12px; border-left: 3px solid var(--ui-accent); }
+.map-ui .basis.unsorted { border-left-color: var(--ui-border); }
 .map-ui .basis.inferred { border-left-style: dashed; }
 .map-ui .basis.history { border-left: 5px double var(--ui-muted); }
 .map-ui .basis.guess { border-left: 3px dotted var(--ui-muted); }
@@ -58,7 +59,6 @@
 .map-ui .via { display: block; font-size: 13px; font-style: normal; color: var(--ui-muted); overflow-wrap: anywhere; }
 .map-ui .via a { display: inline-block; padding: 4px 0; }
 .map-ui .sources li { font-size: 14px; }
-.map-ui .sources p { margin-top: 10px; }
 .news-panel li > * { display: flex; flex-direction: column; width: 100%; padding: 6px 0; text-align: left; }
 .news-panel li button strong { color: var(--ui-accent); }
 

@@ -6,7 +6,7 @@ import { capital, subtitle, type Feature } from './feature';
 import { goTo } from './goto';
 import { newsOf } from './news';
 
-const block = (basis: Basis, heading: string, ...body: (Node | string | null | false)[]) =>
+const block = (basis: Basis | 'unsorted', heading: string, ...body: (Node | string | null | false)[]) =>
   h('section', { class: `basis ${basis}` }, h('h3', {}, heading), ...body);
 
 const link = (url: string, label: string) => h('a', { href: url, target: '_blank', rel: 'noopener noreferrer' }, label);
@@ -14,12 +14,10 @@ const link = (url: string, label: string) => h('a', { href: url, target: '_blank
 function sources(src: Source[]) {
   const list = cite(src);
   if (!list.length) return null;
-  const secondHand = src.some((s) => s.via);
   return h('details', { class: 'sources' }, h('summary', {}, list.length === 1 ? '1 source' : `${list.length} sources`),
     h('ul', {}, ...list.map((c) => h('li', {}, c.title, c.notes.length > 0 && h('span', { class: 'quiet' }, `: ${c.notes.join('; ')}`),
       c.links.length > 0 && h('span', { class: 'via' }, 'via ', ...c.links.flatMap((l, i) => [i ? ', ' : '', link(l.url, l.label)])),
-      c.recalled && h('span', { class: 'via' }, 'from memory, not checked')))),
-    secondHand && h('p', { class: 'quiet' }, 'We read these through reference sites and notes, not in the novels themselves.'));
+      c.recalled && h('span', { class: 'via' }, 'from memory, not checked')))));
 }
 
 const fillList = (fills: Fill[]) => h('ul', {}, ...fills.map((f) => h('li', {}, f.what, ' ', h('span', { class: 'quiet' }, f.why),
@@ -41,10 +39,11 @@ export function drawCard(ctx: Ctx, f: Feature, close: () => void): HTMLElement[]
     h('div', { class: 'body' },
       h('button', { class: 'main', onclick: () => { void goTo(ctx, f); } }, 'Fly there'),
       place && place.aliases.length > 0 && h('p', { class: 'quiet' }, `Also called ${place.aliases.join(', ')}.`),
-      block(basis, HEADINGS[basis],
+      block(basis ?? 'unsorted', basis ? HEADINGS[basis] : 'What we know',
         look ? h('p', {}, look) : h('p', { class: 'quiet' }, 'No description found yet.'),
         place && place.terrain ? h('p', {}, /[.!?]$/.test(place.terrain) ? capital(place.terrain) : `${capital(place.terrain)}.`) : null,
         h('p', { class: 'quiet' }, evidence(f.data.confidence, basis)),
+        src.some((s) => s.via) && h('p', { class: 'quiet' }, 'We read this through reference sites and notes, not in the novels themselves.'),
         sources(src)),
       history.length > 0 && block('history', HEADINGS.history,
         h('p', { class: 'quiet' }, 'The books don\u2019t say this. We made it up to fit, using real places as a model.'), fillList(history)),

@@ -15,7 +15,7 @@ interface Item {
   toward?: XY;
   text: string; cls: string; fontPx: number; spacing: number;
   width: number;                       // of the text at fontPx, 0 until measured
-  el?: HTMLElement; label?: HTMLElement;
+  el?: HTMLElement; label?: HTMLElement; raised?: number;
   on: boolean; offAt: number;
   // The last projection
   x: number; y: number; miles: number; angle: number; scale: number; lift: number;
@@ -121,20 +121,23 @@ function measure(it: Item) {
 }
 
 function solve(altitude: number) {
-  const found: Candidate<Item>[] = [];
+  const found: Candidate<Item>[] = [], [cx, cy] = ctx.flight.pos, lap = ctx.world.meta.xMax - ctx.world.meta.xMin;
   for (const it of items) {
     const mine = it.of.data.id === picked;
     let rank: number;
+    // The flat distance is cheap and rules most items out before anything asks for the ground height.
+    const most = it.of.kind === 'region' ? 500 + altitude * 9 : reachMiles(it.importance, altitude) * (it.of.kind === 'line' ? 0.6 : 1);
+    if (!mine && Math.hypot(lapDelta(cx, it.pos[0], lap), it.pos[1] - cy) > most) continue;
     if (!project(it)) continue;
     if (it.x < 0 || it.x > width || it.y < 0 || it.y > height) continue;
     if (it.of.kind === 'region') {
       // A region is named while it fills a fair part of the view: not when tiny, not from inside it.
       const px = (it.reach * focal) / it.miles, view = Math.min(width, height);
-      if (!mine && (px < 38 || px > view * 1.6 || it.miles > 500 + altitude * 9)) continue;
+      if (!mine && (px < 38 || px > view * 1.6 || it.miles > most)) continue;
       it.scale = Math.min(1.7, Math.max(0.7, px / (view * 0.3)));
       rank = it.importance + 0.3 + Math.abs(Math.log2(px / (view * 0.35))) * 0.5;
     } else {
-      if (!mine && it.miles > reachMiles(it.importance, altitude) * (it.of.kind === 'line' ? 0.6 : 1)) continue;
+      if (!mine && it.miles > most) continue;
       rank = rankOf(it.importance, it.miles, altitude) + (it.of.kind === 'line' ? 1 : 0);
     }
     if (it.on) rank -= 0.5; // what is showing tends to stay
@@ -155,10 +158,14 @@ function solve(altitude: number) {
     .filter((c) => c.item.of.kind === 'region' || c.item.of.data.id === picked || !hidden(c.item));
   const shown = new Set(choose(seen, most).map((c) => c.item));
   for (const it of live) if (it.on && !shown.has(it)) { it.on = false; it.offAt = performance.now(); it.el!.classList.remove('on'); }
-  for (const it of shown) if (!it.on) show(it);
+  const fresh = [...shown].filter((it) => !it.on);
+  if (!fresh.length) return;
+  fresh.forEach(attach);
+  void box.offsetWidth; // one layout for the lot, so that each fade starts from nothing
+  for (const it of fresh) { it.on = true; it.el!.classList.add('on'); live.add(it); }
 }
 
-function show(it: Item) {
+function attach(it: Item) {
   if (!it.el) {
     it.el = document.createElement('div');
     it.el.className = `map-label ${it.cls}`;
@@ -168,13 +175,7 @@ function show(it: Item) {
     if (it.spacing) it.label.style.letterSpacing = `${it.spacing}em`;
     it.el.append(it.label);
   }
-  if (!it.el.isConnected) {
-    box.append(it.el);
-    void it.el.offsetWidth; // so that the fade starts from nothing
-  }
-  it.on = true;
-  it.el.classList.add('on');
-  live.add(it);
+  if (!it.el.isConnected) box.append(it.el);
 }
 
 /** The name under a tap, or else the nearest dot within a fingertip. */
@@ -193,14 +194,16 @@ function hit(px: number, py: number): Item | null {
 
 function listenForTaps() {
   const canvas = ctx.renderer.domElement, { signal } = off;
-  let down: { id: number; x: number; y: number; t: number } | null = null, fingers = 0;
+  let down: { id: number; x: number; y: number; t: number } | null = null;
+  const fingers = new Set<number>();
   canvas.addEventListener('pointerdown', (e) => {
-    fingers++;
-    down = fingers === 1 && e.button === 0 ? { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp } : null;
+    if (e.isPrimary) fingers.clear(); // the first of a new touch: forget any press whose end was never reported
+    fingers.add(e.pointerId);
+    down = fingers.size === 1 && e.button === 0 ? { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp } : null;
   }, { signal });
-  canvas.addEventListener('pointercancel', () => { fingers = Math.max(0, fingers - 1); down = null; }, { signal });
+  canvas.addEventListener('pointercancel', (e) => { fingers.delete(e.pointerId); down = null; }, { signal });
   canvas.addEventListener('pointerup', (e) => {
-    fingers = Math.max(0, fingers - 1);
+    fingers.delete(e.pointerId);
     const d = down;
     down = null;
     if (!d || d.id !== e.pointerId || e.timeStamp - d.t > 350 || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 10) return;
@@ -247,12 +250,15 @@ const labels: Layer = {
         live.delete(it);
         continue;
       }
-      it.el!.style.transform = `translate(${it.x.toFixed(1)}px, ${it.y.toFixed(1)}px)`;
+      // Only the outer element moves each frame. Changing the text's own transform would redraw its halo.
+      const to = `translate(${it.x.toFixed(1)}px, ${it.y.toFixed(1)}px)`;
       if (it.of.kind === 'place') {
-        it.label!.style.transform = `translate(-50%, calc(-100% - ${it.lift.toFixed(1)}px))`;
+        it.el!.style.transform = to;
+        const lift = Math.round(it.lift);
+        if (lift !== it.raised) { it.raised = lift; it.label!.style.transform = `translate(-50%, calc(-100% - ${lift}px))`; }
         it.el!.classList.toggle('near', it.miles < near); // the place itself can be seen, so drop the dot
       } else {
-        it.label!.style.transform = `translate(-50%, -50%) rotate(${it.angle.toFixed(1)}deg) scale(${it.scale.toFixed(3)})`;
+        it.el!.style.transform = `${to} rotate(${it.angle.toFixed(1)}deg) scale(${it.scale.toFixed(3)})`;
       }
     }
   },

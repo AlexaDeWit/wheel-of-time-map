@@ -35,7 +35,9 @@ describe('cards', () => {
     expect(basisOf(f(place('A')))).toBe('book');
     expect(basisOf(f(place('A', { stated: false, confidence: 'medium' })))).toBe('inferred');
     expect(basisOf(f(place('A', { stated: false, confidence: 'low' })))).toBe('guess');
+    expect(basisOf(f(place('A', { stated: true, confidence: 'low' })))).toBe('guess');
     expect(basisOf({ kind: 'region', data: { confidence: 'low' } as Region })).toBe('guess');
+    expect(basisOf({ kind: 'region', data: { confidence: 'high' } as Region })).toBeNull();
   });
   it('joins sources by chapter, keeps every page, and puts those without a book last', () => {
     const c = cite([

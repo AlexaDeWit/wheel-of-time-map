@@ -14,6 +14,7 @@
 .map-label.unsure::before { background: var(--label-halo); border: 1.5px solid currentColor; }
 .map-label.i1::before { width: 9px; height: 9px; left: -4.5px; top: -4.5px; }
 .map-label.near::before { opacity: 0; }
+.map-label.region > span, .map-label.line > span { transform: translate(-50%, -50%); }
 .map-label.region { color: var(--label-region, var(--label-text)); }
 .map-label.region.on { opacity: 0.85; }
 .map-label.water { color: var(--label-water, var(--label-text)); }

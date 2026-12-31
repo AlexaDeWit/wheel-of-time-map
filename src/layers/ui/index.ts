@@ -93,7 +93,7 @@ input.addEventListener('input', () => { if (list.hidden) startSearch(); else dra
 input.addEventListener('keydown', (e) => {
   e.stopPropagation(); // typing never flies the map
   if (e.key === 'Escape') endSearch();
-  else if (e.key === 'Enter') { if (results[Math.max(0, active)]) visit(results[Math.max(0, active)]); }
+  else if (e.key === 'Enter') { if (results[active]) visit(results[active]); }
   else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
     e.preventDefault();
     if (results.length) active = (active + (e.key === 'ArrowDown' ? 1 : active < 0 ? 0 : -1) + results.length) % results.length;
@@ -157,9 +157,15 @@ function announce() {
   note.hidden = false;
 }
 
+/** A press on the map puts away whatever is open. It runs before the flight layer sees the press. */
+const onPress = (e: PointerEvent) => {
+  if (e.target !== ctx.renderer.domElement) return;
+  endSearch();
+  closeNews();
+};
 const onEscape = (e: KeyboardEvent) => {
   if (e.key !== 'Escape') return;
-  if (!panel.hidden) closeNews(); else if (!card.hidden) closeCard();
+  if (!list.hidden) endSearch(); else if (!panel.hidden) closeNews(); else if (!card.hidden) closeCard();
 };
 
 const ui: Layer = {
@@ -176,7 +182,8 @@ const ui: Layer = {
     const offs = [ctx.bus.on('select', ({ placeId }) => showCard(features.find((f) => f.kind === 'place' && f.data.id === placeId) ?? null))];
     onOpenOther(showCard);
     addEventListener('keydown', onEscape);
-    stop = () => { for (const o of offs) o(); onOpenOther(null); removeEventListener('keydown', onEscape); };
+    addEventListener('pointerdown', onPress, true);
+    stop = () => { for (const o of offs) o(); onOpenOther(null); removeEventListener('keydown', onEscape); removeEventListener('pointerdown', onPress, true); };
     announce();
   },
   update({ dt }) {
@@ -188,7 +195,7 @@ const ui: Layer = {
     if (where.textContent !== text) where.textContent = text;
   },
   restyle() {},
-  dispose() { stop(); root.remove(); },
+  dispose() { endSearch(); closeNews(); stop(); root.remove(); },
 };
 /** Size of the box round a region, to tell a wood from the nation it stands in. */
 function size(rings: Region['rings']) {
