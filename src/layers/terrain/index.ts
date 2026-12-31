@@ -2,7 +2,7 @@
 // cover read from two texture arrays that hold one tile a layer. tree.ts picks the tiles, prepare.ts makes them.
 import {
   BufferAttribute, DataArrayTexture, DataTexture, Frustum, HalfFloatType, InstancedBufferAttribute, InstancedBufferGeometry,
-  LinearFilter, Matrix4, Mesh, NearestFilter, RGBAFormat, Box3, Vector3, DynamicDrawUsage, type ShaderMaterial, type WebGLRenderer,
+  LinearFilter, Matrix4, Mesh, RGBAFormat, Box3, Vector3, DynamicDrawUsage, UnsignedByteType, type ShaderMaterial, type TextureDataType, type WebGLRenderer,
 } from 'three';
 import { FEET_PER_MILE, type Ctx, type Quality, type ServiceLayer, type StylePack, type Terrain } from '../../contracts';
 import { fetchTile, sampleHeightFt, tileSize, tileSource, TILE_STRIDE } from '../../core/tiles';
@@ -238,14 +238,15 @@ const terrain: ServiceLayer<Terrain> = {
     ctx = c;
     renderer = c.renderer;
     const depth = Math.min(c.quality.maxTiles, 256); // every WebGL 2 device has 256 layers
-    const array = (half: boolean) => {
+    const array = (type: TextureDataType) => {
       const t = new DataArrayTexture(null, N, N, depth);
-      if (half) { t.type = HalfFloatType; t.magFilter = t.minFilter = LinearFilter; } else t.magFilter = t.minFilter = NearestFilter;
+      t.type = type;
+      t.magFilter = t.minFilter = LinearFilter; // the shader reads biomes with texelFetch, which never blends
       t.source.dataReady = false; // reserve the memory only: tiles are copied in one by one
       t.needsUpdate = true;
       return t;
     };
-    uniforms = { tGround: { value: array(true) }, tCover: { value: array(false) }, uEye: { value: at } };
+    uniforms = { tGround: { value: array(HalfFloatType) }, tCover: { value: array(UnsignedByteType) }, uEye: { value: at } };
     empty();
     renderer.domElement.addEventListener('webglcontextrestored', empty);
     shop = new Workshop(c.quality.tier === 'high' ? 3 : 2);

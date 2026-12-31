@@ -20,7 +20,7 @@ export interface Prepared {
   data: TileData;
   /** RGBA16F: height above `baseFt`, slope east, slope south, shore in samples. */
   ground: Uint16Array;
-  /** RGBA8: biome, trees, guess, unused. */
+  /** RGBA8: biome, trees, guess, and 255 where the samples all round are the same biome. */
   cover: Uint8Array;
   baseFt: number;
   /** Lowest and highest foot in each quarter: SW, SE, NW, NE. */
@@ -30,6 +30,8 @@ export interface Prepared {
 }
 
 export const NEIGHBOURS = [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]] as const;
+
+const AROUND = [-N - 1, -N, -N + 1, -1, 1, N - 1, N, N + 1];
 
 const isSea = (b: number) => b === Biome.Ocean || b === Biome.Shallows;
 
@@ -188,6 +190,7 @@ export function prepare(job: Job): Prepared {
     ground[n * 4 + 2] = toHalf((h[n + s * N] - h[n - u * N]) / ((u + s) * run));
     ground[n * 4 + 3] = toHalf((d.shore[n] - 128) / 16);
     cover[n * 4] = d.biome[n]; cover[n * 4 + 1] = d.trees[n]; cover[n * 4 + 2] = d.guess[n];
+    if (w && e && u && s) cover[n * 4 + 3] = AROUND.every((o) => d.biome[n + o] === d.biome[n]) ? 255 : 0;
   }
   return { data: d, ground, cover, baseFt, range, land };
 }
