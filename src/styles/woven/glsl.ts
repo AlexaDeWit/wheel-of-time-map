@@ -98,8 +98,15 @@ vec3 wvYarn(int b, WvCell w, float elev, float slope, vec3 base, float miles) {
     int dyeOf = pick < 0.34 ? 0 : pick < 0.66 ? 1 : pick < 0.86 ? 3 : 2;
     return uWvQuilt[dyeOf] * (mod(turn > 0.5 ? id.x : id.y, 2.0) > 0.5 ? 0.92 : 1.0);
   }
-  if (b == ${B(Biome.Forest)} || b == ${B(Biome.Conifer)} || b == ${B(Biome.Jungle)})
-    return mod(floor(id.x / 2.0) + floor(id.y / 2.0), 2.0) > 0.5 ? light : dark;
+  // Drifts of light and dark about as wide on screen at any height.
+  float near = w.size * 16.0 * (fract(w.dye * 23.0) < w.next ? 2.0 : 1.0);
+  float drift = wvNoise(w.at / near, max(1.0, 1024.0 / near));
+  if (b == ${B(Biome.Forest)} || b == ${B(Biome.Conifer)} || b == ${B(Biome.Jungle)}) { // crowns: a lit top, a dark foot
+    vec2 crown = mod(id, 3.0);
+    bool top = wvHash(floor(id / 3.0)) < 0.1 + 0.9 * drift;
+    vec3 leaf = crown.y > 1.5 && crown.x > 0.5 ? light * 1.3 : crown.y < 0.5 ? dark * 0.9 : mix(light, dark, 0.4);
+    return top ? leaf : dark * (0.92 + 0.16 * drift);
+  }
   // Bands of height, as in a layered cloth. They widen with distance.
   float wide = 700.0 * exp2(clamp(floor(log2(max(miles, 1.0) / 60.0) + 0.4 * (w.dye - 0.5)), 0.0, 3.0));
   float mist = wvNoise(w.at / 16.0, 64.0);
@@ -110,9 +117,6 @@ vec3 wvYarn(int b, WvCell w, float elev, float slope, vec3 base, float miles) {
   }
   if (b == ${B(Biome.Blight)} && w.dye > 0.93) return uWvEmber * 0.62; // sick flowers in the rot
   vec3 c = band ? light : dark;
-  // Flecks of the other dye, in drifts about as wide on screen at any height.
-  float near = w.size * 16.0 * (fract(w.dye * 23.0) < w.next ? 2.0 : 1.0);
-  float drift = wvNoise(w.at / near, max(1.0, 1024.0 / near));
   return mix(c, band ? dark : light, 0.55 * step(0.85 - 0.75 * drift, w.dye * 0.6));
 }
 vec4 styleTerrain(Surface s) {
