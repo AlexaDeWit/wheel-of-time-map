@@ -37,10 +37,28 @@ jobs:
           [ -n "$sha" ] || { echo 'No commit on main has passed its checks.'; exit 1; }
           git merge-base --is-ancestor "$sha" origin/main || { echo "$sha is not on main."; exit 1; }
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
-          echo "release=$(( ${last#release-} + 1 ))" >> "$GITHUB_OUTPUT"
+          echo "last=${last#release-}" >> "$GITHUB_OUTPUT"
           if [ -z "$ASKED" ] && [ -n "$last" ] && [ "$(git rev-parse "$last^{commit}")" = "$sha" ]; then echo "$last is live already."
           elif ! git cat-file -e "$sha:public/world/world.json" 2>/dev/null && ! git show "$sha:package.json" | grep -q '"bake":'; then echo 'There is no world to publish yet.'
           else git checkout -q "$sha"; echo go=true >> "$GITHUB_OUTPUT"; fi
+      - if: steps.pick.outputs.go
+        id: pages
+        uses: actions/configure-pages@v6
+      # The live world says which "what's new" notes are out, and its number may be ahead of the tags
+      # after a rollback or a failed live check. With nothing live, only the tags count.
+      - if: steps.pick.outputs.go
+        id: number
+        env: { LAST: '${{ steps.pick.outputs.last }}', SITE: '${{ steps.pages.outputs.base_url }}' }
+        run: |
+          live=$RUNNER_TEMP/live.json
+          code=$(curl -sS --retry 3 -o "$live" -w '%{http_code}' "$SITE/world/world.json")
+          case $code in
+            200) at=$(jq -er .meta.release "$live"); echo "live=$live" >> "$GITHUB_OUTPUT" ;;
+            404) at=0 ;;
+            *) echo "The live map answered $code."; exit 1 ;;
+          esac
+          last=${LAST:-0}
+          echo "release=$(( (last > at ? last : at) + 1 ))" >> "$GITHUB_OUTPUT"
       - if: steps.pick.outputs.go
         uses: actions/setup-node@v7
         with: { node-version: 22, cache: npm }
@@ -54,10 +72,8 @@ jobs:
           wait $npm
           npx playwright install --with-deps --only-shell chromium
       - if: steps.pick.outputs.go
-        env: { RELEASE: '${{ steps.pick.outputs.release }}' }
-        run: npm run release -- --release "$RELEASE"
-      - if: steps.pick.outputs.go
-        uses: actions/configure-pages@v6
+        env: { RELEASE: '${{ steps.number.outputs.release }}', LIVE: '${{ steps.number.outputs.live }}' }
+        run: npm run release -- --release "$RELEASE" ${LIVE:+--live "$LIVE"}
       - if: steps.pick.outputs.go
         uses: actions/upload-pages-artifact@v5
         with: { path: out/release/site }
@@ -72,7 +88,7 @@ jobs:
       # Tagged only once it is live and has passed. A rollback gets no tag, so the release it replaced
       # still counts as published and doesn't come back the next night.
       - if: steps.pick.outputs.go && !inputs.ref
-        env: { SHA: '${{ steps.pick.outputs.sha }}', RELEASE: '${{ steps.pick.outputs.release }}' }
+        env: { SHA: '${{ steps.pick.outputs.sha }}', RELEASE: '${{ steps.number.outputs.release }}' }
         run: gh api "repos/$REPO/git/refs" -f ref="refs/tags/release-$RELEASE" -f sha="$SHA" --silent
       - if: steps.pick.outputs.go && !cancelled()
         uses: actions/upload-artifact@v7

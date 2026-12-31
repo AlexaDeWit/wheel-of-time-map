@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 // @ts-expect-error plain JavaScript tool
-import { findPrivate, packTiles } from '../../tools/release/stage.mjs';
+import { findPrivate, numberNotes, packTiles } from '../../tools/release/stage.mjs';
 import { fetchTile, parseTileKey, tileSource } from './tiles';
 
 describe('packs', () => {
@@ -19,6 +19,15 @@ describe('packs', () => {
   });
   it('leaves an unpacked tile alone', () => {
     expect(tileSource({ z: 3, tx: -1, ty: 2 }, 'abc')).toEqual({ path: 'tiles/3/-1_2.abc.png' });
+  });
+});
+
+describe('notes', () => {
+  it('keeps the release of a note that is out and numbers a new one now', () => {
+    const meta = (...improved: { release: number; note: string }[]) => ({ areas: [{ id: 'a', improved }], spots: [{ placeId: 'p', improved: [] }] });
+    const next = meta({ release: 0, note: 'new' }, { release: 0, note: 'old' });
+    numberNotes(next, { meta: meta({ release: 3, note: 'old' }) }, 7);
+    expect(next.areas[0].improved.map((n) => n.release)).toEqual([7, 3]);
   });
 });
 
