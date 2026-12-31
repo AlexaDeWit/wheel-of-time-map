@@ -51,7 +51,7 @@ async function fly({ name, tier, budget, ...screen }) {
   // would starve the screenshot and the other screen.
   await page.addInitScript(() => {
     const draw = window.requestAnimationFrame.bind(window), held = [];
-    let hold = false;
+    let hold = true; // until the page has started and can be told to draw small
     window.requestAnimationFrame = (cb) => (hold ? (held.push(cb), 0) : draw(cb));
     window.__drawn = () => new Promise(draw);
     Object.defineProperty(window, '__hold', { set(v) { hold = v; if (!v) held.splice(0).forEach((cb) => draw(cb)); } });
@@ -97,10 +97,11 @@ async function fly({ name, tier, budget, ...screen }) {
   };
   try {
     await page.goto(url.href);
-    await page.waitForFunction(() => window.__map, null, { timeout: 60_000 });
+    await page.waitForFunction(() => window.__map, null, { timeout: 90_000, polling: 250 });
     await evaluate(() => {
       const { ctx, ready } = window.__map;
       ctx.renderer.setPixelRatio(ctx.quality.pixelRatio * 0.25);
+      window.__hold = false;
       return ready;
     });
     if (args.published) {
