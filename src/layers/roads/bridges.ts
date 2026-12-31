@@ -1,13 +1,15 @@
 // Plain stone bridges over narrow rivers: rows of one arch, one draw call a bridge, only the nearest few.
 import { BufferGeometry, ExtrudeGeometry, InstancedMesh, Matrix4, Shape } from 'three';
-import { FEET_PER_MILE, type Ctx, type Place, type StylePack, type XY } from '../../contracts';
+import { FEET_PER_MILE, type Ctx, type StylePack, type XY } from '../../contracts';
 import { Anchors } from '../../core/anchors';
 import { seated } from '../../core/shader';
 import type { Crossing } from './crossings';
 
 /** Widest water a plain bridge spans, in miles: about 900 ft. */
 export const WIDEST = 0.15;
-const ARCH_FT = 60, WIDE_FT = 34, DECK_FT = 26, HUMP_FT = 10, NEAR = 14, LAND_FT = 40;
+const ARCH_FT = 60, WIDE_FT = 34, DECK_FT = 26, HUMP_FT = 10, NEAR = 14;
+/** Arches at each end that slope down to the bank and sink into it. */
+const RAMP = 2;
 
 /** One arch, in feet: x along the bridge from -30 to 30, the deck at y = DECK_FT, footings well below water. */
 function arch(): BufferGeometry {
@@ -34,10 +36,11 @@ export class Bridges {
   private readonly unwatch: () => void;
 
   constructor(private readonly ctx: Ctx, all: Crossing[]) {
-    // Leave places with their own bridge model alone.
-    const landmarks = ctx.world.places.filter((p) => p.landmark);
-    const mine = all.filter((c) => c.span <= WIDEST && !landmarks.some((p: Place) => Math.hypot(p.pos[0] - c.x, p.pos[1] - c.y) < 3));
     const lap = ctx.world.meta.xMax - ctx.world.meta.xMin;
+    // A bridge with its own model stands within a few miles of its place's mark.
+    const modelled = ctx.world.places.filter((p) => p.landmark?.includes('bridge'));
+    const mine = all.filter((c) => c.span <= WIDEST && !modelled.some(({ pos: [x, y] }) =>
+      Math.hypot(c.x - x - Math.round((c.x - x) / lap) * lap, c.y - y) < 3));
     for (const c of mine) {
       const n = this.arches(c), at: XY = [c.x - Math.floor((c.x - ctx.world.meta.xMin) / lap) * lap, c.y];
       const mesh = new InstancedMesh(this.geometry, this.material(ctx.style), n);
@@ -51,18 +54,21 @@ export class Bridges {
   }
 
   private material(style: StylePack) { return seated(style.material('stone', { instanced: true })); }
-  private arches(c: Crossing) { return Math.max(1, Math.ceil((c.span * FEET_PER_MILE + 2 * LAND_FT) / ARCH_FT)); }
+  private arches(c: Crossing) { return Math.ceil((c.span * FEET_PER_MILE) / ARCH_FT) + 2 * RAMP; }
 
   private seat() {
     const m = new Matrix4();
-    for (const { at, mesh, c } of this.groups) {
-      const ft = this.ctx.terrain.elevFt(at), n = mesh.count, step = ARCH_FT / FEET_PER_MILE;
+    for (const { mesh, c } of this.groups) {
+      const ft = c.river.waterFt(c.downstream), n = mesh.count, step = ARCH_FT / FEET_PER_MILE;
       for (let i = 0; i < n; i++) {
-        const k = i - (n - 1) / 2, half = n / 2, rise = 1 - (k / half) ** 2, tilt = (-2 * k * HUMP_FT) / (half * half) / ARCH_FT;
+        const k = i - (n - 1) / 2, half = n / 2 - RAMP, out = Math.abs(k) - half;
+        // Over water a gentle hump; past it, straight down to the bank.
+        const rise = out < 0 ? HUMP_FT * (1 - (k / half) ** 2) : (-DECK_FT * out) / RAMP;
+        const tilt = (out < 0 ? (-2 * k * HUMP_FT) / (half * half) : (-Math.sign(k) * DECK_FT) / RAMP) / ARCH_FT;
         // Columns: along the road (tilted with the hump), up, across, then the seat.
         m.set(
           c.dx, 0, c.dy, k * step * c.dx,
-          tilt, 1, 0, (ft + HUMP_FT * rise) / FEET_PER_MILE,
+          tilt, 1, 0, (ft + rise) / FEET_PER_MILE,
           -c.dy, 0, c.dx, -k * step * c.dy,
           0, 0, 0, 1);
         mesh.setMatrixAt(i, m);
@@ -78,7 +84,7 @@ export class Bridges {
     const cam = this.ctx.camera.position;
     // Only the nearest few, so a land full of streams stays inside the phone budget.
     const near = this.groups.map((g) => ({ g, d: Math.hypot(g.mesh.position.x - cam.x, g.mesh.position.z - cam.z, cam.y) })).sort((a, b) => a.d - b.d);
-    near.forEach(({ g, d }, i) => { g.mesh.visible = i < 4 && d < NEAR; });
+    near.forEach(({ g, d }, i) => { g.mesh.visible = i < 6 && d < NEAR; });
   }
   restyle(style: StylePack) { for (const { mesh } of this.groups) mesh.material = this.material(style); }
   dispose() {

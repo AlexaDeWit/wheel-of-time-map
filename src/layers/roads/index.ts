@@ -33,7 +33,7 @@ const roads: Layer = {
     ribbons = new Ribbons(ctx, ['road', 'wall'], look, 3);
     const lap = ctx.world.meta.xMax - ctx.world.meta.xMin;
     const rivers = ctx.world.lines.filter((l) => l.type === 'river' && l.points.length > 1).map((l) => new Course(l, lap, ctx.terrain));
-    const met = crossings(ribbons.courses, rivers, lap);
+    const met = crossings(ribbons.courses.filter((c) => c.type === 'road'), rivers, lap);
     for (const { road, along, span } of met) road.gaps.push([along - span / 2, along + span / 2]);
     bridges = new Bridges(ctx, met);
   },

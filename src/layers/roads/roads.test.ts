@@ -16,6 +16,12 @@ it('finds where a road meets a river, and how much water it crosses', () => {
   expect(c.along).toBeCloseTo(10.2);
 });
 
+it('puts the gap at the crossing on a bend too', () => {
+  const road = course('road', 0.01, [0, 0], [10, 0], [12, 9], [30, 9]);
+  const [c] = crossings([road], [course('river', 0.1, [0, 5], [40, 5])], LAP), at = road.place(c.along);
+  expect(Math.hypot(at.x - c.x, at.y - c.y)).toBeLessThan(0.02);
+});
+
 it('finds one across the seam', () => {
   const road = course('road', 0.01, [10940, 3], [-10940, 3]), river = course('river', 0.1, [-10945.3, 10], [-10945.3, -10]);
   const met = crossings([road], [river], LAP);

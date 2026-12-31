@@ -20,9 +20,13 @@ const FLOAT_FT = 40;            // how far a river's surface may stand above the
 const MAX_CACHE = 60_000;
 const MIN_PIECE = 0.008;        // miles, about 50 ft
 
+/** A river's own surface where the ground is carved for it, else on top of ground too coarse to show the valley. */
+const surfaceFt = (ground: number, own: number) => Math.max(0, Math.min(ground + FLOAT_FT, Math.max(ground, own)));
+
 export class Course {
   readonly length: number;
   readonly importance: number;
+  readonly type: Line['type'];
   private readonly at: number[] = [0];      // miles along at each point
   private readonly px: number[]; private readonly py: number[];
   private readonly tx: number[] = []; private readonly ty: number[] = [];
@@ -34,6 +38,7 @@ export class Course {
     const p = line.points.filter((q, i, all) => !i || q[0] !== all[i - 1][0] || q[1] !== all[i - 1][1]);
     this.line = { ...line, points: p };
     this.importance = line.importance;
+    this.type = line.type;
     this.px = p.map((q) => q[0]);
     this.py = p.map((q) => q[1]);
     for (let i = 1; i < p.length; i++) {
@@ -82,13 +87,18 @@ export class Course {
     return { x, y, nx: -dy / run, ny: dx / run, own, halfWidth: (pts[lo][3] + (pts[hi][3] - pts[lo][3]) * t) / 2 };
   }
 
+  /** Height in feet of a river's surface, `s` miles along. */
+  waterFt(s: number): number {
+    const { x, y, own } = this.place(s);
+    return surfaceFt(this.terrain.elevFt([x, y]), own);
+  }
+
   private make(s: number): Node {
     const { x, y, nx, ny, own, halfWidth } = this.place(s);
     const ground = this.terrain.elevFt([x, y]);
     let ft = ground, gx = 0, gy = 0;
     if (this.line.type === 'river') {
-      // Its own surface where the ground is carved for it, else on top of ground too coarse to show the valley.
-      ft = Math.max(0, Math.min(ground + FLOAT_FT, Math.max(ground, own)));
+      ft = surfaceFt(ground, own);
     } else {
       const e = Math.max(0.01, halfWidth);
       gx = (this.terrain.elevFt([x + e, y]) - ground) / e / FEET_PER_MILE;

@@ -9,6 +9,7 @@ export interface Crossing {
   /** Miles of road over water. */
   span: number;
   road: Course; along: number;
+  river: Course; downstream: number;
 }
 
 const STEP = 0.5, CELL = 8;
@@ -28,16 +29,16 @@ export function crossings(roads: Course[], rivers: Course[], lap: number): Cross
   for (const river of rivers) for (let s = 0; s < river.length; s += STEP) {
     const a = river.place(s), b = river.place(Math.min(river.length, s + STEP));
     const near = new Set<string>();
-    for (const ox of [-1, 1]) for (const oy of [-1, 1]) near.add(key(wrap(a.x + ox * STEP), a.y + oy * STEP));
+    for (const ox of [-2, 2]) for (const oy of [-2, 2]) near.add(key(wrap(a.x + ox * STEP), a.y + oy * STEP));
     for (const k of near) for (const { c, s: t } of cells.get(k) ?? []) {
-      const p = c.place(t), q = c.place(Math.min(c.length, t + STEP));
+      const tEnd = Math.min(c.length, t + STEP), p = c.place(t), q = c.place(tEnd);
       const off = Math.round((a.x - p.x) / lap) * lap, rx = q.x - p.x, ry = q.y - p.y, wx = b.x - a.x, wy = b.y - a.y;
       const det = rx * wy - ry * wx;
       if (Math.abs(det) < 1e-9) continue;
       const ex = a.x - p.x - off, ey = a.y - p.y, u = (ex * wy - ey * wx) / det, v = (ex * ry - ey * rx) / det;
       if (u < 0 || u >= 1 || v < 0 || v >= 1) continue;
       const run = Math.hypot(rx, ry), slant = Math.max(0.35, Math.abs(det) / run / Math.hypot(wx, wy));
-      found.push({ x: p.x + rx * u, y: p.y + ry * u, dx: rx / run, dy: ry / run, span: (a.halfWidth + b.halfWidth) / slant, road: c, along: t + run * u });
+      found.push({ x: p.x + rx * u, y: p.y + ry * u, dx: rx / run, dy: ry / run, span: (a.halfWidth + b.halfWidth) / slant, road: c, along: t + (tEnd - t) * u, river, downstream: s + (Math.min(river.length, s + STEP) - s) * v });
     }
   }
   return found;
