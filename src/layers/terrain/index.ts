@@ -133,16 +133,29 @@ async function make(n: Node, time: number) {
   } catch (e) { if (!disposed) report(n, e, time); }
 }
 
+/** Lets the other layers know that elevFt() has changed inside a tile. */
+function tell({ id: { z, tx, ty } }: Node) {
+  const s = tileSize(z);
+  for (const cb of watchers) {
+    try { cb(tx * s, ty * s, (tx + 1) * s, (ty + 1) * s); } catch (e) { console.error('A layer failed to re-seat itself', e); }
+  }
+}
+
 const held = () => uniforms.tGround.value.image.depth - free.length;
+
+function letGo(n: Node): number {
+  const { layer } = n;
+  tree.drop(n);
+  tell(n);
+  return layer;
+}
 
 /** Finds a texture layer, letting go of a tile if it must. */
 function layerFor(n: Node): number | undefined {
   if (free.length && held() < limit) return free.pop();
   const old = tree.oldest(frame, n.used !== frame);
   if (!old) return undefined;
-  const { layer } = old;
-  tree.drop(old);
-  return layer;
+  return letGo(old);
 }
 
 function upload(n: Node, time: number): boolean {
@@ -156,10 +169,7 @@ function upload(n: Node, time: number): boolean {
   renderer.copyTextureToTexture(ground, uniforms.tGround.value, null, corner);
   renderer.copyTextureToTexture(cover, uniforms.tCover.value, null, corner);
   Object.assign(n, { state: 'ready', prepared: null, data: p.data, layer, readyAt: time, range: p.range, baseFt: p.baseFt, land: p.land, tries: 0 });
-  const s = tileSize(n.id.z), { tx, ty } = n.id;
-  for (const cb of watchers) {
-    try { cb(tx * s, ty * s, (tx + 1) * s, (ty + 1) * s); } catch (e) { console.error('A layer failed to re-seat itself', e); }
-  }
+  tell(n);
   return true;
 }
 
@@ -168,8 +178,7 @@ function stream(time: number) {
   while (held() > limit) { // the device dropped to a lower tier
     const old = tree.oldest(frame, false);
     if (!old) break;
-    free.push(old.layer);
-    tree.drop(old);
+    free.push(letGo(old));
   }
   if (frame % 600 === 0) tree.sweep(frame - 600);
   // Tiles out of view are fetched only into room that nothing in view needs.
