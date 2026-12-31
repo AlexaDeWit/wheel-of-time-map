@@ -1,0 +1,196 @@
+// Turns a tile's PNG, or its parent where nothing finer is baked, into what the GPU and elevFt() read.
+// Pure, with no DOM: it runs in a worker, or on the page when a worker can't start.
+//
+// Every tile here agrees exactly with its neighbours along shared edges and in the border. Anything added
+// must therefore be a function of world position and of samples that both neighbours hold.
+import { Biome, FEET_PER_MILE, TILE_SAMPLES } from '../../contracts';
+import { decodeTile, TILE_STRIDE, tileSize, type TileData, type TileId } from '../../core/tiles';
+
+const N = TILE_STRIDE, CELLS = TILE_SAMPLES - 1;
+
+export interface Job {
+  id: TileId;
+  /** Null where nothing is baked: the tile is then grown from its parent. */
+  png: Uint8Array | null;
+  parent: TileData | null;
+  /** Which of the 8 neighbours have no baked tile of this depth, as bits in the order of NEIGHBOURS. */
+  open: number;
+}
+export interface Prepared {
+  data: TileData;
+  /** RGBA16F: height above `baseFt`, slope east, slope south, shore in samples. */
+  ground: Uint16Array;
+  /** RGBA8: biome, trees, guess, unused. */
+  cover: Uint8Array;
+  baseFt: number;
+  /** Lowest and highest foot in each quarter: SW, SE, NW, NE. */
+  range: Float32Array;
+  /** Bit per quarter that has anything but open sea. Bare sea floor is not worth growing. */
+  land: number;
+}
+
+export const NEIGHBOURS = [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]] as const;
+
+const isSea = (b: number) => b === Biome.Ocean || b === Biome.Shallows;
+
+/** How rough each kind of ground is, as rise over run at a 4 mile scale. Water, beaches and cities stay as baked. */
+const ROUGH = new Float32Array(20);
+Object.entries({
+  [Biome.Farmland]: 0.005, [Biome.Grassland]: 0.008, [Biome.Forest]: 0.014, [Biome.Conifer]: 0.024,
+  [Biome.Jungle]: 0.014, [Biome.Swamp]: 0.001, [Biome.Hills]: 0.028, [Biome.Rock]: 0.07, [Biome.Snow]: 0.06,
+  [Biome.Desert]: 0.012, [Biome.Steppe]: 0.007, [Biome.Blight]: 0.02, [Biome.BlastedLands]: 0.045, [Biome.Ice]: 0.005,
+}).forEach(([b, r]) => { ROUGH[Number(b)] = r; });
+
+/** 0..1 from a lattice point. */
+function hash(i: number, j: number, seed: number): number {
+  let h = Math.imul(i, 374761393) + Math.imul(j, 668265263) + Math.imul(seed, 982451653) | 0;
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  h = Math.imul(h ^ (h >>> 16), 2246822519);
+  return ((h ^ (h >>> 13)) >>> 0) / 4294967296;
+}
+function corner(i: number, j: number, seed: number, x: number, y: number): number {
+  const a = hash(i, j, seed) * 2 * Math.PI;
+  return Math.cos(a) * x + Math.sin(a) * y;
+}
+const ease = (t: number) => t * t * t * (t * (t * 6 - 15) + 10);
+/** Gradient noise, about -0.7..0.7. */
+export function noise(x: number, y: number, seed: number): number {
+  const i = Math.floor(x), j = Math.floor(y), fx = x - i, fy = y - j, u = ease(fx), v = ease(fy);
+  const a = corner(i, j, seed, fx, fy), b = corner(i + 1, j, seed, fx - 1, fy);
+  const c = corner(i, j + 1, seed, fx, fy - 1), d = corner(i + 1, j + 1, seed, fx - 1, fy - 1);
+  return (a + (b - a) * u) * (1 - v) + (c + (d - c) * u) * v;
+}
+
+const temp = new Float32Array(N * N);
+/** Doubles a quarter of `src` with cubic B-spline weights, which need only the 1-sample border. */
+function grow(src: ArrayLike<number>, ox: number, oy: number, out: Float32Array) {
+  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+    const i = c - 1, k = r * N + ox + 1 + (i >> 1);
+    temp[r * N + c] = i & 1 ? (src[k] + src[k + 1]) / 2 : (src[k - 1] + 6 * src[k] + src[k + 1]) / 8;
+  }
+  for (let r = 0; r < N; r++) {
+    const j = r - 1, k = (oy + 1 + (j >> 1)) * N;
+    for (let c = 0; c < N; c++) {
+      out[r * N + c] = j & 1 ? (temp[k + c] + temp[k + N + c]) / 2 : (temp[k - N + c] + 6 * temp[k + c] + temp[k + N + c]) / 8;
+    }
+  }
+}
+
+const rough = new Float32Array(N * N), roughUp = new Float32Array(N * N);
+const treesUp = new Float32Array(N * N), shoreUp = new Float32Array(N * N), guessUp = new Float32Array(N * N);
+const byte = (v: number) => Math.min(255, Math.max(0, Math.round(v)));
+
+/** A tile twice as fine as its parent: the same shape, smoothed, with relief that suits the kind of ground. */
+export function growTile(id: TileId, p: TileData): TileData {
+  const ox = (id.tx & 1) * (CELLS / 2), oy = (1 - (id.ty & 1)) * (CELLS / 2);
+  const d: TileData = {
+    heightFt: new Float32Array(N * N), biome: new Uint8Array(N * N), trees: new Uint8Array(N * N),
+    shore: new Uint8Array(N * N), guess: new Uint8Array(N * N),
+  };
+  for (let i = 0; i < N * N; i++) rough[i] = ROUGH[p.biome[i]];
+  grow(p.heightFt, ox, oy, d.heightFt);
+  grow(rough, ox, oy, roughUp);
+  grow(p.trees, ox, oy, treesUp);
+  grow(p.shore, ox, oy, shoreUp);
+  grow(p.guess, ox, oy, guessUp);
+
+  // Each depth adds one octave, a little weaker than the last, so the ground keeps its character on the way down.
+  const cellFt = 4 * (tileSize(id.z) / CELLS) * FEET_PER_MILE, height = 24_000 * (cellFt / 24_000) ** 0.9;
+  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+    const n = r * N + c, i = c - 1, j = r - 1, gi = id.tx * CELLS + i, gj = (id.ty + 1) * CELLS - j;
+    // Between samples, borders between kinds of ground take either side, which frays them.
+    const pick = (oy + 1 + (j >> 1) + (j & 1 && hash(gi, gj, id.z) < 0.5 ? 1 : 0)) * N
+      + ox + 1 + (i >> 1) + (i & 1 && hash(gi, gj, id.z + 50) < 0.5 ? 1 : 0);
+    const b = p.biome[pick];
+    d.biome[n] = b;
+    d.guess[n] = guessUp[n];
+    let wave = 0;
+    if (roughUp[n] > 0 || treesUp[n] > 0) wave = noise(gi / 4, gj / 4, id.z);
+    d.trees[n] = byte(treesUp[n] * (1 + wave * 0.7));
+    const shore = ((shoreUp[n] - 128) / 16) * 2; // the same distance is twice as many of these finer samples
+    d.shore[n] = byte(128 + shore * 16);
+    if (b === Biome.Lake) { d.heightFt[n] = p.heightFt[pick]; continue; } // a lake is level right up to its bank
+    if (isSea(b)) { d.heightFt[n] = Math.min(d.heightFt[n], -2); continue; }
+    const amp = roughUp[n] * height * Math.min(1, Math.max(0, shore / 4));
+    const h = d.heightFt[n] + amp * (roughUp[n] > 0.035 ? 0.45 - 1.8 * Math.abs(wave) : wave * 1.4);
+    d.heightFt[n] = p.heightFt[pick] > 0 ? Math.max(h, 2) : h;
+  }
+  return d;
+}
+
+const BAND = 40; // samples over which baked detail fades out where the baked tiles end
+
+/** Fades a baked tile into what its unbaked neighbours will show, so uneven depth leaves no step. */
+function blendOpenEdges({ id, open }: Job, d: TileData, far: TileData) {
+  const sides = NEIGHBOURS.filter((_, k) => open & (1 << k));
+  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+    const i = c - 1, south = CELLS - (r - 1);
+    let near = BAND;
+    for (const [dx, dy] of sides) {
+      const x = dx < 0 ? i : dx > 0 ? CELLS - i : 0, y = dy < 0 ? south : dy > 0 ? CELLS - south : 0;
+      near = Math.min(near, Math.hypot(Math.max(0, x), Math.max(0, y)));
+    }
+    if (near >= BAND) continue;
+    const t = near / BAND, w = t * t * (3 - 2 * t), n = r * N + c;
+    const mix = (a: number, b: number) => a + (b - a) * w;
+    d.heightFt[n] = mix(far.heightFt[n], d.heightFt[n]);
+    d.trees[n] = mix(far.trees[n], d.trees[n]);
+    d.shore[n] = mix(far.shore[n], d.shore[n]);
+    d.guess[n] = mix(far.guess[n], d.guess[n]);
+    if (hash(id.tx * CELLS + i, id.ty * CELLS + south, id.z + 100) >= w) d.biome[n] = far.biome[n];
+  }
+}
+
+const HIDDEN = 1 << 23; // the leading 1 that a float leaves out
+const f32 = new Float32Array(1), u32 = new Uint32Array(f32.buffer);
+export function toHalf(v: number): number {
+  f32[0] = v;
+  const x = u32[0], sign = (x >>> 16) & 0x8000, e = ((x >>> 23) & 255) - 112, m = x & (HIDDEN - 1);
+  if (e >= 31) return sign | 0x7bff;
+  if (e < -10) return sign;
+  if (e <= 0) return sign | ((m | HIDDEN) >> (14 - e));
+  return sign | ((e << 10) + (m >> 13) + ((m >> 12) & 1));
+}
+
+export function prepare(job: Job): Prepared {
+  const { id, png, parent, open } = job;
+  let d: TileData;
+  if (png) {
+    d = decodeTile(png);
+    if (parent && open) blendOpenEdges(job, d, growTile(id, parent));
+  } else {
+    if (!parent) throw new Error('A tile needs a PNG or a parent');
+    d = growTile(id, parent);
+  }
+
+  const h = d.heightFt, range = new Float32Array(8), half = CELLS / 2;
+  let land = 0;
+  for (let q = 0; q < 4; q++) {
+    let lo = Infinity, hi = -Infinity, any = false;
+    const c0 = 1 + (q & 1) * half, r0 = 1 + (1 - (q >> 1)) * half;
+    for (let r = r0; r <= r0 + half; r++) for (let c = c0; c <= c0 + half; c++) {
+      const n = r * N + c;
+      if (h[n] < lo) lo = h[n];
+      if (h[n] > hi) hi = h[n];
+      any ||= !isSea(d.biome[n]);
+    }
+    range[q * 2] = lo; range[q * 2 + 1] = hi;
+    if (any) land |= 1 << q;
+  }
+  const baseFt = (Math.min(range[0], range[2], range[4], range[6]) + Math.max(range[1], range[3], range[5], range[7])) / 2;
+
+  const ground = new Uint16Array(N * N * 4), cover = new Uint8Array(N * N * 4);
+  const run = (tileSize(id.z) / CELLS) * FEET_PER_MILE;
+  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+    const n = r * N + c, w = c ? 1 : 0, e = c < N - 1 ? 1 : 0, u = r ? 1 : 0, s = r < N - 1 ? 1 : 0;
+    ground[n * 4] = toHalf(h[n] - baseFt);
+    ground[n * 4 + 1] = toHalf((h[n + e] - h[n - w]) / ((e + w) * run));
+    ground[n * 4 + 2] = toHalf((h[n + s * N] - h[n - u * N]) / ((u + s) * run));
+    ground[n * 4 + 3] = toHalf((d.shore[n] - 128) / 16);
+    cover[n * 4] = d.biome[n]; cover[n * 4 + 1] = d.trees[n]; cover[n * 4 + 2] = d.guess[n];
+  }
+  return { data: d, ground, cover, baseFt, range, land };
+}
+
+export const buffersOf = (p: Prepared): ArrayBuffer[] =>
+  [p.ground, p.cover, p.range, p.data.heightFt, p.data.biome, p.data.trees, p.data.shore, p.data.guess].map((a) => a.buffer as ArrayBuffer);
