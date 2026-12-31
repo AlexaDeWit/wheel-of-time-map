@@ -31,10 +31,11 @@ export function terrainMaterial(style: StylePack, uniforms: TerrainUniforms): Sh
       attribute vec4 aOwn;   // samples to the north-west corner, samples a cell, layer
       attribute vec4 aFar;   // the same in the parent
       attribute vec3 aMore;  // base height, the parent's, fade
-      attribute vec2 aClip;  // west and east limits, where the seam cuts the patch
+      attribute vec4 aClip;  // west and east limits, where the seam cuts the patch; samples to the tile, for noise
       varying vec3 vScene; varying float vElev;
       varying vec4 vAt;
       flat varying vec4 vTile; // layer, parent's layer, reach, fade
+      flat varying vec2 vStart;
       void main() {
         // Every other vertex slides onto its neighbour, so the grid turns into one of half the density.
         vec2 g = position.xy, nw = aPatch.xy;
@@ -49,6 +50,7 @@ export function terrainMaterial(style: StylePack, uniforms: TerrainUniforms): Sh
         float drop = max(position.z, step(2.0 * aPatch.z, past)) * aPatch.z * GRID * ${SKIRT};
         vScene = vec3(xz.x, vElev / 6000.0 * uExaggeration, xz.y);
         vAt = vec4(own, far);
+        vStart = aClip.zw;
         vTile = vec4(aOwn.w, aFar.w, aPatch.w, aMore.z);
         gl_Position = projectionMatrix * viewMatrix * vec4(vScene - vec3(0.0, drop, 0.0), 1.0);
       }`,
@@ -60,6 +62,7 @@ export function terrainMaterial(style: StylePack, uniforms: TerrainUniforms): Sh
         varying vec3 vScene; varying float vElev;
         varying vec4 vAt;
         flat varying vec4 vTile;
+        flat varying vec2 vStart;
 
         float hashAt(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
         /** Bends lines between kinds of ground, so they don't follow the sample grid. */
@@ -83,7 +86,7 @@ export function terrainMaterial(style: StylePack, uniforms: TerrainUniforms): Sh
       main: /* glsl */ `
         float m = towardParent(vScene.xz, vTile.z, vTile.w);
         vec4 ground = groundAt(vAt.xy, vTile.x);
-        vec2 bend = wander(vAt.xy) * 0.9;
+        vec2 bend = wander(vAt.xy + vStart) * 0.9;
         vec2 cover = coverAt(vAt.xy + bend, vTile.x, 1.0 - m, 0);
         int count = 4;
         if (m > 0.0) {

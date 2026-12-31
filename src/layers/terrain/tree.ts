@@ -74,8 +74,13 @@ export class TileTree {
     const known = n.kids[q];
     if (known) return known;
     const id = { z: n.id.z + 1, tx: n.id.tx * 2 + (q & 1), ty: n.id.ty * 2 + (q >> 1) };
-    if (!(tileKey(id) in this.meta.tiles) && !(id.z <= this.growTo && n.state === 'ready' && n.land & (1 << q))) return null;
+    if (!(tileKey(id) in this.meta.tiles) && !(n.state === 'ready' && n.land & (1 << q) && this.grows(id))) return null;
     return (n.kids[q] = this.node(id, n));
+  }
+
+  /** Past growTo, only beside a baked tile, whose edge fades into the grown one. */
+  private grows(id: TileId) {
+    return id.z <= this.growTo || NEIGHBOURS.some(([dx, dy]) => tileKey({ z: id.z, tx: id.tx + dx, ty: id.ty + dy }) in this.meta.tiles);
   }
 
   /** Fills `patches` and `wants` for this frame. */

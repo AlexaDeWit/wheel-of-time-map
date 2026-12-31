@@ -102,6 +102,15 @@ describe('tile choice', () => {
     expect(tree.finest([24 - 3 * 21_900, -18])).toBe(tree.finest([24, -18]));
     expect(tree.wrappedX).toBeCloseTo(24);
   });
+  it('grows deeper than usual only beside a deeper baked tile', () => {
+    const tree = new TileTree(meta, 4), view = viewAt(24, -18, 1);
+    settle(tree, view);
+    const beside = tree.patches.filter((p) => !p.node.baked && p.node.id.z > 4);
+    expect(beside.length).toBeGreaterThan(0);
+    for (const { node: { id: { z, tx, ty } } } of beside) {
+      expect([-1, 0, 1].some((dx) => [-1, 0, 1].some((dy) => tileKey({ z, tx: tx + dx, ty: ty + dy }) in meta.tiles))).toBe(true);
+    }
+  });
   it('lets go of the longest unused tile, children before parents', () => {
     const tree = new TileTree(meta, 10), view = viewAt(24, -18, 1);
     settle(tree, view);

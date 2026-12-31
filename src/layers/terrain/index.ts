@@ -70,7 +70,7 @@ function grid(cells: number): InstancedBufferGeometry {
   });
   const g = new InstancedBufferGeometry();
   g.setIndex(index).setAttribute('position', new BufferAttribute(new Float32Array(pos), 3));
-  for (const [name, size] of [['aPatch', 4], ['aOwn', 4], ['aFar', 4], ['aMore', 3], ['aClip', 2]] as const) {
+  for (const [name, size] of [['aPatch', 4], ['aOwn', 4], ['aFar', 4], ['aMore', 3], ['aClip', 4]] as const) {
     g.setAttribute(name, new InstancedBufferAttribute(new Float32Array(MAX_PATCHES * size), size).setUsage(DynamicDrawUsage));
   }
   g.instanceCount = 0;
@@ -95,7 +95,7 @@ function draw(time: number) {
     if (p) far.setXYZW(i, (n.id.tx & 1) * 128 + u / 2, (1 - (n.id.ty & 1)) * 128 + v / 2, 64 / cells, p.layer);
     else far.setXYZW(i, u, v, 128 / cells, n.layer);
     more.setXYZ(i, n.baseFt, (p ?? n).baseFt, Math.min(1, (time - n.readyAt) / FADE_SECONDS));
-    clip.setXY(i, clip0, clip1);
+    clip.setXYZW(i, clip0, clip1, (n.id.tx & 63) * 256, (-n.id.ty & 63) * 256);
   }
   g.instanceCount = count;
   for (const a of [patch, own, far, more, clip]) {
@@ -157,7 +157,9 @@ function upload(n: Node, time: number): boolean {
   renderer.copyTextureToTexture(cover, uniforms.tCover.value, null, corner);
   Object.assign(n, { state: 'ready', prepared: null, data: p.data, layer, readyAt: time, range: p.range, baseFt: p.baseFt, land: p.land, tries: 0 });
   const s = tileSize(n.id.z), { tx, ty } = n.id;
-  for (const cb of watchers) cb(tx * s, ty * s, (tx + 1) * s, (ty + 1) * s);
+  for (const cb of watchers) {
+    try { cb(tx * s, ty * s, (tx + 1) * s, (ty + 1) * s); } catch (e) { console.error('A layer failed to re-seat itself', e); }
+  }
   return true;
 }
 
@@ -183,6 +185,13 @@ function stream(time: number) {
       void make(n, time);
     }
   }
+}
+
+/** Starts over with nothing loaded: at the start, and after a phone has taken the GPU's memory back. */
+function empty() {
+  tree = new TileTree(ctx!.world.meta, tier.growTo);
+  finished.length = free.length = 0;
+  for (let i = uniforms.tGround.value.image.depth - 1; i >= 0; i--) free.push(i);
 }
 
 function applyQuality(q: Quality) {
@@ -228,8 +237,8 @@ const terrain: ServiceLayer<Terrain> = {
       return t;
     };
     uniforms = { tGround: { value: array(true) }, tCover: { value: array(false) }, uEye: { value: at } };
-    for (let i = depth - 1; i >= 0; i--) free.push(i);
-    tree = new TileTree(c.world.meta, 0);
+    empty();
+    renderer.domElement.addEventListener('webglcontextrestored', empty);
     shop = new Workshop(c.quality.tier === 'high' ? 3 : 2);
     mesh = new Mesh(grid(TIERS[c.quality.tier].grid), dress(c.style));
     mesh.frustumCulled = false;
@@ -254,6 +263,7 @@ const terrain: ServiceLayer<Terrain> = {
   dispose() {
     disposed = true;
     stopQuality();
+    renderer.domElement.removeEventListener('webglcontextrestored', empty);
     shop.dispose();
     mesh.removeFromParent();
     mesh.geometry.dispose();
