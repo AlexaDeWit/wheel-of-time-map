@@ -33,7 +33,8 @@ async function serve() {
       const file = path === '/' ? '/index.html' : path;
       const body = readFileSync(join(args.dir, file)), type = TYPES[extname(file)] ?? 'application/octet-stream';
       if (args.published) count.sent += /^(text|application\/json)/.test(type) ? gzipSync(body).length : body.length;
-      res.writeHead(200, { 'content-type': type, ...(args.published && file.endsWith('.html') ? { 'content-security-policy': PAGE_RULES } : {}) }).end(body);
+      // Pages lets a browser keep every file for ten minutes.
+      res.writeHead(200, { 'content-type': type, 'cache-control': 'max-age=600', ...(args.published && file.endsWith('.html') ? { 'content-security-policy': PAGE_RULES } : {}) }).end(body);
     } catch { res.writeHead(404).end(); }
   });
   await new Promise((r) => server.listen(0, '127.0.0.1', r));

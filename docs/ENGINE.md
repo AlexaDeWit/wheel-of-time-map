@@ -122,6 +122,13 @@ A folder in `src/styles`. `npm test` checks it is complete. `DEFAULT_STYLE` is i
 
 A folder in `src/landmarks`, with the same name as `landmark` on its place. A place may name one that isn't modelled yet.
 
+## Towns and trees
+
+- `culture` on a place picks a kit in `src/layers/settlements/kits.ts`. An unknown one falls back to the region's kit, then to `generic`. What the books say about one town goes in `own` in the same file.
+- A town is laid out from the ground it stands on: roads that reach it become gates, and rivers and sea stay clear. One recorded in the water is drawn on the nearer bank.
+- A town scales with `propScale` round its centre, streets and all, so it uses `placed()` in `settlements/seat.ts` and not `seated()`. A pack's material must take scene positions from `mvPosition`.
+- Trees need `cover()` on the terrain service. Without it there are none.
+
 ## The test world
 
 `tools/testworld/build.mjs` writes it to `public/test-world`, which is not in git. Everything in it is invented. It has every biome, place type and line type, tiles from z0 to z10 at uneven depth, a rich spot at `test-capital` with both kinds of fill, and an island on the seam. Its `culture` names are examples: the settlements layer decides the real ones.
