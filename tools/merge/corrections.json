@@ -24,26 +24,37 @@
       "field": "path",
       "value": [
         [
-          930,
-          740
+          790,
+          760
         ],
         [
-          960,
-          300
+          800,
+          450
         ],
         [
-          950,
-          -340
+          745,
+          100
         ],
         [
-          960,
-          -800
+          725,
+          -140
+        ],
+        [
+          720,
+          -600
         ],
         "stedding-taijing",
-        "stedding-shangtai",
+        [
+          640,
+          -1120
+        ],
+        [
+          610,
+          -1300
+        ],
         "drowned-lands"
       ],
-      "why": "The northern and southern files each drew their own half."
+      "why": "The northern and southern files each drew their own half. Runs through the Jangai Pass, halfway between the two researchers' readings of it."
     },
     {
       "id": "seanchan",
@@ -60,39 +71,51 @@
       "field": "path",
       "value": [
         [
-          -1950,
-          980
+          -1205,
+          830
         ],
         [
-          -1100,
-          960
+          -1000,
+          835
         ],
         [
-          -400,
-          970
+          -795,
+          830
         ],
         [
-          200,
-          950
+          -303,
+          825
         ],
         [
-          660,
-          850
+          104,
+          825
+        ],
+        [
+          480,
+          865
+        ],
+        [
+          650,
+          860
+        ],
+        [
+          760,
+          815
         ],
         [
           1100,
           790
         ],
         [
-          1980,
+          2100,
           760
         ],
         [
-          2800,
+          3000,
           740
         ],
         [
-          3600,
+          4100,
           700
         ]
       ],
@@ -103,87 +126,221 @@
       "field": "outline",
       "value": [
         [
-          -1950,
-          850
+          -1192,
+          788
         ],
         [
-          -1080,
-          760
+          -1000,
+          740
         ],
         [
-          -600,
-          760
+          -811,
+          690
         ],
         [
-          -60,
-          730
+          -475,
+          690
         ],
         [
-          560,
-          680
-        ],
-        [
-          900,
-          700
-        ],
-        [
-          1950,
-          700
-        ],
-        [
-          2800,
-          640
-        ],
-        [
-          3650,
-          600
-        ],
-        [
-          3650,
-          1000
-        ],
-        [
-          1980,
-          1150
+          -74,
+          690
         ],
         [
           600,
+          700
+        ],
+        [
+          830,
+          745
+        ],
+        [
+          2100,
+          700
+        ],
+        [
+          3000,
+          640
+        ],
+        [
+          4150,
+          600
+        ],
+        [
+          4150,
+          1000
+        ],
+        [
+          2100,
+          1150
+        ],
+        [
+          700,
           1250
         ],
         [
-          -300,
+          -246,
           1300
         ],
         [
-          -1950,
+          -1025,
+          1230
+        ],
+        [
+          -1240,
           1200
         ]
       ],
       "why": "Extended east for the same reason."
     },
     {
-      "id": "imfaral",
-      "field": "rel",
+      "id": "altara",
+      "field": "estimates",
       "value": [
         {
-          "to": "seanchan-dividing-channel",
-          "how": "near",
-          "miles_range": [
-            0,
-            400
+          "pos": [
+            -940,
+            -1420
           ],
-          "stated": true,
-          "confidence": "medium",
-          "src": [
-            {
-              "book": "World",
-              "ch": 15
-            }
-          ],
+          "pos_err": 50,
           "file": "corrections"
         }
       ],
-      "why": "It lies on the channel's western side, but the two hand-drawn courses are 200 miles apart there, which pushed the city 2,000 miles south."
+      "why": "Middle of the country, read against the towns the distances research placed in it. No book gives it."
+    },
+    {
+      "id": "murandy",
+      "field": "estimates",
+      "value": [
+        {
+          "pos": [
+            -560,
+            -990
+          ],
+          "pos_err": 50,
+          "file": "corrections"
+        }
+      ],
+      "why": "Middle of the country, read against the towns the distances research placed in it. No book gives it."
+    },
+    {
+      "id": "illian",
+      "field": "estimates",
+      "value": [
+        {
+          "pos": [
+            -480,
+            -1620
+          ],
+          "pos_err": 50,
+          "file": "corrections"
+        }
+      ],
+      "why": "Middle of the country, read against the towns the distances research placed in it. No book gives it."
+    },
+    {
+      "id": "tear",
+      "field": "estimates",
+      "value": [
+        {
+          "pos": [
+            230,
+            -1420
+          ],
+          "pos_err": 50,
+          "file": "corrections"
+        }
+      ],
+      "why": "Middle of the country, read against the towns the distances research placed in it. No book gives it."
+    },
+    {
+      "id": "ghealdan",
+      "field": "estimates",
+      "value": [
+        {
+          "pos": [
+            -1190,
+            -1030
+          ],
+          "pos_err": 50,
+          "file": "corrections"
+        }
+      ],
+      "why": "Middle of the country, read against the towns the distances research placed in it. No book gives it."
+    },
+    {
+      "id": "amadicia",
+      "field": "estimates",
+      "value": [
+        {
+          "pos": [
+            -1330,
+            -1330
+          ],
+          "pos_err": 50,
+          "file": "corrections"
+        }
+      ],
+      "why": "Middle of the country, read against the towns the distances research placed in it. No book gives it."
+    },
+    {
+      "id": "tarabon",
+      "field": "estimates",
+      "value": [
+        {
+          "pos": [
+            -1640,
+            -1110
+          ],
+          "pos_err": 50,
+          "file": "corrections"
+        }
+      ],
+      "why": "Middle of the country, read against the towns the distances research placed in it. No book gives it."
+    },
+    {
+      "id": "arad-doman",
+      "field": "estimates",
+      "value": [
+        {
+          "pos": [
+            -1620,
+            -60
+          ],
+          "pos_err": 25,
+          "file": "corrections"
+        }
+      ],
+      "why": "Middle of the country, read against the towns the distances research placed in it. No book gives it."
+    },
+    {
+      "id": "toman-head",
+      "field": "estimates",
+      "value": [
+        {
+          "pos": [
+            -1960,
+            -560
+          ],
+          "pos_err": 30,
+          "file": "corrections"
+        }
+      ],
+      "why": "Falme stands at its western end."
+    },
+    {
+      "id": "jangai-pass",
+      "field": "estimates",
+      "value": [
+        {
+          "pos": [
+            725,
+            -125
+          ],
+          "pos_err": 15,
+          "file": "corrections"
+        }
+      ],
+      "why": "The two researchers read the printed maps 175 miles apart. This is between them, just south of Kinslayer's Dagger as the Companion says."
     }
   ],
   "rj_unit": "statute-mile",
@@ -195,13 +352,6 @@
         "caemlyn"
       ],
       "why": "The 800 miles to the Tairen border falls close to Tear city itself. The distances research says not to place anything by it."
-    },
-    {
-      "pair": [
-        "jangai-pass",
-        "cairhien-city"
-      ],
-      "why": "The four days probably start well past the pass."
     },
     {
       "pair": [
@@ -224,6 +374,42 @@
       ],
       "leagues": 200,
       "why": "The way round the shore of Kabal Deep, not a distance between the two. The drawn coast should be about this long."
+    },
+    {
+      "pair": [
+        "salidar",
+        "ebou-dar"
+      ],
+      "days": true,
+      "why": "The party began at a gateway partway, not at Salidar. The 250 to 450 miles stands."
+    },
+    {
+      "pair": [
+        "tar-valon",
+        "salidar"
+      ],
+      "why": "Siuan means the roundabout way she travelled."
+    },
+    {
+      "pair": [
+        "jangai-pass",
+        "selean"
+      ],
+      "why": "The four days are the crossing of the whole pass, which the Taien to Selean record covers."
+    },
+    {
+      "pair": [
+        "caemlyn",
+        "andor"
+      ],
+      "why": "To Andor's southern border, which the drawn border follows."
+    },
+    {
+      "pair": [
+        "kinslayers-dagger",
+        "altara"
+      ],
+      "why": "A speaker's round figure to a whole country; the same 500 leagues is recorded to Abila."
     }
   ],
   "set_distances": [
@@ -233,7 +419,7 @@
         "jangai-pass"
       ],
       "mode": "aiel",
-      "why": "An Aiel march. The distances research puts it near 34 miles a day."
+      "why": "An Aiel march with wagons and prisoners, about 25 to 35 miles a day."
     },
     {
       "pair": [
@@ -258,7 +444,7 @@
         "how": "direction",
         "dir": "E",
         "miles_range": [
-          140,
+          110,
           600
         ],
         "stated": false,
@@ -353,58 +539,59 @@
       "why": "Keeps the towns of the Eldar in their downstream order."
     }
   ],
-  "drop_estimates": [
-    {
-      "ids": [
-        "rhuidean",
-        "cold-rocks-hold"
-      ],
-      "file": "distances",
-      "why": "Fitted in a frame where the Jangai Pass is 300 miles further west, so the numbers do not carry over."
-    }
-  ],
+  "drop_estimates": [],
   "shift_estimates": [
     {
       "file": "far-lands",
       "box": [
         400,
         -4000,
-        3500,
+        4800,
         1000
       ],
       "by": [
-        380,
+        165,
         0
       ],
-      "why": "The far-lands file says to move its estimates with the Spine, assumed at x 500 and solved near 880."
+      "why": "The far-lands file says to move its estimates with the Spine. It assumed the Jangai Pass at x 560, and it is solved near 725."
     },
     {
       "file": "far-lands",
       "box": [
         -17000,
         -7000,
-        -11000,
+        -10500,
         1200
       ],
       "by": [
-        570,
+        330,
         0
       ],
-      "why": "The far-lands file says to move its estimates with Falme, assumed at x -2400 and solved near -1830."
+      "why": "The far-lands file says to move its estimates with Falme, assumed at x -2400 and now near -2070."
     },
     {
       "file": "far-lands",
       "box": [
         -3200,
         -1700,
-        -2450,
+        -2350,
         300
       ],
       "by": [
-        500,
+        330,
         0
       ],
       "why": "The far-lands file says to move its estimates with the west coast."
+    }
+  ],
+  "scale_estimates": [
+    {
+      "file": "heartlands-south",
+      "by": [
+        0.82,
+        1
+      ],
+      "why": "Read off the novels' colour map, which the distances research found to be about 17% too wide."
     }
   ]
 }

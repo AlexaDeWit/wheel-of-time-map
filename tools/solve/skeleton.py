@@ -18,8 +18,10 @@ from scipy.spatial import Voronoi
 
 import design as D
 
+COMPASS = "N NNE NE ENE E ESE SE SSE S SSW SW WSW W WNW NW NNW".split()
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 LAP = 21900
+MOVED_ERR = 60                                      # miles, for a spot set by hand inside what the text allows
 EQUATOR = -3040
 POLES = (EQUATOR - LAP / 4, EQUATOR + LAP / 4)
 X0, X1 = -LAP / 2 - 6000, LAP / 2 - 6000            # one lap that keeps every continent in one piece
@@ -303,7 +305,7 @@ class Skeleton:
             elif f["kind"] == "region":
                 pts = self.s.get(i, {}).get("points")
                 lands = [r for n, r in self.land if n == i or n.rsplit("-", 1)[0] == i]
-                if i in D.LAND_FROM or i in D.ICE or i.startswith("aile-"):
+                if i in D.LAND_FROM or i in D.ICE or lands and f["type"] == "island-group":
                     rings = lands
                 elif i == "thousand-lakes":
                     rings = [g["ring"] for g in self.geometry if g["id"].startswith("thousand-lakes")]
@@ -316,7 +318,7 @@ class Skeleton:
                 rings = [band(self.range_path(i))] if self.range_path(i) else []
             if rings:
                 at, ang = label(rings[0])
-                if len(rings) > 1 and i.startswith(("aile", "thousand")):
+                if len(rings) > 1 and (f["type"] == "island-group" or i == "thousand-lakes"):
                     at = r1(np.mean([centroid(r) for r in rings], 0), 1)
             elif i in D.LABEL_ONLY:
                 at, ang = D.LABEL_ONLY[i], 0
@@ -428,6 +430,8 @@ class Skeleton:
             if i in D.LEFT_OUT:
                 continue
             err = self.guess.get(i) or max(s["posErr"], 0 if i in ("tar-valon", "white-tower") else 1)
+            if i in self.moved:  # the reason narrows it down more than the solver knew
+                err = min(err, MOVED_ERR)
             p = {"id": i, "name": f["name"], "aliases": f.get("aliases", []), "type": f["type"], "region": f.get("region"), "pos": r1(self.pos[i]), "posErr": err,
                  "area": self.area_of(self.pos[i]), "importance": f.get("importance", 5), "status": f.get("status", "unknown"), "culture": self.culture(i),
                  "look": f.get("look", ""), "terrain": f.get("terrain", ""), "confidence": f["confidence"], "stated": bool(f["stated"]), "src": sources(f), "fills": []}
@@ -436,8 +440,8 @@ class Skeleton:
             if i in self.guess:
                 p["fills"].append({"what": "Its exact spot", "why": f"The books only place it in {self.f[self.home(i)]['name']}.", "basis": "guess", "src": []})
             elif i in self.moved:
-                p["fills"].append({"what": "Its exact spot", "why": D.MOVE[i][1], "basis": "guess", "src": []})
-            elif f.get("position") == "guess" or err >= 100:
+                p["fills"].append({"what": "Its exact spot", "why": D.MOVE[i][1] + " The exact spot is a guess.", "basis": "guess", "src": []})
+            elif f.get("position") == "guess" or err >= 50 or i in self.nudged:
                 p["fills"].append({"what": "Its exact spot", "why": f"Estimated from what is said of its surroundings, give or take {round(err)} miles.",
                                    "basis": "guess" if f.get("position") == "guess" or err >= 300 else "inferred", "src": []})
             self.places.append(p)
@@ -450,7 +454,7 @@ class Skeleton:
                 self.lines.append({"id": i, "name": f["name"], "type": "road", "importance": f.get("importance", 4), "confidence": self.confidence(i),
                                    "look": f.get("look") or f.get("character") or "", "stated": bool(f["stated"]), "src": sources(f),
                                    "points": [[*p[:2], 0, w] for p in pts]})
-        for n in ("andor", "cairhien", "saldaea", "kandor", "arafel", "shienar", *[i for i in D.REGIONS if self.f[i]["type"] == "nation"]):
+        for n in dict.fromkeys(["andor", "saldaea", "kandor", "arafel", *[i for i in D.REGIONS if self.f[i]["type"] == "nation"]]):
             ring = self.rings[n][0]
             self.lines.append({"id": f"border-{n}", "name": f"Border of {self.f[n]['name']}", "type": "border", "importance": 3, "confidence": "low",
                                "points": [[*p, 0, 0] for p in ring + ring[:1]]})
@@ -458,6 +462,26 @@ class Skeleton:
         self.lines.append({"id": "blightborder", "name": self.f["blightborder"]["name"], "type": "border", "importance": 2, "confidence": "medium", "points": [[*r1(p), 0, 0] for p in b]})
 
     # ---- checks
+    def wrong_way(self):
+        """Stated directions between two places, or from a river to a place on or near it, that the drawing contradicts."""
+        for i, f in self.f.items():
+            for r in f.get("rel") or []:
+                to, d = r.get("to"), r.get("dir")
+                if i not in self.pos or not isinstance(to, str) or d not in COMPASS or not r.get("stated") or r["how"] not in ("direction", "on", "near"):
+                    continue
+                u = COMPASS.index(d) * math.pi / 8
+                if to in self.river:
+                    path = self.river[to]
+                    q = min((nearest(self.pos[i], [a[:2], b[:2]]) for a, b in zip(path, path[1:])), key=lambda q: math.dist(q, self.pos[i]))
+                    limit = 0
+                elif to in self.pos and r["how"] == "direction" and to not in D.LEFT_OUT:
+                    q, limit = self.pos[to], math.cos(math.radians(70))
+                else:
+                    continue
+                v = np.asarray(self.pos[i]) - q
+                if np.hypot(*v) > .1 and (v[0] * math.sin(u) + v[1] * math.cos(u)) / np.hypot(*v) < limit - .02:
+                    yield i, d, to
+
     def check(self):
         bad = []
         coast = dict(self.land)["westlands"]
@@ -465,8 +489,8 @@ class Skeleton:
             land = self.on_land(p["pos"])
             if not land:
                 bad.append(f"{p['id']} is in the sea at {p['pos']}")
-        for i in ("river-erinin", "river-manetherendrelle", "river-eldar", "river-dhagon", "river-andahar", "river-sharia"):
-            if min(to_path(self.river[i][-1], r, True) for _, r in self.land) > 8:
+        for i in ("river-erinin", "river-manetherendrelle", "river-eldar", "river-dhagon", "river-andahar", "seandar-river", "shon-kifar-river", "kirendad-river"):
+            if min(to_path(self.river[i][-1], r, True) for _, r in self.land) > 60 or self.on_land(self.river[i][-1]):
                 bad.append(f"{i} stops {min(to_path(self.river[i][-1], r, True) for _, r in self.land):.0f} miles short of the coast")
         for i, path in self.river.items():
             into = D.RIVERS[i][0]
@@ -487,6 +511,11 @@ class Skeleton:
                     d = to_path(self.pos[i], self.rings[r["to"]][0], True)
                     if not inside(self.pos[i], self.rings[r["to"]][0]) and d > 12:
                         bad.append(f"{i} is {d:.0f} miles outside {r['to']}")
+        for i, x, y in self.wrong_way():
+            bad.append(f"{i} is not {x} of {y}")
+        for g in self.geometry:
+            if g["kind"] == "cliff" and any(min(to_path(q, r, True) for _, r in self.land) > 3 and not self.on_land(q) for q in g["path"]):
+                bad.append(f"{g['id']} is in the sea")
         for l in self.lines:
             if l["type"] == "road" and any(crossings([p[:2] for p in l["points"]], ring) for _, ring in self.land):
                 bad.append(f"{l['id']} runs through the sea")

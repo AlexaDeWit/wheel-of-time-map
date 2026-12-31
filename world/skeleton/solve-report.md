@@ -1,96 +1,130 @@
 # Position report
 
-416 features, 1946 constraints, fit cost 164.8 (starts: 165, 168, 168, 169, 172, 173, 174, 175, 179, 180, 181, 186).
+455 features, 2551 constraints, fit cost 244.8 (starts: 245, 250, 252, 258, 266, 272, 276, 280, 283, 355, 360, 361).
 
 ## Statements that cannot all be true
 
 Strain is the miss divided by how loosely the statement was read. Above 2 the solver has mostly set the statement aside.
 
-- **3.9** eye-of-the-world estimated at [-50, 930] by distances: off by 624 miles, solved 973 miles NE. EotW 50; EotW 49; None; Map
-- **3.2** field-of-merrilor estimated at [-245, 395] by distances: off by 443 miles, solved 383 miles NNE. AMoL 5; None; Map
-- **2.8** jangai-pass estimated at [560, -60] by distances: off by 391 miles, solved 927 miles ESE. TFoH 20; TFoH 23; None; Map
-- **2.6** tarwins-gap estimated at [395, 945] by distances: off by 421 miles, solved 1101 miles NE. EotW 48; KoD 20; EotW 51; None; Map
-- **2.5** falme estimated at [-2520, -400] by distances: off by 765 miles, solved 1899 miles WSW. None; TGH 29; TGH 47; Map
-- **2.2** seanchan direction dir W of falme leagues 3000 (stated): off by 1659 miles, solved 9741 miles WSW. TGH
-- **2.1** kandor borders dir N black-hills (stated): off by 83 miles, solved 88 miles N. None
-- **1.8** emonds-field estimated at [-1085, -620] by distances: off by 331 miles, solved 1575 miles WSW. None; EotW 9; EotW 1; Map
-- **1.8** taien estimated at [1045, -370] by heartlands-north: off by 143 miles, solved 966 miles ESE. TFoH 20; TFoH 21; None
-- **1.8** bandar-eban estimated at [-2345, 185] by distances: off by 495 miles, solved 1921 miles W. None; TGS 32; LoC 20; Map
-- **1.7** forest-of-shadows direction dir S of river-manetherendrelle (stated): off by 35 miles, solved 35 miles NNE. None
-- **1.7** river-erinin to cairhien-city miles 865 route cross-country (inferred): off by 413 miles, solved 244 miles E. None
-- **1.7** seanchan to shara W miles 3000 route sea unit statute-mile (stated): off by 393 miles, solved 2804 miles NW. RJ
-- **1.6** tanchico estimated at [-2435, -895] by distances: off by 493 miles, solved 2255 miles WSW. TSR 11; None; Map
-- **1.6** windbiters-finger in shadow-coast (stated): off by 125 miles, solved 126 miles SW. Companion; None
-- **1.6** arafel between kandor and shienar (stated): off by 39 miles, solved 44 miles N. None
-- **1.5** fal-moran estimated at [175, 505] by distances: off by 205 miles, solved 616 miles NE. None; KoD 20; Map
-- **1.4** jangai-pass estimated at [950, -340] by heartlands-north: off by 90 miles, solved 927 miles ESE. TFoH 20; TFoH 23; None; Map
-- **1.4** windbiters-finger direction dir SW of shadow-coast miles range [200, 500] (inferred): off by 93 miles, solved 296 miles SW. Companion
-- **1.4** fal-dara estimated at [355, 725] by distances: off by 191 miles, solved 835 miles NE. EotW 48; TGH 3; None; EotW 46; Map
-- **1.3** stedding-tsofu estimated at [405, -495] by distances: off by 180 miles, solved 470 miles SE. None; LoC 20; TGH 35; Map
-- **1.3** caralain-grass borders dir S black-hills (stated): off by 52 miles, solved 57 miles SSW. TDR 10; None
-- **1.3** mayene estimated at [585, -1730] by distances: off by 283 miles, solved 1860 miles SSE. None; Map
-- **1.3** stedding-sanshen estimated at [930, 500] by heartlands-north: off by 200 miles, solved 1150 miles NE. None; LoC 20
-- **1.3** black-hills passes [-760, 150]: off by 175 miles, solved 814 miles WNW. TDR 6; TSR 17; None
-- **1.2** river-gaelin passes [850, -200]: off by 73 miles, solved 919 miles ESE. TGH 25; None
-- **1.2** ebou-dar estimated at [-1100, -1750] by heartlands-south: off by 374 miles, solved 1987 miles SW. None; ACoS 39; WH 30; Map
-- **1.1** caemlyn estimated at [-345, -710] by distances: off by 158 miles, solved 754 miles SSW. EotW 35; EotW 39; LoC 46; None; Map
-- **1.1** bandar-eban estimated at [-1650, -300] by heartlands-south: off by 356 miles, solved 1921 miles W. None; TGS 32; LoC 20; Map
-- **1.1** black-tower estimated at [-270, -610] by distances: off by 153 miles, solved 759 miles SSW. KoD 17; WH prologue; Map
-- **1.0** ebou-dar estimated at [-1200, -1695] by distances: off by 270 miles, solved 1987 miles SW. None; ACoS 39; WH 30; Map
-- **1.0** illian-city estimated at [-515, -1800] by distances: off by 227 miles, solved 1663 miles SSW. None; TPoD 21; TDR 42; KoD 22; Map
-- **1.0** seven-towers in malkier (stated): off by 82 miles, solved 83 miles SE. EotW 48; EotW 49; None
-- **1.0** andor passes [-800, -880]: off by 61 miles, solved 1250 miles SW. TDR 37; None
-- **1.0** river-arinelle passes [-800, -880]: off by 61 miles, solved 1250 miles SW. EotW 18; EotW 24; EotW 26; None
-- **1.0** spine-of-the-world passes [950, -340]: off by 61 miles, solved 951 miles ESE. TFoH 20; LoC 20; None
-- **1.0** mayene estimated at [600, -1850] by heartlands-south: off by 325 miles, solved 1860 miles SSE. None; Map
+- **4.4** arad-doman estimated at [-1620, -60] by corrections: off by 221 miles, solved 1493 miles W. TGS 29; CoT prologue; Companion
+- **3.4** mardecin in amadicia (stated): off by 269 miles, solved 270 miles WNW. TFoH 8; TFoH 9; Companion
+- **3.2** toman-head between arad-doman and tarabon (stated): off by 79 miles, solved 84 miles WNW. TGH 29; TGH 44; LoC 20; Map
+- **3.0** remen in dir NE altara (stated): off by 239 miles, solved 240 miles NE. TDR 33; World; Companion
+- **2.6** river-cary passes [-360.8, -1060]: off by 158 miles, solved 1194 miles SSW. EotW 34; Map; Companion
+- **2.6** tarabon estimated at [-1640, -1110] by corrections: off by 261 miles, solved 2011 miles WSW. TGH 4; KoD prologue; Companion; Map
+- **2.6** seanchan direction dir W of falme leagues 3000 (stated): off by 1954 miles, solved 9446 miles WSW. World 17; Companion
+- **2.5** cairhien borders dir W spine-of-the-world (stated): off by 100 miles, solved 105 miles E. TGH 20; TFoH 23; TFoH 30; World 29; Map
+- **2.4** bandar-eban in arad-doman (stated): off by 190 miles, solved 191 miles NW. TGS 29; TGS 32; LoC 20; Map; Companion; World
+- **2.2** ebou-dar in altara (stated): off by 175 miles, solved 176 miles SSW. TPoD 1; TPoD 5; ACoS 14; ACoS 16; ACoS 17; ACoS 34; ACoS 38; ACoS 30; WH 16; WH 28; Map; World
+- **2.2** stedding-shangtai estimated at [754.4, -1320.0] by heartlands-south: off by 655 miles, solved 1068 miles SE. TDR 42; CoT 24; World 39; Map
+- **2.2** mountains-of-dhoom passes [2100, 760]: off by 131 miles, solved 2322 miles ENE. EotW 48; EotW 49; World 15; Companion; Map
+- **2.2** kinslayers-dagger between cairhien and shienar (stated): off by 54 miles, solved 59 miles S. TGH 16; NS 12; Companion; Map
+- **2.1** cordese-hills in altara (stated): off by 170 miles, solved 171 miles SSW. ACoS 39; Map
+- **2.1** spine-of-the-world passes [720, -600]: off by 126 miles, solved 1063 miles SE. TFoH 20; LoC 20; World 15; Map; TSR 18; World 39
+- **2.1** arafel between kandor and shienar (stated): off by 53 miles, solved 58 miles NNE. ToM 42; AMoL 9; TGH 22; Companion; World 28; Map
+- **2.1** nassad in tarabon (stated): off by 266 miles, solved 267 miles SE. KoD prologue
+- **2.1** fingers-of-dragon mouth river-erinin (stated): off by 31 miles, solved 36 miles SSE. TDR 48; TSR 1; TDR 49; Companion
+- **2.0** termool passes [885, -1350]: off by 495 miles, solved 1991 miles SSE. World 15; Companion; TPoD 1
+- **2.0** seanchan-northwest-isles estimated at [-15920, 50] by far-lands: off by 488 miles, solved 15434 miles W. Map
+- **1.9** kinslayers-dagger to river-erinin N leagues 100 (stated): off by 127 miles, solved 253 miles W. TGH 16
+- **1.9** bay-of-remara direction dir S of spine-of-the-world (stated): off by 38 miles, solved 68 miles WSW. TSR 20; KoD 21; Map
+- **1.9** caralain-grass borders dir S black-hills (stated): off by 75 miles, solved 80 miles SSW. TSR 1; TDR 10; TGS 1; Map
+- **1.9** remen direction dir WSW of lugard (inferred): off by 63 miles, solved 63 miles ENE. TDR 33; World; Companion
+- **1.8** weesin in altara (stated): off by 144 miles, solved 145 miles SSW. CoT 28
+- **1.8** river-cary passes [-303.4, -830]: off by 107 miles, solved 935 miles SSW. EotW 34; Map; Companion
+- **1.8** caemlyn to hinderstap leagues 200 (stated): off by 153 miles, solved 607 miles SW. TGS 20
+- **1.8** katar in dir NE almoth-plain (stated): off by 140 miles, solved 141 miles NE. CoT prologue; CoT glossary; TGS 31; World; Map
+- **1.6** rhuidean estimated at [1115, -450] by far-lands: off by 203 miles, solved 1055 miles ESE. TSR 23; TSR 24; TSR 34; TSR 58; TFoH 2; World 20; Map; TFoH 20
+- **1.6** toman-head borders dir S aryth-ocean (stated): off by 64 miles, solved 70 miles ENE. TGH 29; TGH 44; LoC 20; Map
+- **1.6** chaendaer estimated at [1110, -450] by far-lands: off by 198 miles, solved 1045 miles ESE. TSR 23; TSR 34; World 20
+- **1.6** ghealdan borders dir S forest-of-shadows (stated): off by 63 miles, solved 123 miles WSW. EotW 4; TPoD 7; TFoH 37; ToM 2; Companion; Map
+- **1.6** imre-stand estimated at [1095, -430] by far-lands: off by 197 miles, solved 1045 miles ESE. TSR 36; TSR 37; TSR 48
+- **1.5** forest-of-shadows in ghealdan (stated): off by 122 miles, solved 123 miles ENE. EotW 4; Companion
+- **1.5** toman-head estimated at [-1960, -560] by corrections: off by 91 miles, solved 2049 miles WSW. TGH 29; TGH 44; LoC 20; Map
+- **1.5** ghealdan estimated at [-1190, -1030] by corrections: off by 152 miles, solved 1476 miles SW. EotW 4; TPoD 7; TFoH 37; ToM 2; Companion; Map
+- **1.5** imre-stand to great-blight N leagues 200 route straight (stated): off by 131 miles, solved 971 miles N. TSR 37
+- **1.5** maerone-tear-road in tear (stated): off by 120 miles, solved 121 miles NNW. LoC 22; LoC 1
+- **1.5** spine-of-the-world passes [610, -1300]: off by 89 miles, solved 1394 miles SSE. TFoH 20; LoC 20; World 15; Map; TSR 18; World 39
+- **1.4** murandy to caemlyn N miles 200 (stated): off by 23 miles, solved 233 miles NE. CoT 14
+- **1.4** cold-rocks-hold estimated at [925, -260] by far-lands: off by 174 miles, solved 866 miles E. TSR 36; TSR 48; TSR 49; TSR 50
+- **1.4** kinslayers-dagger to river-erinin N leagues 100 (stated): off by 179 miles, solved 253 miles W. TGH 16
+- **1.4** tarwins-gap between mountains-of-dhoom and spine-of-the-world (stated): off by 35 miles, solved 40 miles SW. EotW 48; ToM epilogue; AMoL 6; AMoL 11; World 15; Map
+- **1.4** alcair-dal estimated at [935, -170] by far-lands: off by 172 miles, solved 885 miles E. TSR 49; TSR 50; TSR 57; Companion
+- **1.4** jangai-pass estimated at [725, -125] by corrections: off by 41 miles, solved 757 miles E. TFoH 20; TFoH 23; Companion; World 15; Map; ACoS 4; World
+- **1.3** caemlyn to altara W leagues 150 (stated): off by 103 miles, solved 649 miles SW. KoD 27
+- **1.3** seanchan-northeast-isles estimated at [-12270, 950] by far-lands: off by 329 miles, solved 12635 miles W. Map
+- **1.3** malvide-narrows in altara (stated): off by 104 miles, solved 105 miles ENE. KoD 36
+- **1.3** saldaea passes [-1082.4, 40]: off by 78 miles, solved 1143 miles W. ToM 24; TGS 22; KoD 20; Companion; World 28; Map
+- **1.2** shienar direction dir E of arafel (stated): off by 25 miles, solved 74 miles SSE. EotW 46; EotW 48; TGH 12; Companion; World 28; Map
+- **1.2** molvaine-gap in altara (stated): off by 98 miles, solved 99 miles ENE. KoD 27; KoD 36
+- **1.2** alcruna in dir NE tarabon (stated): off by 97 miles, solved 98 miles NNE. TGH 5; Companion
+- **1.2** forest-of-shadows direction dir S of river-manetherendrelle (stated): off by 24 miles, solved 24 miles NNW. EotW 4; Companion
+- **1.2** saldaea direction dir N of arad-doman (stated): off by 23 miles, solved 465 miles NE. ToM 24; TGS 22; KoD 20; Companion; World 28; Map
+- **1.2** godan in dir SE tear (stated): off by 93 miles, solved 94 miles ESE. TSR 14; TSR 20; Companion; Map
+- **1.1** taien estimated at [920, -70] by heartlands-north: off by 114 miles, solved 809 miles E. TFoH 20; TFoH 21; World 29
+- **1.1** ebou-dar estimated at [-1070, -1740] by distances: off by 25 miles, solved 2018 miles SSW. TPoD 1; TPoD 5; ACoS 14; ACoS 16; ACoS 17; ACoS 34; ACoS 38; ACoS 30; WH 16; WH 28; Map; World
+- **1.1** tarwins-gap estimated at [670, 755] by distances: off by 20 miles, solved 1025 miles NE. EotW 48; ToM epilogue; AMoL 6; AMoL 11; World 15; Map; World
+- **1.1** marendalar estimated at [-12120, -2800] by far-lands: off by 446 miles, solved 12518 miles WSW. TPoD 22; Companion
+- **1.1** amadicia estimated at [-1330, -1330] by corrections: off by 110 miles, solved 1775 miles SW. LoC prologue; TFoH 13; Companion; Map
+- **1.1** seanchan-western-island estimated at [-15420, -1550] by far-lands: off by 272 miles, solved 15238 miles W. World 15; Map
+- **1.1** spine-of-the-world passes [640, -1120]: off by 65 miles, solved 1255 miles SSE. TFoH 20; LoC 20; World 15; Map; TSR 18; World 39
+- **1.1** kandor borders dir N black-hills (stated): off by 43 miles, solved 48 miles N. NS 20; NS 22; AMoL 9; AMoL 22; Companion; World 28; Map
+- **1.1** maram-kashor estimated at [-11720, -6500] by far-lands: off by 320 miles, solved 13373 miles WSW. TGS prologue
+- **1.0** forel-market direction dir SW of caemlyn days 14 mode horse (inferred): off by 167 miles, solved 167 miles NE. TPoD 20
+- **1.0** altara estimated at [-940, -1420] by corrections: off by 101 miles, solved 1612 miles SSW. ACoS 12; KoD 11; CoT 27; Companion; Map; World
 
 ## Statements skipped because an id is undefined
 
-None.
+- river-shal: path point hills-of-kintara
+- danabar near lugard-road
+- distance rands-army-camp to doirlon-hills
+- distance caemlyn to rands-army-camp
+- distance cairhien-city to last-battle-hills
+- distance bryne-camp-murandy to salidar
 
 ## Nothing says where these are
 
-- isles-of-the-dead
+- islands-of-the-dead
 
 ## Loosest places
 
-- stedding-chanti: 684 miles
-- abunai: 657 miles
-- stedding-yongen: 655 miles
-- molvaine-gap: 642 miles
-- malvide-narrows: 640 miles
-- so-habor: 619 miles
-- maderin: 619 miles
-- brytan: 618 miles
-- stedding-mashong: 616 miles
-- runnien-crossing: 615 miles
-- jurador: 614 miles
-- natrins-barrow: 613 miles
-- serana: 613 miles
-- stedding-shadoon: 613 miles
-- kins-farm: 612 miles
-- rhannon-hills: 612 miles
-- so-tehar: 611 miles
-- weesin: 611 miles
-- stedding-mardoon: 610 miles
-- elmora: 610 miles
-- maracru: 610 miles
-- harad-dakar: 610 miles
-- abandoned-stedding-shadow-coast: 608 miles
-- ancarid: 607 miles
-- harlon-bridge: 607 miles
-- aldael-mountains: 606 miles
-- alcruna: 606 miles
-- jeramel: 606 miles
-- godan: 606 miles
-- sulara-hold: 606 miles
-- abyrward: 605 miles
-- illian-waygate: 605 miles
-- tallan: 605 miles
-- bellon: 605 miles
-- sienda: 605 miles
-- almizar: 605 miles
-- mehar: 605 miles
+- abunai: 643 miles
+- shiagi-hold: 641 miles
+- stedding-kolomon: 631 miles
+- harad-dakar: 625 miles
+- buryhill: 615 miles
+- so-tehar: 615 miles
+- damelien: 613 miles
+- forel-market: 612 miles
+- maracru: 612 miles
+- hinderstap: 611 miles
+- trustair: 611 miles
+- natrins-barrow: 611 miles
+- abyrward: 610 miles
+- stedding-shadoon: 608 miles
+- abandoned-stedding-shadow-coast: 607 miles
+- stedding-yandar: 607 miles
+- stedding-jinsiun: 606 miles
+- stedding-mardoon: 606 miles
+- stedding-madan: 606 miles
+- stedding-nurshang: 606 miles
+- inishlinn: 605 miles
+- abandoned-stedding-almoth-plain: 605 miles
 - samaha: 605 miles
-- cosamelle: 605 miles
-- atuans-mill: 605 miles
+- stedding-jongai: 605 miles
+- bent-valley-hold: 605 miles
+- sulara-hold: 605 miles
+- amahnrukane-hand: 605 miles
+- solanje: 604 miles
+- red-springs-hold: 604 miles
+- stedding-yongen: 604 miles
+- mindea: 604 miles
+- cantorin: 604 miles
+- coron-ford: 604 miles
+- stedding-sherandu: 604 miles
+- dantora: 604 miles
+- smoke-springs-hold: 604 miles
+- stedding-mashong: 604 miles
+- kandelmar: 604 miles
+- stedding-shangtai-waygate: 604 miles
+- stedding-sintiang: 604 miles
