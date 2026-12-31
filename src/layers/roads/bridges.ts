@@ -1,0 +1,105 @@
+// Plain stone bridges over narrow rivers: rows of one arch, one draw call a bridge, only the nearest few.
+import { BufferGeometry, ExtrudeGeometry, InstancedMesh, Matrix4, Shape } from 'three';
+import { FEET_PER_MILE, type Ctx, type StylePack, type XY } from '../../contracts';
+import { Anchors } from '../../core/anchors';
+import { seated } from '../../core/shader';
+import type { Crossing } from './crossings';
+
+/** Widest water a plain bridge spans, in miles: about 900 ft. */
+export const WIDEST = 0.15;
+const ARCH_FT = 60, WIDE_FT = 34, DECK_FT = 26, HUMP_FT = 10, NEAR = 14;
+/** Arches at each end that slope down to the bank and sink into it. */
+const RAMP = 2;
+const PULL = 0.02;
+
+/** One arch, in feet: x along the bridge from -30 to 30, the deck at y = DECK_FT, footings well below water. */
+function arch(): BufferGeometry {
+  const h = ARCH_FT / 2, s = new Shape();
+  s.moveTo(-h, -40);
+  s.lineTo(-h, DECK_FT + 4);
+  s.lineTo(h, DECK_FT + 4);
+  s.lineTo(h, -40);
+  s.lineTo(h - 6, -40);
+  s.lineTo(h - 6, 0);
+  s.absellipse(0, 0, h - 6, DECK_FT - 5, 0, Math.PI, false, 0);
+  s.lineTo(-h + 6, -40);
+  s.closePath();
+  return new ExtrudeGeometry(s, { depth: WIDE_FT, bevelEnabled: false, curveSegments: 8 })
+    .translate(0, 0, -WIDE_FT / 2).scale(1 / FEET_PER_MILE, 1 / FEET_PER_MILE, 1 / FEET_PER_MILE);
+}
+
+export class Bridges {
+  private readonly groups: { at: XY; mesh: InstancedMesh; c: Crossing }[] = [];
+  private readonly anchors = new Anchors();
+  private readonly geometry = arch();
+  private stale = true;
+  private wait = 0;
+  private readonly unwatch: () => void;
+
+  constructor(private readonly ctx: Ctx, all: Crossing[]) {
+    const lap = ctx.world.meta.xMax - ctx.world.meta.xMin;
+    // A bridge with its own model stands within a few miles of its place's mark.
+    const modelled = ctx.world.places.filter((p) => p.landmark?.includes('bridge'));
+    const mine = all.filter((c) => c.span <= WIDEST && !modelled.some(({ pos: [x, y] }) =>
+      Math.hypot(c.x - x - Math.round((c.x - x) / lap) * lap, c.y - y) < 3));
+    for (const c of mine) {
+      const n = this.arches(c), at: XY = [c.x - Math.floor((c.x - ctx.world.meta.xMin) / lap) * lap, c.y];
+      const mesh = new InstancedMesh(this.geometry, this.material(ctx.style), n);
+      mesh.frustumCulled = false; // placed on the GPU
+      mesh.visible = false;
+      this.groups.push({ at, mesh, c });
+      this.anchors.add(mesh, at, () => 0, false);
+      ctx.scene.add(mesh);
+    }
+    this.unwatch = ctx.terrain.onRefine(() => { this.stale = true; });
+  }
+
+  private material(style: StylePack) { return seated(style.material('stone', { instanced: true })); }
+  private arches(c: Crossing) { return Math.ceil((c.span * FEET_PER_MILE) / ARCH_FT) + 2 * RAMP; }
+
+  private seat() {
+    const m = new Matrix4();
+    for (const { mesh, c } of this.groups) {
+      const ft = c.river.waterFt(c.downstream), n = mesh.count, step = ARCH_FT / FEET_PER_MILE;
+      for (let i = 0; i < n; i++) {
+        const k = i - (n - 1) / 2, half = n / 2 - RAMP, out = Math.abs(k) - half;
+        // Over water a gentle hump; past it, straight down to the bank.
+        const rise = out < 0 ? HUMP_FT * (1 - (k / half) ** 2) : (-DECK_FT * out) / RAMP;
+        const tilt = (out < 0 ? (-2 * k * HUMP_FT) / (half * half) : (-Math.sign(k) * DECK_FT) / RAMP) / ARCH_FT;
+        // Columns: along the road (tilted with the hump), up, across, then the seat.
+        m.set(
+          c.dx, 0, c.dy, k * step * c.dx,
+          tilt, 1, 0, (ft + rise) / FEET_PER_MILE,
+          -c.dy, 0, c.dx, -k * step * c.dy,
+          0, 0, 0, 1);
+        mesh.setMatrixAt(i, m);
+      }
+      mesh.instanceMatrix.needsUpdate = true;
+    }
+  }
+
+  update(dt: number) {
+    this.wait -= dt;
+    if (this.stale && this.wait <= 0) { this.seat(); this.stale = false; this.wait = 0.5; }
+    this.anchors.update(this.ctx.space);
+    const cam = this.ctx.camera.position;
+    // Only the nearest few, so a land full of streams stays inside the phone budget.
+    const near = this.groups.map((g) => ({ g, d: Math.hypot(g.mesh.position.x - cam.x, g.mesh.position.z - cam.z, cam.y) })).sort((a, b) => a.d - b.d);
+    near.forEach(({ g: { mesh }, d }, i) => {
+      mesh.visible = i < 6 && d < NEAR;
+      if (!mesh.visible) return;
+      // The river is lifted and pulled towards the eye (see ribbons.ts), so do a little more to stay above it.
+      // Shrinking towards the camera looks the same and is nearer.
+      mesh.position.y += 0.003 * d;
+      mesh.position.lerp(cam, PULL);
+      mesh.scale.setScalar(1 - PULL);
+    });
+  }
+  restyle(style: StylePack) { for (const { mesh } of this.groups) mesh.material = this.material(style); }
+  dispose() {
+    this.unwatch();
+    for (const { mesh } of this.groups) { mesh.removeFromParent(); mesh.dispose(); }
+    this.geometry.dispose();
+    this.anchors.clear();
+  }
+}

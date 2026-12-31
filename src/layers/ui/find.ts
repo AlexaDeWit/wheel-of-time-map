@@ -42,12 +42,15 @@ function score(q: string, name: string): number {
   return Infinity;
 }
 
+/** People leave out the "River" in River Erinin. */
+const bare = (name: string) => name.replace(/^(river|lake|mount|stedding|sea of|plains? of|mountains of) (?=.)/, '');
+
 export function find(index: Entry[], query: string, most = 30): Match[] {
   const q = plain(query).replace(/^the (?=.)/, '');
   if (!q) return [];
   return index.flatMap((e) => {
     let best = Infinity, which = 0;
-    e.names.forEach((n, i) => { const s = score(q, n) + (i ? 0.5 : 0); if (s < best) { best = s; which = i; } });
+    e.names.forEach((n, i) => { const s = Math.min(score(q, n), score(q, bare(n))) + (i ? 0.5 : 0); if (s < best) { best = s; which = i; } });
     if (q.length >= 4 && e.type.startsWith(q)) best = Math.min(best, 3.8); // "stedding" lists them all
     if (best === Infinity) return [];
     const alias = which > 0 && e.feature.kind === 'place' ? e.feature.data.aliases[which - 1] : undefined;

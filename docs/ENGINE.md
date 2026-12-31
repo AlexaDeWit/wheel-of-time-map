@@ -58,6 +58,7 @@ Build them with `styledMaterial()`. It joins the shared uniforms, the `Surface` 
 - `styleWater()` gets `s.shore` in **miles**, not samples: 0 at the shore, negative outwards. On a river it is the distance in from the nearer bank.
 - `flow` is 0 on seas and lakes. On a river it is 1 plus the miles downstream from the source, so `(flow, s.shore)` are coordinates that follow the current.
 - Roads call `styleTerrain()` with `s.baseColor` set to `roads.color` and biome `Beach`. `roads.dash` is in CSS pixels.
+- A road stops at a river. Water under 900 ft across gets a plain stone bridge in the `stone` material, unless a landmark stands there. Wider water gets none.
 
 ## Style packs
 
@@ -81,6 +82,13 @@ A folder in `src/styles`. `npm test` checks it is complete. `DEFAULT_STYLE` is i
 ## Landmarks
 
 A folder in `src/landmarks`, with the same name as `landmark` on its place. A place may name one that isn't modelled yet.
+
+## Towns and trees
+
+- `culture` on a place picks a kit in `src/layers/settlements/kits.ts`. An unknown one falls back to the region's kit, then to `generic`. What the books say about one town goes in `own` in the same file.
+- A town is laid out from the ground it stands on: roads that reach it become gates, and rivers and sea stay clear. One recorded in the water is drawn on the nearer bank.
+- A town scales with `propScale` round its centre, streets and all, so it uses `placed()` in `settlements/seat.ts` and not `seated()`. A pack's material must take scene positions from `mvPosition`.
+- Trees need `cover()` on the terrain service. Without it there are none.
 
 ## The test world
 
