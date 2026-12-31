@@ -1,0 +1,32 @@
+// Every yarn on the loom. Each ground has two dyes that the weave alternates between.
+import { Biome, type Role } from '../../contracts';
+
+type Dyes = readonly [light: string, dark: string];
+
+export const ground: Record<Biome, Dyes> = {
+  [Biome.Ocean]: ['#26597f', '#1b3f69'], [Biome.Shallows]: ['#34788f', '#265f82'], [Biome.Lake]: ['#2f6a8e', '#234f79'],
+  [Biome.Beach]: ['#e8b95c', '#d8a24c'], [Biome.Farmland]: ['#d3a146', '#7d8a40'], [Biome.Grassland]: ['#74843f', '#5a7038'],
+  [Biome.Forest]: ['#2b5a45', '#1d4439'], [Biome.Conifer]: ['#2a5250', '#1b3b42'], [Biome.Jungle]: ['#2f6b3a', '#1f4c33'],
+  [Biome.Swamp]: ['#5f6a3c', '#3c5344'], [Biome.Hills]: ['#8f7a43', '#746a3c'], [Biome.Rock]: ['#8c544c', '#6b3d4d'],
+  [Biome.Snow]: ['#f2e4c5', '#cdc7cd'], [Biome.Desert]: ['#dc9a55', '#c67d46'], [Biome.Steppe]: ['#bd9a51', '#a08443'],
+  [Biome.Blight]: ['#6d5a2e', '#4a2f3f'], [Biome.BlastedLands]: ['#4b2b35', '#2c1b2a'], [Biome.Drowned]: ['#45695a', '#2f4d50'],
+  [Biome.City]: ['#c79e70', '#ae8359'], [Biome.Ice]: ['#dfe3e0', '#b4c0d0'],
+};
+
+/** Buildings, trees and landmarks. An instance without a tint wears the second dye `share` of the time. */
+export const roles: Record<Role, { dyes: Dyes; share: number }> = {
+  wall: { dyes: ['#f5e6c4', '#e0bf8c'], share: 0.35 }, roof: { dyes: ['#b32e2b', '#295975'], share: 0.35 },
+  stone: { dyes: ['#c9ad8d', '#b0957f'], share: 0.4 }, whitestone: { dyes: ['#fff5db', '#f6e6c8'], share: 0.3 },
+  wood: { dyes: ['#7d4632', '#5f3329'], share: 0.4 }, metal: { dyes: ['#dfa941', '#b98a45'], share: 0.3 },
+  glow: { dyes: ['#ffcf6b', '#ff9b45'], share: 0.3 }, trunk: { dyes: ['#5a2c24', '#4a2a2b'], share: 0.4 },
+  leaf: { dyes: ['#265c45', '#668038'], share: 0.4 }, road: { dyes: ['#e6c280', '#d3a868'], share: 0.4 },
+  sail: { dyes: ['#fff0d2', '#e8b95c'], share: 0.25 }, blighted: { dyes: ['#5a4030', '#40283a'], share: 0.4 },
+};
+
+export const sky = ['#edc278', '#d98047', '#ad4545', '#702b4f', '#3b2454', '#21173d'] as const; // horizon to zenith
+export const thread = {
+  gold: '#e6b354', linen: '#e2cfa6', haze: '#cc7a4f', star: '#f2dba6',
+  shade: '#75618f', // what shadow does to a dye: a multiplier, not a colour to see
+  foam: '#94b8b8', plum: ['#74466b', '#573663'], ember: '#f2732b', smoke: ['#99859c', '#705c7a'],
+  quilt: ['#d19e42', '#78853d', '#b3613d', '#a3914a'],
+} as const;
