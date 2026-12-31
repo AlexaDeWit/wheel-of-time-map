@@ -2,7 +2,7 @@
 import { Color, Vector3, type IUniform } from 'three';
 import { Biome, type StylePack } from '../../contracts';
 import * as glsl from './glsl';
-import fontUrl from './grenze-gotisch.woff2?url';
+import fontUrl from './almendra.woff2?url';
 import { clothMaterial } from './material';
 import { ground, roles, sky, thread } from './palette';
 
@@ -39,7 +39,7 @@ const woven: StylePack = {
     '--ui-font': 'system-ui, sans-serif', '--label-text': '#fbeccd', '--label-halo': '#260e1c',
     '--label-water': '#cfe3e0', '--label-region': '#f0c878',
   },
-  labelFont: { family: '"Grenze Gotisch", serif', url: fontUrl },
+  labelFont: { family: '"Almendra", serif', url: fontUrl },
   update({ altitudeMiles: a }) {
     uniforms.uWvHazeMiles.value = 110 + a * 14;
     uniforms.uWvHeight.value = Math.min(1, Math.max(0, Math.log10(Math.max(a, 1) / 20) / 2));
