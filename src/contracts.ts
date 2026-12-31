@@ -29,7 +29,8 @@ export interface WorldMeta {
   equatorY: number;
   minZoom: 0; maxZoom: number;
   release: number;                     // goes up by one with every publish
-  tiles: Record<string, string>;       // "z/tx/ty" -> content hash. Depth differs by area and by spot
+  tiles: Record<string, string>;       // "z/tx/ty" -> content hash, or a place in a pack once published:
+                                       // read it with tileSource() in core/tiles. Depth differs by area and by spot
   areas: Area[];
   spots: Spot[];
   start: { pos: XY; altitudeMiles: number; headingDeg: number; pitchDeg: number };
@@ -126,7 +127,8 @@ export interface Flight {
   readonly pos: XY;
   /** Camera height above sea level in scene units, so ground at exaggeration e sits at elevFt / 6000 * e. */
   readonly altitudeMiles: number; readonly headingDeg: number;
-  flyTo(p: XY, opts?: { altitudeMiles?: number; seconds?: number }): Promise<void>;
+  /** look: end with p in the middle of the screen, not straight below. Heading is kept. */
+  flyTo(p: XY, opts?: { altitudeMiles?: number; seconds?: number; look?: boolean }): Promise<void>;
   enabled: boolean;                     // panels switch it off while open
 }
 export interface Quality {
@@ -188,6 +190,8 @@ export interface StylePack {
     haze: string;
     /** Optional full-screen pass: vec4 stylePost(vec2 uv). Reads tColor, tDepth. Skipped when quality.post is false. */
     post?: string;
+    /** Optional. vec4 styleSmoke(vec2 q, float age, float seed): one puff, q in -1..1, age 0..1. */
+    smoke?: string;
   };
   uniforms: Record<string, { value: unknown }>;
   textures?: () => Promise<Record<string, Texture>>;

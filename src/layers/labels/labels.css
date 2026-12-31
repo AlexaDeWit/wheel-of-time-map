@@ -1,5 +1,23 @@
-.map-label {
-  position: absolute; left: 0; top: 0; padding: 4px 6px; border: 0; background: none; cursor: pointer;
-  pointer-events: auto; white-space: nowrap; font: 600 14px var(--label-font); color: var(--label-text);
-  text-shadow: 0 0 3px var(--label-halo), 0 0 3px var(--label-halo), 0 0 6px var(--label-halo);
+/* A pack may also set --label-water and --label-region. Without them, names use --label-text. */
+.map-labels { position: absolute; inset: 0; overflow: hidden; pointer-events: none; user-select: none; }
+.map-label { position: absolute; left: 0; top: 0; opacity: 0; transition: opacity 0.25s; will-change: transform; color: var(--label-text); }
+.map-label.on { opacity: 1; }
+.map-label > span {
+  position: absolute; left: 0; top: 0; white-space: nowrap; line-height: 1.25; font-family: var(--label-font); font-weight: 600;
+  text-shadow: 0 0 2px var(--label-halo), 0 0 2px var(--label-halo), 0 0 3px var(--label-halo), 0 0 6px var(--label-halo);
 }
+/* A filled dot where the place is well fixed, a ring where its position is a guess. */
+.map-label.place::before {
+  content: ''; position: absolute; box-sizing: border-box; width: 7px; height: 7px; left: -3.5px; top: -3.5px; border-radius: 50%;
+  background: currentColor; box-shadow: 0 0 0 1.5px var(--label-halo); transition: opacity 0.25s;
+}
+.map-label.unsure::before { background: var(--label-halo); border: 1.5px solid currentColor; }
+.map-label.i1::before { width: 9px; height: 9px; left: -4.5px; top: -4.5px; }
+.map-label.near::before { opacity: 0; }
+.map-label.region > span, .map-label.line > span { transform: translate(-50%, -50%); }
+.map-label.region { color: var(--label-region, var(--label-text)); }
+.map-label.region.on { opacity: 0.85; }
+.map-label.water { color: var(--label-water, var(--label-text)); }
+.map-label.water > span, .map-label.line > span { font-style: italic; font-weight: 500; }
+.map-label.picked > span { text-decoration: underline 2px; text-underline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .map-label, .map-label::before { transition: none; } }
