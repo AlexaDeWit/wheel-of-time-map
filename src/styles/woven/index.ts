@@ -36,7 +36,8 @@ const woven: StylePack = {
   roads: { color: roles.road.dyes[0], minPixels: 2 },
   css: {
     '--ui-bg': '#26101e', '--ui-text': '#f7e6c6', '--ui-muted': '#cdb194', '--ui-accent': '#e6b354', '--ui-border': '#6b4550',
-    '--ui-font': '"Alegreya Sans", system-ui, sans-serif', '--label-text': '#fbeccd', '--label-halo': '#260e1c',
+    '--ui-font': 'system-ui, sans-serif', '--label-text': '#fbeccd', '--label-halo': '#260e1c',
+    '--label-water': '#cfe3e0', '--label-region': '#f0c878',
   },
   labelFont: { family: '"Grenze Gotisch", serif', url: fontUrl },
   update({ altitudeMiles: a }) {

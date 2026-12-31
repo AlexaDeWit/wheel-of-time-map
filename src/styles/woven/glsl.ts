@@ -12,7 +12,7 @@ float gWvThread = 0.86; // brightness of the thread last drawn, so haze keeps th
 float gWvDye = 0.5;     // the same thread's own random number
 
 vec3 wvLin(vec3 c) { return c * (c * (c * 0.305306 + 0.682171) + 0.012523); }
-float wvHash(vec2 p) { p = fract(p * vec2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x * 37.0); }
+float wvHash(vec2 p) { p = fract(p * vec2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
 /** Smooth noise that repeats after \`period\` cells. */
 float wvNoise(vec2 p, float period) {
   vec2 i = floor(p), f = p - i; f = f * f * (3.0 - 2.0 * f);
@@ -80,7 +80,7 @@ const B = (b: Biome) => `${b}`;
 export const terrain = /* glsl */ `
 vec3 wvYarn(int b, WvCell w, float elev, float slope, vec3 base, float miles) {
   vec2 id = mod(w.id, 512.0);
-  if (b == ${B(Biome.Beach)}) return pow(max(base, 0.0), vec3(0.4545)) * (w.dye > 0.6 ? 0.93 : 1.0); // sand, and every road
+  if (b == ${B(Biome.Beach)}) return pow(max(base, 0.0), vec3(0.4545)) * (w.dye > 0.6 ? 0.93 : 1.0); // sand; roads come this way too
   vec3 light = uWvLight[b], dark = uWvDark[b];
   if (b == ${B(Biome.Farmland)}) { // a quilt of fields, in bigger patches from higher up
     float far = max(-1.0, floor(log2(max(miles, 1.0) / 26.0) / 2.0 + 0.15 * (w.dye - 0.5) + 1.0));
@@ -128,7 +128,7 @@ vec4 styleTerrain(Surface s) {
   // Undyed linen shows where the map is a guess.
   if (fract(w.dye * 17.0) < s.guess * 0.10) c = mix(c, uWvLinen, 0.45);
   // A gold thread is couched along every coast.
-  if (abs(s.shore) < 7.4 && steep > 0.0 && shore / steep < 1.3 * w.size && b != ${B(Biome.Beach)}) c = uWvGold;
+  if (abs(s.shore) < 7.4 && steep > 0.0 && abs(shore) / steep < 1.3 * w.size && b != ${B(Biome.Beach)}) c = uWvGold;
   c = wvLit(c, max(dot(n, uWvSun), 0.0) + 0.06 * (w.dye - 0.5));
   return vec4(wvLin(c * w.light * 1.05), 1.0);
 }`;
@@ -139,9 +139,10 @@ vec4 styleWater(Surface s, float depthFt, float flow) {
   WvCell w = wvGround(s.world, s.viewMiles);
   float wide = w.size * 4.0 * (fract(w.dye * 13.0) < w.next ? 2.0 : 1.0); // stripes stay a few threads across
   float off = max(0.0, -wvAt(w, s.shore)), r;
+  float run = wvAt(w, flow), steep = wvSteep(w, s.shore); // derivatives must stay outside the branches below
   // World-sized views would show the pattern space repeating, so there the open sea lies calm.
   float swirl = 1.0 - smoothstep(250.0, 1100.0, s.viewMiles + 200.0 * (w.dye - 0.5));
-  if (flow > 0.0) r = off / wide + 0.3 * sin(wvAt(w, flow) / wide * 1.1 - uTime * 0.9);
+  if (flow > 0.0) r = off / wide + 0.3 * sin(run / wide * 1.1 - uTime * 0.9);
   else {
     float cells = max(1.0, 256.0 / wide);
     vec2 p = w.at / (1024.0 / cells);
@@ -149,11 +150,11 @@ vec4 styleWater(Surface s, float depthFt, float flow) {
   }
   vec3 light = uWvLight[s.biomeA], dark = uWvDark[s.biomeA];
   float deep = clamp(depthFt / 9000.0, 0.0, 1.0);
-  vec3 c = flow <= 0.0 && (off / wide > 5.0 || wvSteep(w, s.shore) < 0.2) && swirl < 0.35 + 0.3 * w.dye
+  vec3 c = flow <= 0.0 && (off / wide > 5.0 || steep < 0.2) && swirl < 0.35 + 0.3 * w.dye
     ? (mod(w.id.y, 8.0) < 1.0 ? light : mix(dark, light, 0.25 * w.row))
     : wvCurrent(light, dark, fract(r));
   c *= (1.0 - 0.22 * deep);
-  if (flow <= 0.0 && off < 1.1 * w.size && wvSteep(w, s.shore) > 0.2) c = uWvFoam;
+  if (flow <= 0.0 && off < 1.1 * w.size && steep > 0.2) c = uWvFoam;
   return vec4(wvLin(c * w.light * 1.08), 1.0);
 }`;
 
@@ -187,7 +188,7 @@ vec3 styleSky(vec3 dir) {
   if (b > 0.36) { c = uWvSky[4]; edge = 0.36; }
   if (b > 0.62) { c = uWvSky[5]; edge = 0.62; }
   if (edge > 0.0) c *= mix(0.72, 1.0, smoothstep(0.0, 0.035, b - edge)); // the shadow of the sheet in front
-  if (wvHash(mod(id, 512.0) + 11.0) > 0.9965 && b > 0.38) c = uWvStar * (0.8 + 0.2 * sin(uTime + dye * 40.0));
+  if (wvHash(mod(id, 512.0) + 11.0) > 0.9975 && b > 0.38) c = uWvStar * (0.8 + 0.2 * sin(uTime + dye * 40.0));
 
   // The Wheel: seven spokes, turning.
   float we = asin(clamp(uWheelDir.y, -1.0, 1.0)), da = r.x - atan(uWheelDir.x, -uWheelDir.z);
