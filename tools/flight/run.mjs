@@ -13,6 +13,7 @@ import { chromium } from 'playwright';
 const { values: args } = parseArgs({ options: {
   url: { type: 'string' }, world: { type: 'string' }, dir: { type: 'string', default: 'dist' }, published: { type: 'boolean', default: false },
 } });
+if (args.url && args.published) throw new Error('--published serves the files itself, so it takes --dir and no --url');
 args.world ??= args.published ? '' : 'test-world'; // a published page has one world
 const FIRST_VIEW_BYTES = 8_000_000;
 // Only the page's own files: no other host, no eval, workers from own files or blobs.

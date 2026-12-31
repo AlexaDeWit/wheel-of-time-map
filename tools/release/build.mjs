@@ -1,5 +1,5 @@
 // Stages a release in out/release and says what to publish. It publishes nothing itself.
-//   npm run release -- --release 3 --live <manifest of release 2> [--world test-world] [--skip-flight]
+//   npm run release -- --release 3 --live <manifest of what is live> [--world test-world] [--skip-flight]
 // Then follow docs/RELEASE.md.
 import { spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
@@ -13,8 +13,8 @@ const { values: args } = parseArgs({ options: {
 } });
 const release = Number(args.release);
 if (!Number.isInteger(release) || release < 1) stop('Give --release N, one more than the live map.');
-if (release > 1 && !args.live) stop('Give --live, the manifest of the release that is live now.');
-const run = (cmd, ...a) => { if (spawnSync(cmd, a, { stdio: 'inherit' }).status) stop(`${cmd} ${a.join(' ')} failed`); };
+if (release > 1 && !args.live) stop('Give --live, the manifest of what is live now.');
+const run = (cmd, ...a) => { if (spawnSync(cmd, a, { stdio: 'inherit' }).status !== 0) stop(`${cmd} ${a.join(' ')} failed`); };
 const git = (...a) => spawnSync('git', a, { encoding: 'utf8' }).stdout.trim();
 function stop(why) { console.error(why); process.exit(1); }
 
