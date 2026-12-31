@@ -33,7 +33,7 @@ Layers start at the same time, so `ctx.terrain.elevFt()` can return 0 or a coars
 - `meta.xMin` to `meta.xMax` is one lap. Coarse tiles reach past the seam and repeat the far side, so clip them there. Give `toScene()` the middle of the part that is left, not of the whole tile, or it may land on the far side. A line that crosses the seam may jump by a lap between points.
 - A Lake sample's height is its water surface.
 - A landmark model fills a circle `sizeFt` across at its place. The settlements layer draws the town outside that circle and leaves the inside clear.
-- `scatter` and `draped` in `src/core` only serve the stubs. Delete each when nothing uses it.
+- `scatter` in `src/core` only serves the stubs. Delete it when nothing uses it.
 
 ## Phone budget
 
