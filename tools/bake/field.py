@@ -1,0 +1,574 @@
+"""The shape of the land as a pure function of position: same point in, same height out, whichever tile asks.
+
+Built in this order: broad land and sea, rolling ground, ranges, peaks, cliffs, level ground for towns,
+then everything water and feet have cut into it: passes, lakes, rivers.
+"""
+from enum import IntEnum
+
+import numpy as np
+from scipy.spatial import cKDTree
+
+import curves
+from curves import Rings, Track, natural
+from noise import LAP, fbm, noise, ridged, smooth, warp, wrap_x
+
+
+class Biome(IntEnum):  # the order in src/contracts.ts; test_bake.py compares them
+    Ocean = 0; Shallows = 1; Lake = 2; Beach = 3; Farmland = 4; Grassland = 5; Forest = 6; Conifer = 7
+    Jungle = 8; Swamp = 9; Hills = 10; Rock = 11; Snow = 12; Desert = 13; Steppe = 14; Blight = 15
+    BlastedLands = 16; Drowned = 17; City = 18; Ice = 19
+
+
+B = Biome
+MILES_PER_DEGREE = 60.9
+# Feet of rolling relief by ground type, before hills and mountains.
+RELIEF = {B.Farmland: 90, B.Grassland: 110, B.Forest: 190, B.Conifer: 260, B.Jungle: 200, B.Swamp: 6, B.Hills: 750,
+          B.Rock: 500, B.Snow: 300, B.Desert: 170, B.Steppe: 120, B.Blight: 130, B.BlastedLands: 450, B.Drowned: 3, B.Ice: 250}
+TREES = {B.Farmland: .10, B.Grassland: .06, B.Forest: .88, B.Conifer: .8, B.Jungle: .97, B.Swamp: .35, B.Hills: .22,
+         B.Steppe: .02, B.Blight: .6, B.Drowned: .25, B.City: .04}
+LIVED_IN = {"city": 3.0, "town": 1.6, "village": 0.8, "fortress": 1.0, "inn": 0.3}
+FARMS = {"city": 26.0, "town": 13.0, "village": 6.0, "fortress": 5.0}
+NO_FARMS = {B.Desert, B.Blight, B.BlastedLands, B.Swamp, B.Drowned, B.Ice, B.Snow}
+SEA_FLOOR = [(-400, -13500), (-160, -11500), (-90, -6000), (-55, -900), (-25, -420), (-6, -130), (0, -6)]
+SNOWLINE = [(0, 16500), (30, 15500), (45, 10500), (55, 7500), (62, 5200), (70, 2600), (80, 300), (90, 0)]
+
+
+def seed_of(name):
+    h = 2166136261
+    for c in name.encode():
+        h = (h ^ c) * 16777619 & 0xFFFFFFFF
+    return h % 1_000_003
+
+
+def blend(a, b, t):
+    return a + (b - a) * t
+
+
+def polyline(points, *defaults):
+    """[[x, y, a, b]...] with missing extras filled in."""
+    return np.array([list(p) + list(defaults[len(p) - 2:]) for p in points], float)
+
+
+class Field:
+    def __init__(self, features, places=(), equator_y=-3040.0):
+        """`features` as in docs/WORLD.md."""
+        self.equator_y = equator_y
+        by = {}
+        for f in features:
+            by.setdefault(f["kind"], []).append(f)
+        self.places = list(places)
+        pos = np.array([p["pos"] for p in self.places], float).reshape(-1, 2)
+        pos[:, 0] = wrap_x(pos[:, 0])
+        around = np.vstack([pos + [k * LAP, 0] for k in (-1, 0, 1)]) if len(pos) else None
+        calm = cKDTree(around) if len(pos) else None
+
+        # ---- Coast
+        self.calm = calm
+        self.land_rings, self.hole_rings, self.all_coasts = [], [], []
+        for f in by.get("land", []):
+            ring = natural(f["ring"], True, f.get("rough", 0.28), 11, calm)
+            (self.hole_rings if f.get("hole") else self.land_rings).append(ring)
+            self.all_coasts.append(ring)
+        self.land = Rings(self.land_rings, 420) if self.land_rings else None
+        self.holes = Rings(self.hole_rings, 420) if self.hole_rings else None
+        self.shore = self._shore_tree()
+        self.bumps = self._keep_places_dry(pos)
+
+        # ---- Ground
+        self.ground = []
+        for f in by.get("ground", []):
+            edge = float(f.get("edgeMiles", 10))
+            rings = [natural(r, True, 0.3, seed_of(f["id"]), None, 4, 1.2 * edge) for r in f.get("rings", [f.get("ring")])]
+            self.ground.append((B[f["biome"]], f.get("trees"), edge, Rings(rings, 4 * edge + 5), seed_of(f["id"])))
+        self.uplands = [(float(f["elevFt"]), float(f.get("edgeMiles", 60)),
+                         Rings([smooth_ring(f["ring"])], 2 * float(f.get("edgeMiles", 60)))) for f in by.get("upland", [])]
+        self.ranges = []
+        for f in by.get("range", []):
+            hills = f.get("type") == "hills"
+            path = curves.smooth_curve(polyline(f["path"], 1500 if hills else 9000, 30), False, 15)
+            # Left smooth: a kinked axis would crease the slopes. The noise bends the range instead.
+            size = float(np.clip(path[:, 3].max() * 0.55, 6, 34))  # of its spurs
+            self.ranges.append((hills, size, Track([path], 1.9 * path[:, 3].max()), seed_of(f["id"])))
+        self.cliffs = {}
+        self.peaks, self.pads = [], []
+        self.peaks = [(*f["pos"], float(f["elevFt"]) - self._foot(f["pos"]), float(f.get("radiusMiles", 8)), bool(f.get("crater")), seed_of(f["id"]))
+                      for f in by.get("peak", [])]
+        self.cliffs = {}  # two facing cliffs that share an id are the walls of one trench
+        for f in by.get("cliff", []):
+            path = natural(polyline([p[:2] for p in f["path"]]), False, 0.1, seed_of(f["id"]))
+            self.cliffs.setdefault(f["id"], []).append((float(f.get("dropFt") or 600), Track([path], 90)))
+        self.sourced = self._sourced(pos)
+
+        # ---- Things that need the height of the ground before them
+        self.pads, self.lakes, self.rivers, self.passes = [], [], [], []
+        self.river_lines, self.lake_rings = {}, {}
+        self._level_towns(pos)
+        self._cut_passes(by.get("pass", []))
+        self._fill_lakes(by.get("lake", []))
+        self._run_rivers(by.get("river", []), calm)
+
+    # ------------------------------------------------------------ setup
+    def _shore_tree(self):
+        """Coast without the stretches where two land shapes overlap or a hole's edge lies at sea."""
+        lines = []
+        for group, other in ((self.land_rings, self.land_rings), (self.hole_rings, [])):
+            for r in group:
+                hidden = np.zeros(len(r), bool)
+                for o in other:
+                    if o is not r:
+                        for dx in (-LAP, 0, LAP):
+                            hidden |= curves.in_ring(o, r[:, 0] + dx, r[:, 1])
+                if group is self.land_rings and self.holes:
+                    hidden |= self.holes.inside(wrap_x(r[:, 0]), r[:, 1])
+                if group is self.hole_rings and self.land:
+                    hidden |= ~self.land.inside(wrap_x(r[:, 0]), r[:, 1])
+                runs = np.flatnonzero(np.diff(np.concatenate([[1], hidden, [1]]).astype(int)))
+                for a, b in zip(runs[::2], runs[1::2]):
+                    if b - a > 1:
+                        lines.append(r[a:b])
+        return Track(lines, 420) if lines else None
+
+    def _raw_shore(self, x, y):
+        far = np.full(len(x), 420.0)
+        q = self.shore.query(x, y) if self.shore else None
+        if q is not None:
+            far[q[0]] = q[1]
+        dry = self.land.inside(x, y) if self.land else np.zeros(len(x), bool)
+        if self.holes:
+            dry &= ~self.holes.inside(x, y)
+        return np.where(dry, far, -far)
+
+    def _keep_places_dry(self, pos):
+        """Roughening may drown a port, and small islands may have no ring. Each gets a little land of its own."""
+        out = []
+        self.drowned = []
+        if len(pos):
+            for p, s, (x, y) in zip(self.places, self._raw_shore(pos[:, 0], pos[:, 1]), pos):
+                island = p["type"] == "island"
+                if s > (6 if island else 1.5):
+                    continue
+                if s < -12 and not island:
+                    self.drowned.append((p["id"], round(-float(s))))
+                out.append((x, y, 11.0 if island else 3.0))
+        return out
+
+    def _foot(self, pos):
+        """Height of the ground a peak stands on, so that its top ends up at the height asked for."""
+        return float(self._ground_height(wrap_x(np.array([float(pos[0])])), np.array([float(pos[1])]), 1.0)[0])
+
+    def _sourced(self, pos):
+        """Trees of the places the books or research pin down well, and less well."""
+        rank = {"high": 0.0, "medium": 0.12, "low": 0.5}
+        w = np.array([rank.get(p.get("confidence"), 0.5) + (0 if p.get("stated") else 0.25) for p in self.places])
+        out = []
+        for lo, hi in ((-1, 0.2), (0.2, 0.6), (0.6, 2)):
+            pick = (w > lo) & (w <= hi)
+            if pick.any():
+                out.append((float(w[pick].mean()), cKDTree(np.vstack([pos[pick] + [k * LAP, 0] for k in (-1, 0, 1)]))))
+        return out
+
+    def _level_towns(self, pos):
+        rows = [(x, y, LIVED_IN[p["type"]]) for p, (x, y) in zip(self.places, pos) if p["type"] in LIVED_IN]
+        if rows:
+            r = np.array(rows)
+            h = self._ground_height(r[:, 0], r[:, 1], 0.25)
+            self.pads = [(x, y, rad, float(e)) for (x, y, rad), e in zip(rows, h)]
+
+    def _cut_passes(self, feats):
+        """A pass is a notch right through the range it is nearest to."""
+        for f in feats:
+            x, y = np.array([wrap_x(f["pos"][0])]), np.array([float(f["pos"][1])])
+            best = None
+            for hills, _, track, _ in self.ranges:
+                q = track.query(x, y)
+                if q is not None and not hills and (best is None or q[1][0] / q[2][0][1] < best[0]):
+                    d = np.hypot(track.a[:, 0] - x[0], track.a[:, 1] - y[0])
+                    k = int(np.argmin(d))
+                    lo, hi = max(k - 1, 0), min(k + 1, len(track.a) - 1)
+                    best = (q[1][0] / q[2][0][1], track.b[hi, :2] - track.a[lo, :2], q[2][0][1])
+            if best is None:
+                continue
+            along = best[1] / np.hypot(*best[1])
+            over = np.array([-along[1], along[0]])
+            t = np.linspace(-1.2, 1.2, 25)[:, None] * best[2]
+            line = np.hstack([[x[0], y[0]] + over * t, np.zeros((25, 1))])
+            ground = self._ground_height(wrap_x(line[:, 0]), line[:, 1], 4.0)
+            top = float(f.get("elevFt") or max(1200.0, 0.35 * ground.max()))
+            fall = np.abs(t[:, 0]) / (1.2 * best[2])
+            line[:, 2] = np.minimum(top, blend(top, np.minimum(ground, top), fall))
+            line = curves.roughen(line, 0.12, 2, seed_of(f["id"]))
+            self.passes.append((float(f.get("radiusMiles", 4)) / 2, Track([line], 40)))
+
+    def _fill_lakes(self, feats):
+        for f in feats:
+            ring = natural(f["ring"], True, 0.15, seed_of(f["id"]), None, 0.5)
+            r = Rings([ring], 45)
+            level = f.get("elevFt")
+            if level is None:
+                level = float(np.percentile(self._ground_height(wrap_x(ring[:, 0]), ring[:, 1], 1.0), 10)) - 10
+            self.lakes.append([f["id"], r, max(4.0, float(level))])
+            self.lake_rings[f["id"]] = ring
+
+    def _run_rivers(self, feats, calm):
+        lines, left = {}, {f["id"]: f for f in feats}
+        for f in feats:
+            line = polyline(f["path"], 0.1)
+            line[:, 0] = np.unwrap(line[:, 0], period=LAP)
+            line = natural(line, False, 0.16, seed_of(f["id"]), calm)
+            lines[f["id"]] = curves.roughen(line, 0, 1.0, 0)
+        starts = {}  # an arm of a delta, or a channel round an island, starts on another river
+        for i, p in lines.items():
+            for j, q in lines.items():
+                if i != j:
+                    gap = np.hypot(*(q[:, :2] - p[0, :2]).T)
+                    if gap.min() < 3 and gap.argmin() > 5:
+                        starts[i] = j
+        while left:  # a river that joins or leaves another needs the other one's bed first
+            ready = [f for f in left.values() if f.get("into") not in left and starts.get(f["id"]) not in left]
+            if not ready:
+                raise ValueError(f"Rivers flow into each other in a circle: {sorted(left)}")
+            for f in ready:
+                del left[f["id"]]
+                self._run_river(f, lines[f["id"]], self.river_lines.get(starts.get(f["id"])))
+        self.rivers = [(i, Track([p[:, [0, 1, 3, 2]]], 60)) for i, p in self.river_lines.items()]
+
+    def _run_river(self, f, line, origin):
+        parent = self.river_lines.get(f.get("into"))
+        end = None
+        if parent is not None:  # stop exactly on the parent
+            gap = np.hypot(wrap_x(parent[:, 0] - line[-1, 0]), parent[:, 1] - line[-1, 1])
+            k = int(np.argmin(gap))
+            if gap[k] > 0.01:
+                target = [line[-1, 0] + wrap_x(parent[k, 0] - line[-1, 0]), parent[k, 1], line[-1, 2]]
+                line = curves.roughen(np.vstack([line, target]), 0.1, 1.0, 5)
+            end = parent[k, 3]
+        x, y = wrap_x(line[:, 0]), line[:, 1]
+        top = None
+        if origin is not None:
+            k = int(np.argmin(np.hypot(*(origin[:, :2] - line[0, :2]).T)))
+            line[0, :2], top = origin[k, :2], origin[k, 3]
+            x, y = wrap_x(line[:, 0]), line[:, 1]
+        wet = self.shore_miles(x, y, 0.5) <= 0
+        if end is None and wet.any():  # stop at the first water that it doesn't leave again for long
+            inland = np.flatnonzero(~wet)
+            stop = min(len(line) - 1, int(inland[-1]) + 1) if len(inland) else 1
+            line, x, y = line[:stop + 1], x[:stop + 1], y[:stop + 1]
+        ground = self._ground_height(x, y, 0.5)
+        for width, track in self.passes:
+            ground = np.minimum(ground, self._notch(x, y, 0.5, ground, width, track))
+        run = np.concatenate([[0], np.cumsum(curves.seg_len(line))])
+        lakes = []
+        for lake in self.lakes:
+            inside = lake[1].inside(x, y)
+            if inside.any():
+                lakes.append((lake, inside))
+                ground = np.where(inside, np.minimum(ground, lake[2]), ground)
+                if inside[-1] and end is None:
+                    end = lake[2]
+        if end is None:
+            end = 0.0
+        if top is not None:
+            ground = np.minimum(ground, top + 15)
+        bed = np.minimum.accumulate(np.maximum(ground - 15, end))
+        # Spread steps in the bed out over about 40 miles. Averaging a falling line leaves it falling.
+        n = int(min(41, 2 * (len(bed) // 4) + 1))
+        pad = np.concatenate([np.full(n // 2, bed[0]), bed, np.full(n // 2, bed[-1])])
+        bed = np.minimum(np.convolve(pad, np.ones(n) / n, "valid"), bed)
+        bed = np.maximum(bed, end + 0.12 * (run[-1] - run))  # never quite flat
+        if top is not None:
+            bed = np.minimum(bed, top - (top - end) * run / run[-1] * 0.5)
+            bed[0] = top
+        bed = np.minimum.accumulate(bed)
+        for lake, inside in lakes:  # a lake sits at the level at which the river leaves it
+            level = float(bed[inside].min())
+            if not inside[-1] or lake[2] > level:
+                lake[2] = min(lake[2], max(level, 4.0))
+            bed = np.where(inside, np.maximum(bed.min(where=inside, initial=1e9), 0), bed)
+        bed = np.minimum.accumulate(bed)
+        self.river_lines[f["id"]] = np.column_stack([line[:, 0], line[:, 1], line[:, 2], bed])
+
+    # ------------------------------------------------------------ evaluation, x already wrapped
+    def shore_miles(self, x, y, step):
+        s = self._raw_shore(x, y)
+        for bx, by, r in self.bumps:
+            d = np.hypot(wrap_x(x - bx), y - by)
+            near = d < 4 * r
+            if near.any():
+                lump = r * (1 + 0.5 * noise(x[near], y[near], r * 1.5, 77)) - d[near]
+                s[near] = np.maximum(s[near], lump)
+        near = np.abs(s) < 6
+        if near.any():
+            s[near] += 0.7 * fbm(x[near], y[near], 3.7, step, 21) * smooth(2 - np.abs(s[near]) / 3)
+        return s
+
+    def ground_weights(self, x, y, step):
+        """How strongly each mapped ground type holds at each point, edges ragged."""
+        out = []
+        for biome, trees, edge, rings, seed in self.ground:
+            x0, y0, x1, y1 = rings.track.box
+            idx = np.flatnonzero((x > x0) & (x < x1) & (y > y0) & (y < y1))
+            if len(idx):
+                d = rings.signed(x[idx], y[idx]) + (0.8 if biome in (B.Blight, B.BlastedLands, B.Ice) else 1.7) * edge * fbm(x[idx], y[idx], max(4, 3 * edge), step, seed)
+                if biome is B.Ice:
+                    d = d + 2.5 * edge  # pack ice reaches out past the shore
+                out.append((biome, trees, idx, smooth(d / edge / 1.2 + 0.5)))
+        return out
+
+    def _mountains(self, x, y, step):
+        """Feet to add for ranges, and the smooth bulk of them, which decides how steep valleys may be."""
+        add, bulk = np.zeros(len(x), np.float32), np.zeros(len(x), np.float32)
+        for hills, size, track, seed in self.ranges:
+            q = track.query(x, y)
+            if q is None:
+                continue
+            idx, d, cols, run, _, total = q
+            px, py = x[idx], y[idx]
+            ends = smooth(np.minimum(run, total - run) / (1.6 * cols[:, 1]) + 0.25)
+            peak = cols[:, 0] * (0.45 + 0.55 * ends) * (1 + 0.22 * fbm(px, py, 130, step, seed + 11, floor=25))
+            half = np.maximum(cols[:, 1] * (0.5 + 0.5 * ends), 1)
+            u = d / half * (1 + 0.6 * fbm(px, py, 80, step, seed, floor=6))
+            env = np.clip(1 - u * u, 0, 1) ** 1.9
+            foot = np.clip(1 - u / 1.8, 0, 1) ** 2
+            wx, wy = warp(px, py, size * 1.3, size * 0.22, step, seed + 3)
+            if hills:
+                h = peak * (env * (0.35 + 0.65 * (0.5 + 0.8 * fbm(wx, wy, 14, step, seed + 5, gain=0.9))) + 0.15 * foot)
+            else:
+                crag = ridged(wx, wy, size, step, seed + 5)
+                rise = 0.10 + 1.0 * crag
+                h = peak * (env * rise + 0.07 * foot * (1 + fbm(px, py, 17, step, seed + 9)))
+            h = np.maximum(h, 0)
+            # Where two ranges meet, the higher wins but both still show.
+            add[idx] = (add[idx] ** 3 + h ** 3) ** (1 / 3)
+            bulk[idx] = np.maximum(bulk[idx], peak * env)
+        return add, bulk
+
+    def _ground_height(self, x, y, step, weights=None, shore=None):
+        """Dry land before anything is cut into it, and the sea bed."""
+        return self._ground_parts(x, y, step, weights, shore)[0]
+
+    def _ground_parts(self, x, y, step, weights=None, shore=None):
+        s = self.shore_miles(x, y, step) if shore is None else shore
+        weights = self.ground_weights(x, y, step) if weights is None else weights
+        land = s > 0
+        inland = 1 - np.exp(-np.maximum(s, 0) / 260)
+        h = 12 + 70 * (1 - np.exp(-np.maximum(s, 0) / 14)) + 1150 * inland * (0.8 + 0.7 * fbm(x, y, 700, step, 31, floor=90))
+        for elev, edge, rings in self.uplands:
+            h = blend(h, elev, smooth(rings.signed(x, y) / edge + 0.5))
+        relief = np.full(len(x), 150.0)
+        low = np.ones(len(x))
+        for biome, _, idx, w in weights:
+            if biome in RELIEF:
+                relief[idx] = blend(relief[idx], RELIEF[biome], w)
+            if biome in (B.Swamp, B.Drowned):
+                low[idx] = np.minimum(low[idx], 1 - (0.75 if biome is B.Swamp else 0.97) * w)
+        h = h * low
+        roll = fbm(x, y, 55, step, 41, gain=0.95)
+        # Hill country breaks into ridges, plains only swell.
+        broken = ridged(*warp(x, y, 14, 3, step, 47), 11, step, 43) - 0.45
+        h = h + relief * (0.8 * roll + broken * smooth((relief - 110) / 500) * 1.3) * smooth(s / 9 + 0.1)
+        mount, bulk = self._mountains(x, y, step)
+        h = h + mount * smooth(s / 9 + 0.12)
+        for px, py, top, radius, crater, seed in self.peaks:
+            dx, dy = wrap_x(x - px), y - py
+            d = np.hypot(dx, dy)
+            near = d < 1.25 * radius
+            if near.any():
+                dn, a = d[near], np.arctan2(dy[near], dx[near])
+                rn = dn / radius
+                # Gullies run straight down the flanks and wander a little.
+                gully = 0.0
+                for k, (n, amp) in enumerate(((7, .5), (15, .32), (31, .18))):
+                    if radius * 2 * np.pi / n > 2 * step:
+                        gully = gully + amp * np.cos(a * n + seed + 2.2 * noise(x[near], y[near], radius * 0.6, seed + k))
+                cone = np.clip(1 - rn * (1 + 0.05 * gully + 0.25 * noise(x[near], y[near], radius, seed + 8)), 0, 1)
+                shape = 0.62 * cone ** 2.6 + 0.38 * cone ** 1.25
+                rough = 1 + (0.09 * gully + 0.16 * fbm(x[near], y[near], radius * 0.45, step, seed + 9)) * smooth(rn * 4) * smooth((1 - rn) * 3)
+                if crater:
+                    shape = shape - 0.10 * np.exp(-(dn / (0.055 * radius)) ** 2) * (1 if step < 0.1 * radius else 0)
+                base = h[near]
+                h[near] = np.maximum(h[near], base + top * shape * rough)
+                bulk[near] = np.maximum(bulk[near], top * cone)
+        for walls in self.cliffs.values():
+            up, down = np.zeros(len(x)), np.zeros(len(x))
+            for drop, track in walls:
+                q = track.query(x, y)
+                if q is None:
+                    continue
+                idx, d, _, run, side, total = q
+                ends = smooth(np.minimum(run, total - run) / np.maximum(0.12 * total, 1))
+                face = smooth(d / max(0.35, step * 0.5))
+                share = 0.45 if len(walls) > 1 else 1.0
+                up[idx] = np.maximum(up[idx], np.where(side > 0, share * drop * ends * face * np.exp(-(d / 42) ** 2), 0))
+                if len(walls) > 1:
+                    down[idx] = np.maximum(down[idx], np.where(side > 0, 0, (1 - share) * drop * ends * face * smooth((74 - d) / 25)))
+            up = np.where(down > 0, 0, up)
+            h = h + (up - down) * (1 + 0.35 * fbm(x, y, 12, step, 51)) if (up.any() or down.any()) else h
+            h = np.where(down > 0, np.maximum(h, 60 + 0.12 * np.maximum(h + down, 0)), h)
+            bulk = np.maximum(bulk, up)
+        h = np.maximum(h, 4 + 3 * np.minimum(np.maximum(s, 0), 8))
+        for px, py, r, level in self.pads:
+            d = np.hypot(wrap_x(x - px), y - py)
+            near = d < 2.6 * r
+            if near.any():
+                h[near] = blend(h[near], level, 0.92 * smooth((2.6 * r - d[near]) / (1.6 * r)))
+        if not land.all():
+            sea = ~land
+            rough = fbm(x[sea], y[sea], 180, step, 61, floor=40)
+            # The shelf is wide in some places and narrow in others.
+            depth = np.interp(s[sea] * np.exp(1.1 * rough + 0.5 * fbm(x[sea], y[sea], 60, step, 62, floor=8)), *zip(*SEA_FLOOR))
+            depth = depth * (1 + 0.3 * rough) + 0.12 * np.abs(depth) * fbm(x[sea], y[sea], 60, step, 63, floor=12)
+            h[sea] = np.clip(depth, -19000, -3)
+        return h, bulk
+
+    def _notch(self, x, y, step, h, width, track):
+        q = track.query(x, y)
+        if q is None:
+            return h
+        idx, d, cols, *_ = q
+        d = d * (1 + 0.55 * fbm(x[idx], y[idx], 9, step, 57)) + 0.8 * fbm(x[idx], y[idx], 2.5, step, 58)
+        wall = 260 * np.maximum(d - width, 0) ** 1.2
+        h = h.copy()
+        h[idx] = np.minimum(h[idx], cols[:, 0] + wall)
+        return h
+
+    def sample(self, x, y, step):
+        """Height in feet, biome, tree cover 0..1, miles from the shore, guess 0..1."""
+        x, y = wrap_x(np.asarray(x, float)), np.asarray(y, float)
+        s = self.shore_miles(x, y, step)
+        weights = self.ground_weights(x, y, step)
+        h, bulk = self._ground_parts(x, y, step, weights, s)
+        land = s > 0
+        for width, track in self.passes:
+            h = np.where(land, self._notch(x, y, step, h, width, track), h)
+        lake = np.zeros(len(x), bool)
+        for _, rings, level in self.lakes:
+            x0, y0, x1, y1 = rings.track.box
+            idx = np.flatnonzero((x > x0) & (x < x1) & (y > y0) & (y < y1) & land)
+            if len(idx):
+                d = rings.signed(x[idx], y[idx])
+                bank = level + 8 + (25 + bulk[idx] / 14) * np.maximum(-d, 0) ** 1.15
+                h[idx] = np.where(d > 0, level, np.clip(h[idx], level + 5 * smooth(-d), bank))
+                lake[idx[d > 0]] = True
+        for _, track in self.rivers:
+            q = track.query(x, y)
+            if q is None:
+                continue
+            idx, d, cols, *_ = q
+            bed, width = cols[:, 0], cols[:, 1]
+            # At least a sample and a half of level floor, so a coarse mesh can't bury the river.
+            floor = np.maximum(width * 0.6, 0.8 * step)
+            off = np.maximum(d - floor, 0)
+            side = (22 + bulk[idx] / 11) * off ** 1.25
+            cut = np.minimum(h[idx], bed + 6 + side)
+            cut = blend(bed - 8, cut, smooth(off / max(0.25, 0.75 * step)))
+            dry = land[idx] & ~lake[idx]
+            h[idx] = np.where(dry, np.maximum(cut, 1), h[idx])
+        biome, trees = self._cover(x, y, step, h, bulk, s, lake, weights)
+        return h, biome, trees, s, self._guess(x, y) * smooth(1 + s / 60)  # open sea is nobody's guess
+
+    # ------------------------------------------------------------ what grows there
+    def _cover(self, x, y, step, h, bulk, s, lake, weights):
+        lat = np.abs(y - self.equator_y) / MILES_PER_DEGREE + 2.5 * fbm(x, y, 240, step, 71)
+        damp = fbm(x, y, 330, step, 73) + 0.35 * np.exp(-np.maximum(s, 0) / 120) + 0.15
+        patch = fbm(x, y, 34, step, 79)
+        biome = np.full(len(x), int(B.Grassland))
+        biome[patch > 0.42 - 0.35 * np.clip(damp, 0, 0.6)] = B.Forest
+        biome[(damp < -0.2)] = B.Steppe
+        biome[(lat < 33) & (lat > 15) & (damp < -0.2)] = B.Desert
+        hot = lat < 14
+        biome[hot & (damp > -0.05)] = B.Jungle
+        cold = (lat > 56) & (biome == B.Forest)
+        biome[cold] = B.Conifer
+        biome[lat > 67] = B.Steppe
+        biome[lat > 71] = B.Snow
+        cover = np.zeros(len(x))
+        known = np.full(len(x), np.nan)
+        firm = np.zeros(len(x), bool)
+        for b, trees, idx, w in weights:
+            on = idx[w > 0.5]
+            biome[on] = b
+            known[on] = np.nan if trees is None else trees
+            firm[on] = True
+        # No country is all one thing: thin forests have clearings, open country has thickets.
+        share = np.where(np.isnan(known), 0.5, known)
+        woods, open_land = np.isin(biome, [B.Forest, B.Conifer]) & firm, np.isin(biome, [B.Grassland, B.Farmland]) & firm
+        biome[woods & (patch < 0.75 - 1.35 * share - 0.25)] = B.Grassland
+        thicket = open_land & (patch > 0.52 - 0.7 * np.minimum(share, 0.5))
+        biome[(biome == B.Farmland) & (fbm(x, y, 26, step, 81) > 0.12)] = B.Grassland
+        biome[thicket] = np.where(lat[thicket] > 57, int(B.Conifer), int(B.Forest))
+        known[thicket] = 0.75
+        known[woods & (biome == B.Grassland)] = 0.12
+        rough_hills = (bulk > 900) & np.isin(biome, [B.Grassland, B.Steppe, B.Farmland])
+        biome[rough_hills] = B.Hills
+        for p in self.places:
+            r = FARMS.get(p["type"])
+            if not r or p.get("status", "inhabited") != "inhabited" or p.get("culture") in ("aiel", "ogier"):
+                continue
+            d = np.hypot(wrap_x(x - p["pos"][0]), y - p["pos"][1])
+            near = d < 1.6 * r
+            if near.any():
+                j = np.flatnonzero(near)
+                ok = d[j] < r * (1 + 0.55 * fbm(x[j], y[j], max(3, r * 0.7), step, 83))
+                ok &= ~np.isin(biome[j], list(NO_FARMS)) & (bulk[j] < 900)
+                biome[j[ok]] = B.Farmland
+                known[j[ok]] = np.nan
+        line = np.interp(lat, *zip(*SNOWLINE)) * (1 + 0.16 * fbm(x, y, 21, step, 85))
+        keep = np.isin(biome, [B.BlastedLands, B.Ice])
+        high = ~keep & (h > 0.62 * line) & (bulk > 1200)
+        biome[high] = B.Rock
+        known[high] = np.nan
+        white = ~keep & (h > line) & (biome != B.Desert)
+        biome[white] = B.Snow
+        known[white] = np.nan
+        for b, t in TREES.items():
+            cover[biome == b] = t
+        cover = np.where(np.isnan(known), cover, known)
+        clump = 1 + 0.45 * fbm(x, y, 9, step, 87) + 0.25 * patch
+        cover = np.clip(cover * clump, 0, 1) * np.clip((0.75 * line - h) / (0.14 * line + 1), 0, 1)
+        for p in self.places:
+            r = {"city": 1.3, "town": 0.6}.get(p["type"])
+            if r and p.get("status", "inhabited") == "inhabited":
+                d = np.hypot(wrap_x(x - p["pos"][0]), y - p["pos"][1])
+                biome[d < max(r, 0.71 * step)] = B.City
+        shore = (s > 0) & (s < min(0.5, step)) & ~np.isin(biome, [B.City, B.Ice, B.Snow, B.Drowned, B.Swamp]) & (bulk < 1500)
+        biome[shore] = B.Beach
+        sea = s <= 0
+        ice = sea & (biome == B.Ice)
+        biome[sea] = np.where(h[sea] > -330, int(B.Shallows), int(B.Ocean))
+        biome[ice] = B.Ice
+        biome[lake] = B.Lake
+        cover[np.isin(biome, [B.Ocean, B.Shallows, B.Lake, B.Ice, B.Beach, B.Rock, B.Snow])] = 0
+        return biome.astype(np.uint8), cover
+
+    def _guess(self, x, y):
+        """Ground near well-sourced places is well founded. The rest is our own drawing."""
+        out = np.ones(len(x))
+        pts = np.column_stack([x, y])
+        for rank, tree in self.sourced:
+            d = tree.query(pts, distance_upper_bound=600)[0]
+            out = np.minimum(out, rank + (1 - rank) * smooth((np.minimum(d, 600) - 40) / 460))
+        return out
+
+
+def smooth_ring(ring):
+    return curves.smooth_curve(np.asarray(ring, float), True, 20)
+
+
+class Layered:
+    """The world with its spots. A spot's features change nothing beyond its radius."""
+
+    def __init__(self, base, spots):
+        self.base, self.spots = base, spots  # [(x, y, radius, Field)]
+
+    def sample(self, x, y, step):
+        x, y = np.asarray(x, float), np.asarray(y, float)
+        h, biome, trees, s, guess = self.base.sample(x, y, step)
+        for sx, sy, r, field in self.spots:
+            d = np.hypot(wrap_x(x - sx), y - sy)
+            idx = np.flatnonzero(d < r)
+            if len(idx):
+                w = smooth((r - d[idx]) / (0.4 * r))
+                a = field.sample(x[idx], y[idx], step)
+                h[idx], trees[idx], s[idx], guess[idx] = (blend(o[idx], n, w) for o, n in ((h, a[0]), (trees, a[2]), (s, a[3]), (guess, a[4])))
+                biome[idx] = np.where(w > 0.5, a[1], biome[idx])
+        return h, biome, trees, s, guess

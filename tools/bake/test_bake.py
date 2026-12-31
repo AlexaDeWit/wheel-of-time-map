@@ -1,0 +1,129 @@
+import json
+import re
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+import numpy as np
+
+HERE = Path(__file__).resolve().parent
+sys.path[:0] = [str(HERE), str(HERE.parent / "check")]
+
+import bake
+import curves
+import example
+import world as check
+from field import Biome
+from noise import LAP, X_MIN, noise
+
+
+class Pieces(unittest.TestCase):
+    def test_biomes_match_the_contract(self):
+        ts = (HERE.parent.parent / "src/contracts.ts").read_text()
+        names = re.findall(r"\w+", re.search(r"enum Biome \{(.*?)\}", ts, re.S)[1])
+        self.assertEqual(names, [b.name for b in Biome])
+
+    def test_noise_repeats_after_a_lap(self):
+        y = np.linspace(-500, 500, 50)
+        a, b = (noise(np.full(50, x), y, 37, 3) for x in (X_MIN, X_MIN + LAP))
+        np.testing.assert_allclose(a, b, atol=1e-5)
+
+    def test_inside_ring_agrees_for_grids_and_scattered_points(self):
+        ring = curves.natural([[0, 0], [100, 10], [120, 90], [40, 60], [-20, 110]], True, 0.3, 3)
+        x, y = (a.ravel() for a in np.meshgrid(np.arange(-40, 140, 5.0), np.arange(-20, 130, 5.0)))
+        one = np.concatenate([curves.in_ring(ring, x[i:i + 1], y[i:i + 1]) for i in range(len(x))])
+        np.testing.assert_array_equal(curves.in_ring(ring, x, y), one)
+
+    def test_an_ice_cap_meets_itself_at_the_seam(self):
+        cap = curves.natural([[X_MIN, 1500], [0, 1450], [X_MIN + LAP, 1500], [X_MIN + LAP, 2435], [X_MIN, 2435]], True, 0.28, 11)
+        y = np.linspace(1300, 1700, 400)
+        west, east = (curves.in_ring(cap, np.full(400, x), y) for x in (X_MIN, X_MIN + LAP))
+        np.testing.assert_array_equal(west, east)
+
+
+class Baked(unittest.TestCase):
+    """The invented example world, baked and then broken in ways that the checker must notice."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.root, cls.out = Path(cls.tmp.name) / "in", Path(cls.tmp.name) / "out"
+        example.write(cls.root)
+        bake.main(["--world", str(cls.root), "--out", str(cls.out), "--max-zoom", "2"])
+        cls.base, cls.world = bake.build_field(bake.load_world(cls.root))
+        cls.data = json.loads((cls.out / "world.json").read_text())
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def height(self, x, y, step=0.1):
+        return float(self.world.sample(np.array([float(x)]), np.array([float(y)]), step)[0][0])
+
+    def test_passes_its_own_checks(self):
+        self.assertEqual(check.check(self.out)[0], [])
+
+    def test_a_point_has_one_height_whoever_asks(self):
+        # Alone, and among thousands of others: nothing may depend on what else is in the tile.
+        x, y = np.random.default_rng(1).uniform(-700, 1100, 4000), np.random.default_rng(2).uniform(-600, 600, 4000)
+        for step in (0.5, 4.0):
+            many = self.world.sample(x, y, step)
+            for k in range(0, 4000, 80):
+                one = self.world.sample(x[k:k + 1], y[k:k + 1], step)
+                for a, b in zip(many, one):
+                    self.assertAlmostEqual(float(a[k]), float(b[0]), places=2)
+
+    def test_rivers_fall_and_the_ground_holds_them(self):
+        for line in self.base.river_lines.values():
+            self.assertTrue((np.diff(line[:, 3]) <= 0).all())
+        brook, river = self.base.river_lines["ex-brook"], self.base.river_lines["ex-river"]
+        self.assertLess(np.hypot(*(river[:, :2] - brook[-1, :2]).T).min(), 0.1)
+        for x, y, _, bed in river[50:-20:40]:
+            self.assertLess(abs(self.height(x, y) - bed), 40)
+
+    def test_peak_pass_and_places(self):
+        self.assertAlmostEqual(self.height(-40, -20), 26000, delta=3000)
+        self.assertLess(self.height(560, 60), 7000)
+        for p in self.data["places"]:
+            self.assertGreater(p["elevFt"], 0, p["id"])
+
+    def test_a_spot_changes_nothing_beyond_its_radius(self):
+        a = np.linspace(0, 2 * np.pi, 60)
+        for r, same in ((6.01, True), (1.0, False)):
+            x, y = -300 + r * np.cos(a), 170 + r * np.sin(a)
+            gap = np.abs(self.world.sample(x, y, 0.1)[0] - self.base.sample(x, y, 0.1)[0]).max()
+            (self.assertEqual if same else self.assertGreater)(gap, 0)
+
+    def broken(self, change):
+        data = json.loads(json.dumps(self.data))
+        change(data)
+        tiles, found = check.Tiles(self.out, data["meta"]["tiles"]), []
+        check.check_records(data, tiles, found.append)
+        check.check_rivers(data, tiles, found.append)
+        check.check_against(data, self.data, "ex-town", found.append)
+        return " / ".join(found)
+
+    def test_the_checker_notices_faults(self):
+        river = next(k for k, ln in enumerate(self.data["lines"]) if ln["id"] == "ex-river")
+        for change, words in (
+            (lambda d: d["lines"][river]["points"][3].__setitem__(2, 99999), "climbs"),
+            (lambda d: d["lines"][river].__setitem__("points", d["lines"][river]["points"][:4]), "ends on dry land"),
+            (lambda d: d["places"][0].__setitem__("elevFt", -5), "under water"),
+            (lambda d: d["places"][0].__setitem__("src", []), "names no source"),
+            (lambda d: d["places"][0]["fills"].append({"what": "a", "why": "b", "basis": "history", "src": []}), "no source"),
+            (lambda d: d["places"][2]["pos"].__setitem__(0, -200), "ex-hill moved"),
+            (lambda d: d["places"].pop(2), "ex-hill has gone"),
+        ):
+            self.assertIn(words, self.broken(change))
+
+    def test_the_checker_notices_a_step_between_tiles(self):
+        names = self.data["meta"]["tiles"]
+        tiles, found = check.Tiles(self.out, names), []
+        tiles.data["2/0/0"][0][100, 257] += 8
+        check.check_tiles(tiles, found.append)
+        self.assertIn("tile 2/0/0 and its east neighbour differ in heights", found)
+
+
+if __name__ == "__main__":
+    unittest.main()
