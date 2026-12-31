@@ -45,10 +45,10 @@ const shayolGhul: PlacedLandmark = {
         },
       }),
       sheet(style, { // the fog of Thakan'dar, lapping round the foot
-        radiusFt: 13.5 * MILE, height: (g) => footFt(g, REACH) + 1_100, a: Biome.Rock, b: Biome.Ice, cover: 0.95, bands: false, speed: 0.002,
+        radiusFt: 13.5 * MILE, height: (g) => footFt(g, REACH) + 1_100, a: Biome.Ice, b: Biome.Snow, cover: 0.95, bands: false, speed: 0.002,
       }),
       sheet(style, {
-        radiusFt: 26 * MILE, height: () => SUMMIT_FT + 6_000, a: Biome.Rock, b: Biome.Ice, cover: 0.6, bands: true, speed: 0.05,
+        radiusFt: 26 * MILE, height: () => SUMMIT_FT - 2_500, a: Biome.BlastedLands, b: Biome.Ice, cover: 0.6, bands: true, speed: 0.05,
       }),
     );
     if (level < 2) {

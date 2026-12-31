@@ -263,8 +263,9 @@ export function sheet(style: StylePack, o: SheetSpec): Mesh {
         if (n < mix(1.0, 0.72 - 0.45 * uSheet[1], edge)) discard;
         ${SURFACE}
         s.normal = vec3(0.0, 1.0, 0.0); s.slope = 0.0; s.elevFt = 9000.0;
-        s.biomeA = ${o.a}; s.biomeB = ${o.b}; s.biomeMix = 0.0;
-        s.baseColor = mix(uA, uB, smoothstep(0.42, 0.68, n));
+        float pale = smoothstep(0.42, 0.68, n);
+        s.biomeA = pale > 0.5 ? ${o.b} : ${o.a}; s.biomeB = s.biomeA; s.biomeMix = 0.0;
+        s.baseColor = mix(uA, uB, pale);
         vec4 c = styleTerrain(s);
         gl_FragColor = vec4(styleHaze(c.rgb, s.viewMiles, normalize(toEye)), 1.0);`,
     },
