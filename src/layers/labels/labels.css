@@ -1,0 +1,5 @@
+.map-label {
+  position: absolute; left: 0; top: 0; padding: 4px 6px; border: 0; background: none; cursor: pointer;
+  pointer-events: auto; white-space: nowrap; font: 600 14px var(--label-font); color: var(--label-text);
+  text-shadow: 0 0 3px var(--label-halo), 0 0 3px var(--label-halo), 0 0 6px var(--label-halo);
+}

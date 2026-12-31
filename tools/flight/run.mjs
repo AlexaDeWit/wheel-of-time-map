@@ -1,0 +1,100 @@
+// The scripted flight. Serves dist/ (or takes --url), flies a route on a phone-sized and a desktop
+// screen, saves screenshots to out/flight and fails on any error or a broken budget.
+//   node tools/flight/run.mjs [--url https://...] [--world test-world]
+import { createServer } from 'node:http';
+import { mkdirSync, readFileSync } from 'node:fs';
+import { extname, join, normalize } from 'node:path';
+import { parseArgs } from 'node:util';
+import { chromium } from 'playwright';
+
+const { values: args } = parseArgs({ options: { url: { type: 'string' }, world: { type: 'string', default: 'test-world' } } });
+const SCREENS = [
+  { name: 'phone', tier: 'low', viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, budget: { drawCalls: 150, triangles: 500_000 } },
+  { name: 'desktop', tier: 'high', viewport: { width: 1280, height: 720 } },
+];
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png' };
+
+const server = createServer((req, res) => {
+  const path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname));
+  try {
+    const file = path === '/' ? '/index.html' : path;
+    const body = readFileSync(join('dist', file));
+    res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' }).end(body);
+  } catch { res.writeHead(404).end(); }
+});
+let base = args.url;
+if (!base) {
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  base = `http://127.0.0.1:${server.address().port}/`;
+}
+mkdirSync('out/flight', { recursive: true });
+const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+let failures = 0;
+
+for (const { name, tier, budget, ...screen } of SCREENS) {
+  const problems = [];
+  const page = await (await browser.newContext(screen)).newPage();
+  page.on('pageerror', (e) => problems.push(`page error: ${e.message}`));
+  page.on('console', (m) => {
+    // A map with no baked world yet asks for it once and gets a 404. The loader handles that.
+    if (m.type() === 'error' && !m.location().url.endsWith('/world/world.json')) problems.push(`console: ${m.text()}`);
+  });
+  /** page.evaluate has no time limit of its own, and a stopped flight layer never arrives. */
+  const evaluate = (fn, arg) => {
+    let timer;
+    const late = new Promise((_, no) => { timer = setTimeout(() => no(new Error('The page did not answer within 90 s')), 90_000); });
+    return Promise.race([page.evaluate(fn, arg), late]).finally(() => clearTimeout(timer));
+  };
+  const url = new URL(base);
+  url.searchParams.set('tier', tier);
+  if (args.world) url.searchParams.set('world', args.world);
+
+  /** Waits for `n` more frames, then checks the budget. */
+  const settle = async (label, n = 3) => {
+    const stats = await evaluate(async (n) => {
+      const { stats } = window.__map, end = stats.frames + n;
+      while (stats.frames < end) await new Promise(requestAnimationFrame);
+      return { ...stats };
+    }, n);
+    for (const [k, most] of Object.entries(budget ?? {})) if (stats[k] > most) problems.push(`${label}: ${stats[k]} ${k}, budget ${most}`);
+    console.log(`${name} ${label}: ${stats.drawCalls} draw calls, ${stats.triangles} triangles`);
+    await page.screenshot({ path: `out/flight/${name}-${label}.png` });
+  };
+  try {
+    await page.goto(url.href);
+    await page.waitForFunction(() => window.__map, null, { timeout: 60_000 });
+    await evaluate(() => window.__map.ready);
+    await settle('start');
+    // Low over the most important place, then the whole world, then across the seam, whatever the world holds.
+    const route = await evaluate(() => {
+      const { places, meta } = window.__map.ctx.world, first = places.find((p) => p.importance === 1) ?? places[0];
+      return [
+        { label: 'place', pos: [first.pos[0], first.pos[1] - 6], altitudeMiles: 3 },
+        { label: 'world', pos: [first.pos[0], first.pos[1] - 1500], altitudeMiles: 1800 },
+        { label: 'seam', pos: [meta.xMax - 60, 420], altitudeMiles: 60 },
+        { label: 'past-seam', pos: [meta.xMin + 20, 420], altitudeMiles: 60 },
+      ];
+    });
+    for (const { label, pos, altitudeMiles } of route) {
+      await evaluate(([p, altitudeMiles]) => window.__map.ctx.flight.flyTo(p, { altitudeMiles, seconds: 0.5 }), [pos, altitudeMiles]);
+      const at = await evaluate(() => window.__map.ctx.flight.pos);
+      if (Math.hypot(at[0] - pos[0], at[1] - pos[1]) > 0.01) problems.push(`${label}: arrived at ${at}, wanted ${pos}`);
+      await settle(label);
+    }
+    const next = await evaluate(async () => {
+      const { ctx } = window.__map, id = ctx.style.id === 'neutral-dusk' ? 'neutral' : 'neutral-dusk';
+      ctx.bus.emit('style', { id });
+      for (let i = 0; i < 200 && ctx.style.id !== id; i++) await new Promise((r) => setTimeout(r, 50));
+      return ctx.style.id === id;
+    });
+    if (!next) problems.push('style did not switch');
+    await settle('restyled');
+  } catch (e) { problems.push(e.message); }
+  for (const p of problems) console.error(`FAIL ${name}: ${p}`);
+  failures += problems.length;
+  await page.context().close();
+}
+await browser.close();
+server.close();
+console.log(failures ? `Flight failed: ${failures} problem(s).` : 'Flight passed.');
+process.exit(failures ? 1 : 0);

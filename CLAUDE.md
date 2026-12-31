@@ -1,0 +1,6 @@
+Read `docs/BUILD.md` for the rules and who owns which folder, and `docs/ENGINE.md` before writing a layer, style or landmark. `src/contracts.ts` wins over prose.
+
+- Colours, light and textures live only in `src/styles/<id>/`. A test enforces it.
+- Never edit `public/world/` or `public/test-world/` by hand.
+- `npm run check` must pass before a merge. While working, run only what your change touches.
+- Text for readers says what the books say, what is inferred and what is invented, and never blurs them.

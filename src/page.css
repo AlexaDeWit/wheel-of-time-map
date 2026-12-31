@@ -1,0 +1,6 @@
+/* Layout only. Colours and fonts come from the style pack's CSS properties. */
+html, body, #app { margin: 0; height: 100%; overflow: hidden; }
+#app { position: relative; font-family: var(--ui-font, system-ui, sans-serif); color: var(--ui-text); background: var(--ui-bg); }
+#app > canvas { display: block; touch-action: none; }
+#ui { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.fatal { position: absolute; inset: 0; margin: auto; height: fit-content; text-align: center; padding: 1rem; }
