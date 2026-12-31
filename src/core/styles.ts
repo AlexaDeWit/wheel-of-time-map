@@ -3,6 +3,8 @@ import type { StylePack } from '../contracts';
 const packs = import.meta.glob<{ default: StylePack }>('../styles/*/index.ts');
 const idOf = (path: string) => path.split('/').at(-2)!;
 
+const textured = new Set<StylePack>(); // packs whose textures are already loaded
+
 /** The pack shown when the address doesn't name one. The style piece changes this line. */
 export const DEFAULT_STYLE = 'neutral';
 export const styleIds = Object.keys(packs).map(idOf);
@@ -12,11 +14,12 @@ export async function loadStyle(id: string | null): Promise<StylePack> {
   const find = (want: string | null) => Object.keys(packs).find((p) => idOf(p) === want);
   const path = find(id) ?? find(DEFAULT_STYLE)!;
   const style = (await packs[path]()).default;
-  if (style.textures) {
+  if (style.textures && !textured.has(style)) {
     for (const [name, value] of Object.entries(await style.textures())) {
       if (style.uniforms[name]) style.uniforms[name].value = value;
       else style.uniforms[name] = { value };
     }
+    textured.add(style);
   }
   return style;
 }

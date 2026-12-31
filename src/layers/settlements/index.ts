@@ -12,7 +12,7 @@ const settlements: Layer = {
     boxes = scatter(ctx, new BoxGeometry(1, 0.4, 1).translate(0, 0.2, 0), ctx.style.material('wall', { instanced: true }), spots);
   },
   update() { boxes.update(); },
-  restyle(style) { boxes.mesh.material = style.material('wall', { instanced: true }); },
+  restyle(style) { boxes.restyle(style.material('wall', { instanced: true })); },
   dispose() { boxes.dispose(); },
 };
 export default settlements;

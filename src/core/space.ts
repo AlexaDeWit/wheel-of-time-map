@@ -9,6 +9,8 @@ export class MovingSpace implements Space {
   origin: XY = [0, 0];
   exaggeration = 2;
   propScale = 1;
+  /** The origin without the jump of a lap at the seam, so shader patterns run on across it. */
+  readonly patternOrigin = { x: 0, y: 0 };
   private readonly lap: number;
   private readonly listeners = new Set<(dx: number, dy: number) => void>();
 
@@ -46,6 +48,8 @@ export class MovingSpace implements Space {
     if (Math.max(Math.abs(c.x), Math.abs(c.z)) < REBASE_AT) return;
     const dx = Math.round(c.x / GRID) * GRID, dy = Math.round(-c.z / GRID) * GRID;
     this.origin = [this.wrapX(this.origin[0] + dx), this.origin[1] + dy];
+    this.patternOrigin.x += dx;
+    this.patternOrigin.y += dy;
     c.x -= dx;
     c.z += dy;
     for (const cb of this.listeners) cb(dx, dy);

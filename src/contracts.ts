@@ -191,7 +191,8 @@ export interface StylePack {
   };
   uniforms: Record<string, { value: unknown }>;
   textures?: () => Promise<Record<string, Texture>>;
-  /** Materials for buildings, trees and landmarks, cached by role and tint. */
+  /** Materials for buildings, trees and landmarks, cached by role and tint. With `instanced`, the layer
+   *  passes the result through seated() in core/shader.ts, so keep three's <project_vertex> chunk. */
   material(role: Role, opts?: { tint?: string; instanced?: boolean }): Material;
   biomeColor: Record<Biome, string>;
   roads: { color: string; dash?: [number, number]; minPixels: number };

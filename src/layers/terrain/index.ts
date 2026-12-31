@@ -29,7 +29,7 @@ const service: Terrain = {
   onRefine(cb) { watchers.add(cb); return () => { watchers.delete(cb); }; },
 };
 
-function build(t: TileId, d: TileData, has: (key: string) => boolean, xMin: number, xMax: number): BufferGeometry | null {
+function build(t: TileId, d: TileData, has: (key: string) => boolean, xMin: number, xMax: number, midX: number): BufferGeometry | null {
   const pos: number[] = [], grad: number[] = [], info: number[] = [], index: number[] = [];
   const size = tileSize(t.z), step = size / 256, half = 128 / STEP;
   for (const qx of [0, 1]) for (const qy of [0, 1]) {
@@ -37,7 +37,7 @@ function build(t: TileId, d: TileData, has: (key: string) => boolean, xMin: numb
     const base = pos.length / 3;
     for (let r = 0; r <= half; r++) for (let c = 0; c <= half; c++) {
       const col = qx * 128 + c * STEP + 1, row = (1 - qy) * 128 + r * STEP + 1, i = row * TILE_STRIDE + col, h = d.heightFt;
-      pos.push((col - 1) * step - size / 2, h[i], (row - 1) * step - size / 2);
+      pos.push(t.tx * size + (col - 1) * step - midX, h[i], (row - 1) * step - size / 2);
       const run = 2 * step * FEET_PER_MILE;
       grad.push((h[i + 1] - h[i - 1]) / run, (h[i + TILE_STRIDE] - h[i - TILE_STRIDE]) / run);
       info.push(d.biome[i], d.trees[i] / 255, (d.shore[i] - 128) / 16, d.guess[i] / 255);
@@ -103,12 +103,15 @@ const terrain: ServiceLayer<Terrain> = {
       if (!res.ok) throw new Error(`Tile ${key}: HTTP ${res.status}`);
       const d = decodeTile(new Uint8Array(await res.arrayBuffer()));
       loaded.set(key, d);
-      const s = tileSize(t.z), geometry = build(t, d, (k) => k in tiles, c.world.meta.xMin, c.world.meta.xMax);
+      const { xMin, xMax } = c.world.meta, s = tileSize(t.z);
+      // Anchor on the middle of the part inside the lap, or a tile reaching past the seam lands on the wrong side.
+      const midX = (Math.max(xMin, t.tx * s) + Math.min(xMax, (t.tx + 1) * s)) / 2;
+      const geometry = build(t, d, (k) => k in tiles, xMin, xMax, midX);
       if (geometry) {
         const mesh = new Mesh(geometry, material);
         mesh.frustumCulled = false; // heights are applied in the shader
         meshes.push(mesh);
-        anchors.add(mesh, [(t.tx + 0.5) * s, (t.ty + 0.5) * s], () => 0, false);
+        anchors.add(mesh, [midX, (t.ty + 0.5) * s], () => 0, false);
         c.scene.add(mesh);
       }
       for (const cb of watchers) cb(t.tx * s, t.ty * s, (t.tx + 1) * s, (t.ty + 1) * s);

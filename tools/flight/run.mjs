@@ -39,13 +39,19 @@ for (const { name, tier, budget, ...screen } of SCREENS) {
     // A map with no baked world yet asks for it once and gets a 404. The loader handles that.
     if (m.type() === 'error' && !m.location().url.endsWith('/world/world.json')) problems.push(`console: ${m.text()}`);
   });
+  /** page.evaluate has no time limit of its own, and a stopped flight layer never arrives. */
+  const evaluate = (fn, arg) => {
+    let timer;
+    const late = new Promise((_, no) => { timer = setTimeout(() => no(new Error('The page did not answer within 90 s')), 90_000); });
+    return Promise.race([page.evaluate(fn, arg), late]).finally(() => clearTimeout(timer));
+  };
   const url = new URL(base);
   url.searchParams.set('tier', tier);
   if (args.world) url.searchParams.set('world', args.world);
 
   /** Waits for `n` more frames, then checks the budget. */
   const settle = async (label, n = 3) => {
-    const stats = await page.evaluate(async (n) => {
+    const stats = await evaluate(async (n) => {
       const { stats } = window.__map, end = stats.frames + n;
       while (stats.frames < end) await new Promise(requestAnimationFrame);
       return { ...stats };
@@ -57,10 +63,10 @@ for (const { name, tier, budget, ...screen } of SCREENS) {
   try {
     await page.goto(url.href);
     await page.waitForFunction(() => window.__map, null, { timeout: 60_000 });
-    await page.evaluate(() => window.__map.ready);
+    await evaluate(() => window.__map.ready);
     await settle('start');
     // Low over the most important place, then the whole world, then across the seam, whatever the world holds.
-    const route = await page.evaluate(() => {
+    const route = await evaluate(() => {
       const { places, meta } = window.__map.ctx.world, first = places.find((p) => p.importance === 1) ?? places[0];
       return [
         { label: 'place', pos: [first.pos[0], first.pos[1] - 6], altitudeMiles: 3 },
@@ -70,12 +76,12 @@ for (const { name, tier, budget, ...screen } of SCREENS) {
       ];
     });
     for (const { label, pos, altitudeMiles } of route) {
-      await page.evaluate(([p, altitudeMiles]) => window.__map.ctx.flight.flyTo(p, { altitudeMiles, seconds: 0.5 }), [pos, altitudeMiles]);
-      const at = await page.evaluate(() => window.__map.ctx.flight.pos);
+      await evaluate(([p, altitudeMiles]) => window.__map.ctx.flight.flyTo(p, { altitudeMiles, seconds: 0.5 }), [pos, altitudeMiles]);
+      const at = await evaluate(() => window.__map.ctx.flight.pos);
       if (Math.hypot(at[0] - pos[0], at[1] - pos[1]) > 0.01) problems.push(`${label}: arrived at ${at}, wanted ${pos}`);
       await settle(label);
     }
-    const next = await page.evaluate(async () => {
+    const next = await evaluate(async () => {
       const { ctx } = window.__map, id = ctx.style.id === 'neutral-dusk' ? 'neutral' : 'neutral-dusk';
       ctx.bus.emit('style', { id });
       for (let i = 0; i < 200 && ctx.style.id !== id; i++) await new Promise((r) => setTimeout(r, 50));

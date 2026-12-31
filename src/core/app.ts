@@ -29,6 +29,7 @@ export async function startApp(root: HTMLElement): Promise<MapHandle> {
   const camera = new PerspectiveCamera(55, 1, 0.01, 1000);
   const space = new MovingSpace(world.meta);
   space.origin = world.meta.start.pos;
+  [space.patternOrigin.x, space.patternOrigin.y] = space.origin;
   const bus = createBus();
   const post = new Post(renderer);
   const ctx: Ctx = { renderer, scene, camera, ui, world, space, bus, quality, style, asset,
@@ -73,7 +74,9 @@ export async function startApp(root: HTMLElement): Promise<MapHandle> {
       ctx.style = next;
       applyCss(next, document.documentElement);
       post.restyle(next);
-      for (const l of [...running]) l.restyle(next);
+      for (const l of [...running]) {
+        try { l.restyle(next); } catch (e) { console.error(`Layer "${l.name}" could not change style`, e); }
+      }
     } catch (e) { console.error(`Style "${id}" could not be applied`, e); }
   });
 
@@ -105,7 +108,7 @@ export async function startApp(root: HTMLElement): Promise<MapHandle> {
     sceneUniforms.uPropScale.value = space.propScale;
     sceneUniforms.uTime.value = f.time;
     const wrap = (v: number) => ((v % 1024) + 1024) % 1024;
-    sceneUniforms.uOrigin.value.set(wrap(space.origin[0]), wrap(space.origin[1]));
+    sceneUniforms.uOrigin.value.set(wrap(space.patternOrigin.x), wrap(space.patternOrigin.y));
 
     ctx.style.update?.(f);
     for (const l of [...running]) if (l !== flight) update(l, f);

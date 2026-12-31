@@ -1,4 +1,4 @@
-import { DoubleSide, FrontSide, ShaderMaterial, Vector2, type IUniform } from 'three';
+import { DoubleSide, FrontSide, ShaderMaterial, Vector2, type IUniform, type Material } from 'three';
 import { SURFACE_GLSL, type StylePack } from '../contracts';
 
 /** Set once a frame by the app and shared by reference with every shader. */
@@ -6,7 +6,7 @@ export const sceneUniforms = {
   uExaggeration: { value: 2 },
   uPropScale: { value: 1 },
   uTime: { value: 0 },
-  /** Scene origin in world miles, wrapped to 1024. */
+  /** Scene origin in miles, wrapped to 1024. For patterns only. */
   uOrigin: { value: new Vector2() },
 };
 
@@ -45,4 +45,27 @@ export function styledMaterial(o: StyledShader): ShaderMaterial {
     depthTest: o.depthTest ?? true,
     side: o.doubleSided ? DoubleSide : FrontSide,
   });
+}
+
+const seatedCopies = new WeakMap<Material, Material>();
+
+/** A copy of a pack's instanced material that applies exaggeration and prop scale on the GPU, so
+ *  instance matrices are written once. Each matrix holds: position in miles from the mesh's anchor with
+ *  y = elevFt / 6000, plus the object's own turn and size in miles. Put the mesh at its anchor with
+ *  Anchors at elevation 0. The pack's shader must keep three's <project_vertex> chunk. */
+export function seated(material: Material): Material {
+  const known = seatedCopies.get(material);
+  if (known) return known;
+  const copy = material.clone();
+  copy.onBeforeCompile = (shader, renderer) => {
+    material.onBeforeCompile(shader, renderer);
+    Object.assign(shader.uniforms, { uExaggeration: sceneUniforms.uExaggeration, uPropScale: sceneUniforms.uPropScale });
+    shader.vertexShader = `uniform float uExaggeration, uPropScale;\n${shader.vertexShader}`.replace('#include <project_vertex>', /* glsl */ `
+      vec3 seat = instanceMatrix[3].xyz * vec3(1.0, uExaggeration, 1.0);
+      vec4 mvPosition = modelViewMatrix * vec4(seat + mat3(instanceMatrix) * transformed * uPropScale, 1.0);
+      gl_Position = projectionMatrix * mvPosition;`);
+  };
+  copy.customProgramCacheKey = () => `seated|${material.customProgramCacheKey()}`;
+  seatedCopies.set(material, copy);
+  return copy;
 }

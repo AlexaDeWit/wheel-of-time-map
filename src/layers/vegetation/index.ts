@@ -14,7 +14,7 @@ const vegetation: Layer = {
     trees = scatter(ctx, new ConeGeometry(0.4, 1, 6).translate(0, 0.5, 0), ctx.style.material('leaf', { instanced: true }), spots);
   },
   update() { trees.update(); },
-  restyle(style) { trees.mesh.material = style.material('leaf', { instanced: true }); },
+  restyle(style) { trees.restyle(style.material('leaf', { instanced: true })); },
   dispose() { trees.dispose(); },
 };
 export default vegetation;

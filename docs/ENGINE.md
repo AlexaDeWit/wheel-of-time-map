@@ -24,19 +24,33 @@ The loader uses `public/world/world.json`, one file holding `World` with its `me
 3. The app sets near, far and the shared shader uniforms.
 4. The style updates, then each layer in the order in `src/core/layers.ts`.
 
-Layers start at the same time, so `ctx.terrain.elevFt()` can return 0 or a coarse height at first. Re-seat things on `onRefine`. A layer that throws is reported and dropped, and the rest of the map carries on.
+Layers start at the same time, so `ctx.terrain.elevFt()` can return 0 or a coarse height at first. Re-seat things on `onRefine`. A layer's `update` runs only after its `init` resolves, so a layer that streams should resolve early. A layer that throws is reported and dropped, and the rest of the map carries on.
 
 ## Placing things
 
 - Ask `space.toScene()` each frame, or use `Anchors`. It picks the copy of a point nearest the camera, which is what makes the seam work. Never subtract the origin yourself.
-- Ground height on screen is `elevFt / 6000 * space.exaggeration`. Buildings, trees and landmarks are not exaggerated: they scale by `space.propScale` in all directions. In a shader use `uExaggeration` and `uPropScale`.
-- `meta.xMin` to `meta.xMax` is one lap. Coarse tiles reach past the seam and repeat the far side, so clip them there. A line that crosses the seam may jump by a lap between points.
+- Ground height on screen is `elevFt / 6000 * space.exaggeration`. Buildings, trees and landmarks are not exaggerated: they scale by `space.propScale` in all directions. For instanced things use `seated()` in `src/core/shader.ts`: it does both on the GPU, so matrices are written once. In your own shader use `uExaggeration` and `uPropScale`.
+- `meta.xMin` to `meta.xMax` is one lap. Coarse tiles reach past the seam and repeat the far side, so clip them there. Give `toScene()` the middle of the part that is left, not of the whole tile, or it may land on the far side. A line that crosses the seam may jump by a lap between points.
 - A Lake sample's height is its water surface.
+- A landmark model fills a circle `sizeFt` across at its place. The settlements layer draws the town outside that circle and leaves the inside clear.
 - `scatter` and `draped` in `src/core` only serve the stubs. Delete each when nothing uses it.
+
+## Phone budget
+
+The flight fails above 150 draw calls or 500,000 triangles in total on `low`. Rough shares, so that pieces that pass alone also pass together:
+
+| Layer | Draw calls | Triangles |
+|---|---|---|
+| terrain | 60 | 250,000 |
+| water and roads | 20 | 45,000 |
+| settlements | 25 | 80,000 |
+| vegetation | 10 | 60,000 |
+| landmarks | 25 | 50,000 |
+| sky | 5 | 5,000 |
 
 ## Shaders
 
-Build them with `styledMaterial()`. It joins the shared uniforms, the `Surface` struct and the pack's chunks. Write linear colour to `gl_FragColor`: tone mapping and colour space are added after it. To restyle, make a new material and dispose the old one.
+Build them with `styledMaterial()`. It joins the shared uniforms, the `Surface` struct and the pack's chunks. Write linear colour to `gl_FragColor`: tone mapping and colour space are added after it. `worldAt()` is for patterns only: it runs on across the seam, so it isn't a position. To restyle, make a new material and dispose the old one.
 
 ## Style packs
 

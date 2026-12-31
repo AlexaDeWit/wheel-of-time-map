@@ -1,6 +1,6 @@
 # Build guide for threads
 
-The readable plan is the Claude Doc "Wheel of Time 3D map: build plan". This file is the working detail. `contracts.ts` beside it holds the exact interfaces and wins over prose. `../research/FORMAT.md` is the research record format.
+The readable plan is the Claude Doc "Wheel of Time 3D map: build plan". This file is the working detail. `src/contracts.ts` holds the exact interfaces and wins over prose. `FORMAT.md` beside it is the research record format.
 
 ## Ground rules
 
@@ -39,7 +39,7 @@ public/world/    baked output, never edited by hand
 
 1. **Merge** research files by id. Conflicting values are kept and reported, never silently dropped.
 2. **Solve positions.** Weighted robust least squares over all `rel` and `distances`, with Tar Valon fixed at [0,0]. Stated beats inferred, high beats low, ranges are soft bounds. Travel days become miles through one table in `tools/solve/speeds.json`, with road winding factored in. Output: position, uncertainty, and a residual report listing the statements that cannot all be true.
-   Rules learned from the first research files (run `plan/check_research.py` for a summary):
+   Rules learned from the first research files:
    - `pos` in research is an estimate, not a fact. Use it as a weak pull, weighted by `pos_err`, so stated distances and directions win.
    - Roughly a third of places are only known to be `in` a region. Spread them plausibly inside it, away from each other, on suitable ground, with a large `posErr`, and mark them as guesses.
    - Longitude wraps every 21,900 miles, so Seanchan has x below -10,950. That is fine: don't fold it back.
@@ -98,7 +98,7 @@ Skeleton owns whatever crosses an edge. Areas own the inside. A river crossing a
 
 | Piece | Owns | Needs | Style needed? |
 |---|---|---|---|
-| **F Foundation** | repo setup, `src/contracts.ts`, `src/core`, stubs, a small invented test world, CI | repository | no |
+| **F Foundation** | repo setup, `src/contracts.ts`, `src/core`, stubs, a small invented test world, `tools/testworld`, `tools/flight`, CI | repository | no |
 | **P Positions** | `tools/merge`, `tools/solve`, `world/skeleton/places.solved.json` | research files | no |
 | **K Skeleton** | `world/skeleton`, area rings, level 0 of every area | P | no |
 | **B Bake** | `tools/bake`, `tools/check` | F | no |
@@ -107,7 +107,7 @@ Skeleton owns whatever crosses an edge. Areas own the inside. A river crossing a
 | **N Names** | `src/layers/labels`, `src/layers/ui`: labels, search, place cards with book sources, "what's new" | F | no |
 | **W Water and roads** | `src/layers/water`, `src/layers/roads` | F | no |
 | **G Settlements and plants** | `src/layers/settlements` (a kit per culture), `src/layers/vegetation` | F | no |
-| **M Landmarks** | `src/landmarks/*`, first set: White Tower and Tar Valon, Dragonmount, Stone of Tear, White Bridge, Shayol Ghul | F | no |
+| **M Landmarks** | `src/layers/landmarks`, `src/landmarks/*`, first set: White Tower and Tar Valon, Dragonmount, Stone of Tear, White Bridge, Shayol Ghul | F | no |
 | **S Style** | `src/styles/<id>`, `src/layers/sky` | F, **Alexandra's pick** | **yes** |
 | **R Release** | `tools/release`, integration, phone check, publishing | all | no |
 
