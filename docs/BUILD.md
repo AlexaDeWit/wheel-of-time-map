@@ -1,0 +1,195 @@
+# Build guide for threads
+
+The readable plan is the Claude Doc "Wheel of Time 3D map: build plan". This file is the working detail. `contracts.ts` beside it holds the exact interfaces and wins over prose. `../research/FORMAT.md` is the research record format.
+
+## Ground rules
+
+1. **There is always a working map.** `main` is always publishable. Nothing half-done goes in it.
+2. **Style lives only in `src/styles/<id>/`.** No colour, light or texture constant anywhere else.
+3. **Stay in your folder.** One owner per folder at a time (table below). Need something elsewhere? Message that owner.
+4. **Data is sourced.** Every feature traces to a research record. A guess is allowed, marked `stated: false`, and shown as a guess. The TV series is never a source. Don't trace published map art.
+5. **Shipped positions don't drift.** See "Moving things".
+
+## Stack
+
+TypeScript, Vite, three.js pinned at **0.187.0**, `WebGLRenderer` (WebGL 2) with our own GLSL. WebGL 2 is chosen over WebGPU because style shaders then need writing once and older phones are covered. World tools are Python 3 with numpy, scipy and pillow. No server: the result is static files.
+
+## Repository
+
+```
+docs/            BUILD.md, FORMAT.md
+research/        copies of the research JSON, append and correct only
+world/
+  skeleton/      coastlines, great ranges, rivers and roads that cross areas; places.solved.json
+  areas/<id>/    area.json, geometry.json, places.json, notes.md
+                 spots/<place-id>/   one place, raised on its own
+  areas/STATUS.json   level, score inputs, who holds it
+tools/
+  merge/ solve/ bake/ check/ release/
+src/
+  contracts.ts  core/ (app shell, space, bus, quality, loader)
+  layers/terrain|water|roads|vegetation|settlements|landmarks|labels|sky|ui/
+  flight/  styles/<id>/  landmarks/<id>/
+public/world/    baked output, never edited by hand
+```
+
+`src/core/layers.ts` lists the layers and the foundation fills it with stubs on day one, so adding a layer never edits a shared file. Styles and landmarks are found by folder glob for the same reason.
+
+## From books to ground
+
+1. **Merge** research files by id. Conflicting values are kept and reported, never silently dropped.
+2. **Solve positions.** Weighted robust least squares over all `rel` and `distances`, with Tar Valon fixed at [0,0]. Stated beats inferred, high beats low, ranges are soft bounds. Travel days become miles through one table in `tools/solve/speeds.json`, with road winding factored in. Output: position, uncertainty, and a residual report listing the statements that cannot all be true.
+   Rules learned from the first research files (run `plan/check_research.py` for a summary):
+   - `pos` in research is an estimate, not a fact. Use it as a weak pull, weighted by `pos_err`, so stated distances and directions win.
+   - Roughly a third of places are only known to be `in` a region. Spread them plausibly inside it, away from each other, on suitable ground, with a large `posErr`, and mark them as guesses.
+   - Longitude wraps every 21,900 miles, so Seanchan has x below -10,950. That is fine: don't fold it back.
+   - Take world size and equator from `globe` in `far-lands.json`, unless the distances research differs. These are derived, not from a book.
+   - `outline` and `path` coordinates in research are coarse shapes. Smooth and roughen them, keeping the bounds.
+   - A feature's `guess` text is invented fill for artists. Never show it as a book fact.
+   - The researchers had no access to the novels' text. Every source came through a secondary site or recall, so keep `via` on place cards.
+3. **Skeleton.** Coasts, great ranges and long rivers drawn as curves through solved positions. Rivers must run downhill, source to mouth.
+4. **Bake.** Height is a pure function of position: skeleton and area geometry give broad shape, then ranges, valleys, river carving and coast shelves, then noise seeded by world coordinates. Because it is a pure function, any tile baked at any time matches its neighbours. Do not use whole-tile erosion simulation: it breaks that. Slope- and flow-based erosion shaping computed from geometry is fine.
+5. **Check, then publish.**
+
+### Tiles
+
+Quadtree, root tile 8,192 miles, 257 samples a side. z3 is 4 miles a sample, z5 is 1 mile, z7 a quarter mile (1,500 ft). Closer than that, the terrain shader adds fine detail by ground type. A tile is estimated at 50 to 135 KB, from synthetic terrain; quantise heights to 8 ft at z0 to z4.
+
+- z0 to z3: whole world. z4: all land. That is the first map, estimated at under 40 MB in total.
+- z5 and deeper: only where an area has earned it. The viewer draws the finest tile that exists, so different depths side by side are normal.
+- Names contain a content hash. A release adds changed tiles and removes replaced ones.
+
+### Vertical scale
+
+Mountains at true scale vanish from high up. `space.exaggeration` is one number for the whole scene, about 2 near the ground rising to about 20 at whole-continent height. Tune it once, in core. Settlements and landmarks scale up with altitude too, and turn into markers far out.
+
+### The shape of the world
+
+The plane is one world circumference wide (24,901 modern miles is about 21,900 book miles; the distances research may refine this). Crossing the empty Morenal Ocean between Shara and Seanchan moves the camera by one circumference, so a full lap works. No globe in the first version.
+
+## Fidelity levels
+
+A level belongs to an **area**, or to a **spot**: one place raised on its own. Emond's Field can be level 4 while the Two Rivers around it is level 1 and Saldaea is still level 0. Uneven detail is intended, with no limit on the difference.
+
+| Level | What the area or spot has | Finest tiles |
+|---|---|---|
+| 0 Outline | Right coast, ranges, great rivers, ground type, capitals and names | z4 |
+| 1 Shaped | Every named town, river, road and forest in research; borders; place cards with sources | z5 |
+| 2 Built | Settlements in the right culture's architecture; own models for importance 1 and 2; vegetation and farming fit the text | z6, z7 near places |
+| 3 Close | Named districts, walls, gates and bridges of its main places; second research pass done; every guess re-examined | z7 or deeper near places |
+| 4 Rich | Story locations, seasons, life and light. No ceiling: further passes stay at 4 and add a note | as needed |
+
+### Spots
+
+A spot is a place id plus a radius (`Spot` in `contracts.ts`), kept in `world/areas/<area>/spots/<place-id>/`. Any place can become one, however small.
+
+- Its geometry only adds to the area's, and fades to nothing at the radius, so work inside never changes a tile's edge outside it. Rivers and roads enter and leave at the area's points.
+- Its tiles can go much deeper than the area's: z9 is about 375 ft a sample, z12 about 47 ft. Keep the radius small, usually 1 to 10 miles.
+- When the area is improved later, the spot stays as it is and is laid over the new ground. The area thread checks that its spots still fit.
+- Layers must look right with a rich spot in bare country: read detail from what the data has, never from an area's level.
+
+## Areas
+
+Skeleton owns whatever crosses an edge. Areas own the inside. A river crossing an edge has a fixed crossing point in the skeleton.
+
+`tar-valon` · `two-rivers` · `andor-east` (Caemlyn, Braem Wood) · `andor-west` (Baerlon, Whitebridge, Mountains of Mist) · `caralain-black-hills` · `saldaea` · `kandor-arafel` · `shienar` · `blight` (with Shayol Ghul) · `arad-doman` · `almoth-toman-head` · `tarabon` · `amadicia` · `ghealdan` · `altara` (Ebou Dar, Salidar) · `murandy` · `illian` · `cairhien` · `tear-mayene` (with Haddon Mirk) · `spine` · `aiel-waste` · `shara` · `seanchan-north` · `seanchan-south` · `aryth-isles` (Sea Folk, Tremalking) · `land-of-madmen` · `open-seas-ice`
+
+## Pieces for the first map
+
+| Piece | Owns | Needs | Style needed? |
+|---|---|---|---|
+| **F Foundation** | repo setup, `src/contracts.ts`, `src/core`, stubs, a small invented test world, CI | repository | no |
+| **P Positions** | `tools/merge`, `tools/solve`, `world/skeleton/places.solved.json` | research files | no |
+| **K Skeleton** | `world/skeleton`, area rings, level 0 of every area | P | no |
+| **B Bake** | `tools/bake`, `tools/check` | F | no |
+| **T Terrain** | `src/layers/terrain`: tile streaming, level-of-detail grid, `Terrain` service | F | no |
+| **V Flight** | `src/flight`: touch, mouse, keyboard, gamepad, fly-to, ground clearance | F | no |
+| **N Names** | `src/layers/labels`, `src/layers/ui`: labels, search, place cards with book sources, "what's new" | F | no |
+| **W Water and roads** | `src/layers/water`, `src/layers/roads` | F | no |
+| **G Settlements and plants** | `src/layers/settlements` (a kit per culture), `src/layers/vegetation` | F | no |
+| **M Landmarks** | `src/landmarks/*`, first set: White Tower and Tar Valon, Dragonmount, Stone of Tear, White Bridge, Shayol Ghul | F | no |
+| **S Style** | `src/styles/<id>`, `src/layers/sky` | F, **Alexandra's pick** | **yes** |
+| **R Release** | `tools/release`, integration, phone check, publishing | all | no |
+
+**Order.** F and P start first, together. When F's stubs and test world are in, B, T, V, N, W, G, M start at once. K follows P. S starts at the pick; a plain neutral pack from F stands in, so nobody waits. R joins up as pieces land and publishes the first map as soon as terrain, flight, names and level 0 work. Settlements, plants and landmarks may arrive in later releases.
+
+F's bar: `npm run dev` shows the test world with every layer stubbed, and `npm run check` passes. Keep it small, because everything waits on it.
+
+## Performance budget
+
+Phone (mid-range, `low` tier): 30 frames a second, under 150 draw calls, under 500k triangles, pixel ratio at most 1.5, first view after at most 8 MB. Computer: 60 frames a second. Quality drops by itself when frames run slow. Layers read `quality` and never guess the device.
+
+## Filling what the books leave open
+
+Alexandra wants places to feel plausible and lived in, and welcomes historical and academic research on how towns were laid out. The aim is consistency with the story, not only with its stated facts.
+
+Four kinds of detail, never blurred (`Basis` in `contracts.ts`): **book**, **inferred**, **history** (invented, modelled on real places), **guess**.
+
+1. Start with what the books fix: size, wealth, water, defence, trade, climate, rulers, and what the plot needs to be able to happen there.
+2. Ask what such a place must have: where water comes from, where grain is milled and stored, how waste leaves, where markets, smiths and stables sit, what it burns and builds with, why the streets run as they do, which parts are oldest.
+3. Research real towns that match on those points, not just on looks. Read the source before citing it. Mix influences as the books do instead of copying one real town.
+4. Record each choice in `fills` with its reason and source. Keep a short `notes.md` for the target: its history and logic in a paragraph or two, so later passes build on the same story.
+5. Fit the date: the world has printing, glass and clocks but no gunpowder weapons in common use. Ruins and Power-built work follow their own rules.
+
+Place cards show fills under their own heading, such as "Imagined from history", with the sources.
+
+## Working without Alexandra
+
+Alexandra asked on 31 Dec 2026 for threads to build autonomously and not rely on them for pull requests. They look in every few days or weeks. The coordinator attaches that message to each build thread. It covers this repository and the map's own published pages, nothing else.
+
+- **Pull requests are the lock and the log.** Branch from `main`, open a draft, and mark it ready when done. The thread that did the work merges it (squash) once CI is green and a fresh reader who did not write it has passed it. No review is requested from Alexandra.
+- **CI stands in for the human reviewer.** It runs `npm run check`, type check, unit tests, build, and the scripted flight. Red CI is never merged, and a check is never loosened in the same pull request as the work it blocks.
+- **Conflicts:** update from `main` and rerun the checks. If two threads need the same shared file, the foundation or integration owner makes that change alone, first.
+- **Rollback:** each release is a tag plus its baked files. A bad release is republished from the previous tag, then the offending commit is reverted on `main`. No history rewriting on `main`.
+- **Watchdog:** each cycle starts by loading the live map and running the scripted flight on it. A broken live map outranks all other work.
+- **Two strikes:** a target that fails its checks in two cycles is parked with a note in `STATUS.json`, and the next one is picked. No endless retries.
+- **Stay quiet.** Improvements appear in the map's "what's new since your last visit" panel. Write to Alexandra only when something needs them: spending, sharing the map outside, changing hosting, changing the chosen style, or a problem that stops all cycles.
+
+## The ongoing cycle
+
+One cycle improves one **target**, an area or a single spot, by one level, or by one pass at level 4. Several cycles run at once on different targets. A cycle never tries to lift the whole map.
+
+**1 Pick.** Anything Alexandra asks for comes first. Otherwise choose whatever seems most interesting to dive into that day, and say why in one line in `STATUS.json`. The score `appeal x gap x evidence x wait` gives a shortlist and shows what is being neglected. It guides the choice and doesn't make it:
+- appeal 1 to 5: how much of the story happens there
+- gap: 5 minus the target's current level
+- wait: 1, plus 0.1 for each release since the target was last improved, up to 3, so quiet areas get a turn without holding rich ones back
+- evidence 0.2 to 1: share of recorded research not yet on the map
+
+There is no limit on how far ahead a target may get.
+
+Areas sharing an edge are not worked at the same time, nor is an area together with one of its spots. Two spots in one area can be, if their radii don't overlap. The coordinator assigns and records the holder in `STATUS.json`, so two threads never take one target.
+
+**2 Research.** Fill gaps for that target only. New facts go into `research/` first, with sources. From level 2 up, also research history and town design for what the books leave open, as in "Filling what the books leave open".
+
+**3 Improve.** Branch `area/<id>-<level>` or `spot/<place-id>-<level>`, touching that target's folder, its landmarks, and nothing else. Engine or style improvements are separate cycles with their own branch.
+
+**4 Check.** `npm run check` must pass:
+- records valid; every feature has a source or is marked as a guess; every `history` fill has a source
+- positions outside the target unchanged; spots fade out at their radius; rivers run downhill; places on land
+- shared tile edges identical to their neighbours, coarse and fine
+- size and performance budgets
+- a scripted flight over the target and its surroundings on a phone-sized and a desktop screen, no errors, with screenshots compared to the last release
+
+Then someone who did not build it reads the area's facts against the map: right side of the river, right direction, right look, nothing from the TV series. They also ask whether the place makes sense as somewhere people live, and whether any fill contradicts the books or poses as a book fact.
+
+**5 Publish.** Only R publishes, one release at a time, from `main`:
+- take `main` after the area's pull request has merged, bake only changed tiles, raise `release`
+- publish first to a separate preview map, run the scripted flight there
+- publish the same files to the live map, always the same link
+- tag the commit `release-N` and add a line to "what's new"
+
+If the live map fails its check after publishing, republish the previous tag at once and fix on the branch. A failed area never blocks the others.
+
+**6 Repeat** until Alexandra says stop. On stop: pick nothing new, publish what has already passed, leave the rest on branches. The live map stays as it is.
+
+### Moving things
+
+Later research will show some place is wrong. A move is its own cycle: re-solve with everything outside the affected area pinned, list what moves and why, rebake, check neighbours. Moving anything of importance 1 or 2 by over 50 miles is called out in the release note.
+
+### Limits
+
+Track total published size and file count in each release note. One publish call takes 256 files and 64 MB, so larger releases go in several calls: tiles first, then `world.json`, which is what makes them visible, and removals last. No total limit is documented that we found. If one appears, hold detail in packs per area or move hosting, which needs Alexandra's decision.
+
+## Commits
+
+Alexandra's own `open-pull-request` skill applies to commits and pull request text, except that merging doesn't wait for them: no sign-off or GPG signature in the agent's name, and `Assisted-by:` for attribution.

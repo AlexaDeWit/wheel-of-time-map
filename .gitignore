@@ -1,0 +1,7 @@
+node_modules/
+dist/
+out/
+public/test-world/
+__pycache__/
+.venv/
+*.log
