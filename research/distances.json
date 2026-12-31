@@ -1,0 +1,1832 @@
+{
+ "format": 1,
+ "source_thread": "Work out distances and world scale",
+ "features": [
+  {
+   "id": "abila",
+   "name": "Abila",
+   "kind": "place",
+   "type": "town",
+   "importance": 3,
+   "stated": false,
+   "pos": [
+    -1360,
+    -1080
+   ],
+   "pos_err": 160,
+   "confidence": "low",
+   "src": [
+    {
+     "book": "unknown",
+     "via": "https://wot.fandom.com/wiki/User_blog:Moridin_2000/Canonical_Map_Distances",
+     "note": "best fit; start position placed from its described surroundings by this thread"
+    }
+   ]
+  },
+  {
+   "id": "amador",
+   "name": "Amador",
+   "kind": "place",
+   "type": "city",
+   "importance": 2,
+   "stated": false,
+   "pos": [
+    -1465,
+    -1285
+   ],
+   "pos_err": 120,
+   "confidence": "medium",
+   "src": [
+    {
+     "book": "Map",
+     "via": "https://wheeloftimemap.com/locations/",
+     "note": "best fit: layout recovered from a fan site's pairwise distances, then rescaled to the book's stated distances"
+    }
+   ]
+  },
+  {
+   "id": "aringill",
+   "name": "Aringill",
+   "kind": "place",
+   "type": "town",
+   "importance": 3,
+   "stated": false,
+   "pos": [
+    55,
+    -625
+   ],
+   "pos_err": 150,
+   "confidence": "low",
+   "src": [
+    {
+     "book": "unknown",
+     "via": "https://wot.fandom.com/wiki/User_blog:Moridin_2000/Canonical_Map_Distances",
+     "note": "best fit; start position placed from its described surroundings by this thread"
+    }
+   ]
+  },
+  {
+   "id": "baerlon",
+   "name": "Baerlon",
+   "kind": "place",
+   "type": "town",
+   "importance": 3,
+   "stated": false,
+   "pos": [
+    -1105,
+    -460
+   ],
+   "pos_err": 220,
+   "confidence": "low",
+   "src": [
+    {
+     "book": "Map",
+     "via": "https://wheeloftimemap.com/locations/",
+     "note": "best fit: layout recovered from a fan site's pairwise distances, then rescaled to the book's stated distances"
+    }
+   ]
+  },
+  {
+   "id": "bandar-eban",
+   "name": "Bandar Eban",
+   "kind": "place",
+   "type": "city",
+   "importance": 2,
+   "stated": false,
+   "pos": [
+    -2345,
+    185
+   ],
+   "pos_err": 140,
+   "confidence": "medium",
+   "src": [
+    {
+     "book": "Map",
+     "via": "https://wheeloftimemap.com/locations/",
+     "note": "best fit: layout recovered from a fan site's pairwise distances, then rescaled to the book's stated distances"
+    }
+   ]
+  },
+  {
+   "id": "black-tower",
+   "name": "Black Tower",
+   "kind": "place",
+   "type": "other",
+   "importance": 2,
+   "stated": false,
+   "pos": [
+    -270,
+    -610
+   ],
+   "pos_err": 70,
+   "confidence": "medium",
+   "src": [
+    {
+     "book": "Map",
+     "via": "https://wheeloftimemap.com/locations/",
+     "note": "best fit: layout recovered from a fan site's pairwise distances, then rescaled to the book's stated distances"
+    }
+   ]
+  },
+  {
+   "id": "caemlyn",
+   "name": "Caemlyn",
+   "kind": "place",
+   "type": "city",
+   "importance": 2,
+   "stated": false,
+   "pos": [
+    -345,
+    -710
+   ],
+   "pos_err": 70,
+   "confidence": "medium",
+   "src": [
+    {
+     "book": "Map",
+     "via": "https://wheeloftimemap.com/locations/",
+     "note": "best fit: layout recovered from a fan site's pairwise distances, then rescaled to the book's stated distances"
+    }
+   ]
+  },
+  {
+   "id": "cairhien-city",
+   "name": "Cairhien",
+   "kind": "place",
+   "type": "city",
+   "importance": 2,
+   "stated": false,
+   "pos": [
+    215,
+    -345
+   ],
+   "pos_err": 60,
+   "confidence": "medium",
+   "src": [
+    {
+     "book": "Map",
+     "via": "https://wheeloftimemap.com/locations/",
+     "note": "best fit: layout recovered from a fan site's pairwise distances, then rescaled to the book's stated distances"
+    }
+   ]
+  },
+  {
+   "id": "canluum",
+   "name": "Canluum",
+   "kind": "place",
+   "type": "city",
+   "importance": 3,
+   "stated": false,
+   "pos": [
+    -425,
+    415
+   ],
+   "pos_err": 150,
+   "confidence": "low",
+   "src": [
+    {
+     "book": "unknown",
+     "via": "https://wot.fandom.com/wiki/User_blog:Moridin_2000/Canonical_Map_Distances",
+     "note": "best fit; start position placed from its described surroundings by this thread"
+    }
+   ]
+  },
+  {
+   "id": "chachin",
+   "name": "Chachin",
+   "kind": "place",
+   "type": "city",
+   "importance": 2,
+   "stated": false,
+   "pos": [
+    -525,
+    540
+   ],
+   "pos_err": 70,
+   "confidence": "medium",
+   "src": [
+    {
+     "book": "Map",
+     "via": "https://wheeloftimemap.com/locations/",
+     "note": "best fit: layout recovered from a fan site's pairwise distances, then rescaled to the book's stated distances"
+    }
+   ]
+  },
+  {
+   "id": "cold-rocks-hold",
+   "name": "Cold Rocks Hold",
+   "kind": "place",
+   "type": "other",
+   "importance": 2,
+   "stated": false,
+   "pos": [
+    915,
+    -285
+   ],
+   "pos_err": 80,
+   "confidence": "medium",
+   "src": [
+    {
+     "book": "Map",
+     "via": "https://wheeloftimemap.com/locations/",
+     "note": "best fit: layout recovered from a fan site's pairwise distances, then rescaled to the book's stated distances"
+    }
+   ]
+  },
+  {
+   "id": "dragonmount",
+   "name": "Dragonmount",
+   "kind": "place",
+   "type": "peak",
+   "importance": 1,
+   "stated": false,
+   "pos": [
+    -28,
+    -10
+   ],
+   "pos_err": 20,
+   "elev": 30000,
+   "elev_stated": false,
+   "elev_note": "Chosen, not stated. No source gives an exact height; see conflicts.",
+   "confidence": "low",
+   "src": [
+    {
+     "book": "CoT",
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Dragonmount",
+     "ch": 17,
+     "note": "rebel camp lies halfway between it and Tar Valon"
+    }
+   ],
+   "rel": [
+    {
+     "to": "tar-valon",
+     "how": "direction",
+     "dir": "W",
+     "miles_range": [
+      15,
+      50
+     ],
+     "stated": false,
+     "src": [
+      {
+       "book": "unknown",
+       "via": "https://wot.fandom.com/wiki/Dragonmount",
+       "note": "its shadow reaches the city each evening"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dumais-wells",
+   "name": "Dumai's Wells",
+   "kind": "place",
+   "type": "battlefield",
+   "importance": 3,
+   "stated": false,
+   "pos": [
+    190,
+    -215
+   ],
+   "pos_err": 60,
+   "confidence": "medium",
+   "src": [
+    {
+     "book": "Map",
+     "via": "https://wheeloftimemap.com/locations/",
+     "note": "best fit: layout recovered from a fan site's pairwise distances, then rescaled to the book's stated distances"
+    }
+   ]
+  },
+  {
+   "id": "ebou-dar",
+   "name": "Ebou Dar",
+   "kind": "place",
+   "type": "city",
+   "importance": 2,
+   "stated": false,
+   "pos": [
+    -1200,
+    -1695
+   ],
+   "pos_err": 130,
+   "confidence": "medium",
+   "src": [
+    {
+     "book": "Map",
+     "via": "https://wheeloftimemap.com/locations/",
+     "note": "best fit: layout recovered from a fan site's pairwise distances, then rescaled to the book's stated distances"
+    }
+   ]
+  },
+  {
+   "id": "emonds-field",
+   "name": "Emond's Field",
+   "kind": "place",
+   "type": "village",
+   "importance": 4,
+   "stated": false,
+   "pos": [
+    -1085,
+    -620
+   ],
+   "pos_err": 90,
+   "confidence": "medium",
+   "src": [
+    {
+     "book": "Map",
+     "via": "https://wheeloftimemap.com/locations/",
+     "note": "best fit: layout recovered from a fan site's pairwise distances, then rescaled to the book's stated distances"
+    }
+   ]
+  },
+  {
+   "id": "eye-of-the-world",
+   "name": "Eye of the World",
+   "kind": "place",
+   "type": "other",
+   "importance": 2,
+   "stated": false,
+   "pos": [
+    -50,
+    930
+   ],
+   "pos_err": 80,
+   "confidence": "medium",
+   "src": [
+    {
+     "book": "Map",
+     "via": "https://wheeloftimemap.com/locations/",
+     "note": "best fit: layout recovered from a fan site's pairwise distances, then rescaled to the book's stated distances"
+    }
+   ]
+  },
+  {
+   "id": "fal-dara",
+   "name": "Fal Dara",
+   "kind": "place",
+   "type": "city",
+   "importance": 2,
+   "stated": false,
+   "pos": [
+    355,
+    725
+   ],
+   "pos_err": 70,
+   "confidence": "medium",
+   "src": [
+    {
+     "book": "Map",
+     "via": "https://wheeloftimemap.com/locations/",
+     "note": "best fit: layout recovered from a fan site's pairwise distances, then rescaled to the book's stated distances"
+    }
+   ]
+  },
+  {
+   "id": "fal-moran",
+   "name": "Fal Moran",
+   "kind": "place",
+   "type": "city",
+   "importance": 2,
+   "stated": false,
+   "pos": [
+    175,
+    505
+   ],
+   "pos_err": 70,
+   "confidence": "medium",
+   "src": [
+    {
+     "book": "Map",
+     "via": "https://wheeloftimemap.com/locations/",
+     "note": "best fit: layout recovered from a fan site's pairwise distances, then rescaled to the book's stated distances"
+    }
+   ]
+  },
+  {
+   "id": "falme",
+   "name": "Falme",
+   "kind": "place",
+   "type": "city",
+   "importance": 3,
+   "stated": false,
+   "pos": [
+    -2520,
+    -400
+   ],
+   "pos_err": 150,
+   "confidence": "medium",
+   "src": [
+    {
+     "book": "Map",
+     "via": "https://wheeloftimemap.com/locations/",
+     "note": "best fit: layout recovered from a fan site's pairwise distances, then rescaled to the book's stated distances"
+    }
+   ]
+  },
+  {
+   "id": "far-madding",
+   "name": "Far Madding",
+   "kind": "place",
+   "type": "city",
+   "importance": 3,
+   "stated": false,
+   "pos": [
+    -260,
+    -1135
+   ],
+   "pos_err": 90,
+   "confidence": "medium",
+   "src": [
+    {
+     "book": "Map",
+     "via": "https://wheeloftimemap.com/locations/",
+     "note": "best fit: layout recovered from a fan site's pairwise distances, then rescaled to the book's stated distances"
+    }
+   ]
+  },
+  {
+   "id": "field-of-merrilor",
+   "name": "Field of Merrilor",
+   "kind": "place",
+   "type": "battlefield",
+   "importance": 2,
+   "stated": false,
+   "pos": [
+    -245,
+    395
+   ],
+   "pos_err": 70,
+   "confidence": "medium",
+   "src": [
+    {
+     "book": "Map",
+     "via": "https://wheeloftimemap.com/locations/",
+     "note": "best fit: layout recovered from a fan site's pairwise distances, then rescaled to the book's stated distances"
+    }
+   ]
+  },
+  {
+   "id": "four-kings",
+   "name": "Four Kings",
+   "kind": "place",
+   "type": "village",
+   "importance": 4,
+   "stated": false,
+   "pos": [
+    -600,
+    -780
+   ],
+   "pos_err": 80,
+   "confidence": "medium",
+   "src": [
+    {
+     "book": "Map",
+     "via": "https://wheeloftimemap.com/locations/",
+     "note": "best fit: layout recovered from a fan site's pairwise distances, then rescaled to the book's stated distances"
+    }
+   ]
+  },
+  {
+   "id": "illian-city",
+   "name": "Illian",
+   "kind": "place",
+   "type": "city",
+   "importance": 2,
+   "stated": false,
+   "pos": [
+    -515,
+    -1800
+   ],
+   "pos_err": 110,
+   "confidence": "medium",
+   "src": [
+    {
+     "book": "Map",
+     "via": "https://wheeloftimemap.com/locations/",
+     "note": "best fit: layout recovered from a fan site's pairwise distances, then rescaled to the book's stated distances"
+    }
+   ]
+  },
+  {
+   "id": "jangai-pass",
+   "name": "Jangai Pass",
+   "kind": "place",
+   "type": "pass",
+   "importance": 3,
+   "stated": false,
+   "pos": [
+    560,
+    -60
+   ],
+   "pos_err": 70,
+   "confidence": "medium",
+   "src": [
+    {
+     "book": "Map",
+     "via": "https://wheeloftimemap.com/locations/",
+     "note": "best fit: layout recovered from a fan site's pairwise distances, then rescaled to the book's stated distances"
+    }
+   ]
+  },
+  {
+   "id": "jehannah",
+   "name": "Jehannah",
+   "kind": "place",
+   "type": "city",
+   "importance": 2,
+   "stated": false,
+   "pos": [
+    -1375,
+    -980
+   ],
+   "pos_err": 110,
+   "confidence": "medium",
+   "src": [
+    {
+     "book": "Map",
+     "via": "https://wheeloftimemap.com/locations/",
+     "note": "best fit: layout recovered from a fan site's pairwise distances, then rescaled to the book's stated distances"
+    }
+   ]
+  },
+  {
+   "id": "kinslayers-dagger",
+   "name": "Kinslayer's Dagger",
+   "kind": "place",
+   "type": "peak",
+   "importance": 2,
+   "stated": false,
+   "pos": [
+    420,
+    -85
+   ],
+   "pos_err": 170,
+   "confidence": "low",
+   "src": [
+    {
+     "book": "unknown",
+     "via": "https://wot.fandom.com/wiki/User_blog:Moridin_2000/Canonical_Map_Distances",
+     "note": "best fit; start position placed from its described surroundings by this thread"
+    }
+   ]
+  },
+  {
+   "id": "lugard",
+   "name": "Lugard",
+   "kind": "place",
+   "type": "city",
+   "importance": 3,
+   "stated": false,
+   "pos": [
+    -825,
+    -1180
+   ],
+   "pos_err": 100,
+   "confidence": "medium",
+   "src": [
+    {
+     "book": "Map",
+     "via": "https://wheeloftimemap.com/locations/",
+     "note": "best fit: layout recovered from a fan site's pairwise distances, then rescaled to the book's stated distances"
+    }
+   ]
+  },
+  {
+   "id": "maradon",
+   "name": "Maradon",
+   "kind": "place",
+   "type": "city",
+   "importance": 2,
+   "stated": false,
+   "pos": [
+    -1125,
+    575
+   ],
+   "pos_err": 90,
+   "confidence": "medium",
+   "src": [
+    {
+     "book": "Map",
+     "via": "https://wheeloftimemap.com/locations/",
+     "note": "best fit: layout recovered from a fan site's pairwise distances, then rescaled to the book's stated distances"
+    }
+   ]
+  },
+  {
+   "id": "mayene",
+   "name": "Mayene",
+   "kind": "place",
+   "type": "city",
+   "importance": 2,
+   "stated": false,
+   "pos": [
+    585,
+    -1730
+   ],
+   "pos_err": 110,
+   "confidence": "medium",
+   "src": [
+    {
+     "book": "Map",
+     "via": "https://wheeloftimemap.com/locations/",
+     "note": "best fit: layout recovered from a fan site's pairwise distances, then rescaled to the book's stated distances"
+    }
+   ]
+  },
+  {
+   "id": "rhuidean",
+   "name": "Rhuidean",
+   "kind": "place",
+   "type": "ruin",
+   "importance": 1,
+   "stated": false,
+   "pos": [
+    970,
+    255
+   ],
+   "pos_err": 80,
+   "confidence": "medium",
+   "src": [
+    {
+     "book": "Map",
+     "via": "https://wheeloftimemap.com/locations/",
+     "note": "best fit: layout recovered from a fan site's pairwise distances, then rescaled to the book's stated distances"
+    }
+   ]
+  },
+  {
+   "id": "salidar",
+   "name": "Salidar",
+   "kind": "place",
+   "type": "village",
+   "importance": 4,
+   "stated": false,
+   "pos": [
+    -1150,
+    -1350
+   ],
+   "pos_err": 110,
+   "confidence": "medium",
+   "src": [
+    {
+     "book": "Map",
+     "via": "https://wheeloftimemap.com/locations/",
+     "note": "best fit: layout recovered from a fan site's pairwise distances, then rescaled to the book's stated distances"
+    }
+   ]
+  },
+  {
+   "id": "samara",
+   "name": "Samara",
+   "kind": "place",
+   "type": "town",
+   "importance": 3,
+   "stated": false,
+   "pos": [
+    -1305,
+    -1085
+   ],
+   "pos_err": 170,
+   "confidence": "low",
+   "src": [
+    {
+     "book": "unknown",
+     "via": "https://wot.fandom.com/wiki/User_blog:Moridin_2000/Canonical_Map_Distances",
+     "note": "best fit; start position placed from its described surroundings by this thread"
+    }
+   ]
+  },
+  {
+   "id": "shadar-logoth",
+   "name": "Shadar Logoth",
+   "kind": "place",
+   "type": "ruin",
+   "importance": 3,
+   "stated": false,
+   "pos": [
+    -1165,
+    -315
+   ],
+   "pos_err": 430,
+   "confidence": "low",
+   "src": [
+    {
+     "book": "Map",
+     "via": "https://wheeloftimemap.com/locations/",
+     "note": "best fit: layout recovered from a fan site's pairwise distances, then rescaled to the book's stated distances"
+    }
+   ]
+  },
+  {
+   "id": "shayol-ghul",
+   "name": "Shayol Ghul",
+   "kind": "place",
+   "type": "peak",
+   "importance": 1,
+   "stated": false,
+   "pos": [
+    230,
+    1335
+   ],
+   "pos_err": 90,
+   "confidence": "medium",
+   "src": [
+    {
+     "book": "Map",
+     "via": "https://wheeloftimemap.com/locations/",
+     "note": "best fit: layout recovered from a fan site's pairwise distances, then rescaled to the book's stated distances"
+    }
+   ]
+  },
+  {
+   "id": "shol-arbela",
+   "name": "Shol Arbela",
+   "kind": "place",
+   "type": "city",
+   "importance": 2,
+   "stated": false,
+   "pos": [
+    -90,
+    635
+   ],
+   "pos_err": 70,
+   "confidence": "medium",
+   "src": [
+    {
+     "book": "Map",
+     "via": "https://wheeloftimemap.com/locations/",
+     "note": "best fit: layout recovered from a fan site's pairwise distances, then rescaled to the book's stated distances"
+    }
+   ]
+  },
+  {
+   "id": "stedding-tsofu",
+   "name": "Stedding Tsofu",
+   "kind": "place",
+   "type": "stedding",
+   "importance": 2,
+   "stated": false,
+   "pos": [
+    405,
+    -495
+   ],
+   "pos_err": 70,
+   "confidence": "medium",
+   "src": [
+    {
+     "book": "Map",
+     "via": "https://wheeloftimemap.com/locations/",
+     "note": "best fit: layout recovered from a fan site's pairwise distances, then rescaled to the book's stated distances"
+    }
+   ]
+  },
+  {
+   "id": "tanchico",
+   "name": "Tanchico",
+   "kind": "place",
+   "type": "city",
+   "importance": 2,
+   "stated": false,
+   "pos": [
+    -2435,
+    -895
+   ],
+   "pos_err": 150,
+   "confidence": "medium",
+   "src": [
+    {
+     "book": "Map",
+     "via": "https://wheeloftimemap.com/locations/",
+     "note": "best fit: layout recovered from a fan site's pairwise distances, then rescaled to the book's stated distances"
+    }
+   ]
+  },
+  {
+   "id": "tar-valon",
+   "name": "Tar Valon",
+   "kind": "place",
+   "type": "city",
+   "importance": 1,
+   "stated": false,
+   "pos": [
+    0,
+    0
+   ],
+   "pos_err": 0,
+   "confidence": "high",
+   "src": [
+    {
+     "book": "unknown",
+     "via": "https://atlasoficeandfireblog.wordpress.com/2019/01/19/the-wheel-of-time-atlas-tar-valon/",
+     "note": "island about 8 miles long, 3 wide; origin by definition"
+    }
+   ],
+   "landmarks": [
+    {
+     "name": "White Tower",
+     "height_ft": 600,
+     "height_as_printed": "about 100 spans",
+     "src": [
+      {
+       "book": "NS",
+       "via": "https://library.tarvalon.net/index.php?title=White_Tower",
+       "note": "the page cites NS ch. 4 and World nearby, not on the height sentence"
+      }
+     ]
+    },
+    {
+     "name": "Shining Walls",
+     "height_ft": 50,
+     "guard_towers_ft": 100,
+     "src": [
+      {
+       "book": "unknown",
+       "via": "https://atlasoficeandfireblog.wordpress.com/2019/01/19/the-wheel-of-time-atlas-tar-valon/"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tarwins-gap",
+   "name": "Tarwin's Gap",
+   "kind": "place",
+   "type": "pass",
+   "importance": 3,
+   "stated": false,
+   "pos": [
+    395,
+    945
+   ],
+   "pos_err": 80,
+   "confidence": "medium",
+   "src": [
+    {
+     "book": "Map",
+     "via": "https://wheeloftimemap.com/locations/",
+     "note": "best fit: layout recovered from a fan site's pairwise distances, then rescaled to the book's stated distances"
+    }
+   ]
+  },
+  {
+   "id": "tear-city",
+   "name": "Tear",
+   "kind": "place",
+   "type": "city",
+   "importance": 2,
+   "stated": false,
+   "pos": [
+    160,
+    -1450
+   ],
+   "pos_err": 100,
+   "confidence": "medium",
+   "src": [
+    {
+     "book": "Map",
+     "via": "https://wheeloftimemap.com/locations/",
+     "note": "best fit: layout recovered from a fan site's pairwise distances, then rescaled to the book's stated distances"
+    }
+   ]
+  },
+  {
+   "id": "whitebridge",
+   "name": "Whitebridge",
+   "kind": "place",
+   "type": "town",
+   "importance": 3,
+   "stated": false,
+   "pos": [
+    -855,
+    -805
+   ],
+   "pos_err": 90,
+   "confidence": "medium",
+   "src": [
+    {
+     "book": "Map",
+     "via": "https://wheeloftimemap.com/locations/",
+     "note": "best fit: layout recovered from a fan site's pairwise distances, then rescaled to the book's stated distances"
+    }
+   ]
+  }
+ ],
+ "distances": [
+  {
+   "from": "canluum",
+   "to": "tar-valon",
+   "miles": 600,
+   "miles_range": [
+    550,
+    650
+   ],
+   "stated": true,
+   "confidence": "medium",
+   "src": [
+    {
+     "book": "NS",
+     "via": "https://wot.fandom.com/wiki/User_blog:Moridin_2000/Canonical_Map_Distances",
+     "note": "Siuan; short-story version only"
+    }
+   ]
+  },
+  {
+   "from": "tar-valon",
+   "to": "sea-of-storms",
+   "leagues": 400,
+   "miles_range": [
+    1400,
+    1800
+   ],
+   "dir": "S",
+   "route": "straight",
+   "stated": true,
+   "confidence": "medium",
+   "src": [
+    {
+     "book": "NS",
+     "via": "https://wot.fandom.com/wiki/Randland",
+     "note": "Sea Folk speaker; nearest sea, due south; chapter not given by the secondary source"
+    }
+   ]
+  },
+  {
+   "from": "canluum",
+   "to": "tear",
+   "leagues": 500,
+   "miles_range": [
+    1800,
+    2000
+   ],
+   "stated": true,
+   "confidence": "medium",
+   "src": [
+    {
+     "book": "unknown",
+     "via": "https://wot.fandom.com/wiki/User_blog:Moridin_2000/Canonical_Map_Distances",
+     "note": "Lan; 'almost'; read as the nation"
+    }
+   ]
+  },
+  {
+   "from": "tear-city",
+   "to": "spine-of-the-world",
+   "leagues": 100,
+   "miles_range": [
+    400,
+    480
+   ],
+   "dir": "E",
+   "stated": true,
+   "confidence": "medium",
+   "src": [
+    {
+     "book": "unknown",
+     "via": "https://wot.fandom.com/wiki/User_blog:Moridin_2000/Canonical_Map_Distances",
+     "note": "'or more'"
+    }
+   ]
+  },
+  {
+   "from": "tar-valon",
+   "to": "salidar",
+   "miles": 2000,
+   "miles_range": [
+    1800,
+    2000
+   ],
+   "stated": true,
+   "confidence": "medium",
+   "src": [
+    {
+     "book": "unknown",
+     "via": "https://wot.fandom.com/wiki/User_blog:Moridin_2000/Canonical_Map_Distances",
+     "note": "Siuan; 'nearly'; may be distance travelled"
+    }
+   ]
+  },
+  {
+   "from": "tear",
+   "to": "caemlyn",
+   "miles": 800,
+   "miles_range": [
+    750,
+    850
+   ],
+   "dir": "N",
+   "stated": true,
+   "confidence": "medium",
+   "src": [
+    {
+     "book": "LoC",
+     "via": "https://wot.fandom.com/wiki/Randland",
+     "note": "from the northern Tairen border; 'some'"
+    }
+   ]
+  },
+  {
+   "from": "aringill",
+   "to": "sea-of-storms",
+   "miles": 900,
+   "miles_range": [
+    850,
+    950
+   ],
+   "stated": true,
+   "confidence": "medium",
+   "src": [
+    {
+     "book": "unknown",
+     "via": "https://wot.fandom.com/wiki/User_blog:Moridin_2000/Canonical_Map_Distances"
+    }
+   ]
+  },
+  {
+   "from": "caemlyn",
+   "to": "cairhien-city",
+   "miles": 600,
+   "miles_range": [
+    600,
+    700
+   ],
+   "stated": true,
+   "confidence": "medium",
+   "src": [
+    {
+     "book": "unknown",
+     "via": "https://wot.fandom.com/wiki/User_blog:Moridin_2000/Canonical_Map_Distances",
+     "note": "'more than'"
+    }
+   ]
+  },
+  {
+   "from": "cairhien-city",
+   "to": "ghealdan",
+   "miles": 1500,
+   "miles_range": [
+    1500,
+    1650
+   ],
+   "stated": true,
+   "confidence": "medium",
+   "src": [
+    {
+     "book": "unknown",
+     "via": "https://wot.fandom.com/wiki/User_blog:Moridin_2000/Canonical_Map_Distances",
+     "note": "'or more'"
+    }
+   ]
+  },
+  {
+   "from": "arran-head",
+   "to": "illian-city",
+   "leagues": 100,
+   "miles_range": [
+    360,
+    440
+   ],
+   "route": "sea",
+   "stated": true,
+   "confidence": "medium",
+   "src": [
+    {
+     "book": "unknown",
+     "via": "https://wot.fandom.com/wiki/User_blog:Moridin_2000/Canonical_Map_Distances",
+     "note": "open water across Kabal Deep"
+    }
+   ]
+  },
+  {
+   "from": "arran-head",
+   "to": "illian-city",
+   "leagues": 200,
+   "miles_range": [
+    720,
+    880
+   ],
+   "route": "cross-country",
+   "stated": true,
+   "confidence": "medium",
+   "src": [
+    {
+     "book": "unknown",
+     "via": "https://wot.fandom.com/wiki/User_blog:Moridin_2000/Canonical_Map_Distances",
+     "note": "round the shore of Kabal Deep"
+    }
+   ]
+  },
+  {
+   "from": "abila",
+   "to": "cairhien-city",
+   "leagues": 400,
+   "miles_range": [
+    1600,
+    1800
+   ],
+   "stated": true,
+   "confidence": "medium",
+   "src": [
+    {
+     "book": "unknown",
+     "via": "https://wot.fandom.com/wiki/User_blog:Moridin_2000/Canonical_Map_Distances",
+     "note": "'or more'"
+    }
+   ]
+  },
+  {
+   "from": "amadicia",
+   "to": "kinslayers-dagger",
+   "leagues": 500,
+   "miles_range": [
+    1900,
+    2100
+   ],
+   "stated": true,
+   "confidence": "medium",
+   "src": [
+    {
+     "book": "unknown",
+     "via": "https://wot.fandom.com/wiki/User_blog:Moridin_2000/Canonical_Map_Distances",
+     "note": "from northern Amadicia"
+    }
+   ]
+  },
+  {
+   "from": "samara",
+   "to": "whitebridge",
+   "miles_range": [
+    500,
+    600
+   ],
+   "stated": true,
+   "confidence": "low",
+   "src": [
+    {
+     "book": "unknown",
+     "via": "https://wot.fandom.com/wiki/User_blog:Moridin_2000/Canonical_Map_Distances",
+     "note": "Nynaeve, unsure of it"
+    }
+   ]
+  },
+  {
+   "from": "emonds-field",
+   "to": "great-blight",
+   "leagues": 600,
+   "miles_range": [
+    2200,
+    2400
+   ],
+   "dir": "NE",
+   "stated": true,
+   "confidence": "medium",
+   "src": [
+    {
+     "book": "EotW",
+     "via": "https://wot.fandom.com/wiki/User_blog:Moridin_2000/Canonical_Map_Distances",
+     "note": "'nearly'"
+    }
+   ]
+  },
+  {
+   "from": "caemlyn-road",
+   "to": "illian",
+   "miles": 1000,
+   "stated": true,
+   "confidence": "low",
+   "src": [
+    {
+     "book": "unknown",
+     "via": "https://wot.fandom.com/wiki/User_blog:Moridin_2000/Canonical_Map_Distances",
+     "note": "Mat; a figure of speech"
+    }
+   ]
+  },
+  {
+   "from": "taren-ferry",
+   "to": "baerlon",
+   "miles_range": [
+    100,
+    120
+   ],
+   "dir": "N",
+   "stated": false,
+   "confidence": "low",
+   "src": [
+    {
+     "book": "EotW",
+     "via": "https://wot.fandom.com/wiki/User_blog:Moridin_2000/Canonical_Map_Distances",
+     "note": "the blog's estimate"
+    }
+   ]
+  },
+  {
+   "from": "emonds-field",
+   "to": "taren-ferry",
+   "miles_range": [
+    50,
+    60
+   ],
+   "mode": "hard-ride",
+   "route": "road",
+   "stated": false,
+   "confidence": "low",
+   "src": [
+    {
+     "book": "EotW",
+     "via": "https://atlasoficeandfireblog.wordpress.com/2019/02/07/the-wheel-of-time-atlas-the-eye-of-the-world-part-1/",
+     "note": "one night's ride; miles are the blog's estimate"
+    }
+   ]
+  },
+  {
+   "from": "illian-city",
+   "to": "chachin",
+   "miles": 2500,
+   "dir": "N",
+   "stated": true,
+   "confidence": "medium",
+   "src": [
+    {
+     "book": "RJ",
+     "via": "https://atlasoficeandfireblog.wordpress.com/2016/08/18/mapping-the-wheel-of-time/",
+     "note": "author's notes; which mile is not said"
+    }
+   ]
+  },
+  {
+   "from": "illian-city",
+   "to": "mountains-of-dhoom",
+   "miles": 2700,
+   "dir": "N",
+   "stated": true,
+   "confidence": "medium",
+   "src": [
+    {
+     "book": "RJ",
+     "via": "https://atlasoficeandfireblog.wordpress.com/2016/08/18/mapping-the-wheel-of-time/",
+     "note": "author's notes; which mile is not said"
+    }
+   ]
+  },
+  {
+   "from": "falme",
+   "to": "spine-of-the-world",
+   "miles": 3300,
+   "dir": "E",
+   "stated": true,
+   "confidence": "medium",
+   "src": [
+    {
+     "book": "RJ",
+     "via": "https://atlasoficeandfireblog.wordpress.com/2016/08/18/mapping-the-wheel-of-time/",
+     "note": "author's notes; which mile is not said"
+    }
+   ]
+  },
+  {
+   "from": "falme",
+   "to": "seanchan",
+   "miles": 11000,
+   "unit": "statute-mile",
+   "dir": "W",
+   "route": "sea",
+   "stated": true,
+   "confidence": "medium",
+   "src": [
+    {
+     "book": "RJ",
+     "via": "https://atlasoficeandfireblog.wordpress.com/2020/01/22/a-new-wheel-of-time-world-map/",
+     "note": "across the Aryth Ocean"
+    }
+   ]
+  },
+  {
+   "from": "seanchan",
+   "to": "shara",
+   "miles": 3000,
+   "unit": "statute-mile",
+   "dir": "W",
+   "route": "sea",
+   "stated": true,
+   "confidence": "medium",
+   "src": [
+    {
+     "book": "RJ",
+     "via": "https://atlasoficeandfireblog.wordpress.com/2020/01/22/a-new-wheel-of-time-world-map/"
+    }
+   ]
+  },
+  {
+   "from": "aiel-waste",
+   "to": "aiel-waste",
+   "miles": 1200,
+   "measure": "width E-W",
+   "stated": true,
+   "confidence": "medium",
+   "src": [
+    {
+     "book": "RJ",
+     "via": "https://atlasoficeandfireblog.wordpress.com/2020/01/22/a-new-wheel-of-time-world-map/",
+     "note": "width"
+    }
+   ]
+  },
+  {
+   "from": "shara",
+   "to": "shara",
+   "miles": 2000,
+   "measure": "width E-W",
+   "stated": true,
+   "confidence": "medium",
+   "src": [
+    {
+     "book": "RJ",
+     "via": "https://atlasoficeandfireblog.wordpress.com/2020/01/22/a-new-wheel-of-time-world-map/"
+    }
+   ]
+  },
+  {
+   "from": "shara",
+   "to": "shara",
+   "miles": 5000,
+   "measure": "length N-S",
+   "stated": true,
+   "confidence": "medium",
+   "src": [
+    {
+     "book": "RJ",
+     "via": "https://atlasoficeandfireblog.wordpress.com/2020/01/22/a-new-wheel-of-time-world-map/"
+    }
+   ]
+  },
+  {
+   "from": "seanchan",
+   "to": "seanchan",
+   "leagues": 4000,
+   "measure": "length N-S",
+   "stated": true,
+   "confidence": "medium",
+   "src": [
+    {
+     "book": "World",
+     "via": "https://library.tarvalon.net/index.php?title=Wheel_of_Time_%28Geography%29"
+    }
+   ]
+  },
+  {
+   "from": "seanchan",
+   "to": "seanchan",
+   "leagues": 1500,
+   "measure": "greatest width E-W",
+   "stated": true,
+   "confidence": "medium",
+   "src": [
+    {
+     "book": "World",
+     "via": "https://library.tarvalon.net/index.php?title=Wheel_of_Time_%28Geography%29"
+    }
+   ]
+  },
+  {
+   "from": "land-of-madmen",
+   "to": "land-of-madmen",
+   "miles": 3000,
+   "measure": "width E-W",
+   "stated": true,
+   "confidence": "medium",
+   "src": [
+    {
+     "book": "RJ",
+     "via": "https://atlasoficeandfireblog.wordpress.com/2020/01/22/a-new-wheel-of-time-world-map/"
+    }
+   ]
+  },
+  {
+   "from": "land-of-madmen",
+   "to": "land-of-madmen",
+   "miles": 2000,
+   "measure": "length N-S",
+   "stated": true,
+   "confidence": "medium",
+   "src": [
+    {
+     "book": "RJ",
+     "via": "https://atlasoficeandfireblog.wordpress.com/2020/01/22/a-new-wheel-of-time-world-map/"
+    }
+   ]
+  },
+  {
+   "from": "westlands",
+   "to": "westlands",
+   "miles": 3000,
+   "measure": "width E-W",
+   "stated": true,
+   "confidence": "medium",
+   "src": [
+    {
+     "book": "World",
+     "via": "https://library.tarvalon.net/index.php?title=Wheel_of_Time_%28Geography%29",
+     "ch": 15
+    }
+   ]
+  },
+  {
+   "from": "westlands",
+   "to": "westlands",
+   "miles": 2000,
+   "measure": "length N-S",
+   "stated": true,
+   "confidence": "medium",
+   "src": [
+    {
+     "book": "World",
+     "via": "https://library.tarvalon.net/index.php?title=Wheel_of_Time_%28Geography%29",
+     "ch": 15
+    }
+   ]
+  },
+  {
+   "from": "tower-of-ghenjei",
+   "to": "whitebridge",
+   "days": 10,
+   "mode": "riverboat",
+   "route": "river",
+   "dir": "S",
+   "stated": true,
+   "confidence": "medium",
+   "src": [
+    {
+     "book": "EotW",
+     "via": "https://library.tarvalon.net/index.php?title=Tower_of_Ghenjei",
+     "ch": 28,
+     "note": "Domon's estimate at his ship's pace"
+    }
+   ]
+  },
+  {
+   "from": "tear-city",
+   "to": "tanchico",
+   "days": 10,
+   "mode": "ship",
+   "route": "sea",
+   "stated": true,
+   "confidence": "medium",
+   "src": [
+    {
+     "book": "TSR",
+     "via": "http://sevenspokes.com/chronology/3rd-ne-v04-tsr.html",
+     "note": "expected, 'or less'; Sea Folk ship; hardcover p. 229-232"
+    }
+   ]
+  },
+  {
+   "from": "imre-stand",
+   "to": "cold-rocks-hold",
+   "days": 12,
+   "mode": "foot",
+   "route": "cross-country",
+   "stated": true,
+   "confidence": "medium",
+   "src": [
+    {
+     "book": "TSR",
+     "via": "http://sevenspokes.com/chronology/3rd-ne-v04-tsr.html",
+     "note": "hardcover p. 547; another reader counts 11 days"
+    }
+   ]
+  },
+  {
+   "from": "rhuidean",
+   "to": "jangai-pass",
+   "days": 15,
+   "mode": "army",
+   "route": "cross-country",
+   "stated": true,
+   "confidence": "medium",
+   "src": [
+    {
+     "book": "TFoH",
+     "via": "http://sevenspokes.com/chronology/3rd-ne-v05-tfoh.html",
+     "note": "'half a month'; hardcover p. 262"
+    }
+   ]
+  },
+  {
+   "from": "jangai-pass",
+   "to": "cairhien-city",
+   "days": 4,
+   "mode": "army",
+   "stated": true,
+   "confidence": "low",
+   "src": [
+    {
+     "book": "TFoH",
+     "via": "http://sevenspokes.com/chronology/3rd-ne-v05-tfoh.html",
+     "note": "chronology's count; hardcover p. 289"
+    }
+   ]
+  },
+  {
+   "from": "lugard",
+   "to": "salidar",
+   "days": 15,
+   "mode": "horse",
+   "stated": true,
+   "confidence": "medium",
+   "src": [
+    {
+     "book": "TFoH",
+     "via": "http://sevenspokes.com/chronology/3rd-ne-v05-tfoh.html",
+     "note": "hardcover p. 312"
+    }
+   ]
+  },
+  {
+   "from": "maerone",
+   "to": "tear-city",
+   "days": 30,
+   "mode": "army",
+   "route": "road",
+   "stated": true,
+   "confidence": "medium",
+   "src": [
+    {
+     "book": "LoC",
+     "via": "http://sevenspokes.com/chronology/3rd-ne-v06-loc.html",
+     "note": "Mat's estimate of 'a month'; hardcover p. 126"
+    }
+   ]
+  },
+  {
+   "from": "salidar",
+   "to": "ebou-dar",
+   "days": 5,
+   "mode": "horse",
+   "route": "road",
+   "stated": true,
+   "confidence": "medium",
+   "src": [
+    {
+     "book": "LoC",
+     "via": "http://sevenspokes.com/chronology/3rd-ne-v06-loc.html",
+     "note": "arrives on day 5; hardcover p. 591-594"
+    }
+   ]
+  },
+  {
+   "from": "harlon-bridge",
+   "to": "cullens-crossing",
+   "days": 9,
+   "stated": true,
+   "confidence": "medium",
+   "src": [
+    {
+     "book": "TPoD",
+     "via": "http://sevenspokes.com/chronology/3rd-ne-v08-tpod.html",
+     "note": "hardcover p. 542-545"
+    }
+   ]
+  },
+  {
+   "from": "cullens-crossing",
+   "to": "caemlyn",
+   "days": 2,
+   "stated": true,
+   "confidence": "medium",
+   "src": [
+    {
+     "book": "TPoD",
+     "via": "http://sevenspokes.com/chronology/3rd-ne-v08-tpod.html",
+     "note": "hardcover p. 545-548"
+    }
+   ]
+  }
+ ],
+ "conflicts": [
+  {
+   "about": "westlands",
+   "claim_a": "East-west distances in the text come out about 17% shorter than the printed-map layout implies",
+   "src_a": [
+    {
+     "book": "unknown",
+     "via": "https://wot.fandom.com/wiki/User_blog:Moridin_2000/Canonical_Map_Distances"
+    }
+   ],
+   "claim_b": "North-south distances match the map layout almost exactly",
+   "src_b": [
+    {
+     "book": "Map",
+     "via": "https://wheeloftimemap.com/locations/"
+    }
+   ],
+   "suggest": "Compress the layout east-west by about 0.83. The fitted positions already do. Medium confidence: it partly rests on helper points placed by this thread."
+  },
+  {
+   "about": "baerlon",
+   "claim_a": "Under 200 miles north of Emond's Field, by way of Taren Ferry",
+   "src_a": [
+    {
+     "book": "EotW",
+     "via": "https://wot.fandom.com/wiki/User_blog:Moridin_2000/Canonical_Map_Distances"
+    }
+   ],
+   "claim_b": "About 510 miles from Emond's Field on the fan map",
+   "src_b": [
+    {
+     "book": "Map",
+     "via": "https://wheeloftimemap.com/locations/baerlon/"
+    }
+   ],
+   "suggest": "Follow the text."
+  },
+  {
+   "about": "shadar-logoth",
+   "claim_a": "Within a few days' ride of Baerlon",
+   "src_a": [
+    {
+     "book": "EotW",
+     "via": "https://atlasoficeandfireblog.wordpress.com/2019/02/07/the-wheel-of-time-atlas-the-eye-of-the-world-part-1/"
+    }
+   ],
+   "claim_b": "About 380 miles from Baerlon on the fan map",
+   "src_b": [
+    {
+     "book": "Map",
+     "via": "https://wheeloftimemap.com/locations/baerlon/"
+    }
+   ],
+   "suggest": "Place it by Baerlon and the Arinelle; the river course should decide."
+  },
+  {
+   "about": "dragonmount",
+   "claim_a": "West of Tar Valon, close enough that its shadow reaches the city",
+   "src_a": [
+    {
+     "book": "unknown",
+     "via": "https://wot.fandom.com/wiki/Dragonmount"
+    }
+   ],
+   "claim_b": "More than 30 miles south-west (atlas); 250 miles south-west (fan map)",
+   "src_b": [
+    {
+     "book": "Map",
+     "via": "https://atlasoficeandfireblog.wordpress.com/2019/01/19/the-wheel-of-time-atlas-tar-valon/"
+    }
+   ],
+   "suggest": "About 30 miles, just south of west. 250 cannot fit the shadow or the camp halfway between."
+  },
+  {
+   "about": "dragonmount",
+   "claim_a": "About ten miles tall",
+   "src_a": [
+    {
+     "book": "unknown",
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Dragonmount"
+    }
+   ],
+   "claim_b": "Never charted past 20,000 feet; tallest in the world",
+   "src_b": [
+    {
+     "book": "unknown",
+     "via": "https://atlasoficeandfireblog.wordpress.com/2019/01/19/the-wheel-of-time-atlas-tar-valon/"
+    }
+   ],
+   "suggest": "Use 30,000 feet. It is a choice: above 20,000 and taller than any Spine peak."
+  },
+  {
+   "about": "tear",
+   "claim_a": "Its northern border is some 800 miles south of Caemlyn",
+   "src_a": [
+    {
+     "book": "LoC",
+     "via": "https://wot.fandom.com/wiki/Randland"
+    }
+   ],
+   "claim_b": "Tear city itself is only about 740 miles further south than Caemlyn in the fitted layout",
+   "src_b": [
+    {
+     "book": "Map",
+     "via": "https://wheeloftimemap.com/locations/"
+    }
+   ],
+   "suggest": "Unresolved. Do not place the border from the 800 figure; keep it north of the city."
+  },
+  {
+   "about": "caemlyn-road",
+   "claim_a": "A thousand miles to Illian",
+   "src_a": [
+    {
+     "book": "unknown",
+     "via": "https://wot.fandom.com/wiki/User_blog:Moridin_2000/Canonical_Map_Distances"
+    }
+   ],
+   "claim_b": "About 1,200 by the layout",
+   "src_b": [
+    {
+     "book": "Map",
+     "via": "https://wot.fandom.com/wiki/User_blog:Moridin_2000/Canonical_Map_Distances"
+    }
+   ],
+   "suggest": "Ignore; it is an idiom."
+  },
+  {
+   "about": "seanchan",
+   "claim_a": "4,000 leagues (16,000 miles) north to south",
+   "src_a": [
+    {
+     "book": "World",
+     "via": "https://library.tarvalon.net/index.php?title=Wheel_of_Time_%28Geography%29"
+    }
+   ],
+   "claim_b": "The world map shows a little over 10,000",
+   "src_b": [
+    {
+     "book": "Map",
+     "via": "https://wot.fandom.com/wiki/Seanchan_(continent)"
+    }
+   ],
+   "suggest": "Use the map, about 10,000 statute miles. Pole to pole is only about 12,450, so 16,000 cannot fit a world the size of ours."
+  },
+  {
+   "about": "aryth-ocean",
+   "claim_a": "About 11,000 miles from Falme to Seanchan",
+   "src_a": [
+    {
+     "book": "RJ",
+     "via": "https://atlasoficeandfireblog.wordpress.com/2020/01/22/a-new-wheel-of-time-world-map/"
+    }
+   ],
+   "claim_b": "About 10,000 miles",
+   "src_b": [
+    {
+     "book": "World",
+     "via": "https://library.tarvalon.net/index.php?title=Wheel_of_Time_%28Geography%29"
+    }
+   ],
+   "suggest": "Use 11,000, from the author's notes."
+  },
+  {
+   "about": "jangai-pass",
+   "claim_a": "Four days to Cairhien",
+   "src_a": [
+    {
+     "book": "TFoH",
+     "via": "http://sevenspokes.com/chronology/3rd-ne-v05-tfoh.html"
+    }
+   ],
+   "claim_b": "About 450 miles in the fitted layout, over 100 miles a day",
+   "src_b": [
+    {
+     "book": "Map",
+     "via": "https://wheeloftimemap.com/locations/"
+    }
+   ],
+   "suggest": "Do not use the four days for scale; the count probably starts well past the pass."
+  }
+ ],
+ "units": {
+  "foot_inches": 10,
+  "pace_feet": 3,
+  "span_feet": 6,
+  "mile_spans": 1000,
+  "mile_feet": 6000,
+  "league_miles": 4,
+  "statute_miles_per_mile": 1.13636,
+  "src": [
+   {
+    "book": "TDR",
+    "via": "https://wot.fandom.com/wiki/The_Dragon_Reborn/Glossary",
+    "ch": "glossary",
+    "note": "units of length"
+   }
+  ]
+ },
+ "scale": {
+  "circumference_miles": 21913,
+  "miles_per_degree": 60.9,
+  "circumference_stated": false,
+  "basis": "Author's notes say the world is the same size as ours: 24,901 statute miles",
+  "equator_miles_south_of_tar_valon": 2900,
+  "equator_err": 600,
+  "equator_stated": false,
+  "layout_factor_ew": 0.83,
+  "layout_factor_ns": 1.01,
+  "src": [
+   {
+    "book": "RJ",
+    "via": "https://atlasoficeandfireblog.wordpress.com/2020/01/22/a-new-wheel-of-time-world-map/"
+   }
+  ]
+ },
+ "miles_per_day": {
+  "foot": 20,
+  "horse": 25,
+  "hard-ride": 50,
+  "wagon": 15,
+  "army": 25,
+  "riverboat": 45,
+  "ship": 120,
+  "flight": null
+ }
+}

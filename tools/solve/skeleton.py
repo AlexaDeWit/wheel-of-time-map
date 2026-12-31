@@ -1,0 +1,541 @@
+#!/usr/bin/env python3
+"""Assemble world/skeleton from the merged research, the solved positions and design.py.
+
+Writes geometry.json (input to the bake), places.json, lines.json, regions.json and
+meta.json. It then checks them, and exits with an error if something is out of place.
+
+  python3 tools/solve/skeleton.py [--dir world/skeleton]
+"""
+import argparse
+import hashlib
+import json
+import math
+import pathlib
+import sys
+
+import numpy as np
+from scipy.spatial import Voronoi
+
+import design as D
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+LAP = 21900
+EQUATOR = -3040
+POLES = (EQUATOR - LAP / 4, EQUATOR + LAP / 4)
+X0, X1 = -LAP / 2 - 6000, LAP / 2 - 6000            # one lap that keeps every continent in one piece
+ROAD_WIDTH = {1: .012, 2: .01, 3: .008, 4: .005, 5: .003}
+
+
+def rnd(key):
+    return np.random.default_rng(int.from_bytes(hashlib.sha256(key.encode()).digest()[:8], "big"))
+
+
+def r1(p, n=2):
+    return [round(float(v), n) for v in p]
+
+
+def inside(p, ring):
+    a = np.asarray(ring, float)
+    b = np.roll(a, -1, 0)
+    up = (a[:, 1] > p[1]) != (b[:, 1] > p[1])
+    a, b = a[up], b[up]
+    return bool(((a[:, 0] + (p[1] - a[:, 1]) * (b[:, 0] - a[:, 0]) / (b[:, 1] - a[:, 1])) > p[0]).sum() % 2) if len(a) else False
+
+
+def to_path(p, path, closed=False):
+    """Distance from p to a polyline."""
+    p = p[:2]
+    a = np.asarray([q[:2] for q in path], float)
+    if len(a) == 1:
+        return math.dist(p, a[0])
+    b = np.roll(a, -1, 0) if closed else a[1:]
+    a = a if closed else a[:-1]
+    e = b - a
+    t = np.clip(((np.asarray(p) - a) * e).sum(1) / np.maximum((e * e).sum(1), 1e-12), 0, 1)
+    return float(np.sqrt(((a + e * t[:, None] - p) ** 2).sum(1)).min())
+
+
+def nearest(p, ring):
+    a = np.asarray(ring, float)
+    e = np.roll(a, -1, 0) - a
+    t = np.clip(((np.asarray(p) - a) * e).sum(1) / np.maximum((e * e).sum(1), 1e-12), 0, 1)
+    c = a + e * t[:, None]
+    return c[((c - p) ** 2).sum(1).argmin()]
+
+
+def crossings(path, ring):
+    """How often a polyline crosses the outline of a ring."""
+    def side(o, a, b):
+        return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+    n = 0
+    for p, q in zip(path, path[1:]):
+        for a, b in zip(ring, ring[1:] + ring[:1]):
+            n += side(p, q, a) * side(p, q, b) < 0 and side(a, b, p) * side(a, b, q) < 0
+    return n
+
+
+def centroid(ring):
+    a = np.asarray(ring, float)
+    b = np.roll(a, -1, 0)
+    c = a[:, 0] * b[:, 1] - b[:, 0] * a[:, 1]
+    s = c.sum()
+    return ((a + b) * c[:, None]).sum(0) / (3 * s) if abs(s) > 1e-9 else a.mean(0)
+
+
+def label(ring):
+    """A point well inside the ring and the angle of its long axis."""
+    a = np.asarray(ring, float)
+    lo, hi = a.min(0), a.max(0)
+    best, at = -1, centroid(ring)
+    for x in np.linspace(lo[0], hi[0], 14):
+        for y in np.linspace(lo[1], hi[1], 14):
+            if inside((x, y), ring):
+                d = to_path((x, y), ring, True)
+                if d > best:
+                    best, at = d, (x, y)
+    _, v = np.linalg.eigh(np.cov((a - a.mean(0)).T))
+    ang = math.degrees(math.atan2(v[1, 1], v[0, 1]))
+    ang = (ang + 90) % 180 - 90
+    return r1(at, 1), round(max(-60, min(60, ang)))
+
+
+class Skeleton:
+    def __init__(self, merged, solved):
+        self.f = {x["id"]: x for x in merged["features"]}
+        self.s = solved["features"]
+        self.pos = {i: list(v["pos"]) for i, v in self.s.items() if self.f[i]["kind"] == "place"}
+        self.moved = set()
+        for i, (p, _) in D.MOVE.items():
+            self.pos[i] = list(map(float, p))
+            self.moved.add(i)
+        self.geometry, self.lines, self.regions, self.places = [], [], [], []
+        self.land, self.rings = [], {}
+        self.build()
+
+    # ---- helpers
+    def at(self, p):
+        """Resolve P(id, dx, dy, *rest) or [x, y, *rest]."""
+        if isinstance(p, str):
+            return list(self.pos[p])
+        if isinstance(p[0], str):
+            x, y = self.pos[p[0]] if p[0] in self.pos else self.s[p[0]]["pos"]
+            return [x + (p[1] if len(p) > 1 else 0), y + (p[2] if len(p) > 2 else 0), *p[3:]]
+        return list(p)
+
+    def path(self, items):
+        return [r1(self.at(p), 3) for p in items]
+
+    def confidence(self, i, drawn=True):
+        """The course is a guess even where the feature itself is well attested."""
+        f = self.f.get(i)
+        c = f["confidence"] if f else "low"
+        return {"high": "medium"}.get(c, c) if drawn else c
+
+    def geo(self, i, kind, **k):
+        src = i if i in self.f else k.get("part_of")
+        o = {"id": i, "kind": kind, "confidence": self.confidence(src), **k}
+        self.geometry.append(o)
+        return o
+
+    # ---- build
+    def build(self):
+        self.build_land()
+        self.ashore()
+        self.build_relief()
+        self.build_water()
+        self.build_areas()
+        self.build_regions()
+        self.spread()
+        self.build_ground()
+        self.build_places()
+        self.build_lines()
+
+    def build_land(self):
+        main = self.path(D.MAINLAND)
+        self.add_land("westlands", main)
+        for i in D.LAND_FROM:
+            self.add_land(i, [r1(p) for p in self.s[i]["points"]])
+        for i, (c, rx, ry, tilt) in D.ISLANDS.items():
+            x, y = self.at(c)
+            g, t = rnd(i), math.radians(tilt)
+            ring = []
+            for k in range(14):
+                a, w = 2 * math.pi * k / 14, 1 + g.uniform(-.2, .2)
+                u, v = rx * w * math.cos(a), ry * w * math.sin(a)
+                ring.append(r1((x + u * math.cos(t) - v * math.sin(t), y + u * math.sin(t) + v * math.cos(t))))
+            base = i.rsplit("-", 1)[0] if i[-1].isdigit() else i
+            self.add_land(i, ring, base if base in self.f else {"finger-rock": "windbiters-finger", "shadow-coast-isle": "shadow-coast"}.get(base, "mountains-of-dhoom"))
+        for i, (lo, hi) in D.ICE.items():
+            ring = [[x, lo] for x in np.linspace(X0, X1, 12)] + [[x, hi] for x in np.linspace(X1, X0, 12)]
+            self.add_land(i, [r1(p) for p in ring])
+
+    def add_land(self, i, ring, part_of=None):
+        self.land.append((i, ring))
+        self.geo(i, "land", ring=ring, **({"part_of": part_of} if part_of else {}))
+
+    def ashore(self):
+        """Ports solved a little out to sea go to the nearest shore."""
+        self.nudged = set()
+        for i, p in self.pos.items():
+            if self.s[i].get("loose") or i in self.moved or self.on_land(p):
+                continue
+            q, _, ring = min(((nearest(p, r), to_path(p, r, True), r) for _, r in self.land), key=lambda t: t[1])
+            if math.dist(p, q) < 2 * self.s[i]["posErr"]:
+                step = (np.asarray(q) - p) / max(math.dist(p, q), 1e-9)
+                self.pos[i] = r1(next((q + step * k for k in (3, 6, 12, 25) if inside(q + step * k, ring)), p))
+                self.nudged.add(i)
+
+    def on_land(self, p):
+        return next((i for i, r in self.land if inside(p, r)), None)
+
+    def build_relief(self):
+        for i, pts in D.RANGES.items():
+            if isinstance(pts[0], tuple) and str(pts[0][0]).startswith("nodes:"):
+                k, *shape = pts[0]
+                path = [r1((*p, *shape)) for p in self.s[k[6:]]["points"]]
+            else:
+                path = [r1(p) for p in pts]
+            f = self.f.get(i)
+            hills = i.endswith("-hills") or (f and f["type"] == "hills")
+            self.geo(i, "range", type="hills" if hills else "mountains", path=path, **({} if f else {"note": D.RANGE_NOTES[i]}))
+        for i, (h, r) in D.PEAKS.items():
+            self.geo(i, "peak", pos=r1(self.pos[i]), elevFt=h, radiusMiles=r)
+        for k, (x, y, h, r) in enumerate(D.VOLCANOES):
+            self.geo(f"mad-lands-volcano-{k + 1}", "peak", pos=[x, y], elevFt=h, radiusMiles=r, part_of="land-of-the-madmen",
+                     note="The land has many active volcanoes. How many and where is a guess.")
+        for i, (h, r) in D.PASSES.items():
+            self.geo(i, "pass", pos=r1(self.pos[i]), elevFt=h, radiusMiles=r)
+        for n, h, e, ring in D.UPLANDS:
+            self.geo(n, "upland", ring=ring, elevFt=h, edgeMiles=e, guess=1)
+        for i, (drop, pts) in D.CLIFFS.items():
+            path = self.path(pts)
+            self.geo(i, "cliff", path=path[::-1] if i in D.CLIFF_FLIP else path, dropFt=drop)
+        mid, half, depth = D.RIFT
+        a = np.asarray(mid, float)
+        t = np.gradient(a, axis=0)
+        n = np.stack([t[:, 1], -t[:, 0]], 1) / np.linalg.norm(t, axis=1)[:, None]     # right of travel, going south: west
+        self.geo("great-rift", "cliff", path=[r1(p) for p in a - n * half], dropFt=depth, side="east rim")
+        self.geo("great-rift", "cliff", path=[r1(p) for p in (a + n * half)[::-1]], dropFt=depth, side="west rim")
+
+    def build_water(self):
+        self.river = {}
+        for i, (into, pts) in D.RIVERS.items():
+            path = self.path(pts)
+            self.river[i] = path
+            part = None if i in self.f else "river-erinin" if "erinin" in i else "fingers-of-dragon"
+            self.geo(i, "river", path=path, **({"into": into} if into else {}), **({"part_of": part} if part else {}))
+        for i, (c, rx, ry, tilt) in D.LAKES.items():
+            self.lake(i, self.at(c), rx, ry, tilt)
+        c, spread, n = D.THOUSAND_LAKES
+        x, y = self.at(c)
+        g = rnd("thousand-lakes")
+        for k in range(n):
+            a, d = k * 2.39996, spread * math.sqrt((k + .5) / n)
+            self.lake(f"thousand-lakes-{k + 1}", (x + 1.5 * d * math.cos(a), y + .6 * d * math.sin(a)), g.uniform(1.5, 4.5), g.uniform(1, 2.2), g.uniform(0, 180), "thousand-lakes")
+
+    def lake(self, i, c, rx, ry, tilt, part_of=None):
+        g, t = rnd(i), math.radians(tilt)
+        ring = []
+        for k in range(10):
+            a, w = 2 * math.pi * k / 10, 1 + g.uniform(-.2, .2)
+            u, v = rx * w * math.cos(a), ry * w * math.sin(a)
+            ring.append(r1((c[0] + u * math.cos(t) - v * math.sin(t), c[1] + u * math.sin(t) + v * math.cos(t)), 3))
+        self.geo(i, "lake", ring=ring, **({"part_of": part_of} if part_of else {}))
+
+    def build_areas(self):
+        pts, owner = [], []
+        for a, (_, seeds) in D.AREAS.items():
+            pts += seeds
+            owner += [a] * len(seeds)
+        for s in D.SEA_SEEDS:
+            pts.append(s)
+            owner.append(D.LAST_AREA[0])
+        self.seeds, self.owner = np.asarray(pts, float), owner
+        far = 60000
+        v = Voronoi(np.vstack([self.seeds, [[far, 0], [-far, 0], [0, far], [0, -far]]]))
+        edges = {}
+        for (a, b), (i, j) in zip(v.ridge_points, v.ridge_vertices):
+            oa, ob = (owner[k] if k < len(owner) else None for k in (a, b))
+            if oa == ob or i < 0 or j < 0:
+                continue
+            for k, o in ((a, oa), (b, ob)):
+                if o:
+                    p, q, c = v.vertices[i], v.vertices[j], v.points[k]
+                    left = (q[0] - p[0]) * (c[1] - p[1]) - (q[1] - p[1]) * (c[0] - p[0]) > 0
+                    edges.setdefault(o, []).append((i, j) if left else (j, i))
+        self.areas = []
+        self.split = {}
+        for a, (name, _) in D.AREAS.items():
+            nxt = {}
+            for i, j in edges[a]:
+                nxt.setdefault(i, []).append(j)
+            rings = []
+            while nxt:
+                start = i = next(iter(nxt))
+                ring = []
+                while True:
+                    ring.append(i)
+                    js = nxt[i]
+                    j = js.pop()
+                    if not js:
+                        del nxt[i]
+                    i = j
+                    if i == start:
+                        break
+                rings.append([r1(v.vertices[k], 1) for k in ring])
+            rings.sort(key=lambda r: -abs(area(r)))
+            self.split[a] = len(rings)
+            self.areas.append({"id": a, "name": name, "ring": rings[0], "level": 0, "maxZoom": 4, "improved": []})
+        self.areas.append({"id": D.LAST_AREA[0], "name": D.LAST_AREA[1], "level": 0, "maxZoom": 4, "improved": [],
+                           "ring": [[X0, POLES[0]], [X1, POLES[0]], [X1, POLES[1]], [X0, POLES[1]]]})
+
+    def area_of(self, p):
+        return next(a["id"] for a in self.areas if inside(p, a["ring"]) or a is self.areas[-1])
+
+    def build_regions(self):
+        for i, f in sorted(self.f.items()):
+            if i in D.LEFT_OUT or f["kind"] not in ("region", "range"):
+                continue
+            rings = []
+            if i in D.REGIONS:
+                rings = [self.path(D.REGIONS[i])]
+            elif f["kind"] == "region":
+                pts = self.s.get(i, {}).get("points")
+                lands = [r for n, r in self.land if n == i or n.rsplit("-", 1)[0] == i]
+                if i in D.LAND_FROM or i in D.ICE or i.startswith("aile-"):
+                    rings = lands
+                elif i == "great-blight":
+                    rings = [next(g[4] for g in D.GROUND if g[0] == "great-blight")]
+                elif i == "thousand-lakes":
+                    rings = [g["ring"] for g in self.geometry if g["id"].startswith("thousand-lakes")]
+                elif i in D.LAKES:
+                    rings = [g["ring"] for g in self.geometry if g["id"] == i]
+                elif pts and len(pts) > 2 and i != "seanchan-dividing-channel":
+                    rings = [[r1(p) for p in pts]]
+            else:
+                rings = [band(self.range_path(i))] if self.range_path(i) else []
+            if rings:
+                at, ang = label(rings[0])
+                if len(rings) > 1 and i.startswith(("aile", "thousand")):
+                    at = r1(np.mean([centroid(r) for r in rings], 0), 1)
+            elif i in D.LABEL_ONLY:
+                at, ang = D.LABEL_ONLY[i], 0
+            elif i == "seanchan-dividing-channel":
+                p = self.s[i]["points"]
+                at, ang = r1(p[len(p) // 2], 1), 60
+            else:
+                raise SystemExit(f"region {i} is neither drawn nor listed in LEFT_OUT")
+            if i in D.LAND_FROM + list(D.ICE):
+                ang = 0
+            self.rings[i] = rings
+            self.regions.append({"id": i, "name": f["name"], "type": f["type"], "importance": f.get("importance", 4), "rings": rings, "labelAt": at, "labelAngleDeg": ang,
+                                 "look": f.get("look") or f.get("terrain") or "", "confidence": self.confidence(i), "src": f["src"]})
+
+    def range_path(self, i):
+        g = next((g for g in self.geometry if g["id"] == i and g["kind"] == "range"), None)
+        return g and g["path"]
+
+    # ---- places known only by their country
+    def spread(self):
+        """Set them down inside it, on land, clear of rivers and of each other. A guess, with an error to match."""
+        self.guess = {}
+        loose = [i for i, v in self.s.items() if v.get("loose") and i in self.pos and i not in self.moved]
+        homes = {}
+        for i in loose:
+            homes.setdefault(self.home(i), []).append(i)
+        taken = [p for i, p in self.pos.items() if i not in loose]
+        for home, ids in sorted(homes.items()):
+            rings = self.rings_for(home)
+            if not rings:
+                raise SystemExit(f"nowhere to spread {ids} in {home}")
+            a = np.vstack([np.asarray(r) for r in rings])
+            lo, hi = a.min(0), a.max(0)
+            size = math.sqrt(sum(abs(area(r)) for r in rings))
+            for i in sorted(ids):
+                g, best, score = rnd(i), None, -1e9
+                kind, name = self.f[i]["type"], home
+                for _ in range(500):
+                    p = lo + g.random(2) * (hi - lo)
+                    if not any(inside(p, r) for r in rings) or not self.on_land(p):
+                        continue
+                    ring = next(r for n, r in self.land if n == self.on_land(p))
+                    if to_path(p, ring, True) < min(6, size / 30):
+                        continue
+                    near = min(math.dist(p, q) for q in taken)
+                    steep = max((h * max(0, 1 - to_path(p, [q[:2] for q in path]) / path[0][3]) for path, h in self.heights()), default=0)
+                    s = min(near, size / 4) / size * 4 + g.random() * .3
+                    if kind not in ("stedding", "pass", "peak", "fortress") and home not in ("spine-of-the-world", "mountains-of-mist"):
+                        s -= 2 * steep
+                    if s > score:
+                        best, score = p, s
+                if best is None:
+                    raise SystemExit(f"no room for {i} in {home}")
+                self.pos[i] = r1(best, 1)
+                self.guess[i] = round(size / 2)
+                taken.append(self.pos[i])
+
+    def heights(self):
+        if not hasattr(self, "_h"):
+            self._h = [(g["path"], 1) for g in self.geometry if g["kind"] == "range" and g["type"] == "mountains"]
+        return self._h
+
+    def home(self, i):
+        f = self.f[i]
+        for r in f.get("rel") or []:
+            if r["how"] == "in" and isinstance(r["to"], str) and r["to"] in self.rings:
+                return r["to"]
+        return f["region"]
+
+    def rings_for(self, i):
+        if i == "seanchan":
+            return self.rings["seanchan-south"]
+        if i in self.rings and self.rings[i]:
+            return self.rings[i]
+        return None
+
+    def build_ground(self):
+        for n, biome, trees, edge, ring in D.GROUND:
+            ring = self.rings[ring][0] if isinstance(ring, str) else ring
+            sourced = n if n in self.f else None
+            self.geo(n, "ground", ring=ring, biome=biome, trees=trees, edgeMiles=edge, **({} if sourced else {"guess": .6}))
+        for i in D.ICE:
+            self.geo(i, "ground", ring=dict(self.land)[i], biome="Ice", trees=0, edgeMiles=30)
+
+    # ---- world.json parts
+    def culture(self, i):
+        f = self.f[i]
+        if f["type"] == "stedding":
+            return "ogier"
+        if i in D.CULTURE_OF:
+            return D.CULTURE_OF[i]
+        r, seen = f.get("region"), set()
+        while r and r not in seen:
+            if r in D.CULTURE:
+                return D.CULTURE[r]
+            seen.add(r)
+            r = self.f.get(r, {}).get("region")
+        return "generic"
+
+    def build_places(self):
+        for i in sorted(self.pos):
+            f, s = self.f[i], self.s[i]
+            if i in D.LEFT_OUT:
+                continue
+            err = self.guess.get(i) or max(s["posErr"], 0 if i in ("tar-valon", "white-tower") else 1)
+            p = {"id": i, "name": f["name"], "aliases": f.get("aliases", []), "type": f["type"], "region": f.get("region"), "pos": r1(self.pos[i]), "posErr": err,
+                 "area": self.area_of(self.pos[i]), "importance": f.get("importance", 5), "status": f.get("status", "unknown"), "culture": self.culture(i),
+                 "look": f.get("look", ""), "terrain": f.get("terrain", ""), "confidence": f["confidence"], "stated": bool(f["stated"]), "src": f["src"], "fills": []}
+            if i in D.LANDMARK:
+                p["landmark"] = D.LANDMARK[i]
+            if i in self.guess:
+                p["fills"].append({"what": "Its exact spot", "why": f"The books only place it in {self.f[self.home(i)]['name']}.", "basis": "guess", "src": []})
+            elif i in self.moved:
+                p["fills"].append({"what": "Its exact spot", "why": D.MOVE[i][1], "basis": "guess", "src": []})
+            self.places.append(p)
+
+    def build_lines(self):
+        for i, f in sorted(self.f.items()):
+            if f["type"] == "road":
+                pts = self.path(D.ROADS[i]) if i in D.ROADS else [r1(self.pos[p]) if isinstance(p, str) else r1(p) for p in f["path"] if not isinstance(p, dict)]
+                w = ROAD_WIDTH[f.get("importance", 4)]
+                self.lines.append({"id": i, "name": f["name"], "type": "road", "importance": f.get("importance", 4), "confidence": self.confidence(i),
+                                   "points": [[*p[:2], 0, w] for p in pts]})
+        for n in ("andor", "cairhien", "saldaea", "kandor", "arafel", "shienar", *[i for i in D.REGIONS if self.f[i]["type"] == "nation"]):
+            ring = self.rings[n][0]
+            self.lines.append({"id": f"border-{n}", "name": f"Border of {self.f[n]['name']}", "type": "border", "importance": 3, "confidence": "low",
+                               "points": [[*p, 0, 0] for p in ring + ring[:1]]})
+        b = self.s["blightborder"]["points"]
+        self.lines.append({"id": "blightborder", "name": self.f["blightborder"]["name"], "type": "border", "importance": 2, "confidence": "medium", "points": [[*r1(p), 0, 0] for p in b]})
+
+    # ---- checks
+    def check(self):
+        bad = []
+        coast = dict(self.land)["westlands"]
+        for p in self.places:
+            land = self.on_land(p["pos"])
+            if not land:
+                bad.append(f"{p['id']} is in the sea at {p['pos']}")
+        for i in ("river-erinin", "river-manetherendrelle", "river-eldar", "river-dhagon", "river-andahar", "river-sharia"):
+            if min(to_path(self.river[i][-1], r, True) for _, r in self.land) > 8:
+                bad.append(f"{i} stops {min(to_path(self.river[i][-1], r, True) for _, r in self.land):.0f} miles short of the coast")
+        for i, path in self.river.items():
+            into = D.RIVERS[i][0]
+            if into and to_path(path[-1][:2], self.river[into]) > .6:
+                bad.append(f"{i} ends {to_path(path[-1][:2], self.river[into]):.1f} miles from {into}")
+            if crossings([p[:2] for p in path], coast) > 1:
+                bad.append(f"{i} runs through the sea")
+            for j, other in self.river.items():
+                if i < j and "west-channel" not in i + j and "fingers" not in i + j:
+                    n = crosses(path, other)
+                    if n > (0 if D.RIVERS[i][0] != j and D.RIVERS[j][0] != i else 1):
+                        bad.append(f"{i} crosses {j}")
+        for i, f in self.f.items():
+            for r in f.get("rel") or []:
+                if r["how"] == "on" and r["to"] in self.river and i in self.pos and to_path(self.pos[i], self.river[r["to"]]) > 3:
+                    bad.append(f"{i} is {to_path(self.pos[i], self.river[r['to']]):.0f} miles from {r['to']}")
+                if r["how"] == "in" and r.get("to") in self.rings and i in self.pos and self.f[r["to"]]["type"] in ("nation", "forest", "swamp") and self.rings[r["to"]]:
+                    d = to_path(self.pos[i], self.rings[r["to"]][0], True)
+                    if not inside(self.pos[i], self.rings[r["to"]][0]) and d > 12:
+                        bad.append(f"{i} is {d:.0f} miles outside {r['to']}")
+        for l in self.lines:
+            if l["type"] == "road" and any(crossings([p[:2] for p in l["points"]], ring) for _, ring in self.land):
+                bad.append(f"{l['id']} runs through the sea")
+        for a, n in self.split.items():
+            if n > 1:
+                bad.append(f"area {a} is in {n} pieces")
+        for i in self.f:
+            if self.f[i]["type"] == "river" and i not in D.RIVERS and i not in D.UNKNOWN_RIVERS:
+                bad.append(f"{i} is not drawn")
+        return bad
+
+    def write(self, out):
+        def put(name, doc):
+            text = json.dumps(doc, ensure_ascii=False, separators=(",", ":"))
+            (out / name).write_text(text.replace('},{"id"', '},\n{"id"') + "\n")
+        put("geometry.json", {"format": 1, "features": self.geometry})
+        put("places.json", self.places)
+        put("lines.json", self.lines)
+        put("regions.json", self.regions)
+        put("meta.json", {"format": 1, "xMin": X0, "xMax": X1, "yMin": POLES[0], "yMax": POLES[1], "equatorY": EQUATOR,
+                          "start": {"pos": [8, -60], "altitudeMiles": 30, "headingDeg": 350, "pitchDeg": -25}, "areas": self.areas, "spots": [],
+                          "leftOut": D.LEFT_OUT, "unknownCourse": D.UNKNOWN_RIVERS})
+
+
+def crosses(a, b):
+    n = 0
+    for p, q in zip(a, a[1:]):
+        for r, s in zip(b, b[1:]):
+            def side(o, u, v):
+                return (u[0] - o[0]) * (v[1] - o[1]) - (u[1] - o[1]) * (v[0] - o[0])
+            n += side(p, q, r) * side(p, q, s) < -1e-6 and side(r, s, p) * side(r, s, q) < -1e-6
+    return n
+
+
+def area(ring):
+    a = np.asarray(ring, float)
+    b = np.roll(a, -1, 0)
+    return float((a[:, 0] * b[:, 1] - b[:, 0] * a[:, 1]).sum() / 2)
+
+
+def band(path):
+    """Outline of a range: its middle line widened to its foothills."""
+    a = np.asarray(path, float)
+    t = np.gradient(a[:, :2], axis=0)
+    n = np.stack([-t[:, 1], t[:, 0]], 1) / np.linalg.norm(t, axis=1)[:, None] * a[:, 3:4]
+    return [r1(p) for p in [*(a[:, :2] + n), *(a[:, :2] - n)[::-1]]]
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--dir", type=pathlib.Path, default=ROOT / "world/skeleton")
+    a = ap.parse_args()
+    s = Skeleton(json.loads((a.dir / "merged.json").read_text()), json.loads((a.dir / "places.solved.json").read_text()))
+    s.write(a.dir)
+    bad = s.check()
+    print(f"{len(s.places)} places, {len(s.lines)} lines, {len(s.regions)} regions, {len(s.geometry)} shapes, {len(s.areas)} areas")
+    print("\n".join(bad) or "No problems found.")
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,26 @@
+{
+  "note": "Book miles (6,000 ft) covered on the ground in a full travelling day, as [low, typical, high]. Winding is ground miles per straight-line mile. This is the only place days become miles.",
+  "miles_per_day": {
+    "foot": [12, 20, 28],
+    "horse": [18, 26, 40],
+    "hard-ride": [35, 48, 70],
+    "wagon": [8, 14, 20],
+    "aiel": [28, 34, 45],
+    "army": [16, 25, 35],
+    "riverboat": [25, 45, 90],
+    "ship": [80, 130, 300],
+    "flight": [150, 250, 400]
+  },
+  "winding": {
+    "road": 1.15,
+    "trail": 1.3,
+    "cross-country": 1.25,
+    "river": 1.45,
+    "sea": 1.15,
+    "straight": 1.0
+  },
+  "default_route": {
+    "foot": "road", "horse": "road", "hard-ride": "road", "wagon": "road",
+    "army": "road", "aiel": "cross-country", "riverboat": "river", "ship": "sea", "flight": "straight"
+  }
+}
