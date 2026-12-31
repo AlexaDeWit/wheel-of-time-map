@@ -38,9 +38,9 @@ export class Bridges {
 
   constructor(private readonly ctx: Ctx, all: Crossing[]) {
     const lap = ctx.world.meta.xMax - ctx.world.meta.xMin;
-    // A bridge with its own model stands within a few miles of its place's mark.
-    const modelled = ctx.world.places.filter((p) => p.landmark?.includes('bridge'));
-    const mine = all.filter((c) => c.span <= WIDEST && !modelled.some(({ pos: [x, y] }) =>
+    // No plain bridge near one with its own model, or where the books have a ferry.
+    const taken = ctx.world.places.filter((p) => p.landmark?.includes('bridge') || /\bferry\b/i.test(`${p.name} ${p.look} ${p.terrain}`));
+    const mine = all.filter((c) => c.span <= WIDEST && !taken.some(({ pos: [x, y] }) =>
       Math.hypot(c.x - x - Math.round((c.x - x) / lap) * lap, c.y - y) < 3));
     for (const c of mine) {
       const n = this.arches(c), at: XY = [c.x - Math.floor((c.x - ctx.world.meta.xMin) / lap) * lap, c.y];
