@@ -5,7 +5,7 @@ import { FEET_PER_MILE, type Ctx, type ServiceLayer, type StylePack, type Terrai
 import { Anchors } from '../../core/anchors';
 import { styledMaterial } from '../../core/shader';
 import {
-  decodeTile, parseTileKey, sampleHeightFt, tileKey, tilePath, tileSize, TILE_STRIDE, type TileData, type TileId,
+  decodeTile, parseTileKey, fetchTile, sampleHeightFt, tileKey, tileSize, tileSource, TILE_STRIDE, type TileData, type TileId,
 } from '../../core/tiles';
 
 const STEP = 4; // samples skipped between vertices
@@ -99,9 +99,8 @@ const terrain: ServiceLayer<Terrain> = {
     const { tiles } = c.world.meta;
     material = makeMaterial(c.style);
     await Promise.all(Object.entries(tiles).map(async ([key, hash]) => {
-      const t = parseTileKey(key), res = await fetch(c.asset(tilePath(t, hash)));
-      if (!res.ok) throw new Error(`Tile ${key}: HTTP ${res.status}`);
-      const d = decodeTile(new Uint8Array(await res.arrayBuffer()));
+      const t = parseTileKey(key), source = tileSource(t, hash);
+      const d = decodeTile(await fetchTile(c.asset(source.path), source));
       loaded.set(key, d);
       const { xMin, xMax } = c.world.meta, s = tileSize(t.z);
       // Anchor on the middle of the part inside the lap, or a tile reaching past the seam lands on the wrong side.
