@@ -1,0 +1,22 @@
+import { describe, expect, it } from 'vitest';
+import { choose, rankOf, reachMiles, readable, spotsAlong } from './choose';
+
+const c = (item: string, x: number, y: number, rank: number, group?: string) => ({ item, x, y, w: 80, h: 16, rank, group });
+const picked = (...a: Parameters<typeof choose<string>>) => choose(...a).map((k) => k.item);
+
+describe('names on the map', () => {
+  it('drops the less important of two that overlap', () => expect(picked([c('town', 10, 0, 3), c('city', 0, 0, 1), c('far', 300, 0, 4)], 9)).toEqual(['city', 'far']));
+  it('names a river once', () => expect(picked([c('a', 0, 0, 2, 'erinin'), c('b', 300, 0, 1, 'erinin')], 9)).toEqual(['b']));
+  it('keeps to the limit', () => expect(picked([c('a', 0, 0, 1), c('b', 300, 0, 2)], 1)).toEqual(['a']));
+  it('shows small places only from close by', () => {
+    expect(reachMiles(5, 1800)).toBeLessThan(100);
+    expect(reachMiles(1, 1800)).toBeGreaterThan(5000);
+  });
+  it('lets a village underneath beat a distant town', () => expect(rankOf(4, 3, 2)).toBeLessThan(rankOf(3, 100, 2)));
+  it('never turns text upside down', () => expect([readable(170), readable(-100), readable(45), readable(270)]).toEqual([-10, 80, 45, 90]));
+  it('spreads river names clear of the ends', () => {
+    const pts = Array.from({ length: 101 }, (_, i) => [i * 2, 0]);
+    expect(spotsAlong(pts, 100)).toEqual([25, 75]);
+    expect(spotsAlong([[0, 0], [1, 0]], 100)).toHaveLength(1);
+  });
+});

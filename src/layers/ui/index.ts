@@ -1,34 +1,198 @@
-// STUB, owned by the Names piece. A bare card for the selected place.
-import type { Ctx, Layer } from '../../contracts';
+// Search along the top, the card for whatever is picked, and "what's new since your last visit".
+import type { Ctx, Layer, Region } from '../../contracts';
+import { drawCard } from './card';
+import { h } from './dom';
+import { featuresOf, inRing, subtitle, type Feature } from './feature';
+import { find, indexOf, type Entry } from './find';
+import { goTo, goToTarget } from './goto';
+import { compareWith, lastSeen, markSeen, names, newsOf, type News } from './news';
+import { onOpenOther, openFeature } from './open';
 import './ui.css';
 
 let ctx: Ctx;
+let index: Entry[] = [];
+let features: Feature[] = [];
+let news: News[] = [];
+let since = 0;
+let results: Feature[] = [];
+let active = -1;
 let stop = () => {};
-const card = document.createElement('section');
-card.className = 'place-card';
-card.hidden = true;
+let untilWhere = 0;
+let firstVisit = false;
+let over: Region[] = [];
+
+const root = h('div', { class: 'map-ui' });
+const input = h('input', {
+  type: 'text', inputmode: 'search', enterkeyhint: 'go', placeholder: 'Search for a place', 'aria-label': 'Search for a place', autocomplete: 'off',
+  autocorrect: 'off', spellcheck: 'false', role: 'combobox', 'aria-expanded': 'false', 'aria-controls': 'map-results', 'aria-autocomplete': 'list',
+});
+const clear = h('button', { class: 'icon', 'aria-label': 'Close search', hidden: true, onclick: () => endSearch() }, '\u2715');
+const newsButton = h('button', { class: 'news-button', onclick: () => openNews() }, 'What\u2019s new');
+const list = h('ul', { id: 'map-results', role: 'listbox', 'aria-label': 'Places', hidden: true });
+const where = h('p', { class: 'where' });
+const note = h('div', { class: 'note', hidden: true, role: 'status' });
+const card = h('section', { class: 'place-card', 'aria-label': 'About this place', hidden: true });
+const panel = h('section', { class: 'news-panel', role: 'dialog', 'aria-label': 'What\u2019s new', hidden: true });
+
+function closeCard() { ctx.bus.emit('select', { placeId: null }); }
+function showCard(f: Feature | null) {
+  card.hidden = !f;
+  root.classList.toggle('has-card', !!f);
+  if (!f) { card.replaceChildren(); return; }
+  card.replaceChildren(...drawCard(ctx, f, closeCard));
+  card.scrollTop = 0;
+}
+
+// ---------- Search
+function visit(f: Feature) {
+  endSearch();
+  openFeature(ctx, f);
+  void goTo(ctx, f);
+}
+function drawResults() {
+  const asked = input.value.trim();
+  const matches = asked ? find(index, asked) : features.filter((f) => f.kind === 'place' && f.data.importance === 1).slice(0, 12).map((feature) => ({ feature, alias: undefined }));
+  results = matches.map((m) => m.feature);
+  active = asked && results.length ? 0 : -1;
+  list.replaceChildren(
+    ...(asked ? [] : [h('li', { class: 'quiet', role: 'presentation' }, 'Places to start with')]),
+    ...matches.map(({ feature, alias }, i) => h('li', {
+      id: `map-result-${i}`, role: 'option', 'aria-selected': String(i === active), onclick: () => visit(feature),
+    }, h('span', {}, feature.data.name), h('span', { class: 'quiet' }, [alias && `also ${alias}`, subtitle(feature, ctx.world)].filter(Boolean).join(' \u00b7 ')))),
+    ...(asked && !results.length ? [h('li', { class: 'quiet', role: 'presentation' }, 'Nothing by that name. Try fewer letters.')] : []),
+  );
+  list.scrollTop = 0;
+  mark();
+}
+function mark() {
+  [...list.querySelectorAll('[role=option]')].forEach((li, i) => {
+    li.setAttribute('aria-selected', String(i === active));
+    if (i === active) li.scrollIntoView({ block: 'nearest' });
+  });
+  if (active < 0) input.removeAttribute('aria-activedescendant'); else input.setAttribute('aria-activedescendant', `map-result-${active}`);
+}
+function startSearch() {
+  closeNews();
+  ctx.flight.enabled = false;
+  root.classList.add('searching');
+  list.hidden = clear.hidden = false;
+  input.setAttribute('aria-expanded', 'true');
+  drawResults();
+}
+function endSearch() {
+  if (list.hidden) return;
+  list.hidden = clear.hidden = true;
+  root.classList.remove('searching');
+  input.setAttribute('aria-expanded', 'false');
+  input.value = '';
+  input.blur();
+  ctx.flight.enabled = true;
+}
+input.addEventListener('focus', () => { if (list.hidden) startSearch(); });
+input.addEventListener('input', () => { if (list.hidden) startSearch(); else drawResults(); });
+input.addEventListener('keydown', (e) => {
+  e.stopPropagation(); // typing never flies the map
+  if (e.key === 'Escape') endSearch();
+  else if (e.key === 'Enter') { if (results[Math.max(0, active)]) visit(results[Math.max(0, active)]); }
+  else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault();
+    if (results.length) active = (active + (e.key === 'ArrowDown' ? 1 : active < 0 ? 0 : -1) + results.length) % results.length;
+    mark();
+  }
+});
+
+// ---------- What's new
+function newsItem(n: News) {
+  const [first] = n.targets, one = n.targets.length === 1;
+  const text = [h('strong', {}, names(n.targets)), h('span', {}, n.note)];
+  return h('li', {}, one ? h('button', { onclick: () => {
+    closeNews();
+    const f = first.placeId ? features.find((x) => x.data.id === first.placeId && x.kind === 'place') : undefined;
+    if (f) visit(f); else void goToTarget(ctx, first);
+  } }, ...text) : h('div', {}, ...text));
+}
+function openNews() {
+  endSearch();
+  // On a first visit nothing is "since", so the latest work leads.
+  const line = firstVisit ? (news[0]?.release ?? 0) - 1 : since;
+  const fresh = news.filter((n) => n.release > line), older = news.filter((n) => n.release <= line);
+  panel.replaceChildren(
+    h('header', {}, h('h2', { tabindex: '-1' }, fresh.length && !firstVisit ? 'New since your last visit' : 'What\u2019s new'), h('button', { class: 'icon', 'aria-label': 'Close', onclick: () => closeNews() }, '\u2715')),
+    h('div', { class: 'body' },
+      fresh.length > 0 ? h('ul', {}, ...fresh.map(newsItem)) : h('p', {}, firstVisit ? 'This is the first version of the map.' : 'Nothing has changed since your last visit.'),
+      older.length > 0 && h('details', {}, h('summary', {}, 'Earlier work'), h('ul', {}, ...older.map(newsItem))),
+      h('h3', {}, 'How to read the map'),
+      h('p', {}, 'A filled dot marks a place whose position is fairly sure. A ring marks one we could only place roughly.'),
+      h('p', {}, 'Each place card keeps four things apart: what the books say, what we inferred from them, what we imagined from real history, and what we only guessed.')),
+  );
+  panel.hidden = false;
+  root.classList.add('reading');
+  ctx.flight.enabled = false;
+  seen();
+  panel.querySelector('h2')!.focus();
+}
+function closeNews() {
+  if (panel.hidden) return;
+  panel.hidden = true;
+  root.classList.remove('reading');
+  ctx.flight.enabled = true;
+}
+/** The news stays marked as new until it has been opened or waved away. */
+function seen() {
+  markSeen(ctx.world.meta.release);
+  note.hidden = true;
+  newsButton.classList.remove('fresh');
+}
+function announce() {
+  const kept = lastSeen(), { release } = ctx.world.meta;
+  firstVisit = kept === null;
+  since = compareWith(kept, release);
+  if (kept === null || kept > release) markSeen(release);
+  const n = new Set(news.filter((x) => x.release > since).flatMap((x) => x.targets.map((t) => t.name))).size;
+  if (!n) return;
+  newsButton.classList.add('fresh');
+  note.replaceChildren(
+    h('button', { onclick: () => openNews() }, n === 1 ? '1 place has improved since your last visit' : `${n} places have improved since your last visit`),
+    h('button', { class: 'icon', 'aria-label': 'Dismiss', onclick: () => seen() }, '\u2715'));
+  note.hidden = false;
+}
+
+const onEscape = (e: KeyboardEvent) => {
+  if (e.key !== 'Escape') return;
+  if (!panel.hidden) closeNews(); else if (!card.hidden) closeCard();
+};
 
 const ui: Layer = {
   name: 'ui',
   init(c) {
     ctx = c;
-    const title = document.createElement('h2'), text = document.createElement('p'), go = document.createElement('button'), close = document.createElement('button');
-    go.textContent = 'Fly there';
-    close.textContent = 'Close';
-    close.onclick = () => ctx.bus.emit('select', { placeId: null });
-    card.append(title, text, go, close);
-    ctx.ui.append(card);
-    stop = ctx.bus.on('select', ({ placeId }) => {
-      const place = ctx.world.places.find((p) => p.id === placeId);
-      card.hidden = !place;
-      if (!place) return;
-      title.textContent = place.name;
-      text.textContent = place.look;
-      go.onclick = () => ctx.flight.flyTo(place.pos, { altitudeMiles: 8 });
-    });
+    features = featuresOf(c.world);
+    index = indexOf(features);
+    news = newsOf(c.world);
+    over = c.world.regions.filter((r) => r.rings.length && r.type !== 'continent')
+      .sort((a, b) => size(a.rings) - size(b.rings)); // the smallest one that holds the camera names the spot best
+    root.replaceChildren(h('div', { class: 'top' }, h('div', { class: 'bar' }, h('div', { class: 'search' }, input, clear), newsButton), list, where, note), card, panel);
+    ctx.ui.append(root);
+    const offs = [ctx.bus.on('select', ({ placeId }) => showCard(features.find((f) => f.kind === 'place' && f.data.id === placeId) ?? null))];
+    onOpenOther(showCard);
+    addEventListener('keydown', onEscape);
+    stop = () => { for (const o of offs) o(); onOpenOther(null); removeEventListener('keydown', onEscape); };
+    announce();
   },
-  update() {},
+  update({ dt }) {
+    if ((untilWhere -= dt) > 0) return;
+    untilWhere = 0.5;
+    const [x, y] = ctx.flight.pos, lap = ctx.world.meta.xMax - ctx.world.meta.xMin;
+    const here = over.find((r) => r.rings.some((ring) => inRing(x, y, ring, lap)));
+    const text = here && ctx.flight.altitudeMiles < 600 ? `Over ${here.name.replace(/^The /, 'the ')}` : '';
+    if (where.textContent !== text) where.textContent = text;
+  },
   restyle() {},
-  dispose() { stop(); card.replaceChildren(); card.remove(); },
+  dispose() { stop(); root.remove(); },
 };
+/** Size of the box round a region, to tell a wood from the nation it stands in. */
+function size(rings: Region['rings']) {
+  const all = rings.flat(), xs = all.map((p) => p[0]), ys = all.map((p) => p[1]);
+  return (Math.max(...xs) - Math.min(...xs)) * (Math.max(...ys) - Math.min(...ys));
+}
 export default ui;
