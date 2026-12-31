@@ -19,7 +19,8 @@ interface TownState {
   draft: Generator<void, void> | null;
   batches: Batch[] | null; houses: number; others: number; fields: number;
   /** Has the ground here arrived, does the town need laying out, does it need seating again? */
-  known: boolean; stale: boolean; unseated: boolean; seated: number; part: number; ready: boolean; inView: boolean; wetness: number;
+  known: boolean; stale: boolean; unseated: boolean; seated: number; part: number; ready: boolean; inView: boolean; /** Share of the ground that is water: when it was laid out, and now. */
+  wetness: number; wet: number;
   /** The ground that has changed since the town was last seated, for each of STOPS. `job` is being worked on. */
   box: Box[]; job: Box[];
   grown: number; px: number; show: Show | null;
@@ -101,7 +102,7 @@ function seat(t: TownState, until: number): boolean {
         if (bx < x0 || bx > x1 || by < y0 || by > y1) continue;
         near ||= k === 0;
         p[0] = t.pos[0] + dx * STOPS[k]; p[1] = t.pos[1] + dy * STOPS[k];
-        b.elev[i * 4 + k] = !drowned && (k > 0 || (use === Use.House && t.wetness > 0)) && isWet(terrain, p) ? WET : height(); // docks stand in the water
+        b.elev[i * 4 + k] = !drowned && (k > 0 || (use === Use.House && t.wet > 0)) && isWet(terrain, p) ? WET : height(); // docks stand in the water
       }
       if (!lean || !near) continue;
       // Tilt by the slope across the part's own length and depth.
@@ -173,22 +174,23 @@ const settlements: Layer = {
       }
       towns.push({
         place, slot: towns.length, R, reach: R * 1.6, pos: place.pos, elevFt: place.elevFt, clear, fixed: !!mine, draft: null, batches: null, houses: 0, others: 0, fields: 0,
-        known: false, stale: true, unseated: true, seated: 0, part: 0, ready: false, inView: false, wetness: 0, box: every(ALL), job: every(ALL), grown: 0, px: 0, show: null,
+        known: false, stale: true, unseated: true, seated: 0, part: 0, ready: false, inView: false, wetness: 0, wet: 0, box: every(ALL), job: every(ALL), grown: 0, px: 0, show: null,
       });
     }
     pool = new Pool(c.scene, c.style, towns.length);
     stop = c.terrain.onRefine((x0, y0, x1, y1) => {
       for (const t of towns) {
-        const m = Math.max(t.R * 3, t.reach + t.R * 4) / FEET_PER_MILE, mid = (x0 + x1) / 2, x = mid + (t.place.pos[0] - mid) - Math.round((t.place.pos[0] - mid) / lap) * lap;
-        if (x < x0 - m || x > x1 + m || t.place.pos[1] < y0 - m || t.place.pos[1] > y1 + m) continue;
-        t.known = true;
-        t.unseated = true;
-        const py = t.place.pos[1], pad = 0.02;
-        // Seen from high up, a town spreads over miles, and a small patch of finer ground no longer shows.
+        const mid = (x0 + x1) / 2, x = mid + (t.place.pos[0] - mid) - Math.round((t.place.pos[0] - mid) / lap) * lap, y = t.place.pos[1], pad = 0.12;
         STOPS.forEach((stop, k) => {
+          // A town can stand up to four times its radius from its place. Seen from high up it spreads over
+          // miles, and there a small patch of finer ground no longer shows.
+          const m = (t.reach * stop + t.R * 4) / FEET_PER_MILE;
+          if (x < x0 - m || x > x1 + m || y < y0 - m || y > y1 + m) return;
+          t.known ||= k === 0;
           if (k > 0 && x1 - x0 < (t.R * stop) / FEET_PER_MILE) return;
           const b = t.box[k];
-          t.box[k] = [Math.min(b[0], x0 - x - pad), Math.min(b[1], y0 - py - pad), Math.max(b[2], x1 - x + pad), Math.max(b[3], y1 - py + pad)];
+          t.box[k] = [Math.min(b[0], x0 - x - pad), Math.min(b[1], y0 - y - pad), Math.max(b[2], x1 - x + pad), Math.max(b[3], y1 - y + pad)];
+          t.unseated = true;
         });
       }
     });
@@ -213,13 +215,16 @@ const settlements: Layer = {
     const until = performance.now() + Math.max(SLICE_MS[quality.tier], f.dt * 200);
     let changed = false;
     while (next && performance.now() < until) {
-      if (!next.stale && !next.seated && !next.part && Math.abs(wetness(next) - next.wetness) > 0.2) next.stale = true; // the coast has sharpened
       if (next.stale) {
         next.draft ??= layOut(next);
         let done = false;
         while (!done && performance.now() < until) done = next.draft.next().done!;
         if (!done) break;
         next.draft = null;
+      }
+      if (!next.seated && !next.part) { // a new round: the coast may have sharpened, also while the plan was drawn up
+        next.wet = wetness(next);
+        if (Math.abs(next.wet - next.wetness) > 0.2) { next.stale = true; continue; }
       }
       if (!seat(next, until)) break;
       changed = true;
