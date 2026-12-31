@@ -1,49 +1,30 @@
-// STUB, owned by the Water and roads piece. A flat sea and thin river lines. No lakes, no width, no waves.
-import { Color, Mesh, PlaneGeometry, ShaderMaterial } from 'three';
-import { Biome, type Ctx, type Layer, type StylePack } from '../../contracts';
-import { drapedLines } from '../../core/draped';
-import { styledMaterial } from '../../core/shader';
+// Seas, lakes and rivers. What styleWater() is given: s.shore in miles, 0 at the shore and negative
+// outwards; `flow` is 0 on still water, and 1 plus the miles downstream from the source on a river.
+import { Color } from 'three';
+import { Biome, type Layer, type StylePack } from '../../contracts';
+import { Lakes } from './lakes';
+import { Ribbons } from './ribbons';
+import { Sea } from './sea';
 
-let ctx: Ctx;
-let rivers: ReturnType<typeof drapedLines>;
-const sea = new Mesh<PlaneGeometry, ShaderMaterial>(new PlaneGeometry(1, 1).rotateX(-Math.PI / 2));
-
-const seaMaterial = (style: StylePack) => styledMaterial({
-  style, chunks: ['water'], uniforms: { uSea: { value: new Color(style.biomeColor[Biome.Ocean]) } },
-  vertex: 'varying vec3 vScene; void main() { vec4 p = modelMatrix * vec4(position, 1.0); vScene = p.xyz; gl_Position = projectionMatrix * viewMatrix * p; }',
-  fragment: {
-    head: 'varying vec3 vScene; uniform vec3 uSea;',
-    main: /* glsl */ `
-      vec3 toEye = vScene - cameraPosition;
-      Surface s;
-      s.world = worldAt(vScene); s.normal = vec3(0.0, 1.0, 0.0); s.elevFt = 0.0; s.slope = 0.0;
-      s.shore = -8.0; s.trees = 0.0; s.guess = 0.0; s.viewMiles = length(toEye);
-      s.biomeA = ${Biome.Ocean}; s.biomeB = ${Biome.Ocean}; s.biomeMix = 0.0; s.baseColor = uSea;
-      vec4 c = styleWater(s, 3000.0, 0.0);
-      gl_FragColor = vec4(styleHaze(c.rgb, s.viewMiles, normalize(toEye)), c.a);`,
-  },
+const riverLook = (style: StylePack) => ({
+  chunk: 'water' as const,
+  uniforms: { uRiver: { value: new Color(style.biomeColor[Biome.Lake]) } },
+  minPixels: [0, 2.6, 2, 1.5, 1.2, 1],
+  head: 'uniform vec3 uRiver;',
+  shade: /* glsl */ `
+    s.normal = vec3(0.0, 1.0, 0.0);
+    s.biomeA = ${Biome.Lake}; s.biomeB = ${Biome.Lake}; s.baseColor = uRiver;
+    c = styleWater(s, clamp(vHalf * 60.0, 2.0, 60.0) * clamp(-s.shore / vHalf * 2.0, 0.0, 1.0), 1.0 + vAlong);
+    alpha *= smoothstep(0.0, 1.0, vLeft / max(vHalf * 2.0, 0.001)); // melts into the water it joins
+    alpha *= smoothstep(0.0, 1.0, vAlong / max(vHalf * 6.0, 0.05));`,
 });
 
+let parts: { update(f: Parameters<Layer['update']>[0]): void; restyle(s: StylePack): void; dispose(): void }[] = [];
 const water: Layer = {
   name: 'water',
-  init(c) {
-    ctx = c;
-    sea.material = seaMaterial(c.style);
-    sea.frustumCulled = false;
-    c.scene.add(sea);
-    rivers = drapedLines(c, ['river'], c.style.biomeColor[Biome.Lake]);
-  },
-  update() {
-    const { position: p, far } = ctx.camera as Ctx['camera'] & { far: number };
-    sea.position.set(p.x, 0, p.z);
-    sea.scale.setScalar(far * 2);
-    rivers.update();
-  },
-  restyle(style) {
-    sea.material.dispose();
-    sea.material = seaMaterial(style);
-    rivers.color(style.biomeColor[Biome.Lake]);
-  },
-  dispose() { sea.removeFromParent(); sea.geometry.dispose(); sea.material.dispose(); rivers.dispose(); },
+  init(ctx) { parts = [new Sea(ctx), new Lakes(ctx), new Ribbons(ctx, ['river'], riverLook, 2)]; },
+  update(f) { for (const p of parts) p.update(f); },
+  restyle(style) { for (const p of parts) p.restyle(style); },
+  dispose() { for (const p of parts) p.dispose(); parts = []; },
 };
 export default water;
