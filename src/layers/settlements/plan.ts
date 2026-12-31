@@ -6,6 +6,7 @@
 // the streets with their ends to them, and the space behind fills last. Fields lie in blocks of long
 // strips, close to the houses, as in open-field villages.
 import type { Place } from '../../contracts';
+import { emondsField } from './emonds-field';
 import { absent, CROPS, cultureOf, kits, own, PAVING, WATER, type Kit, type Look, type Mark, type Mat } from './kits';
 import { hashText, seeded, type Rng } from './random';
 import type { Shape } from './shapes';
@@ -46,6 +47,10 @@ const RADIUS: Record<string, number[]> = { // by importance 1 to 5
 export const isTown = (p: Place) => SETTLED.has(p.type) && !absent.has(p.id);
 export const radiusFt = (p: Place): number => own[p.id]?.radius ?? RADIUS[p.type]?.[p.importance - 1] ?? 500;
 
+/** Places drawn by hand from what the books say of them. They stay exactly where they are put. */
+const drawn: Record<string, (b: Builder, kit: Kit) => Generator<void, void>> = { 'emonds-field': emondsField };
+export const isDrawn = (p: Place) => p.id in drawn;
+
 /** Marks which ground is taken, on a fine grid. */
 class Ground {
   private readonly n: number;
@@ -69,13 +74,15 @@ class Ground {
   take(x: number, z: number, w: number, d: number, turn: number) { this.each(x, z, w, d, turn, (i) => { this.used[i] = 1; return true; }); }
 }
 
-type P2 = [number, number];
+export type P2 = [number, number];
 interface Street { pts: P2[]; width: number; canal: boolean }
 
-class Builder {
+export class Builder {
   readonly parts: Part[] = [];
   readonly ground: Ground;
   constructor(readonly rng: Rng, readonly set: Setting, reach: number) { this.ground = new Ground(reach, Math.max(7, reach / 520)); }
+  /** The same builder on other ground. */
+  on(set: Setting): Builder { return Object.assign(Object.create(Builder.prototype) as Builder, this, { set }); }
   pick<T>(m: readonly T[]): T { return m[Math.min(m.length - 1, Math.floor(this.rng() * m.length))]; }
   between(a: number, b: number) { return a + (b - a) * this.rng(); }
   add(shape: Shape, mat: Mat, use: Use, x: number, z: number, turn: number, w: number, h: number, d: number, up = 0, shade = this.between(0.88, 1.1)) {
@@ -84,7 +91,7 @@ class Builder {
 }
 
 /** Walks a polyline in even steps, giving the point and the heading. */
-function* walk(pts: P2[], step: () => number): Generator<[x: number, z: number, turn: number]> {
+export function* walk(pts: P2[], step: () => number): Generator<[x: number, z: number, turn: number]> {
   let left = step() / 2;
   for (let i = 1; i < pts.length; i++) {
     const [ax, az] = pts[i - 1], [bx, bz] = pts[i], len = Math.hypot(bx - ax, bz - az), turn = Math.atan2(bz - az, bx - ax);
@@ -284,7 +291,7 @@ function addMark(b: Builder, mark: Mark, kit: Kit, R: number, heart: number, slo
   }
 }
 
-function* fields(b: Builder, kit: Kit, R: number, edge: (a: number) => number, roads: number[], square: boolean): Generator<void, void> {
+export function* fields(b: Builder, kit: Kit, R: number, edge: (a: number) => number, roads: number[], square: boolean): Generator<void, void> {
   const f = kit.fields;
   if (f.shape === 'none') return;
   const from = b.parts.length, outer = R + Math.min(R * (f.reach - 1), 9000), fw = f.shape === 'plots' ? 300 : R > 2500 ? 1150 : 560, fd = f.shape === 'squares' ? fw : fw * 0.5, block = fw * (f.shape === 'squares' ? 1.05 : 1.07);
@@ -374,8 +381,9 @@ export function planTown(place: Place, set: Setting): Town {
 export function* planSteps(place: Place, set: Setting): Generator<void, Town> {
   const mine = own[place.id] ?? {}, base: Kit = kits[cultureOf(place)], kit: Kit = { ...base, ...mine.kit };
   const R = radiusFt(place), rng = seeded(hashText(place.id)), ruined = place.type === 'ruin' || place.status === 'ruined' || place.status === 'destroyed';
-  const b = new Builder(rng, set, R * 1.45), done = (): Town => ({ radius: R, parts: mixed(b.parts, rng) });
+  const b = new Builder(rng, set, R * (isDrawn(place) ? 2.2 : 1.45)), done = (): Town => ({ radius: R, parts: mixed(b.parts, rng) });
 
+  if (isDrawn(place)) { yield* drawn[place.id](b, kit); return done(); }
   if (kit.layout === 'stedding') { stedding(b, kit, R, place.status !== 'abandoned' && !ruined); return done(); }
   if (kit.layout === 'hold' && !ruined) { hold(b, kit, R); return done(); }
   if (place.type === 'inn') {

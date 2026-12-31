@@ -3,7 +3,7 @@
 import { Frustum, Matrix4, Sphere, Vector3 } from 'three';
 import { FEET_PER_MILE, type Ctx, type Landmark, type Layer, type Place, type XY } from '../../contracts';
 import { setFootprint } from './footprint';
-import { isTown, planSteps, radiusFt, Use } from './plan';
+import { isDrawn, isTown, planSteps, radiusFt, Use } from './plan';
 import { batches, colour, LEANS, Pool, STOPS, WET, type Batch, type Show } from './pool';
 import { isWet, survey, type Clear } from './site';
 
@@ -173,7 +173,7 @@ const settlements: Layer = {
         if (Math.hypot(x, z) < R * 2 + size) clear.push({ x, z, r: size / 2 + 40 });
       }
       towns.push({
-        place, slot: towns.length, R, reach: R * 1.6, pos: place.pos, elevFt: place.elevFt, clear, fixed: !!mine, draft: null, batches: null, houses: 0, others: 0, fields: 0,
+        place, slot: towns.length, R, reach: R * 1.6, pos: place.pos, elevFt: place.elevFt, clear, fixed: !!mine || isDrawn(place), draft: null, batches: null, houses: 0, others: 0, fields: 0,
         known: false, stale: true, unseated: true, seated: 0, part: 0, ready: false, inView: false, wetness: 0, wet: 0, box: every(ALL), job: every(ALL), grown: 0, px: 0, show: null,
       });
     }

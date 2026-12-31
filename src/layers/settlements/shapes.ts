@@ -31,6 +31,14 @@ class Sheet {
     }
     return this;
   }
+  /** A beam of square section from a to b. */
+  beam(a: V, b: V, thick: number, wide = thick) {
+    const [ax, ay, az] = a, [bx, by, bz] = b, t = thick / 2, w = wide / 2;
+    const at = (x: number, y: number, z: number): V[] => [[x, y - t, z + w], [x, y + t, z + w], [x, y + t, z - w], [x, y - t, z - w]];
+    const p = at(ax, ay, az), q = at(bx, by, bz);
+    for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; this.quad(p[i], q[i], q[j], p[j]); }
+    return this.quad(p[3], p[2], p[1], p[0]).quad(q[0], q[1], q[2], q[3]);
+  }
   build(): BufferGeometry {
     const g = new BufferGeometry().setAttribute('position', new BufferAttribute(new Float32Array(this.pos), 3));
     // Two coordinates across each part, for packs that lay a texture or a weave on it.
@@ -84,6 +92,48 @@ const build = {
       s.quad([-0.5, 1, b], [0.5, 1, b], [0.5, 0.5, a], [-0.5, 0.5, a]);
       s.quad([-0.5, 0.5, c], [0.5, 0.5, c], [0.5, 1, b], [-0.5, 1, b]);
     }
+    return s;
+  },
+  /** A plank bridge along x with railings. Its deck humps a little and its ends rest on the banks. */
+  bridge: () => {
+    const s = new Sheet(), n = 4, deck = (x: number) => 0.52 * (1 - (2 * x) ** 2) + 0.08;
+    for (let i = 0; i < n; i++) {
+      const a = -0.5 + i / n, b = a + 1 / n, m = (a + b) / 2;
+      s.beam([a, deck(a), 0], [b, deck(b), 0], 0.14, 1);
+      for (const z of [-0.47, 0.47]) s.beam([a, deck(a) + 0.4, z], [b, deck(b) + 0.4, z], 0.07, 0.06).box(m - 0.012, z - 0.03, m + 0.012, z + 0.03, deck(m), deck(m) + 0.42);
+    }
+    for (const x of [-0.24, 0.24]) s.box(x - 0.03, -0.4, x + 0.03, 0.4, FOOT, deck(x));
+    return s;
+  },
+  /** Leaves of a willow, hanging close to the ground. */
+  willow: () => new Sheet().lathe([[0.4, 0], [0.5, 0.16], [0.5, 0.46], [0.4, 0.74], [0.2, 0.94], [0, 1]], 9, 0.14),
+  /** Logs laid crosswise, layer on layer, for a bonfire. */
+  logs: () => {
+    const s = new Sheet(), layers = 7;
+    for (let k = 0; k < layers; k++) {
+      const half = 0.5 - k * 0.045, y = (k + 0.5) / layers;
+      for (const o of [-0.8, -0.27, 0.27, 0.8]) {
+        const v = o * half;
+        if (k % 2) s.beam([-half, y, v], [half, y, v], 0.92 / layers, 0.13); else s.box(v - 0.065, -half, v + 0.065, half, y - 0.46 / layers, y + 0.46 / layers);
+      }
+    }
+    return s;
+  },
+  /** A mill's wheel, standing in the plane of x, one unit across, with its foot at 0. */
+  wheel: () => {
+    const s = new Sheet(), n = 12, at = (i: number, r: number, z: number): V => { const a = (i / n) * 2 * Math.PI; return [r * Math.cos(a), 0.5 + r * Math.sin(a), z]; };
+    for (let i = 0; i < n; i++) {
+      for (const z of [-0.42, 0.42]) s.quad(at(i, 0.36, z), at(i, 0.44, z), at(i + 1, 0.44, z), at(i + 1, 0.36, z)).quad(at(i + 1, 0.36, z), at(i + 1, 0.44, z), at(i, 0.44, z), at(i, 0.36, z));
+      s.quad(at(i, 0.34, -0.5), at(i, 0.5, -0.5), at(i, 0.5, 0.5), at(i, 0.34, 0.5)).quad(at(i, 0.34, 0.5), at(i, 0.5, 0.5), at(i, 0.5, -0.5), at(i, 0.34, -0.5));
+      if (i % 3 === 0) s.quad(at(i, 0, 0), at(i, 0.4, 0), at(i + 0.4, 0.4, 0), at(i + 3, 0.03, 0)).quad(at(i + 3, 0.03, 0), at(i + 0.4, 0.4, 0), at(i, 0.4, 0), at(i, 0, 0));
+    }
+    return s;
+  },
+  /** A sheep, cow or horse, or a goose if small: a body on legs with its head at the +x end. */
+  beast: () => {
+    const s = new Sheet().box(-0.42, -0.4, 0.26, 0.4, 0.36, 0.86).box(0.22, -0.24, 0.5, 0.24, 0.56, 1);
+    s.quad([-0.42, 0.36, 0.4], [-0.42, 0.36, -0.4], [0.26, 0.36, -0.4], [0.26, 0.36, 0.4]);
+    for (const x of [-0.34, 0.16]) for (const z of [-0.26, 0.26]) s.box(x - 0.05, z - 0.1, x + 0.05, z + 0.1, 0, 0.36, false);
     return s;
   },
   /** A flat strip: water in a canal, or paving. */
