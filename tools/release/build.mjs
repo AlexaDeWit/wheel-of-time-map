@@ -1,12 +1,12 @@
 // Stages the public site in out/release/site. It publishes nothing itself: see docs/RELEASE.md.
-//   npm run release -- --release 3 [--world test-world]
+//   npm run release -- --release 3 [--live <live world.json>] [--world test-world]
 import { spawnSync } from 'node:child_process';
 import { cpSync, existsSync, globSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
-import { findPrivate, packTiles } from './stage.mjs';
+import { findPrivate, numberNotes, packTiles } from './stage.mjs';
 
-const { values: args } = parseArgs({ options: { release: { type: 'string' }, world: { type: 'string', default: 'world' } } });
+const { values: args } = parseArgs({ options: { release: { type: 'string' }, live: { type: 'string' }, world: { type: 'string', default: 'world' } } });
 const release = Number(args.release);
 if (!Number.isInteger(release) || release < 1) stop('Give --release N, one more than the live map.');
 const run = (cmd, ...a) => { if (spawnSync(cmd, a, { stdio: 'inherit' }).status !== 0) stop(`${cmd} ${a.join(' ')} failed`); };
@@ -31,6 +31,7 @@ const { tiles, files } = packTiles(world.meta.tiles, (key, hash) => {
 });
 world.meta.tiles = tiles;
 world.meta.release = release;
+numberNotes(world.meta, args.live ? JSON.parse(readFileSync(args.live, 'utf8')) : null, release);
 files.set('world.json', Buffer.from(JSON.stringify(world)));
 for (const [path, body] of files) {
   mkdirSync(dirname(join(site, 'world', path)), { recursive: true });
