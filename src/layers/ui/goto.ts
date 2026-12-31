@@ -6,7 +6,7 @@ import type { Target } from './news';
 const HEIGHT: Record<string, number> = { city: 3.5, town: 2, village: 1, inn: 0.7, fortress: 2, ruin: 2, peak: 12, island: 12, pass: 6 };
 
 function go(ctx: Ctx, pos: XY, height: number) {
-  const ground = (Math.max(0, ctx.terrain.elevFt(pos)) / FEET_PER_MILE) * 2; // exaggeration is 2 this low, and hardly matters higher
+  const ft = ctx.terrain.elevFt(pos), ground = ((ft > 0 ? ft : 0) / FEET_PER_MILE) * 2; // exaggeration is 2 this low, and hardly matters higher
   ctx.flight.enabled = true;
   return ctx.flight.flyTo(pos, { altitudeMiles: ground + height, look: true });
 }

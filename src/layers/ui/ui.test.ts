@@ -34,7 +34,7 @@ describe('cards', () => {
     expect(basisOf(f(place('A')))).toBe('book');
     expect(basisOf(f(place('A', { stated: false, confidence: 'medium' })))).toBe('inferred');
     expect(basisOf(f(place('A', { stated: false, confidence: 'low' })))).toBe('guess');
-    expect(basisOf(f(place('A', { stated: true, confidence: 'low' })))).toBe('guess');
+    expect(basisOf(f(place('A', { stated: true, confidence: 'low' })))).toBeNull(); // named in a source, so not our guess either
     expect(basisOf({ kind: 'region', data: { confidence: 'low' } as Region })).toBe('guess');
     expect(basisOf({ kind: 'region', data: { confidence: 'high' } as Region })).toBeNull();
     expect(basisOf({ kind: 'line', data: { confidence: 'high', stated: false } as Line })).toBe('inferred');

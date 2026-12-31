@@ -49,8 +49,7 @@ export function drawCard(ctx: Ctx, f: Feature, close: () => void): HTMLElement[]
         h('p', { class: 'quiet' }, 'The books don\u2019t say this. We made it up to fit, using real places as a model.'), fillList(history)),
       guesses.length > 0 && block('guess', guesses.length > 1 ? 'Our own guesses' : HEADINGS.guess,
         h('p', { class: 'quiet' }, 'The books don\u2019t say this. It is only our judgement.'), fillList(guesses)),
-      // The world tools add a guess about the spot itself, which already gives the error.
-      place && !guesses.some((x) => /exact spot/i.test(x.what)) && h('p', { class: 'quiet' }, positionNote(place)),
+      place && h('p', { class: 'quiet' }, positionNote(place)),
       news.length > 0 && h('div', {}, h('h3', {}, 'Work on this place'), h('ul', {}, ...news.map((n) => h('li', {}, n.note))))),
   ];
 }

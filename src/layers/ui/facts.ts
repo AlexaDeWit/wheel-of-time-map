@@ -15,14 +15,16 @@ export const HEADINGS: Record<Basis, string> = {
 };
 
 /** Which heading the main description goes under. Null when nobody recorded whether the books state it or
- *  we inferred it: the card must not claim either. */
+ *  we inferred it, or when the books are said to
+ *  state it but the evidence is thin: the card must not claim either. */
 export function basisOf(f: Feature): Basis | null {
-  if (f.data.confidence === 'low') return 'guess';
+  if (f.data.confidence === 'low') return f.data.stated ? null : 'guess';
   if (f.data.stated === undefined) return null;
   return f.data.stated ? 'book' : 'inferred';
 }
 
 export function evidence(c: Confidence, basis: Basis | null): string {
+  if (basis === null && c === 'low') return 'The evidence is thin, so treat this with care.';
   if (basis === null) return 'We have not recorded whether the books say this outright or we inferred it.';
   if (basis === 'inferred') return 'No passage we know of says this outright. We worked it out from what the books do say.';
   if (basis === 'guess') return 'We found no passage that settles this.';

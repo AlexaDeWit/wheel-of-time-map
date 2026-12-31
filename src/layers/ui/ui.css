@@ -35,7 +35,7 @@
 .map-ui .note > button:first-child { flex: 1; text-align: left; padding: 8px 0 8px 14px; color: var(--ui-accent); }
 .map-ui .where { align-self: flex-start; padding: 0 4px; font: 500 14px var(--label-font); color: var(--label-text); text-shadow: 0 0 3px var(--label-halo), 0 0 3px var(--label-halo), 0 0 6px var(--label-halo); }
 /* The flight layer's first-visit hint sits in the same spot for a moment. */
-#ui:has(.flight-hint:not(.gone)) :is(.where, .note),
+#ui:has(.flight-hint:not(.gone)) :is(.where, .note) { display: none; }
 .map-ui.searching .where, .map-ui.searching .note, .map-ui.searching .news-button { display: none; }
 
 .place-card, .news-panel {
