@@ -1,6 +1,6 @@
-// Lakes: a flat sheet per lake at its own height. The ground around it rises through the sheet and cuts the shore.
-import { BufferGeometry, Color, Float32BufferAttribute, Mesh, Sphere, Vector3, type ShaderMaterial } from 'three';
-import { Biome, type Ctx, type StylePack, type XY } from '../../contracts';
+// Lakes: a flat sheet per lake at its own height, with neighbours joined into one mesh. The ground around it rises through the sheet and cuts the shore.
+import { BufferGeometry, Color, Float32BufferAttribute, Mesh, type ShaderMaterial } from 'three';
+import { Biome, FEET_PER_MILE, type Ctx, type StylePack, type XY } from '../../contracts';
 import { styledMaterial } from '../../core/shader';
 
 const CELLS = 28, MOST_CELLS = 96;
@@ -17,16 +17,20 @@ export function insideBy(ring: readonly XY[], x: number, y: number): number {
   return inside ? best : -best;
 }
 
-interface Sheet { mesh: Mesh<BufferGeometry, ShaderMaterial>; mid: XY; levelAt: XY; elevFt: number }
+interface Lake { mid: XY; levelAt: XY; at: number[]; shore: number[]; index: number[] }
+/** Lakes within reach of each other: one draw call. */
+interface Group { mesh: Mesh<BufferGeometry, ShaderMaterial>; mid: XY; lakes: Lake[] }
+const REACH = 250;
 
 export class Lakes {
-  private readonly sheets: Sheet[] = [];
+  private readonly groups: Group[] = [];
   private material!: ShaderMaterial;
   private stale = true;
   private readonly unwatch: () => void;
 
   constructor(private readonly ctx: Ctx) {
     this.restyle(ctx.style);
+    const lakes: Lake[] = [];
     const lap = ctx.world.meta.xMax - ctx.world.meta.xMin;
     for (const region of ctx.world.regions) if (region.type === 'lake') for (const raw of region.rings) {
       if (raw.length < 3) continue;
@@ -56,12 +60,24 @@ export class Lakes {
         const a = r * (cells + 1) + c, b = a + cells + 1;
         if (Math.max(shore[a], shore[a + 1], shore[b], shore[b + 1]) > 0) index.push(a, b, a + 1, a + 1, b, b + 1);
       }
+      lakes.push({ mid, levelAt, at, shore, index });
+    }
+    const east = (a: XY, b: XY) => b[0] - a[0] - Math.round((b[0] - a[0]) / lap) * lap;
+    while (lakes.length) {
+      const { mid } = lakes[0], near = lakes.filter((l) => Math.hypot(east(mid, l.mid), l.mid[1] - mid[1]) < REACH);
+      const at: number[] = [], shore: number[] = [], index: number[] = [];
+      for (const l of near) {
+        lakes.splice(lakes.indexOf(l), 1);
+        const base = shore.length, dx = east(mid, l.mid), dz = mid[1] - l.mid[1];
+        for (let i = 0; i < l.at.length; i += 3) at.push(l.at[i] + dx, 0, l.at[i + 2] + dz);
+        for (const d of l.shore) shore.push(d);
+        for (const i of l.index) index.push(i + base);
+      }
       const g = new BufferGeometry().setIndex(index)
         .setAttribute('position', new Float32BufferAttribute(at, 3)).setAttribute('aIn', new Float32BufferAttribute(shore, 1));
-      g.boundingSphere = new Sphere(new Vector3(), cell * cells);
       const mesh = new Mesh(g, this.material);
       mesh.renderOrder = 1;
-      this.sheets.push({ mesh, mid, levelAt, elevFt: 0 });
+      this.groups.push({ mesh, mid, lakes: near });
       ctx.scene.add(mesh);
     }
     this.unwatch = ctx.terrain.onRefine(() => { this.stale = true; });
@@ -75,7 +91,7 @@ export class Lakes {
       vertex: /* glsl */ `
         attribute float aIn; varying vec3 vScene; varying float vIn;
         void main() {
-          vec4 p = modelMatrix * vec4(position, 1.0); vScene = p.xyz; vIn = aIn;
+          vec4 p = modelMatrix * vec4(position.x, 0.0, position.z, 1.0); p.y = position.y * uExaggeration; vScene = p.xyz; vIn = aIn;
           gl_Position = projectionMatrix * viewMatrix * p;
           gl_Position.z += projectionMatrix[3][2] * 0.004;
         }`,
@@ -93,21 +109,31 @@ export class Lakes {
           gl_FragColor = vec4(styleHaze(c.rgb, s.viewMiles, normalize(toEye)), alpha);`,
       },
     });
-    for (const { mesh } of this.sheets) mesh.material = this.material;
+    for (const { mesh } of this.groups) mesh.material = this.material;
   }
 
   update() {
     const { space, terrain } = this.ctx;
-    for (const s of this.sheets) {
-      if (this.stale) s.elevFt = terrain.elevFt(s.levelAt);
-      space.toScene(s.mid, s.elevFt + 2, s.mesh.position);
+    for (const { mesh, mid, lakes } of this.groups) {
+      if (this.stale) {
+        const at = mesh.geometry.getAttribute('position');
+        let i = 0;
+        for (const l of lakes) {
+          const h = (terrain.elevFt(l.levelAt) + 2) / FEET_PER_MILE;
+          for (const end = i + l.shore.length; i < end; i++) at.setY(i, h);
+        }
+        at.needsUpdate = true;
+        mesh.geometry.computeBoundingSphere();
+        mesh.geometry.boundingSphere!.radius += 100; // room for exaggeration
+      }
+      space.toScene(mid, 0, mesh.position);
     }
     this.stale = false;
   }
 
   dispose() {
     this.unwatch();
-    for (const { mesh } of this.sheets) { mesh.removeFromParent(); mesh.geometry.dispose(); }
+    for (const { mesh } of this.groups) { mesh.removeFromParent(); mesh.geometry.dispose(); }
     this.material.dispose();
   }
 }
