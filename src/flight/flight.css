@@ -1,0 +1,35 @@
+.flight-controls {
+  position: absolute; right: calc(14px + env(safe-area-inset-right)); bottom: calc(18px + env(safe-area-inset-bottom));
+  display: flex; flex-direction: column; align-items: flex-end; gap: 12px; color: var(--ui-text);
+  transition: opacity 0.2s, visibility 0.2s; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+.flight-controls.off { opacity: 0; visibility: hidden; }
+.flight-column { display: flex; flex-direction: column; gap: 8px; }
+.flight-controls button {
+  box-sizing: border-box; width: 46px; height: 46px; padding: 0; display: grid; place-items: center; border-radius: 50%;
+  color: inherit; background: color-mix(in srgb, var(--ui-bg) 72%, transparent); border: 1px solid var(--ui-border);
+  pointer-events: auto; touch-action: none; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.flight-controls button:active { background: var(--ui-bg); color: var(--ui-accent); }
+.flight-controls button:focus-visible { outline: 2px solid var(--ui-accent); outline-offset: 2px; }
+.flight-controls svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.flight-compass svg { stroke-width: 1.2; }
+.flight-stick {
+  box-sizing: border-box; width: 116px; height: 116px; display: grid; place-items: center; border-radius: 50%;
+  background: color-mix(in srgb, var(--ui-bg) 45%, transparent); border: 1px solid var(--ui-border); pointer-events: auto; touch-action: none;
+}
+.flight-knob { width: 50px; height: 50px; border-radius: 50%; background: var(--ui-bg); border: 1px solid var(--ui-accent); box-sizing: border-box; }
+/* With a mouse and no touch screen the wheel and keys do this work, so only the compass stays. */
+@media not (any-pointer: coarse) {
+  .flight-stick, .flight-column button:not(.flight-compass) { display: none; }
+}
+/* A phone on its side has little height, so the buttons sit beside the stick. */
+@media (max-height: 480px) {
+  .flight-controls { flex-direction: row; align-items: flex-end; }
+}
+.flight-hint {
+  position: absolute; left: 50%; top: calc(72px + env(safe-area-inset-top)); transform: translateX(-50%); box-sizing: border-box;
+  width: max-content; max-width: min(420px, calc(100% - 32px)); margin: 0; padding: 10px 14px; border-radius: 8px; text-align: center; font-size: 15px; line-height: 1.4;
+  color: var(--ui-text); background: color-mix(in srgb, var(--ui-bg) 85%, transparent); border: 1px solid var(--ui-border); transition: opacity 1.2s;
+}
+.flight-hint.gone { opacity: 0; }

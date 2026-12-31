@@ -1,0 +1,410 @@
+{
+  "note": "Edits applied after the merge. Each says why. Fix the research file instead when it is simply wrong.",
+  "add": [
+    {
+      "id": "westlands",
+      "name": "The Westlands",
+      "kind": "region",
+      "type": "continent",
+      "importance": 1,
+      "src": [
+        {
+          "book": "World",
+          "ch": 15
+        }
+      ],
+      "confidence": "high",
+      "stated": true,
+      "why": "Several files name it as a container and none describes it."
+    }
+  ],
+  "set": [
+    {
+      "id": "spine-of-the-world",
+      "field": "path",
+      "value": [
+        [
+          930,
+          740
+        ],
+        [
+          960,
+          300
+        ],
+        [
+          950,
+          -340
+        ],
+        [
+          960,
+          -800
+        ],
+        "stedding-taijing",
+        "stedding-shangtai",
+        "drowned-lands"
+      ],
+      "why": "The northern and southern files each drew their own half."
+    },
+    {
+      "id": "seanchan",
+      "field": "bounds",
+      "value": {
+        "E": "aryth-ocean",
+        "W": "morenal-ocean",
+        "N": "mountains-of-dhoom-seanchan"
+      },
+      "why": "Seanchan has its own arm of the Mountains of Dhoom; the plain id is the Westlands range."
+    },
+    {
+      "id": "mountains-of-dhoom",
+      "field": "path",
+      "value": [
+        [
+          -1950,
+          980
+        ],
+        [
+          -1100,
+          960
+        ],
+        [
+          -400,
+          970
+        ],
+        [
+          200,
+          950
+        ],
+        [
+          660,
+          850
+        ],
+        [
+          1100,
+          790
+        ],
+        [
+          1980,
+          760
+        ],
+        [
+          2800,
+          740
+        ],
+        [
+          3600,
+          700
+        ]
+      ],
+      "why": "The northern file stops at the Spine, but the range also bounds the Waste and Shara. Eastern corners follow the far-lands bounds and are guesses."
+    },
+    {
+      "id": "great-blight",
+      "field": "outline",
+      "value": [
+        [
+          -1950,
+          850
+        ],
+        [
+          -1080,
+          760
+        ],
+        [
+          -600,
+          760
+        ],
+        [
+          -60,
+          730
+        ],
+        [
+          560,
+          680
+        ],
+        [
+          900,
+          700
+        ],
+        [
+          1950,
+          700
+        ],
+        [
+          2800,
+          640
+        ],
+        [
+          3650,
+          600
+        ],
+        [
+          3650,
+          1000
+        ],
+        [
+          1980,
+          1150
+        ],
+        [
+          600,
+          1250
+        ],
+        [
+          -300,
+          1300
+        ],
+        [
+          -1950,
+          1200
+        ]
+      ],
+      "why": "Extended east for the same reason."
+    },
+    {
+      "id": "imfaral",
+      "field": "rel",
+      "value": [
+        {
+          "to": "seanchan-dividing-channel",
+          "how": "near",
+          "miles_range": [
+            0,
+            400
+          ],
+          "stated": true,
+          "confidence": "medium",
+          "src": [
+            {
+              "book": "World",
+              "ch": 15
+            }
+          ],
+          "file": "corrections"
+        }
+      ],
+      "why": "It lies on the channel's western side, but the two hand-drawn courses are 200 miles apart there, which pushed the city 2,000 miles south."
+    }
+  ],
+  "rj_unit": "statute-mile",
+  "rj_why": "Distances from Robert Jordan's notes for the globe are modern miles; one file left the unit out.",
+  "ignore_distances": [
+    {
+      "pair": [
+        "tear",
+        "caemlyn"
+      ],
+      "why": "The 800 miles to the Tairen border falls close to Tear city itself. The distances research says not to place anything by it."
+    },
+    {
+      "pair": [
+        "jangai-pass",
+        "cairhien-city"
+      ],
+      "why": "The four days probably start well past the pass."
+    },
+    {
+      "pair": [
+        "caemlyn-road",
+        "illian"
+      ],
+      "why": "An idiom, not a measurement."
+    },
+    {
+      "pair": [
+        "emonds-field",
+        "great-blight"
+      ],
+      "why": "The same 600 leagues is recorded to Tarwin's Gap, which is the place meant."
+    },
+    {
+      "pair": [
+        "arran-head",
+        "illian-city"
+      ],
+      "leagues": 200,
+      "why": "The way round the shore of Kabal Deep, not a distance between the two. The drawn coast should be about this long."
+    }
+  ],
+  "set_distances": [
+    {
+      "pair": [
+        "rhuidean",
+        "jangai-pass"
+      ],
+      "mode": "aiel",
+      "why": "An Aiel march. The distances research puts it near 34 miles a day."
+    },
+    {
+      "pair": [
+        "cold-rocks-hold",
+        "alcair-dal"
+      ],
+      "mode": "aiel",
+      "why": "Aiel on foot, no wagons."
+    }
+  ],
+  "add_rel": [
+    {
+      "ids": [
+        "cold-rocks-hold",
+        "alcair-dal",
+        "comarda-hold",
+        "imre-stand",
+        "rhuidean"
+      ],
+      "rel": {
+        "to": "spine-of-the-world",
+        "how": "direction",
+        "dir": "E",
+        "miles_range": [
+          140,
+          600
+        ],
+        "stated": false,
+        "confidence": "high",
+        "src": [
+          {
+            "book": "World",
+            "ch": 15
+          }
+        ]
+      },
+      "why": "The range is drawn 200 miles wide, and these stand in open Waste beyond its foothills."
+    },
+    {
+      "ids": [
+        "salidar"
+      ],
+      "rel": {
+        "to": [
+          "boannda",
+          "ebou-dar"
+        ],
+        "how": "between",
+        "stated": false,
+        "confidence": "medium",
+        "src": [
+          {
+            "book": "TFoH"
+          }
+        ]
+      },
+      "why": "Keeps the towns of the Eldar in their downstream order."
+    },
+    {
+      "ids": [
+        "cormaed"
+      ],
+      "rel": {
+        "to": [
+          "salidar",
+          "ebou-dar"
+        ],
+        "how": "between",
+        "stated": false,
+        "confidence": "medium",
+        "src": [
+          {
+            "book": "TFoH"
+          }
+        ]
+      },
+      "why": "Keeps the towns of the Eldar in their downstream order."
+    },
+    {
+      "ids": [
+        "alkindar"
+      ],
+      "rel": {
+        "to": [
+          "cormaed",
+          "ebou-dar"
+        ],
+        "how": "between",
+        "stated": false,
+        "confidence": "medium",
+        "src": [
+          {
+            "book": "TFoH"
+          }
+        ]
+      },
+      "why": "Keeps the towns of the Eldar in their downstream order."
+    },
+    {
+      "ids": [
+        "so-eban"
+      ],
+      "rel": {
+        "to": [
+          "salidar",
+          "cormaed"
+        ],
+        "how": "between",
+        "stated": false,
+        "confidence": "medium",
+        "src": [
+          {
+            "book": "TFoH"
+          }
+        ]
+      },
+      "why": "Keeps the towns of the Eldar in their downstream order."
+    }
+  ],
+  "drop_estimates": [
+    {
+      "ids": [
+        "rhuidean",
+        "cold-rocks-hold"
+      ],
+      "file": "distances",
+      "why": "Fitted in a frame where the Jangai Pass is 300 miles further west, so the numbers do not carry over."
+    }
+  ],
+  "shift_estimates": [
+    {
+      "file": "far-lands",
+      "box": [
+        400,
+        -4000,
+        3500,
+        1000
+      ],
+      "by": [
+        380,
+        0
+      ],
+      "why": "The far-lands file says to move its estimates with the Spine, assumed at x 500 and solved near 880."
+    },
+    {
+      "file": "far-lands",
+      "box": [
+        -17000,
+        -7000,
+        -11000,
+        1200
+      ],
+      "by": [
+        570,
+        0
+      ],
+      "why": "The far-lands file says to move its estimates with Falme, assumed at x -2400 and solved near -1830."
+    },
+    {
+      "file": "far-lands",
+      "box": [
+        -3200,
+        -1700,
+        -2450,
+        300
+      ],
+      "by": [
+        500,
+        0
+      ],
+      "why": "The far-lands file says to move its estimates with the west coast."
+    }
+  ]
+}

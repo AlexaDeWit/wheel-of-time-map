@@ -1,0 +1,79 @@
+name: publish
+on:
+  schedule:
+    - cron: '23 3 * * *'
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Publish this release tag or commit instead of the newest one (for a rollback)
+        default: ''
+permissions:
+  actions: read
+  contents: write # the release tag
+  pages: write
+  id-token: write
+concurrency:
+  group: publish
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 0, persist-credentials: false }
+      - id: pick
+        env: { ASKED: '${{ inputs.ref }}' }
+        run: |
+          last=$(git tag --list 'release-*' --sort=-v:refname | head -1)
+          if [ -n "$ASKED" ]; then sha=$(git rev-parse --verify "$ASKED^{commit}")
+          else sha=$(gh api "repos/$REPO/actions/workflows/check.yml/runs?branch=main&event=push&status=success&per_page=1" --jq '.workflow_runs[0].head_sha // empty'); fi
+          [ -n "$sha" ] || { echo 'No commit on main has passed its checks.'; exit 1; }
+          git merge-base --is-ancestor "$sha" origin/main || { echo "$sha is not on main."; exit 1; }
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "release=$(( ${last#release-} + 1 ))" >> "$GITHUB_OUTPUT"
+          if [ -z "$ASKED" ] && [ -n "$last" ] && [ "$(git rev-parse "$last^{commit}")" = "$sha" ]; then echo "$last is live already."
+          elif ! git cat-file -e "$sha:public/world/world.json" 2>/dev/null && ! git show "$sha:package.json" | grep -q '"bake":'; then echo 'There is no world to publish yet.'
+          else git checkout -q "$sha"; echo go=true >> "$GITHUB_OUTPUT"; fi
+      - if: steps.pick.outputs.go
+        uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - if: steps.pick.outputs.go
+        uses: actions/setup-python@v7
+        with: { python-version: '3.13', cache: pip, cache-dependency-path: tools/requirements.txt }
+      - if: steps.pick.outputs.go
+        run: |
+          npm ci & npm=$!
+          pip install -r tools/requirements.txt
+          wait $npm
+          npx playwright install --with-deps --only-shell chromium
+      - if: steps.pick.outputs.go
+        env: { RELEASE: '${{ steps.pick.outputs.release }}' }
+        run: npm run release -- --release "$RELEASE"
+      - if: steps.pick.outputs.go
+        uses: actions/configure-pages@v6
+      - if: steps.pick.outputs.go
+        uses: actions/upload-pages-artifact@v5
+        with: { path: out/release/site }
+      - if: steps.pick.outputs.go
+        id: deploy
+        uses: actions/deploy-pages@v5
+      - if: steps.pick.outputs.go
+        env: { URL: '${{ steps.deploy.outputs.page_url }}' }
+        run: |
+          node tools/release/live.mjs "$URL"
+          node tools/flight/run.mjs --url "$URL"
+      # Tagged only once it is live and has passed. A rollback gets no tag, so the release it replaced
+      # still counts as published and doesn't come back the next night.
+      - if: steps.pick.outputs.go && !inputs.ref
+        env: { SHA: '${{ steps.pick.outputs.sha }}', RELEASE: '${{ steps.pick.outputs.release }}' }
+        run: gh api "repos/$REPO/git/refs" -f ref="refs/tags/release-$RELEASE" -f sha="$SHA" --silent
+      - if: steps.pick.outputs.go && !cancelled()
+        uses: actions/upload-artifact@v7
+        with: { name: flight, path: out/flight, if-no-files-found: ignore, retention-days: 7 }

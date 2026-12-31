@@ -1,0 +1,8326 @@
+{
+ "format": 1,
+ "source_thread": "Research the northern Westlands and Blight",
+ "notes": [
+  "Positions are reasoned estimates fitted to distances, not traced from any map.",
+  "A src with 'via' but no 'book' is a secondary source that did not name the book. Fan atlas mileages are that author's measurements.",
+  "The novels' text was not available; every citation came through a secondary source or recall, and is marked with 'via'.",
+  "Citations support position and main facts. Finer colour and material details in look and terrain are partly from recall and were not checked passage by passage; treat them as medium confidence whatever the feature's own rating."
+ ],
+ "features": [
+  {
+   "id": "great-blight",
+   "name": "Great Blight",
+   "kind": "region",
+   "type": "blight",
+   "importance": 1,
+   "rel": [
+    {
+     "to": "saldaea",
+     "how": "direction",
+     "dir": "N"
+    },
+    {
+     "to": "kandor",
+     "how": "direction",
+     "dir": "N"
+    },
+    {
+     "to": "arafel",
+     "how": "direction",
+     "dir": "N"
+    },
+    {
+     "to": "shienar",
+     "how": "direction",
+     "dir": "N"
+    },
+    {
+     "to": "aiel-waste",
+     "how": "direction",
+     "dir": "N"
+    }
+   ],
+   "climate": "Unnaturally hot, damp and rotting even beside wintry Borderlands; heat eases only on the mountain heights.",
+   "terrain": "Swampy, steaming forest and poisoned lakes near the border, rising north to the Mountains of Dhoom.",
+   "look": "Diseased plant life: leaves blotched yellow and black with red streaks, bloated trunks that seem ready to burst, branches that grab at riders. Nothing smells clean.",
+   "ground": "Rotting leaf litter, sinkholes, tainted water.",
+   "creatures": [
+    "Trollocs",
+    "Myrddraal",
+    "Worms",
+    "sticks",
+    "Draghkar",
+    "jumara"
+   ],
+   "outline": [
+    [
+     -1950,
+     850
+    ],
+    [
+     -1080,
+     760
+    ],
+    [
+     -600,
+     760
+    ],
+    [
+     -60,
+     730
+    ],
+    [
+     560,
+     680
+    ],
+    [
+     900,
+     700
+    ],
+    [
+     900,
+     900
+    ],
+    [
+     600,
+     1250
+    ],
+    [
+     -300,
+     1300
+    ],
+    [
+     -1950,
+     1200
+    ]
+   ],
+   "outline_err": 150,
+   "changes": [
+    {
+     "what": "The border drew back two miles all along the Borderlands.",
+     "src": [
+      {
+       "book": "TSR",
+       "ch": 17,
+       "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Blight"
+      }
+     ]
+    },
+    {
+     "what": "It advanced south again, visibly so in Saldaea.",
+     "src": [
+      {
+       "book": "TGS",
+       "ch": 22,
+       "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Blight"
+      }
+     ]
+    }
+   ],
+   "src": [
+    {
+     "book": "EotW",
+     "ch": 48,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Blight"
+    },
+    {
+     "book": "TGS",
+     "ch": 22,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Blight",
+     "note": "creeping south in Saldaea"
+    },
+    {
+     "via": "https://wot.fandom.com/wiki/Great_Blight"
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "blightborder",
+   "name": "Blightborder",
+   "kind": "line",
+   "type": "border",
+   "importance": 2,
+   "path": [
+    [
+     -1950,
+     850
+    ],
+    [
+     -1080,
+     760
+    ],
+    [
+     -600,
+     760
+    ],
+    [
+     -60,
+     730
+    ],
+    [
+     560,
+     680
+    ],
+    [
+     900,
+     700
+    ]
+   ],
+   "path_err": 80,
+   "character": "A shifting edge, not a surveyed line. Healthy land sickens over a few miles. Watchtowers and forts face it the whole way.",
+   "src": [
+    {
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Kandor"
+    },
+    {
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Shienar"
+    },
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2019/01/15/the-wheel-of-time-atlas-shienar-malkier/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true
+  },
+  {
+   "id": "mountains-of-dhoom",
+   "name": "Mountains of Dhoom",
+   "kind": "range",
+   "type": "mountains",
+   "importance": 1,
+   "path": [
+    [
+     -1950,
+     980
+    ],
+    [
+     -1100,
+     960
+    ],
+    [
+     -400,
+     970
+    ],
+    [
+     200,
+     950
+    ],
+    [
+     660,
+     850
+    ]
+   ],
+   "path_err": 150,
+   "spread_miles": 120,
+   "snowline": "year-round",
+   "passes": [
+    "tarwins-gap"
+   ],
+   "look": "Black, jagged, barren-looking peaks, visible on the northern horizon from the Borderlands.",
+   "terrain": "Runs west to east across the north, ending as a scatter of islands at the Aryth coast. Tarwin's Gap parts its east end from the Spine.",
+   "src": [
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2019/01/15/the-wheel-of-time-atlas-saldaea/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    },
+    {
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Geography"
+    },
+    {
+     "via": "https://wot.fandom.com/wiki/Great_Blight"
+    },
+    {
+     "book": "EotW",
+     "ch": 49,
+     "via": "recall"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true
+  },
+  {
+   "id": "blasted-lands",
+   "name": "Blasted Lands",
+   "kind": "region",
+   "type": "desert",
+   "region": "great-blight",
+   "importance": 2,
+   "pos": [
+    200,
+    1120
+   ],
+   "pos_err": 250,
+   "rel": [
+    {
+     "to": "mountains-of-dhoom",
+     "how": "direction",
+     "dir": "N"
+    },
+    {
+     "to": "shayol-ghul",
+     "how": "near"
+    }
+   ],
+   "climate": "Dead and dry; cold near Shayol Ghul.",
+   "look": "Lifeless broken rock and dust ringing Shayol Ghul. Even creatures of the Blight avoid it.",
+   "src": [
+    {
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Shayol%20Ghul"
+    },
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2019/01/15/the-wheel-of-time-atlas-shienar-malkier/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    },
+    {
+     "via": "https://melmoth.redbrick.dcu.ie/gc15.html"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true
+  },
+  {
+   "id": "shayol-ghul",
+   "name": "Shayol Ghul",
+   "kind": "place",
+   "type": "peak",
+   "region": "blasted-lands",
+   "importance": 1,
+   "pos": [
+    200,
+    1130
+   ],
+   "pos_err": 250,
+   "rel": [
+    {
+     "to": "malkier",
+     "how": "direction",
+     "dir": "NW",
+     "miles": 250,
+     "stated": false,
+     "src": [
+      {
+       "via": "https://atlasoficeandfireblog.wordpress.com/2019/01/15/the-wheel-of-time-atlas-shienar-malkier/",
+       "note": "fan atlas; measured or inferred, not a quotation"
+      }
+     ]
+    },
+    {
+     "to": "arafel",
+     "how": "direction",
+     "dir": "N",
+     "src": [
+      {
+       "via": "https://wot.fandom.com/wiki/Great_Blight"
+      }
+     ]
+    },
+    {
+     "to": "thakandar",
+     "how": "borders"
+    }
+   ],
+   "look": "A single great black slope rising above a fog-filled valley. Coloured, striated clouds race over the peak far too fast.",
+   "terrain": "Volcanic, bare, no vegetation or permanent snow recorded.",
+   "height_note": "No figure is given in the books; a fan atlas guesses it rivals or exceeds Dragonmount.",
+   "landmarks": [
+    {
+     "name": "Pit of Doom",
+     "look": "A sloping tunnel, its roof set with fang-like stone spikes, opens on a ledge above a vast lake of molten rock. Overhead is wild sky, not a cave roof."
+    }
+   ],
+   "src": [
+    {
+     "book": "EotW",
+     "ch": 9,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Shayol%20Ghul"
+    },
+    {
+     "book": "LoC",
+     "ch": "prologue",
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Shayol%20Ghul"
+    },
+    {
+     "via": "https://wot.fandom.com/wiki/Shayol_Ghul"
+    },
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2019/01/15/the-wheel-of-time-atlas-shienar-malkier/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true
+  },
+  {
+   "id": "thakandar",
+   "name": "Thakan'dar",
+   "kind": "place",
+   "type": "other",
+   "region": "blasted-lands",
+   "importance": 2,
+   "pos": [
+    200,
+    1120
+   ],
+   "pos_err": 250,
+   "rel": [
+    {
+     "to": "shayol-ghul",
+     "how": "near",
+     "note": "valley at its foot"
+    }
+   ],
+   "aliases": [
+    "Valley of Thakan'dar"
+   ],
+   "terrain": "Deep, dry, lifeless valley, bitterly cold.",
+   "look": "A lid of grey fog fills the valley, with lightning striking upward out of it into the clouds.",
+   "landmarks": [
+    {
+     "name": "the forges",
+     "look": "Crude stone forge buildings worked by hulking, half-stone shadow-forgers who make black Myrddraal blades."
+    },
+    {
+     "name": "black stream",
+     "look": "Dark water that steams where blades are quenched (recalled, not checked)."
+    }
+   ],
+   "src": [
+    {
+     "book": "EotW",
+     "ch": 9,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Shayol%20Ghul"
+    },
+    {
+     "via": "https://wot.fandom.com/wiki/Shayol_Ghul"
+    },
+    {
+     "book": "LoC",
+     "ch": "prologue",
+     "via": "recall",
+     "note": "Demandred's visit"
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "town-in-blight",
+   "name": "The Town",
+   "kind": "place",
+   "type": "other",
+   "region": "great-blight",
+   "importance": 4,
+   "rel": [
+    {
+     "to": "shayol-ghul",
+     "how": "near"
+    }
+   ],
+   "status": "inhabited",
+   "look": "A warped settlement of the Shadow's servants.",
+   "src": [
+    {
+     "via": "https://wot.fandom.com/wiki/Great_Blight"
+    },
+    {
+     "book": "AMoL",
+     "via": "recall",
+     "note": "seen in the Aiel plotline of the last book"
+    }
+   ],
+   "confidence": "low",
+   "stated": true
+  },
+  {
+   "id": "moridins-fortress",
+   "name": "Black fortress in the north-east Blight",
+   "kind": "place",
+   "type": "fortress",
+   "region": "great-blight",
+   "importance": 4,
+   "pos": [
+    700,
+    1000
+   ],
+   "pos_err": 250,
+   "rel": [
+    {
+     "to": "great-blight",
+     "how": "in",
+     "dir": "NE"
+    }
+   ],
+   "look": "A stronghold of black stone with a garrison.",
+   "src": [
+    {
+     "book": "TGS",
+     "ch": "prologue",
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Blight"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true
+  },
+  {
+   "id": "eye-of-the-world",
+   "name": "Eye of the World",
+   "kind": "place",
+   "type": "monument",
+   "region": "great-blight",
+   "importance": 2,
+   "pos": [
+    640,
+    740
+   ],
+   "pos_err": 80,
+   "rel": [
+    {
+     "to": "seven-towers",
+     "how": "direction",
+     "dir": "NE",
+     "stated": false
+    },
+    {
+     "to": "mountains-of-dhoom",
+     "how": "near",
+     "note": "foothills, just past a high pass"
+    }
+   ],
+   "terrain": "A pocket of clean spring meadow and huge trees beyond a mountain pass.",
+   "look": "Flowers, butterflies and mild air inside the ruin of the Blight. A stone arch in a hillside bears the ancient Aes Sedai symbol; inside, a crystal-lit dome holds a perfectly clear pool.",
+   "note": "Found by need, and it does not stay in one place. Treat this as where the party found it, not as a fixed site.",
+   "changes": [
+    {
+     "what": "The pool is spent and the meadow begins to fail, except for one great oak.",
+     "src": [
+      {
+       "book": "EotW",
+       "ch": 52,
+       "via": "https://reactormag.com/the-wheel-of-time-re-read-the-eye-of-the-world-part-7/"
+      },
+      {
+       "book": "EotW",
+       "ch": 53,
+       "via": "https://reactormag.com/the-wheel-of-time-re-read-the-eye-of-the-world-part-7/"
+      }
+     ]
+    }
+   ],
+   "src": [
+    {
+     "book": "EotW",
+     "ch": 50,
+     "via": "https://reactormag.com/the-wheel-of-time-re-read-the-eye-of-the-world-part-7/"
+    },
+    {
+     "book": "EotW",
+     "ch": 49,
+     "via": "https://reactormag.com/the-wheel-of-time-re-read-the-eye-of-the-world-part-7/"
+    },
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2019/05/16/the-wheel-of-time-atlas-the-eye-of-the-world-part-3/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true
+  },
+  {
+   "id": "tarwins-gap",
+   "name": "Tarwin's Gap",
+   "kind": "place",
+   "type": "pass",
+   "region": "great-blight",
+   "importance": 1,
+   "pos": [
+    720,
+    690
+   ],
+   "pos_err": 90,
+   "rel": [
+    {
+     "to": [
+      "mountains-of-dhoom",
+      "spine-of-the-world"
+     ],
+     "how": "between"
+    },
+    {
+     "to": "fal-dara",
+     "how": "direction",
+     "dir": "NE",
+     "stated": false,
+     "src": [
+      {
+       "via": "https://atlasoficeandfireblog.wordpress.com/2019/01/15/the-wheel-of-time-atlas-shienar-malkier/",
+       "note": "fan atlas; measured or inferred, not a quotation"
+      }
+     ]
+    }
+   ],
+   "terrain": "Broad pass between two high ranges, the main Shadowspawn road south.",
+   "look": "Bare valley floor between steep, dark mountain walls.",
+   "length_note": "Over 350 miles long by a fan atlas; not a book figure.",
+   "changes": [
+    {
+     "what": "Rand breaks a Trolloc army here and brings down nearby slopes.",
+     "src": [
+      {
+       "book": "EotW",
+       "ch": 51,
+       "via": "https://reactormag.com/the-wheel-of-time-re-read-the-eye-of-the-world-part-7/"
+      },
+      {
+       "via": "https://atlasoficeandfireblog.wordpress.com/2019/05/16/the-wheel-of-time-atlas-the-eye-of-the-world-part-3/",
+       "note": "fan atlas; measured or inferred, not a quotation"
+      }
+     ]
+    }
+   ],
+   "src": [
+    {
+     "book": "EotW",
+     "ch": 48,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Fal%20Dara"
+    },
+    {
+     "book": "KoD",
+     "ch": 20,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Blight"
+    },
+    {
+     "book": "EotW",
+     "ch": 51,
+     "via": "https://reactormag.com/the-wheel-of-time-re-read-the-eye-of-the-world-part-7/"
+    },
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2019/01/15/the-wheel-of-time-atlas-shienar-malkier/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    },
+    {
+     "via": "https://13depository.blogspot.com/2009/05/great-hunt-read-though-2-survey-of.html"
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "malkier",
+   "name": "Malkier",
+   "kind": "region",
+   "type": "former-nation",
+   "region": "great-blight",
+   "importance": 2,
+   "pos": [
+    300,
+    790
+   ],
+   "pos_err": 100,
+   "rel": [
+    {
+     "to": "shienar",
+     "how": "direction",
+     "dir": "N"
+    },
+    {
+     "to": "arafel",
+     "how": "direction",
+     "dir": "N"
+    }
+   ],
+   "status": "destroyed",
+   "terrain": "Mountain country with lake-filled valleys below high passes, now swallowed by the Blight.",
+   "size": {
+    "miles_ew": 700,
+    "miles_ns": 200,
+    "stated": false
+   },
+   "banner": "A golden crane in flight. Field colour is disputed: see conflicts.",
+   "look": "Once clear lakes among peaks; now fouled water with things moving under it, and stumps of towers.",
+   "ground": "Overrun by Blight since the 950s NE.",
+   "towns": [
+    "seven-towers",
+    "herots-crossing",
+    "jehaan"
+   ],
+   "src": [
+    {
+     "book": "NS",
+     "ch": 1,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Malkier"
+    },
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2019/01/15/the-wheel-of-time-atlas-shienar-malkier/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    },
+    {
+     "via": "https://wot.fandom.com/wiki/Malkier"
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "seven-towers",
+   "name": "Seven Towers",
+   "kind": "place",
+   "type": "ruin",
+   "region": "malkier",
+   "importance": 2,
+   "pos": [
+    565,
+    650
+   ],
+   "pos_err": 40,
+   "rel": [
+    {
+     "to": "fal-dara",
+     "how": "direction",
+     "dir": "N",
+     "leagues_max": 10,
+     "stated": false,
+     "src": [
+      {
+       "via": "https://13depository.blogspot.com/2009/05/great-hunt-read-though-2-survey-of.html"
+      }
+     ]
+    },
+    {
+     "to": "thousand-lakes",
+     "how": "in"
+    }
+   ],
+   "status": "ruined",
+   "aliases": [
+    "Malkier (city)"
+   ],
+   "terrain": "Lakeside, near the southern feet of the Mountains of Dhoom.",
+   "look": "Seven broken towers, easily mistaken at first for jagged hilltops, standing over a chain of lakes.",
+   "src": [
+    {
+     "book": "EotW",
+     "ch": 48,
+     "via": "https://reactormag.com/the-wheel-of-time-re-read-the-eye-of-the-world-part-7/"
+    },
+    {
+     "book": "EotW",
+     "ch": 49,
+     "via": "https://reactormag.com/the-wheel-of-time-re-read-the-eye-of-the-world-part-7/"
+    },
+    {
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Malkier"
+    },
+    {
+     "via": "https://wot.fandom.com/wiki/Malkier"
+    },
+    {
+     "via": "https://13depository.blogspot.com/2009/05/great-hunt-read-though-2-survey-of.html",
+     "note": "about 10 leagues or less north of Fal Dara"
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "thousand-lakes",
+   "name": "Thousand Lakes",
+   "kind": "region",
+   "type": "lake",
+   "region": "malkier",
+   "importance": 3,
+   "pos": [
+    520,
+    690
+   ],
+   "pos_err": 80,
+   "rel": [
+    {
+     "to": "seven-towers",
+     "how": "near"
+    }
+   ],
+   "look": "A chain of many lakes, formerly clean, now poisoned and inhabited by foul creatures.",
+   "src": [
+    {
+     "via": "https://wot.fandom.com/wiki/Malkier"
+    },
+    {
+     "book": "EotW",
+     "ch": 48,
+     "via": "https://reactormag.com/the-wheel-of-time-re-read-the-eye-of-the-world-part-7/"
+    },
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2019/01/15/the-wheel-of-time-atlas-shienar-malkier/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true
+  },
+  {
+   "id": "herots-crossing",
+   "name": "Herot's Crossing",
+   "kind": "place",
+   "type": "town",
+   "region": "malkier",
+   "importance": 5,
+   "rel": [
+    {
+     "to": "malkier",
+     "how": "in"
+    }
+   ],
+   "status": "destroyed",
+   "src": [
+    {
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Malkier"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true
+  },
+  {
+   "id": "jehaan",
+   "name": "Jehaan",
+   "kind": "place",
+   "type": "town",
+   "region": "malkier",
+   "importance": 5,
+   "rel": [
+    {
+     "to": "malkier",
+     "how": "in"
+    }
+   ],
+   "status": "destroyed",
+   "src": [
+    {
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Malkier"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true
+  },
+  {
+   "id": "stair-of-jehaan",
+   "name": "Stair of Jehaan",
+   "kind": "place",
+   "type": "battlefield",
+   "region": "malkier",
+   "importance": 4,
+   "rel": [
+    {
+     "to": "malkier",
+     "how": "in"
+    }
+   ],
+   "look": "Mountain ground where the other Borderlanders stopped the Shadow's advance after Malkier fell.",
+   "src": [
+    {
+     "via": "https://wot.fandom.com/wiki/Malkier"
+    },
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2019/01/15/the-wheel-of-time-atlas-kandor-arafel/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true
+  },
+  {
+   "id": "shienar",
+   "name": "Shienar",
+   "kind": "region",
+   "type": "nation",
+   "importance": 2,
+   "rel": [
+    {
+     "to": "arafel",
+     "how": "direction",
+     "dir": "E"
+    }
+   ],
+   "bounds": {
+    "N": "blightborder",
+    "E": "spine-of-the-world",
+    "S": "river-erinin",
+    "W": "river-mora"
+   },
+   "outline": [
+    [
+     200,
+     330
+    ],
+    [
+     480,
+     350
+    ],
+    [
+     880,
+     290
+    ],
+    [
+     930,
+     480
+    ],
+    [
+     850,
+     690
+    ],
+    [
+     560,
+     680
+    ],
+    [
+     270,
+     690
+    ],
+    [
+     240,
+     450
+    ]
+   ],
+   "outline_err": 80,
+   "terrain": "Rolling, heavily wooded hills; open farmland and plains in the west; mountains in the east.",
+   "climate": "Long, hard, snowy winters and short warm summers.",
+   "ground": "Timber and farmland. Trees are cleared for half a mile or more round each city.",
+   "architecture": "City-fortresses on high hills. Plain, strong stone walls with many towers; steep shingled roofs that nearly reach the ground to shed snow. Little ornament.",
+   "banner": "Black Hawk (stooping black hawk); Fal Dara flies its own lord's sign too.",
+   "towns": [
+    "fal-moran",
+    "fal-dara",
+    "fal-eisen",
+    "fal-sion",
+    "ankor-dail",
+    "camron-caan",
+    "mos-shirare",
+    "medo"
+   ],
+   "src": [
+    {
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Shienar"
+    },
+    {
+     "via": "https://13depository.blogspot.com/2009/05/great-hunt-read-though-2-survey-of.html"
+    },
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2019/01/15/the-wheel-of-time-atlas-shienar-malkier/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "fal-dara",
+   "name": "Fal Dara",
+   "kind": "place",
+   "type": "fortress",
+   "region": "shienar",
+   "importance": 2,
+   "pos": [
+    555,
+    615
+   ],
+   "pos_err": 60,
+   "rel": [
+    {
+     "to": "fal-moran",
+     "how": "direction",
+     "dir": "NNE",
+     "stated": false,
+     "src": [
+      {
+       "via": "https://13depository.blogspot.com/2009/05/great-hunt-read-though-2-survey-of.html"
+      }
+     ]
+    },
+    {
+     "to": "tarwins-gap",
+     "how": "direction",
+     "dir": "SW",
+     "stated": false
+    },
+    {
+     "to": "blightborder",
+     "how": "near",
+     "dir": "S"
+    }
+   ],
+   "status": "inhabited",
+   "aliases": [
+    "Mafal Dadaranell (Ogier city once on the site)"
+   ],
+   "terrain": "Hilltop city; farms outside, with open cleared ground beneath the walls.",
+   "look": "Towered city wall round steep-roofed houses. At the top a square stone keep behind its own towered wall and a wide dry moat set with spikes. Torchlit at night.",
+   "landmarks": [
+    {
+     "name": "Malkier Gate",
+     "look": "north gate of the keep"
+    },
+    {
+     "name": "King's Gate",
+     "look": "south gate"
+    },
+    {
+     "name": "East Gate",
+     "look": "east wall"
+    },
+    {
+     "name": "inner keep",
+     "look": "massive, plain stone, on the highest point"
+    }
+   ],
+   "note": "Sources differ on whether the named gates belong to the city wall or the keep wall.",
+   "src": [
+    {
+     "book": "EotW",
+     "ch": 48,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Fal%20Dara"
+    },
+    {
+     "book": "TGH",
+     "ch": 3,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Fal%20Dara"
+    },
+    {
+     "via": "https://wot.fandom.com/wiki/Fal_Dara"
+    },
+    {
+     "book": "EotW",
+     "ch": 46,
+     "via": "recall"
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "fal-dara-waygate",
+   "name": "Fal Dara Waygate",
+   "kind": "place",
+   "type": "waygate",
+   "region": "shienar",
+   "importance": 4,
+   "pos": [
+    552,
+    612
+   ],
+   "pos_err": 60,
+   "rel": [
+    {
+     "to": "fal-dara",
+     "how": "direction",
+     "dir": "SW",
+     "note": "a few miles"
+    }
+   ],
+   "look": "Standing slab carved with dense leaves and vines, alone in the woods where the Ogier city once stood.",
+   "src": [
+    {
+     "book": "EotW",
+     "ch": 45,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Ways"
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "fal-moran",
+   "name": "Fal Moran",
+   "kind": "place",
+   "type": "city",
+   "region": "shienar",
+   "importance": 2,
+   "pos": [
+    490,
+    490
+   ],
+   "pos_err": 90,
+   "rel": [
+    {
+     "to": "shienar",
+     "how": "in",
+     "note": "central or north-central"
+    },
+    {
+     "to": "fal-dara",
+     "how": "direction",
+     "dir": "SSW",
+     "stated": false
+    }
+   ],
+   "status": "inhabited",
+   "look": "Capital and royal seat: a heavily walled hill city. No detailed description found.",
+   "src": [
+    {
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Shienar"
+    },
+    {
+     "book": "KoD",
+     "ch": 20,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Malkier"
+    },
+    {
+     "via": "https://13depository.blogspot.com/2009/05/great-hunt-read-though-2-survey-of.html"
+    },
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2019/01/15/the-wheel-of-time-atlas-shienar-malkier/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true
+  },
+  {
+   "id": "medo",
+   "name": "Medo",
+   "kind": "place",
+   "type": "town",
+   "region": "shienar",
+   "importance": 4,
+   "pos": [
+    240,
+    455
+   ],
+   "pos_err": 70,
+   "rel": [
+    {
+     "to": "river-mora",
+     "how": "on"
+    },
+    {
+     "to": "fal-dara",
+     "how": "direction",
+     "dir": "SW",
+     "stated": false
+    }
+   ],
+   "status": "inhabited",
+   "terrain": "River landing where travellers from Fal Dara board ship for Tar Valon.",
+   "src": [
+    {
+     "via": "https://13depository.blogspot.com/2009/05/great-hunt-read-though-2-survey-of.html",
+     "note": "a village on the Mora"
+    },
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2019/05/29/the-wheel-of-time-atlas-the-great-hunt/",
+     "note": "calls it a major port"
+    },
+    {
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Shienar"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true
+  },
+  {
+   "id": "fal-eisen",
+   "name": "Fal Eisen",
+   "kind": "place",
+   "type": "fortress",
+   "region": "shienar",
+   "importance": 4,
+   "rel": [
+    {
+     "to": "shienar",
+     "how": "in"
+    }
+   ],
+   "status": "inhabited",
+   "look": "City-fortress of Lord Kayen Yokata. Position not given.",
+   "src": [
+    {
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Shienar"
+    },
+    {
+     "via": "https://13depository.blogspot.com/2009/05/great-hunt-read-though-2-survey-of.html"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true
+  },
+  {
+   "id": "fal-sion",
+   "name": "Fal Sion",
+   "kind": "place",
+   "type": "fortress",
+   "region": "shienar",
+   "importance": 4,
+   "rel": [
+    {
+     "to": "shienar",
+     "how": "in"
+    },
+    {
+     "to": "blightborder",
+     "how": "near",
+     "stated": false
+    }
+   ],
+   "status": "inhabited",
+   "src": [
+    {
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Shienar"
+    },
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2019/01/15/the-wheel-of-time-atlas-shienar-malkier/",
+     "note": "places it near the Blightborder"
+    }
+   ],
+   "confidence": "low",
+   "stated": true
+  },
+  {
+   "id": "camron-caan",
+   "name": "Camron Caan",
+   "kind": "place",
+   "type": "fortress",
+   "region": "shienar",
+   "importance": 4,
+   "rel": [
+    {
+     "to": "shienar",
+     "how": "in"
+    },
+    {
+     "to": "blightborder",
+     "how": "near",
+     "stated": false
+    }
+   ],
+   "status": "inhabited",
+   "src": [
+    {
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Shienar"
+    },
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2019/01/15/the-wheel-of-time-atlas-shienar-malkier/",
+     "note": "places it near the Blightborder"
+    }
+   ],
+   "confidence": "low",
+   "stated": true
+  },
+  {
+   "id": "mos-shirare",
+   "name": "Mos Shirare",
+   "kind": "place",
+   "type": "fortress",
+   "region": "shienar",
+   "importance": 4,
+   "rel": [
+    {
+     "to": "shienar",
+     "how": "in"
+    },
+    {
+     "to": "blightborder",
+     "how": "near",
+     "stated": false
+    }
+   ],
+   "status": "inhabited",
+   "src": [
+    {
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Shienar"
+    },
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2019/01/15/the-wheel-of-time-atlas-shienar-malkier/",
+     "note": "places it near the Blightborder"
+    }
+   ],
+   "confidence": "low",
+   "stated": true
+  },
+  {
+   "id": "ankor-dail",
+   "name": "Ankor Dail",
+   "kind": "place",
+   "type": "fortress",
+   "region": "shienar",
+   "importance": 4,
+   "pos": [
+    830,
+    390
+   ],
+   "pos_err": 80,
+   "rel": [
+    {
+     "to": "niamh-passes",
+     "how": "near",
+     "stated": false
+    },
+    {
+     "to": "spine-of-the-world",
+     "how": "direction",
+     "dir": "W"
+    }
+   ],
+   "status": "inhabited",
+   "look": "Fortress guarding the Eastern Marches against Aiel.",
+   "src": [
+    {
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Shienar"
+    },
+    {
+     "via": "https://13depository.blogspot.com/2009/05/great-hunt-read-though-2-survey-of.html"
+    },
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2019/01/15/the-wheel-of-time-atlas-shienar-malkier/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true
+  },
+  {
+   "id": "niamh-passes",
+   "name": "Niamh Passes",
+   "kind": "place",
+   "type": "pass",
+   "region": "spine-of-the-world",
+   "importance": 3,
+   "pos": [
+    940,
+    340
+   ],
+   "pos_err": 80,
+   "rel": [
+    {
+     "to": "spine-of-the-world",
+     "how": "in"
+    },
+    {
+     "to": "river-erinin",
+     "how": "source",
+     "dir": "N"
+    }
+   ],
+   "terrain": "High passes joining south-east Shienar to the Aiel Waste.",
+   "src": [
+    {
+     "book": "TFoH",
+     "ch": "prologue",
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Spine%20of%20the%20World"
+    },
+    {
+     "via": "https://wot.fandom.com/wiki/Westlands",
+     "note": "Erinin leaves the Spine just south of here"
+    },
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/category/the-wheel-of-time-atlas/page/2/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "field-of-merrilor",
+   "name": "Field of Merrilor",
+   "kind": "place",
+   "type": "battlefield",
+   "region": "shienar",
+   "importance": 3,
+   "pos": [
+    215,
+    345
+   ],
+   "pos_err": 60,
+   "rel": [
+    {
+     "to": [
+      "river-mora",
+      "river-erinin"
+     ],
+     "how": "between",
+     "note": "in the angle where they meet"
+    },
+    {
+     "to": "arafel",
+     "how": "borders"
+    }
+   ],
+   "status": "abandoned",
+   "terrain": "Large triangle of grassland, rivers on two sides and woods on the third; bogs to the south-west.",
+   "landmarks": [
+    {
+     "name": "Dashar Knob",
+     "look": "Rocky outcrop about 100 feet high with cliff sides"
+    },
+    {
+     "name": "Polov Heights",
+     "look": "Flat-topped hill about 40 feet high on the Arafellin bank, steepest toward the river"
+    },
+    {
+     "name": "Hawal Ford",
+     "look": "shallows of the Mora"
+    },
+    {
+     "name": "tower ruins",
+     "look": "broken fortress stones at the north end"
+    }
+   ],
+   "src": [
+    {
+     "book": "AMoL",
+     "ch": 5,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Field%20of%20Merrilor"
+    },
+    {
+     "via": "https://wot.fandom.com/wiki/Field_of_Merrilor"
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "hardan",
+   "name": "Hardan",
+   "kind": "region",
+   "type": "former-nation",
+   "importance": 5,
+   "pos": [
+    350,
+    170
+   ],
+   "pos_err": 100,
+   "rel": [
+    {
+     "to": [
+      "shienar",
+      "cairhien"
+     ],
+     "how": "between"
+    }
+   ],
+   "status": "abandoned",
+   "terrain": "Empty former farmland and forest between the Erinin and Kinslayer's Dagger; faint old roads.",
+   "note": "Its ruined capital is Harad Dakar.",
+   "src": [
+    {
+     "via": "https://13depository.blogspot.com/2009/05/great-hunt-read-though-2-survey-of.html"
+    },
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2019/05/29/the-wheel-of-time-atlas-the-great-hunt/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true
+  },
+  {
+   "id": "harad-dakar",
+   "name": "Harad Dakar",
+   "kind": "place",
+   "type": "ruin",
+   "region": "hardan",
+   "importance": 5,
+   "rel": [
+    {
+     "to": "river-erinin",
+     "how": "near",
+     "dir": "S"
+    }
+   ],
+   "status": "ruined",
+   "src": [
+    {
+     "book": "TGH",
+     "ch": 10,
+     "via": "https://discmaster.textfiles.com/view/11799/2013.06.linuxmafia.com/linuxmafia.com/pub/jordan/Summaries/tgh.txt",
+     "note": "summary calls it an abandoned village"
+    }
+   ],
+   "confidence": "low",
+   "stated": true
+  },
+  {
+   "id": "arafel",
+   "name": "Arafel",
+   "kind": "region",
+   "type": "nation",
+   "importance": 2,
+   "rel": [
+    {
+     "to": [
+      "kandor",
+      "shienar"
+     ],
+     "how": "between"
+    }
+   ],
+   "bounds": {
+    "N": "blightborder",
+    "E": "river-mora",
+    "S": "river-erinin",
+    "W": "kandor"
+   },
+   "outline": [
+    [
+     -350,
+     730
+    ],
+    [
+     270,
+     690
+    ],
+    [
+     240,
+     450
+    ],
+    [
+     200,
+     330
+    ],
+    [
+     60,
+     230
+    ],
+    [
+     -250,
+     330
+    ],
+    [
+     -350,
+     480
+    ]
+   ],
+   "outline_err": 100,
+   "terrain": "Plains and rolling country, mountainous toward Kandor at the Firchon Pass.",
+   "climate": "Cold northern winters, short summers.",
+   "architecture": "Bells are the national motif.",
+   "towns": [
+    "shol-arbela",
+    "tifans-well",
+    "jakanda",
+    "silverwall-keeps"
+   ],
+   "banner": "Three white roses on red and three red roses on white, quartered (recalled)",
+   "src": [
+    {
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Arafel"
+    },
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2019/01/15/the-wheel-of-time-atlas-kandor-arafel/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "shol-arbela",
+   "name": "Shol Arbela",
+   "kind": "place",
+   "type": "city",
+   "region": "arafel",
+   "importance": 2,
+   "pos": [
+    -60,
+    530
+   ],
+   "pos_err": 100,
+   "rel": [
+    {
+     "to": "chachin",
+     "how": "direction",
+     "dir": "E"
+    },
+    {
+     "to": "fal-moran",
+     "how": "direction",
+     "dir": "W"
+    }
+   ],
+   "status": "inhabited",
+   "look": "The City of Ten Thousand Bells. Large, human-built after the Trolloc Wars, not on an Ogier site. No further description found, so bell towers are an artist's inference.",
+   "src": [
+    {
+     "book": "KoD",
+     "ch": 9,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Arafel"
+    },
+    {
+     "via": "https://wot.fandom.com/wiki/Shol_Arbela"
+    },
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2019/01/15/the-wheel-of-time-atlas-kandor-arafel/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "silverwall-keeps",
+   "name": "Silverwall Keeps",
+   "kind": "place",
+   "type": "fortress",
+   "region": "arafel",
+   "importance": 4,
+   "pos": [
+    -335,
+    600
+   ],
+   "pos_err": 70,
+   "rel": [
+    {
+     "to": "firchon-pass",
+     "how": "on"
+    },
+    {
+     "to": "shol-arbela",
+     "how": "direction",
+     "dir": "W"
+    }
+   ],
+   "look": "Paired fortifications commanding the pass (pairing inferred from the name).",
+   "src": [
+    {
+     "book": "ToM",
+     "ch": 42,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Arafel"
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "firchon-pass",
+   "name": "Firchon Pass",
+   "kind": "place",
+   "type": "pass",
+   "region": "arafel",
+   "importance": 4,
+   "pos": [
+    -345,
+    600
+   ],
+   "pos_err": 70,
+   "rel": [
+    {
+     "to": [
+      "chachin",
+      "shol-arbela"
+     ],
+     "how": "between"
+    },
+    {
+     "to": "kandor",
+     "how": "borders"
+    }
+   ],
+   "terrain": "Mountain pass just inside Arafel on the main east-west road.",
+   "src": [
+    {
+     "book": "ToM",
+     "ch": 42,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Arafel"
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "tifans-well",
+   "name": "Tifan's Well",
+   "kind": "place",
+   "type": "village",
+   "region": "arafel",
+   "importance": 4,
+   "pos": [
+    60,
+    340
+   ],
+   "pos_err": 110,
+   "rel": [
+    {
+     "to": "arafel",
+     "how": "in",
+     "note": "probably the south; inferred"
+    }
+   ],
+   "status": "inhabited",
+   "terrain": "Small village on open plains; home of two retired Aes Sedai sisters.",
+   "src": [
+    {
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Arafel"
+    },
+    {
+     "book": "TGH",
+     "ch": 22,
+     "via": "https://discmaster.textfiles.com/view/11799/2013.06.linuxmafia.com/linuxmafia.com/pub/jordan/Summaries/tgh.txt"
+    },
+    {
+     "via": "https://13depository.blogspot.com/2009/10/storm-is-coming-8-on-frontline-between.html"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true
+  },
+  {
+   "id": "jakanda",
+   "name": "Jakanda",
+   "kind": "place",
+   "type": "town",
+   "region": "arafel",
+   "importance": 5,
+   "rel": [
+    {
+     "to": "arafel",
+     "how": "in"
+    }
+   ],
+   "src": [
+    {
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Arafel"
+    }
+   ],
+   "confidence": "low",
+   "stated": true
+  },
+  {
+   "id": "kandor",
+   "name": "Kandor",
+   "kind": "region",
+   "type": "nation",
+   "importance": 2,
+   "rel": [
+    {
+     "to": [
+      "saldaea",
+      "arafel"
+     ],
+     "how": "between"
+    }
+   ],
+   "bounds": {
+    "N": "blightborder",
+    "E": "arafel",
+    "S": "black-hills",
+    "W": "plain-of-lances"
+   },
+   "outline": [
+    [
+     -850,
+     760
+    ],
+    [
+     -350,
+     730
+    ],
+    [
+     -350,
+     480
+    ],
+    [
+     -450,
+     430
+    ],
+    [
+     -800,
+     470
+    ]
+   ],
+   "outline_err": 90,
+   "terrain": "Hill and mountain country in the middle and north, plains to the west, thinning settlement in the south.",
+   "climate": "Harsh winters. Chachin's altitude is enough to leave newcomers short of breath.",
+   "architecture": "Stone buildings under colourful glazed roof tiles.",
+   "banner": "Prancing Red Horse",
+   "towns": [
+    "chachin",
+    "canluum"
+   ],
+   "src": [
+    {
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Kandor"
+    },
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2019/01/15/the-wheel-of-time-atlas-kandor-arafel/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "chachin",
+   "name": "Chachin",
+   "kind": "place",
+   "type": "city",
+   "region": "kandor",
+   "importance": 2,
+   "pos": [
+    -540,
+    590
+   ],
+   "pos_err": 80,
+   "rel": [
+    {
+     "to": "canluum",
+     "how": "direction",
+     "dir": "NNW",
+     "stated": false
+    },
+    {
+     "to": "shol-arbela",
+     "how": "direction",
+     "dir": "W"
+    }
+   ],
+   "status": "inhabited",
+   "terrain": "Mountain city over several hills with three high peaks inside it.",
+   "look": "Three tall ringwalls and a dry moat 100 feet wide crossed by two dozen fortified bridges. Bright glazed roofs climb toward three mountains.",
+   "landmarks": [
+    {
+     "name": "Aesdaishar Palace",
+     "look": "Domes and spires on the tallest of the three peaks, about 5,000 feet above the city roofs"
+    },
+    {
+     "name": "Bridge of Sunrise",
+     "look": "Eastern entrance, where the Canluum road arrives"
+    }
+   ],
+   "src": [
+    {
+     "book": "NS",
+     "ch": 22,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Chachin"
+    },
+    {
+     "via": "https://wot.fandom.com/wiki/Chachin"
+    },
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2019/01/15/the-wheel-of-time-atlas-kandor-arafel/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "canluum",
+   "name": "Canluum",
+   "kind": "place",
+   "type": "city",
+   "region": "kandor",
+   "importance": 3,
+   "pos": [
+    -395,
+    450
+   ],
+   "pos_err": 60,
+   "rel": [
+    {
+     "to": "arafel",
+     "how": "direction",
+     "dir": "W",
+     "miles_range": [
+      0,
+      50
+     ],
+     "src": [
+      {
+       "via": "https://wot.fandom.com/wiki/Canluum"
+      }
+     ]
+    },
+    {
+     "to": "tar-valon",
+     "how": "direction",
+     "dir": "NNW",
+     "miles_range": [
+      550,
+      650
+     ],
+     "stated": false,
+     "src": [
+      {
+       "book": "NS",
+       "via": "https://wot.fandom.com/wiki/User_blog:Moridin_2000/Canonical_Map_Distances",
+       "note": "distance from the short-story version; the direction is inferred"
+      }
+     ]
+    }
+   ],
+   "status": "inhabited",
+   "terrain": "Spread over many hills.",
+   "look": "Thick wall and a dry moat fifty paces wide and ten deep, crossed by five stone bridges. Stone and brick houses.",
+   "landmarks": [
+    {
+     "name": "Stag's Stand",
+     "look": "The tallest hill, topped by Lord Marcasiev's fortress-like palace and red stag banners"
+    },
+    {
+     "name": "the Deeps",
+     "look": "Poor, tangled quarter under the north wall"
+    }
+   ],
+   "src": [
+    {
+     "book": "NS",
+     "ch": 15,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Canluum"
+    },
+    {
+     "via": "https://wot.fandom.com/wiki/Canluum"
+    },
+    {
+     "via": "https://wot.fandom.com/wiki/User_blog:Moridin_2000/Canonical_Map_Distances"
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "heeth-tower",
+   "name": "Heeth Tower",
+   "kind": "place",
+   "type": "fortress",
+   "region": "kandor",
+   "importance": 4,
+   "pos": [
+    -600,
+    745
+   ],
+   "pos_err": 70,
+   "rel": [
+    {
+     "to": "blightborder",
+     "how": "near"
+    },
+    {
+     "to": "chachin",
+     "how": "direction",
+     "dir": "N",
+     "stated": false
+    }
+   ],
+   "status": "inhabited",
+   "look": "Fortified watchtower with signal fires and mirrors, on a chain running back to Chachin.",
+   "changes": [
+    {
+     "what": "Falls to Shadowspawn at the start of the Last Battle.",
+     "src": [
+      {
+       "book": "ToM",
+       "ch": "epilogue",
+       "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Kandor"
+      }
+     ]
+    }
+   ],
+   "src": [
+    {
+     "book": "ToM",
+     "ch": "prologue",
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Kandor"
+    },
+    {
+     "book": "ToM",
+     "ch": "epilogue",
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Kandor"
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "barklan-tower",
+   "name": "Barklan Tower",
+   "kind": "place",
+   "type": "fortress",
+   "region": "kandor",
+   "importance": 5,
+   "rel": [
+    {
+     "to": "blightborder",
+     "how": "near"
+    },
+    {
+     "to": "kandor",
+     "how": "in",
+     "dir": "N"
+    }
+   ],
+   "src": [
+    {
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Kandor"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true
+  },
+  {
+   "id": "farmay-tower",
+   "name": "Farmay Tower",
+   "kind": "place",
+   "type": "fortress",
+   "region": "kandor",
+   "importance": 5,
+   "rel": [
+    {
+     "to": "blightborder",
+     "how": "near"
+    },
+    {
+     "to": "kandor",
+     "how": "in",
+     "dir": "N"
+    }
+   ],
+   "src": [
+    {
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Kandor"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true
+  },
+  {
+   "id": "rena-tower",
+   "name": "Rena Tower",
+   "kind": "place",
+   "type": "fortress",
+   "region": "kandor",
+   "importance": 5,
+   "rel": [
+    {
+     "to": "blightborder",
+     "how": "near"
+    },
+    {
+     "to": "kandor",
+     "how": "in",
+     "dir": "N"
+    }
+   ],
+   "src": [
+    {
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Kandor"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true
+  },
+  {
+   "id": "ravinda",
+   "name": "Ravinda",
+   "kind": "place",
+   "type": "town",
+   "region": "kandor",
+   "importance": 5,
+   "rel": [
+    {
+     "to": "kandor",
+     "how": "in"
+    }
+   ],
+   "src": [
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2019/01/15/the-wheel-of-time-atlas-kandor-arafel/",
+     "note": "listed without location"
+    }
+   ],
+   "confidence": "low",
+   "stated": true
+  },
+  {
+   "id": "manala",
+   "name": "Manala",
+   "kind": "place",
+   "type": "town",
+   "region": "kandor",
+   "importance": 5,
+   "rel": [
+    {
+     "to": "kandor",
+     "how": "in"
+    }
+   ],
+   "src": [
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2019/01/15/the-wheel-of-time-atlas-kandor-arafel/",
+     "note": "listed without location"
+    }
+   ],
+   "confidence": "low",
+   "stated": true
+  },
+  {
+   "id": "plain-of-lances",
+   "name": "Plain of Lances",
+   "kind": "region",
+   "type": "plain",
+   "importance": 3,
+   "pos": [
+    -920,
+    600
+   ],
+   "pos_err": 120,
+   "rel": [
+    {
+     "to": [
+      "saldaea",
+      "kandor"
+     ],
+     "how": "between"
+    }
+   ],
+   "terrain": "Big rolling grassland, ideal for cavalry, reaching along northern Kandor.",
+   "look": "Open grass to the horizon with watchtowers far off.",
+   "src": [
+    {
+     "book": "ToM",
+     "ch": 7,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Kandor"
+    },
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2019/01/15/the-wheel-of-time-atlas-saldaea/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true
+  },
+  {
+   "id": "saldaea",
+   "name": "Saldaea",
+   "kind": "region",
+   "type": "nation",
+   "importance": 2,
+   "rel": [
+    {
+     "to": "kandor",
+     "how": "direction",
+     "dir": "W"
+    },
+    {
+     "to": "arad-doman",
+     "how": "direction",
+     "dir": "N"
+    }
+   ],
+   "bounds": {
+    "N": "blightborder",
+    "E": "plain-of-lances",
+    "S": "arad-doman",
+    "W": "aryth-ocean"
+   },
+   "outline": [
+    [
+     -1950,
+     850
+    ],
+    [
+     -1080,
+     760
+    ],
+    [
+     -900,
+     760
+    ],
+    [
+     -880,
+     350
+    ],
+    [
+     -1150,
+     150
+    ],
+    [
+     -1950,
+     150
+    ]
+   ],
+   "outline_err": 130,
+   "climate": "Cold northern winters; the Banikhan range blocks ocean weather.",
+   "terrain": "Forest and farmland in the south, hills rising to coastal mountains in the west, plains in the east, rocky barrens by the Blight.",
+   "architecture": "Fortress towns, signal towers and beacons along the north.",
+   "banner": "Three silver fish on dark blue (recalled)",
+   "regions": [
+    "Asnelle",
+    "Bashere",
+    "Gahaur",
+    "Ganai",
+    "Kunwar",
+    "Shahayni",
+    "Sidona",
+    "Tyr"
+   ],
+   "towns": [
+    "maradon",
+    "irinjavar",
+    "kayacun",
+    "mehar"
+   ],
+   "src": [
+    {
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Saldaea"
+    },
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2019/01/15/the-wheel-of-time-atlas-saldaea/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "maradon",
+   "name": "Maradon",
+   "kind": "place",
+   "type": "city",
+   "region": "saldaea",
+   "importance": 2,
+   "pos": [
+    -1080,
+    590
+   ],
+   "pos_err": 130,
+   "rel": [
+    {
+     "to": "river-arinelle",
+     "how": "on",
+     "note": "east bank"
+    },
+    {
+     "to": "blightborder",
+     "how": "near",
+     "dir": "S"
+    },
+    {
+     "to": "tar-valon",
+     "how": "direction",
+     "dir": "WNW",
+     "miles": 1200,
+     "stated": false,
+     "src": [
+      {
+       "via": "https://atlasoficeandfireblog.wordpress.com/2019/01/19/the-wheel-of-time-atlas-tar-valon/",
+       "note": "fan atlas; measured or inferred, not a quotation"
+      }
+     ]
+    }
+   ],
+   "status": "inhabited",
+   "aliases": [
+    "Deranbar (older city on the site)"
+   ],
+   "terrain": "In a bend of the Arinelle, which serves as moat.",
+   "look": "High, very thick walls and towers from which the Blight can be seen. Main gates face north.",
+   "landmarks": [
+    {
+     "name": "Cordamora Palace",
+     "look": "Royal residence just inside the main gates"
+    }
+   ],
+   "changes": [
+    {
+     "what": "Wall breached and much of the city ruined by Shadowspawn.",
+     "src": [
+      {
+       "book": "ToM",
+       "ch": 28,
+       "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Maradon"
+      }
+     ]
+    }
+   ],
+   "src": [
+    {
+     "book": "EotW",
+     "ch": 18,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Maradon"
+    },
+    {
+     "book": "ToM",
+     "ch": 28,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Maradon"
+    },
+    {
+     "book": "LoC",
+     "ch": 20,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Maradon"
+    },
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2019/01/15/the-wheel-of-time-atlas-saldaea/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    },
+    {
+     "via": "https://wot.fandom.com/wiki/Maradon"
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "maradon-waygate",
+   "name": "Maradon Waygate",
+   "kind": "place",
+   "type": "waygate",
+   "region": "saldaea",
+   "importance": 5,
+   "rel": [
+    {
+     "to": "maradon",
+     "how": "near"
+    }
+   ],
+   "src": [
+    {
+     "book": "LoC",
+     "ch": 20,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Maradon"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true
+  },
+  {
+   "id": "irinjavar",
+   "name": "Irinjavar",
+   "kind": "place",
+   "type": "town",
+   "region": "saldaea",
+   "importance": 4,
+   "rel": [
+    {
+     "to": "saldaea",
+     "how": "in"
+    }
+   ],
+   "src": [
+    {
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Saldaea"
+    },
+    {
+     "via": "https://13depository.blogspot.com/2009/10/storm-is-coming-8-on-frontline-between.html",
+     "note": "battle site of Taim and Bashere; unlocated"
+    }
+   ],
+   "confidence": "low",
+   "stated": true
+  },
+  {
+   "id": "kayacun",
+   "name": "Kayacun",
+   "kind": "place",
+   "type": "village",
+   "region": "saldaea",
+   "importance": 4,
+   "pos": [
+    -1700,
+    480
+   ],
+   "pos_err": 150,
+   "rel": [
+    {
+     "to": "banikhan-mountains",
+     "how": "near"
+    }
+   ],
+   "status": "inhabited",
+   "src": [
+    {
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Saldaea"
+    },
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2019/01/15/the-wheel-of-time-atlas-saldaea/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true
+  },
+  {
+   "id": "mehar",
+   "name": "Mehar",
+   "kind": "place",
+   "type": "town",
+   "region": "saldaea",
+   "importance": 5,
+   "rel": [
+    {
+     "to": "saldaea",
+     "how": "in"
+    }
+   ],
+   "src": [
+    {
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Saldaea"
+    }
+   ],
+   "confidence": "low",
+   "stated": true
+  },
+  {
+   "id": "banikhan-mountains",
+   "name": "Banikhan Mountains",
+   "kind": "range",
+   "type": "mountains",
+   "region": "saldaea",
+   "importance": 3,
+   "aliases": [
+    "Sea Wall",
+    "Sea Wall of Saldaea"
+   ],
+   "path": [
+    [
+     -1830,
+     820
+    ],
+    [
+     -1800,
+     500
+    ],
+    [
+     -1780,
+     200
+    ]
+   ],
+   "path_err": 130,
+   "spread_miles": 80,
+   "snowline": "winter",
+   "look": "Coastal wall of mountains shielding Saldaea from the Aryth Ocean.",
+   "src": [
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2019/01/15/the-wheel-of-time-atlas-saldaea/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    },
+    {
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Geography"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true
+  },
+  {
+   "id": "worlds-end",
+   "name": "World's End",
+   "kind": "line",
+   "type": "cliff",
+   "region": "saldaea",
+   "importance": 3,
+   "path": [
+    [
+     -1950,
+     850
+    ],
+    [
+     -1960,
+     500
+    ],
+    [
+     -1950,
+     180
+    ]
+   ],
+   "path_err": 130,
+   "character": "Unbroken cliffs and broken rock above reefs for hundreds of miles, with no harbour.",
+   "src": [
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2019/01/15/the-wheel-of-time-atlas-saldaea/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    },
+    {
+     "book": "KoD",
+     "ch": 20,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Saldaea"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true
+  },
+  {
+   "id": "proska-flats",
+   "name": "Proska Flats",
+   "kind": "region",
+   "type": "plain",
+   "region": "saldaea",
+   "importance": 4,
+   "pos": [
+    -1200,
+    680
+   ],
+   "pos_err": 150,
+   "rel": [
+    {
+     "to": "blightborder",
+     "how": "near",
+     "dir": "S"
+    },
+    {
+     "to": "kremer-road",
+     "how": "direction",
+     "dir": "N"
+    }
+   ],
+   "look": "Flat, rocky, almost barren ground near the Blight.",
+   "src": [
+    {
+     "book": "ToM",
+     "ch": "prologue",
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Saldaea"
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "kremer-road",
+   "name": "Kremer Road",
+   "kind": "line",
+   "type": "road",
+   "region": "saldaea",
+   "importance": 4,
+   "character": "Major east-west road, south of the Proska Flats. End points not given.",
+   "src": [
+    {
+     "book": "ToM",
+     "ch": "prologue",
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Saldaea"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true
+  },
+  {
+   "id": "tar-valon",
+   "name": "Tar Valon",
+   "kind": "place",
+   "type": "city",
+   "importance": 1,
+   "pos": [
+    0,
+    0
+   ],
+   "pos_err": 0,
+   "rel": [
+    {
+     "to": "river-erinin",
+     "how": "in",
+     "note": "island"
+    }
+   ],
+   "status": "inhabited",
+   "terrain": "River island in a wide, flat plain.",
+   "size": {
+    "miles_ns": 8,
+    "miles_ew": "over 2; 3 in one source"
+   },
+   "population": "about 500,000",
+   "look": "A white city filling its island: the gleaming Shining Walls, soaring towers joined by high skybridges, and Ogier buildings shaped like waves, shells, cliffs or animals.",
+   "landmarks": [
+    {
+     "name": "White Tower",
+     "look": "Bone-white, gently tapering round tower at the centre, about 600 feet tall, 300+ wide at the base and 200 at the flat top, with two broad wings"
+    },
+    {
+     "name": "Shining Walls",
+     "look": "White walls about 50 feet high with 64 round towers of about 100 feet"
+    },
+    {
+     "name": "Northharbor and Southharbor",
+     "look": "Walled, ring-shaped harbours at the island's tips, each closed by a great chain; the northern one nearly a mile across"
+    },
+    {
+     "name": "six bridges",
+     "look": "Lace-like pale stone spans, close to a mile or more long, rising in one arch without piers in the water (recalled)"
+    },
+    {
+     "name": "Ogier Grove",
+     "look": "Walled park of giant trees about two miles across, in the south-east, with the Waygate inside"
+    }
+   ],
+   "src": [
+    {
+     "book": "TGH",
+     "ch": 18,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Tar%20Valon"
+    },
+    {
+     "book": "TDR",
+     "ch": 30,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Tar%20Valon"
+    },
+    {
+     "via": "https://wot.fandom.com/wiki/Tar_Valon"
+    },
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2019/01/19/the-wheel-of-time-atlas-tar-valon/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "white-tower",
+   "name": "White Tower",
+   "kind": "place",
+   "type": "monument",
+   "region": "tar-valon",
+   "importance": 1,
+   "pos": [
+    0,
+    0
+   ],
+   "pos_err": 0,
+   "rel": [
+    {
+     "to": "tar-valon",
+     "how": "in",
+     "note": "centre"
+    }
+   ],
+   "height_ft": 600,
+   "look": "See Tar Valon. Built from 98 to 202 AB with Ogier masons.",
+   "src": [
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2019/01/19/the-wheel-of-time-atlas-tar-valon/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    },
+    {
+     "book": "NS",
+     "ch": 1,
+     "via": "https://wot.fandom.com/wiki/Tar_Valon",
+     "note": "tallest structure known"
+    },
+    {
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Tar%20Valon"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true
+  },
+  {
+   "id": "tar-valon-waygate",
+   "name": "Tar Valon Waygate",
+   "kind": "place",
+   "type": "waygate",
+   "region": "tar-valon",
+   "importance": 4,
+   "pos": [
+    0.8,
+    -2
+   ],
+   "pos_err": 1.5,
+   "rel": [
+    {
+     "to": "white-tower",
+     "how": "direction",
+     "dir": "S"
+    }
+   ],
+   "look": "Leaf-carved stone slab deep in the Ogier Grove.",
+   "src": [
+    {
+     "book": "LoC",
+     "ch": 20,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Tar%20Valon"
+    },
+    {
+     "book": "TGH",
+     "ch": 39,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Tar%20Valon"
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "luagde",
+   "name": "Luagde",
+   "kind": "place",
+   "type": "village",
+   "region": "tar-valon",
+   "importance": 4,
+   "pos": [
+    2.5,
+    3.5
+   ],
+   "pos_err": 1.5,
+   "rel": [
+    {
+     "to": "tar-valon",
+     "how": "direction",
+     "dir": "NE"
+    }
+   ],
+   "status": "inhabited",
+   "look": "Brick-built bridge town at the mainland end of one of the six bridges.",
+   "src": [
+    {
+     "book": "TGH",
+     "ch": 18,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Tar%20Valon"
+    },
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2019/01/19/the-wheel-of-time-atlas-tar-valon/",
+     "note": "gives the clockwise order"
+    },
+    {
+     "via": "https://wot.fandom.com/wiki/Tar_Valon"
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "daghain",
+   "name": "Daghain",
+   "kind": "place",
+   "type": "village",
+   "region": "tar-valon",
+   "importance": 4,
+   "pos": [
+    2.6,
+    0
+   ],
+   "pos_err": 1.5,
+   "rel": [
+    {
+     "to": "tar-valon",
+     "how": "direction",
+     "dir": "E"
+    }
+   ],
+   "status": "inhabited",
+   "look": "Brick-built bridge town at the mainland end of one of the six bridges.",
+   "src": [
+    {
+     "book": "TGH",
+     "ch": 18,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Tar%20Valon"
+    },
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2019/01/19/the-wheel-of-time-atlas-tar-valon/",
+     "note": "gives the clockwise order"
+    },
+    {
+     "via": "https://wot.fandom.com/wiki/Tar_Valon"
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "osenrein",
+   "name": "Osenrein",
+   "kind": "place",
+   "type": "village",
+   "region": "tar-valon",
+   "importance": 4,
+   "pos": [
+    2.5,
+    -3.5
+   ],
+   "pos_err": 1.5,
+   "rel": [
+    {
+     "to": "tar-valon",
+     "how": "direction",
+     "dir": "SE"
+    }
+   ],
+   "status": "inhabited",
+   "look": "Brick-built bridge town at the mainland end of one of the six bridges.",
+   "src": [
+    {
+     "book": "TGH",
+     "ch": 18,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Tar%20Valon"
+    },
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2019/01/19/the-wheel-of-time-atlas-tar-valon/",
+     "note": "gives the clockwise order"
+    },
+    {
+     "via": "https://wot.fandom.com/wiki/Tar_Valon"
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "alindaer",
+   "name": "Alindaer",
+   "kind": "place",
+   "type": "village",
+   "region": "tar-valon",
+   "importance": 4,
+   "pos": [
+    -2.5,
+    -3.5
+   ],
+   "pos_err": 1.5,
+   "rel": [
+    {
+     "to": "tar-valon",
+     "how": "direction",
+     "dir": "SW"
+    }
+   ],
+   "status": "inhabited",
+   "look": "Brick-built bridge town at the mainland end of one of the six bridges.",
+   "src": [
+    {
+     "book": "TGH",
+     "ch": 18,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Tar%20Valon"
+    },
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2019/01/19/the-wheel-of-time-atlas-tar-valon/",
+     "note": "gives the clockwise order"
+    },
+    {
+     "via": "https://wot.fandom.com/wiki/Tar_Valon"
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "darein",
+   "name": "Darein",
+   "kind": "place",
+   "type": "village",
+   "region": "tar-valon",
+   "importance": 4,
+   "pos": [
+    -2.6,
+    0
+   ],
+   "pos_err": 1.5,
+   "rel": [
+    {
+     "to": "tar-valon",
+     "how": "direction",
+     "dir": "W"
+    }
+   ],
+   "status": "inhabited",
+   "look": "Brick-built bridge town at the mainland end of one of the six bridges.",
+   "src": [
+    {
+     "book": "TGH",
+     "ch": 18,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Tar%20Valon"
+    },
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2019/01/19/the-wheel-of-time-atlas-tar-valon/",
+     "note": "gives the clockwise order"
+    },
+    {
+     "via": "https://wot.fandom.com/wiki/Tar_Valon"
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "jualdhe",
+   "name": "Jualdhe",
+   "kind": "place",
+   "type": "village",
+   "region": "tar-valon",
+   "importance": 4,
+   "pos": [
+    -2.5,
+    3.5
+   ],
+   "pos_err": 1.5,
+   "rel": [
+    {
+     "to": "tar-valon",
+     "how": "direction",
+     "dir": "NW"
+    }
+   ],
+   "status": "inhabited",
+   "look": "Brick-built bridge town at the mainland end of one of the six bridges.",
+   "src": [
+    {
+     "book": "TGH",
+     "ch": 18,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Tar%20Valon"
+    },
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2019/01/19/the-wheel-of-time-atlas-tar-valon/",
+     "note": "gives the clockwise order"
+    },
+    {
+     "via": "https://wot.fandom.com/wiki/Tar_Valon"
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "dorlan",
+   "name": "Dorlan",
+   "kind": "place",
+   "type": "village",
+   "region": "tar-valon",
+   "importance": 5,
+   "rel": [
+    {
+     "to": "tar-valon",
+     "how": "near"
+    }
+   ],
+   "status": "inhabited",
+   "look": "Hamlet too small for an inn; dairy farms (recalled).",
+   "src": [
+    {
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Tar%20Valon"
+    },
+    {
+     "via": "https://wot.fandom.com/wiki/Tar_Valon"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true
+  },
+  {
+   "id": "eldone-market",
+   "name": "Eldone Market",
+   "kind": "place",
+   "type": "village",
+   "region": "tar-valon",
+   "importance": 5,
+   "rel": [
+    {
+     "to": "tar-valon",
+     "how": "near"
+    }
+   ],
+   "status": "inhabited",
+   "src": [
+    {
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Tar%20Valon"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true
+  },
+  {
+   "id": "dragonmount",
+   "name": "Dragonmount",
+   "kind": "place",
+   "type": "peak",
+   "region": "tar-valon",
+   "importance": 1,
+   "pos": [
+    -27,
+    -15
+   ],
+   "pos_err": 8,
+   "rel": [
+    {
+     "to": "tar-valon",
+     "how": "direction",
+     "dir": "WSW",
+     "miles_range": [
+      30,
+      40
+     ],
+     "stated": false,
+     "src": [
+      {
+       "via": "https://atlasoficeandfireblog.wordpress.com/2019/01/19/the-wheel-of-time-atlas-tar-valon/",
+       "note": "fan atlas; measured or inferred, not a quotation"
+      }
+     ],
+     "note": "sources say W or SW"
+    }
+   ],
+   "height_note": "No surveyed height. See conflicts. Suggested display height 25,000 to 30,000 feet; not a book figure.",
+   "terrain": "Lone volcano on a flat plain.",
+   "look": "Immense single cone with a broken, jagged summit and a great rent in one side, always trailing smoke. Snow on the upper slopes. Its evening shadow just reaches the city.",
+   "src": [
+    {
+     "book": "CoT",
+     "ch": 16,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Dragonmount"
+    },
+    {
+     "book": "KoD",
+     "ch": 1,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Dragonmount"
+    },
+    {
+     "book": "EotW",
+     "ch": "prologue",
+     "via": "recall",
+     "note": "its creation"
+    },
+    {
+     "via": "https://wot.fandom.com/wiki/Dragonmount"
+    },
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2019/01/19/the-wheel-of-time-atlas-tar-valon/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "river-erinin",
+   "name": "River Erinin",
+   "kind": "line",
+   "type": "river",
+   "importance": 1,
+   "path": [
+    [
+     880,
+     290
+    ],
+    [
+     480,
+     350
+    ],
+    "field-of-merrilor",
+    [
+     60,
+     150
+    ],
+    "tar-valon",
+    [
+     40,
+     -130
+    ],
+    [
+     75,
+     -450
+    ],
+    "aringill",
+    "tear-city"
+   ],
+   "path_err": 60,
+   "width": "sixty paces wide where Ingtar's party crosses in Shienar; many times that at Tar Valon and still growing south of the Alguenya",
+   "character": "Rises in the Spine just south of the Niamh Passes, runs west below Shienar and Arafel, then turns south. Splits round Tar Valon as Alindrelle Erinin (west) and Osendrelle Erinin (east).",
+   "length_note": "about 2,000 miles from the turn south to the sea",
+   "src": [
+    {
+     "book": "CoT",
+     "ch": 16,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Erinin%20River"
+    },
+    {
+     "book": "TGH",
+     "ch": 10,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Erinin%20River"
+    },
+    {
+     "via": "https://wot.fandom.com/wiki/Westlands"
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "river-mora",
+   "name": "River Mora",
+   "kind": "line",
+   "type": "river",
+   "importance": 3,
+   "path": [
+    [
+     330,
+     720
+    ],
+    "medo",
+    [
+     205,
+     335
+    ]
+   ],
+   "path_err": 80,
+   "tributary_of": "river-erinin",
+   "character": "Border of Arafel and Shienar. Rises north-west of Fal Dara and meets the Erinin at Merrilor.",
+   "src": [
+    {
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Mora%20River"
+    },
+    {
+     "via": "https://13depository.blogspot.com/2009/05/great-hunt-read-though-2-survey-of.html"
+    },
+    {
+     "book": "AMoL",
+     "ch": 5,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Field%20of%20Merrilor"
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "river-arinelle",
+   "name": "River Arinelle",
+   "kind": "line",
+   "type": "river",
+   "importance": 2,
+   "path": [
+    [
+     -1000,
+     900
+    ],
+    "maradon",
+    [
+     -1230,
+     250
+    ],
+    [
+     -1290,
+     -200
+    ],
+    "shadar-logoth",
+    [
+     -1110,
+     -535
+    ],
+    [
+     -960,
+     -590
+    ],
+    "whitebridge",
+    [
+     -800,
+     -880
+    ]
+   ],
+   "path_err": 100,
+   "tributary_of": "river-manetherendrelle",
+   "width": "about half a mile at Whitebridge (blog author's assumption)",
+   "character": "Rises in the Blight or Mountains of Dhoom. Carries trading boats from Maradon to Illian. The White Bridge is the only bridge below Maradon. Long cliff stretches with carved figures of forgotten rulers above Whitebridge.",
+   "src": [
+    {
+     "book": "EotW",
+     "ch": 18,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Arinelle%20River"
+    },
+    {
+     "book": "EotW",
+     "ch": 24,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Arinelle%20River"
+    },
+    {
+     "book": "EotW",
+     "ch": 26,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Arinelle%20River"
+    },
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2019/01/15/the-wheel-of-time-atlas-saldaea/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    },
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2018/12/30/the-wheel-of-time-atlas-andor/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "river-alguenya",
+   "name": "River Alguenya",
+   "kind": "line",
+   "type": "river",
+   "region": "cairhien",
+   "importance": 3,
+   "path": [
+    [
+     150,
+     -20
+    ],
+    [
+     235,
+     -140
+    ],
+    [
+     292,
+     -255
+    ],
+    "cairhien-city",
+    [
+     255,
+     -500
+    ],
+    "maerone"
+   ],
+   "path_err": 70,
+   "tributary_of": "river-erinin",
+   "character": "Broad and navigable, with grain docks at Cairhien. Fan atlas length: over 800 miles.",
+   "src": [
+    {
+     "book": "TGH",
+     "ch": 25,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Alguenya%20River"
+    },
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2018/12/19/the-wheel-of-time-atlas-cairhien/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "river-gaelin",
+   "name": "River Gaelin",
+   "kind": "line",
+   "type": "river",
+   "region": "cairhien",
+   "importance": 3,
+   "path": [
+    [
+     850,
+     -200
+    ],
+    [
+     600,
+     -190
+    ],
+    [
+     400,
+     -220
+    ],
+    [
+     294,
+     -258
+    ]
+   ],
+   "path_err": 70,
+   "tributary_of": "river-alguenya",
+   "character": "Rises near the Spine just north of the Jangai Pass and joins the Alguenya a little north of the city. Fan atlas length: over 660 miles.",
+   "src": [
+    {
+     "book": "TGH",
+     "ch": 25,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Alguenya%20River"
+    },
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2018/12/19/the-wheel-of-time-atlas-cairhien/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    },
+    {
+     "via": "https://wot.fandom.com/wiki/Jangai_Pass"
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "river-luan",
+   "name": "River Luan",
+   "kind": "line",
+   "type": "river",
+   "importance": 3,
+   "path": [
+    [
+     -420,
+     40
+    ],
+    [
+     -200,
+     -60
+    ],
+    [
+     35,
+     -110
+    ]
+   ],
+   "path_err": 70,
+   "tributary_of": "river-erinin",
+   "character": "Flows east from the Black Hills and joins the Erinin south of Tar Valon.",
+   "src": [
+    {
+     "book": "TSR",
+     "ch": 1,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Luan%20River"
+    },
+    {
+     "book": "TSR",
+     "ch": 17,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Luan%20River"
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "river-antaeo",
+   "name": "River Antaeo",
+   "kind": "line",
+   "type": "river",
+   "importance": 4,
+   "rel": [
+    {
+     "to": "black-hills",
+     "how": "source"
+    }
+   ],
+   "src": [
+    {
+     "book": "TSR",
+     "ch": 17,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Luan%20River",
+     "note": "headwaters near those of the Luan"
+    }
+   ],
+   "confidence": "low",
+   "stated": true
+  },
+  {
+   "id": "river-haevin",
+   "name": "River Haevin",
+   "kind": "line",
+   "type": "river",
+   "importance": 4,
+   "rel": [
+    {
+     "to": "caralain-grass",
+     "how": "borders",
+     "dir": "W"
+    }
+   ],
+   "character": "Western edge of the Caralain Grass.",
+   "path": [
+    [
+     -950,
+     -100
+    ],
+    [
+     -1010,
+     -350
+    ],
+    [
+     -1040,
+     -555
+    ]
+   ],
+   "path_err": 130,
+   "src": [
+    {
+     "via": "https://wot.fandom.com/wiki/Caralain_Grass"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true
+  },
+  {
+   "id": "river-taren",
+   "name": "River Taren",
+   "kind": "line",
+   "type": "river",
+   "region": "two-rivers",
+   "importance": 3,
+   "aliases": [
+    "Tarendrelle"
+   ],
+   "path": [
+    [
+     -1510,
+     -690
+    ],
+    "taren-ferry",
+    [
+     -1280,
+     -705
+    ],
+    [
+     -1190,
+     -790
+    ]
+   ],
+   "path_err": 40,
+   "tributary_of": "river-manetherendrelle",
+   "character": "Fast, deep and cold, crossed by a rope ferry. Fed in the mountains by a waterfall called Eldrene's Veil.",
+   "src": [
+    {
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Two%20Rivers"
+    },
+    {
+     "book": "EotW",
+     "ch": 12,
+     "via": "recall"
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "river-manetherendrelle",
+   "name": "River Manetherendrelle",
+   "kind": "line",
+   "type": "river",
+   "importance": 2,
+   "aliases": [
+    "White River (Two Rivers name)"
+   ],
+   "path": [
+    [
+     -1510,
+     -735
+    ],
+    [
+     -1400,
+     -805
+    ],
+    [
+     -1190,
+     -795
+    ],
+    [
+     -800,
+     -880
+    ],
+    "illian-city"
+   ],
+   "path_err": 70,
+   "character": "White, rock-strewn and unbridged in the Two Rivers; a great trade river after the Arinelle joins it.",
+   "src": [
+    {
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Two%20Rivers"
+    },
+    {
+     "via": "https://wot.fandom.com/wiki/Westlands"
+    },
+    {
+     "book": "TSR",
+     "ch": 27,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Mountains%20of%20Mist"
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "winespring-water",
+   "name": "Winespring Water",
+   "kind": "line",
+   "type": "river",
+   "region": "two-rivers",
+   "importance": 4,
+   "path": [
+    "emonds-field",
+    {
+     "near": "emonds-field",
+     "dir": "E",
+     "miles": 25
+    },
+    "mire"
+   ],
+   "path_err": 10,
+   "character": "Bursts from a stone outcrop on the Green strongly enough to knock a man down, then splits into willow-lined streams running east into the Waterwood.",
+   "src": [
+    {
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Two%20Rivers"
+    },
+    {
+     "book": "EotW",
+     "ch": 1,
+     "via": "recall"
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "river-cary",
+   "name": "River Cary",
+   "kind": "line",
+   "type": "river",
+   "region": "andor",
+   "importance": 4,
+   "rel": [
+    {
+     "to": "caemlyn",
+     "how": "direction",
+     "dir": "W"
+    }
+   ],
+   "character": "Forms part of Andor's southern border.",
+   "src": [
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2018/12/30/the-wheel-of-time-atlas-andor/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true
+  },
+  {
+   "id": "river-storn",
+   "name": "River Storn",
+   "kind": "line",
+   "type": "river",
+   "region": "andor",
+   "importance": 5,
+   "character": "Headwaters mark part of Andor's southern border.",
+   "src": [
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2018/12/30/the-wheel-of-time-atlas-andor/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true
+  },
+  {
+   "id": "black-hills",
+   "name": "Black Hills",
+   "kind": "range",
+   "type": "hills",
+   "importance": 2,
+   "rel": [
+    {
+     "to": "tar-valon",
+     "how": "direction",
+     "dir": "W"
+    },
+    {
+     "to": "caralain-grass",
+     "how": "direction",
+     "dir": "N"
+    }
+   ],
+   "path": [
+    [
+     -280,
+     20
+    ],
+    [
+     -500,
+     80
+    ],
+    [
+     -760,
+     150
+    ]
+   ],
+   "path_err": 90,
+   "spread_miles": 200,
+   "snowline": "winter",
+   "terrain": "Wide, wooded upland, almost uninhabited; nearest edge about 250 miles west of Dragonmount.",
+   "look": "Dark, forested hills. The colour is an inference from the name.",
+   "src": [
+    {
+     "book": "TDR",
+     "ch": 6,
+     "via": "https://wot.fandom.com/wiki/Black_Hills"
+    },
+    {
+     "book": "TSR",
+     "ch": 17,
+     "via": "https://wot.fandom.com/wiki/Black_Hills"
+    },
+    {
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Luan%20River"
+    },
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2019/01/19/the-wheel-of-time-atlas-tar-valon/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true
+  },
+  {
+   "id": "caralain-grass",
+   "name": "Caralain Grass",
+   "kind": "region",
+   "type": "plain",
+   "importance": 2,
+   "bounds": {
+    "N": "black-hills",
+    "E": "braem-wood",
+    "S": "andor",
+    "W": "river-haevin"
+   },
+   "outline": [
+    [
+     -950,
+     -80
+    ],
+    [
+     -300,
+     -60
+    ],
+    [
+     -60,
+     -150
+    ],
+    [
+     -150,
+     -450
+    ],
+    [
+     -600,
+     -520
+    ],
+    [
+     -1000,
+     -480
+    ]
+   ],
+   "outline_err": 90,
+   "terrain": "Nearly 1,000 miles of gently rolling grass with scattered thickets.",
+   "climate": "Temperate; dry grass and strong wind, cold winters.",
+   "ground": "Unfarmed grassland, once settled under vanished kingdoms.",
+   "look": "Empty grass to every horizon; now and then a copse, a ruin, or a line of bright Tinker wagons.",
+   "src": [
+    {
+     "book": "TDR",
+     "ch": 10,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Caralain%20Grass"
+    },
+    {
+     "via": "https://wot.fandom.com/wiki/Caralain_Grass"
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "artur-hawkwing-statue-ruin",
+   "name": "Hawkwing's fallen statue and unfinished city",
+   "kind": "place",
+   "type": "ruin",
+   "region": "caralain-grass",
+   "importance": 3,
+   "pos": [
+    -900,
+    -420
+   ],
+   "pos_err": 170,
+   "rel": [
+    {
+     "to": "caralain-grass",
+     "how": "in"
+    }
+   ],
+   "status": "ruined",
+   "terrain": "Low hill beside a pool, inside an abandoned stedding.",
+   "look": "Broken colossal stone statue of a king, one great eye and brow showing in the ground, near slabs of a capital never finished.",
+   "src": [
+    {
+     "book": "EotW",
+     "ch": 29,
+     "via": "recall",
+     "note": "Perrin, Egwene and Elyas shelter in a stedding with the remains"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true
+  },
+  {
+   "id": "braem-wood",
+   "name": "Braem Wood",
+   "kind": "region",
+   "type": "forest",
+   "region": "andor",
+   "importance": 2,
+   "pos": [
+    -60,
+    -580
+   ],
+   "pos_err": 70,
+   "rel": [
+    {
+     "to": "caemlyn",
+     "how": "direction",
+     "dir": "N"
+    },
+    {
+     "to": "river-erinin",
+     "how": "direction",
+     "dir": "W"
+    }
+   ],
+   "terrain": "Large broken forest with farms and towns between the blocks of trees.",
+   "look": "Mixed lumber woods, snow-deep in winter.",
+   "src": [
+    {
+     "book": "WH",
+     "ch": 27,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Braem%20Wood"
+    },
+    {
+     "book": "TFoH",
+     "ch": 56,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Braem%20Wood"
+    },
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2018/12/30/the-wheel-of-time-atlas-andor/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "denhuir",
+   "name": "Denhuir",
+   "kind": "place",
+   "type": "village",
+   "importance": 5,
+   "pos": [
+    -480,
+    130
+   ],
+   "pos_err": 120,
+   "rel": [
+    {
+     "to": "maradon-road",
+     "how": "on"
+    },
+    {
+     "to": "river-luan",
+     "how": "source",
+     "dir": "N"
+    }
+   ],
+   "src": [
+    {
+     "book": "TSR",
+     "ch": 17,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Luan%20River"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true
+  },
+  {
+   "id": "maradon-road",
+   "name": "Maradon Road",
+   "kind": "line",
+   "type": "road",
+   "importance": 3,
+   "path": [
+    "tar-valon",
+    "denhuir",
+    "maradon"
+   ],
+   "path_err": 120,
+   "character": "Tar Valon to Maradon past the Black Hills.",
+   "src": [
+    {
+     "book": "TSR",
+     "ch": 17,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Luan%20River"
+    },
+    {
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Geography"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true
+  },
+  {
+   "id": "cairhien",
+   "name": "Cairhien",
+   "kind": "region",
+   "type": "nation",
+   "importance": 2,
+   "rel": [
+    {
+     "to": "andor",
+     "how": "direction",
+     "dir": "E"
+    },
+    {
+     "to": "tear",
+     "how": "direction",
+     "dir": "N"
+    },
+    {
+     "to": "shienar",
+     "how": "direction",
+     "dir": "S"
+    }
+   ],
+   "bounds": {
+    "N": "kinslayers-dagger",
+    "E": "spine-of-the-world",
+    "S": "haddon-mirk",
+    "W": "river-erinin"
+   },
+   "outline": [
+    [
+     60,
+     -150
+    ],
+    [
+     300,
+     -110
+    ],
+    [
+     850,
+     -80
+    ],
+    [
+     900,
+     -500
+    ],
+    [
+     800,
+     -740
+    ],
+    [
+     125,
+     -745
+    ],
+    [
+     75,
+     -450
+    ]
+   ],
+   "outline_err": 80,
+   "climate": "Temperate, with snowy winters.",
+   "terrain": "Hills in the centre, better farmland in the west, mountains north and east.",
+   "ground": "Terraced, tidily squared farms; land near the Spine largely deserted since the Aiel War.",
+   "architecture": "Severe and geometric: straight lines, right angles, exact proportion, dark plain colours with little ornament.",
+   "banner": "Many-rayed golden rising sun on blue",
+   "towns": [
+    "cairhien-city",
+    "eianrod",
+    "maerone",
+    "jurene",
+    "morelle",
+    "selean",
+    "tremonsien",
+    "taien"
+   ],
+   "src": [
+    {
+     "book": "TFoH",
+     "ch": 24,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Cairhien%20%28Country%29"
+    },
+    {
+     "book": "ACoS",
+     "ch": 5,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Cairhien%20%28Country%29"
+    },
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2018/12/19/the-wheel-of-time-atlas-cairhien/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "cairhien-city",
+   "name": "Cairhien",
+   "kind": "place",
+   "type": "city",
+   "region": "cairhien",
+   "importance": 1,
+   "pos": [
+    295,
+    -268
+   ],
+   "pos_err": 50,
+   "rel": [
+    {
+     "to": "river-alguenya",
+     "how": "on",
+     "note": "east bank, just below the Gaelin"
+    },
+    {
+     "to": "tar-valon",
+     "how": "direction",
+     "dir": "SE",
+     "miles": 400,
+     "stated": false,
+     "src": [
+      {
+       "via": "https://atlasoficeandfireblog.wordpress.com/2019/01/19/the-wheel-of-time-atlas-tar-valon/",
+       "note": "fan atlas; measured or inferred, not a quotation"
+      }
+     ]
+    }
+   ],
+   "status": "inhabited",
+   "aliases": [
+    "Al'cair'rahienallen"
+   ],
+   "terrain": "Hills cut and terraced into straight lines.",
+   "look": "High grey walls in an exact square around a strict street grid. Tall square towers stand unfinished under scaffolding. Granaries line the opposite bank.",
+   "landmarks": [
+    {
+     "name": "Sun Palace",
+     "look": "Stepped, angular royal palace on the highest hill"
+    },
+    {
+     "name": "Topless Towers",
+     "look": "Great towers broken in the Aiel War, still in scaffolding"
+    },
+    {
+     "name": "the Foregate",
+     "look": "Noisy, colourful, crooked timber town outside the walls"
+    },
+    {
+     "name": "Jangai Gates",
+     "look": "North side: three tall square arches with flanking towers"
+    },
+    {
+     "name": "Illuminators' chapter house",
+     "look": "Walled compound about a mile east"
+    }
+   ],
+   "changes": [
+    {
+     "what": "Foregate burned to ruins during civil war and Shaido siege.",
+     "src": [
+      {
+       "book": "ACoS",
+       "ch": 4,
+       "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Cairhien%20%28City%29"
+      }
+     ]
+    }
+   ],
+   "src": [
+    {
+     "book": "TGH",
+     "ch": 25,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Cairhien%20%28City%29"
+    },
+    {
+     "book": "ACoS",
+     "ch": 4,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Cairhien%20%28City%29"
+    },
+    {
+     "book": "LoC",
+     "ch": 25,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Cairhien%20%28City%29"
+    },
+    {
+     "via": "https://wot.fandom.com/wiki/Cairhien_(city)"
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "cairhien-waygate",
+   "name": "Cairhien Waygate",
+   "kind": "place",
+   "type": "waygate",
+   "region": "cairhien",
+   "importance": 4,
+   "pos": [
+    295.5,
+    -267
+   ],
+   "pos_err": 50,
+   "rel": [
+    {
+     "to": "cairhien-city",
+     "how": "near",
+     "note": "grounds of Lord Barthanes' manor"
+    }
+   ],
+   "look": "Leaf-carved slab behind a high square garden wall.",
+   "src": [
+    {
+     "book": "TGH",
+     "ch": 32,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Ways"
+    },
+    {
+     "book": "LoC",
+     "ch": 20,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Cairhien%20%28City%29"
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "tremonsien",
+   "name": "Tremonsien",
+   "kind": "place",
+   "type": "village",
+   "region": "cairhien",
+   "importance": 4,
+   "pos": [
+    300,
+    -175
+   ],
+   "pos_err": 40,
+   "rel": [
+    {
+     "to": "cairhien-city",
+     "how": "direction",
+     "dir": "N"
+    },
+    {
+     "to": "kinslayers-dagger",
+     "how": "direction",
+     "dir": "S",
+     "note": "foothills"
+    }
+   ],
+   "status": "inhabited",
+   "look": "Tidy hill village with an inn called The Nine Rings.",
+   "landmarks": [
+    {
+     "name": "male Choedan Kal statue",
+     "look": "Colossal ancient stone man lying half-uncovered in a wide dig, one hand holding up a huge crystal sphere. The site is near the village."
+    }
+   ],
+   "src": [
+    {
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Cairhien%20%28Country%29"
+    },
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2018/12/19/the-wheel-of-time-atlas-cairhien/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    },
+    {
+     "book": "TGH",
+     "ch": 20,
+     "via": "recall"
+    },
+    {
+     "book": "TGH",
+     "ch": 21,
+     "via": "recall"
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "eianrod",
+   "name": "Eianrod",
+   "kind": "place",
+   "type": "town",
+   "region": "cairhien",
+   "importance": 4,
+   "pos": [
+    560,
+    -290
+   ],
+   "pos_err": 90,
+   "rel": [
+    {
+     "to": [
+      "cairhien-city",
+      "selean"
+     ],
+     "how": "between"
+    }
+   ],
+   "status": "inhabited",
+   "look": "Hill town on the Jangai road, straight-walled in the Cairhienin manner.",
+   "changes": [
+    {
+     "what": "Burned and sacked by the Shaido.",
+     "src": [
+      {
+       "book": "TFoH",
+       "via": "recall"
+      }
+     ]
+    }
+   ],
+   "src": [
+    {
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Cairhien%20%28Country%29"
+    },
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2018/12/19/the-wheel-of-time-atlas-cairhien/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true
+  },
+  {
+   "id": "selean",
+   "name": "Selean",
+   "kind": "place",
+   "type": "town",
+   "region": "cairhien",
+   "importance": 4,
+   "pos": [
+    855,
+    -310
+   ],
+   "pos_err": 60,
+   "rel": [
+    {
+     "to": "jangai-pass",
+     "how": "direction",
+     "dir": "W"
+    },
+    {
+     "to": "cairhien-city",
+     "how": "direction",
+     "dir": "E"
+    }
+   ],
+   "status": "inhabited",
+   "changes": [
+    {
+     "what": "Ravaged by Couladin's Shaido.",
+     "src": [
+      {
+       "book": "TFoH",
+       "ch": 24,
+       "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Cairhien%20%28Country%29"
+      }
+     ]
+    }
+   ],
+   "src": [
+    {
+     "book": "TFoH",
+     "ch": 24,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Cairhien%20%28Country%29"
+    },
+    {
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Jangai%20Pass"
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "taien",
+   "name": "Taien",
+   "kind": "place",
+   "type": "fortress",
+   "region": "cairhien",
+   "importance": 4,
+   "pos": [
+    1045,
+    -370
+   ],
+   "pos_err": 60,
+   "rel": [
+    {
+     "to": "jangai-pass",
+     "how": "direction",
+     "dir": "E"
+    },
+    {
+     "to": "aiel-waste",
+     "how": "borders"
+    }
+   ],
+   "status": "inhabited",
+   "look": "Small walled town high in the mouth of the pass above the Waste.",
+   "changes": [
+    {
+     "what": "Destroyed by the Shaido, bodies hung from the walls.",
+     "src": [
+      {
+       "book": "TFoH",
+       "ch": 20,
+       "via": "recall"
+      }
+     ]
+    }
+   ],
+   "src": [
+    {
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Jangai%20Pass"
+    },
+    {
+     "book": "TFoH",
+     "ch": 20,
+     "via": "recall"
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "jangai-pass",
+   "name": "Jangai Pass",
+   "kind": "place",
+   "type": "pass",
+   "region": "spine-of-the-world",
+   "importance": 2,
+   "pos": [
+    950,
+    -340
+   ],
+   "pos_err": 50,
+   "rel": [
+    {
+     "to": [
+      "selean",
+      "taien"
+     ],
+     "how": "between"
+    },
+    {
+     "to": "river-gaelin",
+     "how": "source",
+     "dir": "S"
+    }
+   ],
+   "terrain": "Largest pass through the Spine; about 200 miles by a fan atlas.",
+   "look": "Wide, bare, winding valley between snow-capped walls. Remains that may be ancient docks stand strangely high and dry on the slopes.",
+   "src": [
+    {
+     "book": "TFoH",
+     "ch": 20,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Jangai%20Pass"
+    },
+    {
+     "book": "TFoH",
+     "ch": 23,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Jangai%20Pass"
+    },
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/category/the-wheel-of-time-atlas/page/2/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "morelle",
+   "name": "Morelle",
+   "kind": "place",
+   "type": "village",
+   "region": "cairhien",
+   "importance": 5,
+   "pos": [
+    320,
+    -520
+   ],
+   "pos_err": 110,
+   "rel": [
+    {
+     "to": "cairhien-city",
+     "how": "direction",
+     "dir": "S"
+    }
+   ],
+   "src": [
+    {
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Cairhien%20%28Country%29"
+    },
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2018/12/19/the-wheel-of-time-atlas-cairhien/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    }
+   ],
+   "confidence": "low",
+   "stated": true
+  },
+  {
+   "id": "maerone",
+   "name": "Maerone",
+   "kind": "place",
+   "type": "town",
+   "region": "cairhien",
+   "importance": 3,
+   "pos": [
+    114,
+    -740
+   ],
+   "pos_err": 60,
+   "rel": [
+    {
+     "to": "aringill",
+     "how": "near",
+     "dir": "E",
+     "note": "opposite bank of the Erinin"
+    },
+    {
+     "to": "river-alguenya",
+     "how": "mouth"
+    }
+   ],
+   "status": "inhabited",
+   "look": "River port, crowded with refugees.",
+   "src": [
+    {
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Cairhien%20%28Country%29"
+    },
+    {
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Alguenya%20River"
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "jurene",
+   "name": "Jurene",
+   "kind": "place",
+   "type": "village",
+   "region": "cairhien",
+   "importance": 5,
+   "pos": [
+    78,
+    -480
+   ],
+   "pos_err": 100,
+   "rel": [
+    {
+     "to": "river-erinin",
+     "how": "on",
+     "note": "between Tar Valon and Aringill"
+    }
+   ],
+   "status": "inhabited",
+   "look": "Small fishing village.",
+   "src": [
+    {
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Erinin%20River"
+    },
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2018/12/19/the-wheel-of-time-atlas-cairhien/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true
+  },
+  {
+   "id": "dumais-wells",
+   "name": "Dumai's Wells",
+   "kind": "place",
+   "type": "battlefield",
+   "region": "cairhien",
+   "importance": 3,
+   "pos": [
+    170,
+    -150
+   ],
+   "pos_err": 80,
+   "rel": [
+    {
+     "to": [
+      "cairhien-city",
+      "tar-valon"
+     ],
+     "how": "between",
+     "stated": false
+    }
+   ],
+   "look": "Low rise with a few stone-ringed wells and scattered trees in open country.",
+   "src": [
+    {
+     "book": "LoC",
+     "ch": 55,
+     "via": "recall"
+    }
+   ],
+   "confidence": "low",
+   "stated": true
+  },
+  {
+   "id": "kinslayers-dagger",
+   "name": "Kinslayer's Dagger",
+   "kind": "range",
+   "type": "mountains",
+   "importance": 2,
+   "rel": [
+    {
+     "to": [
+      "cairhien",
+      "shienar"
+     ],
+     "how": "between"
+    }
+   ],
+   "path": [
+    [
+     880,
+     0
+    ],
+    [
+     600,
+     -10
+    ],
+    [
+     350,
+     -30
+    ],
+    [
+     130,
+     -10
+    ]
+   ],
+   "path_err": 70,
+   "spread_miles": 110,
+   "snowline": "year-round",
+   "look": "Steep, sharp, snow-topped peaks reaching west from the Spine, pointing at Dragonmount.",
+   "terrain": "Mines and foothills on the south side; hard to cross.",
+   "src": [
+    {
+     "book": "TGH",
+     "ch": 16,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Kinslayers%20Dagger"
+    },
+    {
+     "book": "NS",
+     "ch": 12,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Kinslayers%20Dagger"
+    },
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/category/the-wheel-of-time-atlas/page/2/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "spine-of-the-world",
+   "name": "Spine of the World",
+   "kind": "range",
+   "type": "mountains",
+   "importance": 1,
+   "aliases": [
+    "the Dragonwall"
+   ],
+   "path": [
+    [
+     930,
+     740
+    ],
+    [
+     960,
+     300
+    ],
+    [
+     950,
+     -340
+    ],
+    [
+     960,
+     -800
+    ],
+    "stedding-shangtai"
+   ],
+   "path_err": 80,
+   "spread_miles": 200,
+   "snowline": "year-round",
+   "passes": [
+    "niamh-passes",
+    "jangai-pass",
+    "tarwins-gap"
+   ],
+   "look": "Colossal wall of snow peaks, the highest range in the known world. The eastern face falls to dry waste.",
+   "terrain": "Over 2,500 miles north to south by a fan atlas; casts the rain shadow over the Aiel Waste.",
+   "peak_note": "No height given in the books. All peaks are lower than Dragonmount.",
+   "src": [
+    {
+     "book": "TFoH",
+     "ch": 20,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Spine%20of%20the%20World"
+    },
+    {
+     "book": "LoC",
+     "ch": 20,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Spine%20of%20the%20World"
+    },
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/category/the-wheel-of-time-atlas/page/2/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "andor",
+   "name": "Andor",
+   "kind": "region",
+   "type": "nation",
+   "importance": 2,
+   "bounds": {
+    "N": "caralain-grass",
+    "E": "river-erinin",
+    "S": "murandy",
+    "W": "mountains-of-mist"
+   },
+   "outline": [
+    [
+     -1580,
+     -480
+    ],
+    [
+     -1270,
+     -470
+    ],
+    [
+     -1000,
+     -540
+    ],
+    [
+     -600,
+     -520
+    ],
+    [
+     -70,
+     -440
+    ],
+    [
+     75,
+     -450
+    ],
+    [
+     110,
+     -780
+    ],
+    [
+     -150,
+     -920
+    ],
+    [
+     -600,
+     -850
+    ],
+    [
+     -800,
+     -880
+    ],
+    [
+     -1190,
+     -800
+    ],
+    [
+     -1560,
+     -760
+    ]
+   ],
+   "outline_err": 80,
+   "climate": "Temperate: warm summers, snowy winters.",
+   "terrain": "Fertile flat or rolling farmland in the east; rough, thinly peopled hills west of Whitebridge.",
+   "ground": "Hedged or stone-walled fields, orchards, lumber woods.",
+   "architecture": "Brick, stone and timber; slate, tile or thatched roofs. Pale Ogier stone in Inner Caemlyn.",
+   "banner": "White Lion rampant on red",
+   "towns": [
+    "caemlyn",
+    "whitebridge",
+    "baerlon",
+    "aringill",
+    "new-braem",
+    "four-kings"
+   ],
+   "src": [
+    {
+     "book": "TDR",
+     "ch": 37,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Andor"
+    },
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2018/12/30/the-wheel-of-time-atlas-andor/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "caemlyn",
+   "name": "Caemlyn",
+   "kind": "place",
+   "type": "city",
+   "region": "andor",
+   "importance": 1,
+   "pos": [
+    -150,
+    -745
+   ],
+   "pos_err": 70,
+   "rel": [
+    {
+     "to": "cairhien-city",
+     "how": "direction",
+     "dir": "WSW",
+     "miles_range": [
+      600,
+      700
+     ],
+     "src": [
+      {
+       "via": "https://wot.fandom.com/wiki/User_blog:Moridin_2000/Canonical_Map_Distances"
+      }
+     ]
+    },
+    {
+     "to": "braem-wood",
+     "how": "direction",
+     "dir": "S"
+    }
+   ],
+   "status": "inhabited",
+   "terrain": "Gentle hills rising to a high centre; no major river.",
+   "look": "Grey, silver-streaked outer wall about 50 feet high with round towers. Streets climb to a gleaming white Inner City of domes and slim spires. Sprawling markets and houses outside the walls.",
+   "population": "about 300,000",
+   "size": {
+    "wall_miles": 24,
+    "area_sq_miles": 53.82,
+    "src": "Companion, via wiki"
+   },
+   "landmarks": [
+    {
+     "name": "Royal Palace",
+     "look": "White spires and golden domes on the highest hill, terraced gardens"
+    },
+    {
+     "name": "Origan Gate",
+     "look": "White arch, main way into the Inner City"
+    },
+    {
+     "name": "Mondel Gate",
+     "look": "Wide arch twenty feet high"
+    },
+    {
+     "name": "Whitebridge Gate",
+     "look": "western gate"
+    },
+    {
+     "name": "Sunrise Gate",
+     "look": "eastern gate to Aringill"
+    },
+    {
+     "name": "Far Madding Gate",
+     "look": "southern gate"
+    },
+    {
+     "name": "Low Caemlyn",
+     "look": "Dense unwalled suburb"
+    }
+   ],
+   "src": [
+    {
+     "book": "EotW",
+     "ch": 35,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Caemlyn"
+    },
+    {
+     "book": "EotW",
+     "ch": 39,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Caemlyn"
+    },
+    {
+     "book": "LoC",
+     "ch": 46,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Caemlyn"
+    },
+    {
+     "via": "https://wot.fandom.com/wiki/Caemlyn"
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "caemlyn-waygate",
+   "name": "Caemlyn Waygate",
+   "kind": "place",
+   "type": "waygate",
+   "region": "andor",
+   "importance": 4,
+   "pos": [
+    -150,
+    -745
+   ],
+   "pos_err": 70,
+   "rel": [
+    {
+     "to": "caemlyn",
+     "how": "in"
+    }
+   ],
+   "look": "In a shop's cellar, where the Ogier grove used to be.",
+   "src": [
+    {
+     "book": "LoC",
+     "ch": 20,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Caemlyn"
+    },
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2019/05/16/the-wheel-of-time-atlas-the-eye-of-the-world-part-3/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    },
+    {
+     "book": "EotW",
+     "ch": 45,
+     "via": "recall"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true
+  },
+  {
+   "id": "black-tower",
+   "name": "Black Tower",
+   "kind": "place",
+   "type": "fortress",
+   "region": "andor",
+   "importance": 3,
+   "pos": [
+    -150,
+    -754
+   ],
+   "pos_err": 70,
+   "rel": [
+    {
+     "to": "caemlyn",
+     "how": "direction",
+     "dir": "S",
+     "leagues": 2,
+     "src": [
+      {
+       "book": "KoD",
+       "ch": 17,
+       "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Black%20Tower"
+      }
+     ]
+    }
+   ],
+   "status": "unknown",
+   "look": "At the series' start only a farm.",
+   "changes": [
+    {
+     "what": "Becomes the Asha'man village, with a black wall enclosing four square miles.",
+     "src": [
+      {
+       "book": "WH",
+       "ch": "prologue",
+       "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Black%20Tower"
+      }
+     ]
+    }
+   ],
+   "src": [
+    {
+     "book": "KoD",
+     "ch": 17,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Black%20Tower"
+    },
+    {
+     "book": "WH",
+     "ch": "prologue",
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Black%20Tower"
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "whitebridge",
+   "name": "Whitebridge",
+   "kind": "place",
+   "type": "town",
+   "region": "andor",
+   "importance": 3,
+   "pos": [
+    -785,
+    -710
+   ],
+   "pos_err": 80,
+   "rel": [
+    {
+     "to": "river-arinelle",
+     "how": "on",
+     "note": "east bank"
+    },
+    {
+     "to": "caemlyn",
+     "how": "direction",
+     "dir": "W"
+    }
+   ],
+   "status": "inhabited",
+   "terrain": "River port on the Caemlyn Road.",
+   "look": "Walled town of brick-and-timber houses, inns and docks around a large paved square at the bridge foot.",
+   "landmarks": [
+    {
+     "name": "White Bridge",
+     "look": "Milk-white, glass-smooth, seamless arch that looks as fine as spun webbing, never slippery, high over the river; left from the Age of Legends"
+    }
+   ],
+   "src": [
+    {
+     "book": "EotW",
+     "ch": 26,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Arinelle%20River"
+    },
+    {
+     "book": "EotW",
+     "ch": 18,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Whitebridge"
+    },
+    {
+     "via": "https://13depository.blogspot.com/2009/04/eye-of-world-read-through-10.html"
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "baerlon",
+   "name": "Baerlon",
+   "kind": "place",
+   "type": "town",
+   "region": "andor",
+   "importance": 3,
+   "pos": [
+    -1370,
+    -560
+   ],
+   "pos_err": 70,
+   "rel": [
+    {
+     "to": "taren-ferry",
+     "how": "direction",
+     "dir": "N",
+     "miles_range": [
+      100,
+      120
+     ],
+     "src": [
+      {
+       "via": "https://wot.fandom.com/wiki/User_blog:Moridin_2000/Canonical_Map_Distances"
+      }
+     ]
+    },
+    {
+     "to": "mountains-of-mist",
+     "how": "direction",
+     "dir": "E"
+    }
+   ],
+   "status": "inhabited",
+   "terrain": "Forest and farms under the Mountains of Mist.",
+   "look": "Log palisade nearly twenty feet high with wooden watchtowers, crowded tiled roofs, muddy streets busy with miners and iron merchants.",
+   "landmarks": [
+    {
+     "name": "The Stag and Lion",
+     "look": "Large, bright three-storey inn"
+    }
+   ],
+   "changes": [
+    {
+     "what": "The Stag and Lion is burned down.",
+     "src": [
+      {
+       "book": "EotW",
+       "ch": 18,
+       "via": "recall"
+      }
+     ]
+    }
+   ],
+   "src": [
+    {
+     "book": "EotW",
+     "ch": 13,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Baerlon"
+    },
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2019/02/07/the-wheel-of-time-atlas-the-eye-of-the-world-part-1/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "shadar-logoth",
+   "name": "Shadar Logoth",
+   "kind": "place",
+   "type": "ruin",
+   "region": "andor",
+   "importance": 2,
+   "pos": [
+    -1290,
+    -480
+   ],
+   "pos_err": 50,
+   "rel": [
+    {
+     "to": "river-arinelle",
+     "how": "on",
+     "note": "south bank"
+    },
+    {
+     "to": "baerlon",
+     "how": "direction",
+     "dir": "NE",
+     "stated": false,
+     "src": [
+      {
+       "via": "https://atlasoficeandfireblog.wordpress.com/2018/12/30/the-wheel-of-time-atlas-andor/",
+       "note": "fan atlas; measured or inferred, not a quotation"
+      }
+     ]
+    }
+   ],
+   "status": "abandoned",
+   "aliases": [
+    "Aridhol"
+   ],
+   "terrain": "Forested hills beside the river.",
+   "look": "A dead city of vast pale palaces, domes and broken towers with vines on its walls. No bird or animal enters. At night a dull, shining fog called Mashadar flows from windows and streets.",
+   "changes": [
+    {
+     "what": "Destroyed in the cleansing of saidin, leaving a huge smooth hemispherical pit.",
+     "src": [
+      {
+       "book": "WH",
+       "ch": 35,
+       "via": "recall"
+      }
+     ]
+    }
+   ],
+   "src": [
+    {
+     "book": "EotW",
+     "ch": 20,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Arinelle%20River"
+    },
+    {
+     "via": "https://wot.fandom.com/wiki/Shadar_Logoth"
+    },
+    {
+     "book": "EotW",
+     "ch": 19,
+     "via": "recall"
+    },
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2019/02/07/the-wheel-of-time-atlas-the-eye-of-the-world-part-1/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "shadar-logoth-waygate",
+   "name": "Shadar Logoth Waygate",
+   "kind": "place",
+   "type": "waygate",
+   "region": "andor",
+   "importance": 5,
+   "pos": [
+    -1290,
+    -481
+   ],
+   "pos_err": 50,
+   "rel": [
+    {
+     "to": "shadar-logoth",
+     "how": "near"
+    }
+   ],
+   "src": [
+    {
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Ways"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true
+  },
+  {
+   "id": "tower-of-ghenjei",
+   "name": "Tower of Ghenjei",
+   "kind": "place",
+   "type": "monument",
+   "importance": 2,
+   "pos": [
+    -970,
+    -570
+   ],
+   "pos_err": 130,
+   "rel": [
+    {
+     "to": "river-arinelle",
+     "how": "near"
+    },
+    {
+     "to": "whitebridge",
+     "how": "upstream",
+     "dir": "N",
+     "days": 10,
+     "note": "sources say ten days north; mode of travel not given"
+    }
+   ],
+   "terrain": "Forest clearing within sight of the river.",
+   "look": "Polished, seamless metal tower about 200 feet high and as wide as a house, no door or window, flashing in the sun.",
+   "height_ft": 200,
+   "src": [
+    {
+     "book": "EotW",
+     "ch": 24,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Tower%20of%20Ghenjei"
+    },
+    {
+     "book": "ToM",
+     "ch": 53,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Tower%20of%20Ghenjei"
+    },
+    {
+     "via": "https://wot.fandom.com/wiki/Tower_of_Ghenjei"
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "river-kings",
+   "name": "Carved rulers of the Arinelle",
+   "kind": "place",
+   "type": "monument",
+   "importance": 3,
+   "pos": [
+    -1180,
+    -540
+   ],
+   "pos_err": 90,
+   "rel": [
+    {
+     "to": [
+      "shadar-logoth",
+      "tower-of-ghenjei"
+     ],
+     "how": "between"
+    }
+   ],
+   "terrain": "River cliffs.",
+   "look": "Hundred-foot figures of kings and queens carved in the bluffs on both banks, many worn faceless.",
+   "src": [
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2018/12/30/the-wheel-of-time-atlas-andor/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    },
+    {
+     "book": "EotW",
+     "ch": 24,
+     "via": "recall"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true
+  },
+  {
+   "id": "aringill",
+   "name": "Aringill",
+   "kind": "place",
+   "type": "town",
+   "region": "andor",
+   "importance": 3,
+   "pos": [
+    107,
+    -740
+   ],
+   "pos_err": 60,
+   "rel": [
+    {
+     "to": "river-erinin",
+     "how": "on",
+     "note": "west bank"
+    },
+    {
+     "to": "caemlyn",
+     "how": "direction",
+     "dir": "E"
+    }
+   ],
+   "status": "inhabited",
+   "look": "Walled port with long stone wharves reaching into a very wide river (wharves recalled).",
+   "src": [
+    {
+     "book": "LoC",
+     "ch": 5,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Alguenya%20River"
+    },
+    {
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Erinin%20River"
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "new-braem",
+   "name": "New Braem",
+   "kind": "place",
+   "type": "town",
+   "region": "andor",
+   "importance": 3,
+   "pos": [
+    -70,
+    -460
+   ],
+   "pos_err": 70,
+   "rel": [
+    {
+     "to": "tar-valon-road",
+     "how": "on"
+    },
+    {
+     "to": "caemlyn",
+     "how": "direction",
+     "dir": "N"
+    },
+    {
+     "to": "kore-springs",
+     "how": "direction",
+     "dir": "E"
+    }
+   ],
+   "status": "inhabited",
+   "look": "Middling border town.",
+   "src": [
+    {
+     "book": "WH",
+     "ch": 9,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=New%20Braem"
+    },
+    {
+     "book": "TFoH",
+     "ch": 1,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=New%20Braem"
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "new-braem-waygate",
+   "name": "New Braem Waygate",
+   "kind": "place",
+   "type": "waygate",
+   "region": "andor",
+   "importance": 5,
+   "rel": [
+    {
+     "to": "new-braem",
+     "how": "near"
+    }
+   ],
+   "src": [
+    {
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=New%20Braem"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true
+  },
+  {
+   "id": "kore-springs",
+   "name": "Kore Springs",
+   "kind": "place",
+   "type": "village",
+   "region": "andor",
+   "importance": 4,
+   "pos": [
+    -210,
+    -560
+   ],
+   "pos_err": 90,
+   "rel": [
+    {
+     "to": "new-braem",
+     "how": "direction",
+     "dir": "W"
+    }
+   ],
+   "status": "inhabited",
+   "look": "Farming village by Gareth Bryne's manor.",
+   "src": [
+    {
+     "book": "TFoH",
+     "ch": 1,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=New%20Braem"
+    },
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2018/12/30/the-wheel-of-time-atlas-andor/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true
+  },
+  {
+   "id": "jornhill",
+   "name": "Jornhill",
+   "kind": "place",
+   "type": "village",
+   "region": "andor",
+   "importance": 5,
+   "rel": [
+    {
+     "to": "braem-wood",
+     "how": "near"
+    }
+   ],
+   "src": [
+    {
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Andor"
+    },
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2018/12/30/the-wheel-of-time-atlas-andor/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    }
+   ],
+   "confidence": "low",
+   "stated": true
+  },
+  {
+   "id": "carysford",
+   "name": "Carysford",
+   "kind": "place",
+   "type": "village",
+   "region": "andor",
+   "importance": 4,
+   "pos": [
+    -260,
+    -740
+   ],
+   "pos_err": 130,
+   "rel": [
+    {
+     "to": "caemlyn-road",
+     "how": "on"
+    },
+    {
+     "to": [
+      "whitebridge",
+      "caemlyn"
+     ],
+     "how": "between"
+    }
+   ],
+   "status": "inhabited",
+   "look": "Roadside farming village.",
+   "note": "Order along the road uncertain, except that Market Sheran is east and Arien west of Four Kings.",
+   "src": [
+    {
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Four%20Kings"
+    },
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2018/12/30/the-wheel-of-time-atlas-andor/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true
+  },
+  {
+   "id": "breens-spring",
+   "name": "Breen's Spring",
+   "kind": "place",
+   "type": "village",
+   "region": "andor",
+   "importance": 4,
+   "pos": [
+    -330,
+    -735
+   ],
+   "pos_err": 130,
+   "rel": [
+    {
+     "to": "caemlyn-road",
+     "how": "on"
+    },
+    {
+     "to": [
+      "whitebridge",
+      "caemlyn"
+     ],
+     "how": "between"
+    }
+   ],
+   "status": "inhabited",
+   "look": "Roadside farming village.",
+   "note": "Order along the road uncertain, except that Market Sheran is east and Arien west of Four Kings.",
+   "src": [
+    {
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Four%20Kings"
+    },
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2018/12/30/the-wheel-of-time-atlas-andor/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true
+  },
+  {
+   "id": "market-sheran",
+   "name": "Market Sheran",
+   "kind": "place",
+   "type": "village",
+   "region": "andor",
+   "importance": 4,
+   "pos": [
+    -430,
+    -730
+   ],
+   "pos_err": 120,
+   "rel": [
+    {
+     "to": "caemlyn-road",
+     "how": "on"
+    },
+    {
+     "to": [
+      "whitebridge",
+      "caemlyn"
+     ],
+     "how": "between"
+    }
+   ],
+   "status": "inhabited",
+   "look": "Roadside farming village.",
+   "note": "Order along the road uncertain, except that Market Sheran is east and Arien west of Four Kings.",
+   "src": [
+    {
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Four%20Kings"
+    },
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2018/12/30/the-wheel-of-time-atlas-andor/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true
+  },
+  {
+   "id": "four-kings",
+   "name": "Four Kings",
+   "kind": "place",
+   "type": "town",
+   "region": "andor",
+   "importance": 3,
+   "pos": [
+    -520,
+    -725
+   ],
+   "pos_err": 100,
+   "rel": [
+    {
+     "to": "caemlyn-road",
+     "how": "on"
+    },
+    {
+     "to": [
+      "whitebridge",
+      "caemlyn"
+     ],
+     "how": "between"
+    }
+   ],
+   "status": "inhabited",
+   "look": "Rough, dusty wagon town with treeless streets where the Lugard road meets the Caemlyn Road.",
+   "src": [
+    {
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Four%20Kings"
+    },
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2018/12/30/the-wheel-of-time-atlas-andor/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    },
+    {
+     "book": "LoC",
+     "ch": 26,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Four%20Kings"
+    },
+    {
+     "book": "EotW",
+     "ch": 32,
+     "via": "recall"
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "arien",
+   "name": "Arien",
+   "kind": "place",
+   "type": "village",
+   "region": "andor",
+   "importance": 4,
+   "pos": [
+    -670,
+    -715
+   ],
+   "pos_err": 90,
+   "rel": [
+    {
+     "to": "caemlyn-road",
+     "how": "on"
+    },
+    {
+     "to": [
+      "whitebridge",
+      "caemlyn"
+     ],
+     "how": "between"
+    }
+   ],
+   "status": "inhabited",
+   "look": "Roadside farming village.",
+   "src": [
+    {
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Four%20Kings"
+    },
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2018/12/30/the-wheel-of-time-atlas-andor/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true
+  },
+  {
+   "id": "comfrey",
+   "name": "Comfrey",
+   "kind": "place",
+   "type": "village",
+   "region": "andor",
+   "importance": 4,
+   "pos": [
+    -1460,
+    -545
+   ],
+   "pos_err": 80,
+   "rel": [
+    {
+     "to": "baerlon",
+     "how": "direction",
+     "dir": "W",
+     "stated": false
+    },
+    {
+     "to": "mountains-of-mist",
+     "how": "in"
+    }
+   ],
+   "status": "inhabited",
+   "look": "Mining and smelting village.",
+   "src": [
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2018/12/30/the-wheel-of-time-atlas-andor/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true
+  },
+  {
+   "id": "danabar",
+   "name": "Danabar",
+   "kind": "place",
+   "type": "other",
+   "region": "andor",
+   "importance": 5,
+   "rel": [
+    {
+     "to": "caemlyn",
+     "how": "direction",
+     "dir": "S",
+     "stated": false
+    }
+   ],
+   "note": "One source calls it a region, not a village.",
+   "src": [
+    {
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Andor"
+    },
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2018/12/30/the-wheel-of-time-atlas-andor/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    }
+   ],
+   "confidence": "low",
+   "stated": true
+  },
+  {
+   "id": "damelien",
+   "name": "Damelien",
+   "kind": "place",
+   "type": "village",
+   "region": "andor",
+   "importance": 5,
+   "rel": [
+    {
+     "to": "caemlyn",
+     "how": "direction",
+     "dir": "S",
+     "stated": false
+    }
+   ],
+   "src": [
+    {
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Andor"
+    },
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2018/12/30/the-wheel-of-time-atlas-andor/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    }
+   ],
+   "confidence": "low",
+   "stated": true
+  },
+  {
+   "id": "buryhill",
+   "name": "Buryhill",
+   "kind": "place",
+   "type": "village",
+   "region": "andor",
+   "importance": 5,
+   "rel": [
+    {
+     "to": "caemlyn",
+     "how": "direction",
+     "dir": "S",
+     "stated": false
+    }
+   ],
+   "src": [
+    {
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Andor"
+    },
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2018/12/30/the-wheel-of-time-atlas-andor/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    }
+   ],
+   "confidence": "low",
+   "stated": true
+  },
+  {
+   "id": "forel-market",
+   "name": "Forel Market",
+   "kind": "place",
+   "type": "village",
+   "region": "andor",
+   "importance": 5,
+   "rel": [
+    {
+     "to": "caemlyn",
+     "how": "direction",
+     "dir": "S",
+     "stated": false
+    }
+   ],
+   "src": [
+    {
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Andor"
+    },
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2018/12/30/the-wheel-of-time-atlas-andor/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    }
+   ],
+   "confidence": "low",
+   "stated": true
+  },
+  {
+   "id": "harlon-bridge",
+   "name": "Harlon Bridge",
+   "kind": "place",
+   "type": "village",
+   "region": "andor",
+   "importance": 5,
+   "rel": [
+    {
+     "to": "caemlyn",
+     "how": "direction",
+     "dir": "S",
+     "stated": false
+    }
+   ],
+   "src": [
+    {
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Andor"
+    },
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2018/12/30/the-wheel-of-time-atlas-andor/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    }
+   ],
+   "confidence": "low",
+   "stated": true
+  },
+  {
+   "id": "cullens-crossing",
+   "name": "Cullen's Crossing",
+   "kind": "place",
+   "type": "village",
+   "region": "andor",
+   "importance": 5,
+   "rel": [
+    {
+     "to": "caemlyn",
+     "how": "direction",
+     "dir": "S",
+     "stated": false
+    }
+   ],
+   "src": [
+    {
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Andor"
+    },
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2018/12/30/the-wheel-of-time-atlas-andor/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    }
+   ],
+   "confidence": "low",
+   "stated": true
+  },
+  {
+   "id": "grafendale",
+   "name": "Grafendale",
+   "kind": "place",
+   "type": "village",
+   "region": "andor",
+   "importance": 5,
+   "rel": [
+    {
+     "to": "andor",
+     "how": "in"
+    }
+   ],
+   "src": [
+    {
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Andor"
+    }
+   ],
+   "confidence": "low",
+   "stated": true
+  },
+  {
+   "id": "sheldyn",
+   "name": "Sheldyn",
+   "kind": "place",
+   "type": "village",
+   "region": "andor",
+   "importance": 5,
+   "rel": [
+    {
+     "to": "andor",
+     "how": "in"
+    }
+   ],
+   "src": [
+    {
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Andor"
+    }
+   ],
+   "confidence": "low",
+   "stated": true
+  },
+  {
+   "id": "hills-of-absher",
+   "name": "Hills of Absher",
+   "kind": "range",
+   "type": "hills",
+   "region": "andor",
+   "importance": 3,
+   "path": [
+    [
+     -1290,
+     -560
+    ],
+    [
+     -1100,
+     -620
+    ],
+    [
+     -900,
+     -660
+    ]
+   ],
+   "path_err": 80,
+   "spread_miles": 90,
+   "snowline": "winter",
+   "look": "Rugged, wooded, nearly empty hills between Baerlon and Whitebridge, rougher in the south.",
+   "src": [
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2018/12/30/the-wheel-of-time-atlas-andor/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    },
+    {
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Geography"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true
+  },
+  {
+   "id": "chishen-mountains",
+   "name": "Chishen Mountains",
+   "kind": "range",
+   "type": "mountains",
+   "region": "andor",
+   "importance": 4,
+   "pos": [
+    40,
+    -840
+   ],
+   "pos_err": 80,
+   "rel": [
+    {
+     "to": "river-erinin",
+     "how": "direction",
+     "dir": "W"
+    },
+    {
+     "to": "caemlyn",
+     "how": "direction",
+     "dir": "SE",
+     "stated": false
+    }
+   ],
+   "snowline": "winter",
+   "src": [
+    {
+     "book": "CoT",
+     "ch": 10,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Erinin%20River"
+    },
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2018/12/30/the-wheel-of-time-atlas-andor/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true
+  },
+  {
+   "id": "caemlyn-road",
+   "name": "Caemlyn Road",
+   "kind": "line",
+   "type": "road",
+   "importance": 2,
+   "path": [
+    "baerlon",
+    "whitebridge",
+    "arien",
+    "four-kings",
+    "market-sheran",
+    "caemlyn"
+   ],
+   "path_err": 60,
+   "character": "Main east-west highway of Andor. Packed earth, wide and busy near Caemlyn, lonely west of Whitebridge.",
+   "src": [
+    {
+     "book": "TGH",
+     "ch": 25,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Whitebridge"
+    },
+    {
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Four%20Kings"
+    },
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2018/12/30/the-wheel-of-time-atlas-andor/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "erinin-road",
+   "name": "Erinin Road",
+   "kind": "line",
+   "type": "road",
+   "region": "andor",
+   "importance": 3,
+   "path": [
+    "caemlyn",
+    "aringill"
+   ],
+   "src": [
+    {
+     "book": "KoD",
+     "ch": 32,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Caemlyn"
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "tar-valon-road",
+   "name": "Tar Valon Road",
+   "kind": "line",
+   "type": "road",
+   "importance": 3,
+   "path": [
+    "caemlyn",
+    "new-braem",
+    "tar-valon"
+   ],
+   "path_err": 50,
+   "src": [
+    {
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=New%20Braem"
+    },
+    {
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Caemlyn"
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "jangai-road",
+   "name": "Jangai road",
+   "kind": "line",
+   "type": "road",
+   "region": "cairhien",
+   "importance": 3,
+   "aliases": [
+    "part of the Silk Path trade route"
+   ],
+   "path": [
+    "cairhien-city",
+    "eianrod",
+    "selean",
+    "jangai-pass",
+    "taien"
+   ],
+   "character": "Broad and paved with stone.",
+   "src": [
+    {
+     "book": "ACoS",
+     "ch": 4,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Jangai%20Pass"
+    },
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2018/12/19/the-wheel-of-time-atlas-cairhien/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "borderlands-road",
+   "name": "Borderland cross road",
+   "kind": "line",
+   "type": "road",
+   "importance": 3,
+   "path": [
+    "maradon",
+    "chachin",
+    "firchon-pass",
+    "shol-arbela",
+    "fal-moran"
+   ],
+   "path_err": 90,
+   "character": "Trade road linking the four capitals; bridge over the Mora at the Arafel border.",
+   "src": [
+    {
+     "via": "https://wot.fandom.com/wiki/Chachin"
+    },
+    {
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Arafel"
+    },
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2019/01/15/the-wheel-of-time-atlas-kandor-arafel/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true
+  },
+  {
+   "id": "canluum-road",
+   "name": "Canluum road",
+   "kind": "line",
+   "type": "road",
+   "region": "kandor",
+   "importance": 4,
+   "path": [
+    "canluum",
+    "chachin"
+   ],
+   "src": [
+    {
+     "via": "https://wot.fandom.com/wiki/Canluum"
+    },
+    {
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Chachin"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true
+  },
+  {
+   "id": "north-road",
+   "name": "North Road",
+   "kind": "line",
+   "type": "road",
+   "region": "two-rivers",
+   "importance": 4,
+   "path": [
+    "emonds-field",
+    "watch-hill",
+    "taren-ferry"
+   ],
+   "src": [
+    {
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Two%20Rivers"
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "old-road",
+   "name": "Old Road",
+   "kind": "line",
+   "type": "road",
+   "region": "two-rivers",
+   "importance": 4,
+   "path": [
+    "emonds-field",
+    "deven-ride"
+   ],
+   "src": [
+    {
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Two%20Rivers"
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "quarry-road",
+   "name": "Quarry Road",
+   "kind": "line",
+   "type": "road",
+   "region": "two-rivers",
+   "importance": 4,
+   "path": [
+    "emonds-field",
+    "westwood",
+    "sand-hills"
+   ],
+   "src": [
+    {
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Two%20Rivers"
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "baerlon-taren-ferry-road",
+   "name": "Baerlon to Taren Ferry road",
+   "kind": "line",
+   "type": "road",
+   "region": "andor",
+   "importance": 4,
+   "path": [
+    "taren-ferry",
+    "baerlon"
+   ],
+   "src": [
+    {
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Baerlon"
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "two-rivers",
+   "name": "The Two Rivers",
+   "kind": "region",
+   "type": "other",
+   "region": "andor",
+   "importance": 2,
+   "bounds": {
+    "N": "river-taren",
+    "E": "mire",
+    "S": "river-manetherendrelle",
+    "W": "mountains-of-mist"
+   },
+   "outline": [
+    [
+     -1470,
+     -690
+    ],
+    [
+     -1390,
+     -670
+    ],
+    [
+     -1280,
+     -705
+    ],
+    [
+     -1190,
+     -790
+    ],
+    [
+     -1400,
+     -805
+    ],
+    [
+     -1470,
+     -770
+    ]
+   ],
+   "outline_err": 40,
+   "size": {
+    "miles_ns": 130,
+    "miles_ew": 200,
+    "stated": false
+   },
+   "climate": "Temperate, wet springs, real snow in winter; winter hangs on late in 998 NE.",
+   "terrain": "Rolling pasture and thick woods between two rivers, shut in by mountains and bog.",
+   "ground": "Sheep pasture, tabac fields, apple orchards, stony farmland.",
+   "architecture": "Thatched village houses, brick or stone foundations, no walls.",
+   "towns": [
+    "taren-ferry",
+    "watch-hill",
+    "emonds-field",
+    "deven-ride"
+   ],
+   "note": "Officially part of Andor, though no tax collector has come in six generations.",
+   "src": [
+    {
+     "book": "EotW",
+     "ch": 40,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Two%20Rivers"
+    },
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2019/02/07/the-wheel-of-time-atlas-the-eye-of-the-world-part-1/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    },
+    {
+     "via": "https://wot.fandom.com/wiki/Two_Rivers"
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "emonds-field",
+   "name": "Emond's Field",
+   "kind": "place",
+   "type": "village",
+   "region": "two-rivers",
+   "importance": 2,
+   "pos": [
+    -1390,
+    -732
+   ],
+   "pos_err": 60,
+   "rel": [
+    {
+     "to": "taren-ferry",
+     "how": "direction",
+     "dir": "S",
+     "miles_range": [
+      50,
+      60
+     ],
+     "stated": false,
+     "src": [
+      {
+       "via": "https://atlasoficeandfireblog.wordpress.com/2019/02/07/the-wheel-of-time-atlas-the-eye-of-the-world-part-1/",
+       "note": "fan atlas; measured or inferred, not a quotation"
+      }
+     ]
+    },
+    {
+     "to": "caemlyn",
+     "how": "direction",
+     "dir": "W",
+     "miles": 1200,
+     "stated": false,
+     "src": [
+      {
+       "via": "https://atlasoficeandfireblog.wordpress.com/2019/02/07/the-wheel-of-time-atlas-the-eye-of-the-world-part-1/",
+       "note": "fan atlas; measured or inferred, not a quotation"
+      }
+     ]
+    }
+   ],
+   "status": "inhabited",
+   "terrain": "Gentle ground at the edge of the Westwood.",
+   "look": "Thatched houses scattered round a broad grassy Green where the Winespring rises among willows.",
+   "landmarks": [
+    {
+     "name": "Winespring Inn",
+     "look": "East end of the Green: river-rock ground floor, whitewashed upper floor overhanging it, a dozen chimneys and the only red tile roof; huge old foundation and an oak beside it"
+    },
+    {
+     "name": "Wagon Bridge",
+     "look": "Heavy bridge over the Winespring Water, next to smaller footbridges"
+    },
+    {
+     "name": "Luhhan's smithy",
+     "look": "Blacksmith's forge and house"
+    }
+   ],
+   "changes": [
+    {
+     "what": "Trolloc raid burns many houses on Winternight.",
+     "src": [
+      {
+       "book": "EotW",
+       "ch": 8,
+       "via": "recall"
+      }
+     ]
+    },
+    {
+     "what": "Grows into a town, with a monument, manor and wolf's-head and eagle banners.",
+     "src": [
+      {
+       "book": "TFoH",
+       "ch": 25,
+       "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Emonds%20Field"
+      },
+      {
+       "book": "TFoH",
+       "ch": 49,
+       "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Emonds%20Field"
+      },
+      {
+       "book": "WH",
+       "ch": 26,
+       "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Emonds%20Field"
+      }
+     ]
+    }
+   ],
+   "src": [
+    {
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Two%20Rivers"
+    },
+    {
+     "book": "EotW",
+     "ch": 9,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Emonds%20Field"
+    },
+    {
+     "book": "EotW",
+     "ch": 1,
+     "via": "recall"
+    },
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2019/02/07/the-wheel-of-time-atlas-the-eye-of-the-world-part-1/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "watch-hill",
+   "name": "Watch Hill",
+   "kind": "place",
+   "type": "village",
+   "region": "two-rivers",
+   "importance": 4,
+   "pos": [
+    -1390,
+    -702
+   ],
+   "pos_err": 60,
+   "rel": [
+    {
+     "to": [
+      "emonds-field",
+      "taren-ferry"
+     ],
+     "how": "between"
+    },
+    {
+     "to": "north-road",
+     "how": "on"
+    }
+   ],
+   "status": "inhabited",
+   "look": "Village grouped on and around the top of a hill with wide views north and south.",
+   "src": [
+    {
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Two%20Rivers"
+    },
+    {
+     "book": "EotW",
+     "ch": 11,
+     "via": "recall"
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "taren-ferry",
+   "name": "Taren Ferry",
+   "kind": "place",
+   "type": "village",
+   "region": "two-rivers",
+   "importance": 4,
+   "pos": [
+    -1390,
+    -675
+   ],
+   "pos_err": 60,
+   "rel": [
+    {
+     "to": "river-taren",
+     "how": "on",
+     "note": "south bank"
+    },
+    {
+     "to": "baerlon",
+     "how": "direction",
+     "dir": "S",
+     "miles_range": [
+      100,
+      120
+     ],
+     "src": [
+      {
+       "via": "https://wot.fandom.com/wiki/User_blog:Moridin_2000/Canonical_Map_Distances"
+      }
+     ]
+    }
+   ],
+   "status": "inhabited",
+   "terrain": "Foggy riverbank.",
+   "look": "Close-set houses raised on high redstone foundations against floods, with a wooden ferry landing.",
+   "src": [
+    {
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Two%20Rivers"
+    },
+    {
+     "book": "EotW",
+     "ch": 12,
+     "via": "recall"
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "deven-ride",
+   "name": "Deven Ride",
+   "kind": "place",
+   "type": "village",
+   "region": "two-rivers",
+   "importance": 4,
+   "pos": [
+    -1390,
+    -762
+   ],
+   "pos_err": 60,
+   "rel": [
+    {
+     "to": "emonds-field",
+     "how": "direction",
+     "dir": "S"
+    },
+    {
+     "to": "old-road",
+     "how": "south-end"
+    }
+   ],
+   "status": "inhabited",
+   "src": [
+    {
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Two%20Rivers"
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "westwood",
+   "name": "Westwood",
+   "kind": "region",
+   "type": "forest",
+   "region": "two-rivers",
+   "importance": 4,
+   "pos": [
+    -1415,
+    -732
+   ],
+   "pos_err": 60,
+   "rel": [
+    {
+     "to": "emonds-field",
+     "how": "direction",
+     "dir": "W"
+    },
+    {
+     "to": "sand-hills",
+     "how": "direction",
+     "dir": "E"
+    }
+   ],
+   "look": "Dense old woodland. The al'Thor farm lies inside it.",
+   "src": [
+    {
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Two%20Rivers"
+    },
+    {
+     "via": "https://wot.fandom.com/wiki/Two_Rivers"
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "waterwood",
+   "name": "Waterwood",
+   "kind": "region",
+   "type": "forest",
+   "region": "two-rivers",
+   "importance": 4,
+   "pos": [
+    -1350,
+    -735
+   ],
+   "pos_err": 60,
+   "rel": [
+    {
+     "to": "emonds-field",
+     "how": "direction",
+     "dir": "E"
+    },
+    {
+     "to": "mire",
+     "how": "direction",
+     "dir": "W"
+    }
+   ],
+   "look": "Wet woodland of streams and ponds.",
+   "src": [
+    {
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Two%20Rivers"
+    },
+    {
+     "via": "https://wot.fandom.com/wiki/Two_Rivers"
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "mire",
+   "name": "The Mire",
+   "kind": "region",
+   "type": "swamp",
+   "region": "two-rivers",
+   "importance": 4,
+   "pos": [
+    -1260,
+    -745
+   ],
+   "pos_err": 60,
+   "rel": [
+    {
+     "to": "waterwood",
+     "how": "direction",
+     "dir": "E"
+    },
+    {
+     "to": [
+      "river-taren",
+      "river-manetherendrelle"
+     ],
+     "how": "between"
+    }
+   ],
+   "look": "Trackless bog closing off the Two Rivers from the east.",
+   "src": [
+    {
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Two%20Rivers"
+    },
+    {
+     "via": "https://wot.fandom.com/wiki/Two_Rivers"
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "sand-hills",
+   "name": "Sand Hills",
+   "kind": "range",
+   "type": "hills",
+   "region": "two-rivers",
+   "importance": 4,
+   "rel": [
+    {
+     "to": "emonds-field",
+     "how": "direction",
+     "dir": "W"
+    },
+    {
+     "to": "mountains-of-mist",
+     "how": "direction",
+     "dir": "E"
+    }
+   ],
+   "path": [
+    [
+     -1445,
+     -690
+    ],
+    [
+     -1450,
+     -775
+    ]
+   ],
+   "path_err": 50,
+   "spread_miles": 20,
+   "look": "Dry, sparse foothills.",
+   "src": [
+    {
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Two%20Rivers"
+    },
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2019/02/07/the-wheel-of-time-atlas-the-eye-of-the-world-part-1/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "mountains-of-mist",
+   "name": "Mountains of Mist",
+   "kind": "range",
+   "type": "mountains",
+   "importance": 1,
+   "path": [
+    [
+     -1600,
+     -150
+    ],
+    [
+     -1580,
+     -500
+    ],
+    [
+     -1540,
+     -740
+    ],
+    [
+     -1580,
+     -1150
+    ]
+   ],
+   "path_err": 110,
+   "spread_miles": 140,
+   "snowline": "year-round",
+   "look": "Long chain of high, cloud-wrapped, snow-topped peaks. Folk think them unlucky.",
+   "terrain": "Runs north to south, dividing Arad Doman and Tarabon from Andor and Ghealdan. Rich mines of iron, copper, silver and gold near Baerlon. Passes are few and hard.",
+   "src": [
+    {
+     "book": "TSR",
+     "ch": 27,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Mountains%20of%20Mist"
+    },
+    {
+     "book": "TSR",
+     "ch": 29,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Mountains%20of%20Mist"
+    },
+    {
+     "book": "EotW",
+     "ch": 4,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Mountains%20of%20Mist"
+    },
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2018/12/30/the-wheel-of-time-atlas-andor/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "manetheren-city",
+   "name": "Manetheren",
+   "kind": "place",
+   "type": "ruin",
+   "region": "mountains-of-mist",
+   "importance": 2,
+   "pos": [
+    -1510,
+    -725
+   ],
+   "pos_err": 60,
+   "rel": [
+    {
+     "to": [
+      "river-taren",
+      "river-manetherendrelle"
+     ],
+     "how": "between",
+     "note": "above their headwaters"
+    },
+    {
+     "to": "emonds-field",
+     "how": "direction",
+     "dir": "W",
+     "days": 3,
+     "src": [
+      {
+       "book": "TSR",
+       "ch": 29,
+       "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Mountains%20of%20Mist"
+      }
+     ]
+    }
+   ],
+   "status": "destroyed",
+   "aliases": [
+    "the Mountain Home"
+   ],
+   "terrain": "High valleys among peaks.",
+   "look": "Almost nothing remains of the famous Ogier-built city: forested mountain slopes and stray stones.",
+   "src": [
+    {
+     "via": "https://wot.fandom.com/wiki/Manetheren"
+    },
+    {
+     "book": "TSR",
+     "ch": 27,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Mountains%20of%20Mist"
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "manetheren-waygate",
+   "name": "Manetheren Waygate",
+   "kind": "place",
+   "type": "waygate",
+   "region": "mountains-of-mist",
+   "importance": 3,
+   "pos": [
+    -1510,
+    -725
+   ],
+   "pos_err": 60,
+   "rel": [
+    {
+     "to": "manetheren-city",
+     "how": "in"
+    },
+    {
+     "to": "river-manetherendrelle",
+     "how": "source"
+    }
+   ],
+   "look": "Tall carved slab standing alone in a high mountain thicket.",
+   "src": [
+    {
+     "book": "TSR",
+     "ch": 27,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Mountains%20of%20Mist"
+    },
+    {
+     "book": "TSR",
+     "ch": 43,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Ways"
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "stedding-tsofu",
+   "name": "Stedding Tsofu",
+   "kind": "place",
+   "type": "stedding",
+   "region": "cairhien",
+   "importance": 3,
+   "pos": [
+    328,
+    -300
+   ],
+   "pos_err": 55,
+   "rel": [
+    {
+     "to": "cairhien-city",
+     "how": "direction",
+     "dir": "SE",
+     "days": 1.5,
+     "mode": "horse",
+     "src": [
+      {
+       "book": "LoC",
+       "ch": 20,
+       "via": "https://wot.fandom.com/wiki/Stedding"
+      }
+     ]
+    }
+   ],
+   "status": "inhabited",
+   "look": "Forest of Great Trees, trunks a hundred paces round and taller than towers, with mound houses grown over by grass and flowers. Calm, clean air.",
+   "src": [
+    {
+     "via": "https://wot.fandom.com/wiki/Stedding"
+    },
+    {
+     "book": "LoC",
+     "ch": 20,
+     "via": "https://wot.fandom.com/wiki/Stedding"
+    },
+    {
+     "book": "TGH",
+     "ch": 35,
+     "via": "recall"
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "tsofu-waygate",
+   "name": "Stedding Tsofu Waygate",
+   "kind": "place",
+   "type": "waygate",
+   "region": "cairhien",
+   "importance": 4,
+   "pos": [
+    328,
+    -301
+   ],
+   "pos_err": 55,
+   "rel": [
+    {
+     "to": "stedding-tsofu",
+     "how": "near",
+     "note": "just outside the stedding"
+    }
+   ],
+   "src": [
+    {
+     "book": "TGH",
+     "ch": 36,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Ways"
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "stedding-jentoine",
+   "name": "Stedding Jentoine",
+   "kind": "place",
+   "type": "stedding",
+   "region": "black-hills",
+   "importance": 4,
+   "pos": [
+    -300,
+    20
+   ],
+   "pos_err": 70,
+   "rel": [
+    {
+     "to": "tar-valon",
+     "how": "direction",
+     "dir": "W",
+     "miles": 300,
+     "stated": false
+    },
+    {
+     "to": "black-hills",
+     "how": "in"
+    }
+   ],
+   "status": "inhabited",
+   "src": [
+    {
+     "via": "https://wot.fandom.com/wiki/Stedding"
+    },
+    {
+     "book": "ACoS",
+     "ch": "prologue",
+     "via": "https://wot.fandom.com/wiki/Stedding"
+    },
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2019/01/19/the-wheel-of-time-atlas-tar-valon/",
+     "note": "about 300 miles west of Tar Valon"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true
+  },
+  {
+   "id": "stedding-sholoon",
+   "name": "Stedding Sholoon",
+   "kind": "place",
+   "type": "stedding",
+   "region": "shienar",
+   "importance": 4,
+   "pos": [
+    235,
+    360
+   ],
+   "pos_err": 70,
+   "rel": [
+    {
+     "to": "field-of-merrilor",
+     "how": "near",
+     "dir": "E"
+    }
+   ],
+   "status": "inhabited",
+   "note": "A blog puts it (as Shooloon) in the Spine instead; see conflicts.",
+   "src": [
+    {
+     "via": "https://wot.fandom.com/wiki/Stedding"
+    },
+    {
+     "book": "AMoL",
+     "ch": 42,
+     "via": "https://wot.fandom.com/wiki/Stedding"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true
+  },
+  {
+   "id": "stedding-qichen",
+   "name": "Stedding Qichen",
+   "kind": "place",
+   "type": "stedding",
+   "region": "spine-of-the-world",
+   "importance": 4,
+   "pos": [
+    930,
+    560
+   ],
+   "pos_err": 120,
+   "rel": [
+    {
+     "to": "spine-of-the-world",
+     "how": "north-end"
+    }
+   ],
+   "status": "inhabited",
+   "src": [
+    {
+     "via": "https://wot.fandom.com/wiki/Stedding"
+    },
+    {
+     "book": "LoC",
+     "ch": 20,
+     "via": "https://wot.fandom.com/wiki/Stedding"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true
+  },
+  {
+   "id": "stedding-sanshen",
+   "name": "Stedding Sanshen",
+   "kind": "place",
+   "type": "stedding",
+   "region": "spine-of-the-world",
+   "importance": 4,
+   "pos": [
+    930,
+    500
+   ],
+   "pos_err": 120,
+   "rel": [
+    {
+     "to": "spine-of-the-world",
+     "how": "north-end"
+    }
+   ],
+   "status": "inhabited",
+   "src": [
+    {
+     "via": "https://wot.fandom.com/wiki/Stedding"
+    },
+    {
+     "book": "LoC",
+     "ch": 20,
+     "via": "https://wot.fandom.com/wiki/Stedding"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true
+  },
+  {
+   "id": "stedding-yontiang",
+   "name": "Stedding Yontiang",
+   "kind": "place",
+   "type": "stedding",
+   "region": "kinslayers-dagger",
+   "importance": 4,
+   "pos": [
+    500,
+    -10
+   ],
+   "pos_err": 200,
+   "rel": [
+    {
+     "to": "kinslayers-dagger",
+     "how": "in"
+    }
+   ],
+   "src": [
+    {
+     "via": "https://wot.fandom.com/wiki/Stedding"
+    }
+   ],
+   "confidence": "low",
+   "stated": true
+  },
+  {
+   "id": "stedding-feindu",
+   "name": "Stedding Feindu",
+   "kind": "place",
+   "type": "stedding",
+   "region": "black-hills",
+   "importance": 4,
+   "rel": [
+    {
+     "to": "black-hills",
+     "how": "in"
+    }
+   ],
+   "src": [
+    {
+     "via": "https://wot.fandom.com/wiki/Stedding"
+    }
+   ],
+   "confidence": "low",
+   "stated": true
+  },
+  {
+   "id": "stedding-shajin",
+   "name": "Stedding Shajin",
+   "kind": "place",
+   "type": "stedding",
+   "region": "black-hills",
+   "importance": 4,
+   "rel": [
+    {
+     "to": "black-hills",
+     "how": "in"
+    }
+   ],
+   "src": [
+    {
+     "via": "https://wot.fandom.com/wiki/Stedding"
+    }
+   ],
+   "confidence": "low",
+   "stated": true
+  },
+  {
+   "id": "stedding-chosium",
+   "name": "Stedding Chosium",
+   "kind": "place",
+   "type": "stedding",
+   "region": "saldaea",
+   "importance": 4,
+   "rel": [
+    {
+     "to": "saldaea",
+     "how": "in"
+    }
+   ],
+   "src": [
+    {
+     "via": "https://wot.fandom.com/wiki/Stedding"
+    }
+   ],
+   "confidence": "low",
+   "stated": true
+  },
+  {
+   "id": "stedding-jongai",
+   "name": "Stedding Jongai",
+   "kind": "place",
+   "type": "stedding",
+   "region": "saldaea",
+   "importance": 4,
+   "rel": [
+    {
+     "to": "saldaea",
+     "how": "in"
+    }
+   ],
+   "src": [
+    {
+     "via": "https://wot.fandom.com/wiki/Stedding"
+    }
+   ],
+   "confidence": "low",
+   "stated": true
+  },
+  {
+   "id": "stedding-saishen",
+   "name": "Stedding Saishen",
+   "kind": "place",
+   "type": "stedding",
+   "region": "saldaea",
+   "importance": 4,
+   "rel": [
+    {
+     "to": "saldaea",
+     "how": "in"
+    }
+   ],
+   "note": "Elders refused to guard a Waygate.",
+   "src": [
+    {
+     "via": "https://wot.fandom.com/wiki/Stedding"
+    },
+    {
+     "book": "CoT",
+     "ch": 24,
+     "via": "https://wot.fandom.com/wiki/Stedding"
+    }
+   ],
+   "confidence": "low",
+   "stated": true
+  },
+  {
+   "id": "stedding-chiantal",
+   "name": "Stedding Chiantal",
+   "kind": "place",
+   "type": "stedding",
+   "region": "kandor",
+   "importance": 4,
+   "rel": [
+    {
+     "to": "kandor",
+     "how": "in"
+    }
+   ],
+   "src": [
+    {
+     "via": "https://wot.fandom.com/wiki/Stedding"
+    }
+   ],
+   "confidence": "low",
+   "stated": true
+  },
+  {
+   "id": "stedding-shanjing",
+   "name": "Stedding Shanjing",
+   "kind": "place",
+   "type": "stedding",
+   "region": "arafel",
+   "importance": 4,
+   "rel": [
+    {
+     "to": "arafel",
+     "how": "in"
+    }
+   ],
+   "src": [
+    {
+     "via": "https://wot.fandom.com/wiki/Stedding"
+    }
+   ],
+   "confidence": "low",
+   "stated": true
+  },
+  {
+   "id": "stedding-tanhal",
+   "name": "Stedding Tanhal",
+   "kind": "place",
+   "type": "stedding",
+   "region": "arafel",
+   "importance": 4,
+   "rel": [
+    {
+     "to": "arafel",
+     "how": "in"
+    }
+   ],
+   "note": "Elders refused to guard a Waygate.",
+   "src": [
+    {
+     "via": "https://wot.fandom.com/wiki/Stedding"
+    },
+    {
+     "book": "CoT",
+     "ch": 24,
+     "via": "https://wot.fandom.com/wiki/Stedding"
+    }
+   ],
+   "confidence": "low",
+   "stated": true
+  },
+  {
+   "id": "stedding-chinden",
+   "name": "Stedding Chinden",
+   "kind": "place",
+   "type": "stedding",
+   "region": "mountains-of-mist",
+   "importance": 4,
+   "rel": [
+    {
+     "to": "mountains-of-mist",
+     "how": "in"
+    }
+   ],
+   "src": [
+    {
+     "via": "https://wot.fandom.com/wiki/Stedding"
+    }
+   ],
+   "confidence": "low",
+   "stated": true
+  },
+  {
+   "id": "stedding-jinsiun",
+   "name": "Stedding Jinsiun",
+   "kind": "place",
+   "type": "stedding",
+   "region": "mountains-of-mist",
+   "importance": 4,
+   "rel": [
+    {
+     "to": "mountains-of-mist",
+     "how": "in"
+    }
+   ],
+   "src": [
+    {
+     "via": "https://wot.fandom.com/wiki/Stedding"
+    }
+   ],
+   "confidence": "low",
+   "stated": true
+  },
+  {
+   "id": "stedding-madan",
+   "name": "Stedding Madan",
+   "kind": "place",
+   "type": "stedding",
+   "region": "mountains-of-mist",
+   "importance": 4,
+   "rel": [
+    {
+     "to": "mountains-of-mist",
+     "how": "in"
+    }
+   ],
+   "src": [
+    {
+     "via": "https://wot.fandom.com/wiki/Stedding"
+    }
+   ],
+   "confidence": "low",
+   "stated": true
+  },
+  {
+   "id": "stedding-shangloon",
+   "name": "Stedding Shangloon",
+   "kind": "place",
+   "type": "stedding",
+   "region": "mountains-of-mist",
+   "importance": 4,
+   "rel": [
+    {
+     "to": "mountains-of-mist",
+     "how": "in"
+    }
+   ],
+   "src": [
+    {
+     "via": "https://wot.fandom.com/wiki/Stedding"
+    }
+   ],
+   "confidence": "low",
+   "stated": true
+  },
+  {
+   "id": "stedding-tsofan",
+   "name": "Stedding Tsofan",
+   "kind": "place",
+   "type": "stedding",
+   "region": "mountains-of-mist",
+   "importance": 4,
+   "rel": [
+    {
+     "to": "mountains-of-mist",
+     "how": "in"
+    }
+   ],
+   "src": [
+    {
+     "via": "https://wot.fandom.com/wiki/Stedding"
+    }
+   ],
+   "confidence": "low",
+   "stated": true
+  },
+  {
+   "id": "stedding-yandar",
+   "name": "Stedding Yandar",
+   "kind": "place",
+   "type": "stedding",
+   "region": "mountains-of-mist",
+   "importance": 4,
+   "rel": [
+    {
+     "to": "mountains-of-mist",
+     "how": "in"
+    }
+   ],
+   "src": [
+    {
+     "via": "https://wot.fandom.com/wiki/Stedding"
+    }
+   ],
+   "confidence": "low",
+   "stated": true
+  },
+  {
+   "id": "stedding-chanti",
+   "name": "Stedding Chanti",
+   "kind": "place",
+   "type": "stedding",
+   "region": "spine-of-the-world",
+   "importance": 4,
+   "rel": [
+    {
+     "to": "spine-of-the-world",
+     "how": "in"
+    }
+   ],
+   "note": "In the Spine; latitude unknown.",
+   "src": [
+    {
+     "via": "https://wot.fandom.com/wiki/Stedding"
+    }
+   ],
+   "confidence": "low",
+   "stated": true
+  },
+  {
+   "id": "stedding-handu",
+   "name": "Stedding Handu",
+   "kind": "place",
+   "type": "stedding",
+   "region": "spine-of-the-world",
+   "importance": 4,
+   "rel": [
+    {
+     "to": "spine-of-the-world",
+     "how": "in"
+    }
+   ],
+   "note": "In the Spine; latitude unknown.",
+   "src": [
+    {
+     "via": "https://wot.fandom.com/wiki/Stedding"
+    }
+   ],
+   "confidence": "low",
+   "stated": true
+  },
+  {
+   "id": "stedding-kolomon",
+   "name": "Stedding Kolomon",
+   "kind": "place",
+   "type": "stedding",
+   "region": "spine-of-the-world",
+   "importance": 4,
+   "rel": [
+    {
+     "to": "spine-of-the-world",
+     "how": "in"
+    }
+   ],
+   "note": "In the Spine; latitude unknown.",
+   "src": [
+    {
+     "via": "https://wot.fandom.com/wiki/Stedding"
+    }
+   ],
+   "confidence": "low",
+   "stated": true
+  },
+  {
+   "id": "stedding-lantoine",
+   "name": "Stedding Lantoine",
+   "kind": "place",
+   "type": "stedding",
+   "region": "spine-of-the-world",
+   "importance": 4,
+   "rel": [
+    {
+     "to": "spine-of-the-world",
+     "how": "in"
+    }
+   ],
+   "note": "In the Spine; latitude unknown.",
+   "src": [
+    {
+     "via": "https://wot.fandom.com/wiki/Stedding"
+    }
+   ],
+   "confidence": "low",
+   "stated": true
+  },
+  {
+   "id": "stedding-mashong",
+   "name": "Stedding Mashong",
+   "kind": "place",
+   "type": "stedding",
+   "region": "spine-of-the-world",
+   "importance": 4,
+   "rel": [
+    {
+     "to": "spine-of-the-world",
+     "how": "in"
+    }
+   ],
+   "note": "In the Spine; latitude unknown.",
+   "src": [
+    {
+     "via": "https://wot.fandom.com/wiki/Stedding"
+    }
+   ],
+   "confidence": "low",
+   "stated": true
+  },
+  {
+   "id": "stedding-sintiang",
+   "name": "Stedding Sintiang",
+   "kind": "place",
+   "type": "stedding",
+   "region": "spine-of-the-world",
+   "importance": 4,
+   "rel": [
+    {
+     "to": "spine-of-the-world",
+     "how": "in"
+    }
+   ],
+   "note": "In the Spine; latitude unknown.",
+   "src": [
+    {
+     "via": "https://wot.fandom.com/wiki/Stedding"
+    }
+   ],
+   "confidence": "low",
+   "stated": true
+  },
+  {
+   "id": "stedding-yongen",
+   "name": "Stedding Yongen",
+   "kind": "place",
+   "type": "stedding",
+   "region": "spine-of-the-world",
+   "importance": 4,
+   "rel": [
+    {
+     "to": "spine-of-the-world",
+     "how": "in"
+    }
+   ],
+   "note": "In the Spine; latitude unknown.",
+   "src": [
+    {
+     "via": "https://wot.fandom.com/wiki/Stedding"
+    }
+   ],
+   "confidence": "low",
+   "stated": true
+  },
+  {
+   "id": "stedding-nurshang",
+   "name": "Stedding Nurshang",
+   "kind": "place",
+   "type": "stedding",
+   "region": "cairhien",
+   "importance": 4,
+   "rel": [
+    {
+     "to": [
+      "spine-of-the-world",
+      "river-erinin"
+     ],
+     "how": "between"
+    }
+   ],
+   "note": "Nation not stated.",
+   "src": [
+    {
+     "via": "https://wot.fandom.com/wiki/Stedding"
+    }
+   ],
+   "confidence": "low",
+   "stated": true
+  },
+  {
+   "id": "stedding-chandar",
+   "name": "Stedding Chandar",
+   "kind": "place",
+   "type": "stedding",
+   "region": "great-blight",
+   "importance": 4,
+   "rel": [
+    {
+     "to": "great-blight",
+     "how": "in"
+    }
+   ],
+   "status": "abandoned",
+   "note": "Swallowed by the Blight in 31 NE.",
+   "src": [
+    {
+     "via": "https://wot.fandom.com/wiki/Stedding"
+    },
+    {
+     "book": "LoC",
+     "ch": 20,
+     "via": "https://wot.fandom.com/wiki/Stedding"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true
+  },
+  {
+   "id": "stedding-sherandu",
+   "name": "Stedding Sherandu",
+   "kind": "place",
+   "type": "stedding",
+   "region": "great-blight",
+   "importance": 4,
+   "rel": [
+    {
+     "to": "great-blight",
+     "how": "in"
+    }
+   ],
+   "status": "abandoned",
+   "note": "Swallowed by the Blight in FY 291.",
+   "src": [
+    {
+     "via": "https://wot.fandom.com/wiki/Stedding"
+    },
+    {
+     "book": "LoC",
+     "ch": 20,
+     "via": "https://wot.fandom.com/wiki/Stedding"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true
+  }
+ ],
+ "distances": [
+  {
+   "from": "canluum",
+   "to": "tar-valon",
+   "miles_range": [
+    550,
+    650
+   ],
+   "stated": true,
+   "confidence": "medium",
+   "src": [
+    {
+     "book": "NS",
+     "via": "https://wot.fandom.com/wiki/User_blog:Moridin_2000/Canonical_Map_Distances",
+     "note": "short-story version"
+    }
+   ]
+  },
+  {
+   "from": "tar-valon",
+   "to": "sea-of-storms",
+   "leagues_range": [
+    350,
+    450
+   ],
+   "dir": "S",
+   "stated": true,
+   "confidence": "medium",
+   "src": [
+    {
+     "via": "https://wot.fandom.com/wiki/User_blog:Moridin_2000/Canonical_Map_Distances",
+     "note": "wiki page collects book figures; book and chapter not visible to us"
+    }
+   ]
+  },
+  {
+   "from": "canluum",
+   "to": "tear",
+   "leagues_range": [
+    450,
+    500
+   ],
+   "stated": true,
+   "confidence": "medium",
+   "src": [
+    {
+     "via": "https://wot.fandom.com/wiki/User_blog:Moridin_2000/Canonical_Map_Distances",
+     "note": "to the border of the nation; wiki page collects book figures; book and chapter not visible to us"
+    }
+   ]
+  },
+  {
+   "from": "tear-city",
+   "to": "spine-of-the-world",
+   "leagues_range": [
+    100,
+    120
+   ],
+   "stated": true,
+   "confidence": "medium",
+   "src": [
+    {
+     "via": "https://wot.fandom.com/wiki/User_blog:Moridin_2000/Canonical_Map_Distances",
+     "note": "wiki page collects book figures; book and chapter not visible to us"
+    }
+   ]
+  },
+  {
+   "from": "taren-ferry",
+   "to": "baerlon",
+   "miles_range": [
+    100,
+    120
+   ],
+   "route": "road",
+   "dir": "N",
+   "stated": true,
+   "confidence": "medium",
+   "src": [
+    {
+     "via": "https://wot.fandom.com/wiki/User_blog:Moridin_2000/Canonical_Map_Distances",
+     "note": "wiki page collects book figures; book and chapter not visible to us"
+    }
+   ]
+  },
+  {
+   "from": "tear",
+   "to": "caemlyn",
+   "miles_range": [
+    750,
+    850
+   ],
+   "dir": "N",
+   "stated": true,
+   "confidence": "medium",
+   "src": [
+    {
+     "via": "https://wot.fandom.com/wiki/User_blog:Moridin_2000/Canonical_Map_Distances",
+     "note": "from the Tairen border; wiki page collects book figures; book and chapter not visible to us"
+    }
+   ]
+  },
+  {
+   "from": "aringill",
+   "to": "sea-of-storms",
+   "miles_range": [
+    850,
+    950
+   ],
+   "dir": "S",
+   "stated": true,
+   "confidence": "medium",
+   "src": [
+    {
+     "via": "https://wot.fandom.com/wiki/User_blog:Moridin_2000/Canonical_Map_Distances",
+     "note": "wiki page collects book figures; book and chapter not visible to us"
+    }
+   ]
+  },
+  {
+   "from": "caemlyn",
+   "to": "cairhien-city",
+   "miles_range": [
+    600,
+    700
+   ],
+   "dir": "ENE",
+   "stated": true,
+   "confidence": "high",
+   "src": [
+    {
+     "via": "https://wot.fandom.com/wiki/User_blog:Moridin_2000/Canonical_Map_Distances",
+     "note": "more than 600, less than 700; wiki page collects book figures; book and chapter not visible to us"
+    }
+   ]
+  },
+  {
+   "from": "cairhien-city",
+   "to": "ghealdan",
+   "miles_range": [
+    1350,
+    1500
+   ],
+   "stated": true,
+   "confidence": "medium",
+   "src": [
+    {
+     "via": "https://wot.fandom.com/wiki/User_blog:Moridin_2000/Canonical_Map_Distances",
+     "note": "to the border; 'at least 1,500', perhaps 10% less; wiki page collects book figures; book and chapter not visible to us"
+    }
+   ]
+  },
+  {
+   "from": "emonds-field",
+   "to": "tarwins-gap",
+   "leagues": 600,
+   "route": "straight",
+   "stated": true,
+   "confidence": "medium",
+   "src": [
+    {
+     "via": "https://wot.fandom.com/wiki/User_blog:Moridin_2000/Canonical_Map_Distances",
+     "note": "text says to southern Shienar or the Blight; the page suggests Tarwin's Gap; wiki page collects book figures; book and chapter not visible to us"
+    }
+   ]
+  },
+  {
+   "from": "abila",
+   "to": "cairhien-city",
+   "leagues_range": [
+    400,
+    450
+   ],
+   "stated": true,
+   "confidence": "medium",
+   "src": [
+    {
+     "via": "https://wot.fandom.com/wiki/User_blog:Moridin_2000/Canonical_Map_Distances",
+     "note": "wiki page collects book figures; book and chapter not visible to us"
+    }
+   ]
+  },
+  {
+   "from": "kinslayers-dagger",
+   "to": "river-erinin",
+   "leagues_min": 100,
+   "dir": "N",
+   "stated": true,
+   "confidence": "high",
+   "src": [
+    {
+     "book": "TGH",
+     "ch": 16,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Erinin%20River",
+     "note": "river is over 100 leagues north of the Dagger's western end"
+    }
+   ]
+  },
+  {
+   "from": "cairhien-city",
+   "to": "stedding-tsofu",
+   "days": 1.5,
+   "mode": "horse",
+   "dir": "SE",
+   "stated": true,
+   "confidence": "high",
+   "src": [
+    {
+     "book": "LoC",
+     "ch": 20,
+     "via": "https://wot.fandom.com/wiki/Stedding"
+    }
+   ]
+  },
+  {
+   "from": "jangai-pass",
+   "to": "selean",
+   "days": 4,
+   "mode": "army",
+   "route": "road",
+   "stated": true,
+   "confidence": "high",
+   "src": [
+    {
+     "book": "TFoH",
+     "ch": 23,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Jangai%20Pass",
+     "note": "four days to reach the western end after entering"
+    }
+   ]
+  },
+  {
+   "from": "manetheren-waygate",
+   "to": "emonds-field",
+   "days": 3,
+   "mode": "horse",
+   "route": "cross-country",
+   "dir": "E",
+   "stated": true,
+   "confidence": "high",
+   "src": [
+    {
+     "book": "TSR",
+     "ch": 29,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Mountains%20of%20Mist"
+    }
+   ]
+  },
+  {
+   "from": "caemlyn",
+   "to": "black-tower",
+   "leagues": 2,
+   "dir": "S",
+   "stated": true,
+   "confidence": "high",
+   "src": [
+    {
+     "book": "KoD",
+     "ch": 17,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Black%20Tower"
+    }
+   ]
+  },
+  {
+   "from": "canluum",
+   "to": "chachin",
+   "days": 8,
+   "mode": "horse",
+   "route": "road",
+   "dir": "NNW",
+   "stated": true,
+   "confidence": "medium",
+   "src": [
+    {
+     "book": "NS",
+     "via": "https://13depository.blogspot.com/2009/10/storm-is-coming-8-on-frontline-between.html"
+    }
+   ]
+  },
+  {
+   "from": "whitebridge",
+   "to": "tower-of-ghenjei",
+   "days": 10,
+   "dir": "N",
+   "note": "mode of travel not given",
+   "stated": true,
+   "confidence": "medium",
+   "src": [
+    {
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Tower%20of%20Ghenjei"
+    }
+   ]
+  },
+  {
+   "from": "emonds-field",
+   "to": "taren-ferry",
+   "days": 1,
+   "mode": "hard-ride",
+   "route": "road",
+   "dir": "N",
+   "conditions": "one night, horses strengthened by Moiraine",
+   "stated": true,
+   "confidence": "medium",
+   "src": [
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2019/02/07/the-wheel-of-time-atlas-the-eye-of-the-world-part-1/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    },
+    {
+     "book": "EotW",
+     "ch": 11,
+     "via": "recall"
+    }
+   ]
+  },
+  {
+   "from": "fal-dara",
+   "to": "seven-towers",
+   "leagues_max": 10,
+   "dir": "N",
+   "stated": false,
+   "confidence": "low",
+   "src": [
+    {
+     "via": "https://13depository.blogspot.com/2009/05/great-hunt-read-though-2-survey-of.html",
+     "note": "about 10 leagues or less"
+    }
+   ]
+  },
+  {
+   "from": "baerlon",
+   "to": "whitebridge",
+   "miles": 620,
+   "route": "road",
+   "stated": false,
+   "confidence": "low",
+   "src": [
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2019/02/07/the-wheel-of-time-atlas-the-eye-of-the-world-part-1/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    }
+   ]
+  },
+  {
+   "from": "baerlon",
+   "to": "caemlyn",
+   "miles": 1275,
+   "route": "road",
+   "stated": false,
+   "confidence": "low",
+   "src": [
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2019/02/07/the-wheel-of-time-atlas-the-eye-of-the-world-part-1/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    }
+   ]
+  },
+  {
+   "from": "baerlon",
+   "to": "shadar-logoth",
+   "miles": 110,
+   "route": "straight",
+   "stated": false,
+   "confidence": "low",
+   "src": [
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2019/02/07/the-wheel-of-time-atlas-the-eye-of-the-world-part-1/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    }
+   ]
+  },
+  {
+   "from": "emonds-field",
+   "to": "caemlyn",
+   "miles": 1200,
+   "route": "road",
+   "stated": false,
+   "confidence": "low",
+   "src": [
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2019/02/07/the-wheel-of-time-atlas-the-eye-of-the-world-part-1/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    }
+   ]
+  },
+  {
+   "from": "fal-dara",
+   "to": "river-erinin",
+   "miles": 250,
+   "route": "cross-country",
+   "stated": false,
+   "confidence": "low",
+   "src": [
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2019/05/29/the-wheel-of-time-atlas-the-great-hunt/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    }
+   ]
+  },
+  {
+   "from": "river-erinin",
+   "to": "cairhien-city",
+   "miles": 865,
+   "route": "cross-country",
+   "stated": false,
+   "confidence": "low",
+   "src": [
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2019/05/29/the-wheel-of-time-atlas-the-great-hunt/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    }
+   ]
+  },
+  {
+   "from": "medo",
+   "to": "tar-valon",
+   "miles": 900,
+   "route": "river",
+   "stated": false,
+   "confidence": "low",
+   "src": [
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2019/05/29/the-wheel-of-time-atlas-the-great-hunt/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    }
+   ]
+  },
+  {
+   "from": "tremonsien",
+   "to": "cairhien-city",
+   "miles": 100,
+   "route": "road",
+   "stated": false,
+   "confidence": "low",
+   "src": [
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2019/05/29/the-wheel-of-time-atlas-the-great-hunt/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    }
+   ]
+  },
+  {
+   "from": "tar-valon",
+   "to": "cairhien-city",
+   "miles": 400,
+   "route": "straight",
+   "stated": false,
+   "confidence": "low",
+   "src": [
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2019/01/19/the-wheel-of-time-atlas-tar-valon/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    }
+   ]
+  },
+  {
+   "from": "tar-valon",
+   "to": "maradon",
+   "miles": 1200,
+   "route": "straight",
+   "stated": false,
+   "confidence": "low",
+   "src": [
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2019/01/19/the-wheel-of-time-atlas-tar-valon/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    }
+   ]
+  },
+  {
+   "from": "tar-valon",
+   "to": "tear-city",
+   "miles": 1600,
+   "route": "river",
+   "stated": false,
+   "confidence": "low",
+   "src": [
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2019/01/19/the-wheel-of-time-atlas-tar-valon/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    }
+   ]
+  },
+  {
+   "from": "maradon",
+   "to": "bandar-eban",
+   "miles": 1600,
+   "route": "road",
+   "stated": false,
+   "confidence": "low",
+   "src": [
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2019/01/15/the-wheel-of-time-atlas-saldaea/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    }
+   ]
+  },
+  {
+   "from": "maradon",
+   "to": "illian-city",
+   "miles": 2500,
+   "route": "river",
+   "stated": false,
+   "confidence": "low",
+   "src": [
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2019/01/15/the-wheel-of-time-atlas-saldaea/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    }
+   ]
+  },
+  {
+   "from": "malkier",
+   "to": "shayol-ghul",
+   "miles": 250,
+   "route": "straight",
+   "stated": false,
+   "confidence": "low",
+   "src": [
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2019/01/15/the-wheel-of-time-atlas-shienar-malkier/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    }
+   ]
+  },
+  {
+   "from": "dragonmount",
+   "to": "black-hills",
+   "miles": 250,
+   "route": "straight",
+   "stated": false,
+   "confidence": "low",
+   "src": [
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2019/01/19/the-wheel-of-time-atlas-tar-valon/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    }
+   ]
+  },
+  {
+   "from": "caemlyn",
+   "to": "aringill",
+   "miles": 300,
+   "route": "road",
+   "stated": false,
+   "confidence": "low",
+   "src": [
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/category/the-wheel-of-time-atlas/page/2/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    }
+   ]
+  }
+ ],
+ "conflicts": [
+  {
+   "about": "dragonmount",
+   "claim_a": "About ten miles tall.",
+   "src_a": [
+    {
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Dragonmount"
+    }
+   ],
+   "claim_b": "Uncharted above 20,000 feet; several miles high at least.",
+   "src_b": [
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2019/01/19/the-wheel-of-time-atlas-tar-valon/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    }
+   ],
+   "suggest": "The books give no surveyed height. Use 25,000 to 30,000 ft: tallest anywhere, still believable."
+  },
+  {
+   "about": "dragonmount",
+   "claim_a": "West of Tar Valon.",
+   "src_a": [
+    {
+     "book": "NS",
+     "ch": 4,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Dragonmount"
+    }
+   ],
+   "claim_b": "South-west of Tar Valon, more than 30 miles.",
+   "src_b": [
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2019/01/19/the-wheel-of-time-atlas-tar-valon/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    }
+   ],
+   "suggest": "Place it west-south-west, just over 30 miles off. The evening shadow reaching the city favours nearly due west."
+  },
+  {
+   "about": "tar-valon",
+   "claim_a": "A little over two miles at the widest.",
+   "src_a": [
+    {
+     "via": "https://wot.fandom.com/wiki/Tar_Valon"
+    }
+   ],
+   "claim_b": "Three miles at the widest.",
+   "src_b": [
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2019/01/19/the-wheel-of-time-atlas-tar-valon/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    }
+   ],
+   "suggest": "Use 8 by about 2.5 miles."
+  },
+  {
+   "about": "tar-valon",
+   "claim_a": "The shortest bridge is almost a mile long.",
+   "src_a": [
+    {
+     "via": "https://wot.fandom.com/wiki/Tar_Valon"
+    }
+   ],
+   "claim_b": "All six bridges are over a mile long.",
+   "src_b": [
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2019/01/19/the-wheel-of-time-atlas-tar-valon/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    }
+   ],
+   "suggest": "Make the shortest just under a mile and the rest a little over."
+  },
+  {
+   "about": "tarwins-gap",
+   "claim_a": "An ordinary mountain pass near Fal Dara.",
+   "src_a": [
+    {
+     "via": "https://wheeloftime.fandom.com/wiki/Tarwin%27s_Gap"
+    }
+   ],
+   "claim_b": "A corridor over 350 miles long into the Blight.",
+   "src_b": [
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2019/01/15/the-wheel-of-time-atlas-shienar-malkier/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    }
+   ],
+   "suggest": "Mark the mouth north-east of Fal Dara, where the battles happen, and let the valley run on northward without a stated length."
+  },
+  {
+   "about": "malkier",
+   "claim_a": "Lay between Shienar and the Mountains of Dhoom.",
+   "src_a": [
+    {
+     "via": "https://wot.fandom.com/wiki/Malkier"
+    }
+   ],
+   "claim_b": "Straddled the Mountains of Dhoom.",
+   "src_b": [
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2019/01/15/the-wheel-of-time-atlas-shienar-malkier/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    }
+   ],
+   "suggest": "Keep it south of and among the southern slopes. The capital is on the southern side in both."
+  },
+  {
+   "about": "malkier",
+   "claim_a": "Fell in 955 NE.",
+   "src_a": [
+    {
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Malkier"
+    }
+   ],
+   "claim_b": "Fell in 953 NE.",
+   "src_b": [
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2019/01/15/the-wheel-of-time-atlas-kandor-arafel/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    }
+   ],
+   "suggest": "Use 955 NE; no effect on the map."
+  },
+  {
+   "about": "malkier",
+   "claim_a": "Golden crane on white.",
+   "src_a": [
+    {
+     "book": "ToM",
+     "ch": 23,
+     "via": "https://wot.fandom.com/wiki/Malkier"
+    }
+   ],
+   "claim_b": "Golden crane on blue.",
+   "src_b": [
+    {
+     "book": "Companion",
+     "via": "https://wot.fandom.com/wiki/Malkier"
+    }
+   ],
+   "suggest": "Novel beats companion book: use white unless a passage says otherwise."
+  },
+  {
+   "about": "blightborder",
+   "claim_a": "Pushed south a hundred miles or more after Malkier fell.",
+   "src_a": [
+    {
+     "via": "https://wot.fandom.com/wiki/Malkier"
+    }
+   ],
+   "claim_b": "Pushed south about 200 miles.",
+   "src_b": [
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2019/01/15/the-wheel-of-time-atlas-shienar-malkier/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    }
+   ],
+   "suggest": "Draw the 998 NE line just north of Fal Dara. The old line is not needed."
+  },
+  {
+   "about": "river-arinelle",
+   "claim_a": "Rises in the Mountains of Dhoom.",
+   "src_a": [
+    {
+     "via": "https://wot.fandom.com/wiki/Westlands"
+    }
+   ],
+   "claim_b": "Rises inside the Blight north of Saldaea.",
+   "src_b": [
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2019/01/15/the-wheel-of-time-atlas-saldaea/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    }
+   ],
+   "suggest": "Compatible: start it on the southern slopes of Dhoom, inside the Blight."
+  },
+  {
+   "about": "river-manetherendrelle",
+   "claim_a": "Rises in the Mountains of Mist above the Two Rivers.",
+   "src_a": [
+    {
+     "book": "TSR",
+     "ch": 27,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Mountains%20of%20Mist"
+    }
+   ],
+   "claim_b": "Rises with the Arinelle in the Mountains of Dhoom.",
+   "src_b": [
+    {
+     "via": "https://wot.fandom.com/wiki/Westlands"
+    }
+   ],
+   "suggest": "Mountains of Mist, as in the novel. Only the Arinelle comes from the far north."
+  },
+  {
+   "about": "maradon",
+   "claim_a": "On the east bank, with the river as moat and gates facing north.",
+   "src_a": [
+    {
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Maradon"
+    }
+   ],
+   "claim_b": "Defenders camp on the south bank opposite the main gate.",
+   "src_b": [
+    {
+     "book": "ToM",
+     "ch": 18,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Maradon"
+    }
+   ],
+   "suggest": "Put the city inside a bend, so water lies to its north and west."
+  },
+  {
+   "about": "shadar-logoth",
+   "claim_a": "Three days along the Caemlyn Road from Baerlon, then north, reached by nightfall.",
+   "src_a": [
+    {
+     "via": "https://wot.fandom.com/wiki/Shadar_Logoth"
+    }
+   ],
+   "claim_b": "Printed maps put the river far from that road.",
+   "src_b": [
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2018/12/30/the-wheel-of-time-atlas-andor/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    }
+   ],
+   "suggest": "Text wins: keep the river bank within about a day's hard ride of the road, roughly 110 miles from Baerlon."
+  },
+  {
+   "about": "tower-of-ghenjei",
+   "claim_a": "Near the Arinelle, ten days north of Whitebridge.",
+   "src_a": [
+    {
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Tower%20of%20Ghenjei"
+    }
+   ],
+   "claim_b": "Somewhere on the Shadow Coast, according to Jain Farstrider.",
+   "src_b": [
+    {
+     "book": "KoD",
+     "ch": 10,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Tower%20of%20Ghenjei"
+    }
+   ],
+   "suggest": "The Arinelle. The later books confirm it."
+  },
+  {
+   "about": "river-alguenya",
+   "claim_a": "Begins west of Kinslayer's Dagger.",
+   "src_a": [
+    {
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Alguenya%20River"
+    }
+   ],
+   "claim_b": "Begins beyond (north of) the Dagger.",
+   "src_b": [
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2018/12/19/the-wheel-of-time-atlas-cairhien/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    }
+   ],
+   "suggest": "Start it at the Dagger's north-west end and pass it round the tip."
+  },
+  {
+   "about": "medo",
+   "claim_a": "A village on the Mora.",
+   "src_a": [
+    {
+     "via": "https://13depository.blogspot.com/2009/05/great-hunt-read-though-2-survey-of.html"
+    }
+   ],
+   "claim_b": "Shienar's major river port.",
+   "src_b": [
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2019/05/29/the-wheel-of-time-atlas-the-great-hunt/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    }
+   ],
+   "suggest": "Small river town."
+  },
+  {
+   "about": "medo",
+   "claim_a": "About 900 river miles from Tar Valon.",
+   "src_a": [
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2019/05/29/the-wheel-of-time-atlas-the-great-hunt/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    }
+   ],
+   "claim_b": "Our positions give about 515 miles in a straight line.",
+   "src_b": [
+    {
+     "via": "this file",
+     "note": "derived from positions, before river bends"
+    }
+   ],
+   "suggest": "Keep it unresolved for the distances thread. Either the river winds a lot or Shienar lies further out than we have it."
+  },
+  {
+   "about": "river-erinin",
+   "claim_a": "At least 400 miles north of the Dagger's western end.",
+   "src_a": [
+    {
+     "book": "TGH",
+     "ch": 16,
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Erinin%20River"
+    }
+   ],
+   "claim_b": "The Dagger points at Dragonmount and ends close to Tar Valon.",
+   "src_b": [
+    {
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Kinslayers%20Dagger"
+    }
+   ],
+   "suggest": "Both hold if the Erinin's west-flowing reach lies about 350 to 400 miles north of Tar Valon."
+  },
+  {
+   "about": "stedding-sholoon",
+   "claim_a": "By the Field of Merrilor.",
+   "src_a": [
+    {
+     "book": "AMoL",
+     "ch": 42,
+     "via": "https://wot.fandom.com/wiki/Stedding"
+    }
+   ],
+   "claim_b": "In the Spine of the World.",
+   "src_b": [
+    {
+     "via": "https://13depository.blogspot.com/2009/05/great-hunt-read-though-2-survey-of.html"
+    }
+   ],
+   "suggest": "Merrilor, which cites the novel."
+  },
+  {
+   "about": "tremonsien",
+   "claim_a": "Two days north of Cairhien by the hunters' ride.",
+   "src_a": [
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2019/05/29/the-wheel-of-time-atlas-the-great-hunt/",
+     "note": "places it about 100 miles out, revised to three days"
+    }
+   ],
+   "claim_b": "In the foothills of Kinslayer's Dagger.",
+   "src_b": [
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2018/12/19/the-wheel-of-time-atlas-cairhien/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    }
+   ],
+   "suggest": "About 90 to 100 miles north satisfies both."
+  },
+  {
+   "about": "caemlyn",
+   "claim_a": "Outer wall of silver-white stone.",
+   "src_a": [
+    {
+     "via": "https://wot.fandom.com/wiki/Caemlyn"
+    }
+   ],
+   "claim_b": "Outer wall of grey stone.",
+   "src_b": [
+    {
+     "via": "https://encyclopaedia-wot.org/Wiki.jsp?page=Caemlyn"
+    }
+   ],
+   "suggest": "Grey stone streaked with silver and white. Keep pure white for the Inner City."
+  },
+  {
+   "about": "caemlyn",
+   "claim_a": "Wall more than 24 miles long, enclosing 53.82 square miles.",
+   "src_a": [
+    {
+     "book": "Companion",
+     "via": "https://wot.fandom.com/wiki/Caemlyn"
+    }
+   ],
+   "claim_b": "A 24-mile wall encloses at most about 46 square miles.",
+   "src_b": [
+    {
+     "via": "this file",
+     "note": "geometry: a circle is the largest area"
+    }
+   ],
+   "suggest": "Use the wall length. The area may include Low Caemlyn."
+  },
+  {
+   "about": "fal-dara",
+   "claim_a": "East, King's and Malkier gates belong to the city.",
+   "src_a": [
+    {
+     "via": "https://wot.fandom.com/wiki/Fal_Dara"
+    }
+   ],
+   "claim_b": "A fan atlas gives the keep four gatehouses.",
+   "src_b": [
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2019/05/16/the-wheel-of-time-atlas-the-eye-of-the-world-part-3/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    }
+   ],
+   "suggest": "Unresolved. Model three named city gates and let the keep echo them."
+  },
+  {
+   "about": "eye-of-the-world",
+   "claim_a": "Reached beyond the Seven Towers, near the Mountains of Dhoom.",
+   "src_a": [
+    {
+     "via": "https://atlasoficeandfireblog.wordpress.com/2019/05/16/the-wheel-of-time-atlas-the-eye-of-the-world-part-3/",
+     "note": "fan atlas; measured or inferred, not a quotation"
+    }
+   ],
+   "claim_b": "Not fixed in place; found by those in need.",
+   "src_b": [
+    {
+     "book": "EotW",
+     "ch": 49,
+     "via": "recall"
+    }
+   ],
+   "suggest": "Show it as a legendary marker, not a fixed site."
+  }
+ ]
+}
