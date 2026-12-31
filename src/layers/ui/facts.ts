@@ -14,11 +14,11 @@ export const HEADINGS: Record<Basis, string> = {
   book: 'From the books', inferred: 'Inferred from the books', history: 'Imagined from history', guess: 'Our own guess',
 };
 
-/** Which heading the main description goes under. Regions and lines don't record whether the books state
- *  them or we inferred them, so theirs is null and the card must not claim either. */
+/** Which heading the main description goes under. Null when nobody recorded whether the books state it or
+ *  we inferred it: the card must not claim either. */
 export function basisOf(f: Feature): Basis | null {
   if (f.data.confidence === 'low') return 'guess';
-  if (f.kind !== 'place') return null;
+  if (f.data.stated === undefined) return null;
   return f.data.stated ? 'book' : 'inferred';
 }
 
@@ -36,6 +36,14 @@ export function positionNote(p: Place): string {
   if (p.posErr > 200) return `We only know roughly where this is. It could be off by about ${near}.`;
   if (p.posErr > 60) return `Its position is an estimate, and could be off by about ${near}.`;
   return `Its position is worked out to within about ${near}.`;
+}
+
+/** Research began with reference sites and is being checked against the novels, so one card can hold both. */
+export function readThrough(src: Source[]): string {
+  const second = src.filter((s) => s.via).length;
+  if (!second) return '';
+  return second === src.length ? 'We read this through reference sites and notes, not in the books themselves.'
+    : 'Some of this we read only through reference sites and notes. The sources below say which.';
 }
 
 export interface Cited { title: string; notes: string[]; links: { label: string; url: string }[]; recalled: boolean }

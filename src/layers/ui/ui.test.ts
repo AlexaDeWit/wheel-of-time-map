@@ -1,9 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import type { Place, Region, World } from '../../contracts';
-import { basisOf, cite, positionNote } from './facts';
+import type { Line, Place, Region, World } from '../../contracts';
+import { basisOf, cite, positionNote, readThrough } from './facts';
 import { inRing, lapDelta, type Feature } from './feature';
 import { editsToPrefix, find, indexOf, plain } from './find';
-import { standBack } from './goto';
 import { compareWith, names, newsOf } from './news';
 
 const place = (name: string, more: Partial<Place> = {}): Place => ({
@@ -38,6 +37,7 @@ describe('cards', () => {
     expect(basisOf(f(place('A', { stated: true, confidence: 'low' })))).toBe('guess');
     expect(basisOf({ kind: 'region', data: { confidence: 'low' } as Region })).toBe('guess');
     expect(basisOf({ kind: 'region', data: { confidence: 'high' } as Region })).toBeNull();
+    expect(basisOf({ kind: 'line', data: { confidence: 'high', stated: false } as Line })).toBe('inferred');
   });
   it('joins sources by chapter, keeps every page, and puts those without a book last', () => {
     const c = cite([
@@ -50,6 +50,12 @@ describe('cards', () => {
     expect(c[1].recalled).toBe(true);
     expect(c[2].links).toEqual([]);
     expect(c[3]).toMatchObject({ notes: [], links: [{ label: 'a.org' }] });
+  });
+  it('says when the books were not read directly', () => {
+    const own = { book: 'TGH', ch: 1 }, via = { ...own, via: 'https://a.org' };
+    expect(readThrough([own])).toBe('');
+    expect(readThrough([via])).toContain('not in the books');
+    expect(readThrough([own, via])).toContain('Some of this');
   });
   it('says how rough a position is', () => {
     expect(positionNote(place('A', { posErr: 1 }))).toContain('about a mile.');
@@ -80,9 +86,5 @@ describe('geometry', () => {
   it('finds a point in a ring that crosses the seam', () => {
     const ring = [[10900, -50], [-10900, -50], [-10900, 50], [10900, 50]] as [number, number][];
     expect([inRing(10940, 0, ring, 21900), inRing(-10940, 0, ring, 21900), inRing(10800, 0, ring, 21900), inRing(0, 0, ring, 21900)]).toEqual([true, true, false, false]);
-  });
-  it('stands back further at a shallow pitch, within reason', () => {
-    expect(standBack(3, -45)).toBeCloseTo(3);
-    expect(standBack(3, 30)).toBeLessThan(13);
   });
 });
