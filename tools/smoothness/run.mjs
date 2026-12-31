@@ -3,12 +3,12 @@
 // See docs/SMOOTHNESS.md.
 import { execSync } from 'node:child_process';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { createServer } from 'node:http';
-import { extname, join, normalize } from 'node:path';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { chromium } from 'playwright';
 import { compare, poseAt, summarise } from './report.mjs';
+import { serve } from './serve.mjs';
 
 const here = fileURLToPath(new URL('.', import.meta.url)), HISTORY = join(here, 'history.jsonl');
 const { values: args } = parseArgs({ options: {
@@ -19,21 +19,13 @@ const SCREENS = [
   { name: 'phone', tier: 'low', slow: 4, viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true },
   { name: 'desktop', tier: 'high', slow: 1, viewport: { width: 1280, height: 720 } },
 ];
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.woff2': 'font/woff2' };
 
 if (!existsSync(join(args.dir, 'index.html'))) throw new Error(`Nothing in ${args.dir}. Run npm run build first.`);
 args.world ??= existsSync(join(args.dir, 'world/world.json')) ? '' : 'test-world';
 const flights = JSON.parse(readFileSync(join(here, 'flights.json'), 'utf8')).filter((f) => !args.flight || f.id === args.flight);
 if (!flights.length) throw new Error(`No flight called ${args.flight}`);
 
-const server = createServer((req, res) => {
-  const path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname));
-  try {
-    const file = path === '/' ? '/index.html' : path, body = readFileSync(join(args.dir, file));
-    res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream', 'cache-control': 'no-store' }).end(body);
-  } catch { res.writeHead(404).end(); }
-});
-await new Promise((r) => server.listen(0, '127.0.0.1', r));
+const server = await serve(args.dir);
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--enable-precise-memory-info'] });
 
 /** How fast this machine is, so that times from different machines can be compared. */
@@ -51,7 +43,7 @@ async function fly(flight, { name, tier, slow, ...screen }) {
   const context = await browser.newContext(screen), page = await context.newPage(), errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.addInitScript({ path: join(here, 'probe.js') });
-  const url = new URL(`http://127.0.0.1:${server.address().port}/`);
+  const url = new URL(server.url);
   url.searchParams.set('tier', tier);
   if (args.world) url.searchParams.set('world', args.world);
   await page.goto(url.href);

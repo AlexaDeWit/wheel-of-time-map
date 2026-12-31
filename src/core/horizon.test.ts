@@ -6,7 +6,7 @@ import { BINS, Horizon } from './horizon';
 // Mountains and a town on them, all invented. Heights in miles.
 const land = (x: number, y: number) =>
   0.25 + 0.2 * Math.sin(x * 0.9) * Math.cos(y * 0.7) + 0.05 * Math.sin(x * 3.1 + y * 2.3) + Math.max(0, Math.hypot(x, y) - 6) * 0.06;
-const terrain: Terrain = { elevFt: ([x, y]) => land(x, y) * 6000, onRefine: () => () => {} };
+const terrain = { elevFt: ([x, y]: readonly [number, number]) => land(x, y) * 6000, onRefine: () => () => {} } as unknown as Terrain;
 let seed = 7;
 const random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
 interface Box { x: number; y: number; w: number; d: number; turn: number; top: number }

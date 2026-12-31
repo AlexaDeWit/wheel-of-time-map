@@ -76,7 +76,7 @@ three.js skips what is off screen, but only for objects whose bounds it knows, a
 
 **What an area's data must carry.** Nothing new in the tiles. A town plan needs its blocks: which houses belong to each, the lowest and highest ground, the tallest part, and the runs of wall with no gap. The layer can work these out when it lays the town out.
 
-**Checking it.** `?cull=off` in the address turns the hiding off: the picture must not change. `__map.stats.culling` has what was asked, off screen and hidden.
+**Checking it.** `npm run hiding` checks that the picture stays the same with and without it. `?cull=off` in the address turns it off. `__map.stats.culling` has what was asked, off screen and hidden.
 
 ## Why three.js and WebGL 2
 

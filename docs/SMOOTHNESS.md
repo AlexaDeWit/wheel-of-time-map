@@ -5,10 +5,13 @@ Averages hide hitches, so this flies the same routes every time and reports the 
 ```
 npm ci
 npm run build
+npm run hiding
 npm run smoothness -- --save
 ```
 
 It takes about four minutes. It uses the baked world if `dist/` holds one, else the test world; `--world test-world` forces the test world. `--flight city-low` flies one route. The exit code is 1 if something got clearly worse than last time.
+
+`npm run hiding` takes about a minute. It looks from 24 places low in the mountains and over towns, with and without hiding what stands behind things, and fails if any picture differs. If it does, one of the three promises in [ENGINE.md](ENGINE.md) is broken: find which layer's things vanish.
 
 ## Reading it
 

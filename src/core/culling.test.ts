@@ -7,10 +7,10 @@ import { MovingSpace } from './space';
 /** Flat ground at 600 ft with a ridge running east to west, 5 miles north of the camera. */
 let ridgeFt = 9000;
 let refined = (..._: [number, number, number, number]) => {};
-const terrain: Terrain = {
-  elevFt: ([, y]) => 600 + Math.max(0, ridgeFt * (1 - Math.abs(y - 5) / 2)),
-  onRefine: (cb) => { refined = cb; return () => {}; },
-};
+const terrain = {
+  elevFt: ([, y]: XY) => 600 + Math.max(0, ridgeFt * (1 - Math.abs(y - 5) / 2)),
+  onRefine: (cb: typeof refined) => { refined = cb; return () => {}; },
+} as Terrain;
 const lap = 21900, meta = { xMin: -lap / 2, xMax: lap / 2 } as WorldMeta;
 
 function look(from: XY, clearFt = 60) {
