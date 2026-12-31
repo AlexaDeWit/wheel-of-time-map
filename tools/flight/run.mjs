@@ -1,8 +1,7 @@
 // The scripted flight. Serves dist/ (or takes --url), flies a route on a phone-sized and a desktop
 // screen, saves screenshots to out/flight and fails on any error or a broken budget.
 //   node tools/flight/run.mjs [--url https://...] [--world test-world] [--dir dist] [--published]
-// --published serves under the limits of the published page (see PAGE_RULES) and also checks what the
-// first view loads. The release uses it on the exact files it is about to publish.
+// --published serves with no other host allowed (see PAGE_RULES) and also checks what the first view loads. The release uses it on the exact files it is about to publish.
 import { createServer } from 'node:http';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { extname, join, normalize } from 'node:path';
@@ -14,10 +13,10 @@ const { values: args } = parseArgs({ options: {
   url: { type: 'string' }, world: { type: 'string' }, dir: { type: 'string', default: 'dist' }, published: { type: 'boolean', default: false },
 } });
 if (args.url && args.published) throw new Error('--published serves the files itself, so it takes --dir and no --url');
-args.world ??= args.published ? '' : 'test-world'; // a published page has one world
+args.world ??= args.published || args.url ? '' : 'test-world'; // a published page has one world
 const FIRST_VIEW_BYTES = 8_000_000;
 // Only the page's own files: no other host, no eval, workers from own files or blobs.
-const PAGE_RULES = "sandbox allow-scripts allow-same-origin; default-src 'none'; script-src 'self' 'unsafe-inline' blob:; "
+const PAGE_RULES = "default-src 'none'; script-src 'self' 'unsafe-inline' blob:; "
   + "style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:";
 const SCREENS = [
   { name: 'phone', tier: 'low', viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, budget: { drawCalls: 150, triangles: 500_000 } },

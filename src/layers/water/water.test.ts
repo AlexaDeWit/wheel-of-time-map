@@ -1,0 +1,89 @@
+import { DataUtils } from 'three';
+import { describe, expect, it } from 'vitest';
+import type { Line, WorldMeta } from '../../contracts';
+import { Course, type Node } from './course';
+import { Field, shoreDistance } from './field';
+import { MovingSpace } from '../../core/space';
+import { insideBy } from './lakes';
+
+const LAP = 21900;
+const line = (points: Line['points'], type: Line['type'] = 'river'): Line =>
+  ({ id: 'l', name: 'L', type, importance: 1, confidence: 'high', points });
+const flat = (ft: number) => ({ elevFt: () => ft });
+const walk = (c: Course, x: number, height = 1, reach = 1e5) => {
+  const out: (Node & { starts: boolean })[] = [];
+  c.walk({ pos: [x, 0], height }, 0.02, reach, (n, starts) => out.push({ ...n, starts }));
+  return out;
+};
+
+describe('a course', () => {
+  const bent = line([[0, 0, 300, 0.1], [40, 0, 200, 0.2], [60, 30, 100, 0.4], [61, 31, 90, 0.4], [200, 0, 0, 1]]);
+
+  it('runs through its points, from first to last, without gaps', () => {
+    const c = new Course(bent, LAP, flat(0)), pts = walk(c, 0);
+    expect(pts.filter((p) => p.starts)).toHaveLength(1);
+    expect([pts[0].x, pts[0].y]).toEqual([0, 0]);
+    expect(pts.at(-1)!.x).toBeCloseTo(200);
+    for (const [x, y] of bent.points) expect(Math.min(...pts.map((p) => Math.hypot(p.x - x, p.y - y)))).toBeLessThan(1);
+    for (let i = 1; i < pts.length; i++) expect(pts[i].along).toBeGreaterThan(pts[i - 1].along);
+  });
+  it('keeps its full width at both ends', () => {
+    const c = new Course(bent, LAP, flat(0));
+    for (const i of [0, 1, 2]) { const n = c.node(1, i); expect(Math.hypot(n.nx, n.ny)).toBeCloseTo(1); }
+  });
+  it('is finer near the eye', () => {
+    const pts = walk(new Course(bent, LAP, flat(0)), 0), step = (i: number) => pts[i].along - pts[i - 1].along;
+    expect(step(1)).toBeLessThan(0.05);
+    expect(step(pts.length - 1)).toBeGreaterThan(1);
+  });
+  it('crosses the seam without a jump', () => {
+    const pts = walk(new Course(line([[10940, 0, 0, 1], [-10940, 0, 0, 1]]), LAP, flat(0)), -10950, 5);
+    expect(pts.at(-1)!.along).toBeCloseTo(20);
+    expect(pts.at(-1)!.x).toBeCloseTo(10960);
+  });
+  it('stops at its reach', () => {
+    const pts = walk(new Course(bent, LAP, flat(0)), 0, 1, 50);
+    expect(pts.length).toBeGreaterThan(2);
+    expect(pts.at(-1)!.x).toBeLessThan(120);
+  });
+  it('keeps a river on its own surface, never under the ground or far above it', () => {
+    const at = (ground: number) => new Course(line([[0, 0, 300, 1], [10, 0, 300, 1]]), LAP, flat(ground)).node(1, 1).h * 6000;
+    expect(at(290)).toBeCloseTo(300);
+    expect(at(500)).toBeCloseTo(500);
+    expect(at(100)).toBeCloseTo(140);
+  });
+  it('measures the slope under a road, and forgets changed ground', () => {
+    let k = 100;
+    const c = new Course(line([[0, 0, 0, 0.02], [10, 0, 0, 0.02]], 'road'), LAP, { elevFt: ([, y]) => k * y });
+    expect(c.node(1, 1).gy).toBeCloseTo(100 / 6000);
+    k = 600;
+    c.forget(100, -5, 200, 5);
+    expect(c.node(1, 1).gy).toBeCloseTo(100 / 6000);
+    c.forget(4 - LAP, -5, 6 - LAP, 5);
+    expect(c.node(1, 1).gy).toBeCloseTo(0.1);
+  });
+});
+
+it('finds the distance to a slanted shore', () => {
+  const n = 32, ft = Float32Array.from({ length: n * n }, (_, i) => ((i % n) + Math.floor(i / n) - 30.5) * 10);
+  const d = shoreDistance(ft, n, 2, 1000);
+  for (const [c, r] of [[15, 15], [10, 12], [20, 18]]) expect(d[r * n + c]).toBeCloseTo(((c + r - 30.5) / Math.SQRT2) * 2, 0);
+});
+
+it('samples the seabed again when it changes part way through', () => {
+  const space = new MovingSpace({ xMin: -LAP / 2, xMax: LAP / 2 } as WorldMeta), f = new Field(16, 2), eye = { pos: [0, 0] as const, height: 4 };
+  let ft = 0;
+  const terrain = { elevFt: () => ft, onRefine: () => () => {} };
+  f.update(space, terrain, eye, 8);
+  ft = -500;
+  f.touch(space, -1, -1, 1, 1);
+  f.update(space, terrain, eye, 8);
+  f.update(space, terrain, eye, 16);
+  expect(DataUtils.fromHalfFloat((f.texture.image.data as unknown as Uint16Array)[0])).toBe(-500);
+});
+
+it('knows inside from outside a lake', () => {
+  const ring = [[0, 0], [10, 0], [10, 10], [0, 10]] as const;
+  expect(insideBy(ring, 5, 4)).toBe(4);
+  expect(insideBy(ring, 13, 5)).toBe(-3);
+});

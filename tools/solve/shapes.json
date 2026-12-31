@@ -1,0 +1,18 @@
+{
+  "note": "Stand-ins the solver needs. line: a sea is met at its coast, drawn through these places. members: a whole made of parts. void: too vague to pull on anything. radius: rough reach in miles of regions with no outline, judged from the research.",
+  "line": {
+    "sea-of-storms": ["ebou-dar", "arran-head", "illian-city", "fingers-of-dragon", "godan", "mayene"],
+    "aryth-ocean": ["worlds-end", "bandar-eban", "falme", "tanchico", "shadow-coast"]
+  },
+  "members": {
+    "seanchan": ["seanchan-north", "seanchan-south"]
+  },
+  "void": ["westlands", "morenal-ocean", "sea-folk-islands"],
+  "radius": {
+    "altara": 230, "murandy": 160, "illian": 170, "tear": 230, "ghealdan": 140, "amadicia": 180, "tarabon": 200,
+    "arad-doman": 230, "almoth-plain": 140, "toman-head": 140, "shadow-coast": 170, "plains-of-maredo": 140,
+    "haddon-mirk": 110, "forest-of-shadows": 70, "paerish-swar": 60, "drowned-lands": 70, "bay-of-remara": 60,
+    "kabal-deep": 120, "tanchico-bay": 5, "thousand-lakes": 40, "hardan": 60, "malkier": 110, "plain-of-lances": 70,
+    "waterwood": 12, "mire": 15, "westwood": 12, "braem-wood": 40, "blasted-lands": 90, "fingers-of-dragon": 30, "proska-flats": 40
+  }
+}

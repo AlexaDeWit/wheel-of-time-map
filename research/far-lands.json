@@ -1,0 +1,4779 @@
+{
+ "format": 1,
+ "source_thread": "Research the Waste, Shara and Seanchan",
+ "globe": {
+  "unit": "book miles",
+  "circumference": 21900,
+  "statute_circumference": 24900,
+  "book_miles_per_degree_latitude": 60.9,
+  "tar_valon_latitude": 50,
+  "tar_valon_latitude_err": 6,
+  "equator_y": -3040,
+  "north_pole_y": 2435,
+  "south_pole_y": -8520,
+  "wrap_x": 21900,
+  "stated": false,
+  "why": "Derived, not in any book. At 50N for Tar Valon: Illian, 2,700 statute miles south of the Mountains of Dhoom, falls near 23N; Shara's tip crosses the equator as stated; the Land of the Madmen at 27S to 56S ends just under 500 statute miles from a southern ice edge at 63S.",
+  "src": [
+   {
+    "book": "RJ",
+    "note": "Robert Jordan's own notes for the world map, as quoted by Adam Whitehead",
+    "via": "https://thewertzone.blogspot.com/2022/09/tor-books-publish-new-and-possibly.html"
+   },
+   {
+    "book": "World",
+    "note": "27S to 62S is the article author's own globe measurement",
+    "via": "https://reactormag.com/wheel-of-time-the-land-of-madmen/"
+   }
+  ]
+ },
+ "notes": [
+  "Every source here was read through a secondary site; I had no access to the novels' text. The via link says which.",
+  "outline and path coordinates are my own coarse shapes built from stated sizes and bearings, not traced from any map. Refine them with noise, keeping the bounds.",
+  "A `guess` field is invented fill for artists, never book fact."
+ ],
+ "features": [
+  {
+   "id": "aiel-waste",
+   "name": "Aiel Waste",
+   "kind": "region",
+   "type": "desert",
+   "src": [
+    {
+     "book": "World",
+     "ch": 15,
+     "via": "https://melmoth.redbrick.dcu.ie/gc15.html"
+    },
+    {
+     "book": "World",
+     "ch": 15,
+     "via": "https://library.tarvalon.net/index.php?title=Hold"
+    },
+    {
+     "book": "EotW",
+     "ch": 23,
+     "note": "broils by day, freezes by night; only Aiel find water",
+     "via": "https://www.encyclopaedia-wot.org/Wiki.jsp?page=Aiel%20Waste"
+    },
+    {
+     "book": "RJ",
+     "note": "Robert Jordan's own notes for the world map, as quoted by Adam Whitehead",
+     "via": "https://thewertzone.blogspot.com/2022/09/tor-books-publish-new-and-possibly.html"
+    }
+   ],
+   "confidence": "high",
+   "stated": true,
+   "aliases": [
+    "Three-fold Land",
+    "the Waste",
+    "Djevik K'Shar (Trolloc name, 'The Dying Ground')"
+   ],
+   "importance": 1,
+   "status": "inhabited",
+   "bounds": {
+    "W": "spine-of-the-world",
+    "E": [
+     "cliffs-of-dawn",
+     "great-rift"
+    ],
+    "N": "mountains-of-dhoom",
+    "S": "termool"
+   },
+   "outline": [
+    [
+     520,
+     740
+    ],
+    [
+     1550,
+     700
+    ],
+    [
+     1580,
+     300
+    ],
+    [
+     1430,
+     -350
+    ],
+    [
+     1450,
+     -1150
+    ],
+    [
+     560,
+     -1180
+    ],
+    [
+     500,
+     -500
+    ]
+   ],
+   "pos_err": 250,
+   "size": {
+    "across_miles": 1200,
+    "unit": "statute-mile",
+    "src": [
+     {
+      "book": "RJ",
+      "note": "Robert Jordan's own notes for the world map, as quoted by Adam Whitehead",
+      "via": "https://thewertzone.blogspot.com/2022/09/tor-books-publish-new-and-possibly.html"
+     }
+    ]
+   },
+   "climate": "Extreme dry heat by day, freezing nights, almost no rain. The Spine's peaks stand in cloud whose rain never crosses.",
+   "ground": "Baked, cracked yellow-to-brown clay and stony flats, dry gullies, hollows, fissures and sudden cliffs. Low thorny scrub, segade cactus, tough grass, rare stunted thorn trees. Around the holds: zemai, t'mat, kardon, pecara and algode in small irrigated plots; goats, sheep and cattle.",
+   "look": "Mostly flat, bleached and trackless, broken by isolated stone spires, buttes and jagged small ranges. Three short ranges branch east off the Spine. No roads, no rivers, very rare green.",
+   "architecture": "Holds are hidden settlements in canyons or on rock formations, built to vanish against stone. Stands are small grazing outposts by water.",
+   "towns": [
+    "rhuidean",
+    "cold-rocks-hold",
+    "imre-stand",
+    "comarda-hold"
+   ],
+   "guess": "Palette: ochre, rust and bone rock, heat shimmer at noon, hard blue shadow at dawn. Show empty watercourses that all look very old."
+  },
+  {
+   "id": "jangai-pass",
+   "name": "Jangai Pass",
+   "kind": "place",
+   "type": "pass",
+   "src": [
+    {
+     "book": "TFoH",
+     "ch": 20,
+     "via": "https://www.encyclopaedia-wot.org/Wiki.jsp?page=Jangai%20Pass"
+    },
+    {
+     "book": "TFoH",
+     "ch": 23,
+     "note": "four days to come out at the western end",
+     "via": "https://www.encyclopaedia-wot.org/Wiki.jsp?page=Jangai%20Pass"
+    }
+   ],
+   "confidence": "high",
+   "stated": true,
+   "importance": 2,
+   "region": "spine-of-the-world",
+   "rel": [
+    {
+     "to": "spine-of-the-world",
+     "how": "in",
+     "stated": true
+    },
+    {
+     "to": "cairhien-city",
+     "how": "direction",
+     "dir": "E",
+     "stated": false,
+     "src": [
+      {
+       "book": "ACoS",
+       "ch": 4,
+       "note": "paved road runs from Cairhien's Jangai Gates to the pass",
+       "via": "https://www.encyclopaedia-wot.org/Wiki.jsp?page=Jangai%20Pass"
+      }
+     ]
+    }
+   ],
+   "terrain": "A major pass through very high mountains; peaks go up into the clouds.",
+   "look": "High on a mountainside near the pass hang the remains of stone docks, left by a sea that vanished in the Breaking.",
+   "landmarks": [
+    {
+     "name": "ancient docks",
+     "look": "Broken quays projecting from a mountain face far above dry land",
+     "src": [
+      {
+       "book": "TFoH",
+       "ch": 20,
+       "via": "https://library.tarvalon.net/index.php?title=Hold"
+      }
+     ]
+    }
+   ],
+   "note": "West side belongs to the northern Westlands thread."
+  },
+  {
+   "id": "taien",
+   "name": "Taien",
+   "kind": "place",
+   "type": "town",
+   "src": [
+    {
+     "book": "TFoH",
+     "ch": 20,
+     "via": "https://www.encyclopaedia-wot.org/Wiki.jsp?page=Taien"
+    },
+    {
+     "book": "TFoH",
+     "ch": 21,
+     "via": "https://www.encyclopaedia-wot.org/Wiki.jsp?page=Taien"
+    }
+   ],
+   "confidence": "high",
+   "stated": true,
+   "importance": 4,
+   "region": "cairhien",
+   "status": "inhabited",
+   "rel": [
+    {
+     "to": "jangai-pass",
+     "how": "in",
+     "dir": "E",
+     "stated": true,
+     "src": [
+      {
+       "book": "TFoH",
+       "ch": 20,
+       "via": "https://www.encyclopaedia-wot.org/Wiki.jsp?page=Taien"
+      }
+     ],
+     "note": "eastern end, the last wall before the Waste"
+    }
+   ],
+   "terrain": "Just inside the eastern mouth of the pass, mountain walls on both sides",
+   "look": "A small town behind high walls.",
+   "changes": [
+    {
+     "what": "Sacked and emptied by the Shaido in 999 NE",
+     "src": [
+      {
+       "book": "TFoH",
+       "ch": 20,
+       "via": "https://www.encyclopaedia-wot.org/Wiki.jsp?page=Taien"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rhuidean",
+   "name": "Rhuidean",
+   "kind": "place",
+   "type": "city",
+   "src": [
+    {
+     "book": "TSR",
+     "ch": 24,
+     "via": "https://library.tarvalon.net/index.php?title=Rhuidean"
+    },
+    {
+     "book": "TSR",
+     "ch": 12,
+     "via": "https://www.encyclopaedia-wot.org/Wiki.jsp?page=Rhuidean"
+    },
+    {
+     "book": "TSR",
+     "ch": 58,
+     "via": "https://www.encyclopaedia-wot.org/Wiki.jsp?page=Rhuidean"
+    }
+   ],
+   "confidence": "high",
+   "stated": true,
+   "importance": 1,
+   "region": "aiel-waste",
+   "status": "abandoned",
+   "rel": [
+    {
+     "to": "chaendaer",
+     "how": "near",
+     "dir": "E",
+     "stated": true,
+     "src": [
+      {
+       "book": "TSR",
+       "note": "mountain stands west of the city",
+       "via": "https://13depository.blogspot.com/2009/07/shadow-rising-read-through-13.html?m=1"
+      }
+     ],
+     "note": "valley directly below the mountain"
+    },
+    {
+     "to": "jangai-pass",
+     "how": "direction",
+     "dir": "SE",
+     "stated": false,
+     "src": [
+      {
+       "book": "Map",
+       "note": "atlas author's estimate: south or southeast of the pass",
+       "via": "https://atlasoficeandfireblog.wordpress.com/2018/09/23/the-wheel-of-time-atlas-the-aiel-waste/"
+      }
+     ],
+     "note": "low confidence; no stated bearing found"
+    }
+   ],
+   "pos": [
+    850,
+    -850
+   ],
+   "pos_err": 250,
+   "terrain": "Floor of a broad enclosed valley, jagged peaks beyond on the east",
+   "look": "At series start the valley shows only a dome of thick white fog. Inside: a grand city that was never finished or lived in. No small buildings at all. Stepped or sheer palaces of marble, crystal and cut glass hundreds of feet high, fluted and spiralling towers, columns in red, white or blue, coloured windows beside empty ones, half-built walls with saw-toothed tops, dry fountains, wide dusty streets with a bare earth strip down the middle.",
+   "landmarks": [
+    {
+     "name": "great plaza",
+     "look": "About a mile into the city; hundreds of objects of the Power lie about on it"
+    },
+    {
+     "name": "Avendesora",
+     "look": "The last chora tree, a vast spreading tree at the centre"
+    },
+    {
+     "name": "glass columns",
+     "look": "A forest of tall clear columns"
+    },
+    {
+     "name": "fountains",
+     "look": "Porpoises, a youth raising a horn, two stone women with water from their hands",
+     "src": [
+      {
+       "book": "TFoH",
+       "ch": 7,
+       "via": "https://reactormag.com/the-wheel-of-time-re-read-the-fires-of-heaven-part-4/"
+      }
+     ]
+    }
+   ],
+   "changes": [
+    {
+     "what": "Fog gone; about a quarter of the buildings wrecked; ground rent open; a big lake fills one end of the valley; Avendesora badly burned but alive; fountains later run again; Aiel begin to settle",
+     "src": [
+      {
+       "book": "TSR",
+       "ch": 58,
+       "via": "https://www.encyclopaedia-wot.org/Wiki.jsp?page=Rhuidean"
+      },
+      {
+       "book": "TFoH",
+       "ch": 2,
+       "via": "https://library.tarvalon.net/index.php?title=Rhuidean"
+      },
+      {
+       "book": "TFoH",
+       "ch": 7,
+       "via": "https://www.encyclopaedia-wot.org/Wiki.jsp?page=Rhuidean"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "chaendaer",
+   "name": "Chaendaer",
+   "kind": "place",
+   "type": "peak",
+   "src": [
+    {
+     "book": "TSR",
+     "ch": 22,
+     "via": "https://www.encyclopaedia-wot.org/Wiki.jsp?page=Chaendaer"
+    },
+    {
+     "book": "TSR",
+     "ch": 23,
+     "via": "https://www.encyclopaedia-wot.org/Wiki.jsp?page=Chaendaer"
+    }
+   ],
+   "confidence": "high",
+   "stated": true,
+   "importance": 3,
+   "region": "aiel-waste",
+   "pos": [
+    830,
+    -850
+   ],
+   "pos_err": 250,
+   "rel": [
+    {
+     "to": "rhuidean",
+     "how": "direction",
+     "dir": "W",
+     "stated": true,
+     "src": [
+      {
+       "book": "TSR",
+       "via": "https://13depository.blogspot.com/2009/07/shadow-rising-read-through-13.html?m=1"
+      }
+     ]
+    }
+   ],
+   "terrain": "Great bare mountain above the Rhuidean valley, less vegetation than the Waste floor",
+   "look": "Wide barren slopes with two Aiel camps of low tents below; steep view down onto the fog.",
+   "landmarks": [
+    {
+     "name": "Portal Stone",
+     "look": "Tall grey column carved with symbols, on the slope",
+     "src": [
+      {
+       "book": "TSR",
+       "ch": 22,
+       "via": "https://www.encyclopaedia-wot.org/Wiki.jsp?page=Chaendaer"
+      },
+      {
+       "book": "TGH",
+       "note": "look of Portal Stones in general",
+       "via": "recall"
+      }
+     ]
+    }
+   ],
+   "changes": [
+    {
+     "what": "Its peak was lowered in the battle at Rhuidean",
+     "src": [
+      {
+       "book": "TSR",
+       "ch": 58,
+       "via": "https://wot.fandom.com/wiki/Rhuidean"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tsodrelle-aman",
+   "name": "Tsodrelle'Aman",
+   "kind": "region",
+   "type": "lake",
+   "src": [
+    {
+     "book": "TSR",
+     "ch": 58,
+     "via": "https://www.encyclopaedia-wot.org/Wiki.jsp?page=Rhuidean"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true,
+   "importance": 3,
+   "region": "aiel-waste",
+   "status": "unknown",
+   "rel": [
+    {
+     "to": "rhuidean",
+     "how": "borders",
+     "stated": true
+    }
+   ],
+   "exists_from": "999 NE, not present at series start",
+   "look": "A large new lake of fresh water at one end of the valley, fed from an underground sea."
+  },
+  {
+   "id": "imre-stand",
+   "name": "Imre Stand",
+   "kind": "place",
+   "type": "other",
+   "src": [
+    {
+     "book": "TSR",
+     "ch": 36,
+     "via": "https://www.encyclopaedia-wot.org/Wiki.jsp?page=Imre+Stand"
+    },
+    {
+     "book": "TSR",
+     "ch": 37,
+     "via": "https://www.encyclopaedia-wot.org/Wiki.jsp?page=Imre+Stand"
+    },
+    {
+     "book": "TSR",
+     "ch": 48,
+     "via": "https://www.encyclopaedia-wot.org/Wiki.jsp?page=Imre+Stand"
+    }
+   ],
+   "confidence": "high",
+   "stated": true,
+   "importance": 4,
+   "region": "aiel-waste",
+   "status": "inhabited",
+   "pos": [
+    870,
+    -815
+   ],
+   "pos_err": 260,
+   "rel": [
+    {
+     "to": "rhuidean",
+     "how": "near",
+     "stated": true,
+     "src": [
+      {
+       "book": "TSR",
+       "ch": 36,
+       "via": "https://www.encyclopaedia-wot.org/Wiki.jsp?page=Imre+Stand"
+      }
+     ],
+     "days": 1,
+     "mode": "wagon",
+     "note": "towards Cold Rocks Hold"
+    }
+   ],
+   "terrain": "Waterhole with grazing for goats",
+   "look": "A pool about two paces across under a tiny spring, with a few crude stone buildings with arrow slits."
+  },
+  {
+   "id": "cold-rocks-hold",
+   "name": "Cold Rocks Hold",
+   "kind": "place",
+   "type": "town",
+   "src": [
+    {
+     "book": "TSR",
+     "ch": 48,
+     "via": "https://wot.fandom.com/wiki/The_Shadow_Rising/Chapter_48"
+    },
+    {
+     "book": "TSR",
+     "ch": 49,
+     "via": "https://library.tarvalon.net/index.php?title=Hold"
+    }
+   ],
+   "confidence": "high",
+   "stated": true,
+   "importance": 2,
+   "region": "aiel-waste",
+   "status": "inhabited",
+   "pos": [
+    830,
+    -580
+   ],
+   "pos_err": 300,
+   "rel": [
+    {
+     "to": "imre-stand",
+     "how": "near",
+     "stated": true,
+     "src": [
+      {
+       "book": "TSR",
+       "ch": 48,
+       "via": "https://www.encyclopaedia-wot.org/Wiki.jsp?page=Imre+Stand"
+      }
+     ],
+     "days": 12,
+     "mode": "wagon"
+    },
+    {
+     "to": "rhuidean",
+     "how": "direction",
+     "dir": "N",
+     "stated": false,
+     "src": [
+      {
+       "book": "Map",
+       "note": "NW per this author; the fan wiki says Taardad land is NE",
+       "via": "https://13depository.blogspot.com/2009/07/shadow-rising-read-through-13.html?m=1"
+      }
+     ]
+    }
+   ],
+   "terrain": "A long canyon behind a jagged rock wall that rises from days of flat land",
+   "look": "Entered by the largest fissure in the wall, dark and narrow, opening on a long surprising strip of green. Houses climb both canyon walls, camouflaged against the rock, with gardens and livestock below.",
+   "landmarks": [
+    {
+     "name": "the cold rocks",
+     "look": "Rocks at the far end that the sun never reaches; the roofmistress's house is at the back"
+    }
+   ],
+   "holder": "Nine Valleys sept, Taardad"
+  },
+  {
+   "id": "alcair-dal",
+   "name": "Alcair Dal",
+   "kind": "place",
+   "type": "other",
+   "src": [
+    {
+     "book": "TSR",
+     "ch": 34,
+     "via": "https://www.encyclopaedia-wot.org/Wiki.jsp?page=Alcair+Dal"
+    },
+    {
+     "book": "TSR",
+     "ch": 57,
+     "via": "https://library.tarvalon.net/index.php?title=Hold"
+    }
+   ],
+   "confidence": "high",
+   "stated": true,
+   "aliases": [
+    "the Golden Bowl"
+   ],
+   "importance": 2,
+   "region": "aiel-waste",
+   "status": "unknown",
+   "pos": [
+    840,
+    -440
+   ],
+   "pos_err": 330,
+   "rel": [
+    {
+     "to": "cold-rocks-hold",
+     "how": "direction",
+     "dir": "N",
+     "stated": true,
+     "src": [
+      {
+       "book": "TSR",
+       "ch": 50,
+       "note": "the Shaido left north for it",
+       "via": "https://www.encyclopaedia-wot.org/Wiki.jsp?page=Alcair+Dal"
+      },
+      {
+       "book": "Map",
+       "note": "three to four days",
+       "via": "https://13depository.blogspot.com/2009/07/shadow-rising-read-through-13.html?m=1"
+      }
+     ],
+     "days": 4,
+     "mode": "army"
+    }
+   ],
+   "terrain": "Almost perfectly round canyon reached through a gorge",
+   "look": "A natural bowl with sloped grey walls that curl inward at the far end, and a speaking ledge from which a voice carries everywhere. Neutral ground, otherwise empty; tents of many clans when chiefs meet."
+  },
+  {
+   "id": "comarda-hold",
+   "name": "Comarda Hold",
+   "kind": "place",
+   "type": "town",
+   "src": [
+    {
+     "book": "Companion",
+     "via": "https://atlasoficeandfireblog.wordpress.com/2018/09/23/the-wheel-of-time-atlas-the-aiel-waste/"
+    }
+   ],
+   "confidence": "low",
+   "stated": true,
+   "importance": 4,
+   "region": "aiel-waste",
+   "status": "inhabited",
+   "rel": [
+    {
+     "to": "cold-rocks-hold",
+     "how": "direction",
+     "dir": "NE",
+     "stated": false,
+     "note": "GUESS: Shaido home lies the same general way from Rhuidean as Cold Rocks, but farther"
+    }
+   ],
+   "holder": "Shaido clan hold"
+  },
+  {
+   "id": "bent-valley-hold",
+   "name": "Bent Valley Hold",
+   "kind": "place",
+   "type": "town",
+   "src": [
+    {
+     "book": "TSR",
+     "ch": 23,
+     "via": "https://library.tarvalon.net/index.php?title=Hold"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true,
+   "importance": 5,
+   "region": "aiel-waste",
+   "status": "inhabited",
+   "rel": [
+    {
+     "to": "aiel-waste",
+     "how": "in",
+     "stated": true
+    }
+   ],
+   "note": "Name only. Position unknown: the build may scatter it, marked as a guess."
+  },
+  {
+   "id": "mainde-cut-hold",
+   "name": "Mainde Cut Hold",
+   "kind": "place",
+   "type": "town",
+   "src": [
+    {
+     "book": "TSR",
+     "ch": 23,
+     "via": "https://library.tarvalon.net/index.php?title=Hold"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true,
+   "importance": 5,
+   "region": "aiel-waste",
+   "status": "inhabited",
+   "rel": [
+    {
+     "to": "aiel-waste",
+     "how": "in",
+     "stated": true
+    }
+   ],
+   "note": "Name only. Position unknown: the build may scatter it, marked as a guess."
+  },
+  {
+   "id": "colrada-hold",
+   "name": "Colrada Hold",
+   "kind": "place",
+   "type": "town",
+   "src": [
+    {
+     "book": "LoC",
+     "ch": 15,
+     "via": "https://library.tarvalon.net/index.php?title=Hold"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true,
+   "importance": 5,
+   "region": "aiel-waste",
+   "status": "inhabited",
+   "rel": [
+    {
+     "to": "aiel-waste",
+     "how": "in",
+     "stated": true
+    }
+   ],
+   "note": "Name only. Position unknown: the build may scatter it, marked as a guess."
+  },
+  {
+   "id": "hot-springs-hold",
+   "name": "Hot Springs Hold",
+   "kind": "place",
+   "type": "town",
+   "src": [
+    {
+     "book": "TDR",
+     "ch": 28,
+     "via": "https://library.tarvalon.net/index.php?title=Hold"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true,
+   "importance": 5,
+   "region": "aiel-waste",
+   "status": "inhabited",
+   "rel": [
+    {
+     "to": "aiel-waste",
+     "how": "in",
+     "stated": true
+    }
+   ],
+   "note": "Name only. Position unknown: the build may scatter it, marked as a guess."
+  },
+  {
+   "id": "red-springs-hold",
+   "name": "Red Springs Hold",
+   "kind": "place",
+   "type": "town",
+   "src": [
+    {
+     "book": "ACoS",
+     "ch": 18,
+     "via": "https://library.tarvalon.net/index.php?title=Hold"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true,
+   "importance": 5,
+   "region": "aiel-waste",
+   "status": "inhabited",
+   "rel": [
+    {
+     "to": "aiel-waste",
+     "how": "in",
+     "stated": true
+    }
+   ],
+   "note": "Name only. Position unknown: the build may scatter it, marked as a guess."
+  },
+  {
+   "id": "shende-hold",
+   "name": "Shende Hold",
+   "kind": "place",
+   "type": "town",
+   "src": [
+    {
+     "book": "LoC",
+     "ch": 5,
+     "via": "https://library.tarvalon.net/index.php?title=Hold"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true,
+   "importance": 5,
+   "region": "aiel-waste",
+   "status": "inhabited",
+   "rel": [
+    {
+     "to": "aiel-waste",
+     "how": "in",
+     "stated": true
+    }
+   ],
+   "note": "Name only. Position unknown: the build may scatter it, marked as a guess."
+  },
+  {
+   "id": "shiagi-hold",
+   "name": "Shiagi Hold",
+   "kind": "place",
+   "type": "town",
+   "src": [
+    {
+     "book": "TSR",
+     "ch": 49,
+     "via": "https://library.tarvalon.net/index.php?title=Hold"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true,
+   "importance": 5,
+   "region": "aiel-waste",
+   "status": "inhabited",
+   "rel": [
+    {
+     "to": "aiel-waste",
+     "how": "in",
+     "stated": true
+    }
+   ],
+   "note": "Name only. Position unknown: the build may scatter it, marked as a guess."
+  },
+  {
+   "id": "smoke-springs-hold",
+   "name": "Smoke Springs Hold",
+   "kind": "place",
+   "type": "town",
+   "src": [
+    {
+     "book": "ACoS",
+     "ch": 7,
+     "via": "https://library.tarvalon.net/index.php?title=Hold"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true,
+   "importance": 5,
+   "region": "aiel-waste",
+   "status": "inhabited",
+   "rel": [
+    {
+     "to": "aiel-waste",
+     "how": "in",
+     "stated": true
+    }
+   ],
+   "note": "Name only. Position unknown: the build may scatter it, marked as a guess."
+  },
+  {
+   "id": "sulara-hold",
+   "name": "Sulara Hold",
+   "kind": "place",
+   "type": "town",
+   "src": [
+    {
+     "book": "TFoH",
+     "ch": 32,
+     "via": "https://library.tarvalon.net/index.php?title=Hold"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true,
+   "importance": 5,
+   "region": "aiel-waste",
+   "status": "inhabited",
+   "rel": [
+    {
+     "to": "aiel-waste",
+     "how": "in",
+     "stated": true
+    }
+   ],
+   "note": "Name only. Position unknown: the build may scatter it, marked as a guess."
+  },
+  {
+   "id": "chain-ridge-stand",
+   "name": "Chain Ridge Stand",
+   "kind": "place",
+   "type": "other",
+   "src": [
+    {
+     "book": "Companion",
+     "via": "https://wot.fandom.com/wiki/Aiel_Waste"
+    }
+   ],
+   "confidence": "low",
+   "stated": true,
+   "importance": 5,
+   "region": "aiel-waste",
+   "rel": [
+    {
+     "to": "aiel-waste",
+     "how": "in",
+     "stated": true
+    }
+   ],
+   "note": "Name only"
+  },
+  {
+   "id": "sedar-cut",
+   "name": "Sedar Cut",
+   "kind": "place",
+   "type": "battlefield",
+   "src": [
+    {
+     "book": "LoC",
+     "ch": 26,
+     "via": "https://www.encyclopaedia-wot.org/Wiki.jsp?page=Aiel%20Waste"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true,
+   "importance": 5,
+   "region": "aiel-waste",
+   "rel": [
+    {
+     "to": "aiel-waste",
+     "how": "in",
+     "stated": false
+    }
+   ],
+   "note": "Name only"
+  },
+  {
+   "id": "termool",
+   "name": "Termool",
+   "kind": "region",
+   "type": "desert",
+   "src": [
+    {
+     "book": "World",
+     "ch": 15,
+     "via": "https://wot.fandom.com/wiki/Termool"
+    },
+    {
+     "book": "CoT",
+     "ch": "glossary",
+     "via": "https://wot.fandom.com/wiki/Aiel_Waste"
+    }
+   ],
+   "confidence": "high",
+   "stated": true,
+   "aliases": [
+    "Waterless Sands"
+   ],
+   "importance": 2,
+   "status": "abandoned",
+   "bounds": {
+    "N": "aiel-waste",
+    "E": "great-rift",
+    "S": "sea-of-storms",
+    "W": [
+     "drowned-lands",
+     "stedding-shangtai",
+     "mayene"
+    ]
+   },
+   "outline": [
+    [
+     560,
+     -1180
+    ],
+    [
+     1450,
+     -1150
+    ],
+    [
+     1440,
+     -1690
+    ],
+    [
+     1000,
+     -1720
+    ],
+    [
+     640,
+     -1660
+    ]
+   ],
+   "pos_err": 250,
+   "climate": "No rain, no springs, no life. Violent windstorms strike suddenly and last days.",
+   "ground": "Loose drifting sand",
+   "look": "A true dune sea, crests up to 300 feet, running right down to the coast. Not even the Aiel cross it."
+  },
+  {
+   "id": "cliffs-of-dawn",
+   "name": "Cliffs of Dawn",
+   "kind": "line",
+   "type": "cliff",
+   "src": [
+    {
+     "book": "World",
+     "ch": 15,
+     "via": "https://melmoth.redbrick.dcu.ie/gc15.html"
+    },
+    {
+     "book": "World",
+     "ch": 15,
+     "via": "https://wot.fandom.com/wiki/Shara"
+    },
+    {
+     "book": "Map",
+     "note": "read off the printed world or Seanchan map by the linked author; I have not measured it",
+     "via": "https://atlasoficeandfireblog.wordpress.com/2018/09/22/the-wheel-of-time-atlas-shara/"
+    }
+   ],
+   "confidence": "high",
+   "stated": true,
+   "importance": 1,
+   "path": [
+    [
+     1550,
+     700
+    ],
+    [
+     1580,
+     300
+    ],
+    [
+     1430,
+     -350
+    ]
+   ],
+   "pos_err": 250,
+   "height_ft": [
+    100,
+    500
+   ],
+   "length_miles": {
+    "value": 1200,
+    "unit": "statute-mile",
+    "src": [
+     {
+      "book": "Map",
+      "note": "read off the printed world or Seanchan map by the linked author; I have not measured it",
+      "via": "https://atlasoficeandfireblog.wordpress.com/2018/09/22/the-wheel-of-time-atlas-shara/"
+     }
+    ],
+    "stated": false
+   },
+   "rel": [
+    {
+     "to": "aiel-waste",
+     "how": "borders",
+     "dir": "E",
+     "stated": true
+    }
+   ],
+   "look": "An unbroken natural wall 100 to 500 feet high along the northeast edge of the Waste, climbable with ease in only six places, a walled Sharan town at each.",
+   "guess": "Catches first sun. Layered rock with scree below; faint greener haze on the Sharan side."
+  },
+  {
+   "id": "great-rift",
+   "name": "Great Rift",
+   "kind": "line",
+   "type": "other",
+   "src": [
+    {
+     "book": "World",
+     "ch": 15,
+     "via": "https://melmoth.redbrick.dcu.ie/gc15.html"
+    },
+    {
+     "book": "World",
+     "ch": 15,
+     "via": "https://wot.fandom.com/wiki/Shara"
+    },
+    {
+     "book": "Map",
+     "note": "read off the printed world or Seanchan map by the linked author; I have not measured it",
+     "via": "https://atlasoficeandfireblog.wordpress.com/2018/09/22/the-wheel-of-time-atlas-shara/"
+    }
+   ],
+   "confidence": "high",
+   "stated": true,
+   "importance": 1,
+   "path": [
+    [
+     1430,
+     -350
+    ],
+    [
+     1510,
+     -750
+    ],
+    [
+     1450,
+     -1150
+    ],
+    [
+     1440,
+     -1690
+    ]
+   ],
+   "pos_err": 250,
+   "depth_miles": [
+    1,
+    3
+   ],
+   "width_miles": {
+    "value": 100,
+    "at": "widest",
+    "unit": "statute-mile",
+    "src": [
+     {
+      "book": "Map",
+      "note": "read off the printed world or Seanchan map by the linked author; I have not measured it",
+      "via": "https://atlasoficeandfireblog.wordpress.com/2018/09/22/the-wheel-of-time-atlas-shara/"
+     }
+    ],
+    "stated": false
+   },
+   "rel": [
+    {
+     "to": "cliffs-of-dawn",
+     "how": "south-end",
+     "stated": true
+    },
+    {
+     "to": "sea-of-storms",
+     "how": "near",
+     "dir": "N",
+     "stated": false,
+     "src": [
+      {
+       "book": "Map",
+       "note": "stops short of the sea by as little as a dozen miles",
+       "via": "https://atlasoficeandfireblog.wordpress.com/2018/09/22/the-wheel-of-time-atlas-shara/"
+      }
+     ]
+    }
+   ],
+   "look": "A colossal canyon one to three miles deep. Nobody is known to have crossed it. Mountain ranges longer than the Spine stand behind its eastern lip.",
+   "guess": "Several terraced levels, haze and cloud pooled in the bottom, damp and lifeless floor."
+  },
+  {
+   "id": "shara",
+   "name": "Shara",
+   "kind": "region",
+   "type": "continent",
+   "src": [
+    {
+     "book": "World",
+     "ch": 15,
+     "via": "https://wot.fandom.com/wiki/Shara"
+    },
+    {
+     "book": "World",
+     "ch": 15,
+     "via": "https://library.tarvalon.net/index.php?title=Shara"
+    },
+    {
+     "book": "LoC",
+     "ch": 17,
+     "note": "the other names",
+     "via": "https://www.encyclopaedia-wot.org/Wiki.jsp?page=Shara"
+    },
+    {
+     "book": "WH",
+     "ch": 28,
+     "note": "Shibouya",
+     "via": "https://www.encyclopaedia-wot.org/Wiki.jsp?page=Shara"
+    },
+    {
+     "book": "RJ",
+     "note": "Robert Jordan's own notes for the world map, as quoted by Adam Whitehead",
+     "via": "https://thewertzone.blogspot.com/2022/09/tor-books-publish-new-and-possibly.html"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true,
+   "aliases": [
+    "Co'dansin",
+    "Shamara",
+    "Tomaka",
+    "Kigali",
+    "Shibouya"
+   ],
+   "importance": 1,
+   "status": "inhabited",
+   "also": "nation: a single state fills it; eastern part of the main continent",
+   "bounds": {
+    "W": [
+     "cliffs-of-dawn",
+     "great-rift"
+    ],
+    "E": "morenal-ocean",
+    "S": "sea-of-storms",
+    "N": "mountains-of-dhoom"
+   },
+   "outline": [
+    [
+     1550,
+     700
+    ],
+    [
+     1580,
+     300
+    ],
+    [
+     1430,
+     -350
+    ],
+    [
+     1510,
+     -750
+    ],
+    [
+     1450,
+     -1150
+    ],
+    [
+     1500,
+     -1750
+    ],
+    [
+     1700,
+     -2250
+    ],
+    [
+     1950,
+     -2800
+    ],
+    [
+     2250,
+     -3400
+    ],
+    [
+     2600,
+     -3800
+    ],
+    [
+     2900,
+     -3500
+    ],
+    [
+     3080,
+     -2700
+    ],
+    [
+     3310,
+     -1700
+    ],
+    [
+     3250,
+     -700
+    ],
+    [
+     3330,
+     100
+    ],
+    [
+     3200,
+     560
+    ],
+    [
+     2400,
+     620
+    ]
+   ],
+   "pos_err": 500,
+   "size": {
+    "ew": 2000,
+    "ns": 5000,
+    "unit": "statute-mile",
+    "src": [
+     {
+      "book": "RJ",
+      "note": "Robert Jordan's own notes for the world map, as quoted by Adam Whitehead",
+      "via": "https://thewertzone.blogspot.com/2022/09/tor-books-publish-new-and-possibly.html"
+     }
+    ]
+   },
+   "climate": "Not described in the novels. Wetter than the Waste past the Rift per the Guide.",
+   "ground": "Unknown. The Blight reaches farther south here than in the Borderlands.",
+   "architecture": "Border towns and ports are ringed by walls too high to see over. Ayyad villages are high-walled and sealed off.",
+   "look": "From outside you only ever see walls, veiled traders and mountains behind. Trades silk and ivory.",
+   "guess": "Fill: cloud forest on the western ranges, terraces and mulberry groves in the middle, warm forest at the southern tip near the equator, cold steppe toward the Blight. Style it unlike the Westlands and keep names off it. A light mist veil would express 'nobody knows'."
+  },
+  {
+   "id": "sharan-western-mountains",
+   "name": "Sharan western mountains",
+   "kind": "range",
+   "type": "mountains",
+   "src": [
+    {
+     "book": "World",
+     "ch": 15,
+     "via": "https://wot.fandom.com/wiki/Shara"
+    },
+    {
+     "book": "Map",
+     "note": "read off the printed world or Seanchan map by the linked author; I have not measured it",
+     "via": "https://atlasoficeandfireblog.wordpress.com/2018/09/22/the-wheel-of-time-atlas-shara/"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true,
+   "importance": 2,
+   "region": "shara",
+   "path": [
+    [
+     1700,
+     -200
+    ],
+    [
+     1720,
+     -900
+    ],
+    [
+     1650,
+     -1500
+    ],
+    [
+     1800,
+     -2100
+    ],
+    [
+     2150,
+     -2900
+    ]
+   ],
+   "pos_err": 350,
+   "look": "Chains longer than the Spine of the World, along the Rift and the southwest coast. Unnamed.",
+   "note": "Label is descriptive, not a canon name"
+  },
+  {
+   "id": "sharan-trade-town-1",
+   "name": "Sharan trade town 1",
+   "kind": "place",
+   "type": "town",
+   "src": [
+    {
+     "book": "World",
+     "ch": 15,
+     "via": "https://wot.fandom.com/wiki/Shara"
+    },
+    {
+     "book": "TSR",
+     "ch": 20,
+     "note": "Aiel trade only at certain walled towns",
+     "via": "https://www.encyclopaedia-wot.org/Wiki.jsp?page=Shara"
+    }
+   ],
+   "confidence": "low",
+   "stated": true,
+   "importance": 4,
+   "region": "shara",
+   "status": "inhabited",
+   "pos": [
+    1565,
+    560
+   ],
+   "pos_err": 300,
+   "rel": [
+    {
+     "to": "cliffs-of-dawn",
+     "how": "on",
+     "stated": true
+    }
+   ],
+   "look": "Heavily fortified walled town at the head of a winding climb, eastern gates closed to outsiders, veiled residents.",
+   "existence": "stated",
+   "position": "guess",
+   "note": "Unnamed. That there are six is stated; the spacing is a guess."
+  },
+  {
+   "id": "sharan-trade-town-2",
+   "name": "Sharan trade town 2",
+   "kind": "place",
+   "type": "town",
+   "src": [
+    {
+     "book": "World",
+     "ch": 15,
+     "via": "https://wot.fandom.com/wiki/Shara"
+    },
+    {
+     "book": "TSR",
+     "ch": 20,
+     "note": "Aiel trade only at certain walled towns",
+     "via": "https://www.encyclopaedia-wot.org/Wiki.jsp?page=Shara"
+    }
+   ],
+   "confidence": "low",
+   "stated": true,
+   "importance": 4,
+   "region": "shara",
+   "status": "inhabited",
+   "pos": [
+    1590,
+    380
+   ],
+   "pos_err": 300,
+   "rel": [
+    {
+     "to": "cliffs-of-dawn",
+     "how": "on",
+     "stated": true
+    }
+   ],
+   "look": "Heavily fortified walled town at the head of a winding climb, eastern gates closed to outsiders, veiled residents.",
+   "existence": "stated",
+   "position": "guess",
+   "note": "Unnamed. That there are six is stated; the spacing is a guess."
+  },
+  {
+   "id": "sharan-trade-town-3",
+   "name": "Sharan trade town 3",
+   "kind": "place",
+   "type": "town",
+   "src": [
+    {
+     "book": "World",
+     "ch": 15,
+     "via": "https://wot.fandom.com/wiki/Shara"
+    },
+    {
+     "book": "TSR",
+     "ch": 20,
+     "note": "Aiel trade only at certain walled towns",
+     "via": "https://www.encyclopaedia-wot.org/Wiki.jsp?page=Shara"
+    }
+   ],
+   "confidence": "low",
+   "stated": true,
+   "importance": 4,
+   "region": "shara",
+   "status": "inhabited",
+   "pos": [
+    1570,
+    240
+   ],
+   "pos_err": 300,
+   "rel": [
+    {
+     "to": "cliffs-of-dawn",
+     "how": "on",
+     "stated": true
+    }
+   ],
+   "look": "Heavily fortified walled town at the head of a winding climb, eastern gates closed to outsiders, veiled residents.",
+   "existence": "stated",
+   "position": "guess",
+   "note": "Unnamed. That there are six is stated; the spacing is a guess."
+  },
+  {
+   "id": "sharan-trade-town-4",
+   "name": "Sharan trade town 4",
+   "kind": "place",
+   "type": "town",
+   "src": [
+    {
+     "book": "World",
+     "ch": 15,
+     "via": "https://wot.fandom.com/wiki/Shara"
+    },
+    {
+     "book": "TSR",
+     "ch": 20,
+     "note": "Aiel trade only at certain walled towns",
+     "via": "https://www.encyclopaedia-wot.org/Wiki.jsp?page=Shara"
+    }
+   ],
+   "confidence": "low",
+   "stated": true,
+   "importance": 4,
+   "region": "shara",
+   "status": "inhabited",
+   "pos": [
+    1535,
+    90
+   ],
+   "pos_err": 300,
+   "rel": [
+    {
+     "to": "cliffs-of-dawn",
+     "how": "on",
+     "stated": true
+    }
+   ],
+   "look": "Heavily fortified walled town at the head of a winding climb, eastern gates closed to outsiders, veiled residents.",
+   "existence": "stated",
+   "position": "guess",
+   "note": "Unnamed. That there are six is stated; the spacing is a guess."
+  },
+  {
+   "id": "sharan-trade-town-5",
+   "name": "Sharan trade town 5",
+   "kind": "place",
+   "type": "town",
+   "src": [
+    {
+     "book": "World",
+     "ch": 15,
+     "via": "https://wot.fandom.com/wiki/Shara"
+    },
+    {
+     "book": "TSR",
+     "ch": 20,
+     "note": "Aiel trade only at certain walled towns",
+     "via": "https://www.encyclopaedia-wot.org/Wiki.jsp?page=Shara"
+    }
+   ],
+   "confidence": "low",
+   "stated": true,
+   "importance": 4,
+   "region": "shara",
+   "status": "inhabited",
+   "pos": [
+    1515,
+    -80
+   ],
+   "pos_err": 300,
+   "rel": [
+    {
+     "to": "cliffs-of-dawn",
+     "how": "on",
+     "stated": true
+    }
+   ],
+   "look": "Heavily fortified walled town at the head of a winding climb, eastern gates closed to outsiders, veiled residents.",
+   "existence": "stated",
+   "position": "guess",
+   "note": "Unnamed. That there are six is stated; the spacing is a guess."
+  },
+  {
+   "id": "sharan-trade-town-6",
+   "name": "Sharan trade town 6",
+   "kind": "place",
+   "type": "town",
+   "src": [
+    {
+     "book": "World",
+     "ch": 15,
+     "via": "https://wot.fandom.com/wiki/Shara"
+    },
+    {
+     "book": "TSR",
+     "ch": 20,
+     "note": "Aiel trade only at certain walled towns",
+     "via": "https://www.encyclopaedia-wot.org/Wiki.jsp?page=Shara"
+    }
+   ],
+   "confidence": "low",
+   "stated": true,
+   "importance": 4,
+   "region": "shara",
+   "status": "inhabited",
+   "pos": [
+    1470,
+    -250
+   ],
+   "pos_err": 300,
+   "rel": [
+    {
+     "to": "cliffs-of-dawn",
+     "how": "on",
+     "stated": true
+    }
+   ],
+   "look": "Heavily fortified walled town at the head of a winding climb, eastern gates closed to outsiders, veiled residents.",
+   "existence": "stated",
+   "position": "guess",
+   "note": "Unnamed. That there are six is stated; the spacing is a guess."
+  },
+  {
+   "id": "sharan-port-1",
+   "name": "Sharan trade port 1",
+   "kind": "place",
+   "type": "city",
+   "src": [
+    {
+     "book": "World",
+     "ch": 15,
+     "via": "https://wot.fandom.com/wiki/Shara"
+    },
+    {
+     "book": "TSR",
+     "ch": 20,
+     "note": "walled ports, nobody may pass the walls",
+     "via": "https://www.encyclopaedia-wot.org/Wiki.jsp?page=Shara"
+    },
+    {
+     "book": "KoD",
+     "ch": 25,
+     "note": "a great coastal city, foreigners leave only by ship",
+     "via": "https://www.encyclopaedia-wot.org/Wiki.jsp?page=Shara"
+    }
+   ],
+   "confidence": "low",
+   "stated": true,
+   "importance": 3,
+   "region": "shara",
+   "status": "inhabited",
+   "pos": [
+    1540,
+    -1790
+   ],
+   "pos_err": 500,
+   "rel": [
+    {
+     "to": "sea-of-storms",
+     "how": "borders",
+     "stated": true
+    }
+   ],
+   "look": "Large walled harbour city, the walls carried across the harbour itself, hills behind.",
+   "existence": "stated",
+   "position": "guess",
+   "note": "Unnamed. That there are five on the southern shore is stated; placement is a guess."
+  },
+  {
+   "id": "sharan-port-2",
+   "name": "Sharan trade port 2",
+   "kind": "place",
+   "type": "city",
+   "src": [
+    {
+     "book": "World",
+     "ch": 15,
+     "via": "https://wot.fandom.com/wiki/Shara"
+    },
+    {
+     "book": "TSR",
+     "ch": 20,
+     "note": "walled ports, nobody may pass the walls",
+     "via": "https://www.encyclopaedia-wot.org/Wiki.jsp?page=Shara"
+    },
+    {
+     "book": "KoD",
+     "ch": 25,
+     "note": "a great coastal city, foreigners leave only by ship",
+     "via": "https://www.encyclopaedia-wot.org/Wiki.jsp?page=Shara"
+    }
+   ],
+   "confidence": "low",
+   "stated": true,
+   "importance": 3,
+   "region": "shara",
+   "status": "inhabited",
+   "pos": [
+    1725,
+    -2240
+   ],
+   "pos_err": 500,
+   "rel": [
+    {
+     "to": "sea-of-storms",
+     "how": "borders",
+     "stated": true
+    }
+   ],
+   "look": "Large walled harbour city, the walls carried across the harbour itself, hills behind.",
+   "existence": "stated",
+   "position": "guess",
+   "note": "Unnamed. That there are five on the southern shore is stated; placement is a guess."
+  },
+  {
+   "id": "sharan-port-3",
+   "name": "Sharan trade port 3",
+   "kind": "place",
+   "type": "city",
+   "src": [
+    {
+     "book": "World",
+     "ch": 15,
+     "via": "https://wot.fandom.com/wiki/Shara"
+    },
+    {
+     "book": "TSR",
+     "ch": 20,
+     "note": "walled ports, nobody may pass the walls",
+     "via": "https://www.encyclopaedia-wot.org/Wiki.jsp?page=Shara"
+    },
+    {
+     "book": "KoD",
+     "ch": 25,
+     "note": "a great coastal city, foreigners leave only by ship",
+     "via": "https://www.encyclopaedia-wot.org/Wiki.jsp?page=Shara"
+    }
+   ],
+   "confidence": "low",
+   "stated": true,
+   "importance": 3,
+   "region": "shara",
+   "status": "inhabited",
+   "pos": [
+    1980,
+    -2790
+   ],
+   "pos_err": 500,
+   "rel": [
+    {
+     "to": "sea-of-storms",
+     "how": "borders",
+     "stated": true
+    }
+   ],
+   "look": "Large walled harbour city, the walls carried across the harbour itself, hills behind.",
+   "existence": "stated",
+   "position": "guess",
+   "note": "Unnamed. That there are five on the southern shore is stated; placement is a guess."
+  },
+  {
+   "id": "sharan-port-4",
+   "name": "Sharan trade port 4",
+   "kind": "place",
+   "type": "city",
+   "src": [
+    {
+     "book": "World",
+     "ch": 15,
+     "via": "https://wot.fandom.com/wiki/Shara"
+    },
+    {
+     "book": "TSR",
+     "ch": 20,
+     "note": "walled ports, nobody may pass the walls",
+     "via": "https://www.encyclopaedia-wot.org/Wiki.jsp?page=Shara"
+    },
+    {
+     "book": "KoD",
+     "ch": 25,
+     "note": "a great coastal city, foreigners leave only by ship",
+     "via": "https://www.encyclopaedia-wot.org/Wiki.jsp?page=Shara"
+    }
+   ],
+   "confidence": "low",
+   "stated": true,
+   "importance": 3,
+   "region": "shara",
+   "status": "inhabited",
+   "pos": [
+    2280,
+    -3390
+   ],
+   "pos_err": 500,
+   "rel": [
+    {
+     "to": "sea-of-storms",
+     "how": "borders",
+     "stated": true
+    }
+   ],
+   "look": "Large walled harbour city, the walls carried across the harbour itself, hills behind.",
+   "existence": "stated",
+   "position": "guess",
+   "note": "Unnamed. That there are five on the southern shore is stated; placement is a guess."
+  },
+  {
+   "id": "sharan-port-5",
+   "name": "Sharan trade port 5",
+   "kind": "place",
+   "type": "city",
+   "src": [
+    {
+     "book": "World",
+     "ch": 15,
+     "via": "https://wot.fandom.com/wiki/Shara"
+    },
+    {
+     "book": "TSR",
+     "ch": 20,
+     "note": "walled ports, nobody may pass the walls",
+     "via": "https://www.encyclopaedia-wot.org/Wiki.jsp?page=Shara"
+    },
+    {
+     "book": "KoD",
+     "ch": 25,
+     "note": "a great coastal city, foreigners leave only by ship",
+     "via": "https://www.encyclopaedia-wot.org/Wiki.jsp?page=Shara"
+    }
+   ],
+   "confidence": "low",
+   "stated": true,
+   "importance": 3,
+   "region": "shara",
+   "status": "inhabited",
+   "pos": [
+    2600,
+    -3760
+   ],
+   "pos_err": 500,
+   "rel": [
+    {
+     "to": "sea-of-storms",
+     "how": "borders",
+     "stated": true
+    }
+   ],
+   "look": "Large walled harbour city, the walls carried across the harbour itself, hills behind.",
+   "existence": "stated",
+   "position": "guess",
+   "note": "Unnamed. That there are five on the southern shore is stated; placement is a guess."
+  },
+  {
+   "id": "abyrward",
+   "name": "Abyrward",
+   "kind": "place",
+   "type": "other",
+   "src": [
+    {
+     "book": "other",
+     "title": "River of Souls (cut from AMoL, published in the anthology Unfettered)",
+     "via": "https://13depository.blogspot.com/2013/07/river-of-souls-read-through.html?m=1"
+    }
+   ],
+   "confidence": "low",
+   "stated": true,
+   "importance": 5,
+   "region": "shara",
+   "rel": [
+    {
+     "to": "shara",
+     "how": "in",
+     "stated": true
+    }
+   ],
+   "look": "A chasm with a wild, whispering river, Angarai'la, at the bottom, running into the cavern called Hearttomb.",
+   "note": "Position unknown. Deleted-scene material: optional easter egg."
+  },
+  {
+   "id": "seanchan",
+   "name": "Seanchan",
+   "kind": "region",
+   "type": "continent",
+   "src": [
+    {
+     "book": "World",
+     "ch": 15,
+     "via": "https://melmoth.redbrick.dcu.ie/gc15.html"
+    },
+    {
+     "book": "World",
+     "ch": 15,
+     "via": "https://wot.fandom.com/wiki/Seanchan_(continent)"
+    },
+    {
+     "book": "RJ",
+     "note": "Robert Jordan's own notes for the world map, as quoted by Adam Whitehead",
+     "via": "https://thewertzone.blogspot.com/2022/09/tor-books-publish-new-and-possibly.html"
+    }
+   ],
+   "confidence": "high",
+   "stated": true,
+   "importance": 1,
+   "status": "inhabited",
+   "bounds": {
+    "E": "aryth-ocean",
+    "W": "morenal-ocean",
+    "N": "mountains-of-dhoom"
+   },
+   "rel": [
+    {
+     "to": "falme",
+     "how": "direction",
+     "dir": "W",
+     "stated": true,
+     "src": [
+      {
+       "book": "TGH",
+       "note": "three thousand leagues",
+       "via": "https://reactormag.com/why-did-seanchan-invade-randland-from-the-wrong-direction/"
+      }
+     ],
+     "leagues": 3000
+    },
+    {
+     "to": "shara",
+     "how": "direction",
+     "dir": "E",
+     "stated": true,
+     "src": [
+      {
+       "book": "RJ",
+       "note": "Robert Jordan's own notes for the world map, as quoted by Adam Whitehead",
+       "via": "https://thewertzone.blogspot.com/2022/09/tor-books-publish-new-and-possibly.html"
+      }
+     ],
+     "miles": 3000,
+     "unit": "statute-mile"
+    }
+   ],
+   "size": {
+    "ns": [
+     {
+      "leagues": 4000,
+      "src": [
+       {
+        "book": "World",
+        "ch": 15,
+        "via": "https://melmoth.redbrick.dcu.ie/gc15.html"
+       }
+      ]
+     },
+     {
+      "miles": 16000,
+      "unit": "statute-mile",
+      "src": [
+       {
+        "book": "RJ",
+        "note": "Robert Jordan's own notes for the world map, as quoted by Adam Whitehead",
+        "via": "https://thewertzone.blogspot.com/2022/09/tor-books-publish-new-and-possibly.html"
+       }
+      ]
+     }
+    ],
+    "ew_south": {
+     "miles": 6000,
+     "unit": "statute-mile"
+    },
+    "ew_north": {
+     "miles": 2000,
+     "unit": "statute-mile"
+    },
+    "use": "about 8,000 statute miles north to south; see conflicts"
+   },
+   "parts": [
+    "seanchan-north",
+    "seanchan-south"
+   ],
+   "look": "Two huge landmasses split by a long sea channel notched with fissures and fjords. Everything is larger than in the Westlands: rivers longer and wider than the Erinin, lakes the size of seas, ranges several times the Spine.",
+   "architecture": "Little is described: some buildings are said to be larger than the White Tower (reported at https://thewertzone.blogspot.com/2018/11/a-history-of-wheel-of-time-part-6-after.html), and Imfaral has fortresses of unpolished black marble.",
+   "note": "Many more stedding than the Westlands, none located (via https://wot.fandom.com/wiki/Stedding)"
+  },
+  {
+   "id": "seanchan-north",
+   "name": "Northern Seanchan",
+   "kind": "region",
+   "type": "continent",
+   "src": [
+    {
+     "book": "World",
+     "ch": 15,
+     "via": "https://wot.fandom.com/wiki/Seanchan_(continent)"
+    },
+    {
+     "book": "Map",
+     "note": "read off the printed world or Seanchan map by the linked author; I have not measured it",
+     "via": "https://atlasoficeandfireblog.wordpress.com/2018/08/31/the-wheel-of-time-atlas-seanchan/"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true,
+   "importance": 2,
+   "region": "seanchan",
+   "pos_err": 700,
+   "outline": [
+    [
+     -14950,
+     740
+    ],
+    [
+     -13250,
+     740
+    ],
+    [
+     -13200,
+     100
+    ],
+    [
+     -13350,
+     -700
+    ],
+    [
+     -13450,
+     -1500
+    ],
+    [
+     -13620,
+     -1400
+    ],
+    [
+     -13720,
+     -450
+    ],
+    [
+     -13850,
+     -450
+    ],
+    [
+     -13920,
+     -1500
+    ],
+    [
+     -14080,
+     -1650
+    ],
+    [
+     -14220,
+     -1400
+    ],
+    [
+     -14270,
+     -600
+    ],
+    [
+     -14370,
+     -700
+    ],
+    [
+     -14430,
+     -1700
+    ],
+    [
+     -14500,
+     -2500
+    ],
+    [
+     -14600,
+     -3080
+    ],
+    [
+     -14800,
+     -2500
+    ],
+    [
+     -14850,
+     -1500
+    ],
+    [
+     -14980,
+     -600
+    ]
+   ],
+   "rel": [
+    {
+     "to": "seanchan-dividing-channel",
+     "how": "borders",
+     "dir": "W",
+     "stated": true
+    }
+   ],
+   "terrain": "Highly mountainous, with three long mountainous peninsulas running south and few major rivers",
+   "guess": "Fjord coasts, dark conifer slopes and snow in the north, drier toward Qirat on the equator."
+  },
+  {
+   "id": "seanchan-south",
+   "name": "Southern Seanchan",
+   "kind": "region",
+   "type": "continent",
+   "src": [
+    {
+     "book": "World",
+     "ch": 15,
+     "via": "https://wot.fandom.com/wiki/Seanchan_(continent)"
+    },
+    {
+     "book": "RJ",
+     "note": "Robert Jordan's own notes for the world map, as quoted by Adam Whitehead",
+     "via": "https://thewertzone.blogspot.com/2022/09/tor-books-publish-new-and-possibly.html"
+    },
+    {
+     "book": "RJ",
+     "note": "later note asking for the part south of the equator to be 75% wider",
+     "via": "https://reactormag.com/a-new-map-for-the-wheel-of-time/"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true,
+   "importance": 2,
+   "region": "seanchan",
+   "pos_err": 700,
+   "outline": [
+    [
+     -12850,
+     350
+    ],
+    [
+     -12200,
+     330
+    ],
+    [
+     -12080,
+     -400
+    ],
+    [
+     -12120,
+     -1300
+    ],
+    [
+     -12050,
+     -2300
+    ],
+    [
+     -11900,
+     -3100
+    ],
+    [
+     -11500,
+     -3800
+    ],
+    [
+     -11400,
+     -4800
+    ],
+    [
+     -11700,
+     -5700
+    ],
+    [
+     -12700,
+     -6250
+    ],
+    [
+     -13800,
+     -6700
+    ],
+    [
+     -15000,
+     -6350
+    ],
+    [
+     -16100,
+     -5700
+    ],
+    [
+     -16600,
+     -4700
+    ],
+    [
+     -16300,
+     -3800
+    ],
+    [
+     -15300,
+     -3500
+    ],
+    [
+     -14400,
+     -3400
+    ],
+    [
+     -13500,
+     -3250
+    ],
+    [
+     -12950,
+     -2700
+    ],
+    [
+     -12900,
+     -1700
+    ],
+    [
+     -12930,
+     -700
+    ]
+   ],
+   "terrain": "Broad mass south of the equator plus a peninsula some 5,000 statute miles long and 800 wide reaching far north",
+   "look": "Mountains several times the length of the Spine, immense inland seas, rolling plains, deserts and giant rivers."
+  },
+  {
+   "id": "seanchan-dividing-channel",
+   "name": "Dividing channel",
+   "kind": "region",
+   "type": "other",
+   "src": [
+    {
+     "book": "World",
+     "ch": 15,
+     "via": "https://wot.fandom.com/wiki/Seanchan_(continent)"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true,
+   "importance": 2,
+   "region": "seanchan",
+   "path": [
+    [
+     -15000,
+     -3250
+    ],
+    [
+     -13700,
+     -3100
+    ],
+    [
+     -13100,
+     -2500
+    ],
+    [
+     -13080,
+     -700
+    ],
+    [
+     -13020,
+     600
+    ]
+   ],
+   "pos_err": 700,
+   "rel": [
+    {
+     "to": "qirat",
+     "how": "near",
+     "stated": true,
+     "note": "western mouth, on the Morenal"
+    },
+    {
+     "to": "aile-dashar",
+     "how": "direction",
+     "dir": "W",
+     "stated": true,
+     "src": [
+      {
+       "book": "World",
+       "ch": 15,
+       "via": "https://wot.fandom.com/wiki/Seanchan_(continent)"
+      }
+     ],
+     "note": "northern mouth on the Aryth at about this latitude"
+    }
+   ],
+   "look": "A sea strait thousands of miles long, running east from Qirat then turning north. A gulf branches off it between the peninsulas of Sohima and Imfaral; three islands lie at the turn.",
+   "note": "Descriptive label; no canon name"
+  },
+  {
+   "id": "lesser-blight",
+   "name": "Lesser Blight",
+   "kind": "region",
+   "type": "blight",
+   "src": [
+    {
+     "book": "World",
+     "ch": 15,
+     "via": "https://melmoth.redbrick.dcu.ie/gc15.html"
+    },
+    {
+     "book": "World",
+     "ch": 15,
+     "via": "https://wot.fandom.com/wiki/Seanchan_(continent)"
+    }
+   ],
+   "confidence": "high",
+   "stated": true,
+   "importance": 2,
+   "region": "seanchan-north",
+   "rel": [
+    {
+     "to": "mountains-of-dhoom-seanchan",
+     "how": "direction",
+     "dir": "N",
+     "stated": true
+    }
+   ],
+   "outline": [
+    [
+     -14950,
+     740
+    ],
+    [
+     -13250,
+     740
+    ],
+    [
+     -13300,
+     1050
+    ],
+    [
+     -14900,
+     1050
+    ]
+   ],
+   "pos_err": 500,
+   "look": "Corrupted land like the Great Blight, but weaker and less hostile."
+  },
+  {
+   "id": "mountains-of-dhoom-seanchan",
+   "name": "Mountains of Dhoom (Seanchan)",
+   "kind": "range",
+   "type": "mountains",
+   "src": [
+    {
+     "book": "World",
+     "ch": 15,
+     "via": "https://wot.fandom.com/wiki/Seanchan_(continent)"
+    },
+    {
+     "book": "RJ",
+     "note": "Robert Jordan's own notes for the world map, as quoted by Adam Whitehead",
+     "via": "https://thewertzone.blogspot.com/2022/09/tor-books-publish-new-and-possibly.html"
+    }
+   ],
+   "confidence": "high",
+   "stated": true,
+   "importance": 2,
+   "region": "seanchan-north",
+   "path": [
+    [
+     -14950,
+     740
+    ],
+    [
+     -14100,
+     770
+    ],
+    [
+     -13250,
+     740
+    ]
+   ],
+   "pos_err": 400,
+   "look": "The same dark range as in the east; Jordan's notes have it circling the whole world, over land and under the ocean."
+  },
+  {
+   "id": "seandar",
+   "name": "Seandar",
+   "kind": "place",
+   "type": "city",
+   "src": [
+    {
+     "book": "World",
+     "ch": 15,
+     "via": "https://wot.fandom.com/wiki/Seanchan_(continent)"
+    },
+    {
+     "book": "World",
+     "ch": 15,
+     "via": "https://library.tarvalon.net/index.php?title=Tuel"
+    }
+   ],
+   "confidence": "high",
+   "stated": true,
+   "importance": 1,
+   "region": "seanchan-south",
+   "status": "inhabited",
+   "rel": [
+    {
+     "to": "seanchan-south",
+     "how": "in",
+     "stated": true
+    },
+    {
+     "to": "tremalking",
+     "how": "direction",
+     "dir": "W",
+     "stated": true,
+     "src": [
+      {
+       "book": "World",
+       "ch": 15,
+       "via": "https://wot.fandom.com/wiki/Seanchan_(continent)"
+      }
+     ]
+    }
+   ],
+   "pos": [
+    -12450,
+    -1500
+   ],
+   "pos_err": 800,
+   "position": "inferred",
+   "terrain": "At the meeting of great rivers in the foothills of a large range, about midway between the channel and the Aryth, and roughly due west of Tremalking.",
+   "look": "Imperial capital and largest city on the continent, seat of the Court of the Nine Moons and the Crystal Throne, with the Tower of Ravens as prison. No physical description found.",
+   "changes": [
+    {
+     "what": "Reported in riot and ruin after the Empress and her family are murdered",
+     "src": [
+      {
+       "book": "KoD",
+       "ch": "prologue",
+       "via": "recall"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "imfaral",
+   "name": "Imfaral",
+   "kind": "place",
+   "type": "city",
+   "src": [
+    {
+     "book": "World",
+     "ch": 15,
+     "via": "https://wot.fandom.com/wiki/Seanchan_(continent)"
+    },
+    {
+     "book": "Companion",
+     "via": "https://wot.fandom.com/wiki/The_Towers_of_Midnight"
+    },
+    {
+     "book": "ToM",
+     "ch": "glossary",
+     "via": "https://wot.fandom.com/wiki/The_Towers_of_Midnight"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true,
+   "importance": 2,
+   "region": "seanchan-north",
+   "status": "inhabited",
+   "rel": [
+    {
+     "to": "seanchan-dividing-channel",
+     "how": "borders",
+     "dir": "W",
+     "stated": false,
+     "src": [
+      {
+       "book": "Map",
+       "note": "read off the printed world or Seanchan map by the linked author; I have not measured it",
+       "via": "https://atlasoficeandfireblog.wordpress.com/2018/08/31/the-wheel-of-time-atlas-seanchan/"
+      }
+     ]
+    }
+   ],
+   "pos": [
+    -13420,
+    -650
+   ],
+   "pos_err": 800,
+   "position": "inferred",
+   "terrain": "Eastern shore of the north, on the channel (map reading)",
+   "look": "First capital of the conquest. The Towers of Midnight: thirteen fortresses of unpolished black marble."
+  },
+  {
+   "id": "qirat",
+   "name": "Qirat",
+   "kind": "place",
+   "type": "city",
+   "src": [
+    {
+     "book": "World",
+     "ch": 15,
+     "via": "https://wot.fandom.com/wiki/Seanchan_(continent)"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true,
+   "importance": 3,
+   "region": "seanchan-north",
+   "status": "inhabited",
+   "rel": [
+    {
+     "to": "seanchan-north",
+     "how": "south-end",
+     "stated": true
+    }
+   ],
+   "pos": [
+    -14600,
+    -3040
+   ],
+   "pos_err": 800,
+   "position": "inferred",
+   "terrain": "Tip of the longest northern peninsula, on or just south of the equator, at the channel's western mouth"
+  },
+  {
+   "id": "sohima",
+   "name": "Sohima",
+   "kind": "place",
+   "type": "city",
+   "src": [
+    {
+     "book": "World",
+     "ch": 15,
+     "via": "https://wot.fandom.com/wiki/Seanchan_(continent)"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true,
+   "importance": 3,
+   "region": "seanchan-north",
+   "status": "inhabited",
+   "rel": [
+    {
+     "to": "seanchan-north",
+     "how": "in",
+     "stated": true
+    }
+   ],
+   "pos": [
+    -14060,
+    -800
+   ],
+   "pos_err": 800,
+   "position": "inferred",
+   "terrain": "On a northern peninsula, across the gulf from Imfaral's"
+  },
+  {
+   "id": "asinbayar",
+   "name": "Asinbayar",
+   "kind": "place",
+   "type": "city",
+   "src": [
+    {
+     "book": "World",
+     "ch": 15,
+     "via": "https://wot.fandom.com/wiki/Seanchan_(continent)"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true,
+   "importance": 3,
+   "region": "seanchan-north",
+   "status": "inhabited",
+   "rel": [
+    {
+     "to": "seanchan-north",
+     "how": "in",
+     "stated": true
+    }
+   ],
+   "note": "On the named landmass; exact position not found in sources I could read"
+  },
+  {
+   "id": "shon-kifar",
+   "name": "Shon Kifar",
+   "kind": "place",
+   "type": "city",
+   "src": [
+    {
+     "book": "World",
+     "ch": 15,
+     "via": "https://wot.fandom.com/wiki/Seanchan_(continent)"
+    },
+    {
+     "book": "World",
+     "ch": 15,
+     "via": "https://wot.fandom.com/wiki/Aryth_Ocean"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true,
+   "importance": 3,
+   "region": "seanchan-south",
+   "status": "inhabited",
+   "rel": [
+    {
+     "to": "aryth-ocean",
+     "how": "borders",
+     "dir": "W",
+     "stated": true
+    },
+    {
+     "to": "marendalar",
+     "how": "near",
+     "stated": false,
+     "src": [
+      {
+       "book": "Map",
+       "note": "read off the printed world or Seanchan map by the linked author; I have not measured it",
+       "via": "https://reactormag.com/a-new-map-for-the-wheel-of-time/"
+      }
+     ]
+    }
+   ],
+   "pos": [
+    -11950,
+    -3150
+   ],
+   "pos_err": 800,
+   "position": "inferred",
+   "terrain": "East coast on the Aryth, near the equator"
+  },
+  {
+   "id": "rampore",
+   "name": "Rampore",
+   "kind": "place",
+   "type": "city",
+   "src": [
+    {
+     "book": "World",
+     "ch": 15,
+     "via": "https://wot.fandom.com/wiki/Seanchan_(continent)"
+    },
+    {
+     "book": "World",
+     "ch": 15,
+     "via": "https://wot.fandom.com/wiki/Aryth_Ocean"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true,
+   "importance": 3,
+   "region": "seanchan-south",
+   "status": "inhabited",
+   "rel": [
+    {
+     "to": "aryth-ocean",
+     "how": "borders",
+     "dir": "W",
+     "stated": true
+    }
+   ],
+   "pos": [
+    -11430,
+    -4700
+   ],
+   "pos_err": 800,
+   "position": "inferred",
+   "terrain": "East coast on the Aryth"
+  },
+  {
+   "id": "merinloe",
+   "name": "Merinloe",
+   "kind": "place",
+   "type": "city",
+   "src": [
+    {
+     "book": "TFoH",
+     "note": "placed from a scene there; chapter not checked",
+     "via": "https://atlasoficeandfireblog.wordpress.com/2018/08/31/the-wheel-of-time-atlas-seanchan/"
+    },
+    {
+     "book": "World",
+     "ch": 15,
+     "via": "https://library.tarvalon.net/index.php?title=Tuel"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true,
+   "importance": 4,
+   "region": "seanchan-south",
+   "status": "inhabited",
+   "rel": [
+    {
+     "to": "aryth-ocean",
+     "how": "borders",
+     "dir": "W",
+     "stated": false
+    }
+   ],
+   "pos": [
+    -11530,
+    -4000
+   ],
+   "pos_err": 800,
+   "position": "inferred",
+   "terrain": "East coast, southern hemisphere (inferred)"
+  },
+  {
+   "id": "abunai",
+   "name": "Abunai",
+   "kind": "place",
+   "type": "city",
+   "src": [
+    {
+     "book": "Companion",
+     "via": "https://wot.fandom.com/wiki/Seanchan"
+    }
+   ],
+   "confidence": "low",
+   "stated": true,
+   "importance": 4,
+   "region": "seanchan-south",
+   "status": "inhabited",
+   "rel": [
+    {
+     "to": "sea-of-l-heye",
+     "how": "borders",
+     "stated": true
+    }
+   ],
+   "note": "On the named landmass; exact position not found in sources I could read"
+  },
+  {
+   "id": "kirendad",
+   "name": "Kirendad",
+   "kind": "place",
+   "type": "city",
+   "src": [
+    {
+     "book": "World",
+     "ch": 15,
+     "via": "https://wot.fandom.com/wiki/Seanchan_(continent)"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true,
+   "importance": 3,
+   "region": "seanchan-south",
+   "status": "inhabited",
+   "rel": [
+    {
+     "to": "seanchan-south",
+     "how": "in",
+     "stated": true
+    }
+   ],
+   "note": "On the named landmass; exact position not found in sources I could read"
+  },
+  {
+   "id": "noren-mshar",
+   "name": "Noren M'Shar",
+   "kind": "place",
+   "type": "city",
+   "src": [
+    {
+     "book": "World",
+     "ch": 15,
+     "via": "https://wot.fandom.com/wiki/Seanchan_(continent)"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true,
+   "importance": 3,
+   "region": "seanchan-south",
+   "status": "inhabited",
+   "rel": [
+    {
+     "to": "seanchan-south",
+     "how": "in",
+     "stated": true
+    }
+   ],
+   "note": "On the named landmass; exact position not found in sources I could read"
+  },
+  {
+   "id": "tzura",
+   "name": "T'zura",
+   "kind": "place",
+   "type": "city",
+   "src": [
+    {
+     "book": "World",
+     "ch": 15,
+     "via": "https://wot.fandom.com/wiki/Seanchan_(continent)"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true,
+   "importance": 3,
+   "region": "seanchan-south",
+   "status": "inhabited",
+   "rel": [
+    {
+     "to": "seanchan-south",
+     "how": "in",
+     "stated": true
+    }
+   ],
+   "note": "On the named landmass; exact position not found in sources I could read"
+  },
+  {
+   "id": "anangore",
+   "name": "Anangore",
+   "kind": "place",
+   "type": "city",
+   "src": [
+    {
+     "book": "World",
+     "ch": 15,
+     "via": "https://wot.fandom.com/wiki/Seanchan_(continent)"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true,
+   "importance": 3,
+   "region": "seanchan-south",
+   "status": "inhabited",
+   "rel": [
+    {
+     "to": "seanchan-south",
+     "how": "in",
+     "stated": true
+    }
+   ],
+   "note": "On the named landmass; exact position not found in sources I could read"
+  },
+  {
+   "id": "alqam",
+   "name": "Alqam",
+   "kind": "place",
+   "type": "other",
+   "src": [
+    {
+     "book": "Companion",
+     "note": "name list; book of origin not verified",
+     "via": "https://wot.fandom.com/wiki/Seanchan"
+    }
+   ],
+   "confidence": "low",
+   "stated": true,
+   "importance": 5,
+   "region": "seanchan",
+   "rel": [
+    {
+     "to": "seanchan",
+     "how": "in",
+     "stated": true
+    }
+   ],
+   "note": "Name only; may be a town, city or region"
+  },
+  {
+   "id": "ancarid",
+   "name": "Ancarid",
+   "kind": "place",
+   "type": "other",
+   "src": [
+    {
+     "book": "Companion",
+     "note": "name list; book of origin not verified",
+     "via": "https://wot.fandom.com/wiki/Seanchan"
+    }
+   ],
+   "confidence": "low",
+   "stated": true,
+   "importance": 5,
+   "region": "seanchan",
+   "rel": [
+    {
+     "to": "seanchan",
+     "how": "in",
+     "stated": true
+    }
+   ],
+   "note": "Name only; may be a town, city or region"
+  },
+  {
+   "id": "barsabba",
+   "name": "Barsabba",
+   "kind": "place",
+   "type": "other",
+   "src": [
+    {
+     "book": "Companion",
+     "note": "name list; book of origin not verified",
+     "via": "https://wot.fandom.com/wiki/Seanchan"
+    }
+   ],
+   "confidence": "low",
+   "stated": true,
+   "importance": 5,
+   "region": "seanchan",
+   "rel": [
+    {
+     "to": "seanchan",
+     "how": "in",
+     "stated": true
+    }
+   ],
+   "note": "Name only; may be a town, city or region"
+  },
+  {
+   "id": "dalenshar",
+   "name": "Dalenshar",
+   "kind": "place",
+   "type": "other",
+   "src": [
+    {
+     "book": "Companion",
+     "note": "name list; book of origin not verified",
+     "via": "https://wot.fandom.com/wiki/Seanchan"
+    }
+   ],
+   "confidence": "low",
+   "stated": true,
+   "importance": 5,
+   "region": "seanchan",
+   "rel": [
+    {
+     "to": "seanchan",
+     "how": "in",
+     "stated": true
+    }
+   ],
+   "note": "Name only; may be a town, city or region"
+  },
+  {
+   "id": "jianmin",
+   "name": "Jianmin",
+   "kind": "place",
+   "type": "other",
+   "src": [
+    {
+     "book": "Companion",
+     "note": "name list; book of origin not verified",
+     "via": "https://wot.fandom.com/wiki/Seanchan"
+    }
+   ],
+   "confidence": "low",
+   "stated": true,
+   "importance": 5,
+   "region": "seanchan",
+   "rel": [
+    {
+     "to": "seanchan",
+     "how": "in",
+     "stated": true
+    }
+   ],
+   "note": "Name only; may be a town, city or region"
+  },
+  {
+   "id": "khoweal",
+   "name": "Khoweal",
+   "kind": "place",
+   "type": "other",
+   "src": [
+    {
+     "book": "Companion",
+     "note": "name list; book of origin not verified",
+     "via": "https://wot.fandom.com/wiki/Seanchan"
+    }
+   ],
+   "confidence": "low",
+   "stated": true,
+   "importance": 5,
+   "region": "seanchan",
+   "rel": [
+    {
+     "to": "seanchan",
+     "how": "in",
+     "stated": true
+    }
+   ],
+   "note": "Name only; may be a town, city or region"
+  },
+  {
+   "id": "muyami",
+   "name": "Muyami",
+   "kind": "place",
+   "type": "other",
+   "src": [
+    {
+     "book": "Companion",
+     "note": "name list; book of origin not verified",
+     "via": "https://wot.fandom.com/wiki/Seanchan"
+    }
+   ],
+   "confidence": "low",
+   "stated": true,
+   "importance": 5,
+   "region": "seanchan",
+   "rel": [
+    {
+     "to": "seanchan",
+     "how": "in",
+     "stated": true
+    }
+   ],
+   "note": "Name only; may be a town, city or region"
+  },
+  {
+   "id": "nkon",
+   "name": "N'Kon",
+   "kind": "place",
+   "type": "other",
+   "src": [
+    {
+     "book": "Companion",
+     "note": "name list; book of origin not verified",
+     "via": "https://wot.fandom.com/wiki/Seanchan"
+    }
+   ],
+   "confidence": "low",
+   "stated": true,
+   "importance": 5,
+   "region": "seanchan",
+   "rel": [
+    {
+     "to": "seanchan",
+     "how": "in",
+     "stated": true
+    }
+   ],
+   "note": "Name only; may be a town, city or region"
+  },
+  {
+   "id": "serengada-dai",
+   "name": "Serengada Dai",
+   "kind": "place",
+   "type": "other",
+   "src": [
+    {
+     "book": "Companion",
+     "note": "name list; book of origin not verified",
+     "via": "https://wot.fandom.com/wiki/Seanchan"
+    }
+   ],
+   "confidence": "low",
+   "stated": true,
+   "importance": 5,
+   "region": "seanchan",
+   "rel": [
+    {
+     "to": "seanchan",
+     "how": "in",
+     "stated": true
+    }
+   ],
+   "note": "Name only; may be a town, city or region"
+  },
+  {
+   "id": "tuel",
+   "name": "Tuel",
+   "kind": "place",
+   "type": "other",
+   "src": [
+    {
+     "book": "Companion",
+     "note": "name list; book of origin not verified",
+     "via": "https://wot.fandom.com/wiki/Seanchan"
+    }
+   ],
+   "confidence": "low",
+   "stated": true,
+   "importance": 5,
+   "region": "seanchan",
+   "rel": [
+    {
+     "to": "seanchan",
+     "how": "in",
+     "stated": true
+    }
+   ],
+   "note": "Name only; may be a town, city or region"
+  },
+  {
+   "id": "jeranem",
+   "name": "Jeranem",
+   "kind": "place",
+   "type": "other",
+   "src": [
+    {
+     "book": "Companion",
+     "note": "name list; book of origin not verified",
+     "via": "https://wot.fandom.com/wiki/Seanchan"
+    }
+   ],
+   "confidence": "low",
+   "stated": true,
+   "importance": 5,
+   "region": "seanchan",
+   "rel": [
+    {
+     "to": "seanchan",
+     "how": "in",
+     "stated": true
+    }
+   ],
+   "note": "Name only; may be a town, city or region"
+  },
+  {
+   "id": "mechoacan",
+   "name": "Mechoacan",
+   "kind": "place",
+   "type": "other",
+   "src": [
+    {
+     "book": "Companion",
+     "note": "name list; book of origin not verified",
+     "via": "https://wot.fandom.com/wiki/Seanchan"
+    }
+   ],
+   "confidence": "low",
+   "stated": true,
+   "importance": 5,
+   "region": "seanchan",
+   "rel": [
+    {
+     "to": "seanchan",
+     "how": "in",
+     "stated": true
+    }
+   ],
+   "note": "Name only; may be a town, city or region"
+  },
+  {
+   "id": "pujili",
+   "name": "Pujili",
+   "kind": "place",
+   "type": "other",
+   "src": [
+    {
+     "book": "Companion",
+     "note": "name list; book of origin not verified",
+     "via": "https://wot.fandom.com/wiki/Seanchan"
+    }
+   ],
+   "confidence": "low",
+   "stated": true,
+   "importance": 5,
+   "region": "seanchan",
+   "rel": [
+    {
+     "to": "seanchan",
+     "how": "in",
+     "stated": true
+    }
+   ],
+   "note": "Name only; may be a town, city or region"
+  },
+  {
+   "id": "semalaren",
+   "name": "Semalaren",
+   "kind": "place",
+   "type": "other",
+   "src": [
+    {
+     "book": "Companion",
+     "note": "name list; book of origin not verified",
+     "via": "https://wot.fandom.com/wiki/Seanchan"
+    }
+   ],
+   "confidence": "low",
+   "stated": true,
+   "importance": 5,
+   "region": "seanchan",
+   "rel": [
+    {
+     "to": "seanchan",
+     "how": "in",
+     "stated": true
+    }
+   ],
+   "note": "Name only; may be a town, city or region"
+  },
+  {
+   "id": "salas-plains",
+   "name": "Sa'las Plains",
+   "kind": "region",
+   "type": "plain",
+   "src": [
+    {
+     "book": "World",
+     "ch": 15,
+     "via": "https://library.tarvalon.net/index.php?title=Tuel"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true,
+   "importance": 4,
+   "region": "seanchan",
+   "rel": [
+    {
+     "to": "seanchan",
+     "how": "in",
+     "stated": true
+    }
+   ],
+   "note": "Position not found"
+  },
+  {
+   "id": "sen-tjore",
+   "name": "Sen T'jore",
+   "kind": "region",
+   "type": "other",
+   "src": [
+    {
+     "book": "World",
+     "ch": 15,
+     "via": "https://library.tarvalon.net/index.php?title=Tuel"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true,
+   "importance": 4,
+   "region": "seanchan",
+   "rel": [
+    {
+     "to": "seanchan",
+     "how": "in",
+     "stated": true
+    }
+   ],
+   "note": "Position not found",
+   "terrain": "Hostile wilderness"
+  },
+  {
+   "id": "kaensada-hills",
+   "name": "Kaensada Hills",
+   "kind": "region",
+   "type": "hills",
+   "src": [
+    {
+     "book": "World",
+     "ch": 15,
+     "via": "https://library.tarvalon.net/index.php?title=Tuel"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true,
+   "importance": 4,
+   "region": "seanchan",
+   "rel": [
+    {
+     "to": "seanchan",
+     "how": "in",
+     "stated": true
+    }
+   ],
+   "note": "Position not found",
+   "terrain": "Remote hill country, conquered only some 700 years after Luthair"
+  },
+  {
+   "id": "sea-of-l-heye",
+   "name": "Sea of L'Heye",
+   "kind": "region",
+   "type": "sea",
+   "src": [
+    {
+     "book": "World",
+     "ch": 15,
+     "via": "https://library.tarvalon.net/index.php?title=Tuel"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true,
+   "importance": 4,
+   "region": "seanchan",
+   "rel": [
+    {
+     "to": "seanchan",
+     "how": "in",
+     "stated": true
+    }
+   ],
+   "note": "Position not found"
+  },
+  {
+   "id": "sleeping-bay",
+   "name": "Sleeping Bay",
+   "kind": "region",
+   "type": "bay",
+   "src": [
+    {
+     "book": "World",
+     "ch": 15,
+     "via": "https://library.tarvalon.net/index.php?title=Tuel"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true,
+   "importance": 4,
+   "region": "seanchan",
+   "rel": [
+    {
+     "to": "seanchan",
+     "how": "in",
+     "stated": true
+    }
+   ],
+   "note": "Position not found"
+  },
+  {
+   "id": "fields-of-peace",
+   "name": "Fields of Peace",
+   "kind": "region",
+   "type": "other",
+   "src": [
+    {
+     "book": "World",
+     "ch": 15,
+     "via": "https://library.tarvalon.net/index.php?title=Tuel"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true,
+   "importance": 4,
+   "region": "seanchan",
+   "rel": [
+    {
+     "to": "seanchan",
+     "how": "in",
+     "stated": true
+    }
+   ],
+   "note": "Position not found"
+  },
+  {
+   "id": "aldael-mountains",
+   "name": "Aldael Mountains",
+   "kind": "range",
+   "type": "mountains",
+   "src": [
+    {
+     "book": "World",
+     "ch": 15,
+     "via": "https://library.tarvalon.net/index.php?title=Tuel"
+    },
+    {
+     "book": "Map",
+     "note": "read off the printed world or Seanchan map by the linked author; I have not measured it",
+     "via": "https://atlasoficeandfireblog.wordpress.com/2018/08/31/the-wheel-of-time-atlas-seanchan/"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true,
+   "importance": 3,
+   "region": "seanchan-north",
+   "rel": [
+    {
+     "to": "seanchan-north",
+     "how": "in",
+     "stated": false
+    }
+   ],
+   "terrain": "Somewhere in the north, probably northeast (inferred by the atlas author)"
+  },
+  {
+   "id": "ijaz-mountains",
+   "name": "Ijaz Mountains",
+   "kind": "range",
+   "type": "mountains",
+   "src": [
+    {
+     "book": "World",
+     "ch": 15,
+     "via": "https://library.tarvalon.net/index.php?title=Tuel"
+    },
+    {
+     "book": "Map",
+     "note": "read off the printed world or Seanchan map by the linked author; I have not measured it",
+     "via": "https://atlasoficeandfireblog.wordpress.com/2018/08/31/the-wheel-of-time-atlas-seanchan/"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true,
+   "importance": 3,
+   "region": "seanchan-south",
+   "rel": [
+    {
+     "to": "seanchan-south",
+     "how": "in",
+     "stated": false
+    }
+   ],
+   "terrain": "South; kaf is grown here; said to be longer than the Spine"
+  },
+  {
+   "id": "emerald-cliffs",
+   "name": "Emerald Cliffs",
+   "kind": "line",
+   "type": "cliff",
+   "src": [
+    {
+     "book": "World",
+     "ch": 15,
+     "via": "https://library.tarvalon.net/index.php?title=Tuel"
+    }
+   ],
+   "confidence": "low",
+   "stated": true,
+   "importance": 5,
+   "region": "seanchan",
+   "rel": [
+    {
+     "to": "seanchan",
+     "how": "in",
+     "stated": true
+    }
+   ],
+   "note": "Name only"
+  },
+  {
+   "id": "marendalar",
+   "name": "Marendalar",
+   "kind": "place",
+   "type": "island",
+   "src": [
+    {
+     "book": "Map",
+     "note": "placed by Adam Whitehead in the comments",
+     "via": "https://reactormag.com/a-new-map-for-the-wheel-of-time/"
+    },
+    {
+     "book": "World",
+     "ch": 15,
+     "via": "https://wot.fandom.com/wiki/Seanchan_(continent)"
+    }
+   ],
+   "confidence": "medium",
+   "stated": false,
+   "importance": 3,
+   "region": "seanchan",
+   "status": "inhabited",
+   "pos": [
+    -11450,
+    -2950
+   ],
+   "pos_err": 800,
+   "rel": [
+    {
+     "to": "seanchan-south",
+     "how": "near",
+     "dir": "NE",
+     "stated": false
+    }
+   ],
+   "terrain": "Largest offshore island, near the equator by Shon Kifar. Site of the last great rebellion."
+  },
+  {
+   "id": "maram-kashor",
+   "name": "Maram Kashor",
+   "kind": "place",
+   "type": "island",
+   "src": [
+    {
+     "book": "Map",
+     "note": "placed by Adam Whitehead in the comments",
+     "via": "https://reactormag.com/a-new-map-for-the-wheel-of-time/"
+    },
+    {
+     "book": "World",
+     "ch": 15,
+     "via": "https://wot.fandom.com/wiki/Seanchan_(continent)"
+    }
+   ],
+   "confidence": "medium",
+   "stated": false,
+   "importance": 3,
+   "region": "seanchan",
+   "status": "inhabited",
+   "pos": [
+    -11200,
+    -6000
+   ],
+   "pos_err": 800,
+   "rel": [
+    {
+     "to": "seanchan-south",
+     "how": "near",
+     "dir": "SE",
+     "stated": false
+    }
+   ],
+   "terrain": "Off the southeastern coast; lumma trees."
+  },
+  {
+   "id": "salaking",
+   "name": "Salaking",
+   "kind": "place",
+   "type": "island",
+   "src": [
+    {
+     "book": "Map",
+     "note": "placed by Adam Whitehead in the comments",
+     "via": "https://reactormag.com/a-new-map-for-the-wheel-of-time/"
+    },
+    {
+     "book": "World",
+     "ch": 15,
+     "via": "https://wot.fandom.com/wiki/Seanchan_(continent)"
+    }
+   ],
+   "confidence": "low",
+   "stated": false,
+   "importance": 3,
+   "region": "seanchan",
+   "status": "inhabited",
+   "pos": [
+    -16750,
+    -5900
+   ],
+   "pos_err": 800,
+   "rel": [
+    {
+     "to": "seanchan-south",
+     "how": "near",
+     "dir": "SW",
+     "stated": false
+    }
+   ],
+   "terrain": "Off the southwestern coast."
+  },
+  {
+   "id": "land-of-the-madmen",
+   "name": "Land of the Madmen",
+   "kind": "region",
+   "type": "continent",
+   "src": [
+    {
+     "book": "World",
+     "ch": 15,
+     "via": "https://melmoth.redbrick.dcu.ie/gc15.html"
+    },
+    {
+     "book": "RJ",
+     "note": "Robert Jordan's own notes for the world map, as quoted by Adam Whitehead",
+     "via": "https://thewertzone.blogspot.com/2022/09/tor-books-publish-new-and-possibly.html"
+    },
+    {
+     "book": "RJ",
+     "note": "Maria Simons: south of the Westlands at about the same longitude",
+     "via": "https://ncsuandrew12.github.io/wotwiki/theoryland/interviews/t-980/5"
+    }
+   ],
+   "confidence": "high",
+   "stated": true,
+   "aliases": [
+    "the Mad Lands (Jordan's preferred name per Michael Livingston)"
+   ],
+   "importance": 1,
+   "status": "inhabited",
+   "outline": [
+    [
+     -1250,
+     -4950
+    ],
+    [
+     -600,
+     -4720
+    ],
+    [
+     100,
+     -4690
+    ],
+    [
+     700,
+     -4850
+    ],
+    [
+     1250,
+     -5200
+    ],
+    [
+     1390,
+     -5700
+    ],
+    [
+     1050,
+     -6250
+    ],
+    [
+     350,
+     -6450
+    ],
+    [
+     -400,
+     -6350
+    ],
+    [
+     -1000,
+     -6100
+    ],
+    [
+     -1250,
+     -5600
+    ]
+   ],
+   "pos_err": 700,
+   "rel": [
+    {
+     "to": "tear",
+     "how": "direction",
+     "dir": "S",
+     "stated": false
+    }
+   ],
+   "size": {
+    "ew": 3000,
+    "ns": 2000,
+    "unit": "statute-mile",
+    "src": [
+     {
+      "book": "RJ",
+      "note": "Robert Jordan's own notes for the world map, as quoted by Adam Whitehead",
+      "via": "https://thewertzone.blogspot.com/2022/09/tor-books-publish-new-and-possibly.html"
+     }
+    ]
+   },
+   "climate": "Not described. By latitude: warm north, cold south; within 500 miles of the southern ice in places.",
+   "ground": "Many active volcanoes; never recovered from the Breaking.",
+   "look": "The Sea Folk avoid it: its people are hostile and its channelers are said to be all mad.",
+   "guess": "Fill: ash plains, lava fields, shattered ranges, steam and red-lit smoke, small ragged camps, no roads or cities, drifting icebergs in the south. Do not simply reuse Australia's outline; Jordan declined to endorse the likeness."
+  },
+  {
+   "id": "tremalking",
+   "name": "Tremalking",
+   "kind": "place",
+   "type": "island",
+   "src": [
+    {
+     "book": "World",
+     "ch": 15,
+     "via": "https://library.tarvalon.net/index.php?title=Qaim"
+    },
+    {
+     "book": "EotW",
+     "ch": 24,
+     "note": "Domon describes the hand",
+     "via": "https://library.tarvalon.net/index.php?title=Choedan_Kal"
+    },
+    {
+     "book": "TGH",
+     "ch": 31,
+     "via": "https://library.tarvalon.net/index.php?title=Choedan_Kal"
+    },
+    {
+     "book": "WH",
+     "ch": 35,
+     "via": "https://library.tarvalon.net/index.php?title=Choedan_Kal"
+    }
+   ],
+   "confidence": "high",
+   "stated": true,
+   "importance": 2,
+   "region": "sea-folk-islands",
+   "status": "inhabited",
+   "pos": [
+    -2550,
+    -1650
+   ],
+   "pos_err": 350,
+   "rel": [
+    {
+     "to": "tarabon",
+     "how": "direction",
+     "dir": "SW",
+     "stated": true,
+     "src": [
+      {
+       "book": "World",
+       "ch": 15,
+       "via": "https://library.tarvalon.net/index.php?title=Qaim"
+      }
+     ]
+    },
+    {
+     "to": "amadicia",
+     "how": "direction",
+     "dir": "SW",
+     "stated": true,
+     "src": [
+      {
+       "book": "World",
+       "ch": 15,
+       "via": "https://library.tarvalon.net/index.php?title=Qaim"
+      }
+     ]
+    }
+   ],
+   "terrain": "Largest Sea Folk island, very mountainous (TPoD 1)",
+   "look": "Green, steep and settled by the Amayar, farmers who make fine glass and porcelain.",
+   "landmarks": [
+    {
+     "name": "the stone hand",
+     "look": "A stone hand fifty feet high rising from a hillside, holding a crystal sphere as big as a river trading ship. The rest of the giant female statue is buried.",
+     "src": [
+      {
+       "book": "EotW",
+       "ch": 24,
+       "via": "https://library.tarvalon.net/index.php?title=Choedan_Kal"
+      }
+     ]
+    }
+   ],
+   "changes": [
+    {
+     "what": "The sphere blazes and the hand melts during the cleansing; the Amayar then take their own lives",
+     "src": [
+      {
+       "book": "WH",
+       "ch": 35,
+       "via": "https://library.tarvalon.net/index.php?title=Choedan_Kal"
+      },
+      {
+       "book": "KoD",
+       "ch": 23,
+       "via": "https://library.tarvalon.net/index.php?title=Choedan_Kal"
+      }
+     ]
+    }
+   ],
+   "guess": "Subtropical: terraced farms, white villages, cloud on the peaks."
+  },
+  {
+   "id": "sea-folk-islands",
+   "name": "Sea Folk islands",
+   "kind": "region",
+   "type": "island-group",
+   "src": [
+    {
+     "book": "World",
+     "ch": 15,
+     "via": "https://library.tarvalon.net/index.php?title=Qaim"
+    }
+   ],
+   "confidence": "high",
+   "stated": true,
+   "importance": 2,
+   "status": "inhabited",
+   "members": [
+    "tremalking",
+    "qaim",
+    "cindaking",
+    "aile-dashar",
+    "aile-somera",
+    "aile-jafar"
+   ],
+   "note": "Only the Sea Folk know the true number. Scattered unnamed islets are legitimate fill.",
+   "look": "Harbours with dry docks and tall three-masted rakers."
+  },
+  {
+   "id": "aile-dashar",
+   "name": "Aile Dashar",
+   "kind": "region",
+   "type": "island-group",
+   "src": [
+    {
+     "book": "World",
+     "ch": 15,
+     "via": "https://library.tarvalon.net/index.php?title=Qaim"
+    }
+   ],
+   "confidence": "high",
+   "stated": true,
+   "importance": 3,
+   "region": "sea-folk-islands",
+   "status": "inhabited",
+   "pos": [
+    -3100,
+    250
+   ],
+   "pos_err": 350,
+   "rel": [
+    {
+     "to": "worlds-end",
+     "how": "direction",
+     "dir": "W",
+     "stated": true,
+     "src": [
+      {
+       "book": "World",
+       "ch": 15,
+       "via": "https://library.tarvalon.net/index.php?title=Qaim"
+      }
+     ]
+    }
+   ],
+   "terrain": "Northern chain. One retelling says it was given up because it lies too near the Blight."
+  },
+  {
+   "id": "aile-somera",
+   "name": "Aile Somera",
+   "kind": "region",
+   "type": "island-group",
+   "src": [
+    {
+     "book": "World",
+     "ch": 15,
+     "via": "https://library.tarvalon.net/index.php?title=Qaim"
+    }
+   ],
+   "confidence": "high",
+   "stated": true,
+   "importance": 3,
+   "region": "sea-folk-islands",
+   "status": "inhabited",
+   "pos": [
+    -3050,
+    -400
+   ],
+   "pos_err": 350,
+   "rel": [
+    {
+     "to": "toman-head",
+     "how": "direction",
+     "dir": "W",
+     "stated": true,
+     "src": [
+      {
+       "book": "World",
+       "ch": 15,
+       "via": "https://library.tarvalon.net/index.php?title=Qaim"
+      }
+     ]
+    }
+   ],
+   "terrain": "Central chain."
+  },
+  {
+   "id": "aile-jafar",
+   "name": "Aile Jafar",
+   "kind": "region",
+   "type": "island-group",
+   "src": [
+    {
+     "book": "World",
+     "ch": 15,
+     "via": "https://library.tarvalon.net/index.php?title=Qaim"
+    }
+   ],
+   "confidence": "high",
+   "stated": true,
+   "importance": 3,
+   "region": "sea-folk-islands",
+   "status": "inhabited",
+   "pos": [
+    -3000,
+    -1000
+   ],
+   "pos_err": 350,
+   "rel": [
+    {
+     "to": "tarabon",
+     "how": "direction",
+     "dir": "W",
+     "stated": true,
+     "src": [
+      {
+       "book": "World",
+       "ch": 15,
+       "via": "https://library.tarvalon.net/index.php?title=Qaim"
+      }
+     ]
+    }
+   ],
+   "terrain": "Southern chain."
+  },
+  {
+   "id": "qaim",
+   "name": "Qaim",
+   "kind": "place",
+   "type": "island",
+   "src": [
+    {
+     "book": "World",
+     "ch": 15,
+     "via": "https://library.tarvalon.net/index.php?title=Qaim"
+    }
+   ],
+   "confidence": "high",
+   "stated": true,
+   "aliases": [
+    "Quaim"
+   ],
+   "importance": 3,
+   "region": "sea-folk-islands",
+   "status": "inhabited",
+   "pos": [
+    -1200,
+    -2150
+   ],
+   "pos_err": 350,
+   "rel": [
+    {
+     "to": "shadow-coast",
+     "how": "direction",
+     "dir": "S",
+     "stated": true,
+     "src": [
+      {
+       "book": "World",
+       "ch": 15,
+       "via": "https://library.tarvalon.net/index.php?title=Qaim"
+      }
+     ]
+    },
+    {
+     "to": "sea-of-storms",
+     "how": "in",
+     "stated": true
+    }
+   ],
+   "terrain": "One of the largest islands in the Sea of Storms"
+  },
+  {
+   "id": "cindaking",
+   "name": "Cindaking",
+   "kind": "place",
+   "type": "island",
+   "src": [
+    {
+     "book": "World",
+     "ch": 15,
+     "via": "https://library.tarvalon.net/index.php?title=Qaim"
+    }
+   ],
+   "confidence": "high",
+   "stated": true,
+   "aliases": [
+    "Cindalking"
+   ],
+   "importance": 3,
+   "region": "sea-folk-islands",
+   "status": "inhabited",
+   "pos": [
+    250,
+    -2100
+   ],
+   "pos_err": 350,
+   "rel": [
+    {
+     "to": "godan",
+     "how": "direction",
+     "dir": "S",
+     "stated": true,
+     "src": [
+      {
+       "book": "World",
+       "ch": 15,
+       "via": "https://library.tarvalon.net/index.php?title=Qaim"
+      }
+     ]
+    },
+    {
+     "to": "sea-of-storms",
+     "how": "in",
+     "stated": true
+    }
+   ],
+   "terrain": "One of the largest islands in the Sea of Storms"
+  },
+  {
+   "id": "cantorin",
+   "name": "Cantorin",
+   "kind": "place",
+   "type": "island",
+   "src": [
+    {
+     "book": "World",
+     "ch": 15,
+     "via": "https://library.tarvalon.net/index.php?title=Qaim"
+    },
+    {
+     "book": "TSR",
+     "ch": 1,
+     "via": "https://www.encyclopaedia-wot.org/Wiki.jsp?page=Sea+Folk"
+    }
+   ],
+   "confidence": "high",
+   "stated": true,
+   "importance": 4,
+   "region": "aile-somera",
+   "status": "inhabited",
+   "rel": [
+    {
+     "to": "aile-somera",
+     "how": "in",
+     "stated": true
+    }
+   ],
+   "note": "Main island of the group",
+   "changes": [
+    {
+     "what": "Seized by the Seanchan as a base after their defeat at Falme",
+     "src": [
+      {
+       "book": "TSR",
+       "ch": 1,
+       "via": "https://www.encyclopaedia-wot.org/Wiki.jsp?page=Sea+Folk"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dantora",
+   "name": "Dantora",
+   "kind": "place",
+   "type": "island",
+   "src": [
+    {
+     "book": "World",
+     "ch": 15,
+     "via": "https://library.tarvalon.net/index.php?title=Qaim"
+    },
+    {
+     "book": "TSR",
+     "ch": 39,
+     "via": "https://library.tarvalon.net/index.php?title=Qaim"
+    }
+   ],
+   "confidence": "high",
+   "stated": true,
+   "importance": 4,
+   "region": "aile-jafar",
+   "status": "inhabited",
+   "rel": [
+    {
+     "to": "aile-jafar",
+     "how": "in",
+     "stated": true
+    }
+   ],
+   "note": "Main island of the group"
+  },
+  {
+   "id": "windbiters-finger",
+   "name": "Windbiter's Finger",
+   "kind": "region",
+   "type": "other",
+   "src": [
+    {
+     "book": "Companion",
+     "via": "https://wot.fandom.com/wiki/Windbiter%27s_Finger"
+    }
+   ],
+   "confidence": "high",
+   "stated": true,
+   "importance": 3,
+   "rel": [
+    {
+     "to": "shadow-coast",
+     "how": "direction",
+     "dir": "SW",
+     "stated": false,
+     "miles_range": [
+      200,
+      500
+     ],
+     "note": "'several hundred miles' into the sea is stated; bearing inferred"
+    }
+   ],
+   "look": "A long ragged peninsula, partly drowned, tapering into rocks and islets. Ships steer by it and keep clear.",
+   "note": "Divides the Aryth from the Sea of Storms"
+  },
+  {
+   "id": "aryth-ocean",
+   "name": "Aryth Ocean",
+   "kind": "region",
+   "type": "ocean",
+   "src": [
+    {
+     "book": "World",
+     "ch": 15,
+     "via": "https://wot.fandom.com/wiki/Aryth_Ocean"
+    },
+    {
+     "book": "RJ",
+     "note": "Robert Jordan's own notes for the world map, as quoted by Adam Whitehead",
+     "via": "https://thewertzone.blogspot.com/2022/09/tor-books-publish-new-and-possibly.html"
+    }
+   ],
+   "confidence": "high",
+   "stated": true,
+   "aliases": [
+    "Eastern Sea (Seanchan)",
+    "World Sea (sometimes)"
+   ],
+   "importance": 1,
+   "bounds": {
+    "E": "westlands",
+    "W": "seanchan"
+   },
+   "width": [
+    {
+     "leagues": 3000,
+     "src": [
+      {
+       "book": "TGH",
+       "via": "https://reactormag.com/why-did-seanchan-invade-randland-from-the-wrong-direction/"
+      }
+     ]
+    },
+    {
+     "miles": 11000,
+     "unit": "statute-mile",
+     "src": [
+      {
+       "book": "RJ",
+       "note": "Robert Jordan's own notes for the world map, as quoted by Adam Whitehead",
+       "via": "https://thewertzone.blogspot.com/2022/09/tor-books-publish-new-and-possibly.html"
+      }
+     ]
+    }
+   ],
+   "look": "By far the largest ocean. The Sea Folk will not cross it and say the Isles of the Dead lie beyond (TGH 4)."
+  },
+  {
+   "id": "isles-of-the-dead",
+   "name": "Isles of the Dead",
+   "kind": "region",
+   "type": "island-group",
+   "src": [
+    {
+     "book": "TGH",
+     "ch": 4,
+     "via": "https://www.encyclopaedia-wot.org/Wiki.jsp?page=Sea+Folk"
+    }
+   ],
+   "confidence": "low",
+   "stated": true,
+   "importance": 5,
+   "rel": [
+    {
+     "to": "aryth-ocean",
+     "how": "in",
+     "stated": true
+    }
+   ],
+   "note": "A Sea Folk belief, not a mapped place. Suggest a label far out on the Aryth, no terrain."
+  },
+  {
+   "id": "dead-sea",
+   "name": "Dead Sea",
+   "kind": "region",
+   "type": "sea",
+   "src": [
+    {
+     "book": "Companion",
+     "via": "https://wot.fandom.com/wiki/Aryth_Ocean"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true,
+   "importance": 3,
+   "rel": [
+    {
+     "to": "saldaea",
+     "how": "direction",
+     "dir": "NW",
+     "stated": true
+    },
+    {
+     "to": "aryth-ocean",
+     "how": "in",
+     "dir": "N",
+     "stated": true
+    }
+   ],
+   "outline": [
+    [
+     -4200,
+     1300
+    ],
+    [
+     -2500,
+     1300
+    ],
+    [
+     -2500,
+     760
+    ],
+    [
+     -4200,
+     760
+    ]
+   ],
+   "pos_err": 400,
+   "look": "The Blight carried on into the sea: lifeless, hostile water north of the line of the Mountains of Dhoom."
+  },
+  {
+   "id": "morenal-ocean",
+   "name": "Morenal Ocean",
+   "kind": "region",
+   "type": "ocean",
+   "src": [
+    {
+     "book": "World",
+     "ch": 15,
+     "via": "https://melmoth.redbrick.dcu.ie/gc15.html"
+    },
+    {
+     "book": "RJ",
+     "note": "Robert Jordan's own notes for the world map, as quoted by Adam Whitehead",
+     "via": "https://thewertzone.blogspot.com/2022/09/tor-books-publish-new-and-possibly.html"
+    }
+   ],
+   "confidence": "high",
+   "stated": true,
+   "aliases": [
+    "Sea of Omerna (Jordan's notes; one atlas treats it as a part of the ocean)"
+   ],
+   "importance": 1,
+   "bounds": {
+    "W": "shara",
+    "E": "seanchan"
+   },
+   "width": [
+    {
+     "miles": 3000,
+     "unit": "statute-mile",
+     "src": [
+      {
+       "book": "RJ",
+       "note": "Robert Jordan's own notes for the world map, as quoted by Adam Whitehead",
+       "via": "https://thewertzone.blogspot.com/2022/09/tor-books-publish-new-and-possibly.html"
+      }
+     ]
+    }
+   ],
+   "note": "Crosses the seam of the flat plane: Shara's east coast faces Seanchan's west coast."
+  },
+  {
+   "id": "sea-of-storms",
+   "name": "Sea of Storms",
+   "kind": "region",
+   "type": "sea",
+   "src": [
+    {
+     "book": "World",
+     "ch": 15,
+     "via": "https://wot.fandom.com/wiki/Shara"
+    },
+    {
+     "book": "Map",
+     "via": "https://library.tarvalon.net/index.php?title=Qaim"
+    }
+   ],
+   "confidence": "high",
+   "stated": true,
+   "importance": 1,
+   "bounds": {
+    "N": [
+     "altara",
+     "illian",
+     "tear",
+     "termool"
+    ],
+    "NE": "shara",
+    "S": "land-of-the-madmen"
+   },
+   "look": "Warm, violent sea south of the main continent",
+   "guess": "Frequent storm cells and heavy swell"
+  },
+  {
+   "id": "southern-ice-cap",
+   "name": "Southern ice cap",
+   "kind": "region",
+   "type": "other",
+   "src": [
+    {
+     "book": "RJ",
+     "note": "Robert Jordan's own notes for the world map, as quoted by Adam Whitehead",
+     "via": "https://thewertzone.blogspot.com/2022/09/tor-books-publish-new-and-possibly.html"
+    },
+    {
+     "book": "World",
+     "ch": 15,
+     "via": "https://melmoth.redbrick.dcu.ie/gc15.html"
+    }
+   ],
+   "confidence": "high",
+   "stated": true,
+   "importance": 2,
+   "edge_y": -6890,
+   "pos_err": 400,
+   "look": "Ice hiding whatever land lies beneath, larger than Antarctica. A lost continent may lie under it.",
+   "rel": [
+    {
+     "to": "land-of-the-madmen",
+     "how": "direction",
+     "dir": "S",
+     "stated": true,
+     "src": [
+      {
+       "book": "RJ",
+       "note": "Robert Jordan's own notes for the world map, as quoted by Adam Whitehead",
+       "via": "https://thewertzone.blogspot.com/2022/09/tor-books-publish-new-and-possibly.html"
+      }
+     ],
+     "miles_range": [
+      0,
+      500
+     ],
+     "unit": "statute-mile"
+    }
+   ]
+  },
+  {
+   "id": "northern-ice-cap",
+   "name": "Northern ice cap",
+   "kind": "region",
+   "type": "other",
+   "src": [
+    {
+     "book": "RJ",
+     "note": "Robert Jordan's own notes for the world map, as quoted by Adam Whitehead",
+     "via": "https://thewertzone.blogspot.com/2022/09/tor-books-publish-new-and-possibly.html"
+    }
+   ],
+   "confidence": "high",
+   "stated": true,
+   "importance": 3,
+   "edge_y": 1400,
+   "pos_err": 400,
+   "look": "Frozen polar ocean, reaching somewhat farther south than ours. Jain Farstrider went beyond the Blasted Lands and little is known of what is there.",
+   "rel": [
+    {
+     "to": "blasted-lands",
+     "how": "direction",
+     "dir": "N",
+     "stated": true
+    }
+   ],
+   "edge_is": "guess"
+  }
+ ],
+ "distances": [
+  {
+   "from": "rhuidean",
+   "to": "jangai-pass",
+   "stated": false,
+   "confidence": "medium",
+   "src": [
+    {
+     "book": "TFoH",
+     "ch": 7,
+     "note": "leaves on 10 Maighdal",
+     "via": "https://dragonmount.com/books/fires_of_heaven/chapter-recaps/"
+    },
+    {
+     "book": "TFoH",
+     "ch": 20,
+     "note": "24 Maighdal",
+     "via": "https://dragonmount.com/books/fires_of_heaven/chapter-recaps/"
+    }
+   ],
+   "days": 14,
+   "mode": "army",
+   "route": "cross-country",
+   "conditions": "fast march with wagons; day count from a fan date chronology"
+  },
+  {
+   "from": "taien",
+   "to": "jangai-pass",
+   "stated": true,
+   "confidence": "high",
+   "src": [
+    {
+     "book": "TFoH",
+     "ch": 23,
+     "via": "https://www.encyclopaedia-wot.org/Wiki.jsp?page=Jangai%20Pass"
+    }
+   ],
+   "days": 4,
+   "mode": "army",
+   "route": "road",
+   "conditions": "from Taien at the eastern end to the western exit"
+  },
+  {
+   "from": "rhuidean",
+   "to": "imre-stand",
+   "stated": true,
+   "confidence": "high",
+   "src": [
+    {
+     "book": "TSR",
+     "ch": 36,
+     "via": "https://www.encyclopaedia-wot.org/Wiki.jsp?page=Imre+Stand"
+    }
+   ],
+   "days": 1,
+   "mode": "wagon",
+   "route": "cross-country"
+  },
+  {
+   "from": "imre-stand",
+   "to": "cold-rocks-hold",
+   "stated": true,
+   "confidence": "high",
+   "src": [
+    {
+     "book": "TSR",
+     "ch": 48,
+     "via": "https://wot.fandom.com/wiki/The_Shadow_Rising/Chapter_48"
+    }
+   ],
+   "days": 12,
+   "mode": "wagon",
+   "route": "cross-country",
+   "conditions": "arrive on the twelfth day, Aiel pace with peddler wagons"
+  },
+  {
+   "from": "cold-rocks-hold",
+   "to": "alcair-dal",
+   "stated": true,
+   "confidence": "medium",
+   "src": [
+    {
+     "book": "Map",
+     "note": "read off the printed world or Seanchan map by the linked author; I have not measured it",
+     "via": "https://13depository.blogspot.com/2009/07/shadow-rising-read-through-13.html?m=1"
+    }
+   ],
+   "days": 4,
+   "mode": "army",
+   "route": "cross-country",
+   "dir": "N",
+   "conditions": "given as three to four days"
+  },
+  {
+   "from": "falme",
+   "to": "seanchan",
+   "stated": true,
+   "confidence": "medium",
+   "src": [
+    {
+     "book": "TGH",
+     "via": "https://reactormag.com/why-did-seanchan-invade-randland-from-the-wrong-direction/"
+    }
+   ],
+   "leagues": 3000,
+   "mode": "ship",
+   "route": "sea",
+   "dir": "W"
+  },
+  {
+   "from": "falme",
+   "to": "seanchan",
+   "stated": true,
+   "confidence": "high",
+   "src": [
+    {
+     "book": "RJ",
+     "note": "Robert Jordan's own notes for the world map, as quoted by Adam Whitehead",
+     "via": "https://thewertzone.blogspot.com/2022/09/tor-books-publish-new-and-possibly.html"
+    }
+   ],
+   "miles": 11000,
+   "unit": "statute-mile",
+   "mode": "ship",
+   "route": "straight",
+   "dir": "W"
+  },
+  {
+   "from": "falme",
+   "to": "spine-of-the-world",
+   "stated": true,
+   "confidence": "high",
+   "src": [
+    {
+     "book": "RJ",
+     "note": "Robert Jordan's own notes for the world map, as quoted by Adam Whitehead",
+     "via": "https://thewertzone.blogspot.com/2022/09/tor-books-publish-new-and-possibly.html"
+    }
+   ],
+   "miles": 3300,
+   "unit": "statute-mile",
+   "route": "straight",
+   "dir": "E"
+  },
+  {
+   "from": "seanchan",
+   "to": "shara",
+   "stated": true,
+   "confidence": "high",
+   "src": [
+    {
+     "book": "RJ",
+     "note": "Robert Jordan's own notes for the world map, as quoted by Adam Whitehead",
+     "via": "https://thewertzone.blogspot.com/2022/09/tor-books-publish-new-and-possibly.html"
+    }
+   ],
+   "miles": 3000,
+   "unit": "statute-mile",
+   "route": "straight",
+   "dir": "W"
+  },
+  {
+   "from": "mountains-of-dhoom",
+   "to": "illian",
+   "stated": true,
+   "confidence": "high",
+   "src": [
+    {
+     "book": "RJ",
+     "note": "Robert Jordan's own notes for the world map, as quoted by Adam Whitehead",
+     "via": "https://thewertzone.blogspot.com/2022/09/tor-books-publish-new-and-possibly.html"
+    }
+   ],
+   "miles": 2700,
+   "unit": "statute-mile",
+   "route": "straight",
+   "dir": "S"
+  },
+  {
+   "from": "taien",
+   "to": "cliffs-of-dawn",
+   "stated": false,
+   "confidence": "low",
+   "src": [
+    {
+     "book": "Map",
+     "note": "read off the printed world or Seanchan map by the linked author; I have not measured it",
+     "via": "https://atlasoficeandfireblog.wordpress.com/2018/09/23/the-wheel-of-time-atlas-the-aiel-waste/"
+    }
+   ],
+   "miles": 1100,
+   "unit": "statute-mile",
+   "route": "straight",
+   "dir": "E"
+  },
+  {
+   "from": "land-of-the-madmen",
+   "to": "southern-ice-cap",
+   "stated": true,
+   "confidence": "high",
+   "src": [
+    {
+     "book": "RJ",
+     "note": "Robert Jordan's own notes for the world map, as quoted by Adam Whitehead",
+     "via": "https://thewertzone.blogspot.com/2022/09/tor-books-publish-new-and-possibly.html"
+    }
+   ],
+   "miles_range": [
+    0,
+    500
+   ],
+   "unit": "statute-mile",
+   "route": "straight",
+   "dir": "S"
+  }
+ ],
+ "conflicts": [
+  {
+   "about": "seanchan",
+   "claim_a": "4,000 leagues (16,000 miles) north to south",
+   "src_a": [
+    {
+     "book": "World",
+     "ch": 15,
+     "via": "https://melmoth.redbrick.dcu.ie/gc15.html"
+    },
+    {
+     "book": "RJ",
+     "note": "Robert Jordan's own notes for the world map, as quoted by Adam Whitehead",
+     "via": "https://thewertzone.blogspot.com/2022/09/tor-books-publish-new-and-possibly.html"
+    }
+   ],
+   "claim_b": "A globe of Earth's size is only about 12,450 miles pole to pole; map readings give 8,000 to 10,000",
+   "src_b": [
+    {
+     "book": "Map",
+     "note": "read off the printed world or Seanchan map by the linked author; I have not measured it",
+     "via": "https://atlasoficeandfireblog.wordpress.com/2018/08/31/the-wheel-of-time-atlas-seanchan/"
+    },
+    {
+     "book": "Map",
+     "note": "read off the printed world or Seanchan map by the linked author; I have not measured it",
+     "via": "https://wot.fandom.com/wiki/Seanchan_(continent)"
+    }
+   ],
+   "suggest": "Use about 8,000 statute miles: the Mountains of Dhoom at 62N to a tip at 60S. The printed figure cannot fit."
+  },
+  {
+   "about": "seanchan-south",
+   "claim_a": "6,000 miles wide at the widest",
+   "src_a": [
+    {
+     "book": "RJ",
+     "note": "Robert Jordan's own notes for the world map, as quoted by Adam Whitehead",
+     "via": "https://thewertzone.blogspot.com/2022/09/tor-books-publish-new-and-possibly.html"
+    },
+    {
+     "book": "World",
+     "ch": 15,
+     "via": "https://melmoth.redbrick.dcu.ie/gc15.html"
+    }
+   ],
+   "claim_b": "Printed map nearer 3,000 to 5,000; the 2022 Tor redraw about 9,000",
+   "src_b": [
+    {
+     "book": "Map",
+     "note": "read off the printed world or Seanchan map by the linked author; I have not measured it",
+     "via": "https://thewertzone.blogspot.com/2022/09/tor-books-publish-new-and-possibly.html"
+    }
+   ],
+   "suggest": "Use 6,000 statute (5,280 book miles), Jordan's number."
+  },
+  {
+   "about": "aryth-ocean",
+   "claim_a": "3,000 leagues, 12,000 book miles",
+   "src_a": [
+    {
+     "book": "TGH",
+     "via": "https://reactormag.com/why-did-seanchan-invade-randland-from-the-wrong-direction/"
+    }
+   ],
+   "claim_b": "11,000 miles in Jordan's notes; about 5,000 miles from Tremalking to Seandar on one map reading; 10,000 on another",
+   "src_b": [
+    {
+     "book": "RJ",
+     "note": "Robert Jordan's own notes for the world map, as quoted by Adam Whitehead",
+     "via": "https://thewertzone.blogspot.com/2022/09/tor-books-publish-new-and-possibly.html"
+    },
+    {
+     "book": "Map",
+     "note": "read off the printed world or Seanchan map by the linked author; I have not measured it",
+     "via": "https://wot.fandom.com/wiki/Seandar"
+    },
+    {
+     "book": "Map",
+     "note": "read off the printed world or Seanchan map by the linked author; I have not measured it",
+     "via": "https://library.tarvalon.net/index.php?title=Wheel_of_Time_%28Geography%29"
+    }
+   ],
+   "suggest": "Use 11,000 statute miles from Falme (9,680 book miles). The novels' figure is a character's round number and leaves no room for the rest of the globe."
+  },
+  {
+   "about": "globe",
+   "claim_a": "Jordan's separate widths: Aryth 11,000 + Westlands 3,300 + Waste 1,200 + Shara 2,000 + Morenal 3,000 + Seanchan 2,000 to 6,000 = 22,500 to 26,500",
+   "src_a": [
+    {
+     "book": "RJ",
+     "note": "Robert Jordan's own notes for the world map, as quoted by Adam Whitehead",
+     "via": "https://thewertzone.blogspot.com/2022/09/tor-books-publish-new-and-possibly.html"
+    }
+   ],
+   "claim_b": "The world is the same size as ours: 24,900 round the equator, only about 18,000 at Falme's latitude",
+   "src_b": [
+    {
+     "book": "RJ",
+     "note": "Robert Jordan's own notes for the world map, as quoted by Adam Whitehead",
+     "via": "https://thewertzone.blogspot.com/2022/09/tor-books-publish-new-and-possibly.html"
+    }
+   ],
+   "suggest": "Keep every width on the flat plane and wrap it at 21,900 book miles. A true sphere cannot hold them all at northern latitudes, so any globe view should be stylised."
+  },
+  {
+   "about": "cold-rocks-hold",
+   "claim_a": "Northwest of Rhuidean",
+   "src_a": [
+    {
+     "book": "Map",
+     "note": "read off the printed world or Seanchan map by the linked author; I have not measured it",
+     "via": "https://13depository.blogspot.com/2009/07/shadow-rising-read-through-13.html?m=1"
+    }
+   ],
+   "claim_b": "Taardad lands lie northeast of Rhuidean; Imre Stand, on the way, is a day northeast",
+   "src_b": [
+    {
+     "book": "Map",
+     "note": "read off the printed world or Seanchan map by the linked author; I have not measured it",
+     "via": "https://wot.fandom.com/wiki/Aiel_Waste"
+    },
+    {
+     "book": "Map",
+     "note": "read off the printed world or Seanchan map by the linked author; I have not measured it",
+     "via": "https://atlasoficeandfireblog.wordpress.com/2018/09/23/the-wheel-of-time-atlas-the-aiel-waste/"
+    }
+   ],
+   "suggest": "Place it north. No source I could read quotes the bearing; needs a check in TSR 36 to 49."
+  },
+  {
+   "about": "great-rift",
+   "claim_a": "Over 150 leagues (600 miles) from the Cliffs to the Sea of Storms",
+   "src_a": [
+    {
+     "book": "World",
+     "ch": 15,
+     "via": "https://melmoth.redbrick.dcu.ie/gc15.html"
+    }
+   ],
+   "claim_b": "About 2,400 miles on a map reading",
+   "src_b": [
+    {
+     "book": "Map",
+     "note": "read off the printed world or Seanchan map by the linked author; I have not measured it",
+     "via": "https://atlasoficeandfireblog.wordpress.com/2018/09/22/the-wheel-of-time-atlas-shara/"
+    }
+   ],
+   "suggest": "Run it the whole way from the Cliffs' end to just short of the sea, about 1,350 book miles here. 600 would leave the southern Waste open to Shara."
+  },
+  {
+   "about": "aiel-waste",
+   "claim_a": "1,200 miles across",
+   "src_a": [
+    {
+     "book": "RJ",
+     "note": "Robert Jordan's own notes for the world map, as quoted by Adam Whitehead",
+     "via": "https://thewertzone.blogspot.com/2022/09/tor-books-publish-new-and-possibly.html"
+    }
+   ],
+   "claim_b": "1,800 at the widest and 1,100 at Taien on a map reading; about half the width of the Westlands elsewhere",
+   "src_b": [
+    {
+     "book": "Map",
+     "note": "read off the printed world or Seanchan map by the linked author; I have not measured it",
+     "via": "https://atlasoficeandfireblog.wordpress.com/2018/09/23/the-wheel-of-time-atlas-the-aiel-waste/"
+    },
+    {
+     "book": "Map",
+     "note": "read off the printed world or Seanchan map by the linked author; I have not measured it",
+     "via": "https://library.tarvalon.net/index.php?title=Wheel_of_Time_%28Geography%29"
+    }
+   ],
+   "suggest": "Use 1,200 statute."
+  },
+  {
+   "about": "shara",
+   "claim_a": "2,000 by 5,000 miles",
+   "src_a": [
+    {
+     "book": "RJ",
+     "note": "Robert Jordan's own notes for the world map, as quoted by Adam Whitehead",
+     "via": "https://thewertzone.blogspot.com/2022/09/tor-books-publish-new-and-possibly.html"
+    }
+   ],
+   "claim_b": "2,000 by 4,000 or 4,500; over 3,500 wide and 5,300 long on one map reading",
+   "src_b": [
+    {
+     "book": "World",
+     "ch": 15,
+     "via": "https://library.tarvalon.net/index.php?title=Wheel_of_Time_%28Geography%29"
+    },
+    {
+     "book": "World",
+     "ch": 15,
+     "via": "https://wot.fandom.com/wiki/Shara"
+    },
+    {
+     "book": "Map",
+     "note": "read off the printed world or Seanchan map by the linked author; I have not measured it",
+     "via": "https://atlasoficeandfireblog.wordpress.com/2018/09/22/the-wheel-of-time-atlas-shara/"
+    }
+   ],
+   "suggest": "Use 2,000 by 5,000."
+  },
+  {
+   "about": "rhuidean",
+   "claim_a": "Larger than Tar Valon",
+   "src_a": [
+    {
+     "book": "Map",
+     "note": "read off the printed world or Seanchan map by the linked author; I have not measured it",
+     "via": "https://wot.fandom.com/wiki/Aiel_Waste"
+    }
+   ],
+   "claim_b": "Smaller than Tear or Caemlyn",
+   "src_b": [
+    {
+     "book": "TSR",
+     "ch": 24,
+     "via": "https://library.tarvalon.net/index.php?title=Rhuidean"
+    }
+   ],
+   "suggest": "Follow TSR 24. Its buildings are huge but the city is not."
+  },
+  {
+   "about": "seanchan",
+   "claim_a": "Extend the south eastward",
+   "src_a": [
+    {
+     "book": "Map",
+     "note": "read off the printed world or Seanchan map by the linked author; I have not measured it",
+     "via": "https://reactormag.com/a-new-map-for-the-wheel-of-time/"
+    }
+   ],
+   "claim_b": "Leave the 1997 shape and widen moderately",
+   "src_b": [
+    {
+     "book": "Map",
+     "note": "read off the printed world or Seanchan map by the linked author; I have not measured it",
+     "via": "https://thewertzone.blogspot.com/2022/09/tor-books-publish-new-and-possibly.html"
+    }
+   ],
+   "suggest": "Widen both ways, as here."
+  },
+  {
+   "about": "land-of-the-madmen",
+   "claim_a": "Mad Lands is the name Jordan wanted",
+   "src_a": [
+    {
+     "book": "RJ",
+     "via": "https://reactormag.com/a-new-map-for-the-wheel-of-time/"
+    }
+   ],
+   "claim_b": "Land of the Madmen in the published book",
+   "src_b": [
+    {
+     "book": "World",
+     "ch": 15,
+     "via": "https://melmoth.redbrick.dcu.ie/gc15.html"
+    }
+   ],
+   "suggest": "Label it Land of the Madmen, the published name."
+  }
+ ]
+}
