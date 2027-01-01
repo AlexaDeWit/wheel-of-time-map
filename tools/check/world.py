@@ -233,7 +233,9 @@ def check_valleys(world, tiles, say):
                 s = at(px + (px - x) / d * 3, py + (py - y) / d * 3)
                 if s and int(s[0].split("/")[0]) >= 4 and s[1] > 0 and s[2] != LAKE:
                     shore.append(s[1] - level)
-            if len(shore) > 3 and np.median(shore) > 200:
+            if len(shore) > 3 and np.percentile(shore, 15) < -16:
+                say(f"lake {r['id']} stands above the land 3 miles off, by {-min(shore):.0f} ft, at {round(x)}, {round(y)}")
+            if len(shore) > 3 and np.median(shore) > 130:
                 say(f"lake {r['id']} lies in a pit: the land 3 miles off its shore is {np.median(shore):.0f} ft higher, at {round(x)}, {round(y)}")
 
 

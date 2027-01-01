@@ -107,6 +107,15 @@ const billow = (inside: F, tier: F, warm: F): V3 =>
   select(inside.lessThan(1.2), mix(gold, ember, warm.mul(0.5)), mix(select(mod(tier, 2).lessThan(0.5), puff[0], puff[1]), ember, warm.mul(0.6)));
 /** Light falls in four steps, as if dyed in. */
 const lit = (c: V3, sunlight: F): V3 => c.mul(mix(shade, vec3(1.10, 1.05, 0.96), floor(clamp(sunlight.mul(1.05).add(0.28), 0, 0.99).mul(4)).div(3)));
+/** The ground in its light. Heights are drawn at their real size, so the cloth has to show them: folds catch the light
+ *  as if they were steeper, a little in a street and more from afar, where a range is a crease in the map. Tones are
+ *  finer than elsewhere and hatched thread by thread, so gentle country has them too. */
+function sunlit(c: V3, n: V3, miles: F, dye: F): V3 {
+  const slope = n.xz.div(max(n.y, 0.05)).toVar(), more = mix(3, 14, smoothstep(3, 11.5, log2(max(miles, 1)))).toVar(); // from 8 miles to 3,000
+  const fold = slope.mul(more.div(length(slope).mul(more.sub(1)).mul(0.7).add(1))).toVar(); // cliffs are steep enough as they are
+  const tone = dot(normalize(vec3(fold.x, 1, fold.y)), SUN).sub(SUN.y).mul(2).add(1); // 1 on level ground
+  return c.mul(mix(shade, vec3(1.10, 1.05, 0.96), floor(clamp(tone, 0, 1.3).mul(8).add(dye.mul(0.7).add(0.15))).div(8)));
+}
 const is = (b: Node<'int'>, ...list: Biome[]) => list.slice(1).reduce((a, x) => a.or(b.equal(x)), b.equal(list[0]));
 const wooded = (b: Node<'int'>) => is(b, Biome.Forest, Biome.Conifer, Biome.Jungle);
 
@@ -209,7 +218,7 @@ function terrain(s: Surface): V4 {
   If(mod(w.id.y, 8).lessThan(0.5), () => { c.assign(mix(c, linen, s.guess.mul(dot(c, vec3(0.3, 0.6, 0.1)).mul(0.17).add(0.03)))); });
   // A gold thread is couched along every coast.
   If(abs(s.shore).lessThan(7.4).and(steep.greaterThan(0)).and(abs(shore).div(steep).lessThan(w.size.mul(1.3))).and(b.notEqual(Biome.Beach)), () => { c.assign(gold); });
-  const shown = lit(c, max(dot(n, SUN), 0)).mul(w.bright).toVar();
+  const shown = sunlit(c, n, s.viewMiles, w.dye).mul(w.bright).toVar();
   if (s.bare) unfinished(s.bare, w, shown);
   return vec4(lin(shown.mul(1.05)), 1);
 }

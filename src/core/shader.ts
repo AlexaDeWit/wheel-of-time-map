@@ -14,7 +14,7 @@ export type F = Node<'float'>; export type V2 = Node<'vec2'>; export type V3 = N
 
 /** Set once a frame by the app. Uploaded once a frame for all shaders together. */
 export const sceneUniforms = {
-  uExaggeration: uniform(2).setGroup(renderGroup),
+  uExaggeration: uniform(1).setGroup(renderGroup),
   uPropScale: uniform(1).setGroup(renderGroup),
   uTime: uniform(0).setGroup(renderGroup),
   /** Scene origin in miles, wrapped to 1024. For patterns only. */

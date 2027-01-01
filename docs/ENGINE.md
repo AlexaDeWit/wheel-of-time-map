@@ -25,7 +25,7 @@ The loader uses `public/world/world.json`, one file holding `World` with its `me
 ## Each frame
 
 1. Flight moves the camera.
-2. Space sets `exaggeration` and `propScale` from the camera's height, and moves the origin if the camera is too far from it: 256 miles seen from high up, 1 mile in a street. Origins are whole miles.
+2. Space sets `propScale` from the camera's height, and moves the origin if the camera is too far from it: 256 miles seen from high up, 1 mile in a street. Origins are whole miles.
 3. The app sets near, far and the shared shader uniforms.
 4. The style updates, then each layer in the order in `src/core/layers.ts`.
 
@@ -47,7 +47,7 @@ One rule for every layer: **whatever changes in view changes gradually, and no f
 ## Placing things
 
 - Ask `space.toScene()` each frame, or use `Anchors`. It picks the copy of a point nearest the camera, which is what makes the seam work. Never subtract the origin yourself.
-- Ground height on screen is `elevFt / 6000 * space.exaggeration`. Buildings, trees and landmarks are not exaggerated: they scale by `space.propScale` in all directions. For `Instances` use the placing `seated` in `src/core/shader.ts`: it does both on the GPU, so matrices are written once. In your own shader use `uExaggeration` and `uPropScale`.
+- Ground height on screen is `elevFt / 6000 * space.exaggeration`, and that is 1 from every height: the world is drawn at its real scale, and nothing may be made taller to be seen. Show relief from afar through light, shadow and weave. Buildings, trees and landmarks scale by `space.propScale` in all directions. For `Instances` use the placing `seated` in `src/core/shader.ts`: it does both on the GPU, so matrices are written once. In your own shader use `uExaggeration` and `uPropScale`.
 - `meta.xMin` to `meta.xMax` is one lap. Coarse tiles reach past the seam and repeat the far side, so clip them there. Give `toScene()` the middle of the part that is left, not of the whole tile, or it may land on the far side. A line that crosses the seam may jump by a lap between points.
 - A Lake sample's height is its water surface.
 - A layer that lays ground of its own over the terrain, as Tar Valon's island does, reports its height with `layGround()` in `src/core/ground.ts`. The camera stands on it. `elevFt()` stays the bare terrain, except where a landmark has a `pad.ts` (see "The ground").

@@ -275,7 +275,7 @@ class Field:
                 level = float(np.percentile(h + self._lift(near, broad, bulk, self.shore_miles(x, y, 1.0)), 10)) - 10
                 for _, d, cols, *_ in near:
                     level = min(level, float((cols[:, 0] + 22 * np.maximum(d - cols[:, 1] * 0.6, 0) ** 1.25).min()))
-                want[i] = max(want[i], level)
+                want[i] = level
         done = []
         for lake in sorted(self.lakes, key=lambda lake: (want[lake[0]], lake[0])):  # from the lowest up
             x, y = rings[lake[0]]
@@ -284,7 +284,8 @@ class Field:
                 gap = float(-shape.signed(x, y).max())
                 if gap < shape.reach:
                     level = min(level, lower + 25 * max(gap, 0) ** 1.15)
-            lake[2] = max(lake[2], level)
+            if lake[0] in self.still:
+                lake[2] = max(level, 4.0)
             done.append(lake)
 
     def _run_river(self, f, line, origin):

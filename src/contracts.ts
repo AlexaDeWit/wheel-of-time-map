@@ -13,7 +13,7 @@ export interface Space {
   readonly origin: XY;
   toScene(p: XY, elevFt?: number, out?: { x: number; y: number; z: number }): { x: number; y: number; z: number };
   toWorld(sceneX: number, sceneZ: number): XY;
-  /** One vertical exaggeration for the whole scene; it varies with camera altitude. Never hard-code another. */
+  /** How much taller than real the whole scene is: 1, at every height. Never add one of your own. */
   readonly exaggeration: number;
   /** One size multiplier for buildings, trees and landmarks; it also varies with camera altitude. */
   readonly propScale: number;
@@ -139,7 +139,7 @@ export interface Terrain {
 }
 export interface Flight {
   readonly pos: XY;
-  /** Camera height above sea level in scene units, so ground at exaggeration e sits at elevFt / 6000 * e. */
+  /** Camera height above sea level in scene units, so ground sits at elevFt / 6000 * exaggeration. */
   readonly altitudeMiles: number; readonly headingDeg: number;
   /** look: end with p in the middle of the screen, not straight below. Heading is kept. */
   flyTo(p: XY, opts?: { altitudeMiles?: number; seconds?: number; look?: boolean }): Promise<void>;

@@ -1,7 +1,7 @@
 import type { Camera } from 'three/webgpu';
 import { FEET_PER_MILE, type Space, type WorldMeta, type XY } from '../contracts';
 import { globe } from './globe';
-import { exaggerationAt, propScaleAt } from './scale';
+import { EXAGGERATION, propScaleAt } from './scale';
 
 const REBASE_AT = 256;  // miles from the origin before it moves, seen from high up
 const NEAREST = 1;      // and from a street, where 32-bit positions must tell inches apart
@@ -9,7 +9,7 @@ const NEAREST = 1;      // and from a street, where 32-bit positions must tell i
 
 export class MovingSpace implements Space {
   origin: XY = [0, 0];
-  exaggeration = 2;
+  readonly exaggeration = EXAGGERATION;
   propScale = 1;
   /** The origin without the jump of a lap at the seam, so shader patterns run on across it. */
   readonly patternOrigin = { x: 0, y: 0 };
@@ -45,7 +45,6 @@ export class MovingSpace implements Space {
   /** Called by the app once a frame, after flight has placed the camera. clear: miles above the ground. */
   follow(camera: Camera, clear = Infinity) {
     const c = camera.position;
-    this.exaggeration = globe ? 2 : exaggerationAt(c.y); // a globe shows at its edge how tall things are
     this.propScale = globe ? 1 : propScaleAt(c.y);
     if (Math.max(Math.abs(c.x), Math.abs(c.z)) < Math.min(REBASE_AT, Math.max(NEAREST, clear * 1000))) return;
     const dx = Math.round(c.x), dy = Math.round(-c.z);

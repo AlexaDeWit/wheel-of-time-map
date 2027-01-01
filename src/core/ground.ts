@@ -2,8 +2,7 @@
 // the island of Tar Valon. They report it here, so the camera stands on what is drawn.
 import type { Terrain, XY } from '../contracts';
 
-/** Feet above sea level of ground laid at a point, or null where there is none. Heights are drawn twice as tall
- *  near the ground (see scale.ts), so something t feet thick that is not exaggerated adds t / 2. */
+/** Feet above sea level of ground laid at a point, or null where there is none. */
 export type Laid = (p: XY) => number | null;
 const laid = new Set<Laid>();
 

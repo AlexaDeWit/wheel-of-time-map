@@ -40,7 +40,7 @@ function cardPicks({ things: all, rows }: Picked, camera: PerspectiveCamera): Sh
 async function start(places: Place[], tier: 'low' | 'high' = 'low') {
   const scene = new Scene(), camera = new PerspectiveCamera(55, 0.45, 0.001, 5000), material = () => new MeshBasicMaterial(), flight = { altitudeMiles: 0, pos: [0, 0] as XY };
   const refine: ((x0: number, y0: number, x1: number, y1: number) => void)[] = [], space = {
-    propScale: 1, exaggeration: 2, toScene: (p: XY, ft: number, out = new Vector3()) => out.set(p[0], (ft / MILE) * 2, -p[1]),
+    propScale: 1, exaggeration: 1, toScene: (p: XY, ft: number, out = new Vector3()) => out.set(p[0], ft / MILE, -p[1]),
   };
   const ctx = {
     scene, camera, space, flight, quality: { tier }, renderer: {

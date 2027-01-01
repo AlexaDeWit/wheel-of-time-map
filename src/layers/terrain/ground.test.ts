@@ -79,8 +79,8 @@ describe('elevFt()', () => {
     const eye: [number, number] = [45, -20], { terrainFt, shown } = load(eye, 0.05);
     for (const [from, to, px] of [[0, 3, 0.01], [3, 60, 6]] as const) for (const [dx, dy] of ring(from, to)) {
       const x = eye[0] + dx, y = eye[1] + dy, gap = Math.abs(terrainFt(x, y) - shown(x, y));
-      // Twice as tall as real, on a phone that shows 672 pixels a mile from a mile away.
-      expect((gap / 6000) * 2 * 672 / Math.hypot(dx, dy, 0.05), `${x}, ${y}`).toBeLessThan(px);
+      // On a phone that shows 672 pixels a mile from a mile away.
+      expect((gap / 6000) * 672 / Math.hypot(dx, dy, 0.05), `${x}, ${y}`).toBeLessThan(px);
     }
   }, 30_000);
 });
