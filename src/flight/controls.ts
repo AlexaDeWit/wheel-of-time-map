@@ -74,7 +74,7 @@ export class Controls {
     this.walk.onclick = () => { touched(); landOrRise(); };
     const help = this.button('Show the controls', '<span aria-hidden="true">?</span>');
     help.classList.add('flight-help');
-    help.onclick = () => { if (this.hint.isConnected && !this.hint.classList.contains('gone')) this.hint.remove(); else this.showHint(ui); };
+    help.onclick = () => { if (this.hint.isConnected && this.hint.className === 'flight-hint keys') this.hint.remove(); else this.showHint(ui, true); };
     column.append(help, compass, up, down, this.walk);
     this.speed.className = 'flight-speed gone';
     this.speed.setAttribute('role', 'status');
@@ -106,12 +106,14 @@ export class Controls {
     try { if (localStorage.getItem(this.seen)) return; } catch { /* storage is off: show it every time */ }
     this.showHint(ui);
   }
-  private showHint(ui: HTMLElement) {
+  /** One sentence to start with, so that the first view stays clear, or the list of every key. */
+  private showHint(ui: HTMLElement, all = false) {
     const { hint } = this;
     clearTimeout(this.hintTimer);
     this.hintTimer = 0;
-    hint.className = 'flight-hint';
+    hint.className = `flight-hint ${coarse() ? '' : all ? 'keys' : 'line'}`.trim();
     if (coarse()) hint.textContent = 'Drag with one finger to look around, and use the stick to fly. Two fingers slide the map, and a pinch zooms. The walking figure sets you down in the streets.';
+    else if (!all) hint.textContent = 'Hold the right mouse button to look around, and press W to fly there. The ? button lists every key.';
     else {
       const list = document.createElement('dl');
       for (const [keys, what] of KEYS) {
@@ -134,7 +136,7 @@ export class Controls {
   /** The first move shows that the hint has done its job. */
   dismissHint() {
     if (!this.hint.isConnected || this.hintTimer) return;
-    // A list of keys takes longer to read than one sentence, so it stays a while after the first move.
+    // With a mouse the first move is often an accident, and the keys take a while to read.
     this.hintTimer = window.setTimeout(() => {
       this.hint.classList.add('gone');
       this.hintTimer = window.setTimeout(() => this.hint.remove(), 1500);
