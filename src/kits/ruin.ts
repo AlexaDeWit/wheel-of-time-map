@@ -13,6 +13,8 @@ export const DECAYS: readonly Decay[] = ['empty', 'fallen', 'buried'];
 const MASS = new Set(['body', 'block', 'common:box']);
 /** What people take with them, or the weather takes. */
 const LOOSE = new Set(['bench', 'barrel', 'firewood', 'table', 'hitchrail', 'lamplight', 'cart', 'awning', 'banner', 'laundry', 'flag', 'jar']);
+/** Animals and fires: none of them outlasts the people. A kit names its animals beast-something. */
+const GONE = /^(beast-|embers$)/;
 /** Solid things on the ground, or arches, that outlast the walls round them. */
 const KEPT = new Set(['footing', 'steps', 'flight', 'span', 'quay', 'landing', 'pedestal', 'basin']);
 /** Where a piece of wall still stands, for what hung on it. */
@@ -60,6 +62,7 @@ export function ruin(kit: CultureKit, parts: readonly Placed[], state: Decay, se
 
   for (const p of parts) {
     const name = own(p), mass = (MASS.has(p.shape) || isTier(name)) && p.w > 6 && p.d > 6, floor = under(p), here = b.from(p.x, floor, p.z, p.turn);
+    if (GONE.test(name)) continue;
     if (state === 'empty') {
       if (roofs.has(p.shape) ? chance(0.16) : LOOSE.has(name) && chance(0.8)) continue; // holes in the roof, and the yard is bare
       out.push(dull(p, 0.86));

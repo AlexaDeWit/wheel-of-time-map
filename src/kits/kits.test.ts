@@ -138,6 +138,12 @@ it('lets a fortress on raised ground fall without leaving anything in the air', 
     for (const p of left.filter((q) => q.shape.endsWith('broken-wall') && q.up > 11)) expect(feet.some((f) => Math.hypot(f.x - p.x, f.z - p.z) < 12 && f.up + f.h > p.up - 1)).toBe(true);
   }
 });
+it('needs no houses, and leaves no animal or fire behind in a ruin', () => {
+  const kit = { ...allKits[0], houses: [], parts: { 'beast-horse': common.barrel, embers: common.barrel, cup: common.barrel } }, b = Raise.from(kit.id, kit.parts, common, 3);
+  expect(quartersOf(kit)).toEqual([]);
+  for (const part of Object.keys(kit.parts)) b.put(part, 'wood', 0, 0, 0);
+  expect(ruin(kit, b.parts, 'empty').map((p) => p.shape)).toEqual([`${kit.id}:cup`]);
+});
 it('has no long quotations', () => {
   for (const f of allKits.flatMap((k) => [...k.buildings, ...k.houses])) for (const s of f.says) expect(s.what.split(/\s+/).length).toBeLessThan(60);
 });
