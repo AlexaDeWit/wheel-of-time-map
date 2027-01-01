@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Place } from '../../contracts';
+import { type Part } from './plan';
 import { closeUp, floorOf } from './close';
 import { Walkable } from './spot';
 import { charts, laid, rim } from './charts';
@@ -135,11 +136,29 @@ describe('streets', () => {
   it.each([['baerlon', 'andoran', 'town'], ['caemlyn', 'andoran', 'city'], ['tear-city', 'tairen', 'city'], ['tar-valon', 'tar-valon', 'city']])('show %s with houses of a believable size', (id, culture, type) => {
     const { town, parts } = near({ id, culture, type: type as Place['type'], importance: 1 }, 600, id === 'tar-valon' ? 4000 : 600), walls = parts.filter((p) => p.shape === 'body' && p.h > 9);
     expect(walls.length).toBeGreaterThan(20);
-    expect(walls.every((p) => p.w < 90 && p.d <= 35 && p.h < 62)).toBe(true);
+    expect(walls.every((p) => p.w < 90 && p.d <= 44 && p.h < 62)).toBe(true);
     expect(parts.filter((p) => p.shape === 'floor' || p.shape === 'strip').every((p) => p.h < 2 && p.up === 0)).toBe(true);
     // A door for every house, and none of them buried in the next row.
     expect(parts.filter((p) => p.shape.startsWith('front')).length).toBeGreaterThan(walls.length * 0.5);
     expect(town.streets.length).toBeGreaterThan(4);
+  });
+  it('start out as just what is seen from afar', () => {
+    for (const [id, culture] of [['caemlyn', 'andoran'], ['bandar-eban', 'arad-domani'], ['tar-valon', 'tar-valon']]) {
+      const z0 = id === 'tar-valon' ? 4000 : 600, { town, parts } = near({ id, culture, type: 'city', importance: 1 }, 600, z0);
+      const mine = new Set(town.homes.filter((h) => h.x >= 600 && h.x < 1600 && h.z >= z0 && h.z < z0 + 1000).map((h) => h.seed)), far = town.parts.filter((p) => p.home && mine.has(p.seed!));
+      const sum = (list: Part[], then: boolean) => {
+        const out = new Map<string, number>();
+        for (const p of list) if (!p.seen && p.seed !== undefined) {
+          const q = then && p.far ? p.far : p, key = [p.shape, q.mat, q.h.toFixed(3), q.up.toFixed(3), q.shade.toFixed(4), p.d.toFixed(3), p.seed].join();
+          out.set(key, (out.get(key) ?? 0) + p.w);
+        }
+        return out;
+      };
+      const a = sum(far, false), b = sum(parts, true);
+      expect(mine.size).toBeGreaterThan(8);
+      expect([...b.keys()].sort()).toEqual([...a.keys()].sort());
+      for (const [k, w] of a) expect(b.get(k)).toBeCloseTo(w, 3);
+    }
   });
   it('have open places to stand, clear of every wall', () => {
     for (const [id, culture, type] of [['baerlon', 'andoran', 'town'], ['caemlyn', 'andoran', 'city'], ['tar-valon', 'tar-valon', 'city'], ['cairhien-city', 'cairhienin', 'city']]) {

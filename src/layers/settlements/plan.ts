@@ -9,6 +9,7 @@ import type { Place } from '../../contracts';
 import { charts, laid, rim, type Chart } from './charts';
 import { emondsField } from './emonds-field';
 import { absent, CROPS, cultureOf, GRASS, GROUND, kits, own, PAVING, WATER, type Kit, type Look, type Mark, type Mat } from './kits';
+export type { Mat };
 import { hashText, seeded, type Rng } from './random';
 import { tarValon } from './tar-valon';
 import type { Shape } from './shapes';
@@ -34,9 +35,17 @@ export interface Part {
   order: number;
   /** Part of a house in `homes`, which close.ts draws in full near by. */
   home?: boolean;
+  /** 0 to 1: which of a style's dyes it takes, and how soon it shows. Without one it comes from its place. */
+  seed?: number;
+  /** Close by only: how big it looks, in feet. It grows in as that comes to a few pixels. 0 is always there. */
+  seen?: number;
+  /** What it starts out as when the camera comes near, so that it takes the place of a far part unnoticed. */
+  far?: { h: number; up: number; mat: Mat; shade: number };
 }
 /** A stretch of houses under one roof from afar. Its front looks along +z before turning, at the street. */
-export interface Home { x: number; z: number; turn: number; w: number; d: number; h: number; storeys: number; kind: Kit['shape'][number]; body: Mat; roof: Mat; pitch: number; shade: number }
+export interface Home { x: number; z: number; turn: number; w: number; d: number; h: number; storeys: number; kind: Kit['shape'][number]; body: Mat; roof: Mat; pitch: number; shade: number;
+  /** How many houses stand side by side in it, how deep they are, and how high the roof is. Yards take the rest. */
+  count: number; deep: number; rise: number; seed: number; yard: number; /** Brightness of its roof. */ tone: number }
 export interface Setting {
   /** Directions of roads leaving town, in radians: 0 east, a quarter turn south. */
   roads: number[];
@@ -107,6 +116,7 @@ export class Builder {
   readonly homes: Home[] = [];
   /** Set while the parts being added belong to one of `homes`. */
   home = false;
+  seed: number | undefined;
   readonly ground: Ground;
   constructor(readonly rng: Rng, readonly set: Setting, reach: number) { this.ground = new Ground(reach, Math.max(7, reach / 520)); }
   /** The same builder on other ground. */
@@ -114,7 +124,7 @@ export class Builder {
   pick<T>(m: readonly T[]): T { return m[Math.min(m.length - 1, Math.floor(this.rng() * m.length))]; }
   between(a: number, b: number) { return a + (b - a) * this.rng(); }
   add(shape: Shape, mat: Mat, use: Use, x: number, z: number, turn: number, w: number, h: number, d: number, up = 0, shade = this.between(0.88, 1.1)) {
-    this.parts.push({ shape, mat, use, x, z, turn, w, h, d, up, shade, order: 0, ...(this.home && { home: true }) });
+    this.parts.push({ shape, mat, use, x, z, turn, w, h, d, up, shade, order: 0, ...(this.home && { home: true, seed: this.seed }) });
   }
 }
 
@@ -196,6 +206,11 @@ function off(x: number, z: number, [ax, az]: P2, [bx, bz]: P2): number {
 
 interface Decay { ruined: number }
 
+/** Roofs in a row just meet: a gable is drawn a little wider than it is told. */
+export const EAVES = 0.943;
+/** The least room behind a house for a yard, in feet. */
+export const YARD = 12;
+
 /** One house, front along `turn`. */
 export function house(b: Builder, kit: Kit, look: Look, x: number, z: number, turn: number, w: number, d: number, storeys: number, use = Use.House, decay?: Decay) {
   const kind = b.pick(kit.shape), h = storeys * STOREY * b.between(0.9, 1.12), body = b.pick(look.body), shade = b.between(0.84, 1.1);
@@ -203,18 +218,21 @@ export function house(b: Builder, kit: Kit, look: Look, x: number, z: number, tu
     b.add('block', body, use, x, z, turn + b.between(-0.03, 0.03), w * b.between(0.5, 1), h * b.between(0.15, 0.7), d * b.between(0.4, 1), 0, shade);
     return;
   }
-  const roof = kind === 'flat' || kind === 'stack' ? body : b.pick(look.roof), rise = kit.pitch * Math.min(w, d, 48) * 0.62;
-  b.home = use === Use.House;
-  if (b.home) b.homes.push({ x, z, turn, w, d, h, storeys, kind, body, roof, pitch: kit.pitch, shade });
-  if (b.home && d > 48) { // the row stands along the street, with its yards behind
-    const deep = Math.max(38, d * 0.58), v = (d - deep) / 2;
-    if (b.rng() < 0.75) b.add('strip', GRASS, use, x + (deep / 2) * Math.sin(turn), z - (deep / 2) * Math.cos(turn), turn, w * 0.97, THICK + 0.6, d - deep, 0, b.between(0.78, 1));
-    x -= v * Math.sin(turn); z += v * Math.cos(turn); d = deep;
+  const roof = kind === 'flat' || kind === 'stack' ? body : b.pick(look.roof), town = use === Use.House;
+  // Rows stand along the street with their yards behind. Each house in a row has the same roof line from afar.
+  const deep = town && d > 40 ? Math.min(44, Math.max(32, d * 0.5)) : d, yard = d - deep, count = Math.max(1, Math.round(w / (town && w > 52 ? b.between(25, 33) : 60))), rise = kit.pitch * Math.min(w, deep) * 0.66;
+  b.home = town;
+  b.seed = b.rng();
+  if (b.home) b.homes.push({ x, z, turn, w, d, h, storeys, kind, body, roof, pitch: kit.pitch, shade, count, deep, rise, seed: b.seed, yard: b.between(0.84, 1), tone: b.between(0.88, 1.1) });
+  if (town && yard > 0) {
+    if (yard >= YARD) b.add('strip', GRASS, use, x + (deep / 2) * Math.sin(turn), z - (deep / 2) * Math.cos(turn), turn, w, YARD_FT, yard, 0, b.homes.at(-1)!.yard);
+    x -= (yard / 2) * Math.sin(turn); z += (yard / 2) * Math.cos(turn); d = deep;
   }
   if (kind === 'flat') b.add('block', body, use, x, z, turn, w, h, d, 0, shade);
-  else if (kind === 'stack') b.add('stack', body, use, x, z, turn + (b.rng() < 0.5 ? Math.PI : 0), w, h, d, 0, shade);
-  else { b.add('body', body, use, x, z, turn, w, h, d, 0, shade); b.add(kind === 'gable' ? 'gable' : kind === 'cone' ? 'cone' : 'hip', roof, use, x, z, turn, w, rise, d, h); }
+  else if (kind === 'stack') for (let i = 0; i < count; i++) { const u = ((i + 0.5) / count - 0.5) * w; b.add('stack', body, use, x + u * Math.cos(turn), z + u * Math.sin(turn), turn, w / count, h, d, 0, shade); }
+  else { b.add('body', body, use, x, z, turn, w, h, d, 0, shade); b.add(kind === 'cone' ? 'cone' : kind === 'hip' && (count === 1 || !town) ? 'hip' : 'gable', roof, use, x, z, turn, town ? w * EAVES : w, rise, d, h, town ? b.homes.at(-1)!.tone : undefined); }
   b.home = false;
+  b.seed = undefined;
 }
 
 function towerAt(b: Builder, kind: 'tower' | 'square', mat: Mat, cap: Mat | undefined, use: Use, x: number, z: number, turn: number, w: number, h: number, capH = w * 0.9) {
@@ -345,7 +363,9 @@ function addMark(b: Builder, mark: Mark, kit: Kit, R: number, heart: number, slo
 }
 
 /** How thick a town's floor is. It grows with the town as the camera climbs, and near the ground nobody trips over it. */
-const THICK = 2;
+export const THICK = 2;
+/** Height of a yard from afar, when it lies on the floor. */
+const YARD_FT = THICK + 0.6;
 /** Side of a town's districts, which index.ts draws each in its own detail. Floor tiles fit them exactly. */
 export const districtFt = (R: number) => Math.min(1100, Math.max(800, R / 9));
 /** Trodden ground under the streets, or grass in a village, in rings of alternating tone. From far off it holds the houses together

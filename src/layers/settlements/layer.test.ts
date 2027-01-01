@@ -5,7 +5,8 @@ import type { Ctx, Place, XY } from '../../contracts';
 import { isBlocked, standingSpot } from './footprint';
 import { Instances } from '../../core/shader';
 import settlements from './index';
-import { Pool } from './pool';
+import { Use } from './plan';
+import { Pool, ROW, uSeen } from './pool';
 
 const MILE = 6000;
 const place = (id: string, pos: XY, culture: string, type = 'city'): Place => ({
@@ -44,13 +45,23 @@ async function start(places: Place[], tier: 'low' | 'high' = 'low') {
       const rows = (flush.mock.contexts[0] as Pool).data;
       flush.mockRestore();
       for (const m of meshes()) {
-        const town = m.extra.aTown;
-        for (let i = 0; i < m.geometry.instanceCount; i++) out.set(town[i * 2], rows[town[i * 2] * 8 + 4]);
+        for (let i = 0; i < m.geometry.instanceCount; i++) { const row = Math.floor(m.extra.aLod[i * 4 + 3] / 8); out.set(row, rows[row * ROW + 4]); }
       }
       return [...out.values()];
     },
     /** What a style can tell one part from another by: its shape and its place in its town. */
-    marks: () => new Set(meshes().flatMap((m) => Array.from({ length: m.geometry.instanceCount }, (_, i) => `${m.geometry.getAttribute('position').count},${m.matrices.slice(i * 16, i * 16 + 15).join()},${m.extra.aTint[i * 3]}`))),
+    marks: () => new Set(meshes().flatMap((m) => Array.from({ length: m.geometry.instanceCount }, (_, i) => `${m.geometry.getAttribute('position').count},${m.matrices.slice(i * 16, i * 16 + 15).join()},${m.extra.aTint[i * 4]},${(m.extra.aLod[i * 4 + 3] % 1).toFixed(3)}`))),
+    /** What grows in by its size: where each stands from the camera, and the feet at which it can begin to show. */
+    details: () => {
+      const out = new Map<string, number>();
+      for (const m of meshes()) for (let i = 0; i < m.geometry.instanceCount; i++) {
+        const big = Math.abs(m.extra.aLod[i * 4]), use = Math.floor(m.extra.aLod[i * 4 + 3]) % 8, [x, z] = [m.matrices[i * 16 + 12], m.matrices[i * 16 + 14]];
+        if (big < 1 || (use !== Use.Wall && use !== Use.Ground)) continue;
+        const far = Math.hypot(x - flight.pos[0], -z - flight.pos[1], flight.altitudeMiles) * MILE;
+        out.set(`${m.geometry.getAttribute('position').count},${x},${z},${m.matrices[i * 16 + 13]}`, far / (big * uSeen.value));
+      }
+      return out;
+    },
     sent: () => meshes().reduce((n, m) => n + (m.geometry.getAttribute('aM0') as InterleavedBufferAttribute).data.version, 0),
   };
 }
@@ -88,6 +99,22 @@ describe('the settlements layer', () => {
     const after = a.marks(), kept = [...after].filter((m) => before.has(m)).length;
     expect(kept / after.size).toBeGreaterThan(0.85);
   });
+  it('brings details in and lets them go only where they are too small to see', async () => {
+    const a = await start([CAEMLYN]);
+    const seen = new Map<string, number>();
+    a.look([0.2, -1.1], 200, 0, -0.25); a.run(500);
+    for (const [k, v] of a.details()) seen.set(k, v);
+    expect(seen.size).toBeGreaterThan(1500);
+    let came = 0;
+    for (let i = 1; i < 90; i++) {
+      a.look([0.2, -1.1 + i * 0.006], 200, 0, -0.25); a.run(2); // 300 feet a second
+      const now = a.details();
+      for (const [k, v] of now) if (!seen.has(k)) { came++; expect(v).toBeGreaterThan(0.97); }
+      seen.clear();
+      for (const [k, v] of now) seen.set(k, v);
+    }
+    expect(came).toBeGreaterThan(1000);
+  });
   it('sends nothing new while the view stays as it is, and little from high up', async () => {
     const a = await start([CAEMLYN, TEAR]);
     a.look([0, -300], 300 * MILE, 0, -1.2); a.run(600);
@@ -99,7 +126,7 @@ describe('the settlements layer', () => {
     const a = await start([CAEMLYN, TEAR, place('chachin', [-300, 300], 'kandori'), place('illian-city', [-300, -600], 'illianer')]);
     for (const [x, y] of [[0, -0.9], [300, -600.9], [-300, 299.3], [-300, -600.8]]) for (const feet of [40, 900, 5000]) {
       a.look([x, y], feet, 0, feet > 500 ? -0.5 : -0.1); a.run(500);
-      expect(a.triangles()).toBeLessThan(110_000);
+      expect(a.triangles()).toBeLessThan(200_000);
       expect(a.calls()).toBeLessThan(36);
     }
   });

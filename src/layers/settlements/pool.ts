@@ -1,10 +1,12 @@
 // Every town on screen shares one instanced mesh per part and material, so the number of draw calls
 // depends on how many kinds of part are in view and not on how many towns.
 import { Color, DataTexture, FloatType, NearestFilter, RGBAFormat, type BufferGeometry, type Material, type Scene } from 'three/webgpu';
-import { attribute, float, int, ivec2, min, mix, select, textureLoad, vec3 } from 'three/tsl';
+import { abs, attribute, clamp, float, floor, fract, int, ivec2, length, min, mix, mod, renderGroup, select, textureLoad, uniform, vec3 } from 'three/tsl';
 import type { Biome, Ctx, Placing, Role, StylePack } from '../../contracts';
-import { instance, Instances, sceneUniforms, seedOf, turned, warm, type V4 } from '../../core/shader';
-import { Use, USES, type Part } from './plan';
+import { instance, Instances, sceneUniforms, seedOf, turned, warm, type F, type V3, type V4 } from '../../core/shader';
+import { SEEN as OWN } from './close';
+import { Use, USES, type Mat, type Part } from './plan';
+import { hashText } from './random';
 import { shape, type Shape } from './shapes';
 
 const FT = 1 / 6000;
@@ -13,24 +15,59 @@ export const STOPS = [1, 3, 10, 40] as const;
 /** Stored in place of a height where the ground is water. */
 export const WET = -9;
 
+// ---------- How parts grow ----------
+// Nothing in a town may switch on or off where people can see it, so every part grows by itself, by its own
+// distance from the eye. What a part is stays fixed once it is placed. What changes is in the table of rows and
+// in `uSeen`. choose() in index.ts leaves out parts that come to nothing here, and must use the same numbers.
+/** Feet from the eye at which something one foot big begins to show. */
+export const uSeen = uniform(300).setGroup(renderGroup);
+/** Parts of the same size start within this share of that distance, each at its own. */
+const SPREAD = 0.2;
+/** The last part of a town's share that is still growing. */
+export const EASE = 0.3;
+const ease = (v: F): F => { const t = clamp(v, 0, 1).toVar(); return t.mul(t).mul(float(3).sub(t.mul(2))); };
+/** How far something has grown, 0 to 1: nothing where it begins to show, and all of it at half that distance. */
+export const grown = (big: F, feet: F, seed: F): F => {
+  const from = big.mul(uSeen).mul(float(1).sub(seed.mul(SPREAD)));
+  return ease(from.sub(feet).div(from.mul(0.5)));
+};
+/** The same for one of a town's far parts, which shows while its order is within the share its district draws. */
+const within = (order: F, share: F): F => ease(share.mul(1 + EASE).sub(order).div(share.mul(EASE)));
+
 /** Puts a part on the ground. Like seated() in core/shader.ts, but a town grows as one thing round its centre
- *  when the camera climbs. `towns` holds two texels a town: centre from the camera (x, z), town scale, camera
- *  height; then house swell, mark swell, growth. */
-const placing = (towns: DataTexture): Placing => (p) => {
-  const town = attribute<'vec2'>('aTown', 'vec2'), elev = attribute<'vec4'>('aElev', 'vec4'), { uExaggeration } = sceneUniforms, { axes, at } = instance();
-  const texel = (x: number): V4 => textureLoad(towns, ivec2(int(x), int(town.x.add(0.5)))) as unknown as V4, t0 = texel(0), t1 = texel(1), ts = t0.z;
+ *  when the camera climbs. `towns` holds three texels a row: centre from the camera (x, z), town scale, camera
+ *  height; then house swell, mark swell, growth, how far its near parts have come in; then the shares of its houses and fields.
+ *  A part's own numbers, aLod: order if it is a far house or field, else the size it is seen at, below 0 for
+ *  panes; height from afar over its own; base from afar in miles; row, use and seed packed into one. */
+const placing = (towns: DataTexture): Placing => (p0) => {
+  const lod = attribute<'vec4'>('aLod', 'vec4'), elev = attribute<'vec4'>('aElev', 'vec4'), paint = attribute<'vec4'>('aTint', 'vec4'), band = attribute<'float'>('aBand', 'float');
+  const { uExaggeration } = sceneUniforms, { axes, at } = instance();
+  const code = floor(lod.w).toVar(), seed = fract(lod.w), row = floor(code.div(8)), use = code.sub(row.mul(8)).toVar();
+  const texel = (x: number): V4 => (textureLoad(towns, ivec2(int(x), int(row.add(0.5)))) as unknown as V4).toVar(), t0 = texel(0), t1 = texel(1), t2 = texel(2), ts = t0.z;
   const pair = select(ts.lessThan(3), elev.xy, select(ts.lessThan(10), elev.yz, elev.zw));
   const part = select(ts.lessThan(3), ts.sub(1).div(2), select(ts.lessThan(10), ts.sub(3).div(7), min(1, ts.sub(10).div(30))));
   // Water at one end: the part shrinks away towards it and keeps the height of the dry end.
   const wet0 = pair.x.lessThan(-5), wet1 = pair.y.lessThan(-5);
   const dry = select(wet0, select(wet1, 0, part), select(wet1, float(1).sub(part), 1));
   const ground = mix(select(wet0, pair.y, pair.x), select(wet1, pair.x, pair.y), part);
-  const swell = select(town.y.lessThan(0.5), t1.y, select(town.y.lessThan(1.5), t1.x, 1));
-  const flat = turned(axes, vec3(p.x, 0, p.z)).mul(vec3(1, uExaggeration, 1)), up = p.y.mul(axes[1].y).add(at.y).mul(t1.z);
+  const root = vec3(t0.x.add(at.x.mul(ts)), ground.mul(uExaggeration).sub(t0.w), t0.y.add(at.z.mul(ts))).toVar();
+
+  const feet = length(root).div(ts.mul(FT)).toVar();
+  const own = grown(float(OWN), feet, seed).mul(t1.w).toVar(); // how far a near part is from standing in for a far one
+  const shows = select(lod.x.equal(0), 1, grown(abs(lod.x), feet, seedOf(at)).mul(t1.w));
+  const size = select(use.equal(Use.House), within(lod.x, t2.x), select(use.equal(Use.Field), within(lod.x, t2.y), shows)).toVar();
+  // Doors and windows grow each round its own middle, which shapes.ts packs into the brightness.
+  const pane = lod.x.lessThan(0).and(use.equal(Use.Wall)), packed = band.sub(2), middle = vec3(floor(packed).add(0.5).div(64).sub(0.5), fract(packed), p0.z);
+  const p = select(pane, mix(middle, p0, size), p0.mul(size)) as unknown as V3;
+
+  const swell = select(use.lessThan(0.5), t1.y, select(use.lessThan(1.5), t1.x, 1));
+  const flat = turned(axes, vec3(p.x, 0, p.z)).mul(vec3(1, uExaggeration, 1));
+  const up = p.y.mul(axes[1].y).mul(mix(lod.y, 1, own)).add(mix(lod.z, at.y, own)).mul(t1.z);
   const local = flat.add(vec3(0, up, 0)).mul(swell).mul(ts).mul(dry);
+  const unpack = vec3(mod(paint.w, 256), mod(floor(paint.w.div(256)), 256), floor(paint.w.div(65536))).div(127);
   return {
-    fromEye: local.add(vec3(t0.x.add(at.x.mul(ts)), ground.mul(uExaggeration).sub(t0.w), t0.y.add(at.z.mul(ts)))),
-    axes, seed: seedOf(at), tint: attribute<'vec3'>('aTint', 'vec3').mul(attribute<'float'>('aBand', 'float')),
+    fromEye: root.add(local), axes, seed,
+    tint: mix(unpack.mul(unpack), paint.xyz, own).mul(select(pane, 1, band)),
   };
 };
 
@@ -41,7 +78,7 @@ export interface Batch {
   /** Never the same for two batches. */
   id: number;
   n: number;
-  matrix: Float32Array; elev: Float32Array; tint: Float32Array; order: Float32Array;
+  matrix: Float32Array; elev: Float32Array; tint: Float32Array; lod: Float32Array; order: Float32Array;
   /** First index after each use. */
   ends: number[];
   part: Part[];
@@ -52,11 +89,17 @@ const dye = new Color();
 /** Colours each part: its own brightness, times its dye if it has one. */
 export function colour(list: Batch[], style: StylePack) {
   const dyes = new Map<string, Color>();
+  const of = (mat: Mat, shade: number) => {
+    const bar = mat.indexOf('|');
+    let c = dyes.get(mat);
+    if (!c) dyes.set(mat, (c = bar < 0 ? new Color(1, 1, 1) : new Color(style.biomeColor[Number(mat.slice(bar + 1)) as Biome])));
+    return dye.copy(c).multiplyScalar(shade);
+  };
+  /** Three square roots in one number, each in steps of 1/127. */
+  const pack = (c: Color) => [c.b, c.g, c.r].reduce((n, v) => n * 256 + Math.min(255, Math.round(Math.sqrt(Math.max(0, v)) * 127)), 0);
   for (const b of list) b.part.forEach((p, i) => {
-    const bar = p.mat.indexOf('|');
-    let c = dyes.get(p.mat);
-    if (!c) dyes.set(p.mat, (c = bar < 0 ? new Color(1, 1, 1) : new Color(style.biomeColor[Number(p.mat.slice(bar + 1)) as Biome])));
-    dye.copy(c).multiplyScalar(p.shade).toArray(b.tint, i * 3);
+    b.tint[i * 4 + 3] = pack(p.far ? of(p.far.mat, p.far.shade) : of(p.mat, p.shade));
+    of(p.mat, p.shade).toArray(b.tint, i * 4);
   });
 }
 export function batches(parts: Part[]): Batch[] {
@@ -66,9 +109,11 @@ export function batches(parts: Part[]): Batch[] {
     if (list) list.push(p); else by.set(key, [p]);
   }
   return [...by].map(([key, part]) => {
+    // Near parts come in by size, so what is seen from furthest off goes first.
+    for (const p of part) if (p.seen) p.order = 1 / p.seen;
     part.sort((a, b) => a.use - b.use || a.order - b.order);
     const n = part.length, out: Batch = {
-      key, id: ++made, n, part, matrix: new Float32Array(n * 16), elev: new Float32Array(n * 4), tint: new Float32Array(n * 3), order: new Float32Array(n), ends: new Array<number>(USES).fill(0),
+      key, id: ++made, n, part, matrix: new Float32Array(n * 16), elev: new Float32Array(n * 4), tint: new Float32Array(n * 4), lod: new Float32Array(n * 4), order: new Float32Array(n), ends: new Array<number>(USES).fill(0),
     };
     part.forEach((p, i) => {
       const c = Math.cos(p.turn), s = Math.sin(p.turn), m = out.matrix, o = i * 16;
@@ -77,6 +122,9 @@ export function batches(parts: Part[]): Batch[] {
       m[o + 8] = -s * p.d * FT; m[o + 10] = c * p.d * FT;
       m[o + 12] = p.x * FT; m[o + 13] = p.up * FT; m[o + 14] = p.z * FT; m[o + 15] = 1;
       out.order[i] = p.order;
+      const l = out.lod, q = i * 4, seed = p.seed ?? hashText(`${p.x.toFixed(1)},${p.z.toFixed(1)}`) / 4294967296;
+      l[q] = p.use === Use.House || p.use === Use.Field ? p.order : p.shape.startsWith('front') ? -(p.seen ?? 0) : p.seen ?? 0;
+      l[q + 1] = p.far ? p.far.h / p.h : 1; l[q + 2] = (p.far ? p.far.up : p.up) * FT; l[q + 3] = p.use + Math.min(0.998, Math.max(0.002, seed)); // the row joins it when it is drawn
       for (let u: number = p.use; u < USES; u++) out.ends[u] = i + 1;
     });
     return out;
@@ -96,7 +144,9 @@ export function upTo(b: Batch, use: Use, share: number): number {
   return lo - start;
 }
 
-const EXTRA = { aElev: 4, aTown: 2, aTint: 3 };
+/** Numbers in a row of the towns' table. */
+export const ROW = 12;
+const EXTRA = { aElev: 4, aLod: 4, aTint: 4 };
 class Bin {
   private count = 0;
   private mesh: Instances | null = null;
@@ -109,13 +159,14 @@ class Bin {
     this.mesh.matrixAutoUpdate = false;
     this.scene.add(this.mesh);
   }
-  copy(b: Batch, from: number, n: number, slot: number, use: Use) {
+  copy(b: Batch, from: number, n: number, slot: number) {
     if (!n) return;
-    const at = this.count, { matrices, extra } = this.mesh!, t = extra.aTown;
+    const at = this.count, { matrices, extra } = this.mesh!, l = extra.aLod;
     matrices.set(b.matrix.subarray(from * 16, (from + n) * 16), at * 16);
-    extra.aTint.set(b.tint.subarray(from * 3, (from + n) * 3), at * 3);
+    extra.aTint.set(b.tint.subarray(from * 4, (from + n) * 4), at * 4);
+    l.set(b.lod.subarray(from * 4, (from + n) * 4), at * 4);
     extra.aElev.set(b.elev.subarray(from * 4, (from + n) * 4), at * 4);
-    for (let i = 0; i < n; i++) { t[(at + i) * 2] = slot; t[(at + i) * 2 + 1] = use; }
+    for (let i = at; i < at + n; i++) l[i * 4 + 3] += slot * 8;
     this.count += n;
   }
   end() { this.mesh?.show(this.count); }
@@ -131,8 +182,8 @@ export class Pool {
   readonly data: Float32Array;
   private readonly texture: DataTexture;
   constructor(private readonly ctx: Pick<Ctx, 'renderer' | 'camera' | 'scene'>, private style: StylePack, towns: number) {
-    this.data = new Float32Array(Math.max(1, towns) * 8);
-    this.texture = new DataTexture(this.data, 2, Math.max(1, towns), RGBAFormat, FloatType);
+    this.data = new Float32Array(Math.max(1, towns) * ROW);
+    this.texture = new DataTexture(this.data, ROW / 4, Math.max(1, towns), RGBAFormat, FloatType);
     this.texture.minFilter = this.texture.magFilter = NearestFilter;
   }
   private material(mat: string): Material {
@@ -152,7 +203,7 @@ export class Pool {
   prepare(list: Batch[]) { for (const b of list) this.material(b.key.split('/')[1]); }
   /** Copies the chosen parts of the chosen towns to the GPU. */
   fill(shows: { batches: Batch[]; show: Show }[]) {
-    type Run = [b: Batch, from: number, n: number, slot: number, use: Use];
+    type Run = [b: Batch, from: number, n: number, slot: number];
     const runs = new Map<string, { n: number; list: Run[] }>();
     for (const { batches: list, show } of shows) for (const b of list) {
       for (let use: Use = 0; use < USES; use++) {
@@ -161,7 +212,7 @@ export class Pool {
         let r = runs.get(b.key);
         if (!r) runs.set(b.key, (r = { n: 0, list: [] }));
         r.n += n;
-        r.list.push([b, use === 0 ? 0 : b.ends[use - 1], n, show.slot, use]);
+        r.list.push([b, use === 0 ? 0 : b.ends[use - 1], n, show.slot]);
       }
     }
     for (const [key, r] of runs) {
