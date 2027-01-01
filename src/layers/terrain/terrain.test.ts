@@ -6,11 +6,11 @@ import { MovingSpace } from '../../core/space';
 import { decodeTile, parseTileKey, tileKey, tilePath, tileSize, TILE_STRIDE as N, type TileData, type TileId } from '../../core/tiles';
 import { pack, unpack } from './keep';
 import { growTile, prepare, toHalf, type Prepared } from './prepare';
-import type { Relief } from './relief';
+import { ReliefMap, reliefAt, type Relief } from './relief';
 import { TileTree, type Node, type View } from './tree';
 
 const root = 'public/test-world/';
-const { meta } = JSON.parse(readFileSync(`${root}world.json`, 'utf8')) as World;
+const world = JSON.parse(readFileSync(`${root}world.json`, 'utf8')) as World, { meta } = world;
 const png = (id: TileId) => new Uint8Array(readFileSync(root + tilePath(id, meta.tiles[tileKey(id)])));
 const LAST = N - 2; // the sample on the east or south edge
 
@@ -43,12 +43,21 @@ describe('grown tiles', () => {
       const h = [...d.heightFt].sort((a, b) => a - b); // without the rarest tenth
       return h[Math.floor(h.length * 0.95)] - h[Math.floor(h.length * 0.05)];
     };
-    const flat = range(30, 25), farms = range(0, 300), hills = range(300, 500), town = range(300, 500, [{ x: 2, y: 2, r: 4 }]);
+    const flat = range(30, 25), farms = range(0, 300), hills = range(300, 500), town = range(300, 500, [{ x: 2, y: 2, r: 4, out: 12 }]);
     expect(flat).toBeLessThan(40);
     expect(farms).toBeGreaterThan(50); // even where the baked ground is level
     expect(hills).toBeGreaterThan(200);
     expect(hills).toBeLessThan(1.3 * 500);
     expect(town).toBeLessThan(hills / 2);
+  });
+  it('keep hills low across a great city, where the bake says it stands', () => {
+    const data = btoa(String.fromCharCode(...new Uint8Array(500 * 10).fill(100))), place = { ...world.places[0], id: 'great', type: 'city', pos: [0, 0] as [number, number] };
+    const map = new ReliefMap({ ...world, places: [place], meta: { ...meta, relief: { cell: (meta.xMax - meta.xMin) / 500, cols: 500, unitFt: 4, data, cities: { great: [3, 0, 5] } } } });
+    const at = (x: number) => reliefAt(map.near({ z: 9, tx: Math.floor(x / 16), ty: 0 }), x, 0);
+    expect(at(7.9)).toBeCloseTo(80);
+    expect(at(-1.9)).toBeCloseTo(80);
+    expect(at(9.6)).toBeCloseTo(400);
+    expect(at(8.75)).toBeGreaterThan(100);
   });
   it('keep a lake level', () => {
     const lakeHeights = (d: TileData) => new Set([...d.heightFt].filter((_, i) => d.biome[i] === Biome.Lake));

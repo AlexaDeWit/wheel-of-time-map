@@ -44,6 +44,7 @@ def load_world(root):
     for key in ("places", "lines", "regions"):
         w[key] = read(skeleton / f"{key}.json", [])
     w["features"] += read(skeleton / "geometry.json", {})["features"]
+    w["cities"] = read(root / "cities.json", {})
     # Names and sources of rivers, which geometry.json leaves to the research records.
     w["records"] = {f["id"]: f for f in read(skeleton / "merged.json", {"features": []})["features"]}
     for folder in sorted(p.parent for p in (root / "areas").glob("*/area.json")):
@@ -69,9 +70,9 @@ def load_world(root):
 
 def build_field(w):
     eq = w["meta"].get("equatorY", -3040)
-    base = Field(w["features"], w["places"], eq)
+    base = Field(w["features"], w["places"], eq, w["cities"])
     at = {p["id"]: p["pos"] for p in w["places"]}
-    spots = [(*at[s["placeId"]], s["radiusMiles"], Field(w["features"] + extra, w["places"], eq)) for s, extra in w["spots"]]
+    spots = [(*at[s["placeId"]], s["radiusMiles"], Field(w["features"] + extra, w["places"], eq, w["cities"])) for s, extra in w["spots"]]
     return base, Layered(base, spots)
 
 
@@ -226,7 +227,8 @@ def world_json(w, base, world, meta, tiles):
     gx, gy = np.meshgrid(np.arange(round(LAP / cell)) * cell + X_MIN, np.arange(meta["yMin"], meta["yMax"] + cell, cell))
     px, py = gx.ravel(), gy.ravel().astype(float)
     hilly = base._relief(px, py, 8.0, base.ground_weights(px, py, 8.0))[0] / unit
-    meta["relief"] = {"cell": cell, "cols": gx.shape[1], "unitFt": unit, "data": base64.b64encode(hilly.round().clip(0, 255).astype(np.uint8).tobytes()).decode()}
+    meta["relief"] = {"cell": cell, "cols": gx.shape[1], "unitFt": unit, "data": base64.b64encode(hilly.round().clip(0, 255).astype(np.uint8).tobytes()).decode(),
+                      "cities": {i: [round(x, 3), round(y, 3), round(r, 3)] for i, (x, y, r, _) in base.cities.items()}}
     meta = {**meta, "tiles": dict(sorted(tiles.items())), "areas": w["areas"], "spots": [s for s, _ in w["spots"]]}
     return {"meta": meta, "places": places, "lines": lines, "regions": regions}
 
