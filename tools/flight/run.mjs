@@ -134,7 +134,7 @@ async function fly({ name, tier, budget, ...screen }) {
       return { ...stats, colours, stuck, passed };
     }, [calm, most]);
     // The real world is heavy for a machine that draws in software: with few frames in that time, though nothing
-    // was drawn in them, the map may be fine. The small test world has no such excuse, so check.yml stops anything that never gets ready.
+    // was drawn in them, the map may be fine. The small test world has no such excuse, so check.yml and the checks in publish.yml stop anything that never gets ready.
     if (stats.stuck && stats.passed < 600 && (args.published || args.url)) console.log(`${name} ${label}: ${stats.stuck} things not ready after 120 s and only ${stats.passed} frames, so its picture may be unfinished`);
     else if (stats.stuck) problems.push(`${label}: ${stats.stuck} things still not ready after 120 s`);
     if (stats.colours < 8) problems.push(`${label}: the picture is blank`);

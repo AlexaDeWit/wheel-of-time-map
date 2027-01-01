@@ -23,6 +23,7 @@
     "drift": "node tools/popping/drift.mjs",
     "steady": "node tools/steady/run.mjs",
     "release": "node tools/release/build.mjs",
+    "check:changed": "node tools/check/changed.mjs",
     "check": "npm run typecheck && npm test && npm run check:tools && npm run build && npm run flight"
   },
   "dependencies": {
