@@ -413,6 +413,7 @@
     {"id": "tar-valon-gate", "value": 8, "unique": 1},
     {"id": "towers-of-midnight", "value": 8, "unique": 2},
     {"id": "watchers-towers", "value": 8, "unique": 2},
+    {"id": "winespring-foundation", "value": 8, "unique": 1},
     {"id": "bandar-eban-palace", "value": 6, "unique": 1},
     {"id": "black-tower-farm", "value": 6, "unique": 1},
     {"id": "black-tower-gate-finished", "value": 6, "unique": 1},

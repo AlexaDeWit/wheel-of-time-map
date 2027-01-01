@@ -1,6 +1,7 @@
 // The Two Rivers' own parts. From the books: frame houses under high-peaked thatch, doors and shutters well hung,
 // sash windows, river rock and red tile at the inn, and tall tight-walled curing sheds.
 // How thatch, tile and timber are put together follows common old practice. The rest is ours.
+import { foundationParts } from './foundation';
 import type { Forms } from '../format';
 import { chance, type Model, type V } from '../model';
 import { laterParts } from './later-parts';
@@ -80,7 +81,7 @@ const tiles = (m: Model, end: boolean) => {
 const plank = (i: number) => 0.9 + 0.2 * chance(i, 2);
 
 export const parts: Forms = {
-  ...villageParts, ...laterParts,
+  ...villageParts, ...laterParts, ...foundationParts,
   ...ferryParts,
   thatch: { size: [TW, TH, TD], stretch: [1.7, 2.2, 2.3], fine: (m) => thatch(m, false), plain: (m) => soffit(slopes(m, TW, TH, TD), TW, TD) },
   'thatch-end': { size: [TW, TH, TD], stretch: [1.7, 2.2, 2.3], fine: (m) => thatch(m, true), plain: (m) => soffit(slopes(m, TW, TH, TD), TW, TD) },
