@@ -8,6 +8,7 @@
 |---|---|
 | `npm run dev` | Opens the map. Builds the test world first if needed |
 | `npm test` | Unit tests |
+| `npm run bake` | Builds the real world from `world/` into `public/world`, in about 5 minutes on 4 cores. Needs `pip install -r tools/requirements.txt`. See `WORLD.md` |
 | `npm run flight` | Flies a route over `dist/` on a phone and a desktop screen. Screenshots go to `out/flight`. Run `npm run build` first |
 | `npm run smoothness` | Flies fixed routes and reports hitches. See [SMOOTHNESS.md](SMOOTHNESS.md) |
 | `npm run check` | All of it, as CI does. Tool tests need `pip install -r tools/requirements.txt` |

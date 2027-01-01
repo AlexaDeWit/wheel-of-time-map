@@ -15,6 +15,7 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test": "npm run testworld && vitest run",
+    "bake": "python3 tools/bake/bake.py",
     "check:tools": "python3 tools/check/run.py",
     "flight": "node tools/flight/run.mjs",
     "smoothness": "node tools/smoothness/run.mjs",
