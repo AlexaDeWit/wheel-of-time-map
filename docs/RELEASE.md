@@ -2,7 +2,7 @@
 
 The map is at https://alexadewit.github.io/wheel-of-time-map/. The site and the repository are both public. Only what `npm run release` stages may be uploaded to the site.
 
-`.github/workflows/publish.yml` runs every night and on demand. It takes the newest commit on `main`, runs every check on it and publishes it, and does nothing if that commit is live already. If a check fails, the live map stays as it was until `main` is mended. It tags `release-N` last, after flying over the live map, so a tag means that release was seen working. A red run may have changed the live map: look at which step failed.
+`.github/workflows/publish.yml` runs every night and on demand. It takes the newest commit on `main`, runs every check on it and publishes it, and does nothing if that commit is live already. If a check fails, the live map stays as it was until `main` is mended. That should be rare: every pull request goes through all of this but the last step before it is merged (`check.yml`), and so does `main` after it. It tags `release-N` last, after flying over the live map, so a tag means that release was seen working. A red run may have changed the live map: look at which step failed.
 
 **"What's new" notes.** Every change that a visitor can see brings a small file in `news/`: see its README. Publishing adds them to `world.json`. Areas and spots can carry notes too, in `improved`, where `release` can be any number: publishing gives each note the release it first appears in, by comparing with the live map. Changing a note's text makes it new again.
 
