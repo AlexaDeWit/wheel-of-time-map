@@ -1,7 +1,7 @@
 // The camera and how it moves. Knows nothing about fingers or keys, so it can be tested alone.
 import { FEET_PER_MILE, type WorldMeta, type XY } from '../contracts';
 import type { Dir, Globe } from '../core/globe';
-import { exaggerationAt } from '../core/scale';
+import { EXAGGERATION } from '../core/scale';
 import { clamp, comfortPitch, ease, RAD, ray, reach, smooth, zoomPath, type Lens } from './view';
 
 /** Closest approach to the ground in miles: 9 feet, the eye of someone on a horse. */
@@ -63,11 +63,10 @@ export class Rig {
 
   private get ceiling() { return this.globe ? ORBIT : CEILING; }
   private comfort(clear: number) { return comfortPitch(clear, this.globe !== null); }
-  private stretch(y: number) { return this.globe ? 2 : exaggerationAt(y); } // as in core/space.ts
-  private shown(elevFt: number, y = this.y) { return (elevFt / FEET_PER_MILE) * this.stretch(y); }
+  private shown(elevFt: number) { return (elevFt / FEET_PER_MILE) * EXAGGERATION; }
   private groundFt(p: XY) { return Math.max(0, this.elevFt(p)); }
-  /** Scene height of the ground at a point, for a camera near it. */
-  groundAt(p: XY) { return this.shown(this.groundFt(p), 1); }
+  /** Scene height of the ground at a point. */
+  groundAt(p: XY) { return this.shown(this.groundFt(p)); }
   /** Height above the ground right below. */
   get clear() { return Math.max(MIN_CLEAR, this.y - this.shown(this.groundFt(this.pos))); }
   get travelling() { return this.trip !== null; }
@@ -101,12 +100,8 @@ export class Rig {
     const depth = Math.max(MIN_CLEAR / 2, this.y - this.shown(elevFt));
     return this.globe!.hit(this.pos, this.y, d, this.y - depth, -d.up > 0.18 ? Infinity : depth * reach(d.up)).n;
   }
-  /** The camera height that is `clear` above `elevFt`, allowing for exaggeration changing on the way. */
-  private above(elevFt: number, clear: number) {
-    let y = this.y;
-    for (let i = 0; i < 6; i++) y = this.shown(elevFt, y) + clear;
-    return Math.min(this.ceiling, y);
-  }
+  /** The camera height that is `clear` above `elevFt`. */
+  private above(elevFt: number, clear: number) { return Math.min(this.ceiling, this.shown(elevFt) + clear); }
   /** With a `dt` it rises in a few frames, so that finer ground coming in underfoot gives no jolt. */
   private stayAboveGround(dt = Infinity) {
     const ft = this.groundFt(this.pos);
@@ -148,7 +143,7 @@ export class Rig {
       let ft = under, p = this.pos;
       for (let i = 0; i < 4; i++) {
         p = this.globe.find(this.meet(d, ft), this.pos);
-        ft += (Math.min(this.groundFt(p), ((this.y - clear * 0.2) * FEET_PER_MILE) / this.stretch(this.y)) - ft) * (i ? 0.6 : 1);
+        ft += (Math.min(this.groundFt(p), ((this.y - clear * 0.2) * FEET_PER_MILE) / EXAGGERATION) - ft) * (i ? 0.6 : 1);
       }
       return { p: this.globe.find(this.meet(d, ft), p), elevFt: ft };
     }
@@ -163,7 +158,7 @@ export class Rig {
       break;
     }
     // A summit level with the camera gives no leverage, so hold it as if it were a little lower.
-    const top = ((this.y - clear * 0.2) * FEET_PER_MILE) / this.stretch(this.y);
+    const top = ((this.y - clear * 0.2) * FEET_PER_MILE) / EXAGGERATION;
     elev = Math.min(elev, Math.max(0, top));
     const r = Math.max(MIN_CLEAR / 2, this.y - this.shown(elev)) * reach(d.up);
     return { p: point(r), elevFt: elev };
@@ -247,12 +242,12 @@ export class Rig {
     let [x, y] = p, pitch1 = Math.min(this.pitch, -20); // low enough to see where it lands
     if (lands) pitch1 = this.comfort(MIN_CLEAR);
     else if (look) { // stand back so that the place is in the middle of the screen
-      const clear = Math.max(MIN_CLEAR, alt1 - this.shown(this.groundFt(p), alt1));
+      const clear = Math.max(MIN_CLEAR, alt1 - this.shown(this.groundFt(p)));
       pitch1 = Math.min(-14, this.comfort(clear));
       const back = clear / Math.tan(-pitch1 * RAD), h = this.heading * RAD;
       if (this.globe) { // so that the middle of the screen falls on it
         let q = p;
-        const d = ray(this.lens, this.heading, pitch1, 0, 0), high = this.shown(this.groundFt(p), alt1);
+        const d = ray(this.lens, this.heading, pitch1, 0, 0), high = this.shown(this.groundFt(p));
         for (let i = 0; i < 4; i++) q = this.globe.carry(q, this.globe.hit(q, alt1, d, high).n, this.globe.at(x, y)).p;
         [x, y] = q;
       } else {
@@ -285,7 +280,7 @@ export class Rig {
     this.moveTo(...go(end ? 1 : at.along));
     const up = at.span / 1.6 - NEAR;
     // A landing counts from the ground, asked anew each frame because it sharpens on the way.
-    if (trip.lands) this.y = trip.ground0 + (this.shown(this.groundFt(go(1)), 1) - trip.ground0) * smooth(trip.t) + up;
+    if (trip.lands) this.y = trip.ground0 + (this.shown(this.groundFt(go(1))) - trip.ground0) * smooth(trip.t) + up;
     else this.y = end ? trip.alt1 : up;
     this.y = Math.min(this.ceiling, this.y);
     if (!end) { // rise early for hills on the way

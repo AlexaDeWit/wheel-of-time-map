@@ -13,7 +13,7 @@ export interface Space {
   readonly origin: XY;
   toScene(p: XY, elevFt?: number, out?: { x: number; y: number; z: number }): { x: number; y: number; z: number };
   toWorld(sceneX: number, sceneZ: number): XY;
-  /** One vertical exaggeration for the whole scene; it varies with camera altitude. Never hard-code another. */
+  /** How much taller than real the whole scene is: 1, at every height. Never add one of your own. */
   readonly exaggeration: number;
   /** Fires when the origin moves. Layers shift or rebuild their root objects. */
   onRebase(cb: (dx: number, dy: number) => void): () => void;
@@ -137,7 +137,7 @@ export interface Terrain {
 }
 export interface Flight {
   readonly pos: XY;
-  /** Camera height above sea level in scene units, so ground at exaggeration e sits at elevFt / 6000 * e. */
+  /** Camera height above sea level in scene units, so ground sits at elevFt / 6000 * exaggeration. */
   readonly altitudeMiles: number; readonly headingDeg: number;
   /** look: end with p in the middle of the screen, not straight below. Heading is kept. */
   flyTo(p: XY, opts?: { altitudeMiles?: number; seconds?: number; look?: boolean }): Promise<void>;
@@ -214,9 +214,9 @@ export interface StylePack {
 export interface Surface {
   world: Node<'vec2'>;      // miles, wrapped to 1024 so patterns stay precise
   part?: Node<'vec2'>;      // the same place in miles from uOrigin, which is whole miles: sharp enough for an inch. None if world is made up
-  normal: Node<'vec3'>;     // after vertical exaggeration
+  normal: Node<'vec3'>;     // in the map's flat frame, up is y
   elevFt: Node<'float'>;
-  slope: Node<'float'>;     // 0 flat, 1 vertical, before exaggeration
+  slope: Node<'float'>;     // 0 flat, 1 vertical
   shore: Node<'float'>;     // samples from the shore, positive on land
   trees: Node<'float'>;     // 0..1
   guess: Node<'float'>;     // 0 well sourced, 1 guessed

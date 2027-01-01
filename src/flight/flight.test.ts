@@ -1,18 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import type { WorldMeta, XY } from '../contracts';
-import { exaggerationAt } from '../core/scale';
 import { AFOOT, MIN_CLEAR, Rig, type Steer } from './rig';
 import { comfortPitch, ray, reach, zoomPath } from './view';
 
 const meta = { xMin: -10950, xMax: 10950, yMin: -5000, yMax: 5000, start: { pos: [0, 0], altitudeMiles: 10, headingDeg: 30, pitchDeg: -40 } } as unknown as WorldMeta;
 const flat = () => 0;
-const ridge = ([x, y]: XY) => 9000 * Math.exp(-((y - 20) ** 2) / 8) + 500 * Math.sin(x);
+const ridge = ([x, y]: XY) => 18_000 * Math.exp(-((y - 20) ** 2) / 8) + 1000 * Math.sin(x);
 const idle: Steer = { ahead: 0, side: 0, turn: 0, climb: 0, nod: 0, fast: 1 };
 const make = (elev: (p: XY) => number = flat) => { const r = new Rig(meta, elev); r.lens.aspect = 0.5; return r; };
 const run = (r: Rig, s: Partial<Steer>, seconds: number, each = () => {}, dt = 1 / 60) => {
   for (let i = 0; i < seconds / dt; i++) { r.step(dt, { ...idle, ...s }); each(); }
 };
-const height = (r: Rig, elev: (p: XY) => number) => r.y - (Math.max(0, elev(r.pos)) / 6000) * exaggerationAt(r.y);
+const height = (r: Rig, elev: (p: XY) => number) => r.y - (Math.max(0, elev(r.pos)) / 6000);
 
 describe('view', () => {
   it('looks along the heading', () => {
@@ -207,7 +206,7 @@ describe('trips', () => {
     run(r, {}, 0.5);
     ft = 2;
     let was = r.y, most = 0;
-    const rise = (2 / 6000) * exaggerationAt(r.y);
+    const rise = (2 / 6000);
     run(r, {}, 1, () => { most = Math.max(most, r.y - was); was = r.y; });
     expect(most).toBeLessThan(rise * 0.3);
     expect(r.clear).toBeCloseTo(MIN_CLEAR, 5);

@@ -80,7 +80,7 @@ export const smoke = {
     }
     const near = vents.map((vent) => {
       vent.getWorldPosition(at);
-      const radius = vent.getWorldScale(size).y * ctx.space.exaggeration; // the mountain below is stretched as much
+      const radius = vent.getWorldScale(size).y;
       return { x: at.x, y: at.y, z: at.z, radius, far: at.distanceTo(ctx.camera.position) / radius };
     }).filter((v) => v.far < SEEN).sort((a, b) => a.far - b.far);
     right.setFromMatrixColumn(ctx.camera.matrixWorld, 0);

@@ -20,7 +20,7 @@ it('reports the deck where the arches are drawn', () => {
     for (let i = 0; i < mesh.geometry.instanceCount; i++) for (const x of [-28, 0, 28]) {
       at.fromArray(mesh.matrices, i * 16);
       const seat = new Vector3().setFromMatrixPosition(at), top = new Vector3(x / 6000, 30 / 6000, 0).applyMatrix4(at).sub(seat);
-      const drawn = (seat.y * 2 + top.y) * 3000; // exaggerated twofold near the ground
+      const drawn = (seat.y + top.y) * 6000;
       expect(bridges.deckFt([c.x + seat.x + top.x, c.y - seat.z - top.z])).toBeCloseTo(drawn, 1);
     }
     expect(bridges.deckFt([c.x - c.dy * 0.01, c.y + c.dx * 0.01])).toBeNull();

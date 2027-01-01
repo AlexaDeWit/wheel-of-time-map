@@ -8,7 +8,7 @@ const HEIGHT: Record<string, number> = { city: 3.5, town: 2, village: 1, inn: 0.
 
 function go(ctx: Ctx, pos: XY, height: number) {
   // As drawn, models that lay their own ground included. `|| 0` keeps a missing height from losing the camera.
-  const ground = ((standingFt(ctx.terrain, pos) || 0) / FEET_PER_MILE) * 2; // exaggeration is 2 this low, and hardly matters higher
+  const ground = ((standingFt(ctx.terrain, pos) || 0) / FEET_PER_MILE) * ctx.space.exaggeration;
   ctx.flight.enabled = true;
   return ctx.flight.flyTo(pos, { altitudeMiles: ground + height, look: true });
 }
