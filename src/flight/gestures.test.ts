@@ -10,7 +10,7 @@ let el: EventTarget, page: EventTarget, rig: Rig, hands: Gestures, now: number, 
 const setup = (pos: XY, altitudeMiles: number) => {
   rig = new Rig({ xMin: -10950, xMax: 10950, yMin: -5000, yMax: 5000, start: { pos, altitudeMiles, headingDeg: 0, pitchDeg: -60 } } as unknown as WorldMeta, () => 0);
   rig.lens.aspect = 0.5;
-  hands = new Gestures(el as HTMLElement, rig, () => {}, off.signal);
+  hands = new Gestures(el as HTMLElement, rig, () => {}, (p) => void rig.flyTo(p, { land: 0 }), off.signal);
 };
 const send = (type: string, id: number, x: number, y: number) => {
   const e = Object.assign(new Event(type), { pointerId: id, clientX: x, clientY: y, button: 0, pointerType: 'touch' });

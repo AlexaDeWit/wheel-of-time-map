@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { WorldMeta, XY } from '../contracts';
 import { exaggerationAt } from '../core/scale';
-import { MIN_CLEAR, Rig, type Steer } from './rig';
+import { AFOOT, MIN_CLEAR, Rig, type Steer } from './rig';
 import { comfortPitch, ray, reach, zoomPath } from './view';
 
 const meta = { xMin: -10950, xMax: 10950, yMin: -5000, yMax: 5000, start: { pos: [0, 0], altitudeMiles: 10, headingDeg: 30, pitchDeg: -40 } } as unknown as WorldMeta;
@@ -114,6 +114,33 @@ describe('flying', () => {
     r.zoom(-20);
     expect(height(r, ridge)).toBeGreaterThan(MIN_CLEAR * 0.99);
   });
+  it('slows down near the ground without stalling', () => {
+    const pace = (y: number) => { const r = make(); r.y = y; run(r, { ahead: 1 }, 2); const a = r.pos; run(r, { ahead: 1 }, 1); return Math.hypot(r.pos[0] - a[0], r.pos[1] - a[1]) * 6000; };
+    expect(pace(MIN_CLEAR)).toBeGreaterThan(20); // feet a second
+    expect(pace(MIN_CLEAR)).toBeLessThan(40);
+    expect(pace(0.1)).toBeGreaterThan(400);
+  });
+  it('comes down from a mile to eye height in a few pinches, and stops there', () => {
+    const r = make();
+    r.y = 1;
+    let pinches = 0;
+    while (r.clear > MIN_CLEAR * 1.01 && ++pinches < 20) r.zoom(-Math.log(3));
+    expect(pinches).toBeLessThan(7);
+    r.zoom(-3);
+    expect(r.clear).toBeCloseTo(MIN_CLEAR);
+  });
+  it('stays with the ground on foot, and keeps still from higher up, when its detail arrives', () => {
+    for (const [clear, follows] of [[MIN_CLEAR, true], [1, false]] as const) {
+      let ft = 1000;
+      const r = make(() => ft);
+      r.place([0, 0], clear, 0, 0);
+      run(r, {}, 1);
+      const { y } = r;
+      ft = 900;
+      run(r, {}, 5);
+      if (follows) expect(r.clear).toBeCloseTo(clear, 4); else expect(r.y).toBe(y);
+    }
+  });
   it('banks into a turn and levels out', () => {
     const r = make();
     run(r, { ahead: 1, turn: 1 }, 1);
@@ -141,6 +168,29 @@ describe('trips', () => {
     expect(mid.p[0]).toBeCloseTo(200, 1);
     expect(mid.p[1]).toBeCloseTo(100, 1);
     expect(r.pitch).toBeCloseTo(comfortPitch(4));
+  });
+  it('lands at eye height on ground that sharpened on the way', async () => {
+    let extra = 0;
+    const elev = (p: XY) => ridge(p) + extra, r = make(elev), trip = r.flyTo([3, 18], { land: 90 });
+    run(r, {}, 0.5);
+    extra = 400;
+    run(r, {}, 8);
+    await trip;
+    expect(r.pos[0]).toBeCloseTo(3);
+    expect(height(r, elev)).toBeCloseTo(MIN_CLEAR, 4);
+    expect(r.clear).toBeLessThan(AFOOT);
+    expect(r.heading).toBeCloseTo(90);
+  });
+  it.each([[0, 1.2], [1500, 1.2], [1500, 0.02], [1500, MIN_CLEAR], [300, MIN_CLEAR]])('settles gently on ground %i ft up, from %f miles', async (ft, clear) => {
+    const r = make(() => ft);
+    r.place([0, 0], clear, 0, -20);
+    const trip = clear < AFOOT ? r.stepTo([0, 0.008]) : r.flyTo([0, 0.1], { land: 0 });
+    let y = r.y, most = 0, top = 0;
+    run(r, {}, 8, () => { if (r.clear < 0.002) most = Math.max(most, Math.abs(r.y - y)); y = r.y; top = Math.max(top, r.clear); });
+    await trip;
+    expect(r.clear).toBeCloseTo(MIN_CLEAR, 5);
+    expect(most * 6000).toBeLessThan(3);
+    if (clear < AFOOT) expect(top).toBeLessThan(0.003);
   });
   it('gives way to a hand, and its promise still resolves', async () => {
     const r = make(), trip = r.flyTo([500, 0]);
