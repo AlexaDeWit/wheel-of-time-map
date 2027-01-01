@@ -42,7 +42,7 @@ interface District extends Omit<DistrictNumbers, 'far'> {
   row: [houses: number, fields: number, ground: number, walls: number];
 }
 /** A town as it was laid out. `key` is what the desk knows it by. */
-interface Laid { key: number; urban: boolean; /** The ground was too coarse to tell land from water. */ drowned: boolean; tiles: Float32Array; /** How each tile lies, three numbers, and the `grounds` for which that was worked out. */ lies: Float32Array; lain: Int32Array }
+interface Laid { key: number; /** Without its houses, for now. */ distant: boolean; urban: boolean; /** The ground was too coarse to tell land from water. */ drowned: boolean; tiles: Float32Array; /** How each tile lies, three numbers, and the `grounds` for which that was worked out. */ lies: Float32Array; lain: Int32Array }
 
 interface TownState {
   place: Place; R: number; pos: XY; /** Feet to the farthest part. */ reach: number; elevFt: number; clear: Clear[]; fixed: boolean;
@@ -54,7 +54,7 @@ interface TownState {
   wetness: number; wet: number;
   /** The ground that has changed since the town was last seated. `now` is being worked on. */
   box: Box; now: Box;
-  grown: number; px: number; shown: boolean; /** What was drawn before it was laid out anew, until the new one is ready. */ old: District[];
+  grown: number; px: number; /** Feet from the camera to its middle. */ away: number; shown: boolean; /** What was drawn before it was laid out anew, until the new one is ready. */ old: District[];
   /** For a town on level ground that a landmark lays: nothing is wet there. */
   level?: boolean;
 }
@@ -92,6 +92,13 @@ const kindsOf = (keys: string[]) => keys.map(pool.kind);
 
 /** Can water be told from land here? */
 const dryLand = (t: TownState) => !t.level && !!t.laid && !t.laid.drowned;
+/** Is a town so far off that its largest blocks are all there is to see of its houses? Great cities are seen from
+ *  hundreds of miles, and all their houses would fill the memory of a phone. They are sent for from four times the
+ *  distance at which the first of them could show, so that they are there in time. */
+function distant(t: TownState): boolean {
+  const first = (190 * pixels()) / SMALLEST[ctx.quality.tier];
+  return t.away - t.reach > first * (t.laid && !t.laid.distant ? 8 : 4);
+}
 /** Gives up a draft that nobody will see. */
 function abandon(t: TownState) {
   if (t.job) desk.cancel(t.job);
@@ -105,7 +112,7 @@ function* layOut(t: TownState): Generator<boolean, void> {
   const key = ++keys, looking = survey(ctx, t.place.pos, t.R, t.clear, t.fixed, !!charts[t.place.id]?.across);
   let seen = looking.next();
   while (!seen.done) { yield false; seen = looking.next(); }
-  const { site, shift } = seen.value, job = (t.job = desk.town({ key, place: t.place, site })), style = ctx.style;
+  const { site, shift } = seen.value, far = distant(t), job = (t.job = desk.town({ key, place: t.place, site, distant: far })), style = ctx.style;
   t.asked = key;
   while (!job.done) yield desk.waits(job);
   t.job = null;
@@ -134,7 +141,7 @@ function* layOut(t: TownState): Generator<boolean, void> {
   yield false;
   if (t.laid) desk.drop(t.laid.key);
   t.asked = 0;
-  t.laid = { key, urban, drowned: site.drowned, tiles, lies: new Float32Array((tiles.length / 4) * 3), lain: new Int32Array(tiles.length / 4).fill(-1) };
+  t.laid = { key, distant: far, urban, drowned: site.drowned, tiles, lies: new Float32Array((tiles.length / 4) * 3), lain: new Int32Array(tiles.length / 4).fill(-1) };
   if (t.ready) { t.old = t.districts; for (const d of t.old) if (d.close?.job) leave(d); } else letGo(t.districts);
   t.districts = list;
   t.fields = list.reduce((n, d) => n + d.fields, 0);
@@ -388,7 +395,7 @@ const settlements: Layer = {
       }
       towns.push({
         place, R, reach: R * 1.6, pos: place.pos, elevFt: place.elevFt, clear, fixed: !!mine || isDrawn(place), draft: null, job: null, asked: 0, fields: 0, quilts: 0, laid: null, districts: [],
-        known: false, stale: true, unseated: true, seated: 0, part: 0, ready: false, inView: false, wetness: 0, wet: 0, box: everywhere(), now: everywhere(), grown: 0, px: 0, shown: false, old: [],
+        known: false, stale: true, unseated: true, seated: 0, part: 0, ready: false, inView: false, wetness: 0, wet: 0, box: everywhere(), now: everywhere(), grown: 0, px: 0, away: Infinity, shown: false, old: [],
       });
     }
     // Tar Valon stands on its landmark's island, which is level.
@@ -421,6 +428,8 @@ const settlements: Layer = {
       bent(at);
       const away = Math.max(1e-3, at.distanceTo(camera.position));
       t.px = ((t.R * FT) / away) * k;
+      t.away = away / FT;
+      if (t.laid && !t.draft && t.ready && distant(t) !== t.laid.distant) t.stale = true;
       t.inView = t.px > SPECK && frustum.intersectsSphere(ball.set(at, t.reach * FT + away * 0.12));
       if (t.px < SPECK / 2 && t.draft) abandon(t);
       if (t.px < SPECK / 2 && t.laid) { // far behind: let go of it

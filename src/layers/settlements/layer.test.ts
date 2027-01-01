@@ -7,6 +7,7 @@ import { warmth } from '../../core/shader';
 import { Picked } from '../../core/picked';
 import settlements from './index';
 import { Use } from './plan';
+import { Desk } from './desk';
 import { EASE, RISEN, uBlocks, uSeen } from './pool';
 import { AT, BLOCK, LAYERED, PART, ROW } from './stock';
 import { SEEN } from './close';
@@ -141,6 +142,17 @@ describe('the settlements layer', { timeout: 60_000 }, () => {
     // Measured against three miles up, where only the blocks stand. Lower down, houses and blocks overlap and count twice.
     const all = seen.find(([m]) => m > 3)![1];
     for (const [m, on] of seen) on.forEach((v, k) => expect(v / all[k], `part ${k} from ${m} miles`).toBeGreaterThan(0.75));
+  });
+  it('sends for the houses of a far city in time, with its blocks standing all the while', async () => {
+    const asked = vi.spyOn(Desk.prototype, 'town'), a = await start([CAEMLYN]);
+    const cover = () => a.shown().reduce((n, { use, size, data: d }) => n + (size > 0.5 && d[AT.tall] * MILE > 4 && (use === Use.House || use === Use.Quarter || use === Use.Ward) ? Math.hypot(d[0], d[2]) * Math.hypot(d[AT.deep], d[AT.deep + 2]) : 0), 0);
+    a.look([0, 0], 120 * MILE, 0, -1.57); await a.run(500);
+    const afar = cover();
+    expect(afar).toBeGreaterThan(0);
+    for (let up = 120; up > 9; up *= 0.97) { a.look([0, 0], up * MILE, 0, -1.57); await a.run(8); expect(cover() / afar, `from ${up} miles`).toBeGreaterThan(0.75); }
+    expect(asked.mock.calls.map(([o]) => o.distant)).toEqual([true, false]);
+    a.look([0, 0], 1 * MILE, 0, -1.57); await a.run(900);
+    expect(a.shown().filter((p) => p.use === Use.House).length).toBeGreaterThan(500);
   });
   it('stands blocks for houses of every kind, and never in a river through the town', async () => {
     const narrow = (x: number) => ({ id: 'r', name: 'r', type: 'river', importance: 1, points: [[x, 20, 0, 0.03], [x, -20, 0, 0.03]] }) as unknown as Line;

@@ -12,7 +12,7 @@ import { walkSteps, type Walk } from './spot';
 import { Names, numberSteps, type Numbers } from './stock';
 
 /** What is asked for. A town goes by the number in `key`, a new one each time it is laid out. */
-export interface TownOrder { key: number; place: Place; site: Site }
+export interface TownOrder { key: number; place: Place; site: Site; /** From so far off that no house shows, nor the smaller blocks: they stay here. */ distant?: boolean }
 /** `wet` are `n` by `n` points of the district's square, 1 where there is water now. Without it, the plan's own word holds. */
 export interface CloseOrder { key: number; district: number; wet?: { n: number; at: Uint8Array } }
 
@@ -50,7 +50,7 @@ export class Draughtsman {
   has(key: number) { return this.kept.has(key); }
   drop(key: number) { this.kept.delete(key); }
 
-  *town({ key, place, site }: TownOrder): Generator<void, TownNumbers> {
+  *town({ key, place, site, distant }: TownOrder): Generator<void, TownNumbers> {
     const plan = yield* planSteps(place, settingOf(site));
     yield;
     const tileAt = yield* floorSteps(plan.parts), number = new Map<Part, number>(), toward = new Array<number>(SECTORS).fill(0);
@@ -69,14 +69,14 @@ export class Draughtsman {
     yield;
     const walk = yield* walkSteps(plan);
     yield;
-    const kept: Kept = { plan, floored: plan.floored ?? tileAt, number, districts: [] }, districts = yield* this.split(kept, plan.floored ? () => undefined : tileAt);
+    const kept: Kept = { plan, floored: plan.floored ?? tileAt, number, districts: [] }, districts = yield* this.split(kept, plan.floored ? () => undefined : tileAt, distant);
     plan.parts.length = 0; // its districts hold what is still needed
     this.kept.set(key, kept);
     return { keys: [...this.keys.list], mats: [...this.mats.list], urban: plan.urban, districts, tiles, reach, built, toward, walk };
   }
 
   /** Sorts a plan's parts into districts. Fields go into larger ones. */
-  private *split({ plan, number, districts }: Kept, tileAt: Floored): Generator<void, DistrictNumbers[]> {
+  private *split({ plan, number, districts }: Kept, tileAt: Floored, distant = false): Generator<void, DistrictNumbers[]> {
     const size = districtFt(plan.radius), by = new Map<string, Square & { part: Part[]; homes: Home[] }>(), out: DistrictNumbers[] = [];
     const find = (x: number, z: number, step: number) => {
       const i = Math.floor(x / step), j = Math.floor(z / step), key = `${step}/${i}/${j}`;
@@ -92,14 +92,15 @@ export class Draughtsman {
       const rest = part.filter((p) => p.use === Use.House && !p.home).map((p): Part => ({ ...p, use: Use.Wall, order: 0 }));
       // Squares and avenues come down with the floor.
       if (plan.urban) for (const p of part) if (p.use === Use.Ground && p.up === THICK && p.mat !== WATER) rest.push({ ...p, up: FLOOR_FT, order: 0, far: p });
-      const count = (use: Use) => part.reduce((k, p) => k + (p.use === use ? 1 : 0), 0), houses = count(Use.House), fields = count(Use.Field), ground = count(Use.Ground);
+      const count = (use: Use) => part.reduce((k, p) => k + (p.use === use ? 1 : 0), 0), houses = distant ? 0 : count(Use.House), fields = count(Use.Field), ground = count(Use.Ground);
       const more = yield* blocks([...homes, ...loose(part)], square.x - square.half, square.z - square.half, square.half * 2, THICK, plan.blocked);
       for (const p of more) { const on = p.shape === 'strip' && tileAt(p.x, p.z); if (typeof on === 'object') p.on = on; }
-      const amount = [Use.Quarter, Use.Ward].map((u) => more.filter((p) => p.use === u).length) as [number, number];
-      const others = part.length - houses - fields - ground;
+      const amount = [Use.Quarter, Use.Ward].map((u) => (distant && u === Use.Quarter ? 0 : more.filter((p) => p.use === u).length)) as [number, number];
+      const others = part.length - count(Use.House) - fields - ground;
       districts.push({ ...square, homes, tiles: part.filter((p) => p.shape === 'floor'), rest });
       part.push(...more);
-      out.push({ ...square, far: yield* numberSteps(part, this.keys, this.mats, number), houses, fields, ground, others, amount, lived: homes.length > 0 || (plan.urban && ground > 0) });
+      const sent = distant ? part.filter((p) => p.use !== Use.House && p.use !== Use.Quarter) : part;
+      out.push({ ...square, far: yield* numberSteps(sent, this.keys, this.mats, number), houses, fields, ground, others, amount, lived: homes.length > 0 || (plan.urban && ground > 0) });
     }
     return out;
   }
