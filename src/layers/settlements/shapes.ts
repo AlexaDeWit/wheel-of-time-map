@@ -5,9 +5,14 @@ import { BufferAttribute, BufferGeometry } from 'three';
 const FOOT = -0.6;
 type V = [number, number, number];
 
-class Sheet {
+/** Triangles, each with a brightness of its own, so that one part can show layers like the cloth's. */
+export class Sheet {
   private readonly pos: number[] = [];
-  tri(a: V, b: V, c: V) { this.pos.push(...a, ...b, ...c); return this; }
+  private readonly shade: number[] = [];
+  private tone = 1;
+  /** Brightness of what follows. */
+  band(tone: number) { this.tone = tone; return this; }
+  tri(a: V, b: V, c: V) { this.pos.push(...a, ...b, ...c); this.shade.push(this.tone, this.tone, this.tone); return this; }
   quad(a: V, b: V, c: V, d: V) { return this.tri(a, b, c).tri(a, c, d); }
   /** Upright box from y0 to y1, with a lid. */
   box(x0: number, z0: number, x1: number, z1: number, y0: number, y1: number, lid = true) {
@@ -18,13 +23,14 @@ class Sheet {
     if (lid) this.quad([x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [x0, y1, z0]);
     return this;
   }
-  /** Turned on a lathe: [radius, height] from the bottom up. */
-  lathe(profile: [number, number][], sides: number, wobble = 0) {
+  /** Turned on a lathe: [radius, height] from the bottom up. `tones` gives the brightness of each step. */
+  lathe(profile: [number, number][], sides: number, wobble = 0, tones?: number[]) {
     const at = (k: number, i: number): V => {
       const a = ((i % sides) / sides) * 2 * Math.PI, r = profile[k][0] * (1 + wobble * Math.sin((i % sides) * 2.7 + k * 1.9));
       return [r * Math.cos(a), profile[k][1], r * Math.sin(a)];
     };
     for (let k = 1; k < profile.length; k++) for (let i = 0; i < sides; i++) {
+      this.tone = tones?.[k - 1] ?? 1;
       const a = at(k - 1, i), b = at(k - 1, i + 1), c = at(k, i + 1), d = at(k, i);
       if (profile[k][0] > 0) this.tri(a, d, c);
       if (profile[k - 1][0] > 0) this.tri(a, c, b);
@@ -39,13 +45,22 @@ class Sheet {
     for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; this.quad(p[i], q[i], q[j], p[j]); }
     return this.quad(p[3], p[2], p[1], p[0]).quad(q[0], q[1], q[2], q[3]);
   }
-  build(): BufferGeometry {
+  /** `soft` rounds the light round the middle, for leaves, so that each layer reads as one band. */
+  build(soft = false): BufferGeometry {
     const g = new BufferGeometry().setAttribute('position', new BufferAttribute(new Float32Array(this.pos), 3));
     // Two coordinates across each part, for packs that lay a texture or a weave on it.
     const uv = new Float32Array((this.pos.length / 3) * 2);
     for (let i = 0; i < uv.length / 2; i++) { uv[i * 2] = this.pos[i * 3] + this.pos[i * 3 + 2] + 0.5; uv[i * 2 + 1] = this.pos[i * 3 + 1]; }
+    g.setAttribute('aBand', new BufferAttribute(new Float32Array(this.shade), 1));
     g.setAttribute('uv', new BufferAttribute(uv, 2));
     g.computeVertexNormals();
+    if (soft) {
+      const normal = g.getAttribute('normal');
+      for (let i = 0; i < normal.count; i++) {
+        const x = this.pos[i * 3], z = this.pos[i * 3 + 2], n = Math.hypot(x, z, 0.16);
+        normal.setXYZ(i, x / n, 0.16 / n, z / n);
+      }
+    }
     return g;
   }
 }
@@ -53,10 +68,17 @@ class Sheet {
 const ring = (from: number, to: number, r: number, n: number): [number, number][] =>
   Array.from({ length: n + 1 }, (_, i) => { const a = from + ((to - from) * i) / n; return [Math.max(0, r * Math.cos(a)), r * Math.sin(a)]; });
 
+/** A leafy tree and a needle tree as stacked layers, dark below and light above: [radius, height], and the tones. */
+export const BROAD: [number, number][] = [[0.5, 0.08], [0.46, 0.42], [0.36, 0.42], [0.31, 0.74], [0.2, 0.74], [0, 1]];
+export const NEEDLE: [number, number][] = [[0.44, 0.04], [0.17, 0.42], [0.33, 0.42], [0.12, 0.72], [0.23, 0.72], [0, 1.04]];
+export const TIERS = [0.56, 0.92, 0.92, 1.38, 1.38];
+
 const build = {
   /** House walls. No lid: a roof always covers it. */
   body: () => new Sheet().box(-0.5, -0.5, 0.5, 0.5, FOOT, 1, false),
   block: () => new Sheet().box(-0.5, -0.5, 0.5, 0.5, FOOT, 1),
+  /** A slab of ground that leans with the slope. */
+  floor: () => new Sheet().box(-0.5, -0.5, 0.5, 0.5, -3, 1),
   /** Pitched roof, ridge along x, with eaves. */
   gable: () => {
     const x = 0.53, z = 0.6, y = -0.06;
@@ -82,8 +104,8 @@ const build = {
   mound: () => new Sheet().lathe([[0.54, -0.3], [0.5, 0.1], [0.42, 0.55], [0.24, 0.9], [0, 1]], 9, 0.05).box(-0.1, 0.36, 0.1, 0.55, FOOT, 0.45),
   /** Broken rock: canyon sides and outcrops. */
   crag: () => new Sheet().lathe([[0.56, FOOT], [0.52, 0.45], [0.42, 0.78], [0.36, 1], [0, 0.96]], 7, 0.16),
-  /** Leaves of a Great Tree. */
-  crown: () => new Sheet().lathe([[0, 0], [0.4, 0.14], [0.52, 0.42], [0.4, 0.76], [0, 1]], 8, 0.12),
+  /** Leaves of a tree, in three layers that brighten towards the top. */
+  crown: () => new Sheet().lathe(BROAD, 7, 0.12, TIERS),
   /** Ploughland, in long ridges as ox teams leave it. */
   field: () => {
     const s = new Sheet(), n = 5;
@@ -106,7 +128,7 @@ const build = {
     return s;
   },
   /** Leaves of a willow, hanging close to the ground. */
-  willow: () => new Sheet().lathe([[0.4, 0], [0.5, 0.16], [0.5, 0.46], [0.4, 0.74], [0.2, 0.94], [0, 1]], 9, 0.14),
+  willow: () => new Sheet().lathe([[0.4, 0], [0.5, 0.16], [0.5, 0.46], [0.4, 0.74], [0.2, 0.94], [0, 1]], 9, 0.14, [0.66, 0.8, 0.95, 1.12, 1.24]),
   /** Logs laid crosswise, layer on layer, for a bonfire. */
   logs: () => {
     const s = new Sheet(), layers = 7;
@@ -141,9 +163,10 @@ const build = {
 };
 export type Shape = keyof typeof build;
 
+const SOFT: ReadonlySet<Shape> = new Set<Shape>(['crown', 'willow']);
 const made = new Map<Shape, BufferGeometry>();
 export function shape(name: Shape): BufferGeometry {
   let g = made.get(name);
-  if (!g) made.set(name, (g = build[name]().build()));
+  if (!g) made.set(name, (g = build[name]().build(SOFT.has(name))));
   return g;
 }

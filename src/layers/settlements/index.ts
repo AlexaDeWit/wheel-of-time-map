@@ -134,13 +134,14 @@ function choose(): { batches: Batch[]; show: Show }[] {
     ctx.space.toScene(t.pos, t.elevFt, at);
     ball.set(at, (t.reach * s) / FEET_PER_MILE + camera.position.distanceTo(at) * 0.12);
     t.show = null;
-    t.inView = t.px > 0.7 && frustum.intersectsSphere(ball);
+    t.inView = t.px > 2.5 && // smaller than this a town is a loose speck, and its name says enough
+      frustum.intersectsSphere(ball);
     if (t.inView && t.batches && t.ready) seen.push(t);
   }
   const wants = (t: TownState, thin: number) => {
     // One house for every patch of screen a few pixels across, so a small town is a few swollen houses.
     const houses = Math.min(t.houses, Math.max(14, t.px * t.px * 0.16 * thin));
-    return { houses: t.houses ? houses / t.houses : 0, walls: t.px * thin > 11, fields: s < 5 && t.px > 60 ? Math.min(1, (t.px * t.px * 0.05 * thin) / Math.max(1, t.fields)) : 0 };
+    return { houses: t.houses ? houses / t.houses : 0, walls: t.px * thin > 6, fields: s < 5 && t.px > 22 ? Math.min(1, (t.px * t.px * 0.25 * thin) / Math.max(1, t.fields)) : 0 };
   };
   const total = (thin: number) => seen.reduce((n, t) => { const w = wants(t, thin); return n + w.houses * t.houses + (w.walls ? t.others : 0) + w.fields * t.fields; }, 0);
   let thin = 1;

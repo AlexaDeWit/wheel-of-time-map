@@ -48,6 +48,11 @@ describe('town plans', () => {
     const chachin = walls({ id: 'chachin', type: 'city', culture: 'kandori' });
     for (const r of own.chachin.walls!) expect(chachin.some((w) => Math.abs(w - r) < 0.12)).toBe(true);
   });
+  it('lay fields that join into a quilt', () => {
+    const f = planTown(place({ id: 'quilt' }), open).parts.filter((p) => p.shape === 'field');
+    const joined = f.filter((p) => f.some((q) => q !== p && Math.hypot(q.x - p.x, q.z - p.z) < Math.max(p.w, p.d) * 1.05));
+    expect(joined.length / f.length).toBeGreaterThan(0.95);
+  });
   it('place each part among its batch by use and order', () => {
     const { parts } = planTown(place({}), open), all = batches(parts);
     expect(all.reduce((n, b) => n + b.n, 0)).toBe(parts.length);

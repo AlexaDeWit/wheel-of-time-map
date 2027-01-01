@@ -14,9 +14,10 @@ export const WET = -9;
 
 const HEAD = /* glsl */ `
   uniform highp sampler2D uTowns;
-  attribute vec4 aElev; attribute vec2 aTown;`;
+  attribute vec4 aElev; attribute vec2 aTown; attribute float aBand;`;
 // Texel 0: centre from the camera (x, z), town scale, camera height. Texel 1: house swell, mark swell, growth.
 const PROJECT = /* glsl */ `
+  vColor.rgb *= aBand;
   ivec2 tw = ivec2(0, int(aTown.x + 0.5));
   vec4 t0 = texelFetch(uTowns, tw, 0), t1 = texelFetch(uTowns, tw + ivec2(1, 0), 0);
   float ts = t0.z;
@@ -78,7 +79,7 @@ export function batches(parts: Part[]): Batch[] {
   });
 }
 /** Parts that lean with the ground instead of standing upright on it. */
-export const LEANS: ReadonlySet<Shape> = new Set<Shape>(['curtain', 'field', 'strip']);
+export const LEANS: ReadonlySet<Shape> = new Set<Shape>(['curtain', 'field', 'strip', 'floor']);
 
 /** How much of a town to draw. */
 export interface Show { slot: number; houses: number; walls: boolean; fields: number }
