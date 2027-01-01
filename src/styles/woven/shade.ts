@@ -1,13 +1,13 @@
 // The weave. Colours are mixed as they look on screen and turned linear at the end by lin().
-import { Color, Vector3, type Node } from 'three/webgpu';
+import { Color, Vector2, Vector3, type Node } from 'three/webgpu';
 import {
-  Break, Fn, If, Loop, abs, acos, asin, atan, clamp, cos, dFdx, dFdy, dot, exp2, float, floor, fract, fwidth, int, length, log2, max, min, mix, mod, normalize, pow, property, renderGroup, select, sin, smoothstep, sqrt, step, uint, uintBitsToFloat,
+  Break, Fn, If, Loop, abs, acos, asin, atan, clamp, cos, dFdx, dFdy, dot, exp2, float, floor, fract, fwidth, int, length, log2, max, min, mix, mod, normalize, pow, property, renderGroup, select, sin, smoothstep, sqrt, step, transpose, uint, uintBitsToFloat,
   uniform, uniformArray, vec2, vec3, vec4,
 } from 'three/tsl';
 import { Biome, type Plume, type Shade, type Surface } from '../../contracts';
 import { sceneUniforms, type F, type Solid, type V2, type V3, type V4 } from '../../core/shader';
 import { globe } from '../../core/globe';
-import { ground, sky as skyDyes, thread } from './palette';
+import { ground, hours, moon, nightSky, noonSky, sky as skyDyes, thread } from './palette';
 import { sun } from './sun';
 
 /** A dye as it looks on screen, which is how the shaders mix. */
@@ -19,7 +19,7 @@ const biomes = Object.values(ground);
 const { uTime } = sceneUniforms;
 const SUN = (() => { const d = new Vector3(...sun.dir).normalize(); return vec3(d.x, d.y, d.z); })();
 const light = dyes(biomes.map((d) => d[0])), dark = dyes(biomes.map((d) => d[1])), quilt = dyes(thread.quilt);
-const plum = thread.plum.map(one), puff = thread.smoke.map(one), sheets = skyDyes.map(one);
+const plum = thread.plum.map(one), puff = thread.smoke.map(one), sheets = skyDyes.map(one), noon = noonSky.map(one), night = nightSky.map(one), flame = one(moon.flame), fang = one(moon.fang), rim = one(moon.rim);
 const gold = one(thread.gold), linen = one(thread.linen), hazeDye = one(thread.haze), shade = one(thread.shade), foam = one(thread.foam), star = one(thread.star), ember = one(thread.ember);
 
 /** Without a globe to stand on, as in the gallery, the Wheel is a little over the horizon on the light's side. */
@@ -28,11 +28,26 @@ export const uniforms = {
   /** Towards the Wheel, and to the right and up from there. The stars and the Wheel's spokes go by these. */
   uWheelDir: uniform(stood.to).setGroup(renderGroup),
   uSkyRight: uniform(stood.right).setGroup(renderGroup), uSkyUp: uniform(stood.up).setGroup(renderGroup),
+  /** The same for the moon, and its face: 1 new, 0 half, -1 full, then the side that is light. */
+  uMoonDir: uniform(stood.to.clone().negate()).setGroup(renderGroup), uMoonRight: uniform(stood.right.clone().negate()).setGroup(renderGroup), uMoonUp: uniform(stood.up.clone()).setGroup(renderGroup),
+  uMoonFace: uniform(new Vector2(-1, 1)).setGroup(renderGroup),
+  /** Where the light near the camera comes from. */
+  uWvLight: uniform(new Vector3(...sun.dir).normalize()).setGroup(renderGroup),
   uWvHazeMiles: uniform(160).setGroup(renderGroup),
   /** 0 near the ground, 1 above the whole world. */
   uWvHeight: uniform(0).setGroup(renderGroup),
 };
 
+/** Near the ground the light comes from the Wheel while it is up. By night it is the map's own, so that relief still shows. */
+const mapLight = new Vector3(...sun.dir).normalize();
+export function lightFrom(wheel: Vector3) {
+  const t = Math.min(1, Math.max(0, (wheel.y + 0.06) / 0.2)), to = uniforms.uWvLight.value.copy(wheel);
+  to.y = Math.max(to.y, 0.35); // a light on the horizon would leave every street and field dark
+  to.normalize().lerp(mapLight, 1 - t * t * (3 - 2 * t)).normalize();
+}
+
+/** How much of the thread last drawn shines by itself at night: lamps, and the gold along a coast. Set by whatever calls haze(). */
+const shine = property('float', 'wvShine') as F;
 /** Brightness of the thread last drawn, so that haze keeps the cloth. */
 const lastThread = property('float', 'wvThread') as F;
 
@@ -120,7 +135,8 @@ const lit = (c: V3, sunlight: F): V3 => c.mul(mix(shade, vec3(1.10, 1.05, 0.96),
 function sunlit(c: V3, n: V3, miles: F, hatch: F): V3 {
   const slope = n.xz.div(max(n.y, 0.05)).toVar(), more = mix(3, 14, smoothstep(3, 11.5, log2(max(miles, 1)))).toVar(); // from 8 miles to 3,000
   const fold = slope.mul(max(1, more.div(length(slope).mul(more.sub(1)).mul(0.7).add(1)))).toVar(); // cliffs are steep enough as they are
-  const tone = dot(normalize(vec3(fold.x, 1, fold.y)), SUN).sub(SUN.y).mul(2).add(1); // 1 on level ground
+  const from = normalize(mix(uniforms.uWvLight, SUN, smoothstep(3, 8, log2(max(miles, 1))))).toVar(); // high up it is a map, lit as maps are
+  const tone = dot(normalize(vec3(fold.x, 1, fold.y)), from).sub(from.y).mul(2).add(1); // 1 on level ground
   return c.mul(mix(shade, vec3(1.10, 1.05, 0.96), floor(clamp(tone, 0, 1.3).mul(8).add(hatch.mul(0.7).add(0.15))).div(8)));
 }
 const is = (b: Node<'int'>, ...list: Biome[]) => list.slice(1).reduce((a, x) => a.or(b.equal(x)), b.equal(list[0]));
@@ -221,10 +237,11 @@ function terrain(s: Surface): V4 {
   If(wooded(b).or(is(b, Biome.Beach)).not().and(trees.greaterThan(0.12)).and(cover.greaterThan(0)), () => {
     c.assign(select(cover.lessThan(0.03), dark(Biome.Forest).mul(0.8), select(is(b, Biome.Blight), plum[1].mul(0.8), wood(light(Biome.Forest), dark(Biome.Forest), w, floor(drift.mul(5))))));
   });
+  shine.assign(select(is(b, Biome.City), mix(0.3, 0.75, smoothstep(1, 30, s.viewMiles)), 0)); // its lamps run together from afar
   // Every eighth row stays undyed linen where the map is a guess.
   If(mod(w.id.y, 8).lessThan(0.5), () => { c.assign(mix(c, linen, s.guess.mul(dot(c, vec3(0.3, 0.6, 0.1)).mul(0.17).add(0.03)))); });
   // A gold thread is couched along every coast.
-  If(abs(s.shore).lessThan(7.4).and(steep.greaterThan(0)).and(abs(shore).div(steep).lessThan(w.size.mul(1.3))).and(b.notEqual(Biome.Beach)), () => { c.assign(gold); });
+  If(abs(s.shore).lessThan(7.4).and(steep.greaterThan(0)).and(abs(shore).div(steep).lessThan(w.size.mul(1.3))).and(b.notEqual(Biome.Beach)), () => { c.assign(gold); shine.assign(0.55); });
   const shown = sunlit(c, n, s.viewMiles, w.hatch).mul(w.bright).toVar();
   if (s.bare) unfinished(s.bare, w, shown);
   return vec4(lin(shown.mul(1.05)), 1);
@@ -264,17 +281,29 @@ function water(s: Surface, depthFt: F, flow: F): V4 {
     c.assign(mix(down, up, sheet).mul(float(1).sub(smoothstep(0.8, 1, f).mul(0.16)).add(float(1).sub(smoothstep(0, 0.14, f)).mul(0.1)))); // a lit crest, and the shade of the next sheet
     c.assign(mix(c, mix(down, up, mix(rows(w.id.y), rows(floor(w.id.y.div(2))), w.next)), calm.mul(out)));
   });
+  shine.assign(0);
   c.mulAssign(float(1).sub(clamp(depthFt.div(9000), 0, 1).mul(0.22)));
-  If(flows.not().and(off.lessThan(w.size.mul(1.1))).and(steep.greaterThan(0.2)), () => { c.assign(foam); });
+  If(flows.not().and(off.lessThan(w.size.mul(1.1))).and(steep.greaterThan(0.2)), () => { c.assign(foam); shine.assign(0.25); });
   return vec4(lin(c.mul(w.bright).mul(1.08)), 1);
 }
 
-function haze(color: V3, miles: F): V3 {
+/** What the hour does to a dye, as a multiplier, where the Wheel stands this high (the sine of its height). Night comes on sheet by
+ *  sheet, like the haze, and stays light enough to read the map by. */
+function hourDye(high: F): V3 {
+  const day = smoothstep(-0.24, 0.1, high).toVar(), low = smoothstep(-0.2, -0.02, high).mul(float(1).sub(smoothstep(0.02, 0.26, high)));
+  return mix(one(hours.night), vec3(1), mix(day, floor(day.mul(7).add(0.5)).div(7), 0.7)).mul(mix(vec3(1), one(hours.low), low.mul(0.75))) as V3;
+}
+/** How high the Wheel stands over a place seen from the camera, as a sine. */
+function wheelOver(miles: F, dir: V3): F {
+  return globe ? dot(normalize(dir.mul(miles).add(vec3(0, globe.uniforms.uAt.z.add(globe.radius), 0))), uniforms.uWheelDir) : float(1);
+}
+function haze(color: V3, miles: F, dir: V3): V3 {
   const far = miles.div(uniforms.uWvHazeMiles).toVar(), f = smoothstep(0.12, 1, far).mul(0.82).add(smoothstep(1, 2.2, far).mul(0.18)).toVar();
-  return mix(color, lin(hazeDye.mul(lastThread)), mix(f, floor(f.mul(7).add(0.5)).div(7), 0.7)); // it thickens sheet by sheet
+  const high = wheelOver(miles, dir).toVar(), hour = lin(hourDye(high)).toVar(), lamps = shine.mul(float(1).sub(smoothstep(-0.16, 0.04, high)));
+  return mix(color.mul(mix(hour, vec3(1), lamps)), lin(hazeDye.mul(lastThread)).mul(hour), mix(f, floor(f.mul(7).add(0.5)).div(7), 0.7)); // it thickens sheet by sheet
 }
 
-const S = 0.0085, WHEEL = 1.35; // radians across a thread of the sky, and how large the Wheel is
+const S = 0.0085, WHEEL = 1.35, MOON = 0.115; // radians across a thread of the sky, how large the Wheel is, and from the moon's middle to its edge
 /** A thread of a cloth that closes round the sky, by angles round its pole and up from its middle: how bright, a random
  *  number of its own, its middle and its place in the weave. */
 function skyCloth(az: F, el: F) {
@@ -283,33 +312,56 @@ function skyCloth(az: F, el: F) {
   const k = cloth(vec2(fract(az.div(TAU)).mul(TAU).div(across), el.div(S))).toVar(), id = k.yz, small = mod(id, 512).toVar(), own = hash(small.add(3)).toVar();
   return { bright: k.x.mul(own.mul(0.14).add(0.93)).toVar(), own, at: id.add(0.5).mul(vec2(across, S)).toVar(), small };
 }
-/** The sky is two cloths. The glow lies round the edge of the world. The stars and the Wheel are woven into the other, which stands still
- *  behind it while one flies round the world. */
+/** The sky is two cloths. The glow lies round the edge of the world, in the colours of the hour there. The stars, the Wheel
+ *  and the moon are woven into the other, which turns behind it by the clock alone. */
 function sky(dir: V3): V3 {
-  const { uWheelDir: to, uSkyRight: right, uSkyUp: top } = uniforms, turned = globe ? globe.uniforms.uTurned : float(0);
-  const low = skyCloth(atan(dir.x, dir.z.negate()).sub(turned), asin(clamp(dir.y, -1, 1))), bright = low.bright.toVar(), c = sheets[0].toVar();
-  const over = globe ? low.at.y.add(globe.uniforms.uDip) : low.at.y; // above the horizon, which sinks as one climbs away from a globe
-  If(over.lessThan(0), () => { c.assign(hazeDye); }).Else(() => {
-    // Hills of cloud, one sheet of cloth over the next. From high up they sink towards the horizon. They go by where in the sky
-    // they are, so that they change little by little on the way round the world.
-    const az = low.at.x.add(turned), level = vec3(sin(az), 0, cos(az).negate()), by = vec3(dot(level, right), dot(level, top), dot(level, to)).toVar();
-    const drift = uTime.mul(0.004), height = uniforms.uWvHeight.mul(1.6).add(1), wave = (x: number, y: number, z: number, t: F | number) => sin(dot(by, vec3(x, y, z)).add(t));
+  const { uWheelDir: to, uSkyRight: right, uSkyUp: top, uWvHeight } = uniforms, turned = globe ? globe.uniforms.uTurned : float(0), dip = globe ? globe.uniforms.uDip : float(0);
+  const low = skyCloth(atan(dir.x, dir.z.negate()).sub(turned), asin(clamp(dir.y, -1, 1))), bright = low.bright.toVar(), c = vec3(0).toVar();
+  const over = low.at.y.add(dip); // above the horizon, which sinks as one climbs away from a globe
+  const az = low.at.x.add(turned), level = vec3(sin(az), 0, cos(az).negate()).toVar();
+  // How high the Wheel stands over the edge of the world on that side. Near the ground the whole sky shares one hour, but the Wheel's side is ahead.
+  const edgeHigh = to.y.mul(cos(dip)).add(dot(level, to).mul(sin(dip))).toVar();
+  const ahead = dot(level, to).mul(min(1, cos(low.at.y).mul(4))).mul(float(1).sub(uWvHeight)).mul(0.13), high = edgeHigh.add(ahead).toVar();
+  const dusk = smoothstep(-0.34, -0.06, high).toVar(), full = smoothstep(0.2, 0.42, high).mul(float(1).sub(uWvHeight)).toVar(), dark = float(1).sub(dusk).toVar();
+  const hued = (i: number): V3 => mix(mix(night[i], sheets[i], i > 3 ? max(dusk, uWvHeight) : dusk), noon[i], full) as V3; // out in space the sky has no hour
+  c.assign(hued(0));
+  If(over.lessThan(0), () => { c.assign(hazeDye.mul(hourDye(edgeHigh))); }).Else(() => {
+    // Hills of cloud, one sheet of cloth over the next. From high up they sink towards the horizon. They go by where round the
+    // world they are, so that they change little by little on the way round it.
+    const by = (globe ? transpose(globe.uniforms.uAxes as any).mul(level) : level).toVar() as V3;
+    const drift = uTime.mul(0.004), height = uWvHeight.mul(1.6).add(1), wave = (x: number, y: number, z: number, t: F | number) => sin(dot(by, vec3(x, y, z)).add(t));
     const b = over.mul(height).add(wave(8, 5, 7, drift).mul(0.035)).add(wave(17, -14, 21, drift.mul(-2)).mul(0.02)).add(wave(-4, 6, 3, 2).mul(0.012)).toVar(), edge = float(-1).toVar();
-    [0.035, 0.10, 0.21, 0.36, 0.62].forEach((from, i) => If(b.greaterThan(from), () => { c.assign(sheets[i + 1]); edge.assign(from); }));
+    [0.035, 0.10, 0.21, 0.36, 0.62].forEach((from, i) => If(b.greaterThan(from), () => { c.assign(hued(i + 1)); edge.assign(from); }));
     If(edge.greaterThan(0), () => { c.mulAssign(mix(0.72, 1, smoothstep(0, 0.035, b.sub(edge)))); }); // the shadow of the sheet in front
     const x = dot(dir, right), y = dot(dir, top), z = dot(dir, to), far = skyCloth(atan(x, z), asin(clamp(y, -1, 1)));
     If(b.greaterThan(0.62), () => { bright.assign(far.bright); });
-    If(hash(far.small.add(11)).greaterThan(0.9975).and(b.greaterThan(0.38)), () => { c.assign(star.mul(sin(uTime.add(far.own.mul(40))).mul(0.2).add(0.8))); bright.assign(far.bright); });
+    const chance = hash(far.small.add(11)).toVar(), lit = select(chance.greaterThan(0.9975), float(1).sub(full), dark).toVar(); // more of them by night
+    If(chance.greaterThan(0.9945).and(b.greaterThan(mix(0.38, 0.16, dark))), () => { c.assign(mix(c, star.mul(sin(uTime.add(far.own.mul(40))).mul(0.2).add(0.8)), lit)); bright.assign(far.bright); });
     // The Wheel: seven spokes, turning.
     const mid = vec3(cos(far.at.y).mul(sin(far.at.x)), sin(far.at.y), cos(far.at.y).mul(cos(far.at.x))).toVar(), v = mid.xy.div(max(length(mid.xy), 1e-6)).mul(acos(clamp(mid.z, -1, 1))).div(WHEEL).toVar(), R = length(v).toVar();
     If(R.lessThan(0.2), () => {
       const spoke = abs(fract(atan(v.y, v.x).add(uTime.mul(0.012)).mul(7 / TAU)).sub(0.5)).mul(TAU / 7).mul(R), hub = R.lessThan(0.026);
       const made = abs(R.sub(0.135)).lessThan(0.0125).or(hub).or(R.lessThan(0.13).and(spoke.lessThan(0.0068))).or(abs(R.sub(0.17)).lessThan(0.0045)).toVar();
-      c.assign(select(made, gold.mul(select(R.lessThan(0.011), 0.6, 1)), c.mul(0.86)));
+      c.assign(select(made, gold.mul(select(R.lessThan(0.011), 0.6, 1)), c.mul(mix(0.86, 1.3, full))));
       If(made, () => { bright.assign(far.bright); });
     });
+    drawMoon(mid.x.mul(right).add(mid.y.mul(top)).add(mid.z.mul(to)), c, bright, far.bright, full);
   });
   return lin(c.mul(bright));
+}
+/** The moon is the ancient sign of the Aes Sedai: the white Flame and the black Fang, curled together. Full, it is all Flame, new, all
+ *  Fang. In between, the line between them is the moon's own, and bends into the curl as it comes to the middle. */
+function drawMoon(at: V3, c: V3, bright: F, thread: F, full: F) {
+  const { uMoonDir: to, uMoonRight: right, uMoonUp: up, uMoonFace: face } = uniforms;
+  If(dot(at, to).greaterThan(Math.cos(MOON * 1.1)), () => {
+    const v = vec2(dot(at, right), dot(at, up)).div(MOON).mul(face.y).toVar(), r = length(v).toVar(), side = select(v.y.greaterThan(0), 1, -1) as unknown as F, tall = min(abs(v.y), 1).toVar(); // the light side is now to the right
+    const curl = sqrt(max(0, tall.mul(float(1).sub(tall)))).mul(side), line = face.x.mul(sqrt(float(1).sub(tall.mul(tall)))).add(float(1).sub(face.x.mul(face.x)).mul(curl));
+    If(r.lessThan(1.08), () => {
+      const made = select(r.greaterThan(0.97), rim, select(v.x.greaterThan(line), flame, fang));
+      (c as any).assign(mix(c, made, mix(1, 0.6, full))); // pale by day
+      (bright as any).assign(thread);
+    });
+  });
 }
 
 /** A flat piece of cloth held up to the eye: its brightness there, and the middle of the thread. */
@@ -342,6 +394,7 @@ function smoke(p: V2, miles: F, { count, puff: puffAt, age, ventMiles }: Plume):
     });
   });
   lastThread.assign(bright);
+  shine.assign(warm.mul(0.8));
   return vec4(lin(billow(select(rim.lessThan(0), any, min(rim, any)), tier, warm).mul(bright)), step(1e-6, any));
 }
 /** One billow of a cloud bank. All billows of a bank share one plane and one thread size, so they make one cloth. */
@@ -350,6 +403,7 @@ function cloud(at: V2, from: V2, radius: F, seed: F, miles: F): V4 {
   const inside = radius.mul(wavy(d, seed, 0.1)).sub(length(d)).div(S).toVar(), c = billow(inside, seed, float(0)).toVar();
   If(inside.greaterThanEqual(1.2), () => { c.assign(mix(c, light(Biome.Ice), 0.72)); });
   lastThread.assign(bright);
+  shine.assign(0);
   return vec4(lin(c.mul(bright)), step(1e-6, inside));
 }
 
@@ -370,6 +424,7 @@ export function solid(first: Color, second: Color, share: number, glow: boolean)
     const drawn = (k: V3, sharp: F): F => mix(0.86, k.x.mul(hash(mod(k.yz, 512).add(3)).mul(0.14).add(0.93)), sharp), most = max(wide.x, wide.y).toVar();
     lastThread.assign(mix(drawn(near, seen(most)), drawn(far, seen(most.mul(0.5))), smoothstep(0.3, 1, ld.sub(l0))));
     const c = pow(mix(a, b, step(from, p.seed)).mul(p.tint), vec3(0.4545)).toVar();
-    return haze(lin((glow ? c.mul(1.15) : lit(c, max(dot(p.normal, SUN), 0))).mul(lastThread).mul(1.05)), miles);
+    shine.assign(glow ? 1 : 0);
+    return haze(lin((glow ? c.mul(1.15) : lit(c, max(dot(p.normal, uniforms.uWvLight), 0))).mul(lastThread).mul(1.05)), miles, p.eye.div(miles));
   };
 }

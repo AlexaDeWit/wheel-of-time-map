@@ -1,26 +1,50 @@
-// How the sky stands round the globe. The Wheel is this map's sun, and it and the stars are one sky at rest: nothing in it
-// follows a place or the camera, so as one flies round the world all of it sweeps past together. From the Westlands the
-// Wheel stands over the horizon on the side the light on the land comes from. Farther round the world it sets, as a sun does,
-// though the land stays lit: there is no night yet.
+// How the sky stands round the globe, and how it turns. The Wheel is this map's sun. It, the stars and the moon are one
+// sky that goes round the world from east to west by the clock alone: nothing in it follows a place or the camera, so
+// flying, climbing and turning never move it. Half the world has day, and dawn and dusk sweep over it.
 //
-// Only climbing tips the whole sky, as the edge of the world sinks under the camera. Else the Wheel would be left high
-// overhead. So over the Westlands it is always near the edge, and from orbit it rises from behind the globe. All of this
-// is this map's own picture and not one from the books.
+// The books tell of ordinary days, months and seasons, and that the Wheel has seven spokes. That the Wheel is the sun, how
+// fast a day goes by here, and that the moon wears the ancient sign of the Aes Sedai are this map's own picture.
 import type { XY } from '../../contracts';
 import type { Dir, Globe } from '../../core/globe';
 
-const MIDDLE: XY = [-500, -750];           // of the Westlands
-const OVER = 0.47, RISING = 0.07;          // radians from the edge of the world up to the hub, from the ground there and from orbit
-const FROM = 300, TO = 7500;               // miles up between which it goes from one to the other
+const MIDDLE: XY = [-500, -750];           // of the Westlands. Hours are told by the sun there
+const TAU = Math.PI * 2;
+const DAY = 24 * 60;                       // seconds from noon to noon
+const SWIFT = 0.75;                        // how much faster the sky goes at the Westlands' midnight, and slower at their noon
+const SUN_NORTH = -0.21, MOON_NORTH = 0.18; // radians from the equator: a day in winter, when the full moon rides high. So far apart, the new moon passes clear of the Wheel
+const MONTH = 29.530588853;                // days from new moon to new moon
+const NEW_MOON = Date.UTC(2000, 0, 6, 18, 14) / 86_400_000;
+/** The hour over the Westlands when the map opens: the end of the night, with the Wheel behind the world. */
+export const OPENING = 0.3;
 
-const mix = (a: Dir, k: number, b: Dir, m: number): Dir => [a[0] * k + b[0] * m, a[1] * k + b[1] * m, a[2] * k + b[2] * m];
+/** Days gone by at this time, counted from a noon. Nights are short, as there is less to see. */
+export function daysAt(seconds: number): number {
+  const turn = (u: number) => u - (SWIFT / TAU) * Math.sin(u * TAU), from = began;
+  return turn(from + seconds / DAY);
+}
+const began = (() => { // the share of a turn at which the opening hour comes
+  const want = 0.5 + OPENING / 24;
+  let u = want;
+  for (let i = 0; i < 40; i++) u -= (u - (SWIFT / TAU) * Math.sin(u * TAU) - want) / (1 - SWIFT * Math.cos(u * TAU));
+  return u;
+})();
+/** Days since the last new moon, for a real date: the map opens under the moon that its visitor has. */
+export const moonAge = (ms: number) => (((ms / 86_400_000 - NEW_MOON) % MONTH) + MONTH) % MONTH;
 
-/** The sky's own axes, as directions from the middle of the globe: to the Wheel's hub, and to the right and up from there. */
-export interface Heavens { to: Dir; right: Dir; up: Dir }
-/** For a camera this many miles up. `bearing` is where the light comes from, in radians east of north. */
-export function heavens(globe: Globe, miles: number, bearing: number): Heavens {
-  const { n, north, east } = globe.footing(MIDDLE), high = Math.max(0, miles), t = Math.min(1, Math.max(0, Math.log(Math.max(high, 1) / FROM) / Math.log(TO / FROM)));
-  const el = OVER + (RISING - OVER) * t * t * (3 - 2 * t) - Math.acos(globe.radius / (globe.radius + high)), c = Math.cos(el), s = Math.sin(el);
-  const ahead = mix(north, Math.cos(bearing), east, Math.sin(bearing)), right = mix(east, Math.cos(bearing), north, -Math.sin(bearing));
-  return { to: mix(n, s, ahead, c), up: mix(n, c, ahead, -s), right };
+const cross = (a: Dir, b: Dir): Dir => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+/** Directions from the middle of the globe: to a thing in the sky, and to the right and up (north) from there. */
+export interface Hung { to: Dir; right: Dir; up: Dir }
+const hung = (lon: number, lat: number): Hung => {
+  const c = Math.cos(lat), s = Math.sin(lat), to: Dir = [c * Math.sin(lon), s, c * Math.cos(lon)], up: Dir = [-s * Math.sin(lon), c, -s * Math.cos(lon)];
+  return { to, up, right: cross(to, up) };
+};
+export interface Heavens {
+  wheel: Hung; moon: Hung;
+  /** The moon's face: 1 at new moon, 0 at half, -1 at full. And the side that is light, 1 right or -1 left. */
+  face: [dark: number, side: number];
+}
+/** `days` since a noon over the Westlands, `age` days since a new moon. */
+export function heavens(globe: Globe, days: number, age: number): Heavens {
+  const n = globe.at(MIDDLE[0], MIDDLE[1]), lon = Math.atan2(n[0], n[2]) - (days % 1) * TAU, ahead = ((age / MONTH) % 1) * TAU, dark = Math.cos(ahead);
+  return { wheel: hung(lon, SUN_NORTH), moon: hung(lon + ahead, MOON_NORTH), face: [dark, Math.sin(ahead) < 0 ? -1 : 1] };
 }
