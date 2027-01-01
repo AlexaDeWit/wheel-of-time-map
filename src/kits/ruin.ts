@@ -38,6 +38,8 @@ function fall(here: Raise, p: Placed, high: number, rng: () => number, state: De
   }
 }
 const isRoof = (shape: string) => shape.endsWith('-end') || shape === 'gable' || shape === 'hip';
+/** One storey of a tower, or any other mass that is a part by itself: see "Stacked shapes" in docs/KITS.md. */
+const isTier = (name: string) => /(^|-)tier$/.test(name);
 
 export function ruin(kit: CultureKit, parts: readonly Placed[], state: Decay, seed = 1): Placed[] {
   const rng = seeded(seed), chance = (share: number) => rng() < share, lasts = new Set(kit.lasts), b = Raise.from(kit.id, kit.parts, common, seed), out: Placed[] = [];
@@ -57,7 +59,7 @@ export function ruin(kit: CultureKit, parts: readonly Placed[], state: Decay, se
   const hung: Placed[] = [], standing: Standing[] = [];
 
   for (const p of parts) {
-    const mass = MASS.has(p.shape) && p.w > 6 && p.d > 6, name = own(p), floor = under(p), here = b.from(p.x, floor, p.z, p.turn);
+    const name = own(p), mass = (MASS.has(p.shape) || isTier(name)) && p.w > 6 && p.d > 6, floor = under(p), here = b.from(p.x, floor, p.z, p.turn);
     if (state === 'empty') {
       if (roofs.has(p.shape) ? chance(0.16) : LOOSE.has(name) && chance(0.8)) continue; // holes in the roof, and the yard is bare
       out.push(dull(p, 0.86));
@@ -76,9 +78,16 @@ export function ruin(kit: CultureKit, parts: readonly Placed[], state: Decay, se
       for (let i = 0; i < (state === 'fallen' ? 2 : 5); i++) { const a = rng() * 6.283, r = p.w * 0.55, foot = b.from(p.x + r * Math.cos(a), floor, p.z + r * Math.sin(a), a - Math.PI / 2); if (chance(0.5)) foot.put('rubble', p.mat, 0, 0, 1, { seen: 0, shade: 0.9 }); else foot.put('creeper', 'leaf', 0, 0, -p.w * 0.1, { seen: 0 }); }
       continue;
     }
-    if (name === 'archway' && lasts.has(p.mat) && p.up - floor < 1) { if (chance(state === 'fallen' ? 0.9 : 0.6)) out.push(dull(p, 0.9)); continue; } // an arch holds itself up
+    if (/(^|-)arch(way)?$/.test(name) && !twin(p) && lasts.has(p.mat) && p.up - floor < 1) { if (chance(state === 'fallen' ? 0.9 : 0.6)) out.push(dull(p, 0.9)); continue; } // an arch holds itself up
     if (twin(p)) { hung.push(p); continue; }
-    if (KEPT.has(name) || (name.endsWith('-wall') && name !== 'gable-wall')) { if (chance(state === 'fallen' ? 0.95 : 0.6)) out.push(dull(p, 0.88)); continue; }
+    if (name === 'buttress' && lasts.has(p.mat)) { // its outer pier is left, and a heap
+      const pier = here.from(0, 0, p.d * 0.8), one = Math.min(11, p.w);
+      pier.put('broken-wall', p.mat, 0, 0, 0, { size: [one, Math.min(p.h * 0.5, 10 + 30 * rng()), 3.2], seen: 0, shade: 0.9 }).put('rubble', p.mat, 0, 0, 3, { size: [one + 3, 4, 12], seen: 0, shade: 0.9 });
+      continue;
+    }
+    if (name === 'waygate') { out.push(p); continue; } // nothing harms one
+    if (/^steps-/.test(name) && p.up - floor >= 1) continue; // a stair to a storey that is gone
+    if (KEPT.has(name) || name.startsWith('steps-') || (name.endsWith('-wall') && name !== 'gable-wall')) { if (chance(state === 'fallen' ? 0.95 : 0.6)) out.push(dull(p, 0.88)); continue; }
     if (MASS.has(p.shape) && !mass && lasts.has(p.mat) && p.up - floor < 1 && p.h > 6 && p.h <= TALL && Math.min(p.w, p.d) > 2 && Math.max(p.w, p.d) > 12) { // a yard's wall
       const along = p.w > p.d, long = along ? p.w : p.d, n = Math.max(1, Math.round(long / 8.5)), wall = b.from(p.x, floor, p.z, p.turn + (along ? 0 : Math.PI / 2));
       for (let i = 0; i < n; i++) {
