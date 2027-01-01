@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import flights from './flights.json';
-import { compare, poseAt, summarise } from './report.mjs';
+import { compare, overMemory, poseAt, summarise } from './report.mjs';
 
 const frame = (o = {}) => ({ ms: 4, between: 12.7, heapMB: 50, heapEndMB: 50, parts: { terrain: 1, render: 2 }, drawCalls: 40, triangles: 9000, bufferKB: 20, textureKB: 0, shaders: 0, buffers: 0, fetches: 0, ...o });
 const calm = () => Array.from({ length: 200 }, () => frame());
@@ -30,6 +30,13 @@ describe('the smoothness report', () => {
     expect(compare(run({}), run(slow, 30))).toEqual([]);
     expect(compare(run({}), run({ lateFrames: 60 }))).toHaveLength(1);
     expect(compare(run({}), run({ lateFrames: 60 }, 20))).toEqual([]);
+  });
+
+  it('fails a phone that holds too much memory, and notices when it grows', () => {
+    const run = (gpuMB, pageMB) => ({ machineMs: 10, flights: { 'a/phone': summarise({ frames: calm(), long: [], memory: { gpuMB, pageMB } }, 200) } });
+    expect(overMemory(run(160, 150))).toEqual([]);
+    expect(overMemory(run(250, 150))).toHaveLength(1);
+    expect(compare(run(160, 150), run(220, 150))).toEqual(['a/phone: MB on the graphics card 160 -> 220']);
   });
 
   it.each(flights)('flight $id starts and ends on its keys and stays above ground', ({ keys }) => {

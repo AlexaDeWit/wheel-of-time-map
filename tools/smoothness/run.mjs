@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { launch } from '../browser.mjs';
-import { compare, poseAt, summarise } from './report.mjs';
+import { compare, overMemory, poseAt, summarise } from './report.mjs';
 import { serve } from './serve.mjs';
 
 const here = fileURLToPath(new URL('.', import.meta.url)), HISTORY = join(here, 'history.jsonl');
@@ -68,6 +68,12 @@ async function fly(flight, { name, tier, slow, ...screen }) {
     });
     return { frames: probe.frames, long: probe.long };
   }, [base, poses]);
+  // At rest, with everything round the camera loaded and nothing left to clean up.
+  await page.waitForTimeout(4000);
+  const cdp = await context.newCDPSession(page);
+  await cdp.send('HeapProfiler.collectGarbage');
+  raw.memory = await page.evaluate(() => ({ gpuMB: window.__probe.gpuMB(), pageMB: performance.memory.usedJSHeapSize / 1048576, unknown: [...window.__probe.unknown] }));
+  if (raw.memory.unknown.length) throw new Error(`probe.js doesn't know the size of texture formats ${raw.memory.unknown}`);
   await context.close();
   if (errors.length) throw new Error(`${flight.id} on ${name}: ${errors[0]}`);
   mkdirSync('out/smoothness', { recursive: true });
@@ -80,6 +86,7 @@ for (const flight of flights) for (const screen of SCREENS) {
   const key = `${flight.id}/${screen.name}`, r = (run.flights[key] = await fly(flight, screen));
   console.log(`\n${key}: ${r.lateFrames} late of ${r.frames} frames, script ${r.ms.p50} ms median, ${r.ms.p99} ms at the 99th percentile`);
   console.log(`  most in a frame: ${r.most.drawCalls} draw calls, ${r.most.triangles} triangles, ${r.most.uploadKB} KB uploaded; ${r.shaders} shaders made in flight; ${r.heapDrops} memory clean-ups`);
+  console.log(`  memory at the end: ${r.memory.gpuMB} MB on the graphics card, ${r.memory.pageMB} MB in the page`);
   for (const w of r.worst) console.log(`  ${w.ms} ms at ${w.second} s: ${w.causes.join('; ')}`);
 }
 await browser.close();
@@ -87,11 +94,12 @@ server.close();
 
 const past = existsSync(HISTORY) ? readFileSync(HISTORY, 'utf8').trim().split('\n').filter(Boolean).map((l) => JSON.parse(l)) : [];
 const last = past.findLast((p) => p.world === run.world);
-const worse = last ? compare(last, run) : [];
+const worse = last ? compare(last, run) : [], over = overMemory(run);
 console.log(last ? `\nAgainst ${last.at.slice(0, 10)} (${last.commit}): ${worse.length ? `${worse.length} worse` : 'nothing worse'}` : '\nNo earlier run of this world to compare with.');
 for (const w of worse) console.log(`  WORSE ${w}`);
+for (const o of over) console.log(`  OVER THE MEMORY LIMIT ${o}`);
 if (args.save) {
   appendFileSync(HISTORY, `${JSON.stringify(run)}\n`);
   console.log(`Saved to ${HISTORY}`);
 }
-process.exit(worse.length ? 1 : 0);
+process.exit(worse.length || over.length ? 1 : 0);

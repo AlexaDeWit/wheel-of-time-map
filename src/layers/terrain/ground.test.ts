@@ -11,7 +11,8 @@ import { groundData, type PlacedLandmark } from '../../landmarks/kit';
 import whiteTower from '../../landmarks/white-tower';
 import neutral from '../../styles/neutral';
 import { grid, GRID } from './index';
-import { prepare, type Prepared } from './prepare';
+import { work } from './keep';
+import { prepare } from './prepare';
 import { drawnFt, shownFt } from './surface';
 import { TileTree, type View } from './tree';
 
@@ -36,7 +37,7 @@ function load(eye: [number, number], up: number, reach = 1.9) {
     for (const n of tree.wants) {
       if (n.parent && n.parent.state !== 'ready') continue;
       const png = n.baked ? new Uint8Array(readFileSync(root + tilePath(n.id, test.meta.tiles[n.key]))) : null;
-      const { data, range, land, baseFt }: Prepared = prepare({ id: n.id, png, parent: n.open || !png ? n.parent!.data : null, open: n.open, plain: false, pads });
+      const { data, range, land, baseFt } = work({ id: n.id, png, parent: n.open || !png ? n.parent!.data : null, open: n.open, plain: false, pads });
       Object.assign(n, { state: 'ready', data, range, land, baseFt });
     }
   }

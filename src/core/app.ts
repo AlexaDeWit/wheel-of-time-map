@@ -28,7 +28,7 @@ export async function startApp(root: HTMLElement, onLost: () => void): Promise<M
   const [{ world, asset }, style] = await Promise.all([loadWorld(params.get('world')), loadStyle(params.get('style'))]);
   const { quality, locked } = startQuality(params.get('tier'));
 
-  const card = await navigator.gpu?.requestAdapter();
+  const card = await navigator.gpu?.requestAdapter({ powerPreference: 'high-performance' }); // the one three asks for
   if (!card) throw new NoWebGPU();
   // Without a graphics card, smoothing edges makes every triangle take four times as long.
   const software = card.info?.architecture === 'swiftshader';

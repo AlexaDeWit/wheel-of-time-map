@@ -1,9 +1,9 @@
 // The ground exactly as the grid in index.ts draws it near the camera: flat triangles between its vertices.
-import { sampleHeightFt, tileSize, type TileData, type TileId } from '../../core/tiles';
+import { sampleHeightFt, tileSize, type Heights, type TileId } from '../../core/tiles';
 import type { Patch } from './tree';
 
 /** Height at a world point inside the tile, which is drawn as 2 x 2 patches of `cells` x `cells`. */
-export function drawnFt(id: TileId, d: TileData, cells: number, x: number, y: number): number {
+export function drawnFt(id: TileId, d: Heights, cells: number, x: number, y: number): number {
   const size = tileSize(id.z), cell = size / (2 * cells), west = id.tx * size, north = (id.ty + 1) * size, last = 2 * cells - 1;
   const u = (x - west) / cell, v = (north - y) / cell;
   const c = Math.min(last, Math.max(0, Math.floor(u))), r = Math.min(last, Math.max(0, Math.floor(v))), fu = u - c, fv = v - r;
