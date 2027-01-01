@@ -3,7 +3,7 @@ name: bake
 on:
   push:
     branches: [main]
-    paths: ['world/**/*.json', 'tools/bake/*.py', 'tools/check/world.py', 'tools/requirements.txt']
+    paths: ['.github/workflows/bake.yml', 'world/**/*.json', 'tools/bake/*.py', 'tools/check/world.py', 'tools/requirements.txt']
 permissions:
   contents: read
 concurrency:
