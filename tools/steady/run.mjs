@@ -8,7 +8,7 @@ import { decode } from 'fast-png';
 import { launch, picture } from '../browser.mjs';
 import { serve } from '../smoothness/serve.mjs';
 
-const { values: args } = parseArgs({ options: { world: { type: 'string' }, at: { type: 'string' }, dir: { type: 'string', default: 'dist' }, globe: { type: 'boolean', default: false } } });
+const { values: args } = parseArgs({ options: { world: { type: 'string' }, at: { type: 'string' }, dir: { type: 'string', default: 'dist' }, flat: { type: 'boolean', default: false } } });
 if (!existsSync(join(args.dir, 'index.html'))) throw new Error(`Nothing in ${args.dir}. Run npm run build first.`);
 args.world ??= existsSync(join(args.dir, 'world/world.json')) ? '' : 'test-world';
 /** `off` is miles east and north of the place, `up` miles above the ground there. Each looks out over mountains. */
@@ -35,7 +35,7 @@ await page.addInitScript(() => { // a frame at a time, or software falls behind:
   window.requestAnimationFrame = (f) => { drawn().then(() => raf(f)); return 0; };
   Object.defineProperty(document, 'hidden', { get: () => true });
 });
-if (args.globe) url.searchParams.set('globe', '');
+if (args.flat) url.searchParams.set('flat', '');
 await page.goto(url.href);
 await page.waitForFunction(() => window.__map, null, { timeout: 90_000 });
 await page.evaluate(async () => {

@@ -20,18 +20,18 @@ jobs:
     env:
       FULL: ${{ github.event_name == 'workflow_dispatch' || '' }}
     steps:
-      - uses: actions/checkout@v7
-        with: { fetch-depth: 2 } # GitHub's merge of the branch and main, whose first parent is main
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with: { fetch-depth: 2, persist-credentials: false } # GitHub's merge of the branch and main, whose first parent is main
       - id: plan
         if: ${{ !env.FULL }}
         run: node tools/check/changed.mjs --since HEAD^1 --plan
       - if: env.FULL || steps.plan.outputs.python
-        uses: actions/setup-python@v7
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with: { python-version: '3.13', cache: pip, cache-dependency-path: tools/requirements.txt }
       - if: env.FULL || steps.plan.outputs.python
         run: pip install -r tools/requirements.txt
       - if: env.FULL || steps.plan.outputs.node
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with: { node-version: 22, cache: npm }
       - if: env.FULL || steps.plan.outputs.node
         run: npm ci
@@ -41,8 +41,8 @@ jobs:
           sudo apt-get install -y mesa-vulkan-drivers # without it Chromium's own software WebGPU crashes here
       - run: ${{ env.FULL && 'npm run check' || 'node tools/check/changed.mjs --since HEAD^1' }}
       - if: env.FULL # publish.yml shows it at /next/ when asked to
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with: { name: site, path: "dist\n!dist/test-world", retention-days: 7 }
       - if: failure()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with: { name: flight, path: out/flight, if-no-files-found: ignore, retention-days: 3 }

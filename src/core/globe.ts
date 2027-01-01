@@ -21,6 +21,15 @@ export interface GlobeTable { cols: number; rows: number; dirs: readonly number[
 /** Where one stands: the direction from the middle of the globe, and the map's east and north there. */
 export interface Footing { n: Dir; east: Dir; north: Dir }
 
+/** A way over the sphere. `at` gives the place a share of the way along, looked for near `from`, and how much the map's north turns from there. */
+export interface Arc { miles: number; at(along: number, from: XY): { p: XY; turn: number } }
+
+/** How far the map's north turns from one place to another, in radians, if one takes it along the straight way there. */
+function turned(f: Footing, g: Footing) {
+  const k = cross3(f.n, g.n), c = Math.max(-0.999999, dot3(f.n, g.n)), north = sum(sum(f.north, c, cross3(k, f.north)), 1, k, dot3(k, f.north) / (1 + c));
+  return Math.atan2(dot3(north, g.east), dot3(north, g.north));
+}
+
 /** A grid without any shaping: each place at its own latitude, and longitude in proportion to x. */
 export function plainTable(cols = 64): GlobeTable {
   const rows = cols / 2 + 1, dirs: number[] = [];
@@ -75,6 +84,8 @@ export class Globe {
       uUp: v3(), uAxes: uniform(new Matrix3()).setGroup(renderGroup),
       /** How far the horizon lies below level, in radians. */
       uDip: uniform(0).setGroup(renderGroup),
+      /** How far the map's north has turned under the camera since the start, in radians. */
+      uTurned: uniform(0).setGroup(renderGroup),
     };
   }
 
@@ -158,10 +169,15 @@ export class Globe {
     return this.arrive(p, f, unit(sum(sum(f.n, c, cross3(k, f.n)), 1, k, dot3(k, f.n) / (1 + c))));
   }
   private arrive(p: XY, f: Footing, n: Dir): { p: XY; turn: number } {
-    const q = this.find(n, p), g = this.footing(q);
-    const k = cross3(f.n, g.n), c = dot3(f.n, g.n); // north, taken along without turning it
-    const north = sum(sum(f.north, c, cross3(k, f.north)), 1, k, dot3(k, f.north) / (1 + c));
-    return { p: q, turn: Math.atan2(dot3(north, g.east), dot3(north, g.north)) * DEG };
+    const q = this.find(n, p);
+    return { p: q, turn: turned(f, this.footing(q)) * DEG };
+  }
+  /** The shortest way over the sphere. None for places so near that the map's straight line is as good. */
+  arc(a: XY, b: XY): Arc | null {
+    const f = this.footing(a), n = this.at(b[0], b[1]), angle = 2 * Math.asin(Math.min(1, Math.hypot(...sum(n, 1, f.n, -1)) / 2));
+    if (angle * this.radius < 2) return null;
+    const off = sum(n, 1, f.n, -dot3(n, f.n)), to = Math.hypot(...off) > 1e-6 ? unit(off) : f.north; // from one end of the world to the other, any way will do
+    return { miles: angle * this.radius, at: (along, from) => this.arrive(from, this.footing(from), sum(f.n, Math.cos(angle * along), to, Math.sin(angle * along))) };
   }
   /** Miles east and north over the ground from a to b, which are near each other. */
   between(a: XY, b: XY): XY {
@@ -178,7 +194,8 @@ export class Globe {
 
   /** Once a frame, for the camera's place and its height above the sea. */
   look(p: XY, y: number) {
-    const { uniforms: u, radius: R } = this, f = (this.eye = this.footing(p)), d = 1;
+    const { uniforms: u, radius: R } = this, was = this.eye, f = (this.eye = this.footing(p)), d = 1;
+    u.uTurned.value = (u.uTurned.value + turned(was, f)) % (2 * Math.PI);
     this.eyeY = y;
     const q = (dx: number, dz: number): Dir => { const s = sum(this.at(p[0] + dx, p[1] - dz), R, f.n, -R); return [dot3(s, f.east), dot3(s, f.n), -dot3(s, f.north)]; };
     const e = q(d, 0), w = q(-d, 0), s = q(0, d), n = q(0, -d), es = q(d, d), wn = q(-d, -d), en = q(d, -d), ws = q(-d, d);
@@ -190,6 +207,8 @@ export class Globe {
     u.uAxes.value.set(...f.east, ...f.n, -f.north[0], -f.north[1], -f.north[2]);
     u.uDip.value = Math.acos(R / (R + Math.max(0, y)));
   }
+  /** A direction from the middle of the globe, along the scene's axes. */
+  toScene(d: Dir, out: { x: number; y: number; z: number }) { const { east, n, north } = this.eye; out.x = dot3(d, east); out.y = dot3(d, n); out.z = -dot3(d, north); }
   /** From the camera to a place, this many miles above the sea. */
   seen(x: number, y: number, up: number, out: { x: number; y: number; z: number }) { return this.place(this.at(x, y), up, out); }
   private place(n: Dir, up: number, out: { x: number; y: number; z: number }) {

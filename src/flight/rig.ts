@@ -1,6 +1,6 @@
 // The camera and how it moves. Knows nothing about fingers or keys, so it can be tested alone.
 import { FEET_PER_MILE, type WorldMeta, type XY } from '../contracts';
-import type { Dir, Globe } from '../core/globe';
+import type { Arc, Dir, Globe } from '../core/globe';
 import { EXAGGERATION } from '../core/scale';
 import { clamp, comfortPitch, ease, RAD, ray, reach, smooth, zoomPath, type Lens } from './view';
 
@@ -31,8 +31,12 @@ export interface TripOptions { altitudeMiles?: number; seconds?: number; look?: 
 interface Trip {
   from: XY; dx: number; dy: number; path: ReturnType<typeof zoomPath>; alt1: number;
   pitch0: number; pitch1: number; heading0: number; turn: number; lands: boolean; ground0: number; t: number; seconds: number; lift: number; done: () => void;
+  /** On the globe, the way over the sphere, the heading at the end, and how far the map's north has turned so far. */
+  arc: Arc | null; aim: number; swung: number;
 }
 
+/** The same turn, the short way round. */
+const halfTurn = (deg: number) => ((((deg + 180) % 360) + 360) % 360) - 180;
 /** Zooms a height by e^amount. Steps don't shrink to nothing near the ground. */
 const scaled = (clear: number, amount: number) => (clear + WALK) * Math.exp(amount) - WALK;
 
@@ -262,12 +266,13 @@ export class Rig {
       }
     }
     y = clamp(y, this.meta.yMin, this.meta.yMax);
-    const dx = this.lapDelta(this.pos[0], x), dy = y - this.pos[1];
-    const path = zoomPath(Math.hypot(dx, dy), ((lands ? this.clear : this.y) + NEAR) * 1.6, ((lands ? MIN_CLEAR : alt1) + NEAR) * 1.6);
+    const dx = this.lapDelta(this.pos[0], x), dy = y - this.pos[1], arc = this.globe?.arc(this.pos, [x, y]) ?? null;
+    const path = zoomPath(arc?.miles ?? Math.hypot(dx, dy), ((lands ? this.clear : this.y) + NEAR) * 1.6, ((lands ? MIN_CLEAR : alt1) + NEAR) * 1.6);
     const time = this.calm ? 0 : seconds ?? clamp(path.length * 0.85, 1, 7);
     this.pace = null;
+    const turn = lands ? ((land - this.heading + 540) % 360 + 360) % 360 - 180 : 0;
     return new Promise((done) => {
-      this.trip = { from: this.pos, dx, dy, path, alt1, pitch0: this.pitch, pitch1, heading0: this.heading, turn: lands ? ((land - this.heading + 540) % 360 + 360) % 360 - 180 : 0, lands, ground0: this.y - this.clear, t: 0, seconds: time, lift: 0, done };
+      this.trip = { from: this.pos, dx, dy, path, alt1, pitch0: this.pitch, pitch1, heading0: this.heading, turn: arc ? halfTurn(turn - this.swing(arc)) : turn, arc, aim: this.heading + turn, swung: 0, lands, ground0: this.y - this.clear, t: 0, seconds: time, lift: 0, done };
     });
   }
   /** Walks to a point, not too far in one go, facing the way one goes. */
@@ -279,11 +284,22 @@ export class Rig {
     }
     return this.flyTo([this.pos[0] + dx * k, this.pos[1] + dy * k], { land: this.heading, seconds: 0.5 + far * k * 12 });
   }
+  /** How far the map's north turns on the way. A trip flies straight on and makes up for this bit by bit, or the world
+   *  would whirl round where it passes a pole. */
+  private swing(arc: Arc): number {
+    let sum = 0, p = this.pos;
+    for (let i = 1; i <= 200; i++) { const q = arc.at(i / 200, p); sum += q.turn; p = q.p; }
+    return sum;
+  }
   private travel(trip: Trip, dt: number) {
     trip.t = Math.min(1, trip.t + dt / Math.max(trip.seconds, 1e-3));
     const at = trip.path.at(smooth(trip.t)), end = trip.t === 1;
-    const go = (along: number): XY => [trip.from[0] + trip.dx * along, trip.from[1] + trip.dy * along];
-    this.moveTo(...go(end ? 1 : at.along));
+    const go = (along: number): XY => (trip.arc && along < 1 ? trip.arc.at(along, this.pos).p : [trip.from[0] + trip.dx * along, trip.from[1] + trip.dy * along]);
+    if (trip.arc && !end) {
+      const q = trip.arc.at(at.along, this.pos);
+      trip.swung += q.turn;
+      this.moveTo(...q.p);
+    } else this.moveTo(...go(end ? 1 : at.along));
     const up = at.span / 1.6 - NEAR;
     // A landing counts from the ground, asked anew each frame because it sharpens on the way.
     if (trip.lands) this.y = trip.ground0 + (this.shown(this.groundFt(go(1))) - trip.ground0) * smooth(trip.t) + up;
@@ -297,7 +313,7 @@ export class Rig {
     }
     this.hold = null;
     this.stayAboveGround();
-    this.look(trip.heading0 + trip.turn * smooth(trip.t) - this.heading, 0);
+    this.look((end ? trip.aim : trip.heading0 + trip.swung + trip.turn * smooth(trip.t)) - this.heading, 0);
     this.pitch = trip.pitch0 + (trip.pitch1 - trip.pitch0) * smooth(trip.t);
     if (end) { this.trip = null; this.cut = false; trip.done(); }
   }

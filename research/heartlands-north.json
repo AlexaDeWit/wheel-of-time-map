@@ -7336,6 +7336,57 @@
    "stated": true
   },
   {
+   "id": "al-thor-farm",
+   "name": "The al'Thor farm",
+   "aliases": [
+    "Tam al'Thor's farm",
+    "Tam al'Thor's home",
+    "Rand's home"
+   ],
+   "kind": "place",
+   "type": "farm",
+   "region": "westwood",
+   "importance": 3,
+   "rel": [
+    {
+     "to": "emonds-field",
+     "how": "direction",
+     "dir": "W"
+    },
+    {
+     "to": "quarry-road",
+     "how": "near"
+    }
+   ],
+   "status": "inhabited",
+   "terrain": "clearing in the Westwood, with fields between the yard and the trees",
+   "look": "Home of Tam al'Thor and his son Rand. A plain wooden farmhouse under steep thatch, a barn and a stone sheep pen stand in a triangle round the yard, with a tall conical shed for curing tabac by the fields. The nearest neighbours, the Dautrys, are an hour away.",
+   "src": [
+    {
+     "book": "EotW",
+     "ch": 1,
+     "note": "few farms this far out in the Westwood"
+    },
+    {
+     "book": "EotW",
+     "ch": 5,
+     "note": "the farm, its buildings and its neighbours"
+    },
+    {
+     "book": "EotW",
+     "ch": 6,
+     "note": "through the woods to the Quarry Road, then east to Emond's Field"
+    },
+    {
+     "book": "TSR",
+     "ch": 29,
+     "note": "just past the Quarry Road; its tabac field, garden and fruit trees"
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
    "id": "watch-hill",
    "name": "Watch Hill",
    "kind": "place",

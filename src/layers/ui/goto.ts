@@ -4,7 +4,7 @@ import { standingFt } from '../../core/ground';
 import { lapDelta, reachOf, type Feature } from './feature';
 import type { Target } from './news';
 
-const HEIGHT: Record<string, number> = { city: 3.5, town: 2, village: 1, inn: 0.7, fortress: 2, ruin: 2, peak: 12, island: 12, pass: 6 };
+const HEIGHT: Record<string, number> = { city: 3.5, town: 2, village: 1, farm: 0.25, inn: 0.7, fortress: 2, ruin: 2, peak: 12, island: 12, pass: 6 };
 
 function go(ctx: Ctx, pos: XY, height: number) {
   // As drawn, models that lay their own ground included. `|| 0` keeps a missing height from losing the camera.
@@ -14,7 +14,7 @@ function go(ctx: Ctx, pos: XY, height: number) {
 }
 
 /** Places with streets, or at least lanes, to stand in. */
-const STREETS = new Set(['city', 'town', 'village', 'fortress', 'stedding']);
+const STREETS = new Set(['city', 'town', 'village', 'farm', 'fortress', 'stedding']);
 export const hasStreets = (f: Feature) => f.kind === 'place' && STREETS.has(f.data.type);
 
 export function goTo(ctx: Ctx, f: Feature) {
