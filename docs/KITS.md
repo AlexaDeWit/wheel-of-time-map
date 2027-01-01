@@ -4,7 +4,7 @@ A kit is how one culture builds: shared parts, and recipes that put them togethe
 
 Nothing from a kit is on the map yet: see "Systems before detail" in [BUILD.md](BUILD.md). It waits in the gallery, `gallery.html`, which draws through the towns' own pool (`src/layers/settlements/pool.ts`). So a thing looks there, and comes and goes with distance, as it will on the map.
 
-The worked example is `src/kits/two-rivers/`. Read it beside this page.
+The worked example is `src/kits/two-rivers/`. Read it beside this page. `src/kits/andor/` shows what a larger country needs: houses by quarter, a dozen buildings that share one helper (`inns.ts`), and a gate.
 
 ## Files
 
@@ -64,6 +64,7 @@ Nothing ever moves or changes size. The top form is made for a desktop. A phone 
 - `signs()` hangs a sign on a wall and puts what it shows on both sides of its board. **Every inn gets one.** If the books don't say what it shows, invent something that fits its name and mark it as a guess.
 - `b.from(x, y, z, turn)` gives a frame of its own, for a stable across the yard.
 - Use `b.rng`, `b.between` and `b.pick` for chance, and never `Math.random`: the same seed must give the same house.
+- **Borrow before you model.** A kit may list another kit's parts among its own (`andor/parts.ts` does), and a part of the same name as a common one takes its place. A gate that calls its great vault `archway` is kept by `ruin()` as any arch is.
 
 Plain shapes from the towns can be used by name: `body` and `block` go on below the ground, for slopes, and `common`'s `box` has an underside, for what hangs over.
 
@@ -92,6 +93,8 @@ Steep roofs need care of their own. Above a pitch of 1.2 the roof is most of wha
 For tile, slate or shingle, don't model a roof by hand. `pitched(cover, [bay, height, depth])` in `roofs.ts` gives a bay and its end, and `hipped(cover, [w, rise, deep])` half a hip roof, both with a plain form that fits. Model one at the middle of the sizes you need: it stretches by about half as much again each way. The larger the part, the larger its tiles, because a part may have only so many triangles. So give a great roof a part of its own.
 
 `quarter` says where a house is found: `village`, `outer` (the outer town round a city), `city` or `inner` (its finest part). Each quarter gets a lane in the gallery and is counted by itself for the limit on kinds.
+
+**A fine window is several parts.** A surround in cut stone, a casement in wood and a balcony in iron can each be used with others, where one part could have only one material. Set each further out than what lies under it, and remember that a facing such as `ashlar` stands out from the wall too.
 
 In a row, leave out windows on the sides that touch a neighbour (`plot.place`). The test checks all of it.
 
@@ -143,3 +146,5 @@ npx vite build && node tools/gallery/look.mjs out/look <kit>/<building> --yaw=30
 ## Joining the towns, later
 
 The towns lay out stretches of houses under one roof (`Home` in `settlements/plan.ts`). Each house in one becomes a `Plot` with its `place` in the row. Its `as` parts get the `far` of the stretch, as `close.ts` does now, and its parts take the home's seed. Before that, the pool must give back kinds that nothing uses any more, because a flight over many cultures meets more than it has room for.
+
+A town and its kit must use the same materials, or a house changes colour as one comes near. Andor's do not yet: the towns' `BRICK` is dyed orange (`wall|Desert`), and the books' brick there is red, which the kit dyes `wall|Rock`. The towns' `SLATE` is red too, in the Woven style. Change the towns' entry when the two are joined.
