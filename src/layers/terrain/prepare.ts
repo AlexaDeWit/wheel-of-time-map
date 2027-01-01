@@ -5,6 +5,7 @@
 // must therefore be a function of world position and of samples that both neighbours hold.
 import { Biome, FEET_PER_MILE, TILE_SAMPLES } from '../../contracts';
 import { levelled, padsIn, type Pad } from '../../core/pad';
+import { carve, type Water } from './channels';
 import { decodeTile, TILE_STRIDE, tileSize, type TileData, type TileId } from '../../core/tiles';
 
 const N = TILE_STRIDE, CELLS = TILE_SAMPLES - 1;
@@ -20,6 +21,8 @@ export interface Job {
   plain: boolean;
   /** Ground to make level, of the whole map or only what touches this tile. */
   pads?: Pad[];
+  /** Rivers and lake shores near the tile, from Channels.near(). */
+  channels?: Water;
 }
 export interface Prepared {
   data: Grown;
@@ -34,7 +37,7 @@ export interface Prepared {
   land: number;
 }
 
-/** `rawFt` is the height before any ground was made level. Finer tiles grow from it, so that depths agree. */
+/** `rawFt` is the height before any ground was made level or cut for a river. Finer tiles grow from it, so that depths agree. */
 export type Grown = TileData & { rawFt?: Float32Array };
 
 export const NEIGHBOURS = [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]] as const;
@@ -207,6 +210,11 @@ export function prepare(job: Job): Prepared {
     for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
       out[r * N + c] = levelled(pads, id.tx * tileSize(id.z) + (c - 1) * s, (id.ty + 1) * tileSize(id.z) - (r - 1) * s, raw[r * N + c]);
     }
+  }
+
+  if (job.channels) {
+    d.rawFt ??= d.heightFt;
+    d.heightFt = carve(id, job.channels, d.biome, d.heightFt, pads);
   }
 
   const h = d.heightFt, range = new Float32Array(8), half = CELLS / 2;
