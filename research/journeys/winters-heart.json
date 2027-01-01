@@ -30,7 +30,7 @@
   {"id": "wh-alanna-to-tear", "name": "Alanna is sent to the rebels of Tear", "book": "WH", "order": 3, "from": "wh-cadsuane-finds-rand", "who": ["Alanna"], "stops": [
    {"at": "far-madding", "what": "Rand asks her to fetch four sisters he trusts, and to make peace with the rebels in Haddon Mirk.", "basis": "book", "src": [{"book": "WH", "ch": 25}]},
    {"at": "cairhien-city", "by": "gateway", "after": "from just north of Far Madding", "what": "She comes for Merana, Rafela, Bera and Faeldrin.", "basis": "inferred", "why": "Rand only feels her leap far to the north. Cairhien is where he told her to go.", "src": [{"book": "WH", "ch": 25}, {"book": "WH", "ch": 32}]},
-   {"near": ["tear-city"], "who": ["Alanna", "Merana", "Rafela", "Bera", "Faeldrin"], "by": "gateway", "days": [1, 1], "after": "a day later", "what": "They come out somewhere in Tear. A merchant says that the Stone is under siege.", "basis": "inferred", "why": "Rand can’t tell whether she is in Haddon Mirk or in the city. The map has the forest as land, not as a place, so we give the city.", "src": [{"book": "WH", "ch": 32}]}
+   {"near": ["tear-city", "haddon-mirk"], "who": ["Alanna", "Merana", "Rafela", "Bera", "Faeldrin"], "by": "gateway", "days": [1, 1], "after": "a day later", "what": "They come out somewhere in Tear. A merchant says that the Stone is under siege.", "basis": "inferred", "why": "Rand can’t tell whether she is in Haddon Mirk or in the city.", "src": [{"book": "WH", "ch": 32}]}
   ]},
   {"id": "wh-renegades", "name": "The men who hunt Rand", "book": "WH", "order": 2, "who": ["Rochaid", "Kisman", "Torval", "Gedwyn"], "stops": [
    {"at": "cairhien-city", "what": "They fail to kill Rand in the Sun Palace, and Mazrim Taim gives them one last chance.", "basis": "inferred", "why": "Kisman remembers it. The attack itself is in the book before.", "src": [{"book": "WH", "ch": 22}]},
@@ -61,7 +61,7 @@
   ]},
   {"id": "wh-merilille-finds-the-camps", "name": "Merilille is sent to the Borderlanders", "book": "WH", "order": 2, "who": ["Merilille", "ten of the Queen’s Guard"], "stops": [
    {"at": "caemlyn", "what": "She is glad to get away from the Sea Folk, whom she has had to teach.", "basis": "inferred", "why": "She tells it when she comes back.", "src": [{"book": "WH", "ch": 26}]},
-   {"near": ["new-braem"], "by": "gateway", "days": [0, 0], "what": "She finds the Shienarans on the first day, and then talks with all four rulers, each day in a different camp.", "basis": "inferred", "why": "The camps have no names. They are a few miles apart in Braem Wood, within five miles of where the gateway opened.", "src": [{"book": "WH", "ch": 26}]},
+   {"near": ["braem-wood"], "by": "gateway", "days": [0, 0], "what": "She finds the Shienarans on the first day, and then talks with all four rulers, each day in a different camp.", "basis": "inferred", "why": "The camps have no names. They are a few miles apart in Braem Wood, within five miles of where the gateway opened.", "src": [{"book": "WH", "ch": 26}]},
    {"at": "caemlyn", "by": "gateway", "days": [7, 7], "after": "seven days after she left", "what": "A gateway is opened for her every day until she comes through it. She goes back with Elayne’s letter the same day, an hour ahead of her.", "basis": "book", "src": [{"book": "WH", "ch": 26}, {"book": "WH", "ch": 27}]}
   ]},
   {"id": "wh-borderland-rulers-wait", "name": "The Borderland rulers come to Andor", "book": "WH", "order": 2, "who": ["Ethenielle", "Paitar", "Easar", "Tenobia", "their armies"], "stops": [

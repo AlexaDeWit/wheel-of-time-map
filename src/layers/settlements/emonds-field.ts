@@ -13,7 +13,7 @@
 // garden behind; common grazing on the green; a weir, pond and race at the mill; willows lopped above the
 // reach of cattle. Sources: Historic England, "Introductions to Heritage Assets", on medieval settlements
 // and on mills; Wikipedia, "Pollarding". Which house stands where, the smithy's place and all distances are guesses.
-import { CONIFER, EARTH, GRASS, PAVING, REEDS, THATCH, WATER, WOODLAND, WORN, type Kit, type Mat } from './kits';
+import { EARTH, GRASS, PAVING, REEDS, THATCH, WATER, WOODLAND, WORN, type Kit, type Mat } from './kits';
 import { choose, standing } from './dress';
 import { fields, floor, homeOf, Use, walk, type Builder, type P2 } from './plan';
 
@@ -61,10 +61,7 @@ export function* emondsField(b: Builder, kit: Kit): Generator<void, P2> {
     p.order = last = last && q && q.x === p.x && q.z === p.z ? last : order + 0.1 * b.rng(); // a trunk and its leaves together
   } };
   const tree = (x: number, z: number, size: number, conifer = false, u: Use = use) => {
-    const h = size * b.between(0.9, 1.2), turn = b.rng() * TAU;
-    b.add('trunk', 'trunk', u, x, z, turn, size * 0.09, h * 0.4, size * 0.09);
-    if (conifer) { b.add('cone', CONIFER, u, x, z, turn, size * 0.62, h * 1.25, size * 0.62, h * 0.16); return; }
-    b.add('crown', 'leaf', u, x, z, turn, size * b.between(0.8, 1), h * 0.8, size * b.between(0.8, 1), h * 0.26);
+    b.tree(u, x, z, size * (conifer ? 0.8 : 1.1), conifer ? b.pick(['pine', 'pine', 'fir']) : size < 24 ? 'fruit' : 'wild');
   };
 
   // The three roads, along whatever headings the map gives them. South is the Old Road, west the Quarry Road.
@@ -130,8 +127,7 @@ export function* emondsField(b: Builder, kit: Kit): Generator<void, P2> {
   const fx = ix + 4, fz = iz + 158;
   for (const [u, v, w, d] of [[-74, 0, 7, 150], [74, 14, 7, 118], [-30, -74, 88, 7], [48, -74, 40, 7], [0, 74, 150, 7], [-20, 6, 5, 60]]) b.add('block', 'stone', Use.Mark, fx + u, fz + v, 0, w, b.between(2.5, 5), d, 0, 0.72);
   // A bole thirty paces around is about 27 feet through.
-  b.add('tower', 'trunk', Use.Mark, fx, fz, 0.4, 27, 42, 27, 0, 1);
-  for (const [u, v, w, up] of [[0, 0, 112, 34], [-44, 18, 74, 26], [40, 30, 78, 24], [22, -40, 70, 28], [-30, -34, 66, 30]]) b.add('crown', 'leaf', Use.Mark, fx + u, fz + v, u, w, w * 0.62, w, up, b.between(0.88, 1.05));
+  b.add('tree-oak', 'tree', Use.Mark, fx, fz, 0.4, 178, 108, 178);
   ground.take(fx, fz, 176, 176, 0);
 
   // Willows from the Green to the mill and beyond: hanging ones, and lopped ones where cattle graze.
@@ -140,8 +136,8 @@ export function* emondsField(b: Builder, kit: Kit): Generator<void, P2> {
     if (x < -735 || b.rng() < (x < 0 ? 0.42 : 0.24) || Math.abs(x) < 34 || [-560, -262].some((v) => Math.abs(x - v) < 20) || (x > 930 && x < 1060)) continue;
     const off = side * (streamAt(x).wide / 2 + b.between(9, 17)), px = x - off * Math.sin(turn), pz = z + off * Math.cos(turn), big = b.between(20, 34);
     if ([north, south, west].some((a) => px * Math.cos(a) + pz * Math.sin(a) > 0 && Math.abs(pz * Math.cos(a) - px * Math.sin(a)) < 20)) continue; // not in the road
-    if (x > 200 && b.rng() < 0.55) { b.add('trunk', 'trunk', use, px, pz, 0, 4.5, 11, 4.5); b.add('crown', 'leaf', use, px, pz, b.rng() * TAU, 14, 13, 14, 9, b.between(1, 1.2)); }
-    else { b.add('trunk', 'trunk', use, px, pz, 0, 3.4, big * 0.5, 3.4); b.add('willow', 'leaf', use, px, pz, b.rng() * TAU, big, big * 0.95, big, 3, b.between(1, 1.25)); }
+    if (x > 200 && b.rng() < 0.55) b.add('tree-willow', 'tree', use, px, pz, b.rng() * TAU, 15, 21, 15); // lopped
+    else b.tree(use, px, pz, big, 'willow');
     ground.take(px, pz, 14, 14, 0);
   }
   detail(0.2, from);

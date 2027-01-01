@@ -9,6 +9,137 @@
  ],
  "features": [
   {
+   "id": "worlds-end-cliff-top",
+   "name": "World's End",
+   "kind": "place",
+   "type": "other",
+   "region": "saldaea",
+   "importance": 4,
+   "rel": [
+    {
+     "to": "saldaea",
+     "how": "in"
+    },
+    {
+     "to": "kayacun",
+     "how": "near"
+    }
+   ],
+   "terrain": "Level ground that stops at a sea cliff.",
+   "look": "The land simply ends. Past the cliff's edge there is nothing but ocean. Lan starts his ride across the Borderlands here.",
+   "src": [
+    {
+     "book": "KoD",
+     "ch": 20,
+     "note": "where Nynaeve leaves Lan, at the far western end of the Borderlands"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true
+  },
+  {
+   "id": "blood-springs",
+   "name": "Blood Springs",
+   "kind": "place",
+   "type": "battlefield",
+   "region": "shienar",
+   "importance": 4,
+   "rel": [
+    {
+     "to": "river-mora",
+     "how": "on"
+    },
+    {
+     "to": "field-of-merrilor",
+     "how": "upstream"
+    }
+   ],
+   "terrain": "A river running over red rocks, with hills beside it and rough land to the east.",
+   "look": "The rocks under the water are red, so the river seems to run with blood.",
+   "src": [
+    {
+     "book": "AMoL",
+     "ch": 18,
+     "note": "its name, its hills, and the army's retreat to it"
+    },
+    {
+     "book": "AMoL",
+     "ch": 24
+    },
+    {
+     "book": "AMoL",
+     "ch": 28,
+     "note": "rough land east of the hills"
+    }
+   ],
+   "confidence": "low",
+   "stated": false
+  },
+  {
+   "id": "hawal-ford",
+   "name": "Hawal Ford",
+   "kind": "place",
+   "type": "other",
+   "region": "shienar",
+   "importance": 5,
+   "rel": [
+    {
+     "to": "river-mora",
+     "how": "on"
+    },
+    {
+     "to": "field-of-merrilor",
+     "how": "near"
+    }
+   ],
+   "terrain": "River shallows just below the south end of Polov Heights, with bogs on the Arafellin side.",
+   "look": "The only good crossing of the Mora near Merrilor, between Arafel and Shienar.",
+   "src": [
+    {
+     "book": "AMoL",
+     "ch": 5
+    },
+    {
+     "book": "AMoL",
+     "ch": 36
+    },
+    {
+     "book": "AMoL",
+     "ch": 37
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "kandor-ford",
+   "name": "Ford into Arafel",
+   "kind": "place",
+   "type": "battlefield",
+   "region": "kandor",
+   "importance": 5,
+   "rel": [
+    {
+     "to": "kandor-arafel-border-river",
+     "how": "on"
+    }
+   ],
+   "terrain": "A ford in a deep river, less than a quarter of a mile from hills that run east and west along Kandor's southern edge.",
+   "look": "Crossing at the south-eastern tip of Kandor, where Egwene's army holds the river. The book gives the ford no name; ours only says what it is.",
+   "src": [
+    {
+     "book": "AMoL",
+     "ch": 25
+    },
+    {
+     "book": "AMoL",
+     "ch": 26
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
    "id": "great-blight",
    "name": "Great Blight",
    "kind": "region",
