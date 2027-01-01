@@ -201,6 +201,19 @@ Write `build` as a generator (`*build`) and `yield` in its loops, every half mil
 - Towns plant the same trees. `b.tree(use, x, z, room, sort)` in a plan picks a kind that grows round the town (`trees` in `site.ts`), a fruit tree or a willow, no taller than its kind. One part is a whole tree, with the shape `tree-<kind>` and the material `tree`. `settlements/trees.ts` has the rules, and `pool.ts` draws it in the same four shapes as the woods do.
 - For a new kind: add its name and plan in `species.ts`, its three colours (leaves, the leaves of some, bark) to `trees` in every style, and its share in `world/trees.json`.
 
+## Traffic
+
+`src/layers/traffic/` moves boats along the trading rivers and ships along the sea lanes, at their true size and speed. `world/trade.json` says who sails where, with sources. The numbers and every single vessel are ours.
+
+- **Nobody remembers anything.** Where a vessel is follows from the clock alone (`trips.ts`, `fishing.ts`), so each makes a real voyage, one sees the same world as everybody else, and what is out of reach costs nothing but a glance at a table. Keep it that way: no state, no random numbers.
+- `track.ts` is the water that a vessel follows, over as many rivers as it takes. Ships keep to the right, and each kind has a lane of its own, so none ever meets another. Routes that share water need different `slot`s. A test enforces it.
+- Shapes come from the ships in `src/kits/ships`, made once in a worker, in a rich and a plain form. To add a kind, give it a line in each table of `kinds.ts` and a look in `hulls.ts`.
+- Rivers are drawn a little above the ground and nearer the eye (`water/ribbons.ts`). What floats on them must be so too, by slightly more: see `PULL` and `LIFT`.
+- Berths off a port are shared out among all fleets that go there (`taken`). At anchor the sails are hauled up to their yards, in the shader.
+- To look for collisions and plain bridges in the way after a change of routes or rivers: `BAKE=public/world npx vitest run src/layers/traffic`.
+- A vessel shows from 2 pixels on, grows to its full size by 4, and never beyond it. At night its lantern shows for six miles as a point of light.
+- Another sort of traffic is another `Mover`.
+
 ## Journeys
 
 `src/layers/journeys/` shows one character's road through one book and flies along it. Nothing shows, and no book's journeys are fetched, until someone asks.

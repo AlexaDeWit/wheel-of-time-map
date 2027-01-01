@@ -1,0 +1,140 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import trade from '../../../world/trade.json';
+import type { Line, World } from '../../contracts';
+import { SHIPS } from '../../kits/ships/vessels';
+import { crossings } from '../roads/crossings';
+import { Course } from '../water/course';
+import { cutsOf } from './hulls';
+import { Fishing } from './fishing';
+import { fleets } from './index';
+import { KINDS, SIZE, type Kind } from './kinds';
+import { Track, legsOf } from './track';
+import { Trips, type Pose } from './trips';
+
+const LAP = 21900, flat = { elevFt: () => 0 }, pose = {} as Pose;
+const river = (id: string, points: Line['points']): Line => ({ id, name: id, type: 'river', importance: 1, confidence: 'high', points });
+const course = (id: string, points: Line['points']) => new Course(river(id, points), LAP, flat);
+const stem = course('stem', [[0, 0, 300, 0.2], [0, -40, 200, 0.3], [20, -80, 100, 0.5], [20, -200, 0, 0.9]]), arm = course('arm', [[60, 0, 300, 0.15], [50, -50, 200, 0.2], [20, -80, 100, 0.25]]);
+const track = new Track(legsOf([stem, arm], [18, -190], [58, -5], LAP), LAP);
+const trips = (more = {}) => new Trips({ kind: 'spray', track, count: 12, out: 3, back: 5.5, slot: 1, seed: 0.3, ...more });
+const turnOf = (a: number, b: number) => Math.abs(b - a - Math.round((b - a) / (2 * Math.PI)) * 2 * Math.PI);
+
+describe('a track', () => {
+  it('goes up one river and into the other, without a jump or a sharp corner', () => {
+    expect(track.legs.map((l) => Math.sign(l.to - l.from))).toEqual([-1, -1]);
+    let last = { ...track.at(0) };
+    for (let d = 0.02; d <= track.length; d += 0.02) {
+      const p = { ...track.at(d) };
+      expect(Math.hypot(p.x - last.x, p.y - last.y)).toBeLessThan(0.03);
+      expect(p.nx * last.nx + p.ny * last.ny).toBeGreaterThan(0.95);
+      last = p;
+    }
+  });
+});
+
+describe('a vessel', () => {
+  it('moves smoothly for ever: no jump, no sudden turn, never faster than its kind', () => {
+    const t = trips(), at = { ...t.pose(3, 0, pose) };
+    for (let s = 20; s < t.period + 100; s += 20) {
+      const p = t.pose(3, s, pose), miles = Math.hypot(p.x - at.x, p.y - at.y);
+      if (miles > (5.5 * 20) / 3600 * 1.35) throw new Error(`${miles * 180} mph after ${s} s`);
+      if (turnOf(at.heading, p.heading) > 0.25) throw new Error(`turned ${turnOf(at.heading, p.heading)} after ${s} s`);
+      Object.assign(at, p);
+    }
+  });
+  it('goes bow first and keeps to the right', () => {
+    const t = trips();
+    for (let i = 0; i < 12; i++) {
+      const a = { ...t.pose(i, 5000, pose) }, b = t.pose(i, 5010, pose);
+      if (a.way < 0.99) continue;
+      expect(turnOf(a.heading, Math.atan2(b.y - a.y, b.x - a.x))).toBeLessThan(0.1);
+      const p = a.course.place(a.s), left = (a.x - p.x) * -Math.sin(a.heading) + (a.y - p.y) * Math.cos(a.heading);
+      if (Math.abs(a.x - 20) > 2 || a.y > -75) expect(left).toBeLessThan(0);
+    }
+  });
+});
+
+describe('a fleet', () => {
+  it('never runs into itself, nor leaves the water', () => {
+    const t = trips({ count: 40 }), at: [number, number][] = [];
+    for (let time = 0; time < 2e6; time += 54321) {
+      for (let i = 0; i < 40; i++) {
+        const p = t.pose(i, time, pose), mid = p.course.place(p.s);
+        at[i] = [p.x, p.y];
+        if (!track.legs.some((l, k) => Math.abs((k ? l.from : l.to) - p.s) < 1)) expect(Math.hypot(p.x - mid.x, p.y - mid.y)).toBeLessThan(mid.halfWidth * 0.85);
+        for (let j = 0; j < i; j++) expect(Math.hypot(at[j][0] - p.x, at[j][1] - p.y) * 6000).toBeGreaterThan(SIZE.spray.long);
+      }
+    }
+  });
+});
+
+describe('boats at their nets', () => {
+  it('stay near the bank, out of every lane, and hardly move', () => {
+    const t = new Fishing({ kind: 'fisher', track, count: 30, out: 0, back: 0, slot: 0, seed: 0.4 }), at = {} as Pose;
+    for (let i = 0; i < 30; i++) for (let time = 0; time < 5000; time += 50) {
+      const a = { ...t.pose(i, time, at) }, b = { ...t.pose(i, time + 1, at) }, mid = track.at(t.roughly(i)), off = Math.hypot(a.x - mid.x, a.y - mid.y) / mid.half;
+      if (Math.abs(a.y + 80) > 3) { expect(off).toBeGreaterThan(0.8); expect(off).toBeLessThan(1.05); }
+      expect(Math.hypot(b.x - a.x, b.y - a.y) * 5280).toBeLessThan(1);
+    }
+  });
+});
+
+describe('the trade', () => {
+  it('keeps routes that share water in lanes of their own', () => {
+    for (const a of trade.routes) for (const b of trade.routes) {
+      // Two routes that only meet end to end, or part before they meet, may use the same lanes.
+      const apart = [['tar-valon-tear', 'medo-tar-valon'], ['maradon-whitebridge', 'whitebridge-illian'], ['aringill-cairhien', 'tar-valon-tear'], ['aringill-cairhien', 'medo-tar-valon'], ['tear-cairhien', 'medo-tar-valon']].some((p) => p.includes(a.id) && p.includes(b.id));
+      if (a.id >= b.id || apart || !a.rivers.some((r) => b.rivers.includes(r))) continue;
+      const lanes = (r: typeof a) => Object.keys(r.ships).map((_, i) => r.slot + i);
+      expect(lanes(a).filter((l) => lanes(b).includes(l)), `${a.id} and ${b.id}`).toEqual([]);
+    }
+  });
+  it('has a source or a reason for every route', () => {
+    for (const r of [...trade.routes, ...trade.ferries]) { expect(r.src.length, r.id).toBeGreaterThan(0); expect(r.basis).toBe('told'); }
+    for (const r of [...trade.fishing, ...trade.sea]) expect(r.basis === 'told' ? r.src.length : r.why?.length, r.id).toBeGreaterThan(0);
+  });
+});
+
+describe('the shapes', () => {
+  it.each([...KINDS])('a %s has both forms, ends just under the water, and is as large as its table says', (kind: Kind) => {
+    const { hull, sails } = cutsOf(kind);
+    for (const c of [...hull, ...(sails ?? [])]) { expect(c.at.length).toBeGreaterThan(0); expect(Math.min(...c.at.filter((_, i) => i % 3 === 1))).toBeGreaterThanOrEqual(-1.3); }
+    for (const c of sails ?? []) { expect(c.yard!.every((y, i) => y >= c.at[i * 3 + 1] - 1e-3)).toBe(true); expect(c.yard!.some((y, i) => y > c.at[i * 3 + 1] + 8)).toBe(true); }
+    const xs = [...hull[0].at].filter((_, i) => i % 3 === 0), zs = [...hull[1].at].filter((_, i) => i % 3 === 2 && !hull[1].sweep[(i - 2) / 3]);
+    const longer = Math.max(...xs) - Math.min(...xs) - SIZE[kind].long, { rig } = SHIPS[kind] as { rig?: { sprit?: { long: number } } };
+    expect(longer).toBeGreaterThan(-12); expect(longer).toBeLessThan(12 + (rig?.sprit?.long ?? 0)); // without what sticks out over the bow
+    expect(Math.max(...zs) * 2).toBeGreaterThan(SHIPS[kind].hull.beam * 0.9);
+    expect(hull[1].at.length).toBeLessThan(hull[0].at.length / 3);
+  });
+});
+
+// On the real world, once it is baked: BAKE=public/world npx vitest run src/layers/traffic
+const root = process.env.BAKE;
+describe.runIf(root && existsSync(`${root}/world.json`))('on the real rivers', () => {
+  it('every route and ferry finds its way, in water wide enough', () => {
+    const world = JSON.parse(readFileSync(`${root}/world.json`, 'utf8')) as World, all = [...fleets(world, flat)].filter((t): t is Trips => t instanceof Trips), boats = [...fleets(world, flat)].filter((t) => t instanceof Fishing);
+    expect(boats.length).toBeGreaterThanOrEqual(trade.fishing.length);
+    expect(all).toHaveLength([...trade.routes, ...trade.sea].reduce((n, r) => n + Object.keys(r.ships).length, 0) + trade.ferries.length);
+    for (const { fleet: { track, ferry }, period } of all) {
+      console.log(track.legs.map((l) => `${l.from.toFixed(0)}>${l.to.toFixed(0)}`).join(' '), track.length.toFixed(1), 'miles', (period / 86400).toFixed(1), 'days there and back');
+      if (ferry === undefined) for (let d = 0; d < track.length; d += 0.5) expect(track.at(d).half * 2 * 6000).toBeGreaterThan(600);
+    }
+    // No mast can pass a plain bridge, so no road may have one over a ship's way.
+    const on = (type: string) => world.lines.filter((l) => l.type === type && l.points.length > 1).map((l) => new Course(l, LAP, flat)), legs = all.filter((t) => t.fleet.ferry === undefined).flatMap((t) => t.fleet.track.legs);
+    const met = crossings(on('road'), on('river').filter((r) => legs.some((l) => l.course.line.id === r.line.id)), LAP).filter((c) => c.span * 6000 < 900 && legs.some((l) => l.course.line.id === c.river.line.id && (c.downstream - l.from) * (c.downstream - l.to) < 0));
+    expect(met.filter((c) => !trade.unbridged.some((u) => u.river === c.river.line.id && u.road === c.road.line.id)).map((c) => `${c.road.line.id} over ${c.river.line.id} at ${c.x.toFixed(0)}, ${c.y.toFixed(0)}`)).toEqual([]);
+  });
+  it('no vessel runs into another on a river, nor at anchor off a port', () => {
+    const world = JSON.parse(readFileSync(`${root}/world.json`, 'utf8')) as World, all = [...fleets(world, flat)].filter((t) => t instanceof Trips && t.fleet.ferry === undefined) as Trips[], met: string[] = [];
+    for (let n = 0; n < 40; n++) {
+      const cells = new Map<string, { x: number; y: number; who: string; long: number; sea: boolean }[]>();
+      for (const t of all) for (let i = 0; i < t.fleet.count; i++) {
+        const { x, y, way, course } = t.pose(i, 1.8e9 + n * 98765, pose), one = { x, y, who: `${t.fleet.kind} ${i}/${t.fleet.slot} at ${x.toFixed(1)}, ${y.toFixed(1)}`, long: SIZE[t.fleet.kind].beam, sea: way > 0 && course.line.name === '' };
+        for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) for (const o of cells.get(`${Math.floor(x * 10) + a},${Math.floor(y * 10) + b}`) ?? []) if (!(one.sea && o.sea) && Math.hypot(o.x - x, o.y - y) * 6000 < (o.long + one.long) / 2 + 6) met.push(`${one.who} and ${o.who}`);
+        const key = `${Math.floor(x * 10)},${Math.floor(y * 10)}`; cells.set(key, [...(cells.get(key) ?? []), one]);
+      }
+    }
+    expect(met).toEqual([]);
+  });
+});

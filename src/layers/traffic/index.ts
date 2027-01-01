@@ -1,0 +1,259 @@
+// Boats that move: what goes up and down the trading rivers, at its true size and speed. world/trade.json says who sails
+// where, trips.ts where each one is at this moment, and hulls.ts what it looks like.
+import { BufferAttribute, BufferGeometry, Color, Vector2, type Material, type NodeMaterial } from 'three/webgpu';
+import { abs, attribute, cameraPosition, cameraProjectionMatrix, cameraViewMatrix, clamp, cos, float, int, length, mat3, max, mix, positionGeometry, sin, smoothstep, varying, vec3, vec4 } from 'three/tsl';
+import { Biome, FEET_PER_MILE, type Ctx, type Layer, type Placing, type StylePack, type XY } from '../../contracts';
+import { forget, wake } from '../../core/motion';
+import { isFilled } from '../../core/pad';
+import { padsOf } from '../../core/pads';
+import { eyed, instance, Instances, styledMaterial, surface, turned, warm, type F, type V3 } from '../../core/shader';
+import trade from '../../../world/trade.json';
+import { Course } from '../water/course';
+import { Fishing } from './fishing';
+import type { Cut, Cuts } from './hulls';
+import { FERRY, MPH, SIZE, type Kind } from './kinds';
+import { Track, legsOf, nearest } from './track';
+import { Trips, type Mover, type Pose } from './trips';
+import HullWorker from './worker?worker&inline';
+
+const FT = 1 / FEET_PER_MILE;
+/** Pixels at which a vessel begins to show. At twice that it is all there. */
+const SEEN = 2;
+/** The simple form stands in for the rich one once this many feet are less than a pixel. */
+const FINE = 1;
+/** Of one kind in reach at once, and of all. */
+const MOST = 160, ALL = 400;
+/** Rivers are drawn a little above the ground and nearer the eye (water/ribbons.ts). These do slightly more, to stay above them:
+ *  shrinking towards the eye looks the same and is nearer. Shares of the distance. */
+const PULL = 0.016, WAKE_PULL = 0.014, LIFT = 0.003;
+/** Miles that a route ends short of a town, past its docks. */
+const CLEAR = 0.45;
+/** Miles across a lane at sea. */
+const LANE = 1.2;
+
+/** Same for everyone in a lane, so none runs into the next. */
+export function* fleets(world: Ctx['world'], flat: { elevFt(p: XY): number }): Generator<Mover | null> {
+  const lap = world.meta.xMax - world.meta.xMin, courses = new Map<string, Course>(), pads = [...padsOf(world).values()];
+  const river = (id: string) => {
+    let c = courses.get(id);
+    if (!c) { const l = world.lines.find((o) => o.id === id); if (l) courses.set(id, (c = new Course(l, lap, flat))); }
+    return c;
+  };
+  const place = (id: string) => world.places.find((p) => p.id === id);
+  /** Out of a town's own docks and of ground that a landmark lays. */
+  const clear = (c: Course, from: number, to: number, [x, y]: XY) => {
+    const on = Math.sign(to - from);
+    let s = from;
+    for (; (to - s) * on > 2; s += on * 0.05) { const p = c.place(s); if (Math.hypot(p.x - x, p.y - y) > CLEAR && !isFilled(pads, p.x, p.y)) break; }
+    return s + on * 0.2;
+  };
+  let seed = 0;
+  const berths = new Map<string, number>();
+  /** The fleets of one route, each in its own lane and with its own berths at both ends. */
+  function* sail(track: Track, r: { from: string; to: string; slot: number; ships: object }, down: number) {
+    for (const _ of track.ready()) yield null;
+    let slot = r.slot;
+    for (const [kind, count] of Object.entries(r.ships) as [Kind, number][]) {
+      const taken = Math.max(berths.get(r.from) ?? 0, berths.get(r.to) ?? 0), t = new Trips({ kind, track, count, out: MPH[kind][down], back: MPH[kind][1 - down], slot: slot++, taken, seed: (seed += 0.137) % 1 });
+      for (const at of [r.from, r.to]) berths.set(at, taken + t.berths + (count % t.berths));
+      yield t;
+    }
+  }
+  for (const r of trade.routes) {
+    const rivers = r.rivers.map(river), a = place(r.from), b = place(r.to);
+    yield null;
+    if (!a || !b || !rivers.every((c) => c)) continue;
+    const legs = legsOf(rivers as Course[], a.pos, b.pos, lap), first = legs[0], last = legs.at(-1)!;
+    first.from = clear(first.course, first.from, first.to, a.pos) + ((r as { past?: number }).past ?? 0) * Math.sign(first.to - first.from);
+    last.to = clear(last.course, last.to, last.from, b.pos);
+    yield null;
+    yield* sail(new Track(legs, lap), r, trackDown(legs) ? 0 : 1);
+  }
+  for (const r of trade.sea) {
+    const points = world.lanes?.find((l) => l.id === r.id)?.points, a = place(r.from), by = 'fromRiver' in r && r.fromRiver ? river(r.fromRiver) : undefined;
+    yield null;
+    if (!points || points.length < 2 || !a) continue;
+    const lane = new Course({ id: r.id, name: '', type: 'river', importance: 5, confidence: 'low', points: points.map(([x, y]) => [x, y, 0, LANE]) }, lap, flat), legs = [{ course: lane, from: 0, to: lane.length }];
+    if (by) legs.unshift({ course: by, from: clear(by, nearest(by, a.pos, lap).s, by.length, a.pos), to: by.length });
+    yield* sail(new Track(legs, lap), r, 0);
+  }
+  for (const f of trade.ferries) {
+    const c = river(f.river), at = place(f.near);
+    if (!c || !at) continue;
+    const { s } = nearest(c, at.pos, lap), p = c.place(s), out = p.halfWidth - 70 * FT;
+    const across = new Course({ id: f.id, name: '', type: 'river', importance: 5, confidence: 'high', points: [-out, out].map((w) => [p.x + p.nx * w, p.y + p.ny * w, p.own, 0]) }, lap, flat);
+    yield new Trips({ kind: 'barge', track: new Track([{ course: across, from: 0, to: across.length }], lap), count: f.boats, out: FERRY.mph, back: FERRY.mph, slot: 0, seed: (seed += 0.137) % 1, ferry: FERRY.rest, water: { course: c, s } });
+  }
+  for (const f of trade.fishing) {
+    const c = river(f.river), at = place(f.near);
+    yield null;
+    if (!c || !at) continue;
+    const { s } = nearest(c, at.pos, lap), whole = f.up + f.down;
+    for (const miles of [-f.up, f.down]) {
+      const end = Math.min(c.length - 0.3, Math.max(0.3, s + miles)), from = clear(c, s, end, at.pos);
+      if ((end - from) * miles > 0) yield new Fishing({ kind: 'fisher', track: new Track([{ course: c, from, to: end }], lap), count: Math.round((f.boats * Math.abs(miles)) / whole), out: 0, back: 0, slot: 0, seed: (seed += 0.137) % 1 });
+    }
+  }
+}
+/** Does most of the way go with the stream? */
+const trackDown = (legs: { from: number; to: number }[]) => legs.reduce((n, l) => n + l.to - l.from, 0) > 0;
+
+// ---------- How they are drawn ----------
+/** An instance stands from the eye already, in miles. Its extra numbers: a seed, how fast it goes, where its sweeps are, and how dark it is. */
+const own = () => attribute<'vec4'>('aOwn', 'vec4');
+const placing: Placing = (p0) => {
+  const { axes, at } = instance(), o = own(), out = attribute<'float'>('aSweep', 'float'), pull = max(0, out).mul(o.y);
+  // The crew walk to and fro with the inner ends, and the blades go the other way, lifted on the way back.
+  const inner = out.lessThan(0).select(out, 0).mul(o.y).mul(0.3), p = p0.add(vec3(sin(o.z).mul(pull.add(inner)).mul(0.28), max(0, cos(o.z)).mul(pull).mul(0.16), 0)) as V3;
+  return { fromEye: at.add(turned(axes, p)), axes, seed: o.x, tint: attribute<'vec3'>('aDye', 'vec3').mul(attribute<'float'>('aBand', 'float')).mul(o.w) };
+};
+/** Cloth is hauled up to its yards at anchor, and let fall as the ship gathers way. */
+const hoisted: Placing = (p0) => { const set = smoothstep(0.03, 0.5, own().y).mul(0.9).add(0.1), y = mix(attribute<'float'>('aYard', 'float'), p0.y, set); return placing(vec3(p0.x, y, p0.z) as V3); };
+const lampAt: Placing = (p) => { const { axes, at } = instance(); return { fromEye: at.add(turned(axes, p)), axes, seed: own().x }; };
+
+/** Foam from the bow and a trail of smoother water behind, lying on the river. */
+function wakeMaterial(style: StylePack): NodeMaterial {
+  const { axes, at } = instance(), o = own(), foam = new Color(style.biomeColor[Biome.Ice]), lake = new Color(style.biomeColor[Biome.Lake]);
+  const rel = at.add(turned(axes, positionGeometry)), eye = eyed(rel), seen = varying(eye), scene = varying(rel.add(cameraPosition)), uv = varying(attribute<'vec2'>('aAlong', 'vec2')), way = varying(o.y);
+  return styledMaterial({
+    transparent: true, depthWrite: false, doubleSided: true, clip: cameraProjectionMatrix.mul(vec4(mat3(cameraViewMatrix).mul(eye), 1)),
+    color: () => {
+      const miles = length(seen).toVar(), u = uv.x, v = abs(uv.y).toVar(), c = style.shade.water(surface(scene, miles, { shore: float(-0.1), biomeA: int(Biome.Lake), baseColor: vec3(lake.r, lake.g, lake.b) }), float(30), float(0)).toVar();
+      const arms = smoothstep(0.62, 0.8, v).mul(float(1).sub(smoothstep(0.86, 1, v))), trail = float(1).sub(smoothstep(0.1, 0.5, v)).mul(smoothstep(0.24, 0.32, u)).mul(0.6);
+      const gone = float(1).sub(u), much = clamp(arms.add(trail), 0, 1).mul(gone).mul(gone.mul(0.6).add(0.4)).mul(way) as F;
+      return vec4(style.shade.haze(mix(c.rgb, vec3(foam.r, foam.g, foam.b), 0.55) as V3, miles, seen.div(miles) as V3), much.mul(0.75));
+    },
+  });
+}
+/** One unit long and one wide at the vessel: it starts at the bow and runs on behind, widening. */
+function wakeShape(): BufferGeometry {
+  const at: number[] = [], along: number[] = [], n = 10, x = (u: number) => 0.46 - 3.4 * u, w = (u: number) => 0.5 + 2.6 * u;
+  const put = (u: number, v: number) => { at.push(x(u), 0, v * w(u)); along.push(u, v); };
+  for (let i = 0; i < n; i++) for (const [v0, v1] of [[-1, 0], [0, 1]]) { const a = i / n, b = (i + 1) / n; put(a, v0); put(a, v1); put(b, v1); put(a, v0); put(b, v1); put(b, v0); }
+  return new BufferGeometry().setAttribute('position', new BufferAttribute(new Float32Array(at), 3)).setAttribute('aAlong', new BufferAttribute(new Float32Array(along), 2));
+}
+function lampShape(): BufferGeometry { // a small lantern, eight faces
+  const at: number[] = [], r = 0.7, h = 1.1;
+  for (let i = 0; i < 4; i++) { const a = (i * Math.PI) / 2, b = a + Math.PI / 2, p = [r * Math.cos(a), 0, -r * Math.sin(a)], q = [r * Math.cos(b), 0, -r * Math.sin(b)]; at.push(...p, ...q, 0, h, 0, ...q, ...p, 0, -h, 0); }
+  const g = new BufferGeometry().setAttribute('position', new BufferAttribute(new Float32Array(at), 3));
+  g.computeVertexNormals();
+  return g;
+}
+
+interface Drawn { mesh: Instances; cut: Cut }
+/** Both forms of each kind: hull and sails. */
+type Crowd = { rich: Drawn[]; plain: Drawn[] };
+let ctx: Ctx, all: Mover[] = [], crowds = new Map<Kind, Crowd>(), wakes: Instances | undefined, lamps: Instances | undefined, hullMat: Material, sailMat: Material;
+let worker: Worker | null = null, making: ReturnType<typeof fleets> | null = null, now = 0;
+const size = new Vector2(), at = { x: 0, y: 0, z: 0 }, counts = new Map<Instances, number>(), pose = { x: 0, y: 0, heading: 0, way: 0, s: 0 } as Pose;
+
+function dyed({ dye }: Cut, style: StylePack): Float32Array<ArrayBuffer> {
+  const out = new Float32Array(dye.length * 3), known = new Map<number, Color>();
+  dye.forEach((b, i) => { let c = known.get(b); if (!c) known.set(b, (c = new Color(style.biomeColor[b as Biome]))); c.toArray(out, i * 3); });
+  return out;
+}
+const white = () => `#${new Color(1, 1, 1).getHexString()}`;
+function materials() { hullMat = ctx.style.material('wall', { tint: white(), place: placing }); sailMat = ctx.style.material('sail', { tint: white(), place: hoisted }); }
+function add(mesh: Instances) { mesh.frustumCulled = false; mesh.visible = false; ctx.scene.add(mesh); void warm(mesh, ctx, () => !!mesh.parent); return mesh; }
+function launch({ kind, hull, sails }: Cuts) {
+  const of = (cut: Cut, mat: Material): Drawn => {
+    const g = new BufferGeometry().setAttribute('position', new BufferAttribute(cut.at, 3)).setAttribute('normal', new BufferAttribute(cut.normal, 3)).setAttribute('aBand', new BufferAttribute(cut.shade, 1));
+    const mesh = new Instances(g, mat, MOST, { aOwn: 4 });
+    mesh.geometry.setAttribute('aSweep', new BufferAttribute(cut.sweep, 1)); mesh.geometry.setAttribute('aDye', new BufferAttribute(dyed(cut, ctx.style), 3));
+    if (cut.yard) mesh.geometry.setAttribute('aYard', new BufferAttribute(cut.yard, 1));
+    return { mesh: add(mesh), cut };
+  };
+  const form = (k: 0 | 1) => [of(hull[k], hullMat), ...(sails ? [of(sails[k], sailMat)] : [])];
+  crowds.set(kind, { rich: form(0), plain: form(1) });
+}
+/** Lays out the routes, a little at a time. */
+function plan(until: number): boolean {
+  while (making && performance.now() < until) { const { value, done } = making.next(); if (done) making = null; else if (value) all.push(value); }
+  return !!making;
+}
+
+function write(mesh: Instances, m: readonly number[], own: readonly number[]) {
+  const n = counts.get(mesh) ?? 0;
+  if (n >= mesh.most) return;
+  mesh.matrices.set(m, n * 16); mesh.extra.aOwn.set(own, n * 4);
+  counts.set(mesh, n + 1);
+}
+/** A lantern is a light: by night it shows from miles away as a point that grows dimmer, never as a larger lantern. So once it
+ *  would be smaller than `dot`, a share of the picture's height, it is drawn that large, and less and less towards `far`. */
+const LIGHT = { far: 6, dot: 0.005, least: 2.4, tall: 1.8 };
+const ease = (v: number) => { const t = Math.min(1, Math.max(0, v)); return t * t * (3 - 2 * t); };
+/** 0 by day, 1 at night at the camera, by the style's own Wheel. */
+function nightNow(): number { const to = ctx.style.uniforms.uWheelDir?.value as { y: number } | undefined; return to ? 1 - ease((to.y + 0.16) / 0.2) : 0; }
+/** One vessel: where it stands from the eye, its bow, and how much of it there is. */
+function draw(kind: Kind, seed: number, grown: number, plain: boolean, light: number) {
+  const { x, y, z } = at, far = Math.hypot(x, y, z), { long, beam, lamp } = SIZE[kind], c = Math.cos(pose.heading), s = Math.sin(pose.heading);
+  const roll = Math.sin(now * 0.7 + seed * 40) * 0.012 + Math.sin(now * 0.43 + seed * 90) * 0.008, pitch = Math.sin(now * 0.55 + seed * 70) * 0.004, up = Math.sin(now * 0.62 + seed * 20) * 0.12 * FT;
+  const k = FT * grown * (1 - PULL), lit = FT * light * (1 - PULL), rise = LIFT * far;
+  const fore = [c, pitch, -s], mast = [s * roll - c * pitch, 1, c * roll + s * pitch], side = [s, -roll, c], own = [seed, pose.way, (now * 1.15 + seed * 50) % (2 * Math.PI), 0.82 + 0.3 * ((seed * 7.7) % 1)];
+  const X = x * (1 - PULL), Y = (y + rise + up) * (1 - PULL), Z = z * (1 - PULL), m = [...fore.map((v) => v * k), 0, ...mast.map((v) => v * k), 0, ...side.map((v) => v * k), 0, X, Y, Z, 1];
+  const crowd = crowds.get(kind)!;
+  if (grown > 0.01) for (const { mesh } of plain ? crowd.plain : crowd.rich) write(mesh, m, own);
+  const put = (i: number) => (fore[i] * lamp[0] + mast[i] * lamp[1]) * FT;
+  const l = [...fore.map((v) => v * lit), 0, ...mast.map((v) => v * lit), 0, ...side.map((v) => v * lit), 0, 0, 0, 0, 1]; l[12] = X + put(0); l[13] = Y + put(1); l[14] = Z + put(2);
+  if (light > 0.01) write(lamps!, l, own);
+  if (pose.way < 0.02 || grown <= 0.01) return;
+  const w = FT * grown * (1 - WAKE_PULL);
+  write(wakes!, [c * long * w, 0, -s * long * w, 0, 0, w, 0, 0, s * beam * w, 0, c * beam * w, 0, x * (1 - WAKE_PULL), (y + rise + 0.15 * FT) * (1 - WAKE_PULL), z * (1 - WAKE_PULL), 1], own);
+}
+
+const traffic: Layer = {
+  name: 'traffic',
+  init(c) {
+    ctx = c;
+    now = Date.now() / 1000;
+    materials();
+    wakes = new Instances(wakeShape(), wakeMaterial(c.style), ALL, { aOwn: 4 }); wakes.geometry.setAttribute('aAlong', wakeShape().getAttribute('aAlong')); wakes.renderOrder = 2.5;
+    lamps = new Instances(lampShape(), c.style.material('glow', { place: lampAt }), ALL, { aOwn: 4 });
+    add(wakes); add(lamps);
+    making = fleets(c.world, c.terrain);
+    wake(plan);
+    const onPage = () => { void import('./hulls').then(async (m) => { const { KINDS } = await import('./kinds'); for (const k of KINDS) if (!crowds.has(k) && wakes) launch(m.cutsOf(k)); }); };
+    try {
+      worker = new HullWorker();
+      worker.onmessage = ({ data }: MessageEvent<Cuts | null>) => { if (data) launch(data); else { worker?.terminate(); worker = null; } };
+      worker.onerror = () => { worker?.terminate(); worker = null; onPage(); };
+    } catch { onPage(); }
+  },
+  update({ dt, altitudeMiles }) {
+    now += dt;
+    counts.clear();
+    const { camera, renderer, space } = ctx, eye = camera.position, pixels = (camera.projectionMatrix.elements[5] * renderer.getDrawingBufferSize(size).y) / 2;
+    const [ex, ey] = space.toWorld(eye.x, eye.z), lap = ctx.world.meta.xMax - ctx.world.meta.xMin, night = nightNow(), dot = Math.max(LIGHT.least, LIGHT.dot * size.y) / (pixels * FT * LIGHT.tall);
+    for (const trips of all) {
+      const { fleet } = trips, { track: { rough }, kind } = fleet, crowd = crowds.get(kind), reach = (SIZE[kind].long * pixels * FT) / SEEN, seen = night > 0 ? Math.max(reach, LIGHT.far) : reach;
+      if (!crowd || altitudeMiles > seen + 4) continue;
+      for (let i = 0; i < fleet.count; i++) {
+        const j = Math.min(rough.length / 2 - 1, Math.round(trips.roughly(i, now))) * 2, rx = rough[j] - ex, dx = rx - Math.round(rx / lap) * lap, dy = rough[j + 1] - ey;
+        if (dx * dx + dy * dy > (seen + 2) ** 2) continue;
+        trips.pose(i, now, pose);
+        const ft = fleet.water ? fleet.water.course.waterFt(fleet.water.s) : pose.course.waterFt(pose.s);
+        space.toScene([pose.x, pose.y], ft, at);
+        at.x -= eye.x; at.y -= eye.y; at.z -= eye.z;
+        const far = Math.hypot(at.x, at.y, at.z), t = Math.min(1, (reach / far - 1)), grown = t <= 0 ? 0 : t * t * (3 - 2 * t);
+        const spread = night * dot * far * (1 - ease((far / LIGHT.far) * 2 - 1)); // how many lanterns wide the light looks
+        if (grown > 0.01 || spread > 0.01) draw(kind, (fleet.seed * 13 + i * 0.618034) % 1, grown, far > FINE * pixels * FT, Math.max(grown, spread));
+      }
+    }
+    for (const { rich, plain } of crowds.values()) for (const { mesh } of [...rich, ...plain]) mesh.show(counts.get(mesh) ?? 0);
+    for (const mesh of [wakes, lamps]) mesh?.show(counts.get(mesh) ?? 0);
+  },
+  restyle(style) {
+    const old = [hullMat, sailMat, wakes!.material, lamps!.material] as Material[];
+    materials();
+    for (const { rich, plain } of crowds.values()) for (const form of [rich, plain]) form.forEach(({ mesh, cut }, i) => { mesh.material = i ? sailMat : hullMat; mesh.geometry.setAttribute('aDye', new BufferAttribute(dyed(cut, style), 3)); });
+    wakes!.material = wakeMaterial(style); lamps!.material = style.material('glow', { place: lampAt });
+    for (const m of old) m.dispose();
+  },
+  dispose() {
+    forget(plan); making = null; worker?.terminate(); worker = null;
+    for (const mesh of [...[...crowds.values()].flatMap((c) => [...c.rich, ...c.plain].map((d) => d.mesh)), wakes, lamps]) { mesh?.removeFromParent(); mesh?.geometry.dispose(); }
+    for (const m of [hullMat, sailMat, wakes?.material, lamps?.material]) (m as Material | undefined)?.dispose();
+    crowds = new Map(); all = []; wakes = lamps = undefined;
+  },
+};
+export default traffic;

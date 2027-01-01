@@ -74,6 +74,10 @@ The bake first draws every road as a plain wandering line. Then `tools/roads` la
 
 Which places a road joins comes from the books, or from `ROADS` in `tools/solve/design.py`. Every bend is invention, except where a record of the road says otherwise. The causeways of Illian stay straight.
 
+### Sea lanes
+
+`tools/roads/lanes.ts` then finds the ways of ships between the ports under `sea` in `world/trade.json`, and writes them to `world.json` as `lanes`. `npm run roads -- --lanes` does only that, in some seconds. It takes the shortest way over open water on a grid of two miles, some 14 miles off the land where there is room, and wears it to a smooth curve. The ports and trades come from the books. Every lane is invented.
+
 ## Rules for changing `tools/bake`
 
 - Height is a pure function of position and sample spacing. Never let a value depend on which other points are being asked for, such as a maximum over the tile. The check for matching tile edges exists because this happened.

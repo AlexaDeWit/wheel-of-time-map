@@ -124,7 +124,11 @@ export interface Region {
   /** As on Line. */
   stated?: boolean;
 }
-export interface World { meta: WorldMeta; places: Place[]; lines: Line[]; regions: Region[] }
+export interface World {
+  meta: WorldMeta; places: Place[]; lines: Line[]; regions: Region[];
+  /** The ways of ships over the open sea, found by the bake (tools/roads/lanes.ts). `id` is a route's in world/trade.json. */
+  lanes?: { id: string; points: XY[] }[];
+}
 
 // ---------- Runtime services ----------
 export interface Terrain {
