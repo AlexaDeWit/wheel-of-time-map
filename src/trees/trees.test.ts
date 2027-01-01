@@ -57,6 +57,10 @@ describe('woods', () => {
     expect(count(at, Biome.Forest, 0, 0).olive).toBeGreaterThan(50);
     expect(count(at, Biome.Forest, 200, 200).olive).toBeUndefined();
   });
+  it('find a region of a few miles', () => {
+    const n = count(woodsOf([square('andor', 0, 0, 400), square('tarabon', 5, 4, 2)]), Biome.Forest, 3.5, 2.5);
+    expect(n.olive ?? 0).toBeGreaterThan(20);
+  });
   it('follow the ground', () => {
     const at = woodsOf([]), needles = (n: Partial<Record<Species, number>>) => (n.pine ?? 0) + (n.fir ?? 0);
     expect(count(at, Biome.Blight, 0, 0)).toEqual({ blighted: 2000 });

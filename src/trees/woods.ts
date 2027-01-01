@@ -10,7 +10,7 @@ const weights = ({ trees }: Mix) => SPECIES.map((s) => trees[s] ?? 0), DEFAULT =
 const only = (s: Species) => SPECIES.map((o) => +(o === s));
 const SCRUB = only('scrub'), BLIGHTED = only('blighted'), JUNGLE = SPECIES.map((s) => ({ jungle: 5, ash: 0.5, cypress: 0.5 } as Partial<Record<Species, number>>)[s] ?? 0), SWAMP = SPECIES.map((s) => ({ cypress: 3, willow: 1.5 } as Partial<Record<Species, number>>)[s] ?? 0);
 /** Miles across a cell for which the region is looked up once. */
-const CELL = 3;
+const CELL = 0.5;
 
 const hash = (i: number, j: number, k: number) => { let h = Math.imul(i, 374761393) ^ Math.imul(j, 668265263) ^ Math.imul(k + 11, 1440662683); h = Math.imul(h ^ (h >>> 13), 1274126177); h = Math.imul(h ^ (h >>> 16), 2246822519); return ((h ^ (h >>> 13)) >>> 0) / 4294967296; };
 /** Smooth noise, one swell to a whole number. */
@@ -28,13 +28,13 @@ const areaOf = (ring: readonly XY[]) => Math.abs(ring.reduce((sum, [x, y], i) =>
 /** The number in SPECIES of the tree that stands at a place. `r` is an even number of its own, 0 to 1. */
 export type Woods = (p: XY, biome: Biome, elevFt: number, r: number) => number;
 export function woodsOf(regions: readonly Region[] = []): Woods {
-  const known = regions.flatMap((r) => { const mix = (woods.regions as Record<string, Mix>)[r.id]; return mix ? r.rings.map((ring) => ({ ring, mix: weights(mix), area: areaOf(ring) })) : []; }).sort((a, b) => a.area - b.area);
+  const known = regions.flatMap((r) => { const mix = (woods.regions as Record<string, Mix>)[r.id]; return mix ? r.rings.map((ring) => ({ ring, mix: weights(mix), area: areaOf(ring), x0: Math.min(...ring.map((p) => p[0])), x1: Math.max(...ring.map((p) => p[0])), y0: Math.min(...ring.map((p) => p[1])), y1: Math.max(...ring.map((p) => p[1])) })) : []; }).sort((a, b) => a.area - b.area);
   const cells = new Map<number, number[]>(), now = new Float64Array(SPECIES.length);
   const mixAt = (x: number, y: number): number[] => {
-    // Regions run into each other over a mile or two, along no line.
+    // Regions run into each other over half a mile, along no line.
     const i = Math.floor(x / CELL + swell(x * 0.9, y * 0.9, 50) - 0.5), j = Math.floor(y / CELL + swell(x * 0.9, y * 0.9, 51) - 0.5), key = (i + 32768) * 65536 + j + 32768;
     let mix = cells.get(key);
-    if (!mix) { if (cells.size > 20_000) cells.clear(); const cx = (i + 0.5) * CELL, cy = (j + 0.5) * CELL; cells.set(key, (mix = known.find((k) => inside(k.ring, cx, cy))?.mix ?? DEFAULT)); }
+    if (!mix) { if (cells.size > 20_000) cells.clear(); const cx = (i + 0.5) * CELL, cy = (j + 0.5) * CELL; cells.set(key, (mix = known.find((k) => cx > k.x0 && cx < k.x1 && cy > k.y0 && cy < k.y1 && inside(k.ring, cx, cy))?.mix ?? DEFAULT)); }
     return mix;
   };
   return ([x, y], biome, elevFt, r) => {
