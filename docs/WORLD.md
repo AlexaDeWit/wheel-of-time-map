@@ -77,6 +77,10 @@ The bake first draws every road as a plain wandering line. Then `tools/roads` la
 
 Which places a road joins comes from the books, or from `ROADS` in `tools/solve/design.py`. Every bend is invention, except where a record of the road says otherwise. The causeways of Illian stay straight.
 
+### Sea lanes
+
+`tools/roads/lanes.ts` then finds the ways of ships between the ports under `sea` in `world/trade.json`, and writes them to `world.json` as `lanes`. `npm run roads -- --lanes` does only that, in some seconds. It takes the shortest way over open water on a grid of two miles, some 14 miles off the land where there is room, and wears it to a smooth curve. The ports and trades come from the books. Every lane is invented.
+
 ## Harbours
 
 After the roads, `tools/harbours` lays out the docks and ships of every port, from `world/harbours.json`, and writes them into `world.json`. `npm run harbours` does it again alone, in a minute or two; add `-- --only tear-city` for one place, which then leaves out all others.

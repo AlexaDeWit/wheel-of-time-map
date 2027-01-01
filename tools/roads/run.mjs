@@ -1,6 +1,7 @@
 // Lays the roads of a baked world along its land: node tools/roads/run.mjs [--world world] [--out public/world] [--only id,id]
 // `npm run bake` is this with --bake: first the whole bake, given all the other options. Laying roads again always starts from those of world/.
-// Ports first move to their water, and docks and ships come last: tools/harbours. `npm run harbours` is this with --harbours, and lays out nothing else.
+// Ports first move to their water, and docks and ships come after the roads: tools/harbours. Sea lanes come last.
+// `npm run harbours` is this with --harbours, and lays out nothing else. With --lanes it finds the sea lanes alone.
 // The ground comes from the map's own code, which Vite loads, so that the roads fit what is drawn.
 import { spawnSync } from 'node:child_process';
 import { argv, exit } from 'node:process';
@@ -13,8 +14,10 @@ if (argv.includes('--bake')) {
 }
 const vite = await createServer({ server: { middlewareMode: true, hmr: false, watch: null }, appType: 'custom', logLevel: 'error', optimizeDeps: { noDiscovery: true } });
 try {
-  const given = [option('--world', 'world'), option('--out', 'public/world')], only = option('--only')?.split(','), alone = argv.includes('--harbours');
-  if (!alone && !only) (await vite.ssrLoadModule('/tools/harbours/ashore.ts')).run(...given);
-  if (!alone) (await vite.ssrLoadModule('/tools/roads/roads.ts')).run(...given, only);
-  if (alone || !only) (await vite.ssrLoadModule('/tools/harbours/harbours.ts')).run(...given, only);
+  const world = option('--world', 'world'), out = option('--out', 'public/world'), only = option('--only')?.split(','), harbours = argv.includes('--harbours'), lanes = argv.includes('--lanes'), roads = !harbours && !lanes;
+  const run = async (file, ...given) => (await vite.ssrLoadModule(file)).run(...given);
+  if (roads && !only) await run('/tools/harbours/ashore.ts', world, out);
+  if (roads) await run('/tools/roads/roads.ts', world, out, only);
+  if (harbours || (roads && !only)) await run('/tools/harbours/harbours.ts', world, out, only);
+  if (lanes || argv.includes('--bake')) await run('/tools/roads/lanes.ts', out);
 } finally { await vite.close(); }
