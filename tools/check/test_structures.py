@@ -1,13 +1,19 @@
 """The scenes, locations and buildings in research/ name each other and real places, and say what is a guess. See docs/STRUCTURES.md."""
 import json
 import re
+import sys
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tools/order"))
+
+import build_order
+
 BOOKS = {"NS", "EotW", "TGH", "TDR", "TSR", "TFoH", "LoC", "ACoS", "TPoD", "WH", "CoT", "KoD", "TGS", "ToM", "AMoL"}
 BASIS = {"book", "inferred", "history", "guess"}
 MAKE = {"recipe", "recipe-plus", "one-off"}
+FARMS = {"none", "rare", "scattered", "regular", "dense"}
 SLUG = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
 QUOTE = re.compile(r"[\"\u201c]([^\"\u201c\u201d]+)[\"\u201d]")
 
@@ -90,6 +96,11 @@ def structures(rows, known):
     return out
 
 
+def land(rows, known):
+    """Ruins, stedding and countryside: each stands somewhere, and every line says how we know."""
+    return repeats([r["id"] for r in rows]) + [p for r in rows for p in where(r, known) + wordy(r["id"], r) + [q for l in r["looks"] for q in told(r["id"], l)]]
+
+
 def load(path):
     return json.loads((ROOT / path).read_text())
 
@@ -99,6 +110,7 @@ class Structures(unittest.TestCase):
     def setUpClass(cls):
         places = {p["id"] for p in load("world/skeleton/places.json")}
         cls.locations = load("research/locations.json")["locations"]
+        cls.rows = [r for p in sorted((ROOT / "research/structures").glob("*.json")) for r in json.loads(p.read_text()).get("structures", [])]
         cls.known = {
             "places": places,
             "any": places | {x["id"] for n in ("regions", "lines") for x in load(f"world/skeleton/{n}.json")},
@@ -115,8 +127,28 @@ class Structures(unittest.TestCase):
         self.assertEqual(locations(self.locations, self.known), [])
 
     def test_structures(self):
-        rows = [r for p in sorted((ROOT / "research/structures").glob("*.json")) for r in load(p.relative_to(ROOT))["structures"]]
-        self.assertEqual(structures(rows, self.known), [])
+        self.assertEqual(structures(self.rows, self.known), [])
+
+    def test_locations_inside_a_building_name_it(self):
+        ids = {r["id"] for r in self.rows}
+        self.assertEqual([l["id"] for l in self.locations if l.get("in", "") not in ids | {""}], [])
+
+    def test_ways_of_building(self):
+        ways, ids = load("research/structures/ways-of-building.json")["ways"], {r["id"] for r in self.rows}
+        self.assertEqual({w["id"] for w in ways}, self.known["peoples"])
+        self.assertEqual([p for w in ways for l in w["looks"] for p in told(w["id"], l)], [])
+        self.assertEqual([x for w in ways for x in w.get("examples", []) if x not in ids], [])
+        self.assertEqual([x for w in ways for x in w["parts"] if not SLUG.fullmatch(x)], [])
+
+    def test_ruins_stedding_and_countryside(self):
+        ruins, stedding, country = (load(f"research/{n}.json") for n in ("ruins", "stedding", "countryside"))
+        for rows in (ruins["ruins"], stedding["stedding"], country["stretches"], country["outskirts"]):
+            self.assertEqual(land(rows, self.known), [])
+        self.assertEqual([p for l in ruins["why"] + stedding["common"] for p in told(l["about"], l)], [])
+        self.assertLessEqual({r["farms"] for r in country["stretches"] + country["outskirts"]}, FARMS)
+
+    def test_build_order_is_up_to_date(self):
+        self.assertEqual(build_order.OUT.read_text(), build_order.text(build_order.build()), "run python3 tools/order/build_order.py")
 
     def test_catches_a_guess_without_a_reason_and_an_inn_without_a_sign(self):
         known = {"places": {"here"}, "any": {"here"}, "peoples": {"us"}}

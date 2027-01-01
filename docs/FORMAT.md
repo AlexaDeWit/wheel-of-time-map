@@ -6,7 +6,7 @@ Changed 31 Dec: the unit is the book mile of 6,000 feet, and leagues and statute
 
 For every research and build thread. Fields marked **required** must be there. Leave anything else out when you don't know it. Extra fields are fine. Never invent a value to fill a field: a missing value is useful, a made-up one is not.
 
-Peoples have their own, simpler records in `research/peoples/`: see `PEOPLES.md`.
+Peoples have their own, simpler records in `research/peoples/`: see `PEOPLES.md`. Scenes, buildings, ruins and the countryside have theirs too: see `STRUCTURES.md`.
 
 Journeys have theirs in `research/journeys/`: see the end of this page.
 
