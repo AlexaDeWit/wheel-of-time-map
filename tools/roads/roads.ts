@@ -154,13 +154,13 @@ export function strays(line: Point[]): number[] {
     return Math.max(...[0.2, 0.35, 0.5, 0.65, 0.8].map((t) => { const p = c.place(from + (to - from) * t); return Math.abs((p.x - ax) * dy - (p.y - ay) * dx) / run; }));
   });
 }
-/** Puts points back until the drawn curve keeps to the way. */
+/** Puts points back until the drawn curve keeps to the way. Close to the ends above all, where another stretch may join at an angle. */
 function fill(all: Point[], some: Point[]): Point[] {
   const at = new Map(all.map((p, n) => [p, n]));
   for (let round = 0; round < 12; round++) {
     const off = strays(some), out = [some[0]];
     for (let n = 1; n < some.length; n++) {
-      const a = at.get(some[n - 1])!, b = at.get(some[n])!, long = Math.hypot(some[n][0] - some[n - 1][0], some[n][1] - some[n - 1][1]) > LONGEST;
+      const a = at.get(some[n - 1])!, b = at.get(some[n])!, long = Math.hypot(some[n][0] - some[n - 1][0], some[n][1] - some[n - 1][1]) > (n === 1 || n === some.length - 1 ? 0.3 : LONGEST);
       if (b - a > 1 && (long || off[n - 1] > STRAY)) out.push(all[(a + b) >> 1]);
       out.push(some[n]);
     }
