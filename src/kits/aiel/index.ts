@@ -9,5 +9,5 @@ import { parts } from './parts';
 import { maidens, palace } from './rhuidean';
 import { stand } from './stand';
 
-const kit: CultureKit = { id: 'aiel', name: 'The Aiel', people: 'aiel', lasts: [ROCK, CLAY, MARBLE, RED, SEA, CRYSTAL], parts, houses, buildings: [climb, lian, stand, maidens, palace, columns] };
+const kit: CultureKit = { id: 'aiel', name: 'The Aiel', people: 'aiel', land: 'dry', lasts: [ROCK, CLAY, MARBLE, RED, SEA, CRYSTAL], parts, houses, buildings: [climb, lian, stand, maidens, palace, columns] };
 export default kit;

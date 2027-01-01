@@ -37,6 +37,37 @@ function grip(m: Model, rich: boolean) {
     for (let k = 1; k < pts.length; k++) if (!rich) { const [a, b] = [pts[k - 1], pts[k]], w = thick / 2, e = s * w; m.at(0.97).quad([a[0] - e, a[1], a[2] + e], [b[0] - e, b[1], b[2] + e], [b[0] + e, b[1], b[2] + e], [a[0] + e, a[1], a[2] + e]); } else m.at(0.85 + 0.25 * chance(i, 113 + s)).beam(pts[k - 1], pts[k], thick * (k < 2 ? 1.3 : 1), thick * (k < 2 ? 1.3 : 1), false);
   }
 }
+/** A wall that wind and sand have worked on: rounded above, eaten away near the ground, its softer courses cut back. Bays meet as those of wreck() do. */
+function scoured(m: Model, rich: boolean) {
+  const n = rich ? 8 : 4, X = (i: number) => -4 + (8 * i) / n, top = (i: number) => [6.75, 7.5, 8.6, 8.9, 8.2, 6.6, 5.3, 5.6, 6.75][(i * 8) / n]
+    , rows: readonly (readonly [number, number])[] = rich ? [[-1 / 7, 1.1], [0.02, 1.06], [0.07, 0.8], [0.2, 0.84], [0.25, 1.04], [0.56, 1], [0.59, 0.9], [0.68, 0.9], [0.72, 0.96], [0.93, 0.84], [1, 0.5]] : [[-1 / 7, 1.08], [0.1, 0.84], [0.26, 1.02], [0.92, 0.88], [1, 0.5]];
+  const p = (i: number, k: number, s: number): V => [X(i), k ? rows[k][0] * top(i) : -1, s * rows[k][1]];
+  for (let k = 1; k < rows.length; k++) {
+    m.at(rows[k][1] < 0.91 && k < rows.length - 2 ? 0.84 : k > rows.length - 3 ? 1.06 : 0.95);
+    for (let i = 0; i < n; i++) m.quad(p(i, k - 1, 1), p(i + 1, k - 1, 1), p(i + 1, k, 1), p(i, k, 1)).quad(p(i + 1, k - 1, -1), p(i, k - 1, -1), p(i, k, -1), p(i + 1, k, -1));
+    m.at(0.85).quad(p(n, k - 1, 1), p(n, k - 1, -1), p(n, k, -1), p(n, k, 1)).quad(p(0, k - 1, -1), p(0, k - 1, 1), p(0, k, 1), p(0, k, -1));
+  }
+  const last = rows.length - 1;
+  for (let i = 0; i < n; i++) m.at(1.08).quad(p(i, last, 1), p(i + 1, last, 1), p(i + 1, last, -1), p(i, last, -1));
+}
+/** Sand against a wall at z = 0: highest in the middle, running out to nothing. */
+function drift(m: Model, n: number, steps: number) {
+  const p = (i: number, k: number): V => { const u = (i / n) * 2 - 1, t = k / steps, side = Math.max(0, 1 - u * u); return [5 * u, k === steps ? -0.25 : 3 * side ** 1.3 * (1 - t) ** 1.7 - 0.02, 5 * t * (0.35 + 0.65 * Math.sqrt(side))]; };
+  for (let k = 0; k < steps; k++) for (let i = 0; i < n; i++) m.at(1).quad(p(i, k + 1), p(i + 1, k + 1), p(i + 1, k), p(i, k));
+}
+/** A heap the wind made: a long slope up, a crest, and a short steep side. */
+function dune(m: Model, n: number, steps: number) {
+  const p = (i: number, k: number): V => { const a = (i / n) * 6.28319, r = 1 - k / steps; return [5 * r * Math.cos(a) + 1.6 * (1 - r), k ? 2 * (1 - r) ** 1.3 : -0.2, 4 * r * Math.sin(a)]; };
+  for (let k = 0; k < steps; k++) for (let i = 0; i < n; i++) m.at(Math.cos(((i + 0.5) / n) * 6.28319) > 0.3 ? 0.86 : 1.03).quad(p(i + 1, k), p(i, k), p(i, k + 1), p(i + 1, k + 1));
+}
+/** A dry bush: stiff stems from one root, with a few leaves near their ends. */
+function scrub(m: Model) {
+  for (let i = 0; i < 26; i++) {
+    const a = i * 2.4, out = 0.7 + 1.5 * chance(i, 120), y = 1.2 + 1.7 * chance(i, 121) * (1 - out / 4), c = Math.cos(a), s = Math.sin(a), k: V = [out * 0.45 * c, y * 0.62, out * 0.45 * s], e: V = [out * c, y, out * s];
+    m.at(0.6).beam([0.1 * c, -0.2, 0.1 * s], k, 0.12, 0.12, false).beam(k, e, 0.07, 0.07, false);
+    for (let j = 0; j < 4; j++) { const t = 0.45 + 0.18 * j, q = [0, 1, 2].map((v) => k[v] + (e[v] - k[v]) * t) as unknown as V, b = a + j * 2, r = 0.3, u: V = [q[0] + r * Math.cos(b), q[1] + 0.22, q[2] + r * Math.sin(b)], w: V = [q[0] + r * Math.cos(b + 1.1), q[1] + 0.05, q[2] + r * Math.sin(b + 1.1)]; m.at(0.95 + 0.25 * chance(i, j + 122)).tri(q, u, w).tri(q, w, u); }
+  }
+}
 const worn = (m: Model) => { const n = 22, p = (i: number): V => { const a = ((i % n) / n) * 6.28319, r = 5 * (0.9 + 0.1 * Math.sin(a * 3 + 1) * Math.sin(a * 5)) / Math.max(Math.abs(Math.cos(a)), Math.abs(Math.sin(a))) ** 0.75; return [r * Math.cos(a), 0.1, r * Math.sin(a)]; }; for (let i = 0; i < n; i++) m.tri([0, 0.1, 0], p(i + 1), p(i)); };
 /** Staves, hoops and a head. */
 const cask = (m: Model, sides: number) => {
@@ -234,4 +265,11 @@ export const common: Forms = {
     size: [9, 9, 6], stretch: [1.5, 9, 1.5],
     fine: (m) => grip(m, true), plain: (m) => grip(m, false),
   },
+  /** The same bay of wall as `broken-wall`, after centuries of wind and sand. */
+  'worn-wall': { size: [8, 9, 2.2], stretch: [1.4, 9, 1.5], fine: (m) => scoured(m, true), plain: (m) => scoured(m, false) },
+  /** Sand blown against a wall. */
+  drift: { size: [10, 3, 5], stretch: 5, fine: (m) => drift(m, 14, 6), plain: (m) => drift(m, 6, 3) },
+  /** Sand in the open, steep on the side away from the wind. */
+  dune: { size: [10, 2, 8], stretch: 4, fine: (m) => dune(m, 18, 6), plain: (m) => dune(m, 9, 3) },
+  scrub: { size: [5, 3, 5], stretch: 3, fine: scrub, plain: (m) => m.at(0.8).lathe([[0.2, 0], [1.3, 0.9], [1.9, 1.7], [1.1, 2.5], [0, 2.6]], 7, [0.6, 0.85, 1, 1]) },
 };
