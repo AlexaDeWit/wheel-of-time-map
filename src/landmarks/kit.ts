@@ -245,7 +245,7 @@ export function bank(style: StylePack, billows: Billow[], speed: number): Mesh {
         const q = vAt.sub(vLobe.xy).div(vLobe.z).toVar();
         Discard(dot(q, q).greaterThan(1));
         c.assign(style.shade.terrain({
-          ...surface(vEye, miles, { biomeA: int(Biome.Ice), baseColor: vec3(ice.r, ice.g, ice.b) }), world: vAt, normal: normalize(vec3(q.x, q.y.add(1), 0.3)), elevFt: float(9000), shore: float(40),
+          ...surface(vEye, miles, { biomeA: int(Biome.Ice), baseColor: vec3(ice.r, ice.g, ice.b) }), world: vAt, part: undefined, normal: normalize(vec3(q.x, q.y.add(1), 0.3)), elevFt: float(9000), shore: float(40),
         }));
       }
       return vec4(style.shade.haze(c.rgb, miles, vEye.div(miles)), 1);

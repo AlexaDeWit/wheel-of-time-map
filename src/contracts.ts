@@ -210,6 +210,7 @@ export interface StylePack {
 /** One point of ground or water, in the fragment shader. */
 export interface Surface {
   world: Node<'vec2'>;      // miles, wrapped to 1024 so patterns stay precise
+  part?: Node<'vec2'>;      // the same place in miles from uOrigin, which is whole miles: sharp enough for an inch. None if world is made up
   normal: Node<'vec3'>;     // after vertical exaggeration
   elevFt: Node<'float'>;
   slope: Node<'float'>;     // 0 flat, 1 vertical, before exaggeration

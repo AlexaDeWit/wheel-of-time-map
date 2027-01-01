@@ -1,7 +1,7 @@
 // The weave. Colours are mixed as they look on screen and turned linear at the end by lin().
 import { Color, Vector3, type Node } from 'three/webgpu';
 import {
-  Break, Fn, If, Loop, abs, asin, atan, clamp, cos, dFdx, dFdy, dot, exp2, float, floor, fract, fwidth, int, length, log2, max, min, mix, mod, normalize, pow, property, renderGroup, select, sin, smoothstep, sqrt, step,
+  Break, Fn, If, Loop, abs, asin, atan, clamp, cos, dFdx, dFdy, dot, exp2, float, floor, fract, fwidth, int, length, log2, max, min, mix, mod, normalize, pow, property, renderGroup, select, sin, smoothstep, sqrt, step, uint, uintBitsToFloat,
   uniform, uniformArray, vec2, vec3, vec4,
 } from 'three/tsl';
 import { Biome, type Plume, type Shade, type Surface } from '../../contracts';
@@ -40,54 +40,64 @@ const hash = typed((p0: V2) => {
   return fract(p.x.add(p.y).mul(p.x));
 }, { p0: 'vec2' }, 'float') as (p: V2) => F;
 /** Smooth noise that repeats after `period` cells. */
-const noise = typed((p: V2, period: F) => {
-  const i = floor(p).toVar(), f0 = p.sub(i), f = f0.mul(f0).mul(f0.mul(-2).add(3)).toVar(), a = mod(i, period).toVar(), b = mod(i.add(1), period).toVar();
+const noise = typed((i: V2, within: V2, period: F) => { // cell, place within it
+  const f = within.mul(within).mul(within.mul(-2).add(3)).toVar(), a = mod(i, period).toVar(), b = mod(i.add(1), period).toVar();
   return mix(mix(hash(a), hash(vec2(b.x, a.y)), f.x), mix(hash(vec2(a.x, b.y)), hash(b), f.x), f.y);
-}, { p: 'vec2', period: 'float' }, 'float') as (p: V2, period: F) => F;
-/** One crossing of warp and weft: c counts threads. Its brightness, then the crossing. */
-const cloth = typed((c: V2) => {
-  const id = floor(c).toVar(), f = c.sub(id).mul(2).sub(1).toVar(), over = mod(id.x.add(id.y), 2).lessThan(0.5), g = select(over, f, f.yx).toVar();
+}, { i: 'vec2', within: 'vec2', period: 'float' }, 'float') as (i: V2, within: V2, period: F) => F;
+/** 2 to a whole power. exp2() may be a hair off on phones, and grid() needs it exact. */
+const power = (n: F): F => uintBitsToFloat(uint(int(n).add(127)).shiftLeft(uint(23))) as unknown as F;
+/** Cells of a grid of this size on the way round 1,024 miles, or 4,096 of them. */
+const round = (size: F): F => clamp(float(1024).div(size), 1, 4096);
+/** Cells of a grid on the ground, in miles a power of two. whole + part is the place. Splitting it keeps threads an
+ *  inch wide exact 1,000 miles out. xy: the cell, zw: 0..1 within it. */
+const grid = typed((whole: V2, part: V2, size: F) => {
+  const all = round(size).toVar(), a = mod(whole.div(size), all).toVar(), b = fract(a).add(part.div(size)).toVar();
+  return vec4(mod(floor(a).add(floor(b)), all), fract(b));
+}, { whole: 'vec2', part: 'vec2', size: 'float' }, 'vec4') as (whole: V2, part: V2, size: F) => V4;
+/** The brightness of one crossing of warp and weft, and of the place within it. */
+const cross = typed((id: V2, within: V2) => {
+  const f = within.mul(2).sub(1).toVar(), over = mod(id.x.add(id.y), 2).lessThan(0.5), g = select(over, f, f.yx).toVar();
   const round = float(1).sub(g.x.mul(g.x).mul(0.75)).mul(float(1).sub(g.y.mul(g.y).mul(0.35)));
-  return vec3(round.mul(0.55).add(0.55).mul(select(over, 1.04, 0.93)), id);
-}, { c: 'vec2' }, 'vec3') as (c: V2) => V3;
-
-const miles1024 = (d: V2): V2 => d.sub(floor(d.div(1024).add(0.5)).mul(1024)); // the pattern space jumps by 1024 where it wraps
+  return round.mul(0.55).add(0.55).mul(select(over, 1.04, 0.93));
+}, { id: 'vec2', within: 'vec2' }, 'float') as (id: V2, within: V2) => F;
+/** The same, where c counts threads. Its brightness, then the crossing. */
+const cloth = typed((c: V2) => { const id = floor(c).toVar(); return vec3(cross(id, c.sub(id)), id); }, { c: 'vec2' }, 'vec3') as (c: V2) => V3;
 
 /** Cloth laid on the ground, its threads anchored to the world. Threads double in size with distance. */
-function weave(world: V2, miles: F) {
+function weave({ world, part: near0, viewMiles: miles }: Surface) {
+  const whole = near0 ? sceneUniforms.uOrigin : vec2(0), part = (near0 ?? world).toVar();
   const ideal = max(miles, 1e-3).mul(0.0065).toVar();         // the width they would have without steps
   const ld = log2(ideal).toVar(), l0 = floor(ld).toVar();
-  const size = exp2(l0).toVar();                             // miles across a thread
+  const size = power(l0).toVar();                            // miles across a thread
   const next = smoothstep(0.3, 1, ld.sub(l0)).toVar();       // 0..1 on the way to threads twice as big
-  const near = cloth(world.div(size)).toVar(), id = near.yz.toVar(), small = mod(id, 512).toVar();
+  const cell = grid(whole, part, size).toVar(), id = cell.xy.toVar(), small = mod(id, 512).toVar();
   const own = hash(small.add(3)).toVar();                    // random number of this thread
   const row = hash(vec2(small.y, 7)).toVar();                // and of its row, for hatched borders
-  const at = id.add(0.5).mul(size).toVar();                  // its middle, in miles
-  const dx = miles1024(dFdx(world)).toVar(), dy = miles1024(dFdy(world)).toVar();
+  const d = float(0.5).sub(cell.zw).mul(size).toVar(), at = part.add(d).toVar(); // from here to its middle, which is whole + at, in miles
+  const dx = dFdx(part).toVar(), dy = dFdy(part).toVar();
   const pixel = max(abs(dx.x).add(abs(dy.x)), abs(dx.y).add(abs(dy.y))).toVar(); // in miles of ground
   const seen = (across: F): F => float(1).sub(smoothstep(0.45, 1.1, pixel.div(across))), ok = seen(size).toVar();
   // Each size of thread fades out by its own width, so the cloth at the end of one size is the start of the next.
-  const far = cloth(world.div(size.mul(2))).toVar(), drawn = (k: F, mine: F, sharp: F): F => mix(0.86, k.mul(mine.mul(0.14).add(0.93)), sharp);
-  const bright = mix(drawn(near.x, own, ok), drawn(far.x, hash(mod(far.yz, 512).add(3)), seen(size.mul(2))), next).toVar();
+  const wide = grid(whole, part, size.mul(2)).toVar(), drawn = (k: F, mine: F, sharp: F): F => mix(0.86, k.mul(mine.mul(0.14).add(0.93)), sharp);
+  const bright = mix(drawn(cross(id, cell.zw), own, ok), drawn(cross(wide.xy, wide.zw), hash(mod(wide.xy, 512).add(3)), seen(size.mul(2))), next).toVar();
   const det0 = dx.x.mul(dy.y).sub(dx.y.mul(dy.x)).toVar(), det = select(abs(det0).lessThan(1e-20), float(1e-20), det0).toVar();
   const inv0 = vec2(dy.y, dy.x.negate()).div(det).toVar(), inv1 = vec2(dx.y.negate(), dx.x).div(det).toVar(); // world to screen steps
-  const d = at.sub(world).toVar();
   const px = select(ok.greaterThan(0.3), clamp(vec2(dot(inv0, d), dot(inv1, d)), -24, 24), vec2(0)).toVar(); // from this pixel to the middle
   lastThread.assign(bright);
   /** What a smoothly varying value is at the middle of the thread, so each thread has one colour. */
   const mid = <N extends F | V3>(v: N): N => (v as any).add(dFdx(v as any).mul(px.x)).add(dFdy(v as any).mul(px.y)).toVar();
   /** How fast v changes, per mile. */
   const steep = (v: F): F => length(inv0.mul(dFdx(v)).add(inv1.mul(dFdy(v)))).toVar();
-  return { size, ideal, next, bright, dye: own, row, at, id, small, mid, steep };
+  return { size, ideal, next, bright, dye: own, row, whole, at, id, small, mid, steep };
 }
 const TAU = Math.PI * 2;
 type Weave = ReturnType<typeof weave>;
 
 /** Slow noise whose swells stay about as many threads wide at any height. It morphs with distance, never jumps. */
 function swell(w: Weave, threads: number): F {
-  const a = w.size.mul(threads).toVar(), of = (at: V2, cells: number) => noise(at.div(a), max(1, float(cells).div(a)));
-  const n = of(w.at, 1024).toVar();
-  return mix(n.mul(0.68).add(of(w.at.mul(2), 2048).mul(0.32)), of(w.at.mul(0.5), 512).mul(0.68).add(n.mul(0.32)), w.next).toVar();
+  const a = w.size.mul(threads).toVar(), of = (size: F) => { const g = grid(w.whole, w.at, size).toVar(); return noise(g.xy, g.zw, round(size)); };
+  const n = of(a).toVar();
+  return mix(n.mul(0.68).add(of(a.mul(0.5)).mul(0.32)), of(a.mul(2)).mul(0.68).add(n.mul(0.32)), w.next).toVar();
 }
 /** Smoke and cloud. inside: threads in from the billow's own edge. tier alternates its dyes. warm: light from below. */
 const billow = (inside: F, tier: F, warm: F): V3 =>
@@ -105,23 +115,24 @@ function layers(elev: F, level: F, drift: F, sway: F): V2 {
 /** Farmland: a quilt that nests in one fixed grid, each level four times finer. A field has its own crop or takes its
  *  parent's, so coming closer only divides fields and never moves them. level: of the fields, whose side is 4^level miles.
  *  Gives the crop, which of its two strips, and how much hedge. */
-const plot = typed((p: V2, level: F, across: F, ideal: F) => {
-  const size = exp2(level.mul(2)).toVar(), side = size.toVar();
-  const within = fract(p.div(size)).toVar(), edge = min(within, float(1).sub(within)).mul(size).toVar(); // miles in from the hedge
-  const seed = mod(floor(p.div(size)), 512).toVar();
+const plot = typed((whole: V2, p: V2, level: F, across: F, ideal: F) => {
+  const size = power(level.mul(2)).toVar(), side = size.toVar(), cell = grid(whole, p, size).toVar();
+  const within = cell.zw.toVar(), edge = min(within, float(1).sub(within)).mul(size).toVar(); // miles in from the hedge
+  const seed = mod(cell.xy, 512).toVar();
   Loop(6, () => { // whose crop grows here
     If(side.greaterThan(100).or(hash(seed.add(31)).greaterThan(select(side.lessThan(0.5), 0.25, 0.5))), () => { Break(); });
     side.mulAssign(4);
-    seed.assign(mod(floor(p.div(side)), 512));
+    cell.assign(grid(whole, p, side));
+    seed.assign(mod(cell.xy, 512));
   });
-  const from = fract(p.div(side)).toVar(), first = hash(seed.add(5)).toVar();
+  const from = cell.zw.toVar(), first = hash(seed.add(5)).toVar();
   const crop = select(first.lessThan(0.4), 0, select(first.lessThan(0.75), 1, select(first.lessThan(0.92), 3, 2)));
   const strip = mod(floor(select(hash(seed.add(9)).greaterThan(0.5), from.x, from.y).mul(4)), 2); // long strips, one way or the other
   const hedge = select(min(edge.x, edge.y).lessThan(across.mul(0.55)), float(1).sub(smoothstep(0.035, 0.08, ideal.div(size))).mul(0.6), 0);
   return vec3(crop, strip, hedge);
-}, { p: 'vec2', level: 'float', across: 'float', ideal: 'float' }, 'vec3') as (p: V2, level: F, across: F, ideal: F) => V3;
+}, { whole: 'vec2', p: 'vec2', level: 'float', across: 'float', ideal: 'float' }, 'vec3') as (whole: V2, p: V2, level: F, across: F, ideal: F) => V3;
 function fields(p: V2, level: F, w: Weave): V3 {
-  const f = plot(p, level, w.size, w.ideal).toVar(), a = int(f.x.add(0.5)).toVar(), crop = quilt(a).toVar();
+  const f = plot(w.whole, p, level, w.size, w.ideal).toVar(), a = int(f.x.add(0.5)).toVar(), crop = quilt(a).toVar();
   const turn = quilt(select(a.equal(1), int(3), int(1)) as unknown as Node<'int'>); // two crops in turn
   return mix(select(f.y.lessThan(0.5), crop, mix(crop, turn, 0.45)), dark(Biome.Forest), f.z);
 }
@@ -164,7 +175,8 @@ function yarn(b: Node<'int'>, w: Weave, elev: F, base: V3, miles: F, drift: F): 
       c.assign(sized(clamp(log2(max(miles, 1).div(14)).div(1.7).add(1), 0, 3), 0.5, (level) => layer(b, w, elev, level, drift)));
       If(is(b, Biome.Farmland), () => {
         // No hedge runs straight for long. The waves repeat within 1,024 miles, as the pattern space does.
-        const p = mod(w.at.add(sin(fract(w.at.yx.div(128)).mul(TAU)).mul(7)).add(sin(fract(w.at.yx.div(16)).mul(TAU)).mul(0.9)), 1024).toVar();
+        const wave = (miles: number) => sin(fract(fract(w.whole.yx.div(miles)).add(w.at.yx.div(miles))).mul(TAU)); // small angles keep phones exact
+        const p = w.at.add(wave(128).mul(7)).add(wave(16).mul(0.9)).toVar();
         c.mulAssign(sized(clamp(log2(max(miles, 0.01).div(20)).div(2).add(1), -2, 3), 0.4, (level) => fields(p, level, w)));
       });
     });
@@ -172,7 +184,7 @@ function yarn(b: Node<'int'>, w: Weave, elev: F, base: V3, miles: F, drift: F): 
 }
 
 function terrain(s: Surface): V4 {
-  const w = weave(s.world, s.viewMiles);
+  const w = weave(s);
   const elev = w.mid(s.elevFt), mixB = clamp(w.mid(s.biomeMix), 0, 1), trees = w.mid(s.trees), shore = w.mid(s.shore), n = normalize(w.mid(s.normal)), steep = w.steep(s.shore);
   const drift = swell(w, 32), ruffle = swell(w, 8).sub(0.5).add(w.row.sub(0.5).mul(0.10)).toVar();
   // Two grounds meet along one soft, stepped edge. The rule looks the same from either side of it.
@@ -198,14 +210,14 @@ function terrain(s: Surface): V4 {
 }
 
 function water(s: Surface, depthFt: F, flow: F): V4 {
-  const w = weave(s.world, s.viewMiles);
+  const w = weave(s);
   const wide = w.size.mul(4).mul(select(w.next.greaterThan(0.5), 2, 1)).toVar(); // stripes stay a few threads across
   const off = max(0, w.mid(s.shore).negate()).toVar(), run = w.mid(flow), steep = w.steep(s.shore), flows = flow.greaterThan(0).toVar();
   // World-sized views would show the pattern space repeating, so there the open sea lies calm.
   const swirl = float(1).sub(smoothstep(250, 1100, s.viewMiles)).toVar(), r = float(0).toVar();
   If(flows, () => { r.assign(off.div(wide).add(sin(run.div(wide).mul(1.1).sub(uTime.mul(0.9))).mul(0.3))); }).Else(() => {
-    const cells = max(1, float(256).div(wide)).toVar(), p = w.at.div(float(1024).div(cells));
-    r.assign(off.div(wide).mul(0.6).add(swirl.mul(3.6).mul(noise(p.add(vec2(uTime.mul(0.012), uTime.mul(0.007))), cells))));
+    const side = wide.mul(4).toVar(), g = grid(w.whole, w.at, side).toVar(), within = g.zw.add(vec2(uTime.mul(0.012), uTime.mul(0.007))).toVar();
+    r.assign(off.div(wide).mul(0.6).add(swirl.mul(3.6).mul(noise(g.xy.add(floor(within)), fract(within), round(side)))));
   });
   const up = light(s.biomeA).toVar(), down = dark(s.biomeA).toVar(), f = fract(r).toVar(), c = vec3(0).toVar();
   If(flows.not().and(off.div(wide).greaterThan(5).or(steep.lessThan(0.2))).and(swirl.lessThan(0.35)), () => {
