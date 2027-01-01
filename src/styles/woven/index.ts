@@ -21,7 +21,7 @@ const woven: StylePack = {
   id: 'woven', name: 'Woven', sun, uniforms, shade: shades, material,
   biomeColor: Object.fromEntries(Object.entries(ground).map(([b, d]) =>
     [b, `#${new Color(d[0]).lerp(new Color(d[1]), 0.4).getHexString()}`])) as Record<Biome, string>,
-  roads: { color: roles.road.dyes[0], minPixels: 2 },
+  roads: { color: roles.road.dyes[0] },
   css: {
     '--ui-bg': '#26101e', '--ui-text': '#f7e6c6', '--ui-muted': '#cdb194', '--ui-accent': '#e6b354', '--ui-border': '#6b4550',
     '--ui-font': 'system-ui, sans-serif', '--label-text': '#fbeccd', '--label-halo': '#260e1c',

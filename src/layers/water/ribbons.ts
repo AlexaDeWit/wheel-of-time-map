@@ -1,7 +1,7 @@
 // Draws every river, or every road, as one mesh. Points are picked again as the camera moves, so detail
 // is spent where it shows and a whole continent of lines costs one draw call.
 import { BufferAttribute, BufferGeometry, Float32BufferAttribute, Mesh, Vector2, type NodeMaterial } from 'three/webgpu';
-import { Discard, abs, attribute, cameraProjectionMatrix, cameraViewMatrix, clamp, dot, float, max, min, normalize, renderGroup, select, smoothstep, uniform, varying, vec3, vec4 } from 'three/tsl';
+import { Discard, abs, attribute, cameraProjectionMatrix, cameraViewMatrix, clamp, dot, float, max, min, mix, normalize, renderGroup, select, smoothstep, uniform, varying, vec3, vec4 } from 'three/tsl';
 import type { Ctx, Frame, Line, StylePack, XY } from '../../contracts';
 import { columnOf, modelAt, pull, sceneUniforms, sight, styledMaterial, toClip, type F, type V3, type V4 } from '../../core/shader';
 import { stretchesInside } from '../../core/pad';
@@ -10,14 +10,17 @@ import { Course, eyeOf, type Node } from './course';
 
 /** Points shared out by quality: twice as many triangles. */
 const POINTS = { low: 8_000, mid: 16_000, high: 24_000 };
+/** Everything keeps its true width on the ground. What would be thinner than this on screen is drawn as a thread
+ *  this wide, in CSS pixels, and grows fainter instead. */
+const THREAD = 1.7;
 /** Time to spend on new lines in a frame. */
 const SLICE_MS = 0.7;
 /** Length of a piece as a share of its distance. */
 export const DETAIL = { low: 0.02, mid: 0.015, high: 0.012 };
 
 export interface RibbonLook {
-  /** Pixels across at the least, by importance 1 to 5 with [0] unused. CSS pixels. */
-  minPixels: number[];
+  /** How strongly a line still shows when its true width is far less than THREAD, by importance 1 to 5 with [0] unused. */
+  faint: number[];
   /** How far off a line can be seen, in miles, by importance as above. */
   reach: number[];
   /** Colour and alpha at a point. Called inside the fragment shader. */
@@ -71,7 +74,7 @@ export class Ribbons {
     this.mesh.material?.dispose?.();
     const at = attribute<'vec4'>('aAt', 'vec4');     // x, height, z, miles along
     const side = attribute<'vec4'>('aSide', 'vec4'); // sideways x, z; half width in miles, below 0 for the right-hand edge; miles left to the end
-    const form = attribute<'vec4'>('aLook', 'vec4'); // slope x, slope z, least half width in pixels, reach
+    const form = attribute<'vec4'>('aLook', 'vec4'); // slope x, slope z, how faint it may grow, reach
     const { uExaggeration } = sceneUniforms, view = this.view, flat = modelAt(vec3(at.x, 0, at.z)), p = vec3(flat.x, at.y.mul(uExaggeration), flat.z);
     const project = cameraProjectionMatrix.mul(cameraViewMatrix), mid = project.mul(vec4(p, 1)), halfWidth = abs(side.z), edge = select(side.z.lessThan(0), -1, 1), out = vec3(side.x, 0, side.y);
     // Pixels a mile of width adds to the line's thickness on screen. That is less than its sideways length
@@ -80,12 +83,13 @@ export class Ribbons {
     const a = project.mul(vec4(out, 0)), b = project.mul(vec4(out.z, 0, out.x.negate(), 0));
     const across = a.xy.sub(mid.xy.div(w).mul(a.w)).mul(view), ahead = normalize(b.xy.sub(mid.xy.div(w).mul(b.w)).mul(view).add(1e-6));
     const px = clamp(abs(across.x.mul(ahead.y).sub(across.y.mul(ahead.x))).div(w).mul(0.5), perMile.mul(0.05), perMile);
-    const halfPx = max(halfWidth.mul(px), form.z), wide = halfPx.add(1).div(px);
+    const thread = this.scale.mul(THREAD / 2), halfPx = max(halfWidth.mul(px), thread), wide = halfPx.add(1).div(px);
     // Tilt with the ground over the true width only: the slope says nothing about ground further out.
     // The drawn ground strays from the true height by a little on screen, so stand clear of it by as much:
     // up, for ground seen edge-on, and towards the eye, for ground seen face-on.
     const tilt = dot(side.xy, form.xy).mul(uExaggeration).mul(min(wide, halfWidth.mul(1.5))).mul(edge);
     const scene = p.add(out.mul(wide).mul(edge)).add(vec3(0, tilt.add(w.mul(0.003)), 0));
+    const vStrength = varying(mix(form.z, 1, clamp(halfWidth.mul(px).div(thread), 0, 1)));
     const vScene = varying(scene), vAlong = varying(at.w), vLeft = varying(side.w), vReach = varying(form.w), vNormal = varying(vec3(form.x.negate().mul(uExaggeration), 1, form.y.negate().mul(uExaggeration)));
     const vEdge = varying(vec4(edge.mul(halfPx.add(1)), halfPx, edge.mul(wide), halfPx.div(px)));
     this.mesh.material = styledMaterial({
@@ -94,16 +98,16 @@ export class Ribbons {
       color: () => {
         const { miles, dir } = sight(vScene), mile = up.mul(view.y).mul(0.5).div(miles);
         const c = look.shade({ at: vScene, miles, normal: normalize(vNormal), across: vEdge.z, half: vEdge.w, along: vAlong, left: vLeft, halfPx: vEdge.y, pixel: this.scale, mile }).toVar();
-        const alpha = clamp(vEdge.y.add(0.5).sub(abs(vEdge.x)), 0, 1).mul(float(1).sub(smoothstep(0.6, 1, miles.div(vReach)))).mul(c.a).toVar();
+        const alpha = clamp(vEdge.y.add(0.5).sub(abs(vEdge.x)), 0, 1).mul(float(1).sub(smoothstep(0.6, 1, miles.div(vReach)))).mul(c.a).mul(vStrength).toVar();
         Discard(alpha.lessThan(0.004));
         return vec4(style.shade.haze(c.rgb, miles, dir), alpha);
       },
     });
-    this.minPixels = look.minPixels;
+    this.faint = look.faint;
     this.reach = look.reach;
     this.last.x = Infinity;
   }
-  private minPixels: number[] = [];
+  private faint: number[] = [];
   private reach: number[] = [];
 
   update(f: Frame) {
@@ -144,7 +148,7 @@ export class Ribbons {
     for (let tries = 0; tries < 12; tries++, this.coarser *= 1.4) {
       n = k = 0;
       for (const c of this.courses) {
-        const reach = this.reach[c.importance], half = this.minPixels[c.importance] / 2 * this.scale.value;
+        const reach = this.reach[c.importance], faint = this.faint[c.importance];
         let shift = 0;
         c.walk(eye, DETAIL[quality.tier] * this.coarser, Math.min(reach, far), (p: Node, starts) => {
           if (n >= limit) { n++; return; }
@@ -155,7 +159,7 @@ export class Ribbons {
             const o = (n * 2 + s) * 4;
             A[o] = p.x - shift; A[o + 1] = p.h; A[o + 2] = eye.pos[1] - p.y; A[o + 3] = p.along;
             S[o] = p.nx; S[o + 1] = -p.ny; S[o + 2] = (s ? -1 : 1) * Math.max(1e-6, p.halfWidth); S[o + 3] = c.length - p.along;
-            L[o] = p.gx; L[o + 1] = -p.gy; L[o + 2] = half; L[o + 3] = reach;
+            L[o] = p.gx; L[o + 1] = -p.gy; L[o + 2] = faint; L[o + 3] = reach;
           }
           if (!starts) {
             const v = n * 2;
