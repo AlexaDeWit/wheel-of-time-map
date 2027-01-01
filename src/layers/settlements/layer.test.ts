@@ -131,7 +131,7 @@ describe('the settlements layer', () => {
   it('brings the fields of a small town in a few at a time', async () => {
     const a = await start([place('emonds-field', [0, 0], 'andoran', 'village')]);
     const counts: number[] = [];
-    for (let miles = 3.2; miles > 0.7; miles *= 0.94) { a.look([0, -miles], 900, 0, -0.1); a.run(counts.length ? 20 : 400); counts.push(a.fields()); }
+    for (let miles = 9; miles > 0.7; miles *= 0.95) { a.look([0, -miles], 900, 0, -0.1); a.run(counts.length ? 20 : 400); counts.push(a.fields()); }
     const most = Math.max(...counts);
     expect(most).toBeGreaterThan(300);
     for (let i = 1; i < counts.length; i++) expect(Math.abs(counts[i] - counts[i - 1])).toBeLessThan(most * 0.3);

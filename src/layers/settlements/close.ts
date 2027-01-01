@@ -24,8 +24,15 @@ const trodden = (tile: Part | undefined) => ({ seed: tile && seedAt(tile), on: t
 export type Floored = (x: number, z: number) => Part | boolean | undefined;
 /** Finds the floor tile at a point, or within 32 ft of it. Built once for a town. */
 export function floorOf(parts: Part[]): (x: number, z: number) => Part | undefined {
+  const steps = floorSteps(parts);
+  for (;;) { const s = steps.next(); if (s.done) return s.value; }
+}
+/** The same, a little at a time. */
+export function* floorSteps(parts: Part[]): Generator<void, (x: number, z: number) => Part | undefined> {
   const STEP = 64, on = new Map<number, Part[]>(), key = (i: number, j: number) => i * 65536 + j;
+  let n = 0;
   for (const p of parts) if (p.shape === 'floor') {
+    if (++n % 200 === 0) yield;
     for (let i = Math.round((p.x - p.w / 2) / STEP); i <= Math.round((p.x + p.w / 2) / STEP); i++) for (let j = Math.round((p.z - p.d / 2) / STEP); j <= Math.round((p.z + p.d / 2) / STEP); j++) { const list = on.get(key(i, j)); if (list) list.push(p); else on.set(key(i, j), [p]); }
   }
   return (x, z) => {

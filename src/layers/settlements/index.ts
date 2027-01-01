@@ -8,7 +8,7 @@ import { FEET_PER_MILE, type Ctx, type Landmark, type Layer, type Place, type XY
 import type { PlacedLandmark } from '../../landmarks/kit';
 import { sizeFactor } from '../landmarks/place';
 import { sector, SECTORS, setFootprint, setWays } from './footprint';
-import { closeUp, FLOOR_FT, floorOf, SEEN, type Floored } from './close';
+import { closeUp, FLOOR_FT, floorSteps, SEEN, type Floored } from './close';
 import { districtFt, FLOOR, THICK, isDrawn, isTown, planSteps, radiusFt, Use, type Home, type Part, type Town } from './plan';
 import { WATER } from './kits';
 import { Walkable } from './spot';
@@ -108,7 +108,7 @@ function* layOut(t: TownState): Generator<void, void> {
   yield;
   t.pos = [t.place.pos[0] + shift[0] / FEET_PER_MILE, t.place.pos[1] - shift[1] / FEET_PER_MILE];
   const districts = yield* split(plan);
-  const tileAt = floorOf(plan.parts);
+  const tileAt = yield* floorSteps(plan.parts);
   if (!plan.floored) for (const p of plan.parts) if (p.home && p.shape === 'strip') p.on = tileAt(p.x, p.z);
   let built = 0;
   t.reach = 0;
@@ -230,6 +230,8 @@ const pixels = () => ctx.renderer.domElement.clientHeight / 2 / Math.tan((55 / 2
 
 /** A town whose radius is fewer pixels than this is drawn as one, and not by districts. */
 const SMALL = 90;
+/** And one smaller than this shows no fields. From here to SMALL they come in a few at a time. */
+const FIELDS = 22;
 /** The rows of the pool's table in use: which town, and how its houses and marks swell. */
 let rows: { t: TownState; houses: number; marks: number; share: number; fields: number; close: Close | null }[] = [];
 /** How far off things begin to show, as a share of what BEGINS asks for, and how thinly far houses stand. Both
@@ -271,10 +273,10 @@ function choose(): { batches: Batch[]; show: Show }[] {
     // One house for every patch of screen a few pixels across, so a small town is a few swollen houses.
     const houses = up || !d.houses ? 0 : t.px < SMALL ? Math.min(1, Math.max(14, t.px * t.px * 0.16 * thin) / t.houses) : Math.min(1, Math.max(14 / t.houses, (px * px * 0.055 * thin) / d.houses));
     // Fields go by the whole town while it is small, and slowly each district by itself as it comes near.
-    const wide = ((2 * d.half) / t.R) * t.px, apart = Math.min(1, Math.max(0, t.px / SMALL - 1)), tilled = (quality.tier === 'low' ? 0.04 : 0.08) * thin;
+    const begun = Math.min(1, Math.max(0, (t.px - FIELDS) / (SMALL - FIELDS))) ** 2, wide = ((2 * d.half) / t.R) * t.px, apart = Math.min(1, Math.max(0, t.px / SMALL - 1)), tilled = (quality.tier === 'low' ? 0.04 : 0.08) * thin;
     return {
       houses, walls: t.px * thin > 11 ? 1 : 0, ground: up && t.plan!.urban ? 0 : t.px * thin > 11 ? 1 : t.px * Math.sqrt(thin) > 3.5 ? FLOOR : 0,
-      fields: scaleOf(t) < 5 && t.px > 22 && d.fields ? (1 - apart) * Math.min(1, (wide * wide * tilled * t.quilts) / t.fields) + apart * Math.min(1, (px * px * tilled) / d.fields) : 0,
+      fields: scaleOf(t) < 5 && t.px > FIELDS && d.fields ? (1 - apart) * begun * Math.min(1, (wide * wide * tilled * t.quilts) / t.fields) + apart * Math.min(1, (px * px * tilled) / d.fields) : 0,
     };
   };
   const close = seen.map(near), cap = BUDGET[quality.tier];
