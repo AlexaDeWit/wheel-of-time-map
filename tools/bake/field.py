@@ -187,7 +187,7 @@ class Field:
         keep += [(*g["pos"], 2.0 * g.get("radiusMiles", 8)) for g in by.get("pass", []) + by.get("peak", [])]
         keep += [(*p[:2], r) for p, r in ((g["pos"], g["miles"]) for g in f.get("bare", []))]
         for lines, miles in ((courses, 4.0), (roads, 4.0), ([g["path"] for g in by.get("pass", []) if "path" in g], 12.0),
-                             ([r["path"] for r in by["range"] if r is not f], 8.0)):
+                             ([c["path"] for c in by.get("cliff", [])], 8.0), ([r["path"] for r in by["range"] if r is not f], 8.0)):
             for line in lines:
                 keep += [(*p[:2], miles) for p in curves.roughen([q[:2] for q in line], 0, 8, 0)]
         keep = np.array(keep, float)
