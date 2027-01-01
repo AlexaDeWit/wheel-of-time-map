@@ -1,11 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { beatOf, hitches, sumLegs, sumParts, type Shot, type Work } from './sums';
+import { asText, beatOf, hitches, sumLegs, sumParts, type Shot, type Work } from './sums';
 
 const none: Work = { bufferKB: 0, textureKB: 0, shaders: 0, arrived: 0 };
 const shot = (o: Partial<Shot>): Shot => ({ leg: 0, at: 0, gap: 16.7, script: 5, parts: {}, inside: none, between: none, heapMB: 0, heapEndMB: 0, blocked: 0, missing: 0, ...o });
 const run = (gaps: number[], more: (i: number) => Partial<Shot> = () => ({})) => gaps.map((gap, i) => shot({ gap, at: i * 0.5, ...more(i) }));
 
 describe('the recorder', () => {
+  it('fits its result into a short message', () => {
+    const shots = run([17, 17, 17, 90, 17], () => ({ parts: { settlements: 2 } })), text = asText(['release 1'], sumLegs(['Roofs'], shots, [], 16.7), hitches(shots, 1), sumParts(shots));
+    expect(text).toContain('Roofs: ');
+    expect(text).toContain('90 ms at');
+    expect(text.split('\n')).toHaveLength(5);
+  });
   it('finds the beat of the screen', () => {
     expect(beatOf([8.3, 16.7, 8.4, 25, 8.3, 16.6])).toBeCloseTo(1000 / 120);
     expect(beatOf([16.6, 16.7, 33.3, 16.7])).toBeCloseTo(1000 / 60);

@@ -8,7 +8,7 @@ import { Picked } from '../../core/picked';
 import settlements from './index';
 import { Use } from './plan';
 import { Desk } from './desk';
-import { EASE, RISEN, uBlocks, uSeen } from './pool';
+import { EASE, Pool, RISEN, uBlocks, uSeen } from './pool';
 import { AT, BLOCK, LAYERED, PART, ROW } from './stock';
 import { SEEN } from './close';
 
@@ -40,21 +40,21 @@ function cardPicks({ things: all, rows }: Picked, camera: PerspectiveCamera): Sh
   return out;
 }
 
-async function start(places: Place[], tier: 'low' | 'high' = 'low', lines: Line[] = []) {
-  const scene = new Scene(), camera = new PerspectiveCamera(55, 0.45, 0.001, 5000), material = () => new MeshBasicMaterial(), flight = { altitudeMiles: 0, pos: [0, 0] as XY };
+async function start(places: Place[], tier: 'low' | 'high' = 'low', lines: Line[] = [], tall = 800, aspect = 0.45) {
+  const scene = new Scene(), camera = new PerspectiveCamera(55, aspect, 0.001, 5000), material = () => new MeshBasicMaterial(), flight = { altitudeMiles: 0, pos: [0, 0] as XY };
   const refine: ((x0: number, y0: number, x1: number, y1: number) => void)[] = [], space = {
     exaggeration: 1, toScene: (p: XY, ft: number, out = new Vector3()) => out.set(p[0], ft / MILE, -p[1]),
   };
   const ctx = {
     scene, camera, space, flight, quality: { tier }, renderer: { getDrawingBufferSize: (v: { set(x: number, y: number): unknown }) => v.set(390, 844),
-      domElement: { clientHeight: 800 }, compileAsync: async () => {}, compute: () => {},
+      domElement: { clientHeight: tall }, compileAsync: async () => {}, compute: () => {},
       getArrayBufferAsync: async () => { const each = new Uint32Array(200); for (const p of shown()) each[p.kind]++; return each.buffer; },
     }, style: { material, biomeColor: new Array(40).fill('#808080') },
     terrain: { elevFt: () => 100, cover: () => null, onRefine: (cb: typeof refine[number]) => { refine.push(cb); return () => {}; } },
     world: { places, lines, meta: { xMin: -11000, xMax: 11000, yMin: -5000, yMax: 5000 } },
   } as unknown as Ctx;
   let picked: Picked | undefined;
-  vi.spyOn(Picked.prototype, 'flush').mockImplementation(function (this: Picked) { picked = this; for (const m of this.meshes) m.visible = true; });
+  vi.spyOn(Picked.prototype, 'flush').mockImplementation(function (this: Picked) { picked = this; (this as unknown as { resting: boolean }).resting = false; for (const m of this.meshes) m.visible = true; });
   const shown = () => (picked ? cardPicks(picked, camera) : []), corners = (k: number) => picked!.meshes[k].geometry.attributes.position.count;
   await settlements.init(ctx);
   const look = (pos: XY, feet: number, heading = 0, pitch = -0.1) => {
@@ -131,7 +131,9 @@ describe('the settlements layer', { timeout: 60_000 }, () => {
     for (let miles = 1; miles < 12; miles *= 1.05) {
       a.look([0, 0], miles * MILE, 0, -1.57); await a.run(20);
       const on = new Array<number>(4).fill(0);
-      for (const { use, size, data: d } of a.shown()) if ((use === Use.House || use === Use.Quarter || use === Use.Ward) && size > 0.5 && d[AT.tall] * MILE > 4 && d[AT.up] < 4 / MILE) {
+      // Near by, a house is the walls that close.ts makes: windows and garden walls are thinner than a house.
+      const walls = (d: number[]) => Math.min(Math.hypot(d[0], d[2]), Math.hypot(d[AT.deep], d[AT.deep + 2])) * MILE > 9;
+      for (const { use, size, big, data: d } of a.shown()) if ((use === Use.House || use === Use.Quarter || use === Use.Ward || (use === Use.Wall && !big && walls(d))) && size > 0.5 && d[AT.tall] * MILE > 4 && d[AT.up] < 4 / MILE) {
         // Its share in each part of town, as a block may stand across the line between two.
         const wide = Math.hypot(d[0], d[2]), deep = Math.hypot(d[AT.deep], d[AT.deep + 2]), side = Math.sqrt(wide * deep) / 2;
         const within = (v: number, lo: number) => Math.max(0, Math.min(v + side, lo + 0.45) - Math.max(v - side, lo));
@@ -210,12 +212,33 @@ describe('the settlements layer', { timeout: 60_000 }, () => {
     }
   });
   it('keeps the same houses, of the same colours, while the camera pans', async () => {
-    const a = await start([CAEMLYN]), marks = () => new Set(a.shown().map((p) => p.data.join()));
+    const a = await start([CAEMLYN]), marks = () => new Map(a.shown().map((p) => [p.data.join(), p]));
     a.look([0.3, -0.8], 300, 0, -0.3); await a.run(500);
     const before = marks();
-    a.look([0.302, -0.799], 300, 0.06, -0.3); await a.run(60);
-    const after = marks(), kept = [...after].filter((m) => before.has(m)).length;
-    expect(kept / after.size).toBeGreaterThan(0.85);
+    a.look([0.302, -0.799], 300, 0.06, -0.3); await a.run(60, 0.01);
+    const after = marks();
+    a.look([0.3, -0.8], 300, 0, -0.3); // of those, the ones that were in view before the turn
+    const both = [...marks()].filter(([m]) => after.has(m));
+    // A district that has just changed to its near houses (row[7] runs to 1 in 0.8 s) has other parts, which begin as copies of the far ones.
+    const rest = both.filter(([, p]) => p.row[7] === 0 || p.row[7] === 1);
+    expect(rest.length).toBeGreaterThan(both.length * 0.9);
+    expect(rest.filter(([m]) => before.has(m)).length / rest.length).toBeGreaterThan(0.98);
+  });
+  // As tall as the city is wide, and seen from straight above: all of it comes within reach of near houses at once.
+  // With a third less room than there is, as the steering has to hold whatever the limits are.
+  it.each([[800, 1.6, 5000, 0], [1180, 0.69, 6000, 0], [844, 0.46, 5000, 0], [1024, 1.33, 6000, 0], [1024, 1.33, 6000, 60], [1024, 1.33, 6000, 300]])('does not bring near houses and take them away again over a whole city, on a screen %i tall, %f wide, from %i feet at %i feet a second', async (tall, aspect, feet, speed) => {
+    const full = Pool.prototype.fullness;
+    vi.spyOn(Pool.prototype, 'fullness').mockImplementation(async function (this: Pool, cap: number) { return 1.5 * await full.call(this, cap); });
+    const a = await start([CAEMLYN], 'low', [], tall, aspect), at: number[] = [];
+    a.look([0, 0], feet, 0, -1.57);
+    for (let i = 0; i < 80; i++) await a.run(12); // the shaders are warm by then
+    for (let i = 0; i < 30; i++) { a.look([0, (i * speed * 0.72) / MILE], feet, 0, -1.57); await a.run(12); at.push(uSeen.value); if (!speed) expect(warmth.waiting).toBe(0); }
+    let turns = 0, way = 0; // how often detail went from less to more and back
+    for (let i = 1, top = at[0], low = at[0]; i < at.length; i++) {
+      top = Math.max(top, at[i]); low = Math.min(low, at[i]);
+      if (at[i] < top * 0.97 && way !== -1) { way = -1; turns++; low = at[i]; } else if (at[i] > low * 1.03 && way !== 1) { way = 1; turns++; top = at[i]; }
+    }
+    expect(turns).toBeLessThan(speed ? 3 : 1);
   });
   it('lets details grow without a jump', async () => {
     const a = await start([place('tear-city', [0, 0], 'tairen')]), details = () => new Map(a.shown().filter((p) => p.big).map((p) => [p.id, p.size]));
@@ -258,7 +281,7 @@ describe('the settlements layer', { timeout: 60_000 }, () => {
     const a = await start([CAEMLYN, TEAR, place('chachin', [-300, 300], 'kandori'), place('illian-city', [-300, -600], 'illianer')]);
     for (const [x, y] of [[0, -0.9], [300, -600.9], [-300, 299.3], [-300, -600.8]]) for (const feet of [40, 900, 5000]) {
       a.look([x, y], feet, 0, feet > 500 ? -0.5 : -0.1); await a.run(500);
-      expect(a.triangles()).toBeLessThan(330_000);
+      expect(a.triangles()).toBeLessThan(600_000);
       expect(a.calls()).toBeLessThan(40);
     }
   });

@@ -67,7 +67,7 @@ def polyline(points, *defaults):
 
 
 class Field:
-    def __init__(self, features, places=(), equator_y=-3040.0):
+    def __init__(self, features, places=(), equator_y=-3040.0, cities=None):
         """`features` as in docs/WORLD.md."""
         self.equator_y = equator_y
         by = {}
@@ -125,6 +125,7 @@ class Field:
         self._cut_passes(by.get("pass", []))
         self._fill_lakes(by.get("lake", []))
         self._run_rivers(by.get("river", []), calm)
+        self.cities = self._place_cities(cities or {})
 
     # ------------------------------------------------------------ setup
     def _shore_tree(self):
@@ -260,6 +261,59 @@ class Field:
                 self._run_river(f, lines[f["id"]], self.river_lines.get(starts.get(f["id"])))
         self.rivers = [(i, Track([p[:, [0, 1, 3, 2]]], 60)) for i, p in self.river_lines.items()]
         self._raise_lakes()
+
+    def _place_cities(self, cities):
+        """Where the great cities of world/cities.json really stand: id to x, y, miles to the edge, and whether there is
+        farmland within the walls. The map moves one off the water and back to its river's bank, so its middle can
+        end up miles from the place as recorded. This must follow survey() in src/layers/settlements/site.ts: both
+        are tested against stands.json. Only lakes and landmark models, which no great city has, are left out."""
+        out = {}
+        at = {p["id"]: p["pos"] for p in self.places}
+        k = np.arange(40)
+        disc = np.sqrt((k + 0.5) / 40)[:, None] * np.column_stack([np.cos(k * 2.4), -np.sin(k * 2.4)])
+        for i, c in cities.items():
+            if i not in at:
+                continue
+            r, home = c["radiusFt"] / 6000, np.array(at[i], float)
+            near = [np.zeros((0, 5))]  # stretches of river round it: both ends and half the width
+            for p in self.river_lines.values():
+                q = np.column_stack([wrap_x(p[:, 0] - home[0]), p[:, 1] - home[1], p[:, 2] / 2])
+                q = np.column_stack([q[:-1, :2], q[1:, :2], q[1:, 2]])
+                near.append(q[(np.hypot(q[:, 0], q[:, 1]) < 5 * r + 3) & (np.abs(q[:, 2] - q[:, 0]) < LAP / 2)])
+            near = np.vstack(near)
+
+            def off(p, rivers):  # from the nearest point of each stretch to each of p
+                way = rivers[:, 2:4] - rivers[:, :2]
+                to = p[:, None] - rivers[:, :2]
+                t = np.clip((to * way).sum(2) / np.maximum((way ** 2).sum(1), 1e-12), 0, 1)
+                return to - t[..., None] * way
+
+            def wet(mid):
+                p = mid + disc * r
+                water = self.shore_miles(wrap_x(home[0] + p[:, 0]), home[1] + p[:, 1], 0.1) <= 0
+                return int((water | (np.hypot(*np.moveaxis(off(p, near), 2, 0)) < near[:, 4] + 35 / 6000).any(1)).sum()) / 40
+            mid = np.zeros(2)
+            best = wet(mid)
+            if best > 0.3:
+                for d in (0.5, 1, 1.5, 2.2, 4):
+                    for a in np.arange(16) / 16 * 2 * np.pi:
+                        to = d * r * np.array([np.cos(a), -np.sin(a)])
+                        share = wet(to)
+                        if share < best - 0.05:
+                            best, mid = share, to
+                    if best < 0.25:
+                        break
+            wide = near[near[:, 4] >= 75 / 6000]  # streams may run through
+            for _ in range(4 if c["radiusFt"] > 2500 and len(wide) else 0):
+                back = off(mid[None], wide)[0]
+                far = np.hypot(*back.T)
+                j = int(far.argmin())
+                over = r * 0.9 + wide[j, 4] - far[j]
+                if over < 100 / 6000:
+                    break
+                mid = mid + back[j] / (far[j] or 1) * over
+            out[i] = (float(wrap_x(home[0] + mid[0])), float(home[1] + mid[1]), r, bool(c.get("open")))
+        return out
 
     def _raise_lakes(self):
         """A lake that no river runs through rises with the country round it, but stays well below the slopes that lead down
@@ -648,7 +702,10 @@ class Field:
         for p in self.places:
             r = {"city": 1.3, "town": 0.6}.get(p["type"])
             if r and step <= 4 and p.get("status", "inhabited") == "inhabited":
-                d = np.hypot(wrap_x(x - p["pos"][0]), y - p["pos"][1])
+                px, py, size, fields = self.cities.get(p["id"], (*p["pos"], None, False))
+                if size:  # the houses thin out at the edge, and some cities have farmland within the walls
+                    r = 1.2 if fields else 0.92 * size
+                d = np.hypot(wrap_x(x - px), y - py)
                 biome[d < max(r, 0.71 * step)] = B.City
         shore = (s > 0) & (s < min(0.5, step)) & ~np.isin(biome, [B.City, B.Ice, B.Snow, B.Drowned, B.Swamp]) & (bulk < 1500)
         biome[shore] = B.Beach
