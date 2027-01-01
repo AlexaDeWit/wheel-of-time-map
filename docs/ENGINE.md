@@ -144,7 +144,7 @@ They are written in TSL, three.js's shader language in TypeScript. There is no G
 - **Roads are part of the land.** Within about 2 miles of the ground there is no road surface at all: the ground's own shader draws it, so it can't float, flicker or tear. `core/ways.ts` keeps plain shapes (a stretch, half its width and a kind: grass, trodden, dirt or paved). A layer hands them in with `layWays()`, which gives back what takes them off again. `core/waypaint.ts` sorts them into cells round the camera, and `s.ways(offset, rough)` gives a style the weight of each kind. Never lay a flat part over a road or street. Raised stones over the dirt are fine.
 - From 1.3 to 1.8 miles up the lines of `water/ribbons.ts` fade in over country roads, as threads for the far view. They call `shade.terrain()` with `s.baseColor` set to `roads.color` and biome `Beach`. `roads.dash` is in CSS pixels.
 - Rivers and roads keep their true width on the ground. Once that is under 1.7 CSS pixels they become a thread that wide, and grow fainter instead of wider. They keep one course from every height, to within about two pixels. A town only stays on its bank if it keeps its size on the ground too.
-- A road stops at a river. Water under 900 ft across gets a plain stone bridge in the `stone` material, unless a landmark stands there. Wider water gets none.
+- A road stops at a river. Water under 900 ft across gets a plain stone bridge in the `stone` material, unless a landmark stands there. Wider water gets a ferry: a jetty on either bank and a boat (`roads/ferries.ts`). Both are ours.
 
 ## Style packs
 

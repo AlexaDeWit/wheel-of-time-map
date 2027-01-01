@@ -10,6 +10,7 @@ import { layWays } from '../../core/ways';
 import { Course } from '../water/course';
 import { Ribbons, type RibbonLook } from '../water/ribbons';
 import { Bridges } from './bridges';
+import { Ferries } from './ferries';
 import { crossings } from './crossings';
 import { inside, planned, sheetsOf } from './sheets';
 
@@ -31,7 +32,7 @@ const look = (style: StylePack): RibbonLook => {
   };
 };
 
-let ribbons: Ribbons | undefined, bridges: Bridges | undefined, lift: (() => void)[] = [];
+let ribbons: Ribbons | undefined, bridges: Bridges | undefined, ferries: Ferries | undefined, lift: (() => void)[] = [];
 const roads: Layer = {
   name: 'roads',
   init(ctx) {
@@ -42,10 +43,11 @@ const roads: Layer = {
     for (const { road, along, span } of met) road.gaps.push([along - span / 2, along + span / 2]);
     for (const c of ways) c.cuts.push(...inside(c, towns, lap));
     const laid = (bridges = new Bridges(ctx, met));
+    ferries = new Ferries(ctx, met);
     lift = [layGround((p) => laid.deckFt(p)), ...sheetsOf(ways).map(layWays)];
   },
-  update(f) { ribbons?.update(f); bridges?.update(f.dt); },
-  restyle(style) { ribbons?.restyle(style); bridges?.restyle(style); },
-  dispose() { ribbons?.dispose(); bridges?.dispose(); for (const off of lift) off(); lift = []; ribbons = bridges = undefined; },
+  update(f) { ribbons?.update(f); bridges?.update(f.dt); ferries?.update(f.dt); },
+  restyle(style) { ribbons?.restyle(style); bridges?.restyle(style); ferries?.restyle(style); },
+  dispose() { ribbons?.dispose(); bridges?.dispose(); ferries?.dispose(); for (const off of lift) off(); lift = []; ribbons = bridges = ferries = undefined; },
 };
 export default roads;
