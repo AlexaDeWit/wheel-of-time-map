@@ -9,7 +9,8 @@ import { Sea } from './sea';
 const riverLook = (style: StylePack) => ({
   chunk: 'water' as const,
   uniforms: { uRiver: { value: new Color(style.biomeColor[Biome.Lake]) } },
-  minPixels: [0, 2.6, 2, 1.5, 1.2, 1],
+  minPixels: [0, 5, 3.6, 2.6, 1.8, 1.3],
+  reach: [0, 60_000, 9_000, 4_500, 1_500, 320],
   head: 'uniform vec3 uRiver;',
   shade: /* glsl */ `
     s.normal = vec3(0.0, 1.0, 0.0);

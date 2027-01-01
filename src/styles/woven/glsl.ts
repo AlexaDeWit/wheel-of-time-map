@@ -117,6 +117,11 @@ vec3 wvYarn(int b, WvCell w, float elev, float slope, vec3 base, float miles) {
     if (h > 9000.0) { light = uWvPlum[0]; dark = uWvPlum[1]; }
   }
   if (b == ${B(Biome.Blight)} && w.dye > 0.93) return uWvEmber * 0.62; // sick flowers in the rot
+  if (b == ${B(Biome.Desert)} || b == ${B(Biome.Snow)} || b == ${B(Biome.Ice)}) { // wind has combed it into ripples
+    float comb = fract(drift * 3.5 + mist * 1.5 + elev / 900.0);
+    if (comb < 0.14) return mix(light, dark, 1.25);
+    return mix(light, dark, comb < 0.5 ? 0.6 : 0.0);
+  }
   vec3 c = band ? light : dark;
   return mix(c, band ? dark : light, 0.55 * step(0.85 - 0.75 * drift, w.dye * 0.6));
 }
@@ -131,7 +136,7 @@ vec4 styleTerrain(Surface s) {
   if (b != ${B(Biome.Forest)} && b != ${B(Biome.Conifer)} && b != ${B(Biome.Jungle)} && b != ${B(Biome.Beach)} && w.dye < trees * 0.9 - 0.08)
     c = b == ${B(Biome.Blight)} ? uWvPlum[1] * 0.8 : mod(w.id.x, 2.0) > 0.5 ? uWvLight[${B(Biome.Forest)}] : uWvDark[${B(Biome.Forest)}];
   // Undyed linen shows where the map is a guess.
-  if (fract(w.dye * 17.0) < s.guess * 0.10) c = mix(c, uWvLinen, 0.45);
+  if (fract(w.dye * 17.0) < s.guess * 0.10) c = mix(c, uWvLinen, 0.08 + 0.42 * dot(c, vec3(0.3, 0.6, 0.1))); // quieter on dark ground
   // A gold thread is couched along every coast.
   if (abs(s.shore) < 7.4 && steep > 0.0 && abs(shore) / steep < 1.3 * w.size && b != ${B(Biome.Beach)}) c = uWvGold;
   c = wvLit(c, max(dot(n, uWvSun), 0.0) + 0.06 * (w.dye - 0.5));

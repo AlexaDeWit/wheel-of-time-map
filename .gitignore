@@ -2,6 +2,7 @@ node_modules/
 dist/
 out/
 public/test-world/
+public/world/
 __pycache__/
 .venv/
 *.log

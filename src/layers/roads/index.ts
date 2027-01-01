@@ -11,6 +11,7 @@ const look = ({ roads }: StylePack) => ({
   chunk: 'terrain' as const,
   uniforms: { uRoad: { value: new Color(roads.color) }, uDash: { value: new Vector2(...(roads.dash ?? [0, 0])) } },
   minPixels: [0, 1.8, 1.5, 1.2, 1, 0.9].map((k) => k * roads.minPixels),
+  reach: [0, 4_000, 1_700, 900, 420, 200], // sooner gone than rivers, which shape the land
   head: 'uniform vec3 uRoad; uniform vec2 uDash;',
   shade: /* glsl */ `
     s.shore = 100.0; s.slope = 1.0 - 1.0 / length(vNormal / vec3(uExaggeration, 1.0, uExaggeration));
