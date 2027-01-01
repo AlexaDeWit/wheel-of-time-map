@@ -2,8 +2,8 @@
 // depends on how many kinds of part are in view and not on how many towns.
 import { Color, DataTexture, FloatType, NearestFilter, RGBAFormat, type BufferGeometry, type Material, type Scene } from 'three/webgpu';
 import { attribute, float, int, ivec2, min, mix, select, textureLoad, vec3 } from 'three/tsl';
-import type { Biome, Placing, Role, StylePack } from '../../contracts';
-import { instance, Instances, sceneUniforms, seedOf, turned, type V4 } from '../../core/shader';
+import type { Biome, Ctx, Placing, Role, StylePack } from '../../contracts';
+import { instance, Instances, sceneUniforms, seedOf, turned, warm, type V4 } from '../../core/shader';
 import { Use, type Part } from './plan';
 import { shape, type Shape } from './shapes';
 
@@ -92,6 +92,7 @@ export function upTo(b: Batch, use: Use, share: number): number {
   return lo - start;
 }
 
+const EXTRA = { aElev: 4, aTown: 2, aTint: 3 };
 class Bin {
   private count = 0;
   private mesh: Instances | null = null;
@@ -100,7 +101,7 @@ class Bin {
     this.count = 0;
     if (need <= (this.mesh?.most ?? 0)) return;
     this.dispose();
-    this.mesh = new Instances(this.base, this.material, Math.ceil(need * 1.4) + 16, { aElev: 4, aTown: 2, aTint: 3 });
+    this.mesh = new Instances(this.base, this.material, Math.ceil(need * 1.4) + 16, EXTRA);
     this.mesh.matrixAutoUpdate = false;
     this.scene.add(this.mesh);
   }
@@ -121,9 +122,11 @@ class Bin {
 export class Pool {
   private readonly bins = new Map<string, Bin>();
   private readonly materials = new Map<string, Material>();
+  /** One part in each material, never drawn: it holds the material's shader ready. */
+  private samples: Instances[] = [];
   readonly data: Float32Array;
   private readonly texture: DataTexture;
-  constructor(private readonly scene: Scene, private style: StylePack, towns: number) {
+  constructor(private readonly ctx: Pick<Ctx, 'renderer' | 'camera' | 'scene'>, private style: StylePack, towns: number) {
     this.data = new Float32Array(Math.max(1, towns) * 8);
     this.texture = new DataTexture(this.data, 2, Math.max(1, towns), RGBAFormat, FloatType);
     this.texture.minFilter = this.texture.magFilter = NearestFilter;
@@ -134,9 +137,15 @@ export class Pool {
       const place = placing(this.texture);
       m = mat === DYED ? this.style.material('wall', { tint: `#${new Color(1, 1, 1).getHexString()}`, place }) : this.style.material(mat as Role, { place });
       this.materials.set(mat, m);
+      const sample = new Instances(shape('block'), m, 1, EXTRA);
+      sample.show(1);
+      warm(sample, this.ctx);
+      this.samples.push(sample);
     }
     return m;
   }
+  /** Gets ready to draw these. */
+  prepare(list: Batch[]) { for (const b of list) this.material(b.key.split('/')[1]); }
   /** Copies the chosen parts of the chosen towns to the GPU. */
   fill(shows: { batches: Batch[]; show: Show }[]) {
     type Run = [b: Batch, from: number, n: number, slot: number, use: Use];
@@ -154,7 +163,7 @@ export class Pool {
     for (const [key, r] of runs) {
       let bin = this.bins.get(key);
       const [part, mat] = key.split('/') as [Shape, string];
-      if (!bin) this.bins.set(key, (bin = new Bin(this.scene, shape(part), this.material(mat))));
+      if (!bin) this.bins.set(key, (bin = new Bin(this.ctx.scene, shape(part), this.material(mat))));
       bin.begin(r.n);
       for (const run of r.list) bin.copy(...run);
       bin.end();
@@ -165,13 +174,18 @@ export class Pool {
   flush() { this.texture.needsUpdate = true; }
   restyle(style: StylePack) {
     this.style = style;
-    for (const m of this.materials.values()) m.dispose();
-    this.materials.clear();
+    this.forget();
     for (const [key, bin] of this.bins) bin.restyle(this.material(key.split('/')[1]));
   }
   dispose() {
     for (const b of this.bins.values()) b.dispose();
-    for (const m of this.materials.values()) m.dispose();
+    this.forget();
     this.texture.dispose();
+  }
+  private forget() {
+    for (const s of this.samples) s.geometry.dispose();
+    for (const m of this.materials.values()) m.dispose();
+    this.samples = [];
+    this.materials.clear();
   }
 }

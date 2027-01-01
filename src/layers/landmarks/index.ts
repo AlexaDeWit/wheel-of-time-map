@@ -2,7 +2,7 @@
 import { NodeMaterial, type Mesh, type Object3D } from 'three/webgpu';
 import { FEET_PER_MILE, type Ctx, type Layer, type StylePack, type XY } from '../../contracts';
 import { Anchors } from '../../core/anchors';
-import { Instances } from '../../core/shader';
+import { Instances, warm } from '../../core/shader';
 import { groundData, type Ground, type PlacedLandmark } from '../../landmarks/kit';
 import { levelFor, milesTo, modelToWorld, sizeFactor, standAt, type Level, type Stand } from './place';
 
@@ -11,7 +11,7 @@ const PULL = 0.016;
 const found = import.meta.glob<{ default: PlacedLandmark }>('../../landmarks/*/index.ts');
 const folder = (id: string) => `../../landmarks/${id}/index.ts`;
 
-interface Model { object: Object3D; riders: Object3D[]; stale: boolean }
+interface Model { object: Object3D; riders: Object3D[]; stale: boolean; /** Its shaders are made. */ ready: boolean }
 interface Standing {
   landmark: PlacedLandmark; stand: Stand; levelFt: number; models: (Model | undefined)[]; shown: Level | null;
   stale: boolean; anchor: Anchors;
@@ -61,7 +61,7 @@ function modelAt(s: Standing, level: Level, style: StylePack): Model {
     object.traverse((o) => { if (groundData(o).reseat) riders.push(o); });
     s.anchor.add(object, s.stand.pos, () => s.levelFt, false);
     ctx.scene.add(object);
-    s.models[level] = m = { object, riders, stale: true };
+    s.models[level] = m = { object, riders, stale: true, ready: false };
   }
   if (m.stale) {
     const ground = groundOf(s);
@@ -103,9 +103,15 @@ const landmarks: Layer = {
       if (s.stale && (reseat || s.shown === null)) findLevel(s);
       const size = sizeFactor(s.landmark, space.propScale, altitudeMiles) * s.stand.grow, miles = milesTo(space, camera.position, s.stand.pos, s.levelFt);
       let level = levelFor(miles, (s.landmark.sizeFt / FEET_PER_MILE) * size, s.shown);
-      if (!s.models[level]) { // one new model a frame: each can need shaders made, which takes a phone a while
-        if (built && s.shown === null) continue;
-        if (built) level = s.shown!; else built = true;
+      if (!s.models[level]?.ready) { // until then the last one stays
+        if (!s.models[level] && !built) { // one a frame
+          const m = modelAt(s, level, ctx.style);
+          built = true;
+          warm(m.object, ctx).then(() => { m.ready = true; });
+          m.object.visible = false;
+        }
+        if (s.shown === null || !s.models[s.shown]) continue;
+        level = s.shown;
       }
       if (s.shown !== null && s.shown !== level) s.models[s.shown]!.object.visible = false;
       const { object, riders } = modelAt(s, level, ctx.style), tall = space.exaggeration / size;

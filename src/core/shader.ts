@@ -1,13 +1,13 @@
 // What every shader shares. Shaders are three.js shader nodes (TSL), which three turns into WGSL.
 import {
   BufferGeometry, DoubleSide, FrontSide, InstancedBufferAttribute, InstancedBufferGeometry, InstancedInterleavedBuffer, InterleavedBufferAttribute, Matrix4, Mesh, NodeMaterial, Sphere, Vector2, Vector3,
-  type Material, type Node,
+  type Material, type Node, type Object3D,
 } from 'three/webgpu';
 import {
   Fn, attribute, cameraPosition, cameraProjectionMatrix, cameraViewMatrix, dot, fract, highpModelViewMatrix, length, mat3, mod, modelWorldMatrix, normalize, positionGeometry, normalGeometry,
   renderGroup, sRGBTransferOETF, sin, transpose, uniform, varying, vec2, vec3, vec4,
 } from 'three/tsl';
-import type { Placing, Surface } from '../contracts';
+import type { Ctx, Placing, Surface } from '../contracts';
 
 export type F = Node<'float'>; export type V2 = Node<'vec2'>; export type V3 = Node<'vec3'>; export type V4 = Node<'vec4'>;
 
@@ -48,6 +48,22 @@ const zero = (): F => uExaggeration.mul(0);
 export const perFace = <N extends Node>(v: N): N => { const o = (varying as any)(v); o.setInterpolation('flat', 'first'); return o; };
 /** The normal of ground with this rise over run along scene x and z. */
 export const tilted = (gx: F, gz: F): V3 => normalize(vec3(gx.negate().mul(uExaggeration), 1, gz.negate().mul(uExaggeration)));
+
+/** Makes an object's shaders in the background. Made when it first comes into view, they stop a phone for a moment.
+ *  three.js forgets a shader once nothing that used it is left, so keep the object. */
+export function warm(object: Object3D, ctx: Pick<Ctx, 'renderer' | 'camera' | 'scene'>): Promise<void> {
+  return (warming = warming.then(() => prepare(object, ctx)).catch((e) => console.warn('Shaders could not be made ahead', e)));
+}
+let warming = Promise.resolve(); // three.js can only do one at a time
+function prepare(object: Object3D, { renderer, camera, scene }: Pick<Ctx, 'renderer' | 'camera' | 'scene'>): Promise<void> {
+  const culled: Object3D[] = [], { visible } = object;
+  object.visible = true;
+  object.traverse((o) => { if (o.frustumCulled) { culled.push(o); o.frustumCulled = false; } });
+  const made = renderer.compileAsync(object, camera, scene); // it lists the objects at once
+  for (const o of culled) o.frustumCulled = true;
+  object.visible = visible;
+  return made;
+}
 
 export interface StyledShader {
   /** Clip position. Use varying() to hand values on to `color`. */

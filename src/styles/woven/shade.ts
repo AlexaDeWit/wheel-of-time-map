@@ -254,7 +254,8 @@ export const shades: Shade = { terrain, water, sky, haze, smoke, cloud };
 
 /** Cloth for buildings, trees and landmarks. Threads follow the object's own axes. */
 export function solid(first: Color, second: Color, share: number, glow: boolean) {
-  const a = vec3(first.r, first.g, first.b), b = vec3(second.r, second.g, second.b);
+  // As uniforms, so that every dye shares one shader.
+  const a = uniform(new Vector3(first.r, first.g, first.b)), b = uniform(new Vector3(second.r, second.g, second.b)), from = uniform(1 - share);
   return (p: Solid): V3 => {
     const miles = length(p.eye).toVar(), face = abs(p.face).toVar();
     const q = select(face.y.greaterThan(length(p.face).mul(0.6)), p.local.xz, select(face.x.greaterThan(face.z), p.local.zy, p.local.xy)).toVar();
@@ -264,7 +265,7 @@ export function solid(first: Color, second: Color, share: number, glow: boolean)
     const near = cloth(q.div(size)).toVar(), wide = fwidth(q).div(size).toVar();
     const bright = mix(near.x, cloth(q.div(size.mul(2))).x, smoothstep(0.3, 1, ld.sub(l0))).mul(hash(mod(near.yz, 512).add(3)).mul(0.14).add(0.93));
     lastThread.assign(mix(0.86, bright, float(1).sub(smoothstep(0.45, 1.1, max(wide.x, wide.y)))));
-    const c = pow(mix(a, b, step(1 - share, p.seed)).mul(p.tint), vec3(0.4545)).toVar();
+    const c = pow(mix(a, b, step(from, p.seed)).mul(p.tint), vec3(0.4545)).toVar();
     return haze(lin((glow ? c.mul(1.15) : lit(c, max(dot(p.normal, SUN), 0))).mul(lastThread).mul(1.05)), miles);
   };
 }

@@ -60,6 +60,7 @@ function* layOut(t: TownState): Generator<void, void> {
   t.pos = [t.place.pos[0] + shift[0] / FEET_PER_MILE, t.place.pos[1] - shift[1] / FEET_PER_MILE];
   t.batches = batches(plan.parts);
   colour(t.batches, ctx.style);
+  pool.prepare(t.batches);
   let built = 0;
   t.reach = 0;
   const toward = new Array<number>(SECTORS).fill(0);
@@ -181,7 +182,7 @@ const settlements: Layer = {
         known: false, stale: true, unseated: true, seated: 0, part: 0, ready: false, inView: false, wetness: 0, wet: 0, box: every(ALL), job: every(ALL), grown: 0, px: 0, show: null,
       });
     }
-    pool = new Pool(c.scene, c.style, towns.length);
+    pool = new Pool(c, c.style, towns.length);
     stop = c.terrain.onRefine((x0, y0, x1, y1) => {
       for (const t of towns) {
         const mid = (x0 + x1) / 2, x = mid + (t.place.pos[0] - mid) - Math.round((t.place.pos[0] - mid) / lap) * lap, y = t.place.pos[1], pad = 0.12;

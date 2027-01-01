@@ -5,7 +5,7 @@
 import { Frustum, Matrix4, Sphere, Vector2, Vector3, type BufferGeometry, type Material } from 'three/webgpu';
 import { attribute, clamp, float, length, log2, max, min, pow, renderGroup, smoothstep, uniform, vec3 } from 'three/tsl';
 import { Biome, FEET_PER_MILE, type Ctx, type Layer, type Placing, type Role, type StylePack } from '../../contracts';
-import { instance, Instances, sceneUniforms, seedOf, turned } from '../../core/shader';
+import { instance, Instances, sceneUniforms, seedOf, turned, warm } from '../../core/shader';
 import { footprints, onFootprint, sector } from '../settlements/footprint';
 import { BROAD, NEEDLE, Sheet, TIERS } from '../settlements/shapes';
 import { coverAt } from '../settlements/site';
@@ -69,12 +69,21 @@ let queue: Chunk[] = [], tick = 0;
 interface Drawn { kind: Kind; mesh: Instances; shape: BufferGeometry }
 const drawn = new Map<Kind, Drawn>();
 let materials = new Map<Kind, Material>();
+/** A tree in each material, never drawn: it holds the material's shader ready. */
+let samples: Instances[] = [];
+const EXTRA = { aRank: 1, aShade: 1 };
 const frustum = new Frustum(), view = new Matrix4(), ball = new Sphere(), at = new Vector3();
 
-function makeMaterials(style: StylePack) {
+function forget() {
+  for (const s of samples) s.geometry.dispose();
   for (const m of materials.values()) m.dispose();
+  samples = []; materials.clear();
+}
+function makeMaterials(style: StylePack) {
+  forget();
   const tint: Partial<Record<Kind, Biome>> = { broad: Biome.Forest, conifer: Biome.Conifer, scrub: Biome.Hills };
   materials = new Map(KINDS.map((k) => [k, style.material(ROLE[k], { place: rooted, tint: tint[k] === undefined ? undefined : style.biomeColor[tint[k]] })]));
+  samples = KINDS.map((k) => { const s = new Instances(treeShape(k), materials.get(k)!, 1, EXTRA); s.show(1); warm(s, ctx); return s; });
 }
 
 const lap = () => ctx.world.meta.xMax - ctx.world.meta.xMin;
@@ -128,7 +137,7 @@ function draw(list: Chunk[]): number {
     if (!d || d.mesh.most < need) {
       const shape = d?.shape ?? treeShape(kind);
       if (d) { d.mesh.removeFromParent(); d.mesh.geometry.dispose(); }
-      const mesh = new Instances(shape, materials.get(kind)!, Math.ceil(need * 1.4) + 64, { aRank: 1, aShade: 1 });
+      const mesh = new Instances(shape, materials.get(kind)!, Math.ceil(need * 1.4) + 64, EXTRA);
       mesh.matrixAutoUpdate = false;
       ctx.scene.add(mesh);
       drawn.set(kind, (d = { kind, mesh, shape }));
@@ -244,8 +253,8 @@ const vegetation: Layer = {
     for (const stop of stops) stop();
     stops = [];
     for (const d of drawn.values()) { d.mesh.removeFromParent(); d.mesh.geometry.dispose(); d.shape.dispose(); }
-    for (const m of materials.values()) m.dispose();
-    drawn.clear(); materials.clear(); chunks.clear(); queue = []; dirty = true; shown = '';
+    forget();
+    drawn.clear(); chunks.clear(); queue = []; dirty = true; shown = '';
   },
 };
 export default vegetation;
