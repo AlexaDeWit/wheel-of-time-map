@@ -16,6 +16,7 @@ import numpy as np
 from scipy import ndimage
 from scipy.sparse import csr_array
 from scipy.sparse.linalg import spsolve_triangular
+from scipy.spatial import cKDTree
 
 from curves import Track
 from noise import fbm, lattice, ridged, smooth, warp, wrap_x
@@ -86,13 +87,15 @@ class Range:
         self.seed, self.hills = seed, hills
         self.path = np.asarray(path, float)
         half = self.path[:, 3].max()
+        crest = cKDTree(self.path[:, :2])
 
         def fits(line):
             x, y = self._unbend(line[:, 0], line[:, 1])  # where it will show on the map
             bx, by = self._bend(x, y)
             if np.hypot(bx - line[:, 0], by - line[:, 1]).max() > 3:
                 return False  # the belt folds over itself there, so no one spot shows it
-            free = np.hypot(line[:, 0] - line[0, 0], line[:, 1] - line[0, 1]) > 0.5 * half  # the root is in the range itself
+            d, k = crest.query(line[:, :2])
+            free = d > 0.7 * self.path[k, 3]  # nearer the crest it is in the range itself
             return clear is None or clear(x[free], y[free], 1.2 * line[free, 3])
         self.belts = [self.path, *arms(self.path, seed, spurs, fits)]
         self.cell = float(np.clip(half / 42, 0.15, 2.0))

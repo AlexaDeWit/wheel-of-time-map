@@ -21,7 +21,7 @@ KINDS = {
 
 def arms(path, seed, much, clear):
     """Lines of [x, y, peakFt, halfWidth] beside `path`, which has the same columns. `much`, 0 to 1, is how many leave
-    on the left and on the right of travel; below 0.6 none is long. `clear(line)` says whether one may lie there."""
+    on the left and on the right of travel; below 0.6 all are short. `clear(line)` says whether one may lie there."""
     run = np.r_[0, np.cumsum(seg_len(path))]
     half = path[:, 3].max()
     along = np.gradient(gaussian_filter1d(path[:, :2], 3, axis=0, mode="nearest"), run, axis=0)
@@ -40,21 +40,21 @@ def arms(path, seed, much, clear):
             names = ["spur", "spur", "outlier"] if share < 0.6 else ["spur", "arm", "arm", "outlier"]
             for _ in range(TRIES):
                 kind = KINDS[names[dice.integers(len(names))]]
-                line = _arm(dice, kind, [x, y], np.array([ax, ay]), side, peak, wide)
+                line = _arm(dice, kind, [x, y], np.array([ax, ay]), side, peak, wide, 0.6 if share < 0.6 else 1)
                 if clear(line):
                     found.append(line)
                     break
     return found
 
 
-def _arm(dice, kind, root, ahead, side, peak, wide):
+def _arm(dice, kind, root, ahead, side, peak, wide, short):
     def pick(name):
         return dice.uniform(*kind[name])
 
     def wobble(n, over):  # a smooth random line of about -1 to 1
         v = gaussian_filter1d(dice.standard_normal(n + 24), over)[12:-12]
         return v * 1.3 * np.sqrt(over)
-    size = pick("length") * wide
+    size = pick("length") * wide * short
     n = max(6, int(size / (0.12 * wide)))
     t = np.linspace(0, 1, n)
     angle = np.radians(pick("angle") * (1 - pick("turn") * t) + 24 * wobble(n, 5) * np.minimum(1, 4 * t))

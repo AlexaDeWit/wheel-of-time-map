@@ -228,7 +228,7 @@ RANGE_NOTES = {  # ranges the research doesn't name
 # short. The books tell of few, so nearly every arm is our invention; where they do say something, it is kept here.
 SPURS = 0.85
 SPURS_OF = {
-    "spine-of-the-world": (0.55, 0.9),    # told: three small ranges branch off into the Waste, which are drawn on their own. So no other long one there
+    "spine-of-the-world": (0.4, 0.9),     # told: three small ranges branch off into the Waste. They are drawn on their own, so ours on that side are few and short
     "waste-spur-range-north": 0.5, "waste-spur-range-middle": 0.5, "waste-spur-range-south": 0.5,  # told: small
     "mountains-of-dhoom": (0.85, 0.5),    # told: seen from the south it stands like a wall across the whole horizon, with foothills before it
     "dhoom-tarwin-wall": 0,               # it is an arm itself

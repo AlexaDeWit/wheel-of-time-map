@@ -147,7 +147,7 @@ class Baked(unittest.TestCase):
         self.assertGreater(len(kept.belts), 2)
         for arm in kept.belts[1:]:
             x, _ = kept._unbend(arm[:, 0], arm[:, 1])
-            self.assertGreater(x[np.hypot(*(arm[:, :2] - arm[0, :2]).T) > 25].min(), 600)
+            self.assertGreater(x[np.abs(arm[:, 1]) > 36].min(initial=1e9), 600)  # nearer the crest it is in the range itself
             bx, by = kept._bend(*kept._unbend(arm[:, 0], arm[:, 1]))
             self.assertLess(np.hypot(bx - arm[:, 0], by - arm[:, 1]).max(), 3)
 
