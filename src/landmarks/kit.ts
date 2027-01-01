@@ -267,7 +267,7 @@ export interface Billow { x: number; y: number; z: number; r: number; lift: numb
 
 /** A bank of cloud: round billows that face the eye and overlap into one shape. `speed` is radians a second round
  *  the centre. */
-export function bank(style: StylePack, billows: Billow[], speed: number): Mesh {
+export function bank(style: StylePack, billows: Billow[], speed: number, dark = false): Mesh {
   const quad = new PlaneGeometry(2, 2), g = new InstancedBufferGeometry().setIndex(quad.index).setAttribute('position', quad.attributes.position);
   g.setAttribute('aBillow', new InstancedBufferAttribute(Float32Array.from(billows.flatMap(({ x, y, z, r }) => [x, y, z, r])), 4));
   g.setAttribute('aMore', new InstancedBufferAttribute(Float32Array.from(billows.flatMap(({ lift }, i) => [i, lift])), 2)); // number, lift
@@ -276,19 +276,19 @@ export function bank(style: StylePack, billows: Billow[], speed: number): Mesh {
   const r = billow.w.mul(length(columnOf(modelWorldMatrix, 0))).mul(sin(uTime.mul(0.13).add(seed.mul(2.4))).mul(0.05).add(1));
   const p = vec3(cs.mul(billow.x).sub(sn.mul(billow.z)), billow.y, sn.mul(billow.x).add(cs.mul(billow.z)));
   const mid = toView(modelAt(p).add(vec3(0, more.y.mul(r), 0))), middle = toView(columnOf(modelWorldMatrix, 3)), view = mid.add(vec3(positionGeometry.xy.mul(r), 0));
-  const vAt = varying(view.xy.sub(middle.xy)), vEye = varying(unview(view)), vLobe = perFace(vec3(mid.xy.sub(middle.xy), r)), vSeed = perFace(seed), vMiles = perFace(length(middle)), ice = new Color(style.biomeColor[Biome.Ice]);
+  const vAt = varying(view.xy.sub(middle.xy)), vEye = varying(unview(view)), vLobe = perFace(vec3(mid.xy.sub(middle.xy), r)), vSeed = perFace(seed), vMiles = perFace(length(middle)), hue = dark ? Biome.BlastedLands : Biome.Ice, ice = new Color(style.biomeColor[hue]);
   const mesh = new Mesh(g, styledMaterial({
     clip: cameraProjectionMatrix.mul(vec4(view, 1)),
     color: () => {
       const miles = length(vEye).toVar(), c = vec4(0).toVar();
       if (style.shade.cloud) {
-        c.assign(style.shade.cloud(vAt, vLobe.xy, vLobe.z, vSeed, vMiles));
+        c.assign(style.shade.cloud(vAt, vLobe.xy, vLobe.z, vSeed, vMiles, dark));
         Discard(c.a.lessThan(0.5));
       } else {
         const q = vAt.sub(vLobe.xy).div(vLobe.z).toVar();
         Discard(dot(q, q).greaterThan(1));
         c.assign(style.shade.terrain({
-          ...surface(vEye, miles, { biomeA: int(Biome.Ice), baseColor: vec3(ice.r, ice.g, ice.b), normal: normalize(vec3(q.x, q.y.add(1), 0.3)) }), world: vAt, part: undefined, elevFt: float(9000), shore: float(40),
+          ...surface(vEye, miles, { biomeA: int(hue), baseColor: vec3(ice.r, ice.g, ice.b), normal: normalize(vec3(q.x, q.y.add(1), 0.3)) }), world: vAt, part: undefined, elevFt: float(9000), shore: float(40),
         }));
       }
       return vec4(style.shade.haze(c.rgb, miles, vEye.div(miles)), 1);

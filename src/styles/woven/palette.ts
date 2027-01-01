@@ -40,9 +40,11 @@ export const herbs: Record<Herb, readonly [blades: string, others: string, accen
 };
 /** The Blight's sickness: blotches of yellow and black, streaked livid red like blood poisoning, and pale things that swell (EotW 48). */
 export const pox = { yellow: '#b9a03a', black: '#211820', livid: '#a3343a', bruise: '#5d3a56', wax: '#d3c7a0', crown: '#857a35', under: '#4c3137', reek: '#9a8f52' } as const;
-export const blight = { blade: '#8d8a45', sawleaf: '#7c5a35', leaf: '#6f7434', yellow: '#c4a93c', black: '#2a1f28', bloom: '#d9cda6', heart: '#a3404a', vine: '#5b3f38', light: '#a9d957' } as const;
+export const blight = { blade: '#8d8a45', sawleaf: '#7c5a35', leaf: '#6f7434', yellow: '#c4a93c', black: '#2a1f28', bloom: '#d9cda6', heart: '#a3404a', vine: '#5b3f38', light: '#a9d957', blue: '#9fc0e8', red: '#e07a62', stone: '#857c82', gleam: '#3a8a80' } as const;
 /** The Blasted Lands: bare gray rock, with dust over it and cracks through it (AMoL 34, 35 and 37). */
 export const blasted = { dust: '#7b7073', crack: '#191219' } as const;
+/** The sky over Shayol Ghul, from the horizon up: gray cloud on cloud, and what its light does to every dye. */
+export const storm = { sheets: ['#7b6a68', '#554b56', '#6c6270', '#3f3743', '#574d5c', '#2b2530'], light: '#a19aaa', cloud: '#443c49' } as const;
 
 export const sky = ['#edc278', '#d98047', '#ad4545', '#702b4f', '#3b2454', '#21173d'] as const; // horizon to zenith, at dawn and dusk and from orbit
 export const noonSky = ['#f4dfae', '#e3bd86', '#b9ab95', '#7596a0', '#477590', '#305879'] as const;

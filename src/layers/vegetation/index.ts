@@ -37,8 +37,6 @@ const DETAIL = { low: [0.05, 0.2, 0.5], mid: [0.08, 0.3, 0.6], high: [0.12, 0.4,
 const SLOTS = { low: 3_000, mid: 4_800, high: 7_000 } as const;
 /** Triangles drawn at once. With more in view, trees start to stand for their neighbours nearer by. */
 const BUDGET = { low: 300_000, mid: 900_000, high: 2_200_000 } as const;
-/** The most of one shape in view. */
-const ROOM = { low: 10_000, mid: 20_000, high: 40_000 } as const;
 const SLICE_MS = { low: 3, mid: 4, high: 5 } as const;
 
 /** Each species comes near by, in the middle distance, from afar, in outline, and as four crowns in one. */
@@ -187,9 +185,9 @@ const heightOver = () => Math.max(0, ctx.camera.position.y - (ctx.terrain.elevFt
 function weigh() {
   const mine = pool, most = NEAR[ctx.quality.tier], cap = BUDGET[ctx.quality.tier], then = near;
   asked = true;
-  mine.counted(ctx.renderer).then((each) => {
+  mine.counted(ctx.renderer).then(() => {
     if (mine !== pool) return;
-    const total = Math.max(mine.triangles, (Math.max(...each) / ROOM[ctx.quality.tier]) * cap * 1.1); // or the room for one shape, whichever is fuller
+    const total = mine.triangles;
     if (total > cap) limit = Math.max(most * 0.2, then * Math.max(0.6, (cap / total) ** 0.6));
     else if (total < cap * 0.75) limit = Math.min(most, then * 1.15);
     if (total > cap * 1.5) near = limit; // a turn into a deep wood
@@ -271,7 +269,7 @@ const vegetation: Layer = {
     clearing = roomOf(c.world);
     woods = woodsOf([...c.world.regions ?? [], ...steddingWoods(c.world.places)]);
     shapes = SPECIES.flatMap((s) => [...shapesOf(s, LUSH[c.quality.tier]), geometry(cutClump(s))]);
-    pool = new Picked({ slots: SLOTS[c.quality.tier], perSlot: CELLS * CELLS, own: FIELDS / 4, slot: 1, shapes, room: ROOM[c.quality.tier], pick });
+    pool = new Picked({ slots: SLOTS[c.quality.tier], perSlot: CELLS * CELLS, own: FIELDS / 4, slot: 1, shapes, pick });
     dress(c.style);
     for (const m of pool.meshes) c.scene.add(m);
     const tell = (x0: number, y0: number, x1: number, y1: number, wide: number) => {
