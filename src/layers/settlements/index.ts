@@ -9,6 +9,7 @@ import { bent } from '../../core/globe';
 import { FEET_PER_MILE, type Ctx, type Landmark, type Layer, type Place, type XY } from '../../contracts';
 import { warmth } from '../../core/shader';
 import { setFootprint, setWays } from './footprint';
+import { charts } from './charts';
 import { SEEN } from './close';
 import { Desk, type Job } from './desk';
 import type { CloseNumbers, DistrictNumbers, TownNumbers } from './draft';
@@ -101,7 +102,7 @@ function abandon(t: TownState) {
 /** Yields true while there is nothing to do but wait for the worker. */
 function* layOut(t: TownState): Generator<boolean, void> {
   t.wetness = wetness(t);
-  const key = ++keys, looking = survey(ctx, t.place.pos, t.R, t.clear, t.fixed);
+  const key = ++keys, looking = survey(ctx, t.place.pos, t.R, t.clear, t.fixed, !!charts[t.place.id]?.across);
   let seen = looking.next();
   while (!seen.done) { yield false; seen = looking.next(); }
   const { site, shift } = seen.value, job = (t.job = desk.town({ key, place: t.place, site })), style = ctx.style;

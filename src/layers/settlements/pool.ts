@@ -130,9 +130,9 @@ export function stocked(numbers: Numbers, kinds: number[], mats: readonly string
 /** How much of a stock to draw, by use. */
 export interface Show { houses: number; quarters?: number; wards?: number; walls: number; fields: number; ground: number }
 /** Blocks on the card at once: all of a great city, and everything near the camera in full. */
-const BLOCKS = { low: 5_500, mid: 8_000, high: 12_000 } as const;
+const BLOCKS = { low: 6_500, mid: 8_000, high: 12_000 } as const;
 /** The most of one kind in view at once. */
-const ROOM = { low: 14_000, mid: 20_000, high: 32_000 } as const;
+const ROOM = { low: 16_000, mid: 20_000, high: 32_000 } as const;
 /** Kinds there can be: a shape and its material each. */
 const KINDS = 104;
 

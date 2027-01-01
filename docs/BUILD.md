@@ -33,6 +33,7 @@ research/        copies of the research JSON, append and correct only
   peoples/       one record per people: how they live, govern, dress, work and worship
 world/
   skeleton/      coastlines, great ranges, rivers and roads that cross areas; places.solved.json
+  cities.json    how large the great cities are, and whether that is told, inferred or a guess
   areas/<id>/    area.json, geometry.json, places.json, notes.md
                  spots/<place-id>/   one place, raised on its own
   areas/STATUS.json   level, score inputs, who holds it

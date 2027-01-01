@@ -1,0 +1,16 @@
+import { describe, expect, it } from 'vitest';
+import type { Ctx, Line } from '../../contracts';
+import { settingOf, survey as looking } from './site';
+
+const ctx = (lines: Partial<Line>[]) => ({ world: { lines, meta: { xMin: -11000, xMax: 11000 } }, terrain: { elevFt: () => 100, cover: () => null } }) as unknown as Ctx;
+const survey = (...a: Parameters<typeof looking>) => { for (const g = looking(...a); ;) { const s = g.next(); if (s.done) return { shift: s.value.shift, set: settingOf(s.value.site) }; } };
+describe('where a town stands', () => {
+  it('moves a great city off its river, to the side it is on', () => {
+    const river = { type: 'river', points: [[-1.2, 9, 0, 0.3], [-1.2, 0, 0, 0.3], [-1.0, -9, 0, 0.3]] } as unknown as Partial<Line>;
+    const { shift, set } = survey(ctx([river]), [0, 0], 12_500, [], false);
+    expect(shift[0]).toBeGreaterThan(3000);
+    expect(shift[0]).toBeLessThan(7000);
+    for (let z = -8000; z <= 8000; z += 500) expect(set.blocked(-7000, z)).toBe(false);
+    expect(survey(ctx([river]), [0, 0], 5600, [], false).shift).toEqual([0, 0]);
+  });
+});

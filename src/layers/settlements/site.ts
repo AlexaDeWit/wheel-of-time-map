@@ -65,11 +65,15 @@ export function roadsOut(near: Stretch[], r: number): number[] {
   return out;
 }
 
+/** How far a great city's middle is from its river bank, in its own radii. Walls may touch the bank. */
+const BANK = 0.9;
 export interface Clear { x: number; z: number; r: number }
 /** What a plan has to know of the ground, in plain numbers, so that it can be drawn up in a worker. Feet from the town's centre. */
 export interface Site {
   roads: number[]; shore?: Setting['shore']; /** The coast is too coarse here to say where the land ends: build anyway. */ drowned: boolean;
   rivers: Stretch[]; clear: Clear[];
+  /** Which way the near bank of its river lies, and how far off the river's middle is, if the far side stays country. */
+  bank?: [x: number, z: number, far: number];
   /** `n` by `n` samples of the ground from -half to half: 1 for water, 2 for farmland. */
   half: number; n: number; ground: Uint8Array;
 }
@@ -78,8 +82,8 @@ const WATER = 1, FARMED = 2;
 const MOST = 200;
 
 /** `clear` holds circles kept for landmark models, in feet from the place. `shift` is where the town is centred, in
- *  feet from there too. */
-export function* survey(ctx: Ctx, pos: XY, R: number, clear: Clear[], fixed: boolean): Generator<void, { site: Site; shift: [number, number] }> {
+ *  feet from there too. `both`: the city has a quarter on the other bank as well. */
+export function* survey(ctx: Ctx, pos: XY, R: number, clear: Clear[], fixed: boolean, both = false): Generator<void, { site: Site; shift: [number, number] }> {
   const near = linesNear(ctx, pos, R * 4 + 9000), rivers = near.filter((s) => s.type === 'river');
   yield;
   const world = (x: number, z: number): XY => [pos[0] + x / FEET_PER_MILE, pos[1] - z / FEET_PER_MILE];
@@ -98,6 +102,20 @@ export function* survey(ctx: Ctx, pos: XY, R: number, clear: Clear[], fixed: boo
       yield;
     }
     if (best < 0.25) break;
+  }
+  // And no great city straddles its river: it stands back until its edge is on the bank.
+  let bank: [x: number, z: number, far: number] | null = null;
+  if (!fixed && R > 2500) for (let k = 0; k < 4; k++) {
+    let least = Infinity, over = 0, line = 0, ax = 0, az = 0;
+    for (const s of rivers) {
+      if (s.half < 75) continue; // streams may run through
+      const dx = s.bx - s.ax, dz = s.bz - s.az, t = Math.min(1, Math.max(0, ((shift[0] - s.ax) * dx + (shift[1] - s.az) * dz) / (dx * dx + dz * dz || 1)));
+      const x = shift[0] - s.ax - t * dx, z = shift[1] - s.az - t * dz, far = Math.hypot(x, z);
+      if (far < least) { least = far; line = R * BANK + s.half; over = R * BANK + s.half - far; ax = x / (far || 1); az = z / (far || 1); }
+    }
+    if (over < 100) break;
+    shift = [shift[0] + ax * over, shift[1] + az * over];
+    bank = [ax, az, line];
   }
   const [ox, oz] = shift, drowned = best > 0.8;
   let shore: Setting['shore'];
@@ -119,7 +137,7 @@ export function* survey(ctx: Ctx, pos: XY, R: number, clear: Clear[], fixed: boo
     yield;
   }
   const moved = near.map((s) => ({ ...s, ax: s.ax - ox, bx: s.bx - ox, az: s.az - oz, bz: s.bz - oz }));
-  return { shift, site: { roads: roadsOut(moved, R), shore: drowned ? undefined : shore, drowned, rivers: moved.filter((s) => s.type === 'river'), clear: clear.map((c) => ({ ...c, x: c.x - ox, z: c.z - oz })), half, n, ground } };
+  return { shift, site: { ...(bank && !both && { bank }), roads: roadsOut(moved, R), shore: drowned ? undefined : shore, drowned, rivers: moved.filter((s) => s.type === 'river'), clear: clear.map((c) => ({ ...c, x: c.x - ox, z: c.z - oz })), half, n, ground } };
 }
 /** Which of `n` by `n` points of a square are water now. The ground is often finer than when its town was laid out. */
 export function wetNow(t: Terrain, pos: XY, { x, z, half }: { x: number; z: number; half: number }, n: number): Uint8Array {
@@ -129,12 +147,12 @@ export function wetNow(t: Terrain, pos: XY, { x, z, half }: { x: number; z: numb
 }
 const inRiver = (rivers: Stretch[], x: number, z: number) => rivers.some((s) => distance(s, x, z) < s.half + 35);
 
-export function settingOf({ roads, shore, drowned, rivers, clear, half, n, ground }: Site): Setting {
+export function settingOf({ bank, roads, shore, drowned, rivers, clear, half, n, ground }: Site): Setting {
   const near = rivers.filter((s) => distance(s, 0, 0) < s.half + half * 1.5), cell = (v: number) => Math.min(n - 1, Math.max(0, Math.floor((v / half + 1) / 2 * n)));
   const is = (x: number, z: number, what: number) => (ground[cell(z) * n + cell(x)] & what) !== 0;
   return {
     roads, shore,
-    blocked: (x, z) => clear.some((c) => Math.hypot(x - c.x, z - c.z) < c.r) || (!drowned && (inRiver(near, x, z) || is(x, z, WATER))),
+    blocked: (x, z) => (bank !== undefined && x * bank[0] + z * bank[1] < -bank[2]) || clear.some((c) => Math.hypot(x - c.x, z - c.z) < c.r) || (!drowned && (inRiver(near, x, z) || is(x, z, WATER))),
     farmed: (x, z) => is(x, z, FARMED),
   };
 }
