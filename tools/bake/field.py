@@ -10,6 +10,7 @@ from scipy.spatial import cKDTree
 
 import curves
 from curves import Rings, Track, natural
+from ranges import Range, build_all
 from noise import LAP, fbm, noise, ridged, smooth, warp, wrap_x
 
 
@@ -82,13 +83,11 @@ class Field:
             self.ground.append((B[f["biome"]], f.get("trees"), edge, Rings(rings, 4 * edge + 5), seed_of(f["id"])))
         self.uplands = [(float(f["elevFt"]), float(f.get("edgeMiles", 60)),
                          Rings([smooth_ring(f["ring"])], 2 * float(f.get("edgeMiles", 60)))) for f in by.get("upland", [])]
-        self.ranges = []
-        for f in by.get("range", []):
-            hills = f.get("type") == "hills"
-            path = curves.smooth_curve(polyline(f["path"], 1500 if hills else 9000, 30), False, 15)
-            # Left smooth: a kinked axis would crease the slopes. The noise bends the range instead.
-            size = float(np.clip(path[:, 3].max() * 0.55, 6, 34))  # of its spurs
-            self.ranges.append((hills, size, Track([path], 1.9 * path[:, 3].max()), seed_of(f["id"])))
+        courses = [polyline(f["path"], 0.1)[:, :2] for f in by.get("river", [])]
+        gaps = [f["pos"] for f in by.get("pass", [])]
+        self.ranges = build_all([
+            Range(curves.smooth_curve(polyline(f["path"], 1500 if f.get("type") == "hills" else 9000, 30), False, 15),
+                  f.get("type") == "hills", seed_of(f["id"]), courses, gaps) for f in by.get("range", [])])
         self.cliffs = {}
         self.peaks, self.pads = [], []
         self.peaks = [(*f["pos"], float(f["elevFt"]) - self._foot(f["pos"]), float(f.get("radiusMiles", 8)), bool(f.get("crater")), seed_of(f["id"]))
@@ -179,13 +178,12 @@ class Field:
         for f in feats:
             x, y = np.array([wrap_x(f["pos"][0])]), np.array([float(f["pos"][1])])
             best = None
-            for hills, _, track, _ in self.ranges:
-                q = track.query(x, y)
-                if q is not None and not hills and (best is None or q[1][0] / q[2][0][1] < best[0]):
-                    d = np.hypot(track.a[:, 0] - x[0], track.a[:, 1] - y[0])
-                    k = int(np.argmin(d))
-                    lo, hi = max(k - 1, 0), min(k + 1, len(track.a) - 1)
-                    best = (q[1][0] / q[2][0][1], track.b[hi, :2] - track.a[lo, :2], q[2][0][1])
+            for r in self.ranges:
+                d = np.hypot(wrap_x(r.path[:, 0] - x[0]), r.path[:, 1] - y[0])
+                k = int(np.argmin(d))
+                if not r.hills and d[k] < 1.5 * r.path[k, 3] and (best is None or d[k] / r.path[k, 3] < best[0]):
+                    lo, hi = max(k - 1, 0), min(k + 1, len(r.path) - 1)
+                    best = (d[k] / r.path[k, 3], r.path[hi, :2] - r.path[lo, :2], r.path[k, 3])
             if best is None:
                 continue
             along = best[1] / np.hypot(*best[1])
@@ -319,29 +317,13 @@ class Field:
     def _mountains(self, x, y, step):
         """Feet to add for ranges, and the smooth bulk of them, which decides how steep valleys may be."""
         add, bulk = np.zeros(len(x), np.float32), np.zeros(len(x), np.float32)
-        for hills, size, track, seed in self.ranges:
-            q = track.query(x, y)
-            if q is None:
-                continue
-            idx, d, cols, run, _, total = q
-            px, py = x[idx], y[idx]
-            ends = smooth(np.minimum(run, total - run) / (1.6 * cols[:, 1]) + 0.25)
-            peak = cols[:, 0] * (0.45 + 0.55 * ends) * (1 + 0.22 * fbm(px, py, 130, step, seed + 11, floor=25))
-            half = np.maximum(cols[:, 1] * (0.5 + 0.5 * ends), 1)
-            u = d / half * (1 + 0.6 * fbm(px, py, 80, step, seed, floor=6))
-            env = np.clip(1 - u * u, 0, 1) ** 1.9
-            foot = np.clip(1 - u / 1.8, 0, 1) ** 2
-            wx, wy = warp(px, py, size * 1.3, size * 0.22, step, seed + 3)
-            if hills:
-                h = peak * (env * (0.35 + 0.65 * (0.5 + 0.8 * fbm(wx, wy, 14, step, seed + 5, gain=0.9))) + 0.15 * foot)
-            else:
-                crag = ridged(wx, wy, size, step, seed + 5)
-                rise = 0.10 + 1.0 * crag
-                h = peak * (env * rise + 0.07 * foot * (1 + fbm(px, py, 17, step, seed + 9)))
-            h = np.maximum(h, 0)
-            # Where two ranges meet, the higher wins but both still show.
-            add[idx] = (add[idx] ** 3 + h ** 3) ** (1 / 3)
-            bulk[idx] = np.maximum(bulk[idx], peak * env)
+        for r in self.ranges:
+            got = r.read(x, y, step)
+            if got is not None:
+                idx, h, mass = got
+                # Where two ranges meet, the higher wins but both still show.
+                add[idx] = (add[idx] ** 3 + h ** 3) ** (1 / 3)
+                bulk[idx] = np.maximum(bulk[idx], mass)
         return add, bulk
 
     def _ground_height(self, x, y, step, weights=None, shore=None):
@@ -476,7 +458,9 @@ class Field:
     def _cover(self, x, y, step, h, bulk, s, lake, weights):
         lat = np.abs(y - self.equator_y) / MILES_PER_DEGREE + 2.5 * fbm(x, y, 240, step, 71)
         damp = fbm(x, y, 330, step, 73) + 0.35 * np.exp(-np.maximum(s, 0) / 120) + 0.15
-        patch = fbm(x, y, 34, step, 79)
+        # From high up, woods and fields smaller than a few samples would be lone dots. Leave them out.
+        small = max(0.02, 5 * step)
+        patch = fbm(x, y, 34, step, 79, floor=small)
         biome = np.full(len(x), int(B.Grassland))
         biome[patch > 0.42 - 0.35 * np.clip(damp, 0, 0.6)] = B.Forest
         biome[(damp < -0.2)] = B.Steppe
@@ -500,15 +484,18 @@ class Field:
         woods, open_land = np.isin(biome, [B.Forest, B.Conifer]) & firm, np.isin(biome, [B.Grassland, B.Farmland]) & firm
         biome[woods & (patch < 0.75 - 1.35 * share - 0.25)] = B.Grassland
         thicket = open_land & (patch > 0.52 - 0.7 * np.minimum(share, 0.5))
-        biome[(biome == B.Farmland) & (fbm(x, y, 26, step, 81) > 0.12)] = B.Grassland
+        biome[(biome == B.Farmland) & (fbm(x, y, 26, step, 81, floor=small) > 0.12)] = B.Grassland
         biome[thicket] = np.where(lat[thicket] > 57, int(B.Conifer), int(B.Forest))
         known[thicket] = 0.75
         known[woods & (biome == B.Grassland)] = 0.12
         rough_hills = (bulk > 900) & np.isin(biome, [B.Grassland, B.Steppe, B.Farmland])
-        biome[rough_hills] = B.Hills
+        # Slopes are wooded, with bare hillsides between. Blight, desert and the like climb them unchanged.
+        biome[rough_hills] = np.where(patch[rough_hills] + 0.5 * damp[rough_hills] > -0.02,
+                                      np.where(lat[rough_hills] > 50, int(B.Conifer), int(B.Forest)), int(B.Hills))
+        known[rough_hills] = np.nan
         for p in self.places:
             r = FARMS.get(p["type"])
-            if not r or p.get("status", "inhabited") != "inhabited" or p.get("culture") in ("aiel", "ogier"):
+            if not r or r < 1.5 * step or p.get("status", "inhabited") != "inhabited" or p.get("culture") in ("aiel", "ogier"):
                 continue
             d = np.hypot(wrap_x(x - p["pos"][0]), y - p["pos"][1])
             near = d < 1.6 * r
@@ -533,7 +520,7 @@ class Field:
         cover = np.clip(cover * clump, 0, 1) * np.clip((0.75 * line - h) / (0.14 * line + 1), 0, 1)
         for p in self.places:
             r = {"city": 1.3, "town": 0.6}.get(p["type"])
-            if r and p.get("status", "inhabited") == "inhabited":
+            if r and step <= 4 and p.get("status", "inhabited") == "inhabited":
                 d = np.hypot(wrap_x(x - p["pos"][0]), y - p["pos"][1])
                 biome[d < max(r, 0.71 * step)] = B.City
         shore = (s > 0) & (s < min(0.5, step)) & ~np.isin(biome, [B.City, B.Ice, B.Snow, B.Drowned, B.Swamp]) & (bulk < 1500)
