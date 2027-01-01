@@ -193,7 +193,7 @@
        {"id": "bandar-eban-house", "value": 10, "unique": 0},
        {"id": "winds-favor", "value": 10, "unique": 0},
        {"id": "gulls-feast", "value": 4, "unique": 1}]},
-    {"people": "ghealdanin", "value": 68,
+    {"people": "ghealdanin", "value": 80,
      "new_parts": ["scrollwork", "goat-pen"],
      "have": ["ashlar", "rubble", "slates", "tiles", "thatch", "door", "window", "chimney", "stone-wall", "steps"],
      "buildings": [
@@ -203,6 +203,8 @@
        {"id": "waylands-forge", "value": 10, "unique": 0},
        {"id": "jarra-house", "value": 8, "unique": 0},
        {"id": "prophets-house-samara", "value": 7, "unique": 0},
+       {"id": "ghealdan-farm", "value": 6, "unique": 0},
+       {"id": "samara-gate", "value": 6, "unique": 0},
        {"id": "blue-bull", "value": 4, "unique": 0},
        {"id": "dancing-goose", "value": 4, "unique": 0},
        {"id": "sidon-inn", "value": 2, "unique": 0}]},
