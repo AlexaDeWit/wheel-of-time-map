@@ -2,6 +2,7 @@
 // A part that gives a people its look belongs in that people's own folder.
 import { EAVE, SAG, type Forms } from './format';
 import { chance, type Model, type V } from './model';
+import { fang } from './scrawl';
 import { walls } from './walls';
 
 const rope = (m: Model, a: [number, number, number], b: [number, number, number]) => m.at(0.5).beam(a, b, 0.07, 0.07, false);
@@ -86,6 +87,8 @@ export const common: Forms = {
   yard: { size: [10, 0.1, 10], stretch: Infinity, fine: (m) => worn(m), plain: (m) => worn(m) },
   /** A framed board hanging edge on from an arm, so that it reads along the street. Its middle is at (0, 1.75, 2.6).
    *  `signs()` in format.ts hangs it, with its arm and what it shows. */
+  /** The Dragon's Fang, scrawled with a burnt stick: a teardrop on its point. See scrawl.ts. */
+  'dragons-fang': { size: [2, 3, 0.03], stretch: 1.6, keep: 0.12, fine: (m) => fang(m, true), plain: (m) => fang(m, false) },
   sign: {
     size: [0.3, 3.4, 4.4], stretch: 1.25,
     fine: (m) => {
