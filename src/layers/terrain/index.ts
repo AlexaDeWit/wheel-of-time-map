@@ -16,8 +16,8 @@ const MAX_PATCHES = 1024;
 /** grid: cells along a patch. reach: see tree.ts. growTo: finest depth grown where nothing is baked. */
 const TIERS: Record<Quality['tier'], { grid: number; reach: number; growTo: number; triangles: number; uploads: number }> = {
   low: { grid: 24, reach: 1.9, growTo: 11, triangles: 230_000, uploads: 2 },
-  mid: { grid: 32, reach: 2.2, growTo: 12, triangles: 500_000, uploads: 2 },
-  high: { grid: 32, reach: 2.7, growTo: 12, triangles: 1_000_000, uploads: 3 },
+  mid: { grid: 24, reach: 2.2, growTo: 12, triangles: 500_000, uploads: 2 },
+  high: { grid: 24, reach: 2.7, growTo: 12, triangles: 1_000_000, uploads: 3 },
 };
 
 const watchers = new Set<Parameters<Terrain['onRefine']>[0]>();
