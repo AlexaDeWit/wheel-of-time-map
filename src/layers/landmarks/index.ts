@@ -1,9 +1,10 @@
 // Finds each model by folder name, stands it on the ground and swaps its detail by distance.
-import { ShaderMaterial, type InstancedMesh, type Mesh, type Object3D } from 'three';
+import { DoubleSide, ShaderMaterial, type InstancedMesh, type Mesh, type Object3D } from 'three';
 import { FEET_PER_MILE, type Ctx, type Layer, type StylePack, type XY } from '../../contracts';
 import { Anchors } from '../../core/anchors';
+import { layGround } from '../../core/ground';
 import { groundData, type Ground, type PlacedLandmark } from '../../landmarks/kit';
-import { levelFor, milesTo, modelToWorld, sizeFactor, standAt, type Level, type Stand } from './place';
+import { heightOn, levelFor, milesTo, modelToWorld, sizeFactor, standAt, worldToModel, type Level, type Stand } from './place';
 
 const RESEAT_EVERY = 0.5; // seconds, while tiles are streaming in
 const PULL = 0.016;
@@ -71,6 +72,24 @@ function modelAt(s: Standing, level: Level, style: StylePack): Model {
   return m;
 }
 
+/** The height of ground that a model has laid over the terrain, for the camera to stand on. */
+function laidAt(p: XY): number | null {
+  const { xMin, xMax } = ctx.world.meta;
+  let top: number | null = null;
+  for (const s of all) {
+    if (s.shown === null) continue;
+    const [x, z] = worldToModel(s.stand, p, xMax - xMin);
+    if (Math.hypot(x, z) > s.landmark.sizeFt) continue;
+    for (const o of s.models[s.shown]!.riders) {
+      const mesh = o as Mesh;
+      if (!mesh.isMesh || !groundData(o).exaggerated || (mesh.material as ShaderMaterial).side === DoubleSide) continue; // fog is no footing
+      const h = heightOn(mesh.geometry.attributes.position.array, mesh.geometry.index!.array, x, z);
+      if (h !== null) top = Math.max(top ?? -Infinity, h + s.levelFt);
+    }
+  }
+  return top;
+}
+
 const landmarks: Layer = {
   name: 'landmarks',
   async init(c) {
@@ -86,6 +105,7 @@ const landmarks: Layer = {
       return { landmark, stand: standAt(landmark, pos, rivers, lap), levelFt: 0, models: [], shown: null, stale: true, anchor: new Anchors() };
     }));
     stops = [
+      layGround(laidAt),
       c.terrain.onRefine((x0, y0, x1, y1) => {
         for (const s of all) {
           const [x, y] = s.stand.pos, r = s.landmark.sizeFt / FEET_PER_MILE;
