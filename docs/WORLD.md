@@ -52,12 +52,12 @@ To look at one land and leave `coasts.json` alone: `python3 tools/solve/coasts.p
 
 The 1997 guide says that Seanchan is about 4,000 leagues from north to south and 1,500 wide (chapter 15). That is 16,000 book miles on a world that measures 10,950 from pole to pole, so the length can't be true. What the figure is there to say can be kept:
 
-- **Much larger than the main continent**, as the guide also says. South of the Blight it is 1.3 times as large by true area on the globe. Measured roughly on the guide's own world map it is 1.2 to 1.4 times, depending on how that map is read.
-- **Taller than wide.** About 7,500 miles by 6,000. The width is the stated one.
-- **On both sides of the equator**, from about 69 degrees north to 54 south.
+- **Much larger than the main continent**, as the guide also says. South of the Blight it is 1.2 times as large by true area on the globe. Measured roughly on the guide's own world map it is 1.2 to 1.4 times, depending on how that map is read.
+- **Taller than wide.** About 7,950 miles by 6,000. The width is the stated one, and holds at one latitude only. Below it the land narrows to long capes: an even trim of the south looked squat. The guide's map draws it 1.67 times as tall as wide, which at this width would run into the ice.
+- **On both sides of the equator**, from about 69 degrees north to 62 south.
 - **A long voyage away**: see `world/skeleton/globe-report.md`.
 
-Where it ends in the south comes from the guide's world map, which shows it ending well north of the southern end of the Land of the Madmen, with wide sea before the ice. That map is no single projection. Its squares are even all the way up, unlike Mercator's, and the northern lands fit its scale bar as it stands. But read that way the southern ice would begin at 89 degrees. Read as Mercator it begins at 66, the Land of the Madmen gets nearly its stated size, and Seanchan ends near 53 or 54, which is where ours ends. The ice lies within 500 miles of the Land of the Madmen, as the guide says, and further back elsewhere (`ICE` in `tools/solve/design.py`). Its edge is invention. The first version had Seanchan end 490 miles further south, and the ice covered its cape.
+Where it ends in the south comes from the guide's world map, which shows it ending well north of the southern end of the Land of the Madmen, with wide sea before the ice. That map is no single projection. Its squares are even all the way up, unlike Mercator's, and the northern lands fit its scale bar as it stands. But read that way the southern ice would begin at 89 degrees. Read as Mercator it begins at 66, the Land of the Madmen gets nearly its stated size, and Seanchan ends near 53. As it stands, it ends near 62 to 64. Our two longest capes reach 62 and the rest of the south ends near 55. The ice lies within 500 miles of the Land of the Madmen, as the guide says, and further back elsewhere (`ICE` in `tools/solve/design.py`). Its edge is invention. In the first version the ice covered Seanchan's southern cape.
 
 ## Mountains
 

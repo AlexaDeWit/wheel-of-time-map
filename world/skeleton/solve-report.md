@@ -1,6 +1,6 @@
 # Position report
 
-470 features, 2592 constraints, fit cost 253.7 (starts: 254, 254, 254, 254, 254, 254, 254, 254, 254, 254, 254, 254).
+470 features, 2592 constraints, fit cost 252.3 (starts: 252, 252, 252, 252, 252, 252, 252, 252, 252, 252, 252, 252).
 
 ## Statements that cannot all be true
 
@@ -11,9 +11,9 @@ Strain is the miss divided by how loosely the statement was read. Above 2 the so
 - **3.4** mardecin in amadicia (stated): off by 269 miles, solved 270 miles WNW. TFoH 8; TFoH 9; Companion
 - **3.2** toman-head between arad-doman and tarabon (stated): off by 79 miles, solved 84 miles WNW. TGH 29; TGH 44; LoC 20; Map
 - **3.0** remen in dir NE altara (stated): off by 239 miles, solved 240 miles NE. TDR 33; World; Companion
-- **2.7** seanchan direction dir W of falme leagues 3000 (stated): off by 2060 miles, solved 9340 miles WSW. World 17; Companion
 - **2.6** river-cary passes [-360.8, -1060]: off by 158 miles, solved 1194 miles SSW. EotW 34; Map; Companion
 - **2.6** tarabon estimated at [-1640, -1110] by corrections: off by 261 miles, solved 2011 miles WSW. TGH 4; KoD prologue; Companion; Map
+- **2.6** seanchan direction dir W of falme leagues 3000 (stated): off by 1954 miles, solved 9446 miles WSW. World 17; Companion
 - **2.5** cairhien borders dir W spine-of-the-world (stated): off by 100 miles, solved 105 miles E. TGH 20; TFoH 23; TFoH 30; World 29; Map
 - **2.4** bandar-eban in arad-doman (stated): off by 190 miles, solved 191 miles NW. TGS 29; TGS 32; LoC 20; Map; Companion; World
 - **2.2** ebou-dar in altara (stated): off by 175 miles, solved 176 miles SSW. TPoD 1; TPoD 5; ACoS 14; ACoS 16; ACoS 17; ACoS 34; ACoS 38; ACoS 30; WH 16; WH 28; Map; World
@@ -89,19 +89,18 @@ Strain is the miss divided by how loosely the statement was read. Above 2 the so
 
 ## Loosest places
 
-- tzura: 247 miles
-- anangore: 247 miles
-- shon-kifar: 247 miles
-- kirendad: 247 miles
-- rampore: 247 miles
-- noren-mshar: 247 miles
-- maram-kashor: 239 miles
-- seanchan-southwestern-island: 202 miles
-- qirat: 66 miles
+- maram-kashor: 294 miles
+- seanchan-southwestern-island: 247 miles
 - asinbayar: 0 miles
+- qirat: 0 miles
+- noren-mshar: 0 miles
+- anangore: 0 miles
 - sohima: 0 miles
 - abunai: 0 miles
+- shon-kifar: 0 miles
+- tzura: 0 miles
 - aldael-mountains: 0 miles
+- kirendad: 0 miles
 - takisrom: 0 miles
 - marendalar: 0 miles
 - sharan-port-4: 0 miles
@@ -129,3 +128,4 @@ Strain is the miss divided by how loosely the statement was read. Above 2 the so
 - katar-waygate: 0 miles
 - stone-of-tear: 0 miles
 - sharan-trade-town-6: 0 miles
+- tremalking: 0 miles

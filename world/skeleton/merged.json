@@ -2200,7 +2200,7 @@
    "status": "inhabited",
    "pos": [
     -14820,
-    -3440
+    -3500
    ],
    "pos_err": 500,
    "terrain": "In the west, below the equator; the Guide's map gives a name but no dot",
@@ -2222,7 +2222,7 @@
     {
      "pos": [
       -14820,
-      -3440
+      -3500
      ],
      "pos_err": 500,
      "file": "far-lands"
@@ -15953,7 +15953,7 @@
    "status": "inhabited",
    "pos": [
     -13870,
-    -3180
+    -3200
    ],
    "pos_err": 500,
    "terrain": "On a river that cuts the great range, just south of the equator",
@@ -15975,7 +15975,7 @@
     {
      "pos": [
       -13870,
-      -3180
+      -3200
      ],
      "pos_err": 500,
      "file": "far-lands"
@@ -16019,15 +16019,15 @@
    "path": [
     [
      -14320,
-     -3790
+     -3900
     ],
     [
      -14120,
-     -3350
+     -3400
     ],
     [
      -13870,
-     -3180
+     -3200
     ],
     [
      -13920,
@@ -17831,7 +17831,7 @@
    "status": "inhabited",
    "pos": [
     -11720,
-    -6040
+    -6050
    ],
    "pos_err": 600,
    "position": "inferred",
@@ -17847,7 +17847,7 @@
     {
      "pos": [
       -11720,
-      -6040
+      -6050
      ],
      "pos_err": 600,
      "file": "far-lands"
@@ -20051,7 +20051,7 @@
    "status": "inhabited",
    "pos": [
     -14170,
-    -5130
+    -5450
    ],
    "pos_err": 500,
    "terrain": "River mouth at the head of a long southern gulf",
@@ -20073,7 +20073,7 @@
     {
      "pos": [
       -14170,
-      -5130
+      -5450
      ],
      "pos_err": 500,
      "file": "far-lands"
@@ -20686,7 +20686,7 @@
    "status": "inhabited",
    "pos": [
     -15470,
-    -3180
+    -3200
    ],
    "pos_err": 500,
    "terrain": "Tip of the western peninsula, just south of the equator, at the channel's western mouth",
@@ -20708,7 +20708,7 @@
     {
      "pos": [
       -15470,
-      -3180
+      -3200
      ],
      "pos_err": 500,
      "file": "far-lands"
@@ -20784,7 +20784,7 @@
    "status": "inhabited",
    "pos": [
     -12370,
-    -4350
+    -4550
    ],
    "pos_err": 500,
    "terrain": "Just inland of the head of a northeastern gulf",
@@ -20806,7 +20806,7 @@
     {
      "pos": [
       -12370,
-      -4350
+      -4550
      ],
      "pos_err": 500,
      "file": "far-lands"
@@ -23649,7 +23649,7 @@
       }
      ]
     },
-    "use": "about 7,450 book miles north to south; see conflicts"
+    "use": "about 7,850 book miles north to south; see conflicts"
    },
    "parts": [
     "seanchan-north",
@@ -23745,7 +23745,7 @@
    "region": "seanchan-south",
    "pos": [
     -13920,
-    -4480
+    -4700
    ],
    "pos_err": 500,
    "terrain": "Large three-armed inland water northwest of T'zura",
@@ -23760,7 +23760,7 @@
     {
      "pos": [
       -13920,
-      -4480
+      -4700
      ],
      "pos_err": 500,
      "file": "far-lands"
@@ -23823,7 +23823,7 @@
    "path": [
     [
      -15620,
-     -3400
+     -3450
     ],
     [
      -14620,
@@ -23897,15 +23897,15 @@
    "path": [
     [
      -12720,
-     -4310
+     -4500
     ],
     [
      -12320,
-     -4700
+     -4950
     ],
     [
-     -11870,
-     -5480
+     -11970,
+     -5550
     ]
    ],
    "pos_err": 500,
@@ -23933,15 +23933,15 @@
    "path": [
     [
      -14120,
-     -3660
+     -3750
     ],
     [
      -13520,
-     -3400
+     -3450
     ],
     [
      -13020,
-     -3140
+     -3150
     ]
    ],
    "pos_err": 500,
@@ -23977,19 +23977,19 @@
     ],
     [
      -14120,
-     -3140
+     -3150
     ],
     [
      -14320,
-     -3700
+     -3800
     ],
     [
      -14520,
-     -4350
+     -4550
     ],
     [
      -15070,
-     -5050
+     -5350
     ]
    ],
    "pos_err": 500,
@@ -24106,7 +24106,7 @@
     ],
     [
      -15420,
-     -3310
+     -3350
     ],
     [
      -15570,
@@ -24342,147 +24342,147 @@
     ],
     [
      -12970,
-     -3310
+     -3350
     ],
     [
      -12020,
-     -3270
+     -3300
     ],
     [
      -11970,
-     -3480
+     -3550
     ],
     [
      -12470,
-     -3920
-    ],
-    [
-     -12370,
-     -4220
-    ],
-    [
-     -11820,
-     -3700
-    ],
-    [
-     -11120,
-     -4130
-    ],
-    [
-     -10620,
-     -4260
-    ],
-    [
-     -10970,
-     -4910
-    ],
-    [
-     -10770,
-     -5130
-    ],
-    [
-     -11270,
-     -5520
-    ],
-    [
-     -12120,
-     -5830
-    ],
-    [
-     -12470,
-     -5390
-    ],
-    [
-     -12970,
-     -5000
-    ],
-    [
-     -12870,
-     -5480
-    ],
-    [
-     -12270,
-     -6000
-    ],
-    [
-     -12520,
-     -6220
-    ],
-    [
-     -13720,
-     -5700
-    ],
-    [
-     -14020,
-     -5220
-    ],
-    [
-     -14270,
-     -5220
-    ],
-    [
-     -14170,
-     -5700
-    ],
-    [
-     -13770,
-     -6220
-    ],
-    [
-     -15220,
-     -5830
-    ],
-    [
-     -16120,
-     -5830
-    ],
-    [
-     -16020,
-     -5220
-    ],
-    [
-     -16370,
-     -5050
-    ],
-    [
-     -16570,
-     -4350
-    ],
-    [
-     -16320,
      -4050
     ],
     [
+     -12370,
+     -4400
+    ],
+    [
+     -11820,
+     -3800
+    ],
+    [
+     -11120,
+     -4300
+    ],
+    [
+     -10620,
+     -4450
+    ],
+    [
+     -10970,
+     -5200
+    ],
+    [
+     -10770,
+     -5450
+    ],
+    [
+     -11270,
+     -5900
+    ],
+    [
+     -12120,
+     -6250
+    ],
+    [
+     -12470,
+     -5750
+    ],
+    [
+     -12970,
+     -5300
+    ],
+    [
+     -12870,
+     -5850
+    ],
+    [
+     -12270,
+     -6450
+    ],
+    [
+     -12520,
+     -6700
+    ],
+    [
+     -13720,
+     -6100
+    ],
+    [
+     -14020,
+     -5550
+    ],
+    [
+     -14270,
+     -5550
+    ],
+    [
+     -14170,
+     -6100
+    ],
+    [
+     -13770,
+     -6700
+    ],
+    [
+     -15220,
+     -6250
+    ],
+    [
+     -16120,
+     -6250
+    ],
+    [
+     -16020,
+     -5550
+    ],
+    [
+     -16370,
+     -5350
+    ],
+    [
+     -16570,
+     -4550
+    ],
+    [
+     -16320,
+     -4200
+    ],
+    [
      -15970,
-     -3960
+     -4100
     ],
     [
      -15870,
-     -4220
+     -4400
     ],
     [
      -14970,
-     -4180
+     -4350
     ],
     [
      -14820,
-     -3830
+     -3950
     ],
     [
      -15320,
-     -4090
+     -4250
     ],
     [
      -15770,
-     -3660
+     -3750
     ],
     [
      -15820,
-     -3400
+     -3450
     ],
     [
      -14770,
-     -3180
+     -3200
     ],
     [
      -13970,
@@ -24534,15 +24534,15 @@
    "path": [
     [
      -13920,
-     -5220
+     -5450
     ],
     [
-     -13420,
-     -5570
+     -13370,
+     -5750
     ],
     [
-     -12720,
-     -6000
+     -12820,
+     -6200
     ]
    ],
    "pos_err": 500,
@@ -24568,8 +24568,8 @@
    "importance": 4,
    "region": "seanchan",
    "pos": [
-    -15570,
-    -6000
+    -15520,
+    -6100
    ],
    "pos_err": 500,
    "terrain": "Off the southwest coast",
@@ -24588,8 +24588,8 @@
    "estimates": [
     {
      "pos": [
-      -15570,
-      -6000
+      -15520,
+      -6100
      ],
      "pos_err": 500,
      "file": "far-lands"
@@ -24651,7 +24651,7 @@
    "region": "seanchan-south",
    "pos": [
     -15620,
-    -4830
+    -5100
    ],
    "pos_err": 500,
    "terrain": "Long narrow lake below the great range",
@@ -24666,7 +24666,7 @@
     {
      "pos": [
       -15620,
-      -4830
+      -5100
      ],
      "pos_err": 500,
      "file": "far-lands"
@@ -24688,19 +24688,19 @@
    "path": [
     [
      -16170,
-     -4180
+     -4350
     ],
     [
-     -16020,
-     -4870
+     -15970,
+     -4900
     ],
     [
-     -15570,
-     -5390
+     -15520,
+     -5250
     ],
     [
      -14820,
-     -5830
+     -5600
     ]
    ],
    "pos_err": 500,
@@ -27426,7 +27426,7 @@
    "status": "inhabited",
    "pos": [
     -12070,
-    -3310
+    -3350
    ],
    "pos_err": 500,
    "terrain": "Seaport at the tip of an eastern cape, just south of the equator",
@@ -27453,7 +27453,7 @@
     {
      "pos": [
       -12070,
-      -3310
+      -3350
      ],
      "pos_err": 500,
      "file": "far-lands"
@@ -27528,19 +27528,19 @@
    "path": [
     [
      -13970,
-     -3790
+     -3900
     ],
     [
      -13470,
-     -3920
+     -4050
     ],
     [
      -12920,
-     -3740
+     -3850
     ],
     [
      -12120,
-     -3400
+     -3450
     ]
    ],
    "pos_err": 500,
@@ -33950,7 +33950,7 @@
    "status": "inhabited",
    "pos": [
     -13270,
-    -4740
+    -5000
    ],
    "pos_err": 500,
    "terrain": "At the inland end of a chain of waters reaching up from the southern sea",
@@ -33972,7 +33972,7 @@
     {
      "pos": [
       -13270,
-      -4740
+      -5000
      ],
      "pos_err": 500,
      "file": "far-lands"
@@ -37517,7 +37517,7 @@
      "note": "1997 Guide world map; coarse reading, rounded"
     }
    ],
-   "suggest": "Use about 7,450 book miles, from y 1190 in the Mountains of Dhoom to y -6250, or 54S. The printed figure cannot fit. On the Guide's world map Seanchan ends well north of the Land of the Madmen's southern coast. Read as Mercator, the only reading that fits the far south, it ends near 53S.",
+   "suggest": "Use about 7,850 book miles, from y 1190 in the Mountains of Dhoom to the longest cape at y -6660. The printed figure cannot fit. On the Guide's world map Seanchan ends well north of the Land of the Madmen's southern coast; read plainly it ends near 62S, read as Mercator near 53S.",
    "file": "far-lands"
   },
   {
@@ -37726,7 +37726,7 @@
      "via": "https://thewertzone.blogspot.com/2022/09/tor-books-publish-new-and-possibly.html"
     }
    ],
-   "suggest": "Use about 7,450 book miles, from y 1190 in the Mountains of Dhoom to y -6250, or 54S. The printed figure cannot fit. On the Guide's world map Seanchan ends well north of the Land of the Madmen's southern coast. Read as Mercator, the only reading that fits the far south, it ends near 53S.",
+   "suggest": "Use about 7,850 book miles, from y 1190 in the Mountains of Dhoom to the longest cape at y -6660. The printed figure cannot fit. On the Guide's world map Seanchan ends well north of the Land of the Madmen's southern coast; read plainly it ends near 62S, read as Mercator near 53S.",
    "file": "far-lands"
   },
   {
