@@ -16,7 +16,7 @@ describe('a device that cannot keep up', () => {
     for (let i = 0; i < 1000; i++) watch.step(1 / 60, quality);
     expect(quality.pixelRatio).toBe(2);
     let steps = 0;
-    for (let i = 0; i < 1000; i++) steps += +watch.step(0.05, quality);
+    for (let i = 0; i < 1000; i++) steps += +watch.step(1 / 30, quality);
     expect([steps, quality.pixelRatio]).toEqual([1, 1.5]);
   });
   it('asks a coarse screen for no more pixels than it has', () => {

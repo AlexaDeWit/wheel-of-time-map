@@ -131,7 +131,7 @@ F's bar: `npm run dev` shows the test world with every layer stubbed, and `npm r
 
 ## Performance budget
 
-Phone (mid-range, `low` tier): 30 frames a second, under 150 draw calls, under 500k triangles, pixel ratio at most 1.5, first view after at most 8 MB. Computer: 60 frames a second. Quality drops by itself when frames run slow. Layers read `quality` and never guess the device.
+Phone (mid-range, `low` tier): 30 frames a second, under 150 draw calls, under 500k triangles, pixel ratio at most 2, first view after at most 8 MB. Computer: 60 frames a second. Quality drops by itself when frames run slow. Layers read `quality` and never guess the device.
 
 ## Filling what the books leave open
 

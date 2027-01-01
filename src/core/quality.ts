@@ -32,10 +32,10 @@ export class SlowFrameWatch {
   /** Changes `quality` in place, so every holder of ctx.quality sees it. Returns true on a change. */
   step(dt: number, quality: Quality): boolean {
     if (dt > 0.5) return false; // a background tab or a load hitch, not a slow device
-    const limit = quality.tier === 'high' ? 1 / 40 : 1 / 26;
+    const last = quality.tier === 'low', { pixelRatio } = quality, spare = last && pixelRatio > LEAST_PIXELS;
+    const limit = quality.tier === 'high' || spare ? 1 / 40 : 1 / 26; // a phone that misses its beat falls to 30
     this.slow = Math.max(0, this.slow + (dt > limit ? dt : -dt));
-    const last = quality.tier === 'low', { pixelRatio } = quality;
-    if (this.slow < 4 || (last && pixelRatio <= LEAST_PIXELS)) return false;
+    if (this.slow < 4 || (last && !spare)) return false;
     this.slow = 0;
     if (last) quality.pixelRatio = LEAST_PIXELS;
     else { Object.assign(quality, settings(TIERS[TIERS.indexOf(quality.tier) - 1])); quality.pixelRatio = Math.min(pixelRatio, quality.pixelRatio); }
