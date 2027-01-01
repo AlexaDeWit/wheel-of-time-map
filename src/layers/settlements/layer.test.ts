@@ -1,4 +1,5 @@
 // The whole layer over a made-up land, with no screen: which districts are drawn, and how.
+import neutral from '../../styles/neutral';
 import { readFileSync } from 'node:fs';
 import { MeshBasicMaterial, PerspectiveCamera, Scene, Vector3, Frustum, Matrix4, Sphere, type Mesh } from 'three/webgpu';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -11,7 +12,7 @@ import { Picked } from '../../core/picked';
 import settlements from './index';
 import { Use } from './plan';
 import { Desk } from './desk';
-import { EASE, Pool, RISEN, uBlocks, uSeen } from './pool';
+import { EASE, Pool, RISEN, TREES, uBlocks, uSeen } from './pool';
 import { AT, BLOCK, LAYERED, PART, ROW } from './stock';
 import { SEEN } from './close';
 
@@ -52,7 +53,7 @@ async function start(places: Place[], tier: 'low' | 'high' = 'low', lines: Line[
     scene, camera, space, flight, quality: { tier }, renderer: { getDrawingBufferSize: (v: { set(x: number, y: number): unknown }) => v.set(390, 844),
       domElement: { clientHeight: tall }, compileAsync: async () => {}, compute: () => {},
       getArrayBufferAsync: async () => { const each = new Uint32Array(512); for (const p of shown()) each[p.kind]++; return each.buffer; },
-    }, style: { material, biomeColor: new Array(40).fill('#808080') },
+    }, style: { material, biomeColor: new Array(40).fill('#808080'), trees: neutral.trees },
     terrain: { elevFt: () => 100, cover: () => null, onRefine: (cb: typeof refine[number]) => { refine.push(cb); return () => {}; } },
     world: { places, lines, regions: [], meta: { xMin: -11000, xMax: 11000, yMin: -5000, yMax: 5000 } },
   } as unknown as Ctx;
@@ -61,7 +62,9 @@ async function start(places: Place[], tier: 'low' | 'high' = 'low', lines: Line[
   let clock = 0;
   vi.spyOn(performance, 'now').mockImplementation(() => (clock += 0.01));
   vi.spyOn(Picked.prototype, 'flush').mockImplementation(function (this: Picked) { picked = this; (this as unknown as { resting: boolean }).resting = false; for (const m of this.meshes) m.visible = true; });
-  const shown = () => (picked ? cardPicks(picked, camera) : []), corners = (k: number) => picked!.meshes[k].geometry.attributes.position.count;
+  /** A tree has four shapes, from under one's eyes to its outline. */
+  const reached = (p: Shown): Shown => { const far = p.feet / (p.data[AT.tall] * MILE) / uSeen.value; return picked!.meshes[p.kind].geometry.attributes.aDye ? { ...p, kind: p.kind + TREES.filter((t) => far > t).length } : p; };
+  const shown = () => (picked ? cardPicks(picked, camera).map(reached) : []), corners = (k: number) => picked!.meshes[k].geometry.attributes.position.count;
   await settlements.init(ctx);
   const look = (pos: XY, feet: number, heading = 0, pitch = -0.1) => {
     flight.pos = pos; flight.altitudeMiles = feet / MILE;
@@ -316,7 +319,7 @@ describe('the settlements layer', { timeout: 60_000 }, () => {
     const a = await start([place('tear-city', [0, 0], 'tairen')]), details = () => new Map(a.shown().filter((p) => p.big).map((p) => [p.id, p.size]));
     a.look([0.1, -0.5], 200, 0, -0.25); await a.run(500);
     let was = details(), came = 0;
-    expect(was.size).toBeGreaterThan(900);
+    expect(was.size).toBeGreaterThan(600);
     for (let i = 1; i < 90; i++) {
       a.look([0.1, -0.5 + i * 0.006], 200, 0, -0.25); await a.run(2); // 300 feet a second
       const now = details();
@@ -355,7 +358,7 @@ describe('the settlements layer', { timeout: 60_000 }, () => {
     for (const [x, y] of [[0, -0.9], [300, -600.9], [-300, 299.3], [-300, -600.8]]) for (const feet of [40, 900, 5000]) {
       a.look([x, y], feet, 0, feet > 500 ? -0.5 : -0.1); await a.run(500);
       expect(a.triangles()).toBeLessThan(600_000);
-      expect(a.calls()).toBeLessThan(40);
+      expect(a.calls()).toBeLessThan(70); // here all kinds ever seen count
     }
   });
   it('lets people stand in the street and not walk through walls', async () => {

@@ -487,7 +487,7 @@ function roam() {
 
 /** A shape in each material that most towns use. Their shaders are made at the start, as three.js writes a shader in one
  *  piece, which holds up a phone in flight. A town with any other waits for it. */
-const USUAL = ['gable/dyed', 'gable/roof', 'block/stone', 'body/whitestone', 'body/wall', 'body/wood', 'strip/road', 'trunk/trunk', 'crown/leaf'];
+const USUAL = ['gable/dyed', 'gable/roof', 'block/stone', 'body/whitestone', 'body/wall', 'body/wood', 'strip/road', 'tree-oak/tree'];
 
 const settlements: Layer = {
   name: 'settlements',
