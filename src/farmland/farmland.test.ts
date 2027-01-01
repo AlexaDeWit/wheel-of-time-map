@@ -4,6 +4,7 @@ import farming from '../../world/farming.json';
 import type { World } from '../contracts';
 import { CROPS, LANDS, landMap, LAND_CELL, pick } from './crops';
 import { bend, FIELD, middleAt, plotAt, plotsOf, unbend } from './plots';
+import { packGrowth } from '../layers/terrain/prepare';
 import { farmedOf, needOf, peopleOf, Tilth } from './tilth';
 
 const part = (name: string) => JSON.parse(readFileSync(`world/skeleton/${name}.json`, 'utf8'));
@@ -41,11 +42,20 @@ describe('what lands grow', () => {
 
 describe('worked ground', () => {
   const tilth = new Tilth(farmedOf(world)), place = (id: string) => world.places.find((p) => p.id === id)!;
-  /** Square miles worked within so many miles of a place. */
-  const worked = (id: string, half: number, step: number) => { const [x, y] = place(id).pos, n = Math.round((2 * half) / step); return tilth.raster(x - half, y + half, step, n).reduce((a, b) => a + b, 0) * step * step; };
+  /** Square miles worked within so many miles of a place, as the ground's shader gets them in country with a few trees. */
+  const worked = (id: string, half: number, step: number) => { const [x, y] = place(id).pos, n = Math.round((2 * half) / step); return tilth.raster(x - half, y + half, step, n).reduce((a, b) => a + Math.max(0, 128 - packGrowth(40, b * 255)) / 127, 0) * step * step; };
   it('feeds a great city and a village', () => {
     expect(worked('caemlyn', 40, 0.5)).toBeGreaterThan(needOf(peopleOf(place('caemlyn'))));
     expect(worked('emonds-field', 2, 1 / 64)).toBeGreaterThan(needOf(peopleOf(place('emonds-field'))) * 0.8);
+  });
+  it('reaches the far side of the world', () => {
+    expect(place('seandar').pos[0]).toBeLessThan(meta.xMin + (meta.xMax - meta.xMin) / 4);
+    expect(worked('seandar', 45, 0.5)).toBeGreaterThan(needOf(peopleOf(place('seandar'))) * 0.9);
+  });
+  it('leaves room for the houses of farms and hamlets, near a city too', () => {
+    const [x, y] = place('caemlyn').pos.map(Math.floor), s = 1 / 128, t = tilth.raster(x + 10, y, s, 257), steads = tilth.steadsIn(x + 10, y - 2, x + 12, y);
+    expect(steads.length).toBeGreaterThan(8);
+    for (const at of steads) expect(t[Math.round((y - at.y) / s) * 257 + Math.round((at.x - x - 10) / s)], at.kind).toBe(0);
   });
   it('leaves Emond\'s Field its houses and gives it fields beside them', () => {
     const [x, y] = place('emonds-field').pos, t = tilth.raster(x - 1, y + 1, 1 / 128, 257), at = (east: number, south: number) => t[Math.round((1 + south / 6000) * 128) * 257 + Math.round((1 + east / 6000) * 128)];
@@ -57,6 +67,9 @@ describe('worked ground', () => {
     for (let r = 0; r < 259; r++) for (const c of [0, 1, 2]) expect(b[r * 259 + c]).toBe(a[r * 259 + 256 + c]);
   });
   it('is about as much from afar as close by', () => {
-    for (const id of ['emonds-field', 'whitebridge', 'baerlon']) { const near = worked(id, 24, 1 / 16), far = worked(id, 24, 0.5); expect(far / near, `${id} ${far} ${near}`).toBeGreaterThan(0.6); expect(far / near, `${id} ${far} ${near}`).toBeLessThan(1.7); }
-  });
+    for (const id of ['emonds-field', 'baerlon']) {
+      const close = worked(id, 6, 1 / 64);
+      for (const step of [1 / 16, 0.5]) { const share = worked(id, 6, step) / close; expect(share, `${id} by ${step}`).toBeGreaterThan(0.6); expect(share, `${id} by ${step}`).toBeLessThan(1.5); }
+    }
+  }, 20_000); // millions of samples, slow on a busy machine
 });

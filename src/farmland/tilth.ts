@@ -6,7 +6,7 @@
 import farming from '../../world/farming.json';
 import cities from '../../world/cities.json';
 import { Biome, FEET_PER_MILE, type Line, type Place, type Region, type World, type XY } from '../contracts';
-import { middleAt, unbend } from './plots';
+import { FIELD, middleAt, PARCEL, unbend } from './plots';
 import { bareFt, livedIn, type Lived } from '../layers/settlements/lived';
 import { radiusFt } from '../layers/settlements/size';
 
@@ -37,11 +37,11 @@ interface Ring { x: number; y: number; r: number }
 /** A place with fields, or one that keeps its surroundings bare (reach 0). `clear`: where there are houses and no fields. */
 interface Patch extends Ring { reach: number; clear: Ring[] }
 /** What of the world this needs. Small enough to send to a worker. */
-export interface Farmed { lap: number; patches: Patch[]; lived: Pick<World, 'places' | 'lines' | 'regions'> }
+export interface Farmed { /** The map's western edge, and the way round the world from there. */ west: number; lap: number; patches: Patch[]; lived: Pick<World, 'places' | 'lines' | 'regions'> }
 export function farmedOf({ places, lines, regions, meta }: World): Farmed {
   const lap = meta.xMax - meta.xMin;
   return {
-    lap,
+    west: meta.xMin, lap,
     patches: places.flatMap((p) => {
       const people = peopleOf(p), bare = bareFt(p.id) / FEET_PER_MILE;
       if (!people && !bare) return [];
@@ -49,7 +49,7 @@ export function farmedOf({ places, lines, regions, meta }: World): Farmed {
       const open = (cities as Record<string, { open?: boolean }>)[p.id]?.open; // the fields of an open city begin inside its walls
       const clear = (farming.keepClear as unknown as Record<string, { circles: number[][] }>)[p.id]?.circles.map(([east, south, far]) => ({ x: east / FEET_PER_MILE, y: -south / FEET_PER_MILE, r: far / FEET_PER_MILE }));
       const patch: Patch = { x, y, r: r + bare, reach: people ? reachOf(people, r + bare) : 0, clear: clear ?? (open ? [] : [{ x: 0, y: 0, r: r + bare }]) };
-      return [-lap, 0, lap].map((by) => ({ ...patch, x: x + by })).filter((q) => Math.abs(q.x) < lap / 2 + 100);
+      return [-lap, 0, lap].map((by) => ({ ...patch, x: x + by })).filter((q) => q.x > meta.xMin - 100 && q.x < meta.xMax + 100);
     }),
     lived: {
       places: places.map(({ id, type, pos, status }) => ({ id, type, pos, status }) as Place),
@@ -78,6 +78,9 @@ function share(level: number): number {
   return n + ((m - n) * (level - a)) / (b - a);
 }
 
+const TAU = Math.PI * 2;
+/** Points closer together than so many miles show single steads. */
+const FINE = 0.15;
 const LATTICE = 4; // miles between the points at which lived.ts is asked
 /** Most places a cache holds before it starts again. */
 const MOST = 60_000;
@@ -98,7 +101,7 @@ export class Tilth {
     };
     return (at(i, j) * (1 - s) + at(i + 1, j) * s) * (1 - t) + (at(i, j + 1) * (1 - s) + at(i + 1, j + 1) * s) * t;
   }
-  private round([x, y]: XY): XY { const { lap } = this.world, half = lap / 2; return [x > half ? x - lap : x < -half ? x + lap : x, y]; }
+  private round([x, y]: XY): XY { const { west, lap } = this.world; return [x - Math.floor((x - west) / lap) * lap, y]; }
 
   /** The nearest point of a road within `most` miles. */
   private road(x: number, y: number, most: number): XY | null {
@@ -149,21 +152,27 @@ export class Tilth {
   }
   /** 0 to 1: how much of the ground is worked, for `n` by `n` points `step` miles apart, row by row from the north-west one. */
   raster(west: number, north: number, step: number, n: number): Float32Array {
-    if (step > 0.02) return this.spread(west, north, step, n);
-    // Close by, each field has one answer: what holds at its middle. So none is worked up to some line across it.
-    const more = Math.ceil(0.15 / step), wide = n + more * 2, all = this.spread(west - more * step, north + more * step, step, wide), out = new Float32Array(n * n), mid = { u: NaN, v: NaN };
+    if (step >= FINE) return this.spread(west, north, step, n);
+    // Close by, each field has one answer: what holds at its middle. So none is worked up to some line across it, and
+    // no farm shows as a round spot. A little farther off the same goes for each parcel.
+    const near = step < 0.02, cuts = near ? FIELD : PARCEL, more = Math.ceil((near ? 0.15 : 0.5) / step), wide = n + more * 2, all = this.spread(west - more * step, north + more * step, step, wide), out = new Float32Array(n * n), mid = { u: NaN, v: NaN };
     if (all.every((v) => v === 0)) return out;
+    // And none at all that somebody's houses stand in.
+    const yards = new Set<string>();
+    if (near) for (const s of this.steadsIn(west - 0.4, north - (n - 1) * step - 0.4, west + (n - 1) * step + 0.4, north + 0.4)) {
+      for (let r = 0; r <= s.built; r += 0.012) for (let a = 0; a < TAU; a += Math.min(TAU, 0.012 / Math.max(r, 1e-6))) { middleAt(s.x + r * Math.cos(a), s.y + r * Math.sin(a), mid); yards.add(`${mid.u}/${mid.v}`); }
+    }
     let u = NaN, v = NaN, value = 0;
     for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
-      middleAt(west + c * step, north - r * step, mid);
-      if (mid.u !== u || mid.v !== v) { ({ u, v } = mid); const [x, y] = unbend(u, v); value = all[(r0(north - y) + more) * wide + r0(x - west) + more] ?? 0; }
+      middleAt(west + c * step, north - r * step, mid, cuts);
+      if (mid.u !== u || mid.v !== v) { ({ u, v } = mid); const [x, y] = unbend(u, v); value = yards.has(`${u}/${v}`) ? 0 : all[(r0(north - y) + more) * wide + r0(x - west) + more] ?? 0; }
       out[r * n + c] = value;
     }
     return out;
     function r0(miles: number) { return Math.min(n + more - 1, Math.max(-more, Math.round(miles / step))); }
   }
   private spread(west: number, north: number, step: number, n: number): Float32Array {
-    const out = new Float32Array(n * n), fine = step < 0.15, lattice = Math.max(LATTICE, step * 16), side = (n - 1) * step;
+    const out = new Float32Array(n * n), fine = step < FINE, lattice = Math.max(LATTICE, step * 16), side = (n - 1) * step;
     for (let r = 0; r < n; r++) for (let c = 0; c < n;) { // along each stretch between two points of the lattice
       const y = north - r * step, x = west + c * step, to = (Math.floor(x / lattice) + 1) * lattice, a = this.level(x, y, lattice), b = this.level(to, y, lattice);
       for (; c < n && west + c * step < to; c++) { const level = a + ((b - a) * (west + c * step - x)) / (to - x); out[r * n + c] = fine ? 0.9 * ease((level - 3) / 1.3) : share(level); }
@@ -175,11 +184,11 @@ export class Tilth {
       for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) { const d = Math.hypot(west + c * step - x, north - r * step - y); if (d < far) put(r * n + c, d); }
     };
     if (fine) for (const s of this.steadsIn(west - 2, north - side - 2, west + side + 2, north + 2)) round(s.x, s.y, s.r * GONE, (i, d) => { out[i] = Math.max(out[i], falls(d / s.r)); });
-    if (fine) for (const s of this.steadsIn(west - 1, north - side - 1, west + side + 1, north + 1)) round(s.x, s.y, s.built, (i) => { out[i] = 0; });
     const near = this.world.patches.filter((p) => { const far = Math.max(p.reach * GONE, p.r * 1.2) + 0.1; return p.x > west - far && p.x < west + side + far && p.y < north + far && p.y > north - side - far; });
     // Seen coarsely, a village's few fields cover only a part of the ground between two points.
     for (const p of near) round(p.x, p.y, p.reach * GONE, (i, d) => { out[i] = Math.max(out[i], falls(d / p.reach) * Math.min(1, (1.4 * p.reach) / step)); });
     for (const p of near) for (const c of p.clear) if (fine || c.r > step * 2) { const hem = Math.max(0.012, c.r * 0.08); round(p.x + c.x, p.y + c.y, c.r + hem, (i, d) => { out[i] *= ease((d - c.r) / hem); }); }
+    if (step < 0.02) for (const s of this.steadsIn(west - 1, north - side - 1, west + side + 1, north + 1)) round(s.x, s.y, s.built, (i) => { out[i] = 0; });
     return out;
   }
 }

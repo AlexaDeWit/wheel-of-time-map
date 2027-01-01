@@ -197,9 +197,10 @@ const parcels = typed((p: V2, tilled: F) => {
 function farm(s: Surface, w: Weave, c: V3, much: F) {
   const here = clamp(w.mid(s.tilled!(float(0), float(0))), 0, 1).toVar();
   If(here.greaterThan(0.01), () => {
-    const p = w.at.add(farmland.bent(farmland.uWhole, w.at)).toVar() as V2, level = clamp(log2(max(s.viewMiles, 0.01).div(20)).div(2), -2, 3).toVar(), k = floor(level).toVar(), t = smoothstep(0.35, 1, level.sub(k)).toVar(), out = vec4(0).toVar();
+    // Fields go by the map's own miles, as what stands in them does. The quilt runs on across the map's seam.
+    const p = w.at.add(farmland.bent(farmland.uWhole, w.at)).toVar() as V2, high = w.at.add(farmland.bent(w.whole, w.at)).toVar() as V2, level = clamp(log2(max(s.viewMiles, 0.01).div(20)).div(2), -2, 3).toVar(), k = floor(level).toVar(), t = smoothstep(0.35, 1, level.sub(k)).toVar(), out = vec4(0).toVar();
     const lay = (f: V4, part: F) => { out.addAssign(vec4(f.rgb.mul(f.a), f.a).mul(part)); };
-    const at = (k: F, part: F) => { lay(select(k.lessThan(-0.5), parcels(p, here), quilt(farmland.uWhole, p, k, here)) as unknown as V4, part); };
+    const at = (k: F, part: F) => { lay(select(k.lessThan(-0.5), parcels(p, here), quilt(w.whole, high, k, here)) as unknown as V4, part); };
     If(k.lessThan(-1.5), () => {
       // What holds a little way into the field holds for all of it: see Tilth.raster().
       const f = farmland.plotAt(fract(p) as V2, farmland.seedOf(mod(farmland.uWhole.add(floor(p)), 1024) as V2), farmland.FIELD), to = vec2(0.5).sub(f.inside).mul(f.size).toVar();

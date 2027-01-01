@@ -19,6 +19,7 @@ import { Channels } from './channels';
 import { ReliefMap } from './relief';
 import { terrainMaterial, type TerrainUniforms } from './material';
 import { sample } from './keep';
+import { isFarmed } from './prepare';
 import { drawnFt } from './surface';
 import { TileTree, type Node, type View } from './tree';
 import { Workshop } from './workshop';
@@ -69,7 +70,7 @@ const service: Terrain = {
     const size = tileSize(n.id.z), step = size / 256, d = n.data!;
     const c = Math.round((tree.wrappedX - n.id.tx * size) / step) + 1, r = Math.round(((n.id.ty + 1) * size - p[1]) / step) + 1;
     const i = r * N + c;
-    const tilled = d.tilled ? sample(d.tilled, i) / 255 : 0, trees = sample(d.trees, i) / 255;
+    const wood = sample(d.trees, i), much = d.tilled ? sample(d.tilled, i) : 0, trees = wood / 255, tilled = isFarmed(wood, much) ? much / 255 : 0;
     return { biome: sample(d.biome, i), trees: isWorked(tree.wrappedX, p[1], tilled) ? 0 : trees, tilled, shore: ((sample(d.shore, i) - 128) / 16) * step };
   },
   onRefine(cb) { watchers.add(cb); return () => { watchers.delete(cb); }; },

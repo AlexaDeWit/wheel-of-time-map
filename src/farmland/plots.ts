@@ -78,11 +78,11 @@ export const stray = (seed: number): [number, number] => [(lot(seed, 1, 5) - 0.5
 
 /** Is the field at a place worked, where so much of the ground round there is? */
 export const isWorked = (x: number, y: number, tilled: number): boolean => tilled > 0.03 && (tilled > 0.97 || tilled > threshold(plotAt(x, y).plot));
-/** The middle of the field at a place, in the bent pattern. As plotAt, but quick enough for every sample of a tile. */
-export function middleAt(x: number, y: number, out: { u: number; v: number }) {
+/** The middle of the field, or of the parcel, at a place, in the bent pattern. As plotAt, but quick enough for every sample of a tile. */
+export function middleAt(x: number, y: number, out: { u: number; v: number }, cuts = FIELD) {
   const bx = x + wave(y), by = y + wave(x), i = Math.floor(bx), j = Math.floor(by), u = bx - i, v = by - j, seed = seedOf(i, j);
   let x0 = 0, y0 = 0, w = 1, h = 1, node = 1;
-  for (let k = 0; k < FIELD; k++) {
+  for (let k = 0; k < cuts; k++) {
     const at = 0.36 + 0.28 * lot(seed, node, 0);
     node *= 2;
     if (w >= h) { if (u < x0 + w * at) w *= at; else { x0 += w * at; w *= 1 - at; node++; } } else if (v < y0 + h * at) h *= at; else { y0 += h * at; h *= 1 - at; node++; }

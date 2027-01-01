@@ -222,8 +222,10 @@ export function toHalf(v: number): number {
 export const SLOPE_BEND = 0.25;
 export const packSlope = (s: number) => 128 + Math.round((127 * s) / (Math.abs(s) + SLOPE_BEND));
 
+/** Are there fields here, or only trees? Bytes both. */
+export const isFarmed = (trees: number, tilled: number) => tilled > 30 || tilled * 2 > trees;
 /** Trees and fields keep off each other, so they share a byte: 128 is neither, 255 all trees and 1 all fields. Where anybody farms, the trees in between are left to the vegetation. */
-export const packGrowth = (trees: number, tilled: number) => (tilled > 30 ? 128 - Math.round((tilled * 127) / 255) : 128 + Math.round((trees * 127) / 255));
+export const packGrowth = (trees: number, tilled: number) => (isFarmed(trees, tilled) ? 128 - Math.round((tilled * 127) / 255) : 128 + Math.round((trees * 127) / 255));
 
 let tilth: Tilth | null = null;
 /** Takes what there is to know about who farms where. Without it nothing is tilled. */
