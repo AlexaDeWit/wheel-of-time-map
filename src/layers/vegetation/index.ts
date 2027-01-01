@@ -99,7 +99,7 @@ let ctx: Ctx, stops: (() => void)[] = [], near = 1, limit = 1, asked = false, so
 interface Square { i: number; j: number; chunks: Map<number, Chunk>; /** Standing now. */ shown: Chunk[]; /** To grow, those that look largest first. */ wanted: Chunk[]; /** The last news it knows. */ heard: number }
 const squares = new Map<number, Square>(), WIDE = SPACING * CELLS * 2 ** TOP;
 /** Changes under the trees, as far as trees stand, and the widest chunk each one matters to. */
-interface News { n: number; round: number; x0: number; y0: number; x1: number; y1: number; wide: number }
+interface News { n: number; x0: number; y0: number; x1: number; y1: number; wide: number }
 let news: News[] = [], told = 0;
 /** Squares left in this round, how many a round has, and the seconds it takes. */
 let todo: Square[] = [], round = 0, count = 0, pads: Pad[] = [], materials: Material[] = [];
@@ -144,6 +144,7 @@ function room(): number {
   return pool.take();
 }
 function drop(c: Chunk) { if (c.slot >= 0) pool.give(c.slot); c.slot = -1; c.square.chunks.delete(c.key); }
+function forget() { for (const s of squares.values()) { hide(s); for (const c of s.chunks.values()) drop(c); } squares.clear(); news = []; }
 function hide(s: Square) { for (const c of s.shown) if (c.slot >= 0) pool.rows[c.slot * 4 + 3] = 0; s.shown = []; s.wanted = []; }
 
 function grow(c: Chunk) {
@@ -189,7 +190,6 @@ function weigh() {
 function begin() {
   const [px, py] = ctx.flight.pos, ci = Math.floor(px / WIDE), cj = Math.floor(py / WIDE), n = Math.ceil(uCut.value / WIDE), keep = Math.ceil(FARTHEST / WIDE) + 1;
   round++;
-  news = news.filter((e) => e.round >= round - 2); // every square has heard the older ones
   for (const [key, s] of squares) {
     const off = Math.max(Math.abs(s.i - ci), Math.abs(s.j - cj));
     if (off > keep) { hide(s); for (const c of s.chunks.values()) drop(c); squares.delete(key); } else if (off > n) todo.push(s);
@@ -200,6 +200,8 @@ function begin() {
     if (!s) squares.set(key, (s = { i, j, chunks: new Map(), shown: [], wanted: [], heard: told }));
     todo.push(s);
   }
+  const old = Math.min(...[...squares.values()].map((s) => s.heard));
+  news = news.filter((e) => e.n > old); // what every square has heard can go
   count = todo.length;
 }
 
@@ -261,7 +263,7 @@ const vegetation: Layer = {
     const tell = (x0: number, y0: number, x1: number, y1: number, wide: number) => {
       const x = ctx.flight.pos[0] + wrapNear((x0 + x1) / 2 - ctx.flight.pos[0]), half = (x1 - x0) / 2, [px, py] = ctx.flight.pos, far = FARTHEST + 1 + 2 * WIDE; // as far as begin() keeps squares
       if (Math.abs(x - px) > half + far || y0 > py + far || y1 < py - far) return;
-      news.push({ n: ++told, round, x0: x - half, x1: x + half, y0, y1, wide });
+      news.push({ n: ++told, x0: x - half, x1: x + half, y0, y1, wide });
     };
     stops = [onFootprint((_, was, now) => {
       for (const f of was ? [was, now] : [now]) { const r = f.fields * Math.max(1, (reach(TOP) / 6) ** 0.6); tell(f.pos[0] - r, f.pos[1] - r, f.pos[0] + r, f.pos[1] + r, Infinity); }
@@ -284,6 +286,7 @@ const vegetation: Layer = {
       for (let n = Math.ceil(count * Math.min(1, f.dt / ROUND)); n > 0 && todo.length; n--) look(todo.pop()!);
       for (let c = next(); c; c = performance.now() < until ? next() : undefined) grow(c);
     } else if (todo.length || some) { for (const s of squares.values()) hide(s); todo = []; }
+    else if (news.length > 500) forget(); // a long flight above the trees: what stood below has changed anyway
     // Chunks run east and south from the flight's own spot, which the space knows exactly.
     const [px, py] = ctx.flight.pos, { rows } = pool;
     space.toScene([px, py], 0, at);
