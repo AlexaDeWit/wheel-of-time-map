@@ -20,6 +20,7 @@ export function plan(files, since = 'origin/main') {
   const run = [];
   if (any(/^world\//, /^tools\/.*\.(py|json|txt)$/, /^src\/contracts\.ts$/)) run.push('python3 tools/check/run.py');
   else if (any(/^research\//)) run.push(RESEARCH);
+  if (files.some((f) => /^tools\/branches\/.*\.sh$/.test(f)) && !any()) run.push('bash tools/branches/prune.test.sh');
   const code = (f) => /^(src\/|public\/|[^/]+\.html$|tools\/.*\.(m?js|ts)$)/.test(f) || BUILT_IN.test(f);
   if (files.some(code) || any(/^world\//, /^research\//, /^tools\/.*\.json$/)) {
     run.push('npm run typecheck', 'npm run testworld');

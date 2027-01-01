@@ -1,0 +1,32 @@
+# GitHub deletes a branch when its pull request merges. Every Monday this sweeps up what that misses.
+# tools/branches/prune.sh holds the rules, and names every branch it leaves for a person to decide on.
+name: branch cleanup
+on:
+  schedule:
+    - cron: '17 5 * * 1'
+  workflow_dispatch:
+    inputs:
+      list_only:
+        description: Say what would be deleted, and delete nothing
+        type: boolean
+        default: false
+permissions: {}
+concurrency:
+  group: branch-cleanup
+  cancel-in-progress: false
+jobs:
+  prune:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # delete branches
+      pull-requests: read # find each branch's pull requests
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with: { persist-credentials: false }
+      - run: bash tools/branches/prune.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          DELETE_FINISHED_BRANCHES: ${{ !inputs.list_only }}

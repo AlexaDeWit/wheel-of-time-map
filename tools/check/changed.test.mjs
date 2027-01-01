@@ -22,6 +22,7 @@ it('tests the whole world for its data and tools', () => {
 it('runs every test when the way things are built or checked changes', () => {
   for (const f of ['package-lock.json', '.github/workflows/check.yml', 'tools/testworld/build.mjs', 'vite.config.ts']) expect(runs(f), f).toMatch(/run\.py;.*npx vitest run;.*flight/);
 });
+it('tests the branch cleanup by itself', () => expect(plan(['tools/branches/prune.sh'])).toMatchObject({ run: ['bash tools/branches/prune.test.sh'], node: false }));
 it('flies for world data that is built into the app', () => {
   const inside = readdirSync('src', { recursive: true, encoding: 'utf8' }).filter((f) => /(?<!\.test)\.ts$/.test(f))
     .flatMap((f) => [...readFileSync(`src/${f}`, 'utf8').matchAll(/from '(?:\.\.\/)+(world\/[^']+\.json)'/g)].map((m) => m[1]));
