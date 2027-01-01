@@ -12,11 +12,12 @@ export class RiverSurface {
     this.columns = Math.round(lap / 2);
     const cell = (this.cell = lap / this.columns);
     for (const c of rivers) for (const { from, to, minX, minY, maxX, maxY } of c.pieces()) {
+      const piece = { c, from, to }; // one for all its cells, as there are tens of thousands
       const wide = Math.max(c.place(from).halfWidth, c.place(to).halfWidth);
       for (let i = Math.floor((minX - wide) / cell); i <= Math.floor((maxX + wide) / cell); i++) {
         for (let j = Math.floor((minY - wide) / cell); j <= Math.floor((maxY + wide) / cell); j++) {
           const key = this.key(i, j), list = this.cells.get(key);
-          if (list) list.push({ c, from, to }); else this.cells.set(key, [{ c, from, to }]);
+          if (list) list.push(piece); else this.cells.set(key, [piece]);
         }
       }
     }

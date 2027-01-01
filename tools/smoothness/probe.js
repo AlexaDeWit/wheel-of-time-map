@@ -2,7 +2,7 @@
 // so that this machine's software renderer doesn't hide what the script costs.
 (() => {
   const now = performance.now.bind(performance);
-  const work = { drawCalls: 0, triangles: 0, bufferKB: 0, textureKB: 0, shaders: 0, buffers: 0, fetches: 0 };
+  const work = { drawCalls: 0, triangles: 0, bufferKB: 0, textureKB: 0, shaders: 0, /* of those, while the page waits */ stalls: 0, buffers: 0, fetches: 0 };
   const probe = { frames: [], on: false, step: null, work };
   window.__probe = probe;
   const wrap = (type, name, fn) => { const was = type.prototype[name]; type.prototype[name] = function (...a) { return fn.call(this, was, a); }; };
@@ -20,6 +20,7 @@
   for (const name of ['createRenderPipeline', 'createRenderPipelineAsync']) {
     wrap(GPUDevice, name, function (was, a) {
       work.shaders++;
+      if (name === 'createRenderPipeline') work.stalls++;
       const made = was.apply(this, a), keep = (p) => { if ((a[0].primitive?.topology ?? 'triangle-list') === 'triangle-list') lists.add(p); return p; };
       return made instanceof Promise ? made.then(keep) : keep(made);
     });

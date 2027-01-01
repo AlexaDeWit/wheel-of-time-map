@@ -12,7 +12,8 @@ describe('the smoothness report', () => {
     for (const o of [{ between: 29 }, { ms: 29, between: 12.7 }]) { const frames = calm(); frames[100] = frame(o); expect(summarise({ frames, long: [] }, 200).lateFrames).toBe(1); }
   });
   it.each([
-    [{ ms: 60, shaders: 2 }, '2 shaders made'],
+    [{ ms: 60, shaders: 2, stalls: 1 }, '2 shaders made'],
+    [{ ms: 60, shaders: 1, stalls: 0 }, '1 shader made in the background'],
     [{ ms: 40, textureKB: 900 }, '900 KB of textures uploaded'],
     [{ ms: 40, bufferKB: 5000 }, '5000 KB of geometry uploaded'],
     [{ ms: 30, heapMB: 20, heapEndMB: 20 }, 'memory clean-up of 30 MB'],
@@ -25,6 +26,7 @@ describe('the smoothness report', () => {
     const run = (o, machineMs = 10) => ({ machineMs, flights: { a: { ...summarise({ frames: calm(), long: [] }, 200), ...o } } });
     expect(compare(run({}), run({}))).toEqual([]);
     expect(compare(run({}), run({ most: { drawCalls: 90, triangles: 9000, uploadKB: 20 } }))).toEqual(['a: most draw calls 40 -> 90']);
+    expect(compare(run({ shaders: 2 }), run({ shaders: 2, stalls: 2 }))).toEqual(['a: of them not in the background 0 -> 2']);
     const slow = { ms: { p50: 8, p95: 8, p99: 12, worst: 12 } };
     expect(compare(run({}), run(slow))).toHaveLength(1);
     expect(compare(run({}), run(slow, 30))).toEqual([]);
