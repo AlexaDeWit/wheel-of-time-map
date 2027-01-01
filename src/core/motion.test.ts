@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { Clock, forget, wake } from './motion';
 
 describe('the clock', () => {
@@ -17,6 +17,7 @@ describe('the clock', () => {
     const after = run([...Array(40).fill(1 / 60), 5, ...Array(60).fill(1 / 60)]);
     expect(after[40]).toBe(0.1);
     expect(Math.min(...after)).toBeGreaterThan(0);
+    for (const s of after.slice(41)) expect(s).toBeCloseTo(1 / 60, 3); // no lurch afterwards
     expect(after.at(-1)).toBeCloseTo(1 / 60, 2);
   });
 });
@@ -27,6 +28,13 @@ describe('work between frames', () => {
     wake(() => ++a < 5);
     wake(() => ++b < 2);
     await expect.poll(() => [a, b]).toEqual([5, 2]);
+  });
+  it('does not starve when every frame leaves only a moment', async () => {
+    let n = 0;
+    vi.stubGlobal('requestIdleCallback', (f: (d: unknown) => void) => setTimeout(() => f({ didTimeout: false, timeRemaining: () => 1 }), 2));
+    wake(() => ++n < 2);
+    await expect.poll(() => n).toBe(2);
+    vi.unstubAllGlobals();
   });
   it('can be called off', async () => {
     let n = 0;

@@ -128,7 +128,11 @@ export class Ribbons {
 
   private *rebuild(eye: ReturnType<typeof eyeOf>): Generator<void, void> {
     this.wait = 0.3;
-    for (const box of this.stale.splice(0)) { for (const c of this.courses) c.forget(...box); yield; }
+    while (this.stale.length) { // one at a time: what is left stays listed if this draft is given up
+      const box = this.stale.shift()!;
+      for (const c of this.courses) c.forget(...box);
+      yield;
+    }
     const { quality, world } = this.ctx, limit = POINTS[quality.tier], lap = world.meta.xMax - world.meta.xMin;
     const far = (this.ctx.camera as Ctx['camera'] & { far: number }).far;
     if (this.capacity !== limit) this.allocate(limit);

@@ -206,7 +206,7 @@ const landmarks: Layer = {
     }
     if (job || next()) wake(workOn);
     // Pictures taken by the checks wait for what is missing.
-    const missing = all.some((s) => !s.models[s.want]);
+    const missing = job !== null || all.some((s) => !s.models[s.want]?.ready);
     if (missing !== counted) { warmth.waiting += missing ? 1 : -1; counted = missing; }
   },
   restyle: renew,
