@@ -90,17 +90,6 @@ Strain is the miss divided by how loosely the statement was read. Above 2 the so
 
 ## Loosest places
 
-- stedding-shamendar: 605 miles
-- stedding-leitiang: 604 miles
-- stedding-wenchen: 604 miles
-- stedding-mintai: 604 miles
-- stedding-tsochan: 604 miles
-- stedding-sherandu: 603 miles
-- abandoned-stedding-arafel: 603 miles
-- stedding-taishin: 603 miles
-- stedding-chandar: 602 miles
-- abandoned-stedding-arad-doman: 600 miles
-- stedding-shangtai-waygate: 600 miles
 - asinbayar: 0 miles
 - qirat: 0 miles
 - noren-mshar: 0 miles
@@ -130,3 +119,14 @@ Strain is the miss divided by how loosely the statement was read. Above 2 the so
 - sharan-trade-town-4: 0 miles
 - shara-pass: 0 miles
 - seandar: 0 miles
+- illian-city: 0 miles
+- weesin: 0 miles
+- venir-mountains: 0 miles
+- alkindar: 0 miles
+- cindaking: 0 miles
+- alcruna: 0 miles
+- katar-waygate: 0 miles
+- stone-of-tear: 0 miles
+- sharan-trade-town-6: 0 miles
+- tremalking: 0 miles
+- nor-chasen: 0 miles

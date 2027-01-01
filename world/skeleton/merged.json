@@ -16373,7 +16373,7 @@
     {
      "to": "runnien-crossing",
      "how": "direction",
-     "dir": "SW",
+     "dir": "NE",
      "stated": false,
      "confidence": "high",
      "src": [
