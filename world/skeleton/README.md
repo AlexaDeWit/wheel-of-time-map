@@ -19,6 +19,7 @@ python3 tools/solve/solve.py --pin world/skeleton/places.solved.json --free baer
 | `research/*.json` | facts and their sources |
 | `tools/merge/corrections.json`, `aliases.json` | clashes between research files, each with a reason |
 | `tools/solve/speeds.json` | how many miles a day of travel is |
+| `tools/solve/banks.json` | which bank of its river a town stands on, and where the books say so. The checks hold both this skeleton and the baked world to it |
 | `tools/solve/shapes.json` | stand-ins for seas and for countries with no outline |
 | `tools/solve/design.py` | hand-drawn coasts, ranges, rivers, ground cover, hand moves with reasons, and invented details (`FILLS`) |
 

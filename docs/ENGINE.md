@@ -128,6 +128,7 @@ They are written in TSL, three.js's shader language in TypeScript. There is no G
 - `shade.water()` gets `s.shore` in **miles**, not samples: 0 at the shore, negative outwards. On a river it is the distance in from the nearer bank.
 - `flow` is 0 on seas and lakes. On a river it is 1 plus the miles downstream from the source, so `(flow, s.shore)` are coordinates that follow the current.
 - Roads call `shade.terrain()` with `s.baseColor` set to `roads.color` and biome `Beach`. `roads.dash` is in CSS pixels.
+- Rivers and roads keep one course from every height, to within about two pixels. A town only stays on its bank if it keeps its size on the ground too.
 - A road stops at a river. Water under 900 ft across gets a plain stone bridge in the `stone` material, unless a landmark stands there. Wider water gets none.
 
 ## Style packs
@@ -160,8 +161,8 @@ Write `build` as a generator (`*build`) and `yield` in its loops, every half mil
 
 - `culture` on a place picks a kit in `src/layers/settlements/kits.ts`. An unknown one falls back to the region's kit, then to `generic`. What the books say about one town goes in `own` in the same file.
 - A town is laid out from the ground it stands on: roads that reach it become gates, and rivers and sea stay clear. One recorded in the water is drawn on the nearer bank.
-- A town covers the same ground from every height. From afar a few of its houses are drawn for many, each wider round its own middle but no taller.
-- A town is split into districts of about 1,000 ft. Far off, a few swollen shapes stand for many houses. Nearer, each terrace is there at its own size. Within about half a mile, less in the busiest views, `close.ts` takes over with row houses, yards, gardens and thin paving.
+- A town covers the same ground from every height. From afar plain blocks stand for its houses (`settlements/blocks.ts`): each covers the ground of the houses it stands for and no more, and is up before they sink into it.
+- A town is split into districts of about 1,000 ft. Far off, plain blocks stand for its houses. Nearer, each terrace is there at its own size. Within about half a mile, less in the busiest views, `close.ts` takes over with row houses, yards, gardens and thin paving.
 - **Nothing in a town may switch on or off where people can see it.** Every part grows on the graphics card by its own distance (`standing()` in `pool.ts`), worked out anew each frame. The page only says, every 0.15 s, what share of a district to show (`look()` in `index.ts`), and that share must be at least what the card will show. A detail in `close.ts` needs `seen`, its size in feet: it begins at a few pixels and is whole at twice that. Anything that replaces a far part needs `far`, the height, base and colour it starts out with, and must match the far part exactly. A test compares the two. Over budget, `uSeen` shrinks slowly, so details come in later and never by district.
 - Check a town from 9 ft up, from the air, and while flying forward.
 - `standingSpot()` in `settlements/footprint.ts` gives an open place to stand in the nearest street, and the way to look.
