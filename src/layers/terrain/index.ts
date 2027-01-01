@@ -14,6 +14,7 @@ import { fetchTile, tileSize, tileSource, TILE_STRIDE } from '../../core/tiles';
 import { Channels } from './channels';
 import { ReliefMap } from './relief';
 import { terrainMaterial, type TerrainUniforms } from './material';
+import { sample } from './keep';
 import { drawnFt } from './surface';
 import { TileTree, type Node, type View } from './tree';
 import { Workshop } from './workshop';
@@ -61,7 +62,7 @@ const service: Terrain = {
     const size = tileSize(n.id.z), step = size / 256, d = n.data!;
     const c = Math.round((tree.wrappedX - n.id.tx * size) / step) + 1, r = Math.round(((n.id.ty + 1) * size - p[1]) / step) + 1;
     const i = r * N + c;
-    return { biome: d.biome[i], trees: d.trees[i] / 255, shore: ((d.shore[i] - 128) / 16) * step };
+    return { biome: sample(d.biome, i), trees: sample(d.trees, i) / 255, shore: ((sample(d.shore, i) - 128) / 16) * step };
   },
   onRefine(cb) { watchers.add(cb); return () => { watchers.delete(cb); }; },
 };
