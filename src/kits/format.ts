@@ -201,6 +201,9 @@ export interface CultureKit {
   /** `forest` if not given. */
   land?: Land;
   parts: Forms; houses: readonly House[]; buildings: readonly Building[];
+  /** Its buildings only show in the gallery how its parts go together. They stand for no one place, so they have no record
+   *  in research/structures. */
+  samples?: true;
 }
 
 /** Puts a finished building on its spot in a town: feet from the town's centre. */
