@@ -11,7 +11,7 @@ const ALL = /^(package(-lock)?\.json|tsconfig.*\.json|vite\.config\.ts|\.github\
 /** The building kits stand only in the gallery so far. changed.test.mjs fails once the map uses them. */
 const GALLERY = /^(src\/(kits|gallery)\/|gallery\.html$)/;
 /** World data built into the app itself. changed.test.mjs fails if one is missing here. */
-export const BUILT_IN = /^world\/(cities|country|skeleton\/globe)\.json$/;
+export const BUILT_IN = /^world\/(cities|country|trees|skeleton\/globe)\.json$/;
 
 /** The commands to run for these files, and what they need installed. */
 export function plan(files, since = 'origin/main') {

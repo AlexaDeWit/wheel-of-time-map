@@ -249,8 +249,11 @@ function look(square: Square) {
   square.shown = visit(TOP, square.i, square.j) ?? [];
   if (wanted.length > 1) wanted.sort(sooner);
 }
-/** Ground without trees comes first, and then what looks largest. */
-const sooner = (a: Chunk, b: Chunk) => Number(a.slot >= 0) - Number(b.slot >= 0) || (a.away + 0.2) / a.size - (b.away + 0.2) / b.size;
+/** How long a chunk can wait: what looks largest comes first. Trees that stand on ground which has changed since may wait
+ *  three times as long as ground with none, but no longer, or after a jump those near by would hang in the air until the last
+ *  far one has grown. */
+const wait = (c: Chunk) => ((c.away + 0.2) / c.size) * (c.slot < 0 ? 1 : 3);
+const sooner = (a: Chunk, b: Chunk) => wait(a) - wait(b);
 function next(): Chunk | undefined {
   let best: Square | undefined;
   for (const s of squares.values()) if (s.wanted.length && (!best || sooner(s.wanted[0], best.wanted[0]) < 0)) best = s;
