@@ -262,8 +262,8 @@ class Field:
         self._raise_lakes()
 
     def _raise_lakes(self):
-        """A lake that no river runs through rises with the country round it, but stays below the slopes that lead down
-        to the rivers and other lakes near it."""
+        """A lake that no river runs through rises with the country round it, but stays well below the slopes that lead down
+        to the rivers and other lakes near it, at half their height, so that there is land between."""
         rings = {i: (wrap_x(r[:, 0]), r[:, 1]) for i, r in self.lake_rings.items()}
         want = {}
         for i, _, level in self.lakes:
@@ -274,8 +274,8 @@ class Field:
                 near = [q for _, track in self.rivers if (q := track.query(x, y)) is not None]
                 level = float(np.percentile(h + self._lift(near, broad, bulk, self.shore_miles(x, y, 1.0)), 10)) - 10
                 for _, d, cols, *_ in near:
-                    level = min(level, float((cols[:, 0] + 22 * np.maximum(d - cols[:, 1] * 0.6, 0) ** 1.25).min()))
-                want[i] = max(want[i], level)
+                    level = min(level, float((cols[:, 0] + 11 * np.maximum(d - cols[:, 1] * 0.6, 0) ** 1.25).min()))
+                want[i] = level
         done = []
         for lake in sorted(self.lakes, key=lambda lake: (want[lake[0]], lake[0])):  # from the lowest up
             x, y = rings[lake[0]]
@@ -283,8 +283,9 @@ class Field:
             for _, shape, lower in done:
                 gap = float(-shape.signed(x, y).max())
                 if gap < shape.reach:
-                    level = min(level, lower + 25 * max(gap, 0) ** 1.15)
-            lake[2] = max(lake[2], level)
+                    level = min(level, lower + 12 * max(gap, 0) ** 1.15)
+            if lake[0] in self.still:
+                lake[2] = max(level, 4.0)
             done.append(lake)
 
     def _run_river(self, f, line, origin):

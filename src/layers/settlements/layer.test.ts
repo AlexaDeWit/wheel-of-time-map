@@ -25,7 +25,7 @@ function cardPicks({ things: all, rows }: Picked, camera: PerspectiveCamera): Sh
   for (let b = 0; b * ROW < rows.length; b++) if (rows[b * ROW + 3]) for (let i = b * BLOCK; i < (b + 1) * BLOCK; i++) {
     const r = rows.subarray(b * ROW, (b + 1) * ROW), d = things.subarray(i * PART, (i + 1) * PART), use = Math.floor(d[AT.use]), seed = d[AT.use] - use, laid = use === 7;
     const e = d.subarray(AT.ground), dry = laid || e[0] > -5;
-    const root = (h: number) => new Vector3(r[0] + d[AT.x], h * 2 - camera.position.y, r[1] + d[AT.z]), feet = root(e[laid ? 1 : 0]).length() / FT;
+    const root = (h: number) => new Vector3(r[0] + d[AT.x], h - camera.position.y, r[1] + d[AT.z]), feet = root(e[laid ? 1 : 0]).length() / FT;
     const grown = (big: number, s: number) => { const from = big * uSeen.value * (1 - s * 0.2); return ease((from - feet) / (from / 2)); }, within = (share: number) => (share > 0 ? ease((share * (1 + EASE) - d[AT.order]) / (share * EASE)) : 0);
     const spot = Math.sin(d[AT.x] * 12.98 + d[AT.z] * 78.23) * 4375.5, big = Math.abs(d[AT.seen]), shows = big ? grown(big, spot - Math.floor(spot)) * r[7] : 1, own = grown(SEEN, seed) * r[7];
     const span = feet / uBlocks.value.x, wide = feet / uBlocks.value.y, sunk = (v: number) => ease((v - RISEN - seed * 0.1) / (0.9 - RISEN)), risen = (v: number) => ease((v - RISEN + 0.2 - seed * 0.1) / 0.1);
@@ -42,7 +42,7 @@ function cardPicks({ things: all, rows }: Picked, camera: PerspectiveCamera): Sh
 async function start(places: Place[], tier: 'low' | 'high' = 'low', lines: Line[] = []) {
   const scene = new Scene(), camera = new PerspectiveCamera(55, 0.45, 0.001, 5000), material = () => new MeshBasicMaterial(), flight = { altitudeMiles: 0, pos: [0, 0] as XY };
   const refine: ((x0: number, y0: number, x1: number, y1: number) => void)[] = [], space = {
-    exaggeration: 2, toScene: (p: XY, ft: number, out = new Vector3()) => out.set(p[0], (ft / MILE) * 2, -p[1]),
+    exaggeration: 1, toScene: (p: XY, ft: number, out = new Vector3()) => out.set(p[0], ft / MILE, -p[1]),
   };
   const ctx = {
     scene, camera, space, flight, quality: { tier }, renderer: {
@@ -58,7 +58,7 @@ async function start(places: Place[], tier: 'low' | 'high' = 'low', lines: Line[
   await settlements.init(ctx);
   const look = (pos: XY, feet: number, heading = 0, pitch = -0.1) => {
     flight.pos = pos; flight.altitudeMiles = feet / MILE;
-    camera.position.set(pos[0], (100 / MILE) * 2 + feet / MILE, -pos[1]);
+    camera.position.set(pos[0], 100 / MILE + feet / MILE, -pos[1]);
     camera.rotation.set(pitch, -heading, 0, 'YXZ');
     camera.updateMatrixWorld(); camera.updateProjectionMatrix();
   };
