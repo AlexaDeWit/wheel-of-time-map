@@ -1,9 +1,10 @@
 """Runs the unit tests of every world tool: tools/*/test_*.py, with unittest.
 
-`npm run check:tools` calls this. The Bake piece owns this folder and adds the world checks here.
+Then bakes the real world at its coarsest levels and checks it with world.py. `npm run check:tools` calls this.
 """
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 TOOLS = Path(__file__).resolve().parent.parent
@@ -16,6 +17,12 @@ def main() -> int:
         # One process each, so two tools may use the same module names.
         if subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", str(folder), "-t", str(folder)]).returncode:
             failed.append(folder.name)
+    if (TOOLS.parent / "world/skeleton/geometry.json").exists():
+        print("world", flush=True)
+        with tempfile.TemporaryDirectory() as out:
+            bake = [sys.executable, str(TOOLS / "bake/bake.py"), "--world", str(TOOLS.parent / "world"), "--out", out, "--max-zoom", "1"]
+            if subprocess.run(bake).returncode:  # it checks what it made
+                failed.append("world")
     if failed:
         print("Failed: " + ", ".join(failed))
     return 1 if failed else 0
