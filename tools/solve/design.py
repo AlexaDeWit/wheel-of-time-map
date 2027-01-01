@@ -418,3 +418,22 @@ CULTURE = {  # region -> building kit
 CULTURE_OF = {"mayene": "mayener", "shadar-logoth": "aridhol", "tremalking": "seafolk", "qaim": "seafolk", "cindaking": "seafolk", "far-madding": "generic", "manetheren-city": "generic", "londaren-cor": "generic"}
 LANDMARK = {"white-tower": "white-tower", "tar-valon": "tar-valon", "dragonmount": "dragonmount", "stone-of-tear": "stone-of-tear", "whitebridge": "white-bridge", "shayol-ghul": "shayol-ghul",
             "tower-of-ghenjei": "tower-of-ghenjei"}
+
+# ---- Invented details, by place: what, why, and the real-world work it is modelled on, or None for a plain guess ----
+FILLS = {
+    "emonds-field": [
+        ("Each cottage stands at the front of its own hedged or walled plot, with a shed and a kitchen garden behind it.",
+         "The books give short rows of thatched frame houses but not their plots. This is how English villages were laid out.",
+         {"work": "Introductions to Heritage Assets: Medieval Settlements", "author": "Historic England", "note": "house plots in medieval villages",
+          "url": "https://historicengland.org.uk/images-books/publications/iha-medieval-settlements/heag210-medieval-settlements"}),
+        ("Master Thane's mill has a weir, a pond and a race that turns its wheel.",
+         "The books put the mill on the Winespring Water. Mills on small streams needed stored water.",
+         {"work": "Introductions to Heritage Assets: Mills", "author": "Historic England", "note": "water supply of mills",
+          "url": "https://historicengland.org.uk/images-books/publications/iha-mills/heag212-mills"}),
+        ("Some willows below the Green are lopped above head height.",
+         "The books line the stream with willows. Lopping them high kept new shoots away from cattle and gave rods for fences and baskets.",
+         {"work": "Pollards", "author": "Wikipedia contributors", "note": "why willows were pollarded", "url": "https://www.wikiwand.com/en/articles/Pollards"}),
+        ("Where each house and the smithy stand, and every distance in the village.",
+         "The books place only the Green, the spring, the bridges, the roads, the inn and the mill.", None),
+    ],
+}
