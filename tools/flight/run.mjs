@@ -128,8 +128,9 @@ async function fly({ name, tier, budget, ...screen }) {
       const colours = new Set(new Uint32Array(small.getImageData(0, 0, 32, 32).data.buffer)).size;
       return { ...stats, colours, stuck, drawn };
     }, [calm, most]);
-    // A machine that drew hardly any frames in that time is slow, and the map may be fine.
-    if (stats.stuck && stats.drawn < 600) console.log(`${name} ${label}: ${stats.stuck} things not ready after 120 s and only ${stats.drawn} frames, so its picture may be unfinished`);
+    // The real world is heavy for a machine that draws in software: with hardly a frame drawn in that time, the map may
+    // be fine. The small test world has no such excuse, so check.yml stops anything that never gets ready.
+    if (stats.stuck && stats.drawn < 600 && (args.published || args.url)) console.log(`${name} ${label}: ${stats.stuck} things not ready after 120 s and only ${stats.drawn} frames, so its picture may be unfinished`);
     else if (stats.stuck) problems.push(`${label}: ${stats.stuck} things still not ready after 120 s`);
     if (stats.colours < 8) problems.push(`${label}: the picture is blank`);
     for (const [k, max] of Object.entries(budget ?? {})) if (stats[k] > max) problems.push(`${label}: ${stats[k]} ${k}, budget ${max}`);
