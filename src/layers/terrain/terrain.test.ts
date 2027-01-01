@@ -102,6 +102,43 @@ describe('tile choice', () => {
     expect(tree.finest([24 - 3 * 21_900, -18])).toBe(tree.finest([24, -18]));
     expect(tree.wrappedX).toBeCloseTo(24);
   });
+  it('finds the same tile wherever it looked before, also while tiles come and go', () => {
+    const tree = new TileTree(meta, 10), view = viewAt(24, -18, 1);
+    settle(tree, view);
+    const plain = (x: number, y: number) => { // from the root down, remembering nothing
+      let n = tree.roots.find(({ id, size }) => id.tx === Math.floor(x / size) && id.ty === Math.floor(y / size)) ?? null;
+      if (n?.state !== 'ready') return null;
+      for (let at: Node = n; ;) {
+        const s: number = at.size / 2, k: Node | null = at.kids[(Math.floor(x / s) & 1) + (Math.floor(y / s) & 1) * 2];
+        if (k?.state !== 'ready') return at;
+        at = k;
+      }
+    };
+    const look = () => {
+      for (let i = 0; i < 400; i++) { // some on tile edges, some far away
+        const far = 4000 / 4 ** (i % 7), x = 24 + Math.sin(i * 7.1) * far, y = -18 + Math.cos(i * 3.3) * far;
+        for (const [a, b] of [[x, y], [Math.round(x / 8) * 8, Math.round(y / 8) * 8]]) expect(tree.finest([a, b])).toBe(plain(a, b));
+      }
+    };
+    look();
+    view.space = viewAt(-4000, -4000, 1).space;
+    settle(tree, view);
+    look();
+    for (let old = tree.oldest(view.frame, false), i = 0; old; old = tree.oldest(view.frame, false)) {
+      tree.finest([(old.id.tx + 0.5) * old.size, (old.id.ty + 0.5) * old.size]); // the last answer is the one let go
+      tree.drop(old);
+      if (i++ % 20 === 0) look();
+    }
+    look();
+  });
+  it('keeps a tile when one it replaced is dropped late', () => {
+    const tree = new TileTree(meta, 10), view = viewAt(24, -18, 1);
+    settle(tree, view);
+    const now = tree.finest([24, -18])!, q = tree.quarterOf(now), late: Node = { ...now, kids: [null, null, null, null] };
+    tree.drop(late);
+    expect(now.parent!.kids[q]).toBe(now);
+    expect(tree.finest([24, -18])).toBe(now);
+  });
   it('grows deeper than usual only beside a deeper baked tile', () => {
     const tree = new TileTree(meta, 4), view = viewAt(24, -18, 1);
     settle(tree, view);
