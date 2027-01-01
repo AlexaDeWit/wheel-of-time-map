@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { beforeAll, describe, expect, it } from 'vitest';
-import type { Line, Place, World, XY } from '../../contracts';
+import type { Line, Place, Region, World, XY } from '../../contracts';
 import type { Pose } from '../../flight/rig';
 import { inRing } from '../ui/feature';
 import { mayRead, NOVELS } from '../ui/reading';
@@ -14,7 +14,7 @@ const rings = Object.values(read<{ rings: Record<string, XY[][]> }>('coasts').ri
 const rivers = read<{ features: { id: string; kind: string; path?: number[][]; points?: number[][] }[] }>('geometry').features.filter((f) => f.kind === 'river');
 const line = (id: string, type: Line['type'], points: readonly (readonly number[])[]): Line => ({ id, name: id, type, importance: 1, confidence: 'high', points: points.map((p) => [p[0], p[1], 0, 0]) });
 const world = {
-  meta, regions: [], places: read<Place[]>('places'),
+  meta, regions: read<Region[]>('regions'), places: read<Place[]>('places'),
   lines: [...read<Line[]>('lines'), ...rings.map((r, i) => line(`coast-${i}`, 'coast', r)), ...rivers.map((r) => line(r.id, 'river', (r.path ?? r.points)!))],
 } as unknown as World;
 const ways = new Ways(world.lines, lap);
@@ -84,10 +84,10 @@ describe('roads', () => {
     expect(perrin.length).toBeGreaterThan(mat.length);
   });
   it('finds a region, and crosses no ground in a dream', () => {
-    const some = world.regions.find((r) => !world.places.some((p) => p.id === r.id) && !world.lines.some((l) => l.id === r.id))!;
-    const src = [{ book: 'AMoL', ch: 1 }], stops = [{ at: 'caemlyn' }, { near: [some.id], by: 'dream' as const }].map((s) => ({ ...s, what: '', basis: 'book' as const, src }));
-    const { stops: [, wood] } = roadOf({ book: 'AMoL', title: '', spoils: 'AMoL', journeys: [{ id: 'x', name: 'x', book: 'AMoL', order: 1, who: ['Perrin'], stops }] }, 'Perrin', LAST, world, ways);
-    expect(wood).toMatchObject({ title: `In or near ${some.name}`, sure: false, way: null, pos: some.labelAt });
+    const wood = world.regions.find((r) => r.id === 'braem-wood')!;
+    const src = [{ book: 'AMoL', ch: 1 }], stops = [{ at: 'caemlyn' }, { near: [wood.id], by: 'dream' as const }].map((s) => ({ ...s, what: '', basis: 'book' as const, src }));
+    const { stops: [, there] } = roadOf({ book: 'AMoL', title: '', spoils: 'AMoL', journeys: [{ id: 'x', name: 'x', book: 'AMoL', order: 1, who: ['Perrin'], stops }] }, 'Perrin', LAST, world, ways);
+    expect(there).toMatchObject({ title: 'In or near Braem Wood', sure: false, way: null, pos: wood.labelAt });
   });
   it('keeps ships at sea', () => {
     const all = books.flatMap((b) => travellers(b).filter(({ name }) => b.journeys.some((j) => peopleIn(j.who).includes(name) && j.stops.some((s) => s.by === 'ship')))
