@@ -467,7 +467,7 @@ RELIEF = {
     "arafel-plains": (160, "told: grassy plains"),
     # Told as rolling
     "dumai-plain": (150, "told: four days north-west of Cairhien the forested hills sink to rolling plains, with long ridges and low hills that hide more than they seem to (LoC 54, 55)"),
-    "tairen-grass": (220, "told: east of Tear's farms a rolling, hilly grassland as far as the eye can see (TSR 18)"),
+    "tairen-grass": (380, "told: east of Tear's farms a rolling, hilly grassland as far as the eye can see (TSR 18)"),
     "jehannah-road-plain": (220, "told: a rolling plain with few trees on high ground north of the Jehannah Road (ToM 2, 4)"),
     "tar-valon-lands": (240, "told: a rolling plain of slow swells with low hills and hidden valleys, relatively flat beside Dragonmount"),
     "caralain-grass": (240, "told: a great plain of rolling grass, with hills and ridges in it"),
