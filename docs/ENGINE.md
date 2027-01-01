@@ -42,7 +42,7 @@ Layers start at the same time, so `ctx.terrain.elevFt()` can return 0 or a coars
 `src/layers/terrain` draws all of it in one call, from tiles held in two texture arrays.
 
 - Tiles sharpen near the camera and fade back into their parents' shape far off, so distant ground is drawn coarser than `elevFt()` reports. Anything draped over it needs a lift that grows with distance.
-- Where no finer tile is baked, the layer grows one from its parent: smoothed, plus relief that suits the biome. `elevFt()` and `cover()` include it, so they match the ground on screen near the camera and not the recorded elevation of a place or line. Lakes, cities and beaches get no added relief.
+- Where no finer tile is baked, the layer grows one from its parent: smoothed, plus relief that suits the biome and gullies that run down its slopes. `elevFt()` and `cover()` include it, so they match the ground on screen near the camera and not the recorded elevation of a place or line. Lakes, cities and beaches get no added relief.
 - Baked detail fades out over the last 40 samples beside a missing neighbour, so uneven depth leaves no step. Keep what matters in a spot further in than that.
 
 ## Phone budget

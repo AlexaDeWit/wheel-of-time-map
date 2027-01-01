@@ -9,6 +9,7 @@ import { NEIGHBOURS, type Prepared } from './prepare';
 
 export type State = 'empty' | 'fetching' | 'fetched' | 'preparing' | 'prepared' | 'ready' | 'failed';
 export interface Node {
+  tree: TileTree;
   id: TileId; key: string; parent: Node | null; kids: (Node | null)[];
   /** Has its own PNG. Others are grown from their parent. */
   baked: boolean;
@@ -64,7 +65,7 @@ export class TileTree {
       if (!offMap && !(tileKey(n) in this.meta.tiles)) open |= 1 << k;
     });
     return {
-      id, key, parent, kids: [null, null, null, null], baked, open, state: 'empty', png: null, prepared: null,
+      tree: this, id, key, parent, kids: [null, null, null, null], baked, open, state: 'empty', png: null, prepared: null,
       data: null, layer: -1, readyAt: 0, range: new Float32Array([0, 0, 0, 0, 0, 0, 0, 0]), baseFt: 0, land: 0,
       used: -1, wanted: -1, distance: 0, tries: 0, retryAt: 0,
     };

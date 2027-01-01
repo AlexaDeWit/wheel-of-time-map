@@ -89,7 +89,7 @@ def render(world, z, tx, ty):
     grain = 8 if z <= 4 else 1
     v = np.round(h / grain).astype(int) * grain
     deep = h < -1500  # nobody sees the deep sea bed clearly, and coarse steps halve the download
-    v[deep] = np.round(h[deep] / 256).astype(int) * 256
+    v[deep] = np.round(h[deep] / 64).astype(int) * 64
     # Rounding must not move land into the sea or the sea onto land.
     v = np.where(shore > 0, np.maximum(v, 1 if grain == 1 else 8), np.minimum(v, -1 if grain == 1 else -8)) + OFFSET
     v = np.clip(v, 0, 65535)

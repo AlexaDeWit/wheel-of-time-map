@@ -58,7 +58,7 @@ const shayolGhul: PlacedLandmark = {
         },
         cover: () => ({ a: Biome.Ice }),
       }),
-      bank(style, [...billowRing(16, 3.4, 17_000, 1.3, 2, 0.5), ...billowRing(22, 5, 17_000, 1.5, 3), ...billowRing(28, 7, 17_000, 1.7, 4, -0.4)], 0.006),
+      bank(style, [...billowRing(24, 3.4, 17_000, 1.3, 2, 0.5), ...billowRing(34, 5, 17_000, 1.5, 3), ...billowRing(42, 7, 17_000, 1.7, 4, -0.4)], 0.006),
     );
     if (level < 2) {
       const kit = new Kit();
