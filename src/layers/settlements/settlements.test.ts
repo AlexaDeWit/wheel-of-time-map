@@ -127,7 +127,7 @@ describe("Emond's Field", () => {
     }
   });
   it('has three bridges at the Green and stands the inn beside the widest, south of the stream', () => {
-    const all = parts([-1.8, 1.8, 2.99]), bridges = all.filter((p) => p.shape === 'bridge' && p.x < 100).sort((a, b) => b.d - a.d);
+    const all = parts([-1.8, 1.8, 2.99]), bridges = all.filter((p) => /:(wagon|foot)-deck$/.test(p.shape)).sort((a, b) => b.d - a.d);
     expect(bridges).toHaveLength(3);
     const chimneys = all.filter((p) => p.up > 30 && p.shape.endsWith(':chimney') && Math.hypot(p.x - bridges[0].x, p.z - bridges[0].z) < 160);
     expect(chimneys).toHaveLength(12);
