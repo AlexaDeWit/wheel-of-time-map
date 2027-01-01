@@ -1,5 +1,5 @@
 // The smoothness check: flies fixed routes over dist/ and reports the worst frames and what caused them.
-//   npm run smoothness -- [--world test-world] [--flight city-low] [--save] [--dir dist]
+//   npm run smoothness -- [--world test-world] [--flight city-low] [--screen phone] [--save] [--dir dist]
 // See docs/SMOOTHNESS.md.
 import { execSync } from 'node:child_process';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -12,7 +12,7 @@ import { serve } from './serve.mjs';
 
 const here = fileURLToPath(new URL('.', import.meta.url)), HISTORY = join(here, 'history.jsonl');
 const { values: args } = parseArgs({ options: {
-  world: { type: 'string' }, flight: { type: 'string' }, dir: { type: 'string', default: 'dist' }, save: { type: 'boolean', default: false },
+  world: { type: 'string' }, flight: { type: 'string' }, screen: { type: 'string' }, dir: { type: 'string', default: 'dist' }, save: { type: 'boolean', default: false },
 } });
 const SCREENS = [
   // A phone's processor is taken as four times slower than this one.
@@ -20,7 +20,7 @@ const SCREENS = [
   { name: 'desktop', tier: 'high', slow: 1, viewport: { width: 1280, height: 720 } },
 ];
 
-if (args.save && args.flight) throw new Error('--save keeps whole runs only, so leave out --flight');
+if (args.save && (args.flight || args.screen)) throw new Error('--save keeps whole runs only, so leave out --flight and --screen');
 if (!existsSync(join(args.dir, 'index.html'))) throw new Error(`Nothing in ${args.dir}. Run npm run build first.`);
 args.world ??= existsSync(join(args.dir, 'world/world.json')) ? '' : 'test-world';
 const flights = JSON.parse(readFileSync(join(here, 'flights.json'), 'utf8')).filter((f) => !args.flight || f.id === args.flight);
@@ -82,7 +82,7 @@ async function fly(flight, { name, tier, slow, ...screen }) {
 }
 
 const run = { at: new Date().toISOString(), commit: execSync('git rev-parse --short HEAD').toString().trim(), world: args.world || 'world', machineMs: await machineMs(), flights: {} };
-for (const flight of flights) for (const screen of SCREENS) {
+for (const flight of flights) for (const screen of SCREENS.filter((s) => !args.screen || s.name === args.screen)) {
   const key = `${flight.id}/${screen.name}`, r = (run.flights[key] = await fly(flight, screen));
   console.log(`\n${key}: ${r.lateFrames} late of ${r.frames} frames, script ${r.ms.p50} ms median, ${r.ms.p99} ms at the 99th percentile`);
   console.log(`  most in a frame: ${r.most.drawCalls} draw calls, ${r.most.triangles} triangles, ${r.most.uploadKB} KB uploaded; ${r.shaders} shaders made in flight; ${r.heapDrops} memory clean-ups`);

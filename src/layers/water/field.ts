@@ -3,24 +3,24 @@ import { DataTexture, DataUtils, HalfFloatType, LinearFilter, RGFormat, Vector3 
 import { renderGroup, uniform } from 'three/tsl';
 import type { Space, Terrain, XY } from '../../contracts';
 
-/** Signed miles to the shore for a square grid of heights: positive on land. Capped at `cap`. */
-export function shoreDistance(ft: Float32Array, n: number, cell: number, cap: number): Float32Array {
+/** Signed miles to the shore for a square grid of heights: positive on land. Capped at `cap`. Pauses after each row. */
+export function* shoreDistance(ft: Float32Array, n: number, cell: number, cap: number): Generator<void, Float32Array> {
   // Each cell keeps the nearest shore point found so far, passed from neighbour to neighbour.
   const px = new Float32Array(n * n).fill(1e6), py = new Float32Array(n * n).fill(1e6), best = new Float32Array(n * n).fill(1e12);
   const offer = (i: number, x: number, y: number) => {
     const c = i % n, r = (i - c) / n, d = (x - c) ** 2 + (y - r) ** 2;
     if (d < best[i]) { best[i] = d; px[i] = x; py[i] = y; }
   };
-  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
-    const i = r * n + c;
-    for (const [dc, dr] of [[1, 0], [0, 1]]) {
-      if (c + dc >= n || r + dr >= n) continue;
-      const j = i + dc + dr * n;
-      if (ft[i] < 0 === ft[j] < 0) continue;
-      const t = ft[i] / (ft[i] - ft[j]);
-      offer(i, c + dc * t, r + dr * t);
-      offer(j, c + dc * t, r + dr * t);
-    }
+  const cross = (i: number, c: number, r: number, dc: number, dr: number) => {
+    const j = i + dc + dr * n;
+    if (c + dc >= n || r + dr >= n || ft[i] < 0 === ft[j] < 0) return;
+    const t = ft[i] / (ft[i] - ft[j]);
+    offer(i, c + dc * t, r + dr * t);
+    offer(j, c + dc * t, r + dr * t);
+  };
+  for (let r = 0; r < n; r++, yield) for (let c = 0; c < n; c++) {
+    cross(r * n + c, c, r, 1, 0);
+    cross(r * n + c, c, r, 0, 1);
   }
   for (const s of [1, -1]) for (let a = 0; a < n; a++) {
     const r = s > 0 ? a : n - 1 - a, up = r - s;
@@ -30,6 +30,7 @@ export function shoreDistance(ft: Float32Array, n: number, cell: number, cap: nu
     }
     for (let c = 1; c < n; c++) offer(r * n + c, px[r * n + c - 1], py[r * n + c - 1]);
     for (let c = n - 2; c >= 0; c--) offer(r * n + c, px[r * n + c + 1], py[r * n + c + 1]);
+    yield;
   }
   return best.map((d, i) => Math.min(cap, Math.sqrt(d) * cell) * (ft[i] < 0 ? -1 : 1));
 }
@@ -40,7 +41,8 @@ export class Field {
   /** Scene x and z of the centre, and half its side in miles. 0 until it is first filled. */
   readonly place = uniform(new Vector3()).setGroup(renderGroup);
   private shown: { pos: XY; half: number } | null = null;
-  private next: { pos: XY; half: number; row: number } | null = null;
+  /** The square that is being sampled. What is on screen stays until it is done. */
+  private next: { pos: XY; half: number; work: Generator<void, void> } | null = null;
   private readonly ft: Float32Array;
   private stale = false;
 
@@ -62,38 +64,37 @@ export class Field {
     });
   }
 
-  /** Samples up to `rows` rows. Returns the rows it used. */
-  update(space: Space, terrain: Terrain, eye: { pos: XY; height: number }, rows: number): number {
-    const n = this.n, half = 2 ** Math.round(Math.log2(Math.max(0.5, eye.height * this.spread)));
-    let used = 0;
+  /** Works on the next square until `until`, by performance.now(). */
+  update(space: Space, terrain: Terrain, eye: { pos: XY; height: number }, until: number) {
+    const half = 2 ** Math.round(Math.log2(Math.max(0.5, eye.height * this.spread)));
     if (!this.next) {
       const s = this.shown, at = s && space.toScene(s.pos), me = space.toScene(eye.pos);
       const off = !s || !at || s.half !== half || Math.max(Math.abs(at.x - me.x), Math.abs(at.z - me.z)) > half * 0.2;
       // Centre on a grid of whole cells, so the same spots are sampled again and the shore doesn't shimmer.
-      const grid = (2 * half) / (n - 1), snap = (v: number) => Math.round(v / grid) * grid;
-      if (off || this.stale) { this.next = { pos: [snap(eye.pos[0]), snap(eye.pos[1])], half, row: 0 }; this.stale = false; }
+      const grid = (2 * half) / (this.n - 1), snap = (v: number) => Math.round(v / grid) * grid, pos: XY = [snap(eye.pos[0]), snap(eye.pos[1])];
+      if (off || this.stale) { this.next = { pos, half, work: this.sample(terrain, pos, half) }; this.stale = false; }
     }
-    if (this.next) {
-      const t = this.next, cell = (2 * t.half) / (n - 1);
-      for (; used < rows && t.row < n; used++, t.row++) for (let c = 0; c < n; c++) {
-        this.ft[t.row * n + c] = terrain.elevFt([t.pos[0] - t.half + c * cell, t.pos[1] + t.half - t.row * cell]);
-      }
-      if (t.row === n) {
-        const shore = shoreDistance(this.ft, n, cell, t.half), out = this.texture.image.data as unknown as Uint16Array;
-        for (let i = 0; i < n * n; i++) {
-          out[i * 2] = DataUtils.toHalfFloat(Math.max(-60_000, Math.min(60_000, this.ft[i])));
-          out[i * 2 + 1] = DataUtils.toHalfFloat(shore[i]);
-        }
-        this.texture.needsUpdate = true;
-        this.shown = t;
-        this.next = null;
-      }
+    while (this.next && performance.now() < until) if (this.next.work.next().done) {
+      this.texture.needsUpdate = true;
+      this.shown = this.next;
+      this.next = null;
     }
     if (this.shown) {
       const at = space.toScene(this.shown.pos);
       this.place.value.set(at.x, at.z, this.shown.half);
     }
-    return used;
+  }
+  private *sample(terrain: Terrain, [x, y]: XY, half: number): Generator<void, void> {
+    const { n, ft } = this, cell = (2 * half) / (n - 1);
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+      ft[r * n + c] = terrain.elevFt([x - half + c * cell, y + half - r * cell]);
+      if (c % 16 === 15) yield;
+    }
+    const shore = yield* shoreDistance(ft, n, cell, half), out = this.texture.image.data as unknown as Uint16Array;
+    for (let i = 0; i < n * n; i++) {
+      out[i * 2] = DataUtils.toHalfFloat(Math.max(-60_000, Math.min(60_000, ft[i])));
+      out[i * 2 + 1] = DataUtils.toHalfFloat(shore[i]);
+    }
   }
   dispose() { this.texture.dispose(); }
 }

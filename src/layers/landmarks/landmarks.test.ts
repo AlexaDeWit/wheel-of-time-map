@@ -2,7 +2,7 @@ import { Mesh, type Object3D } from 'three/webgpu';
 import { describe, expect, it } from 'vitest';
 import type { Line } from '../../contracts';
 import { Instances } from '../../core/shader';
-import { groundData, type PlacedLandmark } from '../../landmarks/kit';
+import { buildNow, groundData, seatNow, type PlacedLandmark } from '../../landmarks/kit';
 import neutral from '../../styles/neutral';
 import { Footing, levelFor, modelToWorld, sizeFactor, standAt, worldToModel } from './place';
 
@@ -11,7 +11,7 @@ const flatLand = { levelFt: 500, at: () => 500 };
 function count(root: Object3D) {
   let calls = 0, triangles = 0, bad = 0;
   root.traverse((o) => {
-    groundData(o).reseat?.(flatLand);
+    seatNow(o, flatLand);
     if (!(o instanceof Mesh)) return;
     calls++;
     const { index, attributes: { position, normal } } = o.geometry;
@@ -24,18 +24,18 @@ function count(root: Object3D) {
 describe('landmark models', () => {
   it.each(Object.values(models).map((m) => [m.default.id, m.default] as const))('%s stays within its share', (_id, l) => {
     for (const [level, most] of [[0, 30_000], [1, 12_000], [2, 2_500]] as const) {
-      const { calls, triangles, bad } = count(l.build(level, neutral, false));
+      const { calls, triangles, bad } = count(buildNow(l, level, neutral, false));
       expect(bad).toBe(0);
       expect(calls).toBeLessThanOrEqual(6);
       expect(triangles).toBeLessThanOrEqual(most);
     }
-    expect(count(l.build(0, neutral, true)).triangles).toBeLessThanOrEqual(200_000);
+    expect(count(buildNow(l, 0, neutral, true)).triangles).toBeLessThanOrEqual(200_000);
   });
   it('gives Dragonmount a vent for the style to smoke from, at every level', () => {
     const l = models['../../landmarks/dragonmount/index.ts'].default;
     for (const level of [0, 1, 2] as const) {
-      const vent = l.build(level, neutral).getObjectByName('smoke-vent')!;
-      groundData(vent).reseat!(flatLand);
+      const vent = buildNow(l, level, neutral).getObjectByName('smoke-vent')!;
+      seatNow(vent, flatLand);
       expect(vent.scale.x).toBeGreaterThan(0);
       expect(groundData(vent).rideFt).toBeGreaterThan(15_000);
     }
@@ -94,7 +94,7 @@ describe('ground laid by a model', () => {
     expect(ground.at(101, 50)).toBeNull();
   });
   it.each(Object.entries(models))('answers in the middle of %s', (_path, { default: l }) => {
-    l.build(0, neutral).traverse((o) => {
+    buildNow(l, 0, neutral).traverse((o) => {
       const g = (o as Mesh).geometry;
       if (!g?.index) return;
       const h = new Footing(g.attributes.position.array, g.index.array).at(0, 0);

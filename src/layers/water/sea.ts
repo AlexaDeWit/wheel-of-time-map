@@ -7,6 +7,8 @@ import { eyeOf } from './course';
 import { Field } from './field';
 
 const RINGS = 12, SPOKES = 40, DEEP_FT = 3000;
+/** Time to spend on sounding the sea in a frame. */
+const SLICE_MS = 1;
 
 /** A disc of radius 1 whose rings double in size, so numbers stay exact near the camera. */
 function disc() {
@@ -25,6 +27,8 @@ export class Sea {
   private readonly mesh = new Mesh<BufferGeometry, NodeMaterial>(disc());
   private readonly fields: Field[];
   private readonly unwatch: () => void;
+  /** Which square goes first takes turns, so that a fast flight doesn't starve the wide one. */
+  private turn = false;
 
   constructor(private readonly ctx: Ctx) {
     const n = ctx.quality.tier === 'low' ? 80 : 128;
@@ -60,12 +64,12 @@ export class Sea {
   }
 
   update() {
-    const { camera, space, terrain, quality } = this.ctx, { far, position: p } = camera as Ctx['camera'] & { far: number };
+    const { camera, space, terrain } = this.ctx, { far, position: p } = camera as Ctx['camera'] & { far: number };
     this.mesh.position.set(p.x, 0, p.z);
     this.mesh.scale.setScalar(far * 1.5);
     const eye = eyeOf(space, p, terrain);
-    let rows = quality.tier === 'low' ? 8 : 12;
-    for (const f of this.fields) rows -= f.update(space, terrain, eye, rows);
+    const until = performance.now() + SLICE_MS;
+    for (const f of (this.turn = !this.turn) ? this.fields : [...this.fields].reverse()) f.update(space, terrain, eye, until);
   }
 
   dispose() {

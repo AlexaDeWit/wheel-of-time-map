@@ -7,7 +7,7 @@ import { laidOver, milesOutside, stretchesInside } from '../../core/pad';
 import { padsOf } from '../../core/pads';
 import { MovingSpace } from '../../core/space';
 import { sampleHeightFt, tileKey, tilePath, tileSize, type TileId } from '../../core/tiles';
-import { groundData, type PlacedLandmark } from '../../landmarks/kit';
+import { buildNow, groundData, seatNow } from '../../landmarks/kit';
 import whiteTower from '../../landmarks/white-tower';
 import neutral from '../../styles/neutral';
 import { Channels } from './channels';
@@ -89,9 +89,9 @@ describe('the ground under Tar Valon', () => {
   const pad = padsOf(world).get('white-tower')!, { terrainFt, elevFt } = load([0, 0], 0.5);
   const reseated = ([0, 1] as const).map((level) => {
     const out: Mesh[] = [];
-    (whiteTower as PlacedLandmark).build(level, neutral, false).traverse((o) => {
+    buildNow(whiteTower, level, neutral, false).traverse((o) => {
       if (!groundData(o).reseat) return;
-      groundData(o).reseat!({ levelFt: pad.floorFt, at: (x, z) => elevFt(x / 6000, -z / 6000) });
+      seatNow(o, { levelFt: pad.floorFt, at: (x, z) => elevFt(x / 6000, -z / 6000) });
       out.push(o as Mesh);
     });
     return out;
