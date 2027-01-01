@@ -76,6 +76,13 @@ MOVE = {
     "tremonsien": ([270, -219], "South of Kinslayer's Dagger, on the way to Cairhien. Two days' ride brings Rand there from the far side of the mountains.", 35),
     "cairhien-waygate": ([253, -299], "On Lord Barthanes's estate, a short evening's ride outside Cairhien. The side of the city is ours.", 10),
     "tear-portal-stones": ([124, -1511], "The stone that Rand uses lies among small round hills south of the old Ogier grove, less than an hour's ride from the edge of the city. Where the others in the country lie isn't told.", 5),
+    # Places that only the characters' journeys need.
+    "worlds-end-cliff-top": ([-1226, 532], "Somewhere along the sea cliffs of Saldaea. The book doesn't say where on them.", 150),
+    "blood-springs": ([377, 525.4], "On the Mora, some way above Merrilor. The army falls back along that river from Tarwin's Gap, so we take its river to be the Mora. The book doesn't say how far down it is.", 80),
+    "hawal-ford": ([154.5, 422.7], "On the Mora just below Polov Heights, close to where it meets the Erinin.", 2),
+    "kandor-ford": ([-71.1, 428], "On the border river where the hills of southern Kandor reach it.", 30),
+    "algarins-manor": ([540, -1390], "Just inside Tear, about a day's fast ride west of the Spine and a few days from Stedding Shangtai.", 60),
+    "kings-crossing": ([-835, -862], "In the north of Altara, a few miles from Andor and a hundred and fifty leagues west of Caemlyn.", 50),
     # Beyond the Waste and the ocean
     "sharan-trade-town-1": ([2197, 650], "The trade towns stand along the Cliffs of Dawn. Their spacing is a guess."), "sharan-trade-town-2": ([2107, 470], "The trade towns stand along the Cliffs of Dawn. Their spacing is a guess."),
     "sharan-trade-town-3": ([2057, 320], "The trade towns stand along the Cliffs of Dawn. Their spacing is a guess."), "sharan-trade-town-4": ([2016, 170], "The trade towns stand along the Cliffs of Dawn. Their spacing is a guess."),
@@ -308,7 +315,7 @@ REGIONS = {
     "tarabon": [[-1760, -700], [-1480, -695], [-1400, -720], [-1375, -850], [-1385, -1010], [-1385, -1140], [-1375, -1255], [-1440, -1335], [-1560, -1335], [-1730, -1345], [-1800, -1190], [-1900, -1040], [-1900, -970], [-1810, -890]],
     "amadicia": [[-1381, -1140], [-1380, -1080], [-1290, -1115], [-1160, -1195], [-1028, -1208], [-988, -1257.5], [-1000, -1290], [-1044, -1328], [-1046, -1370], [-1058, -1420], [-1100, -1455], [-1300, -1500], [-1440, -1470], [-1436, -1335], [-1371, -1255]],
     "ghealdan": [[-1295, -790], [-1150, -800], [-1040, -790], [-960, -870], [-925, -1000], [-972, -1120], [-981, -1257], [-986.5, -1257], [-1028, -1207], [-1160, -1190], [-1290, -1112], [-1315, -950]],
-    "altara": [[-925, -1000], [-840, -1010], [-725, -1005], [-690, -1085], [-677, -1180], [-640, -1265], [-690, -1370], [-770, -1430], [-770, -1650], [-900, -1705], [-1040, -1740], [-1130, -1700], [-1210, -1655], [-1180, -1540],
+    "altara": [[-925, -1000], [-878, -817], [-800, -842], [-800, -1008], [-725, -1005], [-690, -1085], [-677, -1180], [-640, -1265], [-690, -1370], [-770, -1430], [-770, -1650], [-900, -1705], [-1040, -1740], [-1130, -1700], [-1210, -1655], [-1180, -1540],
                [-1100, -1457], [-1059, -1421], [-1046, -1368], [-1043, -1327], [-998, -1290], [-986, -1258], [-980, -1256], [-972, -1120]],
     "murandy": [[-720, -990], [-748, -900], [-600, -880], [-360, -880], [-330, -980], [-400, -1150], [-560, -1290], [-590, -1298], [-635, -1265], [-677, -1178], [-690, -1085]],
     "illian": [[-640, -1270], [-590, -1300], [-560, -1292], [-400, -1155], [-340, -1250], [-335, -1810], [-440, -1855], [-515, -1780], [-565, -1600], [-590, -1425], [-690, -1380]],
@@ -345,7 +352,7 @@ CAPITAL = {  # a nation's name stands near the city it is ruled from, not in the
     "ghealdan": "jehannah", "illian": "illian-city", "kandor": "chachin", "murandy": "lugard",
     "saldaea": "maradon", "shienar": "fal-moran", "tarabon": "tanchico", "tear": "tear-city",
 }
-NAME_AT = {"tear": [240, -1540]}  # set by hand, clear of the long name of the Fingers of the Dragon beside the city
+NAME_AT = {"altara": ([-1065.1, -1576.9], 0), "tear": [240, -1540]}  # set by hand, clear of the long name of the Fingers of the Dragon beside the city
 LABEL_ONLY = {"islands-of-the-dead": [-6000, -1500], "westlands": [-450, -400], "seanchan": [-13500, -3300], "sea-folk-islands": [-2300, -900]}
 # Not on the map: later than the start of the series, or a name nobody can place.
 LEFT_OUT = {
