@@ -32,6 +32,7 @@ float wvCloth(vec2 c, out vec2 id) {
 /** Cloth laid on the ground, its threads anchored to the world. Threads double in size with distance. */
 struct WvCell {
   float size;    // miles across a thread
+  float ideal;   // the width they would have without steps
   float next;    // 0..1 on the way to threads twice as big
   float light;   // brightness
   float dye;     // random number of this thread
@@ -43,18 +44,21 @@ struct WvCell {
 };
 WvCell wvGround(vec2 world, float miles) {
   WvCell w;
-  float ld = log2(max(miles, 1e-3) * 0.0065), l0 = floor(ld);
+  w.ideal = max(miles, 1e-3) * 0.0065;
+  float ld = log2(w.ideal), l0 = floor(ld);
   w.size = exp2(l0); w.next = smoothstep(0.3, 1.0, ld - l0);
   vec2 far;
   float near = wvCloth(world / w.size, w.id);
-  w.light = mix(near, wvCloth(world / (w.size * 2.0), far), w.next);
+  float wide = wvCloth(world / (w.size * 2.0), far);
   vec2 id = mod(w.id, 512.0);
   w.dye = wvHash(id + 3.0); w.row = wvHash(vec2(id.y, 7.0));
   w.at = (w.id + 0.5) * w.size;
   vec2 dx = dFdx(world), dy = dFdy(world); // the pattern space jumps by 1024 where it wraps
   dx -= 1024.0 * floor(dx / 1024.0 + 0.5); dy -= 1024.0 * floor(dy / 1024.0 + 0.5);
-  float ok = 1.0 - smoothstep(0.45, 1.1, max(abs(dx.x) + abs(dy.x), abs(dx.y) + abs(dy.y)) / w.size);
-  w.light = mix(0.86, w.light * (0.93 + 0.14 * w.dye), ok);
+  float pixel = max(abs(dx.x) + abs(dy.x), abs(dx.y) + abs(dy.y)) / w.size; // threads to a pixel
+  float ok = 1.0 - smoothstep(0.45, 1.1, pixel), okWide = 1.0 - smoothstep(0.45, 1.1, pixel * 0.5);
+  // Each size of thread fades out by its own width, so the cloth at the end of one size is the start of the next.
+  w.light = mix(mix(0.86, near * (0.93 + 0.14 * w.dye), ok), mix(0.86, wide * (0.93 + 0.14 * wvHash(mod(far, 512.0) + 3.0)), okWide), w.next);
   float det = dx.x * dy.y - dx.y * dy.x;
   det = abs(det) < 1e-20 ? 1e-20 : det;
   w.inv0 = vec2(dy.y, -dy.x) / det; w.inv1 = vec2(-dx.y, dx.x) / det;
@@ -89,11 +93,28 @@ vec3 wvLit(vec3 c, float sun) {
 const B = (b: Biome) => `${b}`;
 
 export const terrain = /* glsl */ `
-/** Sheets of cloth laid over each other along the land's height. x: which sheet, y: 0..1 up it. */
-vec2 wvSheets(float elev, float miles, float swell, float sway) {
-  float tall = miles < 14.0 ? 1000.0 : miles < 45.0 ? 2000.0 : miles < 150.0 ? 4000.0 : 8000.0;
-  float f = elev / tall + sway * swell + 64.0;
+/** Sheets of cloth laid over each other along the land's height, 1,000 ft tall times a power of two. x: which, y: 0..1 up it. */
+vec2 wvSheets(float elev, float level, float swell, float sway) {
+  float f = elev / (1000.0 * exp2(level)) + sway * swell + 64.0;
   return vec2(floor(f), fract(f));
+}
+/** Farmland: a quilt that nests in one fixed grid, each level four times finer. A field has its own crop or takes its
+ *  parent's, so coming closer only divides fields and never moves them. level: of the fields, whose side is 4^level miles. */
+vec3 wvFields(vec2 p, float level, float thread, float ideal) {
+  float size = exp2(2.0 * level), side = size;
+  vec2 in1 = fract(p / size), edge = min(in1, 1.0 - in1) * size, seed = mod(floor(p / size), 512.0);
+  for (int i = 0; i < 6; i++) { // whose crop grows here
+    if (side > 100.0 || wvHash(seed + 31.0) > (side < 0.5 ? 0.25 : 0.5)) break;
+    side *= 4.0;
+    seed = mod(floor(p / side), 512.0);
+  }
+  float turn = wvHash(seed + 9.0), first = wvHash(seed + 5.0);
+  in1 = fract(p / side);
+  int a = first < 0.4 ? 0 : first < 0.75 ? 1 : first < 0.92 ? 3 : 2;
+  vec3 c = uWvQuilt[a]; // two crops in turn, in long strips one way or the other
+  if (mod(floor((turn > 0.5 ? in1.x : in1.y) * 4.0), 2.0) > 0.5) c = mix(c, uWvQuilt[a == 1 ? 3 : 1], 0.45);
+  float hedge = min(edge.x, edge.y) < 0.55 * thread ? 0.6 * (1.0 - smoothstep(0.035, 0.08, ideal / size)) : 0.0;
+  return mix(c, uWvDark[${B(Biome.Forest)}], hedge);
 }
 bool wvWooded(int b) { return b == ${B(Biome.Forest)} || b == ${B(Biome.Conifer)} || b == ${B(Biome.Jungle)}; }
 /** A wood: rows of overlapping crowns, eight threads wide. */
@@ -106,33 +127,34 @@ vec3 wvWood(vec3 light, vec3 dark, WvCell w, float sheet) {
   if (c.y > top - 0.4) return dark * 0.86;             // the shade of the row behind
   return c.y > top - 1.5 ? leaf * 1.22 : leaf;          // its lit rim
 }
-vec3 wvYarn(int b, WvCell w, float elev, vec3 base, float miles, float swell) {
-  if (b == ${B(Biome.Beach)}) return pow(max(base, 0.0), vec3(0.4545)); // sand; roads come this way too
+vec3 wvLayer(int b, WvCell w, float elev, float level, float swell) {
   vec3 light = uWvLight[b], dark = uWvDark[b];
   bool high = b == ${B(Biome.Rock)} || b == ${B(Biome.Hills)} || b == ${B(Biome.Snow)};
-  vec2 sheet = wvSheets(elev, miles, swell, high ? 0.5 : 2.6);
+  vec2 sheet = wvSheets(elev, level, swell, high ? 0.5 : 2.6);
   // The sheet above throws a shadow on the one below, as in the sky.
   float fall = 1.0 - 0.2 * smoothstep(0.80, 1.0, sheet.y);
   if (wvWooded(b)) return wvWood(light, dark, w, sheet.x) * fall;
-  if (b == ${B(Biome.Farmland)}) { // a quilt of fields, in bigger patches from higher up
-    float size = exp2(2.0 * max(-1.0, floor(log2(max(miles, 1.0) / 20.0) / 2.0 + 1.0)));
-    // Furlongs: blocks, each ploughed in long strips one way or the other.
-    vec2 f = w.at / size;
-    f += 0.35 * vec2(sin(f.y * 0.7854), sin(f.x * 0.7854)); // no hedge runs straight for long
-    f.x += 0.37 * mod(floor(f.y), 2.0);
-    vec2 block = floor(f), in1 = f - block, seed = mod(block, 512.0);
-    vec2 edge = min(in1, 1.0 - in1) * size; // miles in from the hedge
-    bool hedge = min(edge.x, edge.y) < 0.55 * w.size && w.size < size * 0.05;
-    float turn = wvHash(seed + 9.0), first = wvHash(seed + 5.0);
-    float strip = floor((turn > 0.5 ? in1.x : in1.y) * 4.0);
-    int a = first < 0.4 ? 0 : first < 0.75 ? 1 : first < 0.92 ? 3 : 2; // two crops a block, turn about
-    vec3 c = mod(strip, 2.0) < 0.5 ? uWvQuilt[a] : mix(uWvQuilt[a], uWvQuilt[a == 1 ? 3 : 1], 0.45);
-    return (hedge ? mix(c, uWvDark[${B(Biome.Forest)}], 0.6) : c) * fall;
-  }
+  if (b == ${B(Biome.Farmland)}) return vec3(fall);
   if (b == ${B(Biome.Rock)} && elev + 1500.0 * (swell - 0.5) > 9000.0) { light = uWvPlum[0]; dark = uWvPlum[1]; }
   if (b == ${B(Biome.Blight)} && mod(sheet.x, 3.0) < 0.5 && sheet.y < 0.09) return uWvEmber * 0.75; // a vein of rot-light between sheets
   float step3 = mod(sheet.x, 3.0); // three tones by turns, so sheets read apart without shouting
   return mix(light, dark, high ? mod(sheet.x, 2.0) : step3 < 0.5 ? 0.0 : step3 < 1.5 ? 0.9 : 0.45) * fall;
+}
+/** One ground's colour. Patterns that change size with distance fade from one size to the next, so no ring shows. */
+vec3 wvYarn(int b, WvCell w, float elev, vec3 base, float miles, float swell) {
+  if (b == ${B(Biome.Beach)}) return pow(max(base, 0.0), vec3(0.4545)); // sand; roads come this way too
+  float l = clamp(log2(max(miles, 1.0) / 14.0) / 1.7 + 1.0, 0.0, 3.0), k = floor(l), t = smoothstep(0.5, 1.0, l - k);
+  vec3 c = wvLayer(b, w, elev, k, swell);
+  if (t > 0.0) c = mix(c, wvLayer(b, w, elev, k + 1.0, swell), t);
+  if (b == ${B(Biome.Farmland)}) {
+    l = clamp(log2(max(miles, 0.01) / 20.0) / 2.0 + 1.0, -2.0, 3.0); k = floor(l); t = smoothstep(0.4, 1.0, l - k);
+    // No hedge runs straight for long. The waves repeat within 1,024 miles, as the pattern space does.
+    vec2 p = mod(w.at + 7.0 * sin(6.2831853 * fract(w.at.yx / 128.0)) + 0.9 * sin(6.2831853 * fract(w.at.yx / 16.0)), 1024.0); // small angles keep phones exact
+    vec3 quilt = wvFields(p, k, w.size, w.ideal);
+    if (t > 0.0) quilt = mix(quilt, wvFields(p, k + 1.0, w.size, w.ideal), t);
+    c *= quilt;
+  }
+  return c;
 }
 vec4 styleTerrain(Surface s) {
   WvCell w = wvGround(s.world, s.viewMiles);
