@@ -6,6 +6,7 @@ import { MovingSpace } from '../../core/space';
 import { decodeTile, parseTileKey, tileKey, tilePath, tileSize, TILE_STRIDE as N, type TileData, type TileId } from '../../core/tiles';
 import { pack, unpack } from './keep';
 import { growTile, prepare, toHalf, type Prepared } from './prepare';
+import type { Relief } from './relief';
 import { TileTree, type Node, type View } from './tree';
 
 const root = 'public/test-world/';
@@ -33,18 +34,21 @@ describe('grown tiles', () => {
     expectSameEdge(growTile({ z: 5, tx: -2, ty: 0 }, p), growTile({ z: 5, tx: -1, ty: 0 }, p), 1);
   });
   it('roll in low country, and stay flat where the books say so', () => {
-    /** Feet between the lowest and highest sample after two depths, on farmland that swells by `ft` every 24 miles. */
-    const range = (ft: number, told: number) => {
-      const relief = { x: -100, y: -100, cell: 1000, cols: 2, ft: new Float32Array(4).fill(told) };
+    /** Feet between the lowest and highest sample of 4 miles, once all sizes of hill have grown, on farmland that swells by `ft` every 24 miles. */
+    const range = (ft: number, told: number, towns?: Relief['towns']) => {
+      const relief = { x: -100, y: -100, cell: 1000, cols: 2, ft: new Float32Array(4).fill(told), towns };
       const flat = () => new Uint8Array(N * N), heightFt = Float32Array.from({ length: N * N }, (_, i) => 800 + (ft / 2) * Math.sin(((i % N) * 2 * Math.PI) / 12));
       let d: TileData = { heightFt, biome: flat().fill(Biome.Farmland), trees: flat(), shore: flat().fill(255), guess: flat() };
-      for (const z of [5, 6]) d = growTile({ z, tx: 0, ty: 0 }, d, false, relief);
+      for (const z of [5, 6, 7, 8, 9, 10]) d = growTile({ z, tx: 0, ty: 0 }, d, false, relief);
       const h = [...d.heightFt].sort((a, b) => a - b); // without the rarest tenth
       return h[Math.floor(h.length * 0.95)] - h[Math.floor(h.length * 0.05)];
     };
-    expect(range(30, 25)).toBeLessThan(60);
-    expect(range(0, 300)).toBeGreaterThan(80); // even where the bake has levelled it
-    expect(range(200, 400)).toBeGreaterThan(400);
+    const flat = range(30, 25), farms = range(0, 300), hills = range(300, 500), town = range(300, 500, [{ x: 2, y: 2, r: 4 }]);
+    expect(flat).toBeLessThan(40);
+    expect(farms).toBeGreaterThan(50); // even where the baked ground is level
+    expect(hills).toBeGreaterThan(200);
+    expect(hills).toBeLessThan(1.3 * 500);
+    expect(town).toBeLessThan(hills / 2);
   });
   it('keep a lake level', () => {
     const lakeHeights = (d: TileData) => new Set([...d.heightFt].filter((_, i) => d.biome[i] === Biome.Lake));

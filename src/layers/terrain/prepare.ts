@@ -120,11 +120,12 @@ const byte = (v: number) => Math.min(255, Math.max(0, Math.round(v)));
 
 /** Low country by the size of its hills, from 4 miles across down. Streams cut it into hills half a mile or so wide,
  *  so those stand out more than larger and smaller ones. `gain` is how much more. `slope` is how steep the ground of the
- *  parent usually is: hills are higher where it is steeper, and low round towns, which the bake has levelled. */
-const LOW = [[0.8, 0.0018], [1.3, 0.008], [2.2, 0.015], [3.4, 0.03], [3, 0.05], [1.6, 0.06]] as const;
+ *  parent usually is: hills are higher where it is steeper. */
+const LOW = [[0.8, 0.0018], [1.3, 0.005], [2.2, 0.008], [3.4, 0.014], [3, 0.022], [1.6, 0.027]] as const;
 const AS_STEEP = [1, 0.08] as const;
-/** Rise over run at a 4 mile scale of country with HILLY_FT from valley floor to crest. */
-const LOW_ROUGH = 0.02, HILLY_FT = 300;
+/** Rise over run at a 4 mile scale of country with HILLY_FT from valley floor to crest. Set so that the hills of every
+ *  depth together, within 5 miles, come to about the relief asked for. terrain.test.ts holds it there. */
+const LOW_ROUGH = 0.0065, HILLY_FT = 300;
 
 /** A tile twice as fine as its parent: the same shape, smoothed, with relief that suits the kind of ground. */
 export function growTile(id: TileId, from: Grown, plain = false, relief?: Relief): TileData {
