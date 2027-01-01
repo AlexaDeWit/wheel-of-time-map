@@ -88,7 +88,6 @@ Strain is the miss divided by how loosely the statement was read. Above 2 the so
 
 ## Loosest places
 
-- al-thor-farm: 600 miles
 - asinbayar: 0 miles
 - qirat: 0 miles
 - noren-mshar: 0 miles
@@ -128,3 +127,4 @@ Strain is the miss divided by how loosely the statement was read. Above 2 the so
 - stone-of-tear: 0 miles
 - sharan-trade-town-6: 0 miles
 - tremalking: 0 miles
+- nor-chasen: 0 miles
