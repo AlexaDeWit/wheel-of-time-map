@@ -6,6 +6,7 @@ import {
 } from 'three/webgpu';
 import { renderGroup, uniform } from 'three/tsl';
 import { FEET_PER_MILE, type Ctx, type Quality, type ServiceLayer, type StylePack, type Terrain, type XY } from '../../contracts';
+import { late } from '../../core/motion';
 import { laidOver, type Pad } from '../../core/pad';
 import { padsOf } from '../../core/pads';
 import { fetchTile, tileSize, tileSource, TILE_STRIDE } from '../../core/tiles';
@@ -286,6 +287,7 @@ const terrain: ServiceLayer<Terrain> = {
     frame++;
     look(dt);
     stream(time, dt);
+    late.ground = tree.missing;
     draw(time);
     // Too much for this device? Draw detail a little less far out, until it fits. This must not depend on what is
     // in view: everything round the camera stays loaded, so that turning it changes nothing on the ground.

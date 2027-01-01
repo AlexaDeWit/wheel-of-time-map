@@ -48,9 +48,14 @@ function startOver() {
   go();
 }
 
-startApp(root, startOver).then(
+// ?record measures how smoothly the map moves on this device. It has to listen in before the map starts.
+const asked = new URLSearchParams(location.search).get('record'), recorder = asked === null ? null : await import('./recorder');
+recorder?.install();
+
+startApp(root, startOver, { times: recorder !== null }).then(
   (map) => {
     window.__map = map;
+    if (recorder) { void recorder.start(map, asked === 'short'); return; }
     if (left?.spot && Date.now() - left.when < 3_600_000) map.flight.place(...left.spot);
   },
   (e) => {
