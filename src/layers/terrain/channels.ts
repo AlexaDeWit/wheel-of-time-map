@@ -28,14 +28,16 @@ const ease = (t: number) => { const c = Math.min(1, Math.max(0, t)); return c * 
 
 /** Every stretch of river and lake shore, to be looked up by tile. */
 export class Channels {
-  private readonly fine: number[] = [];
-  private readonly coarse: number[] = [];
+  /** Points along the water, four numbers each: x, y, half the width, the water's height. A segment runs from one to the
+   *  next, and goes by the number of its first. The finer set comes first. */
+  private readonly points: [Float64Array, Float64Array];
   private readonly cells = [new Map<string, number[]>(), new Map<string, number[]>()];
   private readonly lakes: { ring: XY[]; levelFt: number; box: [number, number, number, number] }[] = [];
   private readonly lap: number;
   private readonly columns: number;
 
   constructor(world: World) {
+    const all: [number[], number[]] = [[], []];
     this.lap = world.meta.xMax - world.meta.xMin;
     this.columns = Math.ceil(this.lap / CELL);
     for (const l of world.lines) if (l.type === 'river' && l.points.length > 1) {
@@ -43,8 +45,8 @@ export class Channels {
       for (const { from, to } of c.pieces()) {
         const n = Math.max(1, Math.ceil((to - from) / 0.25));
         const at = Array.from({ length: n + 1 }, (_, i) => c.place(from + ((to - from) * i) / n));
-        for (let i = 0; i < n; i++) this.add(0, at[i], at[i + 1]);
-        this.add(1, at[0], at[n]);
+        for (let i = 0; i < n; i++) this.add(all[0], 0, at[i], at[i + 1]);
+        this.add(all[1], 1, at[0], at[n]);
       }
     }
     for (const r of world.regions) if (r.type === 'lake') r.rings.forEach((ring, k) => {
@@ -53,13 +55,16 @@ export class Channels {
       const level = ring.map(([x, y]): XY => [x - Math.round((x - ring[0][0]) / this.lap) * this.lap, y]), xs = level.map((p) => p[0]), ys = level.map((p) => p[1]);
       this.lakes.push({ ring: level, levelFt: own, box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] });
       const at = ([x, y]: XY) => ({ x, y, halfWidth: 0, own });
-      ring.forEach((p, i) => { for (const set of [0, 1]) this.add(set, at(p), at(ring[(i + 1) % ring.length])); });
+      ring.forEach((p, i) => { for (const set of [0, 1]) this.add(all[set], set, at(p), at(ring[(i + 1) % ring.length])); });
     });
+    this.points = [new Float64Array(all[0]), new Float64Array(all[1])];
   }
 
-  private add(set: number, a: { x: number; y: number; halfWidth: number; own: number }, b: typeof a) {
-    const all = set ? this.coarse : this.fine, k = all.length / SEGMENT, bx = b.x - Math.round((b.x - a.x) / this.lap) * this.lap;
-    all.push(a.x, a.y, bx, b.y, a.halfWidth, b.halfWidth, a.own, b.own);
+  private add(all: number[], set: number, a: { x: number; y: number; halfWidth: number; own: number }, b: typeof a) {
+    const bx = b.x - Math.round((b.x - a.x) / this.lap) * this.lap, n = all.length, follows = n && all[n - 4] === a.x && all[n - 3] === a.y && all[n - 2] === a.halfWidth && all[n - 1] === a.own;
+    if (!follows) all.push(a.x, a.y, a.halfWidth, a.own);
+    const k = all.length / 4 - 1;
+    all.push(b.x, b.y, b.halfWidth, b.own);
     for (let i = Math.floor(Math.min(a.x, bx) / CELL); i <= Math.floor(Math.max(a.x, bx) / CELL); i++) {
       for (let j = Math.floor(Math.min(a.y, b.y) / CELL); j <= Math.floor(Math.max(a.y, b.y) / CELL); j++) {
         const key = this.key(i, j), list = this.cells[set].get(key);
@@ -73,7 +78,7 @@ export class Channels {
   /** The water that shapes a tile, its border included. Undefined where there are none. */
   near({ z, tx, ty }: TileId): Water | undefined {
     if (z < FROM_DEPTH) return undefined;
-    const set = z < SPARSE_DEPTH ? 1 : 0, all = set ? this.coarse : this.fine, s = tileSize(z), more = REACH + spareOf(z) + 1 + s / 64, found = new Set<number>();
+    const set = z < SPARSE_DEPTH ? 1 : 0, all = this.points[set], s = tileSize(z), more = REACH + spareOf(z) + 1 + s / 64, found = new Set<number>();
     const x0 = tx * s - more, x1 = (tx + 1) * s + more, y0 = ty * s - more, y1 = (ty + 1) * s + more, mid = (x0 + x1) / 2;
     // One cell more each way: the last column of a lap is narrower than the rest.
     for (let i = Math.floor(x0 / CELL) - 1; i <= Math.floor(x1 / CELL) + 1; i++) for (let j = Math.floor(y0 / CELL); j <= Math.floor(y1 / CELL); j++) {
@@ -81,8 +86,8 @@ export class Channels {
     }
     const out: number[] = [];
     for (const k of [...found].sort((a, b) => a - b)) {
-      const g = all.slice(k * SEGMENT, (k + 1) * SEGMENT), shift = Math.round((mid - g[0]) / this.lap) * this.lap;
-      g[0] += shift; g[2] += shift;
+      const [ax, ay, aWide, aFt, bx, by, bWide, bFt] = all.subarray(k * 4, k * 4 + 8), shift = Math.round((mid - ax) / this.lap) * this.lap;
+      const g = [ax + shift, ay, bx - Math.round((bx - ax) / this.lap) * this.lap + shift, by, aWide, bWide, aFt, bFt];
       const wide = Math.max(g[4], g[5]);
       if (Math.max(g[0], g[2]) + wide < x0 || Math.min(g[0], g[2]) - wide > x1 || Math.max(g[1], g[3]) + wide < y0 || Math.min(g[1], g[3]) - wide > y1) continue;
       out.push(...g);
