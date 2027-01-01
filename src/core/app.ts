@@ -1,8 +1,8 @@
-import { ColorManagement, PerspectiveCamera, Scene, Vector3, WebGPURenderer } from 'three/webgpu';
+import { ColorManagement, PerspectiveCamera, Scene, WebGPURenderer } from 'three/webgpu';
 import type { Ctx, Frame, Layer } from '../contracts';
 import flight, { type FlightService } from '../flight';
 import { createBus } from './bus';
-import { bent, Globe, globe, plainTable, useGlobe } from './globe';
+import { Globe, globe, plainTable, useGlobe } from './globe';
 import { standingFt } from './ground';
 import { layers, terrain } from './layers';
 import { loadWorld } from './loader';
@@ -13,18 +13,7 @@ import { pickers } from './picked';
 import { sceneUniforms, warmth } from './shader';
 import { MovingSpace } from './space';
 import { applyCss, loadStyle } from './styles';
-
-const at = new Vector3(), was = new Vector3();
-/** three.js knows where things stand on the map's flat sheet only. Near the camera that is mostly where they are on the globe
- *  as well. Where it isn't, it must not skip any. */
-function cullNear(scene: Scene, { position: eye }: PerspectiveCamera) {
-  scene.traverseVisible((o) => {
-    const culls: boolean = (o.userData.culls ??= o.frustumCulled), m = o.matrixWorld.elements;
-    if (!culls) return;
-    const moved = bent(at.set(m[12], m[13], m[14])).sub(was.set(m[12], m[13], m[14])).length();
-    o.frustumCulled = moved < 0.005 * was.distanceTo(eye);
-  });
-}
+import { skipUnseen } from './view';
 
 export interface Stats {
   frames: number; drawCalls: number; triangles: number;
@@ -159,7 +148,7 @@ export async function startApp(root: HTMLElement, onLost: () => void, { times = 
     ctx.style.update?.(f);
     for (const l of [...running]) if (l !== flight) update(l, f);
 
-    cullNear(scene, camera);
+    skipUnseen(scene, camera);
 
     renderer.info.reset();
     const drawing = performance.now();

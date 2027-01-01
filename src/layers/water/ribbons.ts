@@ -3,7 +3,7 @@
 import { BufferAttribute, BufferGeometry, Float32BufferAttribute, Mesh, Vector2, type NodeMaterial } from 'three/webgpu';
 import { Discard, abs, attribute, cameraProjectionMatrix, clamp, dot, float, max, min, mix, normalize, renderGroup, select, smoothstep, uniform, varying, vec3, vec4 } from 'three/tsl';
 import type { Ctx, Frame, Line, StylePack, XY } from '../../contracts';
-import { columnOf, modelAt, pull, sceneUniforms, sight, styledMaterial, toClip, toClipAlong, type F, type V3, type V4 } from '../../core/shader';
+import { columnOf, modelAt, pull, sceneUniforms, sight, styledMaterial, toClip, toClipAlong, warm, type F, type V3, type V4 } from '../../core/shader';
 import { stretchesInside } from '../../core/pad';
 import { padsOf } from '../../core/pads';
 import { Course, eyeOf, type Node } from './course';
@@ -106,6 +106,12 @@ export class Ribbons {
     this.faint = look.faint;
     this.reach = look.reach;
     this.last.x = Infinity;
+    if (this.capacity) this.heat();
+  }
+  /** Ahead of the first line in view: the map may open where there is none. */
+  private heat() {
+    const { material } = this.mesh;
+    void warm(this.mesh, this.ctx, () => !!this.mesh.parent && this.mesh.material === material);
   }
   private faint: number[] = [];
   private reach: number[] = [];
@@ -195,6 +201,7 @@ export class Ribbons {
     }
     g.setIndex(new BufferAttribute(new Uint32Array(points * 6), 1));
     this.mesh.geometry = g;
+    this.heat();
   }
 
   dispose() {

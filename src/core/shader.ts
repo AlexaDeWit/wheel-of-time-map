@@ -67,11 +67,15 @@ let warming = Promise.resolve(); // three.js can only do one at a time
 /** How many objects wait for their shaders. */
 export const warmth = { waiting: 0 };
 function prepare(object: Object3D, { renderer, camera, scene }: Pick<Ctx, 'renderer' | 'camera' | 'scene'>): Promise<void> {
-  const culled: Object3D[] = [], { visible } = object;
+  const culled: Object3D[] = [], unseen: Object3D[] = [], { visible } = object;
   object.visible = true;
-  object.traverse((o) => { if (o.frustumCulled) { culled.push(o); o.frustumCulled = false; } });
+  object.traverse((o) => {
+    if (o.frustumCulled) { culled.push(o); o.frustumCulled = false; }
+    if (!o.layers.isEnabled(0)) { unseen.push(o); o.layers.enable(0); } // see view.ts
+  });
   const made = renderer.compileAsync(object, camera, scene); // it lists the objects at once
   for (const o of culled) o.frustumCulled = true;
+  for (const o of unseen) o.layers.disable(0);
   object.visible = visible;
   return made;
 }
