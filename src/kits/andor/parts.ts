@@ -9,10 +9,12 @@ import { PANTILE, SLATES, hipped, pitched } from '../roofs';
 import { parts as south } from '../taraboner/parts';
 import { parts as west } from '../two-rivers/parts';
 import { emblems } from './emblems';
+import { moreEmblems } from './more-emblems';
+import { moreParts } from './more-parts';
 import { gateParts } from './gate-parts';
 
 const tile = pitched(PANTILE, [8, 18, 37]), slate = pitched(SLATES, [8, 18, 37]);
-const FROM_WEST = ['thatch', 'thatch-end', 'boards', 'footing', 'door', 'barn-door', 'window', 'window-small'] as const;
+const FROM_WEST = ['thatch', 'thatch-end', 'boards', 'footing', 'door', 'barn-door', 'window', 'window-small', 'terrace-bank', 'wild-river'] as const;
 /** What the palace has like the great houses of Tarabon: basins, lilies, balustrades, paving in two colours. */
 const FROM_SOUTH = ['basin', 'basin-broken', 'water', 'lilies', 'lily-flowers', 'balustrade', 'checks', 'flight', 'laundry', 'jar'] as const;
 
@@ -71,7 +73,7 @@ const ashlar = (w: number, rows: number): Form => ({
 });
 
 export const parts: Forms = {
-  ...Object.fromEntries(FROM_WEST.map((k) => [k, west[k]])), ...Object.fromEntries(FROM_SOUTH.filter((k) => k in south).map((k) => [k, south[k]])), ...emblems, ...gateParts, ...palaceParts, ...gardenParts,
+  ...Object.fromEntries(FROM_WEST.map((k) => [k, west[k]])), ...Object.fromEntries(FROM_SOUTH.filter((k) => k in south).map((k) => [k, south[k]])), ...emblems, ...moreEmblems, ...gateParts, ...moreParts, ...palaceParts, ...gardenParts,
   tiles: tile.bay, 'tiles-end': tile.end, slates: slate.bay, 'slates-end': slate.end,
   'tile-hip': hipped(PANTILE, [44, 16, 30]), 'slate-hip': hipped(SLATES, [44, 16, 30]),
   // Houses are higher here than in the Two Rivers, and a fallen stack can stand 23 high.

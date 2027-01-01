@@ -26,7 +26,8 @@ it('hands a file over byte for byte, and passes other addresses on', async () =>
   expect(await window.fetch('https://example.org/')).toBe('elsewhere');
 });
 it('lists only what is new', () => {
-  const notes = releaseNotes({ release: 4, areas: [{ improved: [{ release: 4, note: 'A bridge.' }, { release: 3, note: 'A road.' }] }], spots: [] });
+  const notes = releaseNotes({ release: 4, areas: [{ improved: [{ release: 4, note: 'A bridge.' }, { release: 3, note: 'A road.' }] }], spots: [], news: [{ release: 4, note: 'A sea.', at: [] }, { release: 2, note: 'A hill.', at: [] }] });
   expect(notes).toContain('- A bridge.');
-  expect(notes).not.toContain('A road.');
+  expect(notes).toContain('- A sea.');
+  expect(notes).not.toMatch(/A road|A hill/);
 });

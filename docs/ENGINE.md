@@ -151,8 +151,17 @@ A folder in `src/styles`. `npm test` checks it is complete. `DEFAULT_STYLE` is i
 - CSS properties every pack sets: `--ui-bg`, `--ui-text`, `--ui-muted`, `--ui-accent`, `--ui-border`, `--ui-font`, `--label-text`, `--label-halo`. `--label-font` comes from `labelFont`.
 - `shade` holds the pack's shader functions: see `Shade` in the contract. `post` is optional and costs a full-screen pass.
 - Outside the packs, `src/` has no colour values.
-- Optional extras. The sky layer looks for the first two. `uniforms.uWheelDir`, `uSkyRight` and `uSkyUp` hold `Vector3`s along which it stands the sky: towards the Wheel, and to the right and up from there. The Wheel is the sun: it stands where the pack's `sun.dir` has the light come from, over the Westlands' horizon, and the stars keep still with it (`src/layers/sky/heavens.ts`). Never tie it to a place on the ground. `shade.smoke()` draws a whole plume as one shape, from the puffs that `src/layers/sky/smoke.ts` hands it. `shade.cloud()` is one billow of a cloud bank, for any layer or landmark that draws clouds.
+- Optional extras. The sky layer looks for these uniforms and stands the sky along them: `uWheelDir`, `uSkyRight` and `uSkyUp` (`Vector3`, towards the Wheel, and to the right and up from there), `uMoonDir`, `uMoonRight`, `uMoonUp`, and `uMoonFace` (`Vector2`, see `heavens.ts`). See "The sky" below. `shade.smoke()` draws a whole plume as one shape, from the puffs that `src/layers/sky/smoke.ts` hands it. `shade.cloud()` is one billow of a cloud bank, for any layer or landmark that draws clouds.
 - Smoke rises from every visible `Object3D` named `smoke-vent`. Its world scale is the vent's true radius. Vents belong on landmarks that are ground.
+
+### The sky
+
+- The Wheel is the sun. It, the stars and the moon go round the globe by the clock alone (`src/layers/sky/heavens.ts`). **Never let the camera move them**, neither by flying nor by climbing, and never tie them to a place on the ground. Alexandra disliked both.
+- A day takes 24 minutes, and over the Westlands the night goes by quickest, so on the far side of the world nights are long. The map opens just after midnight over the Westlands, with the Wheel behind the world. The moon opens in the phase it really has that day.
+- `?hour=6.5` stops the sky at that hour over the Westlands, and `?moon=7` sets the days since new moon. Pictures to compare need both, and `tools/globe/look.mjs` has them as options.
+- Any place's hour comes from how high the Wheel stands over it. In Woven, `haze()` dyes everything by that, so whatever is drawn must go through it with its true `miles` and `dir`. Night must stay light enough to read the map by.
+- What shines at night sets `shine` in `shade.ts`: cities, coasts and everything in the `glow` role.
+- Relief is lit from the Wheel near the ground by day. From high up and at night it is lit from the north-west, as on a shaded map, because mountains lit from the south look like valleys to most people.
 
 ### Woven
 
@@ -179,7 +188,7 @@ Write `build` as a generator (`*build`) and `yield` in its loops, every half mil
 - A town is split into districts of about 1,000 ft. Far off, plain blocks stand for its houses. Nearer, each terrace is there at its own size. Within about a mile on a phone, less in the busiest views, `close.ts` takes over with row houses, yards, gardens and thin paving.
 - Towns are drawn up in a worker (`settlements/draft.ts`, asked through `desk.ts`), and only arrays of numbers come back (`stock.ts`). So `plan.ts`, `blocks.ts`, `close.ts`, `kits.ts` and what they import must stay free of three.js. The page works out what the plan has to know of the ground first (`survey()` in `site.ts`): roads and rivers as lines, water and farmland as a small grid. It then only sets the parts on the ground and colours them. Without a worker, as in the tests, the page does the same work in small steps. A town that is ready late comes up house by house.
 - **Nothing in a town may switch on or off where people can see it.** Every part grows on the graphics card by its own distance (`standing()` in `pool.ts`), worked out anew each frame. The page only says, every 0.15 s, what share of a district to show (`look()` in `index.ts`), and that share must be at least what the card will show. A detail in `close.ts` needs `seen`, its size in feet: it begins at a few pixels and is whole at twice that. Anything that replaces a far part needs `far`, the height, base and colour it starts out with, and must match the far part exactly. A test compares the two. Over budget, `uSeen` shrinks slowly, so details come in later and never by district.
-- Check a town from 9 ft up, from the air, and while flying forward.
+- Check a town from 5.5 ft up, where one stands, from the air, and while flying forward.
 - `standingSpot()` in `settlements/footprint.ts` gives an open place to stand in the nearest street, and the way to look.
 - Tar Valon's houses are in `settlements/tar-valon.ts`. They stand on the level of its landmark and use the landmark's ground plan.
 - A place can have a plan of its own, drawn by hand: see `emonds-field.ts` and `drawn` in `plan.ts`. It stays exactly on its position, and it draws its own water, so its river line should start where the plan ends.
