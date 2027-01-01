@@ -16,7 +16,7 @@ import { padsOf } from '../../core/pads';
 import { footprints, inSpots, onFootprint, sector } from '../settlements/footprint';
 import { coverAt } from '../settlements/site';
 import { roomOf } from '../../trees/clear';
-import { cornerOf, dyeTrees, geometry, grownTree, LUSH, shapeAt, shapesOf, wind } from '../../trees/grow';
+import { cornerOf, dyeTrees, geometry, grownTree, LUSH, shapeAt, shapesOf, wind, writhe } from '../../trees/grow';
 import { cutClump, sizeOf, SPECIES } from '../../trees/species';
 import { steddingWoods, stunted, woodsOf, type Woods } from '../../trees/woods';
 
@@ -90,14 +90,15 @@ function pick(t: Thing) {
   return select(seen, int(kind).mul(SHAPES).add(shape as any), int(-1)) as any;
 }
 const rooted = (pool: Picked): Placing => (p) => {
-  const t = pool.thing(), { root, big, stay, size, far } = standing(t), [, b] = t.own, c = cos(b.x), s = sin(b.x);
+  const t = pool.thing(), { root, big, stay, size, far, kind } = standing(t), [, b] = t.own, c = cos(b.x), s = sin(b.x);
   const axes: [V3, V3, V3] = [vec3(c.mul(size.x), 0, s.mul(size.x)), vec3(0, size.y, 0), vec3(s.negate().mul(size.x), 0, c.mul(size.x))];
   const { at, tint } = grownTree(p, far, uDetail.y, uDetail.x, b.w);
   // No tree grows taller with distance. The four crowns of a far one move apart until they cover the ground of four trees,
   // each still a tree wide. Farther off, where a crown is a few pixels, they spread over the ground of sixteen.
   const corner = cornerOf().toVar(), one = corner.sub(1), wide = select(corner.lessThan(0.5), 1, max(1, big.div(2))).toVar();
   const apart = vec3(select(mod(one, 2).lessThan(0.5), -1, 1), 0, select(one.lessThan(1.5), -1, 1)).mul(select(corner.lessThan(0.5), 0, big.sub(wide).div(2)));
-  const blown = wind(at, b.w, float(1).sub(smoothstep(uDetail.x, uDetail.y, far)));
+  const sick = select(kind.equal(SPECIES.indexOf('blighted')).or(kind.equal(SPECIES.indexOf('clawing'))), float(1).sub(smoothstep(uDetail.z.mul(0.5), uDetail.z.mul(0.8), far)), 0) as F;
+  const blown = wind(at, b.w, float(1).sub(smoothstep(uDetail.x, uDetail.y, far))).add(writhe(at, b.w, sick));
   return { fromEye: root.add(turned(axes, at.add(blown).mul(vec3(wide, 1, wide)).add(apart)).mul(stay)), axes, seed: b.w, tint: tint.mul(b.z), local: at };
 };
 

@@ -8,7 +8,7 @@ interface Mix { trees: Partial<Record<Species, number>> }
 const NEEDLES: ReadonlySet<Species> = new Set<Species>(['pine', 'fir']), WET: ReadonlySet<Species> = new Set<Species>(['cypress', 'willow']);
 const weights = ({ trees }: Mix) => SPECIES.map((s) => trees[s] ?? 0), DEFAULT = weights(woods.default);
 const only = (s: Species) => SPECIES.map((o) => +(o === s));
-const SCRUB = only('scrub'), BLIGHTED = only('blighted'), JUNGLE = SPECIES.map((s) => ({ jungle: 5, ash: 0.5, cypress: 0.5 } as Partial<Record<Species, number>>)[s] ?? 0), SWAMP = SPECIES.map((s) => ({ cypress: 3, willow: 1.5 } as Partial<Record<Species, number>>)[s] ?? 0);
+const SCRUB = only('scrub'), BLIGHTED = SPECIES.indexOf('blighted'), CLAWING = SPECIES.indexOf('clawing'), JUNGLE = SPECIES.map((s) => ({ jungle: 5, ash: 0.5, cypress: 0.5 } as Partial<Record<Species, number>>)[s] ?? 0), SWAMP = SPECIES.map((s) => ({ cypress: 3, willow: 1.5 } as Partial<Record<Species, number>>)[s] ?? 0);
 /** Miles across a cell for which the region is looked up once. */
 const CELL = 0.5;
 
@@ -22,6 +22,12 @@ export const inside = (ring: readonly XY[], x: number, y: number) => {
   let odd = false;
   for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const [ax, ay] = ring[i], [bx, by] = ring[j]; if (ay > y !== by > y && x < ((bx - ax) * (y - ay)) / (by - ay) + ax) odd = !odd; }
   return odd;
+};
+/** Miles from a place to the nearest edge of a ring. */
+const milesIn = (ring: readonly XY[], x: number, y: number) => {
+  let best = Infinity;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const [ax, ay] = ring[j], dx = ring[i][0] - ax, dy = ring[i][1] - ay, t = Math.min(1, Math.max(0, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1))); best = Math.min(best, Math.hypot(x - ax - t * dx, y - ay - t * dy)); }
+  return best;
 };
 export const areaOf = (ring: readonly XY[]) => Math.abs(ring.reduce((sum, [x, y], i) => { const [nx, ny] = ring[(i + 1) % ring.length]; return sum + x * ny - nx * y; }, 0)) / 2;
 
@@ -43,8 +49,15 @@ export function woodsOf(regions: readonly Wood[] = []): Woods {
     if (!mix) { if (cells.size > 20_000) cells.clear(); const cx = (i + 0.5) * CELL, cy = (j + 0.5) * CELL; cells.set(key, (mix = known.find((k) => cx > k.x0 && cx < k.x1 && cy > k.y0 && cy < k.y1 && inside(k.ring, cx, cy))?.mix ?? DEFAULT)); }
     return mix;
   };
+  // The farther in, the worse: an hour's ride past the edge leaves are spotted, and a day and a half farther the trees claw at the
+  // sky (EotW 48 and 49). The lesser Blight across the ocean is far less virulent, and stays as it is at the edge.
+  const worst = regions.filter((r) => r.id === 'great-blight').flatMap((r) => r.rings);
+  const gone = (x: number, y: number) => {
+    for (const ring of worst) if (inside(ring, x, y)) { const t = Math.min(1, Math.max(0, (milesIn(ring, x, y) + 16 * swell(x * 0.22, y * 0.22, 60) - 16) / 32)); return t * t * (3 - 2 * t); }
+    return 0;
+  };
   return ([x, y], biome, elevFt, r) => {
-    if (biome === Biome.Blight || biome === Biome.BlastedLands) return BLIGHTED.indexOf(1);
+    if (biome === Biome.Blight || biome === Biome.BlastedLands) return r < gone(x, y) ? CLAWING : BLIGHTED;
     if (biome === Biome.Desert || biome === Biome.Steppe) return SCRUB.indexOf(1);
     const mix = biome === Biome.Jungle ? JUNGLE : mixAt(x, y), soaked = biome === Biome.Swamp;
     // Needles take over up high and towards the Borderlands.

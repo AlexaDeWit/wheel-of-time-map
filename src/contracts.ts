@@ -210,6 +210,8 @@ export interface StylePack {
   trees: Record<Species, readonly [leaves: string, others: string, bark: string]>;
   /** What grows at their feet and in open country, as in src/trees/herbs.ts: its blades or leaves, those of some, and its flowers or stalks. */
   herbs: Record<Herb, readonly [blades: string, others: string, accent: string]>;
+  /** What grows in the Blight, by part, as in src/layers/blight/plants.ts, and the lights that drift over it by night. */
+  blight: Record<'blade' | 'sawleaf' | 'leaf' | 'yellow' | 'black' | 'bloom' | 'heart' | 'vine' | 'light', string>;
   roads: { color: string; dash?: [number, number] };
   /** CSS custom properties for labels, cards and controls. */
   css: Record<string, string>;
