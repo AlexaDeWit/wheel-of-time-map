@@ -7,14 +7,21 @@ import { isBlocked } from '../layers/settlements/footprint';
 import { Controls } from './controls';
 import { Gestures } from './gestures';
 import { Landing } from './landing';
-import { AFOOT, Rig } from './rig';
+import { AFOOT, Rig, type Pose } from './rig';
 import { dropKeys, listenForKeys, readSteering } from './steering';
 import { RAD } from './view';
 
 export interface FlightService extends Flight {
   /** Puts the camera somewhere at once. For scripts that fly a fixed route. */
   place(p: XY, clearMiles: number, headingDeg: number, pitchDeg: number): void;
+  /** Lets a ride steer until it gives null. True if it got there, false if a hand or another flight took over. */
+  follow(ride: Ride): Promise<boolean>;
+  /** Goes up whenever a hand, a panel or a call moves the camera or stops it. So one can tell if a trip was left alone. */
+  readonly moves: number;
+  readonly pose: Pose;
 }
+/** A flight along a way of its own: the next pose, `dt` seconds on. */
+export type Ride = (dt: number) => Pose | null;
 
 const off = new AbortController();
 let ctx: Ctx;
@@ -24,6 +31,16 @@ let gestures: Gestures;
 let landing: Landing;
 let enabled = true;
 let northward = false;
+let moves = 0;
+let led: { ride: Ride; done: (arrived: boolean) => void } | null = null;
+/** Whoever steered last no longer does. */
+function takeOver() {
+  moves++;
+  northward = false;
+  const { done } = led ?? {};
+  led = null;
+  done?.(false);
+}
 
 const service: FlightService = {
   get pos() { return rig?.pos ?? [0, 0]; },
@@ -34,11 +51,20 @@ const service: FlightService = {
     enabled = on;
     if (!rig) return;
     gestures.enabled = controls.enabled = on;
-    if (!on) dropKeys();
+    if (!on) { dropKeys(); takeOver(); }
   },
-  place(p, clear, heading, pitch) { northward = false; landing?.cancel(); rig?.place(p, clear, heading, pitch); },
-  land(p) { northward = false; return rig ? landing.land(p) : Promise.resolve(); },
-  flyTo(p, opts) { northward = false; landing?.cancel(); return rig?.flyTo(p, opts) ?? Promise.resolve(); },
+  place(p, clear, heading, pitch) { takeOver(); landing?.cancel(); rig?.place(p, clear, heading, pitch); },
+  land(p) { takeOver(); return rig ? landing.land(p) : Promise.resolve(); },
+  flyTo(p, opts) { takeOver(); landing?.cancel(); return rig?.flyTo(p, opts) ?? Promise.resolve(); },
+  follow(ride) {
+    takeOver();
+    if (!rig || !enabled) return Promise.resolve(false);
+    landing.cancel();
+    rig.stop();
+    return new Promise((done) => { led = { ride, done }; });
+  },
+  get moves() { return moves; },
+  get pose(): Pose { return rig ? { p: rig.pos, y: rig.y, heading: rig.heading, pitch: rig.pitch } : { p: [0, 0], y: 10, heading: 0, pitch: -45 }; },
 };
 
 /** The first thing one sees: the Westlands from orbit, with the Wheel rising behind them, as large as the screen allows. */
@@ -59,7 +85,7 @@ const flight: ServiceLayer<FlightService> = {
     mine.calm = still.matches;
     still.addEventListener('change', () => { mine.calm = still.matches; }, { signal });
     landing = new Landing(c, mine);
-    const touched = () => { northward = false; landing.cancel(); controls.dismissHint(); };
+    const touched = () => { takeOver(); landing.cancel(); controls.dismissHint(); };
     const faceNorth = () => { mine.stop(); northward = true; };
     controls = new Controls(c.ui, touched, faceNorth, () => { void (mine.clear < AFOOT ? landing.rise() : landing.land()); });
     gestures = new Gestures(c.renderer.domElement, mine, touched, (p) => { void landing.land(p); }, signal, (gear) => controls.showSpeed(gear));
@@ -78,7 +104,13 @@ const flight: ServiceLayer<FlightService> = {
     if (!enabled) steer.ahead = steer.side = steer.turn = steer.climb = steer.nod = 0;
     gestures.frame(dt, Boolean(steer.ahead || steer.side || steer.turn || steer.climb));
     landing.update(dt, !gestures.busy && !steer.ahead && !steer.side && !steer.turn && !steer.climb && !steer.nod);
-    rig.step(dt, steer);
+    if ((led || rig.travelling) && (steer.ahead || steer.side || steer.turn || steer.climb || steer.nod)) takeOver(); // a gamepad touches nothing
+    const next = led?.ride(dt);
+    if (next) rig.lead(next, dt);
+    else {
+      if (led) { const { done } = led; led = null; done(true); }
+      rig.step(dt, steer);
+    }
     if (steer.turn) northward = false;
     if (northward) {
       const left = ((rig.heading + 180) % 360) - 180, turn = rig.calm || Math.abs(left) < 0.2 ? left : left * (1 - Math.exp(-dt / 0.16));

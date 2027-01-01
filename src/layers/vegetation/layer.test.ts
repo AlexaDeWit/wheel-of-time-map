@@ -3,6 +3,7 @@ import { MeshBasicMaterial, type Mesh, PerspectiveCamera, Scene, Vector3 } from 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Biome, type Ctx, type XY } from '../../contracts';
 import { Picked } from '../../core/picked';
+import neutral from '../../styles/neutral';
 import vegetation from './index';
 
 const MILE = 6000;
@@ -14,7 +15,7 @@ function start(biome: Biome, elevFt: (p: XY) => number = () => 100) {
   let refine = (_x0: number, _y0: number, _x1: number, _y1: number) => {};
   const cover = { a: biome, b: biome, mix: 0, trees: 1, shore: 5 };
   vegetation.init({
-    scene, camera, space, flight, quality: { tier: 'low' }, renderer: { compileAsync: async (m: Mesh) => { warmed.add(m.material); }, compute: () => {}, getArrayBufferAsync: async () => new ArrayBuffer(44) }, style: { material: () => new MeshBasicMaterial(), biomeColor: new Array(40).fill('#808080') },
+    scene, camera, space, flight, quality: { tier: 'low' }, renderer: { compileAsync: async (m: Mesh) => { warmed.add(m.material); }, compute: () => {}, getArrayBufferAsync: async () => new ArrayBuffer(44) }, style: { material: () => new MeshBasicMaterial(), trees: neutral.trees },
     terrain: { elevFt, cover: () => cover, onRefine: (f: typeof refine) => { refine = f; return () => {}; } },
     world: { places: [], lines: [], meta: { xMin: -11000, xMax: 11000, yMin: -5000, yMax: 5000 } },
   } as unknown as Ctx);
@@ -43,11 +44,11 @@ function start(biome: Biome, elevFt: (p: XY) => number = () => 100) {
 afterEach(() => vegetation.dispose!());
 
 describe('the trees', () => {
-  it('have the shader of every kind made before one is in view', async () => {
+  it('have their shader made before one is in view', async () => {
     warmed.clear();
     const { scene } = start(Biome.Forest), used = new Set(scene.children.map((o) => (o as Mesh).material));
     await vi.waitFor(() => expect(warmed.size).toBe(used.size));
-    expect(used.size).toBeGreaterThan(1);
+    expect(used.size).toBe(1);
   });
   for (const biome of [Biome.Blight, Biome.Forest]) it(`look the same after the camera pans (${Biome[biome]})`, () => {
     const a = start(biome);

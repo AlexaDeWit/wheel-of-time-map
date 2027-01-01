@@ -120,10 +120,10 @@ const still: Placing = (position) => {
 };
 /** For style packs: a material for solid things, from a function that gives the linear colour. */
 export function solidMaterial(shade: (p: Solid) => V3, { place, doubleSided }: { place?: Placing; doubleSided?: boolean } = {}): NodeMaterial {
-  const { fromEye: flat, axes, size: own, seed, tint } = (place ?? still)(positionGeometry), fromEye = eyed(flat), lengths = axes.map((a) => length(a)) as [F, F, F];
+  const { fromEye: flat, axes, size: own, seed, tint, local } = (place ?? still)(positionGeometry), fromEye = eyed(flat), lengths = axes.map((a) => length(a)) as [F, F, F];
   const size = own ?? (place ? vec3(...lengths) : vec3(1)), n = normalGeometry;
   const normal = axes[0].mul(n.x.div(dot(axes[0], axes[0]))).add(axes[1].mul(n.y.div(dot(axes[1], axes[1])))).add(axes[2].mul(n.z.div(dot(axes[2], axes[2]))));
-  const p = { eye: varying(fromEye), local: varying(positionGeometry.mul(size)), face: varying(n), normal: varying(normal), seed: varying(seed), tint: varying(tint ?? vec3(1)) };
+  const p = { eye: varying(fromEye), local: varying((local ?? positionGeometry).mul(size)), face: varying(n), normal: varying(normal), seed: varying(seed), tint: varying(tint ?? vec3(1)) };
   return styledMaterial({
     clip: cameraProjectionMatrix.mul(vec4(mat3(cameraViewMatrix).mul(fromEye), 1)), doubleSided,
     color: () => vec4(shade({ ...p, normal: normalize(doubleSided ? p.normal.mul(faceDirection) : p.normal) } as Solid), 1),
