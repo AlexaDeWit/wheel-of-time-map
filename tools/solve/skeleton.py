@@ -444,6 +444,7 @@ class Skeleton:
             elif f.get("position") == "guess" or err >= 50 or i in self.nudged:
                 p["fills"].append({"what": "Its exact spot", "why": f"Estimated from what is said of its surroundings, give or take {round(err)} miles.",
                                    "basis": "guess" if f.get("position") == "guess" or err >= 300 else "inferred", "src": []})
+            p["fills"] += [{"what": what, "why": why, "basis": "history" if src else "guess", "src": [src] if src else []} for what, why, src in D.FILLS.get(i, [])]
             self.places.append(p)
 
     def build_lines(self):
