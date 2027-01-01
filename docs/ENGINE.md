@@ -58,7 +58,26 @@ three.js skips an object whose bounds are off screen (`frustumCulled`), but it o
 - Keep one instanced mesh for each shape, and copy the visible pieces' matrices into it only when the set of visible pieces changes. Do not make a mesh for each piece.
 - If the stored geometry is where it is drawn, as with landmarks and lakes, leave `frustumCulled` on.
 
-**Do not add hiding of what stands behind hills or houses without measuring it on a phone.** We built it and tried it on a Pixel 9 on 31 December 2026, with plain colours. In a street it halved the triangles, yet no view got reliably faster, because the script that decided what to hide cost 2 to 5 ms a frame. The code and results are in the project's files under `engine-stress/`.
+**Do not add hiding of what stands behind hills or houses without measuring it on a phone.** We built it and tried it on a Pixel 9 on 31 December 2026. In a street it halved the triangles and saved 1 ms a frame. In the other views it cost more than it saved, because the script that decided what to hide took 4 to 5 ms. The code is in the project's files under `engine-stress/`.
+
+## Moving to WebGPU
+
+Measured on a Pixel 9 on 1 January 2027, in an invented city of 50,000 houses with the Woven cloth, in milliseconds a frame:
+
+| View | WebGL 2 | WebGPU, same work | WebGPU, graphics card picks each house and tree |
+|---|---|---|---|
+| Street | 13.8 | 10.2 | 6.5 |
+| Rooftops | 21.0 | 14.6 | 9.4 |
+| Over the city | 19.1 | 18.0 | 13.4 |
+| From the mountains | 10.8 | 13.6 | 10.0 |
+| Over a city three times as big | 40.4 | 36.5 | 27.9 |
+
+So the map is moving to three.js's `WebGPURenderer`. That is one run, each way timed twice, except the bigger city, timed once. Drawing depth first and Babylon.js gave no clear gain.
+
+- `WebGPURenderer` doesn't run GLSL, `ShaderMaterial` or `onBeforeCompile`. Shaders will be written in TSL, three.js's shader language in TypeScript.
+- **Until the move lands, start no new GLSL.** Fix faults only, and put "shader" in the pull request's title. The thread that owns the move ports every shader.
+- Geometry, layouts, tiles, data, palettes and labels carry over as they are.
+- The WebGL map stays live until the new one looks the same or better and passes the flight.
 
 ## Shaders
 
