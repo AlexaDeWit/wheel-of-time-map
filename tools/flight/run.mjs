@@ -54,6 +54,8 @@ async function fly({ name, tier, budget, ...screen }) {
     const draw = window.requestAnimationFrame.bind(window), held = [];
     let hold = true; // until the page has started and can be told to draw small
     window.requestAnimationFrame = (cb) => (hold ? (held.push(cb), 0) : draw(cb));
+    // three.js waits for a frame between pieces of shader work, unless the page is hidden. Here a frame takes too long for that.
+    Object.defineProperty(document, 'hidden', { get: () => true });
     window.__drawn = () => new Promise(draw);
     Object.defineProperty(window, '__hold', { set(v) { hold = v; if (!v) held.splice(0).forEach((cb) => draw(cb)); } });
   });
@@ -72,17 +74,18 @@ async function fly({ name, tier, budget, ...screen }) {
   url.searchParams.set('tier', tier);
   if (args.world) url.searchParams.set('world', args.world);
 
-  /** Waits until the picture is loaded, with the triangle count unchanged for `calm` frames, then checks the budget.
+  /** Waits until the picture is loaded, with the triangle count unchanged for `calm` frames and nothing hidden while its
+   *  shaders are made, then checks the budget.
    *  It loads at a low resolution, which changes no count, and draws the last frames in full. */
   const settle = async (label, calm = 10, most = 120) => {
     const stats = await evaluate(async ([calm, most]) => {
-      const { stats, ctx } = window.__map, end = stats.frames + most;
+      const { stats, ctx } = window.__map, end = stats.frames + most, late = performance.now() + 120_000;
       const sharp = (on) => ctx.renderer.setPixelRatio(ctx.quality.pixelRatio * (on ? 1 : 0.25));
       sharp(false);
       window.__hold = false;
-      for (let since = stats.frames, seen = -1; stats.frames < Math.min(end, since + calm);) {
+      for (let since = stats.frames, seen = -1; stats.waiting ? performance.now() < late : stats.frames < Math.min(end, since + calm);) {
         await new Promise(requestAnimationFrame);
-        if (stats.triangles !== seen) { seen = stats.triangles; since = stats.frames; }
+        if (stats.triangles !== seen || stats.waiting) { seen = stats.triangles; since = stats.frames; }
       }
       sharp(true);
       for (const last = stats.frames + 2; stats.frames < last;) await new Promise(requestAnimationFrame);
@@ -114,6 +117,7 @@ async function fly({ name, tier, budget, ...screen }) {
       const colours = new Set(new Uint32Array(small.getImageData(0, 0, 32, 32).data.buffer)).size;
       return { ...stats, colours };
     }, [calm, most]);
+    if (stats.waiting) problems.push(`${label}: ${stats.waiting} objects still wait for their shaders`);
     if (stats.colours < 8) problems.push(`${label}: the picture is blank`);
     for (const [k, max] of Object.entries(budget ?? {})) if (stats[k] > max) problems.push(`${label}: ${stats[k]} ${k}, budget ${max}`);
     console.log(`${name} ${label}: ${stats.drawCalls} draw calls, ${stats.triangles} triangles`);

@@ -1,7 +1,6 @@
 // Finds each model by folder name, stands it on the ground and swaps its detail by distance.
 import { NodeMaterial, type Mesh, type Object3D } from 'three/webgpu';
-import { FEET_PER_MILE, type Ctx, type Layer, type StylePack, type XY } from '../../contracts';
-import { Anchors } from '../../core/anchors';
+import { FEET_PER_MILE, type Ctx, type Layer, type XY } from '../../contracts';
 import { Instances, warm } from '../../core/shader';
 import { groundData, type Ground, type PlacedLandmark } from '../../landmarks/kit';
 import { levelFor, milesTo, modelToWorld, sizeFactor, standAt, type Level, type Stand } from './place';
@@ -11,19 +10,25 @@ const PULL = 0.016;
 const found = import.meta.glob<{ default: PlacedLandmark }>('../../landmarks/*/index.ts');
 const folder = (id: string) => `../../landmarks/${id}/index.ts`;
 
-interface Model { object: Object3D; riders: Object3D[]; stale: boolean; /** Its shaders are made. */ ready: boolean }
+interface Model {
+  object: Object3D; riders: Object3D[]; level: Level; stale: boolean;
+  /** Its shaders are made. */
+  ready: boolean; gone: boolean;
+}
 interface Standing {
-  landmark: PlacedLandmark; stand: Stand; levelFt: number; models: (Model | undefined)[]; shown: Level | null;
-  stale: boolean; anchor: Anchors;
+  landmark: PlacedLandmark; stand: Stand; levelFt: number; stale: boolean; models: (Model | undefined)[];
+  /** On screen. After a change of style or quality this is the old model, until the new one is ready. */
+  shown: Model | null;
 }
 let ctx: Ctx;
 let all: Standing[] = [];
 let stops: (() => void)[] = [];
 let waited = 0;
 
-function free({ object }: Model) {
-  object.removeFromParent();
-  object.traverse((o) => {
+function free(m: Model) {
+  m.gone = true;
+  m.object.removeFromParent();
+  m.object.traverse((o) => {
     const mesh = o as Mesh;
     if (!mesh.isMesh) return;
     mesh.geometry.dispose();
@@ -31,12 +36,11 @@ function free({ object }: Model) {
     if (mesh instanceof Instances || (groundData(mesh).exaggerated && mesh.material instanceof NodeMaterial)) (mesh.material as NodeMaterial).dispose();
   });
 }
-function clear() {
+/** Has every model built again. What is on screen stays there until its successor is ready. */
+function renew() {
   for (const s of all) {
-    for (const m of s.models) if (m) free(m);
+    for (const m of s.models) if (m && m !== s.shown) free(m);
     s.models = [];
-    s.shown = null;
-    s.anchor.clear();
   }
 }
 
@@ -50,25 +54,24 @@ function findLevel(s: Standing) {
   }
   s.levelFt += r * 0.0015; // the drawn ground can bulge a little between samples
   s.stale = false;
-  for (const m of s.models) if (m) m.stale = true;
+  for (const m of [...s.models, s.shown]) if (m) m.stale = true;
 }
 
-function modelAt(s: Standing, level: Level, style: StylePack): Model {
-  let m = s.models[level];
-  if (!m) {
-    const object = s.landmark.build(level, style, ctx.quality.tier !== 'low'), riders: Object3D[] = [];
-    object.rotation.y = s.stand.turn;
-    object.traverse((o) => { if (groundData(o).reseat) riders.push(o); });
-    s.anchor.add(object, s.stand.pos, () => s.levelFt, false);
-    ctx.scene.add(object);
-    s.models[level] = m = { object, riders, stale: true, ready: false };
-  }
-  if (m.stale) {
-    const ground = groundOf(s);
-    for (const o of m.riders) groundData(o).reseat!(ground);
-    m.stale = false;
-  }
+function build(s: Standing, level: Level): Model {
+  const object = s.landmark.build(level, ctx.style, ctx.quality.tier !== 'low'), riders: Object3D[] = [];
+  object.rotation.y = s.stand.turn;
+  object.traverse((o) => { if (groundData(o).reseat) riders.push(o); });
+  object.visible = false;
+  const m: Model = { object, riders, level, stale: true, ready: false, gone: false };
+  seat(s, m);
+  ctx.scene.add(object);
+  warm(object, ctx, () => !m.gone).then(() => { m.ready = true; });
   return m;
+}
+function seat(s: Standing, m: Model) {
+  const ground = groundOf(s);
+  for (const o of m.riders) groundData(o).reseat!(ground);
+  m.stale = false;
 }
 
 const landmarks: Layer = {
@@ -83,7 +86,7 @@ const landmarks: Layer = {
     const lap = c.world.meta.xMax - c.world.meta.xMin, rivers = c.world.lines.filter((l) => l.type === 'river');
     all = await Promise.all(wanted.map(async ({ pos, path }): Promise<Standing> => {
       const landmark = (await found[path]()).default;
-      return { landmark, stand: standAt(landmark, pos, rivers, lap), levelFt: 0, models: [], shown: null, stale: true, anchor: new Anchors() };
+      return { landmark, stand: standAt(landmark, pos, rivers, lap), levelFt: 0, models: [], shown: null, stale: true };
     }));
     stops = [
       c.terrain.onRefine((x0, y0, x1, y1) => {
@@ -92,7 +95,7 @@ const landmarks: Layer = {
           if (y + r > y0 && y - r < y1 && [-lap, 0, lap].some((k) => x + k + r > x0 && x + k - r < x1)) s.stale = true;
         }
       }),
-      c.bus.on('quality', clear), // phones get lighter models
+      c.bus.on('quality', renew), // phones get lighter models
     ];
   },
   update({ dt, altitudeMiles }) {
@@ -102,23 +105,20 @@ const landmarks: Layer = {
     for (const s of all) {
       if (s.stale && (reseat || s.shown === null)) findLevel(s);
       const size = sizeFactor(s.landmark, space.propScale, altitudeMiles) * s.stand.grow, miles = milesTo(space, camera.position, s.stand.pos, s.levelFt);
-      let level = levelFor(miles, (s.landmark.sizeFt / FEET_PER_MILE) * size, s.shown);
-      if (!s.models[level]?.ready) { // until then the last one stays
-        if (!s.models[level] && !built) { // one a frame
-          const m = modelAt(s, level, ctx.style);
-          built = true;
-          warm(m.object, ctx).then(() => { m.ready = true; });
-          m.object.visible = false;
-        }
-        if (s.shown === null || !s.models[s.shown]) continue;
-        level = s.shown;
+      const level = levelFor(miles, (s.landmark.sizeFt / FEET_PER_MILE) * size, s.shown?.level ?? null);
+      if (!s.models[level] && !built) { s.models[level] = build(s, level); built = true; } // one a frame
+      const m = s.models[level]?.ready ? s.models[level]! : s.shown ?? s.models.find((o) => o?.ready);
+      if (!m) continue;
+      if (s.shown && s.shown !== m) {
+        s.shown.object.visible = false;
+        if (!s.models.includes(s.shown)) free(s.shown);
       }
-      if (s.shown !== null && s.shown !== level) s.models[s.shown]!.object.visible = false;
-      const { object, riders } = modelAt(s, level, ctx.style), tall = space.exaggeration / size;
-      s.shown = level;
+      s.shown = m;
+      if (m.stale) seat(s, m);
+      const { object, riders } = m, tall = space.exaggeration / size;
       object.visible = true;
       object.scale.setScalar(size / FEET_PER_MILE);
-      s.anchor.update(space);
+      space.toScene(s.stand.pos, s.levelFt, object.position);
       if (s.landmark.river === 'span') {
         // Rivers are drawn a little above the ground and nearer the eye (water/ribbons.ts). Do slightly more to stay
         // above them: shrinking towards the camera looks the same and is nearer.
@@ -133,7 +133,7 @@ const landmarks: Layer = {
       }
     }
   },
-  restyle: clear, // rebuilt in the new style on the next frame
-  dispose() { clear(); for (const stop of stops) stop(); all = []; },
+  restyle: renew,
+  dispose() { renew(); for (const s of all) if (s.shown) free(s.shown); for (const stop of stops) stop(); all = []; },
 };
 export default landmarks;

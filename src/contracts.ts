@@ -245,6 +245,8 @@ export type Placing = (position: Node<'vec3'>) => {
   fromEye: Node<'vec3'>;
   /** The object's own axes in the scene, with their lengths, before any growing. */
   axes: [Node<'vec3'>, Node<'vec3'>, Node<'vec3'>];
+  /** The object's own size along them, if that is not their lengths. The cloth's threads follow it. */
+  size?: Node<'vec3'>;
   /** 0..1, different for each object, so that a style can vary them. */
   seed: Node<'float'>;
   tint?: Node<'vec3'>;

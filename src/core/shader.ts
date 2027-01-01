@@ -4,7 +4,7 @@ import {
   type Material, type Node, type Object3D,
 } from 'three/webgpu';
 import {
-  Fn, attribute, cameraPosition, cameraProjectionMatrix, cameraViewMatrix, dot, fract, highpModelViewMatrix, length, mat3, mod, modelWorldMatrix, normalize, positionGeometry, normalGeometry,
+  Fn, attribute, faceDirection, cameraPosition, cameraProjectionMatrix, cameraViewMatrix, dot, fract, highpModelViewMatrix, length, mat3, mod, modelWorldMatrix, normalize, positionGeometry, normalGeometry,
   renderGroup, sRGBTransferOETF, sin, transpose, uniform, varying, vec2, vec3, vec4,
 } from 'three/tsl';
 import type { Ctx, Placing, Surface } from '../contracts';
@@ -51,10 +51,14 @@ export const tilted = (gx: F, gz: F): V3 => normalize(vec3(gx.negate().mul(uExag
 
 /** Makes an object's shaders in the background. Made when it first comes into view, they stop a phone for a moment.
  *  three.js forgets a shader once nothing that used it is left, so keep the object. */
-export function warm(object: Object3D, ctx: Pick<Ctx, 'renderer' | 'camera' | 'scene'>): Promise<void> {
-  return (warming = warming.then(() => prepare(object, ctx)).catch((e) => console.warn('Shaders could not be made ahead', e)));
+export function warm(object: Object3D, ctx: Pick<Ctx, 'renderer' | 'camera' | 'scene'>, wanted = () => true): Promise<void> {
+  warmth.waiting++;
+  return (warming = warming.then(() => (wanted() ? prepare(object, ctx) : undefined))
+    .catch((e) => console.warn('Shaders could not be made ahead', e)).finally(() => { warmth.waiting--; }));
 }
 let warming = Promise.resolve(); // three.js can only do one at a time
+/** How many objects wait for their shaders. */
+export const warmth = { waiting: 0 };
 function prepare(object: Object3D, { renderer, camera, scene }: Pick<Ctx, 'renderer' | 'camera' | 'scene'>): Promise<void> {
   const culled: Object3D[] = [], { visible } = object;
   object.visible = true;
@@ -80,6 +84,7 @@ export function styledMaterial(o: StyledShader): NodeMaterial {
   m.vertexNode = o.clip;
   m.fragmentNode = Fn(() => { const c = o.color().toVar(); return vec4(sRGBTransferOETF(c.rgb.clamp(0, 1)) as V3, c.a); })();
   m.transparent = o.transparent ?? false;
+  m.forceSinglePass = true; // or three draws see-through two-sided things twice
   m.depthWrite = o.depthWrite ?? true;
   m.depthTest = o.depthTest ?? true;
   m.side = o.doubleSided ? DoubleSide : FrontSide;
@@ -104,13 +109,13 @@ const still: Placing = (position) => {
 };
 /** For style packs: a material for solid things, from a function that gives the linear colour. */
 export function solidMaterial(shade: (p: Solid) => V3, { place, doubleSided }: { place?: Placing; doubleSided?: boolean } = {}): NodeMaterial {
-  const { fromEye, axes, seed, tint } = (place ?? still)(positionGeometry), lengths = axes.map((a) => length(a)) as [F, F, F];
-  const size = place ? vec3(...lengths) : vec3(1), n = normalGeometry;
+  const { fromEye, axes, size: own, seed, tint } = (place ?? still)(positionGeometry), lengths = axes.map((a) => length(a)) as [F, F, F];
+  const size = own ?? (place ? vec3(...lengths) : vec3(1)), n = normalGeometry;
   const normal = axes[0].mul(n.x.div(dot(axes[0], axes[0]))).add(axes[1].mul(n.y.div(dot(axes[1], axes[1])))).add(axes[2].mul(n.z.div(dot(axes[2], axes[2]))));
   const p = { eye: varying(fromEye), local: varying(positionGeometry.mul(size)), face: varying(n), normal: varying(normal), seed: varying(seed), tint: varying(tint ?? vec3(1)) };
   return styledMaterial({
     clip: cameraProjectionMatrix.mul(vec4(mat3(cameraViewMatrix).mul(fromEye), 1)), doubleSided,
-    color: () => vec4(shade({ ...p, normal: normalize(p.normal) } as Solid), 1),
+    color: () => vec4(shade({ ...p, normal: normalize(doubleSided ? p.normal.mul(faceDirection) : p.normal) } as Solid), 1),
   });
 }
 
@@ -125,7 +130,7 @@ export const turned = ([x, y, z]: [V3, V3, V3], p: V3): V3 => x.mul(p.x).add(y.m
 /** Places Instances as their matrices say, inside the mesh's own. */
 export const inMesh: Placing = (p) => {
   const { axes, at } = instance(), m = mat3(modelWorldMatrix);
-  return { fromEye: unview(onModel(turned(axes, p).add(at))), axes: axes.map((a) => m.mul(a)) as [V3, V3, V3], seed: seedOf(at) };
+  return { fromEye: unview(onModel(turned(axes, p).add(at))), axes: axes.map((a) => m.mul(a)) as [V3, V3, V3], size: vec3(length(axes[0]), length(axes[1]), length(axes[2])), seed: seedOf(at) };
 };
 /** Applies exaggeration and prop scale on the GPU, so matrices are written once. Each matrix holds: position in
  *  miles from the mesh's anchor with y = elevFt / 6000, plus the object's own turn and size in miles. Put the
