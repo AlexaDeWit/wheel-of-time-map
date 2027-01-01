@@ -7,7 +7,7 @@ import { EAVES } from '../layers/settlements/plan';
 import { shape } from '../layers/settlements/shapes';
 import { common } from './common';
 import { EAVE, Raise, SAG, type Form, type Forms, type Placed, type Say } from './format';
-import { apart, modelled } from './geometry';
+import { apart, modelled } from './shapes';
 import { Model } from './model';
 import { PANTILE, SLATES, hipped, pitched } from './roofs';
 import { alone, lane, plotFor, quartersOf, raiseBuilding, raiseHouse } from './plots';
@@ -171,4 +171,14 @@ it('a ruin in a dry land gets sand and scrub, and no forest', () => {
   }
   for (const s of ['common:drift', 'common:scrub', 'common:worn-wall']) expect(grown).toContain(s);
   for (const s of ['common:creeper', 'common:roots', 'crown', 'trunk']) expect(grown).not.toContain(s);
+});
+
+it('a ruin in the Blight gets sickly growth, and nothing green', () => {
+  const kit = { ...allKits.find((k) => k.id === 'shienar')!, land: 'blight' as const }, grown = new Set<string>();
+  for (const b of kit.buildings.slice(0, 2)) {
+    const before = new Set(raiseBuilding(kit, b).map((p) => p.mat));
+    for (const p of ruin(kit, raiseBuilding(kit, b), 'buried')) if (!before.has(p.mat)) grown.add(p.mat);
+  }
+  expect(grown).toContain('blighted');
+  for (const m of ['leaf', 'trunk']) expect(grown).not.toContain(m);
 });

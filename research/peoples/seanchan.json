@@ -11,7 +11,6 @@
     {"about": "homes", "what": "Rooms of the Blood are bare and fine, with painted folding screens.", "basis": "book", "src": [{"book": "TGH", "ch": 34}]},
     {"about": "customs", "what": "Women who can channel are leashed as damane and struck from their family’s records. Seanchan do not count them as people.", "basis": "book", "src": [{"book": "TSR", "ch": "glossary"}, {"book": "Companion"}]},
     {"about": "customs", "what": "Honour is sei’taer, “straight eyes”: to have it is to be able to look anyone in the face.", "basis": "book", "src": [{"book": "Companion"}]},
-    {"about": "work", "what": "Settlers bring ploughs, seed and plants nobody knows. Order comes too, and some conquered towns find trade runs better.", "basis": "book", "src": [{"book": "WH", "ch": 1}]},
     {"about": "feasts", "what": "Damane make Sky Lights, which Seanchan think finer than any fireworks.", "basis": "book", "src": [{"book": "Companion"}]},
     {"about": "neighbours", "what": "They think of the Westlands as their own, lost by oathbreakers and owed back to the heirs of Artur Hawkwing.", "basis": "book", "src": [{"book": "TGH", "ch": 29}, {"book": "Companion"}]}
   ],
@@ -21,6 +20,7 @@
     {"what": "Sky Lights above a city at night.", "basis": "book", "src": [{"book": "Companion"}], "drawn": []}
   ],
   "open": [
+    "For a later time: settlers reach the Westlands with ploughs, seed and plants nobody knows, and some conquered towns find that trade runs better (WH 1).",
     "Towns in Seanchan itself are names and a few lines. ToM 1 is the best passage in the novels."
   ]
 }

@@ -5,6 +5,7 @@ import { h } from './dom';
 import { featuresOf, inRing, subtitle, type Feature } from './feature';
 import { find, indexOf, type Entry } from './find';
 import { goTo, goToTarget } from './goto';
+import { hours } from './hours';
 import { compareWith, lastSeen, markSeen, names, newsOf, type News } from './news';
 import { onOpenOther, openFeature } from './open';
 import './ui.css';
@@ -72,6 +73,7 @@ function mark() {
   if (active < 0) input.removeAttribute('aria-activedescendant'); else input.setAttribute('aria-activedescendant', `map-result-${active}`);
 }
 function startSearch() {
+  hours.close();
   closeNews();
   ctx.flight.enabled = false;
   root.classList.add('searching');
@@ -104,7 +106,7 @@ input.addEventListener('keydown', (e) => {
 // ---------- What's new
 function newsItem(n: News) {
   const [first] = n.targets, one = n.targets.length === 1;
-  const text = [h('strong', {}, names(n.targets)), h('span', {}, n.note)];
+  const about = names(n.targets), text = [about ? h('strong', {}, about) : null, h('span', {}, n.note)]; // no name: the whole map
   return h('li', {}, one ? h('button', { onclick: () => {
     closeNews();
     const f = first.placeId ? features.find((x) => x.data.id === first.placeId && x.kind === 'place') : undefined;
@@ -112,6 +114,7 @@ function newsItem(n: News) {
   } }, ...text) : h('div', {}, ...text));
 }
 function openNews() {
+  hours.close();
   endSearch();
   // On a first visit nothing is "since", so the latest work leads.
   const line = firstVisit ? (news[0]?.release ?? 0) - 1 : since;
@@ -148,11 +151,11 @@ function announce() {
   firstVisit = kept === null;
   since = compareWith(kept, release);
   if (kept === null || kept > release) markSeen(release);
-  const n = new Set(news.filter((x) => x.release > since).flatMap((x) => x.targets.map((t) => t.name))).size;
+  const n = news.filter((x) => x.release > since).length;
   if (!n) return;
   newsButton.classList.add('fresh');
   note.replaceChildren(
-    h('button', { onclick: () => openNews() }, n === 1 ? '1 place has improved since your last visit' : `${n} places have improved since your last visit`),
+    h('button', { onclick: () => openNews() }, n === 1 ? 'One thing is new since your last visit' : `${n} things are new since your last visit`),
     h('button', { class: 'icon', 'aria-label': 'Dismiss', onclick: () => seen() }, '\u2715'));
   note.hidden = false;
 }
@@ -162,10 +165,11 @@ const onPress = (e: PointerEvent) => {
   if (e.target !== ctx.renderer.domElement) return;
   endSearch();
   closeNews();
+  hours.close();
 };
 const onEscape = (e: KeyboardEvent) => {
   if (e.key !== 'Escape') return;
-  if (!list.hidden) endSearch(); else if (!panel.hidden) closeNews(); else if (!card.hidden) closeCard();
+  if (!list.hidden) endSearch(); else if (!panel.hidden) closeNews(); else if (!hours.box.hidden) hours.close(); else if (!card.hidden) closeCard();
 };
 
 const ui: Layer = {
@@ -177,7 +181,7 @@ const ui: Layer = {
     news = newsOf(c.world);
     over = c.world.regions.filter((r) => r.rings.length && r.type !== 'continent')
       .sort((a, b) => size(a.rings) - size(b.rings)); // the smallest one that holds the camera names the spot best
-    root.replaceChildren(h('div', { class: 'top' }, h('div', { class: 'bar' }, h('div', { class: 'search' }, input, clear), newsButton), list, where, note), card, panel);
+    root.replaceChildren(h('div', { class: 'top' }, h('div', { class: 'bar' }, h('div', { class: 'search' }, input, clear), hours.button, newsButton), hours.box, list, where, note), card, panel);
     ctx.ui.append(root);
     const offs = [ctx.bus.on('select', ({ placeId }) => showCard(features.find((f) => f.kind === 'place' && f.data.id === placeId) ?? null))];
     onOpenOther(showCard);
@@ -189,6 +193,7 @@ const ui: Layer = {
   update({ dt }) {
     if ((untilWhere -= dt) > 0) return;
     untilWhere = 0.5;
+    hours.update();
     const [x, y] = ctx.flight.pos, lap = ctx.world.meta.xMax - ctx.world.meta.xMin;
     const here = over.find((r) => r.rings.some((ring) => inRing(x, y, ring, lap)));
     const text = here && ctx.flight.altitudeMiles < 600 ? `Over ${here.name.replace(/^The /, 'the ')}` : '';

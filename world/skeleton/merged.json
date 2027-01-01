@@ -7164,23 +7164,6 @@
    ],
    "rel": [
     {
-     "to": "harlon-bridge",
-     "how": "near",
-     "stated": true,
-     "confidence": "high",
-     "src": [
-      {
-       "book": "TPoD",
-       "ch": 28
-      },
-      {
-       "book": "Companion",
-       "note": "ten miles from Caemlyn"
-      }
-     ],
-     "file": "heartlands-north"
-    },
-    {
      "to": "caemlyn",
      "how": "direction",
      "dir": "SSW",
@@ -8446,7 +8429,7 @@
     {
      "book": "LoC",
      "ch": 54,
-     "note": "Perrin's force is seven days out of Cairhien at about 35 miles a day"
+     "note": "Perrin meets the Two Rivers men on his seventh day out of Cairhien, at about 35 miles a day, and reaches the wells on the tenth"
     }
    ],
    "estimates": [
@@ -8485,7 +8468,7 @@
       {
        "book": "LoC",
        "ch": 54,
-       "note": "Perrin's force is seven days out of Cairhien at about 35 miles a day"
+       "note": "Perrin meets the Two Rivers men on his seventh day out of Cairhien, at about 35 miles a day, and reaches the wells on the tenth"
       }
      ],
      "stated": true,
@@ -12382,14 +12365,18 @@
      "to": "caemlyn",
      "how": "direction",
      "dir": "SSW",
-     "miles": 10,
+     "miles_range": [
+      30,
+      50
+     ],
      "src": [
       {
-       "book": "Companion"
+       "book": "TPoD",
+       "ch": 28
       }
      ],
-     "stated": true,
-     "note": "distance stated, direction inferred",
+     "stated": false,
+     "note": "Reckoned from eight days of travel to Cullen's Crossing. The Companion's ten miles to Caemlyn fits Cullen's Crossing, not this village",
      "confidence": "high",
      "file": "heartlands-north"
     }
@@ -17759,12 +17746,12 @@
     {
      "book": "AMoL",
      "ch": 13,
-     "note": "the palace feast hall"
+     "note": "warm air from the city"
     },
     {
      "book": "AMoL",
      "ch": 37,
-     "note": "sea sounds and warmth"
+     "note": "the palace feast hall; the sea heard from a bedroom"
     },
     {
      "book": "Companion",
@@ -17817,12 +17804,12 @@
       {
        "book": "AMoL",
        "ch": 13,
-       "note": "the palace feast hall"
+       "note": "warm air from the city"
       },
       {
        "book": "AMoL",
        "ch": 37,
-       "note": "sea sounds and warmth"
+       "note": "the palace feast hall; the sea heard from a bedroom"
       },
       {
        "book": "Companion",
@@ -17859,12 +17846,12 @@
       {
        "book": "AMoL",
        "ch": 13,
-       "note": "the palace feast hall"
+       "note": "warm air from the city"
       },
       {
        "book": "AMoL",
        "ch": 37,
-       "note": "sea sounds and warmth"
+       "note": "the palace feast hall; the sea heard from a bedroom"
       },
       {
        "book": "Companion",
@@ -17901,12 +17888,12 @@
       {
        "book": "AMoL",
        "ch": 13,
-       "note": "the palace feast hall"
+       "note": "warm air from the city"
       },
       {
        "book": "AMoL",
        "ch": 37,
-       "note": "sea sounds and warmth"
+       "note": "the palace feast hall; the sea heard from a bedroom"
       },
       {
        "book": "Companion",
@@ -34853,7 +34840,8 @@
      "book": "Companion"
     }
    ],
-   "file": "distances"
+   "file": "distances",
+   "ignored": "The Companion's ten miles fits Cullen's Crossing. The party needs eight more days from Harlon Bridge to there (TPoD 28)."
   },
   {
    "from": "cullens-crossing",

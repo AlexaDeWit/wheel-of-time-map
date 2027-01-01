@@ -6,7 +6,7 @@ import { BRICK, DARK, RED, SLATE, TILE } from './mats';
 import { dormer, entrance, lamp, vines } from './shell';
 
 const GALLERIED = { work: 'The George Inn, Southwark: list entry 1378357', author: 'Historic England', url: 'https://historicengland.org.uk/listing/the-list/list-entry/1378357', note: 'A coaching inn round a yard, three storeys with dormers, brick and timber under tile, with two tiers of open galleries along the upper floors.' };
-const TONE = 1.55;
+export const TONE = 1.55;
 
 const queens: Building = {
   id: 'queens-blessing', name: 'The Queen’s Blessing', place: 'caemlyn', ground: [150, 200],
@@ -129,7 +129,7 @@ const hound: Building = {
 };
 
 /** A middling inn of brick. Three of them are known by name. */
-const brick = (id: string, name: string, size: Pick<Main, 'w' | 'deep' | 'storeys' | 'rise'>, sign: Building['sign'], shows: Parameters<typeof hang>[3], says: Building['says'], board: Parameters<typeof hang>[4] = 'whitestone', dusty = false): Building => ({
+export const brick = (id: string, name: string, size: Pick<Main, 'w' | 'deep' | 'storeys' | 'rise'>, sign: Building['sign'], shows: Parameters<typeof hang>[3], says: Building['says'], board: Parameters<typeof hang>[4] = 'whitestone', dusty = false): Building => ({
   id, name, place: 'caemlyn', ground: [size.w + 16, size.deep + 28], sign, says: [...says, SIZES],
   build(b) {
     const m: Main = { ...size, h: size.storeys * 11, body: BRICK, skin: 'brick', trim: 'whitestone', roof: TILE, cover: 'tiles' }, w = house(b, m), n = Math.round(m.w / 9.5), d = Math.floor(n / 2), X = (i: number) => ((i + 0.5) / n - 0.5) * m.w * 0.96;

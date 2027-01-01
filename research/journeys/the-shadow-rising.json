@@ -78,9 +78,5 @@
    {"at": "tanchico", "by": "ship", "days": [9, 10], "reckoned": "On the night after the seventh day Elayne says two or three days are left, and that the whole voyage takes perhaps ten.", "after": "as fast as the ship has ever gone, with the women calling up the wind", "what": "They land at sunset and meet Bayle Domon on the docks.", "basis": "book", "src": [{"book": "TSR", "ch": 20}, {"book": "TSR", "ch": 35}, {"book": "TSR", "ch": 39}]}
   ]}
  ],
- "doubts": [
-  {"about": ["tear-portal-stones", "tear-city", "tear-waygate"], "what": "The Portal Stone that Rand uses is far too distant from Tear. He puts it at less than an hour’s ride from the edge of the city, and they walk there soon after midday, past the old Ogier grove. The map has it 290 miles to the north, as a place known only to be somewhere in the country.", "suggest": "Put the stone that is used a few miles east of the city, in the same hills as Tear’s Waygate. The other three can’t be placed.", "src": [{"book": "TSR", "ch": 22}]},
-  {"about": ["tear-waygate", "tear-city"], "what": "Tear’s Waygate is a little far from the city. Perrin sets out for it in the morning and seems to be there the same day, partly at a walk. Rand’s people pass the same grove on foot soon after midday. The map has 24 miles.", "suggest": "Bring it to roughly 5 miles east of the outer wall, in the same change as the Portal Stone. Its position error is 600, so nothing else need move.", "src": [{"book": "TSR", "ch": 18}, {"book": "TSR", "ch": 22}]},
-  {"about": ["chaendaer", "rhuidean"], "what": "Chaendaer looks too far from Rhuidean. Rand and Mat walk down to the city in the latter part of one afternoon, and walk back hurt in the time the sun takes to rise. The map has 16 miles.", "suggest": "Bring Chaendaer to within about 8 miles, on the west side of the valley. Its position error is 114.", "src": [{"book": "TSR", "ch": 23}, {"book": "TSR", "ch": 24}, {"book": "TSR", "ch": 34}]}
- ]
+ "doubts": []
 }

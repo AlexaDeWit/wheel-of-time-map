@@ -1,10 +1,11 @@
 // The card for one place, region or river. Each kind of detail has its own heading and its own edge.
-import type { Basis, Ctx, Fill, Source } from '../../contracts';
+import type { Basis, Ctx, Fill, HistorySource, Source } from '../../contracts';
 import { h } from './dom';
 import { basisOf, cite, evidence, HEADINGS, positionNote, readThrough, webLink } from './facts';
 import { capital, subtitle, type Feature } from './feature';
 import { goTo, hasStreets } from './goto';
 import { newsOf } from './news';
+import type { People } from './peoples';
 
 const block = (basis: Basis | 'unsorted', heading: string, ...body: (Node | string | null | false)[]) =>
   h('section', { class: `basis ${basis}` }, h('h3', {}, heading), ...body);
@@ -25,6 +26,27 @@ const fillList = (fills: Fill[]) => h('ul', {}, ...fills.map((f) => h('li', {}, 
     const name = `${s.author ? `${s.author}, ` : ''}${s.work}`, url = webLink(s.url);
     return h('span', { class: 'via' }, 'after ', url ? link(url, name) : name, s.note ? `: ${s.note}` : '');
   }))));
+
+/** Book and chapter in a few words, or the real work that a detail is modelled on. */
+const origin = (src: (Source | HistorySource)[]) => [...cite(src.filter((s): s is Source => 'book' in s)).map((c) => c.title),
+  ...src.filter((s): s is HistorySource => 'work' in s).map((s) => `after ${s.author ? `${s.author}, ` : ''}${s.work}`)].join('; ');
+
+/** Empty and out of the way until the records are in. Without them the card is still whole. */
+function waysOfLife(f: Feature): HTMLElement {
+  const box = h('div', { class: 'ways', hidden: true });
+  void import('./peoples').then(({ peoplesOf, sorted, titleOf }) => {
+    const draw = (p: People) => h('details', { open: f.kind === 'region' }, h('summary', {}, titleOf(p)),
+      h('p', { class: 'quiet' }, 'Around the time the story begins. Not every line holds for every town.'),
+      ...(['book', 'inferred', 'history', 'guess'] as Basis[]).map((b) => {
+        const groups = sorted(p, b);
+        return groups.length > 0 && block(b, HEADINGS[b], h('dl', {}, ...groups.flatMap((g) => [h('dt', {}, g.topic),
+          ...g.details.map((d) => h('dd', {}, d.what, d.why ? h('span', { class: 'quiet' }, ` ${d.why}`) : null, h('span', { class: 'via' }, origin(d.src))))])));
+      }));
+    box.append(...peoplesOf(f).map(draw));
+    box.hidden = !box.childElementCount;
+  }).catch((e) => console.warn('Ways of life did not load', e));
+  return box;
+}
 
 export function drawCard(ctx: Ctx, f: Feature, close: () => void): HTMLElement[] {
   const place = f.kind === 'place' ? f.data : null, basis = basisOf(f);
@@ -56,6 +78,7 @@ export function drawCard(ctx: Ctx, f: Feature, close: () => void): HTMLElement[]
         h('p', { class: 'quiet' }, 'The books don\u2019t say this. We made it up to fit, using real places as a model.'), fillList(history)),
       guesses.length > 0 && block('guess', guesses.length > 1 ? 'Our own guesses' : HEADINGS.guess,
         h('p', { class: 'quiet' }, 'The books don\u2019t say this. It is only our judgement.'), fillList(guesses)),
+      waysOfLife(f),
       place && h('p', { class: 'quiet' }, positionNote(place)),
       news.length > 0 && h('div', {}, h('h3', {}, 'Work on this place'), h('ul', {}, ...news.map((n) => h('li', {}, n.note))))),
   ];

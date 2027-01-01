@@ -4,7 +4,7 @@ import { spawnSync } from 'node:child_process';
 import { cpSync, existsSync, globSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
-import { findPrivate, numberNotes, packTiles } from './stage.mjs';
+import { findPrivate, numberNotes, packTiles, readNews } from './stage.mjs';
 
 const { values: args } = parseArgs({ options: { release: { type: 'string' }, live: { type: 'string' }, world: { type: 'string', default: 'world' } } });
 const release = Number(args.release);
@@ -31,6 +31,7 @@ const { tiles, files } = packTiles(world.meta.tiles, (key, hash) => {
 });
 world.meta.tiles = tiles;
 world.meta.release = release;
+world.meta.news = readNews(Object.fromEntries(readdirSync('news').map((f) => [f, readFileSync(join('news', f), 'utf8')])));
 numberNotes(world.meta, args.live ? JSON.parse(readFileSync(args.live, 'utf8')) : null, release);
 files.set('world.json', Buffer.from(JSON.stringify(world)));
 for (const [path, body] of files) {

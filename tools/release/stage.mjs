@@ -28,16 +28,21 @@ export function packTiles(tiles, read) {
   return { tiles: out, files };
 }
 
+/** The notes in news/, newest name first. `files` is { name: text }. */
+export const readNews = (files) => Object.keys(files).filter((f) => f.endsWith('.json')).sort().reverse()
+  .map((f) => { const { note, at = [], release } = JSON.parse(files[f]); return { release, note, at }; });
+
 /** Numbers the "what's new" notes. A note that the live map already shows keeps its release; any other is new now.
- *  So whoever writes a note needn't know which release it will ship in. `live` is the live world.json, or null. */
+ *  So whoever writes a note needn't know which release it will ship in. Only a note in news/ may name an earlier one. `live` is the live world.json, or null. */
 export function numberNotes(meta, live, release) {
   const shown = new Map();
   const each = (m, cb) => {
     for (const a of m.areas) for (const n of a.improved) cb(`area ${a.id} ${n.note}`, n);
     for (const s of m.spots) for (const n of s.improved) cb(`spot ${s.placeId} ${n.note}`, n);
+    for (const n of m.news ?? []) cb(`news ${n.note}`, n);
   };
   if (live) each(live.meta, (key, n) => shown.set(key, n.release));
-  each(meta, (key, n) => { n.release = shown.get(key) ?? release; });
+  each(meta, (key, n) => { n.release = shown.get(key) ?? (key.startsWith('news ') && n.release < release ? n.release : release); });
 }
 
 /** Only these may be on the public site. Images are baked tiles, files that a style pack imports, the picture a shared link shows, or the one for browsers without WebGPU. */

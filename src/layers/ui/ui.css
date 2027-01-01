@@ -19,13 +19,19 @@
   display: flex; flex-direction: column; gap: 8px; max-height: calc(100% - 24px);
 }
 .map-ui .bar { display: flex; gap: 8px; }
-.map-ui .search, .map-ui .news-button, .map-ui .top > ul, .map-ui .note, .place-card, .news-panel {
+.map-ui .search, .map-ui .hour-button, .map-ui .hours, .map-ui .news-button, .map-ui .top > ul, .map-ui .note, .place-card, .news-panel {
   pointer-events: auto; background: var(--ui-bg); border: 1px solid var(--ui-border); border-radius: 8px;
 }
 .map-ui .search { display: flex; flex: 1; min-width: 0; }
 .map-ui .search input { flex: 1; min-width: 0; height: 44px; padding: 0 14px; font: inherit; color: inherit; background: none; border: 0; border-radius: 8px; }
 .map-ui .search input::placeholder { color: var(--ui-muted); opacity: 1; }
 .map-ui .news-button { flex: none; padding: 0 14px; color: var(--ui-accent); }
+.map-ui .hour-button { flex: none; width: 46px; padding: 0; color: var(--ui-accent); }
+.map-ui .hour-button svg { display: block; width: 24px; margin: auto; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.map-ui .hours { display: flex; flex-direction: column; padding: 8px 14px 4px; }
+.map-ui .hours p { display: flex; align-items: baseline; gap: 8px; }
+.map-ui .hours input { width: 100%; height: 44px; margin: 0; accent-color: var(--ui-accent); }
+.map-ui .hours button { align-self: flex-start; padding: 0; color: var(--ui-accent); }
 .map-ui .news-button.fresh { font-weight: 700; border-color: var(--ui-accent); }
 .map-ui .top > ul { overflow-y: auto; overscroll-behavior: contain; padding: 4px 0; max-height: 60vh; max-height: 60dvh; }
 .map-ui .top > ul li { padding: 8px 14px; display: flex; flex-direction: column; }
@@ -36,7 +42,7 @@
 .map-ui .where { align-self: flex-start; padding: 0 4px; font: 500 14px var(--label-font); color: var(--label-text); text-shadow: 0 0 3px var(--label-halo), 0 0 3px var(--label-halo), 0 0 6px var(--label-halo); }
 /* The flight layer's first-visit hint sits in the same spot for a moment. */
 #ui:has(.flight-hint:not(.gone)) :is(.where, .note) { display: none; }
-.map-ui.searching .where, .map-ui.searching .note, .map-ui.searching .news-button { display: none; }
+.map-ui.searching .where, .map-ui.searching .note, .map-ui.searching .news-button, .map-ui.searching .hour-button { display: none; }
 
 .place-card, .news-panel {
   position: absolute; left: 0; right: 0; bottom: 0; overflow-y: auto; overscroll-behavior: contain;
@@ -44,7 +50,7 @@
 }
 .place-card { max-height: 45%; }
 .news-panel { max-height: 80%; }
-.map-ui.searching .place-card, .map-ui.reading .place-card { display: none; }
+.map-ui.searching .place-card, .map-ui.timing .place-card, .map-ui.reading .place-card { display: none; }
 .map-ui header { position: sticky; top: 0; z-index: 1; display: flex; justify-content: space-between; gap: 8px; padding: 12px 4px 8px 16px; background: var(--ui-bg); }
 .map-ui .body { display: flex; flex-direction: column; gap: 14px; padding: 0 16px 16px; }
 .map-ui .actions { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -61,6 +67,15 @@
 .map-ui .body ul { display: flex; flex-direction: column; gap: 10px; }
 .map-ui .via { display: block; font-size: 13px; font-style: normal; color: var(--ui-muted); overflow-wrap: anywhere; }
 .map-ui .via a { display: inline-block; padding: 4px 0; }
+/* How a people lives: a line above, so that it reads as theirs and not as this one place's. */
+.map-ui .ways { border-top: 1px solid var(--ui-border); }
+.map-ui .ways summary { font-size: 16px; }
+.map-ui .ways .basis { margin-top: 12px; }
+.map-ui .ways dl, .map-ui .ways dd { margin: 0; }
+.map-ui .ways dt { margin-top: 8px; font-size: 14px; color: var(--ui-muted); }
+.map-ui .ways dd + dd { margin-top: 8px; }
+.map-ui .basis.guess dd, .map-ui .basis.history dd { font-style: italic; }
+.map-ui .ways dd > .quiet { font-style: normal; }
 .map-ui .sources li { font-size: 14px; }
 .news-panel li > * { display: flex; flex-direction: column; width: 100%; padding: 6px 0; text-align: left; }
 .news-panel li button strong { color: var(--ui-accent); }
