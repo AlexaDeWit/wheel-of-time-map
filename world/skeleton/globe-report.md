@@ -4,7 +4,7 @@ Made by `tools/globe/layout.py`. Flat book miles are laid on a globe 21,900 mile
 
 **Kept**
 - The Westlands from Arad Doman to the Spine: nine tenths of the ground within 3% of its true size in every direction.
-- Tar Valon near 50 degrees north (here 49). No book gives its latitude. This is inferred from climate and distances, give or take 6 degrees.
+- Tar Valon near 50 degrees north (here 49). No book gives its latitude. This is inferred from the 1997 guide's world map, give or take 6 degrees.
 - The two ice caps, round their poles.
 - The Morenal Ocean, close to Jordan's width but 11 to 21% wider. His notes, as quoted by Adam Whitehead, say 3,000 modern miles, which is 2,640 book miles. Here it is 2,942 at the latitude of Caemlyn and 3,200 at the equator.
 - Seanchan, Shara's south and the Land of the Madmen: half of the ground within 6%.
