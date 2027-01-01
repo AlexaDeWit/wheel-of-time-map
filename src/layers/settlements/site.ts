@@ -48,7 +48,7 @@ export function linesNear(ctx: Ctx, pos: XY, reachFt: number): Stretch[] {
   return out;
 }
 
-function distance(s: Stretch, x: number, z: number): number {
+export function distance(s: Stretch, x: number, z: number): number {
   const dx = s.bx - s.ax, dz = s.bz - s.az, t = Math.min(1, Math.max(0, ((x - s.ax) * dx + (z - s.az) * dz) / (dx * dx + dz * dz || 1)));
   return Math.hypot(x - s.ax - t * dx, z - s.az - t * dz);
 }
@@ -150,13 +150,13 @@ export function wetNow(t: Terrain, pos: XY, { x, z, half }: { x: number; z: numb
 }
 const inRiver = (rivers: Stretch[], x: number, z: number) => rivers.some((s) => distance(s, x, z) < s.half + 35);
 
-/** The ground of a square of open country round `pos`. */
-export function* surveyCountry(ctx: Ctx, pos: XY, level: number, once: boolean, near: Neighbour[], clear: Clear[]): Generator<void, { site: Site; shift: [number, number] }> {
+/** The ground of a square of open country round `pos`. `filled`: a landmark lays its own ground or water there. */
+export function* surveyCountry(ctx: Ctx, pos: XY, level: number, once: boolean, near: Neighbour[], clear: Clear[], filled: (p: XY) => boolean): Generator<void, { site: Site; shift: [number, number] }> {
   const lines = linesNear(ctx, pos, COUNTRY * 0.75), half = COUNTRY / 2, n = 80, ground = new Uint8Array(n * n);
   for (let j = 0; j < n; j++) {
     for (let i = 0; i < n; i++) {
       const p: XY = [pos[0] + (((i + 0.5) / n) * 2 - 1) * half / FEET_PER_MILE, pos[1] - (((j + 0.5) / n) * 2 - 1) * half / FEET_PER_MILE], biome = coverAt(ctx.terrain, p)?.biome ?? Biome.Grassland;
-      ground[j * n + i] = (isWet(ctx.terrain, p) ? WATER : 0) | (biome === Biome.Farmland ? FARMED : 0) | (biome * BIOME);
+      ground[j * n + i] = (isWet(ctx.terrain, p) || filled(p) ? WATER : 0) | (biome === Biome.Farmland ? FARMED : 0) | (biome * BIOME);
     }
     yield;
   }

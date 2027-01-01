@@ -1,7 +1,10 @@
 // The whole layer over a made-up land, with no screen: which districts are drawn, and how.
+import { readFileSync } from 'node:fs';
 import { MeshBasicMaterial, PerspectiveCamera, Scene, Vector3, Frustum, Matrix4, Sphere, type Mesh } from 'three/webgpu';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { Ctx, Line, Place, XY } from '../../contracts';
+import type { Ctx, Line, Place, World, XY } from '../../contracts';
+import { isFilled } from '../../core/pad';
+import { padsOf } from '../../core/pads';
 import { isBlocked, standingSpot } from './footprint';
 import { warmth } from '../../core/shader';
 import { Picked } from '../../core/picked';
@@ -94,6 +97,27 @@ describe('the settlements layer', { timeout: 60_000 }, () => {
     a.look([0.3, -0.8], 40); await a.run(500);
     expect(a.parts()).toBeGreaterThan(4000);
     expect(warmth.waiting).toBe(0);
+  });
+  it('lands nobody in the next hamlet who asked for a place without streets', async () => {
+    const a = await start([place('stedding-tanhal', [0.4, 0.9], 'ogier', 'stedding'), place('caemlyn', [12, 0], 'andoran')]);
+    a.look([0.4, 0.9], 2000); await a.run(400);
+    expect(a.shown().length).toBeGreaterThan(50);
+    for (let x = -4; x < 4; x += 0.5) for (let y = -4; y < 4; y += 0.5) {
+      const spot = standingSpot([x, y]);
+      if (spot) expect(Math.hypot(spot.pos[0] - x, spot.pos[1] - y)).toBeLessThan(0.21);
+    }
+  });
+  it('builds no farms where a landmark lays its own ground and water', async () => {
+    const real = <T,>(name: string) => JSON.parse(readFileSync(`world/skeleton/${name}.json`, 'utf8')) as T;
+    const places = real<Place[]>('places').filter((p) => Math.hypot(...p.pos) < 40), lines = real<Line[]>('lines').filter((l) => l.points.some(([x, y]) => Math.hypot(x, y) < 40));
+    const a = await start(places, 'low', lines), pads = [...padsOf({ places, lines } as World).values()];
+    expect(pads.length).toBeGreaterThan(0);
+    a.look([-0.3, 6], 3000); await a.run(400);
+    const built = [0, 0];
+    // North of the town, where the river still fills the landmark's ring.
+    for (let x = -4; x < 4; x += 0.01) for (let y = 5.3; y < 8; y += 0.01) if (isBlocked([x, y])) built[+isFilled(pads, x, y)]++;
+    expect(built[0]).toBeGreaterThan(20);
+    expect(built[1]).toBe(0);
   });
   it('lays streets on the ground where a landmark makes the floor', async () => {
     const a = await start([place('tar-valon', [0, 0], 'tar-valon')]);

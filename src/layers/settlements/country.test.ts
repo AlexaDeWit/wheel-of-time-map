@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { Biome, type Line, type Place, type Region, type XY } from '../../contracts';
 import country from '../../../world/country.json';
 import { COUNTRY, countrySteps, type Country } from './country';
-import { LEVELS, livedIn } from './lived';
+import { bareFt, LEVELS, livedIn, suburbs } from './lived';
 import type { Setting } from './plan';
 
 const read = <T,>(path: string) => JSON.parse(readFileSync(path, 'utf8')) as T;
@@ -28,6 +28,12 @@ describe('how settled the land is', () => {
     expect(lived.level(at('caemlyn', 20))).toBeGreaterThan(3);
     expect(lived.level(at('cairhien-city', 40, -5))).toBeLessThan(1.2);
     expect(lived.level(regions.find((r) => r.id === 'caralain-grass')!.labelAt)).toBeLessThan(1);
+  });
+  it('sends no houses out where nobody lives, or where the books leave the ground bare', () => {
+    for (const p of places) if (p.status !== 'inhabited') expect(suburbs(p), p.id).toBe(0);
+    for (const z of country.zones as { farms: string; place?: string }[]) if (z.farms === 'none' && z.place) expect(suburbs(places.find((p) => p.id === z.place)!), z.place).toBe(0);
+    expect(suburbs(places.find((p) => p.id === 'caemlyn')!)).toBe(1);
+    expect(bareFt('fal-dara')).toBe(6000);
   });
   it('has a farm for every day of the walk from Whitebridge to Caemlyn', () => {
     const [a, b] = [at('whitebridge'), at('caemlyn')];
@@ -53,13 +59,20 @@ describe('a square of open country', () => {
     for (let k = 0; k < 20; k++) { ruins += square(`r${k}`, { level: 0 }, {}, Biome.Forest).parts.length; expect(square(`r${k}`, { level: 0, once: false }).parts).toHaveLength(0); }
     expect(ruins).toBeGreaterThan(200);
   });
+  it('leaves the road free, and lines it with houses outside a gate only where people live', () => {
+    const near = [{ x: -12_000, z: 1100, r: 3000, run: 9000, fields: 5000 }], off = (x: number, z: number) => Math.abs((z - 900) * 30_000 - (x + 15_000) * 2100) / Math.hypot(30_000, 2100);
+    for (let k = 0; k < 8; k++) for (const p of square(`g${k}`, { level: 4, near }).parts) if (p.home || p.shape !== 'floor') expect(off(p.x, p.z), p.shape).toBeGreaterThan(ROAD.half);
+    expect(square('g', { level: 3, near }).homes.length).toBeGreaterThan(square('g', { level: 3 }).homes.length + 20);
+    expect(square('g', { level: 0, near }).homes).toHaveLength(0);
+    expect(square('g', { level: 3, near }, {}, Biome.Swamp).homes).toHaveLength(0);
+  });
   it('keeps out of the water and off barren ground', () => {
     const blocked = (_x: number, z: number) => z < -2000;
     for (let k = 0; k < 8; k++) for (const h of square(`w${k}`, { level: 4 }, { blocked }).homes) expect(h.z).toBeGreaterThan(-2000);
     expect(square('b', { level: 4 }, {}, Biome.Desert).homes).toHaveLength(0);
   });
   it('runs on along the road from a gate, thinner farther out, and leaves the town itself alone', () => {
-    const homes = square('g', { level: 0, once: false, near: [{ x: -12_000, z: 1000, r: 5000, run: 3000, fields: 9000 }] }).homes, far = homes.map((h) => Math.hypot(h.x + 12_000, h.z - 1000) - 5000);
+    const homes = square('g', { level: 0.01, once: false, near: [{ x: -12_000, z: 1000, r: 5000, run: 3000, fields: 9000 }] }).homes, far = homes.map((h) => Math.hypot(h.x + 12_000, h.z - 1000) - 5000);
     expect(Math.min(...far)).toBeGreaterThan(-600);
     expect(far.filter((d) => d < 3000).length).toBeGreaterThan(40);
     expect(far.filter((d) => d < 3000).length).toBeGreaterThan(3 * far.filter((d) => d > 6000).length);

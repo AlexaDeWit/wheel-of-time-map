@@ -29,5 +29,6 @@
     {"id": "maredo-plains", "farms": "rare", "region": "plains-of-maredo"},
     {"id": "shienar-south", "farms": "scattered", "region": "shienar"}
   ],
-  "suburbs": {"caemlyn": 1.0, "cairhien-city": 0.1, "tear-city": 0.7, "ebou-dar": 0.5, "samara": 0.7, "fal-dara": 0, "baerlon": 0.1, "whitebridge": 0.15, "tar-valon": 0, "far-madding": 0.1, "tanchico": 0.2}
+  "bareFt": {"fal-dara": 6000},
+  "suburbs": {"illian-city": 0, "caemlyn": 1.0, "cairhien-city": 0.1, "tear-city": 0.7, "ebou-dar": 0.5, "samara": 0.7, "fal-dara": 0, "baerlon": 0.1, "whitebridge": 0.15, "tar-valon": 0, "far-madding": 0.1, "tanchico": 0.2}
 }

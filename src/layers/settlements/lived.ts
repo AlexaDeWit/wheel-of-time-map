@@ -88,5 +88,7 @@ export function livedIn({ places, lines, regions }: Pick<World, 'places' | 'line
     },
   };
 }
-/** How far a town's houses run on along its roads, as a share of its radius. */
-export const suburbs = (p: Place): number => (country.suburbs as Record<string, number>)[p.id] ?? ({ city: 0.45, town: 0.35, village: 0.3 } as Record<string, number>)[p.type] ?? 0;
+/** Ground round a town's wall that its people keep bare, in feet: no fields, no houses, nothing to hide behind. */
+export const bareFt = (id: string): number => (country.bareFt as Record<string, number>)[id] ?? 0;
+/** How far a town's houses run on along its roads, as a share of its radius. None where nobody lives. */
+export const suburbs = (p: Place): number => p.status !== 'inhabited' ? 0 : (country.suburbs as Record<string, number>)[p.id] ?? ({ city: 0.45, town: 0.35, village: 0.3 } as Record<string, number>)[p.type] ?? 0;

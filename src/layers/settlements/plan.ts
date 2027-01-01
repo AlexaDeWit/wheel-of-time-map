@@ -11,6 +11,7 @@ import { charts, laid, rim, type Chart } from './charts';
 import { emondsField } from './emonds-field';
 import { absent, CROPS, cultureOf, GRASS, GROUND, kits, own, PAVING, WATER, type Kit, type Look, type Mark, type Mat } from './kits';
 export type { Mat };
+import { bareFt } from './lived';
 import { hashText, seeded, type Rng } from './random';
 import { tarValon } from './tar-valon';
 import type { Shape } from './shapes';
@@ -656,7 +657,8 @@ export function* planSteps(place: Place, set: Setting, R = radiusFt(place)): Gen
   }
 
   // Beyond the gates: inns, tanners and late comers along the road.
-  if (walled && !village && !fort && !ruined) for (const g of roads.length ? roads : gates.slice(0, 2)) {
+  const open = bareFt(place.id) > 0;
+  if (walled && !village && !fort && !ruined && !open) for (const g of roads.length ? roads : gates.slice(0, 2)) {
     for (let r = R * edge(g) + Math.min(R * 0.08, 400); r < R * edge(g) + Math.min(R * 0.38, 4000); r += b.between(...kit.front) * grain + gap * 2) for (const side of [-1, 1]) {
       const x = r * Math.cos(g) - side * (depth * 0.9 + 20) * Math.sin(g), z = r * Math.sin(g) + side * (depth * 0.9 + 20) * Math.cos(g), w = b.between(...kit.front) * grain;
       if (rng() < 0.3 || wet(x, z, w, g) || !b.ground.free(x, z, w, depth, g)) continue;
@@ -687,7 +689,7 @@ export function* planSteps(place: Place, set: Setting, R = radiusFt(place)): Gen
     }
   }
   if (set.shore && (mine.docks || kit.marks.includes('masts')) && set.shore.distance < R * 1.3 && (!chart?.water || Math.cos(set.shore.angle - chart.water.facing) > 0.5)) docks(b, set.shore, R);
-  if (!ruined && place.status !== 'abandoned') yield* fields(chart?.across ? b.on({ ...set, blocked: (x, z) => set.blocked(x, z) || Math.hypot(x - chart.across!.at[0] * R, z - chart.across!.at[1] * R) < chart.across!.r * R * 1.15 }) : b, kit, mine.outside ? R * (1 + skirt * 1.5) : walled ? R * 1.12 : R, edge, roads, square);
+  if (!ruined && !open && place.status !== 'abandoned') yield* fields(chart?.across ? b.on({ ...set, blocked: (x, z) => set.blocked(x, z) || Math.hypot(x - chart.across!.at[0] * R, z - chart.across!.at[1] * R) < chart.across!.r * R * 1.15 }) : b, kit, mine.outside ? R * (1 + skirt * 1.5) : walled ? R * 1.12 : R, edge, roads, square);
   return done(streets, !village);
 }
 

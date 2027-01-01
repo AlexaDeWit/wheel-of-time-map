@@ -8,7 +8,7 @@ import { Biome, type Place } from '../../contracts';
 import { CROPS, cultureOf, GRASS, kits, MOSSY, WOODLAND, type Kit, type Mat } from './kits';
 import { Builder, house, planSteps, Use, walk, type Part, type Setting, type Street, type Town } from './plan';
 import { hashText, seeded } from './random';
-import type { Stretch } from './site';
+import { distance, type Stretch } from './site';
 
 /** Side of a square, in feet: four miles. */
 export const COUNTRY = 24_000;
@@ -48,16 +48,22 @@ export function* countrySteps(place: Place, set: Setting & { biome(x: number, z:
       if (!line && must) return null;
       const [x, z, turn] = line ?? [(rng() - 0.5) * 2 * (half - r), (rng() - 0.5) * 2 * (half - r), rng() * Math.PI];
       const ground = set.biome(x, z);
-      if (BARREN.has(ground) || wild !== null && i < tries * 0.6 && WILD.has(ground) !== wild) continue;
+      if (BARREN.has(ground) || ground === Biome.Swamp && !wild || wild !== null && i < tries * 0.6 && WILD.has(ground) !== wild) continue;
       if (clear(x, z, r) && dry(x, z, r * 0.8)) return [x, z, turn];
     }
     return null;
   };
   const keep = (x: number, z: number, r: number, free: Town['free'], open = true) => { taken.push({ x, z, r, free }); if (open) spots.push({ x, z, r }); };
-  /** Takes in something that was laid out round its own middle. */
+  /** Feet from a point to the edge of the nearest road. */
+  const offRoad = (x: number, z: number) => roads.reduce((n, l) => Math.min(n, distance(l, x, z) - l.half), Infinity);
+  /** Takes in something that was laid out round its own middle, but for what would stand on a road. */
   const bring = (x: number, z: number, from: { parts: Part[]; homes: Town['homes'] }, ways: Street[] = []) => {
-    for (const p of from.parts) { p.x += x; p.z += z; parts.push(p); }
-    for (const h of from.homes) { h.x += x; h.z += z; homes.push(h); }
+    const gone = new Set<number | undefined>();
+    for (const h of from.homes) { h.x += x; h.z += z; if (offRoad(h.x, h.z) < Math.hypot(h.w, h.d) / 2 - 8) gone.add(h.seed); else homes.push(h); }
+    for (const p of from.parts) {
+      p.x += x; p.z += z;
+      if (p.home ? !gone.has(p.seed) : p.shape === 'floor' || offRoad(p.x, p.z) > Math.min(p.w, p.d) / 2 + 3) parts.push(p);
+    }
     for (const s of ways) streets.push({ ...s, pts: s.pts.map(([u, v]) => [u + x, v + z]) });
   };
   /** The ground seen from the middle of something in the square. */
@@ -93,7 +99,7 @@ export function* countrySteps(place: Place, set: Setting & { biome(x: number, z:
   }
   // Houses that ran on along the road from a town's gate, the thinner the farther, with lanes running back from the
   // road where they are thickest. Gardens lie between them.
-  for (const t of near) if (t.run > 0) for (const l of roads) {
+  if (level > 0) for (const t of near) if (t.run > 0) for (const l of roads) {
     yield;
     for (const [x, z, turn] of walk([[l.ax, l.az], [l.bx, l.bz]], () => 46 + 70 * rng())) {
       const far = Math.hypot(x - t.x, z - t.z) - t.r, thick = Math.exp(-far / t.run);
@@ -104,7 +110,7 @@ export function* countrySteps(place: Place, set: Setting & { biome(x: number, z:
           const off = side * (l.half + 48 + 16 * rng() + row * 74), skew = (rng() - 0.5) * 34 * Math.min(1, row), u = x - off * Math.sin(turn) + skew * Math.cos(turn), v = z + off * Math.cos(turn) + skew * Math.sin(turn);
           // Along a lane they face it, and not the road.
           const w = 30 + 32 * rng(), way = (side < 0 ? turn : turn + Math.PI) + (row ? Math.PI / 2 : 0) + (rng() - 0.5) * 0.24;
-          if (Math.abs(u) > half || Math.abs(v) > half || !taken.every((o) => Math.hypot(o.x - u, o.z - v) > o.r + 40) || !dry(u, v, 50) || !strip.free(u, v, w, 66, way)) continue;
+          if (Math.abs(u) > half || Math.abs(v) > half || !taken.every((o) => Math.hypot(o.x - u, o.z - v) > o.r + 40) || !dry(u, v, 50) || BARREN.has(set.biome(u, v)) && set.biome(u, v) !== Biome.City || set.biome(u, v) === Biome.Swamp || !strip.free(u, v, w, 66, way)) continue;
           strip.take(u, v, w, 66, way);
           const b = lone(90, u, v);
           house(b, kit, kit, 0, 0, way, w, 62, rng() < 0.2 + 0.5 * thick ? 2 : 1);

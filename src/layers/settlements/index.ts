@@ -8,9 +8,11 @@ import { Frustum, Matrix4, Sphere, Vector3 } from 'three/webgpu';
 import { bent } from '../../core/globe';
 import { FEET_PER_MILE, type Ctx, type Landmark, type Layer, type Place, type XY } from '../../contracts';
 import { warmth } from '../../core/shader';
+import { isFilled, type Pad } from '../../core/pad';
+import { padsOf } from '../../core/pads';
 import { COUNTRY, type Neighbour } from './country';
 import { dropFootprint, setFootprint, setWays } from './footprint';
-import { livedIn, suburbs, type Lived } from './lived';
+import { bareFt, livedIn, suburbs, type Lived } from './lived';
 import { charts } from './charts';
 import { SEEN } from './close';
 import { Desk, type Job } from './desk';
@@ -57,8 +59,8 @@ interface TownState {
   /** The ground that has changed since the town was last seated. `now` is being worked on. */
   box: Box; now: Box;
   grown: number; px: number; /** Feet from the camera to its middle. */ away: number; /** 1 while its largest blocks are all it has, and then back to 0. */ hold: number; shown: boolean; /** What was drawn before it was laid out anew, until the new one is ready. */ old: District[];
-  /** For a square of open country: how settled it is, whether it ever was, and the towns beside it. */
-  country?: { level: number; once: boolean; near: Neighbour[] };
+  /** For a square of open country: how settled it is, and whether it ever was. */
+  country?: { level: number; once: boolean };
   /** For a town on level ground that a landmark lays: nothing is wet there. */
   level?: boolean;
 }
@@ -113,7 +115,7 @@ function abandon(t: TownState) {
 /** Yields true while there is nothing to do but wait for the worker. */
 function* layOut(t: TownState): Generator<boolean, void> {
   t.wetness = wetness(t);
-  const key = ++keys, looking = t.country ? surveyCountry(ctx, t.place.pos, t.country.level, t.country.once, t.country.near, t.clear) : survey(ctx, t.place.pos, t.R, t.clear, t.fixed, !!charts[t.place.id]?.across);
+  const key = ++keys, looking = t.country ? surveyCountry(ctx, t.place.pos, t.country.level, t.country.once, ...beside(t.place.pos), (p) => isFilled(pads, p[0], p[1])) : survey(ctx, t.place.pos, t.R, t.clear, t.fixed, !!charts[t.place.id]?.across);
   let seen = looking.next();
   while (!seen.done) { yield false; seen = looking.next(); }
   const { site, shift } = seen.value, far = distant(t), job = (t.job = desk.town({ key, place: t.place, site, distant: far })), style = ctx.style;
@@ -128,7 +130,10 @@ function* layOut(t: TownState): Generator<boolean, void> {
   }
   if (ctx.style !== style) for (const d of list) { colour(d.far, ctx.style); yield false; }
   t.reach = reach;
+  const was = t.pos;
   t.pos = [t.place.pos[0] + shift[0] / FEET_PER_MILE, t.place.pos[1] - shift[1] / FEET_PER_MILE];
+  // The country round a town that moved to its bank makes way for it.
+  if (!t.country && Math.hypot(was[0] - t.pos[0], was[1] - t.pos[1]) > 0.02) for (const s of squares.values()) if (Math.hypot(s.pos[0] - t.pos[0], s.pos[1] - t.pos[1]) < (t.R * 3 + COUNTRY + 9000) / FEET_PER_MILE) s.stale = true;
   setFootprint(t.place.id, { pos: t.pos, houses: built / FEET_PER_MILE, fields: t.reach / FEET_PER_MILE, toward, ...(spots && { spots: spots.map((s) => ({ x: s.x / FEET_PER_MILE, y: -s.z / FEET_PER_MILE, r: s.r / FEET_PER_MILE })) }) });
   const walkable = new Walkable(walk);
   const from = ([x, y]: XY): [number, number] => {
@@ -139,6 +144,8 @@ function* layOut(t: TownState): Generator<boolean, void> {
     blocked(p) { const [x, z] = from(p); return Math.hypot(x, z) < built && walkable.solid(x, z); },
     spot(p) {
       const [x, z] = from(p), spot = Math.hypot(x, z) < built * 1.2 + 600 ? walkable.spot(x, z, (u, v) => dryLand(t) && isWet(ctx.terrain, [t.pos[0] + u / FEET_PER_MILE, t.pos[1] - v / FEET_PER_MILE])) : null;
+      // Country answers only for what is right there: nobody who asked for a town should land in the next hamlet.
+      if (spot && t.country && Math.hypot(spot.x - x, spot.z - z) > 1200) return null;
       return spot && { pos: [t.pos[0] + spot.x / FEET_PER_MILE, t.pos[1] - spot.z / FEET_PER_MILE], headingDeg: ((spot.look * 180) / Math.PI + 450) % 360, miles: Math.hypot(spot.x - x, spot.z - z) / FEET_PER_MILE };
     },
   });
@@ -384,6 +391,8 @@ function choose(): TownState | undefined {
 const OPEN = { low: 7, mid: 9, high: 12 } as const;
 const squares = new Map<string, TownState>();
 let lived: Lived | null = null;
+/** Ground and water that landmarks lay, and the circles in feet of those that lay none. */
+let models3d: { pos: XY; r: number }[] = [], pads: Pad[] = [];
 const fresh = (place: Place, R: number, clear: Clear[], fixed: boolean): TownState => ({
   place, R, reach: R * 1.6, pos: place.pos, elevFt: place.elevFt, clear, fixed, draft: null, job: null, asked: 0, fields: 0, quilts: 0, laid: null, districts: [],
   known: false, stale: true, unseated: true, seated: 0, part: 0, ready: false, inView: false, wetness: 0, wet: 0, box: everywhere(), now: everywhere(), grown: 0, px: 0, away: Infinity, hold: 0, shown: false, old: [],
@@ -395,6 +404,19 @@ function forget(t: TownState) {
   if (t.laid) desk.drop(t.laid.key);
   t.laid = null; t.districts = []; t.old = []; t.ready = t.shown = false; t.stale = true; t.grown = 0;
   setWays(t.place.id, null);
+}
+/** The towns beside a square, as they stand now, and the ground that they and the landmarks keep. */
+function beside(at: XY): [Neighbour[], Clear[]] {
+  const near: Neighbour[] = [], clear: Clear[] = [];
+  for (const t of towns) if (!t.country) {
+    const x = (t.pos[0] - at[0]) * FEET_PER_MILE, z = (at[1] - t.pos[1]) * FEET_PER_MILE, run = t.R * suburbs(t.place), bare = bareFt(t.place.id);
+    if (Math.max(Math.abs(x), Math.abs(z)) > COUNTRY / 2 + t.R * 1.5 + 9000 + run * 3) continue;
+    // planTown() builds this far out along the roads itself.
+    near.push({ x, z, r: bare ? t.R + bare : t.R * 1.05 + Math.min(t.R * 0.38, 4000), run, fields: bare ? t.R + bare : t.R * 1.1 + Math.min(t.R * 1.8, 9000) });
+    clear.push({ x, z, r: bare ? t.R + bare : t.R * 1.1 });
+  }
+  for (const { pos, r } of models3d) clear.push({ x: (pos[0] - at[0]) * FEET_PER_MILE, z: (at[1] - pos[1]) * FEET_PER_MILE, r });
+  return [near, clear];
 }
 /** Lays open country out round the camera while it is low, one new square a frame, and lets go of what is behind. */
 function roam() {
@@ -413,17 +435,9 @@ function roam() {
   if (!best) return;
   const [i, j] = best, at: XY = [(i + 0.5) * side, (j + 0.5) * side], id = `country/${i}/${j}`;
   lived ??= livedIn(ctx.world);
-  const level = lived.level(at), kin = lived.kin(at), near: Neighbour[] = [], clear: Clear[] = [];
-  for (const t of towns) if (!t.country) {
-    const x = (t.pos[0] - at[0]) * FEET_PER_MILE, z = (at[1] - t.pos[1]) * FEET_PER_MILE, run = t.R * suburbs(t.place);
-    if (Math.max(Math.abs(x), Math.abs(z)) < COUNTRY / 2 + t.R * 1.5 + 9000 + run * 3) {
-      // planTown() builds this far out along the roads itself.
-      const r = t.R * 1.05 + Math.min(t.R * 0.38, 4000);
-      near.push({ x, z, r, run, fields: t.R * 1.1 + Math.min(t.R * 1.8, 9000) }); clear.push({ x, z, r: t.R * 1.1 });
-    }
-  }
-  const t = fresh({ id, name: '', aliases: [], type: 'country', region: kin?.region ?? null, pos: at, posErr: 0, elevFt: terrain.elevFt(at), importance: 5, status: 'inhabited', culture: kin?.culture ?? 'generic', look: '', terrain: '', confidence: 'low', stated: false, src: [], fills: [], area: '' } as unknown as Place, COUNTRY / 2, clear, true);
-  t.country = { level, once: lived.once(at) && terrain.elevFt(at) > 1, near };
+  const level = lived.level(at), kin = lived.kin(at);
+  const t = fresh({ id, name: '', aliases: [], type: 'country', region: kin?.region ?? null, pos: at, posErr: 0, elevFt: terrain.elevFt(at), importance: 5, status: 'inhabited', culture: kin?.culture ?? 'generic', look: '', terrain: '', confidence: 'low', stated: false, src: [], fills: [], area: '' } as unknown as Place, COUNTRY / 2, [], true);
+  t.country = { level, once: lived.once(at) && terrain.elevFt(at) > 1 };
   t.known = terrain.elevFt(at) !== 0;
   squares.set(id, t);
   towns.push(t);
@@ -435,6 +449,9 @@ const settlements: Layer = {
     ctx = c;
     const places = c.world.places, sizes = await clearCircles(places), lap = c.world.meta.xMax - c.world.meta.xMin;
     towns = [];
+    const laid = padsOf(c.world);
+    pads = [...laid.values()];
+    models3d = places.flatMap((p) => (sizes.has(p.id) && !laid.has(p.landmark!) ? [{ pos: p.pos, r: sizes.get(p.id)! / 2 + 40 }] : []));
     for (const place of places) {
       const R = radiusFt(place), mine = sizes.get(place.id);
       // A model that is the whole place needs no town round it.

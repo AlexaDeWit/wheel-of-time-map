@@ -526,5 +526,6 @@ for _o in json.loads((_root / "research/countryside.json").read_text())["outskir
     for _id in _o["near"]:
         if _runs.get(_id):
             _look = _o["looks"][0]
-            OUTSIDE[_id] = {"what": "How far its houses run on along the roads outside, and where each one stands.", "basis": "inferred", "src": _look["src"],
-                            "why": f"What we know of it: {_look['what'][0].lower() + _look['what'][1:]}"}
+            _said = _look["what"][0].lower() + _look["what"][1:]
+            OUTSIDE[_id] = {"what": "Where each house outside its gates stands, and how far they run on along the roads.", "basis": "guess", "src": [],
+                            "why": f"The books tell only this much: {_said}" if _look["basis"] == "book" else f"The books don't describe it. We imagine {_said} {_look.get('why', '')}".strip()}
