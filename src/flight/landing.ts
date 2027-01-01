@@ -5,13 +5,13 @@ import { isTown } from '../layers/settlements/plan';
 import { AFOOT, type Rig } from './rig';
 import { clamp, RAD } from './view';
 
-const TOWNS = new Set(['city', 'town', 'village', 'fortress', 'stedding']);
+const TOWNS = new Set(['city', 'town', 'village', 'farm', 'fortress', 'stedding']);
 const HOVER = 0.9;    // miles above a town while its streets are laid out
 const PATIENCE = 2.5; // seconds to wait for that
 const ASIDE = 0.1;    // miles that someone may be set down from the point they picked
 
 /** Great buildings, in miles: nobody lands `within` this of the middle, but stands `back` from it to the south. */
-const STAND_BACK: Record<string, { within: number; back: number }> = { 'white-tower': { within: 0.22, back: 0.45 }, 'stone-of-tear': { within: 0.8, back: 1 } };
+const STAND_BACK: Record<string, { within: number; back: number }> = { 'white-tower': { within: 0.22, back: 0.45 }, 'stone-of-tear': { within: 0.8, back: 1 }, 'al-thor-farm': { within: 0.01, back: 0 } };
 
 interface Goal { p: XY; /** Something to look at on arrival. */ facing?: XY; /** Set if a town was asked for and not a certain point. */ town: Place | null }
 
