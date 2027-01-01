@@ -206,7 +206,7 @@
        {"id": "blue-bull", "value": 4, "unique": 0},
        {"id": "dancing-goose", "value": 4, "unique": 0},
        {"id": "sidon-inn", "value": 2, "unique": 0}]},
-    {"people": "toman-head", "value": 58,
+    {"people": "toman-head", "value": 62,
      "new_parts": ["garden-wall", "cobbles"],
      "have": ["ashlar", "rubble", "plaster", "slates", "flat-roof", "door", "window", "chimney", "steps"],
      "buildings": [
@@ -214,7 +214,8 @@
        {"id": "toman-head-house", "value": 11, "unique": 0},
        {"id": "three-plum-blossoms", "value": 10, "unique": 0},
        {"id": "almoth-plain-house", "value": 8, "unique": 0},
-       {"id": "toman-head-empty-village-inn", "value": 6, "unique": 0}]},
+       {"id": "toman-head-empty-village-inn", "value": 6, "unique": 0},
+       {"id": "almoth-plain-inn", "value": 4, "unique": 0}]},
     {"people": "tar-valon", "value": 61,
      "new_parts": ["fountain", "bridge-railing"],
      "have": ["brick", "ashlar", "tiles", "slates", "thatch", "door", "window", "window-arched", "chimney", "steps", "arch", "cobbles", "stone-wall"],
