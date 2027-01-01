@@ -158,6 +158,7 @@ A folder in `src/styles`. `npm test` checks it is complete. `DEFAULT_STYLE` is i
 
 - The Wheel is the sun. It, the stars and the moon go round the globe by the clock alone (`src/layers/sky/heavens.ts`). **Never let the camera move them**, neither by flying nor by climbing, and never tie them to a place on the ground. Alexandra disliked both.
 - A day takes 24 minutes, and over the Westlands the night goes by quickest, so on the far side of the world nights are long. The map opens just after midnight over the Westlands, with the Wheel behind the world. The moon opens in the phase it really has that day.
+- The clock button beside the search chooses an hour and holds it (`ui/hours.ts`, `SkyClock`), so nobody has to sit out the night. Only time itself and this may turn the sky.
 - `?hour=6.5` stops the sky at that hour over the Westlands, and `?moon=7` sets the days since new moon. Pictures to compare need both, and `tools/globe/look.mjs` has them as options.
 - Any place's hour comes from how high the Wheel stands over it. In Woven, `haze()` dyes everything by that, so whatever is drawn must go through it with its true `miles` and `dir`. Night must stay light enough to read the map by.
 - What shines at night sets `shine` in `shade.ts`: cities, coasts and everything in the `glow` role.

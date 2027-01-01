@@ -3,12 +3,14 @@ import table from '../../../world/skeleton/globe.json';
 import meta from '../../../world/skeleton/meta.json';
 import type { XY } from '../../contracts';
 import { Globe, type Dir } from '../../core/globe';
-import { daysAt, heavens, moonAge, OPENING } from './heavens';
+import { heavens, moonAge, OPENING, SkyClock } from './heavens';
 
 const g = new Globe(meta as any, table), dot = (a: Dir, b: Dir) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const angle = (a: Dir, b: Dir) => Math.acos(Math.min(1, Math.max(-1, dot(a, b))));
 const WESTLANDS: XY[] = [[0, 0], [-2000, -600], [300, -1900], [-1400, -1700], [300, 500]];
 const high = (p: XY, hour: number) => Math.asin(dot(heavens(g, (hour + 12) / 24, 0).wheel.to, g.footing(p).n));
+
+const daysAt = (seconds: number) => { const c = new SkyClock(); c.step(seconds); return c.days; };
 
 it('turns smoothly and only forward, slowest by day', () => {
   let most = 0, least = 1;
@@ -21,6 +23,20 @@ it('turns smoothly and only forward, slowest by day', () => {
   expect(least).toBeGreaterThan(0);
   expect(most / least).toBeGreaterThan(3);
   expect((daysAt(0) % 1) * 24).toBeCloseTo(12 + OPENING);
+});
+it('goes smoothly to an hour that is chosen, stays there, and goes on from it', () => {
+  const c = new SkyClock();
+  c.hold(15);
+  for (let i = 0, last = c.days; i < 240; i++, last = c.days) { c.step(1 / 60); expect(c.days - last).toBeLessThan(0.06); }
+  expect(c.hour).toBeCloseTo(15);
+  const there = c.days;
+  c.step(100);
+  expect(c.days).toBeCloseTo(there);
+  c.release();
+  expect(c.held).toBe(false);
+  c.step(1 / 60);
+  expect(c.days - there).toBeGreaterThan(0);
+  expect(c.days - there).toBeLessThan(0.0001);
 });
 it('has the Wheel rise in the east, stand in the south at noon and set in the west, all over the Westlands', () => {
   for (const p of WESTLANDS) {
