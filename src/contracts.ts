@@ -15,8 +15,6 @@ export interface Space {
   toWorld(sceneX: number, sceneZ: number): XY;
   /** One vertical exaggeration for the whole scene; it varies with camera altitude. Never hard-code another. */
   readonly exaggeration: number;
-  /** One size multiplier for buildings, trees and landmarks; it also varies with camera altitude. */
-  readonly propScale: number;
   /** Fires when the origin moves. Layers shift or rebuild their root objects. */
   onRebase(cb: (dx: number, dy: number) => void): () => void;
 }

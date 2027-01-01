@@ -10,14 +10,6 @@ export function levelFor(miles: number, sizeMiles: number, last: Level | null): 
   return miles < near * hold(0) ? 0 : miles < near * 4 * hold(1) ? 1 : 2;
 }
 
-/** Buildings grow with propScale like everything else. A model as big as Tar Valon can be seen without that,
- *  so it only grows once it would look small. Mountains keep their true width. */
-export function sizeFactor(l: PlacedLandmark, propScale: number, altitudeMiles: number): number {
-  if (l.isGround) return 1;
-  const miles = l.sizeFt / FEET_PER_MILE;
-  return miles < 2 ? propScale : Math.max(1, Math.min(propScale, (0.06 * altitudeMiles) / miles));
-}
-
 export interface Stand { pos: XY; turn: number; grow: number }
 
 /** Finds the nearest river within reach and sets the model across it, or facing it. */

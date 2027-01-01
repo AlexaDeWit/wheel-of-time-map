@@ -1,7 +1,7 @@
 // The whole layer over a made-up land, with no screen: which districts are drawn, and how.
 import { MeshBasicMaterial, PerspectiveCamera, Scene, Vector3, Frustum, Matrix4, Sphere, type Mesh } from 'three/webgpu';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { Ctx, Place, XY } from '../../contracts';
+import type { Ctx, Line, Place, XY } from '../../contracts';
 import { isBlocked, standingSpot } from './footprint';
 import { Picked } from '../../core/picked';
 import settlements from './index';
@@ -21,26 +21,25 @@ interface Shown { id: string; kind: number; use: number; big: number; size: numb
 function cardPicks({ things: all, rows }: Picked, camera: PerspectiveCamera): Shown[] {
   const things = all!, out: Shown[] = [], frustum = new Frustum().setFromProjectionMatrix(new Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)), ball = new Sphere(), FT = 1 / MILE;
   for (let b = 0; b * ROW < rows.length; b++) if (rows[b * ROW + 3]) for (let i = b * BLOCK; i < (b + 1) * BLOCK; i++) {
-    const r = rows.subarray(b * ROW, (b + 1) * ROW), d = things.subarray(i * PART, (i + 1) * PART), ts = r[2], use = Math.floor(d[AT.use]), seed = d[AT.use] - use, laid = use === 5;
-    const e = d.subarray(AT.ground), [k, part] = ts < 3 ? [0, (ts - 1) / 2] : ts < 10 ? [1, (ts - 3) / 7] : [2, Math.min(1, (ts - 10) / 30)];
-    const dry0 = e[k] > -5, dry1 = e[k + 1] > -5, dry = laid || (dry0 ? (dry1 ? 1 : 1 - part) : dry1 ? part : 0), a = dry0 ? e[k] : e[k + 1], stored = a + ((dry1 ? e[k + 1] : a) - a) * part;
-    const root = (h: number) => new Vector3(r[0] + d[AT.x] * ts, h * 2 - camera.position.y, r[1] + d[AT.z] * ts), feet = root(laid ? e[1] : stored).length() / (ts * FT);
+    const r = rows.subarray(b * ROW, (b + 1) * ROW), d = things.subarray(i * PART, (i + 1) * PART), use = Math.floor(d[AT.use]), seed = d[AT.use] - use, laid = use === 5;
+    const e = d.subarray(AT.ground), dry = laid || e[0] > -5;
+    const root = (h: number) => new Vector3(r[0] + d[AT.x], h * 2 - camera.position.y, r[1] + d[AT.z]), feet = root(e[laid ? 1 : 0]).length() / FT;
     const grown = (big: number, s: number) => { const from = big * uSeen.value * (1 - s * 0.2); return ease((from - feet) / (from / 2)); }, within = (share: number) => (share > 0 ? ease((share * (1 + EASE) - d[AT.order]) / (share * EASE)) : 0);
     const spot = Math.sin(d[AT.x] * 12.98 + d[AT.z] * 78.23) * 4375.5, big = Math.abs(d[AT.seen]), shows = big ? grown(big, spot - Math.floor(spot)) * r[7] : 1, own = grown(SEEN, seed) * r[7];
     const size = use === Use.House ? within(r[8]) : use === Use.Field ? within(r[9]) : use === Use.Ground ? shows * within(r[10]) : use === Use.Wall ? shows * r[11] : shows;
     if (size <= 0.004 || !dry) continue;
-    const reach = (Math.hypot(d[0], d[2]) + Math.hypot(d[AT.deep], d[AT.deep + 2])) / 2 + d[AT.tall] * Math.max(1, d[AT.seen + 1]) + Math.max(d[AT.up], d[AT.seen + 2]);
-    ball.set(root(laid ? e[1] + (e[0] - e[1]) * own : stored).add(camera.position), reach * ts * (use === Use.Mark ? r[5] : use === Use.House ? r[4] : 1));
+    const reach = ((Math.hypot(d[0], d[2]) + Math.hypot(d[AT.deep], d[AT.deep + 2])) / 2) * (use === Use.House ? r[4] : 1) + d[AT.tall] * Math.max(1, d[AT.seen + 1]) + Math.max(d[AT.up], d[AT.seen + 2]);
+    ball.set(root(laid ? e[1] + (e[0] - e[1]) * own : e[0]).add(camera.position), reach);
     if (!frustum.intersectsSphere(ball)) continue;
     out.push({ id: [d[AT.kind], d[AT.x], d[AT.z], d[AT.up], d[0], d[AT.tall]].join(), kind: d[AT.kind], use, big, size, seed, feet, row: [...r], data: [...d] });
   }
   return out;
 }
 
-async function start(places: Place[], tier: 'low' | 'high' = 'low') {
+async function start(places: Place[], tier: 'low' | 'high' = 'low', lines: Line[] = []) {
   const scene = new Scene(), camera = new PerspectiveCamera(55, 0.45, 0.001, 5000), material = () => new MeshBasicMaterial(), flight = { altitudeMiles: 0, pos: [0, 0] as XY };
   const refine: ((x0: number, y0: number, x1: number, y1: number) => void)[] = [], space = {
-    propScale: 1, exaggeration: 2, toScene: (p: XY, ft: number, out = new Vector3()) => out.set(p[0], (ft / MILE) * 2, -p[1]),
+    exaggeration: 2, toScene: (p: XY, ft: number, out = new Vector3()) => out.set(p[0], (ft / MILE) * 2, -p[1]),
   };
   const ctx = {
     scene, camera, space, flight, quality: { tier }, renderer: {
@@ -48,7 +47,7 @@ async function start(places: Place[], tier: 'low' | 'high' = 'low') {
       getArrayBufferAsync: async () => { const each = new Uint32Array(200); for (const p of shown()) each[p.kind]++; return each.buffer; },
     }, style: { material, biomeColor: new Array(40).fill('#808080') },
     terrain: { elevFt: () => 100, cover: () => null, onRefine: (cb: typeof refine[number]) => { refine.push(cb); return () => {}; } },
-    world: { places, lines: [], meta: { xMin: -11000, xMax: 11000, yMin: -5000, yMax: 5000 } },
+    world: { places, lines, meta: { xMin: -11000, xMax: 11000, yMin: -5000, yMax: 5000 } },
   } as unknown as Ctx;
   let picked: Picked | undefined;
   vi.spyOn(Picked.prototype, 'flush').mockImplementation(function (this: Picked) { picked = this; for (const m of this.meshes) m.visible = true; });
@@ -56,7 +55,6 @@ async function start(places: Place[], tier: 'low' | 'high' = 'low') {
   await settlements.init(ctx);
   const look = (pos: XY, feet: number, heading = 0, pitch = -0.1) => {
     flight.pos = pos; flight.altitudeMiles = feet / MILE;
-    space.propScale = Math.max(1, (flight.altitudeMiles / 3) ** 0.6);
     camera.position.set(pos[0], (100 / MILE) * 2 + feet / MILE, -pos[1]);
     camera.rotation.set(pitch, -heading, 0, 'YXZ');
     camera.updateMatrixWorld(); camera.updateProjectionMatrix();
@@ -90,12 +88,39 @@ describe('the settlements layer', { timeout: 60_000 }, () => {
     for (const cb of a.refine) cb(-2, -2, 2, 2);
     for (let i = 0; i < 20; i++) { await a.run(3); expect(a.parts()).toBeGreaterThan(before * 0.95); }
   });
-  it('swells the houses of every distant town, whichever comes first', async () => {
-    const a = await start([CAEMLYN, place('tanchico', [25, 40], 'taraboner'), place('lugard', [-25, 30], 'murandian')]);
-    a.look([0, -60], 150 * MILE, 0, -1.2); await a.run(900);
+  it('lets a few wide houses stand for many in every distant town, whichever comes first', async () => {
+    const a = await start([CAEMLYN, place('tanchico', [6, 14], 'taraboner'), place('tear-city', [-5, 12], 'tairen')]);
+    a.look([0, -14], 40 * MILE, 0, -1.2); await a.run(900);
     const swells = new Map(a.shown().filter((p) => p.use === Use.House).map((p) => [p.row[0], p.row[4]]));
     expect(swells.size).toBe(3);
-    for (const s of swells.values()) expect(s).toBeGreaterThan(3);
+    for (const s of swells.values()) expect(s).toBeGreaterThan(1.5);
+  });
+  it('covers the same ground from the street to 50 miles up, and keeps off its river', async () => {
+    const miles = [0.01, 0.3, 1, 3, 5, 8, 12, 20, 30, 50];
+    for (const [id, culture, type, x] of [['cairhien-city', 'cairhienin', 'city', -1.25], ['caemlyn', 'andoran', 'city', -3.2], ['baerlon', 'andoran', 'town', -0.9], ['tear-city', 'tairen', 'city', -3]] as const) {
+      const river = { id: 'r', name: 'r', type: 'river', importance: 1, points: [[x, 20, 0, 0.3], [x, -20, 0, 0.3]] } as unknown as Line;
+      const a = await start([place(id, [0, 0], culture, type)], 'low', [river]), edges: number[][] = [];
+      for (const up of miles) {
+        a.look([0, 0], up * MILE, 0, -Math.PI / 2 + 0.001); await a.run(up === miles[0] ? 700 : 150);
+        const edge = [Infinity, -Infinity, Infinity, -Infinity];
+        let bank = Infinity;
+        for (const { row, data: d, use, size } of a.shown()) if (use !== Use.Field) {
+          const k = (use === Use.House ? row[4] : 1) * size / 2, w = (Math.abs(d[0]) + Math.abs(d[AT.deep])) * k, h = (Math.abs(d[2]) + Math.abs(d[AT.deep + 2])) * k, e = row[0] + d[AT.x], n = row[1] + d[AT.z];
+if (use === Use.House) { bank = Math.min(bank, e - w); continue; } // docks may stand in the water, and a few far houses stand for many
+          edge[0] = Math.min(edge[0], e - w); edge[1] = Math.max(edge[1], e + w); edge[2] = Math.min(edge[2], n - h); edge[3] = Math.max(edge[3], n + h);
+        }
+        if (up >= 8) edges.push(edge); // all of it is in the picture
+        expect(bank, `${id} at ${up}`).toBeGreaterThan(x + 0.15 - 0.03); // a wide house may lean over the bank a little
+      }
+      const wide = edges[0][1] - edges[0][0];
+      // Never more ground than from 8 miles up, and only the outermost scraps may be too small to draw.
+      edges.forEach((e, n) => e.forEach((v, i) => {
+        const out = ((v - edges[0][i]) / wide) * (i % 2 ? 1 : -1);
+        expect(out, `${id}, edge ${i} at height ${n}`).toBeLessThan(0.005);
+        expect(out, `${id}, edge ${i} at height ${n}`).toBeGreaterThan(-0.08);
+      }));
+      settlements.dispose!(); vi.restoreAllMocks();
+    }
   });
   it('keeps the same houses, of the same colours, while the camera pans', async () => {
     const a = await start([CAEMLYN]), marks = () => new Set(a.shown().map((p) => p.data.join()));
@@ -136,10 +161,10 @@ describe('the settlements layer', { timeout: 60_000 }, () => {
   });
   it('sends nothing new from high up', async () => {
     const a = await start([CAEMLYN, TEAR]);
-    a.look([0, -300], 300 * MILE, 0, -1.2); await a.run(600);
+    a.look([0, -20], 40 * MILE, 0, -1.2); await a.run(600);
     expect(a.parts()).toBeGreaterThan(10);
     const sent = vi.spyOn(Picked.prototype, 'send');
-    for (let i = 0; i < 20; i++) { a.look([0, -300 + i * 0.5], 300 * MILE, 0, -1.2); await a.run(3); }
+    for (let i = 0; i < 20; i++) { a.look([0, -20 + i * 0.1], 40 * MILE, 0, -1.2); await a.run(3); }
     expect(sent.mock.calls.length).toBeLessThan(20);
   });
   it('stays within the phone budget in and over the biggest cities', async () => {

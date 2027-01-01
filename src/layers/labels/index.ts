@@ -86,9 +86,9 @@ function project(it: Item): boolean {
   if (!(Math.abs(at.x) < 1.3 && Math.abs(at.y) < 1.3)) return false;
   it.lift = 0;
   if (placed) {
-    // Clear the roofs, or the tower: both grow with propScale. Peaks are already ground.
+    // Clear the roofs, or the tower. Peaks are already ground.
     const tall = placed.type === 'peak' ? 0 : placed.landmark ? 700 : 80;
-    it.lift = 7 + Math.min(height * 0.2, ((tall / FEET_PER_MILE) * space.propScale * focal) / depth);
+    it.lift = 7 + Math.min(height * 0.2, ((tall / FEET_PER_MILE) * focal) / depth);
   }
   it.angle = 0;
   if (it.toward) {
@@ -245,7 +245,7 @@ const labels: Layer = {
       solve(altitudeMiles);
       for (const it of live) it.el!.classList.toggle('picked', it.of.data.id === picked);
     }
-    const now = performance.now(), near = 12 * ctx.space.propScale;
+    const now = performance.now(), near = 12;
     for (const it of live) {
       const there = project(it);
       if (!there || (!it.on && now - it.offAt > FADE_MS)) {

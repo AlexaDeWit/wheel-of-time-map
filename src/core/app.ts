@@ -134,7 +134,6 @@ export async function startApp(root: HTMLElement, onLost: () => void, { times = 
     camera.updateMatrixWorld();
 
     sceneUniforms.uExaggeration.value = space.exaggeration;
-    sceneUniforms.uPropScale.value = space.propScale;
     sceneUniforms.uTime.value = f.time;
     const wrap = (v: number) => ((v % 1024) + 1024) % 1024;
     sceneUniforms.uOrigin.value.set(wrap(space.patternOrigin.x), wrap(space.patternOrigin.y));
