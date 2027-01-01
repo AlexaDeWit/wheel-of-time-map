@@ -70,7 +70,7 @@ export const midnight: Building = {
     { what: 'Legend says that the Imperial family will return to them in a time of dire need, to put right what is wrong.', basis: 'book', src: [{ book: 'ToM', ch: 'glossary' }] },
     { what: 'Deain, who made the first a’dam, was held here once she was leashed herself. Her screams are said to have shaken the towers.', basis: 'book', src: [{ book: 'TGH', ch: 40 }, { book: 'Companion' }] },
     { what: 'Twelve stand in a ring, like hours, and the thirteenth and tallest in their middle.', basis: 'guess', why: 'The books give the number and not the plan. We took it from the name.' },
-    { what: 'Their heights, from about 250 to 430 feet, and the walled yards round them.', basis: 'guess', why: 'The books call them tall, and fortresses, and say no more.' },
+    { what: 'Their heights, from about 260 to 450 feet, and the walled yards round them.', basis: 'guess', why: 'The books call them tall, and fortresses, and say no more.' },
     { what: 'Each is a cluster of leaning shafts under a crown of raw slabs, without any carving.', basis: 'guess', why: 'The rough blocks and their look of primal strength are in the book. The shapes are ours.' },
     { what: 'We made the blocks huge, like the walls of Mycenae and Tiryns.', basis: 'history', read: [CYCLOPEAN], why: 'The books say that the blocks are rough, and not how large. Bronze Age Greeks built so, and the look is as raw.' },
     { what: 'Stumps of felled trees dot the plain, and low stone houses for a garrison stand in the yards.', basis: 'guess', why: 'The axe is in the book. Armies were once based here, but the houses are ours.' },
