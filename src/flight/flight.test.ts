@@ -200,4 +200,16 @@ describe('trips', () => {
     expect(r.travelling).toBe(false);
     expect(r.pos[0]).toBeLessThan(400);
   });
+  it('rises without a jolt when finer ground comes in underfoot', () => {
+    let ft = 0;
+    const r = make(() => ft);
+    r.place([0, 0], MIN_CLEAR, 0, 0);
+    run(r, {}, 0.5);
+    ft = 2;
+    let was = r.y, most = 0;
+    const rise = (2 / 6000) * exaggerationAt(r.y);
+    run(r, {}, 1, () => { most = Math.max(most, r.y - was); was = r.y; });
+    expect(most).toBeLessThan(rise * 0.3);
+    expect(r.clear).toBeCloseTo(MIN_CLEAR, 5);
+  });
 });
