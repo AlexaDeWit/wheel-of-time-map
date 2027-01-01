@@ -980,6 +980,104 @@
    ]
   },
   {
+   "id": "algarins-manor",
+   "name": "Algarin's manor",
+   "kind": "place",
+   "type": "other",
+   "region": "tear",
+   "importance": 5,
+   "terrain": "Muddy fields, with the Spine of the World in reach to the east.",
+   "look": "A rambling country house that grew piece by piece, the home of a lesser Tairen lord.",
+   "src": [
+    {
+     "book": "CoT",
+     "ch": 23,
+     "note": "a day's hard ride from the Spine, inside Tear"
+    },
+    {
+     "book": "KoD",
+     "ch": 18
+    },
+    {
+     "book": "KoD",
+     "ch": 19
+    }
+   ],
+   "rel": [
+    {
+     "to": "tear",
+     "how": "in",
+     "stated": true,
+     "confidence": "medium",
+     "src": [
+      {
+       "book": "CoT",
+       "ch": 23,
+       "note": "a day's hard ride from the Spine, inside Tear"
+      },
+      {
+       "book": "KoD",
+       "ch": 18
+      },
+      {
+       "book": "KoD",
+       "ch": 19
+      }
+     ],
+     "file": "heartlands-south"
+    },
+    {
+     "to": "spine-of-the-world",
+     "how": "near",
+     "stated": true,
+     "confidence": "medium",
+     "src": [
+      {
+       "book": "CoT",
+       "ch": 23,
+       "note": "a day's hard ride from the Spine, inside Tear"
+      },
+      {
+       "book": "KoD",
+       "ch": 18
+      },
+      {
+       "book": "KoD",
+       "ch": 19
+      }
+     ],
+     "file": "heartlands-south"
+    },
+    {
+     "to": "stedding-shangtai",
+     "how": "near",
+     "stated": true,
+     "confidence": "medium",
+     "src": [
+      {
+       "book": "CoT",
+       "ch": 23,
+       "note": "a day's hard ride from the Spine, inside Tear"
+      },
+      {
+       "book": "KoD",
+       "ch": 18
+      },
+      {
+       "book": "KoD",
+       "ch": 19
+      }
+     ],
+     "file": "heartlands-south"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true,
+   "files": [
+    "heartlands-south"
+   ]
+  },
+  {
    "id": "alindaer",
    "name": "Alindaer",
    "kind": "place",
@@ -4364,6 +4462,85 @@
    "stated": true,
    "files": [
     "heartlands-south"
+   ]
+  },
+  {
+   "id": "blood-springs",
+   "name": "Blood Springs",
+   "kind": "place",
+   "type": "battlefield",
+   "region": "shienar",
+   "importance": 4,
+   "terrain": "A river running over red rocks, with hills beside it and rough land to the east.",
+   "look": "The rocks under the water are red, so the river seems to run with blood.",
+   "src": [
+    {
+     "book": "AMoL",
+     "ch": 18,
+     "note": "its name, its hills, and the army's retreat to it"
+    },
+    {
+     "book": "AMoL",
+     "ch": 24
+    },
+    {
+     "book": "AMoL",
+     "ch": 28,
+     "note": "rough land east of the hills"
+    }
+   ],
+   "rel": [
+    {
+     "to": "river-mora",
+     "how": "on",
+     "stated": false,
+     "confidence": "low",
+     "src": [
+      {
+       "book": "AMoL",
+       "ch": 18,
+       "note": "its name, its hills, and the army's retreat to it"
+      },
+      {
+       "book": "AMoL",
+       "ch": 24
+      },
+      {
+       "book": "AMoL",
+       "ch": 28,
+       "note": "rough land east of the hills"
+      }
+     ],
+     "file": "heartlands-north"
+    },
+    {
+     "to": "field-of-merrilor",
+     "how": "upstream",
+     "stated": false,
+     "confidence": "low",
+     "src": [
+      {
+       "book": "AMoL",
+       "ch": 18,
+       "note": "its name, its hills, and the army's retreat to it"
+      },
+      {
+       "book": "AMoL",
+       "ch": 24
+      },
+      {
+       "book": "AMoL",
+       "ch": 28,
+       "note": "rough land east of the hills"
+      }
+     ],
+     "file": "heartlands-north"
+    }
+   ],
+   "confidence": "low",
+   "stated": false,
+   "files": [
+    "heartlands-north"
    ]
   },
   {
@@ -12388,6 +12565,79 @@
    ]
   },
   {
+   "id": "hawal-ford",
+   "name": "Hawal Ford",
+   "kind": "place",
+   "type": "other",
+   "region": "shienar",
+   "importance": 5,
+   "terrain": "River shallows just below the south end of Polov Heights, with bogs on the Arafellin side.",
+   "look": "The only good crossing of the Mora near Merrilor, between Arafel and Shienar.",
+   "src": [
+    {
+     "book": "AMoL",
+     "ch": 5
+    },
+    {
+     "book": "AMoL",
+     "ch": 36
+    },
+    {
+     "book": "AMoL",
+     "ch": 37
+    }
+   ],
+   "rel": [
+    {
+     "to": "river-mora",
+     "how": "on",
+     "stated": true,
+     "confidence": "high",
+     "src": [
+      {
+       "book": "AMoL",
+       "ch": 5
+      },
+      {
+       "book": "AMoL",
+       "ch": 36
+      },
+      {
+       "book": "AMoL",
+       "ch": 37
+      }
+     ],
+     "file": "heartlands-north"
+    },
+    {
+     "to": "field-of-merrilor",
+     "how": "near",
+     "stated": true,
+     "confidence": "high",
+     "src": [
+      {
+       "book": "AMoL",
+       "ch": 5
+      },
+      {
+       "book": "AMoL",
+       "ch": 36
+      },
+      {
+       "book": "AMoL",
+       "ch": 37
+      }
+     ],
+     "file": "heartlands-north"
+    }
+   ],
+   "confidence": "high",
+   "stated": true,
+   "files": [
+    "heartlands-north"
+   ]
+  },
+  {
    "id": "heeth-tower",
    "name": "Heeth Tower",
    "kind": "place",
@@ -14952,6 +15202,50 @@
    ]
   },
   {
+   "id": "kandor-ford",
+   "name": "Ford into Arafel",
+   "kind": "place",
+   "type": "battlefield",
+   "region": "kandor",
+   "importance": 5,
+   "terrain": "A ford in a deep river, less than a quarter of a mile from hills that run east and west along Kandor's southern edge.",
+   "look": "Crossing at the south-eastern tip of Kandor, where Egwene's army holds the river. The book gives the ford no name; ours only says what it is.",
+   "src": [
+    {
+     "book": "AMoL",
+     "ch": 25
+    },
+    {
+     "book": "AMoL",
+     "ch": 26
+    }
+   ],
+   "rel": [
+    {
+     "to": "kandor-arafel-border-river",
+     "how": "on",
+     "stated": true,
+     "confidence": "high",
+     "src": [
+      {
+       "book": "AMoL",
+       "ch": 25
+      },
+      {
+       "book": "AMoL",
+       "ch": 26
+      }
+     ],
+     "file": "heartlands-north"
+    }
+   ],
+   "confidence": "high",
+   "stated": true,
+   "files": [
+    "heartlands-north"
+   ]
+  },
+  {
    "id": "katar",
    "name": "Katar",
    "kind": "place",
@@ -15298,6 +15592,73 @@
    "stated": true,
    "files": [
     "far-lands"
+   ]
+  },
+  {
+   "id": "kings-crossing",
+   "name": "King's Crossing",
+   "kind": "place",
+   "type": "village",
+   "region": "altara",
+   "importance": 5,
+   "terrain": "Low, forested hills with farms in the clearings, a few miles south of the border with Andor.",
+   "look": "Village with a wooden bridge over a narrow river, the Reshalle. Lady Deirdru's manor stands some miles short of it on the same road.",
+   "src": [
+    {
+     "book": "KoD",
+     "ch": 27,
+     "note": "the village, its bridge, the border, and the distance to Caemlyn"
+    }
+   ],
+   "rel": [
+    {
+     "to": "altara",
+     "how": "in",
+     "stated": true,
+     "confidence": "medium",
+     "src": [
+      {
+       "book": "KoD",
+       "ch": 27,
+       "note": "the village, its bridge, the border, and the distance to Caemlyn"
+      }
+     ],
+     "file": "heartlands-south"
+    },
+    {
+     "to": "caemlyn",
+     "how": "direction",
+     "dir": "W",
+     "stated": true,
+     "confidence": "medium",
+     "src": [
+      {
+       "book": "KoD",
+       "ch": 27,
+       "note": "the village, its bridge, the border, and the distance to Caemlyn"
+      }
+     ],
+     "file": "heartlands-south"
+    },
+    {
+     "to": "border-andor",
+     "how": "near",
+     "stated": true,
+     "confidence": "medium",
+     "src": [
+      {
+       "book": "KoD",
+       "ch": 27,
+       "note": "the village, its bridge, the border, and the distance to Caemlyn"
+      }
+     ],
+     "file": "heartlands-south"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true,
+   "files": [
+    "heartlands-south"
    ]
   },
   {
@@ -34294,6 +34655,58 @@
     }
    ],
    "confidence": "high",
+   "stated": true,
+   "files": [
+    "heartlands-north"
+   ]
+  },
+  {
+   "id": "worlds-end-cliff-top",
+   "name": "World's End",
+   "kind": "place",
+   "type": "other",
+   "region": "saldaea",
+   "importance": 4,
+   "terrain": "Level ground that stops at a sea cliff.",
+   "look": "The land simply ends. Past the cliff's edge there is nothing but ocean. Lan starts his ride across the Borderlands here.",
+   "src": [
+    {
+     "book": "KoD",
+     "ch": 20,
+     "note": "where Nynaeve leaves Lan, at the far western end of the Borderlands"
+    }
+   ],
+   "rel": [
+    {
+     "to": "saldaea",
+     "how": "in",
+     "stated": true,
+     "confidence": "medium",
+     "src": [
+      {
+       "book": "KoD",
+       "ch": 20,
+       "note": "where Nynaeve leaves Lan, at the far western end of the Borderlands"
+      }
+     ],
+     "file": "heartlands-north"
+    },
+    {
+     "to": "kayacun",
+     "how": "near",
+     "stated": true,
+     "confidence": "medium",
+     "src": [
+      {
+       "book": "KoD",
+       "ch": 20,
+       "note": "where Nynaeve leaves Lan, at the far western end of the Borderlands"
+      }
+     ],
+     "file": "heartlands-north"
+    }
+   ],
+   "confidence": "medium",
    "stated": true,
    "files": [
     "heartlands-north"
