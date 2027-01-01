@@ -2,6 +2,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { Biome, type Landmark, type StylePack } from '../contracts';
+import { buildNow } from '../landmarks/kit';
 
 const CSS_KEYS = ['--ui-bg', '--ui-text', '--ui-muted', '--ui-accent', '--ui-border', '--ui-font', '--label-text', '--label-halo'];
 const packs = import.meta.glob<{ default: StylePack }>('../styles/*/index.ts', { eager: true });
@@ -30,6 +31,6 @@ describe('landmarks', () => {
   it.each(Object.entries(landmarks))('%s matches its folder and builds every level', (path, { default: l }) => {
     expect(l.id).toBe(folder(path));
     const style = Object.values(packs)[0].default;
-    for (const level of [0, 1, 2] as const) expect(l.build(level, style)).toBeTruthy();
+    for (const level of [0, 1, 2] as const) expect(buildNow(l, level, style)).toBeTruthy();
   });
 });

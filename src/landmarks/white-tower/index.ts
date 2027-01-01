@@ -13,7 +13,7 @@ import { Biome, FEET_PER_MILE as MILE } from '../../contracts';
 import {
   BRIDGES, east, farEast, farWest, groveAt, GROUNDS, HARBOURS, LAKE_NORTH, LAKE_SOUTH, NORTH, QUAY_FT, rim, SHELLS, SOUTH, TOWERS, west,
 } from './plan';
-import { at, bar, block, cone, drum, flat, Kit, mix, noise, patch, random, smooth, turned, type PlacedLandmark } from '../kit';
+import { at, bar, block, cone, drum, flat, Kit, mix, noise, patch, random, smooth, turned, type PlacedLandmark, type Steps } from '../kit';
 
 const flatAt = ([x, z]: readonly number[]) => new Vector3(x * MILE, 0, z * MILE);
 const shore = (turn: number) => rim(east, west, NORTH, SOUTH, turn);
@@ -56,18 +56,20 @@ function theTower(kit: Kit, sides: number, near: boolean) {
   kit.add('whitestone', bar([[-g, -g], [g, -g], [g, g], [-g, g], [-g, -g]].map(([x, z]) => new Vector3(x, 14, z + cz)), 14, 30));
 }
 
-function sixBridges(kit: Kit, n: number, ribs: number) {
+function* sixBridges(kit: Kit, n: number, ribs: number): Steps<void> {
   for (const { gate, end } of BRIDGES) {
     const from = flatAt(gate), to = flatAt(end);
     const deck = (t: number) => from.clone().lerp(to, t).setY(40 + 165 * Math.sin(Math.PI * t));
     const across = new Vector3(0, 1, 0).cross(to.clone().sub(from)).normalize();
     const line = (f: (t: number) => Vector3) => Array.from({ length: n + 1 }, (_, i) => f(i / n));
+    yield;
     kit.add('whitestone', bar(line(deck), 90, 14));
     if (!ribs) continue;
     for (const s of [-1, 1]) {
       const low = (t: number) => from.clone().lerp(to, mix(0.02, 0.98, t)).setY(4 + 155 * Math.sin(Math.PI * t) ** 0.85).addScaledVector(across, s * 40);
       kit.add('whitestone', bar(line(low), 10, 14));
       for (let i = 1; i < ribs; i++) { // the lace
+        if (i % 16 === 0) yield;
         const t = i / ribs, u = Math.min(0.99, Math.max(0.01, t + (i % 2 ? 0.6 : -0.6) / ribs));
         kit.add('whitestone', bar([low(t), deck(u).addScaledVector(across, s * 42)], 7, 7));
       }
@@ -78,9 +80,10 @@ function sixBridges(kit: Kit, n: number, ribs: number) {
 
 const whiteTower: PlacedLandmark = {
   id: 'white-tower', placeId: 'white-tower', sizeFt: 14 * MILE,
-  build(level, style, rich = false) {
+  *build(level, style, rich = false) {
     const kit = new Kit(), rnd = random(4_242), near = level === 0;
     theTower(kit, [rich ? 48 : 22, 12, 8][level], near);
+    yield;
 
     // The island on its quays, inside the Shining Walls.
     const line = wallLine([96, 48, 24][level]), wall = level < 2 ? 50 : 70;
@@ -94,11 +97,12 @@ const whiteTower: PlacedLandmark = {
       kit.add('whitestone', bar(points, 44, 72));
       kit.add('whitestone', drum(60, 50, 120, 10), at(points[0].x, 0, points[0].z));
     }
-    sixBridges(kit, [rich ? 36 : 14, 8, 5][level], [rich ? 44 : 10, 0, 0][level]);
+    yield* sixBridges(kit, [rich ? 36 : 14, 8, 5][level], [rich ? 44 : 10, 0, 0][level]);
 
     // Tall towers in clusters, joined high up. Some buildings are shells and waves.
     const tall: Vector3[] = [];
     for (const { x: X, z: Z, w, h, i } of TOWERS) {
+      yield;
       if (i >= [7, 3, 1][level]) continue;
       const x = X * MILE, z = Z * MILE;
       kit.add('whitestone', turned([[w * 1.25, 0], [w * 0.86, h * 0.5], [w * 0.75, h], [w * 1.05, h + 8], [w * 0.9, h + 24], [w * 0.4, h + 52], [0, h + 86]], near ? (rich ? 14 : 6) : 5), at(x, 0, z));
@@ -109,7 +113,7 @@ const whiteTower: PlacedLandmark = {
       tall.push(new Vector3(x, h, z));
     }
     if (near) {
-      for (let i = 0; i < tall.length; i++) for (let j = i + 1; j < tall.length; j++) {
+      for (let i = 0; i < tall.length; i++, yield) for (let j = i + 1; j < tall.length; j++) {
         const a = tall[i], b = tall[j], d = Math.hypot(a.x - b.x, a.z - b.z);
         if (d > 1_250) continue;
         const y = Math.min(a.y, b.y) * 0.82;
@@ -127,6 +131,7 @@ const whiteTower: PlacedLandmark = {
     }
 
     // The bridge towns. The city's own houses are in the settlements layer, in tar-valon.ts.
+    yield;
     const walls: Matrix4[] = [], halls: Matrix4[] = [];
     const house = (x: number, z: number, turn: number, w: number, h: number, d: number) => (level < 2 && rnd() < 0.3 ? halls : walls).push(at(x, -4, z, turn, w, h, d)); // white stone or tiled
     if (level < 2) for (const { gate, end } of BRIDGES) for (let i = 0; i < [rich ? 260 : 90, 12][level]; i++) {
@@ -141,6 +146,7 @@ const whiteTower: PlacedLandmark = {
     kit.crowd('roof', cone(0.76, 0.42, 4).rotateY(Math.PI / 4).translate(0, 0.98, 0), walls);
 
     // The Grove's Great Trees, and trees in the Tower grounds.
+    yield;
     const trees: Matrix4[] = [];
     for (let i = 0; i < [rich ? 1_500 : 108, 50, 16][level]; i++) {
       const a = rnd() * 2 * Math.PI, d = Math.sqrt(rnd()), wide = mix(110, 210, rnd()) * (near && rich ? 0.75 : 1.2);
@@ -153,11 +159,11 @@ const whiteTower: PlacedLandmark = {
     }
     kit.crowd('leaf', new IcosahedronGeometry(1, 0), trees);
 
-    const out = kit.build(style);
+    const out = yield* kit.build(style);
     if (level === 2) return out;
     // The island, the two arms of the Erinin and the far banks. The banks follow pad.ts down to the land around.
     const segments = [96, 60][level], BANK = [0, 16, 900, 4_000, 5_500, 7_000, 8_500, 10_500], RINGS = 4 + BANK.length;
-    out.add(patch(style, {
+    out.add(yield* patch(style, {
       rings: RINGS, segments,
       point(ring, turn) {
         if (ring < 3) { // the Tower's lawns

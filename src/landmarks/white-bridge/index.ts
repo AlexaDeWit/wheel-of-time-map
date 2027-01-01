@@ -12,18 +12,19 @@ const line = (n: number, f: (t: number) => Vector3) => Array.from({ length: n + 
 
 const whiteBridge: PlacedLandmark = {
   id: 'white-bridge', placeId: 'whitebridge', sizeFt: 2 * HALF + 900, levelOverFt: HALF, river: 'span', spanFt: 3_400,
-  build(level, style, rich = false) {
+  *build(level, style, rich = false) {
     const kit = new Kit(), n = [rich ? 96 : 48, 24, 10][level];
     const DECK = [70, 200, 420][level], stout = [1, 3, 5][level];
     kit.add('whitestone', bar(line(n, (t) => new Vector3(t * HALF, deckFt(t), 0)), DECK, 9 * stout));
     if (level < 2) {
       for (const s of [-1, 1]) {
+        yield;
         const lowFt = (t: number) => 8 + (RISE - 45) * (1 - t * t) ** 0.8, z = (t: number) => s * (DECK / 2 + 46 * t * t);
         kit.add('whitestone', bar(line(n, (t) => new Vector3(t * HALF * 0.97, lowFt(t), z(t))), 9 * stout, 12 * stout));   // the arch below
         kit.add('whitestone', bar(line(n, (t) => new Vector3(t * HALF, deckFt(t) + 13, s * DECK / 2)), 3 * stout, 5 * stout)); // the rail
         // Webbing: two crossing sets of threads between arch and deck.
         const threads = [rich ? 72 : 36, 14][level];
-        for (let i = 0; i < threads; i++) for (const lean of [-1, 1]) {
+        for (let i = 0; i < threads; i++, yield) for (const lean of [-1, 1]) {
           const t = mix(-0.97, 0.97, (i + 0.5) / threads), u = Math.max(-0.99, Math.min(0.99, t + lean * 2.4 / threads));
           kit.add('whitestone', bar([new Vector3(t * HALF * 0.97, lowFt(t), z(t)), new Vector3(u * HALF, deckFt(u) - 4, s * DECK * 0.45)], 3.5 * stout, 3.5 * stout));
         }
@@ -35,7 +36,7 @@ const whiteBridge: PlacedLandmark = {
       for (const s of [-1, 1]) kit.add('whitestone', block(260, 330, 190, 0.8), at(s * (HALF + 90), -300, 0)); // springs from the banks
     }
     kit.add('stone', block(560, 316, 620, 0.98), at(HALF + 470, -300, 0)); // the square, on the town's side
-    return kit.build(style);
+    return yield* kit.build(style);
   },
 };
 export default whiteBridge;

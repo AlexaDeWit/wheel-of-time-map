@@ -1,0 +1,38 @@
+import { describe, expect, it } from 'vitest';
+import { Clock, forget, wake } from './motion';
+
+describe('the clock', () => {
+  const run = (gaps: number[]) => { const c = new Clock(); return gaps.map((g) => c.step(g)); };
+  const sum = (v: number[]) => v.reduce((a, b) => a + b, 0);
+  it('passes an even beat on as it is', () => {
+    for (const s of run(Array(50).fill(1 / 60))) expect(s).toBeCloseTo(1 / 60, 9);
+  });
+  it('evens out a beat that changes from frame to frame, and keeps time', () => {
+    const gaps = Array.from({ length: 300 }, (_, i) => (i % 3 ? 1 / 120 : 1 / 40)), steps = run(gaps), late = steps.slice(60);
+    expect(Math.max(...late) / Math.min(...late)).toBeLessThan(1.35); // 3 before
+    expect(Math.abs(sum(steps) - sum(gaps))).toBeLessThan(0.05);
+  });
+  it('settles on a new beat, and lets a pause go', () => {
+    expect(run([...Array(40).fill(1 / 120), ...Array(80).fill(1 / 30)]).at(-1)).toBeCloseTo(1 / 30, 2);
+    const after = run([...Array(40).fill(1 / 60), 5, ...Array(60).fill(1 / 60)]);
+    expect(after[40]).toBe(0.1);
+    expect(Math.min(...after)).toBeGreaterThan(0);
+    expect(after.at(-1)).toBeCloseTo(1 / 60, 2);
+  });
+});
+
+describe('work between frames', () => {
+  it('runs until it is done, and others get their turn', async () => {
+    let a = 0, b = 0;
+    wake(() => ++a < 5);
+    wake(() => ++b < 2);
+    await expect.poll(() => [a, b]).toEqual([5, 2]);
+  });
+  it('can be called off', async () => {
+    let n = 0;
+    const chore = () => { n++; return true; };
+    wake(chore); forget(chore);
+    await new Promise((r) => setTimeout(r, 30));
+    expect(n).toBe(0);
+  });
+});

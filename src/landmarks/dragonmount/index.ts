@@ -29,11 +29,11 @@ function shapeFt(x: number, z: number, foot: number): number {
 
 const dragonmount: PlacedLandmark = {
   id: 'dragonmount', placeId: 'dragonmount', sizeFt: 2 * REACH, isGround: true,
-  build(level, style, rich = false) {
+  *build(level, style, rich = false) {
     const [rings, segments] = ([rich ? [120, 220] : [56, 112], [34, 72], [16, 36]] as const)[level];
     const ventFt = (g: Ground) => Math.max(shapeFt(VENT.x, VENT.z, footFt(g, REACH)), g.at(VENT.x, VENT.z)) + 100;
     let foot = 0;
-    const mountain = patch(style, {
+    const mountain = yield* patch(style, {
       rings, segments,
       point(ring, turn) {
         const r = REACH * (ring / rings) ** 1.7, a = turn * 2 * Math.PI;

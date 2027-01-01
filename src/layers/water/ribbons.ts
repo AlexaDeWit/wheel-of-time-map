@@ -10,6 +10,8 @@ import { Course, eyeOf, type Node } from './course';
 
 /** Points shared out by quality: twice as many triangles. */
 const POINTS = { low: 8_000, mid: 16_000, high: 24_000 };
+/** Time to spend on new lines in a frame. */
+const SLICE_MS = 0.7;
 /** Length of a piece as a share of its distance. */
 const DETAIL = { low: 0.02, mid: 0.015, high: 0.012 };
 
@@ -38,7 +40,11 @@ export class Ribbons {
   private anchor: XY = [0, 0];
   private capacity = 0;
   private coarser = 1;
-  private last = { x: Infinity, y: 0, height: 1, wait: 0 };
+  /** Where the eye was for the lines on screen. */
+  private last = { x: Infinity, y: 0, height: 1 };
+  private wait = 0;
+  /** New lines, worked out a little each frame. The old ones stay on screen until they are done. */
+  private draft: Generator<void, void> | null = null;
   private readonly stale: Parameters<Course['forget']>[] = [];
   private readonly unwatch: (() => void)[] = [];
 
@@ -105,24 +111,26 @@ export class Ribbons {
     if (!this.courses.length) return;
     ctx.renderer.getDrawingBufferSize(this.view.value);
     this.scale.value = ctx.renderer.getPixelRatio();
-    last.wait -= f.dt;
+    this.wait -= f.dt;
     const eye = eyeOf(ctx.space, ctx.camera.position, ctx.terrain);
     const lap = ctx.world.meta.xMax - ctx.world.meta.xMin;
     let dx = eye.pos[0] - last.x;
     dx -= Math.round(dx / lap) * lap;
-    const moved = !(Math.hypot(dx, eye.pos[1] - last.y, eye.height - last.height) < 0.12 * last.height);
-    if (moved || (this.stale.length && last.wait <= 0)) {
-      this.rebuild(eye);
-      Object.assign(last, { x: eye.pos[0], y: eye.pos[1], height: eye.height, wait: 0.3 });
-    }
+    const moved = Math.hypot(dx, eye.pos[1] - last.y, eye.height - last.height) / last.height;
+    if (!(moved < 0.6) || this.capacity !== POINTS[ctx.quality.tier]) { // after a jump there is nothing worth keeping on screen
+      this.draft = this.rebuild(eye);
+      while (!this.draft.next().done);
+      this.draft = null;
+    } else if (!this.draft && (moved > 0.12 || (this.stale.length && this.wait <= 0))) this.draft = this.rebuild(eye);
+    for (const until = performance.now() + SLICE_MS; this.draft && performance.now() < until;) if (this.draft.next().done) this.draft = null;
     ctx.space.toScene(this.anchor, 0, this.mesh.position);
   }
 
-  private rebuild(eye: ReturnType<typeof eyeOf>) {
-    for (const box of this.stale.splice(0)) for (const c of this.courses) c.forget(...box);
+  private *rebuild(eye: ReturnType<typeof eyeOf>): Generator<void, void> {
+    this.wait = 0.3;
+    for (const box of this.stale.splice(0)) { for (const c of this.courses) c.forget(...box); yield; }
     const { quality, world } = this.ctx, limit = POINTS[quality.tier], lap = world.meta.xMax - world.meta.xMin;
     const far = (this.ctx.camera as Ctx['camera'] & { far: number }).far;
-    this.anchor = eye.pos;
     if (this.capacity !== limit) this.allocate(limit);
     const g = this.mesh.geometry, at = g.getAttribute('aAt'), side = g.getAttribute('aSide'), look = g.getAttribute('aLook');
     const A = at.array as Float32Array, S = side.array as Float32Array, L = look.array as Float32Array;
@@ -151,9 +159,12 @@ export class Ribbons {
           }
           n++;
         });
+        yield;
       }
       if (n <= limit) break;
     }
+    this.anchor = eye.pos;
+    Object.assign(this.last, { x: eye.pos[0], y: eye.pos[1], height: eye.height });
     g.setDrawRange(0, k);
     for (const b of [at, side, look] as Float32BufferAttribute[]) {
       b.clearUpdateRanges();

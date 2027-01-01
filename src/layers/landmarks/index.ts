@@ -1,11 +1,14 @@
-// Finds each model by folder name, stands it on the ground and swaps its detail by distance.
+// Finds each model by folder name, stands it on the ground and swaps its detail by distance. Building a model and
+// fitting it to the ground take far longer than a frame, so both are done between frames, a little at a time and
+// before they are needed. What is on screen stays as it is until its successor is complete.
 import { DoubleSide, NodeMaterial, type BufferGeometry, type Mesh, type Object3D } from 'three/webgpu';
 import { FEET_PER_MILE, type Ctx, type Layer, type XY } from '../../contracts';
 import { padsOf } from '../../core/pads';
 import type { Pad } from '../../core/pad';
 import { layGround } from '../../core/ground';
-import { Instances, warm } from '../../core/shader';
-import { groundData, type Ground, type PlacedLandmark } from '../../landmarks/kit';
+import { forget, wake } from '../../core/motion';
+import { Instances, warm, warmth } from '../../core/shader';
+import { groundData, type Ground, type PlacedLandmark, type Steps } from '../../landmarks/kit';
 import { Footing, levelFor, milesTo, modelToWorld, sizeFactor, standAt, worldToModel, type Level, type Stand } from './place';
 
 const RESEAT_EVERY = 0.5; // seconds, while tiles are streaming in
@@ -14,20 +17,29 @@ const found = import.meta.glob<{ default: PlacedLandmark }>('../../landmarks/*/i
 const folder = (id: string) => `../../landmarks/${id}/index.ts`;
 
 interface Model {
-  object: Object3D; riders: Object3D[]; level: Level; stale: boolean;
-  /** Its shaders are made. */
+  object: Object3D; riders: Object3D[]; level: Level;
+  /** Its height above the sea, which its riders were fitted to. */
+  levelFt: number;
+  /** The ground has changed since it was fitted. */
+  stale: boolean;
+  /** Its shaders are made and it has been fitted to the ground. */
   ready: boolean; gone: boolean;
 }
 interface Standing {
   landmark: PlacedLandmark; stand: Stand; levelFt: number; stale: boolean; models: (Model | undefined)[];
   /** On screen. After a change of style or quality this is the old model, until the new one is ready. */
   shown: Model | null;
+  /** The model for this distance, the one to have ready for when the camera comes closer, and the distance in miles. */
+  want: Level; ahead: Level; miles: number;
   pad?: Pad;
 }
 let ctx: Ctx;
 let all: Standing[] = [];
 let stops: (() => void)[] = [];
 let waited = 0;
+/** The one piece of work in hand. */
+let job: { of: Standing; work: Steps<void> } | null = null;
+let counted = false; // in warmth.waiting
 
 function free(m: Model) {
   m.gone = true;
@@ -42,6 +54,7 @@ function free(m: Model) {
 }
 /** Has every model built again. What is on screen stays there until its successor is ready. */
 function renew() {
+  job = null;
   for (const s of all) {
     for (const m of s.models) if (m && m !== s.shown) free(m);
     s.models = [];
@@ -61,24 +74,62 @@ function findLevel(s: Standing) {
   for (const m of [...s.models, s.shown]) if (m) m.stale = true;
 }
 
-function build(s: Standing, level: Level): Model {
-  const object = s.landmark.build(level, ctx.style, ctx.quality.tier !== 'low'), riders: Object3D[] = [];
+function* build(s: Standing, level: Level): Steps<void> {
+  const made = s.landmark.build(level, ctx.style, ctx.quality.tier !== 'low'), object = 'next' in made ? yield* made : made, riders: Object3D[] = [];
   object.rotation.y = s.stand.turn;
   object.traverse((o) => { if (groundData(o).reseat) riders.push(o); });
   object.visible = false;
-  const m: Model = { object, riders, level, stale: true, ready: false, gone: false };
-  seat(s, m);
+  const m: Model = { object, riders, level, levelFt: s.levelFt, stale: true, ready: false, gone: false };
+  s.models[level] = m;
   ctx.scene.add(object);
-  warm(object, ctx, () => !m.gone).then(() => { m.ready = true; });
-  return m;
+  const shaders = warm(object, ctx, () => !m.gone);
+  yield;
+  yield* seat(s, m);
+  for (const o of riders) if (isFooting(o)) { footingOf(o as Mesh); yield; }
+  shaders.then(() => { m.ready = true; });
 }
-function seat(s: Standing, m: Model) {
-  const ground = groundOf(s);
-  for (const o of m.riders) groundData(o).reseat!(ground);
-  m.stale = false;
+/** Fits a model to the ground. Everything moves at once, at the end. */
+function* seat(s: Standing, m: Model): Steps<void> {
+  const ground = groundOf(s), moves: (() => void)[] = [];
+  m.stale = false; // if the ground changes meanwhile, it is done again afterwards
+  for (const o of m.riders) moves.push(yield* groundData(o).reseat!(ground));
+  for (const move of moves) move();
+  m.levelFt = ground.levelFt;
+}
+/** What to do next: first what is missing from the picture, nearest first, then what is out of date, then what will be wanted soon. */
+function next(): typeof job {
+  const near = [...all].sort((a, b) => a.miles - b.miles), start = (s: Standing, l: Level) => ({ of: s, work: build(s, l) });
+  for (const s of near) if (!s.models[s.want]) return start(s, s.want);
+  for (const s of near) for (const m of [s.shown, s.models[s.want]]) if (m?.stale && !m.gone) return { of: s, work: seat(s, m) };
+  for (const s of near) {
+    const m = s.models[s.ahead];
+    if (!m) return start(s, s.ahead);
+    if (m.stale) return { of: s, work: seat(s, m) };
+  }
+  return null;
+}
+/** A model that fails must not fail again every frame. */
+function drop(s: Standing) {
+  all = all.filter((o) => o !== s);
+  for (const m of [...s.models, s.shown]) if (m && !m.gone) free(m);
+}
+function workOn(until: number): boolean {
+  while (performance.now() < until) {
+    job ??= next();
+    if (!job) return false;
+    const mine = job;
+    try { if (mine.work.next().done && job === mine) job = null; } catch (e) { job = null; drop(mine.of); throw e; }
+  }
+  return true;
 }
 
 const footings = new WeakMap<BufferGeometry, Footing>();
+const isFooting = (o: Object3D) => (o as Mesh).isMesh && !!groundData(o).exaggerated && !!(o as Mesh).geometry.index && ((o as Mesh).material as NodeMaterial).side !== DoubleSide; // fog is no footing
+function footingOf({ geometry: g }: Mesh): Footing {
+  let f = footings.get(g);
+  if (!f) footings.set(g, (f = new Footing(g.attributes.position.array, g.index!.array)));
+  return f;
+}
 /** The height of ground that a model has laid over the terrain, for the camera to stand on. */
 function laidAt(p: XY): number | null {
   const { xMin, xMax } = ctx.world.meta;
@@ -88,12 +139,9 @@ function laidAt(p: XY): number | null {
     const [x, z] = worldToModel(s.stand, p, xMax - xMin);
     if (Math.hypot(x, z) > s.landmark.sizeFt) continue;
     for (const o of s.shown.riders) {
-      const mesh = o as Mesh;
-      if (!mesh.isMesh || !groundData(o).exaggerated || (mesh.material as NodeMaterial).side === DoubleSide) continue; // fog is no footing
-      let f = footings.get(mesh.geometry);
-      if (!f) footings.set(mesh.geometry, (f = new Footing(mesh.geometry.attributes.position.array, mesh.geometry.index!.array)));
-      const h = f.at(x, z);
-      if (h !== null) top = Math.max(top ?? -Infinity, h + s.levelFt);
+      if (!isFooting(o)) continue;
+      const h = footingOf(o as Mesh).at(x, z);
+      if (h !== null) top = Math.max(top ?? -Infinity, h + s.shown.levelFt);
     }
   }
   return top;
@@ -111,7 +159,7 @@ const landmarks: Layer = {
     const lap = c.world.meta.xMax - c.world.meta.xMin, rivers = c.world.lines.filter((l) => l.type === 'river');
     all = await Promise.all(wanted.map(async ({ pos, path, pad }): Promise<Standing> => {
       const landmark = (await found[path]()).default;
-      return { landmark, stand: standAt(landmark, pos, rivers, lap), levelFt: 0, models: [], shown: null, stale: true, pad };
+      return { landmark, stand: standAt(landmark, pos, rivers, lap), levelFt: 0, models: [], shown: null, stale: true, want: 2, ahead: 2, miles: Infinity, pad };
     }));
     stops = [
       layGround(laidAt),
@@ -127,24 +175,22 @@ const landmarks: Layer = {
   update({ dt, altitudeMiles }) {
     const { space, camera } = ctx, reseat = (waited += dt) > RESEAT_EVERY;
     if (reseat) waited = 0;
-    let built = false;
     for (const s of all) {
-      if (s.stale && (reseat || s.shown === null)) findLevel(s);
-      const size = sizeFactor(s.landmark, space.propScale, altitudeMiles) * s.stand.grow, miles = milesTo(space, camera.position, s.stand.pos, s.levelFt);
-      const level = levelFor(miles, (s.landmark.sizeFt / FEET_PER_MILE) * size, s.shown?.level ?? null);
-      if (!s.models[level] && !built) { s.models[level] = build(s, level); built = true; } // one a frame
-      const m = s.models[level]?.ready ? s.models[level]! : s.shown ?? s.models.find((o) => o?.ready);
+      if (s.stale && job?.of !== s && (reseat || s.miles === Infinity)) findLevel(s);
+      const size = sizeFactor(s.landmark, space.propScale, altitudeMiles) * s.stand.grow, miles = (s.miles = milesTo(space, camera.position, s.stand.pos, s.levelFt)), sizeMiles = (s.landmark.sizeFt / FEET_PER_MILE) * size;
+      s.want = levelFor(miles, sizeMiles, s.shown?.level ?? null);
+      s.ahead = Math.min(s.want, levelFor(miles / 2, sizeMiles, null)) as Level;
+      const due = s.models[s.want], m = due?.ready && (!due.stale || !s.shown) ? due : s.shown ?? s.models.find((o) => o?.ready);
       if (!m) continue;
       if (s.shown && s.shown !== m) {
         s.shown.object.visible = false;
         if (!s.models.includes(s.shown)) free(s.shown);
       }
       s.shown = m;
-      if (m.stale) seat(s, m);
       const { object, riders } = m, tall = space.exaggeration / size;
       object.visible = true;
       object.scale.setScalar(size / FEET_PER_MILE);
-      space.toScene(s.stand.pos, s.levelFt, object.position);
+      space.toScene(s.stand.pos, m.levelFt, object.position);
       if (s.landmark.river === 'span') {
         // Rivers are drawn a little above the ground and nearer the eye (water/ribbons.ts). Do slightly more to stay
         // above them: shrinking towards the camera looks the same and is nearer.
@@ -158,8 +204,12 @@ const landmarks: Layer = {
         if (exaggerated) o.scale.y = tall;
       }
     }
+    if (job || next()) wake(workOn);
+    // Pictures taken by the checks wait for what is missing.
+    const missing = all.some((s) => !s.models[s.want]);
+    if (missing !== counted) { warmth.waiting += missing ? 1 : -1; counted = missing; }
   },
   restyle: renew,
-  dispose() { renew(); for (const s of all) if (s.shown) free(s.shown); for (const stop of stops) stop(); all = []; },
+  dispose() { forget(workOn); renew(); if (counted) { warmth.waiting--; counted = false; } for (const s of all) if (s.shown) free(s.shown); for (const stop of stops) stop(); all = []; },
 };
 export default landmarks;

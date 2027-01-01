@@ -1,0 +1,9 @@
+[
+  { "id": "roofs", "at": "tar-valon", "off": [-0.5, -1.2], "up": 0.025, "heading": 20, "pitch": -10, "seconds": 4, "keys": ["KeyW"] },
+  { "id": "turn", "at": "tar-valon", "off": [-0.5, -1.2], "up": 0.05, "heading": 20, "pitch": -12, "seconds": 3, "keys": ["KeyW", "KeyE"] },
+  { "id": "climb", "at": "caemlyn", "off": [-1, -1.5], "up": 0.05, "heading": 35, "pitch": -12, "seconds": 3, "keys": ["KeyW", "KeyR"] },
+  { "id": "descend", "at": "caemlyn", "off": [-6, -8], "up": 4, "heading": 35, "pitch": -25, "seconds": 2.5, "keys": ["KeyW", "KeyF"] },
+  { "id": "country", "at": "emonds-field", "off": [-6, -6], "up": 0.8, "heading": 45, "pitch": -12, "seconds": 4, "keys": ["KeyW"] },
+  { "id": "mountains", "at": "dragonmount", "off": [0, -9], "up": 0.8, "heading": 0, "pitch": -5, "seconds": 4, "keys": ["KeyW"] },
+  { "id": "high", "at": "tar-valon", "off": [0, -60], "up": 60, "heading": 0, "pitch": -40, "seconds": 2.5, "keys": ["KeyW", "KeyF"] }
+]
