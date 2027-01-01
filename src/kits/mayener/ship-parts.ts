@@ -5,15 +5,15 @@ import { chance, type Model, type V } from '../model';
 
 const TAU = Math.PI * 2;
 /** A hull, its bow towards +z, its keel at y = 0 amidships. */
-interface Hull { long: number; beam: number; deep: number }
+export interface Hull { long: number; beam: number; deep: number }
 const SHIP: Hull = { long: 96, beam: 26, deep: 15 }, BOAT: Hull = { long: 34, beam: 11, deep: 6.4 };
 /** A point on the hull: t from -1 at the stern to 1 at the bow, v from 0 at the keel to 1 at the rail, s the side. */
-const skin = ({ long, beam, deep }: Hull) => (t: number, v: number, s: number, out = 0): V => {
+export const skin = ({ long, beam, deep }: Hull) => (t: number, v: number, s: number, out = 0): V => {
   const full = t > 0 ? 1 - t ** 2.6 : 1 - 0.42 * (-t) ** 3, keel = t > 0.72 ? deep * 0.55 * ((t - 0.72) / 0.28) ** 2 : 0, rail = deep * (1 + 0.16 * t * t + (t < 0 ? 0.1 * t * t : 0));
   const w = (beam / 2) * full * Math.sin(Math.max(0, Math.min(1, v * 1.25)) * Math.PI * 0.5) ** (0.62 + 0.9 * Math.max(0, Math.abs(t) - 0.35)) * (v > 0.8 ? 1 - 0.18 * (v - 0.8) : 1);
   return [s * (w + out), keel + v * (rail - keel), t * (long / 2) + (t > 0.8 ? v * 0.03 * long * (t - 0.8) * 5 : 0)];
 };
-const planks = (m: Model, h: Hull, [v0, v1]: readonly [number, number], n: number, rows: number, { inside = false, strakes = false, t0 = -1, t1 = 1 } = {}) => {
+export const planks = (m: Model, h: Hull, [v0, v1]: readonly [number, number], n: number, rows: number, { inside = false, strakes = false, t0 = -1, t1 = 1 } = {}) => {
   const p = skin(h);
   for (const s of [1, -1]) for (let j = 0; j < rows; j++) for (let i = 0; i < n; i++) {
     const a = t0 + ((t1 - t0) * i) / n, b = t0 + ((t1 - t0) * (i + 1)) / n, u = v0 + ((v1 - v0) * j) / rows, v = v0 + ((v1 - v0) * (j + 1)) / rows, q: V[] = [p(a, u, s), p(b, u, s), p(b, v, s), p(a, v, s)];
@@ -28,10 +28,10 @@ const frames = (m: Model, h: Hull, many: number, steps: number, thick: number, f
   const p = skin(h);
   for (let i = 0; i <= many; i++) { const t = -0.94 + (1.86 * i) / many; for (const s of [1, -1]) for (let k = 0; k < steps; k++) { const a = from + ((1 - from) * k) / steps, b = from + ((1 - from) * (k + 1)) / steps; m.at(0.98 + 0.12 * chance(i, 3)).beam(p(t, a, s, -thick / 2), p(t, b * (1 + 0.05 * chance(i, 9 + s)), s, -thick / 2), thick, thick, k === steps - 1); } }
 };
-const deckAt = (m: Model, h: Hull, v: number, n: number, tone: number) => { const p = skin(h); for (let i = 0; i < n; i++) { const a = -1 + (2 * i) / n, b = a + 2 / n; m.at(tone + 0.06 * (i % 2)).quad(p(a, v, -1), p(a, v, 1), p(b, v, 1), p(b, v, -1)); } };
+export const deckAt = (m: Model, h: Hull, v: number, n: number, tone: number) => { const p = skin(h); for (let i = 0; i < n; i++) { const a = -1 + (2 * i) / n, b = a + 2 / n; m.at(tone + 0.06 * (i % 2)).quad(p(b, v, -1), p(b, v, 1), p(a, v, 1), p(a, v, -1)); } };
 /** The rail, as a beam along the top of both sides. */
-const rail = (m: Model, h: Hull, v: number, n: number, thick: number) => { const p = skin(h); for (const s of [1, -1]) for (let i = 0; i < n; i++) m.at(1.08).beam(p(-1 + (2 * i) / n, v, s), p(-1 + (2 * (i + 1)) / n, v, s), thick, thick * 1.3, i === 0 || i === n - 1); };
-const keel = (m: Model, h: Hull, n: number, thick: number) => { const p = skin(h); for (let i = 0; i < n; i++) m.at(0.8).beam(p(-1 + (2 * i) / n, 0, 1), p(-1 + (2 * (i + 1)) / n, 0, 1), thick, thick, false); m.beam(p(1, 0, 1), p(1, 1.12, 1), thick, thick).beam(p(-1, -0.05, 0), p(-1, 1.02, 0), thick, thick); };
+export const rail = (m: Model, h: Hull, v: number, n: number, thick: number) => { const p = skin(h); for (const s of [1, -1]) for (let i = 0; i < n; i++) m.at(1.08).beam(p(-1 + (2 * i) / n, v, s), p(-1 + (2 * (i + 1)) / n, v, s), thick, thick * 1.3, i === 0 || i === n - 1); };
+export const keel = (m: Model, h: Hull, n: number, thick: number) => { const p = skin(h); for (let i = 0; i < n; i++) m.at(0.8).beam(p(-1 + (2 * i) / n, 0, 1), p(-1 + (2 * (i + 1)) / n, 0, 1), thick, thick, false); m.beam(p(1, 0, 1), p(1, 1.12, 1), thick, thick).beam(p(-1, -0.05, 0), p(-1, 1.02, 0), thick, thick); };
 
 export const shipParts: Forms = {
   /** A ship half built: her planks as far as the turn of the bilge, and bare ribs above. Two parts, so that each can wear its own wood. */

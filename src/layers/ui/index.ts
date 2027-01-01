@@ -5,8 +5,10 @@ import { h } from './dom';
 import { featuresOf, inRing, subtitle, type Feature } from './feature';
 import { find, indexOf, type Entry } from './find';
 import { goTo, goToTarget } from './goto';
+import { hours } from './hours';
 import { compareWith, lastSeen, markSeen, names, newsOf, type News } from './news';
 import { onOpenOther, openFeature } from './open';
+import { closeOthers, onOthersOpen, slots } from './slots';
 import './ui.css';
 
 let ctx: Ctx;
@@ -21,9 +23,9 @@ let untilWhere = 0;
 let firstVisit = false;
 let over: Region[] = [];
 
-const root = h('div', { class: 'map-ui' });
+const { root } = slots;
 const input = h('input', {
-  type: 'text', inputmode: 'search', enterkeyhint: 'go', placeholder: 'Search for a place', 'aria-label': 'Search for a place', autocomplete: 'off',
+  type: 'text', inputmode: 'search', enterkeyhint: 'go', placeholder: 'Find a place', 'aria-label': 'Search for a place', autocomplete: 'off',
   autocorrect: 'off', spellcheck: 'false', role: 'combobox', 'aria-expanded': 'false', 'aria-controls': 'map-results', 'aria-autocomplete': 'list',
 });
 const clear = h('button', { class: 'icon', 'aria-label': 'Close search', hidden: true, onclick: () => endSearch() }, '\u2715');
@@ -72,7 +74,7 @@ function mark() {
   if (active < 0) input.removeAttribute('aria-activedescendant'); else input.setAttribute('aria-activedescendant', `map-result-${active}`);
 }
 function startSearch() {
-  closeNews();
+  closeOthers(endSearch);
   ctx.flight.enabled = false;
   root.classList.add('searching');
   list.hidden = clear.hidden = false;
@@ -112,7 +114,7 @@ function newsItem(n: News) {
   } }, ...text) : h('div', {}, ...text));
 }
 function openNews() {
-  endSearch();
+  closeOthers(closeNews);
   // On a first visit nothing is "since", so the latest work leads.
   const line = firstVisit ? (news[0]?.release ?? 0) - 1 : since;
   const fresh = news.filter((n) => n.release > line), older = news.filter((n) => n.release <= line);
@@ -162,10 +164,11 @@ const onPress = (e: PointerEvent) => {
   if (e.target !== ctx.renderer.domElement) return;
   endSearch();
   closeNews();
+  hours.close();
 };
 const onEscape = (e: KeyboardEvent) => {
   if (e.key !== 'Escape') return;
-  if (!list.hidden) endSearch(); else if (!panel.hidden) closeNews(); else if (!card.hidden) closeCard();
+  if (!list.hidden) endSearch(); else if (!panel.hidden) closeNews(); else if (!hours.box.hidden) hours.close(); else if (!card.hidden) closeCard();
 };
 
 const ui: Layer = {
@@ -177,9 +180,11 @@ const ui: Layer = {
     news = newsOf(c.world);
     over = c.world.regions.filter((r) => r.rings.length && r.type !== 'continent')
       .sort((a, b) => size(a.rings) - size(b.rings)); // the smallest one that holds the camera names the spot best
-    root.replaceChildren(h('div', { class: 'top' }, h('div', { class: 'bar' }, h('div', { class: 'search' }, input, clear), newsButton), list, where, note), card, panel);
+    root.replaceChildren(h('div', { class: 'top' }, h('div', { class: 'bar' }, h('div', { class: 'search' }, input, clear), slots.bar, newsButton), hours.box, list, slots.strip, where, note), card, panel);
+    slots.bar.prepend(hours.button);
     ctx.ui.append(root);
     const offs = [ctx.bus.on('select', ({ placeId }) => showCard(features.find((f) => f.kind === 'place' && f.data.id === placeId) ?? null))];
+    offs.push(onOthersOpen(endSearch), onOthersOpen(closeNews), onOthersOpen(hours.close));
     onOpenOther(showCard);
     addEventListener('keydown', onEscape);
     addEventListener('pointerdown', onPress, true);
@@ -189,6 +194,7 @@ const ui: Layer = {
   update({ dt }) {
     if ((untilWhere -= dt) > 0) return;
     untilWhere = 0.5;
+    hours.update();
     const [x, y] = ctx.flight.pos, lap = ctx.world.meta.xMax - ctx.world.meta.xMin;
     const here = over.find((r) => r.rings.some((ring) => inRing(x, y, ring, lap)));
     const text = here && ctx.flight.altitudeMiles < 600 ? `Over ${here.name.replace(/^The /, 'the ')}` : '';

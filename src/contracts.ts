@@ -1,5 +1,6 @@
 // Shared contracts for the fly-through. Owned by the foundation piece (F).
 // Everyone imports from here; nobody else edits it. Ask F's thread for a change.
+import type { Species } from './trees/species';
 import type { Camera, Material, Node, Object3D, Scene, Texture, WebGPURenderer } from 'three/webgpu';
 
 // ---------- Coordinates ----------
@@ -204,6 +205,8 @@ export interface StylePack {
    *  camera moves: never take it from a matrix that is measured from the camera. */
   material(role: Role, opts?: { tint?: string; place?: Placing }): Material;
   biomeColor: Record<Biome, string>;
+  /** By species, as in src/trees/species.ts: its leaves, the leaves of some of its trees, and its bark. */
+  trees: Record<Species, readonly [leaves: string, others: string, bark: string]>;
   roads: { color: string; dash?: [number, number] };
   /** CSS custom properties for labels, cards and controls. */
   css: Record<string, string>;
@@ -266,6 +269,8 @@ export type Placing = (position: Node<'vec3'>) => {
   /** 0..1, different for each object, so that a style can vary them. */
   seed: Node<'float'>;
   tint?: Node<'vec3'>;
+  /** The position in the model that its cloth goes by, if that is not the one given. */
+  local?: Node<'vec3'>;
 };
 
 // ---------- Landmarks ----------
