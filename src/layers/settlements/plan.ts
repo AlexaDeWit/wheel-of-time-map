@@ -366,7 +366,7 @@ function addMark(b: Builder, mark: Mark, kit: Kit, R: number, heart: number, slo
   }
 }
 
-/** How thick a town's floor is. It grows with the town as the camera climbs, and near the ground nobody trips over it. */
+/** How thick a town's floor is. */
 export const THICK = 2;
 /** Height of a yard from afar, when it lies on the floor. */
 const YARD_FT = THICK + 0.6;

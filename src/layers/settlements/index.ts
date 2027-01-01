@@ -230,7 +230,7 @@ const FIELDS = 22;
 const SPECK = 3.5;
 /** How far off things begin to show, as a share of what BEGINS asks for, and how thinly far houses stand. Both
  *  move slowly, so that a busy view loses detail without a jump. */
-let finer = 1, wanted = 1, thinned = 1, give = 1;
+let finer = 1, wanted = 1, thinned = 1, give = 1, /** How boldly `thinned` changes, and which way it last went. */ gain = 1, lately = 1;
 /** Houses give way to blocks where a small one comes to about 3 pixels, and those to larger ones where they do. */
 function swapAt() {
   const far = (pixels() / SMALLEST[ctx.quality.tier]) * give;
@@ -249,7 +249,14 @@ const facing = new Vector3(), aim = new Vector3();
 function begin(whole = true) {
   // Too much in view thins out the far houses of every town alike.
   const cap = BUDGET[ctx.quality.tier];
-  if (!whole) { /* the last round was cut short */ } else if (drawn > cap) thinned *= Math.max(0.8, cap / drawn); else if (drawn < cap * 0.85) thinned = Math.min(1, thinned * 1.06);
+  const off = drawn > cap ? Math.max(0.8, cap / drawn) : drawn < cap * 0.8 ? Math.min(1.06, 1 / thinned) : 1;
+  // Not while the last change is still easing in. Seen from straight above, a whole city changes over at one
+  // distance, so the steps get smaller each time one went too far, or this would swing for ever.
+  if (whole && off !== 1 && Math.abs(give - Math.sqrt(thinned)) < 0.01) {
+    gain = off < 1 === lately < 1 ? Math.min(1, gain * 1.3) : gain * 0.4;
+    lately = off;
+    thinned *= off ** gain;
+  }
   drawn = 0;
   for (const t of towns) if (t.ready && (t.px > SPECK || t.shown)) { t.shown = t.px > SPECK; todo.push(...t.districts); }
   count = todo.length;
@@ -286,7 +293,9 @@ function look(d: District) {
   const begun = ramp(t.px, FIELDS, SMALL) ** 2, wide = ((2 * d.half) / t.R) * t.px, apart = ramp(t.px, SMALL, SMALL * 2), tilled = (quality.tier === 'low' ? 0.04 : 0.08) * thin;
   const fields = t.px > FIELDS && d.fields ? (1 - apart) * begun * Math.min(1, (wide * wide * tilled * t.quilts) / t.fields) + apart * Math.min(1, (px * px * tilled) / d.fields) : 0;
   const walls = ramp(t.px * thin, 9, 13), ground = c && t.laid!.urban ? 0 : ramp(t.px * thin, 9, 13) * (1 - FLOOR) + FLOOR * ramp(t.px * Math.sqrt(thin), SPECK, SPECK + 1);
-  if (front) drawn += houses * d.houses + quarters * d.amount[0] + wards * d.amount[1] + (walls ? d.others : 0) + ground * d.ground + fields * d.fields;
+  // To count them, by how much of its depth lies within each distance, or the count would jump as one is crossed.
+  const within = (feet: number) => Math.min(1, Math.max(0, (feet - d.feet) / (last - d.feet)));
+  if (front) drawn += (c ? 0 : within(first)) * d.houses + Math.max(0, within(second) - within(first * (RISEN - 0.1))) * d.amount[0] + (1 - within(second * (RISEN - 0.1))) * d.amount[1] + (walls ? d.others : 0) + ground * d.ground + fields * d.fields;
   d.row = [houses, fields, ground, walls];
   const grow = (share: number) => share * (1 + EASE) * 1.05;
   pool.want(d.far, { houses, quarters, wards, walls: walls && 1, ground: grow(ground), fields: grow(fields) });
@@ -476,7 +485,7 @@ const settlements: Layer = {
     for (const t of towns) for (const d of [...t.districts, ...t.old]) { colour(d.far, style); if (d.close?.stock) colour(d.close.stock, style); }
     lookAll();
   },
-  dispose() { stop?.(); pool.dispose(); desk.dispose(); waiting.clear(); if (counted) { warmth.waiting--; counted = false; } towns = []; todo = []; near.clear(); asked = false; finer = wanted = thinned = give = 1; stood.miles = Infinity; },
+  dispose() { stop?.(); pool.dispose(); desk.dispose(); waiting.clear(); if (counted) { warmth.waiting--; counted = false; } towns = []; todo = []; near.clear(); asked = false; finer = wanted = thinned = give = gain = lately = 1; stood.miles = Infinity; },
 };
 const row = new Float32Array(ROW);
 export default settlements;

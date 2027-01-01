@@ -2,7 +2,7 @@
 // districts as they look from their streets. This is most of the work in a town, so desk.ts has it done in a worker.
 // The plans stay here. Only numbers leave, because tens of thousands of objects would hold up the page that gets them.
 import { FEET_PER_MILE, type Place } from '../../contracts';
-import { blocks } from './blocks';
+import { blocks, loose } from './blocks';
 import { closeUp, FLOOR_FT, floorSteps, type Floored } from './close';
 import { sector, SECTORS } from './footprint';
 import { WATER } from './kits';
@@ -93,7 +93,7 @@ export class Draughtsman {
       // Squares and avenues come down with the floor.
       if (plan.urban) for (const p of part) if (p.use === Use.Ground && p.up === THICK && p.mat !== WATER) rest.push({ ...p, up: FLOOR_FT, order: 0, far: p });
       const count = (use: Use) => part.reduce((k, p) => k + (p.use === use ? 1 : 0), 0), houses = count(Use.House), fields = count(Use.Field), ground = count(Use.Ground);
-      const more = yield* blocks(homes, square.x - square.half, square.z - square.half, square.half * 2, THICK);
+      const more = yield* blocks([...homes, ...loose(part)], square.x - square.half, square.z - square.half, square.half * 2, THICK, plan.blocked);
       for (const p of more) { const on = p.shape === 'strip' && tileAt(p.x, p.z); if (typeof on === 'object') p.on = on; }
       const amount = [Use.Quarter, Use.Ward].map((u) => more.filter((p) => p.use === u).length) as [number, number];
       const others = part.length - houses - fields - ground;
