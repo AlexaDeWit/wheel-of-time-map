@@ -21,7 +21,7 @@ import { Pool, stockedNow, type Stock } from '../layers/settlements/pool';
 import { Names, numberSteps, ROW } from '../layers/settlements/stock';
 
 const FT = 1 / 6000, params = new URLSearchParams(location.search), root = document.getElementById('app')!;
-interface Item { kit: CultureKit; id: string; name: string; group: string; parts(): Placed[]; says: readonly Say[]; sign?: Say | null; tags?: { text: string; x: number; z: number }[]; /** Feet to stand back, and how high to look. */ back?: number; up?: number }
+interface Item { kit: CultureKit; id: string; name: string; group: string; parts(): Placed[]; says: readonly Say[]; sign?: Say | null; tags?: { text: string; x: number; z: number }[]; /** Feet to stand back, and how high to look. */ back?: number; /** Feet round the outermost feet that the picture needs. */ edge?: number; up?: number }
 
 const rows = (kit: CultureKit, forms: Forms, id: string): Pick<Item, 'parts' | 'tags'> => {
   const tags: NonNullable<Item['tags']> = [], b = Raise.from(kit.id, kit.parts, common, 3);
@@ -104,7 +104,7 @@ async function start() {
     count = parts.length;
     const xs = parts.map((q) => q.x), zs = parts.map((q) => q.z), span = (v: number[]) => [Math.min(...v), Math.max(...v)];
     const [x0, x1] = span(xs), [z0, z1] = span(zs);
-    radius = Math.max(x1 - x0, z1 - z0) / 2 + 12;
+    radius = Math.max(x1 - x0, z1 - z0) / 2 + (item.edge ?? 12);
     if (!keep) middle = new Vector3((x0 + x1) / 2, item.up ?? 12, (z0 + z1) / 2);
     if (!keep) Object.assign(view, { yaw: item.tags ? 0 : 0.5, pitch: item.tags ? 0.5 : 0.22, back: item.back ?? radius * 2.1 });
     for (const [id, b] of buttons) b.setAttribute('aria-current', String(id === item.id));

@@ -38,7 +38,7 @@ function sredit(id: string, name: string, k: number, tusk: number, says: Beast['
       f.loft(NOSE.map(([z, y, r], i) => { const [a, b] = h(z, y); return [i < 1 ? 'head' : i < 3 ? 'nose0' : i < 5 ? 'nose1' : 'nose2', 0, b * k, a * k, r * k * head, r * k * head, 0.94 + 0.08 * (i % 2)] as const; }), { sides: 8, few: 4 });
       f.both((s) => { const e = (x: number, y: number, z: number) => { const [a, b] = h(z, y); return ['head', s * x * k * head, b * k, a * k] as const; }; const rim = [e(1.15, 10.7, 4.4), e(1.75, 10.9, 4), e(2.25, 10.2, 3.3), e(2.3, 9.1, 3), e(2, 8, 3.3), e(1.5, 7.3, 4), e(1.15, 7.9, 4.5)]; f.leaf(rim, 0.86); if (f.rich) for (const r of [[0, 1, 2], [4, 5, 6]]) f.leaf(r.map((i) => rim[i]).map(([b, x, y, z]) => [b, x * 1.02, y, z + 0.08 * k]), 1); });
       eyes(f, [1.12 * k * head, h(5.2, 9.7)[1] * k, h(5.35, 9.7)[0] * k], 0.1 * k * head);
-      if (tusk) f.both((s) => f.loft(([[0.62, 7.9, 5.85, 0.24], [0.85, 7.1, 6.6, 0.22], [0.95, 6.5, 7.5, 0.19], [0.85, 6.3, 8.5, 0.14], [0.65, 6.6, 9.3, 0.04]] as const).map(([x, y, z, r]) => ['head', s * x * k, (7.9 + (y - 7.9) * tusk) * k, (5.85 + (z - 5.85) * tusk) * k, r * k * (0.5 + tusk / 2), r * k * (0.5 + tusk / 2), 2.5] as const), { sides: 6, few: 3 }, false));
+      if (tusk) f.both((s) => f.loft(([[0.62, 7.9, 5.85, 0.27], [0.95, 6.6, 6.9, 0.26], [1.3, 5.5, 8.4, 0.23], [1.4, 5, 10.2, 0.18], [1.2, 5.3, 12.1, 0.12], [0.85, 6.2, 13.6, 0.04]] as const).map(([x, y, z, r]) => ['head', s * x * k, (7.9 + (y - 7.9) * tusk) * k, (5.85 + (z - 5.85) * tusk) * k, r * k * (0.5 + tusk / 2), r * k * (0.5 + tusk / 2), 2.5] as const), { sides: 6, few: 3 }, false));
       if (f.rich) for (const [pair, l] of [['fore', q.fore], ['hind', q.hind]] as const) f.both((s, side) => { for (const a of [-0.7, 0, 0.7]) f.bead(`${pair}-toe${side}`, [s * l.x + Math.sin(a) * 0.72 * k * legs, 0.24 * k, l.at[3][0] + (0.24 + Math.cos(a) * 0.42) * k], 0.15 * k, 1.7, 5); });
     },
     gaits: [
@@ -51,12 +51,12 @@ function sredit(id: string, name: string, k: number, tusk: number, says: Beast['
 }
 const boarHorses: Beast[] = [
   sredit('sredit', 'Boar-horse bull', 1, 1, [
-    { what: 'Huge, gray and wrinkled, with a nose that hangs to the ground and tusks as long as a man’s arm. Seanchan calls it s’redit. Luca calls it a boar-horse, for no one in the Westlands has seen one.', basis: 'book', src: [{ book: 'TFoH', ch: 17 }] },
-    { what: 'It can rise on its hind legs, and does so in the show.', basis: 'book', src: [{ book: 'TFoH', ch: 37 }] }, real('Ten feet at the shoulder.', 'The build of an elephant, which it plainly is.')]),
-  sredit('sredit-cow', 'Boar-horse cow', 0.84, 0.5, [
-    { what: 'Luca’s three are a bull, a smaller cow and a calf.', basis: 'book', src: [{ book: 'TFoH', ch: 17 }] }]),
+    { what: 'Huge, gray and wrinkled, with a nose that hangs to the ground and tusks as thick as a woman’s leg and a good three paces long. Seanchan calls it s’redit. Luca calls it a boar-horse, for no one in the Westlands has seen one.', basis: 'book', src: [{ book: 'TFoH', ch: 17 }] },
+    { what: 'It can rise on its hind legs, and does so in the show.', basis: 'book', src: [{ book: 'TFoH', ch: 38 }] }, real('Ten feet at the shoulder.', 'The build of an elephant, which it plainly is.')]),
+  sredit('sredit-cow', 'Boar-horse cow', 0.84, 0.95, [
+    { what: 'Luca has three: a bull, a cow with tusks almost as large as his, and a calf with none.', basis: 'book', src: [{ book: 'TFoH', ch: 13 }, { book: 'TFoH', ch: 17 }] }]),
   sredit('sredit-calf', 'Boar-horse calf', 0.42, 0, [
-    { what: 'The calf keeps close to its mother.', basis: 'book', src: [{ book: 'TFoH', ch: 17 }] }], { head: 1.15, legs: 1.15 }),
+    { what: 'The calf of Luca’s show is shorter than a horse, though likely as heavy, and has no tusks yet.', basis: 'book', src: [{ book: 'TFoH', ch: 13 }] }], { head: 1.15, legs: 1.15 }),
 ];
 
 // ---------- Grolm ----------
@@ -85,7 +85,7 @@ const grolm: Beast = {
   ],
   says: [
     { what: 'As big as a bear and made like a frog, with a hide of gray-green leather. It has three eyes ringed with horn, and a wide hooked beak.', basis: 'book', src: [{ book: 'TGH', ch: 16 }] },
-    { what: 'It waddles when it walks and runs in great leaps.', basis: 'book', src: [{ book: 'TGH', ch: 17 }] }],
+    { what: 'It waddles when it walks and runs in great leaps.', basis: 'book', src: [{ book: 'TGH', ch: 16 }, { book: 'Companion', ch: 'grolm' }] }],
 };
 
 // ---------- Torm ----------
@@ -96,7 +96,7 @@ const torm: Beast = hunter({
   more: (f) => { three(f, [0.42, 5.28, 3.95], 0.085, 0.16, 1.6); ears(f, [0.42, 5.4, 3.3], [0.22, 0.24, -0.14], 0.15, 0.85, 0.35); f.bead('head', [0, 4.88, 4.34], 0.1, 0.3, 4); for (let i = 0; i < (f.rich ? 9 : 0); i++) { const z = -3 + i * 0.62, t = tormFrame.trunk, j = Math.max(1, t.findIndex((v) => v[0] >= z)), y = Math.min(t[j][1] + t[j][3], t[j - 1][1] + t[j - 1][3]); f.leaf([[z < -0.2 ? 'root' : 'chest', 0, y - 0.05, z + 0.25], [z < -0.2 ? 'root' : 'chest', 0, y - 0.05, z - 0.2], [z < -0.2 ? 'root' : 'chest', 0, y + 0.22, z - 0.28]], 0.7); } },
   also: { saddle: { paint: LEATHER_BROWN, skin: (f) => saddle(f, tormFrame, 1, false) } }, seat: { at: [0, 4.95, 0], wide: 1.8, foot: [1.06, 2.75, 0.18], bone: 'chest' }, low: 0.14,
   says: [
-    { what: 'Like a cat the size of a horse, but with bronze scales, no tail, three eyes, and six toes on each foot that grip the stones of the street.', basis: 'book', src: [{ book: 'TGH', ch: 29 }, { book: 'TGH', ch: 42 }, { book: 'WH', ch: 18 }] }, { what: 'Officers ride them, and horses go mad with fear at their smell.', basis: 'book', src: [{ book: 'TGH', ch: 29 }] }, real('A crest of low scales along the back.', 'The books don’t speak of its back.')],
+    { what: 'Like a cat the size of a horse, but with bronze scales, no tail, three eyes, and six toes on each foot that grip the stones of the street.', basis: 'book', src: [{ book: 'TGH', ch: 29 }, { book: 'TGH', ch: 42 }, { book: 'WH', ch: 18 }, { book: 'Companion', ch: 'torm' }] }, { what: 'Soldiers ride them, and horses that are not used to them go wild with fear.', basis: 'book', src: [{ book: 'WH', ch: 18 }, { book: 'CoT', ch: 28 }] }, real('A crest of low scales along the back.', 'The books don’t speak of its back.')],
 });
 
 // ---------- Corlm ----------
@@ -129,8 +129,8 @@ const corlmBones = bonesOfTwo(CORLM), corlm: Beast = {
     striding(CORLM, corlmBones, { id: 'run', seconds: 0.55, stride: 9.5, down: 0.34, lift: 0.9, bob: 0.16, lean: 0.14, turns: { neck: [0.35, 0, 0], head: [-0.4, 0, 0], tail: [-0.2, 0, 0], earL: [-0.6, 0, 0], earR: [-0.6, 0, 0], 'arm-upL': [0.6, 0, 0], 'arm-upR': [0.6, 0, 0] }, swing: { tail: [0, 0.15, 0] } }),
   ],
   says: [
-    { what: 'It looks like a bird with no wings and is covered in hair, mottled gray, black and brown. Counting its crest it is taller than a man, and the crest is a pair of ears that never rest.', basis: 'book', src: [{ book: 'WH', ch: 18 }] },
-    { what: 'Corlm track by scent. They hunt down whoever runs from the Seanchan.', basis: 'book', src: [{ book: 'WH', ch: 18 }] }],
+    { what: 'It looks like a bird with no wings and is covered in hair, mottled gray, black and brown. Counting its crest it is taller than a man, and the crest is a pair of ears that never rest.', basis: 'book', src: [{ book: 'WH', ch: 18 }, { book: 'Companion', ch: 'corlm' }] },
+    { what: 'Seanchan uses them as trackers, for they follow prey by scent and by sound.', basis: 'book', src: [{ book: 'WH', ch: 18 }, { book: 'Companion', ch: 'corlm' }] }],
 };
 
 // ---------- Lopar ----------
@@ -164,8 +164,8 @@ const lopar: Beast = {
     rearing(LOPAR, loparBones, { up: 1, neck: [0.45, 0.2, 0.2] }), lying(LOPAR, { paws: true, neck: [0.15, 0.1, 0] }),
   ],
   says: [
-    { what: 'Half again as large as the largest bear, with a hairless hide of reddish brown, a round head, no ears that show, and two dark eyes ringed with horn.', basis: 'book', src: [{ book: 'ACoS', ch: 26 }] },
-    { what: 'In battle it wears a coat of leather with plates of metal. It rears up to ten feet.', basis: 'book', src: [{ book: 'KoD', ch: 0 }] }],
+    { what: 'Half again as large as the largest bear, with a hairless hide of reddish brown, a round head, no ears that show, and two dark eyes ringed with horn.', basis: 'book', src: [{ book: 'ACoS', ch: 26 }, { book: 'KoD', ch: 'prologue' }, { book: 'Companion', ch: 'lopar' }] },
+    { what: 'In battle it wears a coat of leather with plates of metal. On its hind legs it stands ten feet tall.', basis: 'book', src: [{ book: 'KoD', ch: 'prologue' }, { book: 'Companion', ch: 'lopar' }] }],
 };
 
 // ---------- Raken and to'raken ----------
@@ -215,9 +215,9 @@ function bothWings(f: Flesh, k: number, W: (x: number, y: number, z: number) => 
 const wings = (k: number) => (p: V) => 0.84 + 0.32 * NOISE(p, 0.42 / k);
 const flyers: Beast[] = [
   raken({ id: 'raken', name: 'Raken', k: 1, span: 94, horns: 2, leg: 1, coats: [[HIDE[0], 0.34]], coat: wings(1), says: [
-    { what: 'Longer in the body than a horse, gray and leathery, with a long neck, a thin tail that goes on and on, two legs, and ribbed wings like a bat’s. It crouches on the ground and carries two.', basis: 'book', src: [{ book: 'TPoD', ch: 22 }, { book: 'CoT', ch: 28 }] },
-    { what: 'To rise it must run, awkwardly, with its wings held high.', basis: 'book', src: [{ book: 'KoD', ch: 26 }] }, real('Ninety-four feet from tip to tip.', 'The Companion gives ninety to a hundred.')] }),
+    { what: 'Longer in the body than a horse, gray and leathery, with a long neck, a thin tail that goes on and on, two legs, and ribbed wings like a bat’s. It crouches on the ground and carries two.', basis: 'book', src: [{ book: 'KoD', ch: 12 }, { book: 'CoT', ch: 28 }, { book: 'TPoD', ch: 22 }, { book: 'Companion', ch: 'raken' }] },
+    { what: 'To rise it must run, awkwardly, beating its wings, until it stumbles into the air.', basis: 'book', src: [{ book: 'TPoD', ch: 24 }, { book: 'KoD', ch: 12 }] }, real('Ninety-four feet from tip to tip.', 'The Companion gives ninety to a hundred.')] }),
   raken({ id: 'toraken', name: 'To’raken', k: 1.36, span: 126, horns: 1, leg: 1.18, coats: [EARTHEN], coat: (p) => { const n = NOISE(p, 0.55); return n > 0.6 ? 0.62 : n < 0.38 ? 1.3 : 1; }, says: [
-    { what: 'The larger kind, which carries loads and many passengers. Its hide is mottled brown.', basis: 'book', src: [{ book: 'KoD', ch: 26 }] }, real('A hundred and twenty-six feet from tip to tip.', 'The Companion gives more than a hundred and twenty.')] }),
+    { what: 'The larger kind, which carries loads and many passengers. Its hide is mottled brown.', basis: 'book', src: [{ book: 'TPoD', ch: 6 }, { book: 'WH', ch: 18 }, { book: 'Companion', ch: 'to’raken' }] }, real('A hundred and twenty-six feet from tip to tip.', 'The Companion gives more than a hundred and twenty.')] }),
 ];
 export const seanchan: Beast[] = [...boarHorses, grolm, torm, corlm, lopar, ...flyers];

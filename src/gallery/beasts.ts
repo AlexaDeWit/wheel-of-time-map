@@ -10,7 +10,7 @@ import { settle } from '../kits/travelers/stuffs';
 const GROUPS = { farm: 'On the farm', road: 'On the road', wild: 'In the wild', seanchan: 'Beasts of Seanchan', shadow: 'Spawn of the Shadow' } as const;
 const ground = (draw: (b: Raise) => void, seed = 3) => () => { const b = Raise.from(kit.id, kit.parts, common, seed); draw(b); settle(b.parts); return b.parts; };
 const ours = (what: string): Say[] => [{ what, basis: 'guess', why: 'A scene made up to show them together and at their true size.' }];
-interface Shown { kit: typeof kit; id: string; name: string; group: string; says: readonly Say[]; parts: ReturnType<typeof ground>; up: number; back?: number }
+interface Shown { kit: typeof kit; id: string; name: string; group: string; says: readonly Say[]; parts: ReturnType<typeof ground>; up: number; back?: number; readonly edge?: number }
 const together: [id: string, name: string, group: keyof typeof GROUPS, back: number, up: number, what: string, draw: (b: Raise) => void][] = [
   ['pasture', 'A flock at pasture', 'farm', 62, 2, 'Sheep of the Two Rivers, with a dog to mind them.', (b) => { herd(b, 'sheep', 22, [0, 0], 34, 6, ['', 'graze', 'graze', 'lie']); herd(b, 'lamb', 7, [6, 4], 24, 5, ['', 'lie']); place(b, 'ram', -30, 16, { turn: 1 }); place(b, 'sheepdog', 34, 20, { turn: -2 }); place(b, 'bela', -40, -10, { pose: 'graze', turn: 0.6, bare: ['saddle'] }); }],
   ['farmyard', 'A farmyard', 'farm', 48, 2, 'What a farm may keep.', (b) => { place(b, 'cow', -14, -12, { turn: 0.5 }); place(b, 'ox', 4, -16, { turn: 0.2, coat: 0 }); place(b, 'cow', -24, 0, { pose: 'lie', turn: 1.2, coat: 1 }); place(b, 'mule', 19, -12, { turn: -0.4 }); herd(b, 'goat', 3, [22, 4], 7, 5, ['', 'graze']); herd(b, 'pig', 3, [-10, 8], 6, 5.5, ['', 'graze']); herd(b, 'hen', 7, [7, 8], 6, 2, ['', 'peck', 'peck']); place(b, 'rooster', 2, 13, { turn: 0.7 }); herd(b, 'goose', 5, [-6, 20], 5, 3, ['']); herd(b, 'duck', 4, [12, 19], 4, 2.2, ['']); place(b, 'cat', 1, 2, { turn: 1.2 }); place(b, 'mastiff', 16, 14, { turn: -0.8 }); }],
@@ -22,8 +22,15 @@ const together: [id: string, name: string, group: keyof typeof GROUPS, back: num
 ];
 export const animals: Shown[] = (Object.keys(GROUPS) as (keyof typeof GROUPS)[]).flatMap((group) => [
   ...together.filter((t) => t[2] === group).map(([id, name, , back, up, what, draw]): Shown => ({ kit, id: `beasts/${id}`, name, group: GROUPS[group], says: ours(what), parts: ground(draw), back, up })),
-  ...beasts.filter((q) => q.group === group).map((beast): Shown => ({ kit, id: `beasts/${beast.id}`, name: beast.name, group: GROUPS[group], says: beast.says, up: beast.high * 0.55, parts: ground((b) => {
-    let x = 0; // one of each pose, side by side
-    beast.poses.forEach(([pose], i) => { const w = Math.max(...['', ...Object.keys(beast.also ?? {})].map((p) => b.sizeOf(named(beast, pose, p))[0])), lift = pose === 'fly' || pose === 'glide' ? beast.high * 1.3 : 0; x += w / 2; place(b, beast, x, 0, { pose, coat: i % beast.coats.length, turn: 0, y: lift }); x += w / 2 + beast.high * 0.5; });
-  }) })),
+  ...beasts.filter((q) => q.group === group).map((beast): Shown => {
+    let edge = 2;
+    return { kit, id: `beasts/${beast.id}`, name: beast.name, group: GROUPS[group], says: beast.says, up: beast.high * 0.55, get edge() { return edge; }, parts: ground((b) => {
+      let x = 0; // one of each pose, side by side
+      for (const [i, [pose]] of beast.poses.entries()) {
+        const sizes = ['', ...Object.keys(beast.also ?? {})].map((p) => b.sizeOf(named(beast, pose, p))), w = Math.max(...sizes.map((q) => q[0])), lift = pose === 'fly' || pose === 'glide' ? beast.high * 1.3 : 0;
+        x += w / 2; place(b, beast, x, 0, { pose, coat: i % beast.coats.length, turn: 0, y: lift }); x += w / 2 + beast.high * 0.5;
+        edge = Math.max(i ? edge : 0, w * 0.25, beast.high * 0.6);
+      }
+    }) };
+  }),
 ]);

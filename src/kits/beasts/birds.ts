@@ -49,13 +49,21 @@ function bird(b: Bird): Beast {
       // the folded wing lies along the side, its tip over the tail
       const F = (u: number, v: number, o: number, w: number, e: number, t: number) => { const [z, y] = on(u, v * stout); return [`fold${side}`, s * o * l * stout, y, z, w * l, e * l * stout, t] as const; };
       f.loft([F(0.34, 0.06, 0.15, 0.03, 0.06, 0.9), F(0.18, 0.05, 0.215, 0.045, 0.155, 0.9), F(-0.12, 0.05, 0.215, 0.045, 0.17, 0.82), F(-0.42, 0.06, 0.13, 0.035, 0.1, 0.72), F(-0.42 - Math.min(0.5, tl * 0.55 / l + 0.12), 0.05, 0.05, 0.015, 0.03, 0.62)], { sides: 6, few: 3 });
-      // the open wing: coverts, then quills from the elbow to the tip
-      const W = (u: number, z: number): V => [s * (sx + half * u), sy, z], inner = `wing-in${side}`, outer = `wing-out${side}`, back = sz - chord, m = f.rich ? 5 : 2;
-      f.leaf([[inner, ...W(-0.05, sz)], [outer, ...W(0.42, wz)], [outer, ...W(0.44, wz - chord * 0.55)], [inner, ...W(-0.05, sz - chord * 0.6)]], 0.95);
-      for (let i = 0; i < m; i++) { const u = (i + 0.5) / m, o = u * 0.44; f.leaf([[inner, ...W(o - 0.24 / m, sz - chord * 0.35)], [inner, ...W(o + 0.24 / m, sz + (wz - sz) * u - chord * 0.35)], [inner, ...W(o + 0.24 / m, back + chord * 0.02 * i)], [inner, ...W(o - 0.24 / m, back + chord * 0.02 * i)]], 0.78 + 0.08 * (i % 2)); }
-      const p = f.rich ? 7 : 3, tip: V = W(1, wz - chord * 0.3);
-      f.leaf([[outer, ...W(0.42, wz)], [outer, ...W(0.72, wz + 0.01 * half)], [outer, ...W(0.9, wz - chord * 0.25)], [outer, ...W(0.44, wz - chord * 0.55)]], 0.92);
-      for (let i = 0; i < p; i++) { const u = i / (p - 1), root = W(0.44 + 0.34 * u, wz - chord * (0.3 - 0.1 * u)), end: V = fingers && u > 0.3 ? [s * (sx + half * (0.66 + 0.34 * Math.sqrt(u))), sy + 0.03 * half * u, wz - chord * (1.02 - 0.95 * u)] : [s * (sx + half * (0.46 + 0.54 * u)), sy, wz - chord * (1 - 0.72 * u * u)]; quill(f, outer, root, i === p - 1 ? tip : end, [s * chord * (fingers ? 0.07 : 0.1) * (f.rich ? 1 : 1.8) * (1 - 0.5 * u), 0, chord * 0.11 * u * (f.rich ? 1 : 1.6)], 0.68 + 0.1 * (i % 2)); }
+      // the open wing: coverts over a row of quills, whose ends make one edge from the body to the tip
+      const W = (u: number, z: number): V => [s * (sx + half * u), sy, z], inner = `wing-in${side}`, outer = `wing-out${side}`, m = f.rich ? 5 : 2, p = f.rich ? 8 : 3, E = 0.44;
+      f.leaf([[inner, ...W(-0.05, sz)], [outer, ...W(0.42, wz)], [outer, ...W(E, wz - chord * 0.55)], [inner, ...W(-0.05, sz - chord * 0.6)]], 0.95);
+      for (let i = 0; i < m; i++) { // from the body to the elbow: one short of the whole depth at the body
+        const [a, c] = [i / m, (i + 1) / m], top = (u: number) => W(u * E - 0.02 * (1 - u), sz + (wz - sz) * u - chord * 0.4), end = (u: number) => W(u * E - 0.02 * (1 - u), sz - chord * (0.8 + 0.2 * u));
+        f.leaf([[inner, ...top(a)], [inner, ...top(c)], [inner, ...end(c)], [inner, ...end(a)]], 0.78 + 0.08 * (i % 2));
+      }
+      f.leaf([[outer, ...W(0.42, wz)], [outer, ...W(0.72, wz + 0.01 * half)], [outer, ...W(0.9, wz - chord * 0.25)], [outer, ...W(E, wz - chord * 0.55)]], 0.92);
+      const root = (v: number) => W(E + 0.44 * v, wz - chord * (0.5 - 0.26 * v)), open = fingers ? 0.5 : 1, zE = sz - chord, zT = wz - chord * 0.32;
+      const edge = (v: number) => W(E + (1 - E) * v, zE + (zT - zE) * v ** (fingers ? 1.25 : 1.5));
+      for (let i = 0; i < p; i++) {
+        const [a, c] = [i / p, (i + 1) / p], t = 0.68 + 0.1 * (i % 2);
+        if (c <= open + 0.01 || !f.rich) f.leaf([[outer, ...root(a)], [outer, ...root(c)], [outer, ...edge(c)], [outer, ...edge(a)]], t);
+        else { const u = (a - open) / (1 - open), [x, y, z] = W(0.84 + 0.2 * Math.sqrt(u + 0.1), zE + (zT + chord * 0.16 - zE) * (0.42 + 0.72 * u)); quill(f, outer, root(a), [x, y + 0.04 * half * (0.4 + u), z], [s * chord * 0.07 * (1 - 0.6 * u), 0, chord * 0.07 * (0.4 + u)], t); }
+      }
     });
     if (!b.webbed) talons(f, L, toes, 1, r * 0.8, legTone);
     const [tz, ty] = [trunk[0][0], trunk[0][1]], m = f.rich ? 5 : 2;
