@@ -28,6 +28,9 @@ const HURRY = 6;
 const AHEAD = 1.2;
 /** Cells along a patch. elevFt() reads the same triangles, so things stand on the ground as it is drawn. */
 export const GRID = 24;
+/** How many depths up the tile is that tells how the land lies as a whole (Surface.broad). Its samples are 8 times as
+ *  far apart. A tile's ancestors are loaded as long as it is. */
+const BROAD = 3;
 /** reach: see tree.ts. With quality.ts's maxTiles it leaves room for the tiles all round the camera. growTo: finest depth grown where nothing is baked. */
 const TIERS: Record<Quality['tier'], { reach: number; growTo: number; uploads: number }> = {
   low: { reach: 1.5, growTo: 11, uploads: 2 },
@@ -89,7 +92,7 @@ export function grid(cells: number): InstancedBufferGeometry {
   });
   const g = new InstancedBufferGeometry();
   g.setIndex(index).setAttribute('position', new BufferAttribute(new Float32Array(pos), 3));
-  for (const [name, size] of [['aPatch', 4], ['aOwn', 4], ['aFar', 4], ['aMore', 3], ['aClip', 4]] as const) {
+  for (const [name, size] of [['aPatch', 4], ['aOwn', 4], ['aFar', 4], ['aMore', 3], ['aClip', 4], ['aBroad', 4], ['aBroader', 4]] as const) {
     g.setAttribute(name, new InstancedBufferAttribute(new Float32Array(MAX_PATCHES * size), size));
   }
   g.instanceCount = 0;
@@ -100,7 +103,7 @@ const dress = (style: StylePack) => terrainMaterial(style, uniforms, GRID);
 
 function draw(time: number) {
   const g = mesh.geometry, of = (name: string) => g.getAttribute(name) as InstancedBufferAttribute;
-  const patch = of('aPatch'), own = of('aOwn'), far = of('aFar'), more = of('aMore'), clip = of('aClip');
+  const patch = of('aPatch'), own = of('aOwn'), far = of('aFar'), more = of('aMore'), clip = of('aClip'), broad = of('aBroad'), broader = of('aBroader');
   const count = Math.min(tree.patches.length, MAX_PATCHES), cells = GRID;
   for (let i = 0; i < count; i++) {
     const { node: n, quarter: q, x0, z0, size, clip0, clip1 } = tree.patches[i];
@@ -110,10 +113,15 @@ function draw(time: number) {
     if (p) far.setXYZW(i, (n.id.tx & 1) * 128 + u / 2, (1 - (n.id.ty & 1)) * 128 + v / 2, 64 / cells, p.layer);
     else far.setXYZW(i, u, v, 128 / cells, n.layer);
     more.setXYZ(i, n.baseFt, (p ?? n).baseFt, Math.min(1, (time - n.readyAt) / FADE_SECONDS));
+    let at: Node = n, x = u, y = v, side = 128;
+    for (let up = 1; up <= BROAD + 1; up++) {
+      if (at.parent) { x = (at.id.tx & 1) * 128 + x / 2; y = (1 - (at.id.ty & 1)) * 128 + y / 2; side /= 2; at = at.parent; }
+      if (up >= BROAD) (up === BROAD ? broad : broader).setXYZW(i, x, y, side / cells, at.layer);
+    }
     clip.setXYZW(i, clip0, clip1, (n.id.tx & 63) * 256, (-n.id.ty & 63) * 256);
   }
   g.instanceCount = count;
-  for (const a of [patch, own, far, more, clip]) {
+  for (const a of [patch, own, far, more, clip, broad, broader]) {
     a.clearUpdateRanges();
     a.addUpdateRange(0, count * a.itemSize);
     a.needsUpdate = true;

@@ -156,7 +156,7 @@ A folder in `src/styles`. `npm test` checks it is complete. `DEFAULT_STYLE` is i
 
 ### Woven
 
-- Threads are anchored to the ground and double in size with distance, so they stay a few pixels wide. `w.mid()` gives a value at the middle of a thread: use it for anything that varies, so each thread keeps one colour.
+- Threads are anchored to the ground and double in size with distance, so they stay a few pixels wide. `w.mid()` gives a value at the middle of a thread: use it for anything that varies, so each thread keeps one colour. What varies faster than a few threads gives loose blocks, so light comes from `Surface.broad`, never from `Surface.normal`: from high up the ground's own slopes are finer than a thread, and neighbours would flip between lit and shaded. The terrain reads `broad` from a coarser ancestor of the tile.
 - It paints from `biomeA`, `biomeB` and `biomeMix`, not `baseColor`. `Beach` is the exception: it takes `baseColor`, so a road shader should pass `Beach` with its own colour there.
 - Call `shade.terrain()` and `shade.water()` outside any branch: they use screen derivatives.
 - **It is one cloth, not loose blocks.** Shapes are broad and closed, with stepped edges. Never pick a colour from a thread's own random number: it reads as scattered cubes. Use `swell()` for soft variation, `layers()` for sheets along the land's height, `billow()` for smoke and cloud.

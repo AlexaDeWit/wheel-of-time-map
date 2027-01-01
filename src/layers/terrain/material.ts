@@ -52,6 +52,7 @@ export function terrainMaterial(style: StylePack, { height, ground, cover, eye }
   const far = attribute<'vec4'>('aFar', 'vec4');     // the same in the parent
   const more = attribute<'vec3'>('aMore', 'vec3');   // base height, the parent's, fade
   const clip = attribute<'vec4'>('aClip', 'vec4');   // west and east limits, where the seam cuts the patch; samples to the tile, for noise
+  const broad = attribute<'vec4'>('aBroad', 'vec4'), broader = attribute<'vec4'>('aBroader', 'vec4'); // as aOwn, in the ancestors that tell how the land lies
   // Every other vertex slides onto its neighbour, so the grid turns into one of half the density.
   const g0 = positionGeometry.xy, cell = patch.z, slide = towardParent(patch.xy.add(g0.mul(cell)), patch.w, more.z);
   const loose = patch.xy.add(g0.sub(mod(g0, 2).mul(slide)).mul(cell)), past = max(clip.x.sub(loose.x), loose.x.sub(clip.y));
@@ -63,6 +64,7 @@ export function terrainMaterial(style: StylePack, { height, ground, cover, eye }
   const away = globe ? smoothstep(DISC * 0.35, DISC * 0.8, length(vec3(xz.x.sub(eye.x), eye.y, xz.y.sub(eye.z)))) : float(0);
   const shown = globe ? max(elev, elev.mul(float(1).sub(away))) : elev, scene = vec3(xz.x, shown.div(6000).mul(sceneUniforms.uExaggeration), xz.y);
   const vAway = varying(away), vMilesASample = perFace(cell.mul(grid / 128)), vScene = varying(scene), vElev = varying(elev), vAt = varying(vec4(ownAt, farAt)), vTile = perFace(vec4(own.w, far.w, patch.w, more.z)), vStart = perFace(clip.zw as V2);
+  const vBroad = varying(vec4(broad.xy.add(g.mul(broad.z)), broader.xy.add(g.mul(broader.z)))), vBroadLayers = perFace(vec2(broad.w, broader.w));
 
   return styledMaterial({
     clip: toClip(scene.sub(vec3(0, drop, 0))),
@@ -102,11 +104,16 @@ export function terrainMaterial(style: StylePack, { height, ground, cover, eye }
         If(b.lessThan(a), () => { const t = a.toVar(), u = most.toVar(); a.assign(b); b.assign(t); most.assign(next); next.assign(u); });
       });
       const { miles, dir } = sight(scene), biomeA = int(a.add(0.5)).toVar() as unknown as Node<'int'>, biomeB = int(b.add(0.5)).toVar() as unknown as Node<'int'>;
-      const bent = shape.xy.mul(255).sub(128).div(127).toVar(), slopes = bent.mul(SLOPE_BEND).div(max(vec2(1).sub(abs(bent)), 0.004)).toVar();
+      const unpacked = (packed: V2): V2 => { const bent = packed.mul(255).sub(128).div(127).toVar(); return bent.mul(SLOPE_BEND).div(max(vec2(1).sub(abs(bent)), 0.004)).toVar(); };
+      const slopes = unpacked(shape.xy as V2);
+      // Close to the finest tiles there is nothing finer to leave out, and the ground's own slope takes over.
+      const fine = float(1).sub(smoothstep(0.004, 0.012, vMilesASample.mul(m.add(1)).div(miles))).toVar();
+      const lie = slopes.toVar();
+      If(fine.greaterThan(0), () => { lie.assign(mix(slopes, unpacked(mix(smooth(ground, vBroad.xy, vBroadLayers.x).xy, smooth(ground, vBroad.zw, vBroadLayers.y).xy, m) as V2), fine)); });
       const biomeMix = next.div(max(most.add(next), 1e-5)).toVar();
       const land = () => style.shade.terrain(surface(vScene, miles, {
         ...(globe && { bare: globe.bare(scene) }),
-        normal: tilted(slopes.x, slopes.y), elevFt: vElev, slope: float(1).sub(float(1).div(sqrt(dot(slopes, slopes).add(1)))),
+        normal: tilted(slopes.x, slopes.y), broad: tilted(lie.x, lie.y), elevFt: vElev, slope: float(1).sub(float(1).div(sqrt(dot(slopes, slopes).add(1)))),
         shore: shape.z.mul(255).sub(128).div(16), trees: shape.w, guess, biomeA, biomeB, biomeMix, baseColor: mix(colourOf(biomeA), colourOf(biomeB), biomeMix),
       }));
       const sea = () => {

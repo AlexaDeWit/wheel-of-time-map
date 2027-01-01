@@ -47,7 +47,7 @@ export function sight(at: V3) {
 }
 /** A flat, bare, well-sourced surface, for a shader to fill in. */
 export const surface = (at: V3, miles: F, rest: Partial<Surface> & Pick<Surface, 'biomeA' | 'baseColor'>): Surface => ({
-  world: worldAt(at), part: vec2(at.x, at.z.negate()), viewMiles: miles, normal: vec3(0, 1, 0), elevFt: at.y.div(uExaggeration).mul(6000), slope: zero(), shore: zero(), trees: zero(), guess: zero(),
+  world: worldAt(at), part: vec2(at.x, at.z.negate()), viewMiles: miles, normal: vec3(0, 1, 0), broad: rest.normal ?? vec3(0, 1, 0), elevFt: at.y.div(uExaggeration).mul(6000), slope: zero(), shore: zero(), trees: zero(), guess: zero(),
   biomeB: rest.biomeA, biomeMix: zero(), ...rest,
 });
 const zero = (): F => uExaggeration.mul(0);
