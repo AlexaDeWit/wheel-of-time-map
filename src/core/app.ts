@@ -10,7 +10,7 @@ import { Clock, late } from './motion';
 import { Post } from './post';
 import { MOST_TILES, SlowFrameWatch, startQuality } from './quality';
 import { pickers } from './picked';
-import { sceneUniforms, warmth } from './shader';
+import { countRight, sceneUniforms, warmth } from './shader';
 import { MovingSpace } from './space';
 import { applyCss, loadStyle } from './styles';
 import { skipUnseen } from './view';
@@ -48,6 +48,7 @@ export async function startApp(root: HTMLElement, onLost: () => void, { times = 
   // Our shaders write screen colours themselves, so three needs no last pass to turn linear ones into them.
   renderer.outputColorSpace = ColorManagement.workingColorSpace;
   await renderer.init();
+  countRight(renderer);
   if (!(renderer.backend as { isWebGPUBackend?: boolean }).isWebGPUBackend) throw new NoWebGPU(); // three fell back to WebGL
   // A phone may take the graphics card away, for example from a page in the background. Nothing brings it back but a new start.
   const report = renderer.onDeviceLost;

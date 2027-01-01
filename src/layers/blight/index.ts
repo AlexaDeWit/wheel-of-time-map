@@ -18,6 +18,8 @@ import { Picked, type Thing } from '../../core/picked';
 import { Instances, instance, sceneUniforms, turned, warm, type F, type V3, type V4 } from '../../core/shader';
 import { coverAt, isWet } from '../settlements/site';
 import { DYES, plantShapes, spark } from './plants';
+import { makeLurker, type Lurker } from './lurker';
+import { makeStorm, type Storm } from './storm';
 
 const SIDE = 24, STEP = 4.5 / MILE, WIDE = SIDE * STEP;                // plants along a square, and miles between them
 const REACH = { low: 0.045, mid: 0.07, high: 0.1 } as const;          // miles at which the last has sunk away
@@ -54,7 +56,7 @@ export function plantAt(x: number, y: number, biome: Biome, trees: number, r: nu
 }
 
 interface Square { key: number; x: number; y: number; slot: number; away: number; stale: boolean; /** 0..1, as it comes up. */ up: number; low: number; high: number; bare: boolean }
-let ctx: Ctx, pool: Picked, material: Material | undefined, glow: Material | undefined, lights: Instances, pads: Pad[] = [], stop = () => {}, foul = 0, reach = 0, asked = 0, wanted = 0, some = false, rings: readonly (readonly XY[])[] = [], first = true;
+let ctx: Ctx, storm: Storm | null = null, lurker: Lurker | null = null, pool: Picked, material: Material | undefined, glow: Material | undefined, lights: Instances, pads: Pad[] = [], stop = () => {}, foul = 0, reach = 0, asked = 0, wanted = 0, some = false, rings: readonly (readonly XY[])[] = [], first = true;
 const squares = new Map<number, Square>(), out = new Float32Array(SIDE * SIDE * FIELDS);
 const uFar = uniform(0.1).setGroup(renderGroup), uNight = uniform(0).setGroup(renderGroup);
 const sides = Array.from({ length: 6 }, () => new Vector4()), uSides = uniformArray(sides, 'vec4').setGroup(renderGroup);
@@ -176,7 +178,7 @@ const blight: Layer = {
     pads = [...padsOf(c.world).values()];
     rings = c.world.regions.filter((r) => r.type === 'blight').flatMap((r) => r.rings);
     const around = Math.ceil(((REACH[c.quality.tier] + SOON) * 2) / WIDE + 2) ** 2;
-    pool = new Picked({ slots: around, perSlot: SIDE * SIDE, own: FIELDS / 4, slot: 1, shapes: plantShapes(), room: Math.ceil(around * SIDE * SIDE * 0.3), pick });
+    pool = new Picked({ slots: around, perSlot: SIDE * SIDE, own: FIELDS / 4, slot: 1, shapes: plantShapes(), pick });
     const shape = spark();
     lights = new Instances(shape, undefined as never, SWARMS * SPARKS);
     for (let i = 0; i < SWARMS * SPARKS; i++) lights.setMatrixAt(i, view.makeTranslation(Math.floor(i / SPARKS), i % SPARKS, 0));
@@ -187,8 +189,11 @@ const blight: Layer = {
     stop = c.terrain.onRefine((x0, y0, x1, y1) => { for (const s of squares.values()) { const x = (x0 + x1) / 2 + wrapNear(s.x - (x0 + x1) / 2); if (x < x1 && x + WIDE > x0 && s.y < y1 && s.y + WIDE > y0) s.stale = true; } });
     pool.flush(c.renderer);
     pool.rest();
+    storm = makeStorm(c);
+    lurker = makeLurker(c);
   },
   update(f) {
+    storm?.update(f);
     const { camera, space, renderer, quality, terrain } = ctx, [px, py] = ctx.flight.pos, u = ctx.style.uniforms as Partial<Record<string, { value: any }>>;
     reach = first ? REACH[quality.tier] : Math.max(REACH[quality.tier], reach - f.dt * 0.03); // a lower quality draws it in little by little
     const far = reach;
@@ -196,6 +201,7 @@ const blight: Layer = {
     foul += (wanted - foul) * (first ? 1 : Math.min(1, f.dt * 0.9));
     if (u.uFoul) u.uFoul.value = foul;
     uNight.value = u.uWheelDir ? 1 - ease(-0.12, 0.04, u.uWheelDir.value.y) : 0;
+    lurker?.update(f, uNight.value);
     const over = camera.position.y - terrain.elevFt([px, py]) / MILE;
     lights.visible = uNight.value > 0 && over < FAR && foul > 0.001;
     if (lights.visible) drift(f.time, over);
@@ -229,9 +235,10 @@ const blight: Layer = {
     frustum.planes.forEach(({ normal: m, constant }, i) => sides[i].set(m.x, m.y, m.z, constant + m.dot(camera.position)));
     if (some) pool.flush(renderer); else pool.rest();
   },
-  restyle: dress,
+  restyle(style) { dress(style); storm?.restyle(style); lurker?.restyle(style); },
   dispose() {
     stop();
+    storm?.dispose(); lurker?.dispose(); storm = lurker = null;
     pool.dispose(ctx.renderer);
     lights.removeFromParent(); lights.geometry.dispose();
     material?.dispose(); glow?.dispose();

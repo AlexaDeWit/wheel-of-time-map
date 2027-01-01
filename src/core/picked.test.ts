@@ -5,7 +5,7 @@ import { expect, it, vi } from 'vitest';
 import { Picked } from './picked';
 
 it('tells the card about every shape that is added later', async () => {
-  const pool = new Picked({ slots: 1, perSlot: 4, own: 1, slot: 1, shapes: [], most: 3, room: 4, pick: () => int(0) as any });
+  const pool = new Picked({ slots: 1, perSlot: 4, own: 1, slot: 1, shapes: [], most: 3, pick: () => int(0) as any });
   const renderer = { compute: vi.fn(), getArrayBufferAsync: async () => new Uint32Array([2, 0, 0]).buffer } as any;
   pool.flush(renderer);
   const [a] = [pool.add(new BoxGeometry().toNonIndexed()), pool.add(new BoxGeometry().toNonIndexed())], args = a.geometry.indirect as IndirectStorageBufferAttribute;

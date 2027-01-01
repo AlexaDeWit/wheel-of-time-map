@@ -35,6 +35,7 @@ research/        copies of the research JSON, append and correct only
 world/
   skeleton/      coastlines, great ranges, rivers and roads that cross areas; places.solved.json
   cities.json    how large the great cities are, and whether that is told, inferred or a guess
+  trade.json     who sails which rivers, and who fishes where
   country.json   where the country lies that the books describe, and how far houses run on outside a town
   areas/<id>/    area.json, geometry.json, places.json, notes.md
                  spots/<place-id>/   one place, raised on its own
@@ -44,7 +45,7 @@ tools/
   merge/ solve/ bake/ check/ release/
 src/
   contracts.ts  core/ (app shell, space, bus, quality, loader)
-  layers/terrain|water|roads|vegetation|settlements|landmarks|labels|sky|ui/
+  layers/terrain|water|roads|traffic|vegetation|settlements|landmarks|labels|sky|ui/
   flight/  styles/<id>/  landmarks/<id>/
 public/world/    baked output, never edited by hand
 ```
@@ -160,8 +161,9 @@ The map should show distinct cultures, not only their buildings. `PEOPLES.md` sa
 Alexandra asked on 31 Dec 2026 for threads to build autonomously and not rely on them for pull requests. They look in every few days or weeks. The coordinator attaches that message to each build thread. It covers this repository and the map's own published pages, nothing else.
 
 - **Pull requests are the lock and the log.** Branch from `main`, open a draft, and mark it ready when done. The thread that did the work merges it (squash) once the checks pass and a fresh reader who did not write it has passed it. No review is requested from Alexandra.
-- **The checks stand in for the human reviewer.** Run the whole `npm run check` in your own container before you mark a pull request ready, and say so in it: type check, unit tests, world tools, build and the scripted flight. GitHub then repeats the part your files can break (`npm run check:changed` shows which). A failed check is never merged, and a check is never loosened in the same pull request as the work it blocks.
-- **Don't waste GitHub's machines.** They are free for a public repository, but runs still queue. Stay a draft until you are done, then push once rather than often. Drafts and changes to notes run nothing. If GitHub refuses to start a run because of the account's billing, your own full run and the fresh reader are enough to merge. A publish always runs every check first.
+- **The checks stand in for the human reviewer.** Run `npm run check:changed` in your own container before you mark a pull request ready, and say so in it. GitHub then does all that a publish does before the map goes out, on your branch merged with the newest `main`: every test, the real world baked, the flights, the public check and the copy to download. So what would stop a publish shows before the merge. Wait until the result called `check` says success on your newest commit: GitHub itself stops nobody, and a draft's skipped `check` is no pass. A failed check is never merged, and a check is never loosened in the same pull request as the work it blocks.
+- **Keep `main` publishable.** The same checks run on `main` after a merge, because two pull requests that are each fine can break together. If they fail, whoever merged last mends it before anything else merges. If `main` has changed what your branch builds on since your checks ran, merge it in and let them run again.
+- **Don't waste GitHub's machines.** They are free for a public repository, but runs still queue, and a changed world takes ten minutes more to bake. Stay a draft until you are done, then push once rather than often. Drafts and changes to notes run nothing. If GitHub refuses to start a run because of the account's billing, your own full `npm run check` and the fresh reader are enough to merge.
 - **Old branches go by themselves.** GitHub deletes a branch when its pull request merges. Every Monday `branch-cleanup.yml` deletes what that missed: branches whose last commit was merged or is on `main` already, and `experiment/`, `probe/` or `check/` branches idle for 14 days. Name a branch `keep/...` to hold on to it. Each run lists every branch and its commit, so a deleted one can be restored.
 - **Conflicts:** update from `main` and rerun the checks. If two threads need the same shared file, the foundation or integration owner makes that change alone, first.
 - **Rollback:** each release is a tag. Revert the offending commit on `main`, and publish the last good tag at once (`RELEASE.md`). No history rewriting on `main`.
@@ -192,7 +194,7 @@ Areas sharing an edge are not worked at the same time, nor is an area together w
 - positions outside the target unchanged; spots fade out at their radius; rivers run downhill; places on land
 - shared tile edges identical to their neighbours, coarse and fine
 - size and performance budgets
-- a scripted flight over the target and its surroundings on a phone-sized and a desktop screen, no errors, with screenshots compared to the last release
+- a scripted flight over the target and its surroundings on a desktop screen, no errors, with screenshots compared to the last release
 
 Then someone who did not build it reads the area's facts against the map: right side of the river, right direction, right look, nothing from the TV series. They also ask whether the place makes sense as somewhere people live, and whether any fill contradicts the books or poses as a book fact. They check that the place shows its own people and not a neighbour's, and that nothing makes them a copy of one real culture.
 

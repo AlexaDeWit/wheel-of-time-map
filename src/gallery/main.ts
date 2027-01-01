@@ -7,7 +7,7 @@ import { ColorManagement, Frustum, Matrix4, Mesh, PerspectiveCamera, PlaneGeomet
 import { cameraProjectionMatrix, int, normalize, positionGeometry, varying, vec3, vec4 } from 'three/tsl';
 import { Biome, type Basis } from '../contracts';
 import { startQuality } from '../core/quality';
-import { columnOf, modelAt, sceneUniforms, sight, styledMaterial, surface, toClip, unview, warmth } from '../core/shader';
+import { columnOf, countRight, modelAt, sceneUniforms, sight, styledMaterial, surface, toClip, unview, warmth } from '../core/shader';
 import { applyCss, loadStyle } from '../core/styles';
 import { allKits } from '../kits/all';
 import { common } from '../kits/common';
@@ -55,6 +55,7 @@ async function start() {
   const renderer = new WebGPURenderer({ antialias: card.info?.architecture !== 'swiftshader', powerPreference: 'high-performance' });
   renderer.outputColorSpace = ColorManagement.workingColorSpace;
   await renderer.init();
+  countRight(renderer);
   renderer.info.autoReset = false;
   root.append(renderer.domElement);
 
