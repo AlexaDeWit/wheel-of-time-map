@@ -5,14 +5,15 @@ import { BLUE, CUT, EVERGREEN, GOLD, PALE, SEA, SLATE, SLATED, SOIL, STONE, WHIT
 
 const SIZE: Say = { what: 'How many windows, the exact sizes, and how the garden is laid out.', basis: 'guess', why: 'The book tells what is there and not how much of it.' };
 
-/** A great house with its stoop, five bays or more to the street. */
-function great(b: Raise, box: Box, bays: number, steps: boolean): Sides {
-  const s = shell(b, box, { fine: true }), floor = box.h / box.storeys, xs = spread(bays, box.w * 0.95), mid = (bays - 1) / 2, room = box.w / bays - 0.6, y = (k: number) => k * floor + (k ? 2.8 : 4);
-  for (let k = 0; k < box.storeys; k++) {
-    xs.forEach((x, i) => { if (k || i !== mid) pane(s.front, x, y(k), room, BLUE); if (k || i !== mid) pane(s.back, x, y(k), room, BLUE); });
-    for (const side of [s.left, s.right]) for (const x of [-box.deep * 0.24, box.deep * 0.24]) pane(side, x, y(k), 8, BLUE, { stone: false });
+/** A great house with its stoop, five bays or more to the street. `lean` is for one of several: blind ends, and a plainer back. */
+function great(b: Raise, box: Box, bays: number, lean = false): Sides {
+  const s = shell(b, box, { fine: true }), floor = box.h / box.storeys, y = (k: number) => k * floor + (k ? 2.8 : 4);
+  for (const [wall, n, stone] of [[s.front, bays, true], [s.back, lean ? 3 : bays, !lean]] as const) {
+    const mid = (n - 1) / 2, room = box.w / bays - 0.6;
+    for (let k = 0; k < box.storeys; k++) spread(n, box.w * 0.95).forEach((x, i) => { if (k || i !== mid) pane(wall, x, y(k), room, BLUE, { stone }); });
   }
-  entry(s.front, 0, WOOD, { foot: steps ? 3 : 0.6, high: 8, wide: 5.6 }); entry(s.back, 0, WOOD, { foot: 0.6, high: 8, wide: 5 });
+  if (!lean) for (let k = 0; k < box.storeys; k++) for (const side of [s.left, s.right]) for (const x of [-box.deep * 0.24, box.deep * 0.24]) pane(side, x, y(k), 8, BLUE, { stone: false });
+  entry(s.front, 0, WOOD, { foot: 3, high: 8, wide: 5.6 }); entry(s.back, 0, WOOD, { foot: 0.6, high: 8, wide: 5 });
   for (const k of [-1, 1]) lamp(s.front, k * 5.4, 8.6);
   for (const x of spread(3, box.w * 0.7)) for (const k of KEYS.slice(0, 2)) { const t = 0.28, z = (box.deep / 2) * (1 - t); s[k].put('dormer', BLUE, x, box.h + box.rise * t - 0.4, z - 2.4 - box.deep / 2).put('dormer-roof', SLATE, x, box.h + box.rise * t + 3.9, z - 2.2 - box.deep / 2, { shade: SLATED }); }
   return s;
@@ -40,7 +41,7 @@ export const turak: Building = {
     SAYS.stone, SAYS.stoops, SAYS.gables, SIZE,
   ],
   build(b) {
-    const box = { w: 66, deep: 38, h: 42, rise: 22, storeys: 4 }, at = b.from(0, 0, 50), s = great(at, box, 7, true);
+    const box = { w: 66, deep: 38, h: 42, rise: 22, storeys: 4 }, at = b.from(0, 0, 50), s = great(at, box, 7);
     // The banner on its pole, over the middle of the roof.
     const top = at.from(0, box.h + box.rise - 1, 0);
     top.put('pole', WOOD, 0, 0, 0, { size: [undefined, 25, undefined], seen: 0 });
@@ -52,23 +53,30 @@ export const turak: Building = {
   },
 };
 
+/** Five houses round one garden. Two face the High Lord's street with a wall between them, three face the next. */
 export const damane: Building = {
-  id: 'damane-house-falme', name: 'The houses of the damane', place: 'falme', ground: [150, 156], sign: null,
+  id: 'damane-house-falme', name: 'The houses of the damane', place: 'falme', ground: [196, 196], sign: null,
   says: [
-    { what: 'Tall stone houses across the street from the High Lord’s, with gray steps up to the door. Nothing outside marks them.', basis: 'book', src: [{ book: 'TGH', ch: 45 }, { book: 'TGH', ch: 46 }] },
-    { what: 'The walls between their gardens have been torn down to make one, where women walk in pairs and sit on benches.', basis: 'book', src: [{ book: 'TGH', ch: 45 }] },
-    { what: 'Inside, rough wooden walls cut the rooms into cells along a narrow passage to a window.', basis: 'book', src: [{ book: 'TGH', ch: 46 }] },
-    { what: 'Three storeys, and two houses of the row.', basis: 'guess', why: 'The book speaks of several houses and gives no count.' },
+    { what: 'Five tall stone houses, among the largest in the town, that fill a block between the High Lord’s street and the next one. Gray steps lead up to the doors, and nothing outside marks them.', basis: 'book', src: [{ book: 'TGH', ch: 42 }, { book: 'TGH', ch: 45 }, { book: 'TGH', ch: 46 }] },
+    { what: 'The walls between their gardens have been torn down to make one, where women walk in pairs and sit on benches. From the High Lord’s house one looks into it over a wall.', basis: 'book', src: [{ book: 'TGH', ch: 42 }, { book: 'TGH', ch: 45 }] },
+    { what: 'The one where Egwene is held has four floors. Up under the eaves rough wooden walls cut the rooms into cells, along a narrow passage to a window.', basis: 'book', src: [{ book: 'TGH', ch: 42 }, { book: 'TGH', ch: 46 }] },
+    { what: 'That fourth floor is the one in the roof, behind the dormers.', basis: 'inferred', src: [{ book: 'TGH', ch: 42 }, { book: 'TGH', ch: 46 }], why: 'One chapter climbs to a fourth floor with low ceilings, and the other puts the cell under the eaves.' },
+    { what: 'The other four are as tall.', basis: 'inferred', src: [{ book: 'TGH', ch: 42 }, { book: 'TGH', ch: 45 }], why: 'All five are called tall, in streets of three and four storeys.' },
+    { what: 'Two of them face the High Lord’s street and three the next.', basis: 'guess', why: 'The book shows doors on both streets and does not say how many on each.' },
     SAYS.stone, SAYS.gables, SIZE,
   ],
   build(b) {
-    for (const s of [-1, 1]) great(b.from(s * 34, 0, 46), { w: 54, deep: 36, h: 31.5, rise: 21, storeys: 3 }, 5, true);
-    paved(b, 144, 10, 0, 72);
-    wallTo(b, [-70, 28], [-70, -73]); wallTo(b, [70, 28], [70, -73]); wallTo(b, [-70, -73], [70, -73]); wallTo(b, [-70, 28], [-61, 28]); wallTo(b, [61, 28], [70, 28]); wallTo(b, [-7, 28], [7, 28]);
-    for (const s of [-1, 1]) garden(b.from(s * 35, 0, -24), 66, 92);
+    const box = { w: 54, deep: 36, h: 32, rise: 21, storeys: 3 }, X = 62, Z = 62;
+    for (const s of [-1, 1]) great(b.from(s * X, 0, Z), box, 5, true);
+    for (const x of [-X, 0, X]) great(b.from(x, 0, -Z, Math.PI), box, 5, true);
+    for (const s of [-1, 1]) paved(b, 188, 9, 0, s * 91);
+    const side = X + box.w / 2, back = Z - box.deep / 2, gap = X - box.w / 2;
+    wallTo(b, [-gap, Z + 10], [gap, Z + 10]);
+    for (const s of [-1, 1]) { wallTo(b, [s * side, back], [s * side, -back]); wallTo(b, [s * (box.w / 2), -Z], [s * gap, -Z]); }
+    for (const s of [-1, 1]) garden(b.from(s * 45, 0, 0), 84, 84);
     // What is left of the wall between them.
-    wallTo(b, [0, 27], [0, 14]); wallTo(b, [0, -73], [0, -62]);
-    for (const [z, h] of [[9, 4.6], [-57, 3.4]]) b.put('broken-wall', STONE, 0, 0, z, { size: [9, h, undefined], turn: Math.PI / 2, seen: 0, shade: WALL * 1.1 });
-    for (const [x, z] of [[2, 2], [-2, -48]]) b.put('rubble', STONE, x, 0, z, { size: [8, 1.6, 7], seen: 2, shade: WALL * 1.1 });
+    wallTo(b, [0, -back], [0, -back + 9]);
+    b.put('broken-wall', STONE, 0, 0, -back + 14, { size: [9, 4.6, undefined], turn: Math.PI / 2, seen: 0, shade: WALL * 1.1 }).put('broken-wall', STONE, 0, 0, back - 8, { size: [9, 3.4, undefined], turn: Math.PI / 2, seen: 0, shade: WALL * 1.1 });
+    for (const z of [-back + 23, back - 17]) b.put('rubble', STONE, 2, 0, z, { size: [8, 1.6, 7], seen: 2, shade: WALL * 1.1 });
   },
 };

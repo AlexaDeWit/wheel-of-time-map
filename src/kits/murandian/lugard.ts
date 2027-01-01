@@ -47,6 +47,7 @@ const nightsRide: Building = {
   sign: { what: 'A woman on a horse without a saddle, covered only by her hair. Our picture gives her more of it than the book’s does.', basis: 'book', src: book('TFoH', 11) },
   says: [
     { what: 'Three storeys of rough gray stone under purple tile.', basis: 'book', src: book('TFoH', 11) },
+    { what: 'Its name is told a chapter after its looks, by guards who saw the same girl ask for work as a singer.', basis: 'book', src: book('TFoH', 12) },
     { what: 'It stands on a side street as wide as a main one, just past a gap without a gate in one of the city’s collapsing inner walls.', basis: 'book', src: book('TFoH', 11) },
     { what: 'Those walls were left by nobles who once divided the city between them.', basis: 'inferred', src: book('TFoH', 11), why: 'The book tells of the walls and of the feuds in one breath.' },
     YARD, SHUTTERS,

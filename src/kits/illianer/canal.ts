@@ -9,10 +9,10 @@ export const bridge: Building = {
   id: 'illian-canal-bridge', name: 'A canal bridge in Illian', place: 'illian-city', ground: [WIDTH + 4, LONG + 4], sign: null,
   says: [
     BOOK.canals,
-    { what: 'The bridges are low arches of stone. No canal they cross is wider than thirty paces.', basis: 'book', src: [{ book: 'TDR', ch: 42 }] },
+    { what: 'The bridges are low arches of stone. The first that Perrin crosses spans no more than thirty paces of water.', basis: 'book', src: [{ book: 'TDR', ch: 42 }] },
     { what: 'Streets are laid with rough, uneven stones.', basis: 'book', src: [{ book: 'TDR', ch: 42 }] },
     { what: 'From a tower the canals look blue-green.', basis: 'book', src: [{ book: 'ACoS', ch: 41 }] },
-    { what: 'This one is twenty paces across, and its bridge a single arch wide enough for two wagons to pass.', basis: 'guess', why: 'The book gives a greatest width and no more. Heavy wagons use the streets.' },
+    { what: 'This one is twenty paces across, and its bridge a single arch wide enough for two wagons to pass.', basis: 'guess', why: 'The book gives the width of one canal and no more. Heavy wagons use the streets.' },
     { what: 'Solid parapets, stone edges, steps to the water and posts to tie boats to.', basis: 'guess', why: 'None is described.' },
     FILL.water, BOOK.stone, BOOK.tiles, FILL.chimneys, FILL.balcony,
   ],
