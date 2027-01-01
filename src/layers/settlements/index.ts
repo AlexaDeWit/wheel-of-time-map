@@ -2,8 +2,8 @@
 // plan.ts lays a town out, kits.ts says how a culture builds, pool.ts draws them all together.
 import { Frustum, Matrix4, Sphere, Vector3 } from 'three';
 import { FEET_PER_MILE, type Ctx, type Landmark, type Layer, type Place, type XY } from '../../contracts';
-import { setFootprint } from './footprint';
-import { isTown, planSteps, radiusFt, Use } from './plan';
+import { sector, SECTORS, setFootprint } from './footprint';
+import { FLOOR, isDrawn, isTown, planSteps, radiusFt, Use } from './plan';
 import { batches, colour, LEANS, Pool, STOPS, WET, type Batch, type Show } from './pool';
 import { isWet, survey, type Clear } from './site';
 
@@ -17,7 +17,7 @@ interface TownState {
   place: Place; slot: number; R: number; pos: XY; /** Feet to the farthest part. */ reach: number; elevFt: number; clear: Clear[]; fixed: boolean;
   /** The new layout while it is being drawn up. The old one stays on screen until it is ready. */
   draft: Generator<void, void> | null;
-  batches: Batch[] | null; houses: number; others: number; fields: number;
+  batches: Batch[] | null; houses: number; others: number; floors: number; fields: number;
   /** Has the ground here arrived, does the town need laying out, does it need seating again? */
   known: boolean; stale: boolean; unseated: boolean; seated: number; part: number; ready: boolean; inView: boolean; /** Share of the ground that is water: when it was laid out, and now. */
   wetness: number; wet: number;
@@ -62,13 +62,16 @@ function* layOut(t: TownState): Generator<void, void> {
   colour(t.batches, ctx.style);
   let built = 0;
   t.reach = 0;
+  const toward = new Array<number>(SECTORS).fill(0);
   for (const p of plan.parts) {
     const far = Math.hypot(p.x, p.z) + p.w / 2;
     t.reach = Math.max(t.reach, far);
+    for (const u of [-1, 1]) { const k = sector(Math.atan2(-p.z, p.x) + (u * p.w) / 2 / Math.max(p.w, far)); toward[k] = Math.max(toward[k], far / FEET_PER_MILE); }
     if (p.use !== Use.Field) built = Math.max(built, far);
   }
-  setFootprint(t.place.id, { pos: t.pos, houses: built / FEET_PER_MILE, fields: t.reach / FEET_PER_MILE });
+  setFootprint(t.place.id, { pos: t.pos, houses: built / FEET_PER_MILE, fields: t.reach / FEET_PER_MILE, toward });
   t.houses = t.others = t.fields = 0;
+  t.floors = plan.parts.filter((p) => p.shape === 'floor').length;
   for (const b of t.batches) {
     t.houses += b.ends[1] - b.ends[0];
     t.others += b.ends[0] + b.ends[2] - b.ends[1];
@@ -134,15 +137,16 @@ function choose(): { batches: Batch[]; show: Show }[] {
     ctx.space.toScene(t.pos, t.elevFt, at);
     ball.set(at, (t.reach * s) / FEET_PER_MILE + camera.position.distanceTo(at) * 0.12);
     t.show = null;
-    t.inView = t.px > 0.7 && frustum.intersectsSphere(ball);
+    t.inView = t.px > 2.5 && // smaller than this a town is a loose speck, and its name says enough
+      frustum.intersectsSphere(ball);
     if (t.inView && t.batches && t.ready) seen.push(t);
   }
   const wants = (t: TownState, thin: number) => {
     // One house for every patch of screen a few pixels across, so a small town is a few swollen houses.
     const houses = Math.min(t.houses, Math.max(14, t.px * t.px * 0.16 * thin));
-    return { houses: t.houses ? houses / t.houses : 0, walls: t.px * thin > 11, fields: s < 5 && t.px > 60 ? Math.min(1, (t.px * t.px * 0.05 * thin) / Math.max(1, t.fields)) : 0 };
+    return { houses: t.houses ? houses / t.houses : 0, walls: t.px * thin > 11 ? 1 : FLOOR, fields: s < 5 && t.px > 22 ? Math.min(1, (t.px * t.px * (quality.tier === 'low' ? 0.12 : 0.25) * thin) / Math.max(1, t.fields)) : 0 };
   };
-  const total = (thin: number) => seen.reduce((n, t) => { const w = wants(t, thin); return n + w.houses * t.houses + (w.walls ? t.others : 0) + w.fields * t.fields; }, 0);
+  const total = (thin: number) => seen.reduce((n, t) => { const w = wants(t, thin); return n + w.houses * t.houses + (w.walls === 1 ? t.others : t.floors) + w.fields * t.fields; }, 0);
   let thin = 1;
   for (let i = 0; i < 6 && total(thin) > BUDGET[quality.tier]; i++) thin *= Math.min(0.85, BUDGET[quality.tier] / total(thin));
   return seen.map((t) => {
@@ -173,7 +177,7 @@ const settlements: Layer = {
         if (Math.hypot(x, z) < R * 2 + size) clear.push({ x, z, r: size / 2 + 40 });
       }
       towns.push({
-        place, slot: towns.length, R, reach: R * 1.6, pos: place.pos, elevFt: place.elevFt, clear, fixed: !!mine, draft: null, batches: null, houses: 0, others: 0, fields: 0,
+        place, slot: towns.length, R, reach: R * 1.6, pos: place.pos, elevFt: place.elevFt, clear, fixed: !!mine || isDrawn(place), draft: null, batches: null, houses: 0, others: 0, floors: 0, fields: 0,
         known: false, stale: true, unseated: true, seated: 0, part: 0, ready: false, inView: false, wetness: 0, wet: 0, box: every(ALL), job: every(ALL), grown: 0, px: 0, show: null,
       });
     }

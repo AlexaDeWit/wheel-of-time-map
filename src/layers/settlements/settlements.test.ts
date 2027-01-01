@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Place } from '../../contracts';
+import { streamAt } from './emonds-field';
 import { cultureOf, kits, own } from './kits';
 import { planTown, radiusFt, Use, type Setting } from './plan';
 import { batches, upTo } from './pool';
@@ -47,12 +48,37 @@ describe('town plans', () => {
     const chachin = walls({ id: 'chachin', type: 'city', culture: 'kandori' });
     for (const r of own.chachin.walls!) expect(chachin.some((w) => Math.abs(w - r) < 0.12)).toBe(true);
   });
+  it('lay fields that join into a quilt', () => {
+    const f = planTown(place({ id: 'quilt' }), open).parts.filter((p) => p.shape === 'field');
+    const joined = f.filter((p) => f.some((q) => q !== p && Math.hypot(q.x - p.x, q.z - p.z) < Math.max(p.w, p.d) * 1.05));
+    expect(joined.length / f.length).toBeGreaterThan(0.95);
+  });
   it('place each part among its batch by use and order', () => {
     const { parts } = planTown(place({}), open), all = batches(parts);
     expect(all.reduce((n, b) => n + b.n, 0)).toBe(parts.length);
     const b = all.find((x) => x.key.startsWith('body/') && x.ends[1] - x.ends[0] > 20)!;
     expect(upTo(b, Use.House, 1)).toBe(b.ends[1] - b.ends[0]);
     expect(upTo(b, Use.House, 0.5)).toBeLessThan(b.ends[1] - b.ends[0]);
+  });
+});
+
+describe("Emond's Field", () => {
+  const parts = (roads: number[]) => planTown(place({ id: 'emonds-field', type: 'village', culture: 'two-rivers' }), { roads, blocked: () => false }).parts;
+  it.each([[[-1.35, 1.8, 2.99]], [[-1.93, 1.33, 2.99]], [[]]])('keeps the stream and roads clear for roads at %j', (roads) => {
+    const all = parts(roads), bodies = all.filter((p) => (p.shape === 'body' || p.shape === 'tower') && p.x > -760);
+    expect(all.length).toBeLessThan(6000);
+    for (const p of bodies.filter((q) => q.x < 1900)) expect(Math.abs(p.z - streamAt(p.x).z)).toBeGreaterThan(streamAt(p.x).wide / 2 + 1);
+    for (const a of roads) for (const p of bodies) {
+      const on = p.x * Math.cos(a) + p.z * Math.sin(a);
+      if (on > 0 && on < 1400) expect(Math.abs(p.z * Math.cos(a) - p.x * Math.sin(a))).toBeGreaterThan(p.shape === 'body' ? 20 : 12);
+    }
+  });
+  it('has three bridges at the Green and stands the inn beside the widest, south of the stream', () => {
+    const all = parts([-1.8, 1.8, 2.99]), bridges = all.filter((p) => p.shape === 'bridge' && p.x < 100).sort((a, b) => b.d - a.d);
+    expect(bridges).toHaveLength(3);
+    const chimneys = all.filter((p) => p.up > 36 && p.shape === 'block' && Math.hypot(p.x - bridges[0].x, p.z - bridges[0].z) < 160);
+    expect(chimneys).toHaveLength(12);
+    expect(chimneys.every((c) => c.z > streamAt(c.x).z)).toBe(true);
   });
 });
 

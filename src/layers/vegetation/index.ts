@@ -1,46 +1,34 @@
-// Trees, from the tree cover in the terrain's tiles. They stand on one lattice for the whole world. With
-// distance, every second row and column shrinks away while the rest grow to cover for it, so a wood keeps
-// its density on screen from the ground to the clouds, and no tree ever pops in or out.
-import { BufferAttribute, BufferGeometry, DynamicDrawUsage, Frustum, InstancedBufferAttribute, InstancedMesh, Matrix4, Sphere, Vector2, Vector3, type Material } from 'three';
+// Trees, from the tree cover in the terrain's tiles. They stand on one lattice for the whole world, and only
+// low flight shows them: from higher up the style's cloth draws the woods, so that no tree is a loose speck on
+// it. With distance every second row and column shrinks away while the rest grow to at most twice their size,
+// and at the end the last ones sink into the ground. They stand in woods, never alone on open land.
+import { DynamicDrawUsage, Frustum, InstancedBufferAttribute, InstancedMesh, Matrix4, Sphere, Vector2, Vector3, type BufferGeometry, type Material } from 'three';
 import { Biome, FEET_PER_MILE, type Ctx, type Layer, type Role, type StylePack } from '../../contracts';
-import { footprints, onFootprint } from '../settlements/footprint';
+import { footprints, onFootprint, sector } from '../settlements/footprint';
 import { placed } from '../settlements/seat';
+import { BROAD, NEEDLE, Sheet, TIERS } from '../settlements/shapes';
 import { coverAt } from '../settlements/site';
 
 const SPACING = 105 / FEET_PER_MILE;  // between trees up close, a little wider than life
 const CELLS = 8;                      // trees along a chunk's side
-const TOP = 10;                       // coarsest level
+const TOP = 3;                        // coarsest level
+/** Tree cover from which there is a wood. */
+const WOOD = 0.35;
+const BIGGEST = 2;                    // times a tree's own size
+const REACH = 3.6, FARTHEST = 4.2;    // where the last trees sink away: times `near`, and miles
 const POWER = 0.75;                   // how fast trees grow with distance
 const NEAR = { low: 0.7, mid: 1.2, high: 1.8 } as const;               // miles before they start to
-const BUDGET = { low: 2_600, mid: 9_000, high: 26_000 } as const;      // trees drawn at once
+const BUDGET = { low: 1_300, mid: 9_000, high: 18_000 } as const;      // trees drawn at once
 const SLICE_MS = { low: 3, mid: 4, high: 5 } as const;
 
 type Kind = 'broad' | 'conifer' | 'scrub' | 'dead';
 const KINDS: Kind[] = ['broad', 'conifer', 'scrub', 'dead'];
 const ROLE: Record<Kind, Role> = { broad: 'leaf', conifer: 'leaf', scrub: 'leaf', dead: 'blighted' };
-/** Rings of [radius, height], bottom up, and the number of sides. */
-const PROFILE: Record<Kind, [rings: [number, number][], sides: number]> = {
-  broad: [[[0.1, 0.12], [0.5, 0.34], [0.44, 0.7], [0, 1]], 6],
-  conifer: [[[0.42, 0.1], [0.15, 0.52], [0.3, 0.52], [0, 1]], 6],
-  scrub: [[[0.5, -0.1], [0.42, 0.6], [0, 1]], 5],
-  dead: [[[0.12, -0.1], [0.05, 0.5], [0.34, 0.62], [0, 1]], 5],
+/** Rings of [radius, height], bottom up. */
+const PROFILE: Record<Kind, [number, number][]> = {
+  broad: BROAD, conifer: NEEDLE, scrub: [[0.5, -0.1], [0.42, 0.6], [0, 1]], dead: [[0.12, -0.1], [0.05, 0.5], [0.34, 0.62], [0, 1]],
 };
-function treeShape(kind: Kind): BufferGeometry {
-  const [rings, sides] = PROFILE[kind], pos: number[] = [], uv: number[] = [];
-  const put = (k: number, i: number) => {
-    const a = (i / sides) * 2 * Math.PI, r = rings[k][0] * (1 + 0.14 * Math.sin((i % sides) * 2.7 + k * 2));
-    pos.push(r * Math.cos(a), rings[k][1], r * Math.sin(a));
-    uv.push(i / sides, rings[k][1]);
-  };
-  for (let k = 1; k < rings.length; k++) for (let i = 0; i < sides; i++) {
-    put(k - 1, i); put(k, i);
-    if (rings[k][0] > 0) { put(k, i + 1); put(k - 1, i); put(k, i + 1); }
-    put(k - 1, i + 1);
-  }
-  const g = new BufferGeometry().setAttribute('position', new BufferAttribute(new Float32Array(pos), 3)).setAttribute('uv', new BufferAttribute(new Float32Array(uv), 2));
-  g.computeVertexNormals();
-  return g;
-}
+const treeShape = (kind: Kind): BufferGeometry => new Sheet().lathe(PROFILE[kind], 5, 0.14, kind === 'broad' || kind === 'conifer' ? TIERS : undefined).build(kind === 'broad' || kind === 'conifer');
 
 /** Even hash of a lattice point, 0 to 1. */
 export function dice(i: number, j: number, k: number): number {
@@ -58,18 +46,20 @@ export function rankOf(i: number, j: number): number {
 interface Chunk {
   key: string; level: number; i: number; j: number; x: number; y: number; size: number;
   trees: Record<Kind, Float32Array> | null; // x, elevation, z from the chunk's south-west corner in miles; size; turn; rank; shade
-  high: number; stale: boolean; seen: number;
+  high: number; stale: boolean; seen: number; away: number;
 }
 const FIELDS = 7;
 
 const HEAD = /* glsl */ `
   uniform vec3 uBase; uniform vec2 uGrow; uniform float uCut;
-  attribute float aRank;`;
+  attribute float aRank; attribute float aBand;`;
 // uGrow: distance where trees start to grow, and how fast.
 const PROJECT = /* glsl */ `
+  vColor.rgb *= aBand;
   vec3 root = vec3(instanceMatrix[3].x + uBase.x, instanceMatrix[3].y * uExaggeration + uBase.y, instanceMatrix[3].z + uBase.z);
   float away = length(root), big = max(1.0, pow(away / uGrow.x, uGrow.y));
-  float stay = clamp(aRank + 1.0 - log2(big), 0.0, 1.0) * (1.0 - smoothstep(uCut * 0.7, uCut, away));
+  float stay = clamp(aRank + 1.0 - log2(big), 0.0, 1.0) * (1.0 - smoothstep(uCut * 0.5, uCut, away));
+  big = min(big, ${BIGGEST.toFixed(1)});
   vec3 grown = mat3(instanceMatrix) * transformed * big * stay;
   grown.y *= pow(big, -0.3);
   vec4 mvPosition = vec4(mat3(viewMatrix) * (root + grown), 1.0);
@@ -87,7 +77,7 @@ const frustum = new Frustum(), view = new Matrix4(), ball = new Sphere(), at = n
 function makeMaterials(style: StylePack) {
   for (const m of materials.values()) m.dispose();
   materials = new Map(KINDS.map((k) => [k, placed(
-    style.material(ROLE[k], { instanced: true, tint: k === 'conifer' ? style.biomeColor[Biome.Conifer] : k === 'scrub' ? style.biomeColor[Biome.Hills] : undefined }),
+    style.material(ROLE[k], { instanced: true, tint: k === 'broad' ? style.biomeColor[Biome.Forest] : k === 'conifer' ? style.biomeColor[Biome.Conifer] : k === 'scrub' ? style.biomeColor[Biome.Hills] : undefined }),
     'tree', { uBase, uGrow, uCut }, HEAD, PROJECT)]));
 }
 
@@ -115,9 +105,9 @@ function grow(c: Chunk) {
     const i = c.i * CELLS * step + a * step, j = c.j * CELLS * step + b * step, rank = rankOf(i, j), wide = SPACING * 2 ** Math.min(rank, 6);
     p[0] = i * SPACING + (dice(i, j, 1) - 0.5) * wide * 0.85; p[1] = j * SPACING + (dice(i, j, 2) - 0.5) * wide * 0.85;
     const cover = coverAt(ctx.terrain, p);
-    if (!cover || cover.shore < 0 || cover.trees < 0.03 || cover.biome === Biome.City || dice(i, j, 3) > cover.trees * 1.05) continue;
-    // None among houses, and only the odd one among fields.
-    if (by.some((t) => { const d = Math.hypot(wrapNear(t.pos[0] - p[0]), t.pos[1] - p[1]) / swell; return d < t.houses * 1.04 || (d < t.fields && dice(i, j, 8) > 0.12); })) continue;
+    if (!cover || cover.shore < 0 || cover.trees < WOOD || cover.biome === Biome.City || dice(i, j, 3) > 0.55 + cover.trees) continue;
+    // None among houses and fields: towns plant their own.
+    if (by.some((t) => { const dx = wrapNear(p[0] - t.pos[0]), dy = p[1] - t.pos[1]; return Math.hypot(dx, dy) / swell < t.toward[sector(Math.atan2(dy, dx))]; })) continue;
     const elev = ctx.terrain.elevFt(p), kind = kindAt(cover.biome, elev, p[1], dice(i, j, 4));
     c.high = Math.max(c.high, elev);
     out[kind].push(p[0] - c.x, elev / FEET_PER_MILE, c.y - p[1], 0.75 + 0.55 * dice(i, j, 5), dice(i, j, 6) * 6.28, rank, 0.82 + 0.32 * dice(i, j, 7));
@@ -192,11 +182,11 @@ function choose(): Chunk[] {
     const d = Math.hypot(dx, dy, over), key = `${level}/${i}/${j}`;
     if (d > cut) return [];
     let c = chunks.get(key);
-    space.toScene([x + size / 2, y + size / 2], c?.trees ? c.high : 2000, at);
+    space.toScene([x + size / 2, y + size / 2], c?.trees && c.high ? c.high : ctx.terrain.elevFt([x + size / 2, y + size / 2]), at);
     ball.set(at, size * 0.75 + 0.3 * d ** 0.5);
     if (!frustum.intersectsSphere(ball)) return [];
-    if (!c) chunks.set(key, (c = { key, level, i, j, x, y, size, trees: null, high: 0, stale: true, seen: tick }));
-    c.seen = tick;
+    if (!c) chunks.set(key, (c = { key, level, i, j, x, y, size, trees: null, high: 0, stale: true, seen: tick, away: d }));
+    c.seen = tick; c.away = d;
     if (c.stale) wanted.add(c);
     const own = c.trees ? [c] : null;
     if (level === 0 || d >= reach(level)) return own;
@@ -211,7 +201,7 @@ function choose(): Chunk[] {
   const top = SPACING * CELLS * 2 ** TOP, n = Math.ceil(cut / top);
   const ci = Math.floor(px / top), cj = Math.floor(py / top);
   for (let i = ci - n; i <= ci + n; i++) for (let j = cj - n; j <= cj + n; j++) out.push(...(visit(TOP, i, j) ?? []));
-  queue = [...wanted].sort((a, b) => Number(!!a.trees) - Number(!!b.trees) || b.level - a.level);
+  queue = [...wanted].sort((a, b) => Number(!!a.trees) - Number(!!b.trees) || (a.away + 0.2) / a.size - (b.away + 0.2) / b.size); // those that look largest first
   return out;
 }
 
@@ -236,15 +226,14 @@ const vegetation: Layer = {
   },
   update(f) {
     const { quality, camera, flight, space } = ctx, cap = BUDGET[quality.tier];
-    // Above the clouds the ground's own colour shows the forests well enough.
-    uCut.value = Math.max(25, camera.position.y * 7) * (1 - Math.min(1, Math.max(0, (camera.position.y - 500) / 500)));
+    uCut.value = Math.min(FARTHEST, near * REACH);
     limit = Math.min(limit, NEAR[quality.tier]);
     const until = performance.now() + Math.max(SLICE_MS[quality.tier], f.dt * 200); // a slow frame can spare more
     timer -= f.dt;
     let list: Chunk[] | undefined;
     if (timer <= 0) {
       timer = 0.15; tick++;
-      list = uCut.value > 1 ? choose() : (queue = []);
+      list = heightOver() < uCut.value ? choose() : (queue = []);
       const sign = list.map((k) => k.key).join(), moved = Math.hypot(wrapNear(flight.pos[0] - base.x), flight.pos[1] - base.y);
       if (sign !== shown || dirty || Math.abs(near / drawnNear - 1) > 0.08 || moved > 0.15 * heightOver() + 0.05) {
         const total = draw(list), most = NEAR[quality.tier];
