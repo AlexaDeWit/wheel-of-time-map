@@ -132,12 +132,14 @@ export class Kit {
 }
 
 // ---------- Raised ground ----------
-/** `layer` counts along the patch's own `layers`: 1.5 is halfway between the second and the third. */
+/** Give `a`, or give `layer` in a patch with `layers`: 1.5 is halfway between the second and the third. */
 export interface Cover { a?: Biome; b?: Biome; mix?: number; layer?: number; trees?: number }
 export interface PatchSpec {
   rings: number; segments: number;
   /** Grounds that follow one another, as up a mountainside. The style then joins each to the next its own way. */
   layers?: Biome[];
+  /** For fog that one can fly beneath. */
+  doubleSided?: boolean;
   /** Feet from the centre. `ring` runs 0..rings, `turn` 0..1 starting north. */
   point(ring: number, turn: number): [x: number, z: number];
   /** Feet above sea level. */
@@ -161,7 +163,7 @@ export function patch(style: StylePack, spec: PatchSpec): Mesh {
   const g = new BufferGeometry().setIndex(index)
     .setAttribute('position', new BufferAttribute(pos, 3)).setAttribute('aGrad', new BufferAttribute(grad, 2))
     .setAttribute('aBase', new BufferAttribute(base, 3)).setAttribute('aInfo', new BufferAttribute(info, 4));
-  const mesh = new Mesh(g, landMaterial(style, spec.layers)), colours = Object.values(style.biomeColor).map((c) => new Color(c)), c = new Color();
+  const mesh = new Mesh(g, landMaterial(style, spec)), colours = Object.values(style.biomeColor).map((c) => new Color(c)), c = new Color();
   groundData(mesh).exaggerated = true;
   groundData(mesh).reseat = (ground) => {
     for (let i = 0; i < n; i++) pos[i * 3 + 1] = spec.height(pos[i * 3], pos[i * 3 + 2], ground, Math.floor(i / row)) - ground.levelFt;
@@ -193,8 +195,8 @@ const SURFACE = /* glsl */ `
   s.trees = 0.0; s.guess = 0.0; s.shore = 40.0;
   s.viewMiles = length(toEye);`;
 
-const landMaterial = (style: StylePack, layers?: Biome[]): ShaderMaterial => styledMaterial({
-  style, chunks: ['terrain', 'water'],
+const landMaterial = (style: StylePack, { layers, doubleSided }: PatchSpec): ShaderMaterial => styledMaterial({
+  style, doubleSided, chunks: ['terrain', 'water'],
   vertex: /* glsl */ `
     attribute vec2 aGrad; attribute vec3 aBase; attribute vec4 aInfo;
     varying vec3 vScene, vBase; varying vec2 vGrad; varying vec4 vInfo; flat varying int vBiome;
@@ -226,29 +228,30 @@ const landMaterial = (style: StylePack, layers?: Biome[]): ShaderMaterial => sty
 });
 
 // ---------- Clouds ----------
-/** One billow of a bank: where its middle hangs, in feet (y above sea level), and its radius. */
-export interface Billow { x: number; y: number; z: number; r: number }
+/** One billow of a bank: where its middle hangs, in feet (y above sea level), and its radius. `lift` raises it by a
+ *  share of its radius, which stays the same however much the ground is stretched, so that neighbours never part. */
+export interface Billow { x: number; y: number; z: number; r: number; lift: number }
 
 /** A bank of cloud: round billows that face the eye and overlap into one shape. `speed` is radians a second round
  *  the centre. Billows are round on screen however much the ground is stretched. */
 export function bank(style: StylePack, billows: Billow[], speed: number): Mesh {
   const quad = new PlaneGeometry(2, 2), g = new InstancedBufferGeometry().setIndex(quad.index).setAttribute('position', quad.attributes.position);
   g.setAttribute('aBillow', new InstancedBufferAttribute(Float32Array.from(billows.flatMap(({ x, y, z, r }) => [x, y, z, r])), 4));
-  g.setAttribute('aSeed', new InstancedBufferAttribute(Float32Array.from(billows, (_, i) => i), 1));
+  g.setAttribute('aMore', new InstancedBufferAttribute(Float32Array.from(billows.flatMap(({ lift }, i) => [i, lift])), 2));
   g.instanceCount = billows.length;
   const { cloud } = style.glsl as StylePack['glsl'] & { cloud?: string }; // optional, like smoke
   const mesh = new Mesh(g, styledMaterial({
     style, chunks: cloud ? [] : ['terrain'],
     uniforms: { uIce: { value: new Color(style.biomeColor[Biome.Ice]) } },
     vertex: /* glsl */ `
-      attribute vec4 aBillow; attribute float aSeed;
+      attribute vec4 aBillow; attribute vec2 aMore; // number, lift
       varying vec2 vAt; varying vec3 vEye; flat varying vec3 vLobe; flat varying float vSeed, vMiles;
       void main() {
         float a = uTime * ${speed.toFixed(5)}, size = length(modelMatrix[0].xyz);
-        float r = aBillow.w * size * (1.0 + 0.05 * sin(uTime * 0.13 + aSeed * 2.4));
+        float r = aBillow.w * size * (1.0 + 0.05 * sin(uTime * 0.13 + aMore.x * 2.4));
         vec3 p = vec3(mat2(cos(a), sin(a), -sin(a), cos(a)) * aBillow.xz, aBillow.y).xzy;
-        vec4 m = viewMatrix * modelMatrix * vec4(p, 1.0), middle = viewMatrix * vec4(modelMatrix[3].xyz, 1.0);
-        vLobe = vec3(m.xy - middle.xy, r); vSeed = aSeed; vMiles = length(middle.xyz);
+        vec4 m = viewMatrix * (modelMatrix * vec4(p, 1.0) + vec4(0.0, aMore.y * r, 0.0, 0.0)), middle = viewMatrix * vec4(modelMatrix[3].xyz, 1.0);
+        vLobe = vec3(m.xy - middle.xy, r); vSeed = aMore.x; vMiles = length(middle.xyz);
         m.xy += position.xy * r;
         vAt = m.xy - middle.xy;
         vEye = transpose(mat3(viewMatrix)) * m.xyz;
@@ -268,7 +271,7 @@ export function bank(style: StylePack, billows: Billow[], speed: number): Mesh {
         gl_FragColor = vec4(styleHaze(c.rgb, miles, vEye / miles), 1.0);`,
     },
   }));
-  g.boundingSphere = new Sphere(new Vector3(), Math.max(...billows.map(({ x, y, z, r }) => Math.hypot(x, y, z) + r * 1.1)));
+  g.boundingSphere = new Sphere(new Vector3(), Math.max(...billows.map(({ x, y, z, r, lift }) => Math.hypot(x, y, z) + r * (1.1 + Math.abs(lift) * 1.1))));
   const data = groundData(mesh);
   data.exaggerated = true;
   data.reseat = (ground) => { data.rideFt = -ground.levelFt; };
@@ -276,10 +279,10 @@ export function bank(style: StylePack, billows: Billow[], speed: number): Mesh {
 }
 
 /** Billows side by side in a ring, `r` miles out and `y` feet up, each about `size` miles in radius. */
-export function billowRing(count: number, r: number, y: number, size: number, seed: number): Billow[] {
+export function billowRing(count: number, r: number, y: number, size: number, seed: number, lift = 0): Billow[] {
   return Array.from({ length: count }, (_, i) => {
     const wild = noise(i * 7.3, seed), a = ((i + 0.5 * (seed % 2) + 0.4 * (wild - 0.5)) / count) * 2 * Math.PI, far = (r + size * 0.5 * (wild - 0.5)) * FEET_PER_MILE;
-    return { x: far * Math.cos(a), z: far * Math.sin(a), y: y + 1_800 * (noise(i * 5.1, seed + 40) - 0.5), r: size * (0.8 + 0.4 * wild) * FEET_PER_MILE };
+    return { x: far * Math.cos(a), z: far * Math.sin(a), y, lift: lift + 0.5 * (noise(i * 5.1, seed + 40) - 0.5), r: size * (0.8 + 0.4 * wild) * FEET_PER_MILE };
   });
 }
 
