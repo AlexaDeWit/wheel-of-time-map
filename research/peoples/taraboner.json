@@ -1,0 +1,25 @@
+{
+  "id": "taraboner",
+  "name": "Taraboners",
+  "regions": ["tarabon"],
+  "cultures": ["taraboner"],
+  "places": [],
+  "details": [
+    {"about": "homes", "what": "In Tanchico white-plastered buildings, flat roofs and domes crowd streets that twist around the hills.", "basis": "book", "src": [{"book": "TSR", "ch": 38}, {"book": "TSR", "ch": 46}]},
+    {"about": "town", "what": "The city sits on three hilly peninsulas. Each has its own great round place of assembly, and fortresses guard the harbour.", "basis": "book", "src": [{"book": "TSR", "ch": 11}, {"book": "TSR", "ch": 38}]},
+    {"about": "power", "what": "A King and a Panarch rule as equals. He has the army and the spending; she has the taxes and the Civil Watch.", "basis": "book", "src": [{"book": "TSR", "ch": 11}, {"book": "TSR", "ch": 38}]},
+    {"about": "dress", "what": "Men and women wear thin veils across the face, and lift them to eat.", "basis": "book", "src": [{"book": "TSR", "ch": 46}, {"book": "LoC", "ch": 42}]},
+    {"about": "dress", "what": "Men wear thick mustaches under the veil, with a dark, round, flat-topped cap.", "basis": "book", "src": [{"book": "TSR", "ch": 39}, {"book": "LoC", "ch": 5}]},
+    {"about": "food", "what": "In wartime Tanchico the fashion is for Domani food: slivers in many small white bowls, eaten with slender sticks called sursa.", "basis": "book", "src": [{"book": "TSR", "ch": 51}]},
+    {"about": "work", "what": "Tarabon is known for its rugs, dyes, lace, olives and silverwork, and was the home of the Guild of Illuminators.", "basis": "book", "src": [{"book": "Companion"}]},
+    {"about": "neighbours", "what": "It has long fought Arad Doman over Almoth Plain.", "basis": "book", "src": [{"book": "TGH", "ch": 9}, {"book": "World"}]}
+  ],
+  "above": [
+    {"what": "White domes, flat roofs and slender spires over three arms of land.", "basis": "book", "src": [{"book": "TSR", "ch": 38}], "drawn": []},
+    {"what": "Rugs laid out to dry and dye-works by the water.", "basis": "inferred", "src": [{"book": "Companion"}], "why": "Rugs and dyes are its known trades; where the work is done is not told.", "drawn": []},
+    {"what": "Fireworks above Tanchico.", "basis": "book", "src": [{"book": "Companion"}], "drawn": []}
+  ],
+  "open": [
+    "Villages and olive country inland."
+  ]
+}
