@@ -437,6 +437,14 @@ class Skeleton:
                      **({"relief": D.RELIEF[n][0]} if n in D.RELIEF else {}), **({} if sourced else {"guess": .6}))
         for i in D.ICE:
             self.geo(i, "ground", ring=dict(self.land)[i], biome="Ice", trees=0, edgeMiles=30)
+        for i, f in sorted(self.f.items()):
+            # A stedding keeps its wood, whatever grows round it. How far that reaches is a guess.
+            if f["type"] != "stedding" or i in D.LEFT_OUT or self.f.get(f.get("region"), {}).get("type") == "blight":
+                continue
+            g, lived, (x, y) = rnd(f"{i} wood"), f.get("status") == "inhabited", self.pos[i]
+            far = 4.6 if lived else 3
+            ring = [r1([x + far * k * math.cos(a), y + far * k * math.sin(a)]) for a, k in ((n * math.pi / 6, .86 + .28 * g.random()) for n in range(12))]
+            self.geo(f"{i}-wood", "ground", ring=ring, biome="Forest", trees=.85 if lived else .7, edgeMiles=1, guess=.6)
 
     # ---- world.json parts
     def culture(self, i):
@@ -473,7 +481,7 @@ class Skeleton:
             elif f.get("position") == "guess" or err >= 50 or i in self.nudged:
                 p["fills"].append({"what": "Its exact spot", "why": f"Estimated from what is said of its surroundings, give or take {round(err)} miles.",
                                    "basis": "guess" if f.get("position") == "guess" or err >= 300 else "inferred", "src": []})
-            p["fills"] += [{"what": what, "why": why, "basis": "history" if src else "guess", "src": [src] if src else []} for what, why, src in D.FILLS.get(i, [])]
+            p["fills"] += [{"what": what, "why": why, "basis": "history" if src else "guess", "src": [src] if src else []} for what, why, src in D.FILLS.get(i, []) + ([D.STEDDING["blighted" if p["region"] == "great-blight" else p["status"]]] if p["type"] == "stedding" else [])]
             p["fills"] += [d[i] for d in (D.SIZES, D.OUTSIDE) if i in d]
             self.places.append(p)
 

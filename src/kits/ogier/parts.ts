@@ -1,6 +1,7 @@
 // The parts of a stedding. Mounds, stone and trees have files of their own.
 import type { Forms } from '../format';
 import { chance, type Model, type V } from '../model';
+import { giant } from './giant';
 import { mounds } from './mounds';
 import { stone, tube } from './stone';
 import { trees } from './trees';
@@ -18,7 +19,7 @@ function bench(m: Model, n: number, rich: boolean) {
   for (const s of [-1, 1]) { m.at(0.9); for (let j = 1; j < cut.length - 1; j++) { const e = s > 0 ? n : 0, a = at(e, 0), b = at(e, j), c = at(e, j + 1); if (s > 0) m.tri(a, c, b); else m.tri(a, b, c); } for (const z of [0.55, -0.6]) tube(m, rich ? [[s * 3.4, 2.6, z], [s * 3.6, 1.3, z * 1.1], [s * 3.95, -0.2, z * 1.5]] : [[s * 3.4, 2.6, z], [s * 3.95, -0.2, z * 1.5]], (t) => 0.42 - 0.16 * Math.sin(t * 3), rich ? 7 : 3, 0.95); }
 }
 export const parts: Forms = {
-  ...mounds, ...stone, ...trees,
+  ...mounds, ...stone, ...trees, ...giant,
   ramp: { size: [15, 5.2, 36], stretch: 1.6, fine: (m) => ramp(m, 16, 10), plain: (m) => ramp(m, 6, 5) },
   /** A length of trodden path with soft edges. */
   path: { size: [9, 0.2, 24], stretch: 2, fine: (m) => { const n = 9, e = (i: number, s: number): V => [s * (4.1 + 0.5 * Math.sin(i * 2.1 + s) * Math.sin((i / n) * Math.PI)), 0.12, -12 + (24 * i) / n]; for (let i = 0; i < n; i++) m.at(0.96 + 0.08 * chance(i, 1)).quad(e(i, -1), e(i + 1, -1), e(i + 1, 1), e(i, 1)); }, plain: (m) => m.quad([-4.1, 0.12, -12], [-4.1, 0.12, 12], [4.1, 0.12, 12], [4.1, 0.12, -12]) },

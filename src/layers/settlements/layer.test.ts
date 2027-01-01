@@ -115,7 +115,7 @@ describe('the settlements layer', { timeout: 60_000 }, () => {
     expect(before).toBeLessThan(land() / 4);
   });
   it('lands nobody in the next hamlet who asked for a place without streets', async () => {
-    const a = await start([place('stedding-tanhal', [0.4, 0.9], 'ogier', 'stedding'), place('caemlyn', [12, 0], 'andoran')]);
+    const a = await start([place('cold-rocks', [0.4, 0.9], 'aiel', 'town'), place('caemlyn', [12, 0], 'andoran')]);
     a.look([0.4, 0.9], 2000); await a.run(400);
     expect(a.shown().length).toBeGreaterThan(50);
     for (let x = -4; x < 4; x += 0.5) for (let y = -4; y < 4; y += 0.5) {
@@ -244,7 +244,7 @@ describe('the settlements layer', { timeout: 60_000 }, () => {
   });
   it('stands blocks for houses of every kind, and never in a river through the town', async () => {
     const narrow = (x: number) => ({ id: 'r', name: 'r', type: 'river', importance: 1, points: [[x, 20, 0, 0.03], [x, -20, 0, 0.03]] }) as unknown as Line;
-    for (const [id, culture, type, x] of [['emonds-field', 'two-rivers', 'village', 5], ['stedding-tsofu', 'ogier', 'stedding', 5], ['cold-rocks', 'aiel', 'town', 5], ['shadar-logoth', 'shadow', 'ruin', 5], ['jehannah', 'ghealdanin', 'city', 0.1], ['baerlon', 'andoran', 'town', 0.1]] as const) {
+    for (const [id, culture, type, x] of [['emonds-field', 'two-rivers', 'village', 5], ['cold-rocks', 'aiel', 'town', 5], ['shadar-logoth', 'shadow', 'ruin', 5], ['jehannah', 'ghealdanin', 'city', 0.1], ['baerlon', 'andoran', 'town', 0.1]] as const) {
       const a = await start([place(id, [0, 0], culture, type)], 'low', [narrow(x)]);
       a.look([0, 0], 1.7 * MILE, 0, -1.57); await a.run(500); // where none has given way to its near self
       const cover = (of: (use: number) => boolean) => a.shown().filter(({ use, size, data: d }) => of(use) && size > 0.5 && d[AT.tall] * MILE > 4 && d[AT.up] < 5 / MILE);

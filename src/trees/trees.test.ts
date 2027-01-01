@@ -1,10 +1,10 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import woods from '../../world/trees.json';
-import { Biome, type Region } from '../contracts';
+import { Biome, type Place, type Region } from '../contracts';
 import { add, cross, dot, unit, type Level, type Packed, type V } from './sheets';
 import { cutClump, cutPlain, cutTree, sizeOf, SPECIES, type Species } from './species';
-import { stunted, woodsOf } from './woods';
+import { steddingWoods, stunted, woodsOf } from './woods';
 
 const corners = (from: Float32Array, wide: number): V[] => Array.from({ length: from.length / wide }, (_, i) => [from[i * wide], from[i * wide + 1], from[i * wide + 2]]);
 const area = (a: V, b: V, c: V) => Math.hypot(...cross(add(b, a, -1), add(c, a, -1))) / 2;
@@ -73,8 +73,19 @@ describe('woods', () => {
     for (let i = 0; i < 300; i++) b([i * 3, -i], Biome.Forest, 0, 0.5); // another way there
     for (let i = 0; i < 300; i++) { const p: [number, number] = [i * 0.37, i * 0.91]; expect(a(p, Biome.Forest, 300, 0.3)).toBe(b(p, Biome.Forest, 300, 0.3)); }
   });
+  it('are oaks alone in a stedding that the Ogier left, and mixed where they live', () => {
+    const kinds = (status: string, x = 0) => {
+      const at = woodsOf([square('andor', 0, 0, 400), ...steddingWoods([{ type: 'stedding', status, pos: [0, 0] } as unknown as Place])]);
+      return new Set(Array.from({ length: 900 }, (_, i) => SPECIES[at([x + (i % 30) * 0.05, Math.floor(i / 30) * 0.05], Biome.Forest, 500, ((i * 7919) % 900) / 900 + 1e-4)]));
+    };
+    expect([...kinds('abandoned')]).toEqual(['oak']);
+    expect(kinds('inhabited').has('leatherleaf')).toBe(false);
+    expect(kinds('inhabited').size).toBeGreaterThan(3);
+    expect(kinds('inhabited', 30).has('leatherleaf')).toBe(true);
+  });
   it('are written down with what they rest on', () => {
     const file = 'world/skeleton/regions.json', ids: string[] = existsSync(file) ? [...readFileSync(file, 'utf8').matchAll(/"id":\s*"([^"]+)"/g)].map((m) => m[1]) : [];
+    ids.push('stedding', 'abandoned-stedding'); // made by steddingWoods()
     for (const [id, r] of Object.entries(woods.regions)) {
       expect(ids, id).toContain(id);
       expect(Object.keys(r.trees).filter((s) => !(SPECIES as readonly string[]).includes(s)), id).toEqual([]);

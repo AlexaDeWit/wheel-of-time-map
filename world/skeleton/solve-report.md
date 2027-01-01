@@ -1,6 +1,6 @@
 # Position report
 
-462 features, 2570 constraints, fit cost 253.6 (starts: 254, 254, 254, 254, 254, 254, 254, 254, 254, 254, 254, 254).
+470 features, 2592 constraints, fit cost 253.6 (starts: 254, 254, 254, 254, 254, 254, 254, 254, 254, 254, 254, 254).
 
 ## Statements that cannot all be true
 
@@ -90,12 +90,17 @@ Strain is the miss divided by how loosely the statement was read. Above 2 the so
 
 ## Loosest places
 
-- blood-springs: 601 miles
-- hawal-ford: 600 miles
-- worlds-end-cliff-top: 600 miles
-- algarins-manor: 600 miles
-- kings-crossing: 196 miles
-- kandor-ford: 187 miles
+- stedding-shamendar: 605 miles
+- stedding-leitiang: 604 miles
+- stedding-wenchen: 604 miles
+- stedding-mintai: 604 miles
+- stedding-tsochan: 604 miles
+- stedding-sherandu: 603 miles
+- abandoned-stedding-arafel: 603 miles
+- stedding-taishin: 603 miles
+- stedding-chandar: 602 miles
+- abandoned-stedding-arad-doman: 600 miles
+- stedding-shangtai-waygate: 600 miles
 - asinbayar: 0 miles
 - qirat: 0 miles
 - noren-mshar: 0 miles
@@ -125,8 +130,3 @@ Strain is the miss divided by how loosely the statement was read. Above 2 the so
 - sharan-trade-town-4: 0 miles
 - shara-pass: 0 miles
 - seandar: 0 miles
-- illian-city: 0 miles
-- weesin: 0 miles
-- venir-mountains: 0 miles
-- alkindar: 0 miles
-- cindaking: 0 miles

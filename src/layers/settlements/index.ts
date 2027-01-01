@@ -452,7 +452,7 @@ function beside(at: XY): [Neighbour[], Clear[]] {
   const near: Neighbour[] = [], clear: Clear[] = [];
   for (const t of towns) if (!t.country) {
     const x = (t.pos[0] - at[0]) * FEET_PER_MILE, z = (at[1] - t.pos[1]) * FEET_PER_MILE, run = t.R * suburbs(t.place), bare = bareFt(t.place.id);
-    if (Math.max(Math.abs(x), Math.abs(z)) > COUNTRY / 2 + t.R * 1.5 + 9000 + run * 3) continue;
+    if (Math.max(Math.abs(x), Math.abs(z)) > COUNTRY / 2 + t.R * 1.5 + Math.max(9000, bare) + run * 3) continue;
     // planTown() builds this far out along the roads itself.
     near.push({ x, z, r: bare ? t.R + bare : t.R * 1.05 + Math.min(t.R * 0.38, 4000), run, fields: bare ? t.R + bare : t.R * 1.1 + Math.min(t.R * 1.8, 9000) });
     clear.push({ x, z, r: bare ? t.R + bare : t.R * 1.1 });
