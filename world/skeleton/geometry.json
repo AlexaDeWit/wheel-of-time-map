@@ -74,7 +74,7 @@
 {"id":"seanchan-southern-range","kind":"range","confidence":"medium","type":"mountains","path":[[-13925.0,-5553.5,12000.0,60.0],[-13425.0,-5953.6,12000.0,60.0],[-12725.0,-6453.6,12000.0,60.0]]},
 {"id":"seanchan-western-range","kind":"range","confidence":"medium","type":"mountains","path":[[-16173.1,-4354.5,14000.0,70.0],[-16011.0,-5149.2,14000.0,70.0],[-15568.8,-5750.5,14000.0,70.0],[-14822.9,-6255.0,14000.0,70.0]]},
 {"id":"dragonmount","kind":"peak","confidence":"medium","pos":[-17.1,-10.0],"elevFt":30000,"radiusMiles":9},
-{"id":"shayol-ghul","kind":"peak","confidence":"medium","pos":[306.6,1144.5],"elevFt":9000,"radiusMiles":9},
+{"id":"shayol-ghul","kind":"peak","confidence":"medium","pos":[306.6,1144.5],"elevFt":9000,"radiusMiles":4},
 {"id":"chaendaer","kind":"peak","confidence":"medium","pos":[1011.4,-268.9],"elevFt":6000,"radiusMiles":7},
 {"id":"blinders-peak","kind":"peak","confidence":"medium","pos":[-470.0,-950.0],"elevFt":3500,"radiusMiles":7},
 {"id":"favlend-mountain","kind":"peak","confidence":"medium","pos":[-420.0,-1010.0],"elevFt":3500,"radiusMiles":7},
