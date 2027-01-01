@@ -170,7 +170,7 @@ function grow(c: Chunk) {
     const cover = coverAt(ctx.terrain, p);
     if (!cover || isFilled(pads, wrapNear(p[0]), p[1]) || cover.shore < 0 || cover.trees < WOOD || cover.biome === Biome.City || dice(i, j, 3) > 0.55 + cover.trees) continue;
     // None among houses and fields: towns plant their own.
-    if (by.some((t) => { const dx = wrapNear(p[0] - t.pos[0]), dy = p[1] - t.pos[1]; return Math.hypot(dx, dy) < t.toward[sector(Math.atan2(dy, dx))]; })) continue;
+    if (by.some((t) => { const dx = wrapNear(p[0] - t.pos[0]), dy = p[1] - t.pos[1]; return t.spots ? t.spots.some((s) => Math.hypot(dx - s.x, dy - s.y) < s.r) : Math.hypot(dx, dy) < t.toward[sector(Math.atan2(dy, dx))]; })) continue;
     const elev = ctx.terrain.elevFt(p), kind = KINDS.indexOf(kindAt(cover.biome, elev, p[1], dice(i, j, 4)));
     low = Math.min(low, elev); high = Math.max(high, elev);
     out.set([p[0] - c.x, elev / FEET_PER_MILE, c.y - p[1], 0.75 + 0.55 * dice(i, j, 5), dice(i, j, 6) * 6.28, rank + RANKS * kind, 0.84 + 0.42 * dice(i, j, 7), Math.max(1e-4, dice(i, j, 8))], (a * CELLS + b) * FIELDS);
@@ -276,6 +276,7 @@ const vegetation: Layer = {
       news.push({ n: ++told, x0: x - half, x1: x + half, y0, y1, wide });
     };
     stops = [onFootprint((_, was, now) => {
+      if (now.spots) { for (const s of was ? [] : now.spots) tell(now.pos[0] + s.x - s.r, now.pos[1] + s.y - s.r, now.pos[0] + s.x + s.r, now.pos[1] + s.y + s.r, Infinity); return; }
       for (const f of was ? [was, now] : [now]) { const r = f.fields * Math.max(1, (reach(TOP) / 6) ** 0.6); tell(f.pos[0] - r, f.pos[1] - r, f.pos[0] + r, f.pos[1] + r, Infinity); }
       // Ground much finer than a chunk's own spacing hardly moves its trees.
     }), c.terrain.onRefine((x0, y0, x1, y1) => tell(x0, y0, x1, y1, (x1 - x0) / 0.4))];

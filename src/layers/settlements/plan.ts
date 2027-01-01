@@ -209,7 +209,7 @@ function off(x: number, z: number, [ax, az]: P2, [bx, bz]: P2): number {
   return Math.hypot(x - ax - t * dx, z - az - t * dz);
 }
 
-interface Decay { ruined: number }
+export interface Decay { ruined: number }
 
 /** Roofs in a row just meet: a gable is drawn a little wider than it is told. */
 export const EAVES = 0.943;
@@ -562,9 +562,9 @@ export function planTown(place: Place, set: Setting): Town {
 }
 
 /** The plan in small steps, so that laying out a city never holds up a frame. */
-export function* planSteps(place: Place, set: Setting): Generator<void, Town> {
+export function* planSteps(place: Place, set: Setting, R = radiusFt(place)): Generator<void, Town> {
   const mine = own[place.id] ?? {}, base: Kit = kits[cultureOf(place)], kit: Kit = { ...base, ...mine.kit };
-  const R = radiusFt(place), rng = seeded(hashText(place.id)), ruined = place.type === 'ruin' || place.status === 'ruined' || place.status === 'destroyed';
+  const rng = seeded(hashText(place.id)), ruined = place.type === 'ruin' || place.status === 'ruined' || place.status === 'destroyed';
   const b = new Builder(rng, set, R * (isDrawn(place) || charts[place.id]?.across ? 2.2 : 1.45)), done = (streets: Street[] = [], urban = false, stand?: P2): Town => ({ radius: R, parts: mixed(b.parts, rng), homes: b.homes, streets, blocked: set.blocked, free: (x, z, w, d, turn) => b.ground.free(x, z, w, d, turn), urban, stand });
 
   if (place.id === 'tar-valon') { const { streets, ...rest } = yield* tarValon(b, kit); return { ...done(streets, true), ...rest, free: () => false, blocked: () => false }; }

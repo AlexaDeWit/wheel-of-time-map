@@ -1,5 +1,6 @@
 // Reads the ground round one town: the roads that reach it, and the water it can't build on.
 import { Biome, FEET_PER_MILE, type Ctx, type Line, type Terrain, type XY } from '../../contracts';
+import { COUNTRY, type Country, type Neighbour } from './country';
 import type { Setting } from './plan';
 
 /** Not in the contract yet: the terrain layer may offer it later. */
@@ -75,9 +76,11 @@ export interface Site {
   /** Which way the near bank of its river lies, and how far off the river's middle is, if the far side stays country. */
   bank?: [x: number, z: number, far: number];
   /** `n` by `n` samples of the ground from -half to half: 1 for water, 2 for farmland. */
+  /** For a square of open country. */
+  country?: Country;
   half: number; n: number; ground: Uint8Array;
 }
-const WATER = 1, FARMED = 2;
+const WATER = 1, FARMED = 2, BIOME = 4; // above those two stands the kind of land
 /** Samples along a side at most. Ground tiles hold one about every 700 feet at best. */
 const MOST = 200;
 
@@ -147,12 +150,26 @@ export function wetNow(t: Terrain, pos: XY, { x, z, half }: { x: number; z: numb
 }
 const inRiver = (rivers: Stretch[], x: number, z: number) => rivers.some((s) => distance(s, x, z) < s.half + 35);
 
-export function settingOf({ bank, roads, shore, drowned, rivers, clear, half, n, ground }: Site): Setting {
+/** The ground of a square of open country round `pos`. */
+export function* surveyCountry(ctx: Ctx, pos: XY, level: number, once: boolean, near: Neighbour[], clear: Clear[]): Generator<void, { site: Site; shift: [number, number] }> {
+  const lines = linesNear(ctx, pos, COUNTRY * 0.75), half = COUNTRY / 2, n = 80, ground = new Uint8Array(n * n);
+  for (let j = 0; j < n; j++) {
+    for (let i = 0; i < n; i++) {
+      const p: XY = [pos[0] + (((i + 0.5) / n) * 2 - 1) * half / FEET_PER_MILE, pos[1] - (((j + 0.5) / n) * 2 - 1) * half / FEET_PER_MILE], biome = coverAt(ctx.terrain, p)?.biome ?? Biome.Grassland;
+      ground[j * n + i] = (isWet(ctx.terrain, p) ? WATER : 0) | (biome === Biome.Farmland ? FARMED : 0) | (biome * BIOME);
+    }
+    yield;
+  }
+  return { shift: [0, 0], site: { roads: [], drowned: false, rivers: lines.filter((s) => s.type === 'river'), clear, half, n, ground, country: { level, once, lines: lines.filter((s) => s.type === 'road' || s.type === 'river'), near } } };
+}
+
+export function settingOf({ bank, roads, shore, drowned, rivers, clear, half, n, ground }: Site): Setting & { biome(x: number, z: number): number } {
   const near = rivers.filter((s) => distance(s, 0, 0) < s.half + half * 1.5), cell = (v: number) => Math.min(n - 1, Math.max(0, Math.floor((v / half + 1) / 2 * n)));
   const is = (x: number, z: number, what: number) => (ground[cell(z) * n + cell(x)] & what) !== 0;
   return {
     roads, shore,
     blocked: (x, z) => (bank !== undefined && x * bank[0] + z * bank[1] < -bank[2]) || clear.some((c) => Math.hypot(x - c.x, z - c.z) < c.r) || (!drowned && (inRiver(near, x, z) || is(x, z, WATER))),
     farmed: (x, z) => is(x, z, FARMED),
+    biome: (x, z) => Math.floor(ground[cell(z) * n + cell(x)] / BIOME),
   };
 }
