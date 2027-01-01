@@ -176,10 +176,10 @@ describe('the settlements layer', { timeout: 60_000 }, () => {
       // Near by, a house is the walls that close.ts makes: windows and garden walls are thinner than a house.
       const walls = (d: number[]) => Math.min(Math.hypot(d[0], d[2]), Math.hypot(d[AT.deep], d[AT.deep + 2])) * MILE > 9;
       for (const { use, size, big, data: d } of a.shown()) if ((use === Use.House || use === Use.Quarter || use === Use.Ward || (use === Use.Wall && !big && walls(d))) && size > 0.5 && d[AT.tall] * MILE > 4 && d[AT.up] < 4 / MILE) {
-        // Its share in each part of town, as a block may stand across the line between two.
+        // Its share in each part of town, as a block may stand across the line between two. All four are in view from a mile up.
         const wide = Math.hypot(d[0], d[2]), deep = Math.hypot(d[AT.deep], d[AT.deep + 2]), side = Math.sqrt(wide * deep) / 2;
-        const within = (v: number, lo: number) => Math.max(0, Math.min(v + side, lo + 0.45) - Math.max(v - side, lo));
-        for (let k = 0; k < 4; k++) on[k] += within(d[AT.x], k > 1 ? 0 : -0.45) * within(d[AT.z], k % 2 ? 0 : -0.45);
+        const within = (v: number, lo: number) => Math.max(0, Math.min(v + side, lo + 0.25) - Math.max(v - side, lo));
+        for (let k = 0; k < 4; k++) on[k] += within(d[AT.x], k > 1 ? 0 : -0.25) * within(d[AT.z], k % 2 ? 0 : -0.25);
       }
       seen.push([miles, on]);
     }

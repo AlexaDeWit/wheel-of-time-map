@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import type { Place } from '../../contracts';
-import { type Part } from './plan';
-import { closeUp, floorOf } from './close';
-import { seedAt } from './random';
+import { type Part, type Town } from './plan';
+import { SHAPE, Way } from '../../core/ways';
+import { type P2 } from './basics';
+import { isGround, paintSteps } from './paint';
+import { BED_FT, closeUp, floorOf } from './close';
 import { Walkable } from './spot';
 import { charts, laid, rim } from './charts';
 import { streamAt } from './emonds-field';
-import { cultureOf, kits, own } from './kits';
+import { CROPS, cultureOf, kits, own } from './kits';
 import { planTown, radiusFt, Use, type Setting } from './plan';
 import { AT, Names, numberSteps, PART, upTo } from './stock';
 import { roadsOut } from './site';
@@ -80,7 +82,7 @@ describe('town plans', () => {
     expect(joined.length / f.length).toBeGreaterThan(0.95);
   });
   it('sort parts by use and order', () => {
-    const { parts } = planTown(place({}), open), steps = numberSteps(parts, new Names(), new Names(), new Map());
+    const { parts } = planTown(place({}), open), steps = numberSteps(parts, new Names(), new Names());
     let step = steps.next();
     while (!step.done) step = steps.next();
     const b = step.value, houses = b.ends[1] - b.ends[0];
@@ -164,7 +166,7 @@ describe('streets', () => {
       const mine = new Set(town.homes.filter((h) => h.x >= 600 && h.x < 1600 && h.z >= z0 && h.z < z0 + 1000).map((h) => h.seed)), far = town.parts.filter((p) => p.home && mine.has(p.seed!));
       const sum = (list: Part[], then: boolean) => {
         const out = new Map<string, number>();
-        for (const p of list) if (!p.seen && p.seed !== undefined && !(p.use === Use.Ground && p.seed === (p.on && seedAt(p.on)))) {
+        for (const p of list) if (!p.seen && p.seed !== undefined) {
           const q = then && p.far ? p.far : p, key = [p.shape, q.mat, q.h.toFixed(3), q.up.toFixed(3), q.shade.toFixed(4), p.d.toFixed(3), p.seed].join();
           out.set(key, (out.get(key) ?? 0) + p.w);
         }
@@ -190,18 +192,30 @@ describe('streets', () => {
       for (const p of mine) { expect([p.from!.x, p.from!.z]).toEqual([expect.closeTo(walls.x, 3), expect.closeTo(walls.z, 3)]); expect(Math.hypot(p.x - h.x, p.z - h.z)).toBeLessThan(Math.hypot(h.w, h.d) / 2 + 12); }
     }
   });
-  it('lay the same floor as is seen from afar, in the same dyes', () => {
-    for (const [id, culture] of [['caemlyn', 'andoran'], ['baerlon', 'andoran'], ['tear-city', 'tairen']]) {
-      const { town, parts } = near({ id, culture, type: id === 'baerlon' ? 'town' : 'city', importance: 1 }, 600, 600);
-      const tiles = town.parts.filter((p) => p.shape === 'floor' && p.x >= 600 && p.x < 1600 && p.z >= 600 && p.z < 1600), pieces = parts.filter((p) => p.shape === 'floor');
-      expect(tiles.length).toBeGreaterThan(2);
-      for (const t of tiles) {
-        const mine = pieces.filter((p) => p.on === t);
-        expect(mine.reduce((n, p) => n + p.w * p.d, 0) / (t.w * t.d)).toBeCloseTo(1, 1);
-        expect(mine.every((p) => p.seed === seedAt(t) && p.far!.shade === t.shade && p.far!.mat === t.mat && p.far!.h === t.h)).toBe(true);
+  it('are part of the land, and no surface lies over them', () => {
+    for (const [id, culture, type] of [['caemlyn', 'andoran', 'city'], ['baerlon', 'andoran', 'town'], ['emonds-field', 'two-rivers', 'village']]) {
+      const { town, parts } = near({ id, culture, type: type as Place['type'], importance: 1 }, -500, -500);
+      expect(parts.filter((p) => isGround(p) && !CROPS.includes(p.mat) && p.h !== BED_FT + 0.2).map((p) => `${p.mat} ${p.w} ${p.d}`)).toEqual([]); // garden beds stay things on the land
+      const paint = paintNow(town), ways = town.streets.length ? town.streets.filter((s) => !s.canal) : town.lanes.slice(0, 3);
+      const green = town.lanes.some((l) => l.over && l.way === Way.Grass);
+      expect(ways.length).toBeGreaterThan(0);
+      const flat = parts.filter((p) => p.use === Use.Ground && p.shape === 'strip');
+      for (const s of ways) for (const [x, z] of s.pts) {
+        if (Math.abs(x) > 450 || Math.abs(z) > 450) continue;
+        expect(under(paint, x, z), `${id} ${x} ${z}`).toBeGreaterThanOrEqual(green ? Way.Grass : Way.Dirt); // an avenue may have a strip of green along its middle
+        for (const p of flat) expect(Math.max(Math.abs(p.x - x) - p.w / 2, Math.abs(p.z - z) - p.d / 2)).toBeGreaterThan(-30);
       }
-      // Lanes and beds start out as the tile they lie on.
-      for (const p of parts) if (p.use === Use.Ground && p.on && p.far!.mat === p.on.mat) expect([p.seed, p.far!.shade]).toEqual([seedAt(p.on), p.on.shade]);
+    }
+  });
+  // Past the last house, the country road's own sheet draws it.
+  it('follow the road that the map draws, and keep trees and houses off it', () => {
+    const road: P2[] = Array.from({ length: 90 }, (_, i) => [160 * Math.sin(i / 14), -i * 20]), at = road.find(([x, z]) => Math.hypot(x, z) >= 900)!, arms = [{ heading: Math.atan2(at[1], at[0]), pts: road }];
+    for (const [id, culture] of [['emonds-field', 'two-rivers'], ['watch-hill', 'two-rivers']]) {
+      const set: Setting = { ...open, roads: [arms[0].heading], arms }, town = planTown(place({ id, type: 'village', culture, importance: 1 }), set), paint = paintNow(town);
+      for (const [x, z] of road) if (Math.hypot(x, z) > 130 && Math.hypot(x, z) < 450) {
+        if (id === 'watch-hill') expect(under(paint, x, z)).toBe(Way.Dirt);
+        for (const p of town.parts) if (p.shape.startsWith('tree') && p.use === Use.Field || p.shape === 'body' && p.up === 0) expect(Math.hypot(p.x - x, p.z - z), `${id} ${p.shape}`).toBeGreaterThan(12);
+      }
     }
   });
   it('have open places to stand, clear of every wall', () => {
@@ -217,3 +231,14 @@ describe('streets', () => {
     expect(Math.hypot(s.x + 420, s.z)).toBeLessThan(300);
   });
 });
+
+const paintNow = (town: Town) => { for (const steps = paintSteps(town); ;) { const s = steps.next(); if (s.done) return s.value; } };
+/** What lies at a point, or -1 for the land itself. */
+function under(paint: Float32Array, x: number, z: number): number {
+  let top = -1, rank = -1;
+  for (let i = 0; i < paint.length; i += SHAPE) {
+    const [ax, az, bx, bz, half, code] = paint.subarray(i, i + SHAPE), dx = bx - ax, dz = bz - az, t = Math.min(1, Math.max(0, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)));
+    if (Math.hypot(x - ax - t * dx, z - az - t * dz) < half && code >> 3 >= rank) { rank = code >> 3; top = code & 3; }
+  }
+  return top;
+}

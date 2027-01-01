@@ -7,7 +7,7 @@ import {
 import { Biome, type Plume, type Shade, type Surface } from '../../contracts';
 import { sceneUniforms, type F, type Solid, type V2, type V3, type V4 } from '../../core/shader';
 import { globe } from '../../core/globe';
-import { ground, hours, moon, nightSky, noonSky, sky as skyDyes, thread } from './palette';
+import { ground, roles, hours, moon, nightSky, noonSky, sky as skyDyes, thread } from './palette';
 import { sun } from './sun';
 
 /** A dye as it looks on screen, which is how the shaders mix. */
@@ -21,6 +21,8 @@ const SUN = (() => { const d = new Vector3(...sun.dir).normalize(); return vec3(
 const light = dyes(biomes.map((d) => d[0])), dark = dyes(biomes.map((d) => d[1])), quilt = dyes(thread.quilt);
 const plum = thread.plum.map(one), puff = thread.smoke.map(one), sheets = skyDyes.map(one), noon = noonSky.map(one), night = nightSky.map(one), flame = one(moon.flame), fang = one(moon.fang), rim = one(moon.rim);
 const gold = one(thread.gold), linen = one(thread.linen), hazeDye = one(thread.haze), shade = one(thread.shade), foam = one(thread.foam), star = one(thread.star), ember = one(thread.ember);
+
+const earth = mix(one(roles.road.dyes[0]), one(roles.road.dyes[1]), 0.5), paved = one(roles.road.dyes[0]);
 
 /** Without a globe to stand on, as in the gallery, the Wheel is a little over the horizon on the light's side. */
 const stood = (() => { const to = new Vector3(sun.dir[0], 0.4 * Math.hypot(sun.dir[0], sun.dir[2]), sun.dir[2]).normalize(), right = new Vector3(-to.z, 0, to.x).normalize(); return { to, right, up: right.clone().cross(to) }; })();
@@ -109,7 +111,7 @@ function weave({ world, part: near0, viewMiles: miles }: Surface) {
   const mid = <N extends F | V3>(v: N): N => (v as any).add(dFdx(v as any).mul(px.x)).add(dFdy(v as any).mul(px.y)).toVar();
   /** How fast v changes, per mile. */
   const steep = (v: F): F => length(inv0.mul(dFdx(v)).add(inv1.mul(dFdy(v)))).toVar();
-  return { size, ideal, next, bright, dye: own, hatch, row, whole, at, id, small, mid, steep };
+  return { size, ideal, next, bright, dye: own, hatch, row, whole, at, id, small, mid, steep, to: d };
 }
 const TAU = Math.PI * 2;
 type Weave = ReturnType<typeof weave>;
@@ -242,6 +244,14 @@ function terrain(s: Surface): V4 {
   If(mod(w.id.y, 8).lessThan(0.5), () => { c.assign(mix(c, linen, s.guess.mul(dot(c, vec3(0.3, 0.6, 0.1)).mul(0.17).add(0.03)))); });
   // A gold thread is couched along every coast.
   If(abs(s.shore).lessThan(7.4).and(steep.greaterThan(0)).and(abs(shore).div(steep).lessThan(w.size.mul(1.3))).and(b.notEqual(Biome.Beach)), () => { c.assign(gold); shine.assign(0.55); });
+  if (s.ways) {
+    // Near by each thread is of one dye, so that a road frays into the grass. Further off threads are wider than a path, which keeps its own edge.
+    const fine = float(1).sub(smoothstep(0.0004, 0.0012, w.size)).toVar(), lie = s.ways(w.to.mul(fine), w.hatch.sub(0.5).mul(2).mul(fine)).toVar(), worn = swell(w, 24).sub(0.5).mul(0.08).add(1).toVar();
+    If(dot(lie, vec4(1)).greaterThan(0.002), () => {
+      const grass = mix(light(Biome.Grassland), dark(Biome.Grassland), drift.mul(0.5).add(0.15)), trodden = mix(light(Biome.City), dark(Biome.City), 0.35);
+      c.assign(c.mul(max(0, float(1).sub(dot(lie, vec4(1))))).add(grass.mul(lie.x)).add(trodden.mul(lie.y).add(earth.mul(lie.z)).add(paved.mul(lie.w)).mul(worn)));
+    });
+  }
   const shown = sunlit(c, n, s.viewMiles, w.hatch).mul(w.bright).toVar();
   if (s.bare) unfinished(s.bare, w, shown);
   return vec4(lin(shown.mul(1.05)), 1);

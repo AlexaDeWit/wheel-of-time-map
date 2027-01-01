@@ -1,6 +1,6 @@
 // Plain stand-in pack: lit colour, soft haze, no texture. Real packs replace it.
 import { Color, Vector3, type Material } from 'three/webgpu';
-import { clamp, dot, exp, length, max, mix, renderGroup, smoothstep, uniform, vec3, vec4 } from 'three/tsl';
+import { clamp, dot, exp, float, length, max, mix, renderGroup, smoothstep, uniform, vec2, vec3, vec4 } from 'three/tsl';
 import { Biome, type Role, type Shade, type StylePack } from '../../contracts';
 import { solidMaterial, type F, type V3 } from '../../core/shader';
 
@@ -26,7 +26,11 @@ const lit = (n: V3): F => max(dot(n, toSun), 0).mul(0.75).add(0.4);
 /** The pack's shading with its own haze and sky colours. */
 export function shades(hazeColor: string, skyColor: string): Shade {
   return {
-    terrain: (s) => vec4(mix(s.baseColor, s.baseColor.mul(0.75), s.trees).mul(lit(s.normal)), 1),
+    terrain: (s) => {
+      const land = mix(s.baseColor, s.baseColor.mul(0.75), s.trees), lie = s.ways?.(vec2(0), float(0)).toVar();
+      const c = lie ? land.mul(float(1).sub(dot(lie, vec4(1)))).add(flat(biomeColor[Biome.Grassland]).mul(lie.x)).add(flat(biomeColor[Biome.City]).mul(lie.y)).add(flat(roleColor.road).mul(lie.z)).add(flat(roleColor.road).mul(1.08).mul(lie.w)) : land;
+      return vec4(c.mul(lit(s.normal)), 1);
+    },
     water: (s, depthFt) => vec4(s.baseColor.mul(mix(1.15, 0.85, clamp(depthFt.div(3000), 0, 1))), 1),
     sky: (dir) => mix(flat(hazeColor), flat(skyColor), smoothstep(0, 0.5, dir.y)),
     haze: (color, miles) => mix(flat(hazeColor), color, exp(miles.negate().div(uHazeMiles))),

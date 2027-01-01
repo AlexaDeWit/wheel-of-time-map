@@ -10,6 +10,7 @@ import { globe } from '../../core/globe';
 import { late } from '../../core/motion';
 import { laidOver, type Pad } from '../../core/pad';
 import { padsOf } from '../../core/pads';
+import { updateWays } from '../../core/waypaint';
 import { fetchTile, tileSize, tileSource, TILE_STRIDE } from '../../core/tiles';
 import { Beds } from './beds';
 import { Channels } from './channels';
@@ -317,6 +318,7 @@ const terrain: ServiceLayer<Terrain> = {
   update({ time, dt }) {
     frame++;
     look(dt);
+    updateWays(ctx!, view.eyeUp);
     stream(time, dt);
     late.ground = tree.missing;
     draw(time);
