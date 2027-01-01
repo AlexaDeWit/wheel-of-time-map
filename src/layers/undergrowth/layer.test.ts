@@ -11,7 +11,7 @@ function start(biome: Biome, trees = 0) {
   const space = { exaggeration: 1, toScene: ([x, y]: XY, ft: number, out = new Vector3()) => out.set(x, ft / FEET_PER_MILE, -y) };
   let refine = (_x0: number, _y0: number, _x1: number, _y1: number) => {}, ft = 100;
   undergrowth.init({
-    scene, camera, space, flight, quality: { tier: 'low' }, renderer: { compileAsync: async () => {}, compute: () => {} }, style: { material: () => new MeshBasicMaterial(), trees: neutral.trees, herbs: neutral.herbs },
+    scene, camera, space, flight, quality: { tier: 'low' }, renderer: { compileAsync: async () => {}, compute: () => {} }, style: { material: () => new MeshBasicMaterial(), trees: neutral.trees, herbs: neutral.herbs, stock: neutral.stock },
     terrain: { elevFt: () => ft, cover: () => ({ biome, trees, shore: 5 }), onRefine: (f: typeof refine) => { refine = f; return () => {}; } },
     world: { places: [], regions: [], meta: { xMin: -11000, xMax: 11000, yMin: -5000, yMax: 5000 }, lines: [{ id: 'r', type: 'road', points: [[-1, 0, 0, 0.004], [1, 0, 0, 0.004]] }] },
   } as unknown as Ctx);

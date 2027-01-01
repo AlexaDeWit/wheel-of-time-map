@@ -56,7 +56,7 @@ async function start(places: Place[], tier: 'low' | 'high' = 'low', lines: Line[
     scene, camera, space, flight, quality: { tier }, renderer: { getDrawingBufferSize: (v: { set(x: number, y: number): unknown }) => v.set(390, 844),
       domElement: { clientHeight: tall }, compileAsync: async () => {}, compute: () => {},
       getArrayBufferAsync: async () => { const each = new Uint32Array(512); for (const p of shown()) each[p.drawn]++; return each.buffer; },
-    }, style: { material, biomeColor: new Array(40).fill('#808080'), trees: neutral.trees, herbs: neutral.herbs },
+    }, style: { material, biomeColor: new Array(40).fill('#808080'), trees: neutral.trees, herbs: neutral.herbs, stock: neutral.stock },
     terrain: { elevFt: () => 100, cover: () => null, onRefine: (cb: typeof refine[number]) => { refine.push(cb); return () => {}; } },
     world: { places, lines, regions: [], meta: { xMin: -11000, xMax: 11000, yMin: -5000, yMax: 5000 } },
   } as unknown as Ctx;
