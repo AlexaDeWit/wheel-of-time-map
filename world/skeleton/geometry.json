@@ -156,7 +156,7 @@
 {"id":"blasted-lands","kind":"ground","confidence":"medium","ring":[[-100.0,970.0],[560.0,930.0],[720.0,1010.0],[680.0,1230.0],[380.0,1300.0],[-100.0,1250.0]],"biome":"BlastedLands","trees":0,"edgeMiles":40},
 {"id":"saldaean-north","kind":"ground","confidence":"low","ring":[[-1235,765],[-1000,735],[-811,690],[-560,690],[-560,520],[-850,470],[-1260,480]],"biome":"Steppe","trees":0.1,"edgeMiles":50,"guess":0.6},
 {"id":"saldaean-south","kind":"ground","confidence":"low","ring":[[-1260,480],[-850,470],[-560,520],[-520,450],[-900,170],[-1083,40],[-1240,190],[-1370,250]],"biome":"Forest","trees":0.5,"edgeMiles":50,"guess":0.6},
-{"id":"borderland-woods","kind":"ground","confidence":"low","ring":[[-560,690],[600,688],[740,720],[730,440],[630,400],[350,372],[-70,380],[-515,399]],"biome":"Conifer","trees":0.55,"edgeMiles":40,"relief":600,"guess":0.6},
+{"id":"borderland-woods","kind":"ground","confidence":"low","ring":[[-560,690],[470,688],[560,662],[640,672],[740,720],[730,440],[630,400],[350,372],[-70,380],[-515,399]],"biome":"Conifer","trees":0.55,"edgeMiles":40,"relief":600,"guess":0.6},
 {"id":"arafel-plains","kind":"ground","confidence":"low","ring":[[-60,670],[400,680],[400,560],[163,430],[-60,395]],"biome":"Grassland","trees":0.15,"edgeMiles":40,"relief":160,"guess":0.6},
 {"id":"western-kandor","kind":"ground","confidence":"low","ring":[[-600.0,680.0],[-510.0,680.0],[-420.0,670.0],[-420.0,470.0],[-580.0,460.0]],"biome":"Steppe","trees":0.1,"edgeMiles":40,"relief":750,"guess":0.6},
 {"id":"shienar-west","kind":"ground","confidence":"low","ring":[[378,614],[565,619],[512,499],[251,467]],"biome":"Farmland","trees":0.2,"edgeMiles":30,"relief":500,"guess":0.6},
