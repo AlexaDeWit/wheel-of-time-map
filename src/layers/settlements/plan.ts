@@ -3,8 +3,8 @@
 // Feet from the town's centre, x east and z south.
 //
 // The order copies how unplanned towns grew: roads fix the gates, gates fix the main streets, plots line
-// the streets with their ends to them, and the space behind fills last. Fields lie in blocks of long
-// strips, close to the houses, as in open-field villages.
+// the streets with their ends to them, and the space behind fills last. The fields round it are the land's own:
+// see src/farmland/.
 import type { Place } from '../../contracts';
 import cities from '../../../world/cities.json';
 import { charts, laid, rim, type Chart } from './charts';
@@ -70,8 +70,6 @@ export interface Setting {
   arms?: readonly Arm[];
   /** True where nothing can stand: rivers, sea, another model's ground. */
   blocked(x: number, z: number): boolean;
-  /** True where the ground itself is farmland: the style's cloth already shows its fields. */
-  farmed?(x: number, z: number): boolean;
   /** The kinds of tree that grow round here, each as often as it does. */
   trees?: readonly Species[];
   /** Direction along the shore or river, if the town has one, and the side the water is on. */
@@ -446,57 +444,6 @@ export function* floor(b: Builder, R: number, edge: (a: number) => number, reach
   } }
 }
 
-const rotated = <T>(list: T[], by: number): T[] => [...list.slice(by), ...list.slice(0, by)];
-
-export function* fields(b: Builder, kit: Kit, R: number, edge: (a: number) => number, roads: number[], square: boolean): Generator<void, void> {
-  const f = kit.fields;
-  if (f.shape === 'none') return;
-  // One quilt with a clean edge: every farmed block touches the next. Blocks belong to districts of three by
-  // three, and strips run on through a whole district in a few alternating crops, as a village's furlongs did.
-  const from = b.parts.length, outer = R + Math.min(R * (f.reach - 1), 9000), fw = f.shape === 'plots' ? 300 : R > 2500 ? 1150 : 560, fd = f.shape === 'squares' ? fw : fw * 0.5, block = fw;
-  const lie = square ? 0 : b.between(-0.35, 0.35), cl = Math.cos(lie), sl = Math.sin(lie), n = Math.ceil(outer / block) + 1, p1 = b.rng() * TAU, p2 = b.rng() * TAU;
-  const farmed = (a: number) => 0.58 + 0.2 * Math.sin(2 * a + p1) + 0.14 * Math.sin(5 * a + p2); // share of the way out
-  const kinds = [...new Set(CROPS)], districts = new Map<string, { across: boolean; crops: Mat[] }>();
-  let rank = 0.5;
-  for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) {
-    if (j === -n) yield;
-    const gx = (i + 0.5) * block, gz = (j + 0.5) * block, cx = gx * cl - gz * sl, cz = gx * sl + gz * cl, r = Math.hypot(cx, cz), a = Math.atan2(cz, cx);
-    for (let k = b.parts.length - 1; k >= from && !b.parts[k].order; k--) b.parts[k].order = rank;
-    rank = Math.min(0.999, r / outer);
-    const di = Math.floor(i / 3), dj = Math.floor(j / 3), key = `${di}/${dj}`;
-    let district = districts.get(key);
-    if (!district) districts.set(key, (district = { across: (di + dj) % 2 !== 0, crops: rotated(kinds, Math.floor(b.rng() * kinds.length)).slice(0, 3) }));
-    const rim = R * edge(a) + block * 0.62;
-    if (r < rim || r > rim + (outer - rim) * farmed(a)) continue;
-    if (roads.some((g) => { const along = r * Math.cos(a - g); return along > -block && Math.abs(r * Math.sin(a - g)) < (block / 2) * (Math.abs(Math.cos(g - lie)) + Math.abs(Math.sin(g - lie))) + 22; })) continue;
-    if (b.set.blocked(cx, cz) || b.set.blocked(cx + block / 2, cz) || b.set.blocked(cx - block / 2, cz) || b.set.blocked(cx, cz + block / 2) || b.set.blocked(cx, cz - block / 2)) continue;
-    const turn = lie + (district.across ? Math.PI / 2 : 0), c = Math.cos(turn), s = Math.sin(turn), at = (u: number, v: number): P2 => [cx + u * c - v * s, cz + u * s + v * c];
-    if (b.set.farmed?.(cx, cz)) continue;
-    if (b.rng() < f.orchards * 0.6) {
-      const step = fw / 6, fruit = kindFor('fruit', b.set.trees, b.rng());
-      for (let u = -2.5; u <= 2.5; u++) for (let v = -2.5; v <= 2.5; v++) { const [x, z] = at(u * step, v * step); b.tree(Use.Field, x, z, Math.min(30, step * 0.8), fruit); }
-      continue;
-    }
-    const strips = f.shape === 'squares' ? 1 : 2;
-    for (let k = 0; k < strips; k++) {
-      const [x, z] = at(0, (k - (strips - 1) / 2) * fd);
-      // Rows count across the whole district. Turned a quarter, z of the block becomes -x of the grid.
-      const row = (district.across ? -i * strips - strips + 1 : j * strips) + k;
-      b.add('field', district.crops[((row % 3) + 3) % 3], Use.Field, x, z, turn, fw, 12, fd, 5, 1);
-    }
-    if (f.hedge) { // round districts, not round every field
-      const tall = f.hedge === 'stone' ? 6 : 13, hedge = (gu: number, gv: number, along: number) => b.add('block', f.hedge!, Use.Field, cx + gu * cl - gv * sl, cz + gu * sl + gv * cl, along, fw, tall, tall * 1.1);
-      if (j === dj * 3) hedge(0, -fw / 2, lie);
-      if (i === di * 3) hedge(-fw / 2, 0, lie + Math.PI / 2);
-    }
-    if (R < 2600 && b.rng() < 0.05) { // a farmstead among its fields
-      const [x, z] = at(fw * 0.5 + 40, fd * 0.7);
-      house(b, kit, kit, x, z, turn, 60, 32, 2, Use.Field); house(b, kit, kit, x + 60, z + 26, turn + Math.PI / 2, 46, 26, 1, Use.Field);
-    }
-  }
-  for (const p of b.parts.slice(from)) p.order ||= rank;
-}
-
 function hold(b: Builder, kit: Kit, R: number) {
   // Two rock faces with a strip of green between, open at one end by a narrow cleft.
   const turn = b.rng() * Math.PI, c = Math.cos(turn), s = Math.sin(turn), at = (u: number, v: number): P2 => [u * c - v * s, u * s + v * c];
@@ -746,7 +693,6 @@ export function* planSteps(place: Place, set: Setting, R = radiusFt(place)): Gen
     }
   }
   if (set.shore && (mine.docks || kit.marks.includes('masts')) && set.shore.distance < R * 1.3 && (!chart?.water || Math.cos(set.shore.angle - chart.water.facing) > 0.5)) docks(b, set.shore, R);
-  if (!ruined && !open && place.status !== 'abandoned') yield* fields(chart?.across ? b.on({ ...set, blocked: (x, z) => set.blocked(x, z) || Math.hypot(x - chart.across!.at[0] * R, z - chart.across!.at[1] * R) < chart.across!.r * R * 1.15 }) : b, kit, mine.outside ? R * (1 + skirt * 1.5) : walled ? R * 1.12 : R, edge, roads, square);
   return done(streets, !village);
 }
 

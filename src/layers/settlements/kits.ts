@@ -43,7 +43,7 @@ export interface Kit extends Look {
   markMat: Mat; markRoof: Mix<Mat>;
   /** Share of side streets that are canals. */
   canals?: number;
-  fields: { shape: 'strips' | 'squares' | 'plots' | 'none'; reach: number; hedge: Mat | null; orchards: number };
+  fields: { hedge: Mat | null; orchards: number };
 }
 
 const GRAY_WALL: Kit['wall'] = { mat: 'stone', height: 45, thick: 22, tower: 'tower', every: 620 };
@@ -52,20 +52,20 @@ const ANDOR: Kit = {
   layout: 'streets', body: ['wall', BRICK, 'stone', 'wood'], roof: ['roof', 'roof', SLATE, THATCH], shape: ['gable', 'gable', 'gable', 'hip'],
   pitch: 0.55, storeys: [1, 3], front: [34, 62], depth: 32, gap: 14, walled: ['city', 'town', 'fortress'], wall: GRAY_WALL,
   marks: ['palace'], markMat: 'whitestone', markRoof: ['whitestone', 'metal'],
-  fields: { shape: 'strips', reach: 3.2, hedge: 'leaf', orchards: 0.16 },
+  fields: { hedge: 'leaf', orchards: 0.16 },
 };
 const BORDER: Kit = {
   // City-fortresses on high ground: plain strong walls, many towers, steep shingles almost to the ground.
   ...ANDOR, body: ['stone', 'stone', 'wood'], roof: ['wood', 'wood', SLATE], shape: ['gable'], pitch: 1.35, storeys: [1, 2],
   wall: { mat: 'stone', height: 60, thick: 30, tower: 'square', every: 380 }, marks: ['keep'], markMat: 'stone', markRoof: [SLATE],
   walled: ['city', 'town', 'village', 'fortress'],
-  fields: { shape: 'strips', reach: 2.6, hedge: null, orchards: 0.03 },
+  fields: { hedge: null, orchards: 0.03 },
 };
 
 export const kits = {
   andoran: ANDOR,
   // Frame houses on brick or stone, mostly thatched, no walls; sheep, tabac, apples.
-  'two-rivers': { ...ANDOR, body: ['wall', 'wood', 'wood', 'stone'], roof: [THATCH], shape: ['gable', 'gable', 'hip'], pitch: 0.85, storeys: [1, 2], walled: [], marks: ['inn'], fields: { shape: 'strips', reach: 3.6, hedge: 'stone', orchards: 0.2 } },
+  'two-rivers': { ...ANDOR, body: ['wall', 'wood', 'wood', 'stone'], roof: [THATCH], shape: ['gable', 'gable', 'hip'], pitch: 0.85, storeys: [1, 2], walled: [], marks: ['inn'], fields: { hedge: 'stone', orchards: 0.2 } },
   shienaran: BORDER,
   arafellin: { ...BORDER, pitch: 1, roof: [SLATE, 'roof', 'wood'], marks: ['bells', 'keep'], markRoof: ['metal'] },
   // Bright glazed roof tiles over stone.
@@ -76,40 +76,40 @@ export const kits = {
   cairhienin: {
     ...ANDOR, layout: 'grid', body: ['stone', DARK, 'stone'], roof: [SLATE, DARK], shape: ['hip', 'flat'], pitch: 0.3, storeys: [2, 4], front: [56, 56], depth: 56, gap: 12,
     wall: { mat: 'stone', height: 55, thick: 26, tower: 'square', every: 700 }, marks: ['square-towers', 'palace'], markMat: 'stone', markRoof: [SLATE],
-    fields: { shape: 'squares', reach: 2.8, hedge: null, orchards: 0.1 },
+    fields: { hedge: null, orchards: 0.1 },
   },
   // White stone first, with brick among it, under tile and slate.
   'tar-valon': { ...ANDOR, body: ['whitestone', 'whitestone', BRICK, 'wall'], roof: ['roof', 'roof', SLATE, TEAL], shape: ['gable', 'hip'], pitch: 0.5, storeys: [2, 4], walled: [], marks: [] },
   // Tall square timber boxes, stacked, hung with banners on packed-earth streets.
   domani: { ...ANDOR, body: ['wood', 'wood', 'wall'], roof: ['wood'], shape: ['stack', 'stack', 'stack', 'hip'], storeys: [3, 5], front: [34, 46], depth: 38, gap: 20, pitch: 0.35, marks: ['banners', 'palace'], markMat: 'wood', markRoof: ['roof'] },
-  taraboner: { ...ANDOR, body: [PLASTER, 'wall', CLAY], roof: ['roof', PLASTER, OCHRE], shape: ['flat', 'flat', 'hip', 'gable'], pitch: 0.3, storeys: [1, 3], marks: ['domes', 'spires'], markRoof: ['whitestone', 'metal'], fields: { shape: 'strips', reach: 2.6, hedge: null, orchards: 0.3 } },
+  taraboner: { ...ANDOR, body: [PLASTER, 'wall', CLAY], roof: ['roof', PLASTER, OCHRE], shape: ['flat', 'flat', 'hip', 'gable'], pitch: 0.3, storeys: [1, 3], marks: ['domes', 'spires'], markRoof: ['whitestone', 'metal'], fields: { hedge: null, orchards: 0.3 } },
   amadician: { ...ANDOR, body: ['stone', 'wood', 'wall'], roof: [SLATE, THATCH, 'roof'], walled: ['city', 'fortress'], marks: ['keep'], markRoof: ['whitestone'] },
   ghealdanin: { ...ANDOR, body: ['wall', 'stone', 'wood'], roof: [SLATE], marks: ['square-towers'], markMat: 'stone', markRoof: [SLATE] },
   // White plaster on the coast, stone or brick under reddish tile inland; olive groves.
-  altaran: { ...ANDOR, body: ['stone', BRICK, 'wall', PLASTER], roof: ['roof', 'roof', OCHRE], shape: ['hip', 'gable', 'flat'], pitch: 0.32, storeys: [1, 3], marks: ['domes'], markRoof: ['roof', BLUE, OCHRE], fields: { shape: 'strips', reach: 2.8, hedge: 'stone', orchards: 0.42 } },
+  altaran: { ...ANDOR, body: ['stone', BRICK, 'wall', PLASTER], roof: ['roof', 'roof', OCHRE], shape: ['hip', 'gable', 'flat'], pitch: 0.32, storeys: [1, 3], marks: ['domes'], markRoof: ['roof', BLUE, OCHRE], fields: { hedge: 'stone', orchards: 0.42 } },
   // Gray stone under tiles of every colour, often neglected.
   murandian: { ...ANDOR, body: ['stone', 'stone', 'wall'], roof: [BLUE, 'roof', PLUM, GREEN], marks: ['keep'], wall: { ...GRAY_WALL, height: 32, every: 900 } },
   // Pale stone, towers and palaces under red and green tiles, purple on the greatest, cut by canals, no wall.
-  illianer: { ...ANDOR, body: ['whitestone', 'wall', 'whitestone'], roof: ['roof', GREEN], shape: ['hip', 'gable'], pitch: 0.4, storeys: [2, 4], walled: [], marks: ['palace', 'spires', 'spires'], markMat: 'whitestone', markRoof: [PLUM, 'roof', GREEN], canals: 0.5, fields: { shape: 'squares', reach: 2.2, hedge: null, orchards: 0.12 } },
+  illianer: { ...ANDOR, body: ['whitestone', 'wall', 'whitestone'], roof: ['roof', GREEN], shape: ['hip', 'gable'], pitch: 0.4, storeys: [2, 4], walled: [], marks: ['palace', 'spires', 'spires'], markMat: 'whitestone', markRoof: [PLUM, 'roof', GREEN], canals: 0.5, fields: { hedge: null, orchards: 0.12 } },
   // Narrow winding streets under slate and tile; towers and white-domed palaces within a dark gray wall.
   // The timber in the outer town is a guess.
-  tairen: { ...ANDOR, body: ['wood', 'stone', 'wall'], roof: ['roof', SLATE], shape: ['hip', 'gable'], pitch: 0.35, storeys: [1, 3], front: [30, 50], gap: 6, walled: ['city', 'fortress'], wall: { ...GRAY_WALL, mat: DARK, height: 55 }, marks: ['domes', 'spires'], markMat: 'whitestone', markRoof: ['whitestone'], fields: { shape: 'squares', reach: 2.4, hedge: null, orchards: 0.3 } },
+  tairen: { ...ANDOR, body: ['wood', 'stone', 'wall'], roof: ['roof', SLATE], shape: ['hip', 'gable'], pitch: 0.35, storeys: [1, 3], front: [30, 50], gap: 6, walled: ['city', 'fortress'], wall: { ...GRAY_WALL, mat: DARK, height: 55 }, marks: ['domes', 'spires'], markMat: 'whitestone', markRoof: ['whitestone'], fields: { hedge: null, orchards: 0.3 } },
   mayener: { ...ANDOR, body: ['whitestone', 'stone', 'wall'], roof: ['roof', TEAL], shape: ['hip', 'gable'], pitch: 0.35, marks: ['palace', 'masts'], wall: { ...GRAY_WALL, height: 60 } },
   // Falme: dark stone, slate roofs, steep streets, no wall.
   'toman-head': { ...ANDOR, body: [DARK, DARK, 'stone'], roof: [SLATE], pitch: 0.6, walled: [], marks: ['masts'], storeys: [1, 2] },
   // A hold hides against the rock on both sides of a cleft, with gardens between.
-  aiel: { ...ANDOR, layout: 'hold', body: [CLAY, dyed('stone', Biome.Desert)], roof: [CLAY], shape: ['flat'], storeys: [1, 1], front: [30, 54], depth: 30, gap: 8, walled: [], marks: [], fields: { shape: 'plots', reach: 1, hedge: null, orchards: 0 } },
+  aiel: { ...ANDOR, layout: 'hold', body: [CLAY, dyed('stone', Biome.Desert)], roof: [CLAY], shape: ['flat'], storeys: [1, 1], front: [30, 54], depth: 30, gap: 8, walled: [], marks: [], fields: { hedge: null, orchards: 0 } },
   // Walls too high to see over.
-  sharan: { ...ANDOR, body: [CLAY, 'wall'], roof: ['roof', PLUM], shape: ['flat', 'flat', 'hip'], pitch: 0.3, storeys: [1, 2], walled: ['city', 'town', 'village', 'fortress'], wall: { mat: CLAY, height: 130, thick: 40, tower: 'square', every: 1100 }, marks: ['square-towers'], markMat: CLAY, markRoof: [PLUM], fields: { shape: 'squares', reach: 2, hedge: null, orchards: 0.1 } },
+  sharan: { ...ANDOR, body: [CLAY, 'wall'], roof: ['roof', PLUM], shape: ['flat', 'flat', 'hip'], pitch: 0.3, storeys: [1, 2], walled: ['city', 'town', 'village', 'fortress'], wall: { mat: CLAY, height: 130, thick: 40, tower: 'square', every: 1100 }, marks: ['square-towers'], markMat: CLAY, markRoof: [PLUM], fields: { hedge: null, orchards: 0.1 } },
   // Little is described. Sweeping hipped roofs and tall towers are this map's guess.
-  seanchan: { ...ANDOR, body: ['whitestone', 'wall', 'wood'], roof: [TEAL, 'roof', GREEN], shape: ['hip', 'hip', 'cone'], pitch: 0.6, storeys: [1, 4], marks: ['palace', 'spires', 'square-towers'], markMat: 'whitestone', markRoof: [TEAL, 'metal'], wall: { ...GRAY_WALL, mat: 'whitestone', height: 70 }, fields: { shape: 'squares', reach: 2.6, hedge: null, orchards: 0.12 } },
+  seanchan: { ...ANDOR, body: ['whitestone', 'wall', 'wood'], roof: [TEAL, 'roof', GREEN], shape: ['hip', 'hip', 'cone'], pitch: 0.6, storeys: [1, 4], marks: ['palace', 'spires', 'square-towers'], markMat: 'whitestone', markRoof: [TEAL, 'metal'], wall: { ...GRAY_WALL, mat: 'whitestone', height: 70 }, fields: { hedge: null, orchards: 0.12 } },
   // Thatched huts on posts are this map's guess.
-  seafolk: { ...ANDOR, body: ['wood', 'sail'], roof: [THATCH], shape: ['hip'], pitch: 0.7, storeys: [1, 1], walled: [], marks: ['masts'], fields: { shape: 'plots', reach: 1.6, hedge: null, orchards: 0.5 } },
+  seafolk: { ...ANDOR, body: ['wood', 'sail'], roof: [THATCH], shape: ['hip'], pitch: 0.7, storeys: [1, 1], walled: [], marks: ['masts'], fields: { hedge: null, orchards: 0.5 } },
   // Turf mounds in flower under the Great Trees.
-  ogier: { ...ANDOR, layout: 'stedding', body: [TURF], roof: [TURF], walled: [], marks: [], fields: { shape: 'none', reach: 1, hedge: null, orchards: 0 } },
+  ogier: { ...ANDOR, layout: 'stedding', body: [TURF], roof: [TURF], walled: [], marks: [], fields: { hedge: null, orchards: 0 } },
   // Shadar Logoth: enormous breached walls, pale marble palaces, a dome on almost every building, broken towers.
-  aridhol: { ...ANDOR, walled: ['ruin'], wall: { ...GRAY_WALL, mat: 'whitestone', height: 75, thick: 40 }, body: ['whitestone', 'whitestone', 'stone'], roof: ['whitestone'], shape: ['flat', 'hip'], pitch: 0.3, storeys: [3, 7], front: [60, 110], depth: 60, marks: ['domes', 'palace', 'spires', 'domes'], markMat: 'whitestone', markRoof: ['whitestone'], fields: { shape: 'none', reach: 1, hedge: null, orchards: 0 } },
-  shadow: { ...BORDER, body: ['blighted', DARK], roof: ['blighted'], wall: { ...BORDER.wall, mat: DARK, height: 90 }, marks: ['keep', 'black-towers'], markMat: DARK, markRoof: ['blighted'], fields: { shape: 'none', reach: 1, hedge: null, orchards: 0 } },
+  aridhol: { ...ANDOR, walled: ['ruin'], wall: { ...GRAY_WALL, mat: 'whitestone', height: 75, thick: 40 }, body: ['whitestone', 'whitestone', 'stone'], roof: ['whitestone'], shape: ['flat', 'hip'], pitch: 0.3, storeys: [3, 7], front: [60, 110], depth: 60, marks: ['domes', 'palace', 'spires', 'domes'], markMat: 'whitestone', markRoof: ['whitestone'], fields: { hedge: null, orchards: 0 } },
+  shadow: { ...BORDER, body: ['blighted', DARK], roof: ['blighted'], wall: { ...BORDER.wall, mat: DARK, height: 90 }, marks: ['keep', 'black-towers'], markMat: DARK, markRoof: ['blighted'], fields: { hedge: null, orchards: 0 } },
   generic: { ...ANDOR, marks: ['keep'] },
 } satisfies Record<string, Kit>;
 export type Culture = keyof typeof kits;

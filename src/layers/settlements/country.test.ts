@@ -3,6 +3,8 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { Biome, type Line, type Place, type Region, type XY } from '../../contracts';
 import country from '../../../world/country.json';
+import { Tilth } from '../../farmland/tilth';
+import { hashText } from './random';
 import { COUNTRY, countrySteps, type Country } from './country';
 import { bareFt, LEVELS, livedIn, suburbs } from './lived';
 import type { Setting } from './plan';
@@ -43,8 +45,10 @@ describe('how settled the land is', () => {
 
 const ROAD = { type: 'road' as const, ax: -15_000, az: 900, bx: 15_000, bz: 3000, half: 12 }, RIVER = { type: 'river' as const, ax: -15_000, az: -6000, bx: 15_000, bz: -7000, half: 90 };
 function square(id: string, more: Partial<Country> = {}, set: Partial<Setting> = {}, biome = Biome.Grassland) {
+  const level = more.level ?? 3, half = COUNTRY / 2 / 6000, i = hashText(id) % 500, x = i * 7.3, y = i * 3.1;
+  const steads = new Tilth({ west: -10_950, lap: 21_900, patches: [], lived: { places: [], lines: [], regions: [] } }, { level: () => level }).steadsIn(x - half, y - half, x + half, y + half).map((s) => ({ kind: s.kind, x: (s.x - x) * 6000, z: (y - s.y) * 6000, R: s.built * 6000, turn: -s.turn }));
   const steps = countrySteps({ id, name: '', type: 'country', culture: 'andoran', region: null, importance: 5, status: 'inhabited', pos: [0, 0] } as unknown as Place,
-    { roads: [], blocked: () => false, biome: () => biome, ...set }, { level: 3, once: true, lines: [ROAD, RIVER], near: [], ...more });
+    { roads: [], blocked: () => false, biome: () => biome, ...set }, { level: 3, once: true, lines: [ROAD, RIVER], near: [], steads, ...more });
   for (;;) { const s = steps.next(); if (s.done) return s.value; }
 }
 describe('a square of open country', () => {
