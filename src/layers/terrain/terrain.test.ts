@@ -111,10 +111,25 @@ describe('tile choice', () => {
       expect([-1, 0, 1].some((dx) => [-1, 0, 1].some((dy) => tileKey({ z, tx: tx + dx, ty: ty + dy }) in meta.tiles))).toBe(true);
     }
   });
+  it('wants the same tiles whichever way the camera looks', () => {
+    const tree = new TileTree(meta, 10), view = viewAt(24, -18, 1);
+    settle(tree, view);
+    const { around } = tree, all = new Set(tree.patches.map((p) => `${p.node.key}:${p.quarter}`));
+    for (const ahead of [-1, 1]) {
+      view.sees = (_x0, _y0, z0, _x1, _y1, z1) => (ahead < 0 ? z0 < 0 : z1 > 0);
+      view.frame++;
+      tree.select(view);
+      expect(tree.around).toBe(around);
+      expect(tree.wants).toHaveLength(0);
+      expect(tree.oldest(view.frame, true)).toBeNull();
+      expect(tree.patches.length).toBeLessThan(all.size);
+      for (const p of tree.patches) expect(all).toContain(`${p.node.key}:${p.quarter}`);
+    }
+  });
   it('lets go of the longest unused tile, children before parents', () => {
     const tree = new TileTree(meta, 10), view = viewAt(24, -18, 1);
     settle(tree, view);
-    expect(tree.oldest(view.frame, false)).toBeNull();
+    expect(tree.oldest(view.frame, true)).toBeNull();
     view.space = viewAt(-4000, -4000, 1).space;
     settle(tree, view);
     for (let old = tree.oldest(view.frame, false); old; old = tree.oldest(view.frame, false)) {
