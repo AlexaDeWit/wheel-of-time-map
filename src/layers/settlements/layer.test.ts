@@ -89,6 +89,15 @@ describe('the settlements layer', { timeout: 60_000 }, () => {
     for (const cb of a.refine) cb(-2, -2, 2, 2);
     for (let i = 0; i < 20; i++) { await a.run(3); expect(a.parts()).toBeGreaterThan(before * 0.95); }
   });
+  it('comes to rest over a city, however much of it is in view', async () => {
+    for (const [id, culture] of [['caemlyn', 'andoran'], ['illian-city', 'illianer'], ['tar-valon', 'tar-valon']]) for (const up of [2.5, 4, 6]) {
+      const a = await start([place(id, [0, 0], culture)]), at: number[] = [];
+      a.look([0, 0], up * MILE, 0, -1.57); await a.run(1200);
+      for (let i = 0; i < 40; i++) { await a.run(10); at.push(uBlocks.value.x); }
+      expect(Math.max(...at) / Math.min(...at), `${id} from ${up} miles`).toBeLessThan(1.01);
+      settlements.dispose!(); vi.restoreAllMocks();
+    }
+  }, 20_000);
   it('puts blocks in the place of houses too small to see, with no gap between', async () => {
     const a = await start([CAEMLYN]);
     a.look([0, -0.5], 1.5 * MILE, 0, -1.57); await a.run(500);
@@ -99,11 +108,34 @@ describe('the settlements layer', { timeout: 60_000 }, () => {
     const far = ground();
     expect(far.houses).toBe(0);
     expect(far.blocks).toBeGreaterThan(0.1);
-    // Along one line of sight something always stands: each block is up before the houses in it go down.
-    for (let miles = 1.5; miles < 16; miles *= 1.04) {
+    // On the way up, what stands covers each part of town about as well as its houses did.
+    let houses: number[] = [];
+    for (let miles = 1; miles < 12; miles *= 1.05) {
       a.look([0, 0], miles * MILE, 0, -1.57); await a.run(20);
-      const up = a.shown().filter(({ use, size, data: d }) => (use === Use.House || use === Use.Quarter || use === Use.Ward) && size > 0.97 && d[AT.tall] * MILE > 4);
-      expect(up.length, `from ${miles} miles`).toBeGreaterThan(150);
+      const on = new Array<number>(9).fill(0);
+      for (const { use, size, data: d } of a.shown()) if ((use === Use.House || use === Use.Quarter || use === Use.Ward) && size > 0.5 && d[AT.tall] * MILE > 4 && d[AT.up] < 4 / MILE) {
+        const i = Math.floor((d[AT.x] + 0.45) / 0.3), j = Math.floor((d[AT.z] + 0.45) / 0.3);
+        if (i >= 0 && i < 3 && j >= 0 && j < 3) on[i * 3 + j] += Math.hypot(d[0], d[2]) * Math.hypot(d[AT.deep], d[AT.deep + 2]);
+      }
+      if (miles === 1) houses = on;
+      on.forEach((v, k) => expect(v / houses[k], `part ${k} from ${miles} miles`).toBeGreaterThan(0.75));
+    }
+  });
+  it('stands blocks for houses of every kind, and never in a river through the town', async () => {
+    const narrow = (x: number) => ({ id: 'r', name: 'r', type: 'river', importance: 1, points: [[x, 20, 0, 0.03], [x, -20, 0, 0.03]] }) as unknown as Line;
+    for (const [id, culture, type, x] of [['emonds-field', 'two-rivers', 'village', 5], ['stedding-tsofu', 'ogier', 'stedding', 5], ['cold-rocks', 'aiel', 'town', 5], ['shadar-logoth', 'shadow', 'ruin', 5], ['jehannah', 'ghealdanin', 'city', 0.1], ['baerlon', 'andoran', 'town', 0.1]] as const) {
+      const a = await start([place(id, [0, 0], culture, type)], 'low', [narrow(x)]);
+      a.look([0, 0], 1 * MILE, 0, -1.57); await a.run(500);
+      const cover = (of: (use: number) => boolean) => a.shown().filter(({ use, size, data: d }) => of(use) && size > 0.5 && d[AT.tall] * MILE > 4 && d[AT.up] < 5 / MILE);
+      const area = (list: Shown[]) => list.reduce((n, { data: d }) => n + Math.hypot(d[0], d[2]) * Math.hypot(d[AT.deep], d[AT.deep + 2]), 0), houses = area(cover((u) => u === Use.House));
+      expect(houses, id).toBeGreaterThan(0);
+      for (const up of [4, 9]) {
+        a.look([0, 0], up * MILE, 0, -1.57); await a.run(60);
+        const far = cover((u) => u === Use.Quarter || u === Use.Ward || u === Use.House);
+        expect(area(far) / houses, `${id} from ${up} miles`).toBeGreaterThan(0.75);
+        for (const { row, data: d } of far) expect(Math.abs(row[0] + d[AT.x] - x), `${id} from ${up} miles`).toBeGreaterThan(0.015);
+      }
+      settlements.dispose!(); vi.restoreAllMocks();
     }
   });
   it('covers the same ground from the street to 50 miles up, and keeps off its river', async () => {

@@ -6,6 +6,7 @@ import { GRASS } from './kits';
 
 /** Pieces along a district's side: near, and farther off. */
 const PIECES = [[Use.Quarter, 5], [Use.Ward, 2]] as const;
+type Blocked = (x: number, z: number) => boolean;
 /** Height of the grass under a block, above the ground. */
 const GRASS_FT = 2.5;
 
@@ -38,8 +39,37 @@ function block(homes: Home[], use: Use, thick: number): Part[] {
   return out;
 }
 
+/** The houses that plan.ts did not build as homes, such as cottages drawn by hand, mounds and ruins. Each is what
+ *  stands on the ground, under the roof right above it. */
+export function loose(parts: Part[]): Home[] {
+  const own = parts.filter((p) => p.use === Use.House && !p.home && p.h > 4), roofs = new Map<string, Part>(), key = (p: Part) => `${p.x}/${p.z}`;
+  for (const p of own) if (p.up > 4) roofs.set(key(p), p);
+  return own.filter((p) => p.up <= 4).map((p): Home => {
+    const roof = roofs.get(key(p));
+    return { x: p.x, z: p.z, turn: p.turn, w: p.w, d: p.d, h: p.up + p.h, storeys: 1, kind: roof ? 'gable' : 'flat', body: p.mat, roof: (roof ?? p).mat, pitch: 1, shade: p.shade, count: 1, deep: p.d, rise: roof?.h ?? 0, seed: p.seed ?? (Math.abs(p.x * 0.37 + p.z * 0.61) % 1), yard: 1, tone: (roof ?? p).shade };
+  });
+}
+
+/** Does a block reach over water, though its houses don't? */
+function wades([p]: Part[], homes: Home[], blocked: Blocked): boolean {
+  const nu = Math.ceil(p.w / 50), nv = Math.ceil(p.d / 50), c = Math.cos(p.turn), s = Math.sin(p.turn);
+  for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) {
+    const u = (i / nu - 0.5) * p.w, v = (j / nv - 0.5) * p.d;
+    if (blocked(p.x + u * c - v * s, p.z + u * s + v * c)) return !homes.some((h) => blocked(h.x, h.z));
+  }
+  return false;
+}
+/** One block for these houses, or one for each half of them while it would lie across a river. */
+function dry(homes: Home[], use: Use, thick: number, blocked: Blocked): Part[] {
+  const whole = block(homes, use, thick);
+  if (homes.length < 2 || !wades(whole, homes, blocked)) return whole;
+  const wide = (of: (h: Home) => number) => Math.max(...homes.map(of)) - Math.min(...homes.map(of)), of = wide((h) => h.x) > wide((h) => h.z) ? (h: Home) => h.x : (h: Home) => h.z;
+  const list = [...homes].sort((a, b) => of(a) - of(b)), half = list.length >> 1;
+  return [...dry(list.slice(0, half), use, thick, blocked), ...dry(list.slice(half), use, thick, blocked)];
+}
+
 /** The blocks that stand for a district's houses from far off. `thick` is the height of its floor. */
-export function* blocks(homes: Home[], x0: number, z0: number, size: number, thick: number): Generator<void, Part[]> {
+export function* blocks(homes: Home[], x0: number, z0: number, size: number, thick: number, blocked: Blocked): Generator<void, Part[]> {
   const out: Part[] = [];
   for (const [use, n] of PIECES) {
     const by = new Map<number, Home[]>(), step = size / n;
@@ -48,7 +78,8 @@ export function* blocks(homes: Home[], x0: number, z0: number, size: number, thi
       if (list) list.push(h); else by.set(key, [h]);
     }
     yield;
-    for (const list of by.values()) out.push(...block(list, use, thick));
+    let done = 0;
+    for (const list of by.values()) { if (++done % 8 === 0) yield; out.push(...dry(list, use, thick, blocked)); }
   }
   return out;
 }

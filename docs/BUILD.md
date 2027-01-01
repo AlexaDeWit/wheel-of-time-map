@@ -73,7 +73,7 @@ Quadtree, root tile 8,192 miles, 257 samples a side. z3 is 4 miles a sample, z5 
 
 ### Vertical scale
 
-Mountains at true scale vanish from high up. `space.exaggeration` is one number for the whole scene, about 2 near the ground rising to about 20 at whole-continent height. Tune it once, in core. Settlements and landmarks scale up with altitude too, and turn into markers far out.
+Mountains at true scale vanish from high up. `space.exaggeration` is one number for the whole scene, about 2 near the ground rising to about 20 at whole-continent height. Tune it once, in core. Settlements and landmarks keep one size on the ground from every height, and turn into markers far out.
 
 ### The shape of the world
 
