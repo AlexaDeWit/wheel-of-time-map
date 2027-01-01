@@ -48,7 +48,7 @@ function findLevel(s: Standing) {
     const a = i * Math.PI / 12, d = (r * (1 + Math.floor(i / 24))) / 4;
     s.levelFt = Math.max(s.levelFt, at(d * Math.cos(a), d * Math.sin(a)));
   }
-  s.levelFt += r * 0.0015; // the drawn ground can bulge a little between samples
+  s.levelFt += Math.min(30, r * 0.0015); // the drawn ground can bulge a little between samples
   s.stale = false;
   for (const m of s.models) if (m) m.stale = true;
 }

@@ -194,8 +194,10 @@ const whiteTower: PlacedLandmark = {
         if (ring < 4) return ground.levelFt;
         if (ring < 6) return ground.levelFt - 22;
         if (ring === RINGS) return ground.at(x, z) - 150;
-        const land = ground.at(x, z), t = [0, 0.7][ring - 7] ?? 0;
-        return ring === 6 ? ground.levelFt - 8 : mix(ground.levelFt - 4, land + 10, smooth(0, 1, t));
+        const land = ground.at(x, z), Z = z / MILE;
+        if (Z < LAKE_NORTH + 0.02 || Z > LAKE_SOUTH - 0.02) return land - 150; // no bank where the river runs in and out
+        const t = [0, 0.7][ring - 7] ?? 0;
+        return ring === 6 ? ground.levelFt - 16 : mix(ground.levelFt - 16, land + 4, smooth(0, 1, t));
       },
       cover(x, z, _h, _slope, ring) {
         if (ring < 2) return { a: Biome.Grassland };
