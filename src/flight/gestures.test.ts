@@ -15,7 +15,7 @@ const setup = (pos: XY, altitudeMiles: number, pitchDeg = -60, blocked?: (p: XY)
   hands = new Gestures(el as HTMLElement, rig, () => {}, (p) => void rig.flyTo(p, { land: 0 }), off.signal);
 };
 const send = (type: string, id: number, x: number, y: number, mouse?: number) => {
-  const e = Object.assign(new Event(type), { pointerId: id, clientX: x, clientY: y, button: mouse ?? 0, pointerType: mouse === undefined ? 'touch' : 'mouse' });
+  const e = Object.assign(new Event(type), { pointerId: id, clientX: x, clientY: y, button: mouse ?? 0, buttons: type === 'pointerup' ? 0 : [1, 4, 2][mouse ?? 0], pointerType: mouse === undefined ? 'touch' : 'mouse' });
   Object.defineProperty(e, 'timeStamp', { value: now });
   (type === 'pointerdown' ? el : page).dispatchEvent(e);
 };
@@ -120,10 +120,10 @@ describe('gestures', () => {
     swipe([[1, 200, 50]], 0, 700);
     expect(rig.pitch).toBeGreaterThan(85);
   });
-  it('slides the map with two fingers or the right button, whatever they start on', () => {
+  it('slides the map with two fingers or the left button, whatever they start on', () => {
     for (const pitch of [-89, -40, -10, 0, 40]) for (const y of [60, 700]) for (const mouse of [false, true]) {
       setup([0, 0], 10, pitch);
-      if (mouse) swipe([[1, 200, y]], 50, 50, 2); else swipe([[1, 150, y], [2, 250, y]], 50, 50);
+      if (mouse) swipe([[1, 200, y]], 50, 50, 0); else swipe([[1, 150, y], [2, 250, y]], 50, 50);
       expect(rig.pitch).toBe(pitch);
       expect(rig.heading).toBeCloseTo(0);
       expect(rig.y).toBeCloseTo(10);
