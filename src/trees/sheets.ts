@@ -57,13 +57,21 @@ export class Cloth {
     this.cuts.push({ a: at(a), b: at(b), c: at(c), tone, was: tone, bark: false, form: null, under: false });
     return this;
   }
+  /** A triangle of its own that grows out of another one, `from`, and lasts at every level. Seen from both sides, unless it
+   *  lies on the ground. `accent`: in the third colour of its kind. */
+  sheet(to: readonly [V, V, V], from: readonly [V, V, V], out: V, tone: number, was: number, accent = false, flat = false) {
+    const [a, b, c] = to.map((at, i): Corner => ({ u: 0, v: 0, at, from: from[i], out })), cut = { tone, was, bark: accent, form: null, under: false };
+    this.cuts.push({ ...cut, a, b, c });
+    if (!flat) this.cuts.push({ ...cut, a, b, c, under: true });
+    return this;
+  }
   /** As numbers for the graphics card: one unit wide and one tall. `dye` names its colours: see grow.ts. */
   pack([wide, tall]: readonly [number, number], dye: number): Packed {
     const n = this.cuts.length * 3, out: Packed = { at: new Float32Array(n * 3), out: new Float32Array(n * 3), tone: new Float32Array(n), from: new Float32Array(n * 4), dye: new Float32Array(n) };
     let i = 0;
     for (const { a, b, c, tone, was, bark, form, under } of this.cuts) {
       // Corners must run anticlockwise for who looks at it. On a form they run clockwise, as u goes round by way of x and z.
-      const turn = form ? !under : dot(cross(add(b.at, a.at, -1), add(c.at, a.at, -1)), a.out) < 0;
+      const turn = form ? !under : dot(cross(add(b.at, a.at, -1), add(c.at, a.at, -1)), a.out) < 0 !== under;
       for (const p of turn ? [a, c, b] : [a, b, c]) {
         out.at.set([p.at[0] / wide, p.at[1] / tall, p.at[2] / wide], i * 3);
         out.out.set(p.out, i * 3);
