@@ -53,8 +53,12 @@ async function fly({ name, tier, budget, ...screen }) {
   await page.addInitScript(() => {
     const draw = window.requestAnimationFrame.bind(window), held = [];
     let hold = true; // until the page has started and can be told to draw small
-    window.requestAnimationFrame = (cb) => (hold ? (held.push(cb), 0) : draw(cb));
-    // three.js waits for a frame between pieces of shader work, unless the page is hidden. Here a frame takes too long for that.
+    window.requestAnimationFrame = (cb) => (hold ? held.push(cb) : drawnUp().then(() => draw(cb)), 0);
+    // Frames are asked for faster than software can draw them, and new shaders wait behind them all. So each frame
+    // waits until the last is drawn. three.js also waits for a frame between pieces of shader work, unless the page is hidden.
+    const device = GPUAdapter.prototype.requestDevice;
+    let drawnUp = () => Promise.resolve();
+    GPUAdapter.prototype.requestDevice = async function (...a) { const d = await device.apply(this, a); drawnUp = () => d.queue.onSubmittedWorkDone(); return d; };
     Object.defineProperty(document, 'hidden', { get: () => true });
     window.__drawn = () => new Promise(draw);
     Object.defineProperty(window, '__hold', { set(v) { hold = v; if (!v) held.splice(0).forEach((cb) => draw(cb)); } });
