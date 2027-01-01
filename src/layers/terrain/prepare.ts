@@ -15,6 +15,8 @@ export interface Job {
   parent: TileData | null;
   /** Which of the 8 neighbours have no baked tile of this depth, as bits in the order of NEIGHBOURS. */
   open: number;
+  /** Smooth the grown ground only. For tiles deeper than the rest, whose outer edge meets its parent's ground. */
+  plain: boolean;
 }
 export interface Prepared {
   data: TileData;
@@ -64,40 +66,63 @@ export function noise(x: number, y: number, seed: number): number {
 }
 
 const temp = new Float32Array(N * N);
+/** Weights of the samples before, at and after: on a sample, then halfway to the next one. */
+type Kernel = readonly [readonly [number, number, number], readonly [number, number, number]];
+const SMOOTH: Kernel = [[1 / 8, 6 / 8, 1 / 8], [0, 1 / 2, 1 / 2]];
+const CHANGE: Kernel = [[-1 / 2, 0, 1 / 2], [0, -1, 1]]; // the slope of the same curve, per parent sample
 /** Doubles a quarter of `src` with cubic B-spline weights, which need only the 1-sample border. */
-function grow(src: ArrayLike<number>, ox: number, oy: number, out: Float32Array) {
-  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
-    const i = c - 1, k = r * N + ox + 1 + (i >> 1);
-    temp[r * N + c] = i & 1 ? (src[k] + src[k + 1]) / 2 : (src[k - 1] + 6 * src[k] + src[k + 1]) / 8;
+function grow(src: ArrayLike<number>, ox: number, oy: number, out: Float32Array, east = SMOOTH, south = SMOOTH) {
+  for (let c = 0; c < N; c++) {
+    const i = c - 1, at = ox + 1 + (i >> 1), [a, b, d] = east[i & 1];
+    // Halfway, the sample before is not needed, and at the border there is none.
+    for (let r = 0; r < N; r++) { const k = r * N + at; temp[r * N + c] = (a && a * src[k - 1]) + b * src[k] + d * src[k + 1]; }
   }
   for (let r = 0; r < N; r++) {
-    const j = r - 1, k = (oy + 1 + (j >> 1)) * N;
-    for (let c = 0; c < N; c++) {
-      out[r * N + c] = j & 1 ? (temp[k + c] + temp[k + N + c]) / 2 : (temp[k - N + c] + 6 * temp[k + c] + temp[k + N + c]) / 8;
-    }
+    const j = r - 1, k = (oy + 1 + (j >> 1)) * N, [a, b, d] = south[j & 1];
+    for (let c = 0; c < N; c++) out[r * N + c] = (a && a * temp[k - N + c]) + b * temp[k + c] + d * temp[k + N + c];
   }
+}
+
+/** Gullies that run down the slope (sx, sy is its direction, length 1), -1..1. Each depth follows the slopes of the
+ *  one above, gullies included, so small ones branch off larger ones as running water would cut them. */
+function gully(x: number, y: number, sx: number, sy: number, seed: number): number {
+  const i0 = Math.floor(x), j0 = Math.floor(y);
+  let sum = 0, total = 0;
+  for (let j = j0 - 1; j <= j0 + 1; j++) for (let i = i0 - 1; i <= i0 + 1; i++) {
+    const h = hash(i, j, seed), dx = x - i - h, dy = y - j - ((h * 977) % 1), w = Math.max(0, 1 - dx * dx - dy * dy);
+    if (!w) continue;
+    sum += Math.cos((dx * sy - dy * sx) * 2 * Math.PI) * w * w;
+    total += w * w;
+  }
+  return sum / (total + 0.05); // no jump where the last point comes into reach
 }
 
 const rough = new Float32Array(N * N), roughUp = new Float32Array(N * N);
 const treesUp = new Float32Array(N * N), shoreUp = new Float32Array(N * N), guessUp = new Float32Array(N * N);
+const eastUp = new Float32Array(N * N), southUp = new Float32Array(N * N);
+/** Depth of a gully as a share of how far the slope falls across it. */
+const GULLY = 0.5;
 const byte = (v: number) => Math.min(255, Math.max(0, Math.round(v)));
 
 /** A tile twice as fine as its parent: the same shape, smoothed, with relief that suits the kind of ground. */
-export function growTile(id: TileId, p: TileData): TileData {
+export function growTile(id: TileId, p: TileData, plain = false): TileData {
   const ox = (id.tx & 1) * (CELLS / 2), oy = (1 - (id.ty & 1)) * (CELLS / 2);
   const d: TileData = {
     heightFt: new Float32Array(N * N), biome: new Uint8Array(N * N), trees: new Uint8Array(N * N),
     shore: new Uint8Array(N * N), guess: new Uint8Array(N * N),
   };
-  for (let i = 0; i < N * N; i++) rough[i] = ROUGH[p.biome[i]];
+  for (let i = 0; i < N * N; i++) rough[i] = plain ? 0 : ROUGH[p.biome[i]];
   grow(p.heightFt, ox, oy, d.heightFt);
   grow(rough, ox, oy, roughUp);
+  grow(p.heightFt, ox, oy, eastUp, CHANGE, SMOOTH);
+  grow(p.heightFt, ox, oy, southUp, SMOOTH, CHANGE);
   grow(p.trees, ox, oy, treesUp);
   grow(p.shore, ox, oy, shoreUp);
   grow(p.guess, ox, oy, guessUp);
 
   // Each depth adds one octave, a little weaker than the last, so the ground keeps its character on the way down.
   const cellFt = 4 * (tileSize(id.z) / CELLS) * FEET_PER_MILE, height = 24_000 * (cellFt / 24_000) ** 0.9;
+  const parentFt = cellFt / 2; // between two of the parent's samples
   for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
     const n = r * N + c, i = c - 1, j = r - 1, gi = id.tx * CELLS + i, gj = (id.ty + 1) * CELLS - j;
     // Between samples, borders between kinds of ground take either side, which frays them.
@@ -113,8 +138,11 @@ export function growTile(id: TileId, p: TileData): TileData {
     d.shore[n] = byte(128 + shore * 16);
     if (b === Biome.Lake) { d.heightFt[n] = p.heightFt[pick]; continue; } // a lake is level right up to its bank
     if (isSea(b)) { d.heightFt[n] = Math.min(d.heightFt[n], -2); continue; }
-    const amp = roughUp[n] * height * Math.min(1, Math.max(0, shore / 4));
-    const h = d.heightFt[n] + amp * (roughUp[n] > 0.035 ? 0.45 - 1.8 * Math.abs(wave) : wave * 1.4);
+    const inland = Math.min(1, Math.max(0, shore / 4)), amp = roughUp[n] * height * inland;
+    let h = d.heightFt[n] + amp * (roughUp[n] > 0.035 ? 0.45 - 1.8 * Math.abs(wave) : wave * 1.4);
+    const sx = eastUp[n] / parentFt, sy = -southUp[n] / parentFt, slope = Math.hypot(sx, sy);
+    const cut = Math.min(1, roughUp[n] / 0.03) * inland * Math.min(slope, 0.6) * Math.min(1, slope / 0.01);
+    if (cut > 0.002) h += GULLY * cut * cellFt * gully(gi / 4, gj / 4, sx / slope, sy / slope, id.z + 200);
     d.heightFt[n] = p.heightFt[pick] > 0 ? Math.max(h, 2) : h;
   }
   return d;
@@ -133,7 +161,8 @@ function blendOpenEdges({ id, open }: Job, d: TileData, far: TileData) {
       near = Math.min(near, Math.hypot(Math.max(0, x), Math.max(0, y)));
     }
     if (near >= BAND) continue;
-    const t = near / BAND, w = t * t * (3 - 2 * t), n = r * N + c;
+    // The sample beside the edge is left grown too, because it gives the edge its slope.
+    const t = Math.max(0, near - 1) / (BAND - 1), w = t * t * (3 - 2 * t), n = r * N + c;
     const mix = (a: number, b: number) => a + (b - a) * w;
     d.heightFt[n] = mix(far.heightFt[n], d.heightFt[n]);
     d.trees[n] = mix(far.trees[n], d.trees[n]);
@@ -155,14 +184,14 @@ export function toHalf(v: number): number {
 }
 
 export function prepare(job: Job): Prepared {
-  const { id, png, parent, open } = job;
+  const { id, png, parent, open, plain } = job;
   let d: TileData;
   if (png) {
     d = decodeTile(png);
-    if (parent && open) blendOpenEdges(job, d, growTile(id, parent));
+    if (parent && open) blendOpenEdges(job, d, growTile(id, parent, plain));
   } else {
     if (!parent) throw new Error('A tile needs a PNG or a parent');
-    d = growTile(id, parent);
+    d = growTile(id, parent, plain);
   }
 
   const h = d.heightFt, range = new Float32Array(8), half = CELLS / 2;

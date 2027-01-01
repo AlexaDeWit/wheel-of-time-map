@@ -44,7 +44,7 @@ describe('grown tiles', () => {
       if (known) return known;
       const parent = id.z ? made({ z: id.z - 1, tx: id.tx >> 1, ty: id.ty >> 1 }) : null;
       const { baked, open } = tree['node'](id, parent && ({} as Node));
-      const { data } = prepare({ id, png: baked ? png(id) : null, parent, open });
+      const { data } = prepare({ id, png: baked ? png(id) : null, parent, open, plain: false });
       done.set(key, data);
       return data;
     };

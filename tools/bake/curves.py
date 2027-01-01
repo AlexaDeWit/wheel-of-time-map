@@ -128,7 +128,7 @@ def shifts_for(x0, x1, reach):
 class Track:
     """Distance from any points to one or more lines. Extra columns of the lines are read off at the nearest point."""
 
-    def __init__(self, lines, reach):
+    def __init__(self, lines, reach, laps=True):
         self.reach = reach
         a, b, along, total, start = [], [], [], [], 0
         verts, prev_seg, next_seg = [], [], []
@@ -138,7 +138,7 @@ class Track:
                 line = np.vstack([line, line + 1e-6])
             size = seg_len(line)
             run = np.concatenate([[0], np.cumsum(size)])
-            for dx in shifts_for(line[:, 0].min(), line[:, 0].max(), reach):
+            for dx in shifts_for(line[:, 0].min(), line[:, 0].max(), reach) if laps else [0.0]:
                 p = line.copy()
                 p[:, 0] += dx
                 n = len(p) - 1

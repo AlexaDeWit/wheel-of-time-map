@@ -126,7 +126,7 @@ async function fetchPng(n: Node, time: number) {
 async function make(n: Node, time: number) {
   n.state = 'preparing';
   try {
-    n.prepared = await shop.run({ id: n.id, png: n.png, parent: n.open || !n.baked ? n.parent?.data ?? null : null, open: n.open });
+    n.prepared = await shop.run({ id: n.id, png: n.png, parent: n.open || !n.baked ? n.parent?.data ?? null : null, open: n.open, plain: n.id.z > tree.growTo });
     n.png = null;
     n.state = 'prepared';
     finished.push(n);
@@ -159,7 +159,8 @@ function layerFor(n: Node): number | undefined {
 }
 
 function upload(n: Node, time: number): boolean {
-  const p = n.prepared!;
+  const p = n.prepared;
+  if (!p || n.tree !== tree) return false; // from before the GPU's memory was lost
   if (n.wanted < frame - 1 || (n.parent && n.parent.state !== 'ready')) { tree.drop(n); return false; } // the camera has moved on
   const layer = layerFor(n);
   if (layer === undefined) { tree.drop(n); return false; }
