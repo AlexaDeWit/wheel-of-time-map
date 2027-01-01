@@ -1,7 +1,7 @@
 // Which tree stands where: world/trees.json gives the mix of each region, and the ground does the rest. It depends on the
 // place alone, never on the camera or on how finely the ground is drawn, so a tree keeps its kind.
 import woods from '../../world/trees.json';
-import { Biome, type Region, type XY } from '../contracts';
+import { Biome, type Place, type Region, type XY } from '../contracts';
 import { SPECIES, type Species } from './species';
 
 interface Mix { trees: Partial<Record<Species, number>> }
@@ -33,7 +33,13 @@ const areaOf = (ring: readonly XY[]) => Math.abs(ring.reduce((sum, [x, y], i) =>
 
 /** The number in SPECIES of the tree that stands at a place. `r` is an even number of its own, 0 to 1. */
 export type Woods = (p: XY, biome: Biome, elevFt: number, r: number) => number;
-export function woodsOf(regions: readonly Region[] = []): Woods {
+/** The wood round each stedding, which has a mix of its own and no region on the map. As far out as skeleton.py draws the wood. */
+export const steddingWoods = (places: readonly Place[]): Wood[] => places.filter((p) => p.type === 'stedding').map((p) => {
+  const lived = p.status === 'inhabited', far = lived ? 4.6 : 3;
+  return { id: lived ? 'stedding' : 'abandoned-stedding', rings: [Array.from({ length: 12 }, (_, k): XY => [p.pos[0] + far * Math.cos((k * Math.PI) / 6), p.pos[1] + far * Math.sin((k * Math.PI) / 6)])] };
+});
+type Wood = Pick<Region, 'id' | 'rings'>;
+export function woodsOf(regions: readonly Wood[] = []): Woods {
   const known = regions.flatMap((r) => { const mix = (woods.regions as Record<string, Mix>)[r.id]; return mix ? r.rings.map((ring) => ({ ring, mix: weights(mix), area: areaOf(ring), x0: Math.min(...ring.map((p) => p[0])), x1: Math.max(...ring.map((p) => p[0])), y0: Math.min(...ring.map((p) => p[1])), y1: Math.max(...ring.map((p) => p[1])) })) : []; }).sort((a, b) => a.area - b.area);
   const cells = new Map<number, number[]>(), now = new Float64Array(SPECIES.length);
   const mixAt = (x: number, y: number): number[] => {

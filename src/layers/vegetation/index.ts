@@ -13,11 +13,11 @@ import { Picked, type Thing } from '../../core/picked';
 import { sceneUniforms, turned, warm, type F, type V3 } from '../../core/shader';
 import { isFilled, type Pad } from '../../core/pad';
 import { padsOf } from '../../core/pads';
-import { footprints, onFootprint, sector } from '../settlements/footprint';
+import { footprints, inSpots, onFootprint, sector } from '../settlements/footprint';
 import { coverAt } from '../settlements/site';
 import { cornerOf, dyeTrees, geometry, grownTree, LUSH, shapeAt, shapesOf, wind, writhe } from '../../trees/grow';
 import { cutClump, sizeOf, SPECIES } from '../../trees/species';
-import { stunted, woodsOf, type Woods } from '../../trees/woods';
+import { steddingWoods, stunted, woodsOf, type Woods } from '../../trees/woods';
 
 const SPACING = 74 / FEET_PER_MILE;   // between trees up close
 const CELLS = 8;                      // trees along a chunk's side
@@ -165,7 +165,7 @@ function grow(c: Chunk) {
     const cover = coverAt(ctx.terrain, p);
     if (!cover || isFilled(pads, wrapNear(p[0]), p[1]) || cover.shore < 0 || cover.trees < WOOD || cover.biome === Biome.City || dice(i, j, 3) > 0.55 + cover.trees) continue;
     // None among houses and fields: towns plant their own.
-    if (by.some((t) => { const dx = wrapNear(p[0] - t.pos[0]), dy = p[1] - t.pos[1]; return t.spots ? t.spots.some((s) => Math.hypot(dx - s.x, dy - s.y) < s.r) : Math.hypot(dx, dy) < t.toward[sector(Math.atan2(dy, dx))]; })) continue;
+    if (by.some((t) => { const dx = wrapNear(p[0] - t.pos[0]), dy = p[1] - t.pos[1]; return t.spots ? inSpots(t.spots, dx, dy) : Math.hypot(dx, dy) < t.toward[sector(Math.atan2(dy, dx))]; })) continue;
     const elev = ctx.terrain.elevFt(p), kind = woods(p, cover.biome, elev, dice(i, j, 4));
     kinds |= 1 << kind;
     low = Math.min(low, elev); high = Math.max(high, elev);
@@ -264,7 +264,7 @@ const vegetation: Layer = {
     ctx = c;
     pads = [...padsOf(c.world).values()];
     near = limit = NEAR[c.quality.tier];
-    woods = woodsOf(c.world.regions);
+    woods = woodsOf([...c.world.regions ?? [], ...steddingWoods(c.world.places)]);
     shapes = SPECIES.flatMap((s) => [...shapesOf(s, LUSH[c.quality.tier]), geometry(cutClump(s))]);
     pool = new Picked({ slots: SLOTS[c.quality.tier], perSlot: CELLS * CELLS, own: FIELDS / 4, slot: 1, shapes, room: ROOM[c.quality.tier], pick });
     dress(c.style);
@@ -276,8 +276,12 @@ const vegetation: Layer = {
     };
     stops = [onFootprint((_, was, now) => {
       if (now.spots) { // what is the same as before has its clearing already
-        const old = was?.spots ?? [], apart = (a: typeof old, b: typeof old) => a.filter((s) => !b.some((o) => o.x === s.x && o.y === s.y && o.r === s.r));
-        for (const s of [...apart(now.spots, old), ...apart(old, now.spots)]) tell(now.pos[0] + s.x - s.r, now.pos[1] + s.y - s.r, now.pos[0] + s.x + s.r, now.pos[1] + s.y + s.r, Infinity);
+        const old = was?.spots ?? [], name = (s: (typeof old)[number]) => `${s.x}/${s.y}/${s.r}`, apart = (a: typeof old, b: typeof old) => { const has = new Set(b.map(name)); return a.filter((s) => !has.has(name(s))); };
+        const fresh = [...apart(now.spots, old), ...apart(old, now.spots)];
+        if (fresh.length > 400) { // a stedding: one word for all of it
+          const ends = (v: (s: (typeof old)[number]) => number) => fresh.reduce((m, s) => Math.max(m, v(s)), -Infinity);
+          tell(now.pos[0] - ends((s) => s.r - s.x), now.pos[1] - ends((s) => s.r - s.y), now.pos[0] + ends((s) => s.x + s.r), now.pos[1] + ends((s) => s.y + s.r), Infinity);
+        } else for (const s of fresh) tell(now.pos[0] + s.x - s.r, now.pos[1] + s.y - s.r, now.pos[0] + s.x + s.r, now.pos[1] + s.y + s.r, Infinity);
         return;
       }
       for (const f of was ? [was, now] : [now]) { const r = f.fields * Math.max(1, (reach(TOP) / 6) ** 0.6); tell(f.pos[0] - r, f.pos[1] - r, f.pos[0] + r, f.pos[1] + r, Infinity); }

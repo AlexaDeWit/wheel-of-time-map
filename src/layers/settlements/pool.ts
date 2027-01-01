@@ -35,9 +35,9 @@ const sides = Array.from({ length: 6 }, () => new Vector4()), uSides = uniformAr
 const KINDS = { low: 224, mid: 384, high: 512 } as const, MOST_KINDS = 512;
 /** For each kind, how far its plain form differs from it along each side, as a share of that side. Then what stands in
  *  for it: 0 nothing ever does, 1 the next kind, 2 nothing at all, 3 the next three, which are a tree from farther and farther off. */
-const forms = Array.from({ length: MOST_KINDS }, () => new Vector4()), uForms = uniformArray(forms, 'vec4').setGroup(renderGroup);
+export const forms = Array.from({ length: MOST_KINDS }, () => new Vector4()), uForms = uniformArray(forms, 'vec4').setGroup(renderGroup);
 /** How many times further off than it is long something must be to change unseen. */
-const uFine = uniform(1000).setGroup(renderGroup);
+export const uFine = uniform(1000).setGroup(renderGroup);
 /** How near a tree has its leaves, its boughs, and more than an outline, in its own heights and as shares of `uSeen`. So
  *  a busy view takes detail from trees as from houses. */
 export const TREES = [0.014, 0.046, 0.092] as const, uTrees = uniform(new Vector3()).setGroup(renderGroup);
@@ -173,8 +173,9 @@ export function stockedNow(...of: Parameters<typeof stocked>): Stock { for (cons
 
 /** How much of a stock to draw, by use. */
 export interface Show { houses: number; quarters?: number; wards?: number; walls: number; fields: number; ground: number }
-/** Blocks on the card at once: all of a great city, and everything near the camera in full. */
-const BLOCKS = { low: 8_500, mid: 10_000, high: 12_000 } as const;
+/** Blocks on the card at once: all of a great city, and everything near the camera in full, with some to spare for a
+ *  turn of the head. A street in Tar Valon shows 8,500 on low and 15,000 on high, and a full turn in Caemlyn needs 18,500 and 23,000. Each takes 3 KB. */
+const BLOCKS = { low: 20_000, mid: 24_000, high: 30_000 } as const;
 /** The most of one kind in view at once. */
 const ROOM = { low: 18_000, mid: 26_000, high: 40_000 } as const;
 
@@ -262,8 +263,9 @@ export class Pool {
     if (!show) return;
     this.now++;
     this.stocks.add(s);
+    let full = false; // looking for room again for each block would take long
     for (const b of blocksOf(s, show)) {
-      if (s.slots[b] < 0) { s.slots[b] = this.room(s); s.stale[b] = 1; }
+      if (s.slots[b] < 0 && !full) { s.slots[b] = this.room(s); s.stale[b] = 1; full = s.slots[b] < 0; }
       if (s.slots[b] >= 0) { s.shown.push(b); s.used[b] = this.now; this.hold(s, b, 1); }
     }
   }

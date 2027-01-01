@@ -47,22 +47,22 @@ export const forge: Building = {
   ],
   build(b) {
     b.put('yard', YARD, 0, 0, 20, { size: [100, 0.1, 42], seen: 0 });
-    const f = b.from(-24, 0, 0), s = smithy(f);
+    const f = b.apart(-24, 0), s = smithy(f);
     signs(s.front, 15.4, 6.3, [['emblem-anvil', DARK, 0.7], ['emblem-shoe', 'metal', 0.9]]);
     s.left.put('iron-bars', DARK, -8, 0, 0.5, { shade: 1.2 }).put('cart-wheel', 'wood', 9.6, 0, 0.5);
     // Charcoal, kept dry.
     s.back.from(-4, 0, 0).put('rubble', DARK, 0, 0, 4, { size: [8, 2.4, 4.6], shade: 0.35, seen: 3 }); for (const x of [-9, 1]) s.back.put('post-braced', 'wood', x, 0, 7, { size: [4.7, 7, undefined], seen: 2 });
     s.back.put('lean-roof', THATCH, -4, 6.4, 0, { size: [12.6, undefined, undefined], seen: 0 });
-    b.put('trough', 'stone', -24, 0, 19.6).put('hitchrail', 'wood', -36, 0, 24).put('cart', 'wood', -2, 0, 27, { turn: 0.35 });
+    f.put('trough', 'stone', 0, 0, 19.6); b.apart(-36, 24).put('hitchrail', 'wood', 0, 0, 0); b.apart(-2, 27).put('cart', 'wood', 0, 0, 0, { turn: 0.35 });
 
-    const H: Frame = { w: 36, deep: 24, h: 17.4, rise: 19.5, floors: 2 }, at = b.from(27, 0, -4), h = raise(at, H);
+    const H: Frame = { w: 36, deep: 24, h: 17.4, rise: 19.5, floors: 2 }, at = b.apart(27, -4), h = raise(at, H);
     for (const y of [2.9, 11]) { lights(h.front, y < 9 ? [-12, 12] : [-12, 0, 12], y); lights(h.back, y < 9 ? [-12, 1] : [-12, 0, 12], y); for (const k of ['left', 'right'] as const) lights(h[k], [0], y, 4.8, 5.6); }
     doorway(h.front, 0); doorway(h.back, 12); lamp(h.front, -3.6);
     for (const k of ['left', 'right'] as const) h[k].put('window-small', 'wood', 0, 22.5, 0.1);
     chimney(at, H, -11, 0, 5); chimney(at, H, 12.6, 2, 4.4, 4);
     h.front.put('bench', 'wood', 8.4, 0, 1.5, { size: [5, undefined, undefined] }); h.back.put('firewood', 'wood', -7, 0, 0.5, { size: [8, 4.6, undefined] }).put('barrel', 'wood', 16, 0, 1.8);
-    for (const [x, z, turn, long] of [[27, -41, 0, 50], [1.6, -29, Math.PI / 2, 24], [52, -22, Math.PI / 2, 38]]) b.from(x, 0, z, turn).bays('fence', 'wood', long, 0); // the kitchen garden
-    for (let i = 0; i < 4; i++) b.put('strip', i % 2 ? 'leaf' : 'leaf|4', 16 + i * 8, 0.02, -31, { size: [5, 0.5, 15], seen: 0, shade: 0.9 + 0.1 * (i % 2) });
+    for (const [x, z, turn, long] of [[27, -41, 0, 50], [1.6, -29, Math.PI / 2, 24], [52, -22, Math.PI / 2, 38]]) b.apart(x, z, turn).bays('fence', 'wood', long, 0); // the kitchen garden
+    for (let i = 0; i < 4; i++) b.apart(16 + i * 8, -31).put('strip', i % 2 ? 'leaf' : 'leaf|4', 0, 0.02, 0, { size: [5, 0.5, 15], seen: 0, shade: 0.9 + 0.1 * (i % 2) });
   },
 };
 
@@ -96,7 +96,7 @@ export const mill: Building = {
     chimney(b, M, -20, 3.4, 4.5);
     for (const [x, z, t] of [[17.5, 21.4, 0], [34.5, 10, 1.4]]) b.put('sacks', 'sail', x, 0, z, { turn: t, shade: 0.92 });
     s.front.put('millstone', 'stone', -15.5, 0, 0.5, { shade: 1.05 }).put('millstone', 'stone', -4, 0, 0.5, { size: [3.7, 3.7, undefined], shade: 0.9 }).put('barrel', 'wood', -26.5, 0, 2);
-    b.put('cart', 'wood', 40, 0, 27, { turn: 2.7 }).put('hitchrail', 'wood', -2, 0, 38);
+    b.apart(40, 27).put('cart', 'wood', 0, 0, 0, { turn: 2.7 }); b.apart(-2, 38).put('hitchrail', 'wood', 0, 0, 0);
   },
 };
 

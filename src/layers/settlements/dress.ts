@@ -5,33 +5,73 @@ import type { Place } from '../../contracts';
 import { allKits, kitOf } from '../../kits/found';
 import type { CultureKit, House, Placed, Plot, Quarter } from '../../kits/format';
 import { plotFor, raiseBuilding, raiseHouse } from '../../kits/plots';
-import { cultureOf, type Culture, type Mat } from './kits';
+import { cultureOf, own, SLATE, type Culture, type Mat } from './kits';
 import type { Rng } from './random';
 
-export interface Dress { kit: string; quarter: Quarter }
-/** The kit that builds for a people. Those without one keep the towns' plain houses. */
-const KIT: Partial<Record<Culture, string>> = { 'two-rivers': 'two-rivers' };
+export interface Dress {
+  kit: string; quarter: Quarter;
+  /** Only these recipes, and only these materials where a recipe has them. */
+  houses?: readonly string[]; bodies?: readonly Mat[]; roofs?: readonly Mat[];
+}
+/** The kit that builds for a people. Those without one keep the towns' plain houses. `town` is the quarter that their
+ *  lesser towns look like: the kits' `outer` houses are often those of one city's suburb. */
+const KIT: Partial<Record<Culture, { kit: string; town?: Quarter }>> = {
+  'two-rivers': { kit: 'two-rivers' }, andoran: { kit: 'andor' }, shienaran: { kit: 'shienar' }, arafellin: { kit: 'arafellin' }, kandori: { kit: 'kandori', town: 'city' }, saldaean: { kit: 'saldaean' },
+  cairhienin: { kit: 'cairhien', town: 'city' }, 'tar-valon': { kit: 'tar-valon' }, domani: { kit: 'domani', town: 'city' }, taraboner: { kit: 'taraboner' }, amadician: { kit: 'amadician' }, ghealdanin: { kit: 'ghealdanin', town: 'city' },
+  altaran: { kit: 'altaran-inland', town: 'city' }, murandian: { kit: 'murandian' }, illianer: { kit: 'illianer' }, tairen: { kit: 'tear' }, mayener: { kit: 'mayener', town: 'city' }, 'toman-head': { kit: 'toman-head' },
+};
+/** Places that the books describe otherwise than their people's habit, by the houses that come nearest. null: none do yet. */
+const PLACE: Record<string, Partial<Dress> | null> = {
+  'far-madding': { kit: 'far-madding' },
+  // Log and timber houses, which Andor's kit doesn't have.
+  baerlon: null, 'four-kings': null,
+  // Tall brick and stone houses.
+  whitebridge: { quarter: 'city', houses: ['caemlyn-house'] },
+  'taren-ferry': { houses: ['timbered', 'boarded'] },
+  alindaer: { houses: ['alindaer-house'] }, darein: { houses: ['darein-house'] }, dorlan: { houses: ['dorlan-cottage'] },
+  amador: { quarter: 'inner' }, abila: { quarter: 'city' },
+  // White plaster, as on Altara's coast.
+  'ebou-dar': { kit: 'altaran' }, 'so-tehar': { kit: 'altaran' }, maderin: { houses: ['maderin-house'] }, jurador: { houses: ['jurador-house'] },
+  malden: { houses: ['malden-house'], bodies: undefined }, 'so-habor': { kit: 'ghealdanin', houses: ['jarra-house', 'samara-house'], roofs: [SLATE] },
+  alkindar: { houses: ['jurador-house'] }, coramen: { houses: ['jurador-house'] },
+  'tar-valon': { houses: ['harbor-house', 'avenue-house', 'avenue-row'] },
+  // Gray stone under tiles of many colours.
+  remen: { kit: 'murandian', houses: ['lugard-house', 'lugard-shop'] },
+  // One storey: timber in the one, brick and stone in the other.
+  jurene: { kit: 'two-rivers', houses: ['boarded'] }, maerone: { kit: 'andor', houses: ['low-caemlyn-house'] },
+  serana: { quarter: 'village' },
+};
 
 /** `place` is a town or a stretch of open country. */
-export function dressOf(place: Pick<Place, 'culture' | 'region' | 'type'>): Dress | undefined {
-  const kit = KIT[cultureOf(place)];
-  return kit ? { kit, quarter: place.type === 'city' ? 'city' : place.type === 'town' || place.type === 'fortress' ? 'outer' : 'village' } : undefined;
+export function dressOf(place: Pick<Place, 'culture' | 'region' | 'type' | 'id'>): Dress | undefined {
+  const mine = PLACE[place.id], kit = place.region === 'almoth-plain' ? { kit: 'almoth-plain' } : KIT[cultureOf(place)], look = own[place.id]?.kit;
+  if (mine === null || !(mine?.kit ?? kit)) return undefined;
+  const quarter: Quarter = place.type === 'city' ? 'city' : place.type === 'town' || place.type === 'fortress' ? kit?.town ?? 'outer' : 'village';
+  return { kit: kit?.kit ?? '', quarter, bodies: look?.body, roofs: look?.roof, ...mine };
 }
 
+/** Another quarter of the same town, with houses of its own. */
+export const within = ({ kit }: Dress, quarter: Quarter): Dress => ({ kit, quarter });
+
 /** What is asked of a house. */
-interface Want { storeys: number; /** Wall to wall with others. */ row?: boolean; w?: number; deep?: number; body?: Mat; roof?: Mat; kind?: string }
+interface Want { storeys: number; /** Wall to wall with others. */ row?: boolean; /** Width, of one house or, with `many`, of some side by side. */ w?: number; many?: boolean; deep?: number; body?: Mat; roof?: Mat; kind?: string }
 export const kindOf = (h: House) => h.shape ?? 'gable';
 /** Houses whose roof slopes on all sides stand by themselves. */
 export const isAlone = (h: House) => kindOf(h) === 'hip' || kindOf(h) === 'cone';
 const over = (v: number, [lo, hi]: readonly [number, number]) => Math.max(0, lo / v - 1, v / hi - 1);
 
+const some = (has: readonly Mat[], only?: readonly Mat[]) => !only || has.some((m) => only.includes(m));
+/** What a recipe has of the materials a place keeps to, or all it has if that is nothing. */
+export const keep = (has: readonly Mat[], only?: readonly Mat[]): readonly Mat[] => (only && some(has, only) ? has.filter((m) => only.includes(m)) : has);
 /** A house that fits, by how common each is. */
-export function choose(rng: Rng, { kit, quarter }: Dress, want: Want): House {
-  const all = kitOf(kit)!.houses, there = all.filter((h) => !h.quarter || h.quarter.includes(quarter)), fits = (h: House) => (want.row ? !isAlone(h) : true)
+export function choose(rng: Rng, { kit, quarter, houses, bodies, roofs }: Dress, want: Want): House {
+  const all = kitOf(kit)!.houses, here = all.filter((h) => (houses ? houses.includes(h.id) : !h.quarter || h.quarter.includes(quarter))), mine = here.filter((h) => some(h.bodies, bodies) && some(h.roofs, roofs)), there = mine.length ? mine : here, fits = (h: House) => (want.row ? !isAlone(h) : true)
     && (!want.body || h.bodies.includes(want.body)) && (!want.roof || h.roofs.includes(want.roof) || kindOf(h) === 'flat') && (!want.kind || kindOf(h) === want.kind);
   const list = there.filter(fits), from = list.length ? list : there.length ? there : all;
-  // As many storeys as were asked for, or as near to that as there are. The same for its size.
-  const off = (h: House) => (over(want.storeys, h.storeys) > 0 ? Math.min(...h.storeys.map((s) => Math.abs(s - want.storeys))) : 0) + (want.w && over(want.w, h.w) > 0.12 ? 1 : 0) + (want.deep && over(want.deep, h.deep) > 0.12 ? 1 : 0);
+  // As many storeys as were asked for, or as near to that as there are. The same for its width. It must
+  // not be too deep, and a shallower one leaves room for a yard.
+  const wide = (h: House, w: number) => (want.many ? Math.ceil(w / h.w[1] / 1.12) * h.w[0] * 0.9 > w && over(w, h.w) > 0.12 : over(w, h.w) > 0.12);
+  const off = (h: House) => (over(want.storeys, h.storeys) > 0 ? Math.min(...h.storeys.map((s) => Math.abs(s - want.storeys))) : 0) + (want.w && wide(h, want.w) ? 1 : 0) + (want.deep && h.deep[0] / want.deep > 1.12 ? 1 : 0);
   const least = Math.min(...from.map(off)), best = from.filter((h) => off(h) === least);
   let t = rng() * best.reduce((n, h) => n + h.weight, 0);
   return best.find((h) => (t -= h.weight) < 0) ?? best[0];
