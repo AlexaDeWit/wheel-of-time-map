@@ -11,6 +11,7 @@
 | `npm run bake` | Builds the real world from `world/` into `public/world`, in about 5 minutes on 4 cores. Needs `pip install -r tools/requirements.txt`. See `WORLD.md` |
 | `npm run flight` | Flies a route over `dist/` on a phone and a desktop screen. Screenshots go to `out/flight`. Run `npm run build` first |
 | `npm run smoothness` | Flies fixed routes and reports hitches. See [SMOOTHNESS.md](SMOOTHNESS.md) |
+| `npm run popping` | Flies forward over `dist/` and finds whatever jumps from one frame to the next. See [SMOOTHNESS.md](SMOOTHNESS.md) |
 | `npm run steady` | Turns on the spot and fails if the ground changes. See [SMOOTHNESS.md](SMOOTHNESS.md) |
 | `npm run check` | All of it, as CI does. Tool tests need `pip install -r tools/requirements.txt` |
 
@@ -28,6 +29,18 @@ The loader uses `public/world/world.json`, one file holding `World` with its `me
 4. The style updates, then each layer in the order in `src/core/layers.ts`.
 
 Layers start at the same time, so `ctx.terrain.elevFt()` can return 0 or a coarse height at first. Re-seat things on `onRefine`. A layer's `update` runs only after its `init` resolves, so a layer that streams should resolve early. A layer that throws is reported and dropped, and the rest of the map carries on.
+
+## Smooth motion
+
+One rule for every layer: **whatever changes in view changes gradually, and no frame carries a big piece of work.**
+
+- Detail follows size on screen, never a fixed distance or a count. Each piece grows, sinks or fades by its own size, over a range at least twice as wide as where it starts. Nothing flips at a threshold, and nothing flips back by hovering at one.
+- Something that arrives late, because it was loading or being built, comes in over about a third of a second. What it replaces stays on screen until it is complete.
+- Get things ready before they are needed: further out than they are drawn, and in the direction of flight.
+- Work that takes over a millisecond here (four on a phone) is cut into pieces. Write it as a generator that yields every half millisecond or so. Work for this very view runs in `update()` with a small limit of its own, as in `water/ribbons.ts`. Everything else goes to `wake()` in `src/core/motion.ts`, which runs it between frames and shares the time out among the layers, as in `layers/landmarks`. Work on plain numbers that takes longer than about 50 ms in all belongs in a worker, as in `layers/terrain`.
+- Don't start over when the camera moves on: finish the piece in hand, then do the next.
+- Prepare shaders with `warm()` before something is shown.
+- `f.dt` is evened out (`Clock`), so move things by it and not by your own clock.
 
 ## Placing things
 
@@ -136,6 +149,8 @@ A folder in `src/styles`. `npm test` checks it is complete. `DEFAULT_STYLE` is i
 ## Landmarks
 
 A folder in `src/landmarks`, with the same name as `landmark` on its place. A place may name one that isn't modelled yet.
+
+Write `build` as a generator (`*build`) and `yield` in its loops, every half millisecond or so, with `yield* kit.build(style)` and `yield* patch(...)`. The layer builds it between frames, and the next finer model before the camera gets there. Tests use `buildNow()` and `seatNow()`.
 
 ## Towns and trees
 

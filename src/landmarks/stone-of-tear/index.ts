@@ -9,7 +9,7 @@ const HALF = 2_900; // of the fortress itself; the river lies towards -x
 
 const stoneOfTear: PlacedLandmark = {
   id: 'stone-of-tear', placeId: 'stone-of-tear', sizeFt: 8_600, levelOverFt: 4_000, river: 'face',
-  build(level, style, rich = false) {
+  *build(level, style, rich = false) {
     const kit = new Kit(), rnd = random(77), sides = [rich ? 16 : 10, 8, 6][level];
     // Cliffs stepping up to the middle. Each mass leans back and overlaps its neighbours, so no joint shows.
     kit.add('stone', block(1.96 * HALF, 630, 1.96 * HALF, 0.965), at(0, -300, 0));
@@ -18,6 +18,7 @@ const stoneOfTear: PlacedLandmark = {
     kit.add('stone', block(2_000, 750, 2_000, 0.66), at(-240, 0, 0, 0.12));
     if (level < 2) {
       for (let i = 0; i < [rich ? 520 : 260, 70][level]; i++) {
+        if (i % 16 === 15) yield;
         const a = rnd() * 2 * Math.PI, d = Math.sqrt(rnd()), sq = Math.max(Math.abs(Math.cos(a)), Math.abs(Math.sin(a)));
         const r = d * mix(0.93, 1.03, rnd()) * HALF / sq, w = mix(180, 560, rnd() * rnd()) * (level ? 1.5 : 1);
         kit.add('stone', block(w, mix(850, 335, d ** 0.85) * mix(0.72, 1.03, rnd()), w * mix(0.6, 1.4, rnd()), mix(0.35, 0.75, rnd())),
@@ -48,7 +49,7 @@ const stoneOfTear: PlacedLandmark = {
       kit.add('wood', block(620, 12, 46), at(-HALF - 850, 2, z));
       for (const s of [-1, 1]) for (let p = 0; p < (rich ? 5 : 2); p++) kit.add('wood', block(9, 70, 9), at(-HALF - 1_130 + p * (rich ? 130 : 480), -50, z + s * 20));
     }
-    return kit.build(style);
+    return yield* kit.build(style);
   },
 };
 export default stoneOfTear;

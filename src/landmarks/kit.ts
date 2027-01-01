@@ -1,7 +1,7 @@
 // Shared tools for the landmark models. Units are feet, y up, north is -z.
 import {
   BoxGeometry, BufferAttribute, BufferGeometry, Color, CylinderGeometry, Group, InstancedBufferAttribute, InstancedBufferGeometry,
-  LatheGeometry, Matrix4, Mesh, Object3D, PlaneGeometry, Quaternion, Sphere, Vector2, Vector3, type Node, type NodeMaterial,
+  LatheGeometry, Matrix3, Matrix4, Mesh, Object3D, PlaneGeometry, Quaternion, Sphere, Vector2, Vector3, type Node, type NodeMaterial,
 } from 'three/webgpu';
 import {
   Discard, If, attribute, cameraProjectionMatrix, cameraViewMatrix, clamp, cos, dot, float, floor, int, length, modelWorldMatrix, normalize, positionGeometry, select, sin, sqrt, varying, vec2, vec3, vec4,
@@ -12,7 +12,7 @@ import { columnOf, inMesh, Instances, modelAt, perFace, sceneUniforms, sight, st
 /** What the landmarks layer understands beyond the shared contract. All of it is optional. */
 export interface PlacedLandmark extends Landmark {
   /** `rich` is false on phones: keep the whole model within 30,000 triangles then. */
-  build(level: 0 | 1 | 2, style: StylePack, rich?: boolean): Object3D;
+  build(level: 0 | 1 | 2, style: StylePack, rich?: boolean): Object3D | Steps<Object3D>;
   /** The model stands level, on the highest ground within this many feet of its centre. */
   levelOverFt?: number;
   /** span: moves to the nearest river, x running across it. face: turns so that -x looks at the river. */
@@ -23,12 +23,28 @@ export interface PlacedLandmark extends Landmark {
   isGround?: boolean;
 }
 
+/** Work that stops for breath every half millisecond or so, and gives its result at the end. */
+export type Steps<T> = Generator<void, T>;
+/** Does all of it at once. */
+export function finish<T>(work: Steps<T>): T {
+  for (;;) { const step = work.next(); if (step.done) return step.value; }
+}
+/** Builds a whole model at once. For tests: the map builds models a little at a time. */
+export const buildNow = (l: Landmark, level: 0 | 1 | 2, style: StylePack, rich?: boolean): Object3D => {
+  const made = (l as PlacedLandmark).build(level, style, rich);
+  return 'next' in made ? finish(made) : made;
+};
+
 /** Ground round a landmark. x and z are feet from its centre, in the model's own axes. */
 export interface Ground { at(x: number, z: number): number; levelFt: number }
-type Reseat = (ground: Ground) => void;
-/** Objects that follow the terrain. The layer calls these; `rideFt` is height over the model's base. */
+/** Works out how an object stands on the ground, and returns the function that puts it there. The layer calls those of
+ *  a whole model together, so that its parts never stand apart. */
+type Reseat = (ground: Ground) => Steps<() => void>;
+/** Objects that follow the terrain. `rideFt` is height over the model's base. */
 export interface GroundData { reseat?: Reseat; rideFt?: number; exaggerated?: boolean }
 export const groundData = (o: Object3D) => o.userData as GroundData;
+/** Seats one object at once. For tests. */
+export const seatNow = (o: Object3D, ground: Ground) => { const { reseat } = groundData(o); if (reseat) finish(reseat(ground))(); };
 
 // ---------- Numbers ----------
 export const mix = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -101,15 +117,12 @@ export function bar(points: Vector3[], width: number, height: number): BufferGeo
 
 /** Collects shapes and hands back one mesh for each role, plus one for each instanced shape. */
 export class Kit {
-  private readonly parts = new Map<Role, { pos: number[]; nor: number[] }>();
+  private readonly parts = new Map<Role, { shape: BufferGeometry; m: Matrix4 }[]>();
   private readonly crowds: { role: Role; shape: BufferGeometry; list: Matrix4[] }[] = [];
 
   add(role: Role, shape: BufferGeometry, m = new Matrix4()): this {
-    let part = this.parts.get(role);
-    if (!part) this.parts.set(role, (part = { pos: [], nor: [] }));
-    const g = (shape.index ? shape.toNonIndexed() : shape.clone()).applyMatrix4(m);
-    for (const v of g.attributes.position.array) part.pos.push(v);
-    for (const v of g.attributes.normal.array) part.nor.push(v);
+    const part = this.parts.get(role);
+    if (part) part.push({ shape, m }); else this.parts.set(role, [{ shape, m }]);
     return this;
   }
   /** The same shape many times over. Styles may vary colour from one to the next. */
@@ -117,22 +130,42 @@ export class Kit {
     if (list.length) this.crowds.push({ role, shape, list });
     return this;
   }
-  build(style: StylePack): Group {
+  *build(style: StylePack): Steps<Group> {
     const out = new Group();
-    for (const [role, { pos, nor }] of this.parts) {
-      const g = new BufferGeometry()
-        .setAttribute('position', new BufferAttribute(new Float32Array(pos), 3))
-        .setAttribute('normal', new BufferAttribute(new Float32Array(nor), 3));
-      out.add(new Mesh(g, style.material(role)));
+    for (const [role, list] of this.parts) {
+      const mesh = new Mesh(yield* merged(list), style.material(role));
+      out.add(mesh);
+      yield;
     }
     for (const { role, shape, list } of this.crowds) {
       const g = shape.clone().deleteAttribute('uv'), mesh = new Instances(g, style.material(role, { place: inMesh }), list.length);
-      list.forEach((m, i) => mesh.setMatrixAt(i, m));
+      for (const [i, m] of list.entries()) { mesh.setMatrixAt(i, m); if (i % 500 === 499) yield; }
       mesh.show(list.length);
       out.add(mesh.bound());
+      yield;
     }
     return out;
   }
+}
+/** One shape out of many, without indices. */
+function* merged(list: { shape: BufferGeometry; m: Matrix4 }[]): Steps<BufferGeometry> {
+  const corners = (g: BufferGeometry) => (g.index ?? g.attributes.position).count, n = list.reduce((sum, { shape }) => sum + corners(shape), 0);
+  const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), turn = new Matrix3(), v = new Vector3();
+  let k = 0, rest = 0;
+  for (const { shape, m } of list) {
+    const { index, attributes: { position, normal } } = shape, count = corners(shape);
+    turn.getNormalMatrix(m);
+    for (let i = 0; i < count; i++, k += 3) {
+      const j = index ? index.getX(i) : i;
+      v.fromBufferAttribute(position, j).applyMatrix4(m).toArray(pos, k);
+      v.fromBufferAttribute(normal, j).applyNormalMatrix(turn).toArray(nor, k);
+    }
+    if ((rest += count) > 2_000) { rest = 0; yield; }
+  }
+  const g = new BufferGeometry().setAttribute('position', new BufferAttribute(pos, 3)).setAttribute('normal', new BufferAttribute(nor, 3));
+  yield;
+  g.computeBoundingSphere(); // or it would be worked out in the frame that first draws it
+  return g;
 }
 
 // ---------- Raised ground ----------
@@ -154,11 +187,11 @@ export interface PatchSpec {
 const isWater = (b: Biome) => b <= Biome.Lake;
 
 /** A piece of land laid over the terrain and coloured by the style's own terrain and water. */
-export function patch(style: StylePack, spec: PatchSpec): Mesh {
+export function* patch(style: StylePack, spec: PatchSpec): Steps<Mesh> {
   const { rings, segments } = spec, row = segments + 1, n = (rings + 1) * row;
   const pos = new Float32Array(n * 3), grad = new Float32Array(n * 2), base = new Float32Array(n * 3), info = new Float32Array(n * 4);
   const index: number[] = [];
-  for (let r = 0; r <= rings; r++) for (let s = 0; s < row; s++) {
+  for (let r = 0; r <= rings; r++, yield) for (let s = 0; s < row; s++) {
     const i = r * row + s, [x, z] = spec.point(r, s / segments);
     pos[i * 3] = x;
     pos[i * 3 + 2] = z;
@@ -169,25 +202,37 @@ export function patch(style: StylePack, spec: PatchSpec): Mesh {
     .setAttribute('aBase', new BufferAttribute(base, 3)).setAttribute('aInfo', new BufferAttribute(info, 4));
   const mesh = new Mesh(g, landMaterial(style, spec)), colours = Object.values(style.biomeColor).map((c) => new Color(c)), c = new Color();
   groundData(mesh).exaggerated = true;
-  groundData(mesh).reseat = (ground) => {
-    for (let i = 0; i < n; i++) pos[i * 3 + 1] = spec.height(pos[i * 3], pos[i * 3 + 2], ground, Math.floor(i / row)) - ground.levelFt;
-    g.computeVertexNormals();
-    const nor = g.attributes.normal;
-    for (let r = 0; r <= rings; r++) { // the first and last spoke are the same place
-      const a = r * row, b = a + segments, x = nor.getX(a) + nor.getX(b), y = nor.getY(a) + nor.getY(b), z = nor.getZ(a) + nor.getZ(b);
-      nor.setXYZ(a, x, y, z);
-      nor.setXYZ(b, x, y, z);
+  groundData(mesh).reseat = function* (ground) {
+    // Into arrays of its own: the old ground stays on screen until all of the new is ready.
+    const high = new Float32Array(n), lean = new Float32Array(n * 2), dye = new Float32Array(n * 3), more = new Float32Array(n * 4), nor = new Float32Array(n * 3);
+    for (let r = 0; r <= rings; r++, yield) for (let s = 0; s < row; s++) {
+      const i = r * row + s;
+      high[i] = spec.height(pos[i * 3], pos[i * 3 + 2], ground, r) - ground.levelFt;
     }
-    for (let i = 0; i < n; i++) {
-      const ny = Math.max(0.02, nor.getY(i)), gx = -nor.getX(i) / ny, gz = -nor.getZ(i) / ny, h = pos[i * 3 + 1] + ground.levelFt;
-      const k = spec.cover(pos[i * 3], pos[i * 3 + 2], h, Math.hypot(gx, gz), Math.floor(i / row)), t = k.b === undefined ? 0 : k.mix ?? 0;
-      grad.set([gx, gz], i * 2);
-      const l = k.layer ?? 0, at = Math.floor(l), a = k.a ?? spec.layers![at], b = k.b ?? spec.layers?.[at + 1] ?? a;
-      c.copy(colours[a]).lerp(colours[b], spec.layers ? l - at : t).toArray(base, i * 3);
-      info.set([spec.layers ? l : t > 0.5 ? b : a, k.trees ?? 0, isWater(a) ? 1 : 0, h], i * 4);
+    for (let t = 0; t < index.length; t += 3) {
+      const a = index[t], b = index[t + 1], c = index[t + 2], bx = pos[b * 3], by = high[b], bz = pos[b * 3 + 2];
+      const ux = pos[c * 3] - bx, uy = high[c] - by, uz = pos[c * 3 + 2] - bz, vx = pos[a * 3] - bx, vy = high[a] - by, vz = pos[a * 3 + 2] - bz;
+      const x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx;
+      for (let k = 0; k < 3; k++) { const o = index[t + k] * 3; nor[o] += x; nor[o + 1] += y; nor[o + 2] += z; }
+      if (t % 6_000 === 5_997) yield;
     }
-    for (const a of Object.values(g.attributes)) (a as BufferAttribute).needsUpdate = true;
-    g.computeBoundingSphere();
+    for (let r = 0; r <= rings; r++, yield) {
+      for (let k = 0, a = r * row * 3, b = a + segments * 3; k < 3; k++) nor[a + k] = nor[b + k] = nor[a + k] + nor[b + k]; // the first and last spoke are the same place
+      for (let i = r * row; i < (r + 1) * row; i++) {
+        const nx = nor[i * 3], nz = nor[i * 3 + 2], ny = Math.max(0.02 * Math.hypot(nx, nor[i * 3 + 1], nz), nor[i * 3 + 1], 1e-9), gx = -nx / ny, gz = -nz / ny, h = high[i] + ground.levelFt;
+        const k = spec.cover(pos[i * 3], pos[i * 3 + 2], h, Math.hypot(gx, gz), r), t = k.b === undefined ? 0 : k.mix ?? 0;
+        lean[i * 2] = gx; lean[i * 2 + 1] = gz;
+        const l = k.layer ?? 0, at = Math.floor(l), a = k.a ?? spec.layers![at], b = k.b ?? spec.layers?.[at + 1] ?? a;
+        c.copy(colours[a]).lerp(colours[b], spec.layers ? l - at : t).toArray(dye, i * 3);
+        more[i * 4] = spec.layers ? l : t > 0.5 ? b : a; more[i * 4 + 1] = k.trees ?? 0; more[i * 4 + 2] = isWater(a) ? 1 : 0; more[i * 4 + 3] = h;
+      }
+    }
+    return () => {
+      for (let i = 0; i < n; i++) pos[i * 3 + 1] = high[i];
+      grad.set(lean); base.set(dye); info.set(more);
+      for (const a of Object.values(g.attributes)) (a as BufferAttribute).needsUpdate = true;
+      g.computeBoundingSphere();
+    };
   };
   return mesh;
 }
@@ -254,7 +299,7 @@ export function bank(style: StylePack, billows: Billow[], speed: number): Mesh {
   g.boundingSphere = new Sphere(new Vector3(), Math.max(...billows.map(({ x, y, z, r, lift }) => Math.hypot(x, y, z) + r * (1.1 + Math.abs(lift) * 1.1))));
   const data = groundData(mesh);
   data.exaggerated = true;
-  data.reseat = (ground) => { data.rideFt = -ground.levelFt; };
+  data.reseat = function* (ground) { return () => { data.rideFt = -ground.levelFt; }; };
   return mesh;
 }
 
@@ -271,7 +316,7 @@ export function billowRing(count: number, r: number, y: number, size: number, se
 /** Puts an object on the raised ground at a point, `heightFt` above sea level. */
 export function riding<T extends Object3D>(object: T, heightFt: (ground: Ground) => number): T {
   const data = groundData(object);
-  data.reseat = (ground) => { data.rideFt = heightFt(ground) - ground.levelFt; };
+  data.reseat = function* (ground) { const ride = heightFt(ground) - ground.levelFt; return () => { data.rideFt = ride; }; };
   return object;
 }
 
