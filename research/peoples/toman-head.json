@@ -1,0 +1,23 @@
+{
+  "id": "toman-head",
+  "name": "The folk of Almoth Plain and Toman Head",
+  "regions": ["almoth-plain", "toman-head"],
+  "cultures": ["toman-head"],
+  "places": [],
+  "details": [
+    {"about": "homes", "what": "A village on Toman Head covers a hillside below a paved square. Its houses are of stone, flat-roofed and mostly one storey high.", "basis": "book", "src": [{"book": "TGH", "ch": 41}]},
+    {"about": "power", "what": "No crown rules here. Each town has its own mayor and council, and looks no further.", "basis": "book", "src": [{"book": "TGH", "ch": 5}]},
+    {"about": "dress", "what": "In Falme people wear finely embroidered cloaks, while farm folk come in coats of fleece.", "basis": "book", "src": [{"book": "TGH", "ch": 43}]},
+    {"about": "work", "what": "Falme lives by the sea. Its own craft are few and small, sharp in the bow and with slanted sails.", "basis": "book", "src": [{"book": "TGH", "ch": 29}]},
+    {"about": "neighbours", "what": "Tarabon and Arad Doman both claim the plain, and neither holds it.", "basis": "book", "src": [{"book": "TGH", "ch": 9}, {"book": "World"}]},
+    {"about": "neighbours", "what": "The Seanchan landed here first because nobody stood ready to stop them.", "basis": "inferred", "src": [{"book": "TGH", "ch": 5}, {"book": "TGH", "ch": 29}], "why": "The towns answer to no one, so there is no army to call."}
+  ],
+  "above": [
+    {"what": "Stone villages climbing low hills to a square at the top.", "basis": "book", "src": [{"book": "TGH", "ch": 41}], "drawn": []},
+    {"what": "Small boats with slanted sails off Falme.", "basis": "book", "src": [{"book": "TGH", "ch": 29}], "drawn": []},
+    {"what": "Sheep on the hills of Toman Head.", "basis": "inferred", "src": [{"book": "TGH", "ch": 43}], "why": "Farm folk wear fleece.", "drawn": []}
+  ],
+  "open": [
+    "What Almoth Plain villages are built of."
+  ]
+}

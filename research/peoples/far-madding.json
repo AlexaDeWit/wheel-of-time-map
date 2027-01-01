@@ -1,0 +1,20 @@
+{
+  "id": "far-madding",
+  "name": "The people of Far Madding",
+  "regions": [],
+  "cultures": [],
+  "places": ["far-madding"],
+  "details": [
+    {"about": "town", "what": "The city is an island in a lake, reached by bridges. Traders from outside deal at the Strangers’ Markets.", "basis": "book", "src": [{"book": "WH", "ch": 22}, {"book": "WH", "ch": 23}]},
+    {"about": "homes", "what": "Warehouses show the street no windows, and inns have slate roofs.", "basis": "book", "src": [{"book": "WH", "ch": 22}, {"book": "WH", "ch": 23}]},
+    {"about": "power", "what": "Women rule here. A First Counsel leads a council of women, and at home a husband answers to his wife.", "basis": "book", "src": [{"book": "WH", "ch": 22}, {"book": "WH", "ch": 23}, {"book": "Companion"}]},
+    {"about": "customs", "what": "A sword in the city is bound in wire and sealed, and a broken seal must be accounted for.", "basis": "book", "src": [{"book": "WH", "ch": 22}, {"book": "WH", "ch": 23}]},
+    {"about": "neighbours", "what": "An old device lets no one channel in the city or for some miles around it.", "basis": "book", "src": [{"book": "WH", "ch": 23}, {"book": "WH", "ch": 24}, {"book": "Companion"}]}
+  ],
+  "above": [
+    {"what": "Three bridges from the shore to a walled island, with a fort at the bridge and a stone village on the spit.", "basis": "book", "src": [{"book": "WH", "ch": 23}], "drawn": []}
+  ],
+  "open": [
+    "Dress, food, feasts and burial."
+  ]
+}

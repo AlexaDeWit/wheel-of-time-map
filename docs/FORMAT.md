@@ -6,6 +6,8 @@ Changed 31 Dec: the unit is the book mile of 6,000 feet, and leagues and statute
 
 For every research and build thread. Fields marked **required** must be there. Leave anything else out when you don't know it. Extra fields are fine. Never invent a value to fill a field: a missing value is useful, a made-up one is not.
 
+Peoples have their own, simpler records in `research/peoples/`: see `PEOPLES.md`.
+
 ## Coordinates
 
 - One flat plane for the whole world, in **book miles**. `x` grows east, `y` grows north. `pos` is `[x, y]`.
