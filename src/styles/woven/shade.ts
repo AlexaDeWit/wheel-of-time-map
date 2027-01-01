@@ -1,7 +1,7 @@
 // The weave. Colours are mixed as they look on screen and turned linear at the end by lin().
 import { Color, Vector3, type Node } from 'three/webgpu';
 import {
-  Break, Fn, If, Loop, abs, acos, asin, atan, clamp, cos, cross as cross3, dFdx, dFdy, dot, exp2, float, floor, fract, fwidth, int, length, log2, max, min, mix, mod, normalize, pow, property, renderGroup, select, sin, smoothstep, sqrt, step, uint, uintBitsToFloat,
+  Break, Fn, If, Loop, abs, acos, asin, atan, clamp, cos, dFdx, dFdy, dot, exp2, float, floor, fract, fwidth, int, length, log2, max, min, mix, mod, normalize, pow, property, renderGroup, select, sin, smoothstep, sqrt, step, uint, uintBitsToFloat,
   uniform, uniformArray, vec2, vec3, vec4,
 } from 'three/tsl';
 import { Biome, type Plume, type Shade, type Surface } from '../../contracts';
@@ -22,11 +22,12 @@ const light = dyes(biomes.map((d) => d[0])), dark = dyes(biomes.map((d) => d[1])
 const plum = thread.plum.map(one), puff = thread.smoke.map(one), sheets = skyDyes.map(one);
 const gold = one(thread.gold), linen = one(thread.linen), hazeDye = one(thread.haze), shade = one(thread.shade), foam = one(thread.foam), star = one(thread.star), ember = one(thread.ember);
 
+/** Without a globe to stand on, as in the gallery, the Wheel is a little over the horizon on the light's side. */
+const stood = (() => { const to = new Vector3(sun.dir[0], 0.4 * Math.hypot(sun.dir[0], sun.dir[2]), sun.dir[2]).normalize(), right = new Vector3(-to.z, 0, to.x).normalize(); return { to, right, up: right.clone().cross(to) }; })();
 export const uniforms = {
-  /** Towards the Wheel. The sky layer hangs it over Dragonmount. */
-  uWheelDir: uniform(new Vector3(-0.62, 0.34, 0.7).normalize()).setGroup(renderGroup),
-  /** How large it looks, where 1 is its size seen from the ground. */
-  uWheelSize: uniform(1).setGroup(renderGroup),
+  /** Towards the Wheel, and to the right and up from there. The stars and the Wheel's spokes go by these. */
+  uWheelDir: uniform(stood.to).setGroup(renderGroup),
+  uSkyRight: uniform(stood.right).setGroup(renderGroup), uSkyUp: uniform(stood.up).setGroup(renderGroup),
   uWvHazeMiles: uniform(160).setGroup(renderGroup),
   /** 0 near the ground, 1 above the whole world. */
   uWvHeight: uniform(0).setGroup(renderGroup),
@@ -262,34 +263,39 @@ function haze(color: V3, miles: F): V3 {
   return mix(color, lin(hazeDye.mul(lastThread)), mix(f, floor(f.mul(7).add(0.5)).div(7), 0.7)); // it thickens sheet by sheet
 }
 
-function sky(dir: V3): V3 {
-  const S = 0.0085; // radians across a thread
-  const el = asin(clamp(dir.y, -1, 1)).toVar(), az = atan(dir.x, dir.z.negate()), row = floor(el.div(S));
+const S = 0.0085, WHEEL = 1.35; // radians across a thread of the sky, and how large the Wheel is
+/** A thread of a cloth that closes round the sky, by angles round its pole and up from its middle: how bright, a random
+ *  number of its own, its middle and its place in the weave. */
+function skyCloth(az: F, el: F) {
   // Each row holds a whole number of threads, so the cloth closes on itself and doesn't pinch overhead.
-  const across = float(TAU).div(max(6, floor(cos(row.add(0.5).mul(S)).mul(Math.PI / S)).mul(2))).toVar();
-  const k = cloth(vec2(az.div(across), el.div(S))).toVar(), id = k.yz, r = id.add(0.5).mul(vec2(across, S)).toVar(), small = mod(id, 512).toVar();
-  const own = hash(small.add(3)).toVar(), bright = k.x.mul(own.mul(0.14).add(0.93)).toVar(), c = sheets[0].toVar();
-  const over = globe ? r.y.add(globe.uniforms.uDip) : r.y; // above the horizon, which sinks as one climbs away from a globe
+  const row = floor(el.div(S)), across = float(TAU).div(max(6, floor(cos(row.add(0.5).mul(S)).mul(Math.PI / S)).mul(2))).toVar();
+  const k = cloth(vec2(fract(az.div(TAU)).mul(TAU).div(across), el.div(S))).toVar(), id = k.yz, small = mod(id, 512).toVar(), own = hash(small.add(3)).toVar();
+  return { bright: k.x.mul(own.mul(0.14).add(0.93)).toVar(), own, at: id.add(0.5).mul(vec2(across, S)).toVar(), small };
+}
+/** The sky is two cloths. The glow lies round the edge of the world. The stars and the Wheel are woven into the other, which stands still
+ *  behind it while one flies round the world. */
+function sky(dir: V3): V3 {
+  const { uWheelDir: to, uSkyRight: right, uSkyUp: top } = uniforms, turned = globe ? globe.uniforms.uTurned : float(0);
+  const low = skyCloth(atan(dir.x, dir.z.negate()).sub(turned), asin(clamp(dir.y, -1, 1))), bright = low.bright.toVar(), c = sheets[0].toVar();
+  const over = globe ? low.at.y.add(globe.uniforms.uDip) : low.at.y; // above the horizon, which sinks as one climbs away from a globe
   If(over.lessThan(0), () => { c.assign(hazeDye); }).Else(() => {
-    // Hills of cloud, one sheet of cloth over the next. From high up they sink towards the horizon.
-    const drift = uTime.mul(0.004), height = uniforms.uWvHeight.mul(1.6).add(1);
-    const b = over.mul(height).add(sin(r.x.mul(9).add(drift)).mul(0.035)).add(sin(r.x.mul(23).sub(drift.mul(2))).mul(0.02)).add(sin(r.x.mul(5).add(2)).mul(0.012)).toVar(), edge = float(-1).toVar();
+    // Hills of cloud, one sheet of cloth over the next. From high up they sink towards the horizon. They go by where in the sky
+    // they are, so that they change little by little on the way round the world.
+    const az = low.at.x.add(turned), level = vec3(sin(az), 0, cos(az).negate()), by = vec3(dot(level, right), dot(level, top), dot(level, to)).toVar();
+    const drift = uTime.mul(0.004), height = uniforms.uWvHeight.mul(1.6).add(1), wave = (x: number, y: number, z: number, t: F | number) => sin(dot(by, vec3(x, y, z)).add(t));
+    const b = over.mul(height).add(wave(8, 5, 7, drift).mul(0.035)).add(wave(17, -14, 21, drift.mul(-2)).mul(0.02)).add(wave(-4, 6, 3, 2).mul(0.012)).toVar(), edge = float(-1).toVar();
     [0.035, 0.10, 0.21, 0.36, 0.62].forEach((from, i) => If(b.greaterThan(from), () => { c.assign(sheets[i + 1]); edge.assign(from); }));
     If(edge.greaterThan(0), () => { c.mulAssign(mix(0.72, 1, smoothstep(0, 0.035, b.sub(edge)))); }); // the shadow of the sheet in front
-    If(hash(small.add(11)).greaterThan(0.9975).and(b.greaterThan(0.38)), () => { c.assign(star.mul(sin(uTime.add(own.mul(40))).mul(0.2).add(0.8))); });
+    const x = dot(dir, right), y = dot(dir, top), z = dot(dir, to), far = skyCloth(atan(x, z), asin(clamp(y, -1, 1)));
+    If(b.greaterThan(0.62), () => { bright.assign(far.bright); });
+    If(hash(far.small.add(11)).greaterThan(0.9975).and(b.greaterThan(0.38)), () => { c.assign(star.mul(sin(uTime.add(far.own.mul(40))).mul(0.2).add(0.8))); bright.assign(far.bright); });
     // The Wheel: seven spokes, turning.
-    const to = uniforms.uWheelDir, flat = () => { const da0 = r.x.sub(atan(to.x, to.z.negate())), da = da0.sub(floor(da0.div(TAU).add(0.5)).mul(TAU));
-      return vec2(da.mul(cos(r.y)), r.y.sub(asin(clamp(to.y, -1, 1)))); };
-    /** The same by angles on the sphere, as it also hangs straight below, behind the globe. */
-    const round = () => {
-      const d = vec3(cos(r.y).mul(sin(r.x)), sin(r.y), cos(r.y).mul(cos(r.x)).negate()).toVar(), side = normalize(vec3(to.z.negate(), 0, to.x)).toVar(), up = cross3(side, to), at = vec2(dot(d, side), dot(d, up)).toVar();
-      return at.div(max(length(at), 1e-6)).mul(acos(clamp(dot(d, to), -1, 1))).div(uniforms.uWheelSize);
-    };
-    const v = (globe ? round() : flat()).toVar(), R = length(v).toVar();
+    const mid = vec3(cos(far.at.y).mul(sin(far.at.x)), sin(far.at.y), cos(far.at.y).mul(cos(far.at.x))).toVar(), v = mid.xy.div(max(length(mid.xy), 1e-6)).mul(acos(clamp(mid.z, -1, 1))).div(WHEEL).toVar(), R = length(v).toVar();
     If(R.lessThan(0.2), () => {
       const spoke = abs(fract(atan(v.y, v.x).add(uTime.mul(0.012)).mul(7 / TAU)).sub(0.5)).mul(TAU / 7).mul(R), hub = R.lessThan(0.026);
-      const made = abs(R.sub(0.135)).lessThan(0.0125).or(hub).or(R.lessThan(0.13).and(spoke.lessThan(0.0068))).or(abs(R.sub(0.17)).lessThan(0.0045));
+      const made = abs(R.sub(0.135)).lessThan(0.0125).or(hub).or(R.lessThan(0.13).and(spoke.lessThan(0.0068))).or(abs(R.sub(0.17)).lessThan(0.0045)).toVar();
       c.assign(select(made, gold.mul(select(R.lessThan(0.011), 0.6, 1)), c.mul(0.86)));
+      If(made, () => { bright.assign(far.bright); });
     });
   });
   return lin(c.mul(bright));

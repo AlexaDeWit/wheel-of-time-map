@@ -55,6 +55,29 @@ describe('moving over the globe', () => {
     expect(Math.abs(rig.pos[0])).toBeGreaterThan(LAP / 2 - 60);
     expect(rig.pos[1]).toBeLessThan(meta.yMax - 200);
   });
+  it('takes long trips the shortest way, without a jolt', async () => {
+    const idle = { ahead: 0, side: 0, turn: 0, climb: 0, nod: 0, fast: 1 };
+    // The last one goes right by the north pole.
+    for (const [a, b, land] of [[pos('caemlyn'), pos('tar-valon')], [pos('falme'), [-13000, -1500]], [pos('tear-city'), pos('seandar'), 90], [[0, 1700], [-10950, 1750]]] as [XY, XY, number?][]) {
+      const rig = new Rig(world, () => 0, () => false, g);
+      rig.place(a, 5, 40, -40);
+      void rig.flyTo(b, { altitudeMiles: 5, land });
+      const up = () => { const f = g.footing(rig.pos), h = (rig.heading * Math.PI) / 180; return [0, 1, 2].map((i) => f.east[i] * Math.sin(h) + f.north[i] * Math.cos(h)); };
+      let far = 0, sharpest = 0, was = rig.pos, ahead = up();
+      for (let i = 0; i < 900 && rig.travelling; i++) {
+        rig.step(1 / 60, idle);
+        const now = up();
+        far += miles(was, rig.pos);
+        sharpest = Math.max(sharpest, (Math.acos(Math.min(1, ahead[0] * now[0] + ahead[1] * now[1] + ahead[2] * now[2])) * 180) / Math.PI);
+        was = rig.pos; ahead = now;
+      }
+      expect(rig.travelling).toBe(false);
+      expect(miles(rig.pos, b)).toBeLessThan(1e-3);
+      expect(Math.abs(rig.heading - (land ?? 40))).toBeLessThan(1e-6);
+      expect(far / miles(a, b)).toBeLessThan(1.001);
+      expect(sharpest, `${a} to ${b}`).toBeLessThan(6);
+    }
+  });
   it('sends a step of a foot where it should go', () => {
     const p = pos('caemlyn'), step = 1 / 6000, q = g.move(p, step, 0).p, [east, north] = g.between(p, q);
     expect(east / step).toBeCloseTo(1, 3);

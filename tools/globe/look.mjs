@@ -11,6 +11,7 @@ const { values: o, positionals: [out, ...names] } = parseArgs({ allowPositionals
 const VIEWS = {
   orbit: [[-300, -900], 11500, 0, -89], aryth: [[-5500, -1200], 11500, 0, -89], seanchan: [[-14000, -2200], 11500, 0, -89], pole: [[0, 2150], 1500, 0, -45], south: [[0, -8300], 3000, 180, -60],
   westlands: [[-500, -1900], 1400, 0, -42], high: [[0, -200], 60, 0, -14], dragonmount: [[8, -60], 30, 350, -25], street: [[-0.35, -0.2], 0.002, 60, 2], emond: [[-1210, -640], 0.3, 20, -12], coast: [[-2000, -650], 8, 300, -12],
+  west: [[-1700, -900], 4500, 15, -42], east: [[500, -700], 4500, 345, -42], farside: [[-13000, -1500], 4500, 0, -42], sun: [[-60, -120], 0.01, 330, 14], tear: [[300, -1700], 0.5, 330, 4],
 };
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.woff2': 'font/woff2' };
 const server = createServer((q, r) => {
@@ -31,7 +32,7 @@ try {
     GPUAdapter.prototype.requestDevice = async function (...a) { const d = await device.apply(this, a); drawn = () => d.queue.onSubmittedWorkDone(); return d; };
     Object.defineProperty(document, 'hidden', { get: () => true });
   });
-  await page.goto(`http://127.0.0.1:${server.address().port}/?tier=${o.tier}${o.flat ? '' : '&globe'}`);
+  await page.goto(`http://127.0.0.1:${server.address().port}/?tier=${o.tier}${o.flat ? '&flat' : ''}`);
   await page.waitForFunction(() => window.__map, null, { timeout: 60_000 });
   for (const name of names.length ? names : Object.keys(VIEWS)) {
     await page.evaluate((v) => window.__map.flight.place(...v), VIEWS[name]);

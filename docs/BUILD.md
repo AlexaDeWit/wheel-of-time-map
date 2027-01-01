@@ -79,7 +79,7 @@ Heights are drawn at their real size from every distance. The first version made
 
 ### The shape of the world
 
-The plane is one world circumference wide (24,901 modern miles is about 21,900 book miles; the distances research may refine this). Crossing the empty Morenal Ocean between Shara and Seanchan moves the camera by one circumference, so a full lap works. No globe in the first version.
+The plane is one world circumference wide (24,901 modern miles is about 21,900 book miles; the distances research may refine this). Crossing the empty Morenal Ocean between Shara and Seanchan moves the camera by one circumference, so a full lap works. Since 1 January 2027 this plane is laid on a globe as it is drawn: see `ENGINE.md`.
 
 ## Fidelity levels
 
