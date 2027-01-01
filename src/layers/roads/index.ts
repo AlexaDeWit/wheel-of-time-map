@@ -1,20 +1,24 @@
-// Roads and long walls, laid over the ground. They go through shade.terrain() with the pack's road colour,
-// so they share the ground's light and texture.
+// Roads and long walls. Near by, a road is part of the ground, whose shader draws it: see core/waypaint.ts. Further off,
+// where that would be too thin to see, it is a line over the ground that goes through shade.terrain() with the pack's
+// road colour, so the two look alike and one comes in over the other.
 import { Color } from 'three/webgpu';
 import { exp2, float, floor, fract, int, length, log2, smoothstep, vec3, vec4 } from 'three/tsl';
 import { Biome, type Layer, type StylePack } from '../../contracts';
 import { layGround } from '../../core/ground';
 import { sceneUniforms, surface } from '../../core/shader';
+import { layWays } from '../../core/ways';
 import { Course } from '../water/course';
 import { Ribbons, type RibbonLook } from '../water/ribbons';
 import { Bridges } from './bridges';
 import { crossings } from './crossings';
+import { inside, planned, sheetsOf } from './sheets';
 
 const look = (style: StylePack): RibbonLook => {
   const { roads } = style, colour = new Color(roads.color), [dash, gap] = roads.dash ?? [0, 0];
   return {
     faint: [0, 0.9, 0.8, 0.7, 0.55, 0.45],
     reach: [0, 4_000, 1_700, 900, 420, 200], // sooner gone than rivers, which shape the land
+    from: { type: 'road', miles: [1.3, 1.8] }, // the ground's own gives out after that: see GONE in core/ways.ts
     shade({ at, miles, normal, along, halfPx, pixel, mile }) {
       const { uExaggeration } = sceneUniforms, slope = float(1).sub(normal.y.div(length(normal.mul(vec3(1, uExaggeration, 1)))).mul(uExaggeration));
       const c = style.shade.terrain(surface(at, miles, { normal, slope, shore: float(100), biomeA: int(Biome.Beach), baseColor: vec3(colour.r, colour.g, colour.b) }));
@@ -27,20 +31,21 @@ const look = (style: StylePack): RibbonLook => {
   };
 };
 
-let ribbons: Ribbons | undefined, bridges: Bridges | undefined, lift: (() => void) | undefined;
+let ribbons: Ribbons | undefined, bridges: Bridges | undefined, lift: (() => void)[] = [];
 const roads: Layer = {
   name: 'roads',
   init(ctx) {
     ribbons = new Ribbons(ctx, ['road', 'wall'], look, 3);
     const lap = ctx.world.meta.xMax - ctx.world.meta.xMin;
     const rivers = ctx.world.lines.filter((l) => l.type === 'river' && l.points.length > 1).map((l) => new Course(l, lap, ctx.terrain));
-    const met = crossings(ribbons.courses.filter((c) => c.type === 'road'), rivers, lap);
+    const ways = ribbons.courses.filter((c) => c.type === 'road'), met = crossings(ways, rivers, lap), towns = planned(ctx.world);
     for (const { road, along, span } of met) road.gaps.push([along - span / 2, along + span / 2]);
+    for (const c of ways) c.cuts.push(...inside(c, towns, lap));
     const laid = (bridges = new Bridges(ctx, met));
-    lift = layGround((p) => laid.deckFt(p));
+    lift = [layGround((p) => laid.deckFt(p)), ...sheetsOf(ways).map(layWays)];
   },
   update(f) { ribbons?.update(f); bridges?.update(f.dt); },
   restyle(style) { ribbons?.restyle(style); bridges?.restyle(style); },
-  dispose() { ribbons?.dispose(); bridges?.dispose(); lift?.(); ribbons = bridges = undefined; },
+  dispose() { ribbons?.dispose(); bridges?.dispose(); for (const off of lift) off(); lift = []; ribbons = bridges = undefined; },
 };
 export default roads;

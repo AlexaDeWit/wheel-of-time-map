@@ -4,6 +4,7 @@ import {
 } from 'three/tsl';
 import { Biome, TILE_SAMPLES, type StylePack } from '../../contracts';
 import { perFace, sceneUniforms, sight, styledMaterial, surface, tilted, toClip, type F, type V2, type V3, type V4 } from '../../core/shader';
+import { waysAt } from '../../core/waypaint';
 import { DISC, globe } from '../../core/globe';
 import { TILE_STRIDE } from '../../core/tiles';
 import { SLOPE_BEND } from './prepare';
@@ -122,7 +123,7 @@ export function terrainMaterial(style: StylePack, { height, ground, cover, eye }
         return clamp(float(128).sub(mix(from(vAt.xy, by, vTile.x), from(vAt.zw, by.div(2), vTile.y), m).mul(255)).div(127), 0, 1);
       };
       const land = () => style.shade.terrain(surface(vScene, miles, {
-        bare: globe!.bare(scene),
+        bare: globe!.bare(scene), ways: waysAt(vScene, miles),
         normal: tilted(slopes.x, slopes.y), broad: tilted(lie.x, lie.y), elevFt: vElev, slope: float(1).sub(float(1).div(sqrt(dot(slopes, slopes).add(1)))),
         shore: shape.z.mul(255).sub(128).div(16), trees: clamp(shape.w.mul(255).sub(128).div(127), 0, 1), tilled, guess, biomeA, biomeB, biomeMix, baseColor: mix(colourOf(biomeA), colourOf(biomeB), biomeMix),
       }));

@@ -1,0 +1,57 @@
+{
+  "about": "Who sails where. Each route names its rivers in the order they are travelled, where it starts and ends, and how many of each kind of vessel ply it. The kinds are those of src/kits/ships. `slot` is the first of the lanes side by side that it takes, from the middle of the river outwards, one for each kind: routes that share water must not share lanes. `past` is how many miles below its first town a route starts. `sea` is the same for the open sea, whose lanes the bake finds round the land; `fromRiver` is the river by which ships first come down to it. Under `unbridged` are the crossings where the map would draw a plain bridge in the way of ships, and must not. The books tell what sails where. All numbers are ours, as is every single vessel.",
+  "routes": [
+    {"id": "tar-valon-tear", "rivers": ["river-erinin"], "from": "tar-valon", "to": "tear-city", "slot": 0, "ships": {"runner": 220, "spray": 200, "tub": 200}, "basis": "told",
+      "src": [{"book": "TDR", "ch": 26, "note": "a list of trading ships on the river, with the days they leave Tar Valon and reach Tear"}, {"book": "LoC", "ch": 5, "note": "bluff craft with square sails and narrow, quick ones with slanted sails go by off Maerone"}]},
+    {"id": "tear-cairhien", "rivers": ["river-erinin", "river-alguenya"], "from": "tear-city", "to": "cairhien-city", "slot": 3, "ships": {"tub": 130}, "basis": "told",
+      "src": [{"book": "TGH", "ch": 25, "note": "the river at Cairhien is full of grain from Andor and Tear"}, {"book": "TSR", "ch": 8, "note": "Tear has long sold its grain to Cairhien"}], "why": "It comes in barges. We give those on the long way from Tear a mast, as a thousand miles upstream on sweeps alone is hard to believe."},
+    {"id": "aringill-cairhien", "rivers": ["river-erinin", "river-alguenya"], "from": "aringill", "to": "cairhien-city", "slot": 0, "ships": {"barge": 90, "runner": 30}, "basis": "told",
+      "src": [{"book": "TGH", "ch": 25}, {"book": "TGH", "ch": 30, "note": "the city's docks are kept for grain barges and the boats of the great"}, {"book": "TFoH", "ch": 52, "note": "broad barges with round bows wait in the river for their turn to unload"}], "why": "Andor's grain goes aboard at Aringill, its town on the Erinin, as far as we can tell."},
+    {"id": "medo-tar-valon", "rivers": ["river-mora", "river-erinin"], "from": "medo", "to": "tar-valon", "slot": 0, "ships": {"spray": 44, "runner": 36}, "basis": "told",
+      "src": [{"book": "TGH", "ch": 12, "note": "small ships with two masts at Medo"}, {"book": "NS", "ch": 13, "note": "a river ship carries ice peppers from the north by Tar Valon to Tear"}]},
+    {"id": "maradon-whitebridge", "rivers": ["river-arinelle"], "from": "maradon", "to": "whitebridge", "past": 9, "slot": 0, "ships": {"spray": 100}, "basis": "told",
+      "src": [{"book": "EotW", "ch": 20, "note": "Domon's Spray comes down from Saldaea, where the ice held it all winter"}, {"book": "EotW", "ch": 18, "note": "no bridge over the Arinelle from Maradon down to Whitebridge"}], "why": "It starts below the bridge by Maradon."},
+    {"id": "whitebridge-illian", "rivers": ["river-arinelle", "river-manetherendrelle"], "from": "whitebridge", "to": "illian-city", "slot": 1, "ships": {"spray": 90, "tub": 64}, "basis": "told",
+      "src": [{"book": "EotW", "ch": 26, "note": "the Spray at Whitebridge, on her way to Illian"}]},
+    {"id": "remen-illian", "rivers": ["river-manetherendrelle"], "from": "remen", "to": "illian-city", "slot": 3, "ships": {"runner": 90}, "basis": "told",
+      "src": [{"book": "TDR", "ch": 35, "note": "the Snow Goose leaves Remen"}, {"book": "TDR", "ch": 41, "note": "and comes in to Illian"}]},
+    {"id": "samara-ebou-dar", "rivers": ["river-eldar"], "from": "samara", "to": "ebou-dar", "slot": 0, "ships": {"runner": 60, "spray": 70}, "basis": "told",
+      "src": [{"book": "TFoH", "ch": 49, "note": "a river ship goes from Samara by Boannda to Salidar"}, {"book": "LoC", "ch": 13, "note": "riverboats pass Salidar on the way to Ebou Dar"}, {"book": "CoT", "ch": 28, "note": "trading ships from upriver lie at Alkindar and Coramen"}]}
+  ],
+  "sea": [
+    {"id": "tear-tanchico", "from": "tear-city", "fromRiver": "river-erinin", "to": "tanchico", "slot": 0, "ships": {"raker": 26, "skimmer": 20}, "basis": "told",
+      "src": [{"book": "TSR", "ch": 19, "note": "the raker Wavedancer sails from Tear to Tanchico"}, {"book": "TDR", "ch": 50, "note": "Sea Folk silk comes through Tear"}]},
+    {"id": "tear-mayene", "from": "tear-city", "fromRiver": "river-erinin", "to": "mayene", "slot": 2, "ships": {"squat": 14, "spray": 16}, "basis": "inferred",
+      "src": [{"book": "TSR", "ch": 14, "note": "by ship from Godan to Mayene"}], "why": "That ships go on to Tear is our guess."},
+    {"id": "tear-illian", "from": "tear-city", "fromRiver": "river-erinin", "to": "illian-city", "slot": 4, "ships": {"squat": 24}, "basis": "told",
+      "src": [{"book": "TDR", "ch": 42, "note": "ships go between Illian and Tear"}]},
+    {"id": "illian-ebou-dar", "from": "illian-city", "to": "ebou-dar", "slot": 6, "ships": {"squat": 20, "spray": 18}, "basis": "told",
+      "src": [{"book": "ACoS", "ch": 41, "note": "coasting ships out of Illian"}]},
+    {"id": "ebou-dar-tanchico", "from": "ebou-dar", "to": "tanchico", "slot": 8, "ships": {"squat": 30, "soarer": 14}, "basis": "told",
+      "src": [{"book": "ACoS", "ch": 38, "note": "the wind brings ships from Tarabon to Ebou Dar"}, {"book": "ACoS", "ch": 39, "note": "Sea Folk ships of every size lie in the bay, and coasters with slanted sails"}]},
+    {"id": "tanchico-bandar-eban", "from": "tanchico", "to": "bandar-eban", "slot": 10, "ships": {"squat": 24, "spray": 14, "soarer": 8}, "basis": "told",
+      "src": [{"book": "TSR", "ch": 38, "note": "Domon has a dozen coasters at Tanchico"}, {"book": "ACoS", "ch": 38, "note": "ships from Arad Doman"}, {"book": "ToM", "ch": 25, "note": "Sea Folk ships at Bandar Eban"}]},
+    {"id": "tremalking-illian", "from": "tremalking", "to": "illian-city", "slot": 12, "ships": {"raker": 10, "skimmer": 14}, "basis": "inferred", "src": [], "why": "The Sea Folk carry most trade by sea, and Tremalking is the largest of their isles. Which ports its ships call at is ours."},
+    {"id": "tremalking-tanchico", "from": "tremalking", "to": "tanchico", "slot": 14, "ships": {"skimmer": 8, "darter": 8}, "basis": "inferred", "src": [], "why": "As with Illian."}
+  ],
+  "unbridged": [
+    {"river": "river-mora", "road": "borderlands-road", "basis": "guess", "why": "Masts must pass here on the way from Medo to Tar Valon. Travellers find a boat."}
+  ],
+  "ferries": [
+    {"id": "aringill-maerone", "river": "river-erinin", "near": "aringill", "boats": 4, "basis": "told", "src": [{"book": "LoC", "ch": 5, "note": "broad ferries between the two towns, idle while there is trouble"}]},
+    {"id": "alkindar-coramen", "river": "river-eldar", "near": "alkindar", "boats": 4, "basis": "told", "src": [{"book": "CoT", "ch": 28, "note": "large ferries crawl from one town to the other on long sweeps"}]},
+    {"id": "remen", "river": "river-manetherendrelle", "near": "remen", "boats": 2, "basis": "told", "src": [{"book": "TDR", "ch": 33, "note": "ferries on long oars"}]},
+    {"id": "tear", "river": "river-erinin", "near": "tear-city", "boats": 3, "basis": "told", "src": [{"book": "TDR", "ch": 50, "note": "one reaches the city from the west by ferry"}]}
+  ],
+  "fishing": [
+    {"id": "tear", "river": "river-erinin", "near": "tear-city", "up": 14, "down": 40, "boats": 150, "basis": "told", "src": [{"book": "TSR", "ch": 2, "note": "lights of small boats that fish by lantern dot the river above the delta"}, {"book": "TDR", "ch": 48, "note": "dozens of small fishing boats at the docks"}]},
+    {"id": "illian", "river": "river-manetherendrelle", "near": "illian-city", "up": 14, "down": 4, "boats": 40, "basis": "told", "src": [{"book": "TDR", "ch": 41, "note": "small boats near the marsh, two or three men in each, their nets on long poles"}]},
+    {"id": "samara", "river": "river-eldar", "near": "samara", "up": 9, "down": 9, "boats": 26, "basis": "told", "src": [{"book": "TFoH", "ch": 33, "note": "small fishing boats along the banks, where reeds grow"}]},
+    {"id": "tar-valon", "river": "river-erinin", "near": "tar-valon", "up": 12, "down": 12, "boats": 44, "basis": "inferred", "src": [], "why": "No book shows them, but a city this large eats what its river gives. The same goes for the other towns that say so."},
+    {"id": "aringill", "river": "river-erinin", "near": "aringill", "up": 8, "down": 8, "boats": 20, "basis": "inferred", "src": [], "why": "As at Tar Valon."},
+    {"id": "cairhien", "river": "river-alguenya", "near": "cairhien-city", "up": 10, "down": 10, "boats": 30, "basis": "inferred", "src": [], "why": "As at Tar Valon."},
+    {"id": "whitebridge", "river": "river-arinelle", "near": "whitebridge", "up": 7, "down": 7, "boats": 24, "basis": "told", "src": [{"book": "EotW", "ch": 26, "note": "many small boats work the river by the town, some with nets"}]},
+    {"id": "remen", "river": "river-manetherendrelle", "near": "remen", "up": 6, "down": 6, "boats": 12, "basis": "inferred", "src": [], "why": "As at Tar Valon."},
+    {"id": "ebou-dar", "river": "river-eldar", "near": "ebou-dar", "up": 14, "down": 2, "boats": 34, "basis": "inferred", "src": [{"book": "ACoS", "ch": 17, "note": "the city has a guild of fishermen"}], "why": "The guild is told. That some of them work the river is ours."}
+  ]
+}

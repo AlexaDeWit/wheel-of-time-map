@@ -31,7 +31,7 @@ const RANKS = 5, CELLS = 8;
 const WHOLE = 0.62;
 /** Feet within which a tuft has its bent blades, and its single blades. Low things: some twenty and five points tall then. */
 const DETAIL = { low: [14, 45], mid: [22, 75], high: [32, 110] } as const;
-const SLOTS = { low: 360, mid: 420, high: 640 } as const, ROOM = { low: 6_000, mid: 12_000, high: 20_000 } as const;
+const SLOTS = { low: 360, mid: 420, high: 640 } as const;
 const SLICE_MS = { low: 1, mid: 1.5, high: 2 } as const;
 /** Feet kept clear beside a road, and the strip along a river where reeds stand. */
 const VERGE = 3, BANK = 16;
@@ -150,7 +150,7 @@ const undergrowth: Layer = {
     room = roomOf(c.world);
     fields = fieldsOf(c.world);
     shapes = HERBS.flatMap((h) => herbShapes(h, LUSH[tier]));
-    pool = new Picked({ slots: SLOTS[tier], perSlot: CELLS * CELLS, own: FIELDS / 4, slot: 1, shapes, room: ROOM[tier], pick });
+    pool = new Picked({ slots: SLOTS[tier], perSlot: CELLS * CELLS, own: FIELDS / 4, slot: 1, shapes, pick });
     dress(c.style);
     for (const m of pool.meshes) c.scene.add(m);
     const stale = (x0: number, y0: number, x1: number, y1: number) => {

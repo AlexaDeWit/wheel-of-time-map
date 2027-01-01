@@ -1,6 +1,6 @@
 // Plain stand-in pack: lit colour, soft haze, no texture. Real packs replace it.
 import { Color, Vector3, type Material } from 'three/webgpu';
-import { clamp, dot, exp, length, max, mix, renderGroup, smoothstep, uniform, vec3, vec4 } from 'three/tsl';
+import { clamp, dot, exp, float, length, max, mix, renderGroup, smoothstep, uniform, vec2, vec3, vec4 } from 'three/tsl';
 import { Biome, type Role, type Shade, type StylePack } from '../../contracts';
 import { solidMaterial, type F, type V3 } from '../../core/shader';
 
@@ -26,7 +26,11 @@ const lit = (n: V3): F => max(dot(n, toSun), 0).mul(0.75).add(0.4);
 /** The pack's shading with its own haze and sky colours. */
 export function shades(hazeColor: string, skyColor: string): Shade {
   return {
-    terrain: (s) => vec4(mix(s.baseColor, s.baseColor.mul(0.75), s.trees).mul(lit(s.normal)), 1),
+    terrain: (s) => {
+      const land = mix(s.baseColor, s.baseColor.mul(0.75), s.trees), lie = s.ways?.(vec2(0), float(0)).toVar();
+      const c = lie ? land.mul(float(1).sub(dot(lie, vec4(1)))).add(flat(biomeColor[Biome.Grassland]).mul(lie.x)).add(flat(biomeColor[Biome.City]).mul(lie.y)).add(flat(roleColor.road).mul(lie.z)).add(flat(roleColor.road).mul(1.08).mul(lie.w)) : land;
+      return vec4(c.mul(lit(s.normal)), 1);
+    },
     water: (s, depthFt) => vec4(s.baseColor.mul(mix(1.15, 0.85, clamp(depthFt.div(3000), 0, 1))), 1),
     sky: (dir) => mix(flat(hazeColor), flat(skyColor), smoothstep(0, 0.5, dir.y)),
     haze: (color, miles) => mix(flat(hazeColor), color, exp(miles.negate().div(uHazeMiles))),
@@ -44,7 +48,7 @@ const neutral: StylePack = {
     if (!place) materials.set(key, m);
     return m;
   },
-  blight: { blade: '#7f7c4c', sawleaf: '#74583c', leaf: '#686b3e', yellow: '#a9973f', black: '#2c262b', bloom: '#cfc7ab', heart: '#8e4a4c', vine: '#54433e', light: '#a9d16a' },
+  blight: { blade: '#7f7c4c', sawleaf: '#74583c', leaf: '#686b3e', yellow: '#a9973f', black: '#2c262b', bloom: '#cfc7ab', heart: '#8e4a4c', vine: '#54433e', light: '#a9d16a', blue: '#a9c4de', red: '#cf8272', stone: '#8a8486', gleam: '#4f8d80' },
   trees: {
     oak: ['#587a4a', '#67814a', '#66523f'], leatherleaf: ['#456a48', '#4d7049', '#705643'], pine: ['#4f7055', '#5d7a52', '#80604a'], fir: ['#456352', '#4c6a58', '#5c4a3c'],
     ash: ['#6c8a52', '#7d9355', '#82725f'], paperbark: ['#8c9a5c', '#9ba05f', '#e8e2d4'], sourgum: ['#667f4c', '#8e7a4c', '#5f4a3d'], willow: ['#8a9a62', '#7c9060', '#6a5644'],

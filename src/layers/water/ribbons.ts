@@ -25,6 +25,8 @@ export interface RibbonLook {
   reach: number[];
   /** Width in CSS pixels below which it is drawn as a thread, if not as thin as a river's. */
   thread?: number;
+  /** Miles from the eye over which lines of this type come in. Nearer, the ground itself shows them. */
+  from?: { type: Line['type']; miles: readonly [number, number] };
   /** Colour and alpha at a point. Called inside the fragment shader. */
   shade(p: RibbonPoint): V4;
 }
@@ -90,9 +92,12 @@ export class Ribbons {
     // The drawn ground strays from the true height by a little on screen, so stand clear of it by as much:
     // up, for ground seen edge-on, and towards the eye, for ground seen face-on.
     const tilt = dot(side.xy, form.xy).mul(uExaggeration).mul(min(wide, halfWidth.mul(1.5))).mul(edge);
-    const scene = p.add(out.mul(wide).mul(edge)).add(vec3(0, tilt.add(w.mul(0.003)), 0));
+    // By its own distance, not the middle's: a mile out from the middle of a river that would drown the boats at the bank.
+    // Behind the eye that is below 0, so that the surface stays flat on the way there.
+    const own = mid.w.add(a.w.mul(wide).mul(edge));
+    const scene = p.add(out.mul(wide).mul(edge)).add(vec3(0, tilt.add(own.mul(0.003)), 0));
     const vStrength = varying(mix(form.z, 1, clamp(halfWidth.mul(px).div(thread), 0, 1)));
-    const vScene = varying(scene), vAlong = varying(at.w), vLeft = varying(side.w), vReach = varying(form.w), vNormal = varying(vec3(form.x.negate().mul(uExaggeration), 1, form.y.negate().mul(uExaggeration)));
+    const vScene = varying(scene), vAlong = varying(at.w), vLeft = varying(side.w), vReach = varying(abs(form.w)), vLaid = varying(select(form.w.lessThan(0), 1, 0) as F), vNormal = varying(vec3(form.x.negate().mul(uExaggeration), 1, form.y.negate().mul(uExaggeration)));
     const vEdge = varying(vec4(edge.mul(halfPx.add(1)), halfPx, edge.mul(wide), halfPx.div(px)));
     this.mesh.material = styledMaterial({
       transparent: true, depthWrite: false, doubleSided: true,
@@ -101,12 +106,14 @@ export class Ribbons {
         const { miles, dir } = sight(scene), mile = up.mul(view.y).mul(0.5).div(miles);
         const c = look.shade({ at: vScene, miles, normal: normalize(vNormal), across: vEdge.z, half: vEdge.w, along: vAlong, left: vLeft, halfPx: vEdge.y, pixel: this.scale, mile }).toVar();
         const alpha = clamp(vEdge.y.add(0.5).sub(abs(vEdge.x)), 0, 1).mul(float(1).sub(smoothstep(0.6, 1, miles.div(vReach)))).mul(c.a).mul(vStrength).toVar();
+        if (look.from) alpha.mulAssign(mix(1, smoothstep(...look.from.miles, miles), vLaid));
         Discard(alpha.lessThan(0.004));
         return vec4(style.shade.haze(c.rgb, miles, dir), alpha);
       },
     });
     this.faint = look.faint;
     this.reach = look.reach;
+    this.near = look.from?.type;
     this.last.x = Infinity;
     if (this.capacity) this.heat();
   }
@@ -117,6 +124,7 @@ export class Ribbons {
   }
   private faint: number[] = [];
   private reach: number[] = [];
+  private near?: Line['type'];
 
   update(f: Frame) {
     const { ctx, last } = this;
@@ -167,7 +175,7 @@ export class Ribbons {
             const o = (n * 2 + s) * 4;
             A[o] = p.x - shift; A[o + 1] = p.h; A[o + 2] = eye.pos[1] - p.y; A[o + 3] = p.along;
             S[o] = p.nx; S[o + 1] = -p.ny; S[o + 2] = (s ? -1 : 1) * Math.max(1e-6, p.halfWidth); S[o + 3] = c.length - p.along;
-            L[o] = p.gx; L[o + 1] = -p.gy; L[o + 2] = faint; L[o + 3] = reach;
+            L[o] = p.gx; L[o + 1] = -p.gy; L[o + 2] = faint; L[o + 3] = c.type === this.near ? -reach : reach;
           }
           if (!starts) {
             const v = n * 2;

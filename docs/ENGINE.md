@@ -93,6 +93,7 @@ The flight fails above 150 draw calls or 850,000 triangles in total on `low`. It
 | blight: what grows underfoot within 250 to 550 feet, and nothing anywhere else | 6 | 90,000 |
 | landmarks | 25 | 50,000 |
 | sky | 5 | 5,000 |
+| traffic: up to four draw calls for each kind of vessel in reach, and two more | 25 | 20,000 |
 
 ## Skipping what is off screen
 
@@ -130,7 +131,7 @@ They are written in TSL, three.js's shader language in TypeScript. There is no G
 
 - Build a layer's shader with `styledMaterial({ clip, color })` from `src/core/shader.ts`. `clip` is the vertex stage. `color()` runs in the fragment stage and returns linear colour and alpha: call `style.shade.terrain()`, `water()` or another, then `style.shade.haze()`. Hand values over with `varying()`.
 - Many of one thing: `new Instances(shape, material, most, { aExtra: 1 })`. Write `matrices` and `extra`, then call `show(n)`.
-- So many that sending them hurts: `Picked` in `src/core/picked.ts`. The things stay on the graphics card in slots of a fixed size, and a compute shader picks each frame which to draw and in which shape. The page sends a thing once, and one row of numbers a frame for each slot. What a thing looks like must come from its own numbers, never from its place in the list, which changes from frame to frame. Once sent, the page keeps no copy of it. Trees (`src/layers/vegetation/`) are the simple example. Towns (`src/layers/settlements/pool.ts`) have some 75 pairs of a shape and a material, which they add as they meet them, and districts of any length, cut into slots of 32. In a wood from above, a phone draws about 3,500 pieces of wood, most of them four crowns, where it had 2,300 trees, and a turn or a step sends none of those again. The cost on a real phone has not been measured yet.
+- So many that sending them hurts: `Picked` in `src/core/picked.ts`. The things stay on the graphics card in slots of a fixed size, and a compute shader picks each frame which to draw and in which shape. The page sends a thing once, and one row of numbers a frame for each slot. What a thing looks like must come from its own numbers, never from its place in the list, which changes from frame to frame. Once sent, the page keeps no copy of it. The lists of what to draw lie end to end in one buffer, so another shape costs next to no memory, but each shape in view is still a draw call. Trees (`src/layers/vegetation/`) are the simple example. Towns (`src/layers/settlements/pool.ts`) have some 75 pairs of a shape and a material, which they add as they meet them, and districts of any length, cut into slots of 32. In a wood from above, a phone draws about 3,500 pieces of wood, most of them four crowns, where it had 2,300 trees, and a turn or a step sends none of those again. The cost on a real phone has not been measured yet.
 - A building, tree or landmark takes its material from `style.material(role, { tint, place })`. `place` is a `Placing`, which says where each vertex goes: `inMesh`, `seated`, or your own.
 - `toVar()` anything used twice, or its sums are written out again at each use. Only a `toVar()` can be changed inside `If()`. A `return` inside `If()` doesn't leave the function, so set a variable in each branch.
 - Values that change each frame are `uniform(...).setGroup(renderGroup)`. In a shader, read the scene's own from `sceneUniforms`.
@@ -141,7 +142,8 @@ They are written in TSL, three.js's shader language in TypeScript. There is no G
 
 - `shade.water()` gets `s.shore` in **miles**, not samples: 0 at the shore, negative outwards. On a river it is the distance in from the nearer bank.
 - `flow` is 0 on seas and lakes. On a river it is 1 plus the miles downstream from the source, so `(flow, s.shore)` are coordinates that follow the current.
-- Roads call `shade.terrain()` with `s.baseColor` set to `roads.color` and biome `Beach`. `roads.dash` is in CSS pixels.
+- **Roads are part of the land.** Within about 2 miles of the ground there is no road surface at all: the ground's own shader draws it, so it can't float, flicker or tear. `core/ways.ts` keeps plain shapes (a stretch, half its width and a kind: grass, trodden, dirt or paved). A layer hands them in with `layWays()`, which gives back what takes them off again. `core/waypaint.ts` sorts them into cells round the camera, and `s.ways(offset, rough)` gives a style the weight of each kind. Never lay a flat part over a road or street. Raised stones over the dirt are fine.
+- From 1.3 to 1.8 miles up the lines of `water/ribbons.ts` fade in over country roads, as threads for the far view. They call `shade.terrain()` with `s.baseColor` set to `roads.color` and biome `Beach`. `roads.dash` is in CSS pixels.
 - Rivers and roads keep their true width on the ground. Once that is under 1.7 CSS pixels they become a thread that wide, and grow fainter instead of wider. They keep one course from every height, to within about two pixels. A town only stays on its bank if it keeps its size on the ground too.
 - A road stops at a river. Water under 900 ft across gets a plain stone bridge in the `stone` material, unless a landmark stands there. Wider water gets none.
 
@@ -188,7 +190,8 @@ Write `build` as a generator (`*build`) and `yield` in its loops, every half mil
 - Between the towns, open country is laid out in squares of four miles round the camera (`roam()` in `index.ts`, `country.ts`): villages, hamlets, farms, manors, inns, mills, houses along the roads from a town's gate, and ruins. `lived.ts` says how settled the land is. What the books say of a stretch is in `research/countryside.json`, where it lies is in `world/country.json`, and it always wins, with how far houses run on outside each town (`suburbs`) and the ground its people keep bare (`bareFt`). Everywhere else it is a guess from nations, towns and roads. No single farm or ruin there comes from the books, and a place they name belongs in `research/` instead.
 - Cities stand at their real size, in `world/cities.json`. A city marked `open` there, with more land than its houses fill, has crowded quarters along its main streets and farmland between them (`openLand()` in `plan.ts`). A great city stands back from a wide river until its edge is on the bank. From far off a city is sent without its houses and smaller blocks (`distant()` in `index.ts`), which would fill a phone's memory, and they are sent for well before they could show. Its largest blocks stand until they are there, also after a jump. Its houses must hold its people, at 3.5 to 8 to a house; `people.test.ts` checks the cities whose numbers are told.
 - A town covers the same ground from every height. From afar plain blocks stand for its houses (`settlements/blocks.ts`): each covers the ground of the houses it stands for and no more, and is up before they sink into it.
-- A town is split into districts of about 1,000 ft. Far off, plain blocks stand for its houses. Nearer, each terrace is there at its own size. Within about a mile on a phone, less in the busiest views, `close.ts` takes over with row houses, yards, gardens and thin paving.
+- A town is split into districts of about 1,000 ft. Far off, plain blocks stand for its houses. Nearer, each terrace is there at its own size. Within about a mile on a phone, less in the busiest views, `close.ts` takes over with row houses, yards and gardens.
+- A town's streets, squares and village grass are ways of the land too. Call `b.lane(points, width, way)` for a path, or add a `strip` or `floor` with `Use.Ground`: `paint.ts` turns both into shapes. Where a country road comes in, `armOf()` gives its course, and the street follows it. Say so to `b.ground.take()` as well, or trees and houses will stand in it.
 - Towns are drawn up in a worker (`settlements/draft.ts`, asked through `desk.ts`), and only arrays of numbers come back (`stock.ts`). So `plan.ts`, `blocks.ts`, `close.ts`, `kits.ts` and what they import, with all of `src/kits/`, must stay free of three.js. The page itself imports only `basics.ts` and `size.ts` from them, or it would load every kit twice. The page works out what the plan has to know of the ground first (`survey()` in `site.ts`): roads and rivers as lines, water and farmland as a small grid. It then only sets the parts on the ground and colours them. Without a worker, as in the tests, the page does the same work in small steps. A town that is ready late comes up house by house.
 - **Nothing in a town may switch on or off where people can see it.** Every part grows on the graphics card by its own distance (`standing()` in `pool.ts`), worked out anew each frame. The page only says, every 0.15 s, what share of a district to show (`look()` in `index.ts`), and that share must be at least what the card will show. A detail in `close.ts` needs `seen`, its size in feet: it begins at a few pixels and is whole at twice that. Anything that replaces a far part needs `far`, the height, base and colour it starts out with, and must match the far part exactly. A test compares the two. Over budget, `uSeen` shrinks slowly, so details come in later and never by district.
 - Check a town from 5.5 ft up, where one stands, from the air, and while flying forward.
@@ -217,6 +220,19 @@ Write `build` as a generator (`*build`) and `yield` in its loops, every half mil
 - Nothing stands in the fields inside a great city yet, only on the ground's cloth, because a city's outline does not say where its open land is.
 - `keepClear` keeps fields off ground that a place drawn by hand has other plans for.
 
+## Traffic
+
+`src/layers/traffic/` moves boats along the trading rivers and ships along the sea lanes, at their true size and speed. `world/trade.json` says who sails where, with sources. The numbers and every single vessel are ours.
+
+- **Nobody remembers anything.** Where a vessel is follows from the clock alone (`trips.ts`, `fishing.ts`), so each makes a real voyage, everybody who opens the map sees it at about the same place, and what is out of reach costs nothing but a glance at a table. Keep it that way: no state, no random numbers.
+- `track.ts` is the water that a vessel follows, over as many rivers as it takes. Ships keep to the right, and each kind has a lane of its own, so on a river and at anchor none runs into another. A test enforces it. Ferries cut across, and lanes at sea may cross. Routes that share water need different `slot`s.
+- Shapes come from the ships in `src/kits/ships`, made once in a worker, in a rich and a plain form. To add a kind, give it a line in each table of `kinds.ts` and a look in `hulls.ts`.
+- Rivers are drawn a little above the ground and nearer the eye (`water/ribbons.ts`). What floats on them must be so too, by slightly more: see `PULL` and `LIFT`.
+- Berths off a port are shared out among all fleets that go there (`taken`). At anchor the sails are hauled up to their yards, in the shader.
+- To look for collisions and plain bridges in the way after a change of routes or rivers: `BAKE=public/world npx vitest run src/layers/traffic`.
+- A vessel shows from 2 pixels on, grows to its full size by 4, and never beyond it. At night its lantern shows for six miles as a point of light.
+- Another sort of traffic is another `Mover`.
+
 ## Journeys
 
 `src/layers/journeys/` shows one character's road through one book and flies along it. Nothing shows, and no book's journeys are fetched, until someone asks.
@@ -237,6 +253,9 @@ The books give its look in EotW 48 and 49, TGS 22, the epilogue of ToM and AMoL 
 - The style draws the sick ground: in Woven `fester()` in `shade.ts`. It gives the air its reek by `uFoul`, a style uniform that the layer sets to how much of the country round the camera is Blight. A style without that uniform has clear air.
 - `src/layers/blight/` grows what stands underfoot, and sends swarms of green lights over the trees at night (AMoL 34). Its dyes are `blight` in every style. That they lean towards the viewer, throb and creep is ours, and so is the pulsing glow of the ground's veins.
 - `src/trees/` and the vegetation layer have its two kinds of tree.
+- `storm.ts` in the same layer hangs the storm over Shayol Ghul. It sets `uStorm` and `uFlash`, two more style uniforms, and draws lightning that strikes upward (LoC prologue, AMoL 37). One strike comes every few seconds and dies away softly. Keep it so: fast flashes can harm people. How far the gloom reaches is ours.
+- `lurker.ts` there is what rolls over in the Thousand Lakes after dusk (EotW 48). It picks a spot near the viewer only while it is under water, so it always rises and sinks. Its size and how often it shows itself are ours.
+- `src/landmarks/shayol-ghul/` is the mountain with Thakan'dar, its valley, to the east. Every height and width is ours.
 
 ## Kits of building parts
 

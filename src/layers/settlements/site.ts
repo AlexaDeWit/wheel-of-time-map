@@ -2,9 +2,11 @@
 import { Biome, FEET_PER_MILE, type Ctx, type Line, type Terrain, type XY } from '../../contracts';
 import { COUNTRY } from './basics';
 import type { Country, Neighbour } from './country';
-import type { Setting } from './plan';
+import type { Arm, Setting } from './plan';
 import type { Stead } from '../../farmland/tilth';
 import { named, SAMPLES } from './trees';
+import { Course } from '../water/course';
+import type { P2 } from './basics';
 import { woodsOf, type Woods } from '../../trees/woods';
 
 /** Null too where a test's terrain has no such thing. */
@@ -33,6 +35,11 @@ function runsOf(lines: readonly Line[]): Run[] {
   }
   return out;
 }
+const courses = new WeakMap<Line, Course>();
+/** The line as the map draws it, which bends between its points. */
+const courseOf = (l: Line, { terrain, world: { meta } }: Ctx) => courses.get(l) ?? courses.set(l, new Course(l, meta.xMax - meta.xMin, terrain)).get(l)!;
+/** Feet between the points of a road near a town. */
+const BEND = 90;
 /** Finds the runs ahead of time. */
 export const readLines = (ctx: Ctx) => { runsOf(ctx.world.lines); };
 
@@ -45,7 +52,15 @@ export function linesNear(ctx: Ctx, pos: XY, reachFt: number): Stretch[] {
     for (let i = from + 1; i <= to; i++) {
       const [ax, az] = near(l.points[i - 1]), [bx, bz] = near(l.points[i]), half = l.points[i][3] / 2, r = reach + half;
       if (Math.min(ax, bx) > r || Math.max(ax, bx) < -r || Math.min(az, bz) > r || Math.max(az, bz) < -r || Math.abs(bx - ax) > lap / 2) continue;
-      out.push({ type: l.type, ax: ax * FEET_PER_MILE, az: az * FEET_PER_MILE, bx: bx * FEET_PER_MILE, bz: bz * FEET_PER_MILE, half: half * FEET_PER_MILE });
+      const put = (ax: number, az: number, bx: number, bz: number) => out.push({ type: l.type, ax: ax * FEET_PER_MILE, az: az * FEET_PER_MILE, bx: bx * FEET_PER_MILE, bz: bz * FEET_PER_MILE, half: half * FEET_PER_MILE });
+      const course = l.type === 'road' ? courseOf(l, ctx) : null, span = course?.between(i);
+      if (!span) { put(ax, az, bx, bz); continue; }
+      const n = Math.min(400, Math.max(1, Math.ceil(((span[1] - span[0]) * FEET_PER_MILE) / BEND)));
+      for (let k = 1, last = [ax, az]; k <= n; k++) {
+        const p = course!.place(span[0] + ((span[1] - span[0]) * k) / n), dx = p.x - pos[0], to = k === n ? [bx, bz] : [dx - Math.round(dx / lap) * lap, pos[1] - p.y];
+        if (Math.hypot((last[0] + to[0]) / 2, (last[1] + to[1]) / 2) < r + 0.1) put(last[0], last[1], to[0], to[1]);
+        last = to;
+      }
     }
   }
   return out;
@@ -69,12 +84,33 @@ export function roadsOut(near: Stretch[], r: number): number[] {
   return out;
 }
 
+/** Each road from its nearest point to the town's middle outwards, both ways, as far as `reach`, with its direction at `R`.
+ *  Only roads that come well inside. */
+export function armsOf(near: Stretch[], R: number, reach: number): Arm[] {
+  const out: Arm[] = [], ways: P2[][] = [];
+  for (const s of near) {
+    if (s.type !== 'road') continue;
+    const last = ways.at(-1), end = last?.at(-1);
+    if (end && Math.hypot(end[0] - s.ax, end[1] - s.az) < 0.5) last!.push([s.bx, s.bz]); else ways.push([[s.ax, s.az], [s.bx, s.bz]]);
+  }
+  for (const w of ways) {
+    const off = w.map(([x, z]) => Math.hypot(x, z)), at = off.indexOf(Math.min(...off));
+    if (off[at] > R * 0.5) continue;
+    for (const arm of [w.slice(0, at + 1).reverse(), w.slice(at)]) {
+      const end = arm.findIndex(([x, z]) => Math.hypot(x, z) > reach), kept = end < 0 ? arm : arm.slice(0, end + 1);
+      const edge = kept.find(([x, z]) => Math.hypot(x, z) >= R);
+      if (edge) out.push({ heading: Math.atan2(edge[1], edge[0]), pts: kept });
+    }
+  }
+  return out;
+}
+
 /** How far a great city's middle is from its river bank, in its own radii. Walls may touch the bank. */
 const BANK = 0.9;
 export interface Clear { x: number; z: number; r: number }
 /** What a plan has to know of the ground, in plain numbers, so that it can be drawn up in a worker. Feet from the town's centre. */
 export interface Site {
-  roads: number[]; shore?: Setting['shore']; /** The coast is too coarse here to say where the land ends: build anyway. */ drowned: boolean;
+  roads: number[]; arms?: Arm[]; shore?: Setting['shore']; /** The coast is too coarse here to say where the land ends: build anyway. */ drowned: boolean;
   rivers: Stretch[]; clear: Clear[];
   /** Which way the near bank of its river lies, and how far off the river's middle is, if the far side stays country. */
   bank?: [x: number, z: number, far: number];
@@ -158,7 +194,7 @@ export function* survey(ctx: Ctx, pos: XY, R: number, clear: Clear[], fixed: boo
     yield;
   }
   const moved = near.map((s) => ({ ...s, ax: s.ax - ox, bx: s.bx - ox, az: s.az - oz, bz: s.bz - oz }));
-  return { shift, site: { ...(bank && !both && { bank }), roads: roadsOut(moved, R), shore: drowned ? undefined : shore, drowned, rivers: moved.filter((s) => s.type === 'river'), clear: clear.map((c) => ({ ...c, x: c.x - ox, z: c.z - oz })), half, n, ground, trees: treesRound(ctx, world(ox, oz), R) } };
+  return { shift, site: { ...(bank && !both && { bank }), roads: roadsOut(moved, R), arms: armsOf(moved, R, R * 1.1 + 900), shore: drowned ? undefined : shore, drowned, rivers: moved.filter((s) => s.type === 'river'), clear: clear.map((c) => ({ ...c, x: c.x - ox, z: c.z - oz })), half, n, ground, trees: treesRound(ctx, world(ox, oz), R) } };
 }
 /** Which of `n` by `n` points of a square are water now. The ground is often finer than when its town was laid out. */
 export function wetNow(t: Terrain, pos: XY, { x, z, half }: { x: number; z: number; half: number }, n: number): Uint8Array {
@@ -181,11 +217,11 @@ export function* surveyCountry(ctx: Ctx, pos: XY, level: number, once: boolean, 
   return { shift: [0, 0], site: { roads: [], drowned: false, rivers: lines.filter((s) => s.type === 'river'), clear, half, n, ground, country: { level, once, lines: lines.filter((s) => s.type === 'road' || s.type === 'river'), near, steads: steads.map((s) => ({ kind: s.kind, x: (s.x - pos[0]) * FEET_PER_MILE, z: (pos[1] - s.y) * FEET_PER_MILE, R: s.built * FEET_PER_MILE, turn: -s.turn })) }, trees: treesRound(ctx, pos, half) } };
 }
 
-export function settingOf({ bank, roads, shore, drowned, rivers, clear, half, n, ground, trees }: Site): Setting & { biome(x: number, z: number): number } {
+export function settingOf({ bank, roads, arms, shore, drowned, rivers, clear, half, n, ground, trees }: Site): Setting & { biome(x: number, z: number): number } {
   const near = rivers.filter((s) => distance(s, 0, 0) < s.half + half * 1.5), cell = (v: number) => Math.min(n - 1, Math.max(0, Math.floor((v / half + 1) / 2 * n)));
   const is = (x: number, z: number, what: number) => (ground[cell(z) * n + cell(x)] & what) !== 0;
   return {
-    roads, shore, trees: named(trees),
+    roads, arms, shore, trees: named(trees),
     blocked: (x, z) => (bank !== undefined && x * bank[0] + z * bank[1] < -bank[2]) || clear.some((c) => Math.hypot(x - c.x, z - c.z) < c.r) || (!drowned && (inRiver(near, x, z) || is(x, z, WATER))),
     biome: (x, z) => Math.floor(ground[cell(z) * n + cell(x)] / BIOME),
   };

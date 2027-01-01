@@ -7,7 +7,7 @@ import type { Shape } from './shapes';
 
 const FT = 1 / 6000;
 /** Stands for Use.Ground in a part's use for ground laid close by. Its heights hold other things: the height of the ground
- *  under it, that of the far tile it lies on, and how that tile leans along the part's width and depth. */
+ *  under it, twice, and how the land leans along the part's width and depth. */
 export const LAYERED = 7;
 const layered = (p: Part) => p.use === Use.Ground && !!p.far;
 
@@ -39,8 +39,8 @@ export interface Numbers {
   n: number; data: Float32Array<ArrayBuffer>;
   /** First part after each use. */
   ends: Uint32Array<ArrayBuffer>;
-  /** Does each part lean with the ground, and is it ground laid close by? And the floor tile it lies on, or -1. */
-  leans: Uint8Array<ArrayBuffer>; layered: Uint8Array<ArrayBuffer>; on: Int16Array<ArrayBuffer>;
+  /** Does each part lean with the ground, and is it ground laid close by? */
+  leans: Uint8Array<ArrayBuffer>; layered: Uint8Array<ArrayBuffer>;
   /** Two for each part: its paint, and its paint as it is seen from afar. See `paintOf`. */
   paint: Float32Array<ArrayBuffer>;
   /** Points that whole buildings stand on, two numbers each, in feet. For each part, the one it stands on and the one that
@@ -59,11 +59,11 @@ const keyOf = (p: Part) => `${p.shape}/${p.mat.includes('|') ? DYED : p.mat}`;
 const LEANS: ReadonlySet<Shape> = new Set<Shape>(['curtain', 'field', 'strip', 'floor']);
 
 /** Turns parts into numbers, a few at a time. `keys` names a shape and its material, `mats` a material. */
-export function* numberSteps(part: Part[], keys: Names, mats: Names, tiles: Map<Part, number>): Generator<void, Numbers> {
+export function* numberSteps(part: Part[], keys: Names, mats: Names): Generator<void, Numbers> {
   // Near parts come in by size, so what is seen from furthest off goes first.
   for (const p of part) if (p.seen) p.order = 1 / p.seen;
   part.sort((a, b) => a.use - b.use || a.order - b.order);
-  const n = part.length, leans = new Uint8Array(n), laid = new Uint8Array(n), data = new Float32Array(n * PART), ends = new Uint32Array(USES), on = new Int16Array(n), paint = new Float32Array(n * PAINT);
+  const n = part.length, leans = new Uint8Array(n), laid = new Uint8Array(n), data = new Float32Array(n * PART), ends = new Uint32Array(USES), paint = new Float32Array(n * PAINT);
   const root = new Int32Array(n * 2), roots: number[] = [], rooted = new Map<Root, number>(), uses = new Set<number>();
   const rootOf = (r: Root | undefined) => { if (!r) return -1; let k = rooted.get(r); if (k === undefined) { rooted.set(r, (k = roots.length / 2)); roots.push(r.x, r.z); } return k; };
   for (let i = 0; i < n; i++) {
@@ -78,11 +78,11 @@ export function* numberSteps(part: Part[], keys: Names, mats: Names, tiles: Map<
     for (let u: number = p.use; u < USES; u++) ends[u] = i + 1;
     uses.add(data[o + AT.kind]);
     root[i * 2] = rootOf(p.root); root[i * 2 + 1] = p.from ? rootOf(p.from) : root[i * 2];
-    leans[i] = +LEANS.has(p.shape); laid[i] = +layered(p); on[i] = (p.on && tiles.get(p.on)) ?? -1;
+    leans[i] = +LEANS.has(p.shape); laid[i] = +layered(p);
     const far = p.far ?? p;
     paint[i * PAINT] = paintOf(mats.of(p.mat), p.shade); paint[i * PAINT + 1] = paintOf(mats.of(far.mat), far.shade);
   }
-  return { n, data, ends, leans, layered: laid, on, paint, root, roots: new Float32Array(roots), uses: Uint16Array.from(uses) };
+  return { n, data, ends, leans, layered: laid, paint, root, roots: new Float32Array(roots), uses: Uint16Array.from(uses) };
 }
 
 /** How many parts have an order below `share`, within one use. */

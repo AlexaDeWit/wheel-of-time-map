@@ -127,7 +127,11 @@ export interface Region {
   /** As on Line. */
   stated?: boolean;
 }
-export interface World { meta: WorldMeta; places: Place[]; lines: Line[]; regions: Region[] }
+export interface World {
+  meta: WorldMeta; places: Place[]; lines: Line[]; regions: Region[];
+  /** The ways of ships over the open sea, found by the bake (tools/roads/lanes.ts). `id` is a route's in world/trade.json. */
+  lanes?: { id: string; points: XY[] }[];
+}
 
 // ---------- Runtime services ----------
 export interface Terrain {
@@ -218,7 +222,7 @@ export interface StylePack {
   /** What stands in and round the fields, as in src/farmland/stock.ts: its body, that of some, and its face and legs. */
   stock: Record<Stock, readonly [body: string, others: string, accent: string]>;
   /** What grows in the Blight, by part, as in src/layers/blight/plants.ts, and the lights that drift over it by night. */
-  blight: Record<'blade' | 'sawleaf' | 'leaf' | 'yellow' | 'black' | 'bloom' | 'heart' | 'vine' | 'light', string>;
+  blight: Record<'blade' | 'sawleaf' | 'leaf' | 'yellow' | 'black' | 'bloom' | 'heart' | 'vine' | 'light' | 'blue' | 'red' | 'stone' | 'gleam', string>;
   roads: { color: string; dash?: [number, number] };
   /** CSS custom properties for labels, cards and controls. */
   css: Record<string, string>;
@@ -243,6 +247,10 @@ export interface Surface {
   /** Only on the globe, round the poles, where no book says anything: 0..1 how unfinished the map is there, how far
    *  round the world east of an edge (0..1), and the miles of a whole lap at this latitude. */
   bare?: { much: Node<'float'>; round: Node<'float'>; lap: Node<'float'> };
+  /** Roads, streets and trodden ground, which are part of the land: how much of grass, trodden earth, dirt road and paving
+   *  (x, y, z, w) lies there, and the land itself is the rest. Ask once. `offset` is miles east and north of the point, for a
+   *  style whose threads have one colour each. `rough`, from -1 to 1, moves the edge in or out by a foot. */
+  ways?(offset: Node<'vec2'>, rough: Node<'float'>): Node<'vec4'>;
   viewMiles: Node<'float'>;
   biomeA: Node<'int'>; biomeB: Node<'int'>; biomeMix: Node<'float'>;
   baseColor: Node<'vec3'>;  // biomeColor of A and B, already mixed
@@ -258,8 +266,8 @@ export interface Shade {
   post?(uv: Node<'vec2'>, color: (uv: Node<'vec2'>) => Node<'vec3'>, depth: (uv: Node<'vec2'>) => Node<'float'>): Node<'vec3'>;
   /** Optional. One billow of a cloud bank. `at` is this pixel's place in the bank's picture plane, in miles; middle
    *  and radius place the billow there; seed is a whole number that differs between neighbours; miles is from the eye
-   *  to the bank's centre, the same for the whole bank. Alpha 0 or 1. */
-  cloud?(at: Node<'vec2'>, middle: Node<'vec2'>, radius: Node<'float'>, seed: Node<'float'>, miles: Node<'float'>): Node<'vec4'>;
+   *  to the bank's centre, the same for the whole bank. `dark` is a storm's. Alpha 0 or 1. */
+  cloud?(at: Node<'vec2'>, middle: Node<'vec2'>, radius: Node<'float'>, seed: Node<'float'>, miles: Node<'float'>, dark?: boolean): Node<'vec4'>;
   /** Optional. A whole plume, p in vent radii across the view from the vent; miles is from the eye to the
    *  vent, the same for the whole plume. Alpha 0 or 1. */
   smoke?(p: Node<'vec2'>, miles: Node<'float'>, plume: Plume): Node<'vec4'>;

@@ -26,6 +26,7 @@ const surfaceFt = (ground: number, own: number) => Math.max(0, Math.min(ground +
 
 export class Course {
   readonly length: number;
+  private readonly kept: boolean;
   readonly importance: number;
   readonly type: Line['type'];
   private readonly at: number[] = [0];      // miles along at each point
@@ -37,9 +38,10 @@ export class Course {
   /** Stretches that a landmark draws itself. The line runs right up to them from any distance. */
   readonly cuts: (readonly [from: number, to: number])[] = [];
 
-  constructor(private readonly line: Line, private readonly lap: number, private readonly terrain: Pick<Terrain, 'elevFt'>) {
+  constructor(readonly line: Line, private readonly lap: number, private readonly terrain: Pick<Terrain, 'elevFt'>) {
     const p = line.points.filter((q, i, all) => !i || q[0] !== all[i - 1][0] || q[1] !== all[i - 1][1]);
     this.line = { ...line, points: p };
+    this.kept = p.length === line.points.length;
     this.importance = line.importance;
     this.type = line.type;
     this.px = p.map((q) => q[0]);
@@ -90,6 +92,9 @@ export class Course {
     return { x, y, nx: -dy / run, ny: dx / run, own, halfWidth: (pts[lo][3] + (pts[hi][3] - pts[lo][3]) * t) / 2 };
   }
 
+  /** Miles along at the recorded points `i - 1` and `i`, unless some of them fell together. */
+  between(i: number): [from: number, to: number] | undefined { return this.kept ? [this.at[i - 1], this.at[i]] : undefined; }
+
   /** The pieces between its points: miles along at each end, and a box that holds the curve there. */
   pieces(): { from: number; to: number; minX: number; minY: number; maxX: number; maxY: number }[] {
     const { at, px, py } = this;
@@ -99,6 +104,18 @@ export class Course {
         minX: Math.min(px[i], px[i + 1]) - spare, maxX: Math.max(px[i], px[i + 1]) + spare,
         minY: Math.min(py[i], py[i + 1]) - spare, maxY: Math.max(py[i], py[i + 1]) + spare };
     });
+  }
+
+  /** Points `from` to `to` miles along, as close as `step` miles, but for what is left undrawn. In runs. */
+  drawn(from: number, to: number, step: number): { x: number; y: number }[][] {
+    const out: { x: number; y: number }[][] = [], n = Math.max(1, Math.ceil((to - from) / step)), shut = [...this.gaps, ...this.cuts];
+    let run: { x: number; y: number }[] = [];
+    for (let i = 0; i <= n; i++) {
+      const s = from + ((to - from) * i) / n;
+      if (shut.some(([a, b]) => s > a && s < b)) { if (run.length > 1) out.push(run); run = []; } else run.push(this.place(s));
+    }
+    if (run.length > 1) out.push(run);
+    return out;
   }
 
   /** Height in feet of a river's surface, `s` miles along. */

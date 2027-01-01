@@ -141,9 +141,10 @@ describe('the settlements layer', { timeout: 120_000 }, () => {
   it('builds Whitebridge beside its bridge, and no house on it', async () => {
     const real = <T,>(name: string) => JSON.parse(readFileSync(`world/skeleton/${name}.json`, 'utf8')) as T, all = real<Place[]>('places');
     const town = all.find((p) => p.id === 'whitebridge')!, lines = real<Line[]>('lines').filter((l) => l.points.some(([x, y]) => Math.hypot(x - town.pos[0], y - town.pos[1]) < 40));
-    const a = await start([town], 'low', lines);
-    a.look([town.pos[0], town.pos[1] - 0.5], 1500, 0, -0.4); await a.run(400);
-    expect(a.parts()).toBeGreaterThan(300); // none but its country, without the town
+    const a = await start([{ ...town, elevFt: 100 }], 'low', lines);
+    a.look(town.pos, 5000, 0, -1.57); await a.run(400);
+    // The town itself, and not only the country round it.
+    expect(a.shown().filter((p) => p.use === Use.Wall && Math.hypot(p.row[0], p.row[1]) < 0.5).length).toBeGreaterThan(1000);
   });
   it('lays streets on the ground where a landmark makes the floor', async () => {
     const a = await start([place('tar-valon', [0, 0], 'tar-valon')]);
@@ -187,10 +188,10 @@ describe('the settlements layer', { timeout: 120_000 }, () => {
       // Near by, a house is the walls that close.ts makes: windows and garden walls are thinner than a house.
       const walls = (d: number[]) => Math.min(Math.hypot(d[0], d[2]), Math.hypot(d[AT.deep], d[AT.deep + 2])) * MILE > 9;
       for (const { use, size, big, data: d } of a.shown()) if ((use === Use.House || use === Use.Quarter || use === Use.Ward || (use === Use.Wall && !big && walls(d))) && size > 0.5 && d[AT.tall] * MILE > 4 && d[AT.up] < 4 / MILE) {
-        // Its share in each part of town, as a block may stand across the line between two.
+        // Its share in each part of town, as a block may stand across the line between two. All four are in view from a mile up.
         const wide = Math.hypot(d[0], d[2]), deep = Math.hypot(d[AT.deep], d[AT.deep + 2]), side = Math.sqrt(wide * deep) / 2;
-        const within = (v: number, lo: number) => Math.max(0, Math.min(v + side, lo + 0.45) - Math.max(v - side, lo));
-        for (let k = 0; k < 4; k++) on[k] += within(d[AT.x], k > 1 ? 0 : -0.45) * within(d[AT.z], k % 2 ? 0 : -0.45);
+        const within = (v: number, lo: number) => Math.max(0, Math.min(v + side, lo + 0.25) - Math.max(v - side, lo));
+        for (let k = 0; k < 4; k++) on[k] += within(d[AT.x], k > 1 ? 0 : -0.25) * within(d[AT.z], k % 2 ? 0 : -0.25);
       }
       seen.push([miles, on]);
     }
