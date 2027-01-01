@@ -9,11 +9,13 @@ const dyed = (role: Role, b: Biome): Mat => `${role}|${b}`;
 /** Things to choose from, repeated to weight them. */
 type Mix<T> = readonly T[];
 
-const THATCH = dyed('roof', Biome.Steppe), SLATE = dyed('stone', Biome.Rock), TURF = dyed('leaf', Biome.Grassland);
+export const THATCH = dyed('roof', Biome.Steppe), SLATE = dyed('stone', Biome.Rock), TURF = dyed('leaf', Biome.Grassland);
 const PLASTER: Mat = 'whitestone', BRICK = dyed('wall', Biome.Desert), DARK = dyed('stone', Biome.BlastedLands);
 const BLUE = dyed('roof', Biome.Ocean), GREEN = dyed('roof', Biome.Forest), TEAL = dyed('roof', Biome.Shallows);
 const OCHRE = dyed('roof', Biome.Desert), PLUM = dyed('roof', Biome.Blight), CLAY = dyed('wall', Biome.Desert);
-export const WATER = dyed('metal', Biome.Shallows), PAVING: Mat = 'road';
+export const WATER = dyed('metal', Biome.Shallows), PAVING: Mat = 'road', GROUND = dyed('road', Biome.City);
+export const GRASS = TURF, TILE = dyed('roof', Biome.Rock), // the roof role alone may come out in several colours
+  WORN = dyed('leaf', Biome.Steppe), CONIFER = dyed('leaf', Biome.Conifer), EARTH = dyed('leaf', Biome.Hills), REEDS = dyed('leaf', Biome.Swamp);
 export const CROPS: Mix<Mat> = [dyed('leaf', Biome.Farmland), dyed('leaf', Biome.Farmland), dyed('leaf', Biome.Grassland), dyed('leaf', Biome.Steppe), dyed('leaf', Biome.Hills)];
 
 export type Mark =
@@ -159,8 +161,8 @@ export const own: Record<string, Own> = {
   whitebridge: { radius: 1500, heart: 260, docks: true, kit: { body: [BRICK, 'stone'], storeys: [2, 3] } },
   aringill: { radius: 1500, docks: true }, maerone: { docks: true }, 'four-kings': { radius: 1000, kit: { walled: [], body: ['wood', 'wall'] } },
   falme: { radius: 1700, docks: true },
-  // Thatched houses scattered round a broad Green.
-  'emonds-field': { radius: 720, heart: 190 }, 'watch-hill': { radius: 560 },
+  // Laid out by hand in emonds-field.ts. The radius reaches from the Wagon Bridge past the last houses.
+  'emonds-field': { radius: 1100 }, 'watch-hill': { radius: 560 },
   // Close-set houses on tall redstone footings, above the floods.
   'taren-ferry': { radius: 480, docks: true, kit: { body: [BRICK, 'wood'], gap: 6, storeys: [2, 3] } },
   abila: { heart: 170, kit: { walled: [] } }, sienda: { kit: { walled: [] } }, tremonsien: { radius: 620 },
