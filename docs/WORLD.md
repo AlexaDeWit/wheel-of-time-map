@@ -23,13 +23,19 @@
 | `lake` | `ring`, optional `elevFt` |
 | `range` | `type` mountains or hills, `path` of `[x, y, peakFt, halfWidthMiles]` |
 | `peak` | `pos`, `elevFt`, `radiusMiles`, optional `crater` |
-| `pass` | `pos`, `elevFt`. Cuts a notch through the nearest range |
+| `pass` | `pos`, `elevFt`. Cuts a notch through the nearest range, which dips towards it |
 | `river` | `path` of `[x, y, widthMiles]` from source to mouth, `into` for the river it joins. An arm may start on another river |
 | `cliff` | `path`, `dropFt`. The low side is on the right of travel. Two with one id are the walls of a trench |
 | `ground` | `ring`, `biome`, `trees` 0 to 1, `edgeMiles`. Later ones win |
 | `upland` | `ring`, `elevFt`, `edgeMiles` |
 
 Points can be coarse. Coasts, rivers and ground edges are smoothed and roughened, gently near places. Roads pass through every given point and wander between them. Rivers and lakes go into `world.json` exactly as carved: a lake region takes the rings of the lakes named after it (`thousand-lakes-3` belongs to `thousand-lakes`). Rivers need no heights: each bed is made to fall and its valley is cut to fit. Small islands without a ring, and places that a rough coast would drown, get a little land.
+
+## Mountains
+
+`tools/bake/ranges.py` works out each range on its own grid before any tile is drawn: the ground rises along a belt while streams cut it down. Crests, spurs, side valleys and foothills come out of that. `path` says where a range runs, how high and how wide. The crest wanders off it by up to about half the width. Rivers in `geometry.json` cut through or rise in the range, a `pass` makes it dip, and towns and stedding in it lie in valleys. Their courses come from the books. The shape of each valley is invention.
+
+Results are kept in `out/ranges`, so only the first bake after a change to a range is slow (about a minute).
 
 ## Rules for changing `tools/bake`
 
