@@ -10,12 +10,14 @@ export interface Pad {
   floorFt: number;
   /** How far under the floor the terrain lies, so that it never shows through. */
   dropFt: number;
+  /** The same from half a mile beyond the ring, where the ground meets the rivers again. */
+  outerDropFt: number;
   /** Miles beyond the ring over which elevFt() stays at the floor, and then comes down to the terrain. The
    *  landmark's own ground must follow elevFt() there. */
   bank: [level: number, end: number];
   /** Miles beyond the ring that the terrain is level, and where it has its own shape again. */
   ground: [level: number, end: number];
-  /** Where a river enters. There is no bank there. */
+  /** Circles along the rivers outside the ring. There is no bank there. */
   mouths: { at: XY; radius: number }[];
 }
 /** The default export of a `pad.ts` in a landmark's folder. Null where its place is not in this world. */
@@ -36,6 +38,8 @@ export function milesOutside(ring: XY[], x: number, y: number): number {
   return inside ? 0 : Math.sqrt(best);
 }
 
+const dropAt = (p: Pad, miles: number) => p.dropFt + (p.outerDropFt - p.dropFt) * ease(miles / 0.5);
+
 const boxes = new WeakMap<Pad, [number, number, number, number]>();
 function touches(p: Pad, x0: number, y0: number, x1: number, y1: number, more: number): boolean {
   let b = boxes.get(p);
@@ -54,8 +58,9 @@ export function padsIn(pads: Pad[], { z, tx, ty }: TileId): Pad[] {
 
 /** Height of the terrain at a point, where it would be `ft` without the pads. */
 export function levelled(pads: Pad[], x: number, y: number, ft: number): number {
-  for (const p of pads) {
-    if (touches(p, x, y, x, y, p.ground[1])) ft += (p.floorFt - p.dropFt - ft) * fall(milesOutside(p.ring, x, y), p.ground);
+  for (const p of pads) if (touches(p, x, y, x, y, p.ground[1])) {
+    const miles = milesOutside(p.ring, x, y);
+    ft += (p.floorFt - dropAt(p, miles) - ft) * fall(miles, p.ground);
   }
   return ft;
 }
@@ -67,10 +72,13 @@ export function laidOver(pads: Pad[], x: number, y: number): number {
     const miles = milesOutside(p.ring, x, y);
     let share = fall(miles, p.bank);
     if (miles) for (const { at, radius } of p.mouths) share *= ease((Math.hypot(x - at[0], y - at[1]) - radius) / 0.2);
-    ft = Math.max(ft, p.dropFt * share);
+    ft = Math.max(ft, dropAt(p, miles) * share);
   }
   return ft;
 }
+
+/** Whether a landmark fills a point with ground or water of its own. */
+export const isFilled = (pads: Pad[], x: number, y: number) => pads.some((p) => touches(p, x, y, x, y, 0) && !milesOutside(p.ring, x, y));
 
 /** The stretches of a line that lie inside a ring, in miles along it. */
 export function stretchesInside(pads: Pad[], length: number, place: (miles: number) => { x: number; y: number }): [number, number][] {

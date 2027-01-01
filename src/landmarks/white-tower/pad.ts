@@ -6,15 +6,17 @@ import { farEast, farWest, LAKE_NORTH, LAKE_SOUTH, QUAY_FT, rim } from './plan';
 const makePad: MakePad = (world) => {
   const place = world.places.find((p) => p.id === 'white-tower');
   if (!place) return null;
-  const { pos: [x, y], elevFt } = place, mid = (z: number) => (farEast(z) + farWest(z)) / 2;
-  const mouth = (z: number) => ({ at: [x + mid(z), y - z] as XY, radius: (farEast(z) - farWest(z)) / 2 + 0.05 });
+  const { pos: [x, y], elevFt } = place;
+  const mouths = world.lines.filter((l) => l.type === 'river').flatMap((l) => l.points)
+    .filter(([px, py]) => Math.hypot(px - x, py - y) < 12 && (y - py < LAKE_NORTH + 0.3 || y - py > LAKE_SOUTH - 0.3))
+    .map(([px, py, , wide]) => ({ at: [px, py] as XY, radius: wide / 2 + 0.1 }));
   return {
     ring: Array.from({ length: 64 }, (_, i) => {
       const [rx, rz] = rim(farEast, farWest, LAKE_NORTH, LAKE_SOUTH, i / 64);
       return [x + rx, y - rz];
     }),
-    floorFt: (riverFt(world, place.pos, 4) ?? elevFt) + QUAY_FT, dropFt: QUAY_FT + 12,
-    bank: [0.75, 1.6], ground: [1.8, 5], mouths: [mouth(LAKE_NORTH), mouth(LAKE_SOUTH)],
+    floorFt: (riverFt(world, place.pos, 4) ?? elevFt) + QUAY_FT, dropFt: QUAY_FT + 12, outerDropFt: QUAY_FT + 2,
+    bank: [0.75, 1.6], ground: [1.8, 5], mouths,
   };
 };
 export default makePad;

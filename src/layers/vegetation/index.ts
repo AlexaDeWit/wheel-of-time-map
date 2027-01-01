@@ -4,6 +4,8 @@
 // and at the end the last ones sink into the ground. They stand in woods, never alone on open land.
 import { DynamicDrawUsage, Frustum, InstancedBufferAttribute, InstancedMesh, Matrix4, Sphere, Vector2, Vector3, type BufferGeometry, type Material } from 'three';
 import { Biome, FEET_PER_MILE, type Ctx, type Layer, type Role, type StylePack } from '../../contracts';
+import { isFilled, type Pad } from '../../core/pad';
+import { padsOf } from '../../core/pads';
 import { footprints, onFootprint, sector } from '../settlements/footprint';
 import { placed } from '../settlements/seat';
 import { BROAD, NEEDLE, Sheet, TIERS } from '../settlements/shapes';
@@ -68,7 +70,7 @@ const PROJECT = /* glsl */ `
 let ctx: Ctx, stops: (() => void)[] = [], near: number, limit = 0, timer = 0, drawnNear = 1, dirty = true, shown = '';
 const uBase = { value: new Vector3() }, uGrow = { value: new Vector2(1, POWER) }, uCut = { value: 100 };
 const chunks = new Map<string, Chunk>(), base = { x: 0, y: 0 };
-let queue: Chunk[] = [], tick = 0;
+let queue: Chunk[] = [], tick = 0, pads: Pad[] = [];
 interface Drawn { kind: Kind; mesh: InstancedMesh; rank: InstancedBufferAttribute; size: number }
 const drawn = new Map<Kind, Drawn>();
 let materials = new Map<Kind, Material>();
@@ -105,7 +107,7 @@ function grow(c: Chunk) {
     const i = c.i * CELLS * step + a * step, j = c.j * CELLS * step + b * step, rank = rankOf(i, j), wide = SPACING * 2 ** Math.min(rank, 6);
     p[0] = i * SPACING + (dice(i, j, 1) - 0.5) * wide * 0.85; p[1] = j * SPACING + (dice(i, j, 2) - 0.5) * wide * 0.85;
     const cover = coverAt(ctx.terrain, p);
-    if (!cover || cover.shore < 0 || cover.trees < WOOD || cover.biome === Biome.City || dice(i, j, 3) > 0.55 + cover.trees) continue;
+    if (!cover || isFilled(pads, wrapNear(p[0]), p[1]) || cover.shore < 0 || cover.trees < WOOD || cover.biome === Biome.City || dice(i, j, 3) > 0.55 + cover.trees) continue;
     // None among houses and fields: towns plant their own.
     if (by.some((t) => { const dx = wrapNear(p[0] - t.pos[0]), dy = p[1] - t.pos[1]; return Math.hypot(dx, dy) / swell < t.toward[sector(Math.atan2(dy, dx))]; })) continue;
     const elev = ctx.terrain.elevFt(p), kind = kindAt(cover.biome, elev, p[1], dice(i, j, 4));
@@ -209,6 +211,7 @@ const vegetation: Layer = {
   name: 'vegetation',
   init(c) {
     ctx = c;
+    pads = [...padsOf(c.world).values()];
     near = limit = drawnNear = NEAR[c.quality.tier];
     makeMaterials(c.style);
     stops = [onFootprint((_, was, now) => {

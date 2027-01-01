@@ -2,8 +2,8 @@
 import { readFileSync } from 'node:fs';
 import { Mesh } from 'three';
 import { describe, expect, it } from 'vitest';
-import type { World } from '../../contracts';
-import { laidOver, stretchesInside } from '../../core/pad';
+import type { Line, World } from '../../contracts';
+import { laidOver, milesOutside, stretchesInside } from '../../core/pad';
 import { padsOf } from '../../core/pads';
 import { MovingSpace } from '../../core/space';
 import { sampleHeightFt, tileKey, tilePath, tileSize, type TileId } from '../../core/tiles';
@@ -17,8 +17,13 @@ import { TileTree, type View } from './tree';
 
 const root = 'public/test-world/';
 const test = JSON.parse(readFileSync(`${root}world.json`, 'utf8')) as World;
+/** A river that bends as the Erinin does on its way into and out of the water round the island. */
+const river: Line = {
+  id: 'r', name: 'R', type: 'river', importance: 1, confidence: 'high',
+  points: [[-2.4, 11.9], [-1.5, 10], [-1, 8.6], [0.2, 7.5], [0.3, 7], [2.1, 0], [0.7, -6.2], [0.7, -7.3], [1.4, -8.9], [2.3, -10.3]].map(([x, y]) => [x, y, 900, 1.7]),
+};
 /** The invented test world, with a White Tower set down on its uneven ground. */
-const world: World = { ...test, places: [...test.places, { ...test.places[0], id: 'white-tower', landmark: 'white-tower', pos: [0, 0], elevFt: 900 }] };
+const world: World = { ...test, places: [...test.places, { ...test.places[0], id: 'white-tower', landmark: 'white-tower', pos: [0, 0], elevFt: 900 }], lines: [...test.lines, river] };
 const pads = [...padsOf(world).values()];
 
 function load(eye: [number, number], up: number, reach = 1.9) {
@@ -101,8 +106,16 @@ describe('the ground under Tar Valon', () => {
       for (let i = 0; i < p.count; i++) {
         const over = p.getY(i) + pad.floorFt - terrainFt(p.getX(i) / 6000, -p.getZ(i) / 6000);
         expect(over).toBeLessThan(pad.dropFt + 0.1);
+        const x = p.getX(i) / 6000, y = -p.getZ(i) / 6000, miles = milesOutside(pad.ring, x, y);
+        if (miles > 0.3 && miles < 1.5) expect(Math.abs(p.getY(i) + pad.floorFt - elevFt(x, y)), `${x}, ${y}`).toBeLessThan(1.1);
         if (i > p.count - 50) expect(over).toBeLessThan(0); // the outer edge is tucked in
       }
+    }
+  });
+  it('lets the river in and out without a bank across it', () => {
+    for (const [i, a] of river.points.entries()) for (let t = 0; t < 1 && i + 1 < river.points.length; t += 0.1) {
+      const b = river.points[i + 1], x = a[0] + (b[0] - a[0]) * t, y = a[1] + (b[1] - a[1]) * t, miles = milesOutside(pad.ring, x, y);
+      if (miles > 0 && miles < 1.8) expect(elevFt(x, y), `${x}, ${y}`).toBeLessThan(900);
     }
   });
   it('stops roads and rivers at the water round the island', () => {
