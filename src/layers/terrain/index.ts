@@ -2,7 +2,7 @@
 // cover read from two texture arrays that hold one tile a layer. tree.ts picks the tiles, prepare.ts makes them.
 import {
   BufferAttribute, DataArrayTexture, DataTexture, Frustum, HalfFloatType, InstancedBufferAttribute, InstancedBufferGeometry,
-  LinearFilter, Matrix4, Mesh, RGBAFormat, Box3, Vector3, DynamicDrawUsage, UnsignedByteType, type NodeMaterial, type TextureDataType, type WebGPURenderer,
+  LinearFilter, Matrix4, Mesh, RGBAFormat, Box3, Vector3, UnsignedByteType, type NodeMaterial, type TextureDataType, type WebGPURenderer,
 } from 'three/webgpu';
 import { renderGroup, uniform } from 'three/tsl';
 import { FEET_PER_MILE, type Ctx, type Quality, type ServiceLayer, type StylePack, type Terrain } from '../../contracts';
@@ -71,7 +71,7 @@ function grid(cells: number): InstancedBufferGeometry {
   const g = new InstancedBufferGeometry();
   g.setIndex(index).setAttribute('position', new BufferAttribute(new Float32Array(pos), 3));
   for (const [name, size] of [['aPatch', 4], ['aOwn', 4], ['aFar', 4], ['aMore', 3], ['aClip', 4]] as const) {
-    g.setAttribute(name, new InstancedBufferAttribute(new Float32Array(MAX_PATCHES * size), size).setUsage(DynamicDrawUsage));
+    g.setAttribute(name, new InstancedBufferAttribute(new Float32Array(MAX_PATCHES * size), size));
   }
   g.instanceCount = 0;
   return g;

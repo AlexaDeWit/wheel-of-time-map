@@ -1,6 +1,6 @@
 // What every shader shares. Shaders are three.js shader nodes (TSL), which three turns into WGSL.
 import {
-  BufferGeometry, DoubleSide, DynamicDrawUsage, FrontSide, InstancedBufferAttribute, InstancedBufferGeometry, InstancedInterleavedBuffer, InterleavedBufferAttribute, Matrix4, Mesh, NodeMaterial, Sphere, Vector2, Vector3,
+  BufferGeometry, DoubleSide, FrontSide, InstancedBufferAttribute, InstancedBufferGeometry, InstancedInterleavedBuffer, InterleavedBufferAttribute, Matrix4, Mesh, NodeMaterial, Sphere, Vector2, Vector3,
   type Material, type Node,
 } from 'three/webgpu';
 import {
@@ -135,10 +135,10 @@ export class Instances extends Mesh<InstancedBufferGeometry> {
     for (const k of ['position', 'normal', 'aBand']) if (shape.attributes[k]) g.setAttribute(k, shape.attributes[k]);
     super(g, material);
     this.matrices = new Float32Array(most * 16);
-    this.buffer = new InstancedInterleavedBuffer(this.matrices, 16).setUsage(DynamicDrawUsage) as InstancedInterleavedBuffer;
+    this.buffer = new InstancedInterleavedBuffer(this.matrices, 16);
     for (let i = 0; i < 4; i++) g.setAttribute(`aM${i}`, new InterleavedBufferAttribute(this.buffer, 4, i * 4));
     for (const [name, size] of Object.entries(extra)) {
-      const a = new InstancedBufferAttribute((this.extra[name] = new Float32Array(most * size)), size).setUsage(DynamicDrawUsage) as InstancedBufferAttribute;
+      const a = new InstancedBufferAttribute((this.extra[name] = new Float32Array(most * size)), size);
       g.setAttribute(name, a);
       this.more.push(a);
     }

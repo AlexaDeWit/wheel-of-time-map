@@ -1,6 +1,6 @@
 // Draws every river, or every road, as one mesh. Points are picked again as the camera moves, so detail
 // is spent where it shows and a whole continent of lines costs one draw call.
-import { BufferAttribute, BufferGeometry, DynamicDrawUsage, Float32BufferAttribute, Mesh, Vector2, type NodeMaterial } from 'three/webgpu';
+import { BufferAttribute, BufferGeometry, Float32BufferAttribute, Mesh, Vector2, type NodeMaterial } from 'three/webgpu';
 import { Discard, abs, attribute, cameraProjectionMatrix, cameraViewMatrix, clamp, dot, float, max, min, normalize, renderGroup, select, smoothstep, uniform, varying, vec3, vec4 } from 'three/tsl';
 import type { Ctx, Frame, Line, StylePack, XY } from '../../contracts';
 import { columnOf, modelAt, pull, sceneUniforms, sight, styledMaterial, toClip, type F, type V3, type V4 } from '../../core/shader';
@@ -167,10 +167,9 @@ export class Ribbons {
     const g = new BufferGeometry();
     for (const name of ['aAt', 'aSide', 'aLook']) {
       const a = new Float32BufferAttribute(new Float32Array(points * 8), 4);
-      a.setUsage(DynamicDrawUsage);
       g.setAttribute(name, a);
     }
-    g.setIndex(new BufferAttribute(new Uint32Array(points * 6), 1).setUsage(DynamicDrawUsage));
+    g.setIndex(new BufferAttribute(new Uint32Array(points * 6), 1));
     this.mesh.geometry = g;
   }
 

@@ -44,7 +44,8 @@ const shayolGhul: PlacedLandmark = {
           return { a: Biome.BlastedLands, b: Biome.Rock, mix: 0.35 * pale };
         },
       }),
-      patch(style, { // the fog of Thakan'dar, a sea of slow swells lapping round the foot
+      patch(style, { // the fog of Thakan'dar, a sea of swells lapping round the foot
+        doubleSided: true,
         rings: level === 0 ? 24 : 12, segments: level === 0 ? 72 : 36,
         point(ring, turn) {
           const r = 14 * MILE * (ring / (level === 0 ? 24 : 12)), a = turn * 2 * Math.PI;
@@ -52,13 +53,12 @@ const shayolGhul: PlacedLandmark = {
         },
         height(x, z, ground, ring) {
           if (ring === 0) foot = footFt(ground, REACH);
+          if (ring >= (level === 0 ? 23 : 11)) return Math.min(foot, ground.at(x, z)) - 400; // spills down over the rim
           return foot + 700 + 800 * noise((x / MILE) * 0.45 + 50, (z / MILE) * 0.45 + 50);
         },
         cover: () => ({ a: Biome.Ice }),
       }),
-      bank(style, level === 2
-        ? [...billowRing(14, 3.6, 17_800, 1.7, 2), ...billowRing(18, 6, 16_500, 2, 3)]
-        : [...billowRing(16, 3.4, 18_200, 1.3, 2), ...billowRing(22, 5, 17_200, 1.5, 3), ...billowRing(28, 7, 16_000, 1.7, 4)], 0.006),
+      bank(style, [...billowRing(16, 3.4, 17_000, 1.3, 2, 0.5), ...billowRing(22, 5, 17_000, 1.5, 3), ...billowRing(28, 7, 17_000, 1.7, 4, -0.4)], 0.006),
     );
     if (level < 2) {
       const kit = new Kit();

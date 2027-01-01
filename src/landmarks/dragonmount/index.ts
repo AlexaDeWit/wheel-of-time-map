@@ -2,7 +2,8 @@
 // From the books: black rock with a white cap, trees that give out less than halfway up, and clouds that
 // wreathe it less than halfway to the peak. The rent in its side comes from a readers' encyclopaedia.
 // The books give no height. 30,000 ft is our choice. So is turning the rent towards Tar Valon, and so is the
-// glow in the crater and the woods' patchy edge. The style draws the smoke from "smoke-vent".
+// glow in the crater and the woods' patchy edge. The rock is black in the books: a
+// style dyes it to its own palette, as Woven does in plum. The style draws the smoke from "smoke-vent".
 import { Group, Mesh } from 'three/webgpu';
 import { Biome, FEET_PER_MILE as MILE } from '../../contracts';
 import { bank, billowRing, drum, footFt, noise, patch, ridges, riding, smokeVent, smooth, type Ground, type PlacedLandmark } from '../kit';
@@ -57,7 +58,7 @@ const dragonmount: PlacedLandmark = {
     const glow = new Mesh(drum(VENT.radius * 0.55, VENT.radius * 0.45, 30, 14).deleteAttribute('uv'), style.material('glow'));
     glow.position.set(VENT.x, 0, VENT.z);
     // An upper row tucked against the rock, and lower, smaller billows in front of it.
-    const n = level === 2 ? 20 : 34, wreath = bank(style, [...billowRing(n, 4.7, 13_200, 0.95, 2), ...billowRing(n, 5.5, 11_600, 0.8, 3)], 0.002);
+    const wreath = bank(style, [...billowRing(24, 5.2, 11_200, 0.95, 2, 0.15), ...billowRing(26, 6.1, 11_200, 0.9, 3, -0.4)], 0.002);
     return new Group().add(mountain, wreath, riding(glow, ventFt), smokeVent(VENT.x, VENT.z, VENT.radius, ventFt));
   },
 };
