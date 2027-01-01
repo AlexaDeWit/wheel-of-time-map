@@ -586,7 +586,7 @@ const settlements: Layer = {
     for (const t of towns) for (const d of [...t.districts, ...t.old]) { colour(d.far, style); if (d.close?.taking) leave(d); else if (d.close?.stock) colour(d.close.stock, style); }
     lookAll();
   },
-  dispose() { stop?.(); pool.dispose(); desk.dispose(); waiting.clear(); if (counted) { warmth.waiting--; counted = false; } towns = []; todo = []; near.clear(); squares.clear(); lived = null; asked = false; finer = wanted = tuned = turned = thinned = give = gain = lately = 1; stood.miles = Infinity; },
+  dispose() { stop?.(); for (const { place: { id } } of towns) { setWays(id, null); dropFootprint(id); } pool.dispose(); desk.dispose(); waiting.clear(); if (counted) { warmth.waiting--; counted = false; } towns = []; todo = []; near.clear(); squares.clear(); lived = null; asked = false; finer = wanted = tuned = turned = thinned = give = gain = lately = 1; stood.miles = Infinity; },
 };
 const row = new Float32Array(ROW);
 export default settlements;
