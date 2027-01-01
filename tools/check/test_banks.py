@@ -26,6 +26,15 @@ class Banks(unittest.TestCase):
                         [{"place": "p", "river": "r", "bank": bank, "says": "", "src": ""}])
             self.assertEqual(len(found), want, (x, bank))
 
+    def test_outside_a_sharp_bend(self):
+        # It turns back to the left, so beyond the corner is the right bank, though the first reach alone says left.
+        river = {"id": "r", "points": [[0, 0, 0, .1], [10, 0, 0, .1], [0, 1, 0, .1]]}
+        for bank, want in (("right", 0), ("left", 1)):
+            found = []
+            check_banks({"places": [{"id": "p", "pos": [11, 3]}], "lines": [river]}, found.append,
+                        [{"place": "p", "river": "r", "bank": bank, "says": "", "src": ""}])
+            self.assertEqual(len(found), want, bank)
+
 
 if __name__ == "__main__":
     unittest.main()

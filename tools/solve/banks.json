@@ -2,6 +2,8 @@
   {"place": "alindaer", "river": "river-erinin-west-channel", "bank": "right", "says": "southwest of Tar Valon", "src": "Companion"},
   {"place": "alkindar", "river": "river-eldar", "bank": "right", "says": "west bank", "src": "CoT"},
   {"place": "aringill", "river": "river-erinin", "bank": "right", "says": "west bank, facing Maerone", "src": "Companion; LoC"},
+  {"place": "boannda", "river": "river-eldar", "bank": "left", "says": "on the point of land where the Boern runs into the Eldar", "src": "TFoH 49"},
+  {"place": "boannda", "river": "river-boern", "bank": "right", "says": "on the point of land where the Boern runs into the Eldar", "src": "TFoH 49"},
   {"place": "cairhien-city", "river": "river-alguenya", "bank": "left", "says": "the river is on the city's west, hard along one wall", "src": "TGH 25; ACoS"},
   {"place": "coramen", "river": "river-eldar", "bank": "left", "says": "east bank", "src": "CoT"},
   {"place": "cormaed", "river": "river-eldar", "bank": "left", "says": "on the Altaran side, with a ferry to the Amadician", "src": "TFoH 56"},

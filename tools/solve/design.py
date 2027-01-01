@@ -429,7 +429,7 @@ LANDMARK = {"white-tower": "white-tower", "tar-valon": "tar-valon", "dragonmount
 FILLS = {
     "tear-city": [
         ("The city stands on the east bank of the Erinin.",
-         "The books disagree. One line puts its docks on the west bank. But travellers from Illian, to the west, arrive by ferry, and the ride east from the city meets no river.", None),
+         "The books disagree. One line in the novels, and the Companion, put its docks on the west bank. But travellers from Illian, to the west, arrive by ferry, and the ride east from the city meets no river.", None),
     ],
     "emonds-field": [
         ("Each cottage stands at the front of its own hedged or walled plot, with a shed and a kitchen garden behind it.",
