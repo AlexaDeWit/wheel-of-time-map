@@ -6,7 +6,7 @@ import type { Biome, Ctx, Placing, Role, StylePack } from '../../contracts';
 import { instance, Instances, sceneUniforms, seedOf, turned, warm, type F, type V3, type V4 } from '../../core/shader';
 import { SEEN as OWN } from './close';
 import { Use, USES, type Mat, type Part } from './plan';
-import { hashText } from './random';
+import { seedAt } from './random';
 import { shape, type Shape } from './shapes';
 
 const FT = 1 / 6000;
@@ -34,6 +34,11 @@ export const grown = (big: F, feet: F, seed: F): F => {
 /** The same for one of a town's far parts, which shows while its order is within the share its district draws. */
 const within = (order: F, share: F): F => ease(share.mul(1 + EASE).sub(order).div(share.mul(EASE)));
 
+/** Stands for Use.Ground in aLod for ground laid close by. Its aElev holds other things: the height of the ground
+ *  under it, that of the far tile it lies on, and how that tile leans along the part's width and depth. */
+const LAYERED = 5;
+export const layered = (p: Part) => p.use === Use.Ground && !!p.far;
+
 /** Puts a part on the ground. Like seated() in core/shader.ts, but a town grows as one thing round its centre
  *  when the camera climbs. `towns` holds three texels a row: centre from the camera (x, z), town scale, camera
  *  height; then house swell, mark swell, growth, how far its near parts have come in; then the shares of its houses and fields.
@@ -49,11 +54,12 @@ const placing = (towns: DataTexture): Placing => (p0) => {
   // Water at one end: the part shrinks away towards it and keeps the height of the dry end.
   const wet0 = pair.x.lessThan(-5), wet1 = pair.y.lessThan(-5);
   const dry = select(wet0, select(wet1, 0, part), select(wet1, float(1).sub(part), 1));
-  const ground = mix(select(wet0, pair.y, pair.x), select(wet1, pair.x, pair.y), part);
-  const root = vec3(t0.x.add(at.x.mul(ts)), ground.mul(uExaggeration).sub(t0.w), t0.y.add(at.z.mul(ts))).toVar();
-
-  const feet = length(root).div(ts.mul(FT)).toVar();
+  const laid = use.equal(LAYERED);
+  const stored = mix(select(wet0, pair.y, pair.x), select(wet1, pair.x, pair.y), part);
+  const rootAt = (height: F) => vec3(t0.x.add(at.x.mul(ts)), height.mul(uExaggeration).sub(t0.w), t0.y.add(at.z.mul(ts)));
+  const feet = length(rootAt(select(laid, elev.y, stored))).div(ts.mul(FT)).toVar();
   const own = grown(float(OWN), feet, seed).mul(t1.w).toVar(); // how far a near part is from standing in for a far one
+  const root = rootAt(select(laid, mix(elev.y, elev.x, own), stored)).toVar();
   const shows = select(lod.x.equal(0), 1, grown(abs(lod.x), feet, seedOf(at)).mul(t1.w));
   const size = select(use.equal(Use.House), within(lod.x, t2.x), select(use.equal(Use.Field), within(lod.x, t2.y), shows)).toVar();
   // Doors and windows grow each round its own middle, which shapes.ts packs into the brightness.
@@ -61,9 +67,11 @@ const placing = (towns: DataTexture): Placing => (p0) => {
   const p = select(pane, mix(middle, p0, size), p0.mul(size)) as unknown as V3;
 
   const swell = select(use.lessThan(0.5), t1.y, select(use.lessThan(1.5), t1.x, 1));
-  const flat = turned(axes, vec3(p.x, 0, p.z)).mul(vec3(1, uExaggeration, 1));
+  const level = turned(axes, vec3(p.x, 0, p.z)).mul(vec3(1, uExaggeration, 1)).toVar();
+  const lean = p.x.mul(elev.z).add(p.z.mul(elev.w)).mul(uExaggeration);
+  const flat = vec3(level.x, select(laid, mix(lean, level.y, own), level.y), level.z);
   const up = p.y.mul(axes[1].y).mul(mix(lod.y, 1, own)).add(mix(lod.z, at.y, own)).mul(t1.z);
-  const local = flat.add(vec3(0, up, 0)).mul(swell).mul(ts).mul(dry);
+  const local = flat.add(vec3(0, up, 0)).mul(swell).mul(ts).mul(select(laid, 1, dry));
   const unpack = vec3(mod(paint.w, 256), mod(floor(paint.w.div(256)), 256), floor(paint.w.div(65536))).div(127);
   return {
     fromEye: root.add(local), axes, seed,
@@ -122,9 +130,9 @@ export function batches(parts: Part[]): Batch[] {
       m[o + 8] = -s * p.d * FT; m[o + 10] = c * p.d * FT;
       m[o + 12] = p.x * FT; m[o + 13] = p.up * FT; m[o + 14] = p.z * FT; m[o + 15] = 1;
       out.order[i] = p.order;
-      const l = out.lod, q = i * 4, seed = p.seed ?? hashText(`${p.x.toFixed(1)},${p.z.toFixed(1)}`) / 4294967296;
+      const l = out.lod, q = i * 4, seed = seedAt(p);
       l[q] = p.use === Use.House || p.use === Use.Field ? p.order : p.shape.startsWith('front') ? -(p.seen ?? 0) : p.seen ?? 0;
-      l[q + 1] = p.far ? p.far.h / p.h : 1; l[q + 2] = (p.far ? p.far.up : p.up) * FT; l[q + 3] = p.use + Math.min(0.998, Math.max(0.002, seed)); // the row joins it when it is drawn
+      l[q + 1] = p.far ? p.far.h / p.h : 1; l[q + 2] = (p.far ? p.far.up : p.up) * FT; l[q + 3] = (layered(p) ? LAYERED : p.use) + Math.min(0.998, Math.max(0.002, seed)); // the row joins it when it is drawn
       for (let u: number = p.use; u < USES; u++) out.ends[u] = i + 1;
     });
     return out;

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Place } from '../../contracts';
 import { type Part } from './plan';
 import { closeUp, floorOf } from './close';
+import { seedAt } from './random';
 import { Walkable } from './spot';
 import { charts, laid, rim } from './charts';
 import { streamAt } from './emonds-field';
@@ -148,7 +149,7 @@ describe('streets', () => {
       const mine = new Set(town.homes.filter((h) => h.x >= 600 && h.x < 1600 && h.z >= z0 && h.z < z0 + 1000).map((h) => h.seed)), far = town.parts.filter((p) => p.home && mine.has(p.seed!));
       const sum = (list: Part[], then: boolean) => {
         const out = new Map<string, number>();
-        for (const p of list) if (!p.seen && p.seed !== undefined) {
+        for (const p of list) if (!p.seen && p.seed !== undefined && !(p.use === Use.Ground && p.seed === (p.on && seedAt(p.on)))) {
           const q = then && p.far ? p.far : p, key = [p.shape, q.mat, q.h.toFixed(3), q.up.toFixed(3), q.shade.toFixed(4), p.d.toFixed(3), p.seed].join();
           out.set(key, (out.get(key) ?? 0) + p.w);
         }
@@ -158,6 +159,20 @@ describe('streets', () => {
       expect(mine.size).toBeGreaterThan(8);
       expect([...b.keys()].sort()).toEqual([...a.keys()].sort());
       for (const [k, w] of a) expect(b.get(k)).toBeCloseTo(w, 3);
+    }
+  });
+  it('lay the same floor as is seen from afar, in the same dyes', () => {
+    for (const [id, culture] of [['caemlyn', 'andoran'], ['baerlon', 'andoran'], ['tear-city', 'tairen']]) {
+      const { town, parts } = near({ id, culture, type: id === 'baerlon' ? 'town' : 'city', importance: 1 }, 600, 600);
+      const tiles = town.parts.filter((p) => p.shape === 'floor' && p.x >= 600 && p.x < 1600 && p.z >= 600 && p.z < 1600), pieces = parts.filter((p) => p.shape === 'floor');
+      expect(tiles.length).toBeGreaterThan(2);
+      for (const t of tiles) {
+        const mine = pieces.filter((p) => p.on === t);
+        expect(mine.reduce((n, p) => n + p.w * p.d, 0) / (t.w * t.d)).toBeCloseTo(1, 1);
+        expect(mine.every((p) => p.seed === seedAt(t) && p.far!.shade === t.shade && p.far!.mat === t.mat && p.far!.h === t.h)).toBe(true);
+      }
+      // Lanes and beds start out as the tile they lie on.
+      for (const p of parts) if (p.use === Use.Ground && p.on && p.far!.mat === p.on.mat) expect([p.seed, p.far!.shade]).toEqual([seedAt(p.on), p.on.shade]);
     }
   });
   it('have open places to stand, clear of every wall', () => {

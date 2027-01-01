@@ -32,12 +32,25 @@ async function start(places: Place[], tier: 'low' | 'high' = 'low') {
     camera.rotation.set(pitch, -heading, 0, 'YXZ');
     camera.updateMatrixWorld(); camera.updateProjectionMatrix();
   };
-  const run = (frames: number) => { for (let i = 0; i < frames; i++) settlements.update({ dt: 0.06, time: i, altitudeMiles: flight.altitudeMiles }); };
+  const run = (frames: number, dt = 0.06) => { for (let i = 0; i < frames; i++) settlements.update({ dt, time: i, altitudeMiles: flight.altitudeMiles }); };
   const meshes = () => { const out: Instances[] = []; scene.traverse((o) => { if (o instanceof Instances && o.visible) out.push(o); }); return out; };
   return {
     look, run, refine, calls: () => meshes().length,
     parts: () => meshes().reduce((n, m) => n + m.geometry.instanceCount, 0),
     triangles: () => meshes().reduce((n, m) => n + (m.geometry.instanceCount * m.geometry.getAttribute('position').count) / 3, 0),
+    /** Far fields, orchards and hedges that the shader shows. */
+    fields: () => {
+      const flush = vi.spyOn(Pool.prototype, 'flush');
+      run(1);
+      const rows = (flush.mock.contexts[0] as Pool).data;
+      flush.mockRestore();
+      let n = 0;
+      for (const m of meshes()) for (let i = 0; i < m.geometry.instanceCount; i++) {
+        const code = Math.floor(m.extra.aLod[i * 4 + 3]);
+        if (code % 8 === Use.Field && m.extra.aLod[i * 4] < rows[Math.floor(code / 8) * ROW + 9]) n++;
+      }
+      return n;
+    },
     /** Swell of each town's houses, as the GPU gets it. */
     swells: () => {
       const out = new Map<number, number>(), flush = vi.spyOn(Pool.prototype, 'flush');
@@ -114,6 +127,22 @@ describe('the settlements layer', () => {
       for (const [k, v] of now) seen.set(k, v);
     }
     expect(came).toBeGreaterThan(1000);
+  });
+  it('brings the fields of a small town in a few at a time', async () => {
+    const a = await start([place('emonds-field', [0, 0], 'andoran', 'village')]);
+    const counts: number[] = [];
+    for (let miles = 3.2; miles > 0.7; miles *= 0.94) { a.look([0, -miles], 900, 0, -0.1); a.run(counts.length ? 20 : 400); counts.push(a.fields()); }
+    const most = Math.max(...counts);
+    expect(most).toBeGreaterThan(300);
+    for (let i = 1; i < counts.length; i++) expect(Math.abs(counts[i] - counts[i - 1])).toBeLessThan(most * 0.3);
+  });
+  it('sends little while the camera turns', async () => {
+    const a = await start([CAEMLYN]);
+    a.look([0.2, -1.1], 200, 0, -0.25); a.run(500);
+    const show = vi.spyOn(Pool.prototype, 'fill');
+    for (let i = 0; i < 30; i++) { a.look([0.2, -1.1], 200, i * 0.05, -0.25); a.run(1, 1 / 30); } // 1.5 radians in a second
+    expect(show.mock.calls.length).toBeLessThan(10);
+    show.mockRestore();
   });
   it('sends nothing new while the view stays as it is, and little from high up', async () => {
     const a = await start([CAEMLYN, TEAR]);

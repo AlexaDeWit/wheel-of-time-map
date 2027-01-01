@@ -41,6 +41,8 @@ export interface Part {
   seen?: number;
   /** What it starts out as when the camera comes near, so that it takes the place of a far part unnoticed. */
   far?: { h: number; up: number; mat: Mat; shade: number };
+  /** The floor tile it lies on from afar. Tiles are wide and stiff, so what lies on one has to follow it. */
+  on?: Part;
 }
 /** A stretch of houses under one roof from afar. Its front looks along +z before turning, at the street. */
 export interface Home { x: number; z: number; turn: number; w: number; d: number; h: number; storeys: number; kind: Kit['shape'][number]; body: Mat; roof: Mat; pitch: number; shade: number;
