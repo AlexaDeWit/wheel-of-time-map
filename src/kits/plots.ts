@@ -24,8 +24,9 @@ export function raiseBuilding(kit: CultureKit, building: Building, seed = 1): Pl
   building.build(b);
   return b.parts;
 }
-/** The quarters that a kit tells apart. Null is the one that all its houses stand in. */
+/** The quarters that a kit tells apart. Null is the one that all its houses stand in. People who live in tents or wagons have none. */
 export function quartersOf(kit: CultureKit): (Quarter | null)[] {
+  if (!kit.houses.length) return [];
   const named = [...new Set(kit.houses.flatMap((h) => h.quarter ?? []))];
   return named.length ? named : [null];
 }

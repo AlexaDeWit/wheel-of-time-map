@@ -6,6 +6,7 @@
   "places": [],
   "details": [
     {"about": "homes", "what": "In Tanchico white-plastered buildings, flat roofs and domes crowd streets that twist around the hills.", "basis": "book", "src": [{"book": "TSR", "ch": 38}, {"book": "TSR", "ch": 46}]},
+    {"about": "homes", "what": "The inland village of Serana is built of wood, under roofs of red, green and blue tile. Washing is boiled in kettles behind the houses.", "basis": "book", "src": [{"book": "KoD", "ch": "prologue"}]},
     {"about": "town", "what": "The city sits on three hilly peninsulas. Each has its own great round place of assembly, and fortresses guard the harbour.", "basis": "book", "src": [{"book": "TSR", "ch": 11}, {"book": "TSR", "ch": 38}]},
     {"about": "power", "what": "A King and a Panarch rule as equals. He has the army and the spending; she has the taxes and the Civil Watch.", "basis": "book", "src": [{"book": "TSR", "ch": 11}, {"book": "TSR", "ch": 38}]},
     {"about": "dress", "what": "Men and women wear thin veils across the face, and lift them to eat.", "basis": "book", "src": [{"book": "TSR", "ch": 46}, {"book": "LoC", "ch": 42}]},
@@ -20,6 +21,6 @@
     {"what": "Fireworks above Tanchico.", "basis": "book", "src": [{"book": "Companion"}], "drawn": []}
   ],
   "open": [
-    "Villages and olive country inland."
+    "Farms and olive country inland."
   ]
 }
