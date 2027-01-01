@@ -186,4 +186,4 @@ export const own: Record<string, Own> = {
   'shadar-logoth': { radius: 5200 },
 };
 /** Never drawn here: a landmark's own model fills them, hardly anything is left to see, or, for Rhuidean, fog hides it. */
-export const absent = new Set(['stone-of-tear', 'black-tower', 'artur-hawkwing-statue-ruin', 'manetheren-city', 'rhuidean']);
+export const absent = new Set(['stone-of-tear', 'black-tower', 'manetheren-city', 'rhuidean']);
