@@ -233,7 +233,7 @@ const tile = pitched(PANTILE, pitchedSize(9, 30, 11)), hallTile = pitched(PANTIL
 export const parts: Forms = {
   ...pick(illianer, 'course', 'cornice', 'quoins', 'balustrade', 'flight', 'quay', 'mooring', 'shaft', 'shaft-broken', 'tower-ring', 'pole', 'jar', 'hoist', 'barn-door'),
   ...pick(tairen, 'fieldstone', 'footing'), ...pick(rivers, 'window-small'),
-  ...pick(andor, 'leafy-crown', 'basin', 'water', 'fountain-bowls', 'fountain-falls', 'hedge'),
+  ...pick(andor, 'basin', 'water', 'fountain-bowls', 'fountain-falls', 'hedge'),
   ...shipParts,
 
   // ---------- Roofs ----------

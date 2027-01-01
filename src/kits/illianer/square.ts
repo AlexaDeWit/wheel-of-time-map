@@ -103,7 +103,7 @@ const assemblage: Building = {
       const length = (x: number, z: number, turn: number, w: number) => { const box = { w, deep: 56, h: 38 }, at = up.from(x, 0, z, turn), v = at.put('block', WHITE, 0, 0, 0, { size: [w, 38, 56], seen: 0 }).walls(w, 56); hip(at, { w, deep: 56, rise: 20, up: 38 }, PURPLE); corners(v, box, WHITE, ['front', 'back'], 0.02); for (const k of SIDES) { const wide = along(k, box); line(v[k], 'cornice', WHITE, wide, 35.8); line(v[k], 'course', WHITE, wide, 18.6); for (const y of [5, 23]) for (const u of spread(Math.round(wide / 25), wide)) worn(v[k], u, y, 0.1, 8, 9.4); } };
       length(s * 89, -40, -s * 0.3, 92); length(s * 158, -2, -s * 1.05, 74);
       for (const [x, z, h, w] of [[125, -28, 92, 17], [184, 36, 70, 14], [50, -74, 112, 17]]) up.put('shaft', WHITE, s * x, 0, z, { size: [w, h, w], seen: 0 }).put('tower-ring', WHITE, s * x, h * 0.66, z, { size: [w * 1.09, 6, w * 1.09], seen: 0 }).put('tower-cone', PURPLE, s * x, h, z, { size: [w * 1.14, w * 1.95, w * 1.14], seen: 0, shade: tone(PURPLE) });
-      for (const z of [44, 72]) { up.put('trunk', 'trunk', s * 70, 0, z, { size: [2, 8, 2] }).put('crown', 'leaf', s * 70, 5, z, { size: [17, 12, 17], shade: 1.1 }); }
+      for (const z of [44, 72]) up.tree(s * 70, z, 18, { kind: 'olive', wide: 18 });
     }
   },
 };

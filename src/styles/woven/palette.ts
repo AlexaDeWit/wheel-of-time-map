@@ -29,7 +29,7 @@ export const trees: Record<Species, readonly [leaves: string, others: string, ba
   oak: ['#4f8444', '#6f8f3e', '#644d3e'], leatherleaf: ['#2f7350', '#3f8048', '#6e5141'], pine: ['#3f7d58', '#568846', '#875e49'], fir: ['#2f6a58', '#3d785c', '#564137'],
   ash: ['#6f9646', '#8a9f42', '#7e6f5d'], paperbark: ['#9cac4c', '#b9ad4c', '#f5e8cc'], sourgum: ['#668a42', '#b5783c', '#5a4439'], willow: ['#9db05a', '#869f54', '#634f40'],
   olive: ['#8f9d6c', '#7c8e62', '#716153'], cypress: ['#5f8a5a', '#75904f', '#786353'], fruit: ['#70994a', '#8ba648', '#634c3d'], jungle: ['#3a8748', '#5a9640', '#8a7a62'],
-  scrub: ['#9a944c', '#b29a50', '#624c3e'], blighted: ['#a3963c', '#8a7a3a', '#4a3b30'], clawing: ['#8f2f35', '#77693a', '#3d3130'],
+  scrub: ['#9a944c', '#b29a50', '#624c3e'], blighted: ['#a3963c', '#8a7a3a', '#4a3b30'], clawing: ['#8f2f35', '#77693a', '#3d3130'], 'ancient-oak': ['#4f8444', '#4f8444', '#6b5241'],
 };
 
 /** The Blight's sickness: blotches of yellow and black, streaked livid red like blood poisoning, and pale things that swell (EotW 48). */

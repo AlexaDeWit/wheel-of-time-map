@@ -2,7 +2,6 @@
 import { GROUND, WORN } from '../../layers/settlements/kits';
 import type { Building, Raise } from '../format';
 import { book, lamp } from './build';
-import { NEEDLES } from './mats';
 
 /** Logs on all four walls of a box, and their crossed ends at its corners. */
 export function logs(b: Raise, w: number, d: number, h: number, shade = 1.15) {
@@ -21,9 +20,7 @@ function house(b: Raise, w: number, deep: number, h: number, rise: number) {
 }
 const light = (side: Raise, x: number, y: number, tall = 6, wide = 6) => side.put('window', 'wood', x, y, 0.7, { size: [wide, tall, undefined], shade: 1.4 });
 function trees(b: Raise, x: number, z: number, i: number) {
-  const t = b.between(38, 66), pine = (i * 7) % 3 === 0;
-  if (pine) b.put('trunk', 'trunk', x, 0, z, { size: [t * 0.045, t * 0.85, t * 0.045], seen: 5 }).put('pine', NEEDLES, x, 0, z, { size: [t * 0.44, t, t * 0.44], turn: b.between(0, 6), seen: 0, shade: b.between(1, 1.25) });
-  else b.put('trunk', 'trunk', x, 0, z, { size: [t * 0.04, t * 0.3, t * 0.04], seen: 5 }).put('fir', NEEDLES, x, 0, z, { size: [t * 0.4, t, t * 0.4], turn: b.between(0, 6), seen: 0, shade: b.between(0.95, 1.2) });
+  b.tree(x, z, b.between(38, 66), { kind: (i * 7) % 3 === 0 ? 'pine' : 'fir' });
 }
 
 export const tellaen: Building = {

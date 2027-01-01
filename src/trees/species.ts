@@ -3,14 +3,14 @@
 import { add, chance, Cloth, cross, mid, TAU, unit, type Form, type Level, type Packed, type V } from './sheets';
 
 /** In this order on the graphics card. */
-export const SPECIES = ['oak', 'leatherleaf', 'pine', 'fir', 'ash', 'paperbark', 'sourgum', 'willow', 'olive', 'cypress', 'fruit', 'jungle', 'scrub', 'blighted', 'clawing'] as const;
+export const SPECIES = ['oak', 'leatherleaf', 'pine', 'fir', 'ash', 'paperbark', 'sourgum', 'willow', 'olive', 'cypress', 'fruit', 'jungle', 'scrub', 'blighted', 'clawing', 'ancient-oak'] as const;
 export type Species = (typeof SPECIES)[number];
 
 /** One bough's worth of cloth. Round ones are domes with a hem; skirts hang in points, as needles do; curtains hang long. */
 interface Bough { at: V; r: number; h: number; kind?: 'round' | 'skirt' | 'curtain'; /** Brightness. */ tone: number; /** How far the hem hangs, in feet. */ hang?: number }
 interface Plan {
   size: readonly [wide: number, tall: number];
-  trunk: { r: number; top: number; /** How much wider at the foot, and how deep its ridges are. */ flare: number; ridge: number; lean?: V; roots?: number };
+  trunk: { r: number; top: number; /** How much wider at the foot, and how deep its ridges are. */ flare: number; ridge: number; lean?: V; roots?: number; /** Feet from the middle to where its roots go under, if they run on over the ground. */ runs?: number };
   boughs: Bough[];
   /** Strips round a bough from afar, pleats in its hem, and how deep they are. */
   sides: number; pleat: number;
@@ -73,10 +73,10 @@ function limb(a: V, b: V, from: number, to: number, bend: number, seed: number):
   };
 }
 /** The trunk: ridged bark, and a foot that spreads into roots. */
-function bole({ r, top, flare, ridge, lean = [0, 0, 0], roots = 5 }: Plan['trunk'], seed: number, twist = 0): Form {
+function bole({ r, top, flare, ridge, lean = [0, 0, 0], roots = 5, runs }: Plan['trunk'], seed: number, twist = 0): Form {
   return {
     at(u, v, level) {
-      const a = u * TAU, y = -2 + (top + 2) * v, foot = Math.exp(-Math.max(0, y) / (r * 1.3)), rough = level > 1 ? ridge * (Math.cos(u * 9 * TAU) * 0.6 + 0.4 * Math.sin(u * 4 * TAU + y * 0.35)) : 0;
+      const a = u * TAU, y = -2 + (top + 2) * v, foot = Math.exp(-Math.max(0, y) / (runs ? 5 : r * 1.3)), rough = level > 1 ? ridge * (Math.cos(u * 9 * TAU) * 0.6 + 0.4 * Math.sin(u * 4 * TAU + y * 0.35)) : 0;
       const wide = r * (1 - 0.55 * v) * (1 + rough) + flare * foot * (level ? 0.55 + 0.75 * Math.max(0, Math.cos(u * roots * TAU + seed)) : 0.7);
       const s = Math.sin(v * Math.PI * 1.1) * r * 0.5, w = twist * r * v;
       return [wide * Math.cos(a) + lean[0] * v * v + s + w * Math.sin(v * 9), y + lean[1] * v, wide * Math.sin(a) + lean[2] * v * v - s * 0.6 + w * Math.cos(v * 7.5)];
@@ -109,7 +109,14 @@ function build(plan: Plan, level: Level, lush: number): Cloth {
   const c = new Cloth(level), { trunk, boughs, sides, fork = trunk.top * 0.45, limb: thick = trunk.r * 0.4 } = plan;
   const mass = boughs.reduce<V>((m, b) => add(m, [b.at[0], b.at[1] + b.h * 0.3, b.at[2]], 1 / boughs.length), [0, 0, 0]);
   const stem = bole(trunk, 1, plan.twist), axis = (y: number): V => { const v = Math.min(1, Math.max(0, (y + 2) / (trunk.top + 2))); return mid(stem.at(0, v, 0), stem.at(0.5, v, 0), 0.5); };
-  if (trunk.r) c.lay(stem, 4, plan.twist ? [0, 0.14, 0.4, 0.7, 1] : [0, 0.14, 1], { bark: true, fine: [2, 3] });
+  if (trunk.runs) {
+    const { r, flare, roots = 5, runs } = trunk, foot = r + flare * 0.9;
+    c.lay(stem, 9, [0, 0.045, 0.1, 0.2, 1], { bark: true, fine: [2, 3] });
+    for (let i = 0; i < roots; i++) { // each on from a ridge of the foot, its own way, and under
+      const a = (i * TAU - 1) / roots, b = a + 0.5 * (chance(i, 31) - 0.5), far = runs * (0.75 + 0.35 * chance(i, 32)), from: V = [foot * 0.72 * Math.cos(a), 0.3, foot * 0.72 * Math.sin(a)];
+      c.lay(limb(from, [far * Math.cos(b), -1.6, far * Math.sin(b)], flare * 0.34, 0.5, -runs * 0.12, i + 60), 3, [0, 0.35, 0.7, 1], { bark: true, born: 1, home: from, fine: [1, 2] });
+    }
+  } else if (trunk.r) c.lay(stem, 4, plan.twist ? [0, 0.14, 0.4, 0.7, 1] : [0, 0.14, 1], { bark: true, fine: [2, 3] });
   for (let k = 0; k < (plan.sap ?? 0); k++) { // it runs down from a split like pus from a sore
     const u0 = chance(k, 61), v0 = 0.2 + 0.5 * chance(k, 62), long = 0.1 + 0.12 * chance(k, 63), at = (u: number, v: number): V => add(stem.at(u0 + (u - 0.5) * 0.11 * (0.3 + 0.7 * Math.sin(Math.PI * (0.12 + 0.8 * v))), v0 - long * (1 - v), 1), stem.out(u0 + (u - 0.5) * 0.11, 0), 0.16 * trunk.r);
     c.lay({ at, out: () => stem.out(u0, 0), tone: () => 1.15 }, 2, [0, 0.5, 1], { born: 1, home: stem.at(u0, v0, 0) });
@@ -221,8 +228,15 @@ const plans: Record<Species, Plan> = {
     size: [56, 58], trunk: { r: 2.3, top: 44, flare: 4.2, ridge: 0.24, lean: [-6, 0, 4], roots: 6 }, sides: 4, pleat: 0.4, leaf: { thick: 5, long: 4.6, wide: 0.3, sick: 0.3 }, fork: 11, limb: 1.25, claw: 15, twist: 1.5, sap: 7,
     boughs: [...ring(4, 17, 30, 3.6, 3, 0.7, 0, { kind: 'curtain', hang: 7 }), ...ring(3, 11, 42, 3.4, 3, 0.9, 0.4, { kind: 'curtain', hang: 5 }), middle(-6, 47, 4, 3.6, 3, 1.05, { kind: 'curtain', hang: 4 })],
   },
+  // The oak in the old foundation at Emond's Field: a bole thirty paces round, and branches as thick as a man (EotW 1).
+  'ancient-oak': {
+    size: [178, 108], trunk: { r: 12.4, top: 66, flare: 8, ridge: 0.05, roots: 9, runs: 40 }, sides: 6, pleat: 0.09, leaf: { thick: 4.4, long: 6, wide: 0.34 }, fork: 27, limb: 3.1,
+    boughs: [...ring(6, 54, 36, 30, 27, 0.78), ...ring(4, 30, 56, 32, 28, 0.98, 0.4), middle(3, 76, -2, 28, 28, 1.24)],
+  },
 };
 export const sizeOf = (s: Species) => plans[s].size;
+/** The round boughs of its crown, in feet: the middle of each, and its half width and half height. */
+export const roundsOf = (s: Species) => plans[s].boughs.map(({ at: [x, y, z], r, h }): readonly [V, number, number] => [[x, y + h * 0.32, z], r, h * 0.68]);
 /** Numbers per species in Packed.dye. */
 export const DYES = 2, LEVEL = 64, CORNER = 256;
 /** A species at one level, one unit wide and tall. `lush` is the share of its leaves that it gets. */

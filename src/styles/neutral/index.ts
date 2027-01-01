@@ -49,7 +49,7 @@ const neutral: StylePack = {
     oak: ['#587a4a', '#67814a', '#66523f'], leatherleaf: ['#456a48', '#4d7049', '#705643'], pine: ['#4f7055', '#5d7a52', '#80604a'], fir: ['#456352', '#4c6a58', '#5c4a3c'],
     ash: ['#6c8a52', '#7d9355', '#82725f'], paperbark: ['#8c9a5c', '#9ba05f', '#e8e2d4'], sourgum: ['#667f4c', '#8e7a4c', '#5f4a3d'], willow: ['#8a9a62', '#7c9060', '#6a5644'],
     olive: ['#869070', '#788468', '#76685a'], cypress: ['#5f7d5e', '#6b805a', '#7d6858'], fruit: ['#6a8a50', '#7c9452', '#6a5241'], jungle: ['#467a48', '#587f46', '#8c7c68'],
-    scrub: ['#8d8b60', '#9a9066', '#66523f'], blighted: ['#857b46', '#736a44', '#4a3d33'], clawing: ['#7c3f42', '#685e40', '#40352f'],
+    scrub: ['#8d8b60', '#9a9066', '#66523f'], blighted: ['#857b46', '#736a44', '#4a3d33'], clawing: ['#7c3f42', '#685e40', '#40352f'], 'ancient-oak': ['#4d6e3c', '#4d6e3c', '#66523f'],
   },
   roads: { color: roleColor.road },
   css: {
