@@ -49,7 +49,7 @@ export function streamAt(x: number): { z: number; wide: number } {
   return { z: az + (bz - az) * t, wide: aw + (bw - aw) * t };
 }
 
-export function* emondsField(b: Builder, kit: Kit): Generator<void, void> {
+export function* emondsField(b: Builder, kit: Kit): Generator<void, P2> {
   const { ground } = b, use = Use.Field;
   /** Details come in order: crops first, then trees, then the things in the yards. */
   const detail = (order: number, from: number) => { for (let i = from, last = 0; i < b.parts.length; i++) {
@@ -70,7 +70,7 @@ export function* emondsField(b: Builder, kit: Kit): Generator<void, void> {
   const along = (a: number, r: number, off = 0): P2 => [r * Math.cos(a) - off * Math.sin(a), r * Math.sin(a) + off * Math.cos(a)];
   const lane = (pts: P2[], width: number, draw = true) => {
     for (const [x, z, turn] of walk(curve(pts, 60), () => 24)) {
-      if (draw) b.add('strip', PAVING, Use.Wall, x, z, turn, 27, 3, width, 0, 1);
+      if (draw) b.add('strip', PAVING, Use.Ground, x, z, turn, 27, 3, width, 0, 1);
       ground.take(x, z, 30, width + 8, turn);
     }
   };
@@ -89,8 +89,8 @@ export function* emondsField(b: Builder, kit: Kit): Generator<void, void> {
   // The stream and its banks.
   for (let i = 1; i < stream.length; i++) {
     const [ax, az, aw] = stream[i - 1], [bx, bz, bw] = stream[i], x = (ax + bx) / 2, z = (az + bz) / 2, wide = (aw + bw) / 2, len = Math.hypot(bx - ax, bz - az), turn = Math.atan2(bz - az, bx - ax);
-    b.add('strip', x < -60 ? GRASS : REEDS, Use.Wall, x, z, turn, len * 1.2, 2.2, wide + 12, 0, 0.8);
-    b.add('strip', WATER, Use.Wall, x, z, turn, len + 1 + wide * 0.14, 3.6, wide, 0, b.between(0.94, 1.1));
+    b.add('strip', x < -60 ? GRASS : REEDS, Use.Ground, x, z, turn, len * 1.2, 2.2, wide + 12, 0, 0.8);
+    b.add('strip', WATER, Use.Ground, x, z, turn, len + 1 + wide * 0.14, 3.6, wide, 0, b.between(0.94, 1.1));
     ground.take(x, z, len * 1.2, wide + 16, turn);
   }
   // The Winespring, from its low outcrop.
@@ -101,9 +101,9 @@ export function* emondsField(b: Builder, kit: Kit): Generator<void, void> {
   // Grass, in squares that follow the ground, and worn where feet and hooves gather.
   for (let x = -815; x < -20; x += 46) for (let z = -176; z < 184; z += 46) {
     if (!inGreen(x, z)) continue;
-    b.add('strip', GRASS, Use.Wall, x, z, 0, 47, 1.2, 47, 0, b.between(0.86, 1.08));
+    b.add('strip', GRASS, Use.Ground, x, z, 0, 47, 1.2, 47, 0, b.between(0.86, 1.08));
   }
-  for (const [x, z] of [[-728, 34], [-560, 30], [-566, -76], [-262, 24], [-270, -68], [-64, 52], [-60, -46], [-690, 62], [-120, 64]]) for (let i = 0; i < 3; i++) b.add('strip', WORN, Use.Wall, x + b.between(-12, 12), z + b.between(-9, 9), b.rng() * TAU, b.between(16, 30), 1.6 + i * 0.3, b.between(12, 22), 0, 0.9);
+  for (const [x, z] of [[-728, 34], [-560, 30], [-566, -76], [-262, 24], [-270, -68], [-64, 52], [-60, -46], [-690, 62], [-120, 64]]) for (let i = 0; i < 3; i++) b.add('strip', WORN, Use.Ground, x + b.between(-12, 12), z + b.between(-9, 9), b.rng() * TAU, b.between(16, 30), 1.6 + i * 0.3, b.between(12, 22), 0, 0.9);
   for (let x = -830; x < 0; x += 14) for (let z = -190; z < 200; z += 14) if (inGreen(x, z)) ground.take(x, z, 14, 14, 0);
 
   // Bridges: two for people on foot, one for wagons.
@@ -126,7 +126,7 @@ export function* emondsField(b: Builder, kit: Kit): Generator<void, void> {
   ground.take(ix, iz, 62, 104, 0);
   const sx = ix + 92, sz = iz + 22; // the stableyard opens towards the stream
   b.add('body', 'wood', Use.Mark, sx, sz, q, 96, 12, 28, 0, 0.9); b.add('gable', THATCH, Use.Mark, sx, sz, q, 98, 24, 29, 12, 1);
-  b.add('strip', EARTH, Use.Wall, ix + 50, iz + 6, 0, 54, 1.5, 96, 0, 0.9);
+  b.add('strip', EARTH, Use.Ground, ix + 50, iz + 6, 0, 54, 1.5, 96, 0, 0.9);
   wall(b, ix + 24, iz - 48, sx + 14, iz - 48, 'stone'); b.add('block', 'wood', use, ix + 52, iz + 28, 0.3, 11, 4, 6); // a cart
   ground.take(sx, sz, 40, 104, 0); ground.take(ix + 50, iz + 6, 60, 104, 0);
   const fx = ix + 4, fz = iz + 158;
@@ -152,7 +152,7 @@ export function* emondsField(b: Builder, kit: Kit): Generator<void, void> {
   // Thane's mill: a weir holds back a pond, and a race turns the wheel.
   const [mx, mz] = MILL;
   b.add('block', 'stone', Use.Wall, 944, 4, 1.45, 104, 7, 9, 0, 0.85);
-  b.add('strip', WATER, Use.Wall, 992, 32, 0.12, 124, 4.4, 9, 0, 1.15); b.add('strip', WATER, Use.Wall, 1062, 42, 0.25, 40, 3.8, 9, 0, 1.15);
+  b.add('strip', WATER, Use.Ground, 992, 32, 0.12, 124, 4.4, 9, 0, 1.15); b.add('strip', WATER, Use.Ground, 1062, 42, 0.25, 40, 3.8, 9, 0, 1.15);
   b.add('block', 'stone', Use.Mark, mx, mz, 0, 58, 11, 36, 0, 0.95); b.add('body', 'whitestone', Use.Mark, mx, mz, 0, 58, 15, 36, 11, 1); b.add('gable', THATCH, Use.Mark, mx, mz, 0, 60, 24, 37, 26, 1);
   b.add('wheel', 'wood', Use.Mark, mx - 4, mz - 23, 0, 18, 18, 6, -1, 0.85); b.add('block', 'wood', use, mx + 31, mz, 0, 7, 8, 8, 18); // hoist
   ground.take(mx, mz, 84, 76, 0); lane([[mx, -44], [mx + 78, -20], [mx + 86, 90], [mx + 20, 104]], 12);
@@ -227,7 +227,7 @@ export function* emondsField(b: Builder, kit: Kit): Generator<void, void> {
   const [px, pz] = along(north, 1080, -170);
   for (const [i, off] of [-62, 0, 62].entries()) {
     const x = px + off * Math.cos(north), z = pz + off * Math.sin(north);
-    b.add('strip', EARTH, Use.Wall, x, z, north, 64, 2, 110, 0, 0.9); b.add('logs', 'wood', Use.Mark, x, z, north + i * 0.2, 30, 26, 30, 0, 1);
+    b.add('strip', EARTH, Use.Ground, x, z, north, 64, 2, 110, 0, 0.9); b.add('logs', 'wood', Use.Mark, x, z, north + i * 0.2, 30, 26, 30, 0, 1);
   }
   ground.take(px, pz, 220, 130, north);
   b.add('tower', 'wood', Use.Mark, -690, 62, 0, 0.9, 10, 0.9, 0, 1.2);
@@ -235,7 +235,7 @@ export function* emondsField(b: Builder, kit: Kit): Generator<void, void> {
   // The Westwood, whose last trees stand among the houses on that side.
   const woods = (x: number, z: number) => Math.min(1, Math.max(0, (-x - 860 + 120 * Math.sin(z / 210)) / 620));
   for (let x = -2400; x < -1000; x += 120) for (let z = -1950; z <= 1950; z += 120) { // its dark floor
-    if (woods(x, z) > 0.3 && Math.hypot(x, z) < 2400 && Math.abs(z) < -x * 1.35) b.add('floor', WOODLAND, Use.Wall, x, z, 0, 122, 1.2, 122, 0, b.between(0.92, 1.06));
+    if (woods(x, z) > 0.3 && Math.hypot(x, z) < 2400 && Math.abs(z) < -x * 1.35) b.add('floor', WOODLAND, Use.Ground, x, z, 0, 122, 1.2, 122, 0, b.between(0.92, 1.06));
   }
   from = b.parts.length;
   for (let i = 0; i < 1250; i++) {
@@ -274,6 +274,7 @@ export function* emondsField(b: Builder, kit: Kit): Generator<void, void> {
   from = b.parts.length;
   yield* fields(b.on({ ...set, blocked }), { ...kit, fields: { ...kit.fields, reach: 16, hedge: 'leaf' } }, 270, () => 1, [north, south, west], false);
   for (const p of b.parts.slice(from)) p.order *= 0.2; // first of all, since they are the largest
+  return [-300, 74]; // on the Green, looking along it
 }
 
 const DARK: Mat = 'trunk';

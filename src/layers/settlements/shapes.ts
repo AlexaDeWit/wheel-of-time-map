@@ -5,6 +5,15 @@ import { BufferAttribute, BufferGeometry } from 'three';
 const FOOT = -0.6;
 type V = [number, number, number];
 
+/** The doors and windows of a house front `storeys` high, standing just clear of the wall. */
+const front = (storeys: number) => () => {
+  const s = new Sheet(), z = 0.5, one = 1 / storeys, pane = (x0: number, x1: number, y0: number, y1: number) => s.quad([x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]);
+  pane(-0.34, -0.16, 0, 0.68 * one);
+  pane(0.06, 0.36, 0.34 * one, 0.7 * one);
+  for (let k = 1; k < storeys; k++) for (const x of [-0.25, 0.21]) pane(x - 0.1, x + 0.1, (k + 0.3) * one, (k + 0.72) * one);
+  return s;
+};
+
 /** Triangles, each with a brightness of its own, so that one part can show layers like the cloth's. */
 export class Sheet {
   private readonly pos: number[] = [];
@@ -55,8 +64,8 @@ export class Sheet {
     if (soft) {
       const normal = g.getAttribute('normal');
       for (let i = 0; i < normal.count; i++) {
-        const x = this.pos[i * 3], z = this.pos[i * 3 + 2], n = Math.hypot(x, z, 0.16);
-        normal.setXYZ(i, x / n, 0.16 / n, z / n);
+        const x = this.pos[i * 3], z = this.pos[i * 3 + 2], up = 0.42, n = Math.hypot(x, z, up);
+        normal.setXYZ(i, x / n, up / n, z / n);
       }
     }
     return g;
@@ -69,7 +78,28 @@ const ring = (from: number, to: number, r: number, n: number): [number, number][
 /** A leafy tree and a needle tree as stacked layers, dark below and light above: [radius, height], and the tones. */
 export const BROAD: [number, number][] = [[0.5, 0.08], [0.46, 0.42], [0.36, 0.42], [0.31, 0.74], [0.2, 0.74], [0, 1]];
 export const NEEDLE: [number, number][] = [[0.44, 0.04], [0.17, 0.42], [0.33, 0.42], [0.12, 0.72], [0.23, 0.72], [0, 1.04]];
-export const TIERS = [0.56, 0.92, 0.92, 1.38, 1.38];
+export const TIERS = [0.66, 0.96, 0.96, 1.34, 1.34];
+
+/** A tree seen close: a trunk, and boughs in rounded layers, each one shading the next. */
+export function treeNear(needles: boolean): BufferGeometry {
+  const s = new Sheet().lathe([[0.045, -0.1], [0.035, 0.34]], 4, 0, [0.42]);
+  const layers: [number, number, number, number][] = needles // radius, foot, top, brightness
+    ? [[0.5, 0.14, 0.44, 0.66], [0.42, 0.34, 0.63, 0.86], [0.32, 0.53, 0.82, 1.08], [0.2, 0.72, 1.05, 1.32]]
+    : [[0.46, 0.2, 0.52, 0.68], [0.5, 0.36, 0.7, 0.88], [0.4, 0.56, 0.87, 1.1], [0.24, 0.76, 1, 1.34]];
+  for (const [r, foot, top, tone] of layers) {
+    const tall = top - foot;
+    if (needles) s.lathe([[r, foot], [r * 0.52, foot + tall * 0.42], [0, top]], 7, 0.1, [tone * 0.92, tone]);
+    else s.lathe([[r * 0.62, foot], [r, foot + tall * 0.3], [r * 0.8, foot + tall * 0.7], [0, top]], 7, 0.1, [tone * 0.72, tone * 0.95, tone * 1.08]);
+  }
+  return s.build(true);
+}
+/** The same tree from further off, in few triangles. */
+export function treeFar(needles: boolean): BufferGeometry {
+  const s = new Sheet();
+  if (needles) s.lathe([[0.48, 0.02], [0.2, 0.56]], 5, 0.1, [0.74]).lathe([[0.34, 0.44], [0, 1.04]], 5, 0.1, [1.16]);
+  else s.lathe([[0.5, 0.02], [0.44, 0.5]], 5, 0.12, [0.72]).lathe([[0.47, 0.44], [0.3, 0.8]], 5, 0.12, [0.98]).lathe([[0.31, 0.78], [0, 1]], 5, 0.12, [1.28]);
+  return s.build(true);
+}
 
 const build = {
   /** House walls. No lid: a roof always covers it. */
@@ -158,6 +188,7 @@ const build = {
     for (const x of [-0.34, 0.16]) for (const z of [-0.26, 0.26]) s.box(x - 0.05, z - 0.1, x + 0.05, z + 0.1, 0, 0.36, false);
     return s;
   },
+  front1: front(1), front2: front(2), front3: front(3), front4: front(4),
   /** A flat strip: water in a canal, or paving. */
   strip: () => new Sheet().quad([-0.5, 1, 0.5], [0.5, 1, 0.5], [0.5, 1, -0.5], [-0.5, 1, -0.5]),
 };

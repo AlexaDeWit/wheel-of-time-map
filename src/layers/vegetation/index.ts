@@ -1,34 +1,36 @@
 // Trees, from the tree cover in the terrain's tiles. They stand on one lattice for the whole world, and only
 // low flight shows them: from higher up the style's cloth draws the woods, so that no tree is a loose speck on
-// it. With distance every second row and column shrinks away while the rest grow to at most twice their size,
+// it. With distance every second row and column shrinks away while the rest grow to at most four times their size and join into one canopy,
 // and at the end the last ones sink into the ground. They stand in woods, never alone on open land.
 import { DynamicDrawUsage, Frustum, InstancedBufferAttribute, InstancedMesh, Matrix4, Sphere, Vector2, Vector3, type BufferGeometry, type Material } from 'three';
 import { Biome, FEET_PER_MILE, type Ctx, type Layer, type Role, type StylePack } from '../../contracts';
 import { footprints, onFootprint, sector } from '../settlements/footprint';
 import { placed } from '../settlements/seat';
-import { BROAD, NEEDLE, Sheet, TIERS } from '../settlements/shapes';
+import { Sheet, treeFar, treeNear } from '../settlements/shapes';
 import { coverAt } from '../settlements/site';
 
-const SPACING = 105 / FEET_PER_MILE;  // between trees up close, a little wider than life
+const SPACING = 74 / FEET_PER_MILE;   // between trees up close
 const CELLS = 8;                      // trees along a chunk's side
 const TOP = 3;                        // coarsest level
 /** Tree cover from which there is a wood. */
 const WOOD = 0.35;
-const BIGGEST = 2;                    // times a tree's own size
-const REACH = 3.6, FARTHEST = 4.2;    // where the last trees sink away: times `near`, and miles
+const BIGGEST = 4;                    // times a tree's own size
+const REACH = 7, FARTHEST = 4.2;      // where the last trees sink away: times `near`, and miles
 const POWER = 0.75;                   // how fast trees grow with distance
 const NEAR = { low: 0.7, mid: 1.2, high: 1.8 } as const;               // miles before they start to
-const BUDGET = { low: 1_300, mid: 9_000, high: 18_000 } as const;      // trees drawn at once
+const BUDGET = { low: 2_300, mid: 10_000, high: 20_000 } as const;     // trees drawn at once
+/** Within this many miles a tree has its trunk and all its boughs. It counts for as many of the others. */
+const DETAIL = { low: 0.09, mid: 0.16, high: 0.25 } as const, WEIGHT = 5;
 const SLICE_MS = { low: 3, mid: 4, high: 5 } as const;
 
 type Kind = 'broad' | 'conifer' | 'scrub' | 'dead';
 const KINDS: Kind[] = ['broad', 'conifer', 'scrub', 'dead'];
 const ROLE: Record<Kind, Role> = { broad: 'leaf', conifer: 'leaf', scrub: 'leaf', dead: 'blighted' };
-/** Rings of [radius, height], bottom up. */
-const PROFILE: Record<Kind, [number, number][]> = {
-  broad: BROAD, conifer: NEEDLE, scrub: [[0.5, -0.1], [0.42, 0.6], [0, 1]], dead: [[0.12, -0.1], [0.05, 0.5], [0.34, 0.62], [0, 1]],
-};
-const treeShape = (kind: Kind): BufferGeometry => new Sheet().lathe(PROFILE[kind], 5, 0.14, kind === 'broad' || kind === 'conifer' ? TIERS : undefined).build(kind === 'broad' || kind === 'conifer');
+const PLAIN: Partial<Record<Kind, [number, number][]>> = { scrub: [[0.5, -0.1], [0.42, 0.6], [0, 1]], dead: [[0.12, -0.1], [0.05, 0.5], [0.34, 0.62], [0, 1]] };
+function treeShape(kind: Kind, close: boolean): BufferGeometry {
+  const rings = PLAIN[kind], needles = kind === 'conifer';
+  return rings ? new Sheet().lathe(rings, 5, 0.14).build() : close ? treeNear(needles) : treeFar(needles);
+}
 
 /** Even hash of a lattice point, 0 to 1. */
 export function dice(i: number, j: number, k: number): number {
@@ -61,7 +63,7 @@ const PROJECT = /* glsl */ `
   float stay = clamp(aRank + 1.0 - log2(big), 0.0, 1.0) * (1.0 - smoothstep(uCut * 0.5, uCut, away));
   big = min(big, ${BIGGEST.toFixed(1)});
   vec3 grown = mat3(instanceMatrix) * transformed * big * stay;
-  grown.y *= pow(big, -0.3);
+  grown.y *= pow(big, -0.5);
   vec4 mvPosition = vec4(mat3(viewMatrix) * (root + grown), 1.0);
   gl_Position = projectionMatrix * mvPosition;`;
 
@@ -69,8 +71,8 @@ let ctx: Ctx, stops: (() => void)[] = [], near: number, limit = 0, timer = 0, dr
 const uBase = { value: new Vector3() }, uGrow = { value: new Vector2(1, POWER) }, uCut = { value: 100 };
 const chunks = new Map<string, Chunk>(), base = { x: 0, y: 0 };
 let queue: Chunk[] = [], tick = 0;
-interface Drawn { kind: Kind; mesh: InstancedMesh; rank: InstancedBufferAttribute; size: number }
-const drawn = new Map<Kind, Drawn>();
+interface Drawn { kind: Kind; close: boolean; mesh: InstancedMesh; rank: InstancedBufferAttribute; size: number }
+const drawn = new Map<string, Drawn>();
 let materials = new Map<Kind, Material>();
 const frustum = new Frustum(), view = new Matrix4(), ball = new Sphere(), at = new Vector3();
 
@@ -116,7 +118,7 @@ function grow(c: Chunk) {
   c.stale = false;
 }
 
-const TREE_FT: Record<Kind, [wide: number, tall: number]> = { broad: [132, 96], conifer: [104, 132], scrub: [38, 22], dead: [58, 70] };
+const TREE_FT: Record<Kind, [wide: number, tall: number]> = { broad: [88, 74], conifer: [62, 98], scrub: [38, 22], dead: [58, 70] };
 
 /** Copies the trees to the GPU and says how many there are. */
 function draw(list: Chunk[]): number {
@@ -125,12 +127,14 @@ function draw(list: Chunk[]): number {
   const over = heightOver();
   drawnNear = near;
   let total = 0;
-  for (const kind of KINDS) {
+  const detail = DETAIL[ctx.quality.tier];
+  for (const kind of KINDS) for (const close of kind in PLAIN ? [false] : [true, false]) {
     const need = list.reduce((n, c) => n + (c.trees ? c.trees[kind].length / FIELDS : 0), 0);
-    let d = drawn.get(kind);
+    const id = `${kind}${close}`;
+    let d = drawn.get(id);
     if (!d && !need) continue;
     if (!d || d.size < need) {
-      const size = Math.ceil(need * 1.4) + 64, g = d ? d.mesh.geometry : treeShape(kind);
+      const size = Math.ceil(need * 1.4) + 64, g = d ? d.mesh.geometry : treeShape(kind, close);
       if (d) { d.mesh.removeFromParent(); d.mesh.dispose(); }
       const rank = new InstancedBufferAttribute(new Float32Array(size), 1).setUsage(DynamicDrawUsage), fresh = g.clone().setAttribute('aRank', rank);
       g.dispose();
@@ -140,7 +144,7 @@ function draw(list: Chunk[]): number {
       mesh.frustumCulled = false;
       mesh.matrixAutoUpdate = false;
       ctx.scene.add(mesh);
-      drawn.set(kind, (d = { kind, mesh, rank, size }));
+      drawn.set(id, (d = { kind, close, mesh, rank, size }));
     }
     const m = d.mesh.instanceMatrix.array, tint = d.mesh.instanceColor!.array, rank = d.rank.array, [wide, tall] = TREE_FT[kind];
     let n = 0;
@@ -150,7 +154,8 @@ function draw(list: Chunk[]): number {
       const ox = wrapNear(c.x - base.x), oz = base.y - c.y;
       for (let q = 0; q < t.length; q += FIELDS) {
         // Leave out trees that have shrunk away, with room for the camera to come closer before the next look.
-        const x = ox + t[q], z = oz + t[q + 2], big = Math.sqrt(x * x + z * z + over * over) * 0.75 / near;
+        const x = ox + t[q], z = oz + t[q + 2], far = Math.sqrt(x * x + z * z + over * over), big = far * 0.75 / near;
+        if (!(kind in PLAIN) && far < detail !== close) continue;
         if (big > 1 && POWER * Math.log2(big) > t[q + 5] + 1) continue;
         const o = n * 16, s = t[q + 3], cs = (Math.cos(t[q + 4]) * s * wide) / FEET_PER_MILE, sn = (Math.sin(t[q + 4]) * s * wide) / FEET_PER_MILE;
         m[o] = cs; m[o + 2] = sn; m[o + 5] = (s * tall) / FEET_PER_MILE; m[o + 8] = -sn; m[o + 10] = cs;
@@ -163,7 +168,7 @@ function draw(list: Chunk[]): number {
     d.mesh.count = n;
     d.mesh.visible = n > 0;
     for (const a of [d.mesh.instanceMatrix, d.mesh.instanceColor!, d.rank]) { a.clearUpdateRanges(); a.addUpdateRange(0, n * a.itemSize); a.needsUpdate = true; }
-    total += n;
+    total += close ? n * WEIGHT : n;
   }
   return total;
 }

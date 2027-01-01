@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Place } from '../../contracts';
+import { closeUp, floorOf } from './close';
+import { spotIn } from './spot';
 import { charts, laid, rim } from './charts';
 import { streamAt } from './emonds-field';
 import { cultureOf, kits, own } from './kits';
@@ -16,7 +18,9 @@ const houses = (p: Place, s = open) => planTown(p, s).parts.filter((q) => q.use 
 
 describe('town plans', () => {
   it('are the same every time', () => {
-    expect(planTown(place({}), open)).toEqual(planTown(place({}), open));
+    const { parts, homes } = planTown(place({}), open), again = planTown(place({}), open);
+    expect(again.parts).toEqual(parts);
+    expect(again.homes).toEqual(homes);
   });
   it.each(Object.keys(kits))('%s builds every size of place', (culture) => {
     for (const type of ['city', 'town', 'village', 'fortress', 'inn', 'ruin']) {
@@ -92,13 +96,6 @@ describe('recorded city plans', () => {
     expect(walls.length).toBeGreaterThan(10);
     expect(walls.every((p) => Math.sin(Math.atan2(p.z, p.x)) < Math.cos(1.25))).toBe(true);
   });
-  it('stand on their floors', () => {
-    const parts = city('caemlyn', 'andoran'), tiles = parts.filter((p) => p.shape === 'floor');
-    for (const p of parts.filter((q) => q.shape === 'body').slice(0, 400)) {
-      const under = tiles.find((t) => Math.abs(t.x - p.x) < t.w / 2 - 20 && Math.abs(t.z - p.z) < t.d / 2 - 20);
-      if (under) expect(p.up).toBeGreaterThanOrEqual(under.h);
-    }
-  });
 });
 
 describe("Emond's Field", () => {
@@ -127,5 +124,33 @@ describe('cultures', () => {
     expect(cultureOf({ culture: 'unknown', region: 'illian', type: 'city' })).toBe('illianer');
     expect(cultureOf({ culture: '', region: null, type: 'city' })).toBe('generic');
     expect(cultureOf({ culture: 'andoran', region: null, type: 'stedding' })).toBe('ogier');
+  });
+});
+
+describe('streets', () => {
+  const near = (o: Partial<Place>, x0: number, z0: number) => {
+    const town = planTown(place(o), open), steps = closeUp(town, town.homes, town.floored ?? floorOf(town.parts), { x0, z0, x1: x0 + 1000, z1: z0 + 1000 });
+    for (;;) { const s = steps.next(); if (s.done) return { town, parts: s.value }; }
+  };
+  it.each([['baerlon', 'andoran', 'town'], ['caemlyn', 'andoran', 'city'], ['tear-city', 'tairen', 'city'], ['tar-valon', 'tar-valon', 'city']])('show %s with houses of a believable size', (id, culture, type) => {
+    const { town, parts } = near({ id, culture, type: type as Place['type'], importance: 1 }, 600, id === 'tar-valon' ? 4000 : 600), walls = parts.filter((p) => p.shape === 'body' && p.h > 9);
+    expect(walls.length).toBeGreaterThan(20);
+    expect(walls.every((p) => p.w < 90 && p.d <= 35 && p.h < 62)).toBe(true);
+    expect(parts.filter((p) => p.shape === 'floor' || p.shape === 'strip').every((p) => p.h < 2 && p.up === 0)).toBe(true);
+    // A door for every house, and none of them buried in the next row.
+    expect(parts.filter((p) => p.shape.startsWith('front')).length).toBeGreaterThan(walls.length * 0.5);
+    expect(town.streets.length).toBeGreaterThan(4);
+  });
+  it('have open places to stand, clear of every wall', () => {
+    for (const [id, culture, type] of [['baerlon', 'andoran', 'town'], ['caemlyn', 'andoran', 'city'], ['tar-valon', 'tar-valon', 'city'], ['cairhien-city', 'cairhienin', 'city']]) {
+      const town = planTown(place({ id, culture, type: type as Place['type'], importance: 1 }), open), spot = spotIn(town, 900, 3000)!;
+      expect(spot).not.toBeNull();
+      expect(Math.hypot(spot.x - 900, spot.z - 3000)).toBeLessThan(2500);
+      for (const h of town.homes) if (Math.hypot(h.x - spot.x, h.z - spot.z) < Math.min(h.w, h.d) / 2 + 15) throw new Error(`${id}: a house stands there`);
+    }
+  });
+  it("lead to the Green at Emond's Field", () => {
+    const s = spotIn(planTown(place({ id: 'emonds-field', type: 'village', culture: 'two-rivers' }), open), 500, 500)!;
+    expect(Math.hypot(s.x + 420, s.z)).toBeLessThan(300);
   });
 });

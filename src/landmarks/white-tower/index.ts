@@ -133,26 +133,15 @@ const whiteTower: PlacedLandmark = {
       }
     }
 
-    // Houses: rows that follow the shore and open round the main streets, taller towards the middle. Then the bridge towns.
-    const walls: Matrix4[] = [], halls: Matrix4[] = [], step = [rich ? 250 : 740, 1_120, 2_600][level];
-    const house = (x: number, z: number, turn: number, w: number, h: number, d: number) => 
-      (level < 2 && inland(x / MILE, z / MILE) > 0 && rnd() < 0.3 ? halls : walls).push(at(x, -4, z, turn, w, h, d)); // white stone or tiled
-    const s = step / MILE;
-    for (let gz = NORTH + 0.1; gz < SOUTH - 0.05; gz += s) for (const [edge, side] of [[east, 1], [west, -1]] as const) {
-      const half = (east(gz) - west(gz)) / 2, slope = Math.atan((edge(gz + 0.02) - edge(gz - 0.02)) / 0.04);
-      for (let d = 0.045 + s / 2; d < half; d += s) {
-        const X = edge(gz) - side * (d + (rnd() - 0.5) * s * 0.12), Z = gz + (rnd() - 0.5) * s * 0.12;
-        if (inGrounds(X, Z, s * 0.4) || inGrove(X, Z, 1.04) || (level < 2 && onStreet(X, Z, 0.018 + s * 0.3))) continue;
-        const h = mix(34, 92, rnd() * rnd()) * mix(1.25, 0.8, Math.min(1, Math.hypot(X, Z) / 4)) + (rnd() < 0.05 ? 60 : 0);
-        house(X * MILE, Z * MILE, slope * (1 - d / half), step * mix(0.58, 0.88, rnd()), h, step * mix(0.58, 0.88, rnd()));
-      }
-    }
-    if (level < 2) for (const { gate, end } of BRIDGES) for (let i = 0; i < [rich ? 200 : 32, 12][level]; i++) {
+    // The bridge towns. The city's own houses are in the settlements layer, in tar-valon.ts.
+    const walls: Matrix4[] = [], halls: Matrix4[] = [];
+    const house = (x: number, z: number, turn: number, w: number, h: number, d: number) => (level < 2 && rnd() < 0.3 ? halls : walls).push(at(x, -4, z, turn, w, h, d)); // white stone or tiled
+    if (level < 2) for (const { gate, end } of BRIDGES) for (let i = 0; i < [rich ? 260 : 90, 12][level]; i++) {
       const out = Math.sign(end[0]), r = 0.42 * Math.sqrt(rnd()), a = rnd() * 2 * Math.PI, X = end[0] + out * 0.3 + r * Math.cos(a), Z = end[1] + r * Math.sin(a);
       const way = (end[1] - gate[1]) / (end[0] - gate[0]);
       if ((out > 0 ? X - farEast(Z) : farWest(Z) - X) < 0.05 || Math.abs(Z - end[1] - (X - end[0]) * way) < 0.018) continue;
-      const w = near ? (rich ? 1 : 2.2) : 3.4;
-      house(X * MILE, Z * MILE, Math.atan(-way), w * mix(45, 80, rnd()), mix(20, 34, rnd()), w * mix(55, 95, rnd()));
+      const w = near ? 1 : 3.4;
+      house(X * MILE, Z * MILE, Math.atan(-way), w * mix(36, 64, rnd()), mix(20, 34, rnd()), w * mix(28, 40, rnd()));
     }
     kit.crowd('whitestone', block(1, 1, 1, 0.9), halls);
     kit.crowd('wall', shell(), walls);

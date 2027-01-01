@@ -3,7 +3,7 @@ import { ShaderMaterial, type InstancedMesh, type Mesh, type Object3D } from 'th
 import { FEET_PER_MILE, type Ctx, type Layer, type StylePack, type XY } from '../../contracts';
 import { Anchors } from '../../core/anchors';
 import { groundData, type Ground, type PlacedLandmark } from '../../landmarks/kit';
-import { levelFor, milesTo, modelToWorld, sizeFactor, standAt, type Level, type Stand } from './place';
+import { levelFor, levelOver, milesTo, modelToWorld, sizeFactor, standAt, type Level, type Stand } from './place';
 
 const RESEAT_EVERY = 0.5; // seconds, while tiles are streaming in
 const PULL = 0.016;
@@ -42,13 +42,7 @@ function clear() {
 
 const groundOf = (s: Standing): Ground => ({ levelFt: s.levelFt, at: (x, z) => ctx.terrain.elevFt(modelToWorld(s.stand, x, z)) });
 function findLevel(s: Standing) {
-  const { at } = groundOf(s), r = s.landmark.levelOverFt ?? 0;
-  s.levelFt = at(0, 0);
-  if (r) for (let i = 0; i < 96; i++) {
-    const a = i * Math.PI / 12, d = (r * (1 + Math.floor(i / 24))) / 4;
-    s.levelFt = Math.max(s.levelFt, at(d * Math.cos(a), d * Math.sin(a)));
-  }
-  s.levelFt += r * 0.0015; // the drawn ground can bulge a little between samples
+  s.levelFt = levelOver(groundOf(s).at, s.landmark.levelOverFt ?? 0);
   s.stale = false;
   for (const m of s.models) if (m) m.stale = true;
 }

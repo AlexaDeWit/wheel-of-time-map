@@ -72,7 +72,8 @@ export const kits = {
     wall: { mat: 'stone', height: 55, thick: 26, tower: 'square', every: 700 }, marks: ['square-towers', 'palace'], markMat: 'stone', markRoof: [SLATE],
     fields: { shape: 'squares', reach: 2.8, hedge: null, orchards: 0.1 },
   },
-  'tar-valon': { ...ANDOR, body: [BRICK, 'whitestone'], roof: ['roof'], walled: [], marks: ['inn'] },
+  // White stone first, with brick among it, under tile and slate.
+  'tar-valon': { ...ANDOR, body: ['whitestone', 'whitestone', BRICK, 'wall'], roof: ['roof', 'roof', SLATE, TEAL], shape: ['gable', 'hip'], pitch: 0.5, storeys: [2, 4], walled: [], marks: [] },
   // Tall square timber boxes, stacked, hung with banners on packed-earth streets.
   domani: { ...ANDOR, body: ['wood', 'wood', 'wall'], roof: ['wood'], shape: ['stack', 'stack', 'stack', 'hip'], storeys: [3, 5], front: [34, 46], depth: 38, gap: 20, pitch: 0.35, marks: ['banners', 'palace'], markMat: 'wood', markRoof: ['roof'] },
   taraboner: { ...ANDOR, body: [PLASTER, 'wall', CLAY], roof: ['roof', PLASTER, OCHRE], shape: ['flat', 'flat', 'hip', 'gable'], pitch: 0.3, storeys: [1, 3], marks: ['domes', 'spires'], markRoof: ['whitestone', 'metal'], fields: { shape: 'strips', reach: 2.6, hedge: null, orchards: 0.3 } },
@@ -141,6 +142,7 @@ const HUGE = 6600;
 export const own: Record<string, Own> = {
   // Gray silver-streaked wall with round towers; a white Inner City of purple, white and gold domes; Low Caemlyn
   // outside. The wall's height is a guess.
+  'tar-valon': { radius: 26_000 },
   caemlyn: { radius: 9000, wall: { height: 50 }, inner: { radius: 0.25, body: ['whitestone'], roof: ['whitestone', PLUM, OCHRE] }, kit: { marks: ['palace', 'domes', 'spires'], markRoof: [OCHRE, PLUM, 'whitestone'] }, outside: ANDOR },
   // High gray walls in an exact square round a strict grid; the timber Foregate crowds
   // round the three sides away from the river. The Sun Palace stands where the two avenues cross.
@@ -177,4 +179,4 @@ export const own: Record<string, Own> = {
   'shadar-logoth': { radius: 5200 },
 };
 /** Never drawn here: a landmark's own model fills them, hardly anything is left to see, or, for Rhuidean, fog hides it. */
-export const absent = new Set(['tar-valon', 'stone-of-tear', 'black-tower', 'artur-hawkwing-statue-ruin', 'manetheren-city', 'rhuidean']);
+export const absent = new Set(['stone-of-tear', 'black-tower', 'artur-hawkwing-statue-ruin', 'manetheren-city', 'rhuidean']);
