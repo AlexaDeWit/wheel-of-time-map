@@ -30,16 +30,22 @@ export class RiverSurface {
   feetAt([x, y]: XY): number | null {
     let best: number | null = null;
     for (const { c, from, to } of this.cells.get(this.key(Math.floor(x / this.cell), Math.floor(y / this.cell))) ?? []) {
-      let s = (from + to) / 2, p = c.place(s), off = 0;
-      for (let i = 0; i < 6; i++) { // step along the curve to the point abreast of (x, y)
+      // Step along the curve to the point abreast of (x, y). On a sharp bend the steps can overshoot, so they
+      // shrink when they turn back, and the nearest point seen counts.
+      let s = (from + to) / 2, near = s, off = Infinity, wide = 0, last = 0, gain = 1;
+      for (let i = 0; i < 16; i++) {
+        const p = c.place(s);
         let ex = x - p.x;
         ex -= Math.round(ex / this.lap) * this.lap;
-        const ey = y - p.y, next = Math.min(to, Math.max(from, s + ex * p.ny - ey * p.nx));
-        off = Math.hypot(ex, ey);
+        const ey = y - p.y, d = Math.hypot(ex, ey), step = ex * p.ny - ey * p.nx;
+        if (d < off) { off = d; near = s; wide = p.halfWidth; }
+        if (step * last < 0) gain /= 2;
+        last = step;
+        const next = Math.min(to, Math.max(from, s + step * gain));
         if (Math.abs(next - s) < 1e-5) break;
-        p = c.place((s = next));
+        s = next;
       }
-      if (off <= p.halfWidth) best = Math.max(best ?? 0, c.waterFt(s));
+      if (off <= wide) best = Math.max(best ?? 0, c.waterFt(near));
     }
     return best;
   }

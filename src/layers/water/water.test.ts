@@ -77,6 +77,16 @@ it('knows the water level at any point of a river, and nowhere else', () => {
   expect(surface.feetAt([0, 0])).toBeNull();
 });
 
+it('finds the water on sharp bends', () => {
+  const turns = [0, 75, -70, 80, 10, -80, 60, -75, 0], at: Line['points'] = [[0, 0, 100, 0.3]];
+  for (const t of turns) at.push([at.at(-1)![0] + Math.cos(t * Math.PI / 180), at.at(-1)![1] + Math.sin(t * Math.PI / 180), 100, 0.3]);
+  const river = new Course(line(at), LAP, flat(0)), surface = new RiverSurface([river], LAP);
+  for (let s = 0; s <= river.length; s += 0.01) for (const d of [-0.13, 0, 0.13]) {
+    const p = river.place(s);
+    expect(surface.feetAt([p.x + p.nx * d, p.y + p.ny * d])).not.toBeNull();
+  }
+});
+
 it('finds the distance to a slanted shore', () => {
   const n = 32, ft = Float32Array.from({ length: n * n }, (_, i) => ((i % n) + Math.floor(i / n) - 30.5) * 10);
   const d = shoreDistance(ft, n, 2, 1000);
