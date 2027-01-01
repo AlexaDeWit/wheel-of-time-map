@@ -129,6 +129,11 @@ class Structures(unittest.TestCase):
     def test_structures(self):
         self.assertEqual(structures(self.rows, self.known), [])
 
+    def test_a_place_that_changed_says_what_stood_when(self):
+        stages, ids = load("research/structures/black-tower.json")["stages"], {r["id"] for r in self.rows}
+        self.assertEqual([x for s in stages for x in s["stands"] if x not in ids], [])
+        self.assertEqual([p for s in stages for p in chapters(s["what"], s["src"]) + wordy(s["what"], s)] + [s for s in stages if not s["src"]], [])
+
     def test_locations_inside_a_building_name_it(self):
         ids = {r["id"] for r in self.rows}
         self.assertEqual([l["id"] for l in self.locations if l.get("in", "") not in ids | {""}], [])
