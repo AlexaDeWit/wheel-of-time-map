@@ -3,10 +3,12 @@ import { MeshBasicMaterial, PerspectiveCamera, Scene, Vector3, Frustum, Matrix4,
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Ctx, Line, Place, XY } from '../../contracts';
 import { isBlocked, standingSpot } from './footprint';
+import { warmth } from '../../core/shader';
 import { Picked } from '../../core/picked';
 import settlements from './index';
 import { Use } from './plan';
-import { AT, BLOCK, EASE, PART, RISEN, ROW, uBlocks, uSeen } from './pool';
+import { EASE, RISEN, uBlocks, uSeen } from './pool';
+import { AT, BLOCK, LAYERED, PART, ROW } from './stock';
 import { SEEN } from './close';
 
 const MILE = 6000;
@@ -82,6 +84,21 @@ describe('the settlements layer', { timeout: 60_000 }, () => {
     a.look([0.3, -0.8], 40); await a.run(700);
     expect(Math.abs(a.parts() / fresh - 1)).toBeLessThan(0.02);
   });
+  it('lays out a town after leaving others half done', async () => {
+    const a = await start([CAEMLYN, TEAR, place('illian-city', [-300, -600], 'illianer')]);
+    a.look([300, -600.5], 40); await a.run(2);
+    a.look([-300, -600.5], 40); await a.run(2);
+    a.look([0.3, -0.8], 40); await a.run(500);
+    expect(a.parts()).toBeGreaterThan(4000);
+    expect(warmth.waiting).toBe(0);
+  });
+  it('lays streets on the ground where a landmark makes the floor', async () => {
+    const a = await start([place('tar-valon', [0, 0], 'tar-valon')]);
+    a.look([0.3, -0.8], 40); await a.run(500);
+    const paving = a.shown().filter((p) => p.use === LAYERED);
+    expect(paving.length).toBeGreaterThan(200);
+    for (const { data } of paving) for (const k of [0, 1]) expect(data[AT.ground + k] * MILE).toBeCloseTo(100, 1);
+  });
   it('keeps the street while finer ground arrives', async () => {
     const a = await start([CAEMLYN]);
     a.look([0.3, -0.8], 40); await a.run(500);
@@ -89,8 +106,8 @@ describe('the settlements layer', { timeout: 60_000 }, () => {
     for (const cb of a.refine) cb(-2, -2, 2, 2);
     for (let i = 0; i < 20; i++) { await a.run(3); expect(a.parts()).toBeGreaterThan(before * 0.95); }
   });
-  it('comes to rest over a city, however much of it is in view', async () => {
-    for (const [id, culture] of [['caemlyn', 'andoran'], ['illian-city', 'illianer'], ['tar-valon', 'tar-valon']]) for (const up of [4, 6]) {
+  it.each([['caemlyn', 'andoran'], ['illian-city', 'illianer'], ['tar-valon', 'tar-valon']])('comes to rest over %s, however much of it is in view', async (id, culture) => {
+    for (const up of [2.5, 4, 6]) {
       const a = await start([place(id, [0, 0], culture)]), at: number[] = [];
       a.look([0, 0], up * MILE, 0, -1.57); await a.run(1200);
       for (let i = 0; i < 40; i++) { await a.run(10); at.push(uBlocks.value.x); }

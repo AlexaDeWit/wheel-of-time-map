@@ -5,7 +5,7 @@
 // Ogier Grove meets the wall, the harbours as rings at both tips, and which bridge leads where. The curves here
 // are our own and only follow those facts. The plan's compass doesn't fit the novels, which put the bridge to
 // Alindaer in the south-west and Dragonmount west of the river, so its top is taken as north.
-import { mix, random } from '../kit';
+import { mix, random } from '../numbers';
 
 type Curve = readonly (readonly [z: number, x: number])[];
 const along = (c: Curve, z: number) => {

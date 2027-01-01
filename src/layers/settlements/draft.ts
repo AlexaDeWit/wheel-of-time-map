@@ -1,0 +1,117 @@
+// Draws up towns as numbers: the whole of one as it is seen from afar, district by district, and then single
+// districts as they look from their streets. This is most of the work in a town, so desk.ts has it done in a worker.
+// The plans stay here. Only numbers leave, because tens of thousands of objects would hold up the page that gets them.
+import { FEET_PER_MILE, type Place } from '../../contracts';
+import { blocks, loose } from './blocks';
+import { closeUp, FLOOR_FT, floorSteps, type Floored } from './close';
+import { sector, SECTORS } from './footprint';
+import { WATER } from './kits';
+import { districtFt, planSteps, THICK, Use, type Home, type Part, type Town } from './plan';
+import { settingOf, type Site } from './site';
+import { walkSteps, type Walk } from './spot';
+import { Names, numberSteps, type Numbers } from './stock';
+
+/** What is asked for. A town goes by the number in `key`, a new one each time it is laid out. */
+export interface TownOrder { key: number; place: Place; site: Site }
+/** `wet` are `n` by `n` points of the district's square, 1 where there is water now. Without it, the plan's own word holds. */
+export interface CloseOrder { key: number; district: number; wet?: { n: number; at: Uint8Array } }
+
+/** Feet from the town's centre: the middle of a district, and half its side. */
+export interface Square { x: number; z: number; half: number }
+export interface DistrictNumbers extends Square {
+  far: Numbers; houses: number; others: number; fields: number; ground: number;
+  /** Parts of its blocks: for quarters, and for wards. */
+  amount: [number, number];
+  /** Is there something that close() draws more finely? */
+  lived: boolean;
+}
+/** `keys` and `mats` are what the numbers name: a shape with its material, and a material. */
+export interface Named { keys: string[]; mats: string[] }
+export interface TownNumbers extends Named {
+  urban: boolean; districts: DistrictNumbers[];
+  /** Floor tiles, four numbers each: x, z, width and depth in feet. */
+  tiles: Float32Array<ArrayBuffer>;
+  /** Feet to the last part, and to the last that is no field; and miles to the last part by direction. */
+  reach: number; built: number; toward: number[];
+  walk: Walk;
+}
+export interface CloseNumbers extends Named { stock: Numbers }
+
+interface Kept {
+  plan: Town; floored: Floored; number: Map<Part, number>;
+  districts: (Square & { homes: Home[]; /** Its piece of the town's floor. */ tiles: Part[]; /** What close.ts doesn't build again: broken walls, banners, squares. */ rest: Part[] })[];
+}
+
+export class Draughtsman {
+  private readonly keys = new Names();
+  private readonly mats = new Names();
+  private readonly kept = new Map<number, Kept>();
+
+  has(key: number) { return this.kept.has(key); }
+  drop(key: number) { this.kept.delete(key); }
+
+  *town({ key, place, site }: TownOrder): Generator<void, TownNumbers> {
+    const plan = yield* planSteps(place, settingOf(site));
+    yield;
+    const tileAt = yield* floorSteps(plan.parts), number = new Map<Part, number>(), toward = new Array<number>(SECTORS).fill(0);
+    let built = 0, reach = 0, n = 0;
+    for (const p of plan.parts) {
+      if (++n % 2000 === 0) yield;
+      if (p.shape === 'floor') number.set(p, number.size);
+      if (!plan.floored && p.home && p.shape === 'strip') p.on = tileAt(p.x, p.z);
+      const far = Math.hypot(p.x, p.z) + p.w / 2;
+      reach = Math.max(reach, far);
+      for (const u of [-1, 1]) { const k = sector(Math.atan2(-p.z, p.x) + (u * p.w) / 2 / Math.max(p.w, far)); toward[k] = Math.max(toward[k], far / FEET_PER_MILE); }
+      if (p.use !== Use.Field) built = Math.max(built, far);
+    }
+    const tiles = new Float32Array(number.size * 4);
+    for (const [p, i] of number) tiles.set([p.x, p.z, p.w, p.d], i * 4);
+    yield;
+    const walk = yield* walkSteps(plan);
+    yield;
+    const kept: Kept = { plan, floored: plan.floored ?? tileAt, number, districts: [] }, districts = yield* this.split(kept, plan.floored ? () => undefined : tileAt);
+    plan.parts.length = 0; // its districts hold what is still needed
+    this.kept.set(key, kept);
+    return { keys: [...this.keys.list], mats: [...this.mats.list], urban: plan.urban, districts, tiles, reach, built, toward, walk };
+  }
+
+  /** Sorts a plan's parts into districts. Fields go into larger ones. */
+  private *split({ plan, number, districts }: Kept, tileAt: Floored): Generator<void, DistrictNumbers[]> {
+    const size = districtFt(plan.radius), by = new Map<string, Square & { part: Part[]; homes: Home[] }>(), out: DistrictNumbers[] = [];
+    const find = (x: number, z: number, step: number) => {
+      const i = Math.floor(x / step), j = Math.floor(z / step), key = `${step}/${i}/${j}`;
+      let c = by.get(key);
+      if (!c) by.set(key, (c = { x: (i + 0.5) * step, z: (j + 0.5) * step, half: step / 2, part: [], homes: [] }));
+      return c;
+    };
+    let n = 0;
+    for (const p of plan.parts) { if (++n % 2000 === 0) yield; find(p.x, p.z, p.use === Use.Field ? size * 6 : size).part.push(p); }
+    for (const h of plan.homes) { if (++n % 2000 === 0) yield; find(h.x, h.z, size).homes.push(h); }
+    for (const { part, homes, ...square } of by.values()) {
+      yield;
+      const rest = part.filter((p) => p.use === Use.House && !p.home).map((p): Part => ({ ...p, use: Use.Wall, order: 0 }));
+      // Squares and avenues come down with the floor.
+      if (plan.urban) for (const p of part) if (p.use === Use.Ground && p.up === THICK && p.mat !== WATER) rest.push({ ...p, up: FLOOR_FT, order: 0, far: p });
+      const count = (use: Use) => part.reduce((k, p) => k + (p.use === use ? 1 : 0), 0), houses = count(Use.House), fields = count(Use.Field), ground = count(Use.Ground);
+      const more = yield* blocks([...homes, ...loose(part)], square.x - square.half, square.z - square.half, square.half * 2, THICK, plan.blocked);
+      for (const p of more) { const on = p.shape === 'strip' && tileAt(p.x, p.z); if (typeof on === 'object') p.on = on; }
+      const amount = [Use.Quarter, Use.Ward].map((u) => more.filter((p) => p.use === u).length) as [number, number];
+      const others = part.length - houses - fields - ground;
+      districts.push({ ...square, homes, tiles: part.filter((p) => p.shape === 'floor'), rest });
+      part.push(...more);
+      out.push({ ...square, far: yield* numberSteps(part, this.keys, this.mats, number), houses, fields, ground, others, amount, lived: homes.length > 0 || (plan.urban && ground > 0) });
+    }
+    return out;
+  }
+
+  /** One district of a town that has been laid out, as from its streets. */
+  *close({ key, district, wet }: CloseOrder): Generator<void, CloseNumbers> {
+    const { plan, floored, number, districts } = this.kept.get(key)!, { x, z, half, homes, tiles, rest } = districts[district];
+    const cell = (v: number) => Math.min(wet!.n - 1, Math.max(0, Math.floor((v / half + 1) / 2 * wet!.n)));
+    const town = wet ? { ...plan, blocked: (px: number, pz: number) => wet.at[cell(pz - z) * wet.n + cell(px - x)] === 1 || plan.blocked(px, pz) } : plan;
+    const parts = yield* closeUp(town, homes, floored, { x0: x - half, z0: z - half, x1: x + half, z1: z + half }, tiles);
+    yield;
+    const stock = yield* numberSteps([...parts, ...rest.map((p) => ({ ...p }))], this.keys, this.mats, number);
+    return { keys: [...this.keys.list], mats: [...this.mats.list], stock };
+  }
+}

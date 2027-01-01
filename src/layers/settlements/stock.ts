@@ -1,0 +1,83 @@
+// Parts of towns as plain numbers, in the form the graphics card reads them. draft.ts makes them, in a worker where
+// there is one, and pool.ts draws them. Pure: no three.js, as it would have to be loaded again in the worker.
+import { Use, USES, type Part } from './plan';
+import { seedAt } from './random';
+import type { Shape } from './shapes';
+
+const FT = 1 / 6000;
+/** Stands for Use.Ground in a part's use for ground laid close by. Its heights hold other things: the height of the ground
+ *  under it, that of the far tile it lies on, and how that tile leans along the part's width and depth. */
+export const LAYERED = 7;
+const layered = (p: Part) => p.use === Use.Ground && !!p.far;
+
+/** Numbers in a part, of which some are named here. In groups of four, as the card reads them:
+ *  its axis along its width, and its height; its axis along its depth, and how high it stands;
+ *  x and z from the town's centre in miles, its kind, its order; the ground under it, and three more numbers for LAYERED;
+ *  its colour, and its colour from afar packed into one; then the size it is seen at (below 0 for panes), height
+ *  from afar over its own, base from afar in miles, and use and seed packed into one. */
+export const PART = 24, AT = { wide: 0, tall: 3, deep: 4, up: 7, x: 8, z: 9, kind: 10, order: 11, ground: 12, tint: 16, far: 19, seen: 20, use: 23 } as const;
+/** Numbers in a block's row: the town's centre from the camera (x, z), one that is free, 1 if it shows; two
+ *  that are free, growth, how far its near parts have come in; then 1 if its houses may show, and the shares of its fields, ground and walls. */
+export const ROW = 12;
+/** Parts in a block. */
+export const BLOCK = 32;
+
+/** Names by number, in the order they first came up. It only grows. */
+export class Names {
+  readonly list: string[] = [];
+  private readonly by = new Map<string, number>();
+  of(name: string): number {
+    let n = this.by.get(name);
+    if (n === undefined) { this.by.set(name, (n = this.list.length)); this.list.push(name); }
+    return n;
+  }
+}
+
+/** Parts that come and go together, sorted by use, then order. */
+export interface Numbers {
+  n: number; data: Float32Array<ArrayBuffer>;
+  /** First part after each use. */
+  ends: Uint32Array<ArrayBuffer>;
+  /** Does each part lean with the ground, and is it ground laid close by? And the floor tile it lies on, or -1. */
+  leans: Uint8Array<ArrayBuffer>; layered: Uint8Array<ArrayBuffer>; on: Int32Array<ArrayBuffer>;
+  /** Four for each part: its material and brightness, and both again as it is seen from afar. */
+  paint: Float32Array<ArrayBuffer>;
+}
+export const PAINT = 4;
+/** Stands in a key for every material that takes a dye: they share one white one. */
+export const DYED = 'dyed';
+const keyOf = (p: Part) => `${p.shape}/${p.mat.includes('|') ? DYED : p.mat}`;
+/** Parts that lean with the ground instead of standing upright on it. */
+const LEANS: ReadonlySet<Shape> = new Set<Shape>(['curtain', 'field', 'strip', 'floor']);
+
+/** Turns parts into numbers, a few at a time. `keys` names a shape and its material, `mats` a material. */
+export function* numberSteps(part: Part[], keys: Names, mats: Names, tiles: Map<Part, number>): Generator<void, Numbers> {
+  // Near parts come in by size, so what is seen from furthest off goes first.
+  for (const p of part) if (p.seen) p.order = 1 / p.seen;
+  part.sort((a, b) => a.use - b.use || a.order - b.order);
+  const n = part.length, leans = new Uint8Array(n), laid = new Uint8Array(n), data = new Float32Array(n * PART), ends = new Uint32Array(USES), on = new Int32Array(n), paint = new Float32Array(n * PAINT);
+  for (let i = 0; i < n; i++) {
+    if (i % 256 === 255) yield;
+    const p = part[i], c = Math.cos(p.turn), s = Math.sin(p.turn), o = i * PART;
+    data[o] = c * p.w * FT; data[o + 2] = s * p.w * FT; data[o + AT.tall] = p.h * FT;
+    data[o + AT.deep] = -s * p.d * FT; data[o + AT.deep + 2] = c * p.d * FT; data[o + AT.up] = p.up * FT;
+    data[o + AT.x] = p.x * FT; data[o + AT.z] = p.z * FT; data[o + AT.kind] = keys.of(keyOf(p)); data[o + AT.order] = p.order;
+    data[o + AT.seen] = p.use === Use.House || p.use === Use.Field || p.use >= Use.Quarter ? 0 : p.shape.startsWith('front') ? -(p.seen ?? 0) : p.seen ?? 0;
+    data[o + AT.seen + 1] = p.far ? p.far.h / p.h : 1; data[o + AT.seen + 2] = (p.far ? p.far.up : p.up) * FT;
+    data[o + AT.use] = (layered(p) ? LAYERED : p.use) + Math.min(0.998, Math.max(0.002, seedAt(p)));
+    for (let u: number = p.use; u < USES; u++) ends[u] = i + 1;
+    leans[i] = +LEANS.has(p.shape); laid[i] = +layered(p); on[i] = (p.on && tiles.get(p.on)) ?? -1;
+    const far = p.far ?? p;
+    paint[i * PAINT] = mats.of(p.mat); paint[i * PAINT + 1] = p.shade; paint[i * PAINT + 2] = mats.of(far.mat); paint[i * PAINT + 3] = far.shade;
+  }
+  return { n, data, ends, leans, layered: laid, on, paint };
+}
+
+/** How many parts have an order below `share`, within one use. */
+export function upTo({ ends, data }: Numbers, use: Use, share: number): number {
+  let lo = use === 0 ? 0 : ends[use - 1], hi = ends[use];
+  const start = lo;
+  if (share >= 1) return hi - lo;
+  while (lo < hi) { const mid = (lo + hi) >> 1; if (data[mid * PART + AT.order] < share) lo = mid + 1; else hi = mid; }
+  return lo - start;
+}

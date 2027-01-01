@@ -7,6 +7,7 @@ import {
   Discard, If, attribute, cameraProjectionMatrix, clamp, cos, dot, float, floor, int, length, modelWorldMatrix, normalize, positionGeometry, select, sin, sqrt, varying, vec2, vec3, vec4,
 } from 'three/tsl';
 import { Biome, FEET_PER_MILE, type Landmark, type Role, type StylePack } from '../contracts';
+import { mix, random } from './numbers';
 import { columnOf, inMesh, Instances, modelAt, perFace, sceneUniforms, sight, styledMaterial, surface, tilted, toClip, toView, unview } from '../core/shader';
 
 /** What the landmarks layer understands beyond the shared contract. All of it is optional. */
@@ -47,15 +48,11 @@ export const groundData = (o: Object3D) => o.userData as GroundData;
 export const seatNow = (o: Object3D, ground: Ground) => { const { reseat } = groundData(o); if (reseat) finish(reseat(ground))(); };
 
 // ---------- Numbers ----------
-export const mix = (a: number, b: number, t: number) => a + (b - a) * t;
+export { mix, random };
 export const smooth = (a: number, b: number, x: number) => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
   return t * t * (3 - 2 * t);
 };
-export function random(seed: number) {
-  let s = seed;
-  return () => (s = (s * 16807) % 2147483647) / 2147483647;
-}
 function hash(i: number, j: number) {
   let h = Math.imul(i, 374761393) + Math.imul(j, 668265263) | 0;
   h = Math.imul(h ^ (h >>> 13), 1274126177);

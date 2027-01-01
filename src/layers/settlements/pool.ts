@@ -8,8 +8,8 @@ import { globe } from '../../core/globe';
 import { Picked, type Thing } from '../../core/picked';
 import { eyed, sceneUniforms, seedOf, turned, warm, type F, type V3 } from '../../core/shader';
 import { SEEN as OWN } from './close';
-import { Use, USES, type Mat, type Part } from './plan';
-import { seedAt } from './random';
+import { Use, USES } from './plan';
+import { AT, BLOCK, DYED, LAYERED, PAINT, PART, ROW, upTo, type Numbers } from './stock';
 import { shape, type Shape } from './shapes';
 
 const FT = 1 / 6000;
@@ -47,21 +47,6 @@ const risen = (feet: F, by: F, seed: F): F => ease(feet.div(by).sub(float(RISEN 
 /** The same as grown() for one of a town's far parts, which shows while its order is within the share its district draws. */
 const within = (order: F, share: F): F => select(share.greaterThan(0), ease(share.mul(1 + EASE).sub(order).div(share.mul(EASE))), 0);
 
-/** Stands for Use.Ground in a part's use for ground laid close by. Its heights hold other things: the height of the ground
- *  under it, that of the far tile it lies on, and how that tile leans along the part's width and depth. */
-const LAYERED = 7;
-const layered = (p: Part) => p.use === Use.Ground && !!p.far;
-
-/** Numbers in a part, of which some are named here. In groups of four, as the card reads them:
- *  its axis along its width, and its height; its axis along its depth, and how high it stands;
- *  x and z from the town's centre in miles, its kind, its order; the ground under it, and three more numbers for LAYERED;
- *  its colour, and its colour from afar packed into one; then the size it is seen at (below 0 for panes), height
- *  from afar over its own, base from afar in miles, and use and seed packed into one. */
-export const PART = 24, AT = { wide: 0, tall: 3, deep: 4, up: 7, x: 8, z: 9, kind: 10, order: 11, ground: 12, tint: 16, far: 19, seen: 20, use: 23 } as const;
-/** Numbers in a block's row: the town's centre from the camera (x, z), one that is free, 1 if it shows; two
- *  that are free, growth, how far its near parts have come in; then 1 if its houses may show, and the shares of its fields, ground and walls. */
-export const ROW = 12;
-
 /** Where a part stands from the eye, and what distance has made of it. */
 function standing({ own: [ax, az, place, elev, paint, lod], slot: [t0, t1, t2] }: Thing) {
   const { uExaggeration } = sceneUniforms, at = vec3(place.x, az.w, place.y);
@@ -73,10 +58,11 @@ function standing({ own: [ax, az, place, elev, paint, lod], slot: [t0, t1, t2] }
   const root = rootAt(select(laid, mix(elev.y, elev.x, own), stored)).toVar() as V3;
   const shows = select(lod.x.equal(0), 1, grown(abs(lod.x), feet, seedOf(at)).mul(t1.w)).toVar();
   const shared = (share: F) => within(place.w, share);
-  const size = select(use.equal(Use.House), select(t2.x.greaterThan(0), float(1).sub(sunk(feet, uBlocks.x, seed)), 0), select(use.equal(Use.Quarter), risen(feet, uBlocks.x, seed).mul(float(1).sub(sunk(feet, uBlocks.y, seed))), select(use.equal(Use.Ward), risen(feet, uBlocks.y, seed), select(use.equal(Use.Field), shared(t2.y), select(use.equal(Use.Ground), shows.mul(shared(t2.z)), select(use.equal(Use.Wall), shows.mul(t2.w), shows)))))).toVar() as F;
+  const come = ease(t1.z.mul(1.6).sub(seed.mul(0.6))).toVar() as F; // a town that has just been laid out comes up house by house
+  const size = come.mul(select(use.equal(Use.House), select(t2.x.greaterThan(0), float(1).sub(sunk(feet, uBlocks.x, seed)), 0), select(use.equal(Use.Quarter), risen(feet, uBlocks.x, seed).mul(float(1).sub(sunk(feet, uBlocks.y, seed))), select(use.equal(Use.Ward), risen(feet, uBlocks.y, seed), select(use.equal(Use.Field), shared(t2.y), select(use.equal(Use.Ground), shows.mul(shared(t2.z)), select(use.equal(Use.Wall), shows.mul(t2.w), shows))))))).toVar() as F;
   // Houses and blocks keep their width, and rise from the ground or sink into it. Grass is too thin for that.
   const stands = use.equal(Use.House).or(use.greaterThan(4.5).and(use.lessThan(6.5))).and(ax.w.greaterThan(4 * FT));
-  return { ax, az, elev, paint, lod, t1, use, seed, laid, dry, own, root, size, stands };
+  return { ax, az, elev, paint, lod, t1, use, seed, laid, dry, own, root, size, come, stands };
 }
 /** The card's choice: out of sight or not grown at all, or else its own kind. */
 function pick(t: Thing) {
@@ -89,16 +75,16 @@ function pick(t: Thing) {
  *  small to tell apart give way to blocks in their place. */
 const placing = (pool: Picked): Placing => (p0) => {
   const { uExaggeration } = sceneUniforms, band = attribute<'float'>('aBand', 'float');
-  const { ax, az, elev, paint, lod, t1, use, seed, laid, own, root, size, stands } = standing(pool.thing());
+  const { ax, az, elev, paint, lod, use, seed, laid, own, root, size, come, stands } = standing(pool.thing());
   const axes: [V3, V3, V3] = [ax.xyz, vec3(0, ax.w, 0), az.xyz];
   // Doors and windows grow each round its own middle, which shapes.ts packs into the brightness.
   const pane = lod.x.lessThan(0).and(use.equal(Use.Wall)), packed = band.sub(2), middle = vec3(floor(packed).add(0.5).div(64).sub(0.5), fract(packed), p0.z);
-  const p = select(pane, mix(middle, p0, size), vec3(p0.x, p0.y, p0.z).mul(vec3(select(stands, 1, size), size, select(stands, 1, size)))) as unknown as V3;
+  const p = select(pane, mix(middle, p0, size), vec3(p0.x, p0.y, p0.z).mul(vec3(select(stands, come, size), size, select(stands, come, size)))) as unknown as V3;
 
   const level = turned(axes, vec3(p.x, 0, p.z)).mul(vec3(1, uExaggeration, 1)).toVar();
   const lean = p.x.mul(elev.z).add(p.z.mul(elev.w)).mul(uExaggeration);
   const flat = vec3(level.x, select(laid, mix(lean, level.y, own), level.y), level.z);
-  const up = p.y.mul(ax.w).mul(mix(lod.y, 1, own)).add(mix(lod.z, az.w, own).mul(select(stands, size, 1))).mul(t1.z);
+  const up = p.y.mul(ax.w).mul(mix(lod.y, 1, own)).add(mix(lod.z, az.w, own).mul(select(stands, size, come)));
   const local = flat.add(vec3(0, up, 0));
   const unpack = vec3(mod(paint.w, 256), mod(floor(paint.w.div(256)), 256), floor(paint.w.div(65536))).div(127);
   return {
@@ -107,76 +93,42 @@ const placing = (pool: Picked): Placing => (p0) => {
   };
 };
 
-/** Parts of a town that come and go together, ready to send. Sorted by use, then order. */
-export interface Stock {
-  n: number; data: Float32Array<ArrayBuffer>;
-  /** Does each part lean with the ground, and is it ground laid close by? And the floor tiles that parts lie on. */
-  leans: Uint8Array; layered: Uint8Array; on: (Part | undefined)[];
-  /** The parts themselves, to colour them again. What is built close by is built anew instead, as they take much memory. */
-  part: Part[] | null;
-  /** First part after each use. */
-  ends: number[];
+/** Numbers of a town's parts, ready to send. */
+export interface Stock extends Numbers {
+  /** The materials that its paint names. */
+  mats: readonly string[];
   /** For each block of parts: its place on the card, or -1, and whether it has changed since it was sent. */
   slots: Int32Array; stale: Uint8Array;
   /** The blocks that show now. */
   shown: number[]; /** When it last showed. */ seen: number;
 }
-/** Parts in a block. */
-export const BLOCK = 32;
-const blank = new Float32Array(BLOCK * PART);
-const DYED = 'dyed', dye = new Color();
-const keyOf = (p: Part) => `${p.shape}/${p.mat.includes('|') ? DYED : p.mat}`;
+const blank = new Float32Array(BLOCK * PART), dye = new Color();
 /** Colours each part: its own brightness, times its dye if it has one. Dyed parts share one white material. */
-export function colour({ data, stale }: Stock, part: Part[], style: StylePack) {
-  const dyes = new Map<string, Color>();
-  const of = (mat: Mat, shade: number) => {
-    const bar = mat.indexOf('|');
-    let c = dyes.get(mat);
-    if (!c) dyes.set(mat, (c = bar < 0 ? new Color(1, 1, 1) : new Color(style.biomeColor[Number(mat.slice(bar + 1)) as Biome])));
-    return dye.copy(c).multiplyScalar(shade);
+export function colour({ n, data, paint, mats, stale }: Stock, style: StylePack) {
+  const dyes: Color[] = [];
+  const of = (at: number) => {
+    const mat = paint[at], bar = mats[mat].indexOf('|');
+    return dye.copy(dyes[mat] ??= bar < 0 ? new Color(1, 1, 1) : new Color(style.biomeColor[Number(mats[mat].slice(bar + 1)) as Biome])).multiplyScalar(paint[at + 1]);
   };
   const root = (v: number) => Math.min(255, Math.round(Math.sqrt(Math.max(0, v)) * 127));
-  part.forEach((p, i) => {
-    const o = i * PART, far = p.far ? of(p.far.mat, p.far.shade) : of(p.mat, p.shade);
+  for (let i = 0; i < n; i++) {
+    const o = i * PART, far = of(i * PAINT + 2);
     data[o + AT.far] = (root(far.b) * 256 + root(far.g)) * 256 + root(far.r); // square roots, each in steps of 1/127
-    of(p.mat, p.shade).toArray(data, o + AT.tint);
-  });
+    of(i * PAINT).toArray(data, o + AT.tint);
+  }
   stale.fill(1);
 }
-/** Gets parts ready, a few at a time. `kind` gives the number of a shape and its material. */
-export function* stockSteps(part: Part[], kind: (key: string) => number): Generator<void, Stock> {
-  // Near parts come in by size, so what is seen from furthest off goes first.
-  for (const p of part) if (p.seen) p.order = 1 / p.seen;
-  part.sort((a, b) => a.use - b.use || a.order - b.order);
-  const n = part.length, blocks = Math.ceil(n / BLOCK), leans = new Uint8Array(n), laid = new Uint8Array(n), data = new Float32Array(n * PART), ends = new Array<number>(USES).fill(0);
-  for (let i = 0; i < n; i++) {
-    if (i % 256 === 255) yield;
-    const p = part[i], c = Math.cos(p.turn), s = Math.sin(p.turn), o = i * PART;
-    data[o] = c * p.w * FT; data[o + 2] = s * p.w * FT; data[o + AT.tall] = p.h * FT;
-    data[o + AT.deep] = -s * p.d * FT; data[o + AT.deep + 2] = c * p.d * FT; data[o + AT.up] = p.up * FT;
-    data[o + AT.x] = p.x * FT; data[o + AT.z] = p.z * FT; data[o + AT.kind] = kind(keyOf(p)); data[o + AT.order] = p.order;
-    data[o + AT.seen] = p.use === Use.House || p.use === Use.Field || p.use >= Use.Quarter ? 0 : p.shape.startsWith('front') ? -(p.seen ?? 0) : p.seen ?? 0;
-    data[o + AT.seen + 1] = p.far ? p.far.h / p.h : 1; data[o + AT.seen + 2] = (p.far ? p.far.up : p.up) * FT;
-    data[o + AT.use] = (layered(p) ? LAYERED : p.use) + Math.min(0.998, Math.max(0.002, seedAt(p)));
-    for (let u: number = p.use; u < USES; u++) ends[u] = i + 1;
-    leans[i] = +LEANS.has(p.shape); laid[i] = +layered(p);
-  }
-  return { n, part, data, ends, leans, layered: laid, on: part.map((p) => p.on), slots: new Int32Array(blocks).fill(-1), stale: new Uint8Array(blocks), shown: [], seen: 0 };
+/** Takes in what draft.ts made. `kinds` gives the pool's number for each of its keys. */
+export function stocked(numbers: Numbers, kinds: number[], mats: readonly string[], style: StylePack): Stock {
+  const { n, data } = numbers, blocks = Math.ceil(n / BLOCK);
+  for (let o = AT.kind; o < data.length; o += PART) data[o] = kinds[data[o]];
+  const s = { ...numbers, mats, slots: new Int32Array(blocks).fill(-1), stale: new Uint8Array(blocks), shown: [], seen: 0 };
+  colour(s, style);
+  return s;
 }
-/** Parts that lean with the ground instead of standing upright on it. */
-const LEANS: ReadonlySet<Shape> = new Set<Shape>(['curtain', 'field', 'strip', 'floor']);
 
 /** How much of a stock to draw, by use. */
 export interface Show { houses: number; quarters?: number; wards?: number; walls: number; fields: number; ground: number }
-/** How many of a stock's parts have an order below `share`, within one use. */
-export function upTo({ ends, data }: Stock, use: Use, share: number): number {
-  let lo = use === 0 ? 0 : ends[use - 1], hi = ends[use];
-  const start = lo;
-  if (share >= 1) return hi - lo;
-  while (lo < hi) { const mid = (lo + hi) >> 1; if (data[mid * PART + AT.order] < share) lo = mid + 1; else hi = mid; }
-  return lo - start;
-}
-
 /** Blocks on the card at once: all of a great city, and everything near the camera in full. */
 const BLOCKS = { low: 5_500, mid: 8_000, high: 12_000 } as const;
 /** The most of one kind in view at once. */
@@ -238,7 +190,7 @@ export class Pool {
       }
     }
   }
-  private hold(s: Stock, b: number, by: number) { for (let i = b * BLOCK; i < Math.min(s.n, (b + 1) * BLOCK); i++) this.held[s.data[i * PART + AT.kind]] += by; }
+  private hold({ n, data }: Stock, b: number, by: number) { for (let o = b * BLOCK * PART + AT.kind, end = Math.min(n * PART, (b + 1) * BLOCK * PART), step = PART; o < end; o += step) this.held[data[o]] += by; }
   /** A place for a block. When all are taken, what has not shown for longest makes way. */
   private room(mine: Stock): number {
     const slot = this.picked.take();
