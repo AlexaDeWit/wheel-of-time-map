@@ -9,8 +9,8 @@ const NEEDLES: ReadonlySet<Species> = new Set<Species>(['pine', 'fir']), WET: Re
 const weights = ({ trees }: Mix) => SPECIES.map((s) => trees[s] ?? 0), DEFAULT = weights(woods.default);
 const only = (s: Species) => SPECIES.map((o) => +(o === s));
 const SCRUB = only('scrub'), BLIGHTED = SPECIES.indexOf('blighted'), CLAWING = SPECIES.indexOf('clawing'), JUNGLE = SPECIES.map((s) => ({ jungle: 5, ash: 0.5, cypress: 0.5 } as Partial<Record<Species, number>>)[s] ?? 0), SWAMP = SPECIES.map((s) => ({ cypress: 3, willow: 1.5 } as Partial<Record<Species, number>>)[s] ?? 0);
-/** `equatorY` of world/skeleton/meta.json, and the miles on either side of it where jungle grows down to the beach. */
-const EQUATOR = -3040, WARM = 1700;
+/** `equatorY` of world/skeleton/meta.json, and the miles on either side of it where jungle grows down to the beach. The shores of Tear and Illian lie outside. */
+const EQUATOR = -3040, WARM = 1020;
 /** Miles across a cell for which the region is looked up once. */
 const CELL = 0.5;
 

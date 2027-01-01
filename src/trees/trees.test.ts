@@ -66,7 +66,7 @@ describe('woods', () => {
     expect(count(at, Biome.Blight, 0, 0)).toEqual({ blighted: 2000 });
     expect(count(at, Biome.Jungle, 0, 0).jungle).toBeGreaterThan(1200);
     expect(count(at, Biome.Beach, -4000, -3000).jungle).toBeGreaterThan(1200); // near the equator it grows down to the sea
-    expect(count(at, Biome.Beach, 0, 0).jungle).toBeUndefined();
+    expect(count(at, Biome.Beach, 756, -1848).jungle).toBeUndefined(); // but not at Mayene
     expect(needles(count(at, Biome.Forest, 0, 0, 7000))).toBeGreaterThan(needles(count(at, Biome.Forest, 0, 0, 200)) * 1.3);
     expect(stunted(500)).toBe(1); expect(stunted(11_000)).toBe(0.5);
   });

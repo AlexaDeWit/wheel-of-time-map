@@ -27,6 +27,8 @@ class Islands(unittest.TestCase):
         stone = {**self.told["isles"][0], "id": "stone", "pos": [-7000, 100], "fit": self.globe.fit(-7000, 100).ravel().tolist()}
         found = " ".join(P.faults([*self.told["isles"], stone], self.geometry, self.coasts, self.globe)[0])
         self.assertIn("stone lies", found)
+        row = [{**stone, "id": f"stone-{x}", "pos": [x, -2600]} for x in range(-10500, -2500, 700)]
+        self.assertIn("hop over", " ".join(P.faults([*self.told["isles"], *row], self.geometry, self.coasts, self.globe)[0]))
         big = {**self.told["isles"][0], "radius": 20}
         self.assertIn("too big", " ".join(P.faults([big], self.geometry, self.coasts, self.globe)[0]))
 

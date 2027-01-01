@@ -5,43 +5,43 @@
  "chains": {
   "sea-folk-bow-north": {
    "edge": "sea-folk-trench",
-   "why": "Between the named groups of the Sea Folk, on the same bow. Raised in the Breaking along a new edge, so still steep and raw."
+   "why": "Between the named groups of the Sea Folk, on the same bow. Raised in the Breaking along a new edge, so it is young."
   },
   "sea-folk-bow-south": {
    "edge": "sea-folk-trench",
-   "why": "Between Aile Jafar, Tremalking, Qaim and Cindaking, on the same bow. Raised in the Breaking along a new edge, so still steep and raw."
+   "why": "Between Aile Jafar, Tremalking, Qaim and Cindaking, on the same bow. Raised in the Breaking along a new edge, so it is young."
   },
   "storm-ridge": {
    "edge": "storm-ridge",
-   "why": "Where the Great Rift's two sides go on parting under the sea. The Southern Sea Folk isles stand on it too. Raised in the Breaking along a new edge, so still steep and raw."
+   "why": "Where the Great Rift's two sides go on parting under the sea. The Southern Sea Folk isles stand on it too. Raised in the Breaking along a new edge, so it is young."
   },
   "madmen-bow": {
    "edge": "madmen-trench",
-   "why": "Fire mountains off a coast that the guide says is full of them. Raised in the Breaking along a new edge, so still steep and raw."
+   "why": "Fire mountains off a coast that the guide says is full of them. Raised in the Breaking along a new edge, so it is young."
   },
   "dhoom-west": {
    "edge": "dhoom-line",
-   "why": "Summits of the Mountains of Dhoom, going under. They grow rarer and stop well short of the other shore. Raised in the Breaking along a new edge, so still steep and raw."
+   "why": "Summits of the Mountains of Dhoom, going under. They grow rarer and stop well short of the other shore. Raised in the Breaking along a new edge, so it is young."
   },
   "dhoom-east": {
    "edge": "dhoom-line",
-   "why": "The same mountains where they leave Seanchan. Raised in the Breaking along a new edge, so still steep and raw."
+   "why": "The same mountains where they leave Seanchan. Raised in the Breaking along a new edge, so it is young."
   },
   "dhoom-far-west": {
    "edge": "dhoom-line",
-   "why": "The same mountains going down into the Morenal. Raised in the Breaking along a new edge, so still steep and raw."
+   "why": "The same mountains going down into the Morenal. Raised in the Breaking along a new edge, so it is young."
   },
   "seanchan-bow-north": {
    "edge": "seanchan-trench",
-   "why": "A bow of islands behind a trench, off Seanchan's north-eastern shore. Raised in the Breaking along a new edge, so still steep and raw."
+   "why": "A bow of islands behind a trench, off Seanchan's north-eastern shore. Raised in the Breaking along a new edge, so it is young."
   },
   "seanchan-bow-south": {
    "edge": "seanchan-trench",
-   "why": "The same bow further south. Marendalar lies behind it. Raised in the Breaking along a new edge, so still steep and raw."
+   "why": "The same bow further south. Marendalar lies behind it. Raised in the Breaking along a new edge, so it is young."
   },
   "aryth-ridge-south": {
    "edge": "aryth-ridge",
-   "why": "Here the ridge in the middle of the ocean was heaped up high enough to stand out of it. Ash and lava. Raised in the Breaking along a new edge, so still steep and raw."
+   "why": "Here the ridge in the middle of the ocean was heaped up high enough to stand out of it. Ash and lava. Raised in the Breaking along a new edge, so it is young."
   },
   "far-aryth-chain": {
    "edge": null,

@@ -57,7 +57,7 @@ EDGES = {
 # `path` runs from the young end to the old one where there is one. `n`: how many. `off`: miles either side of it.
 # `size`: radius in miles, `feet`: how high a big one stands, `age` 0 to 1 from the start of the path to its end.
 # `mix`: shares of the kinds in tools/bake/isles.py. `clear`: miles of sea to the nearest land. `rocks`: islets beside each.
-NEW = "Raised in the Breaking along a new edge, so still steep and raw."
+NEW = "Raised in the Breaking along a new edge, so it is young."
 OLD = "Older than the Breaking: a hot place in the deep made them one after another while the sea floor slid over it."
 CHAINS = {
     "sea-folk-bow-north": dict(edge="sea-folk-trench", path=[[-2230, 520], [-2400, 250], [-2530, -60], [-2640, -400], [-2690, -700]], n=5, off=45, size=(1.1, 2.6), feet=1500, age=(.25, .35), mix=dict(cone=.6, worn=.4), clear=14, rocks=0.3,

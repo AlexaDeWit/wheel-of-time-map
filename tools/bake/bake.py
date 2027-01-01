@@ -249,7 +249,7 @@ def world_json(w, base, world, meta, tiles):
     for isle in base.isles.all:  # no name: nobody in the books gives them one
         for n, ring in enumerate(isle.rings):
             lines.append({"id": f"coast-wild-{isle.id}" + (f"-{n + 1}" if n else ""), "name": "", "type": "coast", "importance": 5,
-                          "confidence": "low", "stated": False, "points": [[*rounded(p, 2), 0, 0] for p in curves.simplify(ring, 0.15)]})
+                          "confidence": "low", "stated": False, "points": [[*rounded(p, 2), 0, 0] for p in curves.simplify(ring, min(0.15, 0.05 * np.ptp(ring, axis=0).max()))]})
     for ln in w["lines"]:
         if ln["type"] in ("river", "coast"):
             continue
