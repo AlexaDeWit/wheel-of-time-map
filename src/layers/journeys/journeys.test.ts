@@ -86,14 +86,16 @@ describe('roads', () => {
   it('keeps ships at sea', () => {
     const all = books.flatMap((b) => travellers(b).filter(({ name }) => b.journeys.some((j) => peopleIn(j.who).includes(name) && j.stops.some((s) => s.by === 'ship')))
       .flatMap(({ name }) => roadOf(b, name, LAST, world, ways).stops.filter((s) => s.way && s.record.by === 'ship')));
-    const ships = [...new Map(all.map((s) => [s.record, s])).values()], near = rings.filter((ring) => ring.some((p) => p[0] > -2500 && p[0] < 500 && p[1] < 100 && p[1] > -2500));
+    const ships = [...new Map(all.map((s) => [s.record, s])).values()], near = rings.filter((ring) => ring.some((p) => p[0] > -2500 && p[0] < 500 && p[1] < 100 && p[1] > -2500)), water = world.lines.filter((l) => l.type === 'river').flatMap((l) => l.points.slice(1).flatMap((q, i) => [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9].map((t) => l.points[i].map((v, k) => v + (q[k] - v) * t))));
     expect(ships.length).toBeGreaterThan(2);
     for (const s of ships) {
-      if (s.title === 'Cairhien') continue; // up the river
       const miles = long(s.way!), n = Math.ceil(miles / 8);
       let ashore = 0;
-      for (let i = 0; i <= n; i++) { const p = along(s.way!, i / n); if (near.some((r) => inRing(p[0], p[1], r, lap))) ashore++; }
-      expect((ashore / n) * miles, `${s.journey.name}, to ${s.title}: miles over land of ${miles.toFixed(0)}`).toBeLessThan(s.journey.stops[0].at === 'tear-city' ? 260 : 60); // Tear lies up a river
+      for (let i = 0; i <= n; i++) {
+        const p = along(s.way!, i / n);
+        if (near.some((r) => inRing(p[0], p[1], r, lap)) && !water.some((q) => Math.hypot(q[0] - p[0], q[1] - p[1]) < 25)) ashore++; // neither at sea nor on a river
+      }
+      expect((ashore / n) * miles, `${s.journey.name}, to ${s.title}: miles over land of ${miles.toFixed(0)}`).toBeLessThan(60);
     }
   });
 });

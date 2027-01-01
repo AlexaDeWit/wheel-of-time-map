@@ -8,8 +8,8 @@ const OFF_ROAD = 1.4, OFF_RIVER = 8;
 const STEP = 0.5;     // miles between the points kept of a line
 const JOIN = 1.5;     // lines that come this close meet
 const ROOM = 700;     // miles of sea to look at round a voyage
-const INLAND = 250;   // a port further than this from the sea is reached by river alone
-const PORT = 20;      // one nearer than this has the sea at its quays
+const INLAND = 40;    // miles in which to find open water off a port
+const PORT = 25;      // a place nearer than this to a coast has the sea at its quays
 
 export class Ways {
   private roads?: Net;
@@ -21,11 +21,30 @@ export class Ways {
 
   way(by: By | undefined, a: XY, b: XY): XY[] {
     const to: XY = [a[0] + this.delta(a[0], b[0]), b[1]];
-    if (by === 'ship') { const sea = this.sail(a, to); if (sea) return sea; }
-    if (by === 'ship' || by === 'riverboat') return this.river(a, to);
+    if (by === 'riverboat') return this.river(a, to);
+    if (by === 'ship') return this.voyage(a, to);
     return (this.roads ??= new Net(this.of('road'), this.lap)).way(a, to, OFF_ROAD);
   }
   private river(a: XY, b: XY) { return (this.rivers ??= new Net(this.of('river'), this.lap)).way(a, b, OFF_RIVER); }
+  /** By sea, with the way up or down a river at a port that lies inland, such as Tear or Tar Valon. */
+  private voyage(a: XY, b: XY): XY[] {
+    const from = this.mouthFor(a), to = this.mouthFor(b);
+    if (from !== a && to !== b) return this.river(a, b); // from one river port to another
+    const sea = from && to && this.sail(from, to);
+    if (!sea) return this.river(a, b);
+    return [...(from === a ? [] : this.river(a, from).slice(0, -1)), ...sea, ...(to === b ? [] : this.river(to, b).slice(1))];
+  }
+  private mouths?: XY[];
+  /** The place itself if the sea is at its quays, else the mouth of its river. */
+  private mouthFor(p: XY): XY | null {
+    const near = (q: XY) => this.coasts.some((ring) => ring.some((c) => Math.abs(c[1] - q[1]) < PORT && Math.hypot(this.delta(c[0], q[0]), c[1] - q[1]) < PORT));
+    if (near(p)) return p;
+    this.mouths ??= this.of('river').map((l): XY => [l.points.at(-1)![0], l.points.at(-1)![1]]).filter(near);
+    const here = this.mouths.map((m): XY => [p[0] + this.delta(p[0], m[0]), m[1]]);
+    let best: XY | null = null, least = Infinity;
+    for (const { to, cost } of (this.rivers ??= new Net(this.of('river'), this.lap)).costs(p, here, OFF_RIVER)) if (cost < least) { least = cost; best = to; }
+    return best;
+  }
   private of(type: Line['type']) { return this.lines.filter((l) => l.type === type && l.points.length > 1); }
   private delta(a: number, b: number) { const d = b - a; return d - Math.round(d / this.lap) * this.lap; }
 
@@ -68,9 +87,7 @@ export class Ways {
     const turns = [0];
     for (let i = 2; i < cells.length; i++) if (!clear(cells[turns.at(-1)!], cells[i])) turns.push(i - 1);
     const sea = [...turns, cells.length - 1].map((i): XY => [x0 + ((cells[i] % cols) + 0.5) * cell, y0 + (Math.floor(cells[i] / cols) + 0.5) * cell]);
-    // Ports such as Tear lie some way up a river.
-    const quay = (p: XY, mouth: XY) => (Math.hypot(p[0] - mouth[0], p[1] - mouth[1]) < PORT ? [p] : this.river(p, mouth).slice(0, -1));
-    return [...quay(a, sea[0]), ...sea, ...quay(b, sea.at(-1)!).reverse()];
+    return [a, ...sea, b];
   }
   /** Which cells are land, row by row from the south. */
   private land(x0: number, y0: number, cell: number, cols: number, rows: number) {
@@ -121,7 +138,10 @@ class Net {
   }
   private join(a: number, b: number) { this.next[a].push(b); this.next[b].push(a); }
 
-  way(a: XY, b: XY, off: number): XY[] {
+  /** What it costs to come from one place to each of several. */
+  costs(a: XY, to: readonly XY[], off: number) { return to.map((b) => ({ to: b, cost: this.find(a, b, off).cost })); }
+  way(a: XY, b: XY, off: number): XY[] { return this.find(a, b, off).way; }
+  private find(a: XY, b: XY, off: number): { way: XY[]; cost: number } {
     const { x, y, next, lap } = this, n = x.length;
     const near = (k: number) => x[k] + Math.round((a[0] - x[k]) / lap) * lap; // the copy beside the traveller
     const cost = new Float64Array(n), back = new Int32Array(n).fill(-1), open = new Heap();
@@ -141,7 +161,7 @@ class Net {
     const way: XY[] = [b];
     for (let k = end; k >= 0; k = back[k]) way.unshift([near(k), y[k]]);
     way.unshift(a);
-    return way.filter((p, i) => !i || i === way.length - 1 || Math.hypot(p[0] - way[i - 1][0], p[1] - way[i - 1][1]) > 0.05);
+    return { cost: best, way: way.filter((p, i) => !i || i === way.length - 1 || Math.hypot(p[0] - way[i - 1][0], p[1] - way[i - 1][1]) > 0.05) };
   }
 }
 
