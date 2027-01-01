@@ -47,6 +47,7 @@ export function summarise({ frames, long, memory }, planned) {
     ms: { p50: round(at(ms, 0.5)), p95: round(at(ms, 0.95)), p99: round(at(ms, 0.99)), worst: round(at(ms, 1)) },
     most: { drawCalls: most((f) => f.drawCalls), triangles: Math.round(most((f) => f.triangles)), uploadKB: Math.round(most((f) => f.bufferKB + f.textureKB)) },
     uploadMB: round(frames.reduce((n, f) => n + f.bufferKB + f.textureKB, 0) / 1024),
+    missing: frames.filter((f) => f.missing).length,
     shaders: frames.reduce((n, f) => n + f.shaders, 0),
     heapDrops: frames.filter((f, i) => freedMB(f, frames[i - 1]) > 2).length,
     ...(memory && { memory: { gpuMB: Math.round(memory.gpuMB), pageMB: Math.round(memory.pageMB) } }),

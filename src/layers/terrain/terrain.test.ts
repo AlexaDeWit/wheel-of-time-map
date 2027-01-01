@@ -95,7 +95,7 @@ describe('tile choice', () => {
   const viewAt = (x: number, y: number, up: number): View => {
     const space = new MovingSpace(meta);
     space.origin = [x, y];
-    return { frame: 0, space, eyeX: 0, eyeZ: 0, eyeUp: up, reach: 2, sees: () => true };
+    return { frame: 0, space, eyeX: 0, eyeZ: 0, eyeUp: up, reach: 2, soon: { x: 0, z: 0, up }, sees: () => true };
   };
 
   it.each([[24, -18, 1], [10_940, 500, 5], [-10_940, 500, 5], [0, 0, 4000]])('covers the world once from %d, %d at %d miles', (x, y, up) => {
@@ -108,6 +108,20 @@ describe('tile choice', () => {
     expect(under).toHaveLength(1);
     if (up === 1) expect(under[0].node.id.z).toBe(10);
     if (up === 4000) expect(under[0].node.id.z).toBeLessThan(4);
+  });
+  it('has the ground ready where the camera is heading, and draws nothing differently meanwhile', () => {
+    const drawn = (t: TileTree) => t.patches.map((p) => `${p.node.key}/${p.quarter}`).sort();
+    const tree = new TileTree(meta, 10), still = new TileTree(meta, 10), view = viewAt(24, -18, 1);
+    settle(still, view);
+    const before = drawn(still), { around } = still;
+    settle(tree, Object.assign(view, { soon: { x: 20, z: 0, up: 0.5 } }));
+    expect(drawn(tree)).toEqual(before);
+    expect(tree.around).toBe(around);
+    const there = { ...view, eyeX: 20, eyeUp: 0.5, soon: { x: 20, z: 0, up: 0.5 } };
+    still.select({ ...there, frame: ++there.frame });
+    expect(still.missing).toBeGreaterThan(0);
+    tree.select(there);
+    expect(tree.missing).toBe(0);
   });
   it('finds the finest loaded tile on any lap, and nothing before loading', () => {
     const tree = new TileTree(meta, 10), view = viewAt(24, -18, 1);

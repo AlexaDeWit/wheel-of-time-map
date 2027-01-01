@@ -85,7 +85,7 @@ const run = { at: new Date().toISOString(), commit: execSync('git rev-parse --sh
 for (const flight of flights) for (const screen of SCREENS.filter((s) => !args.screen || s.name === args.screen)) {
   const key = `${flight.id}/${screen.name}`, r = (run.flights[key] = await fly(flight, screen));
   console.log(`\n${key}: ${r.lateFrames} late of ${r.frames} frames, script ${r.ms.p50} ms median, ${r.ms.p99} ms at the 99th percentile`);
-  console.log(`  most in a frame: ${r.most.drawCalls} draw calls, ${r.most.triangles} triangles, ${r.most.uploadKB} KB uploaded; ${r.shaders} shaders made in flight; ${r.heapDrops} memory clean-ups`);
+  console.log(`  most in a frame: ${r.most.drawCalls} draw calls, ${r.most.triangles} triangles, ${r.most.uploadKB} KB uploaded; ${r.shaders} shaders made in flight; ${r.heapDrops} memory clean-ups; ${r.missing} frames waited for finer ground`);
   console.log(`  memory at the end: ${r.memory.gpuMB} MB on the graphics card, ${r.memory.pageMB} MB in the page`);
   for (const w of r.worst) console.log(`  ${w.ms} ms at ${w.second} s: ${w.causes.join('; ')}`);
 }

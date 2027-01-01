@@ -180,7 +180,7 @@ PASSES = {  # feet, radius
 PASS_PATHS = {"tarwins-gap": [[690, 722], [689, 772], [694, 810], [703, 848], [710, 900]]}
 
 # ---- Water: x, y, width in miles ---------------------------------------------------------------
-# The Erinin splits round the island of Tar Valon.
+# The Erinin splits round the island of Tar Valon. banks.json says which bank a town belongs on.
 RIVERS = {
     "river-erinin": (None, [P("niamh-passes", -20, -12, .02), [560, 395, .08], [350, 372, .12], P("field-of-merrilor", 0, -6, .15), P("field-of-merrilor", -6, 4, .2), [30, 408, .25], [-69.7, 385, .3], [-78, 235, .4], [-28, 60, .55], [.3, 7, 1.7],
                             [1.5, 3.1, .6], [2.1, .4, .6], [2.2, -1.9, .6], [.7, -6.2, 1.8], [36, -60, .8], [52, -130, .75], [-29.5, -295, .8], P("jurene", -.8, 0, .85), [-8, -600, .85], [27.2, -743, .9], [58, -900, 1.1], [98, -1130, 1.2],
@@ -191,12 +191,12 @@ RIVERS = {
     "river-mora": ("river-erinin", [[570, 672, .04], P("medo", -.6, 0, .12), [330, 500, .14], P("field-of-merrilor", -6, 4, .15)]),
     "kandor-arafel-border-river": ("river-erinin", [[-76, 505, .02], [-72, 455, .04], [-69.7, 385, .06]]),
     "river-luan": ("river-erinin", [[-282, 235, .03], [-176, 0, .08], [-29.5, -295, .15]]),
-    "river-alguenya": ("river-erinin", [[250, -30, .03], [236, -180, .1], [241, -262, .2], P("cairhien-city", -1.2, 0, .3), [155, -510, .4], [27.2, -743, .5]]),
+    "river-alguenya": ("river-erinin", [[250, -30, .03], [236, -180, .1], [241, -262, .2], P("cairhien-city", -1.02, 1.3, .3), P("cairhien-city", -1.02, 0, .3), P("cairhien-city", -1.02, -1.3, .3), [155, -510, .4], [27.2, -743, .5]]),
     "river-gaelin": ("river-alguenya", [[735, -185, .03], [600, -245, .08], [465, -262, .1], [330, -272, .12], [241, -262, .15]]),
     "river-iralell": ("river-erinin", [[600, -1055, .03], [450, -1085, .1], [250, -1105, .15], [98, -1130, .2]]),
     "river-manetherendrelle": (None, [[-1322, -655, .02], [-1230, -682, .05], [-1140, -682, .06], [-1076, -642, .1], [-1000, -735, .15], [-895, -835, .2], [-748, -895, .3], [-715, -990, .5], P("remen", 1, 1, .6),
                                       [-676, -1180, .7], [-590, -1300, .8], [-478, -1450, 1], [-450, -1640, 1.1], P("illian-city", -1.5, 0, 1.2), P("illian-city", -3, -10, 1.2)]),
-    "river-arinelle": ("river-manetherendrelle", [[-722, 770, .02], [-763, 665, .08], P("maradon", 1, 4, .12), P("maradon", -4, -3, .12), [-838, 350, .2], [-927, 160, .22], [-1058, 0, .25], [-1091, -300, .28], P("shadar-logoth", .8, 0, .3),
+    "river-arinelle": ("river-manetherendrelle", [[-722, 770, .02], [-763, 665, .08], P("maradon", 4, 3, .12), P("maradon", .2, 1.5, .12), P("maradon", -.75, .6, .12), P("maradon", -.75, -.6, .12), P("maradon", -4, -4, .12), [-838, 350, .2], [-927, 160, .22], [-1058, 0, .25], [-1091, -300, .28], P("shadar-logoth", .8, 0, .3),
                                                   P("river-kings", 0, -1, .35), [-940, -521, .35], [-865, -540, .38], P("whitebridge", -.4, 0, .45), [-748, -895, .5]]),
     "river-taren": ("river-manetherendrelle", [[-1335, -540, .03], P("taren-ferry", 0, .5, .1), [-1154, -548, .1], [-1090, -612, .11], [-1076, -642, .12]]),
     "river-haevin": ("river-arinelle", [[-285, -185, .02], [-541, -130, .05], [-779, -300, .08], [-865, -540, .1]]),
@@ -204,13 +204,13 @@ RIVERS = {
     "river-cary": ("river-manetherendrelle", [[-262, -690, .02], P("carysford", 0, 0, .05), [-303, -830, .06], [-361, -1060, .1], [-420, -1270, .12], [-478, -1450, .14]]),
     "river-storn": ("river-reisendrelle", [[-497, -963, .02], [-545, -1000, .06], P("lugard", 1, .5, .08)]),
     "river-reisendrelle": ("river-manetherendrelle", [[-505, -1085, .02], [-550, -1072, .05], P("lugard", 1, .5, .07), [-620, -1090, .1], [-676, -1180, .12]]),
-    "river-boern": ("river-eldar", [[-1285, -930, .02], P("jehannah", 0, .5, .06), [-1112, -955, .07], [-1105, -985, .08], [-1068, -1070, .1], [-1000, -1165, .11], P("boannda", 0, -.5, .12)]),
-    "river-eldar": (None, [[-1285, -1115, .02], [-1160, -1190, .08], P("samara", 0, -.6, .15), P("boannda", 0, -.5, .2), [-996, -1285, .25], P("salidar", -1, 0, .3), P("so-eban", -.8, 0, .35),
-                          P("mosra", -.8, 0, .35), P("cormaed", .8, 0, .4), P("alkindar", 1.6, .5, .4), [-1062, -1590, .5], [-1042, -1660, .6], P("ebou-dar", 1, 0, .7), P("ebou-dar", 1.5, -4, .8)]),
+    "river-boern": ("river-eldar", [[-1285, -930, .02], P("jehannah", 0, .5, .06), [-1112, -955, .07], [-1105, -985, .08], [-1068, -1070, .1], [-1000, -1165, .11], P("boannda", .6, .4, .12), P("boannda", 0, -.7, .12)]),
+    "river-eldar": (None, [[-1285, -1115, .02], [-1160, -1190, .08], P("samara", 0, -.6, .15), P("boannda", -.7, .3, .2), P("boannda", 0, -.7, .2), [-996, -1285, .25], P("salidar", -1, 0, .3), P("so-eban", -.8, 0, .35),
+                          P("mosra", -.8, 0, .35), P("cormaed", -.8, 0, .4), P("alkindar", 1.6, .5, .4), [-1062, -1590, .5], [-1042, -1660, .6], P("ebou-dar", 1, 0, .7), P("ebou-dar", 1.5, -4, .8)]),
     "river-dhagon": (None, [[-1295, -75, .02], [-1500, -10, .08], [-1700, 25, .15], P("bandar-eban", 2, 0, .2), P("bandar-eban", -7, -1, .25)]),
     "river-akuum": ("river-dhagon", [[-1330, -325, .02], P("katar", .6, 0, .05), [-1435, -140, .06], [-1500, -10, .08]]),
     "river-andahar": (None, [[-1325, -815, .02], [-1500, -885, .08], [-1700, -970, .15], P("tanchico", 1.5, 0, .25), P("tanchico", 1, -4, .3)]),
-    "river-sharia": ("river-eldar", [[-1360, -1225, .02], [-1330, -1330, .05], [-1220, -1345, .08], [-1120, -1395, .12], P("cormaed", .8, 0, .15)]),
+    "river-sharia": ("river-eldar", [[-1360, -1225, .02], [-1330, -1330, .05], [-1220, -1345, .08], [-1120, -1395, .12], P("cormaed", -.8, 0, .15)]),
     "river-gaean": ("river-sharia", [[-1262, -1235, .01], P("bellon", .3, 0, .02), [-1220, -1345, .03]]),
     "river-shal": ("river-manetherendrelle", [[-385, -1545, .02], [-415, -1605, .05], [-450, -1640, .08]]),
     "seandar-river": (None, [[-12818, -350, .05], [-12820, -850, .2], P("seandar", 1, 0, .4), [-13220, -1610, .5], [-13310, -1460, .6], [-13525, -1412, .7]]),
@@ -465,6 +465,10 @@ LANDMARK = {"white-tower": "white-tower", "tar-valon": "tar-valon", "dragonmount
 
 # ---- Invented details, by place: what, why, and the real-world work it is modelled on, or None for a plain guess ----
 FILLS = {
+    "tear-city": [
+        ("The city stands on the east bank of the Erinin.",
+         "The books disagree. One line in the novels, and the Companion, put its docks on the west bank. But travellers from Illian, to the west, arrive by ferry, and the ride east from the city meets no river.", None),
+    ],
     "emonds-field": [
         ("Each cottage stands at the front of its own hedged or walled plot, with a shed and a kitchen garden behind it.",
          "The books give short rows of thatched frame houses but not their plots. This is how English villages were laid out.",

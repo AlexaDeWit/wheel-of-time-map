@@ -12,6 +12,7 @@
 | `npm run flight` | Flies a route over `dist/` on a phone and a desktop screen. Screenshots go to `out/flight`. Run `npm run build` first |
 | `npm run smoothness` | Flies fixed routes and reports hitches. See [SMOOTHNESS.md](SMOOTHNESS.md) |
 | `npm run popping` | Flies forward over `dist/` and finds whatever jumps from one frame to the next. See [SMOOTHNESS.md](SMOOTHNESS.md) |
+| `npm run drift` | Looks straight down from one height after another and finds what lies somewhere else. See [SMOOTHNESS.md](SMOOTHNESS.md) |
 | `npm run steady` | Turns on the spot and fails if the ground changes. See [SMOOTHNESS.md](SMOOTHNESS.md) |
 | `npm run check` | All of it, as CI does. Tool tests need `pip install -r tools/requirements.txt` |
 
@@ -35,6 +36,7 @@ Layers start at the same time, so `ctx.terrain.elevFt()` can return 0 or a coars
 One rule for every layer: **whatever changes in view changes gradually, and no frame carries a big piece of work.**
 
 - Detail follows size on screen, never a fixed distance or a count. Each piece grows, sinks or fades by its own size, over a range at least twice as wide as where it starts. Nothing flips at a threshold, and nothing flips back by hovering at one.
+- **Changing detail never moves or resizes a thing, it only simplifies it.** What is beside the river stays beside the river from any height, at its true size.
 - Something that arrives late, because it was loading or being built, comes in over about a third of a second. What it replaces stays on screen until it is complete.
 - Get things ready before they are needed: further out than they are drawn, and in the direction of flight.
 - Work that takes over a millisecond here (four on a phone) is cut into pieces. Write it as a generator that yields every half millisecond or so. Work for this very view runs in `update()` with a small limit of its own, as in `water/ribbons.ts`. Everything else goes to `wake()` in `src/core/motion.ts`, which runs it between frames and shares the time out among the layers, as in `layers/landmarks`. Work on plain numbers that takes longer than about 50 ms in all belongs in a worker, as in `layers/terrain`.
@@ -66,13 +68,14 @@ One rule for every layer: **whatever changes in view changes gradually, and no f
 
 ## Phone budget
 
-The flight fails above 150 draw calls or 500,000 triangles in total on `low`. Rough shares, so that pieces that pass alone also pass together:
+The flight fails above 150 draw calls or 500,000 triangles in total on `low`. Rough shares. They add up to more than the limit, because the ground takes the most from high up, where towns are small:
 
 | Layer | Draw calls | Triangles |
 |---|---|---|
 | terrain | 60 | 200,000 |
 | water and roads | 20 | 45,000 |
-| settlements and vegetation: a wood and a city are never both at their most | 35 | 200,000, and 80,000 for settlements alone |
+| settlements: the graphics card counts them, and details come in later above this | 40 | 300,000 |
+| vegetation: thins out the same way, and a wood and a city are never both at their most | 7 | 200,000 |
 | landmarks | 25 | 50,000 |
 | sky | 5 | 5,000 |
 
@@ -99,7 +102,7 @@ The map runs on three.js's `WebGPURenderer`, and only there: a browser without W
 | From the mountains | 10.8 | 13.6 | 10.0 |
 | Over a city three times as big | 40.4 | 36.5 | 27.9 |
 
-That is one run, each way timed twice, except the bigger city, timed once. Drawing depth first and Babylon.js gave no clear gain. Trees are picked by the graphics card, and everything else is still the middle column.
+That is one run, each way timed twice, except the bigger city, timed once. Drawing depth first and Babylon.js gave no clear gain. Trees and towns are picked by the graphics card, and everything else is still the middle column.
 
 - Import from `three/webgpu` and `three/tsl`, never from `three`: two copies of three.js don't work together.
 - **Never mark a buffer `DynamicDrawUsage`.** This version of three.js then sends all of it every frame, changed or not. Set `needsUpdate`, with `addUpdateRange()` for the part that changed.
@@ -112,7 +115,7 @@ They are written in TSL, three.js's shader language in TypeScript. There is no G
 
 - Build a layer's shader with `styledMaterial({ clip, color })` from `src/core/shader.ts`. `clip` is the vertex stage. `color()` runs in the fragment stage and returns linear colour and alpha: call `style.shade.terrain()`, `water()` or another, then `style.shade.haze()`. Hand values over with `varying()`.
 - Many of one thing: `new Instances(shape, material, most, { aExtra: 1 })`. Write `matrices` and `extra`, then call `show(n)`.
-- So many that sending them hurts: `Picked` in `src/core/picked.ts`. The things stay on the graphics card in slots of a fixed size, and a compute shader picks each frame which to draw and in which shape. The page sends a thing once, and one row of numbers a frame for each slot. What a thing looks like must come from its own numbers, never from its place in the list, which changes from frame to frame. Trees are the example, in `src/layers/vegetation/`. In a wood from above, a phone now draws up to 7,000 trees where it had 2,300, and a turn or a step sends none of those again. The cost on a real phone has not been measured yet.
+- So many that sending them hurts: `Picked` in `src/core/picked.ts`. The things stay on the graphics card in slots of a fixed size, and a compute shader picks each frame which to draw and in which shape. The page sends a thing once, and one row of numbers a frame for each slot. What a thing looks like must come from its own numbers, never from its place in the list, which changes from frame to frame. Once sent, the page keeps no copy of it. Trees (`src/layers/vegetation/`) are the simple example. Towns (`src/layers/settlements/pool.ts`) have some 75 pairs of a shape and a material, which they add as they meet them, and districts of any length, cut into slots of 32. In a wood from above, a phone now draws up to 7,000 trees where it had 2,300, and a turn or a step sends none of those again. The cost on a real phone has not been measured yet.
 - A building, tree or landmark takes its material from `style.material(role, { tint, place })`. `place` is a `Placing`, which says where each vertex goes: `inMesh`, `seated`, or your own.
 - `toVar()` anything used twice, or its sums are written out again at each use. Only a `toVar()` can be changed inside `If()`. A `return` inside `If()` doesn't leave the function, so set a variable in each branch.
 - Values that change each frame are `uniform(...).setGroup(renderGroup)`. In a shader, read the scene's own from `sceneUniforms`.
@@ -124,6 +127,7 @@ They are written in TSL, three.js's shader language in TypeScript. There is no G
 - `shade.water()` gets `s.shore` in **miles**, not samples: 0 at the shore, negative outwards. On a river it is the distance in from the nearer bank.
 - `flow` is 0 on seas and lakes. On a river it is 1 plus the miles downstream from the source, so `(flow, s.shore)` are coordinates that follow the current.
 - Roads call `shade.terrain()` with `s.baseColor` set to `roads.color` and biome `Beach`. `roads.dash` is in CSS pixels.
+- Rivers and roads keep one course from every height, to within about two pixels. A town only stays on its bank if it keeps its size on the ground too.
 - A road stops at a river. Water under 900 ft across gets a plain stone bridge in the `stone` material, unless a landmark stands there. Wider water gets none.
 
 ## Style packs
@@ -158,7 +162,7 @@ Write `build` as a generator (`*build`) and `yield` in its loops, every half mil
 - A town is laid out from the ground it stands on: roads that reach it become gates, and rivers and sea stay clear. One recorded in the water is drawn on the nearer bank.
 - A town scales with `propScale` round its centre, streets and all, so it has its own `Placing` in `settlements/pool.ts` and doesn't use `seated()`.
 - A town is split into districts of about 1,000 ft. Far off, a few swollen shapes stand for many houses. Nearer, each terrace is there at its own size. Within about half a mile, less in the busiest views, `close.ts` takes over with row houses, yards, gardens and thin paving.
-- **Nothing in a town may switch on or off where people can see it.** Every part grows in the shader by its own distance (`grown()` in `pool.ts`). A detail in `close.ts` needs `seen`, its size in feet: it begins at a few pixels and is whole at twice that. Anything that replaces a far part needs `far`, the height, base and colour it starts out with, and must match the far part exactly. A test compares the two. Over budget, `uSeen` shrinks slowly, so details come in later and never by district.
+- **Nothing in a town may switch on or off where people can see it.** Every part grows on the graphics card by its own distance (`standing()` in `pool.ts`), worked out anew each frame. The page only says, every 0.15 s, what share of a district to show (`look()` in `index.ts`), and that share must be at least what the card will show. A detail in `close.ts` needs `seen`, its size in feet: it begins at a few pixels and is whole at twice that. Anything that replaces a far part needs `far`, the height, base and colour it starts out with, and must match the far part exactly. A test compares the two. Over budget, `uSeen` shrinks slowly, so details come in later and never by district.
 - Check a town from 9 ft up, from the air, and while flying forward.
 - `standingSpot()` in `settlements/footprint.ts` gives an open place to stand in the nearest street, and the way to look.
 - Tar Valon's houses are in `settlements/tar-valon.ts`. They stand on the level of its landmark and use the landmark's ground plan.
