@@ -130,7 +130,9 @@ describe('the settlements layer', { timeout: 60_000 }, () => {
     for (let miles = 1; miles < 12; miles *= 1.05) {
       a.look([0, 0], miles * MILE, 0, -1.57); await a.run(20);
       const on = new Array<number>(9).fill(0);
-      for (const { use, size, data: d } of a.shown()) if ((use === Use.House || use === Use.Quarter || use === Use.Ward) && size > 0.5 && d[AT.tall] * MILE > 4 && d[AT.up] < 4 / MILE) {
+      // Near by, a house is the walls that close.ts makes: windows and garden walls are thinner than a house.
+      const walls = (d: number[]) => Math.min(Math.hypot(d[0], d[2]), Math.hypot(d[AT.deep], d[AT.deep + 2])) * MILE > 9;
+      for (const { use, size, big, data: d } of a.shown()) if ((use === Use.House || use === Use.Quarter || use === Use.Ward || (use === Use.Wall && !big && walls(d))) && size > 0.5 && d[AT.tall] * MILE > 4 && d[AT.up] < 4 / MILE) {
         const i = Math.floor((d[AT.x] + 0.45) / 0.3), j = Math.floor((d[AT.z] + 0.45) / 0.3);
         if (i >= 0 && i < 3 && j >= 0 && j < 3) on[i * 3 + j] += Math.hypot(d[0], d[2]) * Math.hypot(d[AT.deep], d[AT.deep + 2]);
       }
@@ -183,12 +185,17 @@ describe('the settlements layer', { timeout: 60_000 }, () => {
     }
   });
   it('keeps the same houses, of the same colours, while the camera pans', async () => {
-    const a = await start([CAEMLYN]), marks = () => new Set(a.shown().map((p) => p.data.join()));
+    const a = await start([CAEMLYN]), marks = () => new Map(a.shown().map((p) => [p.data.join(), p]));
     a.look([0.3, -0.8], 300, 0, -0.3); await a.run(500);
     const before = marks();
-    a.look([0.302, -0.799], 300, 0.06, -0.3); await a.run(60);
-    const after = marks(), kept = [...after].filter((m) => before.has(m)).length;
-    expect(kept / after.size).toBeGreaterThan(0.85);
+    a.look([0.302, -0.799], 300, 0.06, -0.3); await a.run(60, 0.01);
+    const after = marks();
+    a.look([0.3, -0.8], 300, 0, -0.3); // of those, the ones that were in view before the turn
+    const both = [...marks()].filter(([m]) => after.has(m));
+    // A district that has just changed to its near houses (row[7] runs to 1 in 0.8 s) has other parts, which begin as copies of the far ones.
+    const rest = both.filter(([, p]) => p.row[7] === 0 || p.row[7] === 1);
+    expect(rest.length).toBeGreaterThan(both.length * 0.9);
+    expect(rest.filter(([m]) => before.has(m)).length / rest.length).toBeGreaterThan(0.98);
   });
   it('lets details grow without a jump', async () => {
     const a = await start([CAEMLYN]), details = () => new Map(a.shown().filter((p) => p.big).map((p) => [p.id, p.size]));
@@ -231,7 +238,7 @@ describe('the settlements layer', { timeout: 60_000 }, () => {
     const a = await start([CAEMLYN, TEAR, place('chachin', [-300, 300], 'kandori'), place('illian-city', [-300, -600], 'illianer')]);
     for (const [x, y] of [[0, -0.9], [300, -600.9], [-300, 299.3], [-300, -600.8]]) for (const feet of [40, 900, 5000]) {
       a.look([x, y], feet, 0, feet > 500 ? -0.5 : -0.1); await a.run(500);
-      expect(a.triangles()).toBeLessThan(330_000);
+      expect(a.triangles()).toBeLessThan(600_000);
       expect(a.calls()).toBeLessThan(40);
     }
   });

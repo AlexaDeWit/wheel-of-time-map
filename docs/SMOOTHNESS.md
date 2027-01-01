@@ -42,16 +42,18 @@ Fly as a person would, 10 to 20 seconds, low and through the densest part. Chang
 
 ## On a real phone
 
-Nothing above can show how a real phone keeps time. Open the live map with `?record` at the end of its address and press Start. The map flies itself for a little over a minute over Tar Valon, Caemlyn, Dragonmount and the woods by Emond's Field, with the keys held as a hand would. It then shows one page to take a screenshot of. It sends nothing anywhere. `?record=short` keeps each leg to a second, to try the recorder itself.
+Nothing above can show how a real phone keeps time. Open the live map with `?record` at the end of its address and press Start. The map flies itself for a little over a minute over Tar Valon, Caemlyn, Dragonmount and the woods by Emond's Field, with the keys held as a hand would. It then shows one page to take a screenshot of, or to copy as a few lines of text. It sends nothing anywhere. `?record=short` keeps each leg to a second, to try the recorder itself.
 
 - **uneven**: frames that stayed up at least half a screen beat longer or shorter than the one before. This is what jitter looks like, also at a good average.
 - **late**: frames that took over 1.5 times the usual time of that leg. **worst**: the longest, in ms.
 - **script** and **card**: the page's and the graphics card's time a frame, usual and one in twenty, in ms. The card's is missing where the browser won't tell.
 - **loading**: frames in which some ground in view was still coarser than it should be, because its finer piece had not loaded.
-- **Half the pixels** repeats the view before it with half as many. If the card's time falls by nearly half, pixels are the cost, and not shapes.
-- **Worst moments** put each long gap down to the work of the frame before it. "Script only" means nothing stood out on the page: if that time is far below the gap, the wait was for the graphics card or the phone. Other work is seen only from 50 ms.
+- **Roofs, sharper** repeats the view before it with 1.8 times the pixels, and **Cruising, sharper** does so from high up. If the card's time grows nearly as much, pixels are the cost, and not shapes.
+- **Late frames** put each long gap down to the work of the frame before it. "Script only" means nothing stood out on the page: if that time is far below the gap, the wait was for the graphics card or the phone. Other work is seen only from 50 ms.
 
 The code is in `src/recorder/` and loads only when asked for.
+
+First recording, a Pixel 9 on 1 January 2027 (release 14, low tier, 616 by 1131 pixels): every leg held 60 frames a second with none late. The card took 4 to 6 ms of its 16.7 over roofs, woods and mountains, 7.3 flying to Caemlyn and 8.1 cruising high, 11.9 at its slowest. Halving the pixels over the roofs saved only 0.7 of 4.9 ms. The page took 7 to 9 ms, half of it towns being laid out, which a worker does now. That room went into bringing detail in from farther out. About 1,030 MB were sent to the card in 54 seconds, 330 KB a frame: nearly all of it the rows that say where each block of a town stands from the camera, 260 KB sent anew every frame, and ground tiles on arrival. That is a small copy each frame and no cause for worry.
 
 ## The popping check
 

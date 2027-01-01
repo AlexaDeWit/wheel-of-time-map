@@ -20,7 +20,7 @@ const FIRST_VIEW_BYTES = 8_000_000;
 const PAGE_RULES = "default-src 'none'; script-src 'self' 'unsafe-inline' blob:; "
   + "style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:";
 const SCREENS = [ // --screen flies one of them
-  { name: 'phone', tier: 'low', viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, budget: { drawCalls: 150, triangles: 500_000 } },
+  { name: 'phone', tier: 'low', viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, budget: { drawCalls: 150, triangles: 850_000 } },
   { name: 'desktop', tier: 'high', viewport: { width: 1280, height: 720 } },
 ];
 /** Places to land in. The test world has a city and a town of its own. */

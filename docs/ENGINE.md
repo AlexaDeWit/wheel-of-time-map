@@ -81,13 +81,13 @@ One rule for every layer: **whatever changes in view changes gradually, and no f
 
 ## Phone budget
 
-The flight fails above 150 draw calls or 500,000 triangles in total on `low`. Rough shares. They add up to more than the limit, because the ground takes the most from high up, where towns are small:
+The flight fails above 150 draw calls or 850,000 triangles in total on `low`. It was 500,000 until a recording on a Pixel 9 showed the card idle for half of each frame (SMOOTHNESS.md). Rough shares. They add up to more than the limit, because the ground takes the most from high up, where towns are small:
 
 | Layer | Draw calls | Triangles |
 |---|---|---|
 | terrain | 60 | 200,000 |
 | water and roads | 20 | 45,000 |
-| settlements: the graphics card counts them, and details come in later above this | 40 | 300,000 |
+| settlements: the graphics card counts them, and details come in later above this | 40 | 550,000 |
 | vegetation: thins out the same way, and a wood and a city are never both at their most | 7 | 200,000 |
 | landmarks | 25 | 50,000 |
 | sky | 5 | 5,000 |
