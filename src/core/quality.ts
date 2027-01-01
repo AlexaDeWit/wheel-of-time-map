@@ -10,6 +10,9 @@ const LIMITS: Record<Tier, Omit<Quality, 'tier'>> = {
   high: { pixelRatio: 2, maxTiles: 400, maxInstances: 100_000, post: true },
 };
 
+/** The most ground tiles any tier holds. */
+export const MOST_TILES = Math.max(...TIERS.map((t) => LIMITS[t].maxTiles));
+
 const settings = (tier: Tier): Quality =>
   ({ tier, ...LIMITS[tier], pixelRatio: Math.min(devicePixelRatio, LIMITS[tier].pixelRatio) });
 

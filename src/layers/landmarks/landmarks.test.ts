@@ -1,6 +1,7 @@
-import { InstancedMesh, Mesh, type Object3D } from 'three';
+import { Mesh, type Object3D } from 'three/webgpu';
 import { describe, expect, it } from 'vitest';
 import type { Line } from '../../contracts';
+import { Instances } from '../../core/shader';
 import { groundData, type PlacedLandmark } from '../../landmarks/kit';
 import neutral from '../../styles/neutral';
 import { Footing, levelFor, modelToWorld, sizeFactor, standAt, worldToModel } from './place';
@@ -14,8 +15,8 @@ function count(root: Object3D) {
     if (!(o instanceof Mesh)) return;
     calls++;
     const { index, attributes: { position, normal } } = o.geometry;
-    triangles += ((index ?? position).count / 3) * (o instanceof InstancedMesh ? o.count : 1);
-    for (const v of [...position.array, ...(normal?.array ?? [])]) if (!Number.isFinite(v)) bad++;
+    triangles += ((index ?? position).count / 3) * (o instanceof Instances ? o.geometry.instanceCount : 1);
+    for (const v of [...position.array, ...(normal?.array ?? []), ...(o instanceof Instances ? o.matrices : [])]) if (!Number.isFinite(v)) bad++;
   });
   return { calls, triangles, bad };
 }

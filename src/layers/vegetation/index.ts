@@ -2,12 +2,13 @@
 // low flight shows them: from higher up the style's cloth draws the woods, so that no tree is a loose speck on
 // it. With distance every second row and column shrinks away while the rest grow to at most four times their size and join into one canopy,
 // and at the end the last ones sink into the ground. They stand in woods, never alone on open land.
-import { DynamicDrawUsage, Frustum, InstancedBufferAttribute, InstancedMesh, Matrix4, Sphere, Vector2, Vector3, type BufferGeometry, type Material } from 'three';
-import { Biome, FEET_PER_MILE, type Ctx, type Layer, type Role, type StylePack } from '../../contracts';
+import { Frustum, Matrix4, Sphere, Vector2, Vector3, type BufferGeometry, type Material } from 'three/webgpu';
+import { attribute, clamp, float, length, log2, max, min, pow, renderGroup, smoothstep, uniform, vec3 } from 'three/tsl';
+import { Biome, FEET_PER_MILE, type Ctx, type Layer, type Placing, type Role, type StylePack } from '../../contracts';
+import { instance, Instances, sceneUniforms, turned, warm } from '../../core/shader';
 import { isFilled, type Pad } from '../../core/pad';
 import { padsOf } from '../../core/pads';
 import { footprints, onFootprint, sector } from '../settlements/footprint';
-import { placed } from '../settlements/seat';
 import { Sheet, treeFar, treeNear } from '../settlements/shapes';
 import { coverAt } from '../settlements/site';
 
@@ -54,35 +55,39 @@ interface Chunk {
 }
 const FIELDS = 8;
 
-const HEAD = /* glsl */ `
-  uniform vec3 uBase; uniform vec2 uGrow; uniform float uCut;
-  attribute float aRank; attribute float aBand;`;
 // uGrow: distance where trees start to grow, and how fast.
-const PROJECT = /* glsl */ `
-  vColor.rgb *= aBand;
-  vec3 root = vec3(instanceMatrix[3].x + uBase.x, instanceMatrix[3].y * uExaggeration + uBase.y, instanceMatrix[3].z + uBase.z);
-  float away = length(root), big = max(1.0, pow(away / uGrow.x, uGrow.y));
-  float stay = clamp(aRank + 1.0 - log2(big), 0.0, 1.0) * (1.0 - smoothstep(uCut * 0.5, uCut, away));
-  big = min(big, ${BIGGEST.toFixed(1)});
-  vec3 grown = mat3(instanceMatrix) * transformed * big * stay;
-  grown.y *= pow(big, -0.5);
-  vec4 mvPosition = vec4(mat3(viewMatrix) * (root + grown), 1.0);
-  gl_Position = projectionMatrix * mvPosition;`;
+const uBase = uniform(new Vector3()).setGroup(renderGroup), uGrow = uniform(new Vector2(1, POWER)).setGroup(renderGroup), uCut = uniform(100).setGroup(renderGroup);
+const rooted: Placing = (p) => {
+  const { axes, at } = instance(), root = vec3(at.x, at.y.mul(sceneUniforms.uExaggeration), at.z).add(uBase), away = length(root);
+  const grow = max(1, pow(away.div(uGrow.x), uGrow.y)), big = min(grow, BIGGEST);
+  const stay = clamp(attribute<'float'>('aRank', 'float').add(1).sub(log2(grow)), 0, 1).mul(float(1).sub(smoothstep(uCut.mul(0.5), uCut, away)));
+  return {
+    fromEye: root.add(turned(axes, p).mul(big).mul(stay).mul(vec3(1, pow(big, -0.5), 1))),
+    axes, seed: attribute<'float'>('aSeed', 'float'), tint: vec3(attribute<'float'>('aShade', 'float').mul(attribute<'float'>('aBand', 'float'))),
+  };
+};
 
 let ctx: Ctx, stops: (() => void)[] = [], near: number, limit = 0, timer = 0, drawnNear = 1, dirty = true, shown = '';
-const uBase = { value: new Vector3() }, uGrow = { value: new Vector2(1, POWER) }, uCut = { value: 100 };
 const chunks = new Map<string, Chunk>(), base = { x: 0, y: 0 };
 let queue: Chunk[] = [], tick = 0, pads: Pad[] = [];
-interface Drawn { kind: Kind; close: boolean; mesh: InstancedMesh; rank: InstancedBufferAttribute; seed: InstancedBufferAttribute; size: number }
+interface Drawn { kind: Kind; mesh: Instances; shape: BufferGeometry }
 const drawn = new Map<string, Drawn>();
 let materials = new Map<Kind, Material>();
+/** A tree in each material, never drawn: it holds the material's shader ready. */
+let samples: Instances[] = [];
+const EXTRA = { aRank: 1, aShade: 1, aSeed: 1 };
 const frustum = new Frustum(), view = new Matrix4(), ball = new Sphere(), at = new Vector3();
 
-function makeMaterials(style: StylePack) {
+function forget() {
+  for (const s of samples) s.geometry.dispose();
   for (const m of materials.values()) m.dispose();
-  materials = new Map(KINDS.map((k) => [k, placed(
-    style.material(ROLE[k], { instanced: true, tint: k === 'broad' ? style.biomeColor[Biome.Forest] : k === 'conifer' ? style.biomeColor[Biome.Conifer] : k === 'scrub' ? style.biomeColor[Biome.Hills] : undefined }),
-    'tree', { uBase, uGrow, uCut }, HEAD, PROJECT)]));
+  samples = []; materials.clear();
+}
+function makeMaterials(style: StylePack) {
+  forget();
+  const tint: Partial<Record<Kind, Biome>> = { broad: Biome.Forest, conifer: Biome.Conifer, scrub: Biome.Hills };
+  materials = new Map(KINDS.map((k) => [k, style.material(ROLE[k], { place: rooted, tint: tint[k] === undefined ? undefined : style.biomeColor[tint[k]] })]));
+  samples = KINDS.map((k) => { const s = new Instances(treeShape(k, false), materials.get(k)!, 1, EXTRA); s.show(1); warm(s, ctx); return s; });
 }
 
 const lap = () => ctx.world.meta.xMax - ctx.world.meta.xMin;
@@ -138,20 +143,15 @@ function draw(list: Chunk[]): number {
     const id = `${kind}${close}`;
     let d = drawn.get(id);
     if (!d && !need) continue;
-    if (!d || d.size < need) {
-      const size = Math.ceil(need * 1.4) + 64, g = d ? d.mesh.geometry : treeShape(kind, close);
-      if (d) { d.mesh.removeFromParent(); d.mesh.dispose(); }
-      const rank = new InstancedBufferAttribute(new Float32Array(size), 1).setUsage(DynamicDrawUsage), seed = new InstancedBufferAttribute(new Float32Array(size), 1).setUsage(DynamicDrawUsage), fresh = g.clone().setAttribute('aRank', rank).setAttribute('aSeed', seed);
-      g.dispose();
-      const mesh = new InstancedMesh(fresh, materials.get(kind)!, size);
-      mesh.instanceMatrix.setUsage(DynamicDrawUsage);
-      mesh.instanceColor = new InstancedBufferAttribute(new Float32Array(size * 3), 3).setUsage(DynamicDrawUsage);
-      mesh.frustumCulled = false;
+    if (!d || d.mesh.most < need) {
+      const shape = d?.shape ?? treeShape(kind, close);
+      if (d) { d.mesh.removeFromParent(); d.mesh.geometry.dispose(); }
+      const mesh = new Instances(shape, materials.get(kind)!, Math.ceil(need * 1.4) + 64, EXTRA);
       mesh.matrixAutoUpdate = false;
       ctx.scene.add(mesh);
-      drawn.set(id, (d = { kind, close, mesh, rank, seed, size }));
+      drawn.set(id, (d = { kind, mesh, shape }));
     }
-    const m = d.mesh.instanceMatrix.array, tint = d.mesh.instanceColor!.array, rank = d.rank.array, seed = d.seed.array, [wide, tall] = TREE_FT[kind];
+    const m = d.mesh.matrices, { aShade: shade, aRank: rank, aSeed: seed } = d.mesh.extra, [wide, tall] = TREE_FT[kind];
     let n = 0;
     for (const c of list) {
       const t = c.trees?.[kind];
@@ -170,13 +170,11 @@ function draw(list: Chunk[]): number {
         m[o + 12] = x; m[o + 13] = t[q + 1]; m[o + 14] = z; m[o + 15] = 1;
         rank[n] = t[q + 5];
         seed[n] = t[q + 7];
-        tint[n * 3] = tint[n * 3 + 1] = tint[n * 3 + 2] = t[q + 6];
+        shade[n] = t[q + 6];
         n++;
       }
     }
-    d.mesh.count = n;
-    d.mesh.visible = n > 0;
-    for (const a of [d.mesh.instanceMatrix, d.mesh.instanceColor!, d.rank, d.seed]) { a.clearUpdateRanges(); a.addUpdateRange(0, n * a.itemSize); a.needsUpdate = true; }
+    d.mesh.show(n);
     total += close ? n * WEIGHT : n;
   }
   return total;
@@ -184,7 +182,7 @@ function draw(list: Chunk[]): number {
 
 /** Has the camera turned far enough since the last look to bring in trees that were left out? */
 const facing = new Vector3(0, 0, 1), now = new Vector3();
-function turned(): boolean {
+function swung(): boolean {
   ctx.camera.getWorldDirection(now);
   return now.dot(facing) < 0.995;
 }
@@ -258,7 +256,7 @@ const vegetation: Layer = {
       timer = 0.15; tick++;
       list = heightOver() < uCut.value ? choose() : (queue = []);
       const sign = list.map((k) => k.key).join(), moved = Math.hypot(wrapNear(flight.pos[0] - base.x), flight.pos[1] - base.y);
-      if (sign !== shown || dirty || Math.abs(near / drawnNear - 1) > 0.08 || moved > 0.12 * heightOver() + 0.03 || turned()) {
+      if (sign !== shown || dirty || Math.abs(near / drawnNear - 1) > 0.08 || moved > 0.12 * heightOver() + 0.03 || swung()) {
         const total = draw(list), most = NEAR[quality.tier];
         if (total > cap) limit = Math.max(most * 0.2, near * Math.max(0.6, (cap / total) ** 0.6));
         else if (total < cap * 0.75) limit = Math.min(most, near * 1.15);
@@ -277,9 +275,9 @@ const vegetation: Layer = {
   dispose() {
     for (const stop of stops) stop();
     stops = [];
-    for (const d of drawn.values()) { d.mesh.removeFromParent(); d.mesh.geometry.dispose(); d.mesh.dispose(); }
-    for (const m of materials.values()) m.dispose();
-    drawn.clear(); materials.clear(); chunks.clear(); queue = []; dirty = true; shown = '';
+    for (const d of drawn.values()) { d.mesh.removeFromParent(); d.mesh.geometry.dispose(); d.shape.dispose(); }
+    forget();
+    drawn.clear(); chunks.clear(); queue = []; dirty = true; shown = '';
   },
 };
 export default vegetation;

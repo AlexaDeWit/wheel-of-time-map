@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { DataUtils } from 'three';
+import { DataUtils } from 'three/webgpu';
 import { describe, expect, it } from 'vitest';
 import { Biome, type World } from '../../contracts';
 import { MovingSpace } from '../../core/space';

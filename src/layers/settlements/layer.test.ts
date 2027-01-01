@@ -1,9 +1,11 @@
 // The whole layer over a made-up land, with no screen: which districts are drawn, and how.
-import { InstancedMesh, MeshBasicMaterial, PerspectiveCamera, Scene, Vector3 } from 'three';
-import { afterEach, describe, expect, it } from 'vitest';
+import { type InterleavedBufferAttribute, MeshBasicMaterial, PerspectiveCamera, Scene, Vector3 } from 'three/webgpu';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Ctx, Place, XY } from '../../contracts';
 import { isBlocked, standingSpot } from './footprint';
+import { Instances } from '../../core/shader';
 import settlements from './index';
+import { Pool } from './pool';
 
 const MILE = 6000;
 const place = (id: string, pos: XY, culture: string, type = 'city'): Place => ({
@@ -17,7 +19,7 @@ async function start(places: Place[], tier: 'low' | 'high' = 'low') {
     propScale: 1, exaggeration: 2, toScene: (p: XY, ft: number, out = new Vector3()) => out.set(p[0], (ft / MILE) * 2, -p[1]),
   };
   const ctx = {
-    scene, camera, space, flight, quality: { tier }, renderer: { domElement: { clientHeight: 800 } }, style: { material, biomeColor: new Array(40).fill('#808080') },
+    scene, camera, space, flight, quality: { tier }, renderer: { domElement: { clientHeight: 800 }, compileAsync: async () => {} }, style: { material, biomeColor: new Array(40).fill('#808080') },
     terrain: { elevFt: () => 100, cover: () => null, onRefine: (cb: typeof refine[number]) => { refine.push(cb); return () => {}; } },
     world: { places, lines: [], meta: { xMin: -11000, xMax: 11000, yMin: -5000, yMax: 5000 } },
   } as unknown as Ctx;
@@ -30,24 +32,26 @@ async function start(places: Place[], tier: 'low' | 'high' = 'low') {
     camera.updateMatrixWorld(); camera.updateProjectionMatrix();
   };
   const run = (frames: number) => { for (let i = 0; i < frames; i++) settlements.update({ dt: 0.06, time: i, altitudeMiles: flight.altitudeMiles }); };
-  const meshes = () => { const out: InstancedMesh[] = []; scene.traverse((o) => { if ((o as InstancedMesh).isInstancedMesh && o.visible) out.push(o as InstancedMesh); }); return out; };
+  const meshes = () => { const out: Instances[] = []; scene.traverse((o) => { if (o instanceof Instances && o.visible) out.push(o); }); return out; };
   return {
     look, run, refine, calls: () => meshes().length,
-    parts: () => meshes().reduce((n, m) => n + m.count, 0),
-    triangles: () => meshes().reduce((n, m) => n + (m.count * m.geometry.getAttribute('position').count) / 3, 0),
+    parts: () => meshes().reduce((n, m) => n + m.geometry.instanceCount, 0),
+    triangles: () => meshes().reduce((n, m) => n + (m.geometry.instanceCount * m.geometry.getAttribute('position').count) / 3, 0),
     /** Swell of each town's houses, as the GPU gets it. */
     swells: () => {
-      const shader = { uniforms: {} as Record<string, { value: { image: { data: Float32Array } } }>, vertexShader: '' }, out = new Map<number, number>();
+      const out = new Map<number, number>(), flush = vi.spyOn(Pool.prototype, 'flush');
+      run(1);
+      const rows = (flush.mock.contexts[0] as Pool).data;
+      flush.mockRestore();
       for (const m of meshes()) {
-        (m.material as MeshBasicMaterial).onBeforeCompile(shader as never, null as never);
-        const rows = shader.uniforms.uTowns.value.image.data, town = m.geometry.getAttribute('aTown');
-        for (let i = 0; i < m.count; i++) out.set(town.getX(i), rows[town.getX(i) * 8 + 4]);
+        const town = m.extra.aTown;
+        for (let i = 0; i < m.geometry.instanceCount; i++) out.set(town[i * 2], rows[town[i * 2] * 8 + 4]);
       }
       return [...out.values()];
     },
     /** What a style can tell one part from another by: its shape and its place in its town. */
-    marks: () => new Set(meshes().flatMap((m) => Array.from({ length: m.count }, (_, i) => `${m.geometry.getAttribute('position').count},${m.instanceMatrix.array.slice(i * 16, i * 16 + 15).join()},${m.instanceColor!.getX(i)}`))),
-    sent: () => meshes().reduce((n, m) => n + m.instanceMatrix.version, 0),
+    marks: () => new Set(meshes().flatMap((m) => Array.from({ length: m.geometry.instanceCount }, (_, i) => `${m.geometry.getAttribute('position').count},${m.matrices.slice(i * 16, i * 16 + 15).join()},${m.extra.aTint[i * 3]}`))),
+    sent: () => meshes().reduce((n, m) => n + (m.geometry.getAttribute('aM0') as InterleavedBufferAttribute).data.version, 0),
   };
 }
 afterEach(() => settlements.dispose!());

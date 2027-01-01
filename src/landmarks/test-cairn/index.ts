@@ -1,5 +1,5 @@
 // A small example of the Landmark contract, used by the test world.
-import { Group, Mesh, OctahedronGeometry, CylinderGeometry } from 'three';
+import { Group, Mesh, OctahedronGeometry, CylinderGeometry } from 'three/webgpu';
 import type { Landmark } from '../../contracts';
 
 const cairn: Landmark = {

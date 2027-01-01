@@ -1,5 +1,5 @@
 // Moves the camera. rig.ts holds how it moves, gestures.ts and steering.ts what people do with their hands.
-import { PerspectiveCamera } from 'three';
+import { PerspectiveCamera } from 'three/webgpu';
 import type { Ctx, Flight, ServiceLayer, XY } from '../contracts';
 import { standingFt } from '../core/ground';
 import { isBlocked } from '../layers/settlements/footprint';

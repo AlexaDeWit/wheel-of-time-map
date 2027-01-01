@@ -1,6 +1,6 @@
 // Low-polygon parts, one unit across and one unit high, base at y = 0. Walls run on below the ground so
 // that nothing floats on a slope. Kits turn them into houses by stretching and stacking them.
-import { BufferAttribute, BufferGeometry } from 'three';
+import { BufferAttribute, BufferGeometry } from 'three/webgpu';
 
 const FOOT = -0.6;
 type V = [number, number, number];

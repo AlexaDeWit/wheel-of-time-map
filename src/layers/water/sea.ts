@@ -1,7 +1,8 @@
 // The sea: one flat disc that follows the camera, shaded by depth and distance to the shore.
-import { BufferGeometry, Color, Float32BufferAttribute, Mesh, type ShaderMaterial } from 'three';
+import { BufferGeometry, Color, Float32BufferAttribute, Mesh, type Node, type NodeMaterial } from 'three/webgpu';
+import { abs, float, int, max, min, mix, positionGeometry, select, smoothstep, texture, varying, vec2, vec3, vec4 } from 'three/tsl';
 import { Biome, type Ctx, type StylePack } from '../../contracts';
-import { styledMaterial } from '../../core/shader';
+import { modelAt, sight, styledMaterial, surface, toClip, type V3 } from '../../core/shader';
 import { eyeOf } from './course';
 import { Field } from './field';
 
@@ -21,7 +22,7 @@ function disc() {
 }
 
 export class Sea {
-  private readonly mesh = new Mesh<BufferGeometry, ShaderMaterial>(disc());
+  private readonly mesh = new Mesh<BufferGeometry, NodeMaterial>(disc());
   private readonly fields: Field[];
   private readonly unwatch: () => void;
 
@@ -37,37 +38,23 @@ export class Sea {
   restyle(style: StylePack) {
     this.mesh.material?.dispose?.();
     const [near, wide] = this.fields;
+    const colour = (b: Biome): V3 => { const c = new Color(style.biomeColor[b]); return vec3(c.r, c.g, c.b); }, at = modelAt(positionGeometry), vScene = varying(at);
+    /** Height in feet and miles to the shore; .z is how much to trust them. */
+    const sound = (f: Field): V3 => {
+      const q = vScene.xz.sub(f.place.xy).div(max(f.place.z, float(1e-6))).toVar();
+      const v = texture(f.texture, q.mul(0.5 * (f.n - 1)).add(0.5 * f.n).div(f.n)).level(int(0)).rg;
+      return vec3(v, select(f.place.z.lessThanEqual(0), 0, float(1).sub(smoothstep(0.75, 0.98, max(abs(q.x), abs(q.y))))));
+    };
     this.mesh.material = styledMaterial({
-      style, chunks: ['water'], doubleSided: true,
-      uniforms: {
-        uOcean: { value: new Color(style.biomeColor[Biome.Ocean]) }, uShallows: { value: new Color(style.biomeColor[Biome.Shallows]) },
-        uNear: { value: near.texture }, uWide: { value: wide.texture }, uNearAt: near.place, uWideAt: wide.place,
-      },
-      vertex: 'varying vec3 vScene; void main() { vec4 p = modelMatrix * vec4(position, 1.0); vScene = p.xyz; gl_Position = projectionMatrix * viewMatrix * p; }',
-      fragment: {
-        head: /* glsl */ `
-          varying vec3 vScene; uniform vec3 uOcean, uShallows, uNearAt, uWideAt; uniform sampler2D uNear, uWide;
-          /** Height in feet and miles to the shore; .z is how much to trust them. */
-          vec3 sound(sampler2D map, vec3 at) {
-            if (at.z <= 0.0) return vec3(0.0);
-            vec2 q = (vScene.xz - at.xy) / at.z;
-            float n = float(textureSize(map, 0).x);
-            vec2 v = texture2D(map, (q * 0.5 * (n - 1.0) + 0.5 * n) / n).rg;
-            return vec3(v, 1.0 - smoothstep(0.75, 0.98, max(abs(q.x), abs(q.y))));
-          }`,
-        main: /* glsl */ `
-          vec3 toEye = vScene - cameraPosition;
-          vec3 wide = sound(uWide, uWideAt), near = sound(uNear, uNearAt);
-          vec2 v = mix(vec2(-${DEEP_FT}.0, -200.0), wide.xy, wide.z);
-          v = mix(v, near.xy, near.z);
-          float depth = max(0.0, -v.x), shallow = 1.0 - smoothstep(300.0, 600.0, depth);
-          Surface s;
-          s.world = worldAt(vScene); s.normal = vec3(0.0, 1.0, 0.0); s.elevFt = 0.0; s.slope = 0.0;
-          s.shore = min(0.0, v.y); s.trees = 0.0; s.guess = 0.0; s.viewMiles = length(toEye);
-          s.biomeA = depth < 600.0 ? ${Biome.Shallows} : ${Biome.Ocean}; s.biomeB = ${Biome.Ocean};
-          s.biomeMix = 1.0 - shallow; s.baseColor = mix(uOcean, uShallows, shallow);
-          vec4 c = styleWater(s, depth, 0.0);
-          gl_FragColor = vec4(styleHaze(c.rgb, s.viewMiles, normalize(toEye)), 1.0);`,
+      clip: toClip(at), doubleSided: true,
+      color: () => {
+        const { miles, dir } = sight(vScene), w = sound(wide).toVar(), n = sound(near).toVar();
+        const v = mix(mix(vec2(-DEEP_FT, -200), w.xy, w.z), n.xy, n.z).toVar(), depth = max(0, v.x.negate()).toVar(), shallow = float(1).sub(smoothstep(300, 600, depth)).toVar();
+        const c = style.shade.water(surface(vScene, miles, {
+          elevFt: float(0), shore: min(0, v.y), biomeA: select(depth.lessThan(600), int(Biome.Shallows), int(Biome.Ocean)) as unknown as Node<'int'>, biomeB: int(Biome.Ocean),
+          biomeMix: float(1).sub(shallow), baseColor: mix(colour(Biome.Ocean), colour(Biome.Shallows), shallow),
+        }), depth, float(0)).toVar();
+        return vec4(style.shade.haze(c.rgb, miles, dir), 1);
       },
     });
   }

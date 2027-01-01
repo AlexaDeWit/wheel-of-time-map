@@ -1,4 +1,4 @@
-import { DataUtils } from 'three';
+import { DataUtils } from 'three/webgpu';
 import { describe, expect, it } from 'vitest';
 import type { Line, WorldMeta } from '../../contracts';
 import { Course, type Node } from './course';

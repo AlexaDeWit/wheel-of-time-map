@@ -14,7 +14,7 @@
 | `npm run steady` | Turns on the spot and fails if the ground changes. See [SMOOTHNESS.md](SMOOTHNESS.md) |
 | `npm run check` | All of it, as CI does. Tool tests need `pip install -r tools/requirements.txt` |
 
-If Chromium is missing, run `npx playwright install chromium`.
+If Chromium is missing, run `npx playwright install --no-shell chromium`.
 
 Address options: `?world=test-world`, `?style=<id>`, `?tier=low|mid|high`. In the console, `__map.ctx` is the live context and `__map.stats` has draw calls, triangles and script time by layer.
 
@@ -32,7 +32,7 @@ Layers start at the same time, so `ctx.terrain.elevFt()` can return 0 or a coars
 ## Placing things
 
 - Ask `space.toScene()` each frame, or use `Anchors`. It picks the copy of a point nearest the camera, which is what makes the seam work. Never subtract the origin yourself.
-- Ground height on screen is `elevFt / 6000 * space.exaggeration`. Buildings, trees and landmarks are not exaggerated: they scale by `space.propScale` in all directions. For instanced things use `seated()` in `src/core/shader.ts`: it does both on the GPU, so matrices are written once. In your own shader use `uExaggeration` and `uPropScale`.
+- Ground height on screen is `elevFt / 6000 * space.exaggeration`. Buildings, trees and landmarks are not exaggerated: they scale by `space.propScale` in all directions. For `Instances` use the placing `seated` in `src/core/shader.ts`: it does both on the GPU, so matrices are written once. In your own shader use `uExaggeration` and `uPropScale`.
 - `meta.xMin` to `meta.xMax` is one lap. Coarse tiles reach past the seam and repeat the far side, so clip them there. Give `toScene()` the middle of the part that is left, not of the whole tile, or it may land on the far side. A line that crosses the seam may jump by a lap between points.
 - A Lake sample's height is its water surface.
 - A layer that lays ground of its own over the terrain, as Tar Valon's island does, reports its height with `layGround()` in `src/core/ground.ts`. The camera stands on it. `elevFt()` stays the bare terrain, except where a landmark has a `pad.ts` (see "The ground").
@@ -74,9 +74,9 @@ three.js skips an object whose bounds are off screen (`frustumCulled`), but it o
 
 **Do not add hiding of what stands behind hills or houses without measuring it on a phone.** We built it and tried it on a Pixel 9 on 31 December 2026. In a street it halved the triangles and saved 1 ms a frame. In the other views it cost more than it saved, because the script that decided what to hide took 4 to 5 ms. The code is in the project's files under `engine-stress/`.
 
-## Moving to WebGPU
+## WebGPU
 
-Measured on a Pixel 9 on 1 January 2027, in an invented city of 50,000 houses with the Woven cloth, in milliseconds a frame:
+The map runs on three.js's `WebGPURenderer`, and only there: a browser without WebGPU gets a plain message. Measured on a Pixel 9 on 1 January 2027, in an invented city of 50,000 houses with the Woven cloth, in milliseconds a frame:
 
 | View | WebGL 2 | WebGPU, same work | WebGPU, graphics card picks each house and tree |
 |---|---|---|---|
@@ -86,22 +86,30 @@ Measured on a Pixel 9 on 1 January 2027, in an invented city of 50,000 houses wi
 | From the mountains | 10.8 | 13.6 | 10.0 |
 | Over a city three times as big | 40.4 | 36.5 | 27.9 |
 
-So the map is moving to three.js's `WebGPURenderer`. That is one run, each way timed twice, except the bigger city, timed once. Drawing depth first and Babylon.js gave no clear gain.
+That is one run, each way timed twice, except the bigger city, timed once. Drawing depth first and Babylon.js gave no clear gain. The map does the middle column so far.
 
-- `WebGPURenderer` doesn't run GLSL, `ShaderMaterial` or `onBeforeCompile`. Shaders will be written in TSL, three.js's shader language in TypeScript.
-- **Until the move lands, start no new GLSL.** Fix faults only, and put "shader" in the pull request's title. The thread that owns the move ports every shader.
-- Geometry, layouts, tiles, data, palettes and labels carry over as they are.
-- The WebGL map stays live until the new one looks the same or better and passes the flight.
+- Import from `three/webgpu` and `three/tsl`, never from `three`: two copies of three.js don't work together.
+- **Never mark a buffer `DynamicDrawUsage`.** This version of three.js then sends all of it every frame, changed or not. Set `needsUpdate`, with `addUpdateRange()` for the part that changed.
+- On a machine without a graphics card, Chromium draws WebGPU in software only with the flags in `tools/browser.mjs`, and only the full browser can. Install it with `npx playwright install --no-shell chromium`. Edges aren't smoothed there, because four samples a pixel made every triangle take four times as long. So no automatic check sees smoothing. GitHub's machines also need the package `mesa-vulkan-drivers`, or Chromium's graphics process crashes at its first drawing.
+- A page screenshot there misses what WebGPU drew. Read the canvas with `toDataURL()` straight after a frame, as the flight does.
 
 ## Shaders
 
-Build them with `styledMaterial()`. It joins the shared uniforms, the `Surface` struct and the pack's chunks. Write linear colour to `gl_FragColor`: tone mapping and colour space are added after it. `worldAt()` is for patterns only: it runs on across the seam, so it isn't a position. To restyle, make a new material and dispose the old one.
+They are written in TSL, three.js's shader language in TypeScript. There is no GLSL, `ShaderMaterial` or `onBeforeCompile`.
+
+- Build a layer's shader with `styledMaterial({ clip, color })` from `src/core/shader.ts`. `clip` is the vertex stage. `color()` runs in the fragment stage and returns linear colour and alpha: call `style.shade.terrain()`, `water()` or another, then `style.shade.haze()`. Hand values over with `varying()`.
+- Many of one thing: `new Instances(shape, material, most, { aExtra: 1 })`. Write `matrices` and `extra`, then call `show(n)`.
+- A building, tree or landmark takes its material from `style.material(role, { tint, place })`. `place` is a `Placing`, which says where each vertex goes: `inMesh`, `seated`, or your own.
+- `toVar()` anything used twice, or its sums are written out again at each use. Only a `toVar()` can be changed inside `If()`. A `return` inside `If()` doesn't leave the function, so set a variable in each branch.
+- Values that change each frame are `uniform(...).setGroup(renderGroup)`. In a shader, read the scene's own from `sceneUniforms`.
+- `worldAt()` is for patterns only: it runs on across the seam, so it isn't a position.
+- Materials write screen colours themselves, which saves a full-screen pass. To restyle, make a new material and dispose the old one.
 
 ## Water and roads in a style
 
-- `styleWater()` gets `s.shore` in **miles**, not samples: 0 at the shore, negative outwards. On a river it is the distance in from the nearer bank.
+- `shade.water()` gets `s.shore` in **miles**, not samples: 0 at the shore, negative outwards. On a river it is the distance in from the nearer bank.
 - `flow` is 0 on seas and lakes. On a river it is 1 plus the miles downstream from the source, so `(flow, s.shore)` are coordinates that follow the current.
-- Roads call `styleTerrain()` with `s.baseColor` set to `roads.color` and biome `Beach`. `roads.dash` is in CSS pixels.
+- Roads call `shade.terrain()` with `s.baseColor` set to `roads.color` and biome `Beach`. `roads.dash` is in CSS pixels.
 - A road stops at a river. Water under 900 ft across gets a plain stone bridge in the `stone` material, unless a landmark stands there. Wider water gets none.
 
 ## Style packs
@@ -110,19 +118,19 @@ A folder in `src/styles`. `npm test` checks it is complete. `DEFAULT_STYLE` is i
 
 - `sun.dir` points from the ground to the sun: x east, y up, z south.
 - CSS properties every pack sets: `--ui-bg`, `--ui-text`, `--ui-muted`, `--ui-accent`, `--ui-border`, `--ui-font`, `--label-text`, `--label-halo`. `--label-font` comes from `labelFont`.
-- `stylePost` can also read `uniform vec2 uResolution` and `uniform vec2 uNearFar`.
+- `shade` holds the pack's shader functions: see `Shade` in the contract. `post` is optional and costs a full-screen pass.
 - Outside the packs, `src/` has no colour values.
-- Optional extras. The sky layer looks for the first two. `uniforms.uWheelDir` is a `Vector3` it points at the Wheel, which hangs over Dragonmount. `glsl.smoke` is `vec4 styleSmoke(vec2 p, float miles)`: a whole plume as one shape, p in vent radii across the view from the vent, alpha 0 or 1. `src/layers/sky/smoke.ts` hands it the puffs. `glsl.cloud` is `styleCloud()`, one billow of a cloud bank, for any layer or landmark that draws clouds; the contract has its arguments.
+- Optional extras. The sky layer looks for the first two. `uniforms.uWheelDir` holds a `Vector3` it points at the Wheel, which hangs over Dragonmount. `shade.smoke()` draws a whole plume as one shape, from the puffs that `src/layers/sky/smoke.ts` hands it. `shade.cloud()` is one billow of a cloud bank, for any layer or landmark that draws clouds.
 - Smoke rises from every visible `Object3D` named `smoke-vent`. Its world scale is the vent's true radius. The plume is stretched by `space.exaggeration`, like the mountain under it, so vents belong on landmarks that are ground and don't grow with `propScale`.
 
 ### Woven
 
-- Threads are anchored to the ground and double in size with distance, so they stay a few pixels wide. `wvAt()` gives a value at the middle of a thread: use it for anything that varies, so each thread keeps one colour.
+- Threads are anchored to the ground and double in size with distance, so they stay a few pixels wide. `w.mid()` gives a value at the middle of a thread: use it for anything that varies, so each thread keeps one colour.
 - It paints from `biomeA`, `biomeB` and `biomeMix`, not `baseColor`. `Beach` is the exception: it takes `baseColor`, so a road shader should pass `Beach` with its own colour there.
-- Call `styleTerrain` and `styleWater` outside any branch: they use screen derivatives.
-- **It is one cloth, not loose blocks.** Shapes are broad and closed, with stepped edges. Never pick a colour from a thread's own random number: it reads as scattered cubes. Use `wvSwell()` for soft variation, `wvSheets()` for layers along the land's height, `wvBillow()` for smoke and cloud.
-- Colours are mixed as they look on screen. `wvLin()` turns them linear at the end.
-- `Surface.world` repeats every 1,024 miles, so noise needs a period that divides it. Near 1,024 it is too coarse for threads underfoot, so the cloth counts from `uOrigin` and `worldPart` instead, through `wvGrid()`.
+- Call `shade.terrain()` and `shade.water()` outside any branch: they use screen derivatives.
+- **It is one cloth, not loose blocks.** Shapes are broad and closed, with stepped edges. Never pick a colour from a thread's own random number: it reads as scattered cubes. Use `swell()` for soft variation, `layers()` for sheets along the land's height, `billow()` for smoke and cloud.
+- Colours are mixed as they look on screen. `lin()` turns them linear at the end.
+- `Surface.world` repeats every 1,024 miles, so noise needs a period that divides it. Near 1,024 it is too coarse for threads underfoot, so the cloth counts from `uOrigin`, which is whole miles, and the optional `Surface.part`.
 
 ## Landmarks
 
@@ -132,7 +140,7 @@ A folder in `src/landmarks`, with the same name as `landmark` on its place. A pl
 
 - `culture` on a place picks a kit in `src/layers/settlements/kits.ts`. An unknown one falls back to the region's kit, then to `generic`. What the books say about one town goes in `own` in the same file.
 - A town is laid out from the ground it stands on: roads that reach it become gates, and rivers and sea stay clear. One recorded in the water is drawn on the nearer bank.
-- A town scales with `propScale` round its centre, streets and all, so it uses `placed()` in `settlements/seat.ts` and not `seated()`. A pack's material must take scene positions from `mvPosition`.
+- A town scales with `propScale` round its centre, streets and all, so it has its own `Placing` in `settlements/pool.ts` and doesn't use `seated()`.
 - A town is split into districts of about 1,000 ft, and each picks its own detail. Far off, a few swollen shapes stand for many houses. Nearer, each terrace is there at its own size. Within about a quarter of a mile on a phone, `close.ts` swaps the terrace for row houses at true size, with doors, yards, gardens and thin paving. Check a town from 9 ft up as well as from the air.
 - `standingSpot()` in `settlements/footprint.ts` gives an open place to stand in the nearest street, and the way to look.
 - Tar Valon's houses are in `settlements/tar-valon.ts`. They stand on the level of its landmark and use the landmark's ground plan.

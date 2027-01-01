@@ -1,6 +1,6 @@
 // Shared contracts for the fly-through. Owned by the foundation piece (F).
 // Everyone imports from here; nobody else edits it. Ask F's thread for a change.
-import type { Camera, Material, Object3D, Scene, Texture, WebGLRenderer } from 'three';
+import type { Camera, Material, Node, Object3D, Scene, Texture, WebGPURenderer } from 'three/webgpu';
 
 // ---------- Coordinates ----------
 /** Book miles (6,000 ft). x east, y north, [0,0] = White Tower. */
@@ -159,7 +159,7 @@ export interface Bus {
   emit<K extends keyof Events>(k: K, e: Events[K]): void;
 }
 export interface Ctx {
-  renderer: WebGLRenderer; scene: Scene; camera: Camera; ui: HTMLElement;
+  renderer: WebGPURenderer; scene: Scene; camera: Camera; ui: HTMLElement;
   world: World; space: Space; terrain: Terrain; flight: Flight; style: StylePack;
   quality: Quality; bus: Bus;
   /** URL of a file in the loaded world's folder, e.g. asset('tiles/0/0_0.abc.png'). */
@@ -190,38 +190,16 @@ export type Role =
  *  Layers own shape and position. The pack owns colour, light, line and texture. */
 export interface StylePack {
   id: string; name: string;
-  /** GLSL ES 3.00 chunks, spliced into shaders that the layers own. */
-  glsl: {
-    /** Helpers shared by the chunks below. */
-    common: string;
-    /** vec4 styleTerrain(Surface s) */
-    terrain: string;
-    /** vec4 styleWater(Surface s, float depthFt, float flow) */
-    water: string;
-    /** vec3 styleSky(vec3 dir) */
-    sky: string;
-    /** vec3 styleHaze(vec3 color, float miles, vec3 dir) */
-    haze: string;
-    /** Optional full-screen pass: vec4 stylePost(vec2 uv). Reads tColor, tDepth. Skipped when quality.post is false. */
-    post?: string;
-    /** Optional. vec4 styleSmoke(vec2 p, float miles): a whole plume, p in vent radii across the view from the vent;
-     *  miles is from the eye to the vent, the same for the whole plume. Linear colour, alpha 0 or 1. The chunk declares
-     *  uPuffs[18] (vec3: x, y, radius, youngest first), uPuffAge (vec3: the youngest's age 0..1, how much older each
-     *  next one is, the youngest's number) and uVentMiles (float: the vent's radius in miles). */
-    smoke?: string;
-    /** Optional. vec4 styleCloud(vec2 at, vec2 middle, float radius, float seed, float miles): one billow of a cloud
-     *  bank. `at` is this pixel's place in the bank's picture plane, in miles; middle and radius place the billow
-     *  there; seed is a whole number that differs between neighbours; miles is from the eye to the bank's centre, the
-     *  same for the whole bank. Linear colour, alpha 0 or 1. */
-    cloud?: string;
-  };
+  /** What the layers' shaders ask the style for, as three.js shader nodes (TSL). See docs/ENGINE.md. */
+  shade: Shade;
+  /** Values that change while the map runs, such as `uWheelDir`. */
   uniforms: Record<string, { value: unknown }>;
   textures?: () => Promise<Record<string, Texture>>;
-  /** Materials for buildings, trees and landmarks, cached by role and tint. With `instanced`, the layer
-   *  passes the result through seated() in core/shader.ts, so keep three's <project_vertex> chunk. A style may vary
-   *  colour from one instance to the next, by the instanced attribute `aSeed` (above 0, up to 1) or else by the
-   *  matrix's place. A layer whose matrices are measured from the camera must give `aSeed`. */
-  material(role: Role, opts?: { tint?: string; instanced?: boolean }): Material;
+  /** Materials for buildings, trees and landmarks. Shared between callers by role and tint, unless the caller
+   *  places the vertices itself with `place`: then it gets its own, and disposes it.
+   *  A style may vary colour from one thing to the next by the placing's `seed`, so that must not change when the
+   *  camera moves: never take it from a matrix that is measured from the camera. */
+  material(role: Role, opts?: { tint?: string; place?: Placing }): Material;
   biomeColor: Record<Biome, string>;
   roads: { color: string; dash?: [number, number]; minPixels: number };
   /** CSS custom properties for labels, cards and controls. */
@@ -231,20 +209,57 @@ export interface StylePack {
   update?(f: Frame): void;
 }
 
-/** Injected ahead of the style chunks by the terrain and water layers. */
-export const SURFACE_GLSL = /* glsl */ `
-struct Surface {
-  vec2 world;      // miles, wrapped to 1024 so patterns stay precise
-  vec3 normal;     // after vertical exaggeration
-  float elevFt;
-  float slope;     // 0 flat, 1 vertical, before exaggeration
-  float shore;     // samples from the shore, positive on land
-  float trees;     // 0..1
-  float guess;     // 0 well sourced, 1 guessed
-  float viewMiles;
-  int biomeA; int biomeB; float biomeMix;
-  vec3 baseColor;  // biomeColor of A and B, already mixed
-};`;
+/** One point of ground or water, in the fragment shader. */
+export interface Surface {
+  world: Node<'vec2'>;      // miles, wrapped to 1024 so patterns stay precise
+  part?: Node<'vec2'>;      // the same place in miles from uOrigin, which is whole miles: sharp enough for an inch. None if world is made up
+  normal: Node<'vec3'>;     // after vertical exaggeration
+  elevFt: Node<'float'>;
+  slope: Node<'float'>;     // 0 flat, 1 vertical, before exaggeration
+  shore: Node<'float'>;     // samples from the shore, positive on land
+  trees: Node<'float'>;     // 0..1
+  guess: Node<'float'>;     // 0 well sourced, 1 guessed
+  viewMiles: Node<'float'>;
+  biomeA: Node<'int'>; biomeB: Node<'int'>; biomeMix: Node<'float'>;
+  baseColor: Node<'vec3'>;  // biomeColor of A and B, already mixed
+}
+/** All colours are linear. Each is called inside a shader function, so If() and toVar() work. */
+export interface Shade {
+  terrain(s: Surface): Node<'vec4'>;
+  water(s: Surface, depthFt: Node<'float'>, flow: Node<'float'>): Node<'vec4'>;
+  sky(dir: Node<'vec3'>): Node<'vec3'>;
+  /** Called after terrain(), water() or smoke(), with their colour. */
+  haze(color: Node<'vec3'>, miles: Node<'float'>, dir: Node<'vec3'>): Node<'vec3'>;
+  /** Optional full-screen pass over the finished picture. Skipped when quality.post is false. */
+  post?(uv: Node<'vec2'>, color: (uv: Node<'vec2'>) => Node<'vec3'>, depth: (uv: Node<'vec2'>) => Node<'float'>): Node<'vec3'>;
+  /** Optional. One billow of a cloud bank. `at` is this pixel's place in the bank's picture plane, in miles; middle
+   *  and radius place the billow there; seed is a whole number that differs between neighbours; miles is from the eye
+   *  to the bank's centre, the same for the whole bank. Alpha 0 or 1. */
+  cloud?(at: Node<'vec2'>, middle: Node<'vec2'>, radius: Node<'float'>, seed: Node<'float'>, miles: Node<'float'>): Node<'vec4'>;
+  /** Optional. A whole plume, p in vent radii across the view from the vent; miles is from the eye to the
+   *  vent, the same for the whole plume. Alpha 0 or 1. */
+  smoke?(p: Node<'vec2'>, miles: Node<'float'>, plume: Plume): Node<'vec4'>;
+}
+export interface Plume {
+  count: number;
+  /** x, y and radius, youngest first. */
+  puff(i: Node<'int'>): Node<'vec3'>;
+  /** The youngest's age 0..1, how much older each next one is, and the youngest's number. */
+  age: Node<'vec3'>;
+  ventMiles: Node<'float'>;
+}
+/** Where a vertex of a building or tree goes, in the vertex shader. Given the position in the model. */
+export type Placing = (position: Node<'vec3'>) => {
+  /** From the camera, in miles, along the scene's axes. */
+  fromEye: Node<'vec3'>;
+  /** The object's own axes in the scene, with their lengths, before any growing. */
+  axes: [Node<'vec3'>, Node<'vec3'>, Node<'vec3'>];
+  /** The object's own size along them, if that is not their lengths. The cloth's threads follow it. */
+  size?: Node<'vec3'>;
+  /** 0..1, different for each object, so that a style can vary them. */
+  seed: Node<'float'>;
+  tint?: Node<'vec3'>;
+};
 
 // ---------- Landmarks ----------
 /** src/landmarks/<id>/index.ts, default export. Units: feet, y up, base at 0, north is -z. */

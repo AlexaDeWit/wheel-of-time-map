@@ -6,7 +6,7 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } fr
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import { chromium } from 'playwright';
+import { launch } from '../browser.mjs';
 import { compare, overMemory, poseAt, summarise } from './report.mjs';
 import { serve } from './serve.mjs';
 
@@ -27,7 +27,7 @@ const flights = JSON.parse(readFileSync(join(here, 'flights.json'), 'utf8')).fil
 if (!flights.length) throw new Error(`No flight called ${args.flight}`);
 
 const server = await serve(args.dir);
-const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--enable-precise-memory-info'] });
+const browser = await launch({ args: ['--enable-precise-memory-info'] });
 
 /** How fast this machine is, so that times from different machines can be compared. */
 async function machineMs() {

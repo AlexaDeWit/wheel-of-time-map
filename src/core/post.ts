@@ -1,52 +1,39 @@
-import {
-  DepthTexture, HalfFloatType, Mesh, OrthographicCamera, PlaneGeometry, Scene, Vector2, WebGLRenderTarget,
-  type PerspectiveCamera, type WebGLRenderer,
-} from 'three';
+import { DepthTexture, HalfFloatType, NodeMaterial, QuadMesh, RenderTarget, Vector2, type PerspectiveCamera, type Scene, type WebGPURenderer } from 'three/webgpu';
+import { sRGBTransferEOTF, texture, uv, vec4 } from 'three/tsl';
 import type { Quality, StylePack } from '../contracts';
-import { styledMaterial } from './shader';
+import { styledMaterial, type V3 } from './shader';
 
 /** Draws the scene, through the style's full-screen pass when it has one and the device can afford it. */
 export class Post {
-  private readonly target = new WebGLRenderTarget(1, 1, { type: HalfFloatType, depthTexture: new DepthTexture(1, 1), samples: 4 });
-  private readonly scene = new Scene();
-  private readonly camera = new OrthographicCamera(-1, 1, 1, -1, 0, 1);
-  private readonly quad = new Mesh(new PlaneGeometry(2, 2));
+  private target?: RenderTarget;
+  private readonly quad = new QuadMesh(undefined as unknown as NodeMaterial);
   private readonly size = new Vector2();
-  private readonly nearFar = { value: new Vector2() };
   private active = false;
 
-  constructor(private readonly renderer: WebGLRenderer) {
-    this.quad.frustumCulled = false;
-    this.scene.add(this.quad);
-  }
+  constructor(private readonly renderer: WebGPURenderer) {}
 
-  restyle(style: StylePack) {
-    if (this.active) (this.quad.material as { dispose(): void }).dispose();
-    this.active = !!style.glsl.post;
-    if (!style.glsl.post) return;
-    this.quad.material = styledMaterial({
-      style, chunks: [], depthTest: false, depthWrite: false,
-      uniforms: {
-        tColor: { value: this.target.texture }, tDepth: { value: this.target.depthTexture },
-        uResolution: { value: this.size }, uNearFar: this.nearFar,
-      },
-      vertex: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
-      fragment: {
-        head: `varying vec2 vUv; uniform sampler2D tColor, tDepth; uniform vec2 uResolution, uNearFar;\n${style.glsl.post}`,
-        main: 'gl_FragColor = stylePost(vUv);',
-      },
+  restyle({ shade }: StylePack) {
+    if (this.active) (this.quad.material as NodeMaterial).dispose();
+    this.active = !!shade.post;
+    if (!shade.post) return;
+    const { texture: picture, depthTexture } = (this.target ??= new RenderTarget(1, 1, { type: HalfFloatType, depthTexture: new DepthTexture(1, 1), samples: 4 }));
+    const m = styledMaterial({
+      clip: vec4(0), depthTest: false, depthWrite: false, // the clip position is QuadMesh's own, below
+      color: () => vec4(shade.post!(uv(), (at) => sRGBTransferEOTF(texture(picture, at).rgb) as V3, (at) => texture(depthTexture!, at).r), 1),
     });
+    m.vertexNode = null;
+    this.quad.material = m;
   }
 
   render(scene: Scene, camera: PerspectiveCamera, quality: Quality) {
     const r = this.renderer;
     if (!this.active || !quality.post) { r.render(scene, camera); return; }
     r.getDrawingBufferSize(this.size);
-    if (this.target.width !== this.size.x || this.target.height !== this.size.y) this.target.setSize(this.size.x, this.size.y);
-    this.nearFar.value.set(camera.near, camera.far);
-    r.setRenderTarget(this.target);
+    const target = this.target!;
+    if (target.width !== this.size.x || target.height !== this.size.y) target.setSize(this.size.x, this.size.y);
+    r.setRenderTarget(target);
     r.render(scene, camera);
     r.setRenderTarget(null);
-    r.render(this.scene, this.camera);
+    this.quad.render(r);
   }
 }

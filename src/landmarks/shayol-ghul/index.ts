@@ -3,7 +3,7 @@
 // that give off steam and smoke, and roiling grey clouds round the peak. The striped red, yellow and black
 // sky is seen only from inside the Pit of Doom, so it isn't here. Ours: the height (none is given), a cloud
 // lid low enough for the peak to show, which the books say is hidden, the shape of the cliffs that ring the valley, and every measurement.
-import { Group } from 'three';
+import { Group } from 'three/webgpu';
 import { Biome, FEET_PER_MILE as MILE } from '../../contracts';
 import { at, bank, billowRing, block, footFt, Kit, noise, patch, ridges, riding, smokeVent, smooth, type Ground, type PlacedLandmark } from '../kit';
 

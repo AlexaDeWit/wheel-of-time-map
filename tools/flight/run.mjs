@@ -8,7 +8,7 @@ import { availableParallelism } from 'node:os';
 import { extname, join, normalize } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { parseArgs } from 'node:util';
-import { chromium } from 'playwright';
+import { launch } from '../browser.mjs';
 
 const { values: args } = parseArgs({ options: {
   url: { type: 'string' }, world: { type: 'string' }, dir: { type: 'string', default: 'dist' }, published: { type: 'boolean', default: false }, screen: { type: 'string' },
@@ -51,18 +51,24 @@ mkdirSync('out/flight', { recursive: true });
 async function fly({ name, tier, budget, ...screen }) {
   const problems = [], local = args.url ? null : await serve(), base = args.url ?? local.base;
   // A browser each: in a shared one, both screens' drawing waits in one queue.
-  const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+  const browser = await launch({ trouble: (text) => { if (problems.length < 20) problems.push(`browser: ${text.trim().slice(0, 300)}`); } });
   const page = await (await browser.newContext(screen)).newPage();
   // Software drawing on a small runner takes seconds a frame. Frames stop while __hold is set, or they
   // would starve the screenshot and the other screen.
   await page.addInitScript(() => {
     const draw = window.requestAnimationFrame.bind(window), held = [];
     let hold = true; // until the page has started and can be told to draw small
-    window.requestAnimationFrame = (cb) => (hold ? (held.push(cb), 0) : draw(cb));
+    window.requestAnimationFrame = (cb) => (hold ? held.push(cb) : drawnUp().then(() => draw(cb)), 0);
+    // Frames are asked for faster than software can draw them, and new shaders wait behind them all. So each frame
+    // waits until the last is drawn. three.js also waits for a frame between pieces of shader work, unless the page is hidden.
+    const device = GPUAdapter.prototype.requestDevice;
+    let drawnUp = () => Promise.resolve();
+    GPUAdapter.prototype.requestDevice = async function (...a) { const d = await device.apply(this, a); drawnUp = () => d.queue.onSubmittedWorkDone(); return d; };
+    Object.defineProperty(document, 'hidden', { get: () => true });
     window.__drawn = () => new Promise(draw);
     Object.defineProperty(window, '__hold', { set(v) { hold = v; if (!v) held.splice(0).forEach((cb) => draw(cb)); } });
   });
-  page.on('pageerror', (e) => problems.push(`page error: ${e.message}`));
+  page.on('pageerror', (e) => { if (problems.length < 20) problems.push(`page error: ${e.message}`); });
   page.on('console', (m) => {
     // A map with no baked world yet asks for it once and gets a 404. The loader handles that.
     if (m.type() === 'error' && !m.location().url.endsWith('/world/world.json')) problems.push(`console: ${m.text()}`);
@@ -77,26 +83,53 @@ async function fly({ name, tier, budget, ...screen }) {
   url.searchParams.set('tier', tier);
   if (args.world) url.searchParams.set('world', args.world);
 
-  /** Waits until the picture is loaded, with the triangle count unchanged for `calm` frames, then checks the budget.
+  /** Waits until the picture is loaded, with the triangle count unchanged for `calm` frames and nothing hidden while its
+   *  shaders are made, then checks the budget.
    *  It loads at a low resolution, which changes no count, and draws the last frames in full. */
   const settle = async (label, calm = 10, most = 120) => {
     const stats = await evaluate(async ([calm, most]) => {
-      const { stats, ctx } = window.__map, end = stats.frames + most;
+      const { stats, ctx } = window.__map, late = performance.now() + 120_000;
       const sharp = (on) => ctx.renderer.setPixelRatio(ctx.quality.pixelRatio * (on ? 1 : 0.25));
       sharp(false);
       window.__hold = false;
-      for (let since = stats.frames, seen = -1; stats.frames < Math.min(end, since + calm);) {
+      for (let since = stats.frames, end = since + most, seen = -1; stats.waiting ? performance.now() < late : stats.frames < Math.min(end, since + calm);) {
         await new Promise(requestAnimationFrame);
-        if (stats.triangles !== seen) { seen = stats.triangles; since = stats.frames; }
+        if (stats.waiting) end = stats.frames + most;
+        if (stats.triangles !== seen || stats.waiting) { seen = stats.triangles; since = stats.frames; }
       }
+      const stuck = stats.waiting && performance.now() >= late ? stats.waiting : 0;
       sharp(true);
       for (const last = stats.frames + 2; stats.frames < last;) await new Promise(requestAnimationFrame);
       window.__hold = true;
       await window.__drawn(); // the frame that was already asked for
-      const gl = ctx.renderer.getContext();
-      gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); // waits until drawing is done
-      return { ...stats };
+      // A screenshot misses what WebGPU drew, so a copy of the picture is laid over the canvas for it. It can
+      // only be read right after a frame is drawn.
+      const { renderer } = ctx, canvas = renderer.domElement, { backend } = renderer, finish = backend.finishRender;
+      const picture = new Promise((done, no) => {
+        backend.finishRender = function (...a) {
+          finish.apply(this, a);
+          if (renderer.getRenderTarget()) return;
+          backend.finishRender = finish;
+          try { done(canvas.toDataURL()); } catch (e) { no(e); }
+        };
+      });
+      window.__hold = false;
+      const src = await picture;
+      window.__hold = true;
+      await window.__drawn();
+      await backend.device.queue.onSubmittedWorkDone();
+      const copy = document.querySelector('#copy') ?? canvas.parentElement.insertBefore(Object.assign(new Image(), { id: 'copy' }), canvas.nextSibling);
+      copy.src = src;
+      const box = canvas.getBoundingClientRect();
+      copy.style.cssText = `position:absolute;left:${box.x}px;top:${box.y}px;width:${box.width}px;height:${box.height}px;pointer-events:none`;
+      await copy.decode();
+      const small = new OffscreenCanvas(32, 32).getContext('2d');
+      small.drawImage(copy, 0, 0, 32, 32);
+      const colours = new Set(new Uint32Array(small.getImageData(0, 0, 32, 32).data.buffer)).size;
+      return { ...stats, colours, stuck };
     }, [calm, most]);
+    if (stats.stuck) problems.push(`${label}: ${stats.stuck} objects still wait for their shaders`);
+    if (stats.colours < 8) problems.push(`${label}: the picture is blank`);
     for (const [k, max] of Object.entries(budget ?? {})) if (stats[k] > max) problems.push(`${label}: ${stats[k]} ${k}, budget ${max}`);
     console.log(`${name} ${label}: ${stats.drawCalls} draw calls, ${stats.triangles} triangles`);
     await page.screenshot({ path: `out/flight/${name}-${label}.png`, timeout: 90_000 });

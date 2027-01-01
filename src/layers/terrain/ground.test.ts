@@ -1,6 +1,6 @@
 // Things stand on elevFt(), so it must be the ground as drawn. These fail when anything would float or sink.
 import { readFileSync } from 'node:fs';
-import { Mesh } from 'three';
+import { Mesh } from 'three/webgpu';
 import { describe, expect, it } from 'vitest';
 import type { Line, World } from '../../contracts';
 import { laidOver, milesOutside, stretchesInside } from '../../core/pad';
