@@ -11,6 +11,7 @@ import { late } from '../../core/motion';
 import { laidOver, type Pad } from '../../core/pad';
 import { padsOf } from '../../core/pads';
 import { fetchTile, tileSize, tileSource, TILE_STRIDE } from '../../core/tiles';
+import { Beds } from './beds';
 import { Channels } from './channels';
 import { ReliefMap } from './relief';
 import { terrainMaterial, type TerrainUniforms } from './material';
@@ -48,7 +49,7 @@ let hurried = false, last = { x: 0, y: 0, up: 0 };
 /** Miles a second, smoothed, in the scene's axes. */
 const pace = { x: 0, z: 0, up: 0 };
 let pads: Pad[] = [];
-let channels: Channels, relief: ReliefMap;
+let channels: Channels, relief: ReliefMap, beds: Beds;
 let limit = 0;                      // tiles held at once
 const free: number[] = [];          // unused texture layers
 const finished: Node[] = [];        // prepared, waiting for upload
@@ -152,7 +153,7 @@ async function fetchPng(n: Node, time: number) {
 async function make(n: Node, time: number) {
   n.state = 'preparing';
   try {
-    n.prepared = await shop.run({ id: n.id, png: n.png, parent: n.open || !n.baked ? n.parent?.data ?? null : null, open: n.open, plain: n.id.z > tree.growTo, pads, channels: channels.near(n.id), relief: relief.near(n.id) });
+    n.prepared = await shop.run({ id: n.id, png: n.png, parent: n.open || !n.baked ? n.parent?.data ?? null : null, open: n.open, plain: n.id.z > tree.growTo, pads, channels: channels.near(n.id), relief: relief.near(n.id), roads: beds.near(n.id) });
     n.png = null;
     n.state = 'prepared';
     finished.push(n);
@@ -293,6 +294,7 @@ const terrain: ServiceLayer<Terrain> = {
     pads = [...padsOf(c.world).values()];
     channels = new Channels(c.world);
     relief = new ReliefMap(c.world);
+    beds = new Beds(c.world);
     const depth = Math.min(c.quality.maxTiles, (renderer.backend as unknown as { device: GPUDevice }).device.limits.maxTextureArrayLayers); // see core/app.ts
     const array = (format: PixelFormat, type: TextureDataType) => {
       const t = new DataArrayTexture(null, N, N, depth);
