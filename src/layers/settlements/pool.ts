@@ -33,9 +33,9 @@ const sides = Array.from({ length: 6 }, () => new Vector4()), uSides = uniformAr
 const KINDS = { low: 224, mid: 384, high: 512 } as const, MOST_KINDS = 512;
 /** For each kind, how far its plain form differs from it along each side, as a share of that side. Then what stands in
  *  for it: 0 nothing ever does, 1 the next kind, 2 nothing at all. */
-const forms = Array.from({ length: MOST_KINDS }, () => new Vector4()), uForms = uniformArray(forms, 'vec4').setGroup(renderGroup);
+export const forms = Array.from({ length: MOST_KINDS }, () => new Vector4()), uForms = uniformArray(forms, 'vec4').setGroup(renderGroup);
 /** How many times further off than it is long something must be to change unseen. */
-const uFine = uniform(1000).setGroup(renderGroup);
+export const uFine = uniform(1000).setGroup(renderGroup);
 /** That many pixels. */
 const UNSEEN = { low: 2, mid: 1.4, high: 1 } as const;
 /** Parts of the same size start within this share of that distance, each at its own. */
@@ -160,8 +160,9 @@ export function stockedNow(...of: Parameters<typeof stocked>): Stock { for (cons
 
 /** How much of a stock to draw, by use. */
 export interface Show { houses: number; quarters?: number; wards?: number; walls: number; fields: number; ground: number }
-/** Blocks on the card at once: all of a great city, and everything near the camera in full. */
-const BLOCKS = { low: 8_500, mid: 10_000, high: 12_000 } as const;
+/** Blocks on the card at once: all of a great city, and everything near the camera in full, with some to spare for a
+ *  turn of the head. A street in Tar Valon shows 8,500 on low and 15,000 on high. Each takes 3 KB. */
+const BLOCKS = { low: 13_000, mid: 18_000, high: 26_000 } as const;
 /** The most of one kind in view at once. */
 const ROOM = { low: 18_000, mid: 26_000, high: 40_000 } as const;
 
@@ -248,8 +249,9 @@ export class Pool {
     if (!show) return;
     this.now++;
     this.stocks.add(s);
+    let full = false; // looking for room again for each block would take long
     for (const b of blocksOf(s, show)) {
-      if (s.slots[b] < 0) { s.slots[b] = this.room(s); s.stale[b] = 1; }
+      if (s.slots[b] < 0 && !full) { s.slots[b] = this.room(s); s.stale[b] = 1; full = s.slots[b] < 0; }
       if (s.slots[b] >= 0) { s.shown.push(b); s.used[b] = this.now; this.hold(s, b, 1); }
     }
   }

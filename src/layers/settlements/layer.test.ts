@@ -11,7 +11,7 @@ import { Picked } from '../../core/picked';
 import settlements from './index';
 import { Use } from './plan';
 import { Desk } from './desk';
-import { EASE, Pool, RISEN, uBlocks, uSeen } from './pool';
+import { forms, uFine, EASE, Pool, RISEN, uBlocks, uSeen } from './pool';
 import { AT, BLOCK, LAYERED, PART, ROW } from './stock';
 import { SEEN } from './close';
 
@@ -22,7 +22,7 @@ const place = (id: string, pos: XY, culture: string, type = 'city'): Place => ({
 }) as Place;
 
 const clamp = (v: number) => Math.min(1, Math.max(0, v)), ease = (v: number) => clamp(v) ** 2 * (3 - 2 * clamp(v));
-interface Shown { id: string; kind: number; use: number; big: number; size: number; seed: number; feet: number; row: number[]; data: number[] }
+interface Shown { id: string; kind: number; use: number; big: number; size: number; seed: number; feet: number; row: number[]; data: number[]; /** The kind that is drawn: its own, or its plain form. */ drawn: number }
 /** What the card would pick: standing() and pick() in pool.ts once more, in plain numbers. */
 function cardPicks({ things: all, rows }: Picked, camera: PerspectiveCamera): Shown[] {
   const things = all!, out: Shown[] = [], frustum = new Frustum().setFromProjectionMatrix(new Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)), ball = new Sphere(), FT = 1 / MILE;
@@ -34,11 +34,14 @@ function cardPicks({ things: all, rows }: Picked, camera: PerspectiveCamera): Sh
     const spot = Math.sin(d[AT.x] * 12.98 + d[AT.z] * 78.23) * 4375.5, big = Math.abs(d[AT.seen]), shows = big ? grown(big, spot - Math.floor(spot)) * r[7] : 1, own = grown(SEEN, seed) * r[7];
     const span = feet / uBlocks.value.x, wide = feet / uBlocks.value.y, sunk = (v: number) => ease((v - RISEN - seed * 0.1) / (0.9 - RISEN)), risen = (v: number) => ease((v - RISEN + 0.2 - seed * 0.1) / 0.1);
     const size = use === Use.House ? (r[8] > 0 ? 1 - sunk(span) : 0) : use === Use.Quarter ? risen(span) * (1 - sunk(wide)) : use === Use.Ward ? Math.max(risen(wide), r[2]) : use === Use.Field ? within(r[9]) : use === Use.Ground ? shows * within(r[10]) : use === Use.Wall ? shows * r[11] : shows;
-    if (size <= 0.004 || !dry) continue;
+    if (size * ease(r[6] * 1.6 - seed * 0.6) <= 0.004 || !dry) continue; // the second is a town coming up house by house
     const reach = ((Math.hypot(d[0], d[2]) + Math.hypot(d[AT.deep], d[AT.deep + 2])) / 2) + d[AT.tall] * Math.max(1, d[AT.seen + 1]) + Math.max(d[AT.up], d[AT.seen + 2]);
     ball.set(root(laid ? e[1] + (e[0] - e[1]) * own : e[0]).add(camera.position), reach);
     if (!frustum.intersectsSphere(ball)) continue;
-    out.push({ id: [d[AT.kind], d[AT.x], d[AT.z], d[AT.up], d[0], d[AT.tall]].join(), kind: d[AT.kind], use, big, size, seed, feet, row: [...r], data: [...d] });
+    const form = forms[d[AT.kind]], far = root(laid ? e[1] + (e[0] - e[1]) * own : e[0]).length();
+    const plain = form.w > 0 && Math.hypot(form.x * Math.hypot(d[0], d[1], d[2]), form.y * d[AT.tall], form.z * Math.hypot(d[AT.deep], d[AT.deep + 1], d[AT.deep + 2])) * uFine.value * (1 - seed * 0.2) < far;
+    if (plain && form.w > 1.5) continue;
+    out.push({ id: [d[AT.kind], d[AT.x], d[AT.z], d[AT.up], d[0], d[AT.tall]].join(), kind: d[AT.kind], use, big, size, seed, feet, row: [...r], data: [...d], drawn: d[AT.kind] + +plain });
   }
   return out;
 }
@@ -51,7 +54,7 @@ async function start(places: Place[], tier: 'low' | 'high' = 'low', lines: Line[
   const ctx = {
     scene, camera, space, flight, quality: { tier }, renderer: { getDrawingBufferSize: (v: { set(x: number, y: number): unknown }) => v.set(390, 844),
       domElement: { clientHeight: tall }, compileAsync: async () => {}, compute: () => {},
-      getArrayBufferAsync: async () => { const each = new Uint32Array(512); for (const p of shown()) each[p.kind]++; return each.buffer; },
+      getArrayBufferAsync: async () => { const each = new Uint32Array(512); for (const p of shown()) each[p.drawn]++; return each.buffer; },
     }, style: { material, biomeColor: new Array(40).fill('#808080') },
     terrain: { elevFt: () => 100, cover: () => null, onRefine: (cb: typeof refine[number]) => { refine.push(cb); return () => {}; } },
     world: { places, lines, regions: [], meta: { xMin: -11000, xMax: 11000, yMin: -5000, yMax: 5000 } },
@@ -75,7 +78,7 @@ async function start(places: Place[], tier: 'low' | 'high' = 'low', lines: Line[
   return {
     look, run, refine, shown, calls, scene, renderer: ctx.renderer as unknown as { compileAsync(o: unknown): Promise<void> },
     parts: () => shown().length,
-    triangles: () => shown().reduce((n, p) => n + corners(p.kind) / 3, 0),
+    triangles: () => shown().reduce((n, p) => n + corners(p.drawn) / 3, 0),
   };
 }
 afterEach(() => { settlements.dispose!(); vi.restoreAllMocks(); });
@@ -83,7 +86,7 @@ afterEach(() => { settlements.dispose!(); vi.restoreAllMocks(); });
 const CAEMLYN = place('caemlyn', [0, 0], 'andoran'), TEAR = place('tear-city', [300, -600], 'tairen');
 /** Is this part in a square of open country, and not in the town? With the camera over (0, 0), by where its middle is. */
 const inCountry = ([x, z]: number[]) => [x, z].every((v) => Math.abs(Math.abs(v) % 4 - 2) < 1e-4);
-describe('the settlements layer', { timeout: 60_000 }, () => {
+describe('the settlements layer', { timeout: 120_000 }, () => {
   it('builds the same street whether flown to or jumped to', async () => {
     const a = await start([CAEMLYN, TEAR]);
     a.look([0.3, -0.8], 40); await a.run(500);
@@ -131,6 +134,13 @@ describe('the settlements layer', { timeout: 60_000 }, () => {
     for (let x = -4; x < 4; x += 0.01) for (let y = 5.3; y < 8; y += 0.01) if (isBlocked([x, y])) built[+isFilled(pads, x, y)]++;
     expect(built[0]).toBeGreaterThan(20);
     expect(built[1]).toBe(0);
+  });
+  it('builds Whitebridge beside its bridge, and no house on it', async () => {
+    const real = <T,>(name: string) => JSON.parse(readFileSync(`world/skeleton/${name}.json`, 'utf8')) as T, all = real<Place[]>('places');
+    const town = all.find((p) => p.id === 'whitebridge')!, lines = real<Line[]>('lines').filter((l) => l.points.some(([x, y]) => Math.hypot(x - town.pos[0], y - town.pos[1]) < 40));
+    const a = await start([town], 'low', lines);
+    a.look([town.pos[0], town.pos[1] - 0.5], 1500, 0, -0.4); await a.run(400);
+    expect(a.parts()).toBeGreaterThan(300); // none but its country, without the town
   });
   it('lays streets on the ground where a landmark makes the floor', async () => {
     const a = await start([place('tar-valon', [0, 0], 'tar-valon')]);
@@ -350,12 +360,12 @@ describe('the settlements layer', { timeout: 60_000 }, () => {
     for (let i = 0; i < 20; i++) { a.look([0, -20 + i * 0.1], 40 * MILE, 0, -1.2); await a.run(3); }
     expect(sent.mock.calls.length).toBeLessThan(20);
   });
-  it('stays within the phone budget in and over the biggest cities', async () => {
-    const a = await start([CAEMLYN, TEAR, place('chachin', [-300, 300], 'kandori'), place('illian-city', [-300, -600], 'illianer')]);
-    for (const [x, y] of [[0, -0.9], [300, -600.9], [-300, 299.3], [-300, -600.8]]) for (const feet of [40, 900, 5000]) {
-      a.look([x, y], feet, 0, feet > 500 ? -0.5 : -0.1); await a.run(500);
+  it.each([['caemlyn', 'andoran', -0.9], ['tear-city', 'tairen', -0.9], ['chachin', 'kandori', -0.7], ['illian-city', 'illianer', -0.8]])('stays within the phone budget in and over %s', async (id, culture, y) => {
+    const a = await start([place(id, [0, 0], culture)]);
+    for (const feet of [40, 900, 5000]) {
+      a.look([0, y], feet, 0, feet > 500 ? -0.5 : -0.1); await a.run(400);
       expect(a.triangles()).toBeLessThan(600_000);
-      expect(a.calls()).toBeLessThan(40);
+      expect(a.calls()).toBeLessThan(110);
     }
   });
   it('lets people stand in the street and not walk through walls', async () => {

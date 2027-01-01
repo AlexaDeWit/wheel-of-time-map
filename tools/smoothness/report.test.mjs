@@ -37,7 +37,7 @@ describe('the smoothness report', () => {
   it('fails a phone that holds too much memory, and notices when it grows', () => {
     const run = (gpuMB, pageMB) => ({ machineMs: 10, flights: { 'a/phone': summarise({ frames: calm(), long: [], memory: { gpuMB, pageMB } }, 200) } });
     expect(overMemory(run(160, 150))).toEqual([]);
-    expect(overMemory(run(250, 150))).toHaveLength(1);
+    expect(overMemory(run(260, 150))).toHaveLength(1);
     expect(compare(run(160, 150), run(220, 150))).toEqual(['a/phone: MB on the graphics card 160 -> 220']);
   });
 

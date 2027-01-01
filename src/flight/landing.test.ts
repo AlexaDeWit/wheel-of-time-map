@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import type { Ctx, Place, WorldMeta, XY } from '../contracts';
 import { footprints, isBlocked, setFootprint, setWays } from '../layers/settlements/footprint';
 import { Globe, plainTable } from '../core/globe';
-import { planTown } from '../layers/settlements/plan';
+import { planTown, type Town } from '../layers/settlements/plan';
 import { Walkable } from '../layers/settlements/spot';
 import { Landing } from './landing';
 import { MIN_CLEAR, Rig } from './rig';
@@ -156,9 +156,14 @@ describe('streets', () => {
     for (let k = 0; k < 9; k++) expect(stroll(town, 462.7 + (k % 3), 19.7 + Math.floor(k / 3), 224.2).turns).toBeLessThan(10);
   });
   it('walks on past a corner that sends one back a step', () => {
-    const town = plan({ id: 'y', type: 'town', importance: 3, culture: 'cairhienin' });
-    for (const [x, z, heading, feet] of [[-491.1, 205, 195.4, 200], [-1218.2, 63.3, 285.6, 250]]) { // most starts nearby get past
-      const past = Array.from({ length: 9 }, (_, k) => stroll(town, x + (k % 3) - 1, z + Math.floor(k / 3) - 1, heading).feet > feet);
+    // Houses round two corners of a town: x and z from the start, their turn, width and depth.
+    const corners: [number, number, number[][]][] = [
+      [195.4, 200, [[-187.2, 418.5, 1.5708, 64.4, 32], [0.6, -85.6, 1.5708, 64.4, 32], [0.6, 214.4, 1.5708, 64.4, 32], [0.6, 376.7, 1.5708, 64.4, 32], [-91.2, 41.8, -1.5708, 64.4, 32], [-91.2, 114.9, -1.5708, 64.4, 32], [-91.2, 266.3, -1.5708, 64.4, 32], [-91.2, 405.3, -1.5708, 64.4, 32], [-145.6, 189.5, 3.1416, 64.4, 32]]],
+      [285.6, 250, [[3.5, -1.6, 1.5708, 64.4, 32], [99.5, 28.5, -1.5708, 64.4, 32], [-71.8, -18.8, -1.5708, 56.8, 56.8], [-71.8, -107.8, -1.5708, 56.8, 56.8]]],
+    ];
+    for (const [heading, feet, houses] of corners) { // most starts nearby get past
+      const town = new Walkable({ homes: [], parts: [], streets: [], radius: 1000, solid: houses.map(([x, z, turn, w, d]) => ({ x, z, turn, w, d })) } as unknown as Town);
+      const past = Array.from({ length: 9 }, (_, k) => stroll(town, (k % 3) - 1, Math.floor(k / 3) - 1, heading).feet > feet);
       expect(past.filter(Boolean).length).toBeGreaterThan(5);
     }
   });

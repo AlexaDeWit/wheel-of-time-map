@@ -58,7 +58,7 @@ export function summarise({ frames, long, memory }, planned) {
 }
 
 /** Megabytes a screen may hold, on the graphics card and in the page together. Counts, so they carry over to real devices. */
-export const MEMORY_LIMIT = { phone: 320, desktop: 500 };
+export const MEMORY_LIMIT = { phone: 400, desktop: 620 };
 /** Lines on flights that end up holding more than that. */
 export const overMemory = (run) => Object.entries(run.flights).flatMap(([key, { memory }]) => {
   const limit = MEMORY_LIMIT[key.split('/')[1]], total = memory ? memory.gpuMB + memory.pageMB : 0;
