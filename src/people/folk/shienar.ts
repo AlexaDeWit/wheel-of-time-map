@@ -10,15 +10,15 @@ const folk: Folk = {
   ],
   looks: [
     {
-      id: 'soldier', name: 'A soldier', build: { frame: 'man', girth: 1.1 }, tall: [5.6, 6.15], weight: 2, moves: ['guard', 'walk'],
+      id: 'soldier', name: 'A soldier', build: { frame: 'man', girth: 1.1 }, tall: [5.6, 6.15], weight: 2, moves: ['guard', 'staff'],
       dyes: {},
-      wear: (t) => t.flesh({ fists: true }).breeches('darkbrown', { to: 0.62 }).boots('darkleather').mail('darksteel', 0.36).surcoat('gold', { badge: 'black', hem: 0.34 }).shoulderPlates().belt('darkleather', { off: 0.23 }).slung('sword').hair('topknot').spear(8, 3.4),
+      wear: (t) => t.flesh({ fists: true }).breeches('darkbrown', { to: 0.62 }).boots('darkleather').mail('darksteel', 0.36).surcoat('gold', { badge: 'black', hem: 0.34 }).shoulderPlates().belt('darkleather', { off: 0.23 }).slung('sword').hair('topknot').spear(8),
       says: [book('A gold surcoat with the Black Hawk over plate and mail, and a long sword across the back.', 'EotW 46', 'TGH 3')],
     },
     {
       id: 'helmed', name: 'A soldier in his helmet', build: { frame: 'man', girth: 1.1 }, tall: [5.6, 6.15], weight: 0.6, moves: ['guard'],
       dyes: {},
-      wear: (t) => t.flesh({ fists: true }).breeches('darkbrown', { to: 0.62 }).boots('darkleather').mail('darksteel', 0.36).surcoat('gold', { badge: 'black', hem: 0.34 }).shoulderPlates().belt('darkleather', { off: 0.23 }).slung('sword').helmet('conical').spear(8, 3.4),
+      wear: (t) => t.flesh({ fists: true }).breeches('darkbrown', { to: 0.62 }).boots('darkleather').mail('darksteel', 0.36).surcoat('gold', { badge: 'black', hem: 0.34 }).shoulderPlates().belt('darkleather', { off: 0.23 }).slung('sword').helmet('conical').spear(8),
       says: [book('The helmet is conical, and a crescent moon marks some of them.', 'EotW 46'), guess('Left plain here.', 'Not every soldier wears the crescent.')],
     },
     {
@@ -48,7 +48,7 @@ const folk: Folk = {
     {
       id: 'elder', name: 'An old soldier', build: { frame: 'elder' }, tall: [5.4, 5.9], weight: 0.8, moves: ['staff', 'stand'],
       dyes: { a: ['darkbrown', 'russet', 'charcoal'], c: ['charcoal', 'darkbrown'] },
-      wear: (t) => t.flesh().shirt('undyed').breeches('c', { to: 0.62 }).boots('leather').coat({ hem: 0.32, belt: 'darkleather' }).hair('topknot').shaft(5, 3.1),
+      wear: (t) => t.flesh().shirt('undyed').breeches('c', { to: 0.62 }).boots('leather').coat({ hem: 0.32, belt: 'darkleather' }).hair('topknot').shaft(5),
       says: [inferred('He keeps his topknot.', 'It is the mark of a man who has fought.', 'TGH 8'), guess('The coat and the stick.', 'For his age.')],
     },
     {

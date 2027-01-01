@@ -42,7 +42,7 @@ const folk: Folk = {
     {
       id: 'elder', name: 'An old man of the village', build: { frame: 'elder', girth: 1.1, belly: 0.5 }, tall: [5.2, 5.7], weight: 1, moves: ['staff'],
       dyes: { a: ['charcoal', 'darkgreen', 'brown'], b: ['cream'], c: ['darkbrown', 'charcoal'] },
-      wear: (t) => t.flesh().shirt('b').breeches('c').boots('leather').coat({ hem: 0.34, open: 10, buttons: 'wood' }).hair('thin').shaft(5, 3.1),
+      wear: (t) => t.flesh().shirt('b').breeches('c').boots('leather').coat({ hem: 0.34, open: 10, buttons: 'wood' }).hair('thin').shaft(5),
       says: [book('Stout dark wool, as for everybody.', 'LoC 52'), guess('The stick and the long coat.', 'For his age.')],
     },
     {

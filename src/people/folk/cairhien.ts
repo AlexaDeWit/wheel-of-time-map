@@ -67,7 +67,7 @@ const folk: Folk = {
     {
       id: 'elder', name: 'An old townsman', build: { frame: 'elder' }, tall: [5, 5.4], weight: 1, moves: ['staff', 'stand'],
       dyes: { a: ['charcoal', 'black'], c: ['charcoal'] },
-      wear: (t) => t.flesh().shirt('palegray').breeches('c').shoes('black').coat({ hem: 0.28 }).hair('thin').shaft(4.8, 3, { ink: 'black' }),
+      wear: (t) => t.flesh().shirt('palegray').breeches('c').shoes('black').coat({ hem: 0.28 }).hair('thin').shaft(4.8, undefined, { ink: 'black' }),
       says: [book('The same dark coat as the rest of the city.', 'TGH 25', 'TFoH 46'), guess('The stick.', 'For his age.')],
     },
   ],

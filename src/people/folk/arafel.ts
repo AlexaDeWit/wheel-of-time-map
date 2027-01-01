@@ -26,7 +26,7 @@ const folk: Folk = {
     {
       id: 'elder', name: 'An old man', build: { frame: 'elder' }, tall: [5.3, 5.8], weight: 0.8, moves: ['staff', 'sit'],
       dyes: { a: ['gray', 'brown', 'navy'], c: ['charcoal', 'darkbrown'] },
-      wear: (t) => t.flesh().shirt('cream').breeches('c', { to: 0.58 }).boots('leather', { to: 0.24, turned: 'darkleather' }).coat({ hem: 0.33, buttons: 'silver' }).hair('back').braids({ bells: true }).shaft(5, 3.1),
+      wear: (t) => t.flesh().shirt('cream').breeches('c', { to: 0.58 }).boots('leather', { to: 0.24, turned: 'darkleather' }).coat({ hem: 0.33, buttons: 'silver' }).hair('back').braids({ bells: true }).shaft(5),
       says: [inferred('Gray braids, with their bells.', 'The books call it the fashion of the country.', 'NS 4', 'LoC 30'), guess('The stick.', 'For his age.')],
     },
     {

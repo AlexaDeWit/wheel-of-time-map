@@ -32,7 +32,7 @@ const folk: Folk = {
     {
       id: 'guard', name: 'A city guard', build: { frame: 'man', girth: 1.06 }, tall: [5.6, 6.1], weight: 0.7, moves: ['guard'],
       dyes: {},
-      wear: (t) => t.flesh({ fists: true }).breeches('graybrown', { to: 0.62 }).boots('darkleather').mail('darksteel', 0.38).surcoat('green', { badge: 'red', device: 'horse', hem: 0.33 }).belt('leather', { off: 0.23 }).sword().helmet('pot').spear(7.5, 3.3),
+      wear: (t) => t.flesh({ fists: true }).breeches('graybrown', { to: 0.62 }).boots('darkleather').mail('darksteel', 0.38).surcoat('green', { badge: 'red', device: 'horse', hem: 0.33 }).belt('leather', { off: 0.23 }).sword().helmet('pot').spear(7.5),
       says: [book('A green tabard with the Red Horse of Kandor.', 'NS 22'), guess('The mail and the plain helmet.', 'To go with the tabard.')],
     },
     {

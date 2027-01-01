@@ -15,11 +15,12 @@ export const between = (a: V, b: V, t: number): V => [a[0] + (b[0] - a[0]) * t, 
 
 export const STILL: Turn = [1, 0, 0, 0, 1, 0, 0, 0, 1];
 export const turnBy = (m: Turn, v: V): V => [m[0] * v[0] + m[1] * v[1] + m[2] * v[2], m[3] * v[0] + m[4] * v[1] + m[5] * v[2], m[6] * v[0] + m[7] * v[1] + m[8] * v[2]];
-export const then = (a: Turn, b: Turn): Turn => [0, 3, 6].flatMap((r) => [0, 1, 2].map((c) => a[r] * b[c] + a[r + 1] * b[c + 3] + a[r + 2] * b[c + 6]));
+/** One turn after another, the second first. Never call this `then`: a module with that name in it can't be imported when needed. */
+export const compose = (a: Turn, b: Turn): Turn => [0, 3, 6].flatMap((r) => [0, 1, 2].map((c) => a[r] * b[c] + a[r + 1] * b[c + 3] + a[r + 2] * b[c + 6]));
 /** Nodding forward, turning to the left, and leaning to the left, in degrees. */
 export function turn(nod = 0, yaw = 0, lean = 0): Turn {
   const [a, b, c] = [nod, yaw, -lean].map((d) => (d * Math.PI) / 180), [sa, sb, sc] = [a, b, c].map(Math.sin), [ca, cb, cc] = [a, b, c].map(Math.cos);
-  return then(then([cb, 0, sb, 0, 1, 0, -sb, 0, cb], [1, 0, 0, 0, ca, -sa, 0, sa, ca]), [cc, -sc, 0, sc, cc, 0, 0, 0, 1]);
+  return compose(compose([cb, 0, sb, 0, 1, 0, -sb, 0, cb], [1, 0, 0, 0, ca, -sa, 0, sa, ca]), [cc, -sc, 0, sc, cc, 0, 0, 0, 1]);
 }
 /** The turn that takes one pair of directions at right angles to another. */
 export function carry(along: V, across: V, along2: V, across2: V): Turn {
@@ -37,7 +38,7 @@ export class Joints {
   /** Puts a bone somewhere, whatever it hangs from. */
   set(b: number, how: Turn, at?: V): this { this.spots[b] = at ?? this.at(b); this.turns[b] = how; return this; }
   /** Turns a bone against the one it hangs from. */
-  bend(b: number, how: Turn): this { return this.set(b, then(this.turnOf(this.bones[b].parent), how)); }
+  bend(b: number, how: Turn): this { return this.set(b, compose(this.turnOf(this.bones[b].parent), how)); }
   turnOf(b: number): Turn { return b < 0 ? STILL : this.turns[b] ?? this.turnOf(this.bones[b].parent); }
   /** Where its joint is now. */
   at(b: number): V { const { parent, at } = this.bones[b]; return this.spots[b] ?? (parent < 0 ? at : this.point(parent, at)); }

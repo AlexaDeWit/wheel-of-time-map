@@ -41,7 +41,7 @@ const moves = {
   /** Walking with a load on the right shoulder, one hand up to hold it. */
   shoulder: [1.15, (t) => walking(t, { chest: [3, 2 * wave(t), -3], neck: [0, 0, 7], right: { to: [0.3, 0.16, 0.3], elbow: [0.7, -0.5, 0.4] } })],
   /** Walking with a shaft upright in the right hand, set down at every second step. */
-  staff: [1.15, (t) => walking(t, { right: { to: [0.42, -0.42 + 0.05 * Math.max(0, wave(t)), 0.44 + 0.13 * Math.cos(t * TAU)] }, tool: { nod: 3 + 9 * Math.cos(t * TAU) } })],
+  staff: [1.15, (t) => walking(t, { right: { to: [0.42, -0.23 + 0.05 * Math.max(0, wave(t)), 0.44 + 0.13 * Math.cos(t * TAU)] }, tool: { nod: 3 + 9 * Math.cos(t * TAU) } })],
   /** On guard, with a shaft beside the right foot. */
   guard: [6, (t) => standing(t, { shift: [0, 0, 0], pelvis: [0, 0, 0], waist: [0, 0, 0], chest: [-2 + 0.6 * wave(t), 0, 0], footL: planted(0.05, 0, 12), footR: planted(0.05, 0, 12), head: [0, wave(t, 9), 0], right: { to: [0.48, -0.36, 0.42] }, left: { fwd: -4, out: 6, bend: 18 }, tool: {} })],
   /** On a bench a foot and a half high. */
@@ -63,6 +63,9 @@ export const walks = (m: MoveName): boolean => m === 'walk' || m === 'carry' || 
 export const stanceAt = (m: MoveName, t: number): Stance => moves[m][1](t);
 /** How high the seat is above the ground under the feet, in heights of the figure: for a bench or a saddle. */
 export const seatOf = (frame: Frame, m: 'sit' | 'ride'): number => { const { hip, ankle } = measures[frame]; return ankle + (stanceAt(m, 0).hips ?? 1) * (hip - ankle) - 0.055; };
+
+/** How high the right hand holds a shaft that stands on the ground, in heights of the figure: for `guard` and `staff`. */
+export const gripOf = (frame: Frame): number => (frame === 'elder' ? 0.632 : frame === 'child' ? 0.675 : 0.707);
 
 /** Every movement of every frame, one table after another: see placeOf(). */
 export function bakeAll(): Float32Array[] {

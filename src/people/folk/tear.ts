@@ -48,7 +48,7 @@ const folk: Folk = {
     {
       id: 'defender', name: 'A Defender of the Stone', build: { frame: 'man', girth: 1.06 }, tall: [5.6, 6.1], weight: 0.5, moves: ['guard'],
       dyes: {},
-      wear: (t) => t.flesh({ fists: true }).breeches('black', { to: 0.62 }).boots('black').coat({ hem: 0.42, ink: 'black', split: 4, sleeves: { puff: 'gold', cuff: 'gold' } }).plate('steel').sword().hair('short').helmet('ridged').spear(8.5, 3.5),
+      wear: (t) => t.flesh({ fists: true }).breeches('black', { to: 0.62 }).boots('black').coat({ hem: 0.42, ink: 'black', split: 4, sleeves: { puff: 'gold', cuff: 'gold' } }).plate('steel').sword().hair('short').helmet('ridged').spear(8.5),
       says: [book('A breastplate over a coat whose full sleeves are striped in black and gold, and a helmet with a rim and a ridge.', 'NS 1', 'TFoH 41', 'LoC 4')],
     },
     {
