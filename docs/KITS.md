@@ -94,7 +94,7 @@ In a row, leave out windows on the sides that touch a neighbour (`plot.place`). 
 
 `common` has parts for fortifications that carry nobody's style (`src/kits/walls.ts`). Use them by name from any kit, and keep what gives a people its look, such as the shape of a tower's roof, in that people's own folder.
 
-- **The wall itself is a `block`**, as thick and high as it should be. Everything else dresses it: `ashlar` faces a house or a low wall, `ashlar-great` a town's, `ashlar-vast` a fortress. All are bare from afar, so they cost nothing there. `batter` is a sloping foot.
+- **The wall itself is a `block`**, as thick and high as it should be. Everything else dresses it: `ashlar` faces a house or a low wall, `ashlar-great` a town's, `ashlar-vast` a fortress with sides over 45 feet. `arrowslit-row` is a whole row of slits in one part. All facings are bare from afar, so they cost nothing there. `batter` is a sloping foot.
 - **`battlement`** is a bay of parapet with its walk at y = 0 and its middle at z = 0. Put it 1.2 in from the wall's outer face, or 3 out on `corbels` for a tower whose top juts out.
 - **A round tower** is a `drum` and a `drum-top`. A drum 36 wide takes a top 42 wide, its floor 5 above its foot. Keep both in that proportion.
 - **A real way through:** `archway` has nothing in its opening. Put one at each end of a passage, and close the sides and the top in between with `box`. A `portcullis` hangs inside it and two `gate-leaf` stand folded against the sides.
