@@ -184,7 +184,8 @@ def check_valleys(world, tiles, say):
             for off in (-3, -1.5, 1.5, 3):
                 bank = p[k, :2] + n * (off + np.sign(off) * width / 2)
                 found = at(*bank)
-                if found and found[1] > 0 and found[2] != LAKE:
+                # Coarser samples than depth 4 has are too far apart to tell a bank from the next hill.
+                if found and int(found[0].split("/")[0]) >= 4 and found[1] > 0 and found[2] != LAKE:
                     count += 1
                     # A sample is some way off, where a mountain stream may have fallen a good deal.
                     if found[1] < water - 2 and found[1] < p[np.hypot(*(p[:, :2] - bank).T) < 4, 2].min(initial=water) - 2:
