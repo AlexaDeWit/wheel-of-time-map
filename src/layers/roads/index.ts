@@ -2,6 +2,7 @@
 // so they share the ground's light and texture.
 import { Color, Vector2 } from 'three';
 import { Biome, type Layer, type StylePack } from '../../contracts';
+import { layGround } from '../../core/ground';
 import { Course } from '../water/course';
 import { Ribbons } from '../water/ribbons';
 import { Bridges } from './bridges';
@@ -27,7 +28,7 @@ const look = ({ roads }: StylePack) => ({
     }`,
 });
 
-let ribbons: Ribbons | undefined, bridges: Bridges | undefined;
+let ribbons: Ribbons | undefined, bridges: Bridges | undefined, lift: (() => void) | undefined;
 const roads: Layer = {
   name: 'roads',
   init(ctx) {
@@ -36,10 +37,11 @@ const roads: Layer = {
     const rivers = ctx.world.lines.filter((l) => l.type === 'river' && l.points.length > 1).map((l) => new Course(l, lap, ctx.terrain));
     const met = crossings(ribbons.courses.filter((c) => c.type === 'road'), rivers, lap);
     for (const { road, along, span } of met) road.gaps.push([along - span / 2, along + span / 2]);
-    bridges = new Bridges(ctx, met);
+    const laid = (bridges = new Bridges(ctx, met));
+    lift = layGround((p) => laid.deckFt(p));
   },
   update(f) { ribbons?.update(f); bridges?.update(f.dt); },
   restyle(style) { ribbons?.restyle(style); bridges?.restyle(style); },
-  dispose() { ribbons?.dispose(); bridges?.dispose(); ribbons = bridges = undefined; },
+  dispose() { ribbons?.dispose(); bridges?.dispose(); lift?.(); ribbons = bridges = undefined; },
 };
 export default roads;

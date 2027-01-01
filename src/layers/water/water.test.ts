@@ -5,6 +5,7 @@ import { Course, type Node } from './course';
 import { Field, shoreDistance } from './field';
 import { MovingSpace } from '../../core/space';
 import { insideBy } from './lakes';
+import { RiverSurface } from './surface';
 
 const LAP = 21900;
 const line = (points: Line['points'], type: Line['type'] = 'river'): Line =>
@@ -62,6 +63,18 @@ describe('a course', () => {
     c.forget(4 - LAP, -5, 6 - LAP, 5);
     expect(c.node(1, 1).gy).toBeCloseTo(0.1);
   });
+});
+
+it('knows the water level at any point of a river, and nowhere else', () => {
+  const at: Line['points'] = [[10930, 0, 300, 0.4], [10938, 3, 280, 0.4], [10943, -1, 260, 0.4], [-10946, 0, 240, 0.4], [-10930, 9, 200, 0.4]];
+  const river = new Course(line(at), LAP, flat(0)), surface = new RiverSurface([river], LAP);
+  for (let s = 0.5; s < river.length - 0.5; s += 0.37) {
+    const p = river.place(s), to = (d: number) => surface.feetAt([p.x + p.nx * d, p.y + p.ny * d]);
+    expect(to(0)).toBeCloseTo(river.waterFt(s), 3);
+    expect(to(0.19)).toBeCloseTo(river.waterFt(s), 0);
+    expect(to(-0.25)).toBeNull();
+  }
+  expect(surface.feetAt([0, 0])).toBeNull();
 });
 
 it('finds the distance to a slanted shore', () => {

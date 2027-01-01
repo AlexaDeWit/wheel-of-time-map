@@ -87,6 +87,17 @@ export class Course {
     return { x, y, nx: -dy / run, ny: dx / run, own, halfWidth: (pts[lo][3] + (pts[hi][3] - pts[lo][3]) * t) / 2 };
   }
 
+  /** The pieces between its points: miles along at each end, and a box that holds the curve there. */
+  pieces(): { from: number; to: number; minX: number; minY: number; maxX: number; maxY: number }[] {
+    const { at, px, py } = this;
+    return at.slice(1).map((to, i) => {
+      const from = at[i], spare = (to - from) * 0.3; // a curve this smooth strays from its chord by less
+      return { from, to,
+        minX: Math.min(px[i], px[i + 1]) - spare, maxX: Math.max(px[i], px[i + 1]) + spare,
+        minY: Math.min(py[i], py[i + 1]) - spare, maxY: Math.max(py[i], py[i + 1]) + spare };
+    });
+  }
+
   /** Height in feet of a river's surface, `s` miles along. */
   waterFt(s: number): number {
     const { x, y, own } = this.place(s);

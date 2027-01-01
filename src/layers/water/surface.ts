@@ -1,0 +1,46 @@
+// Where the water of a river stands at a point, for whoever walks there. Looked up on a grid of cells.
+import type { XY } from '../../contracts';
+import type { Course } from './course';
+
+export class RiverSurface {
+  private readonly cells = new Map<number, { c: Course; from: number; to: number }[]>();
+  private readonly columns: number;
+  /** Side of a cell in miles: about 2, and a whole number to a lap. */
+  private readonly cell: number;
+
+  constructor(rivers: readonly Course[], private readonly lap: number) {
+    this.columns = Math.round(lap / 2);
+    const cell = (this.cell = lap / this.columns);
+    for (const c of rivers) for (const { from, to, minX, minY, maxX, maxY } of c.pieces()) {
+      const wide = Math.max(c.place(from).halfWidth, c.place(to).halfWidth);
+      for (let i = Math.floor((minX - wide) / cell); i <= Math.floor((maxX + wide) / cell); i++) {
+        for (let j = Math.floor((minY - wide) / cell); j <= Math.floor((maxY + wide) / cell); j++) {
+          const key = this.key(i, j), list = this.cells.get(key);
+          if (list) list.push({ c, from, to }); else this.cells.set(key, [{ c, from, to }]);
+        }
+      }
+    }
+  }
+
+  private key(column: number, row: number) {
+    return row * this.columns + (((column % this.columns) + this.columns) % this.columns);
+  }
+
+  /** Feet above sea level of the highest river surface at a point, or null on dry land. */
+  feetAt([x, y]: XY): number | null {
+    let best: number | null = null;
+    for (const { c, from, to } of this.cells.get(this.key(Math.floor(x / this.cell), Math.floor(y / this.cell))) ?? []) {
+      let s = (from + to) / 2, p = c.place(s), off = 0;
+      for (let i = 0; i < 6; i++) { // step along the curve to the point abreast of (x, y)
+        let ex = x - p.x;
+        ex -= Math.round(ex / this.lap) * this.lap;
+        const ey = y - p.y, next = Math.min(to, Math.max(from, s + ex * p.ny - ey * p.nx));
+        off = Math.hypot(ex, ey);
+        if (Math.abs(next - s) < 1e-5) break;
+        p = c.place((s = next));
+      }
+      if (off <= p.halfWidth) best = Math.max(best ?? 0, c.waterFt(s));
+    }
+    return best;
+  }
+}

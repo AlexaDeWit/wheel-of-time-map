@@ -28,6 +28,13 @@ function arch(): BufferGeometry {
     .translate(0, 0, -WIDE_FT / 2).scale(1 / FEET_PER_MILE, 1 / FEET_PER_MILE, 1 / FEET_PER_MILE);
 }
 
+/** How far the deck stands above its height at the water's edge, k arches from the middle: a gentle hump
+ *  over `half` arches of water each way, then straight down to the bank. */
+export function riseFt(k: number, half: number): number {
+  const out = Math.abs(k) - half;
+  return out < 0 ? HUMP_FT * (1 - (k / half) ** 2) : (-DECK_FT * out) / RAMP;
+}
+
 export class Bridges {
   private readonly groups: { at: XY; mesh: InstancedMesh; c: Crossing }[] = [];
   private readonly anchors = new Anchors();
@@ -62,9 +69,7 @@ export class Bridges {
     for (const { mesh, c } of this.groups) {
       const ft = c.river.waterFt(c.downstream), n = mesh.count, step = ARCH_FT / FEET_PER_MILE;
       for (let i = 0; i < n; i++) {
-        const k = i - (n - 1) / 2, half = n / 2 - RAMP, out = Math.abs(k) - half;
-        // Over water a gentle hump; past it, straight down to the bank.
-        const rise = out < 0 ? HUMP_FT * (1 - (k / half) ** 2) : (-DECK_FT * out) / RAMP;
+        const k = i - (n - 1) / 2, half = n / 2 - RAMP, out = Math.abs(k) - half, rise = riseFt(k, half);
         const tilt = (out < 0 ? (-2 * k * HUMP_FT) / (half * half) : (-Math.sign(k) * DECK_FT) / RAMP) / ARCH_FT;
         // Columns: along the road (tilted with the hump), up, across, then the seat.
         m.set(
@@ -76,6 +81,21 @@ export class Bridges {
       }
       mesh.instanceMatrix.needsUpdate = true;
     }
+  }
+
+  /** Height for layGround(): the deck at a point, or null beside every bridge. */
+  deckFt([x, y]: XY): number | null {
+    const { xMin, xMax } = this.ctx.world.meta, lap = xMax - xMin;
+    for (const { at, mesh, c } of this.groups) {
+      let ex = x - at[0];
+      ex -= Math.round(ex / lap) * lap;
+      const ey = y - at[1], along = ((ex * c.dx + ey * c.dy) * FEET_PER_MILE) / ARCH_FT;
+      const aside = Math.abs(ex * c.dy - ey * c.dx) * FEET_PER_MILE;
+      if (aside > WIDE_FT / 2 || Math.abs(along) > mesh.count / 2) continue;
+      // The rise is exaggerated like the ground, and the stonework isn't: see core/ground.ts.
+      return c.river.waterFt(c.downstream) + riseFt(along, mesh.count / 2 - RAMP) + (DECK_FT + 4) / 2;
+    }
+    return null;
   }
 
   update(dt: number) {
