@@ -25,6 +25,8 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       REPO: ${{ github.repository }}
+      # A branch to try on a real phone at /next/, beside the map itself. Empty for none.
+      NEXT: claude/project-thread-iau0na
     steps:
       - uses: actions/checkout@v7
         with: { fetch-depth: 0, persist-credentials: false }
@@ -71,13 +73,13 @@ jobs:
           pip install -r tools/requirements.txt
           wait $npm
           npx playwright install --with-deps --only-shell chromium
-      # Baking takes about ten minutes here, so an unchanged world is baked only once.
+      # Baking takes about ten minutes here. bake.yml has usually done it already, under the same key.
       - if: steps.pick.outputs.go
         id: baked
         uses: actions/cache/restore@v6
         with:
           path: public/world
-          key: world-${{ hashFiles('world/**', 'tools/bake/**', 'tools/check/**', 'tools/requirements.txt') }}
+          key: world-${{ hashFiles('world/**/*.json', '!world/areas/STATUS.json', 'tools/bake/*.py', '!tools/bake/test_*.py', 'tools/check/world.py', 'tools/requirements.txt') }}
       - if: steps.pick.outputs.go && !steps.baked.outputs.cache-hit
         run: npm run bake
       - if: steps.pick.outputs.go && !steps.baked.outputs.cache-hit
@@ -86,6 +88,16 @@ jobs:
       - if: steps.pick.outputs.go
         env: { RELEASE: '${{ steps.number.outputs.release }}', LIVE: '${{ steps.number.outputs.live }}' }
         run: npm run release -- --release "$RELEASE" ${LIVE:+--live "$LIVE"}
+      # The preview never holds the map up. It was built by the branch's own checks, and none of its code runs here.
+      - if: steps.pick.outputs.go && env.NEXT
+        continue-on-error: true
+        timeout-minutes: 3
+        run: |
+          [ -f tools/release/next.mjs ] || { echo 'This release is older than the preview.'; exit 0; }
+          run=$(gh api "repos/$REPO/actions/workflows/check.yml/runs?branch=$NEXT&status=success&per_page=1" --jq '.workflow_runs[0].id // empty')
+          [ -n "$run" ] || { echo "$NEXT has not passed its checks."; exit 0; }
+          gh run download "$run" -R "$REPO" -n site -D out/next
+          node tools/release/next.mjs out/next
       - if: steps.pick.outputs.go
         uses: actions/upload-pages-artifact@v5
         with: { path: out/release/site }
