@@ -147,7 +147,7 @@ export function stockedNow(...of: Parameters<typeof stocked>): Stock { for (cons
 /** How much of a stock to draw, by use. */
 export interface Show { houses: number; quarters?: number; wards?: number; walls: number; fields: number; ground: number }
 /** Blocks on the card at once: all of a great city, and everything near the camera in full. */
-const BLOCKS = { low: 7_800, mid: 10_000, high: 12_000 } as const;
+const BLOCKS = { low: 8_500, mid: 10_000, high: 12_000 } as const;
 /** The most of one kind in view at once. */
 const ROOM = { low: 18_000, mid: 26_000, high: 40_000 } as const;
 

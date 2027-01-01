@@ -291,7 +291,7 @@ function look(d: District) {
   d.inView = front || frustum.intersectsSphere(ball);
 
   const reach = SEEN * uSeen.value;
-  if (d.close && d.feet > reach * (d.inView ? AHEAD + 0.25 : 1.1)) leave(d);
+  if (d.close && d.feet > reach * (d.inView ? AHEAD + 0.15 : 1.1)) leave(d);
   const due = d.close ? !d.close.ready || d.close.stale || d.close.part < d.close.stock!.n : d.feet < (d.inView ? reach * AHEAD : BEHIND) && d.lived;
   if (due) near.add(d); else near.delete(d);
 
@@ -333,7 +333,7 @@ function weigh() {
 }
 
 /** How much farther out than its first detail shows a district is asked for, so that it is ready when it does. */
-const AHEAD = 1.35;
+const AHEAD = 1.2;
 /** Feet within which a district is built even behind the camera. */
 const BEHIND = 1_800;
 /** Points along a side of a district at which its ground is looked at again. */
