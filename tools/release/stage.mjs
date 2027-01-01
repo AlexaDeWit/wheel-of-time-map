@@ -41,7 +41,7 @@ export function numberNotes(meta, live, release) {
 }
 
 /** Only these may be on the public site. Images are baked tiles, or files that a style pack imports. */
-const ALLOWED = [/^index\.html$/, /^licenses\.txt$/, /^assets\/[^/]+\.(js|css|png|svg|woff2)$/, /^world\/world\.json$/, /^world\/packs\/[^/]+\.png$/];
+const ALLOWED = [/^(index|gallery)\.html$/, /^licenses\.txt$/, /^assets\/[^/]+\.(js|css|png|svg|woff2)$/, /^world\/world\.json$/, /^world\/packs\/[^/]+\.png$/];
 /** Traces of the private repository, the project or a person. */
 const PRIVATE = [/alexa\s?-?de\s?-?wit/i, /alexandra/i, /[\w.+-]+@(gmail|outlook|hotmail|icloud|proton\w*|yahoo)\.\w+/i, /claude\.ai/i, /\b(cmsg|chan|session|cse)_\w{12,}/,
   /\/(home|mnt|root|Users)\/\w+/, /\b(ghp|gho|ghs|github_pat)_\w{20,}/, /sourceMappingURL/];
