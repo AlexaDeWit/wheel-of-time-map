@@ -4,7 +4,7 @@ import type { Biome, Role, StylePack } from '../../contracts';
 import { solidMaterial } from '../../core/shader';
 import fontUrl from './almendra.woff2?url';
 import { ground, roles } from './palette';
-import { shades, solid, uniforms } from './shade';
+import { lightFrom, shades, solid, uniforms } from './shade';
 import { sun } from './sun';
 
 const materials = new Map<string, Material>();
@@ -29,6 +29,7 @@ const woven: StylePack = {
   },
   labelFont: { family: '"Almendra", serif', url: fontUrl },
   update({ altitudeMiles: a }) {
+    lightFrom(uniforms.uWheelDir.value);
     uniforms.uWvHazeMiles.value = 110 + a * 14;
     uniforms.uWvHeight.value = Math.min(1, Math.max(0, Math.log10(Math.max(a, 1) / 20) / 2));
   },

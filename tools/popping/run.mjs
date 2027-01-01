@@ -31,6 +31,7 @@ async function fly(f) {
   });
   const url = new URL(server.url);
   url.searchParams.set('tier', 'low');
+  url.searchParams.set('hour', '12'); // one light for every run, so that they compare
   if (args.world) url.searchParams.set('world', args.world);
   await page.goto(url.href);
   await page.waitForFunction(() => window.__map, null, { timeout: 60_000 });

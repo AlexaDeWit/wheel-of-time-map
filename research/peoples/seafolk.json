@@ -1,6 +1,7 @@
 {
   "id": "seafolk",
   "name": "The Atha’an Miere, the Sea Folk",
+  "title": "How the Sea Folk live",
   "regions": ["aile-dashar", "aile-jafar", "aile-somera", "sea-folk-islands", "southern-sea-folk-isles", "far-aryth-isles"],
   "cultures": ["seafolk"],
   "places": [],
