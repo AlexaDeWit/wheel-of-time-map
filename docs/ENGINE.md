@@ -93,6 +93,7 @@ The flight fails above 150 draw calls or 850,000 triangles in total on `low`. It
 | blight: what grows underfoot within 250 to 550 feet, and nothing anywhere else | 6 | 90,000 |
 | landmarks | 25 | 50,000 |
 | sky | 5 | 5,000 |
+| traffic: up to four draw calls for each kind of vessel in reach, and two more | 25 | 20,000 |
 
 ## Skipping what is off screen
 
@@ -204,6 +205,19 @@ Write `build` as a generator (`*build`) and `yield` in its loops, every half mil
 - No wild tree or plant stands on a road, in a river or in a lake: `src/trees/clear.ts` knows their edges to the foot, from `world.json`.
 - What grows at the foot of the trees and in open country is `src/layers/undergrowth/`: grass, flowers, ferns, brambles, bushes, reeds and fallen leaves, cut in `src/trees/herbs.ts` in three levels like the trees. All of it keeps its true size. The lattice has ranks: the many of the lowest show for some sixty feet, and each rank above has a quarter as many and shows twice as far, to about a thousand feet. Each plant rises out of the ground by its own distance, so nothing is swapped and no edge shows. Tilled ground belongs to the farmland, and towns to themselves.
 - `world/undergrowth.json` says what share of each kind of ground has which plants, and which regions differ, with chapters where the books speak of it. `src/trees/meadow.ts` turns it into the plant for a place. A new herb needs its cut in `herbs.ts`, three colours in `herbs` in every style, and a share there.
+
+## Traffic
+
+`src/layers/traffic/` moves boats along the trading rivers and ships along the sea lanes, at their true size and speed. `world/trade.json` says who sails where, with sources. The numbers and every single vessel are ours.
+
+- **Nobody remembers anything.** Where a vessel is follows from the clock alone (`trips.ts`, `fishing.ts`), so each makes a real voyage, everybody who opens the map sees it at about the same place, and what is out of reach costs nothing but a glance at a table. Keep it that way: no state, no random numbers.
+- `track.ts` is the water that a vessel follows, over as many rivers as it takes. Ships keep to the right, and each kind has a lane of its own, so on a river and at anchor none runs into another. A test enforces it. Ferries cut across, and lanes at sea may cross. Routes that share water need different `slot`s.
+- Shapes come from the ships in `src/kits/ships`, made once in a worker, in a rich and a plain form. To add a kind, give it a line in each table of `kinds.ts` and a look in `hulls.ts`.
+- Rivers are drawn a little above the ground and nearer the eye (`water/ribbons.ts`). What floats on them must be so too, by slightly more: see `PULL` and `LIFT`.
+- Berths off a port are shared out among all fleets that go there (`taken`). At anchor the sails are hauled up to their yards, in the shader.
+- To look for collisions and plain bridges in the way after a change of routes or rivers: `BAKE=public/world npx vitest run src/layers/traffic`.
+- A vessel shows from 2 pixels on, grows to its full size by 4, and never beyond it. At night its lantern shows for six miles as a point of light.
+- Another sort of traffic is another `Mover`.
 
 ## Journeys
 
