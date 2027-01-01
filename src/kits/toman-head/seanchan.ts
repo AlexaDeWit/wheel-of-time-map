@@ -26,7 +26,7 @@ function garden(b: Raise, w: number, d: number) {
     b.put('bed', PALE, x, 0, z, { size: [long, undefined, undefined], shade: CUT }).put('soil', SOIL, x, 0, z, { size: [long - 0.8, undefined, undefined], shade: 0.8 });
     for (const k of [-0.36, 0.1, 0.4]) if (b.rng() < 0.75) b.put('shrub', EVERGREEN, x + k * long, 0.3, z + b.between(-0.8, 0.8), { size: [4.6 * b.between(0.7, 1.15), 4 * b.between(0.8, 1.3), 4.6], shade: b.between(0.85, 1.1) });
     const t = b.between(15, 20), tx = sx * (w / 2 - 7), tz = sz * (d / 2 - 8);
-    b.put('trunk', 'trunk', tx, 0, tz, { size: [1.2, t * 0.6, 1.2], seen: 0 }).put('crown', 'leaf', tx, t * 0.38, tz, { size: [t * 0.6, t * 0.62, t * 0.6], seen: 0, shade: 0.85 });
+    b.tree(tx, tz, t);
   }
   for (const s of [-1, 1]) b.from(s * 6, 0, -d * 0.05 - 7, -s * Math.PI / 2).put('bench', DRIFT, 0, 0, 0);
 }

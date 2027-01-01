@@ -111,6 +111,8 @@ For tile, slate or shingle, don't model a roof by hand. `pitched(cover, [bay, he
 
 **A round building** is a ring of flat sides, as the Hall of the Counsels is (`far-madding/counsels.ts`): thirty-two of them, with `side(radius)` in `civic-parts.ts` for how wide each is. Every part is as wide as one side, so a column, a carving and a step are each drawn once.
 
+**Trees** come from the same woods as the map's (`src/trees/`). `b.tree(x, z, high)` plants a whole one, of a kind that grows in the kit's country: `kits/trees.ts` reads that from `world/trees.json`. Name a `kind` if the books do. `bloom` gives a fruit tree in flower, and needs the part `crown-bloom`. A tree looks after its own detail. Each kind takes four of the places for shapes that can be drawn at once, so keep to a few in one building.
+
 **Low eaves over the street**, as in Far Madding, are a strip of their own hung below the town's roof line: `hall()` in `far-madding/build.ts`, asked for `eaves`. Stand doors clear of the footing (0.6) and window panes clear of the wall's stones (0.3), or the stones show through them.
 
 **A building that is a sculpture**, like Tar Valon's Blue Cat, is a few large one-off shapes (`tar-valon/cat-parts.ts`) built from rings along a curve. The same curve then places the doors and windows on its skin, so they always lie on the surface. Break up a great smooth body with brows, lines and a second tone.
@@ -178,7 +180,7 @@ The Ogier (`src/kits/ogier/`) live in mounds, among trees six hundred feet tall.
 - **Steps that go down:** raise a bank before the door, and go down behind it.
 - **A window in a slope** needs a swell of turf over it (`turf-brow`), or its frame looks like a pipe.
 - **Stone that looks grown** (`stone.ts`): `ring()` frames any opening, and `water()` wears a surface in layers.
-- **Trees** (`trees.ts`): `greatTree()` is sixty feet through and about six hundred tall. `tree()` makes an oak, a beech, a pine or a paperbark for any kit that wants better ones than the towns' `crown`.
+- **Trees** (`trees.ts`): `greatTree()` is sixty feet through and about six hundred tall. `tree()` makes an oak, a beech, a pine or a paperbark for the stedding. Other kits use `b.tree()`.
 - **On the map** every stedding is laid out by `src/layers/settlements/stedding.ts` out of this kit: `living()`, `left()` for an abandoned one, and `fallen()` for the one with Hawkwing's statue. The plants between the houses come from the vegetation layer.
 - **Hawkwing's statue** (`giant.ts`, `left.ts`): an eye, a hand, three plain lumps, brambles and a small pool.
 

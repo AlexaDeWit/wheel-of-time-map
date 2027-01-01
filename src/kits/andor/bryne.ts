@@ -47,7 +47,7 @@ export const manor: Building = {
     for (const [ax, az, bx, bz] of [[-71, 16, -71, 77], [79, 26, 79, 77], [-71, 77, -10, 77], [18, 77, 79, 77]]) b.from((ax + bx) / 2, 0, (az + bz) / 2, Math.atan2(bz - az, bx - ax)).put('block', 'stone', 0, 0, 0, { size: [Math.hypot(bx - ax, bz - az), 4.2, 1.8], seen: 0 }).put('box', 'stone', 0, 4.2, 0, { size: [Math.hypot(bx - ax, bz - az) + 0.3, 0.5, 2.3], seen: 2, shade: 1.12 });
     for (const x of [-9, 17]) b.put('block', 'stone', x, 0, 77, { size: [3.4, 8.4, 3.4], seen: 0, shade: 1.03 }).put('box', 'stone', x, 8.4, 77, { size: [4.2, 0.9, 4.2], seen: 2, shade: 1.1 });
     b.put('box', LANE, 4, 0, 121, { size: [17, 0.12, 88], seen: 0 });
-    for (let i = 0; i < 4; i++) for (const s of [-1, 1]) { const t = b.between(38, 50), x = 4 + s * b.between(19, 22), z = 92 + i * 21 + b.between(-2, 2); b.put('trunk', 'trunk', x, 0, z, { size: [3.6, t * 0.5, 3.6], seen: 0 }).put('leafy-crown', 'leaf', x, t * 0.3, z, { size: [t * 0.72, t * 0.7, t * 0.72], turn: b.rng() * 6, seen: 0, shade: b.between(0.88, 1.08) }); }
+    for (let i = 0; i < 4; i++) for (const s of [-1, 1]) { const t = b.between(38, 50), x = 4 + s * b.between(19, 22), z = 92 + i * 21 + b.between(-2, 2); b.tree(x, z, t, { shade: b.between(0.88, 1.08) }); }
     for (const x of [-46, 50]) b.put('hitchrail', 'wood', x, 0, 66); b.put('well', 'stone', 62, 0, 26).put('trough', 'stone', 52, 0, 27);
     H.walls.front.put('bench', 'wood', 19, 0, 1.8);
     // Behind: horses, hay, and what the kitchen grows.
