@@ -85,7 +85,8 @@ async function fly({ name, tier, budget, ...screen }) {
 
   /** Waits until the picture is loaded, with the triangle count unchanged for `calm` frames and nothing hidden while its
    *  shaders are made, then checks the budget.
-   *  It loads at a low resolution, which changes no count, and draws the last frames in full. */
+   *  It loads at a low resolution, which changes no count, and draws the last frames in full. While something is still
+   *  on its way it draws nothing: in software a street takes a second a frame, and every town needs hundreds to arrive. */
   const settle = async (label, calm = 10, most = 120) => {
     const stats = await evaluate(async ([calm, most]) => {
       const { stats, ctx } = window.__map, late = performance.now() + 120_000, first = stats.frames;
@@ -93,10 +94,12 @@ async function fly({ name, tier, budget, ...screen }) {
       sharp(false);
       window.__hold = false;
       for (let since = stats.frames, end = since + most, seen = -1; stats.waiting ? performance.now() < late : stats.frames < Math.min(end, since + calm);) {
+        ctx.scene.visible = !stats.waiting;
         await new Promise(requestAnimationFrame);
         if (stats.waiting) end = stats.frames + most;
         if (stats.triangles !== seen || stats.waiting) { seen = stats.triangles; since = stats.frames; }
       }
+      ctx.scene.visible = true;
       const stuck = stats.waiting && performance.now() >= late ? stats.waiting : 0, drawn = stats.frames - first;
       sharp(true);
       for (const last = stats.frames + 2; stats.frames < last;) await new Promise(requestAnimationFrame);
@@ -185,13 +188,15 @@ async function fly({ name, tier, budget, ...screen }) {
         window.__hold = false;
         flight.place(place.pos, 0.4, 0, -40);
         // Until nothing in view is waiting to be made, and the count has hardly changed for 6 s and 120 frames, or
-        // for 25 s where frames are slow. The last small things keep coming in for minutes there.
+        // for 25 s where frames are slow. Nothing is drawn meanwhile, as in settle(): the count is the graphics card's own.
+        ctx.scene.visible = false;
         const late = performance.now() + 150_000;
         for (let n = 0, since = performance.now(), seen = 0; performance.now() < Math.min(late, since + (n < 120 ? 25_000 : 6000)); n++) {
           await new Promise(requestAnimationFrame);
           if (stats.waiting || Math.abs(stats.triangles - seen) > seen * 0.03) { seen = stats.triangles; n = 0; since = performance.now(); }
         }
         const done = performance.now() < late;
+        ctx.scene.visible = true;
         await flight.land(place.pos);
         return done ? 'done' : 'changing';
       }, ids);
