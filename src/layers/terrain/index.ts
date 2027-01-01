@@ -5,19 +5,24 @@ import {
   LinearFilter, Matrix4, Mesh, RGBAFormat, Box3, Vector3, DynamicDrawUsage, UnsignedByteType, type ShaderMaterial, type TextureDataType, type WebGLRenderer,
 } from 'three';
 import { FEET_PER_MILE, type Ctx, type Quality, type ServiceLayer, type StylePack, type Terrain } from '../../contracts';
-import { fetchTile, sampleHeightFt, tileSize, tileSource, TILE_STRIDE } from '../../core/tiles';
+import { laidOver, type Pad } from '../../core/pad';
+import { padsOf } from '../../core/pads';
+import { fetchTile, tileSize, tileSource, TILE_STRIDE } from '../../core/tiles';
 import { terrainMaterial, type TerrainUniforms } from './material';
+import { drawnFt } from './surface';
 import { TileTree, type Node, type View } from './tree';
 import { Workshop } from './workshop';
 
 const N = TILE_STRIDE;
 const FADE_SECONDS = 0.35;
 const MAX_PATCHES = 1024;
-/** grid: cells along a patch. reach: see tree.ts. growTo: finest depth grown where nothing is baked. */
-const TIERS: Record<Quality['tier'], { grid: number; reach: number; growTo: number; triangles: number; uploads: number }> = {
-  low: { grid: 24, reach: 1.9, growTo: 11, triangles: 230_000, uploads: 2 },
-  mid: { grid: 24, reach: 2.2, growTo: 12, triangles: 500_000, uploads: 2 },
-  high: { grid: 24, reach: 2.7, growTo: 12, triangles: 1_000_000, uploads: 3 },
+/** Cells along a patch. elevFt() reads the same triangles, so things stand on the ground as it is drawn. */
+export const GRID = 24;
+/** reach: see tree.ts. growTo: finest depth grown where nothing is baked. */
+const TIERS: Record<Quality['tier'], { reach: number; growTo: number; triangles: number; uploads: number }> = {
+  low: { reach: 1.9, growTo: 11, triangles: 230_000, uploads: 2 },
+  mid: { reach: 2.2, growTo: 12, triangles: 500_000, uploads: 2 },
+  high: { reach: 2.7, growTo: 12, triangles: 1_000_000, uploads: 3 },
 };
 
 const watchers = new Set<Parameters<Terrain['onRefine']>[0]>();
@@ -26,6 +31,7 @@ let tree: TileTree, shop: Workshop, renderer: WebGLRenderer;
 let mesh: Mesh<InstancedBufferGeometry, ShaderMaterial>;
 let uniforms: TerrainUniforms;
 let tier = TIERS.low, reach = 0, frame = 0, fetching = 0, stopQuality = () => {}, disposed = false;
+let pads: Pad[] = [];
 let limit = 0;                      // tiles held at once
 const free: number[] = [];          // unused texture layers
 const finished: Node[] = [];        // prepared, waiting for upload
@@ -35,7 +41,7 @@ const frustum = new Frustum(), matrix = new Matrix4(), box = new Box3(), corner 
 const service: Terrain = {
   elevFt(p) {
     const n = ctx && tree?.finest(p);
-    return n ? sampleHeightFt(n.id, n.data!, tree.wrappedX, p[1]) : 0;
+    return n ? drawnFt(n.id, n.data!, GRID, tree.wrappedX, p[1]) + laidOver(pads, tree.wrappedX, p[1]) : 0;
   },
   cover(p) {
     const n = ctx && tree?.finest(p);
@@ -50,7 +56,7 @@ const service: Terrain = {
 
 // ---------- Drawing
 /** A flat grid with a flap hanging from its rim. z is 1 on the flap. */
-function grid(cells: number): InstancedBufferGeometry {
+export function grid(cells: number): InstancedBufferGeometry {
   const pos: number[] = [], index: number[] = [], w = cells + 1;
   for (let r = 0; r < w; r++) for (let c = 0; c < w; c++) pos.push(c, r, 0);
   for (let r = 0; r < cells; r++) for (let c = 0; c < cells; c++) {
@@ -79,14 +85,14 @@ function grid(cells: number): InstancedBufferGeometry {
 
 function dress(style: StylePack) {
   const m = terrainMaterial(style, uniforms);
-  m.defines = { ...m.defines, GRID: `${tier.grid}.0` };
+  m.defines = { ...m.defines, GRID: `${GRID}.0` };
   return m;
 }
 
 function draw(time: number) {
   const g = mesh.geometry, of = (name: string) => g.getAttribute(name) as InstancedBufferAttribute;
   const patch = of('aPatch'), own = of('aOwn'), far = of('aFar'), more = of('aMore'), clip = of('aClip');
-  const count = Math.min(tree.patches.length, MAX_PATCHES), cells = tier.grid;
+  const count = Math.min(tree.patches.length, MAX_PATCHES), cells = GRID;
   for (let i = 0; i < count; i++) {
     const { node: n, quarter: q, x0, z0, size, clip0, clip1 } = tree.patches[i];
     const u = (q & 1) * 128, v = (1 - (q >> 1)) * 128, p = n.parent;
@@ -126,7 +132,7 @@ async function fetchPng(n: Node, time: number) {
 async function make(n: Node, time: number) {
   n.state = 'preparing';
   try {
-    n.prepared = await shop.run({ id: n.id, png: n.png, parent: n.open || !n.baked ? n.parent?.data ?? null : null, open: n.open, plain: n.id.z > tree.growTo });
+    n.prepared = await shop.run({ id: n.id, png: n.png, parent: n.open || !n.baked ? n.parent?.data ?? null : null, open: n.open, plain: n.id.z > tree.growTo, pads });
     n.png = null;
     n.state = 'prepared';
     finished.push(n);
@@ -211,7 +217,7 @@ function applyQuality(q: Quality) {
   tree.growTo = tier.growTo;
   limit = Math.min(q.maxTiles, uniforms.tGround.value.image.depth);
   mesh.geometry.dispose();
-  mesh.geometry = grid(tier.grid);
+  mesh.geometry = grid(GRID);
   mesh.material.dispose();
   mesh.material = dress(ctx!.style);
 }
@@ -239,6 +245,7 @@ const terrain: ServiceLayer<Terrain> = {
   async init(c) {
     ctx = c;
     renderer = c.renderer;
+    pads = [...padsOf(c.world).values()];
     const depth = Math.min(c.quality.maxTiles, 256); // every WebGL 2 device has 256 layers
     const array = (type: TextureDataType) => {
       const t = new DataArrayTexture(null, N, N, depth);
@@ -252,7 +259,7 @@ const terrain: ServiceLayer<Terrain> = {
     empty();
     renderer.domElement.addEventListener('webglcontextrestored', empty);
     shop = new Workshop(c.quality.tier === 'high' ? 3 : 2);
-    mesh = new Mesh(grid(TIERS[c.quality.tier].grid), dress(c.style));
+    mesh = new Mesh(grid(GRID), dress(c.style));
     mesh.frustumCulled = false;
     c.scene.add(mesh);
     applyQuality(c.quality);
@@ -264,7 +271,7 @@ const terrain: ServiceLayer<Terrain> = {
     stream(time, dt);
     draw(time);
     // Too much for this device? Draw detail a little less far out, until it fits.
-    const triangles = tree.patches.length * tier.grid * (tier.grid + 4) * 2;
+    const triangles = tree.patches.length * GRID * (GRID + 4) * 2;
     if (tree.needed > limit * 0.95 || triangles > tier.triangles) reach = Math.max(0.8, reach * 0.97);
     else if (tree.needed < limit * 0.8 && triangles < tier.triangles * 0.85) reach = Math.min(tier.reach, reach * 1.005);
   },

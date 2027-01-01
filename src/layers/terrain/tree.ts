@@ -4,8 +4,8 @@
 // shape over the last part of that, in the shader. Distance is measured flat, with the camera's height above
 // ground added, so two tiles always agree about a point they share.
 import type { Space, WorldMeta, XY } from '../../contracts';
-import { parseTileKey, tileKey, tileSize, type TileData, type TileId } from '../../core/tiles';
-import { NEIGHBOURS, type Prepared } from './prepare';
+import { parseTileKey, tileKey, tileSize, type TileId } from '../../core/tiles';
+import { NEIGHBOURS, type Grown, type Prepared } from './prepare';
 
 export type State = 'empty' | 'fetching' | 'fetched' | 'preparing' | 'prepared' | 'ready' | 'failed';
 export interface Node {
@@ -17,7 +17,7 @@ export interface Node {
   state: State;
   png: Uint8Array | null; prepared: Prepared | null;
   /** Set while ready. */
-  data: TileData | null; layer: number; readyAt: number;
+  data: Grown | null; layer: number; readyAt: number;
   range: Float32Array; baseFt: number; land: number;
   /** Frame it was last needed for the picture, and last wanted at all. */
   used: number; wanted: number;

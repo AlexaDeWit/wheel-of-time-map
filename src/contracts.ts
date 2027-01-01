@@ -122,7 +122,8 @@ export interface World { meta: WorldMeta; places: Place[]; lines: Line[]; region
 
 // ---------- Runtime services ----------
 export interface Terrain {
-  /** Real elevation in feet from the finest loaded tile. Never throws; sea level if nothing is loaded.
+  /** Height in feet of what one stands on: the ground exactly as drawn near the camera, from the finest loaded tile,
+   *  or a landmark's own ground laid over it (core/pad.ts). Never throws; sea level if nothing is loaded.
    *  Missing fine tiles are normal: use the finest ancestor that exists. Any x is fine: it wraps. */
   elevFt(p: XY): number;
   /** What the ground is, from the finest loaded tile, or null if none is loaded. `trees` is 0..1 and `shore` is

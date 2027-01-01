@@ -4,6 +4,7 @@
 // Every tile here agrees exactly with its neighbours along shared edges and in the border. Anything added
 // must therefore be a function of world position and of samples that both neighbours hold.
 import { Biome, FEET_PER_MILE, TILE_SAMPLES } from '../../contracts';
+import { levelled, padsIn, type Pad } from '../../core/pad';
 import { decodeTile, TILE_STRIDE, tileSize, type TileData, type TileId } from '../../core/tiles';
 
 const N = TILE_STRIDE, CELLS = TILE_SAMPLES - 1;
@@ -12,14 +13,16 @@ export interface Job {
   id: TileId;
   /** Null where nothing is baked: the tile is then grown from its parent. */
   png: Uint8Array | null;
-  parent: TileData | null;
+  parent: Grown | null;
   /** Which of the 8 neighbours have no baked tile of this depth, as bits in the order of NEIGHBOURS. */
   open: number;
   /** Smooth the grown ground only. For tiles deeper than the rest, whose outer edge meets its parent's ground. */
   plain: boolean;
+  /** Ground to make level, of the whole map or only what touches this tile. */
+  pads?: Pad[];
 }
 export interface Prepared {
-  data: TileData;
+  data: Grown;
   /** RGBA16F: height above `baseFt`, slope east, slope south, shore in samples. */
   ground: Uint16Array;
   /** RGBA8: biome, trees, guess, and 255 where the samples all round are the same biome. */
@@ -30,6 +33,9 @@ export interface Prepared {
   /** Bit per quarter that has anything but open sea. Bare sea floor is not worth growing. */
   land: number;
 }
+
+/** `rawFt` is the height before any ground was made level. Finer tiles grow from it, so that depths agree. */
+export type Grown = TileData & { rawFt?: Float32Array };
 
 export const NEIGHBOURS = [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]] as const;
 
@@ -105,7 +111,8 @@ const GULLY = 0.5;
 const byte = (v: number) => Math.min(255, Math.max(0, Math.round(v)));
 
 /** A tile twice as fine as its parent: the same shape, smoothed, with relief that suits the kind of ground. */
-export function growTile(id: TileId, p: TileData, plain = false): TileData {
+export function growTile(id: TileId, from: Grown, plain = false): TileData {
+  const p = from.rawFt ? { ...from, heightFt: from.rawFt } : from;
   const ox = (id.tx & 1) * (CELLS / 2), oy = (1 - (id.ty & 1)) * (CELLS / 2);
   const d: TileData = {
     heightFt: new Float32Array(N * N), biome: new Uint8Array(N * N), trees: new Uint8Array(N * N),
@@ -185,13 +192,21 @@ export function toHalf(v: number): number {
 
 export function prepare(job: Job): Prepared {
   const { id, png, parent, open, plain } = job;
-  let d: TileData;
+  let d: Grown;
   if (png) {
     d = decodeTile(png);
     if (parent && open) blendOpenEdges(job, d, growTile(id, parent, plain));
   } else {
     if (!parent) throw new Error('A tile needs a PNG or a parent');
     d = growTile(id, parent, plain);
+  }
+
+  const pads = padsIn(job.pads ?? [], id);
+  if (pads.length) {
+    const s = tileSize(id.z) / CELLS, raw = d.rawFt = d.heightFt, out = d.heightFt = new Float32Array(N * N);
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+      out[r * N + c] = levelled(pads, id.tx * tileSize(id.z) + (c - 1) * s, (id.ty + 1) * tileSize(id.z) - (r - 1) * s, raw[r * N + c]);
+    }
   }
 
   const h = d.heightFt, range = new Float32Array(8), half = CELLS / 2;
@@ -225,4 +240,4 @@ export function prepare(job: Job): Prepared {
 }
 
 export const buffersOf = (p: Prepared): ArrayBuffer[] =>
-  [p.ground, p.cover, p.range, p.data.heightFt, p.data.biome, p.data.trees, p.data.shore, p.data.guess].map((a) => a.buffer as ArrayBuffer);
+  [p.ground, p.cover, p.range, ...(p.data.rawFt ? [p.data.rawFt] : []), p.data.heightFt, p.data.biome, p.data.trees, p.data.shore, p.data.guess].map((a) => a.buffer as ArrayBuffer);

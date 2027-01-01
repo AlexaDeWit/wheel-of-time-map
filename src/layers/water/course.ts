@@ -18,6 +18,7 @@ export interface Node {
 const DEPTH = 22;               // a course splits into at most 2^22 pieces
 const FLOAT_FT = 40;            // how far a river's surface may stand above the ground under it
 const MAX_CACHE = 60_000;
+const CUT_PIECE = 0.05;         // miles, beside a cut
 const MIN_PIECE = 0.008;        // miles, about 50 ft
 
 /** A river's own surface where the ground is carved for it, else on top of ground too coarse to show the valley. */
@@ -33,6 +34,8 @@ export class Course {
   private readonly nodes = new Map<number, Node>();
   /** Stretches left undrawn, in miles along: where a road meets a river. */
   readonly gaps: (readonly [from: number, to: number])[] = [];
+  /** Stretches that a landmark draws itself. The line runs right up to them from any distance. */
+  readonly cuts: (readonly [from: number, to: number])[] = [];
 
   constructor(private readonly line: Line, private readonly lap: number, private readonly terrain: Pick<Terrain, 'elevFt'>) {
     const p = line.points.filter((q, i, all) => !i || q[0] !== all[i - 1][0] || q[1] !== all[i - 1][1]);
@@ -128,12 +131,13 @@ export class Course {
       // The curve bends by little within a piece once it is short, so allow some slack only on long ones.
       const near = Math.hypot(Math.max(0, Math.hypot(dx, m.y - eye.pos[1]) - len * 0.5), eye.height);
       if (near > reach) { open = false; return; }
-      if (depth < DEPTH - 1 && (len > this.length / 4 || (len > detail * near && len > MIN_PIECE))) {
+      if (depth < DEPTH - 1 && (len > this.length / 4 || (len > detail * near && len > MIN_PIECE) || (len > CUT_PIECE && this.cuts.some(([a, b]) => to.along > a && from.along < b && !(from.along >= a && to.along <= b))))) {
         visit(depth + 1, i * 2, from, m);
         visit(depth + 1, i * 2 + 1, m, to);
         return;
       }
       if (this.gaps.some(([a, b]) => m.along > a && m.along < b && len < b - a)) { open = false; return; }
+      if (this.cuts.some(([a, b]) => m.along > a && m.along < b)) { open = false; return; }
       if (!open) emit(from, true);
       emit(to, false);
       open = true;
