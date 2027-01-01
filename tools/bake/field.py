@@ -639,9 +639,13 @@ class Field:
                 d = rings.signed(x[idx], y[idx])
                 near.append((idx, d, level, smooth((25 + d) / 15)))  # land farther off keeps its own shape
                 lake[idx[d > 0]] = True
-        # Every shore is raised before any is cut down, so the order of the lakes is nothing.
+        # Every shore is raised before any is cut down, so the order of the lakes is nothing. A high lake doesn't raise the
+        # slopes that lead down to a lower one, by the same slope that _raise_lakes() leaves between them.
+        most = np.full(len(x), np.inf)
+        for idx, d, level, _ in near:
+            most[idx] = np.minimum(most[idx], level + 5 * smooth(-d) + 12 * np.maximum(-d, 0) ** 1.15)
         for idx, d, level, share in near:
-            h[idx] = blend(h[idx], np.maximum(h[idx], level + 5 * smooth(-d)), share)
+            h[idx] = blend(h[idx], np.maximum(h[idx], np.minimum(level + 5 * smooth(-d), most[idx])), share)
         for idx, d, level, share in near:
             bank = level + 8 + (25 + bulk[idx] / 14) * np.maximum(-d, 0) ** 1.15
             h[idx] = blend(h[idx], np.minimum(h[idx], bank), share)
