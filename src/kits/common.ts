@@ -85,10 +85,10 @@ export const common: Forms = {
 
   /** Ground that feet and hooves have worn bare, with an uneven edge. */
   yard: { size: [10, 0.1, 10], stretch: Infinity, fine: (m) => worn(m), plain: (m) => worn(m) },
-  /** A framed board hanging edge on from an arm, so that it reads along the street. Its middle is at (0, 1.75, 2.6).
-   *  `signs()` in format.ts hangs it, with its arm and what it shows. */
   /** The Dragon's Fang, scrawled with a burnt stick: a teardrop on its point. See scrawl.ts. */
   'dragons-fang': { size: [2, 3, 0.03], stretch: 1.6, keep: 0.12, fine: (m) => fang(m, true), plain: (m) => fang(m, false) },
+  /** A framed board hanging edge on from an arm, so that it reads along the street. Its middle is at (0, 1.75, 2.6).
+   *  `signs()` in format.ts hangs it, with its arm and what it shows. */
   sign: {
     size: [0.3, 3.4, 4.4], stretch: 1.25,
     fine: (m) => {
