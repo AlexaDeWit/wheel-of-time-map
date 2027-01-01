@@ -68,6 +68,7 @@ export class Footing {
       this.x0 = Math.min(this.x0, pos[i]); this.x1 = Math.max(this.x1, pos[i]);
       this.z0 = Math.min(this.z0, pos[i + 2]); this.z1 = Math.max(this.z1, pos[i + 2]);
     }
+    if (!(this.x1 > this.x0 && this.z1 > this.z0)) return;
     for (let i = 0; i < index.length; i += 3) {
       const xs = [0, 1, 2].map((k) => this.column(pos[index[i + k] * 3])), zs = [0, 1, 2].map((k) => this.row(pos[index[i + k] * 3 + 2]));
       for (let r = Math.min(...zs); r <= Math.max(...zs); r++) for (let c = Math.min(...xs); c <= Math.max(...xs); c++) this.cells[r * CELLS + c].push(i);
@@ -76,8 +77,9 @@ export class Footing {
   private column(x: number) { return Math.min(CELLS - 1, Math.floor(((x - this.x0) / (this.x1 - this.x0)) * CELLS)); }
   private row(z: number) { return Math.min(CELLS - 1, Math.floor(((z - this.z0) / (this.z1 - this.z0)) * CELLS)); }
 
-  /** Null beside the mesh. The highest if it overlaps itself. */
+  /** Null beside the mesh, and for one that stands on edge. The highest if it overlaps itself. */
   at(x: number, z: number): number | null {
+    if (!(this.x1 > this.x0 && this.z1 > this.z0)) return null;
     if (!(x >= this.x0 && x <= this.x1 && z >= this.z0 && z <= this.z1)) return null;
     const { pos, index } = this;
     let top: number | null = null;
