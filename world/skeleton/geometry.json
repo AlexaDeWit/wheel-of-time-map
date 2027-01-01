@@ -176,7 +176,7 @@
 {"id":"andor-west","kind":"ground","confidence":"low","ring":[[-1214,-394],[-796,-580],[-728,-834],[-1243,-513]],"biome":"Grassland","trees":0.3,"edgeMiles":40,"guess":0.6},
 {"id":"two-rivers","kind":"ground","confidence":"medium","ring":[[-1320.1,-545.5],[-1257.8,-529.5],[-1171.7,-569.4],[-1103.3,-661.6],[-1261.7,-660.3],[-1315.0,-621.9]],"biome":"Forest","trees":0.45,"edgeMiles":10},
 {"id":"waterwood","kind":"ground","confidence":"medium","ring":[[-1212.0,-588.0],[-1162.0,-588.0],[-1158.0,-628.0],[-1208.0,-628.0]],"biome":"Forest","trees":0.8,"edgeMiles":4},
-{"id":"westwood","kind":"ground","confidence":"medium","ring":[[-1252.0,-578.0],[-1231.0,-582.0],[-1231.0,-622.0],[-1250.0,-622.0]],"biome":"Forest","trees":0.8,"edgeMiles":3},
+{"id":"westwood","kind":"ground","confidence":"medium","ring":[[-1252.0,-578.0],[-1231.0,-582.0],[-1225.0,-592.0],[-1223.0,-601.0],[-1225.0,-612.0],[-1231.0,-622.0],[-1250.0,-622.0]],"biome":"Forest","trees":0.8,"edgeMiles":3},
 {"id":"mire","kind":"ground","confidence":"medium","ring":[[-1142.0,-592.0],[-1105.0,-600.0],[-1100.0,-626.0],[-1140.0,-632.0]],"biome":"Swamp","trees":0.15,"edgeMiles":5},
 {"id":"two-rivers-farms","kind":"ground","confidence":"low","ring":[[-1229,-576],[-1208,-583],[-1220,-670],[-1241,-662]],"biome":"Farmland","trees":0.15,"edgeMiles":4,"guess":0.6},
 {"id":"braem-wood","kind":"ground","confidence":"medium","ring":[[-160.0,-475.0],[-70.0,-480.0],[-55.0,-560.0],[-110.0,-600.0],[-160.0,-550.0]],"biome":"Forest","trees":0.8,"edgeMiles":12,"relief":320},

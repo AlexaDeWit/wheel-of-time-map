@@ -7,6 +7,7 @@
     {"id": "whitebridge-to-four-kings", "farms": "regular", "road": ["whitebridge", "four-kings"], "miles": 5},
     {"id": "north-of-caemlyn-road", "farms": "none", "region": "hills-of-absher"},
     {"id": "baerlon-country", "farms": "scattered", "place": "baerlon", "miles": 12},
+    {"id": "westwood", "farms": "rare", "region": "westwood"},
     {"id": "two-rivers-country", "farms": "regular", "place": "emonds-field", "miles": 7},
     {"id": "two-rivers-country", "farms": "regular", "place": "watch-hill", "miles": 7},
     {"id": "two-rivers-country", "farms": "regular", "place": "deven-ride", "miles": 7},

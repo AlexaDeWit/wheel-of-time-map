@@ -57,7 +57,7 @@ Each file is JSON: `{"format": 1, "source_thread": "...", "features": [...], "di
 | Field | Values |
 |---|---|
 | `kind` | `place` (a point), `region` (an area), `line` (river, road, coast), `range` (mountains) |
-| `type` for places | `city` `town` `village` `inn` `fortress` `ruin` `stedding` `waygate` `portal-stone` `pass` `peak` `island` `monument` `battlefield` `other` |
+| `type` for places | `city` `town` `village` `farm` `inn` `fortress` `ruin` `stedding` `waygate` `portal-stone` `pass` `peak` `island` `monument` `battlefield` `other` |
 | `type` for regions | `nation` `former-nation` `continent` `ocean` `sea` `bay` `lake` `forest` `swamp` `desert` `plain` `hills` `blight` `island-group` `other` |
 | `type` for lines | `river` `road` `coast` `cliff` `wall` `border` `other` |
 | `type` for ranges | `mountains` `hills` |
