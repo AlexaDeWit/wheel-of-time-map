@@ -114,6 +114,8 @@ export interface Stock extends Numbers {
   shown: number[];
   /** When each block last showed. */
   used: Float64Array;
+  /** The kinds in each block, once each, and where those of a block begin. */
+  has: Uint8Array; first: Uint32Array;
 }
 const size = new Vector2();
 const blank = new Float32Array(BLOCK * PART), dye = new Color();
@@ -137,8 +139,13 @@ export function* colourSteps({ n, data, paint, mats, stale }: Stock, style: Styl
 /** Takes in what draft.ts made, a little at a time. `kinds` gives the pool's number for each of its keys. */
 export function* stocked(numbers: Numbers, kinds: number[], mats: readonly string[], style: StylePack): Generator<false, Stock> {
   const { n, data } = numbers, blocks = Math.ceil(n / BLOCK);
-  for (let o = AT.kind; o < data.length; o += PART) data[o] = kinds[data[o]];
-  const s = { ...numbers, mats, slots: new Int32Array(blocks).fill(-1), stale: new Uint8Array(blocks), shown: [], used: new Float64Array(blocks) };
+  const has: number[] = [], first = new Uint32Array(blocks + 1), seen = new Int32Array(MOST_KINDS).fill(-1);
+  for (let i = 0, o: number = AT.kind; i < n; i++, o += PART) {
+    const b = Math.floor(i / BLOCK), k = (data[o] = kinds[data[o]]);
+    if (seen[k] !== b) { seen[k] = b; has.push(k); }
+    first[b + 1] = has.length;
+  }
+  const s = { ...numbers, mats, has: Uint8Array.from(has), first, slots: new Int32Array(blocks).fill(-1), stale: new Uint8Array(blocks), shown: [], used: new Float64Array(blocks) };
   yield* colourSteps(s, style);
   return s;
 }
@@ -153,11 +160,24 @@ const BLOCKS = { low: 8_500, mid: 10_000, high: 12_000 } as const;
 /** The most of one kind in view at once. */
 const ROOM = { low: 18_000, mid: 26_000, high: 40_000 } as const;
 
+/** The blocks of a stock that it takes to show so much of it. */
+function blocksOf(s: Stock, show: Show): number[] {
+  const out: number[] = [];
+  let last = -1;
+  for (let use: Use = 0; use < USES; use++) {
+    const n = upTo(s, use, use === Use.House ? show.houses : use === Use.Wall ? show.walls : use === Use.Field ? show.fields : use === Use.Ground ? show.ground : use === Use.Quarter ? show.quarters ?? 0 : use === Use.Ward ? show.wards ?? 0 : 1), from = use === 0 ? 0 : s.ends[use - 1];
+    if (n) for (let b = Math.max(last + 1, Math.floor(from / BLOCK)); b * BLOCK < from + n; b++) out.push((last = b));
+  }
+  return out;
+}
+
 export class Pool {
   readonly picked: Picked;
   private readonly most: number;
   private readonly kinds = new Map<string, number>();
   private readonly materials = new Map<string, Material>();
+  /** Those whose shader is still being made. */
+  private readonly making = new Set<Material>();
   /** The material of each mesh. */
   private readonly mats: string[] = [];
   /** How many blocks that show hold each kind. */
@@ -178,7 +198,9 @@ export class Pool {
     m = mat === DYED ? this.style.material('wall', { tint: `#${new Color(1, 1, 1).getHexString()}`, place }) : this.style.material(mat as Role, { place });
     this.materials.set(mat, m);
     mesh.material = m;
-    warm(mesh, this.ctx); // other shapes of this material share its shader
+    const made = m;
+    this.making.add(made);
+    warm(mesh, this.ctx, () => this.materials.get(mat) === made).finally(() => { this.making.delete(made); }); // other shapes of this material share its shader
   }
   /** The number of a shape and its material. Makes them ready the first time. */
   kind = (key: string): number => {
@@ -192,6 +214,8 @@ export class Pool {
     }
     return k;
   };
+  /** Can these be drawn without a stop to make a shader? */
+  made(kinds: number[]): boolean { return !this.making.size || kinds.every((k) => !this.making.has(this.picked.meshes[k].material as Material)); }
   /** Shows so much of a stock from now on, or none of it. */
   want(s: Stock, show: Show | null) {
     for (const b of s.shown) { this.hold(s, b, -1); this.picked.rows[s.slots[b] * ROW + 3] = 0; }
@@ -199,17 +223,27 @@ export class Pool {
     if (!show) return;
     this.now++;
     this.stocks.add(s);
-    let last = -1;
-    for (let use: Use = 0; use < USES; use++) {
-      const n = upTo(s, use, use === Use.House ? show.houses : use === Use.Wall ? show.walls : use === Use.Field ? show.fields : use === Use.Ground ? show.ground : use === Use.Quarter ? show.quarters ?? 0 : use === Use.Ward ? show.wards ?? 0 : 1), from = use === 0 ? 0 : s.ends[use - 1];
-      if (n) for (let b = Math.max(last + 1, Math.floor(from / BLOCK)); b * BLOCK < from + n; b++) {
-        last = b;
-        if (s.slots[b] < 0) { s.slots[b] = this.room(s); s.stale[b] = 1; }
-        if (s.slots[b] >= 0) { s.shown.push(b); s.used[b] = this.now; this.hold(s, b, 1); }
-      }
+    for (const b of blocksOf(s, show)) {
+      if (s.slots[b] < 0) { s.slots[b] = this.room(s); s.stale[b] = 1; }
+      if (s.slots[b] >= 0) { s.shown.push(b); s.used[b] = this.now; this.hold(s, b, 1); }
     }
   }
-  private hold({ n, data }: Stock, b: number, by: number) { for (let o = b * BLOCK * PART + AT.kind, end = Math.min(n * PART, (b + 1) * BLOCK * PART), step = PART; o < end; o += step) this.held[data[o]] += by; }
+  /** Sends what want() would show, and shows none of it yet: a few blocks at a time, so that no frame has to send a
+   *  whole city. Gives how many it sent, which is less than `most` once all that there is room for are there. */
+  bring(s: Stock, show: Show, most: number): number {
+    let sent = 0;
+    this.stocks.add(s);
+    for (const b of blocksOf(s, show)) {
+      if (sent === most) break;
+      if (s.slots[b] >= 0 && !s.stale[b]) continue;
+      if (s.slots[b] < 0 && (s.slots[b] = this.room(s)) < 0) break;
+      s.used[b] = ++this.now;
+      this.send(s, b);
+      sent++;
+    }
+    return sent;
+  }
+  private hold({ has, first }: Stock, b: number, by: number) { for (let i = first[b], end = first[b + 1]; i < end; i++) this.held[has[i]] += by; }
   /** A place for a block. When all are taken, what has not shown for longest makes way. */
   private room(mine: Stock): number {
     const slot = this.picked.take();
@@ -236,20 +270,21 @@ export class Pool {
   }
   /** Sets the rows of what shows of a stock, and sends what has changed in it. Every frame. */
   place(s: Stock, row: Float32Array) {
-    const { rows } = this.picked, size = BLOCK * PART;
+    const { rows } = this.picked;
     for (const b of s.shown) {
-      const at = s.slots[b];
-      rows.set(row, at * ROW);
+      rows.set(row, s.slots[b] * ROW);
       this.some = true;
-      if (!s.stale[b]) continue;
-      s.stale[b] = 0;
-      const part = s.data.subarray(b * size, (b + 1) * size);
-      if (part.length < size) { // the rest are none
-        blank.fill(0); blank.set(part);
-        for (let o = part.length; o < size; o += PART) { blank[o + AT.use] = Use.Field; blank[o + AT.order] = 9; }
-      }
-      this.picked.send(at, part.length < size ? blank : part);
+      if (s.stale[b]) this.send(s, b);
     }
+  }
+  private send(s: Stock, b: number) {
+    const size = BLOCK * PART, part = s.data.subarray(b * size, (b + 1) * size);
+    s.stale[b] = 0;
+    if (part.length < size) { // the rest are none
+      blank.fill(0); blank.set(part);
+      for (let o = part.length; o < size; o += PART) { blank[o + AT.use] = Use.Field; blank[o + AT.order] = 9; }
+    }
+    this.picked.send(s.slots[b], part.length < size ? blank : part);
   }
   /** How much the card drew, as a share of `cap` triangles or of the room for one kind, whichever is fuller. */
   async fullness(cap: number): Promise<number> {

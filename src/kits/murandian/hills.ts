@@ -48,7 +48,7 @@ const tobrad: Building = {
   sign: { what: 'Two lit lanterns.', basis: 'guess', why: 'Neither its name nor its sign is told. Two bright lanterns do burn before it.' },
   says: [
     { what: 'Two storeys at the end of the main street, with whitewashed walls, clean glass windows, and two bright lanterns out front before night has fallen.', basis: 'book', src: book('TGS', 27, ['TGS', 28]) },
-    { what: 'Behind it lie a back door to the kitchens, soft ground, stables, and a path that leads north out of the yard to the hills.', basis: 'book', src: book('TGS', 28) },
+    { what: 'Behind it lie a back door to the kitchens with a lantern beside it, soft ground, stables, and a path that leads north out of the yard to the hills.', basis: 'book', src: book('TGS', 28) },
     { what: 'A bathing chamber on the upper floor.', basis: 'book', src: book('TGS', 28) },
     { what: 'Tan tile and a great chimney, and a second for the baths.', basis: 'inferred', src: book('TGS', 27), why: 'The roofs of the town are tan and its chimneys large, and baths need fires of their own.' },
     SIZES,
@@ -75,8 +75,7 @@ const fist: Building = {
   sign: { what: 'A raised fist.', basis: 'guess', why: 'The books never describe this sign, so the picture is ours and comes from the name.' },
   says: [
     { what: 'An inn in Trustair. Whoever has seen one of two hunted young men can earn a reward there.', basis: 'book', src: book('TGS', 28) },
-    { what: 'Travelers call one of the town’s three inns a fine one, the nicest of them.', basis: 'book', src: book('TGS', 34) },
-    { what: 'That this is the same inn.', basis: 'inferred', src: book('TGS', 28, ['TGS', 34]), why: 'It is the one that is marked on the map of the town, for a visit to the woman who pays.' },
+    { what: 'Two travellers call it a fine inn, the nicest of the three in the town.', basis: 'book', src: book('TGS', 34) },
     { what: 'Barrels at the back, for salted trout.', basis: 'inferred', src: book('TGS', 34), why: 'Trout from its small lake, salted, is the town’s main trade.' },
     { what: 'Deep gray stone, tan tile and a great chimney.', basis: 'guess', why: 'Hinderstap, in the same hills, builds like this. Trustair’s houses are not described.' },
     SIZES,
