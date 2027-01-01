@@ -35,6 +35,7 @@ research/        copies of the research JSON, append and correct only
 world/
   skeleton/      coastlines, great ranges, rivers and roads that cross areas; places.solved.json
   cities.json    how large the great cities are, and whether that is told, inferred or a guess
+  trade.json     who sails which rivers, and who fishes where
   country.json   where the country lies that the books describe, and how far houses run on outside a town
   areas/<id>/    area.json, geometry.json, places.json, notes.md
                  spots/<place-id>/   one place, raised on its own
@@ -44,7 +45,7 @@ tools/
   merge/ solve/ bake/ check/ release/
 src/
   contracts.ts  core/ (app shell, space, bus, quality, loader)
-  layers/terrain|water|roads|vegetation|settlements|landmarks|labels|sky|ui/
+  layers/terrain|water|roads|traffic|vegetation|settlements|landmarks|labels|sky|ui/
   flight/  styles/<id>/  landmarks/<id>/  trees/  farmland/ (who tills what, and where one field ends)
 public/world/    baked output, never edited by hand
 ```

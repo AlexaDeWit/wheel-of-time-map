@@ -9,8 +9,10 @@
   { "id": "village", "at": "emonds-field", "off": [-0.2, -0.13], "up": 0.012, "heading": 60, "pitch": -6, "seconds": 3, "keys": ["ArrowUp"] },
   { "id": "street", "at": "emonds-field", "off": [0, -0.1], "up": 0.006, "heading": 0, "pitch": -14, "seconds": 3, "keys": ["ArrowUp", "KeyR"] },
   { "id": "blight", "at": "seven-towers", "off": [3, -6], "up": 0.03, "heading": 20, "pitch": -8, "seconds": 4, "keys": ["ArrowUp"] },
+  { "id": "thakandar", "at": "shayol-ghul", "off": [19, 1], "up": 1.2, "heading": 272, "pitch": -8, "seconds": 4, "keys": ["ArrowUp"] },
   { "id": "mountains", "at": "dragonmount", "off": [18, -16], "up": 1.2, "heading": 330, "pitch": -5, "seconds": 4, "keys": ["ArrowUp"] },
   { "id": "stedding", "at": "stedding-yandar", "off": [0, -4.5], "up": 0.35, "heading": 0, "pitch": -5, "seconds": 4, "keys": ["ArrowUp"] },
   { "id": "under-trees", "at": "stedding-yandar", "off": [0.1, -0.5], "up": 0.012, "heading": 0, "pitch": 2, "seconds": 4, "keys": ["ArrowUp"] },
-  { "id": "high", "at": "tar-valon", "off": [0, -60], "up": 60, "heading": 0, "pitch": -40, "seconds": 2.5, "keys": ["ArrowUp", "KeyF"] }
+  { "id": "high", "at": "tar-valon", "off": [0, -60], "up": 60, "heading": 0, "pitch": -40, "seconds": 2.5, "keys": ["ArrowUp", "KeyF"] },
+  { "id": "river", "at": "aringill", "off": [2.4, -4.5], "up": 0.03, "heading": 5, "pitch": -6, "seconds": 4, "keys": ["ArrowUp"] }
 ]

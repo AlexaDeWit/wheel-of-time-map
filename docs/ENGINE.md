@@ -93,6 +93,7 @@ The flight fails above 150 draw calls or 850,000 triangles in total on `low`. It
 | blight: what grows underfoot within 250 to 550 feet, and nothing anywhere else | 6 | 90,000 |
 | landmarks | 25 | 50,000 |
 | sky | 5 | 5,000 |
+| traffic: up to four draw calls for each kind of vessel in reach, and two more | 25 | 20,000 |
 
 ## Skipping what is off screen
 
@@ -216,6 +217,19 @@ Write `build` as a generator (`*build`) and `yield` in its loops, every half mil
 - The colours are `crops` in the style pack. Woven draws fields from near by, parcels of eight or so from a mile or two up, and above that a quilt whose pieces join into ever larger ones.
 - `keepClear` keeps fields off ground that a place drawn by hand has other plans for.
 
+## Traffic
+
+`src/layers/traffic/` moves boats along the trading rivers and ships along the sea lanes, at their true size and speed. `world/trade.json` says who sails where, with sources. The numbers and every single vessel are ours.
+
+- **Nobody remembers anything.** Where a vessel is follows from the clock alone (`trips.ts`, `fishing.ts`), so each makes a real voyage, everybody who opens the map sees it at about the same place, and what is out of reach costs nothing but a glance at a table. Keep it that way: no state, no random numbers.
+- `track.ts` is the water that a vessel follows, over as many rivers as it takes. Ships keep to the right, and each kind has a lane of its own, so on a river and at anchor none runs into another. A test enforces it. Ferries cut across, and lanes at sea may cross. Routes that share water need different `slot`s.
+- Shapes come from the ships in `src/kits/ships`, made once in a worker, in a rich and a plain form. To add a kind, give it a line in each table of `kinds.ts` and a look in `hulls.ts`.
+- Rivers are drawn a little above the ground and nearer the eye (`water/ribbons.ts`). What floats on them must be so too, by slightly more: see `PULL` and `LIFT`.
+- Berths off a port are shared out among all fleets that go there (`taken`). At anchor the sails are hauled up to their yards, in the shader.
+- To look for collisions and plain bridges in the way after a change of routes or rivers: `BAKE=public/world npx vitest run src/layers/traffic`.
+- A vessel shows from 2 pixels on, grows to its full size by 4, and never beyond it. At night its lantern shows for six miles as a point of light.
+- Another sort of traffic is another `Mover`.
+
 ## Journeys
 
 `src/layers/journeys/` shows one character's road through one book and flies along it. Nothing shows, and no book's journeys are fetched, until someone asks.
@@ -236,6 +250,9 @@ The books give its look in EotW 48 and 49, TGS 22, the epilogue of ToM and AMoL 
 - The style draws the sick ground: in Woven `fester()` in `shade.ts`. It gives the air its reek by `uFoul`, a style uniform that the layer sets to how much of the country round the camera is Blight. A style without that uniform has clear air.
 - `src/layers/blight/` grows what stands underfoot, and sends swarms of green lights over the trees at night (AMoL 34). Its dyes are `blight` in every style. That they lean towards the viewer, throb and creep is ours, and so is the pulsing glow of the ground's veins.
 - `src/trees/` and the vegetation layer have its two kinds of tree.
+- `storm.ts` in the same layer hangs the storm over Shayol Ghul. It sets `uStorm` and `uFlash`, two more style uniforms, and draws lightning that strikes upward (LoC prologue, AMoL 37). One strike comes every few seconds and dies away softly. Keep it so: fast flashes can harm people. How far the gloom reaches is ours.
+- `lurker.ts` there is what rolls over in the Thousand Lakes after dusk (EotW 48). It picks a spot near the viewer only while it is under water, so it always rises and sinks. Its size and how often it shows itself are ours.
+- `src/landmarks/shayol-ghul/` is the mountain with Thakan'dar, its valley, to the east. Every height and width is ours.
 
 ## Kits of building parts
 

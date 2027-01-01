@@ -92,7 +92,10 @@ export class Ribbons {
     // The drawn ground strays from the true height by a little on screen, so stand clear of it by as much:
     // up, for ground seen edge-on, and towards the eye, for ground seen face-on.
     const tilt = dot(side.xy, form.xy).mul(uExaggeration).mul(min(wide, halfWidth.mul(1.5))).mul(edge);
-    const scene = p.add(out.mul(wide).mul(edge)).add(vec3(0, tilt.add(w.mul(0.003)), 0));
+    // By its own distance, not the middle's: a mile out from the middle of a river that would drown the boats at the bank.
+    // Behind the eye that is below 0, so that the surface stays flat on the way there.
+    const own = mid.w.add(a.w.mul(wide).mul(edge));
+    const scene = p.add(out.mul(wide).mul(edge)).add(vec3(0, tilt.add(own.mul(0.003)), 0));
     const vStrength = varying(mix(form.z, 1, clamp(halfWidth.mul(px).div(thread), 0, 1)));
     const vScene = varying(scene), vAlong = varying(at.w), vLeft = varying(side.w), vReach = varying(abs(form.w)), vLaid = varying(select(form.w.lessThan(0), 1, 0) as F), vNormal = varying(vec3(form.x.negate().mul(uExaggeration), 1, form.y.negate().mul(uExaggeration)));
     const vEdge = varying(vec4(edge.mul(halfPx.add(1)), halfPx, edge.mul(wide), halfPx.div(px)));
