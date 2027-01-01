@@ -1,5 +1,5 @@
 // The world on a sphere. Everything else works in flat book miles, and this file puts the result on the globe at the
-// very end: eyed() in shaders, Space.bend() on the page. The map from flat to globe is a cubic B-spline over the
+// very end: eyed() in shaders, bent() on the page. The map from flat to globe is a cubic B-spline over the
 // directions in world/skeleton/globe.json, which tools/globe/layout.py makes. It has no seam, edge or kink.
 //
 // Frame: seen from the camera's own place on the sphere, x is the map's east there, y up and z the map's south, as in

@@ -1,12 +1,12 @@
 // Pictures of the globe from a few heights and places, to look at. Serves dist/, with public/world in it.
-//   node tools/globe/look.mjs OUT [name ...] [--flat] [--size 390x700] [--tier low]
+//   node tools/globe/look.mjs OUT [name ...] [--flat] [--size 390x700] [--tier low] [--sharp 2]
 import { createServer } from 'node:http';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { extname, join, normalize } from 'node:path';
 import { parseArgs } from 'node:util';
 import { launch, picture } from '../browser.mjs';
 
-const { values: o, positionals: [out, ...names] } = parseArgs({ allowPositionals: true, options: { flat: { type: 'boolean' }, size: { type: 'string', default: '390x700' }, tier: { type: 'string', default: 'mid' } } });
+const { values: o, positionals: [out, ...names] } = parseArgs({ allowPositionals: true, options: { flat: { type: 'boolean' }, size: { type: 'string', default: '390x700' }, tier: { type: 'string', default: 'mid' }, sharp: { type: 'string', default: '1' } } });
 /** Where, miles above the ground, heading, tilt. */
 const VIEWS = {
   orbit: [[-300, -900], 11500, 0, -89], aryth: [[-5500, -1200], 11500, 0, -89], seanchan: [[-14000, -2200], 11500, 0, -89], pole: [[0, 2150], 1500, 0, -45], south: [[0, -8300], 3000, 180, -60],
@@ -21,7 +21,7 @@ await new Promise((r) => server.listen(0, '127.0.0.1', r));
 mkdirSync(out, { recursive: true });
 const browser = await launch();
 try {
-  const [width, height] = o.size.split('x').map(Number), page = await (await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1 })).newPage();
+  const [width, height] = o.size.split('x').map(Number), page = await (await browser.newContext({ viewport: { width, height }, deviceScaleFactor: Number(o.sharp) })).newPage();
   page.on('pageerror', (e) => console.log('page error:', e.message));
   page.on('console', (m) => { if (['error', 'warning'].includes(m.type())) console.log(m.type(), m.text().slice(0, 600)); });
   await page.addInitScript(() => { // as in tools/flight/run.mjs: never ask for a frame before the last is drawn

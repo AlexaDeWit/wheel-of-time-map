@@ -6,6 +6,7 @@ Where everything sits, and the level 0 shape of the land. Rebuild it in this ord
 python3 tools/merge/merge.py        # research/*.json -> merged.json, merge-report.md
 python3 tools/solve/solve.py        # -> places.solved.json, solve-report.md (about a minute)
 python3 tools/solve/skeleton.py     # -> geometry, places, lines, regions, meta
+python3 tools/globe/layout.py       # -> globe.json, globe-report.md: the same world on a sphere
 ```
 
 To move only some places after new research, keep the rest where they are:
