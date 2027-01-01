@@ -32,7 +32,7 @@ const farm: Building = {
     run(b, 'hedge', [-146, 104], [-40, 104]); run(b, 'hedge', [-20, 104], [146, 104]); b.put('strip', LANE, 0, 0, 130, { size: [296, 0.1, 26], seen: 0 }).put('strip', YARD, -30, 0, 96, { size: [12, 0.14, 44], seen: 0 });
     run(b, 'hedge', [-146, 104], [-146, -146]); run(b, 'fence', [-146, -40], [146, -40]); run(b, 'fence', [146, 104], [146, -146]); run(b, 'fence', [-146, -146], [146, -146]);
     for (const [x, z, k, tarp] of [[-96, -88, 1, 1], [-64, -104, 0.86, 0], [-112, -116, 0.94, 0], [60, -96, 1.05, 1]] as const) { b.put('haystack', THATCH, x, 0, z, { size: [16 * k, 14 * k, 16 * k], turn: x, seen: 0, shade: 1.15 }); if (tarp) b.put('tarp', 'sail', x, 6.4 * k, z, { size: [16.4 * k, 8 * k, 16.4 * k], turn: x, seen: 0, shade: 0.9 }); }
-    for (let i = 0; i < 9; i++) { const x = 92 + (i % 3) * 20 - 6, z = 30 + Math.floor(i / 3) * 24, t = b.between(13, 17); b.put('trunk', 'trunk', x, 0, z, { size: [1.1, t * 0.5, 1.1], seen: 4 }).put('crown', 'leaf', x, t * 0.28, z, { size: [t, t * 0.8, t], turn: b.rng() * 6, seen: 0 }); }
+    for (let i = 0; i < 9; i++) { const x = 92 + (i % 3) * 20 - 6, z = 30 + Math.floor(i / 3) * 24, t = b.between(13, 17); b.tree(x, z, t, { kind: 'fruit' }); }
     for (let i = 0; i < 6; i++) b.put('mound', 'leaf', -96 + (i % 2) * 11, 0, 52 + Math.floor(i / 2) * 12, { size: [9, 1.6, 7], seen: 3, shade: b.between(0.9, 1.3) });
     run(b, 'fence', [-108, 84], [-62, 84]); run(b, 'fence', [-108, 44], [-62, 44]); run(b, 'fence', [-108, 84], [-108, 44]);
   },

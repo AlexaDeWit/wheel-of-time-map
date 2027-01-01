@@ -1,5 +1,6 @@
 // Pictures of the globe from a few heights and places, to look at. Serves dist/, with public/world in it.
-//   node tools/globe/look.mjs OUT [name or label=x,z,miles up,heading,tilt ...] [--size 390x700] [--tier low] [--sharp 2] [--hour 1] [--moon 7]
+//   node tools/globe/look.mjs OUT [name or label=x,z,miles up,heading,tilt ...] [--size 390x700] [--tier low] [--sharp 2] [--wait 45] [--hour 1] [--moon 7]
+// --wait is the most seconds a view gets to load. The first needs about 45 in software, and is then often still bare.
 // `open` is the view the map opens with. --hour stops the sky at that hour over the Westlands, --moon is the days since new moon.
 import { createServer } from 'node:http';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -7,7 +8,7 @@ import { extname, join, normalize } from 'node:path';
 import { parseArgs } from 'node:util';
 import { launch, picture } from '../browser.mjs';
 
-const { values: o, positionals: [out, ...names] } = parseArgs({ allowPositionals: true, options: { size: { type: 'string', default: '390x700' }, tier: { type: 'string', default: 'mid' }, sharp: { type: 'string', default: '1' }, hour: { type: 'string', default: '12' }, moon: { type: 'string', default: '14' } } });
+const { values: o, positionals: [out, ...names] } = parseArgs({ allowPositionals: true, options: { size: { type: 'string', default: '390x700' }, tier: { type: 'string', default: 'mid' }, sharp: { type: 'string', default: '1' }, wait: { type: 'string', default: '45' }, hour: { type: 'string', default: '12' }, moon: { type: 'string', default: '14' } } });
 /** Where, miles above the ground, heading, tilt. */
 const VIEWS = {
   open: null,
@@ -40,8 +41,9 @@ try {
   for (const given of names.length ? names : Object.keys(VIEWS)) {
     const [name, numbers] = given.split('='), [x, z, ...rest] = (numbers ?? '').split(',').map(Number);
     await page.evaluate((v) => v && window.__map.flight.place(...v), numbers ? [[x, z], ...rest] : VIEWS[name]);
-    const calm = await page.evaluate(async () => {
-      const { stats } = window.__map, until = performance.now() + 45_000;
+    const calm = await page.evaluate(async (wait) => {
+      const { stats, ctx: { renderer } } = window.__map, from = performance.now(), until = from + wait * 1000, sharp = renderer.getPixelRatio();
+      renderer.setPixelRatio(0.1); // small pictures while things load: drawing in software is slow
       let quiet = 0;
       for (let last = stats.frames; quiet < 12 && performance.now() < until;) {
         await new Promise((r) => setTimeout(r, 150));
@@ -49,8 +51,10 @@ try {
         last = stats.frames;
         quiet = stats.waiting || stats.missing ? 0 : quiet + 1;
       }
-      return { quiet, calls: stats.drawCalls, triangles: stats.triangles, missing: stats.missing, waiting: stats.waiting };
-    });
+      renderer.setPixelRatio(sharp);
+      for (const end = stats.frames + 2; stats.frames < end;) await new Promise((r) => setTimeout(r, 50));
+      return { quiet, seconds: Math.round((performance.now() - from) / 1000), calls: stats.drawCalls, triangles: stats.triangles, missing: stats.missing, waiting: stats.waiting };
+    }, Number(o.wait));
     writeFileSync(`${out}/${name}.png`, await picture(page));
     console.log(name, JSON.stringify(calm));
   }

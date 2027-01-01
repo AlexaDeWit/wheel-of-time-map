@@ -61,7 +61,7 @@ export function* closeUp(town: Town, homes: Home[], floored: Floored, { x0, z0, 
     const c = Math.cos(h.turn), s = Math.sin(h.turn), { deep, count, rise, seed } = h, yard = h.d - deep, plot = h.w / count, tall = h.h / h.storeys;
     const at = (u: number, v: number): [number, number] => [h.x + u * c - v * s, h.z + u * s + v * c], stony = h.body === 'wood' ? 'wood' : 'stone';
     for (let i = 0; i < count; i++) {
-      const u = (i + 0.5) * plot - h.w / 2, storeys = Math.max(1, Math.min(4, h.storeys - (count > 1 && rng() < 0.35 ? 1 : 0))), high = tall * storeys * between(0.94, 1.05), shade = h.shade * between(0.88, 1.1);
+      const u = (i + 0.5) * plot - h.w / 2, [least, most] = h.dress ? houseOf(h.dress, h.house!).storeys : [1, 4], storeys = Math.max(least, Math.min(most, h.storeys - (count > 1 && rng() < 0.35 ? 1 : 0))), high = tall * storeys * between(0.94, 1.05), shade = h.shade * between(0.88, 1.1);
       const v = (h.d - deep) / 2, [x, z] = at(u, v);
       const wall = { seed, far: { h: h.h, up: 0, mat: h.body, shade: h.shade } };
       if (h.dress) {

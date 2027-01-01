@@ -1,7 +1,7 @@
 // Ways to put Mayene's parts together, and the facts that its buildings share.
 import type { Mat } from '../../layers/settlements/kits';
 import type { Plot, Raise, Say } from '../format';
-import { BLUE, BLUE_CLOTH, DARK, FIG, GLASS, GLOW, GOLD, GOLD_CLOTH, GREEN, OLIVE, PAINTS, PINK, PLASTER, SAND, STONE, TEAL, WHITE_PAINT, WOOD, tone } from './stuffs';
+import { BLUE, BLUE_CLOTH, DARK, GLASS, GLOW, GOLD, GOLD_CLOTH, GREEN, PAINTS, PINK, PLASTER, SAND, STONE, TEAL, WHITE_PAINT, WOOD, tone } from './stuffs';
 
 export const SIDES = ['front', 'back', 'left', 'right'] as const;
 export type Side = (typeof SIDES)[number];
@@ -34,8 +34,7 @@ export function colours(b: Raise, x: number, y: number, z: number, { k = 1, pole
   if (home) at.put('flag-fringe', GOLD_CLOTH, 0.4, up, 0, { ...s(19, 12, 1.3), seen: 3 });
 }
 export function tree(b: Raise, x: number, z: number, high: number, kind: 'fig' | 'olive' = 'fig') {
-  const w = high * (kind === 'fig' ? 1.15 : 0.9);
-  b.put('trunk', 'trunk', x, 0, z, { size: [high * 0.1, high * 0.5, high * 0.1], seen: 4 }).put('leafy-crown', kind === 'fig' ? FIG : OLIVE, x, high * 0.28, z, { size: [w, high * 0.74, w], seen: 0, turn: x * 1.7 + z, shade: kind === 'fig' ? 1.25 : 1.3 });
+  b.tree(x, z, high, { kind: kind === 'fig' ? 'fruit' : 'olive' });
 }
 
 export interface Kind { gallery?: boolean; watch?: boolean; shop?: boolean; quay?: boolean }

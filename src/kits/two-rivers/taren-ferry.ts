@@ -43,7 +43,7 @@ export const landing: Building = {
     for (const [k, l] of [['front', S.w], ['back', S.w], ['left', S.deep], ['right', S.deep]] as const) w[k].bays('boards', 'wood', l, 1, { size: [undefined, 8], seen: 0 }).length && w[k].bays('footing', REDSTONE, l, 0, {});
     w.front.put('barn-door', 'wood', 0, 0, 0.25, { size: [8, 7.6, undefined], shade: 1.1 }).put('barrel', 'wood', 9, 0, 2).put('barrel', 'wood', 11.4, 0, 2.4, { shade: 1.1 });
     for (const [x, z, t] of [[-26, -66, 0.3], [-34, -74, 1.1], [24, -60, -0.2]]) b.put('bench', 'wood', x, 6, z, { turn: t });
-    for (const [x, z, k] of [[-58, -92, 30], [-44, -108, 24], [64, -106, 27]]) b.put('trunk', 'trunk', x, 6, z, { size: [1.8, k * 0.5, 1.8], seen: 4 }).put('crown', 'leaf', x, 6 + k * 0.26, z, { size: [k * 0.72, k * 0.8, k * 0.72], seen: 0 });
+    for (const [x, z, k] of [[-58, -92, 30], [-44, -108, 24], [64, -106, 27]]) b.tree(x, z, k, { y: 6 });
   },
 };
 

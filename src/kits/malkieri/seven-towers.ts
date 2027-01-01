@@ -47,7 +47,7 @@ export const tower: Building = {
     // The garden.
     for (const s of [-1, 1]) {
       t.put('strip', PAVING, s * 76, 0.1, 62, { size: [126, 0.1, 9], seen: 0 }); for (const z of [84, 112]) streetLamp(t, s * 17, z);
-      for (const [x, z, h] of [[52, 106, 30], [88, 88, 36], [120, 110, 28], [140, 70, 34], [118, 22, 38], [146, -20, 30], [122, -66, 36], [84, -102, 32], [32, -112, 28]] as const) t.put('trunk', 'trunk', s * x, 0, z - 4, { size: [2, h * 0.5, 2], seen: 4 }).put('crown', 'leaf', s * x, h * 0.28, z - 4, { size: [h * 0.7, h * 0.72, h * 0.7], seen: 0, shade: 0.9 + 0.2 * b.rng() });
+      for (const [x, z, h] of [[52, 106, 30], [88, 88, 36], [120, 110, 28], [140, 70, 34], [118, 22, 38], [146, -20, 30], [122, -66, 36], [84, -102, 32], [32, -112, 28]] as const) t.tree(s * x, z - 4, h, { kind: x % 4 ? 'leatherleaf' : 'fir' });
       for (const x of [40, 62, 84, 106]) { t.put('box', STONE, s * x, 0, 74, { size: [15, 1.3, 7], seen: 3, shade: TRIM }).put('box', 'leaf', s * x, 1.2, 74, { size: [13.6, 1.5, 5.6], seen: 3, shade: 1.1 }); }
       t.put('bench', 'wood', s * 73, 0, 69);
     }

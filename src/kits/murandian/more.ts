@@ -74,7 +74,7 @@ const mayor: Building = {
     // The garden before it, and the yard behind.
     yardWall(b, [-60, 40], [-14, 40], 4.3 + 2.4); yardWall(b, [-2, 40], [60, 40], 6.7); yardWall(b, [-60, 40], [-60, -58], 6.7); yardWall(b, [60, 40], [60, -58], 6.7); yardWall(b, [-60, -58], [60, -58], 6.7);
     for (const x of [-13.4, -2.6]) b.put('block', STONE, x, 0, 40, { size: [2.4, 8.4, 2.4], seen: 0, shade: DEEP * 1.2 });
-    b.put('strip', GROUND, -8, 0, 36, { size: [5, 0.14, 9], seen: 0 }); for (const [x, t] of [[-44, 15], [44, 13], [-50, 12]]) b.put('trunk', 'trunk', x, 0, 32 - t * 0.2, { size: [1.1, t * 0.5, 1.1], seen: 4 }).put('crown', 'leaf', x, t * 0.28, 32 - t * 0.2, { size: [t * 0.9, t * 0.8, t * 0.9], seen: 0 });
+    b.put('strip', GROUND, -8, 0, 36, { size: [5, 0.14, 9], seen: 0 }); for (const [x, t] of [[-44, 15], [44, 13], [-50, 12]]) b.tree(x, 32 - t * 0.2, t, { kind: 'fruit' });
     stable(b.from(-14, 0, -44), { w: 60, deep: 20, rise: 15.4, roof: TAN, body: STONE, gray: DEEP, steep: true }, [0]);
     b.put('well', STONE, 30, 0, -18, { shade: DEEP * 1.3 }).put('trough', STONE, -14, 0, -26, { shade: DEEP * 1.3 }).put('table', 'wood', 34, 0, -42); for (let i = 0; i < 5; i++) b.from(20 + i * 8, 0, -32).put('fence', 'wood', 0, 0, 0);
     for (const x of [20, 22.6, 24.4]) b.put('barrel', 'wood', x, 0, -50);

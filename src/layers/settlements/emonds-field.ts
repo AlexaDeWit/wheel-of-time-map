@@ -134,9 +134,7 @@ export function* emondsField(b: Builder, kit: Kit): Generator<void, P2> {
   wall(b, ix + 24, iz - 48, sx + 14, iz - 48, 'stone'); b.add('block', 'wood', use, ix + 52, iz + 28, 0.3, 11, 4, 6); // a cart
   ground.take(sx, sz, 40, 104, 0); ground.take(ix + 50, iz + 6, 60, 104, 0);
   const fx = ix + 4, fz = iz + 158;
-  for (const [u, v, w, d] of [[-74, 0, 7, 150], [74, 14, 7, 118], [-30, -74, 88, 7], [48, -74, 40, 7], [0, 74, 150, 7], [-20, 6, 5, 60]]) b.add('block', 'stone', Use.Mark, fx + u, fz + v, 0, w, b.between(2.5, 5), d, 0, 0.72);
-  // A bole thirty paces around is about 27 feet through.
-  b.add('tree-oak', 'tree', Use.Mark, fx, fz, 0.4, 178, 108, 178);
+  b.build(standing('winespring-foundation'), fx, fz, 0);
   ground.take(fx, fz, 176, 176, 0);
 
   // Willows from the Green to the mill and beyond: hanging ones, and lopped ones where cattle graze.

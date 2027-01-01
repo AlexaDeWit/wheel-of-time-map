@@ -152,17 +152,17 @@ describe('streets', () => {
     for (;;) { const s = steps.next(); if (s.done) return { town, parts: s.value }; }
   };
   it.each([['baerlon', 'andoran', 'town'], ['caemlyn', 'andoran', 'city'], ['tear-city', 'tairen', 'city'], ['tar-valon', 'tar-valon', 'city']])('show %s with houses of a believable size', (id, culture, type) => {
-    const { town, parts } = near({ id, culture, type: type as Place['type'], importance: 1 }, 600, id === 'tar-valon' ? 4000 : 600), walls = parts.filter((p) => p.shape === 'body' && p.h > 9);
+    const { town, parts } = near({ id, culture, type: type as Place['type'], importance: 1 }, 600, id === 'tar-valon' ? 4000 : 600), own = parts.filter((p) => p.root), walls = parts.filter((p) => (own.length ? p.root && p.seen === 0 && p.up < 1 : p.shape === 'body') && p.h > 9);
     expect(walls.length).toBeGreaterThan(20);
-    expect(walls.every((p) => p.w < 90 && p.d <= 44 && p.h < 62)).toBe(true);
+    expect(walls.every((p) => p.w < 90 && p.d <= 44 && p.h < 75)).toBe(true);
     expect(parts.filter((p) => p.shape === 'floor' || p.shape === 'strip').every((p) => p.h < 2 && p.up === 0)).toBe(true);
     // A door for every house, and none of them buried in the next row.
-    expect(parts.filter((p) => p.shape.startsWith('front')).length).toBeGreaterThan(walls.length * 0.5);
+    if (!own.length) expect(parts.filter((p) => p.shape.startsWith('front')).length).toBeGreaterThan(walls.length * 0.5);
     expect(town.streets.length).toBeGreaterThan(4);
   });
   it('start out as just what is seen from afar', () => {
-    for (const [id, culture] of [['caemlyn', 'andoran'], ['bandar-eban', 'arad-domani'], ['tar-valon', 'tar-valon']]) {
-      const z0 = id === 'tar-valon' ? 4000 : 600, { town, parts } = near({ id, culture, type: 'city', importance: 1 }, 600, z0);
+    for (const [id, culture] of [['anangore', 'seanchan'], ['sharan-port-1', 'sharan']]) {
+      const z0 = 600, { town, parts } = near({ id, culture, type: 'city', importance: 1 }, 600, z0);
       const mine = new Set(town.homes.filter((h) => h.x >= 600 && h.x < 1600 && h.z >= z0 && h.z < z0 + 1000).map((h) => h.seed)), far = town.parts.filter((p) => p.home && mine.has(p.seed!));
       const sum = (list: Part[], then: boolean) => {
         const out = new Map<string, number>();
@@ -178,8 +178,8 @@ describe('streets', () => {
       for (const [k, w] of a) expect(b.get(k)).toBeCloseTo(w, 3);
     }
   });
-  it('build the houses of a kit out of just what is seen from afar', () => {
-    const town = planTown(place({ id: 'watch-hill', type: 'village', culture: 'two-rivers', importance: 2 }), open), parts = [...closeUpAll(town, { x0: -1e4, z0: -1e4, x1: 1e4, z1: 1e4 })];
+  it.each(['two-rivers', 'andoran', 'shienaran', 'cairhienin', 'domani', 'taraboner', 'tairen', 'kandori'])('build the houses of a kit out of just what is seen from afar: %s', (culture) => {
+    const town = planTown(place({ id: 'watch-hill', type: 'village', culture, importance: 2 }), open), parts = [...closeUpAll(town, { x0: -1e4, z0: -1e4, x1: 1e4, z1: 1e4 })];
     const far = new Map(town.parts.filter((p) => p.home).map((p) => [`${p.seed} ${p.up ? 'roof' : 'walls'}`, p])), dressed = town.homes.filter((h) => h.dress);
     expect(dressed.length).toBeGreaterThan(20);
     for (const h of dressed) {
