@@ -1,6 +1,6 @@
 # Notice
 
-This is an unofficial fan project. It is not connected with, sponsored by or endorsed by the owners of *The Wheel of Time*.
+This is an unofficial fan project. It is not connected with, sponsored by or endorsed by the owners of *The Wheel of Time*. It is non-commercial: nothing here is sold, and the project earns no money.
 
 The [BSD 3-Clause License](LICENSE) covers only what this project made: its code, its own writing and its own models and map data, as far as we hold rights in them.
 
