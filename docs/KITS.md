@@ -15,6 +15,7 @@ The worked example is `src/kits/two-rivers/`. Read it beside this page. `src/kit
 | `src/kits/<culture>/houses.ts` | Ordinary houses, each with how common it is |
 | `src/kits/<culture>/<building>.ts` | One named building. Its `id` is that of its record in `research/structures/`, the catalogue of named buildings, which has a pull request of its own |
 | `src/kits/borderland/` | What Shienar, Arafel, Kandor and Saldaea share: big shingles, low eaves, hoardings, shutters. Not a kit: each of the four spreads `parts.ts` into its own parts and calls `build.ts` |
+| `src/kits/ships/` | Hulls (`hulls.ts`), whole moored ships (`moor.ts`: a Sea Folk raker, a Seanchan greatship, a fishing smack) and piers (`harbour.ts`). Not a kit: a kit with a harbour spreads their parts into its own |
 | `src/kits/common.ts` | Parts that could stand anywhere: benches, barrels, fences, a sign. Shared, so add to it in a small pull request of its own |
 | `src/kits/walls.ts` | The part of `common` that is for walls, towers and gates. See below |
 | `src/kits/format.ts`, `model.ts` | The types, `Raise` (places parts) and `Model` (builds a shape). Owned by the kit thread: ask before changing them |
@@ -122,6 +123,8 @@ In a row, leave out windows on the sides that touch a neighbour (`plot.place`). 
 
 `says` lists what is known, as in [PEOPLES.md](PEOPLES.md): each line is **book**, **inferred**, **history** or **guess**. Book and inferred need a chapter. Anything but book needs a `why`, and history names in `read` the real work that you read. Write in your own words. Check the novels and not only a wiki, and never commit text, pictures or traced plans from them. `ground` is the land it covers.
 
+A palace runs out of its allowance of parts on wall facing and ornament. Face it in broad bays (Ghealdan's `hall({ broad: true })` and `longer()`, Arad Doman's `broadly()`), and keep the small bays for houses.
+
 ### People who travel
 
 `travelers/` is no kit: it holds what the Tuatha'an, the Seanchan army and Luca's show share, and their kits spread its parts into their own. `wagon.ts` has the house on wheels in pieces that all go in one place at one size, each in a paint of its own (`houseWagon()` in `build.ts` puts them up), and cages on the same wheels. `tents.ts` has tents from a soldier's to a general's, an open pavilion and a showground's canvas wall. `beasts.ts` has horses, dogs, lions, bears, boar-horses and raken; `camp.ts` has fires, horselines, washing, poles, stores and broad oaks. `stuffs.ts` names the paints. Call `settle(b.parts)` at the end of a recipe that uses `RED`.
@@ -166,7 +169,7 @@ The Ogier (`src/kits/ogier/`) live in mounds, among trees six hundred feet tall.
 
 `ruin(kit, parts, 'empty' | 'fallen' | 'buried')` works on any building. What rots goes, walls of the kit's `lasts` materials break, chimneys stand, and creepers, roots and trees come in. In a kit with `land: 'dry'`, such as the Aiel's, sand drifts against the walls instead, scrub grows in the rooms, the stone is rounded and eaten away near the ground, and gardens die (`crop-`, `fruit-` and `-ears` parts go). To add a land, give it an entry in `GROWTH`. Masonry over 24 feet falls in long slopes and breaches, round towers lose their tops, and arches mostly stand. A free wall, such as one round a yard, breaks along its length. Nothing extra is needed in a recipe, but name things alike so that it knows them: `chimney`, `footing`, `steps` (with or without an ending, like `steps-broad`), `tier`, `stone-wall`, `drum`, `archway` (or a name ending in `-arch`), `buttress`, `waygate`, `terrace`, `flight`, `span`, `quay`, `pedestal`, `basin`, and roofs in pairs (`x` and `x-end`).
 
-Animals leave, and so do fires: call an animal `beast-` something, and the glow of a fire `embers`. What needs nobody, such as a wild tree, is `wild-` something, and a ruin leaves it alone. Turf heaped over a house is `earth-` something: it sinks, and trees grow on it.
+Animals leave, and so do fires: call an animal `beast-` something, and the glow of a fire `embers`. What needs nobody, such as a wild tree, is `wild-` something, and a ruin leaves it alone. The sea in a harbour is `wild-water` for the same reason. Turf heaped over a house is `earth-` something: it sinks, and trees grow on it.
 
 Dressed stone and plaster leave pieces that people know. Give a kit a second form named `x-broken`, and a ruin puts it where `x` was, as long as `x` is of a material that lasts: a dome lies on the ground as a broken shell, a colonnade stands as stumps, and a window stays only where its wall still stands. Model it at the scale of the whole one.
 
