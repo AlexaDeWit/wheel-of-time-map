@@ -216,7 +216,7 @@ npx vite build && node tools/gallery/look.mjs out/look <kit>/<building> --yaw=30
 
 ## On the map
 
-**Houses.** Add the people to `KIT` in `settlements/dress.ts`. Their towns then choose a recipe for each stretch of houses when they are laid out (`choose()`), so from afar a stretch already has the recipe's size, shape, materials and brightness. Near by, `close.ts` raises the recipe on each plot of the stretch. Its `as` parts start out as the far stretch (`far`) and ease into their own shape, and the rest grows in by its own size. Nothing else is needed, but look at the result: a village, a city street and the town from the air.
+**Houses.** Add the people to `KIT` in `settlements/dress.ts`. Give `town` if its lesser towns shouldn't look like the `outer` quarter of its great city. A place that the books describe otherwise goes in `PLACE`, with the recipes that come nearest, or null while none do. Their towns then choose a recipe for each stretch of houses when they are laid out (`choose()`), so from afar a stretch already has the recipe's size, shape, materials and brightness. Near by, `close.ts` raises the recipe on each plot of the stretch. Its `as` parts start out as the far stretch (`far`) and ease into their own shape, and the rest grows in by its own size. Nothing else is needed, but look at the result: a village, a city street and the town from the air.
 
 **A named building.** `b.build(standing('winespring-inn'), x, z, turn)` stands it in a plan drawn by hand, as in `emonds-field.ts`. Parts with `seen: 0` are its outline and are seen from any distance in their plain form, so keep them few. `standing()` leaves out the flat yards, which would part from a slope: the plan lays its own.
 
