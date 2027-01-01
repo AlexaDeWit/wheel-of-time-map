@@ -2,6 +2,7 @@
 // that nothing floats on a slope. Kits turn them into houses by stretching and stacking them.
 import { BufferAttribute, BufferGeometry } from 'three/webgpu';
 import { isBrought } from './brought';
+import type { TreeShape } from './trees';
 
 const FOOT = -0.6;
 type V = [number, number, number];
@@ -181,7 +182,8 @@ const build = {
 };
 type Own = keyof typeof build;
 /** One of these, or one that somebody else brings, named "kit:part". */
-export type Shape = Own | `${string}:${string}`;
+/** A part's shape: one of these, one from a kit, or a whole tree (trees.ts). */
+export type Shape = Own | `${string}:${string}` | TreeShape;
 /** A shape from a kit (src/kits/shapes.ts). `plain` stands in for it once the two differ by less than a pixel, or null if
  *  nothing need stand there then. `apart` is how far they differ along each side, as a share of its size. */
 export interface Brought { fine: BufferGeometry; plain: BufferGeometry | null; apart: [number, number, number] }

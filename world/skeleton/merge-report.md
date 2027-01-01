@@ -1,6 +1,6 @@
 # Merge report
 
-457 features and 119 distances from build-order, countryside, distances, far-lands, heartlands-north, heartlands-south, locations, ruins, stedding.
+463 features and 119 distances from build-order, countryside, distances, far-lands, heartlands-north, heartlands-south, locations, ruins, stedding.
 
 ## Records that break the format
 
@@ -8,6 +8,7 @@ None.
 
 ## Ids nobody defined
 
+- `border-andor` used by kings-crossing
 - `bryne-camp-murandy` used by a distance
 - `last-battle-hills` used by a distance
 - `lugard-road` used by danabar. Perhaps great-north-road, lugard-caemlyn-road
@@ -19,6 +20,7 @@ None.
 - great-north-road, lugard-caemlyn-road
 - illian, illian-city
 - tear, tear-city
+- worlds-end, worlds-end-cliff-top
 
 ## Values that differ between files
 
