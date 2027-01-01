@@ -4,6 +4,7 @@
 // --published serves with no other host allowed (see PAGE_RULES) and also checks what the first view loads. The release uses it on the exact files it is about to publish.
 import { createServer } from 'node:http';
 import { mkdirSync, readFileSync } from 'node:fs';
+import { availableParallelism } from 'node:os';
 import { extname, join, normalize } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { parseArgs } from 'node:util';
@@ -64,7 +65,7 @@ async function fly({ name, tier, budget, ...screen }) {
   /** page.evaluate has no time limit of its own, and a stopped flight layer never arrives. */
   const evaluate = (fn, arg) => {
     let timer;
-    const late = new Promise((_, no) => { timer = setTimeout(() => no(new Error('The page did not answer within 90 s')), 90_000); });
+    const late = new Promise((_, no) => { timer = setTimeout(() => no(new Error('The page did not answer within 4 minutes')), 240_000); });
     return Promise.race([page.evaluate(fn, arg), late]).finally(() => clearTimeout(timer));
   };
   const url = new URL(base);
@@ -146,7 +147,9 @@ async function fly({ name, tier, budget, ...screen }) {
   local?.close();
   return problems.length;
 }
-// Both screens at once.
-const failures = (await Promise.all(SCREENS.map(fly))).reduce((a, b) => a + b);
+// Both screens at once where there are cores for it. A small runner draws in software and needs them all for one.
+let failures = 0;
+if (availableParallelism() >= 4) failures = (await Promise.all(SCREENS.map(fly))).reduce((a, b) => a + b);
+else for (const s of SCREENS) failures += await fly(s);
 console.log(failures ? `Flight failed: ${failures} problem(s).` : 'Flight passed.');
 process.exit(failures ? 1 : 0);
