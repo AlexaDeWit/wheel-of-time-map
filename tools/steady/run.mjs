@@ -1,11 +1,11 @@
 // The steadiness check: turns the camera on the spot over dist/, on a phone-sized screen, and fails if the
 // ground changes. See docs/SMOOTHNESS.md.
 //   npm run steady -- [--world test-world] [--at dragonmount] [--dir dist]
-import { existsSync, mkdirSync } from 'node:fs';
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { decode } from 'fast-png';
-import { chromium } from 'playwright';
+import { launch, picture } from '../browser.mjs';
 import { serve } from '../smoothness/serve.mjs';
 
 const { values: args } = parseArgs({ options: { world: { type: 'string' }, at: { type: 'string' }, dir: { type: 'string', default: 'dist' } } });
@@ -22,12 +22,19 @@ if (!SPOTS.length) throw new Error(`No spot called ${args.at}`);
 const STEP = 5, SECONDS = 6; // degrees between looks, and the time a full turn takes
 
 const server = await serve(args.dir), problems = [];
-const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const browser = await launch();
 const page = await (await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })).newPage();
 page.on('pageerror', (e) => problems.push(`page error: ${e.message}`));
 const url = new URL(server.url);
 url.searchParams.set('tier', 'low');
 if (args.world) url.searchParams.set('world', args.world);
+await page.addInitScript(() => { // a frame at a time, or software falls behind: see tools/flight/run.mjs
+  const raf = requestAnimationFrame.bind(window), ask = GPUAdapter.prototype.requestDevice;
+  let drawn = () => Promise.resolve();
+  GPUAdapter.prototype.requestDevice = async function (...a) { const d = await ask.apply(this, a); drawn = () => d.queue.onSubmittedWorkDone(); return d; };
+  window.requestAnimationFrame = (f) => { drawn().then(() => raf(f)); return 0; };
+  Object.defineProperty(document, 'hidden', { get: () => true });
+});
 await page.goto(url.href);
 await page.waitForFunction(() => window.__map, null, { timeout: 90_000 });
 await page.evaluate(async () => {
@@ -54,7 +61,7 @@ await page.evaluate(async () => {
   window.__frames = async (n) => { for (const last = window.__map.stats.frames + n; window.__map.stats.frames < last;) await new Promise(requestAnimationFrame); };
 });
 mkdirSync('out/steady', { recursive: true });
-const shot = async (path) => decode(await page.screenshot({ path: `out/steady/${path}.png` }));
+const shot = async (path) => { const png = await picture(page); writeFileSync(`out/steady/${path}.png`, png); return decode(png); };
 /** Share of pixels that differ by more than a hair. */
 const apart = (a, b) => {
   let n = 0;

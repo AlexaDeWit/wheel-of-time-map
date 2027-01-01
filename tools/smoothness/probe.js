@@ -5,39 +5,49 @@
   const work = { drawCalls: 0, triangles: 0, bufferKB: 0, textureKB: 0, shaders: 0, buffers: 0, fetches: 0 };
   const probe = { frames: [], on: false, step: null, work };
   window.__probe = probe;
-  const gl = WebGL2RenderingContext.prototype;
-  const wrap = (name, fn) => { const was = gl[name]; gl[name] = function (...a) { return fn.call(this, was, a); }; };
-  const tris = (mode, n) => (mode === 4 ? n / 3 : mode === 5 || mode === 6 ? n - 2 : 0);
-  const count = (mode, n, copies) => { work.drawCalls++; work.triangles += tris(mode, n) * copies; };
-  wrap('drawElements', (_, a) => count(a[0], a[1], 1));
-  wrap('drawArrays', (_, a) => count(a[0], a[2], 1));
-  wrap('drawElementsInstanced', (_, a) => count(a[0], a[1], a[4]));
-  wrap('drawArraysInstanced', (_, a) => count(a[0], a[2], a[3]));
-  const bytes = (v) => (typeof v === 'number' ? v : v?.byteLength ?? 0) / 1024;
-  wrap('bufferData', function (was, a) { work.bufferKB += bytes(a[1]); work.buffers++; return was.apply(this, a); });
-  wrap('bufferSubData', function (was, a) { work.bufferKB += a[4] ? (a[4] * a[2].BYTES_PER_ELEMENT) / 1024 : bytes(a[2]); return was.apply(this, a); });
-  for (const n of ['texImage2D', 'texSubImage2D', 'texImage3D', 'texSubImage3D']) {
-    wrap(n, function (was, a) { const v = a.findLast((x) => x?.byteLength); if (v) work.textureKB += v.byteLength / 1024; return was.apply(this, a); });
+  const wrap = (type, name, fn) => { const was = type.prototype[name]; type.prototype[name] = function (...a) { return fn.call(this, was, a); }; };
+  const lists = new WeakSet(); // pipelines that draw triangles, not strips, lines or points
+  const passes = new WeakMap();
+  const draw = (pass, n, copies) => { work.drawCalls++; if (passes.get(pass)) work.triangles += (n / 3) * copies; };
+  wrap(GPURenderPassEncoder, 'setPipeline', function (was, a) { passes.set(this, lists.has(a[0])); return was.apply(this, a); });
+  wrap(GPURenderPassEncoder, 'draw', function (_, [n, copies = 1]) { draw(this, n, copies); });
+  wrap(GPURenderPassEncoder, 'drawIndexed', function (_, [n, copies = 1]) { draw(this, n, copies); });
+  // What the graphics card decides to draw isn't known here, so only the call is counted.
+  wrap(GPURenderPassEncoder, 'drawIndirect', () => { work.drawCalls++; });
+  wrap(GPURenderPassEncoder, 'drawIndexedIndirect', () => { work.drawCalls++; });
+  for (const name of ['createRenderPipeline', 'createRenderPipelineAsync']) {
+    wrap(GPUDevice, name, function (was, a) {
+      work.shaders++;
+      const made = was.apply(this, a), keep = (p) => { if ((a[0].primitive?.topology ?? 'triangle-list') === 'triangle-list') lists.add(p); return p; };
+      return made instanceof Promise ? made.then(keep) : keep(made);
+    });
   }
-  wrap('linkProgram', function (was, a) { work.shaders++; return was.apply(this, a); });
+  wrap(GPUDevice, 'createBuffer', function (was, a) { work.buffers++; if (a[0].mappedAtCreation) work.bufferKB += a[0].size / 1024; return was.apply(this, a); });
+  wrap(GPUQueue, 'writeBuffer', function (was, a) { // the last two count elements of a typed array, and bytes otherwise
+    const [, , data, from = 0, n] = a, each = data.BYTES_PER_ELEMENT ?? 1;
+    work.bufferKB += (n === undefined ? data.byteLength - from * each : n * each) / 1024;
+    return was.apply(this, a);
+  });
+  wrap(GPUQueue, 'writeTexture', function (was, a) { work.textureKB += a[1].byteLength / 1024; return was.apply(this, a); });
+  wrap(GPUQueue, 'copyExternalImageToTexture', function (was, a) { const s = a[2]; work.textureKB += ((s.width ?? s[0]) * (s.height ?? s[1] ?? 1) * 4) / 1024; return was.apply(this, a); });
 
-  // What the page holds on the graphics card. Textures get their room with texStorage, buffers with bufferData.
-  const SIZE = { 0x8058: 4, 0x8c43: 4, 0x881a: 8, 0x8814: 16, 0x8229: 1, 0x822b: 2, 0x822d: 2, 0x822f: 4, 0x822e: 4, 0x8230: 8, 0x8051: 4, 0x81a5: 2, 0x81a6: 4, 0x8cac: 4, 0x88f0: 4, 0x8c3a: 4 };
-  const bound = new Map(), held = new Map();
-  probe.unknown = new Set();
-  const room = (o, format, texels) => {
-    if (!SIZE[format]) probe.unknown.add(format.toString(16));
-    held.set(o, (SIZE[format] ?? 4) * texels);
+  // What the page holds on the graphics card: what was made and not yet destroyed. The canvas itself isn't counted.
+  const SIZE = { // bytes a texel
+    r8unorm: 1, rg8unorm: 2, rgba8unorm: 4, 'rgba8unorm-srgb': 4, bgra8unorm: 4, 'bgra8unorm-srgb': 4, rgba8snorm: 4, r16float: 2, rg16float: 4, rgba16float: 8, r32float: 4,
+    rg32float: 8, rgba32float: 16, rgb10a2unorm: 4, rg11b10ufloat: 4, depth16unorm: 2, depth24plus: 4, 'depth24plus-stencil8': 4, depth32float: 4,
   };
-  for (const n of ['bindTexture', 'bindBuffer', 'bindRenderbuffer']) wrap(n, function (was, a) { bound.set(a[0], a[1]); return was.apply(this, a); });
-  for (const n of ['deleteTexture', 'deleteBuffer', 'deleteRenderbuffer']) wrap(n, function (was, a) { held.delete(a[0]); return was.apply(this, a); });
-  const mips = (levels) => (levels > 1 ? 4 / 3 : 1);
-  wrap('texStorage2D', function (was, a) { room(bound.get(a[0]), a[2], a[3] * a[4] * mips(a[1]) * (a[0] === 0x8513 ? 6 : 1)); return was.apply(this, a); });
-  wrap('texStorage3D', function (was, a) { room(bound.get(a[0]), a[2], a[3] * a[4] * a[5] * mips(a[1])); return was.apply(this, a); });
-  wrap('renderbufferStorage', function (was, a) { room(bound.get(a[0]), a[1], a[2] * a[3]); return was.apply(this, a); });
-  wrap('renderbufferStorageMultisample', function (was, a) { room(bound.get(a[0]), a[2], a[3] * a[4] * a[1]); return was.apply(this, a); });
-  const sized = gl.bufferData;
-  gl.bufferData = function (...a) { held.set(bound.get(a[0]), bytes(a[1]) * 1024); return sized.apply(this, a); };
+  const held = new Map();
+  probe.unknown = new Set();
+  wrap(GPUDevice, 'createTexture', function (was, a) {
+    const { size, format, mipLevelCount = 1, sampleCount = 1, dimension } = a[0], made = was.apply(this, a);
+    const [w, h = 1, layers = 1] = Symbol.iterator in size ? size : [size.width, size.height, size.depthOrArrayLayers];
+    if (!SIZE[format]) probe.unknown.add(format);
+    held.set(made, (SIZE[format] ?? 4) * w * h * layers * sampleCount * (mipLevelCount > 1 ? (dimension === '3d' ? 8 / 7 : 4 / 3) : 1));
+    return made;
+  });
+  wrap(GPUTexture, 'destroy', function (was, a) { held.delete(this); return was.apply(this, a); });
+  wrap(GPUDevice, 'createBuffer', function (was, a) { const made = was.apply(this, a); held.set(made, a[0].size); return made; });
+  wrap(GPUBuffer, 'destroy', function (was, a) { held.delete(this); return was.apply(this, a); });
   probe.gpuMB = () => [...held.values()].reduce((a, b) => a + b, 0) / 1048576;
 
   const fetched = window.fetch;

@@ -1,5 +1,6 @@
 // Depth and distance to the shore around the camera, sampled from the ground a little each frame.
-import { DataTexture, DataUtils, HalfFloatType, LinearFilter, RGFormat, Vector3 } from 'three';
+import { DataTexture, DataUtils, HalfFloatType, LinearFilter, RGFormat, Vector3 } from 'three/webgpu';
+import { renderGroup, uniform } from 'three/tsl';
 import type { Space, Terrain, XY } from '../../contracts';
 
 /** Signed miles to the shore for a square grid of heights: positive on land. Capped at `cap`. */
@@ -37,7 +38,7 @@ export function shoreDistance(ft: Float32Array, n: number, cell: number, cap: nu
 export class Field {
   readonly texture: DataTexture;
   /** Scene x and z of the centre, and half its side in miles. 0 until it is first filled. */
-  readonly place = { value: new Vector3() };
+  readonly place = uniform(new Vector3()).setGroup(renderGroup);
   private shown: { pos: XY; half: number } | null = null;
   private next: { pos: XY; half: number; row: number } | null = null;
   private readonly ft: Float32Array;

@@ -1,136 +1,103 @@
-import { Color, type DataArrayTexture, type ShaderMaterial } from 'three';
+import { Color, type DataArrayTexture, type Node, type NodeMaterial, type UniformNode, type Vector3 } from 'three/webgpu';
+import {
+  If, abs, attribute, clamp, dot, float, floor, fract, int, ivec2, length, max, mix, mod, positionGeometry, sqrt, step, texture, textureLoad, uniformArray, varying, vec2, vec3, vec4,
+} from 'three/tsl';
 import { TILE_SAMPLES, type StylePack } from '../../contracts';
-import { styledMaterial } from '../../core/shader';
+import { perFace, sceneUniforms, sight, styledMaterial, surface, tilted, toClip, type F, type V2, type V3, type V4 } from '../../core/shader';
 import { TILE_STRIDE } from '../../core/tiles';
 import { SKIRT } from './tree';
 
 export interface TerrainUniforms {
-  tGround: { value: DataArrayTexture }; tCover: { value: DataArrayTexture };
+  /** Height above the tile's base in feet, slope east and south, miles to the shore. */
+  ground: DataArrayTexture;
+  /** Kind of ground, trees, guess, and 1 where all samples round it are of the same kind. */
+  cover: DataArrayTexture;
   /** Camera x, height above ground, z. Distances for level of detail are measured from here. */
-  uEye: { value: { x: number; y: number; z: number } };
+  eye: UniformNode<'vec3', Vector3>;
 }
 
-const SHARED = /* glsl */ `
-  uniform highp sampler2DArray tGround;
-  uniform vec3 uEye;
+const hash = (p: V2): F => {
+  const q0 = fract(p.xyx.mul(0.1031)), q = q0.add(dot(q0, q0.yzx.add(33.33))).toVar();
+  return fract(q.x.add(q.y).mul(q.z));
+};
+/** How much of each of the four samples round a point, from its fractions: west, east, and the same a row south. */
+const corners = (f: V2): V4 => { const g = vec2(1).sub(f); return vec4(g.x.mul(g.y), f.x.mul(g.y), g.x.mul(f.y), f.x.mul(f.y)); };
+/** Bends lines between kinds of ground, so they don't follow the sample grid. */
+function wander(at: V2): V2 {
+  const i = floor(at).toVar(), f0 = at.sub(i), f = f0.mul(f0).mul(f0.mul(-2).add(3)).toVar();
+  const h = vec4(hash(i), hash(i.add(vec2(1, 0))), hash(i.add(vec2(0, 1))), hash(i.add(1))).toVar(), w = corners(f).toVar();
+  return vec2(dot(w, h), dot(w, fract(h.mul(57.31)))).sub(0.5);
+}
+
+/** `grid` is the number of cells along a patch. */
+export function terrainMaterial(style: StylePack, { ground, cover, eye }: TerrainUniforms, grid: number): NodeMaterial {
+  const colours = uniformArray(Object.values(style.biomeColor).map((c) => new Color(c)), 'color');
+  const colourOf = (b: Node<'int'>) => colours.element(b) as unknown as V3;
   /** 0 = this tile's own shape, 1 = its parent's. */
-  float towardParent(vec2 xz, float reach, float fade) {
-    float d = length(vec3(xz.x - uEye.x, uEye.y, xz.y - uEye.z));
-    return max(clamp((d / reach - 0.78) / 0.2, 0.0, 1.0), 1.0 - fade);
-  }
-  vec4 groundAt(vec2 at, float layer) { return textureLod(tGround, vec3((at + 1.5) / ${TILE_STRIDE}.0, layer), 0.0); }
-`;
+  const towardParent = (xz: V2, reach: F, fade: F): F =>
+    max(clamp(length(vec3(xz.x.sub(eye.x), eye.y, xz.y.sub(eye.z))).div(reach).sub(0.78).div(0.2), 0, 1), float(1).sub(fade));
+  const smooth = (from: DataArrayTexture, at: V2, layer: F): V4 => texture(from, at.add(1.5).div(TILE_STRIDE)).depth(int(layer.add(0.5))).level(int(0)) as unknown as V4;
+  const sample = (i: Node<'ivec2'>, layer: F): V4 => textureLoad(cover, i).depth(int(layer.add(0.5))) as unknown as V4;
 
-export function terrainMaterial(style: StylePack, uniforms: TerrainUniforms): ShaderMaterial {
+  const patch = attribute<'vec4'>('aPatch', 'vec4'); // west, north, miles a cell, reach
+  const own = attribute<'vec4'>('aOwn', 'vec4');     // samples to the north-west corner, samples a cell, layer
+  const far = attribute<'vec4'>('aFar', 'vec4');     // the same in the parent
+  const more = attribute<'vec3'>('aMore', 'vec3');   // base height, the parent's, fade
+  const clip = attribute<'vec4'>('aClip', 'vec4');   // west and east limits, where the seam cuts the patch; samples to the tile, for noise
+  // Every other vertex slides onto its neighbour, so the grid turns into one of half the density.
+  const g0 = positionGeometry.xy, cell = patch.z, slide = towardParent(patch.xy.add(g0.mul(cell)), patch.w, more.z);
+  const loose = patch.xy.add(g0.sub(mod(g0, 2).mul(slide)).mul(cell)), past = max(clip.x.sub(loose.x), loose.x.sub(clip.y));
+  const xz = vec2(clamp(loose.x, clip.x, clip.y), loose.y), g = xz.sub(patch.xy).div(cell);
+  const ownAt = own.xy.add(g.mul(own.z)), farAt = far.xy.add(g.mul(far.z)), m = towardParent(xz, patch.w, more.z);
+  const elev = mix(smooth(ground, ownAt, own.w).r.add(more.x), smooth(ground, farAt, far.w).r.add(more.y), m);
+  const drop = max(positionGeometry.z, step(cell.mul(2), past)).mul(cell).mul(float(grid * SKIRT));
+  const scene = vec3(xz.x, elev.div(6000).mul(sceneUniforms.uExaggeration), xz.y);
+  const vScene = varying(scene), vElev = varying(elev), vAt = varying(vec4(ownAt, farAt)), vTile = perFace(vec4(own.w, far.w, patch.w, more.z)), vStart = perFace(clip.zw as V2);
+
   return styledMaterial({
-    style, chunks: ['terrain'],
-    uniforms: { ...uniforms, uBiome: { value: Object.values(style.biomeColor).map((c) => new Color(c)) } },
-    vertex: /* glsl */ `
-      ${SHARED}
-      attribute vec4 aPatch; // west, north, miles a cell, reach
-      attribute vec4 aOwn;   // samples to the north-west corner, samples a cell, layer
-      attribute vec4 aFar;   // the same in the parent
-      attribute vec3 aMore;  // base height, the parent's, fade
-      attribute vec4 aClip;  // west and east limits, where the seam cuts the patch; samples to the tile, for noise
-      varying vec3 vScene; varying float vElev;
-      varying vec4 vAt;
-      flat varying vec4 vTile; // layer, parent's layer, reach, fade
-      flat varying vec2 vStart;
-      void main() {
-        // Every other vertex slides onto its neighbour, so the grid turns into one of half the density.
-        vec2 g = position.xy, nw = aPatch.xy;
-        float slide = towardParent(nw + g * aPatch.z, aPatch.w, 1.0);
-        g -= mod(g, 2.0) * slide;
-        vec2 xz = nw + g * aPatch.z;
-        float past = max(aClip.x - xz.x, xz.x - aClip.y);
-        xz.x = clamp(xz.x, aClip.x, aClip.y);
-        g.x = (xz.x - nw.x) / aPatch.z;
-        vec2 own = aOwn.xy + g * aOwn.z, far = aFar.xy + g * aFar.z;
-        float m = towardParent(xz, aPatch.w, aMore.z);
-        vElev = 0.0;
-        if (m < 1.0) vElev += (groundAt(own, aOwn.w).r + aMore.x) * (1.0 - m);
-        if (m > 0.0) vElev += (groundAt(far, aFar.w).r + aMore.y) * m;
-        float drop = max(position.z, step(2.0 * aPatch.z, past)) * aPatch.z * GRID * ${SKIRT};
-        vScene = vec3(xz.x, vElev / 6000.0 * uExaggeration, xz.y);
-        vAt = vec4(own, far);
-        vStart = aClip.zw;
-        vTile = vec4(aOwn.w, aFar.w, aPatch.w, aMore.z);
-        gl_Position = projectionMatrix * viewMatrix * vec4(vScene - vec3(0.0, drop, 0.0), 1.0);
-      }`,
-    fragment: {
-      head: /* glsl */ `
-        ${SHARED}
-        uniform highp sampler2DArray tCover;
-        uniform vec3 uBiome[20];
-        varying vec3 vScene; varying float vElev;
-        varying vec4 vAt;
-        flat varying vec4 vTile;
-        flat varying vec2 vStart;
-
-        float hashAt(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
-        /** Bends lines between kinds of ground, so they don't follow the sample grid. */
-        vec2 wander(vec2 at) {
-          vec2 i = floor(at), f = at - i; f = f * f * (3.0 - 2.0 * f);
-          float a = hashAt(i), b = hashAt(i + vec2(1, 0)), c = hashAt(i + vec2(0, 1)), d = hashAt(i + vec2(1, 1));
-          vec4 w = vec4((1.0 - f.x) * (1.0 - f.y), f.x * (1.0 - f.y), (1.0 - f.x) * f.y, f.x * f.y);
-          return vec2(dot(w, vec4(a, b, c, d)), dot(w, fract(vec4(a, b, c, d) * 57.31))) - 0.5;
+    clip: toClip(scene.sub(vec3(0, drop, 0))),
+    color: () => {
+      const m = towardParent(vScene.xz, vTile.z, vTile.w).toVar(), shape = vec4(0).toVar(), kinds = vec2(0).toVar(), here = vec4(0).toVar(), above = vec4(0).toVar();
+      If(m.lessThan(1), () => {
+        shape.addAssign(smooth(ground, vAt.xy, vTile.x).mul(float(1).sub(m)));
+        kinds.addAssign(smooth(cover, vAt.xy, vTile.x).gb.mul(float(1).sub(m)));
+        here.assign(sample(ivec2(vAt.xy.add(1.5)), vTile.x));
+      });
+      If(m.greaterThan(0), () => {
+        shape.addAssign(smooth(ground, vAt.zw, vTile.y).mul(m));
+        kinds.addAssign(smooth(cover, vAt.zw, vTile.y).gb.mul(m));
+        above.assign(sample(ivec2(vAt.zw.add(1.5)), vTile.y));
+      });
+      If(m.greaterThanEqual(1), () => { here.assign(above); });
+      If(m.lessThanEqual(0), () => { above.assign(here); });
+      const a = here.r.toVar(), b = here.r.toVar(), most = float(1).toVar(), next = float(0).toVar();
+      If(here.a.lessThan(0.5).or(above.a.lessThan(0.5)).or(abs(here.r.sub(above.r)).greaterThan(0.001)), () => {
+        // Near a border. Find the two commonest kinds, A always the lower number, so they never swap over midway.
+        const bend = wander(vAt.xy.add(vStart)).mul(0.9).toVar();
+        /** The four samples round a point, and the share of each. */
+        const around = (at: V2, layer: F, weight: F) => {
+          const p = clamp(at.add(bend).add(1), 0, TILE_SAMPLES + 0.99).toVar(), i = ivec2(p).toVar(), kind = (x: number, y: number) => sample(i.add(ivec2(x, y)) as unknown as Node<'ivec2'>, layer).r;
+          return [vec4(kind(0, 0), kind(1, 0), kind(0, 1), kind(1, 1)), corners(fract(p) as V2).mul(weight)] as const;
+        };
+        const [k0, s0] = around(vAt.xy as V2, vTile.x, float(1).sub(m)), kind0 = k0.toVar(), share0 = s0.toVar(), kind1 = vec4(k0).toVar(), share1 = vec4(0).toVar();
+        If(m.greaterThan(0), () => { const [k, s] = around(vAt.zw as V2, vTile.y, m); kind1.assign(k); share1.assign(s); });
+        a.assign(kind0.x); b.assign(kind0.x); most.assign(0);
+        for (const k of [kind0.x, kind0.y, kind0.z, kind0.w, kind1.x, kind1.y, kind1.z, kind1.w]) {
+          const sum = dot(step(abs(kind0.sub(k)), vec4(0.001)), share0).add(dot(step(abs(kind1.sub(k)), vec4(0.001)), share1)).toVar();
+          If(abs(k.sub(a)).lessThan(0.001), () => { most.assign(max(most, sum)); })
+            .ElseIf(sum.greaterThan(most), () => { b.assign(a); next.assign(most); a.assign(k); most.assign(sum); })
+            .ElseIf(sum.greaterThan(next), () => { b.assign(k); next.assign(sum); });
         }
-        /** One sample: kind of ground, trees, guess, and 1 where all samples round it are of the same kind. */
-        vec4 sampleAt(ivec2 i, float layer) { return texelFetch(tCover, ivec3(i, int(layer + 0.5)), 0); }
-        vec2 coverAt(vec2 at, float layer) { return textureLod(tCover, vec3((at + 1.5) / ${TILE_STRIDE}.0, layer), 0.0).gb; }
-        float kind[8]; float share[8];
-        /** The four samples round a point. */
-        void mixAt(vec2 at, float layer, float weight, int k) {
-          vec2 p = clamp(at + 1.0, 0.0, ${TILE_SAMPLES + 0.99}), f = fract(p); ivec2 i = ivec2(p);
-          kind[k] = sampleAt(i, layer).r; kind[k + 1] = sampleAt(i + ivec2(1, 0), layer).r;
-          kind[k + 2] = sampleAt(i + ivec2(0, 1), layer).r; kind[k + 3] = sampleAt(i + ivec2(1, 1), layer).r;
-          vec4 w = vec4((1.0 - f.x) * (1.0 - f.y), f.x * (1.0 - f.y), (1.0 - f.x) * f.y, f.x * f.y) * weight;
-          share[k] = w.x; share[k + 1] = w.y; share[k + 2] = w.z; share[k + 3] = w.w;
-        }`,
-      main: /* glsl */ `
-        float m = towardParent(vScene.xz, vTile.z, vTile.w);
-        vec4 ground = vec4(0.0), own = vec4(0.0), far = vec4(0.0); vec2 cover = vec2(0.0);
-        if (m < 1.0) {
-          ground += groundAt(vAt.xy, vTile.x) * (1.0 - m); cover += coverAt(vAt.xy, vTile.x) * (1.0 - m);
-          own = sampleAt(ivec2(vAt.xy + 1.5), vTile.x);
-        }
-        if (m > 0.0) {
-          ground += groundAt(vAt.zw, vTile.y) * m; cover += coverAt(vAt.zw, vTile.y) * m;
-          far = sampleAt(ivec2(vAt.zw + 1.5), vTile.y);
-        }
-        if (m >= 1.0) own = far;
-        if (m <= 0.0) far = own;
-        float a = own.r, b = a, most = 1.0, next = 0.0;
-        if (own.a < 0.5 || far.a < 0.5 || abs(own.r - far.r) > 0.001) {
-          // Near a border. Find the two commonest kinds, A always the lower number, so they never swap over midway.
-          vec2 bend = wander(vAt.xy + vStart) * 0.9;
-          mixAt(vAt.xy + bend, vTile.x, 1.0 - m, 0);
-          int count = 4;
-          if (m > 0.0) { mixAt(vAt.zw + bend, vTile.y, m, 4); count = 8; }
-          a = kind[0]; b = a; most = 0.0;
-          for (int i = 0; i < count; i++) {
-            float sum = 0.0;
-            for (int j = 0; j < count; j++) sum += abs(kind[j] - kind[i]) < 0.001 ? share[j] : 0.0;
-            if (abs(kind[i] - a) < 0.001) most = max(most, sum);
-            else if (sum > most) { b = a; next = most; a = kind[i]; most = sum; }
-            else if (sum > next) { b = kind[i]; next = sum; }
-          }
-          if (next == 0.0) b = a;
-          if (b < a) { float t = a; a = b; b = t; t = most; most = next; next = t; }
-        }
-
-        vec3 toEye = vScene - cameraPosition;
-        Surface s;
-        s.world = worldAt(vScene);
-        s.normal = normalize(vec3(-ground.g * uExaggeration, 1.0, -ground.b * uExaggeration));
-        s.elevFt = vElev; s.slope = 1.0 - 1.0 / sqrt(1.0 + dot(ground.gb, ground.gb));
-        s.shore = ground.a; s.trees = cover.x; s.guess = cover.y;
-        s.viewMiles = length(toEye);
-        s.biomeA = int(a * 255.0 + 0.5); s.biomeB = int(b * 255.0 + 0.5);
-        s.biomeMix = next / max(most + next, 1e-5);
-        s.baseColor = mix(uBiome[s.biomeA], uBiome[s.biomeB], s.biomeMix);
-        vec4 c = styleTerrain(s);
-        gl_FragColor = vec4(styleHaze(c.rgb, s.viewMiles, normalize(toEye)), c.a);`,
+        If(next.equal(0), () => { b.assign(a); });
+        If(b.lessThan(a), () => { const t = a.toVar(), u = most.toVar(); a.assign(b); b.assign(t); most.assign(next); next.assign(u); });
+      });
+      const { miles, dir } = sight(vScene), biomeA = int(a.mul(255).add(0.5)).toVar() as unknown as Node<'int'>, biomeB = int(b.mul(255).add(0.5)).toVar() as unknown as Node<'int'>;
+      const biomeMix = next.div(max(most.add(next), 1e-5)).toVar();
+      const c = style.shade.terrain(surface(vScene, miles, {
+        normal: tilted(shape.g, shape.b), elevFt: vElev, slope: float(1).sub(float(1).div(sqrt(dot(shape.gb, shape.gb).add(1)))),
+        shore: shape.a, trees: kinds.x, guess: kinds.y, biomeA, biomeB, biomeMix, baseColor: mix(colourOf(biomeA), colourOf(biomeB), biomeMix),
+      })).toVar();
+      return vec4(style.shade.haze(c.rgb, miles, dir), c.a);
     },
   });
 }

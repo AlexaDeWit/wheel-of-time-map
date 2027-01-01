@@ -1,4 +1,4 @@
-import { PerspectiveCamera, Scene, WebGLRenderer } from 'three';
+import { ColorManagement, PerspectiveCamera, Scene, WebGPURenderer } from 'three/webgpu';
 import type { Ctx, Frame, Layer } from '../contracts';
 import flight, { type FlightService } from '../flight';
 import { createBus } from './bus';
@@ -6,24 +6,42 @@ import { standingFt } from './ground';
 import { layers, terrain } from './layers';
 import { loadWorld } from './loader';
 import { Post } from './post';
-import { SlowFrameWatch, startQuality } from './quality';
-import { sceneUniforms } from './shader';
+import { MOST_TILES, SlowFrameWatch, startQuality } from './quality';
+import { sceneUniforms, warmth } from './shader';
 import { MovingSpace } from './space';
 import { applyCss, loadStyle } from './styles';
 
 export interface Stats {
   frames: number; drawCalls: number; triangles: number;
+  /** Objects that stay hidden until their shaders are made. */
+  waiting: number;
   /** Milliseconds of script in the last frame, by layer, plus `render`. */
   parts: Record<string, number>;
 }
 export interface MapHandle { ctx: Ctx; flight: FlightService; ready: Promise<void>; stats: Stats }
 
-export async function startApp(root: HTMLElement): Promise<MapHandle> {
+/** The browser can't draw the map at all. */
+export class NoWebGPU extends Error {}
+
+export async function startApp(root: HTMLElement, onLost: () => void): Promise<MapHandle> {
   const params = new URLSearchParams(location.search);
   const [{ world, asset }, style] = await Promise.all([loadWorld(params.get('world')), loadStyle(params.get('style'))]);
   const { quality, locked } = startQuality(params.get('tier'));
 
-  const renderer = new WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+  const card = await navigator.gpu?.requestAdapter({ powerPreference: 'high-performance' }); // the one three asks for
+  if (!card) throw new NoWebGPU();
+  // Without a graphics card, smoothing edges makes every triangle take four times as long.
+  const software = card.info?.architecture === 'swiftshader';
+  const renderer = new WebGPURenderer({ antialias: !software, alpha: false, powerPreference: 'high-performance',
+    // Every device gives 256, and most far more. One tile of the ground takes one.
+    requiredLimits: { maxTextureArrayLayers: Math.min(MOST_TILES, card.limits.maxTextureArrayLayers) } });
+  // Our shaders write screen colours themselves, so three needs no last pass to turn linear ones into them.
+  renderer.outputColorSpace = ColorManagement.workingColorSpace;
+  await renderer.init();
+  if (!(renderer.backend as { isWebGPUBackend?: boolean }).isWebGPUBackend) throw new NoWebGPU(); // three fell back to WebGL
+  // A phone may take the graphics card away, for example from a page in the background. Nothing brings it back but a new start.
+  const report = renderer.onDeviceLost;
+  renderer.onDeviceLost = (info) => { report.call(renderer, info); renderer.setAnimationLoop(null); onLost(); };
   renderer.info.autoReset = false;
   root.append(renderer.domElement);
   const ui = document.createElement('div');
@@ -53,7 +71,7 @@ export async function startApp(root: HTMLElement): Promise<MapHandle> {
   applyCss(style, document.documentElement);
   post.restyle(style);
 
-  const stats: Stats = { frames: 0, drawCalls: 0, triangles: 0, parts: {} };
+  const stats: Stats = { frames: 0, drawCalls: 0, triangles: 0, waiting: 0, parts: {} };
 
   // One broken layer must not take the map down: it is reported and left out.
   const running: Layer[] = [];
@@ -125,7 +143,8 @@ export async function startApp(root: HTMLElement): Promise<MapHandle> {
     post.render(scene, camera, quality);
     stats.parts.render = performance.now() - drawing;
     stats.frames++;
-    stats.drawCalls = renderer.info.render.calls;
+    stats.waiting = warmth.waiting;
+    stats.drawCalls = renderer.info.render.drawCalls;
     stats.triangles = renderer.info.render.triangles;
   });
 

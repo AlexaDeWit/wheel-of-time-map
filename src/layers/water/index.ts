@@ -1,26 +1,29 @@
 // Seas, lakes and rivers. What styleWater() is given: s.shore in miles, 0 at the shore and negative
 // outwards; `flow` is 0 on still water, and 1 plus the miles downstream from the source on a river.
-import { Color } from 'three';
+import { Color } from 'three/webgpu';
+import { abs, clamp, int, max, min, smoothstep, vec3, vec4 } from 'three/tsl';
 import { Biome, type Layer, type StylePack } from '../../contracts';
 import { layGround } from '../../core/ground';
+import { surface } from '../../core/shader';
 import { Lakes } from './lakes';
-import { Ribbons } from './ribbons';
+import { Ribbons, type RibbonLook } from './ribbons';
 import { Sea } from './sea';
 import { RiverSurface } from './surface';
 
-const riverLook = (style: StylePack) => ({
-  chunk: 'water' as const,
-  uniforms: { uRiver: { value: new Color(style.biomeColor[Biome.Lake]) } },
-  minPixels: [0, 5, 3.6, 2.6, 1.8, 1.3],
-  reach: [0, 60_000, 9_000, 4_500, 1_500, 320],
-  head: 'uniform vec3 uRiver;',
-  shade: /* glsl */ `
-    s.normal = vec3(0.0, 1.0, 0.0);
-    s.biomeA = ${Biome.Lake}; s.biomeB = ${Biome.Lake}; s.baseColor = uRiver;
-    c = styleWater(s, clamp(vHalf * 60.0, 2.0, 60.0) * clamp(-s.shore / vHalf * 2.0, 0.0, 1.0), 1.0 + vAlong);
-    alpha *= smoothstep(0.0, 1.0, vLeft / max(vHalf * 2.0, 0.001)); // melts into the water it joins
-    alpha *= smoothstep(0.0, 1.0, vAlong / max(vHalf * 6.0, 0.05));`,
-});
+const riverLook = (style: StylePack): RibbonLook => {
+  const river = new Color(style.biomeColor[Biome.Lake]);
+  return {
+    minPixels: [0, 5, 3.6, 2.6, 1.8, 1.3],
+    reach: [0, 60_000, 9_000, 4_500, 1_500, 320],
+    shade({ at, miles, across, half, along, left }) {
+      const shore = min(0, abs(across).sub(half)).toVar();
+      const s = surface(at, miles, { shore, biomeA: int(Biome.Lake), baseColor: vec3(river.r, river.g, river.b) });
+      const c = style.shade.water(s, clamp(half.mul(60), 2, 60).mul(clamp(shore.negate().div(half).mul(2), 0, 1)), along.add(1));
+      // Melts into the water it joins, and in from nothing at its source.
+      return vec4(c.rgb, c.a.mul(smoothstep(0, 1, left.div(max(half.mul(2), 0.001)))).mul(smoothstep(0, 1, along.div(max(half.mul(6), 0.05)))));
+    },
+  };
+};
 
 let parts: { update(f: Parameters<Layer['update']>[0]): void; restyle(s: StylePack): void; dispose(): void }[] = [];
 let lift: (() => void) | undefined;

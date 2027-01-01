@@ -1,6 +1,6 @@
 // Names on the map: places, regions, rivers and roads. The text is HTML over the canvas. It never takes
 // touches itself, so a drag that starts on a name still flies the map; short taps are matched to names here.
-import { Vector3 } from 'three';
+import { Vector3 } from 'three/webgpu';
 import { FEET_PER_MILE, type Ctx, type Layer, type XY } from '../../contracts';
 import { isWater, lapDelta, reachOf, sureOfPosition, type Feature } from '../ui/feature';
 import { openFeature } from '../ui/open';

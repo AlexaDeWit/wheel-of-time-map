@@ -2,8 +2,9 @@
 // cover read from two texture arrays that hold one tile a layer. tree.ts picks the tiles, prepare.ts makes them.
 import {
   BufferAttribute, DataArrayTexture, DataTexture, Frustum, HalfFloatType, InstancedBufferAttribute, InstancedBufferGeometry,
-  LinearFilter, Matrix4, Mesh, RGBAFormat, Box3, Vector3, DynamicDrawUsage, UnsignedByteType, type ShaderMaterial, type TextureDataType, type WebGLRenderer,
-} from 'three';
+  LinearFilter, Matrix4, Mesh, RGBAFormat, Box3, Vector3, UnsignedByteType, type NodeMaterial, type TextureDataType, type WebGPURenderer,
+} from 'three/webgpu';
+import { renderGroup, uniform } from 'three/tsl';
 import { FEET_PER_MILE, type Ctx, type Quality, type ServiceLayer, type StylePack, type Terrain, type XY } from '../../contracts';
 import { laidOver, type Pad } from '../../core/pad';
 import { padsOf } from '../../core/pads';
@@ -30,8 +31,8 @@ const TIERS: Record<Quality['tier'], { reach: number; growTo: number; uploads: n
 
 const watchers = new Set<Parameters<Terrain['onRefine']>[0]>();
 let ctx: Ctx | undefined;
-let tree: TileTree, shop: Workshop, renderer: WebGLRenderer;
-let mesh: Mesh<InstancedBufferGeometry, ShaderMaterial>;
+let tree: TileTree, shop: Workshop, renderer: WebGPURenderer;
+let mesh: Mesh<InstancedBufferGeometry, NodeMaterial>;
 let uniforms: TerrainUniforms;
 let tier = TIERS.low, reach = 0, frame = 0, fetching = 0, stopQuality = () => {}, disposed = false;
 let hurried = false, last: XY = [0, 0];
@@ -40,7 +41,6 @@ let channels: Channels;
 let limit = 0;                      // tiles held at once
 const free: number[] = [];          // unused texture layers
 const finished: Node[] = [];        // prepared, waiting for upload
-const at = { x: 0, y: 0, z: 0 };
 const frustum = new Frustum(), matrix = new Matrix4(), box = new Box3(), corner = new Vector3();
 
 const service: Terrain = {
@@ -82,17 +82,13 @@ export function grid(cells: number): InstancedBufferGeometry {
   const g = new InstancedBufferGeometry();
   g.setIndex(index).setAttribute('position', new BufferAttribute(new Float32Array(pos), 3));
   for (const [name, size] of [['aPatch', 4], ['aOwn', 4], ['aFar', 4], ['aMore', 3], ['aClip', 4]] as const) {
-    g.setAttribute(name, new InstancedBufferAttribute(new Float32Array(MAX_PATCHES * size), size).setUsage(DynamicDrawUsage));
+    g.setAttribute(name, new InstancedBufferAttribute(new Float32Array(MAX_PATCHES * size), size));
   }
   g.instanceCount = 0;
   return g;
 }
 
-function dress(style: StylePack) {
-  const m = terrainMaterial(style, uniforms);
-  m.defines = { ...m.defines, GRID: `${GRID}.0` };
-  return m;
-}
+const dress = (style: StylePack) => terrainMaterial(style, uniforms, GRID);
 
 function draw(time: number) {
   const g = mesh.geometry, of = (name: string) => g.getAttribute(name) as InstancedBufferAttribute;
@@ -152,7 +148,7 @@ function tell({ id: { z, tx, ty } }: Node) {
   }
 }
 
-const held = () => uniforms.tGround.value.image.depth - free.length;
+const held = () => uniforms.ground.image.depth - free.length;
 
 function letGo(n: Node): number {
   const { layer } = n;
@@ -178,8 +174,11 @@ function upload(n: Node, time: number): boolean {
   corner.set(0, 0, layer);
   const ground = new DataTexture(p.ground, N, N, RGBAFormat, HalfFloatType);
   const cover = new DataTexture(p.cover, N, N);
-  renderer.copyTextureToTexture(ground, uniforms.tGround.value, null, corner);
-  renderer.copyTextureToTexture(cover, uniforms.tCover.value, null, corner);
+  ground.needsUpdate = cover.needsUpdate = true;
+  renderer.copyTextureToTexture(ground, uniforms.ground, null, corner);
+  renderer.copyTextureToTexture(cover, uniforms.cover, null, corner);
+  ground.dispose();
+  cover.dispose();
   Object.assign(n, { state: 'ready', prepared: null, data: p.data, layer, readyAt: time, range: p.range, baseFt: p.baseFt, land: p.land, tries: 0 });
   tell(n);
   return true;
@@ -223,14 +222,14 @@ function stream(time: number, dt: number) {
 function empty() {
   tree = new TileTree(ctx!.world.meta, tier.growTo);
   finished.length = free.length = 0;
-  for (let i = uniforms.tGround.value.image.depth - 1; i >= 0; i--) free.push(i);
+  for (let i = uniforms.ground.image.depth - 1; i >= 0; i--) free.push(i);
 }
 
 function applyQuality(q: Quality) {
   tier = TIERS[q.tier];
   reach = tier.reach;
   tree.growTo = tier.growTo;
-  limit = Math.min(q.maxTiles, uniforms.tGround.value.image.depth);
+  limit = Math.min(q.maxTiles, uniforms.ground.image.depth);
   mesh.geometry.dispose();
   mesh.geometry = grid(GRID);
   mesh.material.dispose();
@@ -251,7 +250,7 @@ function look(dt: number) {
   const under = Math.max(0, service.elevFt(space.toWorld(eye.x, eye.z))) / FEET_PER_MILE * space.exaggeration;
   frustum.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
   Object.assign(view, { frame, space, eyeX: eye.x, eyeZ: eye.z, eyeUp: Math.max(0.02, eye.y - under), reach });
-  Object.assign(uniforms.uEye.value, { x: eye.x, y: view.eyeUp, z: eye.z });
+  Object.assign(uniforms.eye.value, { x: eye.x, y: view.eyeUp, z: eye.z });
   tree.select(view);
   const [x, y] = space.toWorld(eye.x, eye.z);
   hurried = Math.hypot(x - last[0], y - last[1]) > HURRY * view.eyeUp * dt;
@@ -265,19 +264,17 @@ const terrain: ServiceLayer<Terrain> = {
     renderer = c.renderer;
     pads = [...padsOf(c.world).values()];
     channels = new Channels(c.world);
-    const gl = renderer.getContext() as WebGL2RenderingContext;
-    const depth = Math.min(c.quality.maxTiles, gl.getParameter(gl.MAX_ARRAY_TEXTURE_LAYERS)); // 256 on the smallest device
+    const depth = Math.min(c.quality.maxTiles, (renderer.backend as unknown as { device: GPUDevice }).device.limits.maxTextureArrayLayers); // see core/app.ts
     const array = (type: TextureDataType) => {
       const t = new DataArrayTexture(null, N, N, depth);
       t.type = type;
-      t.magFilter = t.minFilter = LinearFilter; // the shader reads biomes with texelFetch, which never blends
+      t.magFilter = t.minFilter = LinearFilter; // the shader reads biomes one sample at a time, which never blends
       t.source.dataReady = false; // reserve the memory only: tiles are copied in one by one
       t.needsUpdate = true;
       return t;
     };
-    uniforms = { tGround: { value: array(HalfFloatType) }, tCover: { value: array(UnsignedByteType) }, uEye: { value: at } };
+    uniforms = { ground: array(HalfFloatType), cover: array(UnsignedByteType), eye: uniform(new Vector3()).setGroup(renderGroup) };
     empty();
-    renderer.domElement.addEventListener('webglcontextrestored', empty);
     shop = new Workshop(c.quality.tier === 'high' ? 3 : 2);
     mesh = new Mesh(grid(GRID), dress(c.style));
     mesh.frustumCulled = false;
@@ -302,13 +299,12 @@ const terrain: ServiceLayer<Terrain> = {
   dispose() {
     disposed = true;
     stopQuality();
-    renderer.domElement.removeEventListener('webglcontextrestored', empty);
     shop.dispose();
     mesh.removeFromParent();
     mesh.geometry.dispose();
     mesh.material.dispose();
-    uniforms.tGround.value.dispose();
-    uniforms.tCover.value.dispose();
+    uniforms.ground.dispose();
+    uniforms.cover.dispose();
     ctx = undefined;
   },
 };

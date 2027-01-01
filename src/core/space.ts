@@ -1,4 +1,4 @@
-import type { Camera } from 'three';
+import type { Camera } from 'three/webgpu';
 import { FEET_PER_MILE, type Space, type WorldMeta, type XY } from '../contracts';
 import { exaggerationAt, propScaleAt } from './scale';
 

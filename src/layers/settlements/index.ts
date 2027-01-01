@@ -3,7 +3,7 @@
 //
 // A town is split into districts, and each picks its own detail. Far off, a few big shapes stand for many
 // houses. Nearer, every terrace is there at its own size. Within a short walk, close.ts builds the real thing.
-import { Frustum, Matrix4, Sphere, Vector3 } from 'three';
+import { Frustum, Matrix4, Sphere, Vector3 } from 'three/webgpu';
 import { FEET_PER_MILE, type Ctx, type Landmark, type Layer, type Place, type XY } from '../../contracts';
 import type { PlacedLandmark } from '../../landmarks/kit';
 import { sizeFactor } from '../landmarks/place';
@@ -93,6 +93,7 @@ function* split(plan: Town): Generator<void, District[]> {
     d.rest = part.filter((p) => p.use === Use.House && !p.home).map((p) => ({ ...p, use: Use.Wall, order: 0 }));
     d.batches = batches(part);
     colour(d.batches, ctx.style);
+    pool.prepare(d.batches);
     for (const p of part) if (p.use === Use.House) d.houses++; else if (p.use === Use.Field) d.fields++; else if (p.use === Use.Ground) d.ground++; else d.others++;
   }
   return [...by.values()].map((c) => c.d);
@@ -272,6 +273,7 @@ function comeClose(until: number): boolean {
       if (!step.done) continue;
       c.batches = batches([...step.value, ...d.rest]);
       colour(c.batches, ctx.style);
+      pool.prepare(c.batches);
       c.job = null;
       continue;
     }
@@ -318,7 +320,7 @@ const settlements: Layer = {
       island.level = true;
       island.scale = () => sizeFactor(model, c.space.propScale, c.flight.altitudeMiles);
     }
-    pool = new Pool(c.scene, c.style, ROWS);
+    pool = new Pool(c, c.style, ROWS);
     stop = c.terrain.onRefine((x0, y0, x1, y1) => {
       for (const t of towns) {
         const mid = (x0 + x1) / 2, x = mid + (t.place.pos[0] - mid) - Math.round((t.place.pos[0] - mid) / lap) * lap, y = t.place.pos[1], pad = 0.12;

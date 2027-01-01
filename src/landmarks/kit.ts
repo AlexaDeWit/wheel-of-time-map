@@ -1,10 +1,13 @@
 // Shared tools for the landmark models. Units are feet, y up, north is -z.
 import {
-  BoxGeometry, BufferAttribute, BufferGeometry, Color, CylinderGeometry, Group, InstancedBufferAttribute, InstancedBufferGeometry, InstancedMesh,
-  LatheGeometry, Matrix4, Mesh, Object3D, PlaneGeometry, Quaternion, Sphere, Vector2, Vector3, type ShaderMaterial,
-} from 'three';
+  BoxGeometry, BufferAttribute, BufferGeometry, Color, CylinderGeometry, Group, InstancedBufferAttribute, InstancedBufferGeometry,
+  LatheGeometry, Matrix4, Mesh, Object3D, PlaneGeometry, Quaternion, Sphere, Vector2, Vector3, type Node, type NodeMaterial,
+} from 'three/webgpu';
+import {
+  Discard, If, attribute, cameraProjectionMatrix, cameraViewMatrix, clamp, cos, dot, float, floor, int, length, modelWorldMatrix, normalize, positionGeometry, select, sin, sqrt, varying, vec2, vec3, vec4,
+} from 'three/tsl';
 import { Biome, FEET_PER_MILE, type Landmark, type Role, type StylePack } from '../contracts';
-import { styledMaterial } from '../core/shader';
+import { columnOf, inMesh, Instances, modelAt, perFace, sceneUniforms, sight, styledMaterial, surface, tilted, toClip, unview } from '../core/shader';
 
 /** What the landmarks layer understands beyond the shared contract. All of it is optional. */
 export interface PlacedLandmark extends Landmark {
@@ -123,9 +126,10 @@ export class Kit {
       out.add(new Mesh(g, style.material(role)));
     }
     for (const { role, shape, list } of this.crowds) {
-      const g = shape.clone().deleteAttribute('uv'), mesh = new InstancedMesh(g, style.material(role, { instanced: true }), list.length);
+      const g = shape.clone().deleteAttribute('uv'), mesh = new Instances(g, style.material(role, { place: inMesh }), list.length);
       list.forEach((m, i) => mesh.setMatrixAt(i, m));
-      out.add(mesh);
+      mesh.show(list.length);
+      out.add(mesh.bound());
     }
     return out;
   }
@@ -188,44 +192,30 @@ export function patch(style: StylePack, spec: PatchSpec): Mesh {
   return mesh;
 }
 
-const SURFACE = /* glsl */ `
-  vec3 toEye = vScene - cameraPosition;
-  Surface s;
-  s.world = worldAt(vScene);
-  s.trees = 0.0; s.guess = 0.0; s.shore = 40.0;
-  s.viewMiles = length(toEye);`;
-
-const landMaterial = (style: StylePack, { layers, doubleSided }: PatchSpec): ShaderMaterial => styledMaterial({
-  style, doubleSided, chunks: ['terrain', 'water'],
-  vertex: /* glsl */ `
-    attribute vec2 aGrad; attribute vec3 aBase; attribute vec4 aInfo;
-    varying vec3 vScene, vBase; varying vec2 vGrad; varying vec4 vInfo; flat varying int vBiome;
-    void main() {
-      vec4 p = modelMatrix * vec4(position, 1.0);
-      vScene = p.xyz; vBase = aBase; vInfo = aInfo; vBiome = int(aInfo.x + 0.5);
-      vGrad = mat2(modelMatrix[0].xz, modelMatrix[2].xz) * aGrad / length(modelMatrix[0].xyz);
-      gl_Position = projectionMatrix * viewMatrix * p;
-    }`,
-  fragment: {
-    head: 'varying vec3 vScene, vBase; varying vec2 vGrad; varying vec4 vInfo; flat varying int vBiome;',
-    main: /* glsl */ `${SURFACE}
-      bool wet = vInfo.z > 0.5;
-      vec2 g = wet ? vec2(0.0) : vGrad;
-      s.normal = normalize(vec3(-g.x * uExaggeration, 1.0, -g.y * uExaggeration));
-      s.slope = 1.0 - 1.0 / sqrt(1.0 + dot(g, g));
-      s.elevFt = vInfo.w; s.trees = vInfo.y;
-      s.biomeA = vBiome; s.biomeB = vBiome; s.biomeMix = 0.0; s.baseColor = vBase;
-      ${layers ? /* glsl */ `
-        const int L[${layers.length}] = int[](${layers.join(', ')});
+const landMaterial = (style: StylePack, { layers, doubleSided }: PatchSpec): NodeMaterial => {
+  const info = attribute<'vec4'>('aInfo', 'vec4'), grad = attribute<'vec2'>('aGrad', 'vec2'), x = columnOf(modelWorldMatrix, 0), z = columnOf(modelWorldMatrix, 2);
+  const at = modelAt(positionGeometry), vScene = varying(at), vBase = varying(attribute<'vec3'>('aBase', 'vec3')), vInfo = varying(info);
+  const vGrad = varying(x.xz.mul(grad.x).add(z.xz.mul(grad.y)).div(length(x))), vBiome = perFace(int(info.x.add(0.5)));
+  return styledMaterial({
+    clip: toClip(at), doubleSided,
+    color: () => {
+      const { miles, dir } = sight(vScene), wet = vInfo.z.greaterThan(0.5).toVar(), g = select(wet, vec2(0), vGrad).toVar();
+      const s = surface(vScene, miles, {
+        normal: tilted(g.x, g.y), slope: float(1).sub(float(1).div(sqrt(dot(g, g).add(1)))), elevFt: vInfo.w, trees: vInfo.y, shore: select(wet, -3, 40), biomeA: vBiome, baseColor: vBase,
+      });
+      if (layers) {
         // Every second pair runs backwards, so that the mix has no jump for the style's derivatives to trip on.
-        int k = clamp(int(vInfo.x), 0, ${layers.length - 2}), odd = k & 1;
-        float up = vInfo.x - float(k);
-        s.biomeA = L[k + odd]; s.biomeB = L[k + 1 - odd]; s.biomeMix = odd == 1 ? 1.0 - up : up;` : ''}
-      if (wet) s.shore = -3.0;
-      vec4 c = wet ? styleWater(s, 40.0, 0.5) : styleTerrain(s);
-      gl_FragColor = vec4(styleHaze(c.rgb, s.viewMiles, normalize(toEye)), 1.0);`,
-  },
-});
+        const k = int(clamp(floor(vInfo.x), 0, layers.length - 2)).toVar(), odd = k.bitAnd(1).toVar(), up = vInfo.x.sub(float(k));
+        const layer = (i: Node<'int'>) => layers.slice(1).reduce<Node<'int'>>((pick, b, j) => select(i.equal(j + 1), int(b), pick) as unknown as Node<'int'>, int(layers[0]));
+        s.biomeA = layer(k.add(odd)); s.biomeB = layer(k.add(1).sub(odd)); s.biomeMix = select(odd.equal(1), float(1).sub(up), up);
+      }
+      const c = vec3(0).toVar();
+      If(wet, () => { c.assign(style.shade.haze(style.shade.water(s, float(40), float(0.5)).rgb, miles, dir)); })
+        .Else(() => { c.assign(style.shade.haze(style.shade.terrain(s).rgb, miles, dir)); });
+      return vec4(c, 1);
+    },
+  });
+};
 
 // ---------- Clouds ----------
 /** One billow of a bank: where its middle hangs, in feet (y above sea level), and its radius. `lift` raises it by a
@@ -237,38 +227,28 @@ export interface Billow { x: number; y: number; z: number; r: number; lift: numb
 export function bank(style: StylePack, billows: Billow[], speed: number): Mesh {
   const quad = new PlaneGeometry(2, 2), g = new InstancedBufferGeometry().setIndex(quad.index).setAttribute('position', quad.attributes.position);
   g.setAttribute('aBillow', new InstancedBufferAttribute(Float32Array.from(billows.flatMap(({ x, y, z, r }) => [x, y, z, r])), 4));
-  g.setAttribute('aMore', new InstancedBufferAttribute(Float32Array.from(billows.flatMap(({ lift }, i) => [i, lift])), 2));
+  g.setAttribute('aMore', new InstancedBufferAttribute(Float32Array.from(billows.flatMap(({ lift }, i) => [i, lift])), 2)); // number, lift
   g.instanceCount = billows.length;
-  const { cloud } = style.glsl as StylePack['glsl'] & { cloud?: string }; // optional, like smoke
+  const billow = attribute<'vec4'>('aBillow', 'vec4'), more = attribute<'vec2'>('aMore', 'vec2'), seed = more.x, { uTime } = sceneUniforms, turn = uTime.mul(speed), cs = cos(turn), sn = sin(turn);
+  const r = billow.w.mul(length(columnOf(modelWorldMatrix, 0))).mul(sin(uTime.mul(0.13).add(seed.mul(2.4))).mul(0.05).add(1));
+  const p = vec3(cs.mul(billow.x).sub(sn.mul(billow.z)), billow.y, sn.mul(billow.x).add(cs.mul(billow.z)));
+  const mid = cameraViewMatrix.mul(vec4(modelAt(p).add(vec3(0, more.y.mul(r), 0)), 1)).xyz, middle = cameraViewMatrix.mul(vec4(columnOf(modelWorldMatrix, 3), 1)).xyz, view = mid.add(vec3(positionGeometry.xy.mul(r), 0));
+  const vAt = varying(view.xy.sub(middle.xy)), vEye = varying(unview(view)), vLobe = perFace(vec3(mid.xy.sub(middle.xy), r)), vSeed = perFace(seed), vMiles = perFace(length(middle)), ice = new Color(style.biomeColor[Biome.Ice]);
   const mesh = new Mesh(g, styledMaterial({
-    style, chunks: cloud ? [] : ['terrain'],
-    uniforms: { uIce: { value: new Color(style.biomeColor[Biome.Ice]) } },
-    vertex: /* glsl */ `
-      attribute vec4 aBillow; attribute vec2 aMore; // number, lift
-      varying vec2 vAt; varying vec3 vEye; flat varying vec3 vLobe; flat varying float vSeed, vMiles;
-      void main() {
-        float a = uTime * ${speed.toFixed(5)}, size = length(modelMatrix[0].xyz);
-        float r = aBillow.w * size * (1.0 + 0.05 * sin(uTime * 0.13 + aMore.x * 2.4));
-        vec3 p = vec3(mat2(cos(a), sin(a), -sin(a), cos(a)) * aBillow.xz, aBillow.y).xzy;
-        vec4 m = viewMatrix * (modelMatrix * vec4(p, 1.0) + vec4(0.0, aMore.y * r, 0.0, 0.0)), middle = viewMatrix * vec4(modelMatrix[3].xyz, 1.0);
-        vLobe = vec3(m.xy - middle.xy, r); vSeed = aMore.x; vMiles = length(middle.xyz);
-        m.xy += position.xy * r;
-        vAt = m.xy - middle.xy;
-        vEye = transpose(mat3(viewMatrix)) * m.xyz;
-        gl_Position = projectionMatrix * m;
-      }`,
-    fragment: {
-      head: `varying vec2 vAt; varying vec3 vEye; flat varying vec3 vLobe; flat varying float vSeed, vMiles; uniform vec3 uIce;\n${cloud ?? ''}`,
-      main: /* glsl */ `
-        float miles = length(vEye);
-        ${cloud ? 'vec4 c = styleCloud(vAt, vLobe.xy, vLobe.z, vSeed, vMiles); if (c.a < 0.5) discard;' : /* glsl */ `
-        vec2 q = (vAt - vLobe.xy) / vLobe.z;
-        if (dot(q, q) > 1.0) discard;
-        Surface s;
-        s.world = vAt; s.normal = normalize(vec3(q.x, 1.0 + q.y, 0.3)); s.slope = 0.0; s.elevFt = 9000.0; s.trees = 0.0; s.guess = 0.0; s.shore = 40.0;
-        s.viewMiles = miles; s.biomeA = ${Biome.Ice}; s.biomeB = ${Biome.Ice}; s.biomeMix = 0.0; s.baseColor = uIce;
-        vec4 c = styleTerrain(s);`}
-        gl_FragColor = vec4(styleHaze(c.rgb, miles, vEye / miles), 1.0);`,
+    clip: cameraProjectionMatrix.mul(vec4(view, 1)),
+    color: () => {
+      const miles = length(vEye).toVar(), c = vec4(0).toVar();
+      if (style.shade.cloud) {
+        c.assign(style.shade.cloud(vAt, vLobe.xy, vLobe.z, vSeed, vMiles));
+        Discard(c.a.lessThan(0.5));
+      } else {
+        const q = vAt.sub(vLobe.xy).div(vLobe.z).toVar();
+        Discard(dot(q, q).greaterThan(1));
+        c.assign(style.shade.terrain({
+          ...surface(vEye, miles, { biomeA: int(Biome.Ice), baseColor: vec3(ice.r, ice.g, ice.b) }), world: vAt, part: undefined, normal: normalize(vec3(q.x, q.y.add(1), 0.3)), elevFt: float(9000), shore: float(40),
+        }));
+      }
+      return vec4(style.shade.haze(c.rgb, miles, vEye.div(miles)), 1);
     },
   }));
   g.boundingSphere = new Sphere(new Vector3(), Math.max(...billows.map(({ x, y, z, r, lift }) => Math.hypot(x, y, z) + r * (1.1 + Math.abs(lift) * 1.1))));

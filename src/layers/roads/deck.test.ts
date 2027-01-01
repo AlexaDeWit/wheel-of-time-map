@@ -1,6 +1,7 @@
-import { InstancedMesh, Matrix4, MeshBasicMaterial, Scene, Vector3 } from 'three';
+import { Matrix4, MeshBasicMaterial, Scene, Vector3 } from 'three/webgpu';
 import { expect, it } from 'vitest';
 import type { Ctx, Line } from '../../contracts';
+import type { Instances } from '../../core/shader';
 import { Course } from '../water/course';
 import { Bridges } from './bridges';
 import { crossings } from './crossings';
@@ -15,9 +16,9 @@ it('reports the deck where the arches are drawn', () => {
       space: { toScene: (_: unknown, __: unknown, out: Vector3) => out }, camera: { position: new Vector3(0, 1, 0) } } as unknown as Ctx;
     const bridges = new Bridges(ctx, crossings([road], [course('river', width, [[10, 20], [20, -5]])], LAP));
     bridges.update(1);
-    const mesh = scene.children[0] as InstancedMesh, at = new Matrix4(), [c] = crossings([road], [course('river', width, [[10, 20], [20, -5]])], LAP);
-    for (let i = 0; i < mesh.count; i++) for (const x of [-28, 0, 28]) {
-      mesh.getMatrixAt(i, at);
+    const mesh = scene.children[0] as Instances, at = new Matrix4(), [c] = crossings([road], [course('river', width, [[10, 20], [20, -5]])], LAP);
+    for (let i = 0; i < mesh.geometry.instanceCount; i++) for (const x of [-28, 0, 28]) {
+      at.fromArray(mesh.matrices, i * 16);
       const seat = new Vector3().setFromMatrixPosition(at), top = new Vector3(x / 6000, 30 / 6000, 0).applyMatrix4(at).sub(seat);
       const drawn = (seat.y * 2 + top.y) * 3000; // exaggerated twofold near the ground
       expect(bridges.deckFt([c.x + seat.x + top.x, c.y - seat.z - top.z])).toBeCloseTo(drawn, 1);

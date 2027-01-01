@@ -1,8 +1,8 @@
 // Plain stone bridges over narrow rivers: rows of one arch, one draw call a bridge, only the nearest few.
-import { BufferGeometry, ExtrudeGeometry, InstancedMesh, Matrix4, Shape } from 'three';
+import { type Material, BufferGeometry, ExtrudeGeometry, Matrix4, Shape } from 'three/webgpu';
 import { FEET_PER_MILE, type Ctx, type StylePack, type XY } from '../../contracts';
 import { Anchors } from '../../core/anchors';
-import { seated } from '../../core/shader';
+import { Instances, seated } from '../../core/shader';
 import type { Crossing } from './crossings';
 
 /** Widest water a plain bridge spans, in miles: about 900 ft. */
@@ -38,9 +38,10 @@ export function seatOf(k: number, half: number): { rise: number; tilt: number } 
 }
 
 export class Bridges {
-  private readonly groups: { at: XY; mesh: InstancedMesh; c: Crossing }[] = [];
+  private readonly groups: { at: XY; mesh: Instances; c: Crossing }[] = [];
   private readonly anchors = new Anchors();
   private readonly geometry = arch();
+  private stone!: Material;
   private stale = true;
   private wait = 0;
   private readonly unwatch: () => void;
@@ -51,10 +52,10 @@ export class Bridges {
     const taken = ctx.world.places.filter((p) => p.landmark?.includes('bridge') || /\bferry\b/i.test(`${p.name} ${p.look} ${p.terrain}`));
     const mine = all.filter((c) => c.span <= WIDEST && !taken.some(({ pos: [x, y] }) =>
       Math.hypot(c.x - x - Math.round((c.x - x) / lap) * lap, c.y - y) < 3));
+    const stone = this.material(ctx.style);
     for (const c of mine) {
       const n = this.arches(c), at: XY = [c.x - Math.floor((c.x - ctx.world.meta.xMin) / lap) * lap, c.y];
-      const mesh = new InstancedMesh(this.geometry, this.material(ctx.style), n);
-      mesh.frustumCulled = false; // placed on the GPU
+      const mesh = new Instances(this.geometry, stone, n);
       mesh.visible = false;
       this.groups.push({ at, mesh, c });
       this.anchors.add(mesh, at, () => 0, false);
@@ -63,13 +64,13 @@ export class Bridges {
     this.unwatch = ctx.terrain.onRefine(() => { this.stale = true; });
   }
 
-  private material(style: StylePack) { return seated(style.material('stone', { instanced: true })); }
+  private material(style: StylePack) { return (this.stone = style.material('stone', { place: seated })); }
   private arches(c: Crossing) { return Math.ceil((c.span * FEET_PER_MILE) / ARCH_FT) + 2 * RAMP; }
 
   private seat() {
     const m = new Matrix4();
     for (const { mesh, c } of this.groups) {
-      const ft = c.river.waterFt(c.downstream), n = mesh.count, step = ARCH_FT / FEET_PER_MILE;
+      const ft = c.river.waterFt(c.downstream), n = mesh.most, step = ARCH_FT / FEET_PER_MILE;
       for (let i = 0; i < n; i++) {
         const k = i - (n - 1) / 2, { rise, tilt } = seatOf(k, n / 2 - RAMP);
         // Columns: along the road (tilted with the hump), up, across, then the seat.
@@ -80,7 +81,7 @@ export class Bridges {
           0, 0, 0, 1);
         mesh.setMatrixAt(i, m);
       }
-      mesh.instanceMatrix.needsUpdate = true;
+      mesh.show(n);
     }
   }
 
@@ -92,9 +93,9 @@ export class Bridges {
       ex -= Math.round(ex / lap) * lap;
       const ey = y - at[1], along = ((ex * c.dx + ey * c.dy) * FEET_PER_MILE) / ARCH_FT;
       const aside = Math.abs(ex * c.dy - ey * c.dx) * FEET_PER_MILE;
-      if (aside > WIDE_FT / 2 || Math.abs(along) > mesh.count / 2) continue;
+      if (aside > WIDE_FT / 2 || Math.abs(along) > mesh.most / 2) continue;
       // On the arch as drawn. Its seat is exaggerated like the ground, its stonework isn't: see core/ground.ts.
-      const n = mesh.count, k = Math.min(n - 1, Math.floor(along + n / 2)) - (n - 1) / 2, { rise, tilt } = seatOf(k, n / 2 - RAMP);
+      const n = mesh.most, k = Math.min(n - 1, Math.floor(along + n / 2)) - (n - 1) / 2, { rise, tilt } = seatOf(k, n / 2 - RAMP);
       return c.river.waterFt(c.downstream) + rise + (tilt * ARCH_FT * (along - k) + DECK_FT + 4) / 2;
     }
     return null;
@@ -117,10 +118,15 @@ export class Bridges {
       mesh.scale.setScalar(1 - PULL);
     });
   }
-  restyle(style: StylePack) { for (const { mesh } of this.groups) mesh.material = this.material(style); }
+  restyle(style: StylePack) {
+    this.stone.dispose();
+    const m = this.material(style);
+    for (const { mesh } of this.groups) mesh.material = m;
+  }
   dispose() {
     this.unwatch();
-    for (const { mesh } of this.groups) { mesh.removeFromParent(); mesh.dispose(); }
+    for (const { mesh } of this.groups) { mesh.removeFromParent(); mesh.geometry.dispose(); }
+    this.stone.dispose();
     this.geometry.dispose();
     this.anchors.clear();
   }

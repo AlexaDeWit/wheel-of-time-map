@@ -1,7 +1,8 @@
 // The whole layer over a made-up wood, with no screen: what a tree looks like must not hang on the camera.
-import { InstancedMesh, MeshBasicMaterial, PerspectiveCamera, Scene, Vector3 } from 'three';
+import { MeshBasicMaterial, PerspectiveCamera, Scene, Vector3 } from 'three/webgpu';
 import { afterEach, describe, expect, it } from 'vitest';
 import { Biome, type Ctx, type XY } from '../../contracts';
+import { Instances } from '../../core/shader';
 import vegetation from './index';
 
 const MILE = 6000;
@@ -10,7 +11,7 @@ function start(biome: Biome) {
   const space = { propScale: 1, exaggeration: 2, toScene: ([x, y]: XY, ft: number, out = new Vector3()) => out.set(x, (ft / MILE) * 2, -y) };
   const cover = { a: biome, b: biome, mix: 0, trees: 1, shore: 5 };
   vegetation.init({
-    scene, camera, space, flight, quality: { tier: 'low' }, style: { material: () => new MeshBasicMaterial(), biomeColor: new Array(40).fill('#808080') },
+    scene, camera, space, flight, quality: { tier: 'low' }, renderer: { compileAsync: async () => {} }, style: { material: () => new MeshBasicMaterial(), biomeColor: new Array(40).fill('#808080') },
     terrain: { elevFt: () => 100, cover: () => cover, onRefine: () => () => {} },
     world: { places: [], lines: [], meta: { xMin: -11000, xMax: 11000, yMin: -5000, yMax: 5000 } },
   } as unknown as Ctx);
@@ -25,12 +26,11 @@ function start(biome: Biome) {
   const trees = () => {
     const out = new Map<string, number[]>();
     scene.traverse((o) => {
-      const m = o as InstancedMesh;
-      if (!m.isInstancedMesh || !m.visible) return;
-      const a = m.instanceMatrix.array;
-      for (let i = 0; i < m.count; i++) {
+      if (!(o instanceof Instances) || !o.visible) return;
+      const a = o.matrices, { aSeed, aShade } = o.extra, n = o.geometry.instanceCount;
+      for (let i = 0; i < n; i++) {
         const o = i * 16, at = [flight.pos[0] + a[o + 12], flight.pos[1] - a[o + 14]].map((v) => Math.round(v * 3000));
-        out.set(at.join(), [m.geometry.getAttribute('aSeed').getX(i), m.instanceColor!.getX(i), a[o], a[o + 2], a[o + 5]]);
+        out.set(at.join(), [aSeed[i], aShade[i], a[o], a[o + 2], a[o + 5]]);
       }
     });
     return out;

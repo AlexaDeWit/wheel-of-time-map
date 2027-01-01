@@ -2,7 +2,7 @@
 // web over the Arinelle. From the books: spidery piers that look too frail to hold it, a deck more than twice
 // as high as a riverboat's mast, and the big paved square at its eastern foot. Ours: the length, the exact
 // height and the pattern of the webbing. From afar it is drawn thicker than it is, or it would be thinner than a thread.
-import { Vector3 } from 'three';
+import { Vector3 } from 'three/webgpu';
 import { at, bar, block, Kit, mix, type PlacedLandmark } from '../kit';
 
 const HALF = 2_100, RISE = 270;

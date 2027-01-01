@@ -4,7 +4,7 @@
 // The books give no height. 30,000 ft is our choice. So is turning the rent towards Tar Valon, and so is the
 // glow in the crater and the woods' patchy edge. The rock is black in the books: a
 // style dyes it to its own palette, as Woven does in plum. The style draws the smoke from "smoke-vent".
-import { Group, Mesh } from 'three';
+import { Group, Mesh } from 'three/webgpu';
 import { Biome, FEET_PER_MILE as MILE } from '../../contracts';
 import { bank, billowRing, drum, footFt, noise, patch, ridges, riding, smokeVent, smooth, type Ground, type PlacedLandmark } from '../kit';
 

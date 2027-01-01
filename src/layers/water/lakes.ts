@@ -1,7 +1,8 @@
 // Lakes: a flat sheet per lake at its own height, with neighbours joined into one mesh. The ground around it rises through the sheet and cuts the shore.
-import { BufferGeometry, Color, Float32BufferAttribute, Mesh, type ShaderMaterial } from 'three';
+import { BufferGeometry, Color, Float32BufferAttribute, Mesh, type NodeMaterial } from 'three/webgpu';
+import { Discard, attribute, clamp, float, fwidth, int, max, min, positionGeometry, varying, vec3, vec4 } from 'three/tsl';
 import { Biome, FEET_PER_MILE, type Ctx, type StylePack, type XY } from '../../contracts';
-import { styledMaterial } from '../../core/shader';
+import { modelAt, pull, sceneUniforms, sight, styledMaterial, surface, toClip } from '../../core/shader';
 
 const CELLS = 28, MOST_CELLS = 96;
 
@@ -20,12 +21,12 @@ export function insideBy(ring: readonly XY[], x: number, y: number): number {
 /** `level` in feet, or null in a world that doesn't record it: the lake then lies on the ground at `levelAt`. */
 interface Lake { mid: XY; levelAt: XY; level: number | null; at: number[]; shore: number[]; index: number[] }
 /** Lakes within reach of each other: one draw call. */
-interface Group { mesh: Mesh<BufferGeometry, ShaderMaterial>; mid: XY; lakes: Lake[] }
+interface Group { mesh: Mesh<BufferGeometry, NodeMaterial>; mid: XY; lakes: Lake[] }
 const REACH = 250;
 
 export class Lakes {
   private readonly groups: Group[] = [];
-  private material!: ShaderMaterial;
+  private material!: NodeMaterial;
   private stale = true;
   private readonly unwatch: () => void;
 
@@ -86,28 +87,16 @@ export class Lakes {
 
   restyle(style: StylePack) {
     this.material?.dispose();
+    const lake = new Color(style.biomeColor[Biome.Lake]), flat = modelAt(vec3(positionGeometry.x, 0, positionGeometry.z));
+    const at = vec3(flat.x, positionGeometry.y.mul(sceneUniforms.uExaggeration), flat.z), vScene = varying(at), vIn = varying(attribute<'float'>('aIn', 'float'));
     this.material = styledMaterial({
-      style, chunks: ['water'], transparent: true, depthWrite: false,
-      uniforms: { uLake: { value: new Color(style.biomeColor[Biome.Lake]) } },
-      vertex: /* glsl */ `
-        attribute float aIn; varying vec3 vScene; varying float vIn;
-        void main() {
-          vec4 p = modelMatrix * vec4(position.x, 0.0, position.z, 1.0); p.y = position.y * uExaggeration; vScene = p.xyz; vIn = aIn;
-          gl_Position = projectionMatrix * viewMatrix * p;
-          gl_Position.z += projectionMatrix[3][2] * 0.004;
-        }`,
-      fragment: {
-        head: 'varying vec3 vScene; varying float vIn; uniform vec3 uLake;',
-        main: /* glsl */ `
-          vec3 toEye = vScene - cameraPosition;
-          float alpha = clamp(vIn / max(fwidth(vIn), 1e-6) + 0.5, 0.0, 1.0);
-          if (alpha <= 0.0) discard;
-          Surface s;
-          s.world = worldAt(vScene); s.normal = vec3(0.0, 1.0, 0.0); s.elevFt = vScene.y / uExaggeration * 6000.0; s.slope = 0.0;
-          s.shore = min(0.0, -vIn); s.trees = 0.0; s.guess = 0.0; s.viewMiles = length(toEye);
-          s.biomeA = ${Biome.Lake}; s.biomeB = ${Biome.Lake}; s.biomeMix = 0.0; s.baseColor = uLake;
-          vec4 c = styleWater(s, clamp(vIn * 60.0, 0.0, 300.0), 0.0);
-          gl_FragColor = vec4(styleHaze(c.rgb, s.viewMiles, normalize(toEye)), alpha);`,
+      clip: toClip(at).add(pull(0.004)), transparent: true, depthWrite: false,
+      color: () => {
+        const alpha = clamp(vIn.div(max(fwidth(vIn), 1e-6)).add(0.5), 0, 1).toVar(), { miles, dir } = sight(vScene);
+        Discard(alpha.lessThanEqual(0));
+        const s = surface(vScene, miles, { shore: min(0, vIn.negate()), biomeA: int(Biome.Lake), baseColor: vec3(lake.r, lake.g, lake.b) });
+        const c = style.shade.water(s, clamp(vIn.mul(60), 0, 300), float(0)).toVar();
+        return vec4(style.shade.haze(c.rgb, miles, dir), alpha);
       },
     });
     for (const { mesh } of this.groups) mesh.material = this.material;
