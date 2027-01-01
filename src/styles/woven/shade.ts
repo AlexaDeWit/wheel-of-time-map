@@ -1,10 +1,10 @@
 // The weave. Colours are mixed as they look on screen and turned linear at the end by lin().
 import { Color, Vector3, type Node } from 'three/webgpu';
 import {
-  Fn, If, abs, asin, atan, clamp, cos, dFdx, dFdy, dot, exp2, float, floor, fract, fwidth, int, length, log2, max, min, mix, mod, normalize, pow, property, renderGroup, select, sin, smoothstep, step,
+  Fn, If, Loop, abs, asin, atan, clamp, cos, dFdx, dFdy, dot, exp2, float, floor, fract, fwidth, int, length, log2, max, min, mix, mod, normalize, pow, property, renderGroup, select, sin, smoothstep, sqrt, step,
   uniform, uniformArray, vec2, vec3, vec4,
 } from 'three/tsl';
-import { Biome, type Shade, type Surface } from '../../contracts';
+import { Biome, type Plume, type Shade, type Surface } from '../../contracts';
 import { sceneUniforms, type F, type Solid, type V2, type V3, type V4 } from '../../core/shader';
 import { ground, sky as skyDyes, thread } from './palette';
 import { sun } from './sun';
@@ -29,8 +29,8 @@ export const uniforms = {
   uWvHeight: uniform(0).setGroup(renderGroup),
 };
 
-// Written by whatever drew last, so that haze keeps the cloth: the thread's brightness and its own random number.
-const lastThread = property('float', 'wvThread') as F, lastDye = property('float', 'wvDye') as F;
+/** Brightness of the thread last drawn, so that haze keeps the cloth. */
+const lastThread = property('float', 'wvThread') as F;
 
 const typed = (fn: (...a: any[]) => Node, args: Record<string, string>, returns: string) => Fn((a: any) => fn(...a), { ...args, return: returns } as any) as any;
 export const lin = (c: V3): V3 => c.mul(c.mul(c.mul(0.305306).add(0.682171)).add(0.012523));
@@ -69,7 +69,7 @@ function weave(world: V2, miles: F) {
   const inv0 = vec2(dy.y, dy.x.negate()).div(det).toVar(), inv1 = vec2(dx.y.negate(), dx.x).div(det).toVar(); // world to screen steps
   const d = at.sub(world).toVar();
   const px = select(ok.greaterThan(0.3), clamp(vec2(dot(inv0, d), dot(inv1, d)), -24, 24), vec2(0)).toVar(); // from this pixel to the middle
-  lastThread.assign(bright); lastDye.assign(own);
+  lastThread.assign(bright);
   /** What a smoothly varying value is at the middle of the thread, so each thread has one colour. */
   const mid = <N extends F | V3>(v: N): N => (v as any).add(dFdx(v as any).mul(px.x)).add(dFdy(v as any).mul(px.y)).toVar();
   /** How fast v changes, per mile. */
@@ -78,86 +78,104 @@ function weave(world: V2, miles: F) {
 }
 type Weave = ReturnType<typeof weave>;
 
+/** Slow noise whose swells stay about as many threads wide at any height. It morphs with distance, never jumps. */
+function swell(w: Weave, threads: number): F {
+  const a = w.size.mul(threads).toVar(), of = (at: V2, cells: number) => noise(at.div(a), max(1, float(cells).div(a)));
+  const n = of(w.at, 1024).toVar();
+  return mix(n.mul(0.68).add(of(w.at.mul(2), 2048).mul(0.32)), of(w.at.mul(0.5), 512).mul(0.68).add(n.mul(0.32)), w.next).toVar();
+}
+/** Smoke and cloud. inside: threads in from the billow's own edge. tier alternates its dyes. warm: light from below. */
+const billow = (inside: F, tier: F, warm: F): V3 =>
+  select(inside.lessThan(1.2), mix(gold, ember, warm.mul(0.5)), mix(select(mod(tier, 2).lessThan(0.5), puff[0], puff[1]), ember, warm.mul(0.6)));
 /** Light falls in four steps, as if dyed in. */
-const lit = (c: V3, sunlight: F): V3 => c.mul(mix(shade, vec3(1.10, 1.05, 0.96), floor(clamp(sunlight.mul(1.15).add(0.18), 0, 0.99).mul(4)).div(3)));
+const lit = (c: V3, sunlight: F): V3 => c.mul(mix(shade, vec3(1.10, 1.05, 0.96), floor(clamp(sunlight.mul(1.05).add(0.28), 0, 0.99).mul(4)).div(3)));
 const is = (b: Node<'int'>, ...list: Biome[]) => list.slice(1).reduce((a, x) => a.or(b.equal(x)), b.equal(list[0]));
+const wooded = (b: Node<'int'>) => is(b, Biome.Forest, Biome.Conifer, Biome.Jungle);
 
-function yarn(b: Node<'int'>, w: Weave, elev: F, base: V3, miles: F): V3 {
-  const c = vec3(0).toVar(), id = w.small;
-  If(is(b, Biome.Beach), () => { // sand; roads come this way too
-    c.assign(pow(max(base, 0), vec3(0.4545)).mul(select(w.dye.greaterThan(0.6), 0.93, 1)));
-  }).ElseIf(is(b, Biome.Farmland), () => { // a quilt of fields, in bigger patches from higher up
-    const far = max(-1, floor(log2(max(miles, 1).div(26)).div(2).add(w.dye.sub(0.5).mul(0.15)).add(1)));
-    const size = exp2(far.mul(2)).toVar();
-    // Furlongs: square blocks, each ploughed in long strips one way or the other.
-    const f = w.at.div(size).toVar();
-    f.addAssign(vec2(sin(f.y.mul(0.7854)), sin(f.x.mul(0.7854))).mul(0.35)); // no hedge runs straight for long
-    f.x.addAssign(mod(floor(f.y), 2).mul(0.37));
-    const block = floor(f).toVar(), within = f.sub(block).toVar(), seed = mod(block, 512).toVar();
-    const turned = hash(seed.add(9)).greaterThan(0.5).toVar(), strips = floor(hash(seed.add(21)).mul(3)).add(2);
-    const edge = min(within, float(1).sub(within)).mul(size).toVar(); // miles in from the hedge
-    const pick = hash(seed.add(vec2(floor(select(turned, within.x, within.y).mul(strips)).mul(7), 5))).toVar();
-    const which = select(pick.lessThan(0.34), int(0), select(pick.lessThan(0.66), int(1), select(pick.lessThan(0.86), int(3), int(2))));
-    const field = quilt(which as unknown as Node<'int'>).mul(select(mod(select(turned, id.x, id.y), 2).greaterThan(0.5), 0.92, 1));
-    c.assign(select(min(edge.x, edge.y).lessThan(w.size.mul(0.6)).and(w.size.lessThan(size.mul(0.05))), dark(Biome.Forest), field));
-  }).Else(() => {
-    const up = light(b).toVar(), down = dark(b).toVar();
-    // Drifts of light and dark about as wide on screen at any height.
-    const near = w.size.mul(16).mul(select(fract(w.dye.mul(23)).lessThan(w.next), 2, 1)).toVar();
-    const drift = noise(w.at.div(near), max(1, float(1024).div(near))).toVar();
-    If(is(b, Biome.Forest, Biome.Conifer, Biome.Jungle), () => { // crowns: a lit top, a dark foot
-      const crown = mod(id, 4).toVar(), middle = w.id.sub(crown).add(2).mul(w.size); // one tree: four threads by four
-      const wood = noise(middle.div(w.size.mul(16)), max(1, float(64).div(w.size)));
-      const top = hash(id.sub(crown)).lessThan(wood.mul(0.9).add(0.1));
-      const leaf = select(crown.y.greaterThan(2.5).and(crown.x.greaterThan(0.5)), up.mul(1.3), select(crown.y.lessThan(0.5), down.mul(0.9), mix(up, down, 0.4)));
-      c.assign(select(top, leaf, down.mul(drift.mul(0.16).add(0.92))));
+/** Sheets of cloth laid over each other along the land's height. x: which sheet, y: 0..1 up it. */
+function layers(elev: F, miles: F, drift: F, sway: F): V2 {
+  const tall = select(miles.lessThan(14), 1000, select(miles.lessThan(45), 2000, select(miles.lessThan(150), 4000, 8000))) as unknown as F;
+  const f = elev.div(tall).add(sway.mul(drift)).add(64).toVar();
+  return vec2(floor(f), fract(f)).toVar();
+}
+/** A wood: rows of overlapping crowns, eight threads wide. */
+function wood(up: V3, down: V3, w: Weave, sheet: F): V3 {
+  const id = w.small, row = floor(id.y.div(4));
+  const c = vec2(mod(id.x.add(mod(row, 2).mul(4)), 8).sub(3.5), mod(id.y, 4)).toVar();
+  const top = sqrt(max(0, float(1).sub(c.x.mul(c.x).div(15)))).mul(4).toVar(); // the crown's edge above this thread's column
+  const leaf = mix(down, up, select(mod(sheet, 2).lessThan(0.5), 0.25, 0.7)).toVar();
+  return select(c.y.greaterThan(top.sub(0.4)), down.mul(0.86),                  // the shade of the row behind
+    select(c.y.greaterThan(top.sub(1.5)), leaf.mul(1.22), leaf));               // its lit rim
+}
+
+function yarn(b: Node<'int'>, w: Weave, elev: F, base: V3, miles: F, drift: F): V3 {
+  const c = vec3(0).toVar(), up = light(b).toVar(), down = dark(b).toVar(), high = is(b, Biome.Rock, Biome.Hills, Biome.Snow).toVar();
+  const sheet = layers(elev, miles, drift, select(high, 0.5, 2.6) as unknown as F);
+  // The sheet above throws a shadow on the one below, as in the sky.
+  const fall = float(1).sub(smoothstep(0.80, 1, sheet.y).mul(0.2)).toVar();
+  If(is(b, Biome.Beach), () => { c.assign(pow(max(base, 0), vec3(0.4545))); }) // sand; roads come this way too
+    .ElseIf(wooded(b), () => { c.assign(wood(up, down, w, sheet.x).mul(fall)); })
+    .ElseIf(is(b, Biome.Farmland), () => { // a quilt of fields, in bigger patches from higher up
+      const size = exp2(max(-1, floor(log2(max(miles, 1).div(20)).div(2).add(1))).mul(2)).toVar();
+      // Furlongs: blocks, each ploughed in long strips one way or the other.
+      const f = w.at.div(size).toVar();
+      f.addAssign(vec2(sin(f.y.mul(0.7854)), sin(f.x.mul(0.7854))).mul(0.35)); // no hedge runs straight for long
+      f.x.addAssign(mod(floor(f.y), 2).mul(0.37));
+      const block = floor(f).toVar(), within = f.sub(block).toVar(), seed = mod(block, 512).toVar();
+      const edge = min(within, float(1).sub(within)).mul(size).toVar(); // miles in from the hedge
+      const hedge = min(edge.x, edge.y).lessThan(w.size.mul(0.55)).and(w.size.lessThan(size.mul(0.05)));
+      const strip = floor(select(hash(seed.add(9)).greaterThan(0.5), within.x, within.y).mul(4)), first = hash(seed.add(5)).toVar();
+      const a = select(first.lessThan(0.4), int(0), select(first.lessThan(0.75), int(1), select(first.lessThan(0.92), int(3), int(2)))).toVar() as unknown as Node<'int'>;
+      const crop = quilt(a).toVar(), turn = quilt(select(a.equal(1), int(3), int(1)) as unknown as Node<'int'>); // two crops a block, turn about
+      const field = select(mod(strip, 2).lessThan(0.5), crop, mix(crop, turn, 0.45)).toVar();
+      c.assign(select(hedge, mix(field, dark(Biome.Forest), 0.6), field).mul(fall));
     }).Else(() => {
-      // Bands of height, as in a layered cloth. They widen with distance.
-      const wide = exp2(clamp(floor(log2(max(miles, 1).div(60)).add(w.dye.sub(0.5).mul(0.4))), 0, 3)).mul(700);
-      const mist = noise(w.at.div(16), float(64)).toVar(), band = mod(floor(elev.div(wide).add(mist.mul(0.8))), 2).greaterThan(0.5).toVar();
-      If(is(b, Biome.Rock).and(elev.add(mist.sub(0.5).mul(2500)).greaterThan(9000)), () => { up.assign(plum[0]); down.assign(plum[1]); });
-      If(is(b, Biome.Blight).and(w.dye.greaterThan(0.93)), () => { // sick flowers in the rot
-        c.assign(ember.mul(0.62));
-      }).ElseIf(is(b, Biome.Desert, Biome.Snow, Biome.Ice), () => { // wind has combed it into ripples
-        const comb = fract(drift.mul(3.5).add(mist.mul(1.5)).add(elev.div(900))).toVar();
-        c.assign(mix(up, down, select(comb.lessThan(0.14), 1.25, select(comb.lessThan(0.5), 0.6, 0))));
-      }).Else(() => {
-        c.assign(mix(select(band, up, down), select(band, down, up), step(float(0.85).sub(drift.mul(0.75)), w.dye.mul(0.6)).mul(0.55)));
-      });
+      If(is(b, Biome.Rock).and(elev.add(drift.sub(0.5).mul(1500)).greaterThan(9000)), () => { up.assign(plum[0]); down.assign(plum[1]); });
+      const step3 = mod(sheet.x, 3).toVar(); // three tones by turns, so sheets read apart without shouting
+      c.assign(mix(up, down, select(high, mod(sheet.x, 2), select(step3.lessThan(0.5), 0, select(step3.lessThan(1.5), 0.9, 0.45)))).mul(fall));
+      If(is(b, Biome.Blight).and(step3.lessThan(0.5)).and(sheet.y.lessThan(0.09)), () => { c.assign(ember.mul(0.75)); }); // a vein of rot-light between sheets
     });
-  });
   return c;
 }
 
 function terrain(s: Surface): V4 {
   const w = weave(s.world, s.viewMiles);
-  const elev = w.mid(s.elevFt), mixB = w.mid(s.biomeMix), trees = w.mid(s.trees), shore = w.mid(s.shore), n = normalize(w.mid(s.normal)), steep = w.steep(s.shore);
-  // Two grounds meet in interlocking rows, as a weaver would join them.
-  const b = select(mixB.greaterThan(mix(w.dye, w.row, 0.55).mul(0.9).add(0.05)), s.biomeB, s.biomeA).toVar() as unknown as Node<'int'>;
-  const c = yarn(b, w, elev, s.baseColor, s.viewMiles);
-  If(is(b, Biome.Forest, Biome.Conifer, Biome.Jungle, Biome.Beach).not().and(w.dye.lessThan(trees.mul(0.9).sub(0.08))), () => {
-    c.assign(select(is(b, Biome.Blight), plum[1].mul(0.8), select(mod(w.id.x, 2).greaterThan(0.5), light(Biome.Forest), dark(Biome.Forest))));
+  const elev = w.mid(s.elevFt), mixB = clamp(w.mid(s.biomeMix), 0, 1), trees = w.mid(s.trees), shore = w.mid(s.shore), n = normalize(w.mid(s.normal)), steep = w.steep(s.shore);
+  const drift = swell(w, 32), ruffle = swell(w, 8).sub(0.5).add(w.row.sub(0.5).mul(0.10)).toVar();
+  // Two grounds meet along one soft, stepped edge. The rule looks the same from either side of it.
+  const ordered = s.biomeA.lessThan(s.biomeB).toVar(), low = select(ordered, s.biomeA, s.biomeB), high = select(ordered, s.biomeB, s.biomeA);
+  const first = select(ordered, float(1).sub(mixB), mixB).greaterThan(ruffle.mul(0.55).add(0.5)).toVar();
+  const b = select(first, low, high).toVar() as unknown as Node<'int'>, rest = select(first, high, low).toVar() as unknown as Node<'int'>;
+  // From very high up only real forests are worth a shape of their own, and small fields sink into the grass.
+  const far = smoothstep(120, 700, s.viewMiles).toVar(), cover = trees.sub(0.35).sub(ruffle.mul(0.25)).sub(far.mul(0.25)).toVar();
+  If(cover.lessThan(far.sub(1).mul(0.6)).and(wooded(b)), () => {
+    (b as any).assign(select(wooded(rest).or(rest.lessThanEqual(Biome.Beach)), int(Biome.Grassland), rest));
   });
-  // Undyed linen shows where the map is a guess.
-  If(fract(w.dye.mul(17)).lessThan(s.guess.mul(0.10)), () => { c.assign(mix(c, linen, dot(c, vec3(0.3, 0.6, 0.1)).mul(0.42).add(0.08))); }); // quieter on dark ground
+  const c = yarn(b, w, elev, s.baseColor, s.viewMiles, drift);
+  If(is(b, Biome.Farmland), () => { c.assign(mix(c, light(Biome.Grassland), far.mul(0.5))); });
+  // Woods on other ground: closed copses with a dark hem.
+  If(wooded(b).or(is(b, Biome.Beach)).not().and(trees.greaterThan(0.12)).and(cover.greaterThan(0)), () => {
+    c.assign(select(cover.lessThan(0.03), dark(Biome.Forest).mul(0.8), select(is(b, Biome.Blight), plum[1].mul(0.8), wood(light(Biome.Forest), dark(Biome.Forest), w, floor(drift.mul(5))))));
+  });
+  // Every eighth row stays undyed linen where the map is a guess.
+  If(mod(w.id.y, 8).lessThan(0.5), () => { c.assign(mix(c, linen, s.guess.mul(dot(c, vec3(0.3, 0.6, 0.1)).mul(0.17).add(0.03)))); });
   // A gold thread is couched along every coast.
   If(abs(s.shore).lessThan(7.4).and(steep.greaterThan(0)).and(abs(shore).div(steep).lessThan(w.size.mul(1.3))).and(b.notEqual(Biome.Beach)), () => { c.assign(gold); });
-  return vec4(lin(lit(c, max(dot(n, SUN), 0).add(w.dye.sub(0.5).mul(0.06))).mul(w.bright).mul(1.05)), 1);
+  return vec4(lin(lit(c, max(dot(n, SUN), 0)).mul(w.bright).mul(1.05)), 1);
 }
 
 function water(s: Surface, depthFt: F, flow: F): V4 {
   const w = weave(s.world, s.viewMiles);
-  const wide = w.size.mul(4).mul(select(fract(w.dye.mul(13)).lessThan(w.next), 2, 1)).toVar(); // stripes stay a few threads across
+  const wide = w.size.mul(4).mul(select(w.next.greaterThan(0.5), 2, 1)).toVar(); // stripes stay a few threads across
   const off = max(0, w.mid(s.shore).negate()).toVar(), run = w.mid(flow), steep = w.steep(s.shore), flows = flow.greaterThan(0).toVar();
   // World-sized views would show the pattern space repeating, so there the open sea lies calm.
-  const swirl = float(1).sub(smoothstep(250, 1100, s.viewMiles.add(w.dye.sub(0.5).mul(200)))).toVar();
-  const r = float(0).toVar();
+  const swirl = float(1).sub(smoothstep(250, 1100, s.viewMiles)).toVar(), r = float(0).toVar();
   If(flows, () => { r.assign(off.div(wide).add(sin(run.div(wide).mul(1.1).sub(uTime.mul(0.9))).mul(0.3))); }).Else(() => {
     const cells = max(1, float(256).div(wide)).toVar(), p = w.at.div(float(1024).div(cells));
     r.assign(off.div(wide).mul(0.6).add(swirl.mul(3.6).mul(noise(p.add(vec2(uTime.mul(0.012), uTime.mul(0.007))), cells))));
   });
   const up = light(s.biomeA).toVar(), down = dark(s.biomeA).toVar(), f = fract(r).toVar(), c = vec3(0).toVar();
-  If(flows.not().and(off.div(wide).greaterThan(5).or(steep.lessThan(0.2))).and(swirl.lessThan(w.dye.mul(0.3).add(0.35))), () => {
+  If(flows.not().and(off.div(wide).greaterThan(5).or(steep.lessThan(0.2))).and(swirl.lessThan(0.35)), () => {
     c.assign(select(mod(w.id.y, 8).lessThan(1), up, mix(down, up, w.row.mul(0.25))));
   }).Else(() => { c.assign(select(f.lessThan(0.45), down, select(f.lessThan(0.88), up, mix(up, foam, 0.6)))); });
   c.mulAssign(float(1).sub(clamp(depthFt.div(9000), 0, 1).mul(0.22)));
@@ -167,7 +185,7 @@ function water(s: Surface, depthFt: F, flow: F): V4 {
 
 function haze(color: V3, miles: F): V3 {
   const far = miles.div(uniforms.uWvHazeMiles).toVar(), f = smoothstep(0.12, 1, far).mul(0.82).add(smoothstep(1, 2.2, far).mul(0.18)).toVar();
-  return mix(color, lin(hazeDye.mul(lastThread)), mix(f, floor(f.mul(6).add(lastDye)).div(6), 0.6)); // it thickens in folds
+  return mix(color, lin(hazeDye.mul(lastThread)), mix(f, floor(f.mul(7).add(0.5)).div(7), 0.7)); // it thickens sheet by sheet
 }
 
 const TAU = Math.PI * 2;
@@ -197,18 +215,42 @@ function sky(dir: V3): V3 {
   return lin(c.mul(bright));
 }
 
-/** One puff of smoke: q runs -1..1 across it, age 0..1. Alpha is 0 or 1. */
-function smoke(q: V2, age: F, seed: F): V4 {
-  const px = fwidth(q).toVar(), S = exp2(max(0, floor(log2(max(px.x, px.y).mul(4 / 0.075)).negate()).negate())).mul(0.075).toVar(); // fewer, thicker threads when far
-  const k = cloth(q.div(S)).toVar(), g = k.yz.add(0.5).mul(S).toVar(), R = length(g).add(sin(atan(g.y, g.x).mul(5).add(seed)).mul(0.12)).toVar();
-  lastThread.assign(k.x); lastDye.assign(hash(mod(k.yz, 512).add(seed)));
-  const c = select(R.greaterThan(0.6), gold, select(fract(R.mul(3.4)).lessThan(0.5), puff[0], puff[1]));
-  const hot = mix(c, ember, float(1).sub(smoothstep(0, 0.16, age)).mul(0.7)); // lit from below as it leaves the vent
-  const worn = smoothstep(0.72, 0.98, age); // old puffs unravel
-  return vec4(lin(hot.mul(k.x)), select(R.lessThan(0.72).and(lastDye.greaterThan(worn.mul(1.1))), 1, 0));
+/** A flat piece of cloth held up to the eye: its brightness there, and the middle of the thread. */
+function held(at: V2, size: F) {
+  const k = cloth(at.div(size)).toVar();
+  return { bright: k.x.mul(hash(mod(k.yz, 512).add(3)).mul(0.14).add(0.93)).toVar(), middle: k.yz.add(0.5).mul(size).toVar() };
+}
+/** A wavy round edge. */
+const wavy = (d: V2, seed: F, by: number): F => sin(atan(d.y, d.x).mul(5).add(seed.mul(1.7))).mul(by).add(1);
+
+/** One shape, cut from one piece of cloth: every thread of a plume is the same size. */
+function smoke(p: V2, miles: F, { count, puff: puffAt, age, ventMiles }: Plume): V4 {
+  const S = exp2(floor(log2(miles.mul(0.0045).div(ventMiles)))).toVar(), { bright, middle } = held(p, S);
+  const rim = float(-1).toVar(), any = float(-1).toVar(), tier = float(0).toVar(), warm = float(0).toVar();
+  Loop(count, ({ i }: { i: Node<'int'> }) => {
+    const one = puffAt(i).toVar(), r = one.z, seed = select(r.greaterThan(0), age.z.sub(float(i)), 0).toVar(); // each puff keeps its own shape as it ages
+    const d = middle.sub(one.xy).toVar(), inside = r.mul(wavy(d, seed, 0.13)).sub(length(d)).div(S).toVar();
+    any.assign(max(any, inside));
+    // Too few threads for every edge: then only each third puff is drawn, so that shapes stay clear.
+    const drawn = r.greaterThan(S.mul(12)).or(r.greaterThan(S.mul(4)).and(mod(seed, 3).lessThan(0.5)));
+    If(drawn.and(rim.lessThan(0)).and(inside.greaterThan(0)), () => { // the youngest puff here lies on top
+      rim.assign(inside); tier.assign(seed);
+      warm.assign(float(1).sub(smoothstep(0, 0.2, age.x.add(float(i).mul(age.y)))));
+    });
+  });
+  lastThread.assign(bright);
+  return vec4(lin(billow(select(rim.lessThan(0), any, min(rim, any)), tier, warm).mul(bright)), step(1e-6, any));
+}
+/** One billow of a cloud bank. All billows of a bank share one plane and one thread size, so they make one cloth. */
+function cloud(at: V2, from: V2, radius: F, seed: F, miles: F): V4 {
+  const S = exp2(floor(log2(max(miles, 1e-3).mul(0.0055)))).toVar(), { bright, middle } = held(at, S), d = middle.sub(from).toVar();
+  const inside = radius.mul(wavy(d, seed, 0.1)).sub(length(d)).div(S).toVar(), c = billow(inside, seed, float(0)).toVar();
+  If(inside.greaterThanEqual(1.2), () => { c.assign(mix(c, light(Biome.Ice), 0.72)); });
+  lastThread.assign(bright);
+  return vec4(lin(c.mul(bright)), step(1e-6, inside));
 }
 
-export const shades: Shade = { terrain, water, sky, haze, smoke };
+export const shades: Shade = { terrain, water, sky, haze, smoke, cloud };
 
 /** Cloth for buildings, trees and landmarks. Threads follow the object's own axes. */
 export function solid(first: Color, second: Color, share: number, glow: boolean) {
@@ -220,8 +262,7 @@ export function solid(first: Color, second: Color, share: number, glow: boolean)
     const unit = length(fwidth(p.eye)).div(max(length(fwidth(p.local)), 1e-12));
     const ld = log2(max(miles.mul(0.0065).div(unit), 1e-9)).toVar(), l0 = floor(ld).toVar(), size = exp2(l0).toVar();
     const near = cloth(q.div(size)).toVar(), wide = fwidth(q).div(size).toVar();
-    lastDye.assign(hash(mod(near.yz, 512).add(3)));
-    const bright = mix(near.x, cloth(q.div(size.mul(2))).x, smoothstep(0.3, 1, ld.sub(l0))).mul(lastDye.mul(0.14).add(0.93));
+    const bright = mix(near.x, cloth(q.div(size.mul(2))).x, smoothstep(0.3, 1, ld.sub(l0))).mul(hash(mod(near.yz, 512).add(3)).mul(0.14).add(0.93));
     lastThread.assign(mix(0.86, bright, float(1).sub(smoothstep(0.45, 1.1, max(wide.x, wide.y)))));
     const c = pow(mix(a, b, step(1 - share, p.seed)).mul(p.tint), vec3(0.4545)).toVar();
     return haze(lin((glow ? c.mul(1.15) : lit(c, max(dot(p.normal, SUN), 0))).mul(lastThread).mul(1.05)), miles);

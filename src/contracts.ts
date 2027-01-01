@@ -223,11 +223,21 @@ export interface Shade {
   haze(color: Node<'vec3'>, miles: Node<'float'>, dir: Node<'vec3'>): Node<'vec3'>;
   /** Optional full-screen pass over the finished picture. Skipped when quality.post is false. */
   post?(uv: Node<'vec2'>, color: (uv: Node<'vec2'>) => Node<'vec3'>, depth: (uv: Node<'vec2'>) => Node<'float'>): Node<'vec3'>;
-  /** Optional. One billow of a bank of cloud: `at` and the billow's `middle` in miles on screen from the bank's own
-   *  middle, its radius, a number of its own, and the bank's distance. Alpha 0 or 1. */
+  /** Optional. One billow of a cloud bank. `at` is this pixel's place in the bank's picture plane, in miles; middle
+   *  and radius place the billow there; seed is a whole number that differs between neighbours; miles is from the eye
+   *  to the bank's centre, the same for the whole bank. Alpha 0 or 1. */
   cloud?(at: Node<'vec2'>, middle: Node<'vec2'>, radius: Node<'float'>, seed: Node<'float'>, miles: Node<'float'>): Node<'vec4'>;
-  /** Optional. One puff, q in -1..1, age 0..1. */
-  smoke?(q: Node<'vec2'>, age: Node<'float'>, seed: Node<'float'>): Node<'vec4'>;
+  /** Optional. A whole plume, p in vent radii across the view from the vent; miles is from the eye to the
+   *  vent, the same for the whole plume. Alpha 0 or 1. */
+  smoke?(p: Node<'vec2'>, miles: Node<'float'>, plume: Plume): Node<'vec4'>;
+}
+export interface Plume {
+  count: number;
+  /** x, y and radius, youngest first. */
+  puff(i: Node<'int'>): Node<'vec3'>;
+  /** The youngest's age 0..1, how much older each next one is, and the youngest's number. */
+  age: Node<'vec3'>;
+  ventMiles: Node<'float'>;
 }
 /** Where a vertex of a building or tree goes, in the vertex shader. Given the position in the model. */
 export type Placing = (position: Node<'vec3'>) => {
