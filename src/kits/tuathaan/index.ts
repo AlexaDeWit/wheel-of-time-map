@@ -2,7 +2,7 @@
 // is in ../travelers.
 import type { CultureKit } from '../format';
 import { beasts } from '../travelers/beasts';
-import { camp, trees } from '../travelers/camp';
+import { camp } from '../travelers/camp';
 import { GREEN, OAK, RED, STONE, YELLOW } from '../travelers/stuffs';
 import { houseWagon, wheels, wrecked } from '../travelers/wagon';
 import { DYES, ring, seeker } from './wagons';
@@ -13,7 +13,7 @@ const kit: CultureKit = {
   id: 'tuathaan', name: 'The Tuatha’an', people: 'tuathaan',
   // Burnt wagons leave their beds and wheels: see `wrecked`.
   lasts: [STONE, OAK, RED, GREEN, YELLOW, ...DYES].map(([mat]) => mat),
-  parts: { ...wagon, ...wheels, ...wrecked, ...beasts, ...trees, ...some(camp, 'fire-ring fire-ring-broken faggots embers tripod log-seat wash-line washing washing-b') },
+  parts: { ...wagon, ...wheels, ...wrecked, ...beasts, ...some(camp, 'fire-ring fire-ring-broken faggots embers tripod log-seat wash-line washing washing-b') },
   houses: [], buildings: [seeker, ring],
 };
 export default kit;

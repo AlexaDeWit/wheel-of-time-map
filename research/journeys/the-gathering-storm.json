@@ -120,7 +120,6 @@
   ]}
  ],
  "doubts": [
-  {"about": ["dorlan", "tar-valon"], "what": "Dorlan is too near Tar Valon. Gawyn takes days of hard riding to get from there to the rebel camp, through two nights with little sleep. The map has the village 9 miles from the White Tower. Bryne’s scouts, who search widely, have only lately come within half a day of it.", "suggest": "Move Dorlan to 60 miles or more east of Tar Valon. That is within the position error of 60 that the map gives it.", "src": [{"book": "TGS", "ch": 4}, {"book": "TGS", "ch": 13}, {"book": "TGS", "ch": 24}]},
-  {"about": ["trustair", "hinderstap", "lugard"], "what": "Trustair is too far south. Verin calls it a small village in northern Murandy, and people speak of it as up in the mountains. The map has it 74 miles south of Lugard. Hinderstap is its guide, about twenty leagues to the southwest, and the map has that distance right.", "suggest": "Move both about 130 miles north, and a little west, keeping them 80 miles apart. That also fits the week’s hard ride from Malvide Narrows. Mat reckons two hundred leagues from there to Caemlyn, which then has to be by road.", "src": [{"book": "TGS", "ch": 20}, {"book": "TGS", "ch": 28}, {"book": "TGS", "ch": 36}]}
+  {"about": ["hinderstap", "caemlyn"], "what": "Hinderstap is nearer Caemlyn than Mat is told. Just before it, the way to Caemlyn is put at about two hundred leagues, or 800 miles. The map has some 470 in a straight line.", "suggest": "Leave it. Trustair, twenty leagues from Hinderstap, is in northern Murandy, and broken country and winding roads explain part of the rest.", "src": [{"book": "TGS", "ch": 20}]}
  ]
 }

@@ -75,9 +75,7 @@ export function walk(b: Raise, points: readonly Spot[], wide = 6.5, part: 'flag-
   return out;
 }
 export const tree = (b: Raise, x: number, z: number, high: number, { bloom, shade = 1, low = false }: { bloom?: Mat; shade?: number; low?: boolean } = {}) => {
-  const w = high * (low ? 1.25 : 0.74), h = high * (low ? 0.6 : 0.72), y = high - h;
-  b.put('trunk', 'trunk', x, 0, z, { size: [high * 0.07, high * 0.55, high * 0.07], seen: 0 }).put('leafy-crown', LEAF, x, y, z, { size: [w, h, w], turn: x * 1.7, seen: 0, shade });
-  if (bloom) b.put('crown-bloom', bloom, x, y, z, { size: [w, h, w], turn: x * 1.7, seen: 6 });
+  b.tree(x, z, high, { kind: low ? 'fruit' : undefined, shade, bloom });
 };
 export const bed = (b: Raise, x: number, z: number, w: number, petals: Mat, shade = 1, d = w) => b.put('bed-leaves', LEAF, x, 0, z, { size: [w, undefined, d], seen: 6, shade: 0.95 }).put('bed-flowers', petals, x, 0, z, { size: [w, undefined, d], seen: 5, shade });
 export const rose = (b: Raise, x: number, z: number, w: number, petals: Mat, shade = 1) => b.put('bush', LEAF, x, 0, z, { size: [w, w * 0.72, w], seen: 4, shade: 0.9, turn: x }).put('bush-bloom', petals, x, 0, z, { size: [w * 1.08, w * 0.8, w * 1.08], seen: 3, shade, turn: x });
