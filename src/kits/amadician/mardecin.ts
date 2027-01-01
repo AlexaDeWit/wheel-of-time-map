@@ -1,4 +1,4 @@
-// The street in Mardecin where the Yellow Ajah's signal hangs: the dressmaker's shop, and the empty one across from it.
+// The street in Mardecin where the Yellow Ajah's signal hangs: the dressmaker's shop, and the empty one near it.
 import { signs, type Building } from '../format';
 import { BRICK, CLOTHS, DARK, RED, SLATE, THATCH, YELLOW } from './mats';
 import { at, book, chimneys, house, line, rows, run, SIDES, SIZES, YARD, type Main } from './shell';
@@ -47,10 +47,10 @@ const cutler: Building = {
     SIZES,
   ],
   build(b) {
-    const m: Main = { w: 30, deep: 26, h: 11, storeys: 1, rise: 16.5, body: 'stone', skin: 'fieldstone', roof: SLATE, cover: 'slates' }, w = house(b, m), f = w.front;
+    const m: Main = { w: 30, deep: 26, h: 13.4, storeys: 1, rise: 16.5, body: 'stone', skin: 'fieldstone', roof: SLATE, cover: 'slates' }, w = house(b, m), f = w.front;
     f.put('shuttered', 'wood', -6.5, 1.6, 0.3, { size: [10, 6.8, undefined], shade: 0.9 }).put('door', 'wood', 7.6, 0.5, 0.3, { size: [4.6, 7.4, undefined], shade: 0.85 }).put('lintel', 'stone', 7.6, 7.9, 0.2, { size: [6.2, 1.1, undefined] }).put('steps', 'stone', 7.6, -0.55, 0.35);
     for (const [y, t] of [[3, 0.16], [5.6, -0.12]] as const) { f.put('box', 'wood', 7.6, y, 0.95, { size: [6.4, 0.6, 0.16], shade: 1.25 }); f.put('box', 'wood', 7.6 + t, y + 0.9, 0.95, { size: [6, 0.5, 0.16], shade: 1.1 }); }
-    signs(f, 2.4, 7.6, [['knife-cut', DARK, 0.9]], 'wood');
+    signs(f, 7.6, 9.5, [['knife-cut', DARK, 0.9]], 'wood');
     w.back.put('door', 'wood', 5, 0.3, 0.3).put('window', 'wood', -6, 3, 0.3); rows(w, m, 'left', 1); w.right.put('window-small', 'wood', 0, m.h + 4, 0.1); w.left.put('window-small', 'wood', 0, m.h + 4, 0.1);
     line(w, m, 'footing', 'stone', 0, SIDES.filter((k) => k !== 'front'), 1.4); chimneys(b, m, [-0.34]); w.back.put('barrel', 'wood', at(3, 0, m.w), 0, 1.8);
     for (let i = 0; i < 4; i++) b.put('slabs', 'stone', -21 + i * 14, 0, 23, { size: [14, undefined, 16], seen: 0 });

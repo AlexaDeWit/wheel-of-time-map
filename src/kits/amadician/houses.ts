@@ -74,6 +74,7 @@ function carved(b: Raise, p: Plot) {
   for (let k = 1; k < p.storeys; k++) { const whole = k === 1 || b.rng() < 0.5; balcony(front, 0, k * floor, whole ? p.w - 1 : p.w * 0.5, 'wood', CARVED); }
   for (const k of sides.slice(2)) { walls[k].put('barge', 'wood', 0, p.h, 0.5, { size: [p.deep, p.rise, undefined], shade: CARVED }); walls[k].put('window-small', 'wood', 0, p.h + p.rise * 0.25, 0.1); }
   b.put('chimney-stack', 'stone', (p.place === 'left' ? -0.4 : 0.4) * p.w, p.h + p.rise * 0.6, 0, { size: [undefined, p.rise * 0.4 + 6, undefined], turn: Math.PI / 2 });
+  if (b.rng() < 0.35) b.put('cote', 'wood', 0, p.h + p.rise * 0.5, p.deep * 0.2, { shade: 1.05 });
 }
 
 const PLAIN: Say[] = [
@@ -91,12 +92,14 @@ const MARDECIN: Say[] = [
 const ABILA: Say[] = [
   { what: 'Many buildings in Abila rise four storeys, and every one of them is roofed with slate.', basis: 'book', src: book('TPoD', 30, ['WH', 1]) },
   { what: 'Gray stone, and sometimes white mouldings.', basis: 'inferred', src: book('TPoD', 30), why: 'The merchant’s house where the Prophet stays has both.' },
-  { what: 'Brick for some of them, the shops, the dormers and the doors.', basis: 'guess', why: 'Mardecin builds in brick as well as stone. The books say nothing closer of Abila’s streets.' },
+  { what: 'Brick for some of them.', basis: 'inferred', src: book('ToM', 12, ['TFoH', 9]), why: 'Almizar and Mardecin, towns of the same country, build in both.' },
+  { what: 'The shops, the dormers and the doors.', basis: 'guess', why: 'The books tell of Abila’s paved streets, stone markets and watchtowers, and not of its house fronts.' },
 ];
 const AMADOR: Say[] = [
   { what: 'Rich merchants copy the lords: a large wooden house with elaborate balconies and red tiles, on a base of stone.', basis: 'book', src: book('TFoH', 18) },
   { what: 'Lords must build in wood by the king’s law, so that no house can be held against the king.', basis: 'book', src: book('TFoH', 13) },
   { what: 'Smaller houses in the same manner fill the better streets of Amador.', basis: 'guess', why: 'The books describe one merchant’s house there, and no ordinary street.' },
+  { what: 'Pigeon cotes on the roofs.', basis: 'book', src: book('TPoD', 8) },
   { what: 'How the wood is carved.', basis: 'guess', why: 'The books say that it is, and never what it shows.' },
 ];
 

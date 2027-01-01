@@ -2,7 +2,7 @@
 import { PAVING } from '../../layers/settlements/kits';
 import type { Building, Raise } from '../format';
 import { BLUE, DARK, GREEN, GREEN_TILE, RED, SLATE, TILE, YELLOW } from './mats';
-import { book, CARVED, foundation, house, SIZES, stable, stoneFence, timber, YARD, type Main, type Paint, type Side } from './shell';
+import { balcony, book, CARVED, foundation, house, SIZES, stable, stoneFence, timber, YARD, type Main, type Paint, type Side } from './shell';
 
 const LAW = { what: 'The king’s law asks lords to build in wood, so that no rebel can hold a house against the king. Once it was all stone.', basis: 'book', src: book('TFoH', 13) } as const;
 const CARVING = { what: 'What the carving looks like.', basis: 'guess', why: 'The books say that columns and balconies are ornate, and not what is carved there.' } as const;
@@ -14,7 +14,8 @@ const merchant: Building = {
     { what: 'A large wooden house with elaborate balconies, red tiles and a colonnade of carved columns. It copies a lord’s manor, but its stone base is at most ten feet high.', basis: 'book', src: book('TFoH', 18) },
     { what: 'A ramp slants along the base up to front doors carved with vines, because lords have ramps.', basis: 'book', src: book('TFoH', 18) },
     { what: 'Elaborate iron gates stand in a fence of gray stone. Behind it the bushes are clipped into cubes and balls, and a single one into a leaping horse.', basis: 'book', src: book('TFoH', 18) },
-    { what: 'Two storeys, and a stable behind.', basis: 'guess', why: 'A groom takes the horses. Neither the stable nor the floors are described.' },
+    { what: 'It has an upper floor, with a withdrawing room at the front.', basis: 'book', src: book('TFoH', 18) },
+    { what: 'No more than two storeys, and a stable behind.', basis: 'guess', why: 'A groom takes the horses. Neither the stable nor the number of floors is told.' },
     CARVING, SIZES,
   ],
   build(b) {
@@ -37,12 +38,18 @@ const merchant: Building = {
   },
 };
 
+/** What shows of a wing's inner side beside the hall: facing, windows, and balconies if there is room. */
+function innerSide(wall: Raise, long: number, high: number, out = true) {
+  const floor = high / 3; for (const y of [0, high / 2]) wall.bays('battens-high', 'wood', long, y, { size: [undefined, high / 2, undefined], seen: 0 });
+  for (let f = 0; f < 3; f++) { for (const x of long > 20 ? [-4, 8] : [0]) wall.put('window-carved', 'wood', x, f * floor + (f ? 1.1 : 2), 0.25, { size: [undefined, 8.2, undefined], shade: CARVED }); if (f && out) balcony(wall, 0, f * floor, long - 8, 'wood', CARVED); }
+}
+
 const manor: Building = {
   id: 'amadician-manor', name: 'A lord’s manor in Amadicia', place: null, ground: [270, 220], sign: null,
   says: [
-    { what: 'On a hilltop some miles from the road: a stone foundation fifty feet high, and on top of it a fanciful house of wood, all ornate balconies and red-tiled roofs.', basis: 'book', src: book('TFoH', 13) },
+    { what: 'On a hilltop some miles from the road: a stone foundation fifty feet high, and on top of it an elaborate house of wood, all ornate balconies and red-tiled roofs.', basis: 'book', src: book('TFoH', 13) },
     LAW,
-    { what: 'A ramp leads up to the doors, as at every such manor.', basis: 'book', src: book('TFoH', 18) },
+    { what: 'A ramp leads up to the doors.', basis: 'inferred', src: book('TFoH', 18, ['TFoH', 13]), why: 'Lords’ fortress manors have ramps. This one is only seen from the road.' },
     { what: 'Carved columns along the front.', basis: 'inferred', src: book('TFoH', 18), why: 'The merchant’s house that copies a lord’s has them.' },
     { what: 'Arrowslits are left in the old wall.', basis: 'guess', why: 'It was a fortress. What is left to see of that is not told.' },
     { what: 'Three storeys, and two wings.', basis: 'guess', why: 'The books speak of several roofs, and of three floors at another manor.' },
@@ -57,6 +64,7 @@ const manor: Building = {
     w.front.put('door-vines', 'wood', 0, 0, 0.3, { size: [8, 11, undefined], seen: 0, shade: 1.2 });
     for (const s of [-1, 1]) {
       timber(top.from(s * 65, 0, -8, s * -Math.PI / 2), { w: 92, deep: 36, h: 37, storeys: 3, rise: 21, paint: PLAIN, out: ['front', s < 0 ? 'right' : 'left'], blind: ['back'], every: 11.5 });
+      innerSide(top.from(s * 47, 0, 24, s * Math.PI / 2), 28, 37); innerSide(top.from(s * 47, 0, -46, s * Math.PI / 2), 16, 37, false);
       for (const z of [-26, 12]) top.put('chimney-stack', 'stone', s * 65, 49, z, { size: [undefined, 17, undefined], seen: 0 }); top.put('chimney-stack', 'stone', s * 24, 52, -14, { size: [undefined, 20, undefined], turn: Math.PI / 2, seen: 0 });
     }
     base.front.from(-14, 0, 0).bays('battlement', 'stone', 172, H, { size: [undefined, 6, undefined], z: -1.2, seen: 0 });
@@ -79,6 +87,7 @@ const lodge: Building = {
     { what: 'Blue roofs, red balconies, and a wooden spire at each corner.', basis: 'book', src: book('KoD', 'prologue') },
     { what: 'A stone ramp climbs to a broad courtyard in the middle, with balconies looking down on it.', basis: 'book', src: book('KoD', 'prologue') },
     { what: 'Stables, barns, workshops and small houses stand round it in a wide clearing, painted blue and red.', basis: 'book', src: book('KoD', 'prologue') },
+    { what: 'The spires are painted like the roofs.', basis: 'guess', why: 'The book calls them wooden, and gives no colour.' },
     { what: 'Four ranges round the court, with a gap in front for the ramp, and three storeys.', basis: 'guess', why: 'Only the court, the corners and the great size are told. Another lord’s house has three floors.' },
     CARVING, SIZES,
   ],
@@ -112,7 +121,7 @@ const jumai: Building = {
     { what: 'A lord’s house three floors high, pale green with yellow trim, under dark green tiles.', basis: 'book', src: book('TPoD', 11) },
     { what: 'It stands on a broad stone hill made by men, ten paces high. A long ramp climbs to the door, and ornately carved balconies ring the house.', basis: 'book', src: book('TPoD', 11) },
     { what: 'Tall barns and stables, a large forge and low roofs for the servants stand round it like a village, painted red and blue.', basis: 'book', src: book('TPoD', 11) },
-    { what: 'It is built as lords in Amadicia build.', basis: 'inferred', src: book('TPoD', 11, ['TFoH', 13]), why: 'A wooden house with balconies on a stone base is that country’s way. The book doesn’t name its lord’s nation.' },
+    { what: 'It is built as lords in Amadicia build.', basis: 'inferred', src: book('TPoD', 11, ['TFoH', 13]), why: 'Amador lies two days to the west, and a wooden house with balconies on a stone base is that country’s way. The book doesn’t name its lord’s nation.' },
     CARVING, SIZES,
   ],
   build(b) {
@@ -122,7 +131,7 @@ const jumai: Building = {
     w.front.put('door-vines', YELLOW, 0, 0, 0.3, { size: [8, 11, undefined], seen: 0 });
     for (const x of [-44, -14, 14, 44]) top.put('chimney-stack', 'stone', x, 55, 0, { size: [undefined, 22, undefined], turn: Math.PI / 2, seen: 0 });
     const red: Paint = { ...P, body: BLUE, pale: undefined, roof: TILE }, blue: Paint = { ...P, body: RED, pale: undefined, roof: BLUE };
-    shed(b.from(-160, 0, -40, -Math.PI / 2), 84, 34, red); shed(b.from(160, 0, -40, Math.PI / 2), 84, 34, blue); shed(b.from(-50, 0, -138), 64, 28, red); shed(b.from(50, 0, -138), 64, 28, blue);
+    shed(b.from(-160, 0, -40, -Math.PI / 2), 84, 34, red); shed(b.from(160, 0, -40, Math.PI / 2), 84, 34, blue); shed(b.from(-50, 0, -138), 64, 28, red); shed(b.from(50, 0, -138), 64, 28, blue); b.put('forge', 'stone', 50, 0, -123.7, { size: [16, 16, undefined], seen: 0 }).put('chimney', 'stone', 50, 15, -122.4, { size: [undefined, 16, undefined], seen: 0 });
     cottages(b, [[-150, 100, blue], [-106, 112, red], [110, 112, blue], [154, 100, red]]);
     b.put('yard', YARD, 0, 0, 86, { size: [260, 0.1, 130], seen: 0 }).put('well', 'stone', -40, 0, 100).put('trough', 'stone', 70, 0, 84);
   },

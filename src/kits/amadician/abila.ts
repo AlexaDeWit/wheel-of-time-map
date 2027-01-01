@@ -11,7 +11,7 @@ const prophet: Building = {
     { what: 'Slate, like every roof in Abila.', basis: 'book', src: book('TPoD', 30) },
     { what: 'The large room where the Prophet receives people has a hearth at either end.', basis: 'book', src: book('TPoD', 30) },
     { what: 'So a broad chimney stands at each end of the house.', basis: 'inferred', src: book('TPoD', 30), why: 'Two hearths at the ends of one large room need them about there.' },
-    { what: 'A paved space before the door, where his visitors leave their horses among the guards.', basis: 'book', src: book('WH', 1) },
+    { what: 'The street before it is paved, and his visitors leave their horses there among the guards.', basis: 'book', src: book('WH', 1) },
     { what: 'The doorway, the dormers and the yard behind.', basis: 'guess', why: 'Any rich merchant’s house would have something like them.' },
     SIZES,
   ],

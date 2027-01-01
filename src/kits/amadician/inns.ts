@@ -17,11 +17,11 @@ const truth: Building = {
   id: 'light-of-truth', name: 'The Light of Truth', place: 'sienda', ground: [130, 170],
   sign: { what: 'A flaring golden sun, like the one that the Children of the Light wear on their cloaks.', basis: 'book', src: book('TFoH', 13) },
   says: [
-    { what: 'One of two inns in Sienda, and the better one just now. Nobles stop here, and half the guests wear white cloaks.', basis: 'book', src: book('TFoH', 13) },
+    { what: 'One of two inns in Sienda, and crowded since the other was wrecked. Nobles stop here, and half the men in the common room wear white cloaks.', basis: 'book', src: book('TFoH', 13) },
     { what: 'The guest rooms are on the second floor. The one that Elayne and Nynaeve share has a single window, and it looks onto the street.', basis: 'book', src: book('TFoH', 13) },
     { what: 'The common room has two large fireplaces, and windows on the street.', basis: 'book', src: book('TFoH', 13, ['TFoH', 16]) },
     { what: 'The back stairs run down the outside of the house, in narrow flights of stone.', basis: 'book', src: book('TFoH', 17) },
-    { what: 'Across the yard is a stone stable under slate, with a hayloft. An alley hardly wider than a cart runs between it and a tall stone fence, to a rough wooden gate on a narrow street.', basis: 'book', src: book('TFoH', 17, ['TFoH', 13]) },
+    { what: 'Across the yard is a stone stable under slate, with a hayloft. An alley hardly wider than a cart runs between it and a tall stone fence, to a rough wooden gate, wide enough for one at a time, on a narrow street.', basis: 'book', src: book('TFoH', 17, ['TFoH', 13], ['TFoH', 16]) },
     VILLAGE,
     { what: 'The gate for coaches beside the house.', basis: 'guess', why: 'Coaches stand in the yard, and the alley behind is too narrow for them.' },
     SIZES,
@@ -41,8 +41,8 @@ const truth: Building = {
     const st = b.from(-8, 0, -40); stable(st, 66, 26, { roof: SLATE, cover: 'slates' }, [-0.28, 0.16]);
     const F = 34; // the alley runs from the stable's wall, at 25, to here
     stoneFence(b, [F, 34], [F, -54]); stoneFence(b, [F, -54], [F - 1.2, -54]);
-    b.from(29.3, 0, -54).put('plank-gate', 'wood', 0, 0, 0, { size: [6.8, 7.6, undefined], seen: 0 });
-    for (const x of [25.4, 33.2]) b.put('block', 'stone', x, 0, -54, { size: [1.2, 9, 1.8], seen: 0 });
+    b.put('block', 'stone', 27, 0, -54, { size: [2.4, 8.5, 1.6], seen: 0 }); b.from(30.9, 0, -54).put('plank-gate', 'wood', 0, 0, 0, { size: [4.1, 7.6, undefined], seen: 0 });
+    for (const x of [25.4, 28.4, 33.4]) b.put('block', 'stone', x, 0, -54, { size: [1.2, 9, 1.8], seen: 0 });
     stoneFence(b, [-58, -53], [-41, -53]); stoneFence(b, [-58, 40], [-58, -53]); stoneFence(b, [-58, 40], [-53, 40]); stoneFence(b, [-35.5, 40], [-33, 40]); yardGate(b, -44.5, 40, 13);
     b.put('yard', YARD, -10, 0, 4, { size: [90, 0.1, 64], seen: 0 }).put('strip', YARD, 29.4, 0, -20, { size: [7.6, 0.12, 74], seen: 0 }).put('yard', YARD, 0, 0, 74, { size: [116, 0.1, 20], seen: 0 });
     b.put('trough', 'stone', 12, 0, -20).put('well', 'stone', -40, 0, 14).put('hitchrail', 'wood', -12, 0, -18);

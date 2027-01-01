@@ -5,6 +5,7 @@ import { borderland as north } from '../borderland/parts';
 import type { Form, Forms } from '../format';
 import { chance, type Model, type V } from '../model';
 import { PANTILE, SLATES, pitched } from '../roofs';
+import { mine as shienar } from '../shienar/parts';
 import { parts as west } from '../two-rivers/parts';
 import { emblems } from './emblems';
 
@@ -118,7 +119,7 @@ function horse(m: Model, sides: number) {
 }
 
 export const parts: Forms = {
-  ...Object.fromEntries(FROM_WEST.map((k) => [k, west[k]])), ...Object.fromEntries(FROM_ANDOR.map((k) => [k, andor[k]])), spire: north.spire, ...emblems,
+  ...Object.fromEntries(FROM_WEST.map((k) => [k, west[k]])), ...Object.fromEntries(FROM_ANDOR.map((k) => [k, andor[k]])), spire: north.spire, forge: shienar.forge, ...emblems,
   slates: slates.bay, 'slates-end': slates.end, 'tiles-broad': broad.bay, 'tiles-broad-end': broad.end, 'slates-broad': high.bay, 'slates-broad-end': high.end, 'tiles-long': long.bay, 'tiles-long-end': long.end,
   fieldstone,
   /** The edge of a great foundation: a course that stands out, and a row of blocks under it. */
