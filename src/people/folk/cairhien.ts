@@ -1,0 +1,75 @@
+import { book, guess, inferred, type Folk } from '../format';
+
+const slashes = (n: number, inks: readonly ('d' | 'e' | 'f')[]) => Array.from({ length: n }, (_, i) => ({ y: [0.775 - i * 0.03, 0.787 - i * 0.03] as const, ink: inks[i % inks.length], wide: 44 }));
+const folk: Folk = {
+  id: 'cairhien', name: 'Cairhien', people: 'cairhienin',
+  skin: ['skin1', 'skin1', 'skin2'], hair: ['hairdark', 'hairblack', 'hairbrown', 'hairdark'],
+  says: [
+    book('Short and pale beside their neighbors.', 'NS 4', 'LoC 10'),
+    book('They dress in dark, sober colors, and slashes of color across the chest tell their rank.', 'TGH 25', 'TFoH 46', 'LoC 4'),
+    guess('Mostly dark hair.', 'Those whom the books describe mostly have it.'),
+  ],
+  looks: [
+    {
+      id: 'townsman', name: 'A townsman', build: { frame: 'man' }, tall: [5.1, 5.6], weight: 3, moves: ['walk', 'stand', 'listen'],
+      dyes: { a: ['charcoal', 'black', 'darkbrown', 'navy'], b: ['palegray', 'cream'], c: ['charcoal', 'black'] },
+      wear: (t) => t.flesh().shirt('b').breeches('c').boots('darkleather').coat({ hem: 0.3 }).hair('short'),
+      says: [book('A dark coat to the knee, without any color.', 'TGH 25', 'TFoH 46')],
+    },
+    {
+      id: 'townswoman', name: 'A townswoman', build: { frame: 'woman' }, tall: [4.8, 5.3], weight: 3, moves: ['walk', 'stand', 'talk'],
+      dyes: { a: ['charcoal', 'black', 'navy', 'darkbrown'], b: ['palegray', 'cream'] },
+      wear: (t) => t.flesh().shoes('darkleather').dress({ hem: 0.045, flare: 0.3 }).hair('back').bun('top'),
+      says: [book('Dark and severe, like all clothes of the city.', 'TGH 25', 'LoC 4'), inferred('Her hair is pinned up, but not high.', 'Towers of hair are for ladies.', 'ACoS 5')],
+    },
+    {
+      id: 'innkeeper', name: 'An innkeeper', build: { frame: 'man', girth: 1.12, belly: 0.4 }, tall: [5.2, 5.6], weight: 0.7, moves: ['listen', 'stand'],
+      dyes: { d: ['green', 'green', 'blue', 'red'] },
+      wear: (t) => t.flesh().shirt('white').breeches('charcoal').shoes('black').coat({ hem: 0.3, ink: 'gray', stripes: slashes(1, ['d']) }).hair('back'),
+      says: [book('A dark gray coat with a single stripe of color, for a man who stands a little above the crowd.', 'TGH 25')],
+    },
+    {
+      id: 'lord', name: 'A young lord', build: { frame: 'man' }, tall: [5.2, 5.7], weight: 0.4, moves: ['stand', 'walk'],
+      dyes: { a: ['black', 'navy'], d: ['red', 'blue', 'gold'], e: ['white', 'green', 'yellow'], skin: ['skin1'] },
+      wear: (t) => t.flesh().shirt('white').breeches('black', { to: 0.75 }).boots('black').coat({ hem: 0.3, stripes: [...slashes(7, ['d', 'e']), ...[0, 1, 2, 3].map((i) => ({ y: [0.5 - i * 0.035, 0.512 - i * 0.035] as const, ink: i % 2 ? ('d' as const) : ('e' as const), wide: 44 }))] }).sword().hair('frontshaved').powder(),
+      says: [book('The higher the house, the farther the slashes run down the coat. Younger lords have taken to shaving and powdering the front of their heads as soldiers do.', 'TFoH 46', 'ACoS 5')],
+    },
+    {
+      id: 'lady', name: 'A lady', build: { frame: 'woman' }, tall: [4.9, 5.3], weight: 0.4, moves: ['stand', 'walk'],
+      dyes: { a: ['black', 'navy', 'plum'], d: ['red', 'blue', 'gold'], e: ['white', 'green', 'yellow'] },
+      wear: (t) => t.flesh().shoes('black').dress({ hem: 0.04, flare: 0.62, trim: 'palegray', stripes: slashes(8, ['d', 'e']) }).hair('back').bun('tower'),
+      says: [book('Slashes of color down a dark gown, and hair piled into a high tower of curls.', 'TGH 32', 'TFoH 46', 'ACoS 5'), guess('How wide the skirt stands.', 'The books call some of them broad, but give no measure.')],
+    },
+    {
+      id: 'servant', name: 'A house servant', build: { frame: 'woman' }, tall: [4.8, 5.3], weight: 1, moves: ['carry'],
+      dyes: { a: ['charcoal', 'navy'], d: ['red', 'green', 'gold', 'blue'], b: ['white'] },
+      wear: (t) => t.flesh().shoes('black').dress({ hem: 0.05, flare: 0.26, sleeves: { cuff: 'd' } }).badge('d', 'disc', 0.08).apron('b', { flare: 0.32 }).hair('back').bun().tray('wood', ['white', 'silver']),
+      says: [book('Servants of a great house show its colors on their cuffs, and its badge.', 'LoC 17'), guess('The shape of the badge, and the apron.', 'No house is meant.')],
+    },
+    {
+      id: 'foregater', name: 'A man of the Foregate', build: { frame: 'man' }, tall: [5.1, 5.6], weight: 2, moves: ['talk', 'walk'],
+      dyes: { a: ['red', 'gold', 'purple', 'teal'], b: ['cream', 'sky'], c: ['green', 'mustard', 'plum', 'blue'], d: ['rust', 'yellow', 'green', 'sky'] },
+      wear: (t) => t.flesh().shirt('b', { open: 20 }).breeches('c', { baggy: 0.09, to: 0.85 }).shoes('leather').coat({ hem: 0.36, open: 24, loose: 0.13, collar: 'long', trim: 'd', stripes: [{ y: [0.4, 0.44], ink: 'd', wide: 70 }] }).sash('d').hair('full'),
+      says: [book('Outside the walls people wear bright cast-off finery, worn and ill matched, in place of the city\'s dark.', 'TGH 25', 'LoC 18')],
+    },
+    {
+      id: 'foregatewoman', name: 'A woman of the Foregate', build: { frame: 'woman' }, tall: [4.8, 5.3], weight: 2, moves: ['stand', 'talk', 'walk'],
+      dyes: { a: ['red', 'yellow', 'teal', 'rose'], b: ['cream', 'white'], c: ['green', 'purple', 'blue'], d: ['gold', 'rust', 'sky', 'crimson'] },
+      wear: (t) => t.flesh().shoes('leather').dress({ hem: 0.07, skirt: 'c', neck: 'round', stripes: [{ y: [0.12, 0.17], ink: 'd' }, { y: [0.24, 0.27], ink: 'a' }] }).hair('full').long(0.74).kerchief('d').shawl('d', { fringe: 'c' }),
+      says: [book('Bright scarves and shawls over skirts of any color at all.', 'TGH 25', 'ACoS 4'), guess('The bands on the skirt.', 'As if let down and mended with other cloth.')],
+    },
+    {
+      id: 'child', name: 'A Foregate child', build: { frame: 'child' }, tall: [3, 4.2], weight: 1.5, moves: ['walk', 'squat'],
+      dyes: { a: ['red', 'yellow', 'teal', 'mustard'], c: ['green', 'plum', 'blue'] },
+      wear: (t) => t.flesh().breeches('c', { baggy: 0.05, to: 0.7 }).bareLegs(0.65).barefoot().shirt('a', { hem: 0.36, loose: 0.1 }).sash('c').hair('full'),
+      says: [inferred('A grown-up\'s bright castoffs, cut down.', 'That is how the whole Foregate dresses.', 'TGH 25', 'LoC 18')],
+    },
+    {
+      id: 'elder', name: 'An old townsman', build: { frame: 'elder' }, tall: [5, 5.4], weight: 1, moves: ['staff', 'stand'],
+      dyes: { a: ['charcoal', 'black'], c: ['charcoal'] },
+      wear: (t) => t.flesh().shirt('palegray').breeches('c').shoes('black').coat({ hem: 0.28 }).hair('thin').shaft(4.8, 3, { ink: 'black' }),
+      says: [book('The same dark coat as the rest of the city.', 'TGH 25', 'TFoH 46'), guess('The stick.', 'For his age.')],
+    },
+  ],
+};
+export default folk;

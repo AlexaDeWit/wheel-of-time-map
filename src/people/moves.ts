@@ -34,7 +34,7 @@ const moves = {
   /** Telling somebody something, with the hands. */
   talk: [4, (t) => standing(t, { head: [2, wave(t, 7), wave(t, 2, 0.2)], right: { to: [0.26, -0.42 + wave(t, 0.06, 0.1), 0.52 + wave(t, 0.05)] }, left: { to: [0.3, -0.58 + Math.max(0, wave(t, 0.14, 0.4)), 0.42] } })],
   /** Arms folded, listening. */
-  listen: [6, (t) => standing(t, { left: { to: [-0.16, -0.4, 0.33], elbow: [1, -0.6, 0] }, right: { to: [-0.14, -0.45, 0.35], elbow: [1, -0.6, 0] }, head: [3, wave(t, 4), 3] })],
+  listen: [6, (t) => standing(t, { left: { to: [0.0, -0.44, 0.33], elbow: [1, -0.6, 0] }, right: { to: [0.02, -0.5, 0.4], elbow: [1, -0.6, 0] }, head: [3, wave(t, 4), 3] })],
   walk: [1.1, (t) => walking(t)],
   /** Walking with something in both arms. */
   carry: [1.15, (t) => walking(t, { chest: [-2, 2 * wave(t), 0], left: { to: holding }, right: { to: holding } })],
