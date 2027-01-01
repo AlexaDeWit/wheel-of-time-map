@@ -40,6 +40,6 @@ export const littleTower: Building = {
     for (const x of [-17, 0, 17]) { t.front.put('box', 'stone', x, 0, 0.32, { size: [10, 8.8, 0.2], shade: 0.2, seen: 0 }); for (const e of [-1, 1]) t.front.put('box', 'wood', x + e * 5.2, 0, 0.4, { size: [0.8, 9, 0.7], shade: 1.1 }); t.front.put('box', 'wood', x, 8.8, 0.4, { size: [12, 0.9, 0.9], shade: 1.1 }); }
     b.put('stump', 'wood', 0, 0, -16, { shade: 1.25 });
     b.put('trough', 'stone', 34, 0, -38, { size: [8, undefined, undefined] }).put('firewood', 'wood', -14, 0, 10, { size: [9, undefined, undefined], turn: Math.PI });
-    for (const [x, z, h] of [[-52, -20, 34], [-46, -44, 28], [48, -14, 38], [50, 30, 30]]) b.put('trunk', 'trunk', x, 0, z, { size: [h * 0.06, h * 0.5, h * 0.06], seen: 0 }).put('crown', 'leaf', x, h * 0.3, z, { size: [h * 0.5, h * 0.72, h * 0.5], seen: 0, shade: 0.92 });
+    for (const [x, z, h] of [[-52, -20, 34], [-46, -44, 28], [48, -14, 38], [50, 30, 30]]) b.tree(x, z, h);
   },
 };

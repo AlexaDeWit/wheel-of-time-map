@@ -41,6 +41,8 @@
     "seanchan-south": { "trees": { "pine": 1.5, "ash": 2, "oak": 1.5, "sourgum": 1.5, "fir": 0.5 }, "basis": "guess", "why": "From its climate.", "src": [] },
     "shara": { "trees": { "ash": 2, "pine": 1.5, "sourgum": 1.5, "paperbark": 1, "cypress": 0.5 }, "basis": "guess", "why": "From its climate. The books say almost nothing of the land.", "src": [] },
     "sea-folk-islands": { "trees": { "jungle": 2, "olive": 0.5, "fruit": 0.5 }, "basis": "guess", "why": "From its climate.", "src": [] },
-    "land-of-the-madmen": { "trees": { "pine": 2, "ash": 1, "scrub": 2 }, "basis": "guess", "why": "From its climate.", "src": [] }
+    "land-of-the-madmen": { "trees": { "pine": 2, "ash": 1, "scrub": 2 }, "basis": "guess", "why": "From its climate.", "src": [] },
+    "stedding": { "trees": { "oak": 3, "sourgum": 1.5, "ash": 3, "pine": 0.6, "paperbark": 0.4 }, "basis": "inferred", "why": "Oak, hickory, blackgum and beech, with here and there a pine or a paperbark. That is told of Stedding Tsofu, and we take the others that are lived in to be alike. Great Trees are drawn with the town.", "also": { "ash": "hickory and beech", "sourgum": "blackgum" }, "src": [{ "book": "TGH", "ch": 35 }] },
+    "abandoned-stedding": { "trees": { "oak": 1 }, "basis": "inferred", "why": "Massive old oaks are told of the one where Ituralde camps. We take the others to be alike.", "src": [{ "book": "TGS", "ch": 10 }] }
   }
 }

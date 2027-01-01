@@ -2,6 +2,7 @@
 import { BRICK } from '../../layers/settlements/kits';
 import type { CultureKit } from '../format';
 import { farm } from './al-thor-farm';
+import { foundation } from './foundation';
 import { houses } from './houses';
 import { archers, goose, whiteBoar } from './inns';
 import { manor, sickhouse } from './manor';
@@ -12,6 +13,6 @@ import { inn } from './winespring-inn';
 
 const kit: CultureKit = {
   id: 'two-rivers', name: 'The Two Rivers', people: 'two-rivers', lasts: ['stone', BRICK, REDSTONE], parts, houses,
-  buildings: [inn, farm, forge, mill, wagonBridge, footbridge, stoneBridge, archers, manor, sickhouse, whiteBoar, goose, landing, ferryInn],
+  buildings: [inn, foundation, farm, forge, mill, wagonBridge, footbridge, stoneBridge, archers, manor, sickhouse, whiteBoar, goose, landing, ferryInn],
 };
 export default kit;

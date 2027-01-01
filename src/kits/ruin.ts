@@ -49,9 +49,9 @@ const GROWTH: Record<Land, Growth> = {
   forest: {
     wall: 'broken-wall', gardens: true,
     climb: (at, x, z, [w, h], shade) => at.put('creeper', 'leaf', x, 0, z, { size: [w, h, undefined], seen: 0, shade }),
-    seize: (at, x, h, t) => at.put('roots', 'trunk', x, 0, -1, { size: [11, h, 7], seen: 0, shade: 1.15 }).put('trunk', 'trunk', x, h * 0.95, -1, { size: [2.6, t * 0.5, 2.6], seen: 0 }).put('crown', 'leaf', x, h + t * 0.32, -1, { size: [t * 0.7, t * 0.62, t * 0.7], seen: 0 }),
-    crest: (at, x, y, t) => at.put('trunk', 'trunk', x, y, -2, { size: [2.2, t * 0.5, 2.2], seen: 0 }).put('crown', 'leaf', x, y + t * 0.3, -2, { size: [t * 0.66, t * 0.66, t * 0.66], seen: 0 }),
-    fill: (at, x, z, t, shade) => at.put('trunk', 'trunk', x, 0, z, { size: [t * 0.06, t * 0.5, t * 0.06], seen: 0 }).put('crown', 'leaf', x, t * 0.3, z, { size: [t * 0.66, t * 0.78, t * 0.66], seen: 0, shade }),
+    seize: (at, x, h, t) => at.put('roots', 'trunk', x, 0, -1, { size: [11, h, 7], seen: 0, shade: 1.15 }).tree(x, -1, t, { y: h * 0.95 }),
+    crest: (at, x, y, t) => at.tree(x, -2, t, { y }),
+    fill: (at, x, z, t, shade) => at.tree(x, z, t, { shade }),
   },
   // The wind does here what trees do elsewhere: it heaps sand on whatever stops it, and rounds the stone.
   dry: {
@@ -64,14 +64,14 @@ const GROWTH: Record<Land, Growth> = {
       else at.put('scrub', WORN, x, 0, z, { size: [t * 0.17, t * 0.12, t * 0.17], turn: at.rng() * 6, seen: 0, shade: 0.85 * shade });
     },
   },
-  // Everything grows here, and nothing is well: crowns too low and too wide for their trunks, creepers the colour of a bruise.
+  // Everything grows here, and nothing is well: bent trees with few leaves, creepers the colour of a bruise.
   blight: {
     wall: 'broken-wall', gardens: false,
     climb: (at, x, z, [w, h], shade) => at.put('creeper', at.rng() < 0.5 ? ILL : ROT, x, 0, z, { size: [w, h, undefined], seen: 0, shade }),
-    seize: (at, x, h, t) => at.put('roots', BARK, x, 0, -1, { size: [11, h, 7], seen: 0, shade: 1.1 }).put('trunk', BARK, x, h * 0.95, -1, { size: [3.4, t * 0.3, 3.4], seen: 0 }).put('crown', ILL, x, h + t * 0.16, -1, { size: [t * 0.72, t * 0.3, t * 0.6], seen: 0 }),
+    seize: (at, x, h, t) => at.put('roots', BARK, x, 0, -1, { size: [11, h, 7], seen: 0, shade: 1.1 }).tree(x, -1, t * 0.7, { kind: 'blighted', y: h * 0.95 }),
     crest: (at, x, y, t) => at.put('scrub', ILL, x, y, -2, { size: [Math.min(14, t * 0.3), Math.min(8.5, t * 0.2), Math.min(14, t * 0.3)], seen: 0 }),
     fill: (at, x, z, t, shade) => {
-      if (at.rng() < 0.45) at.put('trunk', BARK, x, 0, z, { size: [t * 0.08, t * 0.3, t * 0.08], seen: 0 }).put('crown', ILL, x, t * 0.17, z, { size: [t * 0.7, t * 0.34, t * 0.58], turn: at.rng() * 6, seen: 0, shade });
+      if (at.rng() < 0.45) at.tree(x, z, t * 0.8, { kind: 'blighted', shade });
       else if (at.rng() < 0.5) at.put('scrub', ILL, x, 0, z, { size: [t * 0.2, t * 0.14, t * 0.2], turn: at.rng() * 6, seen: 0, shade });
       else at.put('crown', ROT, x, -t * 0.06, z, { size: [t * 0.26, t * 0.2, t * 0.22], turn: at.rng() * 6, seen: 0, shade: 1.1 * shade }); // a swelling, half out of the ground
     },

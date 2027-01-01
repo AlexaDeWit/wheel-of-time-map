@@ -83,8 +83,7 @@ function tower(b: Raise, x: number, z: number, high: number, { k = 1, ground = G
 
 // ---------- What grows, and what runs ----------
 const tree = (b: Raise, x: number, z: number, high: number, bloom?: Mat) => {
-  const w = high * 0.78, h = high * 0.72; b.put('trunk', 'trunk', x, 0, z, { size: [high * 0.07, high * 0.55, high * 0.07], seen: 0 }).put('leafy-crown', LEAF, x, high - h, z, { size: [w, h, w], turn: x * 1.7, seen: 0, shade: b.between(0.9, 1.05) });
-  if (bloom) b.put('crown-bloom', bloom, x, high - h, z, { size: [w, h, w], turn: x * 1.7, seen: 6 });
+  b.tree(x, z, high, { shade: b.between(0.9, 1.05), bloom });
 };
 const PETALS = [SNOW, SUN, SCARLET, VIOLET, SKY] as const;
 const bed = (b: Raise, x: number, z: number, w: number, d: number, petals: Mat) => b.put('bed-leaves', LEAF, x, 0, z, { size: [w, undefined, d], seen: 6, shade: 0.95 }).put('bed-flowers', petals, x, 0, z, { size: [w, undefined, d], seen: 5 });

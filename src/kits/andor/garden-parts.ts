@@ -1,5 +1,6 @@
 // The palace gardens: the wall made to look like a cliff, roses on frames, arbours over the walks, beds and banks of
 // flowers. Each colour is a part of its own, so one shape serves for every kind of blossom.
+import { roundsOf } from '../../trees/species';
 import type { Forms } from '../format';
 import { chance, type Model, type V } from '../model';
 import { both } from './palace-parts';
@@ -16,23 +17,12 @@ function blossom(m: Model, c: V, n: V, r: number, petals: number, tone = 1) {
 /** A tuft of leaves: a lump with few sides. */
 const tuft = (m: Model, [x, y, z]: V, r: number, h: number, n: number, tone: number, salt = 0) => m.at(tone).lathe([[r * 0.7, y], [r * (0.95 + 0.1 * chance(salt, 4)), y + h * 0.45], [r * 0.6, y + h * 0.85], [0, y + h]], n, [tone * 0.82, tone, tone * 1.14], x, z);
 
-/** The lumps of a broad tree's crown, in a cube of 20: middle, half width, half height. */
-const LUMPS: readonly (readonly [V, number, number])[] = [[[0, 11.5, 0], 7.2, 7.6], [[4.6, 8.2, 2.6], 5.2, 5], [[-4.8, 8.6, 1.8], 5, 5.2], [[0.6, 7.6, -4.9], 5, 4.9], [[-1, 7.4, 4.9], 4.9, 4.4], [[3.4, 13.4, -2.6], 4.6, 4.6], [[-3.6, 14, -1.4], 4.4, 4.4]];
+/** The boughs of a fruit tree (src/trees), to hang blossom on. */
+const LUMPS = roundsOf('fruit');
 const within = ([x, y, z]: V, but: number) => LUMPS.some(([c, r, h], i) => i !== but && ((x - c[0]) / r) ** 2 + ((y - c[1]) / h) ** 2 + ((z - c[2]) / r) ** 2 < 0.93);
-function leafy(m: Model, rich: boolean) {
-  LUMPS.forEach(([c, r0, h0], l) => {
-    const n = rich ? 10 : 6, rows = rich ? 6 : 2, r = rich ? r0 : r0 * 1.06, h = rich ? h0 : h0 * 1.06;
-    const at = (i: number, j: number): V => { const b = (j / rows) * Math.PI, a = (((i % n) + (j % 2) / 2) / n) * TAU, k = rich && j > 0 && j < rows ? 0.9 + 0.2 * chance((i % n) + l * 11, j + 90) : 1; return [c[0] + r * k * Math.sin(b) * Math.cos(a), c[1] - h * k * Math.cos(b), c[2] + r * k * Math.sin(b) * Math.sin(a)]; };
-    for (let j = 0; j < rows; j++) for (let i = 0; i < n; i++) {
-      const q = j % 2, a = at(i, j), b = at(i + 1, j), d = at(i, j + 1), e = at(i + 1, j + 1), lit = (v: V) => 0.66 + 0.026 * v[1] + (rich ? 0.14 * (chance(i + l * 7, j + 95) - 0.5) : 0), t = (u: V, v: V, w: V) => { if (!rich || ![u, v, w].every((p) => within(p, l))) m.at(lit([0, (u[1] + v[1] + w[1]) / 3, 0])).tri(u, v, w); };
-      // Every other row is shifted by half a step, so the leaning sides of the triangles change over.
-      if (q) { if (j > 0) t(a, e, b); if (j < rows - 1) t(a, d, e); } else { if (j > 0) t(a, d, b); if (j < rows - 1) t(b, d, e); }
-    }
-  });
-}
-/** A point near the outside of those lumps, and the way it faces. */
+/** A point near the outside of those, and the way it faces. */
 function onCrown(i: number, n: number): { at: V; out: V } | null {
-  const l = i % 7, [c, r, h] = LUMPS[l], t = (Math.floor(i / 7) + 0.5) / Math.ceil(n / 7), b = Math.acos(1 - 1.8 * t), a = Math.floor(i / 7) * 2.39996 + l, out: V = [Math.sin(b) * Math.cos(a), Math.cos(b), Math.sin(b) * Math.sin(a)], at: V = [c[0] + r * out[0] * 1.02, c[1] + h * out[1] * 1.02, c[2] + r * out[2] * 1.02];
+  const l = i % LUMPS.length, [c, r, h] = LUMPS[l], t = (Math.floor(i / LUMPS.length) + 0.5) / Math.ceil(n / LUMPS.length), b = Math.acos(1 - 1.35 * t), a = Math.floor(i / LUMPS.length) * 2.39996 + l, out: V = [Math.sin(b) * Math.cos(a), Math.cos(b), Math.sin(b) * Math.sin(a)], at: V = [c[0] + r * out[0] * 1.02, c[1] + h * out[1] * 1.02, c[2] + r * out[2] * 1.02];
   return within(at, l) ? null : { at, out };
 }
 
@@ -81,9 +71,8 @@ export const gardenParts: Forms = {
   'bird-flowers': both([7, 4.6, 7], 1.5, (m) => { for (let i = 0; i < 14; i++) { const a = i * 2.4, r = 3 * Math.sqrt((i + 0.5) / 14), x = r * Math.cos(a), z = r * Math.sin(a), y = 2.8 + 1.1 * chance(i, 13), c = Math.cos(a), s = Math.sin(a), p = (f: number, u: number, v: number): V => [x + f * c - u * s, y + v, z + f * s + u * c]; for (const e of [-1, 1]) { m.at(1.05).tri(p(-0.5, 0, 0), p(0.3, 0, 0), p(-0.4, e * 0.95, 0.6)).tri(p(0.3, 0, 0), p(-0.5, 0, 0), p(-0.4, e * 0.95, 0.6)); } m.at(0.85).tri(p(0.2, -0.16, 0), p(0.9, 0, 0.25), p(0.2, 0.16, 0)).tri(p(0.2, 0.16, 0), p(0.9, 0, 0.25), p(0.2, -0.16, 0)); } }, 0.4),
   bush: both([7, 5, 7], 1.7, (m, rich) => { const n = rich ? 14 : 7, prof: [number, number][] = [[2.4, -0.3], [3.3, 1.2], [3.3, 2.8], [2.4, 4.1], [0, 4.9]]; for (let k = 1; k < prof.length; k++) for (let i = 0; i < n; i++) { const p = (j: number, c: number): V => { const q = c % n, a = (q / n) * TAU, r = prof[j][0] * (rich ? 0.88 + 0.24 * chance(q, j + 14) : 1); return [r * Math.cos(a), prof[j][1], r * Math.sin(a)]; }, a = p(k - 1, i), b = p(k - 1, i + 1), c = p(k, i + 1), d = p(k, i); m.at(0.74 + 0.11 * k + (rich ? 0.12 * (chance(i, k + 20) - 0.5) : 0)).tri(a, d, c); if (k > 0) m.tri(a, c, b); } }),
   'bush-bloom': both([7.6, 5.6, 7.6], 1.7, (m, rich) => { const n = rich ? 70 : 16; for (let i = 0; i < n; i++) { const t = (i + 0.5) / n, a = i * 2.39996, y = 0.9 + 3.9 * t, r = 3.45 * Math.sqrt(Math.max(0.02, 1 - Math.max(0, (y - 2) / 3) ** 2)); blossom(m, [r * Math.cos(a), y, r * Math.sin(a)], [Math.cos(a), 1.6 * t, Math.sin(a)], rich ? 0.36 : 0.7, rich ? 6 : 4, 0.92 + 0.16 * chance(i, 15)); } }, 0.5),
-  /** The crown of a broad tree, and what it bears in flower or in fruit: of the same size. */
-  'leafy-crown': both([20, 20, 20], 3, leafy, 1.2),
-  'crown-bloom': both([20, 20, 20], 3, (m, rich) => { const n = rich ? 560 : 105; for (let i = 0; i < n; i++) { const p = onCrown(i, n); if (p) blossom(m, p.at, p.out, rich ? 0.5 : 1, rich ? 5 : 3, 0.92 + 0.16 * chance(i, 16)); } }, 1),
+  /** What a fruit tree bears in flower or in fruit: see `Raise.tree`. */
+  'crown-bloom': both([26, 22, 26], 3, (m, rich) => { const n = rich ? 560 : 105; for (let i = 0; i < n; i++) { const p = onCrown(i, n); if (p) blossom(m, p.at, p.out, rich ? 0.6 : 1.25, rich ? 5 : 3, 0.92 + 0.16 * chance(i, 16)); } }, 1),
 
   /** Slats against a wall, and the roses woven through them. */
   trellis: both([10, 7.4, 0.9], 1.35, (m, rich) => { for (let i = 0; i < (rich ? 11 : 4); i++) { const x = -4.8 + (i * 9.6) / (rich ? 10 : 3); m.at(0.95).slab(x - 0.1, 0, 0.55, x + 0.1, 7.2, 0.7); } for (let j = 0; j < (rich ? 6 : 2); j++) { const y = 0.8 + j * (rich ? 1.2 : 5); m.at(1.05).slab(-5, y, 0.68, 5, y + 0.18, 0.84); } }, 0.3),

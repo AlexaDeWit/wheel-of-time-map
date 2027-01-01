@@ -76,7 +76,7 @@ async function start() {
   let stock: Stock | null = null, count = 0, now = items[0], radius = 50, middle = new Vector3();
   const tags = el('div', '', root), panel = el('div', '', root), bar = el('div', '', root), list = el('nav'), about = el('div');
   panel.id = 'panel'; bar.id = 'bar';
-  el('h1', 'Buildings', panel); el('p', 'Made at true size for the map. The houses of the Two Rivers stand on it now, and the others follow.', panel);
+  el('h1', 'Buildings', panel); el('p', 'Made at true size for the map. The houses of most peoples stand in their towns now. The great buildings follow.', panel);
   panel.append(list, about);
   const buttons = new Map<string, HTMLButtonElement>();
   let group = '';

@@ -11,6 +11,7 @@ import { parts as west } from '../two-rivers/parts';
 import { emblems } from './emblems';
 import { moreEmblems } from './more-emblems';
 import { moreParts } from './more-parts';
+import { baerlonParts } from './baerlon-parts';
 import { gateParts } from './gate-parts';
 
 const tile = pitched(PANTILE, [8, 18, 37]), slate = pitched(SLATES, [8, 18, 37]);
@@ -73,7 +74,7 @@ const ashlar = (w: number, rows: number): Form => ({
 });
 
 export const parts: Forms = {
-  ...Object.fromEntries(FROM_WEST.map((k) => [k, west[k]])), ...Object.fromEntries(FROM_SOUTH.filter((k) => k in south).map((k) => [k, south[k]])), ...emblems, ...moreEmblems, ...gateParts, ...moreParts, ...palaceParts, ...gardenParts,
+  ...Object.fromEntries(FROM_WEST.map((k) => [k, west[k]])), ...Object.fromEntries(FROM_SOUTH.filter((k) => k in south).map((k) => [k, south[k]])), ...emblems, ...moreEmblems, ...gateParts, ...moreParts, ...baerlonParts, ...palaceParts, ...gardenParts,
   tiles: tile.bay, 'tiles-end': tile.end, slates: slate.bay, 'slates-end': slate.end,
   'tile-hip': hipped(PANTILE, [44, 16, 30]), 'slate-hip': hipped(SLATES, [44, 16, 30]),
   // Houses are higher here than in the Two Rivers, and a fallen stack can stand 23 high.

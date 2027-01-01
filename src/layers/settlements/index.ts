@@ -6,11 +6,13 @@
 // houses. Nearer, every terrace is there at its own size. Within a short walk, close.ts builds the real thing.
 import { Frustum, Matrix4, Sphere, Vector3 } from 'three/webgpu';
 import { bent } from '../../core/globe';
-import { FEET_PER_MILE, type Ctx, type Harbour, type Landmark, type Layer, type Place, type XY } from '../../contracts';
+import { FEET_PER_MILE, type Ctx, type Harbour, type Landmark, type Layer, type Place, type World, type XY } from '../../contracts';
 import { warmth } from '../../core/shader';
 import { isFilled, type Pad } from '../../core/pad';
 import { standingFt } from '../../core/ground';
 import { padsOf } from '../../core/pads';
+import type { PlacedLandmark } from '../../landmarks/kit';
+import { standAt } from '../landmarks/place';
 import { COUNTRY, FLOOR, SEEN, Use } from './basics';
 import type { Neighbour } from './country';
 import { dropFootprint, setFootprint, setWays } from './footprint';
@@ -74,14 +76,24 @@ let ctx: Ctx, pool: Pool, desk: Desk, keys = 0, towns: TownState[] = [], stop: (
 const at = new Vector3(), frustum = new Frustum(), view = new Matrix4(), ball = new Sphere();
 
 const models = import.meta.glob<{ default: Landmark }>('../../landmarks/*/index.ts');
-async function clearCircles(places: Place[]): Promise<Map<string, number>> {
-  const sizes = new Map<string, number>();
+/** The ground each landmark's model keeps to itself. `whole`: it may be all there is of its place. */
+async function clearCircles({ places, lines, meta }: World): Promise<Map<string, { sizeFt: number; whole: boolean; circles: { pos: XY; r: number }[] }>> {
+  const out: Awaited<ReturnType<typeof clearCircles>> = new Map(), rivers = lines.filter((l) => l.type === 'river');
   await Promise.all(places.map(async (p) => {
     const load = p.landmark && models[`../../landmarks/${p.landmark}/index.ts`];
     if (!load) return;
-    try { sizes.set(p.id, (await load()).default.sizeFt); } catch { /* the landmarks layer reports it */ }
+    try {
+      const model = (await load()).default as PlacedLandmark, { sizeFt } = model;
+      if (model.river !== 'span') { out.set(p.id, { sizeFt, whole: true, circles: [{ pos: p.pos, r: sizeFt / 2 + 40 }] }); return; }
+      // A bridge: a line across the river, with room for a square at either end.
+      const { pos, turn, grow } = standAt(model, p.pos, rivers, meta.xMax - meta.xMin), half = (sizeFt / 2) * grow, n = Math.ceil(half / 250);
+      out.set(p.id, { sizeFt, whole: false, circles: Array.from({ length: 2 * n + 1 }, (_, k) => {
+        const along = ((k / n - 1) * half) / FEET_PER_MILE;
+        return { pos: [pos[0] + along * Math.cos(turn), pos[1] + along * Math.sin(turn)] as XY, r: k === 0 || k === 2 * n ? 440 * grow : 260 };
+      }) });
+    } catch { /* the landmarks layer reports it */ }
   }));
-  return sizes;
+  return out;
 }
 
 function wetness(t: TownState): number {
@@ -456,7 +468,7 @@ function beside(at: XY): [Neighbour[], Clear[]] {
   const near: Neighbour[] = [], clear: Clear[] = [];
   for (const t of towns) if (!t.country && !t.port) {
     const x = (t.pos[0] - at[0]) * FEET_PER_MILE, z = (at[1] - t.pos[1]) * FEET_PER_MILE, run = t.R * suburbs(t.place), bare = bareFt(t.place.id);
-    if (Math.max(Math.abs(x), Math.abs(z)) > COUNTRY / 2 + t.R * 1.5 + 9000 + run * 3) continue;
+    if (Math.max(Math.abs(x), Math.abs(z)) > COUNTRY / 2 + t.R * 1.5 + Math.max(9000, bare) + run * 3) continue;
     // planTown() builds this far out along the roads itself.
     near.push({ x, z, r: bare ? t.R + bare : t.R * 1.05 + Math.min(t.R * 0.38, 4000), run, fields: bare ? t.R + bare : t.R * 1.1 + Math.min(t.R * 1.8, 9000) });
     clear.push({ x, z, r: bare ? t.R + bare : t.R * 1.1 });
@@ -497,21 +509,21 @@ const settlements: Layer = {
   name: 'settlements',
   async init(c) {
     ctx = c;
-    const places = c.world.places, sizes = await clearCircles(places), lap = c.world.meta.xMax - c.world.meta.xMin;
+    const places = c.world.places, sizes = await clearCircles(c.world), lap = c.world.meta.xMax - c.world.meta.xMin;
     towns = [];
     const laid = padsOf(c.world);
     pads = [...laid.values()];
-    models3d = places.flatMap((p) => (sizes.has(p.id) && !laid.has(p.landmark!) ? [{ pos: p.pos, r: sizes.get(p.id)! / 2 + 40 }] : []));
+    models3d = places.flatMap((p) => (sizes.has(p.id) && !laid.has(p.landmark!) ? sizes.get(p.id)!.circles : []));
     for (const place of places) {
       const R = radiusFt(place), mine = sizes.get(place.id);
       // A model that is the whole place needs no town round it.
-      if (!isTown(place) || (mine && (mine / 2 > R * 0.7 || place.type !== 'city' && place.type !== 'town' && place.type !== 'village'))) continue;
+      if (!isTown(place) || (mine && (mine.whole && mine.sizeFt / 2 > R * 0.7 || place.type !== 'city' && place.type !== 'town' && place.type !== 'village'))) continue;
       const clear: Clear[] = [];
       for (const o of places) {
-        const size = sizes.get(o.id);
-        if (!size) continue;
-        const dx = o.pos[0] - place.pos[0], x = (dx - Math.round(dx / lap) * lap) * FEET_PER_MILE, z = (place.pos[1] - o.pos[1]) * FEET_PER_MILE;
-        if (Math.hypot(x, z) < R * 2 + size) clear.push({ x, z, r: size / 2 + 40 });
+        for (const { pos, r } of sizes.get(o.id)?.circles ?? []) {
+          const dx = pos[0] - place.pos[0], x = (dx - Math.round(dx / lap) * lap) * FEET_PER_MILE, z = (place.pos[1] - pos[1]) * FEET_PER_MILE;
+          if (Math.hypot(x, z) < R * 2 + r * 2) clear.push({ x, z, r });
+        }
       }
       towns.push(fresh(place, R, clear, !!mine || isDrawn(place)));
     }

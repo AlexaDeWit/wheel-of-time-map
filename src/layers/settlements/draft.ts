@@ -97,7 +97,7 @@ export class Draughtsman {
     const kept: Kept = { plan, floored: plan.floored ?? tileAt, number, districts: [] }, districts = yield* this.split(kept, plan.floored ? () => undefined : tileAt, country ? THIN : districtFt(plan.radius), distant);
     plan.parts.length = plan.details.length = 0; // its districts hold what is still needed
     this.kept.set(key, kept);
-    return { ...(yield* this.named(districts.map((d) => d.far))), urban: plan.urban, districts, tiles, reach, built, toward, walk, spots: country?.spots };
+    return { ...(yield* this.named(districts.map((d) => d.far))), urban: plan.urban, districts, tiles, reach, built, toward, walk, spots: country?.spots ?? plan.clear };
   }
 
   /** Sorts a plan's parts into districts. Fields go into larger ones. */
