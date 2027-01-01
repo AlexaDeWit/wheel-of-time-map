@@ -5,7 +5,7 @@ import { createBus } from './bus';
 import { standingFt } from './ground';
 import { layers, terrain } from './layers';
 import { loadWorld } from './loader';
-import { late } from './motion';
+import { Clock, late } from './motion';
 import { Post } from './post';
 import { MOST_TILES, SlowFrameWatch, startQuality } from './quality';
 import { pickers } from './picked';
@@ -113,14 +113,14 @@ export async function startApp(root: HTMLElement, onLost: () => void, { times = 
   await start(flight);
   const ready = Promise.all(layers.map(start)).then(() => {});
 
-  const slow = new SlowFrameWatch();
+  const slow = new SlowFrameWatch(), clock = new Clock();
   let last = performance.now(), clear = Infinity; // miles above the ground, in the last frame
   const time0 = last;
   renderer.setAnimationLoop((now) => {
     const dt = Math.max(0, (now - last) / 1000);
     last = now;
     if (!locked && slow.step(dt, quality)) bus.emit('quality', quality);
-    const f: Frame = { dt: Math.min(dt, 0.1), time: (now - time0) / 1000, altitudeMiles: 0 };
+    const f: Frame = { dt: clock.step(dt), time: (now - time0) / 1000, altitudeMiles: 0 };
 
     if (running.includes(flight)) update(flight, f);
     space.follow(camera, clear);

@@ -97,19 +97,19 @@ it('finds the water on sharp bends', () => {
 
 it('finds the distance to a slanted shore', () => {
   const n = 32, ft = Float32Array.from({ length: n * n }, (_, i) => ((i % n) + Math.floor(i / n) - 30.5) * 10);
-  const d = shoreDistance(ft, n, 2, 1000);
+  const work = shoreDistance(ft, n, 2, 1000);
+  let step = work.next();
+  while (!step.done) step = work.next();
+  const d = step.value;
   for (const [c, r] of [[15, 15], [10, 12], [20, 18]]) expect(d[r * n + c]).toBeCloseTo(((c + r - 30.5) / Math.SQRT2) * 2, 0);
 });
 
 it('samples the seabed again when it changes part way through', () => {
   const space = new MovingSpace({ xMin: -LAP / 2, xMax: LAP / 2 } as WorldMeta), f = new Field(16, 2), eye = { pos: [0, 0] as const, height: 4 };
-  let ft = 0;
-  const terrain = { elevFt: () => ft, onRefine: () => () => {}, cover: () => null };
-  f.update(space, terrain, eye, 8);
-  ft = -500;
-  f.touch(space, -1, -1, 1, 1);
-  f.update(space, terrain, eye, 8);
-  f.update(space, terrain, eye, 16);
+  let ft = 0, asked = 0;
+  const terrain = { elevFt: () => { if (++asked === 100) { ft = -500; f.touch(space, -1, -1, 1, 1); } return ft; }, onRefine: () => () => {}, cover: () => null };
+  f.update(space, terrain, eye, Infinity);
+  f.update(space, terrain, eye, Infinity);
   expect(DataUtils.fromHalfFloat((f.texture.image.data as unknown as Uint16Array)[0])).toBe(-500);
 });
 

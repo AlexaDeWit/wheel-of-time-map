@@ -70,8 +70,10 @@ export class Footing {
     }
     if (!(this.x1 > this.x0 && this.z1 > this.z0)) return;
     for (let i = 0; i < index.length; i += 3) {
-      const xs = [0, 1, 2].map((k) => this.column(pos[index[i + k] * 3])), zs = [0, 1, 2].map((k) => this.row(pos[index[i + k] * 3 + 2]));
-      for (let r = Math.min(...zs); r <= Math.max(...zs); r++) for (let c = Math.min(...xs); c <= Math.max(...xs); c++) this.cells[r * CELLS + c].push(i);
+      const a = index[i] * 3, b = index[i + 1] * 3, c = index[i + 2] * 3;
+      const c0 = this.column(Math.min(pos[a], pos[b], pos[c])), c1 = this.column(Math.max(pos[a], pos[b], pos[c]));
+      const r0 = this.row(Math.min(pos[a + 2], pos[b + 2], pos[c + 2])), r1 = this.row(Math.max(pos[a + 2], pos[b + 2], pos[c + 2]));
+      for (let r = r0; r <= r1; r++) for (let k = c0; k <= c1; k++) this.cells[r * CELLS + k].push(i);
     }
   }
   private column(x: number) { return Math.min(CELLS - 1, Math.floor(((x - this.x0) / (this.x1 - this.x0)) * CELLS)); }

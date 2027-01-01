@@ -109,7 +109,7 @@ jobs:
         env: { URL: '${{ steps.deploy.outputs.page_url }}' }
         run: |
           node tools/release/live.mjs "$URL"
-          node tools/flight/run.mjs --url "$URL"
+          node tools/flight/run.mjs --url "$URL" --screen phone # both screens flew these same files before they went out
       # Tagged only once it is live and has passed. A rollback gets no tag, so the release it replaced
       # still counts as published and doesn't come back the next night.
       - if: steps.pick.outputs.go && !inputs.ref

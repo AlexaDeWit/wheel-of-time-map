@@ -121,8 +121,17 @@ export class Course {
     return { x, y, nx, ny, h: ft / FEET_PER_MILE, gx, gy, halfWidth, along: s };
   }
 
+  private box?: [number, number, number, number];
+  private bounds(): [number, number, number, number] {
+    const all = this.pieces();
+    return [Math.min(...all.map((p) => p.minX)), Math.min(...all.map((p) => p.minY)), Math.max(...all.map((p) => p.maxX)), Math.max(...all.map((p) => p.maxY))];
+  }
   /** Forget heights in a box whose ground changed. */
   forget(minX: number, minY: number, maxX: number, maxY: number) {
+    const [x0, y0, x1, y1] = (this.box ??= this.bounds());
+    if (y1 < minY - 1 || y0 > maxY + 1) return;
+    const ahead = (((x0 - maxX - 1) % this.lap) + this.lap) % this.lap; // from the box eastwards to this course
+    if (ahead > 0 && ahead + (x1 - x0) + (maxX - minX) + 2 < this.lap) return;
     for (const [key, { x, y }] of this.nodes) {
       if (y < minY - 1 || y > maxY + 1) continue;
       const over = (((x - minX + 1) % this.lap) + this.lap) % this.lap;

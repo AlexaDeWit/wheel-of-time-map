@@ -23,12 +23,12 @@ function shapeFt(x: number, z: number, foot: number): number {
 
 const shayolGhul: PlacedLandmark = {
   id: 'shayol-ghul', placeId: 'shayol-ghul', sizeFt: 2 * REACH, isGround: true,
-  build(level, style, rich = false) {
+  *build(level, style, rich = false) {
     const [rings, segments] = ([rich ? [120, 200] : [60, 110], [36, 72], [18, 36]] as const)[level];
     const onSlope = (x: number, z: number) => (g: Ground) => Math.max(shapeFt(x, z, footFt(g, REACH)), g.at(x, z));
     let foot = 0;
     const out = new Group().add(
-      patch(style, {
+      yield* patch(style, {
         rings, segments,
         point(ring, turn) {
           const r = REACH * (ring / rings) ** 1.35, a = turn * 2 * Math.PI;
@@ -44,7 +44,7 @@ const shayolGhul: PlacedLandmark = {
           return { a: Biome.BlastedLands, b: Biome.Rock, mix: 0.35 * pale };
         },
       }),
-      patch(style, { // the fog of Thakan'dar, a sea of swells lapping round the foot
+      yield* patch(style, { // the fog of Thakan'dar, a sea of swells lapping round the foot
         doubleSided: true,
         rings: level === 0 ? 24 : 12, segments: level === 0 ? 72 : 36,
         point(ring, turn) {
@@ -63,7 +63,7 @@ const shayolGhul: PlacedLandmark = {
     if (level < 2) {
       const kit = new Kit();
       for (const [x, z] of FORGES) kit.add('glow', block(700, 380, 420, 0.6), at(x * MILE, 0, z * MILE));
-      out.add(riding(kit.build(style), (g) => footFt(g, REACH) + 1_150));
+      out.add(riding(yield* kit.build(style), (g) => footFt(g, REACH) + 1_150));
     }
     return out.add(smokeVent(...VENT, 700, onSlope(...VENT)));
   },

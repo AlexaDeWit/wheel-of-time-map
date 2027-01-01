@@ -266,6 +266,7 @@ export type Placing = (position: Node<'vec3'>) => {
 export interface Landmark {
   id: string; placeId: string;
   sizeFt: number;
-  /** level 0 near, 1 mid, 2 far silhouette. Merge by role: at most 6 draw calls a level. */
-  build(level: 0 | 1 | 2, style: StylePack): Object3D;
+  /** level 0 near, 1 mid, 2 far silhouette. Merge by role: at most 6 draw calls a level. Write it as `*build` and
+   *  `yield` every half millisecond or so of work: a model built in one go stops the picture. */
+  build(level: 0 | 1 | 2, style: StylePack): Object3D | Generator<void, Object3D>;
 }
