@@ -277,7 +277,11 @@ const vegetation: Layer = {
       news.push({ n: ++told, x0: x - half, x1: x + half, y0, y1, wide });
     };
     stops = [onFootprint((_, was, now) => {
-      if (now.spots) { for (const s of was ? [] : now.spots) tell(now.pos[0] + s.x - s.r, now.pos[1] + s.y - s.r, now.pos[0] + s.x + s.r, now.pos[1] + s.y + s.r, Infinity); return; }
+      if (now.spots) { // what is the same as before has its clearing already
+        const old = was?.spots ?? [], apart = (a: typeof old, b: typeof old) => a.filter((s) => !b.some((o) => o.x === s.x && o.y === s.y && o.r === s.r));
+        for (const s of [...apart(now.spots, old), ...apart(old, now.spots)]) tell(now.pos[0] + s.x - s.r, now.pos[1] + s.y - s.r, now.pos[0] + s.x + s.r, now.pos[1] + s.y + s.r, Infinity);
+        return;
+      }
       for (const f of was ? [was, now] : [now]) { const r = f.fields * Math.max(1, (reach(TOP) / 6) ** 0.6); tell(f.pos[0] - r, f.pos[1] - r, f.pos[0] + r, f.pos[1] + r, Infinity); }
       // Ground much finer than a chunk's own spacing hardly moves its trees.
     }), c.terrain.onRefine((x0, y0, x1, y1) => tell(x0, y0, x1, y1, (x1 - x0) / 0.4))];
