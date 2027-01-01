@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { Line } from '../../contracts';
 import { groundData, type PlacedLandmark } from '../../landmarks/kit';
 import neutral from '../../styles/neutral';
-import { heightOn, levelFor, modelToWorld, sizeFactor, standAt, worldToModel } from './place';
+import { Footing, levelFor, modelToWorld, sizeFactor, standAt, worldToModel } from './place';
 
 const models = import.meta.glob<{ default: PlacedLandmark }>('../../landmarks/*/index.ts', { eager: true });
 const flatLand = { levelFt: 500, at: () => 500 };
@@ -87,9 +87,9 @@ describe('ground laid by a model', () => {
     }
   });
   it('reads the height of a slope, and nothing beside it', () => {
-    const pos = [0, 0, 0, 100, 50, 0, 0, 0, 100, 100, 50, 100], index = [0, 2, 1, 1, 2, 3];
-    expect(heightOn(pos, index, 20, 30)).toBeCloseTo(10);
-    expect(heightOn(pos, index, 90, 80)).toBeCloseTo(45);
-    expect(heightOn(pos, index, 101, 50)).toBeNull();
+    const pos = [0, 0, 0, 100, 50, 0, 0, 0, 100, 100, 50, 100], ground = new Footing(pos, [0, 2, 1, 1, 2, 3]);
+    expect(ground.at(20, 30)).toBeCloseTo(10);
+    expect(ground.at(90, 80)).toBeCloseTo(45);
+    expect(ground.at(101, 50)).toBeNull();
   });
 });

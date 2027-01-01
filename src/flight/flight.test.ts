@@ -181,6 +181,17 @@ describe('trips', () => {
     expect(r.clear).toBeLessThan(AFOOT);
     expect(r.heading).toBeCloseTo(90);
   });
+  it.each([[0, 1.2], [1500, 1.2], [1500, 0.02], [1500, MIN_CLEAR], [300, MIN_CLEAR]])('settles gently on ground %i ft up, from %f miles', async (ft, clear) => {
+    const r = make(() => ft);
+    r.place([0, 0], clear, 0, -20);
+    const trip = clear < AFOOT ? r.stepTo([0, 0.008]) : r.flyTo([0, 0.1], { land: 0 });
+    let y = r.y, most = 0, top = 0;
+    run(r, {}, 8, () => { if (r.clear < 0.002) most = Math.max(most, Math.abs(r.y - y)); y = r.y; top = Math.max(top, r.clear); });
+    await trip;
+    expect(r.clear).toBeCloseTo(MIN_CLEAR, 5);
+    expect(most * 6000).toBeLessThan(3);
+    if (clear < AFOOT) expect(top).toBeLessThan(0.003);
+  });
   it('gives way to a hand, and its promise still resolves', async () => {
     const r = make(), trip = r.flyTo([500, 0]);
     run(r, {}, 0.5);

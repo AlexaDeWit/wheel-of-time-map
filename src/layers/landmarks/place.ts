@@ -57,18 +57,40 @@ export function worldToModel({ pos, turn, grow }: Stand, p: XY, lap: number): [x
   return [dx * c + dy * s, dx * s - dy * c];
 }
 
-/** Height of a mesh of triangles straight above or below a point, or null beside it. The highest if they overlap. */
-export function heightOn(pos: ArrayLike<number>, index: ArrayLike<number>, x: number, z: number): number | null {
-  let top: number | null = null;
-  for (let i = 0; i < index.length; i += 3) {
-    const a = index[i] * 3, b = index[i + 1] * 3, c = index[i + 2] * 3;
-    const ax = pos[a] - x, az = pos[a + 2] - z, bx = pos[b] - x, bz = pos[b + 2] - z, cx = pos[c] - x, cz = pos[c + 2] - z;
-    const u = bx * cz - cx * bz, v = cx * az - ax * cz, w = ax * bz - bx * az, sum = u + v + w;
-    if (!sum || (u < 0 || v < 0 || w < 0) && (u > 0 || v > 0 || w > 0)) continue;
-    const h = (pos[a + 1] * u + pos[b + 1] * v + pos[c + 1] * w) / sum;
-    if (top === null || h > top) top = h;
+const CELLS = 64;
+/** Finds the height of a mesh of triangles above or below a point. Heights may change later, x and z may not. */
+export class Footing {
+  private readonly cells: number[][] = Array.from({ length: CELLS * CELLS }, () => []);
+  private x0 = Infinity; private z0 = Infinity; private x1 = -Infinity; private z1 = -Infinity;
+
+  constructor(private readonly pos: ArrayLike<number>, private readonly index: ArrayLike<number>) {
+    for (let i = 0; i < pos.length; i += 3) {
+      this.x0 = Math.min(this.x0, pos[i]); this.x1 = Math.max(this.x1, pos[i]);
+      this.z0 = Math.min(this.z0, pos[i + 2]); this.z1 = Math.max(this.z1, pos[i + 2]);
+    }
+    for (let i = 0; i < index.length; i += 3) {
+      const xs = [0, 1, 2].map((k) => this.column(pos[index[i + k] * 3])), zs = [0, 1, 2].map((k) => this.row(pos[index[i + k] * 3 + 2]));
+      for (let r = Math.min(...zs); r <= Math.max(...zs); r++) for (let c = Math.min(...xs); c <= Math.max(...xs); c++) this.cells[r * CELLS + c].push(i);
+    }
   }
-  return top;
+  private column(x: number) { return Math.min(CELLS - 1, Math.floor(((x - this.x0) / (this.x1 - this.x0)) * CELLS)); }
+  private row(z: number) { return Math.min(CELLS - 1, Math.floor(((z - this.z0) / (this.z1 - this.z0)) * CELLS)); }
+
+  /** Null beside the mesh. The highest if it overlaps itself. */
+  at(x: number, z: number): number | null {
+    if (!(x >= this.x0 && x <= this.x1 && z >= this.z0 && z <= this.z1)) return null;
+    const { pos, index } = this;
+    let top: number | null = null;
+    for (const i of this.cells[this.row(z) * CELLS + this.column(x)]) {
+      const a = index[i] * 3, b = index[i + 1] * 3, c = index[i + 2] * 3;
+      const ax = pos[a] - x, az = pos[a + 2] - z, bx = pos[b] - x, bz = pos[b + 2] - z, cx = pos[c] - x, cz = pos[c + 2] - z;
+      const u = bx * cz - cx * bz, v = cx * az - ax * cz, w = ax * bz - bx * az, sum = u + v + w;
+      if (!sum || (u < 0 || v < 0 || w < 0) && (u > 0 || v > 0 || w > 0)) continue;
+      const h = (pos[a + 1] * u + pos[b + 1] * v + pos[c + 1] * w) / sum;
+      if (top === null || h > top) top = h;
+    }
+    return top;
+  }
 }
 
 /** Miles from the camera to a point in the scene. */

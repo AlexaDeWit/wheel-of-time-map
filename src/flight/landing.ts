@@ -1,9 +1,13 @@
 // Going down to stand on the ground, and up again.
 import type { Ctx, Place, XY } from '../contracts';
+import { footprints } from '../layers/settlements/footprint';
 import type { Rig } from './rig';
 import { clamp } from './view';
 
 const TOWNS = new Set(['city', 'town', 'village', 'fortress', 'stedding']);
+
+/** Miles south of a great building at which to stand. 0.45 is on an avenue of Tar Valon. */
+const STAND_BACK: Record<string, number> = { 'white-tower': 0.45, 'stone-of-tear': 1 };
 
 export class Landing {
   private from = 1.2;   // height in miles to go back up to
@@ -19,6 +23,12 @@ export class Landing {
       const aim = rig.isSky(0, 0) ? rig.pos : rig.grip(0, 0).p;
       to = this.townNear(aim, clamp(rig.clear * 0.5, 1, 400))?.pos ?? aim;
     }
+    const near = (q: XY) => Math.hypot(rig.lapDelta(q[0], to![0]), to![1] - q[1]);
+    const town = this.ctx.world.places.find((t) => TOWNS.has(t.type) && near(t.pos) < 0.01), moved = town && footprints.get(town.id)?.pos;
+    if (moved) to = moved; // a town recorded in the water is drawn on the bank
+    // Not inside a great building, but back from it, where it can be seen whole.
+    const model = this.ctx.world.places.find((t) => STAND_BACK[t.landmark ?? t.id] && near(t.pos) < 0.08);
+    if (model) return rig.flyTo([model.pos[0], model.pos[1] - STAND_BACK[model.landmark ?? model.id]], { land: 0 });
     return rig.flyTo(to, { land: rig.heading });
   }
 

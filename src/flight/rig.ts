@@ -11,6 +11,7 @@ const CEILING = 9000;
 const PITCH_MIN = -89, PITCH_MAX = 60;
 const SPEED = 0.9;         // heights above ground a second, so it feels the same at any altitude
 const WALK = 0.004;        // added to the height for speed and zoom, in miles, so that neither stalls near the ground
+const NEAR = 0.05;         // added to heights when planning a trip, or it would spend itself on the last few feet
 const TURN = 55, NOD = 40; // degrees a second
 const CLIMB = 1.6;         // e-folds a second
 const BANK = 13;           // degrees of roll in a full turn at full speed
@@ -24,7 +25,7 @@ export interface TripOptions { altitudeMiles?: number; seconds?: number; look?: 
 
 interface Trip {
   from: XY; dx: number; dy: number; path: ReturnType<typeof zoomPath>; alt1: number;
-  pitch0: number; pitch1: number; heading0: number; turn: number; lands: boolean; t: number; seconds: number; lift: number; done: () => void;
+  pitch0: number; pitch1: number; heading0: number; turn: number; lands: boolean; ground0: number; t: number; seconds: number; lift: number; done: () => void;
 }
 
 /** Zooms a height by e^amount. Steps don't shrink to nothing near the ground. */
@@ -165,7 +166,7 @@ export class Rig {
   flyTo(p: XY, { altitudeMiles = this.y, seconds, look = false, land }: TripOptions = {}): Promise<void> {
     this.stop();
     const lands = land !== undefined;
-    const alt1 = lands ? this.shown(this.groundFt(p), 1) + MIN_CLEAR : clamp(altitudeMiles, MIN_CLEAR, CEILING);
+    const alt1 = clamp(altitudeMiles, MIN_CLEAR, CEILING);
     let [x, y] = p, pitch1 = Math.min(this.pitch, -20); // low enough to see where it lands
     if (lands) pitch1 = comfortPitch(MIN_CLEAR);
     else if (look) { // stand back so that the place is in the middle of the screen
@@ -177,11 +178,10 @@ export class Rig {
     }
     y = clamp(y, this.meta.yMin, this.meta.yMax);
     const dx = this.lapDelta(this.pos[0], x), dy = y - this.pos[1];
-    // A landing is planned from the height above ground, or it would spend itself on the last few feet.
-    const path = zoomPath(Math.hypot(dx, dy), (this.y + 0.05) * 1.6, (alt1 + 0.05) * 1.6);
+    const path = zoomPath(Math.hypot(dx, dy), ((lands ? this.clear : this.y) + NEAR) * 1.6, ((lands ? MIN_CLEAR : alt1) + NEAR) * 1.6);
     const time = this.calm ? 0 : seconds ?? clamp(path.length * 0.85, 1, 7);
     return new Promise((done) => {
-      this.trip = { from: this.pos, dx, dy, path, alt1, pitch0: this.pitch, pitch1, heading0: this.heading, turn: lands ? ((land - this.heading + 540) % 360 + 360) % 360 - 180 : 0, lands, t: 0, seconds: time, lift: 0, done };
+      this.trip = { from: this.pos, dx, dy, path, alt1, pitch0: this.pitch, pitch1, heading0: this.heading, turn: lands ? ((land - this.heading + 540) % 360 + 360) % 360 - 180 : 0, lands, ground0: this.y - this.clear, t: 0, seconds: time, lift: 0, done };
     });
   }
   /** Walks to a point, not too far in one go, facing the way one goes. */
@@ -194,16 +194,16 @@ export class Rig {
     const at = trip.path.at(smooth(trip.t)), end = trip.t === 1;
     const go = (along: number): XY => [trip.from[0] + trip.dx * along, trip.from[1] + trip.dy * along];
     this.moveTo(...go(end ? 1 : at.along));
-    this.y = end ? trip.alt1 : Math.min(CEILING, at.span / 1.6 - 0.05);
-    if (trip.lands) { // the ground there sharpens on the way
-      const alt1 = this.shown(this.groundFt(go(1)), 1) + MIN_CLEAR;
-      this.y += end ? alt1 - trip.alt1 : (alt1 - trip.alt1) * smooth(trip.t);
-    }
+    const up = at.span / 1.6 - NEAR;
+    // A landing counts from the ground, asked anew each frame because it sharpens on the way.
+    if (trip.lands) this.y = trip.ground0 + (this.shown(this.groundFt(go(1)), 1) - trip.ground0) * smooth(trip.t) + up;
+    else this.y = end ? trip.alt1 : up;
+    this.y = Math.min(CEILING, this.y);
     if (!end) { // rise early for hills on the way
       const next = go(trip.path.at(smooth(trip.t + 0.4 / trip.seconds)).along);
-      const need = this.shown(Math.max(this.groundFt(this.pos), this.groundFt(next))) + Math.min(0.1 * this.y, 0.02) - this.y;
-      trip.lift += (Math.max(0, need) * smooth((1 - trip.t) * 4) - trip.lift) * ease(dt, 0.15);
-      this.y += trip.lift;
+      const ground = this.shown(Math.max(this.groundFt(this.pos), this.groundFt(next))), room = clamp(0.1 * (this.y - ground), MIN_CLEAR, 0.02);
+      trip.lift += (Math.max(0, ground + room - this.y) - trip.lift) * ease(dt, 0.15);
+      this.y += trip.lift * smooth((1 - trip.t) * 4);
     }
     this.hold = null;
     this.stayAboveGround();

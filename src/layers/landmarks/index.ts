@@ -1,10 +1,10 @@
 // Finds each model by folder name, stands it on the ground and swaps its detail by distance.
-import { DoubleSide, ShaderMaterial, type InstancedMesh, type Mesh, type Object3D } from 'three';
+import { DoubleSide, ShaderMaterial, type BufferGeometry, type InstancedMesh, type Mesh, type Object3D } from 'three';
 import { FEET_PER_MILE, type Ctx, type Layer, type StylePack, type XY } from '../../contracts';
 import { Anchors } from '../../core/anchors';
 import { layGround } from '../../core/ground';
 import { groundData, type Ground, type PlacedLandmark } from '../../landmarks/kit';
-import { heightOn, levelFor, milesTo, modelToWorld, sizeFactor, standAt, worldToModel, type Level, type Stand } from './place';
+import { Footing, levelFor, milesTo, modelToWorld, sizeFactor, standAt, worldToModel, type Level, type Stand } from './place';
 
 const RESEAT_EVERY = 0.5; // seconds, while tiles are streaming in
 const PULL = 0.016;
@@ -72,6 +72,7 @@ function modelAt(s: Standing, level: Level, style: StylePack): Model {
   return m;
 }
 
+const footings = new WeakMap<BufferGeometry, Footing>();
 /** The height of ground that a model has laid over the terrain, for the camera to stand on. */
 function laidAt(p: XY): number | null {
   const { xMin, xMax } = ctx.world.meta;
@@ -83,7 +84,9 @@ function laidAt(p: XY): number | null {
     for (const o of s.models[s.shown]!.riders) {
       const mesh = o as Mesh;
       if (!mesh.isMesh || !groundData(o).exaggerated || (mesh.material as ShaderMaterial).side === DoubleSide) continue; // fog is no footing
-      const h = heightOn(mesh.geometry.attributes.position.array, mesh.geometry.index!.array, x, z);
+      let f = footings.get(mesh.geometry);
+      if (!f) footings.set(mesh.geometry, (f = new Footing(mesh.geometry.attributes.position.array, mesh.geometry.index!.array)));
+      const h = f.at(x, z);
       if (h !== null) top = Math.max(top ?? -Infinity, h + s.levelFt);
     }
   }
