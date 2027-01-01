@@ -1,6 +1,6 @@
 # Merge report
 
-462 features and 119 distances from build-order, countryside, distances, far-lands, heartlands-north, heartlands-south, locations, ruins, stedding.
+470 features and 119 distances from build-order, countryside, distances, far-lands, heartlands-north, heartlands-south, locations, ruins, stedding.
 
 ## Records that break the format
 

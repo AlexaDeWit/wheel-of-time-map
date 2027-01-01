@@ -24,24 +24,24 @@ function bark(m: Model) {
     for (const [u, v] of [[0, 0.5], [0.5, 1]]) m.at(1.08 + 0.12 * chance(i, 4)).quad(q(0, u, 1), q(-1, u, 0), q(-1, v, 0), q(0, v, 1)).at(0.74).quad(q(1, u, 0), q(0, u, 1), q(0, v, 1), q(1, v, 0));
   }
 }
-/** The limbs, from y = 0 where the trunk ends up into the crown. */
-function limbs(m: Model, rich: boolean) {
+/** The limbs, from y = 0 where the trunk ends up into the crown. Or the boughs that fork from them, out among the leaves. */
+function limbs(m: Model, rich: boolean, forks = false) {
   const n = 9;
   for (let i = 0; i < n; i++) {
     const a = (i / n) * TAU + 0.3 * chance(i, 20), far = 92 + 26 * chance(i, 21), high = 34 + 34 * chance(i, 22);
     const at = (t: number, b = a): V => [far * t * Math.cos(b + 0.15 * t), -42 + (42 + high) * t ** 0.72, far * t * Math.sin(b + 0.15 * t)];
-    if (!rich) { tube(m, [at(0.06), at(0.45), at(1)], (t) => 8 - 5.4 * t, 3, 0.95); continue; }
-    tube(m, [0.06, 0.2, 0.36, 0.55, 0.78, 1].map((t) => at(t)), (t) => 8.6 - 6.4 * t, 7, 0.95);
-    for (const s of [-1, 1]) { const o = at(0.5), e = at(1.05, a + s * 0.3); tube(m, [o, [(o[0] + e[0]) / 2, (o[1] + e[1]) / 2 + 9, (o[2] + e[2]) / 2], [e[0], e[1] + 12, e[2]]], (t) => 3.9 - 2.8 * t, 5, 0.95); }
+    if (!rich) { tube(m, [at(0.1), at(1)], (t) => 8 - 5.4 * t, 3, 0.95); continue; }
+    if (!forks) tube(m, [0.06, 0.2, 0.36, 0.55, 0.78, 1].map((t) => at(t)), (t) => 8.6 - 6.4 * t, 7, 0.95);
+    else for (const s of [-1, 1]) { const o = at(0.5), e = at(1.05, a + s * 0.3); tube(m, [o, [(o[0] + e[0]) / 2, (o[1] + e[1]) / 2 + 9, (o[2] + e[2]) / 2], [e[0], e[1] + 12, e[2]]], (t) => 3.9 - 2.8 * t, 5, 0.95); }
   }
-  tube(m, rich ? [[0, -6, 0], [4, 50, -3], [-2, 110, 2], [0, 165, 0]] : [[0, -6, 0], [0, 165, 0]], (t) => 19 - 15 * t, rich ? 9 : 4, 0.95);
+  if (!forks) tube(m, rich ? [[0, -6, 0], [4, 50, -3], [-2, 110, 2], [0, 165, 0]] : [[0, -6, 0], [0, 165, 0]], (t) => 19 - 15 * t, rich ? 9 : 4, 0.95);
 }
-/** A level spread of leaves, domed above and dark beneath, in sprays that lap over each other. */
+/** A level spread of leaves, domed above and dark beneath. With `sprays`, only those: twigs of leaves that lap over each other on top of it. */
 function pad(m: Model, n: number, rows: number, sprays: number, soft: number) {
   const R = 50, edge = (a: number) => R * (0.86 + 0.09 * Math.sin(a * 3 + 1) + 0.05 * Math.sin(a * 7));
   const top = (a: number, t: number): V => { const r = edge(a) * t, x = r * Math.cos(a), z = r * Math.sin(a); return [x, 7 + 23 * (1 - t ** 2.6) ** 0.8 + soft * 2.4 * (1 - t) * Math.sin(x * 0.19 + 1) * Math.cos(z * 0.17) + soft * 1.4 * Math.sin(x * 0.4 + z * 0.3) * (1 - t * t), z]; };
   const low = (a: number, t: number): V => { const r = edge(a) * t; return [r * Math.cos(a), 7 - 5 * (1 - t * t) + soft * 1.8 * Math.sin(a * 5 + t * 9) * (1 - t), r * Math.sin(a)]; };
-  for (let i = 0; i < n; i++) {
+  if (!sprays) for (let i = 0; i < n; i++) {
     const a = (i / n) * TAU, b = ((i + 1) % n / n) * TAU;
     for (let k = 0; k < rows; k++) { const t = Math.sin(((k / rows) * Math.PI) / 2), u = Math.sin((((k + 1) / rows) * Math.PI) / 2); m.at((1.08 - 0.3 * u) * (soft ? 0.95 + 0.1 * chance(i, k) : 1.07)); if (k) m.quad(top(b, t), top(a, t), top(a, u), top(b, u)); else m.tri(top(a, 0), top(a, u), top(b, u)).tri(top(a, 0), top(b, u), top(a, u)); }
     const q = soft ? 2 : 1; for (let k = 0; k < q; k++) { const t = k / q, u = (k + 1) / q; m.at(0.55); if (k) m.quad(low(a, t), low(b, t), low(b, u), low(a, u)); else m.tri(low(a, 0), low(b, u), low(a, u)); }
@@ -110,7 +110,9 @@ export const trees: Forms = {
   'wild-great-trunk': { size: [84, BOLE, 84], stretch: 1.5, fine: (m) => bole(m, 66, RISE, true), plain: (m) => bole(m, 24, [-5, 6, 24, 62, 160, BOLE], false) },
   'wild-great-bark': { size: [84, BOLE, 84], stretch: 1.5, fine: bark, plain: 'bare' },
   'wild-great-limbs': { size: [240, 200, 240], stretch: 1.7, fine: (m) => limbs(m, true), plain: (m) => limbs(m, false) },
-  'wild-great-leaves': { size: [100, 30, 100], stretch: 3.3, fine: (m) => pad(m, 26, 7, 780, 1), plain: (m) => pad(m, 16, 5, 0, 0) },
+  'wild-great-boughs': { size: [240, 200, 240], stretch: 1.7, fine: (m) => limbs(m, true, true), plain: 'bare' },
+  'wild-great-leaves': { size: [100, 30, 100], stretch: 3.3, fine: (m) => pad(m, 16, 4, 0, 1), plain: (m) => pad(m, 9, 2, 0, 0) },
+  'wild-great-sprays': { size: [100, 30, 100], stretch: 3.3, fine: (m) => pad(m, 0, 0, 780, 1), plain: 'bare' },
   'wild-great-root': { size: [28, 6, 100], stretch: 1.6, fine: (m) => root(m, true), plain: (m) => root(m, false) },
   'wild-trunk': { size: [9, 46, 9], stretch: 2.6, fine: (m) => trunk(m, true), plain: (m) => trunk(m, false) },
   'wild-crown': { size: [50, 42, 50], stretch: 2.3, fine: (m) => crown(m, 7, 5, 185), plain: (m) => crown(m, 5, 4, 0) },

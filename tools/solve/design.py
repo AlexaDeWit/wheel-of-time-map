@@ -56,9 +56,15 @@ MOVE = {
     "harad-dakar": ([330, 270], "Hardan's ruined capital, south of the upper Erinin."),
     "tarwins-gap": ([690, 772], "Where the Spine meets the Mountains of Dhoom."), "niamh-passes": ([793, 505], "Source of the Erinin."),
     # The Spine and what stands by it
+    # Stedding that the books only place by a river or a border.
+    "stedding-leitiang": ([-790, 285], "In the forests north of the River Ivo, which is not drawn yet.", 150), "stedding-shamendar": ([-690, 105], "In the forests north of the River Ivo, which is not drawn yet.", 150),
+    "stedding-taishin": ([-770, 215], "In the forests north of the River Ivo, which is not drawn yet.", 150), "stedding-tsochan": ([-845, 95], "In the forests north of the River Ivo, which is not drawn yet.", 150),
+    "stedding-mintai": ([-1284, 8], "In the mountains above the River Dhagon, just north of Arad Doman. We take those for the north end of the Mountains of Mist.", 60), "stedding-wenchen": ([-1268, 88], "In the mountains above the River Dhagon, just north of Arad Doman. We take those for the north end of the Mountains of Mist.", 60),
+    "abandoned-stedding-arafel": ([265, 681], "On the edge of the Blight in Arafel.", 150), "abandoned-stedding-arad-doman": ([-1465, -105], "In the forests of Arad Doman.", 200),
+    "stedding-sherandu": ([-450, 745], "The Blight swallowed it long ago as it marched south, so it lies in the Blight north of the Borderlands.", 250), "stedding-chandar": ([120, 735], "The Blight swallowed it later than Sherandu as it marched south, so it lies in the Blight north of the Borderlands.", 250),
     "stedding-qichen": ([770, 700], "North end of the Spine."), "stedding-sanshen": ([785, 640], "North end of the Spine, apart from Qichen."),
     "stedding-taijing": ([632, -985], "In the southern Spine."), "stedding-kolomon": ([645, -1060], "Between Taijing and Daiting."), "stedding-daiting": ([655, -1180], "North of Shangtai."),
-    "stedding-cantoine": ([570, -985], "West of Taijing, north of the Iralell."), "stedding-shangtai": ([652, -1262], "East side of the Spine, level with Haddon Mirk."), "stedding-shangtai-waygate": ([652.6, -1261], "Just outside the stedding."),
+    "stedding-cantoine": ([570, -985], "West of Taijing, north of the Iralell."), "stedding-shangtai": ([652, -1262], "East side of the Spine, level with Haddon Mirk."), "stedding-shangtai-waygate": ([652.8, -1260.7], "Just outside the stedding."),
     "tsofu-waygate": ([288.5, -344], "Just outside the stedding."), "jangai-pass": ([738, -110], "Just south of Kinslayer's Dagger."),
     "chaendaer": ([1011.4, -268.9], "The mountain on the west side of Rhuidean's valley. Rand walks down from it to the city in the later part of an afternoon.", 15), "imre-stand": ([985, -238], "A day by wagon north-west of Rhuidean."),
     "cold-rocks-hold": ([862, -84], "Twelve days by wagon north-west of Rhuidean."), "comarda-hold": ([845, -60], "North-west of Cold Rocks."),
@@ -535,7 +541,18 @@ LANDMARK = {"white-tower": "white-tower", "tar-valon": "tar-valon", "dragonmount
             "tower-of-ghenjei": "tower-of-ghenjei"}
 
 # ---- Invented details, by place: what, why, and the real-world work it is modelled on, or None for a plain guess ----
+STEDDING = { # what src/layers/settlements/stedding.ts makes up, by status
+    "inhabited": ("How big its town is, and where each Great Tree, house and path in it stands.",
+                  "Only Stedding Tsofu is described. We give the others the same things: a stump in the middle, a hall under a hill, and houses in grassy mounds. Their number fits the Companion's twelve thousand Ogier to a stedding on average, and far fewer in Tsofu. Each has a Waygate just outside, but on which side is ours, and so is the low stone coping round it, which is told of Tsofu's alone.", None),
+    "abandoned": ("The low humps where houses were, the old trees, and on which side the Waygate stands.",
+                  "The books tell little of stedding that the Ogier left, but every one has a Waygate just outside. Ituralde's has massive oaks, and we give the others the same. None that people visit is said to have Great Trees, so we draw none.", None),
+    "blighted": ("The bare humps where houses were, and on which side the Waygate stands.", "The books say only that the Blight swallowed it, and when.", None),
+}
 FILLS = {
+    "artur-hawkwing-statue-ruin": [
+        ("How many pieces of the statue there are, where they lie, how big the statue was, and where the Waygate of this stedding was, which we leave out.",
+         "The books tell of boulders as big as houses, an eye larger than a man's head, and four fingers that hide people and a horse. No other piece is described.", None),
+    ],
     "al-thor-farm": [
         ("How far apart the buildings stand, which way they face, and the shape of the fields, the garden and the cart track.",
          "The books give the buildings and how they are grouped, a field of tabac, a vegetable garden and rows of fruit trees towards the road, but no measures.", None),
