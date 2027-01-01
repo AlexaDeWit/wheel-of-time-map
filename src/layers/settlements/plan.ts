@@ -586,6 +586,8 @@ export function* planSteps(place: Place, set: Setting): Generator<void, Town> {
   // A house drawn in a big city stands for a short terrace.
   const grain = city ? 1.55 + Math.min(R, 9000) / 9000 : village ? 1 : 1.15, gap = village ? kit.gap * 2.6 : kit.gap, depth = kit.depth * grain, spacing = depth * 2 + (village ? 130 : city ? 52 : 50);
 
+  /** Would either end of a house this wide, or its middle, stand in water? */
+  const wet = (x: number, z: number, w: number, turn: number) => [0, 0.5, -0.5].some((k) => set.blocked(x + k * w * Math.cos(turn), z + k * w * Math.sin(turn)));
   const wall = { ...kit.wall, ...mine.wall };
   if (walled) for (const [i, share] of (mine.walls ?? [1]).entries()) ringWall(b, kit, i ? { ...wall, height: wall.height * 1.1 } : wall, R * share, edge, gates, square, ruined || (place.id === 'lugard' && i > 0), undefined, chart?.water);
   if (mine.inner?.wall && !charts[place.id]?.inner) ringWall(b, kit, { ...wall, mat: mine.inner.wall, height: wall.height * 1.15 }, R * mine.inner.radius, edge, gates, square, ruined);
@@ -645,7 +647,7 @@ export function* planSteps(place: Place, set: Setting): Generator<void, Town> {
       if (country?.(x, z)) continue;
       if (rel > built || (!chart && r < heart * 0.9) || (core > 1 - 0.05 * bare && core < 1 + 0.09 * bare)) continue;
       if (rng() < ends + (village ? 0.12 : 0.03) + (chart ? 0 : walled ? 0.1 : 0.55) * Math.max(0, rel - 0.62)) continue; // gardens and yards towards the edge
-      if (set.blocked(x, z) || !b.ground.free(x, z, w * 0.94, depth * 0.92, turn)) continue;
+      if (wet(x, z, w, turn) || !b.ground.free(x, z, w * 0.94, depth * 0.92, turn)) continue;
       b.ground.take(x, z, w * 0.94, depth * 0.92, turn);
       const inner = mine.inner && (oval ? core < 1 : rel < mine.inner.radius) ? mine.inner : undefined;
       const most_ = kit.storeys[1], tall = Math.max(kit.storeys[0], Math.min(most_, Math.round(kit.storeys[0] + (most_ - kit.storeys[0]) * (1.15 - rel) * b.between(0.4, 1.2))));
@@ -659,7 +661,7 @@ export function* planSteps(place: Place, set: Setting): Generator<void, Town> {
   if (walled && !village && !fort && !ruined) for (const g of roads.length ? roads : gates.slice(0, 2)) {
     for (let r = R * edge(g) + Math.min(R * 0.08, 400); r < R * edge(g) + Math.min(R * 0.38, 4000); r += b.between(...kit.front) * grain + gap * 2) for (const side of [-1, 1]) {
       const x = r * Math.cos(g) - side * (depth * 0.9 + 20) * Math.sin(g), z = r * Math.sin(g) + side * (depth * 0.9 + 20) * Math.cos(g), w = b.between(...kit.front) * grain;
-      if (rng() < 0.3 || set.blocked(x, z) || !b.ground.free(x, z, w, depth, g)) continue;
+      if (rng() < 0.3 || wet(x, z, w, g) || !b.ground.free(x, z, w, depth, g)) continue;
       b.ground.take(x, z, w, depth, g);
       house(b, kit, kit, x, z, side > 0 ? g + Math.PI : g, w, depth * 0.85, 1);
     }
@@ -668,7 +670,7 @@ export function* planSteps(place: Place, set: Setting): Generator<void, Town> {
     if (i % 60 === 0) yield;
     const a = rng() * TAU, r = R * edge(a) * (1 + skirt * (0.17 + 1.25 * rng() ** 1.6)), x = r * Math.cos(a), z = r * Math.sin(a), w = b.between(...kit.front) * grain * 0.8, turn = a + Math.PI / 2 + b.between(-0.35, 0.35);
     if (mine.bare !== undefined && Math.cos(a - mine.bare) > 0.72) continue; // the river side
-    if (set.blocked(x, z) || gates.some((g) => Math.abs(r * Math.sin(a - g)) < 45 && Math.cos(a - g) > 0) || !b.ground.free(x, z, w * 1.15, depth * 0.9, turn)) continue;
+    if (wet(x, z, w, turn) || gates.some((g) => Math.abs(r * Math.sin(a - g)) < 45 && Math.cos(a - g) > 0) || !b.ground.free(x, z, w * 1.15, depth * 0.9, turn)) continue;
     b.ground.take(x, z, w * 1.15, depth * 0.9, turn);
     house(b, kits.andoran, mine.outside, x, z, turn, w, depth * 0.72, rng() < 0.3 ? 2 : 1);
   }
@@ -681,7 +683,7 @@ export function* planSteps(place: Place, set: Setting): Generator<void, Town> {
     for (let i = 0; i < 1500; i++) {
       if (i % 60 === 0) yield;
       const a = rng() * TAU, r = wide * R * Math.sqrt(rng()), x = u * R + r * Math.cos(a), z = v * R + r * Math.sin(a), w = b.between(...kit.front) * grain * 0.8, turn = (Math.floor(rng() * 2) * Math.PI) / 2 + 0.5 * Math.sin(x / 900) + 0.4 * Math.cos(z / 700);
-      if (set.blocked(x, z) || !b.ground.free(x, z, w * 1.12, depth, turn)) continue;
+      if (wet(x, z, w, turn) || !b.ground.free(x, z, w * 1.12, depth, turn)) continue;
       b.ground.take(x, z, w * 1.12, depth, turn);
       house(b, kit, look, x, z, turn, w, depth * 0.8, rng() < 0.4 ? 3 : 2);
     }

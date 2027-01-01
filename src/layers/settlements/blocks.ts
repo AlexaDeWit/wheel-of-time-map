@@ -51,7 +51,8 @@ export function loose(parts: Part[]): Home[] {
 }
 
 /** Does a block reach over water, though its houses don't? */
-function wades([p]: Part[], homes: Home[], blocked: Blocked): boolean {
+function wades(parts: Part[], homes: Home[], blocked: Blocked): boolean {
+  const p = { ...parts[0], w: Math.max(...parts.map((q) => q.w)), d: Math.max(...parts.map((q) => q.d)) }; // with its eaves and its grass
   const nu = Math.ceil(p.w / 50), nv = Math.ceil(p.d / 50), c = Math.cos(p.turn), s = Math.sin(p.turn);
   for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) {
     const u = (i / nu - 0.5) * p.w, v = (j / nv - 0.5) * p.d;

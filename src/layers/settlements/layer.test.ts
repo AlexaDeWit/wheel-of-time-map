@@ -174,7 +174,7 @@ describe('the settlements layer', { timeout: 60_000 }, () => {
           edge[0] = Math.min(edge[0], e - w); edge[1] = Math.max(edge[1], e + w); edge[2] = Math.min(edge[2], n - h); edge[3] = Math.max(edge[3], n + h);
         }
         if (up >= whole && bank < Infinity) edges.push(edge); // all of it is in the picture, and large enough to draw
-        expect(bank, `${id} at ${up}`).toBeGreaterThan(x + 0.15 - 0.02); // a block's corner may touch the bank
+        expect(bank, `${id} at ${up}`).toBeGreaterThan(x + 0.15);
       }
       const wide = edges[0][1] - edges[0][0];
       // Never more ground than from 50 miles up, and only the outermost scraps may be too small to draw.
@@ -195,17 +195,17 @@ describe('the settlements layer', { timeout: 60_000 }, () => {
     expect(kept / after.size).toBeGreaterThan(0.85);
   });
   it('lets details grow without a jump', async () => {
-    const a = await start([CAEMLYN]), details = () => new Map(a.shown().filter((p) => p.big).map((p) => [p.id, p.size]));
-    a.look([0, -1], 200, 0, -0.25); await a.run(500);
+    const a = await start([place('tear-city', [0, 0], 'tairen')]), details = () => new Map(a.shown().filter((p) => p.big).map((p) => [p.id, p.size]));
+    a.look([0.1, -0.5], 200, 0, -0.25); await a.run(500);
     let was = details(), came = 0;
-    expect(was.size).toBeGreaterThan(400);
+    expect(was.size).toBeGreaterThan(900);
     for (let i = 1; i < 90; i++) {
-      a.look([0, -1 + i * 0.006], 200, 0, -0.25); await a.run(2); // 300 feet a second
+      a.look([0.1, -0.5 + i * 0.006], 200, 0, -0.25); await a.run(2); // 300 feet a second
       const now = details();
       for (const [k, v] of now) { if (!was.has(k)) came++; expect(v - (was.get(k) ?? 0)).toBeLessThan(0.3); }
       was = now;
     }
-    expect(came).toBeGreaterThan(400);
+    expect(came).toBeGreaterThan(1000);
   });
   it('brings the fields of a small town in a few at a time', async () => {
     const a = await start([place('emonds-field', [0, 0], 'andoran', 'village')]);
