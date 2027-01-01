@@ -31,8 +31,8 @@ const uEyeY = uniform(0).setGroup(renderGroup);
 /** The sides of the view, from the eye. */
 const sides = Array.from({ length: 6 }, () => new Vector4()), uSides = uniformArray(sides, 'vec4').setGroup(renderGroup);
 /** Kinds there can be at once: a shape and its material each. One that has a plain form takes two. A street of houses from a
- *  kit takes some 60, and a palace up to 250. */
-const KINDS = { low: 224, mid: 384, high: 512 } as const, MOST_KINDS = 512;
+ *  kit takes some 60, a palace up to 250, and a great harbour some 90 beside its city. */
+const KINDS = { low: 352, mid: 448, high: 512 } as const, MOST_KINDS = 512;
 /** For each kind, how far its plain form differs from it along each side, as a share of that side. Then what stands in
  *  for it: 0 nothing ever does, 1 the next kind, 2 nothing at all, 3 the next three, which are a tree from farther and farther off. */
 export const forms = Array.from({ length: MOST_KINDS }, () => new Vector4()), uForms = uniformArray(forms, 'vec4').setGroup(renderGroup);
