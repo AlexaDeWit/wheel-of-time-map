@@ -1,0 +1,36 @@
+// What the page and the worker that draws up towns say to each other.
+import { Draughtsman, type CloseNumbers, type CloseOrder, type TownNumbers, type TownOrder } from './draft';
+
+export type Order = { town: TownOrder; close?: undefined } | { close: CloseOrder; town?: undefined };
+export type ToWorker = { n: number; order: Order } | { cancel: number } | { drop: number };
+export type FromWorker = { n: number; done: unknown } | { n: number; error: string };
+
+/** The steps of an order. A town that this draughtsman doesn't know, because another one laid it out, comes first. */
+export function* carryOut(by: Draughtsman, { town, close }: Order, known?: Map<number, TownOrder>): Generator<void, TownNumbers | CloseNumbers> {
+  if (town) return yield* by.town(town);
+  const again = by.has(close.key) ? undefined : known?.get(close.key);
+  if (again) yield* by.town(again);
+  return yield* by.close(close);
+}
+
+/** A copy of a message with all its arrays in one piece of memory, which goes over in no time however many they are. */
+export function inOne<T>(message: T): [T, ArrayBuffer] {
+  type Numeric = Float32Array | Uint32Array | Int32Array | Uint8Array;
+  const wide = (a: Numeric) => Math.ceil(a.byteLength / 8) * 8;
+  let bytes = 0, at = 0;
+  const walk = (v: unknown, visit: (a: Numeric) => unknown): unknown => {
+    if (ArrayBuffer.isView(v)) return visit(v as Numeric);
+    if (Array.isArray(v)) return v.map((o) => walk(o, visit));
+    if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, o]) => [k, walk(o, visit)]));
+    return v;
+  };
+  walk(message, (a) => { bytes += wide(a); return null; });
+  const buffer = new ArrayBuffer(bytes);
+  const copy = walk(message, (a) => {
+    const out = new (a.constructor as new (b: ArrayBuffer, from: number, n: number) => Numeric)(buffer, at, a.length);
+    out.set(a);
+    at += wide(a);
+    return out;
+  });
+  return [copy as T, buffer];
+}

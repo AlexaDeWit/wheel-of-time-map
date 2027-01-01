@@ -1,0 +1,57 @@
+// Hands the drawing of towns to a worker. Where the browser refuses one, or it fails, the page does the same work a
+// little at a time.
+import { Draughtsman, type CloseNumbers, type CloseOrder, type TownNumbers, type TownOrder } from './draft';
+import { carryOut, type FromWorker, type Order, type ToWorker } from './orders';
+import DraftWorker from './worker?worker&inline';
+
+export interface Job<T> { readonly n: number; done: T | null }
+interface Open extends Job<unknown> { order: Order; steps: Generator<void, unknown> | null }
+
+export class Desk {
+  private worker: Worker | null = null;
+  private self: Draughtsman | null = null;
+  private readonly open = new Map<number, Open>();
+  private readonly towns = new Map<number, TownOrder>();
+  private count = 0;
+
+  constructor() {
+    try {
+      this.worker = new DraftWorker();
+      this.worker.onmessage = ({ data }: MessageEvent<FromWorker>) => {
+        const job = this.open.get(data.n);
+        if (!job) return;
+        if ('error' in data) { this.fallBack(data.error); return; }
+        job.done = data.done;
+        this.open.delete(data.n);
+      };
+      this.worker.onerror = (e) => this.fallBack(e.message);
+    } catch { this.fallBack(); }
+  }
+
+  town(town: TownOrder): Job<TownNumbers> { this.towns.set(town.key, town); return this.ask({ town }) as Job<TownNumbers>; }
+  close(close: CloseOrder): Job<CloseNumbers> { return this.ask({ close }) as Job<CloseNumbers>; }
+  private ask(order: Order): Job<unknown> {
+    const job: Open = { n: this.count++, order, done: null, steps: null };
+    this.open.set(job.n, job);
+    this.worker?.postMessage({ n: job.n, order } satisfies ToWorker);
+    return job;
+  }
+  /** Does a little of a job if that falls to the page. True if there is nothing to do but wait. */
+  waits(job: Job<unknown>): boolean {
+    if (job.done) return false;
+    if (this.worker) return true;
+    const mine = job as Open, step = (mine.steps ??= carryOut((this.self ??= new Draughtsman()), mine.order, this.towns)).next();
+    if (step.done) { mine.done = step.value; mine.steps = null; this.open.delete(mine.n); }
+    return false;
+  }
+  cancel({ n }: Job<unknown>) { if (this.open.delete(n)) this.worker?.postMessage({ cancel: n } satisfies ToWorker); }
+  /** Forgets a town. */
+  drop(key: number) { this.towns.delete(key); this.self?.drop(key); this.worker?.postMessage({ drop: key } satisfies ToWorker); }
+
+  private fallBack(why?: string) {
+    if (why) console.warn(`Towns are drawn up on the page from now on: ${why}`);
+    this.worker?.terminate();
+    this.worker = null;
+  }
+  dispose() { this.worker?.terminate(); this.worker = null; this.self = null; this.open.clear(); this.towns.clear(); }
+}

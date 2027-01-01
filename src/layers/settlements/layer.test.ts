@@ -6,7 +6,8 @@ import { isBlocked, standingSpot } from './footprint';
 import { Picked } from '../../core/picked';
 import settlements from './index';
 import { Use } from './plan';
-import { AT, BLOCK, EASE, PART, RISEN, ROW, uBlocks, uSeen } from './pool';
+import { EASE, RISEN, uBlocks, uSeen } from './pool';
+import { AT, BLOCK, PART, ROW } from './stock';
 import { SEEN } from './close';
 
 const MILE = 6000;
