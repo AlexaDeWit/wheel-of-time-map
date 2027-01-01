@@ -68,9 +68,20 @@ float wvAt(WvCell w, float v) { return v + dFdx(v) * w.px.x + dFdy(v) * w.px.y; 
 vec3 wvAt(WvCell w, vec3 v) { return v + dFdx(v) * w.px.x + dFdy(v) * w.px.y; }
 /** How fast v changes, per mile. */
 float wvSteep(WvCell w, float v) { return length(dFdx(v) * w.inv0 + dFdy(v) * w.inv1); }
+/** Slow noise whose swells stay about as many threads wide at any height. It morphs with distance, never jumps. */
+float wvSwell(WvCell w, float threads) {
+  float a = w.size * threads, n = wvNoise(w.at / a, max(1.0, 1024.0 / a));
+  float fine = wvNoise(w.at * 2.0 / a + 5.0, max(1.0, 2048.0 / a)), wide = wvNoise(w.at / (a * 2.0) + 5.0, max(1.0, 512.0 / a));
+  return mix(n * 0.68 + fine * 0.32, wide * 0.68 + n * 0.32, w.next);
+}
+/** Smoke and cloud. inside: threads in from the billow's own edge. tier alternates its dyes. warm: light from below. */
+vec3 wvBillow(float inside, float tier, float warm) {
+  if (inside < 1.2) return mix(uWvGold, uWvEmber, 0.5 * warm);
+  return mix(mod(tier, 2.0) < 0.5 ? uWvSmoke[0] : uWvSmoke[1], uWvEmber, 0.6 * warm);
+}
 /** Light falls in four steps, as if dyed in. */
 vec3 wvLit(vec3 c, float sun) {
-  float step4 = floor(clamp(sun * 1.15 + 0.18, 0.0, 0.99) * 4.0) / 3.0;
+  float step4 = floor(clamp(sun * 1.05 + 0.28, 0.0, 0.99) * 4.0) / 3.0;
   return c * mix(uWvShade, vec3(1.10, 1.05, 0.96), step4);
 }
 `;
@@ -78,68 +89,76 @@ vec3 wvLit(vec3 c, float sun) {
 const B = (b: Biome) => `${b}`;
 
 export const terrain = /* glsl */ `
-vec3 wvYarn(int b, WvCell w, float elev, float slope, vec3 base, float miles) {
+/** Sheets of cloth laid over each other along the land's height. x: which sheet, y: 0..1 up it. */
+vec2 wvSheets(float elev, float miles, float swell, float sway) {
+  float tall = miles < 14.0 ? 1000.0 : miles < 45.0 ? 2000.0 : miles < 150.0 ? 4000.0 : 8000.0;
+  float f = elev / tall + sway * swell + 64.0;
+  return vec2(floor(f), fract(f));
+}
+bool wvWooded(int b) { return b == ${B(Biome.Forest)} || b == ${B(Biome.Conifer)} || b == ${B(Biome.Jungle)}; }
+/** A wood: rows of overlapping crowns, eight threads wide. */
+vec3 wvWood(vec3 light, vec3 dark, WvCell w, float sheet) {
   vec2 id = mod(w.id, 512.0);
-  if (b == ${B(Biome.Beach)}) return pow(max(base, 0.0), vec3(0.4545)) * (w.dye > 0.6 ? 0.93 : 1.0); // sand; roads come this way too
+  float row = floor(id.y / 4.0);
+  vec2 c = vec2(mod(id.x + 4.0 * mod(row, 2.0), 8.0) - 3.5, mod(id.y, 4.0));
+  float top = 4.0 * sqrt(max(0.0, 1.0 - c.x * c.x / 15.0)); // the crown's edge above this thread's column
+  vec3 leaf = mix(dark, light, mod(sheet, 2.0) < 0.5 ? 0.25 : 0.7);
+  if (c.y > top - 0.4) return dark * 0.86;             // the shade of the row behind
+  return c.y > top - 1.5 ? leaf * 1.22 : leaf;          // its lit rim
+}
+vec3 wvYarn(int b, WvCell w, float elev, vec3 base, float miles, float swell) {
+  if (b == ${B(Biome.Beach)}) return pow(max(base, 0.0), vec3(0.4545)); // sand; roads come this way too
   vec3 light = uWvLight[b], dark = uWvDark[b];
+  bool high = b == ${B(Biome.Rock)} || b == ${B(Biome.Hills)} || b == ${B(Biome.Snow)};
+  vec2 sheet = wvSheets(elev, miles, swell, high ? 0.5 : 2.6);
+  // The sheet above throws a shadow on the one below, as in the sky.
+  float fall = 1.0 - 0.2 * smoothstep(0.80, 1.0, sheet.y);
+  if (wvWooded(b)) return wvWood(light, dark, w, sheet.x) * fall;
   if (b == ${B(Biome.Farmland)}) { // a quilt of fields, in bigger patches from higher up
-    float far = max(-1.0, floor(log2(max(miles, 1.0) / 26.0) / 2.0 + 0.15 * (w.dye - 0.5) + 1.0));
-    float size = exp2(2.0 * far);
-    // Furlongs: square blocks, each ploughed in long strips one way or the other.
+    float size = exp2(2.0 * max(-1.0, floor(log2(max(miles, 1.0) / 20.0) / 2.0 + 1.0)));
+    // Furlongs: blocks, each ploughed in long strips one way or the other.
     vec2 f = w.at / size;
     f += 0.35 * vec2(sin(f.y * 0.7854), sin(f.x * 0.7854)); // no hedge runs straight for long
     f.x += 0.37 * mod(floor(f.y), 2.0);
-    vec2 block = floor(f), in1 = f - block;
-    vec2 seed = mod(block, 512.0);
-    float turn = wvHash(seed + 9.0), strips = 2.0 + floor(wvHash(seed + 21.0) * 3.0);
+    vec2 block = floor(f), in1 = f - block, seed = mod(block, 512.0);
     vec2 edge = min(in1, 1.0 - in1) * size; // miles in from the hedge
-    if (min(edge.x, edge.y) < 0.6 * w.size && w.size < size * 0.05) return uWvDark[${B(Biome.Forest)}];
-    float pick = wvHash(seed + vec2(floor((turn > 0.5 ? in1.x : in1.y) * strips) * 7.0, 5.0));
-    int dyeOf = pick < 0.34 ? 0 : pick < 0.66 ? 1 : pick < 0.86 ? 3 : 2;
-    return uWvQuilt[dyeOf] * (mod(turn > 0.5 ? id.x : id.y, 2.0) > 0.5 ? 0.92 : 1.0);
+    bool hedge = min(edge.x, edge.y) < 0.55 * w.size && w.size < size * 0.05;
+    float turn = wvHash(seed + 9.0), first = wvHash(seed + 5.0);
+    float strip = floor((turn > 0.5 ? in1.x : in1.y) * 4.0);
+    int a = first < 0.4 ? 0 : first < 0.75 ? 1 : first < 0.92 ? 3 : 2; // two crops a block, turn about
+    vec3 c = mod(strip, 2.0) < 0.5 ? uWvQuilt[a] : mix(uWvQuilt[a], uWvQuilt[a == 1 ? 3 : 1], 0.45);
+    return (hedge ? mix(c, uWvDark[${B(Biome.Forest)}], 0.6) : c) * fall;
   }
-  // Drifts of light and dark about as wide on screen at any height.
-  float near = w.size * 16.0 * (fract(w.dye * 23.0) < w.next ? 2.0 : 1.0);
-  float drift = wvNoise(w.at / near, max(1.0, 1024.0 / near));
-  if (b == ${B(Biome.Forest)} || b == ${B(Biome.Conifer)} || b == ${B(Biome.Jungle)}) { // crowns: a lit top, a dark foot
-    vec2 crown = mod(id, 4.0), middle = (w.id - crown + 2.0) * w.size; // one tree: four threads by four
-    float wood = wvNoise(middle / (w.size * 16.0), max(1.0, 64.0 / w.size));
-    bool top = wvHash(id - crown) < 0.1 + 0.9 * wood;
-    vec3 leaf = crown.y > 2.5 && crown.x > 0.5 ? light * 1.3 : crown.y < 0.5 ? dark * 0.9 : mix(light, dark, 0.4);
-    return top ? leaf : dark * (0.92 + 0.16 * drift);
-  }
-  // Bands of height, as in a layered cloth. They widen with distance.
-  float wide = 700.0 * exp2(clamp(floor(log2(max(miles, 1.0) / 60.0) + 0.4 * (w.dye - 0.5)), 0.0, 3.0));
-  float mist = wvNoise(w.at / 16.0, 64.0);
-  bool band = mod(floor(elev / wide + 0.8 * mist), 2.0) > 0.5;
-  if (b == ${B(Biome.Rock)}) {
-    float h = elev + 2500.0 * (mist - 0.5);
-    if (h > 9000.0) { light = uWvPlum[0]; dark = uWvPlum[1]; }
-  }
-  if (b == ${B(Biome.Blight)} && w.dye > 0.93) return uWvEmber * 0.62; // sick flowers in the rot
-  if (b == ${B(Biome.Desert)} || b == ${B(Biome.Snow)} || b == ${B(Biome.Ice)}) { // wind has combed it into ripples
-    float comb = fract(drift * 3.5 + mist * 1.5 + elev / 900.0);
-    if (comb < 0.14) return mix(light, dark, 1.25);
-    return mix(light, dark, comb < 0.5 ? 0.6 : 0.0);
-  }
-  vec3 c = band ? light : dark;
-  return mix(c, band ? dark : light, 0.55 * step(0.85 - 0.75 * drift, w.dye * 0.6));
+  if (b == ${B(Biome.Rock)} && elev + 1500.0 * (swell - 0.5) > 9000.0) { light = uWvPlum[0]; dark = uWvPlum[1]; }
+  if (b == ${B(Biome.Blight)} && mod(sheet.x, 3.0) < 0.5 && sheet.y < 0.09) return uWvEmber * 0.75; // a vein of rot-light between sheets
+  float step3 = mod(sheet.x, 3.0); // three tones by turns, so sheets read apart without shouting
+  return mix(light, dark, high ? mod(sheet.x, 2.0) : step3 < 0.5 ? 0.0 : step3 < 1.5 ? 0.9 : 0.45) * fall;
 }
 vec4 styleTerrain(Surface s) {
   WvCell w = wvGround(s.world, s.viewMiles);
-  float elev = wvAt(w, s.elevFt), mixB = wvAt(w, s.biomeMix), trees = wvAt(w, s.trees), shore = wvAt(w, s.shore);
+  float elev = wvAt(w, s.elevFt), mixB = clamp(wvAt(w, s.biomeMix), 0.0, 1.0), trees = wvAt(w, s.trees), shore = wvAt(w, s.shore);
   vec3 n = normalize(wvAt(w, s.normal));
   float steep = wvSteep(w, s.shore);
-  // Two grounds meet in interlocking rows, as a weaver would join them.
-  int b = mixB > mix(w.dye, w.row, 0.55) * 0.9 + 0.05 ? s.biomeB : s.biomeA;
-  vec3 c = wvYarn(b, w, elev, s.slope, s.baseColor, s.viewMiles);
-  if (b != ${B(Biome.Forest)} && b != ${B(Biome.Conifer)} && b != ${B(Biome.Jungle)} && b != ${B(Biome.Beach)} && w.dye < trees * 0.9 - 0.08)
-    c = b == ${B(Biome.Blight)} ? uWvPlum[1] * 0.8 : mod(w.id.x, 2.0) > 0.5 ? uWvLight[${B(Biome.Forest)}] : uWvDark[${B(Biome.Forest)}];
-  // Undyed linen shows where the map is a guess.
-  if (fract(w.dye * 17.0) < s.guess * 0.10) c = mix(c, uWvLinen, 0.08 + 0.42 * dot(c, vec3(0.3, 0.6, 0.1))); // quieter on dark ground
+  float swell = wvSwell(w, 32.0), ruffle = wvSwell(w, 8.0) - 0.5 + 0.10 * (w.row - 0.5);
+  // Two grounds meet along one soft, stepped edge. The rule looks the same from either side of it.
+  bool ordered = s.biomeA < s.biomeB;
+  int low = ordered ? s.biomeA : s.biomeB, high = ordered ? s.biomeB : s.biomeA;
+  float share = ordered ? 1.0 - mixB : mixB;
+  int b = share > 0.5 + 0.55 * ruffle ? low : high, rest = b == low ? high : low;
+  // From very high up only real forests are worth a shape of their own, and small fields sink into the grass.
+  float far = smoothstep(120.0, 700.0, s.viewMiles), cover = trees - 0.35 - 0.25 * ruffle - 0.25 * far;
+  if (far > 0.0 && cover < 0.0 && wvWooded(b)) b = wvWooded(rest) || rest <= ${B(Biome.Beach)} ? ${B(Biome.Grassland)} : rest;
+  bool wooded = wvWooded(b);
+  vec3 c = wvYarn(b, w, elev, s.baseColor, s.viewMiles, swell);
+  if (b == ${B(Biome.Farmland)}) c = mix(c, uWvLight[${B(Biome.Grassland)}], 0.5 * far);
+  // Woods on other ground: closed copses with a dark hem.
+  if (!wooded && b != ${B(Biome.Beach)} && trees > 0.12 && cover > 0.0)
+    c = cover < 0.03 ? uWvDark[${B(Biome.Forest)}] * 0.8 : b == ${B(Biome.Blight)} ? uWvPlum[1] * 0.8 : wvWood(uWvLight[${B(Biome.Forest)}], uWvDark[${B(Biome.Forest)}], w, floor(swell * 5.0));
+  // Every eighth row stays undyed linen where the map is a guess.
+  if (mod(w.id.y, 8.0) < 0.5) c = mix(c, uWvLinen, s.guess * (0.03 + 0.17 * dot(c, vec3(0.3, 0.6, 0.1))));
   // A gold thread is couched along every coast.
   if (abs(s.shore) < 7.4 && steep > 0.0 && abs(shore) / steep < 1.3 * w.size && b != ${B(Biome.Beach)}) c = uWvGold;
-  c = wvLit(c, max(dot(n, uWvSun), 0.0) + 0.06 * (w.dye - 0.5));
+  c = wvLit(c, max(dot(n, uWvSun), 0.0));
   return vec4(wvLin(c * w.light * 1.05), 1.0);
 }`;
 
@@ -147,11 +166,11 @@ export const water = /* glsl */ `
 vec3 wvCurrent(vec3 light, vec3 dark, float r) { return r < 0.45 ? dark : r < 0.88 ? light : mix(light, uWvFoam, 0.6); }
 vec4 styleWater(Surface s, float depthFt, float flow) {
   WvCell w = wvGround(s.world, s.viewMiles);
-  float wide = w.size * 4.0 * (fract(w.dye * 13.0) < w.next ? 2.0 : 1.0); // stripes stay a few threads across
+  float wide = w.size * 4.0 * (w.next > 0.5 ? 2.0 : 1.0); // stripes stay a few threads across
   float off = max(0.0, -wvAt(w, s.shore)), r;
   float run = wvAt(w, flow), steep = wvSteep(w, s.shore); // derivatives must stay outside the branches below
   // World-sized views would show the pattern space repeating, so there the open sea lies calm.
-  float swirl = 1.0 - smoothstep(250.0, 1100.0, s.viewMiles + 200.0 * (w.dye - 0.5));
+  float swirl = 1.0 - smoothstep(250.0, 1100.0, s.viewMiles);
   if (flow > 0.0) r = off / wide + 0.3 * sin(run / wide * 1.1 - uTime * 0.9);
   else {
     float cells = max(1.0, 256.0 / wide);
@@ -160,7 +179,7 @@ vec4 styleWater(Surface s, float depthFt, float flow) {
   }
   vec3 light = uWvLight[s.biomeA], dark = uWvDark[s.biomeA];
   float deep = clamp(depthFt / 9000.0, 0.0, 1.0);
-  vec3 c = flow <= 0.0 && (off / wide > 5.0 || steep < 0.2) && swirl < 0.35 + 0.3 * w.dye
+  vec3 c = flow <= 0.0 && (off / wide > 5.0 || steep < 0.2) && swirl < 0.35
     ? (mod(w.id.y, 8.0) < 1.0 ? light : mix(dark, light, 0.25 * w.row))
     : wvCurrent(light, dark, fract(r));
   c *= (1.0 - 0.22 * deep);
@@ -171,7 +190,7 @@ vec4 styleWater(Surface s, float depthFt, float flow) {
 export const haze = /* glsl */ `
 vec3 styleHaze(vec3 color, float miles, vec3 dir) {
   float f = smoothstep(0.12, 1.0, miles / uWvHazeMiles) * 0.82 + 0.18 * smoothstep(1.0, 2.2, miles / uWvHazeMiles);
-  f = mix(f, floor(f * 6.0 + gWvDye) / 6.0, 0.6); // it thickens in folds
+  f = mix(f, floor(f * 7.0 + 0.5) / 7.0, 0.7); // it thickens sheet by sheet
   return mix(color, wvLin(uWvHaze * gWvThread), f);
 }`;
 
@@ -214,18 +233,48 @@ vec3 styleSky(vec3 dir) {
   return wvLin(c * light);
 }`;
 
-/** One puff of smoke: q runs -1..1 across it, age 0..1. Alpha is 0 or 1. */
+/** A whole plume, p in vent radii across the view from the vent. Alpha is 0 or 1. uPuffs holds x, y and radius,
+ *  youngest first. It is one shape, cut from one piece of cloth: every thread is the same size. */
 export const smoke = /* glsl */ `
-vec4 styleSmoke(vec2 q, float age, float seed) {
+uniform vec3 uPuffs[18];
+uniform vec2 uPuffAge; // age of the youngest puff, and how much older each next one is
+uniform float uVentMiles;
+vec4 styleSmoke(vec2 p, float miles) {
+  float S = exp2(floor(log2(miles * 0.0045 / uVentMiles)));
   vec2 id;
-  vec2 px = fwidth(q);
-  float S = 0.075 * exp2(max(0.0, ceil(log2(max(px.x, px.y) * 4.0 / 0.075)))); // fewer, thicker threads when far
-  float light = wvCloth(q / S, id);
+  float light = wvCloth(p / S, id);
   vec2 g = (id + 0.5) * S;
-  float R = length(g) + 0.12 * sin(atan(g.y, g.x) * 5.0 + seed);
-  gWvThread = light; gWvDye = wvHash(mod(id, 512.0) + seed);
-  vec3 c = R > 0.6 ? uWvGold : uWvSmoke[fract(R * 3.4) < 0.5 ? 0 : 1];
-  c = mix(c, uWvEmber, (1.0 - smoothstep(0.0, 0.16, age)) * 0.7); // lit from below as it leaves the vent
-  float worn = smoothstep(0.72, 0.98, age); // old puffs unravel
-  return vec4(wvLin(c * light), R < 0.72 && gWvDye > worn * 1.1 ? 1.0 : 0.0);
+  float rim = -1.0, any = -1.0, tier = 0.0, warm = 0.0;
+  for (int i = 0; i < 18; i++) {
+    vec3 puff = uPuffs[i];
+    float seed = puff.z > 0.0 ? floor(uTime * 0.011 * 18.0) - float(i) : 0.0; // each puff keeps its own shape as it ages
+    vec2 d = g - puff.xy;
+    float in1 = (puff.z * (1.0 + 0.13 * sin(atan(d.y, d.x) * 5.0 + seed * 1.7)) - length(d)) / S;
+    any = max(any, in1);
+    // Too few threads for every edge: then only each third puff is drawn, so that shapes stay clear.
+    bool drawn = puff.z > 12.0 * S || (puff.z > 4.0 * S && mod(seed, 3.0) < 0.5);
+    if (drawn && rim < 0.0 && in1 > 0.0) { // the youngest puff here lies on top
+      rim = in1;
+      tier = seed;
+      warm = 1.0 - smoothstep(0.0, 0.2, uPuffAge.x + float(i) * uPuffAge.y);
+    }
+  }
+  if (any <= 0.0) return vec4(0.0);
+  gWvThread = light * (0.93 + 0.14 * wvHash(mod(id, 512.0) + 3.0));
+  return vec4(wvLin(wvBillow(rim < 0.0 ? any : min(rim, any), tier, warm) * gWvThread), 1.0);
+}`;
+
+/** One billow of a cloud bank. All billows of a bank share one plane and one thread size, so they make one cloth. */
+export const cloud = /* glsl */ `
+vec4 styleCloud(vec2 at, vec2 middle, float radius, float seed, float miles) {
+  float S = exp2(floor(log2(max(miles, 1e-3) * 0.0055)));
+  vec2 id;
+  float light = wvCloth(at / S, id);
+  vec2 d = (id + 0.5) * S - middle;
+  float inside = (radius * (1.0 + 0.1 * sin(atan(d.y, d.x) * 5.0 + seed * 1.7)) - length(d)) / S;
+  if (inside <= 0.0) return vec4(0.0);
+  gWvThread = light * (0.93 + 0.14 * wvHash(mod(id, 512.0) + 3.0));
+  vec3 c = wvBillow(inside, seed, 0.0);
+  if (inside >= 1.2) c = mix(c, uWvLight[${B(Biome.Ice)}], 0.72);
+  return vec4(wvLin(c * gWvThread), 1.0);
 }`;

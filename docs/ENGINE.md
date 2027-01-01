@@ -68,7 +68,7 @@ A folder in `src/styles`. `npm test` checks it is complete. `DEFAULT_STYLE` is i
 - CSS properties every pack sets: `--ui-bg`, `--ui-text`, `--ui-muted`, `--ui-accent`, `--ui-border`, `--ui-font`, `--label-text`, `--label-halo`. `--label-font` comes from `labelFont`.
 - `stylePost` can also read `uniform vec2 uResolution` and `uniform vec2 uNearFar`.
 - Outside the packs, `src/` has no colour values.
-- Two optional extras the sky layer looks for. `uniforms.uWheelDir` is a `Vector3` it points at the Wheel, which hangs over Dragonmount. `glsl.smoke` is `vec4 styleSmoke(vec2 q, float age, float seed)`: one puff, q from -1 to 1, age 0 to 1, alpha 0 or 1.
+- Two optional extras the sky layer looks for. `uniforms.uWheelDir` is a `Vector3` it points at the Wheel, which hangs over Dragonmount. `glsl.smoke` is `vec4 styleSmoke(vec2 p, float miles)`: a whole plume as one shape, p in vent radii across the view from the vent, alpha 0 or 1. `src/layers/sky/smoke.ts` hands it the puffs. `glsl.cloud` is `styleCloud()`, one billow of a cloud bank; the contract has its arguments.
 - Smoke rises from every visible `Object3D` named `smoke-vent`. Its world scale is the vent's true radius. The plume is stretched by `space.exaggeration`, like the mountain under it, so vents belong on landmarks that are ground and don't grow with `propScale`.
 
 ### Woven
@@ -76,6 +76,7 @@ A folder in `src/styles`. `npm test` checks it is complete. `DEFAULT_STYLE` is i
 - Threads are anchored to the ground and double in size with distance, so they stay a few pixels wide. `wvAt()` gives a value at the middle of a thread: use it for anything that varies, so each thread keeps one colour.
 - It paints from `biomeA`, `biomeB` and `biomeMix`, not `baseColor`. `Beach` is the exception: it takes `baseColor`, so a road shader should pass `Beach` with its own colour there.
 - Call `styleTerrain` and `styleWater` outside any branch: they use screen derivatives.
+- **It is one cloth, not loose blocks.** Shapes are broad and closed, with stepped edges. Never pick a colour from a thread's own random number: it reads as scattered cubes. Use `wvSwell()` for soft variation, `wvSheets()` for layers along the land's height, `wvBillow()` for smoke and cloud.
 - Colours are mixed as they look on screen. `wvLin()` turns them linear at the end.
 - `Surface.world` repeats every 1,024 miles, so noise needs a period that divides it.
 
