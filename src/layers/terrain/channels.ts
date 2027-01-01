@@ -202,7 +202,8 @@ export function carve({ z, tx, ty }: TileId, { segments, lakes }: Water, biome: 
         lift *= ease((miles - p.bank[1]) / 0.6);
       }
       if (inside) continue;
-      h += trace * Math.log1p(Math.exp(Math.min(500, (bank - h) / trace))) * lift;
+      const under = (bank - h) / trace;
+      h += trace * (under > 30 ? under : Math.log1p(Math.exp(under))) * lift;
       out[n] = Math.min(h, high);
     }
   }

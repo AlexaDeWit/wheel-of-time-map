@@ -26,7 +26,7 @@
 | `pass` | `pos`, `elevFt`, optional `radiusMiles` and `path`. Cuts a notch through the nearest range, which dips towards it, or along `path` |
 | `river` | `path` of `[x, y, widthMiles]` from source to mouth, `into` for the river it joins. An arm may start on another river |
 | `cliff` | `path`, `dropFt`. The low side is on the right of travel. Two with one id are the walls of a trench |
-| `ground` | `ring`, `biome`, `trees` 0 to 1, `edgeMiles`. Later ones win |
+| `ground` | `ring`, `biome`, `trees` 0 to 1, `edgeMiles`, optional `relief` in feet from valley floor to crest. Later ones win |
 | `upland` | `ring`, `elevFt`, `edgeMiles` |
 
 Points can be coarse. Coasts, rivers and ground edges are smoothed and roughened, gently near places. Roads pass through every given point and wander between them. Rivers and lakes go into `world.json` exactly as carved: a lake region takes the rings of the lakes named after it (`thousand-lakes-3` belongs to `thousand-lakes`). Rivers need no heights: each bed is made to fall all the way, its valley is cut to fit, and land beside it that would lie lower is raised. A lake region also gets `levelsFt`, the height of the water in each ring. `tools/check/world.py` fails if a river stands above the land beside it. Small islands without a ring, and places that a rough coast would drown, get a little land.
@@ -40,6 +40,14 @@ How people live is not in `world/`, and the bake doesn't read it. It is in `rese
 `tools/bake/ranges.py` works out each range on its own grid before any tile is drawn: the ground rises along a belt while streams cut it down. Crests, spurs, side valleys and foothills come out of that. `path` says where a range runs, how high and how wide. The crest wanders off it by up to about half the width. Rivers in `geometry.json` cut through or rise in the range, a `pass` makes it dip, and towns and stedding in it lie in valleys. Their courses come from the books. The shape of each valley is invention.
 
 Results are kept in `out/ranges`, so only the first bake after a change to a range is slow (about a minute).
+
+## Low country
+
+`tools/bake/plains.py` works out each continent the same way on one grid of about 3.5 miles a cell: the ground rises a little everywhere, and streams run to the sea and to the rivers of the map and cut it down. So low divides and branching valleys lead to water. This takes about a minute when `geometry.json` or the code has changed, and the result is kept in `out/ranges`.
+
+How hilly a country is comes from `relief`. `RELIEF` in `tools/solve/design.py` holds it with the reason: told by the books, inferred or ours. Flat land is a finding, never a default: a country with no entry rolls as its kind of ground does, and a little more or less from place to place. The novels call nearly all low country rolling or hilly. They tell of flat land at the city of Tear, on the east bank of the Arinelle, on a heath in Illian, and in the south of Shienar, where it still rolls gently. Round Tar Valon the plain is "relatively flat" but has slow swells, low hills and hidden valleys. The feet, and the shape of each valley, are invention.
+
+Hills narrower than about 8 miles are too fine for the tiles. The map grows them as people fly closer (`growTile()` in `src/layers/terrain/prepare.ts`), higher where the baked ground is steeper, so what is flat here stays flat there.
 
 ## Rules for changing `tools/bake`
 

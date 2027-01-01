@@ -51,9 +51,9 @@ const isSea = (b: number) => b === Biome.Ocean || b === Biome.Shallows;
 /** How rough each kind of ground is, as rise over run at a 4 mile scale. Water, beaches and cities stay as baked. */
 const ROUGH = new Float32Array(20);
 Object.entries({
-  [Biome.Farmland]: 0.005, [Biome.Grassland]: 0.008, [Biome.Forest]: 0.014, [Biome.Conifer]: 0.024,
-  [Biome.Jungle]: 0.014, [Biome.Swamp]: 0.001, [Biome.Hills]: 0.028, [Biome.Rock]: 0.07, [Biome.Snow]: 0.06,
-  [Biome.Desert]: 0.012, [Biome.Steppe]: 0.007, [Biome.Blight]: 0.02, [Biome.BlastedLands]: 0.045, [Biome.Ice]: 0.005,
+  [Biome.Farmland]: 0.013, [Biome.Grassland]: 0.012, [Biome.Forest]: 0.016, [Biome.Conifer]: 0.024,
+  [Biome.Jungle]: 0.016, [Biome.Swamp]: 0.001, [Biome.Hills]: 0.028, [Biome.Rock]: 0.07, [Biome.Snow]: 0.06,
+  [Biome.Desert]: 0.014, [Biome.Steppe]: 0.011, [Biome.Blight]: 0.02, [Biome.BlastedLands]: 0.045, [Biome.Ice]: 0.005,
 }).forEach(([b, r]) => { ROUGH[Number(b)] = r; });
 
 /** 0..1 from a lattice point. */
@@ -115,6 +115,12 @@ const eastUp = new Float32Array(N * N), southUp = new Float32Array(N * N);
 const GULLY = 0.5;
 const byte = (v: number) => Math.min(255, Math.max(0, Math.round(v)));
 
+/** Low country by the size of its hills, from 4 miles across down. Streams cut it into hills a mile or so wide, so
+ *  those stand out more than larger and smaller ones. `gain` is how much more, `slope` how steep the ground of the
+ *  parent is on average. Where that is flatter, as the bake draws the plains that the books call flat, so are the hills. */
+const LOW = [[1.1, 0.0018], [1.8, 0.009], [2.2, 0.016], [1.9, 0.023], [1.2, 0.025]] as const;
+const AS_STEEP = [1, 0.03] as const;
+
 /** A tile twice as fine as its parent: the same shape, smoothed, with relief that suits the kind of ground. */
 export function growTile(id: TileId, from: Grown, plain = false): TileData {
   const p = from.rawFt ? { ...from, heightFt: from.rawFt } : from;
@@ -135,6 +141,7 @@ export function growTile(id: TileId, from: Grown, plain = false): TileData {
   // Each depth adds one octave, a little weaker than the last, so the ground keeps its character on the way down.
   const cellFt = 4 * (tileSize(id.z) / CELLS) * FEET_PER_MILE, height = 24_000 * (cellFt / 24_000) ** 0.9;
   const parentFt = cellFt / 2; // between two of the parent's samples
+  const [gain, usual] = LOW[Math.round(Math.log2(24_000 / cellFt))] ?? AS_STEEP;
   for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
     const n = r * N + c, i = c - 1, j = r - 1, gi = id.tx * CELLS + i, gj = (id.ty + 1) * CELLS - j;
     // Between samples, borders between kinds of ground take either side, which frays them.
@@ -151,9 +158,13 @@ export function growTile(id: TileId, from: Grown, plain = false): TileData {
     if (b === Biome.Lake) { d.heightFt[n] = p.heightFt[pick]; continue; } // a lake is level right up to its bank
     if (isSea(b)) { d.heightFt[n] = Math.min(d.heightFt[n], -2); continue; }
     const inland = Math.min(1, Math.max(0, shore / 4)), amp = roughUp[n] * height * inland;
-    let h = d.heightFt[n] + amp * (roughUp[n] > 0.035 ? 0.45 - 1.8 * Math.abs(wave) : wave * 1.4);
     const sx = eastUp[n] / parentFt, sy = -southUp[n] / parentFt, slope = Math.hypot(sx, sy);
-    const cut = Math.min(1, roughUp[n] / 0.03) * inland * Math.min(slope, 0.6) * Math.min(1, slope / 0.01);
+    const low = Math.min(1, Math.max(0, (0.04 - roughUp[n]) / 0.015)); // 0 in the mountains
+    // Mountains have sharp crests. Low hills are round, with narrow valleys that meet.
+    const sharp = 0.45 - 1.8 * Math.abs(wave), round = wave * 0.7 + 1.6 * Math.sqrt(wave * wave + 0.004) - 0.4;
+    const hilly = gain * (0.1 + Math.min(2.2, 1.3 * (slope / usual) ** 1.5) * (1 - 0.55 * Math.min(1, slope / 0.12)));
+    let h = d.heightFt[n] + amp * (sharp + (round * hilly - sharp) * low);
+    const cut = Math.min(1, (roughUp[n] / 0.03) * (1 + 0.6 * low * Math.max(0, 1 - slope / 0.1))) * inland * Math.min(slope, 0.6) * Math.min(1, slope / 0.01);
     if (cut > 0.002) h += GULLY * cut * cellFt * gully(gi / 4, gj / 4, sx / slope, sy / slope, id.z + 200);
     d.heightFt[n] = p.heightFt[pick] > 0 ? Math.max(h, 2) : h;
   }
