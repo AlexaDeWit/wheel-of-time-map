@@ -61,7 +61,7 @@ It prints the share of the picture that jumps in a second and the worst moments,
 
 ## The drift check
 
-`npm run drift` looks straight down on Cairhien, Tear and Tar Valon from 6 to 30 miles up, step by step. It lays each picture over the one from lower down, at the same scale, and looks for shapes that are still there but in another place. It was written after Cairhien grew with the camera's height and ran over its river: it then found 12 to 23% of the shapes moved, against at most 9% with the city at its true size, which are fields dividing. It fails above 11%. It takes about a minute and a half a place, so `--at cairhien-city` does one. The pictures are in `out/drift/`.
+`npm run drift` looks straight down on Cairhien, Tear and Tar Valon from 6 to 45 miles up, step by step. It lays each picture over the one from lower down, at the same scale, and looks for shapes that are still there but in another place. It was written after Cairhien grew with the camera's height and ran over its river: it then found 12 to 23% of the shapes moved, against at most 9% with the city at its true size, which are fields dividing. It fails above 11%. It takes about a minute and a half a place, so `--at cairhien-city` does one. The pictures are in `out/drift/`.
 
 ## The steadiness check
 
