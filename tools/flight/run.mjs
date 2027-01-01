@@ -174,19 +174,24 @@ async function fly({ name, tier, budget, ...screen }) {
     // Down into the streets the way people go, where a floating city or a buried camera shows. Look at these pictures:
     // only the height is checked.
     for (const { label, ids } of STREETS) {
-      const feet = await evaluate(async (ids) => {
+      const there = await evaluate(async (ids) => {
         const { ctx, flight, stats } = window.__map, place = ids.map((id) => ctx.world.places.find((p) => p.id === id)).find(Boolean);
-        if (!place) return null;
+        if (!place) return false;
         ctx.renderer.setPixelRatio(ctx.quality.pixelRatio * 0.25);
         window.__hold = false;
         flight.place(place.pos, 0.4, 0, -40);
         for (const seen = stats.frames + 30; stats.frames < seen;) await new Promise(requestAnimationFrame); // the town is laid out
         await flight.land(place.pos);
-        return flight.altitudeMiles / ctx.space.exaggeration * 6000 - ctx.terrain.elevFt(flight.pos);
+        return true;
       }, ids);
-      if (feet === null) { problems.push(`${label}: none of ${ids} is in this world`); continue; }
-      if (!(feet > 0 && feet < 30)) problems.push(`${label}: landed ${feet.toFixed(0)} ft above the ground`);
+      if (!there) { problems.push(`${label}: none of ${ids} is in this world`); continue; }
       await settle(label);
+      // Asked once the ground is still: a finer tile may come in on the very frame of the landing.
+      const feet = await evaluate(() => {
+        const { ctx, flight } = window.__map;
+        return flight.altitudeMiles / ctx.space.exaggeration * 6000 - ctx.terrain.elevFt(flight.pos);
+      });
+      if (!(feet > 0 && feet < 30)) problems.push(`${label}: stands ${feet.toFixed(0)} ft above the ground`);
     }
     const next = await evaluate(async () => {
       const { ctx } = window.__map, id = ctx.style.id === 'neutral-dusk' ? 'neutral' : 'neutral-dusk';

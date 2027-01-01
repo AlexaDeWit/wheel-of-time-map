@@ -4,7 +4,7 @@ import { Color, DataTexture, FloatType, NearestFilter, RGBAFormat, type BufferGe
 import { attribute, float, int, ivec2, min, mix, select, textureLoad, vec3 } from 'three/tsl';
 import type { Biome, Ctx, Placing, Role, StylePack } from '../../contracts';
 import { instance, Instances, sceneUniforms, seedOf, turned, warm, type V4 } from '../../core/shader';
-import { Use, type Part } from './plan';
+import { Use, USES, type Part } from './plan';
 import { shape, type Shape } from './shapes';
 
 const FT = 1 / 6000;
@@ -38,12 +38,15 @@ const placing = (towns: DataTexture): Placing => (p) => {
 export interface Batch {
   /** Shape and role. Dyed parts of a shape share one white material and carry their colour themselves. */
   key: string;
+  /** Never the same for two batches. */
+  id: number;
   n: number;
   matrix: Float32Array; elev: Float32Array; tint: Float32Array; order: Float32Array;
   /** First index after each use. */
-  ends: [number, number, number, number];
+  ends: number[];
   part: Part[];
 }
+let made = 0;
 const DYED = 'dyed';
 const dye = new Color();
 /** Colours each part: its own brightness, times its dye if it has one. */
@@ -63,8 +66,9 @@ export function batches(parts: Part[]): Batch[] {
     if (list) list.push(p); else by.set(key, [p]);
   }
   return [...by].map(([key, part]) => {
+    part.sort((a, b) => a.use - b.use || a.order - b.order);
     const n = part.length, out: Batch = {
-      key, n, part, matrix: new Float32Array(n * 16), elev: new Float32Array(n * 4), tint: new Float32Array(n * 3), order: new Float32Array(n), ends: [0, 0, 0, 0],
+      key, id: ++made, n, part, matrix: new Float32Array(n * 16), elev: new Float32Array(n * 4), tint: new Float32Array(n * 3), order: new Float32Array(n), ends: new Array<number>(USES).fill(0),
     };
     part.forEach((p, i) => {
       const c = Math.cos(p.turn), s = Math.sin(p.turn), m = out.matrix, o = i * 16;
@@ -73,7 +77,7 @@ export function batches(parts: Part[]): Batch[] {
       m[o + 8] = -s * p.d * FT; m[o + 10] = c * p.d * FT;
       m[o + 12] = p.x * FT; m[o + 13] = p.up * FT; m[o + 14] = p.z * FT; m[o + 15] = 1;
       out.order[i] = p.order;
-      for (let u = p.use; u < 4; u++) out.ends[u] = i + 1;
+      for (let u: number = p.use; u < USES; u++) out.ends[u] = i + 1;
     });
     return out;
   });
@@ -82,7 +86,7 @@ export function batches(parts: Part[]): Batch[] {
 export const LEANS: ReadonlySet<Shape> = new Set<Shape>(['curtain', 'field', 'strip', 'floor']);
 
 /** How much of a town to draw. */
-export interface Show { slot: number; houses: number; walls: number; fields: number }
+export interface Show { slot: number; houses: number; walls: number; fields: number; ground: number }
 /** How many of a batch's parts have an order below `share`, within one use. */
 export function upTo(b: Batch, use: Use, share: number): number {
   let lo = use === 0 ? 0 : b.ends[use - 1], hi = b.ends[use];
@@ -151,8 +155,8 @@ export class Pool {
     type Run = [b: Batch, from: number, n: number, slot: number, use: Use];
     const runs = new Map<string, { n: number; list: Run[] }>();
     for (const { batches: list, show } of shows) for (const b of list) {
-      for (let use: Use = 0; use < 4; use++) {
-        const n = upTo(b, use, use === Use.House ? show.houses : use === Use.Wall ? show.walls : use === Use.Field ? show.fields : 1);
+      for (let use: Use = 0; use < USES; use++) {
+        const n = upTo(b, use, use === Use.House ? show.houses : use === Use.Wall ? show.walls : use === Use.Field ? show.fields : use === Use.Ground ? show.ground : 1);
         if (!n) continue;
         let r = runs.get(b.key);
         if (!r) runs.set(b.key, (r = { n: 0, list: [] }));

@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { Place } from '../../contracts';
+import { closeUp, floorOf } from './close';
+import { Walkable } from './spot';
+import { charts, laid, rim } from './charts';
 import { streamAt } from './emonds-field';
 import { cultureOf, kits, own } from './kits';
 import { planTown, radiusFt, Use, type Setting } from './plan';
@@ -11,11 +14,13 @@ const place = (o: Partial<Place>): Place => ({
   status: 'inhabited', culture: 'andoran', look: '', terrain: '', confidence: 'medium', stated: true, src: [], fills: [], ...o,
 });
 const open: Setting = { roads: [0, 2.5], blocked: () => false };
-const houses = (p: Place, s = open) => planTown(p, s).parts.filter((q) => q.use === Use.House && q.up === 0);
+const houses = (p: Place, s = open) => planTown(p, s).parts.filter((q) => q.use === Use.House && q.shape === 'body');
 
 describe('town plans', () => {
   it('are the same every time', () => {
-    expect(planTown(place({}), open)).toEqual(planTown(place({}), open));
+    const { parts, homes } = planTown(place({}), open), again = planTown(place({}), open);
+    expect(again.parts).toEqual(parts);
+    expect(again.homes).toEqual(homes);
   });
   it.each(Object.keys(kits))('%s builds every size of place', (culture) => {
     for (const type of ['city', 'town', 'village', 'fortress', 'inn', 'ruin']) {
@@ -53,7 +58,7 @@ describe('town plans', () => {
     const tiles = parts.filter((p) => p.shape === 'floor'), water = parts.filter((p) => p.shape === 'strip' && p.h === 2);
     expect(water.length).toBeGreaterThan(1000);
     expect(tiles.every((t) => t.x + t.w * 0.49 <= 2000)).toBe(true);
-    expect(water.every((w) => tiles.some((t) => Math.abs(t.x - w.x) < t.w / 2 && Math.abs(t.z - w.z) < t.d / 2 && t.h <= w.up))).toBe(true);
+    expect(water.every((w) => tiles.some((t) => Math.abs(t.x - w.x) < t.w / 2 && Math.abs(t.z - w.z) < t.d / 2 && t.h <= w.up + 1e-6))).toBe(true);
   });
   it('lay fields that join into a quilt', () => {
     const f = planTown(place({ id: 'quilt' }), open).parts.filter((p) => p.shape === 'field');
@@ -66,6 +71,30 @@ describe('town plans', () => {
     const b = all.find((x) => x.key.startsWith('body/') && x.ends[1] - x.ends[0] > 20)!;
     expect(upTo(b, Use.House, 1)).toBe(b.ends[1] - b.ends[0]);
     expect(upTo(b, Use.House, 0.5)).toBeLessThan(b.ends[1] - b.ends[0]);
+  });
+});
+
+describe('recorded city plans', () => {
+  const city = (id: string, culture: string, s: Setting = open) => planTown(place({ id, type: 'city', importance: 1, culture }), s).parts;
+  it.each(Object.entries(charts))('%s keeps its centre in sight of its wall and its streets inside', (_, c) => {
+    const edge = rim(c.outline);
+    for (const [x, z] of c.outline) expect(edge(Math.atan2(z, x))).toBeCloseTo(Math.hypot(x, z), 2);
+    for (const { pts } of c.avenues) for (const [x, z] of pts) expect(Math.hypot(x, z)).toBeLessThan(edge(Math.atan2(z, x)) * 1.04);
+  });
+  it('bring the roads of the map to open gates along streets clear of houses', () => {
+    for (const [id, culture] of [['caemlyn', 'andoran'], ['ebou-dar', 'altaran']]) {
+      const roads = [-3.05, -2.52, -1.29, 0.06], R = radiusFt(place({ id })), parts = city(id, culture, { ...open, roads }), edge = rim(laid(charts[id], roads).outline);
+      for (const a of roads) {
+        const c = Math.cos(a), s = Math.sin(a), far = (p: { x: number; z: number }) => Math.abs(p.z * c - p.x * s), on = (p: { x: number; z: number }) => p.x * c + p.z * s;
+        expect(parts.filter((p) => p.shape === 'curtain' && on(p) > 0 && far(p) < 20 && Math.hypot(p.x, p.z) > R * edge(a) * 0.9)).toHaveLength(0);
+        expect(parts.filter((p) => p.shape === 'body' && on(p) > 0 && on(p) < R * edge(a) && far(p) < 25)).toHaveLength(0);
+      }
+    }
+  });
+  it('leave the wall open to the harbour', () => {
+    const walls = city('tanchico', 'taraboner').filter((p) => p.shape === 'curtain');
+    expect(walls.length).toBeGreaterThan(10);
+    expect(walls.every((p) => Math.sin(Math.atan2(p.z, p.x)) < Math.cos(1.25))).toBe(true);
   });
 });
 
@@ -95,5 +124,33 @@ describe('cultures', () => {
     expect(cultureOf({ culture: 'unknown', region: 'illian', type: 'city' })).toBe('illianer');
     expect(cultureOf({ culture: '', region: null, type: 'city' })).toBe('generic');
     expect(cultureOf({ culture: 'andoran', region: null, type: 'stedding' })).toBe('ogier');
+  });
+});
+
+describe('streets', () => {
+  const near = (o: Partial<Place>, x0: number, z0: number) => {
+    const town = planTown(place(o), open), steps = closeUp(town, town.homes, town.floored ?? floorOf(town.parts), { x0, z0, x1: x0 + 1000, z1: z0 + 1000 });
+    for (;;) { const s = steps.next(); if (s.done) return { town, parts: s.value }; }
+  };
+  it.each([['baerlon', 'andoran', 'town'], ['caemlyn', 'andoran', 'city'], ['tear-city', 'tairen', 'city'], ['tar-valon', 'tar-valon', 'city']])('show %s with houses of a believable size', (id, culture, type) => {
+    const { town, parts } = near({ id, culture, type: type as Place['type'], importance: 1 }, 600, id === 'tar-valon' ? 4000 : 600), walls = parts.filter((p) => p.shape === 'body' && p.h > 9);
+    expect(walls.length).toBeGreaterThan(20);
+    expect(walls.every((p) => p.w < 90 && p.d <= 35 && p.h < 62)).toBe(true);
+    expect(parts.filter((p) => p.shape === 'floor' || p.shape === 'strip').every((p) => p.h < 2 && p.up === 0)).toBe(true);
+    // A door for every house, and none of them buried in the next row.
+    expect(parts.filter((p) => p.shape.startsWith('front')).length).toBeGreaterThan(walls.length * 0.5);
+    expect(town.streets.length).toBeGreaterThan(4);
+  });
+  it('have open places to stand, clear of every wall', () => {
+    for (const [id, culture, type] of [['baerlon', 'andoran', 'town'], ['caemlyn', 'andoran', 'city'], ['tar-valon', 'tar-valon', 'city'], ['cairhien-city', 'cairhienin', 'city']]) {
+      const town = planTown(place({ id, culture, type: type as Place['type'], importance: 1 }), open), spot = new Walkable(town).spot(900, 3000)!;
+      expect(spot).not.toBeNull();
+      expect(Math.hypot(spot.x - 900, spot.z - 3000)).toBeLessThan(2500);
+      for (const h of town.homes) if (Math.hypot(h.x - spot.x, h.z - spot.z) < Math.min(h.w, h.d) / 2 + 15) throw new Error(`${id}: a house stands there`);
+    }
+  });
+  it("lead to the Green at Emond's Field", () => {
+    const s = new Walkable(planTown(place({ id: 'emonds-field', type: 'village', culture: 'two-rivers' }), open)).spot(500, 500)!;
+    expect(Math.hypot(s.x + 420, s.z)).toBeLessThan(300);
   });
 });

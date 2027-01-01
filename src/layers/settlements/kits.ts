@@ -10,16 +10,16 @@ const dyed = (role: Role, b: Biome): Mat => `${role}|${b}`;
 type Mix<T> = readonly T[];
 
 export const THATCH = dyed('roof', Biome.Steppe), SLATE = dyed('stone', Biome.Rock), TURF = dyed('leaf', Biome.Grassland);
-const PLASTER: Mat = 'whitestone', BRICK = dyed('wall', Biome.Desert), DARK = dyed('stone', Biome.BlastedLands);
+export const PLASTER: Mat = 'whitestone', BRICK = dyed('wall', Biome.Desert), DARK = dyed('stone', Biome.BlastedLands);
 const BLUE = dyed('roof', Biome.Ocean), GREEN = dyed('roof', Biome.Forest), TEAL = dyed('roof', Biome.Shallows);
 const OCHRE = dyed('roof', Biome.Desert), PLUM = dyed('roof', Biome.Blight), CLAY = dyed('wall', Biome.Desert);
 export const WATER = dyed('metal', Biome.Shallows), PAVING: Mat = 'road', GROUND = dyed('road', Biome.City);
 export const GRASS = TURF, TILE = dyed('roof', Biome.Rock), // the roof role alone may come out in several colours
-  WORN = dyed('leaf', Biome.Steppe), CONIFER = dyed('leaf', Biome.Conifer), EARTH = dyed('leaf', Biome.Hills), REEDS = dyed('leaf', Biome.Swamp);
+  WORN = dyed('leaf', Biome.Steppe), WOODLAND = dyed('leaf', Biome.Forest), CONIFER = dyed('leaf', Biome.Conifer), EARTH = dyed('leaf', Biome.Hills), REEDS = dyed('leaf', Biome.Swamp);
 export const CROPS: Mix<Mat> = [dyed('leaf', Biome.Farmland), dyed('leaf', Biome.Farmland), dyed('leaf', Biome.Grassland), dyed('leaf', Biome.Steppe), dyed('leaf', Biome.Hills)];
 
 export type Mark =
-  | 'palace' | 'domes' | 'keep' | 'bells' | 'spires' | 'square-towers' | 'banners' | 'masts' | 'arena' | 'black-towers' | 'inn';
+  | 'palace' | 'sun-palace' | 'domes' | 'keep' | 'bells' | 'spires' | 'square-towers' | 'banners' | 'masts' | 'arena' | 'black-towers' | 'inn';
 
 export interface Look { body: Mix<Mat>; roof: Mix<Mat> }
 export interface Kit extends Look {
@@ -72,7 +72,8 @@ export const kits = {
     wall: { mat: 'stone', height: 55, thick: 26, tower: 'square', every: 700 }, marks: ['square-towers', 'palace'], markMat: 'stone', markRoof: [SLATE],
     fields: { shape: 'squares', reach: 2.8, hedge: null, orchards: 0.1 },
   },
-  'tar-valon': { ...ANDOR, body: [BRICK, 'whitestone'], roof: ['roof'], walled: [], marks: ['inn'] },
+  // White stone first, with brick among it, under tile and slate.
+  'tar-valon': { ...ANDOR, body: ['whitestone', 'whitestone', BRICK, 'wall'], roof: ['roof', 'roof', SLATE, TEAL], shape: ['gable', 'hip'], pitch: 0.5, storeys: [2, 4], walled: [], marks: [] },
   // Tall square timber boxes, stacked, hung with banners on packed-earth streets.
   domani: { ...ANDOR, body: ['wood', 'wood', 'wall'], roof: ['wood'], shape: ['stack', 'stack', 'stack', 'hip'], storeys: [3, 5], front: [34, 46], depth: 38, gap: 20, pitch: 0.35, marks: ['banners', 'palace'], markMat: 'wood', markRoof: ['roof'] },
   taraboner: { ...ANDOR, body: [PLASTER, 'wall', CLAY], roof: ['roof', PLASTER, OCHRE], shape: ['flat', 'flat', 'hip', 'gable'], pitch: 0.3, storeys: [1, 3], marks: ['domes', 'spires'], markRoof: ['whitestone', 'metal'], fields: { shape: 'strips', reach: 2.6, hedge: null, orchards: 0.3 } },
@@ -132,21 +133,26 @@ export interface Own {
   inner?: { radius: number; body: Mix<Mat>; roof: Mix<Mat>; wall?: Mat };
   /** Docks along the water. */
   docks?: boolean;
+  /** The bearing, in radians, of a side with no such quarter outside. */
+  bare?: number;
   /** A crowded quarter outside the wall, and what it is built of. */
   outside?: Look;
 }
 const HUGE = 6600;
 export const own: Record<string, Own> = {
+  // Streets in tar-valon.ts. The landmark model brings everything else.
+  'tar-valon': { radius: 26_000 },
   // Gray silver-streaked wall with round towers; a white Inner City of purple, white and gold domes; Low Caemlyn
   // outside. The wall's height is a guess.
-  caemlyn: { radius: HUGE, wall: { height: 50 }, inner: { radius: 0.36, body: ['whitestone'], roof: ['whitestone', PLUM, OCHRE], wall: 'whitestone' }, kit: { marks: ['palace', 'domes', 'spires'], markRoof: [OCHRE, PLUM, 'whitestone'] }, outside: ANDOR },
-  // High gray walls in an exact square round a strict grid; the timber Foregate crowds outside them.
-  'cairhien-city': { radius: 5600, docks: true, wall: { height: 70 }, outside: { body: ['wood', 'wall', 'wood'], roof: ['wood', 'roof'] } },
+  caemlyn: { radius: 9000, wall: { height: 50 }, inner: { radius: 0.25, body: ['whitestone'], roof: ['whitestone', PLUM, OCHRE] }, kit: { marks: ['palace', 'domes', 'spires'], markRoof: [OCHRE, PLUM, 'whitestone'] }, outside: ANDOR },
+  // High gray walls in an exact square round a strict grid; the timber Foregate crowds
+  // round the three sides away from the river. The Sun Palace stands where the two avenues cross.
+  'cairhien-city': { radius: 5600, docks: true, bare: Math.PI, wall: { height: 70 }, kit: { marks: ['sun-palace', 'square-towers'] }, outside: { body: ['wood', 'wall', 'wood'], roof: ['wood', 'roof'] } },
   'tear-city': { radius: HUGE, walls: [0.52], docks: true, inner: { radius: 0.5, body: ['whitestone', 'stone'], roof: ['whitestone', 'roof'] } },
   'illian-city': { radius: HUGE, docks: true },
-  'ebou-dar': { radius: 6000, docks: true, kit: { body: [PLASTER], roof: [PLASTER, PLASTER, 'roof'], canals: 0.4, marks: ['domes', 'domes', 'spires'] } },
+  'ebou-dar': { radius: 6000, docks: true, kit: { body: [PLASTER], roof: [PLASTER, PLASTER, 'roof'], canals: 0.4, marks: ['palace', 'domes', 'domes', 'spires'] } },
   // White, with hundreds of thin towers and pointed domes, some gilded, and three great open-air circles.
-  tanchico: { radius: 6800, docks: true, kit: { body: [PLASTER, PLASTER, 'wall'], marks: ['arena', 'domes', 'spires', 'domes', 'spires', 'spires'], markRoof: ['whitestone', OCHRE, 'whitestone'] } },
+  tanchico: { radius: 6800, docks: true, kit: { body: [PLASTER, PLASTER, 'wall'], marks: ['palace', 'arena', 'domes', 'spires', 'domes', 'spires', 'spires'], markRoof: ['whitestone', OCHRE, 'whitestone'] } },
   'bandar-eban': { radius: 5200, docks: true }, amador: { radius: 4200 },
   // Tiled in blue, red, purple and green; gray walls crumbling, the inner ones worse.
   lugard: { radius: 4800, walls: [1, 0.5] },
@@ -174,4 +180,4 @@ export const own: Record<string, Own> = {
   'shadar-logoth': { radius: 5200 },
 };
 /** Never drawn here: a landmark's own model fills them, hardly anything is left to see, or, for Rhuidean, fog hides it. */
-export const absent = new Set(['tar-valon', 'stone-of-tear', 'black-tower', 'artur-hawkwing-statue-ruin', 'manetheren-city', 'rhuidean']);
+export const absent = new Set(['stone-of-tear', 'black-tower', 'artur-hawkwing-statue-ruin', 'manetheren-city', 'rhuidean']);

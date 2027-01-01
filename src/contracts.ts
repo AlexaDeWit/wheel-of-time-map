@@ -194,7 +194,9 @@ export interface StylePack {
   uniforms: Record<string, { value: unknown }>;
   textures?: () => Promise<Record<string, Texture>>;
   /** Materials for buildings, trees and landmarks. Shared between callers by role and tint, unless the caller
-   *  places the vertices itself with `place`: then it gets its own, and disposes it. */
+   *  places the vertices itself with `place`: then it gets its own, and disposes it.
+   *  A style may vary colour from one thing to the next by the placing's `seed`, so that must not change when the
+   *  camera moves: never take it from a matrix that is measured from the camera. */
   material(role: Role, opts?: { tint?: string; place?: Placing }): Material;
   biomeColor: Record<Biome, string>;
   roads: { color: string; dash?: [number, number]; minPixels: number };
