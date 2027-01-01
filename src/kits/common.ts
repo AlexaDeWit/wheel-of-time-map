@@ -2,6 +2,7 @@
 // A part that gives a people its look belongs in that people's own folder.
 import { EAVE, SAG, type Forms } from './format';
 import { chance, type Model, type V } from './model';
+import { walls } from './walls';
 
 const rope = (m: Model, a: [number, number, number], b: [number, number, number]) => m.at(0.5).beam(a, b, 0.07, 0.07, false);
 /** It meets the underside of the roof that Raise.roof() lays: see EAVE and SAG there. */
@@ -44,6 +45,7 @@ const cask = (m: Model, sides: number) => {
 };
 
 export const common: Forms = {
+  ...walls,
   /** A box with an underside, for what hangs over the ground. Any size. */
   box: { size: [1, 1, 1], stretch: Infinity, fine: (m) => m.box(-0.5, 0, -0.5, 0.5, 1, 0.5), plain: (m) => m.box(-0.5, 0, -0.5, 0.5, 1, 0.5) },
   /** The piece of wall under the end of a roof, as wide as the walls are deep and as high as the roof rises. Use `gables()`. */
