@@ -18,7 +18,7 @@ concurrency:
 jobs:
   publish:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 330 # room for the bake to grow: GitHub stops any job at 360
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
