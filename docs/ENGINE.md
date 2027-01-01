@@ -74,7 +74,6 @@ One rule for every layer: **whatever changes in view changes gradually, and no f
 - In a shader, go from a scene position to the screen with `toClip()`, `toView()` or `toClipAlong()`, or put a vector from the eye through `eyed()`. The camera's matrices alone are wrong on the globe. Give `sight()` the vertex's own position, not a varying.
 - On the CPU, put a scene position through `bent()` before measuring its distance from the camera, its place on screen or whether it is in view. three.js culls by flat positions, so the app lets it do so only within 5 miles.
 - `globe` is null on the flat map, and then none of this costs anything. In `src/flight/rig.ts`, move with `go()` and measure with `way()`.
-- Heights are always twice the real ones there, until the flat map is at true height too.
 - Round the poles, where no book says anything, `Surface.bare` tells the style how unfinished the map is. Styles may ignore it.
 - `node tools/globe/look.mjs OUT orbit pole street` takes pictures. `flight`, `steady` and `popping` take `--globe`.
 - Where each place lies on it: `tools/globe/layout.py`, and what gave way: `world/skeleton/globe-report.md`.
