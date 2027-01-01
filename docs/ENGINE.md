@@ -68,7 +68,7 @@ A folder in `src/styles`. `npm test` checks it is complete. `DEFAULT_STYLE` is i
 - CSS properties every pack sets: `--ui-bg`, `--ui-text`, `--ui-muted`, `--ui-accent`, `--ui-border`, `--ui-font`, `--label-text`, `--label-halo`. `--label-font` comes from `labelFont`.
 - `stylePost` can also read `uniform vec2 uResolution` and `uniform vec2 uNearFar`.
 - Outside the packs, `src/` has no colour values.
-- Two optional extras the sky layer looks for. `uniforms.uWheelDir` is a `Vector3` it points at the Wheel, which hangs over Dragonmount. `glsl.smoke` is `vec4 styleSmoke(vec2 p, float miles)`: a whole plume as one shape, p in vent radii across the view from the vent, alpha 0 or 1. `src/layers/sky/smoke.ts` hands it the puffs. `glsl.cloud` is `styleCloud()`, one billow of a cloud bank; the contract has its arguments.
+- Optional extras. The sky layer looks for the first two. `uniforms.uWheelDir` is a `Vector3` it points at the Wheel, which hangs over Dragonmount. `glsl.smoke` is `vec4 styleSmoke(vec2 p, float miles)`: a whole plume as one shape, p in vent radii across the view from the vent, alpha 0 or 1. `src/layers/sky/smoke.ts` hands it the puffs. `glsl.cloud` is `styleCloud()`, one billow of a cloud bank, for any layer or landmark that draws clouds; the contract has its arguments.
 - Smoke rises from every visible `Object3D` named `smoke-vent`. Its world scale is the vent's true radius. The plume is stretched by `space.exaggeration`, like the mountain under it, so vents belong on landmarks that are ground and don't grow with `propScale`.
 
 ### Woven

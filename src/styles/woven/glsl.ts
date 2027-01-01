@@ -71,7 +71,7 @@ float wvSteep(WvCell w, float v) { return length(dFdx(v) * w.inv0 + dFdy(v) * w.
 /** Slow noise whose swells stay about as many threads wide at any height. It morphs with distance, never jumps. */
 float wvSwell(WvCell w, float threads) {
   float a = w.size * threads, n = wvNoise(w.at / a, max(1.0, 1024.0 / a));
-  float fine = wvNoise(w.at * 2.0 / a + 5.0, max(1.0, 2048.0 / a)), wide = wvNoise(w.at / (a * 2.0) + 5.0, max(1.0, 512.0 / a));
+  float fine = wvNoise(w.at * 2.0 / a, max(1.0, 2048.0 / a)), wide = wvNoise(w.at / (a * 2.0), max(1.0, 512.0 / a));
   return mix(n * 0.68 + fine * 0.32, wide * 0.68 + n * 0.32, w.next);
 }
 /** Smoke and cloud. inside: threads in from the billow's own edge. tier alternates its dyes. warm: light from below. */
@@ -147,7 +147,7 @@ vec4 styleTerrain(Surface s) {
   int b = share > 0.5 + 0.55 * ruffle ? low : high, rest = b == low ? high : low;
   // From very high up only real forests are worth a shape of their own, and small fields sink into the grass.
   float far = smoothstep(120.0, 700.0, s.viewMiles), cover = trees - 0.35 - 0.25 * ruffle - 0.25 * far;
-  if (far > 0.0 && cover < 0.0 && wvWooded(b)) b = wvWooded(rest) || rest <= ${B(Biome.Beach)} ? ${B(Biome.Grassland)} : rest;
+  if (cover < 0.6 * (far - 1.0) && wvWooded(b)) b = wvWooded(rest) || rest <= ${B(Biome.Beach)} ? ${B(Biome.Grassland)} : rest;
   bool wooded = wvWooded(b);
   vec3 c = wvYarn(b, w, elev, s.baseColor, s.viewMiles, swell);
   if (b == ${B(Biome.Farmland)}) c = mix(c, uWvLight[${B(Biome.Grassland)}], 0.5 * far);
@@ -237,7 +237,7 @@ vec3 styleSky(vec3 dir) {
  *  youngest first. It is one shape, cut from one piece of cloth: every thread is the same size. */
 export const smoke = /* glsl */ `
 uniform vec3 uPuffs[18];
-uniform vec2 uPuffAge; // age of the youngest puff, and how much older each next one is
+uniform vec3 uPuffAge; // age of the youngest puff, how much older each next one is, and the youngest's number
 uniform float uVentMiles;
 vec4 styleSmoke(vec2 p, float miles) {
   float S = exp2(floor(log2(miles * 0.0045 / uVentMiles)));
@@ -247,7 +247,7 @@ vec4 styleSmoke(vec2 p, float miles) {
   float rim = -1.0, any = -1.0, tier = 0.0, warm = 0.0;
   for (int i = 0; i < 18; i++) {
     vec3 puff = uPuffs[i];
-    float seed = puff.z > 0.0 ? floor(uTime * 0.011 * 18.0) - float(i) : 0.0; // each puff keeps its own shape as it ages
+    float seed = puff.z > 0.0 ? uPuffAge.z - float(i) : 0.0; // each puff keeps its own shape as it ages
     vec2 d = g - puff.xy;
     float in1 = (puff.z * (1.0 + 0.13 * sin(atan(d.y, d.x) * 5.0 + seed * 1.7)) - length(d)) / S;
     any = max(any, in1);

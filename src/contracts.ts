@@ -195,7 +195,10 @@ export interface StylePack {
     haze: string;
     /** Optional full-screen pass: vec4 stylePost(vec2 uv). Reads tColor, tDepth. Skipped when quality.post is false. */
     post?: string;
-    /** Optional. vec4 styleSmoke(vec2 p, float miles): a whole plume, p in vent radii across the view from the vent. Reads uPuffs. */
+    /** Optional. vec4 styleSmoke(vec2 p, float miles): a whole plume, p in vent radii across the view from the vent;
+     *  miles is from the eye to the vent, the same for the whole plume. Linear colour, alpha 0 or 1. The chunk declares
+     *  uPuffs[18] (vec3: x, y, radius, youngest first), uPuffAge (vec3: the youngest's age 0..1, how much older each
+     *  next one is, the youngest's number) and uVentMiles (float: the vent's radius in miles). */
     smoke?: string;
     /** Optional. vec4 styleCloud(vec2 at, vec2 middle, float radius, float seed, float miles): one billow of a cloud
      *  bank. `at` is this pixel's place in the bank's picture plane, in miles; middle and radius place the billow
