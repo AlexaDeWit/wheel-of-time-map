@@ -5,6 +5,7 @@
 // must therefore be a function of world position and of samples that both neighbours hold.
 import { Biome, FEET_PER_MILE, TILE_SAMPLES } from '../../contracts';
 import { levelled, padsIn, type Pad } from '../../core/pad';
+import { bed } from './beds';
 import { carve, type Water } from './channels';
 import { reliefAt, type Relief } from './relief';
 import { decodeTile, TILE_STRIDE, tileSize, type TileData, type TileId } from '../../core/tiles';
@@ -26,6 +27,8 @@ export interface Job {
   channels?: Water;
   /** How hilly the country round the tile is, from ReliefMap.near(). */
   relief?: Relief;
+  /** Roads near the tile, from Beds.near(). */
+  roads?: Float64Array;
 }
 export interface Prepared {
   data: Grown;
@@ -229,12 +232,18 @@ export function prepare(job: Job): Prepared {
     d = growTile(id, parent, plain, job.relief);
   }
 
+  if (job.roads) {
+    d.rawFt = d.heightFt;
+    d.heightFt = bed(id, job.roads, d.heightFt);
+  }
+
   const pads = padsIn(job.pads ?? [], id);
   if (pads.length) {
-    const s = tileSize(id.z) / CELLS, raw = d.rawFt = d.heightFt, out = d.heightFt = new Float32Array(N * N);
+    const s = tileSize(id.z) / CELLS, raw = d.heightFt, out = d.heightFt = new Float32Array(N * N);
     for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
       out[r * N + c] = levelled(pads, id.tx * tileSize(id.z) + (c - 1) * s, (id.ty + 1) * tileSize(id.z) - (r - 1) * s, raw[r * N + c]);
     }
+    d.rawFt ??= raw;
   }
 
   if (job.channels) {

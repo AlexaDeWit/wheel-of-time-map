@@ -5,8 +5,10 @@ import { post, tower } from './border-tower';
 import { farm, village } from './farms';
 import { houses } from './houses';
 import { keep } from './keep';
+import { medo } from './medo';
 import { mine } from './parts';
+import { river } from './river-parts';
 import { gate } from './town-gate';
 
-const kit: CultureKit = { id: 'shienar', name: 'Shienar', people: 'shienaran', lasts: ['stone'], parts: { ...borderland, ...mine }, houses, buildings: [keep, gate, tower, post, farm, village] };
+const kit: CultureKit = { id: 'shienar', name: 'Shienar', people: 'shienaran', lasts: ['stone'], parts: { ...borderland, ...mine, ...river }, houses, buildings: [keep, gate, tower, post, farm, village, medo] };
 export default kit;

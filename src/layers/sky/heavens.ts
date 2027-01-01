@@ -17,17 +17,35 @@ const NEW_MOON = Date.UTC(2000, 0, 6, 18, 14) / 86_400_000;
 /** The hour over the Westlands when the map opens: the end of the night, with the Wheel behind the world. */
 export const OPENING = 0.3;
 
-/** Days gone by at this time, counted from a noon. Nights are short over the Westlands, as there is less to see. So they are long on the far side of the world. */
-export function daysAt(seconds: number): number {
-  const turn = (u: number) => u - (SWIFT / TAU) * Math.sin(u * TAU), from = began;
-  return turn(from + seconds / DAY);
-}
-const began = (() => { // the share of a turn at which the opening hour comes
-  const want = 0.5 + OPENING / 24;
-  let u = want;
-  for (let i = 0; i < 40; i++) u -= (u - (SWIFT / TAU) * Math.sin(u * TAU) - want) / (1 - SWIFT * Math.cos(u * TAU));
+/** Days since a noon, for turns of an even clock. Nights are short over the Westlands, as there is less to see. So they are long on the
+ *  far side of the world. */
+const daysOf = (turns: number) => turns - (SWIFT / TAU) * Math.sin(turns * TAU);
+function turnsOf(days: number) {
+  let u = days;
+  for (let i = 0; i < 40; i++) u -= (daysOf(u) - days) / (1 + SWIFT); // never overshoots
   return u;
-})();
+}
+/** The time of day over the Westlands. It passes by itself, or stays at the hour that someone chose. */
+export class SkyClock {
+  /** Since the noon before the map opened. */
+  days = 0.5 + OPENING / 24;
+  private goal: number | null = null;
+  /** 0..24. */
+  get hour() { return (((this.days * 24 + 12) % 24) + 24) % 24; }
+  get held() { return this.goal !== null; }
+  /** Goes to this hour and stays. The sky turns there quickly, and `at once` only for pictures. */
+  hold(hour: number, atOnce = false) {
+    this.goal = this.days + (hour - this.hour) / 24;
+    if (atOnce) this.days = this.goal;
+  }
+  /** Time passes again, from the hour it is. */
+  release() { this.goal = null; }
+  step(dt: number) {
+    if (this.goal === null) this.days = daysOf(turnsOf(this.days) + dt / DAY);
+    else this.days += (this.goal - this.days) * (1 - Math.exp(-dt * 5));
+  }
+}
+export const clock = new SkyClock();
 /** Days since the last new moon, for a real date: the map opens under the moon that its visitor has. */
 export const moonAge = (ms: number) => (((ms / 86_400_000 - NEW_MOON) % MONTH) + MONTH) % MONTH;
 

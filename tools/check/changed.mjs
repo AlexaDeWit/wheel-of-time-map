@@ -11,7 +11,7 @@ const ALL = /^(package(-lock)?\.json|tsconfig.*\.json|vite\.config\.ts|\.github\
 /** The gallery is a page of its own. The building kits are also on the map. */
 const GALLERY = /^(src\/gallery\/|gallery\.html$)/;
 /** Data built into the app itself. changed.test.mjs fails if one is missing here. */
-export const BUILT_IN = /^(world\/(cities|country|skeleton\/globe)|research\/peoples\/[^/]+)\.json$/;
+export const BUILT_IN = /^(world\/(cities|country|trees|skeleton\/globe)|research\/peoples\/[^/]+)\.json$/;
 
 /** The commands to run for these files, and what they need installed. */
 export function plan(files, since = 'origin/main') {
@@ -27,7 +27,7 @@ export function plan(files, since = 'origin/main') {
     if (any()) run.push('npx vitest run');
     else {
       // --changed follows imports. These read files too: the rules for all code and for these checks, the research, and the real places.
-      const also = ['src/core', 'tools/check', ...(any(/^research\//) ? ['src/kits', 'country.test'] : []), ...(any(/^world\//) ? ['src/layers/settlements'] : [])];
+      const also = ['src/core', 'tools/check', ...(any(/^research\//) ? ['src/kits', 'country.test', 'src/layers/journeys'] : []), ...(any(/^world\//) ? ['src/layers/settlements', 'src/layers/journeys'] : [])];
       run.push(`npx vitest run ${also.join(' ')}`, `npx vitest run --changed ${since} --passWithNoTests`);
     }
   }

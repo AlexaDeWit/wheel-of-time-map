@@ -65,6 +65,7 @@ One rule for every layer: **whatever changes in view changes gradually, and no f
 - `src/layers/terrain/ground.test.ts` fails if `elevFt()` and the drawn ground part, or if Tar Valon leaves its ground.
 - Where no finer tile is baked, the layer grows one from its parent: smoothed, plus relief that suits the biome and gullies that run down its slopes. In low country the hills are round, half a mile to a few miles across, and in all about as high as `meta.relief` says for that country (`relief.ts`), so a plain that the books call flat stays nearly so. They are low round towns. `elevFt()` and `cover()` include it, so they match the ground on screen near the camera and not the recorded elevation of a place or line. Lakes, cities and beaches get no added relief.
 - Water runs downhill inside its banks. Grown ground knows nothing of rivers, so `channels.ts` cuts each one down to its recorded height, raises lower land beside it, and makes the land slope towards it for about 4 miles. Lake shores are treated the same. `channels.test.ts` walks every river on the ground as drawn, near and far. After a change to either, or to rivers in the bake, run it on the real world: `BAKE=public/world npx vitest run src/layers/terrain/channels.test.ts`.
+- Roads lie on a bed. Near a road, `beds.ts` keeps the ground of the finest tiles (depth 10 on) close to the height recorded for the road, so that it doesn't climb each small bump. Water and landmarks win over it. `tools/roads` finds those heights: see "Roads" in `WORLD.md`.
 - Baked detail fades out over the last 40 samples beside a missing neighbour, so uneven depth leaves no step. Keep what matters in a spot further in than that.
 
 ## The globe
@@ -88,7 +89,7 @@ The flight fails above 150 draw calls or 850,000 triangles in total on `low`. It
 | terrain | 60 | 200,000 |
 | water and roads | 20 | 45,000 |
 | settlements: the graphics card counts them, and details come in later above this | 40 | 550,000 |
-| vegetation: thins out the same way, and a wood and a city are never both at their most | 7 | 200,000 |
+| vegetation: thins out the same way, and a wood and a city are never both at their most. Five draw calls for each kind of tree in view | 40 | 300,000 |
 | landmarks | 25 | 50,000 |
 | sky | 5 | 5,000 |
 
@@ -158,6 +159,7 @@ A folder in `src/styles`. `npm test` checks it is complete. `DEFAULT_STYLE` is i
 
 - The Wheel is the sun. It, the stars and the moon go round the globe by the clock alone (`src/layers/sky/heavens.ts`). **Never let the camera move them**, neither by flying nor by climbing, and never tie them to a place on the ground. Alexandra disliked both.
 - A day takes 24 minutes, and over the Westlands the night goes by quickest, so on the far side of the world nights are long. The map opens just after midnight over the Westlands, with the Wheel behind the world. The moon opens in the phase it really has that day.
+- The clock button beside the search chooses an hour and holds it (`ui/hours.ts`, `SkyClock`), so nobody has to sit out the night. Only time itself and this may turn the sky.
 - `?hour=6.5` stops the sky at that hour over the Westlands, and `?moon=7` sets the days since new moon. Pictures to compare need both, and `tools/globe/look.mjs` has them as options.
 - Any place's hour comes from how high the Wheel stands over it. In Woven, `haze()` dyes everything by that, so whatever is drawn must go through it with its true `miles` and `dir`. Night must stay light enough to read the map by.
 - What shines at night sets `shine` in `shade.ts`: cities, coasts and everything in the `glow` role.
@@ -194,6 +196,21 @@ Write `build` as a generator (`*build`) and `yield` in its loops, every half mil
 - A place can have a plan of its own, drawn by hand: see `emonds-field.ts` and `drawn` in `plan.ts`. It stays exactly on its position, and it draws its own water, so its river line should start where the plan ends.
 - Nothing may read as a loose piece on the cloth. Trees are for low flight only: they stand where tree cover is above 0.35, keep their true size, come to stand for the wood round them as one low canopy with distance, and sink into the ground within a few miles, or as the camera climbs, where the style's own ground shows the woods. Fields join into one quilt, and a town's floor holds its houses together from afar.
 - Trees need `cover()` on the terrain service. Without it there are none.
+- `src/trees/` makes the trees, for the woods and for anyone else. `species.ts` holds a plan for each of the fourteen kinds: size in feet, trunk, boughs and leaves. `sheets.ts` cuts it from cloth in three levels. Each level starts out as exactly the one before it, because every corner carries its place on the coarser sheet (`aFrom`), and `grownTree()` in `grow.ts` eases it out with nearness. So a level may take over anywhere at or beyond `boughs` and `leaves`, and nothing pops. A test holds every kind to that.
+- `world/trees.json` says which kinds stand in which region, with the chapters it rests on, and `also` names the trees of the books that a kind stands in for. `woods.ts` turns it into the tree for a place, with needles favoured up high and in the north, blighted trees in the Blight and scrub on dry land. It goes by the place alone. Its map of a region is the smallest ring round the place. Stedding have a wood of their own there, lived in or abandoned.
+- For a new kind: add its name and plan in `species.ts`, its three colours (leaves, the leaves of some, bark) to `trees` in every style, and its share in `world/trees.json`.
+
+## Journeys
+
+`src/layers/journeys/` shows one character's road through one book and flies along it. Nothing shows, and no book's journeys are fetched, until someone asks.
+
+- It reads `research/journeys/` itself, so a newly traced book needs no code. Its novel must be in `NOVELS` in `src/layers/ui/reading.ts`.
+- **Spoilers.** `readUpTo()` and `mayRead()` in that file say how far the reader has come. Anything else that gives the story away should ask them too. Null means they haven't said: show nothing.
+- The way between two stops is ours (`ways.ts`): the map's roads where they save a detour, rivers for boats, open sea for ships. None is drawn through the Ways, gateways or Portal Stones, or between two journeys.
+- A stop the books only place `near` something is a ring, never a dot, and the strip says it is a guess.
+- `flight.follow(ride)` lets a layer steer, one pose a frame. A hand, a panel or another flight ends it, and the promise gives false. After a `flyTo()`, compare `flight.moves` to tell whether it was left alone.
+- To put controls beside search and news, use `src/layers/ui/slots.ts`.
+- A timeline may come later, so nothing here assumes that a place has one form: a stop knows its book and its `order`.
 
 ## Kits of building parts
 
