@@ -5,16 +5,16 @@ import { Model, type V } from '../model';
 
 const TAU = Math.PI * 2, smooth = (t: number) => t * t * (3 - 2 * t);
 /** Values at evenly spaced points, joined smoothly. */
-const along = (list: readonly number[], t: number) => { const u = Math.min(list.length - 1.0001, Math.max(0, t * (list.length - 1))), i = Math.floor(u); return list[i] + (list[i + 1] - list[i]) * smooth(u - i); };
+export const along = (list: readonly number[], t: number) => { const u = Math.min(list.length - 1.0001, Math.max(0, t * (list.length - 1))), i = Math.floor(u); return list[i] + (list[i + 1] - list[i]) * smooth(u - i); };
 /** A closed skin over a grid of points, its faces turned outwards whichever way the grid runs. */
-function skin(m: Model, nu: number, nv: number, at: (u: number, v: number) => V, tone: (i: number, j: number) => number) {
+export function skin(m: Model, nu: number, nv: number, at: (u: number, v: number) => V, tone: (i: number, j: number) => number) {
   const t = new Model();
   for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) t.at(tone(i, j)).quad(at(i / nu, j / nv), at((i + 1) / nu, j / nv), at((i + 1) / nu, (j + 1) / nv), at(i / nu, (j + 1) / nv));
   let v = 0;
   for (let i = 0; i < t.pos.length; i += 9) { const [a, b, c, d, e, f, g, h, k] = t.pos.slice(i, i + 9); v += a * (e * k - f * h) - b * (d * k - f * g) + c * (d * h - e * g); }
   for (let i = 0; i < t.pos.length; i += 9) { const p = [0, 3, 6].map((o) => t.pos.slice(i + o, i + o + 3) as unknown as V); m.at(t.shade[i / 3]); if (v > 0) m.tri(p[0], p[1], p[2]); else m.tri(p[0], p[2], p[1]); }
 }
-const ball = (m: Model, [cx, cy, cz]: V, [rx, ry, rz]: V, nu: number, nv: number, tone: (i: number, j: number) => number = () => m.tone) => skin(m, nu, nv, (u, v) => { const a = u * TAU, b = (v - 0.5) * Math.PI; return [cx + rx * Math.cos(b) * Math.cos(a), cy + ry * Math.sin(b), cz + rz * Math.cos(b) * Math.sin(a)]; }, tone);
+export const ball = (m: Model, [cx, cy, cz]: V, [rx, ry, rz]: V, nu: number, nv: number, tone: (i: number, j: number) => number = () => m.tone) => skin(m, nu, nv, (u, v) => { const a = u * TAU, b = (v - 0.5) * Math.PI; return [cx + rx * Math.cos(b) * Math.cos(a), cy + ry * Math.sin(b), cz + rz * Math.cos(b) * Math.sin(a)]; }, tone);
 
 /** The line of its back, seen from above: from its shoulders (t = 0) round behind to its rump (t = 1). */
 export const SPAN = { from: 2.25, to: 2.25 + 4.72 }, A = 36, B = 27;

@@ -1,5 +1,6 @@
 // How Far Madding builds: an island city of bankers, all gray stone and slate, with blind alleys behind its streets.
 import type { CultureKit } from '../format';
+import { avharinParts, onTheSquares } from './avharin';
 import { bootShop } from './blue-carp-street';
 import { bridge, bridgeFort } from './bridge';
 import { MARBLE, STONE } from './build';
@@ -9,5 +10,5 @@ import { inns } from './inns';
 import { stand, statue } from './market';
 import { parts } from './parts';
 
-const kit: CultureKit = { id: 'far-madding', name: 'Far Madding', people: 'far-madding', lasts: [STONE, MARBLE, 'stone'], parts, houses, buildings: [...inns, bootShop, theHall, barsalla, statue, stand, bridge, bridgeFort] };
+const kit: CultureKit = { id: 'far-madding', name: 'Far Madding', people: 'far-madding', lasts: [STONE, MARBLE, 'stone'], parts: { ...parts, ...avharinParts }, houses, buildings: [...inns, bootShop, theHall, barsalla, statue, stand, bridge, bridgeFort, ...onTheSquares] };
 export default kit;

@@ -35,6 +35,7 @@ await page.addInitScript(() => { // a frame at a time, or software falls behind:
   window.requestAnimationFrame = (f) => { drawn().then(() => raf(f)); return 0; };
   Object.defineProperty(document, 'hidden', { get: () => true });
 });
+url.searchParams.set('hour', '12'); // or the day would go on and change the colors
 await page.goto(url.href);
 await page.waitForFunction(() => window.__map, null, { timeout: 90_000 });
 await page.evaluate(async () => {
