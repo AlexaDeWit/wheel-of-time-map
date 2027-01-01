@@ -114,7 +114,16 @@ export class Globe {
   /** The place on the map of a direction, looked for near `from`. */
   find(n: Dir, from: XY): XY {
     const { radius: R, lap } = this, lat = Math.asin(Math.min(1, Math.max(-1, n[1])));
-    const plain = (): XY => { const x = Math.atan2(n[0], n[2]) * R; return [x + Math.round((from[0] - x) / lap) * lap, this.meta.equatorY + lat * R]; };
+    // By longitude and latitude. Near the poles the grid is a plain one, but it may be turned, so turn the guess to match.
+    const plain = (): XY => {
+      let x = from[0];
+      const y = this.meta.equatorY + lat * R;
+      for (let i = 0; i < 4; i++) {
+        const h = this.at(x, y);
+        x += Math.atan2(n[0] * h[2] - n[2] * h[0], n[2] * h[2] + n[0] * h[0]) * R;
+      }
+      return [x + Math.round((from[0] - x) / lap) * lap, y];
+    };
     if (Math.abs(lat) > 1.565) { // within 20 miles of a pole the grid is a plain one, which the spline draws in a hair
       const q = plain(), pole = lat > 0 ? this.pole : this.pole - lap / 2, h = this.at(q[0], q[1]), drawn = Math.hypot(h[0], h[2]);
       return drawn > 1e-12 ? [q[0], pole + (q[1] - pole) * (Math.hypot(n[0], n[2]) / drawn)] : q;

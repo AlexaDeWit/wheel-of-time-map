@@ -21,8 +21,9 @@ const BANK = 13;           // degrees of roll in a full turn at full speed
 const FLAT = 0.3;          // sine of the angle below the horizon, about 17 degrees, where holding the ground ends
 const ORBIT_ABOVE = -8;    // degrees; closer to level than this, tilting turns the head only
 
-/** Steering, each from -1 to 1. `fast` multiplies speed. */
-export interface Steer { ahead: number; side: number; turn: number; climb: number; nod: number; fast: number }
+/** Steering, each from -1 to 1. `fast` multiplies speed. `free` flies like a camera with no weight: ahead is where
+ *  one looks, and climbing is straight up. Without it one keeps a steady height over the land and the view tilts with the height. */
+export interface Steer { ahead: number; side: number; turn: number; climb: number; nod: number; fast: number; free?: boolean }
 /** A piece of ground held under a finger. */
 export interface Grip { p: XY; elevFt: number }
 export interface TripOptions { altitudeMiles?: number; seconds?: number; look?: boolean; /** End at eye height, facing this way. */ land?: number }
@@ -50,6 +51,11 @@ export class Rig {
   private glide = { x: 0, y: 0, zoom: 0, turn: 0, nod: 0 };
   /** Height above ground to keep while flying. Null after a hand or a trip has moved the camera. */
   private hold: number | null = null;
+  private free = false;
+  /** Chosen with the wheel: free flight goes this many times as fast. */
+  gear = 1;
+  /** In free flight, the height above ground one has come to by choice. Hills may take some of it away, not all. */
+  private keep: number | null = null;
 
   constructor(private readonly meta: WorldMeta, private readonly elevFt: (p: XY) => number,
     /** Is there a house or a wall here? Asked only on foot. */
@@ -83,17 +89,17 @@ export class Rig {
     this.pos = [x - Math.floor((x - xMin) / lap) * lap, clamp(y, yMin, yMax)];
   }
   /** Moves over the ground by miles east and north. On the globe these are miles of the sphere. */
-  private go(east: number, north: number) {
-    if (this.globe) this.arrive(this.globe.move(this.pos, east, north)); else this.moveTo(this.pos[0] + east, this.pos[1] + north);
+  private go(east: number, north: number, straight = false) {
+    if (this.globe) this.arrive(this.globe.move(this.pos, east, north), straight); else this.moveTo(this.pos[0] + east, this.pos[1] + north);
   }
-  /** The map's north stays up, but near a pole it would spin the view, so there one flies straight on instead. */
-  private arrive({ p, turn }: { p: XY; turn: number }) {
+  /** The map's north stays up, but near a pole it would spin the view, so there one flies straight on instead. `straight` does so everywhere. */
+  private arrive({ p, turn }: { p: XY; turn: number }, straight = false) {
     this.moveTo(p[0], p[1]);
     const { x, y } = this.glide, c = Math.cos(turn * RAD), s = Math.sin(turn * RAD);
     this.glide.x = x * c + y * s; // a glide goes straight on, though the map's north turns under it
     this.glide.y = y * c - x * s;
     const colat = (Math.min(this.meta.yMax - p[1], p[1] - this.meta.yMin) / (this.meta.xMax - this.meta.xMin)) * 360;
-    this.heading = (((this.heading + turn * (1 - smooth((colat - 8) / 10))) % 360) + 360) % 360;
+    this.heading = (((this.heading + turn * (straight ? 1 : 1 - smooth((colat - 8) / 10))) % 360) + 360) % 360;
   }
   /** Where the ray through a screen point meets ground of this height. On a globe, its edge if it misses. */
   private meet(d: ReturnType<typeof ray>, elevFt: number): Dir {
@@ -394,10 +400,13 @@ export class Rig {
       const next = now + (want - now) * ease(dt, want ? 0.28 : 0.4);
       return !want && Math.abs(next) < 0.004 ? 0 : next;
     };
-    v.ahead = follow(v.ahead, s.ahead * s.fast);
-    v.side = follow(v.side, s.side * s.fast);
+    if (steering) this.free = Boolean(s.free);
+    const { free } = this, afoot = (this.hold ?? this.clear) < AFOOT;
+    const fast = s.fast * (free ? Math.min(this.gear, afoot ? 1 : Infinity) : 1); // nobody runs through streets that fast
+    v.ahead = follow(v.ahead, s.ahead * fast);
+    v.side = follow(v.side, s.side * fast);
     v.turn = follow(v.turn, s.turn);
-    v.climb = follow(v.climb, s.climb);
+    v.climb = free ? follow(v.climb, s.climb * fast) : clamp(follow(v.climb, s.climb), -1, 1);
     v.nod = follow(v.nod, s.nod);
     this.roll = this.calm ? 0 : -BANK * v.turn * clamp(Math.abs(v.ahead), 0, 1) * clamp(this.clear / 0.03, 0, 1);
     if (this.trip) {
@@ -420,6 +429,8 @@ export class Rig {
       glide.zoom *= 1 - ease(dt, 0.25);
       if (Math.abs(glide.zoom) < 0.02) glide.zoom = 0;
     }
+    if (free && !afoot && (v.ahead || v.side || v.climb)) { this.soar(dt); return; }
+    this.keep = null;
     const pace = ((this.hold ?? this.clear) + WALK) * SPEED, h = this.heading * RAD;
     const vx = (Math.sin(h) * v.ahead + Math.cos(h) * v.side) * pace + glide.x;
     const vy = (Math.cos(h) * v.ahead - Math.sin(h) * v.side) * pace + glide.y;
@@ -438,11 +449,45 @@ export class Rig {
       const at = (t: number) => this.groundFt([this.pos[0] + vx * t, this.pos[1] + vy * t]);
       const ground = this.shown(Math.max(at(0), at(0.5), at(1)));
       const was = this.hold;
-      this.hold = clamp(scaled(was, v.climb * CLIMB * dt), MIN_CLEAR, this.ceiling);
-      if (v.climb) this.lean(was, this.hold);
+      // On foot, looking up is no reason to take off, but one may sink the last few feet.
+      const next = free ? was + (v.climb + Math.min(0, v.ahead * Math.sin(this.pitch * RAD))) * pace * dt : scaled(was, v.climb * CLIMB * dt);
+      this.hold = clamp(next, MIN_CLEAR, this.ceiling);
+      if (v.climb && !free) this.lean(was, this.hold);
       this.y = base + (ground - base) * ease(dt, 0.6) + this.hold;
       if (this.y >= this.ceiling) this.hold = Math.min(this.hold, this.ceiling - ground);
     }
+    this.stayAboveGround(dt);
+  }
+
+  /** Free flight: straight ahead, sideways and straight up, as fast as the height allows. */
+  private soar(dt: number) {
+    const { v, clear, globe } = this, h = this.heading * RAD, p = this.pitch * RAD;
+    let keep = this.keep ?? clear;
+    if (clear > keep) keep += (clear - keep) * ease(dt, 0.5); // the land falls away
+    const pace = (keep + WALK) * SPEED * dt, ahead = v.ahead * pace, side = v.side * pace, room = Math.max(0, this.ceiling - this.y), up = Math.min(room, v.climb * pace + ahead * Math.sin(p));
+    let flat = ahead * Math.cos(p), y = this.y + up, over = 1;
+    if (globe) {
+      // Miles up here are fewer on the ground. From high up the straight way also leaves the curve of the world:
+      // turn the view by as much, so that what is in the middle of the screen stays there.
+      const r = globe.radius + this.y, bend = smooth((this.y - 2) / 30), turn = Math.atan2(flat, r + up);
+      over = globe.radius / r;
+      y += (Math.hypot(r + up, flat) - r - up) * bend;
+      flat = turn * r;
+      this.look(0, (turn / RAD) * bend);
+      // Going straight up, the world shrinks. Keep the view on the same part of it, or the world would drop out of sight.
+      const size = (h: number) => Math.asin(Math.min(1, globe.radius / (globe.radius + Math.max(0, h)))) / RAD; // from straight down to the horizon
+      const was = size(this.y), now = size(Math.min(this.ceiling, this.y + v.climb * pace)), from = this.pitch + 90;
+      this.look(0, (from < was ? from * (now / was - 1) : now - was) * bend);
+    }
+    const east = (Math.sin(h) * flat + Math.cos(h) * side) * over, north = (Math.cos(h) * flat - Math.sin(h) * side) * over;
+    this.go(east, north, true);
+    this.y = Math.min(this.ceiling, y);
+    this.keep = keep = Math.max(MIN_CLEAR, Math.min(keep + up, this.ceiling - this.shown(this.groundFt(this.pos)))); // or the speed would grow without end up there
+    // Hills in the way lift one over them, gently and a little ahead of time.
+    const soon = 0.6 / dt, ahead1 = this.groundFt([this.pos[0] + east * soon, this.pos[1] + north * soon]);
+    const floor = this.shown(Math.max(this.groundFt(this.pos), ahead1)) + keep * 0.6;
+    if (this.y < floor) this.y += (floor - this.y) * ease(dt, 0.35);
+    this.hold = this.pace = null;
     this.stayAboveGround(dt);
   }
 }

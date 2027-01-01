@@ -1,17 +1,19 @@
 // Fingers and mouse on the map itself. Events only record; frame() does the moving, once a frame.
-//   one finger or left button   look around, wherever it starts: the view turns and tilts with the finger
+//   one finger                  look around, wherever it starts: the view turns and tilts with the finger
 //   two fingers                 slide the map, pinch to zoom, twist to turn
 //   double tap                  fly closer, and from low down land there; keep the second tap down and slide to zoom with one hand
-//   right button                slide the map
+//   left button                 slide the map
+//   right button                look around, as in a first-person game; the wheel then sets the flying speed
 //   wheel                       zoom at the pointer
 import { AFOOT, type Grip, type Rig } from './rig';
 import type { XY } from '../contracts';
 import { ease } from './view';
 
 /** x and y follow the last reported point, tx and ty, a moment behind: a phone reports fingers and draws at different times. */
-interface Finger { x: number; y: number; tx: number; ty: number; x0: number; y0: number; t0: number; button: number; mouse: boolean }
+interface Finger { x: number; y: number; tx: number; ty: number; x0: number; y0: number; t0: number; button: number; mouse: boolean; /** Looks around with the mouse. */ aims: boolean; /** Its bit in PointerEvent.buttons. */ bit: number }
 type Mode = 'look' | 'slide' | 'zoom' | 'pinch';
 const TAP_MS = 300, TAP_PX = 32, TAP_MOVE = 10, TWIST_START = 9, FOLLOW = 0.035;
+const AIM = 0.12; // degrees of view for a pixel of mouse
 const LOOK = 1.5; // a little faster than the finger, so that one swipe goes from the ground to the sky
 
 export class Gestures {
@@ -29,30 +31,66 @@ export class Gestures {
   private wheel = { left: 0, x: 0, y: 0 };
   private on = true;
   private steering = false;
+  private locked = false;   // the pointer is hidden and can't leave the map
+  private leaving = false;  // we have asked for the pointer back
+  private aimed = -1e9;     // when someone last stopped looking around with the mouse
 
   constructor(private readonly el: HTMLElement, private readonly rig: Rig, private readonly touched: () => void,
     /** Goes down to stand at a point. */
-    private readonly land: (p: XY) => void, signal: AbortSignal) {
+    private readonly land: (p: XY) => void, signal: AbortSignal,
+    /** The flying speed was changed. */
+    private readonly geared: (gear: number) => void = () => {}) {
     el.addEventListener('pointerdown', (e) => this.down(e), { signal });
     addEventListener('pointermove', (e) => {
       const f = this.fingers.get(e.pointerId);
-      if (f) { f.tx = e.clientX; f.ty = e.clientY; }
+      if (!f) return;
+      if (f.mouse && !(e.buttons & f.bit)) { this.up(e, true); return; } // it rose unseen, or another button is still down
+      if (!f.aims) { f.tx = e.clientX; f.ty = e.clientY; return; }
+      const step = (v: number) => Math.max(-250, Math.min(250, v)); // some systems report a wild leap now and then
+      f.tx += step(e.movementX);
+      f.ty += step(e.movementY);
+    }, { signal });
+    this.page?.addEventListener('pointerlockchange', () => {
+      const was = this.locked;
+      this.locked = this.page?.pointerLockElement === el;
+      if (this.locked) { if (!was) this.leaving = false; if (!this.aiming) this.unlock(); return; } // let go too soon
+      const own = this.leaving;
+      this.leaving = false;
+      if (!was || !this.aiming) return;
+      if (!own) this.clear(); // Escape
+      else if (this.mode === 'look') this.aim(); // pressed again before the last lock had ended
     }, { signal });
     addEventListener('pointerup', (e) => this.up(e, true), { signal });
     addEventListener('pointercancel', (e) => this.up(e, false), { signal });
     addEventListener('blur', () => this.clear(), { signal });
-    el.addEventListener('contextmenu', (e) => e.preventDefault(), { signal });
+    addEventListener('contextmenu', (e) => { if (e.target === el || performance.now() - this.aimed < 300) e.preventDefault(); }, { signal });
     el.addEventListener('wheel', (e) => {
       if (!this.on) return;
       e.preventDefault();
       this.touched();
+      // With Shift the wheel goes sideways.
+      const px = (e.deltaY || e.deltaX) * (e.deltaMode === 1 ? 18 : e.deltaMode === 2 ? 400 : 1);
+      if (this.aiming) {
+        this.rig.gear = Math.max(0.125, Math.min(8, this.rig.gear * Math.exp(Math.max(-120, Math.min(120, -px)) * 0.0023)));
+        this.geared(this.rig.gear);
+        return;
+      }
       this.rig.stop();
-      const px = e.deltaY * (e.deltaMode === 1 ? 18 : e.deltaMode === 2 ? 400 : 1);
       this.wheel.left = Math.max(-2.5, Math.min(2.5, this.wheel.left + px * (e.ctrlKey ? 0.01 : 0.0018)));
       this.wheel.x = e.clientX;
       this.wheel.y = e.clientY;
     }, { signal, passive: false });
   }
+
+  private get page(): Document | undefined { return this.el.ownerDocument; }
+  private get aiming() { return [...this.fingers.values()].some((f) => f.aims); }
+  /** Shows the pointer again, once nobody looks around with it. */
+  private free() {
+    if (this.aiming) return;
+    if (this.el.style?.cursor) { this.el.style.cursor = ''; this.aimed = performance.now(); }
+    if (this.locked) this.unlock();
+  }
+  private unlock() { this.leaving = true; this.page?.exitPointerLock(); }
 
   /** Is a finger down, or the wheel still turning? */
   get busy() { return this.fingers.size > 0 || this.wheel.left !== 0; }
@@ -61,6 +99,7 @@ export class Gestures {
     this.fingers.clear();
     this.wheel.left = 0;
     this.restart();
+    this.free();
   }
 
   private restart() {
@@ -80,11 +119,12 @@ export class Gestures {
     this.rig.stop();
     this.wheel.left = 0;
     const near = Math.hypot(e.clientX - this.tap.x, e.clientY - this.tap.y) < TAP_PX;
-    this.second = this.fingers.size === 0 && near && e.timeStamp - this.tap.t < TAP_MS;
     this.pair = this.fingers.size > 0;
+    const mouse = e.pointerType === 'mouse', button = e.ctrlKey ? 2 : e.button;
+    this.second = this.fingers.size === 0 && button === 0 && near && e.timeStamp - this.tap.t < TAP_MS;
     this.fingers.set(e.pointerId, {
-      x: e.clientX, y: e.clientY, tx: e.clientX, ty: e.clientY, x0: e.clientX, y0: e.clientY, t0: e.timeStamp, button: e.ctrlKey ? 2 : e.button,
-      mouse: e.pointerType === 'mouse',
+      x: e.clientX, y: e.clientY, tx: e.clientX, ty: e.clientY, x0: e.clientX, y0: e.clientY, t0: e.timeStamp, button, mouse,
+      aims: mouse && button === 2, bit: [1, 4, 2][e.button] ?? 1,
     });
     this.restart();
   }
@@ -94,6 +134,7 @@ export class Gestures {
     if (!f) return;
     const { mode } = this, { x, y, zoom, turn, nod } = this.speed;
     this.fingers.delete(e.pointerId);
+    this.free();
     this.tap.t = -1e9;
     const still = Math.hypot(f.tx - f.x0, f.ty - f.y0) < TAP_MOVE, brief = still && e.timeStamp - f.t0 < TAP_MS;
     if (finished && !mode && brief && !this.pair && f.button === 0) {
@@ -105,8 +146,9 @@ export class Gestures {
     if (this.fingers.size) this.parting = { t: moving && finished ? e.timeStamp : -1e9, x, y, zoom };
     else if (finished && e.timeStamp - parting.t < 150) this.rig.release(parting.x, parting.y, parting.zoom);
     else if (finished && moving) this.rig.release(x, y, zoom);
+    else if (f.aims) { /* a mouse stops where it stops */ }
     else if (finished && mode === 'look') this.rig.spin(turn, nod);
-    else if (finished && !mode && !still && !this.pair && !this.second && f.button === 0) { // a flick too quick to be drawn
+    else if (finished && !mode && !still && !this.pair && !this.second && !f.mouse) { // a flick too quick to be drawn
       const k = (this.degPerPx * LOOK) / 0.12;
       this.rig.spin((f.x0 - f.tx) * k, (f.ty - f.y0) * k);
     }
@@ -130,7 +172,7 @@ export class Gestures {
     }
     const all = [...this.fingers.entries()];
     if (!all.length) return;
-    for (const [, f] of all) { const k = ease(dt, FOLLOW); f.x += (f.tx - f.x) * k; f.y += (f.ty - f.y) * k; }
+    for (const [, f] of all) { const k = ease(dt, f.aims ? 0.01 : FOLLOW); f.x += (f.tx - f.x) * k; f.y += (f.ty - f.y) * k; }
     const from = rig.pos, { heading, pitch } = rig;
     let zoomed = 0;
     if (all.length === 1) zoomed = this.one(all[0][0], all[0][1]);
@@ -174,15 +216,22 @@ export class Gestures {
     if (!this.grip || rig.clear < AFOOT) this.hold(x, y);
   }
 
+  /** Hides the pointer and keeps it from stopping at the edge of the screen. Where that isn't allowed, looking still works. */
+  private aim() {
+    if (this.el.style) this.el.style.cursor = 'none';
+    try { void Promise.resolve(this.el.requestPointerLock?.()).catch(() => {}); } catch { /* not allowed here */ }
+  }
+
   private one(id: number, f: Finger): number {
     const { rig, last } = this;
     if (!this.mode) {
       if (Math.hypot(f.x - f.x0, f.y - f.y0) < (f.mouse ? 3 : 7)) return 0;
       try { this.el.setPointerCapture(id); } catch { /* the finger has just left */ }
-      this.mode = this.second ? 'zoom' : f.button === 0 ? 'look' : 'slide';
+      this.mode = this.second ? 'zoom' : (f.mouse ? f.aims : f.button === 0) ? 'look' : 'slide';
       if (this.mode === 'slide') this.hold(f.x, f.y);
-      last.x = f.x;
-      last.y = f.y;
+      last.x = f.aims ? f.x0 : f.x; // a mouse loses nothing of its first move
+      last.y = f.aims ? f.y0 : f.y;
+      if (f.aims) this.aim();
       return 0;
     }
     const dx = f.x - last.x, dy = f.y - last.y;
@@ -193,6 +242,7 @@ export class Gestures {
       return -dy * 0.009;
     }
     if (this.mode === 'slide') this.carry(f.x, f.y, dx, dy);
+    else if (f.aims) rig.look(dx * AIM, -dy * AIM);
     else rig.look(-dx * this.degPerPx * LOOK, dy * this.degPerPx * LOOK);
     return 0;
   }

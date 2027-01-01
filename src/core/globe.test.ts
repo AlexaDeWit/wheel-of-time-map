@@ -60,6 +60,13 @@ describe('moving over the globe', () => {
     expect(east / step).toBeCloseTo(1, 3);
     expect(Math.abs(north / step)).toBeLessThan(1e-3);
   });
+  it('finds its way back to a place close to a pole', () => {
+    for (const globe of [g, new Globe(world, plainTable())]) for (const pole of [world.equatorY + LAP / 4, world.equatorY - LAP / 4]) for (const d of [300, 60, 21, 15, 5, 1, 0.1]) for (let k = 0; k < 20; k++) {
+      const p: XY = [-LAP / 2 + (k + 0.3) * (LAP / 20), pole - Math.sign(pole - world.equatorY) * d], q = globe.find(globe.at(...p), [p[0] + 400, p[1]]);
+      const [a, b] = [globe.at(...p), globe.at(...q)];
+      expect(Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) * globe.radius, `${d} miles from the pole`).toBeLessThan(0.01);
+    }
+  });
   it('holds the ground under a finger', () => {
     const rig = new Rig(world, () => 0, () => false, g);
     for (const [height, pitch] of [[1, -40], [300, -50], [5000, -75], [12000, -88]]) {

@@ -2,7 +2,11 @@
 import './flight.css';
 import { soften } from './steering';
 
-const SEEN = 'wot-map:flight-hint-3';
+const coarse = () => matchMedia('(pointer: coarse)').matches;
+const KEYS = [
+  ['Right mouse', 'hold to look around'], ['W / S', 'fly where you look, and back'], ['A / D', 'fly sideways'], ['Space / C', 'up and down, also E and Q'],
+  ['Shift', 'hold to go faster'], ['Right mouse + wheel', 'set the speed'], ['Wheel', 'zoom'], ['Left mouse', 'drag the map'], ['Double click', 'go there'], ['Arrows', 'cruise at a steady height'],
+];
 /** Someone standing, and an arrow that leaves the ground. */
 const DOWN = '<circle cx="12" cy="5" r="2"/><path d="M12 8v7M8 11l4-2 4 2M12 15l-3 6M12 15l3 6"/>', RISE = '<path d="M5 20h14M12 16V4M7 9l5-5 5 5"/>';
 const svg = (path: string) => `<svg viewBox="0 0 24 24" aria-hidden="true">${path}</svg>`;
@@ -15,7 +19,11 @@ export class Controls {
   private readonly needle: HTMLElement;
   private readonly walk: HTMLButtonElement;
   private afoot = false;
-  private readonly hint = document.createElement('p');
+  private readonly hint = document.createElement('div');
+  private readonly speed = document.createElement('p');
+  private speedTimer = 0;
+  private hintTimer = 0;
+  private readonly seen = coarse() ? 'wot-map:flight-hint-3' : 'wot-map:flight-hint-mouse';
   private stickId: number | null = null;
   private shownHeading = NaN;
   private readonly drops: (() => void)[] = [];
@@ -64,7 +72,13 @@ export class Controls {
     this.walk = this.button('Stand on the ground here', svg(DOWN));
     this.walk.classList.add('flight-walk');
     this.walk.onclick = () => { touched(); landOrRise(); };
-    column.append(compass, up, down, this.walk);
+    const help = this.button('Show the controls', '<span aria-hidden="true">?</span>');
+    help.classList.add('flight-help');
+    help.onclick = () => { if (this.hint.isConnected && !this.hint.classList.contains('gone')) this.hint.remove(); else this.showHint(ui); };
+    column.append(help, compass, up, down, this.walk);
+    this.speed.className = 'flight-speed gone';
+    this.speed.setAttribute('role', 'status');
+    ui.append(this.speed);
     box.append(column, stick);
     ui.append(box);
     this.offerHint(ui);
@@ -75,6 +89,7 @@ export class Controls {
     b.type = 'button';
     b.setAttribute('aria-label', label);
     b.innerHTML = icon;
+    b.addEventListener('click', (e) => { if (e.detail) b.blur(); }); // or Space would press it again instead of climbing
     b.oncontextmenu = (e) => e.preventDefault(); // a long press is a long climb
     return b;
   }
@@ -88,20 +103,43 @@ export class Controls {
   }
 
   private offerHint(ui: HTMLElement) {
-    try { if (localStorage.getItem(SEEN)) return; } catch { /* storage is off: show it every time */ }
+    try { if (localStorage.getItem(this.seen)) return; } catch { /* storage is off: show it every time */ }
+    this.showHint(ui);
+  }
+  private showHint(ui: HTMLElement) {
     const { hint } = this;
+    clearTimeout(this.hintTimer);
+    this.hintTimer = 0;
     hint.className = 'flight-hint';
-    hint.textContent = matchMedia('(any-pointer: coarse)').matches
-      ? 'Drag with one finger to look around, and use the stick to fly. Two fingers slide the map, and a pinch zooms. The walking figure sets you down in the streets.'
-      : 'Drag to look around and fly with W A S D. Right-drag slides the map, and scrolling zooms. The walking figure sets you down in the streets.';
+    if (coarse()) hint.textContent = 'Drag with one finger to look around, and use the stick to fly. Two fingers slide the map, and a pinch zooms. The walking figure sets you down in the streets.';
+    else {
+      const list = document.createElement('dl');
+      for (const [keys, what] of KEYS) {
+        const dt = document.createElement('dt'), dd = document.createElement('dd');
+        dt.textContent = keys;
+        dd.textContent = what;
+        list.append(dt, dd);
+      }
+      hint.replaceChildren(list);
+    }
     ui.append(hint);
+  }
+  /** Says for a moment how fast one flies now. */
+  showSpeed(gear: number) {
+    this.speed.textContent = `Speed × ${gear < 1 ? gear.toFixed(2) : gear.toFixed(1)}`;
+    this.speed.classList.remove('gone');
+    clearTimeout(this.speedTimer);
+    this.speedTimer = window.setTimeout(() => this.speed.classList.add('gone'), 1200);
   }
   /** The first move shows that the hint has done its job. */
   dismissHint() {
-    if (!this.hint.isConnected || this.hint.classList.contains('gone')) return;
-    this.hint.classList.add('gone');
-    setTimeout(() => this.hint.remove(), 1500);
-    try { localStorage.setItem(SEEN, '1'); } catch { /* storage is off */ }
+    if (!this.hint.isConnected || this.hintTimer) return;
+    // A list of keys takes longer to read than one sentence, so it stays a while after the first move.
+    this.hintTimer = window.setTimeout(() => {
+      this.hint.classList.add('gone');
+      this.hintTimer = window.setTimeout(() => this.hint.remove(), 1500);
+    }, coarse() ? 0 : 7000);
+    try { localStorage.setItem(this.seen, '1'); } catch { /* storage is off */ }
   }
 
   drop() { for (const d of this.drops) d(); }
@@ -117,5 +155,5 @@ export class Controls {
     this.shownHeading = h;
     this.needle.style.transform = `rotate(${-h}deg)`;
   }
-  dispose() { this.box.remove(); this.hint.remove(); }
+  dispose() { this.box.remove(); this.hint.remove(); this.speed.remove(); }
 }

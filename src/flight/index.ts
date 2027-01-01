@@ -55,7 +55,7 @@ const flight: ServiceLayer<FlightService> = {
     const touched = () => { northward = false; landing.cancel(); controls.dismissHint(); };
     const faceNorth = () => { mine.stop(); northward = true; };
     controls = new Controls(c.ui, touched, faceNorth, () => { void (mine.clear < AFOOT ? landing.rise() : landing.land()); });
-    gestures = new Gestures(c.renderer.domElement, mine, touched, (p) => { void landing.land(p); }, signal);
+    gestures = new Gestures(c.renderer.domElement, mine, touched, (p) => { void landing.land(p); }, signal, (gear) => controls.showSpeed(gear));
     listenForKeys(() => enabled, touched, faceNorth, signal);
     addEventListener('blur', () => controls.drop(), { signal });
     service.enabled = enabled;
