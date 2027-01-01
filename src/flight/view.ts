@@ -22,8 +22,10 @@ const GRAZE = 0.18;
 export const reach = (up: number) => (-up > GRAZE ? -1 / up : 1 / GRAZE + (GRAZE + up) / GRAZE ** 2);
 
 /** A pleasant tilt for a height above ground: ahead when low, down on the map when high. */
-export const comfortPitch = (clearMiles: number) =>
-  -10 - 52 * smooth(Math.log(Math.max(clearMiles, 1e-3) / 0.05) / Math.log(2500 / 0.05));
+export const comfortPitch = (clearMiles: number) => {
+  const between = (lo: number, hi: number) => smooth(Math.log(Math.max(clearMiles, 1e-4) / lo) / Math.log(hi / lo));
+  return -1 - 9 * between(0.0015, 0.05) - 52 * between(0.05, 2500);
+};
 
 const RHO = 1.42;
 /** The smoothest way to zoom and pan together (van Wijk and Nuij, 2003). Long trips climb, cross and

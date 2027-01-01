@@ -2,7 +2,9 @@
 import './flight.css';
 import { soften } from './steering';
 
-const SEEN = 'wot-map:flight-hint';
+const SEEN = 'wot-map:flight-hint-2';
+/** Someone standing, and an arrow that leaves the ground. */
+const DOWN = '<circle cx="12" cy="5" r="2"/><path d="M12 8v7M8 11l4-2 4 2M12 15l-3 6M12 15l3 6"/>', RISE = '<path d="M5 20h14M12 16V4M7 9l5-5 5 5"/>';
 const svg = (path: string) => `<svg viewBox="0 0 24 24" aria-hidden="true">${path}</svg>`;
 
 export class Controls {
@@ -11,12 +13,14 @@ export class Controls {
   private readonly box = document.createElement('div');
   private readonly knob = document.createElement('div');
   private readonly needle: HTMLElement;
+  private readonly walk: HTMLButtonElement;
+  private afoot = false;
   private readonly hint = document.createElement('p');
   private stickId: number | null = null;
   private shownHeading = NaN;
   private readonly drops: (() => void)[] = [];
 
-  constructor(ui: HTMLElement, private readonly touched: () => void, faceNorth: () => void) {
+  constructor(ui: HTMLElement, private readonly touched: () => void, faceNorth: () => void, landOrRise: () => void) {
     const { box, knob, touch } = this;
     box.className = 'flight-controls';
     const compass = this.button('Face north', svg('<path d="M12 3l4 9H8z" fill="currentColor"/><path d="M12 21l4-9H8z" fill="none" stroke="currentColor"/>'));
@@ -57,7 +61,10 @@ export class Controls {
 
     const column = document.createElement('div');
     column.className = 'flight-column';
-    column.append(compass, up, down);
+    this.walk = this.button('Stand on the ground here', svg(DOWN));
+    this.walk.classList.add('flight-walk');
+    this.walk.onclick = () => { touched(); landOrRise(); };
+    column.append(compass, up, down, this.walk);
     box.append(column, stick);
     ui.append(box);
     this.offerHint(ui);
@@ -85,8 +92,8 @@ export class Controls {
     const { hint } = this;
     hint.className = 'flight-hint';
     hint.textContent = matchMedia('(any-pointer: coarse)').matches
-      ? 'Drag the land to move and pinch to zoom. Slide two fingers up to tilt, or use the stick to fly.'
-      : 'Drag the land to move and scroll to zoom. Right-drag to turn and tilt, or fly with W A S D.';
+      ? 'Drag the land to move and pinch to zoom. Slide two fingers up to tilt, or use the stick to fly. The walking figure sets you down in the streets.'
+      : 'Drag the land to move and scroll to zoom. Right-drag to turn and tilt, or fly with W A S D. The walking figure sets you down in the streets.';
     ui.append(hint);
   }
   /** The first move shows that the hint has done its job. */
@@ -99,7 +106,12 @@ export class Controls {
 
   drop() { for (const d of this.drops) d(); }
   set enabled(on: boolean) { this.box.classList.toggle('off', !on); if (!on) this.drop(); }
-  update(headingDeg: number) {
+  update(headingDeg: number, afoot: boolean) {
+    if (afoot !== this.afoot) {
+      this.afoot = afoot;
+      this.walk.innerHTML = svg(afoot ? RISE : DOWN);
+      this.walk.setAttribute('aria-label', afoot ? 'Rise into the air' : 'Stand on the ground here');
+    }
     const h = Math.round(headingDeg);
     if (h === this.shownHeading) return;
     this.shownHeading = h;

@@ -2,6 +2,7 @@ import { ColorManagement, PerspectiveCamera, Scene, WebGPURenderer } from 'three
 import type { Ctx, Frame, Layer } from '../contracts';
 import flight, { type FlightService } from '../flight';
 import { createBus } from './bus';
+import { standingFt } from './ground';
 import { layers, terrain } from './layers';
 import { loadWorld } from './loader';
 import { Post } from './post';
@@ -116,9 +117,9 @@ export async function startApp(root: HTMLElement, onLost: () => void): Promise<M
     space.follow(camera);
     f.altitudeMiles = camera.position.y;
     // Near and far follow the height above ground, which keeps depth precise from street level to space.
-    const ground = space.toScene(ctx.flight.pos, ctx.terrain.elevFt(ctx.flight.pos)).y;
-    const clear = Math.max(0.01, camera.position.y - Math.max(0, ground));
-    camera.near = Math.max(0.002, clear * 0.05);
+    const ground = space.toScene(ctx.flight.pos, standingFt(ctx.terrain, ctx.flight.pos)).y;
+    const clear = Math.max(0.001, camera.position.y - ground);
+    camera.near = Math.max(0.0008, clear * 0.05);
     camera.far = Math.min(24_000, 400 + camera.position.y * 60);
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
