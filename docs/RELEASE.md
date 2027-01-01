@@ -6,7 +6,7 @@ The map is at https://alexadewit.github.io/wheel-of-time-map/. The site and the 
 
 **"What's new" notes.** Every change that a visitor can see brings a small file in `news/`: see its README. Publishing adds them to `world.json`. Areas and spots can carry notes too, in `improved`, where `release` can be any number: publishing gives each note the release it first appears in, by comparing with the live map. Changing a note's text makes it new again.
 
-**Try it here.** `npm run release -- --release 1` stages in `out/release/site`. Add `--world test-world` before a real world is baked. It builds, joins tiles into packs, runs the public check and flies over the exact files on a phone and a desktop screen. Screenshots are in `out/flight`. Look at the two `street-` pictures of Tar Valon and Emond's Field before publishing something new: the flight passes even when a city floats or the camera stands inside a house.
+**Try it here.** `npm run release -- --release 1` stages in `out/release/site`. Add `--world test-world` before a real world is baked. It builds, joins tiles into packs, runs the public check and flies over the exact files on a desktop screen. GitHub's machines have no graphics card, so there the real map only has to open and draw without an error: the whole flight is for your own machine. A phone holds nothing up, so it flies only when asked: `node tools/flight/run.mjs --published --screen phone`. Screenshots are in `out/flight`. Look at the two `street-` pictures of Tar Valon and Emond's Field before publishing something new: the flight passes even when a city floats or the camera stands inside a house.
 
 **Publish now.** Start the `publish` workflow by hand on `main`.
 
