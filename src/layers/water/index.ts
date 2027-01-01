@@ -13,7 +13,7 @@ import { RiverSurface } from './surface';
 const riverLook = (style: StylePack): RibbonLook => {
   const river = new Color(style.biomeColor[Biome.Lake]);
   return {
-    minPixels: [0, 5, 3.6, 2.6, 1.8, 1.3],
+    faint: [0, 1, 1, 0.9, 0.7, 0.5],
     reach: [0, 60_000, 9_000, 4_500, 1_500, 320],
     shade({ at, miles, across, half, along, left }) {
       const shore = min(0, abs(across).sub(half)).toVar();
