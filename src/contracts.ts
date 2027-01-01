@@ -204,7 +204,7 @@ export interface StylePack {
    *  camera moves: never take it from a matrix that is measured from the camera. */
   material(role: Role, opts?: { tint?: string; place?: Placing }): Material;
   biomeColor: Record<Biome, string>;
-  roads: { color: string; dash?: [number, number]; minPixels: number };
+  roads: { color: string; dash?: [number, number] };
   /** CSS custom properties for labels, cards and controls. */
   css: Record<string, string>;
   labelFont: { family: string; url?: string };
