@@ -46,6 +46,7 @@ Layers start at the same time, so `ctx.terrain.elevFt()` can return 0 or a coars
 - A landmark that lays its own ground, such as Tar Valon, puts a `pad.ts` in its folder. The terrain is then level just under it, `elevFt()` gives the landmark's floor, and roads and rivers stop at its outline. Its `patch()` must follow `ground.at()` on the banks. See `src/core/pad.ts`.
 - `src/layers/terrain/ground.test.ts` fails if `elevFt()` and the drawn ground part, or if Tar Valon leaves its ground.
 - Where no finer tile is baked, the layer grows one from its parent: smoothed, plus relief that suits the biome and gullies that run down its slopes. `elevFt()` and `cover()` include it, so they match the ground on screen near the camera and not the recorded elevation of a place or line. Lakes, cities and beaches get no added relief.
+- Water runs downhill inside its banks. Grown ground knows nothing of rivers, so `channels.ts` cuts each one down to its recorded height, raises lower land beside it, and makes the land slope towards it for about 4 miles. Lake shores are treated the same. `channels.test.ts` walks every river on the ground as drawn, near and far. After a change to either, or to rivers in the bake, run it on the real world: `BAKE=public/world npx vitest run src/layers/terrain/channels.test.ts`.
 - Baked detail fades out over the last 40 samples beside a missing neighbour, so uneven depth leaves no step. Keep what matters in a spot further in than that.
 
 ## Phone budget

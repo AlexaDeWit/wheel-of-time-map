@@ -124,11 +124,13 @@ ICE = {"northern-ice-cap": (1500, 2435), "southern-ice-cap": (-8520, -6890)}
 
 # ---- Mountains and hills: x, y, peak feet, half width in miles ----------------------------------
 RANGES = {
-    "spine-of-the-world": [[765, 770, 14000, 42], [795, 640, 18000, 62], [795, 450, 21000, 80], [752, 100, 23000, 85], [738, -140, 25000, 85], [715, -600, 24000, 85],
+    "spine-of-the-world": [[719, 800, 11000, 26], [738, 745, 14000, 34], [795, 640, 18000, 62], [795, 450, 21000, 80], [752, 100, 23000, 85], [738, -140, 25000, 85], [715, -600, 24000, 85],
                            [655, -900, 21000, 78], [630, -1100, 17000, 60], [600, -1250, 11000, 48], [592, -1350, 6000, 30]],
     "mountains-of-mist": [[-1279, 63, 6000, 35], [-1290, -60, 12000, 48], [-1302, -347, 15000, 58], [-1345, -560, 16000, 60], [-1335, -730, 15000, 60], [-1310, -900, 13000, 48], [-1300, -1075, 7000, 35]],
     "mountains-of-dhoom": [[-1202, 830, 8000, 35], [-1000, 838, 13000, 50], [-795, 832, 15000, 55], [-303, 830, 15000, 55], [104, 835, 16000, 55], [470, 868, 15000, 45], [640, 862, 13000, 38], [760, 822, 14000, 40],
                            [1096, 800, 14000, 55], [2200, 775, 14000, 60], [3015, 755, 14000, 60], [4090, 735, 10000, 45]],
+    # The west wall of Tarwin's Gap. The Spine's end is the east one.
+    "dhoom-tarwin-wall": [[626, 850, 12000, 30], [650, 812, 12000, 26], [663, 770, 11000, 24], [660, 738, 7000, 18]],
     "banikhan-mountains": [[-1140, 740, 5000, 25], [-1175, 550, 8000, 34], [-1245, 360, 5000, 25]],
     "kinslayers-dagger": [[722, -25, 14000, 45], [600, -62, 13000, 42], [430, -78, 12000, 38], [300, -110, 6000, 28]],
     "black-hills": [[-521, 354, 1800, 70], [-373, 114, 2600, 85], [-245, -60, 2000, 60]],
@@ -162,6 +164,7 @@ RANGES = {
     "seanchan-western-range": [P("nodes:seanchan-western-range", 14000, 70)],
 }
 RANGE_NOTES = {  # ranges the research doesn't name
+    "dhoom-tarwin-wall": "A spur of Dhoom, so that the Gap is a long corridor between heights, as the books say. Its line is ours.",
     "arafel-western-mountains": "Arafel is said to be mountainous toward Kandor at the Firchon Pass. The course is a guess.",
     "kandor-mountains": "Kandor is hill and mountain country in the middle and north. The course is a guess.",
     "shadow-coast-hills": "Tall dark hills and mountains stand inland of the Shadow Coast. The course is a guess.",
@@ -171,8 +174,10 @@ PEAKS = {  # feet, radius in miles
 }
 VOLCANOES = [[-700, -5050, 9000, 22], [150, -5000, 11000, 25], [800, -5350, 10000, 24], [-250, -5650, 13000, 28], [500, -5950, 9000, 22], [-650, -5900, 8000, 20]]
 PASSES = {  # feet, radius
-    "jangai-pass": (9000, 14), "niamh-passes": (12000, 9), "tarwins-gap": (2500, 14), "firchon-pass": (3500, 8), "malvide-narrows": (2500, 6), "molvaine-gap": (2500, 6),
+    "jangai-pass": (9000, 14), "niamh-passes": (12000, 9), "tarwins-gap": (2500, 8), "firchon-pass": (3500, 8), "malvide-narrows": (2500, 6), "molvaine-gap": (2500, 6),
 }
+# Passes that run on for longer than their range is wide, as a line from end to end.
+PASS_PATHS = {"tarwins-gap": [[690, 722], [689, 772], [694, 810], [703, 848], [710, 900]]}
 
 # ---- Water: x, y, width in miles ---------------------------------------------------------------
 # The Erinin splits round the island of Tar Valon.
@@ -312,7 +317,8 @@ LEFT_OUT = {
 # ---- What covers the ground. Later entries win. ----------------------------------------------------
 GROUND = [  # name, biome, trees, edge, ring or region id
     ("sea-folk", "Jungle", .7, 10, [[-2800, 500], [-2150, 500], [-2150, -1400], [-1900, -1560], [-1900, -1900], [-2800, -1800]]),
-    ("north-of-dhoom", "BlastedLands", 0, 40, [[-1300, 850], [-1000, 845], [-300, 840], [104, 845], [470, 875], [760, 830], [2200, 780], [4200, 740], [4250, 1450], [-1300, 1450]]),
+    # Reaches in under the Blight, which is laid over it, so that no clean country shows between their ragged edges.
+    ("north-of-dhoom", "BlastedLands", 0, 40, [[-1300, 780], [-1000, 775], [-300, 770], [104, 775], [470, 805], [760, 760], [2200, 710], [4200, 670], [4250, 1450], [-1300, 1450]]),
     ("great-blight", "Blight", .6, 12, [[-1240, 770], [-1000, 735], [-811, 691], [-475, 691], [-75, 688], [594, 689], [830, 730], [2099, 700], [3000, 650], [4250, 605], [4250, 745], [2200, 785], [760, 835], [470, 880], [104, 850], [-300, 845], [-1000, 850], [-1240, 850]]),
     ("blasted-lands", "BlastedLands", 0, 40, "blasted-lands"),
     ("saldaean-north", "Steppe", .1, 50, [[-1235, 765], [-1000, 735], [-811, 690], [-560, 690], [-560, 520], [-850, 470], [-1260, 480]]),

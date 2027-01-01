@@ -15,7 +15,7 @@ const makePad: MakePad = (world) => {
       const [rx, rz] = rim(farEast, farWest, LAKE_NORTH, LAKE_SOUTH, i / 64);
       return [x + rx, y - rz];
     }),
-    floorFt: (riverFt(world, place.pos, 4) ?? elevFt) + QUAY_FT, dropFt: QUAY_FT + 12, outerDropFt: QUAY_FT + 2,
+    floorFt: (riverFt(world, place.pos, 4) ?? elevFt) + QUAY_FT, dropFt: QUAY_FT + 12, outerDropFt: QUAY_FT - 5,
     bank: [0.75, 1.6], ground: [1.8, 5], mouths,
   };
 };

@@ -10,6 +10,7 @@ import { sampleHeightFt, tileKey, tilePath, tileSize, type TileId } from '../../
 import { groundData, type PlacedLandmark } from '../../landmarks/kit';
 import whiteTower from '../../landmarks/white-tower';
 import neutral from '../../styles/neutral';
+import { Channels } from './channels';
 import { grid, GRID } from './index';
 import { prepare, type Prepared } from './prepare';
 import { drawnFt, shownFt } from './surface';
@@ -24,7 +25,7 @@ const river: Line = {
 };
 /** The invented test world, with a White Tower set down on its uneven ground. */
 const world: World = { ...test, places: [...test.places, { ...test.places[0], id: 'white-tower', landmark: 'white-tower', pos: [0, 0], elevFt: 900 }], lines: [...test.lines, river] };
-const pads = [...padsOf(world).values()];
+const pads = [...padsOf(world).values()], channels = new Channels(world);
 
 function load(eye: [number, number], up: number, reach = 1.9) {
   const space = new MovingSpace(test.meta), tree = new TileTree(test.meta, 11), at = space.toScene(eye, 0);
@@ -36,7 +37,7 @@ function load(eye: [number, number], up: number, reach = 1.9) {
     for (const n of tree.wants) {
       if (n.parent && n.parent.state !== 'ready') continue;
       const png = n.baked ? new Uint8Array(readFileSync(root + tilePath(n.id, test.meta.tiles[n.key]))) : null;
-      const { data, range, land, baseFt }: Prepared = prepare({ id: n.id, png, parent: n.open || !png ? n.parent!.data : null, open: n.open, plain: false, pads });
+      const { data, range, land, baseFt }: Prepared = prepare({ id: n.id, png, parent: n.open || !png ? n.parent!.data : null, open: n.open, plain: false, pads, channels: channels.near(n.id) });
       Object.assign(n, { state: 'ready', data, range, land, baseFt });
     }
   }
