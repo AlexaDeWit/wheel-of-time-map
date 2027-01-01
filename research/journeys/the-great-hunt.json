@@ -73,6 +73,7 @@
   ]}
  ],
  "doubts": [
-  {"about": ["fal-dara", "tremonsien"], "what": "The ride south is very fast. By the moon, Fain goes from just past the Erinin to Kinslayer’s Dagger in about five to nine days, and the map has over 400 miles for it. Ingtar keeps up.", "suggest": "Leave it. The distance is the book’s own: Loial puts the mountains well over a hundred leagues south of the river.", "src": [{"book": "TGH", "ch": 15}, {"book": "TGH", "ch": 16}, {"book": "TGH", "ch": 19}]}
+  {"about": ["fal-dara", "tremonsien"], "what": "The ride south is very fast. By the moon, Fain goes from just past the Erinin to Kinslayer’s Dagger in about five to nine days, and the map has over 400 miles for it. Ingtar keeps up.", "suggest": "Leave it. The distance is the book’s own: Loial puts the mountains well over a hundred leagues south of the river.", "src": [{"book": "TGH", "ch": 15}, {"book": "TGH", "ch": 16}, {"book": "TGH", "ch": 19}]},
+  {"about": ["tremonsien", "cairhien-city"], "what": "Tremonsien is still far from the mountains. Rand’s party starts on the north edge of Kinslayer’s Dagger and is there by dusk two days later. The map has about 109 miles from the crest to the village, after a move of 22.", "suggest": "Leave the village: by the moon the ride on to Cairhien takes one to three days, and it is 87 miles. The mountains’ south side could come down to meet it.", "src": [{"book": "TGH", "ch": 19}, {"book": "TGH", "ch": 20}, {"book": "TGH", "ch": 25}, {"book": "TGH", "ch": 33}]}
  ]
 }
