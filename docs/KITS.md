@@ -108,6 +108,14 @@ For tile, slate or shingle, don't model a roof by hand. `pitched(cover, [bay, he
 
 **A building that is a sculpture**, like Tar Valon's Blue Cat, is a few large one-off shapes (`tar-valon/cat-parts.ts`) built from rings along a curve. The same curve then places the doors and windows on its skin, so they always lie on the surface. Break up a great smooth body with brows, lines and a second tone.
 
+The fish market, the guild hall of horses and the bank of birds (`tar-valon/free-parts.ts`) go on from there. `limb()` makes a neck or a leg from a few rows of numbers, and `side()` says where a fish's flank is, for its doors. Close both ends of a skin, or the sky shows through it.
+
+**A gatehouse** comes from `arched()` in `andor/arch.ts`: give it a width, a height, a depth and the arch, and it cuts the vault through. The gates of Caemlyn and Lugard use it. `murandian/more.ts` shows a town wall with breaches in it.
+
+**Water that a ruin keeps** is a part whose name starts with `wild-`, such as `wild-river` at the ferry landing (`two-rivers/taren-ferry.ts`). A `strip` of water goes when the people do.
+
+**A town between two peoples**, like Maerone, has a small kit of its own that borrows parts from others (`maerone/`).
+
 **Roofs that are gardens, and cliffs** (`aiel/`). `garden()` in `build.ts` lays beds and crops over any flat roof or terrace. Rock that a building leans on is a part whose name starts with `terrace-`, so a ruin keeps it: `terrace-cliff` in bays, `terrace-butte` whole, `terrace-rock` for what is solid behind them. Give rock flat faces and steps, not waves: the Woven light falls in bands, and turns every slight curve into a stripe.
 
 **Stained glass** (`aiel/rhuidean.ts`). `great()` lays one part for each colour of glass over the one before, all of one size and all with the same `keep`. Its figure, sunrise, stars and hills can be dyed afresh for another window.
