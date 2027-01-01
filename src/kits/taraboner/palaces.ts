@@ -102,7 +102,9 @@ export const panarch: Building = {
     rim.back.put('flight', PLASTER, 0, 0, 0, { size: [44, 15, 28], seen: 0 }).put('box', PLASTER, 0, 14.9, 0, { size: [44, 5.1, 4], seen: 0 });
 
     // The front range and its great dome.
-    const front = p.from(0, 0, zF), f = range(front, W, FD, 3, { sides: ['front', 'left', 'right'] }), porch = front.from(0, 0, 14), g = range(porch, 128, FD, 4, { sides: ['front', 'left', 'right'] });
+    const front = p.from(0, 0, zF), f = range(front, W, FD, 3, { sides: ['front', 'left', 'right'] }), porch = front.from(0, 0, 14), g = range(porch, 128, FD, 4, { sides: ['front'] });
+    // Only the top floor and the first 14 feet of the porch's sides stand clear of the range.
+    for (const [k, out] of [['left', 1], ['right', -1]] as const) { line(g[k], 'facade', PLASTER, FD, 3 * FL); for (const lv of [0, 1, 2]) g[k].put('window', PLASTER, out * (FD / 2 - 7), lv * FL + 4.5, 0.1, { size: [6, 11.6, undefined] }); }
     porch.put('block', PLASTER, 0, 4 * FL, -4, { size: [104, 16, 84], seen: 0 }); { const r = porch.from(0, 0, -4).walls(104, 84); for (const k of SIDES) line(r[k], 'starlight', PLASTER, k === 'front' || k === 'back' ? 104 : 84, 4 * FL + 6, { z: 0.1 }); }
     domed(porch, 0, 4 * FL + 16, -4, 97);
     g.front.put('door', 'wood', 0, 0, 1.2, { size: [7.8, 13, 1.1], shade: 1.3, seen: 0 }); for (const x of [-11, 11]) g.front.put('door', 'wood', x, 0, 1.2, { size: [7.4, 12, 1.1], shade: 1.3 });
@@ -124,7 +126,7 @@ export const panarch: Building = {
       for (const z of [-190, -64, 64, 190]) domed(wing, 0, 3 * FL, z, z % 190 ? 58 : 46, { top: z % 190 ? 'spike' : 'vane' });
       const cx = e * (HALL / 2 + COURT / 2); paved(p, PLASTER, COURT - 20, LONG - 6, 0, 0.9, cx, 0);
       for (const z of [-170, 0, 170]) fountain(p, cx, z, z ? 40 : 52, WATER); for (const z of [-215, -125, -85, 85, 125, 215]) for (const q of [-26, 26]) tree(p, cx + q, z, b.between(22, 30), b.between(0.9, 1.1));
-      for (const end of [p.from(cx, 0, LONG / 2, Math.PI), p.from(cx, 0, -LONG / 2)]) for (const lv of [0, 1, 2]) line(end, 'facade', PLASTER, COURT, lv * FL);
+      for (const end of [p.from(cx, 0, LONG / 2, Math.PI), p.from(cx, 0, -LONG / 2)]) { end.put('door', 'wood', 0, 0, 1.2, { size: [7.4, 12, 1.1], shade: 1.3 }); for (const lv of [1, 2]) for (const x of [-36, -12, 12, 36]) end.put('window', PLASTER, x, lv * FL + 4.5, 0.1, { size: [6, 11.6, undefined] }); }
       towered(p, e * 74, zF + 66 - 20, 176, 19, { rings: 2 }); towered(p, e * (W / 2 - 6), zF + 50, 150, 17, { rings: 2, top: 'vane' }); towered(p, e * (W / 2 + 7), -30, 138, 15.5); towered(p, e * (HALL / 2 + 10), -LONG / 2 + 4, 190, 20, { rings: 2 }); towered(p, e * (HALL / 2 + 10), LONG / 2 - 4, 192, 21, { rings: 2, top: 'vane' }); towered(p, e * (W / 2 - 6), zB - 40, 150, 17, { rings: 2 });
     }
     // The back, where the carts come in.
