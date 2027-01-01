@@ -73,10 +73,11 @@ async function fly({ name, tier, budget, ...screen }) {
     // A map with no baked world yet asks for it once and gets a 404. The loader handles that.
     if (m.type() === 'error' && !m.location().url.endsWith('/world/world.json')) problems.push(`console: ${m.text()}`);
   });
-  /** page.evaluate has no time limit of its own, and a stopped flight layer never arrives. */
+  /** page.evaluate has no time limit of its own, and a stopped flight layer never arrives. Landing in a city the size
+   *  of Tar Valon takes GitHub's machine over 4 minutes while the other screen flies too. */
   const evaluate = (fn, arg) => {
     let timer;
-    const late = new Promise((_, no) => { timer = setTimeout(() => no(new Error('The page did not answer within 4 minutes')), 240_000); });
+    const late = new Promise((_, no) => { timer = setTimeout(() => no(new Error('The page did not answer within 10 minutes')), 600_000); });
     return Promise.race([page.evaluate(fn, arg), late]).finally(() => clearTimeout(timer));
   };
   const url = new URL(base);
