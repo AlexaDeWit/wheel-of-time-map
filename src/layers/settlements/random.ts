@@ -14,3 +14,5 @@ export function seeded(seed: number): Rng {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
+/** 0 to 1 from where something stands, in feet: the number a part goes by if it has none of its own. */
+export const seedAt = (p: { x: number; z: number; seed?: number }) => p.seed ?? hashText(`${p.x.toFixed(1)},${p.z.toFixed(1)}`) / 4294967296;

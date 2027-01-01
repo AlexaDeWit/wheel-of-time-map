@@ -57,10 +57,9 @@ The flight fails above 150 draw calls or 500,000 triangles in total on `low`. Ro
 
 | Layer | Draw calls | Triangles |
 |---|---|---|
-| terrain | 60 | 250,000 |
+| terrain | 60 | 200,000 |
 | water and roads | 20 | 45,000 |
-| settlements | 25 | 80,000 |
-| vegetation | 10 | 60,000 |
+| settlements and vegetation: a wood and a city are never both at their most | 35 | 200,000, and 80,000 for settlements alone |
 | landmarks | 25 | 50,000 |
 | sky | 5 | 5,000 |
 
@@ -69,6 +68,7 @@ The flight fails above 150 draw calls or 500,000 triangles in total on `low`. Ro
 three.js skips an object whose bounds are off screen (`frustumCulled`), but it only knows the bounds of geometry as stored. Our shaders raise the ground and place instances, so most layers turn that off and must do the test themselves:
 
 - Split the layer into pieces small enough to skip: a patch of ground, a stand of trees, a block of a big town. Test each against the camera's frustum, with room for exaggeration and `propScale`.
+- Or let the graphics card do it: see `Picked` below.
 - Keep one instanced mesh for each shape, and copy the visible pieces' matrices into it only when the set of visible pieces changes. Do not make a mesh for each piece.
 - If the stored geometry is where it is drawn, as with landmarks, leave `frustumCulled` on. If a shader only lifts it, as with lakes, widen its bounding sphere to match.
 
@@ -86,7 +86,7 @@ The map runs on three.js's `WebGPURenderer`, and only there: a browser without W
 | From the mountains | 10.8 | 13.6 | 10.0 |
 | Over a city three times as big | 40.4 | 36.5 | 27.9 |
 
-That is one run, each way timed twice, except the bigger city, timed once. Drawing depth first and Babylon.js gave no clear gain. The map does the middle column so far.
+That is one run, each way timed twice, except the bigger city, timed once. Drawing depth first and Babylon.js gave no clear gain. Trees are picked by the graphics card, and everything else is still the middle column.
 
 - Import from `three/webgpu` and `three/tsl`, never from `three`: two copies of three.js don't work together.
 - **Never mark a buffer `DynamicDrawUsage`.** This version of three.js then sends all of it every frame, changed or not. Set `needsUpdate`, with `addUpdateRange()` for the part that changed.
@@ -99,6 +99,7 @@ They are written in TSL, three.js's shader language in TypeScript. There is no G
 
 - Build a layer's shader with `styledMaterial({ clip, color })` from `src/core/shader.ts`. `clip` is the vertex stage. `color()` runs in the fragment stage and returns linear colour and alpha: call `style.shade.terrain()`, `water()` or another, then `style.shade.haze()`. Hand values over with `varying()`.
 - Many of one thing: `new Instances(shape, material, most, { aExtra: 1 })`. Write `matrices` and `extra`, then call `show(n)`.
+- So many that sending them hurts: `Picked` in `src/core/picked.ts`. The things stay on the graphics card in slots of a fixed size, and a compute shader picks each frame which to draw and in which shape. The page sends a thing once, and one row of numbers a frame for each slot. What a thing looks like must come from its own numbers, never from its place in the list, which changes from frame to frame. Trees are the example, in `src/layers/vegetation/`. In a wood from above, a phone now draws up to 7,000 trees where it had 2,300, and a turn or a step sends none of those again. The cost on a real phone has not been measured yet.
 - A building, tree or landmark takes its material from `style.material(role, { tint, place })`. `place` is a `Placing`, which says where each vertex goes: `inMesh`, `seated`, or your own.
 - `toVar()` anything used twice, or its sums are written out again at each use. Only a `toVar()` can be changed inside `If()`. A `return` inside `If()` doesn't leave the function, so set a variable in each branch.
 - Values that change each frame are `uniform(...).setGroup(renderGroup)`. In a shader, read the scene's own from `sceneUniforms`.
@@ -141,7 +142,9 @@ A folder in `src/landmarks`, with the same name as `landmark` on its place. A pl
 - `culture` on a place picks a kit in `src/layers/settlements/kits.ts`. An unknown one falls back to the region's kit, then to `generic`. What the books say about one town goes in `own` in the same file.
 - A town is laid out from the ground it stands on: roads that reach it become gates, and rivers and sea stay clear. One recorded in the water is drawn on the nearer bank.
 - A town scales with `propScale` round its centre, streets and all, so it has its own `Placing` in `settlements/pool.ts` and doesn't use `seated()`.
-- A town is split into districts of about 1,000 ft, and each picks its own detail. Far off, a few swollen shapes stand for many houses. Nearer, each terrace is there at its own size. Within about a quarter of a mile on a phone, `close.ts` swaps the terrace for row houses at true size, with doors, yards, gardens and thin paving. Check a town from 9 ft up as well as from the air.
+- A town is split into districts of about 1,000 ft. Far off, a few swollen shapes stand for many houses. Nearer, each terrace is there at its own size. Within about half a mile, less in the busiest views, `close.ts` takes over with row houses, yards, gardens and thin paving.
+- **Nothing in a town may switch on or off where people can see it.** Every part grows in the shader by its own distance (`grown()` in `pool.ts`). A detail in `close.ts` needs `seen`, its size in feet: it begins at a few pixels and is whole at twice that. Anything that replaces a far part needs `far`, the height, base and colour it starts out with, and must match the far part exactly. A test compares the two. Over budget, `uSeen` shrinks slowly, so details come in later and never by district.
+- Check a town from 9 ft up, from the air, and while flying forward.
 - `standingSpot()` in `settlements/footprint.ts` gives an open place to stand in the nearest street, and the way to look.
 - Tar Valon's houses are in `settlements/tar-valon.ts`. They stand on the level of its landmark and use the landmark's ground plan.
 - A place can have a plan of its own, drawn by hand: see `emonds-field.ts` and `drawn` in `plan.ts`. It stays exactly on its position, and it draws its own water, so its river line should start where the plan ends.

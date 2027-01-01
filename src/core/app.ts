@@ -7,6 +7,7 @@ import { layers, terrain } from './layers';
 import { loadWorld } from './loader';
 import { Post } from './post';
 import { MOST_TILES, SlowFrameWatch, startQuality } from './quality';
+import { pickers } from './picked';
 import { sceneUniforms, warmth } from './shader';
 import { MovingSpace } from './space';
 import { applyCss, loadStyle } from './styles';
@@ -146,6 +147,7 @@ export async function startApp(root: HTMLElement, onLost: () => void): Promise<M
     stats.waiting = warmth.waiting;
     stats.drawCalls = renderer.info.render.drawCalls;
     stats.triangles = renderer.info.render.triangles;
+    for (const p of pickers) stats.triangles += p.triangles;
   });
 
   return { ctx, flight: flight.service, ready, stats };
