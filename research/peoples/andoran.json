@@ -1,0 +1,22 @@
+{
+  "id": "andoran",
+  "name": "Andorans",
+  "regions": ["andor"],
+  "cultures": ["andoran"],
+  "places": [],
+  "details": [
+    {"about": "town", "what": "Caemlyn’s New City runs every which way, while its great boulevards lead inward to the old Inner City on its hills.", "basis": "book", "src": [{"book": "EotW", "ch": 35}, {"book": "TDR", "ch": 45}]},
+    {"about": "power", "what": "Andor has always been ruled by a queen, never a king. She sits the Lion Throne, and the Queen’s Guard wear red and white.", "basis": "book", "src": [{"book": "TDR", "ch": 47}, {"book": "EotW", "ch": 40}, {"book": "World"}]},
+    {"about": "customs", "what": "Andorans claim the right to speak their minds to their queen, and they use it.", "basis": "book", "src": [{"book": "TPoD", "ch": 20}]},
+    {"about": "work", "what": "The realm lives on wool, tabac, grain and iron. The ore comes from mines in the Mountains of Mist.", "basis": "book", "src": [{"book": "World"}, {"book": "Companion"}]},
+    {"about": "neighbours", "what": "The crown’s hand weakens with distance. Baerlon’s mines are far from Caemlyn, and the Two Rivers hardly knows it has a queen.", "basis": "inferred", "src": [{"book": "Companion"}, {"book": "World"}], "why": "The Two Rivers has seen no tax collector for generations, and the western mines lie across hundreds of miles of thinly held land."}
+  ],
+  "above": [
+    {"what": "Red and white banners with the White Lion over Caemlyn.", "basis": "book", "src": [{"book": "EotW", "ch": 40}], "drawn": []},
+    {"what": "Mines and smelters along the eastern foot of the Mountains of Mist, with ore carts on the Baerlon road.", "basis": "inferred", "src": [{"book": "World"}], "why": "Baerlon stands by its mines and ironworks, and the road is its way east.", "drawn": []}
+  ],
+  "open": [
+    "Ordinary Andoran farms and villages: collect what EotW 31 to 34 show along the Caemlyn road.",
+    "Burial, and customs of marriage outside the Two Rivers."
+  ]
+}

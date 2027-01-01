@@ -1,0 +1,26 @@
+{
+  "id": "ogier",
+  "name": "Ogier",
+  "regions": [],
+  "cultures": ["ogier"],
+  "places": [],
+  "details": [
+    {"about": "homes", "what": "A stedding is a wood first and a town second. Houses are grassy mounds covered in wildflowers, with windows of stone shaped as if they had grown.", "basis": "book", "src": [{"book": "TGH", "ch": 35}]},
+    {"about": "town", "what": "Nothing marks the edge. A traveller feels a sudden chill, then rest, and is inside.", "basis": "inferred", "src": [{"book": "TGH", "ch": 35}], "why": "The feeling is told. That there is no wall or gate is our reading of the same scene."},
+    {"about": "power", "what": "Elders govern, and great matters go before the Stump, where one must be a hundred to speak. At ninety, Loial may not.", "basis": "book", "src": [{"book": "EotW", "ch": 36}, {"book": "Companion"}]},
+    {"about": "dress", "what": "Women wear embroidered flowers: on the cloak while young, and from neck to hem by the time their hair is gray. Men wear plain coats that flare at the knee.", "basis": "book", "src": [{"book": "TGH", "ch": 35}]},
+    {"about": "customs", "what": "Mothers arrange the marriages, and the young man may be the last to know.", "basis": "book", "src": [{"book": "TGH", "ch": 35}]},
+    {"about": "work", "what": "Masons by fame, they say stone is only something learned in the Exile, and that trees are their true work.", "basis": "book", "src": [{"book": "EotW", "ch": 36}]},
+    {"about": "work", "what": "A Treesinger can sing wood into shape without harming the tree. Few are left who can.", "basis": "book", "src": [{"book": "TGH", "ch": 15}, {"book": "TGH", "ch": 35}]},
+    {"about": "death", "what": "An Ogier too long outside a stedding sickens with the Longing and dies.", "basis": "book", "src": [{"book": "TGH", "ch": 35}]},
+    {"about": "neighbours", "what": "In the cities they built, Ogier planted groves so they would not pine. Most of those groves have been cut down.", "basis": "book", "src": [{"book": "EotW", "ch": 36}, {"book": "EotW", "ch": 44}]}
+  ],
+  "above": [
+    {"what": "Flowering mounds under trees hundreds of feet high.", "basis": "book", "src": [{"book": "TGH", "ch": 35}, {"book": "TSR", "ch": 18}], "drawn": []},
+    {"what": "An open space round the stump of a Great Tree, nearly a hundred paces across and polished like a floor, with steps up to it.", "basis": "book", "src": [{"book": "TGH", "ch": 35}], "drawn": []},
+    {"what": "Groves, or the gaps where they stood, beside cities Ogier built.", "basis": "inferred", "src": [{"book": "EotW", "ch": 36}, {"book": "EotW", "ch": 44}], "why": "Where a grove survives is told only for some cities.", "drawn": []}
+  ],
+  "open": [
+    "Seanchan Ogier live by another law. Keep them separate."
+  ]
+}

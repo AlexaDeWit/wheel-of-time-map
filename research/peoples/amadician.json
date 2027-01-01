@@ -1,0 +1,25 @@
+{
+  "id": "amadician",
+  "name": "Amadicians",
+  "regions": ["amadicia"],
+  "cultures": ["amadician"],
+  "places": [],
+  "details": [
+    {"about": "homes", "what": "Farmhouses are of stone under thatch, among fields fenced with stone.", "basis": "book", "src": [{"book": "TFoH", "ch": 8}]},
+    {"about": "homes", "what": "A great manor stands on an old stone base fifty feet high, but the house on top is ornate timber. The king’s law asks for wood.", "basis": "book", "src": [{"book": "TFoH", "ch": 13}]},
+    {"about": "power", "what": "A king sits in the Seranda Palace, while the Children of the Light in their fortress hold the real power.", "basis": "book", "src": [{"book": "Companion"}]},
+    {"about": "customs", "what": "To channel is a crime here, and a woman who trained in the White Tower is an outlaw.", "basis": "book", "src": [{"book": "TFoH", "ch": 9}, {"book": "TFoH", "ch": 18}, {"book": "Companion"}]},
+    {"about": "dress", "what": "Countrymen go in plain black, buttoned to the neck.", "basis": "book", "src": [{"book": "ACoS", "ch": 14}]},
+    {"about": "work", "what": "Weaving and dyeing are the main crafts.", "basis": "book", "src": [{"book": "Companion"}]},
+    {"about": "neighbours", "what": "Sober dress and timber halls set it apart from white-walled, quarrelsome Ebou Dar next door.", "basis": "inferred", "src": [{"book": "ACoS", "ch": 14}, {"book": "TFoH", "ch": 13}], "why": "Our comparison of two descriptions."}
+  ],
+  "above": [
+    {"what": "Timber manors with red tiles and balconies, perched on old stone walls.", "basis": "book", "src": [{"book": "TFoH", "ch": 13}], "drawn": []},
+    {"what": "Small fields ruled off by stone fences.", "basis": "book", "src": [{"book": "TFoH", "ch": 8}], "drawn": []},
+    {"what": "White cloaks everywhere in the streets of Amador.", "basis": "book", "src": [{"book": "TFoH", "ch": 18}], "drawn": []}
+  ],
+  "open": [
+    "Amador’s streets are hardly described.",
+    "Feasts other than lanterns; burial."
+  ]
+}

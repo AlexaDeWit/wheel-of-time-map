@@ -1,0 +1,22 @@
+{
+  "id": "malkieri",
+  "name": "Malkieri",
+  "regions": ["malkier"],
+  "cultures": ["malkieri"],
+  "places": [],
+  "details": [
+    {"about": "homes", "what": "Malkier fell to the Blight about forty-five years ago. It was a land of lakes, and its kings were Lords of the Seven Towers.", "basis": "book", "src": [{"book": "EotW", "ch": 47}, {"book": "EotW", "ch": 49}, {"book": "Companion"}]},
+    {"about": "dress", "what": "A grown man ties back his hair with a braided leather cord, the hadori. A woman paints a small mark, the ki’sain, on her brow.", "basis": "book", "src": [{"book": "NS", "ch": 1}, {"book": "NS", "ch": 15}, {"book": "NS", "ch": 16}]},
+    {"about": "dress", "what": "A red mark says that a woman is married, and a white one that she is a widow.", "basis": "book", "src": [{"book": "WH", "ch": 8}, {"book": "Companion"}]},
+    {"about": "customs", "what": "Music and poetry were prized as much as the sword.", "basis": "book", "src": [{"book": "Companion"}]},
+    {"about": "customs", "what": "With the ki’sain a woman pledged, each morning, that her sons would be sworn to fight the Shadow.", "basis": "book", "src": [{"book": "Companion"}]},
+    {"about": "death", "what": "A man may be buried with nothing but his hadori.", "basis": "book", "src": [{"book": "NS", "ch": 1}]},
+    {"about": "neighbours", "what": "Those who are left live scattered through other lands, and few men still wear the hadori.", "basis": "book", "src": [{"book": "NS", "ch": 1}, {"book": "NS", "ch": 16}]}
+  ],
+  "above": [
+    {"what": "Seven broken towers among lakes the Blight has taken.", "basis": "book", "src": [{"book": "EotW", "ch": 48}, {"book": "EotW", "ch": 49}], "drawn": []}
+  ],
+  "open": [
+    "What ordinary Malkieri towns looked like."
+  ]
+}
