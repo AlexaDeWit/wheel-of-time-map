@@ -6,12 +6,13 @@
 // stone under deep forest (research/ruins.json). Where each thing stands is made up for this map.
 import { Biome, type Place } from '../../contracts';
 import { CROPS, cultureOf, GRASS, kits, MOSSY, WOODLAND, type Kit, type Mat } from './kits';
-import { Builder, house, planSteps, Use, walk, type Part, type Setting, type Street, type Town } from './plan';
+import { Builder, house, planSteps, Use, walk, type Part, type Root, type Setting, type Street, type Town } from './plan';
+import { COUNTRY } from './basics';
+export { COUNTRY };
+import { dressOf } from './dress';
 import { hashText, seeded } from './random';
 import { distance, type Stretch } from './site';
 
-/** Side of a square, in feet: four miles. */
-export const COUNTRY = 24_000;
 /** A town near by: where it is, in feet from the square's centre, how far its walls reach, and how far its houses run on along its roads. */
 export interface Neighbour { x: number; z: number; r: number; run: number; /** And its fields. */ fields: number }
 /** What a square has to know besides its ground. `level` is what lived.ts says; `once`: people lived here long ago. */
@@ -29,7 +30,7 @@ const PER: Record<'village' | 'hamlet' | 'farm' | 'manor' | 'inn' | 'mill' | 'le
 const WILD = new Set<number>([Biome.Forest, Biome.Conifer, Biome.Jungle, Biome.Swamp]), BARREN = new Set<number>([Biome.Desert, Biome.Snow, Biome.Ice, Biome.Rock, Biome.Blight, Biome.BlastedLands, Biome.Drowned, Biome.City]);
 
 export function* countrySteps(place: Place, set: Setting & { biome(x: number, z: number): number }, { level, once, lines, near }: Country): Generator<void, Town & { spots: Spot[] }> {
-  const kit = kits[cultureOf(place)], rng = seeded(hashText(place.id)), half = COUNTRY / 2;
+  const kit: Kit = { ...kits[cultureOf(place)], dress: dressOf(place) }, rng = seeded(hashText(place.id)), half = COUNTRY / 2;
   const parts: Part[] = [], homes: Town['homes'] = [], streets: Street[] = [], spots: Spot[] = [], taken: (Spot & { free: Town['free'] })[] = [];
   const roads = lines.filter((l) => l.type === 'road'), rivers = lines.filter((l) => l.type === 'river');
   const count = (what: keyof typeof PER) => { const list = PER[what], i = Math.min(list.length - 2, Math.floor(level)), n = list[i] + (list[i + 1] - list[i]) * (level - i); return Math.floor(n + rng()); };
@@ -57,11 +58,13 @@ export function* countrySteps(place: Place, set: Setting & { biome(x: number, z:
   /** Feet from a point to the edge of the nearest road. */
   const offRoad = (x: number, z: number) => roads.reduce((n, l) => Math.min(n, distance(l, x, z) - l.half), Infinity);
   /** Takes in something that was laid out round its own middle, but for what would stand on a road. */
-  const bring = (x: number, z: number, from: { parts: Part[]; homes: Town['homes'] }, ways: Street[] = []) => {
-    const gone = new Set<number | undefined>();
+  const details: Part[] = [];
+  const bring = (x: number, z: number, from: { parts: Part[]; details: Part[]; homes: Town['homes'] }, ways: Street[] = []) => {
+    const gone = new Set<number | undefined>(), roots = new Map<Root, Root>(), moved = (r: Root | undefined) => { if (!r) return r; let to = roots.get(r); if (!to) roots.set(r, (to = { x: r.x + x, z: r.z + z })); return to; };
     for (const h of from.homes) { h.x += x; h.z += z; if (offRoad(h.x, h.z) < Math.hypot(h.w, h.d) / 2 - 8) gone.add(h.seed); else homes.push(h); }
+    for (const p of from.details) details.push({ ...p, x: p.x + x, z: p.z + z, root: moved(p.root) });
     for (const p of from.parts) {
-      p.x += x; p.z += z;
+      p.x += x; p.z += z; p.root = moved(p.root);
       if (p.home ? !gone.has(p.seed) : p.shape === 'floor' || offRoad(p.x, p.z) > Math.min(p.w, p.d) / 2 + 3) parts.push(p);
     }
     for (const s of ways) streets.push({ ...s, pts: s.pts.map(([u, v]) => [u + x, v + z]) });
@@ -128,7 +131,7 @@ export function* countrySteps(place: Place, set: Setting & { biome(x: number, z:
   }
   for (const p of parts) if (p.use !== Use.Field || !p.order) p.order = rng();
   const free: Town['free'] = (x, z, w, d, turn) => taken.every((t) => Math.hypot(t.x - x, t.z - z) > t.r || t.free(x, z, w, d, turn));
-  return { radius: half, parts, homes, streets, blocked: set.blocked, free, urban: false, spots };
+  return { radius: half, parts, details, homes, streets, blocked: set.blocked, free, urban: false, spots };
 }
 
 /** A point in a thing's own axes: u along it, v across. */

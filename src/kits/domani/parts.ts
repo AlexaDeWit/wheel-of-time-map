@@ -8,6 +8,8 @@ import { parts as west } from '../two-rivers/parts';
 import { parts as andor } from '../andor/parts';
 import { banners } from './banners';
 import { grounds } from './grounds';
+import { harbour } from '../ships/harbour';
+import { ships } from '../ships/hulls';
 
 const pane = (m: Model, x0: number, y0: number, x1: number, y1: number, z: number) => m.quad([x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]);
 /** A square frame on a wall. */
@@ -84,7 +86,7 @@ export const parts: Forms = {
   shakes: shake.bay, 'shakes-end': shake.end, 'shake-hip': hipped(SHAKES, [33, 11, 28]),
   lap: LAP, logs: LOGS, 'log-crossing': CROSSING, ridge: RIDGE,
   /** A board up the edge of a wall. Its other edge is round the corner, on the next wall. */
-  edge: { size: [1, 24, 0.5], stretch: [1.6, 2.5, 1.3], fine: (m) => { m.at(1.12).slab(-0.5, 0, 0, 0.5, 24, 0.42); }, plain: 'bare' },
+  edge: { size: [1, 24, 0.5], stretch: [1.6, 2.8, 1.3], fine: (m) => { m.at(1.12).slab(-0.5, 0, 0, 0.5, 24, 0.42); }, plain: 'bare' },
   /** A bay of the low wall round a flat roof. z = 0 is its outer face. */
   rim: {
     size: [24, 2.8, 0.9], stretch: [1.8, 1.5, 1.3],
@@ -166,4 +168,32 @@ export const parts: Forms = {
     fine: (m) => m.lathe([[6.4, 0], [7.1, 2], [7.3, 4.2], [7, 6.8], [6, 10], [4.5, 13.4], [3, 16.8], [1.8, 20], [0.9, 23.2], [0.4, 26], [0.35, 26.6], [1, 27.2], [1, 27.8], [0.3, 28.4], [0, 30]], 24, [0.86, 0.96, 1.02, 1.05, 0.97, 1.05, 0.97, 1.05, 0.97, 1.05, 0.8, 1.1, 1.1, 1]),
     plain: (m) => m.lathe([[6.5, 0], [7.3, 4.2], [5.9, 10], [3, 16.8], [0.8, 23.2], [0, 30]], 8, [0.92, 1.03, 1, 1, 1]),
   },
+  /** A window of upright slats, set on edge to let the air through and keep the sun out. */
+  slats: {
+    size: [9, 7, 0.8], stretch: [1.7, 1.9, 1.3], keep: 1,
+    fine: (m) => { m.at(0.18); pane(m, -4.2, 0.3, 4.2, 6.7, 0.06); m.at(1.15); frame(m, -4.5, 0, 4.5, 7, 0.45, 0.6); for (let i = 0; i < 15; i++) { const x = -3.78 + i * 0.54; m.at(0.96 + 0.1 * (i % 2)).slab(x - 0.12, 0.45, 0, x + 0.12, 6.55, 0.42); } m.at(0.9).slab(-4.05, 3.3, 0, 4.05, 3.65, 0.5).at(1.2).slab(-4.9, -0.35, 0, 4.9, 0, 0.8); },
+    plain: (m) => { m.at(0.56); pane(m, -4.1, 0.4, 4.1, 6.6, 0.3); m.at(1.12); frame(m, -4.5, 0, 4.5, 7, 0.45, 0.6); m.at(1.2).slab(-4.9, -0.35, 0, 4.9, 0, 0.8); },
+  },
+  /** Two tall leaves, carved all over in squares. */
+  'door-carved': {
+    size: [12, 17, 1.4], stretch: [1.4, 1.65, 1.4], keep: 0.5,
+    fine: (m) => { m.at(1.1); frame(m, -6, 0, 6, 17, 0.9, 1.4); for (const s of [-1, 1]) { const x0 = s < 0 ? -5.1 : 0.06, x1 = s < 0 ? -0.06 : 5.1; m.at(0.8).slab(x0, 0, 0, x1, 16.1, 0.5); for (let j = 0; j < 6; j++) for (let i = 0; i < 2; i++) { const a = x0 + 0.25 + i * 2.4, y = 0.4 + j * 2.6, cx = a + 1.05, cy = y + 1.15; m.at(1.02).slab(a, y, 0, a + 2.1, y + 2.3, 0.64); m.at(1.25).plate(Array.from({ length: 8 }, (_, k): [number, number] => { const t = (k / 8) * 6.2832, r = k % 2 ? 0.42 : 0.92; return [cx + r * Math.cos(t + j), cy + r * Math.sin(t + j)]; }), 0.64, 0.8); } } },
+    plain: (m) => { m.at(1.1); frame(m, -6, 0, 6, 17, 0.9, 1.4); m.at(0.98).slab(-5.1, 0, 0, 5.1, 16.1, 0.6); },
+  },
+  /** A bay of a platform laid up of blocks from older buildings, no two alike. */
+  'old-stones': {
+    size: [24, 5, 0.9], stretch: [1.8, 1.7, 1.4], keep: 0.5,
+    fine: (m) => { let y = 0; for (let j = 0; j < 3; j++) { const h = [1.9, 1.6, 1.5][j]; let x = -12; for (let i = 0; x < 11.9; i++) { const w = Math.min(12 - x, 1.6 + 3.4 * chance(i, j + 60)), e = 12 - x - w < 1.2 ? 12 : x + w; m.at(0.8 + 0.4 * chance(i, j + 70)).slab(x + 0.05, y, 0, e - 0.05, y + h - 0.06, 0.4 + 0.4 * chance(i, j + 80) + (j ? 0 : 0.1)); x = e; } y += h; } },
+    plain: (m) => m.at(0.98).slab(-12, 0, 0, 12, 4.95, 0.6),
+  },
+  /** A heavy ring to pull a door by. */
+  'door-ring': { size: [1.4, 1.6, 0.4], stretch: 1.5, fine: (m) => { const n = 10, r = (i: number, q: number): [number, number] => { const a = (i / n) * 6.2832; return [q * Math.cos(a), 0.6 + q * Math.sin(a)]; }; for (let i = 0; i < n; i++) { const [a, b, c, d] = [r(i, 0.42), r(i, 0.66), r(i + 1, 0.66), r(i + 1, 0.42)]; m.at(1).quad([...a, 0.3], [...b, 0.3], [...c, 0.3], [...d, 0.3]).at(0.7).quad([...b, 0], [...c, 0], [...c, 0.3], [...b, 0.3]); } m.at(1.1).slab(-0.25, 1, 0, 0.25, 1.5, 0.4); }, plain: (m) => m.at(1).slab(-0.5, 0.1, 0, 0.5, 1.5, 0.25) },
+  /** One leaf of a gate of wood bound with brass, hung at its left: the wood, and the metal on both its faces. */
+  'great-leaf': { size: [11, 18, 1], stretch: 1.3, fine: (m) => { for (let i = 0; i < 8; i++) m.at(0.94 + 0.16 * chance(i, 5)).box(-5.5 + i * 1.375, 0.3, -0.35, -5.5 + (i + 1) * 1.375 - 0.06, 16 + 2 * ((i + 0.5) / 8) ** 2, 0.35, 'b'); }, plain: (m) => m.at(1).box(-5.5, 0.3, -0.35, 5.5, 17, 0.35, 'b') },
+  'great-leaf-brass': {
+    size: [11, 18, 1], stretch: 1.3, keep: 0.8,
+    fine: (m) => { for (const s of [1, -1]) { const f = s * 0.5, q = (a: number, c: number, d: number, e: number) => { if (s > 0) m.quad([a, c, f], [d, c, f], [d, e, f], [a, e, f]); else m.quad([d, c, f], [a, c, f], [a, e, f], [d, e, f]); }; for (const y of [1.2, 6, 10.8, 15.2]) { m.at(1); q(-5.5, y, 5.3, y + 0.7); for (let i = 0; i < 6; i++) { m.at(1.2); q(-4.9 + i * 1.9, y + 0.15, -4.5 + i * 1.9, y + 0.55); } } for (let k = 0; k < 3; k++) { const y = 2.4 + k * 4.8; for (const [x, w] of [[-3.6, 1.1], [0, 1.5], [3.6, 1.1]]) { m.at(0.95); q(x - 0.14, y, x + 0.14, y + 3); q(x - w, y + 1.35, x + w, y + 1.63); } } } },
+    plain: (m) => { for (const s of [1, -1]) for (const y of [1.2, 6, 10.8, 15.2]) { const f = s * 0.5; m.at(1.02); if (s > 0) m.quad([-5.5, y, f], [5.3, y, f], [5.3, y + 0.8, f], [-5.5, y + 0.8, f]); else m.quad([5.3, y, f], [-5.5, y, f], [-5.5, y + 0.8, f], [5.3, y + 0.8, f]); } },
+  },
+  ...ships, ...harbour,
 };

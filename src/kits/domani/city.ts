@@ -6,7 +6,7 @@ import { cottage } from './houses';
 import { BLACK, BLUE, DARK, GOLD, PINE, THATCH, WHITE, WOOD, YELLOW, YEW } from './mats';
 
 /** A stable or shed of boards under shingles, its doors along +z. */
-function shed(b: Raise, w: number, deep: number, h: number, body: typeof PINE, doors: readonly number[]) {
+export function shed(b: Raise, w: number, deep: number, h: number, body: typeof PINE, doors: readonly number[]) {
   const r = { w, deep, rise: deep * 0.5, up: h }, s = b.walls(w, deep);
   b.put('body', body, 0, 0, 0, { size: [w, h, deep], seen: 0 }).roof('shakes', 'wood', { ...r, shade: 1.3 }).gables(body, r);
   for (const [side, wide] of [[s.front, w], [s.back, w], [s.left, deep], [s.right, deep]] as const) side.bays('lap', body, wide, 0, { size: [undefined, h], seen: 0 });
