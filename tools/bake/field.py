@@ -68,7 +68,7 @@ def polyline(points, *defaults):
 
 
 class Field:
-    def __init__(self, features, places=(), equator_y=-3040.0, cities=None, bare=None):
+    def __init__(self, features, places=(), equator_y=-3040.0, cities=None):
         """`features` as in docs/WORLD.md."""
         self.equator_y = equator_y
         by = {}
@@ -127,8 +127,6 @@ class Field:
         self._fill_lakes(by.get("lake", []))
         self._run_rivers(by.get("river", []), calm)
         self.cities = self._place_cities(cities or {})
-        # Miles round a place that its people keep open, from bareFt in world/country.json. Half a mile is the place itself.
-        self.bare = [(*p["pos"], bare[p["id"]] / 6000 + 0.5) for p in places if p["id"] in (bare or {})]
 
     # ------------------------------------------------------------ setup
     def _shore_tree(self):
@@ -699,9 +697,6 @@ class Field:
                 ok &= ~np.isin(biome[j], list(NO_FARMS)) & (bulk[j] < 900)
                 biome[j[ok]] = B.Farmland
                 known[j[ok]] = np.nan
-        for px, py, r in self.bare:
-            j = np.flatnonzero((np.hypot(wrap_x(x - px), y - py) < r) & np.isin(biome, [B.Farmland, B.Forest, B.Conifer]))
-            biome[j], known[j] = B.Grassland, 0
         line = np.interp(lat, *zip(*SNOWLINE)) * (1 + 0.16 * fbm(x, y, 21, step, 85))
         keep = np.isin(biome, [B.BlastedLands, B.Ice])
         high = ~keep & (h > 0.62 * line) & (bulk > 1200)

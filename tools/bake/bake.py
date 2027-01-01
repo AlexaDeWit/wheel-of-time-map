@@ -67,7 +67,6 @@ def load_world(root):
             if f["kind"] == "land" and f["id"] in coasts["rings"]:
                 f["shores"] = coasts["rings"][f["id"]]
     w["cities"] = read(root / "cities.json", {})
-    w["bare"] = read(root / "country.json", {}).get("bareFt", {})
     # Names and sources of rivers, which geometry.json leaves to the research records.
     w["records"] = {f["id"]: f for f in read(skeleton / "merged.json", {"features": []})["features"]}
     for folder in sorted(p.parent for p in (root / "areas").glob("*/area.json")):
@@ -93,9 +92,9 @@ def load_world(root):
 
 def build_field(w):
     eq = w["meta"].get("equatorY", -3040)
-    base = Field(w["features"], w["places"], eq, w["cities"], w["bare"])
+    base = Field(w["features"], w["places"], eq, w["cities"])
     at = {p["id"]: p["pos"] for p in w["places"]}
-    spots = [(*at[s["placeId"]], s["radiusMiles"], Field(w["features"] + extra, w["places"], eq, w["cities"], w["bare"])) for s, extra in w["spots"]]
+    spots = [(*at[s["placeId"]], s["radiusMiles"], Field(w["features"] + extra, w["places"], eq, w["cities"])) for s, extra in w["spots"]]
     return base, Layered(base, spots)
 
 
