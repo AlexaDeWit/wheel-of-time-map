@@ -122,10 +122,18 @@ export class Tailor {
     this.s.net(ys.map((y) => ds.map((d) => point(y, d * RAD))), { round: full, weigh, paint: (_, __, c, r) => { const wide = (ds[c + 1] ?? 180) - ds[c]; return paint(((ds[c] + wide / 2 + 540) % 360) - 180, (ys[r] + ys[r + 1]) / 2, wide); } });
     return this;
   }
-  /** A shirt's sleeve, which has nothing `over` it to clear, is close at the shoulder, so that it stays inside a coat's. */
+  /** Where the shirt's sleeves are in the shape. */
+  private shirted: [number, number] = [0, 0];
+  /** Takes away what a coat covers of the shirt's sleeves, all but the cuffs, so that none of it shows through when an arm swings. */
+  private hideSleeves() {
+    const { index, pos } = this.s, [from, to] = this.shirted, wrists = ([1, -1] as const).map((k) => this.b.arm(k).w), kept: number[] = [];
+    for (let i = from; i < to; i += 3) if (wrists.some((w) => [0, 1, 2].every((c) => { const k = index[i + c] * 3; return Math.hypot(pos[k] - w[0], pos[k + 1] - w[1], pos[k + 2] - w[2]) < 0.05 * this.T; }))) kept.push(...index.slice(i, i + 3));
+    index.splice(from, to - from, ...kept);
+    this.shirted = [0, 0];
+  }
   private sleeves({ ink = 'a', to = 1, loose = 0.03, wide = loose, cuff, puff, slash }: Sleeves, over = 0) {
     const edge = to - 0.09;
-    this.limb('arm', 0, to, (t) => over - (over ? 0 : 0.05 * mix(1, 0, t / 0.3)) + (puff && t < 0.56 ? 0.05 + 0.09 * Math.sin((t / 0.56) * Math.PI) : mix(loose, wide, (t - 0.5) / 0.5)) + (this.near ? 0.006 * Math.sin(t * 40) : 0), (u, v) => {
+    this.limb('arm', 0, to, (t) => over + (puff && t < 0.56 ? 0.05 + 0.09 * Math.sin((t / 0.56) * Math.PI) : mix(loose, wide, (t - 0.5) / 0.5)) + (this.near ? 0.006 * Math.sin(t * 40) : 0), (u, v) => {
       const t = v * to;
       if (cuff && t > edge && this.level < 2) return cuff;
       if (puff && t < 0.56) return Math.floor(u * (this.near ? 12 : 6)) % 2 ? puff : ink;
@@ -135,7 +143,9 @@ export class Tailor {
   }
   shirt(ink: Ink = 'b', { hem = 0.575, neck = 0.845, loose = 0.03, sleeves = {} as Sleeves | null, open = 0 }: { hem?: number; neck?: number; loose?: number; sleeves?: Sleeves | null; open?: number } = {}): this {
     this.wrap(this.rows(hem, neck, [0.775, 0.835]), (y) => 0.02 + (y < 0.79 ? loose : loose * 0.3) + (hem < 0.53 ? this.clear(y) + 0.05 * mix(0, 1, (0.53 - y) / 0.1) : 0), (d, y) => (y > 0.775 && Math.abs(d) < open ? null : [ink, fold(d * RAD, 7, 0.05)]), { weigh: hem < 0.53 ? this.b.skirtHold : this.b.trunkHold });
+    const from = this.s.index.length;
     if (sleeves) this.sleeves({ ink, loose: 0.04, ...sleeves });
+    this.shirted = [from, this.s.index.length];
     return this;
   }
   coat({ hem, ink = 'a', trim, flare = 0.12, open = 0, split = 9, collar = 'high', belt, stripes = [], sleeves = {}, loose = 0.05, buttons, edge }: CoatCut): this {
@@ -151,7 +161,7 @@ export class Tailor {
       return [ink, (y < 0.55 ? fold(d * RAD, FOLDS, 0.07) : 1) * (d < wide && !open ? 0.93 : 1)];
     });
     if (buttons && this.near) for (let y = 0.6; y < 0.82; y += 0.032) for (const d of open ? [open + 4] : [3]) { const p = this.b.trunk(y, d * RAD, off(y, 0) + 0.005); this.s.net([0.022, 0.016, 0].map((r, i) => this.angles(6).map((a): V => [p[0] + Math.sin(a) * r, p[1] - Math.cos(a) * r, p[2] + i * 0.008])), { round: true, weigh: this.b.trunkHold, paint: buttons }); }
-    if (sleeves) this.sleeves({ ink, ...(trim && { cuff: trim }), ...sleeves }, 0.045);
+    if (sleeves) { this.hideSleeves(); this.sleeves({ ink, ...(trim && { cuff: trim }), ...sleeves }, 0.045); }
     if (collar !== 'none' && level < 2) this.collar(trim ?? ink, collar);
     return this;
   }
