@@ -4,6 +4,7 @@ import { Vector3 } from 'three/webgpu';
 import { FEET_PER_MILE, type Ctx, type Layer, type XY } from '../../contracts';
 import { isWater, lapDelta, reachOf, sureOfPosition, type Feature } from '../ui/feature';
 import { openFeature } from '../ui/open';
+import { bent, globe } from '../../core/globe';
 import { standingFt } from '../../core/ground';
 import { choose, footReach, rankOf, reachMiles, readable, spotsAlong, type Candidate } from './choose';
 import './labels.css';
@@ -28,7 +29,7 @@ const box = document.createElement('div');
 box.className = 'map-labels';
 box.setAttribute('aria-hidden', 'true'); // search offers every name to a screen reader
 const pen = document.createElement('canvas').getContext('2d')!;
-const at = new Vector3(), at2 = new Vector3();
+const at = new Vector3(), at2 = new Vector3(), at3 = new Vector3();
 
 let ctx: Ctx;
 let off = new AbortController();
@@ -76,6 +77,8 @@ function project(it: Item): boolean {
   const { space, camera } = ctx, placed = it.of.kind === 'place' ? it.of.data : null;
   const feet = groundFt(it.pos) || (placed ? Math.max(0, placed.elevFt) : 0);
   space.toScene(it.pos, feet, at);
+  bent(at);
+  if (globe?.behind(at3.copy(at).sub(camera.position))) return false;
   it.miles = at.distanceTo(camera.position);
   at2.copy(at).applyMatrix4(camera.matrixWorldInverse);
   if (at2.z > -1e-3) return false;
@@ -93,6 +96,7 @@ function project(it: Item): boolean {
   it.angle = 0;
   if (it.toward) {
     space.toScene(it.toward, feet, at2);
+    bent(at2);
     at2.applyMatrix4(camera.matrixWorldInverse);
     if (at2.z < -1e-3) {
       at2.applyMatrix4(camera.projectionMatrix);

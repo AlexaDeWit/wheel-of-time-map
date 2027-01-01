@@ -138,8 +138,9 @@ export class Gestures {
     // Remember the speed of the last few frames, for the glide after letting go.
     if (dt <= 0) return;
     const k = ease(dt, 0.05), { speed } = this;
-    speed.x += (rig.lapDelta(from[0], rig.pos[0]) / dt - speed.x) * k;
-    speed.y += ((rig.pos[1] - from[1]) / dt - speed.y) * k;
+    const [east, north] = rig.way(from, rig.pos);
+    speed.x += (east / dt - speed.x) * k;
+    speed.y += (north / dt - speed.y) * k;
     speed.zoom += (zoomed / dt - speed.zoom) * k;
     speed.turn += ((((rig.heading - heading + 540) % 360) - 180) / dt - speed.turn) * k;
     speed.nod += ((rig.pitch - pitch) / dt - speed.nod) * k;

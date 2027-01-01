@@ -2,6 +2,7 @@
 import { BufferGeometry, Color, Float32BufferAttribute, Mesh, type Node, type NodeMaterial } from 'three/webgpu';
 import { abs, float, int, max, min, mix, positionGeometry, select, smoothstep, texture, varying, vec2, vec3, vec4 } from 'three/tsl';
 import { Biome, type Ctx, type StylePack } from '../../contracts';
+import { DISC, globe } from '../../core/globe';
 import { modelAt, sight, styledMaterial, surface, toClip, type V3 } from '../../core/shader';
 import { eyeOf } from './course';
 import { Field } from './field';
@@ -10,21 +11,27 @@ const RINGS = 12, SPOKES = 40, DEEP_FT = 3000;
 /** Time to spend on sounding the sea in a frame. */
 const SLICE_MS = 1;
 
+/** The same in miles, with rings narrow enough to follow the globe. */
+function round() {
+  const radii: number[] = [];
+  for (let r = DISC / 2 ** 14; r < DISC; r += Math.min(r, 14)) radii.push(r);
+  return disc([...radii, DISC], 64);
+}
 /** A disc of radius 1 whose rings double in size, so numbers stay exact near the camera. */
-function disc() {
+function disc(radii = Array.from({ length: RINGS }, (_, r) => 2 ** (r + 1 - RINGS)), spokes = SPOKES) {
   const at = [0, 0, 0], index: number[] = [];
-  for (let r = 0; r < RINGS; r++) for (let a = 0; a < SPOKES; a++) {
-    const d = 2 ** (r + 1 - RINGS), t = (a / SPOKES) * Math.PI * 2, b = (a + 1) % SPOKES;
+  for (let r = 0; r < radii.length; r++) for (let a = 0; a < spokes; a++) {
+    const d = radii[r], t = (a / spokes) * Math.PI * 2, b = (a + 1) % spokes;
     at.push(d * Math.cos(t), 0, d * Math.sin(t));
-    const i = 1 + r * SPOKES;
+    const i = 1 + r * spokes;
     if (!r) index.push(0, i + b, i + a);
-    else index.push(i + a - SPOKES, i + b - SPOKES, i + a, i + a, i + b - SPOKES, i + b);
+    else index.push(i + a - spokes, i + b - spokes, i + a, i + a, i + b - spokes, i + b);
   }
   return new BufferGeometry().setIndex(index).setAttribute('position', new Float32BufferAttribute(at, 3));
 }
 
 export class Sea {
-  private readonly mesh = new Mesh<BufferGeometry, NodeMaterial>(disc());
+  private readonly mesh = new Mesh<BufferGeometry, NodeMaterial>(globe ? round() : disc());
   private readonly fields: Field[];
   private readonly unwatch: () => void;
   /** Which square goes first takes turns, so that a fast flight doesn't starve the wide one. */
@@ -52,7 +59,7 @@ export class Sea {
     this.mesh.material = styledMaterial({
       clip: toClip(at), doubleSided: true,
       color: () => {
-        const { miles, dir } = sight(vScene), w = sound(wide).toVar(), n = sound(near).toVar();
+        const { miles, dir } = sight(at), w = sound(wide).toVar(), n = sound(near).toVar();
         const v = mix(mix(vec2(-DEEP_FT, -200), w.xy, w.z), n.xy, n.z).toVar(), depth = max(0, v.x.negate()).toVar(), shallow = float(1).sub(smoothstep(300, 600, depth)).toVar();
         const c = style.shade.water(surface(vScene, miles, {
           elevFt: float(0), shore: min(0, v.y), biomeA: select(depth.lessThan(600), int(Biome.Shallows), int(Biome.Ocean)) as unknown as Node<'int'>, biomeB: int(Biome.Ocean),
@@ -66,8 +73,10 @@ export class Sea {
   update() {
     const { camera, space, terrain } = this.ctx, { far, position: p } = camera as Ctx['camera'] & { far: number };
     this.mesh.position.set(p.x, 0, p.z);
-    this.mesh.scale.setScalar(far * 1.5);
+    if (!globe) this.mesh.scale.setScalar(far * 1.5);
     const eye = eyeOf(space, p, terrain);
+    this.mesh.visible = !globe || eye.height < DISC * 0.8;
+    if (!this.mesh.visible) return;
     const until = performance.now() + SLICE_MS;
     for (const f of (this.turn = !this.turn) ? this.fields : [...this.fields].reverse()) f.update(space, terrain, eye, until);
   }

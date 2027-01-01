@@ -1,9 +1,9 @@
 // Draws every river, or every road, as one mesh. Points are picked again as the camera moves, so detail
 // is spent where it shows and a whole continent of lines costs one draw call.
 import { BufferAttribute, BufferGeometry, Float32BufferAttribute, Mesh, Vector2, type NodeMaterial } from 'three/webgpu';
-import { Discard, abs, attribute, cameraProjectionMatrix, cameraViewMatrix, clamp, dot, float, max, min, mix, normalize, renderGroup, select, smoothstep, uniform, varying, vec3, vec4 } from 'three/tsl';
+import { Discard, abs, attribute, cameraProjectionMatrix, clamp, dot, float, max, min, mix, normalize, renderGroup, select, smoothstep, uniform, varying, vec3, vec4 } from 'three/tsl';
 import type { Ctx, Frame, Line, StylePack, XY } from '../../contracts';
-import { columnOf, modelAt, pull, sceneUniforms, sight, styledMaterial, toClip, type F, type V3, type V4 } from '../../core/shader';
+import { columnOf, modelAt, pull, sceneUniforms, sight, styledMaterial, toClip, toClipAlong, type F, type V3, type V4 } from '../../core/shader';
 import { stretchesInside } from '../../core/pad';
 import { padsOf } from '../../core/pads';
 import { Course, eyeOf, type Node } from './course';
@@ -76,11 +76,11 @@ export class Ribbons {
     const side = attribute<'vec4'>('aSide', 'vec4'); // sideways x, z; half width in miles, below 0 for the right-hand edge; miles left to the end
     const form = attribute<'vec4'>('aLook', 'vec4'); // slope x, slope z, how faint it may grow, reach
     const { uExaggeration } = sceneUniforms, view = this.view, flat = modelAt(vec3(at.x, 0, at.z)), p = vec3(flat.x, at.y.mul(uExaggeration), flat.z);
-    const project = cameraProjectionMatrix.mul(cameraViewMatrix), mid = project.mul(vec4(p, 1)), halfWidth = abs(side.z), edge = select(side.z.lessThan(0), -1, 1), out = vec3(side.x, 0, side.y);
+    const mid = toClip(p), halfWidth = abs(side.z), edge = select(side.z.lessThan(0), -1, 1), out = vec3(side.x, 0, side.y);
     // Pixels a mile of width adds to the line's thickness on screen. That is less than its sideways length
     // when the line runs away at an angle. The ground never counts as flatter to the eye than one in twenty.
     const w = max(mid.w, 1e-4), up = columnOf(cameraProjectionMatrix, 1).y, perMile = up.mul(view.y).mul(0.5).div(w);
-    const a = project.mul(vec4(out, 0)), b = project.mul(vec4(out.z, 0, out.x.negate(), 0));
+    const a = toClipAlong(p, out), b = toClipAlong(p, vec3(out.z, 0, out.x.negate()));
     const across = a.xy.sub(mid.xy.div(w).mul(a.w)).mul(view), ahead = normalize(b.xy.sub(mid.xy.div(w).mul(b.w)).mul(view).add(1e-6));
     const px = clamp(abs(across.x.mul(ahead.y).sub(across.y.mul(ahead.x))).div(w).mul(0.5), perMile.mul(0.05), perMile);
     const thread = this.scale.mul(THREAD / 2), halfPx = max(halfWidth.mul(px), thread), wide = halfPx.add(1).div(px);
@@ -96,7 +96,7 @@ export class Ribbons {
       transparent: true, depthWrite: false, doubleSided: true,
       clip: toClip(scene).add(pull(0.012)),
       color: () => {
-        const { miles, dir } = sight(vScene), mile = up.mul(view.y).mul(0.5).div(miles);
+        const { miles, dir } = sight(scene), mile = up.mul(view.y).mul(0.5).div(miles);
         const c = look.shade({ at: vScene, miles, normal: normalize(vNormal), across: vEdge.z, half: vEdge.w, along: vAlong, left: vLeft, halfPx: vEdge.y, pixel: this.scale, mile }).toVar();
         const alpha = clamp(vEdge.y.add(0.5).sub(abs(vEdge.x)), 0, 1).mul(float(1).sub(smoothstep(0.6, 1, miles.div(vReach)))).mul(c.a).mul(vStrength).toVar();
         Discard(alpha.lessThan(0.004));
