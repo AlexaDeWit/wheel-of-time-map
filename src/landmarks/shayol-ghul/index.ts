@@ -5,7 +5,7 @@
 // lid low enough for the peak to show, which the books say is hidden, the shape of the cliffs that ring the valley, and every measurement.
 import { Group } from 'three';
 import { Biome, FEET_PER_MILE as MILE } from '../../contracts';
-import { at, block, footFt, Kit, noise, patch, ridges, riding, sheet, smokeVent, smooth, type Ground, type PlacedLandmark } from '../kit';
+import { at, bank, billowRing, block, footFt, Kit, noise, patch, ridges, riding, smokeVent, smooth, type Ground, type PlacedLandmark } from '../kit';
 
 const SUMMIT_FT = 26_000, REACH = 18 * MILE;
 /** The forge fires at the edge of the fog, and a steaming vent higher up. */
@@ -44,12 +44,21 @@ const shayolGhul: PlacedLandmark = {
           return { a: Biome.BlastedLands, b: Biome.Rock, mix: 0.35 * pale };
         },
       }),
-      sheet(style, { // the fog of Thakan'dar, lapping round the foot
-        radiusFt: 13.5 * MILE, height: (g) => footFt(g, REACH) + 1_100, a: Biome.Ice, b: Biome.Snow, cover: 0.95, bands: false, speed: 0.002,
+      patch(style, { // the fog of Thakan'dar, a sea of swells lapping round the foot
+        doubleSided: true,
+        rings: level === 0 ? 24 : 12, segments: level === 0 ? 72 : 36,
+        point(ring, turn) {
+          const r = 14 * MILE * (ring / (level === 0 ? 24 : 12)), a = turn * 2 * Math.PI;
+          return [r * Math.sin(a), -r * Math.cos(a)];
+        },
+        height(x, z, ground, ring) {
+          if (ring === 0) foot = footFt(ground, REACH);
+          if (ring >= (level === 0 ? 23 : 11)) return Math.min(foot, ground.at(x, z)) - 400; // spills down over the rim
+          return foot + 700 + 800 * noise((x / MILE) * 0.45 + 50, (z / MILE) * 0.45 + 50);
+        },
+        cover: () => ({ a: Biome.Ice }),
       }),
-      sheet(style, {
-        radiusFt: 26 * MILE, height: () => SUMMIT_FT - 2_500, a: Biome.BlastedLands, b: Biome.Ice, cover: 0.6, bands: true, speed: 0.05,
-      }),
+      bank(style, [...billowRing(16, 3.4, 17_000, 1.3, 2, 0.5), ...billowRing(22, 5, 17_000, 1.5, 3), ...billowRing(28, 7, 17_000, 1.7, 4, -0.4)], 0.006),
     );
     if (level < 2) {
       const kit = new Kit();

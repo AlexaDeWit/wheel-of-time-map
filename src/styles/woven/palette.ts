@@ -7,7 +7,7 @@ export const ground: Record<Biome, Dyes> = {
   [Biome.Ocean]: ['#26597f', '#1b3f69'], [Biome.Shallows]: ['#34788f', '#265f82'], [Biome.Lake]: ['#2f6a8e', '#234f79'],
   [Biome.Beach]: ['#e8b95c', '#d8a24c'], [Biome.Farmland]: ['#d3a146', '#7d8a40'], [Biome.Grassland]: ['#74843f', '#5a7038'],
   [Biome.Forest]: ['#2b5a45', '#1d4439'], [Biome.Conifer]: ['#2a5250', '#1b3b42'], [Biome.Jungle]: ['#2f6b3a', '#1f4c33'],
-  [Biome.Swamp]: ['#5f6a3c', '#3c5344'], [Biome.Hills]: ['#8f7a43', '#746a3c'], [Biome.Rock]: ['#8c544c', '#6b3d4d'],
+  [Biome.Swamp]: ['#5f6a3c', '#3c5344'], [Biome.Hills]: ['#8f7a43', '#746a3c'], [Biome.Rock]: ['#9a5f50', '#623647'],
   [Biome.Snow]: ['#f2e4c5', '#cdc7cd'], [Biome.Desert]: ['#dc9a55', '#c67d46'], [Biome.Steppe]: ['#bd9a51', '#a08443'],
   [Biome.Blight]: ['#6d5a2e', '#4a2f3f'], [Biome.BlastedLands]: ['#4b2b35', '#2c1b2a'], [Biome.Drowned]: ['#45695a', '#2f4d50'],
   [Biome.City]: ['#c79e70', '#ae8359'], [Biome.Ice]: ['#dfe3e0', '#b4c0d0'],
@@ -27,6 +27,6 @@ export const sky = ['#edc278', '#d98047', '#ad4545', '#702b4f', '#3b2454', '#211
 export const thread = {
   gold: '#e6b354', linen: '#e2cfa6', haze: '#cc7a4f', star: '#f2dba6',
   shade: '#75618f', // what shadow does to a dye: a multiplier, not a colour to see
-  foam: '#94b8b8', plum: ['#74466b', '#573663'], ember: '#f2732b', smoke: ['#99859c', '#705c7a'],
+  foam: '#94b8b8', plum: ['#8a5480', '#4b2f5a'], ember: '#f2732b', smoke: ['#99859c', '#705c7a'],
   quilt: ['#d19e42', '#78853d', '#b3613d', '#a3914a'],
 } as const;

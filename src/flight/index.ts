@@ -8,7 +8,11 @@ import { dropKeys, listenForKeys, readSteering } from './steering';
 import { RAD } from './view';
 
 /** With `look`, the trip ends with the place in the middle of the screen, not straight below. */
-export interface FlightService extends Flight { flyTo(p: XY, opts?: TripOptions): Promise<void> }
+export interface FlightService extends Flight {
+  flyTo(p: XY, opts?: TripOptions): Promise<void>;
+  /** Puts the camera somewhere at once. For scripts that fly a fixed route. */
+  place(p: XY, clearMiles: number, headingDeg: number, pitchDeg: number): void;
+}
 
 const off = new AbortController();
 let ctx: Ctx;
@@ -29,6 +33,7 @@ const service: FlightService = {
     gestures.enabled = controls.enabled = on;
     if (!on) dropKeys();
   },
+  place(p, clear, heading, pitch) { northward = false; rig?.place(p, clear, heading, pitch); },
   flyTo(p, opts) { northward = false; return rig?.flyTo(p, opts) ?? Promise.resolve(); },
 };
 
