@@ -123,7 +123,10 @@ export function terrainMaterial(style: StylePack, { height, ground, cover, eye }
         shore: shape.z.mul(255).sub(128).div(16), trees: shape.w, guess, biomeA, biomeB, biomeMix, baseColor: mix(colourOf(biomeA), colourOf(biomeB), biomeMix),
       }));
       const sea = () => {
-        const depth = vElev.negate().toVar(), deep = smoothstep(300, 600, depth).toVar(), shore = shape.z.mul(255).sub(128).div(16).mul(vMilesASample).mul(m.add(1));
+        const depth = vElev.negate().toVar(), deep = smoothstep(300, 600, depth).toVar(), samples = (packed: F): F => packed.mul(255).sub(128).div(16);
+        // A tile counts only eight samples out to sea, so further out its ancestors tell.
+        const near = samples(shape.z), far = mix(samples(smooth(ground, vAbove3.at, vAbove3.layer).z).mul(8), samples(smooth(ground, vAbove4.at, vAbove4.layer).z).mul(16), m).div(m.add(1));
+        const shore = mix(near, min(near, far), smoothstep(4, 7, near.negate())).mul(vMilesASample).mul(m.add(1));
         return style.shade.water(surface(vScene, miles, {
           elevFt: float(0), shore: min(0, shore), biomeA: select(depth.lessThan(600), int(Biome.Shallows), int(Biome.Ocean)) as unknown as Node<'int'>, biomeB: int(Biome.Ocean), biomeMix: deep,
           baseColor: mix(colourOf(int(Biome.Shallows)), colourOf(int(Biome.Ocean)), deep),

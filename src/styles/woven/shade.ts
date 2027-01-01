@@ -100,8 +100,12 @@ const TAU = Math.PI * 2;
 type Weave = ReturnType<typeof weave>;
 
 /** Slow noise whose swells stay about as many threads wide at any height. It morphs with distance, never jumps. */
-function swell(w: Weave, threads: number): F {
-  const a = w.size.mul(threads).toVar(), of = (size: F) => { const g = grid(w.whole, w.at, size).toVar(); return noise(g.xy, g.zw, round(size)); };
+function swell(w: Weave, threads: number, drift?: F): F {
+  const a = w.size.mul(threads).toVar();
+  const of = (size: F) => { // drift: how many of its cells it has moved
+    const g = grid(w.whole, w.at, size).toVar(), at = (drift ? g.zw.add(drift.mul(a).div(size)) : g.zw).toVar();
+    return noise(g.xy.add(floor(at)) as V2, fract(at) as V2, round(size));
+  };
   const n = of(a).toVar();
   return mix(n.mul(0.68).add(of(a.mul(0.5)).mul(0.32)), of(a.mul(2)).mul(0.68).add(n.mul(0.32)), w.next).toVar();
 }
@@ -240,19 +244,25 @@ function unfinished({ much, round, lap }: NonNullable<Surface['bare']>, w: Weave
 }
 
 function water(s: Surface, depthFt: F, flow: F): V4 {
-  const w = weave(s);
-  const wide = w.size.mul(4).mul(select(w.next.greaterThan(0.5), 2, 1)).toVar(); // stripes stay a few threads across
-  const off = max(0, w.mid(s.shore).negate()).toVar(), run = w.mid(flow), steep = w.steep(s.shore), flows = flow.greaterThan(0).toVar();
-  // World-sized views would show the pattern space repeating, so there the open sea lies calm.
-  const swirl = float(1).sub(smoothstep(250, 1100, s.viewMiles)).toVar(), r = float(0).toVar();
-  If(flows, () => { r.assign(off.div(wide).add(sin(run.div(wide).mul(1.1).sub(uTime.mul(0.9))).mul(0.3))); }).Else(() => {
-    const side = wide.mul(4).toVar(), g = grid(w.whole, w.at, side).toVar(), within = g.zw.add(vec2(uTime.mul(0.012), uTime.mul(0.007))).toVar();
-    r.assign(off.div(wide).mul(0.6).add(swirl.mul(3.6).mul(noise(g.xy.add(floor(within)), fract(within), round(side)))));
+  const w = weave(s), off = max(0, w.mid(s.shore).negate()).toVar(), run = w.mid(flow), steep = w.steep(s.shore), flows = flow.greaterThan(0).toVar();
+  const up = light(s.biomeA).toVar(), down = dark(s.biomeA).toVar(), c = vec3(0).toVar();
+  If(flows, () => {
+    /** Lines along the banks, a few threads across. */
+    const stream = (wide: F): V3 => {
+      const f = fract(off.div(wide).add(sin(run.div(wide).mul(1.1).sub(uTime.mul(0.9))).mul(0.3))).toVar();
+      return select(f.lessThan(0.45), down, select(f.lessThan(0.88), up, mix(up, foam, 0.6))) as unknown as V3;
+    };
+    c.assign(mix(stream(w.size.mul(4)), stream(w.size.mul(8)), w.next));
+  }).Else(() => {
+    // Broad sheets, as on land. Along a coast they follow it. A few sheets out they no longer count the miles to it: the
+    // ground knows those only roughly, and a slip would show as fringes. World-sized views would show the pattern space
+    // repeating, so there the open sea lies calm.
+    const out = clamp(off.div(w.ideal.mul(9)), 0, 1).toVar(), calm = smoothstep(250, 1100, s.viewMiles).toVar();
+    const r = float(1).sub(out).mul(float(1).sub(out)).mul(-1.6).add(swell(w, 32, uTime.mul(0.006)).sub(0.5).mul(float(1).sub(calm)).mul(out.mul(3).add(1))).add(8.5).toVar();
+    const f = fract(r).toVar(), sheet = select(mod(floor(r), 2).lessThan(0.5), 0.1, 0.72) as unknown as F;
+    c.assign(mix(down, up, sheet).mul(float(1).sub(smoothstep(0.8, 1, f).mul(0.16)).add(float(1).sub(smoothstep(0, 0.14, f)).mul(0.1)))); // a lit crest, and the shade of the next sheet
+    c.assign(mix(c, mix(down, up, select(mod(w.id.y, 8).lessThan(1), 1, w.row.mul(0.25)) as unknown as F), calm.mul(out)));
   });
-  const up = light(s.biomeA).toVar(), down = dark(s.biomeA).toVar(), f = fract(r).toVar(), c = vec3(0).toVar();
-  If(flows.not().and(off.div(wide).greaterThan(5).or(steep.lessThan(0.2))).and(swirl.lessThan(0.35)), () => {
-    c.assign(select(mod(w.id.y, 8).lessThan(1), up, mix(down, up, w.row.mul(0.25))));
-  }).Else(() => { c.assign(select(f.lessThan(0.45), down, select(f.lessThan(0.88), up, mix(up, foam, 0.6)))); });
   c.mulAssign(float(1).sub(clamp(depthFt.div(9000), 0, 1).mul(0.22)));
   If(flows.not().and(off.lessThan(w.size.mul(1.1))).and(steep.greaterThan(0.2)), () => { c.assign(foam); });
   return vec4(lin(c.mul(w.bright).mul(1.08)), 1);
