@@ -1,5 +1,5 @@
 // What becomes of a building that nobody lives in. It works on any building from any kit, after it has been put together:
-// what rots goes, what lasts breaks, and the land comes in: forest in most countries, sand and thorn in dry ones. The same building and seed give the same ruin.
+// what rots goes, what lasts breaks, and the land comes in: forest in most countries, sand and thorn in dry ones, sickly growth in the Blight. The same building and seed give the same ruin.
 // For a world with far fewer people than it once had, and for looking at one place at different times.
 import { seeded } from '../layers/settlements/random';
 import { common } from './common';
@@ -43,6 +43,8 @@ interface Growth {
   gardens: boolean;
 }
 const SAND: Mat = `road|${Biome.Desert}`;
+/** What the Blight grows: leaves of sickly colours, black bark, and pale swellings like fungus. */
+const ILL: Mat = 'blighted', BARK: Mat = `trunk|${Biome.BlastedLands}`, ROT: Mat = `leaf|${Biome.Blight}`;
 const GROWTH: Record<Land, Growth> = {
   forest: {
     wall: 'broken-wall', gardens: true,
@@ -60,6 +62,18 @@ const GROWTH: Record<Land, Growth> = {
     fill: (at, x, z, t, shade) => {
       if (at.rng() < 0.5) at.put('dune', SAND, x, 0, z, { size: [t * 0.5, t * 0.05, t * 0.36], turn: 0.5, seen: 0 }); // all the same way, as the wind blew
       else at.put('scrub', WORN, x, 0, z, { size: [t * 0.17, t * 0.12, t * 0.17], turn: at.rng() * 6, seen: 0, shade: 0.85 * shade });
+    },
+  },
+  // Everything grows here, and nothing is well: crowns too low and too wide for their trunks, creepers the colour of a bruise.
+  blight: {
+    wall: 'broken-wall', gardens: false,
+    climb: (at, x, z, [w, h], shade) => at.put('creeper', at.rng() < 0.5 ? ILL : ROT, x, 0, z, { size: [w, h, undefined], seen: 0, shade }),
+    seize: (at, x, h, t) => at.put('roots', BARK, x, 0, -1, { size: [11, h, 7], seen: 0, shade: 1.1 }).put('trunk', BARK, x, h * 0.95, -1, { size: [3.4, t * 0.3, 3.4], seen: 0 }).put('crown', ILL, x, h + t * 0.16, -1, { size: [t * 0.72, t * 0.3, t * 0.6], seen: 0 }),
+    crest: (at, x, y, t) => at.put('scrub', ILL, x, y, -2, { size: [Math.min(14, t * 0.3), Math.min(8.5, t * 0.2), Math.min(14, t * 0.3)], seen: 0 }),
+    fill: (at, x, z, t, shade) => {
+      if (at.rng() < 0.45) at.put('trunk', BARK, x, 0, z, { size: [t * 0.08, t * 0.3, t * 0.08], seen: 0 }).put('crown', ILL, x, t * 0.17, z, { size: [t * 0.7, t * 0.34, t * 0.58], turn: at.rng() * 6, seen: 0, shade });
+      else if (at.rng() < 0.5) at.put('scrub', ILL, x, 0, z, { size: [t * 0.2, t * 0.14, t * 0.2], turn: at.rng() * 6, seen: 0, shade });
+      else at.put('crown', ROT, x, -t * 0.06, z, { size: [t * 0.26, t * 0.2, t * 0.22], turn: at.rng() * 6, seen: 0, shade: 1.1 * shade }); // a swelling, half out of the ground
     },
   },
 };

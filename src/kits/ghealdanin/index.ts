@@ -4,8 +4,9 @@ import { farm } from './farm';
 import { gate } from './gate';
 import { houses } from './houses';
 import { inns } from './inns';
+import { palaces } from './palaces';
 import { parts } from './parts';
 import { prophetsHouse } from './prophets-house';
 
-const kit: CultureKit = { id: 'ghealdanin', name: 'Ghealdan', people: 'ghealdanin', lasts: ['stone'], parts, houses, buildings: [...inns, prophetsHouse, farm, gate] };
+const kit: CultureKit = { id: 'ghealdanin', name: 'Ghealdan', people: 'ghealdanin', lasts: ['stone'], parts, houses, buildings: [...inns, prophetsHouse, farm, gate, ...palaces] };
 export default kit;
