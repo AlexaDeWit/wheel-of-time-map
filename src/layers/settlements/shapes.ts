@@ -5,9 +5,14 @@ import { BufferAttribute, BufferGeometry } from 'three/webgpu';
 const FOOT = -0.6;
 type V = [number, number, number];
 
+/** Packs the middle of a door or window into its brightness, so that each can grow from its own middle. pool.ts reads it back. */
+const paneAt = (x: number, y: number) => 2 + Math.floor((x + 0.5) * 64) + Math.min(0.98, y);
 /** The doors and windows of a house front `storeys` high, standing just clear of the wall. */
 const front = (storeys: number) => () => {
-  const s = new Sheet(), z = 0.5, one = 1 / storeys, pane = (x0: number, x1: number, y0: number, y1: number) => s.quad([x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]);
+  const s = new Sheet(), z = 0.5, one = 1 / storeys, pane = (x0: number, x1: number, y0: number, y1: number) => {
+    s.tone = paneAt((x0 + x1) / 2, (y0 + y1) / 2);
+    s.quad([x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]);
+  };
   pane(-0.34, -0.16, 0, 0.68 * one);
   pane(0.06, 0.36, 0.34 * one, 0.7 * one);
   for (let k = 1; k < storeys; k++) for (const x of [-0.25, 0.21]) pane(x - 0.1, x + 0.1, (k + 0.3) * one, (k + 0.72) * one);
@@ -18,7 +23,7 @@ const front = (storeys: number) => () => {
 export class Sheet {
   private readonly pos: number[] = [];
   private readonly shade: number[] = [];
-  private tone = 1;
+  tone = 1;
   tri(a: V, b: V, c: V) { this.pos.push(...a, ...b, ...c); this.shade.push(this.tone, this.tone, this.tone); return this; }
   quad(a: V, b: V, c: V, d: V) { return this.tri(a, b, c).tri(a, c, d); }
   /** Upright box from y0 to y1, with a lid. */

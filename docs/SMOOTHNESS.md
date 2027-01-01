@@ -40,6 +40,19 @@ When a place gets rich, add a route to `tools/smoothness/flights.json`:
 
 Fly as a person would, 10 to 20 seconds, low and through the densest part. Changing a flight breaks its comparison, so add a new one instead. Keep about eight, and drop the dullest.
 
+## On a real phone
+
+Nothing above can show how a real phone keeps time. Open the live map with `?record` at the end of its address and press Start. The map flies itself for a little over a minute over Tar Valon, Caemlyn, Dragonmount and the woods by Emond's Field, with the keys held as a hand would. It then shows one page to take a screenshot of. It sends nothing anywhere. `?record=short` keeps each leg to a second, to try the recorder itself.
+
+- **uneven**: frames that stayed up at least half a screen beat longer or shorter than the one before. This is what jitter looks like, also at a good average.
+- **late**: frames that took over 1.5 times the usual time of that leg. **worst**: the longest, in ms.
+- **script** and **card**: the page's and the graphics card's time a frame, usual and one in twenty, in ms. The card's is missing where the browser won't tell.
+- **loading**: frames in which some ground in view was still coarser than it should be, because its finer piece had not loaded.
+- **Half the pixels** repeats the view before it with half as many. If the card's time falls by nearly half, pixels are the cost, and not shapes.
+- **Worst moments** put each long gap down to the work of the frame before it. "Script only" means nothing stood out on the page: if that time is far below the gap, the wait was for the graphics card or the phone. Other work is seen only from 50 ms.
+
+The code is in `src/recorder/` and loads only when asked for.
+
 ## The steadiness check
 
 `npm run steady` turns the camera once round on the spot at four places, on a phone-sized screen, and fails if the ground changes: detail that reaches nearer or further, pieces that change size or fade in, or a picture that differs after a full turn. Only the ground is drawn, because water, sky and smoke move by themselves. It takes about a minute, after `npm run bake` and `npm run build`. Run it after any change to how the ground loads or is colored. `--at valley` does one place, and the pictures are in `out/steady/`.

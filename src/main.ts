@@ -43,14 +43,20 @@ function startOver() {
   const clear = above < 30 / FEET_PER_MILE ? above : altitudeMiles;
   try { sessionStorage.setItem(KEY, JSON.stringify({ when: Date.now(), spot: [pos, clear, headingDeg, camera.rotation.x * 180 / Math.PI] } satisfies Left)); }
   catch { return tell('The map lost the graphics card and stopped.', true); } // without a note it could start over for ever
+  if (recorder) { recorder.loseCard(); return; } // the report says so
   const go = () => { if (!document.hidden) location.reload(); };
   document.addEventListener('visibilitychange', go);
   go();
 }
 
-startApp(root, startOver).then(
+// ?record measures how smoothly the map moves on this device. It has to listen in before the map starts.
+const asked = new URLSearchParams(location.search).get('record'), recorder = asked === null ? null : await import('./recorder');
+recorder?.install();
+
+startApp(root, startOver, { times: recorder !== null }).then(
   (map) => {
     window.__map = map;
+    if (recorder) { void recorder.start(map, asked === 'short'); return; }
     if (left?.spot && Date.now() - left.when < 3_600_000) map.flight.place(...left.spot);
   },
   (e) => {

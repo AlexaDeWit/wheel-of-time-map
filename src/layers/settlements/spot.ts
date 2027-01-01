@@ -14,7 +14,7 @@ export class Walkable {
   private readonly open: { x: number; z: number; turn: number; main: boolean }[] = [];
   constructor(private readonly town: Town) {
     for (const h of town.homes) { // close.ts draws houses along the front of the plot, with yards behind
-      const deep = Math.min(h.d, 34), v = (h.d - deep) / 2;
+      const { deep } = h, v = (h.d - deep) / 2;
       this.put({ x: h.x - v * Math.sin(h.turn), z: h.z + v * Math.cos(h.turn), turn: h.turn, w: h.w, d: deep });
     }
     for (const s of town.solid ?? []) this.put(s);
