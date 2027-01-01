@@ -55,7 +55,8 @@ export const liandrin: Building = {
   says: [
     { what: 'Two sprawling storeys of stone and white plaster with a flat roof, on a hillside at the foot of the Verana. It belonged to a merchant.', basis: 'book', src: book(['TSR', 38]) },
     { what: 'Gates open on a small court. No window looks on it except from the upper floor.', basis: 'book', src: book(['TSR', 38]) },
-    { what: 'Narrow windows, some of them with iron grilles. One looks on a little court with a tiny fountain.', basis: 'book', src: book(['TSR', 38]) },
+    { what: 'Narrow windows, one of them on a little court with a tiny fountain. A double arch over the doors of the front room.', basis: 'book', src: book(['TSR', 38]) },
+    { what: 'Iron grilles over the windows.', basis: 'inferred', src: book(['TSR', 38], ['TSR', 39]), why: 'Told of an inn and of another house in the city, not of this one.' },
     { what: 'Stone below and plaster above.', basis: 'inferred', src: book(['TSR', 38]), why: 'Both are named, and not where each is.' }, TWIN,
     { what: 'Where the wings and the second court lie, and the roofs.', basis: 'guess', why: 'The plan is not told.' }, OURS,
   ],
@@ -79,7 +80,7 @@ export const liandrin: Building = {
 };
 
 export const panarch: Building = {
-  id: 'panarchs-palace', name: 'The Panarch’s Palace', place: 'tanchico', ground: [860, 1000], sign: null,
+  id: 'panarchs-palace', name: 'The Panarch’s Palace', place: 'tanchico', ground: [860, 1090], sign: null,
   says: [
     { what: 'Piles of white marble on one of the highest hills. Slender towers are banded with lacy stone, and snowy domes capped with gold carry golden spires or weathervanes.', basis: 'book', src: book(['TSR', 11], ['TSR', 54]) },
     { what: 'Wide white stairs lead down from tall carved doors to a huge square. A much smaller square lies behind the palace, and the streets on both sides are wide and straight.', basis: 'book', src: book(['TSR', 11], ['TSR', 54]) },
@@ -87,14 +88,14 @@ export const panarch: Building = {
     { what: 'Courts lie among slim fluted columns, with fountains where bright fish swim under lily leaves and great white flowers.', basis: 'book', src: book(['TSR', 11], ['TSR', 54]) },
     LACE, { what: 'Doorways under a double point.', basis: 'book', src: book(['TSR', 11], ['TSR', 52], ['TSR', 54]) },
     { what: 'The Panarch’s own rooms are on the second floor, on the west side.', basis: 'book', src: book(['TSR', 54]) },
-    { what: 'Two hundred paces are drawn as some 500 feet.', basis: 'guess', why: 'A pace may be one step or two, and two would make a thousand feet. On a later visit (TSR 52) the hall seems nearly as wide as it is long.' },
+    { what: 'Two hundred paces are six hundred feet, and the hall is drawn so.', basis: 'inferred', src: book(['LoC', 'glossary'], ['TSR', 11]), why: 'The glossary gives three feet to a pace. On a later visit (TSR 52) the hall seems nearly as wide as it is long. We keep to the first.' },
     { what: 'The plan: the hall in the middle, a court on each side of it, and ranges round them. The number of domes and towers.', basis: 'guess', why: 'No plan is told. The great hall, the courts and both squares have to fit together somehow.' },
     OURS,
   ],
   build(b) {
-    const UP = 20, HALL = 250, LONG = 510, COURT = 116, WING = 66, X = HALL / 2 + COURT + WING / 2, W = HALL + 2 * (COURT + WING), FD = 92, BD = 70, p = b.from(0, UP, 0), zF = LONG / 2 + FD / 2, zB = -LONG / 2 - BD / 2;
+    const UP = 20, HALL = 285, LONG = 600, K = LONG / 510, COURT = 116, WING = 66, X = HALL / 2 + COURT + WING / 2, W = HALL + 2 * (COURT + WING), FD = 92, BD = 70, p = b.from(0, UP, 0), zF = LONG / 2 + FD / 2, zB = -LONG / 2 - BD / 2;
     b.put('terrace', PLASTER, 0, 0, 11, { size: [W + 50, UP, LONG + FD + BD + 50], seen: 0, shade: 0.95 });
-    paved(b, PLASTER, 850, 126, 0, 0.82, 0, 433); paved(b, PLASTER, 420, 106, 0, 0.82, 0, -402);
+    paved(b, PLASTER, 850, 126, 0, 0.82, 0, 478); paved(b, PLASTER, 420, 106, 0, 0.82, 0, -447);
     const rim = b.from(0, 0, 11).walls(W + 50, LONG + FD + BD + 50);
     for (const k of SIDES) { const wide = k === 'front' || k === 'back' ? W + 50 : LONG + FD + BD + 50; line(rim[k], 'balustrade', PLASTER, wide, UP, { z: -1, skip: (x) => (k === 'front' ? Math.abs(x) < 64 : k === 'back' && Math.abs(x) < 24) }); }
     // The stairs to the great square, and the lesser ones behind.
@@ -114,18 +115,18 @@ export const panarch: Building = {
 
     // The hall of curiosities, with light let in under its ceiling.
     const hall = p.from(0, 0, 0), h = mass(hall, HALL, LONG, 62, { crest: 4, sides: ['left', 'right'] });
-    for (const k of ['left', 'right'] as const) { line(h[k], 'starlight', PLASTER, LONG, 47, { high: 10.5, z: 0.1 }); for (let i = 0; i < 44; i++) h[k].put('walk', PLASTER, (i - 21.5) * 11.5, 0, 0, { size: [11.5, 17, undefined], seen: 0 }); for (let i = 0; i < 10; i++) h[k].put('balcony', PLASTER, (i - 4.5) * 50, 25, 0.1, { size: [15, 13.6, undefined] }).put('window', PLASTER, (i - 4.5) * 50 + 25, 27, 0.1, { size: [6, 11.6, undefined] }); }
-    for (const [x, z, d, t] of [[0, 130, 92, 'spike'], [0, -130, 92, 'spike'], [0, 0, 97, 'vane'], [-88, 66, 48, 'vane'], [88, 66, 48, 'vane'], [-88, -66, 48, 'spike'], [88, -66, 48, 'spike'], [-88, 190, 48, 'spike'], [88, 190, 48, 'spike'], [-88, -190, 48, 'vane'], [88, -190, 48, 'vane']] as const) domed(hall, x, 62, z, d, { top: t });
+    for (const k of ['left', 'right'] as const) { line(h[k], 'starlight', PLASTER, LONG, 47, { high: 10.5, z: 0.1 }); for (let i = 0; i < 44; i++) h[k].put('walk', PLASTER, (i - 21.5) * 11.5 * K, 0, 0, { size: [11.5 * K, 17, undefined], seen: 0 }); for (let i = 0; i < 10; i++) h[k].put('balcony', PLASTER, (i - 4.5) * 50 * K, 25, 0.1, { size: [15, 13.6, undefined] }).put('window', PLASTER, ((i - 4.5) * 50 + 25) * K, 27, 0.1, { size: [6, 11.6, undefined] }); }
+    for (const [x, z, d, t] of [[0, 130, 92, 'spike'], [0, -130, 92, 'spike'], [0, 0, 97, 'vane'], [-88, 66, 48, 'vane'], [88, 66, 48, 'vane'], [-88, -66, 48, 'spike'], [88, -66, 48, 'spike'], [-88, 190, 48, 'spike'], [88, 190, 48, 'spike'], [-88, -190, 48, 'vane'], [88, -190, 48, 'vane']] as const) domed(hall, x * 1.14, 62, z * K, d, { top: t });
 
     for (const e of [-1, 1]) {
       // A wing on each side, its court, and the towers.
       const wing = p.from(e * X, 0, 0), out: Side = e > 0 ? 'right' : 'left', inn: Side = e > 0 ? 'left' : 'right', w = range(wing, WING, LONG, 3, { sides: [out] });
-      for (const lv of [0, 1]) for (let i = 0; i < 44; i++) w[inn].put('walk', PLASTER, (i - 21.5) * 11.5, lv * FL, 0, { size: [11.5, FL, undefined], seen: 0 });
-      line(w[inn], 'facade', PLASTER, LONG, 2 * FL); for (let i = 0; i < 9; i++) w[inn].put('balcony', PLASTER, (i - 4) * 53, 2 * FL - 1.6, 1.2, { size: [13, 13.6, undefined] });
-      for (let i = 0; i < 10; i++) for (const lv of [1, 2]) w[out].put('balcony', PLASTER, (i - 4.5) * 48.6, lv * FL - 1.6, 1.2, { size: [13, 13.6, undefined] });
-      for (const z of [-190, -64, 64, 190]) domed(wing, 0, 3 * FL, z, z % 190 ? 58 : 46, { top: z % 190 ? 'spike' : 'vane' });
+      for (const lv of [0, 1]) for (let i = 0; i < 44; i++) w[inn].put('walk', PLASTER, (i - 21.5) * 11.5 * K, lv * FL, 0, { size: [11.5 * K, FL, undefined], seen: 0 });
+      line(w[inn], 'facade', PLASTER, LONG, 2 * FL); for (let i = 0; i < 9; i++) w[inn].put('balcony', PLASTER, (i - 4) * 53 * K, 2 * FL - 1.6, 1.2, { size: [13, 13.6, undefined] });
+      for (let i = 0; i < 10; i++) for (const lv of [1, 2]) w[out].put('balcony', PLASTER, (i - 4.5) * 48.6 * K, lv * FL - 1.6, 1.2, { size: [13, 13.6, undefined] });
+      for (const z of [-190, -64, 64, 190]) domed(wing, 0, 3 * FL, z * K, z % 190 ? 58 : 46, { top: z % 190 ? 'spike' : 'vane' });
       const cx = e * (HALL / 2 + COURT / 2); paved(p, PLASTER, COURT - 20, LONG - 6, 0, 0.9, cx, 0);
-      for (const z of [-170, 0, 170]) fountain(p, cx, z, z ? 40 : 52, WATER); for (const z of [-215, -125, -85, 85, 125, 215]) for (const q of [-26, 26]) tree(p, cx + q, z, b.between(22, 30), b.between(0.9, 1.1));
+      for (const z of [-170, 0, 170]) fountain(p, cx, z * K, z ? 40 : 52, WATER); for (const z of [-215, -125, -85, 85, 125, 215]) for (const q of [-26, 26]) tree(p, cx + q, z * K, b.between(22, 30), b.between(0.9, 1.1));
       for (const end of [p.from(cx, 0, LONG / 2, Math.PI), p.from(cx, 0, -LONG / 2)]) { end.put('door', 'wood', 0, 0, 1.2, { size: [7.4, 12, 1.1], shade: 1.3 }); for (const lv of [1, 2]) for (const x of [-36, -12, 12, 36]) end.put('window', PLASTER, x, lv * FL + 4.5, 0.1, { size: [6, 11.6, undefined] }); }
       towered(p, e * 74, zF + 66 - 20, 176, 19, { rings: 2 }); towered(p, e * (W / 2 - 6), zF + 50, 150, 17, { rings: 2, top: 'vane' }); towered(p, e * (W / 2 + 7), -30, 138, 15.5); towered(p, e * (HALL / 2 + 10), -LONG / 2 + 4, 190, 20, { rings: 2 }); towered(p, e * (HALL / 2 + 10), LONG / 2 - 4, 192, 21, { rings: 2, top: 'vane' }); towered(p, e * (W / 2 - 6), zB - 40, 150, 17, { rings: 2 });
     }

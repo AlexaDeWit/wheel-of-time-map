@@ -45,7 +45,7 @@ export const houses: House[] = [
   },
   {
     id: 'tanchico-grilled-house', name: 'House with grilled windows', weight: 3, quarter: ['city', 'inner'], ...CITY, w: [26, 40], deep: [28, 36], storeys: [2, 3],
-    says: [WHITE, FLAT, TWIN, { what: 'Nothing but the door near the ground, and fanciful iron over the windows further up.', basis: 'inferred', src: book(['TSR', 39], ['TSR', 38]), why: 'Told of the Three Plum Court, and much the same of a merchant’s house.' }, ROOF, OURS],
+    says: [WHITE, FLAT, TWIN, { what: 'Nothing but the door near the ground, and fanciful iron over the windows further up.', basis: 'inferred', src: book(['TSR', 39], ['TSR', 38]), why: 'Told of the Three Plum Court. A merchant’s court has no window but on the upper floor, and the small house that Egeanin lives in has iron on a window to its yard.' }, ROOF, OURS],
     build(b, p) {
       const s = shell(b, p, 3), one = p.h / p.storeys, n = Math.max(2, Math.floor(p.w / 10)), at = Math.floor(b.rng() * n), h = Math.min(8, one * 0.74);
       entry(s.front, spread(n, p.w)[at], one); behind(p, s); lamp(s.front, spread(n, p.w)[at] + 4.4, 5.6);
@@ -56,7 +56,7 @@ export const houses: House[] = [
   },
   {
     id: 'tanchico-shop', name: 'Shop, locked up', weight: 2, quarter: ['outer', 'city'], ...CITY, w: [24, 36], deep: [26, 34], storeys: [1, 2],
-    says: [WHITE, FLAT, { what: 'An iron grille over the shop front. Near the Great Circle they have been locked for good.', basis: 'book', src: book(['TSR', 46]) }, { what: 'A sign with a loom or a cup, and here and there a shop that is still open, under an awning.', basis: 'guess', why: 'The books describe no shop sign there.' }, TWIN, OURS],
+    says: [WHITE, FLAT, { what: 'Iron grilles over the doors of shops. Near the Great Circle they have been locked for good.', basis: 'book', src: book(['TSR', 46]) }, { what: 'A sign with a loom or a cup, and here and there a shop that is still open, under an awning.', basis: 'guess', why: 'The books describe no shop sign there.' }, TWIN, OURS],
     build(b, p) {
       const s = shell(b, p), one = p.h / p.storeys, e = b.rng() < 0.5 ? -1 : 1, x = -e * p.w * 0.17, wide = Math.min(12, p.w * 0.44), open = b.rng() < 0.3;
       s.front.put('opening', PLASTER, x, 0, 0.1, { size: [wide, Math.min(one - 0.5, 10.4), undefined] });
