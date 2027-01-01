@@ -3,7 +3,7 @@ import type { Basis, Ctx, Fill, Source } from '../../contracts';
 import { h } from './dom';
 import { basisOf, cite, evidence, HEADINGS, positionNote, readThrough, webLink } from './facts';
 import { capital, subtitle, type Feature } from './feature';
-import { goTo } from './goto';
+import { goTo, hasStreets } from './goto';
 import { newsOf } from './news';
 
 const block = (basis: Basis | 'unsorted', heading: string, ...body: (Node | string | null | false)[]) =>
@@ -37,7 +37,11 @@ export function drawCard(ctx: Ctx, f: Feature, close: () => void): HTMLElement[]
       h('div', {}, h('h2', { tabindex: '-1' }, f.data.name), h('p', { class: 'quiet' }, [subtitle(f, ctx.world), state].filter(Boolean).join(', '))),
       h('button', { class: 'icon', 'aria-label': 'Close', onclick: close }, '\u2715')),
     h('div', { class: 'body' },
-      h('button', { class: 'main', onclick: () => { void goTo(ctx, f); } }, 'Fly there'),
+      h('div', { class: 'actions' },
+        h('button', { class: 'main', onclick: () => { void goTo(ctx, f); } }, 'Fly there'),
+        // The card goes, so that it doesn't hide the street.
+        place && hasStreets(f) && h('button', { class: 'main', onclick: () => { close(); void ctx.flight.land(place.pos); } },
+          place.type === 'stedding' ? 'Stand among the trees' : 'Stand in the streets')),
       place && place.aliases.length > 0 && h('p', { class: 'quiet' }, `Also called ${place.aliases.join(', ')}.`),
       block(basis ?? 'unsorted', basis ? HEADINGS[basis] : 'What we know',
         look ? h('p', {}, look) : h('p', { class: 'quiet' }, 'No description found yet.'),

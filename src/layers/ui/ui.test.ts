@@ -3,6 +3,7 @@ import type { Line, Place, Region, World } from '../../contracts';
 import { basisOf, cite, positionNote, readThrough } from './facts';
 import { inRing, lapDelta, type Feature } from './feature';
 import { editsToPrefix, find, indexOf, plain } from './find';
+import { hasStreets } from './goto';
 import { compareWith, names, newsOf } from './news';
 
 const place = (name: string, more: Partial<Place> = {}): Place => ({
@@ -79,6 +80,12 @@ describe('what is new', () => {
     expect([compareWith(null, 4), compareWith(6, 4), compareWith(2, 4)]).toEqual([4, 4, 2]);
   });
   it('shortens long lists', () => expect(names(['A', 'B', 'C', 'D'].map((name) => ({ name, pos: [0, 0], reach: 1 })))).toBe('A, B and 2 more'));
+});
+
+describe('going there', () => {
+  it('offers the streets only where there are some', () => {
+    expect(['city', 'stedding', 'peak', 'waygate', 'inn'].map((type) => hasStreets(f(place('A', { type }))))).toEqual([true, true, false, false, false]);
+  });
 });
 
 describe('geometry', () => {
