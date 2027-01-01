@@ -480,9 +480,7 @@ function stedding(b: Builder, kit: Kit, R: number, lived: boolean) {
   }
 }
 
-/** From this radius up, in feet, a city's walls hold more land than its houses fill. */
-const WIDE = 14_000;
-/** Where such a city is open country within its walls. Caemlyn as told has about 5,500 people to a square mile, far
+/** Where a city marked `open` in world/cities.json is open country within its walls. Caemlyn as told has about 5,500 people to a square mile, far
  *  fewer than a crowded town. Constantinople kept fields and pasture between its two walls. So quarters are crowded
  *  here along the main streets and round the middle, with farmland between them. That is this map's own filling:
  *  see FILLS in tools/solve/design.py. */
@@ -601,7 +599,7 @@ export function* planSteps(place: Place, set: Setting): Generator<void, Town> {
 
   // What lies outside a wall, and the bare strip round an inner one, are as wide for a great city as for others.
   const skirt = Math.min(0.24, 1700 / R), bare = oval ? Math.min(1, 1900 / oval.rx) : 1;
-  const country = city && R > WIDE ? openLand(b, R, edge, chart, gates, oval || undefined) : undefined;
+  const country = city && (cities as Record<string, { open?: boolean }>)[place.id]?.open ? openLand(b, R, edge, chart, gates, oval || undefined) : undefined;
 
   if (country && oval) for (let i = 0; i < 1400; i++) { // trees in the parks
     if (i % 60 === 0) yield;

@@ -511,7 +511,9 @@ FILLS = {
          "The sources give a wall on the land side and one great circle on each peninsula. The coast here is not yet detailed enough to show them.", None),
     ],
 }
-# How large the great cities are, and for how many people: world/cities.json, which the map and the bake read too.
+# How large the great cities are, and for how many people: world/cities.json, which the towns on the map read too.
+SIZES = {}
 for _id, _c in json.loads((Path(__file__).parents[2] / "world/cities.json").read_text()).items():
     if _c["basis"] != "told":
-        FILLS.setdefault(_id, []).append((f"The size of the city, drawn for about {_c['people']:,} people.", _c.get("why", "The books don't say how large it is. This is a guess from the size of its country and of the cities whose people are on record."), None))
+        SIZES[_id] = {"what": f"The size of the city, drawn for about {_c['people']:,} people.", "basis": _c["basis"], "src": _c.get("src", []),
+                      "why": _c.get("why", "We know of no passage that says how large it is. This is a guess from the size of its country and of the cities whose people are on record.")}

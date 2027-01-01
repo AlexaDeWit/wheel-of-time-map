@@ -1,7 +1,7 @@
 // The great cities whose plans are on record, drawn afresh for this map. Only facts are taken from the
 // novels and from the city plans of The World of Robert Jordan's The Wheel of Time (1997): which side the
 // water is on, the general form, and how gates, main streets, palaces and quarters lie to each other. The
-// outlines, distances, side streets and houses are this map's own, and nothing here is traced. For sizes see radius in kits.ts.
+// outlines, distances, side streets and houses are this map's own, and nothing here is traced. For sizes see world/cities.json.
 // Shares of the city's radius, x east and z south.
 import { BRICK, PLASTER, type Look } from './kits';
 import type { P2 } from './plan';

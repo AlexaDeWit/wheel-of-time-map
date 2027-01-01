@@ -229,7 +229,7 @@ const SMALL = 90;
 /** And one smaller than this shows no fields. From here to SMALL they come in a few at a time. */
 const FIELDS = 22;
 /** Smaller than this a town is a loose speck, and its name says enough. */
-const SPECK = 6;
+const SPECK = 3.5;
 /** How far off things begin to show, as a share of what BEGINS asks for, and how thinly far houses stand. Both
  *  move slowly, so that a busy view loses detail without a jump. */
 let finer = 1, wanted = 1, thinned = 1, give = 1, /** How boldly `thinned` changes, and which way it last went. */ gain = 1, lately = 1;
@@ -295,7 +295,7 @@ function look(d: District) {
   // Fields go by the whole town while it is small, and slowly each district by itself as it comes near.
   const begun = ramp(t.px, FIELDS, SMALL) ** 2, wide = ((2 * d.half) / t.R) * t.px, apart = ramp(t.px, SMALL, SMALL * 2), tilled = (quality.tier === 'low' ? 0.04 : 0.08) * thin;
   const fields = t.px > FIELDS && d.fields ? (1 - apart) * begun * Math.min(1, (wide * wide * tilled * t.quilts) / t.fields) + apart * Math.min(1, (px * px * tilled) / d.fields) : 0;
-  const walls = ramp(t.px * thin, 9, 13), ground = c && t.laid!.urban ? 0 : ramp(t.px * thin, 9, 13) * (1 - FLOOR) + FLOOR * ramp(t.px * Math.sqrt(thin), SPECK, SPECK + 2);
+  const walls = ramp(t.px * thin, 9, 13), ground = c && t.laid!.urban ? 0 : ramp(t.px * thin, 9, 13) * (1 - FLOOR) + FLOOR * ramp(t.px * Math.sqrt(thin), SPECK, SPECK + 1);
   // To count them, by how much of its depth lies within each distance, or the count would jump as one is crossed.
   const within = (feet: number) => Math.min(1, Math.max(0, (feet - d.feet) / (last - d.feet)));
   if (front) drawn += (c ? 0 : within(first)) * d.houses + Math.max(0, within(second) - within(first * (RISEN - 0.1))) * d.amount[0] + (1 - within(second * (RISEN - 0.1))) * d.amount[1] + (walls ? d.others : 0) + ground * d.ground + fields * d.fields;

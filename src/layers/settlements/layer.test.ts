@@ -159,12 +159,12 @@ describe('the settlements layer', { timeout: 60_000 }, () => {
       settlements.dispose!(); vi.restoreAllMocks();
     }
   });
-  it('covers the same ground from the street to 80 miles up, and keeps off its river', async () => {
+  it('covers the same ground from the street to 120 miles up, and keeps off its river', async () => {
     const miles = [0.01, 0.3, 1, 3, 5, 8, 12, 20, 30, 50, 80, 120];
-    for (const [id, culture, type, x, whole] of [['cairhien-city', 'cairhienin', 'city', -1.25, 30], ['caemlyn', 'andoran', 'city', -3.2, 50], ['baerlon', 'andoran', 'town', -0.9, 12], ['tear-city', 'tairen', 'city', -3, 30]] as const) {
+    for (const [id, culture, type, x, whole, last] of [['cairhien-city', 'cairhienin', 'city', -1.25, 30, 120], ['caemlyn', 'andoran', 'city', -3.2, 50, 120], ['baerlon', 'andoran', 'town', -0.9, 12, 50], ['tear-city', 'tairen', 'city', -3, 30, 120]] as const) {
       const river = { id: 'r', name: 'r', type: 'river', importance: 1, points: [[x, 20, 0, 0.3], [x, -20, 0, 0.3]] } as unknown as Line;
       const a = await start([place(id, [0, 0], culture, type)], 'low', [river]), edges: number[][] = [];
-      for (const up of miles) {
+      for (const up of miles.filter((m) => m <= last)) { // a small town is too small to draw from higher up
         a.look([0, 0], up * MILE, 0, -Math.PI / 2 + 0.001); await a.run(up === miles[0] ? 700 : 150);
         const edge = [Infinity, -Infinity, Infinity, -Infinity];
         let bank = Infinity;
@@ -173,11 +173,11 @@ describe('the settlements layer', { timeout: 60_000 }, () => {
           if (use === Use.House || use > 4) bank = Math.min(bank, e - w); // docks may stand in the water
           edge[0] = Math.min(edge[0], e - w); edge[1] = Math.max(edge[1], e + w); edge[2] = Math.min(edge[2], n - h); edge[3] = Math.max(edge[3], n + h);
         }
-        if (up >= whole && bank < Infinity) edges.push(edge); // all of it is in the picture, and large enough to draw
+        if (up >= whole) edges.push(edge); // all of it is in the picture
         expect(bank, `${id} at ${up}`).toBeGreaterThan(x + 0.15);
       }
       const wide = edges[0][1] - edges[0][0];
-      // Never more ground than from 50 miles up, and only the outermost scraps may be too small to draw.
+      // Never more ground than from where all of it is first in the picture, and only the outermost scraps may be too small to draw.
       edges.forEach((e, n) => e.forEach((v, i) => {
         const out = ((v - edges[0][i]) / wide) * (i % 2 ? 1 : -1);
         expect(out, `${id}, edge ${i} at height ${n}`).toBeLessThan(0.005);
