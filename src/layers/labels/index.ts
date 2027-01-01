@@ -4,7 +4,8 @@ import { Vector3 } from 'three';
 import { FEET_PER_MILE, type Ctx, type Layer, type XY } from '../../contracts';
 import { isWater, lapDelta, reachOf, sureOfPosition, type Feature } from '../ui/feature';
 import { openFeature } from '../ui/open';
-import { choose, rankOf, reachMiles, readable, spotsAlong, type Candidate } from './choose';
+import { standingFt } from '../../core/ground';
+import { choose, footReach, rankOf, reachMiles, readable, spotsAlong, type Candidate } from './choose';
 import './labels.css';
 
 interface Item {
@@ -123,12 +124,14 @@ function measure(it: Item) {
 }
 
 function solve(altitude: number) {
+  const ground = ((standingFt(ctx.terrain, ctx.flight.pos) || 0) / FEET_PER_MILE) * ctx.space.exaggeration, nearby = footReach(altitude - ground);
   const found: Candidate<Item>[] = [], [cx, cy] = ctx.flight.pos, lap = ctx.world.meta.xMax - ctx.world.meta.xMin;
   for (const it of items) {
     const mine = it.of.data.id === picked;
     let rank: number;
     // The flat distance is cheap and rules most items out before anything asks for the ground height.
-    const most = it.of.kind === 'region' ? 500 + altitude * 9 : reachMiles(it.importance, altitude) * (it.of.kind === 'line' ? 0.6 : 1);
+    if (nearby < Infinity && it.of.kind === 'region') continue;
+    const most = Math.min(nearby, it.of.kind === 'region' ? 500 + altitude * 9 : reachMiles(it.importance, altitude) * (it.of.kind === 'line' ? 0.6 : 1));
     if (!mine && Math.hypot(lapDelta(cx, it.pos[0], lap), it.pos[1] - cy) > most) continue;
     if (!project(it)) continue;
     if (it.x < 0 || it.x > width || it.y < 0 || it.y > height) continue;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { choose, rankOf, reachMiles, readable, spotsAlong } from './choose';
+import { choose, footReach, rankOf, reachMiles, readable, spotsAlong } from './choose';
 
 const c = (item: string, x: number, y: number, rank: number, group?: string) => ({ item, x, y, w: 80, h: 16, rank, group });
 const picked = (...a: Parameters<typeof choose<string>>) => choose(...a).map((k) => k.item);
@@ -12,6 +12,7 @@ describe('names on the map', () => {
     expect(reachMiles(5, 1800)).toBeLessThan(100);
     expect(reachMiles(1, 1800)).toBeGreaterThan(5000);
   });
+  it('names only what is close from a street', () => expect([footReach(0.001), footReach(1)]).toEqual([3, Infinity]));
   it('lets a village underneath beat a distant town', () => expect(rankOf(4, 3, 2)).toBeLessThan(rankOf(3, 100, 2)));
   it('never turns text upside down', () => expect([readable(170), readable(-100), readable(45), readable(270)]).toEqual([-10, 80, 45, 90]));
   it('spreads river names clear of the ends', () => {

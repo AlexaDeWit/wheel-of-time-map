@@ -1,15 +1,21 @@
 // Flying to something, at a height that suits its size.
 import { FEET_PER_MILE, type Ctx, type XY } from '../../contracts';
+import { standingFt } from '../../core/ground';
 import { lapDelta, reachOf, type Feature } from './feature';
 import type { Target } from './news';
 
 const HEIGHT: Record<string, number> = { city: 3.5, town: 2, village: 1, inn: 0.7, fortress: 2, ruin: 2, peak: 12, island: 12, pass: 6 };
 
 function go(ctx: Ctx, pos: XY, height: number) {
-  const ft = ctx.terrain.elevFt(pos), ground = ((ft > 0 ? ft : 0) / FEET_PER_MILE) * 2; // exaggeration is 2 this low, and hardly matters higher
+  // As drawn, models that lay their own ground included. `|| 0` keeps a missing height from losing the camera.
+  const ground = ((standingFt(ctx.terrain, pos) || 0) / FEET_PER_MILE) * 2; // exaggeration is 2 this low, and hardly matters higher
   ctx.flight.enabled = true;
   return ctx.flight.flyTo(pos, { altitudeMiles: ground + height, look: true });
 }
+
+/** Places with streets, or at least lanes, to stand in. */
+const STREETS = new Set(['city', 'town', 'village', 'fortress', 'stedding']);
+export const hasStreets = (f: Feature) => f.kind === 'place' && STREETS.has(f.data.type);
 
 export function goTo(ctx: Ctx, f: Feature) {
   const { meta } = ctx.world, lap = meta.xMax - meta.xMin;
