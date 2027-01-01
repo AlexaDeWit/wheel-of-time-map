@@ -50,8 +50,8 @@
   ]},
   {"id": "amol-egwene", "name": "Egwene fights in Kandor", "book": "AMoL", "order": 2, "who": ["Egwene", "Gawyn", "Gareth Bryne", "Siuan", "Silviana", "Leilwin, once Egeanin", "Domon"], "stops": [
    {"at": "field-of-merrilor", "who": ["Egwene", "Gawyn", "Gareth Bryne", "Siuan", "Silviana"], "what": "She argues with Rand over the seals, and is given them to keep.", "basis": "book", "src": [{"book": "AMoL", "ch": "prologue"}, {"book": "AMoL", "ch": 5}, {"book": "AMoL", "ch": 6}, {"book": "AMoL", "ch": 7}]},
-   {"near": ["ravinda", "border-arafel"], "by": "gateway", "what": "The Aes Sedai hold the hills in the southeast of Kandor.", "basis": "inferred", "why": "The book gives the hills, and no town.", "src": [{"book": "AMoL", "ch": 9}, {"book": "AMoL", "ch": 11}, {"book": "AMoL", "ch": 13}, {"book": "AMoL", "ch": 18}]},
-   {"near": ["ravinda", "border-arafel"], "after": "after more than a week of fighting", "what": "They come back from an attack on the lost hills. Demandred steps through a huge gateway into their camp, with the armies of Shara.", "basis": "inferred", "why": "The camp is not far from the hills, and the book gives no town.", "src": [{"book": "AMoL", "ch": 20}]},
+   {"near": ["kandor-ford"], "by": "gateway", "what": "The Aes Sedai hold the hills in the southeast of Kandor.", "basis": "inferred", "why": "The book gives the hills, and no town.", "src": [{"book": "AMoL", "ch": 9}, {"book": "AMoL", "ch": 11}, {"book": "AMoL", "ch": 13}, {"book": "AMoL", "ch": 18}]},
+   {"near": ["kandor-ford"], "after": "after more than a week of fighting", "what": "They come back from an attack on the lost hills. Demandred steps through a huge gateway into their camp, with the armies of Shara.", "basis": "inferred", "why": "The camp is not far from the hills, and the book gives no town.", "src": [{"book": "AMoL", "ch": 20}]},
    {"at": "white-tower", "who": ["Egwene", "Gawyn", "Leilwin, once Egeanin", "Domon"], "by": "gateway", "after": "that night", "what": "She hides in the ruined camp with Gawyn until Leilwin finds them, and gets away by Skimming.", "basis": "book", "src": [{"book": "AMoL", "ch": 22}, {"book": "AMoL", "ch": 23}]},
    {"at": "kandor-ford", "by": "gateway", "after": "some days later", "what": "She finds the army at a ford on the river between Kandor and Arafel. She and Tuon meet, and can’t stand each other.", "basis": "book", "src": [{"book": "AMoL", "ch": 25}, {"book": "AMoL", "ch": 26}]},
    {"at": "kandor-ford", "what": "The battle at the river goes badly, because Bryne has been turned by Graendal in his dreams.", "basis": "book", "src": [{"book": "AMoL", "ch": 25}, {"book": "AMoL", "ch": 27}, {"book": "AMoL", "ch": 29}, {"book": "AMoL", "ch": 31}]},
@@ -131,7 +131,7 @@
   {"id": "amol-leilwin", "name": "Leilwin offers herself to Egwene", "book": "AMoL", "order": 1, "who": ["Leilwin, once Egeanin", "Domon"], "stops": [
    {"at": "tar-valon", "what": "They find that Egwene has gone to Merrilor, and bribe their way in among the Tower’s servants.", "basis": "book", "src": [{"book": "AMoL", "ch": "prologue"}]},
    {"at": "field-of-merrilor", "by": "gateway", "days": [0, 0], "after": "at once", "what": "They walk through the dark camps looking for Egwene. Egwene has them put under guard.", "basis": "book", "src": [{"book": "AMoL", "ch": "prologue"}, {"book": "AMoL", "ch": 1}]},
-   {"near": ["ravinda", "border-arafel"], "by": "gateway", "what": "Leilwin swears to serve Egwene, who doesn’t trust her yet.", "basis": "inferred", "why": "It is the Aes Sedai camp in the hills of Kandor, and the book gives no town.", "src": [{"book": "AMoL", "ch": 9}]}
+   {"near": ["kandor-ford"], "by": "gateway", "what": "Leilwin swears to serve Egwene, who doesn’t trust her yet.", "basis": "inferred", "why": "It is the Aes Sedai camp in the hills of Kandor, and the book gives no town.", "src": [{"book": "AMoL", "ch": 9}]}
   ]}
  ],
  "doubts": []
