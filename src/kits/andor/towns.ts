@@ -140,7 +140,7 @@ const farm: Building = {
     fence(-112, 84, -40, 84); fence(-26, 84, 112, 84); fence(-112, 84, -112, -100); fence(112, 84, 112, -100); fence(-112, -36, 30, -36); fence(-112, -100, 112, -100);
     b.put('box', LANE, 0, 0, 96, { size: [228, 0.1, 16], seen: 0 }).put('box', YARD, -33, 0, 74, { size: [9, 0.14, 30], seen: 0 });
     for (const [x, z, k] of [[-84, -66, 1], [-56, -78, 0.9], [-24, -62, 1.05]]) b.put('haystack', THATCH, x, 0, z, { size: [16 * k, 14 * k, 16 * k], turn: x, seen: 0, shade: 1.15 });
-    for (let i = 0; i < 6; i++) { const t = b.between(13, 17), x = -100 + (i % 2) * 17, z = -20 + Math.floor(i / 2) * 18; b.put('trunk', 'trunk', x, 0, z, { size: [1.1, t * 0.5, 1.1], seen: 4 }).put('leafy-crown', 'leaf', x, t * 0.3, z, { size: [t, t * 0.8, t], turn: b.rng() * 6, seen: 0 }); }
+    for (let i = 0; i < 6; i++) { const t = b.between(13, 17), x = -100 + (i % 2) * 17, z = -20 + Math.floor(i / 2) * 18; b.tree(x, z, t, { kind: 'fruit' }); }
     for (let i = 0; i < 8; i++) b.put('mound', 'leaf', -66 + i * 12, 0, -20, { size: [9, 1.6, 7], seen: 3, shade: b.between(0.9, 1.3) });
   },
 };
@@ -164,7 +164,7 @@ const bridge: Building = {
       s.put('terrace-abutment', 'stone', 0, -1.6, -half, { seen: 0, shade: 0.9 }).put('box', 'stone', 0, LOW, -58, { size: [18, 0.3, 10], seen: 0, shade: 0.8 }).put('box', LANE, 0, LOW, -76, { size: [17, 0.14, 36], seen: 0 });
       for (const x of [-1, 1]) for (let i = 0; i < 3; i++) s.put('fence', 'wood', x * 10.5, LOW, -62 - i * 8.9, { turn: Math.PI / 2 });
       s.put('trestle', 'wood', 0, -1.9, -13, { turn: Math.PI / 2, seen: 0, size: [undefined, 7.3, undefined] });
-      for (const [x, z, k] of [[-46, -80, 26], [40, -84, 30]]) s.put('trunk', 'trunk', x, LOW, z, { size: [2.2, k * 0.5, 2.2], seen: 3 }).put('leafy-crown', 'leaf', x, LOW + k * 0.28, z, { size: [k * 0.8, k * 0.74, k * 0.8], turn: x, seen: 0 });
+      for (const [x, z, k] of [[-46, -80, 26], [40, -84, 30]]) s.tree(x, z, k, { y: LOW });
     }
     b.from(0, 0, 0, Math.PI / 2).bays('bridge-planks', 'wood', 2 * half + 1, 5.1, { seen: 0 });
   },

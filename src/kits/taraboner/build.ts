@@ -84,7 +84,7 @@ export function gateway(b: Raise, x: number, z: number, turn = 0): Raise {
   for (const s of [-1, 1]) g.put('box', 'wood', s * 5.1, 0.2, -4, { size: [0.4, 9.2, 5], shade: 0.9 });
   return g;
 }
-export const tree = (b: Raise, x: number, z: number, high: number, shade = 1, y = 0) => b.put('trunk', 'trunk', x, y, z, { size: [high * 0.06, high * 0.5, high * 0.06], seen: 0 }).put('crown', 'leaf', x, y + high * 0.32, z, { size: [high * 0.72, high * 0.7, high * 0.72], seen: 0, shade });
+export const tree = (b: Raise, x: number, z: number, high: number, shade = 1, y = 0) => b.tree(x, z, high, { y, shade });
 export function fountain(b: Raise, x: number, z: number, wide: number, water: Mat, { y = 0, lilies = true } = {}) {
   const k = wide / 30, pads = Math.min(25, Math.max(8, 20 * k));
   b.put('basin', PLASTER, x, y, z, { size: [wide, undefined, wide], seen: 0 }).put('water', water, x, y + 1.9, z, { size: [25.8 * k, undefined, 25.8 * k], seen: 3 });
