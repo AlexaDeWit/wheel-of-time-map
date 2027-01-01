@@ -98,6 +98,10 @@ For tile, slate or shingle, don't model a roof by hand. `pitched(cover, [bay, he
 
 **A frieze under the eaves**, as in Ghealdan, needs room above the top windows. Give the row of windows a limit to stay below: `frieze()` and `rows()` in `ghealdanin/build.ts`.
 
+**A round building** is a ring of flat sides, as the Hall of the Counsels is (`far-madding/counsels.ts`): thirty-two of them, with `side(radius)` in `civic-parts.ts` for how wide each is. Every part is as wide as one side, so a column, a carving and a step are each drawn once.
+
+**Low eaves over the street**, as in Far Madding, are a strip of their own hung below the town's roof line: `hall()` in `far-madding/build.ts`, asked for `eaves`. Stand doors clear of the footing (0.6) and window panes clear of the wall's stones (0.3), or the stones show through them.
+
 **A building that is a sculpture**, like Tar Valon's Blue Cat, is a few large one-off shapes (`tar-valon/cat-parts.ts`) built from rings along a curve. The same curve then places the doors and windows on its skin, so they always lie on the surface. Break up a great smooth body with brows, lines and a second tone.
 
 **Roofs that are gardens, and cliffs** (`aiel/`). `garden()` in `build.ts` lays beds and crops over any flat roof or terrace. Rock that a building leans on is a part whose name starts with `terrace-`, so a ruin keeps it: `terrace-cliff` in bays, `terrace-butte` whole, `terrace-rock` for what is solid behind them. Give rock flat faces and steps, not waves: the Woven light falls in bands, and turns every slight curve into a stripe.
@@ -140,6 +144,8 @@ Cairhien (`src/kits/cairhien/`) proves towers and palaces that go up in steps. `
 ## Ruins
 
 `ruin(kit, parts, 'empty' | 'fallen' | 'buried')` works on any building. What rots goes, walls of the kit's `lasts` materials break, chimneys stand, and creepers, roots and trees come in. Masonry over 24 feet falls in long slopes and breaches, round towers lose their tops, and arches mostly stand. A free wall, such as one round a yard, breaks along its length. Nothing extra is needed in a recipe, but name things alike so that it knows them: `chimney`, `footing`, `steps` (with or without an ending, like `steps-broad`), `tier`, `stone-wall`, `drum`, `archway` (or a name ending in `-arch`), `buttress`, `waygate`, `terrace`, `flight`, `span`, `quay`, `pedestal`, `basin`, and roofs in pairs (`x` and `x-end`).
+
+Animals leave, and so do fires: call an animal `beast-` something, and the glow of a fire `embers`.
 
 Dressed stone and plaster leave pieces that people know. Give a kit a second form named `x-broken`, and a ruin puts it where `x` was, as long as `x` is of a material that lasts: a dome lies on the ground as a broken shell, a colonnade stands as stumps, and a window stays only where its wall still stands. Model it at the scale of the whole one.
 
