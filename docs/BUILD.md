@@ -28,7 +28,7 @@ TypeScript, Vite, three.js pinned at **0.187.0**, `WebGPURenderer`, with shaders
 ## Repository
 
 ```
-docs/            BUILD.md, FORMAT.md, PEOPLES.md
+docs/            BUILD.md, FORMAT.md, PEOPLES.md, STRUCTURES.md
 research/        copies of the research JSON, append and correct only
   peoples/       one record per people: how they live, govern, dress, work and worship
 world/
@@ -148,6 +148,8 @@ Place cards show fills under their own heading, such as "Imagined from history",
 ## Peoples
 
 The map should show distinct cultures, not only their buildings. `PEOPLES.md` says how: one sourced record per people in `research/peoples/`, what each level adds, and how to treat them fairly. Every target has a people, so steps 2, 3 and 4 of a cycle use its record.
+
+`STRUCTURES.md` covers where the story happens: scenes, named buildings, ruins, stedding, how lived in each stretch of country is, and the order in which to build it all.
 
 ## Working without Alexandra
 
