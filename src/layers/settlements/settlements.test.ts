@@ -16,6 +16,7 @@ const place = (o: Partial<Place>): Place => ({
   status: 'inhabited', culture: 'andoran', look: '', terrain: '', confidence: 'medium', stated: true, src: [], fills: [], ...o,
 });
 const open: Setting = { roads: [0, 2.5], blocked: () => false };
+const closeUpAll = (town: ReturnType<typeof planTown>, cell: Parameters<typeof closeUp>[3]): Part[] => { const steps = closeUp(town, town.homes, floorOf(town.parts), cell); for (;;) { const s = steps.next(); if (s.done) return s.value; } };
 const houses = (p: Place, s = open) => planTown(p, s).parts.filter((q) => q.use === Use.House && q.shape === 'body');
 
 describe('town plans', () => {
@@ -173,6 +174,20 @@ describe('streets', () => {
       expect(mine.size).toBeGreaterThan(8);
       expect([...b.keys()].sort()).toEqual([...a.keys()].sort());
       for (const [k, w] of a) expect(b.get(k)).toBeCloseTo(w, 3);
+    }
+  });
+  it('build the houses of a kit out of just what is seen from afar', () => {
+    const town = planTown(place({ id: 'watch-hill', type: 'village', culture: 'two-rivers', importance: 2 }), open), parts = [...closeUpAll(town, { x0: -1e4, z0: -1e4, x1: 1e4, z1: 1e4 })];
+    const far = new Map(town.parts.filter((p) => p.home).map((p) => [`${p.seed} ${p.up ? 'roof' : 'walls'}`, p])), dressed = town.homes.filter((h) => h.dress);
+    expect(dressed.length).toBeGreaterThan(20);
+    for (const h of dressed) {
+      const mine = parts.filter((p) => p.seed === h.seed && p.root), walls = far.get(`${h.seed} walls`)!, roof = far.get(`${h.seed} roof`);
+      expect(mine.length, h.house).toBeGreaterThan(10);
+      const outline = mine.filter((p) => p.seen === 0);
+      // Something has the walls' height and dye at first, and something the roof's. Everything stands on the far house's ground.
+      expect(outline.some((p) => p.far!.up === 0 && p.far!.h === walls.h && p.far!.mat === walls.mat && p.far!.shade === walls.shade)).toBe(true);
+      if (roof) expect(outline.some((p) => Math.abs(p.far!.up - roof.up) < 0.5 && p.far!.mat === roof.mat && p.far!.shade === roof.shade)).toBe(true);
+      for (const p of mine) { expect([p.from!.x, p.from!.z]).toEqual([expect.closeTo(walls.x, 3), expect.closeTo(walls.z, 3)]); expect(Math.hypot(p.x - h.x, p.z - h.z)).toBeLessThan(Math.hypot(h.w, h.d) / 2 + 12); }
     }
   });
   it('lay the same floor as is seen from afar, in the same dyes', () => {

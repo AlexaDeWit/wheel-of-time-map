@@ -2,7 +2,7 @@
 
 A kit is how one culture builds: shared parts, and recipes that put them together. Thousands of houses then cost little to draw, because the graphics card holds each part once. A named inn is a recipe plus the few pieces only it has, such as its sign. True one-offs, like the White Tower, stay in `src/landmarks/`.
 
-Nothing from a kit is on the map yet: see "Systems before detail" in [BUILD.md](BUILD.md). It waits in the gallery, `gallery.html`, which draws through the towns' own pool (`src/layers/settlements/pool.ts`). So a thing looks there, and comes and goes with distance, as it will on the map.
+Kits join the map one people at a time: `KIT` in `src/layers/settlements/dress.ts` says who has. See "On the map" below. Every kit is in the gallery, `gallery.html`, which draws through the towns' own pool (`src/layers/settlements/pool.ts`). So a thing looks there, and comes and goes with distance, as it does on the map.
 
 The worked example is `src/kits/two-rivers/`. Read it beside this page. `src/kits/andor/` shows what a larger country needs: houses by quarter, a dozen buildings that share one helper (`inns.ts`), and a gate.
 
@@ -194,13 +194,19 @@ npx vite build && node tools/gallery/look.mjs out/look <kit>/<building> --yaw=30
 
 `look.mjs` takes pictures. `--yaw`, `--pitch` and `--back` take lists for several views, `--at` is the point to look at, `--ruin` takes a state, `--tier=low --size=390x844` is a phone. Look from the door, from the street and from the air, and look at every picture. Then have someone who didn't build it read the facts against the book.
 
-## Joining the towns, later
+## On the map
 
-The towns lay out stretches of houses under one roof (`Home` in `settlements/plan.ts`). Each house in one becomes a `Plot` with its `place` in the row. Its `as` parts get the `far` of the stretch, as `close.ts` does now, and its parts take the home's seed. Before that, the pool must give back kinds that nothing uses any more, because a flight over many cultures meets more than it has room for.
+**Houses.** Add the people to `KIT` in `settlements/dress.ts`. Their towns then choose a recipe for each stretch of houses when they are laid out (`choose()`), so from afar a stretch already has the recipe's size, shape, materials and brightness. Near by, `close.ts` raises the recipe on each plot of the stretch. Its `as` parts start out as the far stretch (`far`) and ease into their own shape, and the rest grows in by its own size. Nothing else is needed, but look at the result: a village, a city street and the town from the air.
+
+**A named building.** `b.build(standing('winespring-inn'), x, z, turn)` stands it in a plan drawn by hand, as in `emonds-field.ts`. Parts with `seen: 0` are its outline and are seen from any distance in their plain form, so keep them few. `standing()` leaves out the flat yards, which would part from a slope: the plan lays its own.
+
+**The ground.** All parts of a building stand on the ground under its middle. A shed, a well or a wall some way off would hang in the air or sink on a slope, so raise it in `b.apart(x, z, turn)`, which takes the ground at that point.
+
+**Where it runs.** Recipes are raised and parts modelled in the towns' worker, so `src/kits/` stays free of three.js, and the page gets each shape once. Anything the map imports from `settlements/plan.ts` or `dress.ts` would load every kit a second time: use `basics.ts` and `size.ts`. The pool makes room for new shapes by reusing those no town needs any more.
 
 **Gray and purple** (`murandian/stuffs.ts`). In the Woven style `stone` is warm, `metal` is gold, and the Blight's dye is brown. For a gray that reads as gray, dye stone with `Biome.Ice` and give it a shade of 0.4 to 0.6. For purple tile, take `Biome.BlastedLands` at a shade of 2.
 
-A town and its kit must use the same materials, or a house changes colour as one comes near. Andor's do not yet: the towns' `BRICK` is dyed orange (`wall|Desert`), and the books' brick there is red, which the kit dyes `wall|Rock`. The towns' `SLATE` is red too, in the Woven style. Change the towns' entry when the two are joined.
+The houses of a town take their materials from the recipe. Its walls, towers and halls still take the towns' own, in `settlements/kits.ts`. The two should match: the towns' `BRICK` is dyed orange (`wall|Desert`), and the books' brick in Andor is red, which the kit dyes `wall|Rock`. The towns' `SLATE` is red too, in the Woven style.
 
 Arad Doman's shape changes too: the towns draw `stack`, with each floor a little askew, and the books say perfectly square with a ridge at each floor. So the kit's city houses are `flat`, and their woods and washes are dyes (`domani/mats.ts`) where the towns use the bare roles.
 

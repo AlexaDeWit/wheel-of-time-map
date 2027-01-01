@@ -10,14 +10,14 @@ import { FEET_PER_MILE, type Ctx, type Landmark, type Layer, type Place, type XY
 import { warmth } from '../../core/shader';
 import { isFilled, type Pad } from '../../core/pad';
 import { padsOf } from '../../core/pads';
-import { COUNTRY, type Neighbour } from './country';
+import { COUNTRY, FLOOR, SEEN, Use } from './basics';
+import type { Neighbour } from './country';
 import { dropFootprint, setFootprint, setWays } from './footprint';
 import { bareFt, livedIn, suburbs, type Lived } from './lived';
 import { charts } from './charts';
-import { SEEN } from './close';
 import { Desk, type Job } from './desk';
 import type { CloseNumbers, DistrictNumbers, TownNumbers } from './draft';
-import { FLOOR, isDrawn, isTown, radiusFt, Use } from './plan';
+import { isDrawn, isTown, radiusFt } from './size';
 import { Walkable } from './spot';
 import { colour, EASE, Pool, type Claim, RISEN, stocked, uBlocks, uSeen, WET, type Show, type Stock } from './pool';
 import { AT, BLOCK, PART, ROW } from './stock';
@@ -514,9 +514,10 @@ const settlements: Layer = {
     // Tar Valon stands on its landmark's island, which is level.
     const island = towns.find((t) => t.place.id === 'tar-valon');
     if (island && models['../../landmarks/white-tower/index.ts']) island.level = true;
+    desk = new Desk();
+    await desk.ready; // null where a worker does the work
     pool = new Pool(c, c.style);
     for (const key of USUAL) pool.kind(key);
-    desk = new Desk();
     readLines(c);
     stop = c.terrain.onRefine((x0, y0, x1, y1) => {
       grounds++;

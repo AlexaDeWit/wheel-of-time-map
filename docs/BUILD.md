@@ -12,14 +12,13 @@ The readable plan is the Claude Doc "Wheel of Time 3D map: build plan". This fil
 
 ## Systems before detail
 
-Alexandra asked on 31 December 2026 to get the systems right before adding fidelity. This comes ahead of every target in "The ongoing cycle":
+Alexandra asked on 31 December 2026 to get the systems right before adding fidelity, and on 1 January 2027 to stop holding detail back for the phone. So detail goes on the map now, as long as a desktop stays smooth. A phone gets simpler forms where that is cheap. Tell Alexandra before a change would stop the map running on phones at all. These still come first when one of them breaks:
 
 - flying down to street level is easy, and nothing floats above the ground or sinks into it
 - houses and trees are the right size beside each other and beside the landmarks
 - ground, fields and woods keep their pattern as the camera comes closer, with no bands or popping
-- all of it holds on a recent phone, such as the Pixel 9, and not only in the scripted flight
 
-Until they hold, a cycle fixes one of these, or does research that changes nothing on the map. No new city plans, hand-drawn places or area detail. A system counts as done when it has been checked on the live map, and, where Alexandra reported it, tried on a phone. The release thread then removes its line here, and removes this section when the list is empty. Done so far: the WebGPU engine (1 January 2027, tried on a Pixel 9).
+Check them on the live map, and not only in the scripted flight.
 
 ## Stack
 

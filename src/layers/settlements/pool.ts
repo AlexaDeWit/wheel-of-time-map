@@ -6,8 +6,7 @@ import { Loop, abs, attribute, clamp, float, floor, fract, int, length, mix, mod
 import type { Biome, Ctx, Placing, Role, StylePack } from '../../contracts';
 import { Picked, type Thing } from '../../core/picked';
 import { eyed, sceneUniforms, seedOf, turned, warm, type F, type V3 } from '../../core/shader';
-import { SEEN as OWN } from './close';
-import { Use, USES } from './plan';
+import { SEEN as OWN, Use, USES } from './basics';
 import { AT, BLOCK, DYED, LAYERED, PAINT, PART, ROW, upTo, type Numbers } from './stock';
 import { brought, shape, type Shape } from './shapes';
 

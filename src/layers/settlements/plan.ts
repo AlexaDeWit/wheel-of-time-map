@@ -9,10 +9,12 @@ import type { Place } from '../../contracts';
 import cities from '../../../world/cities.json';
 import { charts, laid, rim, type Chart } from './charts';
 import { emondsField } from './emonds-field';
-import { absent, CROPS, cultureOf, GRASS, GROUND, kits, own, PAVING, WATER, type Kit, type Look, type Mark, type Mat } from './kits';
+import { CROPS, cultureOf, GRASS, GROUND, kits, own, PAVING, WATER, type Kit, type Look, type Mark, type Mat } from './kits';
 export type { Mat };
-import { EAVES, Use, USES } from './basics';
-export { EAVES, Use, USES };
+import { EAVES, FLOOR, SEEN, THICK, Use, USES, walk, YARD, type P2 } from './basics';
+export { EAVES, FLOOR, THICK, Use, USES, walk, YARD, type P2 };
+import { isDrawn, isTown, radiusFt } from './size';
+export { isDrawn, isTown, radiusFt };
 import { alThorFarm } from './al-thor-farm';
 import { bareFt } from './lived';
 import { hashText, seeded, type Rng } from './random';
@@ -81,17 +83,8 @@ export interface Town {
 }
 
 const TAU = Math.PI * 2, STOREY = 11;
-const SETTLED = new Set(['city', 'town', 'village', 'farm', 'inn', 'fortress', 'ruin', 'stedding']);
-const RADIUS: Record<string, number[]> = { // by importance 1 to 5
-  city: [6200, 4600, 3700, 3000, 2600], town: [2400, 2000, 1500, 1150, 900], village: [900, 700, 560, 460, 380],
-  fortress: [1900, 1500, 1000, 800, 600], ruin: [3600, 2200, 1500, 1100, 700], stedding: [2600, 2400, 2100, 1700, 1500], inn: [180, 160, 140, 120, 120], farm: [420, 420, 420, 420, 420],
-};
-export const isTown = (p: Place) => SETTLED.has(p.type) && !absent.has(p.id);
-export const radiusFt = (p: Place): number => (cities as Record<string, { radiusFt: number }>)[p.id]?.radiusFt ?? own[p.id]?.radius ?? RADIUS[p.type]?.[p.importance - 1] ?? 500;
-
 /** Places drawn by hand from what the books say of them. They stay exactly where they are put. */
 const drawn: Record<string, (b: Builder, kit: Kit) => Generator<void, P2 | void>> = { 'emonds-field': emondsField, 'al-thor-farm': alThorFarm };
-export const isDrawn = (p: Place) => p.id in drawn || p.id === 'tar-valon';
 
 /** Marks which ground is taken, on a fine grid. */
 class Ground {
@@ -116,7 +109,6 @@ class Ground {
   take(x: number, z: number, w: number, d: number, turn: number) { this.each(x, z, w, d, turn, (i) => { this.used[i >> 3] |= 1 << (i & 7); return true; }); }
 }
 
-export type P2 = [number, number];
 export interface Street { pts: P2[]; width: number; canal: boolean }
 
 export class Builder {
@@ -143,22 +135,8 @@ export class Builder {
       let root = feet.get(foot);
       if (!root) feet.set(foot, (root = { x: x + foot!.x * c - foot!.z * s, z: z + foot!.x * s + foot!.z * c }));
       const q: Part = { ...p, x: x + p.x * c - p.z * s, z: z + p.x * s + p.z * c, turn: p.turn + turn, root };
-      if (p.seen) this.details.push({ ...q, use: Use.Wall, seen: Math.min(p.seen, NEAR_FT) }); else this.parts.push({ ...q, use: Use.Mark, seen: undefined });
+      if (p.seen) this.details.push({ ...q, use: Use.Wall, seen: Math.min(p.seen, SEEN) }); else this.parts.push({ ...q, use: Use.Mark, seen: undefined });
     }
-  }
-}
-
-/** How big something looks, in feet, when near parts begin to come in. The same as SEEN in close.ts. */
-const NEAR_FT = 9;
-
-/** Walks a polyline in even steps, giving the point and the heading. */
-export function* walk(pts: P2[], step: () => number): Generator<[x: number, z: number, turn: number]> {
-  let left = step() / 2;
-  for (let i = 1; i < pts.length; i++) {
-    const [ax, az] = pts[i - 1], [bx, bz] = pts[i], len = Math.hypot(bx - ax, bz - az), turn = Math.atan2(bz - az, bx - ax);
-    let at = left;
-    for (; at < len; at += step()) yield [ax + ((bx - ax) * at) / len, az + ((bz - az) * at) / len, turn];
-    left = at - len;
   }
 }
 
@@ -228,9 +206,6 @@ function off(x: number, z: number, [ax, az]: P2, [bx, bz]: P2): number {
 }
 
 export interface Decay { ruined: number }
-
-/** The least room behind a house for a yard, in feet. */
-export const YARD = 12;
 
 /** A kit's houses on a stretch of street, wall to wall or each by itself. What is added here is how they look from afar. */
 function dressed(b: Builder, dress: Dress, x: number, z: number, turn: number, w: number, d: number, tall: number) {
@@ -408,8 +383,6 @@ function addMark(b: Builder, mark: Mark, kit: Kit, R: number, heart: number, slo
   }
 }
 
-/** How thick a town's floor is. */
-export const THICK = 2;
 /** Height of a yard from afar, when it lies on the floor. */
 const YARD_FT = THICK + 0.6;
 /** Side of a town's districts, which index.ts draws each in its own detail. Floor tiles fit them exactly. */
@@ -749,8 +722,6 @@ function docks(b: Builder, shore: NonNullable<Setting['shore']>, R: number) {
   }
 }
 
-/** The share of a town's ground that shows its floor and nothing else. */
-export const FLOOR = 0.01;
 /** Mixed evenly, so that the first few houses already sketch the whole town. A roof keeps its walls' order. */
 function mixed(parts: Part[], rng: Rng): Part[] {
   let last: Part | undefined;

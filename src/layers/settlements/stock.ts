@@ -1,6 +1,7 @@
 // Parts of towns as plain numbers, in the form the graphics card reads them. draft.ts makes them, in a worker where
 // there is one, and pool.ts draws them. Pure: no three.js, as it would have to be loaded again in the worker.
-import { Use, USES, type Part, type Root } from './plan';
+import { Use, USES } from './basics';
+import type { Part, Root } from './plan';
 import { seedAt } from './random';
 import type { Shape } from './shapes';
 

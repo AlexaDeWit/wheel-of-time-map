@@ -7,12 +7,12 @@
 import { Biome, type Place } from '../../contracts';
 import { CROPS, cultureOf, GRASS, kits, MOSSY, WOODLAND, type Kit, type Mat } from './kits';
 import { Builder, house, planSteps, Use, walk, type Part, type Root, type Setting, type Street, type Town } from './plan';
+import { COUNTRY } from './basics';
+export { COUNTRY };
 import { dressOf } from './dress';
 import { hashText, seeded } from './random';
 import { distance, type Stretch } from './site';
 
-/** Side of a square, in feet: four miles. */
-export const COUNTRY = 24_000;
 /** A town near by: where it is, in feet from the square's centre, how far its walls reach, and how far its houses run on along its roads. */
 export interface Neighbour { x: number; z: number; r: number; run: number; /** And its fields. */ fields: number }
 /** What a square has to know besides its ground. `level` is what lived.ts says; `once`: people lived here long ago. */
