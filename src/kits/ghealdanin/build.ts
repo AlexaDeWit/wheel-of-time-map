@@ -22,31 +22,35 @@ export const SAYS = {
 
 /** How a roof is laid: its part and how bright. The dye of red tile is dark by itself, and that of this slate is pale. */
 const cover = (roof: Mat): [string, number] => (roof === THATCH ? ['thatch', 1] : roof === SLATE ? ['slates', 0.55] : ['tiles', roof === TILE ? 1.4 : roof === PURPLE ? 1.9 : 1.1]);
-export interface Hall { w: number; deep: number; h: number; storeys: number; rise: number; roof: Mat; place?: Plot['place']; as?: boolean; /** Rough stone, or squared. */ rough?: boolean; /** Brightness of the walls. */ shade?: number; body?: Mat; /** Where cut stones go up the corners. */ corners?: readonly Side[] }
+export interface Hall { w: number; deep: number; h: number; storeys: number; rise: number; roof: Mat; place?: Plot['place']; as?: boolean; /** Rough stone, or squared. */ rough?: boolean; /** Squared stone in broad bays, for a palace. */ broad?: boolean; /** Brightness of the walls. */ shade?: number; body?: Mat; /** Where cut stones go up the corners. */ corners?: readonly Side[] }
 /** The sides that touch no neighbour. */
 export const open = ({ place = 'alone' }: Hall): Side[] => SIDES.filter((k) => k === 'front' || k === 'back' || place === 'alone' || place === k);
 export const along = (k: Side, o: Pick<Hall, 'w' | 'deep'>) => (k === 'front' || k === 'back' ? o.w : o.deep);
 
 /** Walls in their stone and a roof with its ridge along the front. */
 export function hall(b: Raise, o: Hall): Walls {
-  const { w, deep, h, rise, roof, place, as, rough = true, shade = 1, body = 'stone', corners = SIDES } = o, [part, tone] = cover(roof), walls = b.walls(w, deep), face = rough ? 'rubbled' : h > 24 ? 'ashlar-high' : 'ashlar', high = b.sizeOf(face)[1];
+  const { w, deep, h, rise, roof, place, as, rough = true, broad = false, shade = 1, body = 'stone', corners = SIDES } = o, [part, tone] = cover(roof), walls = b.walls(w, deep), face = broad ? 'ashlar-broad' : rough ? 'rubbled' : h > 24 ? 'ashlar-high' : 'ashlar', high = b.sizeOf(face)[1];
   b.put('body', body, 0, 0, 0, { size: [w, h, deep], seen: 0, shade, as: as ? 'walls' : undefined });
   b.roof(part, roof, { w, deep, rise, up: h, place, shade: tone, as: as ? 'roof' : undefined }).gables(body, { w, deep, rise, up: h, shade, as: as ? 'roof' : undefined });
   if (body !== 'stone') return walls;
-  const rows = Math.max(1, Math.round(h / high));
+  const rows = broad ? Math.ceil(h / (high * 1.6)) : Math.max(1, Math.round(h / high));
   for (const k of open(o)) {
     for (let r = 0; r < rows; r++) walls[k].bays(face, 'stone', along(k, o), (r * h) / rows, { size: [undefined, h / rows, undefined], shade });
-    const wide = along(k, o), n = Math.ceil(wide / 20.9); for (let i = 0; i < n; i++) walls[k].put('footing', 'stone', ((i + 0.5) / n - 0.5) * wide, 0, 0, { size: [wide / n, 1.8, undefined], shade: shade * 0.9 });
+    const wide = along(k, o), n = broad ? 0 : Math.ceil(wide / 20.9); if (broad) walls[k].put('box', 'stone', 0, 0, 0.25, { size: [wide + 0.9, 2, 0.9], seen: 3, shade: shade * 1.05 }); for (let i = 0; i < n; i++) walls[k].put('footing', 'stone', ((i + 0.5) / n - 0.5) * wide, 0, 0, { size: [wide / n, 1.8, undefined], shade: shade * 0.9 });
     if (k === 'left' || k === 'right') walls[k].put(rough ? 'rubbled-gable' : 'ashlar-gable', 'stone', 0, h, 0, { size: [deep, rise, undefined], shade });
     const many = corners.includes(k) ? Math.max(1, Math.round(h / 15)) : 0; for (const s of [-1, 1]) for (let r = 0; r < many; r++) walls[k].put('quoins', 'stone', s * (wide / 2 - 1.2), (r * h) / many, 0.16, { size: [undefined, h / many, undefined], shade: shade * 1.1, seen: 3 });
   }
   return walls;
 }
+type Bays = NonNullable<Parameters<Raise['bays']>[4]>;
+const bayed = (wall: Raise, part: string, long: number, y: number, how: Bays) => { wall.bays(part, 'stone', long, y, how); };
+/** The same in as few bays as they stretch to. */
+export const longer = (wall: Raise, part: string, long: number, y: number, { size, ...how }: Bays, most = 1.39, mat: Mat = 'stone') => { const n = Math.ceil(long / (wall.sizeOf(part)[0] * most)); for (let i = 0; i < n; i++) wall.put(part, mat, ((i + 0.5) / n - 0.5) * long, y, how.z ?? 0, { ...how, size: [long / n, size?.[1], size?.[2]] }); };
 /** Scrolls under the eaves and up both gables. The windows below them must keep clear: see `under` in rows(). */
 /** Where the scrolls under the eaves begin. */
 export const frieze = (o: Hall) => o.h - SAG * o.rise - (o.h / o.storeys > 11 ? 2.5 : 1.9);
 export function scrolled(walls: Walls, o: Hall, sides: readonly Side[] = open(o)) {
-  for (const k of sides) if (k === 'front' || k === 'back') walls[k].bays('scroll-eaves', 'stone', o.w, frieze(o), { size: [undefined, o.h / o.storeys > 11 ? 2.4 : 1.8, undefined], shade: o.shade, seen: 2.4, z: 0.1 });
+  for (const k of sides) if (k === 'front' || k === 'back') (o.broad ? longer : bayed)(walls[k], 'scroll-eaves', o.w, frieze(o), { size: [undefined, o.h / o.storeys > 11 ? 2.4 : 1.8, undefined], shade: o.shade, seen: 2.4, z: 0.1 });
   else walls[k].put('scroll-gable', 'stone', 0, o.h, 0.05, { size: [o.deep, o.rise, undefined], shade: o.shade, seen: 4 });
 }
 export type Light = 'slit' | 'mullion' | 'mullion-great';

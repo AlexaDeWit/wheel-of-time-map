@@ -11,6 +11,11 @@ import { mine as shienar } from '../shienar/parts';
 import { parts as tear } from '../tear/parts';
 import { parts as west } from '../two-rivers/parts';
 import { emblems } from './emblems';
+import { parts as arafel } from '../arafellin/parts';
+import { beasts } from '../travelers/beasts';
+import { camp } from '../travelers/camp';
+import { harbour } from '../ships/harbour';
+import { ships } from '../ships/hulls';
 
 const slates = pitched(SLATES, pitchedSize(8, 30, 16.5));
 const pane = (m: Model, x0: number, y0: number, x1: number, y1: number, z: number) => m.quad([x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]);
@@ -184,4 +189,23 @@ export const parts: Forms = {
     fine: (m) => { const n = 11, rings = [[1.5, 0], [2.1, 1], [2, 2.1], [1.3, 3.2], [0, 4]]; for (let k = 1; k < rings.length; k++) for (let i = 0; i < n; i++) { const p = (q: number, j: number): V => { const a = ((j % n) / n) * 6.28319, r = rings[q][0] * (0.86 + 0.28 * chance(j % n, q)); return [r * Math.cos(a), rings[q][1], r * Math.sin(a)]; }; m.at(0.8 + 0.1 * k + 0.12 * chance(i, k)).tri(p(k - 1, i), p(k, i), p(k, i + 1)).tri(p(k - 1, i), p(k, i + 1), p(k - 1, i + 1)); } },
     plain: (m) => m.lathe([[1.5, 0], [2.1, 1.2], [1.6, 2.9], [0, 3.9]], 7, [0.9, 1.05, 1.2]),
   },
+  /** An iron cage for one watcher, open to every wind, and the chain it hangs by. Its floor is at y = 0. */
+  cage: {
+    size: [5.4, 16, 5.4], stretch: 1.3, keep: 0.5,
+    fine: (m) => {
+      const n = 14, r = 2.5, ring = (y: number, q: number, h = 0.24) => { for (let i = 0; i < n; i++) { const a = (i / n) * 6.2832, b = ((i + 1) / n) * 6.2832; m.beam([q * Math.cos(a), y, q * Math.sin(a)], [q * Math.cos(b), y, q * Math.sin(b)], h, 0.2, false); } };
+      m.at(1).lathe([[0, -0.1], [r, -0.1], [r, 0.1], [0, 0.1]], n, [0.7, 1, 1.1]); for (const y of [1.6, 3.6, 5.8]) ring(y, r);
+      for (let i = 0; i < n; i++) { const a = (i / n) * 6.2832, c = Math.cos(a), s = Math.sin(a); m.at(0.95 + 0.1 * (i % 2)).beam([r * c, 0, r * s], [r * c, 5.8, r * s], 0.15, 0.15, false).beam([r * c, 5.8, r * s], [0, 7.8, 0], 0.15, 0.15, false); }
+      m.at(0.85); for (let i = 0; i < 9; i++) { const y = 7.8 + i * 0.92; m.beam([0, y, 0], [0, y + 0.8, 0], i % 2 ? 0.34 : 0.1, i % 2 ? 0.1 : 0.34, false); }
+    },
+    plain: (m) => { m.at(0.95).lathe([[0, -0.1], [2.5, -0.1], [2.5, 0.1], [0, 0.1]], 6); for (let i = 0; i < 6; i++) { const a = (i / 6) * 6.2832, c = 2.5 * Math.cos(a), s = 2.5 * Math.sin(a); m.tri([c - 0.12, 0, s], [c + 0.12, 0, s], [0, 7.8, 0]).tri([c + 0.12, 0, s], [c - 0.12, 0, s], [0, 7.8, 0]); } m.at(0.85).beam([0, 7.8, 0], [0, 16, 0], 0.22, 0.22, false); },
+  },
+  /** A slanting prop under a beam that comes out of a wall: from y = 0 on the wall up to 15, 10 out. */
+  strut: { size: [1, 15.5, 11], stretch: 1.4, fine: (m) => m.at(0.95).beam([0, 0, -2], [0, 15, 9], 1, 0.9), plain: (m) => m.at(0.95).beam([0, 0, -2], [0, 15, 9], 1, 0.9) },
+  /** A gull at rest. */
+  'beast-gull': { size: [0.8, 1.3, 1.9], stretch: 1.4, fine: (m) => { const e = (y: number, z: number, x: number, q: number): V[] => [[0, y + q, z], [x, y, z], [0, y - q, z], [-x, y, z]], rings = [e(0.75, -0.95, 0.05, 0.05), e(0.62, -0.5, 0.26, 0.2), e(0.62, 0.1, 0.36, 0.3), e(0.8, 0.45, 0.24, 0.24), e(1.1, 0.55, 0.17, 0.19), e(1.05, 0.95, 0.02, 0.02)]; for (let k = 1; k < rings.length; k++) for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; m.at(i === 0 || i === 3 ? (k < 3 ? 0.72 : 1.1) : 1.05).quad(rings[k - 1][j], rings[k - 1][i], rings[k][i], rings[k][j]); } m.at(0.7); for (const s of [-0.1, 0.1]) m.beam([s, 0, 0.1], [s, 0.4, 0.1], 0.06, 0.06, false); }, plain: (m) => m.at(0.98).box(-0.3, 0.3, -0.7, 0.3, 0.9, 0.6) },
+  'terrace-cliff': { ...arafel['terrace-cliff'], stretch: [2, 1.5, 1.6] }, brazier: arafel.brazier, wagon: arafel.wagon, 'wagon-canvas': arafel['wagon-canvas'],
+  'beast-horse': beasts['beast-horse'], 'beast-horse-grazing': beasts['beast-horse-grazing'], hay: camp.hay, embers: camp.embers, 'horse-line': camp['horse-line'],
+  wheel: { ...andor.wheel, stretch: 2.4 },
+  ...ships, ...harbour,
 };
