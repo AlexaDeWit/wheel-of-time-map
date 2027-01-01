@@ -1,8 +1,7 @@
-// Runs only the checks that a pull request's files can break. `npm run check` runs them all, and so does every publish.
-//   node tools/check/changed.mjs [--since origin/main] [--plan]
+// Runs only the checks that a branch's files can break, for a quick answer while working. GitHub runs them all.
+//   node tools/check/changed.mjs [--since origin/main]
 import { execFileSync, spawnSync } from 'node:child_process';
-import { appendFileSync } from 'node:fs';
-import { argv, env, exit } from 'node:process';
+import { argv, exit } from 'node:process';
 import { pathToFileURL } from 'node:url';
 
 const RESEARCH = 'python3 tools/check/run.py --skip bake world';
@@ -13,7 +12,7 @@ const GALLERY = /^(src\/gallery\/|gallery\.html$)/;
 /** Data built into the app itself. changed.test.mjs fails if one is missing here. */
 export const BUILT_IN = /^(world\/(cities|country|trade|trees|undergrowth|skeleton\/globe)|research\/peoples\/[^/]+)\.json$/;
 
-/** The commands to run for these files, and what they need installed. */
+/** The commands to run for these files. */
 export function plan(files, since = 'origin/main') {
   files = files.filter((f) => !f.endsWith('.md') && f !== 'world/areas/STATUS.json');
   const any = (...kinds) => files.some((f) => ALL.test(f) || kinds.some((k) => k.test(f)));
@@ -32,20 +31,18 @@ export function plan(files, since = 'origin/main') {
     }
   }
   const app = files.filter((f) => code(f) || ALL.test(f));
-  // The desktop flight takes three times as long, so it waits for the publish and for `npm run check`.
-  if (app.some((f) => !GALLERY.test(f) && !/\.test\.\w+$/.test(f))) run.push('npm run build', 'npm run flight -- --screen phone');
+  // The desktop flight takes three times as long, so it is left to GitHub and `npm run check`.
+  if (app.some((f) => !GALLERY.test(f) && !/\.test\.\w+$/.test(f))) run.push('npm run build', 'npm run flight');
   else if (app.length) run.push('npm run build');
-  const needs = (word) => run.some((c) => c.startsWith(word));
-  return { run, python: needs('python3'), node: needs('np'), browser: needs('npm run flight') };
+  return run;
 }
 
 if (import.meta.url === pathToFileURL(argv[1]).href) {
   const at = argv.indexOf('--since'), since = at > 0 ? argv[at + 1] : 'origin/main';
   const files = execFileSync('git', ['diff', '--name-only', '--no-renames', `${since}...HEAD`], { encoding: 'utf8' }).split('\n').filter(Boolean);
-  const { run, ...needs } = plan(files, since);
+  const run = plan(files, since);
   console.log(`${files.length} files changed. ${run.length ? `Checks:\n  ${run.join('\n  ')}` : 'Nothing to check.'}`);
-  if (argv.includes('--plan')) { if (env.GITHUB_OUTPUT) appendFileSync(env.GITHUB_OUTPUT, Object.entries(needs).map(([k, v]) => `${k}=${v || ''}\n`).join('')); }
-  else for (const command of run) {
+  for (const command of run) {
     console.log(`\n> ${command}`);
     const { status } = spawnSync(command, { shell: true, stdio: 'inherit' });
     if (status) exit(status);
