@@ -34,7 +34,7 @@
     cb(clock);
     const end = now();
     if (!probe.on || !window.__map) { ended = 0; return; }
-    const f = { ms: end - start, between: ended ? start - ended : 0, start, heapMB: heap / 1048576, parts: { ...window.__map.stats.parts }, culling: { ...window.__map.stats.culling } };
+    const f = { ms: end - start, between: ended ? start - ended : 0, start, heapMB: heap / 1048576, parts: { ...window.__map.stats.parts } };
     for (const k in work) f[k] = work[k] - (probe.last?.[k] ?? before[k]); // with what came in since the last frame
     probe.last = { ...work };
     probe.frames.push(f);

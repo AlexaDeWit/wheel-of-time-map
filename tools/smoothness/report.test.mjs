@@ -2,12 +2,15 @@ import { describe, expect, it } from 'vitest';
 import flights from './flights.json';
 import { compare, poseAt, summarise } from './report.mjs';
 
-const frame = (o = {}) => ({ ms: 4, between: 2, heapMB: 50, parts: { terrain: 1, render: 2 }, culling: { hidden: 3 }, drawCalls: 40, triangles: 9000, bufferKB: 20, textureKB: 0, shaders: 0, buffers: 0, fetches: 0, ...o });
+const frame = (o = {}) => ({ ms: 4, between: 12.7, heapMB: 50, parts: { terrain: 1, render: 2 }, drawCalls: 40, triangles: 9000, bufferKB: 20, textureKB: 0, shaders: 0, buffers: 0, fetches: 0, ...o });
 const calm = () => Array.from({ length: 200 }, () => frame());
 const causesOf = (o, at = 100) => { const frames = calm(); frames[at] = frame(o); return summarise({ frames, long: [] }, 200).worst[0].causes.join('; '); };
 
 describe('the smoothness report', () => {
   it('finds nothing late in a calm flight', () => expect(summarise({ frames: calm(), long: [] }, 200).lateFrames).toBe(0));
+  it('counts a single missed beat once', () => {
+    for (const o of [{ between: 29 }, { ms: 29, between: 12.7 }]) { const frames = calm(); frames[100] = frame(o); expect(summarise({ frames, long: [] }, 200).lateFrames).toBe(1); }
+  });
   it.each([
     [{ ms: 60, shaders: 2 }, '2 shaders made'],
     [{ ms: 40, textureKB: 900 }, '900 KB of textures uploaded'],

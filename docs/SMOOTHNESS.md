@@ -5,17 +5,14 @@ Averages hide hitches, so this flies the same routes every time and reports the 
 ```
 npm ci
 npm run build
-npm run hiding
 npm run smoothness -- --save
 ```
 
-It takes about four minutes. It uses the baked world if `dist/` holds one, else the test world; `--world test-world` forces the test world. `--flight city-low` flies one route. The exit code is 1 if something got clearly worse than last time.
-
-`npm run hiding` takes about a minute. It looks from 24 places low in the mountains and over towns, with and without hiding what stands behind things, and fails if any picture differs. If it does, one of the three promises in [ENGINE.md](ENGINE.md) is broken: find which layer's things vanish.
+It takes a few minutes. It uses the baked world if `dist/` holds one, else the test world; `--world test-world` forces the test world. `--flight city-low` flies one route. The exit code is 1 if something got clearly worse than last time.
 
 ## Reading it
 
-- **Late frames** missed the screen's 60-a-second beat by half a frame or more. A few are fine. A cluster is a hitch.
+- **Late frames** started half a beat or more late, at 60 beats a second. A few are fine. A cluster is a hitch.
 - **Worst frames** are listed with their time in the flight and their causes: shaders made, textures or geometry uploaded, downloads arriving, memory clean-ups, a slow layer, or work between frames.
 - **Counts carry over to real devices:** draw calls, triangles, uploads, shaders made in flight. **Times do not**, quite: drawing itself is skipped, since this environment draws in software, and a phone is imitated by slowing the processor four times. So the check can't see a graphics card that is overloaded. Watch triangles and draw calls for that, against the phone budget in [ENGINE.md](ENGINE.md).
 - Shaders made in flight are the likeliest hitch on a phone, and take far longer there than here. Aim for none.

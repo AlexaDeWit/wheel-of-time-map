@@ -37,7 +37,8 @@ export function summarise({ frames, long }, planned) {
   const p99Of = (k) => round(at(sorted((f) => f.parts[k] ?? 0), 0.99), 2);
   return {
     frames: frames.length, planned,
-    lateFrames: frames.filter((f) => f.ms > LATE || f.between + f.ms > LATE + FRAME).length,
+    // From the start of one frame to the start of the next, so a single missed beat counts.
+    lateFrames: frames.filter((f, i) => i && frames[i - 1].ms + f.between > LATE).length,
     longTasks: long.length,
     ms: { p50: round(at(ms, 0.5)), p95: round(at(ms, 0.95)), p99: round(at(ms, 0.99)), worst: round(at(ms, 1)) },
     most: { drawCalls: most((f) => f.drawCalls), triangles: Math.round(most((f) => f.triangles)), uploadKB: Math.round(most((f) => f.bufferKB + f.textureKB)) },
@@ -45,7 +46,6 @@ export function summarise({ frames, long }, planned) {
     shaders: frames.reduce((n, f) => n + f.shaders, 0),
     heapDrops: frames.filter((f, i) => i && frames[i - 1].heapMB - f.heapMB > 2).length,
     parts: Object.fromEntries(Object.keys(usual.parts).map((k) => [k, p99Of(k)])),
-    hidden: round(median((f) => f.culling.hidden), 0),
     worst,
   };
 }
