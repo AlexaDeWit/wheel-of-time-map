@@ -1,4 +1,4 @@
-// The gallery: what the building kits hold, at true size, before any of it stands on the map. It draws through the
+// The gallery: what the building kits hold, at true size, whether or not it stands on the map yet. It draws through the
 // towns' own pool and the map's style, so things look here, and come and go with distance, just as they will there.
 //   ?item=<kit>/<building, house, lane or parts>   &tier=low|mid|high   &style=<id>
 import '../page.css';
@@ -76,7 +76,7 @@ async function start() {
   let stock: Stock | null = null, count = 0, now = items[0], radius = 50, middle = new Vector3();
   const tags = el('div', '', root), panel = el('div', '', root), bar = el('div', '', root), list = el('nav'), about = el('div');
   panel.id = 'panel'; bar.id = 'bar';
-  el('h1', 'Buildings', panel); el('p', 'Made at true size for the map. None of them stands on it yet.', panel);
+  el('h1', 'Buildings', panel); el('p', 'Made at true size for the map. The houses of the Two Rivers stand on it now, and the others follow.', panel);
   panel.append(list, about);
   const buttons = new Map<string, HTMLButtonElement>();
   let group = '';

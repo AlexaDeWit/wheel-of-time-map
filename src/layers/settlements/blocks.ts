@@ -1,7 +1,8 @@
 // What stands for many houses from far off. Houses are never drawn wider than they are. Instead, where they come
 // to a few pixels, the houses of a small piece of town give way to one plain block that covers as much ground as
 // they do, in their place, and farther off so do the blocks of a larger piece. Pure, like plan.ts.
-import { EAVES, Use, YARD, type Home, type Part } from './plan';
+import { EAVES, Use, YARD } from './basics';
+import type { Home, Part } from './plan';
 import { GRASS } from './kits';
 
 /** Pieces along a district's side: near, and farther off. */

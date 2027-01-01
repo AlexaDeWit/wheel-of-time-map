@@ -1,6 +1,7 @@
 // Low-polygon parts, one unit across and one unit high, base at y = 0. Walls run on below the ground so
 // that nothing floats on a slope. Kits turn them into houses by stretching and stacking them.
 import { BufferAttribute, BufferGeometry } from 'three/webgpu';
+import { isBrought } from './brought';
 
 const FOOT = -0.6;
 type V = [number, number, number];
@@ -203,18 +204,20 @@ const build = {
 type Own = keyof typeof build;
 /** One of these, or one that somebody else brings, named "kit:part". */
 export type Shape = Own | `${string}:${string}`;
-/** A shape from a kit (src/kits/geometry.ts). `plain` stands in for it once the two differ by less than a pixel, or null if
+/** A shape from a kit (src/kits/shapes.ts). `plain` stands in for it once the two differ by less than a pixel, or null if
  *  nothing need stand there then. `apart` is how far they differ along each side, as a share of its size. */
 export interface Brought { fine: BufferGeometry; plain: BufferGeometry | null; apart: [number, number, number] }
-const bringers = new Map<string, (name: string) => Brought>();
-/** Says who makes the shapes whose names start with `kit:`. */
-export const bring = (kit: string, make: (name: string) => Brought) => { bringers.set(kit, make); };
+const known = new Map<string, Brought>();
+let make: ((name: string) => Brought) | undefined;
+/** Hands over the shape of a name. */
+export const arrive = (name: string, it: Brought) => { if (!known.has(name)) known.set(name, it); };
+/** Says who makes the shapes that nobody has handed over. */
+export const bring = (by: typeof make) => { make = by; };
 export function brought(name: Shape): Brought | null {
-  const at = name.indexOf(':');
-  if (at < 0) return null;
-  const make = bringers.get(name.slice(0, at));
-  if (!make) throw new Error(`No kit brings ${name}`);
-  return make(name.slice(at + 1));
+  if (!isBrought(name)) return null;
+  let it = known.get(name);
+  if (!it) { if (!make) throw new Error(`Nobody brings ${name}`); known.set(name, (it = make(name))); }
+  return it;
 }
 
 const SOFT: ReadonlySet<Own> = new Set<Own>(['crown', 'willow']);
