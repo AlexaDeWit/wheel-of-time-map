@@ -61,6 +61,11 @@ describe('the public site', () => {
     expect(findPrivate({ 'assets/a.js': Buffer.from('see https://claude.ai/code/x and /home/me') })).toHaveLength(2);
     expect(findPrivate({ 'docs/notes.md': Buffer.from(''), 'assets/a.js.map': Buffer.from(''), 'cover.jpg': Buffer.from('') })).toHaveLength(3);
   });
+  it('finds nothing of that in the code, before a publish would', () => {
+    const files = readdirSync('src', { recursive: true, encoding: 'utf8' }).filter((f) => f.endsWith('.ts') && !f.endsWith('.test.ts'));
+    expect(files.length).toBeGreaterThan(100);
+    expect(files.flatMap((f) => findPrivate({ [`assets/${f.replace(/[\\/]/g, '-')}.js`]: readFileSync(`src/${f}`) }))).toEqual([]);
+  });
   it('lets a shared link name the map and its picture, and no other page of the account', () => {
     const page = (path: string) => ({ 'index.html': Buffer.from(`<meta content="https://alexadewit.github.io/${path}">`), 'social-card.jpg': Buffer.from('') });
     expect(findPrivate(page('wheel-of-time-map/social-card.jpg'))).toEqual([]);

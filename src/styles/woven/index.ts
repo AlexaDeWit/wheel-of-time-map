@@ -1,4 +1,4 @@
-// Woven: the land as a tapestry, a nod to the Pattern, with the Wheel in the sky. Alexandra's pick.
+// Woven: the land as a tapestry, a nod to the Pattern, with the Wheel in the sky. The owner's pick.
 import { Color, type Material } from 'three/webgpu';
 import type { Biome, Role, StylePack } from '../../contracts';
 import { solidMaterial } from '../../core/shader';
