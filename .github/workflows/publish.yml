@@ -76,7 +76,7 @@ jobs:
           wait $npm
           npx playwright install --with-deps chromium # both kinds: releases from before WebGPU fly in the small one
           sudo apt-get install -y mesa-vulkan-drivers # without it Chromium's own software WebGPU crashes here
-      # Pull requests run only part of the checks, and main none. Only a commit that was released before skips them.
+      # check.yml has run all of this on the pull request. Only a commit that was released before skips them.
       # The flight over the test world is the strict one: the release's own flight below forgives a slow runner.
       - if: steps.pick.outputs.go && !steps.pick.outputs.released
         run: |
@@ -84,7 +84,7 @@ jobs:
           npm test
           python3 tools/check/run.py --skip world # the whole world is baked and checked next
           npm run build
-          npm run flight -- --screen desktop # pull requests fly the phone
+          npm run flight
       # Baking takes about ten minutes here, so an unchanged world is kept.
       - if: steps.pick.outputs.go
         id: baked
@@ -167,7 +167,7 @@ jobs:
       - env: { URL: '${{ needs.deploy.outputs.url }}' }
         run: |
           node tools/release/live.mjs "$URL"
-          node tools/flight/run.mjs --url "$URL" --screen phone # both screens flew these same files before they went out
+          node tools/flight/run.mjs --url "$URL" # the same files flew before they went out
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with: { name: flight-live, path: out/flight, if-no-files-found: ignore, retention-days: 3 }

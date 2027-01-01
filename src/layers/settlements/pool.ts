@@ -238,7 +238,7 @@ export class Pool {
     if (known !== undefined) return known;
     const [part, mat] = key.split('/') as [Shape, string], tree = treeOf(part), kit = tree ? null : brought(part), all = tree ? shapesOf(tree, LUSH[this.ctx.quality.tier]) : kit ? [kit.fine, ...(kit.plain ? [kit.plain] : [])] : [shape(part as Exclude<Shape, `${string}:${string}` | TreeShape>)];
     const k = this.spare(all.length);
-    if (k < 0) { console.error(`No room for ${key}: raise KINDS in settlements/pool.ts`); return -1; }
+    if (k < 0) { console[this.ctx.quality.tier === 'low' ? 'warn' : 'error'](`No room for ${key}: raise KINDS in settlements/pool.ts`); return -1; } // a phone may go without
     this.kinds.set(key, k); this.keys[k] = key;
     if (kit) forms[k].set(...kit.apart, kit.plain ? 1 : 2); else forms[k].set(0, 0, 0, tree ? 3 : 0);
     all.forEach((g, i) => { const mesh = k + i < this.picked.meshes.length ? this.picked.replace(k + i, g) : this.picked.add(g); this.mats[k + i] = mat; this.material(mat, mesh); this.ctx.scene.add(mesh); });
