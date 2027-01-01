@@ -14,7 +14,7 @@
     {"about": "dress", "what": "Coats and breeches of brown and gray vanish against rock. A black veil means that the wearer is ready to kill.", "basis": "book", "src": [{"book": "TSR", "ch": 23}, {"book": "Companion"}]},
     {"about": "food", "what": "Every roof at Cold Rocks is a garden of beans, squash, peppers, melons and plants strange to a wetlander, watered by hand from clay pitchers.", "basis": "book", "src": [{"book": "TSR", "ch": 49}]},
     {"about": "work", "what": "They herd goats, sheep and pale, long-horned cattle, weave algode, and take in trade whatever they lack.", "basis": "book", "src": [{"book": "TSR", "ch": 48}, {"book": "TSR", "ch": 50}, {"book": "TFoH", "ch": 2}]},
-    {"about": "work", "what": "Books are treasured, and lie open on low reading stands. A peddler who brings them is welcome.", "basis": "book", "src": [{"book": "TSR", "ch": 49}, {"book": "World"}]},
+    {"about": "customs", "what": "Books are treasured, and lie open on low reading stands. A peddler who brings them is welcome.", "basis": "book", "src": [{"book": "TSR", "ch": 49}, {"book": "World"}]},
     {"about": "feasts", "what": "At the fair at Alcair Dal even clans with a blood feud camp around one hollow. Many warriors camp by society, not by clan, which helps keep the peace.", "basis": "book", "src": [{"book": "TSR", "ch": 57}]},
     {"about": "neighbours", "what": "They call everyone else wetlanders. Ogier of Stedding Shangtai trade sung wood with them, and Tuatha’an cross their land unharmed.", "basis": "book", "src": [{"book": "TGH", "ch": 10}, {"book": "EotW", "ch": 25}]}
   ],

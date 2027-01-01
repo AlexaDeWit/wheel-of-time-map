@@ -3,7 +3,7 @@
   "name": "The Amayar",
   "regions": ["aile-dashar", "aile-jafar", "aile-somera"],
   "cultures": [],
-  "places": [],
+  "places": ["tremalking"],
   "details": [
     {"about": "power", "what": "Their villages run their own affairs under Sea Folk governors.", "basis": "book", "src": [{"book": "World"}]},
     {"about": "customs", "what": "By the Water Way they accept what is and frown on violence. This world, they hold, is only illusion.", "basis": "book", "src": [{"book": "TPoD", "ch": 1}, {"book": "World"}]},
