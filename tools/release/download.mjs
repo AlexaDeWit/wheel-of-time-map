@@ -35,6 +35,7 @@ for (const e of readdirSync(join(site, 'world'), { recursive: true, withFileType
   mkdirSync(dirname(join(dir, path)), { recursive: true });
   writeFileSync(join(dir, `${path}.js`), dataScript(path, readFileSync(from)));
 }
+copyFileSync(join(site, 'still.jpg'), join(dir, 'still.jpg')); // for a browser without WebGPU
 copyFileSync('LICENSE', join(dir, 'LICENSE'));
 writeFileSync(join(dir, 'NOTICE.md'), readFileSync('NOTICE.md', 'utf8').replace('src/styles/woven/OFL.txt', 'licenses.txt'));
 copyFileSync(join(site, 'licenses.txt'), join(dir, 'licenses.txt'));

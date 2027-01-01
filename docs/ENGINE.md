@@ -105,7 +105,7 @@ three.js skips an object whose bounds are off screen (`frustumCulled`), but it o
 
 ## WebGPU
 
-The map runs on three.js's `WebGPURenderer`, and only there: a browser without WebGPU gets a plain message. Measured on a Pixel 9 on 1 January 2027, in an invented city of 50,000 houses with the Woven cloth, in milliseconds a frame:
+The map runs on three.js's `WebGPURenderer`, and only there: a browser without WebGPU gets a picture and a few words. Measured on a Pixel 9 on 1 January 2027, in an invented city of 50,000 houses with the Woven cloth, in milliseconds a frame:
 
 | View | WebGL 2 | WebGPU, same work | WebGPU, graphics card picks each house and tree |
 |---|---|---|---|
