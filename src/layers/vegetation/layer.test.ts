@@ -6,19 +6,19 @@ import { Picked } from '../../core/picked';
 import vegetation from './index';
 
 const MILE = 6000;
-function start(biome: Biome) {
+function start(biome: Biome, elevFt: (p: XY) => number = () => 100) {
   const scene = new Scene(), camera = new PerspectiveCamera(55, 0.45, 0.001, 5000), flight = { altitudeMiles: 0, pos: [0, 0] as XY };
   const space = { propScale: 1, exaggeration: 2, toScene: ([x, y]: XY, ft: number, out = new Vector3()) => out.set(x, (ft / MILE) * 2, -y) };
   const cover = { a: biome, b: biome, mix: 0, trees: 1, shore: 5 };
   vegetation.init({
     scene, camera, space, flight, quality: { tier: 'low' }, renderer: { compileAsync: async () => {}, compute: () => {}, getArrayBufferAsync: async () => new ArrayBuffer(28) }, style: { material: () => new MeshBasicMaterial(), biomeColor: new Array(40).fill('#808080') },
-    terrain: { elevFt: () => 100, cover: () => cover, onRefine: () => () => {} },
+    terrain: { elevFt, cover: () => cover, onRefine: () => () => {} },
     world: { places: [], lines: [], meta: { xMin: -11000, xMax: 11000, yMin: -5000, yMax: 5000 } },
   } as unknown as Ctx);
-  const look = (pos: XY, heading: number) => {
+  const look = (pos: XY, heading: number, pitch = -0.1) => {
     flight.pos = pos;
-    camera.position.set(pos[0], (100 / MILE) * 2 + 120 / MILE, -pos[1]);
-    camera.rotation.set(-0.1, -heading, 0, 'YXZ');
+    camera.position.set(pos[0], (elevFt(pos) / MILE) * 2 + 120 / MILE, -pos[1]);
+    camera.rotation.set(pitch, -heading, 0, 'YXZ');
     camera.updateMatrixWorld(); camera.updateProjectionMatrix();
     for (let i = 0; i < 300; i++) vegetation.update({ dt: 0.06, time: i, altitudeMiles: 120 / MILE });
   };
@@ -66,5 +66,11 @@ describe('the trees', () => {
     a.look([0.21, 0.3], 0.1);
     expect(sent.mock.calls.length).toBeLessThan(60); // a few squares at the far edge
     sent.mockRestore();
+  });
+  it('stand on a hillside far above the eye', () => {
+    const a = start(Biome.Forest, ([, y]) => (y > 1 ? 4000 : 100));
+    a.look([0, 0], 0, 1.05); // a cliff top a mile off, 1.3 miles up on screen
+    const high = [...a.trees().keys()].filter((k) => Number(k.split(',')[1]) < -3300);
+    expect(high.length).toBeGreaterThan(200);
   });
 });

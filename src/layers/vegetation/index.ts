@@ -3,8 +3,8 @@
 // it. With distance every second row and column shrinks away while the rest grow to at most four times their size and join into one canopy,
 // and at the end the last ones sink into the ground. They stand in woods, never alone on open land.
 //
-// Trees grow on the page once, all round the camera, and stay on the graphics card, which picks each frame
-// which to draw and how finely (core/picked.ts). So a turn of the head or a step forward sends nothing.
+// Trees grow on the page once, when their ground comes into view, and stay on the graphics card, which picks each frame
+// which to draw and how finely (core/picked.ts). So nothing already seen near by is sent again.
 import { Frustum, Matrix4, Sphere, Vector2, Vector3, Vector4, type BufferGeometry, type Material } from 'three/webgpu';
 import { Loop, attribute, clamp, cos, float, int, length, log2, max, min, pow, renderGroup, select, sin, smoothstep, uniform, uniformArray, vec3 } from 'three/tsl';
 import { Biome, FEET_PER_MILE, type Ctx, type Layer, type Placing, type Role, type StylePack } from '../../contracts';
@@ -59,7 +59,7 @@ export function rankOf(i: number, j: number): number {
 interface Chunk {
   key: number; level: number; i: number; j: number; x: number; y: number; size: number;
   /** Where its trees are, or -1. */
-  slot: number; stale: boolean; seen: number; away: number;
+  slot: number; /** Its ground in feet, as last known. */ elev: number; stale: boolean; seen: number; away: number;
 }
 /** Numbers of a tree: x, elevation, z from the chunk's south-west corner in miles, size; turn, rank and kind, shade, seed. */
 const FIELDS = 8, RANKS = 8;
@@ -140,6 +140,7 @@ function grow(c: Chunk) {
   if (slot < 0) return; // all in use: a coarser chunk stands in
   const out = pool.things, step = 2 ** c.level, p: [number, number] = [0, 0], first = slot * CELLS * CELLS * FIELDS;
   const swell = Math.max(1, (reach(c.level) / 6) ** 0.6), mid = c.size / 2;
+  let tall = -Infinity;
   const by = [...footprints.values()].filter((t) => Math.abs(wrapNear(t.pos[0] - c.x - mid)) < mid + t.fields * swell && Math.abs(t.pos[1] - c.y - mid) < mid + t.fields * swell);
   out.fill(0, first, first + CELLS * CELLS * FIELDS); // a tree of size 0 is none
   for (let a = 0; a < CELLS; a++) for (let b = 0; b < CELLS; b++) {
@@ -150,10 +151,12 @@ function grow(c: Chunk) {
     // None among houses and fields: towns plant their own.
     if (by.some((t) => { const dx = wrapNear(p[0] - t.pos[0]), dy = p[1] - t.pos[1]; return Math.hypot(dx, dy) / swell < t.toward[sector(Math.atan2(dy, dx))]; })) continue;
     const elev = ctx.terrain.elevFt(p), kind = KINDS.indexOf(kindAt(cover.biome, elev, p[1], dice(i, j, 4)));
+    tall = Math.max(tall, elev);
     out.set([p[0] - c.x, elev / FEET_PER_MILE, c.y - p[1], 0.75 + 0.55 * dice(i, j, 5), dice(i, j, 6) * 6.28, rank + RANKS * kind, 0.84 + 0.42 * dice(i, j, 7), Math.max(1e-4, dice(i, j, 8))], first + (a * CELLS + b) * FIELDS);
   }
   pool.sent(slot);
   c.slot = slot;
+  c.elev = tall > -Infinity ? tall : ctx.terrain.elevFt([c.x + mid, c.y + mid]);
   c.stale = false;
 }
 
@@ -168,6 +171,7 @@ function weigh() {
     const total = each.reduce((a, b) => a + b, 0);
     if (total > cap) limit = Math.max(most * 0.2, then * Math.max(0.6, (cap / total) ** 0.6));
     else if (total < cap * 0.75) limit = Math.min(most, then * 1.15);
+    if (total > cap * 1.5) near = limit; // a turn into a deep wood
   }).catch(() => { /* the card was taken away */ }).finally(() => { if (mine === pool) asked = false; });
 }
 /** Lets go of chunks left behind, and marks those whose ground has changed. */
@@ -184,7 +188,7 @@ function catchUp() {
 /** Walks down from the coarsest chunks and stops where one is fine enough for its distance. */
 function choose(): Chunk[] {
   const out: Chunk[] = [], [px, py] = ctx.flight.pos, cut = uCut.value, over = heightOver();
-  const wanted = new Set<Chunk>(), home = ctx.space.toScene([px, py], ctx.terrain.elevFt([px, py]), new Vector3());
+  const wanted = new Set<Chunk>();
   /** The best trees at hand for a square: null while there are none. A coarse chunk holds some of the very
    *  same trees as the finer ones inside it, so it stands in for them until they have grown. */
   const visit = (level: number, i: number, j: number): Chunk[] | null => {
@@ -193,10 +197,10 @@ function choose(): Chunk[] {
     if (d > cut) return [];
     let c = chunks.get(key);
     // Out of sight, with room for a turn of the head before the next look.
-    at.set(x + size / 2 - px, home.y, py - y - size / 2); at.x += home.x; at.z += home.z;
+    ctx.space.toScene([x + size / 2, y + size / 2], !c || c.stale ? ctx.terrain.elevFt([x + size / 2, y + size / 2]) : c.elev, at);
     ball.set(at, size * 0.75 + 0.3 * d ** 0.5 + 0.15 * d);
     if (!frustum.intersectsSphere(ball)) return [];
-    if (!c) chunks.set(key, (c = { key, level, i, j, x, y, size, slot: -1, stale: true, seen: tick, away: d }));
+    if (!c) chunks.set(key, (c = { key, level, i, j, x, y, size, slot: -1, elev: 0, stale: true, seen: tick, away: d }));
     c.seen = tick; c.away = d;
     if (c.stale) wanted.add(c);
     const own = c.slot >= 0 ? [c] : null;
@@ -223,12 +227,12 @@ const vegetation: Layer = {
     pads = [...padsOf(c.world).values()];
     near = limit = NEAR[c.quality.tier];
     shapes = KINDS.flatMap((k) => (k in PLAIN ? [treeShape(k, false)] : [treeShape(k, true), treeShape(k, false)]));
-    pool = new Picked({ slots: SLOTS[c.quality.tier], perSlot: CELLS * CELLS, own: FIELDS / 4, slot: 1, shapes, room: BUDGET[c.quality.tier] * 2, pick });
+    pool = new Picked({ slots: SLOTS[c.quality.tier], perSlot: CELLS * CELLS, own: FIELDS / 4, slot: 1, shapes, room: BUDGET[c.quality.tier] * 4, pick });
     dress(c.style);
     for (const m of pool.meshes) c.scene.add(m);
     warm(pool.meshes[0], c); // the others share its shader
     const tell = (x0: number, y0: number, x1: number, y1: number, wide: number) => {
-      const x = ctx.flight.pos[0] + wrapNear((x0 + x1) / 2 - ctx.flight.pos[0]), half = (x1 - x0) / 2, [px, py] = ctx.flight.pos, far = FARTHEST + 1;
+      const x = ctx.flight.pos[0] + wrapNear((x0 + x1) / 2 - ctx.flight.pos[0]), half = (x1 - x0) / 2, [px, py] = ctx.flight.pos, far = FARTHEST + 1 + 2 * SPACING * CELLS * 2 ** TOP; // as far as catchUp() keeps chunks
       if (Math.abs(x - px) > half + far || y0 > py + far || y1 < py - far) return;
       news.push({ x0: x - half, x1: x + half, y0, y1, wide });
     };

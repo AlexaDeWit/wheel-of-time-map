@@ -57,10 +57,9 @@ The flight fails above 150 draw calls or 500,000 triangles in total on `low`. Ro
 
 | Layer | Draw calls | Triangles |
 |---|---|---|
-| terrain | 60 | 250,000 |
+| terrain | 60 | 200,000 |
 | water and roads | 20 | 45,000 |
-| settlements | 25 | 80,000 |
-| vegetation | 10 | 200,000 |
+| settlements and vegetation: a wood and a city are never both at their most | 35 | 200,000, and 80,000 for settlements alone |
 | landmarks | 25 | 50,000 |
 | sky | 5 | 5,000 |
 
@@ -100,7 +99,7 @@ They are written in TSL, three.js's shader language in TypeScript. There is no G
 
 - Build a layer's shader with `styledMaterial({ clip, color })` from `src/core/shader.ts`. `clip` is the vertex stage. `color()` runs in the fragment stage and returns linear colour and alpha: call `style.shade.terrain()`, `water()` or another, then `style.shade.haze()`. Hand values over with `varying()`.
 - Many of one thing: `new Instances(shape, material, most, { aExtra: 1 })`. Write `matrices` and `extra`, then call `show(n)`.
-- So many that sending them hurts: `Picked` in `src/core/picked.ts`. The things stay on the graphics card in slots of a fixed size, and a compute shader picks each frame which to draw and in which shape. The page sends a thing once, and one row of numbers a frame for each slot. What a thing looks like must come from its own numbers, never from its place in the list, which changes from frame to frame. Trees are the example, in `src/layers/vegetation/`. In a wood from above, a phone now draws up to 7,000 trees where it had 2,300, and a turn or a step sends none again. The cost on a real phone has not been measured yet.
+- So many that sending them hurts: `Picked` in `src/core/picked.ts`. The things stay on the graphics card in slots of a fixed size, and a compute shader picks each frame which to draw and in which shape. The page sends a thing once, and one row of numbers a frame for each slot. What a thing looks like must come from its own numbers, never from its place in the list, which changes from frame to frame. Trees are the example, in `src/layers/vegetation/`. In a wood from above, a phone now draws up to 7,000 trees where it had 2,300, and a turn or a step sends none of those again. The cost on a real phone has not been measured yet.
 - A building, tree or landmark takes its material from `style.material(role, { tint, place })`. `place` is a `Placing`, which says where each vertex goes: `inMesh`, `seated`, or your own.
 - `toVar()` anything used twice, or its sums are written out again at each use. Only a `toVar()` can be changed inside `If()`. A `return` inside `If()` doesn't leave the function, so set a variable in each branch.
 - Values that change each frame are `uniform(...).setGroup(renderGroup)`. In a shader, read the scene's own from `sceneUniforms`.
