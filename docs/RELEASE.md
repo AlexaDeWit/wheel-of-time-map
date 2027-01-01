@@ -19,3 +19,5 @@ The map is at https://alexadewit.github.io/wheel-of-time-map/. The site and the 
 **The public check** (`findPrivate` in `tools/release/stage.mjs`) refuses kinds of files that aren't part of the map, names, addresses and paths from the project, and quotations of 12 words or more in the world data. It can't recognise book text without quotation marks, and doesn't look for quotations in the code: `look`, `terrain` and `fills` must be in our own words. Everything in `world.json` can be read by anyone.
 
 **The page** loads only its own files, no other host. The staged flight enforces this and the 8 MB first view.
+
+**The shared link.** `index.html` holds the title, text and picture that social sites show for a link to the map. The picture is `public/social-card.jpg`, a real view drawn by `tools/card/make.mjs` from the baked world. Draw it again when the map looks better, and keep its `og:image:alt` true to it. Social sites keep an old card for a while.
