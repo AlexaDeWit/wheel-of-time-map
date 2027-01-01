@@ -4,9 +4,13 @@ import type { CultureKit } from '../format';
 import { goldenBarge } from './golden-barge';
 import { houses } from './houses';
 import { littleTower } from './little-tower';
+import { fortress } from './malden';
 import { parts } from './parts';
 import { saltHouse } from './salt-house';
+import { saltWells } from './salt-wells';
+import { GRAY, warehouses } from './warehouses';
 import { whiteRing } from './white-ring';
+import { works } from './works';
 
-const kit: CultureKit = { id: 'altaran-inland', name: 'Inland Altara', people: 'altaran', lasts: ['stone', 'whitestone', BRICK], parts, houses, buildings: [littleTower, saltHouse, whiteRing, goldenBarge] };
+const kit: CultureKit = { id: 'altaran-inland', name: 'Inland Altara', people: 'altaran', lasts: ['stone', 'whitestone', BRICK, GRAY], parts: { ...parts, ...works }, houses, buildings: [littleTower, saltHouse, whiteRing, goldenBarge, saltWells, warehouses, fortress] };
 export default kit;
