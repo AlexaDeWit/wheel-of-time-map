@@ -102,8 +102,8 @@ type Weave = ReturnType<typeof weave>;
 /** Slow noise whose swells stay about as many threads wide at any height. It morphs with distance, never jumps. */
 function swell(w: Weave, threads: number, drift?: F): F {
   const a = w.size.mul(threads).toVar();
-  const of = (size: F) => { // drift: how many of its cells it has moved
-    const g = grid(w.whole, w.at, size).toVar(), at = (drift ? g.zw.add(drift.mul(a).div(size)) : g.zw).toVar();
+  const of = (size: F) => { // drift: how many of its own cells it has moved, so that no size jumps when threads double
+    const g = grid(w.whole, w.at, size).toVar(), at = (drift ? g.zw.add(drift) : g.zw).toVar();
     return noise(g.xy.add(floor(at)) as V2, fract(at) as V2, round(size));
   };
   const n = of(a).toVar();
@@ -259,9 +259,10 @@ function water(s: Surface, depthFt: F, flow: F): V4 {
     // repeating, so there the open sea lies calm.
     const out = clamp(off.div(w.ideal.mul(9)), 0, 1).toVar(), calm = smoothstep(250, 1100, s.viewMiles).toVar();
     const r = float(1).sub(out).mul(float(1).sub(out)).mul(-1.6).add(swell(w, 32, uTime.mul(0.006)).sub(0.5).mul(float(1).sub(calm)).mul(out.mul(3).add(1))).add(8.5).toVar();
+    const rows = (y: F) => select(mod(y, 8).lessThan(1), 1, hash(vec2(mod(y, 512), 7)).mul(0.25)) as unknown as F;
     const f = fract(r).toVar(), sheet = select(mod(floor(r), 2).lessThan(0.5), 0.1, 0.72) as unknown as F;
     c.assign(mix(down, up, sheet).mul(float(1).sub(smoothstep(0.8, 1, f).mul(0.16)).add(float(1).sub(smoothstep(0, 0.14, f)).mul(0.1)))); // a lit crest, and the shade of the next sheet
-    c.assign(mix(c, mix(down, up, select(mod(w.id.y, 8).lessThan(1), 1, w.row.mul(0.25)) as unknown as F), calm.mul(out)));
+    c.assign(mix(c, mix(down, up, mix(rows(w.id.y), rows(floor(w.id.y.div(2))), w.next)), calm.mul(out)));
   });
   c.mulAssign(float(1).sub(clamp(depthFt.div(9000), 0, 1).mul(0.22)));
   If(flows.not().and(off.lessThan(w.size.mul(1.1))).and(steep.greaterThan(0.2)), () => { c.assign(foam); });
