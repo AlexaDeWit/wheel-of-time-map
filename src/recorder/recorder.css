@@ -1,0 +1,19 @@
+/* Layout only: every colour and font comes from the style pack. */
+.recording > :not(.recorder):not(.map-labels) { display: none !important; }
+.recorder { position: absolute; inset: 0; z-index: 5; font: 13px/1.35 var(--ui-font); color: var(--ui-text); font-variant-numeric: tabular-nums; }
+.recorder .note { position: absolute; top: 12px; left: 12px; margin: 0; padding: 6px 12px; background: var(--ui-bg); border-radius: 8px; }
+.recorder .sheet { box-sizing: border-box; max-width: 720px; max-height: 100%; margin: 0 auto; padding: 12px; overflow-y: auto; pointer-events: auto; background: var(--ui-bg); }
+.recorder h2 { margin: 0 0 4px; font-size: 17px; }
+.recorder h3 { margin: 8px 0 2px; font-size: 12px; color: var(--ui-accent); }
+.recorder p { margin: 0 0 4px; }
+.recorder .sheet > p:not(.small) { color: var(--ui-muted); font-size: 11px; }
+.recorder .bars { display: block; width: 100%; margin: 6px 0; border-bottom: 1px solid var(--ui-border); }
+.recorder table { width: 100%; border-collapse: collapse; font-size: 11px; }
+.recorder th { font-weight: 500; color: var(--ui-muted); text-align: right; }
+.recorder td { text-align: right; white-space: nowrap; border-top: 1px solid var(--ui-border); }
+.recorder td:first-child { text-align: left; }
+.recorder .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.recorder .two p { font-size: 11px; line-height: 1.25; }
+.recorder .buttons { display: flex; gap: 8px; margin: 8px 0; }
+.recorder button { min-height: 44px; padding: 0 16px; font: inherit; color: var(--ui-accent); background: none; border: 1px solid var(--ui-border); border-radius: 8px; }
+.recorder:has(.bars) { background: var(--ui-bg); pointer-events: auto; }

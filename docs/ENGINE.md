@@ -16,7 +16,7 @@
 
 If Chromium is missing, run `npx playwright install --no-shell chromium`.
 
-Address options: `?world=test-world`, `?style=<id>`, `?tier=low|mid|high`. In the console, `__map.ctx` is the live context and `__map.stats` has draw calls, triangles and script time by layer.
+Address options: `?world=test-world`, `?style=<id>`, `?tier=low|mid|high`, and `?record`, which measures how evenly the map moves on this device (see [SMOOTHNESS.md](SMOOTHNESS.md)). In the console, `__map.ctx` is the live context and `__map.stats` has draw calls, triangles and script time by layer.
 
 The loader uses `public/world/world.json`, one file holding `World` with its `meta`, or the test world if that is missing.
 
