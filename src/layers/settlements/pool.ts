@@ -31,12 +31,11 @@ const uEyeY = uniform(0).setGroup(renderGroup);
 /** The sides of the view, from the eye. */
 const sides = Array.from({ length: 6 }, () => new Vector4()), uSides = uniformArray(sides, 'vec4').setGroup(renderGroup);
 /** Kinds there can be at once: a shape and its material each. One that has a plain form takes two. A street of houses from a
- *  kit takes some 60, Emond's Field 234, and a palace up to 250. Each keeps a list of ROOM numbers on the card, all in one
- *  buffer, and that may be no larger than 128 MB. */
-const KINDS = { low: 704, mid: 704, high: 800 } as const, MOST_KINDS = 800;
+ *  kit takes some 60, Emond's Field 234, and a palace up to 250. Each takes a few numbers on the card. */
+const KINDS = 1_024;
 /** For each kind, how far its plain form differs from it along each side, as a share of that side. Then what stands in
  *  for it: 0 nothing ever does, 1 the next kind, 2 nothing at all, 3 the next three, which are a tree from farther and farther off. */
-export const forms = Array.from({ length: MOST_KINDS }, () => new Vector4()), uForms = uniformArray(forms, 'vec4').setGroup(renderGroup);
+export const forms = Array.from({ length: KINDS }, () => new Vector4()), uForms = uniformArray(forms, 'vec4').setGroup(renderGroup);
 /** How many times further off than it is long something must be to change unseen. */
 export const uFine = uniform(1000).setGroup(renderGroup);
 /** How near a tree has its leaves, its boughs, and more than an outline, in its own heights and as shares of `uSeen`. So
@@ -158,7 +157,7 @@ export function* colourSteps({ n, data, paint, mats, stale }: Stock, style: Styl
 /** Takes in what draft.ts made, a little at a time. `kinds` gives the pool's number for each of its keys. */
 export function* stocked(numbers: Numbers, kinds: readonly number[], mats: readonly string[], style: StylePack): Generator<false, Stock> {
   const { n, data } = numbers, blocks = Math.ceil(n / BLOCK);
-  const has: number[] = [], first = new Uint32Array(blocks + 1), seen = new Int32Array(MOST_KINDS).fill(-1);
+  const has: number[] = [], first = new Uint32Array(blocks + 1), seen = new Int32Array(KINDS).fill(-1);
   for (let i = 0, o: number = AT.kind; i < n; i++, o += PART) {
     const b = Math.floor(i / BLOCK), known = kinds[data[o]], k = (data[o] = Math.max(0, known));
     if (known < 0) data.fill(0, o - AT.kind, o - AT.kind + AT.up); // there was no room for its shape: it has no size, so that no other shows in its place
@@ -178,8 +177,6 @@ export interface Show { houses: number; quarters?: number; wards?: number; walls
 /** Blocks on the card at once: all of a great city, and everything near the camera in full, with some to spare for a
  *  turn of the head. A street in Tar Valon shows 8,500 on low and 15,000 on high, and a full turn in Caemlyn needs 18,500 and 23,000. Each takes 3 KB. */
 const BLOCKS = { low: 20_000, mid: 24_000, high: 30_000 } as const;
-/** The most of one kind in view at once. */
-const ROOM = { low: 18_000, mid: 26_000, high: 40_000 } as const;
 
 /** The blocks of a stock that it takes to show so much of it. */
 function blocksOf(s: Stock, show: Show): number[] {
@@ -193,28 +190,26 @@ function blocksOf(s: Stock, show: Show): number[] {
 }
 
 /** How much there can be on the card. */
-export const roomOn = (tier: keyof typeof ROOM) => ({ slots: BLOCKS[tier], perSlot: BLOCK, own: PART / 4, room: ROOM[tier], most: KINDS[tier] });
+export const roomOn = (tier: keyof typeof BLOCKS) => ({ slots: BLOCKS[tier], perSlot: BLOCK, own: PART / 4, most: KINDS });
 export class Pool {
   readonly picked: Picked;
-  private readonly most: number;
   private readonly kinds = new Map<string, number>();
   /** The key of each kind, how many claims it has, and how many places it takes: 1, 2, or 0 for a plain form. */
   private readonly keys: string[] = [];
-  private readonly claims = new Int32Array(MOST_KINDS);
-  private readonly places = new Uint8Array(MOST_KINDS);
+  private readonly claims = new Int32Array(KINDS);
+  private readonly places = new Uint8Array(KINDS);
   private readonly materials = new Map<string, Material>();
   /** Those whose shader is still being made. */
   private readonly making = new Set<Material>();
   /** The material of each mesh. */
   private readonly mats: string[] = [];
   /** How many blocks that show hold each kind. */
-  private readonly held = new Int32Array(MOST_KINDS);
+  private readonly held = new Int32Array(KINDS);
   private readonly stocks = new Set<Stock>();
   private now = 0;
   private some = false;
-  constructor(private readonly ctx: Pick<Ctx, 'renderer' | 'camera' | 'scene' | 'quality'>, private style: StylePack, private readonly mostKinds: number = KINDS[ctx.quality.tier]) {
+  constructor(private readonly ctx: Pick<Ctx, 'renderer' | 'camera' | 'scene' | 'quality'>, private style: StylePack, private readonly mostKinds = KINDS) {
     const { tier } = ctx.quality;
-    this.most = ROOM[tier];
     dyeTrees(style);
     this.picked = new Picked({ ...roomOn(tier), slot: ROW / 4, shapes: [], most: mostKinds, pick });
     this.picked.flush(ctx.renderer); // the buffers are made now, not on the way
@@ -333,10 +328,10 @@ export class Pool {
     }
     this.picked.send(s.slots[b], part.length < size ? blank : part);
   }
-  /** How much the card drew, as a share of `cap` triangles or of the room for one kind, whichever is fuller. */
+  /** How much the card drew, as a share of `cap` triangles. */
   async fullness(cap: number): Promise<number> {
-    const each = await this.picked.counted(this.ctx.renderer);
-    return Math.max(this.picked.triangles / cap, Math.max(...each) / this.most);
+    await this.picked.counted(this.ctx.renderer);
+    return this.picked.triangles / cap;
   }
   /** Lets the card pick. Once a frame, after place(). */
   flush(camera: Camera, view: Frustum) {
