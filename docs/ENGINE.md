@@ -73,7 +73,7 @@ The world is drawn on a sphere, since Alexandra tried it on 1 January 2027 and c
 
 - Work in flat book miles and scene units as always. The globe comes in at the very last step, and near the camera the two agree.
 - In a shader, go from a scene position to the screen with `toClip()`, `toView()` or `toClipAlong()`, or put a vector from the eye through `eyed()`. The camera's matrices alone are wrong on the globe. Give `sight()` the vertex's own position, not a varying.
-- On the CPU, put a scene position through `bent()` before measuring its distance from the camera, its place on screen or whether it is in view. three.js culls by flat positions, so the app lets it do so only where the two hardly differ.
+- On the CPU, put a scene position through `bent()` before measuring its distance from the camera, its place on screen or whether it is in view. three.js culls by flat positions, so `src/core/view.ts` does that instead.
 - `globe` is null only in the gallery and some tests, whose ground is flat. The shared shader helpers allow for that; the map's own layers needn't. In `src/flight/rig.ts`, move with `go()` and measure with `way()`. Long trips follow `globe.arc()`.
 - Round the poles, where no book says anything, `Surface.bare` tells the style how unfinished the map is. Styles may ignore it.
 - `node tools/globe/look.mjs OUT orbit pole street` takes pictures.
@@ -94,7 +94,7 @@ The flight fails above 150 draw calls or 850,000 triangles in total on `low`. It
 
 ## Skipping what is off screen
 
-three.js skips an object whose bounds are off screen (`frustumCulled`), but it only knows the bounds of geometry as stored. Our shaders raise the ground and place instances, so most layers turn that off and must do the test themselves:
+The app skips an object with `frustumCulled` whose bounds are off screen or behind the globe (`src/core/view.ts`), but it only knows the bounds of geometry as stored. Our shaders raise the ground and place instances, so most layers turn that off and must do the test themselves:
 
 - Split the layer into pieces small enough to skip: a patch of ground, a stand of trees, a block of a big town. Test each against the camera's frustum.
 - Or let the graphics card do it: see `Picked` below.

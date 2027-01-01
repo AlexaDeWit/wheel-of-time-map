@@ -4,7 +4,7 @@ import { BufferGeometry, Color, Float32BufferAttribute, Mesh, type Node, type No
 import { abs, float, int, max, min, mix, positionGeometry, select, smoothstep, texture, varying, vec2, vec3, vec4 } from 'three/tsl';
 import { Biome, type Ctx, type StylePack } from '../../contracts';
 import { DISC } from '../../core/globe';
-import { modelAt, sight, styledMaterial, surface, toClip, type V3 } from '../../core/shader';
+import { modelAt, sight, styledMaterial, surface, toClip, warm, type V3 } from '../../core/shader';
 import { eyeOf } from './course';
 import { Field } from './field';
 
@@ -65,6 +65,8 @@ export class Sea {
         return vec4(style.shade.haze(c.rgb, miles, dir), 1);
       },
     });
+    const { material } = this.mesh; // ahead of the way down from orbit, where there is no sea yet
+    void warm(this.mesh, this.ctx, () => !!this.mesh.parent && this.mesh.material === material);
   }
 
   update() {
