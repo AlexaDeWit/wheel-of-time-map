@@ -7,6 +7,7 @@ import { grand } from '../altaran/grand';
 import { parts as andor } from '../andor/parts';
 import { parts as tear } from '../tear/parts';
 import { catParts } from './cat-parts';
+import { freeParts } from './free-parts';
 import { emblems } from './emblems';
 
 type P = readonly [number, number];
@@ -244,4 +245,4 @@ const own: Forms = {
     plain: (m) => { m.at(1).lathe([[0.5, 0.5], [1.4, 3.2], [1.3, 6], [0.4, 8.1], [0, 8.1]], 6).at(0.95).beam([-1.9, 0.2, 0], [1.9, 0.2, 0], 0.4, 0.9); },
   },
 };
-export const parts: Forms = { ...from(andor, ANDOR), ...wider(andor, 1.62, ['surround', 'casement', 'portal', 'door-arched']), pier: { ...andor.pier, stretch: [1.5, 2, 1.5] }, slates: { ...andor.slates, stretch: [1.45, 1.6, 1.75] }, 'slates-end': { ...andor['slates-end'], stretch: [1.45, 1.6, 1.75] }, ...wider(grand, 2.8, ['statue']), ...from(tear, ['fieldstone']), ...from(grand, ['pedestal', 'basin', 'water']), ...own, ...catParts, ...emblems } satisfies Record<string, Form>;
+export const parts: Forms = { ...from(andor, ANDOR), ...wider(andor, 1.62, ['surround', 'casement', 'portal', 'door-arched']), pier: { ...andor.pier, stretch: [1.5, 2, 1.5] }, slates: { ...andor.slates, stretch: [1.45, 1.6, 1.75] }, 'slates-end': { ...andor['slates-end'], stretch: [1.45, 1.6, 1.75] }, ...wider(grand, 2.8, ['statue']), ...from(tear, ['fieldstone']), ...from(grand, ['pedestal', 'basin', 'water']), ...own, ...catParts, ...freeParts, ...emblems } satisfies Record<string, Form>;

@@ -2,7 +2,7 @@
 
 Alexandra wants the map to show how differently its peoples live and govern themselves, not only how they build. This is a lasting part of the map, added a little at a time.
 
-**First things first.** Getting the basic systems right comes before any of this is drawn: see "Systems before detail" in `BUILD.md`. Until then, research may go on and nothing here changes the map.
+The cards of places and nations show these records since January 2027 (`src/layers/ui/peoples.ts`). So whatever is written here can be read on the map after the next publish.
 
 ## The records
 
@@ -10,6 +10,7 @@ Alexandra wants the map to show how differently its peoples live and govern them
 
 | Field | Holds |
 |---|---|
+| `title` | The heading on the card, where "How the ... live" made from `name` would read badly |
 | `regions`, `cultures`, `places` | Where they live: region ids, settlement kits (`culture` on a place), and single places that neither covers |
 | `details` | Short sentences in our own words, each on one subject (`about`): homes, town, power, dress, work, food, customs, worship, feasts, death, neighbours |
 | `above` | What could show from the air. `drawn` lists the places where it does |
@@ -28,7 +29,7 @@ To add a fact, read the passage first. Then write one plain sentence that could 
 - **Daily life comes first.** The card describes people as they live around 998 NE. Put what happens later in `open`, for a view of a later time.
 - No temples or priests were found in the novels' nations, so no town gets one. The guide says the Children of the Light were founded as a priesthood, which is a different thing from a temple in every town.
 
-## Drawing it, once the systems hold
+## Drawing it
 
 A cycle that takes a place reads its people's record in step 2, adds what it learns, and picks one or two things from `above` that change the picture most. It lists the place in `drawn`. By level:
 
@@ -43,7 +44,7 @@ Big shapes beat small props. A mile of bare ground round Fal Dara or Cairhien's 
 
 Good first steps, in order:
 
-1. Ways of life on place and nation cards. It needs no new drawing.
+1. Ways of life on place and nation cards. Done.
 2. The Aiel at Cold Rocks Hold, as the worked example. The general `hold` layout has crops on the canyon floor and bare rock above. The text has the reverse: an open floor, with roof gardens climbing halfway up both sides (TSR 49).
 3. Borderland towns: cleared ground, lit streets, signal towers.
 4. The Tuatha'an, who have no place on the map: a camp that is somewhere else on each visit.

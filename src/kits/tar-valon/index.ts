@@ -3,11 +3,12 @@
 import type { CultureKit } from '../format';
 import { cat } from './cat';
 import { country } from './country';
+import { freeHand, GILT, GREEN } from './free-hand';
 import { granary } from './granary';
 import { houses } from './houses';
 import { inns } from './inns';
-import { BRICK, BROWN, CAT, GRAY, REDSTONE, WHITE } from './mats';
+import { BRICK, BROWN, CAT, CREAM, GRAY, REDSTONE, WHITE } from './mats';
 import { parts } from './parts';
 
-const kit: CultureKit = { id: 'tar-valon', name: 'Tar Valon', people: 'tar-valon', lasts: [WHITE, 'stone', GRAY, BRICK, BROWN, CAT, REDSTONE], parts, houses, buildings: [...inns, cat, granary, ...country] };
+const kit: CultureKit = { id: 'tar-valon', name: 'Tar Valon', people: 'tar-valon', lasts: [WHITE, 'stone', GRAY, BRICK, BROWN, CAT, REDSTONE, CREAM, GREEN, GILT], parts, houses, buildings: [...inns, cat, granary, ...freeHand, ...country] };
 export default kit;

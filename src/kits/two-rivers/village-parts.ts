@@ -45,10 +45,10 @@ function planked(m: Model, { long, wide, hump, planks, bents, rail }: { long: nu
   }
 }
 
-const SPAN = 15, ARCH_L = 78, ARCH_W = 27, CROWN = 9;
+const SPAN = 15, ARCH_L = 78, ARCH_W = 27, CROWN = 4.8;
 /** A broad stone bridge of one low arch along x, with a wall to each side. y = 0 is the road. */
 function arched(m: Model, rich: boolean) {
-  const road = (x: number) => 0.2 + CROWN * Math.max(0, 1 - ((2 * x) / ARCH_L) ** 2), n = rich ? 16 : 4, under = (x: number) => -3 + (CROWN + 1) * Math.sqrt(Math.max(0, 1 - (x / SPAN) ** 2)), half = ARCH_W / 2, top = 2.9;
+  const K = 0.35, road = (x: number) => 0.2 + (CROWN * Math.max(0, Math.hypot(1, K) - Math.hypot((2 * x) / ARCH_L, K))) / (Math.hypot(1, K) - K), n = rich ? 16 : 4, under = (x: number) => -3 + (CROWN + 1) * Math.sqrt(Math.max(0, 1 - (x / SPAN) ** 2)), half = ARCH_W / 2, top = 2.9;
   const xs = [-ARCH_L / 2, ...(rich ? [-32, -26, -20] : []), ...Array.from({ length: n + 1 }, (_, i) => -SPAN * Math.cos((i / n) * Math.PI)), ...(rich ? [20, 26, 32] : []), ARCH_L / 2];
   for (let i = 1; i < xs.length; i++) {
     const a = xs[i - 1], b = xs[i], open = Math.abs((a + b) / 2) < SPAN, la = open ? under(a) : -4, lb = open ? under(b) : -4, ya = road(a) + top, yb = road(b) + top;
@@ -88,7 +88,7 @@ const sack = (m: Model, x: number, y: number, z: number, k: number, lying: boole
 export const villageParts: Forms = {
   'wagon-deck': { size: [54, 8.5, 22], stretch: [1.35, 1.2, 1.25], fine: (m) => planked(m, { long: 54, wide: 21.4, hump: 4.2, planks: 62, bents: [-8.5, 8.5], rail: 3.5 }, true), plain: (m) => planked(m, { long: 54, wide: 21.4, hump: 4.2, planks: 0, bents: [-8.5, 8.5], rail: 3.5 }, false) },
   'foot-deck': { size: [34, 7, 6.6], stretch: [1.35, 1.2, 1.3], fine: (m) => planked(m, { long: 34, wide: 6, hump: 2.9, planks: 46, bents: [-5, 5], rail: 3.2 }, true), plain: (m) => planked(m, { long: 34, wide: 6, hump: 2.9, planks: 0, bents: [-5, 5], rail: 3.2 }, false) },
-  'green-arch': { size: [80, 12, 27], stretch: [1.25, 1.2, 1.25], fine: (m) => arched(m, true), plain: (m) => arched(m, false) },
+  'green-arch': { size: [80, 9.5, 27], stretch: [1.25, 1.2, 1.25], fine: (m) => arched(m, true), plain: (m) => arched(m, false) },
 
   /** A mill wheel that the stream pushes from below. It stands in the plane of x, its axle along z towards the mill at -z. */
   'mill-wheel': {

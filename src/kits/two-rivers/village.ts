@@ -5,17 +5,17 @@ import { signs, type Building, type Raise } from '../format';
 import { BROWN as LEATHER } from '../travelers/stuffs';
 import { book, chimney, doorway, lamp, lights, raise, SIZES, spread, unsigned, type Frame } from './build';
 
-/** Open towards the road, with stone round its fire. */
+/** Boards on a foot of stone, and open towards the road. */
 function smithy(b: Raise) {
   const W = 34, D = 28, H = 11, rise = 20, T = 1.6, s = b.walls(W, D), roof = { w: W, deep: D, rise, up: H }, in2 = b.walls(W - 2 * T, D - 2 * T);
-  for (const [x, z, w, d] of [[0, -D / 2 + T / 2, W, T], [-W / 2 + T / 2, T / 2, T, D - T], [W / 2 - T / 2, T / 2, T, D - T]]) b.put('block', 'stone', x, 0, z, { size: [w, H, d], seen: 0, shade: 0.95 });
-  for (const k of ['back', 'left', 'right'] as const) { const wide = k === 'back' ? W : D; s[k].bays('cobble', 'stone', wide, 0.8, { size: [undefined, H - 0.8], seen: 0 }); s[k].bays('footing', 'stone', wide, 0, { size: [undefined, 1.4] }); }
-  for (const e of [-1, 1]) s.front.put('block', 'stone', e * (W / 2 - 1), 0, -0.4, { size: [2, H, 1.4], seen: 0 });
+  for (const [x, z, w, d] of [[0, -D / 2 + T / 2, W, T], [-W / 2 + T / 2, T / 2, T, D - T], [W / 2 - T / 2, T / 2, T, D - T]]) b.put('block', 'wood', x, 0, z, { size: [w, H, d], seen: 0, shade: 0.95 });
+  for (const k of ['back', 'left', 'right'] as const) { const wide = k === 'back' ? W : D; s[k].bays('boards', 'wood', wide, 1.2, { size: [undefined, H - 1.2], seen: 0 }); s[k].bays('footing', 'stone', wide + 0.5, 0, { size: [undefined, 1.8], seen: 0 }); }
+  for (const e of [-1, 1]) s.front.put('block', 'wood', e * (W / 2 - 1), 0, -0.4, { size: [2, H, 1.4], seen: 0 });
   b.roof('thatch', THATCH, roof).gables('wood', roof);
   for (const x of [-5.6, 5.6]) s.front.put('post-braced', 'wood', x, 0, -0.7, { size: [undefined, 9.3, undefined], seen: 0 });
   s.front.put('box', 'wood', 0, 9.1, -0.7, { size: [W, 1, 1], seen: 0, shade: 0.9 });
   for (const e of [s.left, s.right]) e.put('window-small', 'wood', 0, H + 5, 0.1);
-  s.left.put('window', 'wood', 3, 3.6, 0.3); s.right.put('barn-door', 'wood', -6, 0, 0.3, { size: [7.8, 7.8, undefined], shade: 0.95 });
+  s.left.put('window', 'wood', 3, 3.6, 0.3); s.back.put('window', 'wood', -12.5, 3.6, 0.3); s.right.put('barn-door', 'wood', -6, 0, 0.3, { size: [7.8, 7.8, undefined], shade: 0.95 });
 
   // Inside: the fire at the back, the bellows at its side, and the anvil a step away from it.
   b.put('yard', YARD, 0, 0.05, 1, { size: [36, 0.12, 30], seen: 0, shade: 0.75 });
@@ -23,7 +23,7 @@ function smithy(b: Raise) {
   back.put('forge-hearth', 'stone', -4, 0, 0, { seen: 3, shade: 0.8 }).put('embers', 'glow', -4, 2.8, 2.7, { seen: 1 });
   b.put('bellows', LEATHER[0], -11.6, 0, -8.4, { size: [undefined, 7, undefined], turn: -Math.PI / 2, seen: 3, shade: LEATHER[1] });
   b.put('stump', 'wood', -3, 0, 0.6).put('anvil', DARK, -3, 2, 0.6, { turn: 0.25, shade: 1.3, seen: 2 }).put('stump', 'wood', 5, 0, 2).put('anvil', DARK, 5, 2, 2, { turn: -0.5, size: [2.9, 1.15, 0.95], shade: 1.3, seen: 2 });
-  b.put('barrel', 'wood', 1.8, 0, -5.6, { size: [2.6, 2.4, 2.6], shade: 0.8 });
+  b.put('barrel', 'wood', 1.8, 0, -7.6, { size: [2.6, 2.4, 2.6], shade: 0.8 }).put('barrel', 'wood', 4.7, 0, -8, { size: [2.6, 2.4, 2.6], shade: 0.9 }); // to quench in
   for (const [side, x] of [[in2.back, -7], [in2.left, -3]] as const) side.from(0, 0, 0, Math.PI).put('smith-tools', 'wood', x, 4, 0.05, { seen: 2 }); // on the inner faces
   b.put('table', 'wood', 11.4, 0, -9.4, { size: [7.6, 2.8, 2.8], shade: 0.8 });
   b.put('grindstone', 'stone', 11, 0, 3, { turn: 0.4 });
@@ -40,7 +40,8 @@ export const forge: Building = {
     { what: 'Alsbet Luhhan lets no smith’s work into the house. Her husband has to sharpen her knives outside.', basis: 'book', src: book('EotW', 27) },
     { what: 'He works at more than one anvil, with great leather bellows that have long handles.', basis: 'book', src: book('TSR', 45) },
     { what: 'Built again after Winternight, then burned by the Whitecloaks. For a time he works under an open shed near the Green.', basis: 'book', src: book('TSR', 29, ['TSR', 45]) },
-    { what: 'The smithy is of river stone under thatch and open towards the road. The house is white, like its neighbours.', basis: 'guess', why: 'Neither is ever described. Stone keeps a forge fire from the walls, and the inn has the only tiles in the village.' },
+    { what: 'The smithy has wooden walls with windows, and barrels beside the hearth to quench in.', basis: 'inferred', src: book('ToM', 'prologue'), why: 'Perrin works in such a room in a dream, and the same dream then shows it as Master Luhhan’s smithy.' },
+    { what: 'A stone foot, thatch, and a front that opens towards the road. The house is white, like its neighbours.', basis: 'guess', why: 'None of this is told. The inn has the only tiles in the village.' },
     { what: 'Iron bars against the wall, charcoal under a lean-to, a grindstone, a trough and a cart that waits for mending.', basis: 'guess', why: 'What a country smith needs about him.' },
     SIZES,
   ],
@@ -61,7 +62,7 @@ export const forge: Building = {
     chimney(at, H, -11, 0, 5); chimney(at, H, 12.6, 2, 4.4, 4);
     h.front.put('bench', 'wood', 8.4, 0, 1.5, { size: [5, undefined, undefined] }); h.back.put('firewood', 'wood', -7, 0, 0.5, { size: [8, 4.6, undefined] }).put('barrel', 'wood', 16, 0, 1.8);
     for (const [x, z, turn, long] of [[27, -41, 0, 50], [1.6, -29, Math.PI / 2, 24], [52, -22, Math.PI / 2, 38]]) b.from(x, 0, z, turn).bays('fence', 'wood', long, 0); // the kitchen garden
-    for (let i = 0; i < 4; i++) b.put('strip', i % 2 ? 'leaf|7' : 'leaf|1', 16 + i * 8, 0.02, -31, { size: [5, 0.5, 15], seen: 0, shade: 0.9 + 0.1 * (i % 2) });
+    for (let i = 0; i < 4; i++) b.put('strip', i % 2 ? 'leaf' : 'leaf|4', 16 + i * 8, 0.02, -31, { size: [5, 0.5, 15], seen: 0, shade: 0.9 + 0.1 * (i % 2) });
   },
 };
 
@@ -69,10 +70,10 @@ export const mill: Building = {
   id: 'thanes-mill', name: 'Thane’s mill', place: 'emonds-field', ground: [150, 116],
   sign: null,
   says: [
-    { what: 'Jon Thane’s mill stands on the Winespring Water, east of the village, where willows line the banks.', basis: 'book', src: book('EotW', 1, ['TSR', 30]) },
+    { what: 'Jon Thane’s mill stands on the Winespring Water, east of the village, with willows here and there along the banks.', basis: 'book', src: book('EotW', 1, ['TSR', 30]) },
     { what: 'He has men working under him there, and likes a thing done right the first time.', basis: 'book', src: book('TGH', 7) },
-    { what: 'It burns on the day of the last battle for the village. He sees the smoke of it from the line.', basis: 'book', src: book('TSR', 56) },
-    { what: 'It is a watermill and grinds grain.', basis: 'inferred', src: book('EotW', 1), why: 'It is named together with the stream, and Jon Thane is called the miller. No wheel is mentioned.' },
+    { what: 'It burns before the last battle for the village. Jon Thane, in the line of defenders, has seen the smoke of it.', basis: 'book', src: book('TSR', 56) },
+    { what: 'It is a watermill and grinds grain.', basis: 'inferred', src: book('EotW', 1, ['EotW', 2]), why: 'It is named together with the stream, and Jon Thane is called the miller. No wheel is mentioned.' },
     { what: 'Two floors, river stone below and a white frame above, under thatch.', basis: 'guess', why: 'The mill is never described. This is how the inn is built, and thatch is on every other roof.' },
     { what: 'A wheel that the stream pushes from below, in a race of stone with a gate to close it. Sacks go up by a chain into the loft, so that the grain runs down through the stones by its own weight.', basis: 'guess', why: 'The land there falls gently, and the stream is swift. Country mills of many lands worked so.' },
     SIZES,
@@ -103,11 +104,11 @@ export const wagonBridge: Building = {
   id: 'wagon-bridge', name: 'The Wagon Bridge', place: 'emonds-field', ground: [24, 56],
   sign: null,
   says: [
-    { what: 'It crosses the Winespring Water by the inn, at the east end of the Green. It is wider than the two footbridges and stout enough for wagons.', basis: 'book', src: book('EotW', 1) },
+    { what: 'It crosses the Winespring Water by the inn, at the east end of the Green. It is wider than the two footbridges, and strong enough to carry a wagon.', basis: 'book', src: book('EotW', 1) },
     { what: 'It is wood: heavy timbers and thick planks, which rumble under a wagon.', basis: 'book', src: book('EotW', 3, ['TSR', 29], ['TSR', 45]) },
     { what: 'The North Road begins here.', basis: 'book', src: book('EotW', 1, ['TSR', 45]) },
     { what: 'It is low.', basis: 'book', src: book('TFoH', 25) },
-    { what: 'Nobody gets hurt by falling off it. Eward Congar did, and walked home wet.', basis: 'book', src: book('EotW', 15) },
+    { what: 'Eward Congar once fell off it and had to walk home soaked. Mat still laughs about that.', basis: 'book', src: book('EotW', 15) },
     { what: 'How long it is, its rails, and the piles it stands on.', basis: 'guess', why: 'The books give neither measures nor a drawing of it.' },
   ],
   build(b) {
@@ -131,8 +132,7 @@ export const stoneBridge: Building = {
   sign: null,
   says: [
     { what: 'When Emond’s Field has grown into a town, a wide bridge of stone arches over the stream by the Green.', basis: 'book', src: book('WH', 26) },
-    { what: 'People tread a path to it through a patch of Emond’s Glory that the old Mayor loved.', basis: 'book', src: book('ToM', 36) },
-    { what: 'It takes the place of the wooden Wagon Bridge.', basis: 'inferred', src: book('WH', 26), why: 'It is seen from the edge of the Green, and no other bridge is mentioned.' },
+    { what: 'It takes the place of the wooden Wagon Bridge.', basis: 'inferred', src: book('WH', 26), why: 'It crosses the same stream by the Green, and the wooden one is not mentioned again.' },
     { what: 'One arch, a wall on each side, and all its measures.', basis: 'guess', why: 'Only its width, its stone and its arch are told.' },
   ],
   build(b) { b.put('green-arch', 'stone', 0, 0, 0, { turn: Math.PI / 2, seen: 0 }); },

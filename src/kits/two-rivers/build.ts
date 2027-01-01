@@ -15,7 +15,7 @@ export interface Frame {
   low?: number;
   /** How many floors there are above the stone. */
   floors?: number;
-  cover?: 'thatch' | 'tiles';
+  cover?: 'thatch' | 'tiles' | 'tiles-broad';
   /** What the stone is laid as, and what covers the walls above it. */
   stone?: 'cobble' | 'ashlar'; skin?: 'timber' | 'boards'; body?: Mat;
   /** The beams of a timber frame, if they are left bare. */
@@ -27,8 +27,8 @@ export function raise(b: Raise, f: Frame): Walls {
   if (low) b.put('body', 'stone', 0, 0, 0, { size: [w, low, deep], seen: 0 });
   if (h > low) b.put(low ? 'box' : 'body', body, 0, low, 0, { size: [w, h - low, deep], seen: 0 });
   for (const k of SIDES) {
-    const wide = k === 'front' || k === 'back' ? w : deep, rows = Math.max(1, Math.round(low / 10.4));
-    if (low) for (let r = 0; r < rows; r++) s[k].bays(stone, 'stone', wide, (r * low) / rows, { size: [undefined, low / rows], seen: 0 });
+    const wide = k === 'front' || k === 'back' ? w : deep, great = stone === 'ashlar' && wide > 60 && low > 20, rows = great ? 1 : Math.max(1, Math.round(low / 10.4));
+    if (low) for (let r = 0; r < rows; r++) s[k].bays(great ? 'ashlar-great' : stone, 'stone', wide, (r * low) / rows, { size: [undefined, low / rows], seen: 0 });
     s[k].bays('footing', 'stone', wide + (low ? 0.8 : 0), 0, { size: [undefined, 1.8], seen: low ? undefined : 0, shade: low ? 0.85 : 1 });
     if (h > low) for (let i = 0; i < floors; i++) { const from = low || i ? 0 : 1.6; s[k].bays(skin, f.beams ?? body, wide, low + i * one + from, { size: [undefined, one - from], seen: 0 }); }
   }

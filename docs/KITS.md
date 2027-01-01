@@ -112,6 +112,16 @@ For tile, slate or shingle, don't model a roof by hand. `pitched(cover, [bay, he
 
 **A building that is a sculpture**, like Tar Valon's Blue Cat, is a few large one-off shapes (`tar-valon/cat-parts.ts`) built from rings along a curve. The same curve then places the doors and windows on its skin, so they always lie on the surface. Break up a great smooth body with brows, lines and a second tone.
 
+The fish market, the guild hall of horses and the bank of birds (`tar-valon/free-parts.ts`) go on from there. `limb()` makes a neck or a leg from a few rows of numbers, and `side()` says where a fish's flank is, for its doors. Close both ends of a skin, or the sky shows through it.
+
+**A gatehouse** comes from `arched()` in `andor/arch.ts`: give it a width, a height, a depth and the arch, and it cuts the vault through. The gates of Caemlyn and Lugard use it. `murandian/more.ts` shows a town wall with breaches in it.
+
+**Water that a ruin keeps** is a part whose name starts with `wild-`, such as `wild-river` at the ferry landing (`two-rivers/taren-ferry.ts`). A `strip` of water goes when the people do.
+
+**A house that is not finished** takes `bare-roof` where its thatch or tiles would go, with `scaffold` against the wall (`two-rivers/manor.ts`). One that nobody has kept leans by its parts, not by turning them: see `sick-` in `two-rivers/later-parts.ts`. In a wing turned by a quarter (`from(x, 0, z, Math.PI / 2)`) the wall called `right` looks to the front and `front` looks to the left.
+
+**A town between two peoples**, like Maerone, has a small kit of its own that borrows parts from others (`maerone/`).
+
 **Roofs that are gardens, and cliffs** (`aiel/`). `garden()` in `build.ts` lays beds and crops over any flat roof or terrace. Rock that a building leans on is a part whose name starts with `terrace-`, so a ruin keeps it: `terrace-cliff` in bays, `terrace-butte` whole, `terrace-rock` for what is solid behind them. Give rock flat faces and steps, not waves: the Woven light falls in bands, and turns every slight curve into a stripe.
 
 **Stained glass** (`aiel/rhuidean.ts`). `great()` lays one part for each colour of glass over the one before, all of one size and all with the same `keep`. Its figure, sunrise, stars and hills can be dyed afresh for another window.
@@ -168,7 +178,7 @@ The Ogier (`src/kits/ogier/`) live in mounds, among trees six hundred feet tall.
 
 ## Ruins
 
-`ruin(kit, parts, 'empty' | 'fallen' | 'buried')` works on any building. What rots goes, walls of the kit's `lasts` materials break, chimneys stand, and creepers, roots and trees come in. In a kit with `land: 'dry'`, such as the Aiel's, sand drifts against the walls instead, scrub grows in the rooms, the stone is rounded and eaten away near the ground, and gardens die (`crop-`, `fruit-` and `-ears` parts go). To add a land, give it an entry in `GROWTH`. Masonry over 24 feet falls in long slopes and breaches, round towers lose their tops, and arches mostly stand. A free wall, such as one round a yard, breaks along its length. Nothing extra is needed in a recipe, but name things alike so that it knows them: `chimney`, `footing`, `steps` (with or without an ending, like `steps-broad`), `tier`, `stone-wall`, `drum`, `archway` (or a name ending in `-arch`), `buttress`, `waygate`, `terrace`, `flight`, `span`, `quay`, `pedestal`, `basin`, and roofs in pairs (`x` and `x-end`).
+`ruin(kit, parts, 'empty' | 'fallen' | 'buried')` works on any building. What rots goes, walls of the kit's `lasts` materials break, chimneys stand, and creepers, roots and trees come in. In a kit with `land: 'dry'`, such as the Aiel's, sand drifts against the walls instead, scrub grows in the rooms, the stone is rounded and eaten away near the ground, and gardens die (`crop-`, `fruit-` and `-ears` parts go). With `land: 'blight'`, what comes in is the Blight's: low wide trees with black trunks, bruise-coloured creepers and swellings like fungus. To add a land, give it an entry in `GROWTH`. Masonry over 24 feet falls in long slopes and breaches, round towers lose their tops, and arches mostly stand. A free wall, such as one round a yard, breaks along its length. Nothing extra is needed in a recipe, but name things alike so that it knows them: `chimney`, `footing`, `steps` (with or without an ending, like `steps-broad`), `tier`, `stone-wall`, `drum`, `archway` (or a name ending in `-arch`), `buttress`, `waygate`, `terrace`, `flight`, `span`, `quay`, `pedestal`, `basin`, and roofs in pairs (`x` and `x-end`).
 
 Animals leave, and so do fires: call an animal `beast-` something, and the glow of a fire `embers`. What needs nobody, such as a wild tree, is `wild-` something, and a ruin leaves it alone. Turf heaped over a house is `earth-` something: it sinks, and trees grow on it.
 

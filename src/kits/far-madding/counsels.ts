@@ -19,7 +19,7 @@ export const theHall: Building = {
     { what: 'Glass doors open from the Counsels’ chamber to the colonnade.', basis: 'book', src: book(34) },
     { what: 'Inside, the dome rises a hundred feet or more above a balcony with a gilded rail. Below it lie three crystal discs in the floor, part of the device that guards the city.', basis: 'book', src: book(24) },
     { what: 'The dome is 212 feet across, and the whole Hall some 200 feet high.', basis: 'inferred', src: book(24), why: 'Half a ball that is a hundred feet high is two hundred feet wide.' },
-    { what: 'Sixty-four columns to a level, the heights of the levels, and the size of the plaza.', basis: 'guess', why: 'None of these is told. The monuments and countinghouses round the plaza are not built yet.' },
+    { what: 'Sixty-four columns to a level, the heights of the levels, and the size of the plaza.', basis: 'guess', why: 'None of these is told. The countinghouses round the plaza stand by themselves in the gallery.' },
   ],
   build(b) {
     b.put('plaza', MARBLE, 0, 0, 0, { seen: 0, shade: 0.94 });

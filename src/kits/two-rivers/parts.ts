@@ -3,8 +3,10 @@
 // How thatch, tile and timber are put together follows common old practice. The rest is ours.
 import type { Forms } from '../format';
 import { chance, type Model, type V } from '../model';
+import { trees } from '../travelers/camp';
 import { laterParts } from './later-parts';
 import { villageParts } from './village-parts';
+import { ferryParts } from './ferry-parts';
 
 /** Both slopes of a roof in the simple form: what the town's plain roof covers, one bay of it. */
 const slopes = (m: Model, w: number, h: number, d: number) => m.quad([-w / 2, 0, d / 2], [w / 2, 0, d / 2], [w / 2, h, 0], [-w / 2, h, 0]).quad([w / 2, 0, -d / 2], [-w / 2, 0, -d / 2], [-w / 2, h, 0], [w / 2, h, 0]);
@@ -79,7 +81,8 @@ const tiles = (m: Model, end: boolean) => {
 const plank = (i: number) => 0.9 + 0.2 * chance(i, 2);
 
 export const parts: Forms = {
-  ...villageParts, ...laterParts,
+  ...villageParts, ...laterParts, ...trees,
+  ...ferryParts,
   thatch: { size: [TW, TH, TD], stretch: [1.7, 2.2, 2.3], fine: (m) => thatch(m, false), plain: (m) => soffit(slopes(m, TW, TH, TD), TW, TD) },
   'thatch-end': { size: [TW, TH, TD], stretch: [1.7, 2.2, 2.3], fine: (m) => thatch(m, true), plain: (m) => soffit(slopes(m, TW, TH, TD), TW, TD) },
   tiles: { size: [LW, LH, LD], stretch: [1.3, 1.5, 1.5], fine: (m) => tiles(m, false), plain: (m) => soffit(slopes(m.at(0.9), LW, LH, LD), LW, LD) },

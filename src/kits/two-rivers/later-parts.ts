@@ -1,6 +1,7 @@
 // Parts for the other inns of the Two Rivers, for a house that is not finished yet, and for one that nobody has kept.
 import type { Form, Forms } from '../format';
 import { chance, Model, type V } from '../model';
+import { PANTILE, pitched } from '../roofs';
 
 /** Adds a shape that leans: `kx` along the wall and `kz` out of it, for each foot of height. */
 function leaning(m: Model, kx: number, kz: number, build: (u: Model) => void) {
@@ -26,7 +27,7 @@ function oldWall(kx: number, kz: number, kind: 'window' | 'door' | 'torn'): Form
       if (kind === 'window') u.at(0.18).box(open![0], open![1], -0.1, open![2], open![3], 0.02, 'lrtb').at(0.9).box(1.9, 2.8, 0.45, 3.3, 7.1, 0.6); // one shutter left
     }),
     plain: (m) => leaning(m, kx, kz, (u) => {
-      if (kind === 'torn') { u.at(0.9).box(-h, -1, -0.3, h, 3, 0.35, 'b').box(-h, 3, -0.3, h * 0.25, 6, 0.35, 'b').box(-h, 6, -0.3, -h * 0.45, TALL, 0.35, 'b'); return; }
+      if (kind === 'torn') { u.at(0.7).box(h - 0.5, -1, -0.4, h, TALL, 0.4, 'b'); for (const [a, k] of [[-1, 4], [3.6, 5], [5.4, 7], [7.2, 9]]) { const to = k === 4 ? 3.6 : k === 5 ? 5.4 : k === 7 ? 7.2 : TALL; u.at(0.96).box(-h, a, -0.3, Math.max(-h + 0.5, h - Math.max(0, (k - 3.5) * 1.7) - (k > 4 ? 1 : 0)), to, 0.35, 'b'); } return; }
       u.at(0.9).box(-h, -1, -0.35, open![0], TALL, 0.38, 'b').box(open![2], -1, -0.35, h, TALL, 0.38, 'b').box(open![0], open![3], -0.3, open![2], TALL, 0.38, 'lr'); if (open![1]) u.box(open![0], -1, -0.3, open![2], open![1], 0.38, 'lr').at(0.18).box(open![0], open![1], -0.1, open![2], open![3], 0.02, 'lrtb');
     }),
   };
@@ -37,8 +38,8 @@ const RW = 10, RH = 20, RD = 29;
 function rafters(m: Model, rich: boolean) {
   const n = rich ? 4 : 2;
   for (let i = 0; i < n; i++) { const x = -RW / 2 + ((i + 0.5) * RW) / n; for (const s of [-1, 1]) m.at(1).beam([x, 0, (s * RD) / 2], [x, RH, 0], rich ? 0.6 : 0.8, rich ? 0.42 : 0.6, false); m.at(0.8).beam([x, RH * 0.55, -RD * 0.225], [x, RH * 0.55, RD * 0.225], 0.5, 0.35, false); }
-  for (const s of [-1, 1]) for (let k = 0; k < (rich ? 12 : 4); k++) { const t = (k + 0.5) / (rich ? 12 : 4); m.at(1.12).beam([-RW / 2, RH * (1 - t) + 0.35, s * ((RD / 2) * t + 0.25)], [RW / 2, RH * (1 - t) + 0.35, s * ((RD / 2) * t + 0.25)], rich ? 0.16 : 0.3, rich ? 0.3 : 0.5, false); }
-  m.at(0.95).beam([-RW / 2, RH, 0], [RW / 2, RH, 0], 0.8, 0.45);
+  for (const s of [-1, 1]) for (let k = 0; k < (rich ? 12 : 2); k++) { const t = (k + 0.5) / (rich ? 12 : 2); m.at(1.12).beam([-RW / 2, RH * (1 - t) + 0.35, s * ((RD / 2) * t + 0.25)], [RW / 2, RH * (1 - t) + 0.35, s * ((RD / 2) * t + 0.25)], rich ? 0.16 : 0.3, rich ? 0.3 : 0.5, false); }
+  m.at(0.95).beam([-RW / 2, RH, 0], [RW / 2, RH, 0], 0.8, 0.45, rich);
 }
 
 /** Letters of straight strokes, each in a box 1 wide and 1.5 high. */
@@ -55,13 +56,14 @@ function letters(m: Model, text: string, wide: number, high: number) {
 const goose = (m: Model, rich: boolean) => {
   const n = rich ? 9 : 5;
   m.at(1).lathe([[0, 0.55], [0.55, 0.75], [0.72, 1.1], [0.5, 1.5], [0, 1.62]], n, [0.75, 0.95, 1.05, 1.1]);
-  for (const s of [-1, 1]) m.at(0.55).beam([s * 0.22, 0, 0.1], [s * 0.22, 0.7, 0], 0.13, 0.13, false);
+  if (rich) for (const s of [-1, 1]) m.at(0.55).beam([s * 0.22, 0, 0.1], [s * 0.22, 0.7, 0], 0.13, 0.13, false);
+  if (!rich) m.at(0.55).beam([0, 0, 0.1], [0, 0.7, 0], 0.13, 0.5, false);
   const neck: V[] = [[0, 1.3, 0.45], [0, 1.9, 0.78], [0, 2.5, 0.72], [0, 2.75, 0.95]]; for (let i = 1; i < 4; i++) m.at(1.02).beam(neck[i - 1], neck[i], i > 2 ? 0.34 : 0.28, 0.27, rich);
   m.at(0.6).beam([0, 2.7, 1.05], [0, 2.62, 1.4], 0.16, 0.18).at(0.95).beam([0, 1.25, -0.4], [0, 1.5, -1.15], 0.28, 0.6);
 };
 
 const POND = 23;
-/** The wall round a pond, low and old, with a worn cut where the water spills over. */
+/** The wall round a spring, low and old, with worn cuts where the water spills over. */
 function ring(m: Model, rich: boolean) {
   const n = rich ? 44 : 14;
   for (let i = 0; i < n; i++) {
@@ -74,7 +76,10 @@ function ring(m: Model, rich: boolean) {
   }
 }
 
+const broad = pitched(PANTILE, [14, 27, 48]);
+
 export const laterParts: Forms = {
+  'tiles-broad': broad.bay, 'tiles-broad-end': broad.end,
   'sick-window': oldWall(LEAN, 0, 'window'), 'sick-door': oldWall(LEAN, 0, 'door'), 'sick-torn': oldWall(LEAN, 0, 'torn'),
   'sick-back': oldWall(-LEAN, 0, 'window'), 'sick-back-torn': oldWall(-LEAN, 0, 'torn'), 'sick-back-door': oldWall(-LEAN, 0, 'door'),
   'sick-end': oldWall(0, LEAN, 'torn'), 'sick-end-in': oldWall(0, -LEAN, 'window'),
@@ -97,7 +102,7 @@ export const laterParts: Forms = {
   'sick-rafters': {
     size: [18, 13, 30], stretch: 1.3,
     fine: (m) => { for (let i = 0; i < 7; i++) { const x = -5.4 + i * 1.8, whole = chance(i, 78); for (const s of [-1, 1]) { if (chance(i, 79 + s) < 0.35) { m.at(0.8).beam([x + 0.6, -7, s * (4 + 5 * chance(i, 80))], [x + 2.4, 0.5 + 3 * whole, s * 13.2], 0.4, 0.34); continue; } const t = whole > 0.3 ? 1 : 0.6; m.at(0.85 + 0.2 * chance(i, 81)).beam([x, 0, s * 13.6], [x + LEAN * 11 * t, 11 * t, s * 13.6 * (1 - t)], 0.42, 0.34); } } m.at(0.9).beam([-6, 10.4, 0], [7.6, 11.6, 0], 0.55, 0.4); for (const s of [-1, 1]) m.at(0.8).beam([-5, 4, s * 8.8], [4, 4.4, s * 8.6], 0.16, 0.3); },
-    plain: (m) => { for (let i = 0; i < 4; i++) { const x = -4.8 + i * 3; for (const s of [-1, 1]) m.at(0.92).beam([x, 0, s * 13.6], [x + LEAN * 11, 11, 0], 0.5, 0.4, false); } m.at(0.9).beam([-6, 10.4, 0], [7.6, 11.6, 0], 0.55, 0.4, false).at(0.8).beam([-4, -7, 6], [-1, 1, 13], 0.4, 0.4, false); },
+    plain: (m) => { for (let i = 0; i < 7; i++) { const x = -5.4 + i * 1.8, whole = chance(i, 78); for (const s of [-1, 1]) { if (chance(i, 79 + s) < 0.35) m.at(0.85).beam([x + 0.6, -7, s * (4 + 5 * chance(i, 80))], [x + 2.4, 0.5 + 3 * whole, s * 13.2], 0.4, 0.34, false); else if (i % 2 === 0) m.at(0.92).beam([x, 0, s * 13.6], [x + LEAN * 11, 11, 0], 0.5, 0.4, false); } } m.at(0.9).beam([-6, 10.4, 0], [7.6, 11.6, 0], 0.55, 0.4, false); },
   },
   /** Creepers that have gone over a roof: a net of leaves with a few gaps. It lies on the slope towards +z of `sick-thatch`. */
   'vine-net': {
@@ -110,7 +115,7 @@ export const laterParts: Forms = {
   scaffold: {
     size: [14, 30, 6], stretch: [1.3, 1.4, 1.2],
     fine: (m) => { for (const x of [-6.3, 0, 6.3]) for (const z of [1, 5]) m.at(0.95).beam([x, 0, z], [x + 0.2 * chance(x + 9, z), 29.6, z], 0.3, 0.3); for (const y of [9, 18, 27]) { for (const z of [1, 5]) m.at(0.85).beam([-7, y - 0.3, z], [7, y - 0.3, z], 0.26, 0.26); for (const x of [-6.3, 0, 6.3]) m.at(0.8).beam([x, y - 0.1, 0.1], [x, y - 0.1, 5.8], 0.24, 0.24); for (let i = 0; i < 4; i++) m.at(1 + 0.2 * chance(i, y)).box(-6.9 + chance(i, 3), y, 1 + i * 1.02, 6.9 - chance(i, 4), y + 0.16, 1.95 + i * 1.02); } for (const [a, b] of [[0, 9], [9, 18], [18, 27]]) { for (const z of [2.2, 3.5]) m.at(1.1).beam([-5 + b / 9, a, z], [-3.4 + b / 9, b + 2.5, z], 0.2, 0.16); for (let k = 1; k < 9; k++) { const t = k / 9; m.at(1).beam([-5 + b / 9 + 1.6 * t, a + (b + 2.5 - a) * t, 2.2], [-5 + b / 9 + 1.6 * t, a + (b + 2.5 - a) * t, 3.5], 0.13, 0.13, false); } } m.at(0.85).beam([-6.3, 0.5, 5.1], [0, 17, 5.1], 0.24, 0.24).beam([6.3, 9, 5.1], [0, 27, 5.1], 0.24, 0.24); },
-    plain: (m) => { for (const x of [-6.3, 0, 6.3]) for (const z of [1, 5]) m.at(0.95).beam([x, 0, z], [x, 29.6, z], 0.34, 0.34, false); for (const y of [9, 18, 27]) m.at(1).box(-6.9, y - 0.3, 1, 6.9, y + 0.16, 5.1); m.at(0.85).beam([-6.3, 0.5, 5.1], [0, 17, 5.1], 0.24, 0.24, false); },
+    plain: (m) => { for (const x of [-6.3, 0, 6.3]) for (const z of [1, 5]) m.at(0.95).beam([x, 0, z], [x, 29.6, z], 0.34, 0.34, false); for (const y of [9, 18, 27]) m.at(1).box(-6.9, y - 0.3, 1, 6.9, y + 0.16, 5.1); },
   },
   /** Reed in bundles, ready for the thatcher. */
   'reed-stack': {
@@ -120,7 +125,7 @@ export const laterParts: Forms = {
   },
   /** A rail between two posts of a porch, with balusters. */
   'porch-rail': { size: [8, 3.3, 0.4], stretch: [1.5, 1.2, 1.3], fine: (m) => { m.at(1.05).box(-4, 2.95, -0.2, 4, 3.3, 0.2).at(0.9).box(-4, 0.4, -0.13, 4, 0.65, 0.13); for (let i = 0; i < 11; i++) m.at(0.92 + 0.12 * chance(i, 2)).box(-3.72 + i * 0.744 - 0.1, 0.65, -0.1, -3.72 + i * 0.744 + 0.1, 2.95, 0.1, 'tb'); }, plain: (m) => { m.at(1.05).box(-4, 2.95, -0.2, 4, 3.3, 0.2).at(0.9).box(-4, 0.4, -0.13, 4, 0.65, 0.13); for (let i = 0; i < 4; i++) m.at(0.92).box(-3.4 + i * 2.27 - 0.17, 0.65, -0.1, -3.4 + i * 2.27 + 0.17, 2.95, 0.1, 'tblr'); } },
-  'pond-wall': { size: [46.6, 2.8, 46.6], stretch: 1.4, fine: (m) => ring(m, true), plain: (m) => ring(m, false) },
+  'pond-wall': { size: [46.6, 2.8, 46.6], stretch: [3, 1.3, 3], fine: (m) => ring(m, true), plain: (m) => ring(m, false) },
   'beast-goose': { size: [1.4, 2.95, 2.7], stretch: 1.3, fine: (m) => goose(m, true), plain: (m) => goose(m, false) },
 
   /** The name of the new inn, in large letters. */
