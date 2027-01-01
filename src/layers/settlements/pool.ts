@@ -174,8 +174,8 @@ export function stockedNow(...of: Parameters<typeof stocked>): Stock { for (cons
 /** How much of a stock to draw, by use. */
 export interface Show { houses: number; quarters?: number; wards?: number; walls: number; fields: number; ground: number }
 /** Blocks on the card at once: all of a great city, and everything near the camera in full, with some to spare for a
- *  turn of the head. A street in Tar Valon shows 8,500 on low and 15,000 on high. Each takes 3 KB. */
-const BLOCKS = { low: 13_000, mid: 18_000, high: 26_000 } as const;
+ *  turn of the head. A street in Tar Valon shows 8,500 on low and 15,000 on high, and a full turn in Caemlyn needs 18,500 and 23,000. Each takes 3 KB. */
+const BLOCKS = { low: 20_000, mid: 24_000, high: 30_000 } as const;
 /** The most of one kind in view at once. */
 const ROOM = { low: 18_000, mid: 26_000, high: 40_000 } as const;
 
