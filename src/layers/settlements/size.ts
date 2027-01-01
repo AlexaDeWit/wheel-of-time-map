@@ -1,5 +1,5 @@
 // Which places are towns, and how large. The page needs this much without the plans and the building kits.
-import type { Place } from '../../contracts';
+import type { Harbour, Place } from '../../contracts';
 import cities from '../../../world/cities.json';
 import { absent, own } from './kits';
 
@@ -13,3 +13,5 @@ export const radiusFt = (p: Place): number => (cities as Record<string, { radius
 /** Drawn by hand from what the books say of them: see `drawn` in plan.ts. */
 const DRAWN = new Set(['emonds-field', 'al-thor-farm', 'tar-valon']);
 export const isDrawn = (p: Place) => DRAWN.has(p.id);
+/** How far a harbour's docks and ships reach, in feet. */
+export const portFt = ({ piers, ships }: Harbour) => Math.max(600, ...piers.map(([x, z, , long]) => Math.hypot(x, z) + long), ...ships.map(([, x, z]) => Math.hypot(x, z) + 200));

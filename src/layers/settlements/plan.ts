@@ -61,8 +61,6 @@ export interface Setting {
   blocked(x: number, z: number): boolean;
   /** True where the ground itself is farmland: the style's cloth already shows its fields. */
   farmed?(x: number, z: number): boolean;
-  /** Direction along the shore or river, if the town has one, and the side the water is on. */
-  shore?: { angle: number; distance: number };
 }
 export interface Town {
   radius: number; parts: Part[];
@@ -701,25 +699,8 @@ export function* planSteps(place: Place, set: Setting, R = radiusFt(place)): Gen
       house(b, kit, look, x, z, turn, w, depth * 0.8, rng() < 0.4 ? 3 : 2);
     }
   }
-  if (set.shore && (mine.docks || kit.marks.includes('masts')) && set.shore.distance < R * 1.3 && (!chart?.water || Math.cos(set.shore.angle - chart.water.facing) > 0.5)) docks(b, set.shore, R);
   if (!ruined && !open && place.status !== 'abandoned') yield* fields(chart?.across ? b.on({ ...set, blocked: (x, z) => set.blocked(x, z) || Math.hypot(x - chart.across!.at[0] * R, z - chart.across!.at[1] * R) < chart.across!.r * R * 1.15 }) : b, kit, mine.outside ? R * (1 + skirt * 1.5) : walled ? R * 1.12 : R, edge, roads, square);
   return done(streets, !village);
-}
-
-function docks(b: Builder, shore: NonNullable<Setting['shore']>, R: number) {
-  // Long wharves out from the bank, and boats lying at them.
-  const nx = Math.cos(shore.angle), nz = Math.sin(shore.angle), len = Math.min(520, Math.max(130, R * 0.16)), n = Math.max(3, Math.min(14, Math.round(R / 330)));
-  for (let i = 0; i < n; i++) {
-    const t = ((i + 0.5) / n - 0.5) * R * 1.1;
-    let d = shore.distance - 300; // walk out to the edge of the land
-    for (; d < shore.distance + 600 && !b.set.blocked(nx * d - nz * t, nz * d + nx * t); d += 20);
-    const x = nx * (d + len * 0.35) - nz * t, z = nz * (d + len * 0.35) + nx * t;
-    b.add('block', 'wood', Use.Wall, x, z, shore.angle, len, 9, 26);
-    if (b.rng() < 0.75) {
-      const s = b.rng() < 0.5 ? -34 : 34, bx = x - nz * s + nx * b.between(-60, 60), bz = z + nx * s + nz * b.between(-60, 60);
-      b.add('block', 'wood', Use.Wall, bx, bz, shore.angle, 84, 12, 22); b.add('block', 'sail', Use.Wall, bx, bz, shore.angle + 1.3, 34, 44, 3, 18);
-    }
-  }
 }
 
 /** Mixed evenly, so that the first few houses already sketch the whole town. A roof keeps its walls' order. */

@@ -1,0 +1,53 @@
+import { describe, expect, test } from 'vitest';
+import ports from '../../world/harbours.json';
+import { raisePort } from '../../src/kits/ships/port';
+import { SHIPS, type Name } from '../../src/kits/ships/vessels';
+import { portPlan } from '../../src/layers/settlements/port';
+import { halves, layPort, meet, type Box, type Port, type Water } from './harbours';
+
+/** A bay south of a straight coast with a headland in it, and a river a fifth of a mile wide that runs west. */
+const bay: Water = { river: false, across: 9000, roads: [], wet: (x, z) => z > 0 && Math.hypot(x - 900, z) > 300, bank: (t) => ({ x: t, z: Math.abs(t - 900) < 300 ? Math.sqrt(90_000 - (t - 900) ** 2) : 0, out: Math.PI / 2 }), off: (t, far) => ({ x: t, z: far, lie: 0.4 }) };
+const river: Water = { river: true, across: 1200, roads: [{ type: 'road', ax: 200, az: -500, bx: 200, bz: 2000, half: 15 }], wet: (_, z) => z > 0 && z < 1200, bank: (t) => ({ x: t, z: 0, out: Math.PI / 2 }), off: (t, far) => ({ x: t, z: far, lie: 0 }) };
+const told = Object.entries(ports as unknown as Record<string, Port & { src: unknown[]; basis: string; why?: string }>).filter(([id]) => id !== 'usual');
+
+test('oblongs that cross are seen to meet, and those side by side are not', () => {
+  const a: Box = { x: 0, z: 0, long: 100, wide: 10, turn: 0 };
+  expect(meet(a, { ...a, z: 15, turn: Math.PI / 2 }, 0)).toBe(true);
+  expect(meet(a, { ...a, z: 21 }, 0)).toBe(false);
+  expect(meet(a, { ...a, z: 21 }, 2)).toBe(true);
+  expect(meet(a, { ...a, x: 90, z: 90, turn: Math.PI / 4 }, 0)).toBe(false);
+});
+
+describe.each([['bay', bay], ['river', river]] as const)('in a %s', (_, water) => {
+  test.each(told.filter(([, p]) => !p.ring))('%s has its ships in the water, clear of each other, of the docks and of bridges', (id, port) => {
+    const { harbour, left } = layPort(id, port, water), again = layPort(id, port, water);
+    expect(again.harbour).toEqual(harbour);
+    const boxes = harbour.ships.map(([name, x, z, turn]): Box => { const [long, wide] = halves(name as Name); return { x, z, long, wide, turn }; });
+    for (const { x, z, long, wide, turn } of boxes) for (const u of [-1, 0, 1]) for (const v of [-1, 1]) expect(water.wet(x + u * long * Math.cos(turn) - v * wide * Math.sin(turn), z + u * long * Math.sin(turn) + v * wide * Math.cos(turn))).toBe(true);
+    const piers = harbour.piers.map(([x, z, turn, long, wide]): Box => ({ x: x + (Math.cos(turn) * long) / 2, z: z + (Math.sin(turn) * long) / 2, long: long / 2, wide: wide / 2, turn }));
+    boxes.forEach((b, i) => { for (const o of [...boxes.slice(i + 1), ...piers]) expect(meet(b, o, 0), `${harbour.ships[i]}`).toBe(false); });
+    expect(harbour.piers.length).toBeGreaterThan(0);
+    if (!water.river) expect(Object.values(left).reduce((a, n) => a + n, 0)).toBeLessThanOrEqual(harbour.ships.length * 0.2);
+  });
+});
+
+test('every port says where it is from, and only names ships that there are', () => {
+  for (const [id, p] of told) {
+    for (const many of [p.tied, p.anchor, p.sailing, p.boats]) for (const name of Object.keys(many ?? {})) expect(name in SHIPS, `${id}: ${name}`).toBe(true);
+    expect(['told', 'inferred', 'guess']).toContain(p.basis);
+    if (p.basis !== 'guess') expect(p.src.length, id).toBeGreaterThan(0);
+    if (p.basis !== 'told') expect(p.why, id).toBeTruthy();
+  }
+});
+
+test('a ship stands on the water under her own middle, and all that makes her outline comes in as one', () => {
+  const { harbour } = layPort('tear-city', ports['tear-city'] as Port, bay), { parts, details } = portPlan(harbour);
+  const seen = new Map<object, Set<number | undefined>>();
+  for (const p of parts) { expect(p.root).toBeDefined(); const s = seen.get(p.root!) ?? new Set(); s.add(p.seen); seen.set(p.root!, s); }
+  expect(seen.size).toBe(harbour.ships.length + harbour.piers.length);
+  for (const s of seen.values()) { expect(s.size).toBe(1); expect([...s][0]).toBeGreaterThan(9); }
+  for (const p of details) expect(seen.has(p.root!)).toBe(true);
+  // A street's worth of kinds has to fit beside it: see KINDS in settlements/pool.ts.
+  expect(new Set([...parts, ...details].map((p) => `${p.shape}/${p.mat.includes('|')}`)).size).toBeLessThan(75);
+  expect(raisePort(harbour).every((p) => p.foot)).toBe(true);
+});

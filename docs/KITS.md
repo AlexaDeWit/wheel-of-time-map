@@ -15,7 +15,7 @@ The worked example is `src/kits/two-rivers/`. Read it beside this page. `src/kit
 | `src/kits/<culture>/houses.ts` | Ordinary houses, each with how common it is |
 | `src/kits/<culture>/<building>.ts` | One named building. Its `id` is that of its record in `research/structures/`, the catalogue of named buildings, which has a pull request of its own |
 | `src/kits/borderland/` | What Shienar, Arafel, Kandor and Saldaea share: big shingles, low eaves, hoardings, shutters. Not a kit: each of the four spreads `parts.ts` into its own parts and calls `build.ts` |
-| `src/kits/ships/` | Hulls (`hulls.ts`), whole moored ships (`moor.ts`: a Sea Folk raker, a Seanchan greatship, a fishing smack) and piers (`harbour.ts`). Not a kit: a kit with a harbour spreads their parts into its own |
+| `src/kits/ships/` | Every ship and boat (`vessels.ts`, put on the water by `afloat.ts`), docks and piers (`harbour.ts`), and whole ports for the map (`port.ts`). `hulls.ts` and `moor.ts` are an older set that Falme's and Bandar Eban's docks in the gallery use. A kit with a harbour spreads the parts into its own |
 | `src/kits/common.ts` | Parts that could stand anywhere: benches, barrels, fences, a sign. Shared, so add to it in a small pull request of its own |
 | `src/kits/walls.ts` | The part of `common` that is for walls, towers and gates. See below |
 | `src/kits/format.ts`, `model.ts` | The types, `Raise` (places parts) and `Model` (builds a shape). Owned by the kit thread: ask before changing them |
@@ -222,6 +222,8 @@ npx vite build && node tools/gallery/look.mjs out/look <kit>/<building> --yaw=30
 **The ground.** All parts of a building stand on the ground under its middle. A shed, a well or a wall some way off would hang in the air or sink on a slope, so raise it in `b.apart(x, z, turn)`, which takes the ground at that point.
 
 **Where it runs.** Recipes are raised and parts modelled in the towns' worker, so `src/kits/` stays free of three.js, and the page gets each shape once. Anything the map imports from `settlements/plan.ts` or `dress.ts` would load every kit a second time: use `basics.ts` and `size.ts`. The pool makes room for new shapes by reusing those no town needs any more.
+
+**Ships and docks.** `world/harbours.json` says what lies at each port, with chapters, and `usual` what a town on the water gets of which no book tells. `tools/harbours` finds the water and lays everything out when the world is baked: see "Harbours" in `WORLD.md`. `ships/port.ts` raises it, and the towns draw it as a small town of its own, where each ship and each dock stands at the height of the water. A new kind of ship is an entry in `ships/vessels.ts` and a name in that file. Keep a port to about eight kinds: each takes up to ten of the pool's.
 
 **Gray and purple** (`murandian/stuffs.ts`). In the Woven style `stone` is warm, `metal` is gold, and the Blight's dye is brown. For a gray that reads as gray, dye stone with `Biome.Ice` and give it a shade of 0.4 to 0.6. For purple tile, take `Biome.BlastedLands` at a shade of 2.
 

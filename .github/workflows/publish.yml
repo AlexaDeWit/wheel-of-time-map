@@ -91,7 +91,7 @@ jobs:
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: public/world
-          key: world-${{ hashFiles('world/**/*.json', '!world/areas/STATUS.json', 'tools/bake/*.py', '!tools/bake/test_*.py', 'tools/check/world.py', 'tools/solve/banks.json', 'tools/requirements.txt', 'tools/roads/*', '!tools/roads/*.test.ts', 'src/contracts.ts', 'src/core/tiles.ts', 'src/core/pad*.ts', 'src/landmarks/*/pad.ts', 'src/landmarks/*/plan.ts', 'src/landmarks/numbers.ts', 'src/layers/terrain/prepare.ts', 'src/layers/terrain/channels.ts', 'src/layers/terrain/relief.ts', 'src/layers/water/course.ts') }}
+          key: world-${{ hashFiles('world/**/*.json', '!world/areas/STATUS.json', 'tools/bake/*.py', '!tools/bake/test_*.py', 'tools/check/world.py', 'tools/solve/banks.json', 'tools/requirements.txt', 'tools/roads/*', '!tools/roads/*.test.ts', 'tools/harbours/*', '!tools/harbours/*.test.ts', 'src/kits/ships/vessels.ts', 'src/layers/settlements/site.ts', 'src/layers/settlements/size.ts', 'src/contracts.ts', 'src/core/tiles.ts', 'src/core/pad*.ts', 'src/landmarks/*/pad.ts', 'src/landmarks/*/plan.ts', 'src/landmarks/numbers.ts', 'src/layers/terrain/prepare.ts', 'src/layers/terrain/channels.ts', 'src/layers/terrain/relief.ts', 'src/layers/water/course.ts') }}
       - if: steps.pick.outputs.go && !steps.baked.outputs.cache-hit
         run: npm run bake
       - if: steps.pick.outputs.go && !steps.baked.outputs.cache-hit
