@@ -119,12 +119,12 @@ const blank = new Float32Array(BLOCK * PART), dye = new Color();
 export function colour({ n, data, paint, mats, stale }: Stock, style: StylePack) {
   const dyes: Color[] = [];
   const of = (at: number) => {
-    const mat = paint[at], bar = mats[mat].indexOf('|');
-    return dye.copy(dyes[mat] ??= bar < 0 ? new Color(1, 1, 1) : new Color(style.biomeColor[Number(mats[mat].slice(bar + 1)) as Biome])).multiplyScalar(paint[at + 1]);
+    const mat = Math.floor(paint[at] / 8), bar = mats[mat].indexOf('|');
+    return dye.copy(dyes[mat] ??= bar < 0 ? new Color(1, 1, 1) : new Color(style.biomeColor[Number(mats[mat].slice(bar + 1)) as Biome])).multiplyScalar(paint[at] % 8);
   };
   const root = (v: number) => Math.min(255, Math.round(Math.sqrt(Math.max(0, v)) * 127));
   for (let i = 0; i < n; i++) {
-    const o = i * PART, far = of(i * PAINT + 2);
+    const o = i * PART, far = of(i * PAINT + 1);
     data[o + AT.far] = (root(far.b) * 256 + root(far.g)) * 256 + root(far.r); // square roots, each in steps of 1/127
     of(i * PAINT).toArray(data, o + AT.tint);
   }
