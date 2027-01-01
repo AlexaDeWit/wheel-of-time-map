@@ -135,23 +135,27 @@ describe('streets', () => {
     expect({ stuck, entered }).toEqual({ stuck: 0, entered: 0 });
     expect(most * 6000).toBeLessThan(1);
   });
-  it('stands still in a tight corner of a town instead of trembling', () => {
-    const town = new Walkable(planTown({ id: 'emonds-field', type: 'village', importance: 1, pos: [0, 0], culture: 'andor' } as unknown as Place, { roads: [0, 2.5], blocked: () => false }));
-    let most = 0;
-    for (let k = 0; k < 9; k++) { // feet from the middle; each of these paths ends between two walls
-      const rig = rigAt([(463.7 + (k % 3) - 1) / 6000, -(20.7 + Math.floor(k / 3) - 1) / 6000], MIN_CLEAR, (p) => town.solid(p[0] * 6000, -p[1] * 6000));
-      rig.heading = 224.2;
-      const h = (rig.heading * Math.PI) / 180;
-      let side = 0, turns = 0;
-      for (let i = 0; i < 900; i++) {
-        const was = rig.pos;
-        rig.step(1 / 60, { ...still, ahead: 1 });
-        const now = ((rig.pos[0] - was[0]) * Math.cos(h) - (rig.pos[1] - was[1]) * Math.sin(h)) * 6000;
-        if (Math.abs(now) > 0.05) { if (now * side < 0) turns++; side = now; }
-      }
-      most = Math.max(most, turns);
+  /** Walks 15 seconds one way from a point in feet, z south. */
+  const stroll = (town: Walkable, x: number, z: number, heading: number) => {
+    const rig = rigAt([x / 6000, -z / 6000], MIN_CLEAR, (p) => town.solid(p[0] * 6000, -p[1] * 6000)), start = rig.pos, h = (heading * Math.PI) / 180;
+    rig.heading = heading;
+    let side = 0, turns = 0;
+    for (let i = 0; i < 900; i++) {
+      const was = rig.pos;
+      rig.step(1 / 60, { ...still, ahead: 1 });
+      const now = ((rig.pos[0] - was[0]) * Math.cos(h) - (rig.pos[1] - was[1]) * Math.sin(h)) * 6000;
+      if (Math.abs(now) > 0.05) { if (now * side < 0) turns++; side = now; }
     }
-    expect(most).toBeLessThan(10);
+    return { turns, feet: from(rig.pos, start) * 6000 };
+  };
+  const plan = (p: object) => new Walkable(planTown({ pos: [0, 0], ...p } as unknown as Place, { roads: [0, 2.5], blocked: () => false }));
+  it('stands still in a tight corner of a town instead of trembling', () => {
+    const town = plan({ id: 'emonds-field', type: 'village', importance: 1, culture: 'andor' });
+    for (let k = 0; k < 9; k++) expect(stroll(town, 462.7 + (k % 3), 19.7 + Math.floor(k / 3), 224.2).turns).toBeLessThan(10);
+  });
+  it('walks on past a corner that sends one back a step', () => {
+    const town = plan({ id: 'y', type: 'town', importance: 3, culture: 'cairhienin' });
+    for (const [x, z, heading, feet] of [[-491.1, 205, 195.4, 200], [-1218.2, 63.3, 285.6, 250]]) expect(stroll(town, x, z, heading).feet).toBeGreaterThan(feet);
   });
   it('waits again for a town that was visited before and left', async () => {
     setFootprint('hamlet', { pos: [300, 0], houses: 0.1, fields: 0.1, toward: [] });

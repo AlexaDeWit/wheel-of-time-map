@@ -94,7 +94,7 @@ export class Rig {
     this.glide.x = this.glide.y = this.glide.zoom = 0;
     if (this.trip) this.cut = true;
     this.trip?.done();
-    this.trip = null;
+    this.trip = this.pace = null;
   }
   /** Puts the camera somewhere at once, `clear` miles above the ground there. */
   place(p: XY, clear: number, heading: number, pitch: number) {
@@ -189,7 +189,7 @@ export class Rig {
     const dx = this.lapDelta(this.pos[0], x), dy = y - this.pos[1];
     const path = zoomPath(Math.hypot(dx, dy), ((lands ? this.clear : this.y) + NEAR) * 1.6, ((lands ? MIN_CLEAR : alt1) + NEAR) * 1.6);
     const time = this.calm ? 0 : seconds ?? clamp(path.length * 0.85, 1, 7);
-    this.last = null;
+    this.pace = null;
     return new Promise((done) => {
       this.trip = { from: this.pos, dx, dy, path, alt1, pitch0: this.pitch, pitch1, heading0: this.heading, turn: lands ? ((land - this.heading + 540) % 360 + 360) % 360 - 180 : 0, lands, ground0: this.y - this.clear, t: 0, seconds: time, lift: 0, done };
     });
@@ -226,7 +226,8 @@ export class Rig {
     if (end) { this.trip = null; this.cut = false; trip.done(); }
   }
 
-  private last: { mx: number; my: number; dx: number; dy: number } | null = null; // the last step on foot, and the one asked for
+  /** The push and the last step of someone on foot, and how much they were just sent back near `at`. */
+  private pace: { at: XY; backs: number; dx: number; dy: number; mx: number; my: number } | null = null;
   /** Is there something solid here or within `room` miles? */
   private tight(x: number, y: number, room: number): boolean {
     if (this.blocked([x, y])) return true;
@@ -235,13 +236,23 @@ export class Rig {
   }
   /** Moves on foot, never further than asked for in one go. Near a wall one turns aside just enough to keep clear of it. */
   private walk(dx: number, dy: number) {
-    const was = this.pos, far = Math.hypot(dx, dy), { last } = this;
-    if (!far) { this.last = null; return; }
+    const was = this.pos, far = Math.hypot(dx, dy);
+    if (!far) { this.pace = null; return; }
     this.turnAside(dx, dy, far);
     const mx = this.lapDelta(was[0], this.pos[0]), my = this.pos[1] - was[1];
-    // In a pocket between walls one would go to and fro for ever. Who keeps pushing the same way stands still there.
-    if (last && mx * last.mx + my * last.my < 0 && dx * last.dx + dy * last.dy > 0.97 * far * Math.hypot(last.dx, last.dy)) this.moveTo(...was);
-    else if (mx || my) this.last = { mx, my, dx, dy };
+    if (!mx && !my) return;
+    let { pace } = this;
+    // In a pocket between walls one would go to and fro for ever. After three times one stands still until
+    // the push changes direction. A single step back is only someone rounding a corner.
+    if (pace && dx * pace.dx + dy * pace.dy < 0.97 * far * Math.hypot(pace.dx, pace.dy)) pace = null;
+    if (pace && Math.hypot(this.lapDelta(pace.at[0], was[0]), was[1] - pace.at[1]) > ARM / 5) pace.backs = 0;
+    const back = pace ? -(mx * pace.mx + my * pace.my) / (far * far) : 0;
+    if (pace && back > 0) {
+      if (!pace.backs) pace.at = was;
+      pace.backs += back > 0.12 ? 4 : 1; // a smaller step can't be seen
+      if (pace.backs > 11) { this.moveTo(...was); return; }
+    }
+    this.pace = { at: pace?.at ?? was, backs: pace?.backs ?? 0, dx: pace?.dx ?? dx, dy: pace?.dy ?? dy, mx, my };
   }
   private turnAside(dx: number, dy: number, far: number) {
     const [x, y] = this.pos;
@@ -345,7 +356,7 @@ export class Rig {
     if (vx || vy || v.climb || (this.hold !== null && this.hold < AFOOT)) {
       this.hold ??= this.clear;
       const base = this.y - this.hold;
-      if (this.hold < AFOOT) this.walk(vx * dt, vy * dt); else this.moveTo(this.pos[0] + vx * dt, this.pos[1] + vy * dt);
+      if (this.hold < AFOOT) this.walk(vx * dt, vy * dt); else { this.pace = null; this.moveTo(this.pos[0] + vx * dt, this.pos[1] + vy * dt); }
       // Ride over the land at a steady height, looking a second ahead so that hills lift the camera gently.
       const at = (t: number) => this.groundFt([this.pos[0] + vx * t, this.pos[1] + vy * t]);
       const ground = this.shown(Math.max(at(0), at(0.5), at(1)));
