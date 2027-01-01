@@ -1,7 +1,7 @@
 // The popping check: flies short routes over dist/ with the keys held, a sixtieth of a second a frame however long
 // the frame takes, and looks for places in the picture that change far more from one frame to the next than they do
 // just before and after. Steady motion never does that. See docs/SMOOTHNESS.md.
-//   npm run popping -- [--flight roofs] [--dir dist] [--world test-world]
+//   npm run popping -- [--flight roofs] [--dir dist] [--world test-world] [--tier high]
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -10,7 +10,7 @@ import { launch } from '../browser.mjs';
 import { serve } from '../smoothness/serve.mjs';
 import { jumps, summary } from './jumps.mjs';
 
-const { values: args } = parseArgs({ options: { world: { type: 'string' }, flight: { type: 'string' }, dir: { type: 'string', default: 'dist' } } });
+const { values: args } = parseArgs({ options: { world: { type: 'string' }, flight: { type: 'string' }, dir: { type: 'string', default: 'dist' }, tier: { type: 'string', default: 'low' } } });
 if (!existsSync(join(args.dir, 'index.html'))) throw new Error(`Nothing in ${args.dir}. Run npm run build first.`);
 args.world ??= existsSync(join(args.dir, 'world/world.json')) ? '' : 'test-world';
 const flights = JSON.parse(readFileSync(join(fileURLToPath(new URL('.', import.meta.url)), 'flights.json'), 'utf8')).filter((f) => !args.flight || args.flight.split(',').includes(f.id));
@@ -30,7 +30,7 @@ async function fly(f) {
     Object.defineProperty(document, 'hidden', { get: () => true });
   });
   const url = new URL(server.url);
-  url.searchParams.set('tier', 'low');
+  url.searchParams.set('tier', args.tier);
   if (args.world) url.searchParams.set('world', args.world);
   await page.goto(url.href);
   await page.waitForFunction(() => window.__map, null, { timeout: 60_000 });

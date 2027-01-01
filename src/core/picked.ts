@@ -79,7 +79,7 @@ export class Picked {
   add(shape: BufferGeometry): Mesh<InstancedBufferGeometry> {
     const k = this.meshes.length, g = new InstancedBufferGeometry();
     if (k >= this.most) throw new Error('No room for another shape');
-    for (const name of ['position', 'normal', 'aBand']) if (shape.attributes[name]) g.setAttribute(name, shape.attributes[name]);
+    for (const name of ['position', 'normal', 'aBand', 'aFrom', 'aDye']) if (shape.attributes[name]) g.setAttribute(name, shape.attributes[name]);
     this.args.array[k * 4] = shape.attributes.position.count;
     this.args.addUpdateRange(k * 4, 1); // this number alone, as the card writes the others
     this.args.needsUpdate = true;
