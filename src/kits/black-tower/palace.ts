@@ -35,7 +35,7 @@ export const palace: Building = {
     { what: 'In the throne room a ring of black columns, cut in spirals, carries the largest dome. It is gilded within and half full of gilded lamps on chains, and tall lamps with mirrors stand along the curved wall.', basis: 'book', src: book('KoD', 'epilogue') },
     { what: 'Taim sat on a massive gilded chair, on a dais of white marble.', basis: 'book', src: book('KoD', 'epilogue') },
     { what: 'Floors of red and black tile, and hangings that show battles.', basis: 'book', src: book('KoD', 'epilogue') },
-    { what: 'The Stone is a black block polished like a mirror, with two steps cut in its back. Rand named the Black Tower from it while it stood at the farm, and later it was moved here.', basis: 'book', src: [...book('LoC', 42), ...COMPANION] },
+    { what: 'The Stone is a black block polished like a mirror, with two steps cut in its back. Rand named his men Asha’man from it while it stood at the farm, and later it was moved here.', basis: 'book', src: [...book('LoC', 42), ...COMPANION] },
     { what: 'It stands on a white platform with steps up one side, between the palace and a wide space of bare, hard ground.', basis: 'book', src: book('KoD', 'epilogue') },
     { what: 'Beside it is a wooden board in a shallow niche of stone, where the names of deserters are posted.', basis: 'book', src: [...COMPANION, ...book('WH', 'prologue')] },
     { what: 'It was in use by the first winter, when the village already spoke of the palace.', basis: 'book', src: book('WH', 'prologue') },

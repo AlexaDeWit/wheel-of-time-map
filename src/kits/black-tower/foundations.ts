@@ -11,8 +11,8 @@ export const foundations: Building = {
     { what: 'A maze of stone walls shows the rooms and halls to come, with brickwork and trenches between, and no roof over any of it.', basis: 'book', src: book('AMoL', 4) },
     { what: 'Under boards with barrels of pitch on them lies a pit. It goes down to secret tunnels and cells that Taim had dug.', basis: 'book', src: book('AMoL', 4) },
     { what: 'Guards kept watch here at night, and had a shack beside the diggings.', basis: 'book', src: book('AMoL', 4, ['AMoL', 14]) },
-    { what: 'One man in the village pictured what was to come as a tower of black stone, raised with the Power, with square battlements at its foot.', basis: 'book', src: book('ToM', 46) },
-    { what: 'The plan of the rooms, the bank of earth round them, and every size.', basis: 'guess', why: 'The book tells how it feels to creep through it at night, and gives no plan. The bank is the earth that was dug out.' },
+    { what: 'One man in the village pictured what was to come as a tower of black stone, raised with the Power, with blocky square buildings round its foot and battlements on their tops.', basis: 'book', src: book('ToM', 46) },
+    { what: 'The gray of the stone, the plan of the rooms, the bank of earth round them, and every size.', basis: 'guess', why: 'The book tells how it feels to creep through it at night, and gives no plan. The bank is the earth that was dug out.' },
   ],
   build(b) {
     b.put('strip', MUD, 0, 0, 0, { size: [206, 0.12, 206], seen: 0, shade: 0.9 });

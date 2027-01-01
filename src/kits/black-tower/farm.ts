@@ -1,6 +1,6 @@
-// The farm that became the Black Tower, twice: as Mazrim Taim first saw it, and on the day that Rand gave it its name.
+// The farm that became the Black Tower, twice: as Mazrim Taim first saw it, and on the day that Rand let it keep its new name.
 import type { Building, Raise, Say } from '../format';
-import { BLACK, book, BRICK, CANVAS, DEAL, EARTH, GRASS, GROUND, INK, LANE, MUD, OAK, RED, SOOT, THATCH, WORN } from './stuffs';
+import { BLACK, book, BRICK, CANVAS, DEAL, EARTH, GRASS, GROUND, INK, LANE, OAK, RED, SOOT, THATCH, WORN } from './stuffs';
 import { hall } from './village';
 
 function farmhouse(b: Raise, fresh: boolean) {
@@ -24,13 +24,13 @@ export const before: Building = {
     { what: 'The farmhouse sprawls, two storeys of weathered wood under thatch, which was being mended.', basis: 'book', src: book('LoC', 3) },
     { what: 'The large barn leans so that one can see it.', basis: 'book', src: book('LoC', 3) },
     { what: 'Two dun cows in a pen of rails, black goats on tethers, hens, a high-wheeled cart, a well, and two lines of washing.', basis: 'book', src: book('LoC', 3) },
-    { what: 'They practised on a patch of bare clay beyond the barn.', basis: 'book', src: book('LoC', 11) },
+    { what: 'They practised on a clear patch of hard red clay beyond the barn, with a few weeds on it.', basis: 'book', src: book('LoC', 11) },
     LED, { what: 'Props hold the barn up.', basis: 'guess', why: 'Something has to. The book says only that it leans.' }, SIZES,
   ],
   build(b) {
     b.put('yard', GROUND, 0, 0, 0, { size: [170, 0.1, 130], seen: 0 }).put('strip', LANE, 0, 0, 105, { size: [12, 0.14, 108], seen: 0 }); farmhouse(b.from(-34, 0, -44), false);
     b.from(62, 0, 30, 0.2).put('leaning-walls', DEAL, 0, 0, 0, { seen: 0, shade: 0.5 }).put('leaning-thatch', THATCH, 0, 0, 0, { seen: 0, shade: 0.78 });
-    b.put('yard', MUD, 78, 0, 90, { size: [70, 0.14, 44], seen: 0, shade: 1.2 }); pen(b, -84, 32, 4, 3); b.put('beast-cow', THATCH, -88, 0, 30, { turn: 0.5, seen: 3, shade: 0.8 }).put('beast-cow', THATCH, -76, 0, 36, { turn: 2.6, seen: 3, shade: 0.72 });
+    b.put('yard', BRICK, 78, 0, 90, { size: [70, 0.14, 44], seen: 0, shade: 1.2 }).put('weeds', GRASS, 66, 0, 84, { seen: 3 }).put('weeds', WORN, 92, 0, 98, { seen: 3 }); pen(b, -84, 32, 4, 3); b.put('beast-cow', THATCH, -88, 0, 30, { turn: 0.5, seen: 3, shade: 0.8 }).put('beast-cow', THATCH, -76, 0, 36, { turn: 2.6, seen: 3, shade: 0.72 });
     for (const [x, z, t] of [[-42, 62, 0.4], [-28, 70, 2], [-54, 74, 4]] as const) b.put('beast-goat', SOOT, x, 0, z, { turn: t, seen: 2, shade: 0.4 }).put('box', 'wood', x + 4, -0.5, z + 2, { size: [0.25, 2, 0.25], seen: 1 });
     b.put('well', 'stone', 4, 0, 4).put('yard-cart', 'wood', 26, 0, 12, { turn: 0.3 }); wash(b, -64, -12, 0.2, 0); wash(b, -62, -4, 0.2, 0); b.put('beast-hens', WORN, -12, 0, -6, { seen: 2 }).put('beast-hens', CANVAS, 12, 0, -14, { turn: 1, seen: 2, shade: 0.85 }).put('coop', 'wood', 56, 0, -32, { turn: -0.2 });
     for (let i = 0; i < 10; i++) b.put('weeds', GRASS, b.between(-120, 120), 0, b.between(-100, 110), { seen: 3 }); wood(b, 284, 284, 130);
@@ -45,7 +45,7 @@ export const named: Building = {
     { what: 'The frames of two buildings were going up, each much larger than the house.', basis: 'book', src: book('LoC', 42) },
     { what: 'Horses had a corral, the goats had a pen, and there were rows of coops for hens. The cows and sheep had been moved off.', basis: 'book', src: book('LoC', 42) },
     { what: 'The edge of the forest had been cut back.', basis: 'book', src: book('LoC', 42) },
-    { what: 'On bare, beaten ground stood the Stone, a plain black block polished like a mirror, with two steps cut in its back. Rand stood on it and named the place the Black Tower.', basis: 'book', src: book('LoC', 42) },
+    { what: 'On bare, beaten ground stood the Stone, a plain black block polished like a mirror, with two steps cut in its back. The students already called the place the Black Tower, and Rand let that stand. From this stone he named them Asha’man.', basis: 'book', src: book('LoC', 42) },
     LED, SIZES,
   ],
   build(b) {

@@ -19,7 +19,7 @@ function gate(b: Raise) {
 }
 const PLAN: Say = { what: 'The plan was a square two miles on a side, its wall fifty feet high and thirty thick, with a hundred-foot tower at each corner and a pair at each gate. Between them come towers of seventy feet every hundred paces, with a half-round bastion between each two.', basis: 'book', src: [{ book: 'Companion', note: 'Black Tower' }] };
 const GUESS: Say = { what: 'How thick the towers are, the slits, and how the stones are laid.', basis: 'guess', why: 'The books give heights and the width of the gate, and call the towers thick.' };
-const MADE: Say = { what: 'It was all made with the One Power, by men in training, and was begun less than three months before the first winter.', basis: 'book', src: book('WH', 'prologue') };
+const MADE: Say = { what: 'The wall was made with the One Power. In the first winter it was less than three months old.', basis: 'book', src: book('WH', 'prologue') };
 
 export const unfinished: Building = {
   id: 'black-tower-gate', name: 'The gate of the Black Tower, unfinished', place: 'black-tower', ground: [820, 300], sign: null,
@@ -29,7 +29,7 @@ export const unfinished: Building = {
     { what: 'A thick black tower with battlements stands on each side, at least ninety feet high.', basis: 'book', src: book('KoD', 'epilogue') },
     { what: 'It had no gates yet, and men stood guard in the opening.', basis: 'book', src: book('KoD', 'epilogue') },
     { what: 'The wall ran on east and west, nowhere more than four or five paces high, with the footings of towers and bastions along it. Weeds grew on its uneven top.', basis: 'book', src: book('KoD', 'epilogue') },
-    { what: 'In places one could have climbed over heaps of black stone.', basis: 'book', src: book('WH', 'prologue') },
+    { what: 'In the first winter one could have climbed over it in places, by heaps of black stone.', basis: 'book', src: book('WH', 'prologue') },
     { what: 'A dirt track, well worn, leads down to it from Caemlyn.', basis: 'book', src: book('KoD', 'epilogue') },
     MADE, { ...PLAN, what: `${PLAN.what} The footings stand where it puts them.` }, GUESS,
   ],
@@ -55,7 +55,7 @@ export const finished: Building = {
     { what: 'From outside, the walls were as tall as those of a great city.', basis: 'book', src: book('AMoL', 14) },
     { what: 'Guard posts were set out every fifty feet, with two Asha’man on each.', basis: 'book', src: book('ToM', 53) },
     { what: 'The posts on top of the wall had roofs.', basis: 'book', src: book('AMoL', 14) },
-    { what: 'The guidebook says that the wall was never completed. The last novel has people call the walls finished, and the novels come first here.', basis: 'inferred', src: [...book('AMoL', 21), { book: 'Companion', note: 'Black Tower' }], why: 'The two sources disagree. Only part of the circuit is ever seen.' },
+    { what: 'The guidebook says that the wall was never completed. In the last novel an Aes Sedai who rides in takes the walls for finished, and the novels come first here.', basis: 'inferred', src: [...book('AMoL', 21), { book: 'Companion', note: 'Black Tower' }], why: 'The two sources disagree. Only part of the circuit is ever seen.' },
     PLAN,
     { what: 'Its faces were to be polished till they shone in the sun, and its top was to be wide enough to use as a road.', basis: 'book', src: [{ book: 'Companion', note: 'Black Tower' }] },
     { what: 'A grating closes the heads of the arches over the gates.', basis: 'guess', why: 'The gates have to shut under the hanging spike, which leaves the arches open above them.' },
