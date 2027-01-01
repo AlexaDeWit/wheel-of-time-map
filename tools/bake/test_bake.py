@@ -1,3 +1,4 @@
+import io
 import json
 import re
 import sys
@@ -7,6 +8,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import numpy as np
+from PIL import Image
 from scipy import ndimage
 
 HERE = Path(__file__).resolve().parent
@@ -23,6 +25,12 @@ from ranges import Range
 
 
 class Pieces(unittest.TestCase):
+    def test_a_tile_comes_back_from_its_file_as_it_was(self):
+        rows, cols = np.mgrid[:9, :14]
+        px = np.stack([rows * 31, cols * 19, rows * cols * 7, 255 - rows * cols], -1).astype(np.uint8)
+        px[4] = np.random.default_rng(1).integers(0, 256, px[4].shape)
+        self.assertTrue((np.array(Image.open(io.BytesIO(bake.encode(px)))) == px).all())
+
     def test_biomes_match_the_contract(self):
         ts = (HERE.parent.parent / "src/contracts.ts").read_text()
         names = re.findall(r"\w+", re.search(r"enum Biome \{(.*?)\}", ts, re.S)[1])
