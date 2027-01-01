@@ -200,11 +200,26 @@ const build = {
   /** A flat strip: water in a canal, or paving. */
   strip: () => new Sheet().quad([-0.5, 1, 0.5], [0.5, 1, 0.5], [0.5, 1, -0.5], [-0.5, 1, -0.5]),
 };
-export type Shape = keyof typeof build;
+type Own = keyof typeof build;
+/** One of these, or one that somebody else brings, named "kit:part". */
+export type Shape = Own | `${string}:${string}`;
+/** A shape from a kit (src/kits/geometry.ts). `plain` stands in for it once the two differ by less than a pixel, or null if
+ *  nothing need stand there then. `apart` is how far they differ along each side, as a share of its size. */
+export interface Brought { fine: BufferGeometry; plain: BufferGeometry | null; apart: [number, number, number] }
+const bringers = new Map<string, (name: string) => Brought>();
+/** Says who makes the shapes whose names start with `kit:`. */
+export const bring = (kit: string, make: (name: string) => Brought) => { bringers.set(kit, make); };
+export function brought(name: Shape): Brought | null {
+  const at = name.indexOf(':');
+  if (at < 0) return null;
+  const make = bringers.get(name.slice(0, at));
+  if (!make) throw new Error(`No kit brings ${name}`);
+  return make(name.slice(at + 1));
+}
 
-const SOFT: ReadonlySet<Shape> = new Set<Shape>(['crown', 'willow']);
-const made = new Map<Shape, BufferGeometry>();
-export function shape(name: Shape): BufferGeometry {
+const SOFT: ReadonlySet<Own> = new Set<Own>(['crown', 'willow']);
+const made = new Map<Own, BufferGeometry>();
+export function shape(name: Own): BufferGeometry {
   let g = made.get(name);
   if (!g) made.set(name, (g = build[name]().build(SOFT.has(name))));
   return g;

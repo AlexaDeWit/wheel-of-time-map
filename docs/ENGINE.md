@@ -185,6 +185,10 @@ Write `build` as a generator (`*build`) and `yield` in its loops, every half mil
 - Nothing may read as a loose piece on the cloth. Trees are for low flight only: they stand where tree cover is above 0.35, keep their true size, come to stand for the wood round them as one low canopy with distance, and sink into the ground within a few miles, or as the camera climbs, where the style's own ground shows the woods. Fields join into one quilt, and a town's floor holds its houses together from afar.
 - Trees need `cover()` on the terrain service. Without it there are none.
 
+## Kits of building parts
+
+`src/kits/` holds detailed parts and recipes for each culture, shown in `gallery.html` and not yet on the map. [KITS.md](KITS.md) says how to add one.
+
 ## The test world
 
 `tools/testworld/build.mjs` writes it to `public/test-world`, which is not in git. Everything in it is invented. It has every biome, place type and line type, tiles from z0 to z10 at uneven depth, a rich spot at `test-capital` with both kinds of fill, and an island on the seam. Its `culture` names are examples: the settlements layer decides the real ones.

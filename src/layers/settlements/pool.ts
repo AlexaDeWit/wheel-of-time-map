@@ -10,7 +10,7 @@ import { eyed, sceneUniforms, seedOf, turned, warm, type F, type V3 } from '../.
 import { SEEN as OWN } from './close';
 import { Use, USES } from './plan';
 import { AT, BLOCK, DYED, LAYERED, PAINT, PART, ROW, upTo, type Numbers } from './stock';
-import { shape, type Shape } from './shapes';
+import { brought, shape, type Shape } from './shapes';
 
 const FT = 1 / 6000;
 /** Stored in place of a height where the ground is water: nothing stands there. */
@@ -30,6 +30,15 @@ export const RISEN = 0.8;
 const uEyeY = uniform(0).setGroup(renderGroup);
 /** The sides of the view, from the eye. */
 const sides = Array.from({ length: 6 }, () => new Vector4()), uSides = uniformArray(sides, 'vec4').setGroup(renderGroup);
+/** Kinds there can be: a shape and its material each. One that has a plain form takes two. */
+const KINDS = 104, MOST_KINDS = 256;
+/** For each kind, how far its plain form differs from it along each side, as a share of that side. Then what stands in
+ *  for it: 0 nothing ever does, 1 the next kind, 2 nothing at all. */
+const forms = Array.from({ length: MOST_KINDS }, () => new Vector4()), uForms = uniformArray(forms, 'vec4').setGroup(renderGroup);
+/** How many times further off than it is long something must be to change unseen. */
+const uFine = uniform(1000).setGroup(renderGroup);
+/** That many pixels. */
+const UNSEEN = { low: 2, mid: 1.4, high: 1 } as const;
 /** Parts of the same size start within this share of that distance, each at its own. */
 const SPREAD = 0.2;
 /** The last part of a town's share that is still growing. */
@@ -66,10 +75,12 @@ function standing({ own: [ax, az, place, elev, paint, lod], slot: [t0, t1, t2] }
 }
 /** The card's choice: out of sight or not grown at all, or else its own kind. */
 function pick(t: Thing) {
-  const { ax, az, lod, root: flat, size, dry } = standing(t), root = globe ? eyed(flat).toVar() : flat, seen = size.greaterThan(0.004).and(dry).toVar() as any;
+  const { ax, az, lod, root: flat, size, dry, seed } = standing(t), root = globe ? eyed(flat).toVar() : flat, seen = size.greaterThan(0.004).and(dry).toVar() as any;
   const wide = length(ax.xz).add(length(az.xz)).mul(0.5), high = ax.w.mul(lod.y.max(1)).add(az.w.max(lod.z)), reach = wide.add(high).toVar();
   Loop(6, ({ i }: any) => { const side = uSides.element(i) as any; seen.assign(seen.and(side.xyz.dot(root).add(side.w).greaterThan(reach.negate()))); });
-  return select(seen, int(t.own[2].z), int(-1)) as any;
+  const kind = int(t.own[2].z).toVar() as any, form = (uForms.element(kind) as any).toVar(), apart = form.xyz.mul(vec3(length(ax.xyz), ax.w, length(az.xyz)));
+  const plain = form.w.greaterThan(0).and(length(apart).mul(uFine).mul(float(1).sub(seed.mul(0.2))).lessThan(length(flat)));
+  return select(seen, select(plain, select(form.w.greaterThan(1.5), int(-1), kind.add(1)), kind), int(-1)) as any;
 }
 /** Puts a part on the ground. A town covers the same ground from every height. Houses too
  *  small to tell apart give way to blocks in their place. */
@@ -102,6 +113,7 @@ export interface Stock extends Numbers {
   /** The blocks that show now. */
   shown: number[]; /** When it last showed. */ seen: number;
 }
+const size = new Vector2();
 const blank = new Float32Array(BLOCK * PART), dye = new Color();
 /** Colours each part: its own brightness, times its dye if it has one. Dyed parts share one white material. */
 export function colour({ n, data, paint, mats, stale }: Stock, style: StylePack) {
@@ -133,23 +145,23 @@ export interface Show { houses: number; quarters?: number; wards?: number; walls
 const BLOCKS = { low: 6_500, mid: 8_000, high: 12_000 } as const;
 /** The most of one kind in view at once. */
 const ROOM = { low: 16_000, mid: 20_000, high: 32_000 } as const;
-/** Kinds there can be: a shape and its material each. */
-const KINDS = 104;
 
 export class Pool {
   readonly picked: Picked;
   private readonly most: number;
   private readonly kinds = new Map<string, number>();
   private readonly materials = new Map<string, Material>();
+  /** The material of each mesh. */
+  private readonly mats: string[] = [];
   /** How many blocks that show hold each kind. */
-  private readonly held = new Int32Array(KINDS);
+  private readonly held = new Int32Array(MOST_KINDS);
   private readonly stocks = new Set<Stock>();
   private now = 0;
   private some = false;
-  constructor(private readonly ctx: Pick<Ctx, 'renderer' | 'camera' | 'scene' | 'quality'>, private style: StylePack) {
+  constructor(private readonly ctx: Pick<Ctx, 'renderer' | 'camera' | 'scene' | 'quality'>, private style: StylePack, private readonly mostKinds: number = KINDS) {
     const { tier } = ctx.quality;
     this.most = ROOM[tier];
-    this.picked = new Picked({ slots: BLOCKS[tier], perSlot: BLOCK, own: PART / 4, slot: ROW / 4, shapes: [], most: KINDS, room: ROOM[tier], pick });
+    this.picked = new Picked({ slots: BLOCKS[tier], perSlot: BLOCK, own: PART / 4, slot: ROW / 4, shapes: [], most: mostKinds, room: ROOM[tier], pick });
     this.picked.flush(ctx.renderer); // the buffers are made now, not on the way
   }
   private material(mat: string, mesh: Mesh<BufferGeometry>) {
@@ -165,11 +177,11 @@ export class Pool {
   kind = (key: string): number => {
     let k = this.kinds.get(key);
     if (k === undefined) {
-      if (this.kinds.size === KINDS) { console.error(`No room for ${key}: raise KINDS in settlements/pool.ts`); return 0; }
-      const [part, mat] = key.split('/') as [Shape, string], mesh = this.picked.add(shape(part));
-      this.kinds.set(key, (k = this.kinds.size));
-      this.material(mat, mesh);
-      this.ctx.scene.add(mesh);
+      const [part, mat] = key.split('/') as [Shape, string], kit = brought(part), all = kit ? [kit.fine, ...(kit.plain ? [kit.plain] : [])] : [shape(part as Exclude<Shape, `${string}:${string}`>)];
+      if (this.picked.meshes.length + all.length > this.mostKinds) { console.error(`No room for ${key}: raise KINDS in settlements/pool.ts`); return 0; }
+      this.kinds.set(key, (k = this.picked.meshes.length));
+      if (kit) forms[k].set(...kit.apart, kit.plain ? 1 : 2); else forms[k].set(0, 0, 0, 0);
+      for (const g of all) { const mesh = this.picked.add(g); this.mats.push(mat); this.material(mat, mesh); this.ctx.scene.add(mesh); }
     }
     return k;
   };
@@ -237,17 +249,18 @@ export class Pool {
   /** Lets the card pick. Once a frame, after place(). */
   flush(camera: Camera, view: Frustum) {
     uEyeY.value = camera.position.y;
+    uFine.value = (camera.projectionMatrix.elements[5] * this.ctx.renderer.getDrawingBufferSize(size).y) / 2 / UNSEEN[this.ctx.quality.tier]; // pixels to a radian
     view.planes.forEach(({ normal: n, constant }, i) => sides[i].set(n.x, n.y, n.z, constant + n.dot(camera.position)));
     if (!this.some) { this.picked.rest(); return; }
     this.some = false;
     this.picked.flush(this.ctx.renderer);
-    this.picked.meshes.forEach((m, k) => { m.visible = this.held[k] > 0; });
+    this.picked.meshes.forEach((m, k) => { m.visible = this.held[k] > 0 || (k > 0 && forms[k - 1].w === 1 && this.held[k - 1] > 0); });
   }
   restyle(style: StylePack) {
     this.style = style;
     const old = [...this.materials.values()];
     this.materials.clear();
-    for (const [key, k] of this.kinds) this.material(key.split('/')[1], this.picked.meshes[k]);
+    this.picked.meshes.forEach((m, k) => this.material(this.mats[k], m));
     for (const m of old) m.dispose();
   }
   dispose() {
