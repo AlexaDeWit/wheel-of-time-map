@@ -1,0 +1,13 @@
+// How the Aiel build: roofs of clay and stone under gardens, up the walls of a canyon; lonely stands; and Rhuidean, the
+// unfinished city of the Jenn.
+import type { CultureKit } from '../format';
+import { columns } from './columns';
+import { climb, lian } from './holds';
+import { houses } from './houses';
+import { CLAY, CRYSTAL, MARBLE, RED, ROCK, SEA } from './mats';
+import { parts } from './parts';
+import { maidens, palace } from './rhuidean';
+import { stand } from './stand';
+
+const kit: CultureKit = { id: 'aiel', name: 'The Aiel', people: 'aiel', lasts: [ROCK, CLAY, MARBLE, RED, SEA, CRYSTAL], parts, houses, buildings: [climb, lian, stand, maidens, palace, columns] };
+export default kit;
