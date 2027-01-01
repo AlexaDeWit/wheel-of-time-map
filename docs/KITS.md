@@ -141,6 +141,8 @@ Cairhien (`src/kits/cairhien/`) proves towers and palaces that go up in steps. `
 
 `ruin(kit, parts, 'empty' | 'fallen' | 'buried')` works on any building. What rots goes, walls of the kit's `lasts` materials break, chimneys stand, and creepers, roots and trees come in. Masonry over 24 feet falls in long slopes and breaches, round towers lose their tops, and arches mostly stand. A free wall, such as one round a yard, breaks along its length. Nothing extra is needed in a recipe, but name things alike so that it knows them: `chimney`, `footing`, `steps` (with or without an ending, like `steps-broad`), `tier`, `stone-wall`, `drum`, `archway` (or a name ending in `-arch`), `buttress`, `waygate`, `terrace`, `flight`, `span`, `quay`, `pedestal`, `basin`, and roofs in pairs (`x` and `x-end`).
 
+Animals leave, and so do fires: call an animal `beast-` something, and the glow of a fire `embers`.
+
 Dressed stone and plaster leave pieces that people know. Give a kit a second form named `x-broken`, and a ruin puts it where `x` was, as long as `x` is of a material that lasts: a dome lies on the ground as a broken shell, a colonnade stands as stumps, and a window stays only where its wall still stands. Model it at the scale of the whole one.
 
 Vanished peoples, such as the Ten Nations, get kits of their own, which are then mostly seen in ruin.
