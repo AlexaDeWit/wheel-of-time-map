@@ -276,6 +276,14 @@
        {"id": "illian-canal-bridge", "value": 10, "unique": 0},
        {"id": "illian-house", "value": 10, "unique": 0},
        {"id": "silver-dolphin", "value": 2, "unique": 0}]},
+    {"people": "seanchan", "value": 55,
+     "new_parts": ["painted-screen", "raised-pavilion", "lacquer-wall", "canvas", "stable-pen"],
+     "have": ["banner", "lantern", "flat-roof"],
+     "buildings": [
+       {"id": "turaks-house", "value": 30, "unique": 0},
+       {"id": "damane-house-falme", "value": 13, "unique": 0},
+       {"id": "parley-pavilion-falme", "value": 6, "unique": 1},
+       {"id": "seanchan-camp", "value": 6, "unique": 2}]},
     {"people": "shienaran", "value": 41,
      "new_parts": ["shingles", "low-eaves", "angled-chimney", "hoarding"],
      "have": ["timber", "rubble", "door", "window-small", "shutters", "stone-wall", "gate", "firewood"],
@@ -286,13 +294,6 @@
        {"id": "shienar-hamlet", "value": 4, "unique": 0},
        {"id": "blight-border-tower", "value": 8, "unique": 2},
        {"id": "blight-borderpost", "value": 2, "unique": 0}]},
-    {"people": "seanchan", "value": 49,
-     "new_parts": ["painted-screen", "raised-pavilion", "lacquer-wall", "canvas", "stable-pen"],
-     "have": ["banner", "lantern", "flat-roof"],
-     "buildings": [
-       {"id": "turaks-house", "value": 30, "unique": 0},
-       {"id": "damane-house-falme", "value": 13, "unique": 0},
-       {"id": "seanchan-camp", "value": 6, "unique": 0}]},
     {"people": "aiel", "value": 60,
      "new_parts": ["yellow-brick", "roof-garden", "curtain", "terrace", "trellis", "water-jar", "loom"],
      "have": ["rubble", "flat-roof", "door", "window-small"],
@@ -308,16 +309,17 @@
      "buildings": [
        {"id": "queens-lance", "value": 7, "unique": 0},
        {"id": "maradon-wall", "value": 6, "unique": 1}]},
+    {"people": "tuathaan", "value": 18,
+     "new_parts": ["house-wagon", "wheel", "bright-panel", "cook-fire", "stovepipe"],
+     "have": ["cart", "awning"],
+     "buildings": [
+       {"id": "tinker-camp", "value": 8, "unique": 0},
+       {"id": "tuathaan-wagon", "value": 10, "unique": 1}]},
     {"people": "westlands", "value": 17,
      "new_parts": ["broken-wall", "broken-chimney", "hedge-mound", "moss", "vine", "fallen-column", "statue-fragment", "half-buried-arch", "root"],
      "have": ["rubble"],
      "buildings": [
-       {"id": "lucas-show", "value": 17, "unique": 3}]},
-    {"people": "tuathaan", "value": 10,
-     "new_parts": ["house-wagon", "wheel", "bright-panel", "cook-fire", "stovepipe"],
-     "have": ["cart", "awning"],
-     "buildings": [
-       {"id": "tuathaan-wagon", "value": 10, "unique": 1}]}
+       {"id": "lucas-show", "value": 17, "unique": 4}]}
   ],
   "one_offs": [
     {"id": "royal-palace-caemlyn", "value": 165, "unique": 3},
