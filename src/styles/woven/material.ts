@@ -3,7 +3,7 @@
 import { Color, DoubleSide, MeshLambertMaterial, type IUniform, type Material } from 'three';
 import type { Role } from '../../contracts';
 import { sceneUniforms } from '../../core/shader';
-import { common, haze } from './glsl';
+import { cloth, haze } from './glsl';
 import { roles } from './palette';
 
 const materials = new Map<string, Material>();
@@ -38,7 +38,7 @@ export function clothMaterial(role: Role, tint: string | undefined, uniforms: Re
       #include <clipping_planes_vertex>`);
     let f = shader.fragmentShader;
     for (const c of ['lights_fragment_begin', 'lights_fragment_maps', 'lights_fragment_end', 'aomap_fragment']) f = swap(f, c, '');
-    f = swap(f, 'common', `#include <common>\n${varyings}\nuniform float uTime, uWvShare, uWvGlow; uniform vec3 uWvA, uWvB;\n${common}\n${haze}`);
+    f = swap(f, 'common', `#include <common>\n${varyings}\nuniform float uTime, uWvShare, uWvGlow; uniform vec3 uWvA, uWvB;\n${cloth}\n${haze}`);
     shader.fragmentShader = swap(f, 'opaque_fragment', /* glsl */ `
       float wvMiles = length(vWvEye);
       vec3 wvFace = abs(vWvFace);

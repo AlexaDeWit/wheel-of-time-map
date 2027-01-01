@@ -247,5 +247,3 @@ export function prepare(job: Job): Prepared {
   return { data: d, ground, cover, baseFt, range, land };
 }
 
-export const buffersOf = (p: Prepared): ArrayBuffer[] =>
-  [p.ground, p.cover, p.range, ...(p.data.rawFt ? [p.data.rawFt] : []), p.data.heightFt, p.data.biome, p.data.trees, p.data.shore, p.data.guess].map((a) => a.buffer as ArrayBuffer);

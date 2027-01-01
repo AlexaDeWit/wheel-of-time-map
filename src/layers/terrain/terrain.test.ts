@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { Biome, type World } from '../../contracts';
 import { MovingSpace } from '../../core/space';
 import { decodeTile, parseTileKey, tileKey, tilePath, tileSize, TILE_STRIDE as N, type TileData, type TileId } from '../../core/tiles';
+import { pack, unpack } from './keep';
 import { growTile, prepare, toHalf, type Prepared } from './prepare';
 import { TileTree, type Node, type View } from './tree';
 
@@ -175,4 +176,13 @@ describe('tile choice', () => {
     }
     expect(tree.finest([24, -18])!.id.z).toBeLessThan(4);
   });
+});
+
+it('keeps heights in two bytes without moving the ground', () => {
+  const key = Object.keys(meta.tiles).find((k) => k.startsWith('4/'))!, tile = decodeTile(png(parseTileKey(key))), kept = pack(tile), back = unpack(kept);
+  expect(kept.steps.BYTES_PER_ELEMENT).toBe(2);
+  let worst = 0;
+  for (let i = 0; i < N * N; i++) worst = Math.max(worst, Math.abs(back.heightFt[i] - tile.heightFt[i]));
+  expect(worst).toBeLessThan(0.51 * kept.stepFt + 0.01);
+  expect(back.biome).toBe(tile.biome);
 });

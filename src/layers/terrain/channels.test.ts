@@ -9,7 +9,7 @@ import { tileKey, tilePath, tileSize, type TileId } from '../../core/tiles';
 import { Course } from '../water/course';
 import { Channels } from './channels';
 import { GRID } from './index';
-import { prepare, type Grown } from './prepare';
+import { work, type Kept } from './keep';
 import { drawnFt } from './surface';
 
 const SPOTS = 3; // a river
@@ -31,13 +31,13 @@ function inside(ring: XY[], lap: number): XY[] {
 
 describe.each(['public/test-world', ...(process.env.BAKE ? [process.env.BAKE] : [])])('water in %s', (root) => {
   const world = JSON.parse(readFileSync(`${root}/world.json`, 'utf8')) as World, pads = [...padsOf(world).values()], channels = new Channels(world);
-  const { xMin, xMax, tiles } = world.meta, lap = xMax - xMin, made = new Map<string, Grown>();
-  const make = (id: TileId): Grown => {
+  const { xMin, xMax, tiles } = world.meta, lap = xMax - xMin, made = new Map<string, Kept>();
+  const make = (id: TileId): Kept => {
     const key = tileKey(id), old = made.get(key);
     if (old) return old;
     const png = tiles[key] ? new Uint8Array(readFileSync(`${root}/${tilePath(id, tiles[key])}`)) : null;
     const parent = png ? null : make({ z: id.z - 1, tx: id.tx >> 1, ty: id.ty >> 1 });
-    const { data } = prepare({ id, png, parent, open: 0, plain: false, pads, channels: channels.near(id) });
+    const { data } = work({ id, png, parent, open: 0, plain: false, pads, channels: channels.near(id) });
     if (made.size > 500) made.clear();
     made.set(key, data);
     return data;
