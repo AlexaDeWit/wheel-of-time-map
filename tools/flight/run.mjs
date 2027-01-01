@@ -180,7 +180,11 @@ async function fly({ name, tier, budget, ...screen }) {
         ctx.renderer.setPixelRatio(ctx.quality.pixelRatio * 0.25);
         window.__hold = false;
         flight.place(place.pos, 0.4, 0, -40);
-        for (const seen = stats.frames + 30; stats.frames < seen;) await new Promise(requestAnimationFrame); // the town is laid out
+        // A town is laid out a little each frame, which takes a slow machine many seconds: wait for 30 frames and 6 s without change.
+        for (let n = 0, since = performance.now(), seen = -1, late = since + 90_000; (n < 30 || performance.now() < since + 6000) && performance.now() < late; n++) {
+          await new Promise(requestAnimationFrame);
+          if (stats.triangles !== seen) { seen = stats.triangles; n = 0; since = performance.now(); }
+        }
         await flight.land(place.pos);
         return true;
       }, ids);
