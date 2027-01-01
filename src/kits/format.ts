@@ -1,0 +1,167 @@
+// The format of the building kits: parts, and the recipes that put them together. docs/KITS.md explains how to use
+// it. Pure, like layers/settlements/plan.ts: the same seed gives the same building, and a worker can run all of it.
+import type { Basis, HistorySource, Source } from '../contracts';
+import { DARK, type Mat } from '../layers/settlements/kits';
+import { Use, type Part } from '../layers/settlements/plan';
+import { seeded, type Rng } from '../layers/settlements/random';
+import type { Shape } from '../layers/settlements/shapes';
+import type { Model } from './model';
+
+/** One shared part. All sizes are feet. It stands on y = 0 with x = 0 in its middle. A part for a wall has its back at
+ *  z = 0 and comes out towards +z. Anything else has z = 0 in its middle too. */
+export interface Form {
+  /** Width, height and depth as modelled. A recipe may ask for other sizes, within `stretch`. */
+  size: readonly [number, number, number];
+  /** How many times larger or smaller each way may get before it looks wrong. 1.35 if not given; Infinity for a plain beam. */
+  stretch?: number | readonly [number, number, number];
+  /** The rich form, for an eye a few steps away. */
+  fine(m: Model): void;
+  /** The simple form, with the same outline, size and broad tones. Or `bare`: nothing at all, for what only
+   *  roughens a wall that stands without it. */
+  plain: ((m: Model) => void) | 'bare';
+  /** Feet. The card draws the simple form once the two differ by less than a pixel. It measures that from the shapes.
+   *  Say more here if something in the rich form stands out by its colour, such as a dark beam on a white wall: how wide it is. */
+  keep?: number;
+}
+export type Forms = Readonly<Record<string, Form>>;
+
+/** Shapes from the towns that a recipe may use as they are. `body` and `block` go on below the ground, for slopes. */
+const PLAIN = ['body', 'block', 'gable', 'hip', 'cone', 'tower', 'crown', 'trunk', 'willow', 'strip', 'mound'] as const;
+type Plain = (typeof PLAIN)[number];
+const isPlain = (name: string): name is Plain => (PLAIN as readonly string[]).includes(name);
+
+/** A part that a recipe has placed. */
+export type Placed = Part & {
+  /** On an ordinary house: it takes the place of this piece of the plain house seen from afar. */
+  as?: 'walls' | 'roof';
+};
+export interface How {
+  /** Width, height, depth. Leave out, or undefined, for the size it is modelled at. */
+  size?: readonly [w?: number, h?: number, d?: number];
+  turn?: number; shade?: number;
+  /** How big it looks, in feet: it grows in once that comes to a few pixels. Worked out from its size if not given. 0 is always there. */
+  seen?: number;
+  as?: Placed['as'];
+}
+
+interface Roof { w: number; deep: number; rise: number; up: number; as?: 'roof'; shade?: number; /** In a row of houses, only the outer ends have an edge. */ place?: Plot['place'] }
+
+/** Puts parts in place. Feet, in a frame of its own: x along the front, y up, z out towards the street. */
+export class Raise {
+  private constructor(readonly parts: Placed[], readonly rng: Rng, private readonly seed: number, private readonly kit: string, private readonly forms: Forms, private readonly shared: Forms,
+    private readonly x: number, private readonly y: number, private readonly z: number, private readonly turned: number) {}
+  static from(kit: string, forms: Forms, shared: Forms, seed: number): Raise { const rng = seeded(seed); return new Raise([], rng, rng(), kit, forms, shared, 0, 0, 0, 0); }
+
+  /** The same building, seen from another point and turned. A quarter turn takes what faced the street to face -x. */
+  from(x: number, y: number, z: number, turn = 0): Raise {
+    const c = Math.cos(this.turned), s = Math.sin(this.turned);
+    return new Raise(this.parts, this.rng, this.seed, this.kit, this.forms, this.shared, this.x + x * c - z * s, this.y + y, this.z + x * s + z * c, this.turned + turn);
+  }
+  /** The four walls of a box w by d: x along each wall as one faces it, z out of it. */
+  walls(w: number, d: number): Record<'front' | 'back' | 'left' | 'right', Raise> {
+    return { front: this.from(0, 0, d / 2), back: this.from(0, 0, -d / 2, Math.PI), left: this.from(-w / 2, 0, 0, Math.PI / 2), right: this.from(w / 2, 0, 0, -Math.PI / 2) };
+  }
+  between(a: number, b: number): number { return a + (b - a) * this.rng(); }
+  pick<T>(list: readonly T[]): T { return list[Math.floor(this.rng() * list.length)]; }
+
+  sizeOf(name: string): readonly [number, number, number] { const f = this.forms[name] ?? this.shared[name]; if (!f) throw new Error(`No part "${name}" in ${this.kit} or common`); return f.size; }
+  put(name: string, mat: Mat, x: number, y: number, z: number, { size, turn = 0, shade = 1, seen, as }: How = {}): this {
+    const plain = !(name in this.forms) && !(name in this.shared) && isPlain(name);
+    const own = plain ? [1, 1, 1] : this.sizeOf(name), [w, h, d] = own.map((v, i) => size?.[i] ?? v);
+    const c = Math.cos(this.turned), s = Math.sin(this.turned), big = [w, h, d].sort((a, b) => b - a);
+    this.parts.push({
+      shape: (plain ? name : `${name in this.forms ? this.kit : 'common'}:${name}`) as Shape, mat, use: Use.Wall, as, order: 0,
+      x: this.x + x * c - z * s, z: this.z + x * s + z * c, up: this.y + y, turn: this.turned + turn, w, h, d, shade,
+      seen: as ? 0 : seen ?? Math.sqrt(big[0] * big[1]),
+      seed: this.seed, // one for the whole building: a style picks a dye by it, and the bays of a wall must match
+    });
+    return this;
+  }
+  /** As many bays side by side as fill a length, each a little stretched to fit. Returns where the middles are. */
+  bays(name: string, mat: Mat, length: number, y: number, { size, ...how }: How & { z?: number } = {}): number[] {
+    const wide = this.sizeOf(name)[0], n = Math.max(1, Math.round(length / wide)), one = length / n, out: number[] = [];
+    for (let i = 0; i < n; i++) { const x = (i + 0.5) * one - length / 2; out.push(x); this.put(name, mat, x, y, how.z ?? 0, { ...how, size: [one, size?.[1], size?.[2]] }); }
+    return out;
+  }
+  /** A pitched roof along x over walls w by deep, out of bays: `name`, with `name-end` at both ends. In the simple form it
+   *  covers exactly what the town's plain `gable` covers, so that it can take its place. */
+  roof(name: string, mat: Mat, { w, deep, rise, up, as, shade, place = 'alone' }: Roof): this {
+    const wide = this.sizeOf(name)[0], n = Math.max(2, Math.round(w / wide)), one = w / n;
+    for (let i = 0; i < n; i++) {
+      const end = (i === 0 && (place === 'alone' || place === 'left')) || (i === n - 1 && (place === 'alone' || place === 'right'));
+      this.put(end ? `${name}-end` : name, mat, (i + 0.5) * one - w / 2, up - SAG * rise, 0, { size: [one, rise * (1 + SAG), deep * EAVE], turn: i === 0 ? Math.PI : 0, as, seen: 0, shade });
+    }
+    return this;
+  }
+  /** The ends of such a roof, in the material of the walls. On an ordinary house they start out as roof from afar. */
+  gables(mat: Mat, { w, deep, rise, up, as, shade }: Roof): this {
+    const { left, right } = this.walls(w, deep);
+    for (const end of [left, right]) end.put('gable-wall', mat, 0, up, 0, { size: [deep, rise, 1], as, seen: 0, shade });
+    return this;
+  }
+}
+/** The town's plain roof reaches this much of the depth over both walls, and starts this much of its rise below their top. */
+export const EAVE = 1.2, SAG = 0.06;
+
+/** One fact or choice about a building, as on a place card. Anything but `book` says why, and `history` names what was read. */
+export interface Say { what: string; basis: Basis; src?: Source[]; read?: HistorySource[]; why?: string }
+
+/** What an ordinary house has to fill. It must cover exactly the plain house that stands there from afar. */
+export interface Plot {
+  /** Its front and depth, the height of its walls, and the rise of its roof, in feet. */
+  w: number; deep: number; h: number; rise: number; storeys: number;
+  /** Its place in a row under one roof. */
+  place: 'alone' | 'left' | 'middle' | 'right';
+  /** Its main materials, which the far house has too. */
+  body: Mat; roof: Mat;
+}
+/** An ordinary house, of which a town has thousands. One that puts up a `walls` box of the plot's size and a `roof` over it. */
+export interface House {
+  id: string; name: string;
+  /** How common it is among its people's houses. */
+  weight: number;
+  /** The far house's shape, as in the towns' kits. `gable` if not given. `flat` and `stack` have no roof of their own. */
+  shape?: 'gable' | 'hip' | 'cone' | 'flat' | 'stack';
+  /** Rise of the roof against the depth of the house. 0.72 to 0.88 if not given. */
+  pitch?: readonly [number, number];
+  bodies: readonly Mat[]; roofs: readonly Mat[];
+  /** Fronts and depths it suits, and how many storeys. */
+  w: readonly [number, number]; deep: readonly [number, number]; storeys: readonly [number, number];
+  says: readonly Say[];
+  build(b: Raise, plot: Plot): void;
+}
+/** A building with a name. Shared parts, and the few pieces that only it has. */
+export interface Building {
+  /** The same as its record in research/structures. */
+  id: string; name: string;
+  /** Its place on the map, or the place it stands in. Null if the map has none yet. */
+  place: string | null;
+  /** The ground it covers, x by z, in feet. Nothing may stand further out. */
+  ground: readonly [number, number];
+  /** What its sign shows, or null if it has none. */
+  sign: Say | null;
+  says: readonly Say[];
+  build(b: Raise): void;
+}
+/** All that one culture builds with. `id` is its folder. */
+export interface CultureKit {
+  id: string; name: string;
+  /** Its record in research/peoples. */
+  people: string;
+  /** What outlives its roof when a building is left alone. Anything else rots. See ruin.ts. */
+  lasts: readonly Mat[];
+  parts: Forms; houses: readonly House[]; buildings: readonly Building[];
+}
+
+/** Puts a finished building on its spot in a town: feet from the town's centre. */
+export function stand(parts: readonly Placed[], x: number, z: number, turn: number): Placed[] {
+  const c = Math.cos(turn), s = Math.sin(turn);
+  return parts.map((p) => ({ ...p, x: x + p.x * c - p.z * s, z: z + p.x * s + p.z * c, turn: p.turn + turn }));
+}
+
+/** Hangs a sign on a wall, its foot at (x, y), and puts what it shows on both faces of its board: parts with their back at
+ *  z = 0, up to 2.6 wide and 2.2 high, each with its material and brightness. */
+export function signs(wall: Raise, x: number, y: number, shows: readonly (readonly [part: string, mat: Mat, shade?: number])[], board: Mat = 'whitestone') {
+  wall.put('sign', board, x, y, 0, { shade: 0.95 }).put('sign-arm', DARK, x, y, 0, { shade: 0.9 });
+  for (const s of [-1, 1]) for (const [part, mat, shade] of shows) wall.from(x + s * 0.07, y + 0.6, 2.6, -s * (Math.PI / 2)).put(part, mat, 0, 0, 0, { shade, seen: 3 });
+}
