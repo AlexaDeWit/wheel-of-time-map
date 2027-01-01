@@ -61,6 +61,15 @@
 .map-ui .body ul { display: flex; flex-direction: column; gap: 10px; }
 .map-ui .via { display: block; font-size: 13px; font-style: normal; color: var(--ui-muted); overflow-wrap: anywhere; }
 .map-ui .via a { display: inline-block; padding: 4px 0; }
+/* How a people lives: a line above, so that it reads as theirs and not as this one place's. */
+.map-ui .ways { border-top: 1px solid var(--ui-border); }
+.map-ui .ways summary { font-size: 16px; }
+.map-ui .ways .basis { margin-top: 12px; }
+.map-ui .ways dl, .map-ui .ways dd { margin: 0; }
+.map-ui .ways dt { margin-top: 8px; font-size: 14px; color: var(--ui-muted); }
+.map-ui .ways dd + dd { margin-top: 8px; }
+.map-ui .basis.guess dd, .map-ui .basis.history dd { font-style: italic; }
+.map-ui .ways dd > .quiet { font-style: normal; }
 .map-ui .sources li { font-size: 14px; }
 .news-panel li > * { display: flex; flex-direction: column; width: 100%; padding: 6px 0; text-align: left; }
 .news-panel li button strong { color: var(--ui-accent); }

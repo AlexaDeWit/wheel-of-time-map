@@ -93,7 +93,7 @@ const src = (book: string, ch: number | string) => ({ book, ch });
 const VENICE = { work: 'Secrets of Venetian architecture, Walks of Italy', url: 'https://walksofitaly.com/blog/art-culture/venetian-palazzo-architecture-venice-italy', note: 'Read for its chimneys, balconies and water gates.' };
 export const BOOK = {
   stone: { what: 'Nearly all of Illian is pale stone: white, gray, reddish, and even faint shades of green. A few buildings wear white plaster.', basis: 'book', src: [src('TDR', 41)] },
-  tiles: { what: 'Tiled roofs in a hundred colours, which flash in the sun.', basis: 'book', src: [src('TDR', 41), src('ACoS', 41), src('TPoD', 21)] },
+  tiles: { what: 'Tiled roofs in a hundred colours, which flash in the sun.', basis: 'book', src: [src('TDR', 41), src('TPoD', 21)] },
   finish: { what: 'In the better part of the city the stone is polished. Towards the docks it is as often left rough.', basis: 'book', src: [src('TDR', 42)] },
   canals: { what: 'Canals cross the city as thickly as streets, and men pole loaded barges along them.', basis: 'book', src: [src('TDR', 42), src('ACoS', 41)] },
   blocks: { what: 'Blocks of gray stone stand in front for getting on a horse, one almost beside the door. Boys wait there to take the horses.', basis: 'book', src: [src('TDR', 42), src('TDR', 43)] },

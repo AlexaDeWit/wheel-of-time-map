@@ -1,5 +1,6 @@
 // Ordinary houses away from the coast: river stone under thatch, and stone or brick under tile in the towns.
-import { BRICK, THATCH, TILE } from '../../layers/settlements/kits';
+import { Biome } from '../../contracts';
+import { BRICK, SLATE, THATCH, TILE } from '../../layers/settlements/kits';
 import type { Mat } from '../../layers/settlements/kits';
 import type { House, Plot, Raise, Say } from '../format';
 
@@ -92,6 +93,19 @@ export const houses: House[] = [
       const floor = p.h / p.storeys;
       if (rich) s.front.put('lantern', 'metal', x, floor * 1.02 - 0.4, 0.2, { size: [0.9, 2.4, 1.9], shade: 0.5 }).put('lamplight', 'glow', x, floor * 1.02 - 0.25, 1.45, { size: [0.6, 1.1, 0.6], seen: 1 });
       for (let k = 1; k < p.storeys; k++) s.front.put('box', 'stone', 0, k * floor - 0.4, 0.1, { size: [p.w, 0.7, 0.7], shade: 1.05, seen: 1.2 });
+    },
+  },
+  {
+    id: 'malden-house', name: 'House in Malden', weight: 2, quarter: ['city'], pitch: [0.6, 0.7], bodies: [`stone|${Biome.Ice}`, 'wood'], roofs: [SLATE], w: [26, 40], deep: [22, 30], storeys: [2, 2],
+    says: [
+      { what: 'Slate roofs, over as many houses of timber as of stone.', basis: 'book', src: [{ book: 'CoT', ch: 9 }] },
+      { what: 'Two storeys, and gray stone like that of the town’s walls.', basis: 'guess', why: 'The book names neither.' },
+      SIZES,
+    ],
+    build(b, p) {
+      const wood = p.body === 'wood', s = shell(b, p, { roof: 'slates', face: wood ? 'boards' : 'ashlar', shade: wood ? 1.15 : 0.66 });
+      openings(b, p, s, { door: 'door', window: 'window', wide: 4.8, tall: 4.6, pane: 'wood' });
+      if (b.rng() < 0.4) s.back.put('firewood', 'wood', 0, 0, 0.9);
     },
   },
 ];
