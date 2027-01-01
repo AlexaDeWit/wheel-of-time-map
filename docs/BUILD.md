@@ -34,6 +34,7 @@ research/        copies of the research JSON, append and correct only
 world/
   skeleton/      coastlines, great ranges, rivers and roads that cross areas; places.solved.json
   cities.json    how large the great cities are, and whether that is told, inferred or a guess
+  country.json   where the country lies that the books describe, and how far houses run on outside a town
   areas/<id>/    area.json, geometry.json, places.json, notes.md
                  spots/<place-id>/   one place, raised on its own
   areas/STATUS.json   level, score inputs, who holds it
