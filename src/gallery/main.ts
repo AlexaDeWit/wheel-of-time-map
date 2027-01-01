@@ -71,7 +71,7 @@ async function start() {
 
   // ---------- What is shown ----------
   // A pool holds only so many kinds of part, and never forgets one. So each culture gets its own.
-  const fill = () => new Pool({ renderer, camera, scene, quality }, style, 200);
+  const fill = () => new Pool({ renderer, camera, scene, quality }, style, 256);
   let pool = fill(), filled = '';
   let stock: Stock | null = null, count = 0, now = items[0], radius = 50, middle = new Vector3();
   const tags = el('div', '', root), panel = el('div', '', root), bar = el('div', '', root), list = el('nav'), about = el('div');

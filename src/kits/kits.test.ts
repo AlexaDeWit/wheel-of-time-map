@@ -144,6 +144,12 @@ it('needs no houses, and leaves no animal or fire behind in a ruin', () => {
   for (const part of Object.keys(kit.parts)) b.put(part, 'wood', 0, 0, 0);
   expect(ruin(kit, b.parts, 'empty').map((p) => p.shape)).toEqual([`${kit.id}:cup`]);
 });
+it('lets a house of turf sink, and leaves what grows wild as it was', () => {
+  const kit = { ...allKits[0], lasts: ['stone'] as const, parts: { 'earth-mound': { ...common.barrel, stretch: 3 }, 'wild-tree': common.barrel } }, b = Raise.from(kit.id, kit.parts, common, 3);
+  b.put('earth-mound', 'leaf', 0, 0, 0, { size: [6, 4, 6] }).put('wild-tree', 'trunk', 50, 0, 0);
+  const high = DECAYS.map((state) => { const left = ruin(kit, b.parts, state); expect(left).toContainEqual(b.parts[1]); return left.find((p) => p.shape.endsWith('earth-mound'))!.h; });
+  expect(high[0]).toBe(4); expect(high[1]).toBeLessThan(4); expect(high[2]).toBeLessThan(high[1]);
+});
 it('has no long quotations', () => {
   for (const f of allKits.flatMap((k) => [...k.buildings, ...k.houses])) for (const s of f.says) expect(s.what.split(/\s+/).length).toBeLessThan(60);
 });
