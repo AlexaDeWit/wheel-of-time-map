@@ -72,7 +72,7 @@ A house gets a `Plot` and must cover exactly the plain house that stands there f
 | `shape` | Walls | Roof |
 |---|---|---|
 | `gable` | `body` | `b.roof()` and `b.gables()` |
-| `hip` | `body` | `b.hip()` with a part from `hipped()`. Its two halves together have the town's own outline |
+| `hip` | `body` | `b.hip()` with a part from `hipped()`. Its two halves together have the town's own outline. Only for houses that stand alone: the towns put a pitched roof on a row |
 | `cone` | `body` | One part of size `[w * EAVES, rise, deep]` at y = `h`. Its plain form must match the town's own `cone`. The town's shape itself will do for a start |
 | `flat` | `block`, which has a lid | None. A parapet, a stair or a roof garden is detail |
 | `stack` | `stack`, or one part with its outline | None |

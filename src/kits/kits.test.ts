@@ -9,7 +9,7 @@ import { EAVE, SAG, type Form, type Forms, type Placed, type Say } from './forma
 import { apart, modelled } from './geometry';
 import { Model } from './model';
 import { PANTILE, SLATES, hipped, pitched } from './roofs';
-import { lane, plotFor, quartersOf, raiseBuilding, raiseHouse } from './plots';
+import { alone, lane, plotFor, quartersOf, raiseBuilding, raiseHouse } from './plots';
 import { DECAYS, ruin } from './ruin';
 
 const volume = ({ pos }: Model) => { let v = 0; for (let i = 0; i < pos.length; i += 9) { const [a, b, c, d, e, f, g, h, k] = pos.slice(i, i + 9); v += (a * (e * k - f * h) - b * (d * k - f * g) + c * (d * h - e * g)) / 6; } return v; };
@@ -90,7 +90,7 @@ describe.each(allKits.map((k) => [k.id, k] as const))('%s', (id, kit) => {
   it.each(kit.houses.map((h) => [h.id, h] as const))('house %s covers the plain house that stands there from afar', (_, house) => {
     fair(house.says);
     for (let seed = 1; seed < 40; seed++) {
-      const plot = plotFor(house, seed, (['alone', 'left', 'middle', 'right'] as const)[seed % 4]), parts = raiseHouse(kit, house, plot, seed);
+      const plot = plotFor(house, seed, alone(house) ? 'alone' : (['alone', 'left', 'middle', 'right'] as const)[seed % 4]), parts = raiseHouse(kit, house, plot, seed);
       expect(strains(parts)).toEqual([]);
       const walls = parts.filter((p) => p.as === 'walls'), roof = parts.filter((p) => p.as === 'roof' && p.mat === plot.roof);
       expect(walls.map((p) => [p.w, p.h, p.d, p.x, p.z, p.up, p.mat])).toEqual([[plot.w, plot.h, plot.deep, 0, 0, 0, plot.body]]);
@@ -98,7 +98,7 @@ describe.each(allKits.map((k) => [k.id, k] as const))('%s', (id, kit) => {
       if (shape === 'flat' || shape === 'stack') expect(roof).toEqual([]);
       else if (shape !== 'gable') {
         // One part, or two halves that face opposite ways.
-        expect(roof.length === 1 || (roof.length === 2 && Math.abs(Math.cos(roof[0].turn) + Math.cos(roof[1].turn)) < 1e-6)).toBe(true);
+        expect(roof.length === 1 || (roof.length === 2 && Math.abs(Math.abs(roof[0].turn - roof[1].turn) - Math.PI) < 1e-6)).toBe(true);
         for (const p of roof) expect([p.w, p.h, p.d, p.up, p.x, p.z]).toEqual([plot.w * EAVES, plot.rise, plot.deep, plot.h, 0, 0]);
       }
       else expect(roof.reduce((s, p) => s + p.w, 0)).toBeCloseTo(plot.w);
