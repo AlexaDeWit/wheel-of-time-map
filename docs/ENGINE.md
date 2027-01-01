@@ -57,10 +57,9 @@ The flight fails above 150 draw calls or 500,000 triangles in total on `low`. Ro
 
 | Layer | Draw calls | Triangles |
 |---|---|---|
-| terrain | 60 | 250,000 |
+| terrain | 60 | 200,000 |
 | water and roads | 20 | 45,000 |
-| settlements | 25 | 80,000 |
-| vegetation | 10 | 60,000 |
+| settlements and vegetation: a wood and a city are never both at their most | 35 | 200,000, and 80,000 for settlements alone |
 | landmarks | 25 | 50,000 |
 | sky | 5 | 5,000 |
 
@@ -69,6 +68,7 @@ The flight fails above 150 draw calls or 500,000 triangles in total on `low`. Ro
 three.js skips an object whose bounds are off screen (`frustumCulled`), but it only knows the bounds of geometry as stored. Our shaders raise the ground and place instances, so most layers turn that off and must do the test themselves:
 
 - Split the layer into pieces small enough to skip: a patch of ground, a stand of trees, a block of a big town. Test each against the camera's frustum, with room for exaggeration and `propScale`.
+- Or let the graphics card do it: see `Picked` below.
 - Keep one instanced mesh for each shape, and copy the visible pieces' matrices into it only when the set of visible pieces changes. Do not make a mesh for each piece.
 - If the stored geometry is where it is drawn, as with landmarks, leave `frustumCulled` on. If a shader only lifts it, as with lakes, widen its bounding sphere to match.
 
@@ -86,7 +86,7 @@ The map runs on three.js's `WebGPURenderer`, and only there: a browser without W
 | From the mountains | 10.8 | 13.6 | 10.0 |
 | Over a city three times as big | 40.4 | 36.5 | 27.9 |
 
-That is one run, each way timed twice, except the bigger city, timed once. Drawing depth first and Babylon.js gave no clear gain. The map does the middle column so far.
+That is one run, each way timed twice, except the bigger city, timed once. Drawing depth first and Babylon.js gave no clear gain. Trees are picked by the graphics card, and everything else is still the middle column.
 
 - Import from `three/webgpu` and `three/tsl`, never from `three`: two copies of three.js don't work together.
 - **Never mark a buffer `DynamicDrawUsage`.** This version of three.js then sends all of it every frame, changed or not. Set `needsUpdate`, with `addUpdateRange()` for the part that changed.
@@ -99,6 +99,7 @@ They are written in TSL, three.js's shader language in TypeScript. There is no G
 
 - Build a layer's shader with `styledMaterial({ clip, color })` from `src/core/shader.ts`. `clip` is the vertex stage. `color()` runs in the fragment stage and returns linear colour and alpha: call `style.shade.terrain()`, `water()` or another, then `style.shade.haze()`. Hand values over with `varying()`.
 - Many of one thing: `new Instances(shape, material, most, { aExtra: 1 })`. Write `matrices` and `extra`, then call `show(n)`.
+- So many that sending them hurts: `Picked` in `src/core/picked.ts`. The things stay on the graphics card in slots of a fixed size, and a compute shader picks each frame which to draw and in which shape. The page sends a thing once, and one row of numbers a frame for each slot. What a thing looks like must come from its own numbers, never from its place in the list, which changes from frame to frame. Trees are the example, in `src/layers/vegetation/`. In a wood from above, a phone now draws up to 7,000 trees where it had 2,300, and a turn or a step sends none of those again. The cost on a real phone has not been measured yet.
 - A building, tree or landmark takes its material from `style.material(role, { tint, place })`. `place` is a `Placing`, which says where each vertex goes: `inMesh`, `seated`, or your own.
 - `toVar()` anything used twice, or its sums are written out again at each use. Only a `toVar()` can be changed inside `If()`. A `return` inside `If()` doesn't leave the function, so set a variable in each branch.
 - Values that change each frame are `uniform(...).setGroup(renderGroup)`. In a shader, read the scene's own from `sceneUniforms`.
