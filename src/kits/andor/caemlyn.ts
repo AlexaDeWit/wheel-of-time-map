@@ -78,9 +78,9 @@ const crown: Building = {
     rows(w, m, 'front', 11, (_, i) => i > 3 && i < 7); rows(w, m, 'back', 7, (k, i) => !k && i === 5, 'plain');
     for (const k of ['left', 'right'] as const) { rows(w, m, k, 3); w[k].put('window-tall', 'wood', 0, m.h + 3, 0.22); }
     // The middle steps forward under a gable of its own.
-    const f = at.from(0, 0, 21), F: Main = { ...m, w: 28, deep: 12 }, fw = f.walls(F.w, F.deep);
+    const f = at.from(0, 0, 21.5), F: Main = { ...m, w: 28, deep: 11 }, fw = f.walls(F.w, F.deep);
     f.put('body', 'whitestone', 0, 0, 0, { size: [F.w, m.h, F.deep], seen: 0 });
-    f.from(0, 0, -9, Math.PI / 2).roof('tiles', TILE, { w: 32, deep: F.w, rise: 14.5, up: m.h, shade: TONE }).gables('whitestone', { w: 32, deep: F.w, rise: 14.5, up: m.h });
+    f.from(0, 0, -9.5, Math.PI / 2).roof('tiles', TILE, { w: 32, deep: F.w, rise: 14.5, up: m.h, shade: TONE }).gables('whitestone', { w: 32, deep: F.w, rise: 14.5, up: m.h });
     fw.front.bays('ashlar-high', 'whitestone', F.w, 0, { size: [undefined, m.h / 2, undefined], seen: 0 }); fw.front.bays('ashlar-high', 'whitestone', F.w, m.h / 2, { size: [undefined, m.h / 2, undefined], seen: 0 });
     for (const s of [-1, 1]) for (const r of [0, 1, 2]) fw.front.put('quoins', 'whitestone', s * 12.8, r * 12.5, 0.1, { size: [undefined, 12.5, undefined], shade: 1.05 });
     for (const k of [1, 2]) fw.front.bays('band', 'whitestone', F.w + 0.6, k * floor + 0.2); for (const k of ['front', 'left', 'right'] as const) fw[k].bays('cornice', 'whitestone', k === 'front' ? F.w + 1 : F.deep, m.h - 2, { seen: 0 });
