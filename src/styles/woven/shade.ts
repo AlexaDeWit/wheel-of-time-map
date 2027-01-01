@@ -55,7 +55,8 @@ const miles1024 = (d: V2): V2 => d.sub(floor(d.div(1024).add(0.5)).mul(1024)); /
 
 /** Cloth laid on the ground, its threads anchored to the world. Threads double in size with distance. */
 function weave(world: V2, miles: F) {
-  const ld = log2(max(miles, 1e-3).mul(0.0065)).toVar(), l0 = floor(ld).toVar();
+  const ideal = max(miles, 1e-3).mul(0.0065).toVar();         // the width they would have without steps
+  const ld = log2(ideal).toVar(), l0 = floor(ld).toVar();
   const size = exp2(l0).toVar();                             // miles across a thread
   const next = smoothstep(0.3, 1, ld.sub(l0)).toVar();       // 0..1 on the way to threads twice as big
   const near = cloth(world.div(size)).toVar(), id = near.yz.toVar(), small = mod(id, 512).toVar();
@@ -77,7 +78,7 @@ function weave(world: V2, miles: F) {
   const mid = <N extends F | V3>(v: N): N => (v as any).add(dFdx(v as any).mul(px.x)).add(dFdy(v as any).mul(px.y)).toVar();
   /** How fast v changes, per mile. */
   const steep = (v: F): F => length(inv0.mul(dFdx(v)).add(inv1.mul(dFdy(v)))).toVar();
-  return { size, next, bright, dye: own, row, at, id, small, mid, steep };
+  return { size, ideal, next, bright, dye: own, row, at, id, small, mid, steep };
 }
 type Weave = ReturnType<typeof weave>;
 
@@ -103,7 +104,7 @@ function layers(elev: F, level: F, drift: F, sway: F): V2 {
 /** Farmland: a quilt that nests in one fixed grid, each level four times finer. A field has its own crop or takes its
  *  parent's, so coming closer only divides fields and never moves them. level: of the fields, whose side is 4^level miles.
  *  Gives the crop, which of its two strips, and how much hedge. */
-const plot = typed((p: V2, level: F, across: F) => {
+const plot = typed((p: V2, level: F, across: F, ideal: F) => {
   const size = exp2(level.mul(2)).toVar(), side = size.toVar();
   const within = fract(p.div(size)).toVar(), edge = min(within, float(1).sub(within)).mul(size).toVar(); // miles in from the hedge
   const seed = mod(floor(p.div(size)), 512).toVar();
@@ -115,11 +116,11 @@ const plot = typed((p: V2, level: F, across: F) => {
   const from = fract(p.div(side)).toVar(), first = hash(seed.add(5)).toVar();
   const crop = select(first.lessThan(0.4), 0, select(first.lessThan(0.75), 1, select(first.lessThan(0.92), 3, 2)));
   const strip = mod(floor(select(hash(seed.add(9)).greaterThan(0.5), from.x, from.y).mul(4)), 2); // long strips, one way or the other
-  const hedge = select(min(edge.x, edge.y).lessThan(across.mul(0.55)), float(1).sub(smoothstep(0.03, 0.06, across.div(size))).mul(0.6), 0);
+  const hedge = select(min(edge.x, edge.y).lessThan(across.mul(0.55)), float(1).sub(smoothstep(0.035, 0.08, ideal.div(size))).mul(0.6), 0);
   return vec3(crop, strip, hedge);
-}, { p: 'vec2', level: 'float', across: 'float' }, 'vec3') as (p: V2, level: F, across: F) => V3;
-function fields(p: V2, level: F, across: F): V3 {
-  const f = plot(p, level, across).toVar(), a = int(f.x.add(0.5)).toVar(), crop = quilt(a).toVar();
+}, { p: 'vec2', level: 'float', across: 'float', ideal: 'float' }, 'vec3') as (p: V2, level: F, across: F, ideal: F) => V3;
+function fields(p: V2, level: F, w: Weave): V3 {
+  const f = plot(p, level, w.size, w.ideal).toVar(), a = int(f.x.add(0.5)).toVar(), crop = quilt(a).toVar();
   const turn = quilt(select(a.equal(1), int(3), int(1)) as unknown as Node<'int'>); // two crops in turn
   return mix(select(f.y.lessThan(0.5), crop, mix(crop, turn, 0.45)), dark(Biome.Forest), f.z);
 }
@@ -162,8 +163,8 @@ function yarn(b: Node<'int'>, w: Weave, elev: F, base: V3, miles: F, drift: F): 
       c.assign(sized(clamp(log2(max(miles, 1).div(14)).div(1.7).add(1), 0, 3), 0.5, (level) => layer(b, w, elev, level, drift)));
       If(is(b, Biome.Farmland), () => {
         // No hedge runs straight for long. The waves repeat within 1,024 miles, as the pattern space does.
-        const p = w.at.add(sin(w.at.yx.mul(0.0490874)).mul(7)).add(sin(w.at.yx.mul(0.3926991)).mul(0.9)).toVar();
-        c.mulAssign(sized(clamp(log2(max(miles, 0.01).div(20)).div(2).add(1), -2, 3), 0.4, (level) => fields(p, level, w.size)));
+        const p = mod(w.at.add(sin(w.at.yx.mul(0.0490874)).mul(7)).add(sin(w.at.yx.mul(0.3926991)).mul(0.9)), 1024).toVar();
+        c.mulAssign(sized(clamp(log2(max(miles, 0.01).div(20)).div(2).add(1), -2, 3), 0.4, (level) => fields(p, level, w)));
       });
     });
   return c;
@@ -294,8 +295,9 @@ export function solid(first: Color, second: Color, share: number, glow: boolean)
     const unit = length(fwidth(p.eye)).div(max(length(fwidth(p.local)), 1e-12));
     const ld = log2(max(miles.mul(0.0065).div(unit), 1e-9)).toVar(), l0 = floor(ld).toVar(), size = exp2(l0).toVar();
     const near = cloth(q.div(size)).toVar(), wide = fwidth(q).div(size).toVar();
-    const bright = mix(near.x, cloth(q.div(size.mul(2))).x, smoothstep(0.3, 1, ld.sub(l0))).mul(hash(mod(near.yz, 512).add(3)).mul(0.14).add(0.93));
-    lastThread.assign(mix(0.86, bright, float(1).sub(smoothstep(0.45, 1.1, max(wide.x, wide.y)))));
+    const far = cloth(q.div(size.mul(2))).toVar(), seen = (across: F): F => float(1).sub(smoothstep(0.45, 1.1, across));
+    const drawn = (k: V3, sharp: F): F => mix(0.86, k.x.mul(hash(mod(k.yz, 512).add(3)).mul(0.14).add(0.93)), sharp), most = max(wide.x, wide.y).toVar();
+    lastThread.assign(mix(drawn(near, seen(most)), drawn(far, seen(most.mul(0.5))), smoothstep(0.3, 1, ld.sub(l0))));
     const c = pow(mix(a, b, step(from, p.seed)).mul(p.tint), vec3(0.4545)).toVar();
     return haze(lin((glow ? c.mul(1.15) : lit(c, max(dot(p.normal, SUN), 0))).mul(lastThread).mul(1.05)), miles);
   };
