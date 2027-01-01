@@ -405,7 +405,8 @@ class Skeleton:
         for n, biome, trees, edge, ring in D.GROUND:
             ring = self.rings[ring][0] if isinstance(ring, str) else ring
             sourced = n if n in self.f else None
-            self.geo(n, "ground", ring=ring, biome=biome, trees=trees, edgeMiles=edge, **({} if sourced else {"guess": .6}))
+            self.geo(n, "ground", ring=ring, biome=biome, trees=trees, edgeMiles=edge,
+                     **({"relief": D.RELIEF[n][0]} if n in D.RELIEF else {}), **({} if sourced else {"guess": .6}))
         for i in D.ICE:
             self.geo(i, "ground", ring=dict(self.land)[i], biome="Ice", trees=0, edgeMiles=30)
 

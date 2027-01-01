@@ -9,6 +9,8 @@ import numpy as np
 from scipy.spatial import cKDTree
 
 import curves
+import json
+import plains
 from curves import Rings, Track, natural
 from ranges import Range, build_all
 from noise import LAP, fbm, noise, ridged, smooth, warp, wrap_x
@@ -22,12 +24,12 @@ class Biome(IntEnum):  # the order in src/contracts.ts; test_bake.py compares th
 
 B = Biome
 MILES_PER_DEGREE = 60.9
-# Feet of rolling relief by ground type, before hills and mountains.
-RELIEF = {B.Farmland: 90, B.Grassland: 110, B.Forest: 190, B.Conifer: 260, B.Jungle: 200, B.Swamp: 6, B.Hills: 750,
-          B.Rock: 500, B.Snow: 300, B.Desert: 170, B.Steppe: 120, B.Blight: 130, B.BlastedLands: 450, B.Drowned: 3, B.Ice: 250}
+# Feet from valley floor to crest in low country, by ground type. `relief` of a `ground` feature wins.
+RELIEF = {B.Farmland: 250, B.Grassland: 260, B.Forest: 360, B.Conifer: 440, B.Jungle: 360, B.Swamp: 6, B.Hills: 750,
+          B.Rock: 500, B.Snow: 300, B.Desert: 360, B.Steppe: 230, B.Blight: 280, B.BlastedLands: 450, B.Drowned: 3, B.Ice: 250}
 TREES = {B.Farmland: .10, B.Grassland: .06, B.Forest: .88, B.Conifer: .8, B.Jungle: .97, B.Swamp: .35, B.Hills: .22,
          B.Steppe: .02, B.Blight: .6, B.Drowned: .25, B.City: .04}
-LIVED_IN = {"city": 3.0, "town": 1.6, "village": 0.8, "fortress": 1.0, "inn": 0.3}
+LIVED_IN = {"city": 2.0, "town": 1.6, "village": 0.8, "fortress": 1.0, "inn": 0.3}
 FARMS = {"city": 26.0, "town": 13.0, "village": 6.0, "fortress": 5.0}
 NO_FARMS = {B.Desert, B.Blight, B.BlastedLands, B.Swamp, B.Drowned, B.Ice, B.Snow}
 SEA_FLOOR = [(-400, -13500), (-160, -11500), (-90, -6000), (-55, -900), (-25, -420), (-6, -130), (0, -6)]
@@ -94,7 +96,7 @@ class Field:
         for f in by.get("ground", []):
             edge = float(f.get("edgeMiles", 10))
             rings = [natural(r, True, 0.3, seed_of(f["id"]), None, 4, 1.2 * edge) for r in f.get("rings", [f.get("ring")])]
-            self.ground.append((B[f["biome"]], f.get("trees"), edge, Rings(rings, 4 * edge + 5), seed_of(f["id"])))
+            self.ground.append((B[f["biome"]], f.get("trees"), edge, Rings(rings, 4 * edge + 5), seed_of(f["id"]), f.get("relief")))
         self.uplands = [(float(f["elevFt"]), float(f.get("edgeMiles", 60)),
                          Rings([smooth_ring(f["ring"])], 2 * float(f.get("edgeMiles", 60)))) for f in by.get("upland", [])]
         courses = [polyline(f["path"], 0.1)[:, :2] for f in by.get("river", [])]
@@ -104,6 +106,8 @@ class Field:
         self.ranges = build_all([
             Range(curves.smooth_curve(polyline(f["path"], 1500 if f.get("type") == "hills" else 9000, 30), False, 15),
                   f.get("type") == "hills", seed_of(f["id"]), courses, gaps, homes) for f in by.get("range", [])])
+        self.plains = []
+        self.plains = self._drain_plains(features, courses)
         self.cliffs = {}
         self.peaks, self.pads = [], []
         self.peaks = [(*f["pos"], float(f["elevFt"]) - self._foot(f["pos"]), float(f.get("radiusMiles", 8)), bool(f.get("crater")), seed_of(f["id"]))
@@ -223,6 +227,7 @@ class Field:
             self.passes.append((float(f.get("radiusMiles", 4)) / 2, Track([line], 40)))
 
     def _fill_lakes(self, feats):
+        self.still = {f["id"] for f in feats if f.get("elevFt") is None}  # lakes that no river runs through
         for f in feats:
             ring = natural(f["ring"], True, 0.15, seed_of(f["id"]), None, 0.5)
             r = Rings([ring], 45)
@@ -254,6 +259,33 @@ class Field:
                 del left[f["id"]]
                 self._run_river(f, lines[f["id"]], self.river_lines.get(starts.get(f["id"])))
         self.rivers = [(i, Track([p[:, [0, 1, 3, 2]]], 60)) for i, p in self.river_lines.items()]
+        self._raise_lakes()
+
+    def _raise_lakes(self):
+        """A lake that no river runs through rises with the country round it, but stays below the slopes that lead down
+        to the rivers and other lakes near it."""
+        rings = {i: (wrap_x(r[:, 0]), r[:, 1]) for i, r in self.lake_rings.items()}
+        want = {}
+        for i, _, level in self.lakes:
+            want[i] = level
+            if i in self.still:
+                x, y = rings[i]
+                h, bulk, broad = self._ground_parts(x, y, 1.0)
+                near = [q for _, track in self.rivers if (q := track.query(x, y)) is not None]
+                level = float(np.percentile(h + self._lift(near, broad, bulk, self.shore_miles(x, y, 1.0)), 10)) - 10
+                for _, d, cols, *_ in near:
+                    level = min(level, float((cols[:, 0] + 22 * np.maximum(d - cols[:, 1] * 0.6, 0) ** 1.25).min()))
+                want[i] = max(want[i], level)
+        done = []
+        for lake in sorted(self.lakes, key=lambda lake: (want[lake[0]], lake[0])):  # from the lowest up
+            x, y = rings[lake[0]]
+            level = want[lake[0]]
+            for _, shape, lower in done:
+                gap = float(-shape.signed(x, y).max())
+                if gap < shape.reach:
+                    level = min(level, lower + 25 * max(gap, 0) ** 1.15)
+            lake[2] = max(lake[2], level)
+            done.append(lake)
 
     def _run_river(self, f, line, origin):
         parent = self.river_lines.get(f.get("into"))
@@ -280,6 +312,7 @@ class Field:
         for width, track in self.passes:
             ground = np.minimum(ground, self._notch(x, y, 0.5, ground, width, track))
         run = np.concatenate([[0], np.cumsum(curves.seg_len(line))])
+        ground = np.minimum(ground, self._lowest_beside(line, x, y))
         lakes = []
         for lake in self.lakes:
             inside = lake[1].inside(x, y)
@@ -308,12 +341,25 @@ class Field:
             bed[0] = top
         bed = np.minimum.accumulate(bed)
         for lake, inside in lakes:  # a lake sits at the level at which the river leaves it
+            self.still.discard(lake[0])
             level = float(bed[inside].min())
             if not inside[-1] or lake[2] > level:
                 lake[2] = min(lake[2], max(level, 4.0))
             bed = np.where(inside, np.maximum(bed.min(where=inside, initial=1e9), 0), bed)
         bed = np.minimum.accumulate(bed)
         self.river_lines[f["id"]] = np.column_stack([line[:, 0], line[:, 1], line[:, 2], bed])
+
+    def _lowest_beside(self, line, x, y):
+        """The lowest dry land within 30 miles to either side, so that a river runs at the bottom of its country."""
+        k = np.arange(0, len(x), max(1, len(x) // 400))
+        ahead = np.column_stack([line[np.minimum(k + 12, len(x) - 1), i] - line[np.maximum(k - 12, 0), i] for i in (0, 1)])
+        ahead = ahead / np.maximum(np.hypot(*ahead.T), 1e-6)[:, None]
+        low = np.full(len(k), np.inf)
+        for off in (-30, -22, -15, -9, -5, 5, 9, 15, 22, 30):
+            px, py = wrap_x(x[k] - ahead[:, 1] * off), y[k] + ahead[:, 0] * off
+            h, bulk, _ = self._ground_parts(px, py, 4.0)
+            low = np.minimum(low, np.where((h > 0) & (bulk < 300), h + 2 * abs(off), np.inf))  # land may fall a little towards the river
+        return np.interp(np.arange(len(x)), k, np.where(np.isfinite(low), low, 1e9))
 
     # ------------------------------------------------------------ evaluation, x already wrapped
     def shore_miles(self, x, y, step):
@@ -332,14 +378,14 @@ class Field:
     def ground_weights(self, x, y, step):
         """How strongly each mapped ground type holds at each point, edges ragged."""
         out = []
-        for biome, trees, edge, rings, seed in self.ground:
+        for biome, trees, edge, rings, seed, relief in self.ground:
             x0, y0, x1, y1 = rings.track.box
             idx = np.flatnonzero((x > x0) & (x < x1) & (y > y0) & (y < y1))
             if len(idx):
                 d = rings.signed(x[idx], y[idx]) + (0.8 if biome in (B.Blight, B.BlastedLands, B.Ice) else 1.7) * edge * fbm(x[idx], y[idx], max(4, 3 * edge), step, seed)
                 if biome is B.Ice:
                     d = d + 2.5 * edge  # pack ice reaches out past the shore
-                out.append((biome, trees, idx, smooth(d / edge / 1.2 + 0.5)))
+                out.append((biome, trees, idx, smooth(d / edge / 1.2 + 0.5), relief))
         return out
 
     def _mountains(self, x, y, step):
@@ -354,6 +400,31 @@ class Field:
                 bulk[idx] = np.maximum(bulk[idx], mass)
         return add, bulk
 
+    def _relief(self, x, y, step, weights):
+        """Feet from valley floor to crest: as the country gives it, or by ground type and then uneven from one country to the next.
+        And how far it is given, 0 to 1."""
+        relief, free = np.full(len(x), 280.0), np.ones(len(x))
+        for biome, _, idx, w, told in weights:
+            if told is not None or biome in RELIEF:
+                relief[idx] = blend(relief[idx], RELIEF[biome] if told is None else told, w)
+                free[idx] = blend(free[idx], 1.0 if told is None else 0.0, w)
+        return relief * np.exp((0.2 + 0.5 * free) * fbm(x, y, 210, step, 45, floor=60)), 1 - free
+
+    def _drain_plains(self, features, courses):
+        def relief(x, y, step):
+            s = self.shore_miles(x, y, step)
+            out, known = self._relief(x, y, step, self.ground_weights(x, y, step))
+            out = np.minimum(out, 800)
+            for r in self.ranges:  # foothills ease into the plain, but not where a country gives its own relief
+                half = r.path[:, 3].max()
+                q = Track([r.path], 4 * half, laps=False).query(x, y)
+                if q is not None:
+                    out[q[0]] = np.maximum(out[q[0]], min(600, 180 + 0.05 * r.path[:, 2].max()) * smooth((3.6 * half - q[1]) / (2.4 * half)) * (1 - known[q[0]]))
+            return np.where(s > 0, np.maximum(out * smooth(s / 30 + 0.15), 1), 0)
+        told = json.dumps([f for f in features if f["kind"] in ("land", "ground", "river", "range")]
+                          + [[p["type"], p["pos"]] for p in self.places], sort_keys=True).encode()  # places shape the coast
+        return plains.build_all([plains.Plain(b, relief, courses, 4001 + 17 * k, told) for k, b in enumerate(plains.boxes(self.land_rings))])
+
     def _ground_height(self, x, y, step, weights=None, shore=None):
         """Dry land before anything is cut into it, and the sea bed."""
         return self._ground_parts(x, y, step, weights, shore)[0]
@@ -366,19 +437,25 @@ class Field:
         h = 12 + 70 * (1 - np.exp(-np.maximum(s, 0) / 14)) + 1150 * inland * (0.8 + 0.7 * fbm(x, y, 700, step, 31, floor=90))
         for elev, edge, rings in self.uplands:
             h = blend(h, elev, smooth(rings.signed(x, y) / edge + 0.5))
-        relief = np.full(len(x), 150.0)
+        relief = self._relief(x, y, step, weights)[0]
         low = np.ones(len(x))
-        for biome, _, idx, w in weights:
-            if biome in RELIEF:
-                relief[idx] = blend(relief[idx], RELIEF[biome], w)
+        for biome, _, idx, w, _ in weights:
             if biome in (B.Swamp, B.Drowned):
                 low[idx] = np.minimum(low[idx], 1 - (0.75 if biome is B.Swamp else 0.97) * w)
         h = h * low
+        broad = h
         roll = fbm(x, y, 55, step, 41, gain=0.95)
         # Hill country breaks into ridges, plains only swell.
         broken = ridged(*warp(x, y, 14, 3, step, 47), 11, step, 43) - 0.45
-        h = h + relief * (0.8 * roll + broken * smooth((relief - 110) / 500) * 1.3) * smooth(s / 9 + 0.1)
+        swell, drained = np.full(len(x), 0.6), np.zeros(len(x))
+        for p in self.plains:
+            got = p.read(x, y, step)
+            if got is not None:
+                swell[got[0]] = blend(swell[got[0]], 0.12, got[2])
+                drained[got[0]] += got[1]
+        h = h + relief * (swell * roll + broken * smooth((relief - 450) / 500)) * smooth(s / 9 + 0.1)
         mount, bulk = self._mountains(x, y, step)
+        h = h + drained * smooth(s / 9 + 0.1) * (1 - 0.8 * smooth(bulk / 2500))
         h = h + mount * smooth(s / 9 + 0.12)
         for px, py, top, radius, crater, seed in self.peaks:
             dx, dy = wrap_x(x - px), y - py
@@ -430,7 +507,7 @@ class Field:
             depth = np.interp(s[sea] * np.exp(1.1 * rough + 0.5 * fbm(x[sea], y[sea], 60, step, 62, floor=8)), *zip(*SEA_FLOOR))
             depth = depth * (1 + 0.3 * rough) + 0.12 * np.abs(depth) * fbm(x[sea], y[sea], 60, step, 63, floor=12)
             h[sea] = np.clip(depth, -19000, -3)
-        return h, bulk
+        return h, bulk, broad
 
     def _notch(self, x, y, step, h, width, track):
         q = track.query(x, y)
@@ -443,15 +520,24 @@ class Field:
         h[idx] = np.minimum(h[idx], cols[:, 0] + wall)
         return h
 
+    def _lift(self, rivers, broad, bulk, s):
+        """Whole country that would lie lower than its river is raised, with its hills, and sinks back far from it."""
+        lift = np.zeros(len(broad))
+        for idx, d, cols, *_ in rivers:
+            lift[idx] = np.maximum(lift[idx], np.maximum(cols[:, 0] + 20 - broad[idx], 0) * smooth((60 - d) / 30))
+        return lift * smooth(s / 9) * (1 - smooth(bulk / 1500))
+
     def sample(self, x, y, step):
         """Height in feet, biome, tree cover 0..1, miles from the shore, guess 0..1."""
         x, y = wrap_x(np.asarray(x, float)), np.asarray(y, float)
         s = self.shore_miles(x, y, step)
         weights = self.ground_weights(x, y, step)
-        h, bulk = self._ground_parts(x, y, step, weights, s)
+        h, bulk, broad = self._ground_parts(x, y, step, weights, s)
         land = s > 0
         for width, track in self.passes:
             h = np.where(land, self._notch(x, y, step, h, width, track), h)
+        rivers = [q for _, track in self.rivers if (q := track.query(x, y)) is not None]
+        h = h + self._lift(rivers, broad, bulk, s)  # before the lakes, so that their shores still come down to the water
         lake = np.zeros(len(x), bool)
         near = []
         for _, rings, level in self.lakes:
@@ -470,7 +556,7 @@ class Field:
         for idx, d, level, _ in near:
             h[idx] = np.where(d > 0, level, h[idx])
         carved = np.zeros(len(x), bool)
-        near = [q for _, track in self.rivers if (q := track.query(x, y)) is not None]
+        near = rivers
         for idx, d, cols, *_ in near:  # land drains to the river, so none beside it lies lower than its banks
             off = np.maximum(d - cols[:, 1] * 0.6, 0)
             bank = cols[:, 0] + 6 + 2 * off
@@ -514,7 +600,7 @@ class Field:
         cover = np.zeros(len(x))
         known = np.full(len(x), np.nan)
         firm = np.zeros(len(x), bool)
-        for b, trees, idx, w in weights:
+        for b, trees, idx, w, _ in weights:
             on = idx[w > 0.5]
             biome[on] = b
             known[on] = np.nan if trees is None else trees
