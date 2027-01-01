@@ -30,7 +30,12 @@ for (const at of args.at.split(',')) {
     if (!place) return null;
     const frames = async (n) => { for (const end = stats.frames + n; stats.frames < end;) await new Promise((r) => setTimeout(r, 5)); };
     flight.place(place.pos, up, 0, -90);
-    for (let calm = 0, late = performance.now() + 15_000; calm < 12 && performance.now() < late;) { await frames(1); calm = stats.missing || stats.waiting ? 0 : calm + 1; }
+    ctx.renderer.setPixelRatio(0.25); // small pictures while it loads
+    let calm = 0;
+    for (const late = performance.now() + 45_000; calm < 12 && performance.now() < late;) { await frames(1); calm = stats.missing || stats.waiting ? 0 : calm + 1; }
+    if (calm < 12) throw new Error(`The view from ${up} miles over ${at} did not finish loading`);
+    ctx.renderer.setPixelRatio(1);
+    await frames(6);
     const { canvas: shown } = (await new Promise((done) => { // the canvas can be read only right after it is drawn
       const { backend } = ctx.renderer, finish = backend.finishRender;
       backend.finishRender = function (...a) { finish.apply(this, a); if (ctx.renderer.getRenderTarget()) return; backend.finishRender = finish; done({ canvas: ctx.renderer.domElement.toDataURL() }); };
@@ -45,7 +50,8 @@ for (const at of args.at.split(',')) {
   if (!shots[0]) throw new Error(`This world has no place called ${at}`);
   for (let i = 0; i < shots.length; i++) writeFileSync(`out/drift/${at}-${HEIGHTS[i]}.png`, Buffer.from(shots[i].png, 'base64'));
   for (let i = 1; i < shots.length; i++) {
-    const { share, most } = drift(shots[i - 1].rgba, shots[i].rgba, SIDE, HEIGHTS[i] / HEIGHTS[i - 1]);
+    const { share, most, clear } = drift(shots[i - 1].rgba, shots[i].rgba, SIDE, HEIGHTS[i] / HEIGHTS[i - 1]);
+    if (clear < 10) throw new Error(`Too few clear shapes over ${at} to tell: see out/drift/`);
     if (share > MOVED) bad++;
     console.log(`${at}, ${HEIGHTS[i - 1]} to ${HEIGHTS[i]} miles up: ${(share * 100).toFixed(0)}% of the clear shapes lie elsewhere, by up to ${most.toFixed(0)} pixels${share > MOVED ? '  MOVED' : ''}`);
   }

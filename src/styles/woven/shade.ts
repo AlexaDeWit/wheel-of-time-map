@@ -275,14 +275,14 @@ const wavy = (d: V2, seed: F, by: number): F => sin(atan(d.y, d.x).mul(5).add(se
 
 /** One shape, cut from one piece of cloth: every thread of a plume is the same size. */
 function smoke(p: V2, miles: F, { count, puff: puffAt, age, ventMiles }: Plume): V4 {
-  const S = threadSize(p, miles.mul(0.0045).div(ventMiles)), { bright, middle } = held(p, S);
+  const wanted = miles.mul(0.0045).div(ventMiles).toVar(), S = threadSize(p, wanted), { bright, middle } = held(p, S);
   const rim = float(-1).toVar(), any = float(-1).toVar(), tier = float(0).toVar(), warm = float(0).toVar();
   Loop(count, ({ i }: { i: Node<'int'> }) => {
     const one = puffAt(i).toVar(), r = one.z, seed = select(r.greaterThan(0), age.z.sub(float(i)), 0).toVar(); // each puff keeps its own shape as it ages
     const d = middle.sub(one.xy).toVar(), inside = r.mul(wavy(d, seed, 0.13)).sub(length(d)).div(S).toVar();
     any.assign(max(any, inside));
-    // Too few threads for every edge: then only each third puff is drawn, so that shapes stay clear.
-    const drawn = r.greaterThan(S.mul(12)).or(r.greaterThan(S.mul(4)).and(mod(seed, 3).lessThan(0.5)));
+    // Too few threads for every edge (by the size wanted, which is one for the whole plume): then only each third puff is drawn, so that shapes stay clear.
+    const drawn = r.greaterThan(wanted.mul(9)).or(r.greaterThan(wanted.mul(3)).and(mod(seed, 3).lessThan(0.5)));
     If(drawn.and(rim.lessThan(0)).and(inside.greaterThan(0)), () => { // the youngest puff here lies on top
       rim.assign(inside); tier.assign(seed);
       warm.assign(float(1).sub(smoothstep(0, 0.2, age.x.add(float(i).mul(age.y)))));
