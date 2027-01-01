@@ -41,7 +41,7 @@ Layers start at the same time, so `ctx.terrain.elevFt()` can return 0 or a coars
 
 ## The ground
 
-`src/layers/terrain` draws all of it in one call, from tiles held in two texture arrays.
+`src/layers/terrain` draws all of it in one call, from tiles held in three texture arrays, 8 bytes a sample in all.
 
 - Tiles sharpen near the camera and fade back into their parents' shape far off, so distant ground is drawn coarser than `elevFt()` reports. Anything draped over it needs a lift that grows with distance. Near the camera `elevFt()` reads the very triangles that are drawn, so seat things on it with no lift.
 - All the ground round the camera stays loaded, in view or not, so turning changes nothing. `maxTiles` and `reach` are set together for this. Never let what is in view decide how far detail reaches. `npm run steady` checks it: see [SMOOTHNESS.md](SMOOTHNESS.md).

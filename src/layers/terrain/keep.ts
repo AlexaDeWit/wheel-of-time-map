@@ -30,6 +30,6 @@ export function work(job: KeptJob): KeptTile {
   return { ...p, data: pack(p.data) };
 }
 export const buffersOfKept = (t: KeptTile): ArrayBuffer[] => {
-  const { ground, cover, range, data: { steps, biome, trees, shore, guess, raw } } = t;
-  return [ground, cover, range, steps, biome, trees, shore, guess, ...(raw ? [raw.steps] : [])].map((a) => a.buffer as ArrayBuffer);
+  const { height, ground, cover, range, data: { steps, biome, trees, shore, guess, raw } } = t;
+  return [height, ground, cover, range, steps, biome, trees, shore, guess, ...(raw ? [raw.steps] : [])].map((a) => a.buffer as ArrayBuffer);
 };

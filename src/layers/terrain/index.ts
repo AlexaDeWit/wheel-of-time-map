@@ -1,8 +1,8 @@
 // The ground. One grid is drawn many times in a single call, each copy a quarter of a tile, with heights and
-// cover read from two texture arrays that hold one tile a layer. tree.ts picks the tiles, prepare.ts makes them.
+// cover read from three texture arrays that hold one tile a layer. tree.ts picks the tiles, prepare.ts makes them.
 import {
   BufferAttribute, DataArrayTexture, DataTexture, Frustum, HalfFloatType, InstancedBufferAttribute, InstancedBufferGeometry,
-  LinearFilter, Matrix4, Mesh, RGBAFormat, Box3, Vector3, UnsignedByteType, type NodeMaterial, type TextureDataType, type WebGPURenderer,
+  LinearFilter, Matrix4, Mesh, RedFormat, RGBAFormat, RGFormat, Box3, Vector3, UnsignedByteType, type NodeMaterial, type PixelFormat, type TextureDataType, type WebGPURenderer,
 } from 'three/webgpu';
 import { renderGroup, uniform } from 'three/tsl';
 import { FEET_PER_MILE, type Ctx, type Quality, type ServiceLayer, type StylePack, type Terrain, type XY } from '../../contracts';
@@ -172,13 +172,12 @@ function upload(n: Node, time: number): boolean {
   const layer = layerFor(n);
   if (layer === undefined) { tree.drop(n); return false; }
   corner.set(0, 0, layer);
-  const ground = new DataTexture(p.ground, N, N, RGBAFormat, HalfFloatType);
-  const cover = new DataTexture(p.cover, N, N);
-  ground.needsUpdate = cover.needsUpdate = true;
-  renderer.copyTextureToTexture(ground, uniforms.ground, null, corner);
-  renderer.copyTextureToTexture(cover, uniforms.cover, null, corner);
-  ground.dispose();
-  cover.dispose();
+  for (const part of ['height', 'ground', 'cover'] as const) {
+    const to = uniforms[part], from = new DataTexture(p[part], N, N, to.format as PixelFormat, to.type);
+    from.needsUpdate = true;
+    renderer.copyTextureToTexture(from, to, null, corner);
+    from.dispose();
+  }
   Object.assign(n, { state: 'ready', prepared: null, data: p.data, layer, readyAt: time, range: p.range, baseFt: p.baseFt, land: p.land, tries: 0 });
   tell(n);
   return true;
@@ -265,15 +264,16 @@ const terrain: ServiceLayer<Terrain> = {
     pads = [...padsOf(c.world).values()];
     channels = new Channels(c.world);
     const depth = Math.min(c.quality.maxTiles, (renderer.backend as unknown as { device: GPUDevice }).device.limits.maxTextureArrayLayers); // see core/app.ts
-    const array = (type: TextureDataType) => {
+    const array = (format: PixelFormat, type: TextureDataType) => {
       const t = new DataArrayTexture(null, N, N, depth);
+      t.format = format;
       t.type = type;
       t.magFilter = t.minFilter = LinearFilter; // the shader reads biomes one sample at a time, which never blends
       t.source.dataReady = false; // reserve the memory only: tiles are copied in one by one
       t.needsUpdate = true;
       return t;
     };
-    uniforms = { ground: array(HalfFloatType), cover: array(UnsignedByteType), eye: uniform(new Vector3()).setGroup(renderGroup) };
+    uniforms = { height: array(RedFormat, HalfFloatType), ground: array(RGBAFormat, UnsignedByteType), cover: array(RGFormat, UnsignedByteType), eye: uniform(new Vector3()).setGroup(renderGroup) };
     empty();
     shop = new Workshop(c.quality.tier === 'high' ? 3 : 2);
     mesh = new Mesh(grid(GRID), dress(c.style));
@@ -303,6 +303,7 @@ const terrain: ServiceLayer<Terrain> = {
     mesh.removeFromParent();
     mesh.geometry.dispose();
     mesh.material.dispose();
+    uniforms.height.dispose();
     uniforms.ground.dispose();
     uniforms.cover.dispose();
     ctx = undefined;

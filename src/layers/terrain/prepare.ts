@@ -26,9 +26,11 @@ export interface Job {
 }
 export interface Prepared {
   data: Grown;
-  /** RGBA16F: height above `baseFt`, slope east, slope south, shore in samples. */
-  ground: Uint16Array;
-  /** RGBA8: biome, trees, guess, and 255 where the samples all round are the same biome. */
+  /** R16F: height above `baseFt`. */
+  height: Uint16Array;
+  /** RGBA8: slope east and south (see packSlope), shore, trees. */
+  ground: Uint8Array;
+  /** RG8: biome, plus 128 where the samples all round are the same biome; guess. */
   cover: Uint8Array;
   baseFt: number;
   /** Lowest and highest foot in each quarter: SW, SE, NW, NE. */
@@ -193,6 +195,10 @@ export function toHalf(v: number): number {
   return sign | ((e << 10) + (m >> 13) + ((m >> 12) & 1));
 }
 
+/** Slopes as bytes, finer where the land is flatter: 128 is level, and SLOPE_BEND is halfway to the steepest. */
+export const SLOPE_BEND = 0.25;
+export const packSlope = (s: number) => 128 + Math.round((127 * s) / (Math.abs(s) + SLOPE_BEND));
+
 export function prepare(job: Job): Prepared {
   const { id, png, parent, open, plain } = job;
   let d: Grown;
@@ -233,17 +239,17 @@ export function prepare(job: Job): Prepared {
   }
   const baseFt = (Math.min(range[0], range[2], range[4], range[6]) + Math.max(range[1], range[3], range[5], range[7])) / 2;
 
-  const ground = new Uint16Array(N * N * 4), cover = new Uint8Array(N * N * 4);
+  const height = new Uint16Array(N * N), ground = new Uint8Array(N * N * 4), cover = new Uint8Array(N * N * 2);
   const run = (tileSize(id.z) / CELLS) * FEET_PER_MILE;
   for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
     const n = r * N + c, w = c ? 1 : 0, e = c < N - 1 ? 1 : 0, u = r ? 1 : 0, s = r < N - 1 ? 1 : 0;
-    ground[n * 4] = toHalf(h[n] - baseFt);
-    ground[n * 4 + 1] = toHalf((h[n + e] - h[n - w]) / ((e + w) * run));
-    ground[n * 4 + 2] = toHalf((h[n + s * N] - h[n - u * N]) / ((u + s) * run));
-    ground[n * 4 + 3] = toHalf((d.shore[n] - 128) / 16);
-    cover[n * 4] = d.biome[n]; cover[n * 4 + 1] = d.trees[n]; cover[n * 4 + 2] = d.guess[n];
-    if (w && e && u && s) cover[n * 4 + 3] = AROUND.every((o) => d.biome[n + o] === d.biome[n]) ? 255 : 0;
+    height[n] = toHalf(h[n] - baseFt);
+    ground[n * 4] = packSlope((h[n + e] - h[n - w]) / ((e + w) * run));
+    ground[n * 4 + 1] = packSlope((h[n + s * N] - h[n - u * N]) / ((u + s) * run));
+    ground[n * 4 + 2] = d.shore[n]; ground[n * 4 + 3] = d.trees[n];
+    cover[n * 2] = d.biome[n]; cover[n * 2 + 1] = d.guess[n];
+    if (w && e && u && s) cover[n * 2] += AROUND.every((o) => d.biome[n + o] === d.biome[n]) ? 128 : 0;
   }
-  return { data: d, ground, cover, baseFt, range, land };
+  return { data: d, height, ground, cover, baseFt, range, land };
 }
 
