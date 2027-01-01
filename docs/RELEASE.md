@@ -10,7 +10,7 @@ The map is at https://alexadewit.github.io/wheel-of-time-map/. The site is publi
 
 **Publish now.** Start the `publish` workflow by hand on `main`.
 
-**Try a branch on a real phone.** Set `NEXT` in `publish.yml` to a branch. Each publish then also serves that branch's newest checked commit at `/next/`, with the map's own world and the same public check. It can't hold the map up: if it fails, `/next/` is missing and the step shows why. Empty `NEXT` when the branch is merged.
+**Try a branch on a real phone.** Set `NEXT` in `publish.yml` to a branch. Each publish then also serves that branch's newest checked build at `/next/`, with the map's own world and the same public check. The branch needs `main`'s `check.yml`, which keeps the build. The rule that the page loads only its own files is checked for the map, not for the preview: run the branch's flight with `--published` yourself. It can't hold the map up: if it fails, `/next/` is missing and the step shows why. Empty `NEXT` when the branch is merged.
 
 **Time.** With the world already baked, a publish takes about six minutes to go live. `bake.yml` bakes a changed world as soon as it is on `main`, and saves it in the cache for `publish.yml`. Both files must use the same key.
 

@@ -34,6 +34,9 @@ jobs:
       - if: matrix.screen == 'phone'
         run: npm run typecheck && npm test
       - run: npm run build && npm run flight -- --screen ${{ matrix.screen }}
+      - if: matrix.screen == 'phone' # publish.yml shows it at /next/ when asked to
+        uses: actions/upload-artifact@v7
+        with: { name: site, path: "dist\n!dist/test-world", retention-days: 30 }
       - uses: actions/upload-artifact@v7
         if: always()
         with: { name: 'flight-${{ matrix.screen }}', path: out/flight, if-no-files-found: ignore, retention-days: 7 }
