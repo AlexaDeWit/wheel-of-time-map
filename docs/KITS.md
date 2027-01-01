@@ -173,4 +173,6 @@ A town and its kit must use the same materials, or a house changes colour as one
 
 Arad Doman's shape changes too: the towns draw `stack`, with each floor a little askew, and the books say perfectly square with a ridge at each floor. So the kit's city houses are `flat`, and their woods and washes are dyes (`domani/mats.ts`) where the towns use the bare roles.
 
+Toman Head's walls are `stone|Snow` laid at shade 0.16 (`toman-head/mats.ts`), because the towns' `DARK` comes out the colour of wine in Woven and the books say dark stone. So when they are joined the far house needs the same dye and the same shade. Its villages are `flat`, and those of Almoth Plain are white under thatch, in a kit of their own: the towns draw all of them as Falme.
+
 **Glazed tile** (`kandori/`). Chachin covers whole houses in bright tile. A wall of `glaze` bays with a `glaze-figure` laid over it gives a pattern in two dyes for two parts a bay, and `frieze` and `lozenges` in `build.ts` do the same for a band and a roof. Shienar's wall helpers can be used in another stone: build with them inside `grayed`.

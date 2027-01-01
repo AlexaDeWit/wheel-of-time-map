@@ -6,6 +6,8 @@
   "places": [],
   "details": [
     {"about": "homes", "what": "A village on Toman Head covers a hillside below a paved square. Its houses are of stone, flat-roofed and mostly one storey high.", "basis": "book", "src": [{"book": "TGH", "ch": 41}]},
+    {"about": "homes", "what": "On Almoth Plain almost every building is of stone under white plaster, round a green with a well.", "basis": "book", "src": [{"book": "TGH", "ch": 29}]},
+    {"about": "homes", "what": "Falme is dark stone under slate. Most of it is squat, wide and one storey high, and its tallest houses stand at the top of the town.", "basis": "book", "src": [{"book": "TGH", "ch": 29}, {"book": "TGH", "ch": 45}, {"book": "TGS", "ch": 35}]},
     {"about": "power", "what": "No crown rules here. Each town has its own mayor and council, and looks no further.", "basis": "book", "src": [{"book": "TGH", "ch": 5}]},
     {"about": "dress", "what": "In Falme people wear finely embroidered cloaks, while farm folk come in coats of fleece.", "basis": "book", "src": [{"book": "TGH", "ch": 43}]},
     {"about": "work", "what": "Falme lives by the sea. Its own craft are few and small, sharp in the bow and with slanted sails.", "basis": "book", "src": [{"book": "TGH", "ch": 29}]},
@@ -18,6 +20,6 @@
     {"what": "Sheep on the hills of Toman Head.", "basis": "inferred", "src": [{"book": "TGH", "ch": 43}], "why": "Farm folk wear fleece.", "drawn": []}
   ],
   "open": [
-    "What Almoth Plain villages are built of."
+    "What roofs the villages of Almoth Plain have."
   ]
 }
