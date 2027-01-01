@@ -22,6 +22,17 @@ function tell(text: string, again = false) {
   root.append(p);
 }
 
+/** For a browser without WebGPU: a picture of the map, and what can fly it. */
+function showStill() {
+  const box = document.createElement('div');
+  box.className = 'still';
+  box.innerHTML = `<img src="${import.meta.env.BASE_URL}still.jpg" alt="The world of the Wheel of Time as a woven globe, with the golden Wheel rising behind it.">
+    <div><h1>The world of the Wheel of Time</h1>
+    <p>This is only a picture: your browser can’t fly the map yet. Try an up-to-date Chrome or Edge, Safari 26, or Firefox on Windows or a newer Mac. Some devices can’t fly it at all.</p>
+    <p>An unofficial fan project. <a href="https://github.com/AlexaDeWit/wheel-of-time-map">See how it’s made</a></p></div>`;
+  root.append(box);
+}
+
 /** Where the camera was when the graphics card went away. */
 interface Left { when: number; spot?: Parameters<MapHandle['flight']['place']> }
 const KEY = 'left-at';
@@ -60,7 +71,7 @@ startApp(root, startOver, { times: recorder !== null }).then(
     if (left?.spot && Date.now() - left.when < 3_600_000) map.flight.place(...left.spot);
   },
   (e) => {
-    if (e instanceof NoWebGPU) tell('This map needs WebGPU, which this browser does not offer. Try an up-to-date Chrome, Edge or Safari. On an older phone or computer it may not be available at all.');
+    if (e instanceof NoWebGPU) showStill();
     else { console.error(e); tell('The map could not start.', true); }
   },
 );

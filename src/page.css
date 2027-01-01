@@ -4,3 +4,10 @@ html, body, #app { margin: 0; height: 100%; overflow: hidden; }
 #app > canvas { display: block; touch-action: none; }
 #ui { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 .fatal { position: absolute; inset: 0; margin: auto; height: fit-content; text-align: center; padding: 1rem; }
+.still { position: absolute; inset: 0; }
+.still img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; }
+.still div { position: absolute; left: max(1rem, env(safe-area-inset-left)); bottom: max(1rem, env(safe-area-inset-bottom)); max-height: calc(100% - 2rem); overflow-y: auto; box-sizing: border-box; width: 22rem; max-width: calc(100% - 2rem); padding: 1rem; background: var(--ui-bg); border: 1px solid var(--ui-border); border-radius: 0.5rem; line-height: 1.4; }
+.still h1 { margin: 0; font-size: 1.15rem; }
+.still p { margin: 0.5rem 0 0; font-size: 0.95rem; }
+.still a { color: var(--ui-accent); }
+@media (orientation: portrait) { .still img { height: 86%; } }
