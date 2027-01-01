@@ -10,11 +10,12 @@
 | `npm test` | Unit tests |
 | `npm run bake` | Builds the real world from `world/` into `public/world`, in about 5 minutes on 4 cores. Needs `pip install -r tools/requirements.txt`. See `WORLD.md` |
 | `npm run flight` | Flies a route over `dist/` on a phone and a desktop screen. Screenshots go to `out/flight`. Run `npm run build` first |
+| `npm run smoothness` | Flies fixed routes and reports hitches. See [SMOOTHNESS.md](SMOOTHNESS.md) |
 | `npm run check` | All of it, as CI does. Tool tests need `pip install -r tools/requirements.txt` |
 
 If Chromium is missing, run `npx playwright install chromium`.
 
-Address options: `?world=test-world`, `?style=<id>`, `?tier=low|mid|high`. In the console, `__map.ctx` is the live context and `__map.stats` has draw calls and triangles.
+Address options: `?world=test-world`, `?style=<id>`, `?tier=low|mid|high`. In the console, `__map.ctx` is the live context and `__map.stats` has draw calls, triangles and script time by layer.
 
 The loader uses `public/world/world.json`, one file holding `World` with its `meta`, or the test world if that is missing.
 
@@ -56,6 +57,35 @@ The flight fails above 150 draw calls or 500,000 triangles in total on `low`. Ro
 | vegetation | 10 | 60,000 |
 | landmarks | 25 | 50,000 |
 | sky | 5 | 5,000 |
+
+## Skipping what is off screen
+
+three.js skips an object whose bounds are off screen (`frustumCulled`), but it only knows the bounds of geometry as stored. Our shaders raise the ground and place instances, so most layers turn that off and must do the test themselves:
+
+- Split the layer into pieces small enough to skip: a patch of ground, a stand of trees, a block of a big town. Test each against the camera's frustum, with room for exaggeration and `propScale`.
+- Keep one instanced mesh for each shape, and copy the visible pieces' matrices into it only when the set of visible pieces changes. Do not make a mesh for each piece.
+- If the stored geometry is where it is drawn, as with landmarks, leave `frustumCulled` on. If a shader only lifts it, as with lakes, widen its bounding sphere to match.
+
+**Do not add hiding of what stands behind hills or houses without measuring it on a phone.** We built it and tried it on a Pixel 9 on 31 December 2026. In a street it halved the triangles and saved 1 ms a frame. In the other views it cost more than it saved, because the script that decided what to hide took 4 to 5 ms. The code is in the project's files under `engine-stress/`.
+
+## Moving to WebGPU
+
+Measured on a Pixel 9 on 1 January 2027, in an invented city of 50,000 houses with the Woven cloth, in milliseconds a frame:
+
+| View | WebGL 2 | WebGPU, same work | WebGPU, graphics card picks each house and tree |
+|---|---|---|---|
+| Street | 13.8 | 10.2 | 6.5 |
+| Rooftops | 21.0 | 14.6 | 9.4 |
+| Over the city | 19.1 | 18.0 | 13.4 |
+| From the mountains | 10.8 | 13.6 | 10.0 |
+| Over a city three times as big | 40.4 | 36.5 | 27.9 |
+
+So the map is moving to three.js's `WebGPURenderer`. That is one run, each way timed twice, except the bigger city, timed once. Drawing depth first and Babylon.js gave no clear gain.
+
+- `WebGPURenderer` doesn't run GLSL, `ShaderMaterial` or `onBeforeCompile`. Shaders will be written in TSL, three.js's shader language in TypeScript.
+- **Until the move lands, start no new GLSL.** Fix faults only, and put "shader" in the pull request's title. The thread that owns the move ports every shader.
+- Geometry, layouts, tiles, data, palettes and labels carry over as they are.
+- The WebGL map stays live until the new one looks the same or better and passes the flight.
 
 ## Shaders
 

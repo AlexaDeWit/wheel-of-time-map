@@ -18,6 +18,7 @@
     "bake": "python3 tools/bake/bake.py",
     "check:tools": "python3 tools/check/run.py",
     "flight": "node tools/flight/run.mjs",
+    "smoothness": "node tools/smoothness/run.mjs",
     "release": "node tools/release/build.mjs",
     "check": "npm run typecheck && npm test && npm run check:tools && npm run build && npm run flight"
   },
