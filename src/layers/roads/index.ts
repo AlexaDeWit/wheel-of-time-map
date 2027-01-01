@@ -3,6 +3,7 @@
 import { Color } from 'three/webgpu';
 import { exp2, float, floor, fract, int, length, log2, smoothstep, vec3, vec4 } from 'three/tsl';
 import { Biome, type Layer, type StylePack } from '../../contracts';
+import { layGround } from '../../core/ground';
 import { sceneUniforms, surface } from '../../core/shader';
 import { Course } from '../water/course';
 import { Ribbons, type RibbonLook } from '../water/ribbons';
@@ -26,7 +27,7 @@ const look = (style: StylePack): RibbonLook => {
   };
 };
 
-let ribbons: Ribbons | undefined, bridges: Bridges | undefined;
+let ribbons: Ribbons | undefined, bridges: Bridges | undefined, lift: (() => void) | undefined;
 const roads: Layer = {
   name: 'roads',
   init(ctx) {
@@ -35,10 +36,11 @@ const roads: Layer = {
     const rivers = ctx.world.lines.filter((l) => l.type === 'river' && l.points.length > 1).map((l) => new Course(l, lap, ctx.terrain));
     const met = crossings(ribbons.courses.filter((c) => c.type === 'road'), rivers, lap);
     for (const { road, along, span } of met) road.gaps.push([along - span / 2, along + span / 2]);
-    bridges = new Bridges(ctx, met);
+    const laid = (bridges = new Bridges(ctx, met));
+    lift = layGround((p) => laid.deckFt(p));
   },
   update(f) { ribbons?.update(f); bridges?.update(f.dt); },
   restyle(style) { ribbons?.restyle(style); bridges?.restyle(style); },
-  dispose() { ribbons?.dispose(); bridges?.dispose(); ribbons = bridges = undefined; },
+  dispose() { ribbons?.dispose(); bridges?.dispose(); lift?.(); ribbons = bridges = undefined; },
 };
 export default roads;

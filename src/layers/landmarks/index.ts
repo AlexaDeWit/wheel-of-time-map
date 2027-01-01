@@ -1,6 +1,8 @@
 // Finds each model by folder name, stands it on the ground and swaps its detail by distance.
 import { DoubleSide, NodeMaterial, type BufferGeometry, type Mesh, type Object3D } from 'three/webgpu';
 import { FEET_PER_MILE, type Ctx, type Layer, type XY } from '../../contracts';
+import { padsOf } from '../../core/pads';
+import type { Pad } from '../../core/pad';
 import { layGround } from '../../core/ground';
 import { Instances, warm } from '../../core/shader';
 import { groundData, type Ground, type PlacedLandmark } from '../../landmarks/kit';
@@ -20,6 +22,7 @@ interface Standing {
   landmark: PlacedLandmark; stand: Stand; levelFt: number; stale: boolean; models: (Model | undefined)[];
   /** On screen. After a change of style or quality this is the old model, until the new one is ready. */
   shown: Model | null;
+  pad?: Pad;
 }
 let ctx: Ctx;
 let all: Standing[] = [];
@@ -48,7 +51,7 @@ function renew() {
 const groundOf = (s: Standing): Ground => ({ levelFt: s.levelFt, at: (x, z) => ctx.terrain.elevFt(modelToWorld(s.stand, x, z)) });
 function findLevel(s: Standing) {
   const { at } = groundOf(s), r = s.landmark.levelOverFt ?? 0;
-  s.levelFt = at(0, 0);
+  s.levelFt = s.pad?.floorFt ?? at(0, 0);
   if (r) for (let i = 0; i < 96; i++) {
     const a = i * Math.PI / 12, d = (r * (1 + Math.floor(i / 24))) / 4;
     s.levelFt = Math.max(s.levelFt, at(d * Math.cos(a), d * Math.sin(a)));
@@ -103,12 +106,12 @@ const landmarks: Layer = {
     // A place may name a landmark that nobody has modelled yet. That is normal. Without a name, its id will do.
     const wanted = c.world.places.flatMap((p) => {
       const path = folder(p.landmark ?? p.id);
-      return path in found ? [{ pos: p.pos as XY, path }] : [];
+      return path in found ? [{ pos: p.pos as XY, path, pad: padsOf(c.world).get(p.landmark ?? p.id) }] : [];
     });
     const lap = c.world.meta.xMax - c.world.meta.xMin, rivers = c.world.lines.filter((l) => l.type === 'river');
-    all = await Promise.all(wanted.map(async ({ pos, path }): Promise<Standing> => {
+    all = await Promise.all(wanted.map(async ({ pos, path, pad }): Promise<Standing> => {
       const landmark = (await found[path]()).default;
-      return { landmark, stand: standAt(landmark, pos, rivers, lap), levelFt: 0, models: [], shown: null, stale: true };
+      return { landmark, stand: standAt(landmark, pos, rivers, lap), levelFt: 0, models: [], shown: null, stale: true, pad };
     }));
     stops = [
       layGround(laidAt),

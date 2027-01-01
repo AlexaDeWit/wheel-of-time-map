@@ -28,6 +28,15 @@ function arch(): BufferGeometry {
     .translate(0, 0, -WIDE_FT / 2).scale(1 / FEET_PER_MILE, 1 / FEET_PER_MILE, 1 / FEET_PER_MILE);
 }
 
+/** One arch of a bridge, k arches from the middle with `half` arches of water each way: a gentle hump over
+ *  the water, then straight down to the bank. `rise` is in feet, `tilt` in feet a foot. */
+export function seatOf(k: number, half: number): { rise: number; tilt: number } {
+  const out = Math.abs(k) - half;
+  return out < 0
+    ? { rise: HUMP_FT * (1 - (k / half) ** 2), tilt: (-2 * k * HUMP_FT) / (half * half) / ARCH_FT }
+    : { rise: (-DECK_FT * out) / RAMP, tilt: (-Math.sign(k) * DECK_FT) / RAMP / ARCH_FT };
+}
+
 export class Bridges {
   private readonly groups: { at: XY; mesh: Instances; c: Crossing }[] = [];
   private readonly anchors = new Anchors();
@@ -63,10 +72,7 @@ export class Bridges {
     for (const { mesh, c } of this.groups) {
       const ft = c.river.waterFt(c.downstream), n = mesh.most, step = ARCH_FT / FEET_PER_MILE;
       for (let i = 0; i < n; i++) {
-        const k = i - (n - 1) / 2, half = n / 2 - RAMP, out = Math.abs(k) - half;
-        // Over water a gentle hump; past it, straight down to the bank.
-        const rise = out < 0 ? HUMP_FT * (1 - (k / half) ** 2) : (-DECK_FT * out) / RAMP;
-        const tilt = (out < 0 ? (-2 * k * HUMP_FT) / (half * half) : (-Math.sign(k) * DECK_FT) / RAMP) / ARCH_FT;
+        const k = i - (n - 1) / 2, { rise, tilt } = seatOf(k, n / 2 - RAMP);
         // Columns: along the road (tilted with the hump), up, across, then the seat.
         m.set(
           c.dx, 0, c.dy, k * step * c.dx,
@@ -77,6 +83,22 @@ export class Bridges {
       }
       mesh.show(n);
     }
+  }
+
+  /** Height for layGround(): the deck at a point, or null beside every bridge. */
+  deckFt([x, y]: XY): number | null {
+    const { xMin, xMax } = this.ctx.world.meta, lap = xMax - xMin;
+    for (const { at, mesh, c } of this.groups) {
+      let ex = x - at[0];
+      ex -= Math.round(ex / lap) * lap;
+      const ey = y - at[1], along = ((ex * c.dx + ey * c.dy) * FEET_PER_MILE) / ARCH_FT;
+      const aside = Math.abs(ex * c.dy - ey * c.dx) * FEET_PER_MILE;
+      if (aside > WIDE_FT / 2 || Math.abs(along) > mesh.count / 2) continue;
+      // On the arch as drawn. Its seat is exaggerated like the ground, its stonework isn't: see core/ground.ts.
+      const n = mesh.count, k = Math.min(n - 1, Math.floor(along + n / 2)) - (n - 1) / 2, { rise, tilt } = seatOf(k, n / 2 - RAMP);
+      return c.river.waterFt(c.downstream) + rise + (tilt * ARCH_FT * (along - k) + DECK_FT + 4) / 2;
+    }
+    return null;
   }
 
   update(dt: number) {

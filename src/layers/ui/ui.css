@@ -47,7 +47,8 @@
 .map-ui.searching .place-card, .map-ui.reading .place-card { display: none; }
 .map-ui header { position: sticky; top: 0; z-index: 1; display: flex; justify-content: space-between; gap: 8px; padding: 12px 4px 8px 16px; background: var(--ui-bg); }
 .map-ui .body { display: flex; flex-direction: column; gap: 14px; padding: 0 16px 16px; }
-.map-ui .body .main { align-self: flex-start; padding: 0 16px; color: var(--ui-accent); border: 1px solid var(--ui-accent); border-radius: 6px; }
+.map-ui .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.map-ui .body .main { padding: 0 16px; color: var(--ui-accent); border: 1px solid var(--ui-accent); border-radius: 6px; }
 
 /* Four kinds of detail, four edges: solid for the books, looser the further we are from them. */
 .map-ui .basis { display: flex; flex-direction: column; gap: 6px; padding-left: 12px; border-left: 3px solid var(--ui-accent); }

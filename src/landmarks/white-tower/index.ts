@@ -11,17 +11,13 @@
 import { CylinderGeometry, IcosahedronGeometry, Matrix4, SphereGeometry, Vector3 } from 'three/webgpu';
 import { Biome, FEET_PER_MILE as MILE } from '../../contracts';
 import {
-  BRIDGES, east, farEast, farWest, groveAt, GROUNDS, HARBOURS, inGrounds, inGrove, LAKE_NORTH, LAKE_SOUTH, NORTH, onStreet, SOUTH, west,
+  BRIDGES, east, farEast, farWest, groveAt, GROUNDS, HARBOURS, inGrounds, inGrove, LAKE_NORTH, LAKE_SOUTH, NORTH, onStreet, QUAY_FT, rim, SOUTH, west,
 } from './plan';
 import { at, bar, block, cone, drum, flat, Kit, mix, noise, patch, random, smooth, turned, type PlacedLandmark } from '../kit';
 
 const flatAt = ([x, z]: readonly number[]) => new Vector3(x * MILE, 0, z * MILE);
-/** A point on a closed outline made of an eastern and a western curve. Turn 0 is the north end. */
-function rim(e: (z: number) => number, w: (z: number) => number, z0: number, z1: number, turn: number): [number, number] {
-  const a = turn * 2 * Math.PI, s = Math.sin(a), z = mix(z0, z1, (1 - Math.cos(a)) / 2), mid = (e(z) + w(z)) / 2;
-  return [mix(mid, s >= 0 ? e(z) : w(z), Math.min(1, Math.abs(s) * 6)), z];
-}
 const shore = (turn: number) => rim(east, west, NORTH, SOUTH, turn);
+const atMouth = (z: number) => z < (LAKE_NORTH + 0.02) * MILE || z > (LAKE_SOUTH - 0.02) * MILE;
 /** Miles in from the nearer shore. */
 const inland = (x: number, z: number) => (z < NORTH || z > SOUTH ? -1 : Math.min(east(z) - x, x - west(z)));
 
@@ -81,7 +77,7 @@ function sixBridges(kit: Kit, n: number, ribs: number) {
 }
 
 const whiteTower: PlacedLandmark = {
-  id: 'white-tower', placeId: 'white-tower', sizeFt: 14 * MILE, levelOverFt: 6.5 * MILE,
+  id: 'white-tower', placeId: 'white-tower', sizeFt: 14 * MILE,
   build(level, style, rich = false) {
     const kit = new Kit(), rnd = random(4_242), near = level === 0;
     theTower(kit, [rich ? 48 : 22, 12, 8][level], near);
@@ -173,8 +169,8 @@ const whiteTower: PlacedLandmark = {
 
     const out = kit.build(style);
     if (level === 2) return out;
-    // The island, the two arms of the Erinin and the far banks. The banks run down into the land around.
-    const segments = [96, 60][level], RINGS = 9;
+    // The island, the two arms of the Erinin and the far banks. The banks follow pad.ts down to the land around.
+    const segments = [96, 60][level], BANK = [0, 16, 900, 4_000, 5_500, 7_000, 8_500, 10_500], RINGS = 4 + BANK.length;
     out.add(patch(style, {
       rings: RINGS, segments,
       point(ring, turn) {
@@ -187,20 +183,21 @@ const whiteTower: PlacedLandmark = {
           const grow = ring === 3 ? 1 : 1.0015;
           return [ix * MILE * grow, iz * MILE * grow];
         }
-        const [bx, bz] = rim(farEast, farWest, LAKE_NORTH, LAKE_SOUTH, turn), l = Math.hypot(bx, bz), out = [0, 16, 900, 4_000, 9_000][ring - 5];
-        return [bx * MILE + (bx / l) * out, bz * MILE + (bz / l) * out];
+        const on = (t: number) => rim(farEast, farWest, LAKE_NORTH, LAKE_SOUTH, t), [bx, bz] = on(turn), out = ring === 7 && atMouth(bz * MILE) ? 320 : BANK[ring - 5];
+        const [x0, z0] = on(turn - 0.01), [x1, z1] = on(turn + 0.01), l = Math.hypot(x1 - x0, z1 - z0); // straight out from the shore
+        return [bx * MILE + ((z1 - z0) / l) * out, bz * MILE - ((x1 - x0) / l) * out];
       },
       height(x, z, ground, ring) {
         if (ring < 4) return ground.levelFt;
-        if (ring < 6) return ground.levelFt - 22;
-        if (ring === RINGS) return ground.at(x, z) - 150;
-        const land = ground.at(x, z), t = [0, 0.7][ring - 7] ?? 0;
-        return ring === 6 ? ground.levelFt - 8 : mix(ground.levelFt - 4, land + 10, smooth(0, 1, t));
+        if (ring < 6) return ground.levelFt - QUAY_FT;
+        // Where the river runs in and out its water reaches a little further, under the river's own.
+        if (ring < 8 && atMouth(z)) return Math.max(ground.at(x, z) - 8, ground.levelFt - QUAY_FT);
+        return ground.at(x, z) - (ring === 6 ? 8 : ring === RINGS ? 20 : 1);
       },
       cover(x, z, _h, _slope, ring) {
         if (ring < 2) return { a: Biome.Grassland };
         if (ring < 4) return { a: Biome.City };
-        if (ring < 6) return { a: Biome.Lake };
+        if (ring < 6 || (ring < 8 && atMouth(z))) return { a: Biome.Lake };
         return { a: Biome.Farmland, trees: 0.25 * smooth(0.55, 0.7, noise(x / 3_000, z / 3_000)) };
       },
     }));

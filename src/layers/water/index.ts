@@ -3,10 +3,12 @@
 import { Color } from 'three/webgpu';
 import { abs, clamp, int, max, min, smoothstep, vec3, vec4 } from 'three/tsl';
 import { Biome, type Layer, type StylePack } from '../../contracts';
+import { layGround } from '../../core/ground';
 import { surface } from '../../core/shader';
 import { Lakes } from './lakes';
 import { Ribbons, type RibbonLook } from './ribbons';
 import { Sea } from './sea';
+import { RiverSurface } from './surface';
 
 const riverLook = (style: StylePack): RibbonLook => {
   const river = new Color(style.biomeColor[Biome.Lake]);
@@ -24,11 +26,17 @@ const riverLook = (style: StylePack): RibbonLook => {
 };
 
 let parts: { update(f: Parameters<Layer['update']>[0]): void; restyle(s: StylePack): void; dispose(): void }[] = [];
+let lift: (() => void) | undefined;
 const water: Layer = {
   name: 'water',
-  init(ctx) { parts = [new Sea(ctx), new Lakes(ctx), new Ribbons(ctx, ['river'], riverLook, 2)]; },
+  init(ctx) {
+    const rivers = new Ribbons(ctx, ['river'], riverLook, 2);
+    parts = [new Sea(ctx), new Lakes(ctx), rivers];
+    const surface = new RiverSurface(rivers.courses, ctx.world.meta.xMax - ctx.world.meta.xMin);
+    lift = layGround((p) => surface.feetAt(p));
+  },
   update(f) { for (const p of parts) p.update(f); },
   restyle(style) { for (const p of parts) p.restyle(style); },
-  dispose() { for (const p of parts) p.dispose(); parts = []; },
+  dispose() { for (const p of parts) p.dispose(); parts = []; lift?.(); },
 };
 export default water;

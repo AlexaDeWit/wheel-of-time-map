@@ -4,6 +4,8 @@ import { BufferAttribute, BufferGeometry, Float32BufferAttribute, Mesh, Vector2,
 import { Discard, abs, attribute, cameraProjectionMatrix, cameraViewMatrix, clamp, dot, float, max, min, normalize, renderGroup, select, smoothstep, uniform, varying, vec3, vec4 } from 'three/tsl';
 import type { Ctx, Frame, Line, StylePack, XY } from '../../contracts';
 import { columnOf, modelAt, pull, sceneUniforms, sight, styledMaterial, toClip, type F, type V3, type V4 } from '../../core/shader';
+import { stretchesInside } from '../../core/pad';
+import { padsOf } from '../../core/pads';
 import { Course, eyeOf, type Node } from './course';
 
 /** Points shared out by quality: twice as many triangles. */
@@ -45,6 +47,9 @@ export class Ribbons {
     this.courses = ctx.world.lines.filter((l) => types.includes(l.type) && l.points.length > 1)
       .sort((a, b) => b.importance - a.importance) // the greatest are drawn last, on top
       .map((l) => new Course(l, lap, ctx.terrain));
+    // A landmark with its own ground draws its own streets and water too.
+    const pads = [...padsOf(ctx.world).values()];
+    for (const c of this.courses) c.cuts.push(...stretchesInside(pads, c.length, (s) => c.place(s)));
     this.mesh.frustumCulled = false;
     this.mesh.renderOrder = order;
     this.restyle(ctx.style);
