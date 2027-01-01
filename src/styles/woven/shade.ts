@@ -22,10 +22,12 @@ const light = dyes(biomes.map((d) => d[0])), dark = dyes(biomes.map((d) => d[1])
 const plum = thread.plum.map(one), puff = thread.smoke.map(one), sheets = skyDyes.map(one);
 const gold = one(thread.gold), linen = one(thread.linen), hazeDye = one(thread.haze), shade = one(thread.shade), foam = one(thread.foam), star = one(thread.star), ember = one(thread.ember);
 
+/** Without a globe to stand on, as in the gallery, the Wheel is a little over the horizon on the light's side. */
+const stood = (() => { const to = new Vector3(sun.dir[0], 0.4 * Math.hypot(sun.dir[0], sun.dir[2]), sun.dir[2]).normalize(), right = new Vector3(-to.z, 0, to.x).normalize(); return { to, right, up: right.clone().cross(to) }; })();
 export const uniforms = {
   /** Towards the Wheel, and to the right and up from there. The stars and the Wheel's spokes go by these. */
-  uWheelDir: uniform(new Vector3(-0.62, 0.34, 0.7).normalize()).setGroup(renderGroup),
-  uSkyRight: uniform(new Vector3(1, 0, 0)).setGroup(renderGroup), uSkyUp: uniform(new Vector3(0, 1, 0)).setGroup(renderGroup),
+  uWheelDir: uniform(stood.to).setGroup(renderGroup),
+  uSkyRight: uniform(stood.right).setGroup(renderGroup), uSkyUp: uniform(stood.up).setGroup(renderGroup),
   uWvHazeMiles: uniform(160).setGroup(renderGroup),
   /** 0 near the ground, 1 above the whole world. */
   uWvHeight: uniform(0).setGroup(renderGroup),

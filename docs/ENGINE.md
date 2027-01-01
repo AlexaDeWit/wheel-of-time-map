@@ -73,7 +73,7 @@ The world is drawn on a sphere, since Alexandra tried it on 1 January 2027 and c
 
 - Work in flat book miles and scene units as always. The globe comes in at the very last step, and near the camera the two agree.
 - In a shader, go from a scene position to the screen with `toClip()`, `toView()` or `toClipAlong()`, or put a vector from the eye through `eyed()`. The camera's matrices alone are wrong on the globe. Give `sight()` the vertex's own position, not a varying.
-- On the CPU, put a scene position through `bent()` before measuring its distance from the camera, its place on screen or whether it is in view. three.js culls by flat positions, so the app lets it do so only within 5 miles.
+- On the CPU, put a scene position through `bent()` before measuring its distance from the camera, its place on screen or whether it is in view. three.js culls by flat positions, so the app lets it do so only where the two hardly differ.
 - `globe` is null on the flat map, and then none of this costs anything. In `src/flight/rig.ts`, move with `go()` and measure with `way()`. Long trips follow `globe.arc()`.
 - Round the poles, where no book says anything, `Surface.bare` tells the style how unfinished the map is. Styles may ignore it.
 - `node tools/globe/look.mjs OUT orbit pole street` takes pictures. `flight`, `steady` and `popping` take `--flat`.
