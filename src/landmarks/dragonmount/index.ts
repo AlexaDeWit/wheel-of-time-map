@@ -57,8 +57,7 @@ const dragonmount: PlacedLandmark = {
     });
     const glow = new Mesh(drum(VENT.radius * 0.55, VENT.radius * 0.45, 30, 14).deleteAttribute('uv'), style.material('glow'));
     glow.position.set(VENT.x, 0, VENT.z);
-    // An upper row tucked against the rock, and lower, smaller billows in front of it.
-    const wreath = bank(style, [...billowRing(24, 5.2, 11_200, 0.95, 2, 0.15), ...billowRing(26, 6.1, 11_200, 0.9, 3, -0.4)], 0.002);
+    const wreath = bank(style, [...billowRing(50, 5.5, 10_400, 1.15, 2, 0.2), ...billowRing(60, 5.9, 10_400, 1, 3, -0.15)], 0.002);
     return new Group().add(mountain, wreath, riding(glow, ventFt), smokeVent(VENT.x, VENT.z, VENT.radius, ventFt));
   },
 };
