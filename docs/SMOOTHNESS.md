@@ -48,7 +48,7 @@ Nothing above can show how a real phone keeps time. Open the live map with `?rec
 - **late**: frames that took over 1.5 times the usual time of that leg. **worst**: the longest, in ms.
 - **script** and **card**: the page's and the graphics card's time a frame, usual and one in twenty, in ms. The card's is missing where the browser won't tell.
 - **loading**: frames in which some ground in view was still coarser than it should be, because its finer piece had not loaded.
-- **Roofs, sharper** repeats the view before it with 1.8 times the pixels, and **Cruising, sharper** does so from high up. If the card's time grows nearly as much, pixels are the cost, and not shapes.
+- **Roofs, sharper** repeats the view before it with 1.8 times the pixels, and **Cruising, sharper** does the same to **Cruising again**. If the card's time grows nearly as much, pixels are the cost, and not shapes.
 - **Late frames** put each long gap down to the work of the frame before it. "Script only" means nothing stood out on the page: if that time is far below the gap, the wait was for the graphics card or the phone. Other work is seen only from 50 ms.
 
 The code is in `src/recorder/` and loads only when asked for.

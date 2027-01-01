@@ -89,7 +89,8 @@ const LEGS: Leg[] = [
   { name: 'Roofs, still', seconds: 2, from: ['tar-valon', [-0.5, -1.2], 0.025, 20, -10] },
   // The low tier draws 1.5 pixels for each point of the screen. This is what two would cost.
   { name: 'Roofs, sharper', seconds: 2, pixels: 4 / 3 },
-  { name: 'Cruising, sharper', seconds: 4, from: ['tar-valon', [-3, -3], 2.5, 45, -20], keys: ['KeyW'], pixels: 4 / 3 },
+  { name: 'Cruising again', seconds: 3, from: ['tar-valon', [-3, -3], 2.5, 45, -20], keys: ['KeyW'] },
+  { name: 'Cruising, sharper', seconds: 3, from: ['tar-valon', [-3, -3], 2.5, 45, -20], keys: ['KeyW'], pixels: 4 / 3 },
 ];
 
 const wait = (ms: number) => new Promise<void>((r) => { setTimeout(r, ms); });
@@ -106,7 +107,7 @@ function hold(keys: string[]) {
 }
 
 async function fly(tell: (s: string) => void, legs: Leg[], stopped: () => boolean) {
-  const { ctx, flight } = map!, full = ctx.renderer.getPixelRatio();
+  const { ctx, flight } = map!;
   began = now();
   for (const [i, l] of legs.entries()) {
     if (l.from) {
@@ -122,7 +123,7 @@ async function fly(tell: (s: string) => void, legs: Leg[], stopped: () => boolea
       await wait(700);
     }
     leg = -1;
-    ctx.renderer.setPixelRatio(full * (l.pixels ?? 1));
+    ctx.renderer.setPixelRatio(ctx.quality.pixelRatio * (l.pixels ?? 1));
     if (l.pixels) await wait(400);
     tell(l.name);
     hold(l.keys ?? []);
@@ -132,7 +133,7 @@ async function fly(tell: (s: string) => void, legs: Leg[], stopped: () => boolea
   }
   leg = -1;
   hold([]);
-  ctx.renderer.setPixelRatio(full);
+  ctx.renderer.setPixelRatio(ctx.quality.pixelRatio);
 }
 
 // ---------- The page

@@ -39,21 +39,21 @@ function cardPicks({ things: all, rows }: Picked, camera: PerspectiveCamera): Sh
   return out;
 }
 
-async function start(places: Place[], tier: 'low' | 'high' = 'low', lines: Line[] = []) {
-  const scene = new Scene(), camera = new PerspectiveCamera(55, 0.45, 0.001, 5000), material = () => new MeshBasicMaterial(), flight = { altitudeMiles: 0, pos: [0, 0] as XY };
+async function start(places: Place[], tier: 'low' | 'high' = 'low', lines: Line[] = [], tall = 800, aspect = 0.45) {
+  const scene = new Scene(), camera = new PerspectiveCamera(55, aspect, 0.001, 5000), material = () => new MeshBasicMaterial(), flight = { altitudeMiles: 0, pos: [0, 0] as XY };
   const refine: ((x0: number, y0: number, x1: number, y1: number) => void)[] = [], space = {
     exaggeration: 1, toScene: (p: XY, ft: number, out = new Vector3()) => out.set(p[0], ft / MILE, -p[1]),
   };
   const ctx = {
     scene, camera, space, flight, quality: { tier }, renderer: {
-      domElement: { clientHeight: 800 }, compileAsync: async () => {}, compute: () => {},
+      domElement: { clientHeight: tall }, compileAsync: async () => {}, compute: () => {},
       getArrayBufferAsync: async () => { const each = new Uint32Array(200); for (const p of shown()) each[p.kind]++; return each.buffer; },
     }, style: { material, biomeColor: new Array(40).fill('#808080') },
     terrain: { elevFt: () => 100, cover: () => null, onRefine: (cb: typeof refine[number]) => { refine.push(cb); return () => {}; } },
     world: { places, lines, meta: { xMin: -11000, xMax: 11000, yMin: -5000, yMax: 5000 } },
   } as unknown as Ctx;
   let picked: Picked | undefined;
-  vi.spyOn(Picked.prototype, 'flush').mockImplementation(function (this: Picked) { picked = this; for (const m of this.meshes) m.visible = true; });
+  vi.spyOn(Picked.prototype, 'flush').mockImplementation(function (this: Picked) { picked = this; (this as unknown as { resting: boolean }).resting = false; for (const m of this.meshes) m.visible = true; });
   const shown = () => (picked ? cardPicks(picked, camera) : []), corners = (k: number) => picked!.meshes[k].geometry.attributes.position.count;
   await settlements.init(ctx);
   const look = (pos: XY, feet: number, heading = 0, pitch = -0.1) => {
@@ -196,6 +196,14 @@ describe('the settlements layer', { timeout: 60_000 }, () => {
     const rest = both.filter(([, p]) => p.row[7] === 0 || p.row[7] === 1);
     expect(rest.length).toBeGreaterThan(both.length * 0.9);
     expect(rest.filter(([m]) => before.has(m)).length / rest.length).toBeGreaterThan(0.98);
+  });
+  // As tall as the city is wide, and seen from straight above: all of it comes within reach of near houses at once.
+  it.each([[800, 1.6, 5000], [1180, 0.69, 6000], [844, 0.46, 5000]])('does not bring near houses and take them away again over a whole city, on a screen %i tall', async (tall, aspect, feet) => {
+    const a = await start([CAEMLYN], 'low', [], tall, aspect), at: number[] = [];
+    a.look([0, 0], feet, 0, -1.57);
+    for (let i = 0; i < 80; i++) await a.run(12); // the shaders are warm by then
+    for (let i = 0; i < 30; i++) { await a.run(12); at.push(uSeen.value); expect(warmth.waiting).toBe(0); }
+    expect(Math.min(...at) / Math.max(...at)).toBeGreaterThan(0.99);
   });
   it('lets details grow without a jump', async () => {
     const a = await start([CAEMLYN]), details = () => new Map(a.shown().filter((p) => p.big).map((p) => [p.id, p.size]));

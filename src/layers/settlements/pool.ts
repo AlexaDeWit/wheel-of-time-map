@@ -134,7 +134,7 @@ export interface Show { houses: number; quarters?: number; wards?: number; walls
 /** Blocks on the card at once: all of a great city, and everything near the camera in full. */
 const BLOCKS = { low: 8_500, mid: 10_000, high: 12_000 } as const;
 /** The most of one kind in view at once. */
-const ROOM = { low: 14_000, mid: 20_000, high: 32_000 } as const;
+const ROOM = { low: 22_000, mid: 26_000, high: 40_000 } as const;
 /** Kinds there can be: a shape and its material each. */
 const KINDS = 104;
 
