@@ -11,7 +11,8 @@ permissions: {} # each job asks for its own
 concurrency:
   group: publish
   cancel-in-progress: false
-# The build and the live check run our code and its packages, and can't write anything. The two jobs that can write run
+# Sends out the newest version of main that check.yml has passed: nothing is built, baked or flown again on the way.
+# The build, the download and the live check run our code and its packages, and can't write anything. The two jobs that can write run
 # none of it.
 jobs:
   build:
@@ -35,16 +36,9 @@ jobs:
       - id: pick
         env: { ASKED: '${{ inputs.ref }}', GH_TOKEN: '${{ github.token }}' }
         run: |
-          last=$(git tag --list 'release-*' --sort=-v:refname | head -1)
-          if [ -n "$ASKED" ]; then sha=$(git rev-parse --verify "$ASKED^{commit}")
-          else sha=$(git rev-parse origin/main); fi
-          git merge-base --is-ancestor "$sha" origin/main || { echo "$sha is not on main."; exit 1; }
-          echo "sha=$sha" >> "$GITHUB_OUTPUT"
-          echo "last=${last#release-}" >> "$GITHUB_OUTPUT"
-          echo "released=$(git tag --points-at "$sha" --list 'release-*' | head -1)" >> "$GITHUB_OUTPUT"
-          if [ -z "$ASKED" ] && [ -n "$last" ] && [ "$(git rev-parse "$last^{commit}")" = "$sha" ] && gh release view "$last" -R "$REPO" > /dev/null; then echo "$last is live already."
-          elif ! git cat-file -e "$sha:public/world/world.json" 2>/dev/null && ! git show "$sha:package.json" | grep -q '"bake":'; then echo 'There is no world to publish yet.'
-          else git checkout -q "$sha"; echo go=true >> "$GITHUB_OUTPUT"; fi
+          node tools/release/pick.mjs
+          sha=$(sed -n 's/^sha=//p' "$GITHUB_OUTPUT")
+          [ -z "$sha" ] || git checkout -q "$sha"
       - if: steps.pick.outputs.go
         id: pages
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6
@@ -63,43 +57,28 @@ jobs:
           esac
           last=${LAST:-0}
           echo "release=$(( (last > at ? last : at) + 1 ))" >> "$GITHUB_OUTPUT"
-      - if: steps.pick.outputs.go
+      # These files were flown by check.yml. Only the release number and the notes' numbers are still to come.
+      - if: steps.pick.outputs.run
+        env: { GH_TOKEN: '${{ github.token }}', RUN: '${{ steps.pick.outputs.run }}', RELEASE: '${{ steps.number.outputs.release }}', LIVE: '${{ steps.number.outputs.live }}' }
+        run: |
+          gh run download "$RUN" -R "$REPO" -n staged -D out/release
+          node tools/release/number.mjs --release "$RELEASE" ${LIVE:+--live "$LIVE"}
+      # A rollback to a release whose files are no longer kept builds it again.
+      - if: steps.pick.outputs.go && !steps.pick.outputs.run
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with: { node-version: 22, cache: npm }
-      - if: steps.pick.outputs.go
+      - if: steps.pick.outputs.go && !steps.pick.outputs.run
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with: { python-version: '3.13', cache: pip, cache-dependency-path: tools/requirements.txt }
-      - if: steps.pick.outputs.go
+      - if: steps.pick.outputs.go && !steps.pick.outputs.run
+        env: { RELEASE: '${{ steps.number.outputs.release }}', LIVE: '${{ steps.number.outputs.live }}' }
         run: |
-          npm ci & npm=$!
           pip install -r tools/requirements.txt
-          wait $npm
+          npm ci
           npx playwright install --with-deps chromium # both kinds: releases from before WebGPU fly in the small one
           sudo apt-get install -y mesa-vulkan-drivers # without it Chromium's own software WebGPU crashes here
-      # check.yml has run all of this on the pull request. Only a commit that was released before skips them.
-      # The flight over the test world is the strict one: the release's own flight below forgives a slow runner.
-      - if: steps.pick.outputs.go && !steps.pick.outputs.released
-        run: |
-          npm run typecheck
-          npm test
-          python3 tools/check/run.py --skip world # the whole world is baked and checked next
-          npm run build
-          npm run flight
-      # Baking takes about ten minutes here, so an unchanged world is kept.
-      - if: steps.pick.outputs.go
-        id: baked
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
-        with:
-          path: public/world
-          key: world-${{ hashFiles('world/**/*.json', '!world/areas/STATUS.json', 'tools/bake/*.py', '!tools/bake/test_*.py', 'tools/check/world.py', 'tools/solve/banks.json', 'tools/requirements.txt', 'tools/roads/*', '!tools/roads/*.test.ts', 'src/contracts.ts', 'src/core/tiles.ts', 'src/core/pad*.ts', 'src/landmarks/*/pad.ts', 'src/landmarks/*/plan.ts', 'src/landmarks/numbers.ts', 'src/layers/terrain/prepare.ts', 'src/layers/terrain/channels.ts', 'src/layers/terrain/relief.ts', 'src/layers/water/course.ts') }}
-      - if: steps.pick.outputs.go && !steps.baked.outputs.cache-hit
-        run: npm run bake
-      - if: steps.pick.outputs.go && !steps.baked.outputs.cache-hit
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
-        with: { path: public/world, key: '${{ steps.baked.outputs.cache-primary-key }}' }
-      - if: steps.pick.outputs.go
-        env: { RELEASE: '${{ steps.number.outputs.release }}', LIVE: '${{ steps.number.outputs.live }}' }
-        run: npm run release -- --release "$RELEASE" ${LIVE:+--live "$LIVE"}
+          npm run bake
+          npm run release -- --release "$RELEASE" ${LIVE:+--live "$LIVE"}
       # The preview never holds the map up. It was built by the branch's own checks, and none of its code runs here.
       - if: steps.pick.outputs.go && env.NEXT
         continue-on-error: true
@@ -111,22 +90,36 @@ jobs:
           [ -n "$run" ] || { echo "$NEXT has not passed a check started by hand."; exit 0; }
           gh run download "$run" -R "$REPO" -n site -D out/next
           node tools/release/next.mjs out/next
-      # The copy people can keep. A rollback makes none: it puts an earlier release back.
-      # If this fails, the map still goes out, and the release job goes red for want of a zip.
-      - if: steps.pick.outputs.go && !inputs.ref
-        id: copy
-        continue-on-error: true
-        run: node tools/release/download.mjs
-      - if: steps.copy.outcome == 'success'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with: { name: download, path: "out/release/wheel-of-time-map.zip\nout/release/notes.md", if-no-files-found: error, compression-level: 0, retention-days: 3 }
       # Last, so that a build run again after a failure never holds two of these: the deploy would refuse them.
       - if: steps.pick.outputs.go
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5
         with: { path: out/release/site }
-      - if: steps.pick.outputs.go && failure()
+      - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with: { name: flight, path: out/flight, if-no-files-found: ignore, retention-days: 3 }
+  # The copy people can keep. A rollback makes none: it puts an earlier release back.
+  # If this fails, the map still goes out, and the release job doesn't run for want of a zip.
+  download:
+    needs: build
+    if: needs.build.outputs.go && !inputs.ref
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      actions: read # the site that is sent out
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with: { ref: '${{ needs.build.outputs.sha }}', persist-credentials: false }
+      - uses: ./.github/actions/setup
+        with: { browser: true }
+      - env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          gh run download "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" -n github-pages -D out/sent
+          mkdir -p out/release/site
+          tar -xf out/sent/artifact.tar -C out/release/site
+      - run: node tools/release/download.mjs
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with: { name: download, path: "out/release/wheel-of-time-map.zip\nout/release/notes.md", if-no-files-found: error, compression-level: 0, retention-days: 3 }
   deploy:
     needs: build
     if: needs.build.outputs.go
@@ -167,14 +160,14 @@ jobs:
       - env: { URL: '${{ needs.deploy.outputs.url }}' }
         run: |
           node tools/release/live.mjs "$URL"
-          node tools/flight/run.mjs --url "$URL" # the same files flew before they went out
+          node tools/flight/run.mjs --url "$URL"
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with: { name: flight-live, path: out/flight, if-no-files-found: ignore, retention-days: 3 }
   # Released only once it is live and has passed. A rollback gets no tag, so the release it replaced
   # still counts as published and doesn't come back the next night.
   release:
-    needs: [build, live]
+    needs: [build, download, live]
     if: ${{ !inputs.ref }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
