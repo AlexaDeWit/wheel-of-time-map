@@ -35,6 +35,13 @@ def read(path, default):
     return json.loads(path.read_text()) if path.exists() else default
 
 
+def coast_tag(geometry, places, lines):
+    """What coasts.json was drawn from, so that a stale one is noticed."""
+    told = [[f for f in geometry if f["kind"] in ("land", "river", "range", "cliff")],
+            [[p["type"], p["pos"]] for p in places], [ln["points"] for ln in lines if ln["type"] == "road"]]
+    return hashlib.sha256(json.dumps(told, sort_keys=True).encode()).hexdigest()[:16]
+
+
 def load_world(root):
     root = Path(root)
     skeleton = root / "skeleton"
@@ -44,6 +51,13 @@ def load_world(root):
     for key in ("places", "lines", "regions"):
         w[key] = read(skeleton / f"{key}.json", [])
     w["features"] += read(skeleton / "geometry.json", {})["features"]
+    coasts = read(skeleton / "coasts.json", None)
+    if coasts:
+        if coasts["from"] != coast_tag(w["features"], w["places"], w["lines"]):
+            raise SystemExit("world/skeleton has changed since its coasts were drawn. Run tools/solve/coasts.py.")
+        for f in w["features"]:
+            if f["kind"] == "land" and f["id"] in coasts["rings"]:
+                f["shores"] = coasts["rings"][f["id"]]
     w["cities"] = read(root / "cities.json", {})
     # Names and sources of rivers, which geometry.json leaves to the research records.
     w["records"] = {f["id"]: f for f in read(skeleton / "merged.json", {"features": []})["features"]}
@@ -215,8 +229,10 @@ def world_json(w, base, world, meta, tiles):
         lines.append({"id": i, "name": f["name"], "type": "river", "importance": f["importance"],
                       "confidence": f.get("confidence", "low"), **sourced(f),
                       "points": [[*rounded(p[:2]), round(float(p[2]), 1), round(float(p[3]), 3)] for p in pts]})
-    for f, ring in zip([f for f in w["features"] if f["kind"] == "land"], base.all_coasts):
-        lines.append({"id": f"coast-{f['id']}", "name": f.get("name", f["id"]), "type": "coast", "importance": 1,
+    nth = {}
+    for f, ring in base.all_coasts:
+        n = nth[f["id"]] = nth.get(f["id"], 0) + 1
+        lines.append({"id": f"coast-{f['id']}" + (f"-{n}" if n > 1 else ""), "name": f.get("name", f["id"]), "type": "coast", "importance": 1,
                       "confidence": f.get("confidence", "low"), "points": [[*rounded(p, 1), 0, 0] for p in curves.simplify(ring, 1.0)]})
     for ln in w["lines"]:
         if ln["type"] in ("river", "coast"):

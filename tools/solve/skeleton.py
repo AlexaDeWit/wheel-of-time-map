@@ -157,7 +157,7 @@ class Skeleton:
         main = self.path(D.MAINLAND)
         self.add_land("westlands", main)
         for i in D.LAND_FROM:
-            self.add_land(i, [r1(p) for p in self.s[i]["points"]])
+            self.add_land(i, [r1(p) for p in D.REDRAWN[i]])
         for i, (c, rx, ry, tilt) in D.ISLANDS.items():
             x, y = self.at(c)
             g, t = rnd(i), math.radians(tilt)

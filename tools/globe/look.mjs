@@ -11,6 +11,7 @@ const { values: o, positionals: [out, ...names] } = parseArgs({ allowPositionals
 const VIEWS = {
   orbit: [[-300, -900], 11500, 0, -89], aryth: [[-5500, -1200], 11500, 0, -89], seanchan: [[-14000, -2200], 11500, 0, -89], pole: [[0, 2150], 1500, 0, -45], south: [[0, -8300], 3000, 180, -60],
   westlands: [[-500, -1900], 1400, 0, -42], high: [[0, -200], 60, 0, -14], dragonmount: [[8, -60], 30, 350, -25], street: [[-0.35, -0.2], 0.002, 60, 2], emond: [[-1210, -640], 0.3, 20, -12], coast: [[-2000, -650], 8, 300, -12],
+  shadow: [[-1690, -1720], 160, 0, -48], isles: [[-2400, 80], 160, 0, -48], kabal: [[-650, -1900], 260, 0, -45], fjords: [[-15300, -100], 400, 0, -50], lagoon: [[-1800, -780], 25, 20, -25],
 };
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.woff2': 'font/woff2' };
 const server = createServer((q, r) => {
