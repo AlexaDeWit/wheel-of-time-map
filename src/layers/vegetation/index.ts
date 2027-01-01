@@ -13,7 +13,7 @@ import { Picked, type Thing } from '../../core/picked';
 import { sceneUniforms, turned, warm, type F, type V3 } from '../../core/shader';
 import { isFilled, type Pad } from '../../core/pad';
 import { padsOf } from '../../core/pads';
-import { footprints, inSpots, onFootprint, sector } from '../settlements/footprint';
+import { changedSpots, footprints, inSpots, onFootprint, sector } from '../settlements/footprint';
 import { coverAt } from '../settlements/site';
 import { cornerOf, dyeTrees, geometry, grownTree, LUSH, shapeAt, shapesOf, wind } from '../../trees/grow';
 import { cutClump, sizeOf, SPECIES } from '../../trees/species';
@@ -275,10 +275,9 @@ const vegetation: Layer = {
     };
     stops = [onFootprint((_, was, now) => {
       if (now.spots) { // what is the same as before has its clearing already
-        const old = was?.spots ?? [], name = (s: (typeof old)[number]) => `${s.x}/${s.y}/${s.r}`, apart = (a: typeof old, b: typeof old) => { const has = new Set(b.map(name)); return a.filter((s) => !has.has(name(s))); };
-        const fresh = [...apart(now.spots, old), ...apart(old, now.spots)];
-        if (fresh.length > 400) { // a stedding: one word for all of it
-          const ends = (v: (s: (typeof old)[number]) => number) => fresh.reduce((m, s) => Math.max(m, v(s)), -Infinity);
+        const fresh = changedSpots(now.spots, was?.spots ?? []);
+        if (fresh.length > 400) { // a stedding, or a great many fields: one word for all of it
+          const ends = (v: (s: (typeof fresh)[number]) => number) => fresh.reduce((m, s) => Math.max(m, v(s)), -Infinity);
           tell(now.pos[0] - ends((s) => s.r - s.x), now.pos[1] - ends((s) => s.r - s.y), now.pos[0] + ends((s) => s.x + s.r), now.pos[1] + ends((s) => s.y + s.r), Infinity);
         } else for (const s of fresh) tell(now.pos[0] + s.x - s.r, now.pos[1] + s.y - s.r, now.pos[0] + s.x + s.r, now.pos[1] + s.y + s.r, Infinity);
         return;
