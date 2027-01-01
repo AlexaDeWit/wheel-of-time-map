@@ -5,6 +5,7 @@ import { inRing, lapDelta, type Feature } from './feature';
 import { editsToPrefix, find, indexOf, plain } from './find';
 import { hasStreets } from './goto';
 import { compareWith, names, newsOf } from './news';
+import { peoples, peoplesOf, sorted, titleOf, TOPICS } from './peoples';
 
 const place = (name: string, more: Partial<Place> = {}): Place => ({
   id: plain(name).replace(/ /g, '-'), name, aliases: [], type: 'town', region: null, pos: [0, 0], posErr: 5, elevFt: 0, area: 'a', importance: 3,
@@ -64,6 +65,34 @@ describe('cards', () => {
   });
 });
 
+describe('ways of life', () => {
+  const ids = (x: Feature) => peoplesOf(x).map((p) => p.id);
+  it('finds the people of a place by culture, then by region', () => {
+    expect(ids(f(place('Chachin', { type: 'city', culture: 'kandori', region: 'saldaea' })))).toEqual(['kandori']);
+    expect(ids(f(place('A', { region: 'tear' })))).toEqual(['tairen']);
+    expect(ids(f(place('Far Madding', { type: 'city' })))).toEqual(['far-madding']);
+    expect(ids(f(place('Tremalking', { type: 'island', culture: 'seafolk' })))).toEqual(['amayar', 'seafolk']);
+    expect(ids({ kind: 'region', data: { id: 'westlands' } as Region })).toEqual(['westlands']);
+  });
+  it('says nothing where nobody lives, or where others live', () => {
+    for (const p of [{ type: 'pass', status: 'unknown' }, { type: 'ruin', status: 'ruined' }, { type: 'stedding', status: 'abandoned' }])
+      expect(ids(f(place('A', { ...p, culture: 'andoran' })))).toEqual([]);
+    expect(ids(f(place('Black Tower', { type: 'fortress', culture: 'andoran' })))).toEqual([]);
+    expect(ids(f(place('A', { culture: 'shadow', region: 'tear' })))).toEqual([]);
+  });
+  it('shows every detail once, under its own basis', () => {
+    for (const p of peoples) {
+      const shown = (['book', 'inferred', 'history', 'guess'] as const).flatMap((b) => sorted(p, b).flatMap((g) => g.details));
+      expect(shown.length, p.id).toBe(p.details.length);
+      expect(new Set(shown)).toEqual(new Set(p.details));
+    }
+    expect(Object.keys(TOPICS)).toHaveLength(11);
+  });
+  it('has a heading that reads well', () => {
+    expect(peoples.map(titleOf)).toEqual(expect.arrayContaining(['How the Aiel live', 'How Kandori live', 'How the Sea Folk live', 'Ways shared across the Westlands']));
+  });
+});
+
 describe('what is new', () => {
   const spot = { area: 'a', radiusMiles: 3, level: 4 as const, maxZoom: 9 };
   const area = { ring: [], level: 0 as const, maxZoom: 4 };
@@ -75,6 +104,10 @@ describe('what is new', () => {
     const n = newsOf(world);
     expect(n.map((x) => [x.release, names(x.targets)])).toEqual([[3, 'Tear'], [1, 'A and B']]);
     expect(n[1].targets[0].pos).toEqual([10950, 50]); // the short way over the seam
+  });
+  it('takes the notes of a release, about places, areas or the whole map', () => {
+    const meta = { ...world.meta, news: [{ release: 4, note: 'Sea.', at: [] }, { release: 4, note: 'Hills.', at: ['tear', 'b'] }] };
+    expect(newsOf({ ...world, meta }).slice(0, 2).map((x) => [x.note, x.targets.map((t) => t.placeId ?? t.name)])).toEqual([['Sea.', []], ['Hills.', ['tear', 'B']]]);
   });
   it('treats a first visit and a rolled-back map as up to date', () => {
     expect([compareWith(null, 4), compareWith(6, 4), compareWith(2, 4)]).toEqual([4, 4, 2]);

@@ -172,3 +172,13 @@ it('a ruin in a dry land gets sand and scrub, and no forest', () => {
   for (const s of ['common:drift', 'common:scrub', 'common:worn-wall']) expect(grown).toContain(s);
   for (const s of ['common:creeper', 'common:roots', 'crown', 'trunk']) expect(grown).not.toContain(s);
 });
+
+it('a ruin in the Blight gets sickly growth, and nothing green', () => {
+  const kit = { ...allKits.find((k) => k.id === 'shienar')!, land: 'blight' as const }, grown = new Set<string>();
+  for (const b of kit.buildings.slice(0, 2)) {
+    const before = new Set(raiseBuilding(kit, b).map((p) => p.mat));
+    for (const p of ruin(kit, raiseBuilding(kit, b), 'buried')) if (!before.has(p.mat)) grown.add(p.mat);
+  }
+  expect(grown).toContain('blighted');
+  for (const m of ['leaf', 'trunk']) expect(grown).not.toContain(m);
+});

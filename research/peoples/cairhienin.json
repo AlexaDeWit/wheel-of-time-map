@@ -6,7 +6,7 @@
   "places": [],
   "details": [
     {"about": "town", "what": "Even the hills are made to obey. At Tremonsien, as at the capital, they are cut and terraced into straight lines.", "basis": "book", "src": [{"book": "TGH", "ch": 25}]},
-    {"about": "town", "what": "Outside the capital’s grid lay the Foregate, a warren of poorly built wooden buildings, seven storeys high and more, that swayed, loud with music halls and puppets.", "basis": "book", "src": [{"book": "TGH", "ch": 25}, {"book": "TFoH", "ch": 46}]},
+    {"about": "town", "what": "Outside the capital’s grid lies the Foregate, a warren of poorly built wooden buildings, loud with music halls and puppets. Several stand seven storeys or more, and sway.", "basis": "book", "src": [{"book": "TGH", "ch": 25}, {"book": "TFoH", "ch": 46}]},
     {"about": "homes", "what": "Under slate roofs, houses are square, sober and severe.", "basis": "book", "src": [{"book": "TGH", "ch": 30}, {"book": "ACoS", "ch": 4}]},
     {"about": "power", "what": "Nobles play Daes Dae’mar, the Great Game, in which every gesture is read for a hidden meaning.", "basis": "book", "src": [{"book": "TGH", "ch": 25}]},
     {"about": "dress", "what": "Stripes of colour across a dark coat or gown show rank: the more stripes, the higher the house.", "basis": "book", "src": [{"book": "TGH", "ch": 25}, {"book": "TFoH", "ch": 46}, {"book": "LoC", "ch": 4}]},

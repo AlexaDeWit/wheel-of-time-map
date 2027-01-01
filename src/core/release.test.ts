@@ -1,6 +1,7 @@
+import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 // @ts-expect-error plain JavaScript tool
-import { findPrivate, numberNotes, packTiles } from '../../tools/release/stage.mjs';
+import { findPrivate, numberNotes, packTiles, readNews } from '../../tools/release/stage.mjs';
 import { fetchTile, parseTileKey, tileSource } from './tiles';
 
 describe('packs', () => {
@@ -28,6 +29,23 @@ describe('notes', () => {
     const next = meta({ release: 0, note: 'new' }, { release: 0, note: 'old' });
     numberNotes(next, { meta: meta({ release: 3, note: 'old' }) }, 7);
     expect(next.areas[0].improved.map((n) => n.release)).toEqual([7, 3]);
+  });
+});
+
+describe('the notes in news/', () => {
+  const json = (path: string) => JSON.parse(readFileSync(path, 'utf8'));
+  const news = () => readNews(Object.fromEntries(readdirSync('news').map((f) => [f, readFileSync(`news/${f}`, 'utf8')]))) as { release?: number; note: string; at: string[] }[];
+  it('are numbered: an earlier release if one is named, else this one, and then for good', () => {
+    const meta = (...news: object[]) => ({ areas: [], spots: [], news }), next = meta({ note: 'a' }, { note: 'b', release: 3 }, { note: 'c' }, { note: 'd', release: 99 });
+    numberNotes(next, { meta: meta({ note: 'c', release: 5 }) }, 7);
+    expect(next.news).toMatchObject([{ release: 7 }, { release: 3 }, { release: 5 }, { release: 7 }]);
+  });
+  it('are short, fit to publish, and name real places', () => {
+    const known = new Set([...json('world/skeleton/places.json'), ...json('world/skeleton/meta.json').areas].map((x: { id: string }) => x.id)), all = news();
+    expect(all.length).toBeGreaterThan(0);
+    for (const n of all) { expect(n.note.length, n.note).toBeLessThan(260); for (const id of n.at) expect(known, n.note).toContain(id); }
+    expect(new Set(all.map((n) => n.note)).size).toBe(all.length);
+    expect(findPrivate({ 'world/world.json': Buffer.from(JSON.stringify(all)) })).toEqual([]);
   });
 });
 

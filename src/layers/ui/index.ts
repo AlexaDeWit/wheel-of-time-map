@@ -106,7 +106,7 @@ input.addEventListener('keydown', (e) => {
 // ---------- What's new
 function newsItem(n: News) {
   const [first] = n.targets, one = n.targets.length === 1;
-  const text = [h('strong', {}, names(n.targets)), h('span', {}, n.note)];
+  const about = names(n.targets), text = [about ? h('strong', {}, about) : null, h('span', {}, n.note)]; // no name: the whole map
   return h('li', {}, one ? h('button', { onclick: () => {
     closeNews();
     const f = first.placeId ? features.find((x) => x.data.id === first.placeId && x.kind === 'place') : undefined;
@@ -151,11 +151,11 @@ function announce() {
   firstVisit = kept === null;
   since = compareWith(kept, release);
   if (kept === null || kept > release) markSeen(release);
-  const n = new Set(news.filter((x) => x.release > since).flatMap((x) => x.targets.map((t) => t.name))).size;
+  const n = news.filter((x) => x.release > since).length;
   if (!n) return;
   newsButton.classList.add('fresh');
   note.replaceChildren(
-    h('button', { onclick: () => openNews() }, n === 1 ? '1 place has improved since your last visit' : `${n} places have improved since your last visit`),
+    h('button', { onclick: () => openNews() }, n === 1 ? 'One thing is new since your last visit' : `${n} things are new since your last visit`),
     h('button', { class: 'icon', 'aria-label': 'Dismiss', onclick: () => seen() }, '\u2715'));
   note.hidden = false;
 }
