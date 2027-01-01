@@ -20,6 +20,14 @@ const soft = (c: Curve) => (z: number) => {
   return sum / 16;
 };
 
+/** A point on a closed outline made of an eastern and a western curve. Turn 0 is the north end. */
+export function rim(e: (z: number) => number, w: (z: number) => number, z0: number, z1: number, turn: number): [number, number] {
+  const a = turn * 2 * Math.PI, s = Math.sin(a), z = mix(z0, z1, (1 - Math.cos(a)) / 2), mid = (e(z) + w(z)) / 2;
+  return [mix(mid, s >= 0 ? e(z) : w(z), Math.min(1, Math.abs(s) * 6)), z];
+}
+/** Feet from the river up to the quays. */
+export const QUAY_FT = 22;
+
 export const NORTH = -4.6, SOUTH = 3.6;
 /** Shores of the island. */
 export const west = soft([[-4.6, -0.42], [-3, -0.95], [-1.6, -1.2], [0, -1.24], [1.6, -1.05], [2.7, -0.65], [3.6, -0.1]]);

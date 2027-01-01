@@ -122,7 +122,8 @@ export interface World { meta: WorldMeta; places: Place[]; lines: Line[]; region
 
 // ---------- Runtime services ----------
 export interface Terrain {
-  /** Real elevation in feet from the finest loaded tile. Never throws; sea level if nothing is loaded.
+  /** Height in feet of what one stands on: the ground exactly as drawn near the camera, from the finest loaded tile,
+   *  or a landmark's own ground laid over it (core/pad.ts). Never throws; sea level if nothing is loaded.
    *  Missing fine tiles are normal: use the finest ancestor that exists. Any x is fine: it wraps. */
   elevFt(p: XY): number;
   /** What the ground is, from the finest loaded tile, or null if none is loaded. `trees` is 0..1 and `shore` is
@@ -215,7 +216,9 @@ export interface StylePack {
   uniforms: Record<string, { value: unknown }>;
   textures?: () => Promise<Record<string, Texture>>;
   /** Materials for buildings, trees and landmarks, cached by role and tint. With `instanced`, the layer
-   *  passes the result through seated() in core/shader.ts, so keep three's <project_vertex> chunk. */
+   *  passes the result through seated() in core/shader.ts, so keep three's <project_vertex> chunk. A style may vary
+   *  colour from one instance to the next, by the instanced attribute `aSeed` (above 0, up to 1) or else by the
+   *  matrix's place. A layer whose matrices are measured from the camera must give `aSeed`. */
   material(role: Role, opts?: { tint?: string; instanced?: boolean }): Material;
   biomeColor: Record<Biome, string>;
   roads: { color: string; dash?: [number, number]; minPixels: number };

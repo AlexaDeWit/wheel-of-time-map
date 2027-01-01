@@ -18,16 +18,6 @@ export function sizeFactor(l: PlacedLandmark, propScale: number, altitudeMiles: 
   return miles < 2 ? propScale : Math.max(1, Math.min(propScale, (0.06 * altitudeMiles) / miles));
 }
 
-/** Height of a model that stands level: the highest ground within `r` feet, a little raised. */
-export function levelOver(at: (x: number, z: number) => number, r: number): number {
-  let level = at(0, 0);
-  if (r) for (let i = 0; i < 96; i++) {
-    const a = (i * Math.PI) / 12, d = (r * (1 + Math.floor(i / 24))) / 4;
-    level = Math.max(level, at(d * Math.cos(a), d * Math.sin(a)));
-  }
-  return level + r * 0.0015; // the drawn ground can bulge a little between samples
-}
-
 export interface Stand { pos: XY; turn: number; grow: number }
 
 /** Finds the nearest river within reach and sets the model across it, or facing it. */

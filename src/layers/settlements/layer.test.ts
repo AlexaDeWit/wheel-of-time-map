@@ -35,6 +35,18 @@ async function start(places: Place[], tier: 'low' | 'high' = 'low') {
     look, run, refine, calls: () => meshes().length,
     parts: () => meshes().reduce((n, m) => n + m.count, 0),
     triangles: () => meshes().reduce((n, m) => n + (m.count * m.geometry.getAttribute('position').count) / 3, 0),
+    /** Swell of each town's houses, as the GPU gets it. */
+    swells: () => {
+      const shader = { uniforms: {} as Record<string, { value: { image: { data: Float32Array } } }>, vertexShader: '' }, out = new Map<number, number>();
+      for (const m of meshes()) {
+        (m.material as MeshBasicMaterial).onBeforeCompile(shader as never, null as never);
+        const rows = shader.uniforms.uTowns.value.image.data, town = m.geometry.getAttribute('aTown');
+        for (let i = 0; i < m.count; i++) out.set(town.getX(i), rows[town.getX(i) * 8 + 4]);
+      }
+      return [...out.values()];
+    },
+    /** What a style can tell one part from another by: its shape and its place in its town. */
+    marks: () => new Set(meshes().flatMap((m) => Array.from({ length: m.count }, (_, i) => `${m.geometry.getAttribute('position').count},${m.instanceMatrix.array.slice(i * 16, i * 16 + 15).join()},${m.instanceColor!.getX(i)}`))),
     sent: () => meshes().reduce((n, m) => n + m.instanceMatrix.version, 0),
   };
 }
@@ -58,6 +70,20 @@ describe('the settlements layer', () => {
     for (const cb of a.refine) cb(-2, -2, 2, 2);
     for (let i = 0; i < 20; i++) { a.run(3); expect(a.parts()).toBeGreaterThan(before * 0.95); }
   });
+  it('swells the houses of every distant town, whichever comes first', async () => {
+    const a = await start([CAEMLYN, place('tanchico', [60, 40], 'taraboner'), place('lugard', [-60, 30], 'murandian')]);
+    a.look([0, -60], 150 * MILE, 0, -1.2); a.run(900);
+    expect(a.swells().length).toBe(3);
+    for (const s of a.swells()) expect(s).toBeGreaterThan(3);
+  });
+  it('keeps the same houses, of the same colours, while the camera pans', async () => {
+    const a = await start([CAEMLYN]);
+    a.look([0.3, -0.8], 300, 0, -0.3); a.run(500);
+    const before = a.marks();
+    a.look([0.302, -0.799], 300, 0.06, -0.3); a.run(60);
+    const after = a.marks(), kept = [...after].filter((m) => before.has(m)).length;
+    expect(kept / after.size).toBeGreaterThan(0.85);
+  });
   it('sends nothing new while the view stays as it is, and little from high up', async () => {
     const a = await start([CAEMLYN, TEAR]);
     a.look([0, -300], 300 * MILE, 0, -1.2); a.run(600);
@@ -69,7 +95,6 @@ describe('the settlements layer', () => {
     const a = await start([CAEMLYN, TEAR, place('chachin', [-300, 300], 'kandori'), place('illian-city', [-300, -600], 'illianer')]);
     for (const [x, y] of [[0, -0.9], [300, -600.9], [-300, 299.3], [-300, -600.8]]) for (const feet of [40, 900, 5000]) {
       a.look([x, y], feet, 0, feet > 500 ? -0.5 : -0.1); a.run(500);
-
       expect(a.triangles()).toBeLessThan(110_000);
       expect(a.calls()).toBeLessThan(36);
     }

@@ -2,9 +2,11 @@
 import { DoubleSide, ShaderMaterial, type BufferGeometry, type InstancedMesh, type Mesh, type Object3D } from 'three';
 import { FEET_PER_MILE, type Ctx, type Layer, type StylePack, type XY } from '../../contracts';
 import { Anchors } from '../../core/anchors';
+import { padsOf } from '../../core/pads';
+import type { Pad } from '../../core/pad';
 import { layGround } from '../../core/ground';
 import { groundData, type Ground, type PlacedLandmark } from '../../landmarks/kit';
-import { Footing, levelFor, levelOver, milesTo, modelToWorld, sizeFactor, standAt, worldToModel, type Level, type Stand } from './place';
+import { Footing, levelFor, milesTo, modelToWorld, sizeFactor, standAt, worldToModel, type Level, type Stand } from './place';
 
 const RESEAT_EVERY = 0.5; // seconds, while tiles are streaming in
 const PULL = 0.016;
@@ -14,7 +16,7 @@ const folder = (id: string) => `../../landmarks/${id}/index.ts`;
 interface Model { object: Object3D; riders: Object3D[]; stale: boolean }
 interface Standing {
   landmark: PlacedLandmark; stand: Stand; levelFt: number; models: (Model | undefined)[]; shown: Level | null;
-  stale: boolean; anchor: Anchors;
+  stale: boolean; anchor: Anchors; pad?: Pad;
 }
 let ctx: Ctx;
 let all: Standing[] = [];
@@ -43,7 +45,13 @@ function clear() {
 
 const groundOf = (s: Standing): Ground => ({ levelFt: s.levelFt, at: (x, z) => ctx.terrain.elevFt(modelToWorld(s.stand, x, z)) });
 function findLevel(s: Standing) {
-  s.levelFt = levelOver(groundOf(s).at, s.landmark.levelOverFt ?? 0);
+  const { at } = groundOf(s), r = s.landmark.levelOverFt ?? 0;
+  s.levelFt = s.pad?.floorFt ?? at(0, 0);
+  if (r) for (let i = 0; i < 96; i++) {
+    const a = i * Math.PI / 12, d = (r * (1 + Math.floor(i / 24))) / 4;
+    s.levelFt = Math.max(s.levelFt, at(d * Math.cos(a), d * Math.sin(a)));
+  }
+  s.levelFt += r * 0.0015; // the drawn ground can bulge a little between samples
   s.stale = false;
   for (const m of s.models) if (m) m.stale = true;
 }
@@ -94,12 +102,12 @@ const landmarks: Layer = {
     // A place may name a landmark that nobody has modelled yet. That is normal. Without a name, its id will do.
     const wanted = c.world.places.flatMap((p) => {
       const path = folder(p.landmark ?? p.id);
-      return path in found ? [{ pos: p.pos as XY, path }] : [];
+      return path in found ? [{ pos: p.pos as XY, path, pad: padsOf(c.world).get(p.landmark ?? p.id) }] : [];
     });
     const lap = c.world.meta.xMax - c.world.meta.xMin, rivers = c.world.lines.filter((l) => l.type === 'river');
-    all = await Promise.all(wanted.map(async ({ pos, path }): Promise<Standing> => {
+    all = await Promise.all(wanted.map(async ({ pos, path, pad }): Promise<Standing> => {
       const landmark = (await found[path]()).default;
-      return { landmark, stand: standAt(landmark, pos, rivers, lap), levelFt: 0, models: [], shown: null, stale: true, anchor: new Anchors() };
+      return { landmark, stand: standAt(landmark, pos, rivers, lap), levelFt: 0, models: [], shown: null, stale: true, anchor: new Anchors(), pad };
     }));
     stops = [
       layGround(laidAt),

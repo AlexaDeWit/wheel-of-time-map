@@ -6,7 +6,7 @@
 import { Frustum, Matrix4, Sphere, Vector3 } from 'three';
 import { FEET_PER_MILE, type Ctx, type Landmark, type Layer, type Place, type XY } from '../../contracts';
 import type { PlacedLandmark } from '../../landmarks/kit';
-import { levelOver, sizeFactor } from '../landmarks/place';
+import { sizeFactor } from '../landmarks/place';
 import { sector, SECTORS, setFootprint, setWays } from './footprint';
 import { closeUp, DETAIL, floorOf } from './close';
 import { districtFt, FLOOR, isDrawn, isTown, planSteps, radiusFt, Use, type Home, type Part, type Town } from './plan';
@@ -46,7 +46,7 @@ interface TownState {
   box: Box[]; job: Box[];
   grown: number; px: number; shown: boolean;
   /** For a town that stands on a model of its own ground: its height, and its scale. */
-  level?: (again?: boolean) => number; scale?: () => number;
+  level?: boolean; scale?: () => number;
 }
 
 const ALL = [-Infinity, -Infinity, Infinity, Infinity] as const, NONE = [Infinity, Infinity, -Infinity, -Infinity] as const;
@@ -142,7 +142,7 @@ function* layOut(t: TownState): Generator<void, void> {
 /** Close districts are drawn at the town's own size only, but the table wants a second height beside it. */
 const CLOSE_STOPS = [0] as const, ALL_STOPS = [0, 1, 2, 3] as const;
 const point: [number, number] = [0, 0];
-const ground = (t: TownState) => (t.level?.() ?? ctx.terrain.elevFt(point)) / FEET_PER_MILE;
+const ground = (t: TownState) => ctx.terrain.elevFt(point) / FEET_PER_MILE;
 /** Stores the ground under one part, at some of the scales the town can be drawn at. */
 function seatOne(t: TownState, b: Batch, i: number, stops: readonly number[], box?: Box[], drowned = false) {
   const q = b.part[i], dx = q.x / FEET_PER_MILE, dy = -q.z / FEET_PER_MILE, sx = t.pos[0] - t.place.pos[0], sy = t.pos[1] - t.place.pos[1];
@@ -172,8 +172,7 @@ function seatOne(t: TownState, b: Batch, i: number, stops: readonly number[], bo
 
 function seat(t: TownState, until: number): boolean {
   const drowned = !!t.level || isWet(ctx.terrain, t.pos);
-  if (t.seated === 0 && t.part === 0) t.level?.(true);
-  t.elevFt = t.level ? t.level() : ctx.terrain.elevFt(t.pos);
+  t.elevFt = ctx.terrain.elevFt(t.pos);
   if (t.seated === 0 && t.part === 0) { t.job = t.box; t.box = every(NONE); } // changes from here on wait for the next round
   let done = 0;
   for (; t.seated < t.batches!.length; t.seated++, t.part = 0) {
@@ -240,11 +239,11 @@ function choose(): { batches: Batch[]; show: Show }[] {
   const shared = new Map<TownState, number>();
   const out: { batches: Batch[]; show: Show }[] = [];
   seen.forEach((e, i) => {
-    const w = wants(e, thin, !!close[i]), step = (v: number) => (v >= 1 ? 1 : v <= 0 ? 0 : Math.min(1, 1.22 ** Math.ceil(Math.log(v) / Math.log(1.22)))), houses = step(w.houses), slot = (e.t.px < SMALL && !close[i] && shared.get(e.t)) || rows.length;
+    const w = wants(e, thin, !!close[i]), one = e.t.px < SMALL && !close[i], step = (v: number) => (v >= 1 ? 1 : v <= 0 ? 0 : Math.min(1, 1.22 ** Math.ceil(Math.log(v) / Math.log(1.22)))), houses = step(w.houses), slot = (one ? shared.get(e.t) : undefined) ?? rows.length;
     // Marks swell with the town as a whole, so that a palace is never two sizes at once.
     const all = Math.min(1, Math.max(14, e.t.px * e.t.px * 0.16 * thin) / Math.max(1, e.t.houses));
-    if (e.t.px < SMALL && !close[i]) shared.set(e.t, slot);
-    if (slot === rows.length) rows.push({ t: e.t, houses: Math.min(9, 1 / Math.sqrt(houses || 1)), marks: Math.min(2.6, all ** -0.25) });
+    if (one) shared.set(e.t, slot);
+    if (slot === rows.length) rows.push({ t: e.t, houses: Math.min(9, 1 / Math.sqrt((one ? step(all) : houses) || 1)), marks: Math.min(2.6, all ** -0.25) });
     e.t.shown = true;
     out.push({ batches: e.d.batches, show: { slot, houses, walls: w.walls, ground: w.ground, fields: step(w.fields) } });
     if (close[i]) out.push({ batches: close[i]!, show: { slot, houses: 1, walls: e.miles < CLOSE[quality.tier] * FINE ? 1 : DETAIL, ground: 1, fields: 1 } });
@@ -316,9 +315,7 @@ const settlements: Layer = {
     // Tar Valon stands on its landmark's island, which is level and keeps its true width for longer.
     const island = towns.find((t) => t.place.id === 'tar-valon'), model = (await models['../../landmarks/white-tower/index.ts']?.())?.default as PlacedLandmark | undefined;
     if (island && model) {
-      const at = (x: number, z: number) => c.terrain.elevFt([island.place.pos[0] + x / FEET_PER_MILE, island.place.pos[1] - z / FEET_PER_MILE]);
-      let level: number | undefined;
-      island.level = (again) => (level = level === undefined || again ? levelOver(at, model.levelOverFt ?? 0) : level);
+      island.level = true;
       island.scale = () => sizeFactor(model, c.space.propScale, c.flight.altitudeMiles);
     }
     pool = new Pool(c.scene, c.style, ROWS);

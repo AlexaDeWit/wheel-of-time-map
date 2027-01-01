@@ -4,6 +4,8 @@
 // and at the end the last ones sink into the ground. They stand in woods, never alone on open land.
 import { DynamicDrawUsage, Frustum, InstancedBufferAttribute, InstancedMesh, Matrix4, Sphere, Vector2, Vector3, type BufferGeometry, type Material } from 'three';
 import { Biome, FEET_PER_MILE, type Ctx, type Layer, type Role, type StylePack } from '../../contracts';
+import { isFilled, type Pad } from '../../core/pad';
+import { padsOf } from '../../core/pads';
 import { footprints, onFootprint, sector } from '../settlements/footprint';
 import { placed } from '../settlements/seat';
 import { Sheet, treeFar, treeNear } from '../settlements/shapes';
@@ -26,9 +28,9 @@ const SLICE_MS = { low: 3, mid: 4, high: 5 } as const;
 type Kind = 'broad' | 'conifer' | 'scrub' | 'dead';
 const KINDS: Kind[] = ['broad', 'conifer', 'scrub', 'dead'];
 const ROLE: Record<Kind, Role> = { broad: 'leaf', conifer: 'leaf', scrub: 'leaf', dead: 'blighted' };
-const PLAIN: Partial<Record<Kind, [number, number][]>> = { scrub: [[0.5, -0.1], [0.42, 0.6], [0, 1]], dead: [[0.12, -0.1], [0.05, 0.5], [0.34, 0.62], [0, 1]] };
+const PLAIN: Partial<Record<Kind, [number, number][]>> = { scrub: [[0.5, -0.1], [0.42, 0.6], [0, 1]] };
 function treeShape(kind: Kind, close: boolean): BufferGeometry {
-  const rings = PLAIN[kind], needles = kind === 'conifer';
+  const rings = PLAIN[kind], needles = kind === 'conifer' || kind === 'dead';
   return rings ? new Sheet().lathe(rings, 5, 0.14).build() : close ? treeNear(needles) : treeFar(needles);
 }
 
@@ -47,10 +49,10 @@ export function rankOf(i: number, j: number): number {
 
 interface Chunk {
   key: string; level: number; i: number; j: number; x: number; y: number; size: number;
-  trees: Record<Kind, Float32Array> | null; // x, elevation, z from the chunk's south-west corner in miles; size; turn; rank; shade
+  trees: Record<Kind, Float32Array> | null; // x, elevation, z from the chunk's south-west corner in miles; size; turn; rank; shade; seed
   high: number; stale: boolean; seen: number; away: number;
 }
-const FIELDS = 7;
+const FIELDS = 8;
 
 const HEAD = /* glsl */ `
   uniform vec3 uBase; uniform vec2 uGrow; uniform float uCut;
@@ -70,8 +72,8 @@ const PROJECT = /* glsl */ `
 let ctx: Ctx, stops: (() => void)[] = [], near: number, limit = 0, timer = 0, drawnNear = 1, dirty = true, shown = '';
 const uBase = { value: new Vector3() }, uGrow = { value: new Vector2(1, POWER) }, uCut = { value: 100 };
 const chunks = new Map<string, Chunk>(), base = { x: 0, y: 0 };
-let queue: Chunk[] = [], tick = 0;
-interface Drawn { kind: Kind; close: boolean; mesh: InstancedMesh; rank: InstancedBufferAttribute; size: number }
+let queue: Chunk[] = [], tick = 0, pads: Pad[] = [];
+interface Drawn { kind: Kind; close: boolean; mesh: InstancedMesh; rank: InstancedBufferAttribute; seed: InstancedBufferAttribute; size: number }
 const drawn = new Map<string, Drawn>();
 let materials = new Map<Kind, Material>();
 const frustum = new Frustum(), view = new Matrix4(), ball = new Sphere(), at = new Vector3();
@@ -107,18 +109,18 @@ function grow(c: Chunk) {
     const i = c.i * CELLS * step + a * step, j = c.j * CELLS * step + b * step, rank = rankOf(i, j), wide = SPACING * 2 ** Math.min(rank, 6);
     p[0] = i * SPACING + (dice(i, j, 1) - 0.5) * wide * 0.85; p[1] = j * SPACING + (dice(i, j, 2) - 0.5) * wide * 0.85;
     const cover = coverAt(ctx.terrain, p);
-    if (!cover || cover.shore < 0 || cover.trees < WOOD || cover.biome === Biome.City || dice(i, j, 3) > 0.55 + cover.trees) continue;
+    if (!cover || isFilled(pads, wrapNear(p[0]), p[1]) || cover.shore < 0 || cover.trees < WOOD || cover.biome === Biome.City || dice(i, j, 3) > 0.55 + cover.trees) continue;
     // None among houses and fields: towns plant their own.
     if (by.some((t) => { const dx = wrapNear(p[0] - t.pos[0]), dy = p[1] - t.pos[1]; return Math.hypot(dx, dy) / swell < t.toward[sector(Math.atan2(dy, dx))]; })) continue;
     const elev = ctx.terrain.elevFt(p), kind = kindAt(cover.biome, elev, p[1], dice(i, j, 4));
     c.high = Math.max(c.high, elev);
-    out[kind].push(p[0] - c.x, elev / FEET_PER_MILE, c.y - p[1], 0.75 + 0.55 * dice(i, j, 5), dice(i, j, 6) * 6.28, rank, 0.84 + 0.42 * dice(i, j, 7));
+    out[kind].push(p[0] - c.x, elev / FEET_PER_MILE, c.y - p[1], 0.75 + 0.55 * dice(i, j, 5), dice(i, j, 6) * 6.28, rank, 0.84 + 0.42 * dice(i, j, 7), Math.max(1e-4, dice(i, j, 8)));
   }
   c.trees = Object.fromEntries(KINDS.map((k) => [k, new Float32Array(out[k])])) as Record<Kind, Float32Array>;
   c.stale = false;
 }
 
-const TREE_FT: Record<Kind, [wide: number, tall: number]> = { broad: [100, 76], conifer: [70, 100], scrub: [38, 22], dead: [58, 70] };
+const TREE_FT: Record<Kind, [wide: number, tall: number]> = { broad: [100, 76], conifer: [70, 100], scrub: [38, 22], dead: [60, 84] };
 
 /** Copies the trees to the GPU and says how many there are. */
 function draw(list: Chunk[]): number {
@@ -139,7 +141,7 @@ function draw(list: Chunk[]): number {
     if (!d || d.size < need) {
       const size = Math.ceil(need * 1.4) + 64, g = d ? d.mesh.geometry : treeShape(kind, close);
       if (d) { d.mesh.removeFromParent(); d.mesh.dispose(); }
-      const rank = new InstancedBufferAttribute(new Float32Array(size), 1).setUsage(DynamicDrawUsage), fresh = g.clone().setAttribute('aRank', rank);
+      const rank = new InstancedBufferAttribute(new Float32Array(size), 1).setUsage(DynamicDrawUsage), seed = new InstancedBufferAttribute(new Float32Array(size), 1).setUsage(DynamicDrawUsage), fresh = g.clone().setAttribute('aRank', rank).setAttribute('aSeed', seed);
       g.dispose();
       const mesh = new InstancedMesh(fresh, materials.get(kind)!, size);
       mesh.instanceMatrix.setUsage(DynamicDrawUsage);
@@ -147,9 +149,9 @@ function draw(list: Chunk[]): number {
       mesh.frustumCulled = false;
       mesh.matrixAutoUpdate = false;
       ctx.scene.add(mesh);
-      drawn.set(id, (d = { kind, close, mesh, rank, size }));
+      drawn.set(id, (d = { kind, close, mesh, rank, seed, size }));
     }
-    const m = d.mesh.instanceMatrix.array, tint = d.mesh.instanceColor!.array, rank = d.rank.array, [wide, tall] = TREE_FT[kind];
+    const m = d.mesh.instanceMatrix.array, tint = d.mesh.instanceColor!.array, rank = d.rank.array, seed = d.seed.array, [wide, tall] = TREE_FT[kind];
     let n = 0;
     for (const c of list) {
       const t = c.trees?.[kind];
@@ -167,13 +169,14 @@ function draw(list: Chunk[]): number {
         m[o] = cs; m[o + 2] = sn; m[o + 5] = (s * tall) / FEET_PER_MILE; m[o + 8] = -sn; m[o + 10] = cs;
         m[o + 12] = x; m[o + 13] = t[q + 1]; m[o + 14] = z; m[o + 15] = 1;
         rank[n] = t[q + 5];
+        seed[n] = t[q + 7];
         tint[n * 3] = tint[n * 3 + 1] = tint[n * 3 + 2] = t[q + 6];
         n++;
       }
     }
     d.mesh.count = n;
     d.mesh.visible = n > 0;
-    for (const a of [d.mesh.instanceMatrix, d.mesh.instanceColor!, d.rank]) { a.clearUpdateRanges(); a.addUpdateRange(0, n * a.itemSize); a.needsUpdate = true; }
+    for (const a of [d.mesh.instanceMatrix, d.mesh.instanceColor!, d.rank, d.seed]) { a.clearUpdateRanges(); a.addUpdateRange(0, n * a.itemSize); a.needsUpdate = true; }
     total += close ? n * WEIGHT : n;
   }
   return total;
@@ -226,6 +229,7 @@ const vegetation: Layer = {
   name: 'vegetation',
   init(c) {
     ctx = c;
+    pads = [...padsOf(c.world).values()];
     near = limit = drawnNear = NEAR[c.quality.tier];
     makeMaterials(c.style);
     stops = [onFootprint((_, was, now) => {

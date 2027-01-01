@@ -34,7 +34,7 @@ Layers start at the same time, so `ctx.terrain.elevFt()` can return 0 or a coars
 - Ground height on screen is `elevFt / 6000 * space.exaggeration`. Buildings, trees and landmarks are not exaggerated: they scale by `space.propScale` in all directions. For instanced things use `seated()` in `src/core/shader.ts`: it does both on the GPU, so matrices are written once. In your own shader use `uExaggeration` and `uPropScale`.
 - `meta.xMin` to `meta.xMax` is one lap. Coarse tiles reach past the seam and repeat the far side, so clip them there. Give `toScene()` the middle of the part that is left, not of the whole tile, or it may land on the far side. A line that crosses the seam may jump by a lap between points.
 - A Lake sample's height is its water surface.
-- A layer that lays ground of its own over the terrain, as Tar Valon's island does, reports its height with `layGround()` in `src/core/ground.ts`. The camera stands on it. `elevFt()` stays the bare terrain.
+- A layer that lays ground of its own over the terrain, as Tar Valon's island does, reports its height with `layGround()` in `src/core/ground.ts`. The camera stands on it. `elevFt()` stays the bare terrain, except where a landmark has a `pad.ts` (see "The ground").
 - A landmark model fills a circle `sizeFt` across at its place. The settlements layer draws the town outside that circle and leaves the inside clear.
 - `scatter` in `src/core` only serves the stubs. Delete it when nothing uses it.
 
@@ -42,7 +42,9 @@ Layers start at the same time, so `ctx.terrain.elevFt()` can return 0 or a coars
 
 `src/layers/terrain` draws all of it in one call, from tiles held in two texture arrays.
 
-- Tiles sharpen near the camera and fade back into their parents' shape far off, so distant ground is drawn coarser than `elevFt()` reports. Anything draped over it needs a lift that grows with distance.
+- Tiles sharpen near the camera and fade back into their parents' shape far off, so distant ground is drawn coarser than `elevFt()` reports. Anything draped over it needs a lift that grows with distance. Near the camera `elevFt()` reads the very triangles that are drawn, so seat things on it with no lift.
+- A landmark that lays its own ground, such as Tar Valon, puts a `pad.ts` in its folder. The terrain is then level just under it, `elevFt()` gives the landmark's floor, and roads and rivers stop at its outline. Its `patch()` must follow `ground.at()` on the banks. See `src/core/pad.ts`.
+- `src/layers/terrain/ground.test.ts` fails if `elevFt()` and the drawn ground part, or if Tar Valon leaves its ground.
 - Where no finer tile is baked, the layer grows one from its parent: smoothed, plus relief that suits the biome and gullies that run down its slopes. `elevFt()` and `cover()` include it, so they match the ground on screen near the camera and not the recorded elevation of a place or line. Lakes, cities and beaches get no added relief.
 - Baked detail fades out over the last 40 samples beside a missing neighbour, so uneven depth leaves no step. Keep what matters in a spot further in than that.
 
