@@ -1,0 +1,40 @@
+/* Layout only: every color and font comes from the style pack. */
+.map-ui .extra { display: flex; flex: none; }
+.map-ui .extra:empty, .map-ui .strip:not(:has(> :not([hidden]))) { display: none; }
+.map-ui .extra button { pointer-events: auto; background: var(--ui-bg); border: 1px solid var(--ui-border); border-radius: 8px; color: var(--ui-accent); display: grid; place-items: center; }
+.map-ui.has-journey .extra button { border-color: var(--ui-accent); }
+.map-ui.searching .extra, .map-ui.searching .strip, .map-ui.reading .strip, .map-ui.has-card .strip { display: none; }
+.map-ui.has-journey :is(.where, .note) { display: none; }
+.journey-button svg, .journey-strip svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+.journey-sheet label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: var(--ui-muted); }
+.journey-sheet select { height: 44px; padding: 0 10px; font: inherit; font-size: 16px; color: var(--ui-text); background: var(--ui-bg); border: 1px solid var(--ui-border); border-radius: 6px; }
+.journey-sheet .people button { padding: 6px 0; }
+.map-ui .journey-sheet .body .people { gap: 2px; }
+
+.map-ui .strip { min-height: 0; display: flex; }
+.journey-strip { flex: 1; min-width: 0; max-height: 44vh; max-height: 44dvh; overflow-y: auto; overscroll-behavior: contain; pointer-events: auto; background: var(--ui-bg); border: 1px solid var(--ui-border); border-radius: 8px; }
+.map-ui .journey-strip header { padding: 2px 0 0 14px; align-items: center; }
+.map-ui .journey-strip h2 { font-size: 17px; display: flex; flex-wrap: wrap; gap: 0 8px; align-items: baseline; }
+.map-ui .journey-strip h2 .quiet { font-weight: 400; }
+.journey-strip .told { display: flex; flex-direction: column; gap: 4px; padding: 0 14px; }
+.map-ui .journey-strip h3 { font-size: 16px; }
+.journey-strip .keys { display: flex; align-items: center; padding: 4px 4px 0; color: var(--ui-accent); }
+.journey-strip .keys .icon { display: grid; place-items: center; }
+.journey-strip .keys button:disabled { opacity: 0.35; cursor: default; }
+.journey-strip .keys .whole { margin-left: auto; padding: 0 10px; font-size: 15px; }
+.journey-strip details { padding: 0 14px 4px; }
+.journey-strip ol { list-style: none; margin: 0; padding: 0; }
+.journey-strip li button { width: 100%; text-align: left; padding: 0; }
+.map-ui .journey-strip li button[aria-current] { color: var(--ui-accent); font-weight: 700; }
+.journey-strip .leg { padding-top: 8px; }
+@media (min-width: 720px) { .journey-strip { max-height: 70vh; } }
+@media (max-height: 500px) { .journey-strip { max-height: 70vh; max-height: 70dvh; } }
+
+/* A filled stop where the books name the place, a ring where they don't: as for names on the map. */
+.journey-stops { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 1; font: 700 12px var(--ui-font); }
+.journey-stops .stop { position: absolute; left: -11px; top: -11px; width: 22px; height: 22px; box-sizing: border-box; display: grid; place-items: center; opacity: 0; transition: opacity 0.25s; will-change: transform; border-radius: 50%; color: var(--ui-bg); background: var(--ui-accent); border: 2px solid var(--ui-accent); box-shadow: 0 0 0 1.5px var(--label-halo); }
+.journey-stops .stop.on { opacity: 1; }
+.journey-stops .rough { color: var(--ui-accent); background: var(--ui-bg); }
+.journey-stops .now { outline: 2px solid var(--label-text); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .journey-stops .stop { transition: none; } }

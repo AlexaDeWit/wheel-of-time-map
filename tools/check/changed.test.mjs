@@ -8,7 +8,7 @@ it('runs nothing for notes', () => expect(plan(['docs/KITS.md', 'world/areas/STA
 it('tests and builds a kit, and does not fly', () => {
   const kit = plan(['src/kits/andor/index.ts', 'research/structures/andor.json', 'docs/KITS.md']);
   expect(kit).toMatchObject({ python: true, node: true, browser: false });
-  expect(kit.run).toEqual(expect.arrayContaining(['npm run typecheck', 'npx vitest run src/core tools/check src/kits country.test', 'npm run build', 'python3 tools/check/run.py --skip bake world']));
+  expect(kit.run).toEqual(expect.arrayContaining(['npm run typecheck', 'npx vitest run src/core tools/check src/kits country.test src/layers/journeys', 'npm run build', 'python3 tools/check/run.py --skip bake world']));
 });
 it('flies for anything the map draws', () => {
   for (const f of ['src/layers/water/index.ts', 'src/contracts.ts', 'index.html', 'tools/flight/run.mjs', 'src/styles/woven/index.ts', 'src/main.css']) expect(runs(f), f).toContain('flight');

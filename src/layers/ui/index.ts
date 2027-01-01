@@ -7,6 +7,7 @@ import { find, indexOf, type Entry } from './find';
 import { goTo, goToTarget } from './goto';
 import { compareWith, lastSeen, markSeen, names, newsOf, type News } from './news';
 import { onOpenOther, openFeature } from './open';
+import { closeOthers, onOthersOpen, slots } from './slots';
 import './ui.css';
 
 let ctx: Ctx;
@@ -21,7 +22,7 @@ let untilWhere = 0;
 let firstVisit = false;
 let over: Region[] = [];
 
-const root = h('div', { class: 'map-ui' });
+const { root } = slots;
 const input = h('input', {
   type: 'text', inputmode: 'search', enterkeyhint: 'go', placeholder: 'Search for a place', 'aria-label': 'Search for a place', autocomplete: 'off',
   autocorrect: 'off', spellcheck: 'false', role: 'combobox', 'aria-expanded': 'false', 'aria-controls': 'map-results', 'aria-autocomplete': 'list',
@@ -72,7 +73,7 @@ function mark() {
   if (active < 0) input.removeAttribute('aria-activedescendant'); else input.setAttribute('aria-activedescendant', `map-result-${active}`);
 }
 function startSearch() {
-  closeNews();
+  closeOthers(endSearch);
   ctx.flight.enabled = false;
   root.classList.add('searching');
   list.hidden = clear.hidden = false;
@@ -112,7 +113,7 @@ function newsItem(n: News) {
   } }, ...text) : h('div', {}, ...text));
 }
 function openNews() {
-  endSearch();
+  closeOthers(closeNews);
   // On a first visit nothing is "since", so the latest work leads.
   const line = firstVisit ? (news[0]?.release ?? 0) - 1 : since;
   const fresh = news.filter((n) => n.release > line), older = news.filter((n) => n.release <= line);
@@ -177,9 +178,10 @@ const ui: Layer = {
     news = newsOf(c.world);
     over = c.world.regions.filter((r) => r.rings.length && r.type !== 'continent')
       .sort((a, b) => size(a.rings) - size(b.rings)); // the smallest one that holds the camera names the spot best
-    root.replaceChildren(h('div', { class: 'top' }, h('div', { class: 'bar' }, h('div', { class: 'search' }, input, clear), newsButton), list, where, note), card, panel);
+    root.replaceChildren(h('div', { class: 'top' }, h('div', { class: 'bar' }, h('div', { class: 'search' }, input, clear), slots.bar, newsButton), list, slots.strip, where, note), card, panel);
     ctx.ui.append(root);
     const offs = [ctx.bus.on('select', ({ placeId }) => showCard(features.find((f) => f.kind === 'place' && f.data.id === placeId) ?? null))];
+    offs.push(onOthersOpen(endSearch), onOthersOpen(closeNews));
     onOpenOther(showCard);
     addEventListener('keydown', onEscape);
     addEventListener('pointerdown', onPress, true);

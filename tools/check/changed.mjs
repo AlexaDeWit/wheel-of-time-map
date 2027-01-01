@@ -27,7 +27,7 @@ export function plan(files, since = 'origin/main') {
     if (any()) run.push('npx vitest run');
     else {
       // --changed follows imports. These read files too: the rules for all code and for these checks, the research, and the real places.
-      const also = ['src/core', 'tools/check', ...(any(/^research\//) ? ['src/kits', 'country.test'] : []), ...(any(/^world\//) ? ['src/layers/settlements'] : [])];
+      const also = ['src/core', 'tools/check', ...(any(/^research\//) ? ['src/kits', 'country.test', 'src/layers/journeys'] : []), ...(any(/^world\//) ? ['src/layers/settlements', 'src/layers/journeys'] : [])];
       run.push(`npx vitest run ${also.join(' ')}`, `npx vitest run --changed ${since} --passWithNoTests`);
     }
   }
