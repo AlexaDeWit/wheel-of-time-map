@@ -75,6 +75,8 @@ async function start(places: Place[], tier: 'low' | 'high' = 'low', lines: Line[
 afterEach(() => { settlements.dispose!(); vi.restoreAllMocks(); });
 
 const CAEMLYN = place('caemlyn', [0, 0], 'andoran'), TEAR = place('tear-city', [300, -600], 'tairen');
+/** Is this part in a square of open country, and not in the town? With the camera over (0, 0), by where its middle is. */
+const inCountry = ([x, z]: number[]) => [x, z].every((v) => Math.abs(Math.abs(v) % 4 - 2) < 1e-4);
 describe('the settlements layer', { timeout: 60_000 }, () => {
   it('builds the same street whether flown to or jumped to', async () => {
     const a = await start([CAEMLYN, TEAR]);
@@ -150,7 +152,7 @@ describe('the settlements layer', { timeout: 60_000 }, () => {
     const afar = cover();
     expect(afar).toBeGreaterThan(0);
     for (let up = 120; up > 9; up *= 0.97) { a.look([0, 0], up * MILE, 0, -1.57); await a.run(8); expect(cover() / afar, `from ${up} miles`).toBeGreaterThan(0.75); }
-    expect(asked.mock.calls.map(([o]) => o.distant)).toEqual([true, false]);
+    expect(asked.mock.calls.filter(([o]) => !o.site.country).map(([o]) => o.distant)).toEqual([true, false]);
     a.look([0, 0], 1 * MILE, 0, -1.57); await a.run(900);
     expect(a.shown().filter((p) => p.use === Use.House).length).toBeGreaterThan(500);
   });
@@ -161,7 +163,7 @@ describe('the settlements layer', { timeout: 60_000 }, () => {
     const seen: number[] = [];
     a.look([0, 0], 3 * MILE, 0, -1.57);
     for (let i = 0; i < 180; i++) { await a.run(6); seen.push(cover()); }
-    expect(asked.mock.calls.map(([o]) => o.distant)).toEqual([true, false]);
+    expect(asked.mock.calls.filter(([o]) => !o.site.country).map(([o]) => o.distant)).toEqual([true, false]);
     expect(Math.min(...seen) / seen.at(-1)!).toBeGreaterThan(0.75);
     expect(a.shown()[0].row[2]).toBe(0); // the largest blocks are no longer held up
   });
@@ -205,7 +207,7 @@ describe('the settlements layer', { timeout: 60_000 }, () => {
         a.look([0, 0], up * MILE, 0, -Math.PI / 2 + 0.001); await a.run(up === miles[0] ? 700 : 150);
         const edge = [Infinity, -Infinity, Infinity, -Infinity];
         let bank = Infinity;
-        for (const { row, data: d, use, size } of a.shown()) if (use !== Use.Field) {
+        for (const { row, data: d, use, size } of a.shown()) if (use !== Use.Field && !inCountry(row)) {
           const k = (use > 4 || use === Use.House || size > 0.99 ? 1 : size) / 2, w = (Math.abs(d[0]) + Math.abs(d[AT.deep])) * k, h = (Math.abs(d[2]) + Math.abs(d[AT.deep + 2])) * k, e = row[0] + d[AT.x], n = row[1] + d[AT.z];
           if (use === Use.House || use > 4) bank = Math.min(bank, e - w); // docks may stand in the water
           edge[0] = Math.min(edge[0], e - w); edge[1] = Math.max(edge[1], e + w); edge[2] = Math.min(edge[2], n - h); edge[3] = Math.max(edge[3], n + h);
