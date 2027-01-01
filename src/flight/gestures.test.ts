@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { WorldMeta, XY } from '../contracts';
+import type { Place, WorldMeta, XY } from '../contracts';
+import { planTown } from '../layers/settlements/plan';
+import { Walkable } from '../layers/settlements/spot';
 import { Gestures } from './gestures';
 import { MIN_CLEAR, Rig } from './rig';
 
@@ -168,5 +170,50 @@ describe('gestures', () => {
     frames(30);
     expect(rig.heading).toBeCloseTo(heading, 5);
     expect(rig.pitch).toBeCloseTo(pitch, 5);
+  });
+  it('keeps its speed where held ground ends near the horizon, and takes hold again below', () => {
+    setup([0, 0], 1, -25);
+    send('pointerdown', 1, 150, 700);
+    send('pointerdown', 2, 250, 700);
+    const steps: number[] = [];
+    let was = 0;
+    frames(130, (i) => {
+      const y = i <= 60 ? 700 - i * 10 : 100 + (i - 60) * 10;
+      send('pointermove', 1, 150, y); send('pointermove', 2, 250, y);
+      steps.push(Math.abs(rig.pos[1] - was)); was = rig.pos[1];
+    });
+    for (let i = 8; i < 130; i++) if (steps[i - 1] > 0.004 && Math.abs(i - 62) > 6) expect(steps[i] / steps[i - 1]).toBeLessThan(1.5);
+    for (let i = 8; i < 50; i++) expect(steps[i]).toBeGreaterThan(steps[i - 1] * 0.7);
+    expect(Math.abs(rig.pos[1])).toBeLessThan(0.3); // back where it began
+  });
+  it('turns even for a flick that comes and goes between two frames', () => {
+    setup([0, 0], 1, -20);
+    send('pointerdown', 1, 200, 400);
+    send('pointermove', 1, 80, 400);
+    send('pointerup', 1, 80, 400);
+    frames(60);
+    expect(rig.heading).toBeGreaterThan(5);
+    expect(rig.heading).toBeLessThan(40);
+  });
+  it('comes to rest with the fingers when houses are in the way, and does not lurch', () => {
+    const town = new Walkable(planTown({ id: 'emonds-field', type: 'village', importance: 1, pos: [0, 0], culture: 'andor' } as unknown as Place, { roads: [0, 2.5], blocked: () => false }));
+    const solid = (p: XY) => town.solid(p[0] * 6000, -p[1] * 6000);
+    let shaking = 0, lurch = 0;
+    for (let k = 0; k < 40; k++) {
+      const pos: XY = [(((k * 37) % 100) * 10 - 500) / 6000, (((k * 61) % 100) * 10 - 500) / 6000];
+      if (solid(pos)) continue;
+      setup(pos, MIN_CLEAR, -25, solid);
+      rig.heading = k * 47;
+      let was = rig.pos;
+      const step = () => { const d = Math.hypot(rig.pos[0] - was[0], rig.pos[1] - was[1]) * 6000; was = rig.pos; return d; };
+      send('pointerdown', 1, 150, 500); send('pointerdown', 2, 250, 500);
+      frames(40, (i) => { const y = 500 + Math.min(i, 25) * 8; send('pointermove', 1, 150, y); send('pointermove', 2, 250, y); lurch = Math.max(lurch, step()); });
+      frames(20);
+      step();
+      frames(30, () => { shaking = Math.max(shaking, step()); });
+      off.abort(); off = new AbortController();
+    }
+    expect(shaking).toBeLessThan(0.05);
+    expect(lurch).toBeLessThan(4);
   });
 });

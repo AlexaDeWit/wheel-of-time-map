@@ -28,6 +28,7 @@ export class Gestures {
   private second = false;   // the finger down now is the second of a double tap
   private wheel = { left: 0, x: 0, y: 0 };
   private on = true;
+  private steering = false;
 
   constructor(private readonly el: HTMLElement, private readonly rig: Rig, private readonly touched: () => void,
     /** Goes down to stand at a point. */
@@ -105,6 +106,10 @@ export class Gestures {
     else if (finished && e.timeStamp - parting.t < 150) this.rig.release(parting.x, parting.y, parting.zoom);
     else if (finished && moving) this.rig.release(x, y, zoom);
     else if (finished && mode === 'look') this.rig.spin(turn, nod);
+    else if (finished && !mode && !brief && !this.pair && !this.second && f.button === 0) { // a flick too quick to be drawn
+      const k = (this.degPerPx * LOOK) / 0.12;
+      this.rig.spin((f.x0 - f.tx) * k, (f.ty - f.y0) * k);
+    }
     this.restart();
   }
   private closer(sx: number, sy: number) {
@@ -114,7 +119,9 @@ export class Gestures {
     else void rig.flyTo(g.p, { altitudeMiles: rig.y - clear + clear * 0.3, look: true });
   }
 
-  frame(dt: number) {
+  /** `steering` is true while keys, sticks or buttons fly the camera. */
+  frame(dt: number, steering = false) {
+    this.steering = steering;
     const { rig, wheel } = this;
     if (wheel.left) {
       const now = Math.abs(wheel.left) < 0.002 ? wheel.left : wheel.left * ease(dt, 0.09);
@@ -147,19 +154,23 @@ export class Gestures {
   }
   private get degPerPx() { return (2 * Math.atan(this.rig.lens.tanV) * 180) / Math.PI / Math.max(1, this.el.clientHeight); }
 
-  /** Starts sliding the map from a screen point. */
+  /** Takes hold of the ground at a screen point, if there is any near enough and nothing else moves the camera. */
   private hold(x: number, y: number) {
     const p = this.at(x, y);
-    this.grip = this.rig.holds(...p) ? this.rig.grip(...p) : null;
+    this.grip = !this.steering && this.rig.holds(...p) ? this.rig.grip(...p) : null;
   }
-  /** Slides the map by a drag that is now at (x, y), and zooms there. The ground stays under the hand, or moves alike where there is none. */
+  /** Slides the map by a drag that is now at (x, y), and zooms there. The ground stays under the hand, or moves alike where it can't. */
   private carry(x: number, y: number, dx: number, dy: number, amount = 0) {
     const { rig } = this, p = this.at(x, y);
-    if (this.grip && !rig.holds(...p)) this.grip = null;
-    if (this.grip) { this.zoomAt(amount, ...p, this.grip); return; }
-    if (amount) rig.zoom(amount);
-    const k = (this.degPerPx * Math.PI) / 180;
-    rig.slide(dx * k, dy * k);
+    if (this.grip && !this.steering && rig.holds(...p)) this.zoomAt(amount, ...p, this.grip);
+    else {
+      this.grip = null;
+      if (amount) this.zoomAt(amount, ...p);
+      const k = (this.degPerPx * Math.PI) / 180;
+      rig.slide(...p, dx * k, dy * k);
+    }
+    // On foot a wall may have stopped one. Hold what is under the hand now, or the rest would be made up for later with a lurch.
+    if (!this.grip || rig.clear < AFOOT) this.hold(x, y);
   }
 
   private one(id: number, f: Finger): number {

@@ -17,6 +17,7 @@ const CLIMB = 1.6;         // e-folds a second
 const ARM = 0.0013;        // miles kept from a wall, about 8 feet: more than the nearest thing the camera can draw
 const VIEW = 80;           // how many ARMs of clear street count as an open view, about 600 feet
 const BANK = 13;           // degrees of roll in a full turn at full speed
+const FLAT = 0.3;          // sine of the angle below the horizon, about 17 degrees, where holding the ground ends
 const ORBIT_ABOVE = -8;    // degrees; closer to level than this, tilting turns the head only
 
 /** Steering, each from -1 to 1. `fast` multiplies speed. */
@@ -142,10 +143,11 @@ export class Rig {
     this.shift(this.lapDelta(this.pos[0], g.p[0] - d.east * r), g.p[1] - d.north * r - this.pos[1]);
   }
   /** Can the ground at a screen point be held and dragged? Not in the sky, nor close to the horizon. */
-  holds(sx: number, sy: number) { return ray(this.lens, this.heading, this.pitch, sx, sy).up < -0.18; }
-  /** Moves the map with a drag, given in radians of view to the right and down, where there is no ground to hold. */
-  slide(right: number, down: number) {
-    const low = Math.sin(clamp(-this.pitch, 18, 90) * RAD), h = this.heading * RAD;
+  holds(sx: number, sy: number) { return ray(this.lens, this.heading, this.pitch, sx, sy).up < -FLAT; }
+  /** Moves the map by a drag at a screen point, in radians of view to the right and down, without holding the ground.
+   *  Where the ground can't be held, the map moves as fast as at the furthest point where it can. */
+  slide(sx: number, sy: number, right: number, down: number) {
+    const low = Math.max(FLAT, -ray(this.lens, this.heading, this.pitch, sx, sy).up), h = this.heading * RAD;
     const side = (-right * this.clear) / low, ahead = (down * this.clear) / low ** 2;
     this.shift(Math.sin(h) * ahead + Math.cos(h) * side, Math.cos(h) * ahead - Math.sin(h) * side);
   }
