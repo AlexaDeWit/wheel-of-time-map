@@ -1,6 +1,6 @@
 # Position report
 
-462 features, 2570 constraints, fit cost 253.6 (starts: 254, 254, 254, 254, 254, 254, 254, 254, 254, 254, 254, 254).
+463 features, 2572 constraints, fit cost 253.6 (starts: 254, 254, 254, 254, 254, 254, 254, 254, 254, 254, 254, 254).
 
 ## Statements that cannot all be true
 
@@ -90,12 +90,7 @@ Strain is the miss divided by how loosely the statement was read. Above 2 the so
 
 ## Loosest places
 
-- blood-springs: 601 miles
-- hawal-ford: 600 miles
-- worlds-end-cliff-top: 600 miles
-- algarins-manor: 600 miles
-- kings-crossing: 196 miles
-- kandor-ford: 187 miles
+- towers-of-midnight: 600 miles
 - asinbayar: 0 miles
 - qirat: 0 miles
 - noren-mshar: 0 miles
@@ -130,3 +125,8 @@ Strain is the miss divided by how loosely the statement was read. Above 2 the so
 - venir-mountains: 0 miles
 - alkindar: 0 miles
 - cindaking: 0 miles
+- alcruna: 0 miles
+- katar-waygate: 0 miles
+- stone-of-tear: 0 miles
+- sharan-trade-town-6: 0 miles
+- tremalking: 0 miles

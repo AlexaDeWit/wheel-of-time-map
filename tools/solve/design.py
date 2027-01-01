@@ -96,6 +96,7 @@ MOVE = {
     "ankor-dail": ([735, 525], "On the western side of the Spine."),
     "shon-kifar": ([-12026, -3340], "At the tip of an eastern cape."),
     "takisrom": ([-13558, -885], "On the dividing channel, east of Imfaral."),
+    "towers-of-midnight": ([-13742.7, -791], "On open ground south of Imfaral, whose hills lie to the north. The books put the towers at the city and don't say on which side, or how far off.", 213),
     "shara-pass": ([1860, -53], "A way through the Cliffs of Dawn."), "merinloe": ([-10850, -4480], "By the eastern coast of Seanchan."),
 }
 
@@ -533,6 +534,14 @@ LANDMARK = {"white-tower": "white-tower", "tar-valon": "tar-valon", "dragonmount
 
 # ---- Invented details, by place: what, why, and the real-world work it is modelled on, or None for a plain guess ----
 FILLS = {
+    "towers-of-midnight": [
+        ("Twelve of the towers stand in a ring, with the thirteenth and tallest in the middle. Their height, their shape and the paths between them are ours too.",
+         "The books give their number, the rough black marble and the bare plain round them, and say nothing of how they stand.", None),
+    ],
+    "seandar": [
+        ("The Court of the Nine Moons stands in the middle of the city, with houses of the Blood beside it. How all of them look is ours.",
+         "The books name the palace and its Crystal Throne. They never describe it, or say where in the city it is.", None),
+    ],
     "al-thor-farm": [
         ("How far apart the buildings stand, which way they face, and the shape of the fields, the garden and the cart track.",
          "The books give the buildings and how they are grouped, a field of tabac, a vegetable garden and rows of fruit trees towards the road, but no measures.", None),

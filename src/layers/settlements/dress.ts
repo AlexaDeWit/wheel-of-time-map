@@ -10,7 +10,7 @@ import type { Rng } from './random';
 
 export interface Dress { kit: string; quarter: Quarter }
 /** The kit that builds for a people. Those without one keep the towns' plain houses. */
-const KIT: Partial<Record<Culture, string>> = { 'two-rivers': 'two-rivers' };
+const KIT: Partial<Record<Culture, string>> = { 'two-rivers': 'two-rivers', seanchan: 'seanchan-home' };
 
 /** `place` is a town or a stretch of open country. */
 export function dressOf(place: Pick<Place, 'culture' | 'region' | 'type'>): Dress | undefined {

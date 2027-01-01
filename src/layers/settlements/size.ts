@@ -11,5 +11,5 @@ const RADIUS: Record<string, number[]> = { // by importance 1 to 5
 export const isTown = (p: Place) => SETTLED.has(p.type) && !absent.has(p.id);
 export const radiusFt = (p: Place): number => (cities as Record<string, { radiusFt: number }>)[p.id]?.radiusFt ?? own[p.id]?.radius ?? RADIUS[p.type]?.[p.importance - 1] ?? 500;
 /** Drawn by hand from what the books say of them: see `drawn` in plan.ts. */
-const DRAWN = new Set(['emonds-field', 'al-thor-farm', 'tar-valon']);
+const DRAWN = new Set(['emonds-field', 'al-thor-farm', 'tar-valon', 'towers-of-midnight']);
 export const isDrawn = (p: Place) => DRAWN.has(p.id);
