@@ -155,7 +155,7 @@ export class Tilth {
     if (step >= FINE) return this.spread(west, north, step, n);
     // Close by, each field has one answer: what holds at its middle. So none is worked up to some line across it, and
     // no farm shows as a round spot. A little farther off the same goes for each parcel.
-    const near = step < 0.02, cuts = near ? FIELD : PARCEL, more = Math.ceil((near ? 0.15 : 0.5) / step), wide = n + more * 2, all = this.spread(west - more * step, north + more * step, step, wide), out = new Float32Array(n * n), mid = { u: NaN, v: NaN };
+    const near = step < 0.02, cuts = near ? FIELD : PARCEL, more = Math.ceil((near ? 0.3 : 0.85) / step), wide = n + more * 2, all = this.spread(west - more * step, north + more * step, step, wide), out = new Float32Array(n * n), mid = { u: NaN, v: NaN };
     if (all.every((v) => v === 0)) return out;
     // And none at all that somebody's houses stand in.
     const yards = new Set<string>();

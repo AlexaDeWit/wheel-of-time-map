@@ -63,11 +63,17 @@ describe('worked ground', () => {
     expect(at(-400, 1900)).toBeGreaterThan(0.6);
   });
   it('is the same on the edge that two tiles share', () => {
+    // Near Seandar a parcel reaches far across such an edge.
+    for (const [step, x, y] of [[1 / 8, -12_928, -1664], [1 / 16, -12_928, -1664], [1 / 64, -12_928, -1664]]) {
+      const size = step * 256, west = Math.floor(x / size) * size, north = Math.ceil(y / size) * size, a = tilth.raster(west - step, north + step, step, 259);
+      const east = tilth.raster(west + size - step, north + step, step, 259), south = tilth.raster(west - step, north - size + step, step, 259);
+      for (let k = 0; k < 259; k++) for (const o of [0, 1, 2]) { expect(east[k * 259 + o]).toBe(a[k * 259 + 256 + o]); expect(south[o * 259 + k]).toBe(a[(256 + o) * 259 + k]); }
+    }
     const [x, y] = place('caemlyn').pos.map(Math.floor), s = 1 / 128, a = tilth.raster(x + 9, y, s, 259), b = tilth.raster(x + 9 + 256 * s, y, s, 259);
     for (let r = 0; r < 259; r++) for (const c of [0, 1, 2]) expect(b[r * 259 + c]).toBe(a[r * 259 + 256 + c]);
   });
   it('is about as much from afar as close by', () => {
-    for (const id of ['emonds-field', 'baerlon']) {
+    for (const id of ['emonds-field', 'whitebridge', 'baerlon']) {
       const close = worked(id, 6, 1 / 64);
       for (const step of [1 / 16, 0.5]) { const share = worked(id, 6, step) / close; expect(share, `${id} by ${step}`).toBeGreaterThan(0.6); expect(share, `${id} by ${step}`).toBeLessThan(1.5); }
     }
