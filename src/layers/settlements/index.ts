@@ -45,7 +45,7 @@ interface TownState {
   /** The ground that has changed since the town was last seated, for each of STOPS. `job` is being worked on. */
   box: Box[]; job: Box[];
   grown: number; px: number; shown: boolean;
-  /** For a town that stands on a model of its own ground: its height, and its scale. */
+  /** For a town on level ground that a landmark lays: nothing is wet there, and it grows as the landmark does. */
   level?: boolean; scale?: () => number;
 }
 
@@ -142,7 +142,7 @@ function* layOut(t: TownState): Generator<void, void> {
 /** Close districts are drawn at the town's own size only, but the table wants a second height beside it. */
 const CLOSE_STOPS = [0] as const, ALL_STOPS = [0, 1, 2, 3] as const;
 const point: [number, number] = [0, 0];
-const ground = (t: TownState) => ctx.terrain.elevFt(point) / FEET_PER_MILE;
+const ground = () => ctx.terrain.elevFt(point) / FEET_PER_MILE;
 /** Stores the ground under one part, at some of the scales the town can be drawn at. */
 function seatOne(t: TownState, b: Batch, i: number, stops: readonly number[], box?: Box[], drowned = false) {
   const q = b.part[i], dx = q.x / FEET_PER_MILE, dy = -q.z / FEET_PER_MILE, sx = t.pos[0] - t.place.pos[0], sy = t.pos[1] - t.place.pos[1];
@@ -154,7 +154,7 @@ function seatOne(t: TownState, b: Batch, i: number, stops: readonly number[], bo
       near ||= k === 0;
     }
     point[0] = t.pos[0] + dx * STOPS[k]; point[1] = t.pos[1] + dy * STOPS[k];
-    b.elev[i * 4 + k] = !drowned && (k > 0 || (q.use === Use.House && t.wet > 0)) && !t.level && isWet(ctx.terrain, point) ? WET : ground(t); // docks stand in the water
+    b.elev[i * 4 + k] = !drowned && (k > 0 || (q.use === Use.House && t.wet > 0)) && !t.level && isWet(ctx.terrain, point) ? WET : ground(); // docks stand in the water
   }
   if (stops.length === 1) b.elev.fill(b.elev[i * 4], i * 4 + 1, i * 4 + 4);
   if (!near || !LEANS.has(q.shape)) return;
@@ -162,9 +162,9 @@ function seatOne(t: TownState, b: Batch, i: number, stops: readonly number[], bo
   const m = b.matrix, o = i * 16, half = 60 / FEET_PER_MILE, x0 = t.pos[0] + dx, y0 = t.pos[1] + dy;
   const slope = (ux: number, uz: number) => {
     const n = Math.hypot(ux, uz) || 1, len = Math.max(half, n), hx = (ux / n) * len * 0.5, hy = (-uz / n) * len * 0.5;
-    point[0] = x0 + hx; point[1] = y0 + hy; const a = ground(t);
+    point[0] = x0 + hx; point[1] = y0 + hy; const a = ground();
     point[0] = x0 - hx; point[1] = y0 - hy;
-    return ((a - ground(t)) / len) * n;
+    return ((a - ground()) / len) * n;
   };
   m[o + 1] = slope(m[o], m[o + 2]);
   m[o + 9] = slope(m[o + 8], m[o + 10]);
@@ -182,7 +182,7 @@ function seat(t: TownState, until: number): boolean {
       seatOne(t, b, t.part, ALL_STOPS, t.job, drowned);
     }
   }
-  for (const d of t.districts) { point[0] = t.pos[0] + d.x / FEET_PER_MILE; point[1] = t.pos[1] - d.z / FEET_PER_MILE; d.elevFt = ground(t) * FEET_PER_MILE; }
+  for (const d of t.districts) { point[0] = t.pos[0] + d.x / FEET_PER_MILE; point[1] = t.pos[1] - d.z / FEET_PER_MILE; d.elevFt = ground() * FEET_PER_MILE; }
   t.unseated = t.box.some((b) => b[0] <= b[2]);
   t.ready = true;
   t.seated = 0;
