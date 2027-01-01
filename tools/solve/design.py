@@ -577,6 +577,8 @@ STEDDING = { # what src/layers/settlements/stedding.ts makes up, by status
                   "The books tell little of stedding that the Ogier left, but every one has a Waygate just outside. Ituralde's has massive oaks, and we give the others the same. None that people visit is said to have Great Trees, so we draw none.", None),
     "blighted": ("The bare humps where houses were, and on which side the Waygate stands.", "The books say only that the Blight swallowed it, and when.", None),
 }
+# Every city of Seanchan without words of its own in FILLS. settlements/named.ts seats the houses.
+BLOOD = [("The two houses of the Blood, and how every house here looks.", "The books say that the Blood rule here, and never describe a house or a palace in Seanchan.", None)]
 FILLS = {
     "towers-of-midnight": [
         ("Twelve of the towers stand in a ring, with the thirteenth and tallest in the middle. Their height, their shape and the paths between them are ours too.",
