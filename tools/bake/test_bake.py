@@ -104,13 +104,12 @@ class Baked(unittest.TestCase):
 
     def test_homes_in_the_mountains_lie_in_valleys(self):
         path = np.array([[x, 0, 15000, 50] for x in range(0, 301, 15)], float)  # as dense as a smoothed one
-        wild, settled = (Range(path, False, 5, [], [], homes) for homes in ([], [[150.0, 4.0]]))
-        heights = []
-        for r in (wild, settled):
-            r.build()
-            r.finish()
-            heights.append(float(r.read(np.array([150.0]), np.array([4.0]), 0.5)[1][0]))
-        self.assertLess(heights[1], 0.6 * heights[0])
+        wild = Range(path, False, 5, [], [])
+        wild.build()
+        r, c = np.unravel_index(wild.grid.argmax(), wild.shape)
+        settled = Range(path, False, 5, [], [], [[wild.x0 + c * wild.cell, wild.y0 + r * wild.cell]])
+        settled.build()
+        self.assertLess(settled.grid[r, c], 0.6 * wild.grid[r, c])
 
     def test_a_spot_changes_nothing_beyond_its_radius(self):
         a = np.linspace(0, 2 * np.pi, 60)
