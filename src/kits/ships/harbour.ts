@@ -38,7 +38,7 @@ export const harbour: Forms = {
   'pier-deck': { size: [16, DECK + 2.8, 22.4], stretch: [1.4, 1.2, 1.4], fine: (m) => pier(m, true), plain: (m) => pier(m, false) },
   'dock-stone': { size: [16, DECK + 3.25, 24], stretch: [1.4, 1.2, 2], keep: 0.4, fine: (m) => dock(m, true), plain: (m) => dock(m, false) },
   'pier-roof': { size: [16, 18.4, 24], stretch: 1.4, keep: 0.3, fine: (m) => roofing(m, true), plain: (m) => roofing(m, false) },
-  crane: palaces.crane, bollard: palaces.bollard, crates: ghealdan.crates, sacks: tarValon.sacks,
+  crane: palaces.crane, bollard: palaces.bollard, crates: ghealdan.crates, sacks: { ...tarValon.sacks, stretch: 2 },
 };
 /** A pier that runs from x = 0 out to `long`, its boards DECK over the water. Returns the frame on its boards. */
 export function pierOut(b: Raise, long: number, mat: Mat, { crane = long - 30, load = true, shade = 1, part = 'pier-deck', wide, wood = mat }: { crane?: number | null; load?: boolean; shade?: number; part?: 'pier-deck' | 'dock-stone'; wide?: number; /** Of casks, crates and the crane. */ wood?: Mat } = {}): Raise {

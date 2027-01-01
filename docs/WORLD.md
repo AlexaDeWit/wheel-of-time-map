@@ -37,6 +37,8 @@ Points can be coarse. Coasts, rivers and ground edges are smoothed and roughened
 
 `world/trees.json` gives each region its trees. The bake doesn't read it: the map does, by the ids in `regions.json`. See "Towns and trees" in `ENGINE.md`.
 
+`world/undergrowth.json` does the same for grass, ferns, brambles and the like, by kind of ground and for a few regions. Each entry says whether it is told in the books, inferred or a guess.
+
 How people live is not in `world/`, and the bake doesn't read it. It is in `research/peoples/`, described in `PEOPLES.md`. A record finds its places by `culture` first and then by `region`, as in `places.json`, or by a place id for the odd one out. So a place with the wrong `culture` gets the wrong buildings and the wrong way of life. Ruins whose builders are gone get none.
 
 ## Coasts
@@ -59,9 +61,9 @@ Results are kept in `out/ranges`, so only the first bake after a change to a ran
 
 `tools/bake/plains.py` works out each continent the same way on one grid of about 3.5 miles a cell: the ground rises a little everywhere, and streams run to the sea and to the rivers of the map and cut it down. Low divides and branching valleys come out of that. Only the hills above the valley floors are kept, stretched until their relief is the one asked for, since the broad height of the land comes from `upland` and the distance to the sea. So near the map's rivers the valleys lead down to them, but far inland a valley may end in a slight hollow. Each river runs near the lowest land for 30 miles on either side, and country that would still lie below it is raised with its hills and its lakes. This takes about a minute when `geometry.json` or the code has changed, and the result is kept in `out/ranges`.
 
-How hilly a country is comes from `relief`. `RELIEF` in `tools/solve/design.py` holds it with the reason: told by the books, inferred or ours. Flat land is a finding, never a default: a country with no entry rolls as its kind of ground does, and a little more or less from place to place. The novels call nearly all low country rolling or hilly. They tell of flat land at the city of Tear, on the east bank of the Arinelle, on a heath in Illian, and in the south of Shienar, where it still rolls gently. Round Tar Valon the plain is "relatively flat" but has slow swells, low hills and hidden valleys. The feet, and the shape of each valley, are invention.
+How hilly a country is comes from `relief`. `RELIEF` in `tools/solve/design.py` holds it with the reason: told by the books, inferred or ours. Flat land is a finding, never a default: a country with no entry rolls as its kind of ground does, and a little more or less from place to place. The novels call nearly all low country rolling or hilly. They tell of flat land at the city of Tear, on the Plains of Maredo, which roll so low that a rise of fifty feet counts as a tall hill, on the east bank of the Arinelle, on a heath in Illian, and in the south of Shienar, where it still rolls gently. Round Tar Valon the plain is "relatively flat" but has slow swells, low hills and hidden valleys. Each entry names its chapter where we know it: a country can change within a day's ride, as Tear does from flat farms to hilly grass. The feet, and the shape of each valley, are invention.
 
-Hills narrower than about 8 miles are too fine for the tiles. The map grows them as people fly closer (`growTile()` in `src/layers/terrain/prepare.ts`). Their height comes from the same `relief`, which the bake writes into `world.json` as a coarse grid (`meta.relief`, a point every 50 miles). They are a fifth as high in a town, since people build where the land is easiest. A great city of `world/cities.json` keeps them low as far as its edge, and its ground is city ground of its size. Where its middle is, back from the water, the bake works out as the map does and writes into `meta.relief.cities`.
+Hills narrower than about 8 miles are too fine for the tiles. The map grows them as people fly closer (`growTile()` in `src/layers/terrain/prepare.ts`). Their height comes from the same `relief`, which the bake writes into `world.json` as a coarse grid (`meta.relief`, a point every 25 miles). They are a fifth as high in a town, since people build where the land is easiest. A great city of `world/cities.json` keeps them low as far as its edge, and its ground is city ground of its size. Where its middle is, back from the water, the bake works out as the map does and writes into `meta.relief.cities`.
 
 ## Roads
 
@@ -82,7 +84,7 @@ After the roads, `tools/harbours` lays out the docks and ships of every port, fr
 - Before the roads, `tools/harbours/ashore.ts` moves each port of the file whose plan puts it a little way from its water: up to 2 miles to a river (`river` names it where the nearest is another), or up to 12 to the sea, behind open water. The plan is only good to some miles, and no place can know where the bake will bend a river. Roads follow. So a port's `pos` in `world.json` may differ from the one in `world/`.
 - It uses the map's own ground. A river town's docks stand on its bank, and a coast town's on the nearest shore with open water before it. Docks grow shorter where the water is narrow.
 - A ship lies along a dock or across its end, swings at anchor with all the others, or is under sail. All of her is in the water, clear of docks, other ships and bridges. What finds no room is left out, and the log says so.
-- It fails if a port of the file has no water or no room for a dock.
+- It warns if a port of the file has no water or no room for a dock, and goes on without it. Look for `Warning:` in the log after moving a place.
 - `basis` and `src` are about what lies there. `why` says what of it is ours. Numbers are far below the hundreds that the books tell of in the great harbours, so say so.
 - The map shows each port as the books best describe it, not at one date: Ebou Dar before the Seanchan, and Falme under them.
 

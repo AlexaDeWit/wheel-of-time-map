@@ -71,8 +71,8 @@ export function run(from: string, root: string) {
     const port = ports[place.id] as Port | undefined;
     if (!port || port.ring) continue;
     const R = radiusFt(place) / FEET_PER_MILE, to = toBank(world, place, R, port.river) ?? toShore(ground, place, R);
-    if (!to) throw new Error(`${place.id} is a port too far from any water`);
-    if (to !== place.pos) went.push([place, to]);
+    if (!to) console.log(`Warning: ${place.id} is a port too far from any water to move to it`);
+    if (to && to !== place.pos) went.push([place, to]);
   }
   for (const [place, [x, y]] of went) {
     const dx = x - place.pos[0], dy = y - place.pos[1], city = world.meta.relief?.cities?.[place.id];

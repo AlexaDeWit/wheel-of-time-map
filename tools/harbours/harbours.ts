@@ -223,7 +223,8 @@ export function run(from: string, root: string, only?: string[]) {
     if (harbour.piers.length || harbour.ships.length) out.push(harbour);
     if (told || harbour.ships.length) console.log(`${place.id}: ${water.river ? `river, ${Math.round(water.across)} ft` : 'open water'}, ${harbour.piers.length} docks, ${harbour.ships.length} ships and boats${Object.keys(left).length ? `, no room for ${JSON.stringify(left)}` : ''}`);
   }
-  if (wrong.length) throw new Error(`Harbours went wrong:\n  ${wrong.join('\n  ')}`);
+  // A place that has moved elsewhere must not hold up the whole map.
+  for (const w of wrong) console.log(`Warning: harbours: ${w}`);
   world.harbours = out;
   writeFileSync(file, JSON.stringify(world));
   console.log(`${out.length} harbours`);

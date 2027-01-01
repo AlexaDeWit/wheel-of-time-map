@@ -27,7 +27,7 @@ export const isStedding = (p: Place) => p.type === 'stedding' || p.id === 'artur
 export const isTown = (p: Place) => SETTLED.has(p.type) && !absent.has(p.id);
 export const radiusFt = (p: Place): number => isStedding(p) ? (p.type === 'ruin' ? 900 : p.status === 'inhabited' ? sizeOf(p.id, hashText(p.id)).radius : 1400) : (cities as Record<string, { radiusFt: number }>)[p.id]?.radiusFt ?? own[p.id]?.radius ?? RADIUS[p.type]?.[p.importance - 1] ?? 500;
 /** Drawn by hand from what the books say of them: see `drawn` in plan.ts. */
-const DRAWN = new Set(['emonds-field', 'al-thor-farm', 'tar-valon']);
+const DRAWN = new Set(['emonds-field', 'al-thor-farm', 'black-tower', 'tar-valon']);
 export const isDrawn = (p: Place) => DRAWN.has(p.id);
 /** How far a harbour's docks and ships reach, in feet. */
 export const portFt = ({ piers, ships }: Harbour) => Math.max(600, ...piers.map(([x, z, , long]) => Math.hypot(x, z) + long), ...ships.map(([, x, z]) => Math.hypot(x, z) + 200));

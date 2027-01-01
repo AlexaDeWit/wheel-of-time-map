@@ -162,13 +162,13 @@ export const own: Record<string, Own> = {
   // Three tall ringwalls.
   chachin: { walls: [1, 0.68, 0.38] },
   'shol-arbela': { kit: { marks: ['bells', 'bells', 'bells', 'palace'] } },
-  'fal-dara': { radius: 1900, walls: [1, 0.36], wall: { height: 50 } },
+  'fal-dara': { radius: 1900, wall: { height: 50 } },
   godan: { kit: { walled: ['town'] } },
   // A log wall nearly twenty feet high with timber watchtowers; stone and wood under slate and tile, no thatch.
-  baerlon: { radius: 1900, wall: { mat: 'wood', height: 20, thick: 6, tower: 'square', every: 420 }, kit: { body: ['wood', 'stone'], roof: ['roof', SLATE] } },
+  baerlon: { radius: 1900, wall: { mat: 'wood', height: 20, thick: 6, tower: 'square', every: 420 }, kit: { body: ['wood', 'stone'], roof: ['roof', SLATE], marks: [] } },
   // Tall brick and stone houses round a paved square at the bridge foot.
   whitebridge: { radius: 1900, heart: 260, kit: { body: [BRICK, 'stone'], storeys: [2, 3] } },
-  aringill: { radius: 1500 }, 'four-kings': { radius: 1000, kit: { walled: [], body: ['wood', 'wall'] } },
+  aringill: { radius: 1500 }, 'four-kings': { radius: 1000, kit: { walled: [], body: ['wood', 'wall'], marks: [] } }, // no palace: inns, stables and wagon yards
   // Laid out by hand in emonds-field.ts. The radius reaches from the Wagon Bridge past the last houses.
   'emonds-field': { radius: 1100 }, 'watch-hill': { radius: 560 },
   // Close-set houses on tall redstone footings, above the floods.
@@ -180,6 +180,8 @@ export const own: Record<string, Own> = {
   // Thirteen fortresses of unpolished black marble. Standing them in a ring is a guess.
   imfaral: { kit: { marks: ['black-towers', 'palace'] } },
   'shadar-logoth': { radius: 5200 },
+  // To the corners of its wall, two miles on a side.
+  'black-tower': { radius: 7600 },
 };
 /** Never drawn here: a landmark's own model fills them, hardly anything is left to see, or, for Rhuidean, fog hides it. */
-export const absent = new Set(['stone-of-tear', 'black-tower', 'manetheren-city', 'rhuidean']);
+export const absent = new Set(['stone-of-tear', 'manetheren-city', 'rhuidean']);
