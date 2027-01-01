@@ -26,6 +26,8 @@ const ORBIT_ABOVE = -8;    // degrees; closer to level than this, tilting turns 
 export interface Steer { ahead: number; side: number; turn: number; climb: number; nod: number; fast: number; free?: boolean }
 /** A piece of ground held under a finger. */
 export interface Grip { p: XY; elevFt: number }
+/** Where the camera is, `y` miles above the sea, and which way it looks, in degrees. */
+export interface Pose { p: XY; y: number; heading: number; pitch: number }
 export interface TripOptions { altitudeMiles?: number; seconds?: number; look?: boolean; /** End at eye height, facing this way. */ land?: number }
 
 interface Trip {
@@ -139,6 +141,16 @@ export class Rig {
     this.pitch = clamp(pitch, PITCH_MIN, PITCH_MAX);
     this.roll = 0;
     this.hold = this.keep = null;
+  }
+  /** One frame of a flight that someone else steers. It keeps clear of the ground, and hands can take over at any time. */
+  lead({ p, y, heading, pitch }: Pose, dt: number) {
+    this.moveTo(p[0], p[1]);
+    this.y = y;
+    this.look(heading - this.heading, pitch - this.pitch);
+    this.roll *= 1 - ease(dt, 0.3);
+    this.v = { ahead: 0, side: 0, turn: 0, climb: 0, nod: 0 };
+    this.hold = this.keep = null;
+    this.stayAboveGround();
   }
   isSky(sx: number, sy: number) { return ray(this.lens, this.heading, this.pitch, sx, sy).up > -0.02; }
 
