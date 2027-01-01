@@ -57,9 +57,10 @@ export function rankOf(i: number, j: number): number {
 }
 
 interface Chunk {
-  key: number; level: number; i: number; j: number; x: number; y: number; size: number;
+  /** The widest chunk round it. */
+  square: Square; key: number; level: number; i: number; j: number; x: number; y: number; size: number;
   /** Where its trees are, or -1. */
-  slot: number; /** Its ground in feet, as last known. */ elev: number; stale: boolean; seen: number; away: number;
+  slot: number; /** Its lowest and highest tree, in feet. */ low: number; high: number; stale: boolean; seen: number; away: number;
 }
 /** Numbers of a tree: x, elevation, z from the chunk's south-west corner in miles, size; turn, rank and kind, shade, seed. */
 const FIELDS = 8, RANKS = 8;
@@ -92,12 +93,17 @@ const rooted = (pool: Picked): Placing => (p) => {
   return { fromEye: root.add(turned(axes, p).mul(big).mul(stay).mul(vec3(1, pow(big, -0.5), 1))), axes, seed: b.w, tint: vec3(b.z.mul(attribute<'float'>('aBand', 'float'))) };
 };
 
-let ctx: Ctx, stops: (() => void)[] = [], near = 1, limit = 1, timer = 0, asked = false, pool: Picked, shapes: BufferGeometry[] = [], shown: Chunk[] = [];
-const chunks = new Map<number, Chunk>();
-/** Changes under the trees since the last look, as far as trees stand, and the widest chunk each one matters to. */
-interface News { x0: number; y0: number; x1: number; y1: number; wide: number }
-let news: News[] = [];
-let queue: Chunk[] = [], tick = 0, pads: Pad[] = [], materials: Material[] = [];
+let ctx: Ctx, stops: (() => void)[] = [], near = 1, limit = 1, asked = false, some = false, pool: Picked, shapes: BufferGeometry[] = [];
+/** A widest chunk and all those inside it. Each square is looked at on its own, an even share of them every
+ *  frame, so that no frame costs more than its neighbours. */
+interface Square { i: number; j: number; chunks: Map<number, Chunk>; /** Standing now. */ shown: Chunk[]; /** To grow, those that look largest first. */ wanted: Chunk[]; /** The last news it knows. */ heard: number }
+const squares = new Map<number, Square>(), WIDE = SPACING * CELLS * 2 ** TOP;
+/** Changes under the trees, as far as trees stand, and the widest chunk each one matters to. */
+interface News { n: number; round: number; x0: number; y0: number; x1: number; y1: number; wide: number }
+let news: News[] = [], told = 0;
+/** Squares left in this round, how many a round has, and the seconds it takes. */
+let todo: Square[] = [], round = 0, count = 0, pads: Pad[] = [], materials: Material[] = [];
+const ROUND = 0.15;
 const frustum = new Frustum(), view = new Matrix4(), at = new Vector3(), ball = new Sphere();
 
 function dress(style: StylePack) {
@@ -123,24 +129,29 @@ function kindAt(biome: Biome, elevFt: number, y: number, r: number): Kind {
   return r < cold ? 'conifer' : 'broad';
 }
 
-/** A slot for a chunk: a free one, or that of the chunk out of use for longest. */
+/** A slot for a chunk: a free one, or else one from the farthest square with chunks out of use. */
 function room(): number {
-  const slot = pool.take();
+  const slot = pool.take(), [px, py] = ctx.flight.pos;
   if (slot >= 0) return slot;
-  let old: Chunk | undefined;
-  for (const k of chunks.values()) if (k.slot >= 0 && k.seen < tick - 1 && (!old || k.seen < old.seen)) old = k;
-  if (!old) return -1;
-  drop(old);
+  const idle = (c: Chunk) => c.slot >= 0 && c.seen < round - 1;
+  let from: Square | undefined, far = -1;
+  for (const s of squares.values()) {
+    const d = Math.hypot((s.i + 0.5) * WIDE - px, (s.j + 0.5) * WIDE - py);
+    if (d > far && [...s.chunks.values()].some(idle)) { from = s; far = d; }
+  }
+  if (!from) return -1;
+  for (const c of from.chunks.values()) if (idle(c)) drop(c);
   return pool.take();
 }
-function drop(c: Chunk) { if (c.slot >= 0) pool.give(c.slot); chunks.delete(c.key); }
+function drop(c: Chunk) { if (c.slot >= 0) pool.give(c.slot); c.slot = -1; c.square.chunks.delete(c.key); }
+function hide(s: Square) { for (const c of s.shown) if (c.slot >= 0) pool.rows[c.slot * 4 + 3] = 0; s.shown = []; s.wanted = []; }
 
 function grow(c: Chunk) {
   const slot = c.slot < 0 ? room() : c.slot;
   if (slot < 0) return; // all in use: a coarser chunk stands in
   const out = pool.things, step = 2 ** c.level, p: [number, number] = [0, 0], first = slot * CELLS * CELLS * FIELDS;
   const swell = Math.max(1, (reach(c.level) / 6) ** 0.6), mid = c.size / 2;
-  let tall = -Infinity;
+  let low = Infinity, high = -Infinity;
   const by = [...footprints.values()].filter((t) => Math.abs(wrapNear(t.pos[0] - c.x - mid)) < mid + t.fields * swell && Math.abs(t.pos[1] - c.y - mid) < mid + t.fields * swell);
   out.fill(0, first, first + CELLS * CELLS * FIELDS); // a tree of size 0 is none
   for (let a = 0; a < CELLS; a++) for (let b = 0; b < CELLS; b++) {
@@ -151,12 +162,12 @@ function grow(c: Chunk) {
     // None among houses and fields: towns plant their own.
     if (by.some((t) => { const dx = wrapNear(p[0] - t.pos[0]), dy = p[1] - t.pos[1]; return Math.hypot(dx, dy) / swell < t.toward[sector(Math.atan2(dy, dx))]; })) continue;
     const elev = ctx.terrain.elevFt(p), kind = KINDS.indexOf(kindAt(cover.biome, elev, p[1], dice(i, j, 4)));
-    tall = Math.max(tall, elev);
+    low = Math.min(low, elev); high = Math.max(high, elev);
     out.set([p[0] - c.x, elev / FEET_PER_MILE, c.y - p[1], 0.75 + 0.55 * dice(i, j, 5), dice(i, j, 6) * 6.28, rank + RANKS * kind, 0.84 + 0.42 * dice(i, j, 7), Math.max(1e-4, dice(i, j, 8))], first + (a * CELLS + b) * FIELDS);
   }
   pool.sent(slot);
   c.slot = slot;
-  c.elev = tall > -Infinity ? tall : ctx.terrain.elevFt([c.x + mid, c.y + mid]);
+  c.low = low; c.high = high;
   c.stale = false;
 }
 
@@ -174,35 +185,47 @@ function weigh() {
     if (total > cap * 1.5) near = limit; // a turn into a deep wood
   }).catch(() => { /* the card was taken away */ }).finally(() => { if (mine === pool) asked = false; });
 }
-/** Lets go of chunks left behind, and marks those whose ground has changed. */
-function catchUp() {
-  const [px, py] = ctx.flight.pos, far = FARTHEST + 1;
-  for (const c of chunks.values()) {
-    const dx = c.x + c.size / 2 - px, dy = c.y + c.size / 2 - py;
-    if (Math.abs(dx) > far + c.size || Math.abs(dy) > far + c.size) { if (c.seen < tick - 1) drop(c); continue; }
-    for (const e of news) if (c.size < e.wide && e.x0 < c.x + c.size && e.x1 > c.x && e.y0 < c.y + c.size && e.y1 > c.y) { c.stale = true; break; }
+/** Starts a round: lets go of what was left behind, and lists the squares within reach. */
+function begin() {
+  const [px, py] = ctx.flight.pos, ci = Math.floor(px / WIDE), cj = Math.floor(py / WIDE), n = Math.ceil(uCut.value / WIDE), keep = Math.ceil(FARTHEST / WIDE) + 1;
+  round++;
+  news = news.filter((e) => e.round >= round - 2); // every square has heard the older ones
+  for (const [key, s] of squares) {
+    const off = Math.max(Math.abs(s.i - ci), Math.abs(s.j - cj));
+    if (off > keep) { hide(s); for (const c of s.chunks.values()) drop(c); squares.delete(key); } else if (off > n) todo.push(s);
   }
-  news = [];
+  for (let i = ci - n; i <= ci + n; i++) for (let j = cj - n; j <= cj + n; j++) {
+    const key = (i + 262144) * 524288 + j + 262144;
+    let s = squares.get(key);
+    if (!s) squares.set(key, (s = { i, j, chunks: new Map(), shown: [], wanted: [], heard: told }));
+    todo.push(s);
+  }
+  count = todo.length;
 }
 
-/** Walks down from the coarsest chunks and stops where one is fine enough for its distance. */
-function choose(): Chunk[] {
-  const out: Chunk[] = [], [px, py] = ctx.flight.pos, cut = uCut.value, over = heightOver();
-  const wanted = new Set<Chunk>();
-  /** The best trees at hand for a square: null while there are none. A coarse chunk holds some of the very
+/** Picks the chunks of a square that stand: walks down from the widest and stops where one is fine enough for its distance. */
+function look(square: Square) {
+  const { chunks } = square, [px, py] = ctx.flight.pos, cut = uCut.value, over = heightOver();
+  const fresh = news.filter((e) => e.n > square.heard);
+  square.heard = told;
+  if (fresh.length) for (const c of chunks.values()) c.stale ||= fresh.some((e) => c.size < e.wide && e.x0 < c.x + c.size && e.x1 > c.x && e.y0 < c.y + c.size && e.y1 > c.y);
+  hide(square);
+  const wanted = square.wanted;
+  /** The best trees at hand for a chunk's ground: null while there are none. A coarse chunk holds some of the very
    *  same trees as the finer ones inside it, so it stands in for them until they have grown. */
   const visit = (level: number, i: number, j: number): Chunk[] | null => {
     const size = SPACING * CELLS * 2 ** level, x = i * size, y = j * size, dx = Math.max(x - px, 0, px - x - size), dy = Math.max(y - py, 0, py - y - size);
-    const d = Math.hypot(dx, dy, over), key = ((i + 262144) * 524288 + j + 262144) * (TOP + 1) + level;
+    const d = Math.hypot(dx, dy, over), wide = 2 ** (TOP - level), key = ((i - square.i * wide) * 8 + j - square.j * wide) * (TOP + 1) + level;
     if (d > cut) return [];
     let c = chunks.get(key);
     // Out of sight, with room for a turn of the head before the next look.
-    ctx.space.toScene([x + size / 2, y + size / 2], !c || c.stale ? ctx.terrain.elevFt([x + size / 2, y + size / 2]) : c.elev, at);
-    ball.set(at, size * 0.75 + 0.3 * d ** 0.5 + 0.15 * d);
+    const bare = !c || c.high < c.low, low = bare ? ctx.terrain.elevFt([x + size / 2, y + size / 2]) : c!.low, high = bare ? low : c!.high;
+    ctx.space.toScene([x + size / 2, y + size / 2], (low + high) / 2, at);
+    ball.set(at, size * 0.75 + 0.3 * d ** 0.5 + 0.15 * d + ((high - low) / 2 / FEET_PER_MILE) * ctx.space.exaggeration);
     if (!frustum.intersectsSphere(ball)) return [];
-    if (!c) chunks.set(key, (c = { key, level, i, j, x, y, size, slot: -1, elev: 0, stale: true, seen: tick, away: d }));
-    c.seen = tick; c.away = d;
-    if (c.stale) wanted.add(c);
+    if (!c) chunks.set(key, (c = { square, key, level, i, j, x, y, size, slot: -1, low: Infinity, high: -Infinity, stale: true, seen: round, away: d }));
+    c.seen = round; c.away = d;
+    if (c.stale) wanted.push(c);
     const own = c.slot >= 0 ? [c] : null;
     if (level === 0 || d >= reach(level)) return own;
     const parts: Chunk[] = [];
@@ -213,11 +236,15 @@ function choose(): Chunk[] {
     }
     return whole || !own ? parts : own;
   };
-  const top = SPACING * CELLS * 2 ** TOP, n = Math.ceil(cut / top);
-  const ci = Math.floor(px / top), cj = Math.floor(py / top);
-  for (let i = ci - n; i <= ci + n; i++) for (let j = cj - n; j <= cj + n; j++) out.push(...(visit(TOP, i, j) ?? []));
-  queue = [...wanted].sort((a, b) => Number(a.slot >= 0) - Number(b.slot >= 0) || (a.away + 0.2) / a.size - (b.away + 0.2) / b.size); // those that look largest first
-  return out;
+  square.shown = visit(TOP, square.i, square.j) ?? [];
+  if (wanted.length > 1) wanted.sort(sooner);
+}
+/** Ground without trees comes first, and then what looks largest. */
+const sooner = (a: Chunk, b: Chunk) => Number(a.slot >= 0) - Number(b.slot >= 0) || (a.away + 0.2) / a.size - (b.away + 0.2) / b.size;
+function next(): Chunk | undefined {
+  let best: Square | undefined;
+  for (const s of squares.values()) if (s.wanted.length && (!best || sooner(s.wanted[0], best.wanted[0]) < 0)) best = s;
+  return best?.wanted.shift();
 }
 
 const vegetation: Layer = {
@@ -232,9 +259,9 @@ const vegetation: Layer = {
     for (const m of pool.meshes) c.scene.add(m);
     warm(pool.meshes[0], c); // the others share its shader
     const tell = (x0: number, y0: number, x1: number, y1: number, wide: number) => {
-      const x = ctx.flight.pos[0] + wrapNear((x0 + x1) / 2 - ctx.flight.pos[0]), half = (x1 - x0) / 2, [px, py] = ctx.flight.pos, far = FARTHEST + 1 + 2 * SPACING * CELLS * 2 ** TOP; // as far as catchUp() keeps chunks
+      const x = ctx.flight.pos[0] + wrapNear((x0 + x1) / 2 - ctx.flight.pos[0]), half = (x1 - x0) / 2, [px, py] = ctx.flight.pos, far = FARTHEST + 1 + 2 * WIDE; // as far as begin() keeps squares
       if (Math.abs(x - px) > half + far || y0 > py + far || y1 < py - far) return;
-      news.push({ x0: x - half, x1: x + half, y0, y1, wide });
+      news.push({ n: ++told, round, x0: x - half, x1: x + half, y0, y1, wide });
     };
     stops = [onFootprint((_, was, now) => {
       for (const f of was ? [was, now] : [now]) { const r = f.fields * Math.max(1, (reach(TOP) / 6) ** 0.6); tell(f.pos[0] - r, f.pos[1] - r, f.pos[0] + r, f.pos[1] + r, Infinity); }
@@ -249,26 +276,28 @@ const vegetation: Layer = {
     // Seen from above, single trees are specks on the cloth, so they all sink as the camera climbs.
     const edge = Math.min(FARTHEST, near * REACH), up = Math.min(1, Math.max(0, heightOver() / edge / 0.22 - 1));
     uCut.value = edge * (1 - 0.8 * up * up * (3 - 2 * up));
-    const until = performance.now() + Math.max(SLICE_MS[quality.tier], f.dt * 200); // a slow frame can spare more
+    // A machine that draws only a few frames a second may take longer, or its trees would never be done.
+    const until = performance.now() + (f.dt > 0.05 ? f.dt * 100 : SLICE_MS[quality.tier]), low = heightOver() < uCut.value;
     frustum.setFromProjectionMatrix(view.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
-    timer -= f.dt;
-    if (timer <= 0) {
-      timer = 0.15; tick++;
-      const was = shown;
-      catchUp();
-      if (was.length && !asked) weigh();
-      shown = heightOver() < uCut.value ? choose() : (queue = []);
-      for (const c of was) if (c.slot >= 0) pool.rows[c.slot * 4 + 3] = 0;
-    }
-    while (queue.length && performance.now() < until) grow(queue.shift()!);
-    for (const c of shown) {
-      space.toScene([c.x, c.y], 0, at);
-      pool.rows.set([at.x - camera.position.x, -camera.position.y, at.z - camera.position.z, 1], c.slot * 4);
+    if (low) {
+      if (!todo.length) { begin(); if (!asked) weigh(); }
+      for (let n = Math.ceil(count * Math.min(1, f.dt / ROUND)); n > 0 && todo.length; n--) look(todo.pop()!);
+      for (let c = next(); c; c = performance.now() < until ? next() : undefined) grow(c);
+    } else if (todo.length || some) { for (const s of squares.values()) hide(s); todo = []; }
+    // Chunks run east and south from the flight's own spot, which the space knows exactly.
+    const [px, py] = ctx.flight.pos, { rows } = pool;
+    space.toScene([px, py], 0, at);
+    const ex = at.x - camera.position.x - px, ez = at.z - camera.position.z + py;
+    some = false;
+    for (const s of squares.values()) for (const c of s.shown) {
+      const o = c.slot * 4;
+      rows[o] = c.x + ex; rows[o + 1] = -camera.position.y; rows[o + 2] = ez - c.y; rows[o + 3] = 1;
+      some = true;
     }
     uGrow.value.x = near;
     uDetail.value = DETAIL[quality.tier];
     frustum.planes.forEach(({ normal: n, constant }, i) => sides[i].set(n.x, n.y, n.z, constant + n.dot(camera.position)));
-    if (shown.length) pool.flush(renderer); else pool.rest();
+    if (some) pool.flush(renderer); else pool.rest();
   },
   restyle: dress,
   dispose() {
@@ -277,7 +306,7 @@ const vegetation: Layer = {
     pool.dispose(ctx.renderer);
     for (const m of materials) m.dispose();
     for (const s of shapes) s.dispose();
-    asked = false; materials = []; shapes = []; shown = []; queue = []; news = []; chunks.clear();
+    asked = some = false; materials = []; shapes = []; todo = []; news = []; squares.clear();
   },
 };
 export default vegetation;
