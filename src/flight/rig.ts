@@ -189,6 +189,7 @@ export class Rig {
     const dx = this.lapDelta(this.pos[0], x), dy = y - this.pos[1];
     const path = zoomPath(Math.hypot(dx, dy), ((lands ? this.clear : this.y) + NEAR) * 1.6, ((lands ? MIN_CLEAR : alt1) + NEAR) * 1.6);
     const time = this.calm ? 0 : seconds ?? clamp(path.length * 0.85, 1, 7);
+    this.last = null;
     return new Promise((done) => {
       this.trip = { from: this.pos, dx, dy, path, alt1, pitch0: this.pitch, pitch1, heading0: this.heading, turn: lands ? ((land - this.heading + 540) % 360 + 360) % 360 - 180 : 0, lands, ground0: this.y - this.clear, t: 0, seconds: time, lift: 0, done };
     });
@@ -225,6 +226,7 @@ export class Rig {
     if (end) { this.trip = null; this.cut = false; trip.done(); }
   }
 
+  private last: { mx: number; my: number; dx: number; dy: number } | null = null; // the last step on foot, and the one asked for
   /** Is there something solid here or within `room` miles? */
   private tight(x: number, y: number, room: number): boolean {
     if (this.blocked([x, y])) return true;
@@ -233,8 +235,16 @@ export class Rig {
   }
   /** Moves on foot, never further than asked for in one go. Near a wall one turns aside just enough to keep clear of it. */
   private walk(dx: number, dy: number) {
-    const [x, y] = this.pos, far = Math.hypot(dx, dy);
-    if (!far) return;
+    const was = this.pos, far = Math.hypot(dx, dy), { last } = this;
+    if (!far) { this.last = null; return; }
+    this.turnAside(dx, dy, far);
+    const mx = this.lapDelta(was[0], this.pos[0]), my = this.pos[1] - was[1];
+    // In a pocket between walls one would go to and fro for ever. Who keeps pushing the same way stands still there.
+    if (last && mx * last.mx + my * last.my < 0 && dx * last.dx + dy * last.dy > 0.97 * far * Math.hypot(last.dx, last.dy)) this.moveTo(...was);
+    else if (mx || my) this.last = { mx, my, dx, dy };
+  }
+  private turnAside(dx: number, dy: number, far: number) {
+    const [x, y] = this.pos;
     if (this.blocked(this.pos)) { this.moveTo(x + dx, y + dy); return; } // inside a building: always let people out
     const ahead = [0, 1, 2, 3].every((k) => !this.blocked([x + (dx / far) * k * ARM, y + (dy / far) * k * ARM]));
     for (const room of [ARM, ARM / 2, 0]) { // the second is for narrow alleys, the last for a doorstep

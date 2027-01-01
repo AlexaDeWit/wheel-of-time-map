@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import type { Ctx, Place, WorldMeta, XY } from '../contracts';
 import { footprints, isBlocked, setFootprint, setWays } from '../layers/settlements/footprint';
+import { planTown } from '../layers/settlements/plan';
+import { Walkable } from '../layers/settlements/spot';
 import { Landing } from './landing';
 import { MIN_CLEAR, Rig } from './rig';
 
@@ -132,6 +134,24 @@ describe('streets', () => {
     }
     expect({ stuck, entered }).toEqual({ stuck: 0, entered: 0 });
     expect(most * 6000).toBeLessThan(1);
+  });
+  it('stands still in a tight corner of a town instead of trembling', () => {
+    const town = new Walkable(planTown({ id: 'emonds-field', type: 'village', importance: 1, pos: [0, 0], culture: 'andor' } as unknown as Place, { roads: [0, 2.5], blocked: () => false }));
+    let most = 0;
+    for (let k = 0; k < 9; k++) { // feet from the middle; each of these paths ends between two walls
+      const rig = rigAt([(463.7 + (k % 3) - 1) / 6000, -(20.7 + Math.floor(k / 3) - 1) / 6000], MIN_CLEAR, (p) => town.solid(p[0] * 6000, -p[1] * 6000));
+      rig.heading = 224.2;
+      const h = (rig.heading * Math.PI) / 180;
+      let side = 0, turns = 0;
+      for (let i = 0; i < 900; i++) {
+        const was = rig.pos;
+        rig.step(1 / 60, { ...still, ahead: 1 });
+        const now = ((rig.pos[0] - was[0]) * Math.cos(h) - (rig.pos[1] - was[1]) * Math.sin(h)) * 6000;
+        if (Math.abs(now) > 0.05) { if (now * side < 0) turns++; side = now; }
+      }
+      most = Math.max(most, turns);
+    }
+    expect(most).toBeLessThan(10);
   });
   it('waits again for a town that was visited before and left', async () => {
     setFootprint('hamlet', { pos: [300, 0], houses: 0.1, fields: 0.1, toward: [] });
