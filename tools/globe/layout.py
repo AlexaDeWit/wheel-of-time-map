@@ -251,14 +251,14 @@ REPORT = """# The world on a globe
 Made by `tools/globe/layout.py`. Flat book miles are laid on a globe {lap:,.0f} miles round. Not everything fits, so this is what was kept and what gave way.
 
 **Kept**
-- The Westlands from Arad Doman to the Spine: nine tenths of the ground within {core:.0f}% of its true size in every direction.
+- The Westlands from Arad Doman to the Spine: nine tenths of the ground within {core}% of its true size in every direction.
 - Tar Valon near 50 degrees north (here {lat:.0f}). No book gives its latitude. This is inferred from the 1997 guide's world map, give or take 6 degrees.
 - The two ice caps, round their poles.
-- The Morenal Ocean, close to Jordan's width but 11 to 21% wider. His notes, as quoted by Adam Whitehead, say 3,000 modern miles, which is 2,640 book miles. Here it is {mor:,.0f} at the latitude of Caemlyn and {mor2:,.0f} at the equator.
-- Seanchan, Shara's south and the Land of the Madmen: half of the ground within {far:.0f}%.
+- The Morenal Ocean, close to Jordan's width but {wide:.0f} to {wide2:.0f}% wider. His notes, as quoted by Adam Whitehead, say 3,000 modern miles, which is 2,640 book miles. Here it is {mor:,.0f} at the latitude of Caemlyn and {mor2:,.0f} at the equator.
+- Seanchan, Shara's south and the Land of the Madmen: half of the ground within {far}%.
 
 **Gave way**
-- The Aryth Ocean. The same notes say 11,000 modern miles (9,680 book miles) and the 1997 guide nearly 3,000 leagues. On a globe of this size the lands leave {ary:,.0f} miles at the latitude of Caemlyn, and {ary0:,.0f} at Tar Valon's. It is still about twice as wide as the Morenal there, and by far the larger ocean.
+- The Aryth Ocean. The same notes say 11,000 modern miles (9,680 book miles) and the 1997 guide nearly 3,000 leagues. On a globe of this size the lands leave {ary:,.0f} miles at the latitude of Caemlyn, and {ary0:,.0f} at Tar Valon's. It is still about twice as wide as the Morenal at Caemlyn's latitude, and by far the larger ocean.
 - The far north. Above about y 1,000, and north of Shara and Seanchan above y 500, the Blight and the Mountains of Dhoom are drawn narrower than in the flat data. Nobody in the books has measured them.
 - Shara's north for the same reason.
 
@@ -284,8 +284,8 @@ def report(g):
     shara, seanchan = (lambda y: X[np.abs(Y[:, 0] - y).argmin()][land[np.abs(Y[:, 0] - y).argmin()]].max()), (lambda y: X[np.abs(Y[:, 0] - y).argmin()][land[np.abs(Y[:, 0] - y).argmin()]].min())
     mor = lambda y: g.miles((shara(y), y), (seanchan(y), y))
     east, west = voyages(g, places['seandar']['pos'], places['falme']['pos'])
-    return REPORT.format(lap=LAP, core=np.percentile(off[core], 90), far=np.percentile(off[rest], 50), lat=float(g.lonlat(0, 0)[1]),
-                         mor=mor(-740), mor2=mor(-3040), ary=width(-740, -8000, -6000), ary0=width(0, -8000, -6000), east=east, west=west)
+    return REPORT.format(lap=LAP, core=math.ceil(np.percentile(off[core], 90)), far=math.ceil(np.percentile(off[rest], 50)), lat=float(g.lonlat(0, 0)[1]),
+                         mor=mor(-740), mor2=mor(-3040), wide=mor(-740) / 26.4 - 100, wide2=mor(-3040) / 26.4 - 100, ary=width(-740, -8000, -6000), ary0=width(0, -8000, -6000), east=east, west=west)
 
 
 if __name__ == '__main__':
