@@ -45,7 +45,8 @@ export function* floorSteps(parts: Part[]): Generator<void, (x: number, z: numbe
   };
 }
 
-export function* closeUp(town: Town, homes: Home[], floored: Floored, { x0, z0, x1, z1 }: Cell): Generator<void, Part[]> {
+/** `tiles` are the town's floor tiles, or at least those of this piece. */
+export function* closeUp(town: Town, homes: Home[], floored: Floored, { x0, z0, x1, z1 }: Cell, tiles = town.parts.filter((p) => p.shape === 'floor')): Generator<void, Part[]> {
   const out: Part[] = [], rng = seeded(hashText(`${x0},${z0}`)), between = (a: number, b: number) => a + (b - a) * rng();
   const add = (shape: Shape, mat: Part['mat'], use: Use, x: number, z: number, turn: number, w: number, h: number, d: number, up = 0, shade = between(0.9, 1.08), more: Pick<Part, 'seen' | 'far' | 'seed' | 'on'> = {}) => out.push({ shape, mat, use, x, z, turn, w, h, d, up, shade, order: 0, ...more });
   const tileAt = (x: number, z: number) => { const t = floored(x, z); return typeof t === 'object' ? t : undefined; };
@@ -53,7 +54,7 @@ export function* closeUp(town: Town, homes: Home[], floored: Floored, { x0, z0, 
 
   if (town.urban) {
     // Each tile seen from afar, cut smaller so that it follows the ground. The pieces keep its dye.
-    for (const p of town.parts) if (p.shape === 'floor' && inside(p.x, p.z)) {
+    for (const p of tiles) if (inside(p.x, p.z)) {
       const n = Math.ceil(p.w / TILE), size = p.w / n;
       for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
         const x = p.x + (i + 0.5) * size - p.w / 2, z = p.z + (j + 0.5) * size - p.d / 2;
