@@ -6650,14 +6650,15 @@
      "to": "caemlyn",
      "how": "direction",
      "dir": "SSW",
-     "miles": 10,
+     "miles_range": [30, 50],
      "src": [
       {
-       "book": "Companion"
+       "book": "TPoD",
+       "ch": 28
       }
      ],
-     "stated": true,
-     "note": "distance stated, direction inferred"
+     "stated": false,
+     "note": "Reckoned from eight days of travel to Cullen's Crossing. The Companion's ten miles to Caemlyn fits Cullen's Crossing, not this village"
     }
    ],
    "src": [
@@ -6691,10 +6692,6 @@
    "region": "andor",
    "importance": 5,
    "rel": [
-    {
-     "to": "harlon-bridge",
-     "how": "near"
-    },
     {
      "to": "caemlyn",
      "how": "direction",
@@ -8721,11 +8718,13 @@
    "rel": [
     {
      "to": "black-hills",
-     "how": "near"
+     "how": "direction",
+     "dir": "W"
     },
     {
      "to": "river-arinelle",
-     "how": "near"
+     "how": "direction",
+     "dir": "E"
     }
    ],
    "src": [
@@ -8752,11 +8751,13 @@
    "rel": [
     {
      "to": "black-hills",
-     "how": "near"
+     "how": "direction",
+     "dir": "W"
     },
     {
      "to": "river-arinelle",
-     "how": "near"
+     "how": "direction",
+     "dir": "E"
     }
    ],
    "src": [
@@ -8783,11 +8784,13 @@
    "rel": [
     {
      "to": "black-hills",
-     "how": "near"
+     "how": "direction",
+     "dir": "W"
     },
     {
      "to": "river-arinelle",
-     "how": "near"
+     "how": "direction",
+     "dir": "E"
     }
    ],
    "src": [
@@ -8814,11 +8817,13 @@
    "rel": [
     {
      "to": "black-hills",
-     "how": "near"
+     "how": "direction",
+     "dir": "W"
     },
     {
      "to": "river-arinelle",
-     "how": "near"
+     "how": "direction",
+     "dir": "E"
     }
    ],
    "src": [

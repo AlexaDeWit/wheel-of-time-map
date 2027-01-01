@@ -18,6 +18,7 @@ const server = await serve(args.dir), browser = await launch(), page = await bro
 const url = new URL(server.url);
 url.searchParams.set('tier', 'low');
 if (args.world) url.searchParams.set('world', args.world);
+url.searchParams.set('hour', '12'); // or the day would go on and change the colors
 await page.goto(url.href);
 await page.waitForFunction(() => window.__map, null, { timeout: 60_000 });
 await page.evaluate(() => window.__map.ready);

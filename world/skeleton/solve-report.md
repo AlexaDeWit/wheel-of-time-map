@@ -1,19 +1,11 @@
 # Position report
 
-464 features, 2571 constraints, fit cost 313.6 (starts: 314, 314, 314, 314, 314, 314, 314, 314, 314, 314, 314, 314).
+464 features, 2575 constraints, fit cost 244.5 (starts: 245, 245, 245, 245, 245, 245, 245, 245, 245, 245, 245, 245).
 
 ## Statements that cannot all be true
 
 Strain is the miss divided by how loosely the statement was read. Above 2 the solver has mostly set the statement aside.
 
-- **5.5** stedding-taishin near black-hills (stated): off by 132 miles, solved 157 miles W. LoC 20; Companion
-- **5.5** stedding-shamendar near black-hills (stated): off by 132 miles, solved 157 miles W. LoC 20; Companion
-- **5.5** stedding-leitiang near black-hills (stated): off by 132 miles, solved 157 miles W. LoC 20; Companion
-- **5.5** stedding-tsochan near black-hills (stated): off by 132 miles, solved 157 miles W. LoC 20; Companion
-- **5.5** stedding-tsochan near river-arinelle (stated): off by 132 miles, solved 157 miles E. LoC 20; Companion
-- **5.5** stedding-leitiang near river-arinelle (stated): off by 132 miles, solved 157 miles E. LoC 20; Companion
-- **5.5** stedding-shamendar near river-arinelle (stated): off by 132 miles, solved 157 miles E. LoC 20; Companion
-- **5.5** stedding-taishin near river-arinelle (stated): off by 132 miles, solved 157 miles E. LoC 20; Companion
 - **4.4** arad-doman estimated at [-1620, -60] by corrections: off by 221 miles, solved 1493 miles W. TGS 29; CoT prologue; Companion
 - **3.4** mardecin in amadicia (stated): off by 269 miles, solved 270 miles WNW. TFoH 8; TFoH 9; Companion
 - **3.2** toman-head between arad-doman and tarabon (stated): off by 79 miles, solved 84 miles WNW. TGH 29; TGH 44; LoC 20; Map
@@ -96,14 +88,19 @@ Strain is the miss divided by how loosely the statement was read. Above 2 the so
 
 ## Loosest places
 
+- stedding-shamendar: 607 miles
+- stedding-sherandu: 606 miles
+- stedding-tsochan: 605 miles
+- stedding-leitiang: 605 miles
+- stedding-taishin: 605 miles
+- stedding-wenchen: 604 miles
+- stedding-chandar: 604 miles
+- stedding-mintai: 603 miles
 - abandoned-stedding-arafel: 602 miles
-- stedding-wenchen: 601 miles
-- stedding-mintai: 600 miles
+- toman-head-waygate: 600 miles
 - abandoned-stedding-arad-doman: 600 miles
-- stedding-leitiang: 600 miles
-- stedding-tsochan: 600 miles
-- stedding-taishin: 600 miles
-- stedding-shamendar: 600 miles
+- stedding-shangtai-waygate: 600 miles
+- abandoned-stedding-toman-head: 493 miles
 - asinbayar: 0 miles
 - qirat: 0 miles
 - noren-mshar: 0 miles
@@ -131,8 +128,3 @@ Strain is the miss divided by how loosely the statement was read. Above 2 the so
 - illian-waygate: 0 miles
 - sharan-trade-town-5: 0 miles
 - sharan-trade-town-4: 0 miles
-- shara-pass: 0 miles
-- seandar: 0 miles
-- illian-city: 0 miles
-- weesin: 0 miles
-- venir-mountains: 0 miles

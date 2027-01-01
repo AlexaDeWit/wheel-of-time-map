@@ -24,7 +24,7 @@ export function house(b: Raise, { wide = 1, high = 1, windows = [-2.5, -1.45, -0
   const size: [number, number, number] = [HOUSE.rx * 2 * wide, HOUSE.h * high, HOUSE.out * 2 * wide], tone = b.between(0.92, 1.08), face = HOUSE.face * wide, first = Math.floor(b.rng() * 4);
   const flowers = dyes ?? [0, 1, 2].map((k) => FLOWERS[(first + k) % 4]);
   b.put('earth-house', GRASS, 0, 0, 0, { size, seen: 0, shade: tone }).put('grass-house', GRASS, 0, 0, 0, { size, seen: 2, shade: tone * 1.1 });
-  flowers.forEach((dye, k) => b.put(`flowers-house-${k}`, dye, 0, 0, 0, { size, seen: 5, shade: 1.08 }));
+  flowers.forEach((dye, k) => b.put(`flowers-house-${k}`, dye, 0, 0, 0, { size, seen: 3, shade: 1.08 }));
   b.put('mouth-house', STONE, 0, 0, 0, { size, seen: 0, shade: GRAY }).put('steps-house', STONE, 0, 0, ((HOUSE.foot + HOUSE.top) / 2) * wide, { size: [HOUSE.half * 2 * wide, HOUSE.bank * high, (HOUSE.top - HOUSE.foot) * wide], seen: 0, shade: GRAY * 1.1 });
   b.put('yard', STONE, 0, 0.1, face + 3.4 * wide, { size: [HOUSE.half * 2 * wide, undefined, 7.5 * wide], shade: GRAY * 1.05, seen: 0 });
   b.put('tread-house', LANE, 0, 0, 0, { size, seen: 0, shade: TROD });
@@ -57,7 +57,7 @@ export function greatTree(b: Raise, x: number, z: number, big = 1) {
   for (const [n, r, y, w, h, shade] of [[13, 168, 4, 118, 62, 0.94], [10, 120, 50, 126, 74, 1.02], [6, 66, 94, 128, 82, 1.1], [1, 0, 138, 146, 88, 1.16]] as const) for (let i = 0; i < n; i++) {
     const a = ((i + 0.35 * at.rng() + n * 0.1) / n) * 6.283, k = at.between(0.9, 1.14);
     const bough = at.from(r * big * Math.cos(a), up + (y + at.between(-10, 10)) * big, r * big * Math.sin(a), at.rng() * 6), how = { size: s(w * k, h, w * k), shade: shade * leaf * 1.15 };
-    bough.put('wild-great-leaves', GREAT, 0, 0, 0, { ...how, seen: 0 }).put('wild-great-sprays', GREAT, 0, 0, 0, { ...how, seen: 5 });
+    bough.put('wild-great-leaves', GREAT, 0, 0, 0, { ...how, seen: 0 }).put('wild-great-sprays', GREAT, 0, 0, 0, { ...how, seen: 2.6 });
   }
 }
 /** An ordinary tree, `high` feet tall: oak, beech, paperbark or pine. */

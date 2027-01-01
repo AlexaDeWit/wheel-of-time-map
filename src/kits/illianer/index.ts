@@ -5,7 +5,8 @@ import { houses } from './houses';
 import { badger, dolphin } from './inns';
 import { palaces } from './palaces';
 import { parts } from './parts';
+import { grand, grandPlaces } from './square';
 import { GRAY, GREENISH, MARBLE, RED_STONE, ROSY, WHITE } from './stuffs';
 
-const kit: CultureKit = { id: 'illianer', name: 'Illian', people: 'illianer', lasts: [WHITE, MARBLE, GRAY, ROSY, GREENISH, RED_STONE], parts, houses, buildings: [badger, dolphin, bridge, ...palaces] };
+const kit: CultureKit = { id: 'illianer', name: 'Illian', people: 'illianer', lasts: [WHITE, MARBLE, GRAY, ROSY, GREENISH, RED_STONE], parts: { ...parts, ...grand }, houses, buildings: [badger, dolphin, bridge, ...palaces, ...grandPlaces] };
 export default kit;

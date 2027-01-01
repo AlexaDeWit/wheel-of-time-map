@@ -1,9 +1,11 @@
 // What holds for every stedding on the map, whatever its seed gives it.
 import { describe, expect, it, vi } from 'vitest';
-import type { Place } from '../../contracts';
+import { FEET_PER_MILE, type Place } from '../../contracts';
 import skeleton from '../../../world/skeleton/places.json';
 import type { Placed } from '../../kits/format';
+import { GRASS } from './kits';
 import { Builder, isStedding, planTown } from './plan';
+import { Walkable } from './spot';
 
 const places = (skeleton as unknown as Place[]).filter(isStedding), lived = places.filter((p) => p.status === 'inhabited');
 interface Built { parts: readonly Placed[]; x: number; z: number; turn: number }
@@ -41,6 +43,7 @@ describe.each(['stedding-tsofu', 'stedding-shangtai', 'stedding-yandar'])('%s', 
     for (const s of ['wild-stump', 'earth-hall', 'waygate']) expect(of(s).length, s).toBe(1);
     const gate = of('waygate')[0], out = Math.hypot(gate.x, gate.z);
     expect(out).toBeGreaterThan(Math.max(...of('earth-house').map((h) => h.x * (gate.x / out) + h.z * (gate.z / out))));
+    for (const t of of('wild-great-trunk')) expect(Math.hypot(t.x, t.z)).toBeLessThan(out);
     expect(town.parts.every((p) => p.shape === 'strip')).toBe(true);
   });
   it('tells the wood what to keep clear', () => { for (const b of built) if (!/ramp|root/.test(b.parts[0].shape)) expect(town.clear!.some((c) => Math.hypot(c.x - b.x, c.z - b.z) < c.r), b.parts[0].shape).toBe(true); });
@@ -53,9 +56,22 @@ it('builds nothing in water', () => {
 
 it('has no Great Trees where nobody lives, and nothing green in the Blight', () => {
   for (const p of places.filter((q) => q.status !== 'inhabited')) {
-    const { shapes, of } = lay(p);
+    const { shapes, built, of } = lay(p);
     expect([...shapes].filter((s) => s.includes('great')), p.id).toEqual([]);
     if (p.id === 'artur-hawkwing-statue-ruin') { for (const s of ['wild-giant-eye', 'wild-giant-hand', 'wild-pool']) expect(of(s).length).toBe(1); expect(shapes.has('ogier:wild-trunk')).toBe(false); }
-    else expect(of('wild-trunk').length > 50, p.id).toBe(p.region !== 'great-blight');
+    else if (p.region === 'great-blight') expect(built.flatMap((b) => b.parts).filter((q) => q.mat === GRASS || q.mat.startsWith('leaf')), p.id).toEqual([]);
+    else expect(of('wild-trunk').length, p.id).toBeGreaterThan(50);
   }
 });
+
+it('draws a Waygate where its own place on the map is', () => {
+  for (const [id, gate] of [['stedding-tsofu', 'tsofu-waygate'], ['stedding-shangtai', 'stedding-shangtai-waygate'], ['abandoned-stedding-toman-head', 'toman-head-waygate']]) {
+    const at = (q: string) => (skeleton as unknown as Place[]).find((p) => p.id === q)!, [a, b] = [at(id), at(gate)], [g] = lay(a).of('waygate');
+    expect(Math.hypot((b.pos[0] - a.pos[0]) * FEET_PER_MILE - g.x, (a.pos[1] - b.pos[1]) * FEET_PER_MILE - g.z), id).toBeLessThan(10);
+  }
+});
+it('lets people walk its paths, over the roots of Great Trees and round their trunks', () => {
+  const town = planTown(places.find((p) => p.id === 'stedding-tsofu')!, { roads: [], blocked: () => false }), walk = new Walkable(town);
+  const shut = town.streets.flatMap((s) => s.pts.slice(1, -1)).filter(([x, z]) => Math.hypot(x, z) > 215 && walk.solid(x, z)); // the round stump counts as square
+  expect(shut).toEqual([]);
+}, 20_000);

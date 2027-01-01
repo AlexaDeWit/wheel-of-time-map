@@ -1,4 +1,5 @@
 // What every kit has to keep to. docs/KITS.md says why.
+import { isDeepStrictEqual } from 'node:util';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { allKits } from './all';
@@ -6,7 +7,7 @@ import { EAVES } from '../layers/settlements/plan';
 import { shape } from '../layers/settlements/shapes';
 import { common } from './common';
 import { EAVE, Raise, SAG, type Form, type Forms, type Placed, type Say } from './format';
-import { apart, modelled } from './geometry';
+import { apart, modelled } from './shapes';
 import { Model } from './model';
 import { PANTILE, SLATES, hipped, pitched } from './roofs';
 import { alone, lane, plotFor, quartersOf, raiseBuilding, raiseHouse } from './plots';
@@ -24,7 +25,9 @@ const tone = ({ pos, shade }: Model) => {
   return sum / all;
 };
 const formOf = (p: Placed): Form | null => { const [kit, part] = p.shape.split(':'); return part ? (kit === 'common' ? common : allKits.find((k) => k.id === kit)!.parts)[part] : null; };
-const triangles = (parts: Placed[]) => parts.reduce((n, p) => { const f = formOf(p); return n + (f ? modelled(f.fine).triangles : 12); }, 0);
+const counted = new Map<Form, number>(); // a palace lays the same part a thousand times: model it once
+const fineOf = (f: Form) => { let n = counted.get(f); if (n === undefined) counted.set(f, (n = modelled(f.fine).triangles)); return n; };
+const triangles = (parts: Placed[]) => parts.reduce((n, p) => { const f = formOf(p); return n + (f ? fineOf(f) : 12); }, 0);
 
 it('turns every face of a box and a beam outwards', () => {
   expect(volume(new Model().box(0, 0, 0, 2, 3, 4))).toBeCloseTo(24);
@@ -111,14 +114,14 @@ describe.each(allKits.map((k) => [k.id, k] as const))('%s', (id, kit) => {
     fair([...building.says, ...(building.sign ? [building.sign] : [])]);
     const parts = raiseBuilding(kit, building);
     expect(strains(parts)).toEqual([]);
-    for (const p of parts) { expect(Math.abs(p.x)).toBeLessThanOrEqual(building.ground[0] / 2); expect(Math.abs(p.z)).toBeLessThanOrEqual(building.ground[1] / 2); }
+    expect(parts.filter((p) => !(Math.abs(p.x) <= building.ground[0] / 2 && Math.abs(p.z) <= building.ground[1] / 2))).toEqual([]);
     const acres = (building.ground[0] * building.ground[1]) / 43_560; // a palace fills as much of the screen as the street it stands in place of
     expect(parts.length).toBeLessThanOrEqual(Math.max(600, 160 * acres));
     expect(triangles(parts)).toBeLessThanOrEqual(Math.max(160_000, 60_000 * acres));
     for (const state of DECAYS) {
       const left = ruin(kit, parts, state);
       expect(strains(left)).toEqual([]);
-      expect(ruin(kit, parts, state)).toEqual(left);
+      expect(isDeepStrictEqual(ruin(kit, parts, state), left), 'the same ruin twice').toBe(true); // as strict as toEqual, which takes seconds over a palace
       if (state !== 'empty') expect(left.filter((p) => p.shape.endsWith('-end'))).toEqual([]);
     }
   });
@@ -168,4 +171,14 @@ it('a ruin in a dry land gets sand and scrub, and no forest', () => {
   }
   for (const s of ['common:drift', 'common:scrub', 'common:worn-wall']) expect(grown).toContain(s);
   for (const s of ['common:creeper', 'common:roots', 'crown', 'trunk']) expect(grown).not.toContain(s);
+});
+
+it('a ruin in the Blight gets sickly growth, and nothing green', () => {
+  const kit = { ...allKits.find((k) => k.id === 'shienar')!, land: 'blight' as const }, grown = new Set<string>();
+  for (const b of kit.buildings.slice(0, 2)) {
+    const before = new Set(raiseBuilding(kit, b).map((p) => p.mat));
+    for (const p of ruin(kit, raiseBuilding(kit, b), 'buried')) if (!before.has(p.mat)) grown.add(p.mat);
+  }
+  expect(grown).toContain('blighted');
+  for (const m of ['leaf', 'trunk']) expect(grown).not.toContain(m);
 });

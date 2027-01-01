@@ -10,16 +10,16 @@ import { FEET_PER_MILE, type Ctx, type Landmark, type Layer, type Place, type XY
 import { warmth } from '../../core/shader';
 import { isFilled, type Pad } from '../../core/pad';
 import { padsOf } from '../../core/pads';
-import { COUNTRY, type Neighbour } from './country';
+import { COUNTRY, FLOOR, SEEN, Use } from './basics';
+import type { Neighbour } from './country';
 import { dropFootprint, setFootprint, setWays } from './footprint';
 import { bareFt, livedIn, suburbs, type Lived } from './lived';
 import { charts } from './charts';
-import { SEEN } from './close';
 import { Desk, type Job } from './desk';
 import type { CloseNumbers, DistrictNumbers, TownNumbers } from './draft';
-import { FLOOR, isDrawn, isTown, radiusFt, Use } from './plan';
+import { isDrawn, isTown, radiusFt } from './size';
 import { Walkable } from './spot';
-import { colour, EASE, Pool, RISEN, stocked, uBlocks, uSeen, WET, type Show, type Stock } from './pool';
+import { colour, EASE, Pool, type Claim, RISEN, stocked, uBlocks, uSeen, WET, type Show, type Stock } from './pool';
 import { AT, BLOCK, PART, ROW } from './stock';
 import { isWet, readLines, survey, surveyCountry, wetNow, type Clear } from './site';
 
@@ -36,7 +36,7 @@ const SLICE_MS = { low: 3, mid: 4, high: 5 } as const;             // building t
 type Box = [number, number, number, number];
 
 /** What a district looks like from its own streets. */
-interface Close { job: Job<CloseNumbers> | null; /** Taking in what the job brought. */ taking: Generator<false, Stock> | null; stock: Stock | null; part: number; stale: boolean; /** Seated at least once. */ ready: boolean; /** Seconds since it was first drawn. */ age: number }
+interface Close { job: Job<CloseNumbers> | null; /** Taking in what the job brought. */ taking: Generator<false, Stock> | null; /** Its kinds, until the stock has them. */ claim: Claim | null; stock: Stock | null; part: number; stale: boolean; /** Seated at least once. */ ready: boolean; /** Seconds since it was first drawn. */ age: number }
 interface District extends Omit<DistrictNumbers, 'far'> {
   town: TownState; /** Its place in the town's list. */ nth: number; /** Its town has been laid out anew, or is far behind. */ gone?: true;
   /** Feet above the sea. */
@@ -92,9 +92,7 @@ function wetness(t: TownState): number {
 
 /** Takes districts off the graphics card. */
 function letGo(list: District[]) { for (const d of list) { pool.drop(d.far); leave(d); near.delete(d); d.gone = true; } }
-function leave(d: District) { if (d.close?.job) desk.cancel(d.close.job); if (d.close?.stock) pool.drop(d.close.stock); d.close = null; }
-/** The pool's own number for each of a draft's keys. */
-const kindsOf = (keys: string[]) => keys.map(pool.kind);
+function leave(d: District) { if (d.close?.job) desk.cancel(d.close.job); if (d.close?.stock) pool.drop(d.close.stock); d.close?.claim?.free(); d.close = null; }
 
 /** Can water be told from land here? */
 const dryLand = (t: TownState) => !t.level && !!t.laid && !t.laid.drowned;
@@ -109,6 +107,7 @@ function distant(t: TownState): boolean {
 function abandon(t: TownState) {
   if (t.job) desk.cancel(t.job);
   if (t.asked) desk.drop(t.asked);
+  t.draft?.return();
   t.draft = t.job = null;
   t.asked = 0;
 }
@@ -122,14 +121,17 @@ function* layOut(t: TownState): Generator<boolean, void> {
   t.asked = key;
   while (!job.done) yield desk.waits(job);
   t.job = null;
-  const { urban, tiles, districts, reach, built, toward, walk, spots, keys: names, mats } = job.done, kinds: number[] = [], list: District[] = [];
-  for (const name of names) { kinds.push(pool.kind(name)); yield false; }
-  while (!pool.made(kinds)) yield true;
+  const { urban, tiles, districts, reach, built, toward, walk, spots, keys: names, mats } = job.done, list: District[] = [], claims: Claim[] = [];
+  try {
+  for (const d of districts) { claims.push(pool.claim(names, d.far.uses)); yield false; }
+  for (const c of claims) while (!pool.made(c)) yield true;
   for (const [nth, d] of districts.entries()) {
-    list.push({ ...d, town: t, nth, elevFt: 0, far: yield* stocked(d.far, kinds, mats, style), feet: Infinity, inView: false, close: null, row: [0, 0, 0, 0] });
+    list.push({ ...d, town: t, nth, elevFt: 0, far: Object.assign(yield* stocked(d.far, claims[nth].kinds, mats, style), { claim: claims[nth] }), feet: Infinity, inView: false, close: null, row: [0, 0, 0, 0] });
     yield false;
   }
   if (ctx.style !== style) for (const d of list) { colour(d.far, ctx.style); yield false; }
+  claims.length = 0; // the districts have them now
+  } finally { for (const c of claims) c.free(); }
   t.reach = reach;
   const was = t.pos;
   t.pos = [t.place.pos[0] + shift[0] / FEET_PER_MILE, t.place.pos[1] - shift[1] / FEET_PER_MILE];
@@ -182,6 +184,13 @@ function lieOf(t: TownState, { tiles, lies, lain }: Laid, tile: number): number 
   return at;
 }
 
+/** The ground under a whole building, in miles. */
+function rootOf(t: TownState, { roots, rootFt, read }: Stock, k: number): number {
+  if (read[k] === grounds) return rootFt[k];
+  read[k] = grounds;
+  point[0] = t.pos[0] + roots[k * 2] / FEET_PER_MILE; point[1] = t.pos[1] - roots[k * 2 + 1] / FEET_PER_MILE;
+  return (rootFt[k] = ground());
+}
 /** Stores the ground under one part. With a box, only if it stands in there. */
 function seatOne(t: TownState, b: Stock, i: number, box?: Box, drowned = false) {
   const own = b.data, r = i * PART, dx = own[r + AT.x], dy = -own[r + AT.z], e = r + AT.ground, lean = r + AT.deep + 1, use = Math.floor(own[r + AT.use]), house = use === Use.House || use === Use.Quarter || use === Use.Ward;
@@ -191,7 +200,8 @@ function seatOne(t: TownState, b: Stock, i: number, box?: Box, drowned = false) 
   }
   b.stale[Math.floor(i / BLOCK)] = 1;
   point[0] = t.pos[0] + dx; point[1] = t.pos[1] + dy;
-  own[e] = !drowned && house && t.wet > 0 && !t.level && isWet(ctx.terrain, point) ? WET : ground(); // docks stand in the water
+  own[e] = !drowned && house && t.wet > 0 && !t.level && isWet(ctx.terrain, point) ? WET : b.root[i * 2] < 0 ? ground() : rootOf(t, b, b.root[i * 2]); // docks stand in the water
+  own[e + 1] = b.root[i * 2 + 1] < 0 ? own[e] : rootOf(t, b, b.root[i * 2 + 1]);
   if (!b.leans[i]) return;
   const on = b.on[i], laid = b.layered[i], town = t.laid!;
   if (on >= 0) {
@@ -371,19 +381,20 @@ function comeClose(until: number) {
   let fresh = 0;
   for (const d of first) {
     if (!d.close && fresh++) continue; // one a frame, as looking at its ground takes a moment
-    const t = d.town, c = (d.close ??= { job: desk.close({ key: t.laid!.key, district: d.nth, wet: dryLand(t) ? { n: LOOKS, at: wetNow(ctx.terrain, t.pos, d, LOOKS) } : undefined }), taking: null, stock: null, part: 0, stale: false, ready: false, age: 0 });
+    const t = d.town, c = (d.close ??= { job: desk.close({ key: t.laid!.key, district: d.nth, wet: dryLand(t) ? { n: LOOKS, at: wetNow(ctx.terrain, t.pos, d, LOOKS) } : undefined }), taking: null, claim: null, stock: null, part: 0, stale: false, ready: false, age: 0 });
     while (c.job && !c.job.done) { if (performance.now() > until) return; if (desk.waits(c.job)) break; }
     if (c.job) {
       if (!c.job.done) continue;
-      const { stock, keys, mats } = c.job.done, kinds = kindsOf(keys);
-      if (!pool.made(kinds)) continue;
-      c.taking = stocked(stock, kinds, mats, ctx.style);
+      const { stock, keys, mats } = c.job.done;
+      c.claim ??= pool.claim(keys, stock.uses);
+      if (!pool.made(c.claim)) continue;
+      c.taking = stocked(stock, c.claim.kinds, mats, ctx.style);
       c.job = null;
     }
     while (c.taking) {
       if (performance.now() > until) return;
       const step = c.taking.next();
-      if (step.done) { c.stock = step.value; c.taking = null; }
+      if (step.done) { c.stock = step.value; c.stock.claim = c.claim!; c.taking = c.claim = null; }
     }
     const b = c.stock!;
     if (c.stale && (c.ready || c.part)) { c.stale = false; c.part = 0; }
@@ -441,7 +452,7 @@ function beside(at: XY): [Neighbour[], Clear[]] {
   const near: Neighbour[] = [], clear: Clear[] = [];
   for (const t of towns) if (!t.country) {
     const x = (t.pos[0] - at[0]) * FEET_PER_MILE, z = (at[1] - t.pos[1]) * FEET_PER_MILE, run = t.R * suburbs(t.place), bare = bareFt(t.place.id);
-    if (Math.max(Math.abs(x), Math.abs(z)) > COUNTRY / 2 + t.R * 1.5 + 9000 + run * 3) continue;
+    if (Math.max(Math.abs(x), Math.abs(z)) > COUNTRY / 2 + t.R * 1.5 + Math.max(9000, bare) + run * 3) continue;
     // planTown() builds this far out along the roads itself.
     near.push({ x, z, r: bare ? t.R + bare : t.R * 1.05 + Math.min(t.R * 0.38, 4000), run, fields: bare ? t.R + bare : t.R * 1.1 + Math.min(t.R * 1.8, 9000) });
     clear.push({ x, z, r: bare ? t.R + bare : t.R * 1.1 });
@@ -503,9 +514,10 @@ const settlements: Layer = {
     // Tar Valon stands on its landmark's island, which is level.
     const island = towns.find((t) => t.place.id === 'tar-valon');
     if (island && models['../../landmarks/white-tower/index.ts']) island.level = true;
+    desk = new Desk();
+    await desk.ready; // null where a worker does the work
     pool = new Pool(c, c.style);
     for (const key of USUAL) pool.kind(key);
-    desk = new Desk();
     readLines(c);
     stop = c.terrain.onRefine((x0, y0, x1, y1) => {
       grounds++;
@@ -581,7 +593,7 @@ const settlements: Layer = {
       for (const d of list) {
         if (!d.far.shown.length && !d.close?.stock?.shown.length) continue;
         const { close } = d;
-        row[7] = 0;
+        row[7] = 1; // parts of great buildings come in by size from afar too
         if (t.country) { // it rises while it is far too small to see
           const away = Math.hypot(at.x + d.x * FT - camera.position.x, at.y - camera.position.y, at.z + d.z * FT - camera.position.z), from = OPEN[quality.tier];
           row[6] = t.grown * Math.min(1, Math.max(0, (from - away) / (from * 0.3)));

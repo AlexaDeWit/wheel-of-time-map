@@ -4,7 +4,8 @@ import type { CultureKit } from '../format';
 import { farm } from './al-thor-farm';
 import { houses } from './houses';
 import { parts } from './parts';
+import { ferryInn, landing, REDSTONE } from './taren-ferry';
 import { inn } from './winespring-inn';
 
-const kit: CultureKit = { id: 'two-rivers', name: 'The Two Rivers', people: 'two-rivers', lasts: ['stone', BRICK], parts, houses, buildings: [inn, farm] };
+const kit: CultureKit = { id: 'two-rivers', name: 'The Two Rivers', people: 'two-rivers', lasts: ['stone', BRICK, REDSTONE], parts, houses, buildings: [inn, farm, landing, ferryInn] };
 export default kit;

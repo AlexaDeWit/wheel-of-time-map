@@ -111,7 +111,7 @@ export const trees: Forms = {
   'wild-great-bark': { size: [84, BOLE, 84], stretch: 1.5, fine: bark, plain: 'bare' },
   'wild-great-limbs': { size: [240, 200, 240], stretch: 1.7, fine: (m) => limbs(m, true), plain: (m) => limbs(m, false) },
   'wild-great-boughs': { size: [240, 200, 240], stretch: 1.7, fine: (m) => limbs(m, true, true), plain: 'bare' },
-  'wild-great-leaves': { size: [100, 30, 100], stretch: 3.3, fine: (m) => pad(m, 22, 6, 0, 1), plain: (m) => pad(m, 9, 2, 0, 0) },
+  'wild-great-leaves': { size: [100, 30, 100], stretch: 3.3, fine: (m) => pad(m, 16, 4, 0, 1), plain: (m) => pad(m, 9, 2, 0, 0) },
   'wild-great-sprays': { size: [100, 30, 100], stretch: 3.3, fine: (m) => pad(m, 0, 0, 780, 1), plain: 'bare' },
   'wild-great-root': { size: [28, 6, 100], stretch: 1.6, fine: (m) => root(m, true), plain: (m) => root(m, false) },
   'wild-trunk': { size: [9, 46, 9], stretch: 2.6, fine: (m) => trunk(m, true), plain: (m) => trunk(m, false) },

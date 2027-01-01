@@ -2,6 +2,7 @@
 // leave open follows real towns that match on climate and materials, and is a guess for this map.
 // No colours here: a tint names a ground colour from the style pack.
 import { Biome, type Role } from '../../contracts';
+import type { Dress } from './dress';
 
 /** A material: a role, or a role dyed with one of the pack's ground colours. */
 export type Mat = Role | `${Role}|${number}`;
@@ -25,6 +26,8 @@ export type Mark =
 
 export interface Look { body: Mix<Mat>; roof: Mix<Mat> }
 export interface Kit extends Look {
+  /** The houses it takes from the building kits, if it does. */
+  dress?: Dress;
   layout: 'streets' | 'grid' | 'hold' | 'stedding';
   shape: Mix<'gable' | 'hip' | 'flat' | 'stack' | 'cone'>;
   /** Roof height against the house's depth. Steep sheds snow. */

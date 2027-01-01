@@ -29,7 +29,7 @@ function cardPicks({ things: all, rows }: Picked, camera: PerspectiveCamera): Sh
   for (let b = 0; b * ROW < rows.length; b++) if (rows[b * ROW + 3]) for (let i = b * BLOCK; i < (b + 1) * BLOCK; i++) {
     const r = rows.subarray(b * ROW, (b + 1) * ROW), d = things.subarray(i * PART, (i + 1) * PART), use = Math.floor(d[AT.use]), seed = d[AT.use] - use, laid = use === 7;
     const e = d.subarray(AT.ground), dry = laid || e[0] > -5;
-    const root = (h: number) => new Vector3(r[0] + d[AT.x], h - camera.position.y, r[1] + d[AT.z]), feet = root(e[laid ? 1 : 0]).length() / FT;
+    const root = (h: number) => new Vector3(r[0] + d[AT.x], h - camera.position.y, r[1] + d[AT.z]), feet = root(e[1]).length() / FT;
     const grown = (big: number, s: number) => { const from = big * uSeen.value * (1 - s * 0.2); return ease((from - feet) / (from / 2)); }, within = (share: number) => (share > 0 ? ease((share * (1 + EASE) - d[AT.order]) / (share * EASE)) : 0);
     const spot = Math.sin(d[AT.x] * 12.98 + d[AT.z] * 78.23) * 4375.5, big = Math.abs(d[AT.seen]), shows = big ? grown(big, spot - Math.floor(spot)) * r[7] : 1, own = grown(SEEN, seed) * r[7];
     const span = feet / uBlocks.value.x, wide = feet / uBlocks.value.y, sunk = (v: number) => ease((v - RISEN - seed * 0.1) / (0.9 - RISEN)), risen = (v: number) => ease((v - RISEN + 0.2 - seed * 0.1) / 0.1);
@@ -51,7 +51,7 @@ async function start(places: Place[], tier: 'low' | 'high' = 'low', lines: Line[
   const ctx = {
     scene, camera, space, flight, quality: { tier }, renderer: { getDrawingBufferSize: (v: { set(x: number, y: number): unknown }) => v.set(390, 844),
       domElement: { clientHeight: tall }, compileAsync: async () => {}, compute: () => {},
-      getArrayBufferAsync: async () => { const each = new Uint32Array(200); for (const p of shown()) each[p.kind]++; return each.buffer; },
+      getArrayBufferAsync: async () => { const each = new Uint32Array(512); for (const p of shown()) each[p.kind]++; return each.buffer; },
     }, style: { material, biomeColor: new Array(40).fill('#808080') },
     terrain: { elevFt: () => 100, cover: () => null, onRefine: (cb: typeof refine[number]) => { refine.push(cb); return () => {}; } },
     world: { places, lines, regions: [], meta: { xMin: -11000, xMax: 11000, yMin: -5000, yMax: 5000 } },
@@ -112,7 +112,7 @@ describe('the settlements layer', { timeout: 60_000 }, () => {
     expect(before).toBeLessThan(land() / 4);
   });
   it('lands nobody in the next hamlet who asked for a place without streets', async () => {
-    const a = await start([place('stedding-tanhal', [0.4, 0.9], 'ogier', 'stedding'), place('caemlyn', [12, 0], 'andoran')]);
+    const a = await start([place('cold-rocks', [0.4, 0.9], 'aiel', 'town'), place('caemlyn', [12, 0], 'andoran')]);
     a.look([0.4, 0.9], 2000); await a.run(400);
     expect(a.shown().length).toBeGreaterThan(50);
     for (let x = -4; x < 4; x += 0.5) for (let y = -4; y < 4; y += 0.5) {
@@ -241,9 +241,9 @@ describe('the settlements layer', { timeout: 60_000 }, () => {
   });
   it('stands blocks for houses of every kind, and never in a river through the town', async () => {
     const narrow = (x: number) => ({ id: 'r', name: 'r', type: 'river', importance: 1, points: [[x, 20, 0, 0.03], [x, -20, 0, 0.03]] }) as unknown as Line;
-    for (const [id, culture, type, x] of [['emonds-field', 'two-rivers', 'village', 5], ['stedding-tsofu', 'ogier', 'stedding', 5], ['cold-rocks', 'aiel', 'town', 5], ['shadar-logoth', 'shadow', 'ruin', 5], ['jehannah', 'ghealdanin', 'city', 0.1], ['baerlon', 'andoran', 'town', 0.1]] as const) {
+    for (const [id, culture, type, x] of [['emonds-field', 'two-rivers', 'village', 5], ['cold-rocks', 'aiel', 'town', 5], ['shadar-logoth', 'shadow', 'ruin', 5], ['jehannah', 'ghealdanin', 'city', 0.1], ['baerlon', 'andoran', 'town', 0.1]] as const) {
       const a = await start([place(id, [0, 0], culture, type)], 'low', [narrow(x)]);
-      a.look([0, 0], 1 * MILE, 0, -1.57); await a.run(500);
+      a.look([0, 0], 1.7 * MILE, 0, -1.57); await a.run(500); // where none has given way to its near self
       const cover = (of: (use: number) => boolean) => a.shown().filter(({ use, size, data: d }) => of(use) && size > 0.5 && d[AT.tall] * MILE > 4 && d[AT.up] < 5 / MILE);
       const area = (list: Shown[]) => list.reduce((n, { data: d }) => n + Math.hypot(d[0], d[2]) * Math.hypot(d[AT.deep], d[AT.deep + 2]), 0), houses = area(cover((u) => u === Use.House));
       expect(houses, id).toBeGreaterThan(0);

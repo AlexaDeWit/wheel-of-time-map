@@ -8,10 +8,10 @@ import { pathToFileURL } from 'node:url';
 const RESEARCH = 'python3 tools/check/run.py --skip bake world';
 /** Files that say how everything is built or checked. */
 const ALL = /^(package(-lock)?\.json|tsconfig.*\.json|vite\.config\.ts|\.github\/|tools\/(check\/changed|testworld\/))/;
-/** The building kits stand only in the gallery so far. changed.test.mjs fails once the map uses them. */
-const GALLERY = /^(src\/(kits|gallery)\/|gallery\.html$)/;
-/** World data built into the app itself. changed.test.mjs fails if one is missing here. */
-export const BUILT_IN = /^world\/(cities|country|skeleton\/globe)\.json$/;
+/** The gallery is a page of its own. The building kits are also on the map. */
+const GALLERY = /^(src\/gallery\/|gallery\.html$)/;
+/** Data built into the app itself. changed.test.mjs fails if one is missing here. */
+export const BUILT_IN = /^(world\/(cities|country|skeleton\/globe)|research\/peoples\/[^/]+)\.json$/;
 
 /** The commands to run for these files, and what they need installed. */
 export function plan(files, since = 'origin/main') {
@@ -22,7 +22,7 @@ export function plan(files, since = 'origin/main') {
   else if (any(/^research\//)) run.push(RESEARCH);
   if (files.some((f) => /^tools\/branches\/.*\.sh$/.test(f)) && !any()) run.push('bash tools/branches/prune.test.sh');
   const code = (f) => /^(src\/|public\/|[^/]+\.html$|tools\/.*\.(m?js|ts)$)/.test(f) || BUILT_IN.test(f);
-  if (files.some(code) || any(/^world\//, /^research\//, /^tools\/.*\.json$/)) {
+  if (files.some(code) || any(/^world\//, /^research\//, /^news\//, /^tools\/.*\.json$/)) {
     run.push('npm run typecheck', 'npm run testworld');
     if (any()) run.push('npx vitest run');
     else {

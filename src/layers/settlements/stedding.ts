@@ -7,28 +7,24 @@ import ogier from '../../kits/ogier';
 import { STEPS, gate, stump } from '../../kits/ogier/alone';
 import { greatTree, hall, house, tree } from '../../kits/ogier/build';
 import { boulder, bramble, fragment, pool } from '../../kits/ogier/left';
-import { SUNG, TROD, LANE } from '../../kits/ogier/stuffs';
+import { GRASS, GRAY, LANE, STONE, SUNG, TROD } from '../../kits/ogier/stuffs';
 import { ruin } from '../../kits/ruin';
 import { STUMP_R } from '../../kits/ogier/trees';
-import { THICK, Use, type Builder, type P2, type Street } from './plan';
+import { Biome } from '../../contracts';
+import type { Mat } from './kits';
+import { THICK, Use, type P2 } from './basics';
+import type { Builder, Street } from './plan';
 import { seeded } from './random';
+import type { Stedding } from './size';
 
-/** Feet. `homes` is how many mounds, and `waygate` where its Waygate stands, if the map has that as a place of its own. */
-export interface Stedding { radius: number; homes: number; waygate?: P2 }
-/** Twelve thousand people on average, five or six to a house. The Companion calls the young ones, such as Tsofu, much smaller. */
-const OWN: Record<string, Partial<Stedding>> = {
-  'stedding-tsofu': { homes: 300, waygate: [-2400, -5400] },
-  'stedding-shangtai': { homes: 1600, waygate: [3600, -6000] },
-};
-const ACRES = 1.45; // to a house, in the middle and the thin edge together
-export function sizeOf(id: string, hash: number): Stedding {
-  const homes = OWN[id]?.homes ?? Math.round(1500 + 1400 * ((hash % 997) / 997)), radius = Math.sqrt((homes * ACRES * 43_560) / Math.PI);
-  return { homes, radius, waygate: OWN[id]?.waygate };
-}
+/** Of the abandoned one on Toman Head, hidden in dense shrubs (TGH 40). In feet from it, as their places on the map lie. */
+export const TOMAN_GATE: P2 = [2400, 1800];
 
 /** What the plan hands on besides its parts. `clear` are circles, in feet, where the wood's own trees keep out. */
 export interface Laid { stand: P2; streets: Street[]; clear: { x: number; z: number; r: number }[]; homes: number }
 
+/** Ground that the Blight has taken. */
+const DEAD: Mat = `road|${Biome.Blight}`;
 const TAU = Math.PI * 2;
 /** Things by where they are, to ask quickly what is near. */
 class Near<T extends { x: number; z: number }> {
@@ -45,7 +41,7 @@ interface Node { x: number; z: number; /** The way on, as a heading whose 0 is e
 /** Something made with the kit, in a frame of its own. */
 const made = (seed: number, make: (r: Raise) => void): Placed[] => { const r = Raise.from(ogier.id, ogier.parts, common, seed); make(r); return r.parts; };
 /** What one sees of a house from across the wood is its mound. All else on it comes in nearer by. */
-const dressed = (parts: Placed[]) => parts.map((p) => (/:(earth|wild)-/.test(p.shape) || p.seen !== 0 ? p : { ...p, seen: Math.sqrt(p.w * p.h) }));
+const dressed = (parts: Placed[]) => parts.map((p) => (/:earth-/.test(p.shape) ? { ...p, seen: p.w } : /:wild-/.test(p.shape) || p.seen !== 0 ? p : { ...p, seen: Math.sqrt(p.w * p.h) }));
 
 export function* living(b: Builder, { radius: R, homes, waygate }: Stedding, seed: number): Generator<void, Laid> {
   const rng = seeded(seed), between = (a: number, c: number) => a + (c - a) * rng(), blocked = (x: number, z: number) => b.set.blocked(x, z);
@@ -58,7 +54,7 @@ export function* living(b: Builder, { radius: R, homes, waygate }: Stedding, see
   // The stump, in its open space. The hall looks at it from the foot of a Great Tree.
   const round = rng() * TAU, facing = rng() * TAU;
   b.build(made(seed + 1, stump), 0, 0, round);
-  b.add('strip', LANE, Use.Ground, 0, 0, round, 360, 0.5, 360, THICK, TROD);
+  for (let k = 0; k < 6; k++) b.add('strip', LANE, Use.Ground, 0, 0, round + (k * Math.PI) / 6, 376, 0.5, 101, THICK, TROD);
   take(0, 0, 215, 205);
   const ahead = (far: number): P2 => [-Math.sin(facing) * far, Math.cos(facing) * far], [hx, hz] = ahead(440), [gx, gz] = ahead(662);
   b.build(made(seed + 2, hall), hx, hz, facing + Math.PI);
@@ -84,7 +80,7 @@ export function* living(b: Builder, { radius: R, homes, waygate }: Stedding, see
     b.build(k.top, t.x, t.z, turn);
     for (const p of k.roots) { // each lies on the ground under itself
       const x = t.x + p.x * c - p.z * s, z = t.z + p.x * s + p.z * c, way = p.turn + turn, at = (v: number): P2 => [x - Math.sin(way) * v * p.d, z + Math.cos(way) * v * p.d];
-      b.build([{ ...p, x: 0, z: 0, turn: 0, up: p.up - 0.5, seen: 30 }], x, z, way);
+      b.build([{ ...p, x: 0, z: 0, turn: 0, up: p.up - 0.5, seen: 50 }], x, z, way);
       roots.push([at(-0.5), at(0.28)]);
     }
   }
@@ -102,7 +98,7 @@ export function* living(b: Builder, { radius: R, homes, waygate }: Stedding, see
         const u = x + Math.cos(dir + t) * STEP, v = z + Math.sin(dir + t) * STEP;
         let room = 60;
         for (const o of taken.at(u, v)) if (o.r > 50) room = Math.min(room, Math.hypot(o.x - u, o.z - v) - o.r);
-        const off = Math.abs(((dir + t - aim + Math.PI * 5) % TAU) - Math.PI), s = Math.min(room, 24) / 8 - off * 1.3 - Math.abs(t) * 0.8 + rng() * 0.8 - (blocked(u, v) ? 50 : 0);
+        const off = Math.abs(((dir + t - aim + Math.PI * 5) % TAU) - Math.PI), s = Math.min(room, 24) / 8 - off * 1.3 - Math.abs(t) * 0.8 + rng() * 0.8 - (blocked(u, v) ? 50 : 0) - (room < 0 ? 20 : 0);
         if (s > score) { score = s; best = dir + t; }
       }
       dir = best;
@@ -201,11 +197,11 @@ export function* living(b: Builder, { radius: R, homes, waygate }: Stedding, see
 }
 
 /** One that the Ogier left. The mounds have sunk to humps under old oaks, round a clear pool. Where the Blight has come, nothing green is left. */
-export function* left(b: Builder, seed: number, { radius: R, blighted = false, waygate = true }: { radius: number; blighted?: boolean; waygate?: boolean }): Generator<void, Laid> {
+export function* left(b: Builder, seed: number, { radius: R, blighted = false, waygate }: { radius: number; blighted?: boolean; waygate?: P2 }): Generator<void, Laid> {
   const rng = seeded(seed), taken = new Near<Taken>(330), clear: Laid['clear'] = [];
   const free = (x: number, z: number, r: number) => { for (const t of taken.at(x, z)) if (Math.hypot(t.x - x, t.z - z) < t.r + r) return false; return !b.set.blocked(x, z); };
   const take = (x: number, z: number, r: number, open = r) => { taken.add({ x, z, r }); if (open) clear.push({ x, z, r: open }); };
-  const bare = (parts: Placed[]) => parts.filter((p) => !blighted || !/:wild-|:creeper$|:roots$/.test(p.shape) && !/^(crown|trunk)$/.test(p.shape));
+  const bare = (parts: Placed[]) => !blighted ? parts : parts.filter((p) => !/:wild-|:creeper$|:roots$|:grass-|:flowers-/.test(p.shape) && !/^(crown|trunk)$/.test(p.shape)).map((p): Placed => (p.mat === GRASS ? { ...p, mat: DEAD } : p));
   if (!blighted) b.build(made(seed, pool), 0, 0, rng() * TAU);
   take(0, 0, 26, 40);
   const turn = rng() * TAU, far = R * 0.34, hill = bare(ruin(ogier, made(seed + 1, hall), 'buried', seed));
@@ -219,8 +215,13 @@ export function* left(b: Builder, seed: number, { radius: R, blighted = false, w
     const oaks = Array.from({ length: 6 }, (_, k) => made(seed + 30 + k, (r) => tree(r, 0, 0, 90 + 3 * k, 'oak')));
     scatter(Math.round((R / 120) ** 2), R * 1.15, 24, (x, z) => { b.build(oaks[Math.floor(rng() * oaks.length)], x, z, rng() * TAU); take(x, z, 22, 40); });
   }
-  const way = rng() * TAU, x = Math.cos(way) * R * 1.5, z = Math.sin(way) * R * 1.5;
-  if (waygate && !b.set.blocked(x, z)) { b.build(made(seed + 2, gate), x, z, rng() * TAU); take(x, z, 40, 48); }
+  const way = rng() * TAU, [x, z] = waygate ?? [Math.cos(way) * R * 1.5, Math.sin(way) * R * 1.5];
+  if (!b.set.blocked(x, z)) { // the coping is told of Tsofu's alone. Toman Head's stands among shrubs that hide it
+    const face = rng() * TAU;
+    b.build(made(seed + 2, (r) => { r.put('waygate', STONE, 0, 0, 0, { seen: 0, shade: GRAY * 1.1 }); }), x, z, face);
+    take(x, z, 14, 40);
+    if (waygate) for (let i = 0; i < 26; i++) { const a = (i / 13) * TAU, r = (i < 13 ? 15 : 23) + 3 * rng(); b.build(made(seed + 60 + i, (m) => bramble(m, 2.7)), x + r * Math.cos(a), z + r * Math.sin(a), rng() * TAU); }
+  }
   return { stand: [34, 0], streets: [], clear, homes: 0 };
 }
 

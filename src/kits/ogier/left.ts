@@ -13,7 +13,8 @@ export function fragment(b: Raise, name: string, size: readonly [number, number,
   b.put(name, STONE, 0, 0, 0, { size, seen: 0, shade: ROCK * b.between(0.92, 1.08) });
   for (let i = 0; i < brambles; i++) { const a = b.between(0.25, 0.75) * Math.PI * 2 + Math.PI / 2; bramble(b.from(Math.cos(a) * (w / 2 + 1), 0, Math.sin(a) * (d / 2 + 1), a + Math.PI / 2)); } // not in front of it
 }
-export const bramble = (b: Raise) => { b.put('wild-bramble', BEECH, 0, 0, 0, { size: [b.between(9, 20), b.between(3, 5.5), b.between(7, 13)], shade: b.between(0.72, 0.98), seen: 4 }); };
+/** `tall` makes a thicket of it, by so many times. */
+export const bramble = (b: Raise, tall = 1) => { b.put('wild-bramble', BEECH, 0, 0, 0, { size: [b.between(9, 20), b.between(3, 5.5) * tall, b.between(7, 13)], shade: b.between(0.72, 0.98), seen: 4 }); };
 export function pool(b: Raise) { b.put('wild-pool-sand', `road|${Biome.Beach}`, 0, 0, 0, { seen: 0, shade: 1.06 }).put('wild-pool', WATER, 0, 0, 0, { seen: 0 }); }
 /** One of the plain lumps, as big as a house or smaller. */
 export function boulder(b: Raise) {
@@ -25,10 +26,10 @@ export const giantStatue: Building = {
   says: [
     { what: 'Lumps of gray stone half buried in low hills, covered in lichen, some as big as a house, with brambles and brush all over them.', basis: 'book', src: E29 },
     { what: 'A small pool, clear down to its sandy bottom. Anyone could wade across it in two strides.', basis: 'book', src: E29 },
-    { what: 'One lump is smooth and rounded, with a sharp break on one side, and has an eye larger than a man’s head. Soot of many travellers’ fires lies on it.', basis: 'book', src: E29 },
-    { what: 'On a hill near by, four joined fingers lean out like a shed, with room below for people and a horse.', basis: 'book', src: E30 },
+    { what: 'One lump is rounded and worn into grooves, with a sharp break on one side, and has an eye larger than a man’s head. Soot of many travellers’ fires lies on it.', basis: 'book', src: E29 },
+    { what: 'From the side of another hill, out of sight of the pool, four joined fingers jut out like a shed, with room below for people and a horse.', basis: 'book', src: E30 },
     { what: 'It was carved in five years, when Hawkwing chose this stedding for his capital, and pulled down in the War of the Hundred Years.', basis: 'book', src: E29 },
-    { what: 'We draw it from a statue about two hundred feet high.', basis: 'guess', why: 'It is called a hundred times bigger than the man, which cannot be meant as a height if its eye is only larger than a head. Fingers that hide a horse ask for about this much.' },
+    { what: 'The head is drawn from a statue about two hundred feet high, and the hand larger, as if from one of three hundred or more.', basis: 'guess', why: 'It is called a hundred times bigger than the man, which cannot be meant as a height if its eye is only larger than a head. Fingers that hide people and a horse ask for a bigger one than the eye does, and we give each piece the size that it is told to have.' },
     { what: 'How far the pieces lie from each other, and what the other lumps were.', basis: 'guess', why: 'Only the eye and the hand are told apart from the rest. Here they are drawn close together. On the map they lie further apart.' },
   ],
   build(b) {
