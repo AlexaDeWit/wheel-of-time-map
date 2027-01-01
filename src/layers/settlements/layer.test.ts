@@ -98,6 +98,13 @@ describe('the settlements layer', { timeout: 60_000 }, () => {
     expect(a.parts()).toBeGreaterThan(4000);
     expect(warmth.waiting).toBe(0);
   });
+  it('lays out the town in view before the country round it', async () => {
+    const a = await start([place('fal-dara', [0, 0], 'shienaran', 'town')]);
+    a.look([0, -1.9], 3000, 0, -0.4);
+    const first = async (found: () => boolean) => { for (let i = 0; i < 400; i++) { if (found()) return i; await a.run(1); } return Infinity; };
+    await first(() => a.shown().length > 0);
+    expect(a.shown().every((p) => !inCountry([p.row[0], p.row[1] + 1.9]))).toBe(true);
+  });
   it('lands nobody in the next hamlet who asked for a place without streets', async () => {
     const a = await start([place('stedding-tanhal', [0.4, 0.9], 'ogier', 'stedding'), place('caemlyn', [12, 0], 'andoran')]);
     a.look([0.4, 0.9], 2000); await a.run(400);

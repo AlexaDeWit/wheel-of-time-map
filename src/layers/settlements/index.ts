@@ -388,7 +388,8 @@ function comeClose(until: number) {
 /** Does this town need work, and is it close enough to be worth it? */
 const due = (t: TownState) => t.known && (t.stale || t.unseated) && t.px > SPECK * 0.7;
 /** Towns in view come first. */
-const urgency = (t: TownState) => (t.inView ? t.px * 10 : t.px);
+/** A town in view comes before all open country, which is large on screen wherever the camera is. */
+const urgency = (t: TownState) => (t.country ? Math.min(t.px, 1000) * (t.inView ? 0.01 : 0.001) : t.inView ? t.px * 10 : t.px);
 
 /** Seconds in which a town comes up once it is ready. */
 const COMING = 1.8;
