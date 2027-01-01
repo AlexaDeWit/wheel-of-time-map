@@ -88,7 +88,7 @@ The flight fails above 150 draw calls or 850,000 triangles in total on `low`. It
 |---|---|---|
 | terrain | 60 | 200,000 |
 | water and roads | 20 | 45,000 |
-| settlements: the graphics card counts them, and details come in later above this | 40 | 550,000 |
+| settlements: the graphics card counts them, and details come in later above this | 60 | 550,000 |
 | vegetation: thins out the same way, and a wood and a city are never both at their most. Five draw calls for each kind of tree in view | 40 | 300,000 |
 | blight: what grows underfoot within 250 to 550 feet, and nothing anywhere else | 6 | 90,000 |
 | landmarks | 25 | 50,000 |
@@ -199,6 +199,7 @@ Write `build` as a generator (`*build`) and `yield` in its loops, every half mil
 - Trees need `cover()` on the terrain service. Without it there are none.
 - `src/trees/` makes the trees, for the woods and for anyone else. `species.ts` holds a plan for each of the fifteen kinds: size in feet, trunk, boughs and leaves. `sheets.ts` cuts it from cloth in three levels. Each level starts out as exactly the one before it, because every corner carries its place on the coarser sheet (`aFrom`), and `grownTree()` in `grow.ts` eases it out with nearness. So a level may take over anywhere at or beyond `boughs` and `leaves`, and nothing pops. A test holds every kind to that.
 - `world/trees.json` says which kinds stand in which region, with the chapters it rests on, and `also` names the trees of the books that a kind stands in for. `woods.ts` turns it into the tree for a place, with needles favoured up high and in the north, blighted trees in the Blight and scrub on dry land. Deeper in the Blight more and more of them are `clawing`, which tremble and now and then lash out at the ground (EotW 49; the timing is ours): `writhe()` in `grow.ts` does both. It goes by the place alone. Its map of a region is the smallest ring round the place.
+- Towns plant the same trees. `b.tree(use, x, z, room, sort)` in a plan picks a kind that grows round the town (`trees` in `site.ts`), a fruit tree or a willow, no taller than its kind. One part is a whole tree, with the shape `tree-<kind>` and the material `tree`. `settlements/trees.ts` has the rules, and `pool.ts` draws it in the same four shapes as the woods do.
 - For a new kind: add its name and plan in `species.ts`, its three colours (leaves, the leaves of some, bark) to `trees` in every style, and its share in `world/trees.json`.
 
 ## Journeys
@@ -219,7 +220,7 @@ The books give its look in EotW 48 and 49, TGS 22, the epilogue of ToM and AMoL 
 
 - The bake makes its edge ragged, with sick spots before it and sound ones behind (`_pock()` in `tools/bake/field.py`), but not within a few miles of where people live. How far the spots reach is our guess.
 - The style draws the sick ground: in Woven `fester()` in `shade.ts`. It gives the air its reek by `uFoul`, a style uniform that the layer sets to how much of the country round the camera is Blight. A style without that uniform has clear air.
-- `src/layers/blight/` grows what stands underfoot, and sends swarms of green lights over the trees at night (AMoL 34). Its dyes are `blight` in every style. That plants lean towards the viewer is ours.
+- `src/layers/blight/` grows what stands underfoot, and sends swarms of green lights over the trees at night (AMoL 34). Its dyes are `blight` in every style. That they lean towards the viewer, throb and creep is ours, and so is the pulsing glow of the ground's veins.
 - `src/trees/` and the vegetation layer have its two kinds of tree.
 
 ## Kits of building parts

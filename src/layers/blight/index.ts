@@ -22,6 +22,7 @@ import { DYES, plantShapes, spark } from './plants';
 const SIDE = 24, STEP = 4.5 / MILE, WIDE = SIDE * STEP;                // plants along a square, and miles between them
 const REACH = { low: 0.045, mid: 0.07, high: 0.1 } as const;          // miles at which the last has sunk away
 const SOON = WIDE * 1.5;                                              // squares are made this much before they are seen
+const STRAY = 0.14;                                                   // miles over which growth thins out at the Blight's edge
 const SLICE_MS = 1.5, FIELDS = 8;
 const SWARMS = 14, SPARKS = 36, CELL = 0.24, FAR = 0.55;               // lights: one swarm to a cell of this many miles, some empty
 const TAU = Math.PI * 2;
@@ -53,7 +54,7 @@ export function plantAt(x: number, y: number, biome: Biome, trees: number, r: nu
 }
 
 interface Square { key: number; x: number; y: number; slot: number; away: number; stale: boolean; /** 0..1, as it comes up. */ up: number; low: number; high: number; bare: boolean }
-let ctx: Ctx, pool: Picked, material: Material | undefined, glow: Material | undefined, lights: Instances, pads: Pad[] = [], stop = () => {}, foul = 0, asked = 0, wanted = 0, some = false, rings: readonly (readonly XY[])[] = [], first = true;
+let ctx: Ctx, pool: Picked, material: Material | undefined, glow: Material | undefined, lights: Instances, pads: Pad[] = [], stop = () => {}, foul = 0, reach = 0, asked = 0, wanted = 0, some = false, rings: readonly (readonly XY[])[] = [], first = true;
 const squares = new Map<number, Square>(), out = new Float32Array(SIDE * SIDE * FIELDS);
 const uFar = uniform(0.1).setGroup(renderGroup), uNight = uniform(0).setGroup(renderGroup);
 const sides = Array.from({ length: 6 }, () => new Vector4()), uSides = uniformArray(sides, 'vec4').setGroup(renderGroup);
@@ -119,11 +120,13 @@ function plant(s: Square) {
   let n = 0;
   s.low = Infinity; s.high = -Infinity;
   out.fill(0);
-  // One look at the ground for a square is enough to leave healthy country alone.
-  const sick = mid && (mid.biome === Biome.Blight || ((mid.biome === Biome.Rock || mid.biome === Biome.Hills) && rings.some((r) => inside(r, s.x, s.y))));
+  // A few looks at the ground round a square are enough to leave healthy country alone. Where they differ, each plant looks
+  // for itself, a little way off, so that the growth thins out at the edge and doesn't stop along a line.
+  const round = [mid, ...[[-1, 0], [1, 0], [0, -1], [0, 1]].map(([a, b]) => coverAt(ctx.terrain, [s.x + a * STRAY, s.y + b * STRAY]))];
+  const sick = round.some((c) => c && (c.biome === Biome.Blight || ((c.biome === Biome.Rock || c.biome === Biome.Hills) && rings.some((r) => inside(r, s.x, s.y))))), mixed = round.some((c) => c?.biome !== mid?.biome);
   if (sick) for (let a = 0; a < SIDE; a++) for (let b = 0; b < SIDE; b++) {
     const i = i0 + a, j = j0 + b, p: XY = [(i + 0.5 + 0.9 * (dice(i, j, 11) - 0.5)) * STEP, (j + 0.5 + 0.9 * (dice(i, j, 12) - 0.5)) * STEP];
-    const c = a % 4 === 0 && b % 4 === 0 ? coverAt(ctx.terrain, p) : mid, kind = c ? plantAt(p[0], p[1], c.biome, c.trees, dice(i, j, 13), dice(i, j, 14)) : -1;
+    const c = mixed ? coverAt(ctx.terrain, [p[0] + (dice(i, j, 19) * 2 - 1) * STRAY, p[1] + (dice(i, j, 20) * 2 - 1) * STRAY]) : mid, kind = c ? plantAt(p[0], p[1], c.biome, c.trees, dice(i, j, 13), dice(i, j, 14)) : -1;
     if (kind < 0 || isWet(ctx.terrain, p) || isFilled(pads, wrapNear(p[0]), p[1])) continue;
     const ft = ctx.terrain.elevFt(p);
     s.low = Math.min(s.low, ft); s.high = Math.max(s.high, ft);
@@ -137,7 +140,7 @@ function plant(s: Square) {
 }
 
 /** The swarms round the camera. Each keeps to its own cell of the world and goes round in it by the clock. */
-function drift(time: number) {
+function drift(time: number, over: number) {
   const [px, py] = ctx.flight.pos, ci = Math.floor(px / CELL), cj = Math.floor(py / CELL), near = new Map<number, { d: number; x: number; y: number; ft: number }>();
   if (uNight.value > 0) for (let i = ci - 3; i <= ci + 3; i++) for (let j = cj - 3; j <= cj + 3; j++) {
     if (dice(i, j, 21) > 0.45) continue;
@@ -152,7 +155,7 @@ function drift(time: number) {
     if (!n) { s.w = 0; return; }
     ctx.space.toScene([n.x, n.y], n.ft, at);
     at.sub(ctx.camera.position);
-    s.set(at.x, at.y, at.z, 1 - ease(FAR * 0.6, FAR, n.d));
+    s.set(at.x, at.y, at.z, 1 - ease(FAR * 0.6, FAR, Math.hypot(n.d, over)));
   });
 }
 
@@ -186,14 +189,16 @@ const blight: Layer = {
     pool.rest();
   },
   update(f) {
-    const { camera, space, renderer, quality, terrain } = ctx, [px, py] = ctx.flight.pos, far = REACH[quality.tier], u = ctx.style.uniforms as Partial<Record<string, { value: any }>>;
+    const { camera, space, renderer, quality, terrain } = ctx, [px, py] = ctx.flight.pos, u = ctx.style.uniforms as Partial<Record<string, { value: any }>>;
+    reach = first ? REACH[quality.tier] : Math.max(REACH[quality.tier], reach - f.dt * 0.03); // a lower quality draws it in little by little
+    const far = reach;
     if (f.time > asked) { asked = f.time + 0.25; wanted = breathe(); }
     foul += (wanted - foul) * (first ? 1 : Math.min(1, f.dt * 0.9));
     if (u.uFoul) u.uFoul.value = foul;
     uNight.value = u.uWheelDir ? 1 - ease(-0.12, 0.04, u.uWheelDir.value.y) : 0;
     const over = camera.position.y - terrain.elevFt([px, py]) / MILE;
     lights.visible = uNight.value > 0 && over < FAR && foul > 0.001;
-    if (lights.visible) drift(f.time);
+    if (lights.visible) drift(f.time, over);
 
     if (over < far) {
       const n = Math.ceil((far + SOON) / WIDE), ci = Math.floor(px / WIDE), cj = Math.floor(py / WIDE), list: Square[] = [];

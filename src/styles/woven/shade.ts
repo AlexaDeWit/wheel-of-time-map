@@ -332,7 +332,7 @@ function haze(color: V3, miles: F, dir: V3): V3 {
   const far = miles.div(uniforms.uWvHazeMiles).toVar(), f = smoothstep(0.12, 1, far).mul(0.82).add(smoothstep(1, 2.2, far).mul(0.18)).toVar();
   const high = wheelOver(miles, dir).toVar(), hour = lin(hourDye(high)).toVar(), lamps = shine.mul(float(1).sub(smoothstep(-0.16, 0.04, high)));
   const seen = mix(color.mul(mix(hour, vec3(1), lamps)), lin(hazeDye.mul(lastThread)).mul(hour), mix(f, floor(f.mul(7).add(0.5)).div(7), 0.7)); // it thickens sheet by sheet
-  // In the Blight the air is like a wool blanket soaked in hot water (EotW 48), and things are lost in it within a few miles.
+  // The Blight's air is hot, damp and heavy (EotW 48). That it hides things within a few miles is ours.
   const reek = float(1).sub(exp2(miles.mul(-0.42))).mul(uniforms.uFoul).toVar();
   return mix(seen, lin(reekDye.mul(lastThread)).mul(hour), mix(reek, floor(reek.mul(6).add(0.5)).div(6), 0.7).mul(0.62)) as V3;
 }

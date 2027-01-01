@@ -3,7 +3,7 @@ import { BufferAttribute, BufferGeometry, Color, Vector3 } from 'three/webgpu';
 import { attribute, clamp, cos, float, floor, mix, mod, select, sin, smoothstep, uniformArray, vec3, int } from 'three/tsl';
 import type { StylePack } from '../contracts';
 import { sceneUniforms, type F, type V3, type V4 } from '../core/shader';
-import { CORNER, cutTree, DYES, LEVEL, SPECIES, type Species } from './species';
+import { CORNER, cutPlain, cutTree, DYES, LEVEL, SPECIES, type Species } from './species';
 import { TAU, type Level, type Packed } from './sheets';
 
 /** Of each species the leaves, the leaves of some of its trees, and the bark. */
@@ -17,6 +17,17 @@ export function geometry({ at, out, tone, from, dye }: Packed): BufferGeometry {
 }
 /** A species at one level, one unit wide and tall. */
 export const treeShape = (s: Species, level: Level, lush = 1): BufferGeometry => geometry(cutTree(s, level, lush));
+/** The share of its leaves that a tree has near by. */
+export const LUSH = { low: 0.5, mid: 0.75, high: 1 } as const;
+const cut = new Map<string, Packed>();
+/** A species near by, in the middle distance, from afar and in outline. Cut once for all who plant it, as the first takes up to a tenth of a second. */
+export function shapesOf(s: Species, lush: number): BufferGeometry[] {
+  const once = (name: string, make: () => Packed) => { let p = cut.get(name); if (!p) cut.set(name, (p = make())); return geometry(p); };
+  return [once(`${s}/${lush}`, () => cutTree(s, 2, lush)), once(`${s}/1`, () => cutTree(s, 1)), once(`${s}/0`, () => cutTree(s, 0)), once(`${s}/plain`, () => cutPlain(s))];
+}
+/** Which of those to draw. `reach` holds how near a tree has its leaves, its boughs, and more than an outline. Each tree
+ *  changes at its own distance, so that no line shows. */
+export const shapeAt = (away: F, reach: V3, seed: F) => select(away.greaterThan(reach.z.mul(float(0.85).add(seed.mul(0.3)))), int(3), int(2).sub(levelAt(away, reach.y, reach.x, seed) as any));
 /** Whose corner of a clump this is, 1 to 4, or 0. */
 export const cornerOf = (): F => floor(attribute<'float'>('aDye', 'float').div(CORNER));
 

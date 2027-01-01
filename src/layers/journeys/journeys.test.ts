@@ -31,7 +31,7 @@ describe('the record', () => {
       .toEqual(['Nynaeve', 'Rhuarc', 'Faile', 'Bain', 'Chiad', 'Harine din Togara']);
   });
   it('offers the people one would look for', () => {
-    expect(travellers(books[0]).map((t) => t.name).sort()).toEqual(['Egwene', 'Elyas', 'Lan', 'Loial', 'Mat', 'Moiraine', 'Nynaeve', 'Perrin', 'Rand', 'Thom']);
+    expect(travellers(books[0]).map((t) => t.name).sort()).toEqual(['Egwene', 'Elyas', 'Lan', 'Loial', 'Mat', 'Moiraine', 'Nynaeve', 'Padan Fain', 'Perrin', 'Rand', 'Tam', 'Thom']);
     for (const b of books) if (b.book !== 'NS') expect(travellers(b).slice(0, 12).map((t) => t.name), b.title).toContain('Rand'); // New Spring is before Rand's time
     const eight = travellers(books.find((b) => b.book === 'TPoD')!).map((t) => t.name);
     expect(eight).toContain('Hopwil');
