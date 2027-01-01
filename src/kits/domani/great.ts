@@ -7,7 +7,7 @@ import { DECK, pierOut } from '../ships/harbour';
 import { raker, smack } from '../ships/moor';
 import { BANNERS, FLAT, SQUARE, balcony, boardwalk, book, box, broadly, clear, fly, hang, lamp, shell, windows, type Cloth, type Sides } from './build';
 import { shed } from './city';
-import { BLACK, BLUE, DARK, GOLD, GREEN, NEEDLES, ORANGE, PINE, ROSE, TEAL, WASH, WHITE, WOOD, YEW } from './mats';
+import { BLACK, BLUE, DARK, GOLD, GREEN, ORANGE, PINE, ROSE, TEAL, WASH, WHITE, WOOD, YEW } from './mats';
 
 /** What the streets look like, for a building that no scene describes. */
 const SQUARE_TOO: Say = { ...SQUARE, basis: 'inferred', why: 'The city’s houses are built so. No scene describes this one.' };
@@ -81,7 +81,7 @@ export const palace: Building = {
       for (const [x, z, k] of [[70, -40, 44], [140, 20, 52], [84, 48, 40]]) c.put('yard', GRASS, e * x, 0.4, z, { size: [k, 0.25, k * 0.7], seen: 0, turn: x });
       for (let i = 0; i < 4; i++) c.put(['yew-swan', 'yew-horse', 'yew-hare'][(i + (e > 0 ? 2 : 0)) % 3], YEW, e * 46, 0.4, -58 + i * 38, { turn: e > 0 ? Math.PI : 0, seen: 5, shade: c.between(0.95, 1.2) });
       for (const z of [-50, 0, 50]) c.put('bed', 'stone', e * 120, 0.4, z, { size: [34, undefined, 8] }).put('soil', WOOD, e * 120, 0.4, z, { size: [33, undefined, 7], shade: 0.85 });
-      for (let i = 0; i < 3; i++) c.put('fir', NEEDLES, e * 196, 4, -60 + i * 56, { seen: 0, shade: c.between(0.9, 1.1) }).put('trunk', 'trunk', e * 196, 0, -60 + i * 56, { size: [1.6, 12, 1.6], seen: 0 });
+      for (let i = 0; i < 3; i++) c.tree(e * 196, -60 + i * 56, 38, { kind: 'fir' });
     }
     c.put('strip', PAVING, 0, 0.05, 0, { size: [70, 0.4, 178], seen: 0 });
     for (const x of [-11, 11]) c.put('box', W, x, 0.3, 0, { size: [1.6, 1.8, 62], seen: 3 }); for (const z of [-30.2, 30.2]) c.put('box', W, 0, 0.3, z, { size: [20.4, 1.8, 1.6], seen: 3 });
@@ -131,7 +131,7 @@ export const library: Building = {
     const st = b.from(0, 0, 92); flight(st, 0, 26, base, 0); boardwalk(box(240, 2, 1, 1, PINE), b.from(0, 0, 98).walls(240, 2), 'wood', 14);
     // The garden in the middle.
     const c = at.from(0, 0, 0); c.put('yard', GRASS, 0, 0.1, 0, { size: [112, 0.2, 104], seen: 0 }).put('strip', PAVING, 0, 0, 0, { size: [9, 0.3, 116], seen: 0 }).put('strip', PAVING, 0, 0, 0, { size: [126, 0.28, 9], seen: 0 });
-    c.put('trunk', 'trunk', 28, 0, -26, { size: [3.2, 30, 3.2], seen: 0 }).put('pine', NEEDLES, 28, 0, -26, { size: [30, 50, 30], seen: 0 });
+    c.tree(28, -26, 50, { kind: 'pine' });
     for (const [x, z, t] of [[-30, -24, 0], [-30, 24, 0], [30, 27, 0], [14, -26, Math.PI / 2]]) c.put('bench', 'wood', x, 0.2, z, { turn: t, size: [8.6, undefined, undefined], shade: 1.3 });
     for (const [x, z] of [[-30, -32], [-30, 32]]) c.put('bed', 'stone', x, 0.1, z, { size: [26, undefined, undefined] }).put('soil', WOOD, x, 0.1, z, { size: [25, undefined, undefined], shade: 0.85 });
     b.put('yard', GROUND, 0, 0.05, 114, { size: [286, 0.2, 48], seen: 0 });
@@ -238,7 +238,7 @@ export const lodge: Building = {
       b.put('block', W, e * 40, 0, 112, { size: [46, 21, 7], seen: 0 }); for (const turn of [0, Math.PI]) { const f = b.from(e * 40, 0, 112, turn).from(0, 0, 3.5); for (const y of [0, 9.5]) f.bays('lap', W, 46, y, { size: [undefined, 9.5], seen: 0 }); f.bays('ridge', W, 46, 18.6, { seen: 0 }); }
       b.put('block', W, e * 15, 0, 112, { size: [6, 27, 9], seen: 0 }).put('gatepost', W, e * 15, 26, 112, { size: [4, 9, 4], seen: 0 });
       const leaf = b.from(e * 12, 0, 109, e > 0 ? Math.PI + 1.25 : -1.25); leaf.put('great-leaf', 'wood', 5.6, 0, 0, { seen: 0, shade: 1.2 }).put('great-leaf-brass', BRASS, 5.6, 0, 0, { seen: 2, shade: 1.1 });
-      for (const [x, z] of [[150, 130], [146, -120], [60, -152]]) b.put('fir', NEEDLES, e * x, 4, z, { seen: 0, shade: b.between(0.85, 1.1) }).put('trunk', 'trunk', e * x, 0, z, { size: [1.7, 13, 1.7], seen: 0 });
+      for (const [x, z] of [[150, 130], [146, -120], [60, -152]]) b.tree(e * x, z, 40, { kind: 'fir' });
     }
   },
 };

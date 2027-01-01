@@ -202,6 +202,8 @@ const plans: Record<Species, Plan> = {
   },
 };
 export const sizeOf = (s: Species) => plans[s].size;
+/** The round boughs of its crown, in feet: the middle of each, and its half width and half height. */
+export const roundsOf = (s: Species) => plans[s].boughs.map(({ at: [x, y, z], r, h }): readonly [V, number, number] => [[x, y + h * 0.32, z], r, h * 0.68]);
 /** Numbers per species in Packed.dye. */
 export const DYES = 2, LEVEL = 64, CORNER = 256;
 /** A species at one level, one unit wide and tall. `lush` is the share of its leaves that it gets. */

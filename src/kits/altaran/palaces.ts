@@ -97,7 +97,7 @@ export const tarasin: Building = {
     for (const z of [-60, 30]) b.put('trough', 'stone', 92, 0, z, { size: [9, undefined, undefined] }).put('hitchrail', 'wood', 110, 0, z);
     // The western court has trees and a basin.
     b.put('basin', PLASTER, -87, 0, -20, { size: [26, 3, 26], seen: 0 }).put('water', WATER, -87, 2, -20, { size: [22.4, undefined, 22.4] });
-    for (const [x, z] of [[-122, -52], [-54, -50], [-120, 14], [-52, 12]]) b.put('trunk', 'trunk', x, 0, z, { size: [1.5, 12, 1.5], seen: 0 }).put('crown', 'leaf', x, 7, z, { size: [18, 19, 18], seen: 0 });
+    for (const [x, z] of [[-122, -52], [-54, -50], [-120, 14], [-52, 12]]) b.tree(x, z, 25);
 
     // The gardens behind, hidden by their wall.
     const G = b.from(0, 0, -198), g = G.walls(400, 136);
@@ -105,7 +105,7 @@ export const tarasin: Building = {
     g.back.put('portal', PLASTER, 0, 0, -1, { size: [20, 21, 3], seen: 0 }).put('door', 'wood', 0, 0, -0.6, { size: [7, 12, 0.7], shade: 1.3 });
     G.put('strip', PAVING, 0, 0, 0, { size: [380, 0.14, 9], seen: 0 }); for (const x of [-120, 0, 120]) G.put('strip', PAVING, x, 0, 0, { size: [9, 0.16, 120], seen: 0 });
     G.put('basin', PLASTER, 0, 0, 0, { seen: 0 }).put('water', WATER, 0, 2, 0);
-    for (let i = 0; i < 16; i++) { const x = -178 + (i % 8) * 51, z = (i < 8 ? -1 : 1) * 32, t = b.between(16, 27); if (Math.abs(x) < 20) continue; G.put('trunk', 'trunk', x, 0, z, { size: [t * 0.06, t * 0.5, t * 0.06], seen: 0 }).put('crown', 'leaf', x, t * 0.32, z, { size: [t * 0.7, t * 0.7, t * 0.7], seen: 0, shade: b.between(0.85, 1.1) }); }
+    for (let i = 0; i < 16; i++) { const x = -178 + (i % 8) * 51, z = (i < 8 ? -1 : 1) * 32, t = b.between(16, 27); if (Math.abs(x) < 20) continue; G.tree(x, z, t, { shade: b.between(0.85, 1.1) }); }
 
     // Banners, and Nariene in the square.
     for (const s of [-1, 1]) mid.from(s * 36, H + 15, 34).put('pole', 'metal', -7, 0, 0).put('flag', 'sail', 0, 0, 0).put('emblem-anchor', GREEN, -0.5, 15.6, 0.45, { size: [6, 5.4, 0.3], seen: 2 });

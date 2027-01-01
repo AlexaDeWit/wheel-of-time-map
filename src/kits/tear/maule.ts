@@ -4,7 +4,7 @@ import { DARK, SLATE, TILE } from '../../layers/settlements/kits';
 import { signs, type Building, type Raise } from '../format';
 import { BOOK, CANE, GUESS, HERB, PALE, dress, entry, hipped, spread } from './build';
 
-const MUD = `road|${Biome.City}` as const, FIG = `leaf|${Biome.Forest}` as const;
+const MUD = `road|${Biome.City}` as const;
 
 export const guenna: Building = {
   id: 'mother-guennas-house', name: 'Mother Guenna’s house', place: 'tear-city', ground: [64, 130], sign: null,
@@ -41,8 +41,7 @@ export const guenna: Building = {
     yard.put('yard', MUD, 0, 0.02, 2, { size: [58, 0.1, 72], seen: 0, shade: 0.68 }).put('stepping', 'stone', -8.4, 0, 20.5, { size: [3, undefined, 15] });
     wallIn(yard);
     for (let i = 0; i < 6; i++) yard.put('greens', i % 3 === 1 ? `leaf|${Biome.Farmland}` : HERB, 12.5, 0.05, -18 + i * 4.6, { size: [12.5, undefined, undefined], seen: 1.5, shade: b.between(0.9, 1.25) });
-    for (const [x, y, r] of [[0, 8, 15], [-4, 6.5, 10], [4.2, 7, 10.5]]) yard.put('crown', FIG, -13 + x, y, -12 + x * 0.6, { size: [r, r * 0.8, r], seen: 0, shade: 0.9 + 0.03 * x });
-    yard.put('trunk', 'trunk', -13, 0, -12, { size: [1.9, 10, 1.9], seen: 0 });
+    yard.tree(-13, -12, 19, { kind: 'fruit' });
     yard.put('table', 'wood', -16, 0, 8, { size: [6, undefined, undefined] }).put('barrel', 'wood', -19.5, 0, 14);
   },
 };

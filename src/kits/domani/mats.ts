@@ -12,5 +12,4 @@ export const GOLD: Mat = `sail|${Biome.Beach}`, WHITE: Mat = `sail|${Biome.Snow}
   GREEN: Mat = `sail|${Biome.Forest}`, ORANGE: Mat = `sail|${Biome.Desert}`, ROSE: Mat = `sail|${Biome.Rock}`, BLACK: Mat = `sail|${Biome.BlastedLands}`;
 /** Yellow paint. */
 export const YELLOW: Mat = `wall|${Biome.Beach}`;
-export const NEEDLES: Mat = `leaf|${Biome.Conifer}`;
 export const YEW: Mat = `leaf|${Biome.Forest}`;

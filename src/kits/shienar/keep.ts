@@ -2,7 +2,7 @@
 // The books name its parts but not where they lie. What is known of that: the gate leads into the outer courtyard; a smaller
 // court with a fountain lies on the way from there to the Lord's Stable on the north side, which is built into the wall, with a
 // smithy across its yard and the sally gate round the corner; the Dog Gate is at the back. Front is south here.
-import { CONIFER, CROPS, GRASS, GROUND, PAVING, WATER, type Mat } from '../../layers/settlements/kits';
+import { CROPS, GRASS, GROUND, PAVING, WATER, type Mat } from '../../layers/settlements/kits';
 import type { Building, Raise } from '../format';
 import { hoardings, lamp, stones, streetLamp } from '../borderland/build';
 import { curtain, flag, gateway, hawkBanner, IRON, parapet, roundTower, squareTower, STEEL, steps } from './forts';
@@ -142,7 +142,7 @@ function garden(b: Raise, w: number, d: number) {
   b.put('box', GRASS, 0, 0, 0, { size: [w, 0.5, d], seen: 0 }).put('strip', PAVING, 0, 0.5, 0, { size: [6, 0.1, d], seen: 4 }).put('strip', PAVING, 0, 0.52, 0, { size: [w, 0.1, 6], seen: 4 });
   for (const x of [-1, 1]) for (const z of [-1, 1]) {
     for (let i = d > 60 ? 0 : 1; i < 3; i++) b.put('box', CROPS[(i * 2 + (x > 0 ? 1 : 0)) % CROPS.length], x * (w * 0.27), 0.4, z * (d * 0.12 + i * d * 0.12), { size: [w * 0.36, 1.1 + 0.5 * (i % 2), d * 0.07], seen: 3, shade: 1.1 + 0.15 * i });
-    b.put('trunk', 'trunk', x * w * 0.43, 0, z * d * 0.43, { size: [1, 8, 1], seen: 4 }).put('crown', CONIFER, x * w * 0.43, 3, z * d * 0.43, { size: [9, 17, 9], seen: 6, shade: 1.1 });
+    b.tree(x * w * 0.43, z * d * 0.43, 20, { kind: 'fir' });
   }
   b.put('bench', 'wood', 5.5, 0.4, 6, { turn: 0.5 });
 }

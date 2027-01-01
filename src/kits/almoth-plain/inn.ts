@@ -27,7 +27,7 @@ export const inn: Building = {
     signs(s.front, xs[door] + 5.4, 9.8, [['tree-crown', EVERGREEN, 1.2], ['tree-trunk', WOOD, 0.7], ['tree-grass', TURF, 1.1]], WHITE);
     worn(s.back, b, m.w, [xs[3]], 0.4); for (const x of [xs[0], xs[4]]) s.front.put('bench', DRIFT, x, 0, 1.5); s.front.put('hitchrail', WOOD, xs[4] + 2, 0, 9);
     b.put('yard', GROUND, 0, 0, 15, { size: [104, 0.1, 22], seen: 0 }).put('yard', TURF, 0, 0, 54, { size: [108, 0.1, 58], seen: 0 });
-    b.put('well', 'stone', -14, 0, 38); for (const [x, z, t] of [[44, 74, 24], [-46, 66, 22]]) b.put('trunk', 'trunk', x, 0, z, { size: [1.9, t * 0.5, 1.9], seen: 0 }).put('crown', 'leaf', x, t * 0.3, z, { size: [t * 0.75, t * 0.72, t * 0.75], seen: 0 });
+    b.put('well', 'stone', -14, 0, 38); for (const [x, z, t] of [[44, 74, 24], [-46, 66, 22]]) b.tree(x, z, t);
     const t = { w: 50, deep: 22, h: 10, rise: 17, storeys: 1 }, y = b.from(0, 0, -66), w = shell(y, t, []);
     b.put('yard', GROUND, 0, 0, -38, { size: [88, 0.1, 34], seen: 0 });
     for (const x of [-12, 12]) w.front.put('barn-door', WOOD, x, 0, 0.1, { size: [9, 8.6, undefined] }); for (const x of [-21, 0, 21]) w.front.put('window-small', WOOD, x, 5, 0.1);

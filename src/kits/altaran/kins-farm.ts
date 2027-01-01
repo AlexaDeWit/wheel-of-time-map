@@ -55,7 +55,7 @@ export const farm: Building = {
     }
     // The cistern and its lid, the trees, the washing and the animals.
     b.put('block', 'stone', -22, 0, 186, { size: [30, 3.4, 30], seen: 0, shade: 0.95 }).put('box', 'stone', -22, 3.4, 186, { size: [33, 1, 33], seen: 0, shade: 1.1 }).put('box', 'wood', -22, 4.4, 186, { size: [5, 0.4, 5], shade: 0.9 });
-    for (const [x, z, h] of [[36, 160, 46], [-74, 176, 52], [60, 226, 48], [-40, 240, 40]]) for (const [part, mat] of [['oak-trunk', 'trunk'], ['oak-crown', 'leaf']] as const) b.put(part, mat, x, 0, z, { size: [h * 0.9, h, h * 0.9], turn: x, seen: 0 });
+    for (const [x, z, h] of [[36, 160, 46], [-74, 176, 52], [60, 226, 48], [-40, 240, 40]]) b.tree(x, z, h, { kind: 'oak' });
     for (const [x, z, t] of [[96, 180, 0.3], [100, 214, 0.2], [-104, 226, -0.4]]) { const l = b.from(x, 0, z, t); l.put('wash-line', 'wood', 0, 0, 0).put('washing', 'sail', 0, 0, 0).put('washing-b', PLASTER, 0, 0, 0); }
     b.from(6, 0, 196, 0.5).put('beast-ducks', PLASTER, 0, 0, 0, { shade: 0.95 }); b.from(34, 0, 208, 2).put('beast-ducks', BRICK, 0, 0, 0, { size: [8.5, 1.5, 6] }); b.from(-58, 0, 212, 1).put('beast-ducks', BRICK, 0, 0, 0, { size: [8.5, 1.5, 6], shade: 1.2 });
     for (const [x, z, t] of [[12, 236, 0.4], [18, 241, 2], [24, 234, -0.7], [-98, 150, 1.2], [-92, 146, 0.2], [112, 150, 3]]) b.from(x, 0, z, t).put('beast-goat', `stone|${Biome.BlastedLands}`, 0, 0, 0, { shade: 0.8 });
