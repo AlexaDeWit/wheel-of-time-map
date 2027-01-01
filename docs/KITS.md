@@ -171,4 +171,6 @@ A town and its kit must use the same materials, or a house changes colour as one
 
 Arad Doman's shape changes too: the towns draw `stack`, with each floor a little askew, and the books say perfectly square with a ridge at each floor. So the kit's city houses are `flat`, and their woods and washes are dyes (`domani/mats.ts`) where the towns use the bare roles.
 
+**Many domes and towers** (`taraboner/build.ts`). `domed()` and `towered()` put up a whole dome or tower with its drum, gold, lace and spike, and `range()` in `palaces.ts` a wing of a palace out of `facade` bays 24 ft wide. The Panarch's Palace covers twenty acres with them. `fretwork` is a ceiling to look up at, and `twin()` in `curves.ts` draws Tarabon's double-pointed arch.
+
 **Glazed tile** (`kandori/`). Chachin covers whole houses in bright tile. A wall of `glaze` bays with a `glaze-figure` laid over it gives a pattern in two dyes for two parts a bay, and `frieze` and `lozenges` in `build.ts` do the same for a band and a roof. Shienar's wall helpers can be used in another stone: build with them inside `grayed`.
