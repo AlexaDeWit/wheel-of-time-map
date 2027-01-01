@@ -4,12 +4,13 @@ import { GROUND, PAVING, SLATE, TILE, WATER, type Mat } from '../../layers/settl
 import { signs, type Building, type Plot, type Raise } from '../format';
 import { plotFor } from '../plots';
 import { BLUE, BOOK, CANE, GREEN, GUESS, PALE, RED, YELLOW, entry, face, hipped, pitched, plinth, spread } from './build';
+import { BROWN, OAK, PAINT, afloat } from '../ships/afloat';
 import { house, houses } from './houses';
 
 const LIGHT: Mat = `stone|${Biome.Snow}`, BLACK: Mat = `wood|${Biome.BlastedLands}`, FRUIT: Mat = `leaf|${Biome.Farmland}`, SILVER: Mat = `metal|${Biome.Ice}`;
 const DOWN = 7; // from the quay to the water
 /** A warehouse: long, of stone, with wide doors and hardly a window. */
-function store(b: Raise, w: number, d: number, h: number, roof: Mat, light: boolean) {
+export function store(b: Raise, w: number, d: number, h: number, roof: Mat, light: boolean) {
   const mat: Mat = light ? LIGHT : 'stone', s = b.walls(w, d), t = { w, deep: d, rise: d * 0.5, up: h }; b.put('body', mat, 0, 0, 0, { size: [w, h, d], seen: 0 }); if (w < 62) pitched(b, t, roof, mat); else hipped(b, t, roof);
   for (const k of ['front', 'back', 'left', 'right'] as const) { const wide = k === 'front' || k === 'back' ? w : d; face(s[k], 'ashlar', mat, wide, h - 1.6, 1.6); plinth(s[k], wide); }
   for (const x of spread(Math.round(w / 24), w)) { s.front.put('barn-door', 'wood', x, 0, 0.35, { size: [11, 10.4, undefined], shade: b.between(0.95, 1.2) }); s.front.put('window-small', PALE, x, h - 5.4, 0.35); }
@@ -37,10 +38,11 @@ const docks: Building = {
       for (const s of [-1, 1]) for (const z of spread(Math.round(long / 40), long - 16)) q.put('bollard', 'stone', x + s * (wide / 2 - 2), 0, Q + long / 2 + z, { shade: 0.85 });
     }
     // The raker lies across the end of the middle dock, and a gangway comes down from her rail.
-    const r = b.from(6, 0, Q + 300 + 21, 0.02); r.put('raker-hull', BLACK, 0, 0, 0, { seen: 0, shade: 1.5 }).put('raker-masts', 'wood', 0, 0, 0, { seen: 0, shade: 1.15 }).put('raker-sails', 'sail', 0, 0, 0, { seen: 0, shade: 0.95 });
+    afloat(b, 'raker', 0, Q + 300 + 21, 0.02, { wood: BLACK, shade: 1.7, band: PAINT.white });
     q.from(18, 0, Q + 291, 0).put('box', PALE, -4, 0, 0, { size: [4.4, 0.6, 16], seen: 2 });
     // River boats at the other docks, and the fishing boats.
-    for (const [x, z, t] of [[-170, -40, 1.57], [-170, 30, 1.6], [-170, 96, 1.55], [-222, 20, 1.57], [-222, 110, 1.6], [46, 20, 1.58], [-9, 60, 1.57], [-9, 130, 1.54]] as const) { const c = b.from(x, 0.3, z, t); c.put('ferry', 'wood', 0, 0, 0, { size: [34, 9.6, 9], seen: 0, shade: b.between(0.85, 1.3) }); }
+    afloat(b, 'spray', -158, 66, -1.57, { wood: OAK, band: PAINT.green, cloth: 'sail' }); afloat(b, 'runner', -168, -30, 1.57, { wood: BROWN, band: PAINT.red, cloth: 'sail' }); afloat(b, 'tub', -234, 50, 1.6, { wood: 'wood', shade: 0.9, band: PAINT.blue, cloth: 'sail' });
+    for (const [x, z, t] of [[-222, -50, 1.57], [-222, 118, 1.6], [46, 20, 1.58], [-9, 60, 1.57], [-9, 130, 1.54]] as const) { const c = b.from(x, 0.3, z, t); c.put('ferry', 'wood', 0, 0, 0, { size: [34, 9.6, 9], seen: 0, shade: b.between(0.85, 1.3) }); }
     for (let i = 0; i < 34; i++) { const s = i % 2 ? 1 : -1, row = Math.floor(i / 2); b.from(214 + s * (26 + 22 * Math.floor(row / 9)), 0.3, Q + 14 + (row % 9) * 20 + b.between(-2, 2), b.between(-0.14, 0.14) + (s > 0 ? 0 : Math.PI)).put('skiff', b.pick(['wood', PALE, 'wood']), 0, 0, 0, { size: [b.between(15, 20), undefined, undefined], seen: 0, shade: b.between(0.8, 1.3) }); }
     for (let i = 0; i < 12; i++) { const at = q.from(206 + (i % 2) * 15, 0, Q + 18 + Math.floor(i / 2) * 27, b.between(-0.3, 0.3) + Math.PI / 2); at.put('baskets', CANE, 0, 0, 0, { shade: 1.1 }).put('fish', i % 3 ? SILVER : RED, 0, 0, 0, { shade: i % 3 ? 1 : 1.2 }); }
     // What lies about: fruit, sacks, casks, barrows, and the booms.
