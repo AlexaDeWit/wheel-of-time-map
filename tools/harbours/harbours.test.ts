@@ -51,3 +51,9 @@ test('a ship stands on the water under her own middle, and all that makes her ou
   expect(new Set([...parts, ...details].map((p) => `${p.shape}/${p.mat.includes('|')}`)).size).toBeLessThan(75);
   expect(raisePort(harbour).every((p) => p.foot)).toBe(true);
 });
+
+test('every kind of ship can be drawn in a harbour, whichever way she lies there', () => {
+  for (const name of Object.keys(SHIPS) as Name[]) for (const way of ['set', 'furled', 'oars'] as const) for (const place of ['a', 'b', 'c', 'd']) {
+    expect(raisePort({ place, docks: 'wood', piers: [], ships: [[name, 0, 0, 0, way]] }).length, name).toBeGreaterThan(0);
+  }
+});

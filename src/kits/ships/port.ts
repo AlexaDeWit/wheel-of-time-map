@@ -18,7 +18,7 @@ const SEA_FOLK = new Set<Name>(['raker', 'skimmer', 'soarer', 'darter']), LARGE 
 function look(b: Raise, name: Name): Look {
   if (name === 'greatship') return { wood: TARRED, shade: b.between(1.7, 2.1), cloth: FLAX, spars: PINE };
   const dark = LARGE.has(name) || b.rng() < 0.3;
-  return { wood: dark ? TARRED : b.pick([BROWN, OAK, GRAY]), shade: dark ? b.between(1.5, 2.1) : b.between(0.82, 1.15), band: b.rng() < 0.85 ? b.pick([PAINT.white, PAINT.green, PAINT.blue, PAINT.teal, PAINT.red]) : undefined, bandShade: b.between(0.85, 1.1), cloth: SEA_FOLK.has(name) ? CANVAS : FLAX, spars: PINE };
+  return { wood: dark ? TARRED : b.pick([BROWN, OAK, GRAY]), shade: dark ? b.between(1.5, 2.1) : b.between(0.82, 1.15), band: b.rng() < 0.85 && `${name}-band` in kit.parts ? b.pick([PAINT.white, PAINT.green, PAINT.blue, PAINT.teal, PAINT.red]) : undefined, bandShade: b.between(0.85, 1.1), cloth: SEA_FOLK.has(name) ? CANVAS : FLAX, spars: PINE };
 }
 export function raisePort({ place, docks, roofed, piers, ships }: Harbour): Placed[] {
   let seed = 7;

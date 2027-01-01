@@ -7,6 +7,8 @@ import { HARBOURS as RINGS, QUAY_FT } from '../../src/landmarks/white-tower/plan
 import { hashText, seeded } from '../../src/layers/settlements/random';
 import { distance, linesNear, survey, type Stretch } from '../../src/layers/settlements/site';
 import { isTown, radiusFt } from '../../src/layers/settlements/size';
+import { standAt } from '../../src/layers/landmarks/place';
+import whiteBridge from '../../src/landmarks/white-bridge';
 import { Course } from '../../src/layers/water/course';
 import { Ground } from '../roads/roads';
 
@@ -61,8 +63,9 @@ export function layPort(id: string, port: Port, water: Water): { harbour: Harbou
   const tied = list(port.tied), widest = Math.max(0, ...tied.map((n) => halves(n)[1])), wide = port.docks === 'stone' ? 26 : 20;
   const step = Math.max(wide + 4 * Math.min(widest, 22) + 36, 90), many = port.piers ?? 0, IN = 60;
   const piers: Box[] = [];
-  for (let i = 0; i < many; i++) for (const shift of [0, 0.35, -0.35]) {
-    const at = water.bank((i - (many - 1) / 2 + shift) * step);
+  // Side by side along the bank. Where something is in the way, such as a bridge, the row goes on beyond it.
+  for (let i = 0; i < many * 3 && piers.length < many; i++) for (const shift of [0, 0.35, -0.35]) {
+    const row = i < many ? i - (many - 1) / 2 : ((i - many) % 2 ? -1 : 1) * ((many + 1) / 2 + ((i - many) >> 1)), at = water.bank((row + shift) * step);
     if (!at) continue;
     let long = Math.round(Math.min(port.long ?? 120, water.across * 0.22) * between(0.85, 1.1));
     const c = Math.cos(at.out), s = Math.sin(at.out), of = (l: number): Box => ({ x: at.x + (c * l) / 2, z: at.z + (s * l) / 2, long: l / 2, wide: wide / 2, turn: at.out });
@@ -139,6 +142,11 @@ export function waterAt(ctx: Ctx, ground: Ground, place: Place, all: Line[], riv
   for (const steps = survey(ctx, pos, R, [], !!place.landmark); ;) { const s = steps.next(); if (s.done) { shift = s.value.shift; break; } }
   const roads = linesNear(ctx, pos, R * 2 + 6000).filter((l) => l.type === 'road');
   const world = (x: number, z: number): XY => [pos[0] + x / FEET_PER_MILE, pos[1] - z / FEET_PER_MILE], local = (p: { x: number; y: number }): [number, number] => { const dx = p.x - pos[0]; return [(dx - Math.round(dx / lap) * lap) * FEET_PER_MILE, (pos[1] - p.y) * FEET_PER_MILE]; };
+  // The great bridge of Whitebridge is a model of its own, set across the river as the landmarks layer does it.
+  if (place.landmark === whiteBridge.id) {
+    const { pos: [x, y], turn, grow } = standAt(whiteBridge, pos, ctx.world.lines.filter((l) => l.type === 'river'), lap), far = (whiteBridge.sizeFt / 2) * grow, [mx, mz] = local({ x, y }), c = Math.cos(turn) * far, s = -Math.sin(turn) * far;
+    roads.push({ type: 'road', ax: mx - c, az: mz - s, bx: mx + c, bz: mz + s, half: 60 * grow });
+  }
   // The river that runs by, if the town's edge is near its bank. A brook carries no ships.
   const rivers = coursesOf(all, lap, river);
   let best: { c: Course; s: number; gap: number } | undefined;
