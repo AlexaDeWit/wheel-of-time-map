@@ -1,7 +1,7 @@
 // The weave. Colours are mixed as they look on screen and turned linear at the end by lin().
 import { Color, Vector3, type Node } from 'three/webgpu';
 import {
-  Fn, If, Loop, abs, asin, atan, clamp, cos, dFdx, dFdy, dot, exp2, float, floor, fract, fwidth, int, length, log2, max, min, mix, mod, normalize, pow, property, renderGroup, select, sin, smoothstep, sqrt, step,
+  Break, Fn, If, Loop, abs, asin, atan, clamp, cos, dFdx, dFdy, dot, exp2, float, floor, fract, fwidth, int, length, log2, max, min, mix, mod, normalize, pow, property, renderGroup, select, sin, smoothstep, sqrt, step,
   uniform, uniformArray, vec2, vec3, vec4,
 } from 'three/tsl';
 import { Biome, type Plume, type Shade, type Surface } from '../../contracts';
@@ -63,8 +63,11 @@ function weave(world: V2, miles: F) {
   const row = hash(vec2(small.y, 7)).toVar();                // and of its row, for hatched borders
   const at = id.add(0.5).mul(size).toVar();                  // its middle, in miles
   const dx = miles1024(dFdx(world)).toVar(), dy = miles1024(dFdy(world)).toVar();
-  const ok = float(1).sub(smoothstep(0.45, 1.1, max(abs(dx.x).add(abs(dy.x)), abs(dx.y).add(abs(dy.y))).div(size))).toVar();
-  const bright = mix(0.86, mix(near.x, cloth(world.div(size.mul(2))).x, next).mul(own.mul(0.14).add(0.93)), ok).toVar();
+  const pixel = max(abs(dx.x).add(abs(dy.x)), abs(dx.y).add(abs(dy.y))).toVar(); // in miles of ground
+  const seen = (across: F): F => float(1).sub(smoothstep(0.45, 1.1, pixel.div(across))), ok = seen(size).toVar();
+  // Each size of thread fades out by its own width, so the cloth at the end of one size is the start of the next.
+  const far = cloth(world.div(size.mul(2))).toVar(), drawn = (k: F, mine: F, sharp: F): F => mix(0.86, k.mul(mine.mul(0.14).add(0.93)), sharp);
+  const bright = mix(drawn(near.x, own, ok), drawn(far.x, hash(mod(far.yz, 512).add(3)), seen(size.mul(2))), next).toVar();
   const det0 = dx.x.mul(dy.y).sub(dx.y.mul(dy.x)).toVar(), det = select(abs(det0).lessThan(1e-20), float(1e-20), det0).toVar();
   const inv0 = vec2(dy.y, dy.x.negate()).div(det).toVar(), inv1 = vec2(dx.y.negate(), dx.x).div(det).toVar(); // world to screen steps
   const d = at.sub(world).toVar();
@@ -92,11 +95,39 @@ const lit = (c: V3, sunlight: F): V3 => c.mul(mix(shade, vec3(1.10, 1.05, 0.96),
 const is = (b: Node<'int'>, ...list: Biome[]) => list.slice(1).reduce((a, x) => a.or(b.equal(x)), b.equal(list[0]));
 const wooded = (b: Node<'int'>) => is(b, Biome.Forest, Biome.Conifer, Biome.Jungle);
 
-/** Sheets of cloth laid over each other along the land's height. x: which sheet, y: 0..1 up it. */
-function layers(elev: F, miles: F, drift: F, sway: F): V2 {
-  const tall = select(miles.lessThan(14), 1000, select(miles.lessThan(45), 2000, select(miles.lessThan(150), 4000, 8000))) as unknown as F;
-  const f = elev.div(tall).add(sway.mul(drift)).add(64).toVar();
+/** Sheets of cloth laid over each other along the land's height, 1,000 ft tall times a power of two. x: which sheet, y: 0..1 up it. */
+function layers(elev: F, level: F, drift: F, sway: F): V2 {
+  const f = elev.div(exp2(level).mul(1000)).add(sway.mul(drift)).add(64).toVar();
   return vec2(floor(f), fract(f)).toVar();
+}
+/** Farmland: a quilt that nests in one fixed grid, each level four times finer. A field has its own crop or takes its
+ *  parent's, so coming closer only divides fields and never moves them. level: of the fields, whose side is 4^level miles.
+ *  Gives the crop, which of its two strips, and how much hedge. */
+const plot = typed((p: V2, level: F, across: F) => {
+  const size = exp2(level.mul(2)).toVar(), side = size.toVar();
+  const within = fract(p.div(size)).toVar(), edge = min(within, float(1).sub(within)).mul(size).toVar(); // miles in from the hedge
+  const seed = mod(floor(p.div(size)), 512).toVar();
+  Loop(6, () => { // whose crop grows here
+    If(side.greaterThan(100).or(hash(seed.add(31)).greaterThan(select(side.lessThan(0.5), 0.25, 0.5))), () => { Break(); });
+    side.mulAssign(4);
+    seed.assign(mod(floor(p.div(side)), 512));
+  });
+  const from = fract(p.div(side)).toVar(), first = hash(seed.add(5)).toVar();
+  const crop = select(first.lessThan(0.4), 0, select(first.lessThan(0.75), 1, select(first.lessThan(0.92), 3, 2)));
+  const strip = mod(floor(select(hash(seed.add(9)).greaterThan(0.5), from.x, from.y).mul(4)), 2); // long strips, one way or the other
+  const hedge = select(min(edge.x, edge.y).lessThan(across.mul(0.55)), float(1).sub(smoothstep(0.03, 0.06, across.div(size))).mul(0.6), 0);
+  return vec3(crop, strip, hedge);
+}, { p: 'vec2', level: 'float', across: 'float' }, 'vec3') as (p: V2, level: F, across: F) => V3;
+function fields(p: V2, level: F, across: F): V3 {
+  const f = plot(p, level, across).toVar(), a = int(f.x.add(0.5)).toVar(), crop = quilt(a).toVar();
+  const turn = quilt(select(a.equal(1), int(3), int(1)) as unknown as Node<'int'>); // two crops in turn
+  return mix(select(f.y.lessThan(0.5), crop, mix(crop, turn, 0.45)), dark(Biome.Forest), f.z);
+}
+/** A pattern that comes in sizes: drawn at the size for this distance, and fading to the next one so that no ring shows. */
+function sized(level: F, from: number, draw: (level: F) => V3): V3 {
+  const l = level.toVar(), k = floor(l).toVar(), t = smoothstep(from, 1, l.sub(k)).toVar(), c = draw(k).toVar();
+  If(t.greaterThan(0), () => { c.assign(mix(c, draw(k.add(1)), t)); });
+  return c;
 }
 /** A wood: rows of overlapping crowns, eight threads wide. */
 function wood(up: V3, down: V3, w: Weave, sheet: F): V3 {
@@ -108,32 +139,32 @@ function wood(up: V3, down: V3, w: Weave, sheet: F): V3 {
     select(c.y.greaterThan(top.sub(1.5)), leaf.mul(1.22), leaf));               // its lit rim
 }
 
-function yarn(b: Node<'int'>, w: Weave, elev: F, base: V3, miles: F, drift: F): V3 {
+/** One ground's sheets. Farmland gets only their shadow: fields() dyes it. */
+function layer(b: Node<'int'>, w: Weave, elev: F, level: F, drift: F): V3 {
   const c = vec3(0).toVar(), up = light(b).toVar(), down = dark(b).toVar(), high = is(b, Biome.Rock, Biome.Hills, Biome.Snow).toVar();
-  const sheet = layers(elev, miles, drift, select(high, 0.5, 2.6) as unknown as F);
+  const sheet = layers(elev, level, drift, select(high, 0.5, 2.6) as unknown as F);
   // The sheet above throws a shadow on the one below, as in the sky.
   const fall = float(1).sub(smoothstep(0.80, 1, sheet.y).mul(0.2)).toVar();
-  If(is(b, Biome.Beach), () => { c.assign(pow(max(base, 0), vec3(0.4545))); }) // sand; roads come this way too
-    .ElseIf(wooded(b), () => { c.assign(wood(up, down, w, sheet.x).mul(fall)); })
-    .ElseIf(is(b, Biome.Farmland), () => { // a quilt of fields, in bigger patches from higher up
-      const size = exp2(max(-1, floor(log2(max(miles, 1).div(20)).div(2).add(1))).mul(2)).toVar();
-      // Furlongs: blocks, each ploughed in long strips one way or the other.
-      const f = w.at.div(size).toVar();
-      f.addAssign(vec2(sin(f.y.mul(0.7854)), sin(f.x.mul(0.7854))).mul(0.35)); // no hedge runs straight for long
-      f.x.addAssign(mod(floor(f.y), 2).mul(0.37));
-      const block = floor(f).toVar(), within = f.sub(block).toVar(), seed = mod(block, 512).toVar();
-      const edge = min(within, float(1).sub(within)).mul(size).toVar(); // miles in from the hedge
-      const hedge = min(edge.x, edge.y).lessThan(w.size.mul(0.55)).and(w.size.lessThan(size.mul(0.05)));
-      const strip = floor(select(hash(seed.add(9)).greaterThan(0.5), within.x, within.y).mul(4)), first = hash(seed.add(5)).toVar();
-      const a = select(first.lessThan(0.4), int(0), select(first.lessThan(0.75), int(1), select(first.lessThan(0.92), int(3), int(2)))).toVar() as unknown as Node<'int'>;
-      const crop = quilt(a).toVar(), turn = quilt(select(a.equal(1), int(3), int(1)) as unknown as Node<'int'>); // two crops a block, turn about
-      const field = select(mod(strip, 2).lessThan(0.5), crop, mix(crop, turn, 0.45)).toVar();
-      c.assign(select(hedge, mix(field, dark(Biome.Forest), 0.6), field).mul(fall));
-    }).Else(() => {
+  If(wooded(b), () => { c.assign(wood(up, down, w, sheet.x).mul(fall)); })
+    .ElseIf(is(b, Biome.Farmland), () => { c.assign(vec3(fall)); })
+    .Else(() => {
       If(is(b, Biome.Rock).and(elev.add(drift.sub(0.5).mul(1500)).greaterThan(9000)), () => { up.assign(plum[0]); down.assign(plum[1]); });
       const step3 = mod(sheet.x, 3).toVar(); // three tones by turns, so sheets read apart without shouting
       c.assign(mix(up, down, select(high, mod(sheet.x, 2), select(step3.lessThan(0.5), 0, select(step3.lessThan(1.5), 0.9, 0.45)))).mul(fall));
       If(is(b, Biome.Blight).and(step3.lessThan(0.5)).and(sheet.y.lessThan(0.09)), () => { c.assign(ember.mul(0.75)); }); // a vein of rot-light between sheets
+    });
+  return c;
+}
+function yarn(b: Node<'int'>, w: Weave, elev: F, base: V3, miles: F, drift: F): V3 {
+  const c = vec3(0).toVar();
+  If(is(b, Biome.Beach), () => { c.assign(pow(max(base, 0), vec3(0.4545))); }) // sand; roads come this way too
+    .Else(() => {
+      c.assign(sized(clamp(log2(max(miles, 1).div(14)).div(1.7).add(1), 0, 3), 0.5, (level) => layer(b, w, elev, level, drift)));
+      If(is(b, Biome.Farmland), () => {
+        // No hedge runs straight for long. The waves repeat within 1,024 miles, as the pattern space does.
+        const p = w.at.add(sin(w.at.yx.mul(0.0490874)).mul(7)).add(sin(w.at.yx.mul(0.3926991)).mul(0.9)).toVar();
+        c.mulAssign(sized(clamp(log2(max(miles, 0.01).div(20)).div(2).add(1), -2, 3), 0.4, (level) => fields(p, level, w.size)));
+      });
     });
   return c;
 }
