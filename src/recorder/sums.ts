@@ -93,6 +93,18 @@ export function hitches(shots: readonly Shot[], most: number): Hitch[] {
   return out;
 }
 
+/** The whole result as a few lines of plain text, short enough for a message. */
+export function asText(about: string[], sums: readonly LegSum[], worst: readonly Hitch[], parts: readonly { name: string; ms: number[] }[]): string {
+  const f = (v: number) => v.toFixed(1);
+  return [
+    about.join(', '),
+    'Leg: fps, uneven %, late %, worst ms, script ms usual/slow, card ms usual/slow, loading %',
+    ...sums.filter((s) => s.frames).map((s) => `${s.name}: ${[s.fps, s.uneven, s.late, s.worst, s.script.map(f).join('/'), s.card?.map(f).join('/') ?? '-', s.missing].join(', ')}`),
+    `Late frames: ${worst.length ? worst.map((w) => `${Math.round(w.gap)} ms at ${w.at.toFixed(0)} s (${w.causes.join(', ')})`).join('; ') : 'none'}`,
+    `Layers, ms usual/1 in 100/worst: ${parts.slice(0, 8).map((p) => `${p.name} ${p.ms.map(f).join('/')}`).join('; ')}`,
+  ].join('\n');
+}
+
 /** Usual, slow (one in a hundred) and worst script time of each layer, dearest first. */
 export function sumParts(shots: readonly Shot[]): { name: string; ms: [number, number, number] }[] {
   return [...new Set(shots.flatMap((s) => Object.keys(s.parts)))].map((name) => {

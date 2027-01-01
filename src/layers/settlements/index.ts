@@ -25,9 +25,9 @@ import { isWet, readLines, survey, surveyCountry, wetNow, type Clear } from './s
 
 const BUDGET = { low: 16_000, mid: 24_000, high: 50_000 } as const; // far parts in view at once
 /** Triangles drawn at once. Over this, details come in later. */
-const NEAR = { low: 300_000, mid: 600_000, high: 1_300_000 } as const;
+const NEAR = { low: 550_000, mid: 800_000, high: 1_300_000 } as const;
 /** How many pixels high a thing is when it begins to show. It is fully there at twice that. */
-const BEGINS = { low: 2.6, mid: 2, high: 1.6 } as const;
+const BEGINS = { low: 1.3, mid: 1.4, high: 1.2 } as const;
 /** How many pixels wide a house of 55 ft is when it has given way to a block. */
 const SMALLEST = { low: 3.2, mid: 2.6, high: 2 } as const;
 const SLICE_MS = { low: 3, mid: 4, high: 5 } as const;             // building time a frame
@@ -36,7 +36,7 @@ const SLICE_MS = { low: 3, mid: 4, high: 5 } as const;             // building t
 type Box = [number, number, number, number];
 
 /** What a district looks like from its own streets. */
-interface Close { job: Job<CloseNumbers> | null; stock: Stock | null; part: number; stale: boolean; /** Seated at least once. */ ready: boolean; /** Seconds since it was first drawn. */ age: number }
+interface Close { job: Job<CloseNumbers> | null; /** Taking in what the job brought. */ taking: Generator<false, Stock> | null; stock: Stock | null; part: number; stale: boolean; /** Seated at least once. */ ready: boolean; /** Seconds since it was first drawn. */ age: number }
 interface District extends Omit<DistrictNumbers, 'far'> {
   town: TownState; /** Its place in the town's list. */ nth: number; /** Its town has been laid out anew, or is far behind. */ gone?: true;
   /** Feet above the sea. */
@@ -125,7 +125,7 @@ function* layOut(t: TownState): Generator<boolean, void> {
   const { urban, tiles, districts, reach, built, toward, walk, spots, keys: names, mats } = job.done, kinds: number[] = [], list: District[] = [];
   for (const name of names) { kinds.push(pool.kind(name)); yield false; }
   for (const [nth, d] of districts.entries()) {
-    list.push({ ...d, town: t, nth, elevFt: 0, far: stocked(d.far, kinds, mats, style), feet: Infinity, inView: false, close: null, row: [0, 0, 0, 0] });
+    list.push({ ...d, town: t, nth, elevFt: 0, far: yield* stocked(d.far, kinds, mats, style), feet: Infinity, inView: false, close: null, row: [0, 0, 0, 0] });
     yield false;
   }
   if (ctx.style !== style) for (const d of list) { colour(d.far, ctx.style); yield false; }
@@ -153,7 +153,7 @@ function* layOut(t: TownState): Generator<boolean, void> {
   if (t.laid) desk.drop(t.laid.key);
   t.asked = 0;
   t.laid = { key, distant: far, urban, drowned: site.drowned, tiles, lies: new Float32Array((tiles.length / 4) * 3), lain: new Int32Array(tiles.length / 4).fill(-1) };
-  if (t.ready) { t.old = t.districts; for (const d of t.old) if (d.close?.job) leave(d); } else letGo(t.districts);
+  if (t.ready) { t.old = t.districts; for (const d of t.old) if (d.close && !d.close.stock) leave(d); } else letGo(t.districts);
   t.districts = list;
   t.fields = list.reduce((n, d) => n + d.fields, 0);
   t.quilts = list.filter((d) => d.fields).length;
@@ -251,6 +251,8 @@ const SPECK = 3.5;
 /** How far off things begin to show, as a share of what BEGINS asks for, and how thinly far houses stand. Both
  *  move slowly, so that a busy view loses detail without a jump. */
 let finer = 1, wanted = 1, thinned = 1, give = 1, /** How boldly `thinned` changes, and which way it last went. */ gain = 1, lately = 1;
+/** The same two for `finer`. */
+let tuned = 1, turned = 1;
 /** Houses give way to blocks where a small one comes to about 3 pixels, and those to larger ones where they do. */
 function swapAt() {
   const far = (pixels() / SMALLEST[ctx.quality.tier]) * give;
@@ -300,8 +302,8 @@ function look(d: District) {
   d.inView = front || frustum.intersectsSphere(ball);
 
   const reach = SEEN * uSeen.value;
-  if (d.close && d.feet > reach * (d.inView ? 1.4 : 1.1)) leave(d);
-  const due = d.close ? !d.close.ready || d.close.stale || d.close.part < d.close.stock!.n : d.feet < (d.inView ? reach * 1.15 : BEHIND) && d.lived;
+  if (d.close && d.feet > reach * (d.inView ? AHEAD + 0.15 : 1.1)) leave(d);
+  const due = d.close ? !d.close.ready || d.close.stale || d.close.part < d.close.stock!.n : d.feet < (d.inView ? reach * AHEAD : BEHIND) && d.lived;
   if (due) near.add(d); else near.delete(d);
 
   const c = d.close?.ready && d.feet < reach * 1.05 ? d.close : null;
@@ -331,12 +333,20 @@ function weigh() {
   const mine = pool, cap = NEAR[ctx.quality.tier], then = finer;
   asked = true;
   mine.fullness(cap).then((full) => { // at rest anywhere between 0.8 and 1, or the picture would never settle
-    if (mine === pool && (full > 1 || full < 0.8)) wanted = Math.min(1, Math.max(0.35, then * Math.min(1.1, Math.max(0.6, full ** -0.5))));
+    if (mine !== pool) return;
+    const off = full > 1 || (full < 0.8 && then < 0.99) ? Math.min(1.1, Math.max(0.6, full ** -0.5)) : 1;
+    // Not while the last change is still easing in, unless it makes things worse. Smaller steps each time one went too far, as in begin().
+    if (off === 1 || (Math.abs(wanted - then) > 0.01 && !(off < 1 && wanted > then))) return;
+    tuned = off < 1 === turned < 1 ? Math.min(1, tuned * 1.3) : Math.max(0.02, tuned * 0.4);
+    turned = off;
+    wanted = Math.min(1, Math.max(0.35, then * off ** tuned));
   }).catch(() => { /* the card was taken away */ }).finally(() => { if (mine === pool) asked = false; });
 }
 
+/** How much farther out than its first detail shows a district is asked for, so that it is ready when it does. */
+const AHEAD = 1.2;
 /** Feet within which a district is built even behind the camera. */
-const BEHIND = 700;
+const BEHIND = 1_800;
 /** Points along a side of a district at which its ground is looked at again. */
 const LOOKS = 24;
 /** Districts asked for at once, so that the worker always has the next one. */
@@ -345,15 +355,21 @@ const ASKED = 3;
 function comeClose(until: number) {
   for (const o of near) if (!o.town.ready || !o.town.laid) near.delete(o);
   const first = [...near].sort((a, b) => a.feet - b.feet).slice(0, ASKED);
+  let fresh = 0;
   for (const d of first) {
-    const t = d.town, c = (d.close ??= { job: desk.close({ key: t.laid!.key, district: d.nth, wet: dryLand(t) ? { n: LOOKS, at: wetNow(ctx.terrain, t.pos, d, LOOKS) } : undefined }), stock: null, part: 0, stale: false, ready: false, age: 0 });
+    if (!d.close && fresh++) continue; // one a frame, as looking at its ground takes a moment
+    const t = d.town, c = (d.close ??= { job: desk.close({ key: t.laid!.key, district: d.nth, wet: dryLand(t) ? { n: LOOKS, at: wetNow(ctx.terrain, t.pos, d, LOOKS) } : undefined }), taking: null, stock: null, part: 0, stale: false, ready: false, age: 0 });
     while (c.job && !c.job.done) { if (performance.now() > until) return; if (desk.waits(c.job)) break; }
     if (c.job) {
       if (!c.job.done) continue;
       const { stock, keys, mats } = c.job.done;
-      c.stock = stocked(stock, kindsOf(keys), mats, ctx.style);
+      c.taking = stocked(stock, kindsOf(keys), mats, ctx.style);
       c.job = null;
+    }
+    while (c.taking) {
       if (performance.now() > until) return;
+      const step = c.taking.next();
+      if (step.done) { c.stock = step.value; c.taking = null; }
     }
     const b = c.stock!;
     if (c.stale && (c.ready || c.part)) { c.stale = false; c.part = 0; }
@@ -387,8 +403,8 @@ function choose(): TownState | undefined {
   return best;
 }
 
-/** How far off open country is laid out, in miles. Its houses are smaller than a pixel there, and grow with the last third of the way. */
-const OPEN = { low: 7, mid: 9, high: 12 } as const;
+/** How far off open country is laid out, in miles. Its houses are about a pixel there, and grow with the last third of the way. */
+const OPEN = { low: 5, mid: 9, high: 12 } as const;
 const squares = new Map<string, TownState>();
 let lived: Lived | null = null;
 /** Ground and water that landmarks lay, and the circles in feet of those that lay none. */
@@ -536,6 +552,7 @@ const settlements: Layer = {
     if (!todo.length) { begin(); if (!asked) weigh(); }
     for (let n = Math.ceil(count * Math.min(1, f.dt / ROUND)); n > 0 && todo.length; n--) look(todo.pop()!);
 
+    let young = false; // are houses still growing into their own shape?
     for (const t of towns) {
       const list = t.old.length ? t.old : t.districts;
       if (!t.shown || !list.length) continue;
@@ -553,21 +570,22 @@ const settlements: Layer = {
         pool.place(d.far, row);
         if (!close?.stock?.shown.length) continue;
         close.age += f.dt;
+        young ||= close.age < 0.8;
         row[7] = Math.min(1, close.age / 0.8); row[10] = row[11] = 1;
         pool.place(close.stock, row);
       }
     }
     // Pictures taken by the checks wait for what is missing.
-    const missing = towns.some((t) => t.known && t.inView && t.px > SPECK && !(t.ready && t.grown === 1));
+    const missing = near.size > 0 || young || towns.some((t) => t.known && t.inView && t.px > SPECK && !(t.ready && t.grown === 1));
     if (missing !== counted) { warmth.waiting += missing ? 1 : -1; counted = missing; }
     pool.flush(camera, frustum);
   },
   restyle(style) {
     pool.restyle(style);
-    for (const t of towns) for (const d of [...t.districts, ...t.old]) { colour(d.far, style); if (d.close?.stock) colour(d.close.stock, style); }
+    for (const t of towns) for (const d of [...t.districts, ...t.old]) { colour(d.far, style); if (d.close?.taking) leave(d); else if (d.close?.stock) colour(d.close.stock, style); }
     lookAll();
   },
-  dispose() { stop?.(); pool.dispose(); desk.dispose(); waiting.clear(); if (counted) { warmth.waiting--; counted = false; } towns = []; todo = []; near.clear(); squares.clear(); lived = null; asked = false; finer = wanted = thinned = give = gain = lately = 1; stood.miles = Infinity; },
+  dispose() { stop?.(); pool.dispose(); desk.dispose(); waiting.clear(); if (counted) { warmth.waiting--; counted = false; } towns = []; todo = []; near.clear(); squares.clear(); lived = null; asked = false; finer = wanted = tuned = turned = thinned = give = gain = lately = 1; stood.miles = Infinity; },
 };
 const row = new Float32Array(ROW);
 export default settlements;

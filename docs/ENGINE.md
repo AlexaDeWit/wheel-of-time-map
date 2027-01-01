@@ -81,13 +81,13 @@ One rule for every layer: **whatever changes in view changes gradually, and no f
 
 ## Phone budget
 
-The flight fails above 150 draw calls or 500,000 triangles in total on `low`. Rough shares. They add up to more than the limit, because the ground takes the most from high up, where towns are small:
+The flight fails above 150 draw calls or 850,000 triangles in total on `low`. It was 500,000 until a recording on a Pixel 9 showed the card idle for half of each frame (SMOOTHNESS.md). Rough shares. They add up to more than the limit, because the ground takes the most from high up, where towns are small:
 
 | Layer | Draw calls | Triangles |
 |---|---|---|
 | terrain | 60 | 200,000 |
 | water and roads | 20 | 45,000 |
-| settlements: the graphics card counts them, and details come in later above this | 40 | 300,000 |
+| settlements: the graphics card counts them, and details come in later above this | 40 | 550,000 |
 | vegetation: thins out the same way, and a wood and a city are never both at their most | 7 | 200,000 |
 | landmarks | 25 | 50,000 |
 | sky | 5 | 5,000 |
@@ -176,7 +176,7 @@ Write `build` as a generator (`*build`) and `yield` in its loops, every half mil
 - Between the towns, open country is laid out in squares of four miles round the camera (`roam()` in `index.ts`, `country.ts`): villages, hamlets, farms, manors, inns, mills, houses along the roads from a town's gate, and ruins. `lived.ts` says how settled the land is. What the books say of a stretch is in `research/countryside.json`, where it lies is in `world/country.json`, and it always wins, with how far houses run on outside each town (`suburbs`) and the ground its people keep bare (`bareFt`). Everywhere else it is a guess from nations, towns and roads. No single farm or ruin there comes from the books, and a place they name belongs in `research/` instead.
 - Cities stand at their real size, in `world/cities.json`. A city marked `open` there, with more land than its houses fill, has crowded quarters along its main streets and farmland between them (`openLand()` in `plan.ts`). A great city stands back from a wide river until its edge is on the bank. From far off a city is sent without its houses and smaller blocks (`distant()` in `index.ts`), which would fill a phone's memory, and they are sent for well before they could show. Its largest blocks stand until they are there, also after a jump. Its houses must hold its people, at 3.5 to 8 to a house; `people.test.ts` checks the cities whose numbers are told.
 - A town covers the same ground from every height. From afar plain blocks stand for its houses (`settlements/blocks.ts`): each covers the ground of the houses it stands for and no more, and is up before they sink into it.
-- A town is split into districts of about 1,000 ft. Far off, plain blocks stand for its houses. Nearer, each terrace is there at its own size. Within about half a mile, less in the busiest views, `close.ts` takes over with row houses, yards, gardens and thin paving.
+- A town is split into districts of about 1,000 ft. Far off, plain blocks stand for its houses. Nearer, each terrace is there at its own size. Within about a mile on a phone, less in the busiest views, `close.ts` takes over with row houses, yards, gardens and thin paving.
 - Towns are drawn up in a worker (`settlements/draft.ts`, asked through `desk.ts`), and only arrays of numbers come back (`stock.ts`). So `plan.ts`, `blocks.ts`, `close.ts`, `kits.ts` and what they import must stay free of three.js. The page works out what the plan has to know of the ground first (`survey()` in `site.ts`): roads and rivers as lines, water and farmland as a small grid. It then only sets the parts on the ground and colours them. Without a worker, as in the tests, the page does the same work in small steps. A town that is ready late comes up house by house.
 - **Nothing in a town may switch on or off where people can see it.** Every part grows on the graphics card by its own distance (`standing()` in `pool.ts`), worked out anew each frame. The page only says, every 0.15 s, what share of a district to show (`look()` in `index.ts`), and that share must be at least what the card will show. A detail in `close.ts` needs `seen`, its size in feet: it begins at a few pixels and is whole at twice that. Anything that replaces a far part needs `far`, the height, base and colour it starts out with, and must match the far part exactly. A test compares the two. Over budget, `uSeen` shrinks slowly, so details come in later and never by district.
 - Check a town from 9 ft up, from the air, and while flying forward.
