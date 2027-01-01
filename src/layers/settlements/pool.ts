@@ -14,9 +14,10 @@ export const WET = -9;
 
 const HEAD = /* glsl */ `
   uniform highp sampler2D uTowns;
-  attribute vec4 aElev; attribute vec2 aTown;`;
+  attribute vec4 aElev; attribute vec2 aTown; attribute float aBand;`;
 // Texel 0: centre from the camera (x, z), town scale, camera height. Texel 1: house swell, mark swell, growth.
 const PROJECT = /* glsl */ `
+  vColor.rgb *= aBand;
   ivec2 tw = ivec2(0, int(aTown.x + 0.5));
   vec4 t0 = texelFetch(uTowns, tw, 0), t1 = texelFetch(uTowns, tw + ivec2(1, 0), 0);
   float ts = t0.z;
@@ -78,10 +79,10 @@ export function batches(parts: Part[]): Batch[] {
   });
 }
 /** Parts that lean with the ground instead of standing upright on it. */
-export const LEANS: ReadonlySet<Shape> = new Set<Shape>(['curtain', 'field', 'strip']);
+export const LEANS: ReadonlySet<Shape> = new Set<Shape>(['curtain', 'field', 'strip', 'floor']);
 
 /** How much of a town to draw. */
-export interface Show { slot: number; houses: number; walls: boolean; fields: number }
+export interface Show { slot: number; houses: number; walls: number; fields: number }
 /** How many of a batch's parts have an order below `share`, within one use. */
 export function upTo(b: Batch, use: Use, share: number): number {
   let lo = use === 0 ? 0 : b.ends[use - 1], hi = b.ends[use];
@@ -162,7 +163,7 @@ export class Pool {
     const runs = new Map<string, { n: number; list: Run[] }>();
     for (const { batches: list, show } of shows) for (const b of list) {
       for (let use: Use = 0; use < 4; use++) {
-        const n = upTo(b, use, use === Use.House ? show.houses : use === Use.Wall ? (show.walls ? 1 : 0) : use === Use.Field ? show.fields : 1);
+        const n = upTo(b, use, use === Use.House ? show.houses : use === Use.Wall ? show.walls : use === Use.Field ? show.fields : 1);
         if (!n) continue;
         let r = runs.get(b.key);
         if (!r) runs.set(b.key, (r = { n: 0, list: [] }));
