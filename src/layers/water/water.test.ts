@@ -20,6 +20,14 @@ const walk = (c: Course, x: number, height = 1, reach = 1e5) => {
 describe('a course', () => {
   const bent = line([[0, 0, 300, 0.1], [40, 0, 200, 0.2], [60, 30, 100, 0.4], [61, 31, 90, 0.4], [200, 0, 0, 1]]);
 
+  it('runs right up to a stretch that a landmark draws, from any distance', () => {
+    const c = new Course(line([[0, 0, 0, 1], [100, 0, 0, 1]]), LAP, flat(0));
+    c.cuts.push([40, 50]);
+    const along = walk(c, 0, 5).map((n) => n.along), near = (s: number) => Math.min(...along.map((a) => Math.abs(a - s)));
+    expect(near(40)).toBeLessThan(0.1);
+    expect(near(50)).toBeLessThan(0.1);
+    expect(along.filter((a) => a > 40.1 && a < 49.9)).toEqual([]);
+  });
   it('runs through its points, from first to last, without gaps', () => {
     const c = new Course(bent, LAP, flat(0)), pts = walk(c, 0);
     expect(pts.filter((p) => p.starts)).toHaveLength(1);
