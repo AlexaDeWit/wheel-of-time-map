@@ -1,5 +1,6 @@
 // Shared contracts for the fly-through. Owned by the foundation piece (F).
 // Everyone imports from here; nobody else edits it. Ask F's thread for a change.
+import type { Herb } from './trees/herbs';
 import type { Species } from './trees/species';
 import type { Camera, Material, Node, Object3D, Scene, Texture, WebGPURenderer } from 'three/webgpu';
 
@@ -124,7 +125,11 @@ export interface Region {
   /** As on Line. */
   stated?: boolean;
 }
-export interface World { meta: WorldMeta; places: Place[]; lines: Line[]; regions: Region[] }
+export interface World {
+  meta: WorldMeta; places: Place[]; lines: Line[]; regions: Region[];
+  /** The ways of ships over the open sea, found by the bake (tools/roads/lanes.ts). `id` is a route's in world/trade.json. */
+  lanes?: { id: string; points: XY[] }[];
+}
 
 // ---------- Runtime services ----------
 export interface Terrain {
@@ -207,8 +212,10 @@ export interface StylePack {
   biomeColor: Record<Biome, string>;
   /** By species, as in src/trees/species.ts: its leaves, the leaves of some of its trees, and its bark. */
   trees: Record<Species, readonly [leaves: string, others: string, bark: string]>;
+  /** What grows at their feet and in open country, as in src/trees/herbs.ts: its blades or leaves, those of some, and its flowers or stalks. */
+  herbs: Record<Herb, readonly [blades: string, others: string, accent: string]>;
   /** What grows in the Blight, by part, as in src/layers/blight/plants.ts, and the lights that drift over it by night. */
-  blight: Record<'blade' | 'sawleaf' | 'leaf' | 'yellow' | 'black' | 'bloom' | 'heart' | 'vine' | 'light', string>;
+  blight: Record<'blade' | 'sawleaf' | 'leaf' | 'yellow' | 'black' | 'bloom' | 'heart' | 'vine' | 'light' | 'blue' | 'red' | 'stone' | 'gleam', string>;
   roads: { color: string; dash?: [number, number] };
   /** CSS custom properties for labels, cards and controls. */
   css: Record<string, string>;
@@ -246,8 +253,8 @@ export interface Shade {
   post?(uv: Node<'vec2'>, color: (uv: Node<'vec2'>) => Node<'vec3'>, depth: (uv: Node<'vec2'>) => Node<'float'>): Node<'vec3'>;
   /** Optional. One billow of a cloud bank. `at` is this pixel's place in the bank's picture plane, in miles; middle
    *  and radius place the billow there; seed is a whole number that differs between neighbours; miles is from the eye
-   *  to the bank's centre, the same for the whole bank. Alpha 0 or 1. */
-  cloud?(at: Node<'vec2'>, middle: Node<'vec2'>, radius: Node<'float'>, seed: Node<'float'>, miles: Node<'float'>): Node<'vec4'>;
+   *  to the bank's centre, the same for the whole bank. `dark` is a storm's. Alpha 0 or 1. */
+  cloud?(at: Node<'vec2'>, middle: Node<'vec2'>, radius: Node<'float'>, seed: Node<'float'>, miles: Node<'float'>, dark?: boolean): Node<'vec4'>;
   /** Optional. A whole plume, p in vent radii across the view from the vent; miles is from the eye to the
    *  vent, the same for the whole plume. Alpha 0 or 1. */
   smoke?(p: Node<'vec2'>, miles: Node<'float'>, plume: Plume): Node<'vec4'>;

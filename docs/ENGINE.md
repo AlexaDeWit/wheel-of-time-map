@@ -93,6 +93,7 @@ The flight fails above 150 draw calls or 850,000 triangles in total on `low`. It
 | blight: what grows underfoot within 250 to 550 feet, and nothing anywhere else | 6 | 90,000 |
 | landmarks | 25 | 50,000 |
 | sky | 5 | 5,000 |
+| traffic: up to four draw calls for each kind of vessel in reach, and two more | 25 | 20,000 |
 
 ## Skipping what is off screen
 
@@ -130,7 +131,7 @@ They are written in TSL, three.js's shader language in TypeScript. There is no G
 
 - Build a layer's shader with `styledMaterial({ clip, color })` from `src/core/shader.ts`. `clip` is the vertex stage. `color()` runs in the fragment stage and returns linear colour and alpha: call `style.shade.terrain()`, `water()` or another, then `style.shade.haze()`. Hand values over with `varying()`.
 - Many of one thing: `new Instances(shape, material, most, { aExtra: 1 })`. Write `matrices` and `extra`, then call `show(n)`.
-- So many that sending them hurts: `Picked` in `src/core/picked.ts`. The things stay on the graphics card in slots of a fixed size, and a compute shader picks each frame which to draw and in which shape. The page sends a thing once, and one row of numbers a frame for each slot. What a thing looks like must come from its own numbers, never from its place in the list, which changes from frame to frame. Once sent, the page keeps no copy of it. Trees (`src/layers/vegetation/`) are the simple example. Towns (`src/layers/settlements/pool.ts`) have some 75 pairs of a shape and a material, which they add as they meet them, and districts of any length, cut into slots of 32. In a wood from above, a phone draws about 3,500 pieces of wood, most of them four crowns, where it had 2,300 trees, and a turn or a step sends none of those again. The cost on a real phone has not been measured yet.
+- So many that sending them hurts: `Picked` in `src/core/picked.ts`. The things stay on the graphics card in slots of a fixed size, and a compute shader picks each frame which to draw and in which shape. The page sends a thing once, and one row of numbers a frame for each slot. What a thing looks like must come from its own numbers, never from its place in the list, which changes from frame to frame. Once sent, the page keeps no copy of it. The lists of what to draw lie end to end in one buffer, so another shape costs next to no memory, but each shape in view is still a draw call. Trees (`src/layers/vegetation/`) are the simple example. Towns (`src/layers/settlements/pool.ts`) have some 75 pairs of a shape and a material, which they add as they meet them, and districts of any length, cut into slots of 32. In a wood from above, a phone draws about 3,500 pieces of wood, most of them four crowns, where it had 2,300 trees, and a turn or a step sends none of those again. The cost on a real phone has not been measured yet.
 - A building, tree or landmark takes its material from `style.material(role, { tint, place })`. `place` is a `Placing`, which says where each vertex goes: `inMesh`, `seated`, or your own.
 - `toVar()` anything used twice, or its sums are written out again at each use. Only a `toVar()` can be changed inside `If()`. A `return` inside `If()` doesn't leave the function, so set a variable in each branch.
 - Values that change each frame are `uniform(...).setGroup(renderGroup)`. In a shader, read the scene's own from `sceneUniforms`.
@@ -201,6 +202,22 @@ Write `build` as a generator (`*build`) and `yield` in its loops, every half mil
 - `world/trees.json` says which kinds stand in which region, with the chapters it rests on, and `also` names the trees of the books that a kind stands in for. `woods.ts` turns it into the tree for a place, with needles favoured up high and in the north, blighted trees in the Blight and scrub on dry land. Deeper in the Blight more and more of them are `clawing`, which tremble and now and then lash out at the ground (EotW 49; the timing is ours): `writhe()` in `grow.ts` does both. It goes by the place alone. Its map of a region is the smallest ring round the place. Stedding have a wood of their own there, lived in or abandoned.
 - Towns plant the same trees. `b.tree(use, x, z, room, sort)` in a plan picks a kind that grows round the town (`trees` in `site.ts`), a fruit tree or a willow, no taller than its kind. One part is a whole tree, with the shape `tree-<kind>` and the material `tree`. `settlements/trees.ts` has the rules, and `pool.ts` draws it in the same four shapes as the woods do.
 - For a new kind: add its name and plan in `species.ts`, its three colours (leaves, the leaves of some, bark) to `trees` in every style, and its share in `world/trees.json`.
+- No wild tree or plant stands on a road, in a river or in a lake: `src/trees/clear.ts` knows their edges to the foot, from `world.json`.
+- What grows at the foot of the trees and in open country is `src/layers/undergrowth/`: grass, flowers, ferns, brambles, bushes, reeds and fallen leaves, cut in `src/trees/herbs.ts` in three levels like the trees. All of it keeps its true size. The lattice has ranks: the many of the lowest show for some sixty feet, and each rank above has a quarter as many and shows twice as far, to about a thousand feet. Each plant rises out of the ground by its own distance, so nothing is swapped and no edge shows. Tilled ground belongs to the farmland, and towns to themselves.
+- `world/undergrowth.json` says what share of each kind of ground has which plants, and which regions differ, with chapters where the books speak of it. `src/trees/meadow.ts` turns it into the plant for a place. A new herb needs its cut in `herbs.ts`, three colours in `herbs` in every style, and a share there.
+
+## Traffic
+
+`src/layers/traffic/` moves boats along the trading rivers and ships along the sea lanes, at their true size and speed. `world/trade.json` says who sails where, with sources. The numbers and every single vessel are ours.
+
+- **Nobody remembers anything.** Where a vessel is follows from the clock alone (`trips.ts`, `fishing.ts`), so each makes a real voyage, everybody who opens the map sees it at about the same place, and what is out of reach costs nothing but a glance at a table. Keep it that way: no state, no random numbers.
+- `track.ts` is the water that a vessel follows, over as many rivers as it takes. Ships keep to the right, and each kind has a lane of its own, so on a river and at anchor none runs into another. A test enforces it. Ferries cut across, and lanes at sea may cross. Routes that share water need different `slot`s.
+- Shapes come from the ships in `src/kits/ships`, made once in a worker, in a rich and a plain form. To add a kind, give it a line in each table of `kinds.ts` and a look in `hulls.ts`.
+- Rivers are drawn a little above the ground and nearer the eye (`water/ribbons.ts`). What floats on them must be so too, by slightly more: see `PULL` and `LIFT`.
+- Berths off a port are shared out among all fleets that go there (`taken`). At anchor the sails are hauled up to their yards, in the shader.
+- To look for collisions and plain bridges in the way after a change of routes or rivers: `BAKE=public/world npx vitest run src/layers/traffic`.
+- A vessel shows from 2 pixels on, grows to its full size by 4, and never beyond it. At night its lantern shows for six miles as a point of light.
+- Another sort of traffic is another `Mover`.
 
 ## Journeys
 
@@ -222,6 +239,9 @@ The books give its look in EotW 48 and 49, TGS 22, the epilogue of ToM and AMoL 
 - The style draws the sick ground: in Woven `fester()` in `shade.ts`. It gives the air its reek by `uFoul`, a style uniform that the layer sets to how much of the country round the camera is Blight. A style without that uniform has clear air.
 - `src/layers/blight/` grows what stands underfoot, and sends swarms of green lights over the trees at night (AMoL 34). Its dyes are `blight` in every style. That they lean towards the viewer, throb and creep is ours, and so is the pulsing glow of the ground's veins.
 - `src/trees/` and the vegetation layer have its two kinds of tree.
+- `storm.ts` in the same layer hangs the storm over Shayol Ghul. It sets `uStorm` and `uFlash`, two more style uniforms, and draws lightning that strikes upward (LoC prologue, AMoL 37). One strike comes every few seconds and dies away softly. Keep it so: fast flashes can harm people. How far the gloom reaches is ours.
+- `lurker.ts` there is what rolls over in the Thousand Lakes after dusk (EotW 48). It picks a spot near the viewer only while it is under water, so it always rises and sinks. Its size and how often it shows itself are ours.
+- `src/landmarks/shayol-ghul/` is the mountain with Thakan'dar, its valley, to the east. Every height and width is ours.
 
 ## Kits of building parts
 

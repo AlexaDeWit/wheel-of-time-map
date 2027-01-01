@@ -1,5 +1,6 @@
 // Every yarn on the loom. Each ground has two dyes that the weave alternates between.
 import { Biome, type Role } from '../../contracts';
+import type { Herb } from '../../trees/herbs';
 import type { Species } from '../../trees/species';
 
 type Dyes = readonly [light: string, dark: string];
@@ -32,11 +33,18 @@ export const trees: Record<Species, readonly [leaves: string, others: string, ba
   scrub: ['#9a944c', '#b29a50', '#624c3e'], blighted: ['#a3963c', '#8a7a3a', '#4a3b30'], clawing: ['#8f2f35', '#77693a', '#3d3130'], 'ancient-oak': ['#4f8444', '#4f8444', '#6b5241'],
 };
 
+/** What grows round the trees. Close to the ground it stands on, so that it ends in the distance without a line. */
+export const herbs: Record<Herb, readonly [blades: string, others: string, accent: string]> = {
+  grass: ['#7f9144', '#6b823c', '#c9a94e'], tallgrass: ['#a79a4c', '#c0a552', '#dcc06a'], flowers: ['#7a8f42', '#6f873e', '#f3e3b4'], fern: ['#4f8a4a', '#6d9644', '#5a4a34'],
+  bramble: ['#3c6a42', '#55763c', '#5c3038'], bush: ['#4f7f40', '#7a8a3c', '#5a4439'], reeds: ['#8f9a50', '#a89a52', '#7a5230'], leaves: ['#6a5638', '#54603a', '#8a5a34'],
+};
 /** The Blight's sickness: blotches of yellow and black, streaked livid red like blood poisoning, and pale things that swell (EotW 48). */
 export const pox = { yellow: '#b9a03a', black: '#211820', livid: '#a3343a', bruise: '#5d3a56', wax: '#d3c7a0', crown: '#857a35', under: '#4c3137', reek: '#9a8f52' } as const;
-export const blight = { blade: '#8d8a45', sawleaf: '#7c5a35', leaf: '#6f7434', yellow: '#c4a93c', black: '#2a1f28', bloom: '#d9cda6', heart: '#a3404a', vine: '#5b3f38', light: '#a9d957' } as const;
+export const blight = { blade: '#8d8a45', sawleaf: '#7c5a35', leaf: '#6f7434', yellow: '#c4a93c', black: '#2a1f28', bloom: '#d9cda6', heart: '#a3404a', vine: '#5b3f38', light: '#a9d957', blue: '#9fc0e8', red: '#e07a62', stone: '#857c82', gleam: '#3a8a80' } as const;
 /** The Blasted Lands: bare gray rock, with dust over it and cracks through it (AMoL 34, 35 and 37). */
 export const blasted = { dust: '#7b7073', crack: '#191219' } as const;
+/** The sky over Shayol Ghul, from the horizon up: gray cloud on cloud, and what its light does to every dye. */
+export const storm = { sheets: ['#7b6a68', '#554b56', '#6c6270', '#3f3743', '#574d5c', '#2b2530'], light: '#a19aaa', cloud: '#443c49' } as const;
 
 export const sky = ['#edc278', '#d98047', '#ad4545', '#702b4f', '#3b2454', '#21173d'] as const; // horizon to zenith, at dawn and dusk and from orbit
 export const noonSky = ['#f4dfae', '#e3bd86', '#b9ab95', '#7596a0', '#477590', '#305879'] as const;

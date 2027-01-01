@@ -7,7 +7,7 @@ import {
 import { Biome, type Plume, type Shade, type Surface } from '../../contracts';
 import { sceneUniforms, type F, type Solid, type V2, type V3, type V4 } from '../../core/shader';
 import { globe } from '../../core/globe';
-import { blasted, ground, hours, moon, nightSky, noonSky, pox, sky as skyDyes, thread } from './palette';
+import { blasted, ground, hours, moon, nightSky, noonSky, pox, sky as skyDyes, storm, thread } from './palette';
 import { sun } from './sun';
 
 /** A dye as it looks on screen, which is how the shaders mix. */
@@ -22,7 +22,7 @@ const light = dyes(biomes.map((d) => d[0])), dark = dyes(biomes.map((d) => d[1])
 const plum = thread.plum.map(one), puff = thread.smoke.map(one), sheets = skyDyes.map(one), noon = noonSky.map(one), night = nightSky.map(one), flame = one(moon.flame), fang = one(moon.fang), rim = one(moon.rim);
 const gold = one(thread.gold), linen = one(thread.linen), hazeDye = one(thread.haze), shade = one(thread.shade), foam = one(thread.foam), star = one(thread.star), ember = one(thread.ember);
 
-const sick = { yellow: one(pox.yellow), black: one(pox.black), livid: one(pox.livid), bruise: one(pox.bruise), wax: one(pox.wax), crown: one(pox.crown), under: one(pox.under) }, reekDye = one(pox.reek), dust = one(blasted.dust), crack = one(blasted.crack);
+const sick = { yellow: one(pox.yellow), black: one(pox.black), livid: one(pox.livid), bruise: one(pox.bruise), wax: one(pox.wax), crown: one(pox.crown), under: one(pox.under) }, reekDye = one(pox.reek), dust = one(blasted.dust), crack = one(blasted.crack), gloom = storm.sheets.map(one);
 
 /** Without a globe to stand on, as in the gallery, the Wheel is a little over the horizon on the light's side. */
 const stood = (() => { const to = new Vector3(sun.dir[0], 0.4 * Math.hypot(sun.dir[0], sun.dir[2]), sun.dir[2]).normalize(), right = new Vector3(-to.z, 0, to.x).normalize(); return { to, right, up: right.clone().cross(to) }; })();
@@ -38,6 +38,8 @@ export const uniforms = {
   uWvHazeMiles: uniform(160).setGroup(renderGroup),
   /** How foul the air is round the camera, 0 to 1: see layers/blight. */
   uFoul: uniform(0).setGroup(renderGroup),
+  /** How much of Shayol Ghul's storm hangs over the camera, 0 to 1, and the light of its lightning. */
+  uStorm: uniform(0).setGroup(renderGroup), uFlash: uniform(new Vector3()).setGroup(renderGroup),
   /** 0 near the ground, 1 above the whole world. */
   uWvHeight: uniform(0).setGroup(renderGroup),
 };
@@ -322,7 +324,7 @@ function water(s: Surface, depthFt: F, flow: F): V4 {
  *  lies in sheets, but in a street, which has one hour all over, it comes on smoothly. It stays light enough to read the map by. */
 function hourDye(high: F): V3 {
   const day = smoothstep(-0.24, 0.1, high).toVar(), low = smoothstep(-0.2, -0.02, high).mul(float(1).sub(smoothstep(0.02, 0.26, high)));
-  return mix(one(hours.night), vec3(1), mix(day, floor(day.mul(7).add(0.5)).div(7), uniforms.uWvHeight.mul(0.7))).mul(mix(vec3(1), one(hours.low), low.mul(0.75))) as V3;
+  return mix(one(hours.night), vec3(1), mix(day, floor(day.mul(7).add(0.5)).div(7), uniforms.uWvHeight.mul(0.7))).mul(mix(vec3(1), one(hours.low), low.mul(0.75))).mul(mix(vec3(1), one(storm.light), uniforms.uStorm)).add(uniforms.uFlash.mul(0.5)) as V3;
 }
 /** How high the Wheel stands over a place seen from the camera, as a sine. */
 function wheelOver(miles: F, dir: V3): F {
@@ -357,7 +359,8 @@ function sky(dir: V3): V3 {
   const edgeHigh = to.y.mul(cos(dip)).add(dot(level, to).mul(sin(dip))).toVar();
   const ahead = dot(level, to).mul(min(1, cos(low.at.y).mul(4))).mul(float(1).sub(uWvHeight)).mul(0.13), high = edgeHigh.add(ahead).toVar();
   const dusk = smoothstep(-0.34, -0.06, high).toVar(), full = smoothstep(0.2, 0.42, high).mul(float(1).sub(uWvHeight)).toVar(), dark = float(1).sub(dusk).toVar();
-  const hued = (i: number): V3 => mix(mix(night[i], sheets[i], i > 3 ? max(dusk, uWvHeight) : dusk), noon[i], full) as V3; // out in space the sky has no hour
+  const clear = (i: number): V3 => mix(mix(night[i], sheets[i], i > 3 ? max(dusk, uWvHeight) : dusk), noon[i], full) as V3; // out in space the sky has no hour
+  const storming = uniforms.uStorm, hued = (i: number): V3 => mix(clear(i), gloom[i].mul(mix(0.6, 1, dusk)), storming.mul(0.94)) as V3;
   c.assign(hued(0));
   const reek = uniforms.uFoul.mul(float(1).sub(smoothstep(-0.05, 0.42, over))).mul(0.62).toVar(); // foul air lies low: overhead the sky stays clean (EotW 49)
   If(over.lessThan(0), () => { c.assign(hazeDye.mul(hourDye(edgeHigh))); }).Else(() => {
@@ -365,9 +368,12 @@ function sky(dir: V3): V3 {
     // world they are, so that they change little by little on the way round it.
     const by = (globe ? transpose(globe.uniforms.uAxes as any).mul(level) : level).toVar() as V3;
     const drift = uTime.mul(0.004), height = uWvHeight.mul(1.6).add(1), wave = (x: number, y: number, z: number, t: F | number) => sin(dot(by, vec3(x, y, z)).add(t));
-    const b = over.mul(height).add(wave(8, 5, 7, drift).mul(0.035)).add(wave(17, -14, 21, drift.mul(-2)).mul(0.02)).add(wave(-4, 6, 3, 2).mul(0.012)).toVar(), edge = float(-1).toVar();
+    const b = over.mul(height).add(wave(8, 5, 7, drift).mul(0.035)).add(wave(17, -14, 21, drift.mul(-2)).mul(0.02)).add(wave(-4, 6, 3, 2).mul(0.012))
+      // Over Shayol Ghul the clouds roil, like a sea turned over.
+      .add(sin(dot(by, vec3(13, 9, -11)).add(over.mul(9)).add(uTime.mul(0.11))).mul(0.06).add(sin(dot(by, vec3(-23, 6, 19)).sub(over.mul(17)).sub(uTime.mul(0.17))).mul(0.035)).mul(storming).mul(smoothstep(0, 0.2, over))).toVar(), edge = float(-1).toVar();
     [0.035, 0.10, 0.21, 0.36, 0.62].forEach((from, i) => If(b.greaterThan(from), () => { c.assign(hued(i + 1)); edge.assign(from); }));
     If(edge.greaterThan(0), () => { c.mulAssign(mix(0.72, 1, smoothstep(0, 0.035, b.sub(edge)))); }); // the shadow of the sheet in front
+    const lid = c.toVar(), weft = bright.toVar();
     const x = dot(dir, right), y = dot(dir, top), z = dot(dir, to), far = skyCloth(atan(x, z), asin(clamp(y, -1, 1)));
     If(b.greaterThan(0.62), () => { bright.assign(far.bright); });
     const chance = hash(far.small.add(11)).toVar(), lit = select(chance.greaterThan(0.9975), float(1).sub(full), dark).toVar(); // more of them by night
@@ -381,7 +387,9 @@ function sky(dir: V3): V3 {
       If(made, () => { bright.assign(far.bright); });
     });
     drawMoon(mid.x.mul(right).add(mid.y.mul(top)).add(mid.z.mul(to)), c, bright, far.bright, full);
+    c.assign(mix(c, lid, storming.mul(0.9))); bright.assign(mix(bright, weft, storming)); // the lid hides all but a trace of them
   });
+  c.addAssign(uniforms.uFlash.mul(float(1).sub(smoothstep(-0.1, 0.9, over)).mul(0.5).add(0.15)));
   c.assign(mix(c, reekDye.mul(hourDye(edgeHigh)), mix(reek, floor(reek.mul(9).add(0.5)).div(9), 0.7)));
   return lin(c.mul(bright));
 }
@@ -434,10 +442,10 @@ function smoke(p: V2, miles: F, { count, puff: puffAt, age, ventMiles }: Plume):
   return vec4(lin(billow(select(rim.lessThan(0), any, min(rim, any)), tier, warm).mul(bright)), step(1e-6, any));
 }
 /** One billow of a cloud bank. All billows of a bank share one plane and one thread size, so they make one cloth. */
-function cloud(at: V2, from: V2, radius: F, seed: F, miles: F): V4 {
+function cloud(at: V2, from: V2, radius: F, seed: F, miles: F, dark = false): V4 {
   const S = threadSize(at, max(miles, 1e-3).mul(0.0055)), { bright, middle } = held(at, S), d = middle.sub(from).toVar();
   const inside = radius.mul(wavy(d, seed, 0.1)).sub(length(d)).div(S).toVar(), c = billow(inside, seed, float(0)).toVar();
-  If(inside.greaterThanEqual(1.2), () => { c.assign(mix(c, light(Biome.Ice), 0.72)); });
+  if (dark) c.assign(mix(c, one(storm.cloud), 0.8)); else If(inside.greaterThanEqual(1.2), () => { c.assign(mix(c, light(Biome.Ice), 0.72)); });
   lastThread.assign(bright);
   shine.assign(0);
   return vec4(lin(c.mul(bright)), step(1e-6, inside));

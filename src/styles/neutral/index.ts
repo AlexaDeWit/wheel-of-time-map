@@ -44,12 +44,16 @@ const neutral: StylePack = {
     if (!place) materials.set(key, m);
     return m;
   },
-  blight: { blade: '#7f7c4c', sawleaf: '#74583c', leaf: '#686b3e', yellow: '#a9973f', black: '#2c262b', bloom: '#cfc7ab', heart: '#8e4a4c', vine: '#54433e', light: '#a9d16a' },
+  blight: { blade: '#7f7c4c', sawleaf: '#74583c', leaf: '#686b3e', yellow: '#a9973f', black: '#2c262b', bloom: '#cfc7ab', heart: '#8e4a4c', vine: '#54433e', light: '#a9d16a', blue: '#a9c4de', red: '#cf8272', stone: '#8a8486', gleam: '#4f8d80' },
   trees: {
     oak: ['#587a4a', '#67814a', '#66523f'], leatherleaf: ['#456a48', '#4d7049', '#705643'], pine: ['#4f7055', '#5d7a52', '#80604a'], fir: ['#456352', '#4c6a58', '#5c4a3c'],
     ash: ['#6c8a52', '#7d9355', '#82725f'], paperbark: ['#8c9a5c', '#9ba05f', '#e8e2d4'], sourgum: ['#667f4c', '#8e7a4c', '#5f4a3d'], willow: ['#8a9a62', '#7c9060', '#6a5644'],
     olive: ['#869070', '#788468', '#76685a'], cypress: ['#5f7d5e', '#6b805a', '#7d6858'], fruit: ['#6a8a50', '#7c9452', '#6a5241'], jungle: ['#467a48', '#587f46', '#8c7c68'],
     scrub: ['#8d8b60', '#9a9066', '#66523f'], blighted: ['#857b46', '#736a44', '#4a3d33'], clawing: ['#7c3f42', '#685e40', '#40352f'], 'ancient-oak': ['#4d6e3c', '#4d6e3c', '#66523f'],
+  },
+  herbs: {
+    grass: ['#7d8c50', '#6c7c48', '#b09a5c'], tallgrass: ['#9c9356', '#ab9a5a', '#c4b070'], flowers: ['#788a50', '#6e8048', '#ece2c4'], fern: ['#567f50', '#6a8a50', '#5a4c3a'],
+    bramble: ['#46664a', '#587048', '#5e4044'], bush: ['#567a4a', '#74804a', '#5f4a3d'], reeds: ['#8a9058', '#9a9058', '#74583e'], leaves: ['#685a42', '#5a6044', '#7e5c40'],
   },
   roads: { color: roleColor.road },
   css: {
