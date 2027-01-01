@@ -16,6 +16,7 @@ import example
 import world as check
 from field import Biome
 from noise import LAP, X_MIN, noise
+from ranges import Range
 
 
 class Pieces(unittest.TestCase):
@@ -89,6 +90,26 @@ class Baked(unittest.TestCase):
         self.assertLess(self.height(560, 60), 7000)
         for p in self.data["places"]:
             self.assertGreater(p["elevFt"], 0, p["id"])
+
+    def test_a_range_is_no_wall(self):
+        # Summit height and the line of the crest must both vary along the range, and streams must reach into it.
+        y = np.arange(-150, 450, 3.0)
+        x = np.arange(440, 690, 3.0)
+        h = np.array([self.world.sample(x, np.full(len(x), v), 1.0)[0] for v in y])
+        top, crest = h.max(1), x[h.argmax(1)]
+        self.assertGreater(top.std() / top.mean(), 0.1)
+        self.assertGreater(crest.std(), 5)
+        self.assertGreater(top.max(), 14000)
+        self.assertLess(np.median(h[:, 35:50]), 0.6 * np.median(top))
+
+    def test_homes_in_the_mountains_lie_in_valleys(self):
+        path = np.array([[x, 0, 15000, 50] for x in range(0, 301, 15)], float)  # as dense as a smoothed one
+        wild = Range(path, False, 5, [], [])
+        wild.build()
+        r, c = np.unravel_index(wild.grid.argmax(), wild.shape)
+        settled = Range(path, False, 5, [], [], [[wild.x0 + c * wild.cell, wild.y0 + r * wild.cell]])
+        settled.build()
+        self.assertLess(settled.grid[r, c], 0.6 * wild.grid[r, c])
 
     def test_a_spot_changes_nothing_beyond_its_radius(self):
         a = np.linspace(0, 2 * np.pi, 60)
