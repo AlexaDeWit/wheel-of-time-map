@@ -92,6 +92,7 @@ The flight fails above 150 draw calls or 850,000 triangles in total on `low`. It
 | vegetation: thins out the same way, and a wood and a city are never both at their most. Five draw calls for each kind of tree in view | 40 | 300,000 |
 | landmarks | 25 | 50,000 |
 | sky | 5 | 5,000 |
+| traffic: up to four draw calls for each kind of vessel in reach, and two more | 25 | 20,000 |
 
 ## Skipping what is off screen
 
@@ -205,8 +206,8 @@ Write `build` as a generator (`*build`) and `yield` in its loops, every half mil
 
 `src/layers/traffic/` moves boats along the trading rivers and ships along the sea lanes, at their true size and speed. `world/trade.json` says who sails where, with sources. The numbers and every single vessel are ours.
 
-- **Nobody remembers anything.** Where a vessel is follows from the clock alone (`trips.ts`, `fishing.ts`), so each makes a real voyage, one sees the same world as everybody else, and what is out of reach costs nothing but a glance at a table. Keep it that way: no state, no random numbers.
-- `track.ts` is the water that a vessel follows, over as many rivers as it takes. Ships keep to the right, and each kind has a lane of its own, so none ever meets another. Routes that share water need different `slot`s. A test enforces it.
+- **Nobody remembers anything.** Where a vessel is follows from the clock alone (`trips.ts`, `fishing.ts`), so each makes a real voyage, everybody who opens the map sees it at about the same place, and what is out of reach costs nothing but a glance at a table. Keep it that way: no state, no random numbers.
+- `track.ts` is the water that a vessel follows, over as many rivers as it takes. Ships keep to the right, and each kind has a lane of its own, so on a river and at anchor none runs into another. A test enforces it. Ferries cut across, and lanes at sea may cross. Routes that share water need different `slot`s.
 - Shapes come from the ships in `src/kits/ships`, made once in a worker, in a rich and a plain form. To add a kind, give it a line in each table of `kinds.ts` and a look in `hulls.ts`.
 - Rivers are drawn a little above the ground and nearer the eye (`water/ribbons.ts`). What floats on them must be so too, by slightly more: see `PULL` and `LIFT`.
 - Berths off a port are shared out among all fleets that go there (`taken`). At anchor the sails are hauled up to their yards, in the shader.

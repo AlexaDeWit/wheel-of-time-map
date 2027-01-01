@@ -25,7 +25,6 @@ export class Track {
     this.spot = blank(); this.other = blank();
     const n = Math.ceil(d) + 1;
     this.rough = new Float64Array(n * 2);
-    for (let i = 0; i < n; i++) { const p = this.raw(Math.min(i, d), this.other); this.rough[i * 2] = p.x; this.rough[i * 2 + 1] = p.y; }
   }
 
   private raw(d: number, out: Spot): Spot {
@@ -50,9 +49,12 @@ export class Track {
   }
   /** The way round one join, worked out once: at each step x, y, the normal and the half width. */
   private readonly joins: Float64Array[] = [];
-  private join(from: number): Float64Array { const work = this.joining(from); for (;;) { const { value, done } = work.next(); if (done) return value; } }
-  /** Works the joins out a little at a time, before the first vessel gets there. */
-  *ready(): Generator<void> { for (let i = 0; i < this.ends.length - 1; i++) this.joins[i] ??= yield* this.joining(this.ends[i] - 2 * EASE); }
+  private join(from: number): Float64Array { return atOnce(this.joining(from)); }
+  /** Works out `rough` and the joins, a little at a time. Call it before the first vessel goes. */
+  *ready(): Generator<void> {
+    for (let i = 0; i * 2 < this.rough.length; i++) { if (i % 100 === 99) yield; const p = this.raw(Math.min(i, this.length), this.other); this.rough[i * 2] = p.x; this.rough[i * 2 + 1] = p.y; }
+    for (let i = 0; i < this.ends.length - 1; i++) this.joins[i] ??= yield* this.joining(this.ends[i] - 2 * EASE);
+  }
   private *joining(from: number): Generator<void, Float64Array<ArrayBuffer>> {
     const out = new Float64Array((JOIN + 1) * 5), p = this.other, x0 = this.raw(from, p).x;
     for (let j = 0; j <= JOIN; j++) {
@@ -72,31 +74,34 @@ export class Track {
   }
 }
 
-/** Miles along a course where it comes nearest to a point, and how near that is. */
-export function nearest(course: Course, [x, y]: XY, lap: number, step = 1.5): { s: number; off: number } {
-  let s = 0, off = Infinity;
-  const look = (from: number, to: number, by: number) => {
+/** Miles along a course where it comes nearest to a point, and how near that is. A little at a time. */
+export function* nearest(course: Course, [x, y]: XY, lap: number, step = 1.5): Generator<void, { s: number; off: number }> {
+  let s = 0, off = Infinity, n = 0;
+  const look = function* (from: number, to: number, by: number): Generator<void> {
     for (let t = Math.max(0, from); t <= Math.min(course.length, to); t += by) {
+      if (++n % 200 === 0) yield;
       const p = course.place(t), dx = p.x - x, d = Math.hypot(dx - Math.round(dx / lap) * lap, p.y - y);
       if (d < off) { off = d; s = t; }
     }
   };
-  look(0, course.length, step);
-  look(s - step, s + step, step / 15);
-  look(s - step / 15, s + step / 15, step / 150);
+  yield* look(0, course.length, step);
+  yield* look(s - step, s + step, step / 15);
+  yield* look(s - step / 15, s + step / 15, step / 150);
   return { s, off };
 }
 
 /** From one place to another along rivers that run into each other, whichever way each flows. */
-export function legsOf(rivers: readonly Course[], from: XY, to: XY, lap: number): Leg[] {
-  const end = (c: Course): XY => { const p = c.place(c.length); return [p.x, p.y]; };
-  let s = nearest(rivers[0], from, lap).s;
-  return rivers.map((course, i) => {
+export function* legsOf(rivers: readonly Course[], from: XY, to: XY, lap: number): Generator<void, Leg[]> {
+  const end = (c: Course): XY => { const p = c.place(c.length); return [p.x, p.y]; }, legs: Leg[] = [];
+  let s = (yield* nearest(rivers[0], from, lap)).s;
+  for (const [i, course] of rivers.entries()) {
     const next = rivers[i + 1], start = s;
-    if (!next) return { course, from: start, to: nearest(course, to, lap).s };
-    const down = nearest(next, end(course), lap), up = nearest(course, end(next), lap);
-    if (down.off < up.off) { s = down.s; return { course, from: start, to: course.length }; }
-    s = next.length;
-    return { course, from: start, to: up.s };
-  });
+    if (!next) { legs.push({ course, from: start, to: (yield* nearest(course, to, lap)).s }); break; }
+    const down = yield* nearest(next, end(course), lap), up = yield* nearest(course, end(next), lap);
+    if (down.off < up.off) { s = down.s; legs.push({ course, from: start, to: course.length }); }
+    else { s = next.length; legs.push({ course, from: start, to: up.s }); }
+  }
+  return legs;
 }
+/** Runs such work to its end at once. */
+export function atOnce<T>(work: Generator<unknown, T>): T { for (;;) { const { value, done } = work.next(); if (done) return value as T; } }

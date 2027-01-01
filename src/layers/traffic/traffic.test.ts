@@ -9,14 +9,14 @@ import { cutsOf } from './hulls';
 import { Fishing } from './fishing';
 import { fleets } from './index';
 import { KINDS, SIZE, type Kind } from './kinds';
-import { Track, legsOf } from './track';
+import { Track, atOnce, legsOf } from './track';
 import { Trips, type Pose } from './trips';
 
 const LAP = 21900, flat = { elevFt: () => 0 }, pose = {} as Pose;
 const river = (id: string, points: Line['points']): Line => ({ id, name: id, type: 'river', importance: 1, confidence: 'high', points });
 const course = (id: string, points: Line['points']) => new Course(river(id, points), LAP, flat);
 const stem = course('stem', [[0, 0, 300, 0.2], [0, -40, 200, 0.3], [20, -80, 100, 0.5], [20, -200, 0, 0.9]]), arm = course('arm', [[60, 0, 300, 0.15], [50, -50, 200, 0.2], [20, -80, 100, 0.25]]);
-const track = new Track(legsOf([stem, arm], [18, -190], [58, -5], LAP), LAP);
+const track = new Track(atOnce(legsOf([stem, arm], [18, -190], [58, -5], LAP)), LAP);
 const trips = (more = {}) => new Trips({ kind: 'spray', track, count: 12, out: 3, back: 5.5, slot: 1, seed: 0.3, ...more });
 const turnOf = (a: number, b: number) => Math.abs(b - a - Math.round((b - a) / (2 * Math.PI)) * 2 * Math.PI);
 
@@ -41,6 +41,14 @@ describe('a vessel', () => {
       if (miles > (5.5 * 20) / 3600 * 1.35) throw new Error(`${miles * 180} mph after ${s} s`);
       if (turnOf(at.heading, p.heading) > 0.25) throw new Error(`turned ${turnOf(at.heading, p.heading)} after ${s} s`);
       Object.assign(at, p);
+    }
+  });
+  it('is roughly where the quick look says, or it would be cut off in plain sight', () => {
+    const t = trips({ taken: 60 }), close = new Track(track.legs, LAP);
+    atOnce(close.ready());
+    for (let time = 0; time < t.period; time += 1111) for (let i = 0; i < 12; i++) {
+      const j = Math.round(t.roughly(i, time)) * 2, p = t.pose(i, time, pose);
+      expect(Math.hypot(close.rough[j] - p.x, close.rough[j + 1] - p.y)).toBeLessThan(1.5);
     }
   });
   it('goes bow first and keeps to the right', () => {
