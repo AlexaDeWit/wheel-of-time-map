@@ -7,6 +7,7 @@ import { openFeature } from '../ui/open';
 import { bent, globe } from '../../core/globe';
 import { standingFt } from '../../core/ground';
 import { choose, footReach, rankOf, reachMiles, readable, spotsAlong, type Candidate } from './choose';
+import { CLOSE, type Close } from './close';
 import './labels.css';
 
 interface Item {
@@ -15,6 +16,8 @@ interface Item {
   reach: number;
   /** A second point, to slant the text along a river or a region's own angle. */
   toward?: XY;
+  /** Something within a place, named only from near by and from low down. */
+  close?: Close;
   text: string; cls: string; fontPx: number; spacing: number;
   width: number;                       // of the text at fontPx, 0 until measured
   el?: HTMLElement; label?: HTMLElement; raised?: number;
@@ -39,6 +42,8 @@ let picked: string | null = null;
 let untilSolve = 0, width = 1, height = 1, focal = 1;
 let stops: (() => void)[] = [];
 
+const isPicked = (it: Item) => !it.close && it.of.data.id === picked;
+
 function make(of: Feature, pos: XY, cls: string, fontPx: number, more: Partial<Item> = {}): Item {
   return {
     of, pos, cls, fontPx, importance: of.data.importance, reach: 0, text: of.data.name, spacing: 0, width: 0,
@@ -52,6 +57,8 @@ function build(): Item[] {
   return [
     ...places.map((p) => make({ kind: 'place', data: p }, p.pos,
       `place i${p.importance}${sureOfPosition(p) ? '' : ' unsure'}`, [0, 18, 16, 15, 14, 13][p.importance])),
+    ...places.flatMap((p) => (CLOSE[p.id] ?? []).map((c) => make({ kind: 'place', data: p },
+      [p.pos[0] + c.x / FEET_PER_MILE, p.pos[1] - c.z / FEET_PER_MILE], 'place close', 14, { close: c, text: c.name }))),
     ...regions.map((r) => {
       const a = (r.labelAngleDeg * Math.PI) / 180, reach = reachOf(r, lap), water = isWater(r.type);
       return make({ kind: 'region', data: r }, r.labelAt, `region ${water ? 'water' : 'land'}`, 16, {
@@ -90,7 +97,7 @@ function project(it: Item): boolean {
   it.lift = 0;
   if (placed) {
     // Clear the roofs, or the tower. Peaks are already ground.
-    const tall = placed.type === 'peak' ? 0 : placed.landmark ? 700 : 80;
+    const tall = it.close ? it.close.up : placed.type === 'peak' ? 0 : placed.landmark ? 700 : 80;
     it.lift = 7 + Math.min(height * 0.2, ((tall / FEET_PER_MILE) * focal) / depth);
   }
   it.angle = 0;
@@ -109,7 +116,7 @@ function project(it: Item): boolean {
 /** Is there high ground between the camera and the item? A few samples are enough for a name. */
 function hidden(it: Item): boolean {
   const { space, camera, flight } = ctx, e = space.exaggeration / FEET_PER_MILE, y0 = camera.position.y;
-  const y1 = groundFt(it.pos) * e + it.miles * 0.004;
+  const y1 = (groundFt(it.pos) + (it.close?.up ?? 0)) * e + it.miles * 0.004;
   if (y0 > 8 * space.exaggeration) return false; // higher than any mountain
   space.toScene(it.pos, 0, at2);
   const dx = at2.x - camera.position.x, dy = camera.position.z - at2.z;
@@ -131,11 +138,11 @@ function solve(altitude: number) {
   const ground = ((standingFt(ctx.terrain, ctx.flight.pos) || 0) / FEET_PER_MILE) * ctx.space.exaggeration, nearby = footReach(altitude - ground);
   const found: Candidate<Item>[] = [], [cx, cy] = ctx.flight.pos, lap = ctx.world.meta.xMax - ctx.world.meta.xMin;
   for (const it of items) {
-    const mine = it.of.data.id === picked;
+    const mine = isPicked(it);
     let rank: number;
     // The flat distance is cheap and rules most items out before anything asks for the ground height.
-    if (nearby < Infinity && it.of.kind === 'region') continue;
-    const most = Math.min(nearby, it.of.kind === 'region' ? 500 + altitude * 9 : reachMiles(it.importance, altitude) * (it.of.kind === 'line' ? 0.6 : 1));
+    if (nearby < Infinity ? it.of.kind === 'region' : it.close) continue;
+    const most = it.close ? it.close.reach / FEET_PER_MILE : Math.min(nearby, it.of.kind === 'region' ? 500 + altitude * 9 : reachMiles(it.importance, altitude) * (it.of.kind === 'line' ? 0.6 : 1));
     if (!mine && Math.hypot(lapDelta(cx, it.pos[0], lap), it.pos[1] - cy) > most) continue;
     if (!project(it)) continue;
     if (it.x < 0 || it.x > width || it.y < 0 || it.y > height) continue;
@@ -148,7 +155,7 @@ function solve(altitude: number) {
       rank = it.importance + 0.3 + Math.abs(Math.log2(px / (view * 0.35))) * 0.5;
     } else {
       if (!mine && it.miles > most) continue;
-      rank = rankOf(it.importance, it.miles, altitude) + (it.of.kind === 'line' ? 1 : 0);
+      rank = it.close ? 4 + it.miles * 6 : rankOf(it.importance, it.miles, altitude) + (it.of.kind === 'line' ? 1 : 0);
     }
     if (it.on) rank -= 0.5; // what is showing tends to stay
     if (mine) rank = -9;
@@ -165,7 +172,7 @@ function solve(altitude: number) {
   // The ground check is the dear part, so it runs only on names that could make it.
   const most = Math.round(Math.min(60, Math.max(10, (width * height) / 15000)));
   const seen = found.sort((a, b) => a.rank - b.rank).slice(0, most * 4)
-    .filter((c) => c.item.of.kind === 'region' || c.item.of.data.id === picked || !hidden(c.item));
+    .filter((c) => c.item.of.kind === 'region' || isPicked(c.item) || !hidden(c.item));
   const shown = new Set(choose(seen, most).map((c) => c.item));
   for (const it of live) if (it.on && !shown.has(it)) { it.on = false; it.offAt = performance.now(); it.el!.classList.remove('on'); }
   const fresh = [...shown].filter((it) => !it.on);
@@ -237,7 +244,7 @@ const labels: Layer = {
     listenForTaps();
     stops = [ctx.bus.on('select', ({ placeId }) => {
       picked = placeId;
-      for (const it of live) it.el!.classList.toggle('picked', it.of.data.id === picked);
+      for (const it of live) it.el!.classList.toggle('picked', isPicked(it));
     })];
     document.fonts.addEventListener('loadingdone', forgetWidths, { signal: off.signal });
   },
@@ -248,7 +255,7 @@ const labels: Layer = {
     if ((untilSolve -= dt) <= 0) {
       untilSolve = SOLVE_EVERY;
       solve(altitudeMiles);
-      for (const it of live) it.el!.classList.toggle('picked', it.of.data.id === picked);
+      for (const it of live) it.el!.classList.toggle('picked', isPicked(it));
     }
     const now = performance.now(), near = 12;
     for (const it of live) {
