@@ -6,6 +6,7 @@ Where everything sits, and the level 0 shape of the land. Rebuild it in this ord
 python3 tools/merge/merge.py        # research/*.json -> merged.json, merge-report.md
 python3 tools/solve/solve.py        # -> places.solved.json, solve-report.md (about a minute)
 python3 tools/solve/skeleton.py     # -> geometry, places, lines, regions, meta
+python3 tools/solve/coasts.py       # -> coasts.json: the coasts in detail (about three minutes)
 python3 tools/globe/layout.py       # -> globe.json, globe-report.md: the same world on a sphere
 ```
 
@@ -25,7 +26,7 @@ python3 tools/solve/solve.py --pin world/skeleton/places.solved.json --free baer
 | `tools/solve/design.py` | hand-drawn coasts, ranges, rivers, ground cover, hand moves with reasons, and invented details (`FILLS`) |
 
 - `x` runs from -16,950 to 4,950, so that no continent is cut by the seam.
-- `geometry.json` holds coarse points. The bake smooths and roughens them.
+- `geometry.json` holds coarse points. The bake smooths and roughens them, and takes coasts from `coasts.json`. See "Coasts" in `docs/WORLD.md`.
 - A place's `posErr` is in miles. A `fills` entry with basis `guess` means a person or the tool chose the spot, not the text.
 - Areas are tried in order. The last, `open-seas-ice`, takes whatever no other area holds.
 - Heights in `lines.json` are 0. The bake fills them in.

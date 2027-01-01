@@ -84,9 +84,9 @@ class Field:
         self.calm = calm
         self.land_rings, self.hole_rings, self.all_coasts = [], [], []
         for f in by.get("land", []):
-            ring = natural(f["ring"], True, f.get("rough", 0.28), 11, calm)
-            (self.hole_rings if f.get("hole") else self.land_rings).append(ring)
-            self.all_coasts.append(ring)
+            drawn = [np.array(r + r[:1], float) for r in f["shores"]] if "shores" in f else [natural(f["ring"], True, f.get("rough", 0.28), 11, calm)]
+            (self.hole_rings if f.get("hole") else self.land_rings).extend(drawn)
+            self.all_coasts += [(f, ring) for ring in drawn]
         self.land = Rings(self.land_rings, 420) if self.land_rings else None
         self.holes = Rings(self.hole_rings, 420) if self.hole_rings else None
         self.shore = self._shore_tree()
