@@ -10,7 +10,7 @@ import { NEIGHBOURS, type Grown, type Prepared } from './prepare';
 export type State = 'empty' | 'fetching' | 'fetched' | 'preparing' | 'prepared' | 'ready' | 'failed';
 export interface Node {
   tree: TileTree;
-  id: TileId; key: string; parent: Node | null; kids: (Node | null)[];
+  id: TileId; key: string; size: number; parent: Node | null; kids: (Node | null)[];
   /** Has its own PNG. Others are grown from their parent. */
   baked: boolean;
   open: number;
@@ -65,7 +65,7 @@ export class TileTree {
       if (!offMap && !(tileKey(n) in this.meta.tiles)) open |= 1 << k;
     });
     return {
-      tree: this, id, key, parent, kids: [null, null, null, null], baked, open, state: 'empty', png: null, prepared: null,
+      tree: this, id, key, size: tileSize(id.z), parent, kids: [null, null, null, null], baked, open, state: 'empty', png: null, prepared: null,
       data: null, layer: -1, readyAt: 0, range: new Float32Array([0, 0, 0, 0, 0, 0, 0, 0]), baseFt: 0, land: 0,
       used: -1, wanted: -1, distance: 0, tries: 0, retryAt: 0,
     };
@@ -141,20 +141,24 @@ export class TileTree {
   /** Which quarter of its parent a tile fills. */
   quarterOf(n: Node) { return (n.id.tx & 1) + (n.id.ty & 1) * 2; }
 
-  /** The finest ready tile holding a point, whatever lap x is on. Leaves the wrapped x in `wrappedX`. */
+  /** The finest ready tile holding a point, whatever lap x is on. Leaves the wrapped x in `wrappedX`.
+   *  Asked thousands of times a frame, mostly about neighbouring points, so it starts from its last answer. That
+   *  one's ancestors stay ready as long as it does, since only tiles without ready kids are let go. */
   finest(p: XY): Node | null {
-    const { xMin } = this.meta, y = p[1], x = p[0] - Math.floor((p[0] - xMin) / this.lap) * this.lap, root = tileSize(0);
+    const { xMin } = this.meta, y = p[1], x = p[0] - Math.floor((p[0] - xMin) / this.lap) * this.lap;
     this.wrappedX = x;
-    const tx = Math.floor(x / root), ty = Math.floor(y / root);
-    let n: Node | null = null;
-    for (const r of this.roots) if (r.id.tx === tx && r.id.ty === ty) { n = r; break; }
-    if (n?.state !== 'ready') return null;
-    for (;;) {
-      const s = tileSize(n.id.z + 1), k: Node | null = n.kids[(Math.floor(x / s) & 1) + (Math.floor(y / s) & 1) * 2];
-      if (k?.state !== 'ready') return n;
+    let at: Node | null = this.last;
+    while (at && (at.state !== 'ready' || !holds(at, x, y))) at = at.parent;
+    at ??= this.roots.find((r) => holds(r, x, y)) ?? null;
+    if (at?.state !== 'ready') return null;
+    for (let n: Node = at; ;) {
+      const { id: { tx, ty }, size }: Node = n;
+      const k: Node | null = n.kids[(x >= (tx + 0.5) * size ? 1 : 0) + (y >= (ty + 0.5) * size ? 2 : 0)];
+      if (k?.state !== 'ready') return (this.last = n);
       n = k;
     }
   }
+  private last: Node | null = null;
   wrappedX = 0;
 
   /** The loaded tile that has gone unneeded the longest, or null if all are in use. `keepWanted` also spares
@@ -183,11 +187,16 @@ export class TileTree {
   /** Forgets a tile's contents. */
   drop(n: Node) {
     Object.assign(n, { state: 'empty', png: null, prepared: null, data: null, layer: -1 });
-    if (n.parent && n.kids.every((k) => !k)) n.parent.kids[this.quarterOf(n)] = null;
+    const q = this.quarterOf(n);
+    // A late tile may have been replaced meanwhile. Its successor stays.
+    if (n.parent?.kids[q] === n && n.kids.every((k) => !k)) n.parent.kids[q] = null;
   }
 }
 
 /** Tiles load this much further out than they are drawn. By then they have their parent's shape, so nobody sees them come in. */
 const LEAD = 1.08;
+const holds = ({ id: { tx, ty }, size }: Node, x: number, y: number) =>
+  x >= tx * size && x < (tx + 1) * size && y >= ty * size && y < (ty + 1) * size;
+
 /** How far the hidden flap round each patch hangs down, per mile of patch. It covers gaps while tiles load. */
 export const SKIRT = 0.04;

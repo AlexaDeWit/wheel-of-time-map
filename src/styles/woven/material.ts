@@ -28,11 +28,11 @@ export function clothMaterial(role: Role, tint: string | undefined, uniforms: Re
     Object.assign(shader.uniforms, own);
     const varyings = 'varying vec3 vWvLocal, vWvFace, vWvEye; varying float vWvSeed;';
     // A layer may replace <project_vertex>, so everything here comes after it and trusts only mvPosition.
-    shader.vertexShader = `${varyings}\n` + swap(shader.vertexShader, 'clipping_planes_vertex', /* glsl */ `
+    shader.vertexShader = `attribute float aSeed;\n${varyings}\n` + swap(shader.vertexShader, 'clipping_planes_vertex', /* glsl */ `
       vWvLocal = transformed; vWvFace = normal; vWvSeed = 0.0;
       #ifdef USE_INSTANCING
         vWvLocal *= vec3(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz), length(instanceMatrix[2].xyz));
-        vWvSeed = fract(sin(dot(instanceMatrix[3].xz, vec2(12.98, 78.23))) * 4375.5);
+        vWvSeed = aSeed > 0.0 ? aSeed : fract(sin(dot(instanceMatrix[3].xz, vec2(12.98, 78.23))) * 4375.5);
       #endif
       vWvEye = transpose(mat3(viewMatrix)) * mvPosition.xyz;
       #include <clipping_planes_vertex>`);

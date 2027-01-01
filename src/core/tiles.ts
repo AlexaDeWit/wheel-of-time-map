@@ -37,7 +37,9 @@ export async function fetchTile(url: string, { start, end }: Pick<TileSource, 's
   }
   return new Uint8Array(await body).slice(start, end);
 }
-export const tileSize = (z: number) => TILE_ROOT / 2 ** z;
+const SIZES = Array.from({ length: 24 }, (_, z) => TILE_ROOT / 2 ** z);
+/** Miles along a side. Looked up, since every height asked for needs a dozen of these. */
+export const tileSize = (z: number) => SIZES[z] ?? TILE_ROOT / 2 ** z;
 export const tileParent = (t: TileId): TileId | null =>
   t.z === 0 ? null : { z: t.z - 1, tx: Math.floor(t.tx / 2), ty: Math.floor(t.ty / 2) };
 
@@ -72,8 +74,8 @@ export function decodeTile(png: Uint8Array): TileData {
 
 /** Height at a world point inside the tile, bilinear. */
 export function sampleHeightFt(t: TileId, d: TileData, x: number, y: number): number {
-  const step = tileSize(t.z) / (TILE_SAMPLES - 1), last = TILE_STRIDE - 2;
-  const u = (x - t.tx * tileSize(t.z)) / step + 1, v = ((t.ty + 1) * tileSize(t.z) - y) / step + 1;
+  const size = tileSize(t.z), step = size / (TILE_SAMPLES - 1), last = TILE_STRIDE - 2;
+  const u = (x - t.tx * size) / step + 1, v = ((t.ty + 1) * size - y) / step + 1;
   const c = Math.min(last, Math.max(0, Math.floor(u))), r = Math.min(last, Math.max(0, Math.floor(v)));
   const fu = Math.min(1, Math.max(0, u - c)), fv = Math.min(1, Math.max(0, v - r));
   const i = r * TILE_STRIDE + c, h = d.heightFt;
