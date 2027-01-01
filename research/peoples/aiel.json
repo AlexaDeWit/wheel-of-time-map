@@ -1,0 +1,32 @@
+{
+  "id": "aiel",
+  "name": "The Aiel",
+  "regions": ["aiel-waste"],
+  "cultures": ["aiel"],
+  "places": [],
+  "details": [
+    {"about": "homes", "what": "A hold hides in rock. At Cold Rocks low houses with flat roofs, built of clay brick or gray rock, climb a canyon’s sides, nearly on top of one another.", "basis": "book", "src": [{"book": "TSR", "ch": 49}]},
+    {"about": "homes", "what": "Away from holds, herders use stands: a few rough stone buildings set against a cliff or spire.", "basis": "book", "src": [{"book": "TSR", "ch": 37}, {"book": "TSR", "ch": 48}]},
+    {"about": "power", "what": "A clan has its chief and its Wise Ones, but the hold’s roof belongs to its roofmistress. Even the chief waits for her to offer water and shade.", "basis": "book", "src": [{"book": "TSR", "ch": 49}]},
+    {"about": "customs", "what": "Ji’e’toh, honour and obligation, orders their lives. A captive serves for a year and a day in white, unarmed, and then goes home.", "basis": "book", "src": [{"book": "TSR", "ch": 23}, {"book": "Companion"}]},
+    {"about": "customs", "what": "There are no prisons. Water comes before almost everything, and to foul it is among the gravest crimes.", "basis": "book", "src": [{"book": "Companion"}]},
+    {"about": "customs", "what": "People of both sexes wash together in sweat tents, where a pinch of precious water makes steam.", "basis": "book", "src": [{"book": "TFoH", "ch": 5}, {"book": "LoC", "ch": 18}]},
+    {"about": "dress", "what": "Coats and breeches of brown and gray vanish against rock. A black veil means that the wearer is ready to kill.", "basis": "book", "src": [{"book": "TSR", "ch": 23}, {"book": "Companion"}]},
+    {"about": "food", "what": "Every roof at Cold Rocks is a garden of beans, squash, peppers, melons and plants strange to a wetlander, watered by hand from clay pitchers.", "basis": "book", "src": [{"book": "TSR", "ch": 49}]},
+    {"about": "work", "what": "They herd goats, sheep and pale, long-horned cattle, weave algode, and take in trade whatever they lack.", "basis": "book", "src": [{"book": "TSR", "ch": 48}, {"book": "TSR", "ch": 50}, {"book": "TFoH", "ch": 2}]},
+    {"about": "work", "what": "Books are treasured, and lie open on low reading stands. A peddler who brings them is welcome.", "basis": "book", "src": [{"book": "TSR", "ch": 49}, {"book": "World"}]},
+    {"about": "feasts", "what": "At the fair at Alcair Dal even clans with a blood feud camp around one hollow. Many warriors camp by society, not by clan, which helps keep the peace.", "basis": "book", "src": [{"book": "TSR", "ch": 57}]},
+    {"about": "neighbours", "what": "They call everyone else wetlanders. Ogier of Stedding Shangtai trade sung wood with them, and Tuatha’an cross their land unharmed.", "basis": "book", "src": [{"book": "TGH", "ch": 10}, {"book": "EotW", "ch": 25}]}
+  ],
+  "above": [
+    {"what": "Green roofs stepping up both sides of a canyon, with an open floor.", "basis": "book", "src": [{"book": "TSR", "ch": 49}], "drawn": []},
+    {"what": "White-robed figures watering roof gardens.", "basis": "book", "src": [{"book": "TSR", "ch": 49}], "drawn": []},
+    {"what": "Peddlers’ wagons and a market in the middle of the canyon.", "basis": "book", "src": [{"book": "TSR", "ch": 49}, {"book": "TSR", "ch": 50}], "drawn": []},
+    {"what": "Lonely herding stands against cliffs, with flocks nearby.", "basis": "book", "src": [{"book": "TSR", "ch": 37}, {"book": "TSR", "ch": 48}], "drawn": []},
+    {"what": "Low tents without walls, and taller trading pavilions, where clans meet at Alcair Dal.", "basis": "book", "src": [{"book": "TSR", "ch": 57}], "drawn": []}
+  ],
+  "open": [
+    "Burial of the dead: not yet checked.",
+    "Apart from Cold Rocks and Rhuidean, holds are only names."
+  ]
+}

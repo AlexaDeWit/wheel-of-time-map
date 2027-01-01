@@ -31,6 +31,10 @@
 
 Points can be coarse. Coasts, rivers and ground edges are smoothed and roughened, gently near places. Roads pass through every given point and wander between them. Rivers and lakes go into `world.json` exactly as carved: a lake region takes the rings of the lakes named after it (`thousand-lakes-3` belongs to `thousand-lakes`). Rivers need no heights: each bed is made to fall and its valley is cut to fit. Small islands without a ring, and places that a rough coast would drown, get a little land.
 
+## Peoples
+
+How people live is not in `world/`, and the bake doesn't read it. It is in `research/peoples/`, described in `PEOPLES.md`. A record finds its places by `culture` first and then by `region`, as in `places.json`, or by a place id for the odd one out. So a place with the wrong `culture` gets the wrong buildings and the wrong way of life. Ruins whose builders are gone get none.
+
 ## Rules for changing `tools/bake`
 
 - Height is a pure function of position and sample spacing. Never let a value depend on which other points are being asked for, such as a maximum over the tile. The check for matching tile edges exists because this happened.

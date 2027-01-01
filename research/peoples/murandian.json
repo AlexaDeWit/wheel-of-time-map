@@ -1,0 +1,22 @@
+{
+  "id": "murandian",
+  "name": "Murandians",
+  "regions": ["murandy"],
+  "cultures": ["murandian"],
+  "places": [],
+  "details": [
+    {"about": "town", "what": "Lugard has wide unpaved streets, gray stone and broad yards of bare earth for traders’ wagons. Its own walls are falling down.", "basis": "book", "src": [{"book": "TFoH", "ch": 11}, {"book": "Companion"}, {"book": "World"}]},
+    {"about": "power", "what": "A king sits in Lugard, but it is local lords who rule, each his own ground.", "basis": "book", "src": [{"book": "Companion"}]},
+    {"about": "dress", "what": "Men wear curled mustaches and long bright coats. Village women wear long, colourful aprons, too narrow to be of use.", "basis": "book", "src": [{"book": "NS", "ch": 4}, {"book": "LoC", "ch": 5}, {"book": "ACoS", "ch": 14}]},
+    {"about": "work", "what": "They make lace, raise sheep and cattle, and raid each other’s herds.", "basis": "book", "src": [{"book": "Companion"}]},
+    {"about": "neighbours", "what": "Lugard belongs to the road more than to Murandy. Trade between north and south passes through, and every nation is seen in its streets.", "basis": "inferred", "src": [{"book": "Companion"}, {"book": "World"}], "why": "Drawn from where it stands and who is found there."}
+  ],
+  "above": [
+    {"what": "Great yards of bare earth full of wagons inside a broken wall.", "basis": "book", "src": [{"book": "TFoH", "ch": 11}, {"book": "Companion"}, {"book": "World"}], "drawn": []},
+    {"what": "Herds of cattle on the move.", "basis": "book", "src": [{"book": "Companion"}], "drawn": []}
+  ],
+  "open": [
+    "Murandian villages and manors.",
+    "Feasts and burial."
+  ]
+}
