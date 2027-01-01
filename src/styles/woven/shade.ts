@@ -264,19 +264,25 @@ function held(at: V2, size: F) {
   const k = cloth(at.div(size)).toVar();
   return { bright: k.x.mul(hash(mod(k.yz, 512).add(3)).mul(0.14).add(0.93)).toVar(), middle: k.yz.add(0.5).mul(size).toVar() };
 }
+/** Thread size there, for a size that is wanted. Doubling all threads at once would jump, so as the wanted size grows,
+ *  one patch of two by two after another turns into a single thread of twice the size. */
+function threadSize(at: V2, wanted: F): F {
+  const level = log2(wanted).toVar(), S = exp2(floor(level)).toVar();
+  return select(hash(mod(floor(at.div(S.mul(2))), 512).add(11)).lessThan(fract(level)), S.mul(2), S).toVar();
+}
 /** A wavy round edge. */
 const wavy = (d: V2, seed: F, by: number): F => sin(atan(d.y, d.x).mul(5).add(seed.mul(1.7))).mul(by).add(1);
 
 /** One shape, cut from one piece of cloth: every thread of a plume is the same size. */
 function smoke(p: V2, miles: F, { count, puff: puffAt, age, ventMiles }: Plume): V4 {
-  const S = exp2(floor(log2(miles.mul(0.0045).div(ventMiles)))).toVar(), { bright, middle } = held(p, S);
+  const wanted = miles.mul(0.0045).div(ventMiles).toVar(), S = threadSize(p, wanted), { bright, middle } = held(p, S);
   const rim = float(-1).toVar(), any = float(-1).toVar(), tier = float(0).toVar(), warm = float(0).toVar();
   Loop(count, ({ i }: { i: Node<'int'> }) => {
     const one = puffAt(i).toVar(), r = one.z, seed = select(r.greaterThan(0), age.z.sub(float(i)), 0).toVar(); // each puff keeps its own shape as it ages
     const d = middle.sub(one.xy).toVar(), inside = r.mul(wavy(d, seed, 0.13)).sub(length(d)).div(S).toVar();
     any.assign(max(any, inside));
-    // Too few threads for every edge: then only each third puff is drawn, so that shapes stay clear.
-    const drawn = r.greaterThan(S.mul(12)).or(r.greaterThan(S.mul(4)).and(mod(seed, 3).lessThan(0.5)));
+    // Too few threads for every edge (by the size wanted, which is one for the whole plume): then only each third puff is drawn, so that shapes stay clear.
+    const drawn = r.greaterThan(wanted.mul(9)).or(r.greaterThan(wanted.mul(3)).and(mod(seed, 3).lessThan(0.5)));
     If(drawn.and(rim.lessThan(0)).and(inside.greaterThan(0)), () => { // the youngest puff here lies on top
       rim.assign(inside); tier.assign(seed);
       warm.assign(float(1).sub(smoothstep(0, 0.2, age.x.add(float(i).mul(age.y)))));
@@ -287,7 +293,7 @@ function smoke(p: V2, miles: F, { count, puff: puffAt, age, ventMiles }: Plume):
 }
 /** One billow of a cloud bank. All billows of a bank share one plane and one thread size, so they make one cloth. */
 function cloud(at: V2, from: V2, radius: F, seed: F, miles: F): V4 {
-  const S = exp2(floor(log2(max(miles, 1e-3).mul(0.0055)))).toVar(), { bright, middle } = held(at, S), d = middle.sub(from).toVar();
+  const S = threadSize(at, max(miles, 1e-3).mul(0.0055)), { bright, middle } = held(at, S), d = middle.sub(from).toVar();
   const inside = radius.mul(wavy(d, seed, 0.1)).sub(length(d)).div(S).toVar(), c = billow(inside, seed, float(0)).toVar();
   If(inside.greaterThanEqual(1.2), () => { c.assign(mix(c, light(Biome.Ice), 0.72)); });
   lastThread.assign(bright);

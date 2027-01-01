@@ -20,6 +20,7 @@
     "flight": "node tools/flight/run.mjs",
     "smoothness": "node tools/smoothness/run.mjs",
     "popping": "node tools/popping/run.mjs",
+    "drift": "node tools/popping/drift.mjs",
     "steady": "node tools/steady/run.mjs",
     "release": "node tools/release/build.mjs",
     "check": "npm run typecheck && npm test && npm run check:tools && npm run build && npm run flight"

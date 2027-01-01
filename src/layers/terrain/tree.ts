@@ -22,6 +22,8 @@ export interface Node {
   range: Float32Array; baseFt: number; land: number;
   /** Frame it was last needed for the picture, and last wanted at all. */
   used: number; wanted: number;
+  /** Frame it was last found to lie where the camera is heading. */
+  ahead: number;
   distance: number; tries: number; retryAt: number;
 }
 export interface Patch { node: Node; quarter: number; x0: number; z0: number; size: number; clip0: number; clip1: number; distance: number }
@@ -31,6 +33,8 @@ export interface View {
   eyeX: number; eyeZ: number;
   /** Camera height above the ground below it, in scene units. */
   eyeUp: number;
+  /** Where the camera will be in a moment, for loading ahead. The same as above when it stands still. */
+  soon: { x: number; z: number; up: number };
   /** Miles a tile is drawn to, per mile of its size. */
   reach: number;
   sees(x0: number, y0: number, z0: number, x1: number, y1: number, z1: number): boolean;
@@ -39,9 +43,9 @@ export interface View {
 export class TileTree {
   readonly roots: Node[] = [];
   readonly patches: Patch[] = [];
-  /** Tiles to get: those in view first, then the coarsest, then the nearest. */
+  /** Tiles to get: those in view first, then those the camera is heading for, then the coarsest, then the nearest. */
   readonly wants: Node[] = [];
-  /** Tiles wanted all round, whichever way the camera looks; those in view that are not loaded; and loaded ones. */
+  /** Tiles wanted all round, whichever way the camera looks or flies; those in view that are not loaded; and loaded ones. */
   around = 0; missing = 0; held = 0;
   private readonly lap: number;
   private patchCount = 0;
@@ -68,7 +72,7 @@ export class TileTree {
     return {
       tree: this, id, key, size: tileSize(id.z), parent, kids: [null, null, null, null], baked, open, state: 'empty', png: null, prepared: null,
       data: null, layer: -1, readyAt: 0, range: new Float32Array([0, 0, 0, 0, 0, 0, 0, 0]), baseFt: 0, land: 0,
-      used: -1, wanted: -1, distance: 0, tries: 0, retryAt: 0,
+      used: -1, wanted: -1, ahead: -1, distance: 0, tries: 0, retryAt: 0,
     };
   }
 
@@ -90,15 +94,16 @@ export class TileTree {
     this.wants.length = 0;
     this.patchCount = 0;
     this.around = this.missing = this.held = 0;
-    for (const r of this.roots) this.visit(r, v, true);
+    for (const r of this.roots) this.visit(r, v, true, true);
     this.spare.push(...this.patches.splice(this.patchCount));
     this.patches.sort((a, b) => a.distance - b.distance);
-    this.wants.sort((a, b) => Number(b.used === v.frame) - Number(a.used === v.frame) || a.id.z - b.id.z || a.distance - b.distance);
+    this.wants.sort((a, b) => Number(b.used === v.frame) - Number(a.used === v.frame) || Number(b.ahead === v.frame) - Number(a.ahead === v.frame) || a.id.z - b.id.z || a.distance - b.distance);
   }
 
-  private visit(n: Node, v: View, inView: boolean) {
+  /** `here` is false for a tile wanted only for where the camera is heading. */
+  private visit(n: Node, v: View, inView: boolean, here: boolean) {
     n.wanted = v.frame;
-    this.around++;
+    if (here) this.around++;
     if (inView) n.used = v.frame;
     if (n.state === 'ready') this.held++;
     else { this.wants.push(n); if (inView) this.missing++; }
@@ -112,7 +117,8 @@ export class TileTree {
       const mid = (c0 + c1) / 2, at = v.space.toScene([mid, north], 0, this.at);
       const x0 = at.x - (mid - west), z0 = at.z, clip0 = at.x - (mid - c0), clip1 = at.x + (c1 - mid);
       const dx = Math.max(0, clip0 - v.eyeX, v.eyeX - clip1), dz = Math.max(0, z0 - v.eyeZ, v.eyeZ - z0 - half);
-      const distance = Math.hypot(dx, dz, v.eyeUp);
+      const distance = Math.hypot(dx, dz, v.eyeUp), { x: sx, z: sz, up: sup } = v.soon;
+      const soon = Math.hypot(Math.max(0, clip0 - sx, sx - clip1), Math.max(0, z0 - sz, sz - z0 - half), sup);
 
       let lo = -36_000, hi = 45_000;
       if (from) {
@@ -123,11 +129,12 @@ export class TileTree {
       const up = v.space.exaggeration / 6000;
       const seen = inView && v.sees(clip0, lo * up - half * SKIRT, z0, clip1, hi * up, z0 + half);
 
-      const kid = distance < reach * LEAD ? this.kid(n, q) : null;
+      const near = distance < reach * LEAD, kid = near || soon < reach ? this.kid(n, q) : null;
       if (kid) {
         const due = distance < reach;
-        kid.distance = distance;
-        this.visit(kid, v, seen && due);
+        kid.distance = Math.min(distance, soon);
+        if (soon < reach) kid.ahead = v.frame;
+        this.visit(kid, v, seen && due, here && near);
         if (due && kid.state === 'ready') continue;
       }
       if (seen && known) this.patch(n, q, x0, z0, half, clip0, clip1, distance);
