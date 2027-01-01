@@ -9,15 +9,16 @@ const MILE = 6000;
 function start(biome: Biome, elevFt: (p: XY) => number = () => 100) {
   const scene = new Scene(), camera = new PerspectiveCamera(55, 0.45, 0.001, 5000), flight = { altitudeMiles: 0, pos: [0, 0] as XY };
   const space = { propScale: 1, exaggeration: 2, toScene: ([x, y]: XY, ft: number, out = new Vector3()) => out.set(x, (ft / MILE) * 2, -y) };
+  let refine = (_x0: number, _y0: number, _x1: number, _y1: number) => {};
   const cover = { a: biome, b: biome, mix: 0, trees: 1, shore: 5 };
   vegetation.init({
     scene, camera, space, flight, quality: { tier: 'low' }, renderer: { compileAsync: async () => {}, compute: () => {}, getArrayBufferAsync: async () => new ArrayBuffer(28) }, style: { material: () => new MeshBasicMaterial(), biomeColor: new Array(40).fill('#808080') },
-    terrain: { elevFt, cover: () => cover, onRefine: () => () => {} },
+    terrain: { elevFt, cover: () => cover, onRefine: (f: typeof refine) => { refine = f; return () => {}; } },
     world: { places: [], lines: [], meta: { xMin: -11000, xMax: 11000, yMin: -5000, yMax: 5000 } },
   } as unknown as Ctx);
-  const look = (pos: XY, heading: number, pitch = -0.1) => {
+  const look = (pos: XY, heading: number, pitch = -0.1, feet = 120) => {
     flight.pos = pos;
-    camera.position.set(pos[0], (elevFt(pos) / MILE) * 2 + 120 / MILE, -pos[1]);
+    camera.position.set(pos[0], (elevFt(pos) / MILE) * 2 + feet / MILE, -pos[1]);
     camera.rotation.set(pitch, -heading, 0, 'YXZ');
     camera.updateMatrixWorld(); camera.updateProjectionMatrix();
     for (let i = 0; i < 300; i++) vegetation.update({ dt: 0.06, time: i, altitudeMiles: 120 / MILE });
@@ -31,11 +32,11 @@ function start(biome: Biome, elevFt: (p: XY) => number = () => 100) {
     for (let s = 0; s < rows.length; s += 4) if (rows[s + 3]) for (let o = (s / 4) * each; o < (s / 4 + 1) * each; o += 8) {
       if (!things[o + 3]) continue;
       const at = [camera.position.x + rows[s] + things[o], camera.position.z + rows[s + 2] + things[o + 2]].map((v) => Math.round(v * 3000));
-      out.set(at.join(), [...things.slice(o + 3, o + 8)]);
+      out.set(at.join(), [...things.slice(o + 3, o + 8), things[o + 1]]);
     }
     return out;
   };
-  return { look, trees };
+  return { look, trees, refine: (...a: [number, number, number, number]) => refine(...a) };
 }
 afterEach(() => vegetation.dispose!());
 
@@ -72,5 +73,18 @@ describe('the trees', () => {
     a.look([0, 0], 0, 1.05); // a cliff top a mile off, 1.3 miles up on screen
     const high = [...a.trees().keys()].filter((k) => Number(k.split(',')[1]) < -3300);
     expect(high.length).toBeGreaterThan(200);
+  });
+  it('follow the ground when it changes, near by and after a long flight above', () => {
+    let ft = 100;
+    const a = start(Biome.Forest, () => ft), heights = () => [...new Set([...a.trees().values()].map((v) => Math.round(v[5] * MILE)))];
+    a.look([0.2, 0.3], 0);
+    expect(heights()).toEqual([100]);
+    ft = 160; a.refine(-20, -20, 20, 20); a.look([0.2, 0.3], 0);
+    expect(heights()).toEqual([160]);
+    a.look([0.2, 0.3], 0, -1, 40 * MILE);
+    ft = 220; for (let i = 0; i < 600; i++) a.refine(-20, -20, 20, 20);
+    a.look([0.2, 0.3], 0, -1, 40 * MILE);
+    a.look([0.2, 0.3], 0);
+    expect(heights()).toEqual([220]);
   });
 });
