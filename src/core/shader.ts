@@ -15,12 +15,11 @@ export type F = Node<'float'>; export type V2 = Node<'vec2'>; export type V3 = N
 /** Set once a frame by the app. Uploaded once a frame for all shaders together. */
 export const sceneUniforms = {
   uExaggeration: uniform(2).setGroup(renderGroup),
-  uPropScale: uniform(1).setGroup(renderGroup),
   uTime: uniform(0).setGroup(renderGroup),
   /** Scene origin in miles, wrapped to 1024. For patterns only. */
   uOrigin: uniform(new Vector2()).setGroup(renderGroup),
 };
-const { uExaggeration, uPropScale, uOrigin } = sceneUniforms;
+const { uExaggeration, uOrigin } = sceneUniforms;
 
 /** Scene position to Surface.world. */
 export const worldAt = (at: V3): V2 => mod(uOrigin.add(vec2(at.x, at.z.negate())), 1024);
@@ -140,12 +139,12 @@ export const inMesh: Placing = (p) => {
   const { axes, at } = instance(), m = mat3(modelWorldMatrix);
   return { fromEye: unview(onModel(turned(axes, p).add(at))), axes: axes.map((a) => m.mul(a)) as [V3, V3, V3], size: vec3(length(axes[0]), length(axes[1]), length(axes[2])), seed: seedOf(at) };
 };
-/** Applies exaggeration and prop scale on the GPU, so matrices are written once. Each matrix holds: position in
+/** Applies exaggeration on the GPU, so matrices are written once. Each matrix holds: position in
  *  miles from the mesh's anchor with y = elevFt / 6000, plus the object's own turn and size in miles. Put the
  *  mesh at its anchor with Anchors at elevation 0. */
 export const seated: Placing = (p) => {
   const { axes, at } = instance();
-  const local = at.mul(vec3(1, uExaggeration, 1)).add(turned(axes, p).mul(uPropScale));
+  const local = at.mul(vec3(1, uExaggeration, 1)).add(turned(axes, p));
   return { fromEye: unview(onModel(local)), axes, seed: seedOf(at) };
 };
 

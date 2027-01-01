@@ -1,21 +1,19 @@
 import type { Object3D } from 'three/webgpu';
 import type { Space, XY } from '../contracts';
 
-interface Anchored { object: Object3D; pos: XY; elevFt: () => number; propSized: boolean }
+interface Anchored { object: Object3D; pos: XY; elevFt: () => number }
 
-/** Keeps objects at their place in the world as the origin, exaggeration and prop scale change. */
+/** Keeps objects at their place in the world as the origin and exaggeration change. */
 export class Anchors {
   private items: Anchored[] = [];
 
-  /** `propSized` objects are modelled in miles and grow with space.propScale. */
-  add(object: Object3D, pos: XY, elevFt: () => number, propSized: boolean) {
-    this.items.push({ object, pos, elevFt, propSized });
+  add(object: Object3D, pos: XY, elevFt: () => number) {
+    this.items.push({ object, pos, elevFt });
   }
   clear() { this.items = []; }
   update(space: Space) {
-    for (const { object, pos, elevFt, propSized } of this.items) {
+    for (const { object, pos, elevFt } of this.items) {
       space.toScene(pos, elevFt(), object.position);
-      if (propSized) object.scale.setScalar(space.propScale);
     }
   }
 }

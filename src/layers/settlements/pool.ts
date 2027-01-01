@@ -1,8 +1,8 @@
 // Every part of every town lies in one pool on the graphics card (core/picked.ts), in blocks of a few dozen. The
 // page decides, a few times a second, how much of each district to show, and brings in the blocks that takes. The
 // card decides for each part, every frame: in view or not, and how far it has grown.
-import { Color, Vector4, type BufferGeometry, type Camera, type Frustum, type Material, type Mesh } from 'three/webgpu';
-import { Loop, abs, attribute, clamp, float, floor, fract, int, length, min, mix, mod, renderGroup, select, uniform, uniformArray, vec3 } from 'three/tsl';
+import { Color, Vector2, Vector4, type BufferGeometry, type Camera, type Frustum, type Material, type Mesh } from 'three/webgpu';
+import { Loop, abs, attribute, clamp, float, floor, fract, int, length, mix, mod, renderGroup, select, uniform, uniformArray, vec3 } from 'three/tsl';
 import type { Biome, Ctx, Placing, Role, StylePack } from '../../contracts';
 import { globe } from '../../core/globe';
 import { Picked, type Thing } from '../../core/picked';
@@ -13,9 +13,7 @@ import { seedAt } from './random';
 import { shape, type Shape } from './shapes';
 
 const FT = 1 / 6000;
-/** Town scales at which each part's ground height is stored. Between them it runs in a straight line. */
-export const STOPS = [1, 3, 10, 40] as const;
-/** Stored in place of a height where the ground is water. */
+/** Stored in place of a height where the ground is water: nothing stands there. */
 export const WET = -9;
 
 // ---------- How parts grow ----------
@@ -24,6 +22,10 @@ export const WET = -9;
 // in `uSeen`. look() in index.ts leaves out blocks that come to nothing here, and must use the same numbers.
 /** Feet from the eye at which something one foot big begins to show. */
 export const uSeen = uniform(300).setGroup(renderGroup);
+/** Feet from the eye at which houses have given way to the blocks of a quarter, and those to the blocks of a ward. */
+export const uBlocks = uniform(new Vector2(15_000, 50_000)).setGroup(renderGroup);
+/** A block has risen by this share of that distance, before the houses inside it begin to sink. */
+export const RISEN = 0.8;
 /** Height of the camera, in the scene's miles. */
 const uEyeY = uniform(0).setGroup(renderGroup);
 /** The sides of the view, from the eye. */
@@ -38,67 +40,66 @@ export const grown = (big: F, feet: F, seed: F): F => {
   const from = big.mul(uSeen).mul(float(1).sub(seed.mul(SPREAD)));
   return ease(from.sub(feet).div(from.mul(0.5)));
 };
-/** The same for one of a town's far parts, which shows while its order is within the share its district draws. */
+/** What blocks replace sinks into the ground between RISEN and all of a distance, each at its own. */
+const sunk = (feet: F, by: F, seed: F): F => ease(feet.div(by).sub(float(RISEN).add(seed.mul(0.1))).div(1 - RISEN - 0.1));
+/** And they rise just before. */
+const risen = (feet: F, by: F, seed: F): F => ease(feet.div(by).sub(float(RISEN - 0.2).add(seed.mul(0.1))).div(0.1));
+/** The same as grown() for one of a town's far parts, which shows while its order is within the share its district draws. */
 const within = (order: F, share: F): F => select(share.greaterThan(0), ease(share.mul(1 + EASE).sub(order).div(share.mul(EASE))), 0);
 
 /** Stands for Use.Ground in a part's use for ground laid close by. Its heights hold other things: the height of the ground
  *  under it, that of the far tile it lies on, and how that tile leans along the part's width and depth. */
-const LAYERED = 5;
+const LAYERED = 7;
 const layered = (p: Part) => p.use === Use.Ground && !!p.far;
 
 /** Numbers in a part, of which some are named here. In groups of four, as the card reads them:
  *  its axis along its width, and its height; its axis along its depth, and how high it stands;
- *  x and z from the town's centre in miles, its kind, its order; the ground under it at each of STOPS;
+ *  x and z from the town's centre in miles, its kind, its order; the ground under it, and three more numbers for LAYERED;
  *  its colour, and its colour from afar packed into one; then the size it is seen at (below 0 for panes), height
  *  from afar over its own, base from afar in miles, and use and seed packed into one. */
 export const PART = 24, AT = { wide: 0, tall: 3, deep: 4, up: 7, x: 8, z: 9, kind: 10, order: 11, ground: 12, tint: 16, far: 19, seen: 20, use: 23 } as const;
-/** Numbers in a block's row: the town's centre from the camera (x, z), its scale, 1 if it shows; house swell, mark
- *  swell, growth, how far its near parts have come in; then the shares of its houses, fields, ground and walls. */
+/** Numbers in a block's row: the town's centre from the camera (x, z), one that is free, 1 if it shows; two
+ *  that are free, growth, how far its near parts have come in; then 1 if its houses may show, and the shares of its fields, ground and walls. */
 export const ROW = 12;
 
 /** Where a part stands from the eye, and what distance has made of it. */
 function standing({ own: [ax, az, place, elev, paint, lod], slot: [t0, t1, t2] }: Thing) {
-  const { uExaggeration } = sceneUniforms, at = vec3(place.x, az.w, place.y), ts = t0.z;
+  const { uExaggeration } = sceneUniforms, at = vec3(place.x, az.w, place.y);
   const use = floor(lod.w).toVar() as F, seed = fract(lod.w);
-  const pair = select(ts.lessThan(3), elev.xy, select(ts.lessThan(10), elev.yz, elev.zw)).toVar();
-  const part = select(ts.lessThan(3), ts.sub(1).div(2), select(ts.lessThan(10), ts.sub(3).div(7), min(1, ts.sub(10).div(30)))).toVar();
-  // Water at one end: the part shrinks away towards it and keeps the height of the dry end.
-  const wet0 = pair.x.lessThan(-5), wet1 = pair.y.lessThan(-5);
-  const dry = select(wet0, select(wet1, 0, part), select(wet1, float(1).sub(part), 1)).toVar();
-  const laid = use.equal(LAYERED);
-  const stored = mix(select(wet0, pair.y, pair.x), select(wet1, pair.x, pair.y), part).toVar();
-  const rootAt = (height: F) => vec3(t0.x.add(at.x.mul(ts)), height.mul(uExaggeration).sub(uEyeY), t0.y.add(at.z.mul(ts)));
-  const feet = length(rootAt(select(laid, elev.y, stored))).div(ts.mul(FT)).toVar();
+  const laid = use.equal(LAYERED), dry = laid.or(elev.x.greaterThan(-5)), stored = elev.x;
+  const rootAt = (height: F) => vec3(t0.x.add(at.x), height.mul(uExaggeration).sub(uEyeY), t0.y.add(at.z));
+  const feet = length(rootAt(select(laid, elev.y, stored))).div(FT).toVar();
   const own = grown(float(OWN), feet, seed).mul(t1.w).toVar() as F; // how far a near part is from standing in for a far one
   const root = rootAt(select(laid, mix(elev.y, elev.x, own), stored)).toVar() as V3;
   const shows = select(lod.x.equal(0), 1, grown(abs(lod.x), feet, seedOf(at)).mul(t1.w)).toVar();
   const shared = (share: F) => within(place.w, share);
-  const size = select(use.equal(Use.House), shared(t2.x), select(use.equal(Use.Field), shared(t2.y), select(use.equal(Use.Ground), shows.mul(shared(t2.z)), select(use.equal(Use.Wall), shows.mul(t2.w), shows)))).toVar() as F;
-  const swell = select(use.lessThan(0.5), t1.y, select(use.lessThan(1.5), t1.x, 1)).mul(ts).toVar() as F;
-  return { ax, az, elev, paint, lod, t1, use, seed, laid, dry, own, root, size, swell };
+  const size = select(use.equal(Use.House), select(t2.x.greaterThan(0), float(1).sub(sunk(feet, uBlocks.x, seed)), 0), select(use.equal(Use.Quarter), risen(feet, uBlocks.x, seed).mul(float(1).sub(sunk(feet, uBlocks.y, seed))), select(use.equal(Use.Ward), risen(feet, uBlocks.y, seed), select(use.equal(Use.Field), shared(t2.y), select(use.equal(Use.Ground), shows.mul(shared(t2.z)), select(use.equal(Use.Wall), shows.mul(t2.w), shows)))))).toVar() as F;
+  // Houses and blocks keep their width, and rise from the ground or sink into it. Grass is too thin for that.
+  const stands = use.equal(Use.House).or(use.greaterThan(4.5).and(use.lessThan(6.5))).and(ax.w.greaterThan(4 * FT));
+  return { ax, az, elev, paint, lod, t1, use, seed, laid, dry, own, root, size, stands };
 }
 /** The card's choice: out of sight or not grown at all, or else its own kind. */
 function pick(t: Thing) {
-  const { ax, az, lod, root: flat, size, swell, dry, laid } = standing(t), root = globe ? eyed(flat).toVar() : flat, seen = size.greaterThan(0.004).and(laid.or(dry.greaterThan(0))).toVar() as any;
-  const wide = length(ax.xz).add(length(az.xz)).mul(0.5), high = ax.w.mul(lod.y.max(1)).add(az.w.max(lod.z)), reach = wide.add(high).mul(swell).toVar();
+  const { ax, az, lod, root: flat, size, dry } = standing(t), root = globe ? eyed(flat).toVar() : flat, seen = size.greaterThan(0.004).and(dry).toVar() as any;
+  const wide = length(ax.xz).add(length(az.xz)).mul(0.5), high = ax.w.mul(lod.y.max(1)).add(az.w.max(lod.z)), reach = wide.add(high).toVar();
   Loop(6, ({ i }: any) => { const side = uSides.element(i) as any; seen.assign(seen.and(side.xyz.dot(root).add(side.w).greaterThan(reach.negate()))); });
   return select(seen, int(t.own[2].z), int(-1)) as any;
 }
-/** Puts a part on the ground. Like seated() in core/shader.ts, but a town grows as one thing round its centre
- *  when the camera climbs. */
+/** Puts a part on the ground. A town covers the same ground from every height. Houses too
+ *  small to tell apart give way to blocks in their place. */
 const placing = (pool: Picked): Placing => (p0) => {
   const { uExaggeration } = sceneUniforms, band = attribute<'float'>('aBand', 'float');
-  const { ax, az, elev, paint, lod, t1, use, seed, laid, dry, own, root, size, swell } = standing(pool.thing());
+  const { ax, az, elev, paint, lod, t1, use, seed, laid, own, root, size, stands } = standing(pool.thing());
   const axes: [V3, V3, V3] = [ax.xyz, vec3(0, ax.w, 0), az.xyz];
   // Doors and windows grow each round its own middle, which shapes.ts packs into the brightness.
   const pane = lod.x.lessThan(0).and(use.equal(Use.Wall)), packed = band.sub(2), middle = vec3(floor(packed).add(0.5).div(64).sub(0.5), fract(packed), p0.z);
-  const p = select(pane, mix(middle, p0, size), p0.mul(size)) as unknown as V3;
+  const p = select(pane, mix(middle, p0, size), vec3(p0.x, p0.y, p0.z).mul(vec3(select(stands, 1, size), size, select(stands, 1, size)))) as unknown as V3;
 
   const level = turned(axes, vec3(p.x, 0, p.z)).mul(vec3(1, uExaggeration, 1)).toVar();
   const lean = p.x.mul(elev.z).add(p.z.mul(elev.w)).mul(uExaggeration);
   const flat = vec3(level.x, select(laid, mix(lean, level.y, own), level.y), level.z);
-  const up = p.y.mul(ax.w).mul(mix(lod.y, 1, own)).add(mix(lod.z, az.w, own)).mul(t1.z);
-  const local = flat.add(vec3(0, up, 0)).mul(swell).mul(select(laid, 1, dry));
+  const up = p.y.mul(ax.w).mul(mix(lod.y, 1, own)).add(mix(lod.z, az.w, own).mul(select(stands, size, 1))).mul(t1.z);
+  const local = flat.add(vec3(0, up, 0));
   const unpack = vec3(mod(paint.w, 256), mod(floor(paint.w.div(256)), 256), floor(paint.w.div(65536))).div(127);
   return {
     fromEye: root.add(local), axes, seed,
@@ -154,7 +155,7 @@ export function* stockSteps(part: Part[], kind: (key: string) => number): Genera
     data[o] = c * p.w * FT; data[o + 2] = s * p.w * FT; data[o + AT.tall] = p.h * FT;
     data[o + AT.deep] = -s * p.d * FT; data[o + AT.deep + 2] = c * p.d * FT; data[o + AT.up] = p.up * FT;
     data[o + AT.x] = p.x * FT; data[o + AT.z] = p.z * FT; data[o + AT.kind] = kind(keyOf(p)); data[o + AT.order] = p.order;
-    data[o + AT.seen] = p.use === Use.House || p.use === Use.Field ? 0 : p.shape.startsWith('front') ? -(p.seen ?? 0) : p.seen ?? 0;
+    data[o + AT.seen] = p.use === Use.House || p.use === Use.Field || p.use >= Use.Quarter ? 0 : p.shape.startsWith('front') ? -(p.seen ?? 0) : p.seen ?? 0;
     data[o + AT.seen + 1] = p.far ? p.far.h / p.h : 1; data[o + AT.seen + 2] = (p.far ? p.far.up : p.up) * FT;
     data[o + AT.use] = (layered(p) ? LAYERED : p.use) + Math.min(0.998, Math.max(0.002, seedAt(p)));
     for (let u: number = p.use; u < USES; u++) ends[u] = i + 1;
@@ -166,7 +167,7 @@ export function* stockSteps(part: Part[], kind: (key: string) => number): Genera
 const LEANS: ReadonlySet<Shape> = new Set<Shape>(['curtain', 'field', 'strip', 'floor']);
 
 /** How much of a stock to draw, by use. */
-export interface Show { houses: number; walls: number; fields: number; ground: number }
+export interface Show { houses: number; quarters?: number; wards?: number; walls: number; fields: number; ground: number }
 /** How many of a stock's parts have an order below `share`, within one use. */
 export function upTo({ ends, data }: Stock, use: Use, share: number): number {
   let lo = use === 0 ? 0 : ends[use - 1], hi = ends[use];
@@ -229,7 +230,7 @@ export class Pool {
     this.stocks.add(s);
     let last = -1;
     for (let use: Use = 0; use < USES; use++) {
-      const n = upTo(s, use, use === Use.House ? show.houses : use === Use.Wall ? show.walls : use === Use.Field ? show.fields : use === Use.Ground ? show.ground : 1), from = use === 0 ? 0 : s.ends[use - 1];
+      const n = upTo(s, use, use === Use.House ? show.houses : use === Use.Wall ? show.walls : use === Use.Field ? show.fields : use === Use.Ground ? show.ground : use === Use.Quarter ? show.quarters ?? 0 : use === Use.Ward ? show.wards ?? 0 : 1), from = use === 0 ? 0 : s.ends[use - 1];
       if (n) for (let b = Math.max(last + 1, Math.floor(from / BLOCK)); b * BLOCK < from + n; b++) {
         last = b;
         if (s.slots[b] < 0) { s.slots[b] = this.room(s); s.stale[b] = 1; }
@@ -271,7 +272,7 @@ export class Pool {
       const part = s.data.subarray(b * size, (b + 1) * size);
       if (part.length < size) { // the rest are none
         blank.fill(0); blank.set(part);
-        for (let o = part.length; o < size; o += PART) { blank[o + AT.use] = Use.House; blank[o + AT.order] = 9; }
+        for (let o = part.length; o < size; o += PART) { blank[o + AT.use] = Use.Field; blank[o + AT.order] = 9; }
       }
       this.picked.send(at, part.length < size ? blank : part);
     }

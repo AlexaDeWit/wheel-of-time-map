@@ -17,13 +17,15 @@ import type { Shape } from './shapes';
 /** What a part is for. It decides when the part is drawn. */
 export const enum Use {
   Mark,   // always, however far away
-  House,  // as many as fit, the rest swelling to fill the gap
+  House,  // until it comes to a few pixels
   Wall,   // once the town is big enough on screen
   Field,  // near by only
   Ground, // the floor, paving and canals: near by, close.ts lays finer ones
+  Quarter, // blocks that stand for some houses from far off, and
+  Ward,    // for more of them from farther still: see blocks.ts
 }
 /** How many uses there are. */
-export const USES = 5;
+export const USES = 7;
 export interface Part {
   shape: Shape; mat: Mat; use: Use;
   x: number; z: number; turn: number;
@@ -364,7 +366,7 @@ function addMark(b: Builder, mark: Mark, kit: Kit, R: number, heart: number, slo
   }
 }
 
-/** How thick a town's floor is. It grows with the town as the camera climbs, and near the ground nobody trips over it. */
+/** How thick a town's floor is. */
 export const THICK = 2;
 /** Height of a yard from afar, when it lies on the floor. */
 const YARD_FT = THICK + 0.6;

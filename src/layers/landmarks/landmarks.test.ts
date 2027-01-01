@@ -4,7 +4,7 @@ import type { Line } from '../../contracts';
 import { Instances } from '../../core/shader';
 import { buildNow, groundData, seatNow, type PlacedLandmark } from '../../landmarks/kit';
 import neutral from '../../styles/neutral';
-import { Footing, levelFor, modelToWorld, sizeFactor, standAt, worldToModel } from './place';
+import { Footing, levelFor, modelToWorld, standAt, worldToModel } from './place';
 
 const models = import.meta.glob<{ default: PlacedLandmark }>('../../landmarks/*/index.ts', { eager: true });
 const flatLand = { levelFt: 500, at: () => 500 };
@@ -70,11 +70,6 @@ describe('placing', () => {
     expect(levelFor(4.6, 1, null)).toBe(1);
     expect(levelFor(4.6, 1, 0)).toBe(0);
     expect(levelFor(500, 1, 1)).toBe(2);
-  });
-  it('grows small landmarks from afar and leaves mountains alone', () => {
-    expect(sizeFactor(stone, 5, 40)).toBe(5);
-    expect(sizeFactor(models['../../landmarks/dragonmount/index.ts'].default, 5, 40)).toBe(1);
-    expect(sizeFactor(models['../../landmarks/white-tower/index.ts'].default, 5, 40)).toBe(1);
   });
 });
 
