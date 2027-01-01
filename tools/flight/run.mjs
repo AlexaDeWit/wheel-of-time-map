@@ -85,11 +85,12 @@ async function fly({ name, tier, budget, ...screen }) {
       const sharp = (on) => ctx.renderer.setPixelRatio(ctx.quality.pixelRatio * (on ? 1 : 0.25));
       sharp(false);
       window.__hold = false;
-      for (let since = stats.frames, seen = -1; stats.frames < Math.min(end, since + calm);) {
+      for (let since = stats.frames, seen = -1, ground = false; stats.frames < Math.min(end, since + calm);) {
         await new Promise(requestAnimationFrame);
         if (stats.triangles !== seen) { seen = stats.triangles; since = stats.frames; }
+        const ft = stand && ctx.terrain.elevFt(ctx.flight.pos);
+        if (ft !== ground) { ground = ft; since = stats.frames; window.__stand(); } // finer ground came in
       }
-      if (stand) window.__stand();
       sharp(true);
       for (const last = stats.frames + 2; stats.frames < last;) await new Promise(requestAnimationFrame);
       window.__hold = true;
@@ -145,13 +146,13 @@ async function fly({ name, tier, budget, ...screen }) {
         const { ctx, flight } = window.__map, place = ids.map((id) => ctx.world.places.find((p) => p.id === id)).find(Boolean);
         if (!place) return false;
         ctx.renderer.setPixelRatio(ctx.quality.pixelRatio * 0.25);
-        // Twice: the ground is only known once its tiles are in, and the first visit brings them.
+        // settle() stands again whenever the ground there sharpens: the first visit brings its tiles.
         window.__stand = () => flight.place([place.pos[0] + off[0], place.pos[1] + off[1]], 0, heading, -4);
         window.__stand();
         return true;
       }, [ids, off, heading]);
       if (!there) { problems.push(`${label}: none of ${ids} is in this world`); continue; }
-      await settle(label, 10, 120, true);
+      await settle(label, 20, 120, true);
     }
     const next = await evaluate(async () => {
       const { ctx } = window.__map, id = ctx.style.id === 'neutral-dusk' ? 'neutral' : 'neutral-dusk';
