@@ -1,0 +1,23 @@
+{
+  "id": "tuathaan",
+  "name": "The Tuatha’an",
+  "regions": [],
+  "cultures": [],
+  "places": [],
+  "details": [
+    {"about": "homes", "what": "They live in house-wagons, lacquered in every bright colour there is, and call no place home.", "basis": "book", "src": [{"book": "EotW", "ch": 25}]},
+    {"about": "town", "what": "A camp stops as early as the middle of the afternoon, among trees, with mastiffs on watch.", "basis": "book", "src": [{"book": "EotW", "ch": 25}, {"book": "EotW", "ch": 27}]},
+    {"about": "power", "what": "Each band follows a Mahdi, a Seeker.", "basis": "book", "src": [{"book": "EotW", "ch": 25}]},
+    {"about": "customs", "what": "By the Way of the Leaf they do no violence, even to save their own lives.", "basis": "book", "src": [{"book": "EotW", "ch": 25}]},
+    {"about": "worship", "what": "They are looking for a lost song. Every stranger who comes to the fire is asked for it in set words.", "basis": "book", "src": [{"book": "EotW", "ch": 25}]},
+    {"about": "work", "what": "They mend pots, which is why others call them Tinkers.", "basis": "book", "src": [{"book": "EotW", "ch": 25}]},
+    {"about": "neighbours", "what": "Villagers call them thieves without cause. The Aiel let them cross the Waste unharmed, yet strictly avoid them.", "basis": "book", "src": [{"book": "EotW", "ch": 25}, {"book": "TGH", "ch": "glossary"}]}
+  ],
+  "above": [
+    {"what": "A ring of brightly painted wagons among trees, moving from visit to visit.", "basis": "book", "src": [{"book": "EotW", "ch": 25}], "drawn": []},
+    {"what": "Camps kept well away from walled towns.", "basis": "inferred", "src": [{"book": "EotW", "ch": 25}], "why": "They are unwelcome in many places.", "drawn": []}
+  ],
+  "open": [
+    "They have no place on the map, so no card shows this yet. A camp that moves between visits would give them one."
+  ]
+}

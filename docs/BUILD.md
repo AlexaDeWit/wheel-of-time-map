@@ -10,6 +10,18 @@ The readable plan is the Claude Doc "Wheel of Time 3D map: build plan". This fil
 4. **Data is sourced.** Every feature traces to a research record. A guess is allowed, marked `stated: false`, and shown as a guess. The TV series is never a source. Don't trace published map art.
 5. **Shipped positions don't drift.** See "Moving things".
 
+## Systems before detail
+
+Alexandra asked on 31 December 2026 to get the systems right before adding fidelity. This comes ahead of every target in "The ongoing cycle":
+
+- flying down to street level is easy, and nothing floats above the ground or sinks into it
+- houses and trees are the right size beside each other and beside the landmarks
+- ground, fields and woods keep their pattern as the camera comes closer, with no bands or popping
+- the WebGPU engine is in place, as good as the WebGL one and smooth in motion
+- all of it holds on a recent phone, such as the Pixel 9, and not only in the scripted flight
+
+Until they hold, a cycle fixes one of these, or does research that changes nothing on the map. No new city plans, hand-drawn places or area detail. A system counts as done when it has been checked on the live map. The coordinator then removes its line here, and removes this section when the list is empty.
+
 ## Stack
 
 TypeScript, Vite, three.js pinned at **0.187.0**, `WebGPURenderer`, with shaders in TSL: see "Shaders" in ENGINE.md. World tools are Python 3 with numpy, scipy and pillow. No server: the result is static files.
@@ -17,8 +29,9 @@ TypeScript, Vite, three.js pinned at **0.187.0**, `WebGPURenderer`, with shaders
 ## Repository
 
 ```
-docs/            BUILD.md, FORMAT.md
+docs/            BUILD.md, FORMAT.md, PEOPLES.md
 research/        copies of the research JSON, append and correct only
+  peoples/       one record per people: how they live, govern, dress, work and worship
 world/
   skeleton/      coastlines, great ranges, rivers and roads that cross areas; places.solved.json
   areas/<id>/    area.json, geometry.json, places.json, notes.md
@@ -133,6 +146,10 @@ Four kinds of detail, never blurred (`Basis` in `contracts.ts`): **book**, **inf
 
 Place cards show fills under their own heading, such as "Imagined from history", with the sources.
 
+## Peoples
+
+The map should show distinct cultures, not only their buildings. `PEOPLES.md` says how: one sourced record per people in `research/peoples/`, what each level adds, and how to treat them fairly. Every target has a people, so steps 2, 3 and 4 of a cycle use its record.
+
 ## Working without Alexandra
 
 Alexandra asked on 31 Dec 2026 for threads to build autonomously and not rely on them for pull requests. They look in every few days or weeks. The coordinator attaches that message to each build thread. It covers this repository and the map's own published pages, nothing else.
@@ -149,7 +166,7 @@ Alexandra asked on 31 Dec 2026 for threads to build autonomously and not rely on
 
 One cycle improves one **target**, an area or a single spot, by one level, or by one pass at level 4. Several cycles run at once on different targets. A cycle never tries to lift the whole map.
 
-**1 Pick.** Anything Alexandra asks for comes first. Otherwise choose whatever seems most interesting to dive into that day, and say why in one line in `STATUS.json`. The score `appeal x gap x evidence x wait` gives a shortlist and shows what is being neglected. It guides the choice and doesn't make it:
+**1 Pick.** Anything Alexandra asks for comes first, then whatever is left in "Systems before detail". After that choose whatever seems most interesting to dive into that day, and say why in one line in `STATUS.json`. The score `appeal x gap x evidence x wait` gives a shortlist and shows what is being neglected. It guides the choice and doesn't make it:
 - appeal 1 to 5: how much of the story happens there
 - gap: 5 minus the target's current level
 - wait: 1, plus 0.1 for each release since the target was last improved, up to 3, so quiet areas get a turn without holding rich ones back
@@ -159,9 +176,9 @@ There is no limit on how far ahead a target may get.
 
 Areas sharing an edge are not worked at the same time, nor is an area together with one of its spots. Two spots in one area can be, if their radii don't overlap. The coordinator assigns and records the holder in `STATUS.json`, so two threads never take one target.
 
-**2 Research.** Fill gaps for that target only. New facts go into `research/` first, with sources. From level 2 up, also research history and town design for what the books leave open, as in "Filling what the books leave open".
+**2 Research.** Fill gaps for that target only. New facts go into `research/` first, with sources. From level 2 up, also research history and town design for what the books leave open, as in "Filling what the books leave open". Read the record of the people who live there, and add to it: an entry from its `open` list is a good place to start.
 
-**3 Improve.** Branch `area/<id>-<level>` or `spot/<place-id>-<level>`, touching that target's folder, its landmarks, and nothing else. Engine or style improvements are separate cycles with their own branch.
+**3 Improve.** Branch `area/<id>-<level>` or `spot/<place-id>-<level>`, touching that target's folder, its landmarks, its people's record, and nothing else. Where the people's `above` list has something that would change how the place looks, draw one or two and note it in `drawn`. Engine or style improvements are separate cycles with their own branch.
 
 **4 Check.** `npm run check` must pass:
 - records valid; every feature has a source or is marked as a guess; every `history` fill has a source
@@ -170,7 +187,7 @@ Areas sharing an edge are not worked at the same time, nor is an area together w
 - size and performance budgets
 - a scripted flight over the target and its surroundings on a phone-sized and a desktop screen, no errors, with screenshots compared to the last release
 
-Then someone who did not build it reads the area's facts against the map: right side of the river, right direction, right look, nothing from the TV series. They also ask whether the place makes sense as somewhere people live, and whether any fill contradicts the books or poses as a book fact.
+Then someone who did not build it reads the area's facts against the map: right side of the river, right direction, right look, nothing from the TV series. They also ask whether the place makes sense as somewhere people live, and whether any fill contradicts the books or poses as a book fact. They check that the place shows its own people and not a neighbour's, and that nothing makes them a copy of one real culture.
 
 **5 Publish.** The map is a public site on GitHub Pages, chosen by Alexandra on 31 Dec 2026. The repository stays private. A workflow publishes every night, so a cycle only has to merge:
 - it takes the newest commit on `main` whose checks passed, and stops if that commit is already live

@@ -1,0 +1,24 @@
+{
+  "id": "saldaean",
+  "name": "Saldaeans",
+  "regions": ["saldaea"],
+  "cultures": ["saldaean"],
+  "places": [],
+  "details": [
+    {"about": "town", "what": "Maradon lies within sight of the Blight, behind walls with only two gates.", "basis": "book", "src": [{"book": "Companion"}]},
+    {"about": "power", "what": "The crown shares rule with a Council of Lords.", "basis": "book", "src": [{"book": "Companion"}]},
+    {"about": "dress", "what": "Riders wear short coats and baggy breeches.", "basis": "book", "src": [{"book": "LoC", "ch": 10}]},
+    {"about": "customs", "what": "A noblewoman rides with her husband on campaign, except into the Blight.", "basis": "book", "src": [{"book": "LoC", "ch": 1}]},
+    {"about": "customs", "what": "Ladies can say a great deal with a fan, without a word spoken.", "basis": "book", "src": [{"book": "Companion"}]},
+    {"about": "work", "what": "Saldaea is the largest of the Borderlands and sells furs, timber, iron, diamonds and ice peppers. It has coast, but no ports.", "basis": "book", "src": [{"book": "Companion"}]},
+    {"about": "neighbours", "what": "Where Shienar is known for armoured lancers, Saldaea is known for light horse, fast and lightly armoured.", "basis": "inferred", "src": [{"book": "LoC", "ch": 1}, {"book": "ACoS", "ch": 41}, {"book": "CoT", "ch": 24}, {"book": "EotW", "ch": 46}], "why": "Each is described this way, though no passage we noted sets them side by side."}
+  ],
+  "above": [
+    {"what": "Ice pepper fields and wide forests, with fur traders on the roads.", "basis": "book", "src": [{"book": "Companion"}], "drawn": []},
+    {"what": "Horse pasture round every settlement.", "basis": "inferred", "src": [{"book": "LoC", "ch": 1}, {"book": "CoT", "ch": 24}], "why": "A nation that fields so many light horse has to graze them.", "drawn": []}
+  ],
+  "open": [
+    "Villages and farmhouses: what they are built of.",
+    "Look for food and feasts."
+  ]
+}

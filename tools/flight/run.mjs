@@ -23,6 +23,11 @@ const SCREENS = [
   { name: 'phone', tier: 'low', viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, budget: { drawCalls: 150, triangles: 500_000 } },
   { name: 'desktop', tier: 'high', viewport: { width: 1280, height: 720 } },
 ];
+/** `off` is miles east and north of the place. The test world has a city and a tower of its own. */
+const STREETS = [
+  { label: 'street-tar-valon', ids: ['tar-valon', 'test-capital'], off: [0, -0.9], heading: 0 },
+  { label: 'street-emonds-field', ids: ['emonds-field', 'test-p1'], off: [0, -0.12], heading: 0 },
+];
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.woff2': 'font/woff2', '.svg': 'image/svg+xml' };
 
 /** One server a screen, so that each counts its own first view: `sent` is bytes on the wire, text compressed. */
@@ -81,15 +86,17 @@ async function fly({ name, tier, budget, ...screen }) {
   /** Waits until the picture is loaded, with the triangle count unchanged for `calm` frames and nothing hidden while its
    *  shaders are made, then checks the budget.
    *  It loads at a low resolution, which changes no count, and draws the last frames in full. */
-  const settle = async (label, calm = 10, most = 120) => {
-    const stats = await evaluate(async ([calm, most]) => {
+  const settle = async (label, calm = 10, most = 120, stand = false) => {
+    const stats = await evaluate(async ([calm, most, stand]) => {
       const { stats, ctx } = window.__map, end = stats.frames + most, late = performance.now() + 120_000;
       const sharp = (on) => ctx.renderer.setPixelRatio(ctx.quality.pixelRatio * (on ? 1 : 0.25));
       sharp(false);
       window.__hold = false;
-      for (let since = stats.frames, seen = -1; stats.waiting ? performance.now() < late : stats.frames < Math.min(end, since + calm);) {
+      for (let since = stats.frames, seen = -1, ground = false; stats.waiting ? performance.now() < late : stats.frames < Math.min(end, since + calm);) {
         await new Promise(requestAnimationFrame);
         if (stats.triangles !== seen || stats.waiting) { seen = stats.triangles; since = stats.frames; }
+        const ft = stand && ctx.terrain.elevFt(ctx.flight.pos);
+        if (ft !== ground) { ground = ft; since = stats.frames; window.__stand(); } // finer ground came in
       }
       sharp(true);
       for (const last = stats.frames + 2; stats.frames < last;) await new Promise(requestAnimationFrame);
@@ -120,7 +127,7 @@ async function fly({ name, tier, budget, ...screen }) {
       small.drawImage(copy, 0, 0, 32, 32);
       const colours = new Set(new Uint32Array(small.getImageData(0, 0, 32, 32).data.buffer)).size;
       return { ...stats, colours };
-    }, [calm, most]);
+    }, [calm, most, stand]);
     if (stats.waiting) problems.push(`${label}: ${stats.waiting} objects still wait for their shaders`);
     if (stats.colours < 8) problems.push(`${label}: the picture is blank`);
     for (const [k, max] of Object.entries(budget ?? {})) if (stats[k] > max) problems.push(`${label}: ${stats[k]} ${k}, budget ${max}`);
@@ -163,6 +170,20 @@ async function fly({ name, tier, budget, ...screen }) {
       const at = await evaluate(() => window.__map.ctx.flight.pos);
       if (Math.hypot(at[0] - pos[0], at[1] - pos[1]) > 0.01) problems.push(`${label}: arrived at ${at}, wanted ${pos}`);
       await settle(label);
+    }
+    // Standing in the streets, where a floating city or a buried camera shows. Nothing here judges the picture: look at it.
+    for (const { label, ids, off, heading } of STREETS) {
+      const there = await evaluate(([ids, off, heading]) => {
+        const { ctx, flight } = window.__map, place = ids.map((id) => ctx.world.places.find((p) => p.id === id)).find(Boolean);
+        if (!place) return false;
+        ctx.renderer.setPixelRatio(ctx.quality.pixelRatio * 0.25);
+        // settle() stands again whenever the ground there sharpens: the first visit brings its tiles.
+        window.__stand = () => flight.place([place.pos[0] + off[0], place.pos[1] + off[1]], 0, heading, -4);
+        window.__stand();
+        return true;
+      }, [ids, off, heading]);
+      if (!there) { problems.push(`${label}: none of ${ids} is in this world`); continue; }
+      await settle(label, 20, 120, true);
     }
     const next = await evaluate(async () => {
       const { ctx } = window.__map, id = ctx.style.id === 'neutral-dusk' ? 'neutral' : 'neutral-dusk';
