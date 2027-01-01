@@ -16,16 +16,16 @@ const LOOSE = new Set(['bench', 'barrel', 'firewood', 'table', 'hitchrail', 'lam
 /** Walls higher than this come down as masonry does: in long slopes and breaches, not stone by stone. */
 const TALL = 24;
 function fall(here: Raise, p: Placed, high: number, rng: () => number, state: Decay) {
-  const a = rng() * 6, b = rng() * 6, c = rng() * 6, thin = Math.min(p.w, p.d) < 26; // a town's wall is solid, a tower is hollow
+  const a = rng() * 6, b = rng() * 6, c = rng() * 6, thin = Math.max(p.w, p.d) > 2.5 * Math.min(p.w, p.d); // a town's wall is solid, a tower is hollow
   const top = (x: number, z: number) => high * Math.min(1, Math.max(0.16, 0.66 + 0.3 * Math.sin(x * 0.041 + a) * Math.cos(z * 0.05 + b) + 0.2 * Math.sin(x * 0.11 + z * 0.13 + c)));
   for (const [side, wide, deep, sx, sz] of [['front', p.w, p.d, 1, 0], ['back', p.w, p.d, -1, 0], ['left', p.d, p.w, 0, 1], ['right', p.d, p.w, 0, -1]] as const) {
     if (thin && wide < deep) continue;
-    const wall = here.walls(p.w, p.d)[side], n = Math.ceil(wide / 11), one = wide / n, t = thin ? deep / 2 : 3.4;
+    const wall = here.walls(p.w, p.d)[side], n = Math.max(1, Math.round(wide / 9.5)), one = wide / n, t = thin ? deep / 2 : 3.4;
     for (let i = 0; i < n; i++) {
       const x = (i + 0.5) * one - wide / 2, h = Math.max(7, top(p.x + sx * x + (sz ? -sz * p.w / 2 : 0), p.z + sz * x + (sx ? sx * p.d / 2 : 0)) + 3 * (rng() - 0.5));
       if (h > 8) wall.put('block', p.mat, x, 0, -t / 2, { size: [one, h - 6.5, t], seen: 0, shade: 0.9 });
       wall.put('broken-wall', p.mat, x, Math.max(0, h - 7.5), -1.25, { size: [one, 8 + 2 * rng(), 2.4], seen: 0, shade: 0.9 });
-      if (h < high * 0.42 || rng() < 0.14) wall.put('rubble', p.mat, x, 0, 2 + 3 * rng(), { size: [one * 1.3, 2.5 + 3 * rng(), 11], seen: 0, shade: 0.88 });
+      if (h < Math.max(8.5, high * 0.42) || rng() < 0.14) wall.put('rubble', p.mat, x, 0, 2 + 3 * rng(), { size: [one * 1.3, 2.5 + 3 * rng(), 11], seen: 0, shade: 0.88 });
       else if (rng() < (state === 'fallen' ? 0.2 : 0.5)) wall.put('creeper', 'leaf', x, 0, 0.1, { size: [one, 9 + 7 * rng(), undefined], seen: 0, shade: 0.9 });
       if (state === 'buried' && rng() < 0.16) { const g = 30 + 20 * rng(), y = Math.max(0, h - 1); wall.put('trunk', 'trunk', x, y, -2, { size: [2.2, g * 0.5, 2.2], seen: 0 }).put('crown', 'leaf', x, y + g * 0.3, -2, { size: [g * 0.66, g * 0.66, g * 0.66], seen: 0 }); }
     }
@@ -39,23 +39,28 @@ export function ruin(kit: CultureKit, parts: readonly Placed[], state: Decay, se
   // A bay of roof has a neighbour that ends like it: "thatch" and "thatch-end".
   const roofs = new Set(parts.filter((p) => isRoof(p.shape)).flatMap((p) => [p.shape, p.shape.replace(/-end$/, '')]));
   // Ground raised on a terrace is still there, and so is what stands on it.
-  const terraces = parts.filter((p) => own(p) === 'terrace'), floorAt = (x: number, z: number) => Math.max(0, ...terraces.filter((t) => Math.abs(x - t.x) <= Math.max(t.w, t.d) / 2 && Math.abs(z - t.z) <= Math.max(t.w, t.d) / 2).map((t) => t.up + t.h));
+  const terraces = parts.filter((p) => own(p) === 'terrace');
+  const under = (p: Placed) => Math.max(0, ...terraces.filter((t) => {
+    const x = p.x - t.x, z = p.z - t.z, c = Math.cos(t.turn), s = Math.sin(t.turn);
+    return t.up + t.h <= p.up + 1 && Math.abs(x * c + z * s) <= t.w / 2 && Math.abs(z * c - x * s) <= t.d / 2;
+  }).map((t) => t.up + t.h));
   const dull = (p: Placed, by: number): Placed => ({ ...p, shade: p.shade * by });
 
   for (const p of parts) {
-    const mass = MASS.has(p.shape) && p.w > 6 && p.d > 6, name = own(p), ground = floorAt(p.x, p.z), floor = Math.abs(p.up - ground) < 1 ? ground : 0, here = b.from(p.x, floor, p.z, p.turn);
+    const mass = MASS.has(p.shape) && p.w > 6 && p.d > 6, name = own(p), floor = under(p), here = b.from(p.x, floor, p.z, p.turn);
     if (state === 'empty') {
       if (roofs.has(p.shape) ? chance(0.16) : LOOSE.has(name) && chance(0.8)) continue; // holes in the roof, and the yard is bare
       out.push(dull(p, 0.86));
-      if (mass && p.up - floor < 1) for (const wall of Object.values(here.walls(p.w, p.d))) if (chance(0.75)) wall.put('creeper', 'leaf', rng() * 10 - 5, 0, 0.3, { size: [11, Math.min(13, p.h), undefined], seen: 0 });
+      if (mass && p.h > 5 && p.up - floor < 1) for (const wall of Object.values(here.walls(p.w, p.d))) if (chance(0.75)) wall.put('creeper', 'leaf', rng() * 10 - 5, 0, 0.3, { size: [11, Math.min(13, p.h), undefined], seen: 0 });
       continue;
     }
     if (name.startsWith('chimney') && lasts.has(p.mat)) { // a hearth's stack runs down to the ground and stands when all else is gone
-      if (state === 'fallen' || chance(0.25)) b.put(name, p.mat, p.x, ground - 1, p.z, { size: [p.w * 1.1, Math.min((p.up + p.h - ground) * 0.62, 23), p.d * 1.1], turn: p.turn, seen: 0, shade: 0.85 });
+      if (state === 'fallen' || chance(0.25)) b.put(name, p.mat, p.x, floor - 1, p.z, { size: [p.w, Math.min((p.up + p.h - floor) * 0.62, 23), p.d], turn: p.turn, seen: 0, shade: 0.85 });
       continue;
     }
     if (name.startsWith('terrace')) { out.push(dull(p, 0.9)); continue; }
     if (name === 'drum') { // a round tower loses its top, and on one side more than that
+      if (!lasts.has(p.mat) || p.up - floor > 1) continue;
       const h = Math.max(8, p.h * (state === 'fallen' ? 0.5 + 0.4 * rng() : 0.25 + 0.35 * rng()));
       b.put('broken-drum', p.mat, p.x, p.up, p.z, { size: [p.w, Math.min(h, 115), p.d], turn: rng() * 6, seen: 0, shade: 0.9 });
       for (let i = 0; i < (state === 'fallen' ? 2 : 5); i++) { const a = rng() * 6.283, r = p.w * 0.55, foot = b.from(p.x + r * Math.cos(a), floor, p.z + r * Math.sin(a), a - Math.PI / 2); if (chance(0.5)) foot.put('rubble', p.mat, 0, 0, 1, { seen: 0, shade: 0.9 }); else foot.put('creeper', 'leaf', 0, 0, -p.w * 0.1, { seen: 0 }); }
@@ -64,8 +69,9 @@ export function ruin(kit: CultureKit, parts: readonly Placed[], state: Decay, se
     if (name === 'archway' && lasts.has(p.mat) && p.up - floor < 1) { if (chance(state === 'fallen' ? 0.9 : 0.6)) out.push(dull(p, 0.9)); continue; } // an arch holds itself up
     if (name === 'footing' || name === 'steps' || name === 'stone-wall') { if (chance(state === 'fallen' ? 0.95 : 0.6)) out.push(dull(p, 0.88)); continue; }
     if (!mass || p.up - floor > 1) continue;
+    if (p.h < 5) { if (lasts.has(p.mat)) out.push(dull(p, 0.9)); continue; } // a bed or a plinth is no wall
     const stands = lasts.has(p.mat), high = state === 'fallen' ? p.h * (stands ? 1 : 0.16) : Math.min(p.h * (stands ? 0.7 : 0.1), Math.max(16, p.h * 0.4)), mat = stands ? p.mat : kit.lasts[0];
-    if (stands && high > TALL) { fall(here, p, high, rng, state); continue; }
+    if (stands && p.h > TALL) { fall(here, p, high, rng, state); continue; }
     for (const [side, wide] of [['front', p.w], ['back', p.w], ['left', p.d], ['right', p.d]] as const) {
       const wall = here.walls(p.w, p.d)[side], n = Math.max(1, Math.round(wide / 8)), one = wide / n;
       for (let i = 0; i < n; i++) {

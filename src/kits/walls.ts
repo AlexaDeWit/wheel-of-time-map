@@ -14,12 +14,12 @@ const proud = (m: Model, t0: number, t1: number, y0: number, y1: number, r: numb
 };
 
 /** Squared blocks on a wall. Most lie flush, and the wall itself stands for those. */
-const ashlar = (m: Model, w: number, h: number, high: number, wide: number, out: number) => {
+const ashlar = (m: Model, w: number, h: number, high: number, wide: number, out: number, share = 0.42) => {
   const rows = Math.round(h / high), one = h / rows, n = Math.round(w / wide), each = w / n;
   for (let j = 0; j < rows; j++) {
     const shift = j % 2 ? 0.5 : 0;
     for (let i = 0; i < n - (shift ? 1 : 0); i++) {
-      if (chance(i * 3 + 1, j + 60) > 0.42) continue;
+      if (chance(i * 3 + 1, j + 60) > share) continue;
       const x = -w / 2 + (i + shift) * each, y = j * one, o = out * (0.45 + 0.55 * chance(i, j + 61));
       m.at(0.97 + 0.09 * chance(i + 5, j)).slab(x + 0.06, y + 0.06, 0, x + each - 0.06, y + one - 0.06, o);
     }
@@ -36,10 +36,10 @@ const battlement = (m: Model, rich: boolean) => {
     const x = -BW / 2 + (i + 0.5) * each, a = x - wide / 2, b = x + wide / 2;
     m.at(1).box(a, 3.9, -t, b, 7, t, 'b');
     if (!rich) continue;
-    m.at(1.08).box(a - 0.15, 6.7, -t - 0.2, b + 0.15, 7.15, t + 0.2).box(b, 3.9, -t - 0.15, a + each, 4.15, t + 0.15, 'lr');
+    m.at(1.08).box(a - 0.15, 6.7, -t - 0.2, b + 0.15, 7.15, t + 0.2).box(x - each / 2, 3.9, -t - 0.15, a, 4.15, t + 0.15, 'lr').box(b, 3.9, -t - 0.15, x + each / 2, 4.15, t + 0.15, 'lr');
     m.at(0.2).quad([x - 0.16, 4.2, t + 0.04], [x + 0.16, 4.2, t + 0.04], [x + 0.16, 6.2, t + 0.04], [x - 0.16, 6.2, t + 0.04]);
     for (const k of [-0.5, 0.5]) m.at(0.25).quad([x + k * wide - 0.4, 0.5, t + 0.04], [x + k * wide + 0.4, 0.5, t + 0.04], [x + k * wide + 0.4, 1.4, t + 0.04], [x + k * wide - 0.4, 1.4, t + 0.04]);
-    for (let j = 0; j < 2; j++) if (chance(i, j + 66) < 0.8) { const u = a + 0.5 + j * 1.6; m.at(1.03).slab(u, 1.9 + j * 0.9, t, u + 1.9, 2.75 + j * 0.9, t + 0.12); }
+    for (let j = 0; j < 2; j++) if (chance(i, j + 66) < 0.35) { const u = a + 0.5 + j * 1.6; m.at(1.03).slab(u, 1.9 + j * 0.9, t, u + 1.9, 2.75 + j * 0.9, t + 0.12); }
   }
   if (rich) m.at(1.05).box(-BW / 2, -0.6, t, BW / 2, -0.1, t + 0.3, 'klr');
 };
@@ -51,7 +51,7 @@ const drum = (m: Model, rich: boolean) => {
   m.at(1).lathe([[R + 2, -6], [R + 2, 0], [R, 8], [R, DH]], n, [0.9, 0.95, 1]);
   if (!rich) return;
   for (let j = 0; j < (DH - 8) / course; j++) for (let i = 0; i < n; i++) {
-    if (chance(i, j + 31) > 0.3) continue;
+    if (chance(i, j + 31) > 0.21) continue;
     const y = 8 + j * course, t = (i + (j % 2 ? 0 : 0.5)) / n;
     proud(m.at(0.97 + 0.09 * chance(i, j)), t + 0.002, t + 1 / n - 0.002, y + 0.08, y + course - 0.08, R * (j % 2 ? 1 : 0.995), 0.3);
   }
@@ -59,7 +59,7 @@ const drum = (m: Model, rich: boolean) => {
 const TOP = 21, TEETH = 12;
 /** The top of a round tower: a floor that juts out on brackets, with battlements round it. The shaft ends at y = 4. */
 const crest = (m: Model, rich: boolean) => {
-  const n = rich ? 24 : 12, out = TOP - 1, inner = out - 2;
+  const n = rich ? 24 : 11, out = TOP - 1, inner = out - 2;
   m.at(1).lathe([[R, 0], [R + 0.6, 2], [out, 4.6], [out, 8.6], [inner, 8.6], [inner, 5], [0, 5]], n, [0.8, 0.62, 1, 1.08, 0.75, 0.92]);
   for (let i = 0; i < TEETH; i++) {
     const t0 = (i + 0.21) / TEETH, t1 = (i + 0.79) / TEETH, top = 11.8, a = (t: number, y: number, r: number) => round(t, y, r);
@@ -72,7 +72,7 @@ const crest = (m: Model, rich: boolean) => {
     const c = (t0 + t1) / 2; m.at(0.2).quad(a(c - 0.0015, 8.8, out + 0.05), a(c + 0.0015, 8.8, out + 0.05), a(c + 0.0015, 11, out + 0.05), a(c - 0.0015, 11, out + 0.05));
   }
   if (!rich) return;
-  for (let i = 0; i < 40; i++) { // brackets, in two steps
+  for (let i = 0; i < 36; i++) { // brackets, in two steps
     const t = i / 36, w = 0.0062;
     proud(m.at(0.95), t - w, t + w, 1.2, 3, R + 0.3, 1.5); proud(m.at(1.02), t - w, t + w, 3, 4.7, R + 0.9, TOP - R - 1.2);
   }
@@ -120,7 +120,9 @@ export const walls: Forms = {
   terrace: { size: [1, 1, 1], stretch: Infinity, fine: (m) => m.box(-0.5, -0.2, -0.5, 0.5, 1, 0.5, 'b'), plain: (m) => m.box(-0.5, -0.2, -0.5, 0.5, 1, 0.5, 'b') },
   /** A face of squared stone, to lay on a plain wall: for houses, and for walls as high as a town's. */
   ashlar: { size: [16, 10, 0.3], stretch: [1.5, 1.5, 1.5], plain: 'bare', fine: (m) => ashlar(m, 16, 10, 1.25, 2.7, 0.28) },
-  'ashlar-great': { size: [40, 32, 0.5], stretch: [1.6, 1.6, 1.5], plain: 'bare', fine: (m) => ashlar(m, 40, 32, 2.3, 5, 0.45) },
+  'ashlar-great': { size: [40, 32, 0.5], stretch: [1.6, 1.6, 1.5], plain: 'bare', fine: (m) => ashlar(m, 40, 32, 2.3, 5, 0.45, 0.33) },
+  /** For a fortress, where one piece covers a whole side of a tower. */
+  'ashlar-vast': { size: [76, 60, 0.6], stretch: [1.7, 2.2, 1.5], plain: 'bare', fine: (m) => ashlar(m, 76, 60, 3.2, 7.6, 0.55, 0.24) },
   /** The sloping foot of a great wall. */
   batter: {
     size: [30, 9, 4], stretch: [1.5, 1.6, 1.6],
@@ -145,6 +147,12 @@ export const walls: Forms = {
     size: [2.2, 7, 0.4], stretch: 1.5,
     fine: (m) => { m.at(1.04).slab(-1.1, 0, 0, -0.45, 7, 0.3).slab(0.45, 0, 0, 1.1, 7, 0.3).slab(-1.1, 7 - 0.7, 0, 1.1, 7, 0.4).slab(-1.1, 0, 0, 1.1, 0.5, 0.4).at(0.16).quad([-0.45, 0.5, 0.08], [0.45, 0.5, 0.08], [0.45, 6.3, 0.08], [-0.45, 6.3, 0.08]); },
     plain: (m) => m.at(1).slab(-1.1, 0, 0, 1.1, 7, 0.1).at(0.16).quad([-0.45, 0.5, 0.15], [0.45, 0.5, 0.15], [0.45, 6.3, 0.15], [-0.45, 6.3, 0.15]),
+  },
+  /** Three such slits in a row, 22 apart, for long walls. */
+  'arrowslit-row': {
+    size: [66, 7, 0.4], stretch: [1.5, 1.5, 1.5],
+    fine: (m) => { for (const x of [-22, 0, 22]) m.at(1.04).slab(x - 1.1, 0, 0, x - 0.45, 7, 0.3).slab(x + 0.45, 0, 0, x + 1.1, 7, 0.3).slab(x - 1.1, 6.3, 0, x + 1.1, 7, 0.4).slab(x - 1.1, 0, 0, x + 1.1, 0.5, 0.4).at(0.16).quad([x - 0.45, 0.5, 0.08], [x + 0.45, 0.5, 0.08], [x + 0.45, 6.3, 0.08], [x - 0.45, 6.3, 0.08]); },
+    plain: (m) => { for (const x of [-22, 0, 22]) m.at(1).slab(x - 1.1, 0, 0, x + 1.1, 7, 0.1).at(0.16).quad([x - 0.45, 0.5, 0.15], [x + 0.45, 0.5, 0.15], [x + 0.45, 6.3, 0.15], [x - 0.45, 6.3, 0.15]); },
   },
   /** An arch 12 wide and 17 high at its crown, in a slab of wall 20 by 26 and 2 thick. */
   archway: { size: [AW, AH, 2.8], stretch: [1.6, 1.4, 1.5], fine: (m) => archway(m, true), plain: (m) => archway(m, false) },

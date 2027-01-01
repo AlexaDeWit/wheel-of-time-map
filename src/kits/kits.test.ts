@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { allKits } from './all';
 import { EAVES } from '../layers/settlements/plan';
 import { common } from './common';
-import { EAVE, SAG, type Form, type Forms, type Placed, type Say } from './format';
+import { EAVE, Raise, SAG, type Form, type Forms, type Placed, type Say } from './format';
 import { apart, modelled } from './geometry';
 import { Model } from './model';
 import { lane, plotFor, raiseBuilding, raiseHouse } from './plots';
@@ -97,6 +97,21 @@ describe.each(allKits.map((k) => [k.id, k] as const))('%s', (id, kit) => {
       if (state !== 'empty') expect(left.filter((p) => p.shape.endsWith('-end'))).toEqual([]);
     }
   });
+});
+it('lets a fortress on raised ground fall without leaving anything in the air', () => {
+  const kit = { ...allKits[0], lasts: ['stone'] as const }, b = Raise.from(kit.id, kit.parts, common, 3), up = b.from(0, 10, 0, 0.4);
+  up.put('terrace', 'stone', 0, -10, 0, { size: [200, 10, 90] }).put('block', 'stone', 0, 0, 30, { size: [180, 45, 22] }).put('drum', 'stone', -90, 0, 30).put('archway', 'stone', 0, 0, 41).put('drum', 'stone', 60, 45, 30, { size: [20, 30, 20] });
+  b.put('block', 'stone', 0, 0, 90, { size: [40, 60, 40] }).put('drum', 'wood', 80, 0, 90).put('battlement', 'stone', 0, 60, 110);
+  for (const state of ['fallen', 'buried'] as const) {
+    const left = ruin(kit, b.parts, state);
+    expect(strains(left)).toEqual([]);
+    expect(left.some((p) => p.shape === 'common:broken-drum' && p.mat === 'wood')).toBe(false);
+    expect(left.filter((p) => p.shape === 'common:broken-drum').length).toBe(1);
+    const feet = left.filter((p) => p.shape === 'block');
+    expect(feet.length).toBeGreaterThan(20);
+    for (const p of feet) expect([0, 10]).toContain(Math.round(p.up));
+    for (const p of left.filter((q) => q.shape.endsWith('broken-wall') && q.up > 11)) expect(feet.some((f) => Math.hypot(f.x - p.x, f.z - p.z) < 12 && f.up + f.h > p.up - 1)).toBe(true);
+  }
 });
 it('has no long quotations', () => {
   for (const f of allKits.flatMap((k) => [...k.buildings, ...k.houses])) for (const s of f.says) expect(s.what.split(/\s+/).length).toBeLessThan(60);
