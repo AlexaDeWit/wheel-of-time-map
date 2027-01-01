@@ -70,6 +70,6 @@ export function pool(b: Raise, x: number, z: number, w: number, d: number, lilie
   lay(at, 'fish', GOLD, 0, 0.85, 0, { seen: 1 });
 }
 export function tree(b: Raise, x: number, z: number, high: number, bloom?: Paint) {
-  const w = high * 0.8, h = high * 0.66, size = [w, h, w] as const; b.put('trunk', 'trunk', x, 0, z, { size: [high * 0.07, high * 0.6, high * 0.07], seen: 0 }).put('leafy-crown', 'leaf', x, high - h, z, { size, turn: x * 1.7 + z, seen: 0 }); if (bloom) lay(b, 'crown-bloom', bloom, x, high - h, z, { size, turn: x * 1.7 + z, seen: 5 });
+  b.tree(x, z, high, { bloom });
 }
 export { PAVING };

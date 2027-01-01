@@ -59,14 +59,3 @@ export const camp: Forms = {
   /** Lances stood together in a cone, points up. */
   lances: form([4.4, 11, 4.4], (m, rich) => { const n = rich ? 9 : 5; for (let i = 0; i < n; i++) { const a = (i / n) * TAU, c = Math.cos(a), s = Math.sin(a), b: V = [-0.4 * c, 10, -0.4 * s]; m.at(0.85).beam([2 * c, 0, 2 * s], b, 0.15, 0.15, false); if (rich) m.at(2.2).beam(b, [-0.55 * c, 11, -0.55 * s], 0.24, 0.07); } }, { keep: 0.5 }),
 };
-
-/** A broad tree: lumps of leaf round a middle, and its trunk with the first limbs. Both stand in one place at one size. */
-const LUMPS = [[0, 30, 0, 15, 10], [13, 25, 4, 12, 8.5], [-12, 26, 6, 12.5, 8.5], [4, 25, -13, 12, 8], [-7, 24, -10, 11, 8], [3, 24, 13, 12, 8]] as const;
-export const trees: Forms = {
-  'oak-crown': { size: [50, 40, 50], stretch: 1.5,
-    fine: (m) => { LUMPS.forEach(([x, y, z, r, h], k) => ball(m, [x, y, z], [r, h, r], 13, 8, (u, v) => 0.78 + 0.34 * v + 0.16 * (chance(Math.floor(u * 12), k * 9 + Math.floor(v * 7)) - 0.5))); },
-    plain: (m) => { for (const [x, y, z, r, h] of LUMPS) ball(m, [x, y, z], [r * 1.02, h, r * 1.02], 4, 3, (_, v) => 0.8 + 0.34 * v); } },
-  'oak-trunk': { size: [50, 40, 50], stretch: 1.5,
-    fine: (m) => { limb(m, [[0, -1, 0, 3.1, 3.1], [0, 3, 0, 1.9, 1.9], [0.3, 13, 0, 1.6, 1.6], [0, 24, 0, 1, 1]], 9, (_, v) => 0.95 + 0.12 * Math.sin(v * 25)); for (const [x, y, z] of LUMPS.slice(1)) limb(m, [[0, 11.5, 0, 0.9, 0.9], [x * 0.5, 16, z * 0.5, 0.65, 0.65], [x * 0.9, y - 2, z * 0.9, 0.35, 0.35]], 5, 0.95); },
-    plain: (m) => { m.at(0.95).lathe([[2.7, -1], [1.8, 4], [1.2, 24]], 5); for (const [x, y, z] of LUMPS.slice(1)) m.beam([0, 11.5, 0], [x * 0.9, y - 2, z * 0.9], 1.2, 1.2, false); } },
-};

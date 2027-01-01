@@ -22,7 +22,7 @@ const SPRING: P2 = [-770, 6];
 /** The stream, and its width at each bend. It ends where the map's own river line takes over. */
 const STREAM: [x: number, z: number, wide: number][] = [
   [...SPRING, 9], [-690, -10, 12], [-590, -34, 14], [-480, -22, 16], [-370, -46, 17], [-250, -30, 19], [-120, -4, 21], [0, 0, 22], [130, -22, 24], [270, 4, 25],
-  [420, 34, 27], [560, 14, 28], [700, -18, 34], [800, -14, 74], [890, 0, 92], [960, 8, 60], [1080, 40, 30], [1240, 22, 31], [1420, 70, 32], [1600, 96, 34], [1780, 104, 36], [1930, 120, 36],
+  [420, 34, 27], [560, 14, 28], [700, -18, 34], [800, -14, 74], [890, 0, 92], [934, 2, 84], [956, -8, 34], [1014, -2, 25], [1080, 30, 29], [1240, 22, 31], [1420, 70, 32], [1600, 96, 34], [1780, 104, 36], [1930, 120, 36],
 ];
 /** How its houses are built. */
 const DRESS = { kit: 'two-rivers', quarter: 'village' } as const;
@@ -109,10 +109,10 @@ export function* emondsField(b: Builder, kit: Kit): Generator<void, P2> {
   // Bridges: two for people on foot, one for wagons.
   for (const x of [-560, -262]) {
     const s = streamAt(x);
-    b.add('bridge', 'wood', Use.Mark, x, s.z, Math.PI / 2 + b.between(-0.1, 0.1), s.wide + 17, 9, 7, 0, 1.05);
+    b.build(standing('green-footbridges'), x, s.z, b.between(-0.1, 0.1));
     lane([[x, s.z + s.wide / 2 + 10], [x + 14, 176]], 5); lane([[x, s.z - s.wide / 2 - 10], [x - 10, -178]], 5);
   }
-  b.add('bridge', 'wood', Use.Mark, 0, 0, (north + Math.PI + south) / 2, streamAt(0).wide + 32, 13, 22, 0, 0.95);
+  b.build(standing('wagon-bridge'), 0, 0, (north + south) / 2);
   yield;
 
   // The Winespring Inn, its stable and yard, and the old foundation with the oak.
@@ -125,9 +125,7 @@ export function* emondsField(b: Builder, kit: Kit): Generator<void, P2> {
   wall(b, ix + 24, iz - 48, sx + 14, iz - 48, 'stone'); b.add('block', 'wood', use, ix + 52, iz + 28, 0.3, 11, 4, 6); // a cart
   ground.take(sx, sz, 40, 104, 0); ground.take(ix + 50, iz + 6, 60, 104, 0);
   const fx = ix + 4, fz = iz + 158;
-  for (const [u, v, w, d] of [[-74, 0, 7, 150], [74, 14, 7, 118], [-30, -74, 88, 7], [48, -74, 40, 7], [0, 74, 150, 7], [-20, 6, 5, 60]]) b.add('block', 'stone', Use.Mark, fx + u, fz + v, 0, w, b.between(2.5, 5), d, 0, 0.72);
-  // A bole thirty paces around is about 27 feet through.
-  b.add('tree-oak', 'tree', Use.Mark, fx, fz, 0.4, 178, 108, 178);
+  b.build(standing('winespring-foundation'), fx, fz, 0);
   ground.take(fx, fz, 176, 176, 0);
 
   // Willows from the Green to the mill and beyond: hanging ones, and lopped ones where cattle graze.
@@ -143,20 +141,19 @@ export function* emondsField(b: Builder, kit: Kit): Generator<void, P2> {
   detail(0.2, from);
   yield;
 
-  // Thane's mill: a weir holds back a pond, and a race turns the wheel.
+  // Thane's mill: a weir holds back a pond, and a race turns the wheel. The race comes with the gallery's model.
   const [mx, mz] = MILL;
   b.add('block', 'stone', Use.Wall, 944, 4, 1.45, 104, 7, 9, 0, 0.85);
-  b.add('strip', WATER, Use.Ground, 992, 32, 0.12, 124, 4.4, 9, 0, 1.15); b.add('strip', WATER, Use.Ground, 1062, 42, 0.25, 40, 3.8, 9, 0, 1.15);
-  b.add('block', 'stone', Use.Mark, mx, mz, 0, 58, 11, 36, 0, 0.95); b.add('body', 'whitestone', Use.Mark, mx, mz, 0, 58, 15, 36, 11, 1); b.add('gable', THATCH, Use.Mark, mx, mz, 0, 60, 24, 37, 26, 1);
-  b.add('wheel', 'wood', Use.Mark, mx - 4, mz - 23, 0, 18, 18, 6, -1, 0.85); b.add('block', 'wood', use, mx + 31, mz, 0, 7, 8, 8, 18); // hoist
+  b.build(standing('thanes-mill'), mx, mz, 0);
+  b.add('strip', EARTH, Use.Ground, mx + 16, mz + 32, 0, 84, 1.5, 28, 0, 0.9);
   ground.take(mx, mz, 84, 76, 0); lane([[mx, -44], [mx + 78, -20], [mx + 86, 90], [mx + 20, 104]], 12);
   b.add('bridge', 'wood', Use.Mark, mx + 80, streamAt(mx + 80).z, Math.PI / 2, 62, 11, 13);
 
   // The smithy at the northern edge, with Master Luhhan's house beside it.
-  const [hx, hz] = along(north, 560, -64), yard = north + Math.PI / 2;
-  b.add('block', 'stone', Use.Mark, hx, hz, yard, 34, 11, 28, 0, 0.8); b.add('gable', THATCH, Use.Mark, hx, hz, yard, 36, 17, 30, 11, 0.9);
-  b.add('block', 'stone', Use.Mark, hx - 10, hz + 8, 0, 8, 34, 8, 0, 0.8); b.add('block', 'wood', use, hx + 24, hz + 4, 0.2, 9, 4, 6); b.add('block', 'metal', use, hx + 20, hz - 9, 0.4, 4, 3, 2);
-  ground.take(hx, hz, 58, 56, yard);
+  const [hx, hz] = along(north, 560, -66), yard = along(north, 560, -44);
+  b.build(standing('luhhans-forge'), hx, hz, north);
+  b.add('strip', EARTH, Use.Ground, yard[0], yard[1], north, 100, 1.5, 42, 0, 0.9);
+  ground.take(hx, hz, 116, 92, north);
   yield;
 
   // Houses along the lanes, fronts to the lane, each with its own plot behind.

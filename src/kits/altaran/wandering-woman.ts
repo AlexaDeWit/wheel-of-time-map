@@ -70,7 +70,7 @@ export const inn: Building = {
     for (const x of [-12, 12]) t.front.put('window', 'wood', x, 6, 0.1, { size: [3.6, 5.4, undefined], shade: 1.3 });
     t.front.put('trough', 'stone', 34, 0, 5, { size: [8, undefined, undefined] }).put('hitchrail', 'wood', -12.5, 0, 9);
     for (let i = 0; i < 5; i++) b.from(34, 0, -96 + i * 10.4, Math.PI / 2).put('garden-wall', PLASTER, 0, 0, 0, { size: [10.4, 13, undefined], seen: 0 });
-    for (const [x, z, h] of [[46, -88, 24], [50, -66, 20], [44, -52, 17]]) b.put('trunk', 'trunk', x, 0, z, { size: [1.3, h * 0.5, 1.3], seen: 0 }).put('crown', 'leaf', x, h * 0.34, z, { size: [h * 0.68, h * 0.66, h * 0.68], seen: 0, shade: 0.9 });
+    for (const [x, z, h] of [[46, -88, 24], [50, -66, 20], [44, -52, 17]]) b.tree(x, z, h);
     b.put('box', PLASTER, 30, 7.6, -90, { size: [7.4, 3.4, 1.2], seen: 0 }).put('door', 'wood', 30, 0, -90.3, { size: [4.6, 7.6, 0.8], shade: 1.1 });
     for (const x of [27, 33]) b.put('box', PLASTER, x, 0, -90, { size: [1.6, 7.6, 1.2], seen: 0 }); // the small gate at the end of the alley
   },

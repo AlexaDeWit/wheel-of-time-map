@@ -32,7 +32,7 @@ export function eastGarden(b: Raise, p: Raise) {
   const seat = main.find((m) => m.z < 212)!; bench(p, seat.x - 1.5, seat.z, seat.turn); p.put('flag-walk', GRAY, seat.x - 3, 0, seat.z, { size: [12, undefined, 8], turn: seat.turn, seen: 4 });
 
   // The tree whose branches reach out over the wall.
-  const T = [-528, 62] as const; p.put('trunk', 'trunk', T[0], 0, T[1], { size: [6, 44, 6], seen: 0 }); for (const [x, y, z, w] of [[0, 20, 0, 40], [-17, 17, 7, 25], [12, 24, -12, 28], [4, 32, 10, 30], [-6, 38, -4, 28]] as const) p.put('leafy-crown', LEAF, T[0] + x, y, T[1] + z, { size: [w, w * 0.78, w], turn: x, seen: 0, shade: 0.88 + 0.006 * y });
+  const T = [-528, 62] as const; p.tree(T[0], T[1], 62, { kind: 'oak' });
   // Pears and apples, in flower and in fruit.
   const PINK = SCARLET; for (const [x, z, h, c] of [[-352, 236, 17, 0], [-378, 214, 16, 1], [-346, 192, 15, 2], [-384, 170, 17, 0], [-352, 152, 16, 1], [-402, 246, 15, 2], [-478, 262, 18, 0], [-500, 218, 17, 1], [-470, 176, 16, 0], [-512, 160, 15, 2], [-400, 60, 17, 1], [-360, 52, 16, 0], [-352, 84, 15, 2], [-440, -24, 17, 0], [-412, -14, 15, 1], [-456, -46, 16, 2], [-356, -76, 17, 0], [-516, -34, 16, 1]] as const) tree(p, x, z, h, { bloom: c === 0 ? SNOW : c === 1 ? PINK : SUN, shade: 1.05 });
   for (const [x, z, h] of [[-404, 334, 34], [-356, 342, 30], [-520, 118, 28], [-520, -74, 34], [-330, 322, 27], [-512, 14, 26], [-420, 236, 20], [-470, 236, 24], [-388, 30, 22], [-430, 92, 25], [-466, -84, 28], [-382, -92, 24], [-372, 312, 26], [-436, 306, 24]] as const) tree(p, x, z, h, { shade: p.between(0.88, 1.02) });

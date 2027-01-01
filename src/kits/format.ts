@@ -6,7 +6,9 @@ import { EAVES, Use } from '../layers/settlements/basics';
 import type { Part } from '../layers/settlements/plan';
 import { seeded, type Rng } from '../layers/settlements/random';
 import type { Shape } from '../layers/settlements/shapes';
+import { sizeOf as treeSize, type Species } from '../trees/species';
 import type { Model } from './model';
+import { treesOf } from './trees';
 
 /** One shared part. All sizes are feet. It stands on y = 0 with x = 0 in its middle. A part for a wall has its back at
  *  z = 0 and comes out towards +z. Anything else has z = 0 in its middle too. */
@@ -45,6 +47,19 @@ export interface How {
   /** How big it looks, in feet: it grows in once that comes to a few pixels. Worked out from its size if not given. 0 is always there. */
   seen?: number;
   as?: Placed['as'];
+}
+
+/** A tree, as in the woods round it. */
+export interface Tree {
+  /** One of those that grow in the kit's country if not given. */
+  kind?: Species;
+  /** Where its foot is, above the ground. */
+  y?: number;
+  /** How wide its crown is, in feet. As wide as its kind grows at that height if not given. */
+  wide?: number;
+  shade?: number;
+  /** What it bears in flower or in fruit: then it is a fruit tree. The kit needs the part `crown-bloom`. */
+  bloom?: Mat | readonly [Mat, shade: number];
 }
 
 interface Roof { w: number; deep: number; rise: number; up: number; as?: 'roof'; shade?: number; /** In a row of houses, only the outer ends have an edge. */ place?: Plot['place'] }
@@ -86,6 +101,16 @@ export class Raise {
       seed: this.seed, // one for the whole building: a style picks a dye by it, and the bays of a wall must match
     });
     return this;
+  }
+  /** A whole tree `high` feet tall. It looks after its own detail, so it needs no `seen`. */
+  tree(x: number, z: number, high: number, { kind, y = 0, wide, shade = 1, bloom }: Tree = {}): this {
+    const c = Math.cos(this.turned), s = Math.sin(this.turned), at = { x: this.x + x * c - z * s, z: this.z + x * s + z * c };
+    // Chance of its own, from where it stands, so that one tree more changes nothing else in the building.
+    const own = seeded(Math.round(at.x * 8) * 7919 + Math.round(at.z * 8) * 104729 + this.seed * 1000), kinds = treesOf(this.kit), is = bloom ? 'fruit' : kind ?? kinds[Math.floor(own() * kinds.length)], [w, h] = treeSize(is), d = wide ?? (w * high) / h, turn = own() * 6.283;
+    this.parts.push({ shape: `tree-${is}`, mat: 'tree', use: Use.Wall, order: 0, ...at, up: this.y + y, turn: this.turned + turn, w: d, h: high, d, shade, seen: 0, ...(this.foot && { foot: this.foot }), seed: this.seed });
+    if (!bloom) return this;
+    const [dye, tone] = typeof bloom === 'string' ? [bloom, 1] : bloom;
+    return this.put('crown-bloom', dye, x, y, z, { size: [d, high, d], turn, seen: 6, shade: tone });
   }
   /** As many bays side by side as fill a length, each a little stretched to fit. Returns where the middles are. */
   bays(name: string, mat: Mat, length: number, y: number, { size, ...how }: How & { z?: number } = {}): number[] {

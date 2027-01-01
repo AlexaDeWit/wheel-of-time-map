@@ -20,7 +20,6 @@ function barn(b: Raise, w: number, deep: number, h: number, rise: number, more: 
   for (const k of ['left', 'right'] as const) at.w[k].put('barn-door', 'wood', 0, h + 1, 0.12, { size: [7.8, 7.5, undefined] }).put('hatch', 'stone', -deep * 0.26, 5, 0.35).put('hatch', 'stone', deep * 0.26, 5, 0.35);
   return at;
 }
-function tree(b: Raise, x: number, z: number, t: number) { b.put('trunk', 'trunk', x, 0, z, { size: [t * 0.07, t * 0.5, t * 0.07], seen: 4 }).put('crown', 'leaf', x, t * 0.28, z, { size: [t * 0.9, t * 0.8, t * 0.9], turn: b.rng() * 6, seen: 0, shade: b.between(0.85, 1.1) }); }
 
 const farm: Building = {
   id: 'tar-valon-farm', name: 'A farm near Tar Valon', place: 'tar-valon', ground: [400, 360], sign: null,
@@ -48,8 +47,8 @@ const farm: Building = {
     // Walls: the yard, the road in front, and the fields all round.
     fieldWall(b, [-198, 112], [-22, 112]); fieldWall(b, [-2, 112], [198, 112]); b.put('strip', YARD, 0, 0, 146, { size: [398, 0.1, 24], seen: 0 }).put('strip', YARD, -12, 0.02, 112, { size: [14, 0.1, 62], seen: 0 }); 
     fieldWall(b, [-198, 112], [-198, -178]); fieldWall(b, [198, 112], [198, -178]); fieldWall(b, [-198, -178], [198, -178]); fieldWall(b, [108, 112], [108, 0]);
-    for (let i = 0; i < 12; i++) tree(b, -178 + (i % 4) * 25, 32 + Math.floor(i / 4) * 27, b.between(15, 19)); // the orchard
-    for (let i = 0; i < 10; i++) tree(b, 120 + b.rng() * 68, -48 - b.rng() * 118, b.between(20, 36)); // a little wood
+    for (let i = 0; i < 12; i++) b.tree(-178 + (i % 4) * 25, 32 + Math.floor(i / 4) * 27, b.between(15, 19), { kind: 'fruit' }); // the orchard
+    for (let i = 0; i < 10; i++) b.tree(120 + b.rng() * 68, -48 - b.rng() * 118, b.between(20, 36)); // a little wood
     for (let i = 0; i < 7; i++) b.put('mound', 'leaf', -74 + i * 7.5, 0, 101, { size: [6.4, 1.6, 8], seen: 3, shade: b.between(0.9, 1.3) });
   },
 };

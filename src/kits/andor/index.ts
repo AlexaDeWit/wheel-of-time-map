@@ -1,5 +1,6 @@
 // How Andor builds outside the Two Rivers: Caemlyn and its outer town, and the towns and farms along the Caemlyn Road.
 import type { CultureKit } from '../format';
+import { inBaerlon, northHouses } from './baerlon';
 import { manor } from './bryne';
 import { inCaemlyn } from './caemlyn';
 import { cityInns } from './city-inns';
@@ -13,5 +14,5 @@ import { parts } from './parts';
 import { road } from './road';
 import { towns } from './towns';
 
-const kit: CultureKit = { id: 'andor', name: 'Andor', people: 'andoran', lasts: ['stone', 'whitestone', BRICK], parts, houses, buildings: [...inCaemlyn, ...cityInns, ...road, ...towns, ...country, manor, gate, origan, palace] };
+const kit: CultureKit = { id: 'andor', name: 'Andor', people: 'andoran', lasts: ['stone', 'whitestone', BRICK], parts, houses: [...houses, ...northHouses], buildings: [...inCaemlyn, ...cityInns, ...road, ...towns, ...country, ...inBaerlon, manor, gate, origan, palace] };
 export default kit;

@@ -1,7 +1,7 @@
 // What stands outside in Ebou Dar: a great gate's arch, the race course, the river's boats, and a farm among hills.
 import type { Form, Forms } from '../format';
 import { chance, type Model, type V } from '../model';
-import { camp, trees } from '../travelers/camp';
+import { camp } from '../travelers/camp';
 import { ball } from '../travelers/shapes';
 import { beasts } from '../travelers/beasts';
 import { things as tarabon } from '../taraboner/things';
@@ -120,7 +120,6 @@ export const outdoors: Forms = {
   'terrace-bank-tip': { size: [60, 15, 92], stretch: 1.35, fine: (m) => bank(m, true, 1), plain: (m) => bank(m, false, 1) },
   'terrace-bank-tail': { size: [60, 15, 92], stretch: 1.35, fine: (m) => bank(m, true, -1), plain: (m) => bank(m, false, -1) },
   mast: camp.mast, streamer: camp.streamer, 'crowd-rope': camp['crowd-rope'], 'wash-line': camp['wash-line'], washing: camp.washing, 'washing-b': camp['washing-b'], sacks: camp.sacks, 'horse-line': camp['horse-line'], 'beast-horse-grazing': beasts['beast-horse-grazing'], sedan: tarabon.sedan, 'sedan-curtain': tarabon['sedan-curtain'],
-  ...trees,
   /** Bars of a second dye across a streamer. */
   'streamer-bars': { size: [14, 3.4, 2], stretch: [1.9, 1.9, 1.5], keep: 1, ...(() => { const draw = (m: Model) => { const at = (u: number, v: number, o: number): V => [14 * u, 3.1 - 1.5 * v * (1 - 0.55 * u) - 1.9 * u * u + 0.35 * Math.sin(u * 7), 0.85 * Math.sin(u * 9) * u ** 0.6 + o]; for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) { const a = 0.12 + i * 0.24 + j * 0.05, b = a + 0.05; m.at(1).quad(at(a, 1, 0.1), at(b, 1, 0.1), at(b, 0, 0.1), at(a, 0, 0.1)).quad(at(b, 1, -0.1), at(a, 1, -0.1), at(a, 0, -0.1), at(b, 0, -0.1)); } }; return { fine: draw, plain: draw }; })() },
   /** A lady's parasol on a tall staff, a little tipped. */
