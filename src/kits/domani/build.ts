@@ -16,25 +16,32 @@ const LEDGE = 1.9;
 export const open = (p: Pick<Plot, 'place'>) => ({ left: p.place === 'alone' || p.place === 'left', right: p.place === 'alone' || p.place === 'right' });
 export function free(p: Plot, s: Sides): [Raise, number][] { const o = open(p); return [[s.front, p.w], [s.back, p.w], ...(o.left ? [[s.left, p.deep] as [Raise, number]] : []), ...(o.right ? [[s.right, p.deep] as [Raise, number]] : [])]; }
 
+/** Bays as wide as the part allows, for great walls: fewer and longer. */
+export function broadly(wall: Raise, part: string, mat: Mat, long: number, y: number, { size, z = 0, most = 1.75, ...how }: Omit<NonNullable<Parameters<Raise['bays']>[4]>, 'size'> & { size?: readonly [undefined, number?, number?]; most?: number } = {}) {
+  const n = Math.max(1, Math.ceil(long / (wall.sizeOf(part)[0] * most))), one = long / n;
+  for (let i = 0; i < n; i++) wall.put(part, mat, (i + 0.5) * one - long / 2, y, z, { ...how, size: [one, size?.[1], size?.[2]] });
+}
+const bayed = (wall: Raise, ...a: [string, Mat, number, number, Parameters<typeof broadly>[5]]) => { wall.bays(...a); };
 /** A ridge along every free wall at one height. */
-export function ridges(p: Plot, s: Sides, y: number, mat: Mat, shade = 1) {
+export function ridges(p: Plot, s: Sides, y: number, mat: Mat, shade = 1, broad = false) {
+  const run = broad ? broadly : bayed;
   const o = open(p), l = o.left ? LEDGE : 0, r = o.right ? LEDGE : 0;
   // On the front, left is the left as one faces it. On the back it is the other way round.
-  s.front.from((r - l) / 2, 0, 0).bays('ridge', mat, p.w + l + r, y, { seen: 0, shade });
-  s.back.from((l - r) / 2, 0, 0).bays('ridge', mat, p.w + l + r, y, { seen: 0, shade });
-  if (o.left) s.left.bays('ridge', mat, p.deep, y, { seen: 0, shade });
-  if (o.right) s.right.bays('ridge', mat, p.deep, y, { seen: 0, shade });
+  run(s.front.from((r - l) / 2, 0, 0), 'ridge', mat, p.w + l + r, y, { seen: 0, shade });
+  run(s.back.from((l - r) / 2, 0, 0), 'ridge', mat, p.w + l + r, y, { seen: 0, shade });
+  if (o.left) run(s.left, 'ridge', mat, p.deep, y, { seen: 0, shade });
+  if (o.right) run(s.right, 'ridge', mat, p.deep, y, { seen: 0, shade });
 }
-export interface Skin { /** Brightness of the boards. */ shade?: number; trim?: Mat; /** Leaves the front for another facing. */ bareFront?: boolean; roofShade?: number }
+export interface Skin { /** Brightness of the boards. */ shade?: number; trim?: Mat; /** Leaves the front for another facing. */ bareFront?: boolean; roofShade?: number; /** For a great house: boards and ridges in fewer, longer lengths. */ broad?: boolean }
 /** The box with its boards, ridges and roof. */
-export function shell(b: Raise, p: Plot, { shade = 1, trim = p.body, bareFront = false, roofShade = 0.85 }: Skin = {}): Sides {
-  const s = b.walls(p.w, p.deep), one = p.h / p.storeys, o = open(p);
+export function shell(b: Raise, p: Plot, { shade = 1, trim = p.body, bareFront = false, roofShade = 0.85, broad = false }: Skin = {}): Sides {
+  const run = broad ? broadly : bayed, s = b.walls(p.w, p.deep), one = p.h / p.storeys, o = open(p);
   b.put('block', p.body, 0, 0, 0, { size: [p.w, p.h, p.deep], as: 'walls', shade });
-  for (const [side, wide] of free(p, s)) for (let k = 0; k < p.storeys; k++) if (!(bareFront && side === s.front)) side.bays('lap', p.body, wide, k * one, { size: [undefined, one], seen: 0, shade });
+  for (const [side, wide] of free(p, s)) for (let k = 0; k < p.storeys; k++) if (!(bareFront && side === s.front)) run(side, 'lap', p.body, wide, k * one, { size: [undefined, one], seen: 0, shade });
   for (const [side, wide, l, r] of [[s.front, p.w, o.left, o.right], [s.back, p.w, o.right, o.left], [s.left, p.deep, o.left, o.left], [s.right, p.deep, o.right, o.right]] as const)
     for (const [e, there] of [[-1, l], [1, r]] as const) if (there) side.put('edge', trim, e * (wide / 2 - 0.5), 0, 0, { size: [undefined, p.h, undefined], seen: 2, shade });
-  for (let k = 1; k <= p.storeys; k++) ridges(p, s, k * one - 1.2, trim, shade);
-  for (const [side, wide] of free(p, s)) side.bays('rim', trim, wide, p.h, { seen: 0, shade });
+  for (let k = 1; k <= p.storeys; k++) ridges(p, s, k * one - 1.2, trim, shade, broad);
+  for (const [side, wide] of free(p, s)) run(side, 'rim', trim, wide, p.h, { seen: 0, shade });
   const n = Math.ceil(p.w / 60), m = Math.ceil(p.deep / 60);
   for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) b.put('deck', p.roof, ((i + 0.5) / n - 0.5) * p.w, p.h, ((j + 0.5) / m - 0.5) * p.deep, { size: [(p.w - 0.4) / n, undefined, (p.deep - 0.4) / m], seen: 0, shade: roofShade });
   return s;

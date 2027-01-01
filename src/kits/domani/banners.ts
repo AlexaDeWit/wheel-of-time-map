@@ -18,7 +18,7 @@ function cloth(m: Model, cols: number, rows: number, at: (u: number, v: number) 
 }
 const fold = (u: number, v: number) => 0.3 + 0.13 * Math.sin(u * 9 + v * 2) * (1 - v * 0.6);
 /** A flag in the wind, split at its end. */
-const streams = (u: number, v: number): V => { const notch = 2.4 * Math.max(0, u - 0.7) / 0.3 * (1 - Math.abs(v - 0.5) * 2); return [-7 + 14 * u - notch, 0.6 + 6 * v - 1.3 * u * u + 0.25 * Math.sin(u * 8), 0.75 * Math.sin(u * 8.5) * u]; };
+export const streams = (u: number, v: number): V => { const notch = 2.4 * Math.max(0, u - 0.7) / 0.3 * (1 - Math.abs(v - 0.5) * 2); return [-7 + 14 * u - notch, 0.6 + 6 * v - 1.3 * u * u + 0.25 * Math.sin(u * 8), 0.75 * Math.sin(u * 8.5) * u]; };
 /** Strokes of no alphabet in particular, one letter under the other. */
 const letters = (n: number, from: number, step: number, w: number): Piece[] => Array.from({ length: n }, (_, i) => {
   const y = from - i * step, h = step * 0.72, k = (i * 7 + 2) % 5, t = w * 0.26, l = -w / 2, r = w / 2, up: Piece = [1, bar([l, y], [l, y + h], t)];
@@ -59,4 +59,16 @@ export const banners: Forms = {
   'mark-goblet': sewn([1, [[-0.95, 3.5], [-0.75, 2.2], [-0.25, 1.7], [0.25, 1.7], [0.75, 2.2], [0.95, 3.5]]], [1, [[-0.14, 0.7], [0.14, 0.7], [0.14, 1.8], [-0.14, 1.8]]], [1, [[-0.85, 0.4], [0.85, 0.4], [0.2, 0.8], [-0.2, 0.8]]], [0.7, bar([0.5, 2.5], [0.62, 3.3], 0.13)]),
   'mark-gull': sewn([1, [[-0.1, 1.7], [0.35, 1.9], [-0.9, 3.1], [-1.9, 3.3], [-1, 2.5]]], [1, [[-0.1, 1.7], [0.3, 1.5], [1.9, 2.7], [1.1, 2.75], [0.2, 2.2]]], [1.1, [[-0.9, 0.9], [0.1, 1.3], [0.9, 2], [0.3, 2.2], [-0.4, 1.8]]], [1.1, disc(0.95, 2, 0.24, 7)]),
   'mark-star': sewn(...Array.from({ length: 7 }, (_, i): Piece => { const a = (i / 7) * 6.28319 + 1.5708, q = (t: number, r: number): P => [r * Math.cos(t), 2 + r * Math.sin(t)]; return [i % 2 ? 1 : 0.9, [q(a, 0.1), q(a - 0.25, 0.95), q(a, 1.8), q(a + 0.25, 0.95)]]; })),
+  /** Three stripes over a flag-field, so that it has seven: the field's four and these. */
+  'flag-stripes': {
+    size: [14, 7, 1.6], stretch: 1.9, keep: 2,
+    fine: (m) => { for (const k of [1, 3, 5]) for (const s of [0.07, -0.07]) for (let i = 0; i < 12; i++) { const p = (u: number, v: number): V => { const [x, y, z] = streams(u * 0.93, v); return [x, y, z + s]; }, a = p(i / 12, k / 7), c = p((i + 1) / 12, k / 7), d = p((i + 1) / 12, (k + 1) / 7), e = p(i / 12, (k + 1) / 7); m.at(1); if (s > 0) m.quad(a, c, d, e); else m.quad(c, a, e, d); } },
+    plain: (m) => { for (const k of [1, 3, 5]) for (const s of [0.1, -0.1]) for (let i = 0; i < 2; i++) { const p = (u: number, v: number): V => { const [x, y, z] = streams(u * 0.93, v); return [x, y, z + s]; }, a = p(i / 2, k / 7), c = p((i + 1) / 2, k / 7), d = p((i + 1) / 2, (k + 1) / 7), e = p(i / 2, (k + 1) / 7); m.at(1); if (s > 0) m.quad(a, c, d, e); else m.quad(c, a, e, d); } },
+  },
+  /** A hand that holds a sword by its blade, the point down. */
+  'mark-sword': sewn([1, bar([0, 0.1], [0, 3], 0.12, 0.42)], [0.8, bar([-0.75, 3.05], [0.75, 3.05], 0.24)], [0.85, bar([0, 3.1], [0, 3.75], 0.2)], [1, disc(0, 3.85, 0.2, 7)], [0.92, bar([1.95, 1.05], [0.5, 1.55], 0.95, 0.8)], ...[0, 1, 2, 3].map((i): Piece => [i % 2 ? 1.12 : 1.02, bar([0.62, 1.95 - i * 0.27], [-0.52 + i * 0.05, 1.93 - i * 0.27], 0.25)]), [1.18, bar([0.75, 1.75], [0.15, 2.3], 0.3, 0.2)]),
+  /** An open book. */
+  'mark-book': sewn([1, [[0, 0.9], [1.9, 1.3], [1.9, 3.2], [0, 2.8]]], [1.08, [[0, 0.9], [0, 2.8], [-1.9, 3.2], [-1.9, 1.3]]], [0.6, bar([0, 0.85], [0, 2.85], 0.12)], ...[0, 1, 2, 3].flatMap((i): Piece[] => [[0.55, bar([0.35, 1.45 + i * 0.36], [1.6, 1.7 + i * 0.36], 0.1)], [0.55, bar([-1.6, 1.7 + i * 0.36], [-0.35, 1.45 + i * 0.36], 0.1)]])),
+  /** A narrow cloth that ends in a point, hung from a short rod. */
+  pennant: { size: [3, 7, 0.5], stretch: 1.9, keep: 0.5, fine: (m) => { for (const s of [1, -1]) for (let j = 0; j < 7; j++) { const p = (v: number, e: number): V => [e * 1.4 * (1 - v), 6.8 - 6.7 * v, 0.25 + 0.14 * Math.sin(v * 7) + s * 0.01], a = p(j / 7, -1), b = p(j / 7, 1), c = p((j + 1) / 7, 1), d = p((j + 1) / 7, -1); m.at(j === 1 ? 1.25 : 0.98); if (s > 0) m.quad(d, c, b, a); else m.quad(a, b, c, d); } m.at(0.5).beam([-1.5, 6.85, 0.2], [1.5, 6.85, 0.2], 0.12); }, plain: (m) => m.at(1.02).tri([0, 0.1, 0.25], [1.4, 6.8, 0.25], [-1.4, 6.8, 0.25]).tri([0, 0.1, 0.25], [-1.4, 6.8, 0.25], [1.4, 6.8, 0.25]) },
 };
