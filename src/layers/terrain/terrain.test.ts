@@ -32,17 +32,19 @@ describe('grown tiles', () => {
     const p = load(4, -1, 0);
     expectSameEdge(growTile({ z: 5, tx: -2, ty: 0 }, p), growTile({ z: 5, tx: -1, ty: 0 }, p), 1);
   });
-  it('roll in low country, and stay flat where the bake is flat', () => {
+  it('roll in low country, and stay flat where the books say so', () => {
     /** Feet between the lowest and highest sample after two depths, on farmland that swells by `ft` every 24 miles. */
-    const range = (ft: number) => {
+    const range = (ft: number, told: number) => {
+      const relief = { x: -100, y: -100, cell: 1000, cols: 2, ft: new Float32Array(4).fill(told) };
       const flat = () => new Uint8Array(N * N), heightFt = Float32Array.from({ length: N * N }, (_, i) => 800 + (ft / 2) * Math.sin(((i % N) * 2 * Math.PI) / 12));
       let d: TileData = { heightFt, biome: flat().fill(Biome.Farmland), trees: flat(), shore: flat().fill(255), guess: flat() };
-      for (const z of [5, 6]) d = growTile({ z, tx: 0, ty: 0 }, d);
+      for (const z of [5, 6]) d = growTile({ z, tx: 0, ty: 0 }, d, false, relief);
       const h = [...d.heightFt].sort((a, b) => a - b); // without the rarest tenth
       return h[Math.floor(h.length * 0.95)] - h[Math.floor(h.length * 0.05)];
     };
-    expect(range(0)).toBeLessThan(60);
-    expect(range(200)).toBeGreaterThan(250);
+    expect(range(30, 25)).toBeLessThan(60);
+    expect(range(0, 300)).toBeGreaterThan(80); // even where the bake has levelled it
+    expect(range(200, 400)).toBeGreaterThan(400);
   });
   it('keep a lake level', () => {
     const lakeHeights = (d: TileData) => new Set([...d.heightFt].filter((_, i) => d.biome[i] === Biome.Lake));

@@ -11,6 +11,7 @@ import { laidOver, type Pad } from '../../core/pad';
 import { padsOf } from '../../core/pads';
 import { fetchTile, tileSize, tileSource, TILE_STRIDE } from '../../core/tiles';
 import { Channels } from './channels';
+import { ReliefMap } from './relief';
 import { terrainMaterial, type TerrainUniforms } from './material';
 import { drawnFt } from './surface';
 import { TileTree, type Node, type View } from './tree';
@@ -38,7 +39,7 @@ let uniforms: TerrainUniforms;
 let tier = TIERS.low, reach = 0, frame = 0, fetching = 0, stopQuality = () => {}, disposed = false;
 let hurried = false, last: XY = [0, 0];
 let pads: Pad[] = [];
-let channels: Channels;
+let channels: Channels, relief: ReliefMap;
 let limit = 0;                      // tiles held at once
 const free: number[] = [];          // unused texture layers
 const finished: Node[] = [];        // prepared, waiting for upload
@@ -134,7 +135,7 @@ async function fetchPng(n: Node, time: number) {
 async function make(n: Node, time: number) {
   n.state = 'preparing';
   try {
-    n.prepared = await shop.run({ id: n.id, png: n.png, parent: n.open || !n.baked ? n.parent?.data ?? null : null, open: n.open, plain: n.id.z > tree.growTo, pads, channels: channels.near(n.id) });
+    n.prepared = await shop.run({ id: n.id, png: n.png, parent: n.open || !n.baked ? n.parent?.data ?? null : null, open: n.open, plain: n.id.z > tree.growTo, pads, channels: channels.near(n.id), relief: relief.near(n.id) });
     n.png = null;
     n.state = 'prepared';
     finished.push(n);
@@ -264,6 +265,7 @@ const terrain: ServiceLayer<Terrain> = {
     renderer = c.renderer;
     pads = [...padsOf(c.world).values()];
     channels = new Channels(c.world);
+    relief = new ReliefMap(c.world);
     const depth = Math.min(c.quality.maxTiles, (renderer.backend as unknown as { device: GPUDevice }).device.limits.maxTextureArrayLayers); // see core/app.ts
     const array = (format: PixelFormat, type: TextureDataType) => {
       const t = new DataArrayTexture(null, N, N, depth);

@@ -6,6 +6,7 @@
 import { Biome, FEET_PER_MILE, TILE_SAMPLES } from '../../contracts';
 import { levelled, padsIn, type Pad } from '../../core/pad';
 import { carve, type Water } from './channels';
+import { reliefAt, type Relief } from './relief';
 import { decodeTile, TILE_STRIDE, tileSize, type TileData, type TileId } from '../../core/tiles';
 
 const N = TILE_STRIDE, CELLS = TILE_SAMPLES - 1;
@@ -23,6 +24,8 @@ export interface Job {
   pads?: Pad[];
   /** Rivers and lake shores near the tile, from Channels.near(). */
   channels?: Water;
+  /** How hilly the country round the tile is, from ReliefMap.near(). */
+  relief?: Relief;
 }
 export interface Prepared {
   data: Grown;
@@ -115,14 +118,16 @@ const eastUp = new Float32Array(N * N), southUp = new Float32Array(N * N);
 const GULLY = 0.5;
 const byte = (v: number) => Math.min(255, Math.max(0, Math.round(v)));
 
-/** Low country by the size of its hills, from 4 miles across down. Streams cut it into hills a mile or so wide, so
- *  those stand out more than larger and smaller ones. `gain` is how much more, `slope` how steep the ground of the
- *  parent is on average. Where that is flatter, as the bake draws the plains that the books call flat, so are the hills. */
-const LOW = [[1.1, 0.0018], [1.8, 0.009], [2.2, 0.016], [1.9, 0.023], [1.2, 0.025]] as const;
-const AS_STEEP = [1, 0.03] as const;
+/** Low country by the size of its hills, from 4 miles across down. Streams cut it into hills half a mile or so wide,
+ *  so those stand out more than larger and smaller ones. `gain` is how much more. `slope` is how steep the ground of the
+ *  parent usually is: hills are higher where it is steeper, and low round towns, which the bake has levelled. */
+const LOW = [[0.8, 0.0018], [1.3, 0.008], [2.2, 0.015], [3.4, 0.03], [3, 0.05], [1.6, 0.06]] as const;
+const AS_STEEP = [1, 0.08] as const;
+/** Rise over run at a 4 mile scale of country with HILLY_FT from valley floor to crest. */
+const LOW_ROUGH = 0.02, HILLY_FT = 300;
 
 /** A tile twice as fine as its parent: the same shape, smoothed, with relief that suits the kind of ground. */
-export function growTile(id: TileId, from: Grown, plain = false): TileData {
+export function growTile(id: TileId, from: Grown, plain = false, relief?: Relief): TileData {
   const p = from.rawFt ? { ...from, heightFt: from.rawFt } : from;
   const ox = (id.tx & 1) * (CELLS / 2), oy = (1 - (id.ty & 1)) * (CELLS / 2);
   const d: TileData = {
@@ -142,6 +147,7 @@ export function growTile(id: TileId, from: Grown, plain = false): TileData {
   const cellFt = 4 * (tileSize(id.z) / CELLS) * FEET_PER_MILE, height = 24_000 * (cellFt / 24_000) ** 0.9;
   const parentFt = cellFt / 2; // between two of the parent's samples
   const [gain, usual] = LOW[Math.round(Math.log2(24_000 / cellFt))] ?? AS_STEEP;
+  const size = tileSize(id.z), step = size / CELLS;
   for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
     const n = r * N + c, i = c - 1, j = r - 1, gi = id.tx * CELLS + i, gj = (id.ty + 1) * CELLS - j;
     // Between samples, borders between kinds of ground take either side, which frays them.
@@ -162,9 +168,10 @@ export function growTile(id: TileId, from: Grown, plain = false): TileData {
     const low = Math.min(1, Math.max(0, (0.04 - roughUp[n]) / 0.015)); // 0 in the mountains
     // Mountains have sharp crests. Low hills are round, with narrow valleys that meet.
     const sharp = 0.45 - 1.8 * Math.abs(wave), round = wave * 0.7 + 1.6 * Math.sqrt(wave * wave + 0.004) - 0.4;
-    const hilly = gain * (0.1 + Math.min(2.2, 1.3 * (slope / usual) ** 1.5) * (1 - 0.55 * Math.min(1, slope / 0.12)));
-    let h = d.heightFt[n] + amp * (sharp + (round * hilly - sharp) * low);
-    const cut = Math.min(1, (roughUp[n] / 0.03) * (1 + 0.6 * low * Math.max(0, 1 - slope / 0.1))) * inland * Math.min(slope, 0.6) * Math.min(1, slope / 0.01);
+    const hills = low ? Math.min(2.5, reliefAt(relief, id.tx * size + i * step, (id.ty + 1) * size - j * step) / HILLY_FT) : 0;
+    const hilly = gain * hills * (0.45 + 0.55 * Math.min(1.7, slope / usual));
+    let h = d.heightFt[n] + amp * sharp * (1 - low) + height * inland * LOW_ROUGH * Math.min(1, roughUp[n] / 0.01) * round * hilly * low;
+    const cut = Math.min(1, (roughUp[n] / 0.03) * (1 + 0.6 * low * Math.max(0, 1 - slope / 0.1))) * (1 - low + low * Math.min(1, hills * 2)) * inland * Math.min(slope, 0.6) * Math.min(1, slope / 0.01);
     if (cut > 0.002) h += GULLY * cut * cellFt * gully(gi / 4, gj / 4, sx / slope, sy / slope, id.z + 200);
     d.heightFt[n] = p.heightFt[pick] > 0 ? Math.max(h, 2) : h;
   }
@@ -215,10 +222,10 @@ export function prepare(job: Job): Prepared {
   let d: Grown;
   if (png) {
     d = decodeTile(png);
-    if (parent && open) blendOpenEdges(job, d, growTile(id, parent, plain));
+    if (parent && open) blendOpenEdges(job, d, growTile(id, parent, plain, job.relief));
   } else {
     if (!parent) throw new Error('A tile needs a PNG or a parent');
-    d = growTile(id, parent, plain);
+    d = growTile(id, parent, plain, job.relief);
   }
 
   const pads = padsIn(job.pads ?? [], id);

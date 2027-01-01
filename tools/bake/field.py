@@ -25,8 +25,8 @@ class Biome(IntEnum):  # the order in src/contracts.ts; test_bake.py compares th
 B = Biome
 MILES_PER_DEGREE = 60.9
 # Feet from valley floor to crest in low country, by ground type. `relief` of a `ground` feature wins.
-RELIEF = {B.Farmland: 170, B.Grassland: 180, B.Forest: 260, B.Conifer: 320, B.Jungle: 260, B.Swamp: 6, B.Hills: 750,
-          B.Rock: 500, B.Snow: 300, B.Desert: 260, B.Steppe: 160, B.Blight: 200, B.BlastedLands: 450, B.Drowned: 3, B.Ice: 250}
+RELIEF = {B.Farmland: 250, B.Grassland: 260, B.Forest: 360, B.Conifer: 440, B.Jungle: 360, B.Swamp: 6, B.Hills: 750,
+          B.Rock: 500, B.Snow: 300, B.Desert: 360, B.Steppe: 230, B.Blight: 280, B.BlastedLands: 450, B.Drowned: 3, B.Ice: 250}
 TREES = {B.Farmland: .10, B.Grassland: .06, B.Forest: .88, B.Conifer: .8, B.Jungle: .97, B.Swamp: .35, B.Hills: .22,
          B.Steppe: .02, B.Blight: .6, B.Drowned: .25, B.City: .04}
 LIVED_IN = {"city": 2.0, "town": 1.6, "village": 0.8, "fortress": 1.0, "inn": 0.3}
@@ -374,7 +374,7 @@ class Field:
     def _relief(self, x, y, step, weights):
         """Feet from valley floor to crest: as told, or by ground type and then uneven from one country to the next.
         And how far it is told, 0 to 1."""
-        relief, free = np.full(len(x), 200.0), np.ones(len(x))
+        relief, free = np.full(len(x), 280.0), np.ones(len(x))
         for biome, _, idx, w, told in weights:
             if told is not None or biome in RELIEF:
                 relief[idx] = blend(relief[idx], RELIEF[biome] if told is None else told, w)
@@ -385,7 +385,7 @@ class Field:
         def relief(x, y, step):
             s = self.shore_miles(x, y, step)
             out, known = self._relief(x, y, step, self.ground_weights(x, y, step))
-            out = np.minimum(out, 500)
+            out = np.minimum(out, 800)
             for r in self.ranges:  # foothills ease into the plain, but not where the books tell how hilly it is
                 half = r.path[:, 3].max()
                 q = Track([r.path], 4 * half, laps=False).query(x, y)
@@ -424,7 +424,7 @@ class Field:
             if got is not None:
                 swell[got[0]] = blend(swell[got[0]], 0.12, got[2])
                 drained[got[0]] += got[1]
-        h = h + relief * (swell * roll + broken * smooth((relief - 250) / 500)) * smooth(s / 9 + 0.1)
+        h = h + relief * (swell * roll + broken * smooth((relief - 450) / 500)) * smooth(s / 9 + 0.1)
         mount, bulk = self._mountains(x, y, step)
         h = h + drained * smooth(s / 9 + 0.1) * (1 - 0.8 * smooth(bulk / 2500))
         h = h + mount * smooth(s / 9 + 0.12)

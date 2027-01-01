@@ -47,7 +47,7 @@ Results are kept in `out/ranges`, so only the first bake after a change to a ran
 
 How hilly a country is comes from `relief`. `RELIEF` in `tools/solve/design.py` holds it with the reason: told by the books, inferred or ours. Flat land is a finding, never a default: a country with no entry rolls as its kind of ground does, and a little more or less from place to place. The novels call nearly all low country rolling or hilly. They tell of flat land at the city of Tear, on the east bank of the Arinelle, on a heath in Illian, and in the south of Shienar, where it still rolls gently. Round Tar Valon the plain is "relatively flat" but has slow swells, low hills and hidden valleys. The feet, and the shape of each valley, are invention.
 
-Hills narrower than about 8 miles are too fine for the tiles. The map grows them as people fly closer (`growTile()` in `src/layers/terrain/prepare.ts`), higher where the baked ground is steeper, so nearly level ground here stays nearly level there.
+Hills narrower than about 8 miles are too fine for the tiles. The map grows them as people fly closer (`growTile()` in `src/layers/terrain/prepare.ts`). Their height comes from the same `relief`, which the bake writes into `world.json` as a coarse grid (`meta.relief`, a point every 50 miles). They are lower where the bake has levelled the ground for a town.
 
 ## Rules for changing `tools/bake`
 
