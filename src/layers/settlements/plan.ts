@@ -644,5 +644,5 @@ function mixed(parts: Part[], rng: Rng): Part[] {
     p.order = p.shape === 'floor' ? 0 : same ? last!.order : p.use === Use.Ground ? FLOOR + (1 - FLOOR) * rng() : rng();
     last = p;
   }
-  return parts.sort((a, b) => a.use - b.use || a.order - b.order);
+  return parts;
 }

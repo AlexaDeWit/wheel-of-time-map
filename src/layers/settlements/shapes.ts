@@ -84,20 +84,20 @@ export const TIERS = [0.66, 0.96, 0.96, 1.34, 1.34];
 export function treeNear(needles: boolean): BufferGeometry {
   const s = new Sheet().lathe([[0.045, -0.1], [0.035, 0.34]], 4, 0, [0.42]);
   const layers: [number, number, number, number][] = needles // radius, foot, top, brightness
-    ? [[0.5, 0.14, 0.44, 0.66], [0.42, 0.34, 0.63, 0.86], [0.32, 0.53, 0.82, 1.08], [0.2, 0.72, 1.05, 1.32]]
-    : [[0.46, 0.2, 0.52, 0.68], [0.5, 0.36, 0.7, 0.88], [0.4, 0.56, 0.87, 1.1], [0.24, 0.76, 1, 1.34]];
+    ? [[0.5, 0.14, 0.44, 0.56], [0.42, 0.34, 0.63, 0.88], [0.32, 0.53, 0.82, 1.26], [0.2, 0.72, 1.05, 1.7]]
+    : [[0.48, 0.2, 0.5, 0.54], [0.42, 0.42, 0.7, 0.86], [0.32, 0.62, 0.88, 1.26], [0.19, 0.8, 1.04, 1.74]];
   for (const [r, foot, top, tone] of layers) {
     const tall = top - foot;
-    if (needles) s.lathe([[r, foot], [r * 0.52, foot + tall * 0.42], [0, top]], 7, 0.1, [tone * 0.92, tone]);
-    else s.lathe([[r * 0.62, foot], [r, foot + tall * 0.3], [r * 0.8, foot + tall * 0.7], [0, top]], 7, 0.1, [tone * 0.72, tone * 0.95, tone * 1.08]);
+    if (needles) s.lathe([[r, foot], [r * 0.52, foot + tall * 0.42], [0, top]], 7, 0.1, [tone, tone]);
+    else s.lathe([[r * 0.7, foot], [r, foot + tall * 0.24], [r * 0.6, foot + tall * 0.74], [0, top]], 7, 0.12, [tone * 0.66, tone, tone]);
   }
   return s.build(true);
 }
 /** The same tree from further off, in few triangles. */
 export function treeFar(needles: boolean): BufferGeometry {
   const s = new Sheet();
-  if (needles) s.lathe([[0.48, 0.02], [0.2, 0.56]], 5, 0.1, [0.74]).lathe([[0.34, 0.44], [0, 1.04]], 5, 0.1, [1.16]);
-  else s.lathe([[0.5, 0.02], [0.44, 0.5]], 5, 0.12, [0.72]).lathe([[0.47, 0.44], [0.3, 0.8]], 5, 0.12, [0.98]).lathe([[0.31, 0.78], [0, 1]], 5, 0.12, [1.28]);
+  const layers = needles ? [[0.48, 0.2, 0.02, 0.5, 0.62], [0.34, 0.1, 0.4, 0.78, 1.05], [0.2, 0, 0.7, 1.04, 1.6]] : [[0.5, 0.27, 0.04, 0.5, 0.56], [0.42, 0.16, 0.42, 0.8, 1.02], [0.28, 0, 0.72, 1.04, 1.7]];
+  for (const [r, over, foot, top, tone] of layers) s.lathe([[r, foot], [over, top]], 5, 0.12, [tone]);
   return s.build(true);
 }
 

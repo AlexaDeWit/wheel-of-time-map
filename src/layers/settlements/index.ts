@@ -14,7 +14,7 @@ import { spotIn } from './spot';
 import { batches, colour, LEANS, Pool, STOPS, WET, type Batch, type Show } from './pool';
 import { isWet, survey, type Clear } from './site';
 
-const BUDGET = { low: 7_000, mid: 14_000, high: 42_000 } as const; // parts drawn at once
+const BUDGET = { low: 9_500, mid: 14_000, high: 42_000 } as const; // parts drawn at once
 /** Miles within which a district is drawn as from its streets. */
 const CLOSE = { low: 0.24, mid: 0.4, high: 0.6 } as const;
 const ROWS = 3000;  // districts drawn at once, at most

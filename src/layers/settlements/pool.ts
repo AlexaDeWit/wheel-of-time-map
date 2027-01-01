@@ -63,6 +63,7 @@ export function batches(parts: Part[]): Batch[] {
     if (list) list.push(p); else by.set(key, [p]);
   }
   return [...by].map(([key, part]) => {
+    part.sort((a, b) => a.use - b.use || a.order - b.order);
     const n = part.length, out: Batch = {
       key, n, part, matrix: new Float32Array(n * 16), elev: new Float32Array(n * 4), tint: new Float32Array(n * 3), order: new Float32Array(n), ends: new Array<number>(USES).fill(0),
     };
