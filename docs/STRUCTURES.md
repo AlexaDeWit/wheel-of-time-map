@@ -6,7 +6,7 @@ What the novels say about where the story happens, and what it would take to bui
 | --- | --- |
 | `research/scenes/<book>.json` | Every scene that matters: where (`at`, an id in locations), chapter, what happens, `weight` 1 to 5, the `state` of the place then, and what it `change`s |
 | `research/locations.json` | Every place a scene happens, indoors and out, and what it needs: terrain, structures, one-offs. `in` names the building a room belongs to |
-| `research/structures/<region>.json` | Named inns, palaces, gates, bridges and shops, and the ordinary house of each town |
+| `research/structures/<region>.json` | Named inns, palaces, gates, bridges and shops, and the ordinary house of each town. A place that changed during the books has `stages`: what stood when |
 | `research/structures/ways-of-building.json` | How each people builds an ordinary house, and the `parts` its kit needs |
 | `research/ruins.json` | Ruins, who built them, why the land emptied. `ruin` and `overgrown` run from 0 to 5 |
 | `research/stedding.json` | What every stedding shares (`common`), then each one the novels say something about |
