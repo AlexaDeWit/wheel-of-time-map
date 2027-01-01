@@ -173,8 +173,9 @@ function upload(n: Node, time: number): boolean {
   return true;
 }
 
-function stream(time: number) {
-  for (let left = tier.uploads; left > 0 && finished.length;) if (upload(finished.shift()!, time)) left--;
+function stream(time: number, dt: number) {
+  // Slow frames take in more tiles each, so loading takes no longer in seconds.
+  for (let left = Math.min(12, Math.ceil(tier.uploads * dt * 50)); left > 0 && finished.length;) if (upload(finished.shift()!, time)) left--;
   while (held() > limit) { // the device dropped to a lower tier
     const old = tree.oldest(frame, false);
     if (!old) break;
@@ -256,10 +257,10 @@ const terrain: ServiceLayer<Terrain> = {
     applyQuality(c.quality);
     stopQuality = c.bus.on('quality', applyQuality);
   },
-  update({ time }) {
+  update({ time, dt }) {
     frame++;
     look();
-    stream(time);
+    stream(time, dt);
     draw(time);
     // Too much for this device? Draw detail a little less far out, until it fits.
     const triangles = tree.patches.length * tier.grid * (tier.grid + 4) * 2;
