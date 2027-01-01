@@ -118,6 +118,12 @@ In a row, leave out windows on the sides that touch a neighbour (`plot.place`). 
 
 `says` lists what is known, as in [PEOPLES.md](PEOPLES.md): each line is **book**, **inferred**, **history** or **guess**. Book and inferred need a chapter. Anything but book needs a `why`, and history names in `read` the real work that you read. Write in your own words. Check the novels and not only a wiki, and never commit text, pictures or traced plans from them. `ground` is the land it covers.
 
+### People who travel
+
+`travelers/` is no kit: it holds what the Tuatha'an, the Seanchan army and Luca's show share, and their kits spread its parts into their own. `wagon.ts` has the house on wheels in pieces that all go in one place at one size, each in a paint of its own (`houseWagon()` in `build.ts` puts them up), and cages on the same wheels. `tents.ts` has tents from a soldier's to a general's, an open pavilion and a showground's canvas wall. `beasts.ts` has horses, dogs, lions, bears, boar-horses and raken; `camp.ts` has fires, horselines, washing, poles, stores and broad oaks. `stuffs.ts` names the paints. Call `settle(b.parts)` at the end of a recipe that uses `RED`.
+
+Cloth seen from both sides needs two faces a little apart (`cloth()` does that), and it should hardly billow: a wide, wavy sheet breaks into patches of light and shade.
+
 ## Walls and towers
 
 `common` has parts for fortifications that carry nobody's style (`src/kits/walls.ts`). Use them by name from any kit, and keep what gives a people its look, such as the shape of a tower's roof, in that people's own folder.
@@ -199,6 +205,8 @@ Toman Head's walls are `stone|Snow` laid at shade 0.16 (`toman-head/mats.ts`), b
 **Canals and quays** (`illianer/canal.ts`). Raise the streets on a `terrace` and leave the water at the bottom. Put a thin `block` in the stone of the quay along the edge, or the paving shows between its facing stones. A house can stand in the water: `house()` there takes `water`, the depth below the street, and gives it a cellar and a water gate. Fittings on rough stone start 0.38 ft out, past anything laid over the stones, such as the Badger's green veins.
 
 **Many domes and towers** (`taraboner/build.ts`). `domed()` and `towered()` put up a whole dome or tower with its drum, gold, lace and spike, and `range()` in `palaces.ts` a wing of a palace out of `facade` bays 24 ft wide. The Panarch's Palace covers twenty acres with them. `fretwork` is a ceiling to look up at, and `twin()` in `curves.ts` draws Tarabon's double-pointed arch.
+
+**A palace on a hill** (`andor/palace*.ts`). The Royal Palace in Caemlyn is the largest recipe, 4,500 parts on 47 acres. `palace-hill.ts` holds the line of its wall as a list of corners, and the hill, the slope, the wall and the street all follow it. A custom hill needs plain `terrace` boxes just under its surface, or `ruin()` takes what stands on it for something in the air. `palace-build.ts` has what another palace can use: `range` (a wing with floors, balconies and a roof), `towered`, `domed`, `walk` (a path along a bent line) and the flowers, hedges, ponds and arbours. Its parts need nearly all of the 256 kinds that the gallery's pool can hold.
 
 **Glazed tile** (`kandori/`). Chachin covers whole houses in bright tile. A wall of `glaze` bays with a `glaze-figure` laid over it gives a pattern in two dyes for two parts a bay, and `frieze` and `lozenges` in `build.ts` do the same for a band and a roof. Shienar's wall helpers can be used in another stone: build with them inside `grayed`.
 

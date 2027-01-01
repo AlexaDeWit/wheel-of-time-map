@@ -1,15 +1,20 @@
 // Andor's own parts. From the books: red brick, gray stone and white plaster, red tile, tall windows up to the eaves,
 // dormers, squat warehouses without windows, long open markets of brick. How they are put together follows common old
 // practice. What a village shares with the Two Rivers, such as thatch, comes from that kit.
+import { gardenParts } from './garden-parts';
+import { palaceParts } from './palace-parts';
 import type { Form, Forms } from '../format';
 import { chance, type Model, type V } from '../model';
 import { PANTILE, SLATES, hipped, pitched } from '../roofs';
+import { parts as south } from '../taraboner/parts';
 import { parts as west } from '../two-rivers/parts';
 import { emblems } from './emblems';
 import { gateParts } from './gate-parts';
 
 const tile = pitched(PANTILE, [8, 18, 37]), slate = pitched(SLATES, [8, 18, 37]);
 const FROM_WEST = ['thatch', 'thatch-end', 'boards', 'footing', 'door', 'barn-door', 'window', 'window-small'] as const;
+/** What the palace has like the great houses of Tarabon: basins, lilies, balustrades, paving in two colours. */
+const FROM_SOUTH = ['basin', 'basin-broken', 'water', 'lilies', 'lily-flowers', 'balustrade', 'checks', 'flight', 'laundry', 'jar'] as const;
 
 /** An arch of cut stones from angle 0 to half a turn, standing on (cx ± r, cy). */
 function arch(m: Model, cy: number, r: number, thick: number, z: number, n: number, back = 0) {
@@ -66,7 +71,7 @@ const ashlar = (w: number, rows: number): Form => ({
 });
 
 export const parts: Forms = {
-  ...Object.fromEntries(FROM_WEST.map((k) => [k, west[k]])), ...emblems, ...gateParts,
+  ...Object.fromEntries(FROM_WEST.map((k) => [k, west[k]])), ...Object.fromEntries(FROM_SOUTH.filter((k) => k in south).map((k) => [k, south[k]])), ...emblems, ...gateParts, ...palaceParts, ...gardenParts,
   tiles: tile.bay, 'tiles-end': tile.end, slates: slate.bay, 'slates-end': slate.end,
   'tile-hip': hipped(PANTILE, [44, 16, 30]), 'slate-hip': hipped(SLATES, [44, 16, 30]),
   // Houses are higher here than in the Two Rivers, and a fallen stack can stand 23 high.
