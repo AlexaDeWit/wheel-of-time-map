@@ -6,7 +6,7 @@
   "places": [],
   "details": [
     {"about": "homes", "what": "Country towns are of stone under red or green tile. So near the Blight, an inn has arrow slits below instead of windows, and so do many houses.", "basis": "book", "src": [{"book": "NS", "ch": 20}]},
-    {"about": "town", "what": "Chachin climbs three mountains with flattened tops, under glazed roofs of many colours and inside three ringwalls.", "basis": "book", "src": [{"book": "NS", "ch": 22}]},
+    {"about": "town", "what": "Chachin is built over mountains, the three highest with flattened tops, under glazed roofs of many colours and inside three ringwalls.", "basis": "book", "src": [{"book": "NS", "ch": 22}]},
     {"about": "town", "what": "The mountains of Chachin are terraced with orchards, parks and garden plots, and springs fill its reservoirs.", "basis": "book", "src": [{"book": "Companion"}]},
     {"about": "town", "what": "In Canluum paved streets twist round the hills, markets fill terraced squares, and there is a player or tumbler at every crossing.", "basis": "book", "src": [{"book": "NS", "ch": 15}]},
     {"about": "power", "what": "A king or a queen rules, with a Council of Twelve to advise. By law half of it is commoners, mostly from the guilds.", "basis": "book", "src": [{"book": "Companion"}]},

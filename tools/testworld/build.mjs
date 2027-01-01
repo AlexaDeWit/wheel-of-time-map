@@ -241,6 +241,7 @@ const world = {
       { id: 'test-isle', name: 'Test Isle', ring: box(5000, -6975, 16900, 3975), level: 0, maxZoom: 3, improved },
     ],
     spots: [{ placeId: 'test-capital', area: 'test-east', radiusMiles: SPOT.radius, level: 4, maxZoom: 10, improved: [{ release: 2, note: 'Terraces round the capital.' }] }],
+    news: [{ release: 2, note: 'The seas are calmer.', at: [] }],
     start: { pos: [24, -110], altitudeMiles: 28, headingDeg: 10, pitchDeg: -18 },
   },
   places, lines, regions,

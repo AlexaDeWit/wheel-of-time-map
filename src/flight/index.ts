@@ -70,7 +70,7 @@ const service: FlightService = {
 /** The first thing one sees: the Westlands from orbit, with the Wheel rising behind them, as large as the screen allows. */
 function open(rig: Rig, camera: Ctx['camera']) {
   const tall = camera instanceof PerspectiveCamera ? (camera.fov / 2) * RAD : 27.5 * RAD, wide = camera instanceof PerspectiveCamera ? Math.atan(Math.tan(tall) * camera.aspect) : tall;
-  rig.place([-500, -1100], globe!.radius / Math.sin(Math.min(wide * 0.95, tall * 0.6)) - globe!.radius, 345, -81);
+  rig.place([-500, -1100], globe!.radius / Math.sin(Math.min(wide * 0.95, tall * 0.6)) - globe!.radius, 18, -81);
 }
 
 const flight: ServiceLayer<FlightService> = {

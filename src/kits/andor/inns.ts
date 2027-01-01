@@ -11,7 +11,7 @@ type Shows = Parameters<typeof signs>[3];
 
 const STREET = SIDES.filter((k) => k !== 'back');
 /** The house itself: walls in their skin and a roof with its ridge along the front. */
-export interface Main extends Box { storeys: number; rise: number; body: Mat; roof: Mat; cover: 'tiles' | 'slates' | 'thatch'; skin?: 'brick' | 'ashlar' | 'boards'; trim?: Mat; tone?: number }
+export interface Main extends Box { storeys: number; rise: number; body: Mat; roof: Mat; cover: 'tiles' | 'slates' | 'thatch' | 'shakes'; skin?: 'brick' | 'ashlar' | 'boards'; trim?: Mat; tone?: number }
 export function house(b: Raise, m: Main): Walls {
   const walls = b.walls(m.w, m.deep), up = m.h, tone = m.tone ?? (m.roof === TILE ? 1.55 : m.roof === SLATE ? SLATED : 1);
   b.put('body', m.body, 0, 0, 0, { size: [m.w, m.h, m.deep], seen: 0 }).roof(m.cover, m.roof, { ...m, up, shade: tone }).gables(m.body, { ...m, up });
