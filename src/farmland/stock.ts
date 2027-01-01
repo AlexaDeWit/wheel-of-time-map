@@ -30,7 +30,7 @@ function pole(c: Cloth, a: V, b: V, half: number, high: number, tone: number) {
 function hedge(c: Cloth) {
   const long = 6.3, foot = 1.7, top = 1.15, tall = 4.7;
   for (const s of [-1, 1]) for (let k = 0; k < 4; k++) {
-    const x0 = -long + (k * long) / 2, x1 = x0 + long / 2, high = (x: number) => tall * (0.94 + 0.08 * Math.sin(x * 1.3));
+    const x0 = -long + (k * long) / 2, x1 = x0 + long / 2, high = (x: number) => tall * (0.94 + 0.08 * Math.sin((x * TAU) / 12));
     face(c, [[x0, -0.5, s * foot], [x1, -0.5, s * foot], [x1, high(x1), s * top], [x0, high(x0), s * top]], unit([0, 0.3, s]), 1, 1, 0.72 + 0.05 * (k % 2), 0, 3);
     if (s > 0) face(c, [[x0, high(x0), -top], [x1, high(x1), -top], [x1, high(x1), top], [x0, high(x0), top]], [0, 1, 0], 1, 1, 0.96, 0, 3);
   }
