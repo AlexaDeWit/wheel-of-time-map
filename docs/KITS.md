@@ -105,6 +105,8 @@ For tile, slate or shingle, don't model a roof by hand. `pitched(cover, [bay, he
 
 **A great white palace of Tear** is made of `block`, `tower` and `dome` in `tear/palace.ts`, from parts in `tear/great-parts.ts`. A wall with a canal or a river at its foot needs its street raised on a `terrace`: see `crossing()` in `illianer/canal.ts` and `tear/docks.ts`, which also has a Sea Folk raker 300 feet long.
 
+**Ships and boats** for any harbour are in `ships/`. `afloat(b, 'raker', x, z, turn, { wood, band, sails: 'set' })` puts a whole one on the water, and the kit that calls it joins its parts with `boats('raker', …)` from `ships/yard.ts`. A new kind is one entry in `ships/vessels.ts`: a few measures of the hull and a list of masts. `stocks()` puts a hull on the slip at any stage, from bare ribs to nearly ready. Tall marsh grass is `reeds()` in `ships/shore.ts`. A wooden hull leaves a wreck in a ruin if the kit's `lasts` has its wood.
+
 **A frieze under the eaves**, as in Ghealdan, needs room above the top windows. Give the row of windows a limit to stay below: `frieze()` and `rows()` in `ghealdanin/build.ts`.
 
 **A round building** is a ring of flat sides, as the Hall of the Counsels is (`far-madding/counsels.ts`): thirty-two of them, with `side(radius)` in `civic-parts.ts` for how wide each is. Every part is as wide as one side, so a column, a carving and a step are each drawn once.
