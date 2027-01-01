@@ -384,7 +384,8 @@ GROUND = [  # name, biome, trees, edge, ring or region id
     ("blasted-lands", "BlastedLands", 0, 40, "blasted-lands"),
     ("saldaean-north", "Steppe", .1, 50, [[-1235, 765], [-1000, 735], [-811, 690], [-560, 690], [-560, 520], [-850, 470], [-1260, 480]]),
     ("saldaean-south", "Forest", .5, 50, [[-1260, 480], [-850, 470], [-560, 520], [-520, 450], [-900, 170], [-1083, 40], [-1240, 190], [-1370, 250]]),
-    ("borderland-woods", "Conifer", .55, 40, [[-560, 690], [600, 688], [740, 720], [730, 440], [630, 400], [350, 372], [-70, 380], [-515, 399]]),
+    # Gives way early north of Fal Dara: Malkier lies whole within the Blight (EotW 47 and 48).
+    ("borderland-woods", "Conifer", .55, 40, [[-560, 690], [470, 688], [560, 662], [640, 672], [740, 720], [730, 440], [630, 400], [350, 372], [-70, 380], [-515, 399]]),
     ("arafel-plains", "Grassland", .15, 40, [[-60, 670], [400, 680], [400, 560], [163, 430], [-60, 395]]),
     ("western-kandor", "Steppe", .1, 40, "plain-of-lances"),
     ("shienar-west", "Farmland", .2, 30, [[378, 614], [565, 619], [512, 499], [251, 467]]),

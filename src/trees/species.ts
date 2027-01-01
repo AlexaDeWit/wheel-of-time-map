@@ -3,7 +3,7 @@
 import { add, chance, Cloth, cross, mid, TAU, unit, type Form, type Level, type Packed, type V } from './sheets';
 
 /** In this order on the graphics card. */
-export const SPECIES = ['oak', 'leatherleaf', 'pine', 'fir', 'ash', 'paperbark', 'sourgum', 'willow', 'olive', 'cypress', 'fruit', 'jungle', 'scrub', 'blighted'] as const;
+export const SPECIES = ['oak', 'leatherleaf', 'pine', 'fir', 'ash', 'paperbark', 'sourgum', 'willow', 'olive', 'cypress', 'fruit', 'jungle', 'scrub', 'blighted', 'clawing'] as const;
 export type Species = (typeof SPECIES)[number];
 
 /** One bough's worth of cloth. Round ones are domes with a hem; skirts hang in points, as needles do; curtains hang long. */
@@ -15,9 +15,15 @@ interface Plan {
   /** Strips round a bough from afar, pleats in its hem, and how deep they are. */
   sides: number; pleat: number;
   /** Leaves on a bough under one's eyes: how many to a hundred square feet, how long in feet, and how wide for that. */
-  leaf: { thick: number; long: number; wide: number };
+  leaf: { thick: number; long: number; wide: number; /** The share that is black with disease. */ sick?: number };
   /** Limbs leave the trunk from here up. */
   fork?: number; limb?: number;
+  /** Each limb ends in bare fingers this many feet long. */
+  claw?: number;
+  /** How far the trunk winds from side to side, for its thickness. */
+  twist?: number;
+  /** Splits in the bark that ooze sap, in the dye of its leaves. */
+  sap?: number;
 }
 
 /** Cloth over one bough. */
@@ -67,13 +73,13 @@ function limb(a: V, b: V, from: number, to: number, bend: number, seed: number):
   };
 }
 /** The trunk: ridged bark, and a foot that spreads into roots. */
-function bole({ r, top, flare, ridge, lean = [0, 0, 0], roots = 5 }: Plan['trunk'], seed: number): Form {
+function bole({ r, top, flare, ridge, lean = [0, 0, 0], roots = 5 }: Plan['trunk'], seed: number, twist = 0): Form {
   return {
     at(u, v, level) {
       const a = u * TAU, y = -2 + (top + 2) * v, foot = Math.exp(-Math.max(0, y) / (r * 1.3)), rough = level > 1 ? ridge * (Math.cos(u * 9 * TAU) * 0.6 + 0.4 * Math.sin(u * 4 * TAU + y * 0.35)) : 0;
       const wide = r * (1 - 0.55 * v) * (1 + rough) + flare * foot * (level ? 0.55 + 0.75 * Math.max(0, Math.cos(u * roots * TAU + seed)) : 0.7);
-      const s = Math.sin(v * Math.PI * 1.1) * r * 0.5;
-      return [wide * Math.cos(a) + lean[0] * v * v + s, y + lean[1] * v, wide * Math.sin(a) + lean[2] * v * v - s * 0.6];
+      const s = Math.sin(v * Math.PI * 1.1) * r * 0.5, w = twist * r * v;
+      return [wide * Math.cos(a) + lean[0] * v * v + s + w * Math.sin(v * 9), y + lean[1] * v, wide * Math.sin(a) + lean[2] * v * v - s * 0.6 + w * Math.cos(v * 7.5)];
     },
     out: (u) => [Math.cos(u * TAU), 0.1, Math.sin(u * TAU)],
     tone: (u, v, level) => (level > 1 ? 0.94 + 0.17 * Math.cos(u * 9 * TAU) + 0.06 * Math.sin(v * 60 + u * 25) : 0.95),
@@ -81,7 +87,7 @@ function bole({ r, top, flare, ridge, lean = [0, 0, 0], roots = 5 }: Plan['trunk
 }
 
 /** Leaves over a bough, laid like shingles from the hem up, each a tongue of cloth folded along its middle. */
-function leaves(c: Cloth, form: Form, b: Bough, n: number, { leaf: { thick, long, wide } }: Plan, lush: number) {
+function leaves(c: Cloth, form: Form, b: Bough, n: number, { leaf: { thick, long, wide, sick = 0 } }: Plan, lush: number) {
   thick *= lush; long /= Math.sqrt(lush);
   const kind = b.kind ?? 'round', tall = kind === 'curtain' ? b.h + (b.hang ?? 0) : b.h, area = TAU * b.r * (kind === 'skirt' ? Math.hypot(b.r, b.h) * 0.5 : tall), rows = Math.max(3, Math.round(tall / (long * (kind === 'skirt' ? 0.75 : 0.62)))), all = (area / 100) * thick;
   for (let k = 0; k < rows; k++) {
@@ -92,7 +98,7 @@ function leaves(c: Cloth, form: Form, b: Bough, n: number, { leaf: { thick, long
       const l = long * (0.75 + 0.5 * chance(i + 50, k + n * 17)), w = l * wide, lift = l * (kind === 'skirt' ? 0.1 : 0.16);
       const back = add(add(at, down, -l * 0.35), face, 0.08 * l), tip = add(add(at, down, l * 0.72), face, lift + 0.12 * l), mids = add(add(at, down, l * 0.12), face, lift + 0.1 * l);
       const left = add(add(add(at, down, l * 0.08), across, -w), face, lift * 0.25), right = add(add(add(at, down, l * 0.08), across, w), face, lift * 0.25);
-      const tone = form.tone(u, v, 1) * (0.86 + 0.5 * chance(i, k + n * 13) ** 1.5);
+      const tone = form.tone(u, v, 1) * (0.86 + 0.5 * chance(i, k + n * 13) ** 1.5) * (chance(i + 90, k + n * 7) < sick ? 0.24 : 1);
       c.leaf(back, left, mids, out, tone * 0.88, at).leaf(left, tip, mids, out, tone * 0.88, at).leaf(back, mids, right, out, tone * 1.1, at).leaf(mids, tip, right, out, tone * 1.1, at);
       if (v < 0.2 || kind === 'skirt') { const below: V = [out[0], -0.4, out[2]]; c.leaf(left, right, tip, below, tone * 0.55, at); } // what hangs over the hem shows its back
     }
@@ -102,8 +108,12 @@ function leaves(c: Cloth, form: Form, b: Bough, n: number, { leaf: { thick, long
 function build(plan: Plan, level: Level, lush: number): Cloth {
   const c = new Cloth(level), { trunk, boughs, sides, fork = trunk.top * 0.45, limb: thick = trunk.r * 0.4 } = plan;
   const mass = boughs.reduce<V>((m, b) => add(m, [b.at[0], b.at[1] + b.h * 0.3, b.at[2]], 1 / boughs.length), [0, 0, 0]);
-  const stem = bole(trunk, 1), axis = (y: number): V => { const v = Math.min(1, Math.max(0, (y + 2) / (trunk.top + 2))); return mid(stem.at(0, v, 0), stem.at(0.5, v, 0), 0.5); };
-  if (trunk.r) c.lay(stem, 4, [0, 0.14, 1], { bark: true, fine: [2, 3] });
+  const stem = bole(trunk, 1, plan.twist), axis = (y: number): V => { const v = Math.min(1, Math.max(0, (y + 2) / (trunk.top + 2))); return mid(stem.at(0, v, 0), stem.at(0.5, v, 0), 0.5); };
+  if (trunk.r) c.lay(stem, 4, plan.twist ? [0, 0.14, 0.4, 0.7, 1] : [0, 0.14, 1], { bark: true, fine: [2, 3] });
+  for (let k = 0; k < (plan.sap ?? 0); k++) { // it runs down from a split like pus from a sore
+    const u0 = chance(k, 61), v0 = 0.2 + 0.5 * chance(k, 62), long = 0.1 + 0.12 * chance(k, 63), at = (u: number, v: number): V => add(stem.at(u0 + (u - 0.5) * 0.11 * (0.3 + 0.7 * Math.sin(Math.PI * (0.12 + 0.8 * v))), v0 - long * (1 - v), 1), stem.out(u0 + (u - 0.5) * 0.11, 0), 0.16 * trunk.r);
+    c.lay({ at, out: () => stem.out(u0, 0), tone: () => 1.15 }, 2, [0, 0.5, 1], { born: 1, home: stem.at(u0, v0, 0) });
+  }
   boughs.forEach((b, n) => {
     const form = drape(b, plan, n, mass), rows = b.kind === 'skirt' ? [0, 1] : b.kind === 'curtain' ? [0, 0.5, 1] : [0, 0.5, 1];
     c.lay(form, sides, rows, { fine: [2, 2] });
@@ -117,6 +127,10 @@ function build(plan: Plan, level: Level, lush: number): Cloth {
         const o = arm.line(0.45 + 0.1 * s), e: V = [b.at[0] + s * b.r * 0.5 * (b.at[2] / (reach || 1)), b.at[1] + b.h * 0.35, b.at[2] - s * b.r * 0.5 * (b.at[0] / (reach || 1))];
         c.lay(limb(o, e, thick * 0.5, 0.02, reach * 0.2, n + 20 * s + 40), 4, [0, 0.5, 1], { bark: true, born: 2, home: o });
       }
+    }
+    if (plan.claw) for (let k = 0; k < 4; k++) { // fingers that hook back at the tip
+      const a = Math.atan2(b.at[2], b.at[0]) + (k - 1.5) * 0.75, from: V = [b.at[0], b.at[1] + b.h * 0.3, b.at[2]], far = plan.claw * (0.7 + 0.5 * chance(k, n + 50));
+      c.lay(limb(from, add(from, unit([Math.cos(a), 0.75 - 0.6 * chance(k, n + 51), Math.sin(a)]), far), thick * 0.3, 0.03, -far * 1.1, n * 5 + k), 3, [0, 0.35, 0.7, 1], { bark: true, born: 1, home: from, fine: [1, 2] });
     }
     if (level === 2) leaves(c, form, b, n, plan, lush);
   });
@@ -195,10 +209,17 @@ const plans: Record<Species, Plan> = {
   },
   // Thorn and brush of the dry lands.
   scrub: { size: [26, 12], trunk: { r: 0, top: 1, flare: 0, ridge: 0 }, sides: 4, pleat: 0.3, leaf: { thick: 46, long: 2.9, wide: 0.11 }, boughs: [...ring(4, 7, -0.4, 4.2, 6.5, 0.84), middle(0.5, -0.4, 0, 5.2, 11, 1.1, { kind: 'skirt' })] },
-  // Bent, with few leaves, mottled as if sick (EotW 48). How it stands is a guess.
+  // Near the edge of the Blight leaves come in ever greater profusion, bloated as if they would burst, spotted yellow and black
+  // and streaked livid red (EotW 48). How the tree stands is a guess.
   blighted: {
-    size: [46, 70], trunk: { r: 1.9, top: 66, flare: 2.6, ridge: 0.22, lean: [7, 0, -4] }, sides: 4, pleat: 0.34, leaf: { thick: 6, long: 5.5, wide: 0.12 }, fork: 14, limb: 0.9,
-    boughs: [...ring(3, 14, 30, 6.5, 5, 0.72, 0, { kind: 'curtain', hang: 12 }), ...ring(3, 10, 46, 6.5, 5, 0.94, 0.3, { kind: 'curtain', hang: 9 }), middle(6, 60, -4, 7.5, 8, 1.18, { kind: 'curtain', hang: 7 })],
+    size: [52, 62], trunk: { r: 1.9, top: 52, flare: 2.6, ridge: 0.2, lean: [5, 0, -3] }, sides: 4, pleat: 0.3, leaf: { thick: 7, long: 5.2, wide: 0.5, sick: 0.22 }, fork: 12, limb: 0.9, twist: 0.5,
+    boughs: [...ring(4, 15, 20, 9.5, 9, 0.74, 0, { hang: 7 }), ...ring(3, 10, 35, 9.5, 9, 0.98, 0.3, { hang: 5 }), middle(5, 47, -3, 9, 12, 1.2, { hang: 3 })],
+  },
+  // Towards the mountains they are crippled, their twisted branches clawing at the sky, and ooze runs from split bark (EotW 49),
+  // as red as blood in places (AMoL 35). What leaves are left fall wetly apart.
+  clawing: {
+    size: [56, 58], trunk: { r: 2.3, top: 44, flare: 4.2, ridge: 0.24, lean: [-6, 0, 4], roots: 6 }, sides: 4, pleat: 0.4, leaf: { thick: 5, long: 4.6, wide: 0.3, sick: 0.3 }, fork: 11, limb: 1.25, claw: 15, twist: 1.5, sap: 7,
+    boughs: [...ring(4, 17, 30, 3.6, 3, 0.7, 0, { kind: 'curtain', hang: 7 }), ...ring(3, 11, 42, 3.4, 3, 0.9, 0.4, { kind: 'curtain', hang: 5 }), middle(-6, 47, 4, 3.6, 3, 1.05, { kind: 'curtain', hang: 4 })],
   },
 };
 export const sizeOf = (s: Species) => plans[s].size;

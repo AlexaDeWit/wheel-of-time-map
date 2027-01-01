@@ -35,7 +35,7 @@
     "mire": { "trees": { "cypress": 1, "willow": 2, "sourgum": 1 }, "basis": "guess", "why": "Bog south of the Waterwood.", "src": [] },
     "spine-of-the-world": { "trees": { "pine": 2, "leatherleaf": 1, "scrub": 2, "fir": 1.5 }, "basis": "inferred", "why": "Trees come back on the western slopes, many stunted and bent.", "src": [{ "book": "TFoH", "ch": 23 }] },
     "aiel-waste": { "trees": { "scrub": 1 }, "basis": "book", "why": "Thorny scrub, and few stunted trees.", "src": [{ "book": "TSR", "ch": 23 }] },
-    "great-blight": { "trees": { "blighted": 1 }, "basis": "book", "why": "Leaves mottled a sickly yellow and flecked with black.", "src": [{ "book": "EotW", "ch": 48 }] },
+    "great-blight": { "trees": { "blighted": 1, "clawing": 1 }, "basis": "book", "why": "Near the edge bloated leaves, mottled a sickly yellow and flecked with black. Towards the mountains twisted, clawing trees that ooze from split bark. Where one gives way to the other is ours.", "src": [{ "book": "EotW", "ch": 48 }, { "book": "EotW", "ch": 49 }, { "book": "AMoL", "ch": 35 }] },
     "lesser-blight": { "trees": { "blighted": 1 }, "basis": "guess", "why": "As in the Great Blight.", "src": [] },
     "seanchan-north": { "trees": { "pine": 3, "fir": 3, "ash": 1.5, "paperbark": 1, "oak": 1 }, "basis": "guess", "why": "From its climate.", "src": [] },
     "seanchan-south": { "trees": { "pine": 1.5, "ash": 2, "oak": 1.5, "sourgum": 1.5, "fir": 0.5 }, "basis": "guess", "why": "From its climate.", "src": [] },

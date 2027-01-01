@@ -6,6 +6,7 @@
   { "id": "country", "at": "emonds-field", "off": [-6, -6], "up": 0.8, "heading": 45, "pitch": -12, "seconds": 4, "keys": ["ArrowUp"] },
   { "id": "woods", "at": "emonds-field", "off": [-10.4, -2.1], "up": 0.03, "heading": 300, "pitch": -8, "seconds": 4, "keys": ["ArrowUp"] },
   { "id": "village", "at": "emonds-field", "off": [-0.2, -0.13], "up": 0.012, "heading": 60, "pitch": -6, "seconds": 3, "keys": ["ArrowUp"] },
+  { "id": "blight", "at": "seven-towers", "off": [3, -6], "up": 0.03, "heading": 20, "pitch": -8, "seconds": 4, "keys": ["ArrowUp"] },
   { "id": "mountains", "at": "dragonmount", "off": [18, -16], "up": 1.2, "heading": 330, "pitch": -5, "seconds": 4, "keys": ["ArrowUp"] },
   { "id": "high", "at": "tar-valon", "off": [0, -60], "up": 60, "heading": 0, "pitch": -40, "seconds": 2.5, "keys": ["ArrowUp", "KeyF"] }
 ]
