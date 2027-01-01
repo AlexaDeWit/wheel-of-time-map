@@ -92,6 +92,8 @@ Steep roofs need care of their own. Above a pitch of 1.2 the roof is most of wha
 
 For tile, slate or shingle, don't model a roof by hand. `pitched(cover, [bay, height, depth])` in `roofs.ts` gives a bay and its end, and `hipped(cover, [w, rise, deep])` half a hip roof, both with a plain form that fits. Model one at the middle of the sizes you need: it stretches by about half as much again each way. The larger the part, the larger its tiles, because a part may have only so many triangles. So give a great roof a part of its own.
 
+**Wooden houses on a stone hill** (`amadician/shell.ts`). `foundation()` makes the base, with the ramp and the parapet put on its front, and `timber()` raises storeys with a balcony round each. Carving in the wall's own wood vanishes unless it is brighter than the wall: pass the trim a shade of `CARVED`.
+
 **Corners that turn up**, as in Tear, are detail laid over the town's own hip: `corners()` in `tear/build.ts` puts two sweeps and a horn on each corner. One piece fits a roof of any shape, because each is stretched by the two slopes it joins. So the far house still fits, and nothing of the plain roof has to change.
 
 `quarter` says where a house is found: `village`, `outer` (the outer town round a city), `city` or `inner` (its finest part). Each quarter gets a lane in the gallery and is counted by itself for the limit on kinds.

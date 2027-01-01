@@ -3,12 +3,12 @@
 import type { Form, Forms } from '../format';
 import type { Model } from '../model';
 
-type P = [number, number];
-type Piece = [tone: number, points: P[], out?: number];
-const disc = (x: number, y: number, r: number, n = 8, squash = 1): P[] => Array.from({ length: n }, (_, i) => [x + r * Math.cos((i / n) * 2 * Math.PI), y + r * squash * Math.sin((i / n) * 2 * Math.PI)]);
+export type P = [number, number];
+export type Piece = [tone: number, points: P[], out?: number];
+export const disc = (x: number, y: number, r: number, n = 8, squash = 1): P[] => Array.from({ length: n }, (_, i) => [x + r * Math.cos((i / n) * 2 * Math.PI), y + r * squash * Math.sin((i / n) * 2 * Math.PI)]);
 /** A stroke from a to b. */
-const bar = ([ax, ay]: P, [bx, by]: P, w: number, e = w): P[] => { const n = Math.hypot(bx - ax, by - ay), u = -(by - ay) / n / 2, v = (bx - ax) / n / 2; return [[ax - u * w, ay - v * w], [bx - u * e, by - v * e], [bx + u * e, by + v * e], [ax + u * w, ay + v * w]]; };
-const cut = (...pieces: Piece[]): Form => ({
+export const bar = ([ax, ay]: P, [bx, by]: P, w: number, e = w): P[] => { const n = Math.hypot(bx - ax, by - ay), u = -(by - ay) / n / 2, v = (bx - ax) / n / 2; return [[ax - u * w, ay - v * w], [bx - u * e, by - v * e], [bx + u * e, by + v * e], [ax + u * w, ay + v * w]]; };
+export const cut = (...pieces: Piece[]): Form => ({
   size: [2.6, 2.2, 0.2], stretch: 1.2,
   fine: (m: Model) => { for (const [tone, points, out = 0.1] of pieces) m.at(tone).plate(points, 0, out); },
   plain: (m: Model) => { for (const [tone, points, out = 0.1] of pieces) { m.at(tone); for (let i = 1; i < points.length - 1; i++) m.tri([...points[0], out], [...points[i], out], [...points[i + 1], out]); } },
