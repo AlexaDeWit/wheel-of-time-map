@@ -5,7 +5,8 @@
 // ground added, so two tiles always agree about a point they share.
 import type { Space, WorldMeta, XY } from '../../contracts';
 import { parseTileKey, tileKey, tileSize, type TileId } from '../../core/tiles';
-import { NEIGHBOURS, type Grown, type Prepared } from './prepare';
+import type { Kept, KeptTile } from './keep';
+import { NEIGHBOURS } from './prepare';
 
 export type State = 'empty' | 'fetching' | 'fetched' | 'preparing' | 'prepared' | 'ready' | 'failed';
 export interface Node {
@@ -15,9 +16,9 @@ export interface Node {
   baked: boolean;
   open: number;
   state: State;
-  png: Uint8Array | null; prepared: Prepared | null;
+  png: Uint8Array | null; prepared: KeptTile | null;
   /** Set while ready. */
-  data: Grown | null; layer: number; readyAt: number;
+  data: Kept | null; layer: number; readyAt: number;
   range: Float32Array; baseFt: number; land: number;
   /** Frame it was last needed for the picture, and last wanted at all. */
   used: number; wanted: number;

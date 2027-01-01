@@ -1,9 +1,8 @@
-// Runs prepare() off the page's thread, or on it if the browser refuses a worker.
-import type { Job, Prepared } from './prepare';
-import { prepare } from './prepare';
+// Runs work() off the page's thread, or on it if the browser refuses a worker.
+import { work, type KeptJob, type KeptTile } from './keep';
 import TileWorker from './worker?worker&inline';
 
-interface Waiting { job: Job; yes(p: Prepared): void; no(e: Error): void }
+interface Waiting { job: KeptJob; yes(p: KeptTile): void; no(e: Error): void }
 
 export class Workshop {
   private readonly workers: { worker: Worker; busy: number }[] = [];
@@ -14,7 +13,7 @@ export class Workshop {
     try {
       for (let i = 0; i < size; i++) {
         const slot = { worker: new TileWorker(), busy: 0 };
-        slot.worker.onmessage = ({ data }: MessageEvent<{ n: number; done?: Prepared; error?: string }>) => {
+        slot.worker.onmessage = ({ data }: MessageEvent<{ n: number; done?: KeptTile; error?: string }>) => {
           const w = this.waiting.get(data.n);
           slot.busy--;
           if (!w) return;
@@ -29,7 +28,7 @@ export class Workshop {
 
   get load() { return this.waiting.size; }
 
-  run(job: Job): Promise<Prepared> {
+  run(job: KeptJob): Promise<KeptTile> {
     return new Promise((yes, no) => {
       const n = this.count++, w = { job, yes, no };
       this.waiting.set(n, w);
@@ -43,7 +42,7 @@ export class Workshop {
   private onPage(n: number, { job, yes, no }: Waiting) {
     setTimeout(() => {
       if (!this.waiting.delete(n)) return;
-      try { yes(prepare(job)); } catch (e) { no(e as Error); }
+      try { yes(work(job)); } catch (e) { no(e as Error); }
     });
   }
 
