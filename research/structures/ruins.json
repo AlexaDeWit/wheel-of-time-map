@@ -1,0 +1,1110 @@
+{
+ "title": "Ruins and strange survivals",
+ "structures": [
+  {
+   "id": "shadar-logoth-palace",
+   "name": "A palace in Shadar Logoth",
+   "kind": "palace",
+   "place": "shadar-logoth",
+   "people": "westlands",
+   "where": "Anywhere among the palaces of the city.",
+   "looks": [
+    {
+     "about": "as told",
+     "what": "Pale marble palaces under huge domes. Every building seems to have at least one, and some have four or five, each of another shape.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "EotW",
+       "ch": 19
+      }
+     ]
+    },
+    {
+     "about": "as told",
+     "what": "For every dome that still stands whole, ten are broken eggshells, with the top hacked off or one side gone.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "ACoS",
+       "ch": 41
+      }
+     ]
+    },
+    {
+     "about": "as told",
+     "what": "Some of the white domes are shaped like onions, big enough to shelter a village.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "WH",
+       "ch": 35
+      }
+     ]
+    },
+    {
+     "about": "as told",
+     "what": "Towers as tall as any that Cairhien dreamed of, and others that end in jagged stone.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "LoC",
+       "ch": 21
+      }
+     ]
+    },
+    {
+     "about": "as told",
+     "what": "Fallen walls lie in fans of brick and stone across the broken paving.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "EotW",
+       "ch": 19
+      },
+      {
+       "book": "LoC",
+       "ch": 21
+      }
+     ]
+    },
+    {
+     "about": "as told",
+     "what": "The windows are empty, like the sockets of eyes.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "EotW",
+       "ch": 20
+      },
+      {
+       "book": "LoC",
+       "ch": 21
+      }
+     ]
+    },
+    {
+     "about": "as told",
+     "what": "Old, dead weeds stand in the cracks of walls and paving. Nothing else lives here, not a bird and not a rat.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "EotW",
+       "ch": 19
+      },
+      {
+       "book": "LoC",
+       "ch": 21
+      }
+     ]
+    },
+    {
+     "about": "as told",
+     "what": "Trollocs camped in this city once, and nothing of their army was found but words smeared on walls in blood.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "LoC",
+       "ch": 21
+      }
+     ]
+    },
+    {
+     "about": "as told",
+     "what": "All of it is gone later. When the taint was cleansed, a round hole about three miles across was left in place of the city.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "WH",
+       "ch": 35
+      },
+      {
+       "book": "CoT",
+       "ch": 19
+      }
+     ]
+    },
+    {
+     "about": "made up by us",
+     "what": "The plan, the arches and mouldings, and which walls still stand.",
+     "basis": "guess",
+     "src": [],
+     "why": "The books give domes, columns, towers and materials, and no plan of any one building."
+    }
+   ],
+   "make": {
+    "how": "one-off",
+    "unique": [
+     "broken domes",
+     "towers that end in jagged stone",
+     "fans of rubble"
+    ]
+   },
+   "worth": 5,
+   "changes": [
+    {
+     "what": "Nothing is left. Where the city stood there is a round hole about three miles across, with water and ice in the bottom.",
+     "src": [
+      {
+       "book": "WH",
+       "ch": 35
+      },
+      {
+       "book": "CoT",
+       "ch": 19
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "aridhol-palace",
+   "name": "A palace of Aridhol, before the fall",
+   "kind": "palace",
+   "place": "shadar-logoth",
+   "people": "westlands",
+   "where": "The same palace two thousand years before.",
+   "looks": [
+    {
+     "about": "as told",
+     "what": "Long walks lined with columns run to towers that seem to reach the sky.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "EotW",
+       "ch": 19
+      }
+     ]
+    },
+    {
+     "about": "as told",
+     "what": "Aridhol was one of the Ten Nations and its capital, an ally of Manetheren.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "EotW",
+       "ch": 19
+      },
+      {
+       "book": "LoC",
+       "ch": 21
+      }
+     ]
+    },
+    {
+     "about": "our reading",
+     "what": "This is the ruined palace in this gallery, put back together: walls, roofs, domes and towers.",
+     "basis": "inferred",
+     "src": [
+      {
+       "book": "EotW",
+       "ch": 19
+      }
+     ],
+     "why": "No scene shows the city alive. What stood is worked out from what lies there."
+    },
+    {
+     "about": "made up by us",
+     "what": "The garden, the pools and the gilded points on the domes.",
+     "basis": "guess",
+     "src": [],
+     "why": "Nothing is told of them."
+    },
+    {
+     "about": "made up by us",
+     "what": "The plan, the arches and mouldings, and which walls still stand.",
+     "basis": "guess",
+     "src": [],
+     "why": "The books give domes, columns, towers and materials, and no plan of any one building."
+    }
+   ],
+   "make": {
+    "how": "one-off",
+    "unique": [
+     "four shapes of dome",
+     "walk of columns to a tower"
+    ]
+   },
+   "worth": 3,
+   "changes": [
+    {
+     "what": "Nothing is left. Where the city stood there is a round hole about three miles across, with water and ice in the bottom.",
+     "src": [
+      {
+       "book": "WH",
+       "ch": 35
+      },
+      {
+       "book": "CoT",
+       "ch": 19
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "shadar-logoth-round-dome",
+   "name": "The round white dome",
+   "kind": "hall",
+   "place": "shadar-logoth",
+   "people": "westlands",
+   "where": "Seen on the boys’ walk through the city.",
+   "looks": [
+    {
+     "about": "as told",
+     "what": "One round, white dome as big as a hill outside, and one monstrous room inside. Nobody can say what it was for.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "EotW",
+       "ch": 19
+      }
+     ]
+    },
+    {
+     "about": "as told",
+     "what": "Rand thinks that everybody in the Two Rivers could stand under it.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "EotW",
+       "ch": 19
+      }
+     ]
+    },
+    {
+     "about": "our reading",
+     "what": "Three hundred feet across.",
+     "basis": "inferred",
+     "src": [
+      {
+       "book": "EotW",
+       "ch": 19
+      }
+     ],
+     "why": "That gives every one of some seven thousand people a good yard and a half of floor to stand on."
+    },
+    {
+     "about": "after real places",
+     "what": "The coffers inside and the open eye at the top.",
+     "basis": "history",
+     "src": [],
+     "why": "A dome this wide needs to be light, and a room this deep needs light."
+    },
+    {
+     "about": "made up by us",
+     "what": "Twelve doors under arches, and the low ring of columns round its foot.",
+     "basis": "guess",
+     "src": [],
+     "why": "How one got in is not told."
+    }
+   ],
+   "make": {
+    "how": "one-off",
+    "unique": [
+     "dome of one room, 300 feet across"
+    ]
+   },
+   "worth": 4,
+   "changes": [
+    {
+     "what": "Nothing is left. Where the city stood there is a round hole about three miles across, with water and ice in the bottom.",
+     "src": [
+      {
+       "book": "WH",
+       "ch": 35
+      },
+      {
+       "book": "CoT",
+       "ch": 19
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "shadar-logoth-half-dome",
+   "name": "The half dome",
+   "kind": "ruin",
+   "place": "shadar-logoth",
+   "people": "westlands",
+   "where": "On a street that is full of rubble.",
+   "looks": [
+    {
+     "about": "as told",
+     "what": "Half of a pale dome over a street full of rubble, its broken top two hundred feet or more above the ground.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "WH",
+       "ch": 35
+      }
+     ]
+    },
+    {
+     "about": "as told",
+     "what": "Above the broken rim the sky holds the light of morning. Below it the air is dark, as if night were falling.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "WH",
+       "ch": 35
+      }
+     ]
+    },
+    {
+     "about": "as told",
+     "what": "This is the street that Demandred steps into, and leaves at once, on the day that the taint is cleansed.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "WH",
+       "ch": 35
+      }
+     ]
+    },
+    {
+     "about": "made up by us",
+     "what": "The plan, the arches and mouldings, and which walls still stand.",
+     "basis": "guess",
+     "src": [],
+     "why": "The books give domes, columns, towers and materials, and no plan of any one building."
+    }
+   ],
+   "make": {
+    "how": "one-off",
+    "unique": [
+     "half of a great dome"
+    ]
+   },
+   "worth": 3,
+   "changes": [
+    {
+     "what": "Nothing is left. Where the city stood there is a round hole about three miles across, with water and ice in the bottom.",
+     "src": [
+      {
+       "book": "WH",
+       "ch": 35
+      },
+      {
+       "book": "CoT",
+       "ch": 19
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "shadar-logoth-shelter",
+   "name": "The white building where they slept",
+   "kind": "ruin",
+   "place": "shadar-logoth",
+   "people": "westlands",
+   "where": "On a street in the city, with an alley behind.",
+   "looks": [
+    {
+     "about": "as told",
+     "what": "A white stone building, once twice as big as the Stag and Lion in Baerlon. It may have been an inn.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "EotW",
+       "ch": 19
+      }
+     ]
+    },
+    {
+     "about": "as told",
+     "what": "Its upper floors are a hollow shell. The sky shows through empty window frames, but the ground floor is sound.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "EotW",
+       "ch": 19
+      }
+     ]
+    },
+    {
+     "about": "as told",
+     "what": "A doorway without a door, wide enough for two horses side by side, leads into one huge room with a dirty floor of tiles. Behind it is another as large, where the horses stood.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "EotW",
+       "ch": 19
+      }
+     ]
+    },
+    {
+     "about": "as told",
+     "what": "From the back room one way leads to an alley, and another into a dark place full of cobwebs.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "EotW",
+       "ch": 19
+      }
+     ]
+    },
+    {
+     "about": "our reading",
+     "what": "The broken dome at one end.",
+     "basis": "inferred",
+     "src": [
+      {
+       "book": "EotW",
+       "ch": 19
+      }
+     ],
+     "why": "Every building in the city seemed to have at least one dome."
+    },
+    {
+     "about": "made up by us",
+     "what": "The plan, the arches and mouldings, and which walls still stand.",
+     "basis": "guess",
+     "src": [],
+     "why": "The books give domes, columns, towers and materials, and no plan of any one building."
+    }
+   ],
+   "make": {
+    "how": "one-off",
+    "unique": [
+     "sound ground floor under a hollow shell"
+    ]
+   },
+   "worth": 5,
+   "changes": [
+    {
+     "what": "Nothing is left. Where the city stood there is a round hole about three miles across, with water and ice in the bottom.",
+     "src": [
+      {
+       "book": "WH",
+       "ch": 35
+      },
+      {
+       "book": "CoT",
+       "ch": 19
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "shadar-logoth-column-hall",
+   "name": "The hall where Mordeth waited",
+   "kind": "hall",
+   "place": "shadar-logoth",
+   "people": "westlands",
+   "where": "On a street, a run away from the white building.",
+   "looks": [
+    {
+     "about": "as told",
+     "what": "A tall building behind row on row of tall stone columns, with steps before it. Here Rand, Mat and Perrin sat down to rest at sunset.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "EotW",
+       "ch": 19
+      }
+     ]
+    },
+    {
+     "about": "as told",
+     "what": "Mordeth came out between the columns, a sleek, bald man who said he was a treasure hunter.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "EotW",
+       "ch": 19
+      }
+     ]
+    },
+    {
+     "about": "as told",
+     "what": "Just inside, narrow steps wind down to a passage with torches, and to a room with tiled walls. Gold and jewels lie there in heaps as high as a man’s waist.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "EotW",
+       "ch": 19
+      }
+     ]
+    },
+    {
+     "about": "made up by us",
+     "what": "The treasure room can be seen through a breach in the side of the base.",
+     "basis": "guess",
+     "src": [],
+     "why": "In the book nothing shows outside, and the stair goes deep. We opened it so that a visitor can find it."
+    },
+    {
+     "about": "made up by us",
+     "what": "The plan, the arches and mouldings, and which walls still stand.",
+     "basis": "guess",
+     "src": [],
+     "why": "The books give domes, columns, towers and materials, and no plan of any one building."
+    }
+   ],
+   "make": {
+    "how": "one-off",
+    "unique": [
+     "rows of columns on a flight of steps",
+     "treasure room with tiled walls"
+    ]
+   },
+   "worth": 5,
+   "changes": [
+    {
+     "what": "Nothing is left. Where the city stood there is a round hole about three miles across, with water and ice in the bottom.",
+     "src": [
+      {
+       "book": "WH",
+       "ch": 35
+      },
+      {
+       "book": "CoT",
+       "ch": 19
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "shadar-logoth-gate",
+   "name": "The gate of Shadar Logoth",
+   "kind": "gate",
+   "place": "shadar-logoth",
+   "people": "westlands",
+   "where": "In the city wall.",
+   "looks": [
+    {
+     "about": "as told",
+     "what": "An opening in a wall covered with vines, where a gate once was. Only its two towers are left, broken off on top.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "EotW",
+       "ch": 20
+      }
+     ]
+    },
+    {
+     "about": "as told",
+     "what": "Inside is an open square with a huge fountain: a big round basin with a cluster of broken statues in the middle.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "EotW",
+       "ch": 20
+      }
+     ]
+    },
+    {
+     "about": "as told",
+     "what": "To reach the gate across the square is nearly a hundred spans of open ground.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "EotW",
+       "ch": 20
+      }
+     ]
+    },
+    {
+     "about": "as told",
+     "what": "An army of Manetheren came here to avenge Prince Caar. It found the gates torn down and nothing alive inside the walls.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "EotW",
+       "ch": 19
+      },
+      {
+       "book": "Companion",
+       "ch": "Caar"
+      }
+     ]
+    },
+    {
+     "about": "as told",
+     "what": "Forest comes close to the wall outside.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "EotW",
+       "ch": 20
+      }
+     ]
+    },
+    {
+     "about": "made up by us",
+     "what": "The height of the wall and the stretches where it has come down.",
+     "basis": "guess",
+     "src": [],
+     "why": "No measure is given."
+    }
+   ],
+   "make": {
+    "how": "one-off",
+    "unique": [
+     "two towers with broken tops",
+     "fountain with a cluster of statues"
+    ]
+   },
+   "worth": 5,
+   "changes": [
+    {
+     "what": "Nothing is left. Where the city stood there is a round hole about three miles across, with water and ice in the bottom.",
+     "src": [
+      {
+       "book": "WH",
+       "ch": 35
+      },
+      {
+       "book": "CoT",
+       "ch": 19
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "shadar-logoth-benches",
+   "name": "The walled place with the benches",
+   "kind": "arena",
+   "place": "shadar-logoth",
+   "people": "westlands",
+   "where": "Seen on the boys’ walk through the city.",
+   "looks": [
+    {
+     "about": "as told",
+     "what": "A walled place, open to the sky, big enough to hold all of Emond’s Field. Row on row on row of stone benches go round it.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "EotW",
+       "ch": 19
+      }
+     ]
+    },
+    {
+     "about": "as told",
+     "what": "Rand can almost see the people in the shadows there, staring at three boys who disturb their rest.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "EotW",
+       "ch": 19
+      }
+     ]
+    },
+    {
+     "about": "as told",
+     "what": "Nobody in the story knows what it was for.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "EotW",
+       "ch": 19
+      }
+     ]
+    },
+    {
+     "about": "after real places",
+     "what": "A round floor of nearly four hundred feet, twenty rows, and a wall of arches outside.",
+     "basis": "history",
+     "src": [],
+     "why": "The measures fit a village green with houses round it. Real places of this kind carry their benches on arches, which let a crowd in and out."
+    },
+    {
+     "about": "made up by us",
+     "what": "The sand, the trees and the fallen stretch.",
+     "basis": "guess",
+     "src": [],
+     "why": "Nothing is told of what it looks like up close."
+    }
+   ],
+   "make": {
+    "how": "one-off",
+    "unique": [
+     "rings of stone benches"
+    ]
+   },
+   "worth": 3,
+   "changes": [
+    {
+     "what": "Nothing is left. Where the city stood there is a round hole about three miles across, with water and ice in the bottom.",
+     "src": [
+      {
+       "book": "WH",
+       "ch": 35
+      },
+      {
+       "book": "CoT",
+       "ch": 19
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "shadar-logoth-waygate",
+   "name": "The square of the Waygate",
+   "kind": "square",
+   "place": "shadar-logoth",
+   "people": "westlands",
+   "where": "In the city, at one of its great squares.",
+   "looks": [
+    {
+     "about": "as told",
+     "what": "One of the great squares of Aridhol, with palaces and what is left of palaces all round it. A weathered mound of rubble fills one end.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "LoC",
+       "ch": 21
+      },
+      {
+       "book": "ACoS",
+       "ch": 41
+      }
+     ]
+    },
+    {
+     "about": "as told",
+     "what": "In the middle, where a fountain might be, stands a Waygate: a tall slab carved with vines and leaves so fine that they seem about to stir.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "LoC",
+       "ch": 21
+      }
+     ]
+    },
+    {
+     "about": "as told",
+     "what": "Round it ran a filigree fence of bright metal, as high as an Ogier and without a spot of rust. It fell to pieces at Rand’s touch, and he wove it back together. Later its panels lie toppled in the night.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "LoC",
+       "ch": 21
+      },
+      {
+       "book": "ACoS",
+       "ch": 41
+      }
+     ]
+    },
+    {
+     "about": "as told",
+     "what": "An Ogier grove grew here. The people cut it down within thirty years of the Ogier’s leaving, to make room for the city.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "LoC",
+       "ch": 21
+      },
+      {
+       "book": "ACoS",
+       "ch": 41
+      }
+     ]
+    },
+    {
+     "about": "as told",
+     "what": "From a tower a little way off, whole and more than fifty paces high, with a winding stair, Rand watched this square at night for Sammael.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "ACoS",
+       "ch": 41
+      }
+     ]
+    },
+    {
+     "about": "as told",
+     "what": "A palace whose front leans towards the street, its columns broken.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "LoC",
+       "ch": 21
+      }
+     ]
+    },
+    {
+     "about": "made up by us",
+     "what": "The width of the square, which palaces stand round it, and how close the tower is.",
+     "basis": "guess",
+     "src": [],
+     "why": "It is called huge. Rand stops well short of it when he climbs the tower."
+    }
+   ],
+   "make": {
+    "how": "one-off",
+    "unique": [
+     "filigree fence that fell to pieces",
+     "Waygate",
+     "tower of more than fifty paces"
+    ]
+   },
+   "worth": 5,
+   "changes": [
+    {
+     "what": "Nothing is left. Where the city stood there is a round hole about three miles across, with water and ice in the bottom.",
+     "src": [
+      {
+       "book": "WH",
+       "ch": 35
+      },
+      {
+       "book": "CoT",
+       "ch": 19
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "shadar-logoth-street",
+   "name": "The street of the needle",
+   "kind": "street",
+   "place": "shadar-logoth",
+   "people": "westlands",
+   "where": "Between two crossings.",
+   "looks": [
+    {
+     "about": "as told",
+     "what": "At a crossing stands a thick needle of stone, covered with flowing script. By some miracle it is still straight.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "ACoS",
+       "ch": 41
+      }
+     ]
+    },
+    {
+     "about": "as told",
+     "what": "At every crossing there is a fountain of bronze, a spire or a statue on a pedestal. The fountains are dry, and most of the rest has fallen.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "EotW",
+       "ch": 19
+      },
+      {
+       "book": "ACoS",
+       "ch": 41
+      }
+     ]
+    },
+    {
+     "about": "as told",
+     "what": "Towards the middle of the road is the safest place to walk. Any wall may fall at any time.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "ACoS",
+       "ch": 41
+      }
+     ]
+    },
+    {
+     "about": "made up by us",
+     "what": "The plan, the arches and mouldings, and which walls still stand.",
+     "basis": "guess",
+     "src": [],
+     "why": "The books give domes, columns, towers and materials, and no plan of any one building."
+    }
+   ],
+   "make": {
+    "how": "one-off",
+    "unique": [
+     "needle covered with script",
+     "dry bronze fountain"
+    ]
+   },
+   "worth": 4,
+   "changes": [
+    {
+     "what": "Nothing is left. Where the city stood there is a round hole about three miles across, with water and ice in the bottom.",
+     "src": [
+      {
+       "book": "WH",
+       "ch": 35
+      },
+      {
+       "book": "CoT",
+       "ch": 19
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "shadar-logoth-mashadar",
+   "name": "The same street after sunset, with Mashadar",
+   "kind": "street",
+   "place": "shadar-logoth",
+   "people": "westlands",
+   "where": "The same street after sunset.",
+   "looks": [
+    {
+     "about": "as told",
+     "what": "After dark a silver-gray fog comes out of the ground and the windows, with a light of its own like a full moon. Its arms grow thick as horses, and feel the air for what they want.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "EotW",
+       "ch": 20
+      },
+      {
+       "book": "ACoS",
+       "ch": 41
+      }
+     ]
+    },
+    {
+     "about": "as told",
+     "what": "It is Mashadar, made from the hate and suspicion that killed the city. To touch it is death, for Trollocs and Halfmen too.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "EotW",
+       "ch": 19
+      },
+      {
+       "book": "EotW",
+       "ch": 20
+      }
+     ]
+    },
+    {
+     "about": "as told",
+     "what": "It doesn’t come out everywhere at once. Other streets stay clear.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "EotW",
+       "ch": 20
+      }
+     ]
+    },
+    {
+     "about": "made up by us",
+     "what": "The plan, the arches and mouldings, and which walls still stand.",
+     "basis": "guess",
+     "src": [],
+     "why": "The books give domes, columns, towers and materials, and no plan of any one building."
+    }
+   ],
+   "make": {
+    "how": "one-off",
+    "unique": [
+     "arms of fog with a light of their own"
+    ]
+   },
+   "worth": 5,
+   "changes": [
+    {
+     "what": "Nothing is left. Where the city stood there is a round hole about three miles across, with water and ice in the bottom.",
+     "src": [
+      {
+       "book": "WH",
+       "ch": 35
+      },
+      {
+       "book": "CoT",
+       "ch": 19
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "shadar-logoth-balconies",
+   "name": "The hall of balconies",
+   "kind": "hall",
+   "place": "shadar-logoth",
+   "people": "westlands",
+   "where": "Near the square of the Waygate.",
+   "looks": [
+    {
+     "about": "as told",
+     "what": "A vast stone floor strewn with blocks, some as big as a man, and with dark holes where it has given way. High walls stand all round.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "ACoS",
+       "ch": 41
+      }
+     ]
+    },
+    {
+     "about": "as told",
+     "what": "Tier upon tier of deep balconies run all the way round. Of a great roof only a piece at one corner is left.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "ACoS",
+       "ch": 41
+      }
+     ]
+    },
+    {
+     "about": "as told",
+     "what": "Rand falls through the floor here, and a man he doesn’t know pulls him out. Mashadar pours from a balcony, and their two streams of balefire meet.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "ACoS",
+       "ch": 41
+      }
+     ]
+    },
+    {
+     "about": "as told",
+     "what": "A row of open arches leads out on one side, to a broad room with trembling arches and an alley behind.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "ACoS",
+       "ch": 41
+      }
+     ]
+    },
+    {
+     "about": "made up by us",
+     "what": "Three tiers, and how large the hall is.",
+     "basis": "guess",
+     "src": [],
+     "why": "Neither is told."
+    }
+   ],
+   "make": {
+    "how": "one-off",
+    "unique": [
+     "three tiers of balconies round one floor"
+    ]
+   },
+   "worth": 4,
+   "changes": [
+    {
+     "what": "Nothing is left. Where the city stood there is a round hole about three miles across, with water and ice in the bottom.",
+     "src": [
+      {
+       "book": "WH",
+       "ch": 35
+      },
+      {
+       "book": "CoT",
+       "ch": 19
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
