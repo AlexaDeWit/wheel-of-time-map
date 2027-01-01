@@ -1,10 +1,11 @@
 // Fingers and mouse on the map itself. Events only record; frame() does the moving, once a frame.
 //   one finger or left button   hold the ground and drag it; from the sky, or while steering, look around
 //   two fingers                 pinch to zoom, twist to turn, slide up or down together to tilt
-//   double tap                  fly closer; keep the second tap down and slide to zoom with one hand
+//   double tap                  fly closer, and from low down land there; keep the second tap down and slide to zoom with one hand
 //   right button                swing round the middle of the screen
 //   wheel                       zoom at the pointer
-import type { Grip, Rig } from './rig';
+import { AFOOT, type Grip, type Rig } from './rig';
+import type { XY } from '../contracts';
 import { ease } from './view';
 
 interface Finger { x: number; y: number; x0: number; y0: number; t0: number; button: number; mouse: boolean }
@@ -26,7 +27,9 @@ export class Gestures {
   private wheel = { left: 0, x: 0, y: 0 };
   private on = true;
 
-  constructor(private readonly el: HTMLElement, private readonly rig: Rig, private readonly touched: () => void, signal: AbortSignal) {
+  constructor(private readonly el: HTMLElement, private readonly rig: Rig, private readonly touched: () => void,
+    /** Goes down to stand at a point. */
+    private readonly land: (p: XY) => void, signal: AbortSignal) {
     el.addEventListener('pointerdown', (e) => this.down(e), { signal });
     addEventListener('pointermove', (e) => {
       const f = this.fingers.get(e.pointerId);
@@ -95,13 +98,15 @@ export class Gestures {
     }
     const { parting } = this, moving = mode === 'grab' || mode === 'pinch' || mode === 'slide';
     if (this.fingers.size) this.parting = { t: moving && finished ? e.timeStamp : -1e9, x, y, zoom };
+    else if (finished && e.timeStamp - parting.t < 150) this.rig.release(parting.x, parting.y, parting.zoom);
     else if (finished && moving) this.rig.release(x, y, zoom);
-    else if (finished && !mode && e.timeStamp - parting.t < 150) this.rig.release(parting.x, parting.y, parting.zoom);
     this.restart();
   }
   private closer(sx: number, sy: number) {
-    const { rig } = this, g = rig.grip(sx, sy), ground = rig.y - rig.clear;
-    void rig.flyTo(g.p, { altitudeMiles: ground + rig.clear * 0.35, look: true });
+    const { rig } = this, g = rig.grip(sx, sy), { clear } = rig;
+    if (clear < AFOOT) void rig.stepTo(g.p);
+    else if (clear < 0.4) this.land(g.p);
+    else void rig.flyTo(g.p, { altitudeMiles: rig.y - clear + clear * 0.3, look: true });
   }
 
   /** `steering` is true while keys, sticks or buttons fly the camera. */
@@ -141,7 +146,7 @@ export class Gestures {
       if (Math.hypot(f.x - f.x0, f.y - f.y0) < (f.mouse ? 3 : 7)) return 0;
       try { this.el.setPointerCapture(id); } catch { /* the finger has just left */ }
       const p = this.at(f.x, f.y);
-      this.mode = this.second ? 'slide' : f.button === 2 ? 'orbit' : f.button !== 0 || steering || rig.isSky(...p) ? 'look' : 'grab';
+      this.mode = this.second ? 'slide' : f.button === 2 ? 'orbit' : f.button !== 0 || steering || rig.clear < AFOOT || rig.isSky(...p) ? 'look' : 'grab';
       if (this.mode === 'grab') this.grip = rig.grip(...p);
       last.x = f.x;
       last.y = f.y;

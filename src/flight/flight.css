@@ -21,7 +21,7 @@
 .flight-knob { width: 50px; height: 50px; border-radius: 50%; background: var(--ui-bg); border: 1px solid var(--ui-accent); box-sizing: border-box; }
 /* With a mouse and no touch screen the wheel and keys do this work, so only the compass stays. */
 @media not (any-pointer: coarse) {
-  .flight-stick, .flight-column button:not(.flight-compass) { display: none; }
+  .flight-stick, .flight-column button:not(.flight-compass, .flight-walk) { display: none; }
 }
 /* A phone on its side has little height, so the buttons sit beside the stick. */
 @media (max-height: 480px) {
