@@ -75,10 +75,16 @@ A house gets a `Plot` and must cover exactly the plain house that stands there f
 | `gable` | `body` | `b.roof()` and `b.gables()` |
 | `hip` | `body` | `b.hip()` with a part from `hipped()`. Its two halves together have the town's own outline. Only for houses that stand alone: the towns put a pitched roof on a row |
 | `cone` | `body` | One part of size `[w * EAVES, rise, deep]` at y = `h`. Its plain form must match the town's own `cone`. The town's shape itself will do for a start |
-| `flat` | `block`, which has a lid | None. A parapet, a stair or a roof garden is detail |
+| `flat` | `block`, which has a lid | None. What stands on it is detail. See below |
 | `stack` | `stack`, or one part with its outline | None |
 
-Only `gable` and `hip` have been built and looked at so far. Whoever makes the first of another shape checks it closely from near and far, and improves this page.
+`gable`, `hip` and `flat` have been built and looked at so far. Whoever makes the first of another shape checks it closely from near and far, and improves this page.
+
+**Flat roofs** (`altaran/houses.ts`). The `block` is the whole plain house. Lay the floor of the roof on its lid as one more part in the roof's material, and stand the parapet 1.1 in from the wall's face, both `seen: 0`. Give people a way up: a hatch, or a stair outside. From afar the towns draw the lid in the colour of the walls, so a roof of another colour comes in with the near house.
+
+**Domes and spires** (`altaran/grand.ts`). Turn them on a lathe. Coloured bands are a second part of the same size, put at the same place in another material: a part has one material. Give both the same `keep`, or one of them turns plain before the other and they cut through each other.
+
+**White on white.** A white part on a white wall disappears in the light of noon. Put something dark behind it: the shade under a balcony, the gaps of a shutter, the depth of an arch.
 
 For tile, slate or shingle, don't model a roof by hand. `pitched(cover, [bay, height, depth])` in `roofs.ts` gives a bay and its end, and `hipped(cover, [w, rise, deep])` half a hip roof, both with a plain form that fits. Model one at the middle of the sizes you need: it stretches by about half as much again each way. The larger the part, the larger its tiles, because a part may have only so many triangles. So give a great roof a part of its own.
 
@@ -103,7 +109,9 @@ In a row, leave out windows on the sides that touch a neighbour (`plot.place`). 
 
 ## Ruins
 
-`ruin(kit, parts, 'empty' | 'fallen' | 'buried')` works on any building. What rots goes, walls of the kit's `lasts` materials break, chimneys stand, and creepers, roots and trees come in. Masonry over 24 feet falls in long slopes and breaches, round towers lose their tops, and arches mostly stand. Nothing extra is needed in a recipe, but name things alike so that it knows them: `chimney`, `footing`, `steps`, `stone-wall`, `drum`, `archway`, `terrace`, and roofs in pairs (`x` and `x-end`).
+`ruin(kit, parts, 'empty' | 'fallen' | 'buried')` works on any building. What rots goes, walls of the kit's `lasts` materials break, chimneys stand, and creepers, roots and trees come in. Masonry over 24 feet falls in long slopes and breaches, round towers lose their tops, and arches mostly stand. Nothing extra is needed in a recipe, but name things alike so that it knows them: `chimney`, `footing`, `steps`, `stone-wall`, `drum`, `archway`, `terrace`, `flight`, `span`, `quay`, `pedestal`, `basin`, and roofs in pairs (`x` and `x-end`).
+
+Dressed stone and plaster leave pieces that people know. Give a kit a second form named `x-broken`, and a ruin puts it where `x` was, as long as `x` is of a material that lasts: a dome lies on the ground as a broken shell, a colonnade stands as stumps, and a window stays only where its wall still stands. Model it at the scale of the whole one.
 
 Vanished peoples, such as the Ten Nations, get kits of their own, which are then mostly seen in ruin.
 
@@ -114,7 +122,8 @@ Vanished peoples, such as the Ten Nations, get kits of their own, which are then
 | Triangles in a part: fine | 2,600 |
 | plain | 90, or an eighth of the fine form if that is more |
 | Parts in an ordinary house | 110 |
-| Parts in a named building | 600, and 160,000 triangles if all of it were drawn fine at once |
+| Parts in a named building | 600, or 160 for each acre of its ground if that is more |
+| Triangles in it, if all of it were drawn fine at once | 160,000, or 60,000 for each acre |
 | Kinds (a part in a material) that a street of ordinary houses needs | 32 |
 
 Each kind costs a draw call and a place in the pool, and two if it has a plain form. So prefer a dye to a new role: all dyed materials (`role|biome`) count as one.
