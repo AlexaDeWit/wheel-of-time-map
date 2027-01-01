@@ -101,6 +101,27 @@ def label(ring):
     return r1(at, 1), round(max(-60, min(60, ang)))
 
 
+def label_near(ring, capital, others):
+    """Where a nation's name goes: inside its borders, by its capital, yet clear of the capital's own name, which
+    stands above its dot. Distances are shares of the reach that src/layers/labels sizes the name by."""
+    a = np.asarray(ring, float)
+    lo, hi = a.min(0), a.max(0)
+    best, at = -math.inf, capital
+    for x in np.linspace(lo[0], hi[0], 60):
+        for y in np.linspace(lo[1], hi[1], 60):
+            if not inside((x, y), ring):
+                continue
+            reach = np.hypot(*(a - (x, y)).T).mean()
+            dx, dy = (x - capital[0]) / reach, (y - capital[1]) / reach
+            short = min(max(0, 0.13 + dy), max(0, 0.35 - dy), max(0, 0.75 - abs(dx)))  # south, north or beside: how far from clear
+            crowd = sum(max(0, 0.3 - math.hypot((x - q[0]) / reach / 2, (y - q[1]) / reach)) for q in others)
+            edge = min(0.3, to_path((x, y), ring, True) / reach)
+            score = edge - 4 * max(0, 0.12 - edge) - math.hypot(dx, dy) - 6 * short - 1.5 * max(0, 0.2 - abs(dy)) - crowd
+            if score > best:
+                best, at = score, (x, y)
+    return r1(at, 1)
+
+
 class Skeleton:
     def __init__(self, merged, solved, spread=None):
         self.kept = spread or {}
@@ -332,6 +353,13 @@ class Skeleton:
             self.rings[i] = rings
             self.regions.append({"id": i, "name": f["name"], "type": f["type"], "importance": f.get("importance", 4), "rings": rings, "labelAt": at, "labelAngleDeg": ang,
                                  "look": f.get("look") or f.get("terrain") or "", "confidence": self.confidence(i), "stated": bool(f["stated"]), "src": sources(f)})
+
+        # Nations last, clear of the other names.
+        near = [self.pos[j] for j, g in self.f.items() if j in self.pos and j not in {*D.CAPITAL.values(), *D.LEFT_OUT} and g.get("importance", 5) <= 2]
+        near += [r["labelAt"] for r in self.regions if r["id"] not in D.CAPITAL and r["importance"] <= 4]
+        for r in self.regions:
+            if r["id"] in D.CAPITAL:
+                r["labelAt"], r["labelAngleDeg"] = label_near(r["rings"][0], self.pos[D.CAPITAL[r["id"]]], near), 0  # level, like the city's own name
 
     def range_path(self, i):
         g = next((g for g in self.geometry if g["id"] == i and g["kind"] == "range"), None)

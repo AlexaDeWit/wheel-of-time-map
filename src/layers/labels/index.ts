@@ -140,9 +140,10 @@ function solve(altitude: number) {
     if (!project(it)) continue;
     if (it.x < 0 || it.x > width || it.y < 0 || it.y > height) continue;
     if (it.of.kind === 'region') {
-      // A region is named while it fills a fair part of the view: not when tiny, not from inside it.
+      // A region is named while it fills a fair part of the view: not when tiny, not from inside it. A nation's
+      // name stands by its capital, which is worth knowing from nearer.
       const px = (it.reach * focal) / it.miles, view = Math.min(width, height);
-      if (!mine && (px < 38 || px > view * 1.6 || it.miles > most)) continue;
+      if (!mine && (px < 38 || px > view * (it.of.data.type === 'nation' ? 4 : 1.6) || it.miles > most)) continue;
       it.scale = Math.min(1.7, Math.max(0.7, px / (view * 0.3)));
       rank = it.importance + 0.3 + Math.abs(Math.log2(px / (view * 0.35))) * 0.5;
     } else {

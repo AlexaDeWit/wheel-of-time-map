@@ -331,6 +331,11 @@ REGIONS = {
     "aryth-ocean": [[-1950, 300], [-1950, -300], [-2150, -600], [-1950, -1300], [-2000, -1900], [-2500, -4300], [-10500, -4300], [-11600, -2500], [-11700, 300], [-10500, 1300], [-4200, 1300], [-4200, 760]],
     "morenal-ocean": [[4400, 0], [4350, -2000], [4300, -3300], [3500, -4500], [4900, -5500], [4900, 0]],
 }
+CAPITAL = {  # a nation's name stands near the city it is ruled from, not in the middle of its claims
+    "altara": "ebou-dar", "amadicia": "amador", "andor": "caemlyn", "arad-doman": "bandar-eban", "arafel": "shol-arbela", "cairhien": "cairhien-city",
+    "ghealdan": "jehannah", "illian": "illian-city", "kandor": "chachin", "murandy": "lugard",
+    "saldaea": "maradon", "shienar": "fal-moran", "tarabon": "tanchico", "tear": "tear-city",
+}
 LABEL_ONLY = {"islands-of-the-dead": [-6000, -1500], "westlands": [-450, -400], "seanchan": [-13500, -3300], "sea-folk-islands": [-2300, -900]}
 # Not on the map: later than the start of the series, or a name nobody can place.
 LEFT_OUT = {

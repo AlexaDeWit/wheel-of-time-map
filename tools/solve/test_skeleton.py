@@ -1,4 +1,5 @@
 import json
+import math
 import pathlib
 import sys
 import unittest
@@ -21,6 +22,16 @@ class World(unittest.TestCase):
     def test_nothing_is_out_of_place(self):
         """Places on land, rivers reaching the sea or their parent, roads dry, areas in one piece."""
         self.assertEqual(self.s.check(), [])
+
+    def test_nations_are_named_by_their_capitals(self):
+        for r in self.s.regions:
+            if r["type"] == "nation":
+                self.assertIn(r["id"], D.CAPITAL)
+                self.assertTrue(inside(r["labelAt"], r["rings"][0]), r["id"])
+                self.assertLess(math.dist(r["labelAt"], self.s.pos[D.CAPITAL[r["id"]]]), 160, r["id"])
+        for r in self.s.regions:
+            if r["id"] == "altara":  # its queen is obeyed about 100 miles out
+                self.assertLess(math.dist(r["labelAt"], self.s.pos["ebou-dar"]), 135)
 
     def test_committed_files_are_current(self):
         for name, now in (("places.json", self.s.places), ("lines.json", self.s.lines), ("regions.json", self.s.regions)):
