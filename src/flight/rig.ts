@@ -4,8 +4,8 @@ import type { Arc, Dir, Globe } from '../core/globe';
 import { EXAGGERATION } from '../core/scale';
 import { clamp, comfortPitch, ease, RAD, ray, reach, smooth, zoomPath, type Lens } from './view';
 
-/** Closest approach to the ground in miles: 9 feet, the eye of someone on a horse. */
-export const MIN_CLEAR = 0.0015;
+/** Closest approach to the ground in miles: 5.5 feet, the eye of someone standing. */
+export const MIN_CLEAR = 5.5 / FEET_PER_MILE;
 /** Below this, about 35 feet, one walks: walls stop one and the camera stays with the ground. */
 export const AFOOT = 0.006;
 const CEILING = 12_500; // from there a phone held upright shows the whole globe
@@ -58,8 +58,10 @@ export class Rig {
   private free = false;
   /** Chosen with the wheel: free flight goes this many times as fast. */
   gear = 1;
-  /** In free flight, the height above ground one has come to by choice. Hills may take some of it away, not all. */
+  /** In free flight, the height above ground one has come to by choice. Hills may take some of it away, not all.
+   *  Like `hold` it ends when something else moves the camera, or flying on would pull it back there. */
   private keep: number | null = null;
+  private held = { ahead: 0, side: 0, climb: 0 }; // what keys or sticks asked for in the last frame
 
   constructor(private readonly meta: WorldMeta, private readonly globe: Globe, private readonly elevFt: (p: XY) => number,
     /** Is there a house or a wall here? Asked only on foot. */
@@ -136,7 +138,7 @@ export class Rig {
     this.heading = heading;
     this.pitch = clamp(pitch, PITCH_MIN, PITCH_MAX);
     this.roll = 0;
-    this.hold = null;
+    this.hold = this.keep = null;
   }
   isSky(sx: number, sy: number) { return ray(this.lens, this.heading, this.pitch, sx, sy).up > -0.02; }
 
@@ -155,7 +157,7 @@ export class Rig {
   /** Moves the camera sideways so that the held ground sits at a screen point. */
   put(g: Grip, sx: number, sy: number) {
     for (let i = 0; i < 3; i++) this.arrive(this.globe.carry(this.pos, this.meet(ray(this.lens, this.heading, this.pitch, sx, sy), g.elevFt), this.globe.at(g.p[0], g.p[1])));
-    this.hold = null;
+    this.hold = this.keep = null;
     this.stayAboveGround();
   }
   /** Can the ground at a screen point be held and dragged? Not in the sky, nor close to the horizon. */
@@ -173,14 +175,15 @@ export class Rig {
       const n = Math.min(8, Math.ceil(far / ARM)), k = Math.min(1 / n, ARM / far);
       for (let i = 0; i < n; i++) this.walk(dx * k, dy * k);
     } else this.go(dx, dy);
-    this.hold = null;
+    this.hold = this.keep = null;
     this.stayAboveGround();
   }
   /** Changes height by a factor of e^amount, seen from the held ground, and eases the tilt to suit. */
   zoom(amount: number, elevFt = this.groundFt(this.pos)) {
+    for (const k of ['ahead', 'side', 'climb'] as const) if (!this.held[k]) this.v[k] = 0; // what is left of a flight would pull against it
     const was = this.clear, from = Math.max(MIN_CLEAR, this.y - this.shown(elevFt));
     this.y = this.above(elevFt, Math.max(MIN_CLEAR, scaled(from, amount)));
-    this.hold = null;
+    this.hold = this.keep = null;
     this.stayAboveGround();
     this.lean(was, this.clear);
   }
@@ -278,7 +281,7 @@ export class Rig {
       trip.lift += (Math.max(0, ground + room - this.y) - trip.lift) * ease(dt, 0.15);
       this.y += trip.lift * smooth((1 - trip.t) * 4);
     }
-    this.hold = null;
+    this.hold = this.keep = null;
     this.stayAboveGround();
     this.look((end ? trip.aim : trip.heading0 + trip.swung + trip.turn * smooth(trip.t)) - this.heading, 0);
     this.pitch = trip.pitch0 + (trip.pitch1 - trip.pitch0) * smooth(trip.t);
@@ -378,6 +381,7 @@ export class Rig {
   step(dt: number, s: Steer) {
     const steering = Boolean(s.ahead || s.side || s.turn || s.climb || s.nod);
     if (steering && (this.trip || this.glide.x || this.glide.y || this.glide.zoom)) this.stop();
+    this.held = { ahead: s.ahead, side: s.side, climb: s.climb };
     const { v, glide } = this;
     const follow = (now: number, want: number) => {
       const next = now + (want - now) * ease(dt, want ? 0.28 : 0.4);
