@@ -231,7 +231,7 @@
        {"id": "three-plum-blossoms", "value": 10, "unique": 0},
        {"id": "almoth-plain-house", "value": 8, "unique": 0},
        {"id": "toman-head-empty-village-inn", "value": 6, "unique": 0}]},
-    {"people": "tar-valon", "value": 61,
+    {"people": "tar-valon", "value": 67,
      "new_parts": ["fountain", "bridge-railing"],
      "have": ["brick", "ashlar", "tiles", "slates", "thatch", "door", "window", "window-arched", "chimney", "steps", "arch", "cobbles", "stone-wall"],
      "buildings": [
@@ -240,6 +240,7 @@
        {"id": "dorlan-house", "value": 10, "unique": 0},
        {"id": "alindaer-house", "value": 8, "unique": 0},
        {"id": "darein-house", "value": 8, "unique": 0},
+       {"id": "harbor-granary", "value": 6, "unique": 0},
        {"id": "tremalking-splice", "value": 4, "unique": 0},
        {"id": "upriver-run", "value": 2, "unique": 0}]},
     {"people": "far-madding", "value": 94,
