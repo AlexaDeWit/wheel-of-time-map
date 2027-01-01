@@ -57,6 +57,10 @@ export function body(f: Flesh, q: Four): Flesh {
 export function limb(f: Flesh, pair: 'fore' | 'hind', side: 'L' | 'R', s: number, { x, at, girth: g, foot, toe, dark = 0.4, feather = 0, toes = 4 }: Leg) {
   const b = (n: string) => `${pair}-${n}${side}`, mix = (i: number, k: number): ZY => [at[i][0] + (at[i + 1][0] - at[i][0]) * k, at[i][1] + (at[i + 1][1] - at[i][1]) * k];
   const ring = (bone: string, [z, y]: ZY, [w, d]: readonly [number, number], t = 1, dx = 0): Row => [bone, s * (x + dx), y, z, w, d, t], [fz, fy] = at[3], low = g[7];
+  if (!f.rich) { // the joints, and the foot as the end of the shank
+    const d = foot === 'hoof' || foot === 'cloven' ? dark : 0.85;
+    f.loft([ring(b('up'), mix(0, 0.1), g[0], 1, -g[0][0] * 0.15), ring(b('mid'), at[1], g[2]), ring(b('low'), at[2], g[4], 0.94), ring(b('toe'), [fz + toe * 0.45, 0], [Math.max(g[6][0], low[0] * 0.85), Math.max(g[6][1], toe * 0.6)], d)], { few: 3 }); return;
+  }
   f.loft([
     ring(b('up'), mix(0, -0.15), [g[0][0] * 0.55, g[0][1] * 0.7], 1, -g[0][0] * 0.35), ring(b('up'), mix(0, 0.2), g[0], 1, -g[0][0] * 0.15), ring(b('up'), mix(0, 0.65), g[1]), ring(b('mid'), at[1], g[2]), ring(b('mid'), mix(1, 0.3), g[3], 0.98), ring(b('mid'), mix(1, 0.85), [g[4][0] * 0.95, g[4][1] * 0.95], 0.95),
     ring(b('low'), at[2], g[4], 0.94), ring(b('low'), mix(2, 0.3), g[5], 0.92), ring(b('low'), mix(2, 0.8), g[5], 0.9), ring(b('toe'), at[3], g[6], 0.88),
@@ -74,7 +78,7 @@ export function limb(f: Flesh, pair: 'fore' | 'hind', side: 'L' | 'R', s: number
 
 // ---------- How it moves ----------
 /** When each foot comes down, as shares of a round: left hind, left fore, right hind, right fore. */
-export interface Step { id: string; seconds: number; stride: number; falls: readonly [number, number, number, number]; /** Share of the round that a foot is down. */ down: number; /** How high a foot is lifted, and how far the back goes up and down. */ lift: number; bob: number; nod?: number; /** How much the back bends, in a leap. */ arch?: number; /** Turns of the neck, neck2, head, tail and tail2 all along. */ carry?: readonly number[]; /** How much lower it goes, as a cat does when it stalks. */ low?: number }
+export interface Step { id: string; seconds: number; stride: number; falls: readonly [number, number, number, number]; /** Share of the round that a foot is down. */ down: number; /** How high a foot is lifted, and how far the back goes up and down. */ lift: number; bob: number; nod?: number; /** How much the back bends, in a leap. */ arch?: number; /** Turns of the neck, neck2, head, tail and tail2 all along. */ carry?: readonly number[]; /** How much lower it goes, as a cat does when it stalks. */ low?: number; /** How much the toes point down as a foot comes up: 1 if not given. */ peel?: number }
 const WALK = [0, 0.25, 0.5, 0.75] as const, TROT = [0, 0.5, 0.5, 0] as const, GALLOP = [0, 0.42, 0.1, 0.54] as const, BOUND = [0, 0.48, 0.04, 0.52] as const;
 export const falls = { walk: WALK, trot: TROT, gallop: GALLOP, bound: BOUND };
 const LEGS = [['hind', 'L'], ['fore', 'L'], ['hind', 'R'], ['fore', 'R']] as const, turn = ([z, y]: ZY, a: number): ZY => [z * Math.cos(a) + y * Math.sin(a), y * Math.cos(a) - z * Math.sin(a)];
@@ -89,32 +93,54 @@ export function reach(turns: Record<string, V>, pair: 'fore' | 'hind', side: str
   const knee: ZY = [dir[0] * along + dir[1] * out * way, dir[1] * along - dir[0] * out * way], u = angle(thigh, knee), m = angle(calf, [dir[0] * d - knee[0], dir[1] * d - knee[1]]);
   turns[`${pair}-up${side}`] = [u - lean, 0, 0]; turns[`${pair}-mid${side}`] = [m - u, 0, 0]; turns[`${pair}-low${side}`] = [shank - m, 0, 0]; turns[`${pair}-toe${side}`] = [toe - shank, 0, 0];
 }
-/** All four feet on the ground where they rest, or where `feet` puts them, under a body that has moved. */
-function stand(q: Four, bones: readonly Bone[], turns: Record<string, V>, lift: V, feet: (i: number) => { z: number; y: number; shank: number; toe: number }): Pose {
-  const m = bend(bones.slice(0, 2), { turns, lift }), root = turns.root?.[0] ?? 0, chest = root + (turns.chest?.[0] ?? 0);
-  LEGS.forEach(([pair, side], i) => {
-    const leg = q[pair], hip = carried(m[pair === 'fore' ? 1 : 0], [0, leg.at[0][1], leg.at[0][0]]), { z, y, shank, toe } = feet(i);
-    reach(turns, pair, side, leg, [hip[2], hip[1]], pair === 'fore' ? chest : root, [leg.at[3][0] + z, leg.at[3][1] + y], shank, toe);
-  });
-  return { turns, lift };
+/** How far a body has to sink for a leg to reach the ground where it is to stand. */
+export function sunk(leg: Leg, hip: ZY, to: ZY, shank: number): number {
+  const [H, K, A, F] = leg.at, l = (Math.hypot(K[0] - H[0], K[1] - H[1]) + Math.hypot(A[0] - K[0], A[1] - K[1])) * 0.998, low = turn([F[0] - A[0], F[1] - A[1]], shank), x = to[0] - low[0] - hip[0], y = hip[1] - to[1] + low[1];
+  return Math.max(0, y - Math.sqrt(Math.max(0, l * l - x * x)));
 }
-export function stepping(q: Four, bones: readonly Bone[], { id, seconds, stride, falls: when, down, lift, bob, nod = 0.04, arch = 0, carry = [], low = 0 }: Step): Gait {
-  const order = [when[0], when[1], when[2], when[3]];
+/** All four feet on the ground where they rest, or where `feet` puts them, under a body that has moved. */
+function stand(q: Four, bones: readonly Bone[], turns: Record<string, V>, lift: V, feet: (i: number) => { z: number; y: number; shank: number; toe: number }, /** Feet to sink by. As far as the legs need if not given. */ down?: number): Pose {
+  const m = bend(bones.slice(0, 2), { turns, lift }), root = turns.root?.[0] ?? 0, chest = root + (turns.chest?.[0] ?? 0);
+  const legs = LEGS.map(([pair, side], i) => { const leg = q[pair], hip = carried(m[pair === 'fore' ? 1 : 0], [0, leg.at[0][1], leg.at[0][0]]), f = feet(i); return { pair, side, leg, hip, to: [leg.at[3][0] + f.z, leg.at[3][1] + f.y] as ZY, ...f }; });
+  const sink = down ?? Math.max(...legs.map((l) => (l.y ? 0 : sunk(l.leg, [l.hip[2], l.hip[1]], l.to, l.shank))));
+  for (const { pair, side, leg, hip, to, shank, toe } of legs) reach(turns, pair, side, leg, [hip[2], hip[1] - sink], pair === 'fore' ? chest : root, to, shank, toe);
+  return { turns, lift: [lift[0], lift[1] - sink, lift[2]] };
+}
+/** What the legs of a walk allow: how much of the stride that was asked for, how far the middle of each leg's step is shifted, and
+ *  how far the body sinks all along, which is never more than `most`. Found once, when first asked for. */
+export function fitted(most: number, steps: readonly number[], /** The sink that one leg needs over a whole round. */ need: (leg: number, k: number, shift: number) => number): () => { k: number; shifts: readonly number[]; sink: number } {
+  let found: { k: number; shifts: readonly number[]; sink: number } | undefined;
+  return () => {
+    if (found) return found;
+    const worst = (k: number, shifts: readonly number[]) => Math.max(...shifts.map((s, i) => need(i, k, s)));
+    const shifts = steps.map((step, i) => { let best = 0, least = need(i, 1, 0); for (let j = 1; j < 5; j++) for (const s of [j * step, -j * step]) { const n = need(i, 1, s); if (n < least - 1e-6) { least = n; best = s; } } return best; });
+    let k = 1; while (k > 0.5 && worst(k, shifts) > most) k -= 0.04;
+    return (found = { k, shifts, sink: worst(k, shifts) });
+  };
+}
+export function stepping(q: Four, bones: readonly Bone[], { id, seconds, stride: asked, falls: when, down, lift, bob, nod = 0.04, arch = 0, carry = [], low = 0, peel = 1 }: Step): Gait {
+  const TAU = Math.PI * 2, order = [when[0], when[1], when[2], when[3]], two = bones.slice(0, 2);
+  const held = (t: number): { turns: Record<string, V>; lift: V } => {
+    const twice = Math.sin(TAU * (arch ? t : 2 * t)), [n1 = 0, n2 = 0, h = 0, t1 = 0, t2 = 0] = carry, sway = Math.sin(TAU * t);
+    return { lift: [0, bob * twice - low, 0], turns: {
+      root: [arch * 0.5 * Math.sin(TAU * (t + 0.1)), 0, 0.02 * sway], chest: [-arch * Math.sin(TAU * (t + 0.18)), 0, -0.03 * sway],
+      neck: [n1 + nod * twice, 0, 0], neck2: [n2, 0, 0], head: [h - nod * twice, 0, 0], tail: [t1, 0.12 * sway, 0], tail2: [t2, 0.16 * Math.sin(TAU * (t - 0.15)), 0],
+    } };
+  };
+  const foot = (i: number, t: number, k: number, shift: number) => {
+    const u = (((t - order[i]) % 1) + 1) % 1, half = (asked * k * down) / 2, tall = q[LEGS[i][0]].at[2][1], lean = Math.min(0.75, half / (tall * 2.1));
+    if (u < down) { const v = u / down; return { z: shift + half * (1 - 2 * v), y: 0, shank: lean * (2 * v - 1), toe: v > 0.8 ? peel * 0.5 * ease((v - 0.8) / 0.2) : 0 }; }
+    const v = (u - down) / (1 - down), up = Math.sin(Math.PI * Math.min(1, v * 1.05)), fold = Math.sin(Math.PI * Math.min(1, v * 1.25)) ** 2;
+    return { z: shift + half * (2 * ease(v) - 1), y: lift * Math.max(0, up) + 1e-6, shank: lean * (1 - 2 * ease(v)) + fold * Math.min(1.5, lift * 1.1 / tall * 2), toe: peel * ((1 - v) * 0.5 + fold * Math.min(1.9, lift * 2.6 / tall)) };
+  };
+  const high = q.hind.at[0][1], fit = fitted(high * 0.045, [high * 0.05, high * 0.05], (pair, k, shift) => {
+    let worst = 0;
+    for (let j = 0; j < 20; j++) { const t = order[pair] + (j / 19) * down * 0.999, [name] = LEGS[pair], leg = q[name], hip = carried(bend(two, held(t))[pair], [0, leg.at[0][1], leg.at[0][0]]), f = foot(pair, t, k, shift); worst = Math.max(worst, sunk(leg, [hip[2], hip[1]], [leg.at[3][0] + f.z, leg.at[3][1]], f.shank)); }
+    return worst;
+  });
   return {
-    id, seconds, stride,
-    at(t) {
-      const TAU = Math.PI * 2, twice = Math.sin(TAU * (arch ? t : 2 * t)), [n1 = 0, n2 = 0, h = 0, t1 = 0, t2 = 0] = carry, sway = Math.sin(TAU * t);
-      const turns: Record<string, V> = {
-        root: [arch * 0.5 * Math.sin(TAU * (t + 0.1)), 0, 0.02 * sway], chest: [-arch * Math.sin(TAU * (t + 0.18)), 0, -0.03 * sway],
-        neck: [n1 + nod * twice, 0, 0], neck2: [n2, 0, 0], head: [h - nod * twice, 0, 0], tail: [t1, 0.12 * sway, 0], tail2: [t2, 0.16 * Math.sin(TAU * (t - 0.15)), 0],
-      };
-      return stand(q, bones, turns, [0, bob * twice - low, 0], (i) => {
-        const u = (((t - order[i]) % 1) + 1) % 1, half = (stride * down) / 2, tall = q[LEGS[i][0]].at[2][1], lean = Math.min(0.75, half / (tall * 2.1));
-        if (u < down) { const k = u / down; return { z: half * (1 - 2 * k), y: 0, shank: lean * (2 * k - 1), toe: k > 0.8 ? 0.5 * ease((k - 0.8) / 0.2) : 0 }; }
-        const k = (u - down) / (1 - down), up = Math.sin(Math.PI * Math.min(1, k * 1.05)), fold = Math.sin(Math.PI * Math.min(1, k * 1.25)) ** 2;
-        return { z: half * (2 * ease(k) - 1), y: lift * Math.max(0, up), shank: lean * (1 - 2 * ease(k)) + fold * Math.min(1.5, lift * 1.1 / tall * 2), toe: (1 - k) * 0.5 + fold * Math.min(1.9, lift * 2.6 / tall) };
-      });
-    },
+    id, seconds, get stride() { return asked * fit().k; },
+    at(t) { const { k, shifts, sink } = fit(), { turns, lift: up } = held(t); return stand(q, bones, turns, up, (i) => foot(i, t, k, shifts[i % 2]), sink); },
   };
 }
 /** Standing, with a breath and a switch of the tail. `down` turns neck, neck2 and head, as a grazing animal does. */
@@ -148,10 +174,10 @@ export function lying(q: Four, { id = 'lie', paws = false, neck = [0, 0, 0] as r
 export function rearing(q: Four, bones: readonly Bone[], { up = 1.05, neck = [0.5, 0.2, 0.3] as readonly number[], seconds = 2.4 } = {}): Gait {
   return { id: 'rear', seconds, stride: 0, at(t) {
     const a = Math.sin(Math.PI * 2 * t), turns: Record<string, V> = { root: [-up + 0.05 * a, 0, 0], chest: [-0.12, 0, 0], neck: [neck[0], 0.06 * a, 0], neck2: [neck[1], 0, 0], head: [neck[2], 0, 0], tail: [up * 0.7, 0, 0] }, lift: V = [0, q.hind.at[0][1] * -0.1, 0];
-    const out = stand(q, bones, turns, lift, () => ({ z: 0.25 * q.hind.at[0][1], y: 0, shank: 0, toe: 0 }));
+    const out = stand(q, bones, turns, lift, () => ({ z: 0.25 * q.hind.at[0][1], y: 0, shank: 0, toe: 0 }), 0);
     for (const [s, b] of [['L', a], ['R', -a]] as const) Object.assign(out.turns, { [`fore-up${s}`]: [-0.35 + 0.25 * b, 0, 0], [`fore-mid${s}`]: [-0.25 + 0.2 * b, 0, 0], [`fore-low${s}`]: [1.1 - 0.3 * b, 0, 0], [`fore-toe${s}`]: [0.5, 0, 0] });
     return out;
   } };
 }
 /** A gait with something added to it, such as the sway of a trunk. */
-export const joined = (g: Gait, more: (t: number) => Record<string, V>): Gait => ({ ...g, at(t) { const p = g.at(t); return { ...p, turns: { ...p.turns, ...more(t) } }; } });
+export const joined = (g: Gait, more: (t: number) => Record<string, V>): Gait => ({ id: g.id, seconds: g.seconds, get stride() { return g.stride; }, at(t) { const p = g.at(t); return { ...p, turns: { ...p.turns, ...more(t) } }; } });

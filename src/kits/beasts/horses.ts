@@ -1,7 +1,7 @@
 // Horses, from Bela to the great Dhurrans, with the mule, the donkey, and what they wear.
 import { Biome } from '../../contracts';
 import { chance } from '../model';
-import { ASH, BAY, BLACK, BROWN, DUN, GRAY, LEATHER, OAK, STRAW, TAN, WHITE, type Paint } from '../travelers/stuffs';
+import { BAY, BLACKS, BROWN, CREAM, DUN, GRAY, LEATHER_BROWN, type Paint } from './paints';
 import type { Beast } from './beast';
 import { body, bonesOf, bow, falls, lying, resting, stepping, type Four, type Ring } from './four';
 import type { Flesh, V } from './rig';
@@ -52,17 +52,17 @@ function dress(f: Flesh, q: Four, { high, mane = 1, ears = 1 }: Build, hair: num
   f.leaf([['head', -0.08 * k, py + 0.3 * k, pz - 0.02 * k], ['head', 0.08 * k, py + 0.3 * k, pz - 0.02 * k], ['head', 0.05 * k, ey + eh * 0.9, ez + 0.02 * k], ['head', -0.02 * k, ey + eh * 0.75, ez + 0.1 * k]], hair, false);
 }
 /** A saddle with its girth and stirrups, a blanket and a bridle. */
-function saddle(f: Flesh, q: Four, k: number) {
+export function saddle(f: Flesh, q: Pick<Four, 'trunk' | 'head'>, k: number, bridle = true) {
   const over = (z: number, out: number, n: number) => { const r = q.trunk, i = Math.max(1, r.findIndex((v) => v[0] >= z)), a = r[i - 1], b = r[i], u = (z - a[0]) / (b[0] - a[0]), m = [1, 2, 3].map((j) => (a[j] as number) + ((b[j] as number) - (a[j] as number)) * u); return Array.from({ length: n + 1 }, (_, j): V => { const t = -1.25 + (2.5 * j) / n; return [Math.sin(t) * (m[1] * (1 - 0.1 * Math.cos(t)) + out), m[0] + Math.cos(t) * (m[2] + out), z]; }); };
   const sheet = (z0: number, z1: number, out: number, tone: number, cut: number, steps = 2) => { const n = f.rich ? 8 : 4, rows = Array.from({ length: (f.rich ? steps : 1) + 1 }, (_, i) => over(z0 + ((z1 - z0) * i) / (f.rich ? steps : 1), out, n)); const on = [f.index('chest'), 0, 0] as [number, number, number]; for (let i = 1; i < rows.length; i++) for (let j = cut; j < n - cut; j++) { const [a, b, c, d] = [rows[i - 1][j], rows[i][j], rows[i][j + 1], rows[i - 1][j + 1]]; f.tri([a, b, c], [on, on, on], tone, false).tri([a, c, d], [on, on, on], tone, false); } };
   sheet(-0.95 * k, 0.95 * k, 0.05 * k, 1.35, 0, 3);
   const top = over(0, 0, 2)[1][1], s = (z: number, y: number, w: number, h: number, t = 1): [string, number, number, number, number, number, number] => ['chest', 0, top + y * k, z * k, w * k, h * k, t];
   f.loft([s(-0.78, 0.34, 0.34, 0.05), s(-0.62, 0.22, 0.44, 0.12), s(-0.2, 0.12, 0.34, 0.12), s(0.3, 0.16, 0.24, 0.12), s(0.56, 0.3, 0.16, 0.14), s(0.68, 0.46, 0.08, 0.08)], { sides: 8, few: 4 }, false);
-  f.both((v) => { f.loft([['chest', v * 0.5 * k, top - 0.05 * k, 0.05 * k, 0.36 * k, 0.05 * k, 0.85], ['chest', v * 0.95 * k, top - 0.8 * k, 0.12 * k, 0.36 * k, 0.035 * k, 0.85], ['chest', v * 1 * k, top - 1.3 * k, 0.16 * k, 0.2 * k, 0.03 * k, 0.85]], { sides: 6, few: 3 }, false); f.loft([['chest', v * 1.02 * k, top - 1.25 * k, 0.18 * k, 0.035 * k, 0.03 * k, 0.7], ['chest', v * 1.02 * k, top - 2.05 * k, 0.18 * k, 0.035 * k, 0.03 * k, 0.7]], { sides: 4, few: 0 }, false); f.loft([['chest', v * 1.02 * k, top - 2.1 * k, 0.02 * k, 0.14 * k, 0.03 * k, 1.8], ['chest', v * 1.02 * k, top - 2.1 * k, 0.36 * k, 0.14 * k, 0.03 * k, 1.8]], { sides: 4, few: 0 }, false); });
-  if (!f.rich) return;
-  const g = q.trunk.find((r) => r[0] >= 0.45 * k)!; // the girth, and the straps of the bridle
-  const hoop = (bone: string, [z, y, w, h]: Ring, lean: number, wide: number) => { const on = [f.index(bone), 0, 0] as [number, number, number], at = (j: number, e: number): V => { const a = (j / 12) * Math.PI * 2, c = Math.cos(a) * (w + 0.03 * k), u = Math.sin(a) * (h + 0.03 * k); return [c, y + u * Math.cos(lean) - e * Math.sin(lean), z + u * Math.sin(lean) + e * Math.cos(lean)]; }; for (let j = 0; j < 12; j++) { const [a, b, c, d] = [at(j, -wide), at(j + 1, -wide), at(j + 1, wide), at(j, wide)]; f.tri([a, b, c], [on, on, on], 0.7, false).tri([a, c, d], [on, on, on], 0.7, false); } };
-  hoop('chest', [g[0], g[1], g[2] * 1.02, g[3]], 0, 0.07 * k); hoop('head', q.head[4], 0.8, 0.035 * k); hoop('head', q.head[2], -0.35, 0.03 * k);
+  f.both((v) => { f.loft([['chest', v * 0.5 * k, top - 0.05 * k, 0.05 * k, 0.36 * k, 0.05 * k, 0.85], ['chest', v * 0.95 * k, top - 0.8 * k, 0.12 * k, 0.36 * k, 0.035 * k, 0.85], ['chest', v * 1 * k, top - 1.3 * k, 0.16 * k, 0.2 * k, 0.03 * k, 0.85]], { sides: 6, few: 3 }, false); f.loft([['chest', v * 1.02 * k, top - 1.25 * k, 0.18 * k, 0.035 * k, 0.03 * k, 0.7], ['chest', v * 1.02 * k, top - 2.05 * k, 0.18 * k, 0.035 * k, 0.03 * k, 0.7]], { sides: 4, few: 3 }, false); f.loft([['chest', v * 1.02 * k, top - 2.1 * k, 0.02 * k, 0.14 * k, 0.03 * k, 1.8], ['chest', v * 1.02 * k, top - 2.1 * k, 0.36 * k, 0.14 * k, 0.03 * k, 1.8]], { sides: 4, few: 0 }, false); });
+  // the girth, and the straps of the bridle
+  const g = q.trunk.find((r) => r[0] >= 0.45 * k)!;
+  const hoop = (bone: string, [z, y, w, h]: Ring, lean: number, wide: number, round = f.rich ? 12 : bone === 'head' ? 3 : 4) => { const on = [f.index(bone), 0, 0] as [number, number, number], at = (j: number, e: number): V => { const a = (j / round) * Math.PI * 2, c = Math.cos(a) * (w + 0.03 * k), u = Math.sin(a) * (h + 0.03 * k); return [c, y + u * Math.cos(lean) - e * Math.sin(lean), z + u * Math.sin(lean) + e * Math.cos(lean)]; }; for (let j = 0; j < round; j++) { const [a, b, c, d] = [at(j, -wide), at(j + 1, -wide), at(j + 1, wide), at(j, wide)]; f.tri([a, b, c], [on, on, on], 0.7, false).tri([a, c, d], [on, on, on], 0.7, false); } };
+  hoop('chest', [g[0], g[1], g[2] * 1.02, g[3]], 0, 0.07 * k); if (bridle) { hoop('head', q.head[4], 0.8, 0.035 * k); hoop('head', q.head[2], -0.35, 0.03 * k); }
 }
 /** A padded collar, for a horse that draws. */
 function collar(f: Flesh, q: Four, k: number) {
@@ -88,7 +88,6 @@ function horse(b: Kind): Beast {
     ],
   };
 }
-const LEATHER_BROWN: Paint = [`wood|${Biome.Blight}`, 0.75], CREAM: Paint = [`sail|${Biome.Snow}`, 0.92], BLACKS: Paint = [`metal|${Biome.BlastedLands}`, 0.75];
 const real = (what: string, why: string): Beast['says'][number] => ({ what, basis: 'guess', why });
 const NOISE = (p: V, s: number) => { const n = (x: number) => { const i = Math.floor(x), u = x - i, e = u * u * (3 - 2 * u); return [i, e] as const; }, [a, u] = n(p[0] * s + 9), [b, v] = n(p[1] * s + 5), [c, w] = n(p[2] * s + 31); let o = 0; for (const [i, x] of [[0, 1 - u], [1, u]]) for (const [j, y] of [[0, 1 - v], [1, v]]) for (const [l, z] of [[0, 1 - w], [1, w]]) o += x * y * z * chance((a + i) * 13 + (b + j) * 131, c + l); return o; };
 /** White with patches, over a dye that is pale by itself. Patches are `dark`. */
@@ -116,4 +115,4 @@ export const horses: Beast[] = [
   horse({ id: 'donkey', name: 'Donkey', high: 3.7, stout: 0.98, bone: 1.05, crest: 0.9, mane: 0.2, ears: 2.4, head: 1.2, brush: true, arch: -0.2, coats: [GRAY, [`wood|${Biome.BlastedLands}`, 1]], coat: ([x, y, z]) => (z > 3.05 || y < 2.1 && Math.abs(z) < 1.2 ? 1.45 : Math.abs(x) < 0.07 || (Math.abs(z - 0.95) < 0.11 && y > 2.6) ? 0.55 : 1), poses: STANCES, says: [
     { what: 'Donkeys draw small carts in Whitebridge and in Ebou Dar.', basis: 'book', src: [{ book: 'EotW', ch: 26 }, { book: 'ACoS', ch: 22 }] }, real('Gray, with a dark cross over the shoulders.', 'Most donkeys have it.')] }),
 ];
-export { BLACKS, CREAM, LEATHER_BROWN, NOISE, real, ASH, BLACK, LEATHER, OAK, STRAW, TAN, WHITE };
+export { NOISE, real };

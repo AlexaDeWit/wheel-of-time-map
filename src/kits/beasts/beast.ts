@@ -22,20 +22,28 @@ export interface Beast {
   seat?: { at: V; wide: number; foot: V; bone: string };
   /** Feet from the ground to the top of the shoulder, or of the whole animal if it has none. */
   high: number;
-  /** Feet by which the plain form may miss a ring. */
+  /** Feet by which the plain form may miss a ring, at the least. */
   slack?: number;
   says: readonly Say[];
 }
-/** Its skin for a shader, or for one of its poses. */
-export function flesh(beast: Beast, rich: boolean, piece = ''): Flesh {
-  const from = piece ? beast.also![piece] : beast, f = new Flesh(beast.bones, rich, piece ? from.coat : beast.coat, beast.slack ?? beast.high * 0.014);
-  from.skin(f);
+const fits = new WeakMap<object, Map<string, number>>();
+/** Its skin for a shader, or for one of its poses. The plain one is as true as fits into an eighth of the rich one's triangles. Without `gone` it has both
+ *  the open wings and the folded ones, for a shader to choose from. */
+export function flesh(beast: Beast, rich: boolean, piece = '', gone?: readonly string[]): Flesh {
+  const from = piece ? beast.also![piece] : beast, lay = (full: boolean, slack: number) => { const f = new Flesh(beast.bones, full, piece ? from.coat : beast.coat, slack, gone ?? []); from.skin(f); return f; };
+  if (rich) return lay(true, 0);
+  const key = [piece, ...(gone ?? ['all'])].join(), known = fits.get(beast) ?? new Map<string, number>(); fits.set(beast, known);
+  const before = known.get(key); if (before !== undefined) return lay(false, before);
+  const most = Math.max(gone ? 90 : 150, lay(true, 0).triangles / 8);
+  let slack = beast.slack ?? beast.high * 0.006, f = lay(false, slack);
+  for (let i = 0; i < 24 && f.triangles > most; i++) f = lay(false, (slack *= 1.2));
+  known.set(key, slack);
   return f;
 }
 export const gaitOf = (beast: Beast, id: string): Gait => { const g = beast.gaits.find((q) => q.id === id); if (!g) throw new Error(`${beast.id} can't ${id}`); return g; };
 /** One pose of one piece, as a part. Its plain form takes the same pose. */
 export function formOf(beast: Beast, gait: string, t: number, piece = ''): Form {
-  const m = bend(beast.bones, gaitOf(beast, gait).at(t)), shape = (rich: boolean) => { const f = flesh(beast, rich, piece); return { pos: posed(f, m), shade: f.shade }; };
+  const pose = gaitOf(beast, gait).at(t), m = bend(beast.bones, pose), shape = (rich: boolean) => { const f = flesh(beast, rich, piece, pose.gone ?? []); return { pos: posed(f, m), shade: f.shade }; };
   let size: Form['size'] | undefined;
   const lay = (rich: boolean) => (into: { pos: number[]; shade: number[] }) => { const { pos, shade } = shape(rich); for (const v of pos) into.pos.push(v); for (const v of shade) into.shade.push(v); };
   return {

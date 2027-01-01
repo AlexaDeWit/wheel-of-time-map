@@ -3,8 +3,8 @@ import { Biome } from '../../contracts';
 import { chance } from '../model';
 import type { Beast } from './beast';
 import { body, bonesOf, bow, falls, lying, resting, stepping, type Four, type Leg, type Ring } from './four';
-import { CREAM, BLACKS, NOISE, patched, real } from './horses';
-import { BAY, BRINDLE, BROWN, DUN, GRAY, TAN, type Paint } from '../travelers/stuffs';
+import { patched, real } from './horses';
+import { BAY, BLACKS, BRINDLE, BROWN, CREAM, DUN, GRAY, TAN, type Paint } from './paints';
 import type { Flesh, Row, V } from './rig';
 
 /** A whole animal made larger or smaller. */
@@ -56,7 +56,7 @@ const grow = (line: readonly V[], k: number): V[] => line.map(([x, y, z]) => [x 
 const SHORT: V[] = [[0.2, 4.62, 2.82], [0.45, 4.72, 2.85], [0.62, 4.84, 3], [0.64, 4.98, 3.14]], WIDE: V[] = [[0.2, 4.6, 2.82], [0.7, 4.62, 2.8], [1.25, 4.68, 2.95], [1.7, 4.95, 3.15], [1.86, 5.35, 3.25]], LONG: V[] = [[0.2, 4.6, 2.82], [0.8, 4.66, 2.78], [1.55, 4.85, 2.85], [2.2, 5.3, 3], [2.5, 5.95, 3.1]];
 /** A heavier neck and chest, for an ox or a bull. */
 const OX: Four = { ...COW, trunk: COW.trunk.map(([z, y, w, h]): Ring => [z, y + (z > 0.6 ? 0.1 : 0), w * (z > 0 ? 1.06 : 0.96), h * (z > 0.6 ? 1.12 : 1)]), neck: COW.neck.map(([z, y, w, h]): Ring => [z, y + 0.08, w * 1.2, h * 1.14]) };
-const yoke = (f: Flesh, k: number) => { f.loft([['chest', -1.05 * k, 4.72 * k, 1.75 * k, 0.11 * k, 0.11 * k], ['chest', -0.45 * k, 4.86 * k, 1.75 * k, 0.16 * k, 0.16 * k], ['chest', 0.45 * k, 4.86 * k, 1.75 * k, 0.16 * k, 0.16 * k], ['chest', 2.2 * k, 4.78 * k, 1.75 * k, 0.13 * k, 0.13 * k], ['chest', 2.7 * k, 4.78 * k, 1.75 * k, 0.11 * k, 0.11 * k]], { sides: 6, few: 4 }, false).both((s) => f.loft([['chest', s * 0.58 * k, 4.8 * k, 1.75 * k, 0.05 * k, 0.05 * k], ['chest', s * 0.6 * k, 3.6 * k, 1.78 * k, 0.05 * k, 0.05 * k], ['chest', s * 0.3 * k, 2.75 * k, 1.85 * k, 0.05 * k, 0.05 * k], ['chest', 0, 2.55 * k, 1.9 * k, 0.05 * k, 0.05 * k]], { sides: 4, few: 0 }, false)); };
+const yoke = (f: Flesh, k: number) => { f.loft([['chest', -1.05 * k, 4.72 * k, 1.75 * k, 0.11 * k, 0.11 * k], ['chest', -0.45 * k, 4.86 * k, 1.75 * k, 0.16 * k, 0.16 * k], ['chest', 0.45 * k, 4.86 * k, 1.75 * k, 0.16 * k, 0.16 * k], ['chest', 2.2 * k, 4.78 * k, 1.75 * k, 0.13 * k, 0.13 * k], ['chest', 2.7 * k, 4.78 * k, 1.75 * k, 0.11 * k, 0.11 * k]], { sides: 6, few: 4 }, false).both((s) => f.loft([['chest', s * 0.58 * k, 4.8 * k, 1.75 * k, 0.05 * k, 0.05 * k], ['chest', s * 0.6 * k, 3.6 * k, 1.78 * k, 0.05 * k, 0.05 * k], ['chest', s * 0.3 * k, 2.75 * k, 1.85 * k, 0.05 * k, 0.05 * k], ['chest', 0, 2.55 * k, 1.9 * k, 0.05 * k, 0.05 * k]], { sides: 4, few: 3 }, false)); };
 const cattle: Beast[] = [
   grazer({ id: 'cow', name: 'Milk cow', q: COW, high: 4.5, coats: [CREAM, TAN], coat: (p) => (p[2] > 3.95 ? 0.75 : p[2] > 2.9 && Math.abs(p[0]) > 0.12 ? 0.2 : patched(0.2, 0.52, 1.25)(p)), more: (f) => { cowHead(SHORT)(f); udder(f); }, says: [
     { what: 'Milk cows in the Two Rivers have white spots, and some are black and white.', basis: 'book', src: [{ book: 'TSR', ch: 32 }, { book: 'TSR', ch: 42 }] }, real('Short horns, and four and a half feet at the shoulder.', 'The size of an old farm breed.')] }),
@@ -132,13 +132,13 @@ export function hunter({ q, high, more, poses = [['', 'stand', 0.1], ['walk', 'w
   };
 }
 const yard: Beast[] = [
-  grazer({ id: 'pig', name: 'Black-spotted pig', q: PIG, high: 2.3, coats: [[`sail|${Biome.Rock}`, 1.25], [TAN[0], 1.15]], coat: patched(0.22, 0.34, 0.7, 2), more: (f) => { ears(f, [0.2, 2.02, 1.72], [0.16, 0.06, 0.34], 0.15, 0.85); eyes(f, [0.265, 1.84, 2.0], 0.03); }, down: 0.05, shares: [0.5, 0.3, 0.2], poses: [['', 'stand', 0.1], ['graze', 'graze', 0.2], ['lie', 'lie', 0.1]], says: [
+  grazer({ id: 'pig', name: 'Black-spotted pig', q: PIG, high: 2.3, coats: [[`sail|${Biome.City}`, 1.35], [TAN[0], 1.15]], coat: patched(0.22, 0.34, 0.7, 2), more: (f) => { ears(f, [0.2, 2.02, 1.72], [0.16, 0.06, 0.34], 0.15, 0.85); eyes(f, [0.265, 1.84, 2.0], 0.03); }, down: 0.05, shares: [0.5, 0.3, 0.2], poses: [['', 'stand', 0.1], ['graze', 'graze', 0.2], ['lie', 'lie', 0.1]], says: [
     { what: 'Shienar’s pigs are spotted with black.', basis: 'book', src: [{ book: 'EotW', ch: 46 }] }, real('Ears that fall over the eyes.', 'Common in old farm breeds.')] }),
   hunter({ id: 'mastiff', name: 'Tinkers’ mastiff', group: 'road', q: sized({ ...DOG, neck: DOG.neck.map(([z, y, w, h]): Ring => [z, y, w * 1.25, h * 1.2]), head: [[1.38, 2.84, 0.24, 0.22], [1.55, 2.86, 0.32, 0.3], [1.76, 2.78, 0.3, 0.3], [1.92, 2.7, 0.23, 0.24, 0.7], [2.08, 2.64, 0.21, 0.21, 0.5], [2.14, 2.62, 0.15, 0.15, 0.3]] }, 1.08, { stout: 1.25, legs: 1.3 }), high: 2.7, coats: [BRINDLE, DUN, [BROWN[0], 0.8]], more: (f) => { ears(f, [0.27, 3.2, 1.6], [0.14, -0.28, 0.1], 0.11, 0.6); eyes(f, [0.2, 3.14, 1.93], 0.035); }, carry: [0, 0, 0, 0.1], says: [
     { what: 'Mastiffs guard the Tuatha’an. They are as tall as wolves and heavier, with broad muzzles and broad heads, and they let children climb on them.', basis: 'book', src: [{ book: 'EotW', ch: 25 }] }, real('Folded ears and a dark face.', 'Mastiffs of today have them.')] }),
   hunter({ id: 'sheepdog', name: 'Sheepdog', group: 'farm', q: { ...sized(DOG, 0.76, { stout: 1.05 }), rough: 0.08, tail: [[-1.06, 1.6, 0.08, 0.08], [-1.35, 1.4, 0.13, 0.13], [-1.55, 1.1, 0.12, 0.12], [-1.68, 0.85, 0.05, 0.05, 2.4]] }, high: 1.9, coats: [[BLACKS[0], 0.75], BROWN], coat: ([x, y, z]) => (Math.abs(x) < 0.07 && z > 1.15 && y > 1.9 ? 3 : z > 0.7 && y < 1.75 && y > 1.1 && Math.abs(x) < 0.25 ? 3 : y < 0.35 ? 3 : 1), more: (f) => { ears(f, [0.12, 2.3, 1.1], [0.06, 0.2, 0.06], 0.065, 0.9); eyes(f, [0.12, 2.17, 1.34], 0.024, 0.3); }, poses: [['', 'stand', 0.1], ['run', 'gallop', 0.1], ['lie', 'lie', 0.1]], says: [
     { what: 'Farms and villages keep dogs.', basis: 'book', src: [{ book: 'EotW', ch: 2 }] }, real('Black and white, and quick.', 'A land of sheep needs such a dog.')] }),
-  hunter({ id: 'cat', name: 'Gray-striped cat', group: 'farm', q: cat(0.38), high: 0.85, coats: [[GRAY[0], 0.8], [`wood|${Biome.Desert}`, 0.9], [BLACKS[0], 0.6]], coat: ([, y, z]) => (Math.sin(z * 34 + y * 5) > 0.35 ? 0.62 : 1), more: (f) => catFace(f, 0.38), carry: [0, 0, 0, -0.9, -0.7], poses: [['', 'stand', 0.1], ['walk', 'walk', 0.1], ['lie', 'lie', 0.1]], says: [
+  hunter({ id: 'cat', name: 'Gray-striped cat', group: 'farm', q: cat(0.38), high: 0.85, coats: [[GRAY[0], 0.48], [`wood|${Biome.Desert}`, 0.9], [BLACKS[0], 0.6]], coat: ([, y, z]) => (Math.sin(z * 34 + y * 5) > 0.35 ? 0.62 : 1), more: (f) => catFace(f, 0.38), carry: [0, 0, 0, -0.9, -0.7], poses: [['', 'stand', 0.1], ['walk', 'walk', 0.1], ['lie', 'lie', 0.1]], says: [
     { what: 'Gray-striped cats live in Caemlyn’s palace and in its inns.', basis: 'book', src: [{ book: 'EotW', ch: 40 }, { book: 'LoC', ch: 10 }] }] }),
 ];
 /** A great cat of two and a half feet at the shoulder, or a small one. */
@@ -153,4 +153,3 @@ export function cat(k: number, { stout = 1, head = 1, tail = 1 } = {}): Four {
 }
 export const catFace = (f: Flesh, k: number, eye = 0.15) => { ears(f, [0.17 * k, 2.68 * k, 1.64 * k], [0.05 * k, 0.17 * k, 0.02 * k], 0.085 * k, 0.9, 0.35); eyes(f, [0.16 * k, 2.55 * k, 1.98 * k], 0.035 * k, eye); f.bead('head', [0, 2.42 * k, 2.16 * k], 0.045 * k, 0.3, 4); };
 export const farm: Beast[] = [...cattle, ...flock, ...yard];
-export { NOISE };

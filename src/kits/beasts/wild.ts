@@ -4,11 +4,11 @@ import { chance } from '../model';
 import type { Beast } from './beast';
 import { cat, catFace, DOG, ears, eyes, fringe, grazer, horns, hunter, sized } from './farm';
 import type { Four, Ring } from './four';
-import { BLACKS, CREAM, NOISE, real } from './horses';
-import { BRINDLE, BROWN, DUN, GRAY, LION, TAN, type Paint } from '../travelers/stuffs';
+import { NOISE, real } from './horses';
+import { BLACKS, BRINDLE, BROWN, DUN, GRAY, LION, TAN, type Paint } from './paints';
 import type { Flesh, V } from './rig';
 
-const RUST: Paint = [`wood|${Biome.Desert}`, 0.72], TAWNY: Paint = [`wood|${Biome.Steppe}`, 0.95], GRIZZLED: Paint = [`stone|${Biome.Ice}`, 0.42];
+const RUST: Paint = [`wood|${Biome.Desert}`, 0.72], TAWNY: Paint = [`wood|${Biome.Steppe}`, 0.95], GRIZZLED: Paint = ['sail', 0.5];
 
 // ---------- Deer ----------
 /** A red deer hind of three and a half feet. */
@@ -70,7 +70,7 @@ const BOAR: Four = {
   fore: { x: 0.27, at: [[1, 1.75], [0.78, 1.3], [0.86, 0.72], [0.85, 0.23]], girth: [[0.18, 0.4], [0.16, 0.26], [0.12, 0.17], [0.1, 0.12], [0.09, 0.095], [0.065, 0.07], [0.08, 0.085], [0.1, 0.12]], foot: 'cloven', toe: 0.1 }, hind: { x: 0.27, at: [[-1.05, 1.9], [-0.72, 1.35], [-1.2, 0.82], [-1.12, 0.23]], girth: [[0.22, 0.48], [0.2, 0.36], [0.14, 0.22], [0.1, 0.14], [0.09, 0.11], [0.065, 0.07], [0.08, 0.085], [0.1, 0.12]], foot: 'cloven', toe: 0.1 },
   tail: [[-1.56, 2.2, 0.04, 0.04], [-1.68, 1.95, 0.035, 0.035], [-1.72, 1.7, 0.03, 0.03], [-1.72, 1.45, 0.06, 0.06, 0.6]],
 };
-const crestOf = (q: Four, long: number, z0: number, z1: number) => (f: Flesh) => { const top = (z: number) => { const r = [...q.trunk, ...q.neck.slice(1)].sort((a, b) => a[0] - b[0]), i = Math.max(1, r.findIndex((v) => v[0] >= z)), a = r[i - 1], b = r[i] ?? a, u = b === a ? 0 : (z - a[0]) / (b[0] - a[0] || 1); return a[1] + a[3] + (b[1] + b[3] - a[1] - a[3]) * u; }, n = f.rich ? 12 : 3; for (let i = 0; i < n; i++) { const a = z0 + ((z1 - z0) * i) / n, b = z0 + ((z1 - z0) * (i + 1.2)) / n, bone = (z: number) => (z < q.waist ? 'root' : z < q.neck[0][0] + 0.15 ? 'chest' : 'neck'); f.leaf([[bone(a), 0, top(a) - 0.1, a], [bone(b), 0, top(b) - 0.1, b], [bone(a), 0, top((a + b) / 2) + long * (0.8 + 0.4 * chance(i, 4)), (a + b) / 2 - long * 0.5]], 0.6, false); } };
+const crestOf = (q: Four, long: number, z0: number, z1: number) => (f: Flesh) => { const top = (z: number) => { const r = [...q.trunk, ...q.neck.slice(1)].sort((a, b) => a[0] - b[0]), i = Math.max(1, r.findIndex((v) => v[0] >= z)), a = r[i - 1], b = r[i] ?? a, u = b === a ? 0 : (z - a[0]) / (b[0] - a[0] || 1); return a[1] + a[3] + (b[1] + b[3] - a[1] - a[3]) * u; }, n = f.rich ? 12 : 3; for (let i = 0; i < n; i++) { const a = z0 + ((z1 - z0) * i) / n, b = Math.min(z1, z0 + ((z1 - z0) * (i + 1.2)) / n), bone = (z: number) => (z < q.waist ? 'root' : z < q.neck[0][0] + 0.15 ? 'chest' : 'neck'); f.leaf([[bone(a), 0, top(a) - 0.1, a], [bone(b), 0, top(b) - 0.1, b], [bone(a), 0, top((a + b) / 2) + long * (0.8 + 0.4 * chance(i, 4)), (a + b) / 2 - long * 0.5]], 0.6, false); } };
 const tusks = (f: Flesh, p: V, long: number) => horns(f, [p, [p[0] + long * 0.45, p[1] + long * 0.25, p[2] + long * 0.2], [p[0] + long * 0.5, p[1] + long, p[2] + long * 0.05]], long * 0.14, 2.4, { sides: 4, tip: 0.2 });
 const heavy: Beast[] = [
   hunter({ id: 'bear', name: 'Bear', group: 'wild', q: BEAR, high: 3.5, coats: [[`wood|${Biome.BlastedLands}`, 0.6], [BROWN[0], 0.75]], more: bearFace, carry: [0.25, 0.1, -0.15], low: 0.08, poses: [['', 'stand', 0.1], ['walk', 'walk', 0.1]], says: [
@@ -103,4 +103,3 @@ const cats: Beast[] = [
     { what: 'Waddling, with brown fur, big eyes and round ears. It sits eating leaves from branches that it grips in its forepaws. Even Luca has no name for it.', basis: 'book', src: [{ book: 'TFoH', ch: 37 }] }, real('The size of a large dog.', 'It sits in a cage among the smaller animals.')] }),
 ];
 export const wild: Beast[] = [...deer, ...pack, ...heavy, ...cats];
-export { CREAM };

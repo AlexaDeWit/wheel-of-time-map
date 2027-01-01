@@ -29,10 +29,12 @@ export class Flesh {
   readonly pos: number[] = []; readonly shade: number[] = [];
   /** For each corner: its two bones, and the share of the second. */
   readonly a: number[] = []; readonly b: number[] = []; readonly mix: number[] = [];
-  constructor(readonly bones: readonly Bone[], readonly rich: boolean, /** Brightness by place on the body, on top of each part's own. */ private readonly coat: (p: V) => number = () => 1, /** In the plain form, feet by which a ring may be off before it is kept. */ private readonly slack = 0.06) {}
+  constructor(readonly bones: readonly Bone[], readonly rich: boolean, /** Brightness by place on the body, on top of each part's own. */ private readonly coat: (p: V) => number = () => 1, /** In the plain form, feet by which a ring may be off before it is kept. */ private readonly slack = 0.06, /** Bones left out, and all that hangs from them. */ gone: readonly string[] = []) { bones.forEach((b, i) => { if (gone.includes(b.name) || this.nil.has(b.parent)) this.nil.add(i); }); }
+  private readonly nil = new Set<number>();
   index(name: string): number { const i = this.bones.findIndex((b) => b.name === name); if (i < 0) throw new Error(`No bone ${name}`); return i; }
 
   tri(p: readonly [V, V, V], on: readonly [number, number, number][], tone: Tone = 1, dyed = true): this {
+    if (this.nil.size && on.every(([a]) => this.nil.has(a))) return this;
     const mid: V = [0, 1, 2].map((k) => (p[0][k] + p[1][k] + p[2][k]) / 3) as unknown as V, t = (typeof tone === 'number' ? tone : tone(mid)) * (dyed ? this.coat(mid) : 1);
     for (let i = 0; i < 3; i++) { this.pos.push(...p[i]); this.shade.push(t); this.a.push(on[i][0]); this.b.push(on[i][1]); this.mix.push(on[i][2]); }
     return this;
@@ -46,7 +48,7 @@ export class Flesh {
   /** A body, a neck or a leg: rings along a line. Both ends are closed. */
   loft(all: readonly Row[], { sides = 10, few = 4, tone = 1, sag = 0, rough = 0, ends = 0.25, square = 1 }: Loft = {}, dyed = true): this {
     const n = this.rich ? sides : few, rows = this.rich ? all : this.fewer(all);
-    if (!n) return this;
+    if (!n || (!this.rich && this.slight(all))) return this;
     const at = (i: number): V => [rows[i][1], rows[i][2], rows[i][3]], last = rows.length - 1, grow = this.rich ? 1 : 1 + 0.5 / n;
     let side: V = [1, 0, 0];
     const rings = rows.map((r, i) => {
@@ -67,18 +69,20 @@ export class Flesh {
       this.tri([q.p[j], q.p[k], r.p[k]], [q.on, q.on, r.on], shade, dyed).tri([q.p[j], r.p[k], r.p[j]], [q.on, r.on, r.on], shade, dyed);
     }
     for (const [r, way] of [[rings[0], -1], [rings[last], 1]] as const) {
+      if (!this.rich) { for (let j = 1; j < n - 1; j++) this.tri(way > 0 ? [r.p[0], r.p[j], r.p[j + 1]] : [r.p[0], r.p[j + 1], r.p[j]], [r.on, r.on, r.on], t(r.t), dyed); continue; }
       const tip = r.c.map((v, k) => v + r.d[k] * way * r.big * ends) as unknown as V;
       for (let j = 0; j < n; j++) { const k = (j + 1) % n; this.tri(way > 0 ? [r.p[j], r.p[k], tip] : [r.p[k], r.p[j], tip], [r.on, r.on, r.on], t(r.t), dyed); }
     }
     return this;
   }
-  /** The rings that matter for the outline, and those where a joint bends. */
+  /** Too small to miss at this slack. */
+  private slight(rows: readonly Row[]): boolean { const a = rows[0], b = rows[rows.length - 1]; return rows.every((r) => Math.max(r[4], r[5]) < this.slack * 0.7) && Math.hypot(b[1] - a[1], b[2] - a[2], b[3] - a[3]) < this.slack * 3; }
+  /** The rings that matter for the outline, above all those where a joint bends. */
   private fewer(rows: readonly Row[]): readonly Row[] {
-    const keep = new Set([0, rows.length - 1]);
-    rows.forEach((r, i) => { if (i && r[0] !== rows[i - 1][0]) keep.add(i); });
-    const off = (i: number, a: number, b: number) => { const long = (k: number) => Math.hypot(rows[k][1] - rows[a][1], rows[k][2] - rows[a][2], rows[k][3] - rows[a][3]), u = long(i) / (long(i) + Math.hypot(rows[b][1] - rows[i][1], rows[b][2] - rows[i][2], rows[b][3] - rows[i][3]) || 1); return Math.max(...[1, 2, 3, 4, 5].map((k) => Math.abs((rows[i][k] as number) - (rows[a][k] as number) * (1 - u) - (rows[b][k] as number) * u))); };
+    const keep = new Set([0, rows.length - 1]), bends = (i: number) => rows[i][0] !== rows[i - 1][0];
+    const off = (i: number, a: number, b: number) => { const long = (k: number) => Math.hypot(rows[k][1] - rows[a][1], rows[k][2] - rows[a][2], rows[k][3] - rows[a][3]), u = long(i) / (long(i) + Math.hypot(rows[b][1] - rows[i][1], rows[b][2] - rows[i][2], rows[b][3] - rows[i][3]) || 1); return (bends(i) ? 1.6 : 1) * Math.max(...[1, 2, 3, 4, 5].map((k) => Math.abs((rows[i][k] as number) - (rows[a][k] as number) * (1 - u) - (rows[b][k] as number) * u))); };
     const cut = (a: number, b: number) => { let worst = this.slack, at = -1; for (let i = a + 1; i < b; i++) { const o = off(i, a, b); if (o > worst) { worst = o; at = i; } } if (at > 0) { keep.add(at); cut(a, at); cut(at, b); } };
-    const fixed = [...keep].sort((a, b) => a - b); for (let i = 1; i < fixed.length; i++) cut(fixed[i - 1], fixed[i]);
+    cut(0, rows.length - 1);
     return rows.filter((_, i) => keep.has(i));
   }
   /** The same on both sides of the body: `draw` gets the side and the letter that ends its bones' names. */

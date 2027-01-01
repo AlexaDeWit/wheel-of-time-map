@@ -1,6 +1,6 @@
 // Animals on two legs: birds, the Seanchan's flyers, and what the Shadow made of people. They share their legs with the
 // animals on four, and may have arms, wings or both.
-import { limb, reach, type Leg, type Ring } from './four';
+import { fitted, limb, reach, sunk, type Leg, type Ring } from './four';
 import { bend, carried, type Bone, type Flesh, type Gait, type Pose, type Row, type V } from './rig';
 
 export interface Two {
@@ -8,7 +8,7 @@ export interface Two {
   trunk: readonly Ring[]; low: number;
   neck: readonly Ring[]; head: readonly Ring[]; tail?: readonly Ring[];
   leg: Leg;
-  sides?: number; rough?: number; square?: number;
+  sides?: number; /** Sides of the trunk in the plain form. */ few?: number; rough?: number; square?: number;
   /** More bones: arms, wings and the like. */
   extra?: readonly { name: string; on: string; at: V }[];
 }
@@ -26,20 +26,21 @@ export function bonesOfTwo({ trunk, low, neck, head, tail, leg, extra = [] }: Tw
 export const pairs = (list: readonly (readonly [name: string, on: string, at: V, /** Its parent is one of a pair too. */ sided?: boolean])[]) => list.flatMap(([name, on, [x, y, z], sided]) => ([['L', 1], ['R', -1]] as const).map(([side, s]) => ({ name: name + side, on: sided ? on + side : on, at: [s * x, y, z] as V })));
 
 export function bodyOfTwo(f: Flesh, q: Two, legs = true): Flesh {
-  const row = (bone: string, [z, y, w, h, t]: Ring): Row => [bone, 0, y, z, w, h, t], { sides = 10, rough = 0, square = 1 } = q, half = Math.ceil(q.neck.length / 2);
-  f.loft(q.trunk.map((r, i) => row(i < q.low ? 'root' : 'chest', r)), { sides, few: 5, rough, square });
-  f.loft(q.neck.map((r, i) => row(i < 1 ? 'chest' : i < half ? 'neck' : 'neck2', r)), { sides: sides - 2, few: 4, rough });
-  f.loft(q.head.map((r) => row('head', r)), { sides: 8, few: 4, ends: 0.35 });
+  const row = (bone: string, [z, y, w, h, t]: Ring): Row => [bone, 0, y, z, w, h, t], { sides = 10, few = 5, rough = 0, square = 1 } = q, half = Math.ceil(q.neck.length / 2);
+  f.loft(q.trunk.map((r, i) => row(i < q.low ? 'root' : 'chest', r)), { sides, few, rough, square });
+  f.loft(q.neck.map((r, i) => row(i < 1 ? 'chest' : i < half ? 'neck' : 'neck2', r)), { sides: sides - 2, few: Math.min(4, few - 1), rough });
+  f.loft(q.head.map((r) => row('head', r)), { sides: 8, few: Math.min(4, few - 1), ends: 0.35 });
   if (q.tail) { const m = Math.floor(q.tail.length / 2); f.loft(q.tail.map((r, i) => row(i < m ? 'tail' : 'tail2', r)), { sides: 7, few: 3, rough }); }
   if (legs) f.both((s, side) => limb(f, 'hind', side, s, q.leg));
   return f;
 }
 
 /** Both feet put down, under a body that has moved. */
-export function plant(q: Two, bones: readonly Bone[], turns: Record<string, V>, lift: V, feet: (i: number) => { z: number; y: number; shank: number; toe: number }): Pose {
+export function plant(q: Two, bones: readonly Bone[], turns: Record<string, V>, lift: V, feet: (i: number) => { z: number; y: number; shank: number; toe: number }, /** Feet to sink by. As far as the legs need if not given. */ down?: number): Pose {
   const m = bend(bones.slice(0, 1), { turns, lift }), hip = carried(m[0], [0, q.leg.at[0][1], q.leg.at[0][0]]);
-  (['L', 'R'] as const).forEach((side, i) => { const { z, y, shank, toe } = feet(i); reach(turns, 'hind', side, q.leg, [hip[2], hip[1]], turns.root?.[0] ?? 0, [q.leg.at[3][0] + z, q.leg.at[3][1] + y], shank, toe); });
-  return { turns, lift };
+  const legs = (['L', 'R'] as const).map((side, i) => { const f = feet(i); return { side, to: [q.leg.at[3][0] + f.z, q.leg.at[3][1] + f.y] as const, ...f }; }), sink = down ?? Math.max(...legs.map((l) => (l.y ? 0 : sunk(q.leg, [hip[2], hip[1]], l.to, l.shank))));
+  for (const { side, to, shank, toe } of legs) reach(turns, 'hind', side, q.leg, [hip[2], hip[1] - sink], turns.root?.[0] ?? 0, to, shank, toe);
+  return { turns, lift: [lift[0], lift[1] - sink, lift[2]] };
 }
 const FLAT = () => ({ z: 0, y: 0, shank: 0, toe: 0 }), TAU = Math.PI * 2;
 interface Still { id: string; seconds?: number; turns?: Record<string, V>; lift?: number; gone?: readonly string[]; /** What sways as it breathes, and by how much. */ sway?: Record<string, V>; /** How far the feet stand apart, one before the other. */ apart?: number }
@@ -51,28 +52,37 @@ export function still(q: Two, bones: readonly Bone[], { id, seconds = 4, turns =
     return { ...plant(q, bones, now, [0, lift, 0], apart ? (i) => ({ ...FLAT(), z: i ? -apart : apart }) : FLAT), gone };
   } };
 }
-interface Stride { id: string; seconds: number; stride: number; down: number; lift: number; bob: number; lean?: number; turns?: Record<string, V>; gone?: readonly string[]; /** What swings with the steps, and by how much. The right side swings the other way if its name ends in R. */ swing?: Record<string, V>; /** How far the head goes forward and back, as a hen's does. */ bobble?: number; sink?: number }
-export function striding(q: Two, bones: readonly Bone[], { id, seconds, stride, down, lift, bob, lean = 0, turns = {}, gone, swing = {}, bobble = 0, sink = 0 }: Stride): Gait {
-  return { id, seconds, stride, at(t) {
+interface Stride { id: string; seconds: number; stride: number; down: number; lift: number; bob: number; lean?: number; turns?: Record<string, V>; gone?: readonly string[]; /** What swings with the steps, and by how much. The right side swings the other way if its name ends in R. */ swing?: Record<string, V>; /** How far the head goes forward and back, as a hen's does. */ bobble?: number; sink?: number; /** The length of a flat foot, whose heel comes up before it leaves the ground. */ heel?: number }
+export function striding(q: Two, bones: readonly Bone[], { id, seconds, stride: asked, down, lift, bob, lean = 0, turns = {}, gone, swing = {}, bobble = 0, sink: low = 0, heel = 0 }: Stride): Gait {
+  const one = bones.slice(0, 1), high = q.leg.at[0][1], tall = q.leg.at[2][1];
+  const held = (t: number): { turns: Record<string, V>; lift: V } => {
     const a = Math.sin(TAU * t), b = Math.cos(2 * TAU * t), now: Record<string, V> = { ...turns };
     now.root = [(now.root?.[0] ?? 0) + lean, 0, 0.03 * a];
     for (const [k, v] of Object.entries(swing)) { const o = now[k] ?? [0, 0, 0], s = a * (k.endsWith('R') ? -1 : 1); now[k] = [o[0] + v[0] * s, o[1] + v[1] * a, o[2] + v[2] * s]; }
     if (bobble) { const n = now.neck ?? [0, 0, 0], m = now.neck2 ?? [0, 0, 0]; now.neck = [n[0] + bobble * b, n[1], n[2]]; now.neck2 = [m[0] - bobble * 1.6 * b, m[1], m[2]]; }
-    const tall = q.leg.at[2][1], half = (stride * down) / 2, tilt = Math.min(0.7, half / (q.leg.at[0][1] * 1.3));
-    return { ...plant(q, bones, now, [0, bob * -b - sink, 0], (i) => {
-      const u = (((t - i * 0.5) % 1) + 1) % 1;
-      if (u < down) { const k = u / down, roll = Math.max(0, (k - 0.55) / 0.45); return { z: half * (1 - 2 * k), y: 0, shank: roll * tilt * 1.3, toe: 0 }; }
-      const k = (u - down) / (1 - down), e = k * k * (3 - 2 * k), fold = Math.sin(Math.PI * k);
-      return { z: half * (2 * e - 1), y: lift * fold, shank: tilt * 1.3 * (1 - e) + fold * Math.min(0.8, lift / tall), toe: fold * 0.7 };
-    }), gone };
-  } };
+    return { turns: now, lift: [0, bob * -b - low, 0] };
+  };
+  const foot = (i: number, t: number, k: number, shift: number) => {
+    const u = (((t - i * 0.5) % 1) + 1) % 1, half = (asked * k * down) / 2, tilt = Math.min(0.7, half / (high * 1.3));
+    if (u < down) { const v = u / down, roll = Math.max(0, (v - 0.55) / 0.45), up = heel && 0.9 * Math.max(0, (v - 0.65) / 0.35) ** 1.5; return { z: shift + half * (1 - 2 * v) + heel * (1 - Math.cos(up)), y: heel * Math.sin(up), shank: roll * tilt * 1.3, toe: up }; }
+    const v = (u - down) / (1 - down), e = v * v * (3 - 2 * v), fold = Math.sin(Math.PI * v);
+    const left = heel && 0.9 * (1 - v) ** 2; return { z: shift + half * (2 * e - 1) + heel * (1 - Math.cos(left)), y: lift * fold + heel * Math.sin(left) + 1e-6, shank: tilt * 1.3 * (1 - e) + fold * Math.min(0.8, lift / tall), toe: fold * 0.7 + left };
+  };
+  const fit = fitted(high * 0.045, [high * 0.05], (_, k, shift) => {
+    let worst = 0;
+    for (let j = 0; j < 20; j++) { const t = (j / 19) * down * 0.999, hip = carried(bend(one, held(t))[0], [0, high, q.leg.at[0][0]]), f = foot(0, t, k, shift); worst = Math.max(worst, sunk(q.leg, [hip[2], hip[1]], [q.leg.at[3][0] + f.z, q.leg.at[3][1] + f.y], f.shank)); }
+    return worst;
+  });
+  return {
+    id, seconds, get stride() { return asked * fit().k; },
+    at(t) { const { k, shifts, sink } = fit(), { turns: now, lift: up } = held(t); return { ...plant(q, bones, now, up, (i) => foot(i, t, k, shifts[0]), sink), gone }; },
+  };
 }
 /** Wings that beat. `wings` has the bones from the shoulder out, each with how far it swings up and down. */
-export function flying(q: Two, { id, seconds, stride, wings, gone, turns = {}, rise = 0, tuck = [1.1, 0.5, 0.4, 0.6], lift = 0 }: { id: string; seconds: number; stride: number; wings: readonly (readonly [name: string, beat: number, /** Held at this. */ hold: number, /** How late it follows, as a share of a beat. */ late?: number])[]; gone: readonly string[]; turns?: Record<string, V>; rise?: number; tuck?: readonly number[]; lift?: number }): Gait {
-  void q;
+export function flying({ id, seconds, stride, wings, gone, turns = {}, rise = 0, tuck = [1.1, 0.5, 0.4, 0.6], lift = 0, upright = false }: { id: string; seconds: number; stride: number; wings: readonly (readonly [name: string, beat: number, /** Held at this. */ hold: number, /** How late it follows, as a share of a beat. */ late?: number])[]; gone: readonly string[]; turns?: Record<string, V>; rise?: number; tuck?: readonly number[]; lift?: number; /** It stands upright, so its wings beat round its spine. */ upright?: boolean }): Gait {
   return { id, seconds, stride, at(t) {
     const now: Record<string, V> = { ...turns };
-    for (const s of ['L', 'R']) { (['up', 'mid', 'low', 'toe'] as const).forEach((n, i) => { now[`hind-${n}${s}`] = [tuck[i], 0, 0]; }); for (const [name, beat, hold, late = 0] of wings) now[name + s] = [0.12 * beat * Math.cos(TAU * (t - late)), 0, (hold + beat * Math.sin(TAU * (t - late))) * (s === 'L' ? 1 : -1)]; }
+    for (const s of ['L', 'R']) { (['up', 'mid', 'low', 'toe'] as const).forEach((n, i) => { now[`hind-${n}${s}`] = [tuck[i], 0, 0]; }); for (const [name, beat, hold, late = 0] of wings) { const a = (hold + beat * Math.sin(TAU * (t - late))) * (s === 'L' ? 1 : -1); now[name + s] = upright ? [0, a, 0] : [0.12 * beat * Math.cos(TAU * (t - late)), 0, a]; } }
     return { turns: now, lift: [0, lift - rise * Math.sin(TAU * t), 0], gone };
   } };
 }

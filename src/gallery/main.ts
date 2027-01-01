@@ -15,6 +15,7 @@ import type { CultureKit, Forms, Placed, Say } from '../kits/format';
 import { Raise } from '../kits/format';
 import { ruin, type Decay } from '../kits/ruin';
 import { lane, plotFor, quartersOf, raiseBuilding, raiseHouse } from '../kits/plots';
+import { animals } from './beasts';
 import { WOODS } from './woods';
 import { Pool, stockedNow, type Stock } from '../layers/settlements/pool';
 import { Names, numberSteps, ROW } from '../layers/settlements/stock';
@@ -36,13 +37,13 @@ const rows = (kit: CultureKit, forms: Forms, id: string): Pick<Item, 'parts' | '
   return { parts: () => b.parts, tags };
 };
 const LANES = { village: 'A village lane', outer: 'A street outside the walls', city: 'A street in the city', inner: 'A street in its finest part' };
-const items: Item[] = allKits.flatMap((k) => ([
+const items: Item[] = allKits.filter((k) => k.id !== 'beasts').flatMap((k) => ([
   ...k.buildings.map((b) => ({ id: `${k.id}/${b.id}`, name: b.name, group: k.name, says: b.says, sign: b.sign, parts: () => raiseBuilding(k, b) })),
   ...quartersOf(k).map((q) => ({ id: `${k.id}/lane${q ? `-${q}` : ''}`, name: q ? LANES[q] : 'A lane of ordinary houses', group: k.name, says: [], parts: () => lane(k, 420, 7, q), back: 150, up: 10 })),
   ...k.houses.map((h) => ({ id: `${k.id}/${h.id}`, name: h.name, group: k.name, says: h.says, parts: () => raiseHouse(k, h, plotFor(h, 5), 5) })),
   { id: `${k.id}/parts`, name: 'All its parts', group: k.name, says: [], back: 130, up: 4, ...rows(k, k.parts, k.id) },
 ] as Omit<Item, 'kit'>[]).map((i): Item => ({ ...i, kit: k })));
-items.push({ kit: allKits[0], id: 'common/parts', name: 'Parts that all share', group: 'Shared', says: [], back: 90, up: 4, ...rows(allKits[0], common, 'common') });
+items.push({ kit: allKits[0], id: 'common/parts', name: 'Parts that all share', group: 'Shared', says: [], back: 90, up: 4, ...rows(allKits[0], common, 'common') }, ...animals);
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, text = '', into?: HTMLElement): HTMLElementTagNameMap[K] => { const e = document.createElement(tag); e.textContent = text; into?.append(e); return e; };
 const HEAD: Record<Basis, string> = { book: 'From the books', inferred: 'Follows from the books', history: 'Imagined from history', guess: 'Imagined for this map' };
@@ -76,7 +77,7 @@ async function start() {
   let stock: Stock | null = null, count = 0, now = items[0], radius = 50, middle = new Vector3();
   const tags = el('div', '', root), panel = el('div', '', root), bar = el('div', '', root), list = el('nav'), about = el('div');
   panel.id = 'panel'; bar.id = 'bar';
-  el('h1', 'Buildings', panel); el('p', 'Made at true size for the map. The houses of most peoples stand in their towns now. The great buildings follow.', panel);
+  el('h1', 'Buildings and beasts', panel); el('p', 'Made at true size for the map. The houses of most peoples stand in their towns now. The great buildings and the animals follow.', panel);
   panel.append(list, about);
   const buttons = new Map<string, HTMLButtonElement>();
   let group = '';
@@ -92,8 +93,9 @@ async function start() {
   function show(item: Item, keep = false) {
     now = item;
     if (stock) pool.drop(stock);
-    if (filled && filled !== item.kit.id) { pool.dispose(); pool = fill(); }
-    filled = item.kit.id;
+    const of = item.kit.id === 'beasts' ? item.group : item.kit.id; // the animals alone have more kinds of part than fit
+    if (filled && filled !== of) { pool.dispose(); pool = fill(); }
+    filled = of;
     const parts = standing(item), keys = new Names(), mats = new Names(), work = numberSteps(parts, keys, mats, new Map());
     let s = work.next();
     while (!s.done) s = work.next();
