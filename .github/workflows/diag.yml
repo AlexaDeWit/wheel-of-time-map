@@ -10,7 +10,6 @@ jobs:
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: npx playwright install --with-deps --no-shell chromium
-      - run: sudo apt-get install -y mesa-vulkan-drivers > /dev/null; ls /usr/share/vulkan/icd.d; echo LVP=$(ls /usr/share/vulkan/icd.d/lvp*) >> $GITHUB_ENV
       - run: npm run build && node tools/diag/run.mjs
       - if: always()
         run: sudo dmesg | tail -15; free -m; df -h /dev/shm

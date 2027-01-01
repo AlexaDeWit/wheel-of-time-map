@@ -31,6 +31,7 @@ jobs:
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: npx playwright install --with-deps --no-shell chromium
+      - run: sudo apt-get install -y mesa-vulkan-drivers # without it Chromium's own software WebGPU crashes here
       - if: matrix.screen == 'phone'
         run: npm run typecheck && npm test
       - run: npm run build && npm run flight -- --screen ${{ matrix.screen }}
