@@ -168,10 +168,10 @@ export const own: Record<string, Own> = {
   'fal-dara': { radius: 1900, walls: [1, 0.36], wall: { height: 50 } },
   mayene: { docks: true }, godan: { docks: true, kit: { walled: ['town'] } },
   // A log wall nearly twenty feet high with timber watchtowers; stone and wood under slate and tile, no thatch.
-  baerlon: { radius: 1900, wall: { mat: 'wood', height: 20, thick: 6, tower: 'square', every: 420 }, kit: { body: ['wood', 'stone'], roof: ['roof', SLATE] } },
+  baerlon: { radius: 1900, wall: { mat: 'wood', height: 20, thick: 6, tower: 'square', every: 420 }, kit: { body: ['wood', 'stone'], roof: ['roof', SLATE], marks: [] } },
   // Tall brick and stone houses round a paved square at the bridge foot.
   whitebridge: { radius: 1900, heart: 260, docks: true, kit: { body: [BRICK, 'stone'], storeys: [2, 3] } },
-  aringill: { radius: 1500, docks: true }, maerone: { docks: true }, 'four-kings': { radius: 1000, kit: { walled: [], body: ['wood', 'wall'] } },
+  aringill: { radius: 1500, docks: true }, maerone: { docks: true }, 'four-kings': { radius: 1000, kit: { walled: [], body: ['wood', 'wall'], marks: [] } }, // no palace: inns, stables and wagon yards
   falme: { docks: true },
   // Laid out by hand in emonds-field.ts. The radius reaches from the Wagon Bridge past the last houses.
   'emonds-field': { radius: 1100 }, 'watch-hill': { radius: 560 },
