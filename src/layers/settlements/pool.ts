@@ -235,8 +235,8 @@ export class Pool {
     this.stocks.add(s);
     for (const b of blocksOf(s, show)) {
       if (sent === most) break;
-      if (s.slots[b] >= 0) continue;
-      if ((s.slots[b] = this.picked.take()) < 0) break; // what shows now must not make way for what doesn't yet
+      if (s.slots[b] >= 0 && !s.stale[b]) continue;
+      if (s.slots[b] < 0 && (s.slots[b] = this.room(s)) < 0) break;
       s.used[b] = ++this.now;
       this.send(s, b);
       sent++;

@@ -216,7 +216,7 @@ describe('the settlements layer', { timeout: 60_000 }, () => {
     expect(Math.max(...each)).toBeLessThan(250);
   });
   it('shows nothing of a town whose shaders are still being made', async () => {
-    const a = await start([CAEMLYN]), waiting: (() => void)[] = [], made = new Set<unknown>();
+    const a = await start([CAEMLYN]), waiting: (() => void)[] = [], made = new Set<unknown>([(a.scene.children[0] as Mesh).material]); // the first was begun at the start
     a.renderer.compileAsync = (m) => new Promise<void>((done) => { waiting.push(() => { made.add((m as Mesh).material); done(); }); });
     a.look([0.3, -0.8], 40);
     const early = () => a.scene.children.filter((o) => (o as Mesh).isMesh && o.visible && a.shown().some((p) => p.kind === a.scene.children.indexOf(o)) && !made.has((o as Mesh).material)).length;
