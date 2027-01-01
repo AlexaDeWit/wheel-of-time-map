@@ -1,7 +1,7 @@
 // What every shader shares. Shaders are three.js shader nodes (TSL), which three turns into WGSL.
 import {
   BufferGeometry, DoubleSide, FrontSide, InstancedBufferAttribute, InstancedBufferGeometry, InstancedInterleavedBuffer, InterleavedBufferAttribute, Matrix4, Mesh, NodeMaterial, Sphere, Vector2, Vector3,
-  type Material, type Node, type Object3D,
+  type Material, type Node, type Object3D, type WebGPURenderer,
 } from 'three/webgpu';
 import {
   Fn, attribute, faceDirection, cameraPosition, cameraProjectionMatrix, cameraViewMatrix, dot, fract, highpModelViewMatrix, length, mat3, mod, modelWorldMatrix, normalize, positionGeometry, normalGeometry,
@@ -78,6 +78,17 @@ function prepare(object: Object3D, { renderer, camera, scene }: Pick<Ctx, 'rende
   for (const o of unseen) o.layers.disable(0);
   object.visible = visible;
   return made;
+}
+
+/** Shaders share numbers on the graphics card, and three.js counts who uses them. It also counts down for an object that
+ *  is thrown away while its shader is still being made, which never counted up. Numbers still in use then go, and the
+ *  next frame fails. So such an object must leave without counting. Seen in three.js 0.187 and 0.188. */
+export function countRight(renderer: WebGPURenderer) {
+  const shared = (renderer as any)._bindings, leave = shared.deleteForRender;
+  shared.deleteForRender = function (object: object) {
+    if (this.get(object).initialized) leave.call(this, object);
+    else this.delete(object);
+  };
 }
 
 export interface StyledShader {
