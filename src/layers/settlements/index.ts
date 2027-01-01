@@ -54,7 +54,7 @@ interface TownState {
   wetness: number; wet: number;
   /** The ground that has changed since the town was last seated. `now` is being worked on. */
   box: Box; now: Box;
-  grown: number; px: number; /** Feet from the camera to its middle. */ away: number; shown: boolean; /** What was drawn before it was laid out anew, until the new one is ready. */ old: District[];
+  grown: number; px: number; /** Feet from the camera to its middle. */ away: number; /** 1 while its largest blocks are all it has, and then back to 0. */ hold: number; shown: boolean; /** What was drawn before it was laid out anew, until the new one is ready. */ old: District[];
   /** For a town on level ground that a landmark lays: nothing is wet there. */
   level?: boolean;
 }
@@ -298,7 +298,7 @@ function look(d: District) {
   if (!d.inView) { pool.want(d.far, null); return; }
   const px = ((2 * d.half * k) / Math.max(away, d.half * k)) * pixels(), { x: first, y: second } = uBlocks.value, last = d.feet + d.half * 3.2;
   // The card swaps houses for blocks by distance. Here, only which of them a district can need at all.
-  const houses = !c && d.feet < first ? 1 : 0, quarters = last > first * (RISEN - 0.2) && d.feet < second ? 1 : 0, wards = last > second * (RISEN - 0.2) ? 1 : 0;
+  const houses = !c && d.feet < first ? 1 : 0, quarters = last > first * (RISEN - 0.2) && d.feet < second ? 1 : 0, wards = t.hold > 0 || last > second * (RISEN - 0.2) ? 1 : 0;
   // Fields go by the whole town while it is small, and slowly each district by itself as it comes near.
   const begun = ramp(t.px, FIELDS, SMALL) ** 2, wide = ((2 * d.half) / t.R) * t.px, apart = ramp(t.px, SMALL, SMALL * 2), tilled = (quality.tier === 'low' ? 0.04 : 0.08) * thin;
   const fields = t.px > FIELDS && d.fields ? (1 - apart) * begun * Math.min(1, (wide * wide * tilled * t.quilts) / t.fields) + apart * Math.min(1, (px * px * tilled) / d.fields) : 0;
@@ -395,7 +395,7 @@ const settlements: Layer = {
       }
       towns.push({
         place, R, reach: R * 1.6, pos: place.pos, elevFt: place.elevFt, clear, fixed: !!mine || isDrawn(place), draft: null, job: null, asked: 0, fields: 0, quilts: 0, laid: null, districts: [],
-        known: false, stale: true, unseated: true, seated: 0, part: 0, ready: false, inView: false, wetness: 0, wet: 0, box: everywhere(), now: everywhere(), grown: 0, px: 0, away: Infinity, shown: false, old: [],
+        known: false, stale: true, unseated: true, seated: 0, part: 0, ready: false, inView: false, wetness: 0, wet: 0, box: everywhere(), now: everywhere(), grown: 0, px: 0, away: Infinity, hold: 0, shown: false, old: [],
       });
     }
     // Tar Valon stands on its landmark's island, which is level.
@@ -438,6 +438,8 @@ const settlements: Layer = {
         t.laid = null; t.districts = []; t.old = []; t.ready = t.shown = false; t.stale = true; t.grown = 0;
         setWays(t.place.id, null);
       }
+      // Its blocks stand until its houses are there, and then sink among them.
+      if (t.laid?.distant || t.old.length) { if (t.laid?.distant) t.hold = 1; } else if (t.hold && t.ready) t.hold = Math.max(0, t.hold - f.dt / COMING);
       if (t.shown && t.grown < 1) t.grown = Math.min(1, t.grown + f.dt / COMING);
     }
     waiting.clear();
@@ -475,7 +477,7 @@ const settlements: Layer = {
       const list = t.old.length ? t.old : t.districts;
       if (!t.shown || !list.length) continue;
       space.toScene(t.pos, t.elevFt, at);
-      row[0] = at.x - camera.position.x; row[1] = at.z - camera.position.z; row[3] = 1; row[6] = t.grown;
+      row[0] = at.x - camera.position.x; row[1] = at.z - camera.position.z; row[2] = t.hold * t.hold * (3 - 2 * t.hold); row[3] = 1; row[6] = t.grown;
       for (const d of list) {
         if (!d.far.shown.length && !d.close?.stock?.shown.length) continue;
         const { close } = d;

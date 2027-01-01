@@ -30,7 +30,7 @@ function cardPicks({ things: all, rows }: Picked, camera: PerspectiveCamera): Sh
     const grown = (big: number, s: number) => { const from = big * uSeen.value * (1 - s * 0.2); return ease((from - feet) / (from / 2)); }, within = (share: number) => (share > 0 ? ease((share * (1 + EASE) - d[AT.order]) / (share * EASE)) : 0);
     const spot = Math.sin(d[AT.x] * 12.98 + d[AT.z] * 78.23) * 4375.5, big = Math.abs(d[AT.seen]), shows = big ? grown(big, spot - Math.floor(spot)) * r[7] : 1, own = grown(SEEN, seed) * r[7];
     const span = feet / uBlocks.value.x, wide = feet / uBlocks.value.y, sunk = (v: number) => ease((v - RISEN - seed * 0.1) / (0.9 - RISEN)), risen = (v: number) => ease((v - RISEN + 0.2 - seed * 0.1) / 0.1);
-    const size = use === Use.House ? (r[8] > 0 ? 1 - sunk(span) : 0) : use === Use.Quarter ? risen(span) * (1 - sunk(wide)) : use === Use.Ward ? risen(wide) : use === Use.Field ? within(r[9]) : use === Use.Ground ? shows * within(r[10]) : use === Use.Wall ? shows * r[11] : shows;
+    const size = use === Use.House ? (r[8] > 0 ? 1 - sunk(span) : 0) : use === Use.Quarter ? risen(span) * (1 - sunk(wide)) : use === Use.Ward ? Math.max(risen(wide), r[2]) : use === Use.Field ? within(r[9]) : use === Use.Ground ? shows * within(r[10]) : use === Use.Wall ? shows * r[11] : shows;
     if (size <= 0.004 || !dry) continue;
     const reach = ((Math.hypot(d[0], d[2]) + Math.hypot(d[AT.deep], d[AT.deep + 2])) / 2) + d[AT.tall] * Math.max(1, d[AT.seen + 1]) + Math.max(d[AT.up], d[AT.seen + 2]);
     ball.set(root(laid ? e[1] + (e[0] - e[1]) * own : e[0]).add(camera.position), reach);
@@ -145,7 +145,7 @@ describe('the settlements layer', { timeout: 60_000 }, () => {
   });
   it('sends for the houses of a far city in time, with its blocks standing all the while', async () => {
     const asked = vi.spyOn(Desk.prototype, 'town'), a = await start([CAEMLYN]);
-    const cover = () => a.shown().reduce((n, { use, size, data: d }) => n + (size > 0.5 && d[AT.tall] * MILE > 4 && (use === Use.House || use === Use.Quarter || use === Use.Ward) ? Math.hypot(d[0], d[2]) * Math.hypot(d[AT.deep], d[AT.deep + 2]) : 0), 0);
+    const cover = () => a.shown().reduce((n, { use, size, data: d }) => n + (size > 0.5 && d[AT.tall] * MILE > 4 && d[AT.up] < 4 / MILE && (use === Use.House || use === Use.Quarter || use === Use.Ward) ? Math.hypot(d[0], d[2]) * Math.hypot(d[AT.deep], d[AT.deep + 2]) : 0), 0);
     a.look([0, 0], 120 * MILE, 0, -1.57); await a.run(500);
     const afar = cover();
     expect(afar).toBeGreaterThan(0);
@@ -153,6 +153,17 @@ describe('the settlements layer', { timeout: 60_000 }, () => {
     expect(asked.mock.calls.map(([o]) => o.distant)).toEqual([true, false]);
     a.look([0, 0], 1 * MILE, 0, -1.57); await a.run(900);
     expect(a.shown().filter((p) => p.use === Use.House).length).toBeGreaterThan(500);
+  });
+  it.each([['caemlyn', 'andoran'], ['tear-city', 'tairen']])('never leaves %s bare after a jump from far off', async (id, culture) => {
+    const a = await start([place(id, [0, 0], culture)]), asked = vi.spyOn(Desk.prototype, 'town');
+    const cover = () => a.shown().reduce((n, { use, size, data: d }) => n + (size > 0.5 && d[AT.tall] * MILE > 4 && d[AT.up] < 4 / MILE && (use === Use.House || use === Use.Quarter || use === Use.Ward) ? Math.hypot(d[0], d[2]) * Math.hypot(d[AT.deep], d[AT.deep + 2]) : 0), 0);
+    a.look([0, 0], 120 * MILE, 0, -1.57); await a.run(700);
+    const seen: number[] = [];
+    a.look([0, 0], 3 * MILE, 0, -1.57);
+    for (let i = 0; i < 180; i++) { await a.run(6); seen.push(cover()); }
+    expect(asked.mock.calls.map(([o]) => o.distant)).toEqual([true, false]);
+    expect(Math.min(...seen) / seen.at(-1)!).toBeGreaterThan(0.75);
+    expect(a.shown()[0].row[2]).toBe(0); // the largest blocks are no longer held up
   });
   it('stands blocks for houses of every kind, and never in a river through the town', async () => {
     const narrow = (x: number) => ({ id: 'r', name: 'r', type: 'river', importance: 1, points: [[x, 20, 0, 0.03], [x, -20, 0, 0.03]] }) as unknown as Line;
