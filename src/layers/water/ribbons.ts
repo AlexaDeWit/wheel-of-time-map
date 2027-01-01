@@ -13,7 +13,7 @@ const POINTS = { low: 8_000, mid: 16_000, high: 24_000 };
 /** Time to spend on new lines in a frame. */
 const SLICE_MS = 0.7;
 /** Length of a piece as a share of its distance. */
-const DETAIL = { low: 0.02, mid: 0.015, high: 0.012 };
+export const DETAIL = { low: 0.02, mid: 0.015, high: 0.012 };
 
 export interface RibbonLook {
   /** Pixels across at the least, by importance 1 to 5 with [0] unused. CSS pixels. */
