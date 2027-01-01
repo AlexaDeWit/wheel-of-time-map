@@ -278,11 +278,13 @@ export function bank(style: StylePack, billows: Billow[], speed: number): Mesh {
   return mesh;
 }
 
-/** Billows side by side in a ring, `r` miles out and `y` feet up, each about `size` miles in radius. */
+/** Billows in a ring, `r` miles out and `y` feet up, the largest about `size` miles in radius. Mostly the smaller
+ *  ones hang lower and further out, so that the larger show behind them as crescents, like folds of one cloth. */
 export function billowRing(count: number, r: number, y: number, size: number, seed: number, lift = 0): Billow[] {
   return Array.from({ length: count }, (_, i) => {
-    const wild = noise(i * 7.3, seed), a = ((i + 0.5 * (seed % 2) + 0.4 * (wild - 0.5)) / count) * 2 * Math.PI, far = (r + size * 0.5 * (wild - 0.5)) * FEET_PER_MILE;
-    return { x: far * Math.cos(a), z: far * Math.sin(a), y, lift: lift + 0.5 * (noise(i * 5.1, seed + 40) - 0.5), r: size * (0.8 + 0.4 * wild) * FEET_PER_MILE };
+    const wild = noise(i * 7.3, seed), step = ((i * 2 + seed) % 5) / 4, a = ((i + 0.5 * (seed % 2) + 0.5 * (wild - 0.5)) / count) * 2 * Math.PI;
+    const far = (r + size * (0.5 * (1 - step) + 0.2 * (wild - 0.5))) * FEET_PER_MILE;
+    return { x: far * Math.cos(a), z: far * Math.sin(a), y, lift: lift - 0.5 + 0.6 * step + 0.3 * (wild - 0.5), r: size * (0.62 + 0.25 * step + 0.18 * wild) * FEET_PER_MILE };
   });
 }
 
