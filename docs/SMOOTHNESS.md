@@ -59,6 +59,10 @@ The code is in `src/recorder/` and loads only when asked for.
 
 It prints the share of the picture that jumps in a second and the worst moments, each with a before-and-after picture in `out/popping/`. Look at them: flying through smoke or close past a wall also counts as a jump. It doesn't fail by itself.
 
+## The drift check
+
+`npm run drift` looks straight down on Cairhien, Tear and Tar Valon from 6 to 30 miles up, step by step. It lays each picture over the one from lower down, at the same scale, and looks for shapes that are still there but in another place. It was written after Cairhien grew with the camera's height and ran over its river: it then found 12 to 23% of the shapes moved, against at most 9% with the city at its true size, which are fields dividing. It fails above 11%. It takes about a minute and a half a place, so `--at cairhien-city` does one. The pictures are in `out/drift/`.
+
 ## The steadiness check
 
 `npm run steady` turns the camera once round on the spot at four places, on a phone-sized screen, and fails if the ground changes: detail that reaches nearer or further, pieces that change size or fade in, or a picture that differs after a full turn. Only the ground is drawn, because water, sky and smoke move by themselves. It takes about a minute, after `npm run bake` and `npm run build`. Run it after any change to how the ground loads or is colored. `--at valley` does one place, and the pictures are in `out/steady/`.

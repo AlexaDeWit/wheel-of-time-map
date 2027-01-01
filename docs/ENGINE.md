@@ -12,6 +12,7 @@
 | `npm run flight` | Flies a route over `dist/` on a phone and a desktop screen. Screenshots go to `out/flight`. Run `npm run build` first |
 | `npm run smoothness` | Flies fixed routes and reports hitches. See [SMOOTHNESS.md](SMOOTHNESS.md) |
 | `npm run popping` | Flies forward over `dist/` and finds whatever jumps from one frame to the next. See [SMOOTHNESS.md](SMOOTHNESS.md) |
+| `npm run drift` | Looks straight down from one height after another and finds what lies somewhere else. See [SMOOTHNESS.md](SMOOTHNESS.md) |
 | `npm run steady` | Turns on the spot and fails if the ground changes. See [SMOOTHNESS.md](SMOOTHNESS.md) |
 | `npm run check` | All of it, as CI does. Tool tests need `pip install -r tools/requirements.txt` |
 
@@ -35,6 +36,7 @@ Layers start at the same time, so `ctx.terrain.elevFt()` can return 0 or a coars
 One rule for every layer: **whatever changes in view changes gradually, and no frame carries a big piece of work.**
 
 - Detail follows size on screen, never a fixed distance or a count. Each piece grows, sinks or fades by its own size, over a range at least twice as wide as where it starts. Nothing flips at a threshold, and nothing flips back by hovering at one.
+- **Changing detail never moves or resizes a thing, it only simplifies it.** What is beside the river stays beside the river from any height, at its true size.
 - Something that arrives late, because it was loading or being built, comes in over about a third of a second. What it replaces stays on screen until it is complete.
 - Get things ready before they are needed: further out than they are drawn, and in the direction of flight.
 - Work that takes over a millisecond here (four on a phone) is cut into pieces. Write it as a generator that yields every half millisecond or so. Work for this very view runs in `update()` with a small limit of its own, as in `water/ribbons.ts`. Everything else goes to `wake()` in `src/core/motion.ts`, which runs it between frames and shares the time out among the layers, as in `layers/landmarks`. Work on plain numbers that takes longer than about 50 ms in all belongs in a worker, as in `layers/terrain`.
