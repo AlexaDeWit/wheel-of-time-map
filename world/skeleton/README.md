@@ -20,7 +20,7 @@ python3 tools/solve/solve.py --pin world/skeleton/places.solved.json --free baer
 | `tools/merge/corrections.json`, `aliases.json` | clashes between research files, each with a reason |
 | `tools/solve/speeds.json` | how many miles a day of travel is |
 | `tools/solve/shapes.json` | stand-ins for seas and for countries with no outline |
-| `tools/solve/design.py` | hand-drawn coasts, ranges, rivers, ground cover, and hand moves with reasons |
+| `tools/solve/design.py` | hand-drawn coasts, ranges, rivers, ground cover, hand moves with reasons, and invented details (`FILLS`) |
 
 - `x` runs from -16,950 to 4,950, so that no continent is cut by the seam.
 - `geometry.json` holds coarse points. The bake smooths and roughens them.

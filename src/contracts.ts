@@ -125,7 +125,10 @@ export interface Terrain {
   /** Real elevation in feet from the finest loaded tile. Never throws; sea level if nothing is loaded.
    *  Missing fine tiles are normal: use the finest ancestor that exists. Any x is fine: it wraps. */
   elevFt(p: XY): number;
-  /** Fires when ground under an area sharpens, so props can re-seat. */
+  /** What the ground is, from the finest loaded tile, or null if none is loaded. `trees` is 0..1 and `shore` is
+   *  miles from the shore, positive on land, reaching 8 samples of that tile at most. As cheap as elevFt. */
+  cover(p: XY): { biome: Biome; trees: number; shore: number } | null;
+  /** Fires when elevFt() changes in an area, because it sharpened or its finest tile was let go. */
   onRefine(cb: (minX: number, minY: number, maxX: number, maxY: number) => void): () => void;
 }
 export interface Flight {
