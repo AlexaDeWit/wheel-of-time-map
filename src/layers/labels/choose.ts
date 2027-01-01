@@ -30,8 +30,8 @@ export function reachMiles(importance: number, altitudeMiles: number): number {
 }
 
 /** Down among the houses, names of far things would show through the walls, so only what is close is named. */
-const AFOOT = 0.05, AFOOT_REACH = 3;
-export const footReach = (milesAboveGround: number) => (milesAboveGround < AFOOT ? AFOOT_REACH : Infinity);
+const LOW = 0.05, LOW_REACH = 3;
+export const footReach = (milesAboveGround: number) => (milesAboveGround < LOW ? LOW_REACH : Infinity);
 
 /** Importance leads and distance adjusts it, so a village underneath can beat a far-off town. */
 export function rankOf(importance: number, miles: number, altitudeMiles: number): number {
