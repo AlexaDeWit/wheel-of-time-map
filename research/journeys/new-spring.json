@@ -48,5 +48,7 @@
    {"at": "chachin", "by": "horse", "what": "She swears to follow Lan, and means to marry him to her daughter.", "basis": "book", "src": [{"book": "NS", "ch": 16}, {"book": "NS", "ch": 22}, {"book": "NS", "ch": 26}]}
   ]}
  ],
- "doubts": []
+ "doubts": [
+  {"about": ["canluum", "tear-city"], "what": "Canluum is a little too far from Tear. The book puts it at almost five hundred leagues, and the map has about 534 in a straight line.", "suggest": "Leave it. The nearness of the Blight, which is at the city’s doorstep, matters more.", "src": [{"book": "NS", "ch": 15}]}
+ ]
 }
