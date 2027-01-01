@@ -25,7 +25,7 @@ The loader uses `public/world/world.json`, one file holding `World` with its `me
 ## Each frame
 
 1. Flight moves the camera.
-2. Space sets `exaggeration` from the camera's height, and moves the origin if the camera is too far from it: 256 miles seen from high up, 1 mile in a street. Origins are whole miles.
+2. Space moves the origin if the camera is too far from it: 256 miles seen from high up, 1 mile in a street. Origins are whole miles.
 3. The app sets near, far and the shared shader uniforms.
 4. The style updates, then each layer in the order in `src/core/layers.ts`.
 
@@ -47,8 +47,8 @@ One rule for every layer: **whatever changes in view changes gradually, and no f
 ## Placing things
 
 - Ask `space.toScene()` each frame, or use `Anchors`. It picks the copy of a point nearest the camera, which is what makes the seam work. Never subtract the origin yourself.
-- Ground height on screen is `elevFt / 6000 * space.exaggeration`. Buildings, trees and landmarks are not exaggerated. For `Instances` use the placing `seated` in `src/core/shader.ts`: it does this on the GPU, so matrices are written once. In your own shader use `uExaggeration`.
-- **Real scale.** Nothing grows, shrinks or moves as the camera climbs. Less detail may make a thing simpler, but it must cover the same ground. Something too small to see from afar is carried by its name, its marker and the color of its ground. Cairhien used to spread over its river from 3 miles up.
+- Ground height on screen is `elevFt / 6000 * space.exaggeration`, and that is 1 from every height. For `Instances` use the placing `seated` in `src/core/shader.ts`: it does this on the GPU, so matrices are written once. In your own shader use `uExaggeration`.
+- **Real scale.** Nothing grows, shrinks or moves as the camera climbs, and nothing is made taller to be seen. Relief shows from afar through light, shadow and weave. Less detail may make a thing simpler, but it must cover the same ground. Something too small to see from afar is carried by its name, its marker and the color of its ground. Cairhien used to spread over its river from 3 miles up.
 - `meta.xMin` to `meta.xMax` is one lap. Coarse tiles reach past the seam and repeat the far side, so clip them there. Give `toScene()` the middle of the part that is left, not of the whole tile, or it may land on the far side. A line that crosses the seam may jump by a lap between points.
 - A Lake sample's height is its water surface.
 - A layer that lays ground of its own over the terrain, as Tar Valon's island does, reports its height with `layGround()` in `src/core/ground.ts`. The camera stands on it. `elevFt()` stays the bare terrain, except where a landmark has a `pad.ts` (see "The ground").
@@ -75,7 +75,6 @@ One rule for every layer: **whatever changes in view changes gradually, and no f
 - In a shader, go from a scene position to the screen with `toClip()`, `toView()` or `toClipAlong()`, or put a vector from the eye through `eyed()`. The camera's matrices alone are wrong on the globe. Give `sight()` the vertex's own position, not a varying.
 - On the CPU, put a scene position through `bent()` before measuring its distance from the camera, its place on screen or whether it is in view. three.js culls by flat positions, so the app lets it do so only within 5 miles.
 - `globe` is null on the flat map, and then none of this costs anything. In `src/flight/rig.ts`, move with `go()` and measure with `way()`.
-- Heights are always twice the real ones there, until the flat map is at true height too.
 - Round the poles, where no book says anything, `Surface.bare` tells the style how unfinished the map is. Styles may ignore it.
 - `node tools/globe/look.mjs OUT orbit pole street` takes pictures. `flight`, `steady` and `popping` take `--globe`.
 - Where each place lies on it: `tools/globe/layout.py`, and what gave way: `world/skeleton/globe-report.md`.
@@ -97,7 +96,7 @@ The flight fails above 150 draw calls or 500,000 triangles in total on `low`. Ro
 
 three.js skips an object whose bounds are off screen (`frustumCulled`), but it only knows the bounds of geometry as stored. Our shaders raise the ground and place instances, so most layers turn that off and must do the test themselves:
 
-- Split the layer into pieces small enough to skip: a patch of ground, a stand of trees, a block of a big town. Test each against the camera's frustum, with room for exaggeration.
+- Split the layer into pieces small enough to skip: a patch of ground, a stand of trees, a block of a big town. Test each against the camera's frustum.
 - Or let the graphics card do it: see `Picked` below.
 - Keep one instanced mesh for each shape, and copy the visible pieces' matrices into it only when the set of visible pieces changes. Do not make a mesh for each piece.
 - If the stored geometry is where it is drawn, as with landmarks, leave `frustumCulled` on. If a shader only lifts it, as with lakes, widen its bounding sphere to match.
@@ -153,7 +152,7 @@ A folder in `src/styles`. `npm test` checks it is complete. `DEFAULT_STYLE` is i
 - `shade` holds the pack's shader functions: see `Shade` in the contract. `post` is optional and costs a full-screen pass.
 - Outside the packs, `src/` has no colour values.
 - Optional extras. The sky layer looks for the first two. `uniforms.uWheelDir` holds a `Vector3` it points at the Wheel, which hangs over Dragonmount. `shade.smoke()` draws a whole plume as one shape, from the puffs that `src/layers/sky/smoke.ts` hands it. `shade.cloud()` is one billow of a cloud bank, for any layer or landmark that draws clouds.
-- Smoke rises from every visible `Object3D` named `smoke-vent`. Its world scale is the vent's true radius. The plume is stretched by `space.exaggeration`, like the mountain under it, so vents belong on landmarks that are ground.
+- Smoke rises from every visible `Object3D` named `smoke-vent`. Its world scale is the vent's true radius. Vents belong on landmarks that are ground.
 
 ### Woven
 

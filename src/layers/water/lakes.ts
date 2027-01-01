@@ -115,7 +115,7 @@ export class Lakes {
         }
         at.needsUpdate = true;
         mesh.geometry.computeBoundingSphere();
-        mesh.geometry.boundingSphere!.radius += 100; // room for exaggeration
+        mesh.geometry.boundingSphere!.radius += 10; // room for its height
       }
       space.toScene(mid, 0, mesh.position);
     }

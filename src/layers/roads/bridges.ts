@@ -94,9 +94,9 @@ export class Bridges {
       const ey = y - at[1], along = ((ex * c.dx + ey * c.dy) * FEET_PER_MILE) / ARCH_FT;
       const aside = Math.abs(ex * c.dy - ey * c.dx) * FEET_PER_MILE;
       if (aside > WIDE_FT / 2 || Math.abs(along) > mesh.most / 2) continue;
-      // On the arch as drawn. Its seat is exaggerated like the ground, its stonework isn't: see core/ground.ts.
+      // On the arch as drawn.
       const n = mesh.most, k = Math.min(n - 1, Math.floor(along + n / 2)) - (n - 1) / 2, { rise, tilt } = seatOf(k, n / 2 - RAMP);
-      return c.river.waterFt(c.downstream) + rise + (tilt * ARCH_FT * (along - k) + DECK_FT + 4) / 2;
+      return c.river.waterFt(c.downstream) + rise + (tilt * ARCH_FT * (along - k) + DECK_FT + 4);
     }
     return null;
   }
