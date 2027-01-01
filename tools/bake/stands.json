@@ -1,0 +1,9 @@
+[
+  {"what":"a slanting river with points far apart","radiusFt":12500,"rivers":[[[-9,-5.1,0.2],[-2,-0.9,0.2],[3.5,2.6,0.2],[10,6,0.2]]],"moved":[0.892,-1.401]},
+  {"what":"almost on the river, between two points","radiusFt":17000,"rivers":[[[-0.55,-8,0.5],[-0.3,-1.1,0.5],[0.35,0.9,0.5],[0.6,8,0.5]]],"moved":[-2.611,0.849]},
+  {"what":"a bend","radiusFt":6700,"rivers":[[[-6,0.4,0.1],[-0.2,0.3,0.1],[0.3,-6,0.1]]],"moved":[0.877,0.07]},
+  {"what":"where two rivers meet","radiusFt":8000,"rivers":[[[-6,0.5,0.15],[0.4,0.2,0.15],[7,-0.6,0.15]],[[0.3,6,0.06],[0.4,0.2,0.06]]],"moved":[-0.049,-1.055]},
+  {"what":"on a very wide river","radiusFt":12500,"rivers":[[[-0.6,-9,2.4],[-0.7,9,2.4]]],"moved":[2.425,0.002]},
+  {"what":"only a stream","radiusFt":12500,"rivers":[[[-5,0,0.01],[5,0.2,0.01]]],"moved":[0,0]},
+  {"what":"a small town","radiusFt":2400,"rivers":[[[-5,0,0.1],[5,0.2,0.1]]],"moved":[0,0]}
+]
