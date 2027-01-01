@@ -28,7 +28,7 @@
        {"id": "silver-horn", "value": 2, "unique": 0},
        {"id": "three-towers", "value": 2, "unique": 0},
        {"id": "wagoners-whip", "value": 2, "unique": 0}]},
-    {"people": "altaran", "value": 368,
+    {"people": "altaran", "value": 376,
      "new_parts": ["plaster", "brick", "rubble", "flat-roof", "thatch", "arch", "double-door", "window-arched", "shutters", "screen", "well", "awning", "canal-steps"],
      "have": ["ashlar", "timber", "tiles", "slates", "door", "balcony", "steps", "column", "lantern", "stone-wall"],
      "buildings": [
@@ -63,6 +63,7 @@
        {"id": "stranded-goose", "value": 4, "unique": 0},
        {"id": "twelve-salt-wells", "value": 4, "unique": 0},
        {"id": "kins-farm", "value": 6, "unique": 1},
+       {"id": "ebou-dar-shop-bridge", "value": 8, "unique": 3},
        {"id": "golden-ducks", "value": 2, "unique": 0},
        {"id": "old-sheep", "value": 2, "unique": 0},
        {"id": "three-stars", "value": 2, "unique": 0},
