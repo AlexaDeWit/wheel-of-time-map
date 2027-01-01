@@ -1,6 +1,6 @@
 # Position report
 
-457 features, 2558 constraints, fit cost 286.5 (starts: 287, 287, 287, 287, 287, 287, 287, 287, 287, 287, 287, 287).
+457 features, 2556 constraints, fit cost 286.3 (starts: 286, 286, 286, 286, 286, 286, 286, 286, 286, 286, 286, 286).
 
 ## Statements that cannot all be true
 

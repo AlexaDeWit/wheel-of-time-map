@@ -83,8 +83,5 @@
    {"near": ["black-tower"], "by": "horse", "days": [0, 0], "after": "the same day", "what": "Asha’man ride out of the trees and take them all alive. Logain bonds Toveine as if she were a Warder.", "basis": "inferred", "why": "It is the same stretch of road.", "src": [{"book": "TPoD", "ch": 26}]}
   ]}
  ],
- "doubts": [
-  {"about": ["harlon-bridge", "cullens-crossing", "caemlyn"], "what": "Harlon Bridge is too near Caemlyn. Elayne’s party needs eight days of snow from there to Cullen’s Crossing, which is ten miles from the city. The map has the two villages 4 miles apart. The next book speaks of the killings as if they were at Harlon Bridge, which may be how it came to be put here.", "suggest": "Move Harlon Bridge to 30 or 40 miles beyond Cullen’s Crossing, on the way from Forel Market. The last ten miles took two days, and some of the eight were spent waiting in inns. Cullen’s Crossing can stay.", "src": [{"book": "TPoD", "ch": 28}, {"book": "WH", "ch": 8}]},
-  {"about": ["forel-market", "damelien", "buryhill", "caemlyn"], "what": "Forel Market is on the wrong side of Damelien and Buryhill. Elayne comes through those two in the heat and reaches Forel Market later, when the rain breaks, more than halfway to Caemlyn. The map has it 210 miles from the city and Damelien 165.", "suggest": "Bring Forel Market to within about 100 miles of Caemlyn, and keep the other two between it and the manor. At two weeks for the whole way, on foot, the manor would be some 200 miles out. That is a longer move than Forel Market’s position error of 60, which was a guess.", "src": [{"book": "TPoD", "ch": 6}, {"book": "TPoD", "ch": 20}]}
- ]
+ "doubts": []
 }

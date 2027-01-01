@@ -9,6 +9,8 @@ import { mine as shienar } from '../shienar/parts';
 import { parts as west } from '../two-rivers/parts';
 import { emblems } from './emblems';
 import { fortress } from './fortress-parts';
+import { harbour } from '../ships/harbour';
+import { ball } from '../travelers/shapes';
 
 const slates = pitched(SLATES, [8, 14, 30]), broad = pitched(PANTILE, [14, 24, 62]), long = pitched(PANTILE, [16, 18, 37]), high = pitched(SLATES, [10, 20, 44]), hall = pitched(SLATES, [13, 26, 70]);
 const FROM_WEST = ['thatch', 'thatch-end', 'boards', 'footing', 'door', 'barn-door', 'window', 'window-small', 'chimney'] as const;
@@ -119,7 +121,38 @@ function horse(m: Model, sides: number) {
   m.at(0.8).lathe([[2.3, 0], [2.2, 1], [1.3, 1.7], [0, 1.9]], sides, [0.75, 0.9, 1], -2.9);
 }
 
+/** A bush clipped into a bear that stands on its hands. */
+function bear(m: Model, rich: boolean) {
+  const [n, k] = rich ? [12, 7] : [6, 2], b = (x: number, y: number, z: number, r: V, t = 1) => ball(m, [x, y, z], r, n, k, t);
+  m.at(0.85).box(-2.6, 0, -2, 2.6, 1.5, 2, 'b'); b(0, 5.6, 0, [1.9, 2.7, 1.7]); b(1.5, 3.3, 0, [1.25, 1.1, 1.1], 1.08);
+  for (const s of [-1, 1]) { b(0.3, 2.5, s * 1.25, [0.62, 1.6, 0.6], 0.94); b(-0.5 - s * 0.7, 8.9, s * 0.95, [0.75, 1.9, 0.75], 1.05); if (rich) b(1.7, 2.35, s * 0.8, [0.35, 0.4, 0.35], 1.1); }
+  if (rich) b(2.7, 3.1, 0, [0.6, 0.5, 0.5], 1.12);
+}
+/** What fire leaves of a frame: posts burnt to points, beams that hang by one end. Runs along x. */
+function charred(m: Model, rich: boolean) {
+  const post = (x: number, z: number, h: number, lean: number) => { m.at(0.7 + 0.5 * chance(x * 3, z)).beam([x, -0.4, z], [x + lean, h, z + lean * 0.4], 0.95, 0.95, false); if (!rich) return; const t: V = [x + lean * 1.1, h + 1.1, z + lean * 0.5]; for (let i = 0; i < 4; i++) { const c = [[-1, -1], [1, -1], [1, 1], [-1, 1]], a = c[i], e = c[(i + 1) % 4], q = (d: number[]): V => [x + lean + d[0] * 0.47, h, z + lean * 0.4 + d[1] * 0.47]; m.tri(q(a), t, q(e)); } };
+  for (const [x, z, h, l] of [[-9, -3, 11, 0.5], [-3, -3.4, 7, -1], [4, -2.8, 13, 0.9], [9, -3, 5, 0.3], [-8, 3, 4.4, 0.8], [1, 3.4, 8.6, -0.7], [8.6, 3, 10, -0.9]]) post(x, z, h, l);
+  const beam = (a: V, b: V, q = 0.8) => m.at(0.65 + 0.5 * chance(a[0], b[1])).beam(a, b, q, q, rich);
+  beam([-9, 9.6, -3], [-3.4, 0.4, -1]); beam([4.4, 10, -2.7], [9.6, 4.4, -3]); beam([-8, 4, 3], [1, 0.3, 1]); beam([1, 7.6, 3.2], [8.4, 8.8, 3]);
+  if (rich) { beam([-4, 0.5, -2], [5, 0.9, 2], 1); beam([-2, 1.1, 3], [6, 0.5, -2], 0.9); beam([2, 1.3, -3], [10, 0.4, 1], 0.7); beam([-10.4, 0.5, 0.6], [-4, 0.6, 3.4], 0.9); for (let i = 0; i < 7; i++) beam([-9 + i * 2.6, 0.3, -2 + 4 * chance(i, 8)], [-7.5 + i * 2.6, 0.5 + chance(i, 9), -3 + 6 * chance(i, 10)], 0.5); }
+}
+/** Broken timbers, laths and door posts thrown on a heap of stones. */
+/** The boards that reach furthest out, which are all one sees from far away. */
+const HEAP = [3, 14, 0, 1, 7, 15, 2, 5, 17, 18, 12];
+function wreck(m: Model, rich: boolean) { for (let i = 0; i < 22; i++) { if (!rich && !HEAP.includes(i)) continue; const a = 6.28 * chance(i, 31), q = 1.5 + 5 * chance(i, 32), x = q * Math.cos(a) * 1.3, z = q * Math.sin(a) * 0.8, t = 6.28 * chance(i, 33), l = 2.4 + 4 * chance(i, 34), y = 4.6 * (1 - q / 7.5) + 0.4, r = 0.25 + 0.3 * chance(i, 35); m.at(0.75 + 0.5 * chance(i, 36)).beam([x - Math.cos(t) * l * 0.5, Math.max(0.1, y - l * 0.16), z - Math.sin(t) * l * 0.5], [x + Math.cos(t) * l * 0.5, y + l * (0.1 + 0.35 * chance(i, 37)), z + Math.sin(t) * l * 0.5], r, r * 1.5, rich); } }
 export const parts: Forms = {
+  'clipped-bear': { size: [5, 10.8, 4], stretch: 1.4, fine: (m) => bear(m, true), plain: (m) => bear(m, false) },
+  charred: { size: [22, 14.5, 8], stretch: 1.5, keep: 0.8, fine: (m) => charred(m, true), plain: (m) => charred(m, false) },
+  wreckage: { size: [17, 7.5, 10], stretch: 1.6, keep: 0.5, fine: (m) => wreck(m, true), plain: (m) => wreck(m, false) },
+  /** A fluted column on its base, with nothing on top. */
+  'fluted-column': {
+    size: [4.4, 22, 4.4], stretch: 1.5,
+    fine: (m) => { const n = 32, r = (i: number, q: number) => q * (i % 2 ? 0.9 : 1), ring = (y: number, q: number) => (i: number): V => { const a = ((i % n) / n) * 6.28319; return [r(i % n, q) * Math.cos(a), y, r(i % n, q) * Math.sin(a)]; }; for (const [y0, q0, y1, q1] of [[1.6, 1.62, 9, 1.55], [9, 1.55, 19.6, 1.34]]) { const a = ring(y0, q0), b = ring(y1, q1); for (let i = 0; i < n; i++) m.at(0.94 + 0.12 * (i % 2)).quad(a(i), b(i), b(i + 1), a(i + 1)); } m.at(1).box(-2.2, 0, -2.2, 2.2, 0.8, 2.2, 'b').lathe([[2.05, 0.8], [2.1, 1.2], [1.7, 1.7]], 16).lathe([[1.36, 19.5], [1.9, 20.6], [1.9, 20.9]], 16, [0.9, 1.05]).at(1.05).box(-2.1, 20.9, -2.1, 2.1, 22, 2.1); },
+    plain: (m) => m.at(1).box(-2.2, 0, -2.2, 2.2, 1.2, 2.2, 'b').lathe([[1.6, 1.2], [1.32, 20.6]], 7).at(1.05).box(-2.05, 20.6, -2.05, 2.05, 22, 2.05),
+  },
+  /** Cut turf laid in squares where flowers were, some of it dead. */
+  sod: { size: [20, 0.4, 8], stretch: [2.2, 1.5, 2.2], keep: 1, fine: (m) => { for (let i = 0; i < 10; i++) for (let j = 0; j < 4; j++) { const x = -10 + i * 2, z = -4 + j * 2, h = 0.22 + 0.14 * chance(i, j + 91); m.at(0.72 + 0.5 * chance(i, j + 90)).box(x + 0.05, 0, z + 0.05, x + 1.95, h, z + 1.95, 'b'); } }, plain: (m) => m.at(0.97).box(-10, 0, -4, 10, 0.3, 4, 'b') },
+  'wild-water': harbour['wild-water'],
   ...Object.fromEntries(FROM_WEST.map((k) => [k, west[k]])), ...Object.fromEntries(FROM_ANDOR.map((k) => [k, andor[k]])), spire: north.spire, forge: shienar.forge, ...emblems, ...fortress,
   slates: slates.bay, 'slates-end': slates.end, 'tiles-broad': broad.bay, 'tiles-broad-end': broad.end, 'slates-broad': high.bay, 'slates-broad-end': high.end, 'slates-hall': hall.bay, 'slates-hall-end': hall.end, 'tiles-long': long.bay, 'tiles-long-end': long.end,
   fieldstone,

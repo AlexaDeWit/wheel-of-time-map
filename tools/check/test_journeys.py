@@ -6,6 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 BY = {"foot", "horse", "cart", "riverboat", "ship", "ways", "gateway", "portal-stone", "power"}
+PARTLY = re.compile(r", (from|as far as|until|for (part|most)|(part|most) of)\b| from .+ on$")
 QUOTE = re.compile(r"[\"\u201c]([^\"\u201c\u201d]+)[\"\u201d]")
 
 
@@ -19,6 +20,10 @@ def problems(book, known):
             out.append(f"{j['id']}: goes on from {j['from']}, which isn't here")
         if len(j["stops"]) < 2 or not j["who"]:
             out.append(f"{j['id']}: needs travellers and at least two stops")
+        for w in j["who"]:
+            name = re.split(r",| and ", w)[0]
+            if PARTLY.search(w) and not any("who" in s and name not in " ".join(s["who"]) for s in j["stops"]):
+                out.append(f"{j['id']}: {w}: give the stops {name} missed a who without them")
         for s in j["stops"]:
             at, near = f"{j['id']}: {s['what'][:50]}", s.get("near", [])
             if ("at" in s) == bool(near):
@@ -53,6 +58,12 @@ class Journeys(unittest.TestCase):
         bad = {"title": "X", "book": "X", "doubts": [], "journeys": [
             {"id": "a", "who": ["One"], "stops": [stop, {**stop, "at": "nowhere"}, {**stop, "src": []}]}]}
         self.assertEqual(len(problems(bad, {"here"})), 2)
+
+    def test_catches_someone_who_came_only_part_of_the_way(self):
+        stop = {"at": "here", "what": "They rest.", "basis": "book", "src": [{"book": "X", "ch": 1}]}
+        book = lambda first: {"title": "X", "book": "X", "doubts": [], "journeys": [{"id": "a", "who": ["One", "Two, from here on"], "stops": [first, stop]}]}
+        self.assertEqual(len(problems(book(stop), {"here"})), 1)
+        self.assertEqual(problems(book({**stop, "who": ["One"]}), {"here"}), [])
 
 
 if __name__ == "__main__":

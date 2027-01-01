@@ -1,7 +1,7 @@
-// Every culture's kit: a folder here with an index.ts.
-import type { CultureKit } from './format';
-import { bringKit } from './geometry';
+// The kits for a page that models their parts by itself, as the gallery does. The map has its worker send them over.
+import { bring } from '../layers/settlements/shapes';
+import { drawable } from './geometry';
+import { formOf, shaped } from './shapes';
 
-const found = import.meta.glob<{ default: CultureKit }>('./*/index.ts', { eager: true });
-export const allKits: CultureKit[] = Object.values(found).map((m) => m.default).sort((a, b) => a.name.localeCompare(b.name));
-for (const k of allKits) bringKit(k.id, k.parts);
+export { allKits } from './found';
+bring((name) => drawable(shaped(formOf(name))));

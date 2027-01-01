@@ -2,7 +2,7 @@
 
 A kit is how one culture builds: shared parts, and recipes that put them together. Thousands of houses then cost little to draw, because the graphics card holds each part once. A named inn is a recipe plus the few pieces only it has, such as its sign. True one-offs, like the White Tower, stay in `src/landmarks/`.
 
-Nothing from a kit is on the map yet: see "Systems before detail" in [BUILD.md](BUILD.md). It waits in the gallery, `gallery.html`, which draws through the towns' own pool (`src/layers/settlements/pool.ts`). So a thing looks there, and comes and goes with distance, as it will on the map.
+Kits join the map one people at a time: `KIT` in `src/layers/settlements/dress.ts` says who has. See "On the map" below. Every kit is in the gallery, `gallery.html`, which draws through the towns' own pool (`src/layers/settlements/pool.ts`). So a thing looks there, and comes and goes with distance, as it does on the map.
 
 The worked example is `src/kits/two-rivers/`. Read it beside this page. `src/kits/andor/` shows what a larger country needs: houses by quarter, a dozen buildings that share one helper (`inns.ts`), and a gate.
 
@@ -15,6 +15,7 @@ The worked example is `src/kits/two-rivers/`. Read it beside this page. `src/kit
 | `src/kits/<culture>/houses.ts` | Ordinary houses, each with how common it is |
 | `src/kits/<culture>/<building>.ts` | One named building. Its `id` is that of its record in `research/structures/`, the catalogue of named buildings, which has a pull request of its own |
 | `src/kits/borderland/` | What Shienar, Arafel, Kandor and Saldaea share: big shingles, low eaves, hoardings, shutters. Not a kit: each of the four spreads `parts.ts` into its own parts and calls `build.ts` |
+| `src/kits/ships/` | Hulls (`hulls.ts`), whole moored ships (`moor.ts`: a Sea Folk raker, a Seanchan greatship, a fishing smack) and piers (`harbour.ts`). Not a kit: a kit with a harbour spreads their parts into its own |
 | `src/kits/common.ts` | Parts that could stand anywhere: benches, barrels, fences, a sign. Shared, so add to it in a small pull request of its own |
 | `src/kits/walls.ts` | The part of `common` that is for walls, towers and gates. See below |
 | `src/kits/format.ts`, `model.ts` | The types, `Raise` (places parts) and `Model` (builds a shape). Owned by the kit thread: ask before changing them |
@@ -134,6 +135,8 @@ In a row, leave out windows on the sides that touch a neighbour (`plot.place`). 
 
 `says` lists what is known, as in [PEOPLES.md](PEOPLES.md): each line is **book**, **inferred**, **history** or **guess**. Book and inferred need a chapter. Anything but book needs a `why`, and history names in `read` the real work that you read. Write in your own words. Check the novels and not only a wiki, and never commit text, pictures or traced plans from them. `ground` is the land it covers.
 
+A palace runs out of its allowance of parts on wall facing and ornament. Face it in broad bays (Ghealdan's `hall({ broad: true })` and `longer()`, Arad Doman's `broadly()`), and keep the small bays for houses.
+
 ### People who travel
 
 `travelers/` is no kit: it holds what the Tuatha'an, the Seanchan army and Luca's show share, and their kits spread its parts into their own. `wagon.ts` has the house on wheels in pieces that all go in one place at one size, each in a paint of its own (`houseWagon()` in `build.ts` puts them up), and cages on the same wheels. `tents.ts` has tents from a soldier's to a general's, an open pavilion and a showground's canvas wall. `beasts.ts` has horses, dogs, lions, bears, boar-horses and raken; `camp.ts` has fires, horselines, washing, poles, stores and broad oaks. `stuffs.ts` names the paints. Call `settle(b.parts)` at the end of a recipe that uses `RED`.
@@ -178,7 +181,7 @@ The Ogier (`src/kits/ogier/`) live in mounds, among trees six hundred feet tall.
 
 `ruin(kit, parts, 'empty' | 'fallen' | 'buried')` works on any building. What rots goes, walls of the kit's `lasts` materials break, chimneys stand, and creepers, roots and trees come in. In a kit with `land: 'dry'`, such as the Aiel's, sand drifts against the walls instead, scrub grows in the rooms, the stone is rounded and eaten away near the ground, and gardens die (`crop-`, `fruit-` and `-ears` parts go). With `land: 'blight'`, what comes in is the Blight's: low wide trees with black trunks, bruise-coloured creepers and swellings like fungus. To add a land, give it an entry in `GROWTH`. Masonry over 24 feet falls in long slopes and breaches, round towers lose their tops, and arches mostly stand. A free wall, such as one round a yard, breaks along its length. Nothing extra is needed in a recipe, but name things alike so that it knows them: `chimney`, `footing`, `steps` (with or without an ending, like `steps-broad`), `tier`, `stone-wall`, `drum`, `archway` (or a name ending in `-arch`), `buttress`, `waygate`, `terrace`, `flight`, `span`, `quay`, `pedestal`, `basin`, and roofs in pairs (`x` and `x-end`).
 
-Animals leave, and so do fires: call an animal `beast-` something, and the glow of a fire `embers`. What needs nobody, such as a wild tree, is `wild-` something, and a ruin leaves it alone. Turf heaped over a house is `earth-` something: it sinks, and trees grow on it.
+Animals leave, and so do fires: call an animal `beast-` something, and the glow of a fire `embers`. What needs nobody, such as a wild tree, is `wild-` something, and a ruin leaves it alone. The sea in a harbour is `wild-water` for the same reason. Turf heaped over a house is `earth-` something: it sinks, and trees grow on it.
 
 Dressed stone and plaster leave pieces that people know. Give a kit a second form named `x-broken`, and a ruin puts it where `x` was, as long as `x` is of a material that lasts: a dome lies on the ground as a broken shell, a colonnade stands as stumps, and a window stays only where its wall still stands. Model it at the scale of the whole one.
 
@@ -206,13 +209,19 @@ npx vite build && node tools/gallery/look.mjs out/look <kit>/<building> --yaw=30
 
 `look.mjs` takes pictures. `--yaw`, `--pitch` and `--back` take lists for several views, `--at` is the point to look at, `--ruin` takes a state, `--tier=low --size=390x844` is a phone. Look from the door, from the street and from the air, and look at every picture. Then have someone who didn't build it read the facts against the book.
 
-## Joining the towns, later
+## On the map
 
-The towns lay out stretches of houses under one roof (`Home` in `settlements/plan.ts`). Each house in one becomes a `Plot` with its `place` in the row. Its `as` parts get the `far` of the stretch, as `close.ts` does now, and its parts take the home's seed. Before that, the pool must give back kinds that nothing uses any more, because a flight over many cultures meets more than it has room for.
+**Houses.** Add the people to `KIT` in `settlements/dress.ts`. Their towns then choose a recipe for each stretch of houses when they are laid out (`choose()`), so from afar a stretch already has the recipe's size, shape, materials and brightness. Near by, `close.ts` raises the recipe on each plot of the stretch. Its `as` parts start out as the far stretch (`far`) and ease into their own shape, and the rest grows in by its own size. Nothing else is needed, but look at the result: a village, a city street and the town from the air.
+
+**A named building.** `b.build(standing('winespring-inn'), x, z, turn)` stands it in a plan drawn by hand, as in `emonds-field.ts`. Parts with `seen: 0` are its outline and are seen from any distance in their plain form, so keep them few. `standing()` leaves out the flat yards, which would part from a slope: the plan lays its own.
+
+**The ground.** All parts of a building stand on the ground under its middle. A shed, a well or a wall some way off would hang in the air or sink on a slope, so raise it in `b.apart(x, z, turn)`, which takes the ground at that point.
+
+**Where it runs.** Recipes are raised and parts modelled in the towns' worker, so `src/kits/` stays free of three.js, and the page gets each shape once. Anything the map imports from `settlements/plan.ts` or `dress.ts` would load every kit a second time: use `basics.ts` and `size.ts`. The pool makes room for new shapes by reusing those no town needs any more.
 
 **Gray and purple** (`murandian/stuffs.ts`). In the Woven style `stone` is warm, `metal` is gold, and the Blight's dye is brown. For a gray that reads as gray, dye stone with `Biome.Ice` and give it a shade of 0.4 to 0.6. For purple tile, take `Biome.BlastedLands` at a shade of 2.
 
-A town and its kit must use the same materials, or a house changes colour as one comes near. Andor's do not yet: the towns' `BRICK` is dyed orange (`wall|Desert`), and the books' brick there is red, which the kit dyes `wall|Rock`. The towns' `SLATE` is red too, in the Woven style. Change the towns' entry when the two are joined.
+The houses of a town take their materials from the recipe. Its walls, towers and halls still take the towns' own, in `settlements/kits.ts`. The two should match: the towns' `BRICK` is dyed orange (`wall|Desert`), and the books' brick in Andor is red, which the kit dyes `wall|Rock`. The towns' `SLATE` is red too, in the Woven style.
 
 Arad Doman's shape changes too: the towns draw `stack`, with each floor a little askew, and the books say perfectly square with a ridge at each floor. So the kit's city houses are `flat`, and their woods and washes are dyes (`domani/mats.ts`) where the towns use the bare roles.
 
@@ -227,6 +236,12 @@ Toman Head's walls are `stone|Snow` laid at shade 0.16 (`toman-head/mats.ts`), b
 **Glazed tile** (`kandori/`). Chachin covers whole houses in bright tile. A wall of `glaze` bays with a `glaze-figure` laid over it gives a pattern in two dyes for two parts a bay, and `frieze` and `lozenges` in `build.ts` do the same for a band and a roof. Shienar's wall helpers can be used in another stone: build with them inside `grayed`.
 
 **Pointed domes, corner turrets and a sloped foot** (`saldaean/`). `pointed-dome` on a `dome-collar` is the style of Saldaea, and `domed()` in `cordamora.ts` stacks one with its tip. `turret()` in `build.ts` hangs a round turret on the corner of any house, and `footed()` runs a sloping foot along a wall with gaps for the doors. `beast-horse` is a standing horse, and a ruin drops it.
+
+**A fort on a hill, tents and great crossbows** (`saldaean/`). `step()` in `hill-fort.ts` raises one step of earth with slopes, rounded corners, a trench and stakes; stack several. `archers-tower`, `stake-row` and `great-crossbow` are in `war-parts.ts`. `mass`, `lights`, `domed` and `spired` in `cordamora.ts` make any great building of Maradon.
+
+**River ships and docks** (`shienar/river-parts.ts`). `river-ship` with `river-masts` and `river-sails` is small, stout and two-masted, and floats with its foot at minus `WATERLINE`. `boom` lifts what hangs at `REACH`, and `canvas-cradle` holds a horse. `quay-stones` faces a low wall in the water.
+
+**Towers in the clouds, and the Blight** (`malkieri/`). Stack `tower-tier` and `tower-crown`, as `seamless()` does. `terrace-stump` is what is left of one. It can stand unseen inside a whole tower, so that a ruin always has it. `sickly()` in `build.ts` plants the Blight, and `terrace-lake` and `terrace-shore` are ground with an uneven edge.
 
 **Bells, roses and rock** (`arafellin/`). `cote()` stands a bell in an arch on a ridge, `belfry` is an open floor of a tower to hang bells in, and `chimes()` hangs small ones under eaves. Flowers are a second part of the same size as their leaves, one for each dye: `roses()`, `bed()` and `bush()` in `build.ts`. `terrace-cliff` is a bay of sheer rock whose ends meet. A ruin keeps it, as it does anything named `terrace`. A facing that hides a wall of another material needs a plain form in its own colour (`stone-floor`), or the wall changes colour as one comes near.
 

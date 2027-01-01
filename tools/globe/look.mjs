@@ -1,5 +1,5 @@
 // Pictures of the globe from a few heights and places, to look at. Serves dist/, with public/world in it.
-//   node tools/globe/look.mjs OUT [name ...] [--size 390x700] [--tier low] [--sharp 2] [--hour 1] [--moon 7]
+//   node tools/globe/look.mjs OUT [name or label=x,z,miles up,heading,tilt ...] [--size 390x700] [--tier low] [--sharp 2] [--hour 1] [--moon 7]
 // `open` is the view the map opens with. --hour stops the sky at that hour over the Westlands, --moon is the days since new moon.
 import { createServer } from 'node:http';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -37,8 +37,9 @@ try {
   });
   await page.goto(`http://127.0.0.1:${server.address().port}/?tier=${o.tier}&hour=${o.hour}&moon=${o.moon}`);
   await page.waitForFunction(() => window.__map, null, { timeout: 60_000 });
-  for (const name of names.length ? names : Object.keys(VIEWS)) {
-    await page.evaluate((v) => v && window.__map.flight.place(...v), VIEWS[name]);
+  for (const given of names.length ? names : Object.keys(VIEWS)) {
+    const [name, numbers] = given.split('='), [x, z, ...rest] = (numbers ?? '').split(',').map(Number);
+    await page.evaluate((v) => v && window.__map.flight.place(...v), numbers ? [[x, z], ...rest] : VIEWS[name]);
     const calm = await page.evaluate(async () => {
       const { stats } = window.__map, until = performance.now() + 45_000;
       let quiet = 0;

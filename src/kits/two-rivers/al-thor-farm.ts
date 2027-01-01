@@ -23,7 +23,7 @@ export const farm: Building = {
   ],
   build(b) {
     b.put('yard', YARD, -4, 0, 4, { size: [96, 0.1, 92], seen: 0 });
-    const H = { w: 42, d: 26, h: 9.5, rise: 23 }, house = b.from(0, 0, -52), walls = house.walls(H.w, H.d);
+    const H = { w: 42, d: 26, h: 9.5, rise: 23 }, house = b.apart(0, -52), walls = house.walls(H.w, H.d);
     house.put('body', 'wood', 0, 0, 0, { size: [H.w, H.h, H.d], seen: 0, shade: 1.5 }).roof('thatch', THATCH, { w: H.w, deep: H.d, rise: H.rise, up: H.h }).gables('wood', { w: H.w, deep: H.d, rise: H.rise, up: H.h, shade: 1.5 });
     for (const k of all) { const wide = k === 'front' || k === 'back' ? H.w : H.d; walls[k].bays('boards', 'wood', wide, 1.6, { size: [undefined, H.h - 1.6], seen: 0, shade: 1.5 }); walls[k].bays('footing', 'stone', wide, 0, { size: [undefined, 1.8] }); }
     for (const k of ['front', 'back'] as const) {
@@ -36,27 +36,27 @@ export const farm: Building = {
     house.put('chimney', 'stone', -12, H.h + H.rise * 0.66, 0, { size: [4.8, 14.5, 4.2], seen: 0 });
     walls.front.put('bench', 'wood', 7, 0, 1.6);
 
-    const big = barn(b.from(-72, 0, 22, Math.PI * 0.42), 54, 32, 13, 27);
+    const big = barn(b.apart(-72, 22, Math.PI * 0.42), 54, 32, 13, 27);
     big.back.put('barn-door', 'wood', 0, 0, 0.25, { size: [12, 11, undefined], shade: 1.1 });
     for (const k of ['left', 'right'] as const) big[k].put('barn-door', 'wood', 0, 14, 0.05, { size: [7.8, 7.8, undefined], shade: 0.95 });
     for (const x of [-18, 18]) big.back.put('window-small', 'wood', x, 6, 0.25);
 
     // The pen, with a rail gate towards the yard, and the open shed and trough beside it.
-    const pen = b.from(62, 0, 36), side = pen.walls(48, 40);
+    const pen = b.apart(62, 36), side = pen.walls(48, 40);
     for (const k of all) {
       if (k !== 'left') { side[k].bays('stone-wall', 'stone', k === 'right' ? 40 : 48, 0, { seen: 0 }); continue; }
       for (const x of [-14, 14]) side.left.put('stone-wall', 'stone', x, 0, 0, { size: [10, undefined, undefined], seen: 0 });
       for (const x of [-4.5, 4.5]) side.left.put('fence', 'wood', x, 0, 0);
     }
-    const shed = b.from(56, 0, -6), S = { w: 26, d: 14, h: 8, rise: 11 };
+    const shed = b.apart(56, -6), S = { w: 26, d: 14, h: 8, rise: 11 };
     for (const x of [-12, 0, 12]) for (const z of [-6, 6]) shed.put('box', 'wood', x, -1, z, { size: [0.9, S.h + 2, 0.9], seen: 0, shade: 0.85 });
     shed.roof('thatch', THATCH, { w: S.w, deep: S.d, rise: S.rise, up: S.h }).gables('wood', { w: S.w, deep: S.d, rise: S.rise, up: S.h });
     shed.put('table', 'wood', 3, 0, 0).put('barrel', 'wood', -9, 0, 2);
-    b.put('trough', 'stone', 82, 0, 8, { size: [9, 2.2, 2.8], seen: 0 });
+    b.apart(82, 8).put('trough', 'stone', 0, 0, 0, { size: [9, 2.2, 2.8], seen: 0 });
 
-    const smoke = barn(b.from(38, 0, -66), 12, 11, 9, 9);
+    const smoke = barn(b.apart(38, -66), 12, 11, 9, 9);
     smoke.front.put('door', 'wood', 0, 0.4, 0.2, { size: [3.8, 6.6, undefined] });
-    b.put('curing-shed', 'wood', -62, 0, -70, { seen: 0 }); b.from(-62, 0, -70).put('barn-door', 'wood', 0, 0, 9.3, { size: [7.7, 8, 0.6] });
-    b.put('well', 'stone', 10, 0, -12);
+    b.apart(-62, -70).put('curing-shed', 'wood', 0, 0, 0, { seen: 0 }).put('barn-door', 'wood', 0, 0, 9.3, { size: [7.7, 8, 0.6] });
+    b.apart(10, -12).put('well', 'stone', 0, 0, 0);
   },
 };

@@ -6,6 +6,7 @@
 |---|---|
 | `npm run bake -- --max-zoom 2` | A coarse world in under a minute |
 | `python3 tools/bake/preview.py out/p.png --box X0 Y0 X1 Y1 --names` | A shaded picture of any box, without baking |
+| `npm run roads` | Lays the roads of the baked world again, in about 4 minutes |
 | `python3 tools/check/world.py` | Checks what is baked, again |
 | `python3 tools/check/world.py --against OLD/world.json --target ID` | Also checks that no place outside that area or place moved |
 
@@ -29,9 +30,11 @@
 | `ground` | `ring`, `biome`, `trees` 0 to 1, `edgeMiles`, optional `relief` in feet from valley floor to crest. Later ones win |
 | `upland` | `ring`, `elevFt`, `edgeMiles` |
 
-Points can be coarse. Coasts, rivers and ground edges are smoothed and roughened, gently near places. Roads pass through every given point and wander between them. Rivers and lakes go into `world.json` exactly as carved: a lake region takes the rings of the lakes named after it (`thousand-lakes-3` belongs to `thousand-lakes`). Rivers need no heights: each bed is made to fall all the way, its valley is cut to fit, and land beside it that would lie lower is raised. A lake region also gets `levelsFt`, the height of the water in each ring. `tools/check/world.py` fails if a river stands above the land beside it. Small islands without a ring, and places that a rough coast would drown, get a little land.
+Points can be coarse. Coasts, rivers and ground edges are smoothed and roughened, gently near places. Roads pass through every given place: see Roads. Rivers and lakes go into `world.json` exactly as carved: a lake region takes the rings of the lakes named after it (`thousand-lakes-3` belongs to `thousand-lakes`). Rivers need no heights: each bed is made to fall all the way, its valley is cut to fit, and land beside it that would lie lower is raised. A lake region also gets `levelsFt`, the height of the water in each ring. `tools/check/world.py` fails if a river stands above the land beside it. Small islands without a ring, and places that a rough coast would drown, get a little land.
 
 ## Peoples
+
+`world/trees.json` gives each region its trees. The bake doesn't read it: the map does, by the ids in `regions.json`. See "Towns and trees" in `ENGINE.md`.
 
 How people live is not in `world/`, and the bake doesn't read it. It is in `research/peoples/`, described in `PEOPLES.md`. A record finds its places by `culture` first and then by `region`, as in `places.json`, or by a place id for the odd one out. So a place with the wrong `culture` gets the wrong buildings and the wrong way of life. Ruins whose builders are gone get none.
 
@@ -58,6 +61,18 @@ Results are kept in `out/ranges`, so only the first bake after a change to a ran
 How hilly a country is comes from `relief`. `RELIEF` in `tools/solve/design.py` holds it with the reason: told by the books, inferred or ours. Flat land is a finding, never a default: a country with no entry rolls as its kind of ground does, and a little more or less from place to place. The novels call nearly all low country rolling or hilly. They tell of flat land at the city of Tear, on the Plains of Maredo, which roll so low that a rise of fifty feet counts as a tall hill, on the east bank of the Arinelle, on a heath in Illian, and in the south of Shienar, where it still rolls gently. Round Tar Valon the plain is "relatively flat" but has slow swells, low hills and hidden valleys. Each entry names its chapter where we know it: a country can change within a day's ride, as Tear does from flat farms to hilly grass. The feet, and the shape of each valley, are invention.
 
 Hills narrower than about 8 miles are too fine for the tiles. The map grows them as people fly closer (`growTile()` in `src/layers/terrain/prepare.ts`). Their height comes from the same `relief`, which the bake writes into `world.json` as a coarse grid (`meta.relief`, a point every 25 miles). They are a fifth as high in a town, since people build where the land is easiest. A great city of `world/cities.json` keeps them low as far as its edge, and its ground is city ground of its size. Where its middle is, back from the water, the bake works out as the map does and writes into `meta.relief.cities`.
+
+## Roads
+
+The bake first draws every road as a plain wandering line. Then `tools/roads` lays it again along the land, and `npm run bake` ends with that. It needs the ground as people see it, hills grown in the map included, so it runs the map's own code from `src/layers/terrain`.
+
+- A road goes through each given point that is a place, in the given order. Points in between only say roughly where it runs: the further from the straight lines between them, the dearer a mile.
+- It takes the cheapest way. A cart climbs about one foot in ten. Steeper ground costs far more, so a road goes round a hill, over the lowest gap, along the side of a valley, and back and forth where nothing else is left. Hairpins, bogs, snow and water cost extra. A crossing costs a few miles, so there are few, and straight ones. A road likes to join one that is there already.
+- First the broad way is found on a grid of a quarter mile, then each bend near it, on one of 375 feet in the mountains.
+- Each point gets the height at which the road is built, never much steeper than one in ten. `src/layers/terrain/beds.ts` digs and fills the ground beside the road to match, in the finest tiles.
+- It fails if a road misses a place, is too steep, is drawn off the way it found, or gets more than a quarter longer than it was given. Travel times in the books were turned into miles for roads that wind about as much as these.
+
+Which places a road joins comes from the books, or from `ROADS` in `tools/solve/design.py`. Every bend is invention, except where a record of the road says otherwise. The causeways of Illian stay straight.
 
 ## Rules for changing `tools/bake`
 
