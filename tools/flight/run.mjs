@@ -180,12 +180,12 @@ async function fly({ name, tier, budget, ...screen }) {
         ctx.renderer.setPixelRatio(ctx.quality.pixelRatio * 0.25);
         window.__hold = false;
         flight.place(place.pos, 0.4, 0, -40);
-        // A town is laid out a little each frame, which takes a slow machine many seconds: wait for 6 s
-        // and 120 frames without change, or 25 s where frames are slow.
+        // Until nothing in view is waiting to be made, and the count has hardly changed for 6 s and 120 frames, or
+        // for 25 s where frames are slow. The last small things keep coming in for minutes there.
         const late = performance.now() + 150_000;
-        for (let n = 0, since = performance.now(), seen = -1; performance.now() < Math.min(late, since + (n < 120 ? 25_000 : 6000)); n++) {
+        for (let n = 0, since = performance.now(), seen = 0; performance.now() < Math.min(late, since + (n < 120 ? 25_000 : 6000)); n++) {
           await new Promise(requestAnimationFrame);
-          if (stats.triangles !== seen) { seen = stats.triangles; n = 0; since = performance.now(); }
+          if (stats.waiting || Math.abs(stats.triangles - seen) > seen * 0.03) { seen = stats.triangles; n = 0; since = performance.now(); }
         }
         const done = performance.now() < late;
         await flight.land(place.pos);
