@@ -1,9 +1,9 @@
 // Shared tools for the landmark models. Units are feet, y up, north is -z.
 import {
-  BoxGeometry, BufferAttribute, BufferGeometry, CircleGeometry, Color, CylinderGeometry, Group, InstancedMesh, LatheGeometry, Matrix4, Mesh,
-  Object3D, Quaternion, Vector2, Vector3, type ShaderMaterial,
+  BoxGeometry, BufferAttribute, BufferGeometry, Color, CylinderGeometry, Group, InstancedBufferAttribute, InstancedBufferGeometry, InstancedMesh,
+  LatheGeometry, Matrix4, Mesh, Object3D, PlaneGeometry, Quaternion, Sphere, Vector2, Vector3, type ShaderMaterial,
 } from 'three';
-import { Biome, type Landmark, type Role, type StylePack } from '../contracts';
+import { Biome, FEET_PER_MILE, type Landmark, type Role, type StylePack } from '../contracts';
 import { styledMaterial } from '../core/shader';
 
 /** What the landmarks layer understands beyond the shared contract. All of it is optional. */
@@ -132,9 +132,12 @@ export class Kit {
 }
 
 // ---------- Raised ground ----------
-export interface Cover { a: Biome; b?: Biome; mix?: number; trees?: number }
+/** `layer` counts along the patch's own `layers`: 1.5 is halfway between the second and the third. */
+export interface Cover { a?: Biome; b?: Biome; mix?: number; layer?: number; trees?: number }
 export interface PatchSpec {
   rings: number; segments: number;
+  /** Grounds that follow one another, as up a mountainside. The style then joins each to the next its own way. */
+  layers?: Biome[];
   /** Feet from the centre. `ring` runs 0..rings, `turn` 0..1 starting north. */
   point(ring: number, turn: number): [x: number, z: number];
   /** Feet above sea level. */
@@ -158,7 +161,7 @@ export function patch(style: StylePack, spec: PatchSpec): Mesh {
   const g = new BufferGeometry().setIndex(index)
     .setAttribute('position', new BufferAttribute(pos, 3)).setAttribute('aGrad', new BufferAttribute(grad, 2))
     .setAttribute('aBase', new BufferAttribute(base, 3)).setAttribute('aInfo', new BufferAttribute(info, 4));
-  const mesh = new Mesh(g, landMaterial(style)), colours = Object.values(style.biomeColor).map((c) => new Color(c)), c = new Color();
+  const mesh = new Mesh(g, landMaterial(style, spec.layers)), colours = Object.values(style.biomeColor).map((c) => new Color(c)), c = new Color();
   groundData(mesh).exaggerated = true;
   groundData(mesh).reseat = (ground) => {
     for (let i = 0; i < n; i++) pos[i * 3 + 1] = spec.height(pos[i * 3], pos[i * 3 + 2], ground, Math.floor(i / row)) - ground.levelFt;
@@ -173,8 +176,9 @@ export function patch(style: StylePack, spec: PatchSpec): Mesh {
       const ny = Math.max(0.02, nor.getY(i)), gx = -nor.getX(i) / ny, gz = -nor.getZ(i) / ny, h = pos[i * 3 + 1] + ground.levelFt;
       const k = spec.cover(pos[i * 3], pos[i * 3 + 2], h, Math.hypot(gx, gz), Math.floor(i / row)), t = k.b === undefined ? 0 : k.mix ?? 0;
       grad.set([gx, gz], i * 2);
-      c.copy(colours[k.a]).lerp(colours[k.b ?? k.a], t).toArray(base, i * 3);
-      info.set([t > 0.5 ? k.b! : k.a, k.trees ?? 0, isWater(k.a) ? 1 : 0, h], i * 4);
+      const l = k.layer ?? 0, at = Math.floor(l), a = k.a ?? spec.layers![at], b = k.b ?? spec.layers?.[at + 1] ?? a;
+      c.copy(colours[a]).lerp(colours[b], spec.layers ? l - at : t).toArray(base, i * 3);
+      info.set([spec.layers ? l : t > 0.5 ? b : a, k.trees ?? 0, isWater(a) ? 1 : 0, h], i * 4);
     }
     for (const a of Object.values(g.attributes)) (a as BufferAttribute).needsUpdate = true;
     g.computeBoundingSphere();
@@ -189,7 +193,7 @@ const SURFACE = /* glsl */ `
   s.trees = 0.0; s.guess = 0.0; s.shore = 40.0;
   s.viewMiles = length(toEye);`;
 
-const landMaterial = (style: StylePack): ShaderMaterial => styledMaterial({
+const landMaterial = (style: StylePack, layers?: Biome[]): ShaderMaterial => styledMaterial({
   style, chunks: ['terrain', 'water'],
   vertex: /* glsl */ `
     attribute vec2 aGrad; attribute vec3 aBase; attribute vec4 aInfo;
@@ -209,71 +213,74 @@ const landMaterial = (style: StylePack): ShaderMaterial => styledMaterial({
       s.slope = 1.0 - 1.0 / sqrt(1.0 + dot(g, g));
       s.elevFt = vInfo.w; s.trees = vInfo.y;
       s.biomeA = vBiome; s.biomeB = vBiome; s.biomeMix = 0.0; s.baseColor = vBase;
+      ${layers ? /* glsl */ `
+        const int L[${layers.length}] = int[](${layers.join(', ')});
+        // Every second pair runs backwards, so that the mix has no jump for the style's derivatives to trip on.
+        int k = clamp(int(vInfo.x), 0, ${layers.length - 2}), odd = k & 1;
+        float up = vInfo.x - float(k);
+        s.biomeA = L[k + odd]; s.biomeB = L[k + 1 - odd]; s.biomeMix = odd == 1 ? 1.0 - up : up;` : ''}
       if (wet) s.shore = -3.0;
       vec4 c = wet ? styleWater(s, 40.0, 0.5) : styleTerrain(s);
       gl_FragColor = vec4(styleHaze(c.rgb, s.viewMiles, normalize(toEye)), 1.0);`,
   },
 });
 
-export interface SheetSpec {
-  radiusFt: number;
-  /** Feet above sea level, given the ground. */
-  height(ground: Ground): number;
-  a: Biome; b: Biome;
-  /** Share of the sheet that is there, 0..1. */
-  cover: number;
-  /** Stretches the pattern into bands round the centre. */
-  bands: boolean;
-  /** Radians a second round the centre. */
-  speed: number;
-}
+// ---------- Clouds ----------
+/** One billow of a bank: where its middle hangs, in feet (y above sea level), and its radius. */
+export interface Billow { x: number; y: number; z: number; r: number }
 
-/** A drifting lid of fog or cloud with torn edges, drawn as the style's own cloth or paint. */
-export function sheet(style: StylePack, o: SheetSpec): Mesh {
-  const g = new CircleGeometry(o.radiusFt, 48).rotateX(-Math.PI / 2).deleteAttribute('uv');
+/** A bank of cloud: round billows that face the eye and overlap into one shape. `speed` is radians a second round
+ *  the centre. Billows are round on screen however much the ground is stretched. */
+export function bank(style: StylePack, billows: Billow[], speed: number): Mesh {
+  const quad = new PlaneGeometry(2, 2), g = new InstancedBufferGeometry().setIndex(quad.index).setAttribute('position', quad.attributes.position);
+  g.setAttribute('aBillow', new InstancedBufferAttribute(Float32Array.from(billows.flatMap(({ x, y, z, r }) => [x, y, z, r])), 4));
+  g.setAttribute('aSeed', new InstancedBufferAttribute(Float32Array.from(billows, (_, i) => i), 1));
+  g.instanceCount = billows.length;
+  const { cloud } = style.glsl as StylePack['glsl'] & { cloud?: string }; // optional, like smoke
   const mesh = new Mesh(g, styledMaterial({
-    style, chunks: ['terrain'], doubleSided: true,
-    uniforms: {
-      uA: { value: new Color(style.biomeColor[o.a]) }, uB: { value: new Color(style.biomeColor[o.b]) },
-      uSheet: { value: [o.radiusFt, o.cover, o.bands ? 1 : 0, o.speed] },
-    },
+    style, chunks: cloud ? [] : ['terrain'],
+    uniforms: { uIce: { value: new Color(style.biomeColor[Biome.Ice]) } },
     vertex: /* glsl */ `
-      varying vec3 vScene; varying vec2 vAt;
-      void main() { vec4 p = modelMatrix * vec4(position, 1.0); vScene = p.xyz; vAt = position.xz; gl_Position = projectionMatrix * viewMatrix * p; }`,
+      attribute vec4 aBillow; attribute float aSeed;
+      varying vec2 vAt; varying vec3 vEye; flat varying vec3 vLobe; flat varying float vSeed, vMiles;
+      void main() {
+        float a = uTime * ${speed.toFixed(5)}, size = length(modelMatrix[0].xyz);
+        float r = aBillow.w * size * (1.0 + 0.05 * sin(uTime * 0.13 + aSeed * 2.4));
+        vec3 p = vec3(mat2(cos(a), sin(a), -sin(a), cos(a)) * aBillow.xz, aBillow.y).xzy;
+        vec4 m = viewMatrix * modelMatrix * vec4(p, 1.0), middle = viewMatrix * vec4(modelMatrix[3].xyz, 1.0);
+        vLobe = vec3(m.xy - middle.xy, r); vSeed = aSeed; vMiles = length(middle.xyz);
+        m.xy += position.xy * r;
+        vAt = m.xy - middle.xy;
+        vEye = transpose(mat3(viewMatrix)) * m.xyz;
+        gl_Position = projectionMatrix * m;
+      }`,
     fragment: {
-      head: /* glsl */ `
-        varying vec3 vScene; varying vec2 vAt; uniform vec3 uA, uB; uniform float uSheet[4];
-        float lmHash(vec2 p) { p = fract(p * vec2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x * 37.0); }
-        float lmNoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
-          return mix(mix(lmHash(i), lmHash(i + vec2(1, 0)), f.x), mix(lmHash(i + vec2(0, 1)), lmHash(i + 1.0), f.x), f.y); }
-        float lmFbm(vec2 p) { return 0.55 * lmNoise(p) + 0.3 * lmNoise(p * 2.1 + 5.0) + 0.15 * lmNoise(p * 4.3 + 9.0); }`,
+      head: `varying vec2 vAt; varying vec3 vEye; flat varying vec3 vLobe; flat varying float vSeed, vMiles; uniform vec3 uIce;\n${cloud ?? ''}`,
       main: /* glsl */ `
-        float r = length(vAt) / uSheet[0];
-        // Inner rings turn faster, wound back every so often so that they never smear out.
-        float turn = uTime * uSheet[3], n = 0.0;
-        for (int k = 0; k < 2; k++) {
-          float phase = fract(uTime / 40.0 + 0.5 * float(k)), a = turn + (phase - 0.5) * 40.0 * uSheet[3] * (1.0 - r);
-          vec2 q = mat2(cos(a), sin(a), -sin(a), cos(a)) * vAt / uSheet[0];
-          float pattern = uSheet[2] > 0.5
-            ? lmFbm(vec2(length(q + 0.06 * vec2(lmNoise(q * 4.0), lmNoise(q * 4.0 + 7.0))) * 16.0 + float(k) * 31.0, 3.0 * lmNoise(q * 1.7 + 3.0)))
-            : lmFbm(q * 9.0 + float(k) * 31.0);
-          n += pattern * (1.0 - abs(2.0 * phase - 1.0));
-        }
-        float edge = 1.0 - smoothstep(0.7, 1.0, r);
-        if (n < mix(1.0, 0.72 - 0.45 * uSheet[1], edge)) discard;
-        ${SURFACE}
-        s.normal = vec3(0.0, 1.0, 0.0); s.slope = 0.0; s.elevFt = 9000.0;
-        float pale = smoothstep(0.42, 0.68, n);
-        s.biomeA = pale > 0.5 ? ${o.b} : ${o.a}; s.biomeB = s.biomeA; s.biomeMix = 0.0;
-        s.baseColor = mix(uA, uB, pale);
-        vec4 c = styleTerrain(s);
-        gl_FragColor = vec4(styleHaze(c.rgb, s.viewMiles, normalize(toEye)), 1.0);`,
+        float miles = length(vEye);
+        ${cloud ? 'vec4 c = styleCloud(vAt, vLobe.xy, vLobe.z, vSeed, vMiles); if (c.a < 0.5) discard;' : /* glsl */ `
+        vec2 q = (vAt - vLobe.xy) / vLobe.z;
+        if (dot(q, q) > 1.0) discard;
+        Surface s;
+        s.world = vAt; s.normal = normalize(vec3(q.x, 1.0 + q.y, 0.3)); s.slope = 0.0; s.elevFt = 9000.0; s.trees = 0.0; s.guess = 0.0; s.shore = 40.0;
+        s.viewMiles = miles; s.biomeA = ${Biome.Ice}; s.biomeB = ${Biome.Ice}; s.biomeMix = 0.0; s.baseColor = uIce;
+        vec4 c = styleTerrain(s);`}
+        gl_FragColor = vec4(styleHaze(c.rgb, miles, vEye / miles), 1.0);`,
     },
   }));
+  g.boundingSphere = new Sphere(new Vector3(), Math.max(...billows.map(({ x, y, z, r }) => Math.hypot(x, y, z) + r * 1.1)));
   const data = groundData(mesh);
   data.exaggerated = true;
-  data.reseat = (ground) => { data.rideFt = o.height(ground) - ground.levelFt; };
+  data.reseat = (ground) => { data.rideFt = -ground.levelFt; };
   return mesh;
+}
+
+/** Billows side by side in a ring, `r` miles out and `y` feet up, each about `size` miles in radius. */
+export function billowRing(count: number, r: number, y: number, size: number, seed: number): Billow[] {
+  return Array.from({ length: count }, (_, i) => {
+    const wild = noise(i * 7.3, seed), a = ((i + 0.5 * (seed % 2) + 0.4 * (wild - 0.5)) / count) * 2 * Math.PI, far = (r + size * 0.5 * (wild - 0.5)) * FEET_PER_MILE;
+    return { x: far * Math.cos(a), z: far * Math.sin(a), y: y + 1_800 * (noise(i * 5.1, seed + 40) - 0.5), r: size * (0.8 + 0.4 * wild) * FEET_PER_MILE };
+  });
 }
 
 /** Puts an object on the raised ground at a point, `heightFt` above sea level. */
