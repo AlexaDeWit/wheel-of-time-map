@@ -45,6 +45,7 @@
 /* With a mouse it keeps to the edges, clear of the globe and the Wheel: a line along the bottom, the list beside its button. */
 .flight-hint.line { top: auto; bottom: 18px; max-width: calc(100% - 180px); }
 .flight-hint.keys { top: auto; left: auto; right: 74px; bottom: 18px; transform: none; }
+@media (any-pointer: coarse) { .flight-hint.keys { right: 142px; } } /* a laptop with a touch screen shows the stick too */
 /* On a narrow screen search and notices fill the top, so the hint sits beside the stick. */
 @media (max-width: 719px) and (min-height: 481px) {
   .flight-hint, .flight-hint.line, .flight-hint.keys {
