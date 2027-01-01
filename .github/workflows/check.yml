@@ -22,7 +22,7 @@ jobs:
       - run: python3 tools/check/run.py
   app:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     strategy:
       matrix: { screen: [phone, desktop] }
     steps:

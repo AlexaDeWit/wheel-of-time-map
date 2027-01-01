@@ -181,15 +181,19 @@ async function fly({ name, tier, budget, ...screen }) {
         ctx.renderer.setPixelRatio(ctx.quality.pixelRatio * 0.25);
         window.__hold = false;
         flight.place(place.pos, 0.4, 0, -40);
-        // A town is laid out a little each frame, which takes a slow machine many seconds: wait for 30 frames and 6 s without change.
-        for (let n = 0, since = performance.now(), seen = -1, late = since + 90_000; (n < 30 || performance.now() < since + 6000) && performance.now() < late; n++) {
+        // Until nothing in view is waiting to be made, and the count has hardly changed for 6 s and 120 frames, or
+        // for 25 s where frames are slow. The last small things keep coming in for minutes there.
+        const late = performance.now() + 150_000;
+        for (let n = 0, since = performance.now(), seen = 0; performance.now() < Math.min(late, since + (n < 120 ? 25_000 : 6000)); n++) {
           await new Promise(requestAnimationFrame);
-          if (stats.triangles !== seen) { seen = stats.triangles; n = 0; since = performance.now(); }
+          if (stats.waiting || Math.abs(stats.triangles - seen) > seen * 0.03) { seen = stats.triangles; n = 0; since = performance.now(); }
         }
+        const done = performance.now() < late;
         await flight.land(place.pos);
-        return true;
+        return done ? 'done' : 'changing';
       }, ids);
       if (!there) { problems.push(`${label}: none of ${ids} is in this world`); continue; }
+      if (there === 'changing') console.log(`${name} ${label}: still changing after 150 s, so its picture may be unfinished`);
       await settle(label);
       // Asked once the ground is still: a finer tile may come in on the very frame of the landing.
       const feet = await evaluate(() => {
