@@ -98,6 +98,10 @@ For tile, slate or shingle, don't model a roof by hand. `pitched(cover, [bay, he
 
 **A frieze under the eaves**, as in Ghealdan, needs room above the top windows. Give the row of windows a limit to stay below: `frieze()` and `rows()` in `ghealdanin/build.ts`.
 
+**A round building** is a ring of flat sides, as the Hall of the Counsels is (`far-madding/counsels.ts`): thirty-two of them, with `side(radius)` in `civic-parts.ts` for how wide each is. Every part is as wide as one side, so a column, a carving and a step are each drawn once.
+
+**Low eaves over the street**, as in Far Madding, are a strip of their own hung below the town's roof line: `hall()` in `far-madding/build.ts`, asked for `eaves`. Stand doors clear of the footing (0.6) and window panes clear of the wall's stones (0.3), or the stones show through them.
+
 **A building that is a sculpture**, like Tar Valon's Blue Cat, is a few large one-off shapes (`tar-valon/cat-parts.ts`) built from rings along a curve. The same curve then places the doors and windows on its skin, so they always lie on the surface. Break up a great smooth body with brows, lines and a second tone.
 
 `quarter` says where a house is found: `village`, `outer` (the outer town round a city), `city` or `inner` (its finest part). Each quarter gets a lane in the gallery and is counted by itself for the limit on kinds.
@@ -172,6 +176,8 @@ The towns lay out stretches of houses under one roof (`Home` in `settlements/pla
 A town and its kit must use the same materials, or a house changes colour as one comes near. Andor's do not yet: the towns' `BRICK` is dyed orange (`wall|Desert`), and the books' brick there is red, which the kit dyes `wall|Rock`. The towns' `SLATE` is red too, in the Woven style. Change the towns' entry when the two are joined.
 
 Arad Doman's shape changes too: the towns draw `stack`, with each floor a little askew, and the books say perfectly square with a ridge at each floor. So the kit's city houses are `flat`, and their woods and washes are dyes (`domani/mats.ts`) where the towns use the bare roles.
+
+Toman Head's walls are `stone|Snow` laid at shade 0.16 (`toman-head/mats.ts`), because the towns' `DARK` comes out the colour of wine in Woven and the books say dark stone. So when they are joined the far house needs the same dye and the same shade. Its villages are `flat`, and those of Almoth Plain are white under thatch, in a kit of their own: the towns draw all of them as Falme.
 
 **Many domes and towers** (`taraboner/build.ts`). `domed()` and `towered()` put up a whole dome or tower with its drum, gold, lace and spike, and `range()` in `palaces.ts` a wing of a palace out of `facade` bays 24 ft wide. The Panarch's Palace covers twenty acres with them. `fretwork` is a ceiling to look up at, and `twin()` in `curves.ts` draws Tarabon's double-pointed arch.
 

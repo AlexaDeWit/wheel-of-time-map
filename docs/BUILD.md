@@ -34,6 +34,7 @@ research/        copies of the research JSON, append and correct only
 world/
   skeleton/      coastlines, great ranges, rivers and roads that cross areas; places.solved.json
   cities.json    how large the great cities are, and whether that is told, inferred or a guess
+  country.json   where the country lies that the books describe, and how far houses run on outside a town
   areas/<id>/    area.json, geometry.json, places.json, notes.md
                  spots/<place-id>/   one place, raised on its own
   areas/STATUS.json   level, score inputs, who holds it
@@ -66,7 +67,7 @@ public/world/    baked output, never edited by hand
 
 ### Tiles
 
-Quadtree, root tile 8,192 miles, 257 samples a side. z3 is 4 miles a sample, z5 is 1 mile, z7 a quarter mile (1,500 ft). Closer than that, the terrain shader adds fine detail by ground type. A tile is estimated at 50 to 135 KB, from synthetic terrain; quantise heights to 8 ft at z0 to z4.
+Quadtree, root tile 8,192 miles, 257 samples a side. z3 is 4 miles a sample, z5 is 1 mile, z7 a quarter mile (1,500 ft). Closer than that, the terrain shader adds fine detail by ground type. A tile is estimated at 50 to 135 KB, from synthetic terrain; quantise heights to 32 ft at z0 and z1, where samples are 32 and 16 miles apart, and to 8 ft at z2 to z4.
 
 - z0 to z3: whole world. z4: all land. That is the first map, estimated at under 40 MB in total.
 - z5 and deeper: only where an area has earned it. The viewer draws the finest tile that exists, so different depths side by side are normal.

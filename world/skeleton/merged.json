@@ -1,10 +1,15 @@
 {
  "format": 1,
  "files": [
+  "build-order",
+  "countryside",
   "distances",
   "far-lands",
   "heartlands-north",
-  "heartlands-south"
+  "heartlands-south",
+  "locations",
+  "ruins",
+  "stedding"
  ],
  "features": [
   {
@@ -5957,6 +5962,7 @@
    "status": "inhabited",
    "terrain": "A city of mountains. The three highest within the walls rise nearly a mile and have been sheared off flat.",
    "look": "Three towered ringwalls inside a dry moat a hundred paces wide, crossed by two dozen bridges with a fortress at the mouth of each. Glazed tile roofs of every colour climb terraced slopes planted with trees and orchards.",
+   "population": "as large as Tear",
    "landmarks": [
     {
      "name": "Aesdaishar Palace",
@@ -6004,6 +6010,10 @@
     {
      "book": "Map",
      "note": "position read loosely off the novels' colour map, 2.4 miles per map unit"
+    },
+    {
+     "book": "Companion",
+     "note": "as large as Tear or Far Madding"
     },
     {
      "book": "Map",
@@ -6060,6 +6070,10 @@
       {
        "book": "Map",
        "note": "position read loosely off the novels' colour map, 2.4 miles per map unit"
+      },
+      {
+       "book": "Companion",
+       "note": "as large as Tear or Far Madding"
       }
      ],
      "file": "heartlands-north"
@@ -6091,6 +6105,10 @@
       {
        "book": "Map",
        "note": "position read loosely off the novels' colour map, 2.4 miles per map unit"
+      },
+      {
+       "book": "Companion",
+       "note": "as large as Tear or Far Madding"
       }
      ],
      "file": "heartlands-north"
@@ -9912,6 +9930,7 @@
    "terrain": "On a spit at the very tip of Toman Head. Cliffs stand on both sides of the harbour mouth and the town climbs the hollow between them.",
    "look": "Dark stone houses with slate roofs on cobbled streets, taller toward the top of the hollow, above stone docks.",
    "note": "Stands on the site of ancient Miereallen in Safer.",
+   "population": "about 25,000",
    "pos": [
     -2070,
     -565
@@ -9959,6 +9978,10 @@
      "note": "on the site of Miereallen"
     },
     {
+     "book": "Companion",
+     "note": "largest town on Toman Head, about 25,000 people"
+    },
+    {
      "book": "Map",
      "note": "colour map in the novels, rescaled (east-west x0.83)"
     },
@@ -10000,6 +10023,10 @@
        "book": "World",
        "ch": 19,
        "note": "on the site of Miereallen"
+      },
+      {
+       "book": "Companion",
+       "note": "largest town on Toman Head, about 25,000 people"
       }
      ],
      "file": "heartlands-south"
@@ -10024,6 +10051,10 @@
        "book": "World",
        "ch": 19,
        "note": "on the site of Miereallen"
+      },
+      {
+       "book": "Companion",
+       "note": "largest town on Toman Head, about 25,000 people"
       }
      ],
      "file": "heartlands-south"
@@ -12792,6 +12823,7 @@
    "status": "inhabited",
    "terrain": "Surrounded by a marsh that runs for miles, crossed by raised earth causeways. A long breakwater guards the harbour.",
    "look": "Unwalled city of pale stone, all towers and palaces, under red and green roof tiles and cut by canals, some about thirty paces wide.",
+   "population": "as large as Cairhien or Caemlyn",
    "pos": [
     -445,
     -1860
@@ -12862,6 +12894,11 @@
      "ch": 9
     },
     {
+     "book": "TDR",
+     "ch": 41,
+     "note": "as large as Cairhien or Caemlyn"
+    },
+    {
      "book": "Map",
      "note": "colour map in the novels, rescaled (east-west x0.83)"
     },
@@ -12915,6 +12952,11 @@
       {
        "book": "TGH",
        "ch": 9
+      },
+      {
+       "book": "TDR",
+       "ch": 41,
+       "note": "as large as Cairhien or Caemlyn"
       }
      ],
      "file": "heartlands-south"
@@ -12953,6 +12995,11 @@
       {
        "book": "TGH",
        "ch": 9
+      },
+      {
+       "book": "TDR",
+       "ch": 41,
+       "note": "as large as Cairhien or Caemlyn"
       }
      ],
      "file": "heartlands-south"
@@ -12993,6 +13040,11 @@
       {
        "book": "TGH",
        "ch": 9
+      },
+      {
+       "book": "TDR",
+       "ch": 41,
+       "note": "as large as Cairhien or Caemlyn"
       }
      ],
      "file": "heartlands-south"
@@ -31338,6 +31390,7 @@
    "status": "inhabited",
    "terrain": "Flat ground beside the river just above the delta, with farms and then rolling grassland to the east. Only the outer streets turn to mud (guide), where people wear raised clogs.",
    "look": "Sprawling, flat city of narrow winding streets. Roofs of slate and tile rise to sharp corners. Inside the high dark gray wall are balconied towers and palaces with squared white domes. The Stone looms over all of it.",
+   "population": "300,000 just before the Last Battle",
    "pos": [
     105,
     -1515
@@ -31436,6 +31489,10 @@
      "ch": 50
     },
     {
+     "book": "Companion",
+     "note": "300,000 people"
+    },
+    {
      "book": "Map",
      "note": "colour map in the novels, rescaled (east-west x0.83)"
     },
@@ -31504,6 +31561,10 @@
       {
        "book": "World",
        "ch": 50
+      },
+      {
+       "book": "Companion",
+       "note": "300,000 people"
       }
      ],
      "file": "heartlands-south"
@@ -31557,6 +31618,10 @@
       {
        "book": "World",
        "ch": 50
+      },
+      {
+       "book": "Companion",
+       "note": "300,000 people"
       }
      ],
      "file": "heartlands-south"
@@ -31610,6 +31675,10 @@
       {
        "book": "World",
        "ch": 50
+      },
+      {
+       "book": "Companion",
+       "note": "300,000 people"
       }
      ],
      "file": "heartlands-south"
