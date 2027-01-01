@@ -122,6 +122,12 @@ In a row, leave out windows on the sides that touch a neighbour (`plot.place`). 
 
 `says` lists what is known, as in [PEOPLES.md](PEOPLES.md): each line is **book**, **inferred**, **history** or **guess**. Book and inferred need a chapter. Anything but book needs a `why`, and history names in `read` the real work that you read. Write in your own words. Check the novels and not only a wiki, and never commit text, pictures or traced plans from them. `ground` is the land it covers.
 
+### People who travel
+
+`travelers/` is no kit: it holds what the Tuatha'an, the Seanchan army and Luca's show share, and their kits spread its parts into their own. `wagon.ts` has the house on wheels in pieces that all go in one place at one size, each in a paint of its own (`houseWagon()` in `build.ts` puts them up), and cages on the same wheels. `tents.ts` has tents from a soldier's to a general's, an open pavilion and a showground's canvas wall. `beasts.ts` has horses, dogs, lions, bears, boar-horses and raken; `camp.ts` has fires, horselines, washing, poles, stores and broad oaks. `stuffs.ts` names the paints. Call `settle(b.parts)` at the end of a recipe that uses `RED`.
+
+Cloth seen from both sides needs two faces a little apart (`cloth()` does that), and it should hardly billow: a wide, wavy sheet breaks into patches of light and shade.
+
 ## Walls and towers
 
 `common` has parts for fortifications that carry nobody's style (`src/kits/walls.ts`). Use them by name from any kit, and keep what gives a people its look, such as the shape of a tower's roof, in that people's own folder.
