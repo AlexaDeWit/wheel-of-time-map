@@ -16,6 +16,7 @@ The worked example is `src/kits/two-rivers/`. Read it beside this page.
 | `src/kits/<culture>/<building>.ts` | One named building. Its `id` is that of its record in `research/structures/`, the catalogue of named buildings, which has a pull request of its own |
 | `src/kits/common.ts` | Parts that could stand anywhere: benches, barrels, fences, a sign. Shared, so add to it in a small pull request of its own |
 | `src/kits/format.ts`, `model.ts` | The types, `Raise` (places parts) and `Model` (builds a shape). Owned by the kit thread: ask before changing them |
+| `src/kits/roofs.ts` | Makes roof parts of tile or slate in any size, for a pitched or a hip roof |
 | `src/kits/ruin.ts` | Turns any finished building into a ruin |
 
 One builder has one culture's folder. `src/kits/` must run in a worker, so only `geometry.ts` and `all.ts` may import three.js.
@@ -57,6 +58,7 @@ Nothing ever moves or changes size. The top form is made for a desktop. A phone 
 - `b.walls(w, d)` gives `front`, `back`, `left` and `right`, each with x along that wall and z out of it. Use it for everything that hangs on a wall.
 - `b.bays(part, material, length, y)` fills a length with whole bays.
 - `b.roof()` and `b.gables()` lay a pitched roof and close its ends. A roof part comes in two: `thatch`, and `thatch-end` with its edge at +x.
+- `b.hip()` lays a hip roof, out of two halves.
 - `signs()` hangs a sign on a wall and puts what it shows on both sides of its board. **Every inn gets one.** If the books don't say what it shows, invent something that fits its name and mark it as a guess.
 - `b.from(x, y, z, turn)` gives a frame of its own, for a stable across the yard.
 - Use `b.rng`, `b.between` and `b.pick` for chance, and never `Math.random`: the same seed must give the same house.
@@ -70,11 +72,16 @@ A house gets a `Plot` and must cover exactly the plain house that stands there f
 | `shape` | Walls | Roof |
 |---|---|---|
 | `gable` | `body` | `b.roof()` and `b.gables()` |
-| `hip`, `cone` | `body` | One part of size `[w * EAVES, rise, deep]` at y = `h`. Its plain form must match the town's own `hip` or `cone`. The town's shape itself will do for a start |
+| `hip` | `body` | `b.hip()` with a part from `hipped()`. Its two halves together have the town's own outline |
+| `cone` | `body` | One part of size `[w * EAVES, rise, deep]` at y = `h`. Its plain form must match the town's own `cone`. The town's shape itself will do for a start |
 | `flat` | `block`, which has a lid | None. A parapet, a stair or a roof garden is detail |
 | `stack` | `stack`, or one part with its outline | None |
 
-Only `gable` has been built and looked at so far. Whoever makes the first of another shape checks it closely from near and far, and improves this page.
+Only `gable` and `hip` have been built and looked at so far. Whoever makes the first of another shape checks it closely from near and far, and improves this page.
+
+For tile, slate or shingle, don't model a roof by hand. `pitched(cover, [bay, height, depth])` in `roofs.ts` gives a bay and its end, and `hipped(cover, [w, rise, deep])` half a hip roof, both with a plain form that fits. Model one at the middle of the sizes you need: it stretches by about half as much again each way. The larger the part, the larger its tiles, because a part may have only so many triangles. So give a great roof a part of its own.
+
+`quarter` says where a house is found: `village`, `outer` (the outer town round a city), `city` or `inner` (its finest part). Each quarter gets a lane in the gallery and is counted by itself for the limit on kinds.
 
 In a row, leave out windows on the sides that touch a neighbour (`plot.place`). The test checks all of it.
 

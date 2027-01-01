@@ -3,11 +3,13 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { allKits } from './all';
 import { EAVES } from '../layers/settlements/plan';
+import { shape } from '../layers/settlements/shapes';
 import { common } from './common';
 import { EAVE, SAG, type Form, type Forms, type Placed, type Say } from './format';
 import { apart, modelled } from './geometry';
 import { Model } from './model';
-import { lane, plotFor, raiseBuilding, raiseHouse } from './plots';
+import { PANTILE, SLATES, hipped, pitched } from './roofs';
+import { lane, plotFor, quartersOf, raiseBuilding, raiseHouse } from './plots';
 import { DECAYS, ruin } from './ruin';
 
 const volume = ({ pos }: Model) => { let v = 0; for (let i = 0; i < pos.length; i += 9) { const [a, b, c, d, e, f, g, h, k] = pos.slice(i, i + 9); v += (a * (e * k - f * h) - b * (d * k - f * g) + c * (d * h - e * g)) / 6; } return v; };
@@ -44,6 +46,24 @@ describe.each(sets)('parts of %s', (_, forms) => {
   });
 });
 
+describe.each([['tile', PANTILE], ['slate', SLATES]] as const)('a roof of %s', (_, cover) => {
+  const size = [44, 16, 30] as const, half = hipped(cover, size), { bay, end } = pitched(cover, [8, 18, 37]), great = hipped(cover, [72, 15, 72]);
+  it('can be drawn, and its plain form can stand in for it', () => {
+    for (const form of [half, great, bay, end]) {
+      const fine = modelled(form.fine), plain = modelled(form.plain as (m: Model) => void);
+      expect(fine.triangles).toBeLessThanOrEqual(2600);
+      expect(Math.abs(tone(fine) - tone(plain))).toBeLessThan(0.2);
+      expect(Math.hypot(...apart(form).map((v, i) => v * form.size[i]))).toBeLessThan(1.3);
+    }
+  });
+  it('covers in two halves what the plain hip of the towns covers', () => {
+    const corners = (pos: ArrayLike<number>, by: readonly number[], turns: number[]) => new Set(turns.flatMap((t) => Array.from({ length: pos.length / 3 }, (_, i) => [pos[i * 3] * t, pos[i * 3 + 1], pos[i * 3 + 2] * t].map((v, k) => (v * by[k] + 0).toFixed(2)).join()).filter((c) => !c.includes('-0.78'))));
+    const ours = corners(modelled(half.plain as (m: Model) => void).pos, [1, 1, 1], [1, -1]), towns = corners(shape('hip').getAttribute('position').array, size, [1]);
+    const sorted = (s: Set<string>) => [...s].map((c) => c.replaceAll('-0.00', '0.00')).sort().filter((c, i, l) => c !== l[i - 1]);
+    expect(sorted(ours)).toEqual(sorted(towns));
+  });
+});
+
 const fair = (says: readonly Say[]) => { for (const s of says) {
   if (s.basis === 'book' || s.basis === 'inferred') expect(s.src?.length, s.what).toBeGreaterThan(0);
   if (s.basis === 'history') expect(s.read?.length, s.what).toBeGreaterThan(0);
@@ -63,8 +83,8 @@ describe.each(allKits.map((k) => [k.id, k] as const))('%s', (id, kit) => {
     const ids = [...kit.houses, ...kit.buildings].map((h) => h.id);
     expect(new Set(ids).size).toBe(ids.length);
   });
-  it('has its plain houses in few enough kinds of part to draw at once', () => {
-    const kinds = new Set(lane(kit, 1500).map((p) => `${p.shape}/${p.mat.includes('|') ? 'dyed' : p.mat}`));
+  it.each(quartersOf(kit))('has the plain houses of a street (%s) in few enough kinds of part to draw at once', (quarter) => {
+    const kinds = new Set(lane(kit, 1500, 7, quarter).map((p) => `${p.shape}/${p.mat.includes('|') ? 'dyed' : p.mat}`));
     expect(kinds.size).toBeLessThanOrEqual(32);
   });
   it.each(kit.houses.map((h) => [h.id, h] as const))('house %s covers the plain house that stands there from afar', (_, house) => {
@@ -76,7 +96,11 @@ describe.each(allKits.map((k) => [k.id, k] as const))('%s', (id, kit) => {
       expect(walls.map((p) => [p.w, p.h, p.d, p.x, p.z, p.up, p.mat])).toEqual([[plot.w, plot.h, plot.deep, 0, 0, 0, plot.body]]);
       const shape = house.shape ?? 'gable';
       if (shape === 'flat' || shape === 'stack') expect(roof).toEqual([]);
-      else if (shape !== 'gable') expect(roof.map((p) => [p.w, p.h, p.d, p.up])).toEqual([[plot.w * EAVES, plot.rise, plot.deep, plot.h]]);
+      else if (shape !== 'gable') {
+        // One part, or two halves that face opposite ways.
+        expect(roof.length === 1 || (roof.length === 2 && Math.abs(Math.cos(roof[0].turn) + Math.cos(roof[1].turn)) < 1e-6)).toBe(true);
+        for (const p of roof) expect([p.w, p.h, p.d, p.up, p.x, p.z]).toEqual([plot.w * EAVES, plot.rise, plot.deep, plot.h, 0, 0]);
+      }
       else expect(roof.reduce((s, p) => s + p.w, 0)).toBeCloseTo(plot.w);
       if (shape === 'gable') for (const p of roof) { expect(p.d).toBeCloseTo(plot.deep * EAVE); expect(p.up + p.h).toBeCloseTo(plot.h + plot.rise); expect(p.up).toBeCloseTo(plot.h - SAG * plot.rise); }
       expect(parts.length).toBeLessThanOrEqual(110);

@@ -2,7 +2,7 @@
 // it. Pure, like layers/settlements/plan.ts: the same seed gives the same building, and a worker can run all of it.
 import type { Basis, HistorySource, Source } from '../contracts';
 import { DARK, type Mat } from '../layers/settlements/kits';
-import { Use, type Part } from '../layers/settlements/plan';
+import { EAVES, Use, type Part } from '../layers/settlements/plan';
 import { seeded, type Rng } from '../layers/settlements/random';
 import type { Shape } from '../layers/settlements/shapes';
 import type { Model } from './model';
@@ -93,7 +93,13 @@ export class Raise {
     }
     return this;
   }
-  /** The ends of such a roof, in the material of the walls. On an ordinary house they start out as roof from afar. */
+  /** A hip roof over walls w by deep, out of two halves made by hipped() in roofs.ts. In the simple form it covers exactly what
+   *  the town's plain `hip` covers. */
+  hip(name: string, mat: Mat, { w, deep, rise, up, as, shade }: Omit<Roof, 'place'>): this {
+    for (const turn of [0, Math.PI]) this.put(name, mat, 0, up, 0, { size: [w * EAVES, rise, deep], turn, as, seen: 0, shade });
+    return this;
+  }
+  /** The ends of such a pitched roof, in the material of the walls. On an ordinary house they start out as roof from afar. */
   gables(mat: Mat, { w, deep, rise, up, as, shade }: Roof): this {
     const { left, right } = this.walls(w, deep);
     for (const end of [left, right]) end.put('gable-wall', mat, 0, up, 0, { size: [deep, rise, 1], as, seen: 0, shade });
@@ -115,11 +121,16 @@ export interface Plot {
   /** Its main materials, which the far house has too. */
   body: Mat; roof: Mat;
 }
+/** Where in a country a house stands: in a village or on a farm, in the outer town round a city, in the city, or in its
+ *  finest part. */
+export type Quarter = 'village' | 'outer' | 'city' | 'inner';
 /** An ordinary house, of which a town has thousands. One that puts up a `walls` box of the plot's size and a `roof` over it. */
 export interface House {
   id: string; name: string;
   /** How common it is among its people's houses. */
   weight: number;
+  /** Where it is found. Everywhere, if not given. */
+  quarter?: readonly Quarter[];
   /** The far house's shape, as in the towns' kits. `gable` if not given. `flat` and `stack` have no roof of their own. */
   shape?: 'gable' | 'hip' | 'cone' | 'flat' | 'stack';
   /** Rise of the roof against the depth of the house. 0.72 to 0.88 if not given. */
