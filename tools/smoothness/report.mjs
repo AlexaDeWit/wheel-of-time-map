@@ -19,7 +19,7 @@ const freedMB = (f, before) => Math.max(before ? before.heapEndMB - f.heapMB : 0
 /** What a slow frame was doing, most telling first. */
 export function causes(f, before, usual) {
   const out = [];
-  if (f.shaders) out.push(`${f.shaders} shader${f.shaders > 1 ? 's' : ''} made`);
+  if (f.shaders) out.push(`${f.shaders} shader${f.shaders > 1 ? 's' : ''} made${f.stalls === 0 ? ' in the background' : ''}`);
   if (f.textureKB > 64) out.push(`${round(f.textureKB, 0)} KB of textures uploaded`);
   if (f.bufferKB > Math.max(64, usual.bufferKB * 2)) out.push(`${round(f.bufferKB, 0)} KB of geometry uploaded`);
   const freed = freedMB(f, before);
@@ -49,6 +49,7 @@ export function summarise({ frames, long, memory }, planned) {
     uploadMB: round(frames.reduce((n, f) => n + f.bufferKB + f.textureKB, 0) / 1024),
     missing: frames.filter((f) => f.missing).length,
     shaders: frames.reduce((n, f) => n + f.shaders, 0),
+    stalls: frames.reduce((n, f) => n + (f.stalls ?? 0), 0),
     heapDrops: frames.filter((f, i) => freedMB(f, frames[i - 1]) > 2).length,
     ...(memory && { memory: { gpuMB: Math.round(memory.gpuMB), pageMB: Math.round(memory.pageMB) } }),
     parts: Object.fromEntries(Object.keys(usual.parts).map((k) => [k, p99Of(k)])),

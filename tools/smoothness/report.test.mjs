@@ -12,7 +12,8 @@ describe('the smoothness report', () => {
     for (const o of [{ between: 29 }, { ms: 29, between: 12.7 }]) { const frames = calm(); frames[100] = frame(o); expect(summarise({ frames, long: [] }, 200).lateFrames).toBe(1); }
   });
   it.each([
-    [{ ms: 60, shaders: 2 }, '2 shaders made'],
+    [{ ms: 60, shaders: 2, stalls: 1 }, '2 shaders made'],
+    [{ ms: 60, shaders: 1, stalls: 0 }, '1 shader made in the background'],
     [{ ms: 40, textureKB: 900 }, '900 KB of textures uploaded'],
     [{ ms: 40, bufferKB: 5000 }, '5000 KB of geometry uploaded'],
     [{ ms: 30, heapMB: 20, heapEndMB: 20 }, 'memory clean-up of 30 MB'],

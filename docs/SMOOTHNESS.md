@@ -18,7 +18,7 @@ It takes a few minutes. It uses the baked world if `dist/` holds one, else the t
 - **Worst frames** are listed with their time in the flight and their causes: shaders made, textures or geometry uploaded, downloads arriving, memory clean-ups, a slow layer, or work between frames.
 - **Counts carry over to real devices:** draw calls, triangles, uploads, shaders made in flight. **Times do not**, quite: drawing and compute passes are skipped, since this environment draws in software, and a phone is imitated by slowing the processor four times. Trees are missing from its triangles, because the graphics card picks them; the flight check counts them. So the check can't see a graphics card that is overloaded. Watch triangles and draw calls for that, against the phone budget in [ENGINE.md](ENGINE.md).
 - **Memory** is read at the end of each flight, at rest and after a clean-up: what the map holds on the graphics card, and in the page. A phone closes a tab that takes too much. Above `MEMORY_LIMIT` in `report.mjs`, both together, the check fails. Find what can go before you raise it. The canvas isn't in it, nor the edge smoothing that real graphics cards add, about 25 MB on a phone.
-- Shaders made in flight are the likeliest hitch on a phone, and take far longer there than here. Aim for none.
+- Shaders made in flight are the likeliest hitch on a phone, and take far longer there than here. Those not made in the background stop the page: aim for none. A material's first use can also cost `render` 20 to 40 ms on the imitated phone with no shader counted, while three.js writes the shader's text. Both go away with `warm()` from `src/core/shader.ts`, once for each material, before it is needed.
 
 Every frame of the last run is in `out/smoothness/`.
 

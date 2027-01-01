@@ -4,7 +4,7 @@
 import { Mesh, PlaneGeometry, Vector3, Vector4, type Node, type NodeMaterial, type Object3D } from 'three/webgpu';
 import { Discard, cameraProjectionMatrix, length, mix, modelWorldMatrix, positionGeometry, uniform, uniformArray, varying, vec3, vec4 } from 'three/tsl';
 import type { Ctx, Frame, StylePack } from '../../contracts';
-import { columnOf, styledMaterial, toView, unview } from '../../core/shader';
+import { columnOf, styledMaterial, toView, unview, warm } from '../../core/shader';
 
 export const PUFFS = 20;
 const DRIFT = 0.003;     // lives a second
@@ -13,7 +13,7 @@ const FADES = 600, SEEN = 1000; // vent radii from the camera between which a pl
 const LOOK_EVERY = 0.5;  // seconds between looks through the scene, as models swap levels
 
 const geometry = new PlaneGeometry(1, 1).translate(0.5, 0.5, 0); // corners 0..1
-interface Plume { mesh: Mesh; puffs: Vector3[]; age: Vector3; box: Vector4; miles: number }
+interface Plume { mesh: Mesh; puffs: Vector3[]; age: Vector3; box: Vector4; miles: number; /** Its shader is made. */ ready: boolean }
 
 let ctx: Ctx, plumes: Plume[] = [], vents: Object3D[] = [], wait = 0, dressed = false;
 const at = new Vector3(), size = new Vector3(), right = new Vector3(), up = new Vector3(), back = new Vector3(), out = new Vector3(), eye = new Vector3(), here = new Vector4();
@@ -80,7 +80,7 @@ export const smoke = {
       mesh.frustumCulled = false;
       mesh.visible = false;
       ctx.scene.add(mesh);
-      return { mesh, puffs: Array.from({ length: PUFFS }, () => new Vector3()), age: new Vector3(), box: new Vector4(), miles: 1 };
+      return { mesh, puffs: Array.from({ length: PUFFS }, () => new Vector3()), age: new Vector3(), box: new Vector4(), miles: 1, ready: false };
     });
     smoke.restyle(c.style);
   },
@@ -101,7 +101,7 @@ export const smoke = {
     back.setFromMatrixColumn(ctx.camera.matrixWorld, 2);
     plumes.forEach((p, i) => {
       const v = near[i];
-      p.mesh.visible = !!v && dressed;
+      p.mesh.visible = !!v && dressed && p.ready;
       if (!p.mesh.visible) return;
       // The vent from the eye, in vent radii. Once it is well out of the picture, or behind, the tail may still be in it.
       eye.set(v.x, v.y, v.z).sub(ctx.camera.position).divideScalar(v.radius);
@@ -116,8 +116,12 @@ export const smoke = {
   restyle(style: StylePack) {
     undress();
     if (!style.shade.smoke) { for (const p of plumes) p.mesh.visible = false; return; }
-    for (const p of plumes) p.mesh.material = makeMaterial(style, p);
     dressed = true;
+    for (const p of plumes) { // made before the first vent is near, and not when it comes into view
+      const mine = (p.mesh.material = makeMaterial(style, p)), current = () => dressed && p.mesh.material === mine;
+      p.ready = false;
+      warm(p.mesh, ctx, current).then(() => { if (current()) p.ready = true; });
+    }
   },
   dispose() {
     undress();

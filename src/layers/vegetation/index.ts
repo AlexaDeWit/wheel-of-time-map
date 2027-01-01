@@ -120,6 +120,9 @@ function dress(style: StylePack) {
   const tint: Partial<Record<Kind, Biome>> = { broad: Biome.Forest, conifer: Biome.Conifer, scrub: Biome.Hills };
   materials = KINDS.map((k) => style.material(ROLE[k], { place: rooted(pool), tint: tint[k] === undefined ? undefined : style.biomeColor[tint[k]] }));
   pool.meshes.forEach((m, i) => { m.material = materials[Math.floor(i / SHAPES.length)]; });
+  // One of each kind: meshes with the same material share its shader. Left to the first tree in view, they stop a phone.
+  const mine = materials;
+  for (let i = 0; i < pool.meshes.length; i += SHAPES.length) warm(pool.meshes[i], ctx, () => materials === mine);
 }
 
 const lap = () => ctx.world.meta.xMax - ctx.world.meta.xMin;
@@ -270,7 +273,6 @@ const vegetation: Layer = {
     pool = new Picked({ slots: SLOTS[c.quality.tier], perSlot: CELLS * CELLS, own: FIELDS / 4, slot: 1, shapes, room: ROOM[c.quality.tier], pick });
     dress(c.style);
     for (const m of pool.meshes) c.scene.add(m);
-    warm(pool.meshes[0], c); // the others share its shader
     const tell = (x0: number, y0: number, x1: number, y1: number, wide: number) => {
       const x = ctx.flight.pos[0] + wrapNear((x0 + x1) / 2 - ctx.flight.pos[0]), half = (x1 - x0) / 2, [px, py] = ctx.flight.pos, far = FARTHEST + 1 + 2 * WIDE; // as far as begin() keeps squares
       if (Math.abs(x - px) > half + far || y0 > py + far || y1 < py - far) return;
