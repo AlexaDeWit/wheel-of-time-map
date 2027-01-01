@@ -15,6 +15,7 @@ def P(i, dx=0.0, dy=0.0, *rest):
 # ---- Hand moves -------------------------------------------------------------------------------
 # Places whose own statements leave them loose, set where the drawn rivers and roads need them.
 MOVE = {
+    "al-thor-farm": ([-1228.3, -602], "The farm lies in the Westwood, a cart ride west of Emond's Field, among woods not far off the Quarry Road. Perrin, riding north, crosses the road before he reaches it, so it should stand on the north side. No distance from the village is told. About six miles fits Rand dragging his father to the village within one night.", 5),
     "maerone": ([29.3, -743], "On the Cairhienin bank, facing Aringill, at the mouth of the Alguenya."),
     "aringill": ([25, -742], "On the Andoran bank of the Erinin, facing Maerone."),
     # Bridge towns, where the bridges of the Tar Valon model end.
@@ -322,7 +323,7 @@ REGIONS = {
     "paerish-swar": [[-1425, -345], [-1372, -385], [-1385, -520], [-1450, -500], [-1470, -400]],
     "dhallin-forest": [[-1100, -880], [-1010, -900], [-985, -960], [-1040, -965], [-1100, -940]],
     "waterwood": [[-1212, -588], [-1162, -588], [-1158, -628], [-1208, -628]],
-    "westwood": [[-1252, -578], [-1231, -582], [-1231, -622], [-1250, -622]],
+    "westwood": [[-1252, -578], [-1231, -582], [-1225, -592], [-1223, -601], [-1225, -612], [-1231, -622], [-1250, -622]],
     "mire": [[-1142, -592], [-1105, -600], [-1100, -626], [-1140, -632]],
     "blasted-lands": [[-100, 970], [560, 930], [720, 1010], [680, 1230], [380, 1300], [-100, 1250]],
     "kabal-deep": [[-755, -1655], [-770, -1500], [-733, -1408], [-650, -1378], [-588, -1423], [-558, -1540], [-538, -1660], [-520, -1760]],
@@ -512,6 +513,10 @@ LANDMARK = {"white-tower": "white-tower", "tar-valon": "tar-valon", "dragonmount
 
 # ---- Invented details, by place: what, why, and the real-world work it is modelled on, or None for a plain guess ----
 FILLS = {
+    "al-thor-farm": [
+        ("How far apart the buildings stand, which way they face, and the shape of the fields, the garden and the cart track.",
+         "The books give the buildings and how they are grouped, a field of tabac, a vegetable garden and rows of fruit trees towards the road, but no measures.", None),
+    ],
     "tear-city": [
         ("The city stands on the east bank of the Erinin.",
          "The books disagree. One line in the novels, and the Companion, put its docks on the west bank. But travellers from Illian, to the west, arrive by ferry, and the ride east from the city meets no river.", None),

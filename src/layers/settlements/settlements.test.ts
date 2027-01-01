@@ -49,6 +49,17 @@ describe('town plans', () => {
     const s: Setting = { ...open, blocked: (x) => x > 300 };
     expect(houses(place({}), s).every((p) => p.x <= 300)).toBe(true);
   });
+  it('draw the al\'Thor farm as the book groups it', () => {
+    const town = planTown(place({ id: 'al-thor-farm', type: 'farm', culture: 'two-rivers', importance: 3 }), { ...open, roads: [] }), marks = town.parts.filter((p) => p.use === Use.Mark);
+    const [house, barn] = marks.filter((p) => p.shape === 'body'), cone = marks.find((p) => p.shape === 'cone')!, pen = town.parts.find((p) => p.use === Use.Wall && p.mat === 'stone')!;
+    // A real triangle round the yard, and a cone taller than the house.
+    expect(Math.abs((barn.x - house.x) * (pen.z - house.z) - (barn.z - house.z) * (pen.x - house.x)) / 2).toBeGreaterThan(3000);
+    expect(cone.up + cone.h).toBeGreaterThan(house.h + 23);
+    expect(town.parts.every((p) => Math.hypot(p.x, p.z) < 520)).toBe(true);
+    const spot = new Walkable(town);
+    expect(spot.solid(...town.stand!)).toBe(false);
+    expect(spot.solid(house.x, house.z)).toBe(true);
+  });
   it('give Emond\'s Field no wall and Chachin three', () => {
     const walls = (o: Partial<Place>) => planTown(place(o), open).parts.filter((p) => p.shape === 'curtain').map((p) => Math.hypot(p.x, p.z) / radiusFt(place(o)));
     expect(walls({ id: 'emonds-field', type: 'village', culture: 'two-rivers' })).toHaveLength(0);

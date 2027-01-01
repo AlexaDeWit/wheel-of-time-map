@@ -52,6 +52,7 @@ export function terrainMaterial(style: StylePack, { height, ground, cover, eye }
   const far = attribute<'vec4'>('aFar', 'vec4');     // the same in the parent
   const more = attribute<'vec3'>('aMore', 'vec3');   // base height, the parent's, fade
   const clip = attribute<'vec4'>('aClip', 'vec4');   // west and east limits, where the seam cuts the patch; samples to the tile, for noise
+  const above = [2, 3, 4].map((up) => attribute<'vec4'>(`aAbove${up}`, 'vec4')); // the same this many depths up
   // Every other vertex slides onto its neighbour, so the grid turns into one of half the density.
   const g0 = positionGeometry.xy, cell = patch.z, slide = towardParent(patch.xy.add(g0.mul(cell)), patch.w, more.z);
   const loose = patch.xy.add(g0.sub(mod(g0, 2).mul(slide)).mul(cell)), past = max(clip.x.sub(loose.x), loose.x.sub(clip.y));
@@ -63,6 +64,7 @@ export function terrainMaterial(style: StylePack, { height, ground, cover, eye }
   const away = globe ? smoothstep(DISC * 0.35, DISC * 0.8, length(vec3(xz.x.sub(eye.x), eye.y, xz.y.sub(eye.z)))) : float(0);
   const shown = globe ? max(elev, elev.mul(float(1).sub(away))) : elev, scene = vec3(xz.x, shown.div(6000).mul(sceneUniforms.uExaggeration), xz.y);
   const vAway = varying(away), vMilesASample = perFace(cell.mul(grid / 128)), vScene = varying(scene), vElev = varying(elev), vAt = varying(vec4(ownAt, farAt)), vTile = perFace(vec4(own.w, far.w, patch.w, more.z)), vStart = perFace(clip.zw as V2);
+  const [vAbove2, vAbove3, vAbove4] = above.map((a) => ({ at: varying(a.xy.add(g.mul(a.z))), layer: perFace(a.w as F) }));
 
   return styledMaterial({
     clip: toClip(scene.sub(vec3(0, drop, 0))),
@@ -102,11 +104,22 @@ export function terrainMaterial(style: StylePack, { height, ground, cover, eye }
         If(b.lessThan(a), () => { const t = a.toVar(), u = most.toVar(); a.assign(b); b.assign(t); most.assign(next); next.assign(u); });
       });
       const { miles, dir } = sight(scene), biomeA = int(a.add(0.5)).toVar() as unknown as Node<'int'>, biomeB = int(b.add(0.5)).toVar() as unknown as Node<'int'>;
-      const bent = shape.xy.mul(255).sub(128).div(127).toVar(), slopes = bent.mul(SLOPE_BEND).div(max(vec2(1).sub(abs(bent)), 0.004)).toVar();
+      const unpacked = (packed: V2): V2 => { const bent = packed.mul(255).sub(128).div(127).toVar(); return bent.mul(SLOPE_BEND).div(max(vec2(1).sub(abs(bent)), 0.004)).toVar(); };
+      const slopes = unpacked(shape.xy as V2);
+      // How the land lies, without what is finer than a few threads of a far cloth. Close to the finest tiles there is
+      // less and less to leave out: first the parent's slopes take over, then the tile's own. At m = 1 each is what the
+      // parent's own ground shows there, so tiles meet and come in without a change of light.
+      const coarse = vMilesASample.mul(m.add(1)).div(miles).toVar(), toParent = smoothstep(0.0055, 0.011, coarse).toVar(), toOwn = smoothstep(0.011, 0.022, coarse).toVar();
+      const slopesAt = (at: Node, layer: Node): V2 => smooth(ground, at as V2, layer as F).xy as unknown as V2, lie = slopes.toVar();
+      If(toOwn.lessThan(1), () => {
+        const broadly = mix(slopesAt(vAt.zw, vTile.y), slopesAt(vAbove2.at, vAbove2.layer), m).toVar();
+        If(toParent.lessThan(1), () => { broadly.assign(mix(mix(slopesAt(vAbove3.at, vAbove3.layer), slopesAt(vAbove4.at, vAbove4.layer), m), broadly, toParent)); });
+        lie.assign(mix(unpacked(broadly), slopes, toOwn));
+      });
       const biomeMix = next.div(max(most.add(next), 1e-5)).toVar();
       const land = () => style.shade.terrain(surface(vScene, miles, {
         ...(globe && { bare: globe.bare(scene) }),
-        normal: tilted(slopes.x, slopes.y), elevFt: vElev, slope: float(1).sub(float(1).div(sqrt(dot(slopes, slopes).add(1)))),
+        normal: tilted(slopes.x, slopes.y), broad: tilted(lie.x, lie.y), elevFt: vElev, slope: float(1).sub(float(1).div(sqrt(dot(slopes, slopes).add(1)))),
         shore: shape.z.mul(255).sub(128).div(16), trees: shape.w, guess, biomeA, biomeB, biomeMix, baseColor: mix(colourOf(biomeA), colourOf(biomeB), biomeMix),
       }));
       const sea = () => {

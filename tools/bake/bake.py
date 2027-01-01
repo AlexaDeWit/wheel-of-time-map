@@ -18,6 +18,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import numpy as np
+from scipy.spatial import cKDTree
 
 import curves
 from field import Biome, Field, Layered, seed_of
@@ -36,9 +37,12 @@ def read(path, default):
 
 
 def coast_tag(geometry, places, lines):
-    """What coasts.json was drawn from, so that a stale one is noticed."""
+    """What coasts.json was drawn from, so that a stale one is noticed. Places far inland have no say in it."""
+    rings = [np.array(f["ring"] + f["ring"][:1], float) for f in geometry if f["kind"] == "land"]
+    coast = cKDTree(np.vstack([curves.roughen(r, 0, 20, 0) for r in rings]))
+    near = coast.query(np.array([p["pos"] for p in places], float))[0] < 250
     told = [[f for f in geometry if f["kind"] in ("land", "river", "range", "cliff")],
-            [[p["type"], p["pos"]] for p in places], [ln["points"] for ln in lines if ln["type"] == "road"]]
+            [[p["type"] == "island", p["pos"]] for p, n in zip(places, near) if n], [ln["points"] for ln in lines if ln["type"] == "road"]]
     return hashlib.sha256(json.dumps(told, sort_keys=True).encode()).hexdigest()[:16]
 
 

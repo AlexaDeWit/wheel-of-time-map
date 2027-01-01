@@ -1,8 +1,8 @@
-import { ColorManagement, PerspectiveCamera, Scene, WebGPURenderer } from 'three/webgpu';
+import { ColorManagement, PerspectiveCamera, Scene, Vector3, WebGPURenderer } from 'three/webgpu';
 import type { Ctx, Frame, Layer } from '../contracts';
 import flight, { type FlightService } from '../flight';
 import { createBus } from './bus';
-import { Globe, globe, plainTable, useGlobe } from './globe';
+import { bent, Globe, globe, plainTable, useGlobe } from './globe';
 import { standingFt } from './ground';
 import { layers, terrain } from './layers';
 import { loadWorld } from './loader';
@@ -14,12 +14,15 @@ import { sceneUniforms, warmth } from './shader';
 import { MovingSpace } from './space';
 import { applyCss, loadStyle } from './styles';
 
-/** three.js knows where things stand on the flat map only. Near the camera that is where they are on the globe as well,
- *  and further off it must not skip any. */
+const at = new Vector3(), was = new Vector3();
+/** three.js knows where things stand on the flat map only. Near the camera that is mostly where they are on the globe
+ *  as well. Where it isn't, it must not skip any. */
 function cullNear(scene: Scene, { position: eye }: PerspectiveCamera) {
   scene.traverseVisible((o) => {
     const culls: boolean = (o.userData.culls ??= o.frustumCulled), m = o.matrixWorld.elements;
-    if (culls) o.frustumCulled = Math.hypot(m[12] - eye.x, m[13] - eye.y, m[14] - eye.z) < 5;
+    if (!culls) return;
+    const moved = bent(at.set(m[12], m[13], m[14])).sub(was.set(m[12], m[13], m[14])).length();
+    o.frustumCulled = moved < 0.005 * was.distanceTo(eye);
   });
 }
 
@@ -39,10 +42,11 @@ export class NoWebGPU extends Error {}
 
 export async function startApp(root: HTMLElement, onLost: () => void, { times = false }: { /** Time the graphics card's work, for the recorder. */ times?: boolean } = {}): Promise<MapHandle> {
   const params = new URLSearchParams(location.search);
+  const layout = params.has('flat') ? null : import('../../world/skeleton/globe.json');
   const [{ world, asset }, style] = await Promise.all([loadWorld(params.get('world')), loadStyle(params.get('style'))]);
   const { quality, locked } = startQuality(params.get('tier'));
 
-  if (params.has('globe')) useGlobe(new Globe(world.meta, asset('').endsWith('/world/') ? (await import('../../world/skeleton/globe.json')).default : plainTable()));
+  if (layout) useGlobe(new Globe(world.meta, asset('').endsWith('/world/') ? (await layout).default : plainTable())); // ?flat is for comparing, and goes away soon
 
   const card = await navigator.gpu?.requestAdapter({ powerPreference: 'high-performance' }); // the one three asks for
   if (!card) throw new NoWebGPU();
@@ -131,7 +135,8 @@ export async function startApp(root: HTMLElement, onLost: () => void, { times = 
   renderer.setAnimationLoop((now) => {
     const dt = Math.max(0, (now - last) / 1000);
     last = now;
-    if (!locked && slow.step(dt, quality)) bus.emit('quality', quality);
+    const { tier } = quality;
+    if (!locked && slow.step(dt, quality)) { if (quality.tier === tier) resize(); else bus.emit('quality', quality); }
     const f: Frame = { dt: clock.step(dt), time: (now - time0) / 1000, altitudeMiles: 0 };
 
     if (running.includes(flight)) update(flight, f);
