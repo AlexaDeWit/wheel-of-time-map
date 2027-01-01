@@ -6,6 +6,7 @@ import { groundData, type Ground, type PlacedLandmark } from '../../landmarks/ki
 import { levelFor, milesTo, modelToWorld, sizeFactor, standAt, type Level, type Stand } from './place';
 
 const RESEAT_EVERY = 0.5; // seconds, while tiles are streaming in
+const PULL = 0.016;
 const found = import.meta.glob<{ default: PlacedLandmark }>('../../landmarks/*/index.ts');
 const folder = (id: string) => `../../landmarks/${id}/index.ts`;
 
@@ -107,6 +108,13 @@ const landmarks: Layer = {
       object.visible = true;
       object.scale.setScalar(size / FEET_PER_MILE);
       s.anchor.update(space);
+      if (s.landmark.river === 'span') {
+        // Rivers are drawn a little above the ground and nearer the eye (water/ribbons.ts). Do slightly more to stay
+        // above them: shrinking towards the camera looks the same and is nearer.
+        object.position.y += 0.0035 * miles;
+        object.position.lerp(camera.position, PULL);
+        object.scale.multiplyScalar(1 - PULL);
+      }
       for (const o of riders) {
         const { rideFt, exaggerated } = groundData(o);
         if (rideFt !== undefined) o.position.y = rideFt * tall;
