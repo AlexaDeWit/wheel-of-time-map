@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Place } from '../../contracts';
-import { charts, rim } from './charts';
+import { charts, laid, rim } from './charts';
 import { streamAt } from './emonds-field';
 import { cultureOf, kits, own } from './kits';
 import { planTown, radiusFt, Use, type Setting } from './plan';
@@ -12,7 +12,7 @@ const place = (o: Partial<Place>): Place => ({
   status: 'inhabited', culture: 'andoran', look: '', terrain: '', confidence: 'medium', stated: true, src: [], fills: [], ...o,
 });
 const open: Setting = { roads: [0, 2.5], blocked: () => false };
-const houses = (p: Place, s = open) => planTown(p, s).parts.filter((q) => q.use === Use.House && q.up === 0);
+const houses = (p: Place, s = open) => planTown(p, s).parts.filter((q) => q.use === Use.House && q.shape === 'body');
 
 describe('town plans', () => {
   it('are the same every time', () => {
@@ -54,7 +54,7 @@ describe('town plans', () => {
     const tiles = parts.filter((p) => p.shape === 'floor'), water = parts.filter((p) => p.shape === 'strip' && p.h === 2);
     expect(water.length).toBeGreaterThan(1000);
     expect(tiles.every((t) => t.x + t.w * 0.49 <= 2000)).toBe(true);
-    expect(water.every((w) => tiles.some((t) => Math.abs(t.x - w.x) < t.w / 2 && Math.abs(t.z - w.z) < t.d / 2 && t.h <= w.up))).toBe(true);
+    expect(water.every((w) => tiles.some((t) => Math.abs(t.x - w.x) < t.w / 2 && Math.abs(t.z - w.z) < t.d / 2 && t.h <= w.up + 1e-6))).toBe(true);
   });
   it('lay fields that join into a quilt', () => {
     const f = planTown(place({ id: 'quilt' }), open).parts.filter((p) => p.shape === 'field');
@@ -77,17 +77,26 @@ describe('recorded city plans', () => {
     for (const [x, z] of c.outline) expect(edge(Math.atan2(z, x))).toBeCloseTo(Math.hypot(x, z), 2);
     for (const { pts } of c.avenues) for (const [x, z] of pts) expect(Math.hypot(x, z)).toBeLessThan(edge(Math.atan2(z, x)) * 1.04);
   });
-  it('keep great streets clear of houses', () => {
-    const c = charts.caemlyn, R = radiusFt(place({ id: 'caemlyn' })), bodies = city('caemlyn', 'andoran').filter((p) => p.shape === 'body' && p.use === Use.House);
-    expect(bodies.length).toBeGreaterThan(2500);
-    const [[x0, z0], [x1]] = c.avenues[0].pts;
-    expect(bodies.filter((p) => p.x > x0 * R && p.x < x1 * R && Math.abs(p.z - z0 * R) < c.avenues[0].width / 2)).toHaveLength(0);
+  it('bring the roads of the map to open gates along streets clear of houses', () => {
+    for (const [id, culture] of [['caemlyn', 'andoran'], ['ebou-dar', 'altaran']]) {
+      const roads = [-3.05, -2.52, -1.29, 0.06], R = radiusFt(place({ id })), parts = city(id, culture, { ...open, roads }), edge = rim(laid(charts[id], roads).outline);
+      for (const a of roads) {
+        const c = Math.cos(a), s = Math.sin(a), far = (p: { x: number; z: number }) => Math.abs(p.z * c - p.x * s), on = (p: { x: number; z: number }) => p.x * c + p.z * s;
+        expect(parts.filter((p) => p.shape === 'curtain' && on(p) > 0 && far(p) < 20 && Math.hypot(p.x, p.z) > R * edge(a) * 0.9)).toHaveLength(0);
+        expect(parts.filter((p) => p.shape === 'body' && on(p) > 0 && on(p) < R * edge(a) && far(p) < 25)).toHaveLength(0);
+      }
+    }
   });
-  it('leave the wall open to the harbour and turn with the shore', () => {
-    for (const angle of [1.2, 1.9]) {
-      const walls = city('tanchico', 'taraboner', { ...open, shore: { angle, distance: 4000 } }).filter((p) => p.shape === 'curtain');
-      expect(walls.length).toBeGreaterThan(10);
-      expect(walls.every((p) => Math.cos(Math.atan2(p.z, p.x) - angle) < Math.cos(1.25))).toBe(true);
+  it('leave the wall open to the harbour', () => {
+    const walls = city('tanchico', 'taraboner').filter((p) => p.shape === 'curtain');
+    expect(walls.length).toBeGreaterThan(10);
+    expect(walls.every((p) => Math.sin(Math.atan2(p.z, p.x)) < Math.cos(1.25))).toBe(true);
+  });
+  it('stand on their floors', () => {
+    const parts = city('caemlyn', 'andoran'), tiles = parts.filter((p) => p.shape === 'floor');
+    for (const p of parts.filter((q) => q.shape === 'body').slice(0, 400)) {
+      const under = tiles.find((t) => Math.abs(t.x - p.x) < t.w / 2 - 20 && Math.abs(t.z - p.z) < t.d / 2 - 20);
+      if (under) expect(p.up).toBeGreaterThanOrEqual(under.h);
     }
   });
 });

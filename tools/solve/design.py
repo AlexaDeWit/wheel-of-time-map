@@ -449,7 +449,7 @@ FILLS = {
          "The sources give the walls and gates, Mol Hara with the Tarasin Palace, the docks and the Rahad across the river.", None),
     ],
     "tanchico": [
-        ("The line of the wall, the streets and where each tower stands. The three peninsulas are still missing.",
+        ("The line of the wall, its gates, the streets and where each tower stands. The three peninsulas are still missing.",
          "The sources give a wall on the land side and one great circle on each peninsula. The coast here is not yet detailed enough to show them.", None),
     ],
 }

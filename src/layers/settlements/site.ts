@@ -76,5 +76,5 @@ export function survey(ctx: Ctx, pos: XY, R: number, clear: Clear[], fixed: bool
     if (wet(ox + r * Math.cos(a), oz + r * Math.sin(a))) { shore = { angle: a, distance: r }; break; }
   }
   const moved = near.map((s) => ({ ...s, ax: s.ax - ox, bx: s.bx - ox, az: s.az - oz, bz: s.bz - oz }));
-  return { shift, set: { roads: roadsOut(moved, R), blocked, farmed: (x, z) => coverAt(ctx.terrain, world(x + ox, z + oz))?.biome === Biome.Farmland, shore: drowned ? undefined : shore } };
+  return { shift, set: { roads: roadsOut(moved, R), blocked, farmed: (x, z) => { const c = coverAt(ctx.terrain, world(x + ox, z + oz)); return c?.biome === Biome.Farmland || c?.biome === Biome.City; }, shore: drowned ? undefined : shore } };
 }
