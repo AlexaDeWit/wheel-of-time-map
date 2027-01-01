@@ -1,6 +1,6 @@
 # Publishing the map
 
-The map is at https://alexadewit.github.io/wheel-of-time-map/. The site is public and the repository is private, so only what `npm run release` stages may ever be uploaded.
+The map is at https://alexadewit.github.io/wheel-of-time-map/. The site and the repository are both public. Only what `npm run release` stages may be uploaded to the site.
 
 `.github/workflows/publish.yml` runs every night and on demand. It takes the newest commit on `main`, runs every check on it and publishes it, and does nothing if that commit is live already. If a check fails, the live map stays as it was until `main` is mended. It tags `release-N` last, after flying over the live map, so a tag means that release was seen working. A red run may have changed the live map: look at which step failed.
 
@@ -12,7 +12,7 @@ The map is at https://alexadewit.github.io/wheel-of-time-map/. The site is publi
 
 **Try a branch on a real phone.** Set `NEXT` in `publish.yml` to a branch. Each publish then also serves that branch's newest build, from a `check` run started by hand on it, at `/next/`, with the map's own world and the same public check. The branch needs `main`'s `check.yml`, which keeps the build. The rule that the page loads only its own files is checked for the map, not for the preview: run the branch's flight with `--published` yourself. It can't hold the map up: if it fails, `/next/` is missing and the step shows why. Empty `NEXT` when the branch is merged.
 
-**Time and minutes.** A publish takes about 40 minutes, and about ten minutes more when the world has changed and is baked again. A private repository pays for its workflow minutes from a monthly allowance, which the first twelve hours of this one used up. So one publish a night is the rule. Start others by hand only for something worth seeing that day, after flying it here.
+**Time.** A publish takes about 40 minutes, and about ten minutes more when the world has changed and is baked again. One publish a night is the rule. Start others by hand only for something worth seeing that day, after flying it here.
 
 **Roll back.** Revert the bad commit on `main`, so the next night doesn't bring it back. Then start `publish` by hand with `ref` set to the last good tag, such as `release-12`. A run with `ref` never skips and adds no tag. A commit that carries a release tag isn't checked again.
 
