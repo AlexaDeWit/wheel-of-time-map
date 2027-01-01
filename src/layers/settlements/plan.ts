@@ -433,17 +433,18 @@ export function* planSteps(place: Place, set: Setting): Generator<void, Town> {
   if (fort && !marks.includes('keep')) addMark(b, 'keep', kit, R, heart, 0, false);
 
   yield;
+  if (!village) yield* floor(b, R, edge, mine.outside ? 1.24 : walled ? 0.96 : 1.02);
+  const tiles = b.parts.filter((p) => p.shape === 'floor');
   const streets = square ? gridStreets(b, R, spacing) : organicStreets(b, R, heart, edge, gates, kit, spacing);
   for (const st of streets) {
     yield;
     for (const [x, z, turn] of walk(st.pts, () => Math.max(16, st.width))) {
-      if (st.canal && Math.hypot(x, z) < R * 1.02 && !set.blocked(x, z)) b.add('strip', WATER, Use.Wall, x, z, turn, st.width * 1.15, 2, st.width * 0.72, village ? 0 : floorFt(R), 1);
+      if (st.canal && Math.hypot(x, z) < R * 1.02 && !set.blocked(x, z) && (village || tiles.some((p) => Math.abs(p.x - x) < p.w / 2 && Math.abs(p.z - z) < p.d / 2))) b.add('strip', WATER, Use.Wall, x, z, turn, st.width * 1.15, 2, st.width * 0.72, village ? 0 : floorFt(R), 1);
       b.ground.take(x, z, st.width, st.width * 0.8, turn);
     }
   }
   yield;
   b.ground.take(0, 0, heart * 1.5, heart * 1.5, 0);
-  if (!village) yield* floor(b, R, edge, mine.outside ? 1.24 : walled ? 0.96 : 1.02);
   if (!village && !square) b.add('strip', PAVING, Use.Wall, 0, 0, 0.3, heart * 1.3, 1, heart * 1.3, floorFt(R), 1);
 
   const banners = kit.marks.includes('banners'), decay = ruined ? { ruined: place.type === 'ruin' ? 0.62 : 0.9 } : undefined;

@@ -5,21 +5,31 @@
   const work = { drawCalls: 0, triangles: 0, bufferKB: 0, textureKB: 0, shaders: 0, buffers: 0, fetches: 0 };
   const probe = { frames: [], on: false, step: null, work };
   window.__probe = probe;
-  const gl = WebGL2RenderingContext.prototype;
-  const wrap = (name, fn) => { const was = gl[name]; gl[name] = function (...a) { return fn.call(this, was, a); }; };
-  const tris = (mode, n) => (mode === 4 ? n / 3 : mode === 5 || mode === 6 ? n - 2 : 0);
-  const count = (mode, n, copies) => { work.drawCalls++; work.triangles += tris(mode, n) * copies; };
-  wrap('drawElements', (_, a) => count(a[0], a[1], 1));
-  wrap('drawArrays', (_, a) => count(a[0], a[2], 1));
-  wrap('drawElementsInstanced', (_, a) => count(a[0], a[1], a[4]));
-  wrap('drawArraysInstanced', (_, a) => count(a[0], a[2], a[3]));
-  const bytes = (v) => (typeof v === 'number' ? v : v?.byteLength ?? 0) / 1024;
-  wrap('bufferData', function (was, a) { work.bufferKB += bytes(a[1]); work.buffers++; return was.apply(this, a); });
-  wrap('bufferSubData', function (was, a) { work.bufferKB += a[4] ? (a[4] * a[2].BYTES_PER_ELEMENT) / 1024 : bytes(a[2]); return was.apply(this, a); });
-  for (const n of ['texImage2D', 'texSubImage2D', 'texImage3D', 'texSubImage3D']) {
-    wrap(n, function (was, a) { const v = a.findLast((x) => x?.byteLength); if (v) work.textureKB += v.byteLength / 1024; return was.apply(this, a); });
+  const wrap = (type, name, fn) => { const was = type.prototype[name]; type.prototype[name] = function (...a) { return fn.call(this, was, a); }; };
+  const lists = new WeakSet(); // pipelines that draw triangles, not strips, lines or points
+  const passes = new WeakMap();
+  const draw = (pass, n, copies) => { work.drawCalls++; if (passes.get(pass)) work.triangles += (n / 3) * copies; };
+  wrap(GPURenderPassEncoder, 'setPipeline', function (was, a) { passes.set(this, lists.has(a[0])); return was.apply(this, a); });
+  wrap(GPURenderPassEncoder, 'draw', function (_, [n, copies = 1]) { draw(this, n, copies); });
+  wrap(GPURenderPassEncoder, 'drawIndexed', function (_, [n, copies = 1]) { draw(this, n, copies); });
+  // What the graphics card decides to draw isn't known here, so only the call is counted.
+  wrap(GPURenderPassEncoder, 'drawIndirect', () => { work.drawCalls++; });
+  wrap(GPURenderPassEncoder, 'drawIndexedIndirect', () => { work.drawCalls++; });
+  for (const name of ['createRenderPipeline', 'createRenderPipelineAsync']) {
+    wrap(GPUDevice, name, function (was, a) {
+      work.shaders++;
+      const made = was.apply(this, a), keep = (p) => { if ((a[0].primitive?.topology ?? 'triangle-list') === 'triangle-list') lists.add(p); return p; };
+      return made instanceof Promise ? made.then(keep) : keep(made);
+    });
   }
-  wrap('linkProgram', function (was, a) { work.shaders++; return was.apply(this, a); });
+  wrap(GPUDevice, 'createBuffer', function (was, a) { work.buffers++; if (a[0].mappedAtCreation) work.bufferKB += a[0].size / 1024; return was.apply(this, a); });
+  wrap(GPUQueue, 'writeBuffer', function (was, a) { // the last two count elements of a typed array, and bytes otherwise
+    const [, , data, from = 0, n] = a, each = data.BYTES_PER_ELEMENT ?? 1;
+    work.bufferKB += (n === undefined ? data.byteLength - from * each : n * each) / 1024;
+    return was.apply(this, a);
+  });
+  wrap(GPUQueue, 'writeTexture', function (was, a) { work.textureKB += a[1].byteLength / 1024; return was.apply(this, a); });
+  wrap(GPUQueue, 'copyExternalImageToTexture', function (was, a) { const s = a[2]; work.textureKB += ((s.width ?? s[0]) * (s.height ?? s[1] ?? 1) * 4) / 1024; return was.apply(this, a); });
   const fetched = window.fetch;
   window.fetch = (...a) => fetched(...a).finally(() => { work.fetches++; });
 

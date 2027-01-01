@@ -132,7 +132,7 @@ export class Pool {
     let m = this.materials.get(mat);
     if (!m) {
       const place = placing(this.texture);
-      m = mat === DYED ? this.style.material('wall', { tint: '#ffffff', place }) : this.style.material(mat as Role, { place });
+      m = mat === DYED ? this.style.material('wall', { tint: `#${new Color(1, 1, 1).getHexString()}`, place }) : this.style.material(mat as Role, { place });
       this.materials.set(mat, m);
     }
     return m;

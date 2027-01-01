@@ -8,7 +8,7 @@ import { availableParallelism } from 'node:os';
 import { extname, join, normalize } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { parseArgs } from 'node:util';
-import { chromium } from 'playwright';
+import { launch } from '../browser.mjs';
 
 const { values: args } = parseArgs({ options: {
   url: { type: 'string' }, world: { type: 'string' }, dir: { type: 'string', default: 'dist' }, published: { type: 'boolean', default: false },
@@ -46,7 +46,7 @@ mkdirSync('out/flight', { recursive: true });
 async function fly({ name, tier, budget, ...screen }) {
   const problems = [], local = args.url ? null : await serve(), base = args.url ?? local.base;
   // A browser each: in a shared one, both screens' drawing waits in one queue.
-  const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+  const browser = await launch();
   const page = await (await browser.newContext(screen)).newPage();
   // Software drawing on a small runner takes seconds a frame. Frames stop while __hold is set, or they
   // would starve the screenshot and the other screen.
@@ -88,10 +88,33 @@ async function fly({ name, tier, budget, ...screen }) {
       for (const last = stats.frames + 2; stats.frames < last;) await new Promise(requestAnimationFrame);
       window.__hold = true;
       await window.__drawn(); // the frame that was already asked for
-      const gl = ctx.renderer.getContext();
-      gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); // waits until drawing is done
-      return { ...stats };
+      // A screenshot misses what WebGPU drew, so a copy of the picture is laid over the canvas for it. It can
+      // only be read right after a frame is drawn.
+      const { renderer } = ctx, canvas = renderer.domElement, { backend } = renderer, finish = backend.finishRender;
+      const picture = new Promise((done, no) => {
+        backend.finishRender = function (...a) {
+          finish.apply(this, a);
+          if (renderer.getRenderTarget()) return;
+          backend.finishRender = finish;
+          try { done(canvas.toDataURL()); } catch (e) { no(e); }
+        };
+      });
+      window.__hold = false;
+      const src = await picture;
+      window.__hold = true;
+      await window.__drawn();
+      await backend.device.queue.onSubmittedWorkDone();
+      const copy = document.querySelector('#copy') ?? canvas.parentElement.insertBefore(Object.assign(new Image(), { id: 'copy' }), canvas.nextSibling);
+      copy.src = src;
+      const box = canvas.getBoundingClientRect();
+      copy.style.cssText = `position:absolute;left:${box.x}px;top:${box.y}px;width:${box.width}px;height:${box.height}px;pointer-events:none`;
+      await copy.decode();
+      const small = new OffscreenCanvas(32, 32).getContext('2d');
+      small.drawImage(copy, 0, 0, 32, 32);
+      const colours = new Set(new Uint32Array(small.getImageData(0, 0, 32, 32).data.buffer)).size;
+      return { ...stats, colours };
     }, [calm, most]);
+    if (stats.colours < 8) problems.push(`${label}: the picture is blank`);
     for (const [k, max] of Object.entries(budget ?? {})) if (stats[k] > max) problems.push(`${label}: ${stats[k]} ${k}, budget ${max}`);
     console.log(`${name} ${label}: ${stats.drawCalls} draw calls, ${stats.triangles} triangles`);
     await page.screenshot({ path: `out/flight/${name}-${label}.png`, timeout: 90_000 });
