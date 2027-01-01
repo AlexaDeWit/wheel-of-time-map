@@ -1,7 +1,8 @@
 // The weave. Colours are mixed as they look on screen and turned linear at the end by wvLin().
 import { Biome } from '../../contracts';
 
-export const common = /* glsl */ `
+/** The dyes and the weave, for anything made of cloth. */
+export const cloth = /* glsl */ `
 precision highp float;
 uniform vec3 uWvSun, uWvGold, uWvLinen, uWvHaze, uWvShade, uWvFoam, uWvStar, uWvEmber;
 uniform vec3 uWvLight[20], uWvDark[20], uWvSky[6], uWvPlum[2], uWvQuilt[4], uWvSmoke[2];
@@ -14,70 +15,32 @@ float gWvDye = 0.5;     // the same thread's own random number
 vec3 wvLin(vec3 c) { return c * (c * (c * 0.305306 + 0.682171) + 0.012523); }
 float wvHash(vec2 p) { p = fract(p * vec2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
 /** Smooth noise that repeats after \`period\` cells. */
-float wvNoise(vec2 p, float period) {
-  vec2 i = floor(p), f = p - i; f = f * f * (3.0 - 2.0 * f);
+float wvNoise(vec2 i, vec2 f, float period) { // cell, place within it
+  f = f * f * (3.0 - 2.0 * f);
   vec2 a = mod(i, period), b = mod(i + 1.0, period);
   return mix(mix(wvHash(a), wvHash(vec2(b.x, a.y)), f.x), mix(wvHash(vec2(a.x, b.y)), wvHash(b), f.x), f.y);
 }
-/** One crossing of warp and weft: c counts threads. Returns brightness, id is the crossing. */
-float wvCloth(vec2 c, out vec2 id) {
-  id = floor(c);
-  vec2 f = (c - id) * 2.0 - 1.0;
+/** 2 to a whole power. exp2() may be a hair off on phones, and wvGrid() needs it exact. */
+float wvPower(float n) { return uintBitsToFloat(uint(int(n) + 127) << 23); }
+/** Cells of a grid on the ground, in miles a power of two. whole + part is the place. Splitting it keeps threads an
+ *  inch wide exact 1,000 miles out. Returns the cell, counted round 1,024 miles or 4,096 cells; within is 0..1 in it. */
+vec2 wvGrid(vec2 whole, vec2 part, float size, out vec2 within) {
+  float round = clamp(1024.0 / size, 1.0, 4096.0);
+  vec2 a = mod(whole / size, round), b = fract(a) + part / size;
+  within = fract(b);
+  return mod(floor(a) + floor(b), round);
+}
+/** One crossing of warp and weft, and the place within it. Returns brightness. */
+float wvCross(vec2 id, vec2 within) {
+  vec2 f = within * 2.0 - 1.0;
   float over = mod(id.x + id.y, 2.0);
   vec2 g = over < 0.5 ? f : f.yx;
   float round = (1.0 - g.x * g.x * 0.75) * (1.0 - g.y * g.y * 0.35);
   return (0.55 + 0.55 * round) * (over < 0.5 ? 1.04 : 0.93);
 }
+/** The same, where c counts threads. id is the crossing. */
+float wvCloth(vec2 c, out vec2 id) { id = floor(c); return wvCross(id, c - id); }
 
-/** Cloth laid on the ground, its threads anchored to the world. Threads double in size with distance. */
-struct WvCell {
-  float size;    // miles across a thread
-  float ideal;   // the width they would have without steps
-  float next;    // 0..1 on the way to threads twice as big
-  float light;   // brightness
-  float dye;     // random number of this thread
-  float row;     // random number of its row, for hatched borders
-  vec2 at;       // its middle, in miles
-  vec2 id;
-  vec2 px;       // screen step from this pixel to the middle
-  vec2 inv0, inv1; // world to screen steps, for gradients
-};
-WvCell wvGround(vec2 world, float miles) {
-  WvCell w;
-  w.ideal = max(miles, 1e-3) * 0.0065;
-  float ld = log2(w.ideal), l0 = floor(ld);
-  w.size = exp2(l0); w.next = smoothstep(0.3, 1.0, ld - l0);
-  vec2 far;
-  float near = wvCloth(world / w.size, w.id);
-  float wide = wvCloth(world / (w.size * 2.0), far);
-  vec2 id = mod(w.id, 512.0);
-  w.dye = wvHash(id + 3.0); w.row = wvHash(vec2(id.y, 7.0));
-  w.at = (w.id + 0.5) * w.size;
-  vec2 dx = dFdx(world), dy = dFdy(world); // the pattern space jumps by 1024 where it wraps
-  dx -= 1024.0 * floor(dx / 1024.0 + 0.5); dy -= 1024.0 * floor(dy / 1024.0 + 0.5);
-  float pixel = max(abs(dx.x) + abs(dy.x), abs(dx.y) + abs(dy.y)) / w.size; // threads to a pixel
-  float ok = 1.0 - smoothstep(0.45, 1.1, pixel), okWide = 1.0 - smoothstep(0.45, 1.1, pixel * 0.5);
-  // Each size of thread fades out by its own width, so the cloth at the end of one size is the start of the next.
-  w.light = mix(mix(0.86, near * (0.93 + 0.14 * w.dye), ok), mix(0.86, wide * (0.93 + 0.14 * wvHash(mod(far, 512.0) + 3.0)), okWide), w.next);
-  float det = dx.x * dy.y - dx.y * dy.x;
-  det = abs(det) < 1e-20 ? 1e-20 : det;
-  w.inv0 = vec2(dy.y, -dy.x) / det; w.inv1 = vec2(-dx.y, dx.x) / det;
-  vec2 d = w.at - world;
-  w.px = ok > 0.3 ? clamp(vec2(dot(w.inv0, d), dot(w.inv1, d)), -24.0, 24.0) : vec2(0.0);
-  gWvThread = w.light; gWvDye = w.dye;
-  return w;
-}
-/** What a smoothly varying value is at the middle of the thread, so each thread has one colour. */
-float wvAt(WvCell w, float v) { return v + dFdx(v) * w.px.x + dFdy(v) * w.px.y; }
-vec3 wvAt(WvCell w, vec3 v) { return v + dFdx(v) * w.px.x + dFdy(v) * w.px.y; }
-/** How fast v changes, per mile. */
-float wvSteep(WvCell w, float v) { return length(dFdx(v) * w.inv0 + dFdy(v) * w.inv1); }
-/** Slow noise whose swells stay about as many threads wide at any height. It morphs with distance, never jumps. */
-float wvSwell(WvCell w, float threads) {
-  float a = w.size * threads, n = wvNoise(w.at / a, max(1.0, 1024.0 / a));
-  float fine = wvNoise(w.at * 2.0 / a, max(1.0, 2048.0 / a)), wide = wvNoise(w.at / (a * 2.0), max(1.0, 512.0 / a));
-  return mix(n * 0.68 + fine * 0.32, wide * 0.68 + n * 0.32, w.next);
-}
 /** Smoke and cloud. inside: threads in from the billow's own edge. tier alternates its dyes. warm: light from below. */
 vec3 wvBillow(float inside, float tier, float warm) {
   if (inside < 1.2) return mix(uWvGold, uWvEmber, 0.5 * warm);
@@ -87,6 +50,65 @@ vec3 wvBillow(float inside, float tier, float warm) {
 vec3 wvLit(vec3 c, float sun) {
   float step4 = floor(clamp(sun * 1.05 + 0.28, 0.0, 0.99) * 4.0) / 3.0;
   return c * mix(uWvShade, vec3(1.10, 1.05, 0.96), step4);
+}
+`;
+
+/** What only the map's own layers can draw: it needs worldAt() from core/shader.ts. */
+export const common = /* glsl */ `${cloth}
+/** Cloth laid on the ground, its threads anchored to the world. Threads double in size with distance. */
+struct WvCell {
+  float size;    // miles across a thread
+  float ideal;   // the width they would have without steps
+  float next;    // 0..1 on the way to threads twice as big
+  float light;   // brightness
+  float dye;     // random number of this thread
+  float row;     // random number of its row, for hatched borders
+  vec2 whole, at; // its middle: whole + at, in miles
+  vec2 id;
+  vec2 px;       // screen step from this pixel to the middle
+  vec2 inv0, inv1; // world to screen steps, for gradients
+};
+WvCell wvGround(vec2 world, float miles) {
+  WvCell w;
+  w.ideal = max(miles, 1e-3) * 0.0065;
+  float ld = log2(w.ideal), l0 = floor(ld);
+  w.size = wvPower(l0); w.next = smoothstep(0.3, 1.0, ld - l0);
+  bool split = worldPart.x > -1e8; // else the caller made its own place up
+  vec2 part = split ? worldPart : world, in1, in2;
+  w.whole = split ? uOrigin : vec2(0.0);
+  w.id = wvGrid(w.whole, part, w.size, in1);
+  vec2 far = wvGrid(w.whole, part, w.size * 2.0, in2);
+  float near = wvCross(w.id, in1), wide = wvCross(far, in2);
+  vec2 id = mod(w.id, 512.0);
+  w.dye = wvHash(id + 3.0); w.row = wvHash(vec2(id.y, 7.0));
+  vec2 d = (0.5 - in1) * w.size; // from here to the middle
+  w.at = part + d;
+  vec2 dx = dFdx(part), dy = dFdy(part);
+  float pixel = max(abs(dx.x) + abs(dy.x), abs(dx.y) + abs(dy.y)) / w.size; // threads to a pixel
+  float ok = 1.0 - smoothstep(0.45, 1.1, pixel), okWide = 1.0 - smoothstep(0.45, 1.1, pixel * 0.5);
+  // Each size of thread fades out by its own width, so the cloth at the end of one size is the start of the next.
+  w.light = mix(mix(0.86, near * (0.93 + 0.14 * w.dye), ok), mix(0.86, wide * (0.93 + 0.14 * wvHash(mod(far, 512.0) + 3.0)), okWide), w.next);
+  float det = dx.x * dy.y - dx.y * dy.x;
+  det = abs(det) < 1e-20 ? 1e-20 : det;
+  w.inv0 = vec2(dy.y, -dy.x) / det; w.inv1 = vec2(-dx.y, dx.x) / det;
+  w.px = ok > 0.3 ? clamp(vec2(dot(w.inv0, d), dot(w.inv1, d)), -24.0, 24.0) : vec2(0.0);
+  gWvThread = w.light; gWvDye = w.dye;
+  return w;
+}
+/** What a smoothly varying value is at the middle of the thread, so each thread has one colour. */
+float wvAt(WvCell w, float v) { return v + dFdx(v) * w.px.x + dFdy(v) * w.px.y; }
+vec3 wvAt(WvCell w, vec3 v) { return v + dFdx(v) * w.px.x + dFdy(v) * w.px.y; }
+/** How fast v changes, per mile. */
+float wvSteep(WvCell w, float v) { return length(dFdx(v) * w.inv0 + dFdy(v) * w.inv1); }
+/** Smooth noise on the ground, in cells of this many miles. */
+float wvNoise(WvCell w, float size) {
+  vec2 within, id = wvGrid(w.whole, w.at, size, within);
+  return wvNoise(id, within, clamp(1024.0 / size, 1.0, 4096.0));
+}
+/** Slow noise whose swells stay about as many threads wide at any height. It morphs with distance, never jumps. */
+float wvSwell(WvCell w, float threads) {
+  float a = w.size * threads, n = wvNoise(w, a);
+  return mix(n * 0.68 + wvNoise(w, a * 0.5) * 0.32, wvNoise(w, a * 2.0) * 0.68 + n * 0.32, w.next);
 }
 `;
 
@@ -100,20 +122,19 @@ vec2 wvSheets(float elev, float level, float swell, float sway) {
 }
 /** Farmland: a quilt that nests in one fixed grid, each level four times finer. A field has its own crop or takes its
  *  parent's, so coming closer only divides fields and never moves them. level: of the fields, whose side is 4^level miles. */
-vec3 wvFields(vec2 p, float level, float thread, float ideal) {
-  float size = exp2(2.0 * level), side = size;
-  vec2 in1 = fract(p / size), edge = min(in1, 1.0 - in1) * size, seed = mod(floor(p / size), 512.0);
+vec3 wvFields(WvCell w, vec2 p, float level) { // p counts from w.whole
+  float size = wvPower(2.0 * level), side = size;
+  vec2 in1, seed = mod(wvGrid(w.whole, p, size, in1), 512.0), edge = min(in1, 1.0 - in1) * size;
   for (int i = 0; i < 6; i++) { // whose crop grows here
     if (side > 100.0 || wvHash(seed + 31.0) > (side < 0.5 ? 0.25 : 0.5)) break;
     side *= 4.0;
-    seed = mod(floor(p / side), 512.0);
+    seed = mod(wvGrid(w.whole, p, side, in1), 512.0);
   }
   float turn = wvHash(seed + 9.0), first = wvHash(seed + 5.0);
-  in1 = fract(p / side);
   int a = first < 0.4 ? 0 : first < 0.75 ? 1 : first < 0.92 ? 3 : 2;
   vec3 c = uWvQuilt[a]; // two crops in turn, in long strips one way or the other
   if (mod(floor((turn > 0.5 ? in1.x : in1.y) * 4.0), 2.0) > 0.5) c = mix(c, uWvQuilt[a == 1 ? 3 : 1], 0.45);
-  float hedge = min(edge.x, edge.y) < 0.55 * thread ? 0.6 * (1.0 - smoothstep(0.035, 0.08, ideal / size)) : 0.0;
+  float hedge = min(edge.x, edge.y) < 0.55 * w.size ? 0.6 * (1.0 - smoothstep(0.035, 0.08, w.ideal / size)) : 0.0;
   return mix(c, uWvDark[${B(Biome.Forest)}], hedge);
 }
 bool wvWooded(int b) { return b == ${B(Biome.Forest)} || b == ${B(Biome.Conifer)} || b == ${B(Biome.Jungle)}; }
@@ -149,9 +170,10 @@ vec3 wvYarn(int b, WvCell w, float elev, vec3 base, float miles, float swell) {
   if (b == ${B(Biome.Farmland)}) {
     l = clamp(log2(max(miles, 0.01) / 20.0) / 2.0 + 1.0, -2.0, 3.0); k = floor(l); t = smoothstep(0.4, 1.0, l - k);
     // No hedge runs straight for long. The waves repeat within 1,024 miles, as the pattern space does.
-    vec2 p = mod(w.at + 7.0 * sin(6.2831853 * fract(w.at.yx / 128.0)) + 0.9 * sin(6.2831853 * fract(w.at.yx / 16.0)), 1024.0); // small angles keep phones exact
-    vec3 quilt = wvFields(p, k, w.size, w.ideal);
-    if (t > 0.0) quilt = mix(quilt, wvFields(p, k + 1.0, w.size, w.ideal), t);
+    vec2 slow = fract(w.whole / 128.0).yx + w.at.yx / 128.0, quick = fract(w.whole / 16.0).yx + w.at.yx / 16.0; // small angles keep phones exact
+    vec2 p = w.at + 7.0 * sin(6.2831853 * fract(slow)) + 0.9 * sin(6.2831853 * fract(quick));
+    vec3 quilt = wvFields(w, p, k);
+    if (t > 0.0) quilt = mix(quilt, wvFields(w, p, k + 1.0), t);
     c *= quilt;
   }
   return c;
@@ -195,9 +217,9 @@ vec4 styleWater(Surface s, float depthFt, float flow) {
   float swirl = 1.0 - smoothstep(250.0, 1100.0, s.viewMiles);
   if (flow > 0.0) r = off / wide + 0.3 * sin(run / wide * 1.1 - uTime * 0.9);
   else {
-    float cells = max(1.0, 256.0 / wide);
-    vec2 p = w.at / (1024.0 / cells);
-    r = off / wide * 0.6 + 3.6 * swirl * wvNoise(p + vec2(uTime * 0.012, uTime * 0.007), cells);
+    vec2 within, id = wvGrid(w.whole, w.at, wide * 4.0, within);
+    within += vec2(uTime * 0.012, uTime * 0.007);
+    r = off / wide * 0.6 + 3.6 * swirl * wvNoise(id + floor(within), fract(within), clamp(256.0 / wide, 1.0, 4096.0));
   }
   vec3 light = uWvLight[s.biomeA], dark = uWvDark[s.biomeA];
   float deep = clamp(depthFt / 9000.0, 0.0, 1.0);

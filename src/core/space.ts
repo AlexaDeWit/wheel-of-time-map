@@ -2,8 +2,9 @@ import type { Camera } from 'three';
 import { FEET_PER_MILE, type Space, type WorldMeta, type XY } from '../contracts';
 import { exaggerationAt, propScaleAt } from './scale';
 
-const REBASE_AT = 256;  // miles from the origin before it moves
-const GRID = 64;        // origins sit on this grid, so shader patterns stay exact
+const REBASE_AT = 256;  // miles from the origin before it moves, seen from high up
+const NEAREST = 1;      // and from a street, where 32-bit positions must tell inches apart
+// Origins are whole miles, so shader patterns stay exact.
 
 export class MovingSpace implements Space {
   origin: XY = [0, 0];
@@ -40,13 +41,13 @@ export class MovingSpace implements Space {
     return () => { this.listeners.delete(cb); };
   }
 
-  /** Called by the app once a frame, after flight has placed the camera. */
-  follow(camera: Camera) {
+  /** Called by the app once a frame, after flight has placed the camera. clear: miles above the ground. */
+  follow(camera: Camera, clear = Infinity) {
     const c = camera.position;
     this.exaggeration = exaggerationAt(c.y);
     this.propScale = propScaleAt(c.y);
-    if (Math.max(Math.abs(c.x), Math.abs(c.z)) < REBASE_AT) return;
-    const dx = Math.round(c.x / GRID) * GRID, dy = Math.round(-c.z / GRID) * GRID;
+    if (Math.max(Math.abs(c.x), Math.abs(c.z)) < Math.min(REBASE_AT, Math.max(NEAREST, clear * 1000))) return;
+    const dx = Math.round(c.x), dy = Math.round(-c.z);
     this.origin = [this.wrapX(this.origin[0] + dx), this.origin[1] + dy];
     this.patternOrigin.x += dx;
     this.patternOrigin.y += dy;
