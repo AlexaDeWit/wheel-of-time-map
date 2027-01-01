@@ -108,7 +108,7 @@ class Skeleton:
         self.s = solved["features"]
         self.pos = {i: list(v["pos"]) for i, v in self.s.items() if self.f[i]["kind"] == "place"}
         self.moved = set()
-        for i, (p, _) in D.MOVE.items():
+        for i, (p, *_) in D.MOVE.items():
             self.pos[i] = list(map(float, p))
             self.moved.add(i)
         self.geometry, self.lines, self.regions, self.places = [], [], [], []
@@ -432,7 +432,7 @@ class Skeleton:
                 continue
             err = self.guess.get(i) or max(s["posErr"], 0 if i in ("tar-valon", "white-tower") else 1)
             if i in self.moved:  # the reason narrows it down more than the solver knew
-                err = min(err, MOVED_ERR)
+                err = min(err, *D.MOVE[i][2:] or [MOVED_ERR])
             p = {"id": i, "name": f["name"], "aliases": f.get("aliases", []), "type": f["type"], "region": f.get("region"), "pos": r1(self.pos[i]), "posErr": err,
                  "area": self.area_of(self.pos[i]), "importance": f.get("importance", 5), "status": f.get("status", "unknown"), "culture": self.culture(i),
                  "look": f.get("look", ""), "terrain": f.get("terrain", ""), "confidence": f["confidence"], "stated": bool(f["stated"]), "src": sources(f), "fills": []}

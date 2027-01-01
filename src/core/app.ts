@@ -135,7 +135,8 @@ export async function startApp(root: HTMLElement, onLost: () => void, { times = 
   renderer.setAnimationLoop((now) => {
     const dt = Math.max(0, (now - last) / 1000);
     last = now;
-    if (!locked && slow.step(dt, quality)) bus.emit('quality', quality);
+    const { tier } = quality;
+    if (!locked && slow.step(dt, quality)) { if (quality.tier === tier) resize(); else bus.emit('quality', quality); }
     const f: Frame = { dt: clock.step(dt), time: (now - time0) / 1000, altitudeMiles: 0 };
 
     if (running.includes(flight)) update(flight, f);

@@ -20,7 +20,7 @@ if (!existsSync(join(from, 'world.json'))) stop(`No ${args.world}/world.json in 
 
 // The app, without either world.
 cpSync('dist', site, { recursive: true, filter: (p) => !['world', 'test-world'].includes(relative('dist', p)) });
-const licenses = ['node_modules/three/LICENSE', 'node_modules/fast-png/LICENSE', ...globSync('src/styles/*/OFL.txt').sort()];
+const licenses = [...['three', 'fast-png', 'fflate', 'iobuffer'].map((p) => `node_modules/${p}/LICENSE`), ...globSync('src/styles/*/OFL.txt').sort()];
 writeFileSync(join(site, 'licenses.txt'), licenses.map((p) => `${p.split('/').at(-2)}\n\n${readFileSync(p, 'utf8')}`).join('\n\n'));
 
 // The world: world.json and the tiles it names, in packs. Anything else in the folder stays behind.

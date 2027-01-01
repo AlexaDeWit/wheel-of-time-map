@@ -40,11 +40,13 @@ export function numberNotes(meta, live, release) {
   each(meta, (key, n) => { n.release = shown.get(key) ?? release; });
 }
 
-/** Only these may be on the public site. Images are baked tiles, or files that a style pack imports. */
-const ALLOWED = [/^(index|gallery)\.html$/, /^licenses\.txt$/, /^assets\/[^/]+\.(js|css|png|svg|woff2)$/, /^world\/world\.json$/, /^world\/packs\/[^/]+\.png$/];
+/** Only these may be on the public site. Images are baked tiles, files that a style pack imports, or the picture a shared link shows. */
+const ALLOWED = [/^(index|gallery)\.html$/, /^licenses\.txt$/, /^social-card\.jpg$/, /^assets\/[^/]+\.(js|css|png|svg|woff2)$/, /^world\/world\.json$/, /^world\/packs\/[^/]+\.png$/];
 /** Traces of the private repository, the project or a person. */
 const PRIVATE = [/alexa\s?-?de\s?-?wit/i, /alexandra/i, /[\w.+-]+@(gmail|outlook|hotmail|icloud|proton\w*|yahoo)\.\w+/i, /claude\.ai/i, /\b(cmsg|chan|session|cse)_\w{12,}/,
   /\/(home|mnt|root|Users)\/\w+/, /\b(ghp|gho|ghs|github_pat)_\w{20,}/, /sourceMappingURL/];
+/** The map's own public address, which a shared link has to spell out. It holds the account's name. */
+const SITE = 'https://alexadewit.github.io/wheel-of-time-map/';
 /** A quotation this long would be the books' text, not a fact from them. */
 const QUOTE_WORDS = 12;
 /** Double, curly and single quotes. A curly quote that never closes counts to the end. */
@@ -55,8 +57,8 @@ export function findPrivate(files) {
   const problems = [];
   for (const [path, bytes] of Object.entries(files)) {
     if (!ALLOWED.some((r) => r.test(path))) problems.push(`${path}: this kind of file is not published`);
-    if (/\.(png|woff2)$/.test(path) || path === 'licenses.txt') continue; // licence texts name their authors
-    const text = bytes.toString('utf8');
+    if (/\.(png|jpg|woff2)$/.test(path) || path === 'licenses.txt') continue; // licence texts name their authors
+    const text = bytes.toString('utf8').replaceAll(SITE, '');
     for (const r of PRIVATE) { const m = r.exec(text); if (m) problems.push(`${path}: "${m[0]}"`); }
     if (path === 'world/world.json') JSON.parse(text, (key, v) => {
       if (typeof v === 'string') for (const m of v.matchAll(QUOTES)) {

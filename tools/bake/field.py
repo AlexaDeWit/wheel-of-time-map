@@ -29,6 +29,7 @@ RELIEF = {B.Farmland: 250, B.Grassland: 260, B.Forest: 360, B.Conifer: 440, B.Ju
           B.Rock: 500, B.Snow: 300, B.Desert: 360, B.Steppe: 230, B.Blight: 280, B.BlastedLands: 450, B.Drowned: 3, B.Ice: 250}
 TREES = {B.Farmland: .10, B.Grassland: .06, B.Forest: .88, B.Conifer: .8, B.Jungle: .97, B.Swamp: .35, B.Hills: .22,
          B.Steppe: .02, B.Blight: .6, B.Drowned: .25, B.City: .04}
+# A lone farm is missing here: its yard is far smaller than a baked step, so relief.ts alone eases its hills.
 LIVED_IN = {"city": 2.0, "town": 1.6, "village": 0.8, "fortress": 1.0, "inn": 0.3}
 FARMS = {"city": 26.0, "town": 13.0, "village": 6.0, "fortress": 5.0}
 NO_FARMS = {B.Desert, B.Blight, B.BlastedLands, B.Swamp, B.Drowned, B.Ice, B.Snow}

@@ -15,7 +15,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 KINDS = {
-    "place": "city town village inn fortress ruin stedding waygate portal-stone pass peak island monument battlefield other",
+    "place": "city town village farm inn fortress ruin stedding waygate portal-stone pass peak island monument battlefield other",
     "region": "nation former-nation continent ocean sea bay lake forest swamp desert plain hills blight island-group other",
     "line": "river road coast cliff wall border other",
     "range": "mountains hills",
