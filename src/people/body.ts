@@ -1,8 +1,7 @@
 // The body under the clothes: how wide it is at each height, and which bones carry each point of it.
 import { add, sub, type V } from './rig';
 import { B, bonesOf, measures, type Frame, type Measures } from './human';
-import type { Hold, Shape, Weigh } from './shape';
-import type { Paint } from './shape';
+import type { Hold, Weigh } from './shape';
 
 export interface Build {
   frame: Frame;
@@ -102,4 +101,3 @@ export class Body {
   legPath(k: 1 | -1, from: number, to: number, n: number): V[] { const { h, a } = this.leg(k); return steps(from, to, n).map((t) => add(h, sub(a, h), t)); }
 }
 export const steps = (a: number, b: number, n: number): number[] => Array.from({ length: n + 1 }, (_, i) => a + ((b - a) * i) / (n || 1));
-export type { Shape, Paint };

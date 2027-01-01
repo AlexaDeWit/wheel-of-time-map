@@ -24,7 +24,7 @@ export function somebody(folk: Folk, look: Look, seed: number, move?: MoveName):
   const all = { skin: folk.skin, hair: look.build.frame === 'elder' ? (['hairgray', 'hairwhite'] as const) : folk.hair, ...look.dyes }, dyes: Partial<Record<Slot, Dye>> = {};
   for (const [slot, list] of Object.entries(all) as [Slot, readonly Dye[]][]) dyes[slot] = pick(list);
   const does = move ?? pick(look.moves), tall = look.tall[0] + (look.tall[1] - look.tall[0]) * (rng() + rng()) / 2;
-  return { model: keyOf(folk, look), x: 0, y: 0, z: 0, yaw: 0, tall, girth: 0.95 + 0.12 * rng(), move: placeOf(look.build.frame, does), beat: rng(), pace: (0.92 + 0.16 * rng()) / roundOf(does), dyes, seed: rng() };
+  return { model: keyOf(folk, look), x: 0, y: look.lift ?? 0, z: 0, yaw: 0, tall, girth: 0.95 + 0.12 * rng(), move: placeOf(look.build.frame, does), beat: rng(), pace: (0.92 + 0.16 * rng()) / roundOf(does), dyes, seed: rng() };
 }
 /** Feet a second at which their feet don't slide. */
 export const speedOf = (look: Look, p: Person, move: MoveName): number => (walks(move) ? strideOf(look.build.frame, p.tall) * p.pace : 0);

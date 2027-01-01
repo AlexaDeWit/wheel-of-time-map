@@ -11,6 +11,8 @@ export interface Look {
   build: Build;
   /** Feet, from short to tall. */
   tall: readonly [number, number];
+  /** Feet that they stand above the ground, on clogs. */
+  lift?: number;
   /** How common it is in a street of this people. 1 if not given, and 0 for those who don't walk the streets. */
   weight?: number;
   /** What they do. The first is how they stand for a picture. */
@@ -32,5 +34,5 @@ export interface Folk {
 export const book = (what: string, ...src: string[]): Say => ({ what, basis: 'book', src: cite(src) });
 export const inferred = (what: string, why: string, ...src: string[]): Say => ({ what, basis: 'inferred', src: cite(src), why });
 export const guess = (what: string, why: string): Say => ({ what, basis: 'guess', why });
-/** "TDR 48" to a source. */
-const cite = (list: readonly string[]) => list.map((s) => { const [b, c] = s.split(' '); return { book: b, ...(c && { ch: Number(c) }) }; }) as NonNullable<Say['src']>;
+/** "TDR 48" or "LoC pro" to a source. */
+const cite = (list: readonly string[]) => list.map((s) => { const [b, c] = s.split(' '); return { book: b, ...(c && { ch: c === 'pro' ? 'prologue' : Number(c) }) }; }) as NonNullable<Say['src']>;

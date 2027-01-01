@@ -73,7 +73,7 @@ describe.each(allFolk.map((f) => [f.id, f] as const))('%s', (id, folk) => {
       expect(off, 'shares of the bones').toBeLessThan(1e-4);
       for (const ink of inks) { const slot = SLOTS[ink]; if (slot && slot !== 'skin' && slot !== 'hair') expect(look.dyes[slot], `the dye of slot ${slot}`).toBeTruthy(); }
       const all = posed(skin, frame, still, 5), low = Math.min(...all.map((p) => p[1]));
-      expect(low, 'sinks into the ground').toBeGreaterThan(-0.16);
+      expect(low, 'sinks into the ground').toBeGreaterThan(-0.16 - (look.lift ?? 0) * 1.15);
       return Math.max(...all.map((p) => p[1]));
     });
     expect(Math.max(...high) - Math.min(...high), 'as tall from afar as close by').toBeLessThan(0.4);

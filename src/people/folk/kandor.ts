@@ -2,8 +2,8 @@ import { book, guess, inferred, type Folk } from '../format';
 
 const folk: Folk = {
   id: 'kandor', name: 'Kandor', people: 'kandori',
-  skin: ['skin2', 'skin3', 'skin3', 'skin4', 'skin5'], hair: ['hairdark', 'hairblack', 'hairbrown', 'hairlight'],
-  says: [book('Even for a day\'s work, clothes are bright with embroidery.', 'NS 15', 'NS 20'), guess('Their skin and hair.', 'The books describe too few people of Kandor to tell.')],
+  skin: ['skin2', 'skin3', 'skin3', 'skin4', 'skin5'], hair: ['hairblack', 'hairblack', 'hairdark'],
+  says: [book('Country people wear bright embroidery when they come to town and on feast days. Merchants dress more soberly.', 'NS 15', 'NS 20'), guess('Their skin and hair.', 'The few whose hair is told mostly have it black, and their skin is hardly mentioned.')],
   looks: [
     {
       id: 'farmer', name: 'A farmer', build: { frame: 'man' }, tall: [5.5, 6], weight: 3, moves: ['walk', 'hoe', 'stand'],
@@ -15,37 +15,37 @@ const folk: Folk = {
       id: 'farmwife', name: 'A farm woman', build: { frame: 'woman' }, tall: [5.1, 5.6], weight: 3, moves: ['stand', 'walk', 'talk'],
       dyes: { a: ['red', 'green', 'blue', 'mustard'], c: ['navy', 'plum', 'darkgreen', 'russet'], d: ['yellow', 'sky', 'white', 'rose'] },
       wear: (t) => t.flesh().breeches('c', { baggy: 0.17, to: 0.97, stitch: 'd' }).boots('leather').coat({ hem: 0.42, edge: 'd', belt: 'd', sleeves: { cuff: 'd' } }).furCollar('graybrown').hair('back').braids({ ribbons: 'd' }),
-      says: [book('Women on the farms wear wide trousers, embroidered like the men\'s, with ribbons.', 'NS 15', 'NS 20'), guess('The ribbons are in her hair.', 'The books show ribbons, and this is one place for them.')],
+      says: [book('Women on the farms wear wide trousers, embroidered like the men\'s, with ribbons.', 'NS 15', 'NS 20'), book('Some wear colored ribbons in their hair.', 'NS 15')],
     },
     {
       id: 'merchant', name: 'A merchant of the guild', build: { frame: 'man', girth: 1.14, belly: 0.5 }, tall: [5.5, 6], weight: 1, moves: ['listen', 'talk', 'walk'],
       dyes: { a: ['navy', 'darkgreen', 'plum', 'charcoal'], c: ['charcoal', 'darkbrown'] },
-      wear: (t) => t.flesh().breeches('c', { to: 0.62 }).boots('black').coat({ hem: 0.3 }).furCollar('black').chains('silver', { n: 4 }).hair('back').beard('forked'),
-      says: [book('Silver chains across the chest are the sign of the merchants\' guild. Many wear earrings too.', 'NS 4', 'NS 15', 'LoC 5'), guess('The number of chains.', 'The books tell that they mean something, and not to everyone what.')],
+      wear: (t) => t.flesh().breeches('c', { to: 0.62 }).boots('black').coat({ hem: 0.3 }).furCollar('black').chains('silver', { n: 3 }).hair('back').beard('forked'),
+      says: [book('Silver chains across the chest are the sign of the merchants\' guild. Many wear earrings too.', 'NS 4', 'NS 15', 'LoC 5', 'WH 26'), book('Three chains mark a master merchant. Others wear two.', 'TSR 13', 'NS 24')],
     },
     {
       id: 'merchantwoman', name: 'A woman of the guild', build: { frame: 'woman', girth: 1.1 }, tall: [5.1, 5.6], weight: 1, moves: ['stand', 'talk', 'walk'],
       dyes: { a: ['crimson', 'navy', 'darkgreen', 'plum'] },
-      wear: (t) => t.flesh().shoes('black').dress({ hem: 0.045, trim: 'silver' }).furCollar('black').chains('silver', { n: 4 }).hair('back').bun(),
-      says: [book('Women trade here as men do, and wear the guild\'s chains.', 'NS 15', 'LoC 5'), guess('The dress under the chains.', 'The books show the chains more than the cloth.')],
+      wear: (t) => t.flesh().shoes('black').dress({ hem: 0.045, trim: 'silver' }).furCollar('black').chains('silver', { n: 2 }).hair('back').bun(),
+      says: [book('Women trade here as men do, and wear the guild\'s chains.', 'NS 23', 'NS 24', 'WH 16'), guess('The dress under the chains.', 'The books show the chains more than the cloth.')],
     },
     {
-      id: 'guard', name: 'A city guard', build: { frame: 'man', girth: 1.06 }, tall: [5.6, 6.1], weight: 0.7, moves: ['guard'],
+      id: 'guard', name: 'A guard of the palace', build: { frame: 'man', girth: 1.06 }, tall: [5.6, 6.1], weight: 0.3, moves: ['guard'],
       dyes: {},
-      wear: (t) => t.flesh({ fists: true }).breeches('graybrown', { to: 0.62 }).boots('darkleather').mail('darksteel', 0.38).surcoat('green', { badge: 'red', device: 'horse', hem: 0.33 }).belt('leather', { off: 0.23 }).sword().helmet('pot').spear(7.5),
-      says: [book('A green tabard with the Red Horse of Kandor.', 'NS 22'), guess('The mail and the plain helmet.', 'To go with the tabard.')],
+      wear: (t) => t.flesh({ fists: true }).breeches('red', { to: 0.62 }).boots('green', { to: 0.26 }).shirt('red').plate('steel', { low: 0.6 }).surcoat('green', { badge: 'red', device: 'horse', hem: 0.36 }).belt('leather', { off: 0.23 }).hair('cropped').helmet('barred', 'red').halberd(7.5, ['red', 'green']),
+      says: [book('At the Aesdaishar Palace they wear a green tabard with the Red Horse over a breastplate, a red helmet, red breeches and high green boots, and carry halberds with red and green streamers.', 'NS 22')],
     },
     {
       id: 'elder', name: 'An old woman', build: { frame: 'elder', woman: true }, tall: [4.9, 5.4], weight: 0.8, moves: ['sit', 'stand'],
       dyes: { a: ['plum', 'navy', 'russet'], d: ['yellow', 'red', 'sky'], e: ['red', 'green', 'blue'] },
       wear: (t) => t.flesh().shoes('leather').dress({ hem: 0.05, stripes: [{ y: [0.1, 0.13], ink: 'd' }, { y: [0.17, 0.185], ink: 'e' }] }).furCollar('graybrown').hair('back').kerchief('e', { cover: true }),
-      says: [inferred('Embroidered bands on a plain dress.', 'Bright stitching is on everybody\'s clothes.', 'NS 15', 'NS 20'), guess('The kerchief.', 'For her age.')],
+      says: [inferred('Embroidered bands on her clothes.', 'Bright stitching is on country people\'s best.', 'NS 15', 'NS 20'), guess('The dress and the kerchief.', 'Most country women whom the books show wear wide trousers.')],
     },
     {
       id: 'child', name: 'A child', build: { frame: 'child' }, tall: [3.3, 4.6], weight: 1.5, moves: ['walk', 'stand'],
       dyes: { a: ['red', 'green', 'blue'], c: ['navy', 'graybrown', 'russet'], d: ['yellow', 'sky', 'white'] },
       wear: (t) => t.flesh().breeches('c', { baggy: 0.09, to: 0.8, stitch: 'd' }).boots('leather', { to: 0.16 }).coat({ hem: 0.44, edge: 'd', sleeves: { cuff: 'd' } }).hair('full'),
-      says: [inferred('Baggy breeches and bright stitching, like their parents.', 'The whole countryside dresses so.', 'NS 15', 'NS 20')],
+      says: [inferred('Baggy breeches and bright stitching, like their parents.', 'Country people dress so when they come to town.', 'NS 15', 'NS 20')],
     },
   ],
 };

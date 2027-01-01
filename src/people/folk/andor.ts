@@ -37,13 +37,13 @@ const folk: Folk = {
       id: 'merchant', name: 'A merchant', build: { frame: 'man', girth: 1.15, belly: 0.6 }, tall: [5.5, 6], weight: 1, moves: ['talk', 'walk', 'listen'],
       dyes: { a: ['charcoal', 'plum', 'navy', 'darkgreen'], b: ['white'], c: ['charcoal', 'darkbrown'], d: ['gold', 'crimson', 'teal'] },
       wear: (t) => t.flesh().shirt('b').breeches('c', { to: 0.62 }).boots('darkleather').coat({ hem: 0.32, open: 12, edge: 'd', buttons: 'brass', sleeves: { cuff: 'd' } }).vest('d', { hem: 0.55, open: 4 }).hair('back'),
-      says: [book('Merchants wear a finer and better cut wool than the crowd round them.', 'LoC 10'), guess('The bright vest and the trimmed edges.', 'To show what he can afford.')],
+      says: [book('Merchants\' clothes have a finer cut than the rough wool of the farmers round them.', 'LoC 10'), guess('The bright vest and the trimmed edges.', 'To show what he can afford.')],
     },
     {
       id: 'guard', name: 'One of the Queen\'s Guard', build: { frame: 'man', girth: 1.06 }, tall: [5.7, 6.2], weight: 0.5, moves: ['guard'],
       dyes: {},
       wear: (t) => t.flesh({ fists: true }).breeches('charcoal', { to: 0.62 }).boots('black').coat({ hem: 0.36, ink: 'crimson', split: 10, collar: 'none', sleeves: { cuff: 'white' } }).plate('steel').coatCollar('white').cloak('crimson', { hem: 0.12, open: 44, hood: 'none' }).hair('short').helmet('barred').sword().spear(8),
-      says: [book('A red coat and cloak, a bright breastplate with a long white collar laid over it, and a conical helmet with bars before the face.', 'TDR 39', 'TFoH 1', 'TFoH 55', 'LoC 5')],
+      says: [book('A red coat and cloak, a bright breastplate with a long white collar laid over it, and a conical helmet with bars before the face.', 'EotW 33', 'EotW 40', 'TFoH 55', 'LoC 5')],
     },
     {
       id: 'grandmother', name: 'An old woman', build: { frame: 'elder', woman: true }, tall: [4.9, 5.4], weight: 1, moves: ['sit', 'stand'],

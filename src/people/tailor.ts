@@ -8,6 +8,8 @@ import { Shape, type Paint, type Weigh } from './shape';
 import type { Ink } from './dyes';
 
 const RAD = Math.PI / 180;
+/** Height of the platforms against the mud of Tear, in feet: two hands. */
+export const CLOGS = 0.6;
 /** Detail: 0 from a few steps away, 1 across a street, 2 from afar. */
 export type Level = 0 | 1 | 2;
 const mix = (a: number, b: number, t: number) => a + (b - a) * Math.min(1, Math.max(0, t));
@@ -20,7 +22,7 @@ const FINE = mirrored(steps(0, 180, 15)), MIDDLE = mirrored([0, 14, 42, 78, 112,
 export interface Stripe { /** Heights it lies between. */ y: readonly [number, number]; ink: Ink; /** Degrees each way from the front. All round if not given. */ wide?: number }
 export interface CoatCut {
   /** Where it ends. */ hem: number;
-  ink?: Ink; trim?: Ink; lining?: Ink;
+  ink?: Ink; trim?: Ink;
   /** How far the tail stands out at the hem, in feet. */ flare?: number;
   /** Degrees that it stands open at the front, above and below the waist. */ open?: number; split?: number;
   collar?: 'high' | 'long' | 'none'; belt?: Ink; stripes?: readonly Stripe[];
@@ -171,11 +173,11 @@ export class Tailor {
     this.sleeves({ ink, loose: 0.07, wide: 0.24, cuff: trim }, 0.04);
     return this;
   }
-  /** Long lacquered nails. */
+  /** Long nails, the first two on each hand lacquered. */
   nails(ink: Ink): this {
     if (!this.near) return this;
     const size = 0.9 * this.T;
-    for (const k of [1, -1] as const) { const { w, e, hand } = this.b.arm(k), d = unit(sub(w, e)), q = add(add(w, d, 0.1 * size), [-k * 0.014 * size, 0, 0]); for (let i = 0; i < 4; i++) { const p = add(q, [0, 0, (i - 1.5) * 0.0105 * size]); this.s.tube([p, add(p, d, 0.1)], (t) => 0.02 * (1 - 0.6 * t), 4, { weigh: this.b.only(hand), paint: ink }); } }
+    for (const k of [1, -1] as const) { const { w, e, hand } = this.b.arm(k), d = unit(sub(w, e)), q = add(add(w, d, 0.1 * size), [-k * 0.014 * size, 0, 0]); for (let i = 0; i < 4; i++) { const p = add(q, [0, 0, (i - 1.5) * 0.0105 * size]); this.s.tube([p, add(p, d, 0.1)], (t) => 0.02 * (1 - 0.6 * t), 4, { weigh: this.b.only(hand), paint: i > 1 ? ink : ['skin', 1.08] }); } }
     return this;
   }
   /** Other shades here and there over a coat, as cloth that hides its wearer has. */
@@ -218,11 +220,11 @@ export class Tailor {
     return this;
   }
   shoes(ink: Ink = 'leather'): this { return this.boots(ink, { to: 0.06 }); }
-  /** Wooden blocks strapped under the feet, against the mud. They go on over bare feet or shoes, and need a stride a little short. */
-  clogs(ink: Ink = 'wood'): this {
+  /** Wooden platforms tied under the shoes, against the mud. They reach below the ground: the look's `lift` stands its wearer on them. */
+  clogs(ink: Ink = 'wood', high = CLOGS): this {
     const { b, s, T } = this;
     if (this.level === 2) return this;
-    for (const k of [1, -1] as const) { const { a, foot } = b.leg(k), w = 0.034 * T; s.box([a[0] - w, 0, a[2] - 0.045 * T], [a[0] + w, 0.012 * T, a[2] + 0.12 * T], b.only(foot), ink); }
+    for (const k of [1, -1] as const) { const { a, foot } = b.leg(k), w = 0.034 * T; s.box([a[0] - w, -0.1, a[2] - 0.045 * T], [a[0] + w, 0.02, a[2] + 0.12 * T], b.only(foot), ink); for (const z of [-0.025, 0.07]) s.box([a[0] - w * 0.9, -high, a[2] + z * T], [a[0] + w * 0.9, -0.1, a[2] + (z + 0.03) * T], b.only(foot), [ink, 0.85]); }
     return this;
   }
   barefoot(): this {
@@ -361,7 +363,7 @@ export class Tailor {
   }
   /** A cloth tunic over armor, open at the sides, with a device on the chest. */
   surcoat(ink: Ink = 'a', { hem = 0.32, badge, device = 'bird', trim }: { hem?: number; badge?: Ink; device?: 'bird' | 'horse' | 'disc' | 'none'; trim?: Ink } = {}): this {
-    this.wrap(this.rows(hem, 0.825, [hem + 0.014, 0.52, 0.77]), (y, a) => 0.15 + (y < 0.53 ? 0.16 * ((0.53 - y) / (0.53 - hem)) * (1 + (this.near ? 0.15 * Math.cos(a * FOLDS) : 0)) : 0), (d0, y) => { const d = Math.abs(d0); return y > 0.77 && d > 62 && d < 118 ? null : y < 0.52 && d < 8 && this.level < 2 ? null : trim && y < hem + 0.014 && this.level < 2 ? trim : [ink, y < 0.55 ? fold(d * RAD, FOLDS, 0.07) : 1]; });
+    this.wrap(this.rows(hem, 0.825, [hem + 0.014, 0.52, 0.77]), (y, a) => 0.17 + (y < 0.53 ? 0.16 * ((0.53 - y) / (0.53 - hem)) * (1 + (this.near ? 0.15 * Math.cos(a * FOLDS) : 0)) : 0), (d0, y) => { const d = Math.abs(d0); return y > 0.77 && d > 62 && d < 118 ? null : y < 0.52 && d < 8 && this.level < 2 ? null : trim && y < hem + 0.014 && this.level < 2 ? trim : [ink, y < 0.55 ? fold(d * RAD, FOLDS, 0.07) : 1]; });
     if (badge && device !== 'none' && this.level < 2) this.badge(badge, device);
     return this;
   }
@@ -376,11 +378,11 @@ export class Tailor {
 
   // ---------- The head ----------
   /** Hair close to the head, from a line round it. */
-  hair(kind: 'short' | 'cropped' | 'full' | 'bowl' | 'back' | 'crest' | 'halfshaved' | 'frontshaved' | 'topknot' | 'thin' = 'short', ink: Ink = 'hair'): this {
-    const { b, s } = this, cols = this.n(26, 12, 6), thick = { short: 0.05, cropped: 0.022, full: 0.085, bowl: 0.06, back: 0.04, crest: 0.05, halfshaved: 0.055, frontshaved: 0.05, topknot: 0.03, thin: 0.02 }[kind];
+  hair(kind: 'short' | 'cropped' | 'full' | 'bowl' | 'shavedbowl' | 'back' | 'crest' | 'halfshaved' | 'frontshaved' | 'topknot' | 'thin' = 'short', ink: Ink = 'hair'): this {
+    const { b, s } = this, cols = this.n(26, 12, 6), thick = { short: 0.05, cropped: 0.022, full: 0.085, bowl: 0.06, shavedbowl: 0.07, back: 0.04, crest: 0.05, halfshaved: 0.055, frontshaved: 0.05, topknot: 0.03, thin: 0.02 }[kind];
     const line = (d: number): number => { // the hairline, from the front to the nape
       if (kind === 'bowl') return d < 55 ? 0.7 : d < 95 ? mix(0.7, 0.44, (d - 55) / 40) : 0.36;
-      if (kind === 'halfshaved') return d < 60 ? 0.78 : 0.62;
+      if (kind === 'shavedbowl') return d < 50 ? 0.72 : 0.62;
       if (kind === 'topknot') return 0.9;
       if (kind === 'thin') return d < 92 ? 0.5 : d < 110 ? 0.55 : 0.14;
       const nape = kind === 'cropped' ? 0.16 : 0.08, front = kind === 'frontshaved' ? 0.93 : 0.77;
@@ -388,7 +390,7 @@ export class Tailor {
     };
     const rows = this.n(7, 4, 2);
     s.net(steps(0, 1, rows).map((t) => this.angles(cols).map((a) => { const d = Math.abs(a) / RAD, v = mix(line(d), 1, t), r = this.near ? 1 + 0.25 * Math.sin(a * 13 + t * 5) : 1; return b.head(v, a, (thick + 0.02 * this.level) * (t === 0 && this.near ? 0.25 : t < 0.2 ? 0.8 : 1) * r); })), {
-      round: true, weigh: b.headHold, paint: (u, v) => { const d = Math.abs(u - 0.5) * 360; return (kind === 'crest' && d > 38 && d < 152) || (kind === 'thin' && (v > 0.45 || d < 78)) ? null : [ink, 1 + 0.1 * Math.sin(u * 60)]; },
+      round: true, weigh: b.headHold, paint: (u, v) => { const d = Math.abs(u - 0.5) * 360; return (kind === 'crest' && d > 38 && d < 152) || (kind === 'halfshaved' && u > 0.53) || (kind === 'thin' && (v > 0.45 || d < 78)) ? null : [ink, 1 + 0.1 * Math.sin(u * 60)]; },
     });
     if (kind === 'topknot' || kind === 'crest') {
       const c = b.head(0.99, 0, 0.02);
@@ -402,8 +404,8 @@ export class Tailor {
   }
   private draped: Weigh = (p) => { const k = Math.min(1, Math.max(0, (this.b.y(0.875) - p[1]) / (0.05 * this.T))); return [[B.head, 1 - k], [B.chest, k]]; };
   /** One braid: over the left shoulder, or down the back. */
-  braid({ over = true, to = 0.66, ink = 'hair' as Ink, tie = 'd' as Ink }: { over?: boolean; to?: number; ink?: Ink; tie?: Ink } = {}): this {
-    const { b } = this, at = (y: number, d: number, off: number) => b.trunk(y, d * RAD, off), nape = b.head(0.2, 168 * RAD, 0.03);
+  braid({ over = true, right = false, to = 0.66, ink = 'hair' as Ink, tie = 'd' as Ink }: { over?: boolean; /** Over the right shoulder. */ right?: boolean; to?: number; ink?: Ink; tie?: Ink } = {}): this {
+    const { b } = this, side = right ? -1 : 1, at = (y: number, d: number, off: number) => b.trunk(y, d * side * RAD, off), nape = b.head(0.2, 168 * side * RAD, 0.03);
     const path = over ? [nape, at(0.85, 125, 0.1), at(0.828, 78, 0.09), at(0.8, 42, 0.1), at(0.74, 32, 0.11), at(to, 30, 0.1)] : [nape, at(0.84, 180, 0.09), at(0.77, 180, 0.1), at(to, 180, 0.11)];
     this.lock(path, 0.062, ink, this.draped, 10);
     if (this.near) { const e = path[path.length - 1]; this.s.tube([add(e, [0, 0.07, 0]), add(e, [0, 0.03, 0])], () => 0.045, 7, { weigh: this.draped, paint: tie }); }
@@ -438,7 +440,7 @@ export class Tailor {
   /** White powder over a shaved brow. */
   powder(): this { const { b } = this; if (this.level === 0) this.s.net([0.72, 0.8, 0.88, 0.94].map((v) => this.angles(6, -40, 40).map((a) => b.head(v, a, 0.008))), { weigh: b.headHold, paint: 'white' }); return this; }
   /** A tail at the nape, as Aiel who fight wear it. */
-  tail(to = 0.78): this { const { b } = this; this.lock([b.head(0.22, Math.PI, 0.02), b.trunk(0.85, Math.PI, 0.07), b.trunk(to, Math.PI, 0.08)], 0.036, 'hair', this.draped); return this; }
+  tail(to = 0.78, thick = 0.036): this { const { b } = this; this.lock([b.head(0.22, Math.PI, 0.02), b.trunk(0.85, Math.PI, 0.07), b.trunk(to, Math.PI, 0.08)], thick, 'hair', this.draped); return this; }
   beard(kind: 'full' | 'pointed' | 'forked' | 'shaven-lip' | 'mustache' | 'thick-mustache', ink: Ink = 'hair'): this {
     const { b, s } = this;
     if (this.level === 2) return this;
@@ -528,6 +530,13 @@ export class Tailor {
     if (tassel && this.level < 2) this.s.turned(at, [[0.1, -0.35], [0.07, -0.1], [0.03, 0]], this.n(8, 5), { weigh, paint: tassel });
     return this;
   }
+  /** An axe blade and a spike on a long shaft, with streamers. */
+  halberd(long = 7, streamers: readonly Ink[] = []): this {
+    const { at, weigh } = this.tool(long - this.grip - 0.9), y = at[1];
+    this.spear(long, { head: 0.6 }).s.box([-0.03, y, 0.03], [0.03, y + 0.62, 0.5], weigh, 'steel');
+    if (this.level < 2) { this.s.box([-0.03, y + 0.2, -0.4], [0.03, y + 0.36, -0.03], weigh, 'steel'); streamers.forEach((ink, i) => this.s.tube([[0.03, y, 0], [0.1 + 0.08 * i, y - 0.5, -0.08], [0.06 + 0.1 * i, y - 1.1, -0.14 - 0.1 * i]], () => [0.05, 0.012], 4, { weigh, paint: ink })); }
+    return this;
+  }
   hoe(): this { const { at, weigh } = this.tool(-3.1); this.shaft(4.9, 3.1).s.box([-0.22, at[1] - 0.02, -0.02], [0.22, at[1] + 0.02, 0.3], weigh, 'darksteel'); return this; }
   broom(): this { const { at, weigh } = this.tool(-3); this.shaft(4.7, 2.9).s.turned(at, [[0.22, -0.55], [0.15, -0.15], [0.05, 0.12]], this.n(10, 5, 3), { weigh, squash: [1, 0.5], paint: 'straw' }); return this; }
   hammer(): this { const { at, weigh } = this.tool(0.85); this.shaft(1.2, 0.3, { thick: 0.04 }).s.box([-0.09, at[1] - 0.09, -0.2], [0.09, at[1] + 0.09, 0.2], weigh, 'darksteel'); return this; }
@@ -557,9 +566,9 @@ export class Tailor {
     return this;
   }
   /** Slung behind the back: a sword with its hilt at the right shoulder, a bow with its quiver, or an Aiel's bow case and spears. */
-  slung(what: 'sword' | 'bow' | 'spears'): this {
-    const weigh = this.b.only(B.chest), c = this.b.trunk(0.72, Math.PI, 0.14), { s, T } = this, up = unit([-0.45, 1, 0]), on = (d: number, x = 0, z = 0): V => add(add(c, up, d), [x, 0, z]);
-    if (what === 'sword') s.tube([on(-0.3 * T), on(0.13 * T)], () => [0.07, 0.03], this.n(5, 4, 3), { weigh, paint: 'darkleather' }).tube([on(0.135 * T), on(0.145 * T)], () => [0.2, 0.05], this.n(5, 4, 3), { weigh, paint: 'steel' }).tube([on(0.145 * T), on(0.24 * T)], () => 0.035, this.n(5, 4, 3), { weigh, paint: 'leather' });
+  slung(what: 'sword' | 'swords' | 'bow' | 'spears'): this {
+    const weigh = this.b.only(B.chest), c = this.b.trunk(0.72, Math.PI, 0.14), { s, T } = this, on = (d: number, x = 0, z = 0, k = 1): V => add(add(c, unit([-0.45 * k, 1, 0]), d), [x, 0, z]);
+    if (what === 'sword' || what === 'swords') for (const k of what === 'sword' ? [1] : [1, -1]) s.tube([on(-0.3 * T, 0, k < 0 ? -0.07 : 0, k), on(0.13 * T, 0, k < 0 ? -0.07 : 0, k)], () => [0.07, 0.03], this.n(5, 4, 3), { weigh, paint: 'darkleather' }).tube([on(0.135 * T, 0, 0, k), on(0.145 * T, 0, 0, k)], () => [0.2, 0.05], this.n(5, 4, 3), { weigh, paint: 'steel' }).tube([on(0.145 * T, 0, 0, k), on(0.24 * T, 0, 0, k)], () => 0.035, this.n(5, 4, 3), { weigh, paint: 'leather' });
     if (what === 'bow') { s.tube(steps(-1, 1, this.n(12, 5, 2)).map((t) => on(t * 0.5 * T, 0, -0.06 - 0.28 * t * t)), (t) => 0.03 * (1.15 - Math.abs(t - 0.5)), this.n(5, 4, 3), { weigh, paint: 'wood' }); this.quiver(); }
     if (what === 'spears') { s.tube([on(-0.14 * T, 0.05), on(0.2 * T, 0.05)], () => [0.13, 0.06], 6, { weigh, paint: 'leather' }); this.quiver(); }
     return this;
