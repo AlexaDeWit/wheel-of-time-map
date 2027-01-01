@@ -3,8 +3,9 @@ import type { CultureKit } from '../format';
 import { inTheHills } from './hills';
 import { houses } from './houses';
 import { inLugard } from './lugard';
+import { gateParts, moreOfMurandy } from './more';
 import { parts } from './parts';
 import { STONE } from './stuffs';
 
-const kit: CultureKit = { id: 'murandian', name: 'Murandy', people: 'murandian', lasts: [STONE, 'stone', 'whitestone'], parts, houses, buildings: [...inLugard, ...inTheHills] };
+const kit: CultureKit = { id: 'murandian', name: 'Murandy', people: 'murandian', lasts: [STONE, 'stone', 'whitestone'], parts: { ...parts, ...gateParts }, houses, buildings: [...inLugard, ...inTheHills, ...moreOfMurandy] };
 export default kit;

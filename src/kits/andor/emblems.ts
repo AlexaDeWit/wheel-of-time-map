@@ -13,17 +13,17 @@ export const cut = (...pieces: Piece[]): Form => ({
   fine: (m: Model) => { for (const [tone, points, out = 0.1] of pieces) m.at(tone).plate(points, 0, out); },
   plain: (m: Model) => { for (const [tone, points, out = 0.1] of pieces) { m.at(tone); for (let i = 1; i < points.length - 1; i++) m.tri([...points[0], out], [...points[i], out], [...points[i + 1], out]); } },
 });
-const spokes = (x: number, y: number, r: number, n: number, w: number): Piece[] => Array.from({ length: n }, (_, i) => [1, bar([x, y], [x + r * Math.cos((i / n) * 6.2832 + 0.2), y + r * Math.sin((i / n) * 6.2832 + 0.2)], w)]);
-const rim = (x: number, y: number, r: number, w: number, n = 12): Piece[] => Array.from({ length: n }, (_, i) => { const p = (k: number, q: number): P => [x + q * Math.cos((k / n) * 6.2832), y + q * Math.sin((k / n) * 6.2832)]; return [0.95 + 0.1 * (i % 2), [p(i, r - w), p(i, r), p(i + 1, r), p(i + 1, r - w)]]; });
+export const spokes = (x: number, y: number, r: number, n: number, w: number): Piece[] => Array.from({ length: n }, (_, i) => [1, bar([x, y], [x + r * Math.cos((i / n) * 6.2832 + 0.2), y + r * Math.sin((i / n) * 6.2832 + 0.2)], w)]);
+export const rim = (x: number, y: number, r: number, w: number, n = 12): Piece[] => Array.from({ length: n }, (_, i) => { const p = (k: number, q: number): P => [x + q * Math.cos((k / n) * 6.2832), y + q * Math.sin((k / n) * 6.2832)]; return [0.95 + 0.1 * (i % 2), [p(i, r - w), p(i, r), p(i + 1, r), p(i + 1, r - w)]]; });
 /** Letters of no alphabet in particular. */
 const words = (rows: [y: number, from: number, to: number][], high: number): Piece[] => rows.flatMap(([y, from, to], j) => { const n = Math.round((to - from) / (high * 0.75)), one = (to - from) / n; return Array.from({ length: n }, (_, i): Piece[] => {
   const x = from + (i + 0.5) * one, k = (i * 7 + j * 3) % 5, w = one * 0.3, t = high * 0.17, up: Piece = [1, bar([x - w, y], [x - w, y + high], t)];
   return k === 0 ? [up, [1, bar([x - w, y + high], [x + w, y + high * 0.45], t)], [1, bar([x + w, y + high * 0.45], [x - w, y], t)]] : k === 1 ? [[1, bar([x - w, y], [x, y + high], t)], [1, bar([x, y + high], [x + w, y], t)]]
     : k === 2 ? [up, [1, bar([x + w, y], [x + w, y + high], t)], [1, bar([x - w, y + high / 2], [x + w, y + high / 2], t)]] : k === 3 ? [[1, disc(x, y + high / 2, high * 0.42, 7)]] : [up, [1, bar([x - w, y + t / 2], [x + w, y + t / 2], t)]];
 }).flat(); });
-const crown = (x: number, y: number, w: number, tone = 1.1): Piece[] => [[tone, [[x - w, y], [x + w, y], [x + w, y + w * 0.5], [x - w, y + w * 0.5]]], ...[-0.72, 0, 0.72].map((k): Piece => [tone * 1.1, [[x + (k - 0.28) * w, y + w * 0.45], [x + (k + 0.28) * w, y + w * 0.45], [x + k * w * 1.1, y + w * 1.15]]])];
+export const crown = (x: number, y: number, w: number, tone = 1.1): Piece[] => [[tone, [[x - w, y], [x + w, y], [x + w, y + w * 0.5], [x - w, y + w * 0.5]]], ...[-0.72, 0, 0.72].map((k): Piece => [tone * 1.1, [[x + (k - 0.28) * w, y + w * 0.45], [x + (k + 0.28) * w, y + w * 0.45], [x + k * w * 1.1, y + w * 1.15]]])];
 
-const LION: Piece[] = [[1, [[-0.5, 0.55], [0.05, 0.5], [0.35, 1.2], [0.15, 1.55], [-0.2, 1.35]]], [1.05, disc(0.3, 1.68, 0.32, 9), 0.12], [0.85, disc(0.42, 1.68, 0.17, 7), 0.15], [1, bar([0.25, 1.3], [0.85, 1.5], 0.2, 0.13)], [1, bar([0.25, 1.1], [0.85, 1], 0.2, 0.13)], [1, bar([-0.35, 0.65], [-0.15, 0.08], 0.28, 0.16)], [1, bar([0, 0.65], [0.5, 0.2], 0.26, 0.15)], [1, bar([-0.45, 0.6], [-0.95, 0.9], 0.11)], [1, bar([-0.95, 0.9], [-0.8, 1.5], 0.11)], [1.1, disc(-0.78, 1.58, 0.14, 6)]];
+export const LION: Piece[] = [[1, [[-0.5, 0.55], [0.05, 0.5], [0.35, 1.2], [0.15, 1.55], [-0.2, 1.35]]], [1.05, disc(0.3, 1.68, 0.32, 9), 0.12], [0.85, disc(0.42, 1.68, 0.17, 7), 0.15], [1, bar([0.25, 1.3], [0.85, 1.5], 0.2, 0.13)], [1, bar([0.25, 1.1], [0.85, 1], 0.2, 0.13)], [1, bar([-0.35, 0.65], [-0.15, 0.08], 0.28, 0.16)], [1, bar([0, 0.65], [0.5, 0.2], 0.26, 0.15)], [1, bar([-0.45, 0.6], [-0.95, 0.9], 0.11)], [1, bar([-0.95, 0.9], [-0.8, 1.5], 0.11)], [1.1, disc(-0.78, 1.58, 0.14, 6)]];
 /** The White Lion at `k` times the size of a sign's. */
 export function lion(m: Model, k: number, flat = false) {
   for (const [tone, points, out = 0.1] of LION) {
