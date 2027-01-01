@@ -2,6 +2,7 @@
 import { BufferGeometry, Color, Float32BufferAttribute, Mesh, type NodeMaterial } from 'three/webgpu';
 import { Discard, attribute, clamp, float, fwidth, int, max, min, positionGeometry, varying, vec3, vec4 } from 'three/tsl';
 import { Biome, FEET_PER_MILE, type Ctx, type StylePack, type XY } from '../../contracts';
+import { globe } from '../../core/globe';
 import { modelAt, pull, sceneUniforms, sight, styledMaterial, surface, toClip } from '../../core/shader';
 
 const CELLS = 28, MOST_CELLS = 96;
@@ -49,7 +50,7 @@ export class Lakes {
       });
       const width = (2 * Math.abs(area)) / around;
       if (!(width > 0)) continue;
-      const cells = Math.min(MOST_CELLS, Math.max(CELLS, Math.ceil((side / width) * 2))), cell = side / cells;
+      const cells = Math.min(MOST_CELLS, Math.max(CELLS, Math.ceil((side / width) * 2), globe ? Math.ceil(side / 6) : 0)), cell = side / cells;
       const at: number[] = [], shore: number[] = [], index: number[] = [];
       let deepest = -Infinity, levelAt = mid;
       for (let r = 0; r <= cells; r++) for (let c = 0; c <= cells; c++) {
@@ -92,7 +93,7 @@ export class Lakes {
     this.material = styledMaterial({
       clip: toClip(at).add(pull(0.004)), transparent: true, depthWrite: false,
       color: () => {
-        const alpha = clamp(vIn.div(max(fwidth(vIn), 1e-6)).add(0.5), 0, 1).toVar(), { miles, dir } = sight(vScene);
+        const alpha = clamp(vIn.div(max(fwidth(vIn), 1e-6)).add(0.5), 0, 1).toVar(), { miles, dir } = sight(at);
         Discard(alpha.lessThanEqual(0));
         const s = surface(vScene, miles, { shore: min(0, vIn.negate()), biomeA: int(Biome.Lake), baseColor: vec3(lake.r, lake.g, lake.b) });
         const c = style.shade.water(s, clamp(vIn.mul(60), 0, 300), float(0)).toVar();

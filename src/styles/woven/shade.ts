@@ -1,11 +1,12 @@
 // The weave. Colours are mixed as they look on screen and turned linear at the end by lin().
 import { Color, Vector3, type Node } from 'three/webgpu';
 import {
-  Break, Fn, If, Loop, abs, asin, atan, clamp, cos, dFdx, dFdy, dot, exp2, float, floor, fract, fwidth, int, length, log2, max, min, mix, mod, normalize, pow, property, renderGroup, select, sin, smoothstep, sqrt, step, uint, uintBitsToFloat,
+  Break, Fn, If, Loop, abs, acos, asin, atan, clamp, cos, cross as cross3, dFdx, dFdy, dot, exp2, float, floor, fract, fwidth, int, length, log2, max, min, mix, mod, normalize, pow, property, renderGroup, select, sin, smoothstep, sqrt, step, uint, uintBitsToFloat,
   uniform, uniformArray, vec2, vec3, vec4,
 } from 'three/tsl';
 import { Biome, type Plume, type Shade, type Surface } from '../../contracts';
 import { sceneUniforms, type F, type Solid, type V2, type V3, type V4 } from '../../core/shader';
+import { globe } from '../../core/globe';
 import { ground, sky as skyDyes, thread } from './palette';
 import { sun } from './sun';
 
@@ -24,6 +25,8 @@ const gold = one(thread.gold), linen = one(thread.linen), hazeDye = one(thread.h
 export const uniforms = {
   /** Towards the Wheel. The sky layer hangs it over Dragonmount. */
   uWheelDir: uniform(new Vector3(-0.62, 0.34, 0.7).normalize()).setGroup(renderGroup),
+  /** How large it looks, where 1 is its size seen from the ground. */
+  uWheelSize: uniform(1).setGroup(renderGroup),
   uWvHazeMiles: uniform(160).setGroup(renderGroup),
   /** 0 near the ground, 1 above the whole world. */
   uWvHeight: uniform(0).setGroup(renderGroup),
@@ -206,7 +209,22 @@ function terrain(s: Surface): V4 {
   If(mod(w.id.y, 8).lessThan(0.5), () => { c.assign(mix(c, linen, s.guess.mul(dot(c, vec3(0.3, 0.6, 0.1)).mul(0.17).add(0.03)))); });
   // A gold thread is couched along every coast.
   If(abs(s.shore).lessThan(7.4).and(steep.greaterThan(0)).and(abs(shore).div(steep).lessThan(w.size.mul(1.3))).and(b.notEqual(Biome.Beach)), () => { c.assign(gold); });
-  return vec4(lin(lit(c, max(dot(n, SUN), 0)).mul(w.bright).mul(1.05)), 1);
+  const shown = lit(c, max(dot(n, SUN), 0)).mul(w.bright).toVar();
+  if (s.bare) unfinished(s.bare, w, shown);
+  return vec4(lin(shown.mul(1.05)), 1);
+}
+/** Where nothing is known the weft gives out row by row, and leaves the bare warp on the loom. All of it is tied off at the pole. */
+function unfinished({ much, round, lap }: NonNullable<Surface['bare']>, w: Weave, c: V3) {
+  If(much.greaterThan(0).and(hash(vec2(w.small.y, 19)).lessThan(much.mul(1.02))), () => {
+    // A power of two of threads goes round, and fewer towards the pole, where they join in pairs.
+    const warp = (size: F): V3 => {
+      const count = exp2(clamp(floor(log2(max(lap, 1).div(size))), 3, 16)).toVar(), at = round.mul(count).toVar(), f = fract(at).sub(0.5).mul(2).toVar(), id = floor(at).toVar();
+      const line = float(1).sub(smoothstep(0.42, 0.62, abs(f))), own = hash(vec2(mod(id, 512), 23)).mul(0.22).add(0.8);
+      return mix(one(skyDyes[5]), select(mod(id, 8).lessThan(0.5), gold, linen).mul(own).mul(float(1).sub(f.mul(f).mul(0.7))), line) as V3;
+    };
+    c.assign(mix(warp(w.size.mul(1.6)), warp(w.size.mul(3.2)), w.next));
+    If(lap.lessThan(260), () => { c.assign(gold.mul(w.bright)); });
+  });
 }
 
 function water(s: Surface, depthFt: F, flow: F): V4 {
@@ -240,16 +258,23 @@ function sky(dir: V3): V3 {
   const across = float(TAU).div(max(6, floor(cos(row.add(0.5).mul(S)).mul(Math.PI / S)).mul(2))).toVar();
   const k = cloth(vec2(az.div(across), el.div(S))).toVar(), id = k.yz, r = id.add(0.5).mul(vec2(across, S)).toVar(), small = mod(id, 512).toVar();
   const own = hash(small.add(3)).toVar(), bright = k.x.mul(own.mul(0.14).add(0.93)).toVar(), c = sheets[0].toVar();
-  If(r.y.lessThan(0), () => { c.assign(hazeDye); }).Else(() => {
+  const over = globe ? r.y.add(globe.uniforms.uDip) : r.y; // above the horizon, which sinks as one climbs away from a globe
+  If(over.lessThan(0), () => { c.assign(hazeDye); }).Else(() => {
     // Hills of cloud, one sheet of cloth over the next. From high up they sink towards the horizon.
     const drift = uTime.mul(0.004), height = uniforms.uWvHeight.mul(1.6).add(1);
-    const b = r.y.mul(height).add(sin(r.x.mul(9).add(drift)).mul(0.035)).add(sin(r.x.mul(23).sub(drift.mul(2))).mul(0.02)).add(sin(r.x.mul(5).add(2)).mul(0.012)).toVar(), edge = float(-1).toVar();
+    const b = over.mul(height).add(sin(r.x.mul(9).add(drift)).mul(0.035)).add(sin(r.x.mul(23).sub(drift.mul(2))).mul(0.02)).add(sin(r.x.mul(5).add(2)).mul(0.012)).toVar(), edge = float(-1).toVar();
     [0.035, 0.10, 0.21, 0.36, 0.62].forEach((from, i) => If(b.greaterThan(from), () => { c.assign(sheets[i + 1]); edge.assign(from); }));
     If(edge.greaterThan(0), () => { c.mulAssign(mix(0.72, 1, smoothstep(0, 0.035, b.sub(edge)))); }); // the shadow of the sheet in front
     If(hash(small.add(11)).greaterThan(0.9975).and(b.greaterThan(0.38)), () => { c.assign(star.mul(sin(uTime.add(own.mul(40))).mul(0.2).add(0.8))); });
     // The Wheel: seven spokes, turning.
-    const to = uniforms.uWheelDir, da0 = r.x.sub(atan(to.x, to.z.negate())), da = da0.sub(floor(da0.div(TAU).add(0.5)).mul(TAU));
-    const v = vec2(da.mul(cos(r.y)), r.y.sub(asin(clamp(to.y, -1, 1)))).toVar(), R = length(v).toVar();
+    const to = uniforms.uWheelDir, flat = () => { const da0 = r.x.sub(atan(to.x, to.z.negate())), da = da0.sub(floor(da0.div(TAU).add(0.5)).mul(TAU));
+      return vec2(da.mul(cos(r.y)), r.y.sub(asin(clamp(to.y, -1, 1)))); };
+    /** The same by angles on the sphere, as it also hangs straight below, behind the globe. */
+    const round = () => {
+      const d = vec3(cos(r.y).mul(sin(r.x)), sin(r.y), cos(r.y).mul(cos(r.x)).negate()).toVar(), side = normalize(vec3(to.z.negate(), 0, to.x)).toVar(), up = cross3(side, to), at = vec2(dot(d, side), dot(d, up)).toVar();
+      return at.div(max(length(at), 1e-6)).mul(acos(clamp(dot(d, to), -1, 1))).div(uniforms.uWheelSize);
+    };
+    const v = (globe ? round() : flat()).toVar(), R = length(v).toVar();
     If(R.lessThan(0.2), () => {
       const spoke = abs(fract(atan(v.y, v.x).add(uTime.mul(0.012)).mul(7 / TAU)).sub(0.5)).mul(TAU / 7).mul(R), hub = R.lessThan(0.026);
       const made = abs(R.sub(0.135)).lessThan(0.0125).or(hub).or(R.lessThan(0.13).and(spoke.lessThan(0.0068))).or(abs(R.sub(0.17)).lessThan(0.0045));

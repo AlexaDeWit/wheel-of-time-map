@@ -66,6 +66,19 @@ One rule for every layer: **whatever changes in view changes gradually, and no f
 - Water runs downhill inside its banks. Grown ground knows nothing of rivers, so `channels.ts` cuts each one down to its recorded height, raises lower land beside it, and makes the land slope towards it for about 4 miles. Lake shores are treated the same. `channels.test.ts` walks every river on the ground as drawn, near and far. After a change to either, or to rivers in the bake, run it on the real world: `BAKE=public/world npx vitest run src/layers/terrain/channels.test.ts`.
 - Baked detail fades out over the last 40 samples beside a missing neighbour, so uneven depth leaves no step. Keep what matters in a spot further in than that.
 
+## The globe (on trial)
+
+`?globe` in the address draws the same world on a sphere. The live map stays flat until Alexandra has tried it. `src/core/globe.ts` explains how it works.
+
+- Work in flat book miles and scene units as always. The globe comes in at the very last step, and near the camera the two agree.
+- In a shader, go from a scene position to the screen with `toClip()`, `toView()` or `toClipAlong()`, or put a vector from the eye through `eyed()`. The camera's matrices alone are wrong on the globe. Give `sight()` the vertex's own position, not a varying.
+- On the CPU, put a scene position through `bent()` before measuring its distance from the camera, its place on screen or whether it is in view. three.js culls by flat positions, so the app lets it do so only within 5 miles.
+- `globe` is null on the flat map, and then none of this costs anything. In `src/flight/rig.ts`, move with `go()` and measure with `way()`.
+- Heights are always twice the real ones there, until the flat map is at true height too.
+- Round the poles, where no book says anything, `Surface.bare` tells the style how unfinished the map is. Styles may ignore it.
+- `node tools/globe/look.mjs OUT orbit pole street` takes pictures. `flight`, `steady` and `popping` take `--globe`.
+- Where each place lies on it: `tools/globe/layout.py`, and what gave way: `world/skeleton/globe-report.md`.
+
 ## Phone budget
 
 The flight fails above 150 draw calls or 500,000 triangles in total on `low`. Rough shares. They add up to more than the limit, because the ground takes the most from high up, where towns are small:
@@ -115,7 +128,7 @@ They are written in TSL, three.js's shader language in TypeScript. There is no G
 
 - Build a layer's shader with `styledMaterial({ clip, color })` from `src/core/shader.ts`. `clip` is the vertex stage. `color()` runs in the fragment stage and returns linear colour and alpha: call `style.shade.terrain()`, `water()` or another, then `style.shade.haze()`. Hand values over with `varying()`.
 - Many of one thing: `new Instances(shape, material, most, { aExtra: 1 })`. Write `matrices` and `extra`, then call `show(n)`.
-- So many that sending them hurts: `Picked` in `src/core/picked.ts`. The things stay on the graphics card in slots of a fixed size, and a compute shader picks each frame which to draw and in which shape. The page sends a thing once, and one row of numbers a frame for each slot. What a thing looks like must come from its own numbers, never from its place in the list, which changes from frame to frame. Once sent, the page keeps no copy of it. Trees (`src/layers/vegetation/`) are the simple example. Towns (`src/layers/settlements/pool.ts`) have some 75 pairs of a shape and a material, which they add as they meet them, and districts of any length, cut into slots of 32. In a wood from above, a phone now draws up to 7,000 trees where it had 2,300, and a turn or a step sends none of those again. The cost on a real phone has not been measured yet.
+- So many that sending them hurts: `Picked` in `src/core/picked.ts`. The things stay on the graphics card in slots of a fixed size, and a compute shader picks each frame which to draw and in which shape. The page sends a thing once, and one row of numbers a frame for each slot. What a thing looks like must come from its own numbers, never from its place in the list, which changes from frame to frame. Once sent, the page keeps no copy of it. Trees (`src/layers/vegetation/`) are the simple example. Towns (`src/layers/settlements/pool.ts`) have some 75 pairs of a shape and a material, which they add as they meet them, and districts of any length, cut into slots of 32. In a wood from above, a phone draws about 3,500 pieces of wood, most of them four crowns, where it had 2,300 trees, and a turn or a step sends none of those again. The cost on a real phone has not been measured yet.
 - A building, tree or landmark takes its material from `style.material(role, { tint, place })`. `place` is a `Placing`, which says where each vertex goes: `inMesh`, `seated`, or your own.
 - `toVar()` anything used twice, or its sums are written out again at each use. Only a `toVar()` can be changed inside `If()`. A `return` inside `If()` doesn't leave the function, so set a variable in each branch.
 - Values that change each frame are `uniform(...).setGroup(renderGroup)`. In a shader, read the scene's own from `sceneUniforms`.
@@ -127,7 +140,7 @@ They are written in TSL, three.js's shader language in TypeScript. There is no G
 - `shade.water()` gets `s.shore` in **miles**, not samples: 0 at the shore, negative outwards. On a river it is the distance in from the nearer bank.
 - `flow` is 0 on seas and lakes. On a river it is 1 plus the miles downstream from the source, so `(flow, s.shore)` are coordinates that follow the current.
 - Roads call `shade.terrain()` with `s.baseColor` set to `roads.color` and biome `Beach`. `roads.dash` is in CSS pixels.
-- Rivers and roads keep one course from every height, to within about two pixels. A town only stays on its bank if it keeps its size on the ground too.
+- Rivers and roads keep their true width on the ground. Once that is under 1.7 CSS pixels they become a thread that wide, and grow fainter instead of wider. They keep one course from every height, to within about two pixels. A town only stays on its bank if it keeps its size on the ground too.
 - A road stops at a river. Water under 900 ft across gets a plain stone bridge in the `stone` material, unless a landmark stands there. Wider water gets none.
 
 ## Style packs
@@ -167,7 +180,7 @@ Write `build` as a generator (`*build`) and `yield` in its loops, every half mil
 - `standingSpot()` in `settlements/footprint.ts` gives an open place to stand in the nearest street, and the way to look.
 - Tar Valon's houses are in `settlements/tar-valon.ts`. They stand on the level of its landmark and use the landmark's ground plan.
 - A place can have a plan of its own, drawn by hand: see `emonds-field.ts` and `drawn` in `plan.ts`. It stays exactly on its position, and it draws its own water, so its river line should start where the plan ends.
-- Nothing may read as a loose piece on the cloth. Trees are for low flight only: they stand where tree cover is above 0.35, grow into one canopy with distance and sink into the ground within a few miles, or as the camera climbs, where the style's own ground shows the woods. Fields join into one quilt, and a town's floor holds its houses together from afar.
+- Nothing may read as a loose piece on the cloth. Trees are for low flight only: they stand where tree cover is above 0.35, keep their true size, come to stand for the wood round them as one low canopy with distance, and sink into the ground within a few miles, or as the camera climbs, where the style's own ground shows the woods. Fields join into one quilt, and a town's floor holds its houses together from afar.
 - Trees need `cover()` on the terrain service. Without it there are none.
 
 ## The test world

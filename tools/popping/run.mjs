@@ -10,7 +10,7 @@ import { launch } from '../browser.mjs';
 import { serve } from '../smoothness/serve.mjs';
 import { jumps, summary } from './jumps.mjs';
 
-const { values: args } = parseArgs({ options: { world: { type: 'string' }, flight: { type: 'string' }, dir: { type: 'string', default: 'dist' } } });
+const { values: args } = parseArgs({ options: { world: { type: 'string' }, flight: { type: 'string' }, dir: { type: 'string', default: 'dist' }, globe: { type: 'boolean', default: false } } });
 if (!existsSync(join(args.dir, 'index.html'))) throw new Error(`Nothing in ${args.dir}. Run npm run build first.`);
 args.world ??= existsSync(join(args.dir, 'world/world.json')) ? '' : 'test-world';
 const flights = JSON.parse(readFileSync(join(fileURLToPath(new URL('.', import.meta.url)), 'flights.json'), 'utf8')).filter((f) => !args.flight || args.flight.split(',').includes(f.id));
@@ -32,6 +32,7 @@ async function fly(f) {
   const url = new URL(server.url);
   url.searchParams.set('tier', 'low');
   if (args.world) url.searchParams.set('world', args.world);
+  if (args.globe) url.searchParams.set('globe', '');
   await page.goto(url.href);
   await page.waitForFunction(() => window.__map, null, { timeout: 60_000 });
   const raw = await page.evaluate(async ([f, W, H, BLOCK]) => {

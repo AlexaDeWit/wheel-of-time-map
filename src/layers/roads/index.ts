@@ -13,7 +13,7 @@ import { crossings } from './crossings';
 const look = (style: StylePack): RibbonLook => {
   const { roads } = style, colour = new Color(roads.color), [dash, gap] = roads.dash ?? [0, 0];
   return {
-    minPixels: [0, 1.8, 1.5, 1.2, 1, 0.9].map((k) => k * roads.minPixels),
+    faint: [0, 0.9, 0.8, 0.7, 0.55, 0.45],
     reach: [0, 4_000, 1_700, 900, 420, 200], // sooner gone than rivers, which shape the land
     shade({ at, miles, normal, along, halfPx, pixel, mile }) {
       const { uExaggeration } = sceneUniforms, slope = float(1).sub(normal.y.div(length(normal.mul(vec3(1, uExaggeration, 1)))).mul(uExaggeration));
