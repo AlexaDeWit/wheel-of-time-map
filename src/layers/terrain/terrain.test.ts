@@ -238,4 +238,7 @@ it('keeps once what is the same all over a tile, and both heights where a river 
   const worst = (a: Float32Array, b: Float32Array) => a.reduce((w, v, i) => Math.max(w, Math.abs(v - b[i])), 0), most = 0.51 * kept.stepFt + 0.01;
   expect(worst(back.heightFt, cut)).toBeLessThan(most);
   expect(worst(back.rawFt!, tile.heightFt)).toBeLessThan(most);
+  // A hill made level for a city: the height before it is far above anything that is drawn.
+  const flat = new Float32Array(N * N).fill(100), hill = flat.map((_, i) => 100 + (i % N) * 40), level = pack({ ...tile, heightFt: flat, rawFt: hill });
+  expect(worst(unpack(level).rawFt!, hill)).toBeLessThan(0.51 * level.stepFt + 0.01);
 });
