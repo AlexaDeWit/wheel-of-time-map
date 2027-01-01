@@ -10,8 +10,6 @@ export class Sheet {
   private readonly pos: number[] = [];
   private readonly shade: number[] = [];
   private tone = 1;
-  /** Brightness of what follows. */
-  band(tone: number) { this.tone = tone; return this; }
   tri(a: V, b: V, c: V) { this.pos.push(...a, ...b, ...c); this.shade.push(this.tone, this.tone, this.tone); return this; }
   quad(a: V, b: V, c: V, d: V) { return this.tri(a, b, c).tri(a, c, d); }
   /** Upright box from y0 to y1, with a lid. */
@@ -92,6 +90,8 @@ const build = {
       .tri([x, y, z], [x, y, -z], [r, 1, 0]).tri([-x, y, -z], [-x, y, z], [-r, 1, 0]);
   },
   tower: () => new Sheet().lathe([[0.5, FOOT], [0.46, 0.9], [0.54, 0.9], [0.54, 1], [0, 1]], 8),
+  /** A tree's trunk, kept plain because there are so many. */
+  trunk: () => new Sheet().lathe([[0.5, FOOT], [0.42, 1]], 4),
   cone: () => new Sheet().lathe([[0.58, -0.02], [0, 1]], 8),
   /** The pear or turnip dome of the south, drawn up to a point. */
   onion: () => new Sheet().lathe([[0.42, -0.05], [0.56, 0.16], [0.58, 0.3], [0.46, 0.48], [0.22, 0.64], [0.07, 0.78], [0, 1]], 10),
@@ -105,7 +105,7 @@ const build = {
   /** Broken rock: canyon sides and outcrops. */
   crag: () => new Sheet().lathe([[0.56, FOOT], [0.52, 0.45], [0.42, 0.78], [0.36, 1], [0, 0.96]], 7, 0.16),
   /** Leaves of a tree, in three layers that brighten towards the top. */
-  crown: () => new Sheet().lathe(BROAD, 7, 0.12, TIERS),
+  crown: () => new Sheet().lathe(BROAD, 5, 0.12, TIERS),
   /** Ploughland, in long ridges as ox teams leave it. */
   field: () => {
     const s = new Sheet(), n = 5;

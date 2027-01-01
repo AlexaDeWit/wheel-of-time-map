@@ -82,7 +82,7 @@ export function batches(parts: Part[]): Batch[] {
 export const LEANS: ReadonlySet<Shape> = new Set<Shape>(['curtain', 'field', 'strip', 'floor']);
 
 /** How much of a town to draw. */
-export interface Show { slot: number; houses: number; walls: boolean; fields: number }
+export interface Show { slot: number; houses: number; walls: number; fields: number }
 /** How many of a batch's parts have an order below `share`, within one use. */
 export function upTo(b: Batch, use: Use, share: number): number {
   let lo = use === 0 ? 0 : b.ends[use - 1], hi = b.ends[use];
@@ -163,7 +163,7 @@ export class Pool {
     const runs = new Map<string, { n: number; list: Run[] }>();
     for (const { batches: list, show } of shows) for (const b of list) {
       for (let use: Use = 0; use < 4; use++) {
-        const n = upTo(b, use, use === Use.House ? show.houses : use === Use.Wall ? (show.walls ? 1 : 0) : use === Use.Field ? show.fields : 1);
+        const n = upTo(b, use, use === Use.House ? show.houses : use === Use.Wall ? show.walls : use === Use.Field ? show.fields : 1);
         if (!n) continue;
         let r = runs.get(b.key);
         if (!r) runs.set(b.key, (r = { n: 0, list: [] }));

@@ -4,7 +4,7 @@
 // and at the end the last ones sink into the ground. They stand in woods, never alone on open land.
 import { DynamicDrawUsage, Frustum, InstancedBufferAttribute, InstancedMesh, Matrix4, Sphere, Vector2, Vector3, type BufferGeometry, type Material } from 'three';
 import { Biome, FEET_PER_MILE, type Ctx, type Layer, type Role, type StylePack } from '../../contracts';
-import { footprints, onFootprint } from '../settlements/footprint';
+import { footprints, onFootprint, sector } from '../settlements/footprint';
 import { placed } from '../settlements/seat';
 import { BROAD, NEEDLE, Sheet, TIERS } from '../settlements/shapes';
 import { coverAt } from '../settlements/site';
@@ -12,13 +12,13 @@ import { coverAt } from '../settlements/site';
 const SPACING = 105 / FEET_PER_MILE;  // between trees up close, a little wider than life
 const CELLS = 8;                      // trees along a chunk's side
 const TOP = 3;                        // coarsest level
-/** Tree cover from which there is a wood. Styles that draw woods on the ground use the same. */
-export const WOOD = 0.35;
+/** Tree cover from which there is a wood. */
+const WOOD = 0.35;
 const BIGGEST = 2;                    // times a tree's own size
 const REACH = 3.6, FARTHEST = 4.2;    // where the last trees sink away: times `near`, and miles
 const POWER = 0.75;                   // how fast trees grow with distance
 const NEAR = { low: 0.7, mid: 1.2, high: 1.8 } as const;               // miles before they start to
-const BUDGET = { low: 2_600, mid: 9_000, high: 18_000 } as const;      // trees drawn at once
+const BUDGET = { low: 1_300, mid: 9_000, high: 18_000 } as const;      // trees drawn at once
 const SLICE_MS = { low: 3, mid: 4, high: 5 } as const;
 
 type Kind = 'broad' | 'conifer' | 'scrub' | 'dead';
@@ -107,7 +107,7 @@ function grow(c: Chunk) {
     const cover = coverAt(ctx.terrain, p);
     if (!cover || cover.shore < 0 || cover.trees < WOOD || cover.biome === Biome.City || dice(i, j, 3) > 0.55 + cover.trees) continue;
     // None among houses and fields: towns plant their own.
-    if (by.some((t) => { const d = Math.hypot(wrapNear(t.pos[0] - p[0]), t.pos[1] - p[1]) / swell; return d < Math.max(t.houses * 1.04, t.fields); })) continue;
+    if (by.some((t) => { const dx = wrapNear(p[0] - t.pos[0]), dy = p[1] - t.pos[1]; return Math.hypot(dx, dy) / swell < t.toward[sector(Math.atan2(dy, dx))]; })) continue;
     const elev = ctx.terrain.elevFt(p), kind = kindAt(cover.biome, elev, p[1], dice(i, j, 4));
     c.high = Math.max(c.high, elev);
     out[kind].push(p[0] - c.x, elev / FEET_PER_MILE, c.y - p[1], 0.75 + 0.55 * dice(i, j, 5), dice(i, j, 6) * 6.28, rank, 0.82 + 0.32 * dice(i, j, 7));

@@ -293,12 +293,18 @@ function addMark(b: Builder, mark: Mark, kit: Kit, R: number, heart: number, slo
 
 /** Trodden ground under the streets, in rings of alternating tone. From far off it holds the houses together
  *  as one patch of the cloth. */
+const floorFt = (R: number) => 3 + R / 900; // high enough to cover the bumps within one tile
 function* floor(b: Builder, R: number, edge: (a: number) => number, reach: number): Generator<void, void> {
   const tile = Math.max(150, R / 11), n = Math.ceil((R * reach * 1.25) / tile), RINGS = 6;
   for (let i = -n; i <= n; i++) { yield; for (let j = -n; j <= n; j++) {
     const x = i * tile, z = j * tile, r = Math.hypot(x, z) / (R * edge(Math.atan2(z, x)));
-    if (r > reach || b.set.blocked(x, z)) continue;
-    b.add('floor', GROUND, Use.Wall, x, z, 0, tile * 1.02, 3 + R / 900, tile * 1.02, 0, Math.floor(r * RINGS) % 2 ? 0.86 : 1.08);
+    if (r > reach) continue;
+    const lay = (u: number, v: number, size: number) => { // cut smaller along the water
+      const q = size / 2;
+      if (![[0, 0], [q, q], [-q, q], [q, -q], [-q, -q], [q, 0], [-q, 0], [0, q], [0, -q]].some(([c, d]) => b.set.blocked(u + c, v + d))) b.add('floor', GROUND, Use.Wall, u, v, 0, size * 1.02, floorFt(R), size * 1.02, 0, Math.floor(r * RINGS) % 2 ? 0.86 : 1.08);
+      else if (size > 90) for (const c of [-1, 1]) for (const d of [-1, 1]) lay(u + (c * q) / 2, v + (d * q) / 2, q);
+    };
+    lay(x, z, tile);
   } }
 }
 
@@ -324,7 +330,7 @@ export function* fields(b: Builder, kit: Kit, R: number, edge: (a: number) => nu
     if (!district) districts.set(key, (district = { across: (di + dj) % 2 !== 0, crops: rotated(kinds, Math.floor(b.rng() * kinds.length)).slice(0, 3) }));
     const rim = R * edge(a) + block * 0.62;
     if (r < rim || r > rim + (outer - rim) * farmed(a)) continue;
-    if (roads.some((g) => { const along = r * Math.cos(a - g); return along > 0 && Math.abs(r * Math.sin(a - g)) < block * 0.42; })) continue;
+    if (roads.some((g) => { const along = r * Math.cos(a - g); return along > -block && Math.abs(r * Math.sin(a - g)) < (block / 2) * (Math.abs(Math.cos(g - lie)) + Math.abs(Math.sin(g - lie))) + 22; })) continue;
     if (b.set.blocked(cx, cz) || b.set.blocked(cx + block / 2, cz) || b.set.blocked(cx - block / 2, cz) || b.set.blocked(cx, cz + block / 2) || b.set.blocked(cx, cz - block / 2)) continue;
     const turn = lie + (district.across ? Math.PI / 2 : 0), c = Math.cos(turn), s = Math.sin(turn), at = (u: number, v: number): P2 => [cx + u * c - v * s, cz + u * s + v * c];
     if (b.rng() < f.orchards * 0.6) {
@@ -431,14 +437,14 @@ export function* planSteps(place: Place, set: Setting): Generator<void, Town> {
   for (const st of streets) {
     yield;
     for (const [x, z, turn] of walk(st.pts, () => Math.max(16, st.width))) {
-      if (st.canal && Math.hypot(x, z) < R * 1.02 && !set.blocked(x, z)) b.add('strip', WATER, Use.Wall, x, z, turn, st.width * 1.15, 5, st.width * 0.72, 0, 1);
+      if (st.canal && Math.hypot(x, z) < R * 1.02 && !set.blocked(x, z)) b.add('strip', WATER, Use.Wall, x, z, turn, st.width * 1.15, 2, st.width * 0.72, village ? 0 : floorFt(R), 1);
       b.ground.take(x, z, st.width, st.width * 0.8, turn);
     }
   }
   yield;
   b.ground.take(0, 0, heart * 1.5, heart * 1.5, 0);
   if (!village) yield* floor(b, R, edge, mine.outside ? 1.24 : walled ? 0.96 : 1.02);
-  if (!village && !square) b.add('strip', PAVING, Use.Wall, 0, 0, 0.3, heart * 1.3, 3, heart * 1.3, 0, 1);
+  if (!village && !square) b.add('strip', PAVING, Use.Wall, 0, 0, 0.3, heart * 1.3, 1, heart * 1.3, floorFt(R), 1);
 
   const banners = kit.marks.includes('banners'), decay = ruined ? { ruined: place.type === 'ruin' ? 0.62 : 0.9 } : undefined;
   const most = city ? 5200 : 1400, ends = ruined ? 0.45 : 0;
@@ -500,13 +506,16 @@ function docks(b: Builder, shore: NonNullable<Setting['shore']>, R: number) {
   }
 }
 
+/** The share of a town's walls that shows its floor and nothing else. */
+export const FLOOR = 0.01;
 /** Mixed evenly, so that the first few houses already sketch the whole town. A roof keeps its walls' order. */
 function mixed(parts: Part[], rng: Rng): Part[] {
   let last: Part | undefined;
   for (const p of parts) {
     if (p.use === Use.Field) continue; // fields fill outwards from the houses instead
     const same = last && last.use === p.use && Math.abs(last.x - p.x) + Math.abs(last.z - p.z) < 1e-6;
-    p.order = same ? last!.order : rng();
+    // A town's floor comes before its walls and canals: alone it still holds far houses together.
+    p.order = p.shape === 'floor' ? 0 : same ? last!.order : p.use === Use.Wall ? FLOOR + (1 - FLOOR) * rng() : rng();
     last = p;
   }
   return parts.sort((a, b) => a.use - b.use || a.order - b.order);

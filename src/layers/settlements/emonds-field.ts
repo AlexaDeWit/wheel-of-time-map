@@ -11,7 +11,8 @@
 //
 // After real English villages: a cottage at the front of its own hedged or walled plot, with sheds and a
 // garden behind; common grazing on the green; a weir, pond and race at the mill; willows lopped above the
-// reach of cattle. Which house stands where, the smithy's place and all distances are guesses.
+// reach of cattle. Sources: Historic England, "Introductions to Heritage Assets", on medieval settlements
+// and on mills; Wikipedia, "Pollarding". Which house stands where, the smithy's place and all distances are guesses.
 import { CONIFER, EARTH, GRASS, PAVING, REEDS, THATCH, TILE, WATER, WORN, type Kit, type Mat } from './kits';
 import { fields, Use, walk, type Builder, type P2 } from './plan';
 
@@ -51,10 +52,14 @@ export function streamAt(x: number): { z: number; wide: number } {
 export function* emondsField(b: Builder, kit: Kit): Generator<void, void> {
   const { ground } = b, use = Use.Field;
   /** Details come in order: crops first, then trees, then the things in the yards. */
-  const detail = (order: number, from: number) => { for (let i = from; i < b.parts.length; i++) if (b.parts[i].use === use && !b.parts[i].order) b.parts[i].order = order + 0.1 * b.rng(); };
+  const detail = (order: number, from: number) => { for (let i = from, last = 0; i < b.parts.length; i++) {
+    const p = b.parts[i], q = b.parts[i - 1];
+    if (p.use !== use || p.order) continue;
+    p.order = last = last && q && q.x === p.x && q.z === p.z ? last : order + 0.1 * b.rng(); // a trunk and its leaves together
+  } };
   const tree = (x: number, z: number, size: number, conifer = false, u: Use = use) => {
     const h = size * b.between(0.9, 1.2), turn = b.rng() * TAU;
-    b.add('tower', 'trunk', u, x, z, turn, size * 0.09, h * 0.4, size * 0.09);
+    b.add('trunk', 'trunk', u, x, z, turn, size * 0.09, h * 0.4, size * 0.09);
     if (conifer) { b.add('cone', CONIFER, u, x, z, turn, size * 0.62, h * 1.25, size * 0.62, h * 0.16); return; }
     b.add('crown', 'leaf', u, x, z, turn, size * b.between(0.8, 1), h * 0.8, size * b.between(0.8, 1), h * 0.26);
   };
@@ -112,8 +117,8 @@ export function* emondsField(b: Builder, kit: Kit): Generator<void, void> {
   b.add('block', 'stone', Use.Mark, ix, iz, q, 86, 2, 46, 0, 0.8);
   b.add('body', 'stone', Use.Mark, ix, iz, q, 78, 13, 38, 0, 1); b.add('block', 'whitestone', Use.Mark, ix, iz, q, 86, 11, 46, 12, 1);
   b.add('gable', TILE, Use.Mark, ix, iz, q, 86, 24, 46, 23, 1.7);
-  for (let i = 0; i < 12; i++) b.add('block', 'stone', use, ix + (i % 2 ? 7 : -7), iz - 38 + i * 6.9, 0, 3.6, 13, 3.6, 37 + b.between(0, 3), 0.95);
-  door(b, ix - 19.5, iz, q, 5); for (const v of [-28, -14, 14, 28]) for (const [side, up] of [[-19.5, 5], [-23.5, 16]]) pane(b, ix + side, iz + v, q, up);
+  for (let i = 0; i < 12; i++) b.add('block', 'stone', Use.Mark, ix + (i % 2 ? 7 : -7), iz - 38 + i * 6.9, 0, 3.6, 13, 3.6, 37 + b.between(0, 3), 0.95);
+  door(b, ix - 19.5, iz, q, 5, Use.Mark); for (const v of [-28, -14, 14, 28]) for (const [side, up] of [[-19.5, 5], [-23.5, 16]]) pane(b, ix + side, iz + v, q, up, Use.Mark);
   b.add('block', 'wood', use, ix - 30, iz - 26, 0, 1, 16, 1); b.add('block', TILE, use, ix - 30, iz - 26, 0, 1, 5, 7, 11); // the sign
   ground.take(ix, iz, 62, 104, 0);
   const sx = ix + 92, sz = iz + 22; // the stableyard opens towards the stream
@@ -134,8 +139,8 @@ export function* emondsField(b: Builder, kit: Kit): Generator<void, void> {
     if (x < -735 || b.rng() < (x < 0 ? 0.42 : 0.24) || Math.abs(x) < 34 || [-560, -262].some((v) => Math.abs(x - v) < 20) || (x > 930 && x < 1060)) continue;
     const off = side * (streamAt(x).wide / 2 + b.between(9, 17)), px = x - off * Math.sin(turn), pz = z + off * Math.cos(turn), big = b.between(20, 34);
     if ([north, south, west].some((a) => px * Math.cos(a) + pz * Math.sin(a) > 0 && Math.abs(pz * Math.cos(a) - px * Math.sin(a)) < 20)) continue; // not in the road
-    if (x > 200 && b.rng() < 0.55) { b.add('tower', 'trunk', use, px, pz, 0, 4.5, 11, 4.5); b.add('crown', 'leaf', use, px, pz, b.rng() * TAU, 14, 13, 14, 9, b.between(1, 1.2)); }
-    else { b.add('tower', 'trunk', use, px, pz, 0, 3.4, big * 0.5, 3.4); b.add('willow', 'leaf', use, px, pz, b.rng() * TAU, big, big * 0.95, big, 3, b.between(1, 1.25)); }
+    if (x > 200 && b.rng() < 0.55) { b.add('trunk', 'trunk', use, px, pz, 0, 4.5, 11, 4.5); b.add('crown', 'leaf', use, px, pz, b.rng() * TAU, 14, 13, 14, 9, b.between(1, 1.2)); }
+    else { b.add('trunk', 'trunk', use, px, pz, 0, 3.4, big * 0.5, 3.4); b.add('willow', 'leaf', use, px, pz, b.rng() * TAU, big, big * 0.95, big, 3, b.between(1, 1.25)); }
     ground.take(px, pz, 14, 14, 0);
   }
   detail(0.2, from);
@@ -190,8 +195,9 @@ export function* emondsField(b: Builder, kit: Kit): Generator<void, void> {
         b.add('field', b.pick(kitchen), use, bx, bz, b.rng() < 0.5 ? turn : turn + q, w * 0.72, 1.6, w * 0.72, 0.4, b.between(0.85, 1.1));
         const fence: Mat = b.rng() < 0.5 ? 'leaf' : b.rng() < 0.6 ? 'stone' : 'wood';
         wall(b, ...at(-half, -deep / 2 - 6), ...at(-half, deep / 2), fence); wall(b, ...at(half, -deep / 2 - 6), ...at(half, deep / 2), fence); wall(b, ...at(-half, deep / 2), ...at(half, deep / 2), fence);
-        if (b.rng() < 0.5) { const [ex, ez] = at(half * 0.4, deep / 2 - 9); b.add('body', 'wood', Use.House, ex, ez, turn, 18, 8, 12, 0, 0.85); b.add('gable', THATCH, Use.House, ex, ez, turn, 19, 8, 13, 8); }
-        for (let k = b.rng() < 0.4 ? 2 : 1; k > 0; k--) { const [ex, ez] = at(b.between(-half + 6, half - 6), deep / 2 - b.between(8, 26)); tree(ex, ez, b.between(14, 22)); }
+        const shed = b.rng() < 0.5;
+        if (shed) { const [ex, ez] = at(half * 0.4, deep / 2 - 9); b.add('body', 'wood', Use.House, ex, ez, turn, 18, 8, 12, 0, 0.85); b.add('gable', THATCH, Use.House, ex, ez, turn, 19, 8, 13, 8); }
+        for (let k = b.rng() < 0.4 ? 2 : 1; k > 0; k--) { const [ex, ez] = at(b.between(-half + 6, shed ? -3 : half - 6), deep / 2 - b.between(8, 26)); tree(ex, ez, b.between(14, 22)); }
         if (b.rng() < 0.3) { const [ex, ez] = at(-half * 0.55, -deep / 2 + 7); b.add('mound', THATCH, use, ex, ez, 0, 9, 10, 9, 0, 1.1); } // a haycock
         if (b.rng() < 0.4) { const [ex, ez] = at(half * 0.7, -deep / 2 + 3); b.add('block', 'wood', use, ex, ez, turn, 8, 4, 3, 0, 0.75); } // firewood
       }
@@ -221,11 +227,11 @@ export function* emondsField(b: Builder, kit: Kit): Generator<void, void> {
     b.add('strip', EARTH, Use.Wall, x, z, north, 64, 2, 110, 0, 0.9); b.add('logs', 'wood', Use.Mark, x, z, north + i * 0.2, 30, 26, 30, 0, 1);
   }
   ground.take(px, pz, 220, 130, north);
-  b.add('tower', 'wood', Use.Mark, -690, 62, 0, 1.6, 58, 1.6, 0, 1.2);
+  b.add('tower', 'wood', Use.Mark, -690, 62, 0, 0.9, 10, 0.9, 0, 1.2);
 
   // The Westwood, whose last trees stand among the houses on that side.
   from = b.parts.length;
-  for (let i = 0; i < 1500; i++) {
+  for (let i = 0; i < 1250; i++) {
     const a = Math.PI + b.between(-0.95, 0.95) , r = 880 + 1500 * Math.sqrt(b.rng()), x = r * Math.cos(a), z = r * Math.sin(a);
     const thick = Math.min(1, Math.max(0, (-x - 860 + 120 * Math.sin(z / 210)) / 620));
     if (b.rng() > thick * 0.85 + 0.05 || (Math.abs(x) < 2400 && Math.abs(z) < 2400 && !ground.free(x, z, 22, 22, 0))) continue;
@@ -265,8 +271,8 @@ export function* emondsField(b: Builder, kit: Kit): Generator<void, void> {
 
 const DARK: Mat = 'trunk';
 /** A door and a window: dark, standing a little proud of the wall. */
-function door(b: Builder, x: number, z: number, turn: number, w: number) { b.add('block', DARK, Use.Field, x, z, turn, w, 7, 0.7, 2, 0.7); }
-function pane(b: Builder, x: number, z: number, turn: number, up: number) { b.add('block', DARK, Use.Field, x, z, turn, 3.2, 3.2, 0.7, up, 0.55); }
+function door(b: Builder, x: number, z: number, turn: number, w: number, use = Use.Field) { b.add('block', DARK, use, x, z, turn, w, 7, 0.7, 2, 0.7); }
+function pane(b: Builder, x: number, z: number, turn: number, up: number, use = Use.Field) { b.add('block', DARK, use, x, z, turn, 3.2, 3.2, 0.7, up, 0.55); }
 /** A hedge, a low stone wall or a paling between two points. */
 function wall(b: Builder, ax: number, az: number, bx: number, bz: number, mat: Mat) {
   b.add('block', mat, Use.Field, (ax + bx) / 2, (az + bz) / 2, Math.atan2(bz - az, bx - ax), Math.hypot(bx - ax, bz - az), mat === 'leaf' ? 5.5 : 3.6, mat === 'leaf' ? 4 : 1.4, 0, 0.9);
