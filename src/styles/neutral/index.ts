@@ -44,7 +44,7 @@ const neutral: StylePack = {
     if (!place) materials.set(key, m);
     return m;
   },
-  roads: { color: roleColor.road, minPixels: 1.5 },
+  roads: { color: roleColor.road },
   css: {
     '--ui-bg': '#f4f3ef', '--ui-text': '#23282c', '--ui-muted': '#5d666d', '--ui-accent': '#2d6487',
     '--ui-border': '#cdd0d0', '--ui-font': 'system-ui, sans-serif', '--label-text': '#1c2125', '--label-halo': '#ffffff',
