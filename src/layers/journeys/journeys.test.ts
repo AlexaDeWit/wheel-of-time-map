@@ -33,6 +33,9 @@ describe('the record', () => {
   it('offers the people one would look for', () => {
     expect(travellers(books[0]).map((t) => t.name).sort()).toEqual(['Egwene', 'Elyas', 'Lan', 'Loial', 'Mat', 'Moiraine', 'Nynaeve', 'Perrin', 'Rand', 'Thom']);
     for (const b of books) expect(travellers(b).slice(0, 12).map((t) => t.name), b.title).toContain('Rand');
+    const eight = travellers(books.find((b) => b.book === 'TPoD')!).map((t) => t.name);
+    expect(eight).toContain('Hopwil');
+    for (const n of ['Eben Hopwil', 'Tear', 'Cairhien']) expect(eight).not.toContain(n);
     const three = travellers(books[2]).map((t) => t.name);
     expect(three).toContain('Faile');
     expect(three).not.toContain('Zarine');

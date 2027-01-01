@@ -41,7 +41,7 @@ export async function loadBook(book: string): Promise<Book> {
 
 // ---------- People
 /** Peoples and companies, whom nobody would pick. */
-const GROUPS = /^(Maidens|Red Shields|Shaido|Aes Sedai|Younglings|Asha.man|Darkfriends|Trollocs|Aiel|Whitecloaks|Children|Two Rivers)\b/;
+const GROUPS = /^(Maidens|Red Shields|Shaido|Aes Sedai|Younglings|Asha.man|Darkfriends|Trollocs|Aiel|Whitecloaks|Children|Two Rivers|Brotherless|Seanchan|Tairen|Illian|Tear|Cairhien|Winged Guards|Windfinders)\b/;
 /** Someone who travels under another name in a book that also gives the one readers know. */
 const SAME: Record<string, string> = { Zarine: 'Faile' };
 const NAME = /^(?:\p{Lu}[\p{L}\u2019']*)(?: (?:din )?\p{Lu}[\p{L}\u2019']*)*/u;
@@ -52,17 +52,21 @@ export function peopleIn(who: string[]): string[] {
   return [...new Set(all)];
 }
 const inBook = (b: Book) => b.journeys.flatMap((j) => [...j.who, ...j.stops.flatMap((s) => s.who ?? [])]);
-/** "Juilin Sandar" and "Juilin" are one man: the short name wins where a book uses both. */
+/** "Juilin Sandar" and "Juilin" are one man, and so are "Eben Hopwil" and "Hopwil": the short name wins where a book uses both. */
 function shorter(b: Book) {
   const names = new Set(peopleIn(inBook(b)));
-  return (n: string) => { const first = n.split(' ')[0]; return names.has(first) ? first : n; };
+  const last = (n: string) => n.split(' ').at(-1)!, lasts = [...names].filter((n) => n.includes(' ')).map(last);
+  return (n: string) => { const first = n.split(' ')[0], l = last(n); return names.has(first) ? first : names.has(l) && lasts.filter((x) => x === l).length === 1 ? l : n; };
 }
 /** The stops of a journey that one person made. Some join a journey for a single stop and are named only there. */
 function theirs(j: Journey, short: (n: string) => string, person: string): StopRecord[] {
   const has = (who: string[]) => peopleIn(who).map(short).includes(person), all = has(j.who);
   return j.stops.filter((s) => (s.who ? has(s.who) : all));
 }
-/** Everyone whose journeys a book follows, the most travelled first, then as the book's record names them. */
+/** Whom most readers look for first. */
+const CHIEF = ['Rand', 'Mat', 'Perrin', 'Egwene', 'Nynaeve', 'Elayne'];
+const rank = (n: string) => (CHIEF.includes(n) ? CHIEF.indexOf(n) : CHIEF.length);
+/** Everyone whose journeys a book follows: the chief six, then the most travelled, then as the book's record names them. */
 export function travellers(b: Book): { name: string; stops: number; journeys: string[] }[] {
   const short = shorter(b), all = new Map<string, { name: string; stops: number; journeys: string[] }>();
   for (const j of b.journeys) for (const name of new Set(peopleIn([...j.who, ...j.stops.flatMap((s) => s.who ?? [])]).map(short))) {
@@ -73,7 +77,7 @@ export function travellers(b: Book): { name: string; stops: number; journeys: st
     t.journeys.push(j.name);
     all.set(name, t);
   }
-  return [...all.values()].filter((t) => t.stops > 1).sort((a, z) => z.stops - a.stops);
+  return [...all.values()].filter((t) => t.stops > 1).sort((a, z) => rank(a.name) - rank(z.name) || z.stops - a.stops);
 }
 
 // ---------- Roads
