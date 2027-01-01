@@ -68,8 +68,8 @@ def polyline(points, *defaults):
 
 
 class Field:
-    def __init__(self, features, places=(), equator_y=-3040.0, cities=None):
-        """`features` as in docs/WORLD.md."""
+    def __init__(self, features, places=(), equator_y=-3040.0, cities=None, roads=()):
+        """`features` as in docs/WORLD.md. `roads` are their given points, which side ranges stay off."""
         self.equator_y = equator_y
         by = {}
         for f in features:
@@ -106,7 +106,8 @@ class Field:
                  if p["type"] == "stedding" or p["type"] in LIVED_IN and p.get("status", "inhabited") == "inhabited"]
         self.ranges = build_all([
             Range(curves.smooth_curve(polyline(f["path"], 1500 if f.get("type") == "hills" else 9000, 30), False, 15),
-                  f.get("type") == "hills", seed_of(f["id"]), courses, gaps, homes) for f in by.get("range", [])])
+                  f.get("type") == "hills", seed_of(f["id"]), courses, gaps, homes, *self._room_for_arms(f, by, courses, roads))
+            for f in by.get("range", [])])
         self.plains = []
         self.plains = self._drain_plains(features, courses)
         self.cliffs = {}
@@ -132,12 +133,16 @@ class Field:
     def _shore_tree(self):
         """Coast without the stretches where two land shapes overlap or a hole's edge lies at sea."""
         lines = []
+        box = {id(r): (*r[:, :2].min(0), *r[:, :2].max(0)) for r in self.land_rings}
         for group, other in ((self.land_rings, self.land_rings), (self.hole_rings, [])):
             for r in group:
                 hidden = np.zeros(len(r), bool)
                 for o in other:
                     if o is not r:
+                        (x0, y0, x1, y1), (u0, v0, u1, v1) = box[id(r)], box[id(o)]
                         for dx in (-LAP, 0, LAP):
+                            if x1 + dx < u0 or x0 + dx > u1 or y1 < v0 or y0 > v1:
+                                continue  # most islands are nowhere near each other
                             hidden |= curves.in_ring(o, r[:, 0] + dx, r[:, 1])
                 if group is self.land_rings and self.holes:
                     hidden |= self.holes.inside(wrap_x(r[:, 0]), r[:, 1])
@@ -172,6 +177,29 @@ class Field:
                     self.drowned.append((p["id"], round(-float(s))))
                 out.append((x, y, 11.0 if island else 3.0))
         return out
+
+    def _room_for_arms(self, f, by, courses, roads):
+        """How many side ranges `f` sends out to its left and right, and a test for where they may lie."""
+        much = f.get("spurs", 0)
+        if not np.any(much):
+            return (0, 0), None
+        keep = [(*p["pos"], 0.0 if p["type"] == "stedding" else 7.0) for p in self.places if p["type"] not in ("pass", "peak")]  # x, y, miles
+        keep += [(*g["pos"], 2.0 * g.get("radiusMiles", 8)) for g in by.get("pass", []) + by.get("peak", [])]
+        keep += [(*p[:2], r) for p, r in ((g["pos"], g["miles"]) for g in f.get("bare", []))]
+        for lines, miles in ((courses, 4.0), (roads, 4.0), ([g["path"] for g in by.get("pass", []) if "path" in g], 12.0),
+                             ([r["path"] for r in by["range"] if r is not f], 8.0)):
+            for line in lines:
+                keep += [(*p[:2], miles) for p in curves.roughen([q[:2] for q in line], 0, 8, 0)]
+        keep = np.array(keep, float)
+        tree = cKDTree(np.column_stack([wrap_x(keep[:, 0]), keep[:, 1]]))
+
+        def clear(x, y, miles):
+            x = wrap_x(x)
+            if not all((np.hypot(wrap_x(keep[k, 0] - a), keep[k, 1] - b) > m + keep[k, 2]).all()
+                       for a, b, m, k in zip(x, y, miles, tree.query_ball_point(np.column_stack([x, y]), miles + keep[:, 2].max())) if k):
+                return False
+            return self.shore is None or bool((self.shore.tree.query(np.column_stack([x, y]))[0] > miles + 6).all())
+        return np.broadcast_to(much, 2), clear
 
     def _foot(self, pos):
         """Height of the ground a peak stands on, so that its top ends up at the height asked for."""

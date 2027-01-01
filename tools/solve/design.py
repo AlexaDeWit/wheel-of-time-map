@@ -181,7 +181,7 @@ COASTS = {
 RANGES = {
     "spine-of-the-world": [[719, 800, 11000, 26], [738, 745, 14000, 34], [795, 640, 18000, 62], [795, 450, 21000, 80], [752, 100, 23000, 85], [738, -140, 25000, 85], [715, -600, 24000, 85],
                            [655, -900, 21000, 78], [630, -1100, 17000, 60], [600, -1250, 11000, 48], [592, -1350, 6000, 30]],
-    "mountains-of-mist": [[-1279, 63, 6000, 35], [-1290, -60, 12000, 48], [-1302, -347, 15000, 58], [-1345, -560, 16000, 60], [-1335, -730, 15000, 60], [-1310, -900, 13000, 48], [-1300, -1075, 7000, 35]],
+    "mountains-of-mist": [[-1279, 63, 6000, 35], [-1290, -60, 12000, 48], [-1302, -347, 15000, 58], [-1325, -560, 16000, 60], [-1313, -650, 16000, 60], [-1325, -740, 15000, 60], [-1310, -900, 13000, 48], [-1300, -1075, 7000, 35]],
     "mountains-of-dhoom": [[-1202, 830, 8000, 35], [-1000, 838, 13000, 50], [-795, 832, 15000, 55], [-303, 830, 15000, 55], [104, 835, 16000, 55], [470, 868, 15000, 45], [640, 862, 13000, 38], [760, 822, 14000, 40],
                            [1096, 800, 14000, 55], [2200, 775, 14000, 60], [3015, 755, 14000, 60], [4090, 735, 10000, 45]],
     # The west wall of Tarwin's Gap. The Spine's end is the east one.
@@ -223,6 +223,22 @@ RANGE_NOTES = {  # ranges the research doesn't name
     "arafel-western-mountains": "Arafel is said to be mountainous toward Kandor at the Firchon Pass. The course is a guess.",
     "kandor-mountains": "Kandor is hill and mountain country in the middle and north. The course is a guess.",
     "shadow-coast-hills": "Tall dark hills and mountains stand inland of the Shadow Coast. The course is a guess.",
+}
+# How many side ranges a chain of mountains sends out on the left and on the right of its path, 0 to 1. Below 0.6 they are
+# short. The books tell of few, so nearly every arm is our invention; where they do say something, it is kept here.
+SPURS = 0.85
+SPURS_OF = {
+    "spine-of-the-world": (0.55, 0.9),    # told: three small ranges branch off into the Waste, which are drawn on their own. So no other long one there
+    "waste-spur-range-north": 0.5, "waste-spur-range-middle": 0.5, "waste-spur-range-south": 0.5,  # told: small
+    "mountains-of-dhoom": (0.85, 0.5),    # told: seen from the south it stands like a wall across the whole horizon, with foothills before it
+    "dhoom-tarwin-wall": 0,               # it is an arm itself
+    "nemarellin-mountains": (0.5, 0.3),   # told: a wall along the Deep, with low folded hills to the east
+    "banikhan-mountains": (0.9, 0.3),     # told: a wall towards the sea, with foothills on the landward side
+    "toman-head-north-mountains": 0.4, "chishen-mountains": 0.5,  # told: low or narrow
+}
+# Where no side range may stand, with its reach in miles.
+BARE = {
+    "mountains-of-mist": [([-1235, -985], 75)],  # told: towards Ghealdan they give way abruptly to low, forested foothills
 }
 PEAKS = {  # feet, radius in miles
     "dragonmount": (30000, 9), "shayol-ghul": (9000, 9), "chaendaer": (6000, 7), "blinders-peak": (3500, 7), "favlend-mountain": (3500, 7), "mount-sardlen": (3500, 7),

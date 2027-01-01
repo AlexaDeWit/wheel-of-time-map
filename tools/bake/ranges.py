@@ -19,6 +19,7 @@ from scipy.sparse.linalg import spsolve_triangular
 
 from curves import Track
 from noise import fbm, lattice, ridged, smooth, warp, wrap_x
+from spurs import arms
 
 CACHE = Path(__file__).resolve().parent.parent.parent / "out/ranges"
 STEPS, DT = 80, 0.6
@@ -78,16 +79,27 @@ def erode(uplift, hard, pinned, steps=STEPS, dt=DT, start=None):
 
 class Range:
     """One range. `rivers` are coarse courses that it must let through, `passes` are points it must
-    dip at, and people live at `homes`, so those lie in valleys."""
+    dip at, and people live at `homes`, so those lie in valleys. `spurs` says how many side ranges leave on the left
+    and on the right, 0 to 1, and `clear(x, y, miles)` whether all is clear of what they must leave alone."""
 
-    def __init__(self, path, hills, seed, rivers, passes, homes=()):
+    def __init__(self, path, hills, seed, rivers, passes, homes=(), spurs=(0, 0), clear=None):
         self.seed, self.hills = seed, hills
         self.path = np.asarray(path, float)
         half = self.path[:, 3].max()
+
+        def fits(line):
+            x, y = self._unbend(line[:, 0], line[:, 1])  # where it will show on the map
+            bx, by = self._bend(x, y)
+            if np.hypot(bx - line[:, 0], by - line[:, 1]).max() > 3:
+                return False  # the belt folds over itself there, so no one spot shows it
+            free = np.hypot(line[:, 0] - line[0, 0], line[:, 1] - line[0, 1]) > 0.5 * half  # the root is in the range itself
+            return clear is None or clear(x[free], y[free], 1.2 * line[free, 3])
+        self.belts = [self.path, *arms(self.path, seed, spurs, fits)]
         self.cell = float(np.clip(half / 42, 0.15, 2.0))
-        reach = 2.4 * half
-        self.x0, self.y0 = self.path[:, 0].min() - reach, self.path[:, 1].min() - reach
-        self.shape = (int((np.ptp(self.path[:, 1]) + 2 * reach) / self.cell) + 2, int((np.ptp(self.path[:, 0]) + 2 * reach) / self.cell) + 2)
+        every = np.vstack([np.column_stack([b[:, :2] - r, b[:, :2] + r]) for b in self.belts
+                           for r in [1.2 * half + 2.2 * b[:, 3:4]]])
+        self.x0, self.y0 = every[:, 0].min(), every[:, 1].min()
+        self.shape = (int(np.ptp(every[:, [1, 3]]) / self.cell) + 2, int(np.ptp(every[:, [0, 2]]) / self.cell) + 2)
         x1, y1 = self.x0 + self.shape[1] * self.cell, self.y0 + self.shape[0] * self.cell
         self.rivers = [np.asarray(p, float) for p in rivers if ((p[:, 0] > self.x0) & (p[:, 0] < x1) & (p[:, 1] > self.y0) & (p[:, 1] < y1)).any()]
         self.passes = [p for p in passes if self.x0 < p[0] < x1 and self.y0 < p[1] < y1]
@@ -97,52 +109,85 @@ class Range:
     def key(self):
         here = Path(__file__).parent
         h = hashlib.sha256(b"".join((here / f"{n}.py").read_bytes() for n in ("ranges", "noise", "curves")))
-        for a in (self.path, [self.seed, self.hills, self.cell], *self.rivers, [0], *self.passes, [1], *self.homes):
+        for a in (*self.belts, [self.seed, self.hills, self.cell], *self.rivers, [0], *self.passes, [1], *self.homes):
             h.update(np.asarray(a, float).tobytes() + b"|")
         return h.hexdigest()[:20]
+
+    def _bend(self, x, y):
+        """The belt swings from side to side, in long arcs, and mountains in shorter bends too, so that no crest runs
+        straight for long."""
+        half = self.path[:, 3].max()
+
+        def sway(seed):
+            far = 1.5 * fbm(x, y, 5.5 * half, 1, seed, floor=0.7 * half)
+            return far if self.hills else far + 0.75 * fbm(x, y, 1.9 * half, 1, seed + 20, floor=0.45 * half)
+        return x + half * sway(self.seed + 1), y + half * sway(self.seed + 2)
+
+    def _unbend(self, x, y):
+        px, py = x, y
+        for _ in range(14):
+            bx, by = self._bend(px, py)
+            px, py = px + 0.8 * (x - bx), py + 0.8 * (y - by)
+        return px, py
+
+    def _belt(self, line, bx, by, x, y, seed, main):
+        """Uplift along one crest line: (indices, share of its own peak, distance in widths, miles along, its peak in feet)."""
+        half = line[:, 3].max()
+        q = Track([line], 3.2 * half, laps=False).query(bx, by)
+        if q is None:
+            return None
+        idx, d, col, run, side, total = q
+        px, py = x[idx], y[idx]
+        peak, wide = col[:, 0], np.maximum(col[:, 1], 1)
+        ends = smooth(np.minimum(run, total - run) / (1.5 * wide) + 0.3)
+        # Broad in one stretch, pinched in the next, and not the same on both flanks.
+        swell = 1 + 0.9 * fbm(px, py, 3.0 * half, 1, seed + 3, floor=0.08 * half)
+        if main:
+            swell = swell * np.exp(0.9 * fbm(run, np.sign(side) * 40 * half, 5 * half, 1, seed + 8, floor=2 * half))
+        wide = (1.1 if main else 1.2) * wide * (0.45 + 0.55 * ends) * np.clip(swell, 0.4, 1.9)
+        u = d / np.maximum(wide, 0.2 * half)
+        belt = np.clip(1 - u ** 2, 0, 1) ** 0.7
+        # Folds: long parallel ridges with valleys between, strong in some stretches and absent in others.
+        across = np.sign(side) * d / half
+        fold = fbm(run / 2.6 + 400 * (seed % 50), across * half, 0.75 * half, 1, seed + 4, floor=0.2 * half)
+        rise = belt * np.clip(0.72 + 1.6 * fold + 0.5 * fbm(px, py, 2.2 * half, 1, seed + 5, floor=0.3 * half), 0.24, 1.7)
+        # Foothills come and go, sink towards the plain, and some stand on their own out there.
+        foothills = 0.17 * np.clip((2.3 - u) / 1.3, 0, 1) ** 1.3 * np.clip(0.3 + 1.7 * fbm(px, py, 0.8 * half, 1, seed + 6, floor=0.1 * half), 0, 1)
+        return idx, np.where(u < 2.3, (rise + foothills) * (0.55 + 0.45 * ends), 0), u, run, peak
 
     def build(self):
         rows, cols = self.shape
         yy, xx = np.mgrid[0:rows, 0:cols]
         x, y = (self.x0 + xx * self.cell).ravel(), (self.y0 + yy * self.cell).ravel()
-        half = self.path[:, 3].max()
-        # The belt swings from side to side, in long arcs and in short bends.
-        bx = x + half * (1.5 * fbm(x, y, 5.5 * half, 1, self.seed + 1, floor=0.7 * half))
-        by = y + half * (1.5 * fbm(x, y, 5.5 * half, 1, self.seed + 2, floor=0.7 * half))
-        q = Track([self.path], 1.9 * half, laps=False).query(bx, by)
-        idx, d, col, run, side, total = q
-        px, py = x[idx], y[idx]
-        peak, wide = col[:, 0], np.maximum(col[:, 1], 1)
-        ends = smooth(np.minimum(run, total - run) / (1.5 * wide) + 0.3)
-        wide = 1.2 * wide * (0.45 + 0.55 * ends) * (1 + 1.0 * fbm(px, py, 3.0 * half, 1, self.seed + 3, floor=0.08 * half))
-        u = d / np.maximum(wide, 0.2 * half)
-        belt = np.clip(1 - u ** 2, 0, 1) ** 0.7
-        # Folds: long parallel ridges with valleys between, strong in some stretches and absent in others.
-        across = np.sign(side) * d / half
-        fold = fbm(run / 3.5 + 400 * (self.seed % 50), across * half, 0.75 * half, 1, self.seed + 4, floor=0.2 * half)
-        rise = belt * np.clip(0.72 + 1.6 * fold + 0.5 * fbm(px, py, 2.2 * half, 1, self.seed + 5, floor=0.3 * half), 0.24, 1.7)
-        # Foothills come and go, and some stand on their own out on the plain.
-        foothills = 0.16 * np.clip(1.6 - u, 0, 1) * np.clip(0.25 + 1.5 * fbm(px, py, 0.8 * half, 1, self.seed + 6, floor=0.1 * half), 0, 1)
-        rise = (rise + foothills) * peak / self.path[:, 2].max() * (0.55 + 0.45 * ends)
+        half, most = self.path[:, 3].max(), self.path[:, 2].max()
+        bx, by = self._bend(x, y)
+        rise, want = np.zeros(len(x)), np.zeros(len(x))
+        for n, line in enumerate(self.belts):
+            got = self._belt(line, bx, by, x, y, self.seed + 1000 * n, n == 0)
+            if got is None:
+                continue
+            idx, up, u, run, peak = got
+            if n == 0:
+                main = idx, u, run
+            # Where an arm leaves its range, the stronger wins but both still show.
+            rise[idx] = (rise[idx] ** 3 + (up * peak / most) ** 3) ** (1 / 3)
+            want[idx] = np.maximum(want[idx], np.where(u < 1, peak, 0))
+        idx, u, run = main
         for p in self.passes:
-            k = int(np.argmin(np.hypot(px - p[0], py - p[1])))
+            k = int(np.argmin(np.hypot(x[idx] - p[0], y[idx] - p[1])))
             if u[k] < 1:
-                rise = rise * (1 - 0.8 * np.exp(-((run - run[k]) / (0.16 * half)) ** 2))
+                rise[idx] *= 1 - 0.8 * np.exp(-((run - run[k]) / (0.16 * half)) ** 2)
         for p in self.homes:
-            rise = rise * (1 - 0.9 * np.exp(-((px - p[0]) ** 2 + (py - p[1]) ** 2) / max(7.0, 0.2 * half) ** 2))
-        uplift = np.zeros(rows * cols)
-        uplift[idx] = np.where((u < 1.6) & (rise > 0.004), rise, 0)
-        uplift = uplift.reshape(rows, cols)
+            rise = rise * (1 - 0.9 * np.exp(-((x - p[0]) ** 2 + (y - p[1]) ** 2) / max(7.0, 0.2 * half) ** 2))
+        uplift = np.where(rise > 0.004, rise, 0).reshape(rows, cols)
         hard = np.exp(0.8 * fbm(x, y, 0.5 * half, self.cell, self.seed + 7)).reshape(rows, cols)
         grid = erode(uplift, hard, self._river_beds(uplift > 0.12))
         # Hillslopes: slides and creep round off what the streams leave.
         grid = ndimage.gaussian_filter(grid, 1.1 if self.hills else 0.55)
         crest = ndimage.maximum_filter(grid, int(0.9 * half / self.cell))
-        want = np.zeros(rows * cols)
-        want[idx] = peak
-        top = np.percentile((crest / np.maximum(want.reshape(rows, cols) / self.path[:, 2].max(), 0.2))[uplift > 0.3 * uplift.max()], 60)
-        grid = grid * self.path[:, 2].max() / top
-        limit = self.path[:, 2].max() * 1.12
+        top = np.percentile((crest / np.maximum(want.reshape(rows, cols) / most, 0.2))[uplift > 0.3 * uplift.max()], 60)
+        grid = grid * most / top
+        limit = most * 1.12
         grid = np.where(grid > 0.8 * limit, 0.8 * limit + 0.2 * limit * np.tanh((grid - 0.8 * limit) / (0.2 * limit)), grid)
         self.grid = grid.astype(np.float32)
 
