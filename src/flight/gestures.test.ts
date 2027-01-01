@@ -199,18 +199,23 @@ describe('gestures', () => {
     const town = new Walkable(planTown({ id: 'emonds-field', type: 'village', importance: 1, pos: [0, 0], culture: 'andor' } as unknown as Place, { roads: [0, 2.5], blocked: () => false }));
     const solid = (p: XY) => town.solid(p[0] * 6000, -p[1] * 6000);
     let shaking = 0, lurch = 0;
-    for (let k = 0; k < 40; k++) {
-      const pos: XY = [(((k * 37) % 100) * 10 - 500) / 6000, (((k * 61) % 100) * 10 - 500) / 6000];
+    for (let k = 0; k < 150; k++) {
+      const pos: XY = [(((k * 37) % 100) * 10 - 500) / 6000, (((k * 61 + 7) % 100) * 10 - 500) / 6000];
       if (solid(pos)) continue;
       setup(pos, MIN_CLEAR, -25, solid);
       rig.heading = k * 47;
       let was = rig.pos;
       const step = () => { const d = Math.hypot(rig.pos[0] - was[0], rig.pos[1] - was[1]) * 6000; was = rig.pos; return d; };
-      send('pointerdown', 1, 150, 500); send('pointerdown', 2, 250, 500);
-      frames(40, (i) => { const y = 500 + Math.min(i, 25) * 8; send('pointermove', 1, 150, y); send('pointermove', 2, 250, y); lurch = Math.max(lurch, step()); });
-      frames(20);
-      step();
-      frames(30, () => { shaking = Math.max(shaking, step()); });
+      for (const [dx, dy] of [[0, 200], [150, 100], [-150, 100]]) {
+        send('pointerdown', 1, 150, 550); send('pointerdown', 2, 250, 550);
+        frames(25, (i) => { send('pointermove', 1, 150 + (dx * i) / 24, 550 + (dy * i) / 24); send('pointermove', 2, 250 + (dx * i) / 24, 550 + (dy * i) / 24); lurch = Math.max(lurch, step()); });
+        frames(20);
+        step();
+        frames(10, () => { shaking = Math.max(shaking, step()); });
+        ends(1, 2);
+        rig.stop();
+        step();
+      }
       off.abort(); off = new AbortController();
     }
     expect(shaking).toBeLessThan(0.05);

@@ -95,7 +95,7 @@ export class Gestures {
     const { mode } = this, { x, y, zoom, turn, nod } = this.speed;
     this.fingers.delete(e.pointerId);
     this.tap.t = -1e9;
-    const brief = Math.hypot(f.tx - f.x0, f.ty - f.y0) < TAP_MOVE && e.timeStamp - f.t0 < TAP_MS;
+    const still = Math.hypot(f.tx - f.x0, f.ty - f.y0) < TAP_MOVE, brief = still && e.timeStamp - f.t0 < TAP_MS;
     if (finished && !mode && brief && !this.pair && f.button === 0) {
       const [sx, sy] = this.at(f.x, f.y);
       if (!this.second) this.tap = { t: e.timeStamp, x: f.x, y: f.y };
@@ -106,7 +106,7 @@ export class Gestures {
     else if (finished && e.timeStamp - parting.t < 150) this.rig.release(parting.x, parting.y, parting.zoom);
     else if (finished && moving) this.rig.release(x, y, zoom);
     else if (finished && mode === 'look') this.rig.spin(turn, nod);
-    else if (finished && !mode && !brief && !this.pair && !this.second && f.button === 0) { // a flick too quick to be drawn
+    else if (finished && !mode && !still && !this.pair && !this.second && f.button === 0) { // a flick too quick to be drawn
       const k = (this.degPerPx * LOOK) / 0.12;
       this.rig.spin((f.x0 - f.tx) * k, (f.ty - f.y0) * k);
     }
