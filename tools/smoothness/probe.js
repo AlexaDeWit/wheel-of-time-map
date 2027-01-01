@@ -20,6 +20,26 @@
     wrap(n, function (was, a) { const v = a.findLast((x) => x?.byteLength); if (v) work.textureKB += v.byteLength / 1024; return was.apply(this, a); });
   }
   wrap('linkProgram', function (was, a) { work.shaders++; return was.apply(this, a); });
+
+  // What the page holds on the graphics card. Textures get their room with texStorage, buffers with bufferData.
+  const SIZE = { 0x8058: 4, 0x8c43: 4, 0x881a: 8, 0x8814: 16, 0x8229: 1, 0x822b: 2, 0x822d: 2, 0x822f: 4, 0x822e: 4, 0x8230: 8, 0x8051: 4, 0x81a5: 2, 0x81a6: 4, 0x8cac: 4, 0x88f0: 4, 0x8c3a: 4 };
+  const bound = new Map(), held = new Map();
+  probe.unknown = new Set();
+  const room = (o, format, texels) => {
+    if (!SIZE[format]) probe.unknown.add(format.toString(16));
+    held.set(o, (SIZE[format] ?? 4) * texels);
+  };
+  for (const n of ['bindTexture', 'bindBuffer', 'bindRenderbuffer']) wrap(n, function (was, a) { bound.set(a[0], a[1]); return was.apply(this, a); });
+  for (const n of ['deleteTexture', 'deleteBuffer', 'deleteRenderbuffer']) wrap(n, function (was, a) { held.delete(a[0]); return was.apply(this, a); });
+  const mips = (levels) => (levels > 1 ? 4 / 3 : 1);
+  wrap('texStorage2D', function (was, a) { room(bound.get(a[0]), a[2], a[3] * a[4] * mips(a[1]) * (a[0] === 0x8513 ? 6 : 1)); return was.apply(this, a); });
+  wrap('texStorage3D', function (was, a) { room(bound.get(a[0]), a[2], a[3] * a[4] * a[5] * mips(a[1])); return was.apply(this, a); });
+  wrap('renderbufferStorage', function (was, a) { room(bound.get(a[0]), a[1], a[2] * a[3]); return was.apply(this, a); });
+  wrap('renderbufferStorageMultisample', function (was, a) { room(bound.get(a[0]), a[2], a[3] * a[4] * a[1]); return was.apply(this, a); });
+  const sized = gl.bufferData;
+  gl.bufferData = function (...a) { held.set(bound.get(a[0]), bytes(a[1]) * 1024); return sized.apply(this, a); };
+  probe.gpuMB = () => [...held.values()].reduce((a, b) => a + b, 0) / 1048576;
+
   const fetched = window.fetch;
   window.fetch = (...a) => fetched(...a).finally(() => { work.fetches++; });
 

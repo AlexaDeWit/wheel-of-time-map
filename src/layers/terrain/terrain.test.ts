@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { Biome, type World } from '../../contracts';
 import { MovingSpace } from '../../core/space';
 import { decodeTile, parseTileKey, tileKey, tilePath, tileSize, TILE_STRIDE as N, type TileData, type TileId } from '../../core/tiles';
+import { pack, unpack } from './keep';
 import { growTile, prepare, toHalf, type Prepared } from './prepare';
 import { TileTree, type Node, type View } from './tree';
 
@@ -148,10 +149,25 @@ describe('tile choice', () => {
       expect([-1, 0, 1].some((dx) => [-1, 0, 1].some((dy) => tileKey({ z, tx: tx + dx, ty: ty + dy }) in meta.tiles))).toBe(true);
     }
   });
+  it('wants the same tiles whichever way the camera looks', () => {
+    const tree = new TileTree(meta, 10), view = viewAt(24, -18, 1);
+    settle(tree, view);
+    const { around } = tree, all = new Set(tree.patches.map((p) => `${p.node.key}:${p.quarter}`));
+    for (const ahead of [-1, 1]) {
+      view.sees = (_x0, _y0, z0, _x1, _y1, z1) => (ahead < 0 ? z0 < 0 : z1 > 0);
+      view.frame++;
+      tree.select(view);
+      expect(tree.around).toBe(around);
+      expect(tree.wants).toHaveLength(0);
+      expect(tree.oldest(view.frame, true)).toBeNull();
+      expect(tree.patches.length).toBeLessThan(all.size);
+      for (const p of tree.patches) expect(all).toContain(`${p.node.key}:${p.quarter}`);
+    }
+  });
   it('lets go of the longest unused tile, children before parents', () => {
     const tree = new TileTree(meta, 10), view = viewAt(24, -18, 1);
     settle(tree, view);
-    expect(tree.oldest(view.frame, false)).toBeNull();
+    expect(tree.oldest(view.frame, true)).toBeNull();
     view.space = viewAt(-4000, -4000, 1).space;
     settle(tree, view);
     for (let old = tree.oldest(view.frame, false); old; old = tree.oldest(view.frame, false)) {
@@ -160,4 +176,13 @@ describe('tile choice', () => {
     }
     expect(tree.finest([24, -18])!.id.z).toBeLessThan(4);
   });
+});
+
+it('keeps heights in two bytes without moving the ground', () => {
+  const key = Object.keys(meta.tiles).find((k) => k.startsWith('4/'))!, tile = decodeTile(png(parseTileKey(key))), kept = pack(tile), back = unpack(kept);
+  expect(kept.steps.BYTES_PER_ELEMENT).toBe(2);
+  let worst = 0;
+  for (let i = 0; i < N * N; i++) worst = Math.max(worst, Math.abs(back.heightFt[i] - tile.heightFt[i]));
+  expect(worst).toBeLessThan(0.51 * kept.stepFt + 0.01);
+  expect(back.biome).toBe(tile.biome);
 });

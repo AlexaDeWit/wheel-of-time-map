@@ -5,7 +5,8 @@
 // ground added, so two tiles always agree about a point they share.
 import type { Space, WorldMeta, XY } from '../../contracts';
 import { parseTileKey, tileKey, tileSize, type TileId } from '../../core/tiles';
-import { NEIGHBOURS, type Grown, type Prepared } from './prepare';
+import type { Kept, KeptTile } from './keep';
+import { NEIGHBOURS } from './prepare';
 
 export type State = 'empty' | 'fetching' | 'fetched' | 'preparing' | 'prepared' | 'ready' | 'failed';
 export interface Node {
@@ -15,9 +16,9 @@ export interface Node {
   baked: boolean;
   open: number;
   state: State;
-  png: Uint8Array | null; prepared: Prepared | null;
+  png: Uint8Array | null; prepared: KeptTile | null;
   /** Set while ready. */
-  data: Grown | null; layer: number; readyAt: number;
+  data: Kept | null; layer: number; readyAt: number;
   range: Float32Array; baseFt: number; land: number;
   /** Frame it was last needed for the picture, and last wanted at all. */
   used: number; wanted: number;
@@ -40,8 +41,8 @@ export class TileTree {
   readonly patches: Patch[] = [];
   /** Tiles to get: those in view first, then the coarsest, then the nearest. */
   readonly wants: Node[] = [];
-  /** Tiles the current picture needs, loaded or not; those of them not loaded; and loaded tiles wanted at all. */
-  needed = 0; missing = 0; held = 0;
+  /** Tiles wanted all round, whichever way the camera looks; those in view that are not loaded; and loaded ones. */
+  around = 0; missing = 0; held = 0;
   private readonly lap: number;
   private patchCount = 0;
   private readonly spare: Patch[] = [];
@@ -88,7 +89,7 @@ export class TileTree {
   select(v: View) {
     this.wants.length = 0;
     this.patchCount = 0;
-    this.needed = this.missing = this.held = 0;
+    this.around = this.missing = this.held = 0;
     for (const r of this.roots) this.visit(r, v, true);
     this.spare.push(...this.patches.splice(this.patchCount));
     this.patches.sort((a, b) => a.distance - b.distance);
@@ -97,7 +98,8 @@ export class TileTree {
 
   private visit(n: Node, v: View, inView: boolean) {
     n.wanted = v.frame;
-    if (inView) { n.used = v.frame; this.needed++; }
+    this.around++;
+    if (inView) n.used = v.frame;
     if (n.state === 'ready') this.held++;
     else { this.wants.push(n); if (inView) this.missing++; }
     const { xMin, xMax } = this.meta, size = tileSize(n.id.z), half = size / 2, reach = v.reach * half;
@@ -121,11 +123,12 @@ export class TileTree {
       const up = v.space.exaggeration / 6000;
       const seen = inView && v.sees(clip0, lo * up - half * SKIRT, z0, clip1, hi * up, z0 + half);
 
-      const kid = distance < reach ? this.kid(n, q) : null;
+      const kid = distance < reach * LEAD ? this.kid(n, q) : null;
       if (kid) {
+        const due = distance < reach;
         kid.distance = distance;
-        this.visit(kid, v, seen);
-        if (kid.state === 'ready') continue;
+        this.visit(kid, v, seen && due);
+        if (due && kid.state === 'ready') continue;
       }
       if (seen && known) this.patch(n, q, x0, z0, half, clip0, clip1, distance);
     }
@@ -191,6 +194,8 @@ export class TileTree {
   }
 }
 
+/** Tiles load this much further out than they are drawn. By then they have their parent's shape, so nobody sees them come in. */
+const LEAD = 1.08;
 const holds = ({ id: { tx, ty }, size }: Node, x: number, y: number) =>
   x >= tx * size && x < (tx + 1) * size && y >= ty * size && y < (ty + 1) * size;
 

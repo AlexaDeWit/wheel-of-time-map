@@ -13,8 +13,10 @@ export const sceneUniforms = {
 const HEADER = /* glsl */ `
 uniform float uExaggeration, uPropScale, uTime;
 uniform vec2 uOrigin;
+/** The place last asked for, in miles from uOrigin, which is whole miles. Together they are far sharper than Surface.world. */
+vec2 worldPart = vec2(-1e9);
 /** Scene position to Surface.world. */
-vec2 worldAt(vec3 scenePos) { return mod(uOrigin + vec2(scenePos.x, -scenePos.z), 1024.0); }
+vec2 worldAt(vec3 scenePos) { worldPart = vec2(scenePos.x, -scenePos.z); return mod(uOrigin + worldPart, 1024.0); }
 `;
 
 export interface StyledShader {

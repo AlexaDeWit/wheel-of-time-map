@@ -4,10 +4,11 @@ import {
   BufferAttribute, DataArrayTexture, DataTexture, Frustum, HalfFloatType, InstancedBufferAttribute, InstancedBufferGeometry,
   LinearFilter, Matrix4, Mesh, RGBAFormat, Box3, Vector3, DynamicDrawUsage, UnsignedByteType, type ShaderMaterial, type TextureDataType, type WebGLRenderer,
 } from 'three';
-import { FEET_PER_MILE, type Ctx, type Quality, type ServiceLayer, type StylePack, type Terrain } from '../../contracts';
+import { FEET_PER_MILE, type Ctx, type Quality, type ServiceLayer, type StylePack, type Terrain, type XY } from '../../contracts';
 import { laidOver, type Pad } from '../../core/pad';
 import { padsOf } from '../../core/pads';
 import { fetchTile, tileSize, tileSource, TILE_STRIDE } from '../../core/tiles';
+import { Channels } from './channels';
 import { terrainMaterial, type TerrainUniforms } from './material';
 import { drawnFt } from './surface';
 import { TileTree, type Node, type View } from './tree';
@@ -16,13 +17,15 @@ import { Workshop } from './workshop';
 const N = TILE_STRIDE;
 const FADE_SECONDS = 0.35;
 const MAX_PATCHES = 1024;
+/** Fast flight: this many times the height above ground in a second. A finger dragging the ground stays below it. */
+const HURRY = 6;
 /** Cells along a patch. elevFt() reads the same triangles, so things stand on the ground as it is drawn. */
 export const GRID = 24;
-/** reach: see tree.ts. growTo: finest depth grown where nothing is baked. */
-const TIERS: Record<Quality['tier'], { reach: number; growTo: number; triangles: number; uploads: number }> = {
-  low: { reach: 1.9, growTo: 11, triangles: 230_000, uploads: 2 },
-  mid: { reach: 2.2, growTo: 12, triangles: 500_000, uploads: 2 },
-  high: { reach: 2.7, growTo: 12, triangles: 1_000_000, uploads: 3 },
+/** reach: see tree.ts. With quality.ts's maxTiles it leaves room for the tiles all round the camera. growTo: finest depth grown where nothing is baked. */
+const TIERS: Record<Quality['tier'], { reach: number; growTo: number; uploads: number }> = {
+  low: { reach: 1.5, growTo: 11, uploads: 2 },
+  mid: { reach: 1.7, growTo: 12, uploads: 2 },
+  high: { reach: 2.2, growTo: 12, uploads: 3 },
 };
 
 const watchers = new Set<Parameters<Terrain['onRefine']>[0]>();
@@ -31,7 +34,9 @@ let tree: TileTree, shop: Workshop, renderer: WebGLRenderer;
 let mesh: Mesh<InstancedBufferGeometry, ShaderMaterial>;
 let uniforms: TerrainUniforms;
 let tier = TIERS.low, reach = 0, frame = 0, fetching = 0, stopQuality = () => {}, disposed = false;
+let hurried = false, last: XY = [0, 0];
 let pads: Pad[] = [];
+let channels: Channels;
 let limit = 0;                      // tiles held at once
 const free: number[] = [];          // unused texture layers
 const finished: Node[] = [];        // prepared, waiting for upload
@@ -132,7 +137,7 @@ async function fetchPng(n: Node, time: number) {
 async function make(n: Node, time: number) {
   n.state = 'preparing';
   try {
-    n.prepared = await shop.run({ id: n.id, png: n.png, parent: n.open || !n.baked ? n.parent?.data ?? null : null, open: n.open, plain: n.id.z > tree.growTo, pads });
+    n.prepared = await shop.run({ id: n.id, png: n.png, parent: n.open || !n.baked ? n.parent?.data ?? null : null, open: n.open, plain: n.id.z > tree.growTo, pads, channels: channels.near(n.id) });
     n.png = null;
     n.state = 'prepared';
     finished.push(n);
@@ -182,17 +187,27 @@ function upload(n: Node, time: number): boolean {
 
 function stream(time: number, dt: number) {
   // Slow frames take in more tiles each, so loading takes no longer in seconds.
-  for (let left = Math.min(12, Math.ceil(tier.uploads * dt * 50)); left > 0 && finished.length;) if (upload(finished.shift()!, time)) left--;
+  const most = Math.min(12, Math.ceil(tier.uploads * dt * 50)), unseen: Node[] = [];
+  let left = most;
+  while (left > 0 && finished.length) {
+    const n = finished.shift()!;
+    if (n.used < frame && n.wanted === frame) unseen.push(n);
+    else if (upload(n, time)) left--;
+  }
+  // Tiles out of view wait for a frame with nothing better to do.
+  for (let spare = left === most ? Math.ceil(most / 2) : 0; spare > 0 && unseen.length;) if (upload(unseen.shift()!, time)) spare--;
+  finished.unshift(...unseen);
   while (held() > limit) { // the device dropped to a lower tier
     const old = tree.oldest(frame, false);
     if (!old) break;
     free.push(letGo(old));
   }
   if (frame % 600 === 0) tree.sweep(frame - 600);
-  // Tiles out of view are fetched only into room that nothing in view needs.
+  // Tiles out of view are fetched only into room that nothing in view needs, and not in fast flight, which
+  // would leave most of them behind before anyone turned to look.
   let room = limit - tree.held - tree.missing - 2, siblings: Node | null = null;
   for (const n of tree.wants) {
-    if (n.used !== frame && room-- <= 0) break;
+    if (n.used !== frame && (hurried || room-- <= 0)) break;
     if (n.state === 'failed' && time >= n.retryAt) n.state = 'empty';
     if (n.state === 'empty' && n.baked) {
       if (fetching >= 8 && n.parent !== siblings) continue; // four from one parent may travel together
@@ -231,13 +246,16 @@ const view: View = {
   },
 };
 
-function look() {
+function look(dt: number) {
   const { camera, space } = ctx!, eye = camera.position;
   const under = Math.max(0, service.elevFt(space.toWorld(eye.x, eye.z))) / FEET_PER_MILE * space.exaggeration;
   frustum.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
   Object.assign(view, { frame, space, eyeX: eye.x, eyeZ: eye.z, eyeUp: Math.max(0.02, eye.y - under), reach });
   Object.assign(uniforms.uEye.value, { x: eye.x, y: view.eyeUp, z: eye.z });
   tree.select(view);
+  const [x, y] = space.toWorld(eye.x, eye.z);
+  hurried = Math.hypot(x - last[0], y - last[1]) > HURRY * view.eyeUp * dt;
+  last = [x, y];
 }
 
 const terrain: ServiceLayer<Terrain> = {
@@ -246,7 +264,9 @@ const terrain: ServiceLayer<Terrain> = {
     ctx = c;
     renderer = c.renderer;
     pads = [...padsOf(c.world).values()];
-    const depth = Math.min(c.quality.maxTiles, 256); // every WebGL 2 device has 256 layers
+    channels = new Channels(c.world);
+    const gl = renderer.getContext() as WebGL2RenderingContext;
+    const depth = Math.min(c.quality.maxTiles, gl.getParameter(gl.MAX_ARRAY_TEXTURE_LAYERS)); // 256 on the smallest device
     const array = (type: TextureDataType) => {
       const t = new DataArrayTexture(null, N, N, depth);
       t.type = type;
@@ -267,13 +287,13 @@ const terrain: ServiceLayer<Terrain> = {
   },
   update({ time, dt }) {
     frame++;
-    look();
+    look(dt);
     stream(time, dt);
     draw(time);
-    // Too much for this device? Draw detail a little less far out, until it fits.
-    const triangles = tree.patches.length * GRID * (GRID + 4) * 2;
-    if (tree.needed > limit * 0.95 || triangles > tier.triangles) reach = Math.max(0.8, reach * 0.97);
-    else if (tree.needed < limit * 0.8 && triangles < tier.triangles * 0.85) reach = Math.min(tier.reach, reach * 1.005);
+    // Too much for this device? Draw detail a little less far out, until it fits. This must not depend on what is
+    // in view: everything round the camera stays loaded, so that turning it changes nothing on the ground.
+    if (tree.around > limit * 0.96) reach = Math.max(0.8, reach * 0.99);
+    else if (tree.around < limit * 0.85) reach = Math.min(tier.reach, reach * 1.005);
   },
   restyle(style) {
     mesh.material.dispose();

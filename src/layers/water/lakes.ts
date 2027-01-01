@@ -17,7 +17,8 @@ export function insideBy(ring: readonly XY[], x: number, y: number): number {
   return inside ? best : -best;
 }
 
-interface Lake { mid: XY; levelAt: XY; at: number[]; shore: number[]; index: number[] }
+/** `level` in feet, or null in a world that doesn't record it: the lake then lies on the ground at `levelAt`. */
+interface Lake { mid: XY; levelAt: XY; level: number | null; at: number[]; shore: number[]; index: number[] }
 /** Lakes within reach of each other: one draw call. */
 interface Group { mesh: Mesh<BufferGeometry, ShaderMaterial>; mid: XY; lakes: Lake[] }
 const REACH = 250;
@@ -32,7 +33,7 @@ export class Lakes {
     this.restyle(ctx.style);
     const lakes: Lake[] = [];
     const lap = ctx.world.meta.xMax - ctx.world.meta.xMin;
-    for (const region of ctx.world.regions) if (region.type === 'lake') for (const raw of region.rings) {
+    for (const region of ctx.world.regions) if (region.type === 'lake') for (const [k, raw] of region.rings.entries()) {
       if (raw.length < 3) continue;
       const ring = raw.map(([x, y]): XY => [x - Math.round((x - raw[0][0]) / lap) * lap, y]);
       const xs = ring.map((p) => p[0]), ys = ring.map((p) => p[1]);
@@ -60,7 +61,7 @@ export class Lakes {
         const a = r * (cells + 1) + c, b = a + cells + 1;
         if (Math.max(shore[a], shore[a + 1], shore[b], shore[b + 1]) > 0) index.push(a, b, a + 1, a + 1, b, b + 1);
       }
-      lakes.push({ mid, levelAt, at, shore, index });
+      lakes.push({ mid, levelAt, level: region.levelsFt?.[k] ?? null, at, shore, index });
     }
     const east = (a: XY, b: XY) => b[0] - a[0] - Math.round((b[0] - a[0]) / lap) * lap;
     while (lakes.length) {
@@ -119,7 +120,7 @@ export class Lakes {
         const at = mesh.geometry.getAttribute('position');
         let i = 0;
         for (const l of lakes) {
-          const h = (terrain.elevFt(l.levelAt) + 2) / FEET_PER_MILE;
+          const h = (l.level === null ? terrain.elevFt(l.levelAt) + 2 : l.level + 1) / FEET_PER_MILE;
           for (const end = i + l.shore.length; i < end; i++) at.setY(i, h);
         }
         at.needsUpdate = true;

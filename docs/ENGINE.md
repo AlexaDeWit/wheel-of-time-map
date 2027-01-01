@@ -11,6 +11,7 @@
 | `npm run bake` | Builds the real world from `world/` into `public/world`, in about 5 minutes on 4 cores. Needs `pip install -r tools/requirements.txt`. See `WORLD.md` |
 | `npm run flight` | Flies a route over `dist/` on a phone and a desktop screen. Screenshots go to `out/flight`. Run `npm run build` first |
 | `npm run smoothness` | Flies fixed routes and reports hitches. See [SMOOTHNESS.md](SMOOTHNESS.md) |
+| `npm run steady` | Turns on the spot and fails if the ground changes. See [SMOOTHNESS.md](SMOOTHNESS.md) |
 | `npm run check` | All of it, as CI does. Tool tests need `pip install -r tools/requirements.txt` |
 
 If Chromium is missing, run `npx playwright install chromium`.
@@ -22,7 +23,7 @@ The loader uses `public/world/world.json`, one file holding `World` with its `me
 ## Each frame
 
 1. Flight moves the camera.
-2. Space sets `exaggeration` and `propScale` from the camera's height, and moves the origin if the camera is over 256 miles from it.
+2. Space sets `exaggeration` and `propScale` from the camera's height, and moves the origin if the camera is too far from it: 256 miles seen from high up, 1 mile in a street. Origins are whole miles.
 3. The app sets near, far and the shared shader uniforms.
 4. The style updates, then each layer in the order in `src/core/layers.ts`.
 
@@ -43,9 +44,11 @@ Layers start at the same time, so `ctx.terrain.elevFt()` can return 0 or a coars
 `src/layers/terrain` draws all of it in one call, from tiles held in two texture arrays.
 
 - Tiles sharpen near the camera and fade back into their parents' shape far off, so distant ground is drawn coarser than `elevFt()` reports. Anything draped over it needs a lift that grows with distance. Near the camera `elevFt()` reads the very triangles that are drawn, so seat things on it with no lift.
+- All the ground round the camera stays loaded, in view or not, so turning changes nothing. `maxTiles` and `reach` are set together for this. Never let what is in view decide how far detail reaches. `npm run steady` checks it: see [SMOOTHNESS.md](SMOOTHNESS.md).
 - A landmark that lays its own ground, such as Tar Valon, puts a `pad.ts` in its folder. The terrain is then level just under it, `elevFt()` gives the landmark's floor, and roads and rivers stop at its outline. Its `patch()` must follow `ground.at()` on the banks. See `src/core/pad.ts`.
 - `src/layers/terrain/ground.test.ts` fails if `elevFt()` and the drawn ground part, or if Tar Valon leaves its ground.
 - Where no finer tile is baked, the layer grows one from its parent: smoothed, plus relief that suits the biome and gullies that run down its slopes. `elevFt()` and `cover()` include it, so they match the ground on screen near the camera and not the recorded elevation of a place or line. Lakes, cities and beaches get no added relief.
+- Water runs downhill inside its banks. Grown ground knows nothing of rivers, so `channels.ts` cuts each one down to its recorded height, raises lower land beside it, and makes the land slope towards it for about 4 miles. Lake shores are treated the same. `channels.test.ts` walks every river on the ground as drawn, near and far. After a change to either, or to rivers in the bake, run it on the real world: `BAKE=public/world npx vitest run src/layers/terrain/channels.test.ts`.
 - Baked detail fades out over the last 40 samples beside a missing neighbour, so uneven depth leaves no step. Keep what matters in a spot further in than that.
 
 ## Phone budget
@@ -119,7 +122,7 @@ A folder in `src/styles`. `npm test` checks it is complete. `DEFAULT_STYLE` is i
 - Call `styleTerrain` and `styleWater` outside any branch: they use screen derivatives.
 - **It is one cloth, not loose blocks.** Shapes are broad and closed, with stepped edges. Never pick a colour from a thread's own random number: it reads as scattered cubes. Use `wvSwell()` for soft variation, `wvSheets()` for layers along the land's height, `wvBillow()` for smoke and cloud.
 - Colours are mixed as they look on screen. `wvLin()` turns them linear at the end.
-- `Surface.world` repeats every 1,024 miles, so noise needs a period that divides it.
+- `Surface.world` repeats every 1,024 miles, so noise needs a period that divides it. Near 1,024 it is too coarse for threads underfoot, so the cloth counts from `uOrigin` and `worldPart` instead, through `wvGrid()`.
 
 ## Landmarks
 

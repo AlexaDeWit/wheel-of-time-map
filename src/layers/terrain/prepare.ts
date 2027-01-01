@@ -5,6 +5,7 @@
 // must therefore be a function of world position and of samples that both neighbours hold.
 import { Biome, FEET_PER_MILE, TILE_SAMPLES } from '../../contracts';
 import { levelled, padsIn, type Pad } from '../../core/pad';
+import { carve, type Water } from './channels';
 import { decodeTile, TILE_STRIDE, tileSize, type TileData, type TileId } from '../../core/tiles';
 
 const N = TILE_STRIDE, CELLS = TILE_SAMPLES - 1;
@@ -20,6 +21,8 @@ export interface Job {
   plain: boolean;
   /** Ground to make level, of the whole map or only what touches this tile. */
   pads?: Pad[];
+  /** Rivers and lake shores near the tile, from Channels.near(). */
+  channels?: Water;
 }
 export interface Prepared {
   data: Grown;
@@ -34,7 +37,7 @@ export interface Prepared {
   land: number;
 }
 
-/** `rawFt` is the height before any ground was made level. Finer tiles grow from it, so that depths agree. */
+/** `rawFt` is the height before any ground was made level or cut for a river. Finer tiles grow from it, so that depths agree. */
 export type Grown = TileData & { rawFt?: Float32Array };
 
 export const NEIGHBOURS = [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]] as const;
@@ -209,6 +212,11 @@ export function prepare(job: Job): Prepared {
     }
   }
 
+  if (job.channels) {
+    d.rawFt ??= d.heightFt;
+    d.heightFt = carve(id, job.channels, d.biome, d.heightFt, pads);
+  }
+
   const h = d.heightFt, range = new Float32Array(8), half = CELLS / 2;
   let land = 0;
   for (let q = 0; q < 4; q++) {
@@ -239,5 +247,3 @@ export function prepare(job: Job): Prepared {
   return { data: d, ground, cover, baseFt, range, land };
 }
 
-export const buffersOf = (p: Prepared): ArrayBuffer[] =>
-  [p.ground, p.cover, p.range, ...(p.data.rawFt ? [p.data.rawFt] : []), p.data.heightFt, p.data.biome, p.data.trees, p.data.shore, p.data.guess].map((a) => a.buffer as ArrayBuffer);

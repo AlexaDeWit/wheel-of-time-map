@@ -168,6 +168,45 @@ def check_rivers(world, tiles, say):
             say(f"river {i} ends on dry land at {p[-1][:2].round().tolist()}, {p[-1][2]:.0f} ft up")
 
 
+def check_valleys(world, tiles, say):
+    """Water lies lowest: on the finest baked tiles, no river or lake stands above the land beside it."""
+    meta = world["meta"]
+    lap = meta["xMax"] - meta["xMin"]
+    at = lambda x, y: tiles.at((x - meta["xMin"]) % lap + meta["xMin"], y)
+    for ln in world["lines"]:
+        if ln["type"] != "river" or len(ln["points"]) < 2:
+            continue
+        p = np.array(ln["points"], float)
+        low, count, worst = 0, 0, (0, None)
+        for k in range(1, len(p) - 1, 10):
+            (x, y, water, width), way = p[k], p[k + 1, :2] - p[k - 1, :2]
+            n = np.array([-way[1], way[0]]) / (np.hypot(*way) or 1)
+            for off in (-3, -1.5, 1.5, 3):
+                bank = p[k, :2] + n * (off + np.sign(off) * width / 2)
+                found = at(*bank)
+                # Coarser samples than depth 4 has are too far apart to tell a bank from the next hill.
+                if found and int(found[0].split("/")[0]) >= 4 and found[1] > 0 and found[2] != LAKE:
+                    count += 1
+                    # A sample is some way off, where a mountain stream may have fallen a good deal.
+                    if found[1] < water - 2 and found[1] < p[np.hypot(*(p[:, :2] - bank).T) < 4, 2].min(initial=water) - 2:
+                        low += 1
+                        worst = min(worst, (found[1] - water, [round(x), round(y)]), key=lambda w: w[0])
+        # A lower river close by cuts through the land between, so a few spots may be under this one.
+        if count and low > 0.03 * count:
+            say(f"river {ln['id']} stands above {100 * low / count:.0f}% of the land beside it, by {-worst[0]:.0f} ft near {worst[1]}")
+    for r in world["regions"]:
+        if r["type"] == "lake" and len(r.get("levelsFt", [])) != len(r["rings"]):
+            say(f"lake {r['id']} has no level for each of its rings")
+            continue
+        for ring, level in zip(r["rings"], r.get("levelsFt", [])) if r["type"] == "lake" else ():
+            x, y = np.mean(ring, axis=0)
+            # Tiles of depth 4 hold heights in steps of 8 ft.
+            spots = [at(x + (px - x) * k, y + (py - y) * k) for px, py in ring[::5] for k in (0, 0.5, 0.8)]
+            off = [s[1] - level for s in spots if s and int(s[0].split("/")[0]) >= 4 and s[2] == LAKE and abs(s[1] - level) > 5]
+            if off:
+                say(f"lake {r['id']} is not level: {max(off, key=abs):.0f} ft off at {round(x)}, {round(y)}")
+
+
 def check_against(world, old, target, say):
     """Nothing outside the target may have moved."""
     now = {p["id"]: p for p in world["places"]}
@@ -190,6 +229,7 @@ def check(folder, against=None, target=None):
     check_cover(world, tiles, problems.append)
     check_records(world, tiles, problems.append)
     check_rivers(world, tiles, problems.append)
+    check_valleys(world, tiles, problems.append)
     if against:
         check_against(world, json.loads(Path(against).read_text()), target, problems.append)
     return problems, f"{len(tiles.names)} tiles, {total / 1e6:.1f} MB, {len(world['places'])} places, {len(world['lines'])} lines"

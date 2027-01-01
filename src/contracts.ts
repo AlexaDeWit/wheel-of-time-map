@@ -114,6 +114,8 @@ export interface Line {
 export interface Region {
   id: string; name: string; type: string; importance: 1 | 2 | 3 | 4 | 5;
   rings: XY[][]; labelAt: XY; labelAngleDeg: number;
+  /** Lakes only: height of the water in each ring. */
+  levelsFt?: number[];
   look: string; confidence: Confidence; src: Source[];
   /** As on Line. */
   stated?: boolean;

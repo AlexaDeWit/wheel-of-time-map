@@ -8,7 +8,7 @@ permissions:
   contents: read
 concurrency:
   group: bake
-  cancel-in-progress: true
+  cancel-in-progress: false # a bake cut short leaves the next publish to bake again
 jobs:
   bake:
     runs-on: ubuntu-latest
