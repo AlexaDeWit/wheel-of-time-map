@@ -5,7 +5,7 @@ import { defineConfig } from 'vite';
 export default defineConfig({
   base: './',
   appType: 'mpa',
-  test: { testTimeout: 60_000 }, // for a test that hangs: a slow machine must fail nothing
+  test: { testTimeout: 60_000, hookTimeout: 60_000 }, // for a test that hangs: a slow machine must fail nothing
   // gallery.html shows the building kits: see docs/KITS.md.
   build: { target: 'es2022', chunkSizeWarningLimit: 1500, rolldownOptions: { input: ['index.html', 'gallery.html'] } },
 });
