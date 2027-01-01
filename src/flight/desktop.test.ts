@@ -13,7 +13,7 @@ const meta = { ...world, start: { pos: [0, 0], altitudeMiles: 10, headingDeg: 30
 const globes = [new Globe(meta, shaped), new Globe(meta, plainTable())], [globe] = globes;
 const NORTH = meta.equatorY + (meta.xMax - meta.xMin) / 4, SOUTH = 2 * meta.equatorY - NORTH; // the poles
 const none: Steer = { ahead: 0, side: 0, turn: 0, climb: 0, nod: 0, fast: 1, free: true };
-const make = (g: Globe | null = null, elev: (p: XY) => number = () => 0) => new Rig(meta, elev, undefined, g);
+const make = (g = globe, elev: (p: XY) => number = () => 0) => new Rig(meta, g, elev);
 const fly = (r: Rig, s: Partial<Steer>, seconds: number, each = () => {}) => { for (let i = 0; i < seconds * 60; i++) { r.step(1 / 60, { ...none, ...s }); each(); } };
 
 describe('free flight', () => {
@@ -54,8 +54,8 @@ describe('free flight', () => {
     expect(r.clear).toBeLessThan(AFOOT);
   });
   it('keeps its speed and its view at the top of the sky', () => {
-    for (const g of [null, globe]) for (const [into, out, pitch] of [[{ climb: 1 }, { climb: -1 }, -40], [{ ahead: -1 }, { ahead: 1 }, -70]] as [Partial<Steer>, Partial<Steer>, number][]) {
-      const r = make(g), top = g ? 12500 : 9000;
+    for (const g of globes) for (const [into, out, pitch] of [[{ climb: 1 }, { climb: -1 }, -40], [{ ahead: -1 }, { ahead: 1 }, -70]] as [Partial<Steer>, Partial<Steer>, number][]) {
+      const r = make(g), top = 12500;
       r.place([0, 0], top * 0.98, 0, pitch);
       fly(r, { ...into, fast: 3 }, 60);
       expect(r.y).toBeCloseTo(top, 0);
@@ -80,7 +80,7 @@ describe('free flight', () => {
     }
   });
   it('goes up and down and sideways without tilting or turning the view', () => {
-    for (const g of [null, globe]) for (const s of [{ climb: 1 }, { climb: -1 }, { side: 1 }]) {
+    for (const g of globes) for (const s of [{ climb: 1 }, { climb: -1 }, { side: 1 }]) {
       const r = make(g);
       r.place([0, 0], 1, 40, -20);
       fly(r, s, 1);
@@ -107,7 +107,7 @@ describe('free flight', () => {
   });
   it('rides over a mountain in the way smoothly, and never through it', () => {
     const hill = ([, y]: XY) => 9000 * Math.exp(-((y - 6) ** 2) / 6);
-    const r = make(null, hill);
+    const r = make(globe, hill);
     r.place([0, 0], 0.7, 0, 0);
     let was = r.y, rate = 0, jolt = 0, low = Infinity;
     fly(r, { ahead: 1 }, 20, () => { const v = r.y - was; jolt = Math.max(jolt, Math.abs(v - rate)); rate = v; was = r.y; low = Math.min(low, r.clear); });

@@ -1,16 +1,18 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Place, WorldMeta, XY } from '../contracts';
+import { Globe, plainTable } from '../core/globe';
 import { planTown } from '../layers/settlements/plan';
 import { Walkable } from '../layers/settlements/spot';
 import { Gestures } from './gestures';
 import { MIN_CLEAR, Rig } from './rig';
 
+const bounds = { xMin: -10950, xMax: 10950, yMin: -5000, yMax: 5000, equatorY: 0 }, globe = new Globe(bounds, plainTable());
 const idle = { ahead: 0, side: 0, turn: 0, climb: 0, nod: 0, fast: 1 };
 const DT = 1 / 60;
 let el: EventTarget, page: EventTarget, rig: Rig, hands: Gestures, now: number, off: AbortController;
 
 const setup = (pos: XY, altitudeMiles: number, pitchDeg = -60, blocked?: (p: XY) => boolean) => {
-  rig = new Rig({ xMin: -10950, xMax: 10950, yMin: -5000, yMax: 5000, start: { pos, altitudeMiles, headingDeg: 0, pitchDeg } } as unknown as WorldMeta, () => 0, blocked);
+  rig = new Rig({ ...bounds, start: { pos, altitudeMiles, headingDeg: 0, pitchDeg } } as unknown as WorldMeta, globe, () => 0, blocked);
   rig.lens.aspect = 0.5;
   hands = new Gestures(el as HTMLElement, rig, () => {}, (p) => void rig.flyTo(p, { land: 0 }), off.signal);
 };

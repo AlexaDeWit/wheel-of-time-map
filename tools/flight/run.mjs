@@ -11,7 +11,7 @@ import { parseArgs } from 'node:util';
 import { launch } from '../browser.mjs';
 
 const { values: args } = parseArgs({ options: {
-  url: { type: 'string' }, world: { type: 'string' }, dir: { type: 'string', default: 'dist' }, flat: { type: 'boolean', default: false }, published: { type: 'boolean', default: false }, screen: { type: 'string' },
+  url: { type: 'string' }, world: { type: 'string' }, dir: { type: 'string', default: 'dist' }, published: { type: 'boolean', default: false }, screen: { type: 'string' },
 } });
 if (args.url && args.published) throw new Error('--published serves the files itself, so it takes --dir and no --url');
 args.world ??= args.published || args.url ? '' : 'test-world'; // a published page has one world
@@ -151,7 +151,6 @@ async function fly({ name, tier, budget, ...screen }) {
     await page.screenshot({ path: `out/flight/${name}-${label}.png`, timeout: 90_000 });
   };
   try {
-    if (args.flat) url.searchParams.set('flat', '');
     await page.goto(url.href);
     await page.waitForFunction(() => window.__map, null, { timeout: 90_000, polling: 250 });
     await evaluate(() => {

@@ -60,9 +60,9 @@ export function terrainMaterial(style: StylePack, { height, ground, cover, eye }
   const ownAt = own.xy.add(g.mul(own.z)), farAt = far.xy.add(g.mul(far.z)), m = towardParent(xz, patch.w, more.z);
   const elev = mix(smooth(height, ownAt, own.w).r.add(more.x), smooth(height, farAt, far.w).r.add(more.y), m);
   const drop = max(positionGeometry.z, step(cell.mul(2), past)).mul(cell).mul(float(grid * SKIRT));
-  // On the globe the sea's own disc ends, and from there on the ground itself is dyed as water. See water/sea.ts.
-  const away = globe ? smoothstep(DISC * 0.35, DISC * 0.8, length(vec3(xz.x.sub(eye.x), eye.y, xz.y.sub(eye.z)))) : float(0);
-  const shown = globe ? max(elev, elev.mul(float(1).sub(away))) : elev, scene = vec3(xz.x, shown.div(6000).mul(sceneUniforms.uExaggeration), xz.y);
+  // The sea's own disc ends, and from there on the ground itself is dyed as water. See water/sea.ts.
+  const away = smoothstep(DISC * 0.35, DISC * 0.8, length(vec3(xz.x.sub(eye.x), eye.y, xz.y.sub(eye.z))));
+  const shown = max(elev, elev.mul(float(1).sub(away))), scene = vec3(xz.x, shown.div(6000).mul(sceneUniforms.uExaggeration), xz.y);
   const vAway = varying(away), vMilesASample = perFace(cell.mul(grid / 128)), vScene = varying(scene), vElev = varying(elev), vAt = varying(vec4(ownAt, farAt)), vTile = perFace(vec4(own.w, far.w, patch.w, more.z)), vStart = perFace(clip.zw as V2);
   const [vAbove2, vAbove3, vAbove4] = above.map((a) => ({ at: varying(a.xy.add(g.mul(a.z))), layer: perFace(a.w as F) }));
 
@@ -118,7 +118,7 @@ export function terrainMaterial(style: StylePack, { height, ground, cover, eye }
       });
       const biomeMix = next.div(max(most.add(next), 1e-5)).toVar();
       const land = () => style.shade.terrain(surface(vScene, miles, {
-        ...(globe && { bare: globe.bare(scene) }),
+        bare: globe!.bare(scene),
         normal: tilted(slopes.x, slopes.y), broad: tilted(lie.x, lie.y), elevFt: vElev, slope: float(1).sub(float(1).div(sqrt(dot(slopes, slopes).add(1)))),
         shore: shape.z.mul(255).sub(128).div(16), trees: shape.w, guess, biomeA, biomeB, biomeMix, baseColor: mix(colourOf(biomeA), colourOf(biomeB), biomeMix),
       }));
@@ -130,8 +130,7 @@ export function terrainMaterial(style: StylePack, { height, ground, cover, eye }
         }), depth, float(0));
       };
       const c = vec4(0).toVar();
-      if (globe) If(vElev.lessThan(0).and(vAway.greaterThan(0.01)), () => { c.assign(sea()); }).Else(() => { c.assign(land()); });
-      else c.assign(land());
+      If(vElev.lessThan(0).and(vAway.greaterThan(0.01)), () => { c.assign(sea()); }).Else(() => { c.assign(land()); });
       return vec4(style.shade.haze(c.rgb, miles, dir), c.a);
     },
   });

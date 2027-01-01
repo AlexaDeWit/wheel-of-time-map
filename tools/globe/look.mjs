@@ -1,12 +1,12 @@
 // Pictures of the globe from a few heights and places, to look at. Serves dist/, with public/world in it.
-//   node tools/globe/look.mjs OUT [name ...] [--flat] [--size 390x700] [--tier low] [--sharp 2]
+//   node tools/globe/look.mjs OUT [name ...] [--size 390x700] [--tier low] [--sharp 2]
 import { createServer } from 'node:http';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { extname, join, normalize } from 'node:path';
 import { parseArgs } from 'node:util';
 import { launch, picture } from '../browser.mjs';
 
-const { values: o, positionals: [out, ...names] } = parseArgs({ allowPositionals: true, options: { flat: { type: 'boolean' }, size: { type: 'string', default: '390x700' }, tier: { type: 'string', default: 'mid' }, sharp: { type: 'string', default: '1' } } });
+const { values: o, positionals: [out, ...names] } = parseArgs({ allowPositionals: true, options: { size: { type: 'string', default: '390x700' }, tier: { type: 'string', default: 'mid' }, sharp: { type: 'string', default: '1' } } });
 /** Where, miles above the ground, heading, tilt. */
 const VIEWS = {
   orbit: [[-300, -900], 11500, 0, -89], aryth: [[-5500, -1200], 11500, 0, -89], seanchan: [[-14000, -2200], 11500, 0, -89], pole: [[0, 2150], 1500, 0, -45], south: [[0, -8300], 3000, 180, -60],
@@ -32,7 +32,7 @@ try {
     GPUAdapter.prototype.requestDevice = async function (...a) { const d = await device.apply(this, a); drawn = () => d.queue.onSubmittedWorkDone(); return d; };
     Object.defineProperty(document, 'hidden', { get: () => true });
   });
-  await page.goto(`http://127.0.0.1:${server.address().port}/?tier=${o.tier}${o.flat ? '&flat' : ''}`);
+  await page.goto(`http://127.0.0.1:${server.address().port}/?tier=${o.tier}`);
   await page.waitForFunction(() => window.__map, null, { timeout: 60_000 });
   for (const name of names.length ? names : Object.keys(VIEWS)) {
     await page.evaluate((v) => window.__map.flight.place(...v), VIEWS[name]);
