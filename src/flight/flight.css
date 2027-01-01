@@ -21,8 +21,18 @@
 .flight-knob { width: 50px; height: 50px; border-radius: 50%; background: var(--ui-bg); border: 1px solid var(--ui-accent); box-sizing: border-box; }
 /* With a mouse and no touch screen the wheel and keys do this work, so only the compass stays. */
 @media not (any-pointer: coarse) {
-  .flight-stick, .flight-column button:not(.flight-compass, .flight-walk) { display: none; }
+  .flight-stick, .flight-column button:not(.flight-compass, .flight-walk, .flight-help) { display: none; }
 }
+@media (pointer: coarse) { .flight-help { display: none !important; } }
+.flight-help { font: inherit; font-size: 20px; }
+.flight-speed {
+  position: absolute; left: 50%; bottom: 76px; transform: translateX(-50%); margin: 0; padding: 6px 12px; border-radius: 8px; font-size: 15px;
+  color: var(--ui-text); background: color-mix(in srgb, var(--ui-bg) 85%, transparent); border: 1px solid var(--ui-border); transition: opacity 0.3s;
+}
+.flight-speed.gone { opacity: 0; }
+.flight-hint dl { display: grid; grid-template-columns: auto auto; gap: 2px 14px; margin: 0; text-align: left; }
+.flight-hint dt { color: var(--ui-accent); }
+.flight-hint dd { margin: 0; }
 /* A phone on its side has little height, so the buttons sit beside the stick. */
 @media (max-height: 480px) {
   .flight-controls { flex-direction: row; align-items: flex-end; }
@@ -32,9 +42,13 @@
   width: max-content; max-width: min(420px, calc(100% - 32px)); margin: 0; padding: 10px 14px; border-radius: 8px; text-align: center; font-size: 15px; line-height: 1.4;
   color: var(--ui-text); background: color-mix(in srgb, var(--ui-bg) 85%, transparent); border: 1px solid var(--ui-border); transition: opacity 1.2s;
 }
+/* With a mouse it keeps to the edges, clear of the globe and the Wheel: a line along the bottom, the list beside its button. */
+.flight-hint.line { top: auto; bottom: 18px; max-width: calc(100% - 180px); }
+.flight-hint.keys { top: auto; left: auto; right: 74px; bottom: 18px; transform: none; }
+@media (any-pointer: coarse) { .flight-hint.keys { right: 142px; } } /* a laptop with a touch screen shows the stick too */
 /* On a narrow screen search and notices fill the top, so the hint sits beside the stick. */
 @media (max-width: 719px) and (min-height: 481px) {
-  .flight-hint {
+  .flight-hint, .flight-hint.line, .flight-hint.keys {
     top: auto; left: calc(14px + env(safe-area-inset-left)); bottom: calc(18px + env(safe-area-inset-bottom)); transform: none;
     width: auto; max-width: none; right: calc(142px + env(safe-area-inset-right)); text-align: left;
   }

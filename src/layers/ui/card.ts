@@ -42,7 +42,7 @@ export function drawCard(ctx: Ctx, f: Feature, close: () => void): HTMLElement[]
         h('button', { class: 'main', onclick: () => { void goTo(ctx, f); } }, 'Fly there'),
         // The card goes, so that it doesn't hide the street.
         place && hasStreets(f) && h('button', { class: 'main', onclick: () => { close(); void ctx.flight.land(place.pos); } },
-          place.type === 'stedding' ? 'Stand among the trees' : 'Stand in the streets')),
+          place.type === 'stedding' ? 'Stand among the trees' : place.type === 'farm' ? 'Stand in the farmyard' : 'Stand in the streets')),
       place && place.aliases.length > 0 && h('p', { class: 'quiet' }, `Also called ${place.aliases.join(', ')}.`),
       block(basis ?? 'unsorted', basis ? HEADINGS[basis] : 'What we know',
         look ? h('p', {}, look) : h('p', { class: 'quiet' }, 'No description found yet.'),

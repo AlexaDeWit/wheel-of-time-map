@@ -219,7 +219,7 @@ describe('the settlements layer', { timeout: 60_000 }, () => {
     const a = await start([CAEMLYN]), waiting: (() => void)[] = [], made = new Set<unknown>([(a.scene.children[0] as Mesh).material]); // the first was begun at the start
     a.renderer.compileAsync = (m) => new Promise<void>((done) => { waiting.push(() => { made.add((m as Mesh).material); done(); }); });
     a.look([0.3, -0.8], 40);
-    const early = () => a.scene.children.filter((o) => (o as Mesh).isMesh && o.visible && a.shown().some((p) => p.kind === a.scene.children.indexOf(o)) && !made.has((o as Mesh).material)).length;
+    const early = () => { const kinds = new Set(a.shown().map((p) => p.kind)); return a.scene.children.filter((o, i) => (o as Mesh).isMesh && o.visible && kinds.has(i) && !made.has((o as Mesh).material)).length; };
     await a.run(300);
     expect(a.parts()).toBe(0);
     for (let i = 0; i < 400; i++) { if (i % 20 === 0) waiting.shift()?.(); await a.run(5); if (i % 20 === 0) { await new Promise((r) => { setTimeout(r); }); expect(early()).toBe(0); } }

@@ -11,7 +11,7 @@ import { parseArgs } from 'node:util';
 import { launch } from '../browser.mjs';
 
 const { values: args } = parseArgs({ options: {
-  url: { type: 'string' }, world: { type: 'string' }, dir: { type: 'string', default: 'dist' }, globe: { type: 'boolean', default: false }, published: { type: 'boolean', default: false }, screen: { type: 'string' },
+  url: { type: 'string' }, world: { type: 'string' }, dir: { type: 'string', default: 'dist' }, published: { type: 'boolean', default: false }, screen: { type: 'string' },
 } });
 if (args.url && args.published) throw new Error('--published serves the files itself, so it takes --dir and no --url');
 args.world ??= args.published || args.url ? '' : 'test-world'; // a published page has one world
@@ -83,23 +83,30 @@ async function fly({ name, tier, budget, ...screen }) {
   url.searchParams.set('tier', tier);
   if (args.world) url.searchParams.set('world', args.world);
 
-  /** Waits until the picture is loaded, with the triangle count unchanged for `calm` frames and nothing hidden while its
-   *  shaders are made, then checks the budget.
-   *  It loads at a low resolution, which changes no count, and draws the last frames in full. While something is still
-   *  on its way it draws nothing: in software a street takes a second a frame, and every town needs hundreds to arrive. */
-  const settle = async (label, calm = 10, most = 120) => {
-    const stats = await evaluate(async ([calm, most]) => {
+  /** Waits until the picture is loaded and the triangle count is steady, then draws some frames and checks the budget.
+   *  It loads at a low resolution, where some more houses are plain ones, and draws the last frames in full. Until then it draws nothing:
+   *  in software a city takes a second a frame, and details can take a hundred frames to settle. */
+  const settle = async (label) => {
+    const stats = await evaluate(async () => {
       const { stats, ctx } = window.__map, late = performance.now() + 120_000, first = stats.frames;
       const sharp = (on) => ctx.renderer.setPixelRatio(ctx.quality.pixelRatio * (on ? 1 : 0.25));
       sharp(false);
       window.__hold = false;
-      let back = performance.now(); // smoke looks for its vents twice a second, and only among what shows
-      for (let since = stats.frames, end = since + most, seen = -1; stats.waiting ? performance.now() < late : stats.frames < Math.min(end, since + calm) || performance.now() < back + 700;) {
-        ctx.scene.visible = !stats.waiting;
-        if (stats.waiting) back = performance.now();
+      let since = performance.now(), begun = since, seen = -1, same = 0, shown = 0, shownAt = 0, steady = true;
+      for (;;) {
+        const now = performance.now();
+        if (stats.waiting) { if (now > late) break; begun = since = now; same = shown = 0; }
+        else if (!shown) {
+          if (stats.triangles !== seen || stats.missing) { // ground on its way is in no count while it is hidden
+            seen = stats.triangles; since = now; same = 0;
+          }
+          // The card's own count comes back some frames late, so a second as well.
+          steady = same >= 10 && now > since + 1000;
+          if (steady || now > begun + 25_000) { shown = 1; shownAt = now; }
+        } else if (++shown > 4 && now > shownAt + 700) break; // smoke looks for its vents twice a second, and only among what shows
+        ctx.scene.visible = shown > 0;
         await new Promise(requestAnimationFrame);
-        if (stats.waiting) end = stats.frames + most;
-        if (stats.triangles !== seen || stats.waiting) { seen = stats.triangles; since = stats.frames; }
+        same++;
       }
       ctx.scene.visible = true;
       const stuck = stats.waiting && performance.now() >= late ? stats.waiting : 0, passed = stats.frames - first;
@@ -131,19 +138,19 @@ async function fly({ name, tier, budget, ...screen }) {
       const small = new OffscreenCanvas(32, 32).getContext('2d');
       small.drawImage(copy, 0, 0, 32, 32);
       const colours = new Set(new Uint32Array(small.getImageData(0, 0, 32, 32).data.buffer)).size;
-      return { ...stats, colours, stuck, passed };
-    }, [calm, most]);
+      return { ...stats, colours, stuck, passed, steady };
+    });
     // The real world is heavy for a machine that draws in software: with few frames in that time, though nothing
-    // was drawn in them, the map may be fine. The small test world has no such excuse, so check.yml stops anything that never gets ready.
+    // was drawn in them, the map may be fine. The small test world has no such excuse, so check.yml and the checks in publish.yml stop anything that never gets ready.
     if (stats.stuck && stats.passed < 600 && (args.published || args.url)) console.log(`${name} ${label}: ${stats.stuck} things not ready after 120 s and only ${stats.passed} frames, so its picture may be unfinished`);
     else if (stats.stuck) problems.push(`${label}: ${stats.stuck} things still not ready after 120 s`);
+    else if (!stats.steady) console.log(`${name} ${label}: still changing after 25 s, so its picture may be unfinished`);
     if (stats.colours < 8) problems.push(`${label}: the picture is blank`);
     for (const [k, max] of Object.entries(budget ?? {})) if (stats[k] > max) problems.push(`${label}: ${stats[k]} ${k}, budget ${max}`);
     console.log(`${name} ${label}: ${stats.drawCalls} draw calls, ${stats.triangles} triangles`);
     await page.screenshot({ path: `out/flight/${name}-${label}.png`, timeout: 90_000 });
   };
   try {
-    if (args.globe) url.searchParams.set('globe', '');
     await page.goto(url.href);
     await page.waitForFunction(() => window.__map, null, { timeout: 90_000, polling: 250 });
     await evaluate(() => {
@@ -164,18 +171,21 @@ async function fly({ name, tier, budget, ...screen }) {
       const { places, meta } = window.__map.ctx.world, first = places.find((p) => p.importance === 1) ?? places[0];
       return [
         { label: 'place', pos: [first.pos[0], first.pos[1] - 6], altitudeMiles: 3 },
-        { label: 'world', pos: [first.pos[0], first.pos[1] - 1500], altitudeMiles: 1800 },
+        { label: 'world', pos: [first.pos[0], first.pos[1] - 1500], altitudeMiles: 1800, tilt: -60 },
         { label: 'seam', pos: [meta.xMax - 60, 420], altitudeMiles: 60 },
         { label: 'past-seam', pos: [meta.xMin + 20, 420], altitudeMiles: 60 },
       ];
     });
-    for (const { label, pos, altitudeMiles } of route) {
-      await evaluate(([p, altitudeMiles]) => {
+    for (const { label, pos, altitudeMiles, tilt = -20 } of route) {
+      await evaluate(([p, altitudeMiles, tilt]) => {
         const { ctx } = window.__map;
         ctx.renderer.setPixelRatio(ctx.quality.pixelRatio * 0.25);
         window.__hold = false;
+        // The map opens looking straight down from orbit, and a flight keeps that tilt. Each stop has its horizon in view, where most is drawn:
+        // from high up, the edge of the globe is far below level.
+        ctx.flight.place(ctx.flight.pos, ctx.flight.altitudeMiles, 0, tilt);
         return ctx.flight.flyTo(p, { altitudeMiles, seconds: 0.5 });
-      }, [pos, altitudeMiles]);
+      }, [pos, altitudeMiles, tilt]);
       const at = await evaluate(() => window.__map.ctx.flight.pos);
       if (Math.hypot(at[0] - pos[0], at[1] - pos[1]) > 0.01) problems.push(`${label}: arrived at ${at}, wanted ${pos}`);
       await settle(label);

@@ -1,6 +1,6 @@
 # Position report
 
-455 features, 2551 constraints, fit cost 244.8 (starts: 245, 250, 252, 258, 266, 272, 276, 280, 283, 355, 360, 361).
+456 features, 2555 constraints, fit cost 244.7 (starts: 245, 245, 245, 245, 245, 245, 245, 245, 245, 245, 245, 245).
 
 ## Statements that cannot all be true
 
@@ -88,43 +88,43 @@ Strain is the miss divided by how loosely the statement was read. Above 2 the so
 
 ## Loosest places
 
-- abunai: 643 miles
-- shiagi-hold: 641 miles
-- stedding-kolomon: 631 miles
-- harad-dakar: 625 miles
-- buryhill: 615 miles
-- so-tehar: 615 miles
-- damelien: 613 miles
-- forel-market: 612 miles
-- maracru: 612 miles
-- hinderstap: 611 miles
-- trustair: 611 miles
-- natrins-barrow: 611 miles
-- abyrward: 610 miles
-- stedding-shadoon: 608 miles
-- abandoned-stedding-shadow-coast: 607 miles
-- stedding-yandar: 607 miles
-- stedding-jinsiun: 606 miles
-- stedding-mardoon: 606 miles
-- stedding-madan: 606 miles
-- stedding-nurshang: 606 miles
-- inishlinn: 605 miles
-- abandoned-stedding-almoth-plain: 605 miles
-- samaha: 605 miles
-- stedding-jongai: 605 miles
-- bent-valley-hold: 605 miles
-- sulara-hold: 605 miles
-- amahnrukane-hand: 605 miles
-- solanje: 604 miles
-- red-springs-hold: 604 miles
-- stedding-yongen: 604 miles
-- mindea: 604 miles
-- cantorin: 604 miles
-- coron-ford: 604 miles
-- stedding-sherandu: 604 miles
-- dantora: 604 miles
-- smoke-springs-hold: 604 miles
-- stedding-mashong: 604 miles
-- kandelmar: 604 miles
-- stedding-shangtai-waygate: 604 miles
-- stedding-sintiang: 604 miles
+- al-thor-farm: 600 miles
+- asinbayar: 0 miles
+- qirat: 0 miles
+- noren-mshar: 0 miles
+- anangore: 0 miles
+- sohima: 0 miles
+- abunai: 0 miles
+- shon-kifar: 0 miles
+- tzura: 0 miles
+- aldael-mountains: 0 miles
+- kirendad: 0 miles
+- takisrom: 0 miles
+- seanchan-southwestern-island: 0 miles
+- marendalar: 0 miles
+- sharan-port-4: 0 miles
+- sharan-port-2: 0 miles
+- sharan-port-1: 0 miles
+- sharan-port-5: 0 miles
+- sharan-port-3: 0 miles
+- merinloe: 0 miles
+- ijaz-mountains: 0 miles
+- tanchico: 0 miles
+- serana: 0 miles
+- qaim: 0 miles
+- atuans-mill: 0 miles
+- illian-waygate: 0 miles
+- sharan-trade-town-5: 0 miles
+- sharan-trade-town-4: 0 miles
+- shara-pass: 0 miles
+- seandar: 0 miles
+- illian-city: 0 miles
+- weesin: 0 miles
+- venir-mountains: 0 miles
+- alkindar: 0 miles
+- cindaking: 0 miles
+- alcruna: 0 miles
+- katar-waygate: 0 miles
+- stone-of-tear: 0 miles
+- sharan-trade-town-6: 0 miles
+- tremalking: 0 miles

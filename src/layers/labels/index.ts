@@ -78,7 +78,7 @@ function project(it: Item): boolean {
   const feet = groundFt(it.pos) || (placed ? Math.max(0, placed.elevFt) : 0);
   space.toScene(it.pos, feet, at);
   bent(at);
-  if (globe?.behind(at3.copy(at).sub(camera.position))) return false;
+  if (globe!.behind(at3.copy(at).sub(camera.position))) return false;
   it.miles = at.distanceTo(camera.position);
   at2.copy(at).applyMatrix4(camera.matrixWorldInverse);
   if (at2.z > -1e-3) return false;

@@ -14,7 +14,7 @@
 | `npm run popping` | Flies forward over `dist/` and finds whatever jumps from one frame to the next. See [SMOOTHNESS.md](SMOOTHNESS.md) |
 | `npm run drift` | Looks straight down from one height after another and finds what lies somewhere else. See [SMOOTHNESS.md](SMOOTHNESS.md) |
 | `npm run steady` | Turns on the spot and fails if the ground changes. See [SMOOTHNESS.md](SMOOTHNESS.md) |
-| `npm run check` | All of it, as CI does. Tool tests need `pip install -r tools/requirements.txt` |
+| `npm run check` | All of it, as every publish does. Tool tests need `pip install -r tools/requirements.txt` |
 
 If Chromium is missing, run `npx playwright install --no-shell chromium`.
 
@@ -67,16 +67,16 @@ One rule for every layer: **whatever changes in view changes gradually, and no f
 - Water runs downhill inside its banks. Grown ground knows nothing of rivers, so `channels.ts` cuts each one down to its recorded height, raises lower land beside it, and makes the land slope towards it for about 4 miles. Lake shores are treated the same. `channels.test.ts` walks every river on the ground as drawn, near and far. After a change to either, or to rivers in the bake, run it on the real world: `BAKE=public/world npx vitest run src/layers/terrain/channels.test.ts`.
 - Baked detail fades out over the last 40 samples beside a missing neighbour, so uneven depth leaves no step. Keep what matters in a spot further in than that.
 
-## The globe (on trial)
+## The globe
 
-`?globe` in the address draws the same world on a sphere. The live map stays flat until Alexandra has tried it. `src/core/globe.ts` explains how it works.
+The world is drawn on a sphere, since Alexandra tried it on 1 January 2027 and chose it. `src/core/globe.ts` explains how it works.
 
 - Work in flat book miles and scene units as always. The globe comes in at the very last step, and near the camera the two agree.
 - In a shader, go from a scene position to the screen with `toClip()`, `toView()` or `toClipAlong()`, or put a vector from the eye through `eyed()`. The camera's matrices alone are wrong on the globe. Give `sight()` the vertex's own position, not a varying.
-- On the CPU, put a scene position through `bent()` before measuring its distance from the camera, its place on screen or whether it is in view. three.js culls by flat positions, so the app lets it do so only within 5 miles.
-- `globe` is null on the flat map, and then none of this costs anything. In `src/flight/rig.ts`, move with `go()` and measure with `way()`.
+- On the CPU, put a scene position through `bent()` before measuring its distance from the camera, its place on screen or whether it is in view. three.js culls by flat positions, so the app lets it do so only where the two hardly differ.
+- `globe` is null only in the gallery and some tests, whose ground is flat. The shared shader helpers allow for that; the map's own layers needn't. In `src/flight/rig.ts`, move with `go()` and measure with `way()`. Long trips follow `globe.arc()`.
 - Round the poles, where no book says anything, `Surface.bare` tells the style how unfinished the map is. Styles may ignore it.
-- `node tools/globe/look.mjs OUT orbit pole street` takes pictures. `flight`, `steady` and `popping` take `--globe`.
+- `node tools/globe/look.mjs OUT orbit pole street` takes pictures.
 - Where each place lies on it: `tools/globe/layout.py`, and what gave way: `world/skeleton/globe-report.md`.
 
 ## Phone budget
@@ -105,7 +105,7 @@ three.js skips an object whose bounds are off screen (`frustumCulled`), but it o
 
 ## WebGPU
 
-The map runs on three.js's `WebGPURenderer`, and only there: a browser without WebGPU gets a plain message. Measured on a Pixel 9 on 1 January 2027, in an invented city of 50,000 houses with the Woven cloth, in milliseconds a frame:
+The map runs on three.js's `WebGPURenderer`, and only there: a browser without WebGPU gets a picture and a few words. Measured on a Pixel 9 on 1 January 2027, in an invented city of 50,000 houses with the Woven cloth, in milliseconds a frame:
 
 | View | WebGL 2 | WebGPU, same work | WebGPU, graphics card picks each house and tree |
 |---|---|---|---|
@@ -151,12 +151,12 @@ A folder in `src/styles`. `npm test` checks it is complete. `DEFAULT_STYLE` is i
 - CSS properties every pack sets: `--ui-bg`, `--ui-text`, `--ui-muted`, `--ui-accent`, `--ui-border`, `--ui-font`, `--label-text`, `--label-halo`. `--label-font` comes from `labelFont`.
 - `shade` holds the pack's shader functions: see `Shade` in the contract. `post` is optional and costs a full-screen pass.
 - Outside the packs, `src/` has no colour values.
-- Optional extras. The sky layer looks for the first two. `uniforms.uWheelDir` holds a `Vector3` it points at the Wheel, which hangs over Dragonmount. `shade.smoke()` draws a whole plume as one shape, from the puffs that `src/layers/sky/smoke.ts` hands it. `shade.cloud()` is one billow of a cloud bank, for any layer or landmark that draws clouds.
+- Optional extras. The sky layer looks for the first two. `uniforms.uWheelDir`, `uSkyRight` and `uSkyUp` hold `Vector3`s along which it stands the sky: towards the Wheel, and to the right and up from there. The Wheel is the sun: it stands where the pack's `sun.dir` has the light come from, over the Westlands' horizon, and the stars keep still with it (`src/layers/sky/heavens.ts`). Never tie it to a place on the ground. `shade.smoke()` draws a whole plume as one shape, from the puffs that `src/layers/sky/smoke.ts` hands it. `shade.cloud()` is one billow of a cloud bank, for any layer or landmark that draws clouds.
 - Smoke rises from every visible `Object3D` named `smoke-vent`. Its world scale is the vent's true radius. Vents belong on landmarks that are ground.
 
 ### Woven
 
-- Threads are anchored to the ground and double in size with distance, so they stay a few pixels wide. `w.mid()` gives a value at the middle of a thread: use it for anything that varies, so each thread keeps one colour.
+- Threads are anchored to the ground and double in size with distance, so they stay a few pixels wide. `w.mid()` gives a value at the middle of a thread: use it for anything that varies, so each thread keeps one colour. What varies faster than a few threads gives loose blocks, so light comes from `Surface.broad`, never from `Surface.normal`: from high up the ground's own slopes are finer than a thread, and neighbours would flip between lit and shaded. The terrain reads `broad` from a coarser ancestor of the tile.
 - It paints from `biomeA`, `biomeB` and `biomeMix`, not `baseColor`. `Beach` is the exception: it takes `baseColor`, so a road shader should pass `Beach` with its own colour there.
 - Call `shade.terrain()` and `shade.water()` outside any branch: they use screen derivatives.
 - **It is one cloth, not loose blocks.** Shapes are broad and closed, with stepped edges. Never pick a colour from a thread's own random number: it reads as scattered cubes. Use `swell()` for soft variation, `layers()` for sheets along the land's height, `billow()` for smoke and cloud.

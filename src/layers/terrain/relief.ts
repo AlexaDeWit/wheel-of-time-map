@@ -8,7 +8,7 @@ export interface Relief { x: number; y: number; cell: number; cols: number; ft: 
 /** People build where the land is easiest, so hills are low within `r` miles of a place, and back to their full height at `out`. */
 interface Town { x: number; y: number; r: number; out: number }
 /** Miles by type of place. Great cities have their own size. */
-const LIVED_IN: Record<string, number> = { city: 2.5, town: 1.2, village: 0.8, fortress: 0.8, ruin: 1, stedding: 0.8, inn: 0.5 };
+const LIVED_IN: Record<string, number> = { city: 2.5, town: 1.2, village: 0.8, fortress: 0.8, ruin: 1, stedding: 0.8, inn: 0.5, farm: 0.25 };
 const LEFT = 0.2; // of a hill's height, in the middle of a town
 /** Where the world says nothing. */
 export const USUAL_FT = 200;

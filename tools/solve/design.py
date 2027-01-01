@@ -15,6 +15,7 @@ def P(i, dx=0.0, dy=0.0, *rest):
 # ---- Hand moves -------------------------------------------------------------------------------
 # Places whose own statements leave them loose, set where the drawn rivers and roads need them.
 MOVE = {
+    "al-thor-farm": ([-1228.3, -602], "The farm lies in the Westwood, a cart ride west of Emond's Field, among woods not far off the Quarry Road. Perrin, riding north, crosses the road before he reaches it, so it should stand on the north side. No distance from the village is told. About six miles fits Rand dragging his father to the village within one night.", 5),
     "maerone": ([29.3, -743], "On the Cairhienin bank, facing Aringill, at the mouth of the Alguenya."),
     "aringill": ([25, -742], "On the Andoran bank of the Erinin, facing Maerone."),
     # Bridge towns, where the bridges of the Tar Valon model end.
@@ -85,14 +86,14 @@ MOVE = {
 # ---- Land -------------------------------------------------------------------------------------
 B, F, T, I, E, G = "bandar-eban", "falme", "tanchico", "illian-city", "ebou-dar", "godan"
 MAINLAND = [
-    [-1130, 1370], [-1240, 1200], [-1262, 1010], [-1215, 860], [-1196, 780], [-1240, 530], [-1300, 350], [-1360, 245],   # Saldaea, World's End
+    [-1130, 1370], [-1240, 1200], [-1262, 1010], [-1215, 860], [-1196, 780], [-1212, 700], [-1228, 610], [-1240, 530], [-1270, 440], [-1300, 350], [-1360, 245],   # Saldaea, World's End
     [-1480, 190], [-1640, 120], P(B, 0, 62), P(B, -8, 12), P(B, -5, 0), P(B, -9, -14), [-1835, -130], [-1790, -280], [-1765, -410],  # Arad Doman, Almoth Plain
     [-1790, -465], [-1870, -482], [-1970, -503], P(F, -12, 24), P(F, -2, 3), P(F, -2, -2), P(F, -12, -22),   # Toman Head
     [-1990, -622], [-1880, -650], [-1780, -668], [-1740, -720], [-1755, -820], [-1805, -910],               # Tarabon
     P(T, -6, 4), P(T, -8, -14), P(T, -3, -12), P(T, -2, -2), P(T, 3, -2), P(T, 6, -10), P(T, 14, -16),       # Tanchico Bay
     [-1835, -1080], [-1775, -1190], [-1725, -1310], [-1695, -1420], [-1700, -1500],                          # Shadow Coast
     [-1745, -1580], [-1800, -1665], [-1835, -1728], [-1805, -1732], [-1715, -1650], [-1620, -1570],          # Windbiter's Finger
-    [-1490, -1565], [-1360, -1595], [-1240, -1645], [-1140, -1698], P(E, -14, -8), P(E, -1, -2), P(E, 3, -2), P(E, 24, -16),
+    [-1490, -1565], [-1360, -1595], [-1240, -1645], [-1140, -1698], P(E, -28, -15), P(E, -10, -13), P(E, -4, -11), P(E, -3, -5), P(E, -1, -2), P(E, 3, -2), P(E, 5, -6), P(E, 5, -11), P(E, 12, -14), P(E, 24, -16),
     [-990, -1738], [-900, -1712], [-830, -1675], P("arran-head", 0, -12), P("arran-head", 14, 4),            # Altara
     [-772, -1500], [-735, -1405], [-650, -1375], [-585, -1420], [-555, -1540], [-535, -1660], [-500, -1780],  # Kabal Deep
     P(I, -10, 6), P(I, -3, -4), P(I, 10, -10), [-370, -1838], [-260, -1770], [-130, -1705], [0, -1668], [70, -1645],
@@ -114,7 +115,6 @@ ISLANDS = {
     "far-aryth-isles-1": (P("far-aryth-isles"), 50, 30, 10), "far-aryth-isles-2": (P("far-aryth-isles", -95, 40), 30, 18, 50), "far-aryth-isles-3": (P("far-aryth-isles", 80, -60), 26, 17, -30),
     "dhoom-isle-1": ([-1290, 838], 24, 12, 0), "dhoom-isle-2": ([-1350, 850], 17, 9, 10), "dhoom-isle-3": ([-1412, 844], 11, 7, -10),
     "finger-rock-1": ([-1852, -1752], 8, 4, 55), "finger-rock-2": ([-1868, -1778], 6, 3, 50), "finger-rock-3": ([-1888, -1802], 4, 2.5, 50),
-    "shadow-coast-isle-1": ([-1716, -1478], 6, 3, 70), "shadow-coast-isle-2": ([-1722, -1420], 5, 3, 80), "shadow-coast-isle-3": ([-1560, -1590], 7, 3, 10),
     "marendalar": (P("marendalar"), 170, 95, 60), "seanchan-western-island": (P("seanchan-western-island"), 110, 60, 80), "seanchan-southwestern-island": (P("seanchan-southwestern-island"), 120, 70, 10),
     "seanchan-northwest-isles-1": ([-15920, 50], 60, 34, 40), "seanchan-northwest-isles-2": ([-15990, 145], 38, 22, 70),
     "seanchan-northeast-isles-1": ([-12270, 950], 58, 30, -20), "seanchan-northeast-isles-2": ([-12165, 890], 40, 22, 10), "seanchan-northeast-isles-3": ([-12230, 1040], 26, 15, 50),
@@ -122,7 +122,51 @@ ISLANDS = {
 }
 # Regions of the research whose outline is itself a coast.
 LAND_FROM = ["seanchan-north", "seanchan-south", "land-of-the-madmen"]
+# Their lines, redrawn by hand. The rough lie of the land is that of the research: how many gulfs and arms, and where.
+# The bends are ours.
+REDRAWN = {
+    "seanchan-north": [[-15431, 4], [-15308, 550], [-14781, 946], [-13890, 1041], [-13112, 1187], [-12599, 986], [-12800, 560], [-13101, 36], [-13353, -363], [-13560, -911], [-13692, -1453],
+                       [-14000, -1860], [-14130, -2339], [-14428, -2828], [-14700, -2560], [-14600, -2050], [-14400, -1650], [-14290, -1100], [-14060, -420], [-13890, -60], [-13760, 330],   # Imfaral's arm
+                       [-14040, 60], [-14250, -330], [-14480, -640], [-14620, -1020], [-14690, -1650], [-14850, -2150], [-15060, -2780], [-15385, -3378], [-15500, -3030], [-15248, -2079], [-15190, -1400], [-14984, -772], [-15210, -330]],
+    "seanchan-south": [[-12732, 472], [-12400, 250], [-12130, 420], [-11832, 323], [-12010, 60], [-12270, -330], [-11960, -330], [-12080, -640], [-12430, -930], [-12383, -1221], [-12334, -1570], [-12635, -2216],
+                       [-13087, -2957], [-12988, -3305], [-12500, -3200], [-12042, -3243], [-11992, -3498], [-12494, -4015], [-12395, -4371], [-12200, -4080], [-11849, -3791], [-11154, -4313], [-10656, -4474], [-10989, -5239],
+                       [-10786, -5494], [-11274, -5958], [-11560, -6160], [-11850, -6235], [-12112, -6340], [-12400, -5900], [-12700, -5480], [-13080, -5180], [-13060, -5480], [-12880, -5900], [-12420, -6380], [-12515, -6737], [-13100, -6480],
+                       [-13716, -6132], [-13990, -5620], [-14267, -5582], [-14167, -6134], [-13767, -6739], [-14400, -6420], [-14900, -6420], [-15218, -6250], [-15600, -6160], [-15950, -6230], [-16119, -6305],
+                       [-16019, -5593], [-16369, -5388], [-16569, -4577], [-16319, -4224], [-15970, -4122], [-15870, -4440], [-15400, -4520], [-14960, -4400], [-14822, -3962], [-15000, -4040], [-15330, -4150], [-15600, -3980],
+                       [-15775, -3800], [-15826, -3620], [-15400, -3560], [-14950, -3330], [-14500, -3060], [-13989, -2798], [-13741, -1996], [-13439, -1346], [-13188, -696]],
+    "land-of-the-madmen": [[-1696, -4998], [-1480, -4860], [-1330, -4700], [-1096, -4648], [-900, -4740], [-640, -4560], [-296, -4448], [-60, -4600], [90, -4800], [260, -4720], [404, -4640], [650, -4780], [903, -4848],
+                           [1000, -5050], [1180, -5120], [1303, -5348], [1190, -5520], [960, -5600], [1010, -5780], [1103, -5898], [880, -6010], [502, -6048], [330, -6240], [60, -6300], [-248, -6448], [-480, -6330],
+                           [-620, -6110], [-898, -5999], [-1090, -6050], [-1350, -5860], [-1548, -5699], [-1420, -5480], [-1600, -5300]],
+}
 ICE = {"northern-ice-cap": (1500, 2435), "southern-ice-cap": (-8520, -6890)}
+
+# What kind of coast a stretch is. tools/solve/coasts.py draws the line, and lists the kinds. Where nothing is said here,
+# ranges near the sea give drowned valleys, or fjords in the far north and south, and lower country gives bays and beaches.
+# name: (kind, line, miles on either side, basis, why)
+COASTS = {
+    "worlds-end": ("wall", [[-1130, 1370], [-1240, 1200], [-1262, 1010], [-1215, 860], [-1196, 780], [-1240, 530], [-1300, 350], [-1350, 255]], 45, "book",
+                   "Unbroken cliffs for hundreds of miles above reefs, with no harbour, running on into the Blight (Companion; TGS 22)."),
+    "toman-head": ("cliffs", [[-1790, -465], [-1970, -503], P(F), [-1990, -622], [-1780, -668]], 30, "book", "Dark cliffs broken by narrow strips of sand (TGH 29)."),
+    "shadow-coast": ("broken", [[-1740, -1290], [-1695, -1420], [-1700, -1500], [-1745, -1580], [-1620, -1570], [-1490, -1565], [-1400, -1590]], 45, "book",
+                     "A broken, reef-strewn shore with many small islands and few harbours (LoC 20; Companion)."),
+    "windbiters-finger": ("broken", [[-1745, -1610], [-1820, -1715], [-1870, -1790]], 40, "book", "A jagged, partly drowned peninsula that breaks up into rocks and islets (Companion)."),
+    "kabal-deep-east": ("rias", [[-585, -1420], [-555, -1540], [-535, -1660], [-510, -1750]], 30, "inferred", "Mountains wall this shore, and the sea is bottomless a mile out."),
+    "illian-marsh": ("marsh", [P(I, -20, 10), P(I), [-370, -1838], [-260, -1770]], 35, "inferred", "Miles of marsh surround the city of Illian (TDR 41)."),
+    "maredo-shore": ("sands", [[-210, -1745], [-130, -1705], [0, -1668]], 35, "guess", "Open grassland runs to the sea here."),
+    "fingers-of-dragon": ("marsh", [[70, -1645], [110, -1652], [145, -1668], [190, -1650]], 30, "book", "A delta of twisting channels and swamp."),
+    "tear-shore": ("sands", [[270, -1660], [360, -1692], [460, -1672]], 35, "guess", "The flat country of Tear runs down to the sea."),
+    "drowned-lands": ("marsh", [[640, -1590], [692, -1660], [712, -1740], [798, -1700], [860, -1690]], 45, "inferred", "The Drowned Lands are swamp down to the sea."),
+    "termool": ("sands", [[960, -1790], [1100, -1830], [1405, -1826], [1731, -1908]], 70, "inferred", "The dunes of the Termool run down to the coast."),
+    "almoth-shore": ("mixed", [[-1835, -130], [-1790, -280], [-1765, -410]], 50, "guess", "Low, open country."),
+    "seanchan-north-west": ("isles", [[-15700, 250], [-15600, -50], [-15250, 700]], 260, "inferred", "The guide's map strews the corner with islands. Ours are not the same ones."),
+    "seanchan-north-east": ("isles", [[-12900, 1000], [-12700, 900], [-12550, 600]], 260, "inferred", "The guide's map strews the corner with islands. Ours are not the same ones."),
+    "sea-folk-isles": ("isles", "land:aile-", 70, "guess", "Scattered groups of islands. The books don't count them."),
+    "southern-isles": ("isles", "land:southern-sea-folk-isles", 70, "guess", "Scattered groups of islands. The books don't count them."),
+    "far-aryth-isles": ("isles", "land:far-aryth-isles", 70, "guess", "Scattered groups of islands. The books don't count them."),
+    "tremalking": ("rias", "land:tremalking", 110, "inferred", "The largest of the islands, and mountainous (TPoD 1)."),
+    "cindaking": ("rias", "land:cindaking", 90, "guess", "Nothing is told of its shore."),
+    "madmen": ("fjords", [[-1650, -5100], [0, -4600], [1500, -5400], [0, -6500], [-1650, -5100]], 500, "guess", "Torn by the Breaking and by volcanoes, and never mended."),
+}
 
 # ---- Mountains and hills: x, y, peak feet, half width in miles ----------------------------------
 RANGES = {
@@ -217,7 +261,7 @@ RIVERS = {
     "river-shal": ("river-manetherendrelle", [[-385, -1545, .02], [-415, -1605, .05], [-450, -1640, .08]]),
     "seandar-river": (None, [[-12818, -350, .05], [-12820, -850, .2], P("seandar", 1, 0, .4), [-13220, -1610, .5], [-13310, -1460, .6], [-13525, -1412, .7]]),
     "shon-kifar-river": (None, [[-13970, -3900, .05], [-13470, -4050, .2], [-12920, -3850, .4], [-12300, -3450, .5], P("shon-kifar", -2, -2, .6), P("shon-kifar", 5, -5, .7)]),
-    "kirendad-river": (None, [[-14050, -3750, .05], [-13990, -3450, .2], P("kirendad", 1, 0, .4), [-14020, -2745, .5]]),
+    "kirendad-river": (None, [[-14050, -3750, .05], [-13990, -3450, .2], P("kirendad", 1, 0, .4), [-14028, -2772, .5]]),
 }
 LAKES = {"lake-somal": (P("katar", -18, 12), 9, 6, 30), "seanchan-central-lake": (P("seanchan-central-lake"), 150, 80, 20), "seanchan-western-lake": (P("seanchan-western-lake"), 110, 70, 70)}
 THOUSAND_LAKES = (P("seven-towers", -18, 32), 42, 16)     # centre, spread, how many
@@ -277,7 +321,7 @@ REGIONS = {
     "paerish-swar": [[-1425, -345], [-1372, -385], [-1385, -520], [-1450, -500], [-1470, -400]],
     "dhallin-forest": [[-1100, -880], [-1010, -900], [-985, -960], [-1040, -965], [-1100, -940]],
     "waterwood": [[-1212, -588], [-1162, -588], [-1158, -628], [-1208, -628]],
-    "westwood": [[-1252, -578], [-1231, -582], [-1231, -622], [-1250, -622]],
+    "westwood": [[-1252, -578], [-1231, -582], [-1225, -592], [-1223, -601], [-1225, -612], [-1231, -622], [-1250, -622]],
     "mire": [[-1142, -592], [-1105, -600], [-1100, -626], [-1140, -632]],
     "blasted-lands": [[-100, 970], [560, 930], [720, 1010], [680, 1230], [380, 1300], [-100, 1250]],
     "kabal-deep": [[-755, -1655], [-770, -1500], [-733, -1408], [-650, -1378], [-588, -1423], [-558, -1540], [-538, -1660], [-520, -1760]],
@@ -467,6 +511,10 @@ LANDMARK = {"white-tower": "white-tower", "tar-valon": "tar-valon", "dragonmount
 
 # ---- Invented details, by place: what, why, and the real-world work it is modelled on, or None for a plain guess ----
 FILLS = {
+    "al-thor-farm": [
+        ("How far apart the buildings stand, which way they face, and the shape of the fields, the garden and the cart track.",
+         "The books give the buildings and how they are grouped, a field of tabac, a vegetable garden and rows of fruit trees towards the road, but no measures.", None),
+    ],
     "tear-city": [
         ("The city stands on the east bank of the Erinin.",
          "The books disagree. One line in the novels, and the Companion, put its docks on the west bank. But travellers from Illian, to the west, arrive by ferry, and the ride east from the city meets no river.", None),

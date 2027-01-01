@@ -118,6 +118,12 @@ In a row, leave out windows on the sides that touch a neighbour (`plot.place`). 
 
 `says` lists what is known, as in [PEOPLES.md](PEOPLES.md): each line is **book**, **inferred**, **history** or **guess**. Book and inferred need a chapter. Anything but book needs a `why`, and history names in `read` the real work that you read. Write in your own words. Check the novels and not only a wiki, and never commit text, pictures or traced plans from them. `ground` is the land it covers.
 
+### People who travel
+
+`travelers/` is no kit: it holds what the Tuatha'an, the Seanchan army and Luca's show share, and their kits spread its parts into their own. `wagon.ts` has the house on wheels in pieces that all go in one place at one size, each in a paint of its own (`houseWagon()` in `build.ts` puts them up), and cages on the same wheels. `tents.ts` has tents from a soldier's to a general's, an open pavilion and a showground's canvas wall. `beasts.ts` has horses, dogs, lions, bears, boar-horses and raken; `camp.ts` has fires, horselines, washing, poles, stores and broad oaks. `stuffs.ts` names the paints. Call `settle(b.parts)` at the end of a recipe that uses `RED`.
+
+Cloth seen from both sides needs two faces a little apart (`cloth()` does that), and it should hardly billow: a wide, wavy sheet breaks into patches of light and shade.
+
 ## Walls and towers
 
 `common` has parts for fortifications that carry nobody's style (`src/kits/walls.ts`). Use them by name from any kit, and keep what gives a people its look, such as the shape of a tower's roof, in that people's own folder.
@@ -141,11 +147,22 @@ Cairhien (`src/kits/cairhien/`) proves towers and palaces that go up in steps. `
 - **A palace on a platform** stands on a `terrace`, in the frame `b.from(0, height, 0)`. Ruins then treat the platform's top as the ground.
 - **Ruins** keep only the lowest storey of a stack, broken: what stood on it is gone.
 
+## Houses under the grass
+
+The Ogier (`src/kits/ogier/`) live in mounds, among trees six hundred feet tall. They have no streets, so the kit has no ordinary houses: `ogier-house` is the one a stedding repeats, and `house()` in `build.ts` puts it up in any size.
+
+- **One function for the ground.** `grassAt()` in `mounds.ts` says how high the turf is at any point. The turf, the grass, the flowers, the rock of the doorway and the path all ask it, so they fit. `onSlope()` finds where a window belongs.
+- **Steps that go down:** raise a bank before the door, and go down behind it.
+- **A window in a slope** needs a swell of turf over it (`turf-brow`), or its frame looks like a pipe.
+- **Stone that looks grown** (`stone.ts`): `ring()` frames any opening, and `water()` wears a surface in layers.
+- **Trees** (`trees.ts`): `greatTree()` is sixty feet through and about six hundred tall. `tree()` makes an oak, a beech, a pine or a paperbark for any kit that wants better ones than the towns' `crown`.
+- When the towns take this kit, their Great Trees (`stedding()` in `settlements/plan.ts`) need the same spacing and height, and their `mound` the outline of `earth-house`.
+
 ## Ruins
 
-`ruin(kit, parts, 'empty' | 'fallen' | 'buried')` works on any building. What rots goes, walls of the kit's `lasts` materials break, chimneys stand, and creepers, roots and trees come in. Masonry over 24 feet falls in long slopes and breaches, round towers lose their tops, and arches mostly stand. A free wall, such as one round a yard, breaks along its length. Nothing extra is needed in a recipe, but name things alike so that it knows them: `chimney`, `footing`, `steps` (with or without an ending, like `steps-broad`), `tier`, `stone-wall`, `drum`, `archway` (or a name ending in `-arch`), `buttress`, `waygate`, `terrace`, `flight`, `span`, `quay`, `pedestal`, `basin`, and roofs in pairs (`x` and `x-end`).
+`ruin(kit, parts, 'empty' | 'fallen' | 'buried')` works on any building. What rots goes, walls of the kit's `lasts` materials break, chimneys stand, and creepers, roots and trees come in. In a kit with `land: 'dry'`, such as the Aiel's, sand drifts against the walls instead, scrub grows in the rooms, the stone is rounded and eaten away near the ground, and gardens die (`crop-`, `fruit-` and `-ears` parts go). To add a land, give it an entry in `GROWTH`. Masonry over 24 feet falls in long slopes and breaches, round towers lose their tops, and arches mostly stand. A free wall, such as one round a yard, breaks along its length. Nothing extra is needed in a recipe, but name things alike so that it knows them: `chimney`, `footing`, `steps` (with or without an ending, like `steps-broad`), `tier`, `stone-wall`, `drum`, `archway` (or a name ending in `-arch`), `buttress`, `waygate`, `terrace`, `flight`, `span`, `quay`, `pedestal`, `basin`, and roofs in pairs (`x` and `x-end`).
 
-Animals leave, and so do fires: call an animal `beast-` something, and the glow of a fire `embers`.
+Animals leave, and so do fires: call an animal `beast-` something, and the glow of a fire `embers`. What needs nobody, such as a wild tree, is `wild-` something, and a ruin leaves it alone. Turf heaped over a house is `earth-` something: it sinks, and trees grow on it.
 
 Dressed stone and plaster leave pieces that people know. Give a kit a second form named `x-broken`, and a ruin puts it where `x` was, as long as `x` is of a material that lasts: a dome lies on the ground as a broken shell, a colonnade stands as stumps, and a window stays only where its wall still stands. Model it at the scale of the whole one.
 
@@ -189,6 +206,10 @@ Toman Head's walls are `stone|Snow` laid at shade 0.16 (`toman-head/mats.ts`), b
 
 **Many domes and towers** (`taraboner/build.ts`). `domed()` and `towered()` put up a whole dome or tower with its drum, gold, lace and spike, and `range()` in `palaces.ts` a wing of a palace out of `facade` bays 24 ft wide. The Panarch's Palace covers twenty acres with them. `fretwork` is a ceiling to look up at, and `twin()` in `curves.ts` draws Tarabon's double-pointed arch.
 
+**A palace on a hill** (`andor/palace*.ts`). The Royal Palace in Caemlyn is the largest recipe, 4,500 parts on 47 acres. `palace-hill.ts` holds the line of its wall as a list of corners, and the hill, the slope, the wall and the street all follow it. A custom hill needs plain `terrace` boxes just under its surface, or `ruin()` takes what stands on it for something in the air. `palace-build.ts` has what another palace can use: `range` (a wing with floors, balconies and a roof), `towered`, `domed`, `walk` (a path along a bent line) and the flowers, hedges, ponds and arbours. Its parts need nearly all of the 256 kinds that the gallery's pool can hold.
+
 **Glazed tile** (`kandori/`). Chachin covers whole houses in bright tile. A wall of `glaze` bays with a `glaze-figure` laid over it gives a pattern in two dyes for two parts a bay, and `frieze` and `lozenges` in `build.ts` do the same for a band and a roof. Shienar's wall helpers can be used in another stone: build with them inside `grayed`.
 
 **Pointed domes, corner turrets and a sloped foot** (`saldaean/`). `pointed-dome` on a `dome-collar` is the style of Saldaea, and `domed()` in `cordamora.ts` stacks one with its tip. `turret()` in `build.ts` hangs a round turret on the corner of any house, and `footed()` runs a sloping foot along a wall with gaps for the doors. `beast-horse` is a standing horse, and a ruin drops it.
+
+**Bells, roses and rock** (`arafellin/`). `cote()` stands a bell in an arch on a ridge, `belfry` is an open floor of a tower to hang bells in, and `chimes()` hangs small ones under eaves. Flowers are a second part of the same size as their leaves, one for each dye: `roses()`, `bed()` and `bush()` in `build.ts`. `terrace-cliff` is a bay of sheer rock whose ends meet. A ruin keeps it, as it does anything named `terrace`. A facing that hides a wall of another material needs a plain form in its own colour (`stone-floor`), or the wall changes colour as one comes near.

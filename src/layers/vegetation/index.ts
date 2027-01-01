@@ -86,7 +86,7 @@ function standing({ own: [a, b], slot: [from] }: Thing) {
 const sized = (kind: F): V3 => KINDS.reduceRight((rest: V3, k, i) => { const [w, h] = TREE_FT[k]; return select(kind.equal(i), vec3(w, h, w).div(FEET_PER_MILE), rest) as V3; }, vec3(0));
 /** The card's choice: out of sight or shrunk away, or else whole, plainer, or four crowns. */
 function pick(t: Thing) {
-  const { root: flat, away, kind, big, stay } = standing(t), root = globe ? globe.closeBy(flat).toVar() : flat, seen = stay.greaterThan(0.01).toVar() as any, wide = big.mul(130 / FEET_PER_MILE).mul(t.own[0].w);
+  const { root: flat, away, kind, big, stay } = standing(t), root = globe!.closeBy(flat).toVar(), seen = stay.greaterThan(0.01).toVar() as any, wide = big.mul(130 / FEET_PER_MILE).mul(t.own[0].w);
   Loop(6, ({ i }: any) => { const side = uSides.element(i) as any; seen.assign(seen.and(side.xyz.dot(root).add(side.w).greaterThan(wide.negate()))); });
   const near = away.lessThan(uDetail.mul(float(0.8).add(t.own[1].w.mul(0.4))));
   const many = big.greaterThan(float(1).add(t.own[1].w.mul(0.15))); // each at its own distance, so that no line shows

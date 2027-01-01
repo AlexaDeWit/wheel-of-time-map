@@ -2,7 +2,6 @@
 import { BufferGeometry, Color, Float32BufferAttribute, Mesh, type NodeMaterial } from 'three/webgpu';
 import { Discard, attribute, clamp, float, fwidth, int, max, min, positionGeometry, varying, vec3, vec4 } from 'three/tsl';
 import { Biome, FEET_PER_MILE, type Ctx, type StylePack, type XY } from '../../contracts';
-import { globe } from '../../core/globe';
 import { modelAt, pull, sceneUniforms, sight, styledMaterial, surface, toClip } from '../../core/shader';
 
 const CELLS = 28, MOST_CELLS = 96;
@@ -50,7 +49,7 @@ export class Lakes {
       });
       const width = (2 * Math.abs(area)) / around;
       if (!(width > 0)) continue;
-      const cells = Math.min(MOST_CELLS, Math.max(CELLS, Math.ceil((side / width) * 2), globe ? Math.ceil(side / 6) : 0)), cell = side / cells;
+      const cells = Math.min(MOST_CELLS, Math.max(CELLS, Math.ceil((side / width) * 2), Math.ceil(side / 6))), cell = side / cells;
       const at: number[] = [], shore: number[] = [], index: number[] = [];
       let deepest = -Infinity, levelAt = mid;
       for (let r = 0; r <= cells; r++) for (let c = 0; c <= cells; c++) {
