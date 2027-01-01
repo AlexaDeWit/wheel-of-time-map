@@ -55,6 +55,10 @@ const neutral: StylePack = {
     wheat: ['#d3b56c', '#c4a65f'], barley: ['#cfbf80', '#bcae72'], oats: ['#cabf8a', '#b6ab79'], fallow: ['#9b7a60', '#8a6c55'], roots: ['#71935b', '#61824e'], hay: ['#a3ab66', '#929b5a'], pasture: ['#8ea262', '#809457'],
     tabac: ['#64854f', '#557544'], orchard: ['#869758', '#76884e'], olives: ['#a8a374', '#949065'], vines: ['#96805f', '#74895a'], peppers: ['#a8644e', '#6f875a'], flax: ['#8496ad', '#7f9672'],
   },
+  herbs: {
+    grass: ['#7d8c50', '#6c7c48', '#b09a5c'], tallgrass: ['#9c9356', '#ab9a5a', '#c4b070'], flowers: ['#788a50', '#6e8048', '#ece2c4'], fern: ['#567f50', '#6a8a50', '#5a4c3a'],
+    bramble: ['#46664a', '#587048', '#5e4044'], bush: ['#567a4a', '#74804a', '#5f4a3d'], reeds: ['#8a9058', '#9a9058', '#74583e'], leaves: ['#685a42', '#5a6044', '#7e5c40'],
+  },
   roads: { color: roleColor.road },
   css: {
     '--ui-bg': '#f4f3ef', '--ui-text': '#23282c', '--ui-muted': '#5d666d', '--ui-accent': '#2d6487',

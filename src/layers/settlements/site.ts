@@ -7,9 +7,8 @@ import type { Stead } from '../../farmland/tilth';
 import { named, SAMPLES } from './trees';
 import { woodsOf, type Woods } from '../../trees/woods';
 
-/** Not in the contract yet: the terrain layer may offer it later. */
-interface Cover { cover?(p: XY): { biome: Biome; trees: number; shore: number } | null }
-export const coverAt = (t: Terrain, p: XY) => (t as Terrain & Cover).cover?.(p) ?? null;
+/** Null too where a test's terrain has no such thing. */
+export const coverAt = (t: Partial<Terrain>, p: XY) => t.cover?.(p) ?? null;
 export function isWet(t: Terrain, p: XY): boolean {
   const c = coverAt(t, p);
   return c ? c.biome === Biome.Ocean || c.biome === Biome.Shallows || c.biome === Biome.Lake : t.elevFt(p) <= 0.5;
