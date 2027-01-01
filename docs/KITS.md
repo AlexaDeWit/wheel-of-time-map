@@ -4,7 +4,7 @@ A kit is how one culture builds: shared parts, and recipes that put them togethe
 
 Nothing from a kit is on the map yet: see "Systems before detail" in [BUILD.md](BUILD.md). It waits in the gallery, `gallery.html`, which draws through the towns' own pool (`src/layers/settlements/pool.ts`). So a thing looks there, and comes and goes with distance, as it will on the map.
 
-The worked example is `src/kits/two-rivers/`. Read it beside this page.
+The worked example is `src/kits/two-rivers/`. Read it beside this page. `src/kits/andor/` shows what a larger country needs: houses by quarter, a dozen buildings that share one helper (`inns.ts`), and a gate.
 
 ## Files
 
@@ -64,6 +64,7 @@ Nothing ever moves or changes size. The top form is made for a desktop. A phone 
 - `signs()` hangs a sign on a wall and puts what it shows on both sides of its board. **Every inn gets one.** If the books don't say what it shows, invent something that fits its name and mark it as a guess.
 - `b.from(x, y, z, turn)` gives a frame of its own, for a stable across the yard.
 - Use `b.rng`, `b.between` and `b.pick` for chance, and never `Math.random`: the same seed must give the same house.
+- **Borrow before you model.** A kit may list another kit's parts among its own (`andor/parts.ts` does), and a part of the same name as a common one takes its place. A gate that calls its great vault `archway` is kept by `ruin()` as any arch is.
 
 Plain shapes from the towns can be used by name: `body` and `block` go on below the ground, for slopes, and `common`'s `box` has an underside, for what hangs over.
 
@@ -76,10 +77,16 @@ A house gets a `Plot` and must cover exactly the plain house that stands there f
 | `gable` | `body` | `b.roof()` and `b.gables()` |
 | `hip` | `body` | `b.hip()` with a part from `hipped()`. Its two halves together have the town's own outline. Only for houses that stand alone: the towns put a pitched roof on a row |
 | `cone` | `body` | One part of size `[w * EAVES, rise, deep]` at y = `h`. Its plain form must match the town's own `cone`. The town's shape itself will do for a start |
-| `flat` | `block`, which has a lid | None. A parapet, a stair or a roof garden is detail |
+| `flat` | `block`, which has a lid | None. What stands on it is detail. See below |
 | `stack` | `stack`, or one part with its outline | None |
 
-Only `gable` and `hip` have been built and looked at so far. Whoever makes the first of another shape checks it closely from near and far, and improves this page.
+`gable`, `hip` and `flat` have been built and looked at so far. Whoever makes the first of another shape checks it closely from near and far, and improves this page.
+
+**Flat roofs** (`altaran/houses.ts`). The `block` is the whole plain house. Lay the floor of the roof on its lid as one more part in the roof's material, and stand the parapet 1.1 in from the wall's face, both `seen: 0`. Give people a way up: a hatch, or a stair outside. From afar the towns draw the lid in the colour of the walls, so a roof of another colour comes in with the near house.
+
+**Domes and spires** (`altaran/grand.ts`). Turn them on a lathe. Coloured bands are a second part of the same size, put at the same place in another material: a part has one material. Give both the same `keep`, or one of them turns plain before the other and they cut through each other.
+
+**White on white.** A white part on a white wall disappears in the light of noon. Put something dark behind it: the shade under a balcony, the gaps of a shutter, the depth of an arch.
 
 Steep roofs need care of their own. Above a pitch of 1.2 the roof is most of what one sees, so its courses must be deep enough to throw a line of shade, and it needs a plain sheet under the shingles, or sky shows through between them. `lowEaves()` in `borderland/build.ts` carries a roof on towards the ground over a low wall, and `slope()` says where its surface is, for a dormer, a porch or a chimney. The roof over the plot stays the town's own, so the far house still fits. `cone-roof` and `spire` there are for towers, not yet for houses.
 
@@ -88,6 +95,8 @@ For tile, slate or shingle, don't model a roof by hand. `pitched(cover, [bay, he
 **Corners that turn up**, as in Tear, are detail laid over the town's own hip: `corners()` in `tear/build.ts` puts two sweeps and a horn on each corner. One piece fits a roof of any shape, because each is stretched by the two slopes it joins. So the far house still fits, and nothing of the plain roof has to change.
 
 `quarter` says where a house is found: `village`, `outer` (the outer town round a city), `city` or `inner` (its finest part). Each quarter gets a lane in the gallery and is counted by itself for the limit on kinds.
+
+**A fine window is several parts.** A surround in cut stone, a casement in wood and a balcony in iron can each be used with others, where one part could have only one material. Set each further out than what lies under it, and remember that a facing such as `ashlar` stands out from the wall too.
 
 In a row, leave out windows on the sides that touch a neighbour (`plot.place`). The test checks all of it.
 
@@ -108,7 +117,9 @@ In a row, leave out windows on the sides that touch a neighbour (`plot.place`). 
 
 ## Ruins
 
-`ruin(kit, parts, 'empty' | 'fallen' | 'buried')` works on any building. What rots goes, walls of the kit's `lasts` materials break, chimneys stand, and creepers, roots and trees come in. Masonry over 24 feet falls in long slopes and breaches, round towers lose their tops, and arches mostly stand. A free wall, such as one round a yard, breaks along its length. Nothing extra is needed in a recipe, but name things alike so that it knows them: `chimney`, `footing`, `steps`, `stone-wall`, `drum`, `archway`, `terrace`, and roofs in pairs (`x` and `x-end`).
+`ruin(kit, parts, 'empty' | 'fallen' | 'buried')` works on any building. What rots goes, walls of the kit's `lasts` materials break, chimneys stand, and creepers, roots and trees come in. Masonry over 24 feet falls in long slopes and breaches, round towers lose their tops, and arches mostly stand. A free wall, such as one round a yard, breaks along its length. Nothing extra is needed in a recipe, but name things alike so that it knows them: `chimney`, `footing`, `steps`, `stone-wall`, `drum`, `archway`, `terrace`, `flight`, `span`, `quay`, `pedestal`, `basin`, and roofs in pairs (`x` and `x-end`).
+
+Dressed stone and plaster leave pieces that people know. Give a kit a second form named `x-broken`, and a ruin puts it where `x` was, as long as `x` is of a material that lasts: a dome lies on the ground as a broken shell, a colonnade stands as stumps, and a window stays only where its wall still stands. Model it at the scale of the whole one.
 
 Vanished peoples, such as the Ten Nations, get kits of their own, which are then mostly seen in ruin.
 
@@ -119,7 +130,8 @@ Vanished peoples, such as the Ten Nations, get kits of their own, which are then
 | Triangles in a part: fine | 2,600 |
 | plain | 90, or an eighth of the fine form if that is more |
 | Parts in an ordinary house | 110 |
-| Parts in a named building | 600, and 160,000 triangles if all of it were drawn fine at once |
+| Parts in a named building | 600, or 160 for each acre of its ground if that is more |
+| Triangles in it, if all of it were drawn fine at once | 160,000, or 60,000 for each acre |
 | Kinds (a part in a material) that a street of ordinary houses needs | 32 |
 
 Each kind costs a draw call and a place in the pool, and two if it has a plain form. So prefer a dye to a new role: all dyed materials (`role|biome`) count as one.
@@ -136,3 +148,5 @@ npx vite build && node tools/gallery/look.mjs out/look <kit>/<building> --yaw=30
 ## Joining the towns, later
 
 The towns lay out stretches of houses under one roof (`Home` in `settlements/plan.ts`). Each house in one becomes a `Plot` with its `place` in the row. Its `as` parts get the `far` of the stretch, as `close.ts` does now, and its parts take the home's seed. Before that, the pool must give back kinds that nothing uses any more, because a flight over many cultures meets more than it has room for.
+
+A town and its kit must use the same materials, or a house changes colour as one comes near. Andor's do not yet: the towns' `BRICK` is dyed orange (`wall|Desert`), and the books' brick there is red, which the kit dyes `wall|Rock`. The towns' `SLATE` is red too, in the Woven style. Change the towns' entry when the two are joined.

@@ -112,8 +112,9 @@ describe.each(allKits.map((k) => [k.id, k] as const))('%s', (id, kit) => {
     const parts = raiseBuilding(kit, building);
     expect(strains(parts)).toEqual([]);
     for (const p of parts) { expect(Math.abs(p.x)).toBeLessThanOrEqual(building.ground[0] / 2); expect(Math.abs(p.z)).toBeLessThanOrEqual(building.ground[1] / 2); }
-    expect(parts.length).toBeLessThanOrEqual(600);
-    expect(triangles(parts)).toBeLessThanOrEqual(160_000);
+    const acres = (building.ground[0] * building.ground[1]) / 43_560; // a palace fills as much of the screen as the street it stands in place of
+    expect(parts.length).toBeLessThanOrEqual(Math.max(600, 160 * acres));
+    expect(triangles(parts)).toBeLessThanOrEqual(Math.max(160_000, 60_000 * acres));
     for (const state of DECAYS) {
       const left = ruin(kit, parts, state);
       expect(strains(left)).toEqual([]);
