@@ -48,6 +48,13 @@ describe('town plans', () => {
     const chachin = walls({ id: 'chachin', type: 'city', culture: 'kandori' });
     for (const r of own.chachin.walls!) expect(chachin.some((w) => Math.abs(w - r) < 0.12)).toBe(true);
   });
+  it('lay canals on the floor of the town', () => {
+    const { parts } = planTown(place({ id: 'illian-city', type: 'city', importance: 1, culture: 'illianer' }), { ...open, blocked: (x) => x > 2000 });
+    const tiles = parts.filter((p) => p.shape === 'floor'), water = parts.filter((p) => p.shape === 'strip' && p.h === 2);
+    expect(water.length).toBeGreaterThan(1000);
+    expect(tiles.every((t) => t.x + t.w * 0.49 <= 2000)).toBe(true);
+    expect(water.every((w) => tiles.some((t) => Math.abs(t.x - w.x) < t.w / 2 && Math.abs(t.z - w.z) < t.d / 2 && t.h <= w.up))).toBe(true);
+  });
   it('lay fields that join into a quilt', () => {
     const f = planTown(place({ id: 'quilt' }), open).parts.filter((p) => p.shape === 'field');
     const joined = f.filter((p) => f.some((q) => q !== p && Math.hypot(q.x - p.x, q.z - p.z) < Math.max(p.w, p.d) * 1.05));

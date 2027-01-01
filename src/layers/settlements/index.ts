@@ -137,16 +137,16 @@ function choose(): { batches: Batch[]; show: Show }[] {
     ctx.space.toScene(t.pos, t.elevFt, at);
     ball.set(at, (t.reach * s) / FEET_PER_MILE + camera.position.distanceTo(at) * 0.12);
     t.show = null;
-    t.inView = t.px > 2.5 && // smaller than this a town is a loose speck, and its name says enough
+    t.inView = t.px > 3.5 && // smaller than this a town is a loose speck, and its name says enough
       frustum.intersectsSphere(ball);
     if (t.inView && t.batches && t.ready) seen.push(t);
   }
   const wants = (t: TownState, thin: number) => {
     // One house for every patch of screen a few pixels across, so a small town is a few swollen houses.
     const houses = Math.min(t.houses, Math.max(14, t.px * t.px * 0.16 * thin));
-    return { houses: t.houses ? houses / t.houses : 0, walls: t.px * thin > 11 ? 1 : FLOOR, fields: s < 5 && t.px > 22 ? Math.min(1, (t.px * t.px * (quality.tier === 'low' ? 0.12 : 0.25) * thin) / Math.max(1, t.fields)) : 0 };
+    return { houses: t.houses ? houses / t.houses : 0, walls: t.px * thin > 11 ? 1 : t.px * Math.sqrt(thin) > 3.5 ? FLOOR : 0, fields: s < 5 && t.px > 22 ? Math.min(1, (t.px * t.px * (quality.tier === 'low' ? 0.12 : 0.25) * thin) / Math.max(1, t.fields)) : 0 };
   };
-  const total = (thin: number) => seen.reduce((n, t) => { const w = wants(t, thin); return n + w.houses * t.houses + (w.walls === 1 ? t.others : t.floors) + w.fields * t.fields; }, 0);
+  const total = (thin: number) => seen.reduce((n, t) => { const w = wants(t, thin); return n + w.houses * t.houses + (w.walls === 1 ? t.others : w.walls ? t.floors : 0) + w.fields * t.fields; }, 0);
   let thin = 1;
   for (let i = 0; i < 6 && total(thin) > BUDGET[quality.tier]; i++) thin *= Math.min(0.85, BUDGET[quality.tier] / total(thin));
   return seen.map((t) => {
