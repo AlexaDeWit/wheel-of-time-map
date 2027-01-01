@@ -55,6 +55,7 @@ MOVE = {
     "farmay-tower": ([-200, 680], "Kandori border towers, strung along the Blightborder."), "rena-tower": ([-295, 689], "Kandori border towers, strung along the Blightborder."),
     "harad-dakar": ([330, 270], "Hardan's ruined capital, south of the upper Erinin."),
     "tarwins-gap": ([690, 772], "Where the Spine meets the Mountains of Dhoom."), "niamh-passes": ([793, 505], "Source of the Erinin."),
+    "thakandar": ([314.6, 1144.1], "The valley that runs east from the foot of Shayol Ghul, which stands at its west end. We put its middle eight miles from the peak: no length is given.", 32),
     # The Spine and what stands by it
     # Stedding that the books only place by a river or a border.
     "stedding-leitiang": ([-790, 285], "In the forests north of the River Ivo, which is not drawn yet.", 150), "stedding-shamendar": ([-690, 105], "In the forests north of the River Ivo, which is not drawn yet.", 150),
@@ -259,7 +260,7 @@ BARE = {
     "mountains-of-mist": [([-1235, -985], 75)],  # told: towards Ghealdan they give way abruptly to low, forested foothills
 }
 PEAKS = {  # feet, radius in miles
-    "dragonmount": (30000, 9), "shayol-ghul": (9000, 9), "chaendaer": (6000, 7), "blinders-peak": (3500, 7), "favlend-mountain": (3500, 7), "mount-sardlen": (3500, 7),
+    "dragonmount": (30000, 9), "shayol-ghul": (9000, 4), "chaendaer": (6000, 7), "blinders-peak": (3500, 7), "favlend-mountain": (3500, 7), "mount-sardlen": (3500, 7),
 }
 VOLCANOES = [[-700, -5050, 9000, 22], [150, -5000, 11000, 25], [800, -5350, 10000, 24], [-250, -5650, 13000, 28], [500, -5950, 9000, 22], [-650, -5900, 8000, 20]]
 PASSES = {  # feet, radius

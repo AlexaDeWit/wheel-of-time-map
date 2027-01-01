@@ -769,11 +769,15 @@ class Field:
 
     def _pock(self, x, y, step):
         """The Blight has no line where it begins: a spot here, a sickly cast there (TGS 22). High where its
-        sickness takes hold, low where sound ground holds out, and nothing either way close to where people live."""
+        sickness takes hold, low where sound ground holds out, and nothing either way close to where people live.
+        No sound ground is left round the fallen places of Malkier (EotW 48)."""
         out = 1.5 * fbm(x, y, 18, step, 89) + 0.6 * fbm(x, y, 60, step, 91)
         for p in self.places:
             if p.get("status", "inhabited") == "inhabited" and FARMS.get(p["type"]):
                 out *= smooth((np.hypot(wrap_x(x - p["pos"][0]), y - p["pos"][1]) - 3) / 6)
+            elif p.get("culture") == "malkieri":
+                near = smooth((24 - np.hypot(wrap_x(x - p["pos"][0]), y - p["pos"][1])) / 8)
+                out = np.maximum(out, 0.44 * near - 2 * (1 - near))
         return out
 
     def _guess(self, x, y):

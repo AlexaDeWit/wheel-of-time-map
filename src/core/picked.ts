@@ -3,7 +3,7 @@
 import {
   InstancedBufferGeometry, IndirectStorageBufferAttribute, Mesh, StorageBufferAttribute, type BufferGeometry, type ComputeNode, type Node, type WebGPURenderer,
 } from 'three/webgpu';
-import { Fn, If, atomicAdd, atomicLoad, atomicStore, instanceIndex, min, storage, uint, uniform } from 'three/tsl';
+import { Fn, If, Loop, atomicAdd, atomicLoad, atomicStore, instanceIndex, int, storage, uint, uniform } from 'three/tsl';
 import type { V4 } from './shader';
 
 /** One thing: its own numbers, and those of its slot. */
@@ -16,8 +16,6 @@ export interface Setup {
   perSlot: number; own: number; slot: number;
   /** The shapes to pick from, and room for how many: with more than are here, add() brings the others. */
   shapes: BufferGeometry[]; most?: number;
-  /** The most to draw of one shape. Beyond it things go missing at random, so keep well below: see counted(). */
-  room: number;
   /** The shape to draw a thing in, or -1 for none. Runs in a compute shader, for things in slots in use. */
   pick(thing: Thing): Node<'int'>;
 }
@@ -38,38 +36,52 @@ export class Picked {
   private readonly buffers: StorageBufferAttribute[];
   private readonly thingBuffer: StorageBufferAttribute; private readonly rowBuffer: StorageBufferAttribute;
   private readonly passes: ComputeNode[];
-  private readonly picks: StorageBufferAttribute; private readonly counts: StorageBufferAttribute; private readonly args: IndirectStorageBufferAttribute;
+  private readonly picks: StorageBufferAttribute; private readonly chosen: StorageBufferAttribute; private readonly starts: StorageBufferAttribute; private readonly counts: StorageBufferAttribute; private readonly args: IndirectStorageBufferAttribute;
   private readonly free: number[];
   private resting = true;
   private device: GPUDevice | undefined; private held: GPUBuffer | undefined;
 
   constructor(private readonly o: Setup) {
-    const { slots, perSlot, own, slot, shapes, room } = o, n = slots * perSlot, most = this.most = o.most ?? shapes.length;
+    const { slots, perSlot, own, slot, shapes } = o, n = slots * perSlot, most = this.most = o.most ?? shapes.length;
     this.things = new Float32Array(n * own * 4);
     this.rows = new Float32Array(slots * slot * 4);
     this.thingBuffer = new StorageBufferAttribute(this.things!, 4);
     this.rowBuffer = new StorageBufferAttribute(this.rows, 4);
-    this.picks = new StorageBufferAttribute(new Uint32Array(most * room), 1);
+    // The things picked, shape by shape, each list right after the one before. So they take the same room however many shapes there are.
+    this.picks = new StorageBufferAttribute(new Uint32Array(n), 1);
+    const chosen = this.chosen = new StorageBufferAttribute(new Int32Array(n), 1); // the shape of each thing this frame, or -1
+    this.starts = new StorageBufferAttribute(new Uint32Array(most + 1), 1); // where each shape's list starts
     const counts = this.counts = new StorageBufferAttribute(new Uint32Array(most), 1);
     // For each shape: corners, copies, first corner, first copy.
     this.args = new IndirectStorageBufferAttribute(new Uint32Array(most * 4), 1);
-    this.buffers = [this.thingBuffer, this.rowBuffer, this.picks, counts, this.args];
+    this.buffers = [this.thingBuffer, this.rowBuffer, this.picks, chosen, this.starts, counts, this.args];
     this.free = Array.from({ length: slots }, (_, i) => slots - 1 - i);
 
-    const count = storage(counts, 'uint', most).toAtomic() as any, out = storage(this.picks, 'uint', most * room) as any, args = storage(this.args, 'uint', most * 4) as any;
+    const count = storage(counts, 'uint', most).toAtomic() as any, out = storage(this.picks, 'uint', n) as any, shapeOf = storage(chosen, 'int', n) as any, next = storage(this.starts, 'uint', most + 1).toAtomic() as any, args = storage(this.args, 'uint', most * 4) as any;
     this.passes = [
       Fn(() => { atomicStore(count.element(instanceIndex), uint(0)); })().compute(most),
       Fn(() => {
-        const { at: i, slot } = this.slotOf(instanceIndex as unknown as Index);
-        If(slot[0].w.greaterThan(0), () => {
-          const shape = (o.pick({ slot, own: this.ownOf(i) }) as any).toVar();
-          If(shape.greaterThanEqual(0), () => {
-            const at = (atomicAdd(count.element(uint(shape)), uint(1)) as any).toVar();
-            If(at.lessThan(uint(room)), () => { out.element(uint(shape).mul(room).add(at)).assign(instanceIndex); });
-          });
-        });
+        const { at: i, slot } = this.slotOf(instanceIndex as unknown as Index), shape = int(-1).toVar();
+        If(slot[0].w.greaterThan(0), () => { shape.assign(o.pick({ slot, own: this.ownOf(i) })); });
+        If(shape.greaterThanEqual(0), () => { atomicAdd(count.element(uint(shape)), uint(1)); });
+        shapeOf.element(instanceIndex).assign(shape);
       })().compute(n),
-      Fn(() => { args.element(instanceIndex.mul(4).add(1)).assign((min as any)(atomicLoad(count.element(instanceIndex)), uint(room))); })().compute(most),
+      // One after the other: where each list starts. Each start is put a place late, and filling the lists moves it on
+      // to the end of its own, which is the start of the next. So afterwards every start is in its place.
+      Fn(() => {
+        const sum = uint(0).toVar();
+        atomicStore(next.element(uint(0)), uint(0));
+        Loop({ start: uint(0), end: uint(most), type: 'uint', condition: '<' } as any, ({ i }: any) => {
+          const many = (atomicLoad(count.element(i)) as any).toVar();
+          atomicStore(next.element(i.add(1)), sum);
+          args.element(i.mul(4).add(1)).assign(many);
+          sum.addAssign(many);
+        });
+      })().compute(1, [1]),
+      Fn(() => {
+        const shape = shapeOf.element(instanceIndex).toVar();
+        If(shape.greaterThanEqual(0), () => { out.element(atomicAdd(next.element(uint(shape).add(1)), uint(1))).assign(instanceIndex); });
+      })().compute(n),
     ] as unknown as ComputeNode[];
 
     pickers.add(this);
@@ -99,7 +111,7 @@ export class Picked {
     g.setIndirect(this.args, k * 16);
     g.instanceCount = 1; // the card knows better
     const mesh = new Mesh(g);
-    mesh.userData.first = k * this.o.room;
+    mesh.userData.shape = k;
     mesh.frustumCulled = mesh.matrixAutoUpdate = false;
     return mesh;
   }
@@ -114,8 +126,9 @@ export class Picked {
   }
   /** For the materials of `meshes`: the thing being drawn. */
   thing(): Thing {
-    const first = uniform(0, 'uint').onObjectUpdate(({ object }: any) => object.userData.first) as any;
-    const { at, slot } = this.slotOf((storage(this.picks, 'uint', this.most * this.o.room).toReadOnly() as any).element(first.add(instanceIndex)));
+    const shape = uniform(0, 'uint').onObjectUpdate(({ object }: any) => object.userData.shape) as any;
+    const first = (storage(this.starts, 'uint', this.most + 1).toReadOnly() as any).element(shape);
+    const { at, slot } = this.slotOf((storage(this.picks, 'uint', this.o.slots * this.o.perSlot).toReadOnly() as any).element(first.add(instanceIndex)));
     return { own: this.ownOf(at), slot };
   }
   /** A slot for new things, or -1 when all are taken. Its row must have a number above 0 as its fourth to be drawn. */
@@ -141,14 +154,15 @@ export class Picked {
     this.things = null;
     this.thingBuffer.array = new Float32Array(0);
     this.picks.array = new Uint32Array(0); // only the card ever reads or writes these
+    this.chosen.array = new Int32Array(0);
   }
   /** Draws nothing until the next flush(). */
   rest() { this.resting = true; for (const m of this.meshes) m.visible = false; this.triangles = 0; }
-  /** How many of each shape the card picked last, also beyond `room`. Takes a frame or more to come back. */
+  /** How many of each shape the card picked last. Takes a frame or more to come back. */
   async counted(renderer: WebGPURenderer): Promise<number[]> {
     const each = [...new Uint32Array(await renderer.getArrayBufferAsync(this.counts) as ArrayBuffer)];
     if (this.resting) return each.fill(0); // these are from before
-    this.triangles = this.shapes.reduce((n, s, i) => n + (Math.min(each[i], this.o.room) * s.attributes.position.count) / 3, 0);
+    this.triangles = this.shapes.reduce((n, s, i) => n + (each[i] * s.attributes.position.count) / 3, 0);
     return each;
   }
   dispose(renderer: WebGPURenderer) {
