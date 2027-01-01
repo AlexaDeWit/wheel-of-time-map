@@ -106,10 +106,15 @@ export function terrainMaterial(style: StylePack, { height, ground, cover, eye }
       const { miles, dir } = sight(scene), biomeA = int(a.add(0.5)).toVar() as unknown as Node<'int'>, biomeB = int(b.add(0.5)).toVar() as unknown as Node<'int'>;
       const unpacked = (packed: V2): V2 => { const bent = packed.mul(255).sub(128).div(127).toVar(); return bent.mul(SLOPE_BEND).div(max(vec2(1).sub(abs(bent)), 0.004)).toVar(); };
       const slopes = unpacked(shape.xy as V2);
-      // Close to the finest tiles there is nothing finer to leave out, and the ground's own slope takes over.
-      const fine = float(1).sub(smoothstep(0.004, 0.012, vMilesASample.mul(m.add(1)).div(miles))).toVar();
-      const lie = slopes.toVar();
-      If(fine.greaterThan(0), () => { lie.assign(mix(slopes, unpacked(mix(smooth(ground, vBroad.xy, vBroadLayers.x).xy, smooth(ground, vBroad.zw, vBroadLayers.y).xy, m) as V2), fine)); });
+      // How the land lies, without what is finer than a few threads of a far cloth. Close to the finest tiles there is
+      // less and less to leave out: first the parent's slopes take over, then the tile's own. Both only where m is 0.
+      const coarse = vMilesASample.mul(m.add(1)).div(miles).toVar(), toParent = smoothstep(0.0055, 0.011, coarse).toVar(), toOwn = smoothstep(0.011, 0.022, coarse).toVar();
+      const slopesAt = (at: Node, layer: Node): V2 => smooth(ground, at as V2, layer as F).xy as unknown as V2, lie = slopes.toVar();
+      If(toOwn.lessThan(1), () => {
+        const broadly = slopesAt(vAt.zw, vTile.y).toVar();
+        If(toParent.lessThan(1), () => { broadly.assign(mix(mix(slopesAt(vBroad.xy, vBroadLayers.x), slopesAt(vBroad.zw, vBroadLayers.y), m), broadly, toParent)); });
+        lie.assign(mix(unpacked(broadly), slopes, toOwn));
+      });
       const biomeMix = next.div(max(most.add(next), 1e-5)).toVar();
       const land = () => style.shade.terrain(surface(vScene, miles, {
         ...(globe && { bare: globe.bare(scene) }),
