@@ -25,8 +25,8 @@ function range(b: Raise, w: number, deep: number, h: number, floors: number, ris
   corners(s, box, WHITE, ['front', 'back'], 0.02);
   return s;
 }
-/** `less` is how many feet are missing from every measure. */
-function palace(whole: Raise, less: number) {
+/** `less` is how many feet are missing from every measure. `edge` draws the near end of the square as well. */
+export function palace(whole: Raise, less: number, edge = true) {
   const b = whole.from(0, 0, 31), L = (v: number) => v - less, site = b.from(0, 0, -62), up = site.from(0, BASE, 0);
   site.put('terrace', WHITE, 0, 0, -38, { size: [L(384), BASE, L(206)], seen: 0, shade: 0.95 });
   // The middle: three floors, two of them behind columns, with a balcony high over the square.
@@ -51,6 +51,7 @@ function palace(whole: Raise, less: number) {
     const flag = site.from(s * (L(64) / 2 + 10), BASE, D / 2 + 22); flag.put('pole', WHITE, -6.9, 0, 0, { size: [0.9, 33, 0.9], seen: 3 }).put('flag', GREEN_CLOTH, 0, 9, 0, { seen: 0, shade: 1.25 }).put('flag-bees', 'metal', 0, 9, 0, { seen: 3, shade: 1.3 });
   }
   tower(site, 0, -56, L(50 * PACE), L(19), 'wall'); // fifty paces, the highest point in the city
+  if (!edge) return;
   // The edge of the square, with the first of the great columns.
   b.put('strip', PAVING, 0, 0, 80, { size: [396, 0.1, 150], seen: 0, shade: 1.05 });
   for (const x of spread(6, 384)) b.put('great-column', WHITE, x, 0, 128, { size: [undefined, 15 * SPAN, undefined], seen: 0, shade: 1.02 }).put('wreath', WHITE, x, 15 * SPAN, 128, { shade: 1.05, seen: 5 });

@@ -10,6 +10,7 @@ import { parts as altara } from '../altaran/parts';
 import type { Form, Forms } from '../format';
 import { chance, type Model, type V } from '../model';
 import { PANTILE, SLATES, hipped, pitched, pitchedSize } from '../roofs';
+import { aesdaishar } from './aesdaishar-parts';
 import { emblems } from './emblems';
 
 const some = (from: Forms, names: readonly string[]): Forms => Object.fromEntries(names.map((n) => [n, from[n]]));
@@ -189,7 +190,7 @@ export const parts: Forms = {
   ...some(shienar, ['pole', 'pennant', 'banner', 'moat-wall']),
   ...some(amadicia, ['scaffold', 'fieldstone']),
   ...some(altara, ['dome', 'dome-rings', 'dome-broken', 'cupola-drum']),
-  ...emblems,
+  ...emblems, ...aesdaishar,
   tiles: tile.bay, 'tiles-end': tile.end, 'tiles-great': great.bay, 'tiles-great-end': great.end, slates: slate.bay, 'slates-end': slate.end, 'tiles-low': small.bay, 'tiles-low-end': small.end,
   'tile-hip': hipped(PANTILE, [44, 20, 32]), 'slate-hip': hipped(SLATES, [34, 15, 31]),
   /** Lozenges of a second colour for a tiled roof. `lozenges()` in build.ts lays them. */
