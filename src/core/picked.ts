@@ -40,6 +40,7 @@ export class Picked {
   private readonly passes: ComputeNode[];
   private readonly picks: StorageBufferAttribute; private readonly counts: StorageBufferAttribute; private readonly args: IndirectStorageBufferAttribute;
   private readonly free: number[];
+  private resting = true;
   private device: GPUDevice | undefined; private held: GPUBuffer | undefined;
 
   constructor(private readonly o: Setup) {
@@ -80,7 +81,7 @@ export class Picked {
     if (k >= this.most) throw new Error('No room for another shape');
     for (const name of ['position', 'normal', 'aBand']) if (shape.attributes[name]) g.setAttribute(name, shape.attributes[name]);
     this.args.array[k * 4] = shape.attributes.position.count;
-    if (this.args.version) this.args.addUpdateRange(k * 4, 1);
+    this.args.addUpdateRange(k * 4, 1); // this number alone, as the card writes the others
     this.args.needsUpdate = true;
     g.setIndirect(this.args, k * 16);
     g.instanceCount = 1; // the card knows better
@@ -116,6 +117,7 @@ export class Picked {
   }
   /** Sends the rows and lets the card pick. Once a frame. */
   flush(renderer: WebGPURenderer) {
+    this.resting = false;
     for (const m of this.meshes) m.visible = true;
     this.rowBuffer.needsUpdate = true;
     renderer.compute(this.passes);
@@ -128,11 +130,11 @@ export class Picked {
     this.thingBuffer.array = new Float32Array(0);
   }
   /** Draws nothing until the next flush(). */
-  rest() { for (const m of this.meshes) m.visible = false; this.triangles = 0; }
+  rest() { this.resting = true; for (const m of this.meshes) m.visible = false; this.triangles = 0; }
   /** How many of each shape the card picked last, also beyond `room`. Takes a frame or more to come back. */
   async counted(renderer: WebGPURenderer): Promise<number[]> {
     const each = [...new Uint32Array(await renderer.getArrayBufferAsync(this.counts) as ArrayBuffer)];
-    if (this.meshes[0].visible) this.triangles = this.shapes.reduce((n, s, i) => n + (Math.min(each[i], this.o.room) * s.attributes.position.count) / 3, 0);
+    if (!this.resting) this.triangles = this.shapes.reduce((n, s, i) => n + (Math.min(each[i], this.o.room) * s.attributes.position.count) / 3, 0);
     return each;
   }
   dispose(renderer: WebGPURenderer) {

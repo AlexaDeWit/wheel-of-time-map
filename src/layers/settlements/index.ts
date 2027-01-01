@@ -250,13 +250,16 @@ const ROUND = 0.15;
 let todo: District[] = [], count = 0, drawn = 0, asked = false;
 /** Districts to build as from their streets. */
 const near = new Set<District>();
-function begin() {
+/** Where the camera looked when the round began. */
+const facing = new Vector3(), aim = new Vector3();
+function begin(whole = true) {
   // Too much in view thins out the far houses of every town alike.
   const cap = BUDGET[ctx.quality.tier];
-  if (drawn > cap) thinned *= Math.max(0.8, cap / drawn); else if (drawn < cap * 0.85) thinned = Math.min(1, thinned * 1.06);
+  if (!whole) { /* the last round was cut short */ } else if (drawn > cap) thinned *= Math.max(0.8, cap / drawn); else if (drawn < cap * 0.85) thinned = Math.min(1, thinned * 1.06);
   drawn = 0;
   for (const t of towns) if (t.ready && (t.px > SPECK || t.shown)) { t.shown = t.px > SPECK; todo.push(...t.districts); }
   count = todo.length;
+  ctx.camera.getWorldDirection(facing);
 }
 const ramp = (v: number, from: number, to: number) => Math.min(1, Math.max(0, (v - from) / (to - from)));
 
@@ -304,8 +307,7 @@ function lookAll() { todo = []; for (let i = 0; i < 5; i++) { begin(); for (cons
 function weigh() {
   const mine = pool, cap = NEAR[ctx.quality.tier], then = finer;
   asked = true;
-  mine.picked.counted(ctx.renderer).then(() => {
-    const full = mine.picked.triangles / cap; // at rest anywhere between 0.8 and 1, or the picture would never settle
+  mine.fullness(cap).then((full) => { // at rest anywhere between 0.8 and 1, or the picture would never settle
     if (mine === pool && (full > 1 || full < 0.8)) wanted = Math.min(1, Math.max(0.35, then * Math.min(1.1, Math.max(0.6, full ** -0.5))));
   }).catch(() => { /* the card was taken away */ }).finally(() => { if (mine === pool) asked = false; });
 }
@@ -442,6 +444,7 @@ const settlements: Layer = {
     }
     const { pos, altitudeMiles } = ctx.flight;
     if (all || Math.hypot(pos[0] - stood.pos[0], pos[1] - stood.pos[1], altitudeMiles - stood.miles) > 0.1 + altitudeMiles) lookAll();
+    else if (camera.getWorldDirection(aim).angleTo(facing) > 0.3) { todo = []; begin(false); for (const d of todo) look(d); todo = []; } // a fast turn leaves the room that look() gives
     stood.pos = [pos[0], pos[1]]; stood.miles = altitudeMiles;
     if (!todo.length) { begin(); if (!asked) weigh(); }
     for (let n = Math.ceil(count * Math.min(1, f.dt / ROUND)); n > 0 && todo.length; n--) look(todo.pop()!);
@@ -468,6 +471,7 @@ const settlements: Layer = {
   restyle(style) {
     pool.restyle(style);
     for (const t of towns) for (const d of [...t.districts, ...t.old]) { colour(d.far, d.far.part!, style); leave(d); } // the streets close by are built again
+    lookAll();
   },
   dispose() { stop?.(); pool.dispose(); towns = []; todo = []; near.clear(); asked = false; finer = wanted = thinned = 1; stood.miles = Infinity; },
 };

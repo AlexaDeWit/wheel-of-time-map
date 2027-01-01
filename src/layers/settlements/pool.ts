@@ -180,10 +180,11 @@ const BLOCKS = { low: 5_500, mid: 8_000, high: 12_000 } as const;
 /** The most of one kind in view at once. */
 const ROOM = { low: 14_000, mid: 20_000, high: 32_000 } as const;
 /** Kinds there can be: a shape and its material each. */
-const KINDS = 80;
+const KINDS = 104;
 
 export class Pool {
   readonly picked: Picked;
+  private readonly most: number;
   private readonly kinds = new Map<string, number>();
   private readonly materials = new Map<string, Material>();
   /** How many blocks that show hold each kind. */
@@ -193,6 +194,7 @@ export class Pool {
   private some = false;
   constructor(private readonly ctx: Pick<Ctx, 'renderer' | 'camera' | 'scene' | 'quality'>, private style: StylePack) {
     const { tier } = ctx.quality;
+    this.most = ROOM[tier];
     this.picked = new Picked({ slots: BLOCKS[tier], perSlot: BLOCK, own: PART / 4, slot: ROW / 4, shapes: [], most: KINDS, room: ROOM[tier], pick });
     this.picked.flush(ctx.renderer); // the buffers are made now, not on the way
   }
@@ -229,19 +231,20 @@ export class Pool {
       const n = upTo(s, use, use === Use.House ? show.houses : use === Use.Wall ? show.walls : use === Use.Field ? show.fields : use === Use.Ground ? show.ground : 1), from = use === 0 ? 0 : s.ends[use - 1];
       if (n) for (let b = Math.max(last + 1, Math.floor(from / BLOCK)); b * BLOCK < from + n; b++) {
         last = b;
-        if (s.slots[b] < 0) { s.slots[b] = this.room(); s.stale[b] = 1; }
+        if (s.slots[b] < 0) { s.slots[b] = this.room(s); s.stale[b] = 1; }
         if (s.slots[b] >= 0) { s.shown.push(b); this.hold(s, b, 1); }
       }
     }
   }
   private hold(s: Stock, b: number, by: number) { for (let i = b * BLOCK; i < Math.min(s.n, (b + 1) * BLOCK); i++) this.held[s.data[i * PART + AT.kind]] += by; }
   /** A place for a block. When all are taken, what has not shown for longest makes way. */
-  private room(): number {
+  private room(mine: Stock): number {
     const slot = this.picked.take();
     if (slot >= 0) return slot;
     let freed = 0;
     for (const s of [...this.stocks].sort((a, b) => a.seen - b.seen)) {
       if (freed > this.picked.rows.length / ROW / 20) break;
+      if (s === mine) continue;
       const on = new Set(s.shown);
       s.slots.forEach((at, b) => { if (at >= 0 && !on.has(b)) { this.picked.give(at); s.slots[b] = -1; freed++; } });
       if (!on.size) this.stocks.delete(s);
@@ -271,6 +274,11 @@ export class Pool {
       }
       this.picked.send(at, part.length < size ? blank : part);
     }
+  }
+  /** How much the card drew, as a share of `cap` triangles or of the room for one kind, whichever is fuller. */
+  async fullness(cap: number): Promise<number> {
+    const each = await this.picked.counted(this.ctx.renderer);
+    return Math.max(this.picked.triangles / cap, Math.max(...each) / this.most);
   }
   /** Lets the card pick. Once a frame, after place(). */
   flush(camera: Camera, view: Frustum) {
