@@ -216,13 +216,11 @@ describe('streets', () => {
       }
     }
   });
-  it('have open places to stand, clear of every wall', () => {
-    for (const [id, culture, type] of [['baerlon', 'andoran', 'town'], ['caemlyn', 'andoran', 'city'], ['tar-valon', 'tar-valon', 'city'], ['cairhien-city', 'cairhienin', 'city']]) {
-      const town = planTown(place({ id, culture, type: type as Place['type'], importance: 1 }), open), spot = new Walkable(town).spot(900, 3000)!;
-      expect(spot).not.toBeNull();
-      expect(Math.hypot(spot.x - 900, spot.z - 3000)).toBeLessThan(2500);
-      for (const h of town.homes) if (Math.hypot(h.x - spot.x, h.z - spot.z) < Math.min(h.w, h.d) / 2 + 15) throw new Error(`${id}: a house stands there`);
-    }
+  it.each([['baerlon', 'andoran', 'town'], ['caemlyn', 'andoran', 'city'], ['tar-valon', 'tar-valon', 'city'], ['cairhien-city', 'cairhienin', 'city']])('have open places to stand in %s, clear of every wall', (id, culture, type) => {
+    const town = planTown(place({ id, culture, type: type as Place['type'], importance: 1 }), open), spot = new Walkable(town).spot(900, 3000)!;
+    expect(spot).not.toBeNull();
+    expect(Math.hypot(spot.x - 900, spot.z - 3000)).toBeLessThan(2500);
+    for (const h of town.homes) if (Math.hypot(h.x - spot.x, h.z - spot.z) < Math.min(h.w, h.d) / 2 + 15) throw new Error(`${id}: a house stands there`);
   });
   it("lead to the Green at Emond's Field", () => {
     const s = new Walkable(planTown(place({ id: 'emonds-field', type: 'village', culture: 'two-rivers' }), open)).spot(500, 500)!;
