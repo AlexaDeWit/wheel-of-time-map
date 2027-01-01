@@ -416,7 +416,11 @@ function roam() {
   const level = lived.level(at), kin = lived.kin(at), near: Neighbour[] = [], clear: Clear[] = [];
   for (const t of towns) if (!t.country) {
     const x = (t.pos[0] - at[0]) * FEET_PER_MILE, z = (at[1] - t.pos[1]) * FEET_PER_MILE, run = t.R * suburbs(t.place);
-    if (Math.max(Math.abs(x), Math.abs(z)) < COUNTRY / 2 + t.R * 1.4 + run * 3) { near.push({ x, z, r: t.R * 1.32, run }); clear.push({ x, z, r: t.R * 1.2 }); }
+    if (Math.max(Math.abs(x), Math.abs(z)) < COUNTRY / 2 + t.R * 1.5 + 9000 + run * 3) {
+      // planTown() builds this far out along the roads itself.
+      const r = t.R * 1.05 + Math.min(t.R * 0.38, 4000);
+      near.push({ x, z, r, run, fields: t.R * 1.1 + Math.min(t.R * 1.8, 9000) }); clear.push({ x, z, r: t.R * 1.1 });
+    }
   }
   const t = fresh({ id, name: '', aliases: [], type: 'country', region: kin?.region ?? null, pos: at, posErr: 0, elevFt: terrain.elevFt(at), importance: 5, status: 'inhabited', culture: kin?.culture ?? 'generic', look: '', terrain: '', confidence: 'low', stated: false, src: [], fills: [], area: '' } as unknown as Place, COUNTRY / 2, clear, true);
   t.country = { level, once: lived.once(at) && terrain.elevFt(at) > 1, near };

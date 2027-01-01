@@ -517,3 +517,14 @@ for _id, _c in json.loads((Path(__file__).parents[2] / "world/cities.json").read
     if _c["basis"] != "told":
         SIZES[_id] = {"what": f"The size of the city, drawn for about {_c['people']:,} people.", "basis": _c["basis"], "src": _c.get("src", []),
                       "why": _c.get("why", "We know of no passage that says how large it is. This is a guess from the size of its country and of the cities whose people are on record.")}
+
+# Houses run on along the roads outside some towns: research/countryside.json says what the books tell, and world/country.json how far.
+OUTSIDE = {}
+_root = Path(__file__).parents[2]
+_runs = json.loads((_root / "world/country.json").read_text())["suburbs"]
+for _o in json.loads((_root / "research/countryside.json").read_text())["outskirts"]:
+    for _id in _o["near"]:
+        if _runs.get(_id):
+            _look = _o["looks"][0]
+            OUTSIDE[_id] = {"what": "How far its houses run on along the roads outside, and where each one stands.", "basis": "inferred", "src": _look["src"],
+                            "why": f"What we know of it: {_look['what'][0].lower() + _look['what'][1:]}"}

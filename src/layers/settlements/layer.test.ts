@@ -51,7 +51,7 @@ async function start(places: Place[], tier: 'low' | 'high' = 'low', lines: Line[
       getArrayBufferAsync: async () => { const each = new Uint32Array(200); for (const p of shown()) each[p.kind]++; return each.buffer; },
     }, style: { material, biomeColor: new Array(40).fill('#808080') },
     terrain: { elevFt: () => 100, cover: () => null, onRefine: (cb: typeof refine[number]) => { refine.push(cb); return () => {}; } },
-    world: { places, lines, meta: { xMin: -11000, xMax: 11000, yMin: -5000, yMax: 5000 } },
+    world: { places, lines, regions: [], meta: { xMin: -11000, xMax: 11000, yMin: -5000, yMax: 5000 } },
   } as unknown as Ctx;
   let picked: Picked | undefined;
   vi.spyOn(Picked.prototype, 'flush').mockImplementation(function (this: Picked) { picked = this; for (const m of this.meshes) m.visible = true; });
@@ -164,6 +164,20 @@ describe('the settlements layer', { timeout: 60_000 }, () => {
     expect(asked.mock.calls.map(([o]) => o.distant)).toEqual([true, false]);
     expect(Math.min(...seen) / seen.at(-1)!).toBeGreaterThan(0.75);
     expect(a.shown()[0].row[2]).toBe(0); // the largest blocks are no longer held up
+  });
+  it('lays out the country round the camera, lets it rise unseen, and lets go of it behind', async () => {
+    const asked = vi.spyOn(Desk.prototype, 'town'), dropped = vi.spyOn(Desk.prototype, 'drop'), a = await start([place('whitebridge', [0, 0], 'andoran', 'town')]);
+    const squares = () => new Set(asked.mock.calls.map(([o]) => o.place.id).filter((id) => id.startsWith('country/')));
+    a.look([6, 0], 40 * MILE); await a.run(50);
+    expect(squares().size).toBe(0); // too high up
+    a.look([6, 0], 900, 0, -0.3); await a.run(400);
+    const first = squares().size;
+    expect(first).toBeGreaterThan(4);
+    const homes = a.shown().filter((p) => p.use === Use.House || p.use === Use.Quarter);
+    expect(homes.length).toBeGreaterThan(5);
+    for (const p of homes) if (p.feet > 7 * MILE) expect(p.size).toBe(0);
+    a.look([60, 0], 900, 0, -0.3); await a.run(400);
+    expect(dropped.mock.calls.length).toBeGreaterThanOrEqual(first);
   });
   it('stands blocks for houses of every kind, and never in a river through the town', async () => {
     const narrow = (x: number) => ({ id: 'r', name: 'r', type: 'river', importance: 1, points: [[x, 20, 0, 0.03], [x, -20, 0, 0.03]] }) as unknown as Line;

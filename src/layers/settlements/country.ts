@@ -5,7 +5,7 @@
 // The books give the pattern: villages first, then lone farms, then ruined farms with trees in them, and last old
 // stone under deep forest (research/ruins.json). Where each thing stands is made up for this map.
 import { Biome, type Place } from '../../contracts';
-import { CROPS, cultureOf, GRASS, kits, WOODLAND, type Kit, type Mat } from './kits';
+import { CROPS, cultureOf, GRASS, kits, MOSSY, WOODLAND, type Kit, type Mat } from './kits';
 import { Builder, house, planSteps, Use, walk, type Part, type Setting, type Street, type Town } from './plan';
 import { hashText, seeded } from './random';
 import type { Stretch } from './site';
@@ -13,7 +13,7 @@ import type { Stretch } from './site';
 /** Side of a square, in feet: four miles. */
 export const COUNTRY = 24_000;
 /** A town near by: where it is, in feet from the square's centre, how far its walls reach, and how far its houses run on along its roads. */
-export interface Neighbour { x: number; z: number; r: number; run: number }
+export interface Neighbour { x: number; z: number; r: number; run: number; /** And its fields. */ fields: number }
 /** What a square has to know besides its ground. `level` is what lived.ts says; `once`: people lived here long ago. */
 export interface Country { level: number; once: boolean; lines: Stretch[]; near: Neighbour[] }
 /** Ground that people keep clear of trees, in feet from the centre. */
@@ -21,10 +21,10 @@ export interface Spot { x: number; z: number; r: number }
 
 /** How many there are to a square, where nobody lives up to where farm touches farm: see LEVELS in lived.ts. */
 const PER: Record<'village' | 'hamlet' | 'farm' | 'manor' | 'inn' | 'mill' | 'left' | 'stones', readonly number[]> = {
-  village: [0, 0.05, 0.22, 0.55, 1], hamlet: [0, 0.06, 0.35, 0.8, 1.4], farm: [0, 0.5, 2.6, 5.5, 9], manor: [0, 0, 0.05, 0.1, 0.16],
-  inn: [0, 0.06, 0.14, 0.2, 0.25], mill: [0, 0.02, 0.15, 0.35, 0.5],
+  village: [0, 0.06, 0.3, 0.7, 1.3], hamlet: [0, 0.1, 0.6, 1.4, 3.5], farm: [0, 2.2, 9, 20, 64], manor: [0, 0, 0.06, 0.15, 0.3],
+  inn: [0, 0.08, 0.2, 0.35, 0.5], mill: [0, 0.03, 0.2, 0.5, 0.9],
   // Farms that were given up, and older stone.
-  left: [0.5, 1, 1.1, 0.5, 0.15], stones: [0.3, 0.32, 0.2, 0.08, 0.03],
+  left: [1.2, 3, 4.5, 3, 1], stones: [0.5, 0.7, 0.5, 0.2, 0.06],
 };
 const WILD = new Set<number>([Biome.Forest, Biome.Conifer, Biome.Jungle, Biome.Swamp]), BARREN = new Set<number>([Biome.Desert, Biome.Snow, Biome.Ice, Biome.Rock, Biome.Blight, Biome.BlastedLands, Biome.Drowned, Biome.City]);
 
@@ -33,7 +33,7 @@ export function* countrySteps(place: Place, set: Setting & { biome(x: number, z:
   const parts: Part[] = [], homes: Town['homes'] = [], streets: Street[] = [], spots: Spot[] = [], taken: (Spot & { free: Town['free'] })[] = [];
   const roads = lines.filter((l) => l.type === 'road'), rivers = lines.filter((l) => l.type === 'river');
   const count = (what: keyof typeof PER) => { const list = PER[what], i = Math.min(list.length - 2, Math.floor(level)), n = list[i] + (list[i + 1] - list[i]) * (level - i); return Math.floor(n + rng()); };
-  const clear = (x: number, z: number, r: number) => Math.abs(x) < half - r && Math.abs(z) < half - r && taken.every((t) => Math.hypot(t.x - x, t.z - z) > t.r + r) && near.every((t) => Math.hypot(t.x - x, t.z - z) > t.r + r);
+  const clear = (x: number, z: number, r: number) => Math.abs(x) < half - r && Math.abs(z) < half - r && taken.every((t) => Math.hypot(t.x - x, t.z - z) > t.r + r) && near.every((t) => Math.hypot(t.x - x, t.z - z) > (r > 480 ? t.fields : t.r) + r);
   const dry = (x: number, z: number, r: number) => { for (let k = 0; k < 8; k++) if (set.blocked(x + r * Math.cos(k * 0.785), z + r * Math.sin(k * 0.785))) return false; return !set.blocked(x, z); };
   /** A point beside one of these lines, and its heading there. */
   const beside = (list: Stretch[], from: number, to: number): [x: number, z: number, turn: number] | null => {
@@ -76,6 +76,7 @@ export function* countrySteps(place: Place, set: Setting & { biome(x: number, z:
     bring(x, z, sub, sub.streets);
   }
 
+  const strip = new Builder(rng, ground(0, 0), near.some((t) => t.run > 0) ? half : 100).ground;
   const lone = (reach: number, x: number, z: number) => new Builder(rng, ground(x, z), reach);
   const settle = (b: Builder, x: number, z: number, r: number, open = true) => { keep(x, z, r, (u, v, w, d, t) => b.ground.free(u - x, v - z, w, d, t), open); bring(x, z, b); };
   for (let k = count('manor'); k > 0; k--) { const at = find(620, 10, roads, 700, 2600); if (at) { const b = lone(620, at[0], at[1]); manor(b, kit, at[2]); settle(b, at[0], at[1], 620); } }
@@ -83,28 +84,32 @@ export function* countrySteps(place: Place, set: Setting & { biome(x: number, z:
   for (let k = count('mill'); k > 0; k--) { const at = find(150, 14, rivers, 190, 230, null, true); if (at) { const b = lone(200, at[0], at[1]); mill(b, kit, at[2]); settle(b, at[0], at[1], 170); } }
   yield;
   for (let k = count('farm'); k > 0; k--) {
-    const at = find(430, 12, rng() < 0.6 ? roads : [], 260, 1500, false);
+    const at = find(430, 12, rng() < 0.35 ? roads : [], 260, 1500, false);
     if (!at) continue;
     const b = lone(560, at[0], at[1]);
     farm(b, kit, at[2] + (rng() < 0.5 ? 0 : Math.PI / 2));
     settle(b, at[0], at[1], 470);
     yield;
   }
-  // Houses that ran on along the road from a town's gate, the thinner the farther. Gardens lie between them.
+  // Houses that ran on along the road from a town's gate, the thinner the farther, with lanes running back from the
+  // road where they are thickest. Gardens lie between them.
   for (const t of near) if (t.run > 0) for (const l of roads) {
     yield;
-    for (const [x, z, turn] of walk([[l.ax, l.az], [l.bx, l.bz]], () => 74)) {
-      const far = Math.hypot(x - t.x, z - t.z) - t.r;
+    for (const [x, z, turn] of walk([[l.ax, l.az], [l.bx, l.bz]], () => 46 + 70 * rng())) {
+      const far = Math.hypot(x - t.x, z - t.z) - t.r, thick = Math.exp(-far / t.run);
       if (far < 0 || far > t.run * 3) continue;
       for (const side of [-1, 1]) {
-        if (rng() > 0.95 * Math.exp(-far / t.run)) continue;
-        for (let row = 0; row < (rng() < Math.exp((-3 * far) / t.run) ? 3 : 1); row++) {
-          const off = side * (l.half + 52 + row * 118), u = x - off * Math.sin(turn), v = z + off * Math.cos(turn);
-          if (Math.abs(u) > half || Math.abs(v) > half || !taken.every((o) => Math.hypot(o.x - u, o.z - v) > o.r + 40) || !dry(u, v, 50)) continue;
-          const b = lone(90, u, v), deep = 74;
-          house(b, kit, kit, 0, 0, side < 0 ? turn : turn + Math.PI, b.between(38, 66), deep, rng() < 0.4 ? 2 : 1);
+        if (rng() > 0.92 * thick) continue;
+        for (let row = 0, rows = rng() < thick * 0.35 ? 2 + Math.floor(rng() * 6 * thick) : 1; row < rows; row++) {
+          const off = side * (l.half + 48 + 16 * rng() + row * 74), skew = (rng() - 0.5) * 34 * Math.min(1, row), u = x - off * Math.sin(turn) + skew * Math.cos(turn), v = z + off * Math.cos(turn) + skew * Math.sin(turn);
+          // Along a lane they face it, and not the road.
+          const w = 30 + 32 * rng(), way = (side < 0 ? turn : turn + Math.PI) + (row ? Math.PI / 2 : 0) + (rng() - 0.5) * 0.24;
+          if (Math.abs(u) > half || Math.abs(v) > half || !taken.every((o) => Math.hypot(o.x - u, o.z - v) > o.r + 40) || !dry(u, v, 50) || !strip.free(u, v, w, 66, way)) continue;
+          strip.take(u, v, w, 66, way);
+          const b = lone(90, u, v);
+          house(b, kit, kit, 0, 0, way, w, 62, rng() < 0.2 + 0.5 * thick ? 2 : 1);
           bring(u, v, b);
-          if (row === 0 && side > 0) spots.push({ x, z, r: 190 });
+          if (row % 3 === 0) spots.push({ x: u, z: v, r: 130 });
         }
       }
     }
@@ -112,8 +117,8 @@ export function* countrySteps(place: Place, set: Setting & { biome(x: number, z:
   yield;
   if (once) {
     const near = (list: Stretch[]) => (rng() < 0.3 ? list : []);
-    for (let k = count('left'); k > 0; k--) { const at = find(330, 12, near(roads), 200, 2500, level < 1.5 ? true : null); if (at) { const b = lone(400, at[0], at[1]); left(b, kit, at[2]); settle(b, at[0], at[1], 330, false); } }
-    for (let k = count('stones'); k > 0; k--) { const at = find(420, 16, near(rivers), 300, 2500, true); if (at) { const b = lone(480, at[0], at[1]); stones(b, at[2], WILD.has(set.biome(at[0], at[1]))); settle(b, at[0], at[1], 420, false); } }
+    for (let k = count('left'); k > 0; k--) { const at = find(330, 12, near(roads), 200, 2500, level < 1.5 ? true : null); if (at) { const b = lone(400, at[0], at[1]); left(b, kit, at[2]); settle(b, at[0], at[1], 330, false); spots.push({ x: at[0], z: at[1], r: 90 }); } }
+    for (let k = count('stones'); k > 0; k--) { const at = find(420, 16, near(rivers), 300, 2500, true); if (at) { const b = lone(480, at[0], at[1]); stones(b, at[2], WILD.has(set.biome(at[0], at[1]))); settle(b, at[0], at[1], 420, false); spots.push({ x: at[0], z: at[1], r: 150 }); } }
   }
   for (const p of parts) if (p.use !== Use.Field || !p.order) p.order = rng();
   const free: Town['free'] = (x, z, w, d, turn) => taken.every((t) => Math.hypot(t.x - x, t.z - z) > t.r || t.free(x, z, w, d, turn));
@@ -179,7 +184,7 @@ function mill(b: Builder, kit: Kit, turn: number) {
 
 /** A farm that was given up: roofless walls with trees growing in them, and its field walls running on through the wood. */
 function left(b: Builder, kit: Kit, turn: number) {
-  const at = axes(turn), wall = kit.body.find((m) => m.startsWith('stone') || m.startsWith('wall')) ?? 'stone';
+  const at = axes(turn), wall = kit.body.find((m) => m.startsWith('stone') || m.startsWith('wall')) ?? MOSSY;
   for (const [u, v, w, d] of [[0, 0, 52, 30], [70, 40, 30, 48], [-10, 92, 44, 26]]) {
     if (b.rng() < 0.2) continue;
     shell(b, wall, at, turn, u, v, w, d, b.between(5, 13));
@@ -199,7 +204,7 @@ function shell(b: Builder, mat: Mat, at: (u: number, v: number) => [number, numb
 /** Stone of a people long gone, half under the trees: a hall's columns on their platform, a broken tower, a paved
  *  court, or the mounds of a whole village. */
 function stones(b: Builder, turn: number, wild: boolean) {
-  const at = axes(turn), what = b.rng(), old: Mat = b.rng() < 0.5 ? 'whitestone' : 'stone', tree = (u: number, v: number, big: number) => { const [x, z] = at(u, v); b.add('crown', WOODLAND, Use.Field, x, z, b.rng() * 6, big, big * 1.25, big); };
+  const at = axes(turn), what = b.rng(), old = b.pick<Mat>(['whitestone', 'stone', MOSSY, MOSSY]), tree = (u: number, v: number, big: number) => { const [x, z] = at(u, v); b.add('crown', WOODLAND, Use.Field, x, z, b.rng() * 6, big, big * 1.25, big); };
   if (what < 0.4) { // a hall
     const n = 4 + Math.floor(b.rng() * 4), w = n * 26, d = 84;
     b.add('block', old, Use.Wall, 0, 0, turn, w + 34, 5, d + 30); b.add('block', old, Use.Wall, 0, 0, turn, w + 20, 8, d + 16);
@@ -207,7 +212,9 @@ function stones(b: Builder, turn: number, wild: boolean) {
     for (let i = 0; i < 3; i++) { const [x, z] = at(b.between(-w, w) * 0.6, b.between(-1, 1) * (d / 2 + 30)); b.add('block', old, Use.Wall, x, z, b.rng() * 3, 26, 6, 7); } // fallen ones
   } else if (what < 0.65) { // a tower
     const tall = b.between(26, 74);
-    b.add('tower', old, Use.Wall, 0, 0, turn, 42, tall, 42); b.add('block', old, Use.Wall, ...at(30, 10), turn + 0.5, 30, tall * 0.25, 16);
+    b.add('tower', old, Use.Wall, 0, 0, turn, 42, tall, 42);
+    for (let i = 0; i < 4; i++) { const a = turn + 0.5 + i * 0.95; b.add('block', old, Use.Wall, 18 * Math.cos(a), 18 * Math.sin(a), a + Math.PI / 2, 17, b.between(5, 24), 5, tall); } // one side stands higher
+    b.add('block', old, Use.Wall, ...at(30, 10), turn + 0.5, 30, tall * 0.25, 16);
     fence(b, old, at, turn, 210, 190, 9, 0.5);
   } else if (what < 0.85) { // a court with the stumps of its buildings
     b.add('strip', 'road', Use.Field, 0, 0, turn, 150, 2, 130, 0, 0.9);

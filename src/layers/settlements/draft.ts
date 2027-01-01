@@ -45,6 +45,9 @@ interface Kept {
   districts: (Square & { homes: Home[]; /** Its piece of the town's floor. */ tiles: Part[]; /** What close.ts doesn't build again: broken walls, banners, squares. */ rest: Part[] })[];
 }
 
+/** Side of a district in open country, in feet, where houses are few. */
+const THIN = 3000;
+
 export class Draughtsman {
   private readonly keys = new Names();
   private readonly mats = new Names();
@@ -72,15 +75,15 @@ export class Draughtsman {
     yield;
     const walk = yield* walkSteps(plan);
     yield;
-    const kept: Kept = { plan, floored: plan.floored ?? tileAt, number, districts: [] }, districts = yield* this.split(kept, plan.floored ? () => undefined : tileAt, distant);
+    const kept: Kept = { plan, floored: plan.floored ?? tileAt, number, districts: [] }, districts = yield* this.split(kept, plan.floored ? () => undefined : tileAt, country ? THIN : districtFt(plan.radius), distant);
     plan.parts.length = 0; // its districts hold what is still needed
     this.kept.set(key, kept);
     return { keys: [...this.keys.list], mats: [...this.mats.list], urban: plan.urban, districts, tiles, reach, built, toward, walk, spots: country?.spots };
   }
 
   /** Sorts a plan's parts into districts. Fields go into larger ones. */
-  private *split({ plan, number, districts }: Kept, tileAt: Floored, distant = false): Generator<void, DistrictNumbers[]> {
-    const size = districtFt(plan.radius), by = new Map<string, Square & { part: Part[]; homes: Home[] }>(), out: DistrictNumbers[] = [];
+  private *split({ plan, number, districts }: Kept, tileAt: Floored, size: number, distant = false): Generator<void, DistrictNumbers[]> {
+    const by = new Map<string, Square & { part: Part[]; homes: Home[] }>(), out: DistrictNumbers[] = [];
     const find = (x: number, z: number, step: number) => {
       const i = Math.floor(x / step), j = Math.floor(z / step), key = `${step}/${i}/${j}`;
       let c = by.get(key);
