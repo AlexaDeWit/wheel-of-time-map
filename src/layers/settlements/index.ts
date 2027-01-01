@@ -58,7 +58,7 @@ interface TownState {
   laid: Laid | null; /** Its far fields, and the districts that hold them. */ fields: number; quilts: number; districts: District[];
   /** Has the ground here arrived, does the town need laying out, does it need seating again? */
   known: boolean; stale: boolean; unseated: boolean; seated: number; part: number; ready: boolean; inView: boolean; /** Share of the ground that is water: when it was laid out, and now. */
-  wetness: number; wet: number;
+  wetness: number; wet: number; /** Is there water anywhere about it, where its outer houses may have been put before the shore was known? */ damp: boolean;
   /** The ground that has changed since the town was last seated. `now` is being worked on. */
   box: Box; now: Box;
   grown: number; px: number; /** Feet from the camera to its middle. */ away: number; /** 1 while its largest blocks are all it has, and then back to 0. */ hold: number; shown: boolean; /** What was drawn before it was laid out anew, until the new one is ready. */ old: District[];
@@ -103,6 +103,15 @@ function wetness(t: TownState): number {
     if (isWet(ctx.terrain, [t.place.pos[0] + r * Math.cos(a), t.place.pos[1] + r * Math.sin(a)])) n++;
   }
   return n / 24;
+}
+
+function dampness(t: TownState): boolean {
+  if (t.wet > 0) return true;
+  for (let i = 0; i < 60; i++) {
+    const r = (t.R + ((t.reach - t.R) * (i + 0.5)) / 60) / FEET_PER_MILE, a = i * 2.4;
+    if (isWet(ctx.terrain, [t.pos[0] + r * Math.cos(a), t.pos[1] + r * Math.sin(a)])) return true;
+  }
+  return false;
 }
 
 /** Takes districts off the graphics card. */
@@ -216,7 +225,7 @@ function seatOne(t: TownState, b: Stock, i: number, box?: Box, drowned = false) 
   }
   b.stale[Math.floor(i / BLOCK)] = 1;
   point[0] = t.pos[0] + dx; point[1] = t.pos[1] + dy;
-  own[e] = !drowned && house && t.wet > 0 && !t.level && isWet(ctx.terrain, point) ? WET : b.root[i * 2] < 0 ? ground() : rootOf(t, b, b.root[i * 2]); // docks stand in the water
+  own[e] = !drowned && house && t.damp && !t.level && isWet(ctx.terrain, point) ? WET : b.root[i * 2] < 0 ? ground() : rootOf(t, b, b.root[i * 2]); // docks stand in the water
   own[e + 1] = b.root[i * 2 + 1] < 0 ? own[e] : rootOf(t, b, b.root[i * 2 + 1]);
   if (!b.leans[i]) return;
   const on = b.on[i], laid = b.layered[i], town = t.laid!;
@@ -453,7 +462,7 @@ let lived: Lived | null = null;
 let models3d: { pos: XY; r: number }[] = [], pads: Pad[] = [];
 const fresh = (place: Place, R: number, clear: Clear[], fixed: boolean): TownState => ({
   place, R, reach: R * 1.6, pos: place.pos, elevFt: place.elevFt, clear, fixed, draft: null, job: null, asked: 0, fields: 0, quilts: 0, laid: null, districts: [],
-  known: false, stale: true, unseated: true, seated: 0, part: 0, ready: false, inView: false, wetness: 0, wet: 0, box: everywhere(), now: everywhere(), grown: 0, px: 0, away: Infinity, hold: 0, shown: false, old: [],
+  known: false, stale: true, unseated: true, seated: 0, part: 0, ready: false, inView: false, wetness: 0, wet: 0, damp: false, box: everywhere(), now: everywhere(), grown: 0, px: 0, away: Infinity, hold: 0, shown: false, old: [],
 });
 /** Lets go of a town's plan and all that came of it. */
 function forget(t: TownState) {
@@ -590,7 +599,7 @@ const settlements: Layer = {
         if (step.done) next.draft = null; else if (step.value) { waiting.add(next); next = choose(); continue; } else break;
       }
       if (!next.seated && !next.part) { // a new round: the coast may have sharpened, also while the plan was drawn up
-        next.wet = wetness(next);
+        next.wet = wetness(next); next.damp = dampness(next);
         if (!next.port && Math.abs(next.wet - next.wetness) > 0.2) { next.stale = true; continue; }
       }
       if (!seat(next, until)) break;

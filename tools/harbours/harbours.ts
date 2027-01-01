@@ -174,7 +174,10 @@ export function waterAt(ctx: Ctx, ground: Ground, place: Place, all: Line[], riv
   }
   // The sea, or a lake. The nearest shore with open water before it.
   const known = new Map<number, boolean>(), CELL = 50;
+  // A city's wall runs straight on over a cove, and nothing is moored behind it.
+  const walled = (x: number, z: number) => place.type === 'city' && Math.hypot(x - shift[0], z - shift[1]) < R + 40;
   const wet = (x: number, z: number) => {
+    if (walled(x, z)) return false;
     const i = Math.round(x / CELL), j = Math.round(z / CELL), key = i * 100003 + j;
     let v = known.get(key);
     if (v === undefined) { const p = world(i * CELL, j * CELL), b = ground.biome(p); known.set(key, (v = b === Biome.Lake || ground.ft(p, 11) < -1.5)); }
@@ -195,7 +198,7 @@ export function waterAt(ctx: Ctx, ground: Ground, place: Place, all: Line[], riv
   const { a, far } = way, c = Math.cos(a), s = Math.sin(a), wind = a + Math.PI + 0.5;
   const bank = (t: number) => {
     const x = shift[0] - s * t, z = shift[1] + c * t;
-    for (let d = Math.max(-R, far - 2500); d < far + 1800; d += 25) if (wet(x + c * d, z + s * d) && wet(x + c * (d + 80), z + s * (d + 80))) return { x: x + c * d, z: z + s * d, out: a };
+    for (let d = Math.max(-R, far - 2500); d < far + 1800; d += 25) if (wet(x + c * d, z + s * d) && wet(x + c * (d + 80), z + s * (d + 80))) return walled(x + c * (d - 30), z + s * (d - 30)) ? null : { x: x + c * d, z: z + s * d, out: a };
     return null;
   };
   return { river: false, roads, across: 9000, wet, bank, off: (t, d) => ({ x: shift[0] + c * (far + d) - s * t, z: shift[1] + s * (far + d) + c * t, lie: wind }) };

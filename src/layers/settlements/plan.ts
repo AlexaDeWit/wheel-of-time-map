@@ -395,7 +395,7 @@ function addMark(b: Builder, mark: Mark, kit: Kit, R: number, heart: number, slo
       b.add('gable', 'roof', Use.Mark, x, z, q, 82, 22, 42, 24, 1); b.add('body', 'wood', Use.House, x + 62, z + 14, q, 56, 12, 26); b.add('gable', b.pick(kit.roof), Use.House, x + 62, z + 14, q, 56, 14, 26, 12);
       break;
     }
-    case 'banners': case 'masts': break; // hung on houses and docks below
+    case 'banners': break; // hung on houses below
   }
 }
 

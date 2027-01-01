@@ -45,9 +45,9 @@ export function toShore(ground: Pick<Ground, 'ft' | 'biome'>, { pos }: Place, R:
     // Shores bend, so it stands back until hardly any of the town is in the water.
     const { a } = way, at = (back: number): XY => [pos[0] + Math.cos(a) * (d - back), pos[1] + Math.sin(a) * (d - back)];
     const share = ([x, y]: XY) => { let n = 0; for (let i = 0; i < 200; i++) { const r = 1.04 * R * Math.sqrt((i + 0.5) / 200); if (wet(x + r * Math.cos(i * 2.4), y + r * Math.sin(i * 2.4))) n++; } return n / 200; };
-    let best = at(R * 0.9), least = share(best);
-    if (d <= R + 0.1 && share(pos) < 0.015) return pos;
-    for (let back = 1; back <= 1.45 && least >= 0.015; back += 0.05) { const to = at(R * back), s = share(to); if (s < least) { least = s; best = to; } }
+    if (d <= R * 1.25 && share(pos) < 0.005) return pos;
+    let best = at(R), least = share(best);
+    for (let back = 1.05; back <= 1.6 && least >= 0.005; back += 0.05) { const to = at(R * back), s = share(to); if (s < least) { least = s; best = to; } }
     return best;
   }
   return null;
