@@ -358,7 +358,7 @@
     {"id": "aesdaishar-palace", "value": 23, "unique": 3},
     {"id": "black-tower-foundations", "value": 20, "unique": 1},
     {"id": "hall-of-the-counsels", "value": 19, "unique": 2},
-    {"id": "mayene-palace", "value": 18, "unique": 1},
+    {"id": "mayene-palace", "value": 18, "unique": 3},
     {"id": "illian-council-hall", "value": 16, "unique": 1},
     {"id": "illian-kings-palace", "value": 15, "unique": 1},
     {"id": "white-bridge", "value": 12, "unique": 1},
@@ -378,6 +378,8 @@
     {"id": "great-fish-market", "value": 6, "unique": 1},
     {"id": "kandori-guild-hall", "value": 6, "unique": 1},
     {"id": "origan-gate", "value": 6, "unique": 1},
+    {"id": "mayene-oil-works", "value": 4, "unique": 1},
+    {"id": "mayene-shipyard", "value": 4, "unique": 1},
     {"id": "panarchs-circle", "value": 4, "unique": 1},
     {"id": "jehannah-palace", "value": 2, "unique": 1}
   ]
