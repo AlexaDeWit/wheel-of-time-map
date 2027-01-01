@@ -1,7 +1,7 @@
 // Trees, from the tree cover in the terrain's tiles. They stand on one lattice for the whole world, and only
 // low flight shows them: from higher up the style's cloth draws the woods, so that no tree is a loose speck on
-// it. With distance every second row and column shrinks away while the rest grow to at most four times their size and join into one canopy,
-// and at the end the last ones sink into the ground. They stand in woods, never alone on open land.
+// it. Every tree keeps its true size. With distance every second row and column shrinks away, while the rest come to stand
+// for the wood round them: a low canopy over the same ground, no taller than a tree. At the end it sinks into the ground. They stand in woods, never alone on open land.
 //
 // Trees grow on the page once, when their ground comes into view, and stay on the graphics card, which picks each frame
 // which to draw and how finely (core/picked.ts). So nothing already seen near by is sent again.
@@ -13,7 +13,7 @@ import { sceneUniforms, turned, warm, type F, type V3 } from '../../core/shader'
 import { isFilled, type Pad } from '../../core/pad';
 import { padsOf } from '../../core/pads';
 import { footprints, onFootprint, sector } from '../settlements/footprint';
-import { Sheet, treeFar, treeNear } from '../settlements/shapes';
+import { Sheet, treeClump, treeFar, treeNear } from '../settlements/shapes';
 import { coverAt } from '../settlements/site';
 
 const SPACING = 74 / FEET_PER_MILE;   // between trees up close
@@ -21,26 +21,28 @@ const CELLS = 8;                      // trees along a chunk's side
 const TOP = 3;                        // coarsest level
 /** Tree cover from which there is a wood. */
 const WOOD = 0.35;
-const BIGGEST = 4;                    // times a tree's own size
+const BIGGEST = 4;                    // times as wide as a tree is the wood it may stand for
 const REACH = 7, FARTHEST = 4.2;      // where the last trees sink away: times `near`, and miles
-const POWER = 0.75;                   // how fast trees grow with distance
-const NEAR = { low: 0.7, mid: 1.2, high: 1.8 } as const;               // miles before they start to
+const POWER = 0.75;                   // how fast they come to stand for more with distance
+const NEAR = { low: 0.7, mid: 1.2, high: 1.8 } as const;               // miles before they start to stand for others
 /** Within this many miles a tree has its trunk and all its boughs, give or take a fifth, so that no line shows. */
 const DETAIL = { low: 0.2, mid: 0.25, high: 0.35 } as const;
 /** Squares of trees kept: enough for all round the camera, and some to come back to. */
 const SLOTS = { low: 3_000, mid: 4_800, high: 7_000 } as const;
-/** Trees drawn at once. With more in view, they start to grow and thin out nearer by. */
-const BUDGET = { low: 7_000, mid: 18_000, high: 40_000 } as const;
+/** Triangles drawn at once. With more in view, trees start to stand for their neighbours nearer by. */
+const BUDGET = { low: 200_000, mid: 600_000, high: 1_500_000 } as const;
+/** The most of one shape in view. */
+const ROOM = { low: 24_000, mid: 50_000, high: 120_000 } as const;
 const SLICE_MS = { low: 3, mid: 4, high: 5 } as const;
 
 type Kind = 'broad' | 'conifer' | 'dead' | 'scrub';
-/** Each has a near and a far shape, but the last has one for both. */
-const KINDS: Kind[] = ['broad', 'conifer', 'dead', 'scrub'], SCRUB = 3;
+/** Each comes as a whole tree, a plainer one and four crowns in one, but the last has one shape for all. */
+const KINDS: Kind[] = ['broad', 'conifer', 'dead', 'scrub'], SCRUB = 3, SHAPES = [treeNear, treeFar, treeClump];
 const ROLE: Record<Kind, Role> = { broad: 'leaf', conifer: 'leaf', scrub: 'leaf', dead: 'blighted' };
 const PLAIN: Partial<Record<Kind, [number, number][]>> = { scrub: [[0.5, -0.1], [0.42, 0.6], [0, 1]] };
-function treeShape(kind: Kind, close: boolean): BufferGeometry {
-  const rings = PLAIN[kind], needles = kind === 'conifer' || kind === 'dead';
-  return rings ? new Sheet().lathe(rings, 5, 0.14).build() : close ? treeNear(needles) : treeFar(needles);
+function treeShapes(kind: Kind): BufferGeometry[] {
+  const rings = PLAIN[kind];
+  return rings ? [new Sheet().lathe(rings, 5, 0.14).build()] : SHAPES.map((make) => make(kind === 'conifer' || kind === 'dead'));
 }
 
 /** Even hash of a lattice point, 0 to 1. */
@@ -66,7 +68,7 @@ interface Chunk {
 const FIELDS = 8, RANKS = 8;
 const TREE_FT: Record<Kind, [wide: number, tall: number]> = { broad: [100, 76], conifer: [70, 100], scrub: [38, 22], dead: [60, 84] };
 
-// uGrow: distance where trees start to grow, and how fast.
+// uGrow: distance where trees start to stand for others, and how fast.
 const uGrow = uniform(new Vector2(1, POWER)).setGroup(renderGroup), uCut = uniform(100).setGroup(renderGroup), uDetail = uniform(0.2).setGroup(renderGroup);
 /** The sides of the view, from the eye. */
 const sides = Array.from({ length: 6 }, () => new Vector4()), uSides = uniformArray(sides, 'vec4').setGroup(renderGroup);
@@ -85,12 +87,16 @@ function pick(t: Thing) {
   const { root, away, kind, big, stay } = standing(t), seen = stay.greaterThan(0.01).toVar() as any, wide = big.mul(130 / FEET_PER_MILE).mul(t.own[0].w);
   Loop(6, ({ i }: any) => { const side = uSides.element(i) as any; seen.assign(seen.and(side.xyz.dot(root).add(side.w).greaterThan(wide.negate()))); });
   const near = away.lessThan(uDetail.mul(float(0.8).add(t.own[1].w.mul(0.4))));
-  return select(seen, select(kind.equal(SCRUB), int(SCRUB * 2), int(kind).mul(2).add(select(near, int(0), int(1)))), int(-1)) as any;
+  return select(seen, select(kind.equal(SCRUB), int(SCRUB * SHAPES.length), int(kind).mul(SHAPES.length).add(select(near, int(0), select(big.lessThanEqual(1), int(1), int(2))))), int(-1)) as any;
 }
 const rooted = (pool: Picked): Placing => (p) => {
   const t = pool.thing(), { root, kind, big, stay } = standing(t), [a, b] = t.own, size = sized(kind).mul(a.w).toVar(), c = cos(b.x).mul(size.x), s = sin(b.x).mul(size.x);
   const axes: [V3, V3, V3] = [vec3(c, 0, s), vec3(0, size.y, 0), vec3(s.negate(), 0, c)];
-  return { fromEye: root.add(turned(axes, p).mul(big).mul(stay).mul(vec3(1, pow(big, -0.5), 1))), axes, seed: b.w, tint: vec3(b.z.mul(attribute<'float'>('aBand', 'float'))) };
+  // No tree grows taller with distance. The four crowns of a far one move apart until they cover the ground of four trees,
+  // each still a tree wide. Farther off, where a crown is a few pixels, they spread over the ground of sixteen.
+  const band = attribute<'float'>('aBand', 'float'), crown = band.div(4).floor().toVar(), wide = select(crown.lessThan(0.5), big, max(1, big.div(2))).toVar();
+  const corner = vec3(select(crown.mod(2).lessThan(0.5), -1, 1), 0, select(crown.lessThan(2.5), -1, 1)).mul(big.sub(wide).div(2));
+  return { fromEye: root.add(turned(axes, p.mul(vec3(wide, 1, wide)).add(corner)).mul(stay)), axes, seed: b.w, tint: vec3(b.z.mul(band.sub(crown.mul(4)))) };
 };
 
 let ctx: Ctx, stops: (() => void)[] = [], near = 1, limit = 1, asked = false, some = false, pool: Picked, shapes: BufferGeometry[] = [];
@@ -110,7 +116,7 @@ function dress(style: StylePack) {
   for (const m of materials) m.dispose();
   const tint: Partial<Record<Kind, Biome>> = { broad: Biome.Forest, conifer: Biome.Conifer, scrub: Biome.Hills };
   materials = KINDS.map((k) => style.material(ROLE[k], { place: rooted(pool), tint: tint[k] === undefined ? undefined : style.biomeColor[tint[k]] }));
-  pool.meshes.forEach((m, i) => { m.material = materials[i >> 1]; });
+  pool.meshes.forEach((m, i) => { m.material = materials[Math.floor(i / SHAPES.length)]; });
 }
 
 const lap = () => ctx.world.meta.xMax - ctx.world.meta.xMin;
@@ -179,9 +185,9 @@ const heightOver = () => Math.max(0, ctx.camera.position.y - (ctx.terrain.elevFt
 function weigh() {
   const mine = pool, most = NEAR[ctx.quality.tier], cap = BUDGET[ctx.quality.tier], then = near;
   asked = true;
-  mine.counted(ctx.renderer).then((each) => {
+  mine.counted(ctx.renderer).then(() => {
     if (mine !== pool) return;
-    const total = each.reduce((a, b) => a + b, 0);
+    const total = mine.triangles;
     if (total > cap) limit = Math.max(most * 0.2, then * Math.max(0.6, (cap / total) ** 0.6));
     else if (total < cap * 0.75) limit = Math.min(most, then * 1.15);
     if (total > cap * 1.5) near = limit; // a turn into a deep wood
@@ -256,8 +262,8 @@ const vegetation: Layer = {
     ctx = c;
     pads = [...padsOf(c.world).values()];
     near = limit = NEAR[c.quality.tier];
-    shapes = KINDS.flatMap((k) => (k in PLAIN ? [treeShape(k, false)] : [treeShape(k, true), treeShape(k, false)]));
-    pool = new Picked({ slots: SLOTS[c.quality.tier], perSlot: CELLS * CELLS, own: FIELDS / 4, slot: 1, shapes, room: BUDGET[c.quality.tier] * 4, pick });
+    shapes = KINDS.flatMap(treeShapes);
+    pool = new Picked({ slots: SLOTS[c.quality.tier], perSlot: CELLS * CELLS, own: FIELDS / 4, slot: 1, shapes, room: ROOM[c.quality.tier], pick });
     dress(c.style);
     for (const m of pool.meshes) c.scene.add(m);
     warm(pool.meshes[0], c); // the others share its shader
