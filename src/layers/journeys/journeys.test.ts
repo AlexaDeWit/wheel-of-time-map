@@ -90,12 +90,16 @@ describe('roads', () => {
     expect(ships.length).toBeGreaterThan(2);
     for (const s of ships) {
       const miles = long(s.way!), n = Math.ceil(miles / 8);
-      let ashore = 0;
+      const ashore: boolean[] = [];
       for (let i = 0; i <= n; i++) {
         const p = along(s.way!, i / n);
-        if (near.some((r) => inRing(p[0], p[1], r, lap)) && !water.some((q) => Math.hypot(q[0] - p[0], q[1] - p[1]) < 25)) ashore++; // neither at sea nor on a river
+        ashore.push(near.some((r) => inRing(p[0], p[1], r, lap)) && !water.some((q) => Math.hypot(q[0] - p[0], q[1] - p[1]) < 25)); // neither at sea nor on a river
       }
-      expect((ashore / n) * miles, `${s.journey.name}, to ${s.title}: miles over land of ${miles.toFixed(0)}`).toBeLessThan(60);
+      // The ends are the way between a place and its shore. That is longest from Tremalking, whose place is the middle of the island.
+      const out = ashore.indexOf(false), back = ashore.lastIndexOf(false), at = `${s.journey.name}, to ${s.title}: miles over land of ${miles.toFixed(0)}`, each = miles / n;
+      expect(out, at).toBeGreaterThanOrEqual(0);
+      expect(Math.max(out, n - back) * each, `${at}, at an end`).toBeLessThan(70);
+      expect(ashore.slice(out, back).filter(Boolean).length * each, `${at}, on the way`).toBeLessThan(30);
     }
   });
 });
