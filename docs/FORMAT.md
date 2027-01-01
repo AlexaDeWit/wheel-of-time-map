@@ -8,6 +8,8 @@ For every research and build thread. Fields marked **required** must be there. L
 
 Peoples have their own, simpler records in `research/peoples/`: see `PEOPLES.md`.
 
+Journeys have theirs in `research/journeys/`: see the end of this page.
+
 ## Coordinates
 
 - One flat plane for the whole world, in **book miles**. `x` grows east, `y` grows north. `pos` is `[x, y]`.
@@ -116,3 +118,15 @@ Books only describe what the story needs. A lived-in place needs more, and real 
 ## Wording
 
 Write `look` and `terrain` in your own words. Keep any quotation under about 15 words. Do not trace or copy published map artwork: we record facts and draw our own map.
+
+## Journeys
+
+`research/journeys/<book>.json` follows the travellers through one novel, for routes that can be flown and a map that changes with the story. Nothing draws them yet. `npm run check:tools` checks them.
+
+- A **journey** is one group on one way: `who`, and its `stops` in order. When a group splits, each part is a new journey, `from` the one before. Journeys with the same `order` happen side by side.
+- A **stop** has `at`, a place id, or `near`, one or more ids, when the books don't say where. Never turn a `near` into a point without showing that it is a guess.
+- `days` is `[fewest, most]` from arriving at the stop before to arriving at this one, nights spent there included, and 0 is the same day or night. Leave it out when nothing supports a number, and say in `reckoned` how it was worked out if the book gives none. `after` says how the books put it, in our own words, and `by` how they travelled.
+- `basis` is `book`, or `inferred` with a `why`. Give the chapters actually read.
+- `who` on a stop means only they went there.
+- `spoils` is the book a reader must have finished before seeing it. A stop whose place only a later book names has its own.
+- `doubts` lists where a journey and the map disagree. Settle one by moving the place in its own change, then take it off the list.
