@@ -8,6 +8,7 @@
 import { Frustum, Matrix4, Sphere, Vector2, Vector3, Vector4, type BufferGeometry, type Material } from 'three/webgpu';
 import { Loop, attribute, clamp, cos, float, int, length, log2, max, min, pow, renderGroup, select, sin, smoothstep, uniform, uniformArray, vec3 } from 'three/tsl';
 import { Biome, FEET_PER_MILE, type Ctx, type Layer, type Placing, type Role, type StylePack } from '../../contracts';
+import { bent, globe } from '../../core/globe';
 import { Picked, type Thing } from '../../core/picked';
 import { sceneUniforms, turned, warm, type F, type V3 } from '../../core/shader';
 import { isFilled, type Pad } from '../../core/pad';
@@ -84,7 +85,7 @@ function standing({ own: [a, b], slot: [from] }: Thing) {
 const sized = (kind: F): V3 => KINDS.reduceRight((rest: V3, k, i) => { const [w, h] = TREE_FT[k]; return select(kind.equal(i), vec3(w, h, w).div(FEET_PER_MILE), rest) as V3; }, vec3(0));
 /** The card's choice: out of sight or shrunk away, or else whole, plainer, or four crowns. */
 function pick(t: Thing) {
-  const { root, away, kind, big, stay } = standing(t), seen = stay.greaterThan(0.01).toVar() as any, wide = big.mul(130 / FEET_PER_MILE).mul(t.own[0].w);
+  const { root: flat, away, kind, big, stay } = standing(t), root = globe ? globe.closeBy(flat).toVar() : flat, seen = stay.greaterThan(0.01).toVar() as any, wide = big.mul(130 / FEET_PER_MILE).mul(t.own[0].w);
   Loop(6, ({ i }: any) => { const side = uSides.element(i) as any; seen.assign(seen.and(side.xyz.dot(root).add(side.w).greaterThan(wide.negate()))); });
   const near = away.lessThan(uDetail.mul(float(0.8).add(t.own[1].w.mul(0.4))));
   const many = big.greaterThan(float(1).add(t.own[1].w.mul(0.15))); // each at its own distance, so that no line shows
@@ -232,6 +233,7 @@ function look(square: Square) {
     const bare = !c || c.high < c.low, low = bare ? ctx.terrain.elevFt([x + size / 2, y + size / 2]) : c!.low, high = bare ? low : c!.high;
     ctx.space.toScene([x + size / 2, y + size / 2], (low + high) / 2, at);
     ball.set(at, size * 0.75 + 0.3 * d ** 0.5 + 0.15 * d + ((high - low) / 2 / FEET_PER_MILE) * ctx.space.exaggeration);
+    bent(ball.center);
     if (!frustum.intersectsSphere(ball)) return [];
     if (!c) chunks.set(key, (c = { square, key, level, i, j, x, y, size, slot: -1, low: Infinity, high: -Infinity, stale: true, seen: round, away: d }));
     c.seen = round; c.away = d;

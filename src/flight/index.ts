@@ -1,6 +1,7 @@
 // Moves the camera. rig.ts holds how it moves, gestures.ts and steering.ts what people do with their hands.
 import { PerspectiveCamera } from 'three/webgpu';
 import type { Ctx, Flight, ServiceLayer, XY } from '../contracts';
+import { globe } from '../core/globe';
 import { standingFt } from '../core/ground';
 import { isBlocked } from '../layers/settlements/footprint';
 import { Controls } from './controls';
@@ -44,7 +45,7 @@ const flight: ServiceLayer<FlightService> = {
   name: 'flight', service,
   init(c) {
     ctx = c;
-    const { signal } = off, mine = new Rig(c.world.meta, (p) => standingFt(ctx.terrain, p), isBlocked);
+    const { signal } = off, mine = new Rig(c.world.meta, (p) => standingFt(ctx.terrain, p), isBlocked, globe);
     rig = mine;
     c.camera.rotation.order = 'YXZ';
     const still = matchMedia('(prefers-reduced-motion: reduce)');

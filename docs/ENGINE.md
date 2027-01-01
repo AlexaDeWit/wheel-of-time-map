@@ -67,6 +67,19 @@ One rule for every layer: **whatever changes in view changes gradually, and no f
 - Water runs downhill inside its banks. Grown ground knows nothing of rivers, so `channels.ts` cuts each one down to its recorded height, raises lower land beside it, and makes the land slope towards it for about 4 miles. Lake shores are treated the same. `channels.test.ts` walks every river on the ground as drawn, near and far. After a change to either, or to rivers in the bake, run it on the real world: `BAKE=public/world npx vitest run src/layers/terrain/channels.test.ts`.
 - Baked detail fades out over the last 40 samples beside a missing neighbour, so uneven depth leaves no step. Keep what matters in a spot further in than that.
 
+## The globe (on trial)
+
+`?globe` in the address draws the same world on a sphere. The live map stays flat until Alexandra has tried it. `src/core/globe.ts` explains how it works.
+
+- Work in flat book miles and scene units as always. The globe comes in at the very last step, and near the camera the two agree.
+- In a shader, go from a scene position to the screen with `toClip()`, `toView()` or `toClipAlong()`, or put a vector from the eye through `eyed()`. The camera's matrices alone are wrong on the globe. Give `sight()` the vertex's own position, not a varying.
+- On the CPU, put a scene position through `bent()` before measuring its distance from the camera, its place on screen or whether it is in view. three.js culls by flat positions, so the app lets it do so only within 5 miles.
+- `globe` is null on the flat map, and then none of this costs anything. In `src/flight/rig.ts`, move with `go()` and measure with `way()`.
+- Heights are always twice the real ones there, until the flat map is at true height too.
+- Round the poles, where no book says anything, `Surface.bare` tells the style how unfinished the map is. Styles may ignore it.
+- `node tools/globe/look.mjs OUT orbit pole street` takes pictures. `flight`, `steady` and `popping` take `--globe`.
+- Where each place lies on it: `tools/globe/layout.py`, and what gave way: `world/skeleton/globe-report.md`.
+
 ## Phone budget
 
 The flight fails above 150 draw calls or 500,000 triangles in total on `low`. Rough shares. They add up to more than the limit, because the ground takes the most from high up, where towns are small:

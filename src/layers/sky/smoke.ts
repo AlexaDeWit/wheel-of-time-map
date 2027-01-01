@@ -2,9 +2,9 @@
 // The vent's world scale is its radius. A pack without shade.smoke has no smoke.
 // A plume is one flat piece that faces the camera. Puffs only shape its outline, so it never falls apart.
 import { Mesh, PlaneGeometry, Vector3, Vector4, type Node, type NodeMaterial, type Object3D } from 'three/webgpu';
-import { Discard, cameraProjectionMatrix, cameraViewMatrix, length, mix, modelWorldMatrix, positionGeometry, uniform, uniformArray, varying, vec3, vec4 } from 'three/tsl';
+import { Discard, cameraProjectionMatrix, length, mix, modelWorldMatrix, positionGeometry, uniform, uniformArray, varying, vec3, vec4 } from 'three/tsl';
 import type { Ctx, Frame, StylePack } from '../../contracts';
-import { columnOf, styledMaterial, unview } from '../../core/shader';
+import { columnOf, styledMaterial, toView, unview } from '../../core/shader';
 
 const PUFFS = 18;
 const DRIFT = 0.011;     // lives a second
@@ -21,7 +21,7 @@ const smooth = (a: number, b: number, x: number) => { const t = Math.min(1, Math
 
 function makeMaterial({ shade }: StylePack, p: Plume): NodeMaterial {
   const puffs = uniformArray(p.puffs, 'vec3'), age = uniform(p.age), box = uniform(p.box), ventMiles = uniform(0).onRenderUpdate(() => p.miles);
-  const corner = mix(box.xy, box.zw, positionGeometry.xy), vent = cameraViewMatrix.mul(vec4(columnOf(modelWorldMatrix, 3), 1)).xyz;
+  const corner = mix(box.xy, box.zw, positionGeometry.xy), vent = toView(columnOf(modelWorldMatrix, 3));
   const view = vent.add(vec3(corner.mul(columnOf(modelWorldMatrix, 0).x), 0));
   const at = varying(corner), eye = varying(unview(view)), far = varying(length(vent)); // one distance for the whole plume, so it has one thread size
   return styledMaterial({

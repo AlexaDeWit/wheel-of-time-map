@@ -4,6 +4,7 @@
 // A town is split into districts, and each picks its own detail. Far off, a few big shapes stand for many
 // houses. Nearer, every terrace is there at its own size. Within a short walk, close.ts builds the real thing.
 import { Frustum, Matrix4, Sphere, Vector3 } from 'three/webgpu';
+import { bent } from '../../core/globe';
 import { FEET_PER_MILE, type Ctx, type Landmark, type Layer, type Place, type XY } from '../../contracts';
 import { sector, SECTORS, setFootprint, setWays } from './footprint';
 import { closeUp, FLOOR_FT, floorSteps, SEEN, type Floored } from './close';
@@ -279,6 +280,7 @@ function look(d: District) {
   if (t.px <= SPECK) { d.inView = false; d.feet = Infinity; pool.want(d.far, null); leave(d); near.delete(d); return; }
   space.toScene(t.pos, t.elevFt, at);
   ball.center.set(at.x + d.x * k, (d.elevFt / FEET_PER_MILE) * space.exaggeration, at.z + d.z * k);
+  bent(ball.center);
   const away = camera.position.distanceTo(ball.center);
   d.feet = Math.max(1, away / k - d.half * 1.45); // from its nearest corner
   ball.radius = (d.half * 1.45 + 60) * k + away * 0.05;
@@ -409,6 +411,7 @@ const settlements: Layer = {
     let next: TownState | undefined, rank = 0;
     for (const t of towns) {
       space.toScene(t.pos, t.elevFt, at);
+      bent(at);
       const away = Math.max(1e-3, at.distanceTo(camera.position));
       t.px = ((t.R * FT) / away) * k;
       t.inView = t.px > SPECK && frustum.intersectsSphere(ball.set(at, t.reach * FT + away * 0.12));

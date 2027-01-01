@@ -217,6 +217,9 @@ export interface Surface {
   shore: Node<'float'>;     // samples from the shore, positive on land
   trees: Node<'float'>;     // 0..1
   guess: Node<'float'>;     // 0 well sourced, 1 guessed
+  /** Only on the globe, round the poles, where no book says anything: 0..1 how unfinished the map is there, how far
+   *  round the world east of an edge (0..1), and the miles of a whole lap at this latitude. */
+  bare?: { much: Node<'float'>; round: Node<'float'>; lap: Node<'float'> };
   viewMiles: Node<'float'>;
   biomeA: Node<'int'>; biomeB: Node<'int'>; biomeMix: Node<'float'>;
   baseColor: Node<'vec3'>;  // biomeColor of A and B, already mixed
