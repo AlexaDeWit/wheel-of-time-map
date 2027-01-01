@@ -128,6 +128,7 @@ They are written in TSL, three.js's shader language in TypeScript. There is no G
 - `shade.water()` gets `s.shore` in **miles**, not samples: 0 at the shore, negative outwards. On a river it is the distance in from the nearer bank.
 - `flow` is 0 on seas and lakes. On a river it is 1 plus the miles downstream from the source, so `(flow, s.shore)` are coordinates that follow the current.
 - Roads call `shade.terrain()` with `s.baseColor` set to `roads.color` and biome `Beach`. `roads.dash` is in CSS pixels.
+- Rivers and roads keep one course from every height, to within about two pixels. A town only stays on its bank if it keeps its size on the ground too.
 - A road stops at a river. Water under 900 ft across gets a plain stone bridge in the `stone` material, unless a landmark stands there. Wider water gets none.
 
 ## Style packs

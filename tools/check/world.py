@@ -15,6 +15,7 @@ from PIL import Image
 
 N = 259
 ROOT = 8192
+BANKS = Path(__file__).parents[1] / "solve" / "banks.json"
 LAKE, ICE = 2, 19
 TILE_LIMIT = 170_000
 TOTAL_LIMIT = 150_000_000
@@ -168,6 +169,27 @@ def check_rivers(world, tiles, say):
             say(f"river {i} ends on dry land at {p[-1][:2].round().tolist()}, {p[-1][2]:.0f} ft up")
 
 
+def check_banks(world, say, banks=None):
+    """Towns stand on the bank the books put them on, and not in the river. Looking downstream, left is left."""
+    banks = json.loads(BANKS.read_text()) if banks is None else banks
+    lines = {ln["id"]: np.array(ln["points"], float) for ln in world["lines"]}
+    places = {p["id"]: p for p in world["places"]}
+    for b in banks:
+        if b["place"] not in places or b["river"] not in lines:
+            continue  # the test world has neither
+        q, at = lines[b["river"]], np.array(places[b["place"]]["pos"], float)
+        a, way = q[:-1, :2], np.diff(q[:, :2], axis=0)
+        t = np.clip(((at - a) * way).sum(1) / np.maximum((way ** 2).sum(1), 1e-18), 0, 1)
+        off = at - a - t[:, None] * way
+        k = int(np.hypot(*off.T).argmin())
+        # At a bend the nearest point is a corner, so judge by the way the river runs through it.
+        along = q[min(k + 2, len(q) - 1), :2] - q[max(k - 1, 0), :2] if t[k] in (0, 1) else way[k]
+        if (along[0] * off[k][1] - along[1] * off[k][0] > 0) != (b["bank"] == "left"):
+            say(f"{b['place']} is on the wrong bank of {b['river']}: {b['says']} ({b['src']})")
+        elif np.hypot(*off[k]) < q[k, 3] / 2:
+            say(f"{b['place']} stands in {b['river']}")
+
+
 def check_valleys(world, tiles, say):
     """Water lies lowest: on the finest baked tiles, no river or lake stands above the land beside it."""
     meta = world["meta"]
@@ -229,6 +251,7 @@ def check(folder, against=None, target=None):
     check_cover(world, tiles, problems.append)
     check_records(world, tiles, problems.append)
     check_rivers(world, tiles, problems.append)
+    check_banks(world, problems.append)
     check_valleys(world, tiles, problems.append)
     if against:
         check_against(world, json.loads(Path(against).read_text()), target, problems.append)
