@@ -1,5 +1,6 @@
 // Where people can stand in a town, and what they can't walk through. Pure, like plan.ts. Feet from the town's centre.
-import { Use, walk, type Town } from './plan';
+import { Use, walk } from './basics';
+import type { Town } from './plan';
 
 const CLEAR = 15, CELL = 220;
 interface Solid { x: number; z: number; turn: number; w: number; d: number }

@@ -68,8 +68,5 @@
    {"at": "stone-of-tear", "after": "on the day they take them", "what": "They bring the three women back to the fortress where they already lodge, as bait for Rand.", "basis": "book", "src": [{"book": "TDR", "ch": 51}, {"book": "TDR", "ch": 52}, {"book": "TDR", "ch": 54}, {"book": "TDR", "ch": 55}]}
   ]}
  ],
- "doubts": [
-  {"about": ["jurene", "aringill"], "what": "Jurene looks too far from Aringill. Mat’s ship passes the stranded Blue Crane, less than two hours’ walk above Jurene, and reaches Aringill before sunset the next day. People leaving Cairhien also go on from Jurene to villages nearer Aringill. The map has 266 miles.", "suggest": "Move Jurene down the Erinin, to about 80 miles from Aringill and 125 at most, counting the river’s bends and sailing by night. Its position error is 60 and should have been wider. This rests on Mat’s stranded ship being the Blue Crane.", "src": [{"book": "TDR", "ch": 37}, {"book": "TDR", "ch": 39}, {"book": "TDR", "ch": 40}, {"book": "TDR", "ch": 46}]},
-  {"about": ["samaha", "tallan", "fyall"], "what": "Samaha and Fyall may be too far apart. The likeliest reading puts Samaha, Tallan and Fyall in one day’s ride. The map has about 94 miles from first to last, and the hardest ride we allow is about 65 in a straight line.", "suggest": "Bring the three closer together, within their errors of 60 miles. By another reading the one day belongs to the three villages before Samaha, so treat this as a small point.", "src": [{"book": "TDR", "ch": 33}]}
- ]
+ "doubts": []
 }

@@ -1,7 +1,7 @@
 // Ways to put Tairen parts together. See parts.ts.
 import { Biome } from '../../contracts';
 import { DARK, SLATE, TILE, type Mat } from '../../layers/settlements/kits';
-import { EAVES } from '../../layers/settlements/plan';
+import { EAVES } from '../../layers/settlements/basics';
 import { EAVE, SAG, signs, type Plot, type Raise, type Say } from '../format';
 import { SWEEP } from './parts';
 

@@ -6,8 +6,7 @@ import { Loop, abs, attribute, clamp, float, floor, fract, int, length, mix, mod
 import type { Biome, Ctx, Placing, Role, StylePack } from '../../contracts';
 import { Picked, type Thing } from '../../core/picked';
 import { eyed, sceneUniforms, seedOf, turned, warm, type F, type V3 } from '../../core/shader';
-import { SEEN as OWN } from './close';
-import { Use, USES } from './plan';
+import { SEEN as OWN, Use, USES } from './basics';
 import { AT, BLOCK, DYED, LAYERED, PAINT, PART, ROW, upTo, type Numbers } from './stock';
 import { brought, shape, type Shape } from './shapes';
 
@@ -29,8 +28,9 @@ export const RISEN = 0.8;
 const uEyeY = uniform(0).setGroup(renderGroup);
 /** The sides of the view, from the eye. */
 const sides = Array.from({ length: 6 }, () => new Vector4()), uSides = uniformArray(sides, 'vec4').setGroup(renderGroup);
-/** Kinds there can be: a shape and its material each. One that has a plain form takes two. */
-const KINDS = 104, MOST_KINDS = 256;
+/** Kinds there can be at once: a shape and its material each. One that has a plain form takes two. A street of houses from a
+ *  kit takes some 60, and a palace up to 250. */
+const KINDS = { low: 224, mid: 384, high: 512 } as const, MOST_KINDS = 512;
 /** For each kind, how far its plain form differs from it along each side, as a share of that side. Then what stands in
  *  for it: 0 nothing ever does, 1 the next kind, 2 nothing at all. */
 const forms = Array.from({ length: MOST_KINDS }, () => new Vector4()), uForms = uniformArray(forms, 'vec4').setGroup(renderGroup);
@@ -59,11 +59,11 @@ const within = (order: F, share: F): F => select(share.greaterThan(0), ease(shar
 function standing({ own: [ax, az, place, elev, paint, lod], slot: [t0, t1, t2] }: Thing) {
   const { uExaggeration } = sceneUniforms, at = vec3(place.x, az.w, place.y);
   const use = floor(lod.w).toVar() as F, seed = fract(lod.w);
-  const laid = use.equal(LAYERED), dry = laid.or(elev.x.greaterThan(-5)), stored = elev.x;
+  const laid = use.equal(LAYERED), dry = laid.or(elev.x.greaterThan(-5));
   const rootAt = (height: F) => vec3(t0.x.add(at.x), height.mul(uExaggeration).sub(uEyeY), t0.y.add(at.z));
-  const feet = length(rootAt(select(laid, elev.y, stored))).div(FT).toVar();
+  const feet = length(rootAt(elev.y)).div(FT).toVar();
   const own = grown(float(OWN), feet, seed).mul(t1.w).toVar() as F; // how far a near part is from standing in for a far one
-  const root = rootAt(select(laid, mix(elev.y, elev.x, own), stored)).toVar() as V3;
+  const root = rootAt(mix(elev.y, elev.x, own)).toVar() as V3;
   const shows = select(lod.x.equal(0), 1, grown(abs(lod.x), feet, seedOf(at)).mul(t1.w)).toVar();
   const shared = (share: F) => within(place.w, share);
   const come = ease(t1.z.mul(1.6).sub(seed.mul(0.6))).toVar() as F; // a town that has just been laid out comes up house by house
@@ -114,8 +114,14 @@ export interface Stock extends Numbers {
   /** When each block last showed. */
   used: Float64Array;
   /** The kinds in each block, once each, and where those of a block begin. */
-  has: Uint8Array; first: Uint32Array;
+  has: Uint16Array; first: Uint32Array;
+  /** The ground under each of its roots, and the `grounds` in index.ts for which that was read. */
+  rootFt: Float32Array; read: Int32Array;
+  /** What it holds of the pool's kinds, until it is dropped. */
+  claim?: Claim;
 }
+/** Kinds that somebody needs: the pool's number for each of their keys. Another shape may take their place once let go. */
+export interface Claim { readonly kinds: number[]; free(): void }
 const size = new Vector2();
 const blank = new Float32Array(BLOCK * PART), dye = new Color();
 /** Colours each part: its own brightness, times its dye if it has one. Dyed parts share one white material. */
@@ -136,15 +142,15 @@ export function* colourSteps({ n, data, paint, mats, stale }: Stock, style: Styl
   stale.fill(1);
 }
 /** Takes in what draft.ts made, a little at a time. `kinds` gives the pool's number for each of its keys. */
-export function* stocked(numbers: Numbers, kinds: number[], mats: readonly string[], style: StylePack): Generator<false, Stock> {
+export function* stocked(numbers: Numbers, kinds: readonly number[], mats: readonly string[], style: StylePack): Generator<false, Stock> {
   const { n, data } = numbers, blocks = Math.ceil(n / BLOCK);
   const has: number[] = [], first = new Uint32Array(blocks + 1), seen = new Int32Array(MOST_KINDS).fill(-1);
   for (let i = 0, o: number = AT.kind; i < n; i++, o += PART) {
-    const b = Math.floor(i / BLOCK), k = (data[o] = kinds[data[o]]);
+    const b = Math.floor(i / BLOCK), k = (data[o] = Math.max(0, kinds[data[o]]));
     if (seen[k] !== b) { seen[k] = b; has.push(k); }
     first[b + 1] = has.length;
   }
-  const s = { ...numbers, mats, has: Uint8Array.from(has), first, slots: new Int32Array(blocks).fill(-1), stale: new Uint8Array(blocks), shown: [], used: new Float64Array(blocks) };
+  const s = { ...numbers, mats, has: Uint16Array.from(has), first, rootFt: new Float32Array(numbers.roots.length / 2), read: new Int32Array(numbers.roots.length / 2).fill(-1), slots: new Int32Array(blocks).fill(-1), stale: new Uint8Array(blocks), shown: [], used: new Float64Array(blocks) };
   yield* colourSteps(s, style);
   return s;
 }
@@ -174,6 +180,10 @@ export class Pool {
   readonly picked: Picked;
   private readonly most: number;
   private readonly kinds = new Map<string, number>();
+  /** The key of each kind, how many claims it has, and how many places it takes: 1, 2, or 0 for a plain form. */
+  private readonly keys: string[] = [];
+  private readonly claims = new Int32Array(MOST_KINDS);
+  private readonly places = new Uint8Array(MOST_KINDS);
   private readonly materials = new Map<string, Material>();
   /** Those whose shader is still being made. */
   private readonly making = new Set<Material>();
@@ -184,7 +194,7 @@ export class Pool {
   private readonly stocks = new Set<Stock>();
   private now = 0;
   private some = false;
-  constructor(private readonly ctx: Pick<Ctx, 'renderer' | 'camera' | 'scene' | 'quality'>, private style: StylePack, private readonly mostKinds: number = KINDS) {
+  constructor(private readonly ctx: Pick<Ctx, 'renderer' | 'camera' | 'scene' | 'quality'>, private style: StylePack, private readonly mostKinds: number = KINDS[ctx.quality.tier]) {
     const { tier } = ctx.quality;
     this.most = ROOM[tier];
     this.picked = new Picked({ slots: BLOCKS[tier], perSlot: BLOCK, own: PART / 4, slot: ROW / 4, shapes: [], most: mostKinds, room: ROOM[tier], pick });
@@ -201,20 +211,36 @@ export class Pool {
     this.making.add(made);
     warm(mesh, this.ctx, () => this.materials.get(mat) === made).finally(() => { this.making.delete(made); }); // other shapes of this material share its shader
   }
-  /** The number of a shape and its material. Makes them ready the first time. */
-  kind = (key: string): number => {
-    let k = this.kinds.get(key);
-    if (k === undefined) {
-      const [part, mat] = key.split('/') as [Shape, string], kit = brought(part), all = kit ? [kit.fine, ...(kit.plain ? [kit.plain] : [])] : [shape(part as Exclude<Shape, `${string}:${string}`>)];
-      if (this.picked.meshes.length + all.length > this.mostKinds) { console.error(`No room for ${key}: raise KINDS in settlements/pool.ts`); return 0; }
-      this.kinds.set(key, (k = this.picked.meshes.length));
-      if (kit) forms[k].set(...kit.apart, kit.plain ? 1 : 2); else forms[k].set(0, 0, 0, 0);
-      for (const g of all) { const mesh = this.picked.add(g); this.mats.push(mat); this.material(mat, mesh); this.ctx.scene.add(mesh); }
-    }
+  /** The number of a shape and its material, for good. Makes them ready the first time. */
+  kind = (key: string): number => { const k = this.ready(key); if (k >= 0) this.claims[k]++; return k; };
+  /** The same for some of `names`, until they are let go. */
+  claim(names: readonly string[], uses: Iterable<number>): Claim {
+    const kinds: number[] = [], mine: number[] = [];
+    for (const n of uses) { const k = this.kind(names[n]); kinds[n] = k; if (k >= 0) mine.push(k); }
+    return { kinds, free: () => { for (const k of mine.splice(0)) this.claims[k]--; } };
+  }
+  private ready(key: string): number {
+    const known = this.kinds.get(key);
+    if (known !== undefined) return known;
+    const [part, mat] = key.split('/') as [Shape, string], kit = brought(part), all = kit ? [kit.fine, ...(kit.plain ? [kit.plain] : [])] : [shape(part as Exclude<Shape, `${string}:${string}`>)];
+    const k = this.spare(all.length);
+    if (k < 0) { console.error(`No room for ${key}: raise KINDS in settlements/pool.ts`); return -1; }
+    this.kinds.set(key, k); this.keys[k] = key;
+    if (kit) forms[k].set(...kit.apart, kit.plain ? 1 : 2); else forms[k].set(0, 0, 0, 0);
+    all.forEach((g, i) => { const mesh = k + i < this.picked.meshes.length ? this.picked.replace(k + i, g) : this.picked.add(g); this.mats[k + i] = mat; this.material(mat, mesh); this.ctx.scene.add(mesh); });
     return k;
-  };
+  }
+  /** Room for a kind: new, or that of one which nobody claims any more. -1 if there is none. */
+  private spare(n: number): number {
+    const end = this.picked.meshes.length;
+    if (end + n <= this.mostKinds) { this.places[end] = n; return end; }
+    let best = -1;
+    for (let k = 0; k < end; k++) if (this.places[k] >= n && !this.claims[k] && (best < 0 || this.places[k] < this.places[best])) best = k;
+    if (best >= 0) this.kinds.delete(this.keys[best]);
+    return best;
+  }
   /** Can these be drawn without a stop to make a shader? */
-  made(kinds: number[]): boolean { return !this.making.size || kinds.every((k) => !this.making.has(this.picked.meshes[k].material as Material)); }
+  made({ kinds }: Claim): boolean { return !this.making.size || kinds.every((k) => k < 0 || !this.making.has(this.picked.meshes[k].material as Material)); }
   /** Shows so much of a stock from now on, or none of it. */
   want(s: Stock, show: Show | null) {
     for (const b of s.shown) { this.hold(s, b, -1); this.picked.rows[s.slots[b] * ROW + 3] = 0; }
@@ -266,6 +292,8 @@ export class Pool {
     s.slots.forEach((at) => { if (at >= 0) this.picked.give(at); });
     s.slots.fill(-1);
     this.stocks.delete(s);
+    s.claim?.free();
+    s.claim = undefined;
   }
   /** Sets the rows of what shows of a stock, and sends what has changed in it. Every frame. */
   place(s: Stock, row: Float32Array) {

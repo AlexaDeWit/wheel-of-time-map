@@ -19,7 +19,6 @@ Alexandra asked on 31 December 2026 to get the systems right before adding fidel
 - flying down to street level is easy, and nothing floats above the ground or sinks into it
 - houses and trees are the right size beside each other and beside the landmarks
 - ground, fields and woods keep their pattern as the camera comes closer, with no bands or popping
-- all of it holds on a recent phone, such as the Pixel 9, and not only in the scripted flight
 
 A system counts as done when it has been checked on the live map, and, where Alexandra reported it, tried on a phone. The release thread then removes its line here, and removes this section when the list is empty. Done so far: the WebGPU engine (1 January 2027, tried on a Pixel 9).
 

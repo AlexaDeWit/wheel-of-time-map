@@ -13,8 +13,9 @@
 // garden behind; common grazing on the green; a weir, pond and race at the mill; willows lopped above the
 // reach of cattle. Sources: Historic England, "Introductions to Heritage Assets", on medieval settlements
 // and on mills; Wikipedia, "Pollarding". Which house stands where, the smithy's place and all distances are guesses.
-import { CONIFER, EARTH, GRASS, PAVING, REEDS, THATCH, TILE, WATER, WOODLAND, WORN, type Kit, type Mat } from './kits';
-import { fields, floor, Use, walk, type Builder, type P2 } from './plan';
+import { CONIFER, EARTH, GRASS, PAVING, REEDS, THATCH, WATER, WOODLAND, WORN, type Kit, type Mat } from './kits';
+import { choose, standing } from './dress';
+import { fields, floor, homeOf, Use, walk, type Builder, type P2 } from './plan';
 
 const TAU = Math.PI * 2;
 const SPRING: P2 = [-770, 6];
@@ -23,6 +24,8 @@ const STREAM: [x: number, z: number, wide: number][] = [
   [...SPRING, 9], [-690, -10, 12], [-590, -34, 14], [-480, -22, 16], [-370, -46, 17], [-250, -30, 19], [-120, -4, 21], [0, 0, 22], [130, -22, 24], [270, 4, 25],
   [420, 34, 27], [560, 14, 28], [700, -18, 34], [800, -14, 74], [890, 0, 92], [960, 8, 60], [1080, 40, 30], [1240, 22, 31], [1420, 70, 32], [1600, 96, 34], [1780, 104, 36], [1930, 120, 36],
 ];
+/** How its houses are built. */
+const DRESS = { kit: 'two-rivers', quarter: 'village' } as const;
 const MILL: P2 = [1000, 62];
 /** Ground kept open for the Green. */
 const inGreen = (x: number, z: number) => Math.abs((x + 420) / 395) ** 3 + Math.abs((z - 4) / 178) ** 3 < 1;
@@ -117,15 +120,10 @@ export function* emondsField(b: Builder, kit: Kit): Generator<void, P2> {
 
   // The Winespring Inn, its stable and yard, and the old foundation with the oak.
   const east = Math.max(0, 250 / Math.tan(south)), ix = 66 + east, iz = 78, q = Math.PI / 2;
-  b.add('block', 'stone', Use.Mark, ix, iz, q, 86, 2, 46, 0, 0.8);
-  b.add('body', 'stone', Use.Mark, ix, iz, q, 78, 13, 38, 0, 1); b.add('block', 'whitestone', Use.Mark, ix, iz, q, 86, 11, 46, 12, 1);
-  b.add('gable', TILE, Use.Mark, ix, iz, q, 86, 24, 46, 23, 1.7);
-  for (let i = 0; i < 12; i++) b.add('block', 'stone', Use.Mark, ix + (i % 2 ? 7 : -7), iz - 38 + i * 6.9, 0, 3.6, 13, 3.6, 37 + b.between(0, 3), 0.95);
-  door(b, ix - 19.5, iz, q, 5, Use.Mark); for (const v of [-28, -14, 14, 28]) for (const [side, up] of [[-19.5, 5], [-23.5, 16]]) pane(b, ix + side, iz + v, q, up, Use.Mark);
-  b.add('block', 'wood', use, ix - 30, iz - 26, 0, 1, 16, 1); b.add('block', TILE, use, ix - 30, iz - 26, 0, 1, 5, 7, 11); // the sign
+  // The gallery's model, its stable across the yard to the east. The ground between them is laid here, to lie with the slope.
+  b.build(standing('winespring-inn'), ix, iz, q);
   ground.take(ix, iz, 62, 104, 0);
   const sx = ix + 92, sz = iz + 22; // the stableyard opens towards the stream
-  b.add('body', 'wood', Use.Mark, sx, sz, q, 96, 12, 28, 0, 0.9); b.add('gable', THATCH, Use.Mark, sx, sz, q, 98, 24, 29, 12, 1);
   b.add('strip', EARTH, Use.Ground, ix + 50, iz + 6, 0, 54, 1.5, 96, 0, 0.9);
   wall(b, ix + 24, iz - 48, sx + 14, iz - 48, 'stone'); b.add('block', 'wood', use, ix + 52, iz + 28, 0.3, 11, 4, 6); // a cart
   ground.take(sx, sz, 40, 104, 0); ground.take(ix + 50, iz + 6, 60, 104, 0);
@@ -166,17 +164,9 @@ export function* emondsField(b: Builder, kit: Kit): Generator<void, P2> {
   yield;
 
   // Houses along the lanes, fronts to the lane, each with its own plot behind.
-  let count = 0;
   const cottage = (x: number, z: number, turn: number, w: number, d: number, away: P2, tall: boolean) => {
-    const h = tall ? 18 : 10, body: Mat = b.rng() < 0.78 ? 'whitestone' : 'wood', shade = b.between(0.86, 1.05), rise = d * b.between(0.72, 0.88), c = Math.cos(turn), s = Math.sin(turn);
-    const at = (u: number, v: number): P2 => [x + u * c + v * away[0], z + u * s + v * away[1]];
-    b.add('block', 'stone', Use.House, x, z, turn, w + 1.5, 2.4, d + 1.5, 0, 0.8); b.add('body', body, Use.House, x, z, turn, w, h, d, 2, shade); b.add('gable', THATCH, Use.House, x, z, turn, w + 1, rise, d + 1, h + 2, b.between(0.85, 1.12));
-    const [kx, kz] = at((b.rng() < 0.5 ? -1 : 1) * w * 0.34, 1);
-    b.add('block', 'stone', use, kx, kz, turn, 4, 8, 3.6, h + rise - 4, 0.85);
-    const [dx, dz] = at(b.between(-3, 3), -d / 2 - 0.1); door(b, dx, dz, turn, 3.6);
-    for (const u of [-0.32, 0.32]) { const [ux, uz] = at(u * w, -d / 2 - 0.1); pane(b, ux, uz, turn, 5); if (tall) pane(b, ux, uz, turn, 14); }
-    if (b.rng() < 0.35) { const v = d / 2 + b.between(5, 8), [ex, ez] = at(-w * 0.3, v); b.add('body', 'wood', Use.House, ex, ez, turn, w * 0.36, 7, 12, 0, 0.85); b.add('hip', THATCH, Use.House, ex, ez, turn, w * 0.38, 7, 13, 7); } // a lean-to
-    count++;
+    const storeys = tall ? 2 : 1;
+    homeOf(b, DRESS, choose(b.rng, DRESS, { storeys, w, deep: d }), x, z, away[1] * Math.cos(turn) - away[0] * Math.sin(turn) > 0 ? turn + Math.PI : turn, w, d, storeys, 1);
   };
   const row = (pts: P2[], sides: number[], gap: [number, number], skip: number, width = 16) => {
     from = b.parts.length;
@@ -277,10 +267,6 @@ export function* emondsField(b: Builder, kit: Kit): Generator<void, P2> {
   return [-300, 74]; // on the Green, looking along it
 }
 
-const DARK: Mat = 'trunk';
-/** A door and a window: dark, standing a little proud of the wall. */
-function door(b: Builder, x: number, z: number, turn: number, w: number, use = Use.Field) { b.add('block', DARK, use, x, z, turn, w, 7, 0.7, 2, 0.7); }
-function pane(b: Builder, x: number, z: number, turn: number, up: number, use = Use.Field) { b.add('block', DARK, use, x, z, turn, 3.2, 3.2, 0.7, up, 0.55); }
 /** A hedge, a low stone wall or a paling between two points. */
 function wall(b: Builder, ax: number, az: number, bx: number, bz: number, mat: Mat) {
   b.add('block', mat, Use.Field, (ax + bx) / 2, (az + bz) / 2, Math.atan2(bz - az, bx - ax), Math.hypot(bx - ax, bz - az), mat === 'leaf' ? 5.5 : 3.6, mat === 'leaf' ? 4 : 1.4, 0, 0.9);
