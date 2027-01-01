@@ -1,12 +1,11 @@
 # Position report
 
-463 features, 2573 constraints, fit cost 295.4 (starts: 295, 295, 295, 295, 295, 295, 295, 295, 295, 295, 295, 295).
+470 features, 2592 constraints, fit cost 253.6 (starts: 254, 254, 254, 254, 254, 254, 254, 254, 254, 254, 254, 254).
 
 ## Statements that cannot all be true
 
 Strain is the miss divided by how loosely the statement was read. Above 2 the solver has mostly set the statement aside.
 
-- **331.4** river-shal on hills-of-kintara (stated): off by 1326 miles, solved 1327 miles S. LoC 4; Companion
 - **5.8** algarins-manor in tear (stated): off by 748 miles, solved 749 miles NE. CoT 23; KoD 18; KoD 19
 - **4.4** arad-doman estimated at [-1620, -60] by corrections: off by 221 miles, solved 1493 miles W. TGS 29; CoT prologue; Companion
 - **3.4** mardecin in amadicia (stated): off by 269 miles, solved 270 miles WNW. TFoH 8; TFoH 9; Companion
@@ -77,6 +76,7 @@ Strain is the miss divided by how loosely the statement was read. Above 2 the so
 
 ## Statements skipped because an id is undefined
 
+- river-shal: path point hills-of-kintara
 - danabar near lugard-road
 - kings-crossing near border-andor
 - distance rands-army-camp to doirlon-hills
@@ -90,7 +90,17 @@ Strain is the miss divided by how loosely the statement was read. Above 2 the so
 
 ## Loosest places
 
-- hills-of-kintara: 600 miles
+- stedding-shamendar: 605 miles
+- stedding-leitiang: 604 miles
+- stedding-wenchen: 604 miles
+- stedding-mintai: 604 miles
+- stedding-tsochan: 604 miles
+- stedding-sherandu: 603 miles
+- abandoned-stedding-arafel: 603 miles
+- stedding-taishin: 603 miles
+- stedding-chandar: 602 miles
+- abandoned-stedding-arad-doman: 600 miles
+- stedding-shangtai-waygate: 600 miles
 - asinbayar: 0 miles
 - qirat: 0 miles
 - noren-mshar: 0 miles
@@ -120,13 +130,3 @@ Strain is the miss divided by how loosely the statement was read. Above 2 the so
 - sharan-trade-town-4: 0 miles
 - shara-pass: 0 miles
 - seandar: 0 miles
-- illian-city: 0 miles
-- weesin: 0 miles
-- venir-mountains: 0 miles
-- alkindar: 0 miles
-- cindaking: 0 miles
-- alcruna: 0 miles
-- katar-waygate: 0 miles
-- stone-of-tear: 0 miles
-- sharan-trade-town-6: 0 miles
-- tremalking: 0 miles

@@ -8184,11 +8184,12 @@
    "src": [
     {
      "book": "Companion",
-     "note": "gives the region only"
+     "note": "gives the region only; one of its forty-one inhabited stedding"
     }
    ],
    "confidence": "medium",
-   "stated": true
+   "stated": true,
+   "status": "inhabited"
   },
   {
    "id": "stedding-feindu",
@@ -8206,11 +8207,12 @@
    "src": [
     {
      "book": "Companion",
-     "note": "gives the region only"
+     "note": "gives the region only; one of its forty-one inhabited stedding"
     }
    ],
    "confidence": "medium",
-   "stated": true
+   "stated": true,
+   "status": "inhabited"
   },
   {
    "id": "stedding-shajin",
@@ -8228,11 +8230,12 @@
    "src": [
     {
      "book": "Companion",
-     "note": "gives the region only"
+     "note": "gives the region only; one of its forty-one inhabited stedding"
     }
    ],
    "confidence": "medium",
-   "stated": true
+   "stated": true,
+   "status": "inhabited"
   },
   {
    "id": "stedding-chosium",
@@ -8250,11 +8253,12 @@
    "src": [
     {
      "book": "Companion",
-     "note": "gives the region only"
+     "note": "gives the region only; one of its forty-one inhabited stedding"
     }
    ],
    "confidence": "medium",
-   "stated": true
+   "stated": true,
+   "status": "inhabited"
   },
   {
    "id": "stedding-jongai",
@@ -8272,11 +8276,12 @@
    "src": [
     {
      "book": "Companion",
-     "note": "gives the region only"
+     "note": "gives the region only; one of its forty-one inhabited stedding"
     }
    ],
    "confidence": "medium",
-   "stated": true
+   "stated": true,
+   "status": "inhabited"
   },
   {
    "id": "stedding-saishen",
@@ -8295,7 +8300,7 @@
    "src": [
     {
      "book": "Companion",
-     "note": "gives the region only"
+     "note": "gives the region only; one of its forty-one inhabited stedding"
     },
     {
      "book": "CoT",
@@ -8305,7 +8310,8 @@
     }
    ],
    "confidence": "medium",
-   "stated": true
+   "stated": true,
+   "status": "inhabited"
   },
   {
    "id": "stedding-chiantal",
@@ -8323,11 +8329,12 @@
    "src": [
     {
      "book": "Companion",
-     "note": "gives the region only"
+     "note": "gives the region only; one of its forty-one inhabited stedding"
     }
    ],
    "confidence": "medium",
-   "stated": true
+   "stated": true,
+   "status": "inhabited"
   },
   {
    "id": "stedding-shanjing",
@@ -8345,11 +8352,12 @@
    "src": [
     {
      "book": "Companion",
-     "note": "gives the region only"
+     "note": "gives the region only; one of its forty-one inhabited stedding"
     }
    ],
    "confidence": "medium",
-   "stated": true
+   "stated": true,
+   "status": "inhabited"
   },
   {
    "id": "stedding-tanhal",
@@ -8368,7 +8376,7 @@
    "src": [
     {
      "book": "Companion",
-     "note": "gives the region only"
+     "note": "gives the region only; one of its forty-one inhabited stedding"
     },
     {
      "book": "CoT",
@@ -8378,7 +8386,8 @@
     }
    ],
    "confidence": "medium",
-   "stated": true
+   "stated": true,
+   "status": "inhabited"
   },
   {
    "id": "stedding-chinden",
@@ -8396,11 +8405,12 @@
    "src": [
     {
      "book": "Companion",
-     "note": "gives the region only"
+     "note": "gives the region only; one of its forty-one inhabited stedding"
     }
    ],
    "confidence": "medium",
-   "stated": true
+   "stated": true,
+   "status": "inhabited"
   },
   {
    "id": "stedding-jinsiun",
@@ -8418,11 +8428,12 @@
    "src": [
     {
      "book": "Companion",
-     "note": "gives the region only"
+     "note": "gives the region only; one of its forty-one inhabited stedding"
     }
    ],
    "confidence": "medium",
-   "stated": true
+   "stated": true,
+   "status": "inhabited"
   },
   {
    "id": "stedding-madan",
@@ -8440,11 +8451,12 @@
    "src": [
     {
      "book": "Companion",
-     "note": "gives the region only"
+     "note": "gives the region only; one of its forty-one inhabited stedding"
     }
    ],
    "confidence": "medium",
-   "stated": true
+   "stated": true,
+   "status": "inhabited"
   },
   {
    "id": "stedding-shangloon",
@@ -8462,11 +8474,12 @@
    "src": [
     {
      "book": "Companion",
-     "note": "gives the region only"
+     "note": "gives the region only; one of its forty-one inhabited stedding"
     }
    ],
    "confidence": "medium",
-   "stated": true
+   "stated": true,
+   "status": "inhabited"
   },
   {
    "id": "stedding-tsofan",
@@ -8484,11 +8497,12 @@
    "src": [
     {
      "book": "Companion",
-     "note": "gives the region only"
+     "note": "gives the region only; one of its forty-one inhabited stedding"
     }
    ],
    "confidence": "medium",
-   "stated": true
+   "stated": true,
+   "status": "inhabited"
   },
   {
    "id": "stedding-yandar",
@@ -8506,11 +8520,12 @@
    "src": [
     {
      "book": "Companion",
-     "note": "gives the region only"
+     "note": "gives the region only; one of its forty-one inhabited stedding"
     }
    ],
    "confidence": "medium",
-   "stated": true
+   "stated": true,
+   "status": "inhabited"
   },
   {
    "id": "stedding-chanti",
@@ -8529,11 +8544,12 @@
    "src": [
     {
      "book": "Companion",
-     "note": "gives the region only"
+     "note": "gives the region only; one of its forty-one inhabited stedding"
     }
    ],
    "confidence": "medium",
-   "stated": true
+   "stated": true,
+   "status": "inhabited"
   },
   {
    "id": "stedding-handu",
@@ -8552,11 +8568,12 @@
    "src": [
     {
      "book": "Companion",
-     "note": "gives the region only"
+     "note": "gives the region only; one of its forty-one inhabited stedding"
     }
    ],
    "confidence": "medium",
-   "stated": true
+   "stated": true,
+   "status": "inhabited"
   },
   {
    "id": "stedding-kolomon",
@@ -8575,11 +8592,12 @@
    "src": [
     {
      "book": "Companion",
-     "note": "gives the region only"
+     "note": "gives the region only; one of its forty-one inhabited stedding"
     }
    ],
    "confidence": "medium",
-   "stated": true
+   "stated": true,
+   "status": "inhabited"
   },
   {
    "id": "stedding-lantoine",
@@ -8598,11 +8616,12 @@
    "src": [
     {
      "book": "Companion",
-     "note": "gives the region only"
+     "note": "gives the region only; one of its forty-one inhabited stedding"
     }
    ],
    "confidence": "medium",
-   "stated": true
+   "stated": true,
+   "status": "inhabited"
   },
   {
    "id": "stedding-mashong",
@@ -8621,11 +8640,12 @@
    "src": [
     {
      "book": "Companion",
-     "note": "gives the region only"
+     "note": "gives the region only; one of its forty-one inhabited stedding"
     }
    ],
    "confidence": "medium",
-   "stated": true
+   "stated": true,
+   "status": "inhabited"
   },
   {
    "id": "stedding-sintiang",
@@ -8644,11 +8664,12 @@
    "src": [
     {
      "book": "Companion",
-     "note": "gives the region only"
+     "note": "gives the region only; one of its forty-one inhabited stedding"
     }
    ],
    "confidence": "medium",
-   "stated": true
+   "stated": true,
+   "status": "inhabited"
   },
   {
    "id": "stedding-yongen",
@@ -8667,11 +8688,12 @@
    "src": [
     {
      "book": "Companion",
-     "note": "gives the region only"
+     "note": "gives the region only; one of its forty-one inhabited stedding"
     }
    ],
    "confidence": "medium",
-   "stated": true
+   "stated": true,
+   "status": "inhabited"
   },
   {
    "id": "stedding-nurshang",
@@ -8692,11 +8714,12 @@
    "src": [
     {
      "book": "Companion",
-     "note": "between Kinslayer's Dagger and Shienar"
+     "note": "between Kinslayer's Dagger and Shienar; one of its forty-one inhabited stedding"
     }
    ],
    "confidence": "medium",
-   "stated": true
+   "stated": true,
+   "status": "inhabited"
   },
   {
    "id": "stedding-chandar",
@@ -8814,6 +8837,162 @@
     }
    ],
    "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "stedding-leitiang",
+   "name": "Stedding Leitiang",
+   "kind": "place",
+   "type": "stedding",
+   "importance": 4,
+   "status": "inhabited",
+   "rel": [
+    {
+     "to": "black-hills",
+     "how": "direction",
+     "dir": "W"
+    },
+    {
+     "to": "river-arinelle",
+     "how": "direction",
+     "dir": "E"
+    }
+   ],
+   "src": [
+    {
+     "book": "LoC",
+     "ch": 20,
+     "note": "some lie in the forests above the River Ivo; no names given"
+    },
+    {
+     "book": "Companion",
+     "note": "in the forests north of the River Ivo, which runs west from the Black Hills into the Arinelle; one of its forty-one inhabited stedding"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true
+  },
+  {
+   "id": "stedding-shamendar",
+   "name": "Stedding Shamendar",
+   "kind": "place",
+   "type": "stedding",
+   "importance": 4,
+   "status": "inhabited",
+   "rel": [
+    {
+     "to": "black-hills",
+     "how": "direction",
+     "dir": "W"
+    },
+    {
+     "to": "river-arinelle",
+     "how": "direction",
+     "dir": "E"
+    }
+   ],
+   "src": [
+    {
+     "book": "LoC",
+     "ch": 20,
+     "note": "some lie in the forests above the River Ivo; no names given"
+    },
+    {
+     "book": "Companion",
+     "note": "in the forests north of the River Ivo, which runs west from the Black Hills into the Arinelle; one of its forty-one inhabited stedding"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true
+  },
+  {
+   "id": "stedding-taishin",
+   "name": "Stedding Taishin",
+   "kind": "place",
+   "type": "stedding",
+   "importance": 4,
+   "status": "inhabited",
+   "rel": [
+    {
+     "to": "black-hills",
+     "how": "direction",
+     "dir": "W"
+    },
+    {
+     "to": "river-arinelle",
+     "how": "direction",
+     "dir": "E"
+    }
+   ],
+   "src": [
+    {
+     "book": "LoC",
+     "ch": 20,
+     "note": "some lie in the forests above the River Ivo; no names given"
+    },
+    {
+     "book": "Companion",
+     "note": "in the forests north of the River Ivo, which runs west from the Black Hills into the Arinelle; one of its forty-one inhabited stedding"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true
+  },
+  {
+   "id": "stedding-tsochan",
+   "name": "Stedding Tsochan",
+   "kind": "place",
+   "type": "stedding",
+   "importance": 4,
+   "status": "inhabited",
+   "rel": [
+    {
+     "to": "black-hills",
+     "how": "direction",
+     "dir": "W"
+    },
+    {
+     "to": "river-arinelle",
+     "how": "direction",
+     "dir": "E"
+    }
+   ],
+   "src": [
+    {
+     "book": "LoC",
+     "ch": 20,
+     "note": "some lie in the forests above the River Ivo; no names given"
+    },
+    {
+     "book": "Companion",
+     "note": "in the forests north of the River Ivo, which runs west from the Black Hills into the Arinelle; one of its forty-one inhabited stedding"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true
+  },
+  {
+   "id": "abandoned-stedding-arafel",
+   "name": "Abandoned stedding, edge of the Blight",
+   "kind": "place",
+   "type": "stedding",
+   "region": "arafel",
+   "importance": 4,
+   "status": "abandoned",
+   "rel": [
+    {
+     "to": "arafel",
+     "how": "in"
+    }
+   ],
+   "src": [
+    {
+     "book": "LoC",
+     "ch": 20,
+     "note": "marked at the very edge of the Blight in Arafel"
+    }
+   ],
+   "confidence": "medium",
    "stated": true
   }
  ],

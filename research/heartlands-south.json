@@ -5989,6 +5989,87 @@
    ],
    "confidence": "high",
    "stated": true
+  },
+  {
+   "id": "stedding-mintai",
+   "name": "Stedding Mintai",
+   "kind": "place",
+   "type": "stedding",
+   "importance": 4,
+   "status": "inhabited",
+   "rel": [
+    {
+     "to": "river-dhagon",
+     "how": "direction",
+     "dir": "N"
+    }
+   ],
+   "src": [
+    {
+     "book": "LoC",
+     "ch": 20,
+     "note": "some lie in the mountains above the River Dhagon, just north of Arad Doman; no names given"
+    },
+    {
+     "book": "Companion",
+     "note": "in the mountains north of the River Dhagon; one of its forty-one inhabited stedding"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true
+  },
+  {
+   "id": "stedding-wenchen",
+   "name": "Stedding Wenchen",
+   "kind": "place",
+   "type": "stedding",
+   "importance": 4,
+   "status": "inhabited",
+   "rel": [
+    {
+     "to": "river-dhagon",
+     "how": "direction",
+     "dir": "N"
+    }
+   ],
+   "src": [
+    {
+     "book": "LoC",
+     "ch": 20,
+     "note": "some lie in the mountains above the River Dhagon, just north of Arad Doman; no names given"
+    },
+    {
+     "book": "Companion",
+     "note": "in the mountains north of the River Dhagon; one of its forty-one inhabited stedding"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true
+  },
+  {
+   "id": "abandoned-stedding-arad-doman",
+   "name": "Abandoned stedding, Arad Doman",
+   "kind": "place",
+   "type": "stedding",
+   "region": "arad-doman",
+   "importance": 4,
+   "status": "abandoned",
+   "rel": [
+    {
+     "to": "arad-doman",
+     "how": "in"
+    }
+   ],
+   "look": "Old, massive oaks, still standing long after the Ogier left.",
+   "src": [
+    {
+     "book": "TGS",
+     "ch": 10,
+     "note": "Ituralde's army digs in here, somewhere in Arad Doman"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true
   }
  ],
  "distances": [
