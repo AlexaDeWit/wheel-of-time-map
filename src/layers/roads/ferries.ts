@@ -6,7 +6,8 @@ import { Anchors } from '../../core/anchors';
 import { padsOf } from '../../core/pads';
 import { isFilled } from '../../core/pad';
 import { Instances, seated } from '../../core/shader';
-import { WIDEST } from './bridges';
+import trade from '../../../world/trade.json';
+import { isKeptOpen, WIDEST } from './bridges';
 import type { Crossing } from './crossings';
 
 const FT = 1 / FEET_PER_MILE, NEAR = 5, PULL = 0.02;
@@ -19,15 +20,15 @@ const BOAT: readonly Box[] = [
   [218, 1, 0, 50, 2.4, 20], ...[-10, 10].map((z): Box => [218, 3.6, z, 50, 3, 1]), [244, 3, 0, 8, 1, 18], [192, 3, 0, 8, 1, 18],
 ];
 
-/** Crossings that need a boat: wide water with no great bridge of its own. */
+/** Crossings that need a boat: water too wide for a plain bridge, or kept open for masts, with no great bridge of its own. */
 export function ferriesAt({ world }: Pick<Ctx, 'world'>, all: readonly Crossing[]): Crossing[] {
   const lap = world.meta.xMax - world.meta.xMin, pads = [...padsOf(world).values()], spans = world.places.filter((p) => p.landmark?.includes('bridge'));
-  return all.filter((c) => c.span > WIDEST && !isFilled(pads, c.x - Math.floor((c.x - world.meta.xMin) / lap) * lap, c.y)
+  return all.filter((c) => (c.span > WIDEST || isKeptOpen(c)) && !isFilled(pads, c.x - Math.floor((c.x - world.meta.xMin) / lap) * lap, c.y)
     && !spans.some(({ pos: [x, y] }) => Math.hypot(c.x - x - Math.round((c.x - x) / lap) * lap, c.y - y) < 3));
 }
 
 export class Ferries {
-  private readonly groups: { mesh: Instances; c: Crossing; /** Towards the middle of the river, east and north. */ out: XY }[] = [];
+  private readonly groups: { mesh: Instances; c: Crossing; /** Towards the middle of the river, east and north. */ out: XY; /** Feet to draw it back where the water is narrow, so that ships can pass. */ back: number }[] = [];
   private readonly anchors = new Anchors();
   private readonly geometry = new BoxGeometry(1, 1, 1);
   private wood: Material;
@@ -38,13 +39,15 @@ export class Ferries {
   constructor(private readonly ctx: Ctx, all: readonly Crossing[]) {
     const { xMin, xMax } = ctx.world.meta, lap = xMax - xMin;
     this.wood = ctx.style.material('wood', { place: seated });
+    // The traffic layer has boats of its own under way at some towns.
+    const busy = trade.ferries.flatMap((f) => ctx.world.places.filter((p) => p.id === f.near));
     for (const c of ferriesAt(ctx, all)) for (const side of [-1, 1]) {
       // Just where the road stops, which may bend on its way to the middle of the river.
       const { x, y } = c.road.place(Math.max(0, Math.min(c.road.length, c.along + (side * c.span) / 2))), long = Math.hypot(x - c.x, y - c.y) || 1;
       const at: XY = [x - Math.floor((x - xMin) / lap) * lap, y], out: XY = [(c.x - x) / long, (c.y - y) / long];
-      const mesh = new Instances(this.geometry, this.wood, side < 0 ? JETTY.length + BOAT.length : JETTY.length);
+      const mesh = new Instances(this.geometry, this.wood, side < 0 && !busy.some((p) => Math.hypot(p.pos[0] - at[0], p.pos[1] - at[1]) < 3) ? JETTY.length + BOAT.length : JETTY.length);
       mesh.visible = false;
-      this.groups.push({ mesh, c, out });
+      this.groups.push({ mesh, c, out, back: Math.max(0, 190 - 0.13 * c.span * FEET_PER_MILE) });
       this.anchors.add(mesh, at, () => 0);
       ctx.scene.add(mesh);
     }
@@ -53,9 +56,10 @@ export class Ferries {
   /** Sets them on the water, whose height comes with the ground. */
   private seat() {
     const m = new Matrix4();
-    for (const { mesh, c, out: [ux, north] } of this.groups) {
+    for (const { mesh, c, out: [ux, north], back } of this.groups) {
       const uz = -north, water = c.river.waterFt(c.downstream);
-      [...JETTY, ...BOAT].slice(0, mesh.most).forEach(([out, up, aside, long, tall, wide], i) => {
+      [...JETTY, ...BOAT].slice(0, mesh.most).forEach(([along, up, aside, long, tall, wide], i) => {
+        const out = along - back;
         m.set(
           long * FT * ux, 0, -wide * FT * uz, (out * ux - aside * uz) * FT,
           0, tall * FT, 0, (water + up) * FT,

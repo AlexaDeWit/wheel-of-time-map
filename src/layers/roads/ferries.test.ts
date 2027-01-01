@@ -19,6 +19,11 @@ it('runs a ferry over wide water only, and never beside a great bridge', () => {
   expect(ferriesAt({ world: world([50, 0]) }, meet(0.4))).toHaveLength(1);
 });
 
+it('has one where masts must pass, though the water is narrow', () => {
+  const [c] = meet(0.05), line = (id: string) => ({ id }) as Line;
+  expect(ferriesAt({ world: world() }, [{ ...c, river: { line: line('river-mora') }, road: { line: line('borderlands-road') } } as unknown as typeof c])).toHaveLength(1);
+});
+
 it('sets a jetty on each bank, reaching over the water just above it', () => {
   const scene = new Scene(), [c] = meet(0.4);
   const ctx = { scene, terrain, world: world(), style: { material: () => new MeshBasicMaterial() }, space: { toScene: ([x, y]: number[], _: unknown, out: Vector3) => out.set(x, 0, -y) }, camera: { position: new Vector3(10, 1, 0) } } as unknown as Ctx;
