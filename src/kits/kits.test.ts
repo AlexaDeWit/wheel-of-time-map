@@ -1,13 +1,14 @@
 // What every kit has to keep to. docs/KITS.md says why.
 import { isDeepStrictEqual } from 'node:util';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { BufferAttribute, BufferGeometry } from 'three/webgpu';
 import { describe, expect, it } from 'vitest';
 import { allKits } from './all';
 import { EAVES } from '../layers/settlements/plan';
 import { shape } from '../layers/settlements/shapes';
 import { common } from './common';
 import { EAVE, Raise, SAG, type Form, type Forms, type Placed, type Say } from './format';
-import { apart, modelled } from './shapes';
+import { apart, facing, modelled } from './shapes';
 import { Model } from './model';
 import { PANTILE, SLATES, hipped, pitched } from './roofs';
 import { alone, lane, plotFor, quartersOf, raiseBuilding, raiseHouse } from './plots';
@@ -33,6 +34,15 @@ const triangles = (parts: Placed[]) => parts.reduce((n, p) => { const f = formOf
 it('turns every face of a box and a beam outwards', () => {
   expect(volume(new Model().box(0, 0, 0, 2, 3, 4))).toBeCloseTo(24);
   for (const to of [[0, 0, 5], [5, 0, 0], [3, 4, 0], [0, 5, 0], [-2, 3, 1], [-4, 0, -3]] as const) expect(volume(new Model().beam([0, 0, 0], to, 0.5, 1))).toBeCloseTo(Math.hypot(...to) / 2);
+});
+
+it('turns the light on every triangle the way three.js does', () => {
+  const at = new Float32Array(new Model().box(1, 2, 3, 2, 3, 4).beam([0, 0, 0], [3, 4, 1], 0.5, 1).pos), g = new BufferGeometry().setAttribute('position', new BufferAttribute(at, 3));
+  g.computeVertexNormals();
+  const ours = facing(at), theirs = g.getAttribute('normal').array;
+  expect(ours.length).toBe(theirs.length);
+  ours.forEach((v, i) => expect(v).toBeCloseTo(theirs[i], 5));
+  expect([...facing(new Float32Array(9))]).toEqual(new Array(9).fill(0)); // no size, no way to face
 });
 
 const sets: [string, Forms][] = [['common', common], ...allKits.map((k): [string, Forms] => [k.id, k.parts])];
