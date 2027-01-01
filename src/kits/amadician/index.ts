@@ -8,6 +8,8 @@ import { manors } from './manors';
 import { mardecin } from './mardecin';
 import { BRICK, GRAY } from './mats';
 import { parts } from './parts';
+import { seranda } from './seranda';
+import { works } from './works';
 
-const kit: CultureKit = { id: 'amadician', name: 'Amadicia', people: 'amadician', lasts: ['stone', 'whitestone', BRICK, GRAY], parts, houses, buildings: [...inns, ...mardecin, ...abila, ...manors, ...fortress] };
+const kit: CultureKit = { id: 'amadician', name: 'Amadicia', people: 'amadician', lasts: ['stone', 'whitestone', BRICK, GRAY], parts, houses, buildings: [...inns, ...mardecin, ...abila, ...manors, ...fortress, ...works, seranda] };
 export default kit;
