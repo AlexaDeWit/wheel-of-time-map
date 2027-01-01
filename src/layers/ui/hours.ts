@@ -12,20 +12,28 @@ const slider = h('input', { type: 'range', min: '0', max: '24', step: '0.1', 'ar
 const name = h('span', {}), pass = h('button', { onclick: () => { if (clock.held) clock.release(); else clock.hold(clock.hour); tell(clock.hour); } });
 const box = h('div', { id: 'map-hours', class: 'hours', hidden: true, role: 'group', 'aria-label': 'Time of day' }, h('p', {}, name, h('span', { class: 'quiet' }, 'over the Westlands')), slider, pass);
 slider.addEventListener('keydown', (e) => { if (e.key !== 'Escape') e.stopPropagation(); }); // arrows move the slider, not the camera
+slider.addEventListener('pointerup', () => slider.blur()); // and after a drag the keys fly again
 
 function tell(hour: number) {
   const now = nameOf(hour), does = clock.held ? 'Let time pass' : 'Stop time here';
-  if (name.textContent !== now) { name.textContent = now; slider.setAttribute('aria-valuetext', now); }
+  const minutes = Math.round(hour * 10) * 6, said = `${now}, ${Math.floor(minutes / 60) % 24}:${String(minutes % 60).padStart(2, '0')}`;
+  if (name.textContent !== now) name.textContent = now;
+  if (slider.getAttribute('aria-valuetext') !== said) slider.setAttribute('aria-valuetext', said);
   if (pass.textContent !== does) pass.textContent = does;
 }
-function show(on: boolean) { box.hidden = !on; button.setAttribute('aria-expanded', String(on)); hours.update(); }
+function follow() { slider.value = String(clock.hour); tell(clock.hour); }
+function show(on: boolean) {
+  if (!on && box.contains(document.activeElement)) button.focus();
+  box.hidden = !on;
+  button.setAttribute('aria-expanded', String(on));
+  box.closest('.map-ui')?.classList.toggle('timing', on);
+  if (on) follow();
+}
 export const hours = {
   button, box,
   close() { if (!box.hidden) show(false); },
   /** The slider goes along with the day while nobody holds it. */
   update() {
-    if (box.hidden || clock.held) return;
-    slider.value = String(clock.hour);
-    tell(clock.hour);
+    if (!box.hidden && !clock.held) follow();
   },
 };

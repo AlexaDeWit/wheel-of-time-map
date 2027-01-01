@@ -50,7 +50,7 @@
 }
 .place-card { max-height: 45%; }
 .news-panel { max-height: 80%; }
-.map-ui.searching .place-card, .map-ui.reading .place-card { display: none; }
+.map-ui.searching .place-card, .map-ui.timing .place-card, .map-ui.reading .place-card { display: none; }
 .map-ui header { position: sticky; top: 0; z-index: 1; display: flex; justify-content: space-between; gap: 8px; padding: 12px 4px 8px 16px; background: var(--ui-bg); }
 .map-ui .body { display: flex; flex-direction: column; gap: 14px; padding: 0 16px 16px; }
 .map-ui .actions { display: flex; flex-wrap: wrap; gap: 8px; }
