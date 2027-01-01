@@ -5,7 +5,7 @@ import {
   LinearFilter, Matrix4, Mesh, RedFormat, RGBAFormat, RGFormat, Box3, Vector3, UnsignedByteType, type NodeMaterial, type PixelFormat, type TextureDataType, type WebGPURenderer,
 } from 'three/webgpu';
 import { renderGroup, uniform } from 'three/tsl';
-import { FEET_PER_MILE, type Ctx, type Quality, type ServiceLayer, type StylePack, type Terrain, type XY } from '../../contracts';
+import { FEET_PER_MILE, type Ctx, type Quality, type ServiceLayer, type StylePack, type Terrain } from '../../contracts';
 import { late } from '../../core/motion';
 import { laidOver, type Pad } from '../../core/pad';
 import { padsOf } from '../../core/pads';
@@ -21,6 +21,8 @@ const FADE_SECONDS = 0.35;
 const MAX_PATCHES = 1024;
 /** Fast flight: this many times the height above ground in a second. A finger dragging the ground stays below it. */
 const HURRY = 6;
+/** Seconds of flight to load ahead. */
+const AHEAD = 1.2;
 /** Cells along a patch. elevFt() reads the same triangles, so things stand on the ground as it is drawn. */
 export const GRID = 24;
 /** reach: see tree.ts. With quality.ts's maxTiles it leaves room for the tiles all round the camera. growTo: finest depth grown where nothing is baked. */
@@ -36,7 +38,9 @@ let tree: TileTree, shop: Workshop, renderer: WebGPURenderer;
 let mesh: Mesh<InstancedBufferGeometry, NodeMaterial>;
 let uniforms: TerrainUniforms;
 let tier = TIERS.low, reach = 0, frame = 0, fetching = 0, stopQuality = () => {}, disposed = false;
-let hurried = false, last: XY = [0, 0];
+let hurried = false, last = { x: 0, y: 0, up: 0 };
+/** Miles a second, smoothed, in the scene's axes. */
+const pace = { x: 0, z: 0, up: 0 };
 let pads: Pad[] = [];
 let channels: Channels;
 let limit = 0;                      // tiles held at once
@@ -203,10 +207,10 @@ function stream(time: number, dt: number) {
   }
   if (frame % 600 === 0) tree.sweep(frame - 600);
   // Tiles out of view are fetched only into room that nothing in view needs, and not in fast flight, which
-  // would leave most of them behind before anyone turned to look.
+  // would leave most of them behind before anyone turned to look. Those it is heading for are the exception.
   let room = limit - tree.held - tree.missing - 2, siblings: Node | null = null;
   for (const n of tree.wants) {
-    if (n.used !== frame && (hurried || room-- <= 0)) break;
+    if (n.used !== frame && ((hurried && n.ahead !== frame) || room-- <= 0)) break;
     if (n.state === 'failed' && time >= n.retryAt) n.state = 'empty';
     if (n.state === 'empty' && n.baked) {
       if (fetching >= 8 && n.parent !== siblings) continue; // four from one parent may travel together
@@ -237,7 +241,7 @@ function applyQuality(q: Quality) {
 }
 
 const view: View = {
-  frame: 0, space: null!, eyeX: 0, eyeZ: 0, eyeUp: 0, reach: 0,
+  frame: 0, space: null!, eyeX: 0, eyeZ: 0, eyeUp: 0, reach: 0, soon: { x: 0, z: 0, up: 0 },
   sees(x0, y0, z0, x1, y1, z1) {
     box.min.set(x0, y0, z0);
     box.max.set(x1, y1, z1);
@@ -251,10 +255,18 @@ function look(dt: number) {
   frustum.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
   Object.assign(view, { frame, space, eyeX: eye.x, eyeZ: eye.z, eyeUp: Math.max(0.02, eye.y - under), reach });
   Object.assign(uniforms.eye.value, { x: eye.x, y: view.eyeUp, z: eye.z });
+  const [x, y] = space.toWorld(eye.x, eye.z), lap = ctx!.world.meta.xMax - ctx!.world.meta.xMin;
+  let dx = x - last.x;
+  dx -= Math.round(dx / lap) * lap;
+  const step = Math.hypot(dx, y - last.y), ease = Math.min(1, dt * 6), jumped = step > view.eyeUp;
+  hurried = step > HURRY * view.eyeUp * dt;
+  // Where the camera will be by the time a tile asked for now has come. Never so far that it crowds out what is near.
+  const to = (speed: number, by: number) => (jumped || !(dt > 0) ? 0 : speed + (by / dt - speed) * ease);
+  Object.assign(pace, { x: to(pace.x, dx), z: to(pace.z, last.y - y), up: to(pace.up, view.eyeUp - last.up) });
+  const k = Math.min(AHEAD, (4 * view.eyeUp) / (Math.hypot(pace.x, pace.z) || 1));
+  Object.assign(view.soon, { x: eye.x + pace.x * k, z: eye.z + pace.z * k, up: Math.max(view.eyeUp * 0.4, Math.min(view.eyeUp, view.eyeUp + pace.up * k)) });
+  last = { x, y, up: view.eyeUp };
   tree.select(view);
-  const [x, y] = space.toWorld(eye.x, eye.z);
-  hurried = Math.hypot(x - last[0], y - last[1]) > HURRY * view.eyeUp * dt;
-  last = [x, y];
 }
 
 const terrain: ServiceLayer<Terrain> = {
