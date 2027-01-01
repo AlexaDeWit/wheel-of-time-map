@@ -36,6 +36,8 @@ export interface WorldMeta {
   relief?: { cell: number; cols: number; unitFt: number; data: string; cities?: Record<string, [x: number, y: number, miles: number]> };
   areas: Area[];
   spots: Spot[];
+  /** Notes for "what's new" from news/, added when the map is published. `at` holds area or place ids; empty is the whole map. */
+  news?: { release: number; note: string; at: string[] }[];
   start: { pos: XY; altitudeMiles: number; headingDeg: number; pitchDeg: number };
 }
 

@@ -1,11 +1,11 @@
-// "What's new since your last visit", from the notes that each release leaves on areas and spots.
+// "What's new since your last visit", from the notes that each release brings.
 import type { World, XY } from '../../contracts';
 import { lapDelta } from './feature';
 
 export interface Target { name: string; placeId?: string; pos: XY; reach: number }
 export interface News { release: number; note: string; targets: Target[] }
 
-/** Newest first. Areas that share a note in one release share an entry. */
+/** Newest first. Areas that share a note in one release share an entry. A note with no targets is about the whole map. */
 export function newsOf(world: World): News[] {
   const { meta, places } = world, lap = meta.xMax - meta.xMin, all = new Map<string, News>();
   const add = (improved: { release: number; note: string }[], target: Target) => {
@@ -18,13 +18,23 @@ export function newsOf(world: World): News[] {
     const p = places.find((q) => q.id === s.placeId);
     if (p) add(s.improved, { name: p.name, placeId: p.id, pos: p.pos, reach: s.radiusMiles });
   }
+  const areas = new Map<string, Target>();
   for (const a of meta.areas) {
     // The middle of its places, as a ring may be mostly sea.
     const pts = places.filter((p) => p.area === a.id).map((p) => p.pos), from = pts.length ? pts : a.ring;
     if (!from.length) continue;
     const dx = from.map((p) => lapDelta(from[0][0], p[0], lap)), ys = from.map((p) => p[1]);
     const mid = (v: number[]) => (Math.min(...v) + Math.max(...v)) / 2, half = (v: number[]) => (Math.max(...v) - Math.min(...v)) / 2;
-    add(a.improved, { name: a.name, pos: [from[0][0] + mid(dx), mid(ys)], reach: Math.min(1200, Math.max(30, half(dx), half(ys))) });
+    const target: Target = { name: a.name, pos: [from[0][0] + mid(dx), mid(ys)], reach: Math.min(1200, Math.max(30, half(dx), half(ys))) };
+    areas.set(a.id, target);
+    add(a.improved, target);
+  }
+  for (const { release, note, at } of meta.news ?? []) {
+    const targets = at.flatMap((id) => {
+      const p = places.find((q) => q.id === id);
+      return p ? { name: p.name, placeId: p.id, pos: p.pos, reach: 3 } : areas.get(id) ?? [];
+    });
+    all.set(`${release}|${note}|news`, { release, note, targets });
   }
   return [...all.values()].sort((a, b) => b.release - a.release);
 }
