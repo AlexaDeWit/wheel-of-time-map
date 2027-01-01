@@ -68,8 +68,8 @@ export class Gestures {
       if (!this.on) return;
       e.preventDefault();
       this.touched();
-      // With Shift the wheel goes sideways.
-      const px = (e.deltaY || e.deltaX) * (e.deltaMode === 1 ? 18 : e.deltaMode === 2 ? 400 : 1);
+      // With Shift many browsers turn the wheel sideways.
+      const px = (e.deltaY || (e.shiftKey ? e.deltaX : 0)) * (e.deltaMode === 1 ? 18 : e.deltaMode === 2 ? 400 : 1);
       if (this.aiming) {
         this.rig.gear = Math.max(0.125, Math.min(8, this.rig.gear * Math.exp(Math.max(-120, Math.min(120, -px)) * 0.0023)));
         this.geared(this.rig.gear);
