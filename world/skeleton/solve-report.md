@@ -1,11 +1,12 @@
 # Position report
 
-456 features, 2553 constraints, fit cost 244.5 (starts: 245, 245, 245, 245, 245, 245, 245, 245, 245, 245, 245, 245).
+470 features, 2592 constraints, fit cost 253.6 (starts: 254, 254, 254, 254, 254, 254, 254, 254, 254, 254, 254, 254).
 
 ## Statements that cannot all be true
 
 Strain is the miss divided by how loosely the statement was read. Above 2 the solver has mostly set the statement aside.
 
+- **5.8** algarins-manor in tear (stated): off by 748 miles, solved 749 miles NE. CoT 23; KoD 18; KoD 19
 - **4.4** arad-doman estimated at [-1620, -60] by corrections: off by 221 miles, solved 1493 miles W. TGS 29; CoT prologue; Companion
 - **3.4** mardecin in amadicia (stated): off by 269 miles, solved 270 miles WNW. TFoH 8; TFoH 9; Companion
 - **3.2** toman-head between arad-doman and tarabon (stated): off by 79 miles, solved 84 miles WNW. TGH 29; TGH 44; LoC 20; Map
@@ -77,6 +78,7 @@ Strain is the miss divided by how loosely the statement was read. Above 2 the so
 
 - river-shal: path point hills-of-kintara
 - danabar near lugard-road
+- kings-crossing near border-andor
 - distance rands-army-camp to doirlon-hills
 - distance caemlyn to rands-army-camp
 - distance cairhien-city to last-battle-hills
@@ -88,7 +90,6 @@ Strain is the miss divided by how loosely the statement was read. Above 2 the so
 
 ## Loosest places
 
-- harlon-bridge: 34 miles
 - asinbayar: 0 miles
 - qirat: 0 miles
 - noren-mshar: 0 miles
@@ -128,3 +129,4 @@ Strain is the miss divided by how loosely the statement was read. Above 2 the so
 - stone-of-tear: 0 miles
 - sharan-trade-town-6: 0 miles
 - tremalking: 0 miles
+- nor-chasen: 0 miles

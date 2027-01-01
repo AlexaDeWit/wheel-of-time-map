@@ -2,7 +2,7 @@
 import type { Basis, Confidence, Place, Source } from '../../contracts';
 import type { Feature } from './feature';
 
-const BOOKS: Record<string, string> = {
+export const BOOKS: Record<string, string> = {
   NS: 'New Spring', EotW: 'The Eye of the World', TGH: 'The Great Hunt', TDR: 'The Dragon Reborn', TSR: 'The Shadow Rising',
   TFoH: 'The Fires of Heaven', LoC: 'Lord of Chaos', ACoS: 'A Crown of Swords', TPoD: 'The Path of Daggers', WH: "Winter's Heart",
   CoT: 'Crossroads of Twilight', KoD: 'Knife of Dreams', TGS: 'The Gathering Storm', ToM: 'Towers of Midnight', AMoL: 'A Memory of Light',

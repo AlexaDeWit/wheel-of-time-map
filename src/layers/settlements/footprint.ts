@@ -27,6 +27,19 @@ export function isBlocked(p: XY): boolean {
   return false;
 }
 
+type Spots = NonNullable<Footprint['spots']>;
+const grids = new WeakMap<Spots, Map<string, Spots>>(), CELL = 0.05;
+/** Is this, in miles from the middle of its town, in one of the circles? A stedding has thousands, so they are kept by where they are. */
+export function inSpots(spots: Spots, x: number, y: number): boolean {
+  let g = grids.get(spots);
+  if (!g) {
+    grids.set(spots, (g = new Map()));
+    const at = (v: number) => Math.floor(v / CELL);
+    for (const s of spots) for (let i = at(s.x - s.r); i <= at(s.x + s.r); i++) for (let j = at(s.y - s.r); j <= at(s.y + s.r); j++) { const k = `${i}/${j}`, c = g.get(k); if (c) c.push(s); else g.set(k, [s]); }
+  }
+  return !!g.get(`${Math.floor(x / CELL)}/${Math.floor(y / CELL)}`)?.some((s) => Math.hypot(x - s.x, y - s.y) < s.r);
+}
+
 export const footprints = new Map<string, Footprint>();
 const watchers = new Set<(id: string, was: Footprint | undefined, now: Footprint) => void>();
 export function setFootprint(id: string, now: Footprint) {

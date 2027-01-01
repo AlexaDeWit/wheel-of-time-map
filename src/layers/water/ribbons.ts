@@ -23,6 +23,8 @@ export interface RibbonLook {
   faint: number[];
   /** How far off a line can be seen, in miles, by importance as above. */
   reach: number[];
+  /** Width in CSS pixels below which it is drawn as a thread, if not as thin as a river's. */
+  thread?: number;
   /** Colour and alpha at a point. Called inside the fragment shader. */
   shade(p: RibbonPoint): V4;
 }
@@ -83,7 +85,7 @@ export class Ribbons {
     const a = toClipAlong(p, out), b = toClipAlong(p, vec3(out.z, 0, out.x.negate()));
     const across = a.xy.sub(mid.xy.div(w).mul(a.w)).mul(view), ahead = normalize(b.xy.sub(mid.xy.div(w).mul(b.w)).mul(view).add(1e-6));
     const px = clamp(abs(across.x.mul(ahead.y).sub(across.y.mul(ahead.x))).div(w).mul(0.5), perMile.mul(0.05), perMile);
-    const thread = this.scale.mul(THREAD / 2), halfPx = max(halfWidth.mul(px), thread), wide = halfPx.add(1).div(px);
+    const thread = this.scale.mul((look.thread ?? THREAD) / 2), halfPx = max(halfWidth.mul(px), thread), wide = halfPx.add(1).div(px);
     // Tilt with the ground over the true width only: the slope says nothing about ground further out.
     // The drawn ground strays from the true height by a little on screen, so stand clear of it by as much:
     // up, for ground seen edge-on, and towards the eye, for ground seen face-on.

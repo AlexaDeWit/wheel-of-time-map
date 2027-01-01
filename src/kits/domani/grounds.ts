@@ -15,13 +15,6 @@ const yew = (size: V, balls: Ball[], keep: number): Form => ({
   fine: (m) => { m.at(0.82).box(-size[0] * 0.34, -0.5, -size[2] * 0.4, size[0] * 0.34, 1.8, size[2] * 0.4, 'bt').at(1.12).quad([-size[0] * 0.34, 1.8, size[2] * 0.4], [size[0] * 0.34, 1.8, size[2] * 0.4], [size[0] * 0.34, 1.8, -size[2] * 0.4], [-size[0] * 0.34, 1.8, -size[2] * 0.4]); balls.forEach(([c, r, lean], i) => blob(m, c, r, true, lean, i * 9)); },
   plain: (m) => { m.at(0.86).box(-size[0] * 0.34, -0.5, -size[2] * 0.4, size[0] * 0.34, 1.8, size[2] * 0.4, 'b'); balls.slice(0, keep).forEach(([c, r, lean]) => blob(m, c, r, false, lean)); },
 });
-/** Boughs in rings that hang a little, each over the one below. */
-function fir(m: Model, rings: number, sides: number, rich: boolean) {
-  for (let k = 0; k < rings; k++) {
-    const y = 5 + (k * 33) / rings, r = 8 * (1 - k / rings) ** 0.85 + 0.6, top = y + (40 / rings) * 1.15, p = (i: number): V => { const a = ((i % sides) / sides) * 6.28319 + k * 0.5, q = r * (rich ? (i % 2 ? 0.7 : 1) * (0.9 + 0.2 * chance(i % sides, k)) : 0.88); return [q * Math.cos(a), y - (rich && !(i % 2) ? 1.1 : 0.2), q * Math.sin(a)]; };
-    for (let i = 0; i < sides; i++) m.at((0.76 + (0.4 * k) / rings) * (rich ? 0.94 + 0.14 * chance(i, k + 50) : 1)).tri(p(i), [0, Math.min(44, top), 0], p(i + 1)).at(0.5).tri([0, y + 1, 0], p(i), p(i + 1));
-  }
-}
 const spear = (m: Model, x: number, y0: number, y1: number, r: number) => m.at(0.9).beam([x, y0, 0], [x, y1, 0], r, r, false).at(1.15).lathe([[0, y1 - 0.05], [r * 1.5, y1 + 0.2], [0, y1 + 0.8]], 4, undefined, x, 0);
 
 export const grounds: Forms = {
@@ -48,10 +41,6 @@ export const grounds: Forms = {
   bed: { size: [20, 1.25, 6], stretch: [1.8, 1.4, 1.5], fine: (m) => { for (const s of [-1, 1]) { for (let i = 0; i < 8; i++) m.at(i % 2 ? 1.1 : 1).box(-10 + i * 2.5, -0.5, s * 2.8 - 0.2, -7.55 + i * 2.5, 0.75, s * 2.8 + 0.2, 'b'); m.at(1.05).box(s * 9.8 - 0.2, -0.5, -2.6, s * 9.8 + 0.2, 0.75, 2.6, 'b'); } }, plain: (m) => { for (const s of [-1, 1]) m.at(1.05).box(-10, -0.5, s * 2.8 - 0.2, 10, 0.75, s * 2.8 + 0.2, 'b').box(s * 9.8 - 0.2, -0.5, -2.6, s * 9.8 + 0.2, 0.75, 2.6, 'b'); } },
   soil: { size: [19.2, 0.6, 5.2], stretch: [1.8, 1.4, 1.5], fine: (m) => { for (let i = 0; i < 6; i++) { const z = 2.6 - i * 0.867, n = 5; for (let k = 0; k < n; k++) { const x = -9.6 + k * 3.84; m.at(0.98 + 0.07 * chance(i, k)).quad([x, 0.5, z], [x + 3.84, 0.5, z], [x + 3.84, 0.6, z - 0.43], [x, 0.6, z - 0.43]).quad([x, 0.6, z - 0.43], [x + 3.84, 0.6, z - 0.43], [x + 3.84, 0.5, z - 0.867], [x, 0.5, z - 0.867]); } } }, plain: (m) => m.at(1.02).quad([-9.6, 0.6, 2.6], [9.6, 0.6, 2.6], [9.6, 0.6, -2.6], [-9.6, 0.6, -2.6]) },
 
-  /** A fir, without its trunk. */
-  fir: { size: [17, 44, 17], stretch: 1.7, fine: (m) => fir(m, 9, 18, true), plain: (m) => fir(m, 5, 7, false) },
-  /** The crown of an old pine, in flat clumps on one side and the other. */
-  pine: { size: [22, 48, 22], stretch: 1.7, fine: (m) => { ([[0, 44, 0, 4.5, 3.4], [3.5, 38, 1, 5.5, 2.6], [-4, 35, -2, 5.6, 2.5], [1, 31, 5, 5.2, 2.2], [-2, 28, 4.5, 5, 2], [5.5, 27, -3, 5.2, 2], [-5, 23, -4, 5.4, 2]] as const).forEach(([x, y, z, r, h], i) => blob(m, [x, y, z], [r, h, r * 0.9], true, 0.1 * Math.sin(i), i * 5)); }, plain: (m) => { for (const [x, y, z, r, h] of [[0, 43.5, 0, 4.6, 3.6], [3.5, 37.5, 1, 5.7, 3], [-4, 34, -2, 6, 3], [3.5, 28, 0, 6.5, 3], [-5, 24, -2, 5.6, 2.4]] as const) blob(m, [x, y, z], [r, h, r * 0.9], false); } },
 
   /** Fish split and hung on poles to dry. */
   'fish-rack': { size: [12, 7, 4.5], stretch: 1.4, fine: (m) => { for (const x of [-5.5, 5.5]) m.at(0.7).beam([x, 0, -2], [x, 6.9, 0.3], 0.25).beam([x, 0, 2], [x, 6.9, -0.3], 0.25); for (const [y, z] of [[6.5, 0], [4.6, 0.95], [4.6, -0.95]]) { m.at(0.75).beam([-6, y, z], [6, y, z], 0.18); for (let i = 0; i < 14; i++) { const x = -5.3 + i * 0.8 + 0.2 * chance(i, y), h = 1.5 + 0.4 * chance(i, z + 3), t = 1.35 + 0.3 * chance(i, 9), q: V[] = [[x, y - h, z], [x + 0.28, y - h * 0.5, z + 0.05], [x, y, z], [x - 0.28, y - h * 0.5, z + 0.05]]; m.at(t).quad(q[0], q[1], q[2], q[3]).quad(q[3], q[2], q[1], q[0]); } } }, plain: (m) => { for (const x of [-5.5, 5.5]) m.at(0.7).beam([x, 0, -2], [x, 6.9, 0.3], 0.25, 0.25, false).beam([x, 0, 2], [x, 6.9, -0.3], 0.25, 0.25, false); for (const [y, z] of [[6.5, 0], [4.6, 0.95], [4.6, -0.95]]) m.at(0.75).beam([-6, y, z], [6, y, z], 0.18, 0.18, false).at(1.15).quad([-5.4, y - 1.4, z], [5.4, y - 1.4, z], [5.4, y - 0.2, z], [-5.4, y - 0.2, z]).quad([5.4, y - 1.4, z], [-5.4, y - 1.4, z], [-5.4, y - 0.2, z], [5.4, y - 0.2, z]); } },

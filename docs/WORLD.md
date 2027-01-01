@@ -34,6 +34,8 @@ Points can be coarse. Coasts, rivers and ground edges are smoothed and roughened
 
 ## Peoples
 
+`world/trees.json` gives each region its trees. The bake doesn't read it: the map does, by the ids in `regions.json`. See "Towns and trees" in `ENGINE.md`.
+
 How people live is not in `world/`, and the bake doesn't read it. It is in `research/peoples/`, described in `PEOPLES.md`. A record finds its places by `culture` first and then by `region`, as in `places.json`, or by a place id for the odd one out. So a place with the wrong `culture` gets the wrong buildings and the wrong way of life. Ruins whose builders are gone get none.
 
 ## Coasts

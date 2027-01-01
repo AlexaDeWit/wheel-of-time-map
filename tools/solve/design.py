@@ -21,20 +21,20 @@ MOVE = {
     # Bridge towns, where the bridges of the Tar Valon model end.
     "luagde": ([2.05, 2.85], "At the outer end of its bridge."), "daghain": ([3.0, .75], "At the outer end of its bridge."), "osenrein": ([3.45, -1.7], "At the outer end of its bridge."),
     "alindaer": ([-2.45, -2.8], "At the outer end of its bridge."), "darein": ([-2.9, -.1], "At the outer end of its bridge."), "jualdhe": ([-2.5, 2.45], "At the outer end of its bridge."),
-    "dorlan": ([9, -2], "East of Tar Valon, beyond the bridge villages."), "eldone-market": ([12, -10], "Near Tar Valon."),
+    "dorlan": ([45, -6], "East of Tar Valon. The village is small and remote, and Gawyn needs days of hard riding to get from it to the camp of the rebels. Its distance is our guess.", 25), "eldone-market": ([12, -10], "Near Tar Valon."),
     # Altara and the Eldar, spread along the river and the Great North Road in their stated order.
     "boannda": ([-985, -1255], "Where the Boern joins the Eldar, somewhat less than halfway down the river from Samara to Salidar. A ship takes two days to it and a little over two more to Salidar.", 40),
     "salidar": ([-1041, -1328], "About a mile from the east bank of the Eldar."),
     "so-eban": ([-1042, -1345], "East bank of the Eldar, just below Salidar."), "mosra": ([-1045, -1366], "East bank of the Eldar, below So Eban."),
     "sehar": ([-1050, -1411], "Near Cormaed and the Eldar."), "cormaed": ([-1058, -1420], "On the Eldar between Salidar and Alkindar."),
     "alkindar": ([-1075, -1500], "Great North Road order, west bank of the Eldar."), "coramen": ([-1071.5, -1499], "Great North Road order, east bank of the Eldar, facing Alkindar."),
-    "londaren-cor": ([-1080, -1545], "By the Great North Road, south-west of Runnien Crossing."), "so-tehar": ([-1079, -1585], "Great North Road order."),
-    "weesin": ([-1062, -1676], "Great North Road order, near Ebou Dar."), "jurador": ([-1013, -1485], "East of Coramen, three days by wagon."),
-    "runnien-crossing": ([-985, -1395], "Great North Road order."), "maderin": ([-925, -1345], "Great North Road order."),
-    "malvide-narrows": ([-832, -1290], "Great North Road order, entering the Damona Mountains."), "molvaine-gap": ([-775, -1222], "Great North Road order, leaving the Damona Mountains."),
+    "londaren-cor": ([-1021, -1469], "By the road north, past Runnien Crossing. Wagons that make two or three leagues a day reach the ruins four days out of Jurador.", 25), "so-tehar": ([-1079, -1585], "Great North Road order."),
+    "weesin": ([-1062, -1676], "Great North Road order, near Ebou Dar."), "jurador": ([-1047, -1493], "East of Coramen, on the road north. The show reaches it on the third day from the river. Mat rides almost to the river between noon and sunset, and is back in the small hours.", 15),
+    "runnien-crossing": ([-1038, -1485], "A short day by wagon up the road from Jurador, less than four leagues.", 15), "maderin": ([-1004, -1454], "Up the road from Jurador, about a week by wagons that make two or three leagues a day.", 30),
+    "malvide-narrows": ([-762, -1175], "A gap five miles wide in the Damona Mountains, on the road from Ebou Dar to Lugard. Two days out of Maderin the mountains are still three hundred miles off.", 50), "molvaine-gap": ([-735, -1140], "On the far side of the Damona Mountains from Malvide Narrows, before the border of Murandy.", 50),
     "remen": ([-690, -1085], "On the Manetherendrelle, on the road to Lugard."),
-    "malden": ([-890, -1190], "Between the Eldar and the Damona Mountains, in the north of Altara."),
-    "brytan": ([-935, -1240], "South-west of Malden, under 80 miles."), "so-habor": ([-915, -1228], "Near Brytan."),
+    "malden": ([-900, -1200], "Between the Eldar and the Damona Mountains, in the north of Altara. Perrin's scouts put it nearly forty miles north-east of his camp at Brytan.", 50),
+    "brytan": ([-927, -1229], "Nearly forty miles south-west of Malden.", 50), "so-habor": ([-938, -1239], "South and west of Perrin's camp at Brytan, a day or a little less away by cart.", 50),
     "kins-farm": ([-1045, -1695.5], "A few miles north of Ebou Dar and a little east, across the river from it. Riders who come out some miles north of the city reach it in under two hours, and the city is just out of sight from the hill above it.", 8), "ebou-dar": ([-1052, -1706], "At the mouth of the Eldar."), "ebou-dar-waygate": ([-1055, -1690], "Near Ebou Dar, on land."),
     "nor-chasen": ([-930, -1693], "On the coast east of Ebou Dar."),
     "willar": ([-1055, -985], "On the Jehannah Road, east of the Boern."), "samaha": ([-882, -1038], "On the Jehannah Road. We read the book to mean that Samaha, Tallan and Fyall are passed in one day's hard ride.", 60),
@@ -44,8 +44,8 @@ MOVE = {
     "mardecin": ([-1369.7, -1262.5], "A few miles inside Amadicia, the first village on the road to Amador. A coach that leaves it in the daytime and drives till midnight passes Amador the next day.", 30), "nassad": ([-1440, -1318], "In Tarabon, just across the Amadician border, on an old trade road well south of the one in use now.", 40), "serana": ([-1490, -1195], "Between Elmora and the Amadician border.", 60),
     "elmora": ([-1595, -1145], "About halfway from Tanchico to Amador."), "alcruna": ([-1470, -850], "In the north-east of Tarabon, south of Almoth Plain."), "sienda": ([-1232, -1290], "Sixty miles east of Amador."),
     # Murandy and Andor
-    "blinders-peak": ([-470, -950], "Peaks of Murandy, set apart from each other."), "favlend-mountain": ([-420, -1010], "Peaks of Murandy, set apart from each other."), "mount-sardlen": ([-610, -1195], "Peaks of Murandy, set apart from each other."),
-    "hinderstap": ([-625, -1180], "In Murandy near Mount Sardlen."), "trustair": ([-562, -1122], "Twenty leagues north-east of Hinderstap."),
+    "blinders-peak": ([-470, -950], "Peaks of Murandy, set apart from each other."), "favlend-mountain": ([-420, -1010], "Peaks of Murandy, set apart from each other."), "mount-sardlen": ([-630, -1004], "Within an hour or two of Hinderstap.", 60),
+    "hinderstap": ([-637, -992], "Just past Mount Sardlen, twenty leagues south-west of Trustair. Trustair is in the north of Murandy, so we put Hinderstap there too.", 60), "trustair": ([-580, -935], "In the north of Murandy, among hills, twenty leagues north-east of Hinderstap.", 60),
     "forel-market": ([-312, -806], "South-west of Caemlyn, we think. Elayne's party is more than halfway to the city here, and the manor they set out from is two weeks from it.", 50), "damelien": ([-352, -822], "Between Elayne's manor and Forel Market.", 60), "buryhill": ([-368, -808], "Between Elayne's manor and Forel Market.", 60),
     "danabar": ([-330, -800], "In Andor, some way from the Lugard road."), "artur-hawkwing-statue-ruin": ([-483, -690], "Well north of the road between Whitebridge and Caemlyn. We take it for the stedding where Loial rests, which is fifty miles or more out of his way.", 40),
     # The Borderlands
@@ -56,9 +56,15 @@ MOVE = {
     "harad-dakar": ([330, 270], "Hardan's ruined capital, south of the upper Erinin."),
     "tarwins-gap": ([690, 772], "Where the Spine meets the Mountains of Dhoom."), "niamh-passes": ([793, 505], "Source of the Erinin."),
     # The Spine and what stands by it
+    # Stedding that the books only place by a river or a border.
+    "stedding-leitiang": ([-790, 285], "In the forests north of the River Ivo, which is not drawn yet.", 150), "stedding-shamendar": ([-690, 105], "In the forests north of the River Ivo, which is not drawn yet.", 150),
+    "stedding-taishin": ([-770, 215], "In the forests north of the River Ivo, which is not drawn yet.", 150), "stedding-tsochan": ([-845, 95], "In the forests north of the River Ivo, which is not drawn yet.", 150),
+    "stedding-mintai": ([-1284, 8], "In the mountains above the River Dhagon, just north of Arad Doman. We take those for the north end of the Mountains of Mist.", 60), "stedding-wenchen": ([-1268, 88], "In the mountains above the River Dhagon, just north of Arad Doman. We take those for the north end of the Mountains of Mist.", 60),
+    "abandoned-stedding-arafel": ([265, 681], "On the edge of the Blight in Arafel.", 150), "abandoned-stedding-arad-doman": ([-1465, -105], "In the forests of Arad Doman.", 200),
+    "stedding-sherandu": ([-450, 745], "The Blight swallowed it long ago as it marched south, so it lies in the Blight north of the Borderlands.", 250), "stedding-chandar": ([120, 735], "The Blight swallowed it later than Sherandu as it marched south, so it lies in the Blight north of the Borderlands.", 250),
     "stedding-qichen": ([770, 700], "North end of the Spine."), "stedding-sanshen": ([785, 640], "North end of the Spine, apart from Qichen."),
     "stedding-taijing": ([632, -985], "In the southern Spine."), "stedding-kolomon": ([645, -1060], "Between Taijing and Daiting."), "stedding-daiting": ([655, -1180], "North of Shangtai."),
-    "stedding-cantoine": ([570, -985], "West of Taijing, north of the Iralell."), "stedding-shangtai": ([652, -1262], "East side of the Spine, level with Haddon Mirk."), "stedding-shangtai-waygate": ([652.6, -1261], "Just outside the stedding."),
+    "stedding-cantoine": ([570, -985], "West of Taijing, north of the Iralell."), "stedding-shangtai": ([652, -1262], "East side of the Spine, level with Haddon Mirk."), "stedding-shangtai-waygate": ([652.8, -1260.7], "Just outside the stedding."),
     "tsofu-waygate": ([288.5, -344], "Just outside the stedding."), "jangai-pass": ([738, -110], "Just south of Kinslayer's Dagger."),
     "chaendaer": ([1011.4, -268.9], "The mountain on the west side of Rhuidean's valley. Rand walks down from it to the city in the later part of an afternoon.", 15), "imre-stand": ([985, -238], "A day by wagon north-west of Rhuidean."),
     "cold-rocks-hold": ([862, -84], "Twelve days by wagon north-west of Rhuidean."), "comarda-hold": ([845, -60], "North-west of Cold Rocks."),
@@ -67,6 +73,9 @@ MOVE = {
     "katar-waygate": ([-1381, -291.5], "Just outside Katar."), "natrins-barrow": ([-1375, 40], "Within sight of the Mountains of Mist, east of Bandar Eban."),
     "illian-waygate": ([-438, -1822], "Near Illian, on land."), "godan": ([545, -1636], "On the west shore of the Bay of Remara."), "mayene": ([756, -1848], "Tip of its peninsula."),
     "jurene": ([5.2, -650], "On the Cairhienin bank of the Erinin, above Aringill. A ship that passes a little above it one day reaches Aringill before sunset the next, if the stranded ship that Mat sees is the one we think.", 40), "tear-waygate": ([124.4, -1507.4], "In the old Ogier grove, a few miles outside the eastern wall of Tear.", 5),
+    "canluum": ([-130, 615], "In the east of Kandor, near enough to the Blight that its guards are always watchful, and within fifty miles of the border of Arafel.", 40),
+    "manala": ([-160, 613], "On the road from Canluum to Chachin.", 40),
+    "ravinda": ([-252, 603], "On the road from Canluum, two days' ride short of Chachin. From Manala we count at least four days of hard riding.", 30),
     # Moved because the days that journeys take in the books contradicted the solved spot.
     "market-sheran": ([-321, -733.6], "Nearer Four Kings than Carysford. Rand and Mat get there from Four Kings in a night and a day, on foot and with one ride, and need two more days of rides and walking to reach Carysford.", 20),
     "seven-towers": ([566, 712], "By the lakes north-west of Fal Dara. The hill where the party camps, just east of the lakes, is a whole day's ride from the town.", 40),
@@ -76,6 +85,13 @@ MOVE = {
     "tremonsien": ([270, -219], "South of Kinslayer's Dagger, on the way to Cairhien. Two days' ride brings Rand there from the far side of the mountains.", 35),
     "cairhien-waygate": ([253, -299], "On Lord Barthanes's estate, a short evening's ride outside Cairhien. The side of the city is ours.", 10),
     "tear-portal-stones": ([124, -1511], "The stone that Rand uses lies among small round hills south of the old Ogier grove, less than an hour's ride from the edge of the city. Where the others in the country lie isn't told.", 5),
+    # Places that only the characters' journeys need.
+    "worlds-end-cliff-top": ([-1226, 532], "Somewhere along the sea cliffs of Saldaea. The book doesn't say where on them.", 150),
+    "blood-springs": ([377, 525.4], "On the Mora, some way above Merrilor. The army falls back along that river from Tarwin's Gap, so we take its river to be the Mora. The book doesn't say how far down it is.", 80),
+    "hawal-ford": ([154.5, 422.7], "On the Mora just below Polov Heights, close to where it meets the Erinin.", 2),
+    "kandor-ford": ([-71.1, 428], "On the border river where the hills of southern Kandor reach it.", 30),
+    "algarins-manor": ([540, -1390], "Just inside Tear, about a day's fast ride west of the Spine and a few days from Stedding Shangtai.", 60),
+    "kings-crossing": ([-835, -862], "In the north of Altara, a few miles from Andor and a hundred and fifty leagues west of Caemlyn.", 50),
     # Beyond the Waste and the ocean
     "sharan-trade-town-1": ([2197, 650], "The trade towns stand along the Cliffs of Dawn. Their spacing is a guess."), "sharan-trade-town-2": ([2107, 470], "The trade towns stand along the Cliffs of Dawn. Their spacing is a guess."),
     "sharan-trade-town-3": ([2057, 320], "The trade towns stand along the Cliffs of Dawn. Their spacing is a guess."), "sharan-trade-town-4": ([2016, 170], "The trade towns stand along the Cliffs of Dawn. Their spacing is a guess."),
@@ -189,7 +205,7 @@ RANGES = {
     "banikhan-mountains": [[-1140, 740, 5000, 25], [-1175, 550, 8000, 34], [-1245, 360, 5000, 25]],
     "kinslayers-dagger": [[722, -25, 14000, 45], [600, -62, 13000, 42], [430, -78, 12000, 38], [300, -110, 6000, 28]],
     "black-hills": [[-521, 354, 1800, 70], [-373, 114, 2600, 85], [-245, -60, 2000, 60]],
-    "damona-mountains": [[-822, -1130, 4000, 22], [-800, -1240, 8000, 36], [-850, -1345, 8500, 38], [-835, -1440, 5000, 25]],
+    "damona-mountains": [[-775, -1110, 4000, 22], [-758, -1225, 8000, 36], [-745, -1310, 8500, 34], [-735, -1365, 5000, 22]],
     "venir-mountains": [[-965, -1662, 4500, 16], [-840, -1622, 4500, 16]],
     "nemarellin-mountains": [[-522, -1470, 4500, 15], [-503, -1640, 4500, 14]],
     "doirlon-hills": [[-372, -1470, 1200, 20], [-365, -1620, 1000, 20]],
@@ -324,7 +340,7 @@ REGIONS = {
     "tarabon": [[-1760, -700], [-1480, -695], [-1400, -720], [-1375, -850], [-1385, -1010], [-1385, -1140], [-1375, -1255], [-1440, -1335], [-1560, -1335], [-1730, -1345], [-1800, -1190], [-1900, -1040], [-1900, -970], [-1810, -890]],
     "amadicia": [[-1381, -1140], [-1380, -1080], [-1290, -1115], [-1160, -1195], [-1028, -1208], [-988, -1257.5], [-1000, -1290], [-1044, -1328], [-1046, -1370], [-1058, -1420], [-1100, -1455], [-1300, -1500], [-1440, -1470], [-1436, -1335], [-1371, -1255]],
     "ghealdan": [[-1295, -790], [-1150, -800], [-1040, -790], [-960, -870], [-925, -1000], [-972, -1120], [-981, -1257], [-986.5, -1257], [-1028, -1207], [-1160, -1190], [-1290, -1112], [-1315, -950]],
-    "altara": [[-925, -1000], [-840, -1010], [-725, -1005], [-690, -1085], [-677, -1180], [-640, -1265], [-690, -1370], [-770, -1430], [-770, -1650], [-900, -1705], [-1040, -1740], [-1130, -1700], [-1210, -1655], [-1180, -1540],
+    "altara": [[-925, -1000], [-878, -817], [-800, -842], [-800, -1008], [-725, -1005], [-690, -1085], [-677, -1180], [-640, -1265], [-690, -1370], [-770, -1430], [-770, -1650], [-900, -1705], [-1040, -1740], [-1130, -1700], [-1210, -1655], [-1180, -1540],
                [-1100, -1457], [-1059, -1421], [-1046, -1368], [-1043, -1327], [-998, -1290], [-986, -1258], [-980, -1256], [-972, -1120]],
     "murandy": [[-720, -990], [-748, -900], [-600, -880], [-360, -880], [-330, -980], [-400, -1150], [-560, -1290], [-590, -1298], [-635, -1265], [-677, -1178], [-690, -1085]],
     "illian": [[-640, -1270], [-590, -1300], [-560, -1292], [-400, -1155], [-340, -1250], [-335, -1810], [-440, -1855], [-515, -1780], [-565, -1600], [-590, -1425], [-690, -1380]],
@@ -361,7 +377,7 @@ CAPITAL = {  # a nation's name stands near the city it is ruled from, not in the
     "ghealdan": "jehannah", "illian": "illian-city", "kandor": "chachin", "murandy": "lugard",
     "saldaea": "maradon", "shienar": "fal-moran", "tarabon": "tanchico", "tear": "tear-city",
 }
-NAME_AT = {"tear": [240, -1540]}  # set by hand, clear of the long name of the Fingers of the Dragon beside the city
+NAME_AT = {"altara": [-1065.1, -1576.9], "tear": [240, -1540]}  # set by hand, clear of the long name of the Fingers of the Dragon beside the city; near Ebou Dar, whose queen is obeyed little beyond it
 LABEL_ONLY = {"islands-of-the-dead": [-6000, -1500], "westlands": [-450, -400], "seanchan": [-13500, -3300], "sea-folk-islands": [-2300, -900]}
 # Not on the map: later than the start of the series, or a name nobody can place.
 LEFT_OUT = {
@@ -541,7 +557,18 @@ LANDMARK = {"white-tower": "white-tower", "tar-valon": "tar-valon", "dragonmount
             "tower-of-ghenjei": "tower-of-ghenjei"}
 
 # ---- Invented details, by place: what, why, and the real-world work it is modelled on, or None for a plain guess ----
+STEDDING = { # what src/layers/settlements/stedding.ts makes up, by status
+    "inhabited": ("How big its town is, and where each Great Tree, house and path in it stands.",
+                  "Only Stedding Tsofu is described. We give the others the same things: a stump in the middle, a hall under a hill, and houses in grassy mounds. Their number fits the Companion's twelve thousand Ogier to a stedding on average, and far fewer in Tsofu. Each has a Waygate just outside, but on which side is ours, and so is the low stone coping round it, which is told of Tsofu's alone.", None),
+    "abandoned": ("The low humps where houses were, the old trees, and on which side the Waygate stands.",
+                  "The books tell little of stedding that the Ogier left, but every one has a Waygate just outside. Ituralde's has massive oaks, and we give the others the same. None that people visit is said to have Great Trees, so we draw none.", None),
+    "blighted": ("The bare humps where houses were, and on which side the Waygate stands.", "The books say only that the Blight swallowed it, and when.", None),
+}
 FILLS = {
+    "artur-hawkwing-statue-ruin": [
+        ("How many pieces of the statue there are, where they lie, how big the statue was, and where the Waygate of this stedding was, which we leave out.",
+         "The books tell of boulders as big as houses, an eye larger than a man's head, and four fingers that hide people and a horse. No other piece is described.", None),
+    ],
     "al-thor-farm": [
         ("How far apart the buildings stand, which way they face, and the shape of the fields, the garden and the cart track.",
          "The books give the buildings and how they are grouped, a field of tabac, a vegetable garden and rows of fruit trees towards the road, but no measures.", None),

@@ -4,6 +4,81 @@
  "coverage_note": "Checked against the full text of the novels, the Companion and the 1997 guide on 2026-12-31. A source without 'via' was read directly. 'Companion' and 'World' mark facts that come from those books; the novels win where they differ. 'Map' means the maps printed in the books, used for relative position only. Sources with 'via' are still second-hand. Positions of the main cities are in distances.json, not here. The TV series was not used.",
  "features": [
   {
+   "id": "algarins-manor",
+   "name": "Algarin's manor",
+   "kind": "place",
+   "type": "other",
+   "region": "tear",
+   "importance": 5,
+   "rel": [
+    {
+     "to": "tear",
+     "how": "in"
+    },
+    {
+     "to": "spine-of-the-world",
+     "how": "near"
+    },
+    {
+     "to": "stedding-shangtai",
+     "how": "near"
+    }
+   ],
+   "terrain": "Muddy fields, with the Spine of the World in reach to the east.",
+   "look": "A rambling country house that grew piece by piece, the home of a lesser Tairen lord.",
+   "src": [
+    {
+     "book": "CoT",
+     "ch": 23,
+     "note": "a day's hard ride from the Spine, inside Tear"
+    },
+    {
+     "book": "KoD",
+     "ch": 18
+    },
+    {
+     "book": "KoD",
+     "ch": 19
+    }
+   ],
+   "confidence": "medium",
+   "stated": true
+  },
+  {
+   "id": "kings-crossing",
+   "name": "King's Crossing",
+   "kind": "place",
+   "type": "village",
+   "region": "altara",
+   "importance": 5,
+   "rel": [
+    {
+     "to": "altara",
+     "how": "in"
+    },
+    {
+     "to": "caemlyn",
+     "how": "direction",
+     "dir": "W"
+    },
+    {
+     "to": "border-andor",
+     "how": "near"
+    }
+   ],
+   "terrain": "Low, forested hills with farms in the clearings, a few miles south of the border with Andor.",
+   "look": "Village with a wooden bridge over a narrow river, the Reshalle. Lady Deirdru's manor stands some miles short of it on the same road.",
+   "src": [
+    {
+     "book": "KoD",
+     "ch": 27,
+     "note": "the village, its bridge, the border, and the distance to Caemlyn"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true
+  },
+  {
    "id": "arad-doman",
    "name": "Arad Doman",
    "kind": "region",
@@ -3457,7 +3532,7 @@
     {
      "to": "runnien-crossing",
      "how": "direction",
-     "dir": "SW",
+     "dir": "NE",
      "stated": false
     }
    ],
@@ -5879,6 +5954,87 @@
     }
    ],
    "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "stedding-mintai",
+   "name": "Stedding Mintai",
+   "kind": "place",
+   "type": "stedding",
+   "importance": 4,
+   "status": "inhabited",
+   "rel": [
+    {
+     "to": "river-dhagon",
+     "how": "direction",
+     "dir": "N"
+    }
+   ],
+   "src": [
+    {
+     "book": "LoC",
+     "ch": 20,
+     "note": "some lie in the mountains above the River Dhagon, just north of Arad Doman; no names given"
+    },
+    {
+     "book": "Companion",
+     "note": "in the mountains north of the River Dhagon; one of its forty-one inhabited stedding"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true
+  },
+  {
+   "id": "stedding-wenchen",
+   "name": "Stedding Wenchen",
+   "kind": "place",
+   "type": "stedding",
+   "importance": 4,
+   "status": "inhabited",
+   "rel": [
+    {
+     "to": "river-dhagon",
+     "how": "direction",
+     "dir": "N"
+    }
+   ],
+   "src": [
+    {
+     "book": "LoC",
+     "ch": 20,
+     "note": "some lie in the mountains above the River Dhagon, just north of Arad Doman; no names given"
+    },
+    {
+     "book": "Companion",
+     "note": "in the mountains north of the River Dhagon; one of its forty-one inhabited stedding"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true
+  },
+  {
+   "id": "abandoned-stedding-arad-doman",
+   "name": "Abandoned stedding, Arad Doman",
+   "kind": "place",
+   "type": "stedding",
+   "region": "arad-doman",
+   "importance": 4,
+   "status": "abandoned",
+   "rel": [
+    {
+     "to": "arad-doman",
+     "how": "in"
+    }
+   ],
+   "look": "Old, massive oaks, still standing long after the Ogier left.",
+   "src": [
+    {
+     "book": "TGS",
+     "ch": 10,
+     "note": "Ituralde's army digs in here, somewhere in Arad Doman"
+    }
+   ],
+   "confidence": "medium",
    "stated": true
   }
  ],

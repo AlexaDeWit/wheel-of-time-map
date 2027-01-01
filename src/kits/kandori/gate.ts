@@ -1,6 +1,6 @@
 // A gate of Canluum: the wall, the dry moat in front of it, and one of the five bridges.
 // The bottom of the moat is at y = 0, because a hole can't be dug. The ground on both sides is raised.
-import { GRASS } from '../../layers/settlements/kits';
+import { GRASS, type Mat } from '../../layers/settlements/kits';
 import type { Building, Raise } from '../format';
 import { curtain, gateway, parapet, roundTower, steps } from '../shienar/forts';
 import { lamp } from '../borderland/build';
@@ -14,12 +14,12 @@ const X = 205, DEEP = 30, MOAT = 150, WALK = 52, FACE = -38, LIP = FACE + MOAT, 
 function stagBanner(wall: Raise, x: number, y: number, z: number, big: number) {
   wall.put('banner', LINEN, x, y, z, { size: [8 * big, 16 * big, undefined], seen: 8 }).put('stag', SCARLET, x, y + 5.2 * big, z + 0.55, { size: [5.6 * big, 6 * big, undefined], seen: 5, shade: 1.35 });
 }
-function flag(b: Raise, x: number, y: number, z: number, turn: number) { b.put('pole', 'wood', x, y, z, { size: [0.9, 28, 0.9], seen: 6 }); b.from(x, y + 22.4, z, turn).put('pennant', SCARLET, 0, 0, 0, { seen: 6, shade: 1.3 }); }
+export function flag(b: Raise, x: number, y: number, z: number, turn: number) { b.put('pole', 'wood', x, y, z, { size: [0.9, 28, 0.9], seen: 6 }); b.from(x, y + 22.4, z, turn).put('pennant', SCARLET, 0, 0, 0, { seen: 6, shade: 1.3 }); }
 /** A round tower with battlements, and inside those a watch room under a cone of green tile. */
-function tower(b: Raise, x: number, z: number, thick: number, high: number, face: number) {
+export function tower(b: Raise, x: number, z: number, thick: number, high: number, face: number, roof: Mat = GREEN) {
   roundTower(b, x, z, thick, high, { slits: 2, face });
   const k = thick / 36, r = 13 * k;
-  b.put('drum', STONE, x, high - 2, z, { size: [20 * Math.max(1, k), 20, 20 * Math.max(1, k)], seen: 0, shade: GRAY }).put('cone-roof', GREEN, x, high + 17.8, z, { size: [r * 2 + 1, 27 * k, r * 2 + 1], seen: 0, shade: tone(GREEN) });
+  b.put('drum', STONE, x, high - 2, z, { size: [20 * Math.max(1, k), 20, 20 * Math.max(1, k)], seen: 0, shade: GRAY }).put('cone-roof', roof, x, high + 17.8, z, { size: [r * 2 + 1, 27 * k, r * 2 + 1], seen: 0, shade: tone(roof) });
   for (let i = 0; i < 4; i++) { const a = face + (i * Math.PI) / 2, q = 8.4 * Math.max(1, k); b.from(x + q * Math.sin(a), 0, z + q * Math.cos(a), -a).put('arrowslit', STONE, 0, high + 7, 0, { size: [undefined, 6, undefined], shade: GRAY }); }
 }
 

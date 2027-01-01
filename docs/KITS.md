@@ -105,9 +105,13 @@ For tile, slate or shingle, don't model a roof by hand. `pitched(cover, [bay, he
 
 **A great white palace of Tear** is made of `block`, `tower` and `dome` in `tear/palace.ts`, from parts in `tear/great-parts.ts`. A wall with a canal or a river at its foot needs its street raised on a `terrace`: see `crossing()` in `illianer/canal.ts` and `tear/docks.ts`, which also has a Sea Folk raker 300 feet long.
 
+**Ships and boats** for any harbour are in `ships/`. `afloat(b, 'raker', x, z, turn, { wood, band, sails: 'set' })` puts a whole one on the water, and the kit that calls it joins its parts with `boats('raker', …)` from `ships/yard.ts`. A new kind is one entry in `ships/vessels.ts`: a few measures of the hull and a list of masts. `stocks()` puts a hull on the slip at any stage, from bare ribs to nearly ready. Tall marsh grass is `reeds()` in `ships/shore.ts`. A wooden hull leaves a wreck in a ruin if the kit's `lasts` has its wood.
+
 **A frieze under the eaves**, as in Ghealdan, needs room above the top windows. Give the row of windows a limit to stay below: `frieze()` and `rows()` in `ghealdanin/build.ts`.
 
 **A round building** is a ring of flat sides, as the Hall of the Counsels is (`far-madding/counsels.ts`): thirty-two of them, with `side(radius)` in `civic-parts.ts` for how wide each is. Every part is as wide as one side, so a column, a carving and a step are each drawn once.
+
+**Trees** come from the same woods as the map's (`src/trees/`). `b.tree(x, z, high)` plants a whole one, of a kind that grows in the kit's country: `kits/trees.ts` reads that from `world/trees.json`. Name a `kind` if the books do. `bloom` gives a fruit tree in flower, and needs the part `crown-bloom`. A tree looks after its own detail. Each kind takes four of the places for shapes that can be drawn at once, so keep to a few in one building.
 
 **Low eaves over the street**, as in Far Madding, are a strip of their own hung below the town's roof line: `hall()` in `far-madding/build.ts`, asked for `eaves`. Stand doors clear of the footing (0.6) and window panes clear of the wall's stones (0.3), or the stones show through them.
 
@@ -118,6 +122,8 @@ The fish market, the guild hall of horses and the bank of birds (`tar-valon/free
 **A gatehouse** comes from `arched()` in `andor/arch.ts`: give it a width, a height, a depth and the arch, and it cuts the vault through. The gates of Caemlyn and Lugard use it. `murandian/more.ts` shows a town wall with breaches in it.
 
 **Water that a ruin keeps** is a part whose name starts with `wild-`, such as `wild-river` at the ferry landing (`two-rivers/taren-ferry.ts`). A `strip` of water goes when the people do.
+
+**A house that is not finished** takes `bare-roof` where its thatch or tiles would go, with `scaffold` against the wall (`two-rivers/manor.ts`). One that nobody has kept leans by its parts, not by turning them: see `sick-` in `two-rivers/later-parts.ts`. In a wing turned by a quarter (`from(x, 0, z, Math.PI / 2)`) the wall called `right` looks to the front and `front` looks to the left.
 
 **A town between two peoples**, like Maerone, has a small kit of its own that borrows parts from others (`maerone/`).
 
@@ -174,8 +180,9 @@ The Ogier (`src/kits/ogier/`) live in mounds, among trees six hundred feet tall.
 - **Steps that go down:** raise a bank before the door, and go down behind it.
 - **A window in a slope** needs a swell of turf over it (`turf-brow`), or its frame looks like a pipe.
 - **Stone that looks grown** (`stone.ts`): `ring()` frames any opening, and `water()` wears a surface in layers.
-- **Trees** (`trees.ts`): `greatTree()` is sixty feet through and about six hundred tall. `tree()` makes an oak, a beech, a pine or a paperbark for any kit that wants better ones than the towns' `crown`.
-- When the towns take this kit, their Great Trees (`stedding()` in `settlements/plan.ts`) need the same spacing and height, and their `mound` the outline of `earth-house`.
+- **Trees** (`trees.ts`): `greatTree()` is sixty feet through and about six hundred tall. `tree()` makes an oak, a beech, a pine or a paperbark for the stedding. Other kits use `b.tree()`.
+- **On the map** every stedding is laid out by `src/layers/settlements/stedding.ts` out of this kit: `living()`, `left()` for an abandoned one, and `fallen()` for the one with Hawkwing's statue. The plants between the houses come from the vegetation layer.
+- **Hawkwing's statue** (`giant.ts`, `left.ts`): an eye, a hand, three plain lumps, brambles and a small pool.
 
 ## Ruins
 
@@ -211,7 +218,7 @@ npx vite build && node tools/gallery/look.mjs out/look <kit>/<building> --yaw=30
 
 ## On the map
 
-**Houses.** Add the people to `KIT` in `settlements/dress.ts`. Their towns then choose a recipe for each stretch of houses when they are laid out (`choose()`), so from afar a stretch already has the recipe's size, shape, materials and brightness. Near by, `close.ts` raises the recipe on each plot of the stretch. Its `as` parts start out as the far stretch (`far`) and ease into their own shape, and the rest grows in by its own size. Nothing else is needed, but look at the result: a village, a city street and the town from the air.
+**Houses.** Add the people to `KIT` in `settlements/dress.ts`. Give `town` if its lesser towns shouldn't look like the `outer` quarter of its great city. A place that the books describe otherwise goes in `PLACE`, with the recipes that come nearest, or null while none do. Their towns then choose a recipe for each stretch of houses when they are laid out (`choose()`), so from afar a stretch already has the recipe's size, shape, materials and brightness. Near by, `close.ts` raises the recipe on each plot of the stretch. Its `as` parts start out as the far stretch (`far`) and ease into their own shape, and the rest grows in by its own size. Nothing else is needed, but look at the result: a village, a city street and the town from the air.
 
 **A named building.** `b.build(standing('winespring-inn'), x, z, turn)` stands it in a plan drawn by hand, as in `emonds-field.ts`. Parts with `seen: 0` are its outline and are seen from any distance in their plain form, so keep them few. `standing()` leaves out the flat yards, which would part from a slope: the plan lays its own.
 
@@ -237,6 +244,12 @@ Toman Head's walls are `stone|Snow` laid at shade 0.16 (`toman-head/mats.ts`), b
 
 **Pointed domes, corner turrets and a sloped foot** (`saldaean/`). `pointed-dome` on a `dome-collar` is the style of Saldaea, and `domed()` in `cordamora.ts` stacks one with its tip. `turret()` in `build.ts` hangs a round turret on the corner of any house, and `footed()` runs a sloping foot along a wall with gaps for the doors. `beast-horse` is a standing horse, and a ruin drops it.
 
+**A fort on a hill, tents and great crossbows** (`saldaean/`). `step()` in `hill-fort.ts` raises one step of earth with slopes, rounded corners, a trench and stakes; stack several. `archers-tower`, `stake-row` and `great-crossbow` are in `war-parts.ts`. `mass`, `lights`, `domed` and `spired` in `cordamora.ts` make any great building of Maradon.
+
+**River ships and docks** (`shienar/river-parts.ts`). `river-ship` with `river-masts` and `river-sails` is small, stout and two-masted, and floats with its foot at minus `WATERLINE`. `boom` lifts what hangs at `REACH`, and `canvas-cradle` holds a horse. `quay-stones` faces a low wall in the water.
+
+**Towers in the clouds, and the Blight** (`malkieri/`). Stack `tower-tier` and `tower-crown`, as `seamless()` does. `terrace-stump` is what is left of one. It can stand unseen inside a whole tower, so that a ruin always has it. `sickly()` in `build.ts` plants the Blight, and `terrace-lake` and `terrace-shore` are ground with an uneven edge.
+
 **Bells, roses and rock** (`arafellin/`). `cote()` stands a bell in an arch on a ridge, `belfry` is an open floor of a tower to hang bells in, and `chimes()` hangs small ones under eaves. Flowers are a second part of the same size as their leaves, one for each dye: `roses()`, `bed()` and `bush()` in `build.ts`. `terrace-cliff` is a bay of sheer rock whose ends meet. A ruin keeps it, as it does anything named `terrace`. A facing that hides a wall of another material needs a plain form in its own colour (`stone-floor`), or the wall changes colour as one comes near.
 
 **A palace the size of a town** (`kandori/aesdaishar*.ts`). The Aesdaishar fills fifty hides, 103 acres, with about 13,500 parts. `grid()` runs wings along a grid and drops what comes too near the edge; `PLAN` says what each court holds. The fronts are large: one bay is 48 ft wide and holds the pattern or the windows of two storeys. `domed()` lays a net or stripes in a second dye over a tiled dome. `aesdaishar-hill.ts` is the mountaintop: a list of corners, each with how high the ground comes up the rock there, scaled so that the top has exactly the area in the book. Only the top 225 ft of the mountain are in the model, so set it into the terrain that deep less whatever the land there already has. In the gallery's software renderer one picture takes about 40 seconds: ask for one or two at a time.
@@ -246,3 +259,7 @@ Toman Head's walls are `stone|Snow` laid at shade 0.16 (`toman-head/mats.ts`), b
 Its black stone is `stone|Snow` at shade 0.075 (`INK`), and `blackened()` turns anything built of plain `stone` into it, such as Shienar's wall helpers. Taim's palace follows two sources. The Companion gives its plan and the last chapter of Knife of Dreams its look, and where they differ the novel wins. Not built: the quartermaster's storehouse, Craft Town, the canal, the practice canyon, the Traitor's Tree and the cells under the foundations.
 
 **Galleries, rooms one can look into, and ships** (`mayener/`). `glazed()` in `build.ts` runs a glazed gallery along any wall, over as many floors as it has. `pierced()` in `palace.ts` builds a wall out of boxes round real openings, so that a hall or a bedchamber has an inside, and `vault` is a ceiling like a hull turned over. On a wall faced with `ashlar-great`, windows start 0.34 ft out. Where a palace would need too many bays, `run()` and `nine()` in `parts.ts` make one long part out of several. `hull-planks` and `hull-ribs` are a ship half built, and `boat-hull` is a fishing boat.
+
+**Plated roofs, moon gates and the emptiest rooms** (`seanchan-home/`). The books describe no house in Seanchan, so this look is grown from what its people wear and carry: roofs in overlapping plates like their armor, plumes on the ridge like their helmets, lacquer, and lattice like an insect's wing. Each `says` line tells which is which. `plated()` in `build.ts` picks the roof part that fits a size, and `skirt()` runs a lower eave round a building, so a hall can have two or three. `halls.ts` has `moonGate()`, `openHall()` (a room one can look into), `hall()`, `range()` and `walk()` for covered walks, and `courtWall()` joins them up. Red is the `roof` role, so end a recipe with `settle(b.parts)`. The Court of the Nine Moons stands on ninety acres with 13,500 parts, and its plan is invented: nine gates whose moons grow from a sliver to full.
+
+**Rough black fortresses** (`seanchan-home/hewn.ts`, `midnight.ts`). The Towers of Midnight are thirteen clusters of leaning shafts on 280 acres. `blocks()` covers any wall with split stones, and `hewn-tier` is a storey that leans in and stretches from a corner tower to a keep. Black stone has to be far lighter in the recipe than it should look, and its blocks must differ in brightness by half, or their relief is lost. Each fortress stands `apart`, so that it follows the ground under it.

@@ -9,7 +9,7 @@ import { COPPER, DIM, GRASS, PALE, PAVING, ROOF, SILVER, SLATE, STONE, TRIM } fr
 const HILL = 18, FLOOR = 18, IN = 168, OUT = 46;
 
 /** A block of pale stone with its walls dressed and a low parapet round a flat roof. */
-function mass(b: Raise, w: number, deep: number, h: number, sides: readonly Side[] = SIDES): Walls {
+export function mass(b: Raise, w: number, deep: number, h: number, sides: readonly Side[] = SIDES): Walls {
   const s = b.walls(w, deep), m = { w, deep };
   b.put('block', STONE, 0, 0, 0, { size: [w, h, deep], seen: 0, shade: PALE });
   for (const k of sides) { const n = Math.ceil(h / 30); for (let i = 0; i < n; i++) s[k].bays('ashlar-broad', STONE, along(k, m), (i * h) / n, { size: [undefined, h / n], seen: 0, shade: PALE }); }
@@ -17,14 +17,14 @@ function mass(b: Raise, w: number, deep: number, h: number, sides: readonly Side
   return s;
 }
 /** Pointed windows in a row on one floor, but not at the bays in `skip`. */
-function lights(wall: Raise, wide: number, n: number, y: number, skip: readonly number[] = [], high = 11.6) { for (let i = 0; i < n; i++) if (!skip.includes(i)) wall.put('window-pointed', STONE, spot(wide, n, i), y, 0.25, { size: [undefined, high, undefined], shade: PALE * 1.14 }); }
+export function lights(wall: Raise, wide: number, n: number, y: number, skip: readonly number[] = [], high = 11.6) { for (let i = 0; i < n; i++) if (!skip.includes(i)) wall.put('window-pointed', STONE, spot(wide, n, i), y, 0.25, { size: [undefined, high, undefined], shade: PALE * 1.14 }); }
 /** A pointed dome on its drum, tipped with silver. */
-function domed(b: Raise, x: number, y: number, z: number, wide: number, drum = wide * 0.3) {
+export function domed(b: Raise, x: number, y: number, z: number, wide: number, drum = wide * 0.3) {
   b.put('dome-collar', STONE, x, y, z, { size: [wide * 0.965, drum, wide * 0.965], seen: 0, shade: PALE }).put('pointed-dome', COPPER, x, y + drum, z, { size: [wide, wide * 1.2, wide], seen: 0 });
   b.put('finial', SILVER, x, y + drum + wide * 1.17, z, { size: [wide * 0.07, wide * 0.3, wide * 0.07].map((v, i) => Math.max([1.1, 5, 1.1][i], v)) as [number, number, number], seen: 3 });
 }
 /** A round tower under a spire. */
-function spired(b: Raise, x: number, z: number, wide: number, high: number, spire = 54) {
+export function spired(b: Raise, x: number, z: number, wide: number, high: number, spire = 54) {
   b.put('drum', STONE, x, 0, z, { size: [wide, high, wide], seen: 0, shade: PALE * 0.97 });
   const top = wide * 0.89;
   b.put('dome-collar', STONE, x, high, z, { size: [top * 1.1, 8, top * 1.1], seen: 0, shade: PALE * 1.05 }).put('needle', COPPER, x, high + 8, z, { size: [Math.min(22, top * 0.95), spire, Math.min(22, top * 0.95)], seen: 0 }).put('finial', SILVER, x, high + 7.4 + spire, z, { size: [1.3, 6, 1.3], seen: 3 });

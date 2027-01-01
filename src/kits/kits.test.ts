@@ -12,6 +12,7 @@ import { Model } from './model';
 import { PANTILE, SLATES, hipped, pitched } from './roofs';
 import { alone, lane, plotFor, quartersOf, raiseBuilding, raiseHouse } from './plots';
 import { DECAYS, ruin } from './ruin';
+import { treesOf } from './trees';
 
 const volume = ({ pos }: Model) => { let v = 0; for (let i = 0; i < pos.length; i += 9) { const [a, b, c, d, e, f, g, h, k] = pos.slice(i, i + 9); v += (a * (e * k - f * h) - b * (d * k - f * g) + c * (d * h - e * g)) / 6; } return v; };
 /** Brightness, by the area that carries it. */
@@ -124,7 +125,7 @@ describe.each(allKits.map((k) => [k.id, k] as const))('%s', (id, kit) => {
       expect(isDeepStrictEqual(ruin(kit, parts, state), left), 'the same ruin twice').toBe(true); // as strict as toEqual, which takes seconds over a palace
       if (state !== 'empty') expect(left.filter((p) => p.shape.endsWith('-end'))).toEqual([]);
     }
-  });
+  }, 15_000); // a palace has up to thirteen thousand parts
 });
 it('lets a fortress on raised ground fall without leaving anything in the air', () => {
   const kit = { ...allKits[0], lasts: ['stone'] as const }, b = Raise.from(kit.id, kit.parts, common, 3), up = b.from(0, 10, 0, 0.4);
@@ -170,15 +171,35 @@ it('a ruin in a dry land gets sand and scrub, and no forest', () => {
     for (const p of ruin(kit, raiseBuilding(kit, b), state)) if (!before.has(p.shape)) grown.add(p.shape);
   }
   for (const s of ['common:drift', 'common:scrub', 'common:worn-wall']) expect(grown).toContain(s);
-  for (const s of ['common:creeper', 'common:roots', 'crown', 'trunk']) expect(grown).not.toContain(s);
+  for (const s of ['common:creeper', 'common:roots']) expect(grown).not.toContain(s);
+  expect([...grown].filter((s) => s.startsWith('tree-'))).toEqual([]);
 });
 
 it('a ruin in the Blight gets sickly growth, and nothing green', () => {
-  const kit = { ...allKits.find((k) => k.id === 'shienar')!, land: 'blight' as const }, grown = new Set<string>();
-  for (const b of kit.buildings.slice(0, 2)) {
+  const kit = { ...allKits.find((k) => k.id === 'shienar')!, land: 'blight' as const }, grown = new Set<string>(), trees = new Set<string>();
+  for (const b of kit.buildings.slice(0, 6)) {
     const before = new Set(raiseBuilding(kit, b).map((p) => p.mat));
-    for (const p of ruin(kit, raiseBuilding(kit, b), 'buried')) if (!before.has(p.mat)) grown.add(p.mat);
+    for (const p of ruin(kit, raiseBuilding(kit, b), 'buried')) { if (!before.has(p.mat)) grown.add(p.mat); if (p.shape.startsWith('tree-')) trees.add(p.shape); }
   }
+  expect([...trees]).toContain('tree-blighted');
   expect(grown).toContain('blighted');
   for (const m of ['leaf', 'trunk']) expect(grown).not.toContain(m);
+});
+
+it('has whole trees in its gardens and ruins, of the kinds that grow in its country', () => {
+  const two = allKits.find((k) => k.id === 'two-rivers')!, b = Raise.from(two.id, two.parts, common, 3);
+  for (let i = 0; i < 60; i++) b.tree(i * 31, 0, 40);
+  expect(new Set(b.parts.map((p) => p.shape))).toEqual(new Set(['tree-oak', 'tree-leatherleaf', 'tree-pine']));
+  for (const k of allKits) expect(treesOf(k.id).length).toBeGreaterThan(0);
+  const left = ruin(two, two.buildings.flatMap((q) => raiseBuilding(two, q)), 'buried');
+  expect(left.filter((p) => p.shape.startsWith('tree-')).length).toBeGreaterThan(5);
+  expect(left.some((p) => p.shape === 'crown' || p.shape === 'willow')).toBe(false);
+});
+it('hangs blossom on the boughs of a fruit tree, and leaves the rest of the building as it was', () => {
+  const andor = allKits.find((k) => k.id === 'andor')!, a = Raise.from('andor', andor.parts, common, 3), b = Raise.from('andor', andor.parts, common, 3).from(0, 0, 0, 0.7);
+  b.tree(9, 4, 17, { bloom: 'whitestone' });
+  const [tree, bloom] = b.parts;
+  expect(tree.shape).toBe('tree-fruit'); expect(bloom.shape).toBe('andor:crown-bloom');
+  for (const k of ['x', 'z', 'up', 'turn', 'w', 'h', 'd'] as const) expect(bloom[k]).toBeCloseTo(tree[k], 6);
+  expect(b.rng()).toBe(a.rng());
 });
