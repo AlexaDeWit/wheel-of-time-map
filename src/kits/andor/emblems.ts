@@ -74,9 +74,7 @@ export const emblems: Forms = {
   // A stall under a striped cloth.
   'stall-sign': cut([1, bar([-1, 0.05], [-1, 1.5], 0.12)], [1, bar([1, 0.05], [1, 1.5], 0.12)], [1, [[-1.15, 0.6], [1.15, 0.6], [1.15, 0.78], [-1.15, 0.78]]], ...[-0.65, -0.15, 0.35, 0.75].map((x, i): Piece => [1.3 - 0.2 * (i % 2), disc(x, 0.95, 0.2, 7)])),
   stripes: cut(...[0, 1, 2, 3, 4].map((i): Piece => [i % 2 ? 0.55 : 1, [[-1.25 + i * 0.5, 1.4], [-0.75 + i * 0.5, 1.4], [-0.6 + i * 0.4, 2], [-1 + i * 0.4, 2]], 0.13])),
-  // The heart in a golden hand on Lady Shiaine's doors.
+  // The heart in a golden hand from Lady Shiaine's doors.
   hand: cut([1, [[-0.5, 0.2], [0.45, 0.2], [0.6, 1.1], [-0.55, 1.1]]], ...[-0.42, -0.14, 0.14, 0.42].map((x): Piece => [1.05, bar([x, 1.05], [x * 1.15, 1.85 - Math.abs(x) * 0.5], 0.24, 0.18)]), [0.95, bar([0.5, 0.55], [1, 1.05], 0.26, 0.18)]),
   heart: cut([1, [[0, 0.35], [0.3, 0.72], [0.18, 0.92], [0, 0.8], [-0.18, 0.92], [-0.3, 0.72]], 0.15]),
-  // The White Lion of Andor, rampant.
-  lion: cut(...LION),
 };

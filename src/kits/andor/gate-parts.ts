@@ -4,10 +4,11 @@ import { chance, type Model, type V } from '../model';
 import { lion } from './emblems';
 
 export const W = 60, H = 50, D = 30;
-const R = 20, SPRING = 16;
+/** Half the way through, how high its curve rises, and where that starts: 20 high in all, as the books say. */
+const R = 17, RISE = 12.5, SPRING = 7.5;
 /** The gatehouse in one piece, for the vault runs right through it. */
 function vault(m: Model, n: number, rich: boolean) {
-  const p = (k: number, r: number, z: number): V => { const a = (k / n) * Math.PI; return [-r * Math.cos(a), SPRING + r * Math.sin(a), z]; };
+  const p = (k: number, r: number, z: number): V => { const a = (k / n) * Math.PI; return [-r * Math.cos(a), SPRING + (r - R + RISE) * Math.sin(a), z]; };
   for (const s of [1, -1]) {
     const z = (s * D) / 2, q = (a: V, b: V, c: V, d: V) => (s > 0 ? m.quad(a, b, c, d) : m.quad(d, c, b, a));
     m.at(s > 0 ? 1 : 0.92);
@@ -15,13 +16,13 @@ function vault(m: Model, n: number, rich: boolean) {
     for (let i = 0; i < n; i++) { const a = p(i, R, z), b = p(i + 1, R, z); q(a, b, [b[0], H, z], [a[0], H, z]); }
     if (!rich) continue;
     for (let i = 0; i < n; i++) { // the ring of wedges, and an outer moulding
-      const key = i === (n - 1) / 2, far = R + 4.2, o = z + s * (key ? 1.4 : 0.9), g = 0.04;
+      const key = i === (n - 1) / 2, far = R + 3.6, o = z + s * (key ? 1.4 : 0.9), g = 0.04;
       m.at(0.96 + 0.18 * (i % 2)); q(p(i + g, R, o), p(i + 1 - g, R, o), p(i + 1 - g, far, o), p(i + g, far, o));
       m.at(0.66); q(p(i + g, R, z), p(i + 1 - g, R, z), p(i + 1 - g, R, o), p(i + g, R, o)); m.at(0.72);
       q(p(i + g, far, z), p(i + g, R, z), p(i + g, R, o), p(i + g, far, o)); q(p(i + 1 - g, R, z), p(i + 1 - g, far, z), p(i + 1 - g, far, o), p(i + 1 - g, R, o));
       m.at(1.1); q(p(i + 1 - g, far, z), p(i + g, far, z), p(i + g, far, o), p(i + 1 - g, far, o));
     }
-    for (const k of [-1, 1]) for (let j = 0; j < 6; j++) { const long = j % 2 ? 3.4 : 5, a = k < 0 ? -R - long : R, y = (j * SPRING) / 6; m.at(1.02 + 0.06 * chance(j, 70 + k)); if (s > 0) m.slab(a, y + 0.1, z, a + long, y + SPRING / 6 - 0.1, z + 0.9); else m.box(a, y + 0.1, z - 0.9, a + long, y + SPRING / 6 - 0.1, z, 'k'); }
+    for (const k of [-1, 1]) for (let j = 0; j < 3; j++) { const long = j % 2 ? 3 : 4.4, a = k < 0 ? -R - long : R, y = (j * SPRING) / 3; m.at(1.02 + 0.06 * chance(j, 70 + k)); if (s > 0) m.slab(a, y + 0.1, z, a + long, y + SPRING / 3 - 0.1, z + 0.9); else m.box(a, y + 0.1, z - 0.9, a + long, y + SPRING / 3 - 0.1, z, 'k'); }
   }
   const ribs = rich ? 5 : 1;
   for (let i = 0; i < n; i++) for (let j = 0; j < ribs; j++) { const a = -D / 2 + (j * D) / ribs, b = a + D / ribs; m.at(0.6 + (rich ? 0.05 * chance(i, j + 7) : 0)).quad(p(i + 1, R, b), p(i, R, b), p(i, R, a), p(i + 1, R, a)); }
@@ -29,17 +30,17 @@ function vault(m: Model, n: number, rich: boolean) {
   m.at(1.06).quad([-W / 2, H, D / 2], [W / 2, H, D / 2], [W / 2, H, -D / 2], [-W / 2, H, -D / 2]);
 }
 
-const LEAF = 20, TOP = SPRING + R;
-/** One leaf of the gates, hinged at x = -10: its top follows the arch. Strapped with iron on both faces. */
+const LEAF = R, TOP = SPRING + RISE, curve = (x: number) => SPRING + RISE * Math.sqrt(Math.max(0, 1 - ((R - x) / R) ** 2));
+/** One leaf of the gates, hinged at its left edge: its top follows the arch. Strapped with iron on both faces. */
 function leaf(m: Model, n: number, rich: boolean) {
-  const top = (k: number) => { const x = (k / n) * LEAF; return SPRING + Math.sqrt(Math.max(0, R * R - (R - x) ** 2)); };
+  const top = (k: number) => curve((k / n) * LEAF);
   for (const s of [1, -1]) {
     const q = (a: V, b: V, c: V, d: V) => (s > 0 ? m.quad(a, b, c, d) : m.quad(d, c, b, a)), z = s * 0.5;
     for (let i = 0; i < n; i++) { const a = -LEAF / 2 + (i * LEAF) / n, b = a + LEAF / n, e = rich ? 0.06 : 0; m.at(0.98 + 0.14 * (rich ? i % 2 : 0.5)); q([a + e, 0.4, z], [b - e, 0.4, z], [b - e, top(i + 1), z], [a + e, top(i), z]); }
     for (let j = 0; j < 5; j++) {
-      const y = 2.4 + j * 6, x0 = y < SPRING ? -LEAF / 2 : -LEAF / 2 + R - Math.sqrt(R * R - (y + 1.3 - SPRING) ** 2), o = s * 0.75;
-      m.at(1.45); q([x0, y, o], [LEAF / 2, y, o], [LEAF / 2, y + 1.3, o], [x0, y + 1.3, o]);
-      if (rich) for (let i = 0; i < 9; i++) { const x = x0 + 1 + (i * (LEAF / 2 - x0 - 2)) / 8; m.at(1.9); q([x - 0.25, y + 0.4, s * 0.95], [x + 0.25, y + 0.4, s * 0.95], [x + 0.25, y + 0.9, s * 0.95], [x - 0.25, y + 0.9, s * 0.95]); }
+      const y = 1.8 + j * 3.9, x0 = y + 1 < SPRING ? -LEAF / 2 : LEAF / 2 - R * Math.sqrt(1 - ((y + 1 - SPRING) / RISE) ** 2), o = s * 0.75;
+      m.at(1.45); q([x0, y, o], [LEAF / 2, y, o], [LEAF / 2, y + 1, o], [x0, y + 1, o]);
+      if (rich) for (let i = 0; i < 9; i++) { const x = x0 + 1 + (i * (LEAF / 2 - x0 - 2)) / 8; m.at(1.9); q([x - 0.25, y + 0.28, s * 0.95], [x + 0.25, y + 0.28, s * 0.95], [x + 0.25, y + 0.72, s * 0.95], [x - 0.25, y + 0.72, s * 0.95]); }
     }
   }
   m.at(0.8).quad([LEAF / 2, 0.4, 0.5], [LEAF / 2, 0.4, -0.5], [LEAF / 2, TOP, -0.5], [LEAF / 2, TOP, 0.5]);
@@ -72,7 +73,7 @@ function cloth(m: Model, n: number) {
 }
 
 export const gateParts: Forms = {
-  /** Like the common one, a slab with an open way through, but 30 deep and 40 wide in the clear. z = 0 is its middle. */
+  /** Like the common one, a slab with an open way through, but 30 deep, with a way 34 wide and 20 high. z = 0 is its middle. */
   archway: { size: [W, H, D], stretch: 1.2, fine: (m) => vault(m, 15, true), plain: (m) => vault(m, 6, false) },
   'great-leaf': { size: [LEAF, TOP, 1.5], stretch: 1.3, fine: (m) => leaf(m, 14, true), plain: (m) => leaf(m, 4, false) },
   /** Streaks on a wall 50 high, to lay over `ashlar-great`, and on the shaft of a common `drum`. */

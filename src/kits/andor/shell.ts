@@ -9,15 +9,15 @@ export type Walls = ReturnType<Raise['walls']>;
 export interface Box { w: number; deep: number; h: number }
 export const along = (k: Side, { w, deep }: Pick<Box, 'w' | 'deep'>) => (k === 'front' || k === 'back' ? w : deep);
 
-/** Covers walls with `brick` or `ashlar` from `from` up to their top. */
-export function clad(walls: Walls, box: Box, part: 'brick' | 'ashlar' | 'boards', mat: Mat, sides: readonly Side[] = SIDES, from = 0, shade = 1) {
-  const high = part !== 'boards' && box.h - from > 24, rows = Math.ceil((box.h - from) / (high ? 23.5 : part === 'boards' ? 11.5 : 17.5)), one = (box.h - from) / rows;
-  for (const k of sides) for (let r = 0; r < rows; r++) walls[k].bays(high ? `${part}-high` : part, mat, along(k, box), from + r * one, { size: [undefined, one], seen: 0, shade });
+/** Covers walls with `brick` or `ashlar` up to their top. */
+export function clad(walls: Walls, box: Box, part: 'brick' | 'ashlar' | 'boards', mat: Mat, sides: readonly Side[] = SIDES, shade = 1) {
+  const high = part !== 'boards' && box.h > 24, rows = Math.ceil(box.h / (high ? 23.5 : part === 'boards' ? 11.5 : 17.5)), one = box.h / rows;
+  for (const k of sides) for (let r = 0; r < rows; r++) walls[k].bays(high ? `${part}-high` : part, mat, along(k, box), r * one, { size: [undefined, one], seen: 0, shade });
 }
 /** Cut stones up both edges of each wall. */
-export function corners(walls: Walls, box: Box, mat: Mat, sides: readonly Side[] = SIDES, shade = 1) {
+export function corners(walls: Walls, box: Box, mat: Mat, sides: readonly Side[] = SIDES) {
   const rows = Math.max(1, Math.round(box.h / 15)), one = box.h / rows;
-  for (const k of sides) for (const s of [-1, 1]) for (let r = 0; r < rows; r++) walls[k].put('quoins', mat, s * (along(k, box) / 2 - 1.2), r * one, 0.03, { size: [undefined, one, undefined], seen: 3, shade });
+  for (const k of sides) for (const s of [-1, 1]) for (let r = 0; r < rows; r++) walls[k].put('quoins', mat, s * (along(k, box) / 2 - 1.2), r * one, 0.03, { size: [undefined, one, undefined], seen: 3 });
 }
 export const line = (walls: Walls, box: Pick<Box, 'w' | 'deep'>, part: 'band' | 'cornice' | 'footing', mat: Mat, y: number, sides: readonly Side[] = SIDES, high?: number) => { for (const k of sides) walls[k].bays(part, mat, along(k, box) + (part === 'footing' ? 0 : 0.6), y, { size: [undefined, high], seen: part === 'cornice' ? 0 : undefined }); };
 /** A tall window in dressed stone. `y` is the underside of its sill. */

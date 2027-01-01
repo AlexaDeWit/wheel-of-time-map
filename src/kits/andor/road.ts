@@ -1,14 +1,14 @@
 // Along the Caemlyn Road: Whitebridge, Four Kings, Market Sheran, the village before Carysford, and Kore Springs to the south.
 import type { Building } from '../format';
 import { book, chimneys, hang, house, roadInn, rows, SIZES, stable, unsigned, YARD, type Main } from './inns';
-import { BRICK, DARK, GREEN, RED, SLATE, THATCH, TILE, YELLOW } from './mats';
+import { BRICK, DARK, GREEN, RED, SLATE, SLATED, THATCH, TILE, YELLOW } from './mats';
 import { dormer, entrance, lamp, line, SIDES, vines } from './shell';
 
 const queensMan: Building = {
   id: 'queens-man', name: 'The Queen’s Man', place: 'carysford', ground: [96, 150],
   sign: { what: 'A soldier of the Queen’s Guard, with his spear.', basis: 'guess', why: 'The book gives the name and the creaking bracket, and not the picture.' },
   says: [
-    { what: 'The one inn of a small village west of Carysford, no bigger than the Winespring Inn, with its sign on a bracket in front.', basis: 'book', src: book('EotW', 33) },
+    { what: 'The one inn of a small village west of Carysford, and about the size of the Winespring Inn. Its sign hangs from a bracket in front.', basis: 'book', src: book('EotW', 33) },
     { what: 'Brick under thatch, webbed with vines.', basis: 'inferred', src: book('EotW', 33), why: 'The houses in rows round it are like this. The inn itself is not described.' },
     { what: 'A stable with a hayloft, and a ladder up to it.', basis: 'book', src: book('EotW', 33) },
     SIZES,
@@ -45,7 +45,7 @@ const goose: Building = {
   id: 'goose-and-crown', name: 'The Goose and Crown', place: 'caemlyn', ground: [92, 150],
   sign: { what: 'A goose wearing a crown.', basis: 'guess', why: 'The sign creaks in the book. Its picture is not told.' },
   says: [
-    { what: 'In the last village before Caemlyn. Its windows throw a pool of light into the dark street.', basis: 'book', src: book('EotW', 34) },
+    { what: 'In the last village before Caemlyn. Its windows throw a pool of light into the dark street.', basis: 'book', src: book('EotW', 34, ['EotW', 35]) },
     { what: 'Brick and thatch.', basis: 'inferred', src: book('EotW', 33), why: 'The villages of that stretch are brick and thatch.' },
     SIZES,
   ],
@@ -92,7 +92,7 @@ const sheran: Building = {
   id: 'market-sheran-inn', name: 'The inn at Market Sheran', place: 'market-sheran', ground: [140, 120],
   sign: { what: 'A market stall under a striped cloth.', basis: 'guess', why: 'Neither the inn’s name nor its sign is told.' },
   says: [
-    { what: 'A sprawling house, all on one floor, that looks as if rooms had been added in bunches over the years without a plan.', basis: 'book', src: book('EotW', 33) },
+    { what: 'A sprawling house, all on one floor, grown by groups of rooms that someone added now and then, with no plan.', basis: 'book', src: book('EotW', 33) },
     { what: 'Brick and thatch.', basis: 'inferred', src: book('EotW', 33), why: 'The next village, very much like this one, is brick with thatched roofs.' },
     { what: 'Each bunch of rooms has its own roof, brick or boards, and its own chimney.', basis: 'guess', why: 'It shows that they were built at different times.' },
     SIZES,
@@ -116,20 +116,22 @@ const sheran: Building = {
 
 const wayfarers: Building = {
   id: 'wayfarers-rest', name: 'The Wayfarers’ Rest', place: 'whitebridge', ground: [84, 76],
-  sign: { what: 'On one side a man striding with a bundle on his back, on the other the same man with his head on a pillow.', basis: 'book', src: book('EotW', 26) },
+  sign: { what: 'Two pictures: a man who strides along under his bundle, and on the other side the same man asleep on a pillow.', basis: 'book', src: book('EotW', 26) },
   says: [
     { what: 'On the great paved square at the foot of the White Bridge, among shops, inns and tall red brick houses.', basis: 'book', src: book('EotW', 26) },
     { what: 'Inside, a wall as high as a man’s shoulder parts the common room from front to back, with a fireplace on each side.', basis: 'book', src: book('EotW', 26) },
-    { what: 'Red brick.', basis: 'inferred', src: book('EotW', 26), why: 'The houses beside it are. The inn itself is not described.' },
-    { what: 'The two broad chimneys stand over those two fireplaces. Slate roof, dormers, three storeys.', basis: 'guess', why: 'Only the hearths are told. Three storeys suits the tall houses next to it.' },
+    { what: 'Brick, with an alley at its side. Windows flank the fireplace on that wall.', basis: 'book', src: book('EotW', 26) },
+    { what: 'The brick is red.', basis: 'inferred', src: book('EotW', 26), why: 'The houses round the square are.' },
+    { what: 'A broad chimney over each of those fireplaces, one at either end.', basis: 'inferred', src: book('EotW', 26), why: 'One is on the wall to the alley, so the other is likely across from it.' },
+    { what: 'Slate roof, dormers, three storeys.', basis: 'guess', why: 'None of these is told. Three storeys suits the tall houses next to it.' },
     SIZES,
   ],
   build(b) {
     const m: Main = { w: 64, deep: 38, h: 33, storeys: 3, rise: 21, body: BRICK, skin: 'brick', trim: 'whitestone', roof: SLATE, cover: 'slates' }, w = house(b, m);
     rows(w, m, 'front', 7, (k, i) => !k && i === 3); rows(w, m, 'back', 4, (k, i) => !k && i === 1, 'plain'); rows(w, m, 'left', 2); rows(w, m, 'right', 2);
     entrance(w.front, 0, 'whitestone', 10.8); for (const s of [-1, 1]) lamp(w.front, s * 5, 5.8); w.back.put('door', 'wood', -7.7, 0.4, 0.25);
-    for (const x of [-21, -7, 7, 21]) dormer(b, x, 0.24, { ...m, up: m.h }, SLATE, 1);
-    chimneys(b, m, [-0.24, 0.24]);
+    for (const x of [-21, -7, 7, 21]) dormer(b, x, 0.24, { ...m, up: m.h }, SLATE, SLATED);
+    chimneys(b, m, [-0.45, 0.45]);
     // Two pictures, so not the usual sign with one on both sides.
     const x = 7.2, y = 11; w.front.put('sign', 'whitestone', x, y, 0, { shade: 0.95 }).put('sign-arm', DARK, x, y, 0);
     const a = w.front.from(x + 0.07, y + 0.6, 2.6, -Math.PI / 2), z = w.front.from(x - 0.07, y + 0.6, 2.6, Math.PI / 2);

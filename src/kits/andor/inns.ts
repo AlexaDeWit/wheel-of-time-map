@@ -1,7 +1,7 @@
 // How Andor puts an inn together. Each named inn gives its own numbers, and adds what only it has.
 import { GROUND as YARD, type Mat } from '../../layers/settlements/kits';
 import { signs, type Raise, type Say } from '../format';
-import { BRICK, THATCH, TILE } from './mats';
+import { BRICK, SLATE, SLATED, THATCH, TILE } from './mats';
 import { along, clad, corners, lamp, line, SIDES, tall, type Box, type Side, type Walls } from './shell';
 
 export const book = (b: string, ch: number | string, ...more: [string, number | string][]) => [[b, ch], ...more].map(([book, ch]) => ({ book: String(book), ch }));
@@ -9,13 +9,14 @@ export const SIZES: Say = { what: 'Its exact size, and where its doors, windows 
 export const unsigned = (what: string): Say => ({ what, basis: 'guess', why: 'The books never describe this sign, so the picture is ours and comes from the name.' });
 type Shows = Parameters<typeof signs>[3];
 
+const STREET = SIDES.filter((k) => k !== 'back');
 /** The house itself: walls in their skin and a roof with its ridge along the front. */
 export interface Main extends Box { storeys: number; rise: number; body: Mat; roof: Mat; cover: 'tiles' | 'slates' | 'thatch'; skin?: 'brick' | 'ashlar' | 'boards'; trim?: Mat; tone?: number }
-export function house(b: Raise, m: Main, seen: readonly Side[] = SIDES): Walls {
-  const walls = b.walls(m.w, m.deep), up = m.h, tone = m.tone ?? (m.roof === TILE ? 1.55 : 1);
+export function house(b: Raise, m: Main): Walls {
+  const walls = b.walls(m.w, m.deep), up = m.h, tone = m.tone ?? (m.roof === TILE ? 1.55 : m.roof === SLATE ? SLATED : 1);
   b.put('body', m.body, 0, 0, 0, { size: [m.w, m.h, m.deep], seen: 0 }).roof(m.cover, m.roof, { ...m, up, shade: tone }).gables(m.body, { ...m, up });
-  if (m.skin) clad(walls, m, m.skin, m.body, seen, 0, m.body === m.trim ? 0.93 : 1);
-  if (m.trim) { corners(walls, m, m.trim, seen.filter((k) => k !== 'back')); line(walls, m, 'cornice', m.trim, m.h - 2, ['front', 'back']); for (let k = 1; k < m.storeys; k++) line(walls, m, 'band', m.trim, (k * m.h) / m.storeys + 0.2, seen.filter((s) => s !== 'back')); }
+  if (m.skin) clad(walls, m, m.skin, m.body, SIDES, m.body === m.trim ? 0.93 : 1);
+  if (m.trim) { corners(walls, m, m.trim, STREET); line(walls, m, 'cornice', m.trim, m.h - 2, ['front', 'back']); for (let k = 1; k < m.storeys; k++) line(walls, m, 'band', m.trim, (k * m.h) / m.storeys + 0.2, STREET); }
   return walls;
 }
 /** Rows of tall windows, one to each bay but where `skip` says there is a door. */
@@ -58,7 +59,7 @@ export function coachGate(b: Raise, x: number, z: number, mat: Mat, skin: 'brick
 }
 
 /** A village inn of brick: two floors under thatch, a door in the middle and a stable behind. */
-export function roadInn(b: Raise, o: { w: number; deep: number; storeys: 1 | 2; shows: Shows; board?: Mat; vines?: boolean }): Walls {
+export function roadInn(b: Raise, o: { w: number; deep: number; storeys: 1 | 2; shows: Shows; board?: Mat }): Walls {
   const at = b.from(0, 0, 26), m: Main = { ...o, h: o.storeys * 10.6, rise: o.deep * 0.8, body: BRICK, skin: 'brick', roof: THATCH, cover: 'thatch' }, walls = house(at, m), n = 2 * Math.floor(o.w / 20) + 1, mid = (n - 1) / 2;
   line(walls, m, 'footing', 'stone', 0, SIDES, 1.6);
   rows(walls, m, 'front', n, (k, i) => !k && i === mid, 'shutters'); rows(walls, m, 'back', n - 1, (k, i) => !k && i === 1, 'shutters');

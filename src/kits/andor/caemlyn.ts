@@ -1,8 +1,8 @@
-// The inns of Caemlyn that the story goes to.
+// The inns of Caemlyn that the story goes to, and one house.
 import { Biome } from '../../contracts';
 import type { Building } from '../format';
 import { book, chimneys, coachGate, hang, house, rows, SIZES, stable, unsigned, yardWall, YARD, type Main } from './inns';
-import { BRICK, DARK, RED, TILE } from './mats';
+import { BRICK, DARK, RED, SLATE, TILE } from './mats';
 import { dormer, entrance, lamp, vines } from './shell';
 
 const GALLERIED = { work: 'The George Inn, Southwark: list entry 1378357', author: 'Historic England', url: 'https://historicengland.org.uk/listing/the-list/list-entry/1378357', note: 'A coaching inn round a yard, three storeys with dormers, brick and timber under tile, with two tiers of open galleries along the upper floors.' };
@@ -10,13 +10,13 @@ const TONE = 1.55;
 
 const queens: Building = {
   id: 'queens-blessing', name: 'The Queen’s Blessing', place: 'caemlyn', ground: [150, 200],
-  sign: { what: 'A man kneeling before a queen with red-gold hair and a crown of golden roses, her hand on his head.', basis: 'book', src: book('EotW', 35, ['TDR', 45]) },
+  sign: { what: 'A queen in a crown of golden roses, her hair reddish gold, rests a hand on the man who kneels to her.', basis: 'book', src: book('EotW', 35, ['TDR', 45]) },
   says: [
-    { what: 'A broad stone building of three storeys under red roof tiles, with tall windows right up to the eaves.', basis: 'book', src: book('EotW', 35, ['TDR', 45]) },
+    { what: 'Broad, of stone, three storeys high. Its windows are tall on every floor, and its tiles are red.', basis: 'book', src: book('EotW', 35, ['TDR', 45]) },
     { what: 'The room that Rand and Mat share is in the attic, with a dormer window in its slanting wall.', basis: 'book', src: book('EotW', 36) },
-    { what: 'The stableyard is round the back, reached from the kitchen. A hidden door there leads out to a narrow dirt run between tall blank walls.', basis: 'book', src: book('EotW', 44, ['TDR', 45]) },
-    { what: 'It has a large common room and a library.', basis: 'book', src: book('EotW', 36, ['EotW', 42]) },
-    { what: 'The library is the low wing beside the yard, with the tallest windows.', basis: 'guess', why: 'The books never say where in the house it lies. Readers want light and quiet.' },
+    { what: 'The stableyard lies behind, reached from the kitchen. In the rear wall of the stable, behind the tool racks, a hidden door opens on a dirt run hardly wider than a laden packhorse, between blank walls.', basis: 'book', src: book('EotW', 44, ['TDR', 45]) },
+    { what: 'It has a large common room. A hall beside that leads to the library.', basis: 'book', src: book('EotW', 36, ['TDR', 45]) },
+    { what: 'The library has a low wing to itself beside the yard, with the tallest windows.', basis: 'guess', why: 'The books put it at the end of a hall, and say no more. Readers want light and quiet.' },
     { what: 'Open galleries along the back lead to the guest rooms.', basis: 'history', read: [GALLERIED], why: 'Inns round a yard were often built so, and this one is large and has its yard behind.' },
     SIZES,
   ],
@@ -53,10 +53,10 @@ const queens: Building = {
     chimneys(lib, L, [0.3]);
 
     // The yard: a wall with a way in for horses, the stable across it, and the run behind.
-    yardWall(b, [66, 78], [66, -68], 'stone', 'ashlar'); coachGate(b, 55, 70, 'stone', 'ashlar', 'whitestone');
-    yardWall(b, [-66, -7], [-66, -68], 'stone', 'ashlar');
-    yardWall(b, [-66, -88], [66, -88], 'stone', 'ashlar', 15);
-    b.put('yard', YARD, 3, 0, -4, { size: [118, 0.1, 84], seen: 0 }).put('strip', YARD, 0, 0, -80, { size: [134, 0.14, 13], seen: 0 });
+    yardWall(b, [66, 78], [66, -56], 'stone', 'ashlar'); yardWall(b, [66, -56], [52, -56], 'stone', 'ashlar'); coachGate(b, 55, 70, 'stone', 'ashlar', 'whitestone');
+    yardWall(b, [-66, -7], [-66, -56], 'stone', 'ashlar'); yardWall(b, [-52, -56], [-66, -56], 'stone', 'ashlar');
+    yardWall(b, [-66, -76], [66, -76], BRICK, 'brick', 15);
+    b.put('yard', YARD, 3, 0, -4, { size: [118, 0.1, 84], seen: 0 }).put('strip', YARD, 0, 0, -72.5, { size: [134, 0.14, 5.4], seen: 0 });
     const st = stable(b.from(0, 0, -56), 104, 27, 'ashlar', 'stone', false, [-0.3, 0, 0.3]);
     st.back.put('door', 'wood', 40, 0, 0.2, { size: [4.4, 7.4, undefined], shade: 0.8 }); // to the run
     b.put('well', 'stone', 34, 0, 8);
@@ -67,7 +67,7 @@ const crown: Building = {
   id: 'crown-of-roses', name: 'The Crown of Roses', place: 'caemlyn', ground: [170, 190],
   sign: unsigned('A golden crown woven from roses.'),
   says: [
-    { what: 'Three storeys of finely dressed white stone.', basis: 'book', src: book('LoC', 43) },
+    { what: 'White stone, finely dressed, and three storeys high.', basis: 'book', src: book('LoC', 43) },
     { what: 'Called the finest inn of the New City. Country nobles without a house in Caemlyn stay here.', basis: 'book', src: book('LoC', 41, ['LoC', 43]) },
     { what: 'Coaches set down in its stableyard, where the men wear vests worked with roses.', basis: 'book', src: book('LoC', 43) },
     { what: 'Balconies, a front that steps forward in the middle, and red tiles.', basis: 'guess', why: 'The best inn of the city should look it, and red tile fills the New City.' },
@@ -106,10 +106,10 @@ const crown: Building = {
 
 const hound: Building = {
   id: 'culains-hound', name: 'Culain’s Hound', place: 'caemlyn', ground: [84, 76],
-  sign: unsigned('A great hound standing guard.'),
+  sign: unsigned('A great hound, standing guard.'),
   says: [
-    { what: 'Three storeys of stone with a red tile roof.', basis: 'book', src: book('LoC', 10) },
-    { what: 'It stands on a twisting side street toward the western end of the city.', basis: 'book', src: book('LoC', 10) },
+    { what: 'Stone below and red tile above, with three storeys between.', basis: 'book', src: book('LoC', 10) },
+    { what: 'A crooked side street in the west of the city.', basis: 'book', src: book('LoC', 10) },
     { what: 'An upper window built out over the door, dormers, and a walled side yard.', basis: 'guess', why: 'It sets it apart from its neighbours on a narrow street. The street side is plain enough for the quarter.' },
     SIZES,
   ],
@@ -128,26 +128,49 @@ const hound: Building = {
   },
 };
 
-/** Two streets' worth of middling brick inns. */
-const brick = (id: string, name: string, size: Pick<Main, 'w' | 'deep' | 'storeys' | 'rise'>, sign: Building['sign'], shows: Parameters<typeof hang>[3], says: Building['says'], board: Parameters<typeof hang>[4] = 'whitestone', dark = false): Building => ({
+/** A middling inn of brick. Three of them are known by name. */
+const brick = (id: string, name: string, size: Pick<Main, 'w' | 'deep' | 'storeys' | 'rise'>, sign: Building['sign'], shows: Parameters<typeof hang>[3], says: Building['says'], board: Parameters<typeof hang>[4] = 'whitestone', dusty = false): Building => ({
   id, name, place: 'caemlyn', ground: [size.w + 16, size.deep + 28], sign, says: [...says, SIZES],
   build(b) {
     const m: Main = { ...size, h: size.storeys * 11, body: BRICK, skin: 'brick', trim: 'whitestone', roof: TILE, cover: 'tiles' }, w = house(b, m), n = Math.round(m.w / 9.5), d = Math.floor(n / 2), X = (i: number) => ((i + 0.5) / n - 0.5) * m.w * 0.96;
     rows(w, m, 'front', n, (k, i) => (!k && i === d) || (k === 1 && i === d)); rows(w, m, 'back', 3, (k, i) => !k && i === 1, 'plain');
-    if (dark) for (let k = 0; k < m.storeys; k++) for (let i = 0; i < n; i++) if ((k || i !== d) && !(k === 1 && i === d)) w.front.put('box', DARK, X(i), k * 11 + 3, 0.28, { size: [2.9, 5.6, 0.1], shade: 0.95, seen: 3 }); // what years of smoke have left on the glass
+    if (dusty) for (let k = 0; k < m.storeys; k++) for (let i = 0; i < n; i++) if ((k || i !== d) && !(k === 1 && i === d)) w.front.put('box', DARK, X(i), k * 11 + 3, 0.28, { size: [2.9, 5.6, 0.1], shade: 0.95, seen: 3 }); // what years of smoke have left on the glass
     entrance(w.front, X(d), 'whitestone', 10.8); lamp(w.front, X(d) - 5, 5.8); w.back.put('door', 'wood', 0, 0.4, 0.25);
     w.front.put('oriel', 'wood', X(d), 10.9, 0.12, { size: [7.4, 11, undefined], shade: 1.2 });
     hang(w.front, X(d) + 5.2, 11.4, shows, board);
     for (const x of n > 5 ? [-0.3, 0, 0.3] : [-0.25, 0.25]) dormer(b, x * m.w, 0.22, { ...m, up: m.h }, TILE, TONE);
     chimneys(b, m, [-0.42, 0.42]); for (const s of [-1, 1]) w.front.put('bench', 'wood', s * m.w * 0.33, 0, 1.7);
     vines(b, w.back, m.w, 14, 0.4);
+    if (!dusty) return;
+    const porch = w.front.from(X(d), 0, 3);
+    porch.put('box', 'wood', 0, 0, 0, { size: [24, 0.6, 5.9], seen: 0 }).put('box', 'wood', 0, 9.9, 0, { size: [25, 0.5, 5.9], seen: 0, shade: 0.9 });
+    for (const x of [-11.4, -4, 4, 11.4]) porch.put('box', 'wood', x, 0.6, 2.5, { size: [0.6, 9.3, 0.6], seen: 2, shade: 1.1 });
   },
 });
 const apples = brick('two-apples', 'The Two Apples', { w: 52, deep: 34, storeys: 2, rise: 25 }, { what: 'Two apples, one whole and bright red, one eaten down to a white core.', basis: 'book', src: book('ToM', 8) },
-  [['apple', RED, 1.6], ['core', 'whitestone', 1.05], ['stalks', 'wood', 0.8]], [{ what: 'A steep roof and a brick front, in one of the better parts of the west of the city.', basis: 'book', src: book('ToM', 8) }, { what: 'Two storeys, an upper window built out over the door, and dormers.', basis: 'guess', why: 'Only its front and roof are told.' }], `leaf|${Biome.Grassland}`);
+  [['apple', RED, 1.6], ['core', 'whitestone', 1.05], ['stalks', 'wood', 0.8]], [{ what: 'A steep roof and a brick front. It is one of the nicer inns near its gate.', basis: 'book', src: book('ToM', 8) }, { what: 'Two storeys, an upper window built out over the door, and dormers.', basis: 'guess', why: 'Only its front and roof are told.' }], `leaf|${Biome.Grassland}`);
 const wheel = brick('dusty-wheel', 'The Dusty Wheel', { w: 62, deep: 36, storeys: 3, rise: 20 }, { what: 'A wagon wheel, much weathered.', basis: 'book', src: book('ToM', 31) },
-  [['wheel', 'wood', 1.1]], [{ what: 'Its good glass is dark with dirt and smoke, because by custom nobody washes it.', basis: 'book', src: book('ToM', 31) }, { what: 'Brick, three storeys and a tiled roof.', basis: 'guess', why: 'The outside is not described. Most of the quarter is brick and tile.' }], 'wall', true);
+  [['wheel', 'wood', 1.1]], [{ what: 'Its good glass is dark with dirt and smoke, because by custom nobody washes it.', basis: 'book', src: book('ToM', 31) }, { what: 'A porch in front.', basis: 'book', src: book('ToM', 31) }, { what: 'Brick, three storeys and a tiled roof.', basis: 'guess', why: 'Of the outside only the porch, the glass and the sign are told. Most of the quarter is brick and tile.' }], 'wall', true);
 const throng = brick('happy-throng', 'The Happy Throng', { w: 48, deep: 34, storeys: 2, rise: 19 }, { what: 'Carved faces in odd hats, smiling far too widely.', basis: 'book', src: book('ToM', 47) },
   [['grins', 'wall', 1], ['grin-lines', DARK, 0.8], ['hats', RED, 1.4]], [{ what: 'The sign hangs just outside the window of a private dining room.', basis: 'book', src: book('ToM', 47) }, { what: 'Brick, two storeys and a tiled roof.', basis: 'guess', why: 'The outside is not described.' }], 'wood');
 
-export const caemlynInns = [queens, crown, hound, apples, wheel, throng];
+const shiaine: Building = {
+  id: 'lady-shiaines-house', name: 'Lady Shiaine’s house', place: 'caemlyn', ground: [84, 76],
+  sign: { what: 'A small red heart in a golden hand, painted on the doors.', basis: 'book', src: book('TPoD', 28) },
+  says: [
+    { what: 'Four storeys of solid stone, fit for a banker or a rich merchant and not ornate, with the gate of a stableyard at its side.', basis: 'book', src: book('KoD', 31, ['TPoD', 28]) },
+    { what: 'The kitchen has walls of brick and a door to the stableyard.', basis: 'book', src: book('KoD', 31) },
+    { what: 'Slate roof, the walls of the yard, and the small stable in it.', basis: 'guess', why: 'None of these is told.' },
+    SIZES,
+  ],
+  build(b) {
+    const at = b.from(-12, 0, 10), m: Main = { w: 48, deep: 34, h: 43, storeys: 4, rise: 17, body: 'stone', skin: 'ashlar', trim: 'stone', roof: SLATE, cover: 'slates' }, w = house(at, m);
+    rows(w, m, 'front', 5, (k, i) => !k && i === 2); rows(w, m, 'back', 4, (k, i) => !k && i === 0, 'plain'); rows(w, m, 'right', 2);
+    entrance(w.front, 0, 'stone', 10.6); w.front.put('hand', 'metal', 0, 4.4, 0.75, { seen: 2.5 }).put('heart', RED, 0, 4.4, 0.8, { seen: 2.5, shade: 2 }); lamp(w.front, 5, 5.8);
+    w.back.put('door', 'wood', -17.3, 0.4, 0.25); chimneys(at, m, [-0.42, 0.42]);
+    coachGate(b, 24, 20, 'stone', 'ashlar', 'stone'); yardWall(b, [33, 20], [40, 20], 'stone', 'ashlar'); yardWall(b, [40, 20], [40, -36], 'stone', 'ashlar'); yardWall(b, [-36, -36], [40, -36], 'stone', 'ashlar'); yardWall(b, [-36, -36], [-36, -7], 'stone', 'ashlar');
+    b.put('yard', YARD, 4, 0, -14, { size: [68, 0.1, 42], seen: 0 }); stable(b.from(27, 0, -19, Math.PI / 2), 30, 21, 'ashlar', 'stone', false, [0]);
+  },
+};
+
+export const inCaemlyn = [queens, crown, hound, apples, wheel, throng, shiaine];
