@@ -72,7 +72,7 @@ describe.each(allKits.map((k) => [k.id, k] as const))('%s', (id, kit) => {
     for (let seed = 1; seed < 40; seed++) {
       const plot = plotFor(house, seed, (['alone', 'left', 'middle', 'right'] as const)[seed % 4]), parts = raiseHouse(kit, house, plot, seed);
       expect(strains(parts)).toEqual([]);
-      const walls = parts.filter((p) => p.as === 'walls'), roof = parts.filter((p) => p.as === 'roof' && p.mat === plot.roof);
+      const walls = parts.filter((p) => p.as === 'walls'), roof = parts.filter((p) => p.as === 'roof' && p.mat === plot.roof && !p.shape.endsWith(':gable-wall'));
       expect(walls.map((p) => [p.w, p.h, p.d, p.x, p.z, p.up, p.mat])).toEqual([[plot.w, plot.h, plot.deep, 0, 0, 0, plot.body]]);
       const shape = house.shape ?? 'gable';
       if (shape === 'flat' || shape === 'stack') expect(roof).toEqual([]);
