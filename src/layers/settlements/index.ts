@@ -8,7 +8,11 @@ import { Frustum, Matrix4, Sphere, Vector3 } from 'three/webgpu';
 import { bent } from '../../core/globe';
 import { FEET_PER_MILE, type Ctx, type Landmark, type Layer, type Place, type XY } from '../../contracts';
 import { warmth } from '../../core/shader';
-import { setFootprint, setWays } from './footprint';
+import { isFilled, type Pad } from '../../core/pad';
+import { padsOf } from '../../core/pads';
+import { COUNTRY, type Neighbour } from './country';
+import { dropFootprint, setFootprint, setWays } from './footprint';
+import { bareFt, livedIn, suburbs, type Lived } from './lived';
 import { charts } from './charts';
 import { SEEN } from './close';
 import { Desk, type Job } from './desk';
@@ -17,7 +21,7 @@ import { FLOOR, isDrawn, isTown, radiusFt, Use } from './plan';
 import { Walkable } from './spot';
 import { colour, EASE, Pool, RISEN, stocked, uBlocks, uSeen, WET, type Stock } from './pool';
 import { AT, BLOCK, PART, ROW } from './stock';
-import { isWet, readLines, survey, wetNow, type Clear } from './site';
+import { isWet, readLines, survey, surveyCountry, wetNow, type Clear } from './site';
 
 const BUDGET = { low: 16_000, mid: 24_000, high: 50_000 } as const; // far parts in view at once
 /** Triangles drawn at once. Over this, details come in later. */
@@ -55,6 +59,8 @@ interface TownState {
   /** The ground that has changed since the town was last seated. `now` is being worked on. */
   box: Box; now: Box;
   grown: number; px: number; /** Feet from the camera to its middle. */ away: number; /** 1 while its largest blocks are all it has, and then back to 0. */ hold: number; shown: boolean; /** What was drawn before it was laid out anew, until the new one is ready. */ old: District[];
+  /** For a square of open country: how settled it is, and whether it ever was. */
+  country?: { level: number; once: boolean };
   /** For a town on level ground that a landmark lays: nothing is wet there. */
   level?: boolean;
 }
@@ -109,14 +115,14 @@ function abandon(t: TownState) {
 /** Yields true while there is nothing to do but wait for the worker. */
 function* layOut(t: TownState): Generator<boolean, void> {
   t.wetness = wetness(t);
-  const key = ++keys, looking = survey(ctx, t.place.pos, t.R, t.clear, t.fixed, !!charts[t.place.id]?.across);
+  const key = ++keys, looking = t.country ? surveyCountry(ctx, t.place.pos, t.country.level, t.country.once, ...beside(t.place.pos), (p) => isFilled(pads, p[0], p[1])) : survey(ctx, t.place.pos, t.R, t.clear, t.fixed, !!charts[t.place.id]?.across);
   let seen = looking.next();
   while (!seen.done) { yield false; seen = looking.next(); }
   const { site, shift } = seen.value, far = distant(t), job = (t.job = desk.town({ key, place: t.place, site, distant: far })), style = ctx.style;
   t.asked = key;
   while (!job.done) yield desk.waits(job);
   t.job = null;
-  const { urban, tiles, districts, reach, built, toward, walk, keys: names, mats } = job.done, kinds: number[] = [], list: District[] = [];
+  const { urban, tiles, districts, reach, built, toward, walk, spots, keys: names, mats } = job.done, kinds: number[] = [], list: District[] = [];
   for (const name of names) { kinds.push(pool.kind(name)); yield false; }
   for (const [nth, d] of districts.entries()) {
     list.push({ ...d, town: t, nth, elevFt: 0, far: yield* stocked(d.far, kinds, mats, style), feet: Infinity, inView: false, close: null, row: [0, 0, 0, 0] });
@@ -124,8 +130,11 @@ function* layOut(t: TownState): Generator<boolean, void> {
   }
   if (ctx.style !== style) for (const d of list) { colour(d.far, ctx.style); yield false; }
   t.reach = reach;
+  const was = t.pos;
   t.pos = [t.place.pos[0] + shift[0] / FEET_PER_MILE, t.place.pos[1] - shift[1] / FEET_PER_MILE];
-  setFootprint(t.place.id, { pos: t.pos, houses: built / FEET_PER_MILE, fields: t.reach / FEET_PER_MILE, toward });
+  // The country round a town that moved to its bank makes way for it.
+  if (!t.country && Math.hypot(was[0] - t.pos[0], was[1] - t.pos[1]) > 0.02) for (const s of squares.values()) if (Math.hypot(s.pos[0] - t.pos[0], s.pos[1] - t.pos[1]) < (t.R * 3 + COUNTRY + 9000) / FEET_PER_MILE) { abandon(s); s.stale = true; }
+  setFootprint(t.place.id, { pos: t.pos, houses: built / FEET_PER_MILE, fields: t.reach / FEET_PER_MILE, toward, ...(spots && { spots: spots.map((s) => ({ x: s.x / FEET_PER_MILE, y: -s.z / FEET_PER_MILE, r: s.r / FEET_PER_MILE })) }) });
   const walkable = new Walkable(walk);
   const from = ([x, y]: XY): [number, number] => {
     const lap = ctx.world.meta.xMax - ctx.world.meta.xMin, far = x - t.pos[0];
@@ -135,6 +144,8 @@ function* layOut(t: TownState): Generator<boolean, void> {
     blocked(p) { const [x, z] = from(p); return Math.hypot(x, z) < built && walkable.solid(x, z); },
     spot(p) {
       const [x, z] = from(p), spot = Math.hypot(x, z) < built * 1.2 + 600 ? walkable.spot(x, z, (u, v) => dryLand(t) && isWet(ctx.terrain, [t.pos[0] + u / FEET_PER_MILE, t.pos[1] - v / FEET_PER_MILE])) : null;
+      // Country answers only for what is right there: nobody who asked for a town should land in the next hamlet.
+      if (spot && t.country && Math.hypot(spot.x - x, spot.z - z) > 1200) return null;
       return spot && { pos: [t.pos[0] + spot.x / FEET_PER_MILE, t.pos[1] - spot.z / FEET_PER_MILE], headingDeg: ((spot.look * 180) / Math.PI + 450) % 360, miles: Math.hypot(spot.x - x, spot.z - z) / FEET_PER_MILE };
     },
   });
@@ -377,7 +388,8 @@ function comeClose(until: number) {
 /** Does this town need work, and is it close enough to be worth it? */
 const due = (t: TownState) => t.known && (t.stale || t.unseated) && t.px > SPECK * 0.7;
 /** Towns in view come first. */
-const urgency = (t: TownState) => (t.inView ? t.px * 10 : t.px);
+/** A town in view comes before all open country, which is large on screen wherever the camera is. */
+const urgency = (t: TownState) => (t.country ? Math.min(t.px, 1000) * (t.inView ? 0.01 : 0.001) : t.inView ? t.px * 10 : t.px);
 
 /** Seconds in which a town comes up once it is ready. */
 const COMING = 1.8;
@@ -392,12 +404,71 @@ function choose(): TownState | undefined {
   return best;
 }
 
+/** How far off open country is laid out, in miles. Its houses are about a pixel there, and grow with the last third of the way. */
+const OPEN = { low: 5, mid: 9, high: 12 } as const;
+const squares = new Map<string, TownState>();
+let lived: Lived | null = null;
+/** Ground and water that landmarks lay, and the circles in feet of those that lay none. */
+let models3d: { pos: XY; r: number }[] = [], pads: Pad[] = [];
+const fresh = (place: Place, R: number, clear: Clear[], fixed: boolean): TownState => ({
+  place, R, reach: R * 1.6, pos: place.pos, elevFt: place.elevFt, clear, fixed, draft: null, job: null, asked: 0, fields: 0, quilts: 0, laid: null, districts: [],
+  known: false, stale: true, unseated: true, seated: 0, part: 0, ready: false, inView: false, wetness: 0, wet: 0, box: everywhere(), now: everywhere(), grown: 0, px: 0, away: Infinity, hold: 0, shown: false, old: [],
+});
+/** Lets go of a town's plan and all that came of it. */
+function forget(t: TownState) {
+  if (t.draft) abandon(t);
+  letGo(t.districts); letGo(t.old);
+  if (t.laid) desk.drop(t.laid.key);
+  t.laid = null; t.districts = []; t.old = []; t.ready = t.shown = false; t.stale = true; t.grown = 0;
+  setWays(t.place.id, null);
+}
+/** The towns beside a square, as they stand now, and the ground that they and the landmarks keep. */
+function beside(at: XY): [Neighbour[], Clear[]] {
+  const near: Neighbour[] = [], clear: Clear[] = [];
+  for (const t of towns) if (!t.country) {
+    const x = (t.pos[0] - at[0]) * FEET_PER_MILE, z = (at[1] - t.pos[1]) * FEET_PER_MILE, run = t.R * suburbs(t.place), bare = bareFt(t.place.id);
+    if (Math.max(Math.abs(x), Math.abs(z)) > COUNTRY / 2 + t.R * 1.5 + 9000 + run * 3) continue;
+    // planTown() builds this far out along the roads itself.
+    near.push({ x, z, r: bare ? t.R + bare : t.R * 1.05 + Math.min(t.R * 0.38, 4000), run, fields: bare ? t.R + bare : t.R * 1.1 + Math.min(t.R * 1.8, 9000) });
+    clear.push({ x, z, r: bare ? t.R + bare : t.R * 1.1 });
+  }
+  for (const { pos, r } of models3d) clear.push({ x: (pos[0] - at[0]) * FEET_PER_MILE, z: (at[1] - pos[1]) * FEET_PER_MILE, r });
+  return [near, clear];
+}
+/** Lays open country out round the camera while it is low, one new square a frame, and lets go of what is behind. */
+function roam() {
+  const { flight: { pos, altitudeMiles }, world: { meta }, terrain, quality } = ctx, side = COUNTRY / FEET_PER_MILE, up = altitudeMiles - terrain.elevFt(pos) / FEET_PER_MILE, far = OPEN[quality.tier];
+  const lap = meta.xMax - meta.xMin, across = (x: number) => { const d = x - pos[0]; return d - Math.round(d / lap) * lap; };
+  for (const [id, t] of squares) if (Math.hypot(Math.max(0, Math.abs(across(t.place.pos[0])) - side / 2), Math.max(0, Math.abs(t.place.pos[1] - pos[1]) - side / 2), up) > far * 1.25) {
+    forget(t); dropFootprint(id); squares.delete(id); towns.splice(towns.indexOf(t), 1);
+  }
+  const wide = Math.sqrt(Math.max(0, far * far - up * up));
+  if (!wide) return;
+  let best: [number, number] | null = null, least = Infinity;
+  for (let i = Math.floor((pos[0] - wide) / side); i <= (pos[0] + wide) / side; i++) for (let j = Math.floor((pos[1] - wide) / side); j <= (pos[1] + wide) / side; j++) {
+    const x = (i + 0.5) * side, y = (j + 0.5) * side, off = Math.hypot(Math.max(0, Math.abs(x - pos[0]) - side / 2), Math.max(0, Math.abs(y - pos[1]) - side / 2));
+    if (off < wide && off < least && x > meta.xMin && x < meta.xMax && !squares.has(`country/${i}/${j}`)) { least = off; best = [i, j]; }
+  }
+  if (!best) return;
+  const [i, j] = best, at: XY = [(i + 0.5) * side, (j + 0.5) * side], id = `country/${i}/${j}`;
+  lived ??= livedIn(ctx.world);
+  const level = lived.level(at), kin = lived.kin(at);
+  const t = fresh({ id, name: '', aliases: [], type: 'country', region: kin?.region ?? null, pos: at, posErr: 0, elevFt: terrain.elevFt(at), importance: 5, status: 'inhabited', culture: kin?.culture ?? 'generic', look: '', terrain: '', confidence: 'low', stated: false, src: [], fills: [], area: '' } as unknown as Place, COUNTRY / 2, [], true);
+  t.country = { level, once: lived.once(at) && terrain.elevFt(at) > 1 };
+  t.known = terrain.elevFt(at) !== 0;
+  squares.set(id, t);
+  towns.push(t);
+}
+
 const settlements: Layer = {
   name: 'settlements',
   async init(c) {
     ctx = c;
     const places = c.world.places, sizes = await clearCircles(places), lap = c.world.meta.xMax - c.world.meta.xMin;
     towns = [];
+    const laid = padsOf(c.world);
+    pads = [...laid.values()];
+    models3d = places.flatMap((p) => (sizes.has(p.id) && !laid.has(p.landmark!) ? [{ pos: p.pos, r: sizes.get(p.id)! / 2 + 40 }] : []));
     for (const place of places) {
       const R = radiusFt(place), mine = sizes.get(place.id);
       // A model that is the whole place needs no town round it.
@@ -409,10 +480,7 @@ const settlements: Layer = {
         const dx = o.pos[0] - place.pos[0], x = (dx - Math.round(dx / lap) * lap) * FEET_PER_MILE, z = (place.pos[1] - o.pos[1]) * FEET_PER_MILE;
         if (Math.hypot(x, z) < R * 2 + size) clear.push({ x, z, r: size / 2 + 40 });
       }
-      towns.push({
-        place, R, reach: R * 1.6, pos: place.pos, elevFt: place.elevFt, clear, fixed: !!mine || isDrawn(place), draft: null, job: null, asked: 0, fields: 0, quilts: 0, laid: null, districts: [],
-        known: false, stale: true, unseated: true, seated: 0, part: 0, ready: false, inView: false, wetness: 0, wet: 0, box: everywhere(), now: everywhere(), grown: 0, px: 0, away: Infinity, hold: 0, shown: false, old: [],
-      });
+      towns.push(fresh(place, R, clear, !!mine || isDrawn(place)));
     }
     // Tar Valon stands on its landmark's island, which is level.
     const island = towns.find((t) => t.place.id === 'tar-valon');
@@ -438,6 +506,7 @@ const settlements: Layer = {
   },
   update(f) {
     const { camera, space, quality } = ctx, k = pixels();
+    roam();
     frustum.setFromProjectionMatrix(view.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
     for (const t of towns) {
       space.toScene(t.pos, t.elevFt, at);
@@ -448,12 +517,7 @@ const settlements: Layer = {
       if (t.laid && !t.draft && t.ready && distant(t) !== t.laid.distant) t.stale = true;
       t.inView = t.px > SPECK && frustum.intersectsSphere(ball.set(at, t.reach * FT + away * 0.12));
       if (t.px < SPECK / 2 && t.draft) abandon(t);
-      if (t.px < SPECK / 2 && t.laid) { // far behind: let go of it
-        letGo(t.districts); letGo(t.old);
-        desk.drop(t.laid.key);
-        t.laid = null; t.districts = []; t.old = []; t.ready = t.shown = false; t.stale = true; t.grown = 0;
-        setWays(t.place.id, null);
-      }
+      if (t.px < SPECK / 2 && t.laid) forget(t); // far behind
       // Its blocks stand until its houses are there, and then sink among them.
       if (t.laid?.distant || t.old.length) { if (t.laid?.distant) t.hold = 1; } else if (t.hold && t.ready) t.hold = Math.max(0, t.hold - f.dt / COMING);
       if (t.shown && t.grown < 1) t.grown = Math.min(1, t.grown + f.dt / COMING);
@@ -499,6 +563,10 @@ const settlements: Layer = {
         if (!d.far.shown.length && !d.close?.stock?.shown.length) continue;
         const { close } = d;
         row[7] = 0;
+        if (t.country) { // it rises while it is far too small to see
+          const away = Math.hypot(at.x + d.x * FT - camera.position.x, at.y - camera.position.y, at.z + d.z * FT - camera.position.z), from = OPEN[quality.tier];
+          row[6] = t.grown * Math.min(1, Math.max(0, (from - away) / (from * 0.3)));
+        }
         for (let i = 0; i < 4; i++) row[8 + i] = d.row[i];
         pool.place(d.far, row);
         if (!close?.stock?.shown.length) continue;
@@ -518,7 +586,7 @@ const settlements: Layer = {
     for (const t of towns) for (const d of [...t.districts, ...t.old]) { colour(d.far, style); if (d.close?.taking) leave(d); else if (d.close?.stock) colour(d.close.stock, style); }
     lookAll();
   },
-  dispose() { stop?.(); pool.dispose(); desk.dispose(); waiting.clear(); if (counted) { warmth.waiting--; counted = false; } towns = []; todo = []; near.clear(); asked = false; finer = wanted = tuned = turned = thinned = give = gain = lately = 1; stood.miles = Infinity; },
+  dispose() { stop?.(); pool.dispose(); desk.dispose(); waiting.clear(); if (counted) { warmth.waiting--; counted = false; } towns = []; todo = []; near.clear(); squares.clear(); lived = null; asked = false; finer = wanted = tuned = turned = thinned = give = gain = lately = 1; stood.miles = Infinity; },
 };
 const row = new Float32Array(ROW);
 export default settlements;

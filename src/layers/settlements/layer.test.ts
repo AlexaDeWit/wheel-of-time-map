@@ -1,7 +1,10 @@
 // The whole layer over a made-up land, with no screen: which districts are drawn, and how.
+import { readFileSync } from 'node:fs';
 import { MeshBasicMaterial, PerspectiveCamera, Scene, Vector3, Frustum, Matrix4, Sphere, type Mesh } from 'three/webgpu';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { Ctx, Line, Place, XY } from '../../contracts';
+import type { Ctx, Line, Place, World, XY } from '../../contracts';
+import { isFilled } from '../../core/pad';
+import { padsOf } from '../../core/pads';
 import { isBlocked, standingSpot } from './footprint';
 import { warmth } from '../../core/shader';
 import { Picked } from '../../core/picked';
@@ -51,7 +54,7 @@ async function start(places: Place[], tier: 'low' | 'high' = 'low', lines: Line[
       getArrayBufferAsync: async () => { const each = new Uint32Array(200); for (const p of shown()) each[p.kind]++; return each.buffer; },
     }, style: { material, biomeColor: new Array(40).fill('#808080') },
     terrain: { elevFt: () => 100, cover: () => null, onRefine: (cb: typeof refine[number]) => { refine.push(cb); return () => {}; } },
-    world: { places, lines, meta: { xMin: -11000, xMax: 11000, yMin: -5000, yMax: 5000 } },
+    world: { places, lines, regions: [], meta: { xMin: -11000, xMax: 11000, yMin: -5000, yMax: 5000 } },
   } as unknown as Ctx;
   let picked: Picked | undefined;
   // The layer works for so many milliseconds a frame. Here each look at the clock takes a little, whatever the machine.
@@ -78,6 +81,8 @@ async function start(places: Place[], tier: 'low' | 'high' = 'low', lines: Line[
 afterEach(() => { settlements.dispose!(); vi.restoreAllMocks(); });
 
 const CAEMLYN = place('caemlyn', [0, 0], 'andoran'), TEAR = place('tear-city', [300, -600], 'tairen');
+/** Is this part in a square of open country, and not in the town? With the camera over (0, 0), by where its middle is. */
+const inCountry = ([x, z]: number[]) => [x, z].every((v) => Math.abs(Math.abs(v) % 4 - 2) < 1e-4);
 describe('the settlements layer', { timeout: 60_000 }, () => {
   it('builds the same street whether flown to or jumped to', async () => {
     const a = await start([CAEMLYN, TEAR]);
@@ -95,6 +100,37 @@ describe('the settlements layer', { timeout: 60_000 }, () => {
     a.look([0.3, -0.8], 40); await a.run(500);
     expect(a.parts()).toBeGreaterThan(4000);
     expect(warmth.waiting).toBe(0);
+  });
+  it('lays out the town in view before the country round it', async () => {
+    const a = await start([place('fal-dara', [0, 0], 'shienaran', 'town')]);
+    a.look([0, -1.9], 3000, 0, -0.4);
+    const land = () => a.shown().filter((p) => inCountry([p.row[0], p.row[1] + 1.9])).length;
+    for (let i = 0; i < 400 && a.parts() === land(); i++) await a.run(1);
+    const before = land(); // one small square may go up while the town's plan is drawn
+    await a.run(60);
+    expect(a.parts() - land()).toBeGreaterThan(2000);
+    expect(before).toBeLessThan(land() / 4);
+  });
+  it('lands nobody in the next hamlet who asked for a place without streets', async () => {
+    const a = await start([place('stedding-tanhal', [0.4, 0.9], 'ogier', 'stedding'), place('caemlyn', [12, 0], 'andoran')]);
+    a.look([0.4, 0.9], 2000); await a.run(400);
+    expect(a.shown().length).toBeGreaterThan(50);
+    for (let x = -4; x < 4; x += 0.5) for (let y = -4; y < 4; y += 0.5) {
+      const spot = standingSpot([x, y]);
+      if (spot) expect(Math.hypot(spot.pos[0] - x, spot.pos[1] - y)).toBeLessThan(0.21);
+    }
+  });
+  it('builds no farms where a landmark lays its own ground and water', async () => {
+    const real = <T,>(name: string) => JSON.parse(readFileSync(`world/skeleton/${name}.json`, 'utf8')) as T;
+    const places = real<Place[]>('places').filter((p) => Math.hypot(...p.pos) < 40), lines = real<Line[]>('lines').filter((l) => l.points.some(([x, y]) => Math.hypot(x, y) < 40));
+    const a = await start(places, 'low', lines), pads = [...padsOf({ places, lines } as World).values()];
+    expect(pads.length).toBeGreaterThan(0);
+    a.look([-0.3, 6], 3000); await a.run(400);
+    const built = [0, 0];
+    // North of the town, where the river still fills the landmark's ring.
+    for (let x = -4; x < 4; x += 0.01) for (let y = 5.3; y < 8; y += 0.01) if (isBlocked([x, y])) built[+isFilled(pads, x, y)]++;
+    expect(built[0]).toBeGreaterThan(20);
+    expect(built[1]).toBe(0);
   });
   it('lays streets on the ground where a landmark makes the floor', async () => {
     const a = await start([place('tar-valon', [0, 0], 'tar-valon')]);
@@ -155,7 +191,7 @@ describe('the settlements layer', { timeout: 60_000 }, () => {
     const afar = cover();
     expect(afar).toBeGreaterThan(0);
     for (let up = 120; up > 9; up *= 0.97) { a.look([0, 0], up * MILE, 0, -1.57); await a.run(8); expect(cover() / afar, `from ${up} miles`).toBeGreaterThan(0.75); }
-    expect(asked.mock.calls.map(([o]) => o.distant)).toEqual([true, false]);
+    expect(asked.mock.calls.filter(([o]) => !o.site.country).map(([o]) => o.distant)).toEqual([true, false]);
     a.look([0, 0], 1 * MILE, 0, -1.57); await a.run(900);
     expect(a.shown().filter((p) => p.use === Use.House).length).toBeGreaterThan(500);
   });
@@ -166,9 +202,23 @@ describe('the settlements layer', { timeout: 60_000 }, () => {
     const seen: number[] = [];
     a.look([0, 0], 3 * MILE, 0, -1.57);
     for (let i = 0; i < 180; i++) { await a.run(6); seen.push(cover()); }
-    expect(asked.mock.calls.map(([o]) => o.distant)).toEqual([true, false]);
+    expect(asked.mock.calls.filter(([o]) => !o.site.country).map(([o]) => o.distant)).toEqual([true, false]);
     expect(Math.min(...seen) / seen.at(-1)!).toBeGreaterThan(0.75);
     expect(a.shown()[0].row[2]).toBe(0); // the largest blocks are no longer held up
+  });
+  it('lays out the country round the camera, lets it rise unseen, and lets go of it behind', async () => {
+    const asked = vi.spyOn(Desk.prototype, 'town'), dropped = vi.spyOn(Desk.prototype, 'drop'), a = await start([place('whitebridge', [0, 0], 'andoran', 'town')]);
+    const squares = () => new Set(asked.mock.calls.map(([o]) => o.place.id).filter((id) => id.startsWith('country/')));
+    a.look([6, 0], 40 * MILE); await a.run(50);
+    expect(squares().size).toBe(0); // too high up
+    a.look([6, 0], 900, 0, -0.3); await a.run(400);
+    const first = squares().size;
+    expect(first).toBeGreaterThan(4);
+    const homes = a.shown().filter((p) => p.use === Use.House || p.use === Use.Quarter);
+    expect(homes.length).toBeGreaterThan(5);
+    for (const p of homes) if (p.feet > 7 * MILE) expect(p.size).toBe(0);
+    a.look([60, 0], 900, 0, -0.3); await a.run(400);
+    expect(dropped.mock.calls.length).toBeGreaterThanOrEqual(first);
   });
   it('stands blocks for houses of every kind, and never in a river through the town', async () => {
     const narrow = (x: number) => ({ id: 'r', name: 'r', type: 'river', importance: 1, points: [[x, 20, 0, 0.03], [x, -20, 0, 0.03]] }) as unknown as Line;
@@ -196,7 +246,7 @@ describe('the settlements layer', { timeout: 60_000 }, () => {
         a.look([0, 0], up * MILE, 0, -Math.PI / 2 + 0.001); await a.run(up === miles[0] ? 700 : 150);
         const edge = [Infinity, -Infinity, Infinity, -Infinity];
         let bank = Infinity;
-        for (const { row, data: d, use, size } of a.shown()) if (use !== Use.Field) {
+        for (const { row, data: d, use, size } of a.shown()) if (use !== Use.Field && !inCountry(row)) {
           const k = (use > 4 || use === Use.House || size > 0.99 ? 1 : size) / 2, w = (Math.abs(d[0]) + Math.abs(d[AT.deep])) * k, h = (Math.abs(d[2]) + Math.abs(d[AT.deep + 2])) * k, e = row[0] + d[AT.x], n = row[1] + d[AT.z];
           if (use === Use.House || use > 4) bank = Math.min(bank, e - w); // docks may stand in the water
           edge[0] = Math.min(edge[0], e - w); edge[1] = Math.max(edge[1], e + w); edge[2] = Math.min(edge[2], n - h); edge[3] = Math.max(edge[3], n + h);

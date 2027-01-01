@@ -10,9 +10,11 @@ const dyed = (role: Role, b: Biome): Mat => `${role}|${b}`;
 type Mix<T> = readonly T[];
 
 export const THATCH = dyed('roof', Biome.Steppe), SLATE = dyed('stone', Biome.Rock), TURF = dyed('leaf', Biome.Grassland);
-export const PLASTER: Mat = 'whitestone', BRICK = dyed('wall', Biome.Desert), DARK = dyed('stone', Biome.BlastedLands);
+export const PLASTER: Mat = 'whitestone', /** Red, as in Whitebridge and along the Caemlyn Road. */ BRICK = dyed('wall', Biome.Rock), DARK = dyed('stone', Biome.BlastedLands);
 const BLUE = dyed('roof', Biome.Ocean), GREEN = dyed('roof', Biome.Forest), TEAL = dyed('roof', Biome.Shallows);
 const OCHRE = dyed('roof', Biome.Desert), PLUM = dyed('roof', Biome.Blight), CLAY = dyed('wall', Biome.Desert);
+/** Stone that has stood in a wood for a few hundred years. */
+export const MOSSY = dyed('stone', Biome.Swamp);
 export const WATER = dyed('metal', Biome.Shallows), PAVING: Mat = 'road', /** Paving that can start out as trodden ground. */ LANE = dyed('road', Biome.Beach), GROUND = dyed('road', Biome.City);
 export const GRASS = TURF, TILE = dyed('roof', Biome.Rock), // the roof role alone may come out in several colours
   WORN = dyed('leaf', Biome.Steppe), WOODLAND = dyed('leaf', Biome.Forest), CONIFER = dyed('leaf', Biome.Conifer), EARTH = dyed('leaf', Biome.Hills), REEDS = dyed('leaf', Biome.Swamp);

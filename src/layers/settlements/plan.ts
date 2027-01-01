@@ -11,6 +11,7 @@ import { charts, laid, rim, type Chart } from './charts';
 import { emondsField } from './emonds-field';
 import { absent, CROPS, cultureOf, GRASS, GROUND, kits, own, PAVING, WATER, type Kit, type Look, type Mark, type Mat } from './kits';
 export type { Mat };
+import { bareFt } from './lived';
 import { hashText, seeded, type Rng } from './random';
 import { tarValon } from './tar-valon';
 import type { Shape } from './shapes';
@@ -209,7 +210,7 @@ function off(x: number, z: number, [ax, az]: P2, [bx, bz]: P2): number {
   return Math.hypot(x - ax - t * dx, z - az - t * dz);
 }
 
-interface Decay { ruined: number }
+export interface Decay { ruined: number }
 
 /** Roofs in a row just meet: a gable is drawn a little wider than it is told. */
 export const EAVES = 0.943;
@@ -562,9 +563,9 @@ export function planTown(place: Place, set: Setting): Town {
 }
 
 /** The plan in small steps, so that laying out a city never holds up a frame. */
-export function* planSteps(place: Place, set: Setting): Generator<void, Town> {
+export function* planSteps(place: Place, set: Setting, R = radiusFt(place)): Generator<void, Town> {
   const mine = own[place.id] ?? {}, base: Kit = kits[cultureOf(place)], kit: Kit = { ...base, ...mine.kit };
-  const R = radiusFt(place), rng = seeded(hashText(place.id)), ruined = place.type === 'ruin' || place.status === 'ruined' || place.status === 'destroyed';
+  const rng = seeded(hashText(place.id)), ruined = place.type === 'ruin' || place.status === 'ruined' || place.status === 'destroyed';
   const b = new Builder(rng, set, R * (isDrawn(place) || charts[place.id]?.across ? 2.2 : 1.45)), done = (streets: Street[] = [], urban = false, stand?: P2): Town => ({ radius: R, parts: mixed(b.parts, rng), homes: b.homes, streets, blocked: set.blocked, free: (x, z, w, d, turn) => b.ground.free(x, z, w, d, turn), urban, stand });
 
   if (place.id === 'tar-valon') { const { streets, ...rest } = yield* tarValon(b, kit); return { ...done(streets, true), ...rest, free: () => false, blocked: () => false }; }
@@ -656,7 +657,8 @@ export function* planSteps(place: Place, set: Setting): Generator<void, Town> {
   }
 
   // Beyond the gates: inns, tanners and late comers along the road.
-  if (walled && !village && !fort && !ruined) for (const g of roads.length ? roads : gates.slice(0, 2)) {
+  const open = bareFt(place.id) > 0;
+  if (walled && !village && !fort && !ruined && !open) for (const g of roads.length ? roads : gates.slice(0, 2)) {
     for (let r = R * edge(g) + Math.min(R * 0.08, 400); r < R * edge(g) + Math.min(R * 0.38, 4000); r += b.between(...kit.front) * grain + gap * 2) for (const side of [-1, 1]) {
       const x = r * Math.cos(g) - side * (depth * 0.9 + 20) * Math.sin(g), z = r * Math.sin(g) + side * (depth * 0.9 + 20) * Math.cos(g), w = b.between(...kit.front) * grain;
       if (rng() < 0.3 || wet(x, z, w, g) || !b.ground.free(x, z, w, depth, g)) continue;
@@ -687,7 +689,7 @@ export function* planSteps(place: Place, set: Setting): Generator<void, Town> {
     }
   }
   if (set.shore && (mine.docks || kit.marks.includes('masts')) && set.shore.distance < R * 1.3 && (!chart?.water || Math.cos(set.shore.angle - chart.water.facing) > 0.5)) docks(b, set.shore, R);
-  if (!ruined && place.status !== 'abandoned') yield* fields(chart?.across ? b.on({ ...set, blocked: (x, z) => set.blocked(x, z) || Math.hypot(x - chart.across!.at[0] * R, z - chart.across!.at[1] * R) < chart.across!.r * R * 1.15 }) : b, kit, mine.outside ? R * (1 + skirt * 1.5) : walled ? R * 1.12 : R, edge, roads, square);
+  if (!ruined && !open && place.status !== 'abandoned') yield* fields(chart?.across ? b.on({ ...set, blocked: (x, z) => set.blocked(x, z) || Math.hypot(x - chart.across!.at[0] * R, z - chart.across!.at[1] * R) < chart.across!.r * R * 1.15 }) : b, kit, mine.outside ? R * (1 + skirt * 1.5) : walled ? R * 1.12 : R, edge, roads, square);
   return done(streets, !village);
 }
 

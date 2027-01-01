@@ -2,7 +2,8 @@
 // the ground is known, so this changes while the map loads.
 import type { XY } from '../../contracts';
 
-export interface Footprint { pos: XY; /** Miles to the last house, and to the last field. */ houses: number; fields: number; /** Miles to the last thing of any kind, by direction. */ toward: number[] }
+export interface Footprint { pos: XY; /** Miles to the last house, and to the last field. */ houses: number; fields: number; /** Miles to the last thing of any kind, by direction. */ toward: number[];
+  /** For open country instead: circles round its villages and farms, in miles east and north of `pos`. */ spots?: { x: number; y: number; r: number }[] }
 export const SECTORS = 24;
 /** Which of them an angle falls in: 0 east, a quarter turn north. */
 export const sector = (a: number) => ((Math.floor((a / (2 * Math.PI)) * SECTORS) % SECTORS) + SECTORS) % SECTORS;
@@ -33,6 +34,8 @@ export function setFootprint(id: string, now: Footprint) {
   footprints.set(id, now);
   for (const cb of watchers) cb(id, was, now);
 }
+/** Forgets one that was let go of. */
+export const dropFootprint = (id: string) => { footprints.delete(id); };
 export function onFootprint(cb: (id: string, was: Footprint | undefined, now: Footprint) => void) {
   watchers.add(cb);
   return () => { watchers.delete(cb); };
