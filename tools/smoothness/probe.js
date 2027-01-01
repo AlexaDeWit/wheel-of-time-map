@@ -15,6 +15,8 @@
   // What the graphics card decides to draw isn't known here, so only the call is counted.
   wrap(GPURenderPassEncoder, 'drawIndirect', () => { work.drawCalls++; });
   wrap(GPURenderPassEncoder, 'drawIndexedIndirect', () => { work.drawCalls++; });
+  // Work the graphics card does on its own is skipped like the drawing: in software it would take the page's processor.
+  for (const name of ['dispatchWorkgroups', 'dispatchWorkgroupsIndirect']) wrap(GPUComputePassEncoder, name, () => {});
   for (const name of ['createRenderPipeline', 'createRenderPipelineAsync']) {
     wrap(GPUDevice, name, function (was, a) {
       work.shaders++;
