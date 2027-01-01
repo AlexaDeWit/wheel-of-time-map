@@ -4,8 +4,13 @@ import { houses } from './houses';
 import { chelsaine, tarasin } from './palaces';
 import { bowlHouse, goldenCrown } from './rahad';
 import { bridge } from './shop-bridge';
+import { farm } from './kins-farm';
+import { gate } from './moldine-gate';
+import { circuit } from './silver-circuit';
+import { inns } from './inns';
 import { inn } from './wandering-woman';
+import { outdoors } from './outdoors';
 import { parts } from './parts';
 
-const kit: CultureKit = { id: 'altaran', name: 'Ebou Dar and Altara', people: 'altaran', lasts: ['whitestone', 'stone'], parts, houses, buildings: [inn, tarasin, chelsaine, bridge, bowlHouse, goldenCrown] };
+const kit: CultureKit = { id: 'altaran', name: 'Ebou Dar and Altara', people: 'altaran', lasts: ['whitestone', 'stone'], parts: { ...parts, ...outdoors }, houses, buildings: [inn, tarasin, chelsaine, bridge, bowlHouse, goldenCrown, ...inns, gate, circuit, farm] };
 export default kit;

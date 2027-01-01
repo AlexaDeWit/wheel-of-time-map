@@ -5,6 +5,22 @@ import { BLUE, GRAY, ORANGE, PAVING, ROSY, TEAL, WATER, WHITE, WOOD, tone } from
 import { WATER_DOWN as DOWN, WIDE } from './parts';
 
 const LONG = 156, WIDTH = 250, plot = (o: Partial<Plot>): Plot => ({ w: 40, deep: 32, h: 30, rise: 13, storeys: 3, place: 'alone', body: WHITE, roof: BLUE, ...o });
+/** A canal from front to back with a low bridge over it, and a street on both banks. Returns the level of the street. */
+export function crossing(b: Raise, LONG: number, land: number, foul = false, left = land): Raise {
+  b.put('strip', WATER, 0, 0, 0, { size: [2 * WIDE, 0.3, LONG], seen: 0, shade: foul ? 0.6 : 1 });
+  const street = b.from(0, DOWN, 0);
+  for (const s of [-1, 1]) {
+    const wide = s < 0 ? left : land;
+    b.put('terrace', PAVING, s * (WIDE + wide / 2), 0, 0, { size: [wide, DOWN, LONG], seen: 0, shade: 0.94 });
+    b.put('block', GRAY, s * (WIDE + 1.9), 0, 0, { size: [4, DOWN + 0.06, LONG], seen: 0, shade: 0.58 });
+    const edge = b.from(s * WIDE, 0, 0, s * (Math.PI / 2)); // its front is to the water
+    for (const x of spread(Math.ceil(LONG / 22.5), LONG)) edge.put('ashlar', GRAY, x, 0, 0.02, { size: [LONG / Math.ceil(LONG / 22.5), 6.7, undefined], shade: 0.62 }).put('quay', GRAY, x, DOWN - 1.5, -1.3, { size: [Math.min(13.9, LONG / 11), undefined, undefined], seen: 0, shade: 0.72 });
+    for (const x of spread(6, LONG)) edge.put('quay', GRAY, x, DOWN - 1.55, -1.3, { size: [13.9, undefined, undefined], seen: 0, shade: 0.74 });
+    street.put('parapet', foul ? GRAY : WHITE, 0, 0, s * 11.3, { seen: 0, shade: foul ? 0.6 : 1 });
+  }
+  street.put('span', foul ? GRAY : WHITE, 0, 0, 0, { seen: 0, shade: foul ? 0.58 : 0.97 });
+  return street;
+}
 export const bridge: Building = {
   id: 'illian-canal-bridge', name: 'A canal bridge in Illian', place: 'illian-city', ground: [WIDTH + 4, LONG + 4], sign: null,
   says: [
@@ -17,17 +33,7 @@ export const bridge: Building = {
     FILL.water, BOOK.stone, BOOK.tiles, FILL.chimneys, FILL.balcony,
   ],
   build(b: Raise) {
-    b.put('strip', WATER, 0, 0, 0, { size: [2 * WIDE, 0.3, LONG], seen: 0 });
-    const street = b.from(0, DOWN, 0), land = WIDTH / 2 - WIDE, mid = WIDE + land / 2;
-    for (const s of [-1, 1]) {
-      b.put('terrace', PAVING, s * mid, 0, 0, { size: [land, DOWN, LONG], seen: 0, shade: 0.94 });
-      b.put('block', GRAY, s * (WIDE + 1.9), 0, 0, { size: [4, DOWN + 0.06, LONG], seen: 0, shade: 0.58 });
-      const edge = b.from(s * WIDE, 0, 0, s * (Math.PI / 2)); // its front is to the water
-      for (const x of spread(7, LONG)) edge.put('ashlar', GRAY, x, 0, 0.02, { size: [LONG / 7, 6.7, undefined], shade: 0.62 }).put('quay', GRAY, x, DOWN - 1.5, -1.3, { size: [Math.min(13.9, LONG / 11), undefined, undefined], seen: 0, shade: 0.72 });
-      for (const x of spread(6, LONG)) edge.put('quay', GRAY, x, DOWN - 1.55, -1.3, { size: [13.9, undefined, undefined], seen: 0, shade: 0.74 });
-      street.put('parapet', WHITE, 0, 0, s * 11.3, { seen: 0 });
-    }
-    street.put('span', WHITE, 0, 0, 0, { seen: 0, shade: 0.97 });
+    const street = crossing(b, LONG, WIDTH / 2 - WIDE);
     // Three houses stand in the water. At the fourth corner boats unload.
     const at = (s: number, z: number, p: Plot, o: Parameters<typeof house>[2]) => house(street.from(s * (WIDE + p.deep / 2 + 0.6), 0, z, -s * (Math.PI / 2)), p, { ...o, water: DOWN });
     at(1, -44, plot({ w: 48, deep: 36, h: 40, rise: 15, storeys: 4, body: WHITE, roof: BLUE }), { finish: 'polished', balcony: true, turret: true });
