@@ -7,6 +7,7 @@ import { Channels } from '../../src/layers/terrain/channels';
 import { noise, prepare, type Grown } from '../../src/layers/terrain/prepare';
 import { ReliefMap } from '../../src/layers/terrain/relief';
 import { Course } from '../../src/layers/water/course';
+import { movedFrom } from '../harbours/ashore';
 import { beside, broadWay, closeWay, ease, grade, thin, worn, type Land, type Point } from './route';
 
 /** Depths of the ground that the broad way, a way through easy country and one through mountains are found on: a sample
@@ -215,8 +216,9 @@ export function run(from: string, root: string, only?: string[]) {
   const ground = new Ground(root, world);
   const places = world.places.map((p) => p.pos), isPlace = ([x, y]: XY) => places.some(([a, b]) => Math.hypot(a - x, b - y) < 0.6);
   // The great roads first: the lesser ones join them.
+  const moved = movedFrom(from, world), put = (p: number[]) => { const m = moved.find(({ was }) => Math.hypot(was[0] - p[0], was[1] - p[1]) < 0.02); return m ? [...m.now, ...p.slice(2)] : p; };
   const roads = given(from).filter((l) => l.points.length > 1 && !STRAIGHT.test(l.id) && (!only || only.includes(l.id)))
-    .map((l) => ({ id: l.id, points: l.points, line: world.lines.find((w) => w.id === l.id)! })).sort((a, b) => a.line.importance - b.line.importance || (a.id < b.id ? -1 : 1));
+    .map((l) => ({ id: l.id, points: l.points.map(put), line: world.lines.find((w) => w.id === l.id)! })).sort((a, b) => a.line.importance - b.line.importance || (a.id < b.id ? -1 : 1));
   const wrong: string[] = [], laid = new Map<string, Point[]>();
   for (const { id, points, line } of roads) {
     const began = Date.now(), at = points.map(([x, y]): XY => [x, y]), out: Point[] = [];

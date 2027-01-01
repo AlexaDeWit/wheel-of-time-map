@@ -1,7 +1,7 @@
 // Lays out the docks, ships and boats of every port of a baked world: where there is water for them, on the ground as the map
 // draws it. What belongs where is in world/harbours.json. See docs/WORLD.md, "Harbours".
 import { readFileSync, writeFileSync } from 'node:fs';
-import { Biome, FEET_PER_MILE, type Ctx, type Harbour, type Place, type World, type XY } from '../../src/contracts';
+import { Biome, FEET_PER_MILE, type Ctx, type Harbour, type Line, type Place, type World, type XY } from '../../src/contracts';
 import { SHIPS, type Name } from '../../src/kits/ships/vessels';
 import { HARBOURS as RINGS, QUAY_FT } from '../../src/landmarks/white-tower/plan';
 import { hashText, seeded } from '../../src/layers/settlements/random';
@@ -11,7 +11,7 @@ import { Course } from '../../src/layers/water/course';
 import { Ground } from '../roads/roads';
 
 type Many = Partial<Record<Name, number>>;
-export interface Port { docks: 'stone' | 'wood'; piers?: number; long?: number; /** Docks run round the inside of Tar Valon's two harbours. */ ring?: boolean; tied?: Many; anchor?: Many; sailing?: Many; boats?: Many }
+export interface Port { docks: 'stone' | 'wood'; /** The river it lies on, where the nearest one is another. */ river?: string; piers?: number; long?: number; /** Docks run round the inside of Tar Valon's two harbours. */ ring?: boolean; tied?: Many; anchor?: Many; sailing?: Many; boats?: Many }
 export type Ports = Record<string, Port> & { usual: Record<'city' | 'town' | 'village', Port> };
 
 /** An oblong in the water, in feet: its middle, half its length and width, and its turn. */
@@ -125,14 +125,22 @@ function ringed(id: string, port: Port, from: [number, number], water: Water): {
 /** The ground as towns ask for it. */
 const terrainOf = (ground: Ground): Ctx['terrain'] => ({ elevFt: (p) => ground.ft(p), cover: (p) => ({ biome: ground.biome(p), trees: 0, shore: 0 }), onRefine: () => () => {} });
 
+/** The rivers that ships could be on, or the one named. */
+const courses = new WeakMap<Line, Course>();
+export const coursesOf = (lines: Line[], lap: number, river?: string) => lines.filter((l) => l.type === 'river' && l.points.length > 1 && (!river || l.id === river)).map((l) => {
+  let c = courses.get(l);
+  if (!c) courses.set(l, (c = new Course(l, lap, { elevFt: () => 0 })));
+  return c;
+});
 /** What a place has to do with water, or null if it is too far from any. */
-export function waterAt(ctx: Ctx, ground: Ground, place: Place, rivers: Course[]): Water | null {
+export function waterAt(ctx: Ctx, ground: Ground, place: Place, all: Line[], river?: string): Water | null {
   const { pos } = place, R = radiusFt(place), lap = ctx.world.meta.xMax - ctx.world.meta.xMin;
   let shift: [number, number] = [0, 0];
   for (const steps = survey(ctx, pos, R, [], !!place.landmark); ;) { const s = steps.next(); if (s.done) { shift = s.value.shift; break; } }
   const roads = linesNear(ctx, pos, R * 2 + 6000).filter((l) => l.type === 'road');
   const world = (x: number, z: number): XY => [pos[0] + x / FEET_PER_MILE, pos[1] - z / FEET_PER_MILE], local = (p: { x: number; y: number }): [number, number] => { const dx = p.x - pos[0]; return [(dx - Math.round(dx / lap) * lap) * FEET_PER_MILE, (pos[1] - p.y) * FEET_PER_MILE]; };
   // The river that runs by, if the town's edge is near its bank. A brook carries no ships.
+  const rivers = coursesOf(all, lap, river);
   let best: { c: Course; s: number; gap: number } | undefined;
   for (const c of rivers) for (const { from, to, minX, minY, maxX, maxY } of c.pieces()) {
     const [x0, z0] = local({ x: (minX + maxX) / 2, y: (minY + maxY) / 2 }), far = R * 2 + 3000;
@@ -190,14 +198,14 @@ const NONE = /aiel|trolloc|blight/;
 export function run(from: string, root: string, only?: string[]) {
   const file = `${root}/world.json`, world = JSON.parse(readFileSync(file, 'utf8')) as World;
   if (world.meta.maxZoom < 4) { console.log('The world is too coarse for harbours, so it gets none.'); return; }
-  const ports = JSON.parse(readFileSync(`${from}/harbours.json`, 'utf8')) as Ports, ground = new Ground(root, world), ctx = { world, terrain: terrainOf(ground) } as Ctx, lap = world.meta.xMax - world.meta.xMin;
-  const rivers = world.lines.filter((l) => l.type === 'river' && l.points.length > 1).map((l) => new Course(l, lap, { elevFt: () => 0 })), out: Harbour[] = [], wrong: string[] = [];
+  const ports = JSON.parse(readFileSync(`${from}/harbours.json`, 'utf8')) as Ports, ground = new Ground(root, world), ctx = { world, terrain: terrainOf(ground) } as Ctx;
+  const out: Harbour[] = [], wrong: string[] = [];
   for (const id of Object.keys(ports)) if (id !== 'usual' && !world.places.some((p) => p.id === id)) wrong.push(`${id} is not a place of this world`);
   for (const place of world.places) {
     if (only && !only.includes(place.id)) continue;
     const told = ports[place.id], port = told ?? (['city', 'town', 'village'].includes(place.type) && place.status === 'inhabited' && !place.landmark && !NONE.test(place.culture) ? ports.usual[place.type as 'city'] : undefined);
     if (!port || !isTown(place)) { if (told) wrong.push(`${place.id} is no town`); continue; }
-    const water = waterAt(ctx, ground, place, rivers), tower = world.places.find((p) => p.id === 'white-tower');
+    const water = waterAt(ctx, ground, place, world.lines, port.river), tower = world.places.find((p) => p.id === 'white-tower');
     if (!water) { if (told) wrong.push(`${place.id} has no water near it`); continue; }
     const { harbour, left } = port.ring && tower ? ringed(place.id, port, [(tower.pos[0] - place.pos[0]) * FEET_PER_MILE, (place.pos[1] - tower.pos[1]) * FEET_PER_MILE], water) : layPort(place.id, port, water);
     if (told && (port.piers ?? 0) > 0 && !harbour.piers.length) wrong.push(`${place.id} has no room for a dock`);
