@@ -1,0 +1,22 @@
+{
+  "id": "ghealdanin",
+  "name": "Ghealdanin",
+  "regions": ["ghealdan"],
+  "cultures": ["ghealdanin"],
+  "places": [],
+  "details": [
+    {"about": "homes", "what": "Towns are walled, and built of stone and slate.", "basis": "book", "src": [{"book": "World"}, {"book": "TPoD", "ch": 7}]},
+    {"about": "power", "what": "The Crown High Council of nobles has a strong voice in who rules, and can unseat a ruler.", "basis": "book", "src": [{"book": "TFoH", "ch": 39}, {"book": "Companion"}]},
+    {"about": "customs", "what": "One who marries a commoner gives up any claim to the throne.", "basis": "book", "src": [{"book": "TFoH", "ch": 39}]},
+    {"about": "work", "what": "Mines are its wealth, alum above all, with timber and furs.", "basis": "book", "src": [{"book": "Companion"}]},
+    {"about": "neighbours", "what": "Because alum fixes dye in cloth, the weavers of its neighbours depend on it.", "basis": "inferred", "src": [{"book": "Companion"}], "why": "Ghealdan sells alum, and several lands around it live by weaving and dyeing. The use of alum is real-world craft."}
+  ],
+  "above": [
+    {"what": "Slate roofs inside town walls.", "basis": "book", "src": [{"book": "TPoD", "ch": 7}], "drawn": []},
+    {"what": "Pale scars of alum workings in the hills.", "basis": "inferred", "src": [{"book": "Companion"}], "why": "The trade is told; the look of the workings is not.", "drawn": []}
+  ],
+  "open": [
+    "Dress, food and feasts are almost untold.",
+    "Jehannah has little beyond its river and palace."
+  ]
+}

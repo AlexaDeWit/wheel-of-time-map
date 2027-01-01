@@ -1,0 +1,22 @@
+{
+  "id": "sharan",
+  "name": "Sharans",
+  "regions": ["shara"],
+  "cultures": ["sharan"],
+  "places": [],
+  "details": [
+    {"about": "town", "what": "Outsiders may land only at a handful of walled trading towns. Walls hide everything beyond, and some run out into the harbour.", "basis": "book", "src": [{"book": "World"}]},
+    {"about": "power", "what": "One anonymous document says that a monarch rules for seven years and then dies, and that the mate rules after.", "basis": "book", "src": [{"book": "World"}]},
+    {"about": "customs", "what": "The same document says that those who can channel, the Ayyad, live apart in walled villages and are tattooed on the face.", "basis": "book", "src": [{"book": "World"}]},
+    {"about": "dress", "what": "The merchants who meet foreigners may go veiled.", "basis": "book", "src": [{"book": "World"}]},
+    {"about": "work", "what": "Silk and ivory leave by these ports. Castaways are enslaved or killed, and one document tells of slavery throughout the land.", "basis": "book", "src": [{"book": "World"}]},
+    {"about": "neighbours", "what": "Shara lies to foreigners as a matter of policy, so nearly all that is told of it is second-hand.", "basis": "book", "src": [{"book": "World"}, {"book": "Companion"}]}
+  ],
+  "above": [
+    {"what": "Blank walls round a harbour, with nothing of the land behind them to be seen from a ship.", "basis": "book", "src": [{"book": "World"}], "drawn": []}
+  ],
+  "open": [
+    "Everything inland. Keep inventions few and plainly marked: even in the story, outsiders do not know.",
+    "AMoL 20 and 22 show an army, not a homeland."
+  ]
+}

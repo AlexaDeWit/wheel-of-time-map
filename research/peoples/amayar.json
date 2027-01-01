@@ -1,0 +1,23 @@
+{
+  "id": "amayar",
+  "name": "The Amayar",
+  "regions": ["aile-dashar", "aile-jafar", "aile-somera"],
+  "cultures": [],
+  "places": [],
+  "details": [
+    {"about": "power", "what": "Their villages run their own affairs under Sea Folk governors.", "basis": "book", "src": [{"book": "World"}]},
+    {"about": "customs", "what": "By the Water Way they accept what is and frown on violence. This world, they hold, is only illusion.", "basis": "book", "src": [{"book": "TPoD", "ch": 1}, {"book": "World"}]},
+    {"about": "work", "what": "They are makers and farmers: glass, the finest porcelain, pearls, sheep, goats and small cattle.", "basis": "book", "src": [{"book": "World"}, {"book": "TPoD", "ch": 1}, {"book": "Companion"}]},
+    {"about": "neighbours", "what": "They are fair and stocky, unlike the dark and slender Sea Folk.", "basis": "book", "src": [{"book": "World"}, {"book": "TPoD", "ch": 1}]},
+    {"about": "neighbours", "what": "They live beside Sea Folk, yet seldom go to sea except for pearls and fish.", "basis": "book", "src": [{"book": "World"}, {"book": "Companion"}]}
+  ],
+  "above": [
+    {"what": "Small fields, sheep and little spotted cattle inland.", "basis": "book", "src": [{"book": "World"}], "drawn": []},
+    {"what": "Kilns smoking behind the harbours.", "basis": "inferred", "src": [{"book": "World"}], "why": "Porcelain and glass are fired; where is not told.", "drawn": []},
+    {"what": "The great stone hand with its crystal sphere, rising from a hill on Tremalking.", "basis": "book", "src": [{"book": "EotW", "ch": 24}, {"book": "World"}], "drawn": []}
+  ],
+  "open": [
+    "How their houses look.",
+    "Knife of Dreams, chapter 22 ends their story. It belongs in a view of a later time, told gently, and not on a card about daily life."
+  ]
+}
