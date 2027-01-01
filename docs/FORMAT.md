@@ -124,8 +124,8 @@ Write `look` and `terrain` in your own words. Keep any quotation under about 15 
 `research/journeys/<book>.json` follows the travellers through one novel, for routes that can be flown and a map that changes with the story. Nothing draws them yet. `npm run check:tools` checks them.
 
 - A **journey** is one group on one way: `who`, and its `stops` in order. When a group splits, each part is a new journey, `from` the one before. Journeys with the same `order` happen side by side.
-- A **stop** has `at`, a place id, or `near`, one or more ids, when the books don't say where. Never turn a `near` into a point without showing that it is a guess.
-- `days` is `[fewest, most]` from arriving at the stop before to arriving at this one, nights spent there included, and 0 is the same day or night. Leave it out when nothing supports a number, and say in `reckoned` how it was worked out if the book gives none. `after` says how the books put it, in our own words, and `by` how they travelled.
+- A **stop** has `at`, a place id, or `near`, one or more ids, when the books don't say where. Never turn a `near` into a point without showing that it is a guess. The id can also be a line, a river or a region, such as `braem-wood`: use `near` for those.
+- `days` is `[fewest, most]` from arriving at the stop before to arriving at this one, nights spent there included, and 0 is the same day or night. Leave it out when nothing supports a number, and say in `reckoned` how it was worked out if the book gives none. `after` says how the books put it, in our own words, and `by` how they travelled. `dream` is for someone who goes through the World of Dreams in the flesh. A dream visit that leaves the body behind is no stop.
 - `basis` is `book`, or `inferred` with a `why`. Give the chapters actually read.
 - `who` on a stop means only they went there.
 - `spoils` is the book a reader must have finished before seeing it. A stop whose place only a later book names has its own.
