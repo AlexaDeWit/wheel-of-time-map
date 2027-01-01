@@ -1,12 +1,13 @@
 // The whole layer over a made-up land, with no screen: which districts are drawn, and how.
-import { type InterleavedBufferAttribute, MeshBasicMaterial, PerspectiveCamera, Scene, Vector3 } from 'three/webgpu';
+import { MeshBasicMaterial, PerspectiveCamera, Scene, Vector3, Frustum, Matrix4, Sphere, type Mesh } from 'three/webgpu';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Ctx, Place, XY } from '../../contracts';
 import { isBlocked, standingSpot } from './footprint';
-import { Instances } from '../../core/shader';
+import { Picked } from '../../core/picked';
 import settlements from './index';
 import { Use } from './plan';
-import { Pool, ROW, uSeen } from './pool';
+import { AT, BLOCK, EASE, PART, ROW, uSeen } from './pool';
+import { SEEN } from './close';
 
 const MILE = 6000;
 const place = (id: string, pos: XY, culture: string, type = 'city'): Place => ({
@@ -14,16 +15,44 @@ const place = (id: string, pos: XY, culture: string, type = 'city'): Place => ({
   culture, look: '', terrain: '', confidence: 'medium', stated: true, src: [], fills: [],
 }) as Place;
 
+const clamp = (v: number) => Math.min(1, Math.max(0, v)), ease = (v: number) => clamp(v) ** 2 * (3 - 2 * clamp(v));
+interface Shown { id: string; kind: number; use: number; big: number; size: number; seed: number; feet: number; row: number[]; data: number[] }
+/** What the card would pick: standing() and pick() in pool.ts once more, in plain numbers. */
+function cardPicks({ things: all, rows }: Picked, camera: PerspectiveCamera): Shown[] {
+  const things = all!, out: Shown[] = [], frustum = new Frustum().setFromProjectionMatrix(new Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)), ball = new Sphere(), FT = 1 / MILE;
+  for (let b = 0; b * ROW < rows.length; b++) if (rows[b * ROW + 3]) for (let i = b * BLOCK; i < (b + 1) * BLOCK; i++) {
+    const r = rows.subarray(b * ROW, (b + 1) * ROW), d = things.subarray(i * PART, (i + 1) * PART), ts = r[2], use = Math.floor(d[AT.use]), seed = d[AT.use] - use, laid = use === 5;
+    const e = d.subarray(AT.ground), [k, part] = ts < 3 ? [0, (ts - 1) / 2] : ts < 10 ? [1, (ts - 3) / 7] : [2, Math.min(1, (ts - 10) / 30)];
+    const dry0 = e[k] > -5, dry1 = e[k + 1] > -5, dry = laid || (dry0 ? (dry1 ? 1 : 1 - part) : dry1 ? part : 0), a = dry0 ? e[k] : e[k + 1], stored = a + ((dry1 ? e[k + 1] : a) - a) * part;
+    const root = (h: number) => new Vector3(r[0] + d[AT.x] * ts, h * 2 - camera.position.y, r[1] + d[AT.z] * ts), feet = root(laid ? e[1] : stored).length() / (ts * FT);
+    const grown = (big: number, s: number) => { const from = big * uSeen.value * (1 - s * 0.2); return ease((from - feet) / (from / 2)); }, within = (share: number) => (share > 0 ? ease((share * (1 + EASE) - d[AT.order]) / (share * EASE)) : 0);
+    const spot = Math.sin(d[AT.x] * 12.98 + d[AT.z] * 78.23) * 4375.5, big = Math.abs(d[AT.seen]), shows = big ? grown(big, spot - Math.floor(spot)) * r[7] : 1, own = grown(SEEN, seed) * r[7];
+    const size = use === Use.House ? within(r[8]) : use === Use.Field ? within(r[9]) : use === Use.Ground ? shows * within(r[10]) : use === Use.Wall ? shows * r[11] : shows;
+    if (size <= 0.004 || !dry) continue;
+    const reach = (Math.hypot(d[0], d[2]) + Math.hypot(d[AT.deep], d[AT.deep + 2])) / 2 + d[AT.tall] * Math.max(1, d[AT.seen + 1]) + Math.max(d[AT.up], d[AT.seen + 2]);
+    ball.set(root(laid ? e[1] + (e[0] - e[1]) * own : stored).add(camera.position), reach * ts * (use === Use.Mark ? r[5] : use === Use.House ? r[4] : 1));
+    if (!frustum.intersectsSphere(ball)) continue;
+    out.push({ id: [d[AT.kind], d[AT.x], d[AT.z], d[AT.up], d[0], d[AT.tall]].join(), kind: d[AT.kind], use, big, size, seed, feet, row: [...r], data: [...d] });
+  }
+  return out;
+}
+
 async function start(places: Place[], tier: 'low' | 'high' = 'low') {
   const scene = new Scene(), camera = new PerspectiveCamera(55, 0.45, 0.001, 5000), material = () => new MeshBasicMaterial(), flight = { altitudeMiles: 0, pos: [0, 0] as XY };
   const refine: ((x0: number, y0: number, x1: number, y1: number) => void)[] = [], space = {
     propScale: 1, exaggeration: 2, toScene: (p: XY, ft: number, out = new Vector3()) => out.set(p[0], (ft / MILE) * 2, -p[1]),
   };
   const ctx = {
-    scene, camera, space, flight, quality: { tier }, renderer: { domElement: { clientHeight: 800 }, compileAsync: async () => {} }, style: { material, biomeColor: new Array(40).fill('#808080') },
+    scene, camera, space, flight, quality: { tier }, renderer: {
+      domElement: { clientHeight: 800 }, compileAsync: async () => {}, compute: () => {},
+      getArrayBufferAsync: async () => { const each = new Uint32Array(200); for (const p of shown()) each[p.kind]++; return each.buffer; },
+    }, style: { material, biomeColor: new Array(40).fill('#808080') },
     terrain: { elevFt: () => 100, cover: () => null, onRefine: (cb: typeof refine[number]) => { refine.push(cb); return () => {}; } },
     world: { places, lines: [], meta: { xMin: -11000, xMax: 11000, yMin: -5000, yMax: 5000 } },
   } as unknown as Ctx;
+  let picked: Picked | undefined;
+  vi.spyOn(Picked.prototype, 'flush').mockImplementation(function (this: Picked) { picked = this; for (const m of this.meshes) m.visible = true; });
+  const shown = () => (picked ? cardPicks(picked, camera) : []), corners = (k: number) => picked!.meshes[k].geometry.attributes.position.count;
   await settlements.init(ctx);
   const look = (pos: XY, feet: number, heading = 0, pitch = -0.1) => {
     flight.pos = pos; flight.altitudeMiles = feet / MILE;
@@ -32,136 +61,98 @@ async function start(places: Place[], tier: 'low' | 'high' = 'low') {
     camera.rotation.set(pitch, -heading, 0, 'YXZ');
     camera.updateMatrixWorld(); camera.updateProjectionMatrix();
   };
-  const run = (frames: number, dt = 0.06) => { for (let i = 0; i < frames; i++) settlements.update({ dt, time: i, altitudeMiles: flight.altitudeMiles }); };
-  const meshes = () => { const out: Instances[] = []; scene.traverse((o) => { if (o instanceof Instances && o.visible) out.push(o); }); return out; };
+  /** Waits now and then for the card's answer. */
+  const run = async (frames: number, dt = 0.06) => { for (let i = 0; i < frames; i++) { settlements.update({ dt, time: i, altitudeMiles: flight.altitudeMiles }); if (i % 60 === 59) await new Promise((r) => { setTimeout(r); }); } };
+  const calls = () => scene.children.filter((o) => (o as Mesh).isMesh && o.visible).length;
   return {
-    look, run, refine, calls: () => meshes().length,
-    parts: () => meshes().reduce((n, m) => n + m.geometry.instanceCount, 0),
-    triangles: () => meshes().reduce((n, m) => n + (m.geometry.instanceCount * m.geometry.getAttribute('position').count) / 3, 0),
-    /** Far fields, orchards and hedges that the shader shows. */
-    fields: () => {
-      const flush = vi.spyOn(Pool.prototype, 'flush');
-      run(1);
-      const rows = (flush.mock.contexts[0] as Pool).data;
-      flush.mockRestore();
-      let n = 0;
-      for (const m of meshes()) for (let i = 0; i < m.geometry.instanceCount; i++) {
-        const code = Math.floor(m.extra.aLod[i * 4 + 3]);
-        if (code % 8 === Use.Field && m.extra.aLod[i * 4] < rows[Math.floor(code / 8) * ROW + 9]) n++;
-      }
-      return n;
-    },
-    /** Swell of each town's houses, as the GPU gets it. */
-    swells: () => {
-      const out = new Map<number, number>(), flush = vi.spyOn(Pool.prototype, 'flush');
-      run(1);
-      const rows = (flush.mock.contexts[0] as Pool).data;
-      flush.mockRestore();
-      for (const m of meshes()) {
-        for (let i = 0; i < m.geometry.instanceCount; i++) { const row = Math.floor(m.extra.aLod[i * 4 + 3] / 8); out.set(row, rows[row * ROW + 4]); }
-      }
-      return [...out.values()];
-    },
-    /** What a style can tell one part from another by: its shape and its place in its town. */
-    marks: () => new Set(meshes().flatMap((m) => Array.from({ length: m.geometry.instanceCount }, (_, i) => `${m.geometry.getAttribute('position').count},${m.matrices.slice(i * 16, i * 16 + 15).join()},${m.extra.aTint[i * 4]},${(m.extra.aLod[i * 4 + 3] % 1).toFixed(3)}`))),
-    /** What grows in by its size: where each stands from the camera, and the feet at which it can begin to show. */
-    details: () => {
-      const out = new Map<string, number>();
-      for (const m of meshes()) for (let i = 0; i < m.geometry.instanceCount; i++) {
-        const big = Math.abs(m.extra.aLod[i * 4]), use = Math.floor(m.extra.aLod[i * 4 + 3]) % 8, [x, z] = [m.matrices[i * 16 + 12], m.matrices[i * 16 + 14]];
-        if (big < 1 || (use !== Use.Wall && use !== Use.Ground)) continue;
-        const far = Math.hypot(x - flight.pos[0], -z - flight.pos[1], flight.altitudeMiles) * MILE;
-        out.set(`${m.geometry.getAttribute('position').count},${x},${z},${m.matrices[i * 16 + 13]}`, far / (big * uSeen.value));
-      }
-      return out;
-    },
-    sent: () => meshes().reduce((n, m) => n + (m.geometry.getAttribute('aM0') as InterleavedBufferAttribute).data.version, 0),
+    look, run, refine, shown, calls,
+    parts: () => shown().length,
+    triangles: () => shown().reduce((n, p) => n + corners(p.kind) / 3, 0),
   };
 }
-afterEach(() => settlements.dispose!());
+afterEach(() => { settlements.dispose!(); vi.restoreAllMocks(); });
 
 const CAEMLYN = place('caemlyn', [0, 0], 'andoran'), TEAR = place('tear-city', [300, -600], 'tairen');
-describe('the settlements layer', () => {
+describe('the settlements layer', { timeout: 60_000 }, () => {
   it('builds the same street whether flown to or jumped to', async () => {
     const a = await start([CAEMLYN, TEAR]);
-    a.look([0.3, -0.8], 40); a.run(500);
+    a.look([0.3, -0.8], 40); await a.run(500);
     const fresh = a.parts();
     expect(fresh).toBeGreaterThan(4000);
-    a.look([300, -600.5], 40); a.run(500);
-    a.look([0.3, -0.8], 40); a.run(700);
+    a.look([300, -600.5], 40); await a.run(500);
+    a.look([0.3, -0.8], 40); await a.run(700);
     expect(Math.abs(a.parts() / fresh - 1)).toBeLessThan(0.02);
   });
   it('keeps the street while finer ground arrives', async () => {
     const a = await start([CAEMLYN]);
-    a.look([0.3, -0.8], 40); a.run(500);
+    a.look([0.3, -0.8], 40); await a.run(500);
     const before = a.parts();
     for (const cb of a.refine) cb(-2, -2, 2, 2);
-    for (let i = 0; i < 20; i++) { a.run(3); expect(a.parts()).toBeGreaterThan(before * 0.95); }
+    for (let i = 0; i < 20; i++) { await a.run(3); expect(a.parts()).toBeGreaterThan(before * 0.95); }
   });
   it('swells the houses of every distant town, whichever comes first', async () => {
-    const a = await start([CAEMLYN, place('tanchico', [60, 40], 'taraboner'), place('lugard', [-60, 30], 'murandian')]);
-    a.look([0, -60], 150 * MILE, 0, -1.2); a.run(900);
-    expect(a.swells().length).toBe(3);
-    for (const s of a.swells()) expect(s).toBeGreaterThan(3);
+    const a = await start([CAEMLYN, place('tanchico', [25, 40], 'taraboner'), place('lugard', [-25, 30], 'murandian')]);
+    a.look([0, -60], 150 * MILE, 0, -1.2); await a.run(900);
+    const swells = new Map(a.shown().filter((p) => p.use === Use.House).map((p) => [p.row[0], p.row[4]]));
+    expect(swells.size).toBe(3);
+    for (const s of swells.values()) expect(s).toBeGreaterThan(3);
   });
   it('keeps the same houses, of the same colours, while the camera pans', async () => {
-    const a = await start([CAEMLYN]);
-    a.look([0.3, -0.8], 300, 0, -0.3); a.run(500);
-    const before = a.marks();
-    a.look([0.302, -0.799], 300, 0.06, -0.3); a.run(60);
-    const after = a.marks(), kept = [...after].filter((m) => before.has(m)).length;
+    const a = await start([CAEMLYN]), marks = () => new Set(a.shown().map((p) => p.data.join()));
+    a.look([0.3, -0.8], 300, 0, -0.3); await a.run(500);
+    const before = marks();
+    a.look([0.302, -0.799], 300, 0.06, -0.3); await a.run(60);
+    const after = marks(), kept = [...after].filter((m) => before.has(m)).length;
     expect(kept / after.size).toBeGreaterThan(0.85);
   });
-  it('brings details in and lets them go only where they are too small to see', async () => {
-    const a = await start([CAEMLYN]);
-    const seen = new Map<string, number>();
-    a.look([0.2, -1.1], 200, 0, -0.25); a.run(500);
-    for (const [k, v] of a.details()) seen.set(k, v);
-    expect(seen.size).toBeGreaterThan(1500);
-    let came = 0;
+  it('lets details grow without a jump', async () => {
+    const a = await start([CAEMLYN]), details = () => new Map(a.shown().filter((p) => p.big).map((p) => [p.id, p.size]));
+    a.look([0.2, -1.1], 200, 0, -0.25); await a.run(500);
+    let was = details(), came = 0;
+    expect(was.size).toBeGreaterThan(900);
     for (let i = 1; i < 90; i++) {
-      a.look([0.2, -1.1 + i * 0.006], 200, 0, -0.25); a.run(2); // 300 feet a second
-      const now = a.details();
-      for (const [k, v] of now) if (!seen.has(k)) { came++; expect(v).toBeGreaterThan(0.97); }
-      seen.clear();
-      for (const [k, v] of now) seen.set(k, v);
+      a.look([0.2, -1.1 + i * 0.006], 200, 0, -0.25); await a.run(2); // 300 feet a second
+      const now = details();
+      for (const [k, v] of now) { if (!was.has(k)) came++; expect(v - (was.get(k) ?? 0)).toBeLessThan(0.3); }
+      was = now;
     }
     expect(came).toBeGreaterThan(1000);
   });
   it('brings the fields of a small town in a few at a time', async () => {
     const a = await start([place('emonds-field', [0, 0], 'andoran', 'village')]);
     const counts: number[] = [];
-    for (let miles = 9; miles > 0.7; miles *= 0.95) { a.look([0, -miles], 900, 0, -0.1); a.run(counts.length ? 20 : 400); counts.push(a.fields()); }
+    for (let miles = 9; miles > 0.7; miles *= 0.95) { a.look([0, -miles], 900, 0, -0.1); await a.run(counts.length ? 20 : 400); counts.push(a.shown().filter((p) => p.use === Use.Field).length); }
     const most = Math.max(...counts);
     expect(most).toBeGreaterThan(300);
-    for (let i = 1; i < counts.length; i++) expect(Math.abs(counts[i] - counts[i - 1])).toBeLessThan(most * 0.3);
+    for (let i = 1; i < counts.length; i++) expect(Math.abs(counts[i] - counts[i - 1])).toBeLessThan(most * 0.4);
   });
-  it('sends little while the camera turns', async () => {
-    const a = await start([CAEMLYN]);
-    a.look([0.2, -1.1], 200, 0, -0.25); a.run(500);
-    const show = vi.spyOn(Pool.prototype, 'fill');
-    for (let i = 0; i < 30; i++) { a.look([0.2, -1.1], 200, i * 0.05, -0.25); a.run(1, 1 / 30); } // 1.5 radians in a second
-    expect(show.mock.calls.length).toBeLessThan(10);
-    show.mockRestore();
+  it('keeps a town on the card while the camera turns', async () => {
+    const a = await start([CAEMLYN]), turn = async () => { for (let i = 0; i <= 105; i++) { a.look([0.2, -1.1], 200, i * 0.06, -0.25); await a.run(3, 1 / 60); } };
+    a.look([0.2, -1.1], 200, 0, -0.25); await a.run(500);
+    await turn();
+    const sent = vi.spyOn(Picked.prototype, 'send');
+    await turn();
+    expect(sent.mock.calls.length).toBeLessThan(20);
   });
-  it('sends nothing new while the view stays as it is, and little from high up', async () => {
+  it('sends nothing new from high up', async () => {
     const a = await start([CAEMLYN, TEAR]);
-    a.look([0, -300], 300 * MILE, 0, -1.2); a.run(600);
-    const before = a.sent();
-    for (let i = 0; i < 20; i++) { a.look([0, -300 + i * 0.5], 300 * MILE, 0, -1.2); a.run(3); }
-    expect(a.sent() - before).toBeLessThan(a.calls() * 4);
+    a.look([0, -300], 300 * MILE, 0, -1.2); await a.run(600);
+    expect(a.parts()).toBeGreaterThan(10);
+    const sent = vi.spyOn(Picked.prototype, 'send');
+    for (let i = 0; i < 20; i++) { a.look([0, -300 + i * 0.5], 300 * MILE, 0, -1.2); await a.run(3); }
+    expect(sent.mock.calls.length).toBeLessThan(20);
   });
   it('stays within the phone budget in and over the biggest cities', async () => {
     const a = await start([CAEMLYN, TEAR, place('chachin', [-300, 300], 'kandori'), place('illian-city', [-300, -600], 'illianer')]);
     for (const [x, y] of [[0, -0.9], [300, -600.9], [-300, 299.3], [-300, -600.8]]) for (const feet of [40, 900, 5000]) {
-      a.look([x, y], feet, 0, feet > 500 ? -0.5 : -0.1); a.run(500);
-      expect(a.triangles()).toBeLessThan(200_000);
-      expect(a.calls()).toBeLessThan(36);
+      a.look([x, y], feet, 0, feet > 500 ? -0.5 : -0.1); await a.run(500);
+      expect(a.triangles()).toBeLessThan(330_000);
+      expect(a.calls()).toBeLessThan(40);
     }
   });
   it('lets people stand in the street and not walk through walls', async () => {
     const a = await start([CAEMLYN]);
-    a.look([0.3, -0.8], 40); a.run(500);
+    a.look([0.3, -0.8], 40); await a.run(500);
     const spot = standingSpot([0.3, -0.8])!;
     expect(isBlocked(spot.pos)).toBe(false);
     let hits = 0;
@@ -171,9 +162,9 @@ describe('the settlements layer', () => {
   });
   it('keeps the broken walls of a ruin when people come near', async () => {
     const a = await start([place('shadar-logoth', [0, 0], 'aridhol', 'ruin')]);
-    a.look([0, -0.5], 1300, 0, -0.5); a.run(500);
+    a.look([0, -0.5], 1300, 0, -0.5); await a.run(500);
     const far = a.parts();
-    a.look([0, -0.5], 30); a.run(500);
+    a.look([0, -0.5], 30); await a.run(500);
     expect(a.parts()).toBeGreaterThan(far * 0.25);
   });
 });

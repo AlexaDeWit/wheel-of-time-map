@@ -8,7 +8,7 @@ import { charts, laid, rim } from './charts';
 import { streamAt } from './emonds-field';
 import { cultureOf, kits, own } from './kits';
 import { planTown, radiusFt, Use, type Setting } from './plan';
-import { batches, upTo } from './pool';
+import { stockSteps, upTo } from './pool';
 import { roadsOut } from './site';
 
 const place = (o: Partial<Place>): Place => ({
@@ -67,12 +67,15 @@ describe('town plans', () => {
     const joined = f.filter((p) => f.some((q) => q !== p && Math.hypot(q.x - p.x, q.z - p.z) < Math.max(p.w, p.d) * 1.05));
     expect(joined.length / f.length).toBeGreaterThan(0.95);
   });
-  it('place each part among its batch by use and order', () => {
-    const { parts } = planTown(place({}), open), all = batches(parts);
-    expect(all.reduce((n, b) => n + b.n, 0)).toBe(parts.length);
-    const b = all.find((x) => x.key.startsWith('body/') && x.ends[1] - x.ends[0] > 20)!;
-    expect(upTo(b, Use.House, 1)).toBe(b.ends[1] - b.ends[0]);
-    expect(upTo(b, Use.House, 0.5)).toBeLessThan(b.ends[1] - b.ends[0]);
+  it('sort parts by use and order', () => {
+    const { parts } = planTown(place({}), open), steps = stockSteps(parts, () => 0);
+    let step = steps.next();
+    while (!step.done) step = steps.next();
+    const b = step.value, houses = b.ends[1] - b.ends[0];
+    expect(b.n).toBe(parts.length);
+    expect(houses).toBeGreaterThan(20);
+    expect(upTo(b, Use.House, 1)).toBe(houses);
+    expect(upTo(b, Use.House, 0.5)).toBe(b.part!.filter((p) => p.use === Use.House && p.order < 0.5).length);
   });
 });
 

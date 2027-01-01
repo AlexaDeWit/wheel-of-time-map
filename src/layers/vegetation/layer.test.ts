@@ -27,7 +27,7 @@ function start(biome: Biome, elevFt: (p: XY) => number = () => 100) {
   const trees = () => {
     const out = new Map<string, number[]>(), flush = vi.spyOn(Picked.prototype, 'flush');
     vegetation.update({ dt: 0, time: 0, altitudeMiles: 0 });
-    const { rows, things } = flush.mock.contexts[0] as Picked, each = (things.length / rows.length) * 4;
+    const { rows } = flush.mock.contexts[0] as Picked, things = (flush.mock.contexts[0] as Picked).things!, each = (things.length / rows.length) * 4;
     flush.mockRestore();
     for (let s = 0; s < rows.length; s += 4) if (rows[s + 3]) for (let o = (s / 4) * each; o < (s / 4 + 1) * each; o += 8) {
       if (!things[o + 3]) continue;
@@ -57,7 +57,7 @@ describe('the trees', () => {
   it('stay on the graphics card while the camera turns and steps', () => {
     const a = start(Biome.Forest);
     a.look([0.2, 0.3], 0);
-    const sent = vi.spyOn(Picked.prototype, 'sent');
+    const sent = vi.spyOn(Picked.prototype, 'send');
     a.look([0.2, 0.3], 0.1);
     a.look([0.2, 0.3], 0);
     const turned = sent.mock.calls.length;
