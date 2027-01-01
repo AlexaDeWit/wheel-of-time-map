@@ -14,6 +14,8 @@ const WALK = 0.004;        // added to the height for speed and zoom, in miles, 
 const NEAR = 0.05;         // added to heights when planning a trip, or it would spend itself on the last few feet
 const TURN = 55, NOD = 40; // degrees a second
 const CLIMB = 1.6;         // e-folds a second
+const ARM = 0.0013;        // miles kept from a wall, about 8 feet: more than the nearest thing the camera can draw
+const SLIDES = [0, 20, -20, 40, -40, 60, -60, 80, -80].map((d) => d * RAD); // ways to try when a wall is ahead
 const BANK = 13;           // degrees of roll in a full turn at full speed
 const ORBIT_ABOVE = -8;    // degrees; closer to level than this, tilting turns the head only
 
@@ -39,13 +41,17 @@ export class Rig {
   readonly lens: Lens = { tanV: Math.tan(27.5 * RAD), aspect: 1 };
   /** No banking and no long swoops, for people who ask their device for less motion. */
   calm = false;
+  /** Did something end the last trip early? */
+  cut = false;
   private trip: Trip | null = null;
   private v = { ahead: 0, side: 0, turn: 0, climb: 0, nod: 0 };
   private glide = { x: 0, y: 0, zoom: 0 };
   /** Height above ground to keep while flying. Null after a hand or a trip has moved the camera. */
   private hold: number | null = null;
 
-  constructor(private readonly meta: WorldMeta, private readonly elevFt: (p: XY) => number) {
+  constructor(private readonly meta: WorldMeta, private readonly elevFt: (p: XY) => number,
+    /** Is there a house or a wall here? Asked only on foot. */
+    private readonly blocked: (p: XY) => boolean = () => false) {
     const { start } = meta;
     this.pos = start.pos;
     this.y = start.altitudeMiles;
@@ -55,6 +61,8 @@ export class Rig {
 
   private shown(elevFt: number, y = this.y) { return (elevFt / FEET_PER_MILE) * exaggerationAt(y); }
   private groundFt(p: XY) { return Math.max(0, this.elevFt(p)); }
+  /** Scene height of the ground at a point, for a camera near it. */
+  groundAt(p: XY) { return this.shown(this.groundFt(p), 1); }
   /** Height above the ground right below. */
   get clear() { return Math.max(MIN_CLEAR, this.y - this.shown(this.groundFt(this.pos))); }
   get travelling() { return this.trip !== null; }
@@ -84,6 +92,7 @@ export class Rig {
   /** Stops whatever the camera is doing by itself. */
   stop() {
     this.glide.x = this.glide.y = this.glide.zoom = 0;
+    if (this.trip) this.cut = true;
     this.trip?.done();
     this.trip = null;
   }
@@ -186,8 +195,12 @@ export class Rig {
   }
   /** Walks to a point, not too far in one go, facing the way one goes. */
   stepTo(p: XY) {
-    const dx = this.lapDelta(this.pos[0], p[0]), dy = p[1] - this.pos[1], far = Math.hypot(dx, dy), k = Math.min(1, 0.12 / Math.max(far, 1e-9));
-    return this.flyTo([this.pos[0] + dx * k, this.pos[1] + dy * k], { land: this.heading, seconds: 0.5 + Math.min(far, 0.12) * 12 });
+    const dx = this.lapDelta(this.pos[0], p[0]), dy = p[1] - this.pos[1], far = Math.hypot(dx, dy);
+    let k = Math.min(1, 0.12 / Math.max(far, 1e-9));
+    if (!this.blocked(this.pos)) for (let d = ARM; d < far * k + ARM; d += ARM) { // as far as the first wall
+      if (this.blocked([this.pos[0] + (dx * d) / far, this.pos[1] + (dy * d) / far])) { k = Math.max(0, d - 2 * ARM) / far; break; }
+    }
+    return this.flyTo([this.pos[0] + dx * k, this.pos[1] + dy * k], { land: this.heading, seconds: 0.5 + far * k * 12 });
   }
   private travel(trip: Trip, dt: number) {
     trip.t = Math.min(1, trip.t + dt / Math.max(trip.seconds, 1e-3));
@@ -209,7 +222,20 @@ export class Rig {
     this.stayAboveGround();
     this.look(trip.heading0 + trip.turn * smooth(trip.t) - this.heading, 0);
     this.pitch = trip.pitch0 + (trip.pitch1 - trip.pitch0) * smooth(trip.t);
-    if (end) { this.trip = null; trip.done(); }
+    if (end) { this.trip = null; this.cut = false; trip.done(); }
+  }
+
+  /** Moves on foot, and along a wall where one is in the way. Someone inside a building can always get out. */
+  private walk(dx: number, dy: number) {
+    const far = Math.hypot(dx, dy);
+    if (!far) return;
+    const inside = this.blocked(this.pos);
+    for (const turn of inside ? [0] : SLIDES) {
+      const c = Math.cos(turn), s = Math.sin(turn), ux = (dx * c - dy * s) / far, uy = (dx * s + dy * c) / far, reach = far * c + ARM;
+      if (!inside && this.blocked([this.pos[0] + ux * reach, this.pos[1] + uy * reach])) continue;
+      this.moveTo(this.pos[0] + ux * far * c, this.pos[1] + uy * far * c);
+      return;
+    }
   }
 
   // ---------- Each frame ----------
@@ -253,7 +279,7 @@ export class Rig {
     if (vx || vy || v.climb || (this.hold !== null && this.hold < AFOOT)) {
       this.hold ??= this.clear;
       const base = this.y - this.hold;
-      this.moveTo(this.pos[0] + vx * dt, this.pos[1] + vy * dt);
+      if (this.hold < AFOOT) this.walk(vx * dt, vy * dt); else this.moveTo(this.pos[0] + vx * dt, this.pos[1] + vy * dt);
       // Ride over the land at a steady height, looking a second ahead so that hills lift the camera gently.
       const at = (t: number) => this.groundFt([this.pos[0] + vx * t, this.pos[1] + vy * t]);
       const ground = this.shown(Math.max(at(0), at(0.5), at(1)));
