@@ -1,6 +1,6 @@
 # Merge report
 
-471 features and 119 distances from build-order, countryside, distances, far-lands, heartlands-north, heartlands-south, locations, ruins, stedding.
+472 features and 119 distances from build-order, countryside, distances, far-lands, heartlands-north, heartlands-south, locations, ruins, stedding.
 
 ## Records that break the format
 
@@ -10,7 +10,6 @@ None.
 
 - `border-andor` used by kings-crossing
 - `bryne-camp-murandy` used by a distance
-- `hills-of-kintara` used by river-shal
 - `last-battle-hills` used by a distance
 - `lugard-road` used by danabar. Perhaps great-north-road, lugard-caemlyn-road
 - `rands-army-camp` used by a distance

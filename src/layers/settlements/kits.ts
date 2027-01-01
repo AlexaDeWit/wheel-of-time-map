@@ -165,7 +165,7 @@ export const own: Record<string, Own> = {
   // Three tall ringwalls.
   chachin: { walls: [1, 0.68, 0.38] },
   'shol-arbela': { kit: { marks: ['bells', 'bells', 'bells', 'palace'] } },
-  'fal-dara': { radius: 1900, walls: [1, 0.36], wall: { height: 50 } },
+  'fal-dara': { radius: 1900, wall: { height: 50 } },
   mayene: { docks: true }, godan: { docks: true, kit: { walled: ['town'] } },
   // A log wall nearly twenty feet high with timber watchtowers; stone and wood under slate and tile, no thatch.
   baerlon: { radius: 1900, wall: { mat: 'wood', height: 20, thick: 6, tower: 'square', every: 420 }, kit: { body: ['wood', 'stone'], roof: ['roof', SLATE], marks: [] } },
@@ -185,6 +185,8 @@ export const own: Record<string, Own> = {
   // The ring of towers in towers-of-midnight.ts, and the bare plain round it.
   'towers-of-midnight': { radius: 2500 }, seandar: { docks: true },
   'shadar-logoth': { radius: 5200 },
+  // To the corners of its wall, two miles on a side.
+  'black-tower': { radius: 7600 },
 };
 /** Never drawn here: a landmark's own model fills them, hardly anything is left to see, or, for Rhuidean, fog hides it. */
-export const absent = new Set(['stone-of-tear', 'black-tower', 'manetheren-city', 'rhuidean']);
+export const absent = new Set(['stone-of-tear', 'manetheren-city', 'rhuidean']);

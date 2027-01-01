@@ -9,6 +9,7 @@ import { THICK, type P2 } from './basics';
 import { dressOf, standing } from './dress';
 import { PAVING, type Mark, type Mat } from './kits';
 import { Use, type Builder } from './plan';
+import type { Plot } from './plots';
 
 export interface Seat {
   /** Of the building, as in its kit. */
@@ -45,8 +46,8 @@ export function seatsOf(place: Place): Seats {
 const FOOT = 30, STEP = 1.5;
 /** The outline of a palace has thousands of parts. Those smaller than this, in feet, show once they are large enough to see. */
 const SMALL = 60;
-/** `spot` says where the town would have put a mark, in feet. */
-export function* seatNamed(b: Builder, { seats, heart: round }: Seats, heart: number, R: number, spot: (mark: Mark) => P2 | undefined): Generator<void, void> {
+/** `spot` says where the town would have put a mark, in feet. What is seated goes into `plots`. */
+export function* seatNamed(b: Builder, { seats, heart: round }: Seats, heart: number, R: number, spot: (mark: Mark) => P2 | undefined, plots: Plot[]): Generator<void, void> {
   const front: P2[] = [];
   for (const { id, at, instead, keeps, plinth } of seats) {
     const [w, d] = allKits.flatMap((k) => k.buildings).find((k) => k.id === id)!.ground, up = plinth?.up ?? 0, steps = Math.ceil(up / STEP), wide = (keeps?.[0] ?? w) + 20, deep = (keeps?.[1] ?? d) + steps * 8 + 20;
@@ -63,6 +64,7 @@ export function* seatNamed(b: Builder, { seats, heart: round }: Seats, heart: nu
     if (!here) continue;
     const [x, z, turn] = here, c = Math.cos(turn), s = Math.sin(turn), root = { x, z }, from = b.parts.length;
     b.ground.take(x, z, wide, deep, turn);
+    plots.push({ id, x, z, w: wide, d: deep, turn }); // streets end at it
     if (!front.length) front.push([x, z + d / 2]);
     if (!plinth) b.build(standing(id), x, z, turn);
     else {

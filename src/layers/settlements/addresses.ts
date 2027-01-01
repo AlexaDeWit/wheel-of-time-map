@@ -1,0 +1,77 @@
+// Where the kits' named buildings (src/kits) stand in the towns of the Westlands. Which quarter, street or hill, and what
+// stands beside what, is from the novels where they tell it: the chapters are in research/structures under `where`. The
+// exact spot is always ours, and so is everything about a building that has no line here: it gets a street by chance.
+// Large ones take their ground before the streets are laid (plots.ts), the others a plot with its front on a street.
+import type { Place } from '../../contracts';
+import { allKits } from '../../kits/found';
+import type { P2 } from './basics';
+import type { Mark } from './kits';
+import { hashText, seeded } from './random';
+
+/** `at`: in shares of the town's radius, x east and z south. `by`: on the waterside, or next to another named building. */
+export interface Address { at?: P2; by?: 'water' | (string & {}); /** In radians. Without it the front is towards the middle. */ turn?: number; /** The town's plain building that it stands for. */ instead?: Mark; /** How many there are of it. */ times?: number; /** Feet of level foundation. */ up?: number; /** Before the streets, though it is small, or the other way round. */ seat?: boolean }
+
+export const ADDRESS: Record<string, Address> = {
+  // Caemlyn. Its palace was modelled with north to the front.
+  'royal-palace-caemlyn': { at: [0.02, 0.6], turn: Math.PI, instead: 'palace' }, 'queens-blessing': { at: [-0.4, 0.06], seat: false }, 'crown-and-lion': { at: [0.4, 0.06] }, 'crown-of-roses': { at: [0.02, 0.27], seat: false },
+  'culains-hound': { at: [-0.47, 0.12] }, 'seven-striped-lass': { at: [-0.44, 0.2] }, 'dead-mans-breath': { at: [-0.5, 0.25] }, 'two-apples': { at: [-0.52, -0.03] }, 'silver-swan': { at: [0.3, 0.3], seat: false },
+  'red-bull': { at: [0.35, 0.12] }, 'lady-shiaines-house': { at: [0.35, -0.06] }, 'caemlyn-road-market': { at: [-0.68, 0.03] },
+  // Cairhien: the palace on the hill in the middle, the Foregate outside three walls.
+  'sun-palace': { at: [0, 0], turn: 0, instead: 'sun-palace' }, 'barthanes-manor': { at: [0.3, -0.3], turn: 0 }, 'the-long-man': { at: [0.05, 0.14] }, 'topless-towers': { at: [-0.35, 0.3], turn: 0, times: 4 }, 'arilyns-palace': { turn: 0 }, 'cairhien-royal-library': { turn: 0 },
+  'bunch-of-grapes': { at: [1.06, 0.03], seat: true }, 'foregate-hall': { at: [1.06, -0.15], seat: true }, 'foregate-house': { at: [1.06, 0.2], seat: true }, 'illuminators-house-cairhien': { at: [1.3, 0.05] },
+  // Tear: the Star between the weaver and the smith, the potter beside Mother Guenna, both in the Maule by the docks.
+  'star-inn': { at: [0.1, 0.6] }, 'tear-weavers-shop': { by: 'star-inn' }, 'ajalas-smithy': { by: 'star-inn' }, 'mother-guennas-house': { by: 'water' }, 'tear-potter': { by: 'mother-guennas-house' }, 'three-moons': { by: 'the-dragon-tear' }, 'golden-cup': { at: [-0.2, 0.8] }, 'white-crescent': { at: [0.1, -0.88] },
+  'tear-palace': { at: [0.25, -0.2], times: 3 },
+  // Illian: the palace and the Council's hall face each other across the Square of Tammaz in its heart.
+  'square-of-tammaz': { at: [0, 0], turn: 0, instead: 'palace' }, 'easing-the-badger': { by: 'water' }, 'silver-dolphin': { by: 'water' },
+  // Ebou Dar: the palace fills a side of the Mol Hara, and the Wandering Woman looks at it across the square.
+  'tarasin-palace': { at: [0.17, 0], instead: 'palace' }, 'wandering-woman': { at: [-0.1, 0], seat: false }, 'stranded-goose': { at: [0.4, 0.02] }, 'oarsmans-pride': { by: 'water', seat: false }, 'rose-of-the-eldar': { by: 'water' }, 'silver-circuit': { at: [-0.2, 1.1] },
+  // Bandar Eban, from the rich quarter down to the docks.
+  'bandar-eban-palace': { at: [0, -0.2], instead: 'palace' }, 'chadmar-mansion': { at: [0.1, -0.55] }, 'winds-favor': { at: [0.05, 0.15] }, 'gulls-feast': { by: 'water' },
+  // Chachin and Canluum.
+  'aesdaishar-palace': { at: [0, 0], turn: 0, instead: 'palace' }, 'evening-star': { at: [0.3, 0.3] }, 'chachin-bank': { at: [0.22, 0.2] }, 'ruffled-goose': { at: [-0.5, 0.35] }, 'blind-pig': { by: 'ruffled-goose' }, 'silver-penny': { by: 'blind-pig' }, 'blue-rose': { at: [0.05, -0.8] },
+  // Maradon.
+  'cordamora-palace': { at: [0, 0], instead: 'keep' }, 'torkumens-house': { at: [0.1, -0.75] }, 'maradon-council-hall': { at: [-0.1, -0.65] }, 'maradon-avenue': { at: [0.6, 0] }, 'maradon-hill-fort': { at: [0, -1.25] },
+  'fal-dara-keep': { at: [0, 0], turn: 0, instead: 'keep' }, 'heeth-tower': { at: [0, 0], instead: 'keep' }, 'silverwall-keeps': { at: [0, 0], instead: 'keep' }, 'shol-arbela-bell-tower': { times: 9, instead: 'bells' },
+  // Far Madding: the Hall in the middle, the Heights over the water.
+  'hall-of-the-counsels': { at: [0, 0], turn: 0, instead: 'palace' }, 'einion-avharin-statue': { at: [0, -0.6] }, 'golden-wheel': { at: [0.08, -0.55] }, 'zerams-boot-shop': { at: [0, 0.75], seat: false }, 'three-ladies-of-maredo': { by: 'heart-of-the-plain' }, 'barsalla-palace': { at: [0.75, 0] }, 'far-madding-watchstand': { times: 5 },
+  // Tanchico, west to east: the Calpene, the Maseta, the Verana. The hill of the palace is in the easternmost.
+  'panarchs-palace': { at: [0.68, 0.18], instead: 'palace' }, 'carridins-palace-tanchico': { at: [0.82, 0.05] }, 'liandrins-house-tanchico': { at: [0.55, 0.05] }, 'garden-of-silver-breezes': { at: [-0.5, 0.05] }, 'three-plum-court': { at: [-0.5, 0.2] },
+  'fortress-of-the-light': { at: [0, 0], instead: 'keep' }, 'seranda-palace': { at: [0.9, -0.95] }, 'amadician-merchant-house': { seat: true },
+  'jehannah-palace': { at: [0, -0.15], instead: 'square-towers' }, 'telabins-palace': { at: [0, -0.3], instead: 'square-towers' }, 'ghealdan-farm': { at: [1.25, 0.2] },
+  'mayene-palace': { by: 'water', instead: 'palace' }, 'mayene-oil-works': { by: 'water' },
+  'malden-fortress': { at: [0, -0.6], instead: 'keep' }, 'so-habor-warehouse': { by: 'water' }, 'damane-house-falme': { at: [0.3, 0.1] }, 'turaks-house': { at: [0.35, 0] }, 'three-plum-blossoms': { by: 'water' }, 'falme-merchants-inn': { at: [0.75, 0] }, 'parley-pavilion-falme': { at: [1.15, 0.1], seat: true },
+  'mardecin-cutler': { by: 'macuras-shop' }, 'tipsy-gelding': { at: [-0.6, -0.45] }, 'stag-and-lion': { at: [0.1, -0.3], seat: false }, 'dancing-cartman': { at: [0.85, 0] }, 'taren-ferry-inn': { by: 'water' }, 'waylands-forge': { by: 'water' },
+  'bryne-manor': { at: [1.15, 0.5] }, 'vandene-adeleas-cottage': { at: [1.15, 0.2], seat: true }, 'goose-and-pipe': { at: [0, -0.3], seat: false }, 'white-boar': { at: [0, -0.2] }, 'golden-stag': { at: [-0.5, 0] }, 'river-gate': { at: [0.5, 0] },
+};
+
+/** Buildings that no town shows yet, and why. */
+export const LEFT_OUT: Record<string, readonly string[]> = {
+  'belongs in the town’s own wall, or outside its gate': ['caemlyn-gate', 'origan-gate', 'cairhien-walls', 'jangai-gate', 'canluum-gate', 'chachin-ringwalls', 'moldine-gate', 'maradon-wall', 'shilene-gate', 'samara-gate', 'baerlon-gate', 'baerlon-caemlyn-gate', 'fal-dara-gate', 'tanchico-ring-fort'],
+  'belongs on or over the water': ['bandar-eban-docks', 'cairhien-docks', 'falme-docks', 'tear-docks', 'medo-docks', 'tear-shipyards', 'illian-shipyards', 'mayene-shipyard', 'illian-breakwater', 'causeway-northern-star', 'taren-ferry-landing', 'watchers-towers', 'far-madding-bridge', 'far-madding-bridge-fort',
+    'carysford-bridge', 'illian-canal-bridge', 'bridge-of-flowers', 'ebou-dar-shop-bridge', 'ebou-dar-harbour-boats', 'illian-fishing-boats', 'illian-bumboats'],
+  'belongs in the Rahad, across the river': ['bowl-house', 'golden-crown-of-heaven'],
+  'is larger than the ground its place has on the map': ['kins-farm'],
+  'is part of the Square of Tammaz': ['illian-kings-palace', 'illian-council-hall'],
+  'is drawn by the town itself': ['panarchs-circle', 'savion-amhara-statue', 'far-madding-countinghouses'],
+  'shows another time': ['abila-burnt-house', 'abila-pulled-down'],
+};
+const left = new Set(Object.values(LEFT_OUT).flat());
+/** Peoples whose places are laid out in their own way: Seanchan, the Black Tower in black-tower.ts, the holds of the Aiel and the stedding not yet. */
+export const APART: readonly string[] = ['seanchan-home', 'black-tower', 'aiel', 'ogier'];
+
+export interface Addressed extends Address { id: string; w: number; d: number; seat: boolean }
+/** The named buildings of a town, those that others stand beside first. */
+export function addressed(place: Pick<Place, 'id'>): Addressed[] {
+  const found = allKits.filter((k) => !APART.includes(k.id)).flatMap((k) => k.buildings).filter((b) => b.place === place.id && !left.has(b.id)).flatMap((b): Addressed[] => {
+    const { times = 1, ...to } = ADDRESS[b.id] ?? {}, [w, d] = b.ground, seat = to.seat ?? Math.max(w, d) > 215;
+    return Array.from({ length: times }, (_, i) => ({ ...to, ...(i && { at: undefined }), id: b.id, w, d, seat }));
+  });
+  const depth = (a: Addressed): number => { const by = found.find((b) => b.id === a.by); return by && by !== a ? 1 + depth(by) : 0; };
+  return found.map((a, i) => ({ a, i, n: depth(a) })).sort((p, q) => p.n - q.n || p.i - q.i).map((p) => p.a);
+}
+/** Where chance puts a building that no book places, in shares of the radius: the same spot every time. */
+export function somewhere(id: string, nth: number): P2 {
+  const rng = seeded(hashText(`${id}/${nth}`)), a = rng() * Math.PI * 2, r = 0.2 + 0.4 * rng();
+  return [r * Math.cos(a), r * Math.sin(a)];
+}
