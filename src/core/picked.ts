@@ -128,6 +128,7 @@ export class Picked {
     if (!this.held) return;
     this.things = null;
     this.thingBuffer.array = new Float32Array(0);
+    this.picks.array = new Uint32Array(0); // only the card ever reads or writes these
   }
   /** Draws nothing until the next flush(). */
   rest() { this.resting = true; for (const m of this.meshes) m.visible = false; this.triangles = 0; }
