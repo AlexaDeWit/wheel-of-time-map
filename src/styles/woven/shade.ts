@@ -255,6 +255,7 @@ function unfinished({ much, round, lap }: NonNullable<Surface['bare']>, w: Weave
       const line = float(1).sub(smoothstep(0.42, 0.62, abs(f))), own = hash(vec2(mod(id, 512), 23)).mul(0.22).add(0.8);
       return mix(one(skyDyes[5]), select(mod(id, 8).lessThan(0.5), gold, linen).mul(own).mul(float(1).sub(f.mul(f).mul(0.7))), line) as V3;
     };
+    shine.assign(0);
     c.assign(mix(warp(w.size.mul(1.6)), warp(w.size.mul(3.2)), w.next));
     If(lap.lessThan(260), () => { c.assign(gold.mul(w.bright)); });
   });
@@ -287,11 +288,11 @@ function water(s: Surface, depthFt: F, flow: F): V4 {
   return vec4(lin(c.mul(w.bright).mul(1.08)), 1);
 }
 
-/** What the hour does to a dye, as a multiplier, where the Wheel stands this high (the sine of its height). Night comes on sheet by
- *  sheet, like the haze, and stays light enough to read the map by. */
+/** What the hour does to a dye, as a multiplier, where the Wheel stands this high (the sine of its height). From high up night
+ *  lies in sheets, but in a street, which has one hour all over, it comes on smoothly. It stays light enough to read the map by. */
 function hourDye(high: F): V3 {
   const day = smoothstep(-0.24, 0.1, high).toVar(), low = smoothstep(-0.2, -0.02, high).mul(float(1).sub(smoothstep(0.02, 0.26, high)));
-  return mix(one(hours.night), vec3(1), mix(day, floor(day.mul(7).add(0.5)).div(7), 0.7)).mul(mix(vec3(1), one(hours.low), low.mul(0.75))) as V3;
+  return mix(one(hours.night), vec3(1), mix(day, floor(day.mul(7).add(0.5)).div(7), uniforms.uWvHeight.mul(0.7))).mul(mix(vec3(1), one(hours.low), low.mul(0.75))) as V3;
 }
 /** How high the Wheel stands over a place seen from the camera, as a sine. */
 function wheelOver(miles: F, dir: V3): F {
@@ -354,7 +355,7 @@ function sky(dir: V3): V3 {
 function drawMoon(at: V3, c: V3, bright: F, thread: F, full: F) {
   const { uMoonDir: to, uMoonRight: right, uMoonUp: up, uMoonFace: face } = uniforms;
   If(dot(at, to).greaterThan(Math.cos(MOON * 1.1)), () => {
-    const v = vec2(dot(at, right), dot(at, up)).div(MOON).mul(face.y).toVar(), r = length(v).toVar(), side = select(v.y.greaterThan(0), 1, -1) as unknown as F, tall = min(abs(v.y), 1).toVar(); // the light side is now to the right
+    const v = vec2(dot(at, right), dot(at, up)).div(MOON).mul(vec2(face.y, 1)).toVar(), r = length(v).toVar(), side = select(v.y.greaterThan(0), 1, -1) as unknown as F, tall = min(abs(v.y), 1).toVar(); // the light side is now to the right, and the Flame points up either way
     const curl = sqrt(max(0, tall.mul(float(1).sub(tall)))).mul(side), line = face.x.mul(sqrt(float(1).sub(tall.mul(tall)))).add(float(1).sub(face.x.mul(face.x)).mul(curl));
     If(r.lessThan(1.08), () => {
       const made = select(r.greaterThan(0.97), rim, select(v.x.greaterThan(line), flame, fang));

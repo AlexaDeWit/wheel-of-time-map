@@ -19,7 +19,7 @@ it('turns smoothly and only forward, slowest by day', () => {
     for (const h of [a.wheel, a.moon]) for (const [u, v] of [[h.to, h.up], [h.to, h.right], [h.up, h.right]]) expect(dot(u, v)).toBeCloseTo(0);
   }
   expect(least).toBeGreaterThan(0);
-  expect(most / least).toBeGreaterThan(4);
+  expect(most / least).toBeGreaterThan(3);
   expect((daysAt(0) % 1) * 24).toBeCloseTo(12 + OPENING);
 });
 it('has the Wheel rise in the east, stand in the south at noon and set in the west, all over the Westlands', () => {

@@ -10,14 +10,14 @@ import type { Dir, Globe } from '../../core/globe';
 const MIDDLE: XY = [-500, -750];           // of the Westlands. Hours are told by the sun there
 const TAU = Math.PI * 2;
 const DAY = 24 * 60;                       // seconds from noon to noon
-const SWIFT = 0.75;                        // how much faster the sky goes at the Westlands' midnight, and slower at their noon
+const SWIFT = 0.6;                         // how much faster the sky goes at the Westlands' midnight, and slower at their noon
 const SUN_NORTH = -0.21, MOON_NORTH = 0.18; // radians from the equator: a day in winter, when the full moon rides high. So far apart, the new moon passes clear of the Wheel
 const MONTH = 29.530588853;                // days from new moon to new moon
 const NEW_MOON = Date.UTC(2000, 0, 6, 18, 14) / 86_400_000;
 /** The hour over the Westlands when the map opens: the end of the night, with the Wheel behind the world. */
 export const OPENING = 0.3;
 
-/** Days gone by at this time, counted from a noon. Nights are short, as there is less to see. */
+/** Days gone by at this time, counted from a noon. Nights are short over the Westlands, as there is less to see. So they are long on the far side of the world. */
 export function daysAt(seconds: number): number {
   const turn = (u: number) => u - (SWIFT / TAU) * Math.sin(u * TAU), from = began;
   return turn(from + seconds / DAY);
