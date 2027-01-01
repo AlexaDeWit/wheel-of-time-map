@@ -27,7 +27,7 @@ export const inn: Building = {
     paved(b, 96, 10, 0, 57); b.put('yard', DIRT, 0, 0, -18, { size: [84, 0.1, 62], seen: 0 });
     // The yard behind: a wall with a gap for carts, and the stable along its far side.
     const stable = { w: 60, deep: 23, h: 10.5, rise: 13, storeys: 1 }, s = b.from(4, 0, -47), walls = shell(s, stable, { stacks: 0 });
-    for (const x of [-15, 15]) walls.front.put('barn-door', WOOD, x, 0, 0.3, { size: [9.2, 8.8, undefined] });
+    for (const x of [-15, 15]) walls.front.put('barn-door', WOOD, x, 0, 0.75, { size: [9.2, 8.8, undefined] });
     for (const x of [-26, 0, 26]) walls.front.put('window-small', WOOD, x, 5, 0.3);
     walls.front.put('trough', 'stone', -1, 0, 4).put('hitchrail', WOOD, 22, 0, 9);
     wallTo(b, [42, 17], [42, -46]); wallTo(b, [-42, 17], [-42, -12]); wallTo(b, [-42, -30], [-42, -58]); wallTo(b, [-42, -58], [-26, -58]); wallTo(b, [34, -58], [42, -58]); wallTo(b, [42, -46], [42, -58]); wallTo(b, [-42, 17], [-36, 17]); wallTo(b, [36, 17], [42, 17]);

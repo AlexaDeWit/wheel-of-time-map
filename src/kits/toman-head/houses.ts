@@ -19,7 +19,7 @@ function falme(b: Raise, p: Plot, { shop = false, loft = false, stoop = 0.6, fin
   });
   for (const [k] of open(place, p).slice(2)) for (let s = fine ? 1 : 0; s < storeys; s++) pane(sides[k], b.pick([-0.2, 0.2]) * p.deep, y(s), 7, wood, { stone: !fine, high: tall });
   if (loft) {
-    sides.front.put('barn-door', wood, xs[door], 0.1, 0.3, { size: [9.4, Math.min(8, floor - 1.6), undefined] }).put('hoist', DRIFT, xs[door], floor - 1.4, 0.2, { size: [undefined, 8.7, undefined] });
+    sides.front.put('barn-door', wood, xs[door], 0.1, 0.75, { size: [9.4, Math.min(8, floor - 1.6), undefined] }).put('hoist', DRIFT, xs[door], floor - 1.4, 0.2, { size: [undefined, 8.7, undefined] });
     xs.forEach((x, i) => { if (Math.abs(i - door) > 0 && Math.abs(x - xs[door]) > 8) sides.front.put('window-small', wood, x, 4.6, 0.3); });
   } else entry(sides.front, xs[door], wood, { foot: stoop, high, wide: Math.min(4.8, w / many - 2.6) });
   if (shop) for (const s of [-1, 1]) { const from = xs[door] + s * 4.4, to = (s * w) / 2, wide = Math.abs(to - from) - 1; if (wide > 8.6) sides.front.put('shopfront', wood, (from + to) / 2, 0.5, 0.3, { size: [Math.min(16, wide), Math.min(8.6, floor - 0.6), undefined] }); }
