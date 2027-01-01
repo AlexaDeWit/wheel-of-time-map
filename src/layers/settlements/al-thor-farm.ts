@@ -1,9 +1,10 @@
 // Tam al'Thor's farm in the Westwood, laid out by hand. Feet from the middle of the yard, x east and z south.
 //
-// From The Eye of the World 5 and The Shadow Rising 29: house, barn and stone sheep pen stand in a triangle round
-// the yard. The house is a plain rectangle of whitewashed wood under steep thatch, with firewood stacked at its
-// side. An open shearing shed and a stone trough stand by the pen, and the tall cone of a curing shed between the
-// yard and the trees, hard by the fields. There is a smokehouse, a well, a tabac field and a vegetable garden.
+// From The Eye of the World 5 and The Shadow Rising 29: the yard has the house, the barn and a stone sheep pen at its
+// three corners. The house is wooden, rectangular and once whitewashed, under steep thatch, with firewood along one
+// side. Sheep are sheared under an open roof next to the pen, where there is also a stone dip. Tabac is cured in a
+// high wooden cone out towards the crops and the wood. There are a smokehouse, a well, a vegetable garden, a field of
+// tabac, and rows of apple and pear trees on the way in from the Quarry Road, which lies to the south (inferred).
 // The map shows it as the story opens, before Winternight. All measures and directions are guesses. The gallery's
 // model of it has the same plan in finer parts, and can take this one's place when kits join towns.
 import { CROPS, EARTH, GRASS, LANE, THATCH, WORN, type Kit, type Mat } from './kits';
@@ -74,6 +75,14 @@ export function* alThorFarm(b: Builder, kit: Kit): Generator<void, P2> {
   plot(-300, -130, 4, 4, CROPS[2], 0); plot(-64, -270, 5, 3, CROPS[3], Q); plot(-240, 128, 4, 3, CROPS[0], 0);
   b.add('field', EARTH, near, -14, -108, 0, 46, 1.6, 26, 0.4, 1);
   ground.take(-14, -108, 56, 34, 0);
+
+  // Apple and pear trees in rows, between the yard and the road.
+  for (let i = 0; i < 6; i++) for (let j = 0; j < 5; j++) {
+    const x = 120 + i * 30 + b.between(-3, 3), z = 130 + j * 32 + b.between(-3, 3), big = b.between(17, 22);
+    if (Math.hypot(x / 420, z / 375) > 0.95 || !ground.free(x, z, 18, 18, 0)) continue;
+    ground.take(x, z, 26, 28, 0);
+    b.add('trunk', 'trunk', near, x, z, 0, 1.6, 7, 1.6); b.add('crown', 'leaf', near, x, z, b.rng() * 6, big, big * 0.8, big, 5);
+  }
 
   // Trees that were left standing: a few round the yard, and the first of the wood round the edge.
   const tree = (x: number, z: number, size: number) => {
