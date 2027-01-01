@@ -23,7 +23,7 @@ The loader uses `public/world/world.json`, one file holding `World` with its `me
 ## Each frame
 
 1. Flight moves the camera.
-2. Space sets `exaggeration` and `propScale` from the camera's height, and moves the origin if the camera is over 256 miles from it.
+2. Space sets `exaggeration` and `propScale` from the camera's height, and moves the origin if the camera is too far from it: 256 miles seen from high up, 1 mile in a street. Origins are whole miles.
 3. The app sets near, far and the shared shader uniforms.
 4. The style updates, then each layer in the order in `src/core/layers.ts`.
 
@@ -130,6 +130,7 @@ A folder in `src/styles`. `npm test` checks it is complete. `DEFAULT_STYLE` is i
 - **It is one cloth, not loose blocks.** Shapes are broad and closed, with stepped edges. Never pick a colour from a thread's own random number: it reads as scattered cubes. Use `swell()` for soft variation, `layers()` for sheets along the land's height, `billow()` for smoke and cloud.
 - Colours are mixed as they look on screen. `lin()` turns them linear at the end.
 - `Surface.world` repeats every 1,024 miles, so noise needs a period that divides it.
+- `Surface.world` repeats every 1,024 miles, so noise needs a period that divides it. Near 1,024 it is too coarse for threads underfoot, so the cloth counts from `uOrigin`, which is whole miles, and the optional `Surface.part`.
 
 ## Landmarks
 

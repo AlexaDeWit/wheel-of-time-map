@@ -51,7 +51,7 @@ export async function startApp(root: HTMLElement, onLost: () => void): Promise<M
   const scene = new Scene();
   const camera = new PerspectiveCamera(55, 1, 0.01, 1000);
   const space = new MovingSpace(world.meta);
-  space.origin = world.meta.start.pos;
+  space.origin = [Math.round(world.meta.start.pos[0]), Math.round(world.meta.start.pos[1])];
   [space.patternOrigin.x, space.patternOrigin.y] = space.origin;
   const bus = createBus();
   const post = new Post(renderer);
@@ -110,7 +110,7 @@ export async function startApp(root: HTMLElement, onLost: () => void): Promise<M
   const ready = Promise.all(layers.map(start)).then(() => {});
 
   const slow = new SlowFrameWatch();
-  let last = performance.now();
+  let last = performance.now(), clear = Infinity; // miles above the ground, in the last frame
   const time0 = last;
   renderer.setAnimationLoop((now) => {
     const dt = Math.max(0, (now - last) / 1000);
@@ -119,11 +119,11 @@ export async function startApp(root: HTMLElement, onLost: () => void): Promise<M
     const f: Frame = { dt: Math.min(dt, 0.1), time: (now - time0) / 1000, altitudeMiles: 0 };
 
     if (running.includes(flight)) update(flight, f);
-    space.follow(camera);
+    space.follow(camera, clear);
     f.altitudeMiles = camera.position.y;
     // Near and far follow the height above ground, which keeps depth precise from street level to space.
     const ground = space.toScene(ctx.flight.pos, standingFt(ctx.terrain, ctx.flight.pos)).y;
-    const clear = Math.max(0.001, camera.position.y - ground);
+    clear = Math.max(0.001, camera.position.y - ground);
     camera.near = Math.max(0.0008, clear * 0.05);
     camera.far = Math.min(24_000, 400 + camera.position.y * 60);
     camera.updateProjectionMatrix();

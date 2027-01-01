@@ -54,6 +54,16 @@ describe('space', () => {
     expect(travelled + cam.position.x).toBeCloseTo(21900, 6);
     expect(s.toWorld(cam.position.x, 0)[0]).toBeCloseTo(0, 6);
   });
+  it('keeps the origin close to someone in a street, on whole miles', () => {
+    const s = new MovingSpace(meta), cam = new PerspectiveCamera();
+    cam.position.set(-100.3, 0.3, 40.8);
+    s.follow(cam, 1);
+    expect(cam.position.x).toBe(-100.3); // from a mile up that is near enough
+    s.follow(cam, 0.001);
+    expect(Math.hypot(cam.position.x, cam.position.z)).toBeLessThan(1);
+    expect(s.origin.every(Number.isInteger)).toBe(true);
+    expect(s.toWorld(cam.position.x, cam.position.z)[0]).toBeCloseTo(-100.3, 6);
+  });
 });
 
 describe('tile addresses', () => {
