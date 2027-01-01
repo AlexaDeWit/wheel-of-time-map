@@ -111,7 +111,9 @@ export interface Stock extends Numbers {
   /** For each block of parts: its place on the card, or -1, and whether it has changed since it was sent. */
   slots: Int32Array; stale: Uint8Array;
   /** The blocks that show now. */
-  shown: number[]; /** When it last showed. */ seen: number;
+  shown: number[];
+  /** When each block last showed. */
+  used: Float64Array;
 }
 const size = new Vector2();
 const blank = new Float32Array(BLOCK * PART), dye = new Color();
@@ -136,7 +138,7 @@ export function* colourSteps({ n, data, paint, mats, stale }: Stock, style: Styl
 export function* stocked(numbers: Numbers, kinds: number[], mats: readonly string[], style: StylePack): Generator<false, Stock> {
   const { n, data } = numbers, blocks = Math.ceil(n / BLOCK);
   for (let o = AT.kind; o < data.length; o += PART) data[o] = kinds[data[o]];
-  const s = { ...numbers, mats, slots: new Int32Array(blocks).fill(-1), stale: new Uint8Array(blocks), shown: [], seen: 0 };
+  const s = { ...numbers, mats, slots: new Int32Array(blocks).fill(-1), stale: new Uint8Array(blocks), shown: [], used: new Float64Array(blocks) };
   yield* colourSteps(s, style);
   return s;
 }
@@ -195,7 +197,7 @@ export class Pool {
     for (const b of s.shown) { this.hold(s, b, -1); this.picked.rows[s.slots[b] * ROW + 3] = 0; }
     s.shown.length = 0;
     if (!show) return;
-    s.seen = ++this.now;
+    this.now++;
     this.stocks.add(s);
     let last = -1;
     for (let use: Use = 0; use < USES; use++) {
@@ -203,7 +205,7 @@ export class Pool {
       if (n) for (let b = Math.max(last + 1, Math.floor(from / BLOCK)); b * BLOCK < from + n; b++) {
         last = b;
         if (s.slots[b] < 0) { s.slots[b] = this.room(s); s.stale[b] = 1; }
-        if (s.slots[b] >= 0) { s.shown.push(b); this.hold(s, b, 1); }
+        if (s.slots[b] >= 0) { s.shown.push(b); s.used[b] = this.now; this.hold(s, b, 1); }
       }
     }
   }
@@ -212,14 +214,17 @@ export class Pool {
   private room(mine: Stock): number {
     const slot = this.picked.take();
     if (slot >= 0) return slot;
-    let freed = 0;
-    for (const s of [...this.stocks].sort((a, b) => a.seen - b.seen)) {
-      if (freed > this.picked.rows.length / ROW / 20) break;
+    // Block by block: the plain houses of a street that is drawn in full can go while the street itself stands.
+    const idle: [number, Stock, number][] = [];
+    for (const s of this.stocks) {
       if (s === mine) continue;
       const on = new Set(s.shown);
-      s.slots.forEach((at, b) => { if (at >= 0 && !on.has(b)) { this.picked.give(at); s.slots[b] = -1; freed++; } });
-      if (!on.size) this.stocks.delete(s);
+      let held = on.size;
+      s.slots.forEach((at, b) => { if (at >= 0 && !on.has(b)) { idle.push([s.used[b], s, b]); held++; } });
+      if (!held) this.stocks.delete(s);
     }
+    idle.sort((a, b) => a[0] - b[0]);
+    for (const [, s, b] of idle.slice(0, Math.ceil(this.picked.rows.length / ROW / 20))) { this.picked.give(s.slots[b]); s.slots[b] = -1; }
     return this.picked.take();
   }
   /** Takes a stock off the card for good. */

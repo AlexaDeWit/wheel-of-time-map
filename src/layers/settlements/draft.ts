@@ -4,6 +4,7 @@
 import { FEET_PER_MILE, type Place } from '../../contracts';
 import { blocks, loose } from './blocks';
 import { closeUp, FLOOR_FT, floorSteps, type Floored } from './close';
+import { countrySteps, type Spot } from './country';
 import { sector, SECTORS } from './footprint';
 import { WATER } from './kits';
 import { districtFt, planSteps, THICK, Use, type Home, type Part, type Town } from './plan';
@@ -34,6 +35,8 @@ export interface TownNumbers extends Named {
   /** Feet to the last part, and to the last that is no field; and miles to the last part by direction. */
   reach: number; built: number; toward: number[];
   walk: Walk;
+  /** For open country: the ground that people keep clear. */
+  spots?: Spot[];
 }
 export interface CloseNumbers extends Named { stock: Numbers }
 
@@ -41,6 +44,9 @@ interface Kept {
   plan: Town; floored: Floored; number: Map<Part, number>;
   districts: (Square & { homes: Home[]; /** Its piece of the town's floor. */ tiles: Part[]; /** What close.ts doesn't build again: broken walls, banners, squares. */ rest: Part[] })[];
 }
+
+/** Side of a district in open country, in feet, where houses are few. */
+const THIN = 3000;
 
 export class Draughtsman {
   private readonly keys = new Names();
@@ -51,7 +57,7 @@ export class Draughtsman {
   drop(key: number) { this.kept.delete(key); }
 
   *town({ key, place, site, distant }: TownOrder): Generator<void, TownNumbers> {
-    const plan = yield* planSteps(place, settingOf(site));
+    const set = settingOf(site), country = site.country && (yield* countrySteps(place, set, site.country)), plan: Town = country ?? (yield* planSteps(place, set));
     yield;
     const tileAt = yield* floorSteps(plan.parts), number = new Map<Part, number>(), toward = new Array<number>(SECTORS).fill(0);
     let built = 0, reach = 0, n = 0;
@@ -69,15 +75,15 @@ export class Draughtsman {
     yield;
     const walk = yield* walkSteps(plan);
     yield;
-    const kept: Kept = { plan, floored: plan.floored ?? tileAt, number, districts: [] }, districts = yield* this.split(kept, plan.floored ? () => undefined : tileAt, distant);
+    const kept: Kept = { plan, floored: plan.floored ?? tileAt, number, districts: [] }, districts = yield* this.split(kept, plan.floored ? () => undefined : tileAt, country ? THIN : districtFt(plan.radius), distant);
     plan.parts.length = 0; // its districts hold what is still needed
     this.kept.set(key, kept);
-    return { keys: [...this.keys.list], mats: [...this.mats.list], urban: plan.urban, districts, tiles, reach, built, toward, walk };
+    return { keys: [...this.keys.list], mats: [...this.mats.list], urban: plan.urban, districts, tiles, reach, built, toward, walk, spots: country?.spots };
   }
 
   /** Sorts a plan's parts into districts. Fields go into larger ones. */
-  private *split({ plan, number, districts }: Kept, tileAt: Floored, distant = false): Generator<void, DistrictNumbers[]> {
-    const size = districtFt(plan.radius), by = new Map<string, Square & { part: Part[]; homes: Home[] }>(), out: DistrictNumbers[] = [];
+  private *split({ plan, number, districts }: Kept, tileAt: Floored, size: number, distant = false): Generator<void, DistrictNumbers[]> {
+    const by = new Map<string, Square & { part: Part[]; homes: Home[] }>(), out: DistrictNumbers[] = [];
     const find = (x: number, z: number, step: number) => {
       const i = Math.floor(x / step), j = Math.floor(z / step), key = `${step}/${i}/${j}`;
       let c = by.get(key);
