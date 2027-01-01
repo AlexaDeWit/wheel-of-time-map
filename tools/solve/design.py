@@ -441,7 +441,7 @@ FILLS = {
          "The books give broad avenues, crowded side streets and buildings in the shapes of waves and birds, but not where the houses are.", None),
     ],
     "caemlyn": [
-        ("The exact line of the wall, the side streets every house, and where each gate stands. Gates are where this map's roads arrive, so there is one more than the sources show. The city is drawn smaller than told.",
+        ("The exact line of the wall, the side streets, every house, and where each gate stands. Gates are where this map's roads arrive, so there is one more than the sources show. The city is drawn smaller than told.",
          "The sources give the general form, the named gates, the boulevards and the Inner City. At over 24 miles the real wall is too long to fill with houses for now.", None),
     ],
     "cairhien-city": [

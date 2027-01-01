@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { Line } from '../../contracts';
 import { groundData, type PlacedLandmark } from '../../landmarks/kit';
 import neutral from '../../styles/neutral';
-import { levelFor, modelToWorld, sizeFactor, standAt } from './place';
+import { Footing, levelFor, modelToWorld, sizeFactor, standAt, worldToModel } from './place';
 
 const models = import.meta.glob<{ default: PlacedLandmark }>('../../landmarks/*/index.ts', { eager: true });
 const flatLand = { levelFt: 500, at: () => 500 };
@@ -74,5 +74,30 @@ describe('placing', () => {
     expect(sizeFactor(stone, 5, 40)).toBe(5);
     expect(sizeFactor(models['../../landmarks/dragonmount/index.ts'].default, 5, 40)).toBe(1);
     expect(sizeFactor(models['../../landmarks/white-tower/index.ts'].default, 5, 40)).toBe(1);
+  });
+});
+
+describe('ground laid by a model', () => {
+  it('goes from the world to the model and back, also across the seam', () => {
+    const stand = { pos: [100, -20] as const, turn: 0.7, grow: 1.5 }, [x, y] = modelToWorld(stand, 900, -400);
+    for (const lap of [0, 21900]) {
+      const back = worldToModel(stand, [x + lap, y], 21900);
+      expect(back[0]).toBeCloseTo(900, 3);
+      expect(back[1]).toBeCloseTo(-400, 3);
+    }
+  });
+  it('reads the height of a slope, and nothing beside it', () => {
+    const pos = [0, 0, 0, 100, 50, 0, 0, 0, 100, 100, 50, 100], ground = new Footing(pos, [0, 2, 1, 1, 2, 3]);
+    expect(ground.at(20, 30)).toBeCloseTo(10);
+    expect(ground.at(90, 80)).toBeCloseTo(45);
+    expect(ground.at(101, 50)).toBeNull();
+  });
+  it.each(Object.entries(models))('answers in the middle of %s', (_path, { default: l }) => {
+    l.build(0, neutral).traverse((o) => {
+      const g = (o as Mesh).geometry;
+      if (!g?.index) return;
+      const h = new Footing(g.attributes.position.array, g.index.array).at(0, 0);
+      expect(h === null || Number.isFinite(h)).toBe(true);
+    });
   });
 });

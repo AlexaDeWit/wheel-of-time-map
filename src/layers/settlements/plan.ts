@@ -57,6 +57,8 @@ export interface Town {
   urban: boolean;
   /** Where its ground is a landmark's and there are no floor parts: where people could walk. */
   floored?(x: number, z: number): boolean;
+  /** What else stands there that nobody can walk through. */
+  solid?: { x: number; z: number; turn: number; w: number; d: number }[];
   /** A place to stand that is better than any street. */
   stand?: P2;
 }
@@ -80,7 +82,7 @@ class Ground {
   private readonly used: Uint8Array;
   constructor(private readonly half: number, private readonly cell: number) {
     this.n = Math.ceil((half * 2) / cell) + 1;
-    this.used = new Uint8Array(this.n * this.n);
+    this.used = new Uint8Array(Math.ceil((this.n * this.n) / 8)); // a bit for each cell
   }
   private each(x: number, z: number, wide: number, deep: number, turn: number, visit: (i: number) => boolean): boolean {
     const w = Math.max(1, wide - this.cell), d = Math.max(1, deep - this.cell); // rounding to cells grows a shape by one
@@ -93,8 +95,8 @@ class Ground {
     }
     return true;
   }
-  free(x: number, z: number, w: number, d: number, turn: number) { return this.each(x, z, w, d, turn, (i) => !this.used[i]); }
-  take(x: number, z: number, w: number, d: number, turn: number) { this.each(x, z, w, d, turn, (i) => { this.used[i] = 1; return true; }); }
+  free(x: number, z: number, w: number, d: number, turn: number) { return this.each(x, z, w, d, turn, (i) => !(this.used[i >> 3] & (1 << (i & 7)))); }
+  take(x: number, z: number, w: number, d: number, turn: number) { this.each(x, z, w, d, turn, (i) => { this.used[i >> 3] |= 1 << (i & 7); return true; }); }
 }
 
 export type P2 = [number, number];
@@ -201,9 +203,14 @@ export function house(b: Builder, kit: Kit, look: Look, x: number, z: number, tu
     b.add('block', body, use, x, z, turn + b.between(-0.03, 0.03), w * b.between(0.5, 1), h * b.between(0.15, 0.7), d * b.between(0.4, 1), 0, shade);
     return;
   }
-  const roof = kind === 'flat' || kind === 'stack' ? body : b.pick(look.roof), rise = kit.pitch * Math.min(w, d) * 0.62;
+  const roof = kind === 'flat' || kind === 'stack' ? body : b.pick(look.roof), rise = kit.pitch * Math.min(w, d, 48) * 0.62;
   b.home = use === Use.House;
   if (b.home) b.homes.push({ x, z, turn, w, d, h, storeys, kind, body, roof, pitch: kit.pitch, shade });
+  if (b.home && d > 48) { // the row stands along the street, with its yards behind
+    const deep = Math.max(38, d * 0.58), v = (d - deep) / 2;
+    if (b.rng() < 0.75) b.add('strip', GRASS, use, x + (deep / 2) * Math.sin(turn), z - (deep / 2) * Math.cos(turn), turn, w * 0.97, THICK + 0.6, d - deep, 0, b.between(0.78, 1));
+    x -= v * Math.sin(turn); z += v * Math.cos(turn); d = deep;
+  }
   if (kind === 'flat') b.add('block', body, use, x, z, turn, w, h, d, 0, shade);
   else if (kind === 'stack') b.add('stack', body, use, x, z, turn + (b.rng() < 0.5 ? Math.PI : 0), w, h, d, 0, shade);
   else { b.add('body', body, use, x, z, turn, w, h, d, 0, shade); b.add(kind === 'gable' ? 'gable' : kind === 'cone' ? 'cone' : 'hip', roof, use, x, z, turn, w, rise, d, h); }
@@ -235,6 +242,7 @@ function ringWall(b: Builder, kit: Kit, w: Kit['wall'], R: number, edge: (a: num
         if (dry) towerAt(b, w.tower === 'tower' ? 'tower' : 'square', w.mat, cap, Use.Wall, x + o * Math.cos(turn), z + o * Math.sin(turn), turn, tw * 1.15, w.height * 1.5);
       }
       else if (dry && !(ruined && b.rng() < 0.45)) b.add('curtain', w.mat, Use.Wall, x, z, turn, len / cuts, w.height * (ruined ? b.between(0.3, 0.9) : 1), w.thick, 0, 1);
+      if (!gate) b.ground.take(x, z, len / cuts, w.thick + 16, turn);
       since += len / cuts;
       if (w.tower !== 'none' && since >= w.every && (!ruined || b.rng() < 0.6)) {
         const cx = ax + ((bx - ax) * k) / cuts, cz = az + ((bz - az) * k) / cuts;
@@ -336,14 +344,16 @@ function addMark(b: Builder, mark: Mark, kit: Kit, R: number, heart: number, slo
   }
 }
 
-/** How thick a town's floor is: high enough from afar to cover the bumps within one tile. */
-const thick = (R: number) => 3 + R / 600;
+/** How thick a town's floor is. It grows with the town as the camera climbs, and near the ground nobody trips over it. */
+const THICK = 2;
+/** Side of a town's districts, which index.ts draws each in its own detail. Floor tiles fit them exactly. */
+export const districtFt = (R: number) => Math.min(1100, Math.max(800, R / 9));
 /** Trodden ground under the streets, or grass in a village, in rings of alternating tone. From far off it holds the houses together
  *  as one patch of the cloth. */
-export function* floor(b: Builder, R: number, edge: (a: number) => number, reach: number, mat: Mat = GROUND, high = thick(R), from = -1): Generator<void, void> {
-  const tile = Math.max(150, R / 14), n = Math.ceil((R * reach * 1.25) / tile), RINGS = 6;
+export function* floor(b: Builder, R: number, edge: (a: number) => number, reach: number, mat: Mat = GROUND, high = THICK, from = -1): Generator<void, void> {
+  const tile = districtFt(R) / (R > 5000 ? 2 : R > 1000 ? 4 : 5), n = Math.ceil((R * reach * 1.25) / tile), RINGS = 6;
   for (let i = -n; i <= n; i++) { yield; for (let j = -n; j <= n; j++) {
-    const x = i * tile, z = j * tile, r = Math.hypot(x, z) / (R * edge(Math.atan2(z, x)));
+    const x = (i + 0.5) * tile, z = (j + 0.5) * tile, r = Math.hypot(x, z) / (R * edge(Math.atan2(z, x)));
     if (r > reach || r <= from) continue;
     const lay = (u: number, v: number, size: number) => { // cut smaller along the water
       const q = size / 2;
@@ -447,7 +457,7 @@ function stedding(b: Builder, kit: Kit, R: number, lived: boolean) {
 
 /** The great streets of a recorded plan, with their trees, and its squares. They take their ground first. */
 function* avenues(b: Builder, chart: Chart, R: number): Generator<void, void> {
-  const up = thick(R), at = ([x, z]: P2): P2 => [x * R, z * R];
+  const up = THICK, at = ([x, z]: P2): P2 => [x * R, z * R];
   for (const q of chart.squares ?? []) {
     const [x, z] = at(q.at);
     b.add('strip', PAVING, Use.Ground, x, z, 0, q.w * R, 1, q.d * R, up, 1.06);
@@ -530,7 +540,6 @@ export function* planSteps(place: Place, set: Setting): Generator<void, Town> {
   const inward = oval ? (x: number, z: number) => Math.hypot((x - oval.x) / oval.rx, (z - oval.z) / oval.rz) : () => Infinity;
   const ovalEdge = (a: number) => oval ? 1 / Math.hypot(Math.cos(a) / oval.rx, Math.sin(a) / oval.rz) / oval.rx : 1;
   if (oval) ringWall(b, kit, { ...wall, mat: 'whitestone', height: wall.height * 1.15, every: 420 }, oval.rx, ovalEdge, chart!.inner!.gates, false, ruined, [oval.x, oval.z]);
-  if (oval) for (let a = 0; a < TAU; a += 0.02) b.ground.take(oval.x + oval.rx * Math.cos(a), oval.z + oval.rz * Math.sin(a), 90, 90, 0);
   const built = chart ? 0.965 - chart.belt : walled ? 0.965 : 1.08, rimAt = (x: number, z: number) => Math.hypot(x, z) / (R * edge(Math.atan2(z, x)));
   if (chart) yield* avenues(b, chart, R);
 
@@ -541,7 +550,7 @@ export function* planSteps(place: Place, set: Setting): Generator<void, Town> {
   yield;
   if (village) yield* floor(b, R, edge, 1, GRASS, 1.6);
   else yield* floor(b, R, edge, chart ? built + 0.01 : mine.outside ? 1.24 : walled ? 0.96 : 1.02);
-  if (chart && mine.outside) yield* floor(b, R, edge, 1.24, GROUND, thick(R), 1.01);
+  if (chart && mine.outside) yield* floor(b, R, edge, 1.24, GROUND, THICK, 1.01);
   const tiles = b.parts.filter((p) => p.shape === 'floor');
   const streets = square ? gridStreets(b, R, spacing) : chart ? yield* chartStreets(b, chart, R, kit, spacing, (x, z) => rimAt(x, z) < built, inward) : organicStreets(b, R, heart, edge, gates, kit, spacing);
   const paved = (x: number, z: number) => chart !== undefined && (chart.squares ?? []).some((q) => Math.abs(x - q.at[0] * R) < q.w * R * 0.6 && Math.abs(z - q.at[1] * R) < q.d * R * 0.6)
@@ -549,13 +558,13 @@ export function* planSteps(place: Place, set: Setting): Generator<void, Town> {
   for (const st of streets) {
     yield;
     for (const [x, z, turn] of walk(st.pts, () => Math.max(16, st.width))) {
-      if (st.canal && !paved(x, z) && Math.hypot(x, z) < R * 1.02 && !set.blocked(x, z) && (village || tiles.some((p) => Math.abs(p.x - x) < p.w / 2 && Math.abs(p.z - z) < p.d / 2))) b.add('strip', WATER, Use.Ground, x, z, turn, st.width * 1.15, 2, st.width * 0.72, village ? 0 : thick(R), 1);
+      if (st.canal && !paved(x, z) && Math.hypot(x, z) < R * 1.02 && !set.blocked(x, z) && (village || tiles.some((p) => Math.abs(p.x - x) < p.w / 2 && Math.abs(p.z - z) < p.d / 2))) b.add('strip', WATER, Use.Ground, x, z, turn, st.width * 1.15, 2, st.width * 0.72, village ? 0 : THICK, 1);
       b.ground.take(x, z, st.width, st.width * 0.8, turn);
     }
   }
   yield;
   if (!chart) b.ground.take(0, 0, heart * 1.5, heart * 1.5, 0);
-  if (!village && !square && !chart) b.add('strip', PAVING, Use.Ground, 0, 0, 0.3, heart * 1.3, 1, heart * 1.3, thick(R), 1);
+  if (!village && !square && !chart) b.add('strip', PAVING, Use.Ground, 0, 0, 0.3, heart * 1.3, 1, heart * 1.3, THICK, 1);
 
   const banners = kit.marks.includes('banners'), decay = ruined ? { ruined: place.type === 'ruin' ? 0.62 : 0.9 } : undefined;
   const most = city ? 5200 : 1400, ends = ruined ? 0.45 : 0;
@@ -586,7 +595,7 @@ export function* planSteps(place: Place, set: Setting): Generator<void, Town> {
       const x = r * Math.cos(g) - side * (depth * 0.9 + 20) * Math.sin(g), z = r * Math.sin(g) + side * (depth * 0.9 + 20) * Math.cos(g), w = b.between(...kit.front) * grain;
       if (rng() < 0.3 || set.blocked(x, z) || !b.ground.free(x, z, w, depth, g)) continue;
       b.ground.take(x, z, w, depth, g);
-      house(b, kit, kit, x, z, g, w, depth * 0.85, 1);
+      house(b, kit, kit, x, z, side > 0 ? g + Math.PI : g, w, depth * 0.85, 1);
     }
   }
   if (mine.outside) for (let i = 0; i < 2600; i++) { // no plan at all: whatever ground is free, thickest by the wall
@@ -598,10 +607,10 @@ export function* planSteps(place: Place, set: Setting): Generator<void, Town> {
     house(b, kits.andoran, mine.outside, x, z, turn, w, depth * 0.72, rng() < 0.3 ? 2 : 1);
   }
   if (chart?.across) {
-    const { at: [u, v], r: wide, look } = chart.across, tile = wide * R * 0.22;
-    for (let i = -5; i <= 5; i++) for (let j = -5; j <= 5; j++) {
-      const x = u * R + i * tile, z = v * R + j * tile;
-      if (Math.hypot(i, j) < 4.7 + b.rng() && ![[0, 0], [1, 1], [-1, 1], [1, -1], [-1, -1]].some(([p, q]) => set.blocked(x + (p * tile) / 2, z + (q * tile) / 2))) b.add('floor', GROUND, Use.Ground, x, z, 0, tile * 1.02, thick(R), tile * 1.02, 0, 0.84);
+    const { at: [u, v], r: wide, look } = chart.across, tile = districtFt(R) / 2, i0 = Math.round((u * R) / tile), j0 = Math.round((v * R) / tile), n = Math.ceil((wide * R) / tile);
+    for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) {
+      const x = (i0 + i + 0.5) * tile, z = (j0 + j + 0.5) * tile;
+      if (Math.hypot(i, j) < n - 0.3 + b.rng() && ![[0, 0], [1, 1], [-1, 1], [1, -1], [-1, -1]].some(([p, q]) => set.blocked(x + (p * tile) / 2, z + (q * tile) / 2))) b.add('floor', GROUND, Use.Ground, x, z, 0, tile * 1.02, THICK, tile * 1.02, 0, 0.84);
     }
     for (let i = 0; i < 1500; i++) {
       if (i % 60 === 0) yield;

@@ -38,12 +38,15 @@ const PROJECT = /* glsl */ `
 export interface Batch {
   /** Shape and role. Dyed parts of a shape share one white material and carry their colour themselves. */
   key: string;
+  /** Never the same for two batches. */
+  id: number;
   n: number;
   matrix: Float32Array; elev: Float32Array; tint: Float32Array; order: Float32Array;
   /** First index after each use. */
   ends: number[];
   part: Part[];
 }
+let made = 0;
 const DYED = 'dyed';
 const dye = new Color();
 /** Colours each part: its own brightness, times its dye if it has one. */
@@ -65,7 +68,7 @@ export function batches(parts: Part[]): Batch[] {
   return [...by].map(([key, part]) => {
     part.sort((a, b) => a.use - b.use || a.order - b.order);
     const n = part.length, out: Batch = {
-      key, n, part, matrix: new Float32Array(n * 16), elev: new Float32Array(n * 4), tint: new Float32Array(n * 3), order: new Float32Array(n), ends: new Array<number>(USES).fill(0),
+      key, id: ++made, n, part, matrix: new Float32Array(n * 16), elev: new Float32Array(n * 4), tint: new Float32Array(n * 3), order: new Float32Array(n), ends: new Array<number>(USES).fill(0),
     };
     part.forEach((p, i) => {
       const c = Math.cos(p.turn), s = Math.sin(p.turn), m = out.matrix, o = i * 16;

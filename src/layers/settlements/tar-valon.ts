@@ -3,7 +3,7 @@
 // lie. This file fills what is between them.
 // From the books: a city of white stone and slender towers, laid out by Ogier, with broad avenues and crowded
 // side streets, busy with trade from the harbours. That the lanes follow the shore, and every house here, is ours.
-import { east, GROUNDS, inGrounds, inGrove, NORTH, onStreet, SOUTH, west } from '../../landmarks/white-tower/plan';
+import { east, GROUNDS, inGrounds, inGrove, NORTH, onStreet, SHELLS, SOUTH, TOWERS, west } from '../../landmarks/white-tower/plan';
 import { type Kit } from './kits';
 import { house, type Builder, type P2, type Street } from './plan';
 
@@ -18,14 +18,17 @@ export function built(x: number, z: number): boolean {
   const X = x / MILE, Z = z / MILE, off = QUAY / MILE;
   return Z > NORTH + 0.06 && Z < SOUTH - 0.05 && X < east(Z) - off && X > west(Z) + off && !inGrounds(X, Z, 0.012) && !inGrove(X, Z, 1.03);
 }
-const clear = (x: number, z: number, more: number) => built(x, z) && !onStreet(x / MILE, z / MILE, (AVENUE + more) / MILE);
+/** The landmark's own buildings, as boxes in feet. */
+const GREAT = [...TOWERS.map((t) => ({ x: t.x * MILE, z: t.z * MILE, turn: 0, w: t.w * 2.5, d: t.w * 2.5 })), ...SHELLS.map((s) => ({ x: s.x * MILE, z: s.z * MILE, turn: 0, w: 400, d: 400 }))];
+const clear = (x: number, z: number, more: number) => built(x, z) && GREAT.every((g) => Math.hypot(g.x - x, g.z - z) > g.w / 2 + more) && !onStreet(x / MILE, z / MILE, (AVENUE + more) / MILE);
 
-export function* tarValon(b: Builder, kit: Kit): Generator<void, { streets: Street[]; floored: typeof built }> {
+export function* tarValon(b: Builder, kit: Kit): Generator<void, { streets: Street[]; floored: typeof built; solid: typeof GREAT }> {
   const streets: Street[] = [], from = NORTH * MILE, to = SOUTH * MILE, step = 2 * DEEP + LANE + 8;
   for (let z = from + CROSS; z < to; z += CROSS) {
-    const pts: P2[] = [];
-    for (let x = west(z / MILE) * MILE + QUAY; x < east(z / MILE) * MILE - QUAY; x += 250) pts.push([x, z]);
-    if (pts.length > 1) streets.push({ pts, width: LANE, canal: false });
+    let pts: P2[] = [];
+    const end = () => { if (pts.length > 1) streets.push({ pts, width: LANE, canal: false }); pts = []; };
+    for (let x = west(z / MILE) * MILE + QUAY; x < east(z / MILE) * MILE - QUAY; x += 125) if (built(x, z)) pts.push([x, z]); else end();
+    end();
   }
   for (const side of [-1, 1]) for (let k = 0; ; k++) {
     // A lane at the same distance from the shore all the way, and a row of houses on either side.
@@ -60,7 +63,7 @@ export function* tarValon(b: Builder, kit: Kit): Generator<void, { streets: Stre
       }
     }
   }
-  return { streets, floored: built };
+  return { streets, floored: built, solid: GREAT };
 }
 
 /** The pieces of a terrace that stand clear of avenues, walls and gardens: how wide, and how far from its middle. */

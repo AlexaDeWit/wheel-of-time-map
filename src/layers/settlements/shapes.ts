@@ -75,11 +75,6 @@ export class Sheet {
 const ring = (from: number, to: number, r: number, n: number): [number, number][] =>
   Array.from({ length: n + 1 }, (_, i) => { const a = from + ((to - from) * i) / n; return [Math.max(0, r * Math.cos(a)), r * Math.sin(a)]; });
 
-/** A leafy tree and a needle tree as stacked layers, dark below and light above: [radius, height], and the tones. */
-export const BROAD: [number, number][] = [[0.5, 0.08], [0.46, 0.42], [0.36, 0.42], [0.31, 0.74], [0.2, 0.74], [0, 1]];
-export const NEEDLE: [number, number][] = [[0.44, 0.04], [0.17, 0.42], [0.33, 0.42], [0.12, 0.72], [0.23, 0.72], [0, 1.04]];
-export const TIERS = [0.66, 0.96, 0.96, 1.34, 1.34];
-
 /** A tree seen close: a trunk, and boughs in rounded layers, each one shading the next. */
 export function treeNear(needles: boolean): BufferGeometry {
   const s = new Sheet().lathe([[0.045, -0.1], [0.035, 0.34]], 4, 0, [0.42]);
@@ -94,11 +89,12 @@ export function treeNear(needles: boolean): BufferGeometry {
   return s.build(true);
 }
 /** The same tree from further off, in few triangles. */
-export function treeFar(needles: boolean): BufferGeometry {
+export const treeFar = (needles: boolean) => boughs(needles).build(true);
+function boughs(needles: boolean): Sheet {
   const s = new Sheet();
   const layers = needles ? [[0.48, 0.2, 0.02, 0.5, 0.62], [0.34, 0.1, 0.4, 0.78, 1.05], [0.2, 0, 0.7, 1.04, 1.6]] : [[0.5, 0.27, 0.04, 0.5, 0.56], [0.42, 0.16, 0.42, 0.8, 1.02], [0.28, 0, 0.72, 1.04, 1.7]];
   for (const [r, over, foot, top, tone] of layers) s.lathe([[r, foot], [over, top]], 5, 0.12, [tone]);
-  return s.build(true);
+  return s;
 }
 
 const build = {
@@ -135,7 +131,7 @@ const build = {
   /** Broken rock: canyon sides and outcrops. */
   crag: () => new Sheet().lathe([[0.56, FOOT], [0.52, 0.45], [0.42, 0.78], [0.36, 1], [0, 0.96]], 7, 0.16),
   /** Leaves of a tree, in three layers that brighten towards the top. */
-  crown: () => new Sheet().lathe(BROAD, 5, 0.12, TIERS),
+  crown: () => boughs(false),
   /** Ploughland, in long ridges as ox teams leave it. */
   field: () => {
     const s = new Sheet(), n = 5;

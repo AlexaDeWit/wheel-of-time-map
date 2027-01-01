@@ -8,14 +8,22 @@ export const SECTORS = 24;
 export const sector = (a: number) => ((Math.floor((a / (2 * Math.PI)) * SECTORS) % SECTORS) + SECTORS) % SECTORS;
 /** Where to stand in a town, and which way to look: 0 north, a quarter turn east. */
 export interface Spot { pos: XY; headingDeg: number }
-const spots = new Map<string, (p: XY) => (Spot & { miles: number }) | null>();
-export function setSpots(id: string, find: (p: XY) => (Spot & { miles: number }) | null) { spots.set(id, find); }
+interface Ways { spot(p: XY): (Spot & { miles: number }) | null; blocked(p: XY): boolean }
+const ways = new Map<string, Ways>();
+export function setWays(id: string, w: Ways | null) { if (w) ways.set(id, w); else ways.delete(id); }
 /** The open point nearest to `p` on a street or square of the town there, at least 15 ft from any wall, looking
- *  along the street towards the middle. Null where no town is laid out. */
+ *  along the street towards the middle. Null where no town is laid out.
+ *  Ask when someone lands, not every frame: the first call in a town takes a while. */
 export function standingSpot(p: XY): Spot | null {
   let best: (Spot & { miles: number }) | null = null;
-  for (const find of spots.values()) { const s = find(p); if (s && (!best || s.miles < best.miles)) best = s; }
+  for (const w of ways.values()) { const s = w.spot(p); if (s && (!best || s.miles < best.miles)) best = s; }
   return best && { pos: best.pos, headingDeg: best.headingDeg };
+}
+
+/** Is this inside a house, a wall or a tower? Cheap enough for a few calls a frame. */
+export function isBlocked(p: XY): boolean {
+  for (const w of ways.values()) if (w.blocked(p)) return true;
+  return false;
 }
 
 export const footprints = new Map<string, Footprint>();

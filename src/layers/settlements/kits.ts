@@ -140,9 +140,10 @@ export interface Own {
 }
 const HUGE = 6600;
 export const own: Record<string, Own> = {
+  // Streets in tar-valon.ts. The landmark model brings everything else.
+  'tar-valon': { radius: 26_000 },
   // Gray silver-streaked wall with round towers; a white Inner City of purple, white and gold domes; Low Caemlyn
   // outside. The wall's height is a guess.
-  'tar-valon': { radius: 26_000 },
   caemlyn: { radius: 9000, wall: { height: 50 }, inner: { radius: 0.25, body: ['whitestone'], roof: ['whitestone', PLUM, OCHRE] }, kit: { marks: ['palace', 'domes', 'spires'], markRoof: [OCHRE, PLUM, 'whitestone'] }, outside: ANDOR },
   // High gray walls in an exact square round a strict grid; the timber Foregate crowds
   // round the three sides away from the river. The Sun Palace stands where the two avenues cross.

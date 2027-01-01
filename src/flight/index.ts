@@ -1,15 +1,15 @@
 // Moves the camera. rig.ts holds how it moves, gestures.ts and steering.ts what people do with their hands.
 import { PerspectiveCamera } from 'three';
 import type { Ctx, Flight, ServiceLayer, XY } from '../contracts';
+import { standingFt } from '../core/ground';
 import { Controls } from './controls';
 import { Gestures } from './gestures';
-import { Rig, type TripOptions } from './rig';
+import { Landing } from './landing';
+import { AFOOT, Rig } from './rig';
 import { dropKeys, listenForKeys, readSteering } from './steering';
 import { RAD } from './view';
 
-/** With `look`, the trip ends with the place in the middle of the screen, not straight below. */
 export interface FlightService extends Flight {
-  flyTo(p: XY, opts?: TripOptions): Promise<void>;
   /** Puts the camera somewhere at once. For scripts that fly a fixed route. */
   place(p: XY, clearMiles: number, headingDeg: number, pitchDeg: number): void;
 }
@@ -19,6 +19,7 @@ let ctx: Ctx;
 let rig: Rig | undefined;
 let controls: Controls;
 let gestures: Gestures;
+let landing: Landing;
 let enabled = true;
 let northward = false;
 
@@ -34,6 +35,7 @@ const service: FlightService = {
     if (!on) dropKeys();
   },
   place(p, clear, heading, pitch) { northward = false; rig?.place(p, clear, heading, pitch); },
+  land(p) { northward = false; return rig ? landing.land(p) : Promise.resolve(); },
   flyTo(p, opts) { northward = false; return rig?.flyTo(p, opts) ?? Promise.resolve(); },
 };
 
@@ -41,16 +43,17 @@ const flight: ServiceLayer<FlightService> = {
   name: 'flight', service,
   init(c) {
     ctx = c;
-    const { signal } = off, mine = new Rig(c.world.meta, (p) => ctx.terrain.elevFt(p));
+    const { signal } = off, mine = new Rig(c.world.meta, (p) => standingFt(ctx.terrain, p));
     rig = mine;
     c.camera.rotation.order = 'YXZ';
     const still = matchMedia('(prefers-reduced-motion: reduce)');
     mine.calm = still.matches;
     still.addEventListener('change', () => { mine.calm = still.matches; }, { signal });
+    landing = new Landing(c, mine);
     const touched = () => { northward = false; controls.dismissHint(); };
     const faceNorth = () => { mine.stop(); northward = true; };
-    controls = new Controls(c.ui, touched, faceNorth);
-    gestures = new Gestures(c.renderer.domElement, mine, touched, signal);
+    controls = new Controls(c.ui, touched, faceNorth, () => { void (mine.clear < AFOOT ? landing.rise() : landing.land()); });
+    gestures = new Gestures(c.renderer.domElement, mine, touched, (p) => { void landing.land(p); }, signal);
     listenForKeys(() => enabled, touched, faceNorth, signal);
     addEventListener('blur', () => controls.drop(), { signal });
     service.enabled = enabled;
@@ -75,7 +78,7 @@ const flight: ServiceLayer<FlightService> = {
     const at = space.toScene(rig.pos);
     camera.position.set(at.x, rig.y, at.z);
     camera.rotation.set(rig.pitch * RAD, -rig.heading * RAD, rig.roll * RAD);
-    controls.update(rig.heading);
+    controls.update(rig.heading, rig.clear < AFOOT);
   },
   restyle() {},
   dispose() { off.abort(); controls.dispose(); },

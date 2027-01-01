@@ -5,7 +5,7 @@
 // Ogier Grove meets the wall, the harbours as rings at both tips, and which bridge leads where. The curves here
 // are our own and only follow those facts. The plan's compass doesn't fit the novels, which put the bridge to
 // Alindaer in the south-west and Dragonmount west of the river, so its top is taken as north.
-import { mix } from '../kit';
+import { mix, random } from '../kit';
 
 type Curve = readonly (readonly [z: number, x: number])[];
 const along = (c: Curve, z: number) => {
@@ -61,4 +61,23 @@ export function onStreet(x: number, z: number, half: number): boolean {
     const dx = bx - ax, dz = bz - az, t = Math.min(1, Math.max(0, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz)));
     return Math.hypot(x - ax - dx * t, z - az - dz * t) < half;
   });
+}
+
+/** Miles in from the nearer shore. */
+export const inland = (x: number, z: number) => (z < NORTH || z > SOUTH ? -1 : Math.min(east(z) - x, x - west(z)));
+
+/** The tall towers, in clusters: place in miles, half their width and their height in feet, and number in the cluster. */
+export const TOWERS: { x: number; z: number; w: number; h: number; i: number }[] = [];
+/** Buildings like shells and breaking waves. */
+export const SHELLS: { x: number; z: number; turn: number }[] = [];
+{
+  const rnd = random(4_242);
+  for (const [cx, cz] of [[0.15, -1.1], [-0.7, -0.6], [0.75, -0.5], [-0.7, 0.5], [0.5, 0.75], [-0.4, -2.1], [0.25, -2.5], [-0.3, 2.1], [0.6, 2.4], [-0.1, -3.6]]) for (let i = 0; i < 7; i++) {
+    const x = cx + (rnd() - 0.5) * 0.34, z = cz + (rnd() - 0.5) * 0.4, h = mix(190, 430, rnd() * rnd() + 0.15) * (1 - 0.06 * Math.abs(z)), w = mix(32, 58, rnd());
+    if (inland(x, z) > 0.07 && !inGrounds(x, z, 0.03) && !inGrove(x, z) && !onStreet(x, z, 0.022)) TOWERS.push({ x, z, w, h, i });
+  }
+  for (let i = 0; i < 34; i++) {
+    const z = mix(NORTH + 0.5, SOUTH - 0.4, rnd()), x = mix(west(z), east(z), mix(0.12, 0.88, rnd())), turn = rnd() * 7;
+    if (!inGrounds(x, z, 0.05) && !inGrove(x, z, 1.1) && !onStreet(x, z, 0.04) && TOWERS.every((t) => Math.hypot(t.x - x, t.z - z) > 0.055)) SHELLS.push({ x, z, turn });
+  }
 }

@@ -11,7 +11,7 @@
 import { CylinderGeometry, IcosahedronGeometry, Matrix4, SphereGeometry, Vector3 } from 'three';
 import { Biome, FEET_PER_MILE as MILE } from '../../contracts';
 import {
-  BRIDGES, east, farEast, farWest, groveAt, GROUNDS, HARBOURS, inGrounds, inGrove, LAKE_NORTH, LAKE_SOUTH, NORTH, onStreet, SOUTH, west,
+  BRIDGES, east, farEast, farWest, groveAt, GROUNDS, HARBOURS, LAKE_NORTH, LAKE_SOUTH, NORTH, SHELLS, SOUTH, TOWERS, west,
 } from './plan';
 import { at, bar, block, cone, drum, flat, Kit, mix, noise, patch, random, smooth, turned, type PlacedLandmark } from '../kit';
 
@@ -101,11 +101,10 @@ const whiteTower: PlacedLandmark = {
     sixBridges(kit, [rich ? 36 : 14, 8, 5][level], [rich ? 44 : 10, 0, 0][level]);
 
     // Tall towers in clusters, joined high up. Some buildings are shells and waves.
-    const tall: Vector3[] = [], homes = [[0.15, -1.1], [-0.7, -0.6], [0.75, -0.5], [-0.7, 0.5], [0.5, 0.75], [-0.4, -2.1], [0.25, -2.5], [-0.3, 2.1], [0.6, 2.4], [-0.1, -3.6]];
-    for (const [cx, cz] of homes) for (let i = 0; i < [rich ? 7 : 4, 3, 1][level]; i++) {
-      const X = cx + (rnd() - 0.5) * 0.34, Z = cz + (rnd() - 0.5) * 0.4, x = X * MILE, z = Z * MILE, h = mix(190, 430, rnd() * rnd() + 0.15) * (1 - 0.06 * Math.abs(Z));
-      if (inland(X, Z) < 0.07 || inGrounds(X, Z, 0.03) || inGrove(X, Z) || onStreet(X, Z, 0.022)) continue;
-      const w = mix(32, 58, rnd());
+    const tall: Vector3[] = [];
+    for (const { x: X, z: Z, w, h, i } of TOWERS) {
+      if (i >= [rich ? 7 : 4, 3, 1][level]) continue;
+      const x = X * MILE, z = Z * MILE;
       kit.add('whitestone', turned([[w * 1.25, 0], [w * 0.86, h * 0.5], [w * 0.75, h], [w * 1.05, h + 8], [w * 0.9, h + 24], [w * 0.4, h + 52], [0, h + 86]], near ? (rich ? 14 : 7) : 5), at(x, 0, z));
       if (rich && near && i % 3 === 0) kit.add('whitestone', bar(Array.from({ length: 33 }, (_, k) => { // a spiral stair outside
         const t = k / 32, a = t * 5 * Math.PI, reach = w * mix(1.22, 0.82, t) + 5;
@@ -121,10 +120,8 @@ const whiteTower: PlacedLandmark = {
         kit.add('whitestone', bar(Array.from({ length: 7 }, (_, k) => a.clone().lerp(b, k / 6).setY(y + 26 * Math.sin(Math.PI * k / 6))), 12, 7));
       }
       const shellShape = new SphereGeometry(1, rich ? 14 : 6, rich ? 5 : 3, 0, 2 * Math.PI, 0, Math.PI / 2);
-      for (let i = 0; i < (rich ? 34 : 12); i++) {
-        const Z = mix(NORTH + 0.5, SOUTH - 0.4, rnd()), X = mix(west(Z), east(Z), mix(0.12, 0.88, rnd())), x = X * MILE, z = Z * MILE;
-        if (inGrounds(X, Z, 0.05) || inGrove(X, Z, 1.1) || onStreet(X, Z, 0.04)) continue;
-        const turn = rnd() * 7;
+      for (const [i, { x: X, z: Z, turn }] of SHELLS.slice(0, rich ? SHELLS.length : 9).entries()) {
+        const x = X * MILE, z = Z * MILE;
         for (let k = 0; k < 4; k++) { // four shells, or four breaking waves, one behind the other
           const size = mix(125, 60, k / 3), off = (k - 1.5) * 62;
           const m = i % 2 ? at(0, 0, off, 0, size, size * 1.35, size * 0.9) : at(off, 0, 0, 0, size * 0.9, size * 0.95, 130);

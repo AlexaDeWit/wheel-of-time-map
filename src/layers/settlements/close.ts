@@ -9,7 +9,10 @@ import type { Shape } from './shapes';
 
 /** Feet from the town's centre. */
 export interface Cell { x0: number; z0: number; x1: number; z1: number }
-const TILE = 84;
+/** Side of a floor tile: this or a little less, so that whole tiles fill a district. */
+const TILE = 125;
+/** Parts from this order on are details, for the nearest streets only. */
+export const DETAIL = 0.5;
 /** Height of the trodden ground, the paving and the water above the land, in feet. */
 export const FLOOR_FT = 0.5, PAVED_FT = 0.9, WATER_FT = 1.1;
 
@@ -24,16 +27,20 @@ export function floorOf(parts: Part[]): (x: number, z: number) => boolean {
 
 export function* closeUp(town: Town, homes: Home[], floored: (x: number, z: number) => boolean, { x0, z0, x1, z1 }: Cell): Generator<void, Part[]> {
   const out: Part[] = [], rng = seeded(hashText(`${x0},${z0}`)), between = (a: number, b: number) => a + (b - a) * rng();
-  const add = (shape: Shape, mat: Part['mat'], use: Use, x: number, z: number, turn: number, w: number, h: number, d: number, up = 0, shade = between(0.9, 1.08)) => out.push({ shape, mat, use, x, z, turn, w, h, d, up, shade, order: 0 });
+  const add = (shape: Shape, mat: Part['mat'], use: Use, x: number, z: number, turn: number, w: number, h: number, d: number, up = 0, shade = between(0.9, 1.08)) => out.push({ shape, mat, use, x, z, turn, w, h, d, up, shade, order });
+  let order = 0;
   const inside = (x: number, z: number) => x >= x0 && x < x1 && z >= z0 && z < z1;
 
   if (town.urban) {
-    for (let i = Math.ceil(x0 / TILE); i * TILE < x1; i++) for (let j = Math.ceil(z0 / TILE); j * TILE < z1; j++) {
-      const x = i * TILE, z = j * TILE;
-      if (floored(x, z) && !town.blocked(x, z)) add('floor', GROUND, Use.Ground, x, z, 0, TILE * 1.01, FLOOR_FT, TILE * 1.01, 0, 0.9 + 0.14 * (Math.sin(x / 310) * Math.cos(z / 270)));
+    const n = Math.ceil((x1 - x0) / TILE), tile = (x1 - x0) / n;
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+      const x = x0 + (i + 0.5) * tile, z = z0 + (j + 0.5) * tile;
+      if (floored(x, z) && !town.blocked(x, z)) add('floor', GROUND, Use.Ground, x, z, 0, tile * 1.01, FLOOR_FT, tile * 1.01, 0, 0.9 + 0.14 * (Math.sin(x / 310) * Math.cos(z / 270)));
     }
     yield;
+    let seen = 0;
     for (const st of town.streets) {
+      if (++seen % 12 === 0) yield;
       if (!st.pts.some(([x, z]) => x > x0 - 700 && x < x1 + 700 && z > z0 - 700 && z < z1 + 700)) continue;
       for (const [x, z, turn] of walk(st.pts, () => 32)) if (inside(x, z) && floored(x, z) && !town.blocked(x, z)) {
         if (st.canal) add('strip', WATER, Use.Ground, x, z, turn, 36, WATER_FT, st.width * 0.72, 0, 1);
@@ -61,11 +68,12 @@ export function* closeUp(town: Town, homes: Home[], floored: (x: number, z: numb
         const gableOut = h.kind === 'gable' && count > 1 && rng() < 0.45, rise = h.pitch * (gableOut ? plot * 0.9 : Math.min(plot * 1.2, deep)) * 0.66;
         if (gableOut) add('gable', h.roof, Use.Wall, x, z, h.turn + Math.PI / 2, deep, rise, plot * 0.84, high);
         else add(h.kind === 'cone' ? 'cone' : h.kind === 'hip' ? 'hip' : 'gable', h.roof, Use.Wall, x, z, h.turn, plot * 0.94, rise, deep, high);
-        if (h.pitch > 0.4 && rng() < 0.7) { const [cx, cz] = at(u + plot * (rng() < 0.5 ? -0.3 : 0.3), h.d / 2 - deep * 0.6 - back); add('block', h.roof === THATCH ? 'stone' : BRICK, Use.Wall, cx, cz, h.turn, 3.4, rise * 0.7 + 5, 3, high + rise * 0.3, 0.9); }
+        if (h.pitch > 0.4 && rng() < 0.7) { order = DETAIL; const [cx, cz] = at(u + plot * (rng() < 0.5 ? -0.3 : 0.3), h.d / 2 - deep * 0.6 - back); add('block', h.roof === THATCH ? 'stone' : BRICK, Use.Wall, cx, cz, h.turn, 3.4, rise * 0.7 + 5, 3, high + rise * 0.3, 0.9); order = 0; }
       }
       const face = (['front1', 'front2', 'front3', 'front4'] as const)[storeys - 1], [fx, fz] = at(u, h.d / 2 - deep / 2 - back + 0.25);
       add(face, DARK, Use.Wall, fx, fz, h.turn, Math.min(plot, 34), high, deep, 0, between(0.5, 0.75));
-      if (yard < 14) continue;
+      if (yard < 14) { order = 0; continue; }
+      order = DETAIL;
       // The plot behind: a wall, a shed, sometimes a tree.
       const mid = -h.d / 2 + yard / 2 - back / 2, [yx, yz] = at(u, mid), green = rng() < 0.6;
       if (green) add('strip', GRASS, Use.Ground, yx, yz, h.turn, plot * 0.97, PAVED_FT + 0.2, yard, 0, between(0.8, 1));
@@ -79,6 +87,7 @@ export function* closeUp(town: Town, homes: Home[], floored: (x: number, z: numb
         const w = between(15, 22), [tx, tz] = at(u, mid);
         add('trunk', 'trunk', Use.Wall, tx, tz, rng() * 6, 1.6, 9, 1.6, 0, 1); add('crown', 'leaf', Use.Wall, tx, tz, rng() * 6, w, w * 0.9, w, 6);
       }
+      order = 0;
     }
   }
   // What is left over between the plots is never waste: kitchen gardens, grass for geese, a tree.

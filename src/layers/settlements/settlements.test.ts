@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Place } from '../../contracts';
 import { closeUp, floorOf } from './close';
-import { spotIn } from './spot';
+import { Walkable } from './spot';
 import { charts, laid, rim } from './charts';
 import { streamAt } from './emonds-field';
 import { cultureOf, kits, own } from './kits';
@@ -143,14 +143,14 @@ describe('streets', () => {
   });
   it('have open places to stand, clear of every wall', () => {
     for (const [id, culture, type] of [['baerlon', 'andoran', 'town'], ['caemlyn', 'andoran', 'city'], ['tar-valon', 'tar-valon', 'city'], ['cairhien-city', 'cairhienin', 'city']]) {
-      const town = planTown(place({ id, culture, type: type as Place['type'], importance: 1 }), open), spot = spotIn(town, 900, 3000)!;
+      const town = planTown(place({ id, culture, type: type as Place['type'], importance: 1 }), open), spot = new Walkable(town).spot(900, 3000)!;
       expect(spot).not.toBeNull();
       expect(Math.hypot(spot.x - 900, spot.z - 3000)).toBeLessThan(2500);
       for (const h of town.homes) if (Math.hypot(h.x - spot.x, h.z - spot.z) < Math.min(h.w, h.d) / 2 + 15) throw new Error(`${id}: a house stands there`);
     }
   });
   it("lead to the Green at Emond's Field", () => {
-    const s = spotIn(planTown(place({ id: 'emonds-field', type: 'village', culture: 'two-rivers' }), open), 500, 500)!;
+    const s = new Walkable(planTown(place({ id: 'emonds-field', type: 'village', culture: 'two-rivers' }), open)).spot(500, 500)!;
     expect(Math.hypot(s.x + 420, s.z)).toBeLessThan(300);
   });
 });
