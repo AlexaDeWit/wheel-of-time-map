@@ -1,0 +1,20 @@
+{
+  "id": "mayener",
+  "name": "Mayeners",
+  "regions": [],
+  "cultures": ["mayener"],
+  "places": [],
+  "details": [
+    {"about": "power", "what": "The First of Mayene rules a single city and the land around it, and claims descent from Artur Hawkwing.", "basis": "book", "src": [{"book": "Companion"}]},
+    {"about": "dress", "what": "Her Winged Guards ride in red armour and wear wings on their helmets.", "basis": "book", "src": [{"book": "LoC", "ch": 17}, {"book": "Companion"}]},
+    {"about": "work", "what": "Its wealth is lamp oil. Only Mayeners know where the oilfish shoal.", "basis": "book", "src": [{"book": "TDR", "ch": 32}, {"book": "TSR", "ch": 6}]},
+    {"about": "neighbours", "what": "Tear has wanted Mayene for centuries. Mayene stays free by its wits, and by what it knows of the shoals.", "basis": "book", "src": [{"book": "TSR", "ch": 6}, {"book": "Companion"}]}
+  ],
+  "above": [
+    {"what": "Fishing boats coming in heavy with oilfish, and sheds where the oil is pressed.", "basis": "inferred", "src": [{"book": "TDR", "ch": 32}, {"book": "TSR", "ch": 6}], "why": "The catch and the trade are told; the sheds must exist somewhere.", "drawn": []}
+  ],
+  "open": [
+    "How the city looks is hardly told. See its fills.",
+    "The ruin in AMoL 44 is in the world of dreams. Do not draw it."
+  ]
+}

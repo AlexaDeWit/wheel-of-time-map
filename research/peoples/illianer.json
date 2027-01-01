@@ -1,0 +1,24 @@
+{
+  "id": "illianer",
+  "name": "Illianers",
+  "regions": ["illian"],
+  "cultures": ["illianer"],
+  "places": [],
+  "details": [
+    {"about": "homes", "what": "Houses are of pale stone, white, gray, reddish or faintly green, under tiles of a hundred colours.", "basis": "book", "src": [{"book": "TDR", "ch": 41}]},
+    {"about": "town", "what": "The city needs no wall. Marsh surrounds it, and the way in is a long causeway. Inside there are as many canals as streets.", "basis": "book", "src": [{"book": "TDR", "ch": 42}, {"book": "TDR", "ch": 44}, {"book": "TPoD", "ch": 21}]},
+    {"about": "power", "what": "A king, the Council of Nine and the Assemblage share power, and pull against each other.", "basis": "book", "src": [{"book": "Companion"}]},
+    {"about": "dress", "what": "Men grow beards but shave the upper lip. Women tie on wide hats with a scarf.", "basis": "book", "src": [{"book": "TDR", "ch": 42}]},
+    {"about": "customs", "what": "Some marriages are arranged, usually by mothers.", "basis": "book", "src": [{"book": "Companion"}]},
+    {"about": "work", "what": "Ships are built in the Perfumed Quarter, whose name is a joke. Tanneries out in the marsh can be smelled from the causeway.", "basis": "book", "src": [{"book": "TGH", "ch": 9}, {"book": "TDR", "ch": 41}, {"book": "TPoD", "ch": 21}]},
+    {"about": "feasts", "what": "At the Feast of Teven gleemen compete, and the greatest prize goes for telling the story of the Hunt.", "basis": "book", "src": [{"book": "TGH", "ch": 9}]},
+    {"about": "neighbours", "what": "Illian and Tear are old enemies and have fought again and again over the plains between them.", "basis": "book", "src": [{"book": "Companion"}]}
+  ],
+  "above": [
+    {"what": "Cranes wading in a plain of waving marsh grass, with one long causeway across.", "basis": "book", "src": [{"book": "TDR", "ch": 41}, {"book": "TPoD", "ch": 21}], "drawn": []},
+    {"what": "Roofs of a hundred colours between canals.", "basis": "book", "src": [{"book": "TDR", "ch": 41}, {"book": "TDR", "ch": 42}], "drawn": []}
+  ],
+  "open": [
+    "Villages of Illian and the Nemarellin hill country."
+  ]
+}
