@@ -5,7 +5,7 @@
   "cultures": ["ogier"],
   "places": [],
   "details": [
-    {"about": "homes", "what": "A stedding is a wood first and a town second. Houses are grassy mounds covered in wildflowers, with windows of stone shaped as if they had grown.", "basis": "book", "src": [{"book": "TGH", "ch": 35}]},
+    {"about": "homes", "what": "A stedding is a wood first and a town second. Houses are grassy mounds covered in wildflowers, with stone window frames that look shaped by wind and water.", "basis": "book", "src": [{"book": "TGH", "ch": 35}]},
     {"about": "town", "what": "Nothing marks the edge. A traveller feels a sudden chill, then rest, and is inside.", "basis": "inferred", "src": [{"book": "TGH", "ch": 35}], "why": "The feeling is told. That there is no wall or gate is our reading of the same scene."},
     {"about": "power", "what": "Elders govern, and great matters go before the Stump, where one must be a hundred to speak. At ninety, Loial may not.", "basis": "book", "src": [{"book": "EotW", "ch": 36}, {"book": "Companion"}]},
     {"about": "dress", "what": "Women wear embroidered flowers: on the cloak while young, and from neck to hem by the time their hair is gray. Men wear plain coats that flare at the knee.", "basis": "book", "src": [{"book": "TGH", "ch": 35}]},

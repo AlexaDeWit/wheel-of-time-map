@@ -18,7 +18,7 @@ export const TOPICS: Record<string, string> = {
 const LIVED = new Set(['city', 'town', 'village', 'farm', 'inn', 'fortress', 'stedding', 'island']);
 const GONE = new Set(['abandoned', 'ruined', 'destroyed']);
 /** They stand in a nation and live by rules of their own, which no record tells yet. */
-const APART = new Set(['black-tower']);
+const APART = new Set(['black-tower', 'kins-farm']);
 
 /** The records for a card. An island can have two: the Sea Folk, and the Amayar beside them. */
 export function peoplesOf(f: Feature, all: People[] = peoples): People[] {
