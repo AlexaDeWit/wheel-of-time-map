@@ -107,15 +107,15 @@ function cottage(b: Raise, p: Plot) {
 }
 
 /** A rich house that stands by itself, under a roof that slopes on every side. */
-function mansion(b: Raise, p: Plot, trim: 'whitestone' | 'stone') {
-  const tiled = p.roof === TILE, walls = b.put('body', p.body, 0, 0, 0, { size: [p.w, p.h, p.deep], as: 'walls' }).hip(tiled ? 'tile-hip' : 'slate-hip', p.roof, { ...p, up: p.h, as: 'roof', shade: tiled ? TILED : SLATED }).walls(p.w, p.deep), floor = p.h / p.storeys, n = Math.max(3, 2 * Math.floor(p.w / 20) + 1), mid = (n - 1) / 2;
+function mansion(b: Raise, p: Plot, ornate: boolean) {
+  const trim = ornate ? 'whitestone' : 'stone', tiled = p.roof === TILE, walls = b.put('body', p.body, 0, 0, 0, { size: [p.w, p.h, p.deep], as: 'walls' }).hip(tiled ? 'tile-hip' : 'slate-hip', p.roof, { ...p, up: p.h, as: 'roof', shade: tiled ? TILED : SLATED }).walls(p.w, p.deep), floor = p.h / p.storeys, n = Math.max(3, 2 * Math.floor(p.w / 20) + 1), mid = (n - 1) / 2;
   clad(walls, p, 'ashlar', p.body); corners(walls, p, trim, ['front']);
   line(walls, p, 'band', trim, floor + 0.2, ['front']); line(walls, p, 'cornice', trim, p.h - 2, ['front', 'left', 'right']);
   entrance(walls.front, 0, trim, Math.min(11, floor + 0.2));
   for (const s of p.storeys < 4 ? [-5, 5] : [5]) lamp(walls.front, s, 5.6);
   for (let k = 0; k < p.storeys; k++) for (let i = 0; i < n; i++) if (k || i !== mid) { const x = spot(p, n, i), high = Math.min(7.8, floor - 2.3); tall(walls.front, x, k * floor + 1.7, trim, high); if (k && (i === mid || (p.storeys < 4 && i % 2 === mid % 2))) walls.back.put('window-tall', 'wood', x, k * floor + 2.3, 0.22, { size: [undefined, Math.min(6.4, floor - 3.6), undefined] }); }
   for (const k of ['left', 'right'] as const) for (let f = 0; f < p.storeys; f++) for (const x of f && p.storeys < 4 ? [-0.22, 0.22] : [0]) walls[k].put('window-tall', 'wood', x * p.deep, f * floor + 2.3, 0.22, { size: [undefined, Math.min(6.4, floor - 3.6), undefined] });
-  walls.front.put('balcony', DARK, 0, floor - 0.05, 0.15, { size: [10, 3.7, 3.4] });
+  if (ornate) walls.front.put('balcony', DARK, 0, floor - 0.05, 0.15, { size: [10, 3.7, 3.4] });
   walls.back.put('door', 'wood', 0, 0.3, 0.2);
   for (const s of [-1, 1]) b.put('chimney-stack', BRICK, s * p.w * 0.27, p.h + p.rise * 0.45, 0, { size: [undefined, p.rise * 0.55 + 6, undefined], turn: Math.PI / 2 });
 }
@@ -124,7 +124,7 @@ const LOW: Say[] = [
   { what: 'Red brick, gray stone and white plaster, jumbled together under tile roofs, as far as the eye can see.', basis: 'book', src: EotW(35) },
   { what: 'Houses and shops stand in a warren of unpaved streets.', basis: 'book', src: [{ book: 'CoT', ch: 'prologue' }, { book: 'KoD', ch: 13 }] },
   { what: 'Most houses have one or two storeys.', basis: 'inferred', src: EotW(35), why: 'Inns rise above the roofs of the houses by a storey or more.' },
-  { what: 'Rich merchants have houses of three and four storeys here, and shops show their goods under awnings.', basis: 'book', src: [{ book: 'TDR', ch: 45 }] },
+  { what: 'Rich merchants build here too, three or four storeys high, and shops show their goods under awnings.', basis: 'book', src: [{ book: 'TDR', ch: 45 }] },
   { what: 'Shutters, doors, dormers and shop counters.', basis: 'guess', why: 'So that a crowded quarter of shops and houses feels used.' },
 ];
 const CITY: Say[] = [
@@ -143,11 +143,11 @@ const VILLAGE: Say[] = [
 
 export const houses: House[] = [
   { id: 'caemlyn-house', name: 'House in the New City', weight: 6, quarter: ['city'], bodies: [BRICK, BRICK, 'stone', 'whitestone'], roofs: [TILE], w: [26, 42], deep: [28, 36], storeys: [3, 4], pitch: [0.5, 0.58], says: CITY, build: (b, p) => townhouse(b, p, false) },
-  { id: 'tall-house', name: 'Tall house on a main street', weight: 2, quarter: ['city'], bodies: [BRICK, 'stone'], roofs: [TILE], w: [24, 30], deep: [30, 36], storeys: [5, 6], pitch: [0.5, 0.56], says: CITY, build: (b, p) => townhouse(b, p, false) },
-  { id: 'merchants-house', name: 'Merchant’s house', weight: 1, quarter: ['city'], shape: 'hip', bodies: ['stone'], roofs: [TILE], w: [44, 50], deep: [32, 38], storeys: [4, 4], pitch: [0.44, 0.52], says: [{ what: 'Four storeys of stone on a side street: a rich merchant’s house, solid and not ornate.', basis: 'book', src: [{ book: 'TPoD', ch: 28 }, { book: 'KoD', ch: 31 }] }, { what: 'Its doorway, balcony and roof.', basis: 'guess', why: 'Only its size, its stone and its plain look are told.' }], build: (b, p) => mansion(b, p, 'whitestone') },
+  { id: 'tall-house', name: 'Tall house on a main street', weight: 2, quarter: ['city'], bodies: [BRICK, 'stone'], roofs: [TILE], w: [24, 30], deep: [30, 36], storeys: [5, 6], pitch: [0.5, 0.56], says: CITY, build: (b, p) => townhouse(b, p, true) },
+  { id: 'merchants-house', name: 'Merchant’s house', weight: 1, quarter: ['city'], shape: 'hip', bodies: ['stone'], roofs: [TILE], w: [44, 50], deep: [32, 38], storeys: [4, 4], pitch: [0.44, 0.52], says: [{ what: 'Four storeys of stone on a side street: a rich merchant’s house, solid and not ornate.', basis: 'book', src: [{ book: 'TPoD', ch: 28 }, { book: 'KoD', ch: 31 }] }, { what: 'Its doorway and its roof.', basis: 'guess', why: 'Only its size, its stone and its plain look are told.' }], build: (b, p) => mansion(b, p, false) },
   { id: 'low-caemlyn-house', name: 'House in Low Caemlyn', weight: 8, quarter: ['outer'], bodies: [BRICK, 'stone', 'whitestone'], roofs: [TILE], w: [24, 40], deep: [24, 32], storeys: [1, 2], pitch: [0.52, 0.62], says: LOW, build: lowhouse },
   { id: 'warehouse', name: 'Warehouse', weight: 1, quarter: ['outer'], bodies: [BRICK, 'stone'], roofs: [TILE], w: [50, 64], deep: [34, 40], storeys: [1, 2], pitch: [0.44, 0.5], says: [{ what: 'Squat, broad and without windows, among the houses of Low Caemlyn.', basis: 'book', src: EotW(35) }, { what: 'Flat piers along the walls, wide doors, and a hoist.', basis: 'guess', why: 'A long blank wall needs stiffening, and goods need a way in.' }], build: warehouse },
   { id: 'cottage', name: 'Village house', weight: 5, quarter: ['village'], bodies: [BRICK], roofs: [THATCH], w: [24, 42], deep: [18, 26], storeys: [1, 1], says: VILLAGE, build: cottage },
   { id: 'tall-cottage', name: 'Village house with an upper floor', weight: 2, quarter: ['village'], bodies: [BRICK], roofs: [THATCH], w: [26, 42], deep: [20, 28], storeys: [2, 2], says: VILLAGE, build: cottage },
-  { id: 'inner-mansion', name: 'Mansion in the Inner City', weight: 3, quarter: ['inner'], shape: 'hip', bodies: ['stone', 'whitestone'], roofs: [SLATE], w: [48, 60], deep: [34, 42], storeys: [2, 3], pitch: [0.42, 0.5], says: [{ what: 'Simple stone houses with slate roofs stand among small palaces and towers covered in coloured tile, on streets that wind with the hills.', basis: 'book', src: [{ book: 'KoD', ch: 31 }] }, { what: 'Some are of white stone. Their size, doorways and balconies.', basis: 'guess', why: 'Only the stone, the slate and the simple look are told. The wall round this quarter is white.' }], build: (b, p) => mansion(b, p, 'whitestone') },
+  { id: 'inner-mansion', name: 'Mansion in the Inner City', weight: 3, quarter: ['inner'], shape: 'hip', bodies: ['stone', 'whitestone'], roofs: [SLATE], w: [48, 60], deep: [34, 42], storeys: [2, 3], pitch: [0.42, 0.5], says: [{ what: 'Plain houses of stone under slate stand among small palaces and towers covered in coloured tile, on streets that wind with the hills.', basis: 'book', src: [{ book: 'KoD', ch: 31 }] }, { what: 'Some are of white stone. Their size, doorways and balconies.', basis: 'guess', why: 'Only the stone, the slate and the simple look are told. The wall round this quarter is white.' }], build: (b, p) => mansion(b, p, true) },
 ];

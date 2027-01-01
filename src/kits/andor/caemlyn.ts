@@ -10,7 +10,7 @@ const TONE = 1.55;
 
 const queens: Building = {
   id: 'queens-blessing', name: 'The Queen’s Blessing', place: 'caemlyn', ground: [150, 200],
-  sign: { what: 'A queen in a crown of golden roses, her hair reddish gold, rests a hand on the man who kneels to her.', basis: 'book', src: book('EotW', 35, ['TDR', 45]) },
+  sign: { what: 'A queen with reddish gold hair, crowned with roses of gold, rests a hand on the man who kneels to her.', basis: 'book', src: book('EotW', 35, ['TDR', 45]) },
   says: [
     { what: 'Broad, of stone, three storeys high. Its windows are tall on every floor, and its tiles are red.', basis: 'book', src: book('EotW', 35, ['TDR', 45]) },
     { what: 'The room that Rand and Mat share is in the attic, with a dormer window in its slanting wall.', basis: 'book', src: book('EotW', 36) },
@@ -135,7 +135,7 @@ const brick = (id: string, name: string, size: Pick<Main, 'w' | 'deep' | 'storey
     const m: Main = { ...size, h: size.storeys * 11, body: BRICK, skin: 'brick', trim: 'whitestone', roof: TILE, cover: 'tiles' }, w = house(b, m), n = Math.round(m.w / 9.5), d = Math.floor(n / 2), X = (i: number) => ((i + 0.5) / n - 0.5) * m.w * 0.96;
     rows(w, m, 'front', n, (k, i) => (!k && i === d) || (k === 1 && i === d)); rows(w, m, 'back', 3, (k, i) => !k && i === 1, 'plain');
     if (dusty) for (let k = 0; k < m.storeys; k++) for (let i = 0; i < n; i++) if ((k || i !== d) && !(k === 1 && i === d)) w.front.put('box', DARK, X(i), k * 11 + 3, 0.28, { size: [2.9, 5.6, 0.1], shade: 0.95, seen: 3 }); // what years of smoke have left on the glass
-    entrance(w.front, X(d), 'whitestone', 10.8); lamp(w.front, X(d) - 5, 5.8); w.back.put('door', 'wood', 0, 0.4, 0.25);
+    entrance(w.front, X(d), 'whitestone', dusty ? 9 : 10.8); lamp(w.front, X(d) - 5, 5.8); w.back.put('door', 'wood', 0, 0.4, 0.25);
     w.front.put('oriel', 'wood', X(d), 10.9, 0.12, { size: [7.4, 11, undefined], shade: 1.2 });
     hang(w.front, X(d) + 5.2, 11.4, shows, board);
     for (const x of n > 5 ? [-0.3, 0, 0.3] : [-0.25, 0.25]) dormer(b, x * m.w, 0.22, { ...m, up: m.h }, TILE, TONE);
@@ -155,21 +155,21 @@ const throng = brick('happy-throng', 'The Happy Throng', { w: 48, deep: 34, stor
   [['grins', 'wall', 1], ['grin-lines', DARK, 0.8], ['hats', RED, 1.4]], [{ what: 'The sign hangs just outside the window of a private dining room.', basis: 'book', src: book('ToM', 47) }, { what: 'Brick, two storeys and a tiled roof.', basis: 'guess', why: 'The outside is not described.' }], 'wood');
 
 const shiaine: Building = {
-  id: 'lady-shiaines-house', name: 'Lady Shiaine’s house', place: 'caemlyn', ground: [84, 76],
-  sign: { what: 'A small red heart in a golden hand, painted on the doors.', basis: 'book', src: book('TPoD', 28) },
+  id: 'lady-shiaines-house', name: 'Lady Shiaine’s house', place: 'caemlyn', ground: [84, 90],
+  sign: { what: 'On the doors, a golden hand with a tiny heart of red on it.', basis: 'book', src: book('TPoD', 28) },
   says: [
     { what: 'Four storeys of solid stone, fit for a banker or a rich merchant and not ornate, with the gate of a stableyard at its side.', basis: 'book', src: book('KoD', 31, ['TPoD', 28]) },
-    { what: 'The kitchen has walls of brick and a door to the stableyard.', basis: 'book', src: book('KoD', 31) },
-    { what: 'Slate roof, the walls of the yard, and the small stable in it.', basis: 'guess', why: 'None of these is told.' },
+    { what: 'The kitchen has walls of brick and a door to the stableyard, where there is a barn with a loft. Another door at the back opens on an alley.', basis: 'book', src: book('KoD', 31) },
+    { what: 'Slate roof, and how the yard, its walls and the barn lie. The hand on the doors is drawn large, to be seen.', basis: 'guess', why: 'None of these is told.' },
     SIZES,
   ],
   build(b) {
     const at = b.from(-12, 0, 10), m: Main = { w: 48, deep: 34, h: 43, storeys: 4, rise: 17, body: 'stone', skin: 'ashlar', trim: 'stone', roof: SLATE, cover: 'slates' }, w = house(at, m);
-    rows(w, m, 'front', 5, (k, i) => !k && i === 2); rows(w, m, 'back', 4, (k, i) => !k && i === 0, 'plain'); rows(w, m, 'right', 2);
+    rows(w, m, 'front', 5, (k, i) => !k && i === 2); rows(w, m, 'back', 4, (k, i) => !k && (i === 0 || i === 3), 'plain'); rows(w, m, 'right', 2);
     entrance(w.front, 0, 'stone', 10.6); w.front.put('hand', 'metal', 0, 4.4, 0.75, { seen: 2.5 }).put('heart', RED, 0, 4.4, 0.8, { seen: 2.5, shade: 2 }); lamp(w.front, 5, 5.8);
-    w.back.put('door', 'wood', -17.3, 0.4, 0.25); chimneys(at, m, [-0.42, 0.42]);
-    coachGate(b, 24, 20, 'stone', 'ashlar', 'stone'); yardWall(b, [33, 20], [40, 20], 'stone', 'ashlar'); yardWall(b, [40, 20], [40, -36], 'stone', 'ashlar'); yardWall(b, [-36, -36], [40, -36], 'stone', 'ashlar'); yardWall(b, [-36, -36], [-36, -7], 'stone', 'ashlar');
-    b.put('yard', YARD, 4, 0, -14, { size: [68, 0.1, 42], seen: 0 }); stable(b.from(27, 0, -19, Math.PI / 2), 30, 21, 'ashlar', 'stone', false, [0]);
+    for (const x of [-17.3, 17.3]) w.back.put('door', 'wood', x, 0.4, 0.25); chimneys(at, m, [-0.42, 0.42]);
+    yardWall(b, [12, 20], [15, 20], 'stone', 'ashlar'); coachGate(b, 24, 20, 'stone', 'ashlar', 'stone'); yardWall(b, [33, 20], [40, 20], 'stone', 'ashlar'); yardWall(b, [40, 20], [40, -43], 'stone', 'ashlar'); yardWall(b, [-14, -43], [40, -43], 'stone', 'ashlar'); yardWall(b, [-14, -43], [-14, -7], 'stone', 'ashlar');
+    b.put('yard', YARD, 13, 0, -14, { size: [50, 0.1, 54], seen: 0 }); stable(b.from(27, 0, -26.5, Math.PI / 2), 30, 21, 'ashlar', 'stone', false, [0]);
   },
 };
 
