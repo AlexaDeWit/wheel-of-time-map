@@ -106,6 +106,42 @@ describe('streets', () => {
     expect(corner(await walker(corner, [0, 0], 50))).toBe(false);
     expect((await walker((p) => Math.abs(p[1]) < 0.01, [0, 0], 0))[1]).toBeGreaterThan(0.01);
   });
+  it('never jumps, sticks or enters a house among scattered houses', async () => {
+    const boxes = Array.from({ length: 60 }, (_, i) => ({ x: ((i * 37) % 60) * 0.0025 - 0.075, y: ((i * 23) % 60) * 0.0025 - 0.075, a: i * 0.7, w: 0.002 + (i % 4) * 0.0008 }));
+    const solid = (p: XY) => boxes.some((b) => {
+      const u = p[0] - b.x, v = p[1] - b.y;
+      if (Math.abs(u) + Math.abs(v) > 0.01) return false;
+      const c = Math.cos(b.a), s = Math.sin(b.a);
+      return Math.abs(u * c + v * s) < b.w && Math.abs(v * c - u * s) < b.w * 0.6;
+    });
+    let most = 0, stuck = 0, entered = 0;
+    for (let k = 0; k < 40; k++) {
+      const rig = rigAt([((k * 13) % 80) * 0.0015 - 0.06, ((k * 29) % 80) * 0.0015 - 0.06], MIN_CLEAR, solid);
+      let out = !solid(rig.pos);
+      for (let i = 0; i < 400; i++) {
+        rig.heading = k * 31 + Math.floor(i / 100) * 100;
+        const was = rig.pos;
+        rig.step(1 / 60, { ...still, ahead: 1 });
+        most = Math.max(most, from(rig.pos, was));
+        if (solid(rig.pos)) { if (out) entered++; } else out = true;
+      }
+      const end = rig.pos;
+      let moved = 0;
+      for (let h = 0; h < 360; h += 30) { rig.heading = h; for (let i = 0; i < 30; i++) rig.step(1 / 60, { ...still, ahead: 1 }); moved = Math.max(moved, from(rig.pos, end)); }
+      if (moved < 2 / 6000) stuck++;
+    }
+    expect({ stuck, entered }).toEqual({ stuck: 0, entered: 0 });
+    expect(most * 6000).toBeLessThan(1);
+  });
+  it('waits again for a town that was visited before and left', async () => {
+    setFootprint('hamlet', { pos: [300, 0], houses: 0.1, fields: 0.1, toward: [] });
+    const rig = rigAt([700, 0], 30), l = new Landing({ world: { places } } as unknown as Ctx, rig), trip = l.land([300, 0]);
+    await play(rig, l, 7);
+    setWays('hamlet', ways);
+    await play(rig, l, 6);
+    await trip;
+    expect(from(rig.pos, [300.1, 0.05])).toBeLessThan(1e-6);
+  });
   it('keeps to a point that was picked outside the streets', async () => {
     setWays('hamlet', { blocked: () => false, spot: () => ({ pos: [300, 0], headingDeg: 0, miles: 0.5 }) });
     const rig = rigAt([300.5, -0.1], 0.3), l = new Landing({ world: { places } } as unknown as Ctx, rig), trip = l.land([300.5, 0]);

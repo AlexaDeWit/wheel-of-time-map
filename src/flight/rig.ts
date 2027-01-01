@@ -225,36 +225,47 @@ export class Rig {
     if (end) { this.trip = null; this.cut = false; trip.done(); }
   }
 
-  /** Which way is out, summed over what is solid within `room` miles. Null where all is open. */
-  private wallsNear(x: number, y: number, room: number): [number, number] | null {
-    let nx = 0, ny = 0, hit = this.blocked([x, y]);
+  /** Is there something solid here or within `room` miles? */
+  private tight(x: number, y: number, room: number): boolean {
+    if (this.blocked([x, y])) return true;
+    for (let i = 0; i < (room ? 16 : 0); i++) if (this.blocked([x + Math.cos((i * Math.PI) / 8) * room, y + Math.sin((i * Math.PI) / 8) * room])) return true;
+    return false;
+  }
+  /** Moves on foot, never further than asked for in one go. Near a wall one turns aside just enough to keep clear of it. */
+  private walk(dx: number, dy: number) {
+    const [x, y] = this.pos, far = Math.hypot(dx, dy);
+    if (!far) return;
+    if (this.blocked(this.pos)) { this.moveTo(x + dx, y + dy); return; } // inside a building: always let people out
+    const ahead = [0, 1, 2, 3].every((k) => !this.blocked([x + (dx / far) * k * ARM, y + (dy / far) * k * ARM]));
+    for (const room of [ARM, ARM / 2, 0]) { // the second is for narrow alleys, the last for a doorstep
+      if (this.tight(x, y, room)) continue;
+      const to = (deg: number): XY => {
+        const c = Math.cos(deg * RAD), s = Math.sin(deg * RAD);
+        return [x + (dx * c - dy * s) * c, y + (dy * c + dx * s) * c];
+      };
+      const open = (deg: number) => !this.tight(...to(deg), room);
+      let aside = open(0) ? 0 : NaN;
+      // With a clear way ahead it is an alley, or a corner to squeeze past: then don't turn far.
+      for (let a = 20; aside !== aside && a <= (ahead && room ? 60 : 80); a += 20) aside = open(a) ? a : open(-a) ? -a : NaN;
+      if (aside !== aside) { if (ahead) continue; return; }
+      for (let i = 0, no = aside - Math.sign(aside) * 20; aside && i < 4; i++) { const mid = (aside + no) / 2; if (open(mid)) aside = mid; else no = mid; }
+      this.moveTo(...to(aside));
+      break;
+    }
+    this.easeOff(far / 2);
+  }
+  /** Steps a little away from a wall that is too close, if there is room on the other side. */
+  private easeOff(by: number) {
+    const [x, y] = this.pos;
+    let nx = 0, ny = 0;
     for (let i = 0; i < 16; i++) {
       const ux = Math.cos((i * Math.PI) / 8), uy = Math.sin((i * Math.PI) / 8);
-      if (this.blocked([x + ux * room, y + uy * room])) { hit = true; nx -= ux; ny -= uy; }
+      if (this.blocked([x + ux * ARM, y + uy * ARM])) { nx -= ux; ny -= uy; }
     }
-    return hit ? [nx, ny] : null;
-  }
-  /** Moves on foot. A wall pushes back just far enough to keep clear of it, which makes one slide along it. */
-  private walk(dx: number, dy: number) {
-    const [x, y] = this.pos, qx = x + dx, qy = y + dy, far = Math.hypot(dx, dy);
-    if (!far) return;
-    if (this.blocked(this.pos)) { this.moveTo(qx, qy); return; } // inside a building: always let people out
-    for (const room of [ARM, ARM / 2]) { // the second is for narrow alleys
-      const out = this.wallsNear(qx, qy, room);
-      if (!out) { this.moveTo(qx, qy); return; }
-      const n = Math.hypot(...out);
-      if (n < 0.1) continue;
-      const open = (t: number) => !this.wallsNear(qx + (out[0] / n) * t, qy + (out[1] / n) * t, room);
-      let lo = 0, hi = room * 1.3;
-      if (!open(hi)) continue;
-      for (let i = 0; i < 8; i++) { const mid = (lo + hi) / 2; if (open(mid)) hi = mid; else lo = mid; }
-      const tx = qx + (out[0] / n) * hi, ty = qy + (out[1] / n) * hi;
-      // Pushed back at the mouth of an alley, with nothing straight ahead? Then squeeze in.
-      const ahead = (d: number) => this.blocked([x + (dx / far) * d, y + (dy / far) * d]);
-      if (room === ARM && ((tx - x) * dx + (ty - y) * dy) / far < far * 0.3 && ![1, 2, 3].some((k) => ahead(k * ARM))) continue;
-      this.moveTo(tx, ty);
-      return;
-    }
+    const n = Math.hypot(nx, ny);
+    if (n < 0.1) return;
+    nx /= n; ny /= n;
+    if (!this.blocked([x + nx * by, y + ny * by]) && !this.tight(x + nx * ARM * 1.1, y + ny * ARM * 1.1, ARM)) this.moveTo(x + nx * by, y + ny * by);
   }
   /** The direction to look in from p: `heading` if one can see some way along it, else the most open one. */
   outlook(p: XY, heading: number): number {
@@ -278,7 +289,7 @@ export class Rig {
   openNear(p: XY, miles: number): XY | null {
     for (let r = 0; r <= miles; r += ARM * 1.5) for (let i = 0; i < (r ? 16 : 1); i++) {
       const q: XY = [p[0] + r * Math.cos((i * Math.PI) / 8), p[1] + r * Math.sin((i * Math.PI) / 8)];
-      if (!this.blocked(q) && !this.wallsNear(q[0], q[1], ARM)) return q;
+      if (!this.tight(q[0], q[1], ARM)) return q;
     }
     return null;
   }

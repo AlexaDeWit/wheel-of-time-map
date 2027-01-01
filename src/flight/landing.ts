@@ -34,11 +34,12 @@ export class Landing {
     this.cancel();
     if (rig.clear > 0.05) this.from = clamp(rig.clear, 0.3, 3);
     const asked = p ?? this.aim(), goal = this.goalAt(asked), spot = this.spotFor(goal), { town } = goal;
-    if (spot || !town || footprints.has(town.id) || !isTown(town)) return this.down(goal, spot);
+    const here = this.miles(rig.pos, goal.p) < 2 && rig.clear < 3; // towns far away forget their streets, but not where they stood
+    if (spot || !town || !isTown(town) || (here && footprints.has(town.id))) return this.down(goal, spot);
     // Its streets are laid out once it is near. Go there if need be, and look at it meanwhile.
     return new Promise((done) => {
       const wait = () => { this.wait = { asked, left: PATIENCE, askIn: 0, done }; };
-      if (this.miles(rig.pos, goal.p) < 2 && rig.clear < 3) { wait(); return; }
+      if (here) { wait(); return; }
       void rig.flyTo(goal.p, { altitudeMiles: rig.groundAt(goal.p) + clamp(rig.clear, 0.3, HOVER), look: true }).then(() => {
         if (rig.cut) done(); else wait();
       });
@@ -89,7 +90,7 @@ export class Landing {
   private goalAt(p: XY): Goal {
     const { places } = this.ctx.world;
     const model = places.find((t) => this.miles(p, t.pos) < (STAND_BACK[t.landmark ?? t.id]?.within ?? 0));
-    if (model) return { p: [model.pos[0], model.pos[1] - STAND_BACK[model.landmark ?? model.id].back], facing: model.pos, town: this.townNear(p, 1) };
+    if (model) return { p: [model.pos[0], model.pos[1] - STAND_BACK[model.landmark ?? model.id].back], facing: model.pos, town: this.townNear(p, 1, isTown) };
     const town = this.townNear(p, 0.01);
     return { p: (town && footprints.get(town.id)?.pos) || p, town }; // a town recorded in the water is drawn on the bank
   }
@@ -97,10 +98,10 @@ export class Landing {
     const { rig } = this, aim = rig.isSky(0, 0) ? rig.pos : rig.grip(0, 0).p;
     return this.townNear(aim, clamp(rig.clear * 0.5, 1, 400))?.pos ?? aim;
   }
-  private townNear(p: XY, miles: number): Place | null {
+  private townNear(p: XY, miles: number, fits: (t: Place) => boolean = (t) => TOWNS.has(t.type)): Place | null {
     let best: Place | null = null, rank = Infinity;
     for (const t of this.ctx.world.places) {
-      if (!TOWNS.has(t.type)) continue;
+      if (!fits(t)) continue;
       const far = this.miles(p, t.pos), r = t.importance * 1.5 + far / miles;
       if (far < miles && r < rank) { rank = r; best = t; }
     }
