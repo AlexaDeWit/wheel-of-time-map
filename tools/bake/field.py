@@ -453,16 +453,22 @@ class Field:
         for width, track in self.passes:
             h = np.where(land, self._notch(x, y, step, h, width, track), h)
         lake = np.zeros(len(x), bool)
+        near = []
         for _, rings, level in self.lakes:
             x0, y0, x1, y1 = rings.track.box
             idx = np.flatnonzero((x > x0) & (x < x1) & (y > y0) & (y < y1) & land)
             if len(idx):
                 d = rings.signed(x[idx], y[idx])
-                bank = level + 8 + (25 + bulk[idx] / 14) * np.maximum(-d, 0) ** 1.15
-                # The shore is a little above the water, and land farther off has its own shape again.
-                shaped = blend(h[idx], np.clip(h[idx], level + 5 * smooth(-d), bank), smooth((40 + d) / 25))
-                h[idx] = np.where(d > 0, level, shaped)
+                near.append((idx, d, level, smooth((25 + d) / 15)))  # land farther off keeps its own shape
                 lake[idx[d > 0]] = True
+        # Every shore is raised before any is cut down, so the order of the lakes is nothing.
+        for idx, d, level, share in near:
+            h[idx] = blend(h[idx], np.maximum(h[idx], level + 5 * smooth(-d)), share)
+        for idx, d, level, share in near:
+            bank = level + 8 + (25 + bulk[idx] / 14) * np.maximum(-d, 0) ** 1.15
+            h[idx] = blend(h[idx], np.minimum(h[idx], bank), share)
+        for idx, d, level, _ in near:
+            h[idx] = np.where(d > 0, level, h[idx])
         carved = np.zeros(len(x), bool)
         near = [q for _, track in self.rivers if (q := track.query(x, y)) is not None]
         for idx, d, cols, *_ in near:  # land drains to the river, so none beside it lies lower than its banks

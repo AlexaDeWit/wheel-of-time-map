@@ -12,6 +12,8 @@ import { Course } from '../water/course';
 const FROM_DEPTH = 5;
 /** Numbers a segment: both ends (x, y), half the width there, the water's height there. */
 export const SEGMENT = 8;
+/** What shapes a tile: stretches of river and shore, and the lakes. */
+export interface Water { segments: Float64Array; lakes: { ring: XY[]; levelFt: number }[] }
 const REACH = 8, FULL = 4;        // miles from the channel over which land is shaped, and shaped in full
 const BANK_FT = 4, RISE = 10;     // the land beside water stands this much above it, and more for each mile away
 const TRACE_FT = 12;              // about how much of the shape of low land is left
@@ -29,6 +31,7 @@ export class Channels {
   private readonly fine: number[] = [];
   private readonly coarse: number[] = [];
   private readonly cells = [new Map<string, number[]>(), new Map<string, number[]>()];
+  private readonly lakes: { ring: XY[]; levelFt: number; box: [number, number, number, number] }[] = [];
   private readonly lap: number;
   private readonly columns: number;
 
@@ -47,6 +50,8 @@ export class Channels {
     for (const r of world.regions) if (r.type === 'lake') r.rings.forEach((ring, k) => {
       const own = r.levelsFt?.[k];
       if (own === undefined) return;
+      const level = ring.map(([x, y]): XY => [x - Math.round((x - ring[0][0]) / this.lap) * this.lap, y]), xs = level.map((p) => p[0]), ys = level.map((p) => p[1]);
+      this.lakes.push({ ring: level, levelFt: own, box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] });
       const at = ([x, y]: XY) => ({ x, y, halfWidth: 0, own });
       ring.forEach((p, i) => { for (const set of [0, 1]) this.add(set, at(p), at(ring[(i + 1) % ring.length])); });
     });
@@ -65,8 +70,8 @@ export class Channels {
 
   private key(i: number, j: number) { return `${((i % this.columns) + this.columns) % this.columns}/${j}`; }
 
-  /** The segments that shape a tile, its border included. Undefined where there are none. */
-  near({ z, tx, ty }: TileId): Float64Array | undefined {
+  /** The water that shapes a tile, its border included. Undefined where there are none. */
+  near({ z, tx, ty }: TileId): Water | undefined {
     if (z < FROM_DEPTH) return undefined;
     const set = z < SPARSE_DEPTH ? 1 : 0, all = set ? this.coarse : this.fine, s = tileSize(z), more = REACH + spareOf(z) + 1 + s / 64, found = new Set<number>();
     const x0 = tx * s - more, x1 = (tx + 1) * s + more, y0 = ty * s - more, y1 = (ty + 1) * s + more, mid = (x0 + x1) / 2;
@@ -82,7 +87,11 @@ export class Channels {
       if (Math.max(g[0], g[2]) + wide < x0 || Math.min(g[0], g[2]) - wide > x1 || Math.max(g[1], g[3]) + wide < y0 || Math.min(g[1], g[3]) - wide > y1) continue;
       out.push(...g);
     }
-    return out.length ? new Float64Array(out) : undefined;
+    const lakes = this.lakes.flatMap(({ ring, levelFt, box: [west, south, east, north] }) => {
+      const shift = Math.round((mid - (west + east) / 2) / this.lap) * this.lap;
+      return west + shift < x1 && east + shift > x0 && south < y1 && north > y0 ? [{ ring: ring.map(([x, y]): XY => [x + shift, y]), levelFt }] : [];
+    });
+    return out.length || lakes.length ? { segments: new Float64Array(out), lakes } : undefined;
   }
 }
 
@@ -121,8 +130,28 @@ function listen(x: number, y: number, segments: Float64Array, near: ArrayLike<nu
 
 const offs = new Float32Array(LATTICE * LATTICE), banks = new Float32Array(LATTICE * LATTICE), highs = new Float32Array(LATTICE * LATTICE);
 
+/** The bed of every sample inside a lake, a little under its water, and a great height elsewhere. */
+function lakeFloors(lakes: Water['lakes'], west: number, north: number, step: number): Float32Array | null {
+  if (!lakes.length) return null;
+  const floor = new Float32Array(N * N).fill(GONE * 10), cuts: number[] = [];
+  for (const { ring, levelFt } of lakes) for (let r = 0; r < N; r++) {
+    const y = north - (r - 1) * step;
+    cuts.length = 0;
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      const [ax, ay] = ring[i], [bx, by] = ring[j];
+      if (ay > y !== by > y) cuts.push(((bx - ax) * (y - ay)) / (by - ay) + ax);
+    }
+    cuts.sort((a, b) => a - b);
+    for (let i = 0; i + 1 < cuts.length; i += 2) {
+      const last = Math.min(N - 1, Math.floor((cuts[i + 1] - west) / step + 1));
+      for (let c = Math.max(0, Math.ceil((cuts[i] - west) / step + 1)); c <= last; c++) floor[r * N + c] = Math.min(floor[r * N + c], levelFt - 1);
+    }
+  }
+  return floor;
+}
+
 /** Shapes the heights of a tile. Every bank is raised before any channel is cut, so the order of segments is nothing. */
-export function carve({ z, tx, ty }: TileId, segments: Float64Array, biome: Uint8Array, from: Float32Array, pads: Pad[]): Float32Array {
+export function carve({ z, tx, ty }: TileId, { segments, lakes }: Water, biome: Uint8Array, from: Float32Array, pads: Pad[]): Float32Array {
   const out = from.slice(), size = tileSize(z), step = size / CELLS, spare = spareOf(z), west = tx * size, north = (ty + 1) * size;
   const near = new Int32Array(segments.length / SEGMENT), sparse = z >= SPARSE_DEPTH, close = sparse ? 2 * SPARSE * step + 0.1 : REACH;
   if (sparse) {
@@ -133,6 +162,7 @@ export function carve({ z, tx, ty }: TileId, segments: Float64Array, biome: Uint
       offs[k] = ask.off; banks[k] = ask.bank; highs[k] = ask.high;
     }
   }
+  const floor = lakeFloors(lakes, west, north, step);
   for (let r0 = 0; r0 < N; r0 += BLOCK) for (let c0 = 0; c0 < N; c0 += BLOCK) {
     const r1 = Math.min(N, r0 + BLOCK), c1 = Math.min(N, c0 + BLOCK);
     const mx = west + ((c0 + c1 - 1) / 2 - 1) * step, my = north - ((r0 + r1 - 1) / 2 - 1) * step, far = (BLOCK / 2) * step * Math.SQRT2 + spare + close;
@@ -143,10 +173,11 @@ export function carve({ z, tx, ty }: TileId, segments: Float64Array, biome: Uint
       const reach = far + Math.max(segments[k + 4], segments[k + 5]);
       if (ex * ex + ey * ey < reach * reach) near[count++] = k;
     }
-    if (!count && !sparse) continue;
+    if (!count && !sparse && !floor) continue;
     for (let r = r0; r < r1; r++) for (let c = c0; c < c1; c++) {
       const n = r * N + c, b = biome[n];
       if (b === Biome.Ocean || b === Biome.Shallows) continue;
+      if (floor && floor[n] < GONE * 10) { out[n] = floor[n]; continue; }
       const x = west + (c - 1) * step, y = north - (r - 1) * step;
       let bank: number, high: number, off: number;
       if (sparse) {

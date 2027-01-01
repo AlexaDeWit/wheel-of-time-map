@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { World, XY } from '../../contracts';
-import { isFilled, laidOver } from '../../core/pad';
+import { isFilled, laidOver, milesOutside } from '../../core/pad';
 import { padsOf } from '../../core/pads';
 import { tileKey, tilePath, tileSize, type TileId } from '../../core/tiles';
 import { Course } from '../water/course';
@@ -13,6 +13,21 @@ import { prepare, type Grown } from './prepare';
 import { drawnFt } from './surface';
 
 const SPOTS = 3; // a river
+
+/** Points spread over a ring, clear of its shore by more than a triangle. */
+function inside(ring: XY[], lap: number): XY[] {
+  const at = ring.map(([x, y]): XY => [x - Math.round((x - ring[0][0]) / lap) * lap, y]), out: XY[] = [];
+  const xs = at.map((p) => p[0]), ys = at.map((p) => p[1]), x0 = Math.min(...xs), y0 = Math.min(...ys), w = Math.max(...xs) - x0, h = Math.max(...ys) - y0;
+  for (let i = 1; i < 8; i++) for (let j = 1; j < 8; j++) {
+    const x = x0 + (w * i) / 8, y = y0 + (h * j) / 8;
+    const clear = at.every(([ax, ay], k) => {
+      const [bx, by] = at[(k + 1) % at.length], dx = bx - ax, dy = by - ay, t = Math.min(1, Math.max(0, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
+      return Math.hypot(x - ax - t * dx, y - ay - t * dy) > 0.2;
+    });
+    if (clear && milesOutside(at, x, y) === 0) out.push([x, y]);
+  }
+  return out;
+}
 
 describe.each(['public/test-world', ...(process.env.BAKE ? [process.env.BAKE] : [])])('water in %s', (root) => {
   const world = JSON.parse(readFileSync(`${root}/world.json`, 'utf8')) as World, pads = [...padsOf(world).values()], channels = new Channels(world);
@@ -61,6 +76,8 @@ describe.each(['public/test-world', ...(process.env.BAKE ? [process.env.BAKE] : 
     const elevFt = ground(11), wrong: string[] = [];
     for (const r of world.regions) if (r.type === 'lake') r.rings.forEach((ring, k) => {
       const level = r.levelsFt![k];
+      // The water is drawn a foot above this, over the whole ring.
+      for (const [x, y] of inside(ring, lap)) if (elevFt(x, y) > level + 1) wrong.push(`${r.id}: ground ${(elevFt(x, y) - level).toFixed(1)} ft above the water at ${x}, ${y}`);
       for (let n = 0; n < 12; n++) {
         const i = Math.floor((n * ring.length) / 12), [x, y] = ring[i], [bx, by] = ring[(i + 1) % ring.length], run = Math.hypot(bx - x, by - y) || 1;
         for (const side of [-1, 1]) {

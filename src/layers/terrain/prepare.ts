@@ -5,7 +5,7 @@
 // must therefore be a function of world position and of samples that both neighbours hold.
 import { Biome, FEET_PER_MILE, TILE_SAMPLES } from '../../contracts';
 import { levelled, padsIn, type Pad } from '../../core/pad';
-import { carve } from './channels';
+import { carve, type Water } from './channels';
 import { decodeTile, TILE_STRIDE, tileSize, type TileData, type TileId } from '../../core/tiles';
 
 const N = TILE_STRIDE, CELLS = TILE_SAMPLES - 1;
@@ -22,7 +22,7 @@ export interface Job {
   /** Ground to make level, of the whole map or only what touches this tile. */
   pads?: Pad[];
   /** Rivers and lake shores near the tile, from Channels.near(). */
-  channels?: Float64Array;
+  channels?: Water;
 }
 export interface Prepared {
   data: Grown;

@@ -11,6 +11,7 @@
 | `npm run bake` | Builds the real world from `world/` into `public/world`, in about 5 minutes on 4 cores. Needs `pip install -r tools/requirements.txt`. See `WORLD.md` |
 | `npm run flight` | Flies a route over `dist/` on a phone and a desktop screen. Screenshots go to `out/flight`. Run `npm run build` first |
 | `npm run smoothness` | Flies fixed routes and reports hitches. See [SMOOTHNESS.md](SMOOTHNESS.md) |
+| `npm run steady` | Turns on the spot and fails if the ground changes. See [SMOOTHNESS.md](SMOOTHNESS.md) |
 | `npm run check` | All of it, as CI does. Tool tests need `pip install -r tools/requirements.txt` |
 
 If Chromium is missing, run `npx playwright install chromium`.
@@ -43,6 +44,7 @@ Layers start at the same time, so `ctx.terrain.elevFt()` can return 0 or a coars
 `src/layers/terrain` draws all of it in one call, from tiles held in two texture arrays.
 
 - Tiles sharpen near the camera and fade back into their parents' shape far off, so distant ground is drawn coarser than `elevFt()` reports. Anything draped over it needs a lift that grows with distance. Near the camera `elevFt()` reads the very triangles that are drawn, so seat things on it with no lift.
+- All the ground round the camera stays loaded, in view or not, so turning changes nothing. `maxTiles` and `reach` are set together for this. Never let what is in view decide how far detail reaches. `npm run steady` checks it: see [SMOOTHNESS.md](SMOOTHNESS.md).
 - A landmark that lays its own ground, such as Tar Valon, puts a `pad.ts` in its folder. The terrain is then level just under it, `elevFt()` gives the landmark's floor, and roads and rivers stop at its outline. Its `patch()` must follow `ground.at()` on the banks. See `src/core/pad.ts`.
 - `src/layers/terrain/ground.test.ts` fails if `elevFt()` and the drawn ground part, or if Tar Valon leaves its ground.
 - Where no finer tile is baked, the layer grows one from its parent: smoothed, plus relief that suits the biome and gullies that run down its slopes. `elevFt()` and `cover()` include it, so they match the ground on screen near the camera and not the recorded elevation of a place or line. Lakes, cities and beaches get no added relief.
@@ -131,8 +133,11 @@ A folder in `src/landmarks`, with the same name as `landmark` on its place. A pl
 - `culture` on a place picks a kit in `src/layers/settlements/kits.ts`. An unknown one falls back to the region's kit, then to `generic`. What the books say about one town goes in `own` in the same file.
 - A town is laid out from the ground it stands on: roads that reach it become gates, and rivers and sea stay clear. One recorded in the water is drawn on the nearer bank.
 - A town scales with `propScale` round its centre, streets and all, so it uses `placed()` in `settlements/seat.ts` and not `seated()`. A pack's material must take scene positions from `mvPosition`.
+- A town is split into districts of about 1,000 ft, and each picks its own detail. Far off, a few swollen shapes stand for many houses. Nearer, each terrace is there at its own size. Within about a quarter of a mile on a phone, `close.ts` swaps the terrace for row houses at true size, with doors, yards, gardens and thin paving. Check a town from 9 ft up as well as from the air.
+- `standingSpot()` in `settlements/footprint.ts` gives an open place to stand in the nearest street, and the way to look.
+- Tar Valon's houses are in `settlements/tar-valon.ts`. They stand on the level of its landmark and use the landmark's ground plan.
 - A place can have a plan of its own, drawn by hand: see `emonds-field.ts` and `drawn` in `plan.ts`. It stays exactly on its position, and it draws its own water, so its river line should start where the plan ends.
-- Nothing may read as a loose piece on the cloth. Trees are for low flight only: they stand where tree cover is above 0.35 and sink into the ground a few miles off, where the style's own ground shows the woods. Fields join into one quilt, and a town's floor holds its houses together from afar.
+- Nothing may read as a loose piece on the cloth. Trees are for low flight only: they stand where tree cover is above 0.35, grow into one canopy with distance and sink into the ground within a few miles, or as the camera climbs, where the style's own ground shows the woods. Fields join into one quilt, and a town's floor holds its houses together from afar.
 - Trees need `cover()` on the terrain service. Without it there are none.
 
 ## The test world

@@ -197,6 +197,14 @@ def check_valleys(world, tiles, say):
     for r in world["regions"]:
         if r["type"] == "lake" and len(r.get("levelsFt", [])) != len(r["rings"]):
             say(f"lake {r['id']} has no level for each of its rings")
+            continue
+        for ring, level in zip(r["rings"], r.get("levelsFt", [])) if r["type"] == "lake" else ():
+            x, y = np.mean(ring, axis=0)
+            # Tiles of depth 4 hold heights in steps of 8 ft.
+            spots = [at(x + (px - x) * k, y + (py - y) * k) for px, py in ring[::5] for k in (0, 0.5, 0.8)]
+            off = [s[1] - level for s in spots if s and int(s[0].split("/")[0]) >= 4 and s[2] == LAKE and abs(s[1] - level) > 5]
+            if off:
+                say(f"lake {r['id']} is not level: {max(off, key=abs):.0f} ft off at {round(x)}, {round(y)}")
 
 
 def check_against(world, old, target, say):
