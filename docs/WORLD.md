@@ -39,11 +39,11 @@ How people live is not in `world/`, and the bake doesn't read it. It is in `rese
 
 The `ring` of a `land` gives its broad shape: how many gulfs, capes and arms, and where. `tools/solve/coasts.py` turns it into a coast such as a real one and writes `world/skeleton/coasts.json`, which the bake uses in its place. Land without an entry there, such as the ice, is only roughened. The script takes about three minutes. The bake stops if the skeleton has changed since it was run.
 
-Near the drawn line, land is carried on out to sea and worn by rain into ridges and valleys, as for the mountains. Then the sea rises. Valleys become bays, ridges become headlands and islands. Waves close small bays on low coasts and build barrier islands with lagoons. The line stays as drawn near towns and cliffs, and no road or river is drowned. The heart of every drawn island, arm and channel stays what it was.
+Near the drawn line, land is carried on out to sea and worn by rain into ridges and valleys, as for the mountains. Then the sea rises. Valleys become bays, ridges become headlands and islands. Waves close small bays on low coasts and build barrier islands with lagoons. The line stays as drawn near towns and cliffs, and no road or river is drowned. The middle of every drawn island stays land, and lands that were drawn apart stay apart.
 
 How far all this goes depends on the kind of coast, in `KINDS`. `COASTS` in `tools/solve/design.py` says where the books call for one: the unbroken cliffs of World's End, the reefs and islets of the Shadow Coast and Windbiter's Finger, the dark cliffs of Toman Head. Each has its basis and reason. Elsewhere mountains by the sea give drowned valleys, or fjords in the far north and south, and low country gives bays and beaches. Every single bay, islet and lagoon is our invention.
 
-To look at one land without writing anything: `python3 tools/solve/coasts.py --only westlands --picture out/coast.png --box -2000 -1950 -900 -1150`.
+To look at one land and leave `coasts.json` alone: `python3 tools/solve/coasts.py --only westlands --picture out/coast.png --box -2000 -1950 -900 -1150`. Its rings land beside the picture.
 
 ## Mountains
 

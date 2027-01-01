@@ -86,14 +86,14 @@ MOVE = {
 # ---- Land -------------------------------------------------------------------------------------
 B, F, T, I, E, G = "bandar-eban", "falme", "tanchico", "illian-city", "ebou-dar", "godan"
 MAINLAND = [
-    [-1130, 1370], [-1240, 1200], [-1262, 1010], [-1215, 860], [-1196, 780], [-1240, 530], [-1300, 350], [-1360, 245],   # Saldaea, World's End
+    [-1130, 1370], [-1240, 1200], [-1262, 1010], [-1215, 860], [-1196, 780], [-1212, 700], [-1228, 610], [-1240, 530], [-1270, 440], [-1300, 350], [-1360, 245],   # Saldaea, World's End
     [-1480, 190], [-1640, 120], P(B, 0, 62), P(B, -8, 12), P(B, -5, 0), P(B, -9, -14), [-1835, -130], [-1790, -280], [-1765, -410],  # Arad Doman, Almoth Plain
     [-1790, -465], [-1870, -482], [-1970, -503], P(F, -12, 24), P(F, -2, 3), P(F, -2, -2), P(F, -12, -22),   # Toman Head
     [-1990, -622], [-1880, -650], [-1780, -668], [-1740, -720], [-1755, -820], [-1805, -910],               # Tarabon
     P(T, -6, 4), P(T, -8, -14), P(T, -3, -12), P(T, -2, -2), P(T, 3, -2), P(T, 6, -10), P(T, 14, -16),       # Tanchico Bay
     [-1835, -1080], [-1775, -1190], [-1725, -1310], [-1695, -1420], [-1700, -1500],                          # Shadow Coast
     [-1745, -1580], [-1800, -1665], [-1835, -1728], [-1805, -1732], [-1715, -1650], [-1620, -1570],          # Windbiter's Finger
-    [-1490, -1565], [-1360, -1595], [-1240, -1645], [-1140, -1698], P(E, -46, -26), P(E, -30, -24), P(E, -20, -14), P(E, -12, -5), P(E, -1, -2), P(E, 3, -2), P(E, 15, -6), P(E, 24, -15), P(E, 32, -25),
+    [-1490, -1565], [-1360, -1595], [-1240, -1645], [-1140, -1698], P(E, -28, -15), P(E, -10, -13), P(E, -4, -11), P(E, -3, -5), P(E, -1, -2), P(E, 3, -2), P(E, 5, -6), P(E, 5, -11), P(E, 12, -14), P(E, 24, -16),
     [-990, -1738], [-900, -1712], [-830, -1675], P("arran-head", 0, -12), P("arran-head", 14, 4),            # Altara
     [-772, -1500], [-735, -1405], [-650, -1375], [-585, -1420], [-555, -1540], [-535, -1660], [-500, -1780],  # Kabal Deep
     P(I, -10, 6), P(I, -3, -4), P(I, 10, -10), [-370, -1838], [-260, -1770], [-130, -1705], [0, -1668], [70, -1645],
@@ -115,7 +115,6 @@ ISLANDS = {
     "far-aryth-isles-1": (P("far-aryth-isles"), 50, 30, 10), "far-aryth-isles-2": (P("far-aryth-isles", -95, 40), 30, 18, 50), "far-aryth-isles-3": (P("far-aryth-isles", 80, -60), 26, 17, -30),
     "dhoom-isle-1": ([-1290, 838], 24, 12, 0), "dhoom-isle-2": ([-1350, 850], 17, 9, 10), "dhoom-isle-3": ([-1412, 844], 11, 7, -10),
     "finger-rock-1": ([-1852, -1752], 8, 4, 55), "finger-rock-2": ([-1868, -1778], 6, 3, 50), "finger-rock-3": ([-1888, -1802], 4, 2.5, 50),
-    "shadow-coast-isle-1": ([-1716, -1478], 6, 3, 70), "shadow-coast-isle-2": ([-1722, -1420], 5, 3, 80), "shadow-coast-isle-3": ([-1560, -1590], 7, 3, 10),
     "marendalar": (P("marendalar"), 170, 95, 60), "seanchan-western-island": (P("seanchan-western-island"), 110, 60, 80), "seanchan-southwestern-island": (P("seanchan-southwestern-island"), 120, 70, 10),
     "seanchan-northwest-isles-1": ([-15920, 50], 60, 34, 40), "seanchan-northwest-isles-2": ([-15990, 145], 38, 22, 70),
     "seanchan-northeast-isles-1": ([-12270, 950], 58, 30, -20), "seanchan-northeast-isles-2": ([-12165, 890], 40, 22, 10), "seanchan-northeast-isles-3": ([-12230, 1040], 26, 15, 50),
@@ -159,14 +158,13 @@ COASTS = {
     "drowned-lands": ("marsh", [[640, -1590], [692, -1660], [712, -1740], [798, -1700], [860, -1690]], 45, "inferred", "The Drowned Lands are swamp down to the sea."),
     "termool": ("sands", [[960, -1790], [1100, -1830], [1405, -1826], [1731, -1908]], 70, "inferred", "The dunes of the Termool run down to the coast."),
     "almoth-shore": ("mixed", [[-1835, -130], [-1790, -280], [-1765, -410]], 50, "guess", "Low, open country."),
-    "blight-west": ("isles", [[-1230, 900], [-1240, 830]], 60, "inferred", "Mountains that run on into the sea as broken islands."),
     "seanchan-north-west": ("isles", [[-15700, 250], [-15600, -50], [-15250, 700]], 260, "inferred", "The guide's map strews the corner with islands. Ours are not the same ones."),
     "seanchan-north-east": ("isles", [[-12900, 1000], [-12700, 900], [-12550, 600]], 260, "inferred", "The guide's map strews the corner with islands. Ours are not the same ones."),
     "sea-folk-isles": ("isles", "land:aile-", 70, "guess", "Scattered groups of islands. The books don't count them."),
     "southern-isles": ("isles", "land:southern-sea-folk-isles", 70, "guess", "Scattered groups of islands. The books don't count them."),
     "far-aryth-isles": ("isles", "land:far-aryth-isles", 70, "guess", "Scattered groups of islands. The books don't count them."),
     "tremalking": ("rias", "land:tremalking", 110, "inferred", "The largest of the islands, and mountainous (TPoD 1)."),
-    "cindaking": ("rias", "land:cindaking", 90, "inferred", "Cantorin's harbour is a wide, lopsided bowl (TSR 1)."),
+    "cindaking": ("rias", "land:cindaking", 90, "guess", "Nothing is told of its shore."),
     "madmen": ("fjords", [[-1650, -5100], [0, -4600], [1500, -5400], [0, -6500], [-1650, -5100]], 500, "guess", "Torn by the Breaking and by volcanoes, and never mended."),
 }
 

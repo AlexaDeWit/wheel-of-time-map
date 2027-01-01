@@ -30,7 +30,7 @@ sys.path[:0] = [str(HERE), str(HERE.parent / "bake")]
 import curves  # noqa: E402
 import design as D  # noqa: E402
 import ranges  # noqa: E402
-from bake import coast_tag  # noqa: E402
+from bake import coast_tag, near_coast  # noqa: E402
 from noise import fbm, smooth  # noqa: E402
 
 CELL = 1.5           # miles
@@ -166,6 +166,17 @@ class Strip:
             t = ndimage.zoom(t, few, order=1, grid_mode=True, mode="nearest")
             full.append(np.pad(t, [(0, self.shape[0] - t.shape[0]), (0, self.shape[1] - t.shape[1])], mode="edge"))
         size, own = np.minimum(*full), np.where(sd > 0, *full)
+        # An island counts as what it is, also beside a continent.
+        names, n = ndimage.label(drawn)
+        ids = np.arange(n + 1)
+        deep, broad = ndimage.maximum(sd, names, ids), ndimage.sum_labels(drawn, names, ids) * CELL ** 2
+        own = np.where(drawn & (broad < 1e5)[names], deep[names], own)
+        # Halfway between two lands that were drawn apart runs a sound that stays open.
+        nearest = names[tuple(ndimage.distance_transform_edt(~drawn, return_distances=False, return_indices=True))]
+        seam = np.zeros(self.shape, bool)
+        seam[1:] |= nearest[1:] != nearest[:-1]
+        seam[:, 1:] |= nearest[:, 1:] != nearest[:, :-1]
+        sound_at = ndimage.distance_transform_edt(~seam).astype(np.float32) * CELL if seam.any() else np.full(self.shape, 1e3, np.float32)
         r, c = np.nonzero((sd < BAND) & (sd > -BAND))
         x, y = self.x0 + c * CELL, self.y0 + r * CELL
         s, small = sd[r, c], np.clip((size[r, c] / 70) ** 0.65, 0.12, 1)
@@ -218,9 +229,11 @@ class Strip:
         isles = fbm(x, y, 75, CELL, self.seed + 11, gain=1.25)
         f = np.where((v["isles"] > 0.05) & (s < 0), np.maximum(f, np.minimum(70 * (isles - 0.16 - 0.5 * (1 - v["isles"])) - 0.22 * np.maximum(-s - 25, 0), 6)), f)
 
-        # The heart of every island, arm and channel that was drawn stays what it is.
+        # The heart of every island that was drawn stays land.
         heart = own[r, c] * (0.55 + 3 * smooth((own[r, c] - 50) / 25))
         f = np.where(sd[r, c] > heart, np.maximum(f, 2), np.where(sd[r, c] < -heart, np.minimum(f, -2), f))
+
+        f = np.where(s < 0, np.minimum(f, sound_at[r, c] - 3 - 1.5 * fbm(x, y, 25, CELL, self.seed + 13)), f)
 
         # Near what people built, the line stays as drawn.
         calm = np.ones(len(x))
@@ -276,16 +289,17 @@ class Strip:
         found = [p for p in segments(g, self.x0, self.y0, CELL) if area(p) >= LEAST * 0.6]
         # Each piece belongs to the land whose drawn ring is nearest to its middle.
         trees = [(i, cKDTree(ring)) for i, ring in self.rings]
-        out = {}
+        out = {i: [] for i, _ in self.rings}  # one that has run into another keeps an empty entry
         for p in sorted(found, key=lambda p: -area(p)):
             closed = np.vstack([p, p[:1]])
             held = [i for i, ring in self.rings if curves.in_ring(closed, *ring[::max(1, len(ring) // 40)].T).mean() > 0.4]
-            i = held[0] if held else min(trees, key=lambda t: t[1].query(p[0])[0])[0]
+            i = max(held, key=lambda i: abs(area(dict(self.rings)[i]))) if held else min(trees, key=lambda t: t[1].query(p[0])[0])[0]
             out.setdefault(i, []).append(p)
         return out
 
 
 def prepare(geometry, places, lines):
+    at, places = places, near_coast(geometry, places)
     pos = np.array([p["pos"] for p in places], float)
     calm = cKDTree(pos)
     lands = [(f["id"], curves.natural(f["ring"], True, f.get("rough", 0.28), 11, calm, most=SWING)) for f in geometry
@@ -296,9 +310,9 @@ def prepare(geometry, places, lines):
     world = {
         "ranges": [(spaced(f["path"], 10), float(max(p[3] for p in f["path"]))) for f in geometry if f["kind"] == "range"],
         "rivers": [p for _, p in rivers],
-        "coasts": [(kind, spaced(resolve(line, places), 10) if not isinstance(line, str) else np.vstack([r[::8] for i, r in lands if i.startswith(line[5:])]), near, basis, why) for kind, line, near, basis, why in D.COASTS.values()],
+        "coasts": [(kind, spaced(resolve(line, at), 10) if not isinstance(line, str) else np.vstack([r[::8] for i, r in lands if i.startswith(line[5:])]), near, basis, why) for kind, line, near, basis, why in D.COASTS.values()],
         "calm": [(cKDTree(built), 7.0, 30.0),
-                 (cKDTree(np.vstack([spaced(f["path"], 2) for f in geometry if f["kind"] == "cliff"])), 2.0, 9.0)],
+                 (cKDTree(np.vstack([spaced(f["path"], 2) for f in geometry if f["kind"] == "cliff"])), 5.0, 25.0)],
         "dry": [(cKDTree(np.vstack([spaced(ln["points"], 2) for ln in lines if ln["type"] == "road"])), 6.0),
                 (cKDTree(np.vstack([p[:max(2, len(p) - int(6 / CELL))] for _, p in rivers])), 5.0),
                 (cKDTree(built), 5.0)],
@@ -367,9 +381,12 @@ def faults(rings, places, lines, geometry):
             turn = np.linspace(0, 2 * np.pi, 16)
             if not f.get("into") and ok[-1] and dry(f["path"][-1][0] + 5 * np.cos(turn), f["path"][-1][1] + 5 * np.sin(turn)).all():
                 bad.append(f"{f['id']} ends on land")
-    for f in geometry:  # two islands may have grown together
-        if f["kind"] == "land" and "ice-cap" not in f["id"] and f["id"] not in rings and not dry(*np.array([np.mean(f["ring"], 0)]).T)[0]:
-            bad.append(f"{f['id']} is gone")
+    for f in geometry:
+        if f["kind"] == "land" and "ice-cap" not in f["id"]:
+            if f["id"] not in rings:
+                bad.append(f"{f['id']} has no entry")
+            elif f["id"] in D.ISLANDS and not dry(*np.array([np.mean(f["ring"], 0)]).T)[0]:
+                bad.append(f"{f['id']} is gone")
     return bad
 
 
@@ -388,10 +405,12 @@ def picture(rings, path, box, width=1400):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--dir", type=pathlib.Path, default=ROOT / "world/skeleton")
-    ap.add_argument("--only", nargs="*", help="draw only these lands, for a picture, and write nothing")
+    ap.add_argument("--only", nargs="*", help="draw only these lands, for --picture, and leave coasts.json alone")
     ap.add_argument("--picture")
     ap.add_argument("--box", nargs=4, type=float, default=(-2300, -2000, 1000, 1400))
     a = ap.parse_args()
+    if a.only and not a.picture:
+        ap.error("--only needs --picture")
     geometry = json.loads((a.dir / "geometry.json").read_text())["features"]
     places, lines = (json.loads((a.dir / f"{n}.json").read_text()) for n in ("places", "lines"))
     strips = prepare(geometry, places, lines)

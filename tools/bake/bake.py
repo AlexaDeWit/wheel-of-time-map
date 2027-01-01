@@ -36,13 +36,17 @@ def read(path, default):
     return json.loads(path.read_text()) if path.exists() else default
 
 
-def coast_tag(geometry, places, lines):
-    """What coasts.json was drawn from, so that a stale one is noticed. Places far inland have no say in it."""
+def near_coast(geometry, places):
+    """The places that have a say in how coasts.json is drawn. Those far inland have none, so moving one doesn't make it stale."""
     rings = [np.array(f["ring"] + f["ring"][:1], float) for f in geometry if f["kind"] == "land"]
     coast = cKDTree(np.vstack([curves.roughen(r, 0, 20, 0) for r in rings]))
-    near = coast.query(np.array([p["pos"] for p in places], float))[0] < 250
+    return [p for p, d in zip(places, coast.query(np.array([p["pos"] for p in places], float))[0]) if d < 250]
+
+
+def coast_tag(geometry, places, lines):
+    """What coasts.json was drawn from, so that a stale one is noticed."""
     told = [[f for f in geometry if f["kind"] in ("land", "river", "range", "cliff")],
-            [[p["type"] == "island", p["pos"]] for p, n in zip(places, near) if n], [ln["points"] for ln in lines if ln["type"] == "road"]]
+            [[p["type"] == "island", p["pos"]] for p in near_coast(geometry, places)], [ln["points"] for ln in lines if ln["type"] == "road"]]
     return hashlib.sha256(json.dumps(told, sort_keys=True).encode()).hexdigest()[:16]
 
 

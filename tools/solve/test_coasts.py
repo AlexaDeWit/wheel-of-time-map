@@ -60,6 +60,24 @@ class World(unittest.TestCase):
         self.assertEqual([(a, b) for a, b in zip(x[wrong], y[wrong])], [])
         self.assertAlmostEqual(now.sum() / was.sum(), 1, delta=0.02)
 
+    def test_worlds_end_has_no_harbour(self):
+        """Sea that a circle 24 miles across can't reach is a bay. None along the cliffs is large."""
+        x, y = np.meshgrid(np.arange(-1450, -1050, 2.0), np.arange(270, 1000, 2.0))
+        land = np.zeros(x.size, bool)
+        for rs in self.coasts["rings"].values():
+            for r in rs:
+                land |= C.curves.in_ring(np.array(r + r[:1], float), x.ravel(), y.ravel())
+        land = np.pad(land.reshape(x.shape), 12, mode="edge")
+        disc = np.hypot(*np.mgrid[-6:7, -6:7]) <= 6
+        names, n = C.ndimage.label(C.ndimage.binary_closing(land, disc) & ~land)
+        self.assertLess(C.ndimage.sum_labels(names > 0, names, np.arange(1, n + 1)).max() * 4, 110)
+
+    def test_lands_drawn_apart_stay_apart(self):
+        islands = {f["id"] for f in self.geometry if f["kind"] == "land" and f["id"] in D.ISLANDS}
+        self.assertEqual([i for i in islands if not self.coasts["rings"][i]], [])
+        biggest = max(self.coasts["rings"], key=lambda i: max([C.area(np.array(r)) for r in self.coasts["rings"][i]], default=0))
+        self.assertIn(biggest, ("westlands", "seanchan-south"))
+
     def test_kinds_say_where_they_come_from(self):
         for i, (kind, line, near, basis, why) in D.COASTS.items():
             self.assertIn(kind, C.KINDS, i)

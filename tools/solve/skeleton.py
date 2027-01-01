@@ -167,7 +167,7 @@ class Skeleton:
                 u, v = rx * w * math.cos(a), ry * w * math.sin(a)
                 ring.append(r1((x + u * math.cos(t) - v * math.sin(t), y + u * math.sin(t) + v * math.cos(t))))
             base = i.rsplit("-", 1)[0] if i[-1].isdigit() else i
-            self.add_land(i, ring, base if base in self.f else {"finger-rock": "windbiters-finger", "shadow-coast-isle": "shadow-coast"}.get(base, "mountains-of-dhoom"))
+            self.add_land(i, ring, base if base in self.f else {"finger-rock": "windbiters-finger"}.get(base, "mountains-of-dhoom"))
         for i, (lo, hi) in D.ICE.items():
             ring = [[x, lo] for x in np.linspace(X0, X1, 12)] + [[x, hi] for x in np.linspace(X1, X0, 12)]
             self.add_land(i, [r1(p) for p in ring])
