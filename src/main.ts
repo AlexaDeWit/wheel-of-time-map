@@ -43,7 +43,7 @@ function startOver() {
   const clear = above < 30 / FEET_PER_MILE ? above : altitudeMiles;
   try { sessionStorage.setItem(KEY, JSON.stringify({ when: Date.now(), spot: [pos, clear, headingDeg, camera.rotation.x * 180 / Math.PI] } satisfies Left)); }
   catch { return tell('The map lost the graphics card and stopped.', true); } // without a note it could start over for ever
-  if (recorder) return tell('The phone took the graphics card away during the test flight. That is worth telling, too.', true);
+  if (recorder) { recorder.loseCard(); return; } // the report says so
   const go = () => { if (!document.hidden) location.reload(); };
   document.addEventListener('visibilitychange', go);
   go();

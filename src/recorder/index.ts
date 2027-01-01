@@ -38,7 +38,7 @@ export function install() {
   const heap = () => ((performance as any).memory?.usedJSHeapSize ?? 0) / 1048576, raf = window.requestAnimationFrame.bind(window);
   let last = 0, asking = false;
   window.requestAnimationFrame = (run) => raf((t) => {
-    const start = now(), heapMB = heap(), between = work;
+    const start = now(), heapMB = heap(), between = work, passes = map?.ctx.renderer.info.compute.calls;
     work = none();
     run(t);
     const end = now(), inside = work;
@@ -52,7 +52,7 @@ export function install() {
     // While one answer is on its way, asking again would only give it a second time.
     if (asking || !(r.backend as { trackTimestamp?: boolean }).trackTimestamp) return;
     asking = true;
-    const computed = r.info.compute.frameCalls > 0;
+    const computed = r.info.compute.calls !== passes;
     Promise.all([r.resolveTimestampsAsync('render'), computed ? r.resolveTimestampsAsync('compute') : 0]).then(([drawn, picked]) => {
       if (drawn) card.push({ leg: mine, ms: drawn + (picked ?? 0) });
     }).catch(() => { /* without the card's times, then */ }).finally(() => { asking = false; });
@@ -94,7 +94,9 @@ const wait = (ms: number) => new Promise<void>((r) => { setTimeout(r, ms); });
 let held: string[] = [];
 // The map lets go of every key when the page loses the focus, for instance to a notification.
 addEventListener('blur', () => { disturbed = true; held = []; });
-let disturbed = false;
+let disturbed = false, lost = false;
+/** The phone has taken the graphics card away. Ends the flight, if it has begun. */
+export function loseCard() { lost = true; }
 function hold(keys: string[]) {
   for (const code of held) if (!keys.includes(code)) dispatchEvent(new KeyboardEvent('keyup', { code }));
   for (const code of keys) if (!held.includes(code)) dispatchEvent(new KeyboardEvent('keydown', { code }));
@@ -190,9 +192,9 @@ export async function start(handle: MapHandle, short = false) {
   let hidden = false;
   disturbed = false;
   document.addEventListener('visibilitychange', () => { hidden ||= document.hidden; });
-  await fly((s) => { note.textContent = s; }, legs, () => hidden);
+  await fly((s) => { note.textContent = s; }, legs, () => hidden || lost);
   void awake?.release();
   matchBusy();
   const info = (renderer.backend as unknown as { device: GPUDevice & { adapterInfo?: GPUAdapterInfo } }).device.adapterInfo;
-  root.replaceChildren(report(legs, [`release ${world.meta.release}`, [info?.vendor, info?.architecture].filter(Boolean).join(' ') || 'unknown card', `${size.width}\u00d7${size.height}`, ...(hidden ? ['CUT SHORT: the page was hidden'] : disturbed ? ['DISTURBED: something came in front'] : [])], first === quality.tier ? first : `${first} to ${quality.tier}`));
+  root.replaceChildren(report(legs, [`release ${world.meta.release}`, [info?.vendor, info?.architecture].filter(Boolean).join(' ') || 'unknown card', `${size.width}\u00d7${size.height}`, ...(lost ? ['CUT SHORT: the phone took the graphics card away'] : hidden ? ['CUT SHORT: the page was hidden'] : disturbed ? ['DISTURBED: something came in front'] : [])], first === quality.tier ? first : `${first} to ${quality.tier}`));
 }
