@@ -24,6 +24,7 @@ export class Desk {
         job.done = data.done;
         this.open.delete(data.n);
       };
+      this.worker.onmessageerror = () => this.fallBack('a message was lost');
       this.worker.onerror = (e) => this.fallBack(e.message);
     } catch { this.fallBack(); }
   }

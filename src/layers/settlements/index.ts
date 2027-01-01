@@ -15,7 +15,7 @@ import { FLOOR, isDrawn, isTown, radiusFt, Use } from './plan';
 import { Walkable } from './spot';
 import { colour, EASE, Pool, RISEN, stocked, uBlocks, uSeen, WET, type Stock } from './pool';
 import { AT, BLOCK, PART, ROW } from './stock';
-import { isWet, readLines, survey, type Clear } from './site';
+import { isWet, readLines, survey, wetNow, type Clear } from './site';
 
 const BUDGET = { low: 16_000, mid: 24_000, high: 50_000 } as const; // far parts in view at once
 /** Triangles drawn at once. Over this, details come in later. */
@@ -40,12 +40,12 @@ interface District extends Omit<DistrictNumbers, 'far'> {
   row: [houses: number, fields: number, ground: number, walls: number];
 }
 /** A town as it was laid out. `key` is what the desk knows it by. */
-interface Laid { key: number; urban: boolean; tiles: Float32Array; /** How each tile lies, three numbers, and the `grounds` for which that was worked out. */ lies: Float32Array; lain: Int32Array }
+interface Laid { key: number; urban: boolean; /** The ground was too coarse to tell land from water. */ drowned: boolean; tiles: Float32Array; /** How each tile lies, three numbers, and the `grounds` for which that was worked out. */ lies: Float32Array; lain: Int32Array }
 
 interface TownState {
   place: Place; R: number; pos: XY; /** Feet to the farthest part. */ reach: number; elevFt: number; clear: Clear[]; fixed: boolean;
   /** The new layout while it is being drawn up. The old one stays on screen until it is ready. */
-  draft: Generator<boolean, void> | null; /** What the draft is waiting for. */ job: Job<TownNumbers> | null;
+  draft: Generator<boolean, void> | null; /** What it is waiting for, and the number it was asked for under. */ job: Job<TownNumbers> | null; asked: number;
   laid: Laid | null; /** Its far fields, and the districts that hold them. */ fields: number; quilts: number; districts: District[];
   /** Has the ground here arrived, does the town need laying out, does it need seating again? */
   known: boolean; stale: boolean; unseated: boolean; seated: number; part: number; ready: boolean; inView: boolean; /** Share of the ground that is water: when it was laid out, and now. */
@@ -88,21 +88,32 @@ function leave(d: District) { if (d.close?.job) desk.cancel(d.close.job); if (d.
 /** The pool's own number for each of a draft's keys. */
 const kindsOf = (keys: string[]) => keys.map(pool.kind);
 
+/** Can water be told from land here? */
+const dryLand = (t: TownState) => !t.level && !!t.laid && !t.laid.drowned;
+/** Gives up a draft that nobody will see. */
+function abandon(t: TownState) {
+  if (t.job) desk.cancel(t.job);
+  if (t.asked) desk.drop(t.asked);
+  t.draft = t.job = null;
+  t.asked = 0;
+}
 /** Yields true while there is nothing to do but wait for the worker. */
 function* layOut(t: TownState): Generator<boolean, void> {
   t.wetness = wetness(t);
   const key = ++keys, looking = survey(ctx, t.place.pos, t.R, t.clear, t.fixed);
   let seen = looking.next();
   while (!seen.done) { yield false; seen = looking.next(); }
-  const { site, shift } = seen.value, job = (t.job = desk.town({ key, place: t.place, site }));
+  const { site, shift } = seen.value, job = (t.job = desk.town({ key, place: t.place, site })), style = ctx.style;
+  t.asked = key;
   while (!job.done) yield desk.waits(job);
   t.job = null;
   const { urban, tiles, districts, reach, built, toward, walk, keys: names, mats } = job.done, kinds: number[] = [], list: District[] = [];
   for (const name of names) { kinds.push(pool.kind(name)); yield false; }
   for (const [nth, d] of districts.entries()) {
-    list.push({ ...d, town: t, nth, elevFt: 0, far: stocked(d.far, kinds, mats, ctx.style), feet: Infinity, inView: false, close: null, row: [0, 0, 0, 0] });
+    list.push({ ...d, town: t, nth, elevFt: 0, far: stocked(d.far, kinds, mats, style), feet: Infinity, inView: false, close: null, row: [0, 0, 0, 0] });
     yield false;
   }
+  if (ctx.style !== style) for (const d of list) { colour(d.far, ctx.style); yield false; }
   t.reach = reach;
   t.pos = [t.place.pos[0] + shift[0] / FEET_PER_MILE, t.place.pos[1] - shift[1] / FEET_PER_MILE];
   setFootprint(t.place.id, { pos: t.pos, houses: built / FEET_PER_MILE, fields: t.reach / FEET_PER_MILE, toward });
@@ -114,13 +125,14 @@ function* layOut(t: TownState): Generator<boolean, void> {
   setWays(t.place.id, {
     blocked(p) { const [x, z] = from(p); return Math.hypot(x, z) < built && walkable.solid(x, z); },
     spot(p) {
-      const [x, z] = from(p), spot = Math.hypot(x, z) < built * 1.2 + 600 ? walkable.spot(x, z) : null;
+      const [x, z] = from(p), spot = Math.hypot(x, z) < built * 1.2 + 600 ? walkable.spot(x, z, (u, v) => dryLand(t) && isWet(ctx.terrain, [t.pos[0] + u / FEET_PER_MILE, t.pos[1] - v / FEET_PER_MILE])) : null;
       return spot && { pos: [t.pos[0] + spot.x / FEET_PER_MILE, t.pos[1] - spot.z / FEET_PER_MILE], headingDeg: ((spot.look * 180) / Math.PI + 450) % 360, miles: Math.hypot(spot.x - x, spot.z - z) / FEET_PER_MILE };
     },
   });
   yield false;
   if (t.laid) desk.drop(t.laid.key);
-  t.laid = { key, urban, tiles, lies: new Float32Array((tiles.length / 4) * 3), lain: new Int32Array(tiles.length / 4).fill(-1) };
+  t.asked = 0;
+  t.laid = { key, urban, drowned: site.drowned, tiles, lies: new Float32Array((tiles.length / 4) * 3), lain: new Int32Array(tiles.length / 4).fill(-1) };
   if (t.ready) { t.old = t.districts; for (const d of t.old) if (d.close?.job) leave(d); } else letGo(t.districts);
   t.districts = list;
   t.fields = list.reduce((n, d) => n + d.fields, 0);
@@ -295,6 +307,8 @@ function weigh() {
 
 /** Feet within which a district is built even behind the camera. */
 const BEHIND = 700;
+/** Points along a side of a district at which its ground is looked at again. */
+const LOOKS = 24;
 /** Districts asked for at once, so that the worker always has the next one. */
 const ASKED = 3;
 /** Builds the nearest districts that need it, as from their streets. */
@@ -302,7 +316,7 @@ function comeClose(until: number) {
   for (const o of near) if (!o.town.ready || !o.town.laid) near.delete(o);
   const first = [...near].sort((a, b) => a.feet - b.feet).slice(0, ASKED);
   for (const d of first) {
-    const t = d.town, c = (d.close ??= { job: desk.close({ key: t.laid!.key, district: d.nth }), stock: null, part: 0, stale: false, ready: false, age: 0 });
+    const t = d.town, c = (d.close ??= { job: desk.close({ key: t.laid!.key, district: d.nth, wet: dryLand(t) ? { n: LOOKS, at: wetNow(ctx.terrain, t.pos, d, LOOKS) } : undefined }), stock: null, part: 0, stale: false, ready: false, age: 0 });
     while (c.job && !c.job.done) { if (performance.now() > until) return; if (desk.waits(c.job)) break; }
     if (c.job) {
       if (!c.job.done) continue;
@@ -338,7 +352,7 @@ const waiting = new Set<TownState>();
 const DRAFTS = 2;
 function choose(): TownState | undefined {
   let best: TownState | undefined, rank = 0, drafts = 0;
-  for (const t of towns) if (t.draft) drafts++;
+  for (const t of towns) if (t.draft && due(t)) drafts++;
   for (const t of towns) if (due(t) && !waiting.has(t) && urgency(t) > rank && (!t.stale || t.draft || drafts < DRAFTS)) { rank = urgency(t); best = t; }
   return best;
 }
@@ -361,7 +375,7 @@ const settlements: Layer = {
         if (Math.hypot(x, z) < R * 2 + size) clear.push({ x, z, r: size / 2 + 40 });
       }
       towns.push({
-        place, R, reach: R * 1.6, pos: place.pos, elevFt: place.elevFt, clear, fixed: !!mine || isDrawn(place), draft: null, job: null, fields: 0, quilts: 0, laid: null, districts: [],
+        place, R, reach: R * 1.6, pos: place.pos, elevFt: place.elevFt, clear, fixed: !!mine || isDrawn(place), draft: null, job: null, asked: 0, fields: 0, quilts: 0, laid: null, districts: [],
         known: false, stale: true, unseated: true, seated: 0, part: 0, ready: false, inView: false, wetness: 0, wet: 0, box: everywhere(), now: everywhere(), grown: 0, px: 0, shown: false, old: [],
       });
     }
@@ -395,7 +409,8 @@ const settlements: Layer = {
       const away = Math.max(1e-3, at.distanceTo(camera.position));
       t.px = ((t.R * FT) / away) * k;
       t.inView = t.px > SPECK && frustum.intersectsSphere(ball.set(at, t.reach * FT + away * 0.12));
-      if (t.px < 1 && t.laid && !t.draft) { // far behind: let go of it
+      if (t.px < 1 && t.draft) abandon(t);
+      if (t.px < 1 && t.laid) { // far behind: let go of it
         letGo(t.districts); letGo(t.old);
         desk.drop(t.laid.key);
         t.laid = null; t.districts = []; t.old = []; t.ready = t.shown = false; t.stale = true; t.grown = 0;

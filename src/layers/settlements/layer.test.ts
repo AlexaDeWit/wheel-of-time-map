@@ -3,6 +3,7 @@ import { MeshBasicMaterial, PerspectiveCamera, Scene, Vector3, Frustum, Matrix4,
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Ctx, Line, Place, XY } from '../../contracts';
 import { isBlocked, standingSpot } from './footprint';
+import { warmth } from '../../core/shader';
 import { Picked } from '../../core/picked';
 import settlements from './index';
 import { Use } from './plan';
@@ -82,6 +83,14 @@ describe('the settlements layer', { timeout: 60_000 }, () => {
     a.look([300, -600.5], 40); await a.run(500);
     a.look([0.3, -0.8], 40); await a.run(700);
     expect(Math.abs(a.parts() / fresh - 1)).toBeLessThan(0.02);
+  });
+  it('lays out a town after leaving others half done', async () => {
+    const a = await start([CAEMLYN, TEAR, place('illian-city', [-300, -600], 'illianer')]);
+    a.look([300, -600.5], 40); await a.run(2);
+    a.look([-300, -600.5], 40); await a.run(2);
+    a.look([0.3, -0.8], 40); await a.run(500);
+    expect(a.parts()).toBeGreaterThan(4000);
+    expect(warmth.waiting).toBe(0);
   });
   it('keeps the street while finer ground arrives', async () => {
     const a = await start([CAEMLYN]);

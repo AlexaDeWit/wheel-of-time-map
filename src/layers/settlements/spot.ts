@@ -20,6 +20,10 @@ export interface Walk {
   stand?: readonly [number, number];
 }
 export function walkOf(town: Town): Walk {
+  for (const steps = walkSteps(town); ;) { const s = steps.next(); if (s.done) return s.value; }
+}
+/** The same, a little at a time. */
+export function* walkSteps(town: Town): Generator<void, Walk> {
   const list: Solid[] = [], open: number[] = [];
   for (const h of town.homes) { // close.ts draws houses along the front of the plot, with yards behind
     const { deep } = h, v = (h.d - deep) / 2;
@@ -30,7 +34,9 @@ export function walkOf(town: Town): Walk {
     if (p.up > 14 || p.home || p.h < 5 || p.use === Use.Ground || p.shape === 'field' || p.shape === 'strip' || p.shape === 'floor' || p.shape === 'bridge') continue;
     if (p.shape === 'crown' || p.shape === 'willow') list.push({ ...p, w: p.w * 0.3, d: p.d * 0.3 }); else list.push(p);
   }
-  for (const st of town.streets) if (!st.canal) for (const [x, z, turn] of walk(st.pts, () => 40)) if (!town.blocked(x, z)) open.push(x, z, turn, +(st.width > 30));
+  let n = 0;
+  for (const st of town.streets) { if (++n % 12 === 0) yield; if (!st.canal) for (const [x, z, turn] of walk(st.pts, () => 40)) if (!town.blocked(x, z)) open.push(x, z, turn, +(st.width > 30)); }
+  yield;
   const solid = new Float32Array(list.length * 6), over = (s: Solid) => {
     const r = Math.hypot(s.w, s.d) / 2 + CLEAR;
     return [s.x - r, s.z - r, s.x + r, s.z + r].map((v) => Math.floor(v / CELL));
@@ -41,9 +47,11 @@ export function walkOf(town: Town): Walk {
     const [a, b, c, d] = over(s);
     i0 = Math.min(i0, a); j0 = Math.min(j0, b); i1 = Math.max(i1, c); j1 = Math.max(j1, d);
   });
+  yield;
   const wide = list.length ? i1 - i0 + 1 : 0, deep = list.length ? j1 - j0 + 1 : 0, from = new Uint32Array(wide * deep + 1);
   const each = (visit: (cell: number, n: number) => void) => list.forEach((s, n) => { const [a, b, c, d] = over(s); for (let j = b; j <= d; j++) for (let i = a; i <= c; i++) visit((j - j0) * wide + i - i0, n); });
   each((cell) => { from[cell + 1]++; });
+  yield;
   for (let c = 0; c < wide * deep; c++) from[c + 1] += from[c];
   const next = from.slice(), held = new Uint32Array(from[wide * deep]);
   each((cell, n) => { held[next[cell]++] = n; });
@@ -61,13 +69,13 @@ export class Walkable {
     return false;
   }
   /** The open point of a street nearest to (x, z), and the direction to look in: 0 east, a quarter turn south. */
-  spot(x: number, z: number): { x: number; z: number; look: number } | null {
+  spot(x: number, z: number, wet = (_x: number, _z: number) => false): { x: number; z: number; look: number } | null {
     const { open, stand } = this.walk;
     if (stand) { const [sx, sz] = stand; return { x: sx, z: sz, look: Math.atan2(-sz, -sx) }; }
     const all: { x: number; z: number; turn: number; far: number }[] = [];
     for (let o = 0; o < open.length; o += 4) all.push({ x: open[o], z: open[o + 1], turn: open[o + 2], far: Math.hypot(open[o] - x, open[o + 1] - z) - open[o + 3] * 120 }); // a main street is worth a few steps
     for (const reach of [400, 1600, 6000, Infinity]) {
-      const hit = all.filter((o) => o.far < reach).sort((a, b) => a.far - b.far).find((o) => !this.solid(o.x, o.z, CLEAR - 0.01));
+      const hit = all.filter((o) => o.far < reach).sort((a, b) => a.far - b.far).find((o) => !this.solid(o.x, o.z, CLEAR - 0.01) && !wet(o.x, o.z));
       if (hit) return { x: hit.x, z: hit.z, look: hit.x * Math.cos(hit.turn) + hit.z * Math.sin(hit.turn) > 0 ? hit.turn + Math.PI : hit.turn };
     }
     return null;

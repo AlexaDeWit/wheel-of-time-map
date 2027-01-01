@@ -109,8 +109,8 @@ export function* survey(ctx: Ctx, pos: XY, R: number, clear: Clear[], fixed: boo
     }
     yield;
   }
-  // As far as any plan reaches: see Builder in plan.ts.
-  const half = R * 2.3 + 1000, n = Math.min(MOST, Math.ceil(half / 50)), ground = new Uint8Array(n * n);
+  // As far as any plan reaches: see fields() in plan.ts.
+  const half = R * 1.4 + Math.min(R * 2.5, 9000) + 1200, n = Math.min(MOST, Math.ceil(half / 50)), ground = new Uint8Array(n * n);
   for (let j = 0; j < n; j++) {
     for (let i = 0; i < n; i++) {
       const p = world(ox + ((i + 0.5) / n * 2 - 1) * half, oz + ((j + 0.5) / n * 2 - 1) * half), biome = coverAt(ctx.terrain, p)?.biome;
@@ -120,6 +120,12 @@ export function* survey(ctx: Ctx, pos: XY, R: number, clear: Clear[], fixed: boo
   }
   const moved = near.map((s) => ({ ...s, ax: s.ax - ox, bx: s.bx - ox, az: s.az - oz, bz: s.bz - oz }));
   return { shift, site: { roads: roadsOut(moved, R), shore: drowned ? undefined : shore, drowned, rivers: moved.filter((s) => s.type === 'river'), clear: clear.map((c) => ({ ...c, x: c.x - ox, z: c.z - oz })), half, n, ground } };
+}
+/** Which of `n` by `n` points of a square are water now. The ground is often finer than when its town was laid out. */
+export function wetNow(t: Terrain, pos: XY, { x, z, half }: { x: number; z: number; half: number }, n: number): Uint8Array {
+  const out = new Uint8Array(n * n);
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) out[j * n + i] = +isWet(t, [pos[0] + (x + ((i + 0.5) / n * 2 - 1) * half) / FEET_PER_MILE, pos[1] - (z + ((j + 0.5) / n * 2 - 1) * half) / FEET_PER_MILE]);
+  return out;
 }
 const inRiver = (rivers: Stretch[], x: number, z: number) => rivers.some((s) => distance(s, x, z) < s.half + 35);
 

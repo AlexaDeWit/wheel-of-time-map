@@ -8,12 +8,13 @@ import { sector, SECTORS } from './footprint';
 import { WATER } from './kits';
 import { districtFt, planSteps, THICK, Use, type Home, type Part, type Town } from './plan';
 import { settingOf, type Site } from './site';
-import { walkOf, type Walk } from './spot';
+import { walkSteps, type Walk } from './spot';
 import { Names, numberSteps, type Numbers } from './stock';
 
 /** What is asked for. A town goes by the number in `key`, a new one each time it is laid out. */
 export interface TownOrder { key: number; place: Place; site: Site }
-export interface CloseOrder { key: number; district: number }
+/** `wet` are `n` by `n` points of the district's square, 1 where there is water now. Without it, the plan's own word holds. */
+export interface CloseOrder { key: number; district: number; wet?: { n: number; at: Uint8Array } }
 
 /** Feet from the town's centre: the middle of a district, and half its side. */
 export interface Square { x: number; z: number; half: number }
@@ -66,7 +67,7 @@ export class Draughtsman {
     const tiles = new Float32Array(number.size * 4);
     for (const [p, i] of number) tiles.set([p.x, p.z, p.w, p.d], i * 4);
     yield;
-    const walk = walkOf(plan);
+    const walk = yield* walkSteps(plan);
     yield;
     const kept: Kept = { plan, floored: plan.floored ?? tileAt, number, districts: [] }, districts = yield* this.split(kept, plan.floored ? () => undefined : tileAt);
     plan.parts.length = 0; // its districts hold what is still needed
@@ -104,9 +105,11 @@ export class Draughtsman {
   }
 
   /** One district of a town that has been laid out, as from its streets. */
-  *close({ key, district }: CloseOrder): Generator<void, CloseNumbers> {
+  *close({ key, district, wet }: CloseOrder): Generator<void, CloseNumbers> {
     const { plan, floored, number, districts } = this.kept.get(key)!, { x, z, half, homes, tiles, rest } = districts[district];
-    const parts = yield* closeUp(plan, homes, floored, { x0: x - half, z0: z - half, x1: x + half, z1: z + half }, tiles);
+    const cell = (v: number) => Math.min(wet!.n - 1, Math.max(0, Math.floor((v / half + 1) / 2 * wet!.n)));
+    const town = wet ? { ...plan, blocked: (px: number, pz: number) => wet.at[cell(pz - z) * wet.n + cell(px - x)] === 1 || plan.blocked(px, pz) } : plan;
+    const parts = yield* closeUp(town, homes, floored, { x0: x - half, z0: z - half, x1: x + half, z1: z + half }, tiles);
     yield;
     const stock = yield* numberSteps([...parts, ...rest.map((p) => ({ ...p }))], this.keys, this.mats, number);
     return { keys: [...this.keys.list], mats: [...this.mats.list], stock };
