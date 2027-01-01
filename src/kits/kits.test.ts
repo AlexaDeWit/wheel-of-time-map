@@ -153,3 +153,13 @@ it.runIf(existsSync(RECORDS))('takes its ids from the catalogue', () => {
   const known = new Set(readdirSync(RECORDS).flatMap((f) => (JSON.parse(readFileSync(`${RECORDS}/${f}`, 'utf8')).structures ?? []).map((s: { id: string }) => s.id)));
   expect(allKits.flatMap((k) => k.buildings.map((b) => b.id)).filter((id) => !known.has(id))).toEqual([]);
 });
+
+it('a ruin in a dry land gets sand and scrub, and no forest', () => {
+  const kit = allKits.find((k) => k.id === 'aiel')!, grown = new Set<string>();
+  for (const state of DECAYS) for (const b of kit.buildings) {
+    const before = new Set(raiseBuilding(kit, b).map((p) => p.shape));
+    for (const p of ruin(kit, raiseBuilding(kit, b), state)) if (!before.has(p.shape)) grown.add(p.shape);
+  }
+  for (const s of ['common:drift', 'common:scrub', 'common:worn-wall']) expect(grown).toContain(s);
+  for (const s of ['common:creeper', 'common:roots', 'crown', 'trunk']) expect(grown).not.toContain(s);
+});
