@@ -85,9 +85,11 @@ class Field:
                          Rings([smooth_ring(f["ring"])], 2 * float(f.get("edgeMiles", 60)))) for f in by.get("upland", [])]
         courses = [polyline(f["path"], 0.1)[:, :2] for f in by.get("river", [])]
         gaps = [f["pos"] for f in by.get("pass", [])]
+        homes = [p["pos"] for p in self.places  # stedding are groves of great trees, which need low ground too
+                 if p["type"] == "stedding" or p["type"] in LIVED_IN and p.get("status", "inhabited") == "inhabited"]
         self.ranges = build_all([
             Range(curves.smooth_curve(polyline(f["path"], 1500 if f.get("type") == "hills" else 9000, 30), False, 15),
-                  f.get("type") == "hills", seed_of(f["id"]), courses, gaps) for f in by.get("range", [])])
+                  f.get("type") == "hills", seed_of(f["id"]), courses, gaps, homes) for f in by.get("range", [])])
         self.cliffs = {}
         self.peaks, self.pads = [], []
         self.peaks = [(*f["pos"], float(f["elevFt"]) - self._foot(f["pos"]), float(f.get("radiusMiles", 8)), bool(f.get("crater")), seed_of(f["id"]))

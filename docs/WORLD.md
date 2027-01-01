@@ -33,7 +33,7 @@ Points can be coarse. Coasts, rivers and ground edges are smoothed and roughened
 
 ## Mountains
 
-`tools/bake/ranges.py` works out each range on its own grid before any tile is drawn: the ground rises along a belt while streams cut it down. Crests, spurs, side valleys and foothills come out of that. `path` says where a range runs, how high and how wide. The crest wanders off it by up to about half the width. Rivers in `geometry.json` cut through or rise in the range, and a `pass` makes it dip. Their courses come from the books. The shape of each valley is invention.
+`tools/bake/ranges.py` works out each range on its own grid before any tile is drawn: the ground rises along a belt while streams cut it down. Crests, spurs, side valleys and foothills come out of that. `path` says where a range runs, how high and how wide. The crest wanders off it by up to about half the width. Rivers in `geometry.json` cut through or rise in the range, a `pass` makes it dip, and towns and stedding in it lie in valleys. Their courses come from the books. The shape of each valley is invention.
 
 Results are kept in `out/ranges`, so only the first bake after a change to a range is slow (about a minute).
 

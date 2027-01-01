@@ -16,6 +16,7 @@ import example
 import world as check
 from field import Biome
 from noise import LAP, X_MIN, noise
+from ranges import Range
 
 
 class Pieces(unittest.TestCase):
@@ -100,6 +101,16 @@ class Baked(unittest.TestCase):
         self.assertGreater(crest.std(), 5)
         self.assertGreater(top.max(), 14000)
         self.assertLess(np.median(h[:, 35:50]), 0.6 * np.median(top))
+
+    def test_homes_in_the_mountains_lie_in_valleys(self):
+        path = np.array([[0, 0, 15000, 50], [300, 0, 15000, 50]], float)
+        wild, settled = (Range(path, False, 5, [], [], homes) for homes in ([], [[150.0, 4.0]]))
+        heights = []
+        for r in (wild, settled):
+            r.build()
+            r.finish()
+            heights.append(float(r.read(np.array([150.0]), np.array([4.0]), 0.5)[1][0]))
+        self.assertLess(heights[1], 0.6 * heights[0])
 
     def test_a_spot_changes_nothing_beyond_its_radius(self):
         a = np.linspace(0, 2 * np.pi, 60)

@@ -74,9 +74,10 @@ def erode(uplift, hard, pinned):
 
 
 class Range:
-    """One range. `rivers` are coarse courses that it must let through, `passes` are points it must dip at."""
+    """One range. `rivers` are coarse courses that it must let through, `passes` are points it must
+    dip at, and people live at `homes`, so those lie in valleys."""
 
-    def __init__(self, path, hills, seed, rivers, passes):
+    def __init__(self, path, hills, seed, rivers, passes, homes=()):
         self.seed, self.hills = seed, hills
         self.path = np.asarray(path, float)
         half = self.path[:, 3].max()
@@ -87,11 +88,13 @@ class Range:
         x1, y1 = self.x0 + self.shape[1] * self.cell, self.y0 + self.shape[0] * self.cell
         self.rivers = [np.asarray(p, float) for p in rivers if ((p[:, 0] > self.x0) & (p[:, 0] < x1) & (p[:, 1] > self.y0) & (p[:, 1] < y1)).any()]
         self.passes = [p for p in passes if self.x0 < p[0] < x1 and self.y0 < p[1] < y1]
+        self.homes = [p for p in homes if self.x0 < p[0] < x1 and self.y0 < p[1] < y1]
         self.grid = self.soft = None
 
     def key(self):
-        h = hashlib.sha256(Path(__file__).read_bytes() + Path(__file__).with_name("noise.py").read_bytes())
-        for a in (self.path, [self.seed, self.hills, self.cell], *self.rivers, *self.passes):
+        here = Path(__file__).parent
+        h = hashlib.sha256(b"".join((here / f"{n}.py").read_bytes() for n in ("ranges", "noise", "curves")))
+        for a in (self.path, [self.seed, self.hills, self.cell], *self.rivers, [0], *self.passes, [1], *self.homes):
             h.update(np.asarray(a, float).tobytes() + b"|")
         return h.hexdigest()[:20]
 
@@ -122,6 +125,8 @@ class Range:
             k = int(np.argmin(np.hypot(px - p[0], py - p[1])))
             if u[k] < 1:
                 rise = rise * (1 - 0.8 * np.exp(-((run - run[k]) / (0.16 * half)) ** 2))
+        for p in self.homes:
+            rise = rise * (1 - 0.9 * np.exp(-((px - p[0]) ** 2 + (py - p[1]) ** 2) / max(7.0, 0.2 * half) ** 2))
         uplift = np.zeros(rows * cols)
         uplift[idx] = np.where((u < 1.6) & (rise > 0.004), rise, 0)
         uplift = uplift.reshape(rows, cols)
