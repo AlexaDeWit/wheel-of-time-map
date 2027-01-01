@@ -107,7 +107,7 @@ describe('the settlements layer', { timeout: 60_000 }, () => {
       expect(Math.max(...at) / Math.min(...at), `${id} from ${up} miles`).toBeLessThan(1.01);
       settlements.dispose!(); vi.restoreAllMocks();
     }
-  }, 20_000);
+  });
   it('puts blocks in the place of houses too small to see, with no gap between', async () => {
     const a = await start([CAEMLYN]);
     a.look([0, -0.5], 1.5 * MILE, 0, -1.57); await a.run(500);
