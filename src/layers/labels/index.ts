@@ -75,7 +75,8 @@ const groundFt = (p: XY) => { const ft = ctx.terrain.elevFt(p); return ft > 0 ? 
 function project(it: Item): boolean {
   const { space, camera } = ctx, placed = it.of.kind === 'place' ? it.of.data : null;
   const feet = groundFt(it.pos) || (placed ? Math.max(0, placed.elevFt) : 0);
-  space.toScene(it.pos, feet, at);
+  space.bend(space.toScene(it.pos, feet, at) as Vector3);
+  if (globe?.behind(at3.copy(at).sub(camera.position))) return false;
   it.miles = at.distanceTo(camera.position);
   at2.copy(at).applyMatrix4(camera.matrixWorldInverse);
   if (at2.z > -1e-3) return false;
@@ -92,7 +93,7 @@ function project(it: Item): boolean {
   }
   it.angle = 0;
   if (it.toward) {
-    space.toScene(it.toward, feet, at2);
+    space.bend(space.toScene(it.toward, feet, at2) as Vector3);
     at2.applyMatrix4(camera.matrixWorldInverse);
     if (at2.z < -1e-3) {
       at2.applyMatrix4(camera.projectionMatrix);

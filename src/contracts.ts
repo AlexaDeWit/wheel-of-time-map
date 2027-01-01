@@ -13,6 +13,9 @@ export interface Space {
   readonly origin: XY;
   toScene(p: XY, elevFt?: number, out?: { x: number; y: number; z: number }): { x: number; y: number; z: number };
   toWorld(sceneX: number, sceneZ: number): XY;
+  /** Moves a scene position to where it is drawn, for anything that measures against the camera: its distance, its
+   *  place on screen, whether it is in view. On the flat world it stays put. See core/globe.ts. */
+  bend<P extends { x: number; y: number; z: number }>(at: P): P;
   /** One vertical exaggeration for the whole scene; it varies with camera altitude. Never hard-code another. */
   readonly exaggeration: number;
   /** One size multiplier for buildings, trees and landmarks; it also varies with camera altitude. */

@@ -244,7 +244,7 @@ const landMaterial = (style: StylePack, { layers, doubleSided }: PatchSpec): Nod
   return styledMaterial({
     clip: toClip(at), doubleSided,
     color: () => {
-      const { miles, dir } = sight(vScene), wet = vInfo.z.greaterThan(0.5).toVar(), g = select(wet, vec2(0), vGrad).toVar();
+      const { miles, dir } = sight(at), wet = vInfo.z.greaterThan(0.5).toVar(), g = select(wet, vec2(0), vGrad).toVar();
       const s = surface(vScene, miles, {
         normal: tilted(g.x, g.y), slope: float(1).sub(float(1).div(sqrt(dot(g, g).add(1)))), elevFt: vInfo.w, trees: vInfo.y, shore: select(wet, -3, 40), biomeA: vBiome, baseColor: vBase,
       });
@@ -277,7 +277,7 @@ export function bank(style: StylePack, billows: Billow[], speed: number): Mesh {
   const billow = attribute<'vec4'>('aBillow', 'vec4'), more = attribute<'vec2'>('aMore', 'vec2'), seed = more.x, { uTime } = sceneUniforms, turn = uTime.mul(speed), cs = cos(turn), sn = sin(turn);
   const r = billow.w.mul(length(columnOf(modelWorldMatrix, 0))).mul(sin(uTime.mul(0.13).add(seed.mul(2.4))).mul(0.05).add(1));
   const p = vec3(cs.mul(billow.x).sub(sn.mul(billow.z)), billow.y, sn.mul(billow.x).add(cs.mul(billow.z)));
-  const mid = cameraViewMatrix.mul(vec4(modelAt(p).add(vec3(0, more.y.mul(r), 0)), 1)).xyz, middle = cameraViewMatrix.mul(vec4(columnOf(modelWorldMatrix, 3), 1)).xyz, view = mid.add(vec3(positionGeometry.xy.mul(r), 0));
+  const mid = toView(modelAt(p).add(vec3(0, more.y.mul(r), 0))), middle = toView(columnOf(modelWorldMatrix, 3)), view = mid.add(vec3(positionGeometry.xy.mul(r), 0));
   const vAt = varying(view.xy.sub(middle.xy)), vEye = varying(unview(view)), vLobe = perFace(vec3(mid.xy.sub(middle.xy), r)), vSeed = perFace(seed), vMiles = perFace(length(middle)), ice = new Color(style.biomeColor[Biome.Ice]);
   const mesh = new Mesh(g, styledMaterial({
     clip: cameraProjectionMatrix.mul(vec4(view, 1)),

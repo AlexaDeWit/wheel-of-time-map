@@ -98,7 +98,7 @@ export function terrainMaterial(style: StylePack, { height, ground, cover, eye }
         If(next.equal(0), () => { b.assign(a); });
         If(b.lessThan(a), () => { const t = a.toVar(), u = most.toVar(); a.assign(b); b.assign(t); most.assign(next); next.assign(u); });
       });
-      const { miles, dir } = sight(vScene), biomeA = int(a.add(0.5)).toVar() as unknown as Node<'int'>, biomeB = int(b.add(0.5)).toVar() as unknown as Node<'int'>;
+      const { miles, dir } = sight(scene), biomeA = int(a.add(0.5)).toVar() as unknown as Node<'int'>, biomeB = int(b.add(0.5)).toVar() as unknown as Node<'int'>;
       const bent = shape.xy.mul(255).sub(128).div(127).toVar(), slopes = bent.mul(SLOPE_BEND).div(max(vec2(1).sub(abs(bent)), 0.004)).toVar();
       const biomeMix = next.div(max(most.add(next), 1e-5)).toVar();
       const c = style.shade.terrain(surface(vScene, miles, {

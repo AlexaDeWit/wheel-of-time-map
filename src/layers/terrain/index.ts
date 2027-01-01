@@ -2,10 +2,11 @@
 // cover read from three texture arrays that hold one tile a layer. tree.ts picks the tiles, prepare.ts makes them.
 import {
   BufferAttribute, DataArrayTexture, DataTexture, Frustum, HalfFloatType, InstancedBufferAttribute, InstancedBufferGeometry,
-  LinearFilter, Matrix4, Mesh, RedFormat, RGBAFormat, RGFormat, Box3, Vector3, UnsignedByteType, type NodeMaterial, type PixelFormat, type TextureDataType, type WebGPURenderer,
+  LinearFilter, Matrix4, Mesh, RedFormat, RGBAFormat, RGFormat, Box3, Sphere, Vector3, UnsignedByteType, type NodeMaterial, type PixelFormat, type TextureDataType, type WebGPURenderer,
 } from 'three/webgpu';
 import { renderGroup, uniform } from 'three/tsl';
 import { FEET_PER_MILE, type Ctx, type Quality, type ServiceLayer, type StylePack, type Terrain, type XY } from '../../contracts';
+import { globe } from '../../core/globe';
 import { late } from '../../core/motion';
 import { laidOver, type Pad } from '../../core/pad';
 import { padsOf } from '../../core/pads';
@@ -42,7 +43,7 @@ let channels: Channels;
 let limit = 0;                      // tiles held at once
 const free: number[] = [];          // unused texture layers
 const finished: Node[] = [];        // prepared, waiting for upload
-const frustum = new Frustum(), matrix = new Matrix4(), box = new Box3(), corner = new Vector3();
+const frustum = new Frustum(), matrix = new Matrix4(), box = new Box3(), corner = new Vector3(), ball = new Sphere();
 
 const service: Terrain = {
   elevFt(p) {
@@ -239,6 +240,14 @@ function applyQuality(q: Quality) {
 const view: View = {
   frame: 0, space: null!, eyeX: 0, eyeZ: 0, eyeUp: 0, reach: 0,
   sees(x0, y0, z0, x1, y1, z1) {
+    if (globe) { // a ball round the whole square, which is part of a fixed grid
+      const wide = z1 - z0, { origin } = ctx!.space, { position } = ctx!.camera;
+      const r = globe.ball(origin[0] + x0, origin[1] - z1, x1 - x0, wide, y0, y1, ball.center);
+      if (globe.behind(ball.center, r)) return false;
+      ball.center.add(position);
+      ball.radius = r;
+      return frustum.intersectsSphere(ball);
+    }
     box.min.set(x0, y0, z0);
     box.max.set(x1, y1, z1);
     return frustum.intersectsBox(box);

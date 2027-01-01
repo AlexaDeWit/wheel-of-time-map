@@ -1,5 +1,6 @@
 import type { Camera } from 'three/webgpu';
 import { FEET_PER_MILE, type Space, type WorldMeta, type XY } from '../contracts';
+import { globe } from './globe';
 import { exaggerationAt, propScaleAt } from './scale';
 
 const REBASE_AT = 256;  // miles from the origin before it moves, seen from high up
@@ -36,6 +37,21 @@ export class MovingSpace implements Space {
     return [this.wrapX(this.origin[0] + sceneX), this.origin[1] - sceneZ];
   }
 
+  /** The camera in the scene, for bend(). */
+  private readonly eye = { x: 0, y: 0, z: 0 };
+  /** Called by the app once the camera stands still for this frame. */
+  settle({ position: { x, y, z } }: Camera) {
+    Object.assign(this.eye, { x, y, z });
+    globe?.look([this.origin[0] + x, this.origin[1] - z], y);
+  }
+  bend<P extends { x: number; y: number; z: number }>(at: P): P {
+    if (!globe) return at;
+    const { eye } = this;
+    globe.seen(this.origin[0] + at.x, this.origin[1] - at.z, at.y, at);
+    at.x += eye.x; at.y += eye.y; at.z += eye.z;
+    return at;
+  }
+
   onRebase(cb: (dx: number, dy: number) => void) {
     this.listeners.add(cb);
     return () => { this.listeners.delete(cb); };
@@ -44,8 +60,8 @@ export class MovingSpace implements Space {
   /** Called by the app once a frame, after flight has placed the camera. clear: miles above the ground. */
   follow(camera: Camera, clear = Infinity) {
     const c = camera.position;
-    this.exaggeration = exaggerationAt(c.y);
-    this.propScale = propScaleAt(c.y);
+    this.exaggeration = globe ? 2 : exaggerationAt(c.y); // a globe shows at its edge how tall things are
+    this.propScale = globe ? 1 : propScaleAt(c.y);
     if (Math.max(Math.abs(c.x), Math.abs(c.z)) < Math.min(REBASE_AT, Math.max(NEAREST, clear * 1000))) return;
     const dx = Math.round(c.x), dy = Math.round(-c.z);
     this.origin = [this.wrapX(this.origin[0] + dx), this.origin[1] + dy];

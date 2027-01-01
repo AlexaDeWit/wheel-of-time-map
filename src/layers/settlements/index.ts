@@ -250,7 +250,8 @@ function choose(): { batches: Batch[]; show: Show }[] {
   for (const t of towns) {
     const s = scaleOf(t), k = s / FEET_PER_MILE;
     ctx.space.toScene(t.pos, t.elevFt, at);
-    ball.set(at, t.reach * k + camera.position.distanceTo(at) * 0.12);
+    ctx.space.bend(ball.center.copy(at));
+    ball.set(ball.center, t.reach * k + camera.position.distanceTo(ball.center) * 0.12);
     t.shown = false;
     t.inView = t.px > 3.5 && // smaller than this a town is a loose speck, and its name says enough
       frustum.intersectsSphere(ball);
@@ -258,6 +259,7 @@ function choose(): { batches: Batch[]; show: Show }[] {
     if (t.px <= 3.5) { for (const d of t.districts) { d.close = null; d.feet = Infinity; d.inView = false; } continue; }
     for (const d of t.districts) {
       ball.center.set(at.x + d.x * k, (d.elevFt / FEET_PER_MILE) * ctx.space.exaggeration, at.z + d.z * k);
+      ctx.space.bend(ball.center);
       const away = camera.position.distanceTo(ball.center);
       d.feet = Math.max(1, away / k - d.half * 1.45); // from its nearest corner
       const front = frustum.intersectsSphere((ball.radius = (d.half * 1.45 + 60) * k + away * SLACK, ball));
@@ -411,7 +413,7 @@ const settlements: Layer = {
     const { camera, space, quality } = ctx, k = pixels();
     let next: TownState | undefined, rank = 0;
     for (const t of towns) {
-      space.toScene(t.pos, t.elevFt, at);
+      space.bend(space.toScene(t.pos, t.elevFt, at) as Vector3);
       t.px = (((t.R * scaleOf(t)) / FEET_PER_MILE) / Math.max(1e-3, at.distanceTo(camera.position))) * k;
       if (t.px < 1 && t.batches && !t.draft) { // far behind: let go of it
         t.batches = t.plan = null; t.districts = []; t.ready = t.shown = false; t.stale = true; t.grown = 0;

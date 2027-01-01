@@ -2,6 +2,7 @@ import { ColorManagement, PerspectiveCamera, Scene, WebGPURenderer } from 'three
 import type { Ctx, Frame, Layer } from '../contracts';
 import flight, { type FlightService } from '../flight';
 import { createBus } from './bus';
+import { Globe, plainTable, useGlobe } from './globe';
 import { standingFt } from './ground';
 import { layers, terrain } from './layers';
 import { loadWorld } from './loader';
@@ -31,6 +32,8 @@ export async function startApp(root: HTMLElement, onLost: () => void, { times = 
   const params = new URLSearchParams(location.search);
   const [{ world, asset }, style] = await Promise.all([loadWorld(params.get('world')), loadStyle(params.get('style'))]);
   const { quality, locked } = startQuality(params.get('tier'));
+
+  if (params.has('globe')) useGlobe(new Globe(world.meta, asset('').endsWith('/world/') ? (await import('../../world/skeleton/globe.json')).default : plainTable()));
 
   const card = await navigator.gpu?.requestAdapter({ powerPreference: 'high-performance' }); // the one three asks for
   if (!card) throw new NoWebGPU();
@@ -124,6 +127,7 @@ export async function startApp(root: HTMLElement, onLost: () => void, { times = 
 
     if (running.includes(flight)) update(flight, f);
     space.follow(camera, clear);
+    space.settle(camera);
     f.altitudeMiles = camera.position.y;
     // Near and far follow the height above ground, which keeps depth precise from street level to space.
     const ground = space.toScene(ctx.flight.pos, standingFt(ctx.terrain, ctx.flight.pos)).y;

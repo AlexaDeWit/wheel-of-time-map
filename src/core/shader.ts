@@ -8,6 +8,7 @@ import {
   renderGroup, sRGBTransferOETF, sin, transpose, uniform, varying, vec2, vec3, vec4,
 } from 'three/tsl';
 import type { Ctx, Placing, Surface } from '../contracts';
+import { globe } from './globe';
 
 export type F = Node<'float'>; export type V2 = Node<'vec2'>; export type V3 = Node<'vec3'>; export type V4 = Node<'vec4'>;
 
@@ -24,7 +25,12 @@ const { uExaggeration, uPropScale, uOrigin } = sceneUniforms;
 /** Scene position to Surface.world. */
 export const worldAt = (at: V3): V2 => mod(uOrigin.add(vec2(at.x, at.z.negate())), 1024);
 /** Scene position to clip space. */
-export const toClip = (at: V3): V4 => cameraProjectionMatrix.mul(cameraViewMatrix).mul(vec4(at, 1));
+export const toClip = (at: V3): V4 => (globe ? cameraProjectionMatrix.mul(vec4(fromEye(at), 1)) : cameraProjectionMatrix.mul(cameraViewMatrix).mul(vec4(at, 1)));
+/** Scene position to view space. Always go through this or toClip(): on the globe the camera's matrix alone is wrong. */
+export const toView = (at: V3): V3 => (globe ? fromEye(at) : cameraViewMatrix.mul(vec4(at, 1)).xyz);
+const fromEye = (at: V3): V3 => mat3(cameraViewMatrix).mul(eyed(at.sub(cameraPosition)));
+/** From the eye in the flat scene to from the eye as drawn, along the scene's axes. */
+export const eyed = (v: V3): V3 => (globe ? globe.eyed(v) : v);
 /** A direction in view space, along the scene's axes. */
 export const unview = (v: V3): V3 => transpose(mat3(cameraViewMatrix)).mul(v);
 /** A column of a matrix: its axes are 0 to 2, and where it stands is 3. */
@@ -33,9 +39,9 @@ export const columnOf = (m: Node<'mat4'>, i: number): V3 => (m as any).element(i
 export const pull = (share: number): V4 => vec4(0, 0, columnOf(cameraProjectionMatrix, 3).z.mul(share), 0);
 /** The model's place in the scene, without the vertex's own height. */
 export const modelAt = (p: V3): V3 => modelWorldMatrix.mul(vec4(p, 1)).xyz;
-/** How far and which way from the camera a scene position is. */
+/** How far and which way from the camera a scene position is. Takes the vertex's own, not a varying. */
 export function sight(at: V3) {
-  const toEye = at.sub(cameraPosition).toVar(), miles = length(toEye).toVar();
+  const toEye = (globe ? varying(eyed(at.sub(cameraPosition))) : varying(at).sub(cameraPosition)).toVar(), miles = length(toEye).toVar();
   return { miles, dir: toEye.div(miles) };
 }
 /** A flat, bare, well-sourced surface, for a shader to fill in. */
@@ -109,7 +115,7 @@ const still: Placing = (position) => {
 };
 /** For style packs: a material for solid things, from a function that gives the linear colour. */
 export function solidMaterial(shade: (p: Solid) => V3, { place, doubleSided }: { place?: Placing; doubleSided?: boolean } = {}): NodeMaterial {
-  const { fromEye, axes, size: own, seed, tint } = (place ?? still)(positionGeometry), lengths = axes.map((a) => length(a)) as [F, F, F];
+  const { fromEye: flat, axes, size: own, seed, tint } = (place ?? still)(positionGeometry), fromEye = eyed(flat), lengths = axes.map((a) => length(a)) as [F, F, F];
   const size = own ?? (place ? vec3(...lengths) : vec3(1)), n = normalGeometry;
   const normal = axes[0].mul(n.x.div(dot(axes[0], axes[0]))).add(axes[1].mul(n.y.div(dot(axes[1], axes[1])))).add(axes[2].mul(n.z.div(dot(axes[2], axes[2]))));
   const p = { eye: varying(fromEye), local: varying(positionGeometry.mul(size)), face: varying(n), normal: varying(normal), seed: varying(seed), tint: varying(tint ?? vec3(1)) };
