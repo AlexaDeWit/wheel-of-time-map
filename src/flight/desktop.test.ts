@@ -218,15 +218,15 @@ describe('mouse and keys', () => {
     expect(doc.pointerLockElement).toBe(null);
   });
   it('zooms in without springing back after flying with the keys', () => {
-    for (const up of [3000, 1]) for (const ahead of [1, -1]) for (const wait of [1, 20]) {
+    for (const up of [3000, 1]) for (const keys of [{ ahead: 1 }, { ahead: -1 }, { climb: 1 }]) for (const turn of [0, 1]) for (const wait of [1, 20]) {
       const { rig, hands, send } = setup();
       rig.place([0, 0], up, 0, -60);
-      fly(rig, { ahead }, 1);
+      fly(rig, keys, 1);
       let low = Infinity;
       for (let i = 0; i < 90; i++) {
         if (i >= wait && i < wait + 8) send('wheel', { deltaY: -100 });
         hands.frame(1 / 60);
-        rig.step(1 / 60, { ...none, free: false });
+        rig.step(1 / 60, { ...none, turn, free: false });
         if (i < wait) continue;
         expect(rig.y).toBeLessThanOrEqual(low * (1 + 1e-9));
         low = rig.y;

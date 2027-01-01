@@ -61,7 +61,7 @@ export class Rig {
   /** In free flight, the height above ground one has come to by choice. Hills may take some of it away, not all.
    *  Like `hold` it ends when something else moves the camera, or flying on would pull it back there. */
   private keep: number | null = null;
-  private steered = false; // keys or sticks were held in the last frame
+  private held = { ahead: 0, side: 0, climb: 0 }; // what keys or sticks asked for in the last frame
 
   constructor(private readonly meta: WorldMeta, private readonly globe: Globe, private readonly elevFt: (p: XY) => number,
     /** Is there a house or a wall here? Asked only on foot. */
@@ -180,7 +180,7 @@ export class Rig {
   }
   /** Changes height by a factor of e^amount, seen from the held ground, and eases the tilt to suit. */
   zoom(amount: number, elevFt = this.groundFt(this.pos)) {
-    if (!this.steered) this.v.ahead = this.v.side = this.v.climb = 0; // what is left of a flight would pull against it
+    for (const k of ['ahead', 'side', 'climb'] as const) if (!this.held[k]) this.v[k] = 0; // what is left of a flight would pull against it
     const was = this.clear, from = Math.max(MIN_CLEAR, this.y - this.shown(elevFt));
     this.y = this.above(elevFt, Math.max(MIN_CLEAR, scaled(from, amount)));
     this.hold = this.keep = null;
@@ -381,7 +381,7 @@ export class Rig {
   step(dt: number, s: Steer) {
     const steering = Boolean(s.ahead || s.side || s.turn || s.climb || s.nod);
     if (steering && (this.trip || this.glide.x || this.glide.y || this.glide.zoom)) this.stop();
-    this.steered = steering;
+    this.held = { ahead: s.ahead, side: s.side, climb: s.climb };
     const { v, glide } = this;
     const follow = (now: number, want: number) => {
       const next = now + (want - now) * ease(dt, want ? 0.28 : 0.4);
