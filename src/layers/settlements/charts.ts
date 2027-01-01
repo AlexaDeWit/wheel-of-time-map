@@ -1,7 +1,7 @@
 // The great cities whose plans are on record, drawn afresh for this map. Only facts are taken from the
 // novels and from the city plans of The World of Robert Jordan's The Wheel of Time (1997): which side the
 // water is on, the general form, and how gates, main streets, palaces and quarters lie to each other. The
-// outlines, distances, side streets and houses are this map's own, and nothing here is traced. Sizes are smaller than told: see radius in kits.ts.
+// outlines, distances, side streets and houses are this map's own, and nothing here is traced. For sizes see world/cities.json.
 // Shares of the city's radius, x east and z south.
 import { BRICK, PLASTER, type Look } from './kits';
 import type { P2 } from './plan';
@@ -40,7 +40,7 @@ export const charts: Record<string, Chart> = {
   // high ground, with the palace towards its south side.
   caemlyn: {
     outline: [[0.1, -0.95], [0.36, -0.72], [0.46, -0.36], [0.62, -0.04], [0.6, 0.34], [0.52, 0.66], [0.28, 0.92], [-0.04, 1], [-0.34, 0.9], [-0.58, 0.62], [-0.62, 0.3], [-0.6, -0.04], [-0.44, -0.38], [-0.26, -0.74]],
-    belt: 0.1,
+    belt: 0.03,
     avenues: [
       { pts: [[-0.6, 0], [0, 0]], gate: true, width: 130, planted: true }, { pts: [[0.62, 0], [0, 0]], gate: true, width: 130, planted: true },
       { pts: [[0.1, -0.95], [0, 0]], gate: true, width: 120, planted: true }, { pts: [[0, 0], [-0.03, 0.18]], width: 120, planted: true },

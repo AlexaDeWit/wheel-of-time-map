@@ -68,7 +68,7 @@ function standing({ own: [ax, az, place, elev, paint, lod], slot: [t0, t1, t2] }
   const shows = select(lod.x.equal(0), 1, grown(abs(lod.x), feet, seedOf(at)).mul(t1.w)).toVar();
   const shared = (share: F) => within(place.w, share);
   const come = ease(t1.z.mul(1.6).sub(seed.mul(0.6))).toVar() as F; // a town that has just been laid out comes up house by house
-  const size = come.mul(select(use.equal(Use.House), select(t2.x.greaterThan(0), float(1).sub(sunk(feet, uBlocks.x, seed)), 0), select(use.equal(Use.Quarter), risen(feet, uBlocks.x, seed).mul(float(1).sub(sunk(feet, uBlocks.y, seed))), select(use.equal(Use.Ward), risen(feet, uBlocks.y, seed), select(use.equal(Use.Field), shared(t2.y), select(use.equal(Use.Ground), shows.mul(shared(t2.z)), select(use.equal(Use.Wall), shows.mul(t2.w), shows))))))).toVar() as F;
+  const size = come.mul(select(use.equal(Use.House), select(t2.x.greaterThan(0), float(1).sub(sunk(feet, uBlocks.x, seed)), 0), select(use.equal(Use.Quarter), risen(feet, uBlocks.x, seed).mul(float(1).sub(sunk(feet, uBlocks.y, seed))), select(use.equal(Use.Ward), risen(feet, uBlocks.y, seed).max(t0.z), select(use.equal(Use.Field), shared(t2.y), select(use.equal(Use.Ground), shows.mul(shared(t2.z)), select(use.equal(Use.Wall), shows.mul(t2.w), shows))))))).toVar() as F;
   // Houses and blocks keep their width, and rise from the ground or sink into it. Grass is too thin for that.
   const stands = use.equal(Use.House).or(use.greaterThan(4.5).and(use.lessThan(6.5))).and(ax.w.greaterThan(4 * FT));
   return { ax, az, elev, paint, lod, t1, use, seed, laid, dry, own, root, size, come, stands };
@@ -119,12 +119,12 @@ const blank = new Float32Array(BLOCK * PART), dye = new Color();
 export function colour({ n, data, paint, mats, stale }: Stock, style: StylePack) {
   const dyes: Color[] = [];
   const of = (at: number) => {
-    const mat = paint[at], bar = mats[mat].indexOf('|');
-    return dye.copy(dyes[mat] ??= bar < 0 ? new Color(1, 1, 1) : new Color(style.biomeColor[Number(mats[mat].slice(bar + 1)) as Biome])).multiplyScalar(paint[at + 1]);
+    const mat = Math.floor(paint[at] / 8), bar = mats[mat].indexOf('|');
+    return dye.copy(dyes[mat] ??= bar < 0 ? new Color(1, 1, 1) : new Color(style.biomeColor[Number(mats[mat].slice(bar + 1)) as Biome])).multiplyScalar(paint[at] % 8);
   };
   const root = (v: number) => Math.min(255, Math.round(Math.sqrt(Math.max(0, v)) * 127));
   for (let i = 0; i < n; i++) {
-    const o = i * PART, far = of(i * PAINT + 2);
+    const o = i * PART, far = of(i * PAINT + 1);
     data[o + AT.far] = (root(far.b) * 256 + root(far.g)) * 256 + root(far.r); // square roots, each in steps of 1/127
     of(i * PAINT).toArray(data, o + AT.tint);
   }
@@ -142,9 +142,9 @@ export function stocked(numbers: Numbers, kinds: number[], mats: readonly string
 /** How much of a stock to draw, by use. */
 export interface Show { houses: number; quarters?: number; wards?: number; walls: number; fields: number; ground: number }
 /** Blocks on the card at once: all of a great city, and everything near the camera in full. */
-const BLOCKS = { low: 5_500, mid: 8_000, high: 12_000 } as const;
+const BLOCKS = { low: 6_500, mid: 8_000, high: 12_000 } as const;
 /** The most of one kind in view at once. */
-const ROOM = { low: 14_000, mid: 20_000, high: 32_000 } as const;
+const ROOM = { low: 16_000, mid: 20_000, high: 32_000 } as const;
 
 export class Pool {
   readonly picked: Picked;

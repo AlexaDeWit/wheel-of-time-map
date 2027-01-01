@@ -2228,10 +2228,15 @@
     {
      "book": "Map",
      "note": "position read loosely off the novels' colour map, 2.4 miles per map unit"
+    },
+    {
+     "book": "Companion",
+     "note": "as large as Tear or Far Madding"
     }
    ],
    "confidence": "high",
-   "stated": true
+   "stated": true,
+   "population": "as large as Tear"
   },
   {
    "id": "canluum",
