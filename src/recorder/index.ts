@@ -87,7 +87,7 @@ const LEGS: Leg[] = [
   { name: 'Mountains', seconds: 7, from: ['dragonmount', [0, -9], 0.8, 0, -5], keys: ['KeyW'] },
   { name: 'Woods', seconds: 6, from: ['emonds-field', [-4, 1], 0.06, 270, -6], keys: ['KeyW'] },
   { name: 'Roofs, still', seconds: 2, from: ['tar-valon', [-0.5, -1.2], 0.025, 20, -10] },
-  // The low tier draws 1.5 pixels for each point of the screen. This is what two would cost.
+  // The low tier draws up to 2 pixels for each point of the screen. This is what 2.7 would cost, about all a Pixel 9 has.
   { name: 'Roofs, sharper', seconds: 2, pixels: 4 / 3 },
   { name: 'Cruising again', seconds: 3, from: ['tar-valon', [-3, -3], 2.5, 45, -20], keys: ['KeyW'] },
   { name: 'Cruising, sharper', seconds: 3, from: ['tar-valon', [-3, -3], 2.5, 45, -20], keys: ['KeyW'], pixels: 4 / 3 },
