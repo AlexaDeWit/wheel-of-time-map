@@ -15,7 +15,7 @@ const BLUE = dyed('roof', Biome.Ocean), GREEN = dyed('roof', Biome.Forest), TEAL
 const OCHRE = dyed('roof', Biome.Desert), PLUM = dyed('roof', Biome.Blight), CLAY = dyed('wall', Biome.Desert);
 export const WATER = dyed('metal', Biome.Shallows), PAVING: Mat = 'road', GROUND = dyed('road', Biome.City);
 export const GRASS = TURF, TILE = dyed('roof', Biome.Rock), // the roof role alone may come out in several colours
-  WORN = dyed('leaf', Biome.Steppe), CONIFER = dyed('leaf', Biome.Conifer), EARTH = dyed('leaf', Biome.Hills), REEDS = dyed('leaf', Biome.Swamp);
+  WORN = dyed('leaf', Biome.Steppe), WOODLAND = dyed('leaf', Biome.Forest), CONIFER = dyed('leaf', Biome.Conifer), EARTH = dyed('leaf', Biome.Hills), REEDS = dyed('leaf', Biome.Swamp);
 export const CROPS: Mix<Mat> = [dyed('leaf', Biome.Farmland), dyed('leaf', Biome.Farmland), dyed('leaf', Biome.Grassland), dyed('leaf', Biome.Steppe), dyed('leaf', Biome.Hills)];
 
 export type Mark =

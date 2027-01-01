@@ -34,6 +34,8 @@ export interface Setting {
   roads: number[];
   /** True where nothing can stand: rivers, sea, another model's ground. */
   blocked(x: number, z: number): boolean;
+  /** True where the ground itself is farmland: the style's cloth already shows its fields. */
+  farmed?(x: number, z: number): boolean;
   /** Direction along the shore or river, if the town has one, and the side the water is on. */
   shore?: { angle: number; distance: number };
 }
@@ -303,17 +305,17 @@ function addMark(b: Builder, mark: Mark, kit: Kit, R: number, heart: number, slo
   }
 }
 
-/** Trodden ground under the streets, in rings of alternating tone. From far off it holds the houses together
+/** Trodden ground under the streets, or grass in a village, in rings of alternating tone. From far off it holds the houses together
  *  as one patch of the cloth. */
 const floorFt = (R: number) => 3 + R / 600; // high enough to cover the bumps within one tile
-function* floor(b: Builder, R: number, edge: (a: number) => number, reach: number): Generator<void, void> {
+export function* floor(b: Builder, R: number, edge: (a: number) => number, reach: number, mat: Mat = GROUND, high = floorFt(R)): Generator<void, void> {
   const tile = Math.max(150, R / 14), n = Math.ceil((R * reach * 1.25) / tile), RINGS = 6;
   for (let i = -n; i <= n; i++) { yield; for (let j = -n; j <= n; j++) {
     const x = i * tile, z = j * tile, r = Math.hypot(x, z) / (R * edge(Math.atan2(z, x)));
     if (r > reach) continue;
     const lay = (u: number, v: number, size: number) => { // cut smaller along the water
       const q = size / 2;
-      if (![[0, 0], [q, q], [-q, q], [q, -q], [-q, -q], [q, 0], [-q, 0], [0, q], [0, -q]].some(([c, d]) => b.set.blocked(u + c, v + d))) b.add('floor', GROUND, Use.Wall, u, v, 0, size * 1.02, floorFt(R), size * 1.02, 0, Math.floor(r * RINGS) % 2 ? 0.86 : 1.08);
+      if (![[0, 0], [q, q], [-q, q], [q, -q], [-q, -q], [q, 0], [-q, 0], [0, q], [0, -q]].some(([c, d]) => b.set.blocked(u + c, v + d))) b.add('floor', mat, Use.Wall, u, v, 0, size * 1.02, high, size * 1.02, 0, Math.floor(r * RINGS) % 2 ? 0.86 : 1.08);
       else if (size > 90) for (const c of [-1, 1]) for (const d of [-1, 1]) lay(u + (c * q) / 2, v + (d * q) / 2, q);
     };
     lay(x, z, tile);
@@ -350,14 +352,14 @@ export function* fields(b: Builder, kit: Kit, R: number, edge: (a: number) => nu
       for (let u = -2.5; u <= 2.5; u++) for (let v = -2.5; v <= 2.5; v++) { const [x, z] = at(u * step, v * step); b.add('crown', 'leaf', Use.Field, x, z, b.rng() * 6, step * 0.7, step * 0.5, step * 0.7); }
       continue;
     }
-    const strips = f.shape === 'squares' ? 1 : 2;
-    for (let k = 0; k < strips; k++) {
+    const strips = f.shape === 'squares' ? 1 : 2, woven = b.set.farmed?.(cx, cz);
+    if (!woven) for (let k = 0; k < strips; k++) {
       const [x, z] = at(0, (k - (strips - 1) / 2) * fd);
       // Rows count across the whole district. Turned a quarter, z of the block becomes -x of the grid.
       const row = (district.across ? -i * strips - strips + 1 : j * strips) + k;
       b.add('field', district.crops[((row % 3) + 3) % 3], Use.Field, x, z, turn, fw, 12, fd, 5, 1);
     }
-    if (f.hedge) { // round districts, not round every field
+    if (f.hedge && !woven) { // round districts, not round every field
       const tall = f.hedge === 'stone' ? 6 : 13, hedge = (gu: number, gv: number, along: number) => b.add('block', f.hedge!, Use.Field, cx + gu * cl - gv * sl, cz + gu * sl + gv * cl, along, fw, tall, tall * 1.1);
       if (j === dj * 3) hedge(0, -fw / 2, lie);
       if (i === di * 3) hedge(-fw / 2, 0, lie + Math.PI / 2);
@@ -500,7 +502,8 @@ export function* planSteps(place: Place, set: Setting): Generator<void, Town> {
   if (fort && !marks.includes('keep')) addMark(b, 'keep', kit, R, heart, 0, false);
 
   yield;
-  if (!village) yield* floor(b, R, edge, chart ? built + 0.01 : mine.outside ? 1.24 : walled ? 0.96 : 1.02);
+  if (village) yield* floor(b, R, edge, 1, GRASS, 1.6);
+  else yield* floor(b, R, edge, chart ? built + 0.01 : mine.outside ? 1.24 : walled ? 0.96 : 1.02);
   const tiles = b.parts.filter((p) => p.shape === 'floor');
   const streets = square ? gridStreets(b, R, spacing) : chart ? chartStreets(b, chart, R, kit, spacing, (x, z) => rimAt(x, z) < built, inward) : organicStreets(b, R, heart, edge, gates, kit, spacing);
   for (const st of streets) {
@@ -569,7 +572,7 @@ export function* planSteps(place: Place, set: Setting): Generator<void, Town> {
     }
   }
   if (set.shore && (mine.docks || kit.marks.includes('masts')) && set.shore.distance < R * 1.3) docks(b, set.shore, R);
-  if (!ruined && place.status !== 'abandoned') yield* fields(b, kit, mine.outside ? R * 1.36 : walled ? R * 1.12 : R, edge, roads, square);
+  if (!ruined && place.status !== 'abandoned') yield* fields(chart?.across ? b.on({ ...set, blocked: (x, z) => set.blocked(x, z) || Math.hypot(x - chart.across!.at[0] * R, z - chart.across!.at[1] * R) < chart.across!.r * R * 1.15 }) : b, kit, mine.outside ? R * 1.36 : walled ? R * 1.12 : R, edge, roads, square);
   yield;
   return done();
 }

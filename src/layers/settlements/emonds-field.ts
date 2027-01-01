@@ -13,8 +13,8 @@
 // garden behind; common grazing on the green; a weir, pond and race at the mill; willows lopped above the
 // reach of cattle. Sources: Historic England, "Introductions to Heritage Assets", on medieval settlements
 // and on mills; Wikipedia, "Pollarding". Which house stands where, the smithy's place and all distances are guesses.
-import { CONIFER, EARTH, GRASS, PAVING, REEDS, THATCH, TILE, WATER, WORN, type Kit, type Mat } from './kits';
-import { fields, Use, walk, type Builder, type P2 } from './plan';
+import { CONIFER, EARTH, GRASS, PAVING, REEDS, THATCH, TILE, WATER, WOODLAND, WORN, type Kit, type Mat } from './kits';
+import { fields, floor, Use, walk, type Builder, type P2 } from './plan';
 
 const TAU = Math.PI * 2;
 const SPRING: P2 = [-770, 6];
@@ -82,6 +82,9 @@ export function* emondsField(b: Builder, kit: Kit): Generator<void, void> {
   lane(NORTH_BACK, 16); lane(SOUTH_BACK, 16); lane(MILL_LANE, 16);
   lane([[-640, -186], [-640, -398], [-690, -640]], 14); lane([[-300, -186], [-290, -390]], 12); lane([[-470, 190], [-480, 404], [-440, 680]], 14);
   yield;
+
+  // Village grass under it all. The farmland around is the ground's own.
+  yield* floor(b, 960, (a) => 1 / Math.hypot(Math.cos(a - 0.05) / 1.2, Math.sin(a - 0.05) / 0.86), 1, GRASS, 0.9);
 
   // The stream and its banks.
   for (let i = 1; i < stream.length; i++) {
@@ -230,10 +233,14 @@ export function* emondsField(b: Builder, kit: Kit): Generator<void, void> {
   b.add('tower', 'wood', Use.Mark, -690, 62, 0, 0.9, 10, 0.9, 0, 1.2);
 
   // The Westwood, whose last trees stand among the houses on that side.
+  const woods = (x: number, z: number) => Math.min(1, Math.max(0, (-x - 860 + 120 * Math.sin(z / 210)) / 620));
+  for (let x = -2400; x < -1000; x += 120) for (let z = -1950; z <= 1950; z += 120) { // its dark floor
+    if (woods(x, z) > 0.3 && Math.hypot(x, z) < 2400 && Math.abs(z) < -x * 1.35) b.add('floor', WOODLAND, Use.Wall, x, z, 0, 122, 1.2, 122, 0, b.between(0.92, 1.06));
+  }
   from = b.parts.length;
   for (let i = 0; i < 1250; i++) {
     const a = Math.PI + b.between(-0.95, 0.95) , r = 880 + 1500 * Math.sqrt(b.rng()), x = r * Math.cos(a), z = r * Math.sin(a);
-    const thick = Math.min(1, Math.max(0, (-x - 860 + 120 * Math.sin(z / 210)) / 620));
+    const thick = woods(x, z);
     if (b.rng() > thick * 0.85 + 0.05 || (Math.abs(x) < 2400 && Math.abs(z) < 2400 && !ground.free(x, z, 22, 22, 0))) continue;
     ground.take(x, z, 26, 26, 0);
     tree(x, z, b.between(34, 62), b.rng() < 0.4);

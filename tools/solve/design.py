@@ -436,4 +436,20 @@ FILLS = {
         ("Where each house and the smithy stand, and every distance in the village.",
          "The books place only the Green, the spring, the bridges, the roads, the inn and the mill.", None),
     ],
+    "caemlyn": [
+        ("The exact line of the wall, the side streets and every house. The city is drawn smaller than told.",
+         "The sources give the general form, the gates, the boulevards and the Inner City. At over 24 miles the real wall is too long to fill with houses for now.", None),
+    ],
+    "cairhien-city": [
+        ("The width of the streets and blocks, and how the Sun Palace steps up to its middle. The city is drawn on level ground and smaller than told.",
+         "The sources give a square wall, a strict grid and a palace where the two main avenues cross. The terraced hills are still to come.", None),
+    ],
+    "ebou-dar": [
+        ("The course of the canals and streets, and the outline of the Rahad. The city is drawn smaller than told.",
+         "The sources give the walls and gates, Mol Hara with the Tarasin Palace, the docks and the Rahad across the river.", None),
+    ],
+    "tanchico": [
+        ("The line of the wall, the streets and where each tower stands. The three peninsulas are still missing.",
+         "The sources give a wall on the land side and one great circle on each peninsula. The coast here is not yet detailed enough to show them.", None),
+    ],
 }
