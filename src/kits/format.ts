@@ -2,7 +2,8 @@
 // it. Pure, like layers/settlements/plan.ts: the same seed gives the same building, and a worker can run all of it.
 import type { Basis, HistorySource, Source } from '../contracts';
 import { DARK, type Mat } from '../layers/settlements/kits';
-import { EAVES, Use, type Part } from '../layers/settlements/plan';
+import { EAVES, Use } from '../layers/settlements/basics';
+import type { Part } from '../layers/settlements/plan';
 import { seeded, type Rng } from '../layers/settlements/random';
 import type { Shape } from '../layers/settlements/shapes';
 import type { Model } from './model';
@@ -34,6 +35,8 @@ const isPlain = (name: string): name is Plain => (PLAIN as readonly string[]).in
 export type Placed = Part & {
   /** On an ordinary house: it takes the place of this piece of the plain house seen from afar. */
   as?: 'walls' | 'roof';
+  /** Where the thing it belongs to meets the ground, in feet, if it stands apart from the rest: see `Raise.apart`. */
+  foot?: { x: number; z: number };
 };
 export interface How {
   /** Width, height, depth. Leave out, or undefined, for the size it is modelled at. */
@@ -49,13 +52,19 @@ interface Roof { w: number; deep: number; rise: number; up: number; as?: 'roof';
 /** Puts parts in place. Feet, in a frame of its own: x along the front, y up, z out towards the street. */
 export class Raise {
   private constructor(readonly parts: Placed[], readonly rng: Rng, private readonly seed: number, private readonly kit: string, private readonly forms: Forms, private readonly shared: Forms,
-    private readonly x: number, private readonly y: number, private readonly z: number, private readonly turned: number) {}
+    private readonly x: number, private readonly y: number, private readonly z: number, private readonly turned: number, private readonly foot?: Placed['foot']) {}
   static from(kit: string, forms: Forms, shared: Forms, seed: number): Raise { const rng = seeded(seed); return new Raise([], rng, rng(), kit, forms, shared, 0, 0, 0, 0); }
 
   /** The same building, seen from another point and turned. A quarter turn takes what faced the street to face -x. */
   from(x: number, y: number, z: number, turn = 0): Raise {
     const c = Math.cos(this.turned), s = Math.sin(this.turned);
-    return new Raise(this.parts, this.rng, this.seed, this.kit, this.forms, this.shared, this.x + x * c - z * s, this.y + y, this.z + x * s + z * c, this.turned + turn);
+    return new Raise(this.parts, this.rng, this.seed, this.kit, this.forms, this.shared, this.x + x * c - z * s, this.y + y, this.z + x * s + z * c, this.turned + turn, this.foot);
+  }
+  /** The same for something that stands by itself, such as a barn across a yard. On the map it follows the ground under its
+   *  own middle, where all else stands on that under the middle of the building. */
+  apart(x: number, z: number, turn = 0): Raise {
+    const at = this.from(x, 0, z, turn);
+    return new Raise(this.parts, this.rng, this.seed, this.kit, this.forms, this.shared, at.x, at.y, at.z, at.turned, { x: at.x, z: at.z });
   }
   /** The four walls of a box w by d: x along each wall as one faces it, z out of it. */
   walls(w: number, d: number): Record<'front' | 'back' | 'left' | 'right', Raise> {
@@ -73,6 +82,7 @@ export class Raise {
       shape: (plain ? name : `${name in this.forms ? this.kit : 'common'}:${name}`) as Shape, mat, use: Use.Wall, as, order: 0,
       x: this.x + x * c - z * s, z: this.z + x * s + z * c, up: this.y + y, turn: this.turned + turn, w, h, d, shade,
       seen: as ? 0 : seen ?? Math.sqrt(big[0] * big[1]),
+      ...(this.foot && { foot: this.foot }),
       seed: this.seed, // one for the whole building: a style picks a dye by it, and the bays of a wall must match
     });
     return this;
@@ -171,7 +181,7 @@ export interface CultureKit {
 /** Puts a finished building on its spot in a town: feet from the town's centre. */
 export function stand(parts: readonly Placed[], x: number, z: number, turn: number): Placed[] {
   const c = Math.cos(turn), s = Math.sin(turn);
-  return parts.map((p) => ({ ...p, x: x + p.x * c - p.z * s, z: z + p.x * s + p.z * c, turn: p.turn + turn }));
+  return parts.map((p) => ({ ...p, x: x + p.x * c - p.z * s, z: z + p.x * s + p.z * c, turn: p.turn + turn, ...(p.foot && { foot: { x: x + p.foot.x * c - p.foot.z * s, z: z + p.foot.x * s + p.foot.z * c } }) }));
 }
 
 /** Hangs a sign on a wall, its foot at (x, y), and puts what it shows on both faces of its board: parts with their back at

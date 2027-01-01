@@ -7,7 +7,7 @@ import { EAVES } from '../layers/settlements/plan';
 import { shape } from '../layers/settlements/shapes';
 import { common } from './common';
 import { EAVE, Raise, SAG, type Form, type Forms, type Placed, type Say } from './format';
-import { apart, modelled } from './geometry';
+import { apart, modelled } from './shapes';
 import { Model } from './model';
 import { PANTILE, SLATES, hipped, pitched } from './roofs';
 import { alone, lane, plotFor, quartersOf, raiseBuilding, raiseHouse } from './plots';

@@ -1,5 +1,5 @@
 // Ways to put Tar Valon's parts together, and the facts that many of its buildings share.
-import { EAVES } from '../../layers/settlements/plan';
+import { EAVES } from '../../layers/settlements/basics';
 import type { Mat } from '../../layers/settlements/kits';
 import { type Plot, type Raise, type Say } from '../format';
 import { house as shellOf, type Main } from '../andor/inns';

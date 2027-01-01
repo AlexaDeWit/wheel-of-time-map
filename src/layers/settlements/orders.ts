@@ -1,5 +1,5 @@
 // What the page and the worker that draws up towns say to each other.
-import { Draughtsman, type CloseNumbers, type CloseOrder, type TownNumbers, type TownOrder } from './draft';
+import type { CloseNumbers, CloseOrder, Draughtsman, TownNumbers, TownOrder } from './draft';
 
 export type Order = { town: TownOrder; close?: undefined } | { close: CloseOrder; town?: undefined };
 export type ToWorker = { n: number; order: Order } | { cancel: number } | { drop: number };

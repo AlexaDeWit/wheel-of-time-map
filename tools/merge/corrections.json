@@ -346,6 +346,7 @@
   "rj_unit": "statute-mile",
   "rj_why": "Distances from Robert Jordan's notes for the globe are modern miles; one file left the unit out.",
   "ignore_distances": [
+    {"pair": ["harlon-bridge", "caemlyn"], "why": "The Companion's ten miles fits Cullen's Crossing. The party needs eight more days from Harlon Bridge to there (TPoD 28)."},
     {
       "pair": [
         "tear",

@@ -5,12 +5,13 @@
 // side. Sheep are sheared under an open roof next to the pen, where there is also a stone dip. Tabac is cured in a
 // high wooden cone out towards the crops and the wood. There are a smokehouse, a well, a vegetable garden, a field of
 // tabac, and rows of apple and pear trees on the way in from the Quarry Road, which lies to the south (inferred).
-// The map shows it as the story opens, before Winternight. All measures and directions are guesses. The gallery's
-// model of it has the same plan in finer parts, and can take this one's place when kits join towns.
-import { CROPS, EARTH, GRASS, LANE, THATCH, WORN, type Kit, type Mat } from './kits';
+// The map shows it as the story opens, before Winternight. All measures and directions are guesses. The
+// buildings are the kit's (src/kits/two-rivers/al-thor-farm.ts). This lays the land round them.
+import { CROPS, EARTH, GRASS, LANE, WORN, type Kit, type Mat } from './kits';
+import { standing } from './dress';
 import { Use, walk, type Builder, type P2 } from './plan';
 
-const DARK: Mat = 'trunk', Q = Math.PI / 2;
+const Q = Math.PI / 2;
 
 export function* alThorFarm(b: Builder, kit: Kit): Generator<void, P2> {
   const near = Use.Field, { ground } = b;
@@ -24,45 +25,12 @@ export function* alThorFarm(b: Builder, kit: Kit): Generator<void, P2> {
   }
   yield;
 
-  /** Boarded walls on a stone footing, under a thatched gable. */
-  const shed = (x: number, z: number, turn: number, w: number, d: number, h: number, rise: number, shade: number, use = Use.Mark) => {
-    b.add('block', 'stone', use, x, z, turn, w + 1.4, 1.8, d + 1.4, 0, 0.8);
-    b.add('body', 'wood', use, x, z, turn, w, h, d, 0, shade);
-    b.add('gable', THATCH, use, x, z, turn, w + 2, rise, d + 3, h, 1);
-    ground.take(x, z, w + 10, d + 10, turn);
-  };
-  const hole = (x: number, z: number, turn: number, w: number, h: number, up: number) => b.add('block', DARK, near, x, z, turn, w, h, 0.8, up, 0.6);
-  // The house looks south over the yard. Little of its whitewash has lasted the winter.
-  shed(0, -62, 0, 42, 26, 9.5, 23, 1.3);
-  for (const side of [-1, 1]) { const z = -62 + side * 13.1; hole(0, z, 0, 3.6, 6.6, 1); for (const x of [-13, 13]) hole(x, z, 0, 3.4, 3.2, 3.6); }
-  b.add('block', 'stone', Use.Mark, -12, -62, 0, 4.8, 15, 4.2, 23, 0.85); // the chimney
-  for (const [v, h] of [[-8, 7.6], [0, 7.6], [8, 5]]) b.add('block', 'wood', near, 22.6, -62 + v, Q, 7.8, h, 2.4, 0, 0.8); // firewood, up to the eaves
-  // The barn, its doors towards the yard, and the smokehouse behind.
-  shed(-82, 26, Q, 54, 32, 13, 27, 0.9);
-  hole(-65.8, 26, Q, 12, 11, 0);
-  shed(46, -78, 0, 12, 11, 9, 9, 0.8);
-  hole(46, -72.4, 0, 3.8, 6.6, 0.4);
-  yield;
-
-  // The pen: stone walls, and a rail gate to the yard. Inside, the flock.
-  const PX = 74, PZ = 44, W = 52, D = 44;
-  for (const [x, z, turn, long] of [[PX, PZ - D / 2, 0, W], [PX, PZ + D / 2, 0, W], [PX + W / 2, PZ, Q, D], [PX - W / 2, PZ - 14, Q, 16], [PX - W / 2, PZ + 14, Q, 16]]) b.add('block', 'stone', Use.Wall, x, z, turn, long, 4.4, 2, 0, 0.95);
-  for (const up of [1, 2.6]) b.add('block', 'wood', near, PX - W / 2, PZ, Q, 12, 0.5, 0.5, up, 0.9);
-  ground.take(PX, PZ, W + 8, D + 8, 0);
-  for (let i = 0; i < 16; i++) { const s = b.between(4, 5); b.add('beast', 'whitestone', near, PX + b.between(-20, 20), PZ + b.between(-16, 16), b.rng() * 6, s, s * 0.72, s * 0.44); }
-  // The shearing shed is a roof on posts, with the dipping trough beside it.
-  for (const u of [-12, 0, 12]) for (const v of [-6, 6]) b.add('block', 'wood', near, 68 + u, v - 4, 0, 0.9, 8, 0.9, 0, 0.85);
-  b.add('gable', THATCH, Use.Wall, 68, -4, 0, 28, 11, 17, 8, 1);
-  b.add('block', 'stone', near, 94, 2, 0, 9, 2.2, 2.8, 0, 0.9);
-  ground.take(76, -2, 50, 24, 0);
-  // The curing shed, a tall tight cone between the yard and the trees; the well; and a few hens.
-  b.add('tower', 'wood', Use.Mark, -84, -76, 0, 20, 7, 20, 0, 0.85); b.add('cone', 'wood', Use.Mark, -84, -76, 0, 22, 32, 22, 6, 0.8);
-  hole(-84, -65.8, 0, 6, 6.6, 0);
-  ground.take(-84, -76, 30, 30, 0);
-  b.add('tower', 'stone', near, 14, -20, 0, 5.6, 3, 5.6, 0, 0.9); b.add('block', 'wood', near, 14, -20, 0, 7, 0.5, 0.5, 6.4, 0.9);
-  for (const x of [-3, 3]) b.add('block', 'wood', near, 14 + x, -20, 0, 0.5, 6.6, 0.5, 0, 0.9);
+  // The gallery's model: house, barn, pen and sheds, each on its own ground.
+  b.build(standing('al-thor-farm'), 0, 0, 0);
+  for (const [x, z, w, d, turn] of [[0, -52, 52, 36, 0], [-72, 22, 64, 42, Math.PI * 0.42], [62, 36, 56, 48, 0], [56, -6, 50, 24, 0], [38, -66, 22, 21, 0], [-62, -70, 30, 30, 0], [0, 0, 90, 80, 0]]) ground.take(x, z, w, d, turn);
+  // The flock in its pen, and a few hens.
+  for (let i = 0; i < 16; i++) { const s = b.between(4, 5); b.add('beast', 'whitestone', near, 62 + b.between(-19, 19), 36 + b.between(-15, 15), b.rng() * 6, s, s * 0.72, s * 0.44); }
   for (let i = 0; i < 6; i++) b.add('beast', 'whitestone', near, b.between(-34, 20), b.between(-8, 30), b.rng() * 6, 1.2, 1, 0.6);
-  ground.take(0, 0, 90, 80, 0);
   yield;
 
   // Fields reach from the yard to the trees: the tabac field by the curing shed, barley, and hay. Small squares lie
