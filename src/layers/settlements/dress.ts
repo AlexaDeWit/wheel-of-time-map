@@ -20,11 +20,11 @@ const KIT: Partial<Record<Culture, { kit: string; town?: Quarter }>> = {
   cairhienin: { kit: 'cairhien', town: 'city' }, 'tar-valon': { kit: 'tar-valon' }, domani: { kit: 'domani', town: 'city' }, taraboner: { kit: 'taraboner' }, amadician: { kit: 'amadician' }, ghealdanin: { kit: 'ghealdanin', town: 'city' },
   altaran: { kit: 'altaran-inland', town: 'city' }, murandian: { kit: 'murandian' }, illianer: { kit: 'illianer' }, tairen: { kit: 'tear' }, mayener: { kit: 'mayener', town: 'city' }, 'toman-head': { kit: 'toman-head' },
 };
-/** Places that the books describe otherwise than their people's habit, by the houses that come nearest. null: none do yet. */
+/** Places that the books describe otherwise than their people's habit, by the houses that come nearest. null: none do. */
 const PLACE: Record<string, Partial<Dress> | null> = {
   'far-madding': { kit: 'far-madding' },
-  // Log and timber houses, which Andor's kit doesn't have.
-  baerlon: null, 'four-kings': null,
+  // Logs and timber under slate or shingles, unlike Andor's brick.
+  baerlon: { houses: ['baerlon-house', 'baerlon-tall-house', 'baerlon-cabin'] }, 'four-kings': { houses: ['four-kings-house'] },
   // Tall brick and stone houses.
   whitebridge: { quarter: 'city', houses: ['caemlyn-house'] },
   'taren-ferry': { houses: ['timbered', 'boarded'] },

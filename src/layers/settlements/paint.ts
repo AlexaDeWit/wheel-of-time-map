@@ -9,7 +9,7 @@ import type { Part, Town } from './plan';
 /** A way through a town, or the strip of green along one. */
 export interface Lane { pts: P2[]; width: number; way: Way; /** Lies over every road. */ over?: boolean }
 
-/** Patches of bare earth lie over the grass and the roads, and have no corners. */
+/** Patches of bare earth lie over the grass, and have no corners. */
 const LIES: ReadonlyMap<Mat, { way: Way; patch?: true }> = new Map([
   [GRASS, { way: Way.Grass }], [WOODLAND, { way: Way.Grass }], [GROUND, { way: Way.Trodden }], [PAVING, { way: Way.Paved }],
   [LANE, { way: Way.Dirt, patch: true }], [WORN, { way: Way.Trodden, patch: true }], [EARTH, { way: Way.Trodden, patch: true }],
@@ -20,7 +20,7 @@ export const isGround = (p: Part) => p.use === Use.Ground && (p.shape === 'floor
 const LAP = 7;
 
 /** Six numbers a shape: see SHAPE in core/ways.ts. */
-export function* paintSteps(town: Pick<Town, 'radius' | 'parts' | 'streets' | 'lanes' | 'blocked' | 'floored'>): Generator<void, Float32Array<ArrayBuffer>> {
+export function* paintSteps(town: Pick<Town, 'radius' | 'urban' | 'parts' | 'streets' | 'lanes' | 'blocked' | 'floored'>): Generator<void, Float32Array<ArrayBuffer>> {
   const out: number[] = [], rows = new Map<string, Part[]>();
   let n = 0;
   for (const p of town.parts) {
@@ -29,7 +29,7 @@ export function* paintSteps(town: Pick<Town, 'radius' | 'parts' | 'streets' | 'l
     const { way, patch } = LIES.get(p.mat)!;
     if (patch) { // as long as it was, with round ends
       const long = Math.max(p.w, p.d), half = Math.min(p.w, p.d) / 2, turn = p.w >= p.d ? p.turn : p.turn + Math.PI / 2, run = long / 2 - half;
-      out.push(p.x - run * Math.cos(turn), p.z - run * Math.sin(turn), p.x + run * Math.cos(turn), p.z + run * Math.sin(turn), half, codeOf(way, { over: true }));
+      out.push(p.x - run * Math.cos(turn), p.z - run * Math.sin(turn), p.x + run * Math.cos(turn), p.z + run * Math.sin(turn), half, codeOf(way, { over: town.urban })); // over a city's paving, but under a village's roads
     } else if (p.turn) {
       const run = p.w / 2 + LAP;
       out.push(p.x - run * Math.cos(p.turn), p.z - run * Math.sin(p.turn), p.x + run * Math.cos(p.turn), p.z + run * Math.sin(p.turn), p.d / 2 + LAP, codeOf(way, { square: true }));

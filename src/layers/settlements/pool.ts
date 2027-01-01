@@ -31,8 +31,9 @@ const uEyeY = uniform(0).setGroup(renderGroup);
 /** The sides of the view, from the eye. */
 const sides = Array.from({ length: 6 }, () => new Vector4()), uSides = uniformArray(sides, 'vec4').setGroup(renderGroup);
 /** Kinds there can be at once: a shape and its material each. One that has a plain form takes two. A street of houses from a
- *  kit takes some 60, and a palace up to 250. */
-const KINDS = { low: 224, mid: 384, high: 512 } as const, MOST_KINDS = 512;
+ *  kit takes some 60, Emond's Field 234, and a palace up to 250. Each keeps a list of ROOM numbers on the card, all in one
+ *  buffer, and that may be no larger than 128 MB. */
+const KINDS = { low: 448, mid: 704, high: 800 } as const, MOST_KINDS = 800;
 /** For each kind, how far its plain form differs from it along each side, as a share of that side. Then what stands in
  *  for it: 0 nothing ever does, 1 the next kind, 2 nothing at all, 3 the next three, which are a tree from farther and farther off. */
 export const forms = Array.from({ length: MOST_KINDS }, () => new Vector4()), uForms = uniformArray(forms, 'vec4').setGroup(renderGroup);
@@ -159,7 +160,8 @@ export function* stocked(numbers: Numbers, kinds: readonly number[], mats: reado
   const { n, data } = numbers, blocks = Math.ceil(n / BLOCK);
   const has: number[] = [], first = new Uint32Array(blocks + 1), seen = new Int32Array(MOST_KINDS).fill(-1);
   for (let i = 0, o: number = AT.kind; i < n; i++, o += PART) {
-    const b = Math.floor(i / BLOCK), k = (data[o] = Math.max(0, kinds[data[o]]));
+    const b = Math.floor(i / BLOCK), known = kinds[data[o]], k = (data[o] = Math.max(0, known));
+    if (known < 0) data.fill(0, o - AT.kind, o - AT.kind + AT.up); // there was no room for its shape: it has no size, so that no other shows in its place
     if (seen[k] !== b) { seen[k] = b; has.push(k); }
     first[b + 1] = has.length;
   }
@@ -190,6 +192,8 @@ function blocksOf(s: Stock, show: Show): number[] {
   return out;
 }
 
+/** How much there can be on the card. */
+export const roomOn = (tier: keyof typeof ROOM) => ({ slots: BLOCKS[tier], perSlot: BLOCK, own: PART / 4, room: ROOM[tier], most: KINDS[tier] });
 export class Pool {
   readonly picked: Picked;
   private readonly most: number;
@@ -212,7 +216,7 @@ export class Pool {
     const { tier } = ctx.quality;
     this.most = ROOM[tier];
     dyeTrees(style);
-    this.picked = new Picked({ slots: BLOCKS[tier], perSlot: BLOCK, own: PART / 4, slot: ROW / 4, shapes: [], most: mostKinds, room: ROOM[tier], pick });
+    this.picked = new Picked({ ...roomOn(tier), slot: ROW / 4, shapes: [], most: mostKinds, pick });
     this.picked.flush(ctx.renderer); // the buffers are made now, not on the way
   }
   private material(mat: string, mesh: Mesh<BufferGeometry>) {

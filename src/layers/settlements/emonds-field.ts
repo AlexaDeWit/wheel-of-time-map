@@ -10,7 +10,7 @@
 // are three stacks of logs near the North Road, on the Westwood side, and a Spring Pole on the Green.
 //
 // After real English villages: a cottage at the front of its own hedged or walled plot, with sheds and a
-// garden behind; common grazing on the green; a weir, pond and race at the mill; willows lopped above the
+// garden behind; common grazing on the green; a track round it past the doors; a weir, pond and race at the mill; willows lopped above the
 // reach of cattle. Sources: Historic England, "Introductions to Heritage Assets", on medieval settlements
 // and on mills; Wikipedia, "Pollarding". Which house stands where, the smithy's place and all distances are guesses.
 import { EARTH, GRASS, REEDS, THATCH, WATER, WOODLAND, WORN, type Kit, type Mat } from './kits';
@@ -27,8 +27,6 @@ const STREAM: [x: number, z: number, wide: number][] = [
 /** How its houses are built. */
 const DRESS = { kit: 'two-rivers', quarter: 'village' } as const;
 const MILL: P2 = [1000, 62];
-/** Ground kept open for the Green. */
-const inGreen = (x: number, z: number) => Math.abs((x + 420) / 395) ** 3 + Math.abs((z - 4) / 178) ** 3 < 1;
 
 /** A smooth line through points, a step every few feet. */
 function curve<T extends number[]>(pts: T[], step: number): T[] {
@@ -79,8 +77,10 @@ export function* emondsField(b: Builder, kit: Kit): Generator<void, P2> {
   const roads = [...road(north, 0, 1500), ...road(south, 0, 1500), ...road(west, 0, 1700)];
   /** Is this within so many feet of the middle of one of them? */
   const inRoad = (x: number, z: number, room: number) => roads.some(([u, v], i) => { if (!i) return false; const [pu, pv] = roads[i - 1], dx = u - pu, dz = v - pv, t = Math.min(1, Math.max(0, ((x - pu) * dx + (z - pv) * dz) / (dx * dx + dz * dz || 1))); return dx * dx + dz * dz < 1e4 && Math.hypot(x - pu - t * dx, z - pv - t * dz) < room; });
-  const lane = (pts: P2[], width: number) => {
-    b.lane(pts, width);
+  /** Ground kept open for the Green, from the road to the western houses. */
+  const inGreen = (x: number, z: number) => { const a = z < 0 ? north : south; return x < along(a, Math.abs(z / Math.sin(a)))[0] - 8 && Math.abs((x + 420) / 420) ** 7 + Math.abs((z - 3) / 192) ** 7 < 1; };
+  const lane = (pts: P2[], width: number, draw = true) => {
+    if (draw) b.lane(pts, width);
     for (const [x, z, turn] of walk(curve(pts, 60), () => 24)) ground.take(x, z, 30, width + 8, turn);
   };
   const NORTH_BACK: P2[] = [[-900, -372], [-640, -398], [-380, -384], [-160, -400], along(north, 392)], SOUTH_BACK: P2[] = [[-860, 392], [-620, 408], [-380, 398], [-180, 410], along(south, 420)];
@@ -88,6 +88,9 @@ export function* emondsField(b: Builder, kit: Kit): Generator<void, P2> {
   lane(road(north, 20, 1500), 26);
   lane(road(south, 20, 1500), 26);
   lane(road(west, 40, 1700), 22);
+  // A cart track goes all round the Green, past every door.
+  const ROUND: P2[] = [along(north, 196, -6), [-420, -189], [-770, -184], [-818, -168], [-832, -120], [-834, 130], [-818, 176], [-770, 192], [-420, 197], along(south, 204, 6)];
+  lane(ROUND, 11);
   lane(NORTH_BACK, 16); lane(SOUTH_BACK, 16); lane(MILL_LANE, 16);
   lane([[-640, -186], [-640, -398], [-690, -640]], 14); lane([[-300, -186], [-290, -390]], 12); lane([[-470, 190], [-480, 404], [-440, 680]], 14);
   yield;
@@ -108,18 +111,26 @@ export function* emondsField(b: Builder, kit: Kit): Generator<void, P2> {
   ground.take(SPRING[0] - 14, SPRING[1], 62, 60, 0);
 
   // Grass, in squares that follow the ground, and worn where feet and hooves gather.
-  for (let x = -815; x < -20; x += 46) for (let z = -176; z < 184; z += 46) {
+  // Cropped short, it is brighter than the grass between the houses, and a fringe of long grass and a few
+  // river stones show where carts should stop.
+  for (let x = -813; x < 100; x += 42) for (let z = -165; z < 190; z += 42) {
     if (!inGreen(x, z)) continue;
-    b.add('strip', GRASS, Use.Ground, x, z, 0, 47, 1.2, 47, 0, b.between(0.86, 1.08));
+    b.add('strip', GRASS, Use.Ground, x, z, 0, 43, 1.2, 43, 0, b.between(1.16, 1.3));
+  }
+  for (const [x, z, turn] of walk(curve(ROUND, 60), () => 18)) {
+    const at = (off: number): P2 => [x + off * Math.sin(turn), z - off * Math.cos(turn)], [ex, ez] = at(10), [kx, kz] = at(b.between(8.5, 11)), big = b.between(1.8, 3.2);
+    if (!inGreen(...at(24)) || Math.abs(z - along(west, -x)[1]) < 18) continue;
+    b.add('strip', REEDS, Use.Ground, ex, ez, turn, 20, 2.2, 5, 0, b.between(0.8, 0.95));
+    if (b.rng() < 0.75) b.add('crag', 'stone', Use.Mark, kx, kz, b.rng() * TAU, big, big * 0.75, big * 0.8, 0, 1.15);
   }
   for (const [x, z] of [[-728, 34], [-560, 30], [-566, -76], [-262, 24], [-270, -68], [-64, 52], [-60, -46], [-690, 62], [-120, 64]]) for (let i = 0; i < 3; i++) b.add('strip', WORN, Use.Ground, x + b.between(-12, 12), z + b.between(-9, 9), b.rng() * TAU, b.between(16, 30), 1.6 + i * 0.3, b.between(12, 22), 0, 0.9);
-  for (let x = -830; x < 0; x += 14) for (let z = -190; z < 200; z += 14) if (inGreen(x, z)) ground.take(x, z, 14, 14, 0);
+  for (let x = -838; x < 100; x += 14) for (let z = -190; z < 200; z += 14) if (inGreen(x, z)) ground.take(x, z, 14, 14, 0);
 
   // Bridges: two for people on foot, one for wagons.
   for (const x of [-560, -262]) {
     const s = streamAt(x);
     b.build(standing('green-footbridges'), x, s.z, b.between(-0.1, 0.1));
-    lane([[x, s.z + s.wide / 2 + 10], [x + 14, 176]], 5); lane([[x, s.z - s.wide / 2 - 10], [x - 10, -178]], 5);
+    lane([[x, s.z + s.wide / 2 + 10], [x + 14, 190]], 5); lane([[x, s.z - s.wide / 2 - 10], [x - 10, -184]], 5);
   }
   b.build(standing('wagon-bridge'), 0, 0, (north + south) / 2);
   yield;
@@ -200,9 +211,9 @@ export function* emondsField(b: Builder, kit: Kit): Generator<void, P2> {
     detail(0.55, from);
   };
   const kitchen: readonly Mat[] = [GRASS, EARTH, REEDS];
-  row([[-800, -192], [-420, -200], along(north, 200, -46)], [-1], [26, 60], 0.06, 4);  // the north side of the Green
-  row([[-800, 200], [-420, 208], along(south, 214, 78)], [1], [26, 60], 0.06, 4);      // the south side
-  row([[-838, 176], [-846, 0], [-838, -170]], [-1], [30, 70], 0.12, 4);                // the west end
+  row([[-800, -192], [-420, -200], along(north, 200, -46)], [-1], [14, 40], 0.04, 4);  // the north side of the Green
+  row([[-800, 200], [-420, 208], along(south, 214, 78)], [1], [14, 40], 0.04, 4);      // the south side
+  row([[-838, 176], [-846, 0], [-838, -170]], [-1], [16, 44], 0.06, 4);                // the west end
   yield;
   row(NORTH_BACK, [-1, 1], [34, 90], 0.16); row(SOUTH_BACK, [-1, 1], [34, 90], 0.18);
   row(road(north, 80, 900), [-1, 1], [30, 86], 0.16, 24); row(road(south, 300, 860), [-1, 1], [34, 100], 0.2, 24);

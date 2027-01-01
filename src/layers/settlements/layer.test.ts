@@ -144,7 +144,7 @@ describe('the settlements layer', { timeout: 120_000 }, () => {
     const a = await start([{ ...town, elevFt: 100 }], 'low', lines);
     a.look(town.pos, 5000, 0, -1.57); await a.run(400);
     // The town itself, and not only the country round it.
-    expect(a.shown().filter((p) => (p.use === Use.House || p.use === Use.Quarter) && Math.hypot(p.row[0], p.row[1]) < 1.5).length).toBeGreaterThan(400);
+    expect(a.shown().filter((p) => p.use === Use.Wall && Math.hypot(p.row[0], p.row[1]) < 0.5).length).toBeGreaterThan(1000);
   });
   it('lays streets on the ground where a landmark makes the floor', async () => {
     const a = await start([place('tar-valon', [0, 0], 'tar-valon')]);
