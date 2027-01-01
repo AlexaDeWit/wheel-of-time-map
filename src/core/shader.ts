@@ -26,6 +26,8 @@ const { uExaggeration, uPropScale, uOrigin } = sceneUniforms;
 export const worldAt = (at: V3): V2 => mod(uOrigin.add(vec2(at.x, at.z.negate())), 1024);
 /** Scene position to clip space. */
 export const toClip = (at: V3): V4 => (globe ? cameraProjectionMatrix.mul(vec4(fromEye(at), 1)) : cameraProjectionMatrix.mul(cameraViewMatrix).mul(vec4(at, 1)));
+/** How clip space changes with a step along the scene at a point. */
+export const toClipAlong = (at: V3, step: V3): V4 => (globe ? toClip(at.add(step)).sub(toClip(at)) : cameraProjectionMatrix.mul(cameraViewMatrix).mul(vec4(step, 0)));
 /** Scene position to view space. Always go through this or toClip(): on the globe the camera's matrix alone is wrong. */
 export const toView = (at: V3): V3 => (globe ? fromEye(at) : cameraViewMatrix.mul(vec4(at, 1)).xyz);
 const fromEye = (at: V3): V3 => mat3(cameraViewMatrix).mul(eyed(at.sub(cameraPosition)));

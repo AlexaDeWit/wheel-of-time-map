@@ -2,7 +2,7 @@ import { ColorManagement, PerspectiveCamera, Scene, WebGPURenderer } from 'three
 import type { Ctx, Frame, Layer } from '../contracts';
 import flight, { type FlightService } from '../flight';
 import { createBus } from './bus';
-import { Globe, plainTable, useGlobe } from './globe';
+import { Globe, globe, plainTable, useGlobe } from './globe';
 import { standingFt } from './ground';
 import { layers, terrain } from './layers';
 import { loadWorld } from './loader';
@@ -13,6 +13,15 @@ import { pickers } from './picked';
 import { sceneUniforms, warmth } from './shader';
 import { MovingSpace } from './space';
 import { applyCss, loadStyle } from './styles';
+
+/** three.js knows where things stand on the flat map only. Near the camera that is where they are on the globe as well,
+ *  and further off it must not skip any. */
+function cullNear(scene: Scene, { position: eye }: PerspectiveCamera) {
+  scene.traverseVisible((o) => {
+    const culls: boolean = (o.userData.culls ??= o.frustumCulled), m = o.matrixWorld.elements;
+    if (culls) o.frustumCulled = Math.hypot(m[12] - eye.x, m[13] - eye.y, m[14] - eye.z) < 5;
+  });
+}
 
 export interface Stats {
   frames: number; drawCalls: number; triangles: number;
@@ -127,7 +136,7 @@ export async function startApp(root: HTMLElement, onLost: () => void, { times = 
 
     if (running.includes(flight)) update(flight, f);
     space.follow(camera, clear);
-    space.settle(camera);
+    globe?.settle(space.origin, camera.position);
     f.altitudeMiles = camera.position.y;
     // Near and far follow the height above ground, which keeps depth precise from street level to space.
     const ground = space.toScene(ctx.flight.pos, standingFt(ctx.terrain, ctx.flight.pos)).y;
@@ -145,6 +154,8 @@ export async function startApp(root: HTMLElement, onLost: () => void, { times = 
 
     ctx.style.update?.(f);
     for (const l of [...running]) if (l !== flight) update(l, f);
+
+    if (globe) cullNear(scene, camera);
 
     renderer.info.reset();
     const drawing = performance.now();

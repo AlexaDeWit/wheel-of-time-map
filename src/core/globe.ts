@@ -5,7 +5,7 @@
 // Frame: seen from the camera's own place on the sphere, x is the map's east there, y up and z the map's south, as in
 // the flat scene. So near the camera the two agree, and the camera, its heading and its tilt mean the same in both.
 import { DataTexture, FloatType, Matrix3, NearestFilter, RGBAFormat, Vector3 } from 'three/webgpu';
-import { Fn, If, clamp, float, floor, int, ivec2, length, mix, mod, normalize, renderGroup, smoothstep, textureLoad, uniform, vec2, vec3 } from 'three/tsl';
+import { Fn, If, cameraPosition, clamp, float, floor, fract, int, ivec2, length, min, mix, mod, normalize, renderGroup, sin, smoothstep, textureLoad, uniform, varying, vec2, vec3 } from 'three/tsl';
 import type { WorldMeta, XY } from '../contracts';
 import type { F, V2, V3 } from './shader';
 
@@ -31,6 +31,8 @@ export function plainTable(cols = 64): GlobeTable {
   return { cols, rows, dirs };
 }
 
+/** Miles from the camera to which the sea is a sheet of its own. Beyond, a sheet of that size can't follow the curve. */
+export const DISC = 300;
 const PAST = 2; // rows kept beyond each pole, where the grid runs on down the other side
 const NEAR = 12, FAR = 30; // miles over which shaders go from the sums that keep an inch to those that keep a continent
 
@@ -74,6 +76,14 @@ export class Globe {
       /** How far the horizon lies below level, in radians. */
       uDip: uniform(0).setGroup(renderGroup),
     };
+  }
+
+  /** The camera in the scene, and the scene's own middle on the map. */
+  readonly scene = { x: 0, y: 0, z: 0, east: 0, north: 0 };
+  /** Called by the app once the camera stands still for this frame, before any layer. */
+  settle([east, north]: XY, { x, y, z }: { x: number; y: number; z: number }) {
+    Object.assign(this.scene, { x, y, z, east, north });
+    this.look([east + x, north - z], y);
   }
 
   // ---------- On the page ----------
@@ -227,8 +237,12 @@ export class Globe {
     }
     return (uAxes as any).mul(normalize(n).sub(uUp)).mul(this.radius) as V3;
   }
-  /** Miles over the ground to a mile of the map's east, near the poles: the cosine of the latitude there. */
-  narrow(y: F): F { return y.sub(this.meta.equatorY).div(this.radius).cos(); }
+  /** For Surface.bare, from a scene position. Inside the ice, whose edges the books do give, the map runs out. */
+  bare(at: V3) {
+    const { uAt } = this.uniforms, x = at.x.sub(cameraPosition.x).add(uAt.x), pole = this.pole, colat = (y: F) => min(float(pole).sub(y), y.sub(pole - this.lap / 2));
+    const left = varying(colat(uAt.y.sub(at.z.sub(cameraPosition.z)))) as F;
+    return { much: float(1).sub(smoothstep(320, 800, left)), round: fract(varying(x).sub(this.meta.xMin).div(this.lap)), lap: sin(left.div(this.radius)).mul(this.lap) };
+  }
   dispose() { this.uniforms.table.dispose(); }
 }
 
@@ -236,6 +250,16 @@ const weights = (f: number) => { const g = 1 - f; return [(g * g * g) / 6, (3 * 
 function spline(f0: F): F[] {
   const f = f0.toVar(), g = float(1).sub(f).toVar(), f2 = f.mul(f).toVar(), f3 = f2.mul(f).toVar();
   return [g.mul(g).mul(g).div(6).toVar(), f3.mul(3).sub(f2.mul(6)).add(4).div(6).toVar(), f3.mul(-3).add(f2.mul(3)).add(f.mul(3)).add(1).div(6).toVar(), f3.div(6).toVar()];
+}
+
+/** Moves a scene position to where it is drawn, for anything that measures against the camera: its distance, its place
+ *  on screen, whether it is in view. On the flat world it stays put. */
+export function bent<P extends { x: number; y: number; z: number }>(at: P): P {
+  if (!globe) return at;
+  const { scene: { x, y, z, east, north } } = globe;
+  globe.seen(east + at.x, north - at.z, at.y, at);
+  at.x += x; at.y += y; at.z += z;
+  return at;
 }
 
 /** The globe the map is drawn on, or null for the flat world. Set once, before any layer starts. */

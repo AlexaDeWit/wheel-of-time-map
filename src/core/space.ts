@@ -37,21 +37,6 @@ export class MovingSpace implements Space {
     return [this.wrapX(this.origin[0] + sceneX), this.origin[1] - sceneZ];
   }
 
-  /** The camera in the scene, for bend(). */
-  private readonly eye = { x: 0, y: 0, z: 0 };
-  /** Called by the app once the camera stands still for this frame. */
-  settle({ position: { x, y, z } }: Camera) {
-    Object.assign(this.eye, { x, y, z });
-    globe?.look([this.origin[0] + x, this.origin[1] - z], y);
-  }
-  bend<P extends { x: number; y: number; z: number }>(at: P): P {
-    if (!globe) return at;
-    const { eye } = this;
-    globe.seen(this.origin[0] + at.x, this.origin[1] - at.z, at.y, at);
-    at.x += eye.x; at.y += eye.y; at.z += eye.z;
-    return at;
-  }
-
   onRebase(cb: (dx: number, dy: number) => void) {
     this.listeners.add(cb);
     return () => { this.listeners.delete(cb); };

@@ -30,7 +30,7 @@ const pads = [...padsOf(world).values()], channels = new Channels(world);
 
 function load(eye: [number, number], up: number, reach = 1.9) {
   const space = new MovingSpace(test.meta), tree = new TileTree(test.meta, 11), at = space.toScene(eye, 0);
-  const view: View = { frame: 0, space, eyeX: at.x, eyeZ: at.z, eyeUp: up, reach, sees: () => true };
+  const view: View = { frame: 0, space, eyeX: at.x, eyeZ: at.z, eyeUp: up, reach, soon: { x: at.x, z: at.z, up }, sees: () => true };
   for (let round = 0; round < 20; round++) {
     view.frame++;
     tree.select(view);

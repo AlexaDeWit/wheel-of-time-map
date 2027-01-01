@@ -1,9 +1,9 @@
 // Draws every river, or every road, as one mesh. Points are picked again as the camera moves, so detail
 // is spent where it shows and a whole continent of lines costs one draw call.
 import { BufferAttribute, BufferGeometry, Float32BufferAttribute, Mesh, Vector2, type NodeMaterial } from 'three/webgpu';
-import { Discard, abs, attribute, cameraProjectionMatrix, cameraViewMatrix, clamp, dot, float, max, min, normalize, renderGroup, select, smoothstep, uniform, varying, vec3, vec4 } from 'three/tsl';
+import { Discard, abs, attribute, cameraProjectionMatrix, clamp, dot, float, max, min, normalize, renderGroup, select, smoothstep, uniform, varying, vec3, vec4 } from 'three/tsl';
 import type { Ctx, Frame, Line, StylePack, XY } from '../../contracts';
-import { columnOf, modelAt, pull, sceneUniforms, sight, styledMaterial, toClip, type F, type V3, type V4 } from '../../core/shader';
+import { columnOf, modelAt, pull, sceneUniforms, sight, styledMaterial, toClip, toClipAlong, type F, type V3, type V4 } from '../../core/shader';
 import { stretchesInside } from '../../core/pad';
 import { padsOf } from '../../core/pads';
 import { Course, eyeOf, type Node } from './course';
@@ -77,7 +77,7 @@ export class Ribbons {
     // Pixels a mile of width adds to the line's thickness on screen. That is less than its sideways length
     // when the line runs away at an angle. The ground never counts as flatter to the eye than one in twenty.
     const w = max(mid.w, 1e-4), up = columnOf(cameraProjectionMatrix, 1).y, perMile = up.mul(view.y).mul(0.5).div(w);
-    const a = toClip(p.add(out)).sub(mid), b = toClip(p.add(vec3(out.z, 0, out.x.negate()))).sub(mid);
+    const a = toClipAlong(p, out), b = toClipAlong(p, vec3(out.z, 0, out.x.negate()));
     const across = a.xy.sub(mid.xy.div(w).mul(a.w)).mul(view), ahead = normalize(b.xy.sub(mid.xy.div(w).mul(b.w)).mul(view).add(1e-6));
     const px = clamp(abs(across.x.mul(ahead.y).sub(across.y.mul(ahead.x))).div(w).mul(0.5), perMile.mul(0.05), perMile);
     const halfPx = max(halfWidth.mul(px), form.z), wide = halfPx.add(1).div(px);

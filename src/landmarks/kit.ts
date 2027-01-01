@@ -4,10 +4,10 @@ import {
   LatheGeometry, Matrix3, Matrix4, Mesh, Object3D, PlaneGeometry, Quaternion, Sphere, Vector2, Vector3, type Node, type NodeMaterial,
 } from 'three/webgpu';
 import {
-  Discard, If, attribute, cameraProjectionMatrix, cameraViewMatrix, clamp, cos, dot, float, floor, int, length, modelWorldMatrix, normalize, positionGeometry, select, sin, sqrt, varying, vec2, vec3, vec4,
+  Discard, If, attribute, cameraProjectionMatrix, clamp, cos, dot, float, floor, int, length, modelWorldMatrix, normalize, positionGeometry, select, sin, sqrt, varying, vec2, vec3, vec4,
 } from 'three/tsl';
 import { Biome, FEET_PER_MILE, type Landmark, type Role, type StylePack } from '../contracts';
-import { columnOf, inMesh, Instances, modelAt, perFace, sceneUniforms, sight, styledMaterial, surface, tilted, toClip, unview } from '../core/shader';
+import { columnOf, inMesh, Instances, modelAt, perFace, sceneUniforms, sight, styledMaterial, surface, tilted, toClip, toView, unview } from '../core/shader';
 
 /** What the landmarks layer understands beyond the shared contract. All of it is optional. */
 export interface PlacedLandmark extends Landmark {

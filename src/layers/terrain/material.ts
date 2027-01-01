@@ -1,9 +1,10 @@
 import { Color, type DataArrayTexture, type Node, type NodeMaterial, type UniformNode, type Vector3 } from 'three/webgpu';
 import {
-  If, abs, attribute, clamp, dot, float, floor, fract, int, ivec2, length, max, mix, mod, positionGeometry, sqrt, step, texture, textureLoad, uniformArray, varying, vec2, vec3, vec4,
+  If, abs, attribute, clamp, dot, float, floor, fract, int, ivec2, length, max, min, mix, mod, positionGeometry, select, smoothstep, sqrt, step, texture, textureLoad, uniformArray, varying, vec2, vec3, vec4,
 } from 'three/tsl';
-import { TILE_SAMPLES, type StylePack } from '../../contracts';
+import { Biome, TILE_SAMPLES, type StylePack } from '../../contracts';
 import { perFace, sceneUniforms, sight, styledMaterial, surface, tilted, toClip, type F, type V2, type V3, type V4 } from '../../core/shader';
+import { DISC, globe } from '../../core/globe';
 import { TILE_STRIDE } from '../../core/tiles';
 import { SLOPE_BEND } from './prepare';
 import { SKIRT } from './tree';
@@ -58,8 +59,10 @@ export function terrainMaterial(style: StylePack, { height, ground, cover, eye }
   const ownAt = own.xy.add(g.mul(own.z)), farAt = far.xy.add(g.mul(far.z)), m = towardParent(xz, patch.w, more.z);
   const elev = mix(smooth(height, ownAt, own.w).r.add(more.x), smooth(height, farAt, far.w).r.add(more.y), m);
   const drop = max(positionGeometry.z, step(cell.mul(2), past)).mul(cell).mul(float(grid * SKIRT));
-  const scene = vec3(xz.x, elev.div(6000).mul(sceneUniforms.uExaggeration), xz.y);
-  const vScene = varying(scene), vElev = varying(elev), vAt = varying(vec4(ownAt, farAt)), vTile = perFace(vec4(own.w, far.w, patch.w, more.z)), vStart = perFace(clip.zw as V2);
+  // On the globe the sea's own disc ends, and from there on the ground itself is dyed as water. See water/sea.ts.
+  const away = globe ? smoothstep(DISC * 0.35, DISC * 0.8, length(vec3(xz.x.sub(eye.x), eye.y, xz.y.sub(eye.z)))) : float(0);
+  const shown = globe ? max(elev, elev.mul(float(1).sub(away))) : elev, scene = vec3(xz.x, shown.div(6000).mul(sceneUniforms.uExaggeration), xz.y);
+  const vAway = varying(away), vMilesASample = perFace(cell.mul(grid / 128)), vScene = varying(scene), vElev = varying(elev), vAt = varying(vec4(ownAt, farAt)), vTile = perFace(vec4(own.w, far.w, patch.w, more.z)), vStart = perFace(clip.zw as V2);
 
   return styledMaterial({
     clip: toClip(scene.sub(vec3(0, drop, 0))),
@@ -101,10 +104,21 @@ export function terrainMaterial(style: StylePack, { height, ground, cover, eye }
       const { miles, dir } = sight(scene), biomeA = int(a.add(0.5)).toVar() as unknown as Node<'int'>, biomeB = int(b.add(0.5)).toVar() as unknown as Node<'int'>;
       const bent = shape.xy.mul(255).sub(128).div(127).toVar(), slopes = bent.mul(SLOPE_BEND).div(max(vec2(1).sub(abs(bent)), 0.004)).toVar();
       const biomeMix = next.div(max(most.add(next), 1e-5)).toVar();
-      const c = style.shade.terrain(surface(vScene, miles, {
+      const land = () => style.shade.terrain(surface(vScene, miles, {
+        ...(globe && { bare: globe.bare(scene) }),
         normal: tilted(slopes.x, slopes.y), elevFt: vElev, slope: float(1).sub(float(1).div(sqrt(dot(slopes, slopes).add(1)))),
         shore: shape.z.mul(255).sub(128).div(16), trees: shape.w, guess, biomeA, biomeB, biomeMix, baseColor: mix(colourOf(biomeA), colourOf(biomeB), biomeMix),
-      })).toVar();
+      }));
+      const sea = () => {
+        const depth = vElev.negate().toVar(), deep = smoothstep(300, 600, depth).toVar(), shore = shape.z.mul(255).sub(128).div(16).mul(vMilesASample).mul(m.add(1));
+        return style.shade.water(surface(vScene, miles, {
+          elevFt: float(0), shore: min(0, shore), biomeA: select(depth.lessThan(600), int(Biome.Shallows), int(Biome.Ocean)) as unknown as Node<'int'>, biomeB: int(Biome.Ocean), biomeMix: deep,
+          baseColor: mix(colourOf(int(Biome.Shallows)), colourOf(int(Biome.Ocean)), deep),
+        }), depth, float(0));
+      };
+      const c = vec4(0).toVar();
+      if (globe) If(vElev.lessThan(0).and(vAway.greaterThan(0.01)), () => { c.assign(sea()); }).Else(() => { c.assign(land()); });
+      else c.assign(land());
       return vec4(style.shade.haze(c.rgb, miles, dir), c.a);
     },
   });

@@ -8,7 +8,7 @@
 import { Frustum, Matrix4, Sphere, Vector2, Vector3, Vector4, type BufferGeometry, type Material } from 'three/webgpu';
 import { Loop, attribute, clamp, cos, float, int, length, log2, max, min, pow, renderGroup, select, sin, smoothstep, uniform, uniformArray, vec3 } from 'three/tsl';
 import { Biome, FEET_PER_MILE, type Ctx, type Layer, type Placing, type Role, type StylePack } from '../../contracts';
-import { globe } from '../../core/globe';
+import { bent, globe } from '../../core/globe';
 import { Picked, type Thing } from '../../core/picked';
 import { sceneUniforms, turned, warm, type F, type V3 } from '../../core/shader';
 import { isFilled, type Pad } from '../../core/pad';
@@ -148,14 +148,15 @@ function drop(c: Chunk) { if (c.slot >= 0) pool.give(c.slot); c.slot = -1; c.squ
 function forget() { for (const s of squares.values()) { hide(s); for (const c of s.chunks.values()) drop(c); } squares.clear(); news = []; }
 function hide(s: Square) { for (const c of s.shown) if (c.slot >= 0) pool.rows[c.slot * 4 + 3] = 0; s.shown = []; s.wanted = []; }
 
+const out = new Float32Array(CELLS * CELLS * FIELDS);
 function grow(c: Chunk) {
   const slot = c.slot < 0 ? room() : c.slot;
   if (slot < 0) return; // all in use: a coarser chunk stands in
-  const out = pool.things, step = 2 ** c.level, p: [number, number] = [0, 0], first = slot * CELLS * CELLS * FIELDS;
+  const step = 2 ** c.level, p: [number, number] = [0, 0];
   const swell = Math.max(1, (reach(c.level) / 6) ** 0.6), mid = c.size / 2;
   let low = Infinity, high = -Infinity;
   const by = [...footprints.values()].filter((t) => Math.abs(wrapNear(t.pos[0] - c.x - mid)) < mid + t.fields * swell && Math.abs(t.pos[1] - c.y - mid) < mid + t.fields * swell);
-  out.fill(0, first, first + CELLS * CELLS * FIELDS); // a tree of size 0 is none
+  out.fill(0); // a tree of size 0 is none
   for (let a = 0; a < CELLS; a++) for (let b = 0; b < CELLS; b++) {
     const i = c.i * CELLS * step + a * step, j = c.j * CELLS * step + b * step, rank = rankOf(i, j), wide = SPACING * 2 ** Math.min(rank, 6);
     p[0] = i * SPACING + (dice(i, j, 1) - 0.5) * wide * 0.85; p[1] = j * SPACING + (dice(i, j, 2) - 0.5) * wide * 0.85;
@@ -165,9 +166,9 @@ function grow(c: Chunk) {
     if (by.some((t) => { const dx = wrapNear(p[0] - t.pos[0]), dy = p[1] - t.pos[1]; return Math.hypot(dx, dy) / swell < t.toward[sector(Math.atan2(dy, dx))]; })) continue;
     const elev = ctx.terrain.elevFt(p), kind = KINDS.indexOf(kindAt(cover.biome, elev, p[1], dice(i, j, 4)));
     low = Math.min(low, elev); high = Math.max(high, elev);
-    out.set([p[0] - c.x, elev / FEET_PER_MILE, c.y - p[1], 0.75 + 0.55 * dice(i, j, 5), dice(i, j, 6) * 6.28, rank + RANKS * kind, 0.84 + 0.42 * dice(i, j, 7), Math.max(1e-4, dice(i, j, 8))], first + (a * CELLS + b) * FIELDS);
+    out.set([p[0] - c.x, elev / FEET_PER_MILE, c.y - p[1], 0.75 + 0.55 * dice(i, j, 5), dice(i, j, 6) * 6.28, rank + RANKS * kind, 0.84 + 0.42 * dice(i, j, 7), Math.max(1e-4, dice(i, j, 8))], (a * CELLS + b) * FIELDS);
   }
-  pool.sent(slot);
+  pool.send(slot, out);
   c.slot = slot;
   c.low = low; c.high = high;
   c.stale = false;
@@ -225,7 +226,7 @@ function look(square: Square) {
     const bare = !c || c.high < c.low, low = bare ? ctx.terrain.elevFt([x + size / 2, y + size / 2]) : c!.low, high = bare ? low : c!.high;
     ctx.space.toScene([x + size / 2, y + size / 2], (low + high) / 2, at);
     ball.set(at, size * 0.75 + 0.3 * d ** 0.5 + 0.15 * d + ((high - low) / 2 / FEET_PER_MILE) * ctx.space.exaggeration);
-    ctx.space.bend(ball.center);
+    bent(ball.center);
     if (!frustum.intersectsSphere(ball)) return [];
     if (!c) chunks.set(key, (c = { square, key, level, i, j, x, y, size, slot: -1, low: Infinity, high: -Infinity, stale: true, seen: round, away: d }));
     c.seen = round; c.away = d;
