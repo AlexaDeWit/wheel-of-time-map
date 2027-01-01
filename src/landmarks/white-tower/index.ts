@@ -8,7 +8,7 @@
 // The bridges are longer here, up to 1.6 miles against the novels' "nearly a mile", because the guide's plan
 // draws the river that wide.
 // Ours: the streets between the avenues, which building stands where, and the look of each one.
-import { CylinderGeometry, IcosahedronGeometry, Matrix4, SphereGeometry, Vector3 } from 'three';
+import { CylinderGeometry, IcosahedronGeometry, Matrix4, SphereGeometry, Vector3 } from 'three/webgpu';
 import { Biome, FEET_PER_MILE as MILE } from '../../contracts';
 import {
   BRIDGES, east, farEast, farWest, groveAt, GROUNDS, HARBOURS, inGrounds, inGrove, LAKE_NORTH, LAKE_SOUTH, NORTH, onStreet, SOUTH, west,

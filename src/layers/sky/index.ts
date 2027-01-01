@@ -2,7 +2,7 @@
 import { Mesh, PlaneGeometry, Vector3, type NodeMaterial } from 'three/webgpu';
 import { cameraProjectionMatrix, normalize, positionGeometry, varying, vec3, vec4 } from 'three/tsl';
 import type { Ctx, Layer, StylePack } from '../../contracts';
-import { styledMaterial, unview } from '../../core/shader';
+import { columnOf, styledMaterial, unview } from '../../core/shader';
 import { smoke } from './smoke';
 
 const backdrop = new Mesh<PlaneGeometry, NodeMaterial>(new PlaneGeometry(2, 2)); // the whole screen
@@ -11,7 +11,7 @@ let ctx: Ctx;
 
 function apply(style: StylePack) {
   // Drawn after the ground at the far plane, so a phone shades only the sky it can see.
-  const at = positionGeometry.xy, dir = varying(unview(vec3(at.x.div(cameraProjectionMatrix.element(0).x), at.y.div(cameraProjectionMatrix.element(1).y), -1)));
+  const at = positionGeometry.xy, dir = varying(unview(vec3(at.x.div(columnOf(cameraProjectionMatrix, 0).x), at.y.div(columnOf(cameraProjectionMatrix, 1).y), -1)));
   backdrop.material = styledMaterial({ depthWrite: false, clip: vec4(at, 1, 1), color: () => vec4(style.shade.sky(normalize(dir)), 1) });
 }
 

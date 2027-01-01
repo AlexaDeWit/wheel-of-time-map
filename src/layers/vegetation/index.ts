@@ -2,10 +2,11 @@
 // low flight shows them: from higher up the style's cloth draws the woods, so that no tree is a loose speck on
 // it. With distance every second row and column shrinks away while the rest grow to at most twice their size,
 // and at the end the last ones sink into the ground. They stand in woods, never alone on open land.
-import { DynamicDrawUsage, Frustum, InstancedBufferAttribute, InstancedMesh, Matrix4, Sphere, Vector2, Vector3, type BufferGeometry, type Material } from 'three';
-import { Biome, FEET_PER_MILE, type Ctx, type Layer, type Role, type StylePack } from '../../contracts';
+import { Frustum, Matrix4, Sphere, Vector2, Vector3, type BufferGeometry, type Material } from 'three/webgpu';
+import { attribute, clamp, float, length, log2, max, min, pow, renderGroup, smoothstep, uniform, vec3 } from 'three/tsl';
+import { Biome, FEET_PER_MILE, type Ctx, type Layer, type Placing, type Role, type StylePack } from '../../contracts';
+import { instance, Instances, sceneUniforms, seedOf, turned } from '../../core/shader';
 import { footprints, onFootprint, sector } from '../settlements/footprint';
-import { placed } from '../settlements/seat';
 import { BROAD, NEEDLE, Sheet, TIERS } from '../settlements/shapes';
 import { coverAt } from '../settlements/site';
 
@@ -50,35 +51,30 @@ interface Chunk {
 }
 const FIELDS = 7;
 
-const HEAD = /* glsl */ `
-  uniform vec3 uBase; uniform vec2 uGrow; uniform float uCut;
-  attribute float aRank; attribute float aBand;`;
 // uGrow: distance where trees start to grow, and how fast.
-const PROJECT = /* glsl */ `
-  vColor.rgb *= aBand;
-  vec3 root = vec3(instanceMatrix[3].x + uBase.x, instanceMatrix[3].y * uExaggeration + uBase.y, instanceMatrix[3].z + uBase.z);
-  float away = length(root), big = max(1.0, pow(away / uGrow.x, uGrow.y));
-  float stay = clamp(aRank + 1.0 - log2(big), 0.0, 1.0) * (1.0 - smoothstep(uCut * 0.5, uCut, away));
-  big = min(big, ${BIGGEST.toFixed(1)});
-  vec3 grown = mat3(instanceMatrix) * transformed * big * stay;
-  grown.y *= pow(big, -0.3);
-  vec4 mvPosition = vec4(mat3(viewMatrix) * (root + grown), 1.0);
-  gl_Position = projectionMatrix * mvPosition;`;
+const uBase = uniform(new Vector3()).setGroup(renderGroup), uGrow = uniform(new Vector2(1, POWER)).setGroup(renderGroup), uCut = uniform(100).setGroup(renderGroup);
+const rooted: Placing = (p) => {
+  const { axes, at } = instance(), root = vec3(at.x, at.y.mul(sceneUniforms.uExaggeration), at.z).add(uBase), away = length(root);
+  const grow = max(1, pow(away.div(uGrow.x), uGrow.y)), big = min(grow, BIGGEST);
+  const stay = clamp(attribute<'float'>('aRank', 'float').add(1).sub(log2(grow)), 0, 1).mul(float(1).sub(smoothstep(uCut.mul(0.5), uCut, away)));
+  return {
+    fromEye: root.add(turned(axes, p).mul(big).mul(stay).mul(vec3(1, pow(big, -0.3), 1))),
+    axes, seed: seedOf(at), tint: vec3(attribute<'float'>('aShade', 'float').mul(attribute<'float'>('aBand', 'float'))),
+  };
+};
 
 let ctx: Ctx, stops: (() => void)[] = [], near: number, limit = 0, timer = 0, drawnNear = 1, dirty = true, shown = '';
-const uBase = { value: new Vector3() }, uGrow = { value: new Vector2(1, POWER) }, uCut = { value: 100 };
 const chunks = new Map<string, Chunk>(), base = { x: 0, y: 0 };
 let queue: Chunk[] = [], tick = 0;
-interface Drawn { kind: Kind; mesh: InstancedMesh; rank: InstancedBufferAttribute; size: number }
+interface Drawn { kind: Kind; mesh: Instances; shape: BufferGeometry }
 const drawn = new Map<Kind, Drawn>();
 let materials = new Map<Kind, Material>();
 const frustum = new Frustum(), view = new Matrix4(), ball = new Sphere(), at = new Vector3();
 
 function makeMaterials(style: StylePack) {
   for (const m of materials.values()) m.dispose();
-  materials = new Map(KINDS.map((k) => [k, placed(
-    style.material(ROLE[k], { instanced: true, tint: k === 'broad' ? style.biomeColor[Biome.Forest] : k === 'conifer' ? style.biomeColor[Biome.Conifer] : k === 'scrub' ? style.biomeColor[Biome.Hills] : undefined }),
-    'tree', { uBase, uGrow, uCut }, HEAD, PROJECT)]));
+  const tint: Partial<Record<Kind, Biome>> = { broad: Biome.Forest, conifer: Biome.Conifer, scrub: Biome.Hills };
+  materials = new Map(KINDS.map((k) => [k, style.material(ROLE[k], { place: rooted, tint: tint[k] === undefined ? undefined : style.biomeColor[tint[k]] })]));
 }
 
 const lap = () => ctx.world.meta.xMax - ctx.world.meta.xMin;
@@ -129,20 +125,15 @@ function draw(list: Chunk[]): number {
     const need = list.reduce((n, c) => n + (c.trees ? c.trees[kind].length / FIELDS : 0), 0);
     let d = drawn.get(kind);
     if (!d && !need) continue;
-    if (!d || d.size < need) {
-      const size = Math.ceil(need * 1.4) + 64, g = d ? d.mesh.geometry : treeShape(kind);
-      if (d) { d.mesh.removeFromParent(); d.mesh.dispose(); }
-      const rank = new InstancedBufferAttribute(new Float32Array(size), 1).setUsage(DynamicDrawUsage), fresh = g.clone().setAttribute('aRank', rank);
-      g.dispose();
-      const mesh = new InstancedMesh(fresh, materials.get(kind)!, size);
-      mesh.instanceMatrix.setUsage(DynamicDrawUsage);
-      mesh.instanceColor = new InstancedBufferAttribute(new Float32Array(size * 3), 3).setUsage(DynamicDrawUsage);
-      mesh.frustumCulled = false;
+    if (!d || d.mesh.most < need) {
+      const shape = d?.shape ?? treeShape(kind);
+      if (d) { d.mesh.removeFromParent(); d.mesh.geometry.dispose(); }
+      const mesh = new Instances(shape, materials.get(kind)!, Math.ceil(need * 1.4) + 64, { aRank: 1, aShade: 1 });
       mesh.matrixAutoUpdate = false;
       ctx.scene.add(mesh);
-      drawn.set(kind, (d = { kind, mesh, rank, size }));
+      drawn.set(kind, (d = { kind, mesh, shape }));
     }
-    const m = d.mesh.instanceMatrix.array, tint = d.mesh.instanceColor!.array, rank = d.rank.array, [wide, tall] = TREE_FT[kind];
+    const m = d.mesh.matrices, { aShade: shade, aRank: rank } = d.mesh.extra, [wide, tall] = TREE_FT[kind];
     let n = 0;
     for (const c of list) {
       const t = c.trees?.[kind];
@@ -156,13 +147,11 @@ function draw(list: Chunk[]): number {
         m[o] = cs; m[o + 2] = sn; m[o + 5] = (s * tall) / FEET_PER_MILE; m[o + 8] = -sn; m[o + 10] = cs;
         m[o + 12] = x; m[o + 13] = t[q + 1]; m[o + 14] = z; m[o + 15] = 1;
         rank[n] = t[q + 5];
-        tint[n * 3] = tint[n * 3 + 1] = tint[n * 3 + 2] = t[q + 6];
+        shade[n] = t[q + 6];
         n++;
       }
     }
-    d.mesh.count = n;
-    d.mesh.visible = n > 0;
-    for (const a of [d.mesh.instanceMatrix, d.mesh.instanceColor!, d.rank]) { a.clearUpdateRanges(); a.addUpdateRange(0, n * a.itemSize); a.needsUpdate = true; }
+    d.mesh.show(n);
     total += n;
   }
   return total;
@@ -254,7 +243,7 @@ const vegetation: Layer = {
   dispose() {
     for (const stop of stops) stop();
     stops = [];
-    for (const d of drawn.values()) { d.mesh.removeFromParent(); d.mesh.geometry.dispose(); d.mesh.dispose(); }
+    for (const d of drawn.values()) { d.mesh.removeFromParent(); d.mesh.geometry.dispose(); d.shape.dispose(); }
     for (const m of materials.values()) m.dispose();
     drawn.clear(); materials.clear(); chunks.clear(); queue = []; dirty = true; shown = '';
   },

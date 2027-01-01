@@ -1,6 +1,6 @@
 // Towns, villages, fortresses, ruins, holds and stedding, each built in its own culture's way.
 // plan.ts lays a town out, kits.ts says how a culture builds, pool.ts draws them all together.
-import { Frustum, Matrix4, Sphere, Vector3 } from 'three';
+import { Frustum, Matrix4, Sphere, Vector3 } from 'three/webgpu';
 import { FEET_PER_MILE, type Ctx, type Landmark, type Layer, type Place, type XY } from '../../contracts';
 import { sector, SECTORS, setFootprint } from './footprint';
 import { FLOOR, isDrawn, isTown, planSteps, radiusFt, Use } from './plan';

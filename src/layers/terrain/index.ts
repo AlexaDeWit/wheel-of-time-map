@@ -1,19 +1,10 @@
-<<<<<<< HEAD
-// STUB, owned by the Terrain piece. Loads every tile and draws each one wherever nothing finer exists.
-// It has no level of detail and shows cracks where depths meet. Its elevFt() is exact enough to build on.
-import { BufferAttribute, BufferGeometry, Color, Mesh, type Node, type NodeMaterial } from 'three/webgpu';
-import { attribute, dot, float, int, positionGeometry, sqrt, uniformArray, varying, vec3, vec4 } from 'three/tsl';
-import { FEET_PER_MILE, type Ctx, type ServiceLayer, type StylePack, type Terrain, type XY } from '../../contracts';
-import { Anchors } from '../../core/anchors';
-import { modelAt, sceneUniforms, sight, styledMaterial, surface, tilted, toClip, type V3 } from '../../core/shader';
-=======
 // The ground. One grid is drawn many times in a single call, each copy a quarter of a tile, with heights and
 // cover read from two texture arrays that hold one tile a layer. tree.ts picks the tiles, prepare.ts makes them.
->>>>>>> 6e20f473ff8f8a88335f7a50ef3e6ca10aa610acc6d2a14a70e9f02a2ae74e08
 import {
   BufferAttribute, DataArrayTexture, DataTexture, Frustum, HalfFloatType, InstancedBufferAttribute, InstancedBufferGeometry,
-  LinearFilter, Matrix4, Mesh, RGBAFormat, Box3, Vector3, DynamicDrawUsage, UnsignedByteType, type ShaderMaterial, type TextureDataType, type WebGLRenderer,
-} from 'three';
+  LinearFilter, Matrix4, Mesh, RGBAFormat, Box3, Vector3, DynamicDrawUsage, UnsignedByteType, type NodeMaterial, type TextureDataType, type WebGPURenderer,
+} from 'three/webgpu';
+import { renderGroup, uniform } from 'three/tsl';
 import { FEET_PER_MILE, type Ctx, type Quality, type ServiceLayer, type StylePack, type Terrain } from '../../contracts';
 import { fetchTile, sampleHeightFt, tileSize, tileSource, TILE_STRIDE } from '../../core/tiles';
 import { terrainMaterial, type TerrainUniforms } from './material';
@@ -32,19 +23,14 @@ const TIERS: Record<Quality['tier'], { grid: number; reach: number; growTo: numb
 
 const watchers = new Set<Parameters<Terrain['onRefine']>[0]>();
 let ctx: Ctx | undefined;
-<<<<<<< HEAD
-let material: NodeMaterial;
-=======
-let tree: TileTree, shop: Workshop, renderer: WebGLRenderer;
-let mesh: Mesh<InstancedBufferGeometry, ShaderMaterial>;
+let tree: TileTree, shop: Workshop, renderer: WebGPURenderer;
+let mesh: Mesh<InstancedBufferGeometry, NodeMaterial>;
 let uniforms: TerrainUniforms;
 let tier = TIERS.low, reach = 0, frame = 0, fetching = 0, stopQuality = () => {}, disposed = false;
 let limit = 0;                      // tiles held at once
 const free: number[] = [];          // unused texture layers
 const finished: Node[] = [];        // prepared, waiting for upload
-const at = { x: 0, y: 0, z: 0 };
 const frustum = new Frustum(), matrix = new Matrix4(), box = new Box3(), corner = new Vector3();
->>>>>>> 6e20f473ff8f8a88335f7a50ef3e6ca10aa610acc6d2a14a70e9f02a2ae74e08
 
 const service: Terrain = {
   elevFt(p) {
@@ -91,31 +77,7 @@ function grid(cells: number): InstancedBufferGeometry {
   return g;
 }
 
-<<<<<<< HEAD
-function makeMaterial(style: StylePack): NodeMaterial {
-  const colours = uniformArray(Object.values(style.biomeColor).map((c) => new Color(c)), 'color');
-  const grad = attribute<'vec2'>('aGrad', 'vec2'), info = attribute<'vec4'>('aInfo', 'vec4'), elev = positionGeometry.y;
-  const at = modelAt(vec3(positionGeometry.x, 0, positionGeometry.z)), scene = vec3(at.x, elev.div(6000).mul(sceneUniforms.uExaggeration), at.z);
-  const biome = int(info.x.add(0.5)), vScene = varying(scene), vGrad = varying(grad), vInfo = varying(info), vElev = varying(elev), vBase = varying(colours.element(biome) as unknown as V3);
-  const vBiome = varying(biome) as unknown as Node<'int'>;
-  (vBiome as any).setInterpolation('flat', 'first');
-  return styledMaterial({
-    clip: toClip(scene),
-    color: () => {
-      const { miles, dir } = sight(vScene);
-      const c = style.shade.terrain(surface(vScene, miles, {
-        normal: tilted(vGrad.x, vGrad.y), elevFt: vElev, slope: float(1).sub(float(1).div(sqrt(dot(vGrad, vGrad).add(1)))),
-        shore: vInfo.z, trees: vInfo.y, guess: vInfo.w, biomeA: vBiome, baseColor: vBase,
-      })).toVar();
-      return vec4(style.shade.haze(c.rgb, miles, dir), c.a);
-    },
-  });
-=======
-function dress(style: StylePack) {
-  const m = terrainMaterial(style, uniforms);
-  m.defines = { ...m.defines, GRID: `${tier.grid}.0` };
-  return m;
-}
+const dress = (style: StylePack) => terrainMaterial(style, uniforms, tier.grid);
 
 function draw(time: number) {
   const g = mesh.geometry, of = (name: string) => g.getAttribute(name) as InstancedBufferAttribute;
@@ -175,7 +137,7 @@ function tell({ id: { z, tx, ty } }: Node) {
   }
 }
 
-const held = () => uniforms.tGround.value.image.depth - free.length;
+const held = () => uniforms.ground.image.depth - free.length;
 
 function letGo(n: Node): number {
   const { layer } = n;
@@ -200,8 +162,11 @@ function upload(n: Node, time: number): boolean {
   corner.set(0, 0, layer);
   const ground = new DataTexture(p.ground, N, N, RGBAFormat, HalfFloatType);
   const cover = new DataTexture(p.cover, N, N);
-  renderer.copyTextureToTexture(ground, uniforms.tGround.value, null, corner);
-  renderer.copyTextureToTexture(cover, uniforms.tCover.value, null, corner);
+  ground.needsUpdate = cover.needsUpdate = true;
+  renderer.copyTextureToTexture(ground, uniforms.ground, null, corner);
+  renderer.copyTextureToTexture(cover, uniforms.cover, null, corner);
+  ground.dispose();
+  cover.dispose();
   Object.assign(n, { state: 'ready', prepared: null, data: p.data, layer, readyAt: time, range: p.range, baseFt: p.baseFt, land: p.land, tries: 0 });
   tell(n);
   return true;
@@ -235,14 +200,14 @@ function stream(time: number, dt: number) {
 function empty() {
   tree = new TileTree(ctx!.world.meta, tier.growTo);
   finished.length = free.length = 0;
-  for (let i = uniforms.tGround.value.image.depth - 1; i >= 0; i--) free.push(i);
+  for (let i = uniforms.ground.image.depth - 1; i >= 0; i--) free.push(i);
 }
 
 function applyQuality(q: Quality) {
   tier = TIERS[q.tier];
   reach = tier.reach;
   tree.growTo = tier.growTo;
-  limit = Math.min(q.maxTiles, uniforms.tGround.value.image.depth);
+  limit = Math.min(q.maxTiles, uniforms.ground.image.depth);
   mesh.geometry.dispose();
   mesh.geometry = grid(tier.grid);
   mesh.material.dispose();
@@ -263,9 +228,8 @@ function look() {
   const under = Math.max(0, service.elevFt(space.toWorld(eye.x, eye.z))) / FEET_PER_MILE * space.exaggeration;
   frustum.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
   Object.assign(view, { frame, space, eyeX: eye.x, eyeZ: eye.z, eyeUp: Math.max(0.02, eye.y - under), reach });
-  Object.assign(uniforms.uEye.value, { x: eye.x, y: view.eyeUp, z: eye.z });
+  Object.assign(uniforms.eye.value, { x: eye.x, y: view.eyeUp, z: eye.z });
   tree.select(view);
->>>>>>> 6e20f473ff8f8a88335f7a50ef3e6ca10aa610acc6d2a14a70e9f02a2ae74e08
 }
 
 const terrain: ServiceLayer<Terrain> = {
@@ -273,18 +237,17 @@ const terrain: ServiceLayer<Terrain> = {
   async init(c) {
     ctx = c;
     renderer = c.renderer;
-    const depth = Math.min(c.quality.maxTiles, 256); // every WebGL 2 device has 256 layers
+    const depth = Math.min(c.quality.maxTiles, 256); // every device has 256 layers
     const array = (type: TextureDataType) => {
       const t = new DataArrayTexture(null, N, N, depth);
       t.type = type;
-      t.magFilter = t.minFilter = LinearFilter; // the shader reads biomes with texelFetch, which never blends
+      t.magFilter = t.minFilter = LinearFilter; // the shader reads biomes one sample at a time, which never blends
       t.source.dataReady = false; // reserve the memory only: tiles are copied in one by one
       t.needsUpdate = true;
       return t;
     };
-    uniforms = { tGround: { value: array(HalfFloatType) }, tCover: { value: array(UnsignedByteType) }, uEye: { value: at } };
+    uniforms = { ground: array(HalfFloatType), cover: array(UnsignedByteType), eye: uniform(new Vector3()).setGroup(renderGroup) };
     empty();
-    renderer.domElement.addEventListener('webglcontextrestored', empty);
     shop = new Workshop(c.quality.tier === 'high' ? 3 : 2);
     mesh = new Mesh(grid(TIERS[c.quality.tier].grid), dress(c.style));
     mesh.frustumCulled = false;
@@ -309,13 +272,12 @@ const terrain: ServiceLayer<Terrain> = {
   dispose() {
     disposed = true;
     stopQuality();
-    renderer.domElement.removeEventListener('webglcontextrestored', empty);
     shop.dispose();
     mesh.removeFromParent();
     mesh.geometry.dispose();
     mesh.material.dispose();
-    uniforms.tGround.value.dispose();
-    uniforms.tCover.value.dispose();
+    uniforms.ground.dispose();
+    uniforms.cover.dispose();
     ctx = undefined;
   },
 };

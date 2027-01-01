@@ -1,8 +1,8 @@
 // Lakes: a flat sheet per lake at its own height, with neighbours joined into one mesh. The ground around it rises through the sheet and cuts the shore.
 import { BufferGeometry, Color, Float32BufferAttribute, Mesh, type NodeMaterial } from 'three/webgpu';
-import { Discard, attribute, cameraProjectionMatrix, clamp, float, fwidth, int, max, min, positionGeometry, varying, vec3, vec4 } from 'three/tsl';
+import { Discard, attribute, clamp, float, fwidth, int, max, min, positionGeometry, varying, vec3, vec4 } from 'three/tsl';
 import { Biome, FEET_PER_MILE, type Ctx, type StylePack, type XY } from '../../contracts';
-import { modelAt, sceneUniforms, sight, styledMaterial, surface, toClip } from '../../core/shader';
+import { modelAt, pull, sceneUniforms, sight, styledMaterial, surface, toClip } from '../../core/shader';
 
 const CELLS = 28, MOST_CELLS = 96;
 
@@ -89,7 +89,7 @@ export class Lakes {
     const lake = new Color(style.biomeColor[Biome.Lake]), flat = modelAt(vec3(positionGeometry.x, 0, positionGeometry.z));
     const at = vec3(flat.x, positionGeometry.y.mul(sceneUniforms.uExaggeration), flat.z), vScene = varying(at), vIn = varying(attribute<'float'>('aIn', 'float'));
     this.material = styledMaterial({
-      clip: toClip(at).add(vec4(0, 0, cameraProjectionMatrix.element(3).z.mul(0.004), 0)), transparent: true, depthWrite: false,
+      clip: toClip(at).add(pull(0.004)), transparent: true, depthWrite: false,
       color: () => {
         const alpha = clamp(vIn.div(max(fwidth(vIn), 1e-6)).add(0.5), 0, 1).toVar(), { miles, dir } = sight(vScene);
         Discard(alpha.lessThanEqual(0));

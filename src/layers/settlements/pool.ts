@@ -1,9 +1,10 @@
 // Every town on screen shares one instanced mesh per part and material, so the number of draw calls
 // depends on how many kinds of part are in view and not on how many towns.
-import { Color, DataTexture, DynamicDrawUsage, FloatType, InstancedBufferAttribute, InstancedMesh, NearestFilter, RGBAFormat, type BufferGeometry, type Material, type Scene } from 'three';
-import type { Biome, Role, StylePack } from '../../contracts';
+import { Color, DataTexture, FloatType, NearestFilter, RGBAFormat, type BufferGeometry, type Material, type Scene } from 'three/webgpu';
+import { attribute, float, int, ivec2, min, mix, select, textureLoad, vec3 } from 'three/tsl';
+import type { Biome, Placing, Role, StylePack } from '../../contracts';
+import { instance, Instances, sceneUniforms, seedOf, turned, type V4 } from '../../core/shader';
 import { Use, type Part } from './plan';
-import { placed } from './seat';
 import { shape, type Shape } from './shapes';
 
 const FT = 1 / 6000;
@@ -12,27 +13,26 @@ export const STOPS = [1, 3, 10, 40] as const;
 /** Stored in place of a height where the ground is water. */
 export const WET = -9;
 
-const HEAD = /* glsl */ `
-  uniform highp sampler2D uTowns;
-  attribute vec4 aElev; attribute vec2 aTown; attribute float aBand;`;
-// Texel 0: centre from the camera (x, z), town scale, camera height. Texel 1: house swell, mark swell, growth.
-const PROJECT = /* glsl */ `
-  vColor.rgb *= aBand;
-  ivec2 tw = ivec2(0, int(aTown.x + 0.5));
-  vec4 t0 = texelFetch(uTowns, tw, 0), t1 = texelFetch(uTowns, tw + ivec2(1, 0), 0);
-  float ts = t0.z;
-  vec2 pair = ts < 3.0 ? aElev.xy : ts < 10.0 ? aElev.yz : aElev.zw;
-  float part = ts < 3.0 ? (ts - 1.0) / 2.0 : ts < 10.0 ? (ts - 3.0) / 7.0 : min(1.0, (ts - 10.0) / 30.0);
+/** Puts a part on the ground. Like seated() in core/shader.ts, but a town grows as one thing round its centre
+ *  when the camera climbs. `towns` holds two texels a town: centre from the camera (x, z), town scale, camera
+ *  height; then house swell, mark swell, growth. */
+const placing = (towns: DataTexture): Placing => (p) => {
+  const town = attribute<'vec2'>('aTown', 'vec2'), elev = attribute<'vec4'>('aElev', 'vec4'), { uExaggeration } = sceneUniforms, { axes, at } = instance();
+  const texel = (x: number): V4 => textureLoad(towns, ivec2(int(x), int(town.x.add(0.5)))) as unknown as V4, t0 = texel(0), t1 = texel(1), ts = t0.z;
+  const pair = select(ts.lessThan(3), elev.xy, select(ts.lessThan(10), elev.yz, elev.zw));
+  const part = select(ts.lessThan(3), ts.sub(1).div(2), select(ts.lessThan(10), ts.sub(3).div(7), min(1, ts.sub(10).div(30))));
   // Water at one end: the part shrinks away towards it and keeps the height of the dry end.
-  float dry = pair.x < -5.0 ? (pair.y < -5.0 ? 0.0 : part) : pair.y < -5.0 ? 1.0 - part : 1.0;
-  if (pair.x < -5.0) pair.x = pair.y; else if (pair.y < -5.0) pair.y = pair.x;
-  float swell = aTown.y < 0.5 ? t1.y : aTown.y < 1.5 ? t1.x : 1.0;
-  mat3 townTurn = mat3(instanceMatrix);
-  vec3 local = townTurn * vec3(transformed.x, 0.0, transformed.z) * vec3(1.0, uExaggeration, 1.0) + vec3(0.0, transformed.y * townTurn[1].y * t1.z, 0.0);
-  local = (local + vec3(0.0, instanceMatrix[3].y * t1.z, 0.0)) * swell * ts * dry;
-  vec3 fromEye = local + vec3(t0.x + instanceMatrix[3].x * ts, mix(pair.x, pair.y, part) * uExaggeration - t0.w, t0.y + instanceMatrix[3].z * ts);
-  vec4 mvPosition = vec4(mat3(viewMatrix) * fromEye, 1.0);
-  gl_Position = projectionMatrix * mvPosition;`;
+  const wet0 = pair.x.lessThan(-5), wet1 = pair.y.lessThan(-5);
+  const dry = select(wet0, select(wet1, 0, part), select(wet1, float(1).sub(part), 1));
+  const ground = mix(select(wet0, pair.y, pair.x), select(wet1, pair.x, pair.y), part);
+  const swell = select(town.y.lessThan(0.5), t1.y, select(town.y.lessThan(1.5), t1.x, 1));
+  const flat = turned(axes, vec3(p.x, 0, p.z)).mul(vec3(1, uExaggeration, 1)), up = p.y.mul(axes[1].y).add(at.y).mul(t1.z);
+  const local = flat.add(vec3(0, up, 0)).mul(swell).mul(ts).mul(dry);
+  return {
+    fromEye: local.add(vec3(t0.x.add(at.x.mul(ts)), ground.mul(uExaggeration).sub(t0.w), t0.y.add(at.z.mul(ts)))),
+    axes, seed: seedOf(at), tint: attribute<'vec3'>('aTint', 'vec3').mul(attribute<'float'>('aBand', 'float')),
+  };
+};
 
 /** One town's parts of one kind, ready to copy to the GPU. Sorted by use, then order. */
 export interface Batch {
@@ -93,49 +93,29 @@ export function upTo(b: Batch, use: Use, share: number): number {
 }
 
 class Bin {
-  private size = 0;
   private count = 0;
-  private mesh!: InstancedMesh;
-  private elev!: InstancedBufferAttribute;
-  private town!: InstancedBufferAttribute;
+  private mesh: Instances | null = null;
   constructor(private readonly scene: Scene, private readonly base: BufferGeometry, private material: Material) {}
   begin(need: number) {
     this.count = 0;
-    if (need <= this.size) return;
+    if (need <= (this.mesh?.most ?? 0)) return;
     this.dispose();
-    this.size = Math.ceil(need * 1.4) + 16;
-    const g = this.base.clone(), of = (n: number) => new InstancedBufferAttribute(new Float32Array(this.size * n), n).setUsage(DynamicDrawUsage);
-    g.setAttribute('aElev', (this.elev = of(4)));
-    g.setAttribute('aTown', (this.town = of(2)));
-    this.mesh = new InstancedMesh(g, this.material, this.size);
-    this.mesh.instanceMatrix.setUsage(DynamicDrawUsage);
-    this.mesh.instanceColor = of(3);
-    this.mesh.frustumCulled = false;
+    this.mesh = new Instances(this.base, this.material, Math.ceil(need * 1.4) + 16, { aElev: 4, aTown: 2, aTint: 3 });
     this.mesh.matrixAutoUpdate = false;
     this.scene.add(this.mesh);
   }
   copy(b: Batch, from: number, n: number, slot: number, use: Use) {
     if (!n) return;
-    const at = this.count;
-    this.mesh.instanceMatrix.array.set(b.matrix.subarray(from * 16, (from + n) * 16), at * 16);
-    this.mesh.instanceColor!.array.set(b.tint.subarray(from * 3, (from + n) * 3), at * 3);
-    this.elev.array.set(b.elev.subarray(from * 4, (from + n) * 4), at * 4);
-    const t = this.town.array;
+    const at = this.count, { matrices, extra } = this.mesh!, t = extra.aTown;
+    matrices.set(b.matrix.subarray(from * 16, (from + n) * 16), at * 16);
+    extra.aTint.set(b.tint.subarray(from * 3, (from + n) * 3), at * 3);
+    extra.aElev.set(b.elev.subarray(from * 4, (from + n) * 4), at * 4);
     for (let i = 0; i < n; i++) { t[(at + i) * 2] = slot; t[(at + i) * 2 + 1] = use; }
     this.count += n;
   }
-  end() {
-    if (!this.size) return;
-    this.mesh.count = this.count;
-    this.mesh.visible = this.count > 0;
-    for (const a of [this.mesh.instanceMatrix, this.mesh.instanceColor!, this.elev, this.town]) {
-      a.clearUpdateRanges();
-      a.addUpdateRange(0, this.count * a.itemSize);
-      a.needsUpdate = true;
-    }
-  }
-  restyle(m: Material) { this.material = m; if (this.size) this.mesh.material = m; }
-  dispose() { if (this.size) { this.mesh.removeFromParent(); this.mesh.geometry.dispose(); this.mesh.dispose(); } this.size = 0; }
+  end() { this.mesh?.show(this.count); }
+  restyle(m: Material) { this.material = m; if (this.mesh) this.mesh.material = m; }
+  dispose() { this.mesh?.removeFromParent(); this.mesh?.geometry.dispose(); this.mesh = null; }
 }
 
 export class Pool {
@@ -151,8 +131,8 @@ export class Pool {
   private material(mat: string): Material {
     let m = this.materials.get(mat);
     if (!m) {
-      const plain = mat === DYED ? this.style.material('wall', { tint: `#${new Color(1, 1, 1).getHexString()}`, instanced: true }) : this.style.material(mat as Role, { instanced: true });
-      m = placed(plain, 'town', { uTowns: { value: this.texture } }, HEAD, PROJECT);
+      const place = placing(this.texture);
+      m = mat === DYED ? this.style.material('wall', { tint: '#ffffff', place }) : this.style.material(mat as Role, { place });
       this.materials.set(mat, m);
     }
     return m;

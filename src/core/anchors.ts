@@ -1,4 +1,4 @@
-import type { Object3D } from 'three';
+import type { Object3D } from 'three/webgpu';
 import type { Space, XY } from '../contracts';
 
 interface Anchored { object: Object3D; pos: XY; elevFt: () => number; propSized: boolean }

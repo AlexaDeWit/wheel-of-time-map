@@ -1,4 +1,4 @@
-import { InstancedMesh, Mesh, type Object3D } from 'three';
+import { InstancedMesh, Mesh, type Object3D } from 'three/webgpu';
 import { describe, expect, it } from 'vitest';
 import type { Line } from '../../contracts';
 import { groundData, type PlacedLandmark } from '../../landmarks/kit';

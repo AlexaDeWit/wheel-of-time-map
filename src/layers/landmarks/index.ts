@@ -1,7 +1,8 @@
 // Finds each model by folder name, stands it on the ground and swaps its detail by distance.
-import { ShaderMaterial, type InstancedMesh, type Mesh, type Object3D } from 'three';
+import { NodeMaterial, type Mesh, type Object3D } from 'three/webgpu';
 import { FEET_PER_MILE, type Ctx, type Layer, type StylePack, type XY } from '../../contracts';
 import { Anchors } from '../../core/anchors';
+import { Instances } from '../../core/shader';
 import { groundData, type Ground, type PlacedLandmark } from '../../landmarks/kit';
 import { levelFor, milesTo, modelToWorld, sizeFactor, standAt, type Level, type Stand } from './place';
 
@@ -24,10 +25,9 @@ function free({ object }: Model) {
   object.traverse((o) => {
     const mesh = o as Mesh;
     if (!mesh.isMesh) return;
-    if ((mesh as InstancedMesh).isInstancedMesh) (mesh as InstancedMesh).dispose();
     mesh.geometry.dispose();
-    // The pack owns and shares its own materials. The shaders built in the kit belong to one model.
-    if (groundData(mesh).exaggerated && mesh.material instanceof ShaderMaterial) mesh.material.dispose();
+    // The pack owns and shares its own materials. Those of crowds and the shaders built in the kit belong to one model.
+    if (mesh instanceof Instances || (groundData(mesh).exaggerated && mesh.material instanceof NodeMaterial)) (mesh.material as NodeMaterial).dispose();
   });
 }
 function clear() {

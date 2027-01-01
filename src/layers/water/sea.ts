@@ -41,8 +41,8 @@ export class Sea {
     const colour = (b: Biome): V3 => { const c = new Color(style.biomeColor[b]); return vec3(c.r, c.g, c.b); }, at = modelAt(positionGeometry), vScene = varying(at);
     /** Height in feet and miles to the shore; .z is how much to trust them. */
     const sound = (f: Field): V3 => {
-      const q = vScene.xz.sub(f.place.xy).div(max(f.place.z, 1e-6)).toVar();
-      const v = texture(f.texture, q.mul(0.5 * (f.n - 1)).add(0.5 * f.n).div(f.n)).level(0).rg;
+      const q = vScene.xz.sub(f.place.xy).div(max(f.place.z, float(1e-6))).toVar();
+      const v = texture(f.texture, q.mul(0.5 * (f.n - 1)).add(0.5 * f.n).div(f.n)).level(int(0)).rg;
       return vec3(v, select(f.place.z.lessThanEqual(0), 0, float(1).sub(smoothstep(0.75, 0.98, max(abs(q.x), abs(q.y))))));
     };
     this.mesh.material = styledMaterial({

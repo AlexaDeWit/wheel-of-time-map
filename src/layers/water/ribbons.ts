@@ -3,7 +3,7 @@
 import { BufferAttribute, BufferGeometry, DynamicDrawUsage, Float32BufferAttribute, Mesh, Vector2, type NodeMaterial } from 'three/webgpu';
 import { Discard, abs, attribute, cameraProjectionMatrix, cameraViewMatrix, clamp, dot, float, max, min, normalize, renderGroup, select, smoothstep, uniform, varying, vec3, vec4 } from 'three/tsl';
 import type { Ctx, Frame, Line, StylePack, XY } from '../../contracts';
-import { modelAt, sceneUniforms, sight, styledMaterial, toClip, type F, type V3, type V4 } from '../../core/shader';
+import { columnOf, modelAt, pull, sceneUniforms, sight, styledMaterial, toClip, type F, type V3, type V4 } from '../../core/shader';
 import { Course, eyeOf, type Node } from './course';
 
 /** Points shared out by quality: twice as many triangles. */
@@ -16,7 +16,6 @@ export interface RibbonLook {
   minPixels: number[];
   /** How far off a line can be seen, in miles, by importance as above. */
   reach: number[];
-  head: string;
   /** Colour and alpha at a point. Called inside the fragment shader. */
   shade(p: RibbonPoint): V4;
 }
@@ -66,7 +65,7 @@ export class Ribbons {
     const project = cameraProjectionMatrix.mul(cameraViewMatrix), mid = project.mul(vec4(p, 1)), halfWidth = abs(side.z), edge = select(side.z.lessThan(0), -1, 1), out = vec3(side.x, 0, side.y);
     // Pixels a mile of width adds to the line's thickness on screen. That is less than its sideways length
     // when the line runs away at an angle. The ground never counts as flatter to the eye than one in twenty.
-    const w = max(mid.w, 1e-4), up = cameraProjectionMatrix.element(1).y, perMile = up.mul(view.y).mul(0.5).div(w);
+    const w = max(mid.w, 1e-4), up = columnOf(cameraProjectionMatrix, 1).y, perMile = up.mul(view.y).mul(0.5).div(w);
     const a = project.mul(vec4(out, 0)), b = project.mul(vec4(out.z, 0, out.x.negate(), 0));
     const across = a.xy.sub(mid.xy.div(w).mul(a.w)).mul(view), ahead = normalize(b.xy.sub(mid.xy.div(w).mul(b.w)).mul(view).add(1e-6));
     const px = clamp(abs(across.x.mul(ahead.y).sub(across.y.mul(ahead.x))).div(w).mul(0.5), perMile.mul(0.05), perMile);
@@ -80,7 +79,7 @@ export class Ribbons {
     const vEdge = varying(vec4(edge.mul(halfPx.add(1)), halfPx, edge.mul(wide), halfPx.div(px)));
     this.mesh.material = styledMaterial({
       transparent: true, depthWrite: false, doubleSided: true,
-      clip: toClip(scene).add(vec4(0, 0, cameraProjectionMatrix.element(3).z.mul(0.012), 0)),
+      clip: toClip(scene).add(pull(0.012)),
       color: () => {
         const { miles, dir } = sight(vScene), mile = up.mul(view.y).mul(0.5).div(miles);
         const c = look.shade({ at: vScene, miles, normal: normalize(vNormal), across: vEdge.z, half: vEdge.w, along: vAlong, left: vLeft, halfPx: vEdge.y, pixel: this.scale, mile }).toVar();

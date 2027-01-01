@@ -223,6 +223,9 @@ export interface Shade {
   haze(color: Node<'vec3'>, miles: Node<'float'>, dir: Node<'vec3'>): Node<'vec3'>;
   /** Optional full-screen pass over the finished picture. Skipped when quality.post is false. */
   post?(uv: Node<'vec2'>, color: (uv: Node<'vec2'>) => Node<'vec3'>, depth: (uv: Node<'vec2'>) => Node<'float'>): Node<'vec3'>;
+  /** Optional. One billow of a bank of cloud: `at` and the billow's `middle` in miles on screen from the bank's own
+   *  middle, its radius, a number of its own, and the bank's distance. Alpha 0 or 1. */
+  cloud?(at: Node<'vec2'>, middle: Node<'vec2'>, radius: Node<'float'>, seed: Node<'float'>, miles: Node<'float'>): Node<'vec4'>;
   /** Optional. One puff, q in -1..1, age 0..1. */
   smoke?(q: Node<'vec2'>, age: Node<'float'>, seed: Node<'float'>): Node<'vec4'>;
 }

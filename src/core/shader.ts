@@ -1,6 +1,6 @@
 // What every shader shares. Shaders are three.js shader nodes (TSL), which three turns into WGSL.
 import {
-  BufferGeometry, DoubleSide, DynamicDrawUsage, FrontSide, InstancedBufferGeometry, InstancedInterleavedBuffer, InterleavedBufferAttribute, Matrix4, Mesh, NodeMaterial, Sphere, Vector2, Vector3,
+  BufferGeometry, DoubleSide, DynamicDrawUsage, FrontSide, InstancedBufferAttribute, InstancedBufferGeometry, InstancedInterleavedBuffer, InterleavedBufferAttribute, Matrix4, Mesh, NodeMaterial, Sphere, Vector2, Vector3,
   type Material, type Node,
 } from 'three/webgpu';
 import {
@@ -27,6 +27,10 @@ export const worldAt = (at: V3): V2 => mod(uOrigin.add(vec2(at.x, at.z.negate())
 export const toClip = (at: V3): V4 => cameraProjectionMatrix.mul(cameraViewMatrix).mul(vec4(at, 1));
 /** A direction in view space, along the scene's axes. */
 export const unview = (v: V3): V3 => transpose(mat3(cameraViewMatrix)).mul(v);
+/** A column of a matrix: its axes are 0 to 2, and where it stands is 3. */
+export const columnOf = (m: Node<'mat4'>, i: number): V3 => (m as any).element(i).xyz;
+/** Clip depth that pulls a thing towards the eye, as a share of its distance. */
+export const pull = (share: number): V4 => vec4(0, 0, columnOf(cameraProjectionMatrix, 3).z.mul(share), 0);
 /** The model's place in the scene, without the vertex's own height. */
 export const modelAt = (p: V3): V3 => modelWorldMatrix.mul(vec4(p, 1)).xyz;
 /** How far and which way from the camera a scene position is. */
@@ -40,6 +44,8 @@ export const surface = (at: V3, miles: F, rest: Partial<Surface> & Pick<Surface,
   biomeB: rest.biomeA, biomeMix: zero(), ...rest,
 });
 const zero = (): F => uExaggeration.mul(0);
+/** Hands a vertex's value to the whole triangle, without blending. */
+export const perFace = <N extends Node>(v: N): N => { const o = (varying as any)(v); o.setInterpolation('flat', 'first'); return o; };
 /** The normal of ground with this rise over run along scene x and z. */
 export const tilted = (gx: F, gz: F): V3 => normalize(vec3(gx.negate().mul(uExaggeration), 1, gz.negate().mul(uExaggeration)));
 
@@ -56,7 +62,7 @@ export interface StyledShader {
 export function styledMaterial(o: StyledShader): NodeMaterial {
   const m = new NodeMaterial();
   m.vertexNode = o.clip;
-  m.fragmentNode = Fn(() => { const c = o.color().toVar(); return vec4(sRGBTransferOETF(c.rgb.clamp(0, 1)), c.a); })();
+  m.fragmentNode = Fn(() => { const c = o.color().toVar(); return vec4(sRGBTransferOETF(c.rgb.clamp(0, 1)) as V3, c.a); })();
   m.transparent = o.transparent ?? false;
   m.depthWrite = o.depthWrite ?? true;
   m.depthTest = o.depthTest ?? true;
@@ -74,8 +80,10 @@ export interface Solid {
   normal: V3;
   seed: F; tint: V3;
 }
+/** In view space, worked out in double precision so that near things don't shake. */
+const onModel = (p: V3): V3 => (highpModelViewMatrix as any).mul(vec4(p, 1)).xyz;
 const still: Placing = (position) => {
-  const fromEye = unview(highpModelViewMatrix.mul(vec4(position, 1)).xyz), m = mat3(modelWorldMatrix) as any;
+  const fromEye = unview(onModel(position)), m = mat3(modelWorldMatrix) as any;
   return { fromEye, axes: [m.element(0), m.element(1), m.element(2)], seed: zero() };
 };
 /** For style packs: a material for solid things, from a function that gives the linear colour. */
@@ -101,7 +109,7 @@ export const turned = ([x, y, z]: [V3, V3, V3], p: V3): V3 => x.mul(p.x).add(y.m
 /** Places Instances as their matrices say, inside the mesh's own. */
 export const inMesh: Placing = (p) => {
   const { axes, at } = instance(), m = mat3(modelWorldMatrix);
-  return { fromEye: unview(highpModelViewMatrix.mul(vec4(turned(axes, p).add(at), 1)).xyz), axes: axes.map((a) => m.mul(a)) as [V3, V3, V3], seed: seedOf(at) };
+  return { fromEye: unview(onModel(turned(axes, p).add(at))), axes: axes.map((a) => m.mul(a)) as [V3, V3, V3], seed: seedOf(at) };
 };
 /** Applies exaggeration and prop scale on the GPU, so matrices are written once. Each matrix holds: position in
  *  miles from the mesh's anchor with y = elevFt / 6000, plus the object's own turn and size in miles. Put the
@@ -109,22 +117,31 @@ export const inMesh: Placing = (p) => {
 export const seated: Placing = (p) => {
   const { axes, at } = instance();
   const local = at.mul(vec3(1, uExaggeration, 1)).add(turned(axes, p).mul(uPropScale));
-  return { fromEye: unview(highpModelViewMatrix.mul(vec4(local, 1)).xyz), axes, seed: seedOf(at) };
+  return { fromEye: unview(onModel(local)), axes, seed: seedOf(at) };
 };
 
 /** One shape drawn many times in one call, for materials placed by inMesh, seated or a layer's own Placing.
- *  Write `matrices`, 16 numbers each, then call show(). */
+ *  Write `matrices`, 16 numbers each, and any `extra`
+ *  attributes, then call show(). A shape's own `aBand` comes along. */
 export class Instances extends Mesh<InstancedBufferGeometry> {
   readonly matrices: Float32Array;
+  /** The extra attributes by name, one entry an instance. */
+  readonly extra: Record<string, Float32Array> = {};
+  private readonly more: InstancedBufferAttribute[] = [];
   private readonly buffer: InstancedInterleavedBuffer;
-  constructor(shape: BufferGeometry, material: Material, readonly most: number) {
+  constructor(shape: BufferGeometry, material: Material, readonly most: number, extra: Record<string, number> = {}) {
     const g = new InstancedBufferGeometry();
     g.index = shape.index;
-    for (const k of ['position', 'normal'] as const) g.setAttribute(k, shape.attributes[k]);
+    for (const k of ['position', 'normal', 'aBand']) if (shape.attributes[k]) g.setAttribute(k, shape.attributes[k]);
     super(g, material);
     this.matrices = new Float32Array(most * 16);
     this.buffer = new InstancedInterleavedBuffer(this.matrices, 16).setUsage(DynamicDrawUsage) as InstancedInterleavedBuffer;
     for (let i = 0; i < 4; i++) g.setAttribute(`aM${i}`, new InterleavedBufferAttribute(this.buffer, 4, i * 4));
+    for (const [name, size] of Object.entries(extra)) {
+      const a = new InstancedBufferAttribute((this.extra[name] = new Float32Array(most * size)), size).setUsage(DynamicDrawUsage) as InstancedBufferAttribute;
+      g.setAttribute(name, a);
+      this.more.push(a);
+    }
     this.frustumCulled = false;
     this.show(0);
   }
@@ -137,6 +154,7 @@ export class Instances extends Mesh<InstancedBufferGeometry> {
     this.buffer.clearUpdateRanges();
     this.buffer.addUpdateRange(0, n * 16);
     this.buffer.needsUpdate = true;
+    for (const a of this.more) { a.clearUpdateRanges(); a.addUpdateRange(0, n * a.itemSize); a.needsUpdate = true; }
   }
   /** Lets three skip it off screen. Only for inMesh, where matrices say where things are drawn. */
   bound() {

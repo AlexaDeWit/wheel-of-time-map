@@ -5,7 +5,7 @@ import {
 } from 'three/webgpu';
 import { Discard, attribute, cameraProjectionMatrix, cameraViewMatrix, cos, fract, length, modelWorldMatrix, positionGeometry, sin, varying, vec3, vec4 } from 'three/tsl';
 import { type Ctx, type Frame, type StylePack } from '../../contracts';
-import { sceneUniforms, styledMaterial, unview } from '../../core/shader';
+import { columnOf, sceneUniforms, styledMaterial, unview } from '../../core/shader';
 
 const PUFFS = 18;
 const MOST = 3;          // plumes at once: one draw call each
@@ -26,8 +26,8 @@ function makeMaterial({ shade }: StylePack): NodeMaterial | null {
   const puff = attribute<'float'>('aPuff', 'float'), age = fract(puff.div(PUFFS).add(sceneUniforms.uTime.mul(0.011))), age2 = age.mul(age);
   // Rises fast, then leans over and streams away downwind. In vent radii.
   const p = vec3(age2.mul(-8.6).sub(age.mul(1.6)), age.mul(8.6).sub(age2.mul(2.4)).add(0.3), age2.mul(-3)).add(vec3(sin(puff.mul(4)), 0, cos(puff.mul(7))).mul(age.mul(0.55)));
-  const r = length(modelWorldMatrix.element(0).xyz), corner = positionGeometry.xy;
-  const mid = cameraViewMatrix.mul(vec4(modelWorldMatrix.element(3).xyz.add(p.mul(r)), 1)).xyz, view = mid.add(vec3(corner.mul(age.mul(3.8).add(0.8)).mul(r), 0));
+  const r = length(columnOf(modelWorldMatrix, 0)), corner = positionGeometry.xy;
+  const mid = cameraViewMatrix.mul(vec4(columnOf(modelWorldMatrix, 3).add(p.mul(r)), 1)).xyz, view = mid.add(vec3(corner.mul(age.mul(3.8).add(0.8)).mul(r), 0));
   const vQ = varying(corner), vAge = varying(age), vSeed = varying(puff), vEye = varying(unview(view));
   return styledMaterial({
     clip: cameraProjectionMatrix.mul(vec4(view, 1)),
