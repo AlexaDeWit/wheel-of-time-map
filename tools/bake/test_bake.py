@@ -103,7 +103,7 @@ class Baked(unittest.TestCase):
         self.assertLess(np.median(h[:, 35:50]), 0.6 * np.median(top))
 
     def test_homes_in_the_mountains_lie_in_valleys(self):
-        path = np.array([[0, 0, 15000, 50], [300, 0, 15000, 50]], float)
+        path = np.array([[x, 0, 15000, 50] for x in range(0, 301, 15)], float)  # as dense as a smoothed one
         wild, settled = (Range(path, False, 5, [], [], homes) for homes in ([], [[150.0, 4.0]]))
         heights = []
         for r in (wild, settled):
