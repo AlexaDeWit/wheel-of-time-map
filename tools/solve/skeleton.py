@@ -359,7 +359,7 @@ class Skeleton:
         near += [r["labelAt"] for r in self.regions if r["id"] not in D.CAPITAL and r["importance"] <= 4]
         for r in self.regions:
             if r["id"] in D.CAPITAL:
-                r["labelAt"], r["labelAngleDeg"] = label_near(r["rings"][0], self.pos[D.CAPITAL[r["id"]]], near), 0  # level, like the city's own name
+                r["labelAt"], r["labelAngleDeg"] = D.NAME_AT.get(r["id"]) or label_near(r["rings"][0], self.pos[D.CAPITAL[r["id"]]], near), 0  # level, like the city's own name
 
     def range_path(self, i):
         g = next((g for g in self.geometry if g["id"] == i and g["kind"] == "range"), None)

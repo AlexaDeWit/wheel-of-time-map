@@ -336,6 +336,7 @@ CAPITAL = {  # a nation's name stands near the city it is ruled from, not in the
     "ghealdan": "jehannah", "illian": "illian-city", "kandor": "chachin", "murandy": "lugard",
     "saldaea": "maradon", "shienar": "fal-moran", "tarabon": "tanchico", "tear": "tear-city",
 }
+NAME_AT = {"tear": [240, -1540]}  # set by hand, clear of the long name of the Fingers of the Dragon beside the city
 LABEL_ONLY = {"islands-of-the-dead": [-6000, -1500], "westlands": [-450, -400], "seanchan": [-13500, -3300], "sea-folk-islands": [-2300, -900]}
 # Not on the map: later than the start of the series, or a name nobody can place.
 LEFT_OUT = {
