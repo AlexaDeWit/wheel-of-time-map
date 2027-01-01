@@ -4,7 +4,6 @@
 import { Color, Vector2, Vector4, type BufferGeometry, type Camera, type Frustum, type Material, type Mesh } from 'three/webgpu';
 import { Loop, abs, attribute, clamp, float, floor, fract, int, length, mix, mod, renderGroup, select, uniform, uniformArray, vec3 } from 'three/tsl';
 import type { Biome, Ctx, Placing, Role, StylePack } from '../../contracts';
-import { globe } from '../../core/globe';
 import { Picked, type Thing } from '../../core/picked';
 import { eyed, sceneUniforms, seedOf, turned, warm, type F, type V3 } from '../../core/shader';
 import { SEEN as OWN } from './close';
@@ -75,7 +74,7 @@ function standing({ own: [ax, az, place, elev, paint, lod], slot: [t0, t1, t2] }
 }
 /** The card's choice: out of sight or not grown at all, or else its own kind. */
 function pick(t: Thing) {
-  const { ax, az, lod, root: flat, size, dry, seed } = standing(t), root = globe ? eyed(flat).toVar() : flat, seen = size.greaterThan(0.004).and(dry).toVar() as any;
+  const { ax, az, lod, root: flat, size, dry, seed } = standing(t), root = eyed(flat).toVar(), seen = size.greaterThan(0.004).and(dry).toVar() as any;
   const wide = length(ax.xz).add(length(az.xz)).mul(0.5), high = ax.w.mul(lod.y.max(1)).add(az.w.max(lod.z)), reach = wide.add(high).toVar();
   Loop(6, ({ i }: any) => { const side = uSides.element(i) as any; seen.assign(seen.and(side.xyz.dot(root).add(side.w).greaterThan(reach.negate()))); });
   const kind = int(t.own[2].z).toVar() as any, form = (uForms.element(kind) as any).toVar(), apart = form.xyz.mul(vec3(length(ax.xyz), ax.w, length(az.xyz)));

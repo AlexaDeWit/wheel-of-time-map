@@ -11,6 +11,7 @@ import { charts, laid, rim, type Chart } from './charts';
 import { emondsField } from './emonds-field';
 import { absent, CROPS, cultureOf, GRASS, GROUND, kits, own, PAVING, WATER, type Kit, type Look, type Mark, type Mat } from './kits';
 export type { Mat };
+import { alThorFarm } from './al-thor-farm';
 import { bareFt } from './lived';
 import { hashText, seeded, type Rng } from './random';
 import { tarValon } from './tar-valon';
@@ -79,16 +80,16 @@ export interface Town {
 }
 
 const TAU = Math.PI * 2, STOREY = 11;
-const SETTLED = new Set(['city', 'town', 'village', 'inn', 'fortress', 'ruin', 'stedding']);
+const SETTLED = new Set(['city', 'town', 'village', 'farm', 'inn', 'fortress', 'ruin', 'stedding']);
 const RADIUS: Record<string, number[]> = { // by importance 1 to 5
   city: [6200, 4600, 3700, 3000, 2600], town: [2400, 2000, 1500, 1150, 900], village: [900, 700, 560, 460, 380],
-  fortress: [1900, 1500, 1000, 800, 600], ruin: [3600, 2200, 1500, 1100, 700], stedding: [2600, 2400, 2100, 1700, 1500], inn: [180, 160, 140, 120, 120],
+  fortress: [1900, 1500, 1000, 800, 600], ruin: [3600, 2200, 1500, 1100, 700], stedding: [2600, 2400, 2100, 1700, 1500], inn: [180, 160, 140, 120, 120], farm: [420, 420, 420, 420, 420],
 };
 export const isTown = (p: Place) => SETTLED.has(p.type) && !absent.has(p.id);
 export const radiusFt = (p: Place): number => (cities as Record<string, { radiusFt: number }>)[p.id]?.radiusFt ?? own[p.id]?.radius ?? RADIUS[p.type]?.[p.importance - 1] ?? 500;
 
 /** Places drawn by hand from what the books say of them. They stay exactly where they are put. */
-const drawn: Record<string, (b: Builder, kit: Kit) => Generator<void, P2 | void>> = { 'emonds-field': emondsField };
+const drawn: Record<string, (b: Builder, kit: Kit) => Generator<void, P2 | void>> = { 'emonds-field': emondsField, 'al-thor-farm': alThorFarm };
 export const isDrawn = (p: Place) => p.id in drawn || p.id === 'tar-valon';
 
 /** Marks which ground is taken, on a fine grid. */

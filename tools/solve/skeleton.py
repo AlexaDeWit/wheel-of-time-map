@@ -108,7 +108,7 @@ class Skeleton:
         self.s = solved["features"]
         self.pos = {i: list(v["pos"]) for i, v in self.s.items() if self.f[i]["kind"] == "place"}
         self.moved = set()
-        for i, (p, _) in D.MOVE.items():
+        for i, (p, *_) in D.MOVE.items():
             self.pos[i] = list(map(float, p))
             self.moved.add(i)
         self.geometry, self.lines, self.regions, self.places = [], [], [], []
@@ -157,7 +157,7 @@ class Skeleton:
         main = self.path(D.MAINLAND)
         self.add_land("westlands", main)
         for i in D.LAND_FROM:
-            self.add_land(i, [r1(p) for p in self.s[i]["points"]])
+            self.add_land(i, [r1(p) for p in D.REDRAWN[i]])
         for i, (c, rx, ry, tilt) in D.ISLANDS.items():
             x, y = self.at(c)
             g, t = rnd(i), math.radians(tilt)
@@ -167,7 +167,7 @@ class Skeleton:
                 u, v = rx * w * math.cos(a), ry * w * math.sin(a)
                 ring.append(r1((x + u * math.cos(t) - v * math.sin(t), y + u * math.sin(t) + v * math.cos(t))))
             base = i.rsplit("-", 1)[0] if i[-1].isdigit() else i
-            self.add_land(i, ring, base if base in self.f else {"finger-rock": "windbiters-finger", "shadow-coast-isle": "shadow-coast"}.get(base, "mountains-of-dhoom"))
+            self.add_land(i, ring, base if base in self.f else {"finger-rock": "windbiters-finger"}.get(base, "mountains-of-dhoom"))
         for i, (lo, hi) in D.ICE.items():
             ring = [[x, lo] for x in np.linspace(X0, X1, 12)] + [[x, hi] for x in np.linspace(X1, X0, 12)]
             self.add_land(i, [r1(p) for p in ring])
@@ -432,7 +432,7 @@ class Skeleton:
                 continue
             err = self.guess.get(i) or max(s["posErr"], 0 if i in ("tar-valon", "white-tower") else 1)
             if i in self.moved:  # the reason narrows it down more than the solver knew
-                err = min(err, MOVED_ERR)
+                err = min(err, *D.MOVE[i][2:] or [MOVED_ERR])
             p = {"id": i, "name": f["name"], "aliases": f.get("aliases", []), "type": f["type"], "region": f.get("region"), "pos": r1(self.pos[i]), "posErr": err,
                  "area": self.area_of(self.pos[i]), "importance": f.get("importance", 5), "status": f.get("status", "unknown"), "culture": self.culture(i),
                  "look": f.get("look", ""), "terrain": f.get("terrain", ""), "confidence": f["confidence"], "stated": bool(f["stated"]), "src": sources(f), "fills": []}

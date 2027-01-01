@@ -215,6 +215,7 @@ export interface Surface {
   world: Node<'vec2'>;      // miles, wrapped to 1024 so patterns stay precise
   part?: Node<'vec2'>;      // the same place in miles from uOrigin, which is whole miles: sharp enough for an inch. None if world is made up
   normal: Node<'vec3'>;     // in the map's flat frame, up is y
+  broad: Node<'vec3'>;      // the same for the land as a whole there, without what is finer than about a hundredth of viewMiles
   elevFt: Node<'float'>;
   slope: Node<'float'>;     // 0 flat, 1 vertical
   shore: Node<'float'>;     // samples from the shore, positive on land

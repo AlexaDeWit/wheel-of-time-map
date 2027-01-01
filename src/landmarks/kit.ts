@@ -252,7 +252,7 @@ const landMaterial = (style: StylePack, { layers, doubleSided }: PatchSpec): Nod
         s.biomeA = layer(k.add(odd)); s.biomeB = layer(k.add(1).sub(odd)); s.biomeMix = select(odd.equal(1), float(1).sub(up), up);
       }
       const c = vec3(0).toVar();
-      If(wet, () => { c.assign(style.shade.haze(style.shade.water(s, float(40), float(0.5)).rgb, miles, dir)); })
+      If(wet, () => { c.assign(style.shade.haze(style.shade.water(s, float(40), float(0)).rgb, miles, dir)); })
         .Else(() => { c.assign(style.shade.haze(style.shade.terrain(s).rgb, miles, dir)); });
       return vec4(c, 1);
     },
@@ -287,7 +287,7 @@ export function bank(style: StylePack, billows: Billow[], speed: number): Mesh {
         const q = vAt.sub(vLobe.xy).div(vLobe.z).toVar();
         Discard(dot(q, q).greaterThan(1));
         c.assign(style.shade.terrain({
-          ...surface(vEye, miles, { biomeA: int(Biome.Ice), baseColor: vec3(ice.r, ice.g, ice.b) }), world: vAt, part: undefined, normal: normalize(vec3(q.x, q.y.add(1), 0.3)), elevFt: float(9000), shore: float(40),
+          ...surface(vEye, miles, { biomeA: int(Biome.Ice), baseColor: vec3(ice.r, ice.g, ice.b), normal: normalize(vec3(q.x, q.y.add(1), 0.3)) }), world: vAt, part: undefined, elevFt: float(9000), shore: float(40),
         }));
       }
       return vec4(style.shade.haze(c.rgb, miles, vEye.div(miles)), 1);

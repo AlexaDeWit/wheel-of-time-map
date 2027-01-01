@@ -79,7 +79,7 @@ Heights are drawn at their real size from every distance. The first version made
 
 ### The shape of the world
 
-The plane is one world circumference wide (24,901 modern miles is about 21,900 book miles; the distances research may refine this). Crossing the empty Morenal Ocean between Shara and Seanchan moves the camera by one circumference, so a full lap works. No globe in the first version.
+The plane is one world circumference wide (24,901 modern miles is about 21,900 book miles; the distances research may refine this). Crossing the empty Morenal Ocean between Shara and Seanchan moves the camera by one circumference, so a full lap works. Since 1 January 2027 this plane is laid on a globe as it is drawn: see `ENGINE.md`.
 
 ## Fidelity levels
 
@@ -131,7 +131,7 @@ F's bar: `npm run dev` shows the test world with every layer stubbed, and `npm r
 
 ## Performance budget
 
-Phone (mid-range, `low` tier): 30 frames a second, under 150 draw calls, under 500k triangles, pixel ratio at most 1.5, first view after at most 8 MB. Computer: 60 frames a second. Quality drops by itself when frames run slow. Layers read `quality` and never guess the device.
+Phone (mid-range, `low` tier): 30 frames a second, under 150 draw calls, under 500k triangles, pixel ratio at most 2, first view after at most 8 MB. Computer: 60 frames a second. Quality drops by itself when frames run slow. Layers read `quality` and never guess the device.
 
 ## Filling what the books leave open
 
@@ -157,8 +157,10 @@ The map should show distinct cultures, not only their buildings. `PEOPLES.md` sa
 
 Alexandra asked on 31 Dec 2026 for threads to build autonomously and not rely on them for pull requests. They look in every few days or weeks. The coordinator attaches that message to each build thread. It covers this repository and the map's own published pages, nothing else.
 
-- **Pull requests are the lock and the log.** Branch from `main`, open a draft, and mark it ready when done. The thread that did the work merges it (squash) once CI is green and a fresh reader who did not write it has passed it. No review is requested from Alexandra.
-- **CI stands in for the human reviewer.** It runs `npm run check`, type check, unit tests, build, and the scripted flight. Red CI is never merged, and a check is never loosened in the same pull request as the work it blocks.
+- **Pull requests are the lock and the log.** Branch from `main`, open a draft, and mark it ready when done. The thread that did the work merges it (squash) once the checks pass and a fresh reader who did not write it has passed it. No review is requested from Alexandra.
+- **The checks stand in for the human reviewer.** Run the whole `npm run check` in your own container before you mark a pull request ready, and say so in it: type check, unit tests, world tools, build and the scripted flight. GitHub then repeats the part your files can break (`npm run check:changed` shows which). A failed check is never merged, and a check is never loosened in the same pull request as the work it blocks.
+- **Don't waste GitHub's machines.** They are free for a public repository, but runs still queue. Stay a draft until you are done, then push once rather than often. Drafts and changes to notes run nothing. If GitHub refuses to start a run because of the account's billing, your own full run and the fresh reader are enough to merge. A publish always runs every check first.
+- **Old branches go by themselves.** GitHub deletes a branch when its pull request merges. Every Monday `branch-cleanup.yml` deletes what that missed: branches whose last commit was merged or is on `main` already, and `experiment/`, `probe/` or `check/` branches idle for 14 days. Name a branch `keep/...` to hold on to it. Each run lists every branch and its commit, so a deleted one can be restored.
 - **Conflicts:** update from `main` and rerun the checks. If two threads need the same shared file, the foundation or integration owner makes that change alone, first.
 - **Rollback:** each release is a tag. Revert the offending commit on `main`, and publish the last good tag at once (`RELEASE.md`). No history rewriting on `main`.
 - **Watchdog:** each cycle starts by checking that the last publish run was green (`RELEASE.md`). It flies over the live map itself. A broken live map outranks all other work.
@@ -192,8 +194,8 @@ Areas sharing an edge are not worked at the same time, nor is an area together w
 
 Then someone who did not build it reads the area's facts against the map: right side of the river, right direction, right look, nothing from the TV series. They also ask whether the place makes sense as somewhere people live, and whether any fill contradicts the books or poses as a book fact. They check that the place shows its own people and not a neighbour's, and that nothing makes them a copy of one real culture.
 
-**5 Publish.** The map is a public site on GitHub Pages, chosen by Alexandra on 31 Dec 2026. The repository stays private. A workflow publishes every night, so a cycle only has to merge:
-- it takes the newest commit on `main` whose checks passed, and stops if that commit is already live
+**5 Publish.** The map is a public site on GitHub Pages, chosen by Alexandra on 31 Dec 2026. The repository is public too, since 1 Jan 2027, so anything pushed to any branch, pull request or log can be read by anyone at once: no book text beyond a short quotation (`FORMAT.md`), and no personal details. `NOTICE.md` has the rules for using the books. A workflow publishes every night, so a cycle only has to merge:
+- it takes the newest commit on `main`, stops if that commit is already live, and runs every check on it
 - it stages the release, checks that nothing private or copied from the books is in it, and flies over the exact files
 - it publishes, flies over the live map, then tags the commit `release-N`
 

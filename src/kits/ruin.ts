@@ -114,8 +114,10 @@ export function ruin(kit: CultureKit, parts: readonly Placed[], state: Decay, se
       const h = p.h * SUNK[state];
       out.push({ ...p, h });
       for (let i = 0; i < (p.w * p.d) / (state === 'fallen' ? 6000 : 2000); i++) { // a dome, near enough: higher in the middle
-        const a = rng() * 6.283, r = 0.42 * Math.sqrt(rng()), t = (state === 'fallen' ? 14 : 26) + 24 * rng();
-        grow.fill(here.from(0, Math.max(0, h * (1 - 4 * r * r) - 3), 0), p.w * r * Math.cos(a), p.d * r * Math.sin(a), t, 0.9 + 0.2 * rng());
+        const a = rng() * 6.283, r = 0.42 * Math.sqrt(rng()), t = (state === 'fallen' ? 34 : 40) + 24 * rng();
+        const at = here.from(0, Math.max(0, h * (1 - 4 * r * r) - 3), 0), x = p.w * r * Math.cos(a), z = p.d * r * Math.sin(a), shade = 0.9 + 0.2 * rng();
+        if ('wild-trunk' in kit.parts) at.put('wild-trunk', 'trunk', x, 0, z, { size: [t * 0.11, t * 0.62, t * 0.11], turn: a, seen: 0 }).put('wild-crown', 'leaf', x, t * 0.38, z, { size: [t * 0.66, t * 0.62, t * 0.66], turn: a, seen: 0, shade }); // the kit's own trees
+        else grow.fill(at, x, z, t, shade);
       }
       continue;
     }

@@ -699,12 +699,14 @@ def output(model, P, err, lost, pin=None, free_ids=()):
         ns = s[1] if isinstance(s[1], list) else [s[1]]
         o = {"kind": f["kind"], "type": f["type"], "pos": [round(float(v), 1) for v in P[ns].mean(0)], "posErr": round(float(err[ns].mean()), 0)}
         was = (pin or {}).get("features", {}).get(i)
-        if was and i not in free_ids and err[ns].max() == 0:
-            o["posErr"] = was["posErr"]  # held still, so no surer than before
+        if was and i not in free_ids and err[ns].max() < 0.01:  # rounding leaves a trace of spread
+            o |= {k: was[k] for k in ("pos", "posErr") if k in was}  # held still: no surer than before, and not rounded twice
         if s[0] == "disc":
             o["radius"] = s[2]
         elif s[0] in ("line", "poly"):
             o["points"] = [[round(float(v), 1) for v in P[n]] for n in ns]
+            if was and i not in free_ids and err[ns].max() < 0.01 and len(was.get("points", [])) == len(ns):
+                o["points"] = was["points"]
         if lost[ns].all():
             o["unplaced"] = True
         if s[0] == "pt" and i != ORIGIN and is_loose(model, f):

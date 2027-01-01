@@ -169,7 +169,7 @@ const place = (id, name, type, x, y, more = {}) => ({
   look: `An invented ${type} for testing.`, terrain: '', confidence: 'medium', stated: true, src, fills: [], ...more,
 });
 const cultures = ['andoran', 'borderland', 'cairhienin', 'tairen', 'illianer', 'domani', 'altaran', 'aiel', 'seanchan', 'sharan', 'ogier', 'generic'];
-const kinds = ['city', 'town', 'village', 'inn', 'fortress', 'ruin', 'stedding', 'waygate', 'portal-stone', 'pass', 'peak', 'island', 'monument', 'battlefield', 'other'];
+const kinds = ['city', 'town', 'village', 'inn', 'fortress', 'ruin', 'stedding', 'waygate', 'portal-stone', 'pass', 'peak', 'island', 'monument', 'battlefield', 'other', 'farm'];
 const places = [
   place('capital', 'Capital of Testing', 'city', SPOT.x, SPOT.y, { importance: 1, posErr: 0, culture: 'andoran', confidence: 'high', landmark: 'test-cairn', fills: [
     { what: 'Terraced fields ring the hill.', why: 'The slope is steep and the soil thin.', basis: 'history', src: [{ work: 'An invented study of terraces', author: 'A. Tester', note: 'Not a real source.' }] },

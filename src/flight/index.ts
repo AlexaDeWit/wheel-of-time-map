@@ -41,12 +41,19 @@ const service: FlightService = {
   flyTo(p, opts) { northward = false; landing?.cancel(); return rig?.flyTo(p, opts) ?? Promise.resolve(); },
 };
 
+/** The first thing one sees: the Westlands from orbit, with the Wheel rising behind them, as large as the screen allows. */
+function open(rig: Rig, camera: Ctx['camera']) {
+  const tall = camera instanceof PerspectiveCamera ? (camera.fov / 2) * RAD : 27.5 * RAD, wide = camera instanceof PerspectiveCamera ? Math.atan(Math.tan(tall) * camera.aspect) : tall;
+  rig.place([-500, -1100], globe!.radius / Math.sin(Math.min(wide * 0.95, tall * 0.6)) - globe!.radius, 345, -81);
+}
+
 const flight: ServiceLayer<FlightService> = {
   name: 'flight', service,
   init(c) {
     ctx = c;
-    const { signal } = off, mine = new Rig(c.world.meta, (p) => standingFt(ctx.terrain, p), isBlocked, globe);
+    const { signal } = off, mine = new Rig(c.world.meta, globe!, (p) => standingFt(ctx.terrain, p), isBlocked);
     rig = mine;
+    open(mine, c.camera);
     c.camera.rotation.order = 'YXZ';
     const still = matchMedia('(prefers-reduced-motion: reduce)');
     mine.calm = still.matches;
@@ -55,7 +62,7 @@ const flight: ServiceLayer<FlightService> = {
     const touched = () => { northward = false; landing.cancel(); controls.dismissHint(); };
     const faceNorth = () => { mine.stop(); northward = true; };
     controls = new Controls(c.ui, touched, faceNorth, () => { void (mine.clear < AFOOT ? landing.rise() : landing.land()); });
-    gestures = new Gestures(c.renderer.domElement, mine, touched, (p) => { void landing.land(p); }, signal);
+    gestures = new Gestures(c.renderer.domElement, mine, touched, (p) => { void landing.land(p); }, signal, (gear) => controls.showSpeed(gear));
     listenForKeys(() => enabled, touched, faceNorth, signal);
     addEventListener('blur', () => controls.drop(), { signal });
     service.enabled = enabled;

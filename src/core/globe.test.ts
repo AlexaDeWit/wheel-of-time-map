@@ -48,20 +48,50 @@ describe('moving over the globe', () => {
   });
   it('stays put near a pole, and glides straight on over it', () => {
     for (const y of [meta.yMax - 19, meta.yMax - 3, meta.yMin + 15]) expect(Math.abs(g.find(g.at(300, y), [300, y])[1] - y), `${y}`).toBeLessThan(1e-4);
-    const rig = new Rig(world, () => 0, () => false, g), idle = { ahead: 0, side: 0, turn: 0, climb: 0, nod: 0, fast: 1 };
+    const rig = new Rig(world, g, () => 0), idle = { ahead: 0, side: 0, turn: 0, climb: 0, nod: 0, fast: 1 };
     rig.place([0, meta.yMax - 100], 200, 0, -40);
     rig.release(0, 800);
     for (let i = 0; i < 240; i++) rig.step(1 / 60, idle);
     expect(Math.abs(rig.pos[0])).toBeGreaterThan(LAP / 2 - 60);
     expect(rig.pos[1]).toBeLessThan(meta.yMax - 200);
   });
+  it('takes long trips the shortest way, without a jolt', async () => {
+    const idle = { ahead: 0, side: 0, turn: 0, climb: 0, nod: 0, fast: 1 };
+    // The last one goes right by the north pole.
+    for (const [a, b, land] of [[pos('caemlyn'), pos('tar-valon')], [pos('falme'), [-13000, -1500]], [pos('tear-city'), pos('seandar'), 90], [[0, 1700], [-10950, 1750]]] as [XY, XY, number?][]) {
+      const rig = new Rig(world, g, () => 0);
+      rig.place(a, 5, 40, -40);
+      void rig.flyTo(b, { altitudeMiles: 5, land });
+      const up = () => { const f = g.footing(rig.pos), h = (rig.heading * Math.PI) / 180; return [0, 1, 2].map((i) => f.east[i] * Math.sin(h) + f.north[i] * Math.cos(h)); };
+      let far = 0, sharpest = 0, was = rig.pos, ahead = up();
+      for (let i = 0; i < 900 && rig.travelling; i++) {
+        rig.step(1 / 60, idle);
+        const now = up();
+        far += miles(was, rig.pos);
+        sharpest = Math.max(sharpest, (Math.acos(Math.min(1, ahead[0] * now[0] + ahead[1] * now[1] + ahead[2] * now[2])) * 180) / Math.PI);
+        was = rig.pos; ahead = now;
+      }
+      expect(rig.travelling).toBe(false);
+      expect(miles(rig.pos, b)).toBeLessThan(1e-3);
+      expect(Math.abs(rig.heading - (land ?? 40))).toBeLessThan(1e-6);
+      expect(far / miles(a, b)).toBeLessThan(1.001);
+      expect(sharpest, `${a} to ${b}`).toBeLessThan(6);
+    }
+  });
   it('sends a step of a foot where it should go', () => {
     const p = pos('caemlyn'), step = 1 / 6000, q = g.move(p, step, 0).p, [east, north] = g.between(p, q);
     expect(east / step).toBeCloseTo(1, 3);
     expect(Math.abs(north / step)).toBeLessThan(1e-3);
   });
+  it('finds its way back to a place close to a pole', () => {
+    for (const globe of [g, new Globe(world, plainTable())]) for (const pole of [world.equatorY + LAP / 4, world.equatorY - LAP / 4]) for (const d of [300, 60, 21, 15, 5, 1, 0.1]) for (let k = 0; k < 20; k++) {
+      const p: XY = [-LAP / 2 + (k + 0.3) * (LAP / 20), pole - Math.sign(pole - world.equatorY) * d], q = globe.find(globe.at(...p), [p[0] + 400, p[1]]);
+      const [a, b] = [globe.at(...p), globe.at(...q)];
+      expect(Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) * globe.radius, `${d} miles from the pole`).toBeLessThan(0.01);
+    }
+  });
   it('holds the ground under a finger', () => {
-    const rig = new Rig(world, () => 0, () => false, g);
+    const rig = new Rig(world, g, () => 0);
     for (const [height, pitch] of [[1, -40], [300, -50], [5000, -75], [12000, -88]]) {
       rig.place([-300, -700], height, 30, pitch);
       const held = rig.grip(0.2, -0.3);

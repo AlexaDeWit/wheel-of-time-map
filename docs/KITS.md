@@ -151,6 +151,17 @@ Cairhien (`src/kits/cairhien/`) proves towers and palaces that go up in steps. `
 - **A palace on a platform** stands on a `terrace`, in the frame `b.from(0, height, 0)`. Ruins then treat the platform's top as the ground.
 - **Ruins** keep only the lowest storey of a stack, broken: what stood on it is gone.
 
+## Houses under the grass
+
+The Ogier (`src/kits/ogier/`) live in mounds, among trees six hundred feet tall. They have no streets, so the kit has no ordinary houses: `ogier-house` is the one a stedding repeats, and `house()` in `build.ts` puts it up in any size.
+
+- **One function for the ground.** `grassAt()` in `mounds.ts` says how high the turf is at any point. The turf, the grass, the flowers, the rock of the doorway and the path all ask it, so they fit. `onSlope()` finds where a window belongs.
+- **Steps that go down:** raise a bank before the door, and go down behind it.
+- **A window in a slope** needs a swell of turf over it (`turf-brow`), or its frame looks like a pipe.
+- **Stone that looks grown** (`stone.ts`): `ring()` frames any opening, and `water()` wears a surface in layers.
+- **Trees** (`trees.ts`): `greatTree()` is sixty feet through and about six hundred tall. `tree()` makes an oak, a beech, a pine or a paperbark for any kit that wants better ones than the towns' `crown`.
+- When the towns take this kit, their Great Trees (`stedding()` in `settlements/plan.ts`) need the same spacing and height, and their `mound` the outline of `earth-house`.
+
 ## Ruins
 
 `ruin(kit, parts, 'empty' | 'fallen' | 'buried')` works on any building. What rots goes, walls of the kit's `lasts` materials break, chimneys stand, and creepers, roots and trees come in. In a kit with `land: 'dry'`, such as the Aiel's, sand drifts against the walls instead, scrub grows in the rooms, the stone is rounded and eaten away near the ground, and gardens die (`crop-`, `fruit-` and `-ears` parts go). To add a land, give it an entry in `GROWTH`. Masonry over 24 feet falls in long slopes and breaches, round towers lose their tops, and arches mostly stand. A free wall, such as one round a yard, breaks along its length. Nothing extra is needed in a recipe, but name things alike so that it knows them: `chimney`, `footing`, `steps` (with or without an ending, like `steps-broad`), `tier`, `stone-wall`, `drum`, `archway` (or a name ending in `-arch`), `buttress`, `waygate`, `terrace`, `flight`, `span`, `quay`, `pedestal`, `basin`, and roofs in pairs (`x` and `x-end`).

@@ -29,6 +29,7 @@ RELIEF = {B.Farmland: 250, B.Grassland: 260, B.Forest: 360, B.Conifer: 440, B.Ju
           B.Rock: 500, B.Snow: 300, B.Desert: 360, B.Steppe: 230, B.Blight: 280, B.BlastedLands: 450, B.Drowned: 3, B.Ice: 250}
 TREES = {B.Farmland: .10, B.Grassland: .06, B.Forest: .88, B.Conifer: .8, B.Jungle: .97, B.Swamp: .35, B.Hills: .22,
          B.Steppe: .02, B.Blight: .6, B.Drowned: .25, B.City: .04}
+# A lone farm is missing here: its yard is far smaller than a baked step, so relief.ts alone eases its hills.
 LIVED_IN = {"city": 2.0, "town": 1.6, "village": 0.8, "fortress": 1.0, "inn": 0.3}
 FARMS = {"city": 26.0, "town": 13.0, "village": 6.0, "fortress": 5.0}
 NO_FARMS = {B.Desert, B.Blight, B.BlastedLands, B.Swamp, B.Drowned, B.Ice, B.Snow}
@@ -83,9 +84,9 @@ class Field:
         self.calm = calm
         self.land_rings, self.hole_rings, self.all_coasts = [], [], []
         for f in by.get("land", []):
-            ring = natural(f["ring"], True, f.get("rough", 0.28), 11, calm)
-            (self.hole_rings if f.get("hole") else self.land_rings).append(ring)
-            self.all_coasts.append(ring)
+            drawn = [np.array(r + r[:1], float) for r in f["shores"]] if "shores" in f else [natural(f["ring"], True, f.get("rough", 0.28), 11, calm)]
+            (self.hole_rings if f.get("hole") else self.land_rings).extend(drawn)
+            self.all_coasts += [(f, ring) for ring in drawn]
         self.land = Rings(self.land_rings, 420) if self.land_rings else None
         self.holes = Rings(self.hole_rings, 420) if self.hole_rings else None
         self.shore = self._shore_tree()
