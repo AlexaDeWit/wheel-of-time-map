@@ -27,7 +27,7 @@ const REACH = { low: 210, mid: 280, high: 340 } as const, WHOLE = 0.66;
 const NEAR = { low: 0.21, mid: 0.28, high: 0.34 } as const, FAR = { low: 0.45, mid: 0.6, high: 0.8 } as const;
 /** Times its own height within which a thing has its leaves or stones, its boughs, and for a tree more than an outline. */
 const DETAIL = { low: [6, 20, 45], mid: [9, 32, 60], high: [13, 44, 80] } as const;
-const SLOTS = { low: 420, mid: 640, high: 1_000 } as const, ROOM = { low: 2_500, mid: 4_000, high: 6_000 } as const, SLICE_MS = { low: 1, mid: 1.5, high: 2 } as const;
+const SLOTS = { low: 420, mid: 640, high: 1_000 } as const, SLICE_MS = { low: 1, mid: 1.5, high: 2 } as const;
 const HELD = 64, FIELDS = 12;
 
 /** A field's low things, or its trees. */
@@ -147,7 +147,7 @@ const farmland: Layer = {
     fields = fieldsOf(c.world);
     room = roomOf(c.world);
     shapes = [...TREES.flatMap((k) => shapesOf(k, LUSH[tier])), ...STOCK.flatMap((k) => ([2, 1, 0] as const).map((l) => geometry(cutStock(k, l))))];
-    pool = new Picked({ slots: SLOTS[tier], perSlot: HELD, own: FIELDS / 4, slot: 1, shapes, room: ROOM[tier], pick });
+    pool = new Picked({ slots: SLOTS[tier], perSlot: HELD, own: FIELDS / 4, slot: 1, shapes, pick });
     dress(c.style);
     for (const m of pool.meshes) c.scene.add(m);
     const stale = (x0: number, y0: number, x1: number, y1: number) => {
