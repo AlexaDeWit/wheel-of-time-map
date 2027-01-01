@@ -12,6 +12,7 @@ import curves
 import json
 import plains
 from curves import Rings, Track, natural
+from isles import LAGOON, REACH, SLOPES, Isles
 from ranges import Range, build_all
 from noise import LAP, fbm, noise, ridged, smooth, warp, wrap_x
 
@@ -68,8 +69,8 @@ def polyline(points, *defaults):
 
 
 class Field:
-    def __init__(self, features, places=(), equator_y=-3040.0, cities=None):
-        """`features` as in docs/WORLD.md."""
+    def __init__(self, features, places=(), equator_y=-3040.0, cities=None, isles=()):
+        """`features` and `isles` as in docs/WORLD.md."""
         self.equator_y = equator_y
         by = {}
         for f in features:
@@ -108,7 +109,9 @@ class Field:
             Range(curves.smooth_curve(polyline(f["path"], 1500 if f.get("type") == "hills" else 9000, 30), False, 15),
                   f.get("type") == "hills", seed_of(f["id"]), courses, gaps, homes) for f in by.get("range", [])])
         self.plains = []
+        self.isles = Isles([])
         self.plains = self._drain_plains(features, courses)
+        self.isles = Isles(isles) if not isinstance(isles, Isles) else isles
         self.cliffs = {}
         self.peaks, self.pads = [], []
         self.peaks = [(*f["pos"], float(f["elevFt"]) - self._foot(f["pos"]), float(f.get("radiusMiles", 8)), bool(f.get("crater")), seed_of(f["id"]))
@@ -429,7 +432,8 @@ class Field:
         near = np.abs(s) < 6
         if near.any():
             s[near] += 0.7 * fbm(x[near], y[near], 3.7, step, 21) * smooth(2 - np.abs(s[near]) / 3)
-        return s
+        isle = self.isles.shore(x, y, step)
+        return np.where(isle > -REACH, np.maximum(s, isle), s)
 
     def ground_weights(self, x, y, step):
         """How strongly each mapped ground type holds at each point, edges ragged."""
@@ -550,7 +554,11 @@ class Field:
             h = h + (up - down) * (1 + 0.35 * fbm(x, y, 12, step, 51)) if (up.any() or down.any()) else h
             h = np.where(down > 0, np.maximum(h, 60 + 0.12 * np.maximum(h + down, 0)), h)
             bulk = np.maximum(bulk, up)
-        h = np.maximum(h, 4 + 3 * np.minimum(np.maximum(s, 0), 8))
+        own, lagoon, _ = self.isles.feet(x, y, step)
+        here = land & (own > 0)
+        h[here] = own[here]
+        bulk[here] = np.maximum(bulk[here], own[here])
+        h = np.maximum(h, np.minimum(4 + 3 * np.minimum(np.maximum(s, 0), 8), np.where(here, own + 4, np.inf)))
         for px, py, r, level in self.pads:
             d = np.hypot(wrap_x(x - px), y - py)
             near = d < 2.6 * r
@@ -560,8 +568,14 @@ class Field:
             sea = ~land
             rough = fbm(x[sea], y[sea], 180, step, 61, floor=40)
             # The shelf is wide in some places and narrow in others.
-            depth = np.interp(s[sea] * np.exp(1.1 * rough + 0.5 * fbm(x[sea], y[sea], 60, step, 62, floor=8)), *zip(*SEA_FLOOR))
+            off, out = s[sea], self.isles.shore(x[sea], y[sea], step)
+            near = out > -REACH
+            if near.any():  # the shelf belongs to the continent, however near an island lies
+                off[near] = np.minimum(self._raw_shore(x[sea][near], y[sea][near]), 0)
+            depth = np.interp(off * np.exp(1.1 * rough + 0.5 * fbm(x[sea], y[sea], 60, step, 62, floor=8)), *zip(*SEA_FLOOR))
             depth = depth * (1 + 0.3 * rough) + 0.12 * np.abs(depth) * fbm(x[sea], y[sea], 60, step, 63, floor=12)
+            depth[near] = np.maximum(depth[near], np.interp(out[near], *zip(*SLOPES)))
+            depth[lagoon[sea]] = np.maximum(depth[lagoon[sea]], LAGOON)
             h[sea] = np.clip(depth, -19000, -3)
         return h, bulk, broad
 
@@ -687,6 +701,14 @@ class Field:
                 ok &= ~np.isin(biome[j], list(NO_FARMS)) & (bulk[j] < 900)
                 biome[j[ok]] = B.Farmland
                 known[j[ok]] = np.nan
+        own, _, bare = self.isles.feet(x, y, step)
+        mine = own > 0
+        if mine.any():  # wind and salt keep the cold ones bare of trees, and fresh lava grows nothing yet
+            near = lat[mine]
+            biome[mine] = np.select([near < 28, near < 50, near < 64], [int(B.Jungle), np.where(patch[mine] + 0.3 > 0, int(B.Forest), int(B.Grassland)), int(B.Grassland)], int(B.Steppe))
+            known[mine] = np.where(near < 50, np.where(own[mine] < 20, 0.55, np.nan), 0)
+            lava = mine & (fbm(x, y, 2.5, step, 89) + 1.1 * np.nan_to_num(bare) > 0.55)
+            biome[lava], known[lava] = B.Rock, np.nan
         line = np.interp(lat, *zip(*SNOWLINE)) * (1 + 0.16 * fbm(x, y, 21, step, 85))
         keep = np.isin(biome, [B.BlastedLands, B.Ice])
         high = ~keep & (h > 0.62 * line) & (bulk > 1200)
@@ -708,7 +730,7 @@ class Field:
                     r = 1.2 if fields else 0.92 * size
                 d = np.hypot(wrap_x(x - px), y - py)
                 biome[d < max(r, 0.71 * step)] = B.City
-        shore = (s > 0) & (s < min(0.5, step)) & ~np.isin(biome, [B.City, B.Ice, B.Snow, B.Drowned, B.Swamp]) & (bulk < 1500)
+        shore = (s > 0) & (s < np.where(mine, min(0.16, step), min(0.5, step))) & ~np.isin(biome, [B.City, B.Ice, B.Snow, B.Drowned, B.Swamp]) & (bulk < 1500)
         biome[shore] = B.Beach
         sea = s <= 0
         ice = sea & (biome == B.Ice)
