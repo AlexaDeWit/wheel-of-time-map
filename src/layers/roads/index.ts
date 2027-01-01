@@ -1,31 +1,30 @@
-// Roads and long walls, laid over the ground. They go through styleTerrain() with the pack's road colour,
+// Roads and long walls, laid over the ground. They go through shade.terrain() with the pack's road colour,
 // so they share the ground's light and texture.
-import { Color, Vector2 } from 'three';
+import { Color } from 'three/webgpu';
+import { exp2, float, floor, fract, int, length, log2, smoothstep, vec3, vec4 } from 'three/tsl';
 import { Biome, type Layer, type StylePack } from '../../contracts';
+import { sceneUniforms, surface } from '../../core/shader';
 import { Course } from '../water/course';
-import { Ribbons } from '../water/ribbons';
+import { Ribbons, type RibbonLook } from '../water/ribbons';
 import { Bridges } from './bridges';
 import { crossings } from './crossings';
 
-const look = ({ roads }: StylePack) => ({
-  chunk: 'terrain' as const,
-  uniforms: { uRoad: { value: new Color(roads.color) }, uDash: { value: new Vector2(...(roads.dash ?? [0, 0])) } },
-  minPixels: [0, 1.8, 1.5, 1.2, 1, 0.9].map((k) => k * roads.minPixels),
-  reach: [0, 4_000, 1_700, 900, 420, 200], // sooner gone than rivers, which shape the land
-  head: 'uniform vec3 uRoad; uniform vec2 uDash;',
-  shade: /* glsl */ `
-    s.shore = 100.0; s.slope = 1.0 - 1.0 / length(vNormal / vec3(uExaggeration, 1.0, uExaggeration));
-    s.biomeA = ${Biome.Beach}; s.biomeB = ${Biome.Beach}; s.baseColor = uRoad;
-    c = styleTerrain(s);
-    if (uDash.y > 0.0) {
+const look = (style: StylePack): RibbonLook => {
+  const { roads } = style, colour = new Color(roads.color), [dash, gap] = roads.dash ?? [0, 0];
+  return {
+    minPixels: [0, 1.8, 1.5, 1.2, 1, 0.9].map((k) => k * roads.minPixels),
+    reach: [0, 4_000, 1_700, 900, 420, 200], // sooner gone than rivers, which shape the land
+    shade({ at, miles, normal, along, halfPx, pixel, mile }) {
+      const { uExaggeration } = sceneUniforms, slope = float(1).sub(normal.y.div(length(normal.mul(vec3(1, uExaggeration, 1)))).mul(uExaggeration));
+      const c = style.shade.terrain(surface(at, miles, { normal, slope, shore: float(100), biomeA: int(Biome.Beach), baseColor: vec3(colour.r, colour.g, colour.b) }));
+      if (!gap) return c;
       // Dashes keep their size on screen to within a factor of two, and give way to the plain road up close.
-      float mile = projectionMatrix[1][1] * uView.y * 0.5 / s.viewMiles / uPixel;
-      float period = exp2(floor(log2((uDash.x + uDash.y) / mile))), at = fract(vAlong / period), on = uDash.x / (uDash.x + uDash.y);
-      float soft = 0.7 / (period * mile);
-      float gap = smoothstep(on - soft, on + soft, at) * (1.0 - smoothstep(1.0 - soft, 1.0, at));
-      alpha *= 1.0 - gap * (1.0 - smoothstep(2.0, 5.0, vEdge.y / uPixel));
-    }`,
-});
+      const perMile = mile.div(pixel), period = exp2(floor(log2(float(dash + gap).div(perMile)))).toVar(), t = fract(along.div(period)).toVar(), on = dash / (dash + gap), soft = float(0.7).div(period.mul(perMile)).toVar();
+      const off = smoothstep(float(on).sub(soft), soft.add(on), t).mul(float(1).sub(smoothstep(float(1).sub(soft), 1, t)));
+      return vec4(c.rgb, c.a.mul(float(1).sub(off.mul(float(1).sub(smoothstep(2, 5, halfPx.div(pixel)))))));
+    },
+  };
+};
 
 let ribbons: Ribbons | undefined, bridges: Bridges | undefined;
 const roads: Layer = {

@@ -1,29 +1,18 @@
-// The pack's sky, its sun and fill light, the Wheel's place in the sky, and smoke from every vent.
-import { AmbientLight, DirectionalLight, Mesh, PlaneGeometry, ShaderMaterial, Vector3 } from 'three';
+// The pack's sky, the Wheel's place in the sky, and smoke from every vent.
+import { Mesh, PlaneGeometry, Vector3, type NodeMaterial } from 'three/webgpu';
+import { cameraProjectionMatrix, normalize, positionGeometry, varying, vec3, vec4 } from 'three/tsl';
 import type { Ctx, Layer, StylePack } from '../../contracts';
-import { styledMaterial } from '../../core/shader';
+import { styledMaterial, unview } from '../../core/shader';
 import { smoke } from './smoke';
 
-const backdrop = new Mesh<PlaneGeometry, ShaderMaterial>(new PlaneGeometry(2, 2)); // the whole screen
-const sun = new DirectionalLight(), fill = new AmbientLight();
+const backdrop = new Mesh<PlaneGeometry, NodeMaterial>(new PlaneGeometry(2, 2)); // the whole screen
 const at = new Vector3();
 let ctx: Ctx;
 
 function apply(style: StylePack) {
-  sun.position.set(...style.sun.dir);
-  sun.color.set(style.sun.color);
-  sun.intensity = style.sun.intensity;
-  fill.color.set(style.sun.ambient);
   // Drawn after the ground at the far plane, so a phone shades only the sky it can see.
-  backdrop.material = styledMaterial({
-    style, chunks: ['sky'], depthWrite: false,
-    vertex: /* glsl */ `varying vec3 vDir;
-      void main() {
-        vDir = transpose(mat3(viewMatrix)) * vec3(position.xy / vec2(projectionMatrix[0][0], projectionMatrix[1][1]), -1.0);
-        gl_Position = vec4(position.xy, 1.0, 1.0);
-      }`,
-    fragment: { head: 'varying vec3 vDir;', main: 'gl_FragColor = vec4(styleSky(normalize(vDir)), 1.0);' },
-  });
+  const at = positionGeometry.xy, dir = varying(unview(vec3(at.x.div(cameraProjectionMatrix.element(0).x), at.y.div(cameraProjectionMatrix.element(1).y), -1)));
+  backdrop.material = styledMaterial({ depthWrite: false, clip: vec4(at, 1, 1), color: () => vec4(style.shade.sky(normalize(dir)), 1) });
 }
 
 const WHEEL_MILES = 14;             // how high the Wheel hangs over Dragonmount
@@ -48,11 +37,11 @@ const sky: Layer = {
     backdrop.frustumCulled = false;
     backdrop.renderOrder = 1000;
     apply(c.style);
-    ctx.scene.add(backdrop, sun, fill);
+    ctx.scene.add(backdrop);
     smoke.init(c);
   },
   update(f) { hangWheel(); smoke.update(f); },
   restyle(style) { backdrop.material.dispose(); apply(style); smoke.restyle(style); },
-  dispose() { smoke.dispose(); backdrop.material.dispose(); backdrop.geometry.dispose(); ctx.scene.remove(backdrop, sun, fill); },
+  dispose() { smoke.dispose(); backdrop.material.dispose(); backdrop.geometry.dispose(); ctx.scene.remove(backdrop); },
 };
 export default sky;

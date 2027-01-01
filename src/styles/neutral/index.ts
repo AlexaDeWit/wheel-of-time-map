@@ -1,6 +1,8 @@
 // Plain stand-in pack: lit colour, soft haze, no texture. Real packs replace it.
-import { Color, MeshLambertMaterial, Vector3, type Material } from 'three';
-import { Biome, type Role, type StylePack } from '../../contracts';
+import { Color, Vector3, type Material } from 'three/webgpu';
+import { clamp, dot, exp, length, max, mix, renderGroup, smoothstep, uniform, vec3, vec4 } from 'three/tsl';
+import { Biome, type Role, type Shade, type StylePack } from '../../contracts';
+import { solidMaterial, type F, type V3 } from '../../core/shader';
 
 const biomeColor: Record<Biome, string> = {
   [Biome.Ocean]: '#3f6078', [Biome.Shallows]: '#5f8b9c', [Biome.Lake]: '#5a8799', [Biome.Beach]: '#cfc4a4',
@@ -16,30 +18,30 @@ const roleColor: Record<Role, string> = {
 const sun: StylePack['sun'] = { dir: [-0.5, 0.65, -0.55], color: '#fff4e2', intensity: 2.4, ambient: '#a9bccb' };
 const materials = new Map<string, Material>();
 
+const flat = (hex: string): V3 => { const c = new Color(hex); return vec3(c.r, c.g, c.b); };
+const toSun = (() => { const d = new Vector3(...sun.dir).normalize(); return vec3(d.x, d.y, d.z); })();
+const uHazeMiles = uniform(200).setGroup(renderGroup);
+const lit = (n: V3): F => max(dot(n, toSun), 0).mul(0.75).add(0.4);
+
+/** The pack's shading with its own haze and sky colours. */
+export function shades(hazeColor: string, skyColor: string): Shade {
+  return {
+    terrain: (s) => vec4(mix(s.baseColor, s.baseColor.mul(0.75), s.trees).mul(lit(s.normal)), 1),
+    water: (s, depthFt) => vec4(s.baseColor.mul(mix(1.15, 0.85, clamp(depthFt.div(3000), 0, 1))), 1),
+    sky: (dir) => mix(flat(hazeColor), flat(skyColor), smoothstep(0, 0.5, dir.y)),
+    haze: (color, miles) => mix(flat(hazeColor), color, exp(miles.negate().div(uHazeMiles))),
+  };
+}
+const shade = shades('#c3d2dc', '#6f9abf');
+
 const neutral: StylePack = {
-  id: 'neutral', name: 'Neutral', biomeColor, sun,
-  uniforms: {
-    uSunDir: { value: new Vector3(...sun.dir).normalize() },
-    uHazeColor: { value: new Color('#c3d2dc') },
-    uSkyColor: { value: new Color('#6f9abf') },
-    uHazeMiles: { value: 200 },
-  },
-  glsl: {
-    common: 'uniform vec3 uSunDir, uHazeColor, uSkyColor; uniform float uHazeMiles;',
-    terrain: /* glsl */ `vec4 styleTerrain(Surface s) {
-      vec3 c = mix(s.baseColor, s.baseColor * 0.75, s.trees);
-      return vec4(c * (0.4 + 0.75 * max(dot(s.normal, uSunDir), 0.0)), 1.0);
-    }`,
-    water: /* glsl */ `vec4 styleWater(Surface s, float depthFt, float flow) {
-      return vec4(s.baseColor * mix(1.15, 0.85, clamp(depthFt / 3000.0, 0.0, 1.0)), 1.0);
-    }`,
-    sky: 'vec3 styleSky(vec3 dir) { return mix(uHazeColor, uSkyColor, smoothstep(0.0, 0.5, dir.y)); }',
-    haze: 'vec3 styleHaze(vec3 color, float miles, vec3 dir) { return mix(uHazeColor, color, exp(-miles / uHazeMiles)); }',
-  },
-  material(role, opts = {}) {
-    const key = `${role}|${opts.tint ?? ''}`;
-    let m = materials.get(key);
-    if (!m) materials.set(key, (m = new MeshLambertMaterial({ color: opts.tint ?? roleColor[role] })));
+  id: 'neutral', name: 'Neutral', biomeColor, sun, uniforms: { uHazeMiles }, shade,
+  material(role, { tint, place } = {}) {
+    const key = `${role}|${tint ?? ''}`, known = place ? undefined : materials.get(key);
+    if (known) return known;
+    const color = flat(tint ?? roleColor[role]);
+    const m = solidMaterial((p) => shade.haze(color.mul(p.tint).mul(lit(p.normal)), length(p.eye), p.eye), { place });
+    if (!place) materials.set(key, m);
     return m;
   },
   roads: { color: roleColor.road, minPixels: 1.5 },
@@ -48,6 +50,6 @@ const neutral: StylePack = {
     '--ui-border': '#cdd0d0', '--ui-font': 'system-ui, sans-serif', '--label-text': '#1c2125', '--label-halo': '#ffffff',
   },
   labelFont: { family: 'system-ui, sans-serif' },
-  update(f) { neutral.uniforms.uHazeMiles.value = 250 + f.altitudeMiles * 6; },
+  update(f) { uHazeMiles.value = 250 + f.altitudeMiles * 6; },
 };
 export default neutral;

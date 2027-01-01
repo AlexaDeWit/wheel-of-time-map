@@ -1,8 +1,8 @@
 // Plain stone bridges over narrow rivers: rows of one arch, one draw call a bridge, only the nearest few.
-import { BufferGeometry, ExtrudeGeometry, InstancedMesh, Matrix4, Shape } from 'three';
+import { type Material, BufferGeometry, ExtrudeGeometry, Matrix4, Shape } from 'three/webgpu';
 import { FEET_PER_MILE, type Ctx, type StylePack, type XY } from '../../contracts';
 import { Anchors } from '../../core/anchors';
-import { seated } from '../../core/shader';
+import { Instances, seated } from '../../core/shader';
 import type { Crossing } from './crossings';
 
 /** Widest water a plain bridge spans, in miles: about 900 ft. */
@@ -29,9 +29,10 @@ function arch(): BufferGeometry {
 }
 
 export class Bridges {
-  private readonly groups: { at: XY; mesh: InstancedMesh; c: Crossing }[] = [];
+  private readonly groups: { at: XY; mesh: Instances; c: Crossing }[] = [];
   private readonly anchors = new Anchors();
   private readonly geometry = arch();
+  private stone!: Material;
   private stale = true;
   private wait = 0;
   private readonly unwatch: () => void;
@@ -42,10 +43,10 @@ export class Bridges {
     const taken = ctx.world.places.filter((p) => p.landmark?.includes('bridge') || /\bferry\b/i.test(`${p.name} ${p.look} ${p.terrain}`));
     const mine = all.filter((c) => c.span <= WIDEST && !taken.some(({ pos: [x, y] }) =>
       Math.hypot(c.x - x - Math.round((c.x - x) / lap) * lap, c.y - y) < 3));
+    const stone = this.material(ctx.style);
     for (const c of mine) {
       const n = this.arches(c), at: XY = [c.x - Math.floor((c.x - ctx.world.meta.xMin) / lap) * lap, c.y];
-      const mesh = new InstancedMesh(this.geometry, this.material(ctx.style), n);
-      mesh.frustumCulled = false; // placed on the GPU
+      const mesh = new Instances(this.geometry, stone, n);
       mesh.visible = false;
       this.groups.push({ at, mesh, c });
       this.anchors.add(mesh, at, () => 0, false);
@@ -54,13 +55,13 @@ export class Bridges {
     this.unwatch = ctx.terrain.onRefine(() => { this.stale = true; });
   }
 
-  private material(style: StylePack) { return seated(style.material('stone', { instanced: true })); }
+  private material(style: StylePack) { return (this.stone = style.material('stone', { place: seated })); }
   private arches(c: Crossing) { return Math.ceil((c.span * FEET_PER_MILE) / ARCH_FT) + 2 * RAMP; }
 
   private seat() {
     const m = new Matrix4();
     for (const { mesh, c } of this.groups) {
-      const ft = c.river.waterFt(c.downstream), n = mesh.count, step = ARCH_FT / FEET_PER_MILE;
+      const ft = c.river.waterFt(c.downstream), n = mesh.most, step = ARCH_FT / FEET_PER_MILE;
       for (let i = 0; i < n; i++) {
         const k = i - (n - 1) / 2, half = n / 2 - RAMP, out = Math.abs(k) - half;
         // Over water a gentle hump; past it, straight down to the bank.
@@ -74,7 +75,7 @@ export class Bridges {
           0, 0, 0, 1);
         mesh.setMatrixAt(i, m);
       }
-      mesh.instanceMatrix.needsUpdate = true;
+      mesh.show(n);
     }
   }
 
@@ -95,10 +96,15 @@ export class Bridges {
       mesh.scale.setScalar(1 - PULL);
     });
   }
-  restyle(style: StylePack) { for (const { mesh } of this.groups) mesh.material = this.material(style); }
+  restyle(style: StylePack) {
+    this.stone.dispose();
+    const m = this.material(style);
+    for (const { mesh } of this.groups) mesh.material = m;
+  }
   dispose() {
     this.unwatch();
-    for (const { mesh } of this.groups) { mesh.removeFromParent(); mesh.dispose(); }
+    for (const { mesh } of this.groups) { mesh.removeFromParent(); mesh.geometry.dispose(); }
+    this.stone.dispose();
     this.geometry.dispose();
     this.anchors.clear();
   }

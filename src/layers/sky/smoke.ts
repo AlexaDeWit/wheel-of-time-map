@@ -1,10 +1,11 @@
 // Smoke from every Object3D named "smoke-vent" in the scene, whichever landmark owns it.
-// The vent's world scale is its radius. A pack without glsl.smoke has no smoke.
+// The vent's world scale is its radius. A pack without shade.smoke has no smoke.
 import {
-  InstancedBufferAttribute, InstancedBufferGeometry, Mesh, PlaneGeometry, Vector3, type Object3D, type ShaderMaterial,
-} from 'three';
+  InstancedBufferAttribute, InstancedBufferGeometry, Mesh, PlaneGeometry, Vector3, type NodeMaterial, type Object3D,
+} from 'three/webgpu';
+import { Discard, attribute, cameraProjectionMatrix, cameraViewMatrix, cos, fract, length, modelWorldMatrix, positionGeometry, sin, varying, vec3, vec4 } from 'three/tsl';
 import { type Ctx, type Frame, type StylePack } from '../../contracts';
-import { styledMaterial } from '../../core/shader';
+import { sceneUniforms, styledMaterial, unview } from '../../core/shader';
 
 const PUFFS = 18;
 const MOST = 3;          // plumes at once: one draw call each
@@ -20,32 +21,20 @@ geometry.instanceCount = PUFFS;
 let ctx: Ctx, plumes: Mesh[] = [], vents: Object3D[] = [], wait = 0;
 const at = new Vector3(), size = new Vector3();
 
-function makeMaterial(style: StylePack): ShaderMaterial | null {
-  const chunk = style.glsl.smoke;
-  if (!chunk) return null;
+function makeMaterial({ shade }: StylePack): NodeMaterial | null {
+  if (!shade.smoke) return null;
+  const puff = attribute<'float'>('aPuff', 'float'), age = fract(puff.div(PUFFS).add(sceneUniforms.uTime.mul(0.011))), age2 = age.mul(age);
+  // Rises fast, then leans over and streams away downwind. In vent radii.
+  const p = vec3(age2.mul(-8.6).sub(age.mul(1.6)), age.mul(8.6).sub(age2.mul(2.4)).add(0.3), age2.mul(-3)).add(vec3(sin(puff.mul(4)), 0, cos(puff.mul(7))).mul(age.mul(0.55)));
+  const r = length(modelWorldMatrix.element(0).xyz), corner = positionGeometry.xy;
+  const mid = cameraViewMatrix.mul(vec4(modelWorldMatrix.element(3).xyz.add(p.mul(r)), 1)).xyz, view = mid.add(vec3(corner.mul(age.mul(3.8).add(0.8)).mul(r), 0));
+  const vQ = varying(corner), vAge = varying(age), vSeed = varying(puff), vEye = varying(unview(view));
   return styledMaterial({
-    style, chunks: [],
-    vertex: /* glsl */ `
-      attribute float aPuff;
-      varying vec2 vQ; varying float vAge, vSeed; varying vec3 vEye;
-      void main() {
-        vAge = fract(aPuff / ${PUFFS}.0 + uTime * 0.011); vSeed = aPuff; vQ = position.xy;
-        // Rises fast, then leans over and streams away downwind. In vent radii.
-        vec3 p = vec3(-8.6 * vAge * vAge - 1.6 * vAge, 0.3 + 8.6 * vAge - 2.4 * vAge * vAge, -3.0 * vAge * vAge);
-        p += vec3(sin(aPuff * 4.0), 0.0, cos(aPuff * 7.0)) * 0.55 * vAge;
-        float r = length(modelMatrix[0].xyz);
-        vec4 m = viewMatrix * vec4(modelMatrix[3].xyz + p * r, 1.0);
-        m.xy += position.xy * (0.8 + 3.8 * vAge) * r;
-        vEye = transpose(mat3(viewMatrix)) * m.xyz;
-        gl_Position = projectionMatrix * m;
-      }`,
-    fragment: {
-      head: `varying vec2 vQ; varying float vAge, vSeed; varying vec3 vEye;\n${chunk}`,
-      main: /* glsl */ `
-        vec4 c = styleSmoke(vQ, vAge, vSeed);
-        if (c.a < 0.5 || vAge < 0.02) discard;
-        float miles = length(vEye);
-        gl_FragColor = vec4(styleHaze(c.rgb, miles, vEye / miles), 1.0);`,
+    clip: cameraProjectionMatrix.mul(vec4(view, 1)),
+    color: () => {
+      const c = shade.smoke!(vQ, vAge, vSeed).toVar(), miles = length(vEye).toVar();
+      Discard(c.a.lessThan(0.5).or(vAge.lessThan(0.02)));
+      return vec4(shade.haze(c.rgb, miles, vEye.div(miles)), 1);
     },
   });
 }
@@ -88,13 +77,13 @@ export const smoke = {
     });
   },
   restyle(style: StylePack) {
-    const next = makeMaterial(style), old = plumes[0].userData.dressed ? plumes[0].material as ShaderMaterial : null;
+    const next = makeMaterial(style), old = plumes[0].userData.dressed ? plumes[0].material as NodeMaterial : null;
     for (const p of plumes) { if (next) p.material = next; p.userData.dressed = !!next; if (!next) p.visible = false; }
     old?.dispose();
   },
   dispose() {
     for (const p of plumes) p.removeFromParent();
-    if (plumes[0]?.userData.dressed) (plumes[0].material as ShaderMaterial).dispose();
+    if (plumes[0]?.userData.dressed) (plumes[0].material as NodeMaterial).dispose();
     geometry.dispose();
     plumes = []; vents = [];
   },

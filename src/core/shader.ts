@@ -1,71 +1,152 @@
-import { DoubleSide, FrontSide, ShaderMaterial, Vector2, type IUniform, type Material } from 'three';
-import { SURFACE_GLSL, type StylePack } from '../contracts';
+// What every shader shares. Shaders are three.js shader nodes (TSL), which three turns into WGSL.
+import {
+  BufferGeometry, DoubleSide, DynamicDrawUsage, FrontSide, InstancedBufferGeometry, InstancedInterleavedBuffer, InterleavedBufferAttribute, Matrix4, Mesh, NodeMaterial, Sphere, Vector2, Vector3,
+  type Material, type Node,
+} from 'three/webgpu';
+import {
+  Fn, attribute, cameraPosition, cameraProjectionMatrix, cameraViewMatrix, dot, fract, highpModelViewMatrix, length, mat3, mod, modelWorldMatrix, normalize, positionGeometry, normalGeometry,
+  renderGroup, sRGBTransferOETF, sin, transpose, uniform, varying, vec2, vec3, vec4,
+} from 'three/tsl';
+import type { Placing, Surface } from '../contracts';
 
-/** Set once a frame by the app and shared by reference with every shader. */
+export type F = Node<'float'>; export type V2 = Node<'vec2'>; export type V3 = Node<'vec3'>; export type V4 = Node<'vec4'>;
+
+/** Set once a frame by the app. Uploaded once a frame for all shaders together. */
 export const sceneUniforms = {
-  uExaggeration: { value: 2 },
-  uPropScale: { value: 1 },
-  uTime: { value: 0 },
+  uExaggeration: uniform(2).setGroup(renderGroup),
+  uPropScale: uniform(1).setGroup(renderGroup),
+  uTime: uniform(0).setGroup(renderGroup),
   /** Scene origin in miles, wrapped to 1024. For patterns only. */
-  uOrigin: { value: new Vector2() },
+  uOrigin: uniform(new Vector2()).setGroup(renderGroup),
 };
+const { uExaggeration, uPropScale, uOrigin } = sceneUniforms;
 
-const HEADER = /* glsl */ `
-uniform float uExaggeration, uPropScale, uTime;
-uniform vec2 uOrigin;
 /** Scene position to Surface.world. */
-vec2 worldAt(vec3 scenePos) { return mod(uOrigin + vec2(scenePos.x, -scenePos.z), 1024.0); }
-`;
+export const worldAt = (at: V3): V2 => mod(uOrigin.add(vec2(at.x, at.z.negate())), 1024);
+/** Scene position to clip space. */
+export const toClip = (at: V3): V4 => cameraProjectionMatrix.mul(cameraViewMatrix).mul(vec4(at, 1));
+/** A direction in view space, along the scene's axes. */
+export const unview = (v: V3): V3 => transpose(mat3(cameraViewMatrix)).mul(v);
+/** The model's place in the scene, without the vertex's own height. */
+export const modelAt = (p: V3): V3 => modelWorldMatrix.mul(vec4(p, 1)).xyz;
+/** How far and which way from the camera a scene position is. */
+export function sight(at: V3) {
+  const toEye = at.sub(cameraPosition).toVar(), miles = length(toEye).toVar();
+  return { miles, dir: toEye.div(miles) };
+}
+/** A flat, bare, well-sourced surface, for a shader to fill in. */
+export const surface = (at: V3, miles: F, rest: Partial<Surface> & Pick<Surface, 'biomeA' | 'baseColor'>): Surface => ({
+  world: worldAt(at), viewMiles: miles, normal: vec3(0, 1, 0), elevFt: at.y.div(uExaggeration).mul(6000), slope: zero(), shore: zero(), trees: zero(), guess: zero(),
+  biomeB: rest.biomeA, biomeMix: zero(), ...rest,
+});
+const zero = (): F => uExaggeration.mul(0);
+/** The normal of ground with this rise over run along scene x and z. */
+export const tilted = (gx: F, gz: F): V3 => normalize(vec3(gx.negate().mul(uExaggeration), 1, gz.negate().mul(uExaggeration)));
 
 export interface StyledShader {
-  style: StylePack;
-  /** Which style chunks the shader calls, besides `common` and `haze`. */
-  chunks: ('terrain' | 'water' | 'sky')[];
-  /** Has worldAt() and the scene uniforms. */
-  vertex: string;
-  /** Fills Surface, calls the chunks and writes linear colour to gl_FragColor.
-   *  Tone mapping and colour space are added after main's body. */
-  fragment: { head: string; main: string };
-  uniforms?: Record<string, IUniform>;
+  /** Clip position. Use varying() to hand values on to `color`. */
+  clip: V4;
+  /** Linear colour and alpha. Called inside the fragment shader, so If(), Discard() and toVar() work. */
+  color: () => V4;
   transparent?: boolean; depthWrite?: boolean; depthTest?: boolean; doubleSided?: boolean;
 }
 
-/** Joins a layer's shader with the style pack's chunks. To restyle, build a new one and dispose the old. */
-export function styledMaterial(o: StyledShader): ShaderMaterial {
-  const { glsl, uniforms } = o.style;
-  return new ShaderMaterial({
-    uniforms: { ...sceneUniforms, ...uniforms, ...o.uniforms },
-    vertexShader: HEADER + o.vertex,
-    fragmentShader: [
-      HEADER, SURFACE_GLSL, glsl.common, glsl.haze, ...o.chunks.map((c) => glsl[c]), o.fragment.head,
-      `void main() {\n${o.fragment.main}\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}`,
-    ].join('\n'),
-    transparent: o.transparent ?? false,
-    depthWrite: o.depthWrite ?? true,
-    depthTest: o.depthTest ?? true,
-    side: o.doubleSided ? DoubleSide : FrontSide,
+/** Joins a layer's shader with the picture. To restyle, build a new one and dispose the old.
+ *  Shaders write screen colours themselves, which saves a phone a full-screen pass. */
+export function styledMaterial(o: StyledShader): NodeMaterial {
+  const m = new NodeMaterial();
+  m.vertexNode = o.clip;
+  m.fragmentNode = Fn(() => { const c = o.color().toVar(); return vec4(sRGBTransferOETF(c.rgb.clamp(0, 1)), c.a); })();
+  m.transparent = o.transparent ?? false;
+  m.depthWrite = o.depthWrite ?? true;
+  m.depthTest = o.depthTest ?? true;
+  m.side = o.doubleSided ? DoubleSide : FrontSide;
+  m.lights = false; m.fog = false;
+  return m;
+}
+
+/** What a style needs to colour a building, tree or landmark at one point. */
+export interface Solid {
+  /** From the camera, in miles. */
+  eye: V3;
+  /** Along the object's own axes, in its own size. */
+  local: V3; face: V3;
+  normal: V3;
+  seed: F; tint: V3;
+}
+const still: Placing = (position) => {
+  const fromEye = unview(highpModelViewMatrix.mul(vec4(position, 1)).xyz), m = mat3(modelWorldMatrix) as any;
+  return { fromEye, axes: [m.element(0), m.element(1), m.element(2)], seed: zero() };
+};
+/** For style packs: a material for solid things, from a function that gives the linear colour. */
+export function solidMaterial(shade: (p: Solid) => V3, { place, doubleSided }: { place?: Placing; doubleSided?: boolean } = {}): NodeMaterial {
+  const { fromEye, axes, seed, tint } = (place ?? still)(positionGeometry), lengths = axes.map((a) => length(a)) as [F, F, F];
+  const size = place ? vec3(...lengths) : vec3(1), n = normalGeometry;
+  const normal = axes[0].mul(n.x.div(dot(axes[0], axes[0]))).add(axes[1].mul(n.y.div(dot(axes[1], axes[1])))).add(axes[2].mul(n.z.div(dot(axes[2], axes[2]))));
+  const p = { eye: varying(fromEye), local: varying(positionGeometry.mul(size)), face: varying(n), normal: varying(normal), seed: varying(seed), tint: varying(tint ?? vec3(1)) };
+  return styledMaterial({
+    clip: cameraProjectionMatrix.mul(vec4(mat3(cameraViewMatrix).mul(fromEye), 1)), doubleSided,
+    color: () => vec4(shade({ ...p, normal: normalize(p.normal) } as Solid), 1),
   });
 }
 
-const seatedCopies = new WeakMap<Material, Material>();
+// ---------- Many of the same thing ----------
+const column = (i: number) => attribute<'vec4'>(`aM${i}`, 'vec4');
+/** An instance's own matrix, from Instances below: its three axes and where it stands. */
+export const instance = () => ({ axes: [column(0).xyz, column(1).xyz, column(2).xyz] as [V3, V3, V3], at: column(3).xyz as V3 });
+/** A number for each instance, from where it stands. */
+export const seedOf = (at: V3): F => fract(sin(dot(at.xz, vec2(12.98, 78.23))).mul(4375.5));
+export const turned = ([x, y, z]: [V3, V3, V3], p: V3): V3 => x.mul(p.x).add(y.mul(p.y)).add(z.mul(p.z));
 
-/** A copy of a pack's instanced material that applies exaggeration and prop scale on the GPU, so
- *  instance matrices are written once. Each matrix holds: position in miles from the mesh's anchor with
- *  y = elevFt / 6000, plus the object's own turn and size in miles. Put the mesh at its anchor with
- *  Anchors at elevation 0. The pack's shader must keep three's <project_vertex> chunk. */
-export function seated(material: Material): Material {
-  const known = seatedCopies.get(material);
-  if (known) return known;
-  const copy = material.clone();
-  copy.onBeforeCompile = (shader, renderer) => {
-    material.onBeforeCompile(shader, renderer);
-    Object.assign(shader.uniforms, { uExaggeration: sceneUniforms.uExaggeration, uPropScale: sceneUniforms.uPropScale });
-    shader.vertexShader = `uniform float uExaggeration, uPropScale;\n${shader.vertexShader}`.replace('#include <project_vertex>', /* glsl */ `
-      vec3 seat = instanceMatrix[3].xyz * vec3(1.0, uExaggeration, 1.0);
-      vec4 mvPosition = modelViewMatrix * vec4(seat + mat3(instanceMatrix) * transformed * uPropScale, 1.0);
-      gl_Position = projectionMatrix * mvPosition;`);
-  };
-  copy.customProgramCacheKey = () => `seated|${material.customProgramCacheKey()}`;
-  seatedCopies.set(material, copy);
-  return copy;
+/** Places Instances as their matrices say, inside the mesh's own. */
+export const inMesh: Placing = (p) => {
+  const { axes, at } = instance(), m = mat3(modelWorldMatrix);
+  return { fromEye: unview(highpModelViewMatrix.mul(vec4(turned(axes, p).add(at), 1)).xyz), axes: axes.map((a) => m.mul(a)) as [V3, V3, V3], seed: seedOf(at) };
+};
+/** Applies exaggeration and prop scale on the GPU, so matrices are written once. Each matrix holds: position in
+ *  miles from the mesh's anchor with y = elevFt / 6000, plus the object's own turn and size in miles. Put the
+ *  mesh at its anchor with Anchors at elevation 0. */
+export const seated: Placing = (p) => {
+  const { axes, at } = instance();
+  const local = at.mul(vec3(1, uExaggeration, 1)).add(turned(axes, p).mul(uPropScale));
+  return { fromEye: unview(highpModelViewMatrix.mul(vec4(local, 1)).xyz), axes, seed: seedOf(at) };
+};
+
+/** One shape drawn many times in one call, for materials placed by inMesh, seated or a layer's own Placing.
+ *  Write `matrices`, 16 numbers each, then call show(). */
+export class Instances extends Mesh<InstancedBufferGeometry> {
+  readonly matrices: Float32Array;
+  private readonly buffer: InstancedInterleavedBuffer;
+  constructor(shape: BufferGeometry, material: Material, readonly most: number) {
+    const g = new InstancedBufferGeometry();
+    g.index = shape.index;
+    for (const k of ['position', 'normal'] as const) g.setAttribute(k, shape.attributes[k]);
+    super(g, material);
+    this.matrices = new Float32Array(most * 16);
+    this.buffer = new InstancedInterleavedBuffer(this.matrices, 16).setUsage(DynamicDrawUsage) as InstancedInterleavedBuffer;
+    for (let i = 0; i < 4; i++) g.setAttribute(`aM${i}`, new InterleavedBufferAttribute(this.buffer, 4, i * 4));
+    this.frustumCulled = false;
+    this.show(0);
+  }
+  setMatrixAt(i: number, m: Matrix4) { m.toArray(this.matrices, i * 16); }
+  /** Draws the first `n` and sends their matrices, if they changed. */
+  show(n: number, changed = true) {
+    this.geometry.instanceCount = n;
+    this.visible = n > 0;
+    if (!changed || !n) return;
+    this.buffer.clearUpdateRanges();
+    this.buffer.addUpdateRange(0, n * 16);
+    this.buffer.needsUpdate = true;
+  }
+  /** Lets three skip it off screen. Only for inMesh, where matrices say where things are drawn. */
+  bound() {
+    const g = this.geometry, each = new Sphere(), all = new Sphere(new Vector3(), -1), m = new Matrix4();
+    g.boundingSphere = null;
+    const shape = new Sphere().setFromPoints(Array.from({ length: g.attributes.position.count }, (_, i) => new Vector3().fromBufferAttribute(g.attributes.position, i)));
+    for (let i = 0; i < g.instanceCount; i++) { each.copy(shape).applyMatrix4(m.fromArray(this.matrices, i * 16)); if (i) all.union(each); else all.copy(each); }
+    g.boundingSphere = all;
+    this.frustumCulled = true;
+    return this;
+  }
 }
+

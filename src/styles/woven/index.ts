@@ -1,36 +1,24 @@
 // Woven: the land as a tapestry, a nod to the Pattern, with the Wheel in the sky. Alexandra's pick.
-import { Color, Vector3, type IUniform } from 'three';
-import { Biome, type StylePack } from '../../contracts';
-import * as glsl from './glsl';
+import { Color, type Material } from 'three/webgpu';
+import type { Biome, Role, StylePack } from '../../contracts';
+import { solidMaterial } from '../../core/shader';
 import fontUrl from './almendra.woff2?url';
-import { clothMaterial } from './material';
-import { ground, roles, sky, thread } from './palette';
+import { ground, roles } from './palette';
+import { shades, solid, uniforms } from './shade';
+import { sun } from './sun';
 
-/** A dye as it looks on screen, which is how the shaders mix. */
-const dye = (hex: string) => new Vector3(...[1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255));
-const dyes = (list: readonly string[]) => ({ value: list.map(dye) });
-const biomes = Object.values(ground);
-
-const sun: StylePack['sun'] = { dir: [0.78, 0.52, 0.22], color: '#fff0d6', intensity: 2.2, ambient: '#8f7fa6' };
-
-const uniforms: Record<string, IUniform> = {
-  uWvSun: { value: new Vector3(...sun.dir).normalize() },
-  uWvLight: dyes(biomes.map((d) => d[0])), uWvDark: dyes(biomes.map((d) => d[1])),
-  uWvSky: dyes(sky), uWvPlum: dyes(thread.plum), uWvQuilt: dyes(thread.quilt), uWvSmoke: dyes(thread.smoke),
-  uWvGold: { value: dye(thread.gold) }, uWvLinen: { value: dye(thread.linen) }, uWvHaze: { value: dye(thread.haze) },
-  uWvShade: { value: dye(thread.shade) }, uWvFoam: { value: dye(thread.foam) }, uWvStar: { value: dye(thread.star) },
-  uWvEmber: { value: dye(thread.ember) },
-  /** Towards the Wheel. The sky layer hangs it over Dragonmount. */
-  uWheelDir: { value: new Vector3(-0.62, 0.34, 0.7).normalize() },
-  uWvHazeMiles: { value: 160 },
-  /** 0 near the ground, 1 above the whole world. */
-  uWvHeight: { value: 0 },
-};
+const materials = new Map<string, Material>();
+function material(role: Role, { tint, place }: NonNullable<Parameters<StylePack['material']>[1]> = {}): Material {
+  const key = `${role}|${tint ?? ''}`, known = place ? undefined : materials.get(key);
+  if (known) return known;
+  const { dyes, share } = roles[role], first = new Color(tint ?? dyes[0]), second = tint ? first.clone().multiplyScalar(0.84) : new Color(dyes[1]);
+  const m = solidMaterial(solid(first, second, share, role === 'glow'), { place, doubleSided: role === 'sail' });
+  if (!place) materials.set(key, m);
+  return m;
+}
 
 const woven: StylePack = {
-  id: 'woven', name: 'Woven', sun, uniforms,
-  glsl: { common: glsl.common, terrain: glsl.terrain, water: glsl.water, sky: glsl.sky, haze: glsl.haze, smoke: glsl.smoke },
-  material: (role, opts = {}) => clothMaterial(role, opts.tint, uniforms),
+  id: 'woven', name: 'Woven', sun, uniforms, shade: shades, material,
   biomeColor: Object.fromEntries(Object.entries(ground).map(([b, d]) =>
     [b, `#${new Color(d[0]).lerp(new Color(d[1]), 0.4).getHexString()}`])) as Record<Biome, string>,
   roads: { color: roles.road.dyes[0], minPixels: 2 },

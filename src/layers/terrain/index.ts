@@ -1,9 +1,10 @@
 // STUB, owned by the Terrain piece. Loads every tile and draws each one wherever nothing finer exists.
 // It has no level of detail and shows cracks where depths meet. Its elevFt() is exact enough to build on.
-import { BufferAttribute, BufferGeometry, Color, Mesh, ShaderMaterial, type IUniform } from 'three';
+import { BufferAttribute, BufferGeometry, Color, Mesh, type Node, type NodeMaterial } from 'three/webgpu';
+import { attribute, dot, float, int, positionGeometry, sqrt, uniformArray, varying, vec3, vec4 } from 'three/tsl';
 import { FEET_PER_MILE, type Ctx, type ServiceLayer, type StylePack, type Terrain, type XY } from '../../contracts';
 import { Anchors } from '../../core/anchors';
-import { styledMaterial } from '../../core/shader';
+import { modelAt, sceneUniforms, sight, styledMaterial, surface, tilted, toClip, type V3 } from '../../core/shader';
 import {
   decodeTile, parseTileKey, fetchTile, sampleHeightFt, tileKey, tileSize, tileSource, TILE_STRIDE, type TileData, type TileId,
 } from '../../core/tiles';
@@ -14,7 +15,7 @@ const watchers = new Set<Parameters<Terrain['onRefine']>[0]>();
 const anchors = new Anchors();
 const meshes: Mesh[] = [];
 let ctx: Ctx | undefined;
-let material: ShaderMaterial;
+let material: NodeMaterial;
 
 const service: Terrain = {
   elevFt([anyX, y]: XY) {
@@ -55,39 +56,22 @@ function build(t: TileId, d: TileData, has: (key: string) => boolean, xMin: numb
     .setAttribute('aInfo', new BufferAttribute(new Float32Array(info), 4));
 }
 
-function makeMaterial(style: StylePack): ShaderMaterial {
-  const uniforms: Record<string, IUniform> = {
-    uBiome: { value: Object.values(style.biomeColor).map((c) => new Color(c)) },
-  };
+function makeMaterial(style: StylePack): NodeMaterial {
+  const colours = uniformArray(Object.values(style.biomeColor).map((c) => new Color(c)), 'color');
+  const grad = attribute<'vec2'>('aGrad', 'vec2'), info = attribute<'vec4'>('aInfo', 'vec4'), elev = positionGeometry.y;
+  const at = modelAt(vec3(positionGeometry.x, 0, positionGeometry.z)), scene = vec3(at.x, elev.div(6000).mul(sceneUniforms.uExaggeration), at.z);
+  const biome = int(info.x.add(0.5)), vScene = varying(scene), vGrad = varying(grad), vInfo = varying(info), vElev = varying(elev), vBase = varying(colours.element(biome) as unknown as V3);
+  const vBiome = varying(biome) as unknown as Node<'int'>;
+  (vBiome as any).setInterpolation('flat', 'first');
   return styledMaterial({
-    style, uniforms, chunks: ['terrain'],
-    vertex: /* glsl */ `
-      attribute vec2 aGrad; attribute vec4 aInfo;
-      uniform vec3 uBiome[20];
-      varying vec3 vScene, vBase; varying vec2 vGrad; varying vec4 vInfo; varying float vElev;
-      flat varying int vBiome;
-      void main() {
-        vec4 p = modelMatrix * vec4(position.x, 0.0, position.z, 1.0);
-        p.y = position.y / 6000.0 * uExaggeration;
-        vScene = p.xyz; vElev = position.y; vGrad = aGrad; vInfo = aInfo;
-        vBiome = int(aInfo.x + 0.5); vBase = uBiome[vBiome];
-        gl_Position = projectionMatrix * viewMatrix * p;
-      }`,
-    fragment: {
-      head: /* glsl */ `
-        varying vec3 vScene, vBase; varying vec2 vGrad; varying vec4 vInfo; varying float vElev;
-        flat varying int vBiome;`,
-      main: /* glsl */ `
-        vec3 toEye = vScene - cameraPosition;
-        Surface s;
-        s.world = worldAt(vScene);
-        s.normal = normalize(vec3(-vGrad.x * uExaggeration, 1.0, -vGrad.y * uExaggeration));
-        s.elevFt = vElev; s.slope = 1.0 - 1.0 / sqrt(1.0 + dot(vGrad, vGrad));
-        s.shore = vInfo.z; s.trees = vInfo.y; s.guess = vInfo.w;
-        s.viewMiles = length(toEye);
-        s.biomeA = vBiome; s.biomeB = vBiome; s.biomeMix = 0.0; s.baseColor = vBase;
-        vec4 c = styleTerrain(s);
-        gl_FragColor = vec4(styleHaze(c.rgb, s.viewMiles, normalize(toEye)), c.a);`,
+    clip: toClip(scene),
+    color: () => {
+      const { miles, dir } = sight(vScene);
+      const c = style.shade.terrain(surface(vScene, miles, {
+        normal: tilted(vGrad.x, vGrad.y), elevFt: vElev, slope: float(1).sub(float(1).div(sqrt(dot(vGrad, vGrad).add(1)))),
+        shore: vInfo.z, trees: vInfo.y, guess: vInfo.w, biomeA: vBiome, baseColor: vBase,
+      })).toVar();
+      return vec4(style.shade.haze(c.rgb, miles, dir), c.a);
     },
   });
 }

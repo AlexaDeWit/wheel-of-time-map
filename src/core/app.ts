@@ -1,4 +1,4 @@
-import { PerspectiveCamera, Scene, WebGLRenderer } from 'three';
+import { ColorManagement, PerspectiveCamera, Scene, WebGPURenderer } from 'three/webgpu';
 import type { Ctx, Frame, Layer } from '../contracts';
 import flight, { type FlightService } from '../flight';
 import { createBus } from './bus';
@@ -17,12 +17,19 @@ export interface Stats {
 }
 export interface MapHandle { ctx: Ctx; flight: FlightService; ready: Promise<void>; stats: Stats }
 
+/** The browser can't draw the map at all. */
+export class NoWebGPU extends Error {}
+
 export async function startApp(root: HTMLElement): Promise<MapHandle> {
   const params = new URLSearchParams(location.search);
   const [{ world, asset }, style] = await Promise.all([loadWorld(params.get('world')), loadStyle(params.get('style'))]);
   const { quality, locked } = startQuality(params.get('tier'));
 
-  const renderer = new WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+  if (!await navigator.gpu?.requestAdapter()) throw new NoWebGPU();
+  const renderer = new WebGPURenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
+  // Our shaders write screen colours themselves, so three needs no last pass to turn linear ones into them.
+  renderer.outputColorSpace = ColorManagement.workingColorSpace;
+  await renderer.init();
   renderer.info.autoReset = false;
   root.append(renderer.domElement);
   const ui = document.createElement('div');
@@ -124,7 +131,7 @@ export async function startApp(root: HTMLElement): Promise<MapHandle> {
     post.render(scene, camera, quality);
     stats.parts.render = performance.now() - drawing;
     stats.frames++;
-    stats.drawCalls = renderer.info.render.calls;
+    stats.drawCalls = renderer.info.render.drawCalls;
     stats.triangles = renderer.info.render.triangles;
   });
 

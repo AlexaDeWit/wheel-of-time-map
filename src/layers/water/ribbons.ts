@@ -1,8 +1,9 @@
 // Draws every river, or every road, as one mesh. Points are picked again as the camera moves, so detail
 // is spent where it shows and a whole continent of lines costs one draw call.
-import { BufferAttribute, BufferGeometry, DynamicDrawUsage, Float32BufferAttribute, Mesh, Vector2, type IUniform, type ShaderMaterial } from 'three';
+import { BufferAttribute, BufferGeometry, DynamicDrawUsage, Float32BufferAttribute, Mesh, Vector2, type NodeMaterial } from 'three/webgpu';
+import { Discard, abs, attribute, cameraProjectionMatrix, cameraViewMatrix, clamp, dot, float, max, min, normalize, renderGroup, select, smoothstep, uniform, varying, vec3, vec4 } from 'three/tsl';
 import type { Ctx, Frame, Line, StylePack, XY } from '../../contracts';
-import { styledMaterial } from '../../core/shader';
+import { modelAt, sceneUniforms, sight, styledMaterial, toClip, type F, type V3, type V4 } from '../../core/shader';
 import { Course, eyeOf, type Node } from './course';
 
 /** Points shared out by quality: twice as many triangles. */
@@ -11,56 +12,28 @@ const POINTS = { low: 8_000, mid: 16_000, high: 24_000 };
 const DETAIL = { low: 0.02, mid: 0.015, high: 0.012 };
 
 export interface RibbonLook {
-  chunk: 'water' | 'terrain';
-  uniforms: Record<string, IUniform>;
   /** Pixels across at the least, by importance 1 to 5 with [0] unused. CSS pixels. */
   minPixels: number[];
   /** How far off a line can be seen, in miles, by importance as above. */
   reach: number[];
   head: string;
-  /** Fills `Surface s` past the basics and sets `vec4 c`. Has vAcross, vHalf (miles), vAlong, vLeft, vNormal. */
-  shade: string;
+  /** Colour and alpha at a point. Called inside the fragment shader. */
+  shade(p: RibbonPoint): V4;
 }
-
-const VERTEX = /* glsl */ `
-attribute vec4 aAt;     // x, height, z, miles along
-attribute vec4 aSide;   // sideways x, z; half width in miles, below 0 for the right-hand edge; miles left to the end
-attribute vec4 aLook;   // slope x, slope z, least half width in pixels, reach
-uniform vec2 uView; uniform float uPull;
-varying vec3 vScene, vNormal;
-varying vec4 vEdge;     // pixels across, half width in pixels, miles across, half width in miles
-varying float vAlong, vLeft, vReach;
-void main() {
-  vec4 p = modelMatrix * vec4(aAt.x, 0.0, aAt.z, 1.0);
-  p.y = aAt.y * uExaggeration;
-  vec4 mid = projectionMatrix * viewMatrix * p;
-  float hw = abs(aSide.z), side = aSide.z < 0.0 ? -1.0 : 1.0;
-  vec3 out3 = vec3(aSide.x, 0.0, aSide.y);
-  // Pixels a mile of width adds to the line's thickness on screen. That is less than its sideways length
-  // when the line runs away at an angle. The ground never counts as flatter to the eye than one in twenty.
-  float w = max(mid.w, 1e-4), perMile = projectionMatrix[1][1] * uView.y * 0.5 / w;
-  vec4 a = projectionMatrix * viewMatrix * vec4(out3, 0.0), b = projectionMatrix * viewMatrix * vec4(out3.z, 0.0, -out3.x, 0.0);
-  vec2 across = (a.xy - mid.xy / w * a.w) * uView, ahead = normalize((b.xy - mid.xy / w * b.w) * uView + 1e-6);
-  float px = clamp(abs(across.x * ahead.y - across.y * ahead.x) / w * 0.5, perMile * 0.05, perMile);
-  float halfPx = max(hw * px, aLook.z), wide = (halfPx + 1.0) / px;
-  p.xyz += out3 * wide * side;
-  // Tilt with the ground over the true width only: the slope says nothing about ground further out.
-  p.y += dot(aSide.xy, aLook.xy) * uExaggeration * min(wide, hw * 1.5) * side;
-  // The drawn ground strays from the true height by a little on screen, so stand clear of it by as much:
-  // up, for ground seen edge-on, and towards the eye, for ground seen face-on.
-  p.y += 0.003 * w;
-  vScene = p.xyz; vAlong = aAt.w; vLeft = aSide.w; vReach = aLook.w;
-  vNormal = vec3(-aLook.x * uExaggeration, 1.0, -aLook.y * uExaggeration);
-  vEdge = vec4(side * (halfPx + 1.0), halfPx, side * wide, halfPx / px);
-  gl_Position = projectionMatrix * viewMatrix * p;
-  gl_Position.z += projectionMatrix[3][2] * uPull;
-}`;
+/** One pixel of a river or road. */
+export interface RibbonPoint {
+  at: V3; miles: F; normal: V3;
+  /** Miles from the middle, half the width, from the source, and to the end. */
+  across: F; half: F; along: F; left: F;
+  /** Half the width on screen and the screen's own pixel size, in device pixels; and device pixels to a mile here. */
+  halfPx: F; pixel: F; mile: F;
+}
 
 export class Ribbons {
   readonly courses: Course[];
-  private readonly mesh = new Mesh<BufferGeometry, ShaderMaterial>();
-  private readonly view = { value: new Vector2(1, 1) };
-  private readonly scale = { value: 1 };
+  private readonly mesh = new Mesh<BufferGeometry, NodeMaterial>();
+  private readonly view = uniform(new Vector2(1, 1)).setGroup(renderGroup);
+  private readonly scale = uniform(1).setGroup(renderGroup);
   private anchor: XY = [0, 0];
   private capacity = 0;
   private coarser = 1;
@@ -86,24 +59,34 @@ export class Ribbons {
   restyle(style: StylePack) {
     const look = this.look(style);
     this.mesh.material?.dispose?.();
+    const at = attribute<'vec4'>('aAt', 'vec4');     // x, height, z, miles along
+    const side = attribute<'vec4'>('aSide', 'vec4'); // sideways x, z; half width in miles, below 0 for the right-hand edge; miles left to the end
+    const form = attribute<'vec4'>('aLook', 'vec4'); // slope x, slope z, least half width in pixels, reach
+    const { uExaggeration } = sceneUniforms, view = this.view, flat = modelAt(vec3(at.x, 0, at.z)), p = vec3(flat.x, at.y.mul(uExaggeration), flat.z);
+    const project = cameraProjectionMatrix.mul(cameraViewMatrix), mid = project.mul(vec4(p, 1)), halfWidth = abs(side.z), edge = select(side.z.lessThan(0), -1, 1), out = vec3(side.x, 0, side.y);
+    // Pixels a mile of width adds to the line's thickness on screen. That is less than its sideways length
+    // when the line runs away at an angle. The ground never counts as flatter to the eye than one in twenty.
+    const w = max(mid.w, 1e-4), up = cameraProjectionMatrix.element(1).y, perMile = up.mul(view.y).mul(0.5).div(w);
+    const a = project.mul(vec4(out, 0)), b = project.mul(vec4(out.z, 0, out.x.negate(), 0));
+    const across = a.xy.sub(mid.xy.div(w).mul(a.w)).mul(view), ahead = normalize(b.xy.sub(mid.xy.div(w).mul(b.w)).mul(view).add(1e-6));
+    const px = clamp(abs(across.x.mul(ahead.y).sub(across.y.mul(ahead.x))).div(w).mul(0.5), perMile.mul(0.05), perMile);
+    const halfPx = max(halfWidth.mul(px), form.z), wide = halfPx.add(1).div(px);
+    // Tilt with the ground over the true width only: the slope says nothing about ground further out.
+    // The drawn ground strays from the true height by a little on screen, so stand clear of it by as much:
+    // up, for ground seen edge-on, and towards the eye, for ground seen face-on.
+    const tilt = dot(side.xy, form.xy).mul(uExaggeration).mul(min(wide, halfWidth.mul(1.5))).mul(edge);
+    const scene = p.add(out.mul(wide).mul(edge)).add(vec3(0, tilt.add(w.mul(0.003)), 0));
+    const vScene = varying(scene), vAlong = varying(at.w), vLeft = varying(side.w), vReach = varying(form.w), vNormal = varying(vec3(form.x.negate().mul(uExaggeration), 1, form.y.negate().mul(uExaggeration)));
+    const vEdge = varying(vec4(edge.mul(halfPx.add(1)), halfPx, edge.mul(wide), halfPx.div(px)));
     this.mesh.material = styledMaterial({
-      style, chunks: [look.chunk], transparent: true, depthWrite: false, vertex: VERTEX, doubleSided: true,
-      uniforms: { ...look.uniforms, uView: this.view, uPixel: this.scale, uPull: { value: 0.012 } },
-      fragment: {
-        head: `varying vec3 vScene, vNormal; varying vec4 vEdge; varying float vAlong, vLeft, vReach; uniform vec2 uView; uniform float uPixel; uniform mat4 projectionMatrix;\n${look.head}`,
-        main: /* glsl */ `
-          vec3 toEye = vScene - cameraPosition;
-          float vAcross = vEdge.z, vHalf = vEdge.w;
-          Surface s;
-          s.world = worldAt(vScene); s.normal = normalize(vNormal); s.elevFt = vScene.y / uExaggeration * 6000.0;
-          s.slope = 0.0; s.trees = 0.0; s.guess = 0.0; s.viewMiles = length(toEye); s.biomeMix = 0.0;
-          s.shore = min(0.0, abs(vAcross) - vHalf);
-          float alpha = clamp(vEdge.y + 0.5 - abs(vEdge.x), 0.0, 1.0) * (1.0 - smoothstep(0.6, 1.0, s.viewMiles / vReach));
-          vec4 c;
-          ${look.shade}
-          alpha *= c.a;
-          if (alpha < 0.004) discard;
-          gl_FragColor = vec4(styleHaze(c.rgb, s.viewMiles, normalize(toEye)), alpha);`,
+      transparent: true, depthWrite: false, doubleSided: true,
+      clip: toClip(scene).add(vec4(0, 0, cameraProjectionMatrix.element(3).z.mul(0.012), 0)),
+      color: () => {
+        const { miles, dir } = sight(vScene), mile = up.mul(view.y).mul(0.5).div(miles);
+        const c = look.shade({ at: vScene, miles, normal: normalize(vNormal), across: vEdge.z, half: vEdge.w, along: vAlong, left: vLeft, halfPx: vEdge.y, pixel: this.scale, mile }).toVar();
+        const alpha = clamp(vEdge.y.add(0.5).sub(abs(vEdge.x)), 0, 1).mul(float(1).sub(smoothstep(0.6, 1, miles.div(vReach)))).mul(c.a).toVar();
+        Discard(alpha.lessThan(0.004));
+        return vec4(style.shade.haze(c.rgb, miles, dir), alpha);
       },
     });
     this.minPixels = look.minPixels;
