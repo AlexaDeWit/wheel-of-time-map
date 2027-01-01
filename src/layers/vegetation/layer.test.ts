@@ -8,7 +8,7 @@ import vegetation from './index';
 const MILE = 6000;
 function start(biome: Biome, elevFt: (p: XY) => number = () => 100) {
   const scene = new Scene(), camera = new PerspectiveCamera(55, 0.45, 0.001, 5000), flight = { altitudeMiles: 0, pos: [0, 0] as XY };
-  const space = { propScale: 1, exaggeration: 1, toScene: ([x, y]: XY, ft: number, out = new Vector3()) => out.set(x, ft / MILE, -y) };
+  const space = { exaggeration: 1, toScene: ([x, y]: XY, ft: number, out = new Vector3()) => out.set(x, ft / MILE, -y) };
   let refine = (_x0: number, _y0: number, _x1: number, _y1: number) => {};
   const cover = { a: biome, b: biome, mix: 0, trees: 1, shore: 5 };
   vegetation.init({

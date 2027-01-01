@@ -58,7 +58,7 @@ export class Bridges {
       const mesh = new Instances(this.geometry, stone, n);
       mesh.visible = false;
       this.groups.push({ at, mesh, c });
-      this.anchors.add(mesh, at, () => 0, false);
+      this.anchors.add(mesh, at, () => 0);
       ctx.scene.add(mesh);
     }
     this.unwatch = ctx.terrain.onRefine(() => { this.stale = true; });

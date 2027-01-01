@@ -9,7 +9,7 @@ import { layGround } from '../../core/ground';
 import { forget, wake } from '../../core/motion';
 import { Instances, warm, warmth } from '../../core/shader';
 import { groundData, type Ground, type PlacedLandmark, type Steps } from '../../landmarks/kit';
-import { Footing, levelFor, milesTo, modelToWorld, sizeFactor, standAt, worldToModel, type Level, type Stand } from './place';
+import { Footing, levelFor, milesTo, modelToWorld, standAt, worldToModel, type Level, type Stand } from './place';
 
 const RESEAT_EVERY = 0.5; // seconds, while tiles are streaming in
 const PULL = 0.016;
@@ -172,12 +172,12 @@ const landmarks: Layer = {
       c.bus.on('quality', renew), // phones get lighter models
     ];
   },
-  update({ dt, altitudeMiles }) {
+  update({ dt }) {
     const { space, camera } = ctx, reseat = (waited += dt) > RESEAT_EVERY;
     if (reseat) waited = 0;
     for (const s of all) {
       if (s.stale && job?.of !== s && (reseat || s.miles === Infinity)) findLevel(s);
-      const size = sizeFactor(s.landmark, space.propScale, altitudeMiles) * s.stand.grow, miles = (s.miles = milesTo(space, camera.position, s.stand.pos, s.levelFt)), sizeMiles = (s.landmark.sizeFt / FEET_PER_MILE) * size;
+      const size = s.stand.grow, miles = (s.miles = milesTo(space, camera.position, s.stand.pos, s.levelFt)), sizeMiles = (s.landmark.sizeFt / FEET_PER_MILE) * size;
       s.want = levelFor(miles, sizeMiles, s.shown?.level ?? null);
       s.ahead = Math.min(s.want, levelFor(miles / 2, sizeMiles, null)) as Level;
       const due = s.models[s.want], m = due?.ready && (!due.stale || !s.shown) ? due : s.shown ?? s.models.find((o) => o?.ready);

@@ -15,8 +15,6 @@ export interface Space {
   toWorld(sceneX: number, sceneZ: number): XY;
   /** How much taller than real the whole scene is: 1, at every height. Never add one of your own. */
   readonly exaggeration: number;
-  /** One size multiplier for buildings, trees and landmarks; it also varies with camera altitude. */
-  readonly propScale: number;
   /** Fires when the origin moves. Layers shift or rebuild their root objects. */
   onRebase(cb: (dx: number, dy: number) => void): () => void;
 }

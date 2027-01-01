@@ -13,7 +13,7 @@ if (!existsSync(join(args.dir, 'index.html'))) throw new Error(`Nothing in ${arg
 args.world ??= existsSync(join(args.dir, 'world/world.json')) ? '' : 'test-world';
 /** Share of shapes that may seem to lie elsewhere. Fields that divide as one comes closer make up to 0.09. */
 const MOVED = 0.11;
-const SIDE = 384, HEIGHTS = [6, 9, 13.5, 20, 30];
+const SIDE = 384, HEIGHTS = [6, 9, 13.5, 20, 30, 45];
 const server = await serve(args.dir), browser = await launch(), page = await browser.newPage({ viewport: { width: SIDE, height: SIDE } });
 const url = new URL(server.url);
 url.searchParams.set('tier', 'low');
