@@ -6,8 +6,9 @@
 // the streets with their ends to them, and the space behind fills last. Fields lie in blocks of long
 // strips, close to the houses, as in open-field villages.
 import type { Place } from '../../contracts';
+import { charts, rim, turned, type Chart } from './charts';
 import { emondsField } from './emonds-field';
-import { absent, CROPS, cultureOf, GROUND, kits, own, PAVING, WATER, type Kit, type Look, type Mark, type Mat } from './kits';
+import { absent, CROPS, cultureOf, GRASS, GROUND, kits, own, PAVING, WATER, type Kit, type Look, type Mark, type Mat } from './kits';
 import { hashText, seeded, type Rng } from './random';
 import type { Shape } from './shapes';
 
@@ -181,10 +182,10 @@ function towerAt(b: Builder, kind: 'tower' | 'square', mat: Mat, cap: Mat | unde
   if (cap) b.add(kind === 'tower' ? 'cone' : 'hip', cap, use, x, z, turn, w, capH, w, h, 1);
 }
 
-function ringWall(b: Builder, kit: Kit, w: Kit['wall'], R: number, edge: (a: number) => number, gates: number[], square: boolean, ruined: boolean) {
+function ringWall(b: Builder, kit: Kit, w: Kit['wall'], R: number, edge: (a: number) => number, gates: number[], square: boolean, ruined: boolean, at: P2 = [0, 0], open?: { facing: number; open: number }) {
   const n = square ? 4 : Math.max(14, Math.min(72, Math.round((TAU * R) / 260))), corner = (i: number): P2 => {
     const a = square ? Math.PI / 4 + (i / 4) * TAU : (i / n) * TAU, r = R * edge(a);
-    return [r * Math.cos(a), r * Math.sin(a)];
+    return [at[0] + r * Math.cos(a), at[1] + r * Math.sin(a)];
   };
   const cap = w.cap ?? (kit.pitch > 0.9 ? kit.markRoof[0] : undefined), tw = Math.max(w.thick * 1.9, w.height * 0.62);
   let since = Infinity;
@@ -192,7 +193,8 @@ function ringWall(b: Builder, kit: Kit, w: Kit['wall'], R: number, edge: (a: num
     const [ax, az] = corner(i), [bx, bz] = corner(i + 1), len = Math.hypot(bx - ax, bz - az), turn = Math.atan2(bz - az, bx - ax);
     const cuts = square ? Math.max(3, Math.round(len / 330) | 1) : 1;
     for (let k = 0; k < cuts; k++) {
-      const t = (k + 0.5) / cuts, x = ax + (bx - ax) * t, z = az + (bz - az) * t, here = Math.atan2(z, x);
+      const t = (k + 0.5) / cuts, x = ax + (bx - ax) * t, z = az + (bz - az) * t, here = Math.atan2(z - at[1], x - at[0]);
+      if (open && Math.cos(here - open.facing) > Math.cos(open.open)) continue; // the harbour side
       const gate = square ? k === (cuts - 1) / 2 : gates.some((g) => Math.abs(((g - here + Math.PI * 3) % TAU) - Math.PI) < Math.PI / n);
       const dry = !b.set.blocked(x, z);
       if (gate) for (const side of [-1, 1]) { // twin gate towers with the road between
@@ -211,19 +213,20 @@ function ringWall(b: Builder, kit: Kit, w: Kit['wall'], R: number, edge: (a: num
 }
 
 /** The buildings a traveller would name. Each one takes its ground before any house does. */
-function addMark(b: Builder, mark: Mark, kit: Kit, R: number, heart: number, slot: number, city: boolean) {
+function addMark(b: Builder, mark: Mark, kit: Kit, R: number, heart: number, slot: number, city: boolean, palace?: P2, within: (x: number, z: number) => boolean = () => true, core?: { x: number; z: number; rx: number }) {
   const { markMat: m } = kit, cap = b.pick(kit.markRoof), size = Math.min(R * 0.12, city ? 420 : 190);
   const spot = (far: number): P2 => {
     for (let i = 0; i < 30; i++) {
-      const a = b.rng() * TAU, r = heart + size + b.rng() * R * far, x = r * Math.cos(a), z = r * Math.sin(a);
-      if (!b.set.blocked(x, z) && b.ground.free(x, z, size, size, 0)) return [x, z];
+      const a = b.rng() * TAU, inside = core && b.rng() < 0.6; // most of them in the inner city
+      const r = inside ? core.rx * 0.85 * Math.sqrt(b.rng()) : heart + size + b.rng() * R * far, x = (inside ? core.x : 0) + r * Math.cos(a), z = (inside ? core.z : 0) + r * Math.sin(a);
+      if (within(x, z) && !b.set.blocked(x, z) && b.ground.free(x, z, size, size, 0)) return [x, z];
     }
     return [heart + size, 0];
   };
   const claim = (x: number, z: number, w: number, d = w, turn = 0) => b.ground.take(x, z, w * 1.15, d * 1.15, turn);
   switch (mark) {
     case 'palace': {
-      const [x, z] = slot === 0 ? [0, -heart - size * 0.8] : spot(0.4), h = size * 0.28;
+      const [x, z] = slot === 0 ? palace ?? [0, -heart - size * 0.8] : spot(0.4), h = size * 0.28;
       claim(x, z, size * 1.5, size);
       b.add('body', m, Use.Mark, x, z, 0, size * 1.2, h, size * 0.5, 0, 1); b.add('hip', cap, Use.Mark, x, z, 0, size * 1.2, h * 0.5, size * 0.5, h);
       for (const s of [-1, 1]) {
@@ -232,6 +235,15 @@ function addMark(b: Builder, mark: Mark, kit: Kit, R: number, heart: number, slo
         towerAt(b, 'tower', m, cap, Use.Mark, x + s * size * 0.6, z - size * 0.22, 0, size * 0.16, h * 2.1, size * 0.26);
       }
       b.add('tower', m, Use.Mark, x, z, 0, size * 0.3, h * 1.9, size * 0.3, 0, 1); b.add('dome', cap, Use.Mark, x, z, 0, size * 0.3, size * 0.2, size * 0.3, h * 1.9, 1);
+      break;
+    }
+    case 'sun-palace': {
+      // A square mass where the two avenues cross, rising in steps to its middle.
+      const s = size * 1.7, h = s * 0.13;
+      claim(0, 0, s * 1.25);
+      for (let k = 0; k < 4; k++) b.add('block', m, Use.Mark, 0, 0, 0, s * (1 - k * 0.22), h * (k + 1), s * (1 - k * 0.22), 0, 1 + k * 0.05);
+      for (const [k, far] of [0.5, 0.39, 0.28].entries()) for (const [u, v] of [[-1, -1], [1, 1], [-1, 1], [1, -1]]) towerAt(b, 'square', m, cap, Use.Mark, u * s * far, v * s * far, 0, s * 0.09, h * (k * 1.5 + 2.1));
+      towerAt(b, 'square', m, cap, Use.Mark, 0, 0, 0, s * 0.13, h * 6.4);
       break;
     }
     case 'domes': for (let i = 0; i < (city ? 5 : 2); i++) {
@@ -267,8 +279,8 @@ function addMark(b: Builder, mark: Mark, kit: Kit, R: number, heart: number, slo
       b.add('block', m, Use.Mark, x, z, 0, w, h, w, 0, 1); b.add('dome', cap, Use.Mark, x, z, 0, w * 0.7, w * 0.8, w * 0.7, h * 0.99, 1);
       b.add('hip', m, Use.Mark, x, z, 0, w, w * 0.8, w, h + w * 0.75, 1);
     } break;
-    case 'arena': for (const a of [2.5, 1.57, 0.64]) { // one open-air circle on each of three arms of land
-      const x = R * 0.62 * Math.cos(a), z = R * 0.62 * Math.sin(a), r = R * 0.07;
+    case 'arena': for (const [a, wide] of [[2.75, 0.05], [1.57, 0.08], [0.45, 0.065]]) { // west to east: the Great Circle, which is the smallest, the King's and the Panarch's
+      const x = R * 0.5 * Math.cos(a), z = R * 0.5 * Math.sin(a), r = R * wide;
       claim(x, z, r * 2.2);
       for (let k = 0; k < 14; k++) b.add('block', m, Use.Mark, x + r * Math.cos((k / 14) * TAU), z + r * Math.sin((k / 14) * TAU), (k / 14) * TAU + Math.PI / 2, r * 0.48, r * 0.3, r * 0.34, 0, 1);
     } break;
@@ -293,9 +305,9 @@ function addMark(b: Builder, mark: Mark, kit: Kit, R: number, heart: number, slo
 
 /** Trodden ground under the streets, in rings of alternating tone. From far off it holds the houses together
  *  as one patch of the cloth. */
-const floorFt = (R: number) => 3 + R / 900; // high enough to cover the bumps within one tile
+const floorFt = (R: number) => 3 + R / 600; // high enough to cover the bumps within one tile
 function* floor(b: Builder, R: number, edge: (a: number) => number, reach: number): Generator<void, void> {
-  const tile = Math.max(150, R / 11), n = Math.ceil((R * reach * 1.25) / tile), RINGS = 6;
+  const tile = Math.max(150, R / 14), n = Math.ceil((R * reach * 1.25) / tile), RINGS = 6;
   for (let i = -n; i <= n; i++) { yield; for (let j = -n; j <= n; j++) {
     const x = i * tile, z = j * tile, r = Math.hypot(x, z) / (R * edge(Math.atan2(z, x)));
     if (r > reach) continue;
@@ -398,6 +410,53 @@ function stedding(b: Builder, kit: Kit, R: number, lived: boolean) {
   }
 }
 
+/** The great streets of a recorded plan, with their trees, and its squares. They take their ground first. */
+function* avenues(b: Builder, chart: Chart, R: number): Generator<void, void> {
+  const up = floorFt(R), at = ([x, z]: P2): P2 => [x * R, z * R];
+  for (const q of chart.squares ?? []) {
+    const [x, z] = at(q.at);
+    b.add('strip', PAVING, Use.Wall, x, z, 0, q.w * R, 1, q.d * R, up, 1.06);
+    b.ground.take(x, z, q.w * R, q.d * R, 0);
+  }
+  for (const v of chart.avenues) {
+    yield;
+    for (const [x, z, turn] of walk(v.pts.map(at), () => 90)) {
+      b.add('strip', PAVING, Use.Wall, x, z, turn, 94, 0.6, v.width, up, 1);
+      b.ground.take(x, z, 96, v.width, turn);
+      if (!v.planted) continue;
+      b.add('strip', GRASS, Use.Wall, x, z, turn, 92, 1.2, v.width * 0.36, up, 1);
+      b.add('crown', 'leaf', Use.Field, x, z, b.rng() * 6, 38, 34, 38, up);
+    }
+  }
+  if (chart.belt > 0.05) for (let i = 0; i < 900; i++) { // groves inside the wall
+    if (i % 90 === 0) yield;
+    const a = b.rng() * TAU, r = R * rim(chart.outline)(a) * (1 - chart.belt * b.between(0.28, 0.95)), x = r * Math.cos(a), z = r * Math.sin(a), w = b.between(50, 80);
+    if (b.set.blocked(x, z) || !b.ground.free(x, z, w, w, 0)) continue;
+    b.ground.take(x, z, w * 0.7, w * 0.7, 0);
+    b.add('crown', 'leaf', Use.Field, x, z, b.rng() * 6, w, w * 0.8, w);
+  }
+}
+
+/** Side streets of a recorded plan: they wander round its inner city, or its middle, and out to the wall. */
+function chartStreets(b: Builder, chart: Chart, R: number, kit: Kit, spacing: number, within: (x: number, z: number) => boolean, inward: (x: number, z: number) => number): Street[] {
+  const out: Street[] = [], round = () => 1, { inner } = chart, [cx, cz] = inner?.at ?? chart.squares?.[0].at ?? [0, 0];
+  /** Keeps the runs of a street that lie on its own side of the walls. */
+  const cut = (list: Street[], keep: (x: number, z: number) => boolean, place: (p: P2) => P2) => {
+    for (const s of list) {
+      let run: P2[] = [];
+      const end = () => { if (run.length > 1) out.push({ ...s, pts: run }); run = []; };
+      for (const p of s.pts.map(place)) if (keep(...p)) run.push(p); else end();
+      end();
+    }
+  };
+  const spokes = (n: number) => Array.from({ length: n }, (_, i) => ((i + b.rng() * 0.5) / n) * TAU);
+  for (const v of chart.avenues) out.push({ pts: v.pts.map(([x, z]): P2 => [x * R, z * R]), width: v.width, canal: false });
+  const from = inner ? inner.rx * R * 1.16 : (chart.squares?.[0].w ?? 0.08) * R * 0.6, squash = inner ? inner.rz / inner.rx : 1;
+  cut(organicStreets(b, R * 1.75, from, round, spokes(11), kit, spacing), (x, z) => within(x, z) && inward(x, z) > 1.1, ([x, z]) => [cx * R + x, cz * R + z * (1 + (squash - 1) * Math.min(1, from / Math.hypot(x, z)))]);
+  if (inner) cut(organicStreets(b, inner.rx * R * 0.93, 200, round, inner.gates, kit, spacing * 1.05), (x, z) => inward(x, z) < 0.94, ([x, z]) => [cx * R + x, cz * R + z * squash]);
+  return out;
+}
+
 /** The whole plan at once. */
 export function planTown(place: Place, set: Setting): Town {
   for (const steps = planSteps(place, set); ;) { const s = steps.next(); if (s.done) return s.value; }
@@ -407,7 +466,7 @@ export function planTown(place: Place, set: Setting): Town {
 export function* planSteps(place: Place, set: Setting): Generator<void, Town> {
   const mine = own[place.id] ?? {}, base: Kit = kits[cultureOf(place)], kit: Kit = { ...base, ...mine.kit };
   const R = radiusFt(place), rng = seeded(hashText(place.id)), ruined = place.type === 'ruin' || place.status === 'ruined' || place.status === 'destroyed';
-  const b = new Builder(rng, set, R * (isDrawn(place) ? 2.2 : 1.45)), done = (): Town => ({ radius: R, parts: mixed(b.parts, rng) });
+  const b = new Builder(rng, set, R * (isDrawn(place) || charts[place.id]?.across ? 2.2 : 1.45)), done = (): Town => ({ radius: R, parts: mixed(b.parts, rng) });
 
   if (isDrawn(place)) { yield* drawn[place.id](b, kit); return done(); }
   if (kit.layout === 'stedding') { stedding(b, kit, R, place.status !== 'abandoned' && !ruined); return done(); }
@@ -418,24 +477,32 @@ export function* planSteps(place: Place, set: Setting): Generator<void, Town> {
   }
 
   const square = kit.layout === 'grid', city = R > 2500, village = place.type === 'village', fort = place.type === 'fortress';
-  const edge = outline(rng, square, village ? 0.2 : 0.11), roads = square && !set.roads.length ? [0, Math.PI / 2, Math.PI, -Math.PI / 2] : set.roads;
-  const gates = square ? [0, Math.PI / 2, Math.PI, -Math.PI / 2] : gatesFor(rng, roads, city ? 7 : village ? 3 : 4);
+  const plotted = charts[place.id], chart = plotted && turned(plotted, set.shore?.angle);
+  const edge = chart ? rim(chart.outline) : outline(rng, square, village ? 0.2 : 0.11), roads = square && !set.roads.length ? [0, Math.PI / 2, Math.PI, -Math.PI / 2] : set.roads;
+  const gates = square ? [0, Math.PI / 2, Math.PI, -Math.PI / 2] : chart ? chart.avenues.filter((a) => a.gate).map(({ pts: [[x, z]] }) => Math.atan2(z, x)) : gatesFor(rng, roads, city ? 7 : village ? 3 : 4);
   const heart = mine.heart ?? (city ? 230 : village ? 105 : 120), walled = (kit.walled as readonly string[]).includes(place.type);
   // A house drawn in a big city stands for a short terrace.
   const grain = city ? 1.55 + R / 9000 : village ? 1 : 1.15, gap = village ? kit.gap * 2.6 : kit.gap, depth = kit.depth * grain, spacing = depth * 2 + (village ? 130 : city ? 74 : 62);
 
   const wall = { ...kit.wall, ...mine.wall };
-  if (walled) for (const [i, share] of (mine.walls ?? [1]).entries()) ringWall(b, kit, i ? { ...wall, height: wall.height * 1.1 } : wall, R * share, edge, gates, square, ruined || (place.id === 'lugard' && i > 0));
-  if (mine.inner?.wall) ringWall(b, kit, { ...wall, mat: mine.inner.wall, height: wall.height * 1.15 }, R * mine.inner.radius, edge, gates, square, ruined);
+  if (walled) for (const [i, share] of (mine.walls ?? [1]).entries()) ringWall(b, kit, i ? { ...wall, height: wall.height * 1.1 } : wall, R * share, edge, gates, square, ruined || (place.id === 'lugard' && i > 0), undefined, chart?.water);
+  if (mine.inner?.wall && !charts[place.id]?.inner) ringWall(b, kit, { ...wall, mat: mine.inner.wall, height: wall.height * 1.15 }, R * mine.inner.radius, edge, gates, square, ruined);
+  const oval = chart?.inner && { x: chart.inner.at[0] * R, z: chart.inner.at[1] * R, rx: chart.inner.rx * R, rz: chart.inner.rz * R };
+  /** 0 in the middle of the inner city, 1 at its wall. */
+  const inward = oval ? (x: number, z: number) => Math.hypot((x - oval.x) / oval.rx, (z - oval.z) / oval.rz) : () => Infinity;
+  const ovalEdge = (a: number) => oval ? 1 / Math.hypot(Math.cos(a) / oval.rx, Math.sin(a) / oval.rz) / oval.rx : 1;
+  if (oval) ringWall(b, kit, { ...wall, mat: 'whitestone', height: wall.height * 1.15, every: 420 }, oval.rx, ovalEdge, chart!.inner!.gates, false, ruined, [oval.x, oval.z]);
+  const built = chart ? 0.965 - chart.belt : walled ? 0.965 : 1.08, rimAt = (x: number, z: number) => Math.hypot(x, z) / (R * edge(Math.atan2(z, x)));
+  if (chart) yield* avenues(b, chart, R);
 
   const marks = village && place.importance > 3 ? kit.marks.filter((m) => m === 'inn') : place.type === 'town' && place.importance > 3 ? kit.marks.slice(0, 1) : kit.marks;
-  marks.forEach((m, i) => addMark(b, m, kit, R, heart, i, city));
+  marks.forEach((m, i) => addMark(b, m, kit, R, heart, i, city, chart?.palace && [chart.palace[0] * R, chart.palace[1] * R], chart && ((x, z) => rimAt(x, z) < built - 0.05), oval || undefined));
   if (fort && !marks.includes('keep')) addMark(b, 'keep', kit, R, heart, 0, false);
 
   yield;
-  if (!village) yield* floor(b, R, edge, mine.outside ? 1.24 : walled ? 0.96 : 1.02);
+  if (!village) yield* floor(b, R, edge, chart ? built + 0.01 : mine.outside ? 1.24 : walled ? 0.96 : 1.02);
   const tiles = b.parts.filter((p) => p.shape === 'floor');
-  const streets = square ? gridStreets(b, R, spacing) : organicStreets(b, R, heart, edge, gates, kit, spacing);
+  const streets = square ? gridStreets(b, R, spacing) : chart ? chartStreets(b, chart, R, kit, spacing, (x, z) => rimAt(x, z) < built, inward) : organicStreets(b, R, heart, edge, gates, kit, spacing);
   for (const st of streets) {
     yield;
     for (const [x, z, turn] of walk(st.pts, () => Math.max(16, st.width))) {
@@ -444,8 +511,8 @@ export function* planSteps(place: Place, set: Setting): Generator<void, Town> {
     }
   }
   yield;
-  b.ground.take(0, 0, heart * 1.5, heart * 1.5, 0);
-  if (!village && !square) b.add('strip', PAVING, Use.Wall, 0, 0, 0.3, heart * 1.3, 1, heart * 1.3, floorFt(R), 1);
+  if (!chart) b.ground.take(0, 0, heart * 1.5, heart * 1.5, 0);
+  if (!village && !square && !chart) b.add('strip', PAVING, Use.Wall, 0, 0, 0.3, heart * 1.3, 1, heart * 1.3, floorFt(R), 1);
 
   const banners = kit.marks.includes('banners'), decay = ruined ? { ruined: place.type === 'ruin' ? 0.62 : 0.9 } : undefined;
   const most = city ? 5200 : 1400, ends = ruined ? 0.45 : 0;
@@ -457,11 +524,12 @@ export function* planSteps(place: Place, set: Setting): Generator<void, Town> {
     for (const [x0, z0, turn] of walk(st.pts, () => { w = b.between(...kit.front) * grain; return w + gap * (village ? b.between(0.5, 2) : b.between(0.4, 1.5)); })) {
       const off = side * (st.width / 2 + depth / 2 + 4 + (village ? b.between(0, 26) : square ? 0 : b.between(0, 6)));
       const x = x0 - off * Math.sin(turn), z = z0 + off * Math.cos(turn), r = Math.hypot(x, z), rel = r / (R * edge(Math.atan2(z, x)));
-      if (rel > (walled ? 0.965 : 1.08) || r < heart * 0.9) continue;
-      if (rng() < ends + (village ? 0.12 : 0.03) + (walled ? 0.1 : 0.55) * Math.max(0, rel - 0.62)) continue; // gardens and yards towards the edge
+      const core = inward(x, z);
+      if (rel > built || (!chart && r < heart * 0.9) || (core > 0.95 && core < 1.09)) continue;
+      if (rng() < ends + (village ? 0.12 : 0.03) + (chart ? 0 : walled ? 0.1 : 0.55) * Math.max(0, rel - 0.62)) continue; // gardens and yards towards the edge
       if (set.blocked(x, z) || !b.ground.free(x, z, w * 0.94, depth * 0.92, turn)) continue;
       b.ground.take(x, z, w * 0.94, depth * 0.92, turn);
-      const inner = mine.inner && rel < mine.inner.radius ? mine.inner : undefined;
+      const inner = mine.inner && (oval ? core < 1 : rel < mine.inner.radius) ? mine.inner : undefined;
       const most_ = kit.storeys[1], tall = Math.max(kit.storeys[0], Math.min(most_, Math.round(kit.storeys[0] + (most_ - kit.storeys[0]) * (1.15 - rel) * b.between(0.4, 1.2))));
       house(b, kit, inner ?? kit, x, z, side < 0 ? turn : turn + Math.PI, w, depth * (inner ? 0.95 : 0.88), tall, Use.House, decay);
       if (banners && rng() < 0.4) b.add('block', b.pick(['sail', ...base.markRoof]), Use.House, x + Math.sign(off) * depth * 0.5 * Math.sin(turn), z - Math.sign(off) * depth * 0.5 * Math.cos(turn), turn, w * 0.16, tall * STOREY * 0.7, 2.5, tall * 3);
@@ -481,9 +549,24 @@ export function* planSteps(place: Place, set: Setting): Generator<void, Town> {
   if (mine.outside) for (let i = 0; i < 2600; i++) { // no plan at all: whatever ground is free, thickest by the wall
     if (i % 60 === 0) yield;
     const a = rng() * TAU, r = R * edge(a) * (1.04 + 0.3 * rng() ** 1.6), x = r * Math.cos(a), z = r * Math.sin(a), w = b.between(...kit.front) * grain * 0.8, turn = a + Math.PI / 2 + b.between(-0.35, 0.35);
+    if (mine.bare !== undefined && Math.cos(a - mine.bare) > 0.72) continue; // the river side
     if (set.blocked(x, z) || gates.some((g) => Math.abs(r * Math.sin(a - g)) < 45 && Math.cos(a - g) > 0) || !b.ground.free(x, z, w * 1.15, depth * 0.9, turn)) continue;
     b.ground.take(x, z, w * 1.15, depth * 0.9, turn);
     house(b, kits.andoran, mine.outside, x, z, turn, w, depth * 0.72, rng() < 0.3 ? 2 : 1);
+  }
+  if (chart?.across) {
+    const { at: [u, v], r: wide, look } = chart.across, tile = wide * R * 0.22;
+    for (let i = -5; i <= 5; i++) for (let j = -5; j <= 5; j++) {
+      const x = u * R + i * tile, z = v * R + j * tile;
+      if (Math.hypot(i, j) < 4.7 + b.rng() && ![[0, 0], [1, 1], [-1, 1], [1, -1], [-1, -1]].some(([p, q]) => set.blocked(x + (p * tile) / 2, z + (q * tile) / 2))) b.add('floor', GROUND, Use.Wall, x, z, 0, tile * 1.02, floorFt(R), tile * 1.02, 0, 0.84);
+    }
+    for (let i = 0; i < 1500; i++) {
+      if (i % 60 === 0) yield;
+      const a = rng() * TAU, r = wide * R * Math.sqrt(rng()), x = u * R + r * Math.cos(a), z = v * R + r * Math.sin(a), w = b.between(...kit.front) * grain * 0.8, turn = (Math.floor(rng() * 2) * Math.PI) / 2 + 0.5 * Math.sin(x / 900) + 0.4 * Math.cos(z / 700);
+      if (set.blocked(x, z) || !b.ground.free(x, z, w * 1.12, depth, turn)) continue;
+      b.ground.take(x, z, w * 1.12, depth, turn);
+      house(b, kit, look, x, z, turn, w, depth * 0.8, rng() < 0.4 ? 3 : 2);
+    }
   }
   if (set.shore && (mine.docks || kit.marks.includes('masts')) && set.shore.distance < R * 1.3) docks(b, set.shore, R);
   if (!ruined && place.status !== 'abandoned') yield* fields(b, kit, mine.outside ? R * 1.36 : walled ? R * 1.12 : R, edge, roads, square);

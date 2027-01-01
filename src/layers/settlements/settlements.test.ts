@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Place } from '../../contracts';
+import { charts, rim } from './charts';
 import { streamAt } from './emonds-field';
 import { cultureOf, kits, own } from './kits';
 import { planTown, radiusFt, Use, type Setting } from './plan';
@@ -66,6 +67,28 @@ describe('town plans', () => {
     const b = all.find((x) => x.key.startsWith('body/') && x.ends[1] - x.ends[0] > 20)!;
     expect(upTo(b, Use.House, 1)).toBe(b.ends[1] - b.ends[0]);
     expect(upTo(b, Use.House, 0.5)).toBeLessThan(b.ends[1] - b.ends[0]);
+  });
+});
+
+describe('recorded city plans', () => {
+  const city = (id: string, culture: string, s: Setting = open) => planTown(place({ id, type: 'city', importance: 1, culture }), s).parts;
+  it.each(Object.entries(charts))('%s keeps its centre in sight of its wall and its streets inside', (_, c) => {
+    const edge = rim(c.outline);
+    for (const [x, z] of c.outline) expect(edge(Math.atan2(z, x))).toBeCloseTo(Math.hypot(x, z), 2);
+    for (const { pts } of c.avenues) for (const [x, z] of pts) expect(Math.hypot(x, z)).toBeLessThan(edge(Math.atan2(z, x)) * 1.04);
+  });
+  it('keep great streets clear of houses', () => {
+    const c = charts.caemlyn, R = radiusFt(place({ id: 'caemlyn' })), bodies = city('caemlyn', 'andoran').filter((p) => p.shape === 'body' && p.use === Use.House);
+    expect(bodies.length).toBeGreaterThan(2500);
+    const [[x0, z0], [x1]] = c.avenues[0].pts;
+    expect(bodies.filter((p) => p.x > x0 * R && p.x < x1 * R && Math.abs(p.z - z0 * R) < c.avenues[0].width / 2)).toHaveLength(0);
+  });
+  it('leave the wall open to the harbour and turn with the shore', () => {
+    for (const angle of [1.2, 1.9]) {
+      const walls = city('tanchico', 'taraboner', { ...open, shore: { angle, distance: 4000 } }).filter((p) => p.shape === 'curtain');
+      expect(walls.length).toBeGreaterThan(10);
+      expect(walls.every((p) => Math.cos(Math.atan2(p.z, p.x) - angle) < Math.cos(1.25))).toBe(true);
+    }
   });
 });
 
