@@ -176,7 +176,7 @@ const blight: Layer = {
     pads = [...padsOf(c.world).values()];
     rings = c.world.regions.filter((r) => r.type === 'blight').flatMap((r) => r.rings);
     const around = Math.ceil(((REACH[c.quality.tier] + SOON) * 2) / WIDE + 2) ** 2;
-    pool = new Picked({ slots: around, perSlot: SIDE * SIDE, own: FIELDS / 4, slot: 1, shapes: plantShapes(), room: Math.ceil(around * SIDE * SIDE * 0.3), pick });
+    pool = new Picked({ slots: around, perSlot: SIDE * SIDE, own: FIELDS / 4, slot: 1, shapes: plantShapes(), pick });
     const shape = spark();
     lights = new Instances(shape, undefined as never, SWARMS * SPARKS);
     for (let i = 0; i < SWARMS * SPARKS; i++) lights.setMatrixAt(i, view.makeTranslation(Math.floor(i / SPARKS), i % SPARKS, 0));
