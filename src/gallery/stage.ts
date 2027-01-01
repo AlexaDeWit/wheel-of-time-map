@@ -2,7 +2,7 @@
 import { ColorManagement, Color, Frustum, Matrix4, Mesh, PerspectiveCamera, PlaneGeometry, Scene, Vector3, WebGPURenderer } from 'three/webgpu';
 import { cameraProjectionMatrix, int, normalize, positionGeometry, varying, vec3, vec4 } from 'three/tsl';
 import { Biome, type Quality, type StylePack } from '../contracts';
-import { columnOf, modelAt, sceneUniforms, sight, styledMaterial, surface, toClip, unview } from '../core/shader';
+import { columnOf, countRight, modelAt, sceneUniforms, sight, styledMaterial, surface, toClip, unview } from '../core/shader';
 
 export const FT = 1 / 6000;
 export const el = <K extends keyof HTMLElementTagNameMap>(tag: K, text = '', into?: HTMLElement): HTMLElementTagNameMap[K] => { const e = document.createElement(tag); e.textContent = text; into?.append(e); return e; };
@@ -14,6 +14,7 @@ export async function openStage(root: HTMLElement, style: StylePack, quality: Qu
   const renderer = new WebGPURenderer({ antialias: card.info?.architecture !== 'swiftshader', powerPreference: 'high-performance' });
   renderer.outputColorSpace = ColorManagement.workingColorSpace;
   await renderer.init();
+  countRight(renderer);
   renderer.info.autoReset = false;
   root.append(renderer.domElement);
 
