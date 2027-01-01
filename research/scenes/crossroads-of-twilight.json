@@ -50,7 +50,7 @@
     {"at": "lucas-show-jurador", "spot": "tents and under a wagon", "ch": 29, "what": "Renna stabs Egeanin and flees on a stolen horse, and the Aes Sedai save Egeanin.", "weight": 3, "state": "lively then panicked"},
     {"at": "rennas-stream", "ch": 29, "what": "Mat rides her down and has her shot before she can reach the Seanchan.", "weight": 4, "state": "hard riding in sunset light; stream cold"},
     {"at": "rebel-siege-camp", "spot": "study tent and path out of camp", "ch": 30, "what": "Egwene hears of another murdered sister and keeps her own plan from everyone but a few.", "weight": 3, "state": "bitter dawn; clouds promising snow"},
-    {"at": "northharbor", "spot": "harbour entrance", "ch": 30, "what": "Egwene turns half the harbour chain to cuendillar from a muffled boat and is captured.", "weight": 5, "state": "moonless night, freezing water, soldiers with lanterns", "change": "The harbour chain becomes unbreakable heartstone across the entrance"},
+    {"at": "northharbor", "spot": "harbour entrance", "ch": 30, "what": "From a small boat Egwene turns the whole Northharbor chain to cuendillar, and is captured.", "weight": 5, "state": "moonless night, freezing water, soldiers with lanterns", "change": "The harbour chain becomes unbreakable heartstone across the entrance"},
     {"at": "algarins-manor", "spot": "sitting room", "ch": "epilogue", "what": "Bashere reports that a truce with the Seanchan will depend on meeting the Daughter of the Nine Moons.", "weight": 3, "state": "steady rain, grey sky"}
   ]
 }
