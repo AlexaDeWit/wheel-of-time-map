@@ -1,25 +1,22 @@
-// The sea: one flat disc that follows the camera, shaded by depth and distance to the shore.
+// The sea near the camera: one disc that follows the camera, shaded by depth and distance to the shore. From high up the ground
+// itself is dyed as water instead: see terrain/material.ts.
 import { BufferGeometry, Color, Float32BufferAttribute, Mesh, type Node, type NodeMaterial } from 'three/webgpu';
 import { abs, float, int, max, min, mix, positionGeometry, select, smoothstep, texture, varying, vec2, vec3, vec4 } from 'three/tsl';
 import { Biome, type Ctx, type StylePack } from '../../contracts';
-import { DISC, globe } from '../../core/globe';
+import { DISC } from '../../core/globe';
 import { modelAt, sight, styledMaterial, surface, toClip, type V3 } from '../../core/shader';
 import { eyeOf } from './course';
 import { Field } from './field';
 
-const RINGS = 12, SPOKES = 40, DEEP_FT = 3000;
+const DEEP_FT = 3000;
 /** Time to spend on sounding the sea in a frame. */
 const SLICE_MS = 1;
 
-/** The same in miles, with rings narrow enough to follow the globe. */
-function round() {
-  const radii: number[] = [];
+/** In miles. The rings double in size, so numbers stay exact near the camera, until they are as wide as the globe's curve allows. */
+function disc() {
+  const radii: number[] = [], at = [0, 0, 0], index: number[] = [], spokes = 64;
   for (let r = DISC / 2 ** 14; r < DISC; r += Math.min(r, 14)) radii.push(r);
-  return disc([...radii, DISC], 64);
-}
-/** A disc of radius 1 whose rings double in size, so numbers stay exact near the camera. */
-function disc(radii = Array.from({ length: RINGS }, (_, r) => 2 ** (r + 1 - RINGS)), spokes = SPOKES) {
-  const at = [0, 0, 0], index: number[] = [];
+  radii.push(DISC);
   for (let r = 0; r < radii.length; r++) for (let a = 0; a < spokes; a++) {
     const d = radii[r], t = (a / spokes) * Math.PI * 2, b = (a + 1) % spokes;
     at.push(d * Math.cos(t), 0, d * Math.sin(t));
@@ -31,7 +28,7 @@ function disc(radii = Array.from({ length: RINGS }, (_, r) => 2 ** (r + 1 - RING
 }
 
 export class Sea {
-  private readonly mesh = new Mesh<BufferGeometry, NodeMaterial>(globe ? round() : disc());
+  private readonly mesh = new Mesh<BufferGeometry, NodeMaterial>(disc());
   private readonly fields: Field[];
   private readonly unwatch: () => void;
   /** Which square goes first takes turns, so that a fast flight doesn't starve the wide one. */
@@ -71,11 +68,10 @@ export class Sea {
   }
 
   update() {
-    const { camera, space, terrain } = this.ctx, { far, position: p } = camera as Ctx['camera'] & { far: number };
+    const { camera, space, terrain } = this.ctx, p = camera.position;
     this.mesh.position.set(p.x, 0, p.z);
-    if (!globe) this.mesh.scale.setScalar(far * 1.5);
     const eye = eyeOf(space, p, terrain);
-    this.mesh.visible = !globe || eye.height < DISC * 0.8;
+    this.mesh.visible = eye.height < DISC * 0.8;
     if (!this.mesh.visible) return;
     const until = performance.now() + SLICE_MS;
     for (const f of (this.turn = !this.turn) ? this.fields : [...this.fields].reverse()) f.update(space, terrain, eye, until);

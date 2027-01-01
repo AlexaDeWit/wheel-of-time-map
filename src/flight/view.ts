@@ -1,4 +1,4 @@
-// The geometry of looking at a flat world. Pure functions, no DOM and no three.js.
+// The geometry of looking at the ground. Pure functions, no DOM and no three.js.
 export const RAD = Math.PI / 180;
 export const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 /** How far to move towards a target in `dt` seconds. Gives the same path at any frame rate. */
@@ -22,9 +22,9 @@ const GRAZE = 0.18;
 export const reach = (up: number) => (-up > GRAZE ? -1 / up : 1 / GRAZE + (GRAZE + up) / GRAZE ** 2);
 
 /** A pleasant tilt for a height above ground: ahead when low, down on the map when high. */
-export const comfortPitch = (clearMiles: number, round = false) => {
+export const comfortPitch = (clearMiles: number) => {
   const between = (lo: number, hi: number) => smooth(Math.log(Math.max(clearMiles, 1e-4) / lo) / Math.log(hi / lo));
-  return -1 - 9 * between(0.0015, 0.05) - 52 * between(0.05, 2500) - (round ? 28 * between(400, 8000) : 0); // a globe from far off: in the middle
+  return -1 - 9 * between(0.0015, 0.05) - 52 * between(0.05, 2500) - 28 * between(400, 8000); // the globe from far off: in the middle
 };
 
 const RHO = 1.42;

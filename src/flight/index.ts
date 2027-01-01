@@ -51,9 +51,9 @@ const flight: ServiceLayer<FlightService> = {
   name: 'flight', service,
   init(c) {
     ctx = c;
-    const { signal } = off, mine = new Rig(c.world.meta, (p) => standingFt(ctx.terrain, p), isBlocked, globe);
+    const { signal } = off, mine = new Rig(c.world.meta, globe!, (p) => standingFt(ctx.terrain, p), isBlocked);
     rig = mine;
-    if (globe) open(mine, c.camera);
+    open(mine, c.camera);
     c.camera.rotation.order = 'YXZ';
     const still = matchMedia('(prefers-reduced-motion: reduce)');
     mine.calm = still.matches;

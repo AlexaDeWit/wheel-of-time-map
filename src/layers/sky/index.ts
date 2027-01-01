@@ -19,11 +19,10 @@ function apply(style: StylePack) {
 /** Stands the style's stars and Wheel where heavens.ts has them. */
 function hangSky() {
   const u = ctx.style.uniforms as Partial<Record<'uWheelDir' | 'uSkyRight' | 'uSkyUp', { value: Vector3 }>>;
-  if (!globe) return; // the pack's own choice stands
-  const { dir } = ctx.style.sun, { to, right, up } = heavens(globe, ctx.camera.position.y, Math.atan2(dir[0], -dir[2]));
-  if (u.uWheelDir) globe.toScene(to, u.uWheelDir.value);
-  if (u.uSkyRight) globe.toScene(right, u.uSkyRight.value);
-  if (u.uSkyUp) globe.toScene(up, u.uSkyUp.value);
+  const { dir } = ctx.style.sun, { to, right, up } = heavens(globe!, ctx.camera.position.y, Math.atan2(dir[0], -dir[2]));
+  if (u.uWheelDir) globe!.toScene(to, u.uWheelDir.value);
+  if (u.uSkyRight) globe!.toScene(right, u.uSkyRight.value);
+  if (u.uSkyUp) globe!.toScene(up, u.uSkyUp.value);
 }
 
 const sky: Layer = {

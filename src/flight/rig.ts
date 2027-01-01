@@ -8,7 +8,7 @@ import { clamp, comfortPitch, ease, RAD, ray, reach, smooth, zoomPath, type Lens
 export const MIN_CLEAR = 0.0015;
 /** Below this, about 35 feet, one walks: walls stop one and the camera stays with the ground. */
 export const AFOOT = 0.006;
-const CEILING = 9000, ORBIT = 12_500; // from there a phone held upright shows the whole globe
+const CEILING = 12_500; // from there a phone held upright shows the whole globe
 const PITCH_MIN = -89, PITCH_MAX = 88;
 const SPEED = 0.9;         // heights above ground a second, so it feels the same at any altitude
 const WALK = 0.004;        // added to the height for speed and zoom, in miles, so that neither stalls near the ground
@@ -31,7 +31,7 @@ export interface TripOptions { altitudeMiles?: number; seconds?: number; look?: 
 interface Trip {
   from: XY; dx: number; dy: number; path: ReturnType<typeof zoomPath>; alt1: number;
   pitch0: number; pitch1: number; heading0: number; turn: number; lands: boolean; ground0: number; t: number; seconds: number; lift: number; done: () => void;
-  /** On the globe, the way over the sphere, the heading at the end, and how far the map's north has turned so far. */
+  /** The way over the sphere, the heading at the end, and how far the map's north has turned so far. */
   arc: Arc | null; aim: number; swung: number;
 }
 
@@ -61,9 +61,9 @@ export class Rig {
   /** In free flight, the height above ground one has come to by choice. Hills may take some of it away, not all. */
   private keep: number | null = null;
 
-  constructor(private readonly meta: WorldMeta, private readonly elevFt: (p: XY) => number,
+  constructor(private readonly meta: WorldMeta, private readonly globe: Globe, private readonly elevFt: (p: XY) => number,
     /** Is there a house or a wall here? Asked only on foot. */
-    private readonly blocked: (p: XY) => boolean = () => false, private readonly globe: Globe | null = null) {
+    private readonly blocked: (p: XY) => boolean = () => false) {
     const { start } = meta;
     this.pos = start.pos;
     this.y = start.altitudeMiles;
@@ -71,8 +71,6 @@ export class Rig {
     this.pitch = start.pitchDeg;
   }
 
-  private get ceiling() { return this.globe ? ORBIT : CEILING; }
-  private comfort(clear: number) { return comfortPitch(clear, this.globe !== null); }
   private shown(elevFt: number) { return (elevFt / FEET_PER_MILE) * EXAGGERATION; }
   private groundFt(p: XY) { return Math.max(0, this.elevFt(p)); }
   /** Scene height of the ground at a point. */
@@ -82,7 +80,7 @@ export class Rig {
   get travelling() { return this.trip !== null; }
 
   /** Miles over the ground from one place to another close by, east and north. */
-  way(a: XY, b: XY): XY { return this.globe ? this.globe.between(a, b) : [this.lapDelta(a[0], b[0]), b[1] - a[1]]; }
+  way(a: XY, b: XY): XY { return this.globe.between(a, b); }
   /** Shortest way round the world. */
   lapDelta(a: number, b: number) {
     const lap = this.meta.xMax - this.meta.xMin, d = b - a;
@@ -92,10 +90,8 @@ export class Rig {
     const { xMin, xMax, yMin, yMax } = this.meta, lap = xMax - xMin;
     this.pos = [x - Math.floor((x - xMin) / lap) * lap, clamp(y, yMin, yMax)];
   }
-  /** Moves over the ground by miles east and north. On the globe these are miles of the sphere. */
-  private go(east: number, north: number, straight = false) {
-    if (this.globe) this.arrive(this.globe.move(this.pos, east, north), straight); else this.moveTo(this.pos[0] + east, this.pos[1] + north);
-  }
+  /** Moves over the ground by miles of the sphere, east and north. */
+  private go(east: number, north: number, straight = false) { this.arrive(this.globe.move(this.pos, east, north), straight); }
   /** The map's north stays up, but near a pole it would spin the view, so there one flies straight on instead. `straight` does so everywhere. */
   private arrive({ p, turn }: { p: XY; turn: number }, straight = false) {
     this.moveTo(p[0], p[1]);
@@ -105,13 +101,13 @@ export class Rig {
     const colat = (Math.min(this.meta.yMax - p[1], p[1] - this.meta.yMin) / (this.meta.xMax - this.meta.xMin)) * 360;
     this.heading = (((this.heading + turn * (straight ? 1 : 1 - smooth((colat - 8) / 10))) % 360) + 360) % 360;
   }
-  /** Where the ray through a screen point meets ground of this height. On a globe, its edge if it misses. */
+  /** Where the ray through a screen point meets ground of this height, or the globe's edge if it misses. */
   private meet(d: ReturnType<typeof ray>, elevFt: number): Dir {
     const depth = Math.max(MIN_CLEAR / 2, this.y - this.shown(elevFt));
-    return this.globe!.hit(this.pos, this.y, d, this.y - depth, -d.up > 0.18 ? Infinity : depth * reach(d.up)).n;
+    return this.globe.hit(this.pos, this.y, d, this.y - depth, -d.up > 0.18 ? Infinity : depth * reach(d.up)).n;
   }
   /** The camera height that is `clear` above `elevFt`. */
-  private above(elevFt: number, clear: number) { return Math.min(this.ceiling, this.shown(elevFt) + clear); }
+  private above(elevFt: number, clear: number) { return Math.min(CEILING, this.shown(elevFt) + clear); }
   /** With a `dt` it rises in a few frames, so that finer ground coming in underfoot gives no jolt. */
   private stayAboveGround(dt = Infinity) {
     const ft = this.groundFt(this.pos);
@@ -120,7 +116,7 @@ export class Rig {
       this.y = Math.max(this.above(ft, MIN_CLEAR * 0.6), this.y + (y - this.y) * ease(dt, 0.1));
       if (y - this.y < MIN_CLEAR * 0.002) this.y = y;
     }
-    this.y = Math.min(this.ceiling, this.y);
+    this.y = Math.min(CEILING, this.y);
   }
 
   // ---------- Hands ----------
@@ -146,44 +142,21 @@ export class Rig {
 
   /** The ground seen at a screen point. */
   grip(sx: number, sy: number): Grip {
-    const d = ray(this.lens, this.heading, this.pitch, sx, sy), under = this.groundFt(this.pos), clear = this.clear;
-    // Walk out along the ray until it goes under the hills, then close in.
-    const point = (r: number): XY => [this.pos[0] + d.east * r, this.pos[1] + d.north * r];
-    if (this.globe) { // guess the height, go there, and guess again from what is there
-      let ft = under, p = this.pos;
-      for (let i = 0; i < 4; i++) {
-        p = this.globe.find(this.meet(d, ft), this.pos);
-        ft += (Math.min(this.groundFt(p), ((this.y - clear * 0.2) * FEET_PER_MILE) / EXAGGERATION) - ft) * (i ? 0.6 : 1);
-      }
-      return { p: this.globe.find(this.meet(d, ft), p), elevFt: ft };
+    const d = ray(this.lens, this.heading, this.pitch, sx, sy), clear = this.clear;
+    // Guess the height, go there, and guess again from what is there. A summit level with the camera gives no leverage,
+    // so hold it as if it were a little lower.
+    let ft = this.groundFt(this.pos), p = this.pos;
+    for (let i = 0; i < 4; i++) {
+      p = this.globe.find(this.meet(d, ft), this.pos);
+      ft += (Math.min(this.groundFt(p), ((this.y - clear * 0.2) * FEET_PER_MILE) / EXAGGERATION) - ft) * (i ? 0.6 : 1);
     }
-    const buried = (r: number) => this.shown(this.groundFt(point(r))) >= this.y + d.up * r;
-    let elev = under, near = 0;
-    const far = clear * reach(d.up) * 1.5;
-    for (let i = 1; i <= 32; i++) {
-      let r = far * (i / 32) ** 2;
-      if (!buried(r)) { near = r; continue; }
-      for (let k = 0; k < 10; k++) { const mid = (near + r) / 2; if (buried(mid)) r = mid; else near = mid; }
-      elev = this.groundFt(point(r));
-      break;
-    }
-    // A summit level with the camera gives no leverage, so hold it as if it were a little lower.
-    const top = ((this.y - clear * 0.2) * FEET_PER_MILE) / EXAGGERATION;
-    elev = Math.min(elev, Math.max(0, top));
-    const r = Math.max(MIN_CLEAR / 2, this.y - this.shown(elev)) * reach(d.up);
-    return { p: point(r), elevFt: elev };
+    return { p: this.globe.find(this.meet(d, ft), p), elevFt: ft };
   }
   /** Moves the camera sideways so that the held ground sits at a screen point. */
   put(g: Grip, sx: number, sy: number) {
-    if (this.globe) {
-      for (let i = 0; i < 3; i++) this.arrive(this.globe.carry(this.pos, this.meet(ray(this.lens, this.heading, this.pitch, sx, sy), g.elevFt), this.globe.at(g.p[0], g.p[1])));
-      this.hold = null;
-      this.stayAboveGround();
-      return;
-    }
-    const d = ray(this.lens, this.heading, this.pitch, sx, sy);
-    const r = Math.max(MIN_CLEAR / 2, this.y - this.shown(g.elevFt)) * reach(d.up);
-    this.shift(this.lapDelta(this.pos[0], g.p[0] - d.east * r), g.p[1] - d.north * r - this.pos[1]);
+    for (let i = 0; i < 3; i++) this.arrive(this.globe.carry(this.pos, this.meet(ray(this.lens, this.heading, this.pitch, sx, sy), g.elevFt), this.globe.at(g.p[0], g.p[1])));
+    this.hold = null;
+    this.stayAboveGround();
   }
   /** Can the ground at a screen point be held and dragged? Not in the sky, nor close to the horizon. */
   holds(sx: number, sy: number) { return ray(this.lens, this.heading, this.pitch, sx, sy).up < -FLAT; }
@@ -212,8 +185,8 @@ export class Rig {
     this.lean(was, this.clear);
   }
   private lean(from: number, to: number) {
-    const nod = this.comfort(to) - this.comfort(from); // never up past level: who looked ahead from high up keeps looking ahead
-    this.pitch = clamp(nod > 0 ? Math.min(this.pitch + nod, Math.max(this.pitch, this.comfort(to))) : this.pitch + nod, PITCH_MIN, PITCH_MAX);
+    const nod = comfortPitch(to) - comfortPitch(from); // never up past level: who looked ahead from high up keeps looking ahead
+    this.pitch = clamp(nod > 0 ? Math.min(this.pitch + nod, Math.max(this.pitch, comfortPitch(to))) : this.pitch + nod, PITCH_MIN, PITCH_MAX);
   }
   look(turnDeg: number, nodDeg: number) {
     this.heading = (((this.heading + turnDeg) % 360) + 360) % 360;
@@ -248,25 +221,19 @@ export class Rig {
   flyTo(p: XY, { altitudeMiles = this.y, seconds, look = false, land }: TripOptions = {}): Promise<void> {
     this.stop();
     const lands = land !== undefined;
-    const alt1 = clamp(altitudeMiles, MIN_CLEAR, this.ceiling);
+    const alt1 = clamp(altitudeMiles, MIN_CLEAR, CEILING);
     let [x, y] = p, pitch1 = Math.min(this.pitch, -20); // low enough to see where it lands
-    if (lands) pitch1 = this.comfort(MIN_CLEAR);
+    if (lands) pitch1 = comfortPitch(MIN_CLEAR);
     else if (look) { // stand back so that the place is in the middle of the screen
       const clear = Math.max(MIN_CLEAR, alt1 - this.shown(this.groundFt(p)));
-      pitch1 = Math.min(-14, this.comfort(clear));
-      const back = clear / Math.tan(-pitch1 * RAD), h = this.heading * RAD;
-      if (this.globe) { // so that the middle of the screen falls on it
-        let q = p;
-        const d = ray(this.lens, this.heading, pitch1, 0, 0), high = this.shown(this.groundFt(p));
-        for (let i = 0; i < 4; i++) q = this.globe.carry(q, this.globe.hit(q, alt1, d, high).n, this.globe.at(x, y)).p;
-        [x, y] = q;
-      } else {
-        x -= Math.sin(h) * back;
-        y -= Math.cos(h) * back;
-      }
+      pitch1 = Math.min(-14, comfortPitch(clear));
+      let q = p;
+      const d = ray(this.lens, this.heading, pitch1, 0, 0), high = this.shown(this.groundFt(p));
+      for (let i = 0; i < 4; i++) q = this.globe.carry(q, this.globe.hit(q, alt1, d, high).n, this.globe.at(x, y)).p;
+      [x, y] = q;
     }
     y = clamp(y, this.meta.yMin, this.meta.yMax);
-    const dx = this.lapDelta(this.pos[0], x), dy = y - this.pos[1], arc = this.globe?.arc(this.pos, [x, y]) ?? null;
+    const dx = this.lapDelta(this.pos[0], x), dy = y - this.pos[1], arc = this.globe.arc(this.pos, [x, y]);
     const path = zoomPath(arc?.miles ?? Math.hypot(dx, dy), ((lands ? this.clear : this.y) + NEAR) * 1.6, ((lands ? MIN_CLEAR : alt1) + NEAR) * 1.6);
     const time = this.calm ? 0 : seconds ?? clamp(path.length * 0.85, 1, 7);
     this.pace = null;
@@ -304,7 +271,7 @@ export class Rig {
     // A landing counts from the ground, asked anew each frame because it sharpens on the way.
     if (trip.lands) this.y = trip.ground0 + (this.shown(this.groundFt(go(1))) - trip.ground0) * smooth(trip.t) + up;
     else this.y = end ? trip.alt1 : up;
-    this.y = Math.min(this.ceiling, this.y);
+    this.y = Math.min(CEILING, this.y);
     if (!end) { // rise early for hills on the way
       const next = go(trip.path.at(smooth(trip.t + 0.4 / trip.seconds)).along);
       const ground = this.shown(Math.max(this.groundFt(this.pos), this.groundFt(next))), room = clamp(0.1 * (this.y - ground), MIN_CLEAR, 0.02);
@@ -467,10 +434,10 @@ export class Rig {
       const was = this.hold;
       // On foot, looking up is no reason to take off, but one may sink the last few feet.
       const next = free ? was + (v.climb + Math.min(0, v.ahead * Math.sin(this.pitch * RAD))) * pace * dt : scaled(was, v.climb * CLIMB * dt);
-      this.hold = clamp(next, MIN_CLEAR, this.ceiling);
+      this.hold = clamp(next, MIN_CLEAR, CEILING);
       if (v.climb && !free) this.lean(was, this.hold);
       this.y = base + (ground - base) * ease(dt, 0.6) + this.hold;
-      if (this.y >= this.ceiling) this.hold = Math.min(this.hold, this.ceiling - ground);
+      if (this.y >= CEILING) this.hold = Math.min(this.hold, CEILING - ground);
     }
     this.stayAboveGround(dt);
   }
@@ -480,25 +447,22 @@ export class Rig {
     const { v, clear, globe } = this, h = this.heading * RAD, p = this.pitch * RAD;
     let keep = this.keep ?? clear;
     if (clear > keep) keep += (clear - keep) * ease(dt, 0.5); // the land falls away
-    const pace = (keep + WALK) * SPEED * dt, ahead = v.ahead * pace, side = v.side * pace, room = Math.max(0, this.ceiling - this.y), up = Math.min(room, v.climb * pace + ahead * Math.sin(p));
-    let flat = ahead * Math.cos(p), y = this.y + up, over = 1;
-    if (globe) {
-      // Miles up here are fewer on the ground. From high up the straight way also leaves the curve of the world:
-      // turn the view by as much, so that what is in the middle of the screen stays there.
-      const r = globe.radius + this.y, bend = smooth((this.y - 2) / 30), turn = Math.atan2(flat, r + up);
-      over = globe.radius / r;
-      y += (Math.hypot(r + up, flat) - r - up) * bend;
-      flat = turn * r;
-      this.look(0, (turn / RAD) * bend);
-      // Going straight up, the world shrinks. Keep the view on the same part of it, or the world would drop out of sight.
-      const size = (h: number) => Math.asin(Math.min(1, globe.radius / (globe.radius + Math.max(0, h)))) / RAD; // from straight down to the horizon
-      const was = size(this.y), now = size(Math.min(this.ceiling, this.y + v.climb * pace)), from = this.pitch + 90;
-      this.look(0, (from < was ? from * (now / was - 1) : now - was) * bend);
-    }
+    const pace = (keep + WALK) * SPEED * dt, ahead = v.ahead * pace, side = v.side * pace, room = Math.max(0, CEILING - this.y), up = Math.min(room, v.climb * pace + ahead * Math.sin(p));
+    let flat = ahead * Math.cos(p), y = this.y + up;
+    // Miles up here are fewer on the ground. From high up the straight way also leaves the curve of the world:
+    // turn the view by as much, so that what is in the middle of the screen stays there.
+    const r = globe.radius + this.y, bend = smooth((this.y - 2) / 30), turn = Math.atan2(flat, r + up), over = globe.radius / r;
+    y += (Math.hypot(r + up, flat) - r - up) * bend;
+    flat = turn * r;
+    this.look(0, (turn / RAD) * bend);
+    // Going straight up, the world shrinks. Keep the view on the same part of it, or the world would drop out of sight.
+    const size = (h: number) => Math.asin(Math.min(1, globe.radius / (globe.radius + Math.max(0, h)))) / RAD; // from straight down to the horizon
+    const was = size(this.y), now = size(Math.min(CEILING, this.y + v.climb * pace)), from = this.pitch + 90;
+    this.look(0, (from < was ? from * (now / was - 1) : now - was) * bend);
     const east = (Math.sin(h) * flat + Math.cos(h) * side) * over, north = (Math.cos(h) * flat - Math.sin(h) * side) * over;
     this.go(east, north, true);
-    this.y = Math.min(this.ceiling, y);
-    this.keep = keep = Math.max(MIN_CLEAR, Math.min(keep + up, this.ceiling - this.shown(this.groundFt(this.pos)))); // or the speed would grow without end up there
+    this.y = Math.min(CEILING, y);
+    this.keep = keep = Math.max(MIN_CLEAR, Math.min(keep + up, CEILING - this.shown(this.groundFt(this.pos)))); // or the speed would grow without end up there
     // Hills in the way lift one over them, gently and a little ahead of time.
     const soon = 0.6 / dt, ahead1 = this.groundFt([this.pos[0] + east * soon, this.pos[1] + north * soon]);
     const floor = this.shown(Math.max(this.groundFt(this.pos), ahead1)) + keep * 0.6;

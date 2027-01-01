@@ -284,7 +284,7 @@ function spline(f0: F): F[] {
 }
 
 /** Moves a scene position to where it is drawn, for anything that measures against the camera: its distance, its place
- *  on screen, whether it is in view. On the flat world it stays put. */
+ *  on screen, whether it is in view. Without a globe it stays put. */
 export function bent<P extends { x: number; y: number; z: number }>(at: P): P {
   if (!globe) return at;
   const { scene: { x, y, z, east, north } } = globe;
@@ -293,6 +293,6 @@ export function bent<P extends { x: number; y: number; z: number }>(at: P): P {
   return at;
 }
 
-/** The globe the map is drawn on, or null for the flat world. Set once, before any layer starts. */
+/** The globe the map is drawn on, or null in the gallery and some tests, whose ground is flat. Set once, before any layer starts. */
 export let globe: Globe | null = null;
 export function useGlobe(g: Globe | null) { globe = g; }

@@ -1,18 +1,20 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import type { Ctx, Place, WorldMeta, XY } from '../contracts';
 import { footprints, isBlocked, setFootprint, setWays } from '../layers/settlements/footprint';
+import { Globe, plainTable } from '../core/globe';
 import { planTown } from '../layers/settlements/plan';
 import { Walkable } from '../layers/settlements/spot';
 import { Landing } from './landing';
 import { MIN_CLEAR, Rig } from './rig';
 
+const bounds = { xMin: -10950, xMax: 10950, yMin: -5000, yMax: 5000, equatorY: 0 }, globe = new Globe(bounds, plainTable());
 const places = [
   { id: 'white-tower', type: 'monument', pos: [0, 0], importance: 1 }, { id: 'tar-valon', type: 'city', pos: [0, 0], importance: 1 },
   { id: 'tear-city', type: 'city', pos: [100, -1506.3], importance: 1 }, { id: 'stone-of-tear', type: 'fortress', pos: [100, -1505.9], importance: 1 },
   { id: 'hamlet', type: 'village', pos: [300, 0], importance: 4 },
 ] as unknown as Place[];
 const landAt = async (from: XY, p?: XY) => {
-  const rig = new Rig({ xMin: -10950, xMax: 10950, yMin: -5000, yMax: 5000, start: { pos: from, altitudeMiles: 3, headingDeg: 0, pitchDeg: -89 } } as unknown as WorldMeta, () => 0);
+  const rig = new Rig({ ...bounds, start: { pos: from, altitudeMiles: 3, headingDeg: 0, pitchDeg: -89 } } as unknown as WorldMeta, globe, () => 0);
   const l = new Landing({ world: { places } } as unknown as Ctx, rig), trip = l.land(p);
   for (let i = 0; i < 900; i++) { l.update(1 / 60, true); rig.step(1 / 60, { ahead: 0, side: 0, turn: 0, climb: 0, nod: 0, fast: 1 }); await Promise.resolve(); }
   await trip;
@@ -33,7 +35,7 @@ describe('landing', () => {
 
 describe('streets', () => {
   const rigAt = (pos: XY, altitudeMiles: number, blocked?: (p: XY) => boolean) =>
-    new Rig({ xMin: -10950, xMax: 10950, yMin: -5000, yMax: 5000, start: { pos, altitudeMiles, headingDeg: 0, pitchDeg: -60 } } as unknown as WorldMeta, () => 0, blocked);
+    new Rig({ ...bounds, start: { pos, altitudeMiles, headingDeg: 0, pitchDeg: -60 } } as unknown as WorldMeta, globe, () => 0, blocked);
   const still = { ahead: 0, side: 0, turn: 0, climb: 0, nod: 0, fast: 1 };
   const play = async (rig: Rig, l: Landing, seconds: number, steer = still) => {
     for (let i = 0; i < seconds * 60; i++) { l.update(1 / 60, steer === still); rig.step(1 / 60, steer); if (i % 10 === 0) await Promise.resolve(); }

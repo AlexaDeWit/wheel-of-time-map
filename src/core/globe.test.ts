@@ -48,7 +48,7 @@ describe('moving over the globe', () => {
   });
   it('stays put near a pole, and glides straight on over it', () => {
     for (const y of [meta.yMax - 19, meta.yMax - 3, meta.yMin + 15]) expect(Math.abs(g.find(g.at(300, y), [300, y])[1] - y), `${y}`).toBeLessThan(1e-4);
-    const rig = new Rig(world, () => 0, () => false, g), idle = { ahead: 0, side: 0, turn: 0, climb: 0, nod: 0, fast: 1 };
+    const rig = new Rig(world, g, () => 0), idle = { ahead: 0, side: 0, turn: 0, climb: 0, nod: 0, fast: 1 };
     rig.place([0, meta.yMax - 100], 200, 0, -40);
     rig.release(0, 800);
     for (let i = 0; i < 240; i++) rig.step(1 / 60, idle);
@@ -59,7 +59,7 @@ describe('moving over the globe', () => {
     const idle = { ahead: 0, side: 0, turn: 0, climb: 0, nod: 0, fast: 1 };
     // The last one goes right by the north pole.
     for (const [a, b, land] of [[pos('caemlyn'), pos('tar-valon')], [pos('falme'), [-13000, -1500]], [pos('tear-city'), pos('seandar'), 90], [[0, 1700], [-10950, 1750]]] as [XY, XY, number?][]) {
-      const rig = new Rig(world, () => 0, () => false, g);
+      const rig = new Rig(world, g, () => 0);
       rig.place(a, 5, 40, -40);
       void rig.flyTo(b, { altitudeMiles: 5, land });
       const up = () => { const f = g.footing(rig.pos), h = (rig.heading * Math.PI) / 180; return [0, 1, 2].map((i) => f.east[i] * Math.sin(h) + f.north[i] * Math.cos(h)); };
@@ -91,7 +91,7 @@ describe('moving over the globe', () => {
     }
   });
   it('holds the ground under a finger', () => {
-    const rig = new Rig(world, () => 0, () => false, g);
+    const rig = new Rig(world, g, () => 0);
     for (const [height, pitch] of [[1, -40], [300, -50], [5000, -75], [12000, -88]]) {
       rig.place([-300, -700], height, 30, pitch);
       const held = rig.grip(0.2, -0.3);

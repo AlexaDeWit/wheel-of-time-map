@@ -15,7 +15,7 @@ import { MovingSpace } from './space';
 import { applyCss, loadStyle } from './styles';
 
 const at = new Vector3(), was = new Vector3();
-/** three.js knows where things stand on the flat map only. Near the camera that is mostly where they are on the globe
+/** three.js knows where things stand on the map's flat sheet only. Near the camera that is mostly where they are on the globe
  *  as well. Where it isn't, it must not skip any. */
 function cullNear(scene: Scene, { position: eye }: PerspectiveCamera) {
   scene.traverseVisible((o) => {
@@ -42,11 +42,11 @@ export class NoWebGPU extends Error {}
 
 export async function startApp(root: HTMLElement, onLost: () => void, { times = false }: { /** Time the graphics card's work, for the recorder. */ times?: boolean } = {}): Promise<MapHandle> {
   const params = new URLSearchParams(location.search);
-  const layout = params.has('flat') ? null : import('../../world/skeleton/globe.json');
+  const layout = import('../../world/skeleton/globe.json');
   const [{ world, asset }, style] = await Promise.all([loadWorld(params.get('world')), loadStyle(params.get('style'))]);
   const { quality, locked } = startQuality(params.get('tier'));
 
-  if (layout) useGlobe(new Globe(world.meta, asset('').endsWith('/world/') ? (await layout).default : plainTable())); // ?flat is for comparing, and goes away soon
+  useGlobe(new Globe(world.meta, asset('').endsWith('/world/') ? (await layout).default : plainTable()));
 
   applyCss(style, document.documentElement); // first, because what one reads when there is no WebGPU wears it too
   const card = await navigator.gpu?.requestAdapter({ powerPreference: 'high-performance' }); // the one three asks for
@@ -141,7 +141,7 @@ export async function startApp(root: HTMLElement, onLost: () => void, { times = 
 
     if (running.includes(flight)) update(flight, f);
     space.follow(camera, clear);
-    globe?.settle(space.origin, camera.position);
+    globe!.settle(space.origin, camera.position);
     f.altitudeMiles = camera.position.y;
     // Near and far follow the height above ground, which keeps depth precise from street level to space.
     const ground = space.toScene(ctx.flight.pos, standingFt(ctx.terrain, ctx.flight.pos)).y;
@@ -159,7 +159,7 @@ export async function startApp(root: HTMLElement, onLost: () => void, { times = 
     ctx.style.update?.(f);
     for (const l of [...running]) if (l !== flight) update(l, f);
 
-    if (globe) cullNear(scene, camera);
+    cullNear(scene, camera);
 
     renderer.info.reset();
     const drawing = performance.now();
