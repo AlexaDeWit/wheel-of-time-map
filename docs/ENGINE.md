@@ -196,6 +196,18 @@ Write `build` as a generator (`*build`) and `yield` in its loops, every half mil
 - Nothing may read as a loose piece on the cloth. Trees are for low flight only: they stand where tree cover is above 0.35, keep their true size, come to stand for the wood round them as one low canopy with distance, and sink into the ground within a few miles, or as the camera climbs, where the style's own ground shows the woods. Fields join into one quilt, and a town's floor holds its houses together from afar.
 - Trees need `cover()` on the terrain service. Without it there are none.
 
+## Journeys
+
+`src/layers/journeys/` shows one character's road through one book and flies along it. Nothing shows, and no book's journeys are fetched, until someone asks.
+
+- It reads `research/journeys/` itself, so a newly traced book needs no code. Its novel must be in `NOVELS` in `src/layers/ui/reading.ts`.
+- **Spoilers.** `readUpTo()` and `mayRead()` in that file say how far the reader has come. Anything else that gives the story away should ask them too. Null means they haven't said: show nothing.
+- The way between two stops is ours (`ways.ts`): the map's roads where they save a detour, rivers for boats, open sea for ships. None is drawn through the Ways, gateways or Portal Stones, or between two journeys.
+- A stop the books only place `near` something is a ring, never a dot, and the strip says it is a guess.
+- `flight.follow(ride)` lets a layer steer, one pose a frame. A hand, a panel or another flight ends it, and the promise gives false. After a `flyTo()`, compare `flight.moves` to tell whether it was left alone.
+- To put controls beside search and news, use `src/layers/ui/slots.ts`.
+- A timeline may come later, so nothing here assumes that a place has one form: a stop knows its book and its `order`.
+
 ## Kits of building parts
 
 `src/kits/` holds detailed parts and recipes for each culture, shown in `gallery.html`. They join the towns one people at a time, by `settlements/dress.ts`. [KITS.md](KITS.md) says how to add one and how it gets on the map.
