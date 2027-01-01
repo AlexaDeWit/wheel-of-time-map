@@ -189,7 +189,7 @@ export class Pool {
       }
     }
   }
-  private hold(s: Stock, b: number, by: number) { for (let i = b * BLOCK; i < Math.min(s.n, (b + 1) * BLOCK); i++) this.held[s.data[i * PART + AT.kind]] += by; }
+  private hold({ n, data }: Stock, b: number, by: number) { for (let o = b * BLOCK * PART + AT.kind, end = Math.min(n * PART, (b + 1) * BLOCK * PART), step = PART; o < end; o += step) this.held[data[o]] += by; }
   /** A place for a block. When all are taken, what has not shown for longest makes way. */
   private room(mine: Stock): number {
     const slot = this.picked.take();

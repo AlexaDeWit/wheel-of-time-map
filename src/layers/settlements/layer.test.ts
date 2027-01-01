@@ -99,8 +99,8 @@ describe('the settlements layer', { timeout: 60_000 }, () => {
     for (const cb of a.refine) cb(-2, -2, 2, 2);
     for (let i = 0; i < 20; i++) { await a.run(3); expect(a.parts()).toBeGreaterThan(before * 0.95); }
   });
-  it('comes to rest over a city, however much of it is in view', async () => {
-    for (const [id, culture] of [['caemlyn', 'andoran'], ['illian-city', 'illianer'], ['tar-valon', 'tar-valon']]) for (const up of [2.5, 4, 6]) {
+  it.each([['caemlyn', 'andoran'], ['illian-city', 'illianer'], ['tar-valon', 'tar-valon']])('comes to rest over %s, however much of it is in view', async (id, culture) => {
+    for (const up of [2.5, 4, 6]) {
       const a = await start([place(id, [0, 0], culture)]), at: number[] = [];
       a.look([0, 0], up * MILE, 0, -1.57); await a.run(1200);
       for (let i = 0; i < 40; i++) { await a.run(10); at.push(uBlocks.value.x); }
