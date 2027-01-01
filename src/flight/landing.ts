@@ -6,8 +6,8 @@ import { clamp } from './view';
 
 const TOWNS = new Set(['city', 'town', 'village', 'fortress', 'stedding']);
 
-/** Miles south of a great building at which to stand. 0.45 is on an avenue of Tar Valon. */
-const STAND_BACK: Record<string, number> = { 'white-tower': 0.45, 'stone-of-tear': 1 };
+/** Great buildings, in miles: nobody lands `within` this of the middle, but stands `back` from it to the south. */
+const STAND_BACK: Record<string, { within: number; back: number }> = { 'white-tower': { within: 0.22, back: 0.45 }, 'stone-of-tear': { within: 0.8, back: 1 } };
 
 export class Landing {
   private from = 1.2;   // height in miles to go back up to
@@ -27,8 +27,8 @@ export class Landing {
     const town = this.ctx.world.places.find((t) => TOWNS.has(t.type) && near(t.pos) < 0.01), moved = town && footprints.get(town.id)?.pos;
     if (moved) to = moved; // a town recorded in the water is drawn on the bank
     // Not inside a great building, but back from it, where it can be seen whole.
-    const model = this.ctx.world.places.find((t) => STAND_BACK[t.landmark ?? t.id] && near(t.pos) < 0.08);
-    if (model) return rig.flyTo([model.pos[0], model.pos[1] - STAND_BACK[model.landmark ?? model.id]], { land: 0 });
+    const model = this.ctx.world.places.find((t) => near(t.pos) < (STAND_BACK[t.landmark ?? t.id]?.within ?? 0));
+    if (model) return rig.flyTo([model.pos[0], model.pos[1] - STAND_BACK[model.landmark ?? model.id].back], { land: 0 });
     return rig.flyTo(to, { land: rig.heading });
   }
 

@@ -92,4 +92,12 @@ describe('ground laid by a model', () => {
     expect(ground.at(90, 80)).toBeCloseTo(45);
     expect(ground.at(101, 50)).toBeNull();
   });
+  it.each(Object.entries(models))('answers in the middle of %s', (_path, { default: l }) => {
+    l.build(0, neutral).traverse((o) => {
+      const g = (o as Mesh).geometry;
+      if (!g?.index) return;
+      const h = new Footing(g.attributes.position.array, g.index.array).at(0, 0);
+      expect(h === null || Number.isFinite(h)).toBe(true);
+    });
+  });
 });
