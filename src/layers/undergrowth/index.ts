@@ -18,7 +18,7 @@ import { HERBS, sizeOfHerb } from '../../trees/herbs';
 import { meadowOf, type Ground, type Meadow } from '../../trees/meadow';
 import { footprints, inSpots, onFootprint, sector } from '../settlements/footprint';
 import { isWorked } from '../../farmland/plots';
-import { fieldsOf, tuftAt, type Fields } from '../../farmland/standing';
+import { fieldsOf, inwards, tuftAt, type Fields } from '../../farmland/standing';
 import { coverAt } from '../settlements/site';
 import { dice } from '../vegetation';
 
@@ -69,7 +69,7 @@ const rooted = (pool: Picked): Placing => (p) => {
 
 let ctx: Ctx, pool: Picked, material: Material | undefined, shapes: BufferGeometry[] = [], stops: (() => void)[] = [], pads: Pad[] = [], meadow: Meadow, fields: Fields, room: (p: XY, into: Room) => Room, some = false;
 const patches = new Map<number, Patch>(), near: Room = { road: 0, water: 0 };
-let wanted: Patch[] = [], spot: XY = [Infinity, 0];
+let wanted: Patch[] = [], spot: XY = [Infinity, 0], height = 0;
 const out = new Float32Array(CELLS * CELLS * FIELDS), view = new Matrix4(), frustum = new Frustum(), at = new Vector3();
 
 function dress(style: StylePack) {
@@ -82,6 +82,8 @@ function dress(style: StylePack) {
 const lap = () => ctx.world.meta.xMax - ctx.world.meta.xMin, wrapNear = (dx: number) => dx - Math.round(dx / lap()) * lap();
 const spacing = () => SPACING[ctx.quality.tier] * FT, across = (rank: number) => spacing() * CELLS * 2 ** rank, reach = (rank: number) => REACH[ctx.quality.tier] * 2 ** rank * FT;
 
+/** Is this in a field that somebody works? */
+const isTilled = ([x, y]: XY) => { const q = inwards(x, y); return isWorked(q[0], q[1], coverAt(ctx.terrain, q)?.tilled ?? 0); };
 /** Seeds a patch: what grows at each of its points, and how the ground lies there. */
 function grow(c: Patch) {
   if (c.slot < 0) c.slot = pool.take();
@@ -100,7 +102,7 @@ function grow(c: Patch) {
     const cover = coverAt(ctx.terrain, p);
     if (!cover || cover.shore < 0 || cover.biome === Biome.City) continue;
     // In a field the crop stands instead, moved into its row.
-    const crop = isWorked(p[0], p[1], cover.tilled) ? tuftAt(fields, p[0], p[1], dice(i, j, 23), dice(i, j, 24)) : undefined;
+    const crop = isTilled(p) ? tuftAt(fields, p[0], p[1], dice(i, j, 23), dice(i, j, 24)) : undefined;
     if (crop === null || (crop?.rows && c.rank > 2)) continue; // a few plants of a row, far apart, look like shrubs
     if (crop) { p[0] = crop.x; p[1] = crop.y; }
     if (isFilled(pads, wrapNear(p[0]), p[1])) continue;
@@ -122,7 +124,7 @@ function drop(c: Patch) { if (c.slot >= 0) pool.give(c.slot); c.slot = -1; patch
 /** Lists the patches within reach of the eye, the nearest for its reach first, and lets go of those left behind. */
 function look() {
   const [px, py] = ctx.flight.pos, over = Math.max(0, ctx.camera.position.y - ctx.terrain.elevFt(ctx.flight.pos) * FT * ctx.space.exaggeration);
-  spot = [px, py];
+  spot = [px, py]; height = ctx.camera.position.y;
   wanted = [];
   const away = (c: Patch) => { const s = across(c.rank); return Math.hypot(Math.max(c.x - px, 0, px - c.x - s), Math.max(c.y - py, 0, py - c.y - s), over) / reach(c.rank); };
   for (const c of patches.values()) if (away(c) > 1.6) drop(c);
@@ -165,7 +167,7 @@ const undergrowth: Layer = {
     for (let k = 0; k < RANKS; k++) uReach.array[k] = reach(k);
     uDetail.value.fromArray(DETAIL[quality.tier]).multiplyScalar(FT);
     const until = performance.now() + (f.dt > 0.05 ? f.dt * 40 : SLICE_MS[quality.tier]);
-    if (Math.hypot(px - spot[0], py - spot[1]) > across(0) / 4) look();
+    if (Math.hypot(px - spot[0], py - spot[1], camera.position.y - height) > across(0) / 4) look();
     while (wanted.length) { const c = wanted.pop()!; if (patches.has(c.key) && c.stale) grow(c); if (performance.now() > until) break; }
     const { rows } = pool, over = camera.position.y;
     space.toScene([px, py], 0, at);

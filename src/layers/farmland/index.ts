@@ -59,7 +59,7 @@ const rooted = (pool: Picked): Placing => (p) => {
 
 let ctx: Ctx, pool: Picked, material: Material | undefined, shapes: BufferGeometry[] = [], stops: (() => void)[] = [], pads: Pad[] = [], fields: Fields, room: (p: XY, into: Room) => Room, some = false;
 const patches = new Map<string, Patch>(), squares = new Map<string, Patch[]>(), near: Room = { road: 0, water: 0 }, out = new Float32Array(HELD * FIELDS);
-let wanted: Patch[] = [], spot: XY = [Infinity, 0];
+let wanted: Patch[] = [], spot: XY = [Infinity, 0], height = 0;
 const view = new Matrix4(), frustum = new Frustum(), at = new Vector3();
 
 function dress(style: StylePack) {
@@ -103,9 +103,14 @@ function grow(c: Patch) {
     room(p, near);
     return near.road > half && near.water > half && !towns.some((t) => { const dx = wrapNear(p[0] - t.pos[0]), dy = p[1] - t.pos[1]; return t.spots ? inSpots(t.spots, dx, dy) : Math.hypot(dx, dy) < t.toward[sector(Math.atan2(dy, dx))]; });
   };
+  /** Steep parts of a field are left alone: is the ground tilled here, on either hand of a line? */
+  const tilled = ({ x, y }: { x: number; y: number }) => {
+    const k = 0.018 / Math.max(0.018, Math.hypot(c.x - x, c.y - y)), at = (way: number) => (coverAt(ctx.terrain, [x + (c.x - x) * k * way, y + (c.y - y) * k * way])?.tilled ?? 0) > 0;
+    return at(1) || at(-1);
+  };
   c.stale = false;
   c.elev = ctx.terrain.elevFt(mid);
-  const all = standingIn(fields, c.plot, c.i, c.j, worked, c.tall).filter((s) => free([s.x, s.y], 7)), need = Math.ceil(all.length / HELD);
+  const all = standingIn(fields, c.plot, c.i, c.j, worked, c.tall).filter((s) => tilled(s) && free([s.x, s.y], 7)), need = Math.ceil(all.length / HELD);
   while (c.slots.length > need) pool.give(c.slots.pop()!);
   while (c.slots.length < need) { const slot = pool.take(); if (slot < 0) break; c.slots.push(slot); }
   c.empty = !c.slots.length;
@@ -124,7 +129,7 @@ const over = () => Math.max(0, ctx.camera.position.y - ctx.terrain.elevFt(ctx.fl
 /** Lists the fields within reach of the eye, the nearest first, and lets go of those left behind. */
 function look() {
   const [px, py] = ctx.flight.pos, high = over(), away = (c: Patch) => Math.hypot(Math.max(0, Math.hypot(c.x - px, c.y - py) - c.r), high) / reachOf(c.tall);
-  spot = [px, py];
+  spot = [px, py]; height = ctx.camera.position.y;
   wanted = [];
   for (const c of patches.values()) if (away(c) > 1.45) drop(c);
   if (high > reachOf(true) * 1.15) return;
@@ -163,7 +168,7 @@ const farmland: Layer = {
     uFar.value = FAR[quality.tier]; uReach.value = REACH[quality.tier];
     uDetail.value.fromArray(DETAIL[quality.tier]);
     const until = performance.now() + (f.dt > 0.05 ? f.dt * 40 : SLICE_MS[quality.tier]);
-    if (Math.hypot(px - spot[0], py - spot[1]) > 0.02) look();
+    if (Math.hypot(px - spot[0], py - spot[1], camera.position.y - height) > 0.02) look();
     while (wanted.length) { const c = wanted.pop()!; if (c.stale && patches.get(keyOf(c)) === c) grow(c); if (performance.now() > until) break; }
     const { rows } = pool, eye = camera.position.y;
     space.toScene([px, py], 0, at);

@@ -7,6 +7,7 @@ import { fieldsOf, squaresNear, standingIn, tuftAt, type Standing } from './stan
 const regions = [{ id: 'two-rivers', rings: [[[-200, -200], [200, -200], [200, 200], [-200, 200]]] }] as unknown as Region[];
 const world = { meta: { xMin: -1000, xMax: 1000, yMin: -500, yMax: 500 }, regions } as unknown as World, f = fieldsOf(world);
 const mile = plotsOf(3, 5), all = (worked: (p: (typeof mile)[number]) => boolean = () => true) => mile.map((p) => ({ p, low: standingIn(f, p, 3, 5, worked, false), tall: standingIn(f, p, 3, 5, worked, true) }));
+const kindsOf = (p: (typeof mile)[number]) => [p.west, p.east, p.south, p.north].filter((by) => f.edge(p.seed, by, 3, 5) !== 'none').length;
 /** Feet from a place to the sides of its field. */
 function toSide({ x, y }: { x: number; y: number }) { const { plot: p, u, v } = plotAt(x, y); return { p, far: Math.min(u - p.x0, p.x0 + p.w - u, v - p.y0, p.y0 + p.h - v) * FEET_PER_MILE }; }
 const lines = (s: Standing[]) => s.filter((t) => ['hedge', 'wall', 'rail'].includes(t.kind));
@@ -33,8 +34,9 @@ describe('what stands in the fields', () => {
     expect(all(() => false).flatMap((a) => [...a.low, ...a.tall])).toEqual([]);
     // One worked field alone still has all the lines round it, whichever field looks after them.
     const one = mile.find((p) => [p.west, p.east, p.south, p.north].every((by) => !isLane(by)))!, round = all((p) => p === one).flatMap(({ low }) => lines(low));
+    expect(round.some((s) => s.kind === 'rail') || kindsOf(one) === 0).toBe(true); // its gate, unless it has no line to put one in
     for (const s of round) { const [u, v] = bend(s.x, s.y), q = one; expect(u).toBeGreaterThan(3 + q.x0 - 0.002); expect(u).toBeLessThan(3 + q.x0 + q.w + 0.002); expect(v).toBeGreaterThan(5 + q.y0 - 0.002); expect(v).toBeLessThan(5 + q.y0 + q.h + 0.002); }
-    const kinds = [one.west, one.east, one.south, one.north].filter((by) => f.edge(one.seed, by, 3, 5) !== 'none').length;
+    const kinds = kindsOf(one);
     expect(round.length).toBeGreaterThan(kinds * 12);
   });
   it('puts beasts, haycocks and fruit trees in the fields meant for them, clear of the edge', () => {

@@ -22,6 +22,8 @@ export const PIECE = 12;
 const HEDGEROW = 22;
 /** Feet of grass round a field, where the plough turns. As in the style's ground. */
 const BALK = 9;
+/** Miles. The same as in `farm` in the style's ground. */
+const INWARDS = 0.018;
 
 export type Fields = ReturnType<typeof fieldsOf>;
 const made = new WeakMap<object, { land(seed: number, i: number, j: number): Land }>();
@@ -45,6 +47,12 @@ export function fieldsOf(world: Pick<World, 'meta' | 'regions'>) {
 /** Is this hay cut, and standing in cocks? */
 export const isMown = ({ seed, node }: Plot) => lot(seed, node, 8) < 0.45;
 
+/** From a place a little way towards the middle of its field, as the ground's shader does before it asks how much is tilled
+ *  there: the tiles are too coarse to tell two fields apart right at the line between them. */
+export function inwards(x: number, y: number): [number, number] {
+  const { plot: p, u, v } = plotAt(x, y), dx = p.x0 + p.w / 2 - u, dy = p.y0 + p.h / 2 - v, k = Math.min(1, INWARDS / Math.max(1e-6, Math.hypot(dx, dy)));
+  return [x + dx * k, y + dy * k];
+}
 /** One tuft of what grows in a field. */
 export interface Tuft { x: number; y: number; herb: Herb; size: number; /** Does it stand in rows? */ rows?: boolean }
 /** Which crop is which herb, how big, how much of the ground it covers, and the feet between its rows: 0 for none. */
@@ -83,8 +91,8 @@ export function standingIn(f: Fields, p: Plot, i: number, j: number, worked: (p:
   const own = (salt: number) => lot(seed + Math.imul(node, 7919), ++n, salt);
   const add = (kind: Kind, [x, y]: readonly [number, number], turn: number, size = 1) => { out.push({ kind, x, y, turn, size, shade: 0.86 + 0.28 * own(31), seed: Math.max(1e-4, own(32)) }); };
 
-  const sides = [['west', x0, y0, x0, y1], ['east', x1, y0, x1, y1], ['south', x0, y0, x1, y0], ['north', x0, y1, x1, y1]] as const, lanes = sides.filter(([s]) => isLane(p[s]));
-  const way = (lanes.length ? lanes : sides)[Math.floor(lot(seed, node, 9) * (lanes.length || 4))][0]; // the side its gate is on
+  const sides = [['west', x0, y0, x0, y1], ['east', x1, y0, x1, y1], ['south', x0, y0, x1, y0], ['north', x0, y1, x1, y1]] as const, lanes = sides.filter(([s]) => isLane(p[s])), ways = lanes.length ? lanes : sides.filter(([s]) => s === 'east' || s === 'north');
+  const way = ways[Math.floor(lot(seed, node, 9) * ways.length)][0]; // the side its gate is on
   for (const [side, ax, ay, bx, by] of sides) {
     const cut = p[side], lane = isLane(cut);
     if (lane ? !mine : side === 'west' || side === 'south') continue;
@@ -118,8 +126,9 @@ export function standingIn(f: Fields, p: Plot, i: number, j: number, worked: (p:
     const kind = BEASTS[pick(f.land(seed, i, j).beasts, lot(seed, node, 14))], few = kind === 'sheep' || kind === 'goat', count = Math.round((few ? 9 : 3) + (few ? 16 : 6) * lot(seed, node, 15)), turn = lot(seed, node, 16) * TAU;
     // A flock keeps together and mostly looks one way. Cattle and horses spread out.
     const wide = few ? 0.16 : 0.3, cx = x0 + (x1 - x0) * (0.3 + 0.4 * lot(seed, node, 17)), cy = y0 + (y1 - y0) * (0.3 + 0.4 * lot(seed, node, 18)), all: [number, number][] = [];
+    const room = Math.min(cx - x0, x1 - cx, cy - y0, y1 - cy) - (BALK + 4) * FT;
     for (let k = 0; k < count; k++) {
-      const r = Math.sqrt((k + 0.5) / count) * wide * Math.min(x1 - x0, y1 - y0) * (0.8 + 0.4 * own(40)), a = k * 2.39996 + turn, at = unbend(cx + r * Math.cos(a), cy + r * Math.sin(a)), space = sizeOfStock(kind)[0] * 1.15 * FT;
+      const r = Math.min(room, Math.sqrt((k + 0.5) / count) * wide * Math.min(x1 - x0, y1 - y0) * (0.8 + 0.4 * own(40))), a = k * 2.39996 + turn, at = unbend(cx + r * Math.cos(a), cy + r * Math.sin(a)), space = sizeOfStock(kind)[0] * 1.15 * FT;
       if (all.some((o) => Math.hypot(o[0] - at[0], o[1] - at[1]) < space)) continue;
       all.push(at);
       add(kind, at, turn + (own(41) - 0.5) * 2.6, 0.84 + 0.24 * own(42));

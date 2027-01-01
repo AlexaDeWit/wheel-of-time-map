@@ -53,7 +53,9 @@ describe('the farmland', () => {
     const a = start(1);
     a.look([0.2, 0.3], 9000);
     expect(a.things().size).toBe(0);
-    a.look([0.2, 0.3]); a.lift(160); a.look([0.2, 0.3]);
+    a.look([0.2, 0.3]); // straight down
+    expect(a.things().size).toBeGreaterThan(500);
+    a.lift(160); a.look([0.2, 0.3]);
     expect([...new Set([...a.things().values()].map((v) => Math.round(v[9])))]).toEqual([160]);
   });
 });
