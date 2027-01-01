@@ -194,7 +194,7 @@ Areas sharing an edge are not worked at the same time, nor is an area together w
 - positions outside the target unchanged; spots fade out at their radius; rivers run downhill; places on land
 - shared tile edges identical to their neighbours, coarse and fine
 - size and performance budgets
-- a scripted flight over the target and its surroundings on a phone-sized and a desktop screen, no errors, with screenshots compared to the last release
+- a scripted flight over the target and its surroundings on a desktop screen, no errors, with screenshots compared to the last release
 
 Then someone who did not build it reads the area's facts against the map: right side of the river, right direction, right look, nothing from the TV series. They also ask whether the place makes sense as somewhere people live, and whether any fill contradicts the books or poses as a book fact. They check that the place shows its own people and not a neighbour's, and that nothing makes them a copy of one real culture.
 

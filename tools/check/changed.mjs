@@ -32,7 +32,7 @@ export function plan(files, since = 'origin/main') {
   }
   const app = files.filter((f) => code(f) || ALL.test(f));
   // The desktop flight takes three times as long, so it is left to GitHub and `npm run check`.
-  if (app.some((f) => !GALLERY.test(f) && !/\.test\.\w+$/.test(f))) run.push('npm run build', 'npm run flight -- --screen phone');
+  if (app.some((f) => !GALLERY.test(f) && !/\.test\.\w+$/.test(f))) run.push('npm run build', 'npm run flight');
   else if (app.length) run.push('npm run build');
   return run;
 }

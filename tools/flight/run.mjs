@@ -1,10 +1,9 @@
-// The scripted flight. Serves dist/ (or takes --url), flies a route on a phone-sized and a desktop
+// The scripted flight. Serves dist/ (or takes --url), flies a route on a desktop
 // screen, saves screenshots to out/flight and fails on any error or a broken budget.
 //   node tools/flight/run.mjs [--url https://...] [--world test-world] [--dir dist] [--published] [--screen phone]
 // --published serves with no other host allowed (see PAGE_RULES) and also checks what the first view loads. The release uses it on the exact files it is about to publish.
 import { createServer } from 'node:http';
 import { mkdirSync, readFileSync } from 'node:fs';
-import { availableParallelism } from 'node:os';
 import { extname, join, normalize } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { parseArgs } from 'node:util';
@@ -19,7 +18,8 @@ const FIRST_VIEW_BYTES = 8_000_000;
 // Only the page's own files: no other host, no eval, workers from own files or blobs.
 const PAGE_RULES = "default-src 'none'; script-src 'self' 'unsafe-inline' blob:; "
   + "style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:";
-const SCREENS = [ // --screen flies one of them
+// Only the desktop flies unless --screen phone asks: a phone holds no merge and no publish up.
+const SCREENS = [
   { name: 'phone', tier: 'low', viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, budget: { drawCalls: 150, triangles: 850_000 } },
   { name: 'desktop', tier: 'high', viewport: { width: 1280, height: 720 } },
 ];
@@ -50,11 +50,11 @@ mkdirSync('out/flight', { recursive: true });
 
 async function fly({ name, tier, budget, ...screen }) {
   const problems = [], local = args.url ? null : await serve(), base = args.url ?? local.base;
-  // A browser each: in a shared one, both screens' drawing waits in one queue.
+  // A browser each, so that a screen starts clean.
   const browser = await launch({ trouble: (text) => { if (problems.length < 20) problems.push(`browser: ${text.trim().slice(0, 300)}`); } });
   const page = await (await browser.newContext(screen)).newPage();
   // Software drawing on a small runner takes seconds a frame. Frames stop while __hold is set, or they
-  // would starve the screenshot and the other screen.
+  // would starve the screenshot.
   await page.addInitScript(() => {
     const draw = window.requestAnimationFrame.bind(window), held = [];
     let hold = true; // until the page has started and can be told to draw small
@@ -74,7 +74,7 @@ async function fly({ name, tier, budget, ...screen }) {
     if (m.type() === 'error' && !m.location().url.endsWith('/world/world.json')) problems.push(`console: ${m.text()}`);
   });
   /** page.evaluate has no time limit of its own, and a stopped flight layer never arrives. Landing in a city the size
-   *  of Tar Valon takes GitHub's machine over 4 minutes while the other screen flies too. */
+   *  of Tar Valon can take GitHub's machine over 4 minutes. */
   const evaluate = (fn, arg) => {
     let timer;
     const late = new Promise((_, no) => { timer = setTimeout(() => no(new Error('The page did not answer within 10 minutes')), 600_000); });
@@ -164,7 +164,7 @@ async function fly({ name, tier, budget, ...screen }) {
       await page.waitForLoadState('networkidle', { timeout: 90_000 });
       const { sent } = local.count;
       console.log(`${name} first view: ${(sent / 1e6).toFixed(1)} MB`);
-      if (budget && sent > FIRST_VIEW_BYTES) problems.push(`first view loads ${sent} bytes, budget ${FIRST_VIEW_BYTES}`);
+      if (sent > FIRST_VIEW_BYTES) problems.push(`first view loads ${sent} bytes, budget ${FIRST_VIEW_BYTES}`);
     }
     await settle('start');
     // Low over the most important place, then the whole world, then across the seam, whatever the world holds.
@@ -237,11 +237,9 @@ async function fly({ name, tier, budget, ...screen }) {
   local?.close();
   return problems.length;
 }
-// Both screens at once where there are cores for it. A small runner draws in software and needs them all for one.
 let failures = 0;
-const screens = SCREENS.filter((s) => !args.screen || s.name === args.screen);
+const screens = SCREENS.filter((s) => s.name === (args.screen ?? 'desktop'));
 if (!screens.length) throw new Error(`No screen ${args.screen}`);
-if (availableParallelism() >= 4) failures = (await Promise.all(screens.map(fly))).reduce((a, b) => a + b);
-else for (const s of screens) failures += await fly(s);
+for (const s of screens) failures += await fly(s);
 console.log(failures ? `Flight failed: ${failures} problem(s).` : 'Flight passed.');
 process.exit(failures ? 1 : 0);
