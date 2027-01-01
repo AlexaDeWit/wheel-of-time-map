@@ -123,7 +123,9 @@ class Baked(unittest.TestCase):
         plain.build()
         plain.finish()
         x, y = (a.ravel() for a in np.meshgrid(np.arange(0, 400, 2.0), np.arange(0, 300, 2.0)))
-        idx, h = plain.read(x, y, 2.0)
+        idx, h, share = plain.read(x, y, 2.0)
+        self.assertLess(h.max(), 2.1 * 300)
+        self.assertLess(share[np.minimum(x[idx], y[idx]) < 2].max(), 0.1)  # no step where a grid ends
         west, east = (h[(x[idx] > a) & (x[idx] < a + 120) & (y[idx] > 60) & (y[idx] < 240)] for a in (40, 240))
         self.assertLess(west.std() * 4, east.std())
         self.assertGreater(np.ptp(east), 200)

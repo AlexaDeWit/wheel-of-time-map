@@ -2,7 +2,7 @@
 
 Each continent is one grid. The land rises a little everywhere, as much as its `relief` says, while streams run to
 the sea and to the rivers of the map and cut it down. Low divides, branching valleys and swells come out of that,
-and every valley leads to water. The result is feet to add to the broad height of the land.
+and only the hills above the valley floors are kept: feet to add to the broad height of the land.
 """
 import hashlib
 import multiprocessing as mp
@@ -17,6 +17,7 @@ from noise import LAP, fbm, smooth, warp, wrap_x
 
 CELLS = 3_000_000  # of a grid, about 3.5 miles apart in the Westlands
 STEPS, DT = 30, 5.0   # long steps, so that streams reach the heart of a continent
+FADE = 40.0        # miles over which a grid fades out at its edges
 WINDOW = 24.0      # miles over which relief is measured, from valley floor to crest
 
 
@@ -62,11 +63,14 @@ class Plain:
         grid = ndimage.gaussian_filter(grid, 0.8)  # creep rounds the crests
         n = int(WINDOW / self.cell) | 1
         floor = ndimage.minimum_filter(grid, n)
-        local = ndimage.maximum_filter(grid, n) - floor
-        # Far from the sea the valleys themselves lie high. The broad height of the land is not ours to set, so most of that goes.
-        grid = np.maximum(grid - 0.7 * ndimage.gaussian_filter(floor, 0.5 * n), 0)
-        inner = ndimage.minimum_filter(land, n) & (want > 30)
-        self.grid = (grid / np.median(local[inner] / want[inner])).astype(np.float32) if inner.any() else np.zeros(self.shape, np.float32)
+        local = ndimage.gaussian_filter(ndimage.maximum_filter(grid, n) - floor, 0.5 * n)
+        # The broad height of the land is not ours to set: only what rises above the valley floors is kept. It is
+        # stretched from place to place until the relief is the one asked for, and never more than twice that.
+        above = np.maximum(grid - ndimage.gaussian_filter(floor, 0.35 * n), 0)
+        asked = ndimage.gaussian_filter(want, 2)
+        grid = 1.25 * above * asked / np.maximum(local, 1e-3)
+        most = 2 * np.maximum(asked, 1)
+        self.grid = np.where(land, most * np.tanh(grid / most), 0).astype(np.float32)
 
     def _water(self, land):
         bed = np.full(self.shape, np.nan)
@@ -85,7 +89,8 @@ class Plain:
         self.levels = {}
 
     def read(self, x, y, step):
-        """(indices, feet to add) for the points in reach, or None."""
+        """(indices, feet to add, share of it that holds) for the points in reach, or None. The share falls to 0
+        towards the edges of the grid, which may cross land of the ice caps."""
         dx = x - self.x0
         dx = dx - np.floor(dx / LAP) * LAP
         c, r = dx / self.cell, (y - self.y0) / self.cell
@@ -99,7 +104,9 @@ class Plain:
         px, py = x[idx], y[idx]
         wx, wy = warp(px, py, 9 * self.cell, 1.5 * self.cell, step, self.seed + 3)  # hides the eight directions of the grid
         at = np.stack([r[idx] + (wy - py) / self.cell, c[idx] + (wx - px) / self.cell])
-        return idx, np.maximum(ndimage.map_coordinates(self.levels[blur], at, order=2, prefilter=False, mode="nearest"), 0)
+        inside = np.minimum(np.minimum(c[idx], self.shape[1] - 1 - c[idx]), np.minimum(r[idx], self.shape[0] - 1 - r[idx])) * self.cell
+        share = smooth((inside - 4 * self.cell) / FADE)
+        return idx, share * np.maximum(ndimage.map_coordinates(self.levels[blur], at, order=2, prefilter=False, mode="nearest"), 0), share
 
 
 def boxes(rings, least=300):

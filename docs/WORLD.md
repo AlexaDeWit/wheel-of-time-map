@@ -43,11 +43,11 @@ Results are kept in `out/ranges`, so only the first bake after a change to a ran
 
 ## Low country
 
-`tools/bake/plains.py` works out each continent the same way on one grid of about 3.5 miles a cell: the ground rises a little everywhere, and streams run to the sea and to the rivers of the map and cut it down. So low divides and branching valleys lead to water. This takes about a minute when `geometry.json` or the code has changed, and the result is kept in `out/ranges`.
+`tools/bake/plains.py` works out each continent the same way on one grid of about 3.5 miles a cell: the ground rises a little everywhere, and streams run to the sea and to the rivers of the map and cut it down. Low divides and branching valleys come out of that. Only the hills above the valley floors are kept, stretched until their relief is the one asked for, since the broad height of the land comes from `upland` and the distance to the sea. So near the map's rivers the valleys lead down to them, but far inland a valley may end in a slight hollow. Each river runs near the lowest land for 30 miles on either side, and country that would still lie below it is raised with its hills. This takes about a minute when `geometry.json` or the code has changed, and the result is kept in `out/ranges`.
 
 How hilly a country is comes from `relief`. `RELIEF` in `tools/solve/design.py` holds it with the reason: told by the books, inferred or ours. Flat land is a finding, never a default: a country with no entry rolls as its kind of ground does, and a little more or less from place to place. The novels call nearly all low country rolling or hilly. They tell of flat land at the city of Tear, on the east bank of the Arinelle, on a heath in Illian, and in the south of Shienar, where it still rolls gently. Round Tar Valon the plain is "relatively flat" but has slow swells, low hills and hidden valleys. The feet, and the shape of each valley, are invention.
 
-Hills narrower than about 8 miles are too fine for the tiles. The map grows them as people fly closer (`growTile()` in `src/layers/terrain/prepare.ts`), higher where the baked ground is steeper, so what is flat here stays flat there.
+Hills narrower than about 8 miles are too fine for the tiles. The map grows them as people fly closer (`growTile()` in `src/layers/terrain/prepare.ts`), higher where the baked ground is steeper, so nearly level ground here stays nearly level there.
 
 ## Rules for changing `tools/bake`
 
