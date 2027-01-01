@@ -1,6 +1,7 @@
 // Reads the ground round one town: the roads that reach it, and the water it can't build on.
 import { Biome, FEET_PER_MILE, type Ctx, type Line, type Terrain, type XY } from '../../contracts';
-import { COUNTRY, type Country, type Neighbour } from './country';
+import { COUNTRY } from './basics';
+import type { Country, Neighbour } from './country';
 import type { Setting } from './plan';
 
 /** Not in the contract yet: the terrain layer may offer it later. */

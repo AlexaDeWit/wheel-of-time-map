@@ -109,7 +109,5 @@
    {"near": ["aringill", "caemlyn"], "by": "riverboat", "after": "any day now, or already, as Alviarin puts it", "what": "They are to land in Andor, split into small groups, keep away from villages and meet again near Caemlyn.", "basis": "inferred", "why": "Nobody sees them land. This is what Elaida and Alviarin expect, and no town is named.", "src": [{"book": "ACoS", "ch": 32}]}
   ]}
  ],
- "doubts": [
-  {"about": ["kins-farm", "ebou-dar"], "what": "The Kin’s farm is too far from Ebou Dar. Reanne puts it a few miles north, across the river. In the next book the riders come out of a gateway some miles north of the city and are there in under two hours, and from the hill above it the city is just out of sight. The map has it 38 miles from the city.", "suggest": "Bring it to within about 15 miles, a little east of north, on the bank across from the palace. Its position error is 60, so nothing else need move.", "src": [{"book": "ACoS", "ch": 39}, {"book": "TPoD", "ch": 1}, {"book": "TPoD", "ch": 2}, {"book": "TPoD", "ch": 3}, {"book": "TPoD", "ch": 5}]}
- ]
+ "doubts": []
 }
