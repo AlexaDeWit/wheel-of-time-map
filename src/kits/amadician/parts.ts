@@ -8,8 +8,9 @@ import { PANTILE, SLATES, pitched } from '../roofs';
 import { mine as shienar } from '../shienar/parts';
 import { parts as west } from '../two-rivers/parts';
 import { emblems } from './emblems';
+import { fortress } from './fortress-parts';
 
-const slates = pitched(SLATES, [8, 14, 30]), broad = pitched(PANTILE, [14, 24, 62]), long = pitched(PANTILE, [16, 18, 37]), high = pitched(SLATES, [10, 20, 44]);
+const slates = pitched(SLATES, [8, 14, 30]), broad = pitched(PANTILE, [14, 24, 62]), long = pitched(PANTILE, [16, 18, 37]), high = pitched(SLATES, [10, 20, 44]), hall = pitched(SLATES, [13, 26, 70]);
 const FROM_WEST = ['thatch', 'thatch-end', 'boards', 'footing', 'door', 'barn-door', 'window', 'window-small', 'chimney'] as const;
 const FROM_ANDOR = ['ashlar', 'ashlar-high', 'brick', 'brick-high', 'quoins', 'band', 'cornice', 'surround', 'casement', 'window-tall', 'portal', 'door-arched', 'dormer', 'dormer-roof', 'chimney-brick', 'chimney-stack', 'tiles', 'tiles-end'] as const;
 const pane = (m: Model, x0: number, y0: number, x1: number, y1: number, z: number) => m.quad([x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]);
@@ -119,8 +120,8 @@ function horse(m: Model, sides: number) {
 }
 
 export const parts: Forms = {
-  ...Object.fromEntries(FROM_WEST.map((k) => [k, west[k]])), ...Object.fromEntries(FROM_ANDOR.map((k) => [k, andor[k]])), spire: north.spire, forge: shienar.forge, ...emblems,
-  slates: slates.bay, 'slates-end': slates.end, 'tiles-broad': broad.bay, 'tiles-broad-end': broad.end, 'slates-broad': high.bay, 'slates-broad-end': high.end, 'tiles-long': long.bay, 'tiles-long-end': long.end,
+  ...Object.fromEntries(FROM_WEST.map((k) => [k, west[k]])), ...Object.fromEntries(FROM_ANDOR.map((k) => [k, andor[k]])), spire: north.spire, forge: shienar.forge, ...emblems, ...fortress,
+  slates: slates.bay, 'slates-end': slates.end, 'tiles-broad': broad.bay, 'tiles-broad-end': broad.end, 'slates-broad': high.bay, 'slates-broad-end': high.end, 'slates-hall': hall.bay, 'slates-hall-end': hall.end, 'tiles-long': long.bay, 'tiles-long-end': long.end,
   fieldstone,
   /** The edge of a great foundation: a course that stands out, and a row of blocks under it. */
   coping: { size: [30, 3, 2], stretch: 1.5, fine: (m) => { m.at(0.95).slab(-15, 0, 0, 15, 0.5, 0.5).at(1.04).slab(-15, 1.7, 0, 15, 3, 1.9); for (let i = 0; i < 12; i++) { const x = -13.75 + i * 2.5; m.at(0.94).box(x - 0.6, 0.5, 0, x + 0.6, 1.7, 1.4, 'kt'); } }, plain: (m) => m.at(0.9).slab(-15, 0, 0, 15, 1.7, 0.6).at(1.04).slab(-15, 1.7, 0, 15, 3, 1.9) },

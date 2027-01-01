@@ -94,6 +94,10 @@ For tile, slate or shingle, don't model a roof by hand. `pitched(cover, [bay, he
 
 **Wooden houses on a stone hill** (`amadician/shell.ts`). `foundation()` makes the base, with the ramp and the parapet put on its front, and `timber()` raises storeys with a balcony round each. Carving in the wall's own wood vanishes unless it is brighter than the wall: pass the trim a shade of `CARVED`.
 
+**A great round hall one can go into** (`amadician/fortress-parts.ts`). The Dome of Truth is a ring of 32 equal sides, so one wall bay, one alcove and one column serve all the way round, and a way in is a side left out. The dome has an outer skin and an inner one, each a single part that faces one way. A windowless room shows sky at every gap: let the ceiling reach past what it meets. `pierced()` in `amadician/fortress.ts` makes a wall with slits one can really see out of.
+
+**Gray stone** is white stone in the dye of slate (`GRAY` in `amadician/mats.ts`). Name such a dye in the kit's `lasts`, or a ruin loses those walls as if they were wood.
+
 **Corners that turn up**, as in Tear, are detail laid over the town's own hip: `corners()` in `tear/build.ts` puts two sweeps and a horn on each corner. One piece fits a roof of any shape, because each is stretched by the two slopes it joins. So the far house still fits, and nothing of the plain roof has to change.
 
 **A frieze under the eaves**, as in Ghealdan, needs room above the top windows. Give the row of windows a limit to stay below: `frieze()` and `rows()` in `ghealdanin/build.ts`.
