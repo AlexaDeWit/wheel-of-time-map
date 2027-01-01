@@ -154,6 +154,8 @@ export interface Building {
   says: readonly Say[];
   build(b: Raise): void;
 }
+/** What comes in when a building is left alone: trees and creepers, or sand, scrub and wind. See ruin.ts. */
+export type Land = 'forest' | 'dry';
 /** All that one culture builds with. `id` is its folder. */
 export interface CultureKit {
   id: string; name: string;
@@ -161,6 +163,8 @@ export interface CultureKit {
   people: string;
   /** What outlives its roof when a building is left alone. Anything else rots. See ruin.ts. */
   lasts: readonly Mat[];
+  /** `forest` if not given. */
+  land?: Land;
   parts: Forms; houses: readonly House[]; buildings: readonly Building[];
 }
 
