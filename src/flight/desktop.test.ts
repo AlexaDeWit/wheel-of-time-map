@@ -217,6 +217,35 @@ describe('mouse and keys', () => {
     send('pointermove', { movementX: 50, buttons: 0 }); // the release was never told
     expect(doc.pointerLockElement).toBe(null);
   });
+  it('zooms in without springing back after flying with the keys', () => {
+    for (const up of [3000, 1]) for (const ahead of [1, -1]) for (const wait of [1, 20]) {
+      const { rig, hands, send } = setup();
+      rig.place([0, 0], up, 0, -60);
+      fly(rig, { ahead }, 1);
+      let low = Infinity;
+      for (let i = 0; i < 90; i++) {
+        if (i >= wait && i < wait + 8) send('wheel', { deltaY: -100 });
+        hands.frame(1 / 60);
+        rig.step(1 / 60, { ...none, free: false });
+        if (i < wait) continue;
+        expect(rig.y).toBeLessThanOrEqual(low * (1 + 1e-9));
+        low = rig.y;
+      }
+    }
+  });
+  it('zooms while W is held, without being pulled back up', () => {
+    const { rig, hands, send } = setup();
+    rig.place([0, 0], 30, 0, -5);
+    fly(rig, { ahead: 1 }, 1);
+    let low = Infinity;
+    for (let i = 0; i < 60; i++) {
+      if (i < 8) send('wheel', { deltaY: -100 });
+      hands.frame(1 / 60, true);
+      rig.step(1 / 60, { ...none, ahead: 1 });
+      expect(rig.y).toBeLessThanOrEqual(low * (1 + 1e-9));
+      low = rig.y;
+    }
+  });
   it('reads Space as up and C as down, Shift as faster, and the keys at rest as nothing', () => {
     const { page } = setup();
     listenForKeys(() => true, () => {}, () => {}, off.signal);
