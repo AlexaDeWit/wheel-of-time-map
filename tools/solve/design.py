@@ -56,6 +56,11 @@ MOVE = {
     "harad-dakar": ([330, 270], "Hardan's ruined capital, south of the upper Erinin."),
     "tarwins-gap": ([690, 772], "Where the Spine meets the Mountains of Dhoom."), "niamh-passes": ([793, 505], "Source of the Erinin."),
     # The Spine and what stands by it
+    # Stedding that the books only place by a river or a border.
+    "stedding-leitiang": ([-905, 265], "In the forests north of the River Ivo, which is not drawn yet.", 150), "stedding-shamendar": ([-690, 105], "In the forests north of the River Ivo, which is not drawn yet.", 150),
+    "stedding-taishin": ([-770, 215], "In the forests north of the River Ivo, which is not drawn yet.", 150), "stedding-tsochan": ([-845, 95], "In the forests north of the River Ivo, which is not drawn yet.", 150),
+    "stedding-mintai": ([-1284, 8], "In the northern Mountains of Mist, above the Dhagon.", 60), "stedding-wenchen": ([-1268, 88], "In the northern Mountains of Mist, above the Dhagon.", 60),
+    "abandoned-stedding-arafel": ([265, 681], "On the edge of the Blight in Arafel.", 150), "abandoned-stedding-arad-doman": ([-1465, -105], "In the forests of Arad Doman.", 200),
     "stedding-qichen": ([770, 700], "North end of the Spine."), "stedding-sanshen": ([785, 640], "North end of the Spine, apart from Qichen."),
     "stedding-taijing": ([632, -985], "In the southern Spine."), "stedding-kolomon": ([645, -1060], "Between Taijing and Daiting."), "stedding-daiting": ([655, -1180], "North of Shangtai."),
     "stedding-cantoine": ([570, -985], "West of Taijing, north of the Iralell."), "stedding-shangtai": ([652, -1262], "East side of the Spine, level with Haddon Mirk."), "stedding-shangtai-waygate": ([652.6, -1261], "Just outside the stedding."),

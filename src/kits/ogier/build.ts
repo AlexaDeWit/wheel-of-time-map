@@ -52,11 +52,12 @@ export function hall(b: Raise) {
 export function greatTree(b: Raise, x: number, z: number, big = 1) {
   const at = b.from(x, 0, z, b.rng() * 6.283), up = 356 * big, leaf = b.between(0.94, 1.1), s = (w: number, h: number, d: number): [number, number, number] => [w * big, h * big, d * big];
   at.put('wild-great-trunk', 'trunk', 0, 0, 0, { size: s(84, 356, 84), seen: 0 }).put('wild-great-bark', 'trunk', 0, 0, 0, { size: s(84, 356, 84), seen: 2 });
-  at.put('wild-great-limbs', 'trunk', 0, up, 0, { size: s(350, 200, 350), seen: 0 });
+  at.put('wild-great-limbs', 'trunk', 0, up, 0, { size: s(350, 200, 350), seen: 0 }).put('wild-great-boughs', 'trunk', 0, up, 0, { size: s(350, 200, 350), seen: 6 });
   for (let i = 0; i < 9; i++) { const a = ((i + 0.3 * (at.rng() - 0.5)) / 9) * 6.283, r = 76 * big; at.from(-Math.sin(a) * r, 0, Math.cos(a) * r, a).put('wild-great-root', 'trunk', 0, 0, 0, { size: s(28 * (at.rng() < 0.5 ? 1 : 1.2), 6, 100), seen: 0 }); }
   for (const [n, r, y, w, h, shade] of [[13, 168, 4, 118, 62, 0.94], [10, 120, 50, 126, 74, 1.02], [6, 66, 94, 128, 82, 1.1], [1, 0, 138, 146, 88, 1.16]] as const) for (let i = 0; i < n; i++) {
     const a = ((i + 0.35 * at.rng() + n * 0.1) / n) * 6.283, k = at.between(0.9, 1.14);
-    at.put('wild-great-leaves', GREAT, r * big * Math.cos(a), up + (y + at.between(-10, 10)) * big, r * big * Math.sin(a), { size: s(w * k, h, w * k), turn: at.rng() * 6, seen: 0, shade: shade * leaf * 1.15 });
+    const bough = at.from(r * big * Math.cos(a), up + (y + at.between(-10, 10)) * big, r * big * Math.sin(a), at.rng() * 6), how = { size: s(w * k, h, w * k), shade: shade * leaf * 1.15 };
+    bough.put('wild-great-leaves', GREAT, 0, 0, 0, { ...how, seen: 0 }).put('wild-great-sprays', GREAT, 0, 0, 0, { ...how, seen: 5 });
   }
 }
 /** An ordinary tree, `high` feet tall: oak, beech, paperbark or pine. */
