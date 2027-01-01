@@ -8,6 +8,4 @@ A 3D map of the world of Robert Jordan's *The Wheel of Time*, explored by flying
 
 ## License
 
-This project's own code and writing are under the [BSD 3-Clause License](LICENSE). That gives no rights in *The Wheel of Time* itself: its world, names, characters and text belong to their owners. This is an unofficial fan project, not connected with or endorsed by them.
-
-Files from others keep their own licenses. The Almendra font is under the [SIL Open Font License](src/styles/woven/OFL.txt).
+This project's own code and writing are under the [BSD 3-Clause License](LICENSE). This is an unofficial fan project: the names, places and story of *The Wheel of Time* belong to their owners and aren't licensed here. See the [notice](NOTICE.md).
