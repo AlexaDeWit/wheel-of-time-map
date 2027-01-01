@@ -17,7 +17,7 @@ import { isWet, survey, type Clear } from './site';
 
 const BUDGET = { low: 9_500, mid: 14_000, high: 42_000 } as const; // far parts drawn at once
 /** Near parts drawn at once. Over this, details come in later. */
-const NEAR = { low: 14_000, mid: 24_000, high: 60_000 } as const;
+const NEAR = { low: 18_000, mid: 28_000, high: 60_000 } as const;
 /** How many pixels high a thing is when it begins to show. It is fully there at twice that. */
 const BEGINS = { low: 2.6, mid: 2, high: 1.6 } as const;
 const ROWS = 3000;  // districts drawn at once, at most
@@ -204,6 +204,9 @@ let rows: { t: TownState; houses: number; marks: number; share: number; fields: 
 /** How far off things begin to show, as a share of what BEGINS asks for, and how thinly far houses stand. Both
  *  move slowly, so that a busy view loses detail without a jump. */
 let finer = 1, thinned = 1;
+/** Where the camera looked when the picture was last chosen, and how far it turned in that time, doubled. */
+const facing = new Vector3(), aim = new Vector3();
+let turning = 0;
 
 /** Decides how much of each district to draw, from its size on screen, within the budget. */
 function choose(): { batches: Batch[]; show: Show }[] {
@@ -223,7 +226,7 @@ function choose(): { batches: Batch[]; show: Show }[] {
       ball.center.set(at.x + d.x * k, (d.elevFt / FEET_PER_MILE) * ctx.space.exaggeration, at.z + d.z * k);
       const away = camera.position.distanceTo(ball.center);
       d.feet = Math.max(1, away / k - d.half * 1.45); // from its nearest corner
-      ball.radius = (d.half * 1.5 + 300) * k + away * 0.2; // wide enough for a turn of the head before the next look
+      ball.radius = (d.half * 1.45 + 60) * k + away * (0.07 + turning); // room for a turn of the head before the next look
       d.inView = t.inView && (t.px < SMALL || frustum.intersectsSphere(ball));
       if (d.inView) seen.push({ t, d, px: ((2 * d.half * k) / Math.max(away, d.half * k)) * pixels(), feet: d.feet });
     }
@@ -395,8 +398,12 @@ const settlements: Layer = {
     }
     uSeen.value = (pixels() / BEGINS[quality.tier]) * finer;
     checkAt -= f.dt;
+    camera.getWorldDirection(aim);
+    const turn = aim.angleTo(facing);
+    if (turn > 0.04) checkAt = 0;
     if (checkAt <= 0) {
-      checkAt = 0.12;
+      checkAt = 0.2;
+      turning = Math.min(0.3, Math.max(turn * 2, turning * 0.8)); facing.copy(aim);
       const shows = choose(), sign = shows.map(({ show: w }) => `${w.slot},${w.houses.toFixed(3)},${w.walls.toFixed(3)},${w.ground},${w.fields.toFixed(3)}`).join(';') + shows.map(({ batches: b }) => b[0]?.id).join();
       if (changed || dirty || sign !== filled) { pool.fill(shows); filled = sign; dirty = false; }
     } else if (changed) dirty = true;

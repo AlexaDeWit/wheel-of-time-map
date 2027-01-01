@@ -4,7 +4,7 @@
 // Nothing may switch on while people fly towards it. So the houses start out as exactly the terrace they
 // replace (`far`) and ease into their own shape, and every detail (`seen`) grows in by its own size on screen.
 // Floors and paving are thin here, so that people could walk on them. Same rules as plan.ts: pure and repeatable.
-import { BRICK, CROPS, DARK, GRASS, GROUND, PAVING, THATCH, WATER } from './kits';
+import { BRICK, CROPS, DARK, GRASS, GROUND, LANE, THATCH, WATER } from './kits';
 import { EAVES, THICK, Use, walk, YARD, type Home, type Part, type Town } from './plan';
 import { hashText, seeded } from './random';
 import type { Shape } from './shapes';
@@ -12,7 +12,7 @@ import type { Shape } from './shapes';
 /** Feet from the town's centre. */
 export interface Cell { x0: number; z0: number; x1: number; z1: number }
 /** Side of a floor tile: this or a little less, so that whole tiles fill a district. */
-const TILE = 125;
+const TILE = 200;
 /** How big a house's own shape looks, in feet: what makes it differ from its terrace. Nothing shows from further off. */
 export const SEEN = 9;
 /** Height of the trodden ground, the paving and the water above the land, in feet. */
@@ -45,11 +45,11 @@ export function* closeUp(town: Town, homes: Home[], floored: (x: number, z: numb
     for (const st of town.streets) {
       if (++seen % 12 === 0) yield;
       if (!st.pts.some(([x, z]) => x > x0 - 700 && x < x1 + 700 && z > z0 - 700 && z < z1 + 700)) continue;
-      for (const [x, z, turn] of walk(st.pts, () => 32)) if (inside(x, z) && !town.blocked(x, z)) {
+      for (const [x, z, turn] of walk(st.pts, () => 48)) if (inside(x, z) && !town.blocked(x, z)) {
         const tone = Number(floored(x, z));
         if (!tone) continue;
-        if (st.canal) add('strip', WATER, Use.Ground, x, z, turn, 36, WATER_FT, st.width * 0.72, 0, 1, { far: { h: THICK + 2, up: 0, mat: WATER, shade: 1 } });
-        else add('strip', PAVING, Use.Ground, x, z, turn, 34, PAVED_FT + (st.width > 30 ? 0.1 : 0), st.width, 0, 0.97, { far: { ...TRODDEN, shade: tone } });
+        if (st.canal) add('strip', WATER, Use.Ground, x, z, turn, 53, WATER_FT, st.width * 0.72, 0, 1, { far: { h: THICK + 2, up: 0, mat: WATER, shade: 1 } });
+        else add('strip', LANE, Use.Ground, x, z, turn, 51, PAVED_FT + (st.width > 30 ? 0.1 : 0), st.width, 0, 0.97, { far: { ...TRODDEN, shade: tone } });
       }
     }
   }
@@ -83,7 +83,8 @@ export function* closeUp(town: Town, homes: Home[], floored: (x: number, z: numb
         }
       }
       const face = (['front1', 'front2', 'front3', 'front4'] as const)[storeys - 1], [fx, fz] = at(u, v + 0.25), dark = between(0.5, 0.75);
-      add(face, DARK, Use.Wall, fx, fz, h.turn, Math.min(plot, 34), high, deep, 0, dark, { seed, seen: 6.5, far: { h: h.h, up: 0, mat: DARK, shade: dark } });
+      add(face, DARK, Use.Wall, fx, fz, h.turn, Math.min(plot, 34), high, deep, 0, dark, { seed, seen: 8, far: { h: h.h, up: 0, mat: DARK, shade: dark } });
+      if (yard >= YARD) { const [rx, rz] = at(u, v - 0.25); add(face, DARK, Use.Wall, rx, rz, h.turn + Math.PI, Math.min(plot, 34), high, deep, 0, dark, { seed, seen: 7, far: { h: h.h, up: 0, mat: DARK, shade: dark } }); }
       if (yard < YARD) continue;
       // The plot behind: grass, a kitchen garden or bare earth, with a wall, a shed, sometimes a tree.
       const mid = -h.d / 2 + yard / 2, [yx, yz] = at(u, mid), dice = rng(), crop = dice < 0.55 ? GRASS : dice < 0.8 ? CROPS[Math.floor(rng() * CROPS.length)] : GROUND;
