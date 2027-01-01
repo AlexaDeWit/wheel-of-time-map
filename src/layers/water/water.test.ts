@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { Line, WorldMeta } from '../../contracts';
 import { Course, type Node } from './course';
 import { Field, shoreDistance } from './field';
+import { DETAIL } from './ribbons';
 import { MovingSpace } from '../../core/space';
 import { insideBy } from './lakes';
 import { RiverSurface } from './surface';
@@ -44,6 +45,24 @@ describe('a course', () => {
     const pts = walk(new Course(bent, LAP, flat(0)), 0), step = (i: number) => pts[i].along - pts[i - 1].along;
     expect(step(1)).toBeLessThan(0.05);
     expect(step(pts.length - 1)).toBeGreaterThan(1);
+  });
+  it('keeps its course from every height, so a town stays on its bank', () => {
+    // A bend every few miles, as the baked rivers have, with the eye over the middle.
+    const c = new Course(line(Array.from({ length: 300 }, (_, i) => [i, 1.2 * Math.sin(i * 0.9) + 0.5 * Math.sin(i * 2.3), 0, 0.3])), LAP, flat(0));
+    for (const height of [0.5, 3, 10, 20, 50]) {
+      const pts: Node[] = [];
+      c.walk({ pos: [150, 0], height }, DETAIL.low, 1e6, (n) => pts.push(n));
+      let worst = 0;
+      pts.forEach((b, i) => {
+        const a = pts[i - 1];
+        if (!a || Math.abs(a.x - 150) > height / 2) return;
+        for (let k = 1; k < 8; k++) {
+          const p = c.place(a.along + ((b.along - a.along) * k) / 8);
+          worst = Math.max(worst, Math.abs((p.x - a.x) * (b.y - a.y) - (p.y - a.y) * (b.x - a.x)) / Math.hypot(b.x - a.x, b.y - a.y));
+        }
+      });
+      expect((worst / height) * 720, `pixels astray on a phone from ${height} miles up`).toBeLessThan(2.5);
+    }
   });
   it('crosses the seam without a jump', () => {
     const pts = walk(new Course(line([[10940, 0, 0, 1], [-10940, 0, 0, 1]]), LAP, flat(0)), -10950, 5);
