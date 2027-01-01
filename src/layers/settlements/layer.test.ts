@@ -126,17 +126,21 @@ describe('the settlements layer', { timeout: 60_000 }, () => {
     expect(far.houses).toBe(0);
     expect(far.blocks).toBeGreaterThan(0.1);
     // On the way up, what stands covers each part of town about as well as its houses did.
-    let houses: number[] = [];
+    const seen: [number, number[]][] = [];
     for (let miles = 1; miles < 12; miles *= 1.05) {
       a.look([0, 0], miles * MILE, 0, -1.57); await a.run(20);
       const on = new Array<number>(4).fill(0);
       for (const { use, size, data: d } of a.shown()) if ((use === Use.House || use === Use.Quarter || use === Use.Ward) && size > 0.5 && d[AT.tall] * MILE > 4 && d[AT.up] < 4 / MILE) {
-        const i = Math.floor((d[AT.x] + 0.45) / 0.45), j = Math.floor((d[AT.z] + 0.45) / 0.45);
-        if (i >= 0 && i < 2 && j >= 0 && j < 2) on[i * 2 + j] += Math.hypot(d[0], d[2]) * Math.hypot(d[AT.deep], d[AT.deep + 2]);
+        // Its share in each part of town, as a block may stand across the line between two.
+        const wide = Math.hypot(d[0], d[2]), deep = Math.hypot(d[AT.deep], d[AT.deep + 2]), side = Math.sqrt(wide * deep) / 2;
+        const within = (v: number, lo: number) => Math.max(0, Math.min(v + side, lo + 0.45) - Math.max(v - side, lo));
+        for (let k = 0; k < 4; k++) on[k] += within(d[AT.x], k > 1 ? 0 : -0.45) * within(d[AT.z], k % 2 ? 0 : -0.45);
       }
-      if (miles === 1) houses = on;
-      on.forEach((v, k) => expect(v / houses[k], `part ${k} from ${miles} miles`).toBeGreaterThan(0.75));
+      seen.push([miles, on]);
     }
+    // Measured against three miles up, where only the blocks stand. Lower down, houses and blocks overlap and count twice.
+    const all = seen.find(([m]) => m > 3)![1];
+    for (const [m, on] of seen) on.forEach((v, k) => expect(v / all[k], `part ${k} from ${m} miles`).toBeGreaterThan(0.75));
   });
   it('stands blocks for houses of every kind, and never in a river through the town', async () => {
     const narrow = (x: number) => ({ id: 'r', name: 'r', type: 'river', importance: 1, points: [[x, 20, 0, 0.03], [x, -20, 0, 0.03]] }) as unknown as Line;
@@ -157,7 +161,7 @@ describe('the settlements layer', { timeout: 60_000 }, () => {
   });
   it('covers the same ground from the street to 80 miles up, and keeps off its river', async () => {
     const miles = [0.01, 0.3, 1, 3, 5, 8, 12, 20, 30, 50, 80, 120];
-    for (const [id, culture, type, x] of [['cairhien-city', 'cairhienin', 'city', -1.25], ['caemlyn', 'andoran', 'city', -3.2], ['baerlon', 'andoran', 'town', -0.9], ['tear-city', 'tairen', 'city', -3]] as const) {
+    for (const [id, culture, type, x, whole] of [['cairhien-city', 'cairhienin', 'city', -1.25, 30], ['caemlyn', 'andoran', 'city', -3.2, 50], ['baerlon', 'andoran', 'town', -0.9, 12], ['tear-city', 'tairen', 'city', -3, 30]] as const) {
       const river = { id: 'r', name: 'r', type: 'river', importance: 1, points: [[x, 20, 0, 0.3], [x, -20, 0, 0.3]] } as unknown as Line;
       const a = await start([place(id, [0, 0], culture, type)], 'low', [river]), edges: number[][] = [];
       for (const up of miles) {
@@ -169,7 +173,7 @@ describe('the settlements layer', { timeout: 60_000 }, () => {
           if (use === Use.House || use > 4) bank = Math.min(bank, e - w); // docks may stand in the water
           edge[0] = Math.min(edge[0], e - w); edge[1] = Math.max(edge[1], e + w); edge[2] = Math.min(edge[2], n - h); edge[3] = Math.max(edge[3], n + h);
         }
-        if (up >= 50 && bank < Infinity) edges.push(edge); // all of it is in the picture, and large enough to draw
+        if (up >= whole && bank < Infinity) edges.push(edge); // all of it is in the picture, and large enough to draw
         expect(bank, `${id} at ${up}`).toBeGreaterThan(x + 0.15 - 0.02); // a block's corner may touch the bank
       }
       const wide = edges[0][1] - edges[0][0];

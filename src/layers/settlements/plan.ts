@@ -487,17 +487,18 @@ const WIDE = 14_000;
  *  here along the main streets and round the middle, with farmland between them. That is this map's own filling:
  *  see FILLS in tools/solve/design.py. */
 function openLand(b: Builder, R: number, edge: (a: number) => number, chart: Chart | undefined, gates: number[], core?: { x: number; z: number; rx: number; rz: number }): (x: number, z: number) => boolean {
-  const ways: [P2, P2, number][] = chart ? chart.avenues.flatMap((v) => v.pts.slice(1).map((p, i): [P2, P2, number] => [[v.pts[i][0] * R, v.pts[i][1] * R], [p[0] * R, p[1] * R], 1250]))
-    : gates.map((g) => [[0, 0], [R * edge(g) * Math.cos(g), R * edge(g) * Math.sin(g)], 1250]);
-  const hearts: [number, number, number][] = [[0, 0, 4300]]; // the middle, and villages that the walls took in
+  const ways: [P2, P2, number][] = chart ? chart.avenues.flatMap((v) => v.pts.slice(1).map((p, i): [P2, P2, number] => [[v.pts[i][0] * R, v.pts[i][1] * R], [p[0] * R, p[1] * R], 1150]))
+    : gates.map((g) => [[0, 0], [R * edge(g) * Math.cos(g), R * edge(g) * Math.sin(g)], 1150]);
+  const hearts: [number, number, number][] = [[0, 0, 4000]]; // the middle, and villages that the walls took in
   for (let i = 0; i < 400 && hearts.length < 20; i++) {
     const a = b.rng() * TAU, r = R * edge(a) * (0.2 + 0.68 * Math.sqrt(b.rng())), x = r * Math.cos(a), z = r * Math.sin(a);
-    if (hearts.every(([u, v, s]) => Math.hypot(u - x, v - z) > s + 1900)) hearts.push([x, z, b.between(1100, 2200)]);
+    if (hearts.every(([u, v, s]) => Math.hypot(u - x, v - z) > s + 1900)) hearts.push([x, z, b.between(1000, 2100)]);
   }
   const p = Array.from({ length: 4 }, () => b.rng() * TAU), ragged = (x: number, z: number) => 1 + 0.16 * Math.sin(x / 800 + p[0] + Math.sin(z / 1100 + p[1])) + 0.16 * Math.sin(z / 700 + p[2] + Math.sin(x / 1300 + p[3]));
   const open = (x: number, z: number) => {
-    if (core && Math.hypot((x - core.x) / core.rx, (z - core.z) / core.rz) < 1.3) return false;
-    const k = ragged(x, z);
+    const k = ragged(x, z), far = core ? Math.hypot((x - core.x) / core.rx, (z - core.z) / core.rz) : 2;
+    // The Inner City is known for its parks. Houses keep close to its wall, outside and in.
+    if (far < 1.15) return far < 0.9 && far > 0.12 && Math.sin(x / 520 + p[1]) + Math.sin(z / 610 + p[2]) + Math.sin((x + z) / 830 + p[0]) > 0.75;
     return !ways.some(([a, c, wide]) => off(x, z, a, c) < wide * k) && !hearts.some(([u, v, s]) => Math.hypot(u - x, v - z) < s * k);
   };
   const CELL = 110, n = Math.ceil((R * 1.1) / CELL), known = new Uint8Array((2 * n + 1) ** 2); // asked for very often, so kept
@@ -600,6 +601,12 @@ export function* planSteps(place: Place, set: Setting): Generator<void, Town> {
   const skirt = Math.min(0.24, 1700 / R), bare = oval ? Math.min(1, 1900 / oval.rx) : 1;
   const country = city && R > WIDE ? openLand(b, R, edge, chart, gates, oval || undefined) : undefined;
 
+  if (country && oval) for (let i = 0; i < 1400; i++) { // trees in the parks
+    if (i % 60 === 0) yield;
+    const a = rng() * TAU, r = Math.sqrt(rng()), x = oval.x + r * oval.rx * Math.cos(a), z = oval.z + r * oval.rz * Math.sin(a), w = b.between(30, 52);
+    if (country(x, z) && !set.blocked(x, z)) b.add('crown', 'leaf', Use.Field, x, z, rng() * 6, w, w * 0.8, w);
+  }
+
   const marks = village && place.importance > 3 ? kit.marks.filter((m) => m === 'inn') : place.type === 'town' && place.importance > 3 ? kit.marks.slice(0, 1) : kit.marks;
   marks.forEach((m, i) => addMark(b, m, kit, R, heart, i, city, chart, chart && ((x, z) => rimAt(x, z) < built - 0.05 && !country?.(x, z)), oval || undefined));
   if (fort && !marks.includes('keep')) addMark(b, 'keep', kit, R, heart, 0, false);
@@ -657,7 +664,7 @@ export function* planSteps(place: Place, set: Setting): Generator<void, Town> {
       house(b, kit, kit, x, z, side > 0 ? g + Math.PI : g, w, depth * 0.85, 1);
     }
   }
-  if (mine.outside) for (let i = 0; i < 2600 * Math.max(1, Math.min(2.5, R / 6600)); i++) { // no plan at all: whatever ground is free, thickest by the wall
+  if (mine.outside) for (let i = 0; i < 2600 * Math.max(1, Math.min(1.6, R / 6600)); i++) { // no plan at all: whatever ground is free, thickest by the wall
     if (i % 60 === 0) yield;
     const a = rng() * TAU, r = R * edge(a) * (1 + skirt * (0.17 + 1.25 * rng() ** 1.6)), x = r * Math.cos(a), z = r * Math.sin(a), w = b.between(...kit.front) * grain * 0.8, turn = a + Math.PI / 2 + b.between(-0.35, 0.35);
     if (mine.bare !== undefined && Math.cos(a - mine.bare) > 0.72) continue; // the river side

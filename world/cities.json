@@ -15,7 +15,7 @@
   "maradon": {"radiusFt": 5000, "people": 70000, "basis": "guess"},
   "canluum": {"radiusFt": 4500, "people": 60000, "basis": "guess"},
   "mayene": {"radiusFt": 3900, "people": 45000, "basis": "guess"},
-  "falme": {"radiusFt": 2400, "people": 25000, "basis": "told"},
+  "falme": {"radiusFt": 3400, "people": 25000, "basis": "told"},
   "seandar": {"radiusFt": 22000, "people": 300000, "basis": "guess", "why": "The books rank Seanchan's cities by size but give no numbers."},
   "kirendad": {"radiusFt": 13500, "people": 300000, "basis": "guess", "why": "The books rank Seanchan's cities by size but give no numbers."},
   "noren-mshar": {"radiusFt": 12000, "people": 240000, "basis": "guess", "why": "The books rank Seanchan's cities by size but give no numbers."},
