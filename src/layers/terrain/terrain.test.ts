@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { Biome, type World } from '../../contracts';
 import { MovingSpace } from '../../core/space';
 import { decodeTile, parseTileKey, tileKey, tilePath, tileSize, TILE_STRIDE as N, type TileData, type TileId } from '../../core/tiles';
-import { pack, unpack } from './keep';
+import { pack, sample, unpack } from './keep';
 import { growTile, prepare, toHalf, type Prepared } from './prepare';
 import { ReliefMap, reliefAt, type Relief } from './relief';
 import { TileTree, type Node, type View } from './tree';
@@ -226,4 +226,19 @@ it('keeps heights in two bytes without moving the ground', () => {
   for (let i = 0; i < N * N; i++) worst = Math.max(worst, Math.abs(back.heightFt[i] - tile.heightFt[i]));
   expect(worst).toBeLessThan(0.51 * kept.stepFt + 0.01);
   expect(back.biome).toBe(tile.biome);
+});
+
+it('keeps once what is the same all over a tile, and both heights where a river was cut', () => {
+  const key = Object.keys(meta.tiles).find((k) => k.startsWith('4/'))!, tile = decodeTile(png(parseTileKey(key)));
+  const cut = tile.heightFt.map((h, i) => (i % N > 40 && i % N < 47 ? h - 900 : h)), kept = pack({ ...tile, heightFt: cut, rawFt: tile.heightFt, shore: new Uint8Array(N * N).fill(200) }), back = unpack(kept);
+  expect(kept.shore.length).toBe(1);
+  expect(sample(kept.shore, 1234)).toBe(200);
+  expect(back.shore).toEqual(new Uint8Array(N * N).fill(200));
+  expect(kept.raw!.steps.length).toBe(6 * N);
+  const worst = (a: Float32Array, b: Float32Array) => a.reduce((w, v, i) => Math.max(w, Math.abs(v - b[i])), 0), most = 0.51 * kept.stepFt + 0.01;
+  expect(worst(back.heightFt, cut)).toBeLessThan(most);
+  expect(worst(back.rawFt!, tile.heightFt)).toBeLessThan(most);
+  // A hill made level for a city: the height before it is far above anything that is drawn.
+  const flat = new Float32Array(N * N).fill(100), hill = flat.map((_, i) => 100 + (i % N) * 40), level = pack({ ...tile, heightFt: flat, rawFt: hill });
+  expect(worst(unpack(level).rawFt!, hill)).toBeLessThan(0.51 * level.stepFt + 0.01);
 });
