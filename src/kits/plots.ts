@@ -8,7 +8,7 @@ export function plotFor(house: House, seed: number, place: Plot['place'] = 'alon
   const rng = seeded(seed), in2 = ([a, b]: readonly [number, number], t = rng()) => a + (b - a) * t, [lo, hi] = house.storeys;
   const storeys = like?.storeys ?? lo + Math.floor(rng() * (hi - lo + 1)), deep = like?.deep ?? in2(house.deep, 0.2 + 0.6 * rng());
   return {
-    w: in2(house.w), deep, storeys, h: like?.h ?? storeys * (9 + rng()) + (storeys === 1 ? 1 : 0), rise: like?.rise ?? deep * (0.72 + 0.16 * rng()), place,
+    w: in2(house.w), deep, storeys, h: like?.h ?? storeys * (9 + rng()) + (storeys === 1 ? 1 : 0), rise: like?.rise ?? deep * in2(house.pitch ?? [0.72, 0.88]), place,
     body: house.bodies[Math.floor(rng() * house.bodies.length)], roof: like?.roof ?? house.roofs[Math.floor(rng() * house.roofs.length)],
   };
 }

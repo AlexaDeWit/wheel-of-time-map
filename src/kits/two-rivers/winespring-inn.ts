@@ -12,7 +12,7 @@ export const inn: Building = {
     { what: 'A whitewashed second floor juts out over the lower one all the way round.', basis: 'book', src: [{ book: 'EotW', ch: 1 }, { book: 'TSR', ch: 29 }] },
     { what: 'It has the only tiled roof for miles, red, with a dozen tall chimneys.', basis: 'book', src: [{ book: 'EotW', ch: 1 }, { book: 'TSR', ch: 29 }] },
     { what: 'The stable is long and narrow under high-peaked thatch. There is a hitching post by the kitchen door.', basis: 'book', src: [{ book: 'EotW', ch: 4 }, { book: 'TSR', ch: 29 }] },
-    { what: 'The frame of the upper floor shows under its whitewash, and its floor beams rest on brackets.', basis: 'history', why: 'Timber-framed upper floors were commonly built to jut out like this, on the ends of the floor beams.' },
+    { what: 'The frame of the upper floor shows under its whitewash, and its floor beams rest on brackets.', basis: 'guess', why: 'An upper floor that juts out needs something to hold it, and the village builds in timber frame.' },
     { what: 'Its size, the number of windows, and where the doors and chimneys stand.', basis: 'guess', why: 'The books call it small for an inn, yet the biggest building the village boys had seen.' },
   ],
   build(b) {

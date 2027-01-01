@@ -11,11 +11,13 @@ export const DECAYS: readonly Decay[] = ['empty', 'fallen', 'buried'];
 
 /** Walls that hold a building up: the boxes. */
 const MASS = new Set(['body', 'block', 'common:box']);
+/** What people take with them, or the weather takes. */
+const LOOSE = new Set(['bench', 'barrel', 'firewood', 'table', 'hitchrail', 'lamplight', 'cart', 'awning', 'banner']);
 const isRoof = (shape: string) => shape.endsWith('-end') || shape === 'gable' || shape === 'hip';
 
 export function ruin(kit: CultureKit, parts: readonly Placed[], state: Decay, seed = 1): Placed[] {
   const rng = seeded(seed), chance = (share: number) => rng() < share, lasts = new Set(kit.lasts), b = Raise.from(kit.id, kit.parts, common, seed), out: Placed[] = [];
-  const own = (p: Placed) => p.shape.slice(p.shape.indexOf(':') + 1), form = (p: Placed) => kit.parts[own(p)] ?? common[own(p)];
+  const own = (p: Placed) => p.shape.slice(p.shape.indexOf(':') + 1);
   // A bay of roof has a neighbour that ends like it: "thatch" and "thatch-end".
   const roofs = new Set(parts.filter((p) => isRoof(p.shape)).flatMap((p) => [p.shape, p.shape.replace(/-end$/, '')]));
   const dull = (p: Placed, by: number): Placed => ({ ...p, shade: p.shade * by });
@@ -23,12 +25,12 @@ export function ruin(kit: CultureKit, parts: readonly Placed[], state: Decay, se
   for (const p of parts) {
     const mass = MASS.has(p.shape) && p.w > 6 && p.d > 6, name = own(p), here = b.from(p.x, 0, p.z, p.turn);
     if (state === 'empty') {
-      if (roofs.has(p.shape) ? chance(0.16) : !mass && form(p)?.plain !== 'bare' && p.up < 1.5 && p.seen && chance(0.7)) continue; // holes in the roof, and the yard is bare
+      if (roofs.has(p.shape) ? chance(0.16) : LOOSE.has(name) && chance(0.8)) continue; // holes in the roof, and the yard is bare
       out.push(dull(p, 0.86));
       if (mass && p.up < 1) for (const wall of Object.values(here.walls(p.w, p.d))) if (chance(0.75)) wall.put('creeper', 'leaf', rng() * 10 - 5, 0, 0.3, { size: [11, Math.min(13, p.h), undefined], seen: 0 });
       continue;
     }
-    if (name === 'chimney' && lasts.has(p.mat)) { // a hearth's stack runs down to the ground and stands when all else is gone
+    if (name.startsWith('chimney') && lasts.has(p.mat)) { // a hearth's stack runs down to the ground and stands when all else is gone
       if (state === 'fallen' || chance(0.25)) b.put(name, p.mat, p.x, -1, p.z, { size: [p.w * 1.1, Math.min((p.up + p.h) * 0.62, 23), p.d * 1.1], turn: p.turn, seen: 0, shade: 0.85 });
       continue;
     }

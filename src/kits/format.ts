@@ -1,6 +1,6 @@
 // The format of the building kits: parts, and the recipes that put them together. docs/KITS.md explains how to use
 // it. Pure, like layers/settlements/plan.ts: the same seed gives the same building, and a worker can run all of it.
-import type { Basis, Source } from '../contracts';
+import type { Basis, HistorySource, Source } from '../contracts';
 import { DARK, type Mat } from '../layers/settlements/kits';
 import { Use, type Part } from '../layers/settlements/plan';
 import { seeded, type Rng } from '../layers/settlements/random';
@@ -103,8 +103,8 @@ export class Raise {
 /** The town's plain roof reaches this much of the depth over both walls, and starts this much of its rise below their top. */
 export const EAVE = 1.2, SAG = 0.06;
 
-/** One fact or choice about a building, as on a place card. Anything but `book` says why. */
-export interface Say { what: string; basis: Basis; src?: Source[]; why?: string }
+/** One fact or choice about a building, as on a place card. Anything but `book` says why, and `history` names what was read. */
+export interface Say { what: string; basis: Basis; src?: Source[]; read?: HistorySource[]; why?: string }
 
 /** What an ordinary house has to fill. It must cover exactly the plain house that stands there from afar. */
 export interface Plot {
@@ -120,6 +120,10 @@ export interface House {
   id: string; name: string;
   /** How common it is among its people's houses. */
   weight: number;
+  /** The far house's shape, as in the towns' kits. `gable` if not given. `flat` and `stack` have no roof of their own. */
+  shape?: 'gable' | 'hip' | 'cone' | 'flat' | 'stack';
+  /** Rise of the roof against the depth of the house. 0.72 to 0.88 if not given. */
+  pitch?: readonly [number, number];
   bodies: readonly Mat[]; roofs: readonly Mat[];
   /** Fronts and depths it suits, and how many storeys. */
   w: readonly [number, number]; deep: readonly [number, number]; storeys: readonly [number, number];
@@ -128,8 +132,10 @@ export interface House {
 }
 /** A building with a name. Shared parts, and the few pieces that only it has. */
 export interface Building {
-  /** The same as its record in research/structures, and its place on the map. */
-  id: string; name: string; place: string;
+  /** The same as its record in research/structures. */
+  id: string; name: string;
+  /** Its place on the map, or the place it stands in. Null if the map has none yet. */
+  place: string | null;
   /** The ground it covers, x by z, in feet. Nothing may stand further out. */
   ground: readonly [number, number];
   /** What its sign shows, or null if it has none. */

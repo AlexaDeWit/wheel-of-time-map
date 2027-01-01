@@ -1,7 +1,8 @@
 // What every kit has to keep to. docs/KITS.md says why.
-import { existsSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { allKits } from './all';
+import { EAVES } from '../layers/settlements/plan';
 import { common } from './common';
 import { EAVE, SAG, type Form, type Forms, type Placed, type Say } from './format';
 import { apart, modelled } from './geometry';
@@ -45,6 +46,7 @@ describe.each(sets)('parts of %s', (_, forms) => {
 
 const fair = (says: readonly Say[]) => { for (const s of says) {
   if (s.basis === 'book' || s.basis === 'inferred') expect(s.src?.length, s.what).toBeGreaterThan(0);
+  if (s.basis === 'history') expect(s.read?.length, s.what).toBeGreaterThan(0);
   if (s.basis !== 'book') expect(s.why, s.what).toBeTruthy();
 } };
 const strains = (parts: Placed[]) => parts.flatMap((p) => {
@@ -72,8 +74,11 @@ describe.each(allKits.map((k) => [k.id, k] as const))('%s', (id, kit) => {
       expect(strains(parts)).toEqual([]);
       const walls = parts.filter((p) => p.as === 'walls'), roof = parts.filter((p) => p.as === 'roof' && p.mat === plot.roof);
       expect(walls.map((p) => [p.w, p.h, p.d, p.x, p.z, p.up, p.mat])).toEqual([[plot.w, plot.h, plot.deep, 0, 0, 0, plot.body]]);
-      expect(roof.reduce((s, p) => s + p.w, 0)).toBeCloseTo(plot.w);
-      for (const p of roof) { expect(p.d).toBeCloseTo(plot.deep * EAVE); expect(p.up + p.h).toBeCloseTo(plot.h + plot.rise); expect(p.up).toBeCloseTo(plot.h - SAG * plot.rise); }
+      const shape = house.shape ?? 'gable';
+      if (shape === 'flat' || shape === 'stack') expect(roof).toEqual([]);
+      else if (shape !== 'gable') expect(roof.map((p) => [p.w, p.h, p.d, p.up])).toEqual([[plot.w * EAVES, plot.rise, plot.deep, plot.h]]);
+      else expect(roof.reduce((s, p) => s + p.w, 0)).toBeCloseTo(plot.w);
+      if (shape === 'gable') for (const p of roof) { expect(p.d).toBeCloseTo(plot.deep * EAVE); expect(p.up + p.h).toBeCloseTo(plot.h + plot.rise); expect(p.up).toBeCloseTo(plot.h - SAG * plot.rise); }
       expect(parts.length).toBeLessThanOrEqual(110);
       expect(raiseHouse(kit, house, plot, seed)).toEqual(parts);
     }
@@ -95,4 +100,10 @@ describe.each(allKits.map((k) => [k.id, k] as const))('%s', (id, kit) => {
 });
 it('has no long quotations', () => {
   for (const f of allKits.flatMap((k) => [...k.buildings, ...k.houses])) for (const s of f.says) expect(s.what.split(/\s+/).length).toBeLessThan(60);
+});
+
+const RECORDS = 'research/structures';
+it.runIf(existsSync(RECORDS))('takes its ids from the catalogue', () => {
+  const known = new Set(readdirSync(RECORDS).flatMap((f) => (JSON.parse(readFileSync(`${RECORDS}/${f}`, 'utf8')).structures ?? []).map((s: { id: string }) => s.id)));
+  expect(allKits.flatMap((k) => k.buildings.map((b) => b.id)).filter((id) => !known.has(id))).toEqual([]);
 });

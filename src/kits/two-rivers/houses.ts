@@ -1,10 +1,11 @@
 // The ordinary houses of a Two Rivers village.
-import { THATCH } from '../../layers/settlements/kits';
+import { BRICK, THATCH } from '../../layers/settlements/kits';
 import type { House, Plot, Raise, Say } from '../format';
 
 const SAYS: Say[] = [
   { what: 'Frame-built under high-peaked thatch.', basis: 'book', src: [{ book: 'EotW', ch: 1 }] },
   { what: 'Whitewashed, on a stone foundation.', basis: 'book', src: [{ book: 'EotW', ch: 7 }] },
+  { what: 'Brick chimneys.', basis: 'book', src: [{ book: 'EotW', ch: 7 }] },
   { what: 'A front door and a back door, sash windows and shutters.', basis: 'inferred', src: [{ book: 'EotW', ch: 5 }], why: 'Told of the al’Thor farmhouse, which is called usual for the district.' },
   { what: 'Timbers left bare on some, boards on others; firewood and a bench by the door.', basis: 'guess', why: 'So that neighbours differ.' },
 ];
@@ -19,7 +20,7 @@ function shell(b: Raise, p: Plot) {
   if (p.place !== 'middle' && p.place !== 'right') sides.left.bays('footing', 'stone', deep, 0, { size: [undefined, 1.7] });
   if (p.place !== 'middle' && p.place !== 'left') sides.right.bays('footing', 'stone', deep, 0, { size: [undefined, 1.7] });
   const at = (b.rng() < 0.5 ? -1 : 1) * w * b.between(0.24, 0.32);
-  b.put('chimney', 'stone', at, h + rise * 0.72, 0, { size: [undefined, rise * 0.28 + 6, undefined] });
+  b.put('chimney-brick', BRICK, at, h + rise * 0.72, 0, { size: [undefined, rise * 0.28 + 6, undefined] });
   return sides;
 }
 /** Doors and windows, front and back, on each floor, and a light in the gable. */

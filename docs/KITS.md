@@ -13,7 +13,7 @@ The worked example is `src/kits/two-rivers/`. Read it beside this page.
 | `src/kits/<culture>/index.ts` | `CultureKit`. Found by its folder, so a new kit edits no shared file |
 | `src/kits/<culture>/parts.ts` | The parts that give this people its look |
 | `src/kits/<culture>/houses.ts` | Ordinary houses, each with how common it is |
-| `src/kits/<culture>/<building>.ts` | One named building. Its `id` is that of its record in `research/structures/` |
+| `src/kits/<culture>/<building>.ts` | One named building. Its `id` is that of its record in `research/structures/`, the catalogue of named buildings, which has a pull request of its own |
 | `src/kits/common.ts` | Parts that could stand anywhere: benches, barrels, fences, a sign. Shared, so add to it in a small pull request of its own |
 | `src/kits/format.ts`, `model.ts` | The types, `Raise` (places parts) and `Model` (builds a shape). Owned by the kit thread: ask before changing them |
 | `src/kits/ruin.ts` | Turns any finished building into a ruin |
@@ -65,11 +65,22 @@ Plain shapes from the towns can be used by name: `body` and `block` go on below 
 
 ### Ordinary houses
 
-A house gets a `Plot` and must cover exactly the plain house that stands there from afar: one `body` of the plot's size marked `as: 'walls'`, and a roof over it marked `as: 'roof'`, both in the plot's own two materials. All else is detail. In a row, leave out windows on the sides that touch a neighbour (`plot.place`). The test checks all of it.
+A house gets a `Plot` and must cover exactly the plain house that stands there from afar: one `body` of the plot's size marked `as: 'walls'`, and a roof over it marked `as: 'roof'`, both in the plot's own two materials. All else is detail. `shape` and `pitch` say what the plain house looks like, and must agree with this people's entry in `settlements/kits.ts`:
+
+| `shape` | Walls | Roof |
+|---|---|---|
+| `gable` | `body` | `b.roof()` and `b.gables()` |
+| `hip`, `cone` | `body` | One part of size `[w * EAVES, rise, deep]` at y = `h`. Its plain form must match the town's own `hip` or `cone`. The town's shape itself will do for a start |
+| `flat` | `block`, which has a lid | None. A parapet, a stair or a roof garden is detail |
+| `stack` | `stack`, or one part with its outline | None |
+
+Only `gable` has been built and looked at so far. Whoever makes the first of another shape checks it closely from near and far, and improves this page.
+
+In a row, leave out windows on the sides that touch a neighbour (`plot.place`). The test checks all of it.
 
 ### Named buildings
 
-`says` lists what is known, as in [PEOPLES.md](PEOPLES.md): each line is **book**, **inferred**, **history** or **guess**. Book and inferred need a chapter. Anything but book needs a `why`. Write in your own words. Check the novels and not only a wiki, and never commit text, pictures or traced plans from them. `ground` is the land it covers.
+`says` lists what is known, as in [PEOPLES.md](PEOPLES.md): each line is **book**, **inferred**, **history** or **guess**. Book and inferred need a chapter. Anything but book needs a `why`, and history names in `read` the real work that you read. Write in your own words. Check the novels and not only a wiki, and never commit text, pictures or traced plans from them. `ground` is the land it covers.
 
 ## Ruins
 
@@ -87,7 +98,7 @@ Vanished peoples, such as the Ten Nations, get kits of their own, which are then
 | Parts in a named building | 600, and 160,000 triangles if all of it were drawn fine at once |
 | Kinds (a part in a material) that a street of ordinary houses needs | 32 |
 
-Each kind is a draw call, so prefer a dye to a new role: all dyed materials (`role|biome`) share one.
+Each kind costs a draw call and a place in the pool, and two if it has a plain form. So prefer a dye to a new role: all dyed materials (`role|biome`) count as one.
 
 ## Checking your work
 

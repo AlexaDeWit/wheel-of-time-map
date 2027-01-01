@@ -67,9 +67,11 @@ async function start() {
   sky.material = styledMaterial({ depthWrite: false, clip: vec4(p, 1, 1), color: () => vec4(style.shade.sky(normalize(dir)), 1) });
   sky.frustumCulled = false; sky.renderOrder = 1000;
   scene.add(meadow, sky);
-  const pool = new Pool({ renderer, camera, scene, quality }, style, 200);
 
   // ---------- What is shown ----------
+  // A pool holds only so many kinds of part, and never forgets one. So each culture gets its own.
+  const fill = () => new Pool({ renderer, camera, scene, quality }, style, 200);
+  let pool = fill(), filled = '';
   let stock: Stock | null = null, count = 0, now = items[0], radius = 50, middle = new Vector3();
   const tags = el('div', '', root), panel = el('div', '', root), bar = el('div', '', root), list = el('nav'), about = el('div');
   panel.id = 'panel'; bar.id = 'bar';
@@ -89,6 +91,8 @@ async function start() {
   function show(item: Item, keep = false) {
     now = item;
     if (stock) pool.drop(stock);
+    if (filled && filled !== item.kit.id) { pool.dispose(); pool = fill(); }
+    filled = item.kit.id;
     const parts = standing(item), keys = new Names(), mats = new Names(), work = numberSteps(parts, keys, mats, new Map());
     let s = work.next();
     while (!s.done) s = work.next();
@@ -174,7 +178,7 @@ async function start() {
     renderer.render(scene, camera);
     (now.tags ?? []).forEach((tag, i) => { const e = tags.children[i] as HTMLElement; v.set(tag.x, 0, tag.z).multiplyScalar(FT).project(camera); e.style.left = `${(v.x + 1) * 50}%`; e.style.top = `${(1 - v.y) * 50}%`; e.hidden = v.z > 1; });
     stats.frames++; stats.waiting = warmth.waiting; stats.drawCalls = renderer.info.render.drawCalls; stats.triangles = pool.picked.triangles; stats.parts = count;
-    if (!counting && stats.frames % 12 === 0) { counting = true; void pool.fullness(1).then(() => { counting = false; out.value = `${Math.round(view.back)} ft away · ${count} parts · ${Math.round(pool.picked.triangles).toLocaleString('en')} triangles`; }); }
+    if (!counting && stats.frames % 12 === 0) { counting = true; const mine = pool; void mine.fullness(1).catch(() => 0).then(() => { counting = false; out.value = `${Math.round(view.back)} ft away · ${count} parts · ${Math.round(pool.picked.triangles).toLocaleString('en')} triangles`; }); }
   });
   show(items.find((i) => i.id === params.get('item')) ?? now);
   Object.assign(window, { __map: { ctx: { renderer }, stats }, __gallery: { items: items.map((i) => i.id), view, show: (id: string, d: Decay | null = null) => { state = d; show(items.find((i) => i.id === id)!); }, middle: () => middle } });

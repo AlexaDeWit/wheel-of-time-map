@@ -186,6 +186,16 @@ export const parts: Forms = {
     },
     plain: (m) => m.at(0.92).box(-1.75, 0, -1.55, 1.75, 11, 1.55, 'tb').at(1).box(-1.95, 11, -1.75, 1.95, 11.7, 1.75).at(0.75).lathe([[0.6, 11.7], [0.55, 13], [0, 13]], 5, [0.78, 0.4]),
   },
+  /** A brick chimney, its last courses stepping out. */
+  'chimney-brick': {
+    size: [3.4, 12, 2.8], stretch: [1.4, 1.9, 1.4],
+    fine: (m) => {
+      const n = 26, step = (k: number) => (k > n - 5 ? 0.11 * (k - n + 5) : k % 2 ? 0.02 : 0);
+      for (let k = 0; k < n; k++) { const a = (k * 11) / n, o = step(k); m.at(0.97 + 0.07 * Math.sin(k * 1.7)).box(-1.4 - o, a, -1.1 - o, 1.4 + o, a + 0.36, 1.1 + o).at(0.66).box(-1.36 - o, a + 0.36, -1.06 - o, 1.36 + o, a + 11 / n, 1.06 + o, 'tb'); }
+      m.at(0.8).box(-1.5, 11, -1.2, 1.5, 11.2, 1.2, 'b').lathe([[0.55, 11.2], [0.45, 11.9], [0.55, 12], [0.4, 12], [0.4, 11.6], [0, 11.6]], 9, [0.9, 0.95, 0.7, 0.3, 0.2]);
+    },
+    plain: (m) => m.at(0.9).box(-1.42, 0, -1.12, 1.42, 10.2, 1.12, 'tb').at(0.95).box(-1.7, 10.2, -1.4, 1.7, 11.1, 1.4).at(0.75).lathe([[0.52, 11.1], [0.5, 12], [0, 12]], 5, [0.85, 0.4]),
+  },
   /** The ends of floor beams under an upper storey that hangs over, with a bracket to each. y = 0 is the foot of the brackets,
    *  z = 0 the lower wall. */
   jetty: {
