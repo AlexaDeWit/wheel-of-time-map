@@ -24,7 +24,7 @@ function cardPicks({ things: all, rows }: Picked, camera: PerspectiveCamera): Sh
     const r = rows.subarray(b * ROW, (b + 1) * ROW), d = things.subarray(i * PART, (i + 1) * PART), ts = r[2], use = Math.floor(d[AT.use]), seed = d[AT.use] - use, laid = use === 5;
     const e = d.subarray(AT.ground), [k, part] = ts < 3 ? [0, (ts - 1) / 2] : ts < 10 ? [1, (ts - 3) / 7] : [2, Math.min(1, (ts - 10) / 30)];
     const dry0 = e[k] > -5, dry1 = e[k + 1] > -5, dry = laid || (dry0 ? (dry1 ? 1 : 1 - part) : dry1 ? part : 0), a = dry0 ? e[k] : e[k + 1], stored = a + ((dry1 ? e[k + 1] : a) - a) * part;
-    const root = (h: number) => new Vector3(r[0] + d[AT.x] * ts, h * 2 - camera.position.y, r[1] + d[AT.z] * ts), feet = root(laid ? e[1] : stored).length() / (ts * FT);
+    const root = (h: number) => new Vector3(r[0] + d[AT.x] * ts, h - camera.position.y, r[1] + d[AT.z] * ts), feet = root(laid ? e[1] : stored).length() / (ts * FT);
     const grown = (big: number, s: number) => { const from = big * uSeen.value * (1 - s * 0.2); return ease((from - feet) / (from / 2)); }, within = (share: number) => (share > 0 ? ease((share * (1 + EASE) - d[AT.order]) / (share * EASE)) : 0);
     const spot = Math.sin(d[AT.x] * 12.98 + d[AT.z] * 78.23) * 4375.5, big = Math.abs(d[AT.seen]), shows = big ? grown(big, spot - Math.floor(spot)) * r[7] : 1, own = grown(SEEN, seed) * r[7];
     const size = use === Use.House ? within(r[8]) : use === Use.Field ? within(r[9]) : use === Use.Ground ? shows * within(r[10]) : use === Use.Wall ? shows * r[11] : shows;
@@ -57,7 +57,7 @@ async function start(places: Place[], tier: 'low' | 'high' = 'low') {
   const look = (pos: XY, feet: number, heading = 0, pitch = -0.1) => {
     flight.pos = pos; flight.altitudeMiles = feet / MILE;
     space.propScale = Math.max(1, (flight.altitudeMiles / 3) ** 0.6);
-    camera.position.set(pos[0], (100 / MILE) * 2 + feet / MILE, -pos[1]);
+    camera.position.set(pos[0], 100 / MILE + feet / MILE, -pos[1]);
     camera.rotation.set(pitch, -heading, 0, 'YXZ');
     camera.updateMatrixWorld(); camera.updateProjectionMatrix();
   };

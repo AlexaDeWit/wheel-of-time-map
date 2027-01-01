@@ -18,7 +18,7 @@ function start(biome: Biome, elevFt: (p: XY) => number = () => 100) {
   } as unknown as Ctx);
   const look = (pos: XY, heading: number, pitch = -0.1, feet = 120) => {
     flight.pos = pos;
-    camera.position.set(pos[0], (elevFt(pos) / MILE) * 2 + feet / MILE, -pos[1]);
+    camera.position.set(pos[0], elevFt(pos) / MILE + feet / MILE, -pos[1]);
     camera.rotation.set(pitch, -heading, 0, 'YXZ');
     camera.updateMatrixWorld(); camera.updateProjectionMatrix();
     for (let i = 0; i < 300; i++) vegetation.update({ dt: 0.06, time: i, altitudeMiles: 120 / MILE });

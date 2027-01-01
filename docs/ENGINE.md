@@ -95,7 +95,7 @@ The flight fails above 150 draw calls or 500,000 triangles in total on `low`. Ro
 
 three.js skips an object whose bounds are off screen (`frustumCulled`), but it only knows the bounds of geometry as stored. Our shaders raise the ground and place instances, so most layers turn that off and must do the test themselves:
 
-- Split the layer into pieces small enough to skip: a patch of ground, a stand of trees, a block of a big town. Test each against the camera's frustum, with room for exaggeration and `propScale`.
+- Split the layer into pieces small enough to skip: a patch of ground, a stand of trees, a block of a big town. Test each against the camera's frustum, with room for `propScale`.
 - Or let the graphics card do it: see `Picked` below.
 - Keep one instanced mesh for each shape, and copy the visible pieces' matrices into it only when the set of visible pieces changes. Do not make a mesh for each piece.
 - If the stored geometry is where it is drawn, as with landmarks, leave `frustumCulled` on. If a shader only lifts it, as with lakes, widen its bounding sphere to match.
@@ -151,7 +151,7 @@ A folder in `src/styles`. `npm test` checks it is complete. `DEFAULT_STYLE` is i
 - `shade` holds the pack's shader functions: see `Shade` in the contract. `post` is optional and costs a full-screen pass.
 - Outside the packs, `src/` has no colour values.
 - Optional extras. The sky layer looks for the first two. `uniforms.uWheelDir` holds a `Vector3` it points at the Wheel, which hangs over Dragonmount. `shade.smoke()` draws a whole plume as one shape, from the puffs that `src/layers/sky/smoke.ts` hands it. `shade.cloud()` is one billow of a cloud bank, for any layer or landmark that draws clouds.
-- Smoke rises from every visible `Object3D` named `smoke-vent`. Its world scale is the vent's true radius. The plume is stretched by `space.exaggeration`, like the mountain under it, so vents belong on landmarks that are ground and don't grow with `propScale`.
+- Smoke rises from every visible `Object3D` named `smoke-vent`. Its world scale is the vent's true radius. Vents belong on landmarks that are ground and don't grow with `propScale`.
 
 ### Woven
 

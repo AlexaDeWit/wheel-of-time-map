@@ -216,9 +216,9 @@ export interface StylePack {
 export interface Surface {
   world: Node<'vec2'>;      // miles, wrapped to 1024 so patterns stay precise
   part?: Node<'vec2'>;      // the same place in miles from uOrigin, which is whole miles: sharp enough for an inch. None if world is made up
-  normal: Node<'vec3'>;     // after vertical exaggeration
+  normal: Node<'vec3'>;     // in the map's flat frame, up is y
   elevFt: Node<'float'>;
-  slope: Node<'float'>;     // 0 flat, 1 vertical, before exaggeration
+  slope: Node<'float'>;     // 0 flat, 1 vertical
   shore: Node<'float'>;     // samples from the shore, positive on land
   trees: Node<'float'>;     // 0..1
   guess: Node<'float'>;     // 0 well sourced, 1 guessed

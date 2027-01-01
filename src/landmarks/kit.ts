@@ -264,11 +264,11 @@ const landMaterial = (style: StylePack, { layers, doubleSided }: PatchSpec): Nod
 
 // ---------- Clouds ----------
 /** One billow of a bank: where its middle hangs, in feet (y above sea level), and its radius. `lift` raises it by a
- *  share of its radius, which stays the same however much the ground is stretched, so that neighbours never part. */
+ *  share of its radius. */
 export interface Billow { x: number; y: number; z: number; r: number; lift: number }
 
 /** A bank of cloud: round billows that face the eye and overlap into one shape. `speed` is radians a second round
- *  the centre. Billows are round on screen however much the ground is stretched. */
+ *  the centre. */
 export function bank(style: StylePack, billows: Billow[], speed: number): Mesh {
   const quad = new PlaneGeometry(2, 2), g = new InstancedBufferGeometry().setIndex(quad.index).setAttribute('position', quad.attributes.position);
   g.setAttribute('aBillow', new InstancedBufferAttribute(Float32Array.from(billows.flatMap(({ x, y, z, r }) => [x, y, z, r])), 4));
