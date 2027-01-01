@@ -36,13 +36,13 @@ const ROOM = { low: 24_000, mid: 50_000, high: 120_000 } as const;
 const SLICE_MS = { low: 3, mid: 4, high: 5 } as const;
 
 type Kind = 'broad' | 'conifer' | 'dead' | 'scrub';
-/** Each comes as a whole tree, a plainer one and four crowns in one, but the last has one shape for all. */
+/** Each comes as a whole tree, a plainer one and four crowns in one, but scrub is as plain near by. */
 const KINDS: Kind[] = ['broad', 'conifer', 'dead', 'scrub'], SCRUB = 3, SHAPES = [treeNear, treeFar, treeClump];
 const ROLE: Record<Kind, Role> = { broad: 'leaf', conifer: 'leaf', scrub: 'leaf', dead: 'blighted' };
 const PLAIN: Partial<Record<Kind, [number, number][]>> = { scrub: [[0.5, -0.1], [0.42, 0.6], [0, 1]] };
 function treeShapes(kind: Kind): BufferGeometry[] {
   const rings = PLAIN[kind];
-  return rings ? [new Sheet().lathe(rings, 5, 0.14).build()] : SHAPES.map((make) => make(kind === 'conifer' || kind === 'dead'));
+  return rings ? [new Sheet().lathe(rings, 5, 0.14).build(), treeClump(false)] : SHAPES.map((make) => make(kind === 'conifer' || kind === 'dead'));
 }
 
 /** Even hash of a lattice point, 0 to 1. */
@@ -82,19 +82,20 @@ function standing({ own: [a, b], slot: [from] }: Thing) {
 }
 /** Of a kind: how wide and how tall, in miles. */
 const sized = (kind: F): V3 => KINDS.reduceRight((rest: V3, k, i) => { const [w, h] = TREE_FT[k]; return select(kind.equal(i), vec3(w, h, w).div(FEET_PER_MILE), rest) as V3; }, vec3(0));
-/** The card's choice: out of sight or shrunk away, or else near or far. */
+/** The card's choice: out of sight or shrunk away, or else whole, plainer, or four crowns. */
 function pick(t: Thing) {
   const { root, away, kind, big, stay } = standing(t), seen = stay.greaterThan(0.01).toVar() as any, wide = big.mul(130 / FEET_PER_MILE).mul(t.own[0].w);
   Loop(6, ({ i }: any) => { const side = uSides.element(i) as any; seen.assign(seen.and(side.xyz.dot(root).add(side.w).greaterThan(wide.negate()))); });
   const near = away.lessThan(uDetail.mul(float(0.8).add(t.own[1].w.mul(0.4))));
-  return select(seen, select(kind.equal(SCRUB), int(SCRUB * SHAPES.length), int(kind).mul(SHAPES.length).add(select(near, int(0), select(big.lessThanEqual(1), int(1), int(2))))), int(-1)) as any;
+  const many = big.greaterThan(float(1).add(t.own[1].w.mul(0.15))); // each at its own distance, so that no line shows
+  return select(seen, select(kind.equal(SCRUB), select(many, int(SCRUB * SHAPES.length + 1), int(SCRUB * SHAPES.length)), int(kind).mul(SHAPES.length).add(select(many, int(2), select(near, int(0), int(1))))), int(-1)) as any;
 }
 const rooted = (pool: Picked): Placing => (p) => {
   const t = pool.thing(), { root, kind, big, stay } = standing(t), [a, b] = t.own, size = sized(kind).mul(a.w).toVar(), c = cos(b.x).mul(size.x), s = sin(b.x).mul(size.x);
   const axes: [V3, V3, V3] = [vec3(c, 0, s), vec3(0, size.y, 0), vec3(s.negate(), 0, c)];
   // No tree grows taller with distance. The four crowns of a far one move apart until they cover the ground of four trees,
   // each still a tree wide. Farther off, where a crown is a few pixels, they spread over the ground of sixteen.
-  const band = attribute<'float'>('aBand', 'float'), crown = band.div(4).floor().toVar(), wide = select(crown.lessThan(0.5), big, max(1, big.div(2))).toVar();
+  const band = attribute<'float'>('aBand', 'float'), crown = band.div(4).floor().toVar(), wide = select(crown.lessThan(0.5), 1, max(1, big.div(2))).toVar();
   const corner = vec3(select(crown.mod(2).lessThan(0.5), -1, 1), 0, select(crown.lessThan(2.5), -1, 1)).mul(big.sub(wide).div(2));
   return { fromEye: root.add(turned(axes, p.mul(vec3(wide, 1, wide)).add(corner)).mul(stay)), axes, seed: b.w, tint: vec3(b.z.mul(band.sub(crown.mul(4)))) };
 };
@@ -181,7 +182,7 @@ function grow(c: Chunk) {
 
 const heightOver = () => Math.max(0, ctx.camera.position.y - (ctx.terrain.elevFt(ctx.flight.pos) / FEET_PER_MILE) * ctx.space.exaggeration - 0.5);
 
-/** Asks the card how many trees it drew, and keeps that within the budget. */
+/** Asks the card how many triangles of trees it drew, and keeps that within the budget. */
 function weigh() {
   const mine = pool, most = NEAR[ctx.quality.tier], cap = BUDGET[ctx.quality.tier], then = near;
   asked = true;
