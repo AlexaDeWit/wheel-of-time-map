@@ -79,7 +79,7 @@ A house gets a `Plot` and must cover exactly the plain house that stands there f
 | `flat` | `block`, which has a lid | None. What stands on it is detail. See below |
 | `stack` | `stack`, or one part with its outline | None |
 
-`gable`, `hip` and `flat` have been built and looked at so far. Whoever makes the first of another shape checks it closely from near and far, and improves this page.
+`gable`, `hip` and `flat` have been built and looked at. Whoever makes the first ordinary house of another shape checks it closely from near and far, and improves this page. Give a `flat` house the `pitch` of its neighbours all the same: the first house of a row sets the rise for the whole row.
 
 **Flat roofs** (`altaran/houses.ts`). The `block` is the whole plain house. Lay the floor of the roof on its lid as one more part in the roof's material, and stand the parapet 1.1 in from the wall's face, both `seen: 0`. Give people a way up: a hatch, or a stair outside. From afar the towns draw the lid in the colour of the walls, so a roof of another colour comes in with the near house.
 
@@ -110,9 +110,21 @@ In a row, leave out windows on the sides that touch a neighbour (`plot.place`). 
 - **A hole in the ground can't be dug.** For a moat, raise what is round it: a `terrace` carries the ground inside, and the land outside slopes up to the moat's edge. A ruin keeps terraces, and breaks what stands on them from there up.
 - **Cost:** a stretch of town wall with a gate and four towers comes to about 200 parts. Give what makes up the outline `seen: 0`, and dressing its own size.
 
+## Stacked shapes
+
+Cairhien (`src/kits/cairhien/`) proves towers and palaces that go up in steps. `masonry.ts` there has the helpers.
+
+- **A storey is a part.** Name it `tier`, or end its name with `-tier`, and stack it with `put`, each narrower than the one below. It has its own lid, cornice and windows. Let it stretch a lot (about 4 times in width, 2.5 in height), so that one shape serves a gatehouse and a great tower. Close the top with a crown.
+- **The step is the lid of the storey below.** Nothing need meet exactly, so a stack can't crack open from any side.
+- **A great block is a `block` and its faces**, long bays laid on each side that can be seen. One bay of 70 feet with piers, windows and cornice costs far less than the dozen parts it replaces. Keep faces off sides that nobody can see.
+- **Ends of bays are flush.** Let a cornice stop at the bay's edge and not wrap round it, or neighbours flicker where they overlap. Where such bays stand out from a corner, set a post on it, or the corner shows a notch.
+- **Dark stone hides its own relief.** Give edges, sills and cornices a brightness near 1.5 and the wall near 1. The plain form needs the same, or the building changes tone as it comes near.
+- **A palace on a platform** stands on a `terrace`, in the frame `b.from(0, height, 0)`. Ruins then treat the platform's top as the ground.
+- **Ruins** keep only the lowest storey of a stack, broken: what stood on it is gone.
+
 ## Ruins
 
-`ruin(kit, parts, 'empty' | 'fallen' | 'buried')` works on any building. What rots goes, walls of the kit's `lasts` materials break, chimneys stand, and creepers, roots and trees come in. Masonry over 24 feet falls in long slopes and breaches, round towers lose their tops, and arches mostly stand. A free wall, such as one round a yard, breaks along its length. Nothing extra is needed in a recipe, but name things alike so that it knows them: `chimney`, `footing`, `steps`, `stone-wall`, `drum`, `archway`, `terrace`, `flight`, `span`, `quay`, `pedestal`, `basin`, and roofs in pairs (`x` and `x-end`).
+`ruin(kit, parts, 'empty' | 'fallen' | 'buried')` works on any building. What rots goes, walls of the kit's `lasts` materials break, chimneys stand, and creepers, roots and trees come in. Masonry over 24 feet falls in long slopes and breaches, round towers lose their tops, and arches mostly stand. A free wall, such as one round a yard, breaks along its length. Nothing extra is needed in a recipe, but name things alike so that it knows them: `chimney`, `footing`, `steps` (with or without an ending, like `steps-broad`), `tier`, `stone-wall`, `drum`, `archway` (or a name ending in `-arch`), `buttress`, `waygate`, `terrace`, `flight`, `span`, `quay`, `pedestal`, `basin`, and roofs in pairs (`x` and `x-end`).
 
 Dressed stone and plaster leave pieces that people know. Give a kit a second form named `x-broken`, and a ruin puts it where `x` was, as long as `x` is of a material that lasts: a dome lies on the ground as a broken shell, a colonnade stands as stumps, and a window stays only where its wall still stands. Model it at the scale of the whole one.
 
