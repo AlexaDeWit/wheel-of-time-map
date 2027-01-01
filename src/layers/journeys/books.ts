@@ -6,7 +6,7 @@ import { mayRead, NOVELS, titleOf } from '../ui/reading';
 import type { Ways } from './ways';
 
 /** As in research/journeys: see docs/FORMAT.md. */
-export type By = 'foot' | 'horse' | 'cart' | 'riverboat' | 'ship' | 'ways' | 'gateway' | 'portal-stone' | 'power';
+export type By = 'foot' | 'horse' | 'cart' | 'riverboat' | 'ship' | 'ways' | 'gateway' | 'portal-stone' | 'power' | 'dream';
 export interface StopRecord {
   at?: string; near?: string[]; by?: By; days?: [number, number]; after?: string; what: string;
   basis: Extract<Basis, 'book' | 'inferred'>; why?: string; reckoned?: string; who?: string[]; spoils?: string; src: Source[];
@@ -82,7 +82,7 @@ export function travellers(b: Book): { name: string; stops: number; journeys: st
 
 // ---------- Roads
 /** By these one comes to a place without crossing the ground between. */
-const LEAPS = new Set<By | undefined>(['gateway', 'ways', 'portal-stone', 'power']);
+const LEAPS = new Set<By | undefined>(['gateway', 'ways', 'portal-stone', 'power', 'dream']);
 const list = (names: string[]) => (names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0]);
 
 /** Everything the book tells of one person's travels that this reader may know, as one chain of stops. */
@@ -90,11 +90,11 @@ export function roadOf(b: Book, person: string, upTo: string | null, world: Worl
   const road: Road = { person, book: b.book, stops: [] };
   if (!mayRead(b.spoils, upTo)) return road;
   const lap = world.meta.xMax - world.meta.xMin, short = shorter(b);
-  const places = new Map(world.places.map((p) => [p.id, p])), lines = new Map(world.lines.map((l) => [l.id, l]));
+  const places = new Map(world.places.map((p) => [p.id, p])), lines = new Map(world.lines.map((l) => [l.id, l])), regions = new Map(world.regions.map((r) => [r.id, r]));
   const spot = (id: string): { name: string; pos: XY; sure: boolean } | null => {
     const p = places.get(id), l = lines.get(id);
     if (p) return { name: p.name, pos: p.pos, sure: sureOfPosition(p) };
-    if (!l) return null;
+    if (!l) { const r = regions.get(id); return r ? { name: r.name, pos: r.labelAt, sure: false } : null; } // somewhere in it
     const m = l.points[l.points.length >> 1];
     return { name: l.name, pos: [m[0], m[1]], sure: false };
   };
@@ -108,7 +108,7 @@ export function roadOf(b: Book, person: string, upTo: string | null, world: Worl
       if (spots.length !== ids.length) return; // not on this map
       const names = spots.map((s) => s.name);
       let { pos } = spots[0], title = names[0];
-      if (record.near && names.length === 1) title = lines.has(ids[0]) && !places.has(ids[0]) ? `On the ${names[0].replace(/^The /, '')}` : `Near ${names[0]}`;
+      if (record.near && names.length === 1) title = places.has(ids[0]) ? `Near ${names[0]}` : lines.has(ids[0]) ? `On the ${names[0].replace(/^The /, '')}` : `In or near ${names[0]}`;
       if (names.length > 1) {
         // Several stops in a row between the same two places are spread out over the way from one to the other.
         title = `Between ${list(names)}`;

@@ -10,7 +10,7 @@ import type { Ways } from './ways';
 export interface Hands { open(r: Road): void; close(): void; play(): void; pause(): void; step(i: number): void; overview(): void }
 
 const BY: Record<By, string> = {
-  foot: 'on foot', horse: 'on horseback', cart: 'by cart', riverboat: 'by riverboat', ship: 'by ship', ways: 'through the Ways', gateway: 'through a gateway',
+  foot: 'on foot', horse: 'on horseback', cart: 'by cart', riverboat: 'by riverboat', ship: 'by ship', ways: 'through the Ways', gateway: 'through a gateway', dream: 'through the World of Dreams',
   'portal-stone': 'by Portal Stone', power: 'with the One Power',
 };
 const FEW = 8; // people to offer before the rest
@@ -143,7 +143,7 @@ export class Panel {
         !!here.record.near && h('p', { class: 'quiet' }, 'The books don\u2019t say exactly where, so the ring is our guess.'),
         h('p', { class: 'quiet' }, chapters(here)),
       ] : [
-        h('p', {}, `${stops.length} stops. Between them the thread is our guess, by the map\u2019s roads, rivers and coasts. It breaks where they use the One Power or the Ways, or the books lose sight of them.`),
+        h('p', {}, `${stops.length} stops. Between them the thread is our guess, by the map\u2019s roads, rivers and coasts. It breaks where they use the One Power, the Ways or the like, or the books lose sight of them.`),
       ];
     told.replaceChildren(...words.filter((t) => t !== false));
     const set = (b: HTMLButtonElement, label: string, icon: string, off = false) => { b.innerHTML = icon; b.setAttribute('aria-label', label); b.title = label; b.setAttribute('aria-disabled', String(off)); };

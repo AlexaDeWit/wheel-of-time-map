@@ -63,7 +63,7 @@ describe('roads', () => {
       stops.forEach((s, i) => {
         const at = `${b.title}: ${name}, ${s.title}`;
         expect(s.pos.every(Number.isFinite), at).toBe(true);
-        if (['gateway', 'ways', 'portal-stone', 'power'].includes(s.record.by ?? '')) expect(s.way, at).toBeNull();
+        if (['gateway', 'ways', 'portal-stone', 'power', 'dream'].includes(s.record.by ?? '')) expect(s.way, at).toBeNull();
         if (!s.way) return;
         const a = stops[i - 1].pos, straight = Math.hypot(s.way[0][0] - s.way.at(-1)![0], s.way[0][1] - s.way.at(-1)![1]);
         expect(s.way[0], at).toEqual(a);
@@ -82,6 +82,12 @@ describe('roads', () => {
     const mat = roadOf(books[1], 'Mat', LAST, world, ways).stops, perrin = roadOf(books[1], 'Perrin', LAST, world, ways).stops;
     expect(mat.every((s) => !s.record.who || s.record.who.join().includes('Mat'))).toBe(true);
     expect(perrin.length).toBeGreaterThan(mat.length);
+  });
+  it('finds a region, and crosses no ground in a dream', () => {
+    const some = world.regions.find((r) => !world.places.some((p) => p.id === r.id) && !world.lines.some((l) => l.id === r.id))!;
+    const src = [{ book: 'AMoL', ch: 1 }], stops = [{ at: 'caemlyn' }, { near: [some.id], by: 'dream' as const }].map((s) => ({ ...s, what: '', basis: 'book' as const, src }));
+    const { stops: [, wood] } = roadOf({ book: 'AMoL', title: '', spoils: 'AMoL', journeys: [{ id: 'x', name: 'x', book: 'AMoL', order: 1, who: ['Perrin'], stops }] }, 'Perrin', LAST, world, ways);
+    expect(wood).toMatchObject({ title: `In or near ${some.name}`, sure: false, way: null, pos: some.labelAt });
   });
   it('keeps ships at sea', () => {
     const all = books.flatMap((b) => travellers(b).filter(({ name }) => b.journeys.some((j) => peopleIn(j.who).includes(name) && j.stops.some((s) => s.by === 'ship')))
