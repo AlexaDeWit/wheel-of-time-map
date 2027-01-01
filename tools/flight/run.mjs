@@ -51,7 +51,7 @@ mkdirSync('out/flight', { recursive: true });
 async function fly({ name, tier, budget, ...screen }) {
   const problems = [], local = args.url ? null : await serve(), base = args.url ?? local.base;
   // A browser each: in a shared one, both screens' drawing waits in one queue.
-  const browser = await launch();
+  const browser = await launch({ trouble: (text) => { if (problems.length < 20) problems.push(`browser: ${text.trim().slice(0, 300)}`); } });
   const page = await (await browser.newContext(screen)).newPage();
   // Software drawing on a small runner takes seconds a frame. Frames stop while __hold is set, or they
   // would starve the screenshot and the other screen.
@@ -68,7 +68,7 @@ async function fly({ name, tier, budget, ...screen }) {
     window.__drawn = () => new Promise(draw);
     Object.defineProperty(window, '__hold', { set(v) { hold = v; if (!v) held.splice(0).forEach((cb) => draw(cb)); } });
   });
-  page.on('pageerror', (e) => problems.push(`page error: ${e.message}`));
+  page.on('pageerror', (e) => { if (problems.length < 20) problems.push(`page error: ${e.message}`); });
   page.on('console', (m) => {
     // A map with no baked world yet asks for it once and gets a 404. The loader handles that.
     if (m.type() === 'error' && !m.location().url.endsWith('/world/world.json')) problems.push(`console: ${m.text()}`);

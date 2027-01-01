@@ -85,7 +85,7 @@ That is one run, each way timed twice, except the bigger city, timed once. Drawi
 
 - Import from `three/webgpu` and `three/tsl`, never from `three`: two copies of three.js don't work together.
 - **Never mark a buffer `DynamicDrawUsage`.** This version of three.js then sends all of it every frame, changed or not. Set `needsUpdate`, with `addUpdateRange()` for the part that changed.
-- On a machine without a graphics card, Chromium draws WebGPU in software only with the flags in `tools/browser.mjs`, and only the full browser can. Install it with `npx playwright install --no-shell chromium`.
+- On a machine without a graphics card, Chromium draws WebGPU in software only with the flags in `tools/browser.mjs`, and only the full browser can. Install it with `npx playwright install --no-shell chromium`. Edges aren't smoothed there, because four samples a pixel made every triangle take four times as long. So no automatic check sees smoothing.
 - A page screenshot there misses what WebGPU drew. Read the canvas with `toDataURL()` straight after a frame, as the flight does.
 
 ## Shaders

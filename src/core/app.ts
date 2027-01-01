@@ -28,8 +28,11 @@ export async function startApp(root: HTMLElement, onLost: () => void): Promise<M
   const [{ world, asset }, style] = await Promise.all([loadWorld(params.get('world')), loadStyle(params.get('style'))]);
   const { quality, locked } = startQuality(params.get('tier'));
 
-  if (!await navigator.gpu?.requestAdapter()) throw new NoWebGPU();
-  const renderer = new WebGPURenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
+  const card = await navigator.gpu?.requestAdapter();
+  if (!card) throw new NoWebGPU();
+  // Without a graphics card, smoothing edges makes every triangle take four times as long.
+  const software = card.info?.architecture === 'swiftshader';
+  const renderer = new WebGPURenderer({ antialias: !software, alpha: false, powerPreference: 'high-performance' });
   // Our shaders write screen colours themselves, so three needs no last pass to turn linear ones into them.
   renderer.outputColorSpace = ColorManagement.workingColorSpace;
   await renderer.init();
