@@ -73,7 +73,7 @@ describe.each([['cairhien-city', 'cairhienin', 'city'], ['caemlyn', 'andoran', '
     for (const p of gates) if (outer.some((g) => g.id === p.id)) expect(-Math.sin(p.turn) * p.x + Math.cos(p.turn) * p.z).toBeGreaterThan(0.5 * Math.hypot(p.x, p.z));
   });
   it('run up to each gate, and not across it', () => {
-    const runs = parts.filter((p) => p.use === Use.Wall && (p.shape === 'curtain' || (p.shape === 'block' && p.w !== p.d && !p.up)));
+    const runs = parts.filter((p) => p.use === Use.Wall && (p.shape === 'curtain' || (p.shape === 'rampart' && !p.up)));
     for (const p of gates) {
       const { half, line } = [...outer, ...inner].find((g) => g.id === p.id)!, c = Math.cos(p.turn), s = Math.sin(p.turn), x = p.x - line * s, z = p.z + line * c;
       const ends = runs.flatMap((r) => [-0.5, 0.5].map((k) => [r.x + k * r.w * Math.cos(r.turn), r.z + k * r.w * Math.sin(r.turn)]));

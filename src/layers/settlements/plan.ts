@@ -336,10 +336,10 @@ function ringWall(b: Builder, kit: Kit, w: Kit['wall'], R: number, edge: (a: num
   }), plots);
   /** A length of wall. Beside a gate from the kits it is as high to its walk as that is, with as much to stand behind. */
   const stretch = (x: number, z: number, way: number, long: number, share = 1) => {
-    if (!stood.length || w.mat === 'wood') { b.add('curtain', w.mat, Use.Wall, x, z, way, long, w.height * share, w.thick, 0, w.shade ?? 1); return; }
+    if (!stood.length || w.mat === 'wood') { b.add('curtain', w.mat, Use.Wall, x, z, way + Math.PI, long, w.height * share, w.thick, 0, w.shade ?? 1); return; }
     const out = w.thick / 2 - 1.1;
-    b.add('block', w.mat, Use.Wall, x, z, way, long, w.height, w.thick, 0, w.shade ?? 1);
-    b.add('block', w.mat, Use.Wall, x + out * Math.sin(way), z - out * Math.cos(way), way, long, 6, 2.2, w.height, w.shade ?? 1);
+    b.add('rampart', w.mat, Use.Wall, x, z, way, long, w.height, w.thick, 0, w.shade ?? 1);
+    b.add('rampart', w.mat, Use.Wall, x + out * Math.sin(way), z - out * Math.cos(way), way, long, 6, 2.2, w.height, w.shade ?? 1);
   };
   for (let i = 0; i < n; i++) {
     const [ax, az] = corner(i), [bx, bz] = corner(i + 1), len = Math.hypot(bx - ax, bz - az), turn = Math.atan2(bz - az, bx - ax);
