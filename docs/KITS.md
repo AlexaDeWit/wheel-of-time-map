@@ -14,6 +14,7 @@ The worked example is `src/kits/two-rivers/`. Read it beside this page.
 | `src/kits/<culture>/parts.ts` | The parts that give this people its look |
 | `src/kits/<culture>/houses.ts` | Ordinary houses, each with how common it is |
 | `src/kits/<culture>/<building>.ts` | One named building. Its `id` is that of its record in `research/structures/`, the catalogue of named buildings, which has a pull request of its own |
+| `src/kits/borderland/` | What Shienar, Arafel, Kandor and Saldaea share: big shingles, low eaves, hoardings, shutters. Not a kit: each of the four spreads `parts.ts` into its own parts and calls `build.ts` |
 | `src/kits/common.ts` | Parts that could stand anywhere: benches, barrels, fences, a sign. Shared, so add to it in a small pull request of its own |
 | `src/kits/walls.ts` | The part of `common` that is for walls, towers and gates. See below |
 | `src/kits/format.ts`, `model.ts` | The types, `Raise` (places parts) and `Model` (builds a shape). Owned by the kit thread: ask before changing them |
@@ -80,6 +81,8 @@ A house gets a `Plot` and must cover exactly the plain house that stands there f
 
 Only `gable` and `hip` have been built and looked at so far. Whoever makes the first of another shape checks it closely from near and far, and improves this page.
 
+Steep roofs need care of their own. Above a pitch of 1.2 the roof is most of what one sees, so its courses must be deep enough to throw a line of shade, and it needs a plain sheet under the shingles, or sky shows through between them. `lowEaves()` in `borderland/build.ts` carries a roof on towards the ground over a low wall, and `slope()` says where its surface is, for a dormer, a porch or a chimney. The roof over the plot stays the town's own, so the far house still fits. `cone-roof` and `spire` there are for towers, not yet for houses.
+
 For tile, slate or shingle, don't model a roof by hand. `pitched(cover, [bay, height, depth])` in `roofs.ts` gives a bay and its end, and `hipped(cover, [w, rise, deep])` half a hip roof, both with a plain form that fits. Model one at the middle of the sizes you need: it stretches by about half as much again each way. The larger the part, the larger its tiles, because a part may have only so many triangles. So give a great roof a part of its own.
 
 `quarter` says where a house is found: `village`, `outer` (the outer town round a city), `city` or `inner` (its finest part). Each quarter gets a lane in the gallery and is counted by itself for the limit on kinds.
@@ -103,7 +106,7 @@ In a row, leave out windows on the sides that touch a neighbour (`plot.place`). 
 
 ## Ruins
 
-`ruin(kit, parts, 'empty' | 'fallen' | 'buried')` works on any building. What rots goes, walls of the kit's `lasts` materials break, chimneys stand, and creepers, roots and trees come in. Masonry over 24 feet falls in long slopes and breaches, round towers lose their tops, and arches mostly stand. Nothing extra is needed in a recipe, but name things alike so that it knows them: `chimney`, `footing`, `steps`, `stone-wall`, `drum`, `archway`, `terrace`, and roofs in pairs (`x` and `x-end`).
+`ruin(kit, parts, 'empty' | 'fallen' | 'buried')` works on any building. What rots goes, walls of the kit's `lasts` materials break, chimneys stand, and creepers, roots and trees come in. Masonry over 24 feet falls in long slopes and breaches, round towers lose their tops, and arches mostly stand. A free wall, such as one round a yard, breaks along its length. Nothing extra is needed in a recipe, but name things alike so that it knows them: `chimney`, `footing`, `steps`, `stone-wall`, `drum`, `archway`, `terrace`, and roofs in pairs (`x` and `x-end`).
 
 Vanished peoples, such as the Ten Nations, get kits of their own, which are then mostly seen in ruin.
 
