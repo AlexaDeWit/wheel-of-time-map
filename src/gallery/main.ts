@@ -14,7 +14,7 @@ import { common } from '../kits/common';
 import type { CultureKit, Forms, Placed, Say } from '../kits/format';
 import { Raise } from '../kits/format';
 import { ruin, type Decay } from '../kits/ruin';
-import { lane, plotFor, raiseBuilding, raiseHouse } from '../kits/plots';
+import { lane, plotFor, quartersOf, raiseBuilding, raiseHouse } from '../kits/plots';
 import { WOODS } from './woods';
 import { Pool, stocked, type Stock } from '../layers/settlements/pool';
 import { Names, numberSteps, ROW } from '../layers/settlements/stock';
@@ -35,9 +35,10 @@ const rows = (kit: CultureKit, forms: Forms, id: string): Pick<Item, 'parts' | '
   }
   return { parts: () => b.parts, tags };
 };
+const LANES = { village: 'A village lane', outer: 'A street outside the walls', city: 'A street in the city', inner: 'A street in its finest part' };
 const items: Item[] = allKits.flatMap((k) => ([
   ...k.buildings.map((b) => ({ id: `${k.id}/${b.id}`, name: b.name, group: k.name, says: b.says, sign: b.sign, parts: () => raiseBuilding(k, b) })),
-  { id: `${k.id}/lane`, name: 'A lane of ordinary houses', group: k.name, says: [], parts: () => lane(k, 420), back: 150, up: 10 },
+  ...quartersOf(k).map((q) => ({ id: `${k.id}/lane${q ? `-${q}` : ''}`, name: q ? LANES[q] : 'A lane of ordinary houses', group: k.name, says: [], parts: () => lane(k, 420, 7, q), back: 150, up: 10 })),
   ...k.houses.map((h) => ({ id: `${k.id}/${h.id}`, name: h.name, group: k.name, says: h.says, parts: () => raiseHouse(k, h, plotFor(h, 5), 5) })),
   { id: `${k.id}/parts`, name: 'All its parts', group: k.name, says: [], back: 130, up: 4, ...rows(k, k.parts, k.id) },
 ] as Omit<Item, 'kit'>[]).map((i): Item => ({ ...i, kit: k })));
