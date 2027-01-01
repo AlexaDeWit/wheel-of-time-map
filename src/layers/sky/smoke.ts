@@ -9,7 +9,7 @@ import { columnOf, styledMaterial, toView, unview } from '../../core/shader';
 export const PUFFS = 20;
 const DRIFT = 0.003;     // lives a second
 const MOST = 3;          // plumes at once: one draw call each
-const FADES = 600, SEEN = 1000; // vent radii from the camera between which a plume thins to nothing: beyond, it is a few loose threads
+const FADES = 600, SEEN = 1000; // vent radii from the camera between which a plume draws in to nothing: beyond, it is a few loose threads
 const LOOK_EVERY = 0.5;  // seconds between looks through the scene, as models swap levels
 
 const geometry = new PlaneGeometry(1, 1).translate(0.5, 0.5, 0); // corners 0..1
@@ -54,7 +54,7 @@ function shape(p: Plume, time: number, far: number, ventDeep: number, deep: numb
   p.box.set(0, 0, 0, 0);
   p.puffs.forEach((puff, i) => {
     puffAt((turn - born + i) / PUFFS, born - i, here);
-    out.set(here.x, here.y, here.z);
+    out.set(here.x, here.y, here.z).multiplyScalar(thin); // it draws in whole, or it would fall into dots
     const ahead = (ventDeep - out.dot(back)) / deep, k = 1 / Math.max(0.1, ahead); // `back` points from the scene to the eye
     const r = here.w * k * thin * smooth(0.1, 0.25, ahead); // none behind the eye
     puff.set((eye.x + out.dot(right)) * k - eye.x, (eye.y + out.dot(up)) * k - eye.y, r);
