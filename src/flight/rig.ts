@@ -14,6 +14,8 @@ const WALK = 0.004;        // added to the height for speed and zoom, in miles, 
 const NEAR = 0.05;         // added to heights when planning a trip, or it would spend itself on the last few feet
 const TURN = 55, NOD = 40; // degrees a second
 const CLIMB = 1.6;         // e-folds a second
+const ARM = 0.0013;        // miles kept from a wall, about 8 feet: more than the nearest thing the camera can draw
+const VIEW = 80;           // how many ARMs of clear street count as an open view, about 600 feet
 const BANK = 13;           // degrees of roll in a full turn at full speed
 const ORBIT_ABOVE = -8;    // degrees; closer to level than this, tilting turns the head only
 
@@ -39,13 +41,17 @@ export class Rig {
   readonly lens: Lens = { tanV: Math.tan(27.5 * RAD), aspect: 1 };
   /** No banking and no long swoops, for people who ask their device for less motion. */
   calm = false;
+  /** Did something end the last trip early? */
+  cut = false;
   private trip: Trip | null = null;
   private v = { ahead: 0, side: 0, turn: 0, climb: 0, nod: 0 };
   private glide = { x: 0, y: 0, zoom: 0 };
   /** Height above ground to keep while flying. Null after a hand or a trip has moved the camera. */
   private hold: number | null = null;
 
-  constructor(private readonly meta: WorldMeta, private readonly elevFt: (p: XY) => number) {
+  constructor(private readonly meta: WorldMeta, private readonly elevFt: (p: XY) => number,
+    /** Is there a house or a wall here? Asked only on foot. */
+    private readonly blocked: (p: XY) => boolean = () => false) {
     const { start } = meta;
     this.pos = start.pos;
     this.y = start.altitudeMiles;
@@ -55,6 +61,8 @@ export class Rig {
 
   private shown(elevFt: number, y = this.y) { return (elevFt / FEET_PER_MILE) * exaggerationAt(y); }
   private groundFt(p: XY) { return Math.max(0, this.elevFt(p)); }
+  /** Scene height of the ground at a point, for a camera near it. */
+  groundAt(p: XY) { return this.shown(this.groundFt(p), 1); }
   /** Height above the ground right below. */
   get clear() { return Math.max(MIN_CLEAR, this.y - this.shown(this.groundFt(this.pos))); }
   get travelling() { return this.trip !== null; }
@@ -84,8 +92,9 @@ export class Rig {
   /** Stops whatever the camera is doing by itself. */
   stop() {
     this.glide.x = this.glide.y = this.glide.zoom = 0;
+    if (this.trip) this.cut = true;
     this.trip?.done();
-    this.trip = null;
+    this.trip = this.pace = null;
   }
   /** Puts the camera somewhere at once, `clear` miles above the ground there. */
   place(p: XY, clear: number, heading: number, pitch: number) {
@@ -180,14 +189,19 @@ export class Rig {
     const dx = this.lapDelta(this.pos[0], x), dy = y - this.pos[1];
     const path = zoomPath(Math.hypot(dx, dy), ((lands ? this.clear : this.y) + NEAR) * 1.6, ((lands ? MIN_CLEAR : alt1) + NEAR) * 1.6);
     const time = this.calm ? 0 : seconds ?? clamp(path.length * 0.85, 1, 7);
+    this.pace = null;
     return new Promise((done) => {
       this.trip = { from: this.pos, dx, dy, path, alt1, pitch0: this.pitch, pitch1, heading0: this.heading, turn: lands ? ((land - this.heading + 540) % 360 + 360) % 360 - 180 : 0, lands, ground0: this.y - this.clear, t: 0, seconds: time, lift: 0, done };
     });
   }
   /** Walks to a point, not too far in one go, facing the way one goes. */
   stepTo(p: XY) {
-    const dx = this.lapDelta(this.pos[0], p[0]), dy = p[1] - this.pos[1], far = Math.hypot(dx, dy), k = Math.min(1, 0.12 / Math.max(far, 1e-9));
-    return this.flyTo([this.pos[0] + dx * k, this.pos[1] + dy * k], { land: this.heading, seconds: 0.5 + Math.min(far, 0.12) * 12 });
+    const dx = this.lapDelta(this.pos[0], p[0]), dy = p[1] - this.pos[1], far = Math.hypot(dx, dy);
+    let k = Math.min(1, 0.12 / Math.max(far, 1e-9));
+    if (!this.blocked(this.pos)) for (let d = ARM; d < far * k + ARM; d += ARM) { // as far as the first wall
+      if (this.blocked([this.pos[0] + (dx * d) / far, this.pos[1] + (dy * d) / far])) { k = Math.max(0, d - 2 * ARM) / far; break; }
+    }
+    return this.flyTo([this.pos[0] + dx * k, this.pos[1] + dy * k], { land: this.heading, seconds: 0.5 + far * k * 12 });
   }
   private travel(trip: Trip, dt: number) {
     trip.t = Math.min(1, trip.t + dt / Math.max(trip.seconds, 1e-3));
@@ -209,7 +223,96 @@ export class Rig {
     this.stayAboveGround();
     this.look(trip.heading0 + trip.turn * smooth(trip.t) - this.heading, 0);
     this.pitch = trip.pitch0 + (trip.pitch1 - trip.pitch0) * smooth(trip.t);
-    if (end) { this.trip = null; trip.done(); }
+    if (end) { this.trip = null; this.cut = false; trip.done(); }
+  }
+
+  /** The push and the last step of someone on foot, and how much they were just sent back near `at`. */
+  private pace: { at: XY; backs: number; dx: number; dy: number; mx: number; my: number } | null = null;
+  /** Is there something solid here or within `room` miles? */
+  private tight(x: number, y: number, room: number): boolean {
+    if (this.blocked([x, y])) return true;
+    for (let i = 0; i < (room ? 16 : 0); i++) if (this.blocked([x + Math.cos((i * Math.PI) / 8) * room, y + Math.sin((i * Math.PI) / 8) * room])) return true;
+    return false;
+  }
+  /** Moves on foot, never further than asked for in one go. Near a wall one turns aside just enough to keep clear of it. */
+  private walk(dx: number, dy: number) {
+    const was = this.pos, far = Math.hypot(dx, dy);
+    if (!far) { this.pace = null; return; }
+    this.turnAside(dx, dy, far);
+    const mx = this.lapDelta(was[0], this.pos[0]), my = this.pos[1] - was[1];
+    if (!mx && !my) return;
+    let { pace } = this;
+    // In a pocket between walls one would go to and fro for ever. After three times one stands still until
+    // the push changes direction. A single step back is only someone rounding a corner.
+    if (pace && dx * pace.dx + dy * pace.dy < 0.97 * far * Math.hypot(pace.dx, pace.dy)) pace = null;
+    if (pace && Math.hypot(this.lapDelta(pace.at[0], was[0]), was[1] - pace.at[1]) > ARM / 5) pace.backs = 0;
+    const back = pace ? -(mx * pace.mx + my * pace.my) / (far * far) : 0;
+    if (pace && back > 0) {
+      if (!pace.backs) pace.at = was;
+      pace.backs += back > 0.12 ? 4 : 1; // a smaller step can't be seen
+      if (pace.backs > 11) { this.moveTo(...was); return; }
+    }
+    this.pace = { at: pace?.at ?? was, backs: pace?.backs ?? 0, dx: pace?.dx ?? dx, dy: pace?.dy ?? dy, mx, my };
+  }
+  private turnAside(dx: number, dy: number, far: number) {
+    const [x, y] = this.pos;
+    if (this.blocked(this.pos)) { this.moveTo(x + dx, y + dy); return; } // inside a building: always let people out
+    const ahead = [0, 1, 2, 3].every((k) => !this.blocked([x + (dx / far) * k * ARM, y + (dy / far) * k * ARM]));
+    for (const room of [ARM, ARM / 2, 0]) { // the second is for narrow alleys, the last for a doorstep
+      if (this.tight(x, y, room)) continue;
+      const to = (deg: number): XY => {
+        const c = Math.cos(deg * RAD), s = Math.sin(deg * RAD);
+        return [x + (dx * c - dy * s) * c, y + (dy * c + dx * s) * c];
+      };
+      const open = (deg: number) => !this.tight(...to(deg), room);
+      let aside = open(0) ? 0 : NaN;
+      // With a clear way ahead it is an alley, or a corner to squeeze past: then don't turn far.
+      for (let a = 20; aside !== aside && a <= (ahead && room ? 60 : 80); a += 20) aside = open(a) ? a : open(-a) ? -a : NaN;
+      if (aside !== aside) { if (ahead) continue; return; }
+      for (let i = 0, no = aside - Math.sign(aside) * 20; aside && i < 4; i++) { const mid = (aside + no) / 2; if (open(mid)) aside = mid; else no = mid; }
+      this.moveTo(...to(aside));
+      break;
+    }
+    this.easeOff(far / 2);
+  }
+  /** Steps a little away from a wall that is too close, if there is room on the other side. */
+  private easeOff(by: number) {
+    const [x, y] = this.pos;
+    let nx = 0, ny = 0;
+    for (let i = 0; i < 16; i++) {
+      const ux = Math.cos((i * Math.PI) / 8), uy = Math.sin((i * Math.PI) / 8);
+      if (this.blocked([x + ux * ARM, y + uy * ARM])) { nx -= ux; ny -= uy; }
+    }
+    const n = Math.hypot(nx, ny);
+    if (n < 0.1) return;
+    nx /= n; ny /= n;
+    if (!this.blocked([x + nx * by, y + ny * by]) && !this.tight(x + nx * ARM * 1.1, y + ny * ARM * 1.1, ARM)) this.moveTo(x + nx * by, y + ny * by);
+  }
+  /** The direction to look in from p: `heading` if one can see some way along it, else the most open one. */
+  outlook(p: XY, heading: number): number {
+    const sight = (deg: number) => {
+      const ux = Math.sin(deg * RAD) * ARM, uy = Math.cos(deg * RAD) * ARM;
+      let n = 1;
+      while (n < VIEW && !this.blocked([p[0] + ux * n, p[1] + uy * n])) n++;
+      return n / VIEW;
+    };
+    const open = (deg: number) => sight(deg) + (sight(deg - 12) + sight(deg + 12)) / 2; // the sides of the picture count too
+    let best = heading, most = open(heading);
+    if (most > 1) return heading;
+    for (let turn = 15; turn < 360; turn += 15) {
+      const o = open(heading + turn);
+      if (o > most + 0.01) { most = o; best = heading + turn; }
+    }
+    return ((best % 360) + 360) % 360;
+  }
+
+  /** The nearest open ground to a point, or null if there is none within `miles`. */
+  openNear(p: XY, miles: number): XY | null {
+    for (let r = 0; r <= miles; r += ARM * 1.5) for (let i = 0; i < (r ? 16 : 1); i++) {
+      const q: XY = [p[0] + r * Math.cos((i * Math.PI) / 8), p[1] + r * Math.sin((i * Math.PI) / 8)];
+      if (!this.tight(q[0], q[1], ARM)) return q;
+    }
+    return null;
   }
 
   // ---------- Each frame ----------
@@ -253,7 +356,7 @@ export class Rig {
     if (vx || vy || v.climb || (this.hold !== null && this.hold < AFOOT)) {
       this.hold ??= this.clear;
       const base = this.y - this.hold;
-      this.moveTo(this.pos[0] + vx * dt, this.pos[1] + vy * dt);
+      if (this.hold < AFOOT) this.walk(vx * dt, vy * dt); else { this.pace = null; this.moveTo(this.pos[0] + vx * dt, this.pos[1] + vy * dt); }
       // Ride over the land at a steady height, looking a second ahead so that hills lift the camera gently.
       const at = (t: number) => this.groundFt([this.pos[0] + vx * t, this.pos[1] + vy * t]);
       const ground = this.shown(Math.max(at(0), at(0.5), at(1)));

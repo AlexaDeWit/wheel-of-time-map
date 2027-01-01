@@ -2,6 +2,7 @@
 import { PerspectiveCamera } from 'three/webgpu';
 import type { Ctx, Flight, ServiceLayer, XY } from '../contracts';
 import { standingFt } from '../core/ground';
+import { isBlocked } from '../layers/settlements/footprint';
 import { Controls } from './controls';
 import { Gestures } from './gestures';
 import { Landing } from './landing';
@@ -34,23 +35,23 @@ const service: FlightService = {
     gestures.enabled = controls.enabled = on;
     if (!on) dropKeys();
   },
-  place(p, clear, heading, pitch) { northward = false; rig?.place(p, clear, heading, pitch); },
+  place(p, clear, heading, pitch) { northward = false; landing?.cancel(); rig?.place(p, clear, heading, pitch); },
   land(p) { northward = false; return rig ? landing.land(p) : Promise.resolve(); },
-  flyTo(p, opts) { northward = false; return rig?.flyTo(p, opts) ?? Promise.resolve(); },
+  flyTo(p, opts) { northward = false; landing?.cancel(); return rig?.flyTo(p, opts) ?? Promise.resolve(); },
 };
 
 const flight: ServiceLayer<FlightService> = {
   name: 'flight', service,
   init(c) {
     ctx = c;
-    const { signal } = off, mine = new Rig(c.world.meta, (p) => standingFt(ctx.terrain, p));
+    const { signal } = off, mine = new Rig(c.world.meta, (p) => standingFt(ctx.terrain, p), isBlocked);
     rig = mine;
     c.camera.rotation.order = 'YXZ';
     const still = matchMedia('(prefers-reduced-motion: reduce)');
     mine.calm = still.matches;
     still.addEventListener('change', () => { mine.calm = still.matches; }, { signal });
     landing = new Landing(c, mine);
-    const touched = () => { northward = false; controls.dismissHint(); };
+    const touched = () => { northward = false; landing.cancel(); controls.dismissHint(); };
     const faceNorth = () => { mine.stop(); northward = true; };
     controls = new Controls(c.ui, touched, faceNorth, () => { void (mine.clear < AFOOT ? landing.rise() : landing.land()); });
     gestures = new Gestures(c.renderer.domElement, mine, touched, (p) => { void landing.land(p); }, signal);
@@ -68,6 +69,7 @@ const flight: ServiceLayer<FlightService> = {
     const steer = readSteering(controls.touch);
     if (!enabled) steer.ahead = steer.side = steer.turn = steer.climb = steer.nod = 0;
     gestures.frame(dt, Boolean(steer.ahead || steer.side || steer.turn || steer.climb));
+    landing.update(dt, !gestures.busy && !steer.ahead && !steer.side && !steer.turn && !steer.climb && !steer.nod);
     rig.step(dt, steer);
     if (steer.turn) northward = false;
     if (northward) {

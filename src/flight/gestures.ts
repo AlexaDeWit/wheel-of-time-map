@@ -51,6 +51,8 @@ export class Gestures {
     }, { signal, passive: false });
   }
 
+  /** Is a finger down, or the wheel still turning? */
+  get busy() { return this.fingers.size > 0 || this.wheel.left !== 0; }
   set enabled(on: boolean) { this.on = on; if (!on) this.clear(); }
   clear() {
     this.fingers.clear();
