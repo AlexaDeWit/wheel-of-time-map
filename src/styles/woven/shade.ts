@@ -80,6 +80,7 @@ function weave(world: V2, miles: F) {
   const steep = (v: F): F => length(inv0.mul(dFdx(v)).add(inv1.mul(dFdy(v)))).toVar();
   return { size, ideal, next, bright, dye: own, row, at, id, small, mid, steep };
 }
+const TAU = Math.PI * 2;
 type Weave = ReturnType<typeof weave>;
 
 /** Slow noise whose swells stay about as many threads wide at any height. It morphs with distance, never jumps. */
@@ -163,7 +164,7 @@ function yarn(b: Node<'int'>, w: Weave, elev: F, base: V3, miles: F, drift: F): 
       c.assign(sized(clamp(log2(max(miles, 1).div(14)).div(1.7).add(1), 0, 3), 0.5, (level) => layer(b, w, elev, level, drift)));
       If(is(b, Biome.Farmland), () => {
         // No hedge runs straight for long. The waves repeat within 1,024 miles, as the pattern space does.
-        const p = mod(w.at.add(sin(w.at.yx.mul(0.0490874)).mul(7)).add(sin(w.at.yx.mul(0.3926991)).mul(0.9)), 1024).toVar();
+        const p = mod(w.at.add(sin(fract(w.at.yx.div(128)).mul(TAU)).mul(7)).add(sin(fract(w.at.yx.div(16)).mul(TAU)).mul(0.9)), 1024).toVar();
         c.mulAssign(sized(clamp(log2(max(miles, 0.01).div(20)).div(2).add(1), -2, 3), 0.4, (level) => fields(p, level, w)));
       });
     });
@@ -220,7 +221,6 @@ function haze(color: V3, miles: F): V3 {
   return mix(color, lin(hazeDye.mul(lastThread)), mix(f, floor(f.mul(7).add(0.5)).div(7), 0.7)); // it thickens sheet by sheet
 }
 
-const TAU = Math.PI * 2;
 function sky(dir: V3): V3 {
   const S = 0.0085; // radians across a thread
   const el = asin(clamp(dir.y, -1, 1)).toVar(), az = atan(dir.x, dir.z.negate()), row = floor(el.div(S));
