@@ -252,12 +252,13 @@ Made by `tools/globe/layout.py`. Flat book miles are laid on a globe {lap:,.0f} 
 
 **Kept**
 - The Westlands from Arad Doman to the Spine: nine tenths of the ground within {core:.0f}% of its true size in every direction.
-- Tar Valon near 50 degrees north (here {lat:.0f}), and the two ice caps round their poles.
-- The Morenal Ocean at Jordan's width. His notes say 3,000 modern miles, which is 2,640 book miles. Here it is {mor:,.0f} at the latitude of Caemlyn and {mor2:,.0f} at the equator.
+- Tar Valon near 50 degrees north (here {lat:.0f}). No book gives its latitude. This is inferred from climate and distances, give or take 6 degrees.
+- The two ice caps, round their poles.
+- The Morenal Ocean, close to Jordan's width but 11 to 21% wider. His notes, as quoted by Adam Whitehead, say 3,000 modern miles, which is 2,640 book miles. Here it is {mor:,.0f} at the latitude of Caemlyn and {mor2:,.0f} at the equator.
 - Seanchan, Shara's south and the Land of the Madmen: half of the ground within {far:.0f}%.
 
 **Gave way**
-- The Aryth Ocean. Jordan's notes say 11,000 modern miles (9,680 book miles) and the 1997 guide nearly 3,000 leagues. On a globe of this size the lands leave {ary:,.0f} miles at the latitude of Caemlyn, and {ary0:,.0f} at Tar Valon's. It is still about twice as wide as the Morenal there, and by far the larger ocean.
+- The Aryth Ocean. The same notes say 11,000 modern miles (9,680 book miles) and the 1997 guide nearly 3,000 leagues. On a globe of this size the lands leave {ary:,.0f} miles at the latitude of Caemlyn, and {ary0:,.0f} at Tar Valon's. It is still about twice as wide as the Morenal there, and by far the larger ocean.
 - The far north. Above about y 1,000, and north of Shara and Seanchan above y 500, the Blight and the Mountains of Dhoom are drawn narrower than in the flat data. Nobody in the books has measured them.
 - Shara's north for the same reason.
 
@@ -288,7 +289,7 @@ def report(g):
 
 
 if __name__ == '__main__':
-    # Seanchan's place east or west is free. 50 degrees gives the Morenal the width that Jordan gave it.
+    # Seanchan's place east or west is free. 50 degrees brings the Morenal near the width in Jordan's notes.
     P = solve(math.radians(50))
     dirs = [round(float(v), 6) + 0.0 for v in P.reshape(-1)]
     g = Globe(np.array(dirs).reshape(P.shape))

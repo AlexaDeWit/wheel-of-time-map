@@ -115,7 +115,10 @@ export class Globe {
   find(n: Dir, from: XY): XY {
     const { radius: R, lap } = this, lat = Math.asin(Math.min(1, Math.max(-1, n[1])));
     const plain = (): XY => { const x = Math.atan2(n[0], n[2]) * R; return [x + Math.round((from[0] - x) / lap) * lap, this.meta.equatorY + lat * R]; };
-    if (Math.abs(lat) > 1.565) return plain(); // within 20 miles of a pole, where the grid is a plain one
+    if (Math.abs(lat) > 1.565) { // within 20 miles of a pole the grid is a plain one, which the spline draws in a hair
+      const q = plain(), pole = lat > 0 ? this.pole : this.pole - lap / 2, h = this.at(q[0], q[1]), drawn = Math.hypot(h[0], h[2]);
+      return drawn > 1e-12 ? [q[0], pole + (q[1] - pole) * (Math.hypot(n[0], n[2]) / drawn)] : q;
+    }
     let p: XY = Math.abs(lat) > 1.45 ? plain() : from, best = p, off = Infinity;
     for (let i = 0; i < 24; i++) {
       const h = this.at(p[0], p[1]), miss = sum(n, 1, h, -1), far = Math.hypot(...miss);

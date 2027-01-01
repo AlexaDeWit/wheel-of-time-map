@@ -90,6 +90,9 @@ export class Rig {
   /** The map's north stays up, but near a pole it would spin the view, so there one flies straight on instead. */
   private arrive({ p, turn }: { p: XY; turn: number }) {
     this.moveTo(p[0], p[1]);
+    const { x, y } = this.glide, c = Math.cos(turn * RAD), s = Math.sin(turn * RAD);
+    this.glide.x = x * c + y * s; // a glide goes straight on, though the map's north turns under it
+    this.glide.y = y * c - x * s;
     const colat = (Math.min(this.meta.yMax - p[1], p[1] - this.meta.yMin) / (this.meta.xMax - this.meta.xMin)) * 360;
     this.heading = (((this.heading + turn * (1 - smooth((colat - 8) / 10))) % 360) + 360) % 360;
   }

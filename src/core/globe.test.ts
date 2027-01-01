@@ -46,6 +46,15 @@ describe('moving over the globe', () => {
     expect(Math.abs(p[0])).toBeGreaterThan(LAP / 2 - 60);
     expect(Math.abs((((heading % 360) + 360) % 360) - 180)).toBeLessThan(1);
   });
+  it('stays put near a pole, and glides straight on over it', () => {
+    for (const y of [meta.yMax - 19, meta.yMax - 3, meta.yMin + 15]) expect(Math.abs(g.find(g.at(300, y), [300, y])[1] - y), `${y}`).toBeLessThan(1e-4);
+    const rig = new Rig(world, () => 0, () => false, g), idle = { ahead: 0, side: 0, turn: 0, climb: 0, nod: 0, fast: 1 };
+    rig.place([0, meta.yMax - 100], 200, 0, -40);
+    rig.release(0, 800);
+    for (let i = 0; i < 240; i++) rig.step(1 / 60, idle);
+    expect(Math.abs(rig.pos[0])).toBeGreaterThan(LAP / 2 - 60);
+    expect(rig.pos[1]).toBeLessThan(meta.yMax - 200);
+  });
   it('sends a step of a foot where it should go', () => {
     const p = pos('caemlyn'), step = 1 / 6000, q = g.move(p, step, 0).p, [east, north] = g.between(p, q);
     expect(east / step).toBeCloseTo(1, 3);
