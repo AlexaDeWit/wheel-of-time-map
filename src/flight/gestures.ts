@@ -1,16 +1,18 @@
 // Fingers and mouse on the map itself. Events only record; frame() does the moving, once a frame.
-//   one finger or left button   hold the ground and drag it; from the sky, or while steering, look around
-//   two fingers                 pinch to zoom, twist to turn, slide up or down together to tilt
+//   one finger or left button   look around, wherever it starts: the view turns and tilts with the finger
+//   two fingers                 slide the map, pinch to zoom, twist to turn
 //   double tap                  fly closer, and from low down land there; keep the second tap down and slide to zoom with one hand
-//   right button                swing round the middle of the screen
+//   right button                slide the map
 //   wheel                       zoom at the pointer
 import { AFOOT, type Grip, type Rig } from './rig';
 import type { XY } from '../contracts';
 import { ease } from './view';
 
-interface Finger { x: number; y: number; x0: number; y0: number; t0: number; button: number; mouse: boolean }
-type Mode = 'grab' | 'look' | 'orbit' | 'slide' | 'pinch' | 'tilt';
-const TAP_MS = 300, TAP_PX = 32, TAP_MOVE = 10, TWIST_START = 9;
+/** x and y follow the last reported point, tx and ty, a moment behind: a phone reports fingers and draws at different times. */
+interface Finger { x: number; y: number; tx: number; ty: number; x0: number; y0: number; t0: number; button: number; mouse: boolean }
+type Mode = 'look' | 'slide' | 'zoom' | 'pinch';
+const TAP_MS = 300, TAP_PX = 32, TAP_MOVE = 10, TWIST_START = 9, FOLLOW = 0.035;
+const LOOK = 1.5; // a little faster than the finger, so that one swipe goes from the ground to the sky
 
 export class Gestures {
   private readonly fingers = new Map<number, Finger>();
@@ -18,7 +20,7 @@ export class Gestures {
   private grip: Grip | null = null;
   private last = { x: 0, y: 0, gap: 1, angle: 0 };
   private twist = 0;        // degrees turned before turning begins
-  private speed = { x: 0, y: 0, zoom: 0 };
+  private speed = { x: 0, y: 0, zoom: 0, turn: 0, nod: 0 };
   private tap = { t: -1e9, x: 0, y: 0 };
   private pair = false;     // two fingers have been down since the first landed
   /** Speed when the first of two fingers left, used if the other follows at once. */
@@ -33,7 +35,7 @@ export class Gestures {
     el.addEventListener('pointerdown', (e) => this.down(e), { signal });
     addEventListener('pointermove', (e) => {
       const f = this.fingers.get(e.pointerId);
-      if (f) { f.x = e.clientX; f.y = e.clientY; }
+      if (f) { f.tx = e.clientX; f.ty = e.clientY; }
     }, { signal });
     addEventListener('pointerup', (e) => this.up(e, true), { signal });
     addEventListener('pointercancel', (e) => this.up(e, false), { signal });
@@ -62,8 +64,8 @@ export class Gestures {
 
   private restart() {
     this.mode = this.grip = null;
-    this.speed.x = this.speed.y = this.speed.zoom = 0;
-    for (const f of this.fingers.values()) { f.x0 = f.x; f.y0 = f.y; }
+    this.speed = { x: 0, y: 0, zoom: 0, turn: 0, nod: 0 };
+    for (const f of this.fingers.values()) { f.x = f.x0 = f.tx; f.y = f.y0 = f.ty; }
   }
   /** Screen pixels to -1..1. */
   private at(x: number, y: number): [number, number] {
@@ -80,7 +82,7 @@ export class Gestures {
     this.second = this.fingers.size === 0 && near && e.timeStamp - this.tap.t < TAP_MS;
     this.pair = this.fingers.size > 0;
     this.fingers.set(e.pointerId, {
-      x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t0: e.timeStamp, button: e.ctrlKey ? 2 : e.button,
+      x: e.clientX, y: e.clientY, tx: e.clientX, ty: e.clientY, x0: e.clientX, y0: e.clientY, t0: e.timeStamp, button: e.ctrlKey ? 2 : e.button,
       mouse: e.pointerType === 'mouse',
     });
     this.restart();
@@ -89,19 +91,20 @@ export class Gestures {
   private up(e: PointerEvent, finished: boolean) {
     const f = this.fingers.get(e.pointerId);
     if (!f) return;
-    const { mode } = this, { x, y, zoom } = this.speed;
+    const { mode } = this, { x, y, zoom, turn, nod } = this.speed;
     this.fingers.delete(e.pointerId);
     this.tap.t = -1e9;
-    const brief = Math.hypot(f.x - f.x0, f.y - f.y0) < TAP_MOVE && e.timeStamp - f.t0 < TAP_MS;
+    const brief = Math.hypot(f.tx - f.x0, f.ty - f.y0) < TAP_MOVE && e.timeStamp - f.t0 < TAP_MS;
     if (finished && !mode && brief && !this.pair && f.button === 0) {
       const [sx, sy] = this.at(f.x, f.y);
       if (!this.second) this.tap = { t: e.timeStamp, x: f.x, y: f.y };
       else if (!this.rig.isSky(sx, sy)) this.closer(sx, sy);
     }
-    const { parting } = this, moving = mode === 'grab' || mode === 'pinch' || mode === 'slide';
+    const { parting } = this, moving = mode !== null && mode !== 'look';
     if (this.fingers.size) this.parting = { t: moving && finished ? e.timeStamp : -1e9, x, y, zoom };
     else if (finished && e.timeStamp - parting.t < 150) this.rig.release(parting.x, parting.y, parting.zoom);
     else if (finished && moving) this.rig.release(x, y, zoom);
+    else if (finished && mode === 'look') this.rig.spin(turn, nod);
     this.restart();
   }
   private closer(sx: number, sy: number) {
@@ -111,8 +114,7 @@ export class Gestures {
     else void rig.flyTo(g.p, { altitudeMiles: rig.y - clear + clear * 0.3, look: true });
   }
 
-  /** `steering` is true while keys, sticks or buttons fly the camera. */
-  frame(dt: number, steering: boolean) {
+  frame(dt: number) {
     const { rig, wheel } = this;
     if (wheel.left) {
       const now = Math.abs(wheel.left) < 0.002 ? wheel.left : wheel.left * ease(dt, 0.09);
@@ -121,9 +123,10 @@ export class Gestures {
     }
     const all = [...this.fingers.entries()];
     if (!all.length) return;
-    const from = rig.pos;
+    for (const [, f] of all) { const k = ease(dt, FOLLOW); f.x += (f.tx - f.x) * k; f.y += (f.ty - f.y) * k; }
+    const from = rig.pos, { heading, pitch } = rig;
     let zoomed = 0;
-    if (all.length === 1) zoomed = this.one(all[0][0], all[0][1], steering);
+    if (all.length === 1) zoomed = this.one(all[0][0], all[0][1]);
     else zoomed = this.two(all[0][1], all[1][1]);
     // Remember the speed of the last few frames, for the glide after letting go.
     if (dt <= 0) return;
@@ -131,6 +134,8 @@ export class Gestures {
     speed.x += (rig.lapDelta(from[0], rig.pos[0]) / dt - speed.x) * k;
     speed.y += ((rig.pos[1] - from[1]) / dt - speed.y) * k;
     speed.zoom += (zoomed / dt - speed.zoom) * k;
+    speed.turn += ((((rig.heading - heading + 540) % 360) - 180) / dt - speed.turn) * k;
+    speed.nod += ((rig.pitch - pitch) / dt - speed.nod) * k;
   }
 
   private zoomAt(amount: number, sx: number, sy: number, g?: Grip) {
@@ -142,28 +147,41 @@ export class Gestures {
   }
   private get degPerPx() { return (2 * Math.atan(this.rig.lens.tanV) * 180) / Math.PI / Math.max(1, this.el.clientHeight); }
 
-  private one(id: number, f: Finger, steering: boolean): number {
+  /** Starts sliding the map from a screen point. */
+  private hold(x: number, y: number) {
+    const p = this.at(x, y);
+    this.grip = this.rig.holds(...p) ? this.rig.grip(...p) : null;
+  }
+  /** Slides the map by a drag that is now at (x, y), and zooms there. The ground stays under the hand, or moves alike where there is none. */
+  private carry(x: number, y: number, dx: number, dy: number, amount = 0) {
+    const { rig } = this, p = this.at(x, y);
+    if (this.grip && !rig.holds(...p)) this.grip = null;
+    if (this.grip) { this.zoomAt(amount, ...p, this.grip); return; }
+    if (amount) rig.zoom(amount);
+    const k = (this.degPerPx * Math.PI) / 180;
+    rig.slide(dx * k, dy * k);
+  }
+
+  private one(id: number, f: Finger): number {
     const { rig, last } = this;
     if (!this.mode) {
       if (Math.hypot(f.x - f.x0, f.y - f.y0) < (f.mouse ? 3 : 7)) return 0;
       try { this.el.setPointerCapture(id); } catch { /* the finger has just left */ }
-      const p = this.at(f.x, f.y);
-      this.mode = this.second ? 'slide' : f.button === 2 ? 'orbit' : f.button !== 0 || steering || rig.clear < AFOOT || rig.isSky(...p) ? 'look' : 'grab';
-      if (this.mode === 'grab') this.grip = rig.grip(...p);
+      this.mode = this.second ? 'zoom' : f.button === 0 ? 'look' : 'slide';
+      if (this.mode === 'slide') this.hold(f.x, f.y);
       last.x = f.x;
       last.y = f.y;
       return 0;
     }
-    if (steering && this.mode === 'grab') this.mode = 'look';
     const dx = f.x - last.x, dy = f.y - last.y;
     last.x = f.x;
     last.y = f.y;
-    if (this.mode === 'grab' && this.grip) rig.put(this.grip, ...this.at(f.x, f.y));
-    else if (this.mode === 'slide') {
+    if (this.mode === 'zoom') {
       this.zoomAt(-dy * 0.009, ...this.at(f.x0, f.y0));
       return -dy * 0.009;
-    } else if (this.mode === 'orbit') rig.orbit(dx * 0.3, -dy * 0.25);
-    else if (this.mode === 'look') rig.look(-dx * this.degPerPx * 1.3, dy * this.degPerPx * 1.3);
+    }
+    if (this.mode === 'slide') this.carry(f.x, f.y, dx, dy);
+    else rig.look(-dx * this.degPerPx * LOOK, dy * this.degPerPx * LOOK);
     return 0;
   }
 
@@ -178,28 +196,18 @@ export class Gestures {
       if (Math.max(la, lb) < 9) return 0;
       // Fingers often start one after the other. Wait a little for the second before calling it a pinch.
       if (Math.min(la, lb) < 3 && Math.max(la, lb) < 22) return 0;
-      const upright = (m: number[]) => Math.abs(m[1]) > Math.abs(m[0]) * 1.5;
-      const together = upright(ma) && upright(mb) && ma[1] * mb[1] > 0 && Math.min(la, lb) > Math.max(la, lb) * 0.35;
-      // Side by side fingers tilt. One above the other, moving the same way, is a pan.
-      this.mode = together && Math.abs(b.x - a.x) > Math.abs(b.y - a.y) * 0.6 ? 'tilt' : 'pinch';
+      this.mode = 'pinch';
       this.twist = 0;
-      const p = this.at(x, y);
-      this.grip = this.mode === 'pinch' && !rig.isSky(...p) ? rig.grip(...p) : null;
-      remember();
-      return 0;
-    }
-    if (this.mode === 'tilt') {
-      rig.orbit(0, (last.y - y) * 0.22);
+      this.hold(x, y);
       remember();
       return 0;
     }
     let turn = angle - last.angle;
     turn -= Math.round(turn / 360) * 360;
     if (Math.abs(this.twist) < TWIST_START) { this.twist += turn; turn = 0; }
-    const amount = Math.log(last.gap / gap), p = this.at(x, y);
+    const amount = Math.log(last.gap / gap);
     rig.look(-turn, 0);
-    if (this.grip) this.zoomAt(amount, ...p, this.grip);
-    else rig.zoom(amount);
+    this.carry(x, y, x - last.x, y - last.y, amount);
     remember();
     return amount;
   }

@@ -5,10 +5,10 @@ import { clamp, comfortPitch, ease, RAD, ray, reach, smooth, zoomPath, type Lens
 
 /** Closest approach to the ground in miles: 9 feet, the eye of someone on a horse. */
 export const MIN_CLEAR = 0.0015;
-/** Below this, about 35 feet, one walks: a finger looks around and the camera stays with the ground. */
+/** Below this, about 35 feet, one walks: walls stop one and the camera stays with the ground. */
 export const AFOOT = 0.006;
 const CEILING = 9000;
-const PITCH_MIN = -89, PITCH_MAX = 60;
+const PITCH_MIN = -89, PITCH_MAX = 88;
 const SPEED = 0.9;         // heights above ground a second, so it feels the same at any altitude
 const WALK = 0.004;        // added to the height for speed and zoom, in miles, so that neither stalls near the ground
 const NEAR = 0.05;         // added to heights when planning a trip, or it would spend itself on the last few feet
@@ -45,7 +45,7 @@ export class Rig {
   cut = false;
   private trip: Trip | null = null;
   private v = { ahead: 0, side: 0, turn: 0, climb: 0, nod: 0 };
-  private glide = { x: 0, y: 0, zoom: 0 };
+  private glide = { x: 0, y: 0, zoom: 0, turn: 0, nod: 0 };
   /** Height above ground to keep while flying. Null after a hand or a trip has moved the camera. */
   private hold: number | null = null;
 
@@ -82,16 +82,21 @@ export class Rig {
     for (let i = 0; i < 6; i++) y = this.shown(elevFt, y) + clear;
     return Math.min(CEILING, y);
   }
-  private stayAboveGround() {
+  /** With a `dt` it rises in a few frames, so that finer ground coming in underfoot gives no jolt. */
+  private stayAboveGround(dt = Infinity) {
     const ft = this.groundFt(this.pos);
-    if (this.y < this.shown(ft) + MIN_CLEAR) this.y = this.above(ft, MIN_CLEAR);
+    if (this.y < this.shown(ft) + MIN_CLEAR) {
+      const y = this.above(ft, MIN_CLEAR);
+      this.y = Math.max(this.above(ft, MIN_CLEAR * 0.6), this.y + (y - this.y) * ease(dt, 0.1));
+      if (y - this.y < MIN_CLEAR * 0.002) this.y = y;
+    }
     this.y = Math.min(CEILING, this.y);
   }
 
   // ---------- Hands ----------
   /** Stops whatever the camera is doing by itself. */
   stop() {
-    this.glide.x = this.glide.y = this.glide.zoom = 0;
+    this.glide = { x: 0, y: 0, zoom: 0, turn: 0, nod: 0 };
     if (this.trip) this.cut = true;
     this.trip?.done();
     this.trip = this.pace = null;
@@ -134,7 +139,22 @@ export class Rig {
   put(g: Grip, sx: number, sy: number) {
     const d = ray(this.lens, this.heading, this.pitch, sx, sy);
     const r = Math.max(MIN_CLEAR / 2, this.y - this.shown(g.elevFt)) * reach(d.up);
-    this.moveTo(g.p[0] - d.east * r, g.p[1] - d.north * r);
+    this.shift(this.lapDelta(this.pos[0], g.p[0] - d.east * r), g.p[1] - d.north * r - this.pos[1]);
+  }
+  /** Can the ground at a screen point be held and dragged? Not in the sky, nor close to the horizon. */
+  holds(sx: number, sy: number) { return ray(this.lens, this.heading, this.pitch, sx, sy).up < -0.18; }
+  /** Moves the map with a drag, given in radians of view to the right and down, where there is no ground to hold. */
+  slide(right: number, down: number) {
+    const low = Math.sin(clamp(-this.pitch, 18, 90) * RAD), h = this.heading * RAD;
+    const side = (-right * this.clear) / low, ahead = (down * this.clear) / low ** 2;
+    this.shift(Math.sin(h) * ahead + Math.cos(h) * side, Math.cos(h) * ahead - Math.sin(h) * side);
+  }
+  private shift(dx: number, dy: number) {
+    const far = Math.hypot(dx, dy);
+    if (this.clear < AFOOT && far) { // through streets, in steps too short to hop over a wall
+      const n = Math.min(8, Math.ceil(far / ARM)), k = Math.min(1 / n, ARM / far);
+      for (let i = 0; i < n; i++) this.walk(dx * k, dy * k);
+    } else this.moveTo(this.pos[0] + dx, this.pos[1] + dy);
     this.hold = null;
     this.stayAboveGround();
   }
@@ -147,7 +167,8 @@ export class Rig {
     this.lean(was, this.clear);
   }
   private lean(from: number, to: number) {
-    this.pitch = clamp(this.pitch + comfortPitch(to) - comfortPitch(from), PITCH_MIN, PITCH_MAX);
+    const nod = comfortPitch(to) - comfortPitch(from); // never up past level: who looked ahead from high up keeps looking ahead
+    this.pitch = clamp(nod > 0 ? Math.min(this.pitch + nod, Math.max(this.pitch, comfortPitch(to))) : this.pitch + nod, PITCH_MIN, PITCH_MAX);
   }
   look(turnDeg: number, nodDeg: number) {
     this.heading = (((this.heading + turnDeg) % 360) + 360) % 360;
@@ -169,6 +190,13 @@ export class Rig {
     this.glide.x = still ? 0 : vx * k;
     this.glide.y = still ? 0 : vy * k;
     this.glide.zoom = Math.abs(vZoom) < 0.15 ? 0 : clamp(vZoom, -3, 3);
+  }
+
+  /** Lets go of the view while it turns, in degrees a second. It comes to rest softly. */
+  spin(turn: number, nod: number) {
+    const v = Math.hypot(turn, nod), k = this.calm || v < 4 ? 0 : Math.min(1, 220 / v);
+    this.glide.turn = turn * k;
+    this.glide.nod = nod * k;
   }
 
   // ---------- Trips ----------
@@ -338,6 +366,13 @@ export class Rig {
     }
 
     if (v.turn || v.nod) this.look(v.turn * TURN * dt, v.nod * NOD * dt);
+    if (glide.turn || glide.nod) {
+      const rest = ease(dt, 0.12), t = 0.12 * rest; // the way covered is the same at any frame rate
+      this.look(glide.turn * t, glide.nod * t);
+      glide.turn *= 1 - rest;
+      glide.nod *= 1 - rest;
+      if (Math.hypot(glide.turn, glide.nod) < 0.5) glide.turn = glide.nod = 0;
+    }
     if (glide.zoom) {
       this.zoom(glide.zoom * dt);
       glide.zoom *= 1 - ease(dt, 0.25);
@@ -366,6 +401,6 @@ export class Rig {
       this.y = base + (ground - base) * ease(dt, 0.6) + this.hold;
       if (this.y >= CEILING) this.hold = Math.min(this.hold, CEILING - ground);
     }
-    this.stayAboveGround();
+    this.stayAboveGround(dt);
   }
 }

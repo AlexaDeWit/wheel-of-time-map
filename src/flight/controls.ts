@@ -2,7 +2,7 @@
 import './flight.css';
 import { soften } from './steering';
 
-const SEEN = 'wot-map:flight-hint-2';
+const SEEN = 'wot-map:flight-hint-3';
 /** Someone standing, and an arrow that leaves the ground. */
 const DOWN = '<circle cx="12" cy="5" r="2"/><path d="M12 8v7M8 11l4-2 4 2M12 15l-3 6M12 15l3 6"/>', RISE = '<path d="M5 20h14M12 16V4M7 9l5-5 5 5"/>';
 const svg = (path: string) => `<svg viewBox="0 0 24 24" aria-hidden="true">${path}</svg>`;
@@ -92,8 +92,8 @@ export class Controls {
     const { hint } = this;
     hint.className = 'flight-hint';
     hint.textContent = matchMedia('(any-pointer: coarse)').matches
-      ? 'Drag the land to move and pinch to zoom. Slide two fingers up to tilt, or use the stick to fly. The walking figure sets you down in the streets.'
-      : 'Drag the land to move and scroll to zoom. Right-drag to turn and tilt, or fly with W A S D. The walking figure sets you down in the streets.';
+      ? 'Drag with one finger to look around, and use the stick to fly. Two fingers slide the map, and a pinch zooms. The walking figure sets you down in the streets.'
+      : 'Drag to look around and fly with W A S D. Right-drag slides the map, and scrolling zooms. The walking figure sets you down in the streets.';
     ui.append(hint);
   }
   /** The first move shows that the hint has done its job. */

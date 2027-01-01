@@ -68,7 +68,7 @@ const flight: ServiceLayer<FlightService> = {
     }
     const steer = readSteering(controls.touch);
     if (!enabled) steer.ahead = steer.side = steer.turn = steer.climb = steer.nod = 0;
-    gestures.frame(dt, Boolean(steer.ahead || steer.side || steer.turn || steer.climb));
+    gestures.frame(dt);
     landing.update(dt, !gestures.busy && !steer.ahead && !steer.side && !steer.turn && !steer.climb && !steer.nod);
     rig.step(dt, steer);
     if (steer.turn) northward = false;
