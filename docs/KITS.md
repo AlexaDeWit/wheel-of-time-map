@@ -219,6 +219,8 @@ npx vite build && node tools/gallery/look.mjs out/look <kit>/<building> --yaw=30
 
 **A named building.** `b.build(standing('winespring-inn'), x, z, turn)` stands it in a plan drawn by hand, as in `emonds-field.ts`. Parts with `seen: 0` are its outline and are seen from any distance in their plain form, so keep them few. `standing()` leaves out the flat yards, which would part from a slope: the plan lays its own.
 
+**In a town laid out by the computer.** Write a seat in `SEATS` in `settlements/named.ts`: the building's id, where it stands, and the plain building it takes the place of (`instead`). It takes its ground before any street. A wide building needs a `plinth`, a level foundation with a stair, or a slope pulls it apart. Its lawns and pools then lie level too. What is smaller than 60 ft in its outline comes in by its own size, so that a palace costs little from afar. `heart` keeps the streets off a palace in the middle.
+
 **The ground.** All parts of a building stand on the ground under its middle. A shed, a well or a wall some way off would hang in the air or sink on a slope, so raise it in `b.apart(x, z, turn)`, which takes the ground at that point.
 
 **Where it runs.** Recipes are raised and parts modelled in the towns' worker, so `src/kits/` stays free of three.js, and the page gets each shape once. Anything the map imports from `settlements/plan.ts` or `dress.ts` would load every kit a second time: use `basics.ts` and `size.ts`. The pool makes room for new shapes by reusing those no town needs any more.
