@@ -199,7 +199,7 @@ function yarn(b: Node<'int'>, w: Weave, elev: F, base: V3, miles: F, drift: F): 
 
 function terrain(s: Surface): V4 {
   const w = weave(s);
-  const elev = w.mid(s.elevFt), mixB = clamp(w.mid(s.biomeMix), 0, 1), trees = w.mid(s.trees), shore = w.mid(s.shore), n = normalize(w.mid(s.normal)), steep = w.steep(s.shore);
+  const elev = w.mid(s.elevFt), mixB = clamp(w.mid(s.biomeMix), 0, 1), trees = w.mid(s.trees), shore = w.mid(s.shore), n = normalize(w.mid(s.broad)), steep = w.steep(s.shore);
   const drift = swell(w, 32), ruffle = swell(w, 8).sub(0.5).add(w.row.sub(0.5).mul(0.10)).toVar();
   // Two grounds meet along one soft, stepped edge. The rule looks the same from either side of it.
   const ordered = s.biomeA.lessThan(s.biomeB).toVar(), low = select(ordered, s.biomeA, s.biomeB), high = select(ordered, s.biomeB, s.biomeA);

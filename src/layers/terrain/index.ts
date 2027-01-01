@@ -1,7 +1,7 @@
 // The ground. One grid is drawn many times in a single call, each copy a quarter of a tile, with heights and
 // cover read from three texture arrays that hold one tile a layer. tree.ts picks the tiles, prepare.ts makes them.
 import {
-  BufferAttribute, DataArrayTexture, DataTexture, Frustum, HalfFloatType, InstancedBufferAttribute, InstancedBufferGeometry,
+  BufferAttribute, DataArrayTexture, DataTexture, Frustum, HalfFloatType, InstancedBufferAttribute, InstancedBufferGeometry, InstancedInterleavedBuffer, InterleavedBufferAttribute,
   LinearFilter, Matrix4, Mesh, RedFormat, RGBAFormat, RGFormat, Box3, Sphere, Vector3, UnsignedByteType, type NodeMaterial, type PixelFormat, type TextureDataType, type WebGPURenderer,
 } from 'three/webgpu';
 import { renderGroup, uniform } from 'three/tsl';
@@ -28,6 +28,9 @@ const HURRY = 6;
 const AHEAD = 1.2;
 /** Cells along a patch. elevFt() reads the same triangles, so things stand on the ground as it is drawn. */
 export const GRID = 24;
+/** Where a patch lies in the tiles two, three and four depths up, which tell how the land lies as a whole
+ *  (Surface.broad). A tile's ancestors are loaded as long as it is. */
+const ABOVE = ['aAbove2', 'aAbove3', 'aAbove4'] as const;
 /** reach: see tree.ts. With quality.ts's maxTiles it leaves room for the tiles all round the camera. growTo: finest depth grown where nothing is baked. */
 const TIERS: Record<Quality['tier'], { reach: number; growTo: number; uploads: number }> = {
   low: { reach: 1.5, growTo: 11, uploads: 2 },
@@ -92,6 +95,9 @@ export function grid(cells: number): InstancedBufferGeometry {
   for (const [name, size] of [['aPatch', 4], ['aOwn', 4], ['aFar', 4], ['aMore', 3], ['aClip', 4]] as const) {
     g.setAttribute(name, new InstancedBufferAttribute(new Float32Array(MAX_PATCHES * size), size));
   }
+  // In one buffer, as a graphics card promises only eight.
+  const above = new InstancedInterleavedBuffer(new Float32Array(MAX_PATCHES * 12), 12);
+  ABOVE.forEach((name, k) => g.setAttribute(name, new InterleavedBufferAttribute(above, 4, k * 4)));
   g.instanceCount = 0;
   return g;
 }
@@ -100,7 +106,7 @@ const dress = (style: StylePack) => terrainMaterial(style, uniforms, GRID);
 
 function draw(time: number) {
   const g = mesh.geometry, of = (name: string) => g.getAttribute(name) as InstancedBufferAttribute;
-  const patch = of('aPatch'), own = of('aOwn'), far = of('aFar'), more = of('aMore'), clip = of('aClip');
+  const patch = of('aPatch'), own = of('aOwn'), far = of('aFar'), more = of('aMore'), clip = of('aClip'), above = (g.getAttribute(ABOVE[0]) as InterleavedBufferAttribute).data as InstancedInterleavedBuffer;
   const count = Math.min(tree.patches.length, MAX_PATCHES), cells = GRID;
   for (let i = 0; i < count; i++) {
     const { node: n, quarter: q, x0, z0, size, clip0, clip1 } = tree.patches[i];
@@ -110,12 +116,17 @@ function draw(time: number) {
     if (p) far.setXYZW(i, (n.id.tx & 1) * 128 + u / 2, (1 - (n.id.ty & 1)) * 128 + v / 2, 64 / cells, p.layer);
     else far.setXYZW(i, u, v, 128 / cells, n.layer);
     more.setXYZ(i, n.baseFt, (p ?? n).baseFt, Math.min(1, (time - n.readyAt) / FADE_SECONDS));
+    let at: Node = n, x = u, y = v, side = 128;
+    for (let up = 1; up <= 4; up++) {
+      if (at.parent) { x = (at.id.tx & 1) * 128 + x / 2; y = (1 - (at.id.ty & 1)) * 128 + y / 2; side /= 2; at = at.parent; }
+      if (up > 1) above.array.set([x, y, side / cells, at.layer], i * 12 + (up - 2) * 4);
+    }
     clip.setXYZW(i, clip0, clip1, (n.id.tx & 63) * 256, (-n.id.ty & 63) * 256);
   }
   g.instanceCount = count;
-  for (const a of [patch, own, far, more, clip]) {
+  for (const a of [patch, own, far, more, clip, above]) {
     a.clearUpdateRanges();
-    a.addUpdateRange(0, count * a.itemSize);
+    a.addUpdateRange(0, count * ('stride' in a ? a.stride : a.itemSize));
     a.needsUpdate = true;
   }
 }
