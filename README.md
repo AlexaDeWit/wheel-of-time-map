@@ -8,6 +8,6 @@ A 3D map of the world of Robert Jordan's *The Wheel of Time*, explored by flying
 
 ## License
 
-This project's own code and writing are under the [BSD 3-Clause License](LICENSE). This is an unofficial fan project: the names, places and story of *The Wheel of Time* belong to their owners and aren't licensed here. See the [notice](NOTICE.md).
+This project's own code and writing are under the [BSD 3-Clause License](LICENSE). This is an unofficial fan project: the names, places and story of *The Wheel of Time* belong to their owners and aren't licensed here. The [notice](NOTICE.md) says so in full, with the rules we follow in using the books.
 
 Contributions are welcome within the limits in [CONTRIBUTING.md](CONTRIBUTING.md).

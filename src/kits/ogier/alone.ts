@@ -77,7 +77,7 @@ export function gate(b: Raise) {
 export const waygate: Building = {
   id: 'tsofu-waygate', name: 'The Waygate of Stedding Tsofu', place: 'tsofu-waygate', ground: [230, 230], sign: null,
   says: [
-    { what: 'A big slab in a small clearing past a tall oak, its front worked in tightly woven vines and leaves from a hundred different plants.', basis: 'book', src: T36 },
+    { what: 'A big slab in a small clearing past a tall oak, its front carved all over with close, tangled vines and the leaves of about a hundred kinds of plant.', basis: 'book', src: T36 },
     { what: 'It stands just outside the stedding, for the Ways were begun with the One Power.', basis: 'book', src: T36 },
     { what: 'A low stone coping round the edge of the clearing seems to have grown there. It suggests the roots of bramble and briar, burningleaf and itch oak, to warn people away.', basis: 'book', src: T36 },
     { what: 'One leaf with three points, of Avendesora, is the key.', basis: 'book', src: [...T36, ...src('EotW', 44)] },
@@ -97,7 +97,7 @@ export const portalStone: Building = {
   id: 'tsofu-portal-stone', name: 'The Portal Stone near Stedding Tsofu', place: 'tsofu-waygate', ground: [170, 170], sign: null,
   says: [
     { what: 'A weathered column of gray stone covered with signs, which the Ogier found and set upright. No coping warns anyone off it.', basis: 'book', src: T37 },
-    { what: 'It stands near a beech almost a hundred feet tall and four paces thick, in leaf mould with a few wildflowers.', basis: 'book', src: T37 },
+    { what: 'It stands in leaf mould with a few wildflowers. The beech beside it is nearly a hundred feet high, its trunk four paces through.', basis: 'book', src: T37 },
     { what: 'Three spans high and a pace thick.', basis: 'inferred', src: src('TGH', 13), why: 'So is the one in Kinslayer’s Dagger. This one is not measured.' },
     { what: 'The signs themselves.', basis: 'guess', why: 'No book draws them.' },
   ],

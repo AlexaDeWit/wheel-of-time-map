@@ -193,7 +193,7 @@ Areas sharing an edge are not worked at the same time, nor is an area together w
 
 Then someone who did not build it reads the area's facts against the map: right side of the river, right direction, right look, nothing from the TV series. They also ask whether the place makes sense as somewhere people live, and whether any fill contradicts the books or poses as a book fact. They check that the place shows its own people and not a neighbour's, and that nothing makes them a copy of one real culture.
 
-**5 Publish.** The map is a public site on GitHub Pages, chosen by Alexandra on 31 Dec 2026. The repository is public too, since 1 Jan 2027, so anything pushed to any branch, pull request or log can be read by anyone at once: no text from the books and no personal details. A workflow publishes every night, so a cycle only has to merge:
+**5 Publish.** The map is a public site on GitHub Pages, chosen by Alexandra on 31 Dec 2026. The repository is public too, since 1 Jan 2027, so anything pushed to any branch, pull request or log can be read by anyone at once: no book text beyond a short quotation (`FORMAT.md`), and no personal details. `NOTICE.md` has the rules for using the books. A workflow publishes every night, so a cycle only has to merge:
 - it takes the newest commit on `main`, stops if that commit is already live, and runs every check on it
 - it stages the release, checks that nothing private or copied from the books is in it, and flies over the exact files
 - it publishes, flies over the live map, then tags the commit `release-N`

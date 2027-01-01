@@ -1,9 +1,9 @@
 # Contributing
 
-Contributions are welcome. This is an unofficial fan project about books that belong to others (see the [notice](NOTICE.md)), so please keep to reasonable use of them:
+Contributions are welcome. This is an unofficial fan project about books that belong to others. The rules we all work by are in the notice, under [How we use the books](NOTICE.md#how-we-use-the-books). For a contribution they mean:
 
-- **Names and facts are fine.** Use the names of places, peoples and characters where the map needs them, and say what the books tell of them.
-- **Write in your own words.** Don't paste or closely paraphrase passages from the novels, the Companion, the 1997 guide or a wiki. If the exact words matter, keep a quotation under about 15 words and name the book and chapter.
+- **Names and facts are fine to use here.** Use the names of places, peoples and characters where the map needs them, and say what the books tell of them.
+- **Write in your own words.** Don't paste or closely paraphrase passages from the novels, *The Wheel of Time Companion*, the 1997 guide (*The World of Robert Jordan's The Wheel of Time*) or a wiki. If the exact words matter, keep a quotation under about 15 words and name the book and chapter.
 - **Don't copy or trace artwork.** That covers published maps, illustrations, cover art, and other people's fan art and models. Draw your own from the facts.
 - **Nothing from the TV series**, in facts, designs, images or sound.
 - **Don't suggest the project is official**, or endorsed by the owners of *The Wheel of Time*.
