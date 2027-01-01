@@ -15,6 +15,7 @@ import { isFilled, type Pad } from '../../core/pad';
 import { padsOf } from '../../core/pads';
 import { footprints, inSpots, onFootprint, sector } from '../settlements/footprint';
 import { coverAt } from '../settlements/site';
+import { roomOf } from '../../trees/clear';
 import { cornerOf, dyeTrees, geometry, grownTree, LUSH, shapeAt, shapesOf, wind } from '../../trees/grow';
 import { cutClump, sizeOf, SPECIES } from '../../trees/species';
 import { steddingWoods, stunted, woodsOf, type Woods } from '../../trees/woods';
@@ -100,7 +101,7 @@ const rooted = (pool: Picked): Placing => (p) => {
   return { fromEye: root.add(turned(axes, at.add(blown).mul(vec3(wide, 1, wide)).add(apart)).mul(stay)), axes, seed: b.w, tint: tint.mul(b.z), local: at };
 };
 
-let ctx: Ctx, stops: (() => void)[] = [], near = 1, limit = 1, asked = false, some = false, pool: Picked, shapes: BufferGeometry[] = [], woods: Woods;
+let ctx: Ctx, stops: (() => void)[] = [], near = 1, limit = 1, asked = false, some = false, pool: Picked, shapes: BufferGeometry[] = [], woods: Woods, clearing: ReturnType<typeof roomOf>;
 /** How many chunks that stand hold each species. */
 const held = new Int32Array(SPECIES.length);
 /** A widest chunk and all those inside it. Each square is looked at on its own, an even share of them every
@@ -149,7 +150,7 @@ function drop(c: Chunk) { if (c.slot >= 0) pool.give(c.slot); c.slot = -1; c.squ
 function forget() { for (const s of squares.values()) { hide(s); for (const c of s.chunks.values()) drop(c); } squares.clear(); news = []; }
 function hide(s: Square) { for (const c of s.shown) if (c.slot >= 0) pool.rows[c.slot * 4 + 3] = 0; s.shown = []; s.wanted = []; }
 
-const out = new Float32Array(CELLS * CELLS * FIELDS);
+const out = new Float32Array(CELLS * CELLS * FIELDS), edges = { road: 0, water: 0 };
 function grow(c: Chunk) {
   const slot = c.slot < 0 ? room() : c.slot;
   if (slot < 0) return; // all in use: a coarser chunk stands in
@@ -163,6 +164,9 @@ function grow(c: Chunk) {
     p[0] = i * SPACING + (dice(i, j, 1) - 0.5) * wide * 0.85; p[1] = j * SPACING + (dice(i, j, 2) - 0.5) * wide * 0.85;
     const cover = coverAt(ctx.terrain, p);
     if (!cover || isFilled(pads, wrapNear(p[0]), p[1]) || cover.shore < 0 || cover.trees < WOOD || cover.biome === Biome.City || dice(i, j, 3) > 0.55 + cover.trees) continue;
+    // None on a road or in the water.
+    clearing(p, edges);
+    if (edges.road < 2 || edges.water < 1) continue;
     // None among houses and fields: towns plant their own.
     if (by.some((t) => { const dx = wrapNear(p[0] - t.pos[0]), dy = p[1] - t.pos[1]; return t.spots ? inSpots(t.spots, dx, dy) : Math.hypot(dx, dy) < t.toward[sector(Math.atan2(dy, dx))]; })) continue;
     const elev = ctx.terrain.elevFt(p), kind = woods(p, cover.biome, elev, dice(i, j, 4));
@@ -263,6 +267,7 @@ const vegetation: Layer = {
     ctx = c;
     pads = [...padsOf(c.world).values()];
     near = limit = NEAR[c.quality.tier];
+    clearing = roomOf(c.world);
     woods = woodsOf([...c.world.regions ?? [], ...steddingWoods(c.world.places)]);
     shapes = SPECIES.flatMap((s) => [...shapesOf(s, LUSH[c.quality.tier]), geometry(cutClump(s))]);
     pool = new Picked({ slots: SLOTS[c.quality.tier], perSlot: CELLS * CELLS, own: FIELDS / 4, slot: 1, shapes, room: ROOM[c.quality.tier], pick });

@@ -1,5 +1,6 @@
 // Every yarn on the loom. Each ground has two dyes that the weave alternates between.
 import { Biome, type Role } from '../../contracts';
+import type { Herb } from '../../trees/herbs';
 import type { Species } from '../../trees/species';
 
 type Dyes = readonly [light: string, dark: string];
@@ -30,6 +31,12 @@ export const trees: Record<Species, readonly [leaves: string, others: string, ba
   ash: ['#6f9646', '#8a9f42', '#7e6f5d'], paperbark: ['#9cac4c', '#b9ad4c', '#f5e8cc'], sourgum: ['#668a42', '#b5783c', '#5a4439'], willow: ['#9db05a', '#869f54', '#634f40'],
   olive: ['#8f9d6c', '#7c8e62', '#716153'], cypress: ['#5f8a5a', '#75904f', '#786353'], fruit: ['#70994a', '#8ba648', '#634c3d'], jungle: ['#3a8748', '#5a9640', '#8a7a62'],
   scrub: ['#9a944c', '#b29a50', '#624c3e'], blighted: ['#7d5a40', '#6a3d55', '#343027'], 'ancient-oak': ['#4f8444', '#4f8444', '#6b5241'],
+};
+
+/** What grows round the trees. Close to the ground it stands on, so that it ends in the distance without a line. */
+export const herbs: Record<Herb, readonly [blades: string, others: string, accent: string]> = {
+  grass: ['#7f9144', '#6b823c', '#c9a94e'], tallgrass: ['#a79a4c', '#c0a552', '#dcc06a'], flowers: ['#7a8f42', '#6f873e', '#f3e3b4'], fern: ['#4f8a4a', '#6d9644', '#5a4a34'],
+  bramble: ['#3c6a42', '#55763c', '#5c3038'], bush: ['#4f7f40', '#7a8a3c', '#5a4439'], reeds: ['#8f9a50', '#a89a52', '#7a5230'], leaves: ['#6a5638', '#54603a', '#8a5a34'],
 };
 
 export const sky = ['#edc278', '#d98047', '#ad4545', '#702b4f', '#3b2454', '#21173d'] as const; // horizon to zenith, at dawn and dusk and from orbit

@@ -1,0 +1,22 @@
+{
+  "about": "What grows at the foot of the trees and in open country, by the kind of ground: src/layers/undergrowth reads it. The kinds are in src/trees/herbs.ts. Each number is how much of the ground it covers, and what is left of 1 is bare. `basis` and `src` say what that rests on: 'book' means a book names it there, and only the shares are ours. The smallest region round a place wins over its ground.",
+  "ground": {
+    "Wood": {"herbs": {"leaves": 0.4, "fern": 0.24, "bramble": 0.05, "bush": 0.02, "grass": 0.14, "flowers": 0.03}, "basis": "book", "why": "Ferns on a leaf-covered forest floor, tangles of brambles, and a few flowers pushing through the leaves. Under the largest oaks hardly anything grows.", "src": [{"book": "TFoH", "ch": 26}, {"book": "TGH", "ch": 37}, {"book": "KoD", "ch": 8}]},
+    "Edge": {"herbs": {"grass": 0.38, "bramble": 0.08, "bush": 0.07, "fern": 0.12, "flowers": 0.1, "tallgrass": 0.06}, "basis": "guess", "why": "Where there is light and no plough, thickets grow.", "src": []},
+    "Grassland": {"herbs": {"grass": 0.62, "flowers": 0.16, "tallgrass": 0.1, "bush": 0.012}, "basis": "book", "why": "Meadows of grass and wildflowers, high enough for a man to crawl through unseen.", "src": [{"book": "TSR", "ch": 33}]},
+    "Farmland": {"herbs": {}, "basis": "guess", "why": "Crops and hedges have a layer of their own.", "src": []},
+    "Hills": {"herbs": {"grass": 0.5, "tallgrass": 0.14, "flowers": 0.05, "bush": 0.03, "bramble": 0.02}, "basis": "book", "why": "Knee-high grass and nothing else on the hills outside Cairhien, whose trees went for firewood.", "src": [{"book": "TGH", "ch": 27}]},
+    "Steppe": {"herbs": {"tallgrass": 0.55, "grass": 0.2}, "basis": "guess", "why": "Dry grass.", "src": []},
+    "Conifer": {"herbs": {"leaves": 0.3, "fern": 0.16, "bramble": 0.05, "bush": 0.03}, "basis": "guess", "why": "As in other woods, with less light.", "src": []},
+    "Jungle": {"herbs": {"fern": 0.42, "bush": 0.2, "leaves": 0.2}, "basis": "guess", "why": "No book walks through one.", "src": []},
+    "Swamp": {"herbs": {"reeds": 0.3, "tallgrass": 0.3, "fern": 0.06}, "basis": "book", "why": "Plains of reeds and knifegrass in the Fingers of the Dragon.", "src": [{"book": "TSR", "ch": 2}, {"book": "TSR", "ch": 20}]},
+    "Drowned": {"herbs": {"reeds": 0.3, "tallgrass": 0.2}, "basis": "guess", "why": "As in other marshes.", "src": []},
+    "Rock": {"herbs": {"grass": 0.1, "bush": 0.01}, "basis": "guess", "why": "What finds a hold between stones.", "src": []},
+    "Bank": {"herbs": {"reeds": 0.5, "tallgrass": 0.25}, "basis": "book", "why": "Reeds stand along slow rivers.", "src": [{"book": "TFoH", "ch": 49}]}
+  },
+  "regions": {
+    "westwood": {"herbs": {"bramble": 0.12, "leaves": 0.32, "fern": 0.22, "bush": 0.03, "grass": 0.14}, "basis": "book", "why": "Stony ground, with outcrops covered in brambles.", "src": [{"book": "TSR", "ch": 29}, {"book": "EotW", "ch": 6}]},
+    "caralain-grass": {"herbs": {"tallgrass": 0.7, "grass": 0.15, "flowers": 0.04}, "basis": "inferred", "why": "The books tell of endless rolling grass with thickets far apart. That it stands tall is inferred: hardly anyone grazes it.", "src": [{"book": "TSR", "ch": 1}, {"book": "TDR", "ch": 10}]},
+    "aiel-waste": {"herbs": {"tallgrass": 0.02}, "basis": "inferred", "why": "Cracked clay and stone, with a few tough plants.", "src": [{"book": "TSR", "ch": 23}]}
+  }
+}

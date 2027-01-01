@@ -4,12 +4,13 @@ import { attribute, clamp, cos, float, floor, mix, mod, select, sin, smoothstep,
 import type { StylePack } from '../contracts';
 import { sceneUniforms, type F, type V3, type V4 } from '../core/shader';
 import { CORNER, cutPlain, cutTree, DYES, LEVEL, SPECIES, type Species } from './species';
+import { cutHerb, HERBS, type Herb } from './herbs';
 import type { Level, Packed } from './sheets';
 
-/** Of each species the leaves, the leaves of some of its trees, and the bark. */
-const dyes = Array.from({ length: SPECIES.length * 3 }, () => new Vector3()), uDyes = uniformArray(dyes, 'vec3'), made = new Color();
+/** Of each species the leaves, the leaves of some of its trees, and the bark. Then the same of herbs: blades, the blades of some, and flowers or stalks. */
+const dyes = Array.from({ length: (SPECIES.length + HERBS.length) * 3 }, () => new Vector3()), uDyes = uniformArray(dyes, 'vec3'), made = new Color();
 /** Takes the colours of trees from a style. */
-export function dyeTrees(style: StylePack) { SPECIES.forEach((s, i) => style.trees[s].forEach((hex, k) => { made.set(hex); dyes[i * 3 + k].set(made.r, made.g, made.b); })); }
+export function dyeTrees(style: StylePack) { [...SPECIES.map((s) => style.trees[s]), ...HERBS.map((h) => style.herbs[h])].forEach((own, i) => own.forEach((hex, k) => { made.set(hex); dyes[i * 3 + k].set(made.r, made.g, made.b); })); }
 
 export function geometry({ at, out, tone, from, dye }: Packed): BufferGeometry {
   return new BufferGeometry().setAttribute('position', new BufferAttribute(at, 3)).setAttribute('normal', new BufferAttribute(out, 3))
@@ -25,6 +26,8 @@ export function shapesOf(s: Species, lush: number): BufferGeometry[] {
   const once = (name: string, make: () => Packed) => { let p = cut.get(name); if (!p) cut.set(name, (p = make())); return geometry(p); };
   return [once(`${s}/${lush}`, () => cutTree(s, 2, lush)), once(`${s}/1`, () => cutTree(s, 1)), once(`${s}/0`, () => cutTree(s, 0)), once(`${s}/plain`, () => cutPlain(s))];
 }
+/** A herb near by, in the middle distance and from afar. */
+export const herbShapes = (h: Herb, lush: number): BufferGeometry[] => ([2, 1, 0] as const).map((l) => geometry(cutHerb(h, l, lush)));
 /** Which of those to draw. `reach` holds how near a tree has its leaves, its boughs, and more than an outline. Each tree
  *  changes at its own distance, so that no line shows. */
 export const shapeAt = (away: F, reach: V3, seed: F) => select(away.greaterThan(reach.z.mul(float(0.85).add(seed.mul(0.3)))), int(3), int(2).sub(levelAt(away, reach.y, reach.x, seed) as any));
