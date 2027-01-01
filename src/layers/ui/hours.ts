@@ -1,6 +1,7 @@
 // Choosing the time of day, and holding it. Left alone, time passes by itself.
 import { clock } from '../sky/heavens';
 import { h } from './dom';
+import { closeOthers } from './slots';
 
 const NAMES: [until: number, name: string][] = [[5.5, 'Night'], [8, 'Dawn'], [11, 'Morning'], [13, 'Noon'], [16, 'Afternoon'], [18.5, 'Dusk'], [24, 'Night']];
 /** What people call an hour in the Westlands, where the map tells its hours. */
@@ -24,6 +25,7 @@ function tell(hour: number) {
 function follow() { slider.value = String(clock.hour); tell(clock.hour); }
 function show(on: boolean) {
   if (!on && box.contains(document.activeElement)) button.focus();
+  if (on) closeOthers(hours.close);
   box.hidden = !on;
   button.setAttribute('aria-expanded', String(on));
   box.closest('.map-ui')?.classList.toggle('timing', on);

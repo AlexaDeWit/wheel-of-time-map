@@ -4,6 +4,7 @@
 // Nothing may switch on while people fly towards it. So the houses start out as exactly the terrace they
 // replace (`far`) and ease into their own shape, and every detail (`seen`) grows in by its own size on screen.
 // Floors and paving are thin here, so that people could walk on them. Same rules as plan.ts: pure and repeatable.
+import { grownTo, kindFor } from './trees';
 import { BRICK, CROPS, DARK, GRASS, GROUND, LANE, THATCH, WATER } from './kits';
 import { choose, houseOf, raised } from './dress';
 import { EAVES, SEEN, THICK, Use, walk, YARD } from './basics';
@@ -131,12 +132,12 @@ export function* closeUp(town: Town, homes: Home[], floored: Floored, { x0, z0, 
       if (rng() < 0.45) {
         const w = Math.min(plot * 0.6, 17), [sx, sz] = at(u - plot * 0.16, -h.d / 2 + 8), own = { seed: rng(), seen: 8 };
         add('body', 'wood', Use.Wall, sx, sz, h.turn, w, 8, 12, 0, 0.9, own); add('gable', h.roof, Use.Wall, sx, sz, h.turn, w, 5, 12, 8, 0.85, own);
-      } else if (dice < 0.55 && rng() < 0.5) tree(...at(u, mid), between(15, 22), 0.6, 0.4);
+      } else if (dice < 0.55 && rng() < 0.5) tree(...at(u, mid), between(15, 22));
     }
   }
-  function tree(x: number, z: number, w: number, trunk: number, from: number) {
-    const own = { seed: rng(), seen: SEEN };
-    add('trunk', 'trunk', Use.Wall, x, z, rng() * 6, w * 0.08, w * trunk, w * 0.08, 0, 1, own); add('crown', 'leaf', Use.Wall, x, z, rng() * 6, w, w * 0.88, w, w * from, undefined, own);
+  function tree(x: number, z: number, w: number) {
+    const kind = kindFor(rng() < 0.6 ? 'fruit' : 'wild', town.trees, rng()), [wide, tall] = grownTo(kind, w * 1.15, rng());
+    add(`tree-${kind}`, 'tree', Use.Wall, x, z, rng() * 6, wide, tall, wide, 0, undefined, { seed: rng(), seen: SEEN });
   }
   // What is left over between the plots is never waste: kitchen gardens, grass for geese, a tree.
   const BED = 34;
@@ -147,7 +148,7 @@ export function* closeUp(town: Town, homes: Home[], floored: Floored, { x0, z0, 
       if (!floored(x, z) || town.blocked(x, z) || !town.free(x, z, BED, BED, 0)) continue;
       const plot = Math.sin(i * 0.9 + 1.7 * Math.sin(j * 0.5)) + Math.cos(j * 0.7), crop = plot > 0.5 ? CROPS[Math.abs(i * 7 + j * 3) % CROPS.length] : GRASS;
       add('strip', crop, Use.Ground, x, z, 0, BED, PAVED_FT + 0.15, BED, 0, between(0.84, 0.98), trodden(tileAt(x, z)));
-      if (rng() < 0.16) tree(x + between(-9, 9), z + between(-9, 9), between(18, 30), 0.45, 0.3);
+      if (rng() < 0.16) tree(x + between(-9, 9), z + between(-9, 9), between(18, 30));
     }
   }
   return out;

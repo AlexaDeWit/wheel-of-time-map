@@ -1,14 +1,16 @@
 // Every part of every town lies in one pool on the graphics card (core/picked.ts), in blocks of a few dozen. The
 // page decides, a few times a second, how much of each district to show, and brings in the blocks that takes. The
 // card decides for each part, every frame: in view or not, and how far it has grown.
-import { Color, Vector2, Vector4, type BufferGeometry, type Camera, type Frustum, type Material, type Mesh } from 'three/webgpu';
-import { Loop, abs, attribute, clamp, float, floor, fract, int, length, mix, mod, renderGroup, select, uniform, uniformArray, vec3 } from 'three/tsl';
+import { Color, Vector2, Vector3, Vector4, type BufferGeometry, type Camera, type Frustum, type Material, type Mesh } from 'three/webgpu';
+import { Loop, abs, attribute, clamp, float, floor, fract, int, length, mix, mod, renderGroup, select, smoothstep, uniform, uniformArray, vec3 } from 'three/tsl';
 import type { Biome, Ctx, Placing, Role, StylePack } from '../../contracts';
 import { Picked, type Thing } from '../../core/picked';
 import { eyed, sceneUniforms, seedOf, turned, warm, type F, type V3 } from '../../core/shader';
 import { SEEN as OWN, Use, USES } from './basics';
 import { AT, BLOCK, DYED, LAYERED, PAINT, PART, ROW, upTo, type Numbers } from './stock';
 import { brought, shape, type Shape } from './shapes';
+import { dyeTrees, grownTree, LUSH, shapesOf, shapeAt, wind } from '../../trees/grow';
+import { treeOf, type TreeShape } from './trees';
 
 const FT = 1 / 6000;
 /** Stored in place of a height where the ground is water: nothing stands there. */
@@ -32,10 +34,13 @@ const sides = Array.from({ length: 6 }, () => new Vector4()), uSides = uniformAr
  *  kit takes some 60, and a palace up to 250. */
 const KINDS = { low: 224, mid: 384, high: 512 } as const, MOST_KINDS = 512;
 /** For each kind, how far its plain form differs from it along each side, as a share of that side. Then what stands in
- *  for it: 0 nothing ever does, 1 the next kind, 2 nothing at all. */
+ *  for it: 0 nothing ever does, 1 the next kind, 2 nothing at all, 3 the next three, which are a tree from farther and farther off. */
 export const forms = Array.from({ length: MOST_KINDS }, () => new Vector4()), uForms = uniformArray(forms, 'vec4').setGroup(renderGroup);
 /** How many times further off than it is long something must be to change unseen. */
 export const uFine = uniform(1000).setGroup(renderGroup);
+/** How near a tree has its leaves, its boughs, and more than an outline, in its own heights and as shares of `uSeen`. So
+ *  a busy view takes detail from trees as from houses. */
+export const TREES = [0.014, 0.046, 0.092] as const, uTrees = uniform(new Vector3()).setGroup(renderGroup);
 /** That many pixels. */
 const UNSEEN = { low: 2, mid: 1.4, high: 1 } as const;
 /** Parts of the same size start within this share of that distance, each at its own. */
@@ -78,8 +83,9 @@ function pick(t: Thing) {
   const wide = length(ax.xz).add(length(az.xz)).mul(0.5), high = ax.w.mul(lod.y.max(1)).add(az.w.max(lod.z)), reach = wide.add(high).toVar();
   Loop(6, ({ i }: any) => { const side = uSides.element(i) as any; seen.assign(seen.and(side.xyz.dot(root).add(side.w).greaterThan(reach.negate()))); });
   const kind = int(t.own[2].z).toVar() as any, form = (uForms.element(kind) as any).toVar(), apart = form.xyz.mul(vec3(length(ax.xyz), ax.w, length(az.xyz)));
+  const tree = form.w.greaterThan(2.5), far = length(flat).div(ax.w);
   const plain = form.w.greaterThan(0).and(length(apart).mul(uFine).mul(float(1).sub(seed.mul(0.2))).lessThan(length(flat)));
-  return select(seen, select(plain, select(form.w.greaterThan(1.5), int(-1), kind.add(1)), kind), int(-1)) as any;
+  return select(seen, select(tree, kind.add(shapeAt(far, uTrees, seed) as any), select(plain, select(form.w.greaterThan(1.5), int(-1), kind.add(1)), kind)), int(-1)) as any;
 }
 /** Puts a part on the ground. A town covers the same ground from every height. Houses too
  *  small to tell apart give way to blocks in their place. */
@@ -101,6 +107,13 @@ const placing = (pool: Picked): Placing => (p0) => {
     fromEye: root.add(local), axes, seed,
     tint: mix(unpack.mul(unpack), paint.xyz, own).mul(select(pane, 1, band)),
   };
+};
+
+/** Stands a tree (src/trees) on the ground. It grows from its foot, and its leaves and boughs ease out of it with nearness. */
+const planting = (pool: Picked): Placing => (p0) => {
+  const { ax, az, paint, root, size, seed } = standing(pool.thing()), axes: [V3, V3, V3] = [ax.xyz, vec3(0, ax.w, 0), az.xyz];
+  const far = length(root).div(ax.w).toVar() as F, { at, tint } = grownTree(p0, far, uTrees.y, uTrees.x, seed), blown = wind(at, seed, float(1).sub(smoothstep(uTrees.x, uTrees.y, far)));
+  return { fromEye: root.add(turned(axes, at.add(blown)).add(vec3(0, az.w, 0)).mul(size)), axes, seed, tint: tint.mul(paint.xyz), local: at };
 };
 
 /** Numbers of a town's parts, ready to send. */
@@ -198,14 +211,15 @@ export class Pool {
   constructor(private readonly ctx: Pick<Ctx, 'renderer' | 'camera' | 'scene' | 'quality'>, private style: StylePack, private readonly mostKinds: number = KINDS[ctx.quality.tier]) {
     const { tier } = ctx.quality;
     this.most = ROOM[tier];
+    dyeTrees(style);
     this.picked = new Picked({ slots: BLOCKS[tier], perSlot: BLOCK, own: PART / 4, slot: ROW / 4, shapes: [], most: mostKinds, room: ROOM[tier], pick });
     this.picked.flush(ctx.renderer); // the buffers are made now, not on the way
   }
   private material(mat: string, mesh: Mesh<BufferGeometry>) {
     let m = this.materials.get(mat);
     if (m) { mesh.material = m; return; }
-    const place = placing(this.picked);
-    m = mat === DYED ? this.style.material('wall', { tint: `#${new Color(1, 1, 1).getHexString()}`, place }) : this.style.material(mat as Role, { place });
+    const place = mat === 'tree' ? planting(this.picked) : placing(this.picked);
+    m = mat === 'tree' ? this.style.material('leaf', { tint: `#${new Color(1, 1, 1).getHexString()}`, place }) : mat === DYED ? this.style.material('wall', { tint: `#${new Color(1, 1, 1).getHexString()}`, place }) : this.style.material(mat as Role, { place });
     this.materials.set(mat, m);
     mesh.material = m;
     const made = m;
@@ -223,11 +237,11 @@ export class Pool {
   private ready(key: string): number {
     const known = this.kinds.get(key);
     if (known !== undefined) return known;
-    const [part, mat] = key.split('/') as [Shape, string], kit = brought(part), all = kit ? [kit.fine, ...(kit.plain ? [kit.plain] : [])] : [shape(part as Exclude<Shape, `${string}:${string}`>)];
+    const [part, mat] = key.split('/') as [Shape, string], tree = treeOf(part), kit = tree ? null : brought(part), all = tree ? shapesOf(tree, LUSH[this.ctx.quality.tier]) : kit ? [kit.fine, ...(kit.plain ? [kit.plain] : [])] : [shape(part as Exclude<Shape, `${string}:${string}` | TreeShape>)];
     const k = this.spare(all.length);
     if (k < 0) { console.error(`No room for ${key}: raise KINDS in settlements/pool.ts`); return -1; }
     this.kinds.set(key, k); this.keys[k] = key;
-    if (kit) forms[k].set(...kit.apart, kit.plain ? 1 : 2); else forms[k].set(0, 0, 0, 0);
+    if (kit) forms[k].set(...kit.apart, kit.plain ? 1 : 2); else forms[k].set(0, 0, 0, tree ? 3 : 0);
     all.forEach((g, i) => { const mesh = k + i < this.picked.meshes.length ? this.picked.replace(k + i, g) : this.picked.add(g); this.mats[k + i] = mat; this.material(mat, mesh); this.ctx.scene.add(mesh); });
     return k;
   }
@@ -324,14 +338,16 @@ export class Pool {
   flush(camera: Camera, view: Frustum) {
     uEyeY.value = camera.position.y;
     uFine.value = (camera.projectionMatrix.elements[5] * this.ctx.renderer.getDrawingBufferSize(size).y) / 2 / UNSEEN[this.ctx.quality.tier]; // pixels to a radian
+    uTrees.value.fromArray(TREES).multiplyScalar(uSeen.value);
     view.planes.forEach(({ normal: n, constant }, i) => sides[i].set(n.x, n.y, n.z, constant + n.dot(camera.position)));
     if (!this.some) { this.picked.rest(); return; }
     this.some = false;
     this.picked.flush(this.ctx.renderer);
-    this.picked.meshes.forEach((m, k) => { m.visible = this.held[k] > 0 || (k > 0 && forms[k - 1].w === 1 && this.held[k - 1] > 0); });
+    this.picked.meshes.forEach((m, k) => { m.visible = this.held[k] > 0 || (k > 0 && forms[k - 1].w === 1 && this.held[k - 1] > 0) || [1, 2, 3].some((i) => k >= i && forms[k - i].w === 3 && this.held[k - i] > 0); });
   }
   restyle(style: StylePack) {
     this.style = style;
+    dyeTrees(style);
     const old = [...this.materials.values()];
     this.materials.clear();
     this.picked.meshes.forEach((m, k) => this.material(this.mats[k], m));

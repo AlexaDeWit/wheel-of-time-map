@@ -73,7 +73,7 @@
    {"near": ["cairhien-city"], "by": "horse", "after": "over the Alguenya and south", "what": "South of the river they win three battles, burn supply wagons and wreck outposts.", "basis": "inferred", "why": "The book says which way they went and names no place.", "src": [{"book": "TFoH", "ch": 51}]},
    {"at": "cairhien-city", "by": "horse", "after": "on the day before Rand leaves for Caemlyn", "what": "Mat is four hours back before he goes to Rand, and brings the news that Morgase is dead.", "basis": "book", "src": [{"book": "TFoH", "ch": 51}]}
   ]},
-  {"id": "tfoh-kadere-to-cairhien", "name": "Kadere’s wagons go west", "book": "TFoH", "order": 1, "who": ["Hadnan Kadere", "his drivers", "Moiraine, who watches the wagons"], "stops": [
+  {"id": "tfoh-kadere-to-cairhien", "name": "Kadere’s wagons go west", "book": "TFoH", "order": 1, "who": ["Hadnan Kadere", "his drivers"], "stops": [
    {"at": "rhuidean", "what": "The wagons are loaded with things of the Power that Moiraine has chosen, among them a twisted stone doorway.", "basis": "book", "src": [{"book": "TFoH", "ch": 7}]},
    {"at": "taien", "by": "cart", "days": [14, 16], "reckoned": "They travel with Rand.", "after": "with the Aiel", "what": "They draw up below the burned town.", "basis": "book", "src": [{"book": "TFoH", "ch": 20}, {"book": "TFoH", "ch": 21}]},
    {"at": "selean", "by": "cart", "days": [4, 5], "reckoned": "They travel with Rand.", "after": "with the Aiel", "what": "They come out of the pass behind the Aiel, and lose ground to them on the road.", "basis": "book", "src": [{"book": "TFoH", "ch": 23}]},

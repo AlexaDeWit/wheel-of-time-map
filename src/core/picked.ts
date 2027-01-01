@@ -92,7 +92,7 @@ export class Picked {
   }
   private meshOf(shape: BufferGeometry, k: number): Mesh<InstancedBufferGeometry> {
     const g = new InstancedBufferGeometry();
-    for (const name of ['position', 'normal', 'aBand']) if (shape.attributes[name]) g.setAttribute(name, shape.attributes[name]);
+    for (const name of ['position', 'normal', 'aBand', 'aFrom', 'aDye']) if (shape.attributes[name]) g.setAttribute(name, shape.attributes[name]);
     this.args.array[k * 4] = shape.attributes.position.count;
     this.args.addUpdateRange(k * 4, 1); // this number alone, as the card writes the others
     this.args.needsUpdate = true;

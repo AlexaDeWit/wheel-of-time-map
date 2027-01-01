@@ -5,7 +5,8 @@
 // The books give the pattern: villages first, then lone farms, then ruined farms with trees in them, and last old
 // stone under deep forest (research/ruins.json). Where each thing stands is made up for this map.
 import { Biome, type Place } from '../../contracts';
-import { CROPS, cultureOf, GRASS, kits, MOSSY, WOODLAND, type Kit, type Mat } from './kits';
+import { kindFor } from './trees';
+import { CROPS, cultureOf, GRASS, kits, MOSSY, type Kit, type Mat } from './kits';
 import { Builder, house, planSteps, Use, walk, type Part, type Root, type Setting, type Street, type Town } from './plan';
 import { COUNTRY } from './basics';
 export { COUNTRY };
@@ -131,7 +132,7 @@ export function* countrySteps(place: Place, set: Setting & { biome(x: number, z:
   }
   for (const p of parts) if (p.use !== Use.Field || !p.order) p.order = rng();
   const free: Town['free'] = (x, z, w, d, turn) => taken.every((t) => Math.hypot(t.x - x, t.z - z) > t.r || t.free(x, z, w, d, turn));
-  return { radius: half, parts, details, homes, streets, blocked: set.blocked, free, urban: false, spots };
+  return { radius: half, parts, details, homes, streets, blocked: set.blocked, trees: set.trees, free, urban: false, spots };
 }
 
 /** A point in a thing's own axes: u along it, v across. */
@@ -159,21 +160,23 @@ function farm(b: Builder, kit: Kit, turn: number) {
   const tilled = b.set.farmed?.(0, 0);
   const [gx, gz] = at(-88 * flip, -60);
   b.add('field', CROPS[0], Use.Field, gx, gz, turn, 70, 5, 90, 1, 1);
-  if (b.rng() < 0.3 + kit.fields.orchards) for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { const [x, z] = at((i * 30 + 165) * flip, j * 30 - 60); if (!b.set.blocked(x, z)) b.add('crown', 'leaf', Use.Field, x, z, b.rng() * 6, 21, 18, 21); }
+  const fruit = kindFor('fruit', b.set.trees, b.rng());
+  if (b.rng() < 0.3 + kit.fields.orchards) for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { const [x, z] = at((i * 30 + 165) * flip, j * 30 - 60); if (!b.set.blocked(x, z)) b.tree(Use.Field, x, z, 24, fruit); }
   if (!tilled && kit.fields.shape !== 'none') for (const [u, v] of [[-240, 0], [-240, 190], [0, 250], [210, 230], [0, -230], [-240, -200], [230, -210]]) {
     const [x, z] = at(u * flip, v);
     if (b.rng() < 0.3 || b.set.blocked(x, z)) continue;
     b.add('field', b.pick(CROPS), Use.Field, x, z, turn + (b.rng() < 0.5 ? 0 : Math.PI / 2), 190, 9, 175, 3, 1);
   }
-  for (let i = 0; i < 4; i++) { const [x, z] = at(b.between(-130, 130), b.between(-118, 118)); if (b.ground.free(x, z, 26, 26, 0) && !b.set.blocked(x, z)) b.add('crown', 'leaf', Use.Field, x, z, b.rng() * 6, 30, 34, 30); }
+  for (let i = 0; i < 4; i++) { const [x, z] = at(b.between(-130, 130), b.between(-118, 118)); if (b.ground.free(x, z, 26, 26, 0) && !b.set.blocked(x, z)) b.tree(Use.Field, x, z, 42); }
 }
 /** A lord's house with two wings round a court, its stables, and an avenue to the road. */
 function manor(b: Builder, kit: Kit, turn: number) {
   const at = axes(turn), put = (u: number, v: number, t: number, w: number, d: number, storeys: number) => { const [x, z] = at(u, v); house(b, kit, { body: [kit.markMat], roof: kit.markRoof }, x, z, turn + t, w, d, storeys); b.ground.take(x, z, w, d, turn + t); };
   put(0, 0, 0, 120, 39, 3); put(-72, 52, Math.PI / 2, 76, 34, 2); put(72, 52, -Math.PI / 2, 76, 34, 2); put(190, 30, Math.PI / 2, 100, 32, 1);
   fence(b, 'stone', at, turn, 560, 470, 8, 0);
-  for (let i = 0; i < 9; i++) for (const s of [-24, 24]) { const [x, z] = at(s, 110 + i * 42); if (!b.set.blocked(x, z)) b.add('crown', 'leaf', Use.Field, x, z, b.rng() * 6, 27, 34, 27); }
-  for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) { const [x, z] = at(-205 + i * 32, -150 + j * 32); if (!b.set.blocked(x, z)) b.add('crown', 'leaf', Use.Field, x, z, b.rng() * 6, 22, 19, 22); }
+  const avenue = kindFor('wild', b.set.trees, b.rng());
+  for (let i = 0; i < 9; i++) for (const s of [-24, 24]) { const [x, z] = at(s, 110 + i * 42); if (!b.set.blocked(x, z)) b.tree(Use.Field, x, z, 34, avenue); }
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) { const [x, z] = at(-205 + i * 32, -150 + j * 32); if (!b.set.blocked(x, z)) b.tree(Use.Field, x, z, 26, 'fruit'); }
 }
 /** An inn on the road, with its stable and a paddock. */
 function inn(b: Builder, kit: Kit, turn: number) {
@@ -198,7 +201,7 @@ function left(b: Builder, kit: Kit, turn: number) {
     if (b.rng() < 0.2) continue;
     shell(b, wall, at, turn, u, v, w, d, b.between(5, 13));
     const [x, z] = at(u, v);
-    b.add('crown', WOODLAND, Use.Field, x, z, b.rng() * 6, 30, b.between(32, 50), 30);
+    b.tree(Use.Field, x, z, b.between(30, 50));
   }
   for (const [u, v] of [[-150, -60], [60, -190], [170, 150]]) { const [x, z] = at(u, v), round = (p: number, q: number): [number, number] => { const [s, t] = at(p, q); return [x + s, z + t]; }; fence(b, 'stone', round, turn, 230, 180, 3.5, 0.45); }
 }
@@ -213,7 +216,7 @@ function shell(b: Builder, mat: Mat, at: (u: number, v: number) => [number, numb
 /** Stone of a people long gone, half under the trees: a hall's columns on their platform, a broken tower, a paved
  *  court, or the mounds of a whole village. */
 function stones(b: Builder, turn: number, wild: boolean) {
-  const at = axes(turn), what = b.rng(), old = b.pick<Mat>(['whitestone', 'stone', MOSSY, MOSSY]), tree = (u: number, v: number, big: number) => { const [x, z] = at(u, v); b.add('crown', WOODLAND, Use.Field, x, z, b.rng() * 6, big, big * 1.25, big); };
+  const at = axes(turn), what = b.rng(), old = b.pick<Mat>(['whitestone', 'stone', MOSSY, MOSSY]), tree = (u: number, v: number, big: number) => { const [x, z] = at(u, v); b.tree(Use.Field, x, z, big * 1.3); };
   if (what < 0.4) { // a hall
     const n = 4 + Math.floor(b.rng() * 4), w = n * 26, d = 84;
     b.add('block', old, Use.Wall, 0, 0, turn, w + 34, 5, d + 30); b.add('block', old, Use.Wall, 0, 0, turn, w + 20, 8, d + 16);
