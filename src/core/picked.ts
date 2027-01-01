@@ -77,8 +77,21 @@ export class Picked {
   }
   /** One more shape to pick from. Its number is that of its mesh in `meshes`. */
   add(shape: BufferGeometry): Mesh<InstancedBufferGeometry> {
-    const k = this.meshes.length, g = new InstancedBufferGeometry();
+    const k = this.meshes.length;
     if (k >= this.most) throw new Error('No room for another shape');
+    const mesh = this.meshOf(shape, k);
+    this.shapes.push(shape); this.meshes.push(mesh);
+    return mesh;
+  }
+  /** Puts another shape in the place of one that nothing uses any more. Gives its new mesh. */
+  replace(k: number, shape: BufferGeometry): Mesh<InstancedBufferGeometry> {
+    const old = this.meshes[k];
+    old.removeFromParent(); old.geometry.dispose();
+    this.shapes[k] = shape;
+    return (this.meshes[k] = this.meshOf(shape, k));
+  }
+  private meshOf(shape: BufferGeometry, k: number): Mesh<InstancedBufferGeometry> {
+    const g = new InstancedBufferGeometry();
     for (const name of ['position', 'normal', 'aBand']) if (shape.attributes[name]) g.setAttribute(name, shape.attributes[name]);
     this.args.array[k * 4] = shape.attributes.position.count;
     this.args.addUpdateRange(k * 4, 1); // this number alone, as the card writes the others
@@ -88,7 +101,6 @@ export class Picked {
     const mesh = new Mesh(g);
     mesh.userData.first = k * this.o.room;
     mesh.frustumCulled = mesh.matrixAutoUpdate = false;
-    this.shapes.push(shape); this.meshes.push(mesh);
     return mesh;
   }
   private slotOf(i: Index): { at: any; slot: V4[] } {

@@ -55,7 +55,7 @@ export const inn: Building = {
     b.put('yard', YARD, 22, 0, -51, { size: [112, 0.12, 62], seen: 0 }).put('yard', YARD, 0, 0, 29, { size: [96, 0.1, 30], seen: 0 });
 
     // The stable, across the yard.
-    const S = { w: 96, d: 28, h: 12, rise: 24 }, yard = b.from(22, 0, -92), wall = yard.walls(S.w, S.d);
+    const S = { w: 96, d: 28, h: 12, rise: 24 }, yard = b.apart(22, -92), wall = yard.walls(S.w, S.d);
     yard.put('body', 'wood', 0, 0, 0, { size: [S.w, S.h, S.d], seen: 0 });
     for (const k of ['front', 'back', 'left', 'right'] as const) { const wide = k === 'front' || k === 'back' ? S.w : S.d; wall[k].bays('boards', 'wood', wide, 1.5, { size: [undefined, S.h - 1.5], seen: 0 }); wall[k].bays('footing', 'stone', wide, 0, { size: [undefined, 1.7] }); }
     yard.roof('thatch', THATCH, { w: S.w, deep: S.d, rise: S.rise, up: S.h }).gables('wood', { w: S.w, deep: S.d, rise: S.rise, up: S.h });

@@ -11,24 +11,16 @@ import { charts, laid, rim, type Chart } from './charts';
 import { emondsField } from './emonds-field';
 import { absent, CROPS, cultureOf, GRASS, GROUND, kits, own, PAVING, WATER, type Kit, type Look, type Mark, type Mat } from './kits';
 export type { Mat };
+import { EAVES, Use, USES } from './basics';
+export { EAVES, Use, USES };
 import { alThorFarm } from './al-thor-farm';
 import { bareFt } from './lived';
 import { hashText, seeded, type Rng } from './random';
 import { tarValon } from './tar-valon';
 import type { Shape } from './shapes';
+import { choose, dressOf, houseOf, isAlone, kindOf, tonesOf, type Dress } from './dress';
+import type { House, Placed } from '../../kits/format';
 
-/** What a part is for. It decides when the part is drawn. */
-export const enum Use {
-  Mark,   // always, however far away
-  House,  // until it comes to a few pixels
-  Wall,   // once the town is big enough on screen
-  Field,  // near by only
-  Ground, // the floor, paving and canals: near by, close.ts lays finer ones
-  Quarter, // blocks that stand for some houses from far off, and
-  Ward,    // for more of them from farther still: see blocks.ts
-}
-/** How many uses there are. */
-export const USES = 7;
 export interface Part {
   shape: Shape; mat: Mat; use: Use;
   x: number; z: number; turn: number;
@@ -48,11 +40,18 @@ export interface Part {
   far?: { h: number; up: number; mat: Mat; shade: number };
   /** The floor tile it lies on from afar. Tiles are wide and stiff, so what lies on one has to follow it. */
   on?: Part;
+  /** The point whose ground it stands on, if not its own: all parts of a building share one, or a slope would pull it apart. */
+  root?: Root;
+  /** The same for what it takes the place of. */
+  from?: Root;
 }
+/** Feet from the town's centre. */
+export interface Root { readonly x: number; readonly z: number }
 /** A stretch of houses under one roof from afar. Its front looks along +z before turning, at the street. */
 export interface Home { x: number; z: number; turn: number; w: number; d: number; h: number; storeys: number; kind: Kit['shape'][number]; body: Mat; roof: Mat; pitch: number; shade: number;
   /** How many houses stand side by side in it, how deep they are, and how high the roof is. Yards take the rest. */
-  count: number; deep: number; rise: number; seed: number; yard: number; /** Brightness of its roof. */ tone: number }
+  count: number; deep: number; rise: number; seed: number; yard: number; /** Brightness of its roof. */ tone: number;
+  /** The kit that builds it near by, and the house it was chosen for. */ dress?: Dress; house?: string }
 export interface Setting {
   /** Directions of roads leaving town, in radians: 0 east, a quarter turn south. */
   roads: number[];
@@ -65,6 +64,8 @@ export interface Setting {
 }
 export interface Town {
   radius: number; parts: Part[];
+  /** What comes in on the buildings of `build()` near by. */
+  details: Part[];
   /** What close.ts needs to draw the town from a street. */
   homes: Home[]; streets: Street[]; blocked: Setting['blocked'];
   /** Is this rectangle clear of houses, streets and everything else? */
@@ -121,6 +122,7 @@ export interface Street { pts: P2[]; width: number; canal: boolean }
 export class Builder {
   readonly parts: Part[] = [];
   readonly homes: Home[] = [];
+  readonly details: Part[] = [];
   /** Set while the parts being added belong to one of `homes`. */
   home = false;
   seed: number | undefined;
@@ -133,7 +135,21 @@ export class Builder {
   add(shape: Shape, mat: Mat, use: Use, x: number, z: number, turn: number, w: number, h: number, d: number, up = 0, shade = this.between(0.88, 1.1)) {
     this.parts.push({ shape, mat, use, x, z, turn, w, h, d, up, shade, order: 0, ...(this.home && { home: true, seed: this.seed }) });
   }
+  /** Stands a building from a kit at a point, all of it on the ground there. What makes up its outline (`seen: 0`) is seen from
+   *  any distance, in its plain form. The rest grows in on it near by. Nothing takes the place of anything. */
+  build(parts: readonly Placed[], x: number, z: number, turn: number) {
+    const c = Math.cos(turn), s = Math.sin(turn), middle: Root = { x, z }, feet = new Map<Placed['foot'], Root>([[undefined, middle]]);
+    for (const { foot, as: _, ...p } of parts) {
+      let root = feet.get(foot);
+      if (!root) feet.set(foot, (root = { x: x + foot!.x * c - foot!.z * s, z: z + foot!.x * s + foot!.z * c }));
+      const q: Part = { ...p, x: x + p.x * c - p.z * s, z: z + p.x * s + p.z * c, turn: p.turn + turn, root };
+      if (p.seen) this.details.push({ ...q, use: Use.Wall, seen: Math.min(p.seen, NEAR_FT) }); else this.parts.push({ ...q, use: Use.Mark, seen: undefined });
+    }
+  }
 }
+
+/** How big something looks, in feet, when near parts begin to come in. The same as SEEN in close.ts. */
+const NEAR_FT = 9;
 
 /** Walks a polyline in even steps, giving the point and the heading. */
 export function* walk(pts: P2[], step: () => number): Generator<[x: number, z: number, turn: number]> {
@@ -213,13 +229,36 @@ function off(x: number, z: number, [ax, az]: P2, [bx, bz]: P2): number {
 
 export interface Decay { ruined: number }
 
-/** Roofs in a row just meet: a gable is drawn a little wider than it is told. */
-export const EAVES = 0.943;
 /** The least room behind a house for a yard, in feet. */
 export const YARD = 12;
 
+/** A kit's houses on a stretch of street, wall to wall or each by itself. What is added here is how they look from afar. */
+function dressed(b: Builder, dress: Dress, x: number, z: number, turn: number, w: number, d: number, tall: number) {
+  const first = choose(b.rng, dress, { storeys: tall, w: w > 52 ? undefined : w, deep: d > 40 ? undefined : d, row: w > 52 && b.rng() < 0.7 }), lone = isAlone(first), [least, most] = first.w, gap = lone ? 5 : 0;
+  const n = Math.max(1, Math.ceil((w + gap) / (most + gap)), Math.min(Math.floor((w + gap) / (least + gap)), Math.round((w + gap) / (b.between(Math.max(least, 25), Math.max(least, Math.min(most, 33))) + gap))));
+  if (!lone) { homeOf(b, dress, first, x, z, turn, w, d, tall, n); return; }
+  for (let i = 0; i < n; i++) { const one = (w + gap) / n, u = (i + 0.5) * one - (w + gap) / 2; homeOf(b, dress, i ? choose(b.rng, dress, { storeys: tall, w: one - gap, kind: kindOf(first) }) : first, x + u * Math.cos(turn), z + u * Math.sin(turn), turn, one - gap, d, tall, 1); }
+}
+/** One home of `count` houses from a kit, on a plot w by d. */
+export function homeOf(b: Builder, dress: Dress, { id }: House, x: number, z: number, turn: number, w: number, d: number, tall: number, count: number) {
+  const house = houseOf(dress, id), into = (v: number, [lo, hi]: readonly [number, number]) => Math.min(hi, Math.max(lo, v)), { bodies, roofs } = house;
+  const deep = Math.min(d, into(d > 40 ? Math.min(44, Math.max(32, d * 0.5)) : d, house.deep)), yard = d - deep, storeys = into(tall, house.storeys), body = b.pick(bodies), kind = kindOf(house), flat = kind === 'flat' || kind === 'stack';
+  const roof = b.pick(roofs), pitch = b.between(...(house.pitch ?? [0.72, 0.88])), rise = deep * pitch, h = storeys * b.between(9.3, 10.6) + (storeys === 1 ? 1 : 0), [walls, tiles] = tonesOf(dress, house, body, roof);
+  const shade = b.between(0.88, 1.08) * walls, tone = b.between(0.9, 1.08) * (flat ? walls : tiles), seed = b.rng();
+  b.home = true;
+  b.seed = seed;
+  b.homes.push({ x, z, turn, w, d, h, storeys, kind, body, roof, pitch, shade, count, deep, rise, seed, yard: b.between(0.84, 1), tone, dress, house: id });
+  if (yard >= YARD) b.add('strip', GRASS, Use.House, x + (deep / 2) * Math.sin(turn), z - (deep / 2) * Math.cos(turn), turn, w, YARD_FT, yard, 0, b.homes.at(-1)!.yard);
+  x -= (yard / 2) * Math.sin(turn); z += (yard / 2) * Math.cos(turn);
+  b.add(kind === 'flat' ? 'block' : kind === 'stack' ? 'stack' : 'body', body, Use.House, x, z, turn, w, h, deep, 0, shade);
+  if (!flat) b.add(kind as 'gable', roof, Use.House, x, z, turn, w * EAVES, rise, deep, h, tone);
+  b.home = false;
+  b.seed = undefined;
+}
+
 /** One house, front along `turn`. */
 export function house(b: Builder, kit: Kit, look: Look, x: number, z: number, turn: number, w: number, d: number, storeys: number, use = Use.House, decay?: Decay) {
+  if (kit.dress && use === Use.House && !decay && w >= 15) { dressed(b, kit.dress, x, z, turn, w, d, storeys); return; }
   const kind = b.pick(kit.shape), h = storeys * STOREY * b.between(0.9, 1.12), body = b.pick(look.body), shade = b.between(0.84, 1.1);
   if (decay && b.rng() < decay.ruined) { // walls broken off short, no roof
     b.add('block', body, use, x, z, turn + b.between(-0.03, 0.03), w * b.between(0.5, 1), h * b.between(0.15, 0.7), d * b.between(0.4, 1), 0, shade);
@@ -565,9 +604,9 @@ export function planTown(place: Place, set: Setting): Town {
 
 /** The plan in small steps, so that laying out a city never holds up a frame. */
 export function* planSteps(place: Place, set: Setting, R = radiusFt(place)): Generator<void, Town> {
-  const mine = own[place.id] ?? {}, base: Kit = kits[cultureOf(place)], kit: Kit = { ...base, ...mine.kit };
+  const mine = own[place.id] ?? {}, base: Kit = kits[cultureOf(place)], kit: Kit = { ...base, ...mine.kit, dress: dressOf(place) };
   const rng = seeded(hashText(place.id)), ruined = place.type === 'ruin' || place.status === 'ruined' || place.status === 'destroyed';
-  const b = new Builder(rng, set, R * (isDrawn(place) || charts[place.id]?.across ? 2.2 : 1.45)), done = (streets: Street[] = [], urban = false, stand?: P2): Town => ({ radius: R, parts: mixed(b.parts, rng), homes: b.homes, streets, blocked: set.blocked, free: (x, z, w, d, turn) => b.ground.free(x, z, w, d, turn), urban, stand });
+  const b = new Builder(rng, set, R * (isDrawn(place) || charts[place.id]?.across ? 2.2 : 1.45)), done = (streets: Street[] = [], urban = false, stand?: P2): Town => ({ radius: R, parts: mixed(b.parts, rng), details: b.details, homes: b.homes, streets, blocked: set.blocked, free: (x, z, w, d, turn) => b.ground.free(x, z, w, d, turn), urban, stand });
 
   if (place.id === 'tar-valon') { const { streets, ...rest } = yield* tarValon(b, kit); return { ...done(streets, true), ...rest, free: () => false, blocked: () => false }; }
   if (isDrawn(place)) { const stand = yield* drawn[place.id](b, kit); return done([], false, stand ?? undefined); }
@@ -651,7 +690,7 @@ export function* planSteps(place: Place, set: Setting, R = radiusFt(place)): Gen
       b.ground.take(x, z, w * 0.94, depth * 0.92, turn);
       const inner = mine.inner && (oval ? core < 1 : rel < mine.inner.radius) ? mine.inner : undefined;
       const most_ = kit.storeys[1], tall = Math.max(kit.storeys[0], Math.min(most_, Math.round(kit.storeys[0] + (most_ - kit.storeys[0]) * (1.15 - rel) * b.between(0.4, 1.2))));
-      house(b, kit, inner ?? kit, x, z, side < 0 ? turn : turn + Math.PI, w, depth * (inner ? 0.95 : 0.88), tall, Use.House, decay);
+      house(b, inner && kit.dress ? { ...kit, dress: { ...kit.dress, quarter: 'inner' } } : kit, inner ?? kit, x, z, side < 0 ? turn : turn + Math.PI, w, depth * (inner ? 0.95 : 0.88), tall, Use.House, decay);
       if (banners && rng() < 0.4) b.add('block', b.pick(['sail', ...base.markRoof]), Use.House, x + Math.sign(off) * depth * 0.5 * Math.sin(turn), z - Math.sign(off) * depth * 0.5 * Math.cos(turn), turn, w * 0.16, tall * STOREY * 0.7, 2.5, tall * 3);
       count++;
     }
@@ -673,7 +712,7 @@ export function* planSteps(place: Place, set: Setting, R = radiusFt(place)): Gen
     if (mine.bare !== undefined && Math.cos(a - mine.bare) > 0.72) continue; // the river side
     if (wet(x, z, w, turn) || gates.some((g) => Math.abs(r * Math.sin(a - g)) < 45 && Math.cos(a - g) > 0) || !b.ground.free(x, z, w * 1.15, depth * 0.9, turn)) continue;
     b.ground.take(x, z, w * 1.15, depth * 0.9, turn);
-    house(b, kits.andoran, mine.outside, x, z, turn, w, depth * 0.72, rng() < 0.3 ? 2 : 1);
+    house(b, { ...kits.andoran, dress: kit.dress && { ...kit.dress, quarter: 'outer' } }, mine.outside, x, z, turn, w, depth * 0.72, rng() < 0.3 ? 2 : 1);
   }
   if (chart?.across) {
     const { at: [u, v], r: wide, look } = chart.across, tile = districtFt(R) / 2, i0 = Math.round((u * R) / tile), j0 = Math.round((v * R) / tile), n = Math.ceil((wide * R) / tile);

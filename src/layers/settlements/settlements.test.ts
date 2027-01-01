@@ -51,7 +51,7 @@ describe('town plans', () => {
   });
   it('draw the al\'Thor farm as the book groups it', () => {
     const town = planTown(place({ id: 'al-thor-farm', type: 'farm', culture: 'two-rivers', importance: 3 }), { ...open, roads: [] }), marks = town.parts.filter((p) => p.use === Use.Mark);
-    const [house, barn] = marks.filter((p) => p.shape === 'body'), cone = marks.find((p) => p.shape === 'cone')!, pen = town.parts.find((p) => p.use === Use.Wall && p.mat === 'stone')!;
+    const [house, barn] = marks.filter((p) => p.shape === 'body'), cone = marks.find((p) => p.shape.endsWith(':curing-shed'))!, pen = marks.find((p) => p.shape.endsWith(':stone-wall'))!;
     // A real triangle round the yard, and a cone taller than the house.
     expect(Math.abs((barn.x - house.x) * (pen.z - house.z) - (barn.z - house.z) * (pen.x - house.x)) / 2).toBeGreaterThan(3000);
     expect(cone.up + cone.h).toBeGreaterThan(house.h + 23);
@@ -128,7 +128,7 @@ describe("Emond's Field", () => {
   it('has three bridges at the Green and stands the inn beside the widest, south of the stream', () => {
     const all = parts([-1.8, 1.8, 2.99]), bridges = all.filter((p) => p.shape === 'bridge' && p.x < 100).sort((a, b) => b.d - a.d);
     expect(bridges).toHaveLength(3);
-    const chimneys = all.filter((p) => p.up > 36 && p.shape === 'block' && Math.hypot(p.x - bridges[0].x, p.z - bridges[0].z) < 160);
+    const chimneys = all.filter((p) => p.up > 30 && p.shape.endsWith(':chimney') && Math.hypot(p.x - bridges[0].x, p.z - bridges[0].z) < 160);
     expect(chimneys).toHaveLength(12);
     expect(chimneys.every((c) => c.z > streamAt(c.x).z)).toBe(true);
   });

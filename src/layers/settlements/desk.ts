@@ -1,7 +1,9 @@
 // Hands the drawing of towns to a worker. Where the browser refuses one, or it fails, the page does the same work a
 // little at a time.
-import { Draughtsman, type CloseNumbers, type CloseOrder, type TownNumbers, type TownOrder } from './draft';
+import { Draughtsman, type CloseNumbers, type CloseOrder, type Named, type TownNumbers, type TownOrder } from './draft';
 import { carryOut, type FromWorker, type Order, type ToWorker } from './orders';
+import { drawable } from '../../kits/geometry';
+import { arrive } from './shapes';
 import DraftWorker from './worker?worker&inline';
 
 export interface Job<T> { readonly n: number; done: T | null }
@@ -18,6 +20,7 @@ export class Desk {
     try {
       this.worker = new DraftWorker();
       this.worker.onmessage = ({ data }: MessageEvent<FromWorker>) => {
+        if ('done' in data) this.unpack(data.done as Named); // also when nobody waits any more: each shape comes once
         const job = this.open.get(data.n);
         if (!job) return;
         if ('error' in data) { this.fallBack(data.error); return; }
@@ -42,13 +45,14 @@ export class Desk {
     if (job.done) return false;
     if (this.worker) return true;
     const mine = job as Open, step = (mine.steps ??= carryOut((this.self ??= new Draughtsman()), mine.order, this.towns)).next();
-    if (step.done) { mine.done = step.value; mine.steps = null; this.open.delete(mine.n); }
+    if (step.done) { this.unpack(step.value as Named); mine.done = step.value; mine.steps = null; this.open.delete(mine.n); }
     return false;
   }
   cancel({ n }: Job<unknown>) { if (this.open.delete(n)) this.worker?.postMessage({ cancel: n } satisfies ToWorker); }
   /** Forgets a town. */
   drop(key: number) { this.towns.delete(key); this.self?.drop(key); this.worker?.postMessage({ drop: key } satisfies ToWorker); }
 
+  private unpack({ shapes }: Named) { for (const name in shapes) arrive(name, drawable(shapes[name])); }
   private fallBack(why?: string) {
     if (why) console.warn(`Towns are drawn up on the page from now on: ${why}`);
     this.worker?.terminate();
