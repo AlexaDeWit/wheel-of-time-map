@@ -2,15 +2,17 @@
 // cover read from three texture arrays that hold one tile a layer. tree.ts picks the tiles, prepare.ts makes them.
 import {
   BufferAttribute, DataArrayTexture, DataTexture, Frustum, HalfFloatType, InstancedBufferAttribute, InstancedBufferGeometry,
-  LinearFilter, Matrix4, Mesh, RedFormat, RGBAFormat, RGFormat, Box3, Vector3, UnsignedByteType, type NodeMaterial, type PixelFormat, type TextureDataType, type WebGPURenderer,
+  LinearFilter, Matrix4, Mesh, RedFormat, RGBAFormat, RGFormat, Box3, Sphere, Vector3, UnsignedByteType, type NodeMaterial, type PixelFormat, type TextureDataType, type WebGPURenderer,
 } from 'three/webgpu';
 import { renderGroup, uniform } from 'three/tsl';
 import { FEET_PER_MILE, type Ctx, type Quality, type ServiceLayer, type StylePack, type Terrain } from '../../contracts';
+import { globe } from '../../core/globe';
 import { late } from '../../core/motion';
 import { laidOver, type Pad } from '../../core/pad';
 import { padsOf } from '../../core/pads';
 import { fetchTile, tileSize, tileSource, TILE_STRIDE } from '../../core/tiles';
 import { Channels } from './channels';
+import { ReliefMap } from './relief';
 import { terrainMaterial, type TerrainUniforms } from './material';
 import { drawnFt } from './surface';
 import { TileTree, type Node, type View } from './tree';
@@ -42,11 +44,11 @@ let hurried = false, last = { x: 0, y: 0, up: 0 };
 /** Miles a second, smoothed, in the scene's axes. */
 const pace = { x: 0, z: 0, up: 0 };
 let pads: Pad[] = [];
-let channels: Channels;
+let channels: Channels, relief: ReliefMap;
 let limit = 0;                      // tiles held at once
 const free: number[] = [];          // unused texture layers
 const finished: Node[] = [];        // prepared, waiting for upload
-const frustum = new Frustum(), matrix = new Matrix4(), box = new Box3(), corner = new Vector3();
+const frustum = new Frustum(), matrix = new Matrix4(), box = new Box3(), corner = new Vector3(), ball = new Sphere();
 
 const service: Terrain = {
   elevFt(p) {
@@ -138,7 +140,7 @@ async function fetchPng(n: Node, time: number) {
 async function make(n: Node, time: number) {
   n.state = 'preparing';
   try {
-    n.prepared = await shop.run({ id: n.id, png: n.png, parent: n.open || !n.baked ? n.parent?.data ?? null : null, open: n.open, plain: n.id.z > tree.growTo, pads, channels: channels.near(n.id) });
+    n.prepared = await shop.run({ id: n.id, png: n.png, parent: n.open || !n.baked ? n.parent?.data ?? null : null, open: n.open, plain: n.id.z > tree.growTo, pads, channels: channels.near(n.id), relief: relief.near(n.id) });
     n.png = null;
     n.state = 'prepared';
     finished.push(n);
@@ -243,6 +245,13 @@ function applyQuality(q: Quality) {
 const view: View = {
   frame: 0, space: null!, eyeX: 0, eyeZ: 0, eyeUp: 0, reach: 0, soon: { x: 0, z: 0, up: 0 },
   sees(x0, y0, z0, x1, y1, z1) {
+    if (globe) { // a ball round the whole square, which is part of a fixed grid
+      const { origin } = ctx!.space;
+      ball.radius = globe.ball(origin[0] + x0, origin[1] - z1, x1 - x0, z1 - z0, y0, y1, ball.center);
+      if (globe.behind(ball.center, ball.radius)) return false;
+      ball.center.add(ctx!.camera.position);
+      return frustum.intersectsSphere(ball);
+    }
     box.min.set(x0, y0, z0);
     box.max.set(x1, y1, z1);
     return frustum.intersectsBox(box);
@@ -276,6 +285,7 @@ const terrain: ServiceLayer<Terrain> = {
     renderer = c.renderer;
     pads = [...padsOf(c.world).values()];
     channels = new Channels(c.world);
+    relief = new ReliefMap(c.world);
     const depth = Math.min(c.quality.maxTiles, (renderer.backend as unknown as { device: GPUDevice }).device.limits.maxTextureArrayLayers); // see core/app.ts
     const array = (format: PixelFormat, type: TextureDataType) => {
       const t = new DataArrayTexture(null, N, N, depth);

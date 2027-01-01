@@ -191,7 +191,7 @@ def check_banks(world, say, banks=None):
 
 
 def check_valleys(world, tiles, say):
-    """Water lies lowest: on the finest baked tiles, no river or lake stands above the land beside it."""
+    """Water lies lowest: on the finest baked tiles, no river or lake stands above the land beside it. Nor does a lake lie in a pit."""
     meta = world["meta"]
     lap = meta["xMax"] - meta["xMin"]
     at = lambda x, y: tiles.at((x - meta["xMin"]) % lap + meta["xMin"], y)
@@ -227,6 +227,14 @@ def check_valleys(world, tiles, say):
             off = [s[1] - level for s in spots if s and int(s[0].split("/")[0]) >= 4 and s[2] == LAKE and abs(s[1] - level) > 5]
             if off:
                 say(f"lake {r['id']} is not level: {max(off, key=abs):.0f} ft off at {round(x)}, {round(y)}")
+            shore = []
+            for px, py in ring[::3]:
+                d = math.hypot(px - x, py - y) or 1
+                s = at(px + (px - x) / d * 3, py + (py - y) / d * 3)
+                if s and int(s[0].split("/")[0]) >= 4 and s[1] > 0 and s[2] != LAKE:
+                    shore.append(s[1] - level)
+            if len(shore) > 3 and np.median(shore) > 200:
+                say(f"lake {r['id']} lies in a pit: the land 3 miles off its shore is {np.median(shore):.0f} ft higher, at {round(x)}, {round(y)}")
 
 
 def check_against(world, old, target, say):

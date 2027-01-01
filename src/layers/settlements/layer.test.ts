@@ -8,7 +8,7 @@ import { Picked } from '../../core/picked';
 import settlements from './index';
 import { Use } from './plan';
 import { EASE, RISEN, uBlocks, uSeen } from './pool';
-import { AT, BLOCK, PART, ROW } from './stock';
+import { AT, BLOCK, LAYERED, PART, ROW } from './stock';
 import { SEEN } from './close';
 
 const MILE = 6000;
@@ -91,6 +91,13 @@ describe('the settlements layer', { timeout: 60_000 }, () => {
     a.look([0.3, -0.8], 40); await a.run(500);
     expect(a.parts()).toBeGreaterThan(4000);
     expect(warmth.waiting).toBe(0);
+  });
+  it('lays streets on the ground where a landmark makes the floor', async () => {
+    const a = await start([place('tar-valon', [0, 0], 'tar-valon')]);
+    a.look([0.3, -0.8], 40); await a.run(500);
+    const paving = a.shown().filter((p) => p.use === LAYERED);
+    expect(paving.length).toBeGreaterThan(200);
+    for (const { data } of paving) for (const k of [0, 1]) expect(data[AT.ground + k] * MILE).toBeCloseTo(100, 1);
   });
   it('keeps the street while finer ground arrives', async () => {
     const a = await start([CAEMLYN]);

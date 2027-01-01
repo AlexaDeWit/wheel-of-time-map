@@ -95,6 +95,13 @@ export function treeNear(needles: boolean): BufferGeometry {
 }
 /** The same tree from further off, in few triangles. */
 export const treeFar = (needles: boolean) => boughs(needles).build(true);
+/** Four crowns in one, for a wood from afar. All stand in the same place, and each brightness has 4, 8, 12 or 16 added,
+ *  which tells the trees layer whose corner it is, so that it can move them apart as one tree comes to stand for four. */
+export function treeClump(needles: boolean): BufferGeometry {
+  const s = new Sheet(), [waist, high] = needles ? [0.3, 0.42] : [0.38, 0.5];
+  for (let i = 1; i <= 4; i++) { const tone = 0.88 + i * 0.05, top = 0.92 + ((i * 7) % 5) * 0.04; s.lathe([[0.5, 0.05], [waist, high * top], [0, 1.02 * top]], 4, 0.1, [0.68 * tone + i * 4, 1.3 * tone + i * 4]); }
+  return s.build(true);
+}
 function boughs(needles: boolean): Sheet {
   const s = new Sheet();
   const layers = needles ? [[0.48, 0.2, 0.02, 0.5, 0.62], [0.34, 0.1, 0.4, 0.78, 1.05], [0.2, 0, 0.7, 1.04, 1.6]] : [[0.5, 0.27, 0.04, 0.5, 0.56], [0.42, 0.16, 0.42, 0.8, 1.02], [0.28, 0, 0.72, 1.04, 1.7]];

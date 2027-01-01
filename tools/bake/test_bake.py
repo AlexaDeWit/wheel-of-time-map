@@ -6,6 +6,7 @@ import unittest
 from pathlib import Path
 
 import numpy as np
+from scipy import ndimage
 
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent / "check")]
@@ -13,6 +14,7 @@ sys.path[:0] = [str(HERE), str(HERE.parent / "check")]
 import bake
 import curves
 import example
+import plains
 import world as check
 from field import Biome
 from noise import LAP, X_MIN, noise
@@ -110,6 +112,27 @@ class Baked(unittest.TestCase):
         settled = Range(path, False, 5, [], [], [[wild.x0 + c * wild.cell, wild.y0 + r * wild.cell]])
         settled.build()
         self.assertLess(settled.grid[r, c], 0.6 * wild.grid[r, c])
+
+    def test_low_country_drains_and_is_as_hilly_as_told(self):
+        box = (0, 0, 400, 300)
+
+        def relief(x, y, step):  # flat in the west, hills in the east, sea beyond
+            land = (x > 0) & (x < 400) & (y > 0) & (y < 300)
+            return np.where(land, np.where(x < 200, 30.0, 300.0), 0)
+        plain = plains.Plain(box, relief, [np.array([[200.0, 290], [200, 0]])], 5, b"")
+        plain.build()
+        plain.finish()
+        x, y = (a.ravel() for a in np.meshgrid(np.arange(0, 400, 2.0), np.arange(0, 300, 2.0)))
+        idx, h, share = plain.read(x, y, 2.0)
+        self.assertLess(h.max(), 2.1 * 300)
+        self.assertLess(share[np.minimum(x[idx], y[idx]) < 2].max(), 0.1)  # no step where a grid ends
+        west, east = (h[(x[idx] > a) & (x[idx] < a + 120) & (y[idx] > 60) & (y[idx] < 240)] for a in (40, 240))
+        self.assertLess(west.std() * 4, east.std())
+        self.assertGreater(np.ptp(east), 200)
+        self.assertLess(np.median(h[np.abs(x[idx] - 200) < 3]), 0.4 * np.median(east))  # the river lies low
+        at = plain.grid  # hollows with no way out are rare
+        around = ndimage.minimum_filter(at, footprint=[[1, 1, 1], [1, 0, 1], [1, 1, 1]])
+        self.assertLess(((at < around) & (at > 20)).mean(), 0.01)
 
     def test_a_spot_changes_nothing_beyond_its_radius(self):
         a = np.linspace(0, 2 * np.pi, 60)

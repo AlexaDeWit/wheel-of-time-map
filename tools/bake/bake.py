@@ -5,6 +5,7 @@
 Ends by checking the result with tools/check/world.py, and fails if anything is wrong.
 """
 import argparse
+import base64
 import hashlib
 import io
 import json
@@ -220,6 +221,12 @@ def world_json(w, base, world, meta, tiles):
             levels = {i: level for i, _, level in base.lakes}
             r["levelsFt"] = [round(levels[i], 1) for i in base.lake_rings if i == r["id"] or i.rsplit("-", 1)[0] == r["id"]]
             r["rings"] = [[rounded(p) for p in curves.simplify(ring, 0.1)[:-1]] for ring in shores]
+    # How hilly each country is, for the hills too small for the tiles that the map grows.
+    cell, unit = 50, 4
+    gx, gy = np.meshgrid(np.arange(round(LAP / cell)) * cell + X_MIN, np.arange(meta["yMin"], meta["yMax"] + cell, cell))
+    px, py = gx.ravel(), gy.ravel().astype(float)
+    hilly = base._relief(px, py, 8.0, base.ground_weights(px, py, 8.0))[0] / unit
+    meta["relief"] = {"cell": cell, "cols": gx.shape[1], "unitFt": unit, "data": base64.b64encode(hilly.round().clip(0, 255).astype(np.uint8).tobytes()).decode()}
     meta = {**meta, "tiles": dict(sorted(tiles.items())), "areas": w["areas"], "spots": [s for s, _ in w["spots"]]}
     return {"meta": meta, "places": places, "lines": lines, "regions": regions}
 

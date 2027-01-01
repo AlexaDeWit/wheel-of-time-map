@@ -22,9 +22,9 @@ const GRAZE = 0.18;
 export const reach = (up: number) => (-up > GRAZE ? -1 / up : 1 / GRAZE + (GRAZE + up) / GRAZE ** 2);
 
 /** A pleasant tilt for a height above ground: ahead when low, down on the map when high. */
-export const comfortPitch = (clearMiles: number) => {
+export const comfortPitch = (clearMiles: number, round = false) => {
   const between = (lo: number, hi: number) => smooth(Math.log(Math.max(clearMiles, 1e-4) / lo) / Math.log(hi / lo));
-  return -1 - 9 * between(0.0015, 0.05) - 52 * between(0.05, 2500);
+  return -1 - 9 * between(0.0015, 0.05) - 52 * between(0.05, 2500) - (round ? 28 * between(400, 8000) : 0); // a globe from far off: in the middle
 };
 
 const RHO = 1.42;

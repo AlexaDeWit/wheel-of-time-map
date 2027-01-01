@@ -1,5 +1,6 @@
 import type { Camera } from 'three/webgpu';
 import { FEET_PER_MILE, type Space, type WorldMeta, type XY } from '../contracts';
+import { globe } from './globe';
 import { exaggerationAt } from './scale';
 
 const REBASE_AT = 256;  // miles from the origin before it moves, seen from high up
@@ -43,7 +44,7 @@ export class MovingSpace implements Space {
   /** Called by the app once a frame, after flight has placed the camera. clear: miles above the ground. */
   follow(camera: Camera, clear = Infinity) {
     const c = camera.position;
-    this.exaggeration = exaggerationAt(c.y);
+    this.exaggeration = globe ? 2 : exaggerationAt(c.y); // a globe shows at its edge how tall things are
     if (Math.max(Math.abs(c.x), Math.abs(c.z)) < Math.min(REBASE_AT, Math.max(NEAREST, clear * 1000))) return;
     const dx = Math.round(c.x), dy = Math.round(-c.z);
     this.origin = [this.wrapX(this.origin[0] + dx), this.origin[1] + dy];

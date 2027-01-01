@@ -329,6 +329,10 @@ GROUND = [  # name, biome, trees, edge, ring or region id
     ("shienar-west", "Farmland", .2, 30, [[378, 614], [565, 619], [512, 499], [251, 467]]),
     ("black-hills", "Forest", .6, 40, [[-605, 408], [-421, 317], [-201, 121], [-249, -37], [-425, 26], [-665, 221]]),
     ("hardan", "Forest", .4, 40, "hardan"),
+    ("shienar-south", "Grassland", .1, 30, [[250, 462], [600, 480], [640, 400], [560, 335], [260, 350]]),
+    ("almoth-plain", "Grassland", .12, 30, "almoth-plain"),
+    ("caralain-grass", "Grassland", .08, 40, "caralain-grass"),
+    ("arinelle-east", "Grassland", .08, 20, [[-1035, -20], [-850, -60], [-800, -330], [-872, -525], [-945, -512], [-1040, -440], [-1080, -300]]),
     ("tar-valon-lands", "Farmland", .15, 15, [[-40, 68], [62, 99], [47, -68], [-72, -92]]),
     ("cairhien-farms", "Farmland", .12, 40, [[46, -121], [457, -38], [457, -338], [197, -612], [5, -721]]),
     ("eastern-cairhien", "Grassland", .15, 40, [[457, -38], [702, 41], [613, -548], [188, -704], [457, -338]]),
@@ -349,6 +353,7 @@ GROUND = [  # name, biome, trees, edge, ring or region id
     ("altaran-east", "Grassland", .35, 30, [[-949, -1428], [-895, -1194], [-717, -1093], [-750, -1656], [-860, -1664]]),
     ("murandian-hills", "Grassland", .2, 30, "murandy"),
     ("illian-west", "Forest", .45, 25, [[-706, -1318], [-539, -1224], [-364, -1182], [-317, -1385], [-470, -1464], [-695, -1429]]),
+    ("illian-heath", "Grassland", .12, 25, [[-700, -1470], [-480, -1490], [-330, -1430], [-300, -1620], [-460, -1650], [-680, -1600]]),
     ("illian-marsh", "Swamp", .1, 25, [[-452, -1671], [-344, -1633], [-213, -1651], [-221, -1758], [-465, -1858]]),
     ("maredo", "Grassland", .05, 40, [[-319, -999], [19, -950], [95, -1327], [105, -1519], [-306, -1639], [-293, -1311]]),
     ("haddon-mirk", "Forest", .95, 20, "haddon-mirk"),
@@ -373,6 +378,39 @@ GROUND = [  # name, biome, trees, edge, ring or region id
     ("far-aryth-isles", "Jungle", .6, 10, [[-3500, -3600], [-3100, -3600], [-3100, -4000], [-3500, -4000]]),
     ("southern-isles", "Jungle", .7, 10, [[-1500, -1880], [800, -2000], [800, -2250], [-1500, -2250]]),
 ]
+# Feet from valley floor to crest in low country, and why. Flat land is a finding: what has no entry rolls as its
+# kind of ground does (RELIEF in tools/bake/field.py), a little more here and less there. The feet are ours throughout.
+RELIEF = {
+    # Told as flat or nearly so
+    "tairen-farms": (25, "told: the city of Tear stands on flat land with barely a bump. Inferred for the farms round it"),
+    "arinelle-east": (35, "told: flat grassland on the river's east bank below the hills, and flat round the Tower of Ghenjei"),
+    "illian-heath": (40, "told: flat heath with a few wooded hills and one long ridge. Where it lies is inferred"),
+    "maredo": (220, "told: rolling plains, and a sea of grass to the horizon where the Hills of Kintara end"),
+    "altaran-coast": (130, "told: north of Ebou Dar much flatter than the Rhannon Hills, yet rolling, with rises of a hundred feet"),
+    "shienar-south": (90, "told: gently rolling flatland with shallow streams, and never more than a low rise"),
+    "taraboner-plain": (120, "inferred from the plains named there"),
+    "almoth-plain": (110, "inferred from the name. The books never say how flat it is"),
+    "arafel-plains": (160, "told: grassy plains"),
+    # Told as rolling
+    "tar-valon-lands": (240, "told: a rolling plain of slow swells with low hills and hidden valleys, relatively flat beside Dragonmount"),
+    "caralain-grass": (240, "told: a great plain of rolling grass, with hills and ridges in it"),
+    "andor-farms": (300, "told: rolling plains round Caemlyn, and low hills on the road from Whitebridge"),
+    "altaran-east": (330, "told: rolling farm country, low hills"),
+    "amadician-farms": (330, "told: hills that grow a little higher towards the west"),
+    "braem-wood": (320, "ours"),
+    # Told as hills
+    "cairhien-farms": (460, "told: wooded hills round the city, lower to the north-west"),
+    "eastern-cairhien": (480, "told: bare hills where the farms were given up"),
+    "murandian-hills": (550, "told: hill country"),
+    "ghealdan-woods": (500, "told: fields on hillsides, forested hills"),
+    "illian-west": (500, "told: forested hills west of the plains"),
+    "shienar-west": (500, "told: hills that slow an army on foot"),
+    "borderland-woods": (600, "told: wide rolling highlands in Kandor, hills towards Arafel"),
+    "western-kandor": (750, "told: steep, weathered hills on the Plain of Lances, in spite of its name"),
+    "domani-east": (600, "told: hills and short peaks"),
+    "aiel-waste": (520, "told: dry gullies, hollows and hills"),
+    "termool": (170, "inferred: a sea of sand"),
+}
 UPLANDS = [
     ("waste-upland", 3500, 80, [[870, 690], [2130, 700], [1950, 150], [1700, -200], [1800, -900], [860, -1000]]),
     ("borderland-upland", 1800, 120, [[-560, 680], [760, 700], [740, 480], [-70, 420], [-500, 450]]),

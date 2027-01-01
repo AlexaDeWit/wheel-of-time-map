@@ -25,8 +25,9 @@ STEPS, DT = 80, 0.6
 NEIGHBOURS = [(-1, -1), (-1, 0), (-1, 1), (0, -1), (0, 1), (1, -1), (1, 0), (1, 1)]
 
 
-def erode(uplift, hard, pinned):
-    """Uplift against stream erosion on a grid. Cells with no uplift, and `pinned` ones, hold their height."""
+def erode(uplift, hard, pinned, steps=STEPS, dt=DT, start=None):
+    """Uplift against stream erosion on a grid. Cells with no uplift, and `pinned` ones, hold their height.
+    `start` is the land before, flat if left out."""
     rows, cols = uplift.shape
     live = np.flatnonzero((uplift > 0) | np.isfinite(pinned))
     number = np.full(rows * cols, -1)
@@ -43,9 +44,11 @@ def erode(uplift, hard, pinned):
     far = np.array([np.hypot(*d) for d in NEIGHBOURS])
     edge = (near < 0).any(0)  # drains straight out of the range
     h = (lattice(r, c, 9) / 2.0 ** 32) * 0.4
+    if start is not None:
+        h = h + start.ravel()[live]
     h[held] = fixed[held]
     at = np.arange(n)
-    for _ in range(STEPS):
+    for _ in range(steps):
         drop = np.where(near >= 0, (h - h[near]) / far[:, None], 0)
         best = drop.argmax(0)
         to = np.where(drop[best, at] > 0, near[best, at], -1)
@@ -59,12 +62,12 @@ def erode(uplift, hard, pinned):
         area = spsolve_triangular(csr_array((np.r_[np.ones(n), -np.ones(len(i))], (np.r_[at, j], np.r_[at, i])), (n, n)),
                                   np.ones(n), lower=False, unit_diagonal=True)
         length = far[best[order[i]]]
-        cut = DT * k[order[i]] * np.sqrt(area[i]) / length
+        cut = dt * k[order[i]] * np.sqrt(area[i]) / length
         out = edge[order] & ~held[order] & ~flows
         diagonal = np.ones(n)
         diagonal[i] += cut
-        diagonal[out] += DT * np.sqrt(area[out])
-        known = h[order] + DT * up[order]
+        diagonal[out] += dt * np.sqrt(area[out])
+        known = h[order] + dt * up[order]
         known[held[order]] = fixed[order][held[order]]
         level = spsolve_triangular(csr_array((np.r_[diagonal, -cut], (np.r_[at, i], np.r_[at, j])), (n, n)), known, lower=True)
         h[order] = level

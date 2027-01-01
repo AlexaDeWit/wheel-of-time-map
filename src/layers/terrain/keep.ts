@@ -12,8 +12,9 @@ export type KeptTile = Omit<Prepared, 'data'> & { data: Kept };
 function toSteps(ft: Float32Array): Steps {
   let lo = Infinity, hi = -Infinity;
   for (const h of ft) { if (h < lo) lo = h; if (h > hi) hi = h; }
-  const stepFt = (hi - lo) / 65535 || 1;
-  return { steps: Uint16Array.from(ft, (h) => Math.round((h - lo) / stepFt)), zeroFt: lo, stepFt };
+  // A power of two, counted from sea level: neighbours then round the heights they share alike, and grow alike.
+  const stepFt = 2 ** Math.ceil(Math.log2(Math.max((hi - lo) / 65534, 1 / 64))), zeroFt = Math.floor(lo / stepFt) * stepFt;
+  return { steps: Uint16Array.from(ft, (h) => Math.round((h - zeroFt) / stepFt)), zeroFt, stepFt };
 }
 const toFeet = ({ steps, zeroFt, stepFt }: Steps) => Float32Array.from(steps, (s) => zeroFt + s * stepFt);
 
