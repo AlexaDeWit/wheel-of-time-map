@@ -124,6 +124,7 @@ export const panarch: Building = {
       for (const z of [-190, -64, 64, 190]) domed(wing, 0, 3 * FL, z, z % 190 ? 58 : 46, { top: z % 190 ? 'spike' : 'vane' });
       const cx = e * (HALL / 2 + COURT / 2); paved(p, PLASTER, COURT - 20, LONG - 6, 0, 0.9, cx, 0);
       for (const z of [-170, 0, 170]) fountain(p, cx, z, z ? 40 : 52, WATER); for (const z of [-215, -125, -85, 85, 125, 215]) for (const q of [-26, 26]) tree(p, cx + q, z, b.between(22, 30), b.between(0.9, 1.1));
+      for (const end of [p.from(cx, 0, LONG / 2, Math.PI), p.from(cx, 0, -LONG / 2)]) for (const lv of [0, 1, 2]) line(end, 'facade', PLASTER, COURT, lv * FL);
       towered(p, e * 74, zF + 66 - 20, 176, 19, { rings: 2 }); towered(p, e * (W / 2 - 6), zF + 50, 150, 17, { rings: 2, top: 'vane' }); towered(p, e * (W / 2 + 7), -30, 138, 15.5); towered(p, e * (HALL / 2 + 10), -LONG / 2 + 4, 190, 20, { rings: 2 }); towered(p, e * (HALL / 2 + 10), LONG / 2 - 4, 192, 21, { rings: 2, top: 'vane' }); towered(p, e * (W / 2 - 6), zB - 40, 150, 17, { rings: 2 });
     }
     // The back, where the carts come in.
