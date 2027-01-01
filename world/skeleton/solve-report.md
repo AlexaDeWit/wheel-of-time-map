@@ -1,11 +1,12 @@
 # Position report
 
-456 features, 2555 constraints, fit cost 244.7 (starts: 245, 245, 245, 245, 245, 245, 245, 245, 245, 245, 245, 245).
+457 features, 2558 constraints, fit cost 286.5 (starts: 287, 287, 287, 287, 287, 287, 287, 287, 287, 287, 287, 287).
 
 ## Statements that cannot all be true
 
 Strain is the miss divided by how loosely the statement was read. Above 2 the solver has mostly set the statement aside.
 
+- **331.4** river-shal on hills-of-kintara (stated): off by 1326 miles, solved 1327 miles S. LoC 4; Companion
 - **4.4** arad-doman estimated at [-1620, -60] by corrections: off by 221 miles, solved 1493 miles W. TGS 29; CoT prologue; Companion
 - **3.4** mardecin in amadicia (stated): off by 269 miles, solved 270 miles WNW. TFoH 8; TFoH 9; Companion
 - **3.2** toman-head between arad-doman and tarabon (stated): off by 79 miles, solved 84 miles WNW. TGH 29; TGH 44; LoC 20; Map
@@ -75,7 +76,6 @@ Strain is the miss divided by how loosely the statement was read. Above 2 the so
 
 ## Statements skipped because an id is undefined
 
-- river-shal: path point hills-of-kintara
 - danabar near lugard-road
 - distance rands-army-camp to doirlon-hills
 - distance caemlyn to rands-army-camp
@@ -88,7 +88,7 @@ Strain is the miss divided by how loosely the statement was read. Above 2 the so
 
 ## Loosest places
 
-- al-thor-farm: 600 miles
+- hills-of-kintara: 600 miles
 - asinbayar: 0 miles
 - qirat: 0 miles
 - noren-mshar: 0 miles
