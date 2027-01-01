@@ -1,0 +1,65 @@
+import { describe, expect, it } from 'vitest';
+import type { Place } from '../../contracts';
+import { allKits } from '../../kits/found';
+import { addressed, ADDRESS, APART, LEFT_OUT } from './addresses';
+import { Use } from './basics';
+import { planTown, type Plot, type Setting, type Town } from './plan';
+
+const buildings = allKits.filter((k) => !APART.includes(k.id)).flatMap((k) => k.buildings), ids = new Set(buildings.map((b) => b.id));
+const place = (id: string, culture: string, type: Place['type'], importance = 1): Place => ({ id, name: id, type, culture, importance, status: 'inhabited', region: null, pos: [0, 0] }) as unknown as Place;
+const wet: Setting = { roads: [0.4, 2.5, 4.4], blocked: (_, z) => z > 11_000, shore: { angle: Math.PI / 2, distance: 11_000 } };
+const open: Setting = { roads: [0.4, 2.5], blocked: () => false };
+const within = (p: Plot, x: number, z: number, less = 0) => {
+  const c = Math.cos(p.turn), s = Math.sin(p.turn);
+  return Math.abs((x - p.x) * c + (z - p.z) * s) < p.w / 2 - less && Math.abs((z - p.z) * c - (x - p.x) * s) < p.d / 2 - less;
+};
+
+describe('the addresses of named buildings', () => {
+  it('name buildings that the kits have', () => {
+    const left = Object.values(LEFT_OUT).flat();
+    expect([...Object.keys(ADDRESS), ...left].filter((id) => !ids.has(id))).toEqual([]);
+    expect(left.filter((id) => ADDRESS[id])).toEqual([]);
+    expect(Object.values(ADDRESS).flatMap((a) => (a.by && a.by !== 'water' && !ids.has(a.by) ? [a.by] : []))).toEqual([]);
+  });
+  it('put a building after the one that it stands beside', () => {
+    const order = addressed({ id: 'chachin' }).map((a) => a.id);
+    expect(order.indexOf('ruffled-goose')).toBeLessThan(order.indexOf('blind-pig'));
+    expect(order.indexOf('blind-pig')).toBeLessThan(order.indexOf('silver-penny'));
+  });
+});
+
+describe.each([['cairhien-city', 'cairhienin', 'city', open], ['tear-city', 'tairen', 'city', wet], ['ebou-dar', 'altaran', 'city', wet], ['chachin', 'kandori', 'city', open], ['fal-dara', 'shienaran', 'fortress', open], ['samara', 'ghealdanin', 'town', open], ['sienda', 'amadician', 'village', open], ['watch-hill', 'two-rivers', 'village', open]] as const)('%s', (id, culture, type, set) => {
+  const town = planTown(place(id, culture, type), set), plots = town.named!, all = addressed({ id });
+  it('shows every one of its named buildings once, on dry ground', () => {
+    expect(plots.map((p) => p.id).sort()).toEqual(all.map((a) => a.id).sort());
+    expect(plots.filter((p) => set.blocked(p.x, p.z))).toEqual([]);
+  });
+  it('keeps houses and streets out of them', () => {
+    expect(town.homes.filter((h) => plots.some((p) => within(p, h.x, h.z)))).toEqual([]);
+    expect(town.streets.flatMap((s) => s.pts).filter(([x, z]) => plots.some((p) => within(p, x, z, 1)))).toEqual([]);
+  });
+});
+
+it('stand beside what the books put them beside, and at the front of a street', () => {
+  const { named, streets } = planTown(place('tear-city', 'tairen', 'city'), wet), at = (id: string) => named!.find((p) => p.id === id)!;
+  for (const [a, b] of [['tear-potter', 'mother-guennas-house'], ['ajalas-smithy', 'star-inn'], ['tear-weavers-shop', 'star-inn']]) expect(Math.hypot(at(a).x - at(b).x, at(a).z - at(b).z)).toBeLessThan(450);
+  const p = at('star-inn'), x = p.x - (p.d / 2 + 15) * Math.sin(p.turn), z = p.z + (p.d / 2 + 15) * Math.cos(p.turn);
+  const near = Math.min(...streets.flatMap((s) => s.pts.slice(1).map(([bx, bz], i) => { const [ax, az] = s.pts[i], l = (bx - ax) ** 2 + (bz - az) ** 2, t = Math.max(0, Math.min(1, ((x - ax) * (bx - ax) + (z - az) * (bz - az)) / l)); return Math.hypot(x - ax - t * (bx - ax), z - az - t * (bz - az)); })));
+  expect(near).toBeLessThan(40);
+});
+
+describe('the Black Tower', () => {
+  const town: Town = planTown(place('black-tower', 'andoran', 'fortress', 2), open), walls = town.parts.filter((p) => p.shape === 'curtain' && p.use === Use.Wall);
+  it('has a square wall two miles on a side', () => {
+    expect(Math.max(...walls.map((p) => p.x))).toBeCloseTo(5280);
+    expect(Math.min(...walls.map((p) => p.x))).toBeCloseTo(-5280);
+    expect(new Set(walls.map((p) => p.h))).toEqual(new Set([50]));
+  });
+  it('has nearly two hundred houses, and the huts to the south', () => {
+    expect(town.homes.length).toBeGreaterThan(160);
+    expect(town.homes.length).toBeLessThan(240);
+    const huts = town.homes.filter((h) => h.house === 'bleached-hut');
+    expect(huts.length).toBeGreaterThan(8);
+    expect(huts.every((h) => h.z > 900)).toBe(true);
+  });
+});
