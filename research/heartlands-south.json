@@ -4144,6 +4144,40 @@
    "stated": true
   },
   {
+   "id": "hills-of-kintara",
+   "name": "Hills of Kintara",
+   "kind": "range",
+   "type": "hills",
+   "region": "westlands",
+   "importance": 4,
+   "rel": [
+    {
+     "to": "far-madding",
+     "how": "direction",
+     "dir": "N",
+     "miles": 15
+    }
+   ],
+   "src": [
+    {
+     "book": "WH",
+     "ch": 23,
+     "note": "the ride down to Far Madding"
+    },
+    {
+     "book": "TFoH",
+     "ch": 16
+    },
+    {
+     "book": "Companion"
+    }
+   ],
+   "confidence": "high",
+   "stated": true,
+   "terrain": "Forested hills that end a mile or so north of Far Madding's lake. Behind them stand mountains in a line from north-east to south-west.",
+   "note": "Named for the vanished nation of Kintara. How long and how high they are is not told."
+  },
+  {
    "id": "cumbar-hills",
    "name": "Cumbar Hills",
    "kind": "range",
@@ -4775,7 +4809,7 @@
     "tear-city",
     "godan"
    ],
-   "terrain": "Flat, wet farmland with grain, olive groves, horse country and fishing.",
+   "terrain": "Flat, wet farmland with grain and olive groves, and fishing. East of the farms lies rolling, hilly grassland where the horses graze.",
    "architecture": "Only villages outside the two cities, because the High Lords tax building heavily.",
    "src": [
     {
