@@ -5,7 +5,10 @@
 // replace (`far`) and ease into their own shape, and every detail (`seen`) grows in by its own size on screen.
 // Floors and paving are thin here, so that people could walk on them. Same rules as plan.ts: pure and repeatable.
 import { BRICK, CROPS, DARK, GRASS, GROUND, LANE, THATCH, WATER } from './kits';
-import { EAVES, THICK, Use, walk, YARD, type Home, type Part, type Town } from './plan';
+import { choose, houseOf, raised } from './dress';
+import { EAVES, SEEN, THICK, Use, walk, YARD } from './basics';
+export { SEEN };
+import type { Home, Part, Town } from './plan';
 import { hashText, seedAt, seeded } from './random';
 import type { Shape } from './shapes';
 
@@ -13,8 +16,6 @@ import type { Shape } from './shapes';
 export interface Cell { x0: number; z0: number; x1: number; z1: number }
 /** Side of a floor tile: this or a little less, so that whole tiles fill a district. */
 const TILE = 200;
-/** How big a house's own shape looks, in feet: what makes it differ from its terrace. Nothing shows from further off. */
-export const SEEN = 9;
 /** Height of the trodden ground, the paving and the water above the land, in feet. */
 export const FLOOR_FT = 0.5, PAVED_FT = 0.9, WATER_FT = 1.1;
 /** What ground that is not there from afar starts out as. */
@@ -86,26 +87,40 @@ export function* closeUp(town: Town, homes: Home[], floored: Floored, { x0, z0, 
       const u = (i + 0.5) * plot - h.w / 2, storeys = Math.max(1, Math.min(4, h.storeys - (count > 1 && rng() < 0.35 ? 1 : 0))), high = tall * storeys * between(0.94, 1.05), shade = h.shade * between(0.88, 1.1);
       const v = (h.d - deep) / 2, [x, z] = at(u, v);
       const wall = { seed, far: { h: h.h, up: 0, mat: h.body, shade: h.shade } };
-      /** Something on the roof: it stands on the terrace's from afar. */
-      const aloft = (big: number, up: number, mat: Part['mat'], of: number, tone: number) => ({ seed, seen: big, far: { h: of, up: up - high + h.h, mat, shade: tone } });
-      if (h.kind === 'flat') add('block', h.body, Use.Wall, x, z, h.turn, plot, high, deep, 0, shade, wall);
-      else if (h.kind === 'stack') add('stack', h.body, Use.Wall, x, z, h.turn, plot, high, deep, 0, shade, wall);
-      else {
-        add('body', h.body, Use.Wall, x, z, h.turn, plot, high, deep, 0, shade, wall);
-        const tone = between(0.88, 1.1), shape = h.kind === 'cone' ? 'cone' : h.kind === 'hip' && count === 1 ? 'hip' : 'gable';
-        add(shape, h.roof, Use.Wall, x, z, h.turn, plot * EAVES, rise, deep, high, tone, { seed, far: { h: rise, up: h.h, mat: h.roof, shade: h.tone } });
-        if (shape === 'gable' && count > 1 && rng() < 0.4) { // a gable of its own, looking at the street
-          const [gx, gz] = at(u, v + deep * 0.27);
-          add('gable', h.roof, Use.Wall, gx, gz, h.turn + Math.PI / 2, deep * 0.5, rise * 0.92, plot * 0.62, high, tone * 0.96, aloft(SEEN, high, h.roof, rise * 0.92, tone));
+      if (h.dress) {
+        // The kit's own house. Its walls and roof start out as the terrace's, and the rest grows in on them.
+        const like = { storeys, row: count > 1, w: plot, body: h.body, roof: h.roof, kind: h.kind }, first = houseOf(h.dress, h.house!), house = i ? choose(rng, h.dress, like) : first, fits = house.bodies.includes(h.body) && house.roofs.includes(h.roof) ? house : first;
+        const place = count === 1 ? 'alone' : i === 0 ? 'left' : i === count - 1 ? 'right' : 'middle', parts = raised(h.dress, fits, { w: plot, deep, h: high, rise, storeys, place, body: h.body, roof: h.roof }, Math.floor(rng() * 1e9));
+        const walls = parts.find((p) => p.as === 'walls')!, roof = parts.find((p) => p.as === 'roof' && p.mat === h.roof && !p.shape.endsWith(':gable-wall')), root = { x, z }, from = { x: h.x - v * s, z: h.z + v * c }, k = h.h / high;
+        const lit = shade / walls.shade, tone = roof ? between(0.94, 1.06) * h.tone / roof.shade : 1;
+        for (const { as, foot: _, ...p } of parts) {
+          const big = [p.w, p.h, p.d].sort((a, b) => b - a), on = p.up >= high - 0.1, roofing = as === 'roof';
+          out.push({ ...p, x: x + p.x * c - p.z * s, z: z + p.x * s + p.z * c, turn: p.turn + h.turn, root, from, seed, shade: p.shade * (roofing && p.mat === h.roof ? tone : p.mat === h.body ? lit : 1),
+            seen: as ? 0 : Math.min(SEEN, p.seen || Math.sqrt(big[0] * big[1])),
+            far: as === 'walls' ? wall.far : roofing ? { h: p.h, up: p.up - high + h.h, mat: h.roof, shade: h.tone } : { h: on ? p.h : p.h * k, up: on ? p.up - high + h.h : p.up * k, mat: p.mat, shade: p.shade } });
         }
-        if (h.pitch > 0.4 && rng() < 0.7) {
-          const [cx, cz] = at(u + plot * (rng() < 0.5 ? -0.3 : 0.3), v - deep * 0.1), tip = rise * 0.7 + 5;
-          add('block', h.roof === THATCH ? 'stone' : BRICK, Use.Wall, cx, cz, h.turn, 3.4, tip, 3, high + rise * 0.3, 0.9, aloft(6.5, high + rise * 0.3, h.roof === THATCH ? 'stone' : BRICK, tip, 0.9));
+      } else {
+        /** Something on the roof: it stands on the terrace's from afar. */
+        const aloft = (big: number, up: number, mat: Part['mat'], of: number, tone: number) => ({ seed, seen: big, far: { h: of, up: up - high + h.h, mat, shade: tone } });
+        if (h.kind === 'flat') add('block', h.body, Use.Wall, x, z, h.turn, plot, high, deep, 0, shade, wall);
+        else if (h.kind === 'stack') add('stack', h.body, Use.Wall, x, z, h.turn, plot, high, deep, 0, shade, wall);
+        else {
+          add('body', h.body, Use.Wall, x, z, h.turn, plot, high, deep, 0, shade, wall);
+          const tone = between(0.88, 1.1), shape = h.kind === 'cone' ? 'cone' : h.kind === 'hip' && count === 1 ? 'hip' : 'gable';
+          add(shape, h.roof, Use.Wall, x, z, h.turn, plot * EAVES, rise, deep, high, tone, { seed, far: { h: rise, up: h.h, mat: h.roof, shade: h.tone } });
+          if (shape === 'gable' && count > 1 && rng() < 0.4) { // a gable of its own, looking at the street
+            const [gx, gz] = at(u, v + deep * 0.27);
+            add('gable', h.roof, Use.Wall, gx, gz, h.turn + Math.PI / 2, deep * 0.5, rise * 0.92, plot * 0.62, high, tone * 0.96, aloft(SEEN, high, h.roof, rise * 0.92, tone));
+          }
+          if (h.pitch > 0.4 && rng() < 0.7) {
+            const [cx, cz] = at(u + plot * (rng() < 0.5 ? -0.3 : 0.3), v - deep * 0.1), tip = rise * 0.7 + 5;
+            add('block', h.roof === THATCH ? 'stone' : BRICK, Use.Wall, cx, cz, h.turn, 3.4, tip, 3, high + rise * 0.3, 0.9, aloft(6.5, high + rise * 0.3, h.roof === THATCH ? 'stone' : BRICK, tip, 0.9));
+          }
         }
+        const face = (['front1', 'front2', 'front3', 'front4'] as const)[storeys - 1], [fx, fz] = at(u, v + 0.25), dark = between(0.5, 0.75);
+        add(face, DARK, Use.Wall, fx, fz, h.turn, Math.min(plot, 34), high, deep, 0, dark, { seed, seen: 8, far: { h: h.h, up: 0, mat: DARK, shade: dark } });
+        if (yard >= YARD) { const [rx, rz] = at(u, v - 0.25); add(face, DARK, Use.Wall, rx, rz, h.turn + Math.PI, Math.min(plot, 34), high, deep, 0, dark, { seed, seen: 7, far: { h: h.h, up: 0, mat: DARK, shade: dark } }); }
       }
-      const face = (['front1', 'front2', 'front3', 'front4'] as const)[storeys - 1], [fx, fz] = at(u, v + 0.25), dark = between(0.5, 0.75);
-      add(face, DARK, Use.Wall, fx, fz, h.turn, Math.min(plot, 34), high, deep, 0, dark, { seed, seen: 8, far: { h: h.h, up: 0, mat: DARK, shade: dark } });
-      if (yard >= YARD) { const [rx, rz] = at(u, v - 0.25); add(face, DARK, Use.Wall, rx, rz, h.turn + Math.PI, Math.min(plot, 34), high, deep, 0, dark, { seed, seen: 7, far: { h: h.h, up: 0, mat: DARK, shade: dark } }); }
       if (yard < YARD) continue;
       // The plot behind: grass, a kitchen garden or bare earth, with a wall, a shed, sometimes a tree.
       const mid = -h.d / 2 + yard / 2, [yx, yz] = at(u, mid), dice = rng(), crop = dice < 0.55 ? GRASS : dice < 0.8 ? CROPS[Math.floor(rng() * CROPS.length)] : GROUND;

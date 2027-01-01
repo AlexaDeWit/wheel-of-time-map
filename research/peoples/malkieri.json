@@ -17,6 +17,6 @@
     {"what": "Seven broken towers among lakes the Blight has taken.", "basis": "book", "src": [{"book": "EotW", "ch": 48}, {"book": "EotW", "ch": 49}], "drawn": []}
   ],
   "open": [
-    "What ordinary Malkieri towns looked like."
+    "What ordinary Malkieri towns looked like. The houses in src/kits/malkieri are ours from top to bottom, and say so."
   ]
 }

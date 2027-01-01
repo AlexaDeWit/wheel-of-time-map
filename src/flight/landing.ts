@@ -1,7 +1,7 @@
 // Going down to stand in a street, and up again.
 import type { Ctx, Place, XY } from '../contracts';
 import { footprints, isBlocked, standingSpot, type Spot } from '../layers/settlements/footprint';
-import { isTown } from '../layers/settlements/plan';
+import { isTown } from '../layers/settlements/size';
 import { AFOOT, type Rig } from './rig';
 import { clamp, RAD } from './view';
 

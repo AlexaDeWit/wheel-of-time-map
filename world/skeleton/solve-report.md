@@ -1,6 +1,6 @@
 # Position report
 
-456 features, 2555 constraints, fit cost 244.7 (starts: 245, 245, 245, 245, 245, 245, 245, 245, 245, 245, 245, 245).
+456 features, 2553 constraints, fit cost 244.5 (starts: 245, 245, 245, 245, 245, 245, 245, 245, 245, 245, 245, 245).
 
 ## Statements that cannot all be true
 
@@ -88,7 +88,7 @@ Strain is the miss divided by how loosely the statement was read. Above 2 the so
 
 ## Loosest places
 
-- al-thor-farm: 600 miles
+- harlon-bridge: 34 miles
 - asinbayar: 0 miles
 - qirat: 0 miles
 - noren-mshar: 0 miles
