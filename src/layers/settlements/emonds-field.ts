@@ -1,6 +1,6 @@
 // Emond's Field, laid out by hand. Feet from the Wagon Bridge, x east and z south.
 //
-// From The Eye of the World 1 to 10 and The Shadow Rising 27 and 40 to 56: the Winespring gushes from a stone
+// From The Eye of the World 1 to 10 and The Shadow Rising 29 and 40 to 56: the Winespring gushes from a stone
 // outcrop at the west end of a broad Green and runs swiftly east, widening, with willows along it to Master
 // Thane's mill. Two low railed footbridges cross it at the Green, and at the east end the Wagon Bridge, where
 // the North Road becomes the Old Road. The Quarry Road comes out of the Westwood, whose last trees stand

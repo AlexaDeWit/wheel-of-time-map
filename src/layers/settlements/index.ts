@@ -9,6 +9,7 @@ import { bent } from '../../core/globe';
 import { FEET_PER_MILE, type Ctx, type Landmark, type Layer, type Place, type XY } from '../../contracts';
 import { warmth } from '../../core/shader';
 import { setFootprint, setWays } from './footprint';
+import { charts } from './charts';
 import { SEEN } from './close';
 import { Desk, type Job } from './desk';
 import type { CloseNumbers, DistrictNumbers, TownNumbers } from './draft';
@@ -41,7 +42,7 @@ interface District extends Omit<DistrictNumbers, 'far'> {
   row: [houses: number, fields: number, ground: number, walls: number];
 }
 /** A town as it was laid out. `key` is what the desk knows it by. */
-interface Laid { key: number; urban: boolean; /** The ground was too coarse to tell land from water. */ drowned: boolean; tiles: Float32Array; /** How each tile lies, three numbers, and the `grounds` for which that was worked out. */ lies: Float32Array; lain: Int32Array }
+interface Laid { key: number; /** Without its houses, for now. */ distant: boolean; urban: boolean; /** The ground was too coarse to tell land from water. */ drowned: boolean; tiles: Float32Array; /** How each tile lies, three numbers, and the `grounds` for which that was worked out. */ lies: Float32Array; lain: Int32Array }
 
 interface TownState {
   place: Place; R: number; pos: XY; /** Feet to the farthest part. */ reach: number; elevFt: number; clear: Clear[]; fixed: boolean;
@@ -53,7 +54,7 @@ interface TownState {
   wetness: number; wet: number;
   /** The ground that has changed since the town was last seated. `now` is being worked on. */
   box: Box; now: Box;
-  grown: number; px: number; shown: boolean; /** What was drawn before it was laid out anew, until the new one is ready. */ old: District[];
+  grown: number; px: number; /** Feet from the camera to its middle. */ away: number; /** 1 while its largest blocks are all it has, and then back to 0. */ hold: number; shown: boolean; /** What was drawn before it was laid out anew, until the new one is ready. */ old: District[];
   /** For a town on level ground that a landmark lays: nothing is wet there. */
   level?: boolean;
 }
@@ -91,6 +92,13 @@ const kindsOf = (keys: string[]) => keys.map(pool.kind);
 
 /** Can water be told from land here? */
 const dryLand = (t: TownState) => !t.level && !!t.laid && !t.laid.drowned;
+/** Is a town so far off that its largest blocks are all there is to see of its houses? Great cities are seen from
+ *  hundreds of miles, and all their houses would fill the memory of a phone. They are sent for from four times the
+ *  distance at which the first of them could show, so that they are there in time. */
+function distant(t: TownState): boolean {
+  const first = (190 * pixels()) / SMALLEST[ctx.quality.tier];
+  return t.away - t.reach > first * (t.laid && !t.laid.distant ? 8 : 4);
+}
 /** Gives up a draft that nobody will see. */
 function abandon(t: TownState) {
   if (t.job) desk.cancel(t.job);
@@ -101,10 +109,10 @@ function abandon(t: TownState) {
 /** Yields true while there is nothing to do but wait for the worker. */
 function* layOut(t: TownState): Generator<boolean, void> {
   t.wetness = wetness(t);
-  const key = ++keys, looking = survey(ctx, t.place.pos, t.R, t.clear, t.fixed);
+  const key = ++keys, looking = survey(ctx, t.place.pos, t.R, t.clear, t.fixed, !!charts[t.place.id]?.across);
   let seen = looking.next();
   while (!seen.done) { yield false; seen = looking.next(); }
-  const { site, shift } = seen.value, job = (t.job = desk.town({ key, place: t.place, site })), style = ctx.style;
+  const { site, shift } = seen.value, far = distant(t), job = (t.job = desk.town({ key, place: t.place, site, distant: far })), style = ctx.style;
   t.asked = key;
   while (!job.done) yield desk.waits(job);
   t.job = null;
@@ -133,7 +141,7 @@ function* layOut(t: TownState): Generator<boolean, void> {
   yield false;
   if (t.laid) desk.drop(t.laid.key);
   t.asked = 0;
-  t.laid = { key, urban, drowned: site.drowned, tiles, lies: new Float32Array((tiles.length / 4) * 3), lain: new Int32Array(tiles.length / 4).fill(-1) };
+  t.laid = { key, distant: far, urban, drowned: site.drowned, tiles, lies: new Float32Array((tiles.length / 4) * 3), lain: new Int32Array(tiles.length / 4).fill(-1) };
   if (t.ready) { t.old = t.districts; for (const d of t.old) if (d.close && !d.close.stock) leave(d); } else letGo(t.districts);
   t.districts = list;
   t.fields = list.reduce((n, d) => n + d.fields, 0);
@@ -292,7 +300,7 @@ function look(d: District) {
   if (!d.inView) { pool.want(d.far, null); return; }
   const px = ((2 * d.half * k) / Math.max(away, d.half * k)) * pixels(), { x: first, y: second } = uBlocks.value, last = d.feet + d.half * 3.2;
   // The card swaps houses for blocks by distance. Here, only which of them a district can need at all.
-  const houses = !c && d.feet < first ? 1 : 0, quarters = last > first * (RISEN - 0.2) && d.feet < second ? 1 : 0, wards = last > second * (RISEN - 0.2) ? 1 : 0;
+  const houses = !c && d.feet < first ? 1 : 0, quarters = last > first * (RISEN - 0.2) && d.feet < second ? 1 : 0, wards = t.hold > 0 || last > second * (RISEN - 0.2) ? 1 : 0;
   // Fields go by the whole town while it is small, and slowly each district by itself as it comes near.
   const begun = ramp(t.px, FIELDS, SMALL) ** 2, wide = ((2 * d.half) / t.R) * t.px, apart = ramp(t.px, SMALL, SMALL * 2), tilled = (quality.tier === 'low' ? 0.04 : 0.08) * thin;
   const fields = t.px > FIELDS && d.fields ? (1 - apart) * begun * Math.min(1, (wide * wide * tilled * t.quilts) / t.fields) + apart * Math.min(1, (px * px * tilled) / d.fields) : 0;
@@ -367,7 +375,7 @@ function comeClose(until: number) {
 }
 
 /** Does this town need work, and is it close enough to be worth it? */
-const due = (t: TownState) => t.known && (t.stale || t.unseated) && t.px > 2;
+const due = (t: TownState) => t.known && (t.stale || t.unseated) && t.px > SPECK * 0.7;
 /** Towns in view come first. */
 const urgency = (t: TownState) => (t.inView ? t.px * 10 : t.px);
 
@@ -403,7 +411,7 @@ const settlements: Layer = {
       }
       towns.push({
         place, R, reach: R * 1.6, pos: place.pos, elevFt: place.elevFt, clear, fixed: !!mine || isDrawn(place), draft: null, job: null, asked: 0, fields: 0, quilts: 0, laid: null, districts: [],
-        known: false, stale: true, unseated: true, seated: 0, part: 0, ready: false, inView: false, wetness: 0, wet: 0, box: everywhere(), now: everywhere(), grown: 0, px: 0, shown: false, old: [],
+        known: false, stale: true, unseated: true, seated: 0, part: 0, ready: false, inView: false, wetness: 0, wet: 0, box: everywhere(), now: everywhere(), grown: 0, px: 0, away: Infinity, hold: 0, shown: false, old: [],
       });
     }
     // Tar Valon stands on its landmark's island, which is level.
@@ -436,14 +444,18 @@ const settlements: Layer = {
       bent(at);
       const away = Math.max(1e-3, at.distanceTo(camera.position));
       t.px = ((t.R * FT) / away) * k;
+      t.away = away / FT;
+      if (t.laid && !t.draft && t.ready && distant(t) !== t.laid.distant) t.stale = true;
       t.inView = t.px > SPECK && frustum.intersectsSphere(ball.set(at, t.reach * FT + away * 0.12));
-      if (t.px < 1 && t.draft) abandon(t);
-      if (t.px < 1 && t.laid) { // far behind: let go of it
+      if (t.px < SPECK / 2 && t.draft) abandon(t);
+      if (t.px < SPECK / 2 && t.laid) { // far behind: let go of it
         letGo(t.districts); letGo(t.old);
         desk.drop(t.laid.key);
         t.laid = null; t.districts = []; t.old = []; t.ready = t.shown = false; t.stale = true; t.grown = 0;
         setWays(t.place.id, null);
       }
+      // Its blocks stand until its houses are there, and then sink among them.
+      if (t.laid?.distant || t.old.length) { if (t.laid?.distant) t.hold = 1; } else if (t.hold && t.ready) t.hold = Math.max(0, t.hold - f.dt / COMING);
       if (t.shown && t.grown < 1) t.grown = Math.min(1, t.grown + f.dt / COMING);
     }
     waiting.clear();
@@ -482,7 +494,7 @@ const settlements: Layer = {
       const list = t.old.length ? t.old : t.districts;
       if (!t.shown || !list.length) continue;
       space.toScene(t.pos, t.elevFt, at);
-      row[0] = at.x - camera.position.x; row[1] = at.z - camera.position.z; row[3] = 1; row[6] = t.grown;
+      row[0] = at.x - camera.position.x; row[1] = at.z - camera.position.z; row[2] = t.hold * t.hold * (3 - 2 * t.hold); row[3] = 1; row[6] = t.grown;
       for (const d of list) {
         if (!d.far.shown.length && !d.close?.stock?.shown.length) continue;
         const { close } = d;

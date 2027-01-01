@@ -82,12 +82,11 @@ export interface Source { book: string; ch?: number | string; note?: string; via
  *  real places or scholarship. guess: invented with nothing behind it but judgement. */
 export type Basis = 'book' | 'inferred' | 'history' | 'guess';
 export interface HistorySource { work: string; author?: string; url?: string; note: string }
-/** An invented detail that fills what the books leave open. */
-export interface Fill {
+/** A detail that fills what the books leave open: invented, or worked out from what they do say. */
+export type Fill = {
   what: string; why: string;            // why it suits this place and its culture
-  basis: 'history' | 'guess';
-  src: HistorySource[];                 // required for 'history'
-}
+} & ({ basis: 'history' | 'guess'; src: HistorySource[] } // required for 'history'
+  | { basis: 'inferred'; src: Source[] });                // the passages it follows from
 
 export interface Place {
   id: string; name: string; aliases: string[];

@@ -123,8 +123,9 @@ export function cultureOf(p: { culture: string; region: string | null; type: str
   return ALSO[p.culture] ?? BY_REGION[p.region ?? ''] ?? 'generic';
 }
 
-/** What the books say about one place, where it differs from its culture's habit. Radii, in feet, are
- *  this map's choice, and the greatest cities are drawn smaller than told: Caemlyn's wall is over 24 miles long. Ring walls are fractions of that radius. */
+/** What the books say about one place, where it differs from its culture's habit. Ring walls are fractions of its radius.
+ *
+ *  Radii are in feet and at real size. Those of the great cities are in world/cities.json, with what each rests on. */
 export interface Own {
   radius?: number; walls?: number[]; wall?: Partial<Kit['wall']>; kit?: Partial<Kit>;
   /** The middle of town: an open square or green, in feet. */
@@ -138,35 +139,34 @@ export interface Own {
   /** A crowded quarter outside the wall, and what it is built of. */
   outside?: Look;
 }
-const HUGE = 6600;
 export const own: Record<string, Own> = {
   // Streets in tar-valon.ts. The landmark model brings everything else.
   'tar-valon': { radius: 26_000 },
   // Gray silver-streaked wall with round towers; a white Inner City of purple, white and gold domes; Low Caemlyn
   // outside. The wall's height is a guess.
-  caemlyn: { radius: 9000, wall: { height: 50 }, inner: { radius: 0.25, body: ['whitestone'], roof: ['whitestone', PLUM, OCHRE] }, kit: { marks: ['palace', 'domes', 'spires'], markRoof: [OCHRE, PLUM, 'whitestone'] }, outside: ANDOR },
+  caemlyn: { wall: { height: 50 }, inner: { radius: 0.25, body: ['whitestone'], roof: ['whitestone', PLUM, OCHRE] }, kit: { marks: ['palace', 'domes', 'spires'], markRoof: [OCHRE, PLUM, 'whitestone'] }, outside: ANDOR },
   // High gray walls in an exact square round a strict grid; the timber Foregate crowds
   // round the three sides away from the river. The Sun Palace stands where the two avenues cross.
-  'cairhien-city': { radius: 5600, docks: true, bare: Math.PI, wall: { height: 70 }, kit: { marks: ['sun-palace', 'square-towers'] }, outside: { body: ['wood', 'wall', 'wood'], roof: ['wood', 'roof'] } },
-  'tear-city': { radius: HUGE, walls: [0.52], docks: true, inner: { radius: 0.5, body: ['whitestone', 'stone'], roof: ['whitestone', 'roof'] } },
-  'illian-city': { radius: HUGE, docks: true },
-  'ebou-dar': { radius: 6000, docks: true, kit: { body: [PLASTER], roof: [PLASTER, PLASTER, 'roof'], canals: 0.4, marks: ['palace', 'domes', 'domes', 'spires'] } },
+  'cairhien-city': { docks: true, bare: Math.PI, wall: { height: 70 }, kit: { marks: ['sun-palace', 'square-towers'] }, outside: { body: ['wood', 'wall', 'wood'], roof: ['wood', 'roof'] } },
+  'tear-city': { walls: [0.52], docks: true, inner: { radius: 0.5, body: ['whitestone', 'stone'], roof: ['whitestone', 'roof'] } },
+  'illian-city': { docks: true },
+  'ebou-dar': { docks: true, kit: { body: [PLASTER], roof: [PLASTER, PLASTER, 'roof'], canals: 0.4, marks: ['palace', 'domes', 'domes', 'spires'] } },
   // White, with hundreds of thin towers and pointed domes, some gilded, and three great open-air circles.
-  tanchico: { radius: 6800, docks: true, kit: { body: [PLASTER, PLASTER, 'wall'], marks: ['palace', 'arena', 'domes', 'spires', 'domes', 'spires', 'spires'], markRoof: ['whitestone', OCHRE, 'whitestone'] } },
-  'bandar-eban': { radius: 5200, docks: true }, amador: { radius: 4200 },
+  tanchico: { docks: true, kit: { body: [PLASTER, PLASTER, 'wall'], marks: ['palace', 'arena', 'domes', 'spires', 'domes', 'spires', 'spires'], markRoof: ['whitestone', OCHRE, 'whitestone'] } },
+  'bandar-eban': { docks: true },
   // Tiled in blue, red, purple and green; gray walls crumbling, the inner ones worse.
-  lugard: { radius: 4800, walls: [1, 0.5] },
+  lugard: { walls: [1, 0.5] },
   // Three tall ringwalls.
-  chachin: { radius: 4600, walls: [1, 0.68, 0.38] },
-  canluum: { radius: 3400 }, maradon: { radius: 3600 }, 'fal-moran': { radius: 3300 }, 'shol-arbela': { radius: 4000, kit: { marks: ['bells', 'bells', 'bells', 'palace'] } },
+  chachin: { walls: [1, 0.68, 0.38] },
+  'shol-arbela': { kit: { marks: ['bells', 'bells', 'bells', 'palace'] } },
   'fal-dara': { radius: 1900, walls: [1, 0.36], wall: { height: 50 } },
-  mayene: { radius: 2800, docks: true }, godan: { docks: true, kit: { walled: ['town'] } },
+  mayene: { docks: true }, godan: { docks: true, kit: { walled: ['town'] } },
   // A log wall nearly twenty feet high with timber watchtowers; stone and wood under slate and tile, no thatch.
   baerlon: { radius: 1900, wall: { mat: 'wood', height: 20, thick: 6, tower: 'square', every: 420 }, kit: { body: ['wood', 'stone'], roof: ['roof', SLATE] } },
   // Tall brick and stone houses round a paved square at the bridge foot.
-  whitebridge: { radius: 1500, heart: 260, docks: true, kit: { body: [BRICK, 'stone'], storeys: [2, 3] } },
+  whitebridge: { radius: 1900, heart: 260, docks: true, kit: { body: [BRICK, 'stone'], storeys: [2, 3] } },
   aringill: { radius: 1500, docks: true }, maerone: { docks: true }, 'four-kings': { radius: 1000, kit: { walled: [], body: ['wood', 'wall'] } },
-  falme: { radius: 1700, docks: true },
+  falme: { docks: true },
   // Laid out by hand in emonds-field.ts. The radius reaches from the Wagon Bridge past the last houses.
   'emonds-field': { radius: 1100 }, 'watch-hill': { radius: 560 },
   // Close-set houses on tall redstone footings, above the floods.
@@ -176,7 +176,7 @@ export const own: Record<string, Own> = {
   malden: { radius: 1300, kit: { body: ['wood', 'stone'], roof: [SLATE], marks: ['keep'] } },
   'cold-rocks-hold': { radius: 1700 },
   // Thirteen fortresses of unpolished black marble. Standing them in a ring is a guess.
-  imfaral: { radius: 5400, kit: { marks: ['black-towers', 'palace'] } }, seandar: { radius: 7600, docks: true },
+  imfaral: { kit: { marks: ['black-towers', 'palace'] } }, seandar: { docks: true },
   'shadar-logoth': { radius: 5200 },
 };
 /** Never drawn here: a landmark's own model fills them, hardly anything is left to see, or, for Rhuidean, fog hides it. */

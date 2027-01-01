@@ -35,7 +35,8 @@ export function* walkSteps(town: Town): Generator<void, Walk> {
     if (p.shape === 'crown' || p.shape === 'willow') list.push({ ...p, w: p.w * 0.3, d: p.d * 0.3 }); else list.push(p);
   }
   let n = 0;
-  for (const st of town.streets) { if (++n % 12 === 0) yield; if (!st.canal) for (const [x, z, turn] of walk(st.pts, () => 40)) if (!town.blocked(x, z)) open.push(x, z, turn, +(st.width > 30)); }
+  const step = town.radius > 7000 ? 90 : 40; // a great city has thousands of streets
+  for (const st of town.streets) { if (++n % 12 === 0) yield; if (!st.canal) for (const [x, z, turn] of walk(st.pts, () => step)) if (!town.blocked(x, z)) open.push(x, z, turn, +(st.width > 30)); }
   yield;
   const solid = new Float32Array(list.length * 6), over = (s: Solid) => {
     const r = Math.hypot(s.w, s.d) / 2 + CLEAR;

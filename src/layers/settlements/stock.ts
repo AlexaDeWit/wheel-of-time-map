@@ -16,7 +16,7 @@ const layered = (p: Part) => p.use === Use.Ground && !!p.far;
  *  its colour, and its colour from afar packed into one; then the size it is seen at (below 0 for panes), height
  *  from afar over its own, base from afar in miles, and use and seed packed into one. */
 export const PART = 24, AT = { wide: 0, tall: 3, deep: 4, up: 7, x: 8, z: 9, kind: 10, order: 11, ground: 12, tint: 16, far: 19, seen: 20, use: 23 } as const;
-/** Numbers in a block's row: the town's centre from the camera (x, z), one that is free, 1 if it shows; two
+/** Numbers in a block's row: the town's centre from the camera (x, z), how far its largest blocks stand however near they are, 1 if it shows; two
  *  that are free, growth, how far its near parts have come in; then 1 if its houses may show, and the shares of its fields, ground and walls. */
 export const ROW = 12;
 /** Parts in a block. */
@@ -39,11 +39,13 @@ export interface Numbers {
   /** First part after each use. */
   ends: Uint32Array<ArrayBuffer>;
   /** Does each part lean with the ground, and is it ground laid close by? And the floor tile it lies on, or -1. */
-  leans: Uint8Array<ArrayBuffer>; layered: Uint8Array<ArrayBuffer>; on: Int32Array<ArrayBuffer>;
-  /** Four for each part: its material and brightness, and both again as it is seen from afar. */
+  leans: Uint8Array<ArrayBuffer>; layered: Uint8Array<ArrayBuffer>; on: Int16Array<ArrayBuffer>;
+  /** Two for each part: its paint, and its paint as it is seen from afar. See `paintOf`. */
   paint: Float32Array<ArrayBuffer>;
 }
-export const PAINT = 4;
+export const PAINT = 2;
+/** A material's number and a brightness below 8, in one number, as a great city has a hundred thousand parts. */
+export const paintOf = (mat: number, shade: number) => mat * 8 + Math.min(7.9, Math.max(0, shade));
 /** Stands in a key for every material that takes a dye: they share one white one. */
 export const DYED = 'dyed';
 const keyOf = (p: Part) => `${p.shape}/${p.mat.includes('|') ? DYED : p.mat}`;
@@ -55,7 +57,7 @@ export function* numberSteps(part: Part[], keys: Names, mats: Names, tiles: Map<
   // Near parts come in by size, so what is seen from furthest off goes first.
   for (const p of part) if (p.seen) p.order = 1 / p.seen;
   part.sort((a, b) => a.use - b.use || a.order - b.order);
-  const n = part.length, leans = new Uint8Array(n), laid = new Uint8Array(n), data = new Float32Array(n * PART), ends = new Uint32Array(USES), on = new Int32Array(n), paint = new Float32Array(n * PAINT);
+  const n = part.length, leans = new Uint8Array(n), laid = new Uint8Array(n), data = new Float32Array(n * PART), ends = new Uint32Array(USES), on = new Int16Array(n), paint = new Float32Array(n * PAINT);
   for (let i = 0; i < n; i++) {
     if (i % 256 === 255) yield;
     const p = part[i], c = Math.cos(p.turn), s = Math.sin(p.turn), o = i * PART;
@@ -68,7 +70,7 @@ export function* numberSteps(part: Part[], keys: Names, mats: Names, tiles: Map<
     for (let u: number = p.use; u < USES; u++) ends[u] = i + 1;
     leans[i] = +LEANS.has(p.shape); laid[i] = +layered(p); on[i] = (p.on && tiles.get(p.on)) ?? -1;
     const far = p.far ?? p;
-    paint[i * PAINT] = mats.of(p.mat); paint[i * PAINT + 1] = p.shade; paint[i * PAINT + 2] = mats.of(far.mat); paint[i * PAINT + 3] = far.shade;
+    paint[i * PAINT] = paintOf(mats.of(p.mat), p.shade); paint[i * PAINT + 1] = paintOf(mats.of(far.mat), far.shade);
   }
   return { n, data, ends, leans, layered: laid, on, paint };
 }

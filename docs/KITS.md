@@ -1,0 +1,136 @@
+# Building kits
+
+A kit is how one culture builds: shared parts, and recipes that put them together. Thousands of houses then cost little to draw, because the graphics card holds each part once. A named inn is a recipe plus the few pieces only it has, such as its sign. True one-offs, like the White Tower, stay in `src/landmarks/`.
+
+Nothing from a kit is on the map yet: see "Systems before detail" in [BUILD.md](BUILD.md). It waits in the gallery, `gallery.html`, which draws through the towns' own pool (`src/layers/settlements/pool.ts`). So a thing looks there, and comes and goes with distance, as it will on the map.
+
+The worked example is `src/kits/two-rivers/`. Read it beside this page.
+
+## Files
+
+| File | Holds |
+|---|---|
+| `src/kits/<culture>/index.ts` | `CultureKit`. Found by its folder, so a new kit edits no shared file |
+| `src/kits/<culture>/parts.ts` | The parts that give this people its look |
+| `src/kits/<culture>/houses.ts` | Ordinary houses, each with how common it is |
+| `src/kits/<culture>/<building>.ts` | One named building. Its `id` is that of its record in `research/structures/`, the catalogue of named buildings, which has a pull request of its own |
+| `src/kits/borderland/` | What Shienar, Arafel, Kandor and Saldaea share: big shingles, low eaves, hoardings, shutters. Not a kit: each of the four spreads `parts.ts` into its own parts and calls `build.ts` |
+| `src/kits/common.ts` | Parts that could stand anywhere: benches, barrels, fences, a sign. Shared, so add to it in a small pull request of its own |
+| `src/kits/walls.ts` | The part of `common` that is for walls, towers and gates. See below |
+| `src/kits/format.ts`, `model.ts` | The types, `Raise` (places parts) and `Model` (builds a shape). Owned by the kit thread: ask before changing them |
+| `src/kits/roofs.ts` | Makes roof parts of tile or slate in any size, for a pitched or a hip roof |
+| `src/kits/ruin.ts` | Turns any finished building into a ruin |
+
+One builder has one culture's folder. `src/kits/` must run in a worker, so only `geometry.ts` and `all.ts` may import three.js.
+
+## A part
+
+```ts
+window: {
+  size: [6, 4.8, 0.55],        // width, height, depth in feet, as modelled
+  stretch: 1.3,                // how far a recipe may stretch it, each way
+  fine: (m) => { ... },        // for an eye a few steps away
+  plain: (m) => { ... },       // the same outline and broad tones, in few triangles
+}
+```
+
+- **Feet, at true size.** x runs along the wall and y is up. A part for a wall has its back at z = 0 and comes out towards +z. Anything else has z = 0 in its middle. Its foot is at y = 0.
+- **A part is a whole thing.** A window with its frame and shutters is one part. Its planks are not. Aim for 5 to 40 parts on a house front, not hundreds.
+- **One material for each part.** Shade within it by `m.at(brightness)`, near 1 on average. Something in another material, such as the light in a lantern, is a part of its own.
+- **No colours.** A recipe picks a material from `settlements/kits.ts`, and the style gives it its dye.
+- **Nothing reads as loose cubes.** Close the shapes, join them, and lay them in broad layers, as the thatch does. Don't give neighbours strongly different tones: it breaks up the cloth.
+- **You can't cut a hole in a wall.** Frame the opening and put a dark pane just proud of the wall. It reads as deep.
+- Bays that stand side by side must meet: nothing may waver at their edges.
+- Faces wind anticlockwise as seen from outside. `box`, `slab`, `beam`, `lathe`, `plate` and `stone` see to that.
+
+### How detail fades
+
+Two things happen by themselves, both worked out on the graphics card for each part from its own size on screen:
+
+1. **A detail grows in** once it is a few pixels big. `seen` is that size in feet, taken from the part if you don't give it. `seen: 0` is for what makes up the building's outline, and is always there.
+2. **The plain form takes over from the fine one** once the two differ by less than a pixel or two. The gap is measured from the two shapes, so you can't get it wrong by guessing. A plain form that strays less is used sooner and costs less. With `plain: 'bare'` nothing is drawn at all from there on, for stones or boards that only roughen a wall. If such a thing shows by its colour, like dark beams on white, give `keep`: how many feet wide it is.
+
+Nothing ever moves or changes size. The top form is made for a desktop. A phone takes the plain one a little sooner.
+
+## A recipe
+
+`build(b)` gets a `Raise`. It stands in feet, with the front towards +z.
+
+- `b.put(part, material, x, y, z, { size, turn, shade, seen })` places one part.
+- `b.walls(w, d)` gives `front`, `back`, `left` and `right`, each with x along that wall and z out of it. Use it for everything that hangs on a wall.
+- `b.bays(part, material, length, y)` fills a length with whole bays.
+- `b.roof()` and `b.gables()` lay a pitched roof and close its ends. A roof part comes in two: `thatch`, and `thatch-end` with its edge at +x.
+- `b.hip()` lays a hip roof, out of two halves.
+- `signs()` hangs a sign on a wall and puts what it shows on both sides of its board. **Every inn gets one.** If the books don't say what it shows, invent something that fits its name and mark it as a guess.
+- `b.from(x, y, z, turn)` gives a frame of its own, for a stable across the yard.
+- Use `b.rng`, `b.between` and `b.pick` for chance, and never `Math.random`: the same seed must give the same house.
+
+Plain shapes from the towns can be used by name: `body` and `block` go on below the ground, for slopes, and `common`'s `box` has an underside, for what hangs over.
+
+### Ordinary houses
+
+A house gets a `Plot` and must cover exactly the plain house that stands there from afar: one `body` of the plot's size marked `as: 'walls'`, and a roof over it marked `as: 'roof'`, both in the plot's own two materials. All else is detail. `shape` and `pitch` say what the plain house looks like, and must agree with this people's entry in `settlements/kits.ts`:
+
+| `shape` | Walls | Roof |
+|---|---|---|
+| `gable` | `body` | `b.roof()` and `b.gables()` |
+| `hip` | `body` | `b.hip()` with a part from `hipped()`. Its two halves together have the town's own outline. Only for houses that stand alone: the towns put a pitched roof on a row |
+| `cone` | `body` | One part of size `[w * EAVES, rise, deep]` at y = `h`. Its plain form must match the town's own `cone`. The town's shape itself will do for a start |
+| `flat` | `block`, which has a lid | None. A parapet, a stair or a roof garden is detail |
+| `stack` | `stack`, or one part with its outline | None |
+
+Only `gable` and `hip` have been built and looked at so far. Whoever makes the first of another shape checks it closely from near and far, and improves this page.
+
+Steep roofs need care of their own. Above a pitch of 1.2 the roof is most of what one sees, so its courses must be deep enough to throw a line of shade, and it needs a plain sheet under the shingles, or sky shows through between them. `lowEaves()` in `borderland/build.ts` carries a roof on towards the ground over a low wall, and `slope()` says where its surface is, for a dormer, a porch or a chimney. The roof over the plot stays the town's own, so the far house still fits. `cone-roof` and `spire` there are for towers, not yet for houses.
+
+For tile, slate or shingle, don't model a roof by hand. `pitched(cover, [bay, height, depth])` in `roofs.ts` gives a bay and its end, and `hipped(cover, [w, rise, deep])` half a hip roof, both with a plain form that fits. Model one at the middle of the sizes you need: it stretches by about half as much again each way. The larger the part, the larger its tiles, because a part may have only so many triangles. So give a great roof a part of its own.
+
+`quarter` says where a house is found: `village`, `outer` (the outer town round a city), `city` or `inner` (its finest part). Each quarter gets a lane in the gallery and is counted by itself for the limit on kinds.
+
+In a row, leave out windows on the sides that touch a neighbour (`plot.place`). The test checks all of it.
+
+### Named buildings
+
+`says` lists what is known, as in [PEOPLES.md](PEOPLES.md): each line is **book**, **inferred**, **history** or **guess**. Book and inferred need a chapter. Anything but book needs a `why`, and history names in `read` the real work that you read. Write in your own words. Check the novels and not only a wiki, and never commit text, pictures or traced plans from them. `ground` is the land it covers.
+
+## Walls and towers
+
+`common` has parts for fortifications that carry nobody's style (`src/kits/walls.ts`). Use them by name from any kit, and keep what gives a people its look, such as the shape of a tower's roof, in that people's own folder.
+
+- **The wall itself is a `block`**, as thick and high as it should be. Everything else dresses it: `ashlar` faces a house or a low wall, `ashlar-great` a town's, `ashlar-vast` a fortress with sides over 45 feet. `arrowslit-row` is a whole row of slits in one part. All facings are bare from afar, so they cost nothing there. `batter` is a sloping foot.
+- **`battlement`** is a bay of parapet with its walk at y = 0 and its middle at z = 0. Put it 1.2 in from the wall's outer face, or 3 out on `corbels` for a tower whose top juts out.
+- **A round tower** is a `drum` and a `drum-top`. A drum 36 wide takes a top 42 wide, its floor 5 above its foot. Keep both in that proportion.
+- **A real way through:** `archway` has nothing in its opening. Put one at each end of a passage, and close the sides and the top in between with `box`. A `portcullis` hangs inside it and two `gate-leaf` stand folded against the sides.
+- **A hole in the ground can't be dug.** For a moat, raise what is round it: a `terrace` carries the ground inside, and the land outside slopes up to the moat's edge. A ruin keeps terraces, and breaks what stands on them from there up.
+- **Cost:** a stretch of town wall with a gate and four towers comes to about 200 parts. Give what makes up the outline `seen: 0`, and dressing its own size.
+
+## Ruins
+
+`ruin(kit, parts, 'empty' | 'fallen' | 'buried')` works on any building. What rots goes, walls of the kit's `lasts` materials break, chimneys stand, and creepers, roots and trees come in. Masonry over 24 feet falls in long slopes and breaches, round towers lose their tops, and arches mostly stand. A free wall, such as one round a yard, breaks along its length. Nothing extra is needed in a recipe, but name things alike so that it knows them: `chimney`, `footing`, `steps`, `stone-wall`, `drum`, `archway`, `terrace`, and roofs in pairs (`x` and `x-end`).
+
+Vanished peoples, such as the Ten Nations, get kits of their own, which are then mostly seen in ruin.
+
+## Limits the tests hold
+
+| What | At most |
+|---|---|
+| Triangles in a part: fine | 2,600 |
+| plain | 90, or an eighth of the fine form if that is more |
+| Parts in an ordinary house | 110 |
+| Parts in a named building | 600, and 160,000 triangles if all of it were drawn fine at once |
+| Kinds (a part in a material) that a street of ordinary houses needs | 32 |
+
+Each kind costs a draw call and a place in the pool, and two if it has a plain form. So prefer a dye to a new role: all dyed materials (`role|biome`) count as one.
+
+## Checking your work
+
+```
+npx vitest run src/kits
+npx vite build && node tools/gallery/look.mjs out/look <kit>/<building> --yaw=30 --back=60 --at=0,8,20
+```
+
+`look.mjs` takes pictures. `--yaw`, `--pitch` and `--back` take lists for several views, `--at` is the point to look at, `--ruin` takes a state, `--tier=low --size=390x844` is a phone. Look from the door, from the street and from the air, and look at every picture. Then have someone who didn't build it read the facts against the book.
+
+## Joining the towns, later
+
+The towns lay out stretches of houses under one roof (`Home` in `settlements/plan.ts`). Each house in one becomes a `Plot` with its `place` in the row. Its `as` parts get the `far` of the stretch, as `close.ts` does now, and its parts take the home's seed. Before that, the pool must give back kinds that nothing uses any more, because a flight over many cultures meets more than it has room for.

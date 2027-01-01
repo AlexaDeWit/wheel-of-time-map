@@ -4,5 +4,6 @@ import { defineConfig } from 'vite';
 export default defineConfig({
   base: './',
   appType: 'mpa',
-  build: { target: 'es2022', chunkSizeWarningLimit: 1500 },
+  // gallery.html shows the building kits: see docs/KITS.md.
+  build: { target: 'es2022', chunkSizeWarningLimit: 1500, rolldownOptions: { input: ['index.html', 'gallery.html'] } },
 });

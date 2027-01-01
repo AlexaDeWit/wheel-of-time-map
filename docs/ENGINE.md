@@ -173,6 +173,7 @@ Write `build` as a generator (`*build`) and `yield` in its loops, every half mil
 
 - `culture` on a place picks a kit in `src/layers/settlements/kits.ts`. An unknown one falls back to the region's kit, then to `generic`. What the books say about one town goes in `own` in the same file.
 - A town is laid out from the ground it stands on: roads that reach it become gates, and rivers and sea stay clear. One recorded in the water is drawn on the nearer bank.
+- Cities stand at their real size, in `world/cities.json`. A city marked `open` there, with more land than its houses fill, has crowded quarters along its main streets and farmland between them (`openLand()` in `plan.ts`). A great city stands back from a wide river until its edge is on the bank. From far off a city is sent without its houses and smaller blocks (`distant()` in `index.ts`), which would fill a phone's memory, and they are sent for well before they could show. Its largest blocks stand until they are there, also after a jump. Its houses must hold its people, at 3.5 to 8 to a house; `people.test.ts` checks the cities whose numbers are told.
 - A town covers the same ground from every height. From afar plain blocks stand for its houses (`settlements/blocks.ts`): each covers the ground of the houses it stands for and no more, and is up before they sink into it.
 - A town is split into districts of about 1,000 ft. Far off, plain blocks stand for its houses. Nearer, each terrace is there at its own size. Within about a mile on a phone, less in the busiest views, `close.ts` takes over with row houses, yards, gardens and thin paving.
 - Towns are drawn up in a worker (`settlements/draft.ts`, asked through `desk.ts`), and only arrays of numbers come back (`stock.ts`). So `plan.ts`, `blocks.ts`, `close.ts`, `kits.ts` and what they import must stay free of three.js. The page works out what the plan has to know of the ground first (`survey()` in `site.ts`): roads and rivers as lines, water and farmland as a small grid. It then only sets the parts on the ground and colours them. Without a worker, as in the tests, the page does the same work in small steps. A town that is ready late comes up house by house.
@@ -183,6 +184,10 @@ Write `build` as a generator (`*build`) and `yield` in its loops, every half mil
 - A place can have a plan of its own, drawn by hand: see `emonds-field.ts` and `drawn` in `plan.ts`. It stays exactly on its position, and it draws its own water, so its river line should start where the plan ends.
 - Nothing may read as a loose piece on the cloth. Trees are for low flight only: they stand where tree cover is above 0.35, keep their true size, come to stand for the wood round them as one low canopy with distance, and sink into the ground within a few miles, or as the camera climbs, where the style's own ground shows the woods. Fields join into one quilt, and a town's floor holds its houses together from afar.
 - Trees need `cover()` on the terrain service. Without it there are none.
+
+## Kits of building parts
+
+`src/kits/` holds detailed parts and recipes for each culture, shown in `gallery.html` and not yet on the map. [KITS.md](KITS.md) says how to add one.
 
 ## The test world
 

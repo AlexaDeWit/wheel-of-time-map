@@ -15,7 +15,7 @@ export function* carryOut(by: Draughtsman, { town, close }: Order, known?: Map<n
 
 /** A copy of a message with all its arrays in one piece of memory, which goes over in no time however many they are. */
 export function inOne<T>(message: T): [T, ArrayBuffer] {
-  type Numeric = Float32Array | Uint32Array | Int32Array | Uint8Array;
+  type Numeric = Float32Array | Uint32Array | Int32Array | Int16Array | Uint8Array;
   const wide = (a: Numeric) => Math.ceil(a.byteLength / 8) * 8;
   let bytes = 0, at = 0;
   const walk = (v: unknown, visit: (a: Numeric) => unknown): unknown => {
