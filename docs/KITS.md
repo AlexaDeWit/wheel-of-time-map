@@ -98,6 +98,10 @@ For tile, slate or shingle, don't model a roof by hand. `pitched(cover, [bay, he
 
 **A frieze under the eaves**, as in Ghealdan, needs room above the top windows. Give the row of windows a limit to stay below: `frieze()` and `rows()` in `ghealdanin/build.ts`.
 
+**A round building** is a ring of flat sides, as the Hall of the Counsels is (`far-madding/counsels.ts`): thirty-two of them, with `side(radius)` in `civic-parts.ts` for how wide each is. Every part is as wide as one side, so a column, a carving and a step are each drawn once.
+
+**Low eaves over the street**, as in Far Madding, are a strip of their own hung below the town's roof line: `hall()` in `far-madding/build.ts`, asked for `eaves`. Stand doors clear of the footing (0.6) and window panes clear of the wall's stones (0.3), or the stones show through them.
+
 **A building that is a sculpture**, like Tar Valon's Blue Cat, is a few large one-off shapes (`tar-valon/cat-parts.ts`) built from rings along a curve. The same curve then places the doors and windows on its skin, so they always lie on the surface. Break up a great smooth body with brows, lines and a second tone.
 
 `quarter` says where a house is found: `village`, `outer` (the outer town round a city), `city` or `inner` (its finest part). Each quarter gets a lane in the gallery and is counted by itself for the limit on kinds.
