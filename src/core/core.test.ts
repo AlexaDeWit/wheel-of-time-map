@@ -1,35 +1,24 @@
 import { PerspectiveCamera } from 'three/webgpu';
 import { describe, expect, it } from 'vitest';
 import type { WorldMeta } from '../contracts';
-import { exaggerationAt } from './scale';
 import { MovingSpace } from './space';
 import { parseTileKey, tileKey, tileParent } from './tiles';
 
 const meta = { xMin: -10950, xMax: 10950 } as WorldMeta;
 
-describe('exaggeration', () => {
-  it('runs from 2 near the ground to 20 far up', () => {
-    expect(exaggerationAt(0)).toBe(2);
-    expect(exaggerationAt(5)).toBe(2);
-    expect(exaggerationAt(5000)).toBeCloseTo(20);
-  });
-  it('never lets a mountain catch a climbing camera', () => {
-    for (const miles of [1, 3, 5]) { // up to 30,000 ft
-      let gap = -Infinity;
-      for (let y = 0.1; y < 9000; y *= 1.01) {
-        const next = y - miles * exaggerationAt(y);
-        expect(next).toBeGreaterThan(gap);
-        gap = next;
-      }
+describe('space', () => {
+  it('draws heights at their real size from everywhere', () => {
+    const s = new MovingSpace(meta), camera = new PerspectiveCamera();
+    for (const y of [0.01, 5, 300, 9000]) {
+      camera.position.y = y;
+      s.follow(camera);
+      expect(s.toScene([0, 0], 30_000).y).toBe(5);
     }
   });
-});
-
-describe('space', () => {
   it('goes to the scene and back, north being -z', () => {
     const s = new MovingSpace(meta);
     s.origin = [100, 50];
-    expect(s.toScene([110, 70], 6000)).toEqual({ x: 10, y: 2, z: -20 });
+    expect(s.toScene([110, 70], 6000)).toEqual({ x: 10, y: 1, z: -20 });
     expect(s.toWorld(10, -20)).toEqual([110, 70]);
   });
   it('sees across the seam', () => {
