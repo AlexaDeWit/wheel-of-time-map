@@ -296,6 +296,13 @@
        {"id": "shienar-hamlet", "value": 4, "unique": 0},
        {"id": "blight-border-tower", "value": 8, "unique": 2},
        {"id": "blight-borderpost", "value": 2, "unique": 0}]},
+    {"people": "arafellin", "value": 19,
+     "new_parts": [],
+     "have": ["rubble", "timber", "shingles", "slates", "low-eaves", "arrow-slit", "door", "window-small", "shutters", "chimney", "stone-wall", "gate"],
+     "buildings": [
+       {"id": "vandene-adeleas-cottage", "value": 9, "unique": 0},
+       {"id": "shol-arbela-bell-tower", "value": 4, "unique": 0},
+       {"id": "silverwall-keeps", "value": 6, "unique": 1}]},
     {"people": "seanchan", "value": 49,
      "new_parts": ["painted-screen", "raised-pavilion", "lacquer-wall", "canvas", "stable-pen"],
      "have": ["banner", "lantern", "flat-roof"],
