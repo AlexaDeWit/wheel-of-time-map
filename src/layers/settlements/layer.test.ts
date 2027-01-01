@@ -169,7 +169,7 @@ describe('the settlements layer', { timeout: 120_000 }, () => {
     }
   });
   it('puts blocks in the place of houses too small to see, with no gap between', async () => {
-    const a = await start([CAEMLYN]);
+    const a = await start([CAEMLYN], 'low', [], 800, 1); // wide enough to see all that is measured from a mile up
     a.look([0, -0.5], 1.5 * MILE, 0, -1.57); await a.run(500);
     const ground = () => { let houses = 0, blocks = 0; for (const { use, size, data: d } of a.shown()) if (d[AT.tall] * MILE > 4 && size > 0.9) { const on = Math.hypot(d[0], d[2]) * Math.hypot(d[AT.deep], d[AT.deep + 2]); if (use === Use.House) houses += on; else if (use === Use.Quarter || use === Use.Ward) blocks += on; } return { houses, blocks }; };
     const near = ground();
@@ -180,6 +180,7 @@ describe('the settlements layer', { timeout: 120_000 }, () => {
     expect(far.blocks).toBeGreaterThan(0.1);
     // On the way up, what stands covers each part of town about as well as its houses did.
     const seen: [number, number[]][] = [];
+    a.look([0, 0], MILE, 0, -1.57); await a.run(400); // the houses take a while to come back
     for (let miles = 1; miles < 12; miles *= 1.05) {
       a.look([0, 0], miles * MILE, 0, -1.57); await a.run(20);
       const on = new Array<number>(4).fill(0);

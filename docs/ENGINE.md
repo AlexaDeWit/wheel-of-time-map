@@ -201,6 +201,15 @@ Write `build` as a generator (`*build`) and `yield` in its loops, every half mil
 - Towns plant the same trees. `b.tree(use, x, z, room, sort)` in a plan picks a kind that grows round the town (`trees` in `site.ts`), a fruit tree or a willow, no taller than its kind. One part is a whole tree, with the shape `tree-<kind>` and the material `tree`. `settlements/trees.ts` has the rules, and `pool.ts` draws it in the same four shapes as the woods do.
 - For a new kind: add its name and plan in `species.ts`, its three colours (leaves, the leaves of some, bark) to `trees` in every style, and its share in `world/trees.json`.
 
+## Farmland
+
+- `world/farming.json` says what each land grows, what stands round its fields, which beasts it keeps, how many people a kind of place has, and how much ground a person needs. Every entry has its basis. For a new land, or a change in one, edit only that file.
+- `src/farmland/tilth.ts` says how much of the ground is worked, anywhere. Every inhabited place gets the fields its people need, round its houses. In between, the land is worked as far as `lived.ts` says it is settled: by villages, hamlets and farms (`steadsIn`), each with fields of its own, and without gaps round the great cities. The towns layer puts the houses at the same spots. Nothing is worked on steep ground, rock, sand, swamp or in the Blight.
+- It runs in the terrain's workers, for every tile, and lies in the byte of the trees (`packGrowth`). `terrain.cover(p).tilled` gives it back, and `trees` is 0 in a field that is worked.
+- `src/farmland/plots.ts` cuts the whole world into fields of about 6 acres, and `shader.ts` does the same on the graphics card. They must agree to the last bit: change both together. A field is worked when the ground there is tilled by more than its own `threshold`. What grows in it follows from its land and its own number, as does what stands on each line between two.
+- The colours are `crops` in the style pack. Woven draws fields from near by, parcels of eight or so from a mile or two up, and above that a quilt whose pieces join into ever larger ones.
+- `keepClear` keeps fields off ground that a place drawn by hand has other plans for.
+
 ## Journeys
 
 `src/layers/journeys/` shows one character's road through one book and flies along it. Nothing shows, and no book's journeys are fetched, until someone asks.

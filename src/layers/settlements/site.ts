@@ -3,6 +3,7 @@ import { Biome, FEET_PER_MILE, type Ctx, type Line, type Terrain, type XY } from
 import { COUNTRY } from './basics';
 import type { Country, Neighbour } from './country';
 import type { Setting } from './plan';
+import type { Stead } from '../../farmland/tilth';
 import { named, SAMPLES } from './trees';
 import { woodsOf, type Woods } from '../../trees/woods';
 
@@ -85,7 +86,7 @@ export interface Site {
   /** Some trees that grow round here, as numbers of SPECIES in src/trees. */
   trees: Uint8Array;
 }
-const WATER = 1, FARMED = 2, BIOME = 4; // above those two stands the kind of land
+const WATER = 1, BIOME = 2; // above that stands the kind of land
 /** Samples along a side at most. Ground tiles hold one about every 700 feet at best. */
 const MOST = 200;
 
@@ -149,12 +150,11 @@ export function* survey(ctx: Ctx, pos: XY, R: number, clear: Clear[], fixed: boo
     }
     yield;
   }
-  // As far as any plan reaches: see fields() in plan.ts.
+  // As far as any plan reaches.
   const half = R * 1.4 + Math.min(R * 2.5, 9000) + 1200, n = Math.min(MOST, Math.ceil(half / 50)), ground = new Uint8Array(n * n);
   for (let j = 0; j < n; j++) {
     for (let i = 0; i < n; i++) {
-      const p = world(ox + ((i + 0.5) / n * 2 - 1) * half, oz + ((j + 0.5) / n * 2 - 1) * half), biome = coverAt(ctx.terrain, p)?.biome;
-      ground[j * n + i] = (isWet(ctx.terrain, p) ? WATER : 0) | (biome === Biome.Farmland || biome === Biome.City ? FARMED : 0);
+      ground[j * n + i] = isWet(ctx.terrain, world(ox + ((i + 0.5) / n * 2 - 1) * half, oz + ((j + 0.5) / n * 2 - 1) * half)) ? WATER : 0;
     }
     yield;
   }
@@ -170,16 +170,16 @@ export function wetNow(t: Terrain, pos: XY, { x, z, half }: { x: number; z: numb
 const inRiver = (rivers: Stretch[], x: number, z: number) => rivers.some((s) => distance(s, x, z) < s.half + 35);
 
 /** The ground of a square of open country round `pos`. `filled`: a landmark lays its own ground or water there. */
-export function* surveyCountry(ctx: Ctx, pos: XY, level: number, once: boolean, near: Neighbour[], clear: Clear[], filled: (p: XY) => boolean): Generator<void, { site: Site; shift: [number, number] }> {
+export function* surveyCountry(ctx: Ctx, pos: XY, level: number, once: boolean, near: Neighbour[], clear: Clear[], filled: (p: XY) => boolean, steads: Stead[]): Generator<void, { site: Site; shift: [number, number] }> {
   const lines = linesNear(ctx, pos, COUNTRY * 0.75), half = COUNTRY / 2, n = 80, ground = new Uint8Array(n * n);
   for (let j = 0; j < n; j++) {
     for (let i = 0; i < n; i++) {
       const p: XY = [pos[0] + (((i + 0.5) / n) * 2 - 1) * half / FEET_PER_MILE, pos[1] - (((j + 0.5) / n) * 2 - 1) * half / FEET_PER_MILE], biome = coverAt(ctx.terrain, p)?.biome ?? Biome.Grassland;
-      ground[j * n + i] = (isWet(ctx.terrain, p) || filled(p) ? WATER : 0) | (biome === Biome.Farmland ? FARMED : 0) | (biome * BIOME);
+      ground[j * n + i] = (isWet(ctx.terrain, p) || filled(p) ? WATER : 0) | (biome * BIOME);
     }
     yield;
   }
-  return { shift: [0, 0], site: { roads: [], drowned: false, rivers: lines.filter((s) => s.type === 'river'), clear, half, n, ground, country: { level, once, lines: lines.filter((s) => s.type === 'road' || s.type === 'river'), near }, trees: treesRound(ctx, pos, half) } };
+  return { shift: [0, 0], site: { roads: [], drowned: false, rivers: lines.filter((s) => s.type === 'river'), clear, half, n, ground, country: { level, once, lines: lines.filter((s) => s.type === 'road' || s.type === 'river'), near, steads: steads.map((s) => ({ kind: s.kind, x: (s.x - pos[0]) * FEET_PER_MILE, z: (pos[1] - s.y) * FEET_PER_MILE, R: s.built * FEET_PER_MILE, turn: -s.turn })) }, trees: treesRound(ctx, pos, half) } };
 }
 
 export function settingOf({ bank, roads, shore, drowned, rivers, clear, half, n, ground, trees }: Site): Setting & { biome(x: number, z: number): number } {
@@ -188,7 +188,6 @@ export function settingOf({ bank, roads, shore, drowned, rivers, clear, half, n,
   return {
     roads, shore, trees: named(trees),
     blocked: (x, z) => (bank !== undefined && x * bank[0] + z * bank[1] < -bank[2]) || clear.some((c) => Math.hypot(x - c.x, z - c.z) < c.r) || (!drowned && (inRiver(near, x, z) || is(x, z, WATER))),
-    farmed: (x, z) => is(x, z, FARMED),
     biome: (x, z) => Math.floor(ground[cell(z) * n + cell(x)] / BIOME),
   };
 }

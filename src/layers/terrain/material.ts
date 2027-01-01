@@ -117,10 +117,14 @@ export function terrainMaterial(style: StylePack, { height, ground, cover, eye }
         lie.assign(mix(unpacked(broadly), slopes, toOwn));
       });
       const biomeMix = next.div(max(most.add(next), 1e-5)).toVar();
+      const tilled = (east: F, north: F): F => {
+        const by = vec2(east, north.negate()).div(vMilesASample), from = (at: Node, step: V2, layer: Node) => smooth(ground, clamp((at as V2).add(step), -1, TILE_SAMPLES) as unknown as V2, layer as F).w;
+        return clamp(float(128).sub(mix(from(vAt.xy, by, vTile.x), from(vAt.zw, by.div(2), vTile.y), m).mul(255)).div(127), 0, 1);
+      };
       const land = () => style.shade.terrain(surface(vScene, miles, {
         bare: globe!.bare(scene),
         normal: tilted(slopes.x, slopes.y), broad: tilted(lie.x, lie.y), elevFt: vElev, slope: float(1).sub(float(1).div(sqrt(dot(slopes, slopes).add(1)))),
-        shore: shape.z.mul(255).sub(128).div(16), trees: shape.w, guess, biomeA, biomeB, biomeMix, baseColor: mix(colourOf(biomeA), colourOf(biomeB), biomeMix),
+        shore: shape.z.mul(255).sub(128).div(16), trees: clamp(shape.w.mul(255).sub(128).div(127), 0, 1), tilled, guess, biomeA, biomeB, biomeMix, baseColor: mix(colourOf(biomeA), colourOf(biomeB), biomeMix),
       }));
       const sea = () => {
         const depth = vElev.negate().toVar(), deep = smoothstep(300, 600, depth).toVar(), samples = (packed: F): F => packed.mul(255).sub(128).div(16);

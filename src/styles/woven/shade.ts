@@ -7,7 +7,8 @@ import {
 import { Biome, type Plume, type Shade, type Surface } from '../../contracts';
 import { sceneUniforms, type F, type Solid, type V2, type V3, type V4 } from '../../core/shader';
 import { globe } from '../../core/globe';
-import { ground, hours, moon, nightSky, noonSky, sky as skyDyes, thread } from './palette';
+import * as farmland from '../../farmland/shader';
+import { between, crops, ground, hours, moon, nightSky, noonSky, sky as skyDyes, thread } from './palette';
 import { sun } from './sun';
 
 /** A dye as it looks on screen, which is how the shaders mix. */
@@ -18,7 +19,8 @@ const biomes = Object.values(ground);
 
 const { uTime } = sceneUniforms;
 const SUN = (() => { const d = new Vector3(...sun.dir).normalize(); return vec3(d.x, d.y, d.z); })();
-const light = dyes(biomes.map((d) => d[0])), dark = dyes(biomes.map((d) => d[1])), quilt = dyes(thread.quilt);
+const light = dyes(biomes.map((d) => d[0])), dark = dyes(biomes.map((d) => d[1]));
+const cropLight = dyes(Object.values(crops).map((d) => d[0])), cropDark = dyes(Object.values(crops).map((d) => d[1])), [balk, hedge, wall, rail, earth] = Object.values(between).map(one);
 const plum = thread.plum.map(one), puff = thread.smoke.map(one), sheets = skyDyes.map(one), noon = noonSky.map(one), night = nightSky.map(one), flame = one(moon.flame), fang = one(moon.fang), rim = one(moon.rim);
 const gold = one(thread.gold), linen = one(thread.linen), hazeDye = one(thread.haze), shade = one(thread.shade), foam = one(thread.foam), star = one(thread.star), ember = one(thread.ember);
 
@@ -147,29 +149,66 @@ function layers(elev: F, level: F, drift: F, sway: F): V2 {
   const f = elev.div(exp2(level).mul(1000)).add(sway.mul(drift)).add(64).toVar();
   return vec2(floor(f), fract(f)).toVar();
 }
-/** Farmland: a quilt that nests in one fixed grid, each level four times finer. A field has its own crop or takes its
- *  parent's, so coming closer only divides fields and never moves them. level: of the fields, whose side is 4^level miles.
- *  Gives the crop, which of its two strips, and how much hedge. */
-const plot = typed((whole: V2, p: V2, level: F, across: F, ideal: F) => {
-  const size = power(level.mul(2)).toVar(), side = size.toVar(), cell = grid(whole, p, size).toVar();
-  const within = cell.zw.toVar(), edge = min(within, float(1).sub(within)).mul(size).toVar(); // miles in from the hedge
-  const seed = mod(cell.xy, 512).toVar();
+/** Farmland from high up: a quilt that nests in one fixed grid, each level four times finer. A piece has its own crop or
+ *  takes its parent's, so coming closer only divides pieces and never moves them. level: their side is 4^level miles. */
+const quilt = typed((whole: V2, p: V2, level: F, tilled: F) => {
+  const side = power(level.mul(2)).toVar(), cell = grid(whole, p, side).toVar(), seed = mod(cell.xy, 512).toVar(), much = farmland.thresholdOf(hash(seed.add(43))).toVar();
   Loop(6, () => { // whose crop grows here
-    If(side.greaterThan(100).or(hash(seed.add(31)).greaterThan(select(side.lessThan(0.5), 0.25, 0.5))), () => { Break(); });
+    If(side.greaterThan(100).or(hash(seed.add(31)).greaterThan(0.5)), () => { Break(); });
     side.mulAssign(4);
     cell.assign(grid(whole, p, side));
     seed.assign(mod(cell.xy, 512));
   });
-  const from = cell.zw.toVar(), first = hash(seed.add(5)).toVar();
-  const crop = select(first.lessThan(0.4), 0, select(first.lessThan(0.75), 1, select(first.lessThan(0.92), 3, 2)));
-  const strip = mod(floor(select(hash(seed.add(9)).greaterThan(0.5), from.x, from.y).mul(4)), 2); // long strips, one way or the other
-  const hedge = select(min(edge.x, edge.y).lessThan(across.mul(0.55)), float(1).sub(smoothstep(0.035, 0.08, ideal.div(size))).mul(0.6), 0);
-  return vec3(crop, strip, hedge);
-}, { whole: 'vec2', p: 'vec2', level: 'float', across: 'float', ideal: 'float' }, 'vec3') as (whole: V2, p: V2, level: F, across: F, ideal: F) => V3;
-function fields(p: V2, level: F, w: Weave): V3 {
-  const f = plot(w.whole, p, level, w.size, w.ideal).toVar(), a = int(f.x.add(0.5)).toVar(), crop = quilt(a).toVar();
-  const turn = quilt(select(a.equal(1), int(3), int(1)) as unknown as Node<'int'>); // two crops in turn
-  return mix(select(f.y.lessThan(0.5), crop, mix(crop, turn, 0.45)), dark(Biome.Forest), f.z);
+  const crop = farmland.cropOf(farmland.landAt(p.add(float(0.5).sub(cell.zw).mul(side)) as V2), hash(seed.add(5))).toVar();
+  return vec4(strips(crop, mod(floor(select(hash(seed.add(9)).greaterThan(0.5), cell.z, cell.w).mul(4)), 2).mul(0.7) as F), smoothstep(much.sub(0.3), much.add(0.3), tilled));
+}, { whole: 'vec2', p: 'vec2', level: 'float', tilled: 'float' }, 'vec4') as (whole: V2, p: V2, level: F, tilled: F) => V4;
+const strips = (crop: Node<'int'>, dark: F): V3 => mix(cropLight(crop), cropDark(crop), dark);
+/** Single fields, as src/farmland/plots.ts cuts them: what grows, in strips and ridges as the plough leaves them, and the
+ *  hedge, wall or lane round it. Alpha: is it worked? */
+const plot = typed((whole: V2, p: V2, size: F, ideal: F, tilled: F, own: F) => {
+  const all = whole.add(floor(p)).toVar(), within = fract(p).toVar() as V2, cell = mod(all, 1024).toVar() as V2, seed = farmland.seedOf(cell).toVar() as any;
+  const f = farmland.plotAt(within, seed, farmland.FIELD), FT = 1 / 6000, out = vec4(0).toVar();
+  If(tilled.greaterThan(farmland.threshold(seed, f.node, f.parcel)), () => {
+    const land = farmland.landAt(floor(p).add(0.5) as V2, seed).toVar() as unknown as Node<'int'>, crop = farmland.cropOf(land, farmland.sown(seed, f.node, f.parcel)).toVar() as unknown as Node<'int'>;
+    /** 1 where something so wide is many threads across, 0 where it would be lost between them. */
+    const plain = (ft: number): F => float(1).sub(smoothstep(ft * FT * 0.16, ft * FT * 0.42, ideal));
+    const across = select(f.along, f.inside.y, f.inside.x).toVar(), ft = across.mul(select(f.along, f.size.y, f.size.x)).mul(6000).toVar();
+    const grass = crop.equal(farmland.at('pasture')).or(crop.equal(farmland.at('hay'))).or(crop.equal(farmland.at('orchard'))).or(crop.equal(farmland.at('olives'))).toVar();
+    const strip = mod(floor(across.mul(4)), 2).mul(farmland.lot(seed, f.node, 7).mul(0.5).add(0.15));
+    const ridge = (wide: number): F => { const r = fract(ft.div(wide)).sub(0.5).toVar(); return r.mul(r).mul(4); };
+    const tone = strip.add(ridge(33).mul(plain(33)).mul(0.55)).add(ridge(5.5).mul(plain(5.5)).mul(0.5)).mul(select(grass, 0.35, 1)).add(own.sub(0.5).mul(plain(2)).mul(0.3));
+    out.assign(vec4(strips(crop, clamp(tone, 0, 1.25) as F), 1));
+    // Round it a strip of grass where the plough turns, and then whatever keeps the beasts in or out.
+    const near = f.near.mul(6000).toVar(), lane = (f.by as any).lessThan(uint(1 << farmland.PARCEL)), from = select(lane, farmland.LANE, 0).toVar(), edge = near.sub(from).toVar(), least = size.mul(6000 * 0.55).toVar();
+    out.rgb.assign(mix(out.rgb, balk, float(1).sub(smoothstep(8, 11, edge)).mul(plain(20))));
+    const kind = farmland.fenced(seed, f.by, land).toVar(), line = select(kind.equal(1), hedge, select(kind.equal(2), wall, rail)), half = select(kind.equal(1), 3.5, select(kind.equal(2), 1.3, 0.4));
+    If(kind.greaterThan(0).and(edge.lessThan(max(half, least))), () => { out.rgb.assign(mix(out.rgb, line, select(kind.equal(3), plain(4), float(1).sub(smoothstep(0.012, 0.04, ideal)).mul(0.8)))); });
+    If(edge.lessThan(0), () => { out.rgb.assign(mix(balk, earth, smoothstep(0.5, 2.5, from.sub(3).sub(abs(near.sub(0)))).mul(0.85).mul(select(near.lessThan(1.4), 0.55, 1)).mul(plain(20)))); });
+  });
+  return out;
+}, { whole: 'vec2', p: 'vec2', size: 'float', ideal: 'float', tilled: 'float', own: 'float' }, 'vec4') as (whole: V2, p: V2, size: F, ideal: F, tilled: F, own: F) => V4;
+/** A little higher up, the pieces of land that lanes run round, each as one. */
+const parcels = typed((p: V2, tilled: F) => {
+  const seed = farmland.seedOf(mod(farmland.uWhole.add(floor(p)), 1024) as V2).toVar() as any, f = farmland.plotAt(fract(p) as V2, seed, farmland.PARCEL), much = farmland.thresholdOf(farmland.lot(seed, f.parcel, 1));
+  const crop = farmland.cropOf(farmland.landAt(floor(p).add(0.5) as V2, seed), farmland.lot(seed, f.parcel, 3)).toVar() as unknown as Node<'int'>;
+  return vec4(strips(crop, mod(floor(select(f.along, f.inside.y, f.inside.x).mul(4)), 2).mul(0.6) as F), smoothstep(much.sub(0.3), much.add(0.3), tilled));
+}, { p: 'vec2', tilled: 'float' }, 'vec4') as (p: V2, tilled: F) => V4;
+/** Lays the fields over a ground's colour. */
+function farm(s: Surface, w: Weave, c: V3, much: F) {
+  const here = clamp(w.mid(s.tilled!(float(0), float(0))), 0, 1).toVar();
+  If(here.greaterThan(0.01), () => {
+    const p = w.at.add(farmland.bent(farmland.uWhole, w.at)).toVar() as V2, level = clamp(log2(max(s.viewMiles, 0.01).div(20)).div(2), -2, 3).toVar(), k = floor(level).toVar(), t = smoothstep(0.35, 1, level.sub(k)).toVar(), out = vec4(0).toVar();
+    const lay = (f: V4, part: F) => { out.addAssign(vec4(f.rgb.mul(f.a), f.a).mul(part)); };
+    const at = (k: F, part: F) => { lay(select(k.lessThan(-0.5), parcels(p, here), quilt(farmland.uWhole, p, k, here)) as unknown as V4, part); };
+    If(k.lessThan(-1.5), () => {
+      // What holds a little way into the field holds for all of it: see Tilth.raster().
+      const f = farmland.plotAt(fract(p) as V2, farmland.seedOf(mod(farmland.uWhole.add(floor(p)), 1024) as V2), farmland.FIELD), to = vec2(0.5).sub(f.inside).mul(f.size).toVar();
+      to.mulAssign(min(1, float(0.018).div(max(length(to), 1e-6))));
+      lay(plot(farmland.uWhole, p, w.size, w.ideal, s.tilled!(to.x, to.y), w.hatch), float(1).sub(t));
+    }).Else(() => { at(k, float(1).sub(t)); });
+    If(t.greaterThan(0), () => { at(k.add(1), t); });
+    c.assign(mix(c, out.rgb.div(max(out.a, 1e-4)), out.a.mul(much)));
+  });
 }
 /** A pattern that comes in sizes: drawn at the size for this distance, and fading to the next one so that no ring shows. */
 function sized(level: F, from: number, draw: (level: F) => V3): V3 {
@@ -187,14 +226,13 @@ function wood(up: V3, down: V3, w: Weave, sheet: F): V3 {
     select(c.y.greaterThan(top.sub(1.5)), leaf.mul(1.22), leaf));               // its lit rim
 }
 
-/** One ground's sheets. Farmland gets only their shadow: fields() dyes it. */
+/** One ground's sheets. */
 function layer(b: Node<'int'>, w: Weave, elev: F, level: F, drift: F): V3 {
   const c = vec3(0).toVar(), up = light(b).toVar(), down = dark(b).toVar(), high = is(b, Biome.Rock, Biome.Hills, Biome.Snow).toVar();
   const sheet = layers(elev, level, drift, select(high, 0.5, 2.6) as unknown as F);
   // The sheet above throws a shadow on the one below, as in the sky.
   const fall = float(1).sub(smoothstep(0.80, 1, sheet.y).mul(0.2)).toVar();
   If(wooded(b), () => { c.assign(wood(up, down, w, sheet.x).mul(fall)); })
-    .ElseIf(is(b, Biome.Farmland), () => { c.assign(vec3(fall)); })
     .Else(() => {
       If(is(b, Biome.Rock).and(elev.add(drift.sub(0.5).mul(1500)).greaterThan(9000)), () => { up.assign(plum[0]); down.assign(plum[1]); });
       const step3 = mod(sheet.x, 3).toVar(); // three tones by turns, so sheets read apart without shouting
@@ -208,12 +246,6 @@ function yarn(b: Node<'int'>, w: Weave, elev: F, base: V3, miles: F, drift: F): 
   If(is(b, Biome.Beach), () => { c.assign(pow(max(base, 0), vec3(0.4545))); }) // sand; roads come this way too
     .Else(() => {
       c.assign(sized(clamp(log2(max(miles, 1).div(14)).div(1.7).add(1), 0, 3), 0.5, (level) => layer(b, w, elev, level, drift)));
-      If(is(b, Biome.Farmland), () => {
-        // No hedge runs straight for long. The waves repeat within 1,024 miles, as the pattern space does.
-        const wave = (miles: number) => sin(fract(fract(w.whole.yx.div(miles)).add(w.at.yx.div(miles))).mul(TAU)); // small angles keep phones exact
-        const p = w.at.add(wave(128).mul(7)).add(wave(16).mul(0.9)).toVar();
-        c.mulAssign(sized(clamp(log2(max(miles, 0.01).div(20)).div(2).add(1), -2, 3), 0.4, (level) => fields(p, level, w)));
-      });
     });
   return c;
 }
@@ -231,12 +263,13 @@ function terrain(s: Surface): V4 {
   If(cover.lessThan(far.sub(1).mul(0.6)).and(wooded(b)), () => {
     (b as any).assign(select(wooded(rest).or(rest.lessThanEqual(Biome.Beach)), int(Biome.Grassland), rest));
   });
+  If(is(b, Biome.Farmland), () => { (b as any).assign(int(Biome.Grassland)); }); // the fields themselves are laid over whatever they were won from
   const c = yarn(b, w, elev, s.baseColor, s.viewMiles, drift);
-  If(is(b, Biome.Farmland), () => { c.assign(mix(c, light(Biome.Grassland), far.mul(0.5))); });
   // Woods on other ground: closed copses with a dark hem.
   If(wooded(b).or(is(b, Biome.Beach)).not().and(trees.greaterThan(0.12)).and(cover.greaterThan(0)), () => {
     c.assign(select(cover.lessThan(0.03), dark(Biome.Forest).mul(0.8), select(is(b, Biome.Blight), plum[1].mul(0.8), wood(light(Biome.Forest), dark(Biome.Forest), w, floor(drift.mul(5))))));
   });
+  if (s.tilled) If(is(b, Biome.Beach).not(), () => { farm(s, w, c, float(1).sub(far.mul(0.5)).mul(select(is(b, Biome.City), float(1).sub(smoothstep(8, 24, s.viewMiles)), 1))); }); // from afar a city is a city, fields within its walls or not
   shine.assign(select(is(b, Biome.City), mix(0.3, 0.75, smoothstep(1, 30, s.viewMiles)), 0)); // its lamps run together from afar
   // Every eighth row stays undyed linen where the map is a guess.
   If(mod(w.id.y, 8).lessThan(0.5), () => { c.assign(mix(c, linen, s.guess.mul(dot(c, vec3(0.3, 0.6, 0.1)).mul(0.17).add(0.03)))); });

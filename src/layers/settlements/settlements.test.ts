@@ -74,10 +74,8 @@ describe('town plans', () => {
     expect(tiles.every((t) => t.x + t.w * 0.49 <= 2000)).toBe(true);
     expect(water.every((w) => tiles.some((t) => Math.abs(t.x - w.x) < t.w / 2 && Math.abs(t.z - w.z) < t.d / 2 && t.h <= w.up + 1e-6))).toBe(true);
   });
-  it('lay fields that join into a quilt', () => {
-    const f = planTown(place({ id: 'quilt' }), open).parts.filter((p) => p.shape === 'field');
-    const joined = f.filter((p) => f.some((q) => q !== p && Math.hypot(q.x - p.x, q.z - p.z) < Math.max(p.w, p.d) * 1.05));
-    expect(joined.length / f.length).toBeGreaterThan(0.95);
+  it('leave the fields to the land itself', () => {
+    for (const culture of ['andoran', 'cairhienin', 'two-rivers']) expect(planTown(place({ id: 'quilt', culture }), open).parts.filter((p) => p.shape === 'field' && p.w > 250)).toHaveLength(0);
   });
   it('sort parts by use and order', () => {
     const { parts } = planTown(place({}), open), steps = numberSteps(parts, new Names(), new Names(), new Map());

@@ -50,6 +50,10 @@ const neutral: StylePack = {
     olive: ['#869070', '#788468', '#76685a'], cypress: ['#5f7d5e', '#6b805a', '#7d6858'], fruit: ['#6a8a50', '#7c9452', '#6a5241'], jungle: ['#467a48', '#587f46', '#8c7c68'],
     scrub: ['#8d8b60', '#9a9066', '#66523f'], blighted: ['#665745', '#5a4a50', '#40352f'], 'ancient-oak': ['#4d6e3c', '#4d6e3c', '#66523f'],
   },
+  crops: {
+    wheat: ['#d3b56c', '#c4a65f'], barley: ['#cfbf80', '#bcae72'], oats: ['#cabf8a', '#b6ab79'], fallow: ['#9b7a60', '#8a6c55'], roots: ['#71935b', '#61824e'], hay: ['#a3ab66', '#929b5a'], pasture: ['#8ea262', '#809457'],
+    tabac: ['#64854f', '#557544'], orchard: ['#869758', '#76884e'], olives: ['#a8a374', '#949065'], vines: ['#96805f', '#74895a'], peppers: ['#a8644e', '#6f875a'], flax: ['#8496ad', '#7f9672'],
+  },
   roads: { color: roleColor.road },
   css: {
     '--ui-bg': '#f4f3ef', '--ui-text': '#23282c', '--ui-muted': '#5d666d', '--ui-accent': '#2d6487',
