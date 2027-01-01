@@ -49,13 +49,12 @@ export function* alThorFarm(b: Builder, kit: Kit): Generator<void, P2> {
     const x = 120 + i * 30 + b.between(-3, 3), z = 130 + j * 32 + b.between(-3, 3), big = b.between(17, 22);
     if (Math.hypot(x / 420, z / 375) > 0.95 || !ground.free(x, z, 18, 18, 0)) continue;
     ground.take(x, z, 26, 28, 0);
-    b.add('trunk', 'trunk', near, x, z, 0, 1.6, 7, 1.6); b.add('crown', 'leaf', near, x, z, b.rng() * 6, big, big * 0.8, big, 5);
+    b.tree(near, x, z, big, 'fruit');
   }
 
   // Trees that were left standing: a few round the yard, and the first of the wood round the edge.
   const tree = (x: number, z: number, size: number) => {
-    const h = size * b.between(0.9, 1.2), turn = b.rng() * 6;
-    b.add('trunk', 'trunk', near, x, z, turn, size * 0.09, h * 0.4, size * 0.09); b.add('crown', 'leaf', near, x, z, turn, size * b.between(0.8, 1), h * 0.8, size * b.between(0.8, 1), h * 0.26);
+    b.tree(near, x, z, size * 1.1);
   };
   for (let i = 0; i < 150; i++) {
     const a = b.rng() * 6.283, edge = i > 12, r = edge ? b.between(0.84, 1.04) : b.between(0.25, 0.7), x = 420 * r * Math.cos(a), z = 375 * r * Math.sin(a);

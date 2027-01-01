@@ -3,6 +3,8 @@ import { Biome, FEET_PER_MILE, type Ctx, type Harbour, type Line, type Terrain, 
 import { COUNTRY } from './basics';
 import type { Country, Neighbour } from './country';
 import type { Setting } from './plan';
+import { named, SAMPLES } from './trees';
+import { woodsOf, type Woods } from '../../trees/woods';
 
 /** Not in the contract yet: the terrain layer may offer it later. */
 interface Cover { cover?(p: XY): { biome: Biome; trees: number; shore: number } | null }
@@ -82,11 +84,27 @@ export interface Site {
   /** For the docks and ships of a harbour: nothing else counts then. */
   port?: Harbour;
   half: number; n: number; ground: Uint8Array;
+  /** Some trees that grow round here, as numbers of SPECIES in src/trees. */
+  trees: Uint8Array;
 }
 const WATER = 1, FARMED = 2, BIOME = 4; // above those two stands the kind of land
 /** Samples along a side at most. Ground tiles hold one about every 700 feet at best. */
 const MOST = 200;
 
+/** Kinds of tree in one town, the most common ones. Each takes four draw calls. */
+const KINDS = 4;
+const woods = new WeakMap<object, Woods>();
+/** Kinds of tree as the woods near a place would have them. Its fields and streets count as woodland: what was there before. */
+function treesRound({ world: { regions = [], ...world }, terrain }: Ctx, [x, y]: XY, R: number): Uint8Array {
+  const key = regions.length ? regions : world.places ?? regions, grows = woods.get(key) ?? woods.set(key, woodsOf(regions)).get(key)!, reach = Math.max(1, R / FEET_PER_MILE);
+  const all = Uint8Array.from({ length: SAMPLES }, (_, i) => {
+    const r = reach * Math.sqrt((i + 0.5) / SAMPLES), a = i * 2.4, p: XY = [x + r * Math.cos(a), y + r * Math.sin(a)], biome = coverAt(terrain, p)?.biome;
+    return grows(p, biome === undefined || biome === Biome.Steppe ? Biome.Forest : biome, terrain.elevFt(p), (i * 0.618 + 0.31) % 1);
+  }), often = new Map<number, number>();
+  for (const k of all) often.set(k, (often.get(k) ?? 0) + 1);
+  const usual = new Set([...often].sort((a, b) => b[1] - a[1]).slice(0, KINDS).map(([k]) => k));
+  return all.filter((k) => usual.has(k));
+}
 /** `clear` holds circles kept for landmark models, in feet from the place. `shift` is where the town is centred, in
  *  feet from there too. `both`: the city has a quarter on the other bank as well. */
 export function* survey(ctx: Ctx, pos: XY, R: number, clear: Clear[], fixed: boolean, both = false): Generator<void, { site: Site; shift: [number, number] }> {
@@ -134,11 +152,11 @@ export function* survey(ctx: Ctx, pos: XY, R: number, clear: Clear[], fixed: boo
     yield;
   }
   const moved = near.map((s) => ({ ...s, ax: s.ax - ox, bx: s.bx - ox, az: s.az - oz, bz: s.bz - oz }));
-  return { shift, site: { ...(bank && !both && { bank }), roads: roadsOut(moved, R), drowned, rivers: moved.filter((s) => s.type === 'river'), clear: clear.map((c) => ({ ...c, x: c.x - ox, z: c.z - oz })), half, n, ground } };
+  return { shift, site: { ...(bank && !both && { bank }), roads: roadsOut(moved, R), drowned, rivers: moved.filter((s) => s.type === 'river'), clear: clear.map((c) => ({ ...c, x: c.x - ox, z: c.z - oz })), half, n, ground, trees: treesRound(ctx, world(ox, oz), R) } };
 }
 /** A harbour is laid out already. */
 export function* surveyPort(port: Harbour): Generator<void, { site: Site; shift: [number, number] }> {
-  return { shift: [0, 0], site: { port, roads: [], drowned: false, rivers: [], clear: [], half: 1, n: 1, ground: new Uint8Array(1) } };
+  return { shift: [0, 0], site: { port, roads: [], drowned: false, rivers: [], clear: [], half: 1, n: 1, ground: new Uint8Array(1), trees: new Uint8Array(0) } };
 }
 /** Which of `n` by `n` points of a square are water now. The ground is often finer than when its town was laid out. */
 export function wetNow(t: Terrain, pos: XY, { x, z, half }: { x: number; z: number; half: number }, n: number): Uint8Array {
@@ -158,14 +176,14 @@ export function* surveyCountry(ctx: Ctx, pos: XY, level: number, once: boolean, 
     }
     yield;
   }
-  return { shift: [0, 0], site: { roads: [], drowned: false, rivers: lines.filter((s) => s.type === 'river'), clear, half, n, ground, country: { level, once, lines: lines.filter((s) => s.type === 'road' || s.type === 'river'), near } } };
+  return { shift: [0, 0], site: { roads: [], drowned: false, rivers: lines.filter((s) => s.type === 'river'), clear, half, n, ground, country: { level, once, lines: lines.filter((s) => s.type === 'road' || s.type === 'river'), near }, trees: treesRound(ctx, pos, half) } };
 }
 
-export function settingOf({ bank, roads, drowned, rivers, clear, half, n, ground }: Site): Setting & { biome(x: number, z: number): number } {
+export function settingOf({ bank, roads, drowned, rivers, clear, half, n, ground, trees }: Site): Setting & { biome(x: number, z: number): number } {
   const near = rivers.filter((s) => distance(s, 0, 0) < s.half + half * 1.5), cell = (v: number) => Math.min(n - 1, Math.max(0, Math.floor((v / half + 1) / 2 * n)));
   const is = (x: number, z: number, what: number) => (ground[cell(z) * n + cell(x)] & what) !== 0;
   return {
-    roads,
+    roads, trees: named(trees),
     blocked: (x, z) => (bank !== undefined && x * bank[0] + z * bank[1] < -bank[2]) || clear.some((c) => Math.hypot(x - c.x, z - c.z) < c.r) || (!drowned && (inRiver(near, x, z) || is(x, z, WATER))),
     farmed: (x, z) => is(x, z, FARMED),
     biome: (x, z) => Math.floor(ground[cell(z) * n + cell(x)] / BIOME),

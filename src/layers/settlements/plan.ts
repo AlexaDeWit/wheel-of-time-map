@@ -9,6 +9,8 @@ import type { Place } from '../../contracts';
 import cities from '../../../world/cities.json';
 import { charts, laid, rim, type Chart } from './charts';
 import { emondsField } from './emonds-field';
+import type { Species } from '../../trees/species';
+import { grownTo, kindFor, type Sort } from './trees';
 import { CROPS, cultureOf, GRASS, GROUND, kits, own, PAVING, WATER, type Kit, type Look, type Mark, type Mat } from './kits';
 export type { Mat };
 import { EAVES, FLOOR, SEEN, THICK, Use, USES, walk, YARD, type P2 } from './basics';
@@ -61,6 +63,8 @@ export interface Setting {
   blocked(x: number, z: number): boolean;
   /** True where the ground itself is farmland: the style's cloth already shows its fields. */
   farmed?(x: number, z: number): boolean;
+  /** The kinds of tree that grow round here, each as often as it does. */
+  trees?: readonly Species[];
 }
 export interface Town {
   radius: number; parts: Part[];
@@ -72,6 +76,8 @@ export interface Town {
   free(x: number, z: number, w: number, d: number, turn: number): boolean;
   /** Is its ground paved or trodden, rather than grass? */
   urban: boolean;
+  /** The kinds of tree that grow round it. */
+  trees?: readonly Species[];
   /** Where its ground is a landmark's and there are no floor parts: where people could walk. */
   floored?(x: number, z: number): boolean;
   /** What else stands there that nobody can walk through. */
@@ -124,6 +130,11 @@ export class Builder {
   between(a: number, b: number) { return a + (b - a) * this.rng(); }
   add(shape: Shape, mat: Mat, use: Use, x: number, z: number, turn: number, w: number, h: number, d: number, up = 0, shade = this.between(0.88, 1.1)) {
     this.parts.push({ shape, mat, use, x, z, turn, w, h, d, up, shade, order: 0, ...(this.home && { home: true, seed: this.seed }) });
+  }
+  /** Plants a tree with so much room, in feet. It is as tall as its kind grows, or younger where it is cramped. */
+  tree(use: Use, x: number, z: number, room: number, sort: Sort | Species = 'wild') {
+    const kind = sort === 'wild' || sort === 'fruit' || sort === 'water' ? kindFor(sort, this.set.trees, this.rng()) : sort, [w, h] = grownTo(kind, room, this.rng());
+    this.add(`tree-${kind}`, 'tree', use, x, z, this.rng() * TAU, w, h, w);
   }
   /** Stands a building from a kit at a point, all of it on the ground there. What makes up its outline (`seen: 0`) is seen from
    *  any distance, in its plain form. The rest grows in on it near by. Nothing takes the place of anything. */
@@ -428,8 +439,8 @@ export function* fields(b: Builder, kit: Kit, R: number, edge: (a: number) => nu
     const turn = lie + (district.across ? Math.PI / 2 : 0), c = Math.cos(turn), s = Math.sin(turn), at = (u: number, v: number): P2 => [cx + u * c - v * s, cz + u * s + v * c];
     if (b.set.farmed?.(cx, cz)) continue;
     if (b.rng() < f.orchards * 0.6) {
-      const step = fw / 6;
-      for (let u = -2.5; u <= 2.5; u++) for (let v = -2.5; v <= 2.5; v++) { const [x, z] = at(u * step, v * step); b.add('crown', 'leaf', Use.Field, x, z, b.rng() * 6, step * 0.7, step * 0.5, step * 0.7); }
+      const step = fw / 6, fruit = kindFor('fruit', b.set.trees, b.rng());
+      for (let u = -2.5; u <= 2.5; u++) for (let v = -2.5; v <= 2.5; v++) { const [x, z] = at(u * step, v * step); b.tree(Use.Field, x, z, Math.min(30, step * 0.8), fruit); }
       continue;
     }
     const strips = f.shape === 'squares' ? 1 : 2;
@@ -481,7 +492,7 @@ function stedding(b: Builder, kit: Kit, R: number, lived: boolean) {
     if (b.set.blocked(x, z) || trees.some(([u, v]) => Math.hypot(u - x, v - z) < R * 0.13)) continue;
     trees.push([x, z]);
     const h = b.between(420, 640), w = b.between(70, 95), leaf = h * b.between(0.62, 0.8);
-    b.add('tower', 'trunk', Use.Mark, x, z, b.rng() * 6, w, h * 0.6, w, 0, 1); b.add('crown', 'leaf', Use.Mark, x, z, b.rng() * 6, leaf, h * 0.62, leaf, h * 0.42);
+    b.add('tree-leatherleaf', 'tree', Use.Mark, x, z, b.rng() * 6, leaf, h, leaf);
     b.ground.take(x, z, w * 1.4, w * 1.4, 0);
   }
   if (lived) for (let i = 0; i < 170; i++) {
@@ -534,7 +545,7 @@ function* avenues(b: Builder, chart: Chart, R: number): Generator<void, void> {
       b.ground.take(x, z, 126, v.width, turn);
       if (!v.planted) continue;
       b.add('strip', GRASS, Use.Ground, x, z, turn, 123, 1.2, v.width * 0.36, up, 1);
-      b.add('crown', 'leaf', Use.Field, x, z, b.rng() * 6, 38, 34, 38);
+      b.tree(Use.Field, x, z, 38);
     }
   }
   if (chart.belt > 0.05) for (let i = 0; i < 420; i++) { // groves inside the wall
@@ -542,7 +553,7 @@ function* avenues(b: Builder, chart: Chart, R: number): Generator<void, void> {
     const a = b.rng() * TAU, r = R * rim(chart.outline)(a) * (1 - chart.belt * b.between(0.28, 0.95)), x = r * Math.cos(a), z = r * Math.sin(a), w = b.between(50, 80);
     if (b.set.blocked(x, z) || !b.ground.free(x, z, w, w, 0)) continue;
     b.ground.take(x, z, w * 0.7, w * 0.7, 0);
-    b.add('crown', 'leaf', Use.Field, x, z, b.rng() * 6, w, w * 0.8, w);
+    b.tree(Use.Field, x, z, w);
   }
 }
 
@@ -577,7 +588,7 @@ export function planTown(place: Place, set: Setting): Town {
 export function* planSteps(place: Place, set: Setting, R = radiusFt(place)): Generator<void, Town> {
   const mine = own[place.id] ?? {}, base: Kit = kits[cultureOf(place)], kit: Kit = { ...base, ...mine.kit, dress: dressOf(place) };
   const rng = seeded(hashText(place.id)), ruined = place.type === 'ruin' || place.status === 'ruined' || place.status === 'destroyed';
-  const b = new Builder(rng, set, R * (isDrawn(place) || charts[place.id]?.across ? 2.2 : 1.45)), done = (streets: Street[] = [], urban = false, stand?: P2): Town => ({ radius: R, parts: mixed(b.parts, rng), details: b.details, homes: b.homes, streets, blocked: set.blocked, free: (x, z, w, d, turn) => b.ground.free(x, z, w, d, turn), urban, stand });
+  const b = new Builder(rng, set, R * (isDrawn(place) || charts[place.id]?.across ? 2.2 : 1.45)), done = (streets: Street[] = [], urban = false, stand?: P2): Town => ({ radius: R, parts: mixed(b.parts, rng), details: b.details, homes: b.homes, streets, blocked: set.blocked, trees: set.trees, free: (x, z, w, d, turn) => b.ground.free(x, z, w, d, turn), urban, stand });
 
   if (place.id === 'tar-valon') { const { streets, ...rest } = yield* tarValon(b, kit); return { ...done(streets, true), ...rest, free: () => false, blocked: () => false }; }
   if (isDrawn(place)) { const stand = yield* drawn[place.id](b, kit); return done([], false, stand ?? undefined); }
@@ -616,7 +627,7 @@ export function* planSteps(place: Place, set: Setting, R = radiusFt(place)): Gen
   if (country && oval) for (let i = 0; i < 1400; i++) { // trees in the parks
     if (i % 60 === 0) yield;
     const a = rng() * TAU, r = Math.sqrt(rng()), x = oval.x + r * oval.rx * Math.cos(a), z = oval.z + r * oval.rz * Math.sin(a), w = b.between(30, 52);
-    if (country(x, z) && !set.blocked(x, z)) b.add('crown', 'leaf', Use.Field, x, z, rng() * 6, w, w * 0.8, w);
+    if (country(x, z) && !set.blocked(x, z)) b.tree(Use.Field, x, z, w);
   }
 
   const marks = village && place.importance > 3 ? kit.marks.filter((m) => m === 'inn') : place.type === 'town' && place.importance > 3 ? kit.marks.slice(0, 1) : kit.marks;
