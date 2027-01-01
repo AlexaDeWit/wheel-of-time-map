@@ -18,7 +18,7 @@ concurrency:
 jobs:
   publish:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 90
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
@@ -35,11 +35,11 @@ jobs:
         run: |
           last=$(git tag --list 'release-*' --sort=-v:refname | head -1)
           if [ -n "$ASKED" ]; then sha=$(git rev-parse --verify "$ASKED^{commit}")
-          else sha=$(gh api "repos/$REPO/actions/workflows/check.yml/runs?branch=main&event=push&status=success&per_page=1" --jq '.workflow_runs[0].head_sha // empty'); fi
-          [ -n "$sha" ] || { echo 'No commit on main has passed its checks.'; exit 1; }
+          else sha=$(git rev-parse origin/main); fi
           git merge-base --is-ancestor "$sha" origin/main || { echo "$sha is not on main."; exit 1; }
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
           echo "last=${last#release-}" >> "$GITHUB_OUTPUT"
+          echo "released=$(git tag --points-at "$sha" --list 'release-*' | head -1)" >> "$GITHUB_OUTPUT"
           if [ -z "$ASKED" ] && [ -n "$last" ] && [ "$(git rev-parse "$last^{commit}")" = "$sha" ]; then echo "$last is live already."
           elif ! git cat-file -e "$sha:public/world/world.json" 2>/dev/null && ! git show "$sha:package.json" | grep -q '"bake":'; then echo 'There is no world to publish yet.'
           else git checkout -q "$sha"; echo go=true >> "$GITHUB_OUTPUT"; fi
@@ -74,13 +74,22 @@ jobs:
           wait $npm
           npx playwright install --with-deps chromium # both kinds: releases from before WebGPU fly in the small one
           sudo apt-get install -y mesa-vulkan-drivers # without it Chromium's own software WebGPU crashes here
-      # Baking takes about ten minutes here. bake.yml has usually done it already, under the same key.
+      # Pull requests run only part of the checks, and main none. Only a commit that was released before skips them.
+      # The flight over the test world is the strict one: the release's own flight below forgives a slow runner.
+      - if: steps.pick.outputs.go && !steps.pick.outputs.released
+        run: |
+          npm run typecheck
+          npm test
+          python3 tools/check/run.py --skip world # the whole world is baked and checked next
+          npm run build
+          npm run flight -- --screen desktop # pull requests fly the phone
+      # Baking takes about ten minutes here, so an unchanged world is kept.
       - if: steps.pick.outputs.go
         id: baked
         uses: actions/cache/restore@v6
         with:
           path: public/world
-          key: world-${{ hashFiles('world/**/*.json', '!world/areas/STATUS.json', 'tools/bake/*.py', '!tools/bake/test_*.py', 'tools/check/world.py', 'tools/requirements.txt') }}
+          key: world-${{ hashFiles('world/**/*.json', '!world/areas/STATUS.json', 'tools/bake/*.py', '!tools/bake/test_*.py', 'tools/check/world.py', 'tools/solve/banks.json', 'tools/requirements.txt') }}
       - if: steps.pick.outputs.go && !steps.baked.outputs.cache-hit
         run: npm run bake
       - if: steps.pick.outputs.go && !steps.baked.outputs.cache-hit
@@ -95,8 +104,8 @@ jobs:
         timeout-minutes: 3
         run: |
           [ -f tools/release/next.mjs ] || { echo 'This release is older than the preview.'; exit 0; }
-          run=$(gh api "repos/$REPO/actions/workflows/check.yml/runs?branch=$NEXT&status=success&per_page=1" --jq '.workflow_runs[0].id // empty')
-          [ -n "$run" ] || { echo "$NEXT has not passed its checks."; exit 0; }
+          run=$(gh api "repos/$REPO/actions/workflows/check.yml/runs?branch=$NEXT&event=workflow_dispatch&status=success&per_page=1" --jq '.workflow_runs[0].id // empty')
+          [ -n "$run" ] || { echo "$NEXT has not passed a check started by hand."; exit 0; }
           gh run download "$run" -R "$REPO" -n site -D out/next
           node tools/release/next.mjs out/next
       - if: steps.pick.outputs.go
@@ -115,6 +124,6 @@ jobs:
       - if: steps.pick.outputs.go && !inputs.ref
         env: { SHA: '${{ steps.pick.outputs.sha }}', RELEASE: '${{ steps.number.outputs.release }}' }
         run: gh api "repos/$REPO/git/refs" -f ref="refs/tags/release-$RELEASE" -f sha="$SHA" --silent
-      - if: steps.pick.outputs.go && !cancelled()
+      - if: steps.pick.outputs.go && failure()
         uses: actions/upload-artifact@v7
-        with: { name: flight, path: out/flight, if-no-files-found: ignore, retention-days: 7 }
+        with: { name: flight, path: out/flight, if-no-files-found: ignore, retention-days: 3 }

@@ -14,7 +14,7 @@
 | `npm run popping` | Flies forward over `dist/` and finds whatever jumps from one frame to the next. See [SMOOTHNESS.md](SMOOTHNESS.md) |
 | `npm run drift` | Looks straight down from one height after another and finds what lies somewhere else. See [SMOOTHNESS.md](SMOOTHNESS.md) |
 | `npm run steady` | Turns on the spot and fails if the ground changes. See [SMOOTHNESS.md](SMOOTHNESS.md) |
-| `npm run check` | All of it, as CI does. Tool tests need `pip install -r tools/requirements.txt` |
+| `npm run check` | All of it, as every publish does. Tool tests need `pip install -r tools/requirements.txt` |
 
 If Chromium is missing, run `npx playwright install --no-shell chromium`.
 
