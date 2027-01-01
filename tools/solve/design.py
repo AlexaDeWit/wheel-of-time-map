@@ -96,16 +96,16 @@ MOVE = {
     "sharan-trade-town-1": ([2197, 650], "The trade towns stand along the Cliffs of Dawn. Their spacing is a guess."), "sharan-trade-town-2": ([2107, 470], "The trade towns stand along the Cliffs of Dawn. Their spacing is a guess."),
     "sharan-trade-town-3": ([2057, 320], "The trade towns stand along the Cliffs of Dawn. Their spacing is a guess."), "sharan-trade-town-4": ([2016, 170], "The trade towns stand along the Cliffs of Dawn. Their spacing is a guess."),
     "sharan-trade-town-5": ([1914, 20], "The trade towns stand along the Cliffs of Dawn. Their spacing is a guess."), "sharan-trade-town-6": ([1795, -130], "The trade towns stand along the Cliffs of Dawn. Their spacing is a guess."),
-    "marendalar": ([-12120, -2800], "Matching it to the unnamed island on the guide's map is a guess."), "seanchan-western-island": ([-15430, -1550], "Off the west coast."), "seanchan-southwestern-island": ([-15570, -6450], "Off the south-west coast."),
+    "marendalar": ([-12120, -2800], "Matching it to the unnamed island on the guide's map is a guess."), "seanchan-western-island": ([-15430, -1550], "Off the west coast."), "seanchan-southwestern-island": ([-15570, -6000], "Off the south-west coast."),
     "tower-of-ghenjei": ([-925, -505], "On the eastern side of the Arinelle, back from the water."),
     "manetheren-city": ([-1312, -645], "In the Mountains of Mist, at the head of the Manetherendrelle."),
     "manetheren-waygate": ([-1310.5, -643], "By the ruined city, at the head of the Manetherendrelle."),
     "harlon-bridge": ([-279.5, -762], "We put it some 40 miles short of Cullen's Crossing, because Elayne's party needs eight days, with snow and waits at inns, between the two. The Companion's ten miles from Caemlyn fits Cullen's Crossing better.", 30),
     "cullens-crossing": ([-246, -746], "Ten miles from Caemlyn.", 5),
     "ankor-dail": ([735, 525], "On the western side of the Spine."),
-    "shon-kifar": ([-12026, -3340], "At the tip of an eastern cape."),
+    "shon-kifar": ([-12026, -3300], "At the tip of an eastern cape."),
     "takisrom": ([-13558, -885], "On the dividing channel, east of Imfaral."),
-    "shara-pass": ([1860, -53], "A way through the Cliffs of Dawn."), "merinloe": ([-10850, -4480], "By the eastern coast of Seanchan."),
+    "shara-pass": ([1860, -53], "A way through the Cliffs of Dawn."), "merinloe": ([-10850, -4290], "By the eastern coast of Seanchan."),
 }
 
 # ---- Land -------------------------------------------------------------------------------------
@@ -152,18 +152,26 @@ LAND_FROM = ["seanchan-north", "seanchan-south", "land-of-the-madmen"]
 REDRAWN = {
     "seanchan-north": [[-15431, 4], [-15308, 550], [-14781, 946], [-13890, 1041], [-13112, 1187], [-12599, 986], [-12800, 560], [-13101, 36], [-13353, -363], [-13560, -911], [-13692, -1453],
                        [-14000, -1860], [-14130, -2339], [-14428, -2828], [-14700, -2560], [-14600, -2050], [-14400, -1650], [-14290, -1100], [-14060, -420], [-13890, -60], [-13760, 330],   # Imfaral's arm
-                       [-14040, 60], [-14250, -330], [-14480, -640], [-14620, -1020], [-14690, -1650], [-14850, -2150], [-15060, -2780], [-15385, -3378], [-15500, -3030], [-15248, -2079], [-15190, -1400], [-14984, -772], [-15210, -330]],
+                       [-14040, 60], [-14250, -330], [-14480, -640], [-14620, -1020], [-14690, -1650], [-14850, -2150], [-15060, -2780], [-15385, -3333], [-15500, -3030], [-15248, -2079], [-15190, -1400], [-14984, -772], [-15210, -330]],
     "seanchan-south": [[-12732, 472], [-12400, 250], [-12130, 420], [-11832, 323], [-12010, 60], [-12270, -330], [-11960, -330], [-12080, -640], [-12430, -930], [-12383, -1221], [-12334, -1570], [-12635, -2216],
-                       [-13087, -2957], [-12988, -3305], [-12500, -3200], [-12042, -3243], [-11992, -3498], [-12494, -4015], [-12395, -4371], [-12200, -4080], [-11849, -3791], [-11154, -4313], [-10656, -4474], [-10989, -5239],
-                       [-10786, -5494], [-11274, -5958], [-11560, -6160], [-11850, -6235], [-12112, -6340], [-12400, -5900], [-12700, -5480], [-13080, -5180], [-13060, -5480], [-12880, -5900], [-12420, -6380], [-12515, -6737], [-13100, -6480],
-                       [-13716, -6132], [-13990, -5620], [-14267, -5582], [-14167, -6134], [-13767, -6739], [-14400, -6420], [-14900, -6420], [-15218, -6250], [-15600, -6160], [-15950, -6230], [-16119, -6305],
-                       [-16019, -5593], [-16369, -5388], [-16569, -4577], [-16319, -4224], [-15970, -4122], [-15870, -4440], [-15400, -4520], [-14960, -4400], [-14822, -3962], [-15000, -4040], [-15330, -4150], [-15600, -3980],
-                       [-15775, -3800], [-15826, -3620], [-15400, -3560], [-14950, -3330], [-14500, -3060], [-13989, -2798], [-13741, -1996], [-13439, -1346], [-13188, -696]],
+                       [-13087, -2957], [-12988, -3270], [-12500, -3179], [-12042, -3216], [-11992, -3438], [-12494, -3886], [-12395, -4195], [-12200, -3943], [-11849, -3692], [-11154, -4145], [-10656, -4285], [-10989, -4949],
+                       [-10786, -5170], [-11274, -5573], [-11560, -5748], [-11850, -5813], [-12112, -5904], [-12400, -5522], [-12700, -5158], [-13080, -4898], [-13060, -5158], [-12880, -5522], [-12420, -5939], [-12515, -6249], [-13100, -6026],
+                       [-13716, -5724], [-13990, -5279], [-14267, -5246], [-14167, -5726], [-13767, -6251], [-14400, -5974], [-14900, -5974], [-15218, -5826], [-15600, -5748], [-15950, -5809], [-16119, -5874],
+                       [-16019, -5256], [-16369, -5078], [-16569, -4374], [-16319, -4068], [-15970, -3979], [-15870, -4255], [-15400, -4325], [-14960, -4220], [-14822, -3840], [-15000, -3908], [-15330, -4003], [-15600, -3856],
+                       [-15775, -3700], [-15826, -3543], [-15400, -3491], [-14950, -3292], [-14500, -3057], [-13989, -2798], [-13741, -1996], [-13439, -1346], [-13188, -696]],
     "land-of-the-madmen": [[-1696, -4998], [-1480, -4860], [-1330, -4700], [-1096, -4648], [-900, -4740], [-640, -4560], [-296, -4448], [-60, -4600], [90, -4800], [260, -4720], [404, -4640], [650, -4780], [903, -4848],
                            [1000, -5050], [1180, -5120], [1303, -5348], [1190, -5520], [960, -5600], [1010, -5780], [1103, -5898], [880, -6010], [502, -6048], [330, -6240], [60, -6300], [-248, -6448], [-480, -6330],
                            [-620, -6110], [-898, -5999], [-1090, -6050], [-1350, -5860], [-1548, -5699], [-1420, -5480], [-1600, -5300]],
 }
-ICE = {"northern-ice-cap": (1500, 2435), "southern-ice-cap": (-8520, -6890)}
+# id: (pole, edge from west to east). Both ends of an edge meet at the seam, so they lie equally far south.
+# The guide puts the southern ice within 500 miles of the Land of the Madmen. Elsewhere it lies further back. Its bays and
+# tongues are ours: the guide's map shows only that the edge waves, and that wide open sea parts it from Seanchan.
+ICE = {
+    "northern-ice-cap": (2435, [[-16950, 1500], [4950, 1500]]),
+    "southern-ice-cap": (-8520, [[-16950, -7160], [-16200, -7260], [-15400, -7190], [-14700, -7330], [-13900, -7290], [-13100, -7400], [-12300, -7270], [-11500, -7310], [-10600, -7150], [-9700, -7230],
+                                 [-8800, -7080], [-7900, -7190], [-7000, -7120], [-6000, -7260], [-5000, -7130], [-4100, -7200], [-3200, -7050], [-2400, -7090], [-1500, -6960], [-700, -6930], [-100, -6915],
+                                 [500, -6960], [1300, -7050], [2100, -6990], [2900, -7140], [3800, -7060], [4500, -7200], [4950, -7160]]),
+}
 
 # What kind of coast a stretch is. tools/solve/coasts.py draws the line, and lists the kinds. Where nothing is said here,
 # ranges near the sea give drowned valleys, or fjords in the far north and south, and lower country gives bays and beaches.
@@ -285,8 +293,8 @@ RIVERS = {
     "river-gaean": ("river-sharia", [[-1262, -1235, .01], P("bellon", .3, 0, .02), [-1220, -1345, .03]]),
     "river-shal": ("river-manetherendrelle", [[-385, -1545, .02], [-415, -1605, .05], [-450, -1640, .08]]),
     "seandar-river": (None, [[-12818, -350, .05], [-12820, -850, .2], P("seandar", 1, 0, .4), [-13220, -1610, .5], [-13310, -1460, .6], [-13525, -1412, .7]]),
-    "shon-kifar-river": (None, [[-13970, -3900, .05], [-13470, -4050, .2], [-12920, -3850, .4], [-12300, -3450, .5], P("shon-kifar", -2, -2, .6), P("shon-kifar", 5, -5, .7)]),
-    "kirendad-river": (None, [[-14050, -3750, .05], [-13990, -3450, .2], P("kirendad", 1, 0, .4), [-14028, -2772, .5]]),
+    "shon-kifar-river": (None, [[-13970, -3786, .05], [-13470, -3917, .2], [-12920, -3743, .4], [-12300, -3396, .5], P("shon-kifar", -2, -2, .6), P("shon-kifar", 5, -5, .7)]),
+    "kirendad-river": (None, [[-14050, -3656, .05], [-13990, -3396, .2], P("kirendad", 1, 0, .4), [-14028, -2772, .5]]),
 }
 LAKES = {"lake-somal": (P("katar", -18, 12), 9, 6, 30), "seanchan-central-lake": (P("seanchan-central-lake"), 150, 80, 20), "seanchan-western-lake": (P("seanchan-western-lake"), 110, 70, 70)}
 THOUSAND_LAKES = (P("seven-towers", -18, 32), 42, 16)     # centre, spread, how many
@@ -362,7 +370,7 @@ CAPITAL = {  # a nation's name stands near the city it is ruled from, not in the
     "saldaea": "maradon", "shienar": "fal-moran", "tarabon": "tanchico", "tear": "tear-city",
 }
 NAME_AT = {"altara": [-1065.1, -1576.9], "tear": [240, -1540]}  # set by hand, clear of the long name of the Fingers of the Dragon beside the city; near Ebou Dar, whose queen is obeyed little beyond it
-LABEL_ONLY = {"islands-of-the-dead": [-6000, -1500], "westlands": [-450, -400], "seanchan": [-13500, -3300], "sea-folk-islands": [-2300, -900]}
+LABEL_ONLY = {"islands-of-the-dead": [-6000, -1500], "westlands": [-450, -400], "seanchan": [-13500, -3266], "sea-folk-islands": [-2300, -900]}
 # Not on the map: later than the start of the series, or a name nobody can place.
 LEFT_OUT = {
     "tsodrelle-aman": "Fills after the series begins.",
@@ -442,13 +450,13 @@ GROUND = [  # name, biome, trees, edge, ring or region id
     ("sharan-west", "Jungle", .7, 120, [[2050, 250], [2600, 150], [2800, -1500], [3000, -3700], [2700, -3400], [2350, -2350], [2190, -1900], [2080, -1400], [1900, -636], [1760, -180]]),
     ("sharan-terraces", "Farmland", .3, 120, [[2600, 150], [3950, 150], [4120, -1200], [4250, -2000], [3800, -2800], [4150, -3180], [3500, -3450], [2900, -3500], [2700, -1500]]),
     ("seanchan-far-north", "Conifer", .6, 120, [[-15500, 1050], [-12650, 1200], [-13100, 0], [-14000, -500], [-15400, -300]]),
-    ("seanchan-north", "Forest", .6, 120, [[-15400, -300], [-14000, -500], [-13150, 0], [-13900, -1800], [-14700, -2900], [-15500, -3400]]),
+    ("seanchan-north", "Forest", .6, 120, [[-15400, -300], [-14000, -500], [-13150, 0], [-13900, -1800], [-14700, -2900], [-15500, -3352]]),
     ("lesser-blight", "Blight", .5, 30, "lesser-blight"),
     ("seanchan-reach", "Forest", .5, 150, [[-12900, 450], [-11700, 350], [-12000, -1200], [-13200, -1000]]),
     ("seanchan-court", "Farmland", .2, 150, [[-13300, -1000], [-12200, -1000], [-12500, -2600], [-14000, -2900]]),
-    ("seanchan-equator", "Desert", 0, 200, [[-15900, -3400], [-14200, -3300], [-14000, -4000], [-15900, -4100]]),
-    ("seanchan-plains", "Grassland", .15, 250, [[-16600, -4100], [-14000, -3400], [-10600, -3700], [-10600, -5600], [-13300, -5600], [-16500, -5500]]),
-    ("seanchan-south", "Conifer", .5, 200, [[-16500, -5500], [-13300, -5600], [-10700, -5600], [-12400, -6750], [-13800, -6750], [-16200, -6300]]),
+    ("seanchan-equator", "Desert", 0, 200, [[-15900, -3352], [-14200, -3266], [-14000, -3873], [-15900, -3960]]),
+    ("seanchan-plains", "Grassland", .15, 250, [[-16600, -3960], [-14000, -3352], [-10600, -3613], [-10600, -5262], [-13300, -5262], [-16500, -5175]]),
+    ("seanchan-south", "Conifer", .5, 200, [[-16500, -5175], [-13300, -5262], [-10700, -5262], [-12400, -6260], [-13800, -6260], [-16200, -5870]]),
     ("mad-lands", "Steppe", .05, 200, [[-1700, -5000], [-300, -4450], [900, -4850], [1300, -5350], [1000, -5900], [-1550, -5700]]),
     ("mad-lands-ash", "BlastedLands", 0, 150, [[-900, -5000], [1000, -4900], [900, -6050], [-900, -6000]]),
     ("southern-sea-folk-isles", "Jungle", .7, 10, [[1200, -2800], [1650, -2800], [1650, -3100], [1200, -3100]]),
@@ -492,7 +500,7 @@ UPLANDS = [
     ("waste-upland", 3500, 80, [[870, 690], [2130, 700], [1950, 150], [1700, -200], [1800, -900], [860, -1000]]),
     ("borderland-upland", 1800, 120, [[-560, 680], [760, 700], [740, 480], [-70, 420], [-500, 450]]),
     ("shara-upland", 3000, 200, [[2250, 550], [3700, 500], [3700, -1500], [2600, -1500]]),
-    ("seanchan-upland", 2500, 250, [[-15300, -3900], [-12700, -4000], [-12800, -5200], [-15400, -5300]]),
+    ("seanchan-upland", 2500, 250, [[-15300, -3786], [-12700, -3873], [-12800, -4915], [-15400, -5002]]),
     ("andor-west-upland", 900, 60, [[-1214, -412], [-874, -589], [-818, -785], [-1255, -678]]),
 ]
 
@@ -520,15 +528,15 @@ AREAS = {
     "spine": ("The Spine of the World", [[760, 700], [795, 560], [795, 400], [770, 200], [745, -20], [735, -180], [725, -400], [700, -650], [655, -900], [625, -1100], [600, -1270]]),
     "aiel-waste": ("The Aiel Waste", [[960, -550], [1000, -250], [950, 50], [1000, 400], [1400, 500], [2010, 600], [1400, 0], [1400, -450], [1000, -950], [1500, -1000], [900, -1450], [1400, -1500], [1100, -1700], [1650, 350], [1895, 300], [1740, 0], [1600, -200], [1730, -636], [1820, -1000], [1916, -1407], [2010, -1800]]),
     "shara": ("Shara", [[2310, 600], [2195, 300], [2040, 0], [1890, -200], [2030, -636], [2120, -1000], [2216, -1407], [2310, -1800], [2600, 200], [3300, 200], [4100, 350], [2700, -800], [3500, -800], [2700, -1700], [3600, -1700], [4100, -2000], [2600, -2500], [3400, -2700], [3000, -3400], [3900, -3000], [2850, 600], [3600, 600]]),
-    "seanchan-north": ("Northern Seanchan", [[-15200, 200], [-14600, 800], [-13900, 900], [-13130, 1000], [-15100, -700], [-15100, -1500], [-15100, -2400], [-15300, -3050], [-14600, -2750], [-14250, -2250], [-13950, -1430], [-13600, -340], [-13130, 520], [-14300, -600], [-15420, -1550]]),
-    "seanchan-south": ("Southern Seanchan", [[-14860, -3240], [-13960, -2540], [-13560, -1570], [-13200, -470], [-12750, 370], [-12200, 200], [-12300, -700], [-12700, -1700], [-13100, -2700], [-13800, -3300], [-12400, -3450], [-13500, -4200], [-11500, -4600], [-12300, -4900], [-15300, -3750], [-15800, -4900], [-14800, -4600], [-14300, -5300], [-12900, -5000], [-11600, -5700], [-12900, -6300], [-15500, -5900], [-14300, -6100], [-11000, -5000], [-12100, -4200], [-12120, -2800]]),
+    "seanchan-north": ("Northern Seanchan", [[-15200, 200], [-14600, 800], [-13900, 900], [-13130, 1000], [-15100, -700], [-15100, -1500], [-15100, -2400], [-15300, -3049], [-14600, -2750], [-14250, -2250], [-13950, -1430], [-13600, -340], [-13130, 520], [-14300, -600], [-15420, -1550]]),
+    "seanchan-south": ("Southern Seanchan", [[-14860, -3214], [-13960, -2540], [-13560, -1570], [-13200, -470], [-12750, 370], [-12200, 200], [-12300, -700], [-12700, -1700], [-13100, -2700], [-13800, -3266], [-12400, -3396], [-13500, -4047], [-11500, -4394], [-12300, -4654], [-15300, -3656], [-15800, -4654], [-14800, -4394], [-14300, -5002], [-12900, -4741], [-11600, -5349], [-12900, -5870], [-15500, -5522], [-14300, -5696], [-11000, -4741], [-12100, -4047], [-12120, -2800]]),
     "aryth-isles": ("The Sea Folk isles", [[-2360, 270], [-2550, -50], [-2620, -400], [-2620, -700], [-2620, -1000], [-2450, -1350], [-2220, -1650], [-1900, -1980], [-1620, -2050], [-1350, -1950], [-700, -2050], [-100, -2060], [600, -2090]]),
     "land-of-madmen": ("Land of the Madmen", [[-800, -5300], [0, -5100], [800, -5200], [900, -5900], [0, -6100], [-700, -5900]]),
 }
 LAST_AREA = ("open-seas-ice", "The open seas and the ice")
 SEA_SEEDS = [[-1650, 685], [-2050, 60], [-2300, -640], [-2100, -1150], [-1700, -1850], [-900, -1830], [-1700, 1264], [-3200, -400], [-2900, -1600], [-3000, 300], [-1600, -2600], [-100, -1850], [420, -1850], [-300, -2700], [1050, -2050], [1700, -2150],
              [1300, -2900], [1900, -2700], [2500, -4200], [3700, -4000], [4750, -2500], [4750, -700], [4850, 500], [4600, 900], [0, 1700], [2000, 1700], [-1500, 1700], [3800, 1700], [0, -4200], [1900, -5500], [-2100, -5500], [0, -7000],
-             [-11300, 700], [-11400, -900], [-11200, -2100], [-11100, -3500], [-10300, -4000], [-10100, -5000], [-10700, -6400], [-12000, -7100], [-13800, -7200], [-15500, -7000], [-16900, -5700], [-16850, -3600], [-16100, -2000], [-16200, 300], [-14500, 1700], [-12500, 1700]]
+             [-11300, 700], [-11400, -900], [-11200, -2100], [-11100, -3439], [-10300, -4000], [-10100, -5000], [-10700, -5956], [-12000, -6564], [-13800, -6651], [-15500, -6477], [-16900, -5349], [-16850, -3526], [-16100, -2000], [-16200, 300], [-14500, 1700], [-12500, 1700]]
 
 CULTURE = {  # region -> building kit
     "two-rivers": "two-rivers", "andor": "andoran", "shienar": "shienaran", "arafel": "arafellin", "kandor": "kandori", "saldaea": "saldaean", "malkier": "malkieri", "cairhien": "cairhienin",
@@ -547,6 +555,19 @@ STEDDING = { # what src/layers/settlements/stedding.ts makes up, by status
     "abandoned": ("The low humps where houses were, the old trees, and on which side the Waygate stands.",
                   "The books tell little of stedding that the Ogier left, but every one has a Waygate just outside. Ituralde's has massive oaks, and we give the others the same. None that people visit is said to have Great Trees, so we draw none.", None),
     "blighted": ("The bare humps where houses were, and on which side the Waygate stands.", "The books say only that the Blight swallowed it, and when.", None),
+}
+# The same for regions, each with its basis. Why Seanchan has this size: "Seanchan" in docs/WORLD.md.
+REGION_FILLS = {
+    "seanchan": [
+        {"what": "It is drawn about 7,500 miles from north to south, less than half of what it is told to be.",
+         "why": "The guide gives about 4,000 leagues, or 16,000 miles. That is further than from pole to pole. So we kept what the figure is there to say: a land much larger than the main continent, taller than it is wide, and on both sides of the equator. "
+                "Its full width of 1,500 leagues is kept. Its southern end follows from where the guide's world map puts it beside the Land of the Madmen and the ice.",
+         "basis": "inferred", "src": [{"book": "World", "ch": 15}, {"book": "Map", "note": "1997 Guide world map; coarse reading, rounded"}]},
+    ],
+    "southern-ice-cap": [
+        {"what": "Every bay and tongue of the ice edge.",
+         "why": "The guide says only that the ice comes within 500 miles of the Land of the Madmen. Its map shows wide open sea between the ice and Seanchan, and so does ours.", "basis": "guess", "src": []},
+    ],
 }
 FILLS = {
     "artur-hawkwing-statue-ruin": [

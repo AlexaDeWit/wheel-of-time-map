@@ -2774,7 +2774,7 @@
     ],
     [
      -15750,
-     -3350
+     -3310
     ],
     [
      -15900,
@@ -2856,147 +2856,147 @@
     ],
     [
      -13300,
-     -3350
+     -3310
     ],
     [
      -12350,
-     -3300
+     -3270
     ],
     [
      -12300,
-     -3550
+     -3480
     ],
     [
      -12800,
-     -4050
+     -3920
     ],
     [
      -12700,
-     -4400
+     -4220
     ],
     [
      -12150,
-     -3800
+     -3700
     ],
     [
      -11450,
-     -4300
+     -4130
     ],
     [
      -10950,
-     -4450
+     -4260
     ],
     [
      -11300,
-     -5200
+     -4910
     ],
     [
      -11100,
-     -5450
+     -5130
     ],
     [
      -11600,
-     -5900
+     -5520
     ],
     [
      -12450,
-     -6250
+     -5830
     ],
     [
      -12800,
-     -5750
+     -5390
     ],
     [
      -13300,
-     -5300
+     -5000
     ],
     [
      -13200,
-     -5850
+     -5480
     ],
     [
      -12600,
-     -6450
+     -6000
     ],
     [
      -12850,
-     -6700
+     -6220
     ],
     [
      -14050,
-     -6100
+     -5700
     ],
     [
      -14350,
-     -5550
+     -5220
     ],
     [
      -14600,
-     -5550
+     -5220
     ],
     [
      -14500,
-     -6100
+     -5700
     ],
     [
      -14100,
-     -6700
+     -6220
     ],
     [
      -15550,
-     -6250
+     -5830
     ],
     [
      -16450,
-     -6250
+     -5830
     ],
     [
      -16350,
-     -5550
+     -5220
     ],
     [
      -16700,
-     -5350
+     -5050
     ],
     [
      -16900,
-     -4550
-    ],
-    [
-     -16650,
-     -4200
-    ],
-    [
-     -16300,
-     -4100
-    ],
-    [
-     -16200,
-     -4400
-    ],
-    [
-     -15300,
      -4350
     ],
     [
+     -16650,
+     -4050
+    ],
+    [
+     -16300,
+     -3960
+    ],
+    [
+     -16200,
+     -4220
+    ],
+    [
+     -15300,
+     -4180
+    ],
+    [
      -15150,
-     -3950
+     -3830
     ],
     [
      -15650,
-     -4250
+     -4090
     ],
     [
      -16100,
-     -3750
+     -3660
     ],
     [
      -16150,
-     -3450
+     -3400
     ],
     [
      -15100,
-     -3200
+     -3180
     ],
     [
      -14300,
@@ -3041,7 +3041,7 @@
    "path": [
     [
      -15950,
-     -3450
+     -3400
     ],
     [
      -14950,
@@ -3194,19 +3194,19 @@
     ],
     [
      -14450,
-     -3150
+     -3140
     ],
     [
      -14650,
-     -3800
+     -3700
     ],
     [
      -14850,
-     -4550
+     -4350
     ],
     [
      -15400,
-     -5350
+     -5050
     ]
    ],
    "pos_err": 500,
@@ -3231,15 +3231,15 @@
    "path": [
     [
      -14450,
-     -3750
+     -3660
     ],
     [
      -13850,
-     -3450
+     -3400
     ],
     [
      -13350,
-     -3150
+     -3140
     ]
    ],
    "pos_err": 500,
@@ -3264,19 +3264,19 @@
    "path": [
     [
      -16500,
-     -4350
+     -4180
     ],
     [
      -16350,
-     -5150
+     -4870
     ],
     [
      -15900,
-     -5750
+     -5390
     ],
     [
      -15150,
-     -6250
+     -5830
     ]
    ],
    "pos_err": 500,
@@ -3301,15 +3301,15 @@
    "path": [
     [
      -13050,
-     -4500
+     -4310
     ],
     [
      -12650,
-     -4950
+     -4700
     ],
     [
      -12200,
-     -5850
+     -5480
     ]
    ],
    "pos_err": 500,
@@ -3334,15 +3334,15 @@
    "path": [
     [
      -14250,
-     -5550
+     -5220
     ],
     [
      -13750,
-     -5950
+     -5570
     ],
     [
      -13050,
-     -6450
+     -6000
     ]
    ],
    "pos_err": 500,
@@ -3512,15 +3512,15 @@
    "path": [
     [
      -14650,
-     -3900
+     -3790
     ],
     [
      -14450,
-     -3400
+     -3350
     ],
     [
      -14200,
-     -3200
+     -3180
     ],
     [
      -14250,
@@ -3549,19 +3549,19 @@
    "path": [
     [
      -14300,
-     -3900
+     -3790
     ],
     [
      -13800,
-     -4050
+     -3920
     ],
     [
      -13250,
-     -3850
+     -3740
     ],
     [
      -12450,
-     -3450
+     -3400
     ]
    ],
    "pos_err": 500,
@@ -3585,7 +3585,7 @@
    "region": "seanchan-south",
    "pos": [
     -14250,
-    -4700
+    -4480
    ],
    "pos_err": 500,
    "terrain": "Large three-armed inland water northwest of T'zura",
@@ -3608,7 +3608,7 @@
    "region": "seanchan-south",
    "pos": [
     -15950,
-    -5100
+    -4830
    ],
    "pos_err": 500,
    "terrain": "Long narrow lake below the great range",
@@ -3664,7 +3664,7 @@
    "region": "seanchan",
    "pos": [
     -15900,
-    -6450
+    -6000
    ],
    "pos_err": 500,
    "terrain": "Off the southwest coast",
@@ -3850,7 +3850,7 @@
    ],
    "pos": [
     -14200,
-    -3200
+    -3180
    ],
    "pos_err": 500,
    "terrain": "On a river that cuts the great range, just south of the equator",
@@ -3888,7 +3888,7 @@
    ],
    "pos": [
     -14500,
-    -5450
+    -5130
    ],
    "pos_err": 500,
    "terrain": "River mouth at the head of a long southern gulf",
@@ -3968,7 +3968,7 @@
    ],
    "pos": [
     -15800,
-    -3200
+    -3180
    ],
    "pos_err": 500,
    "terrain": "Tip of the western peninsula, just south of the equator, at the channel's western mouth",
@@ -4112,7 +4112,7 @@
    ],
    "pos": [
     -13600,
-    -5000
+    -4740
    ],
    "pos_err": 500,
    "terrain": "At the inland end of a chain of waters reaching up from the southern sea",
@@ -4150,7 +4150,7 @@
    ],
    "pos": [
     -15150,
-    -3500
+    -3440
    ],
    "pos_err": 500,
    "terrain": "In the west, below the equator; the Guide's map gives a name but no dot",
@@ -4199,7 +4199,7 @@
    ],
    "pos": [
     -12400,
-    -3350
+    -3310
    ],
    "pos_err": 500,
    "terrain": "Seaport at the tip of an eastern cape, just south of the equator",
@@ -4237,7 +4237,7 @@
    ],
    "pos": [
     -12700,
-    -4550
+    -4350
    ],
    "pos_err": 500,
    "terrain": "Just inland of the head of a northeastern gulf",
@@ -5109,7 +5109,7 @@
    "status": "inhabited",
    "pos": [
     -12050,
-    -6500
+    -6040
    ],
    "pos_err": 600,
    "position": "inferred",
@@ -5984,7 +5984,7 @@
    "confidence": "high",
    "stated": true,
    "importance": 2,
-   "edge_y": -6890,
+   "edge_y": -7100,
    "pos_err": 400,
    "look": "Massive ice that may hide a fourth continent.",
    "rel": [
@@ -6005,7 +6005,9 @@
       500
      ]
     }
-   ]
+   ],
+   "edge_is": "guess",
+   "note": "The stated 500 miles hold only south of the Land of the Madmen (about y -6920). Elsewhere the Guide's world map shows wider sea, widest south of Seanchan."
   },
   {
    "id": "northern-ice-cap",
@@ -6329,7 +6331,7 @@
      "note": "1997 Guide world map; coarse reading, rounded"
     }
    ],
-   "suggest": "Use about 7,450 book miles, Mountains of Dhoom to 60S. The printed figure cannot fit."
+   "suggest": "Use about 7,450 book miles, from y 1190 in the Mountains of Dhoom to y -6250, or 54S. The printed figure cannot fit. On the Guide's world map Seanchan ends well north of the Land of the Madmen's southern coast. Read as Mercator, the only reading that fits the far south, it ends near 53S."
   },
   {
    "about": "seanchan-south",
@@ -6528,7 +6530,7 @@
      "via": "https://thewertzone.blogspot.com/2022/09/tor-books-publish-new-and-possibly.html"
     }
    ],
-   "suggest": "Follow the 1997 maps and Guide text."
+   "suggest": "Use about 7,450 book miles, from y 1190 in the Mountains of Dhoom to y -6250, or 54S. The printed figure cannot fit. On the Guide's world map Seanchan ends well north of the Land of the Madmen's southern coast. Read as Mercator, the only reading that fits the far south, it ends near 53S."
   },
   {
    "about": "land-of-the-madmen",

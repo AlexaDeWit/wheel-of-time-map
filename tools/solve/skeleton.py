@@ -189,8 +189,10 @@ class Skeleton:
                 ring.append(r1((x + u * math.cos(t) - v * math.sin(t), y + u * math.sin(t) + v * math.cos(t))))
             base = i.rsplit("-", 1)[0] if i[-1].isdigit() else i
             self.add_land(i, ring, base if base in self.f else {"finger-rock": "windbiters-finger"}.get(base, "mountains-of-dhoom"))
-        for i, (lo, hi) in D.ICE.items():
-            ring = [[x, lo] for x in np.linspace(X0, X1, 12)] + [[x, hi] for x in np.linspace(X1, X0, 12)]
+        for i, (pole, edge) in D.ICE.items():
+            xs, ys = np.array(edge, float).T
+            edge = edge if len(edge) > 2 else [[x, np.interp(x, xs, ys)] for x in np.linspace(X0, X1, 12)]
+            ring = [[x, pole] for x in np.linspace(X0, X1, 12)] + edge[::-1]
             self.add_land(i, [r1(p) for p in ring])
 
     def add_land(self, i, ring, part_of=None):
@@ -352,7 +354,8 @@ class Skeleton:
                 ang = 0
             self.rings[i] = rings
             self.regions.append({"id": i, "name": f["name"], "type": f["type"], "importance": f.get("importance", 4), "rings": rings, "labelAt": at, "labelAngleDeg": ang,
-                                 "look": f.get("look") or f.get("terrain") or "", "confidence": self.confidence(i), "stated": bool(f["stated"]), "src": sources(f)})
+                                 "look": f.get("look") or f.get("terrain") or "", "confidence": self.confidence(i), "stated": bool(f["stated"]), "src": sources(f),
+                                 **({"fills": D.REGION_FILLS[i]} if i in D.REGION_FILLS else {})})
 
         # Nations last, clear of the other names.
         near = [self.pos[j] for j, g in self.f.items() if j in self.pos and j not in {*D.CAPITAL.values(), *D.LEFT_OUT} and g.get("importance", 5) <= 2]

@@ -51,7 +51,7 @@ function waysOfLife(f: Feature): HTMLElement {
 export function drawCard(ctx: Ctx, f: Feature, close: () => void): HTMLElement[] {
   const place = f.kind === 'place' ? f.data : null, basis = basisOf(f);
   const src = f.data.src ?? [], look = f.data.look ?? '', second = readThrough(src);
-  const fills = place?.fills ?? [], history = fills.filter((x) => x.basis === 'history'), guesses = fills.filter((x) => x.basis === 'guess');
+  const fills = (f.kind === 'line' ? null : f.data.fills) ?? [], history = fills.filter((x) => x.basis === 'history'), guesses = fills.filter((x) => x.basis === 'guess');
   const inferred = fills.filter((x) => x.basis === 'inferred' && x.src.length > 0); // what we know of its position stands at the end
   const state = place && !['inhabited', 'unknown'].includes(place.status) ? place.status : '';
   const news = place ? newsOf(ctx.world).filter((n) => n.targets.some((t) => t.placeId === place.id)) : [];

@@ -123,6 +123,8 @@ export interface Region {
   look: string; confidence: Confidence; src: Source[];
   /** As on Line. */
   stated?: boolean;
+  /** As on Place. Missing: none. */
+  fills?: Fill[];
 }
 export interface World { meta: WorldMeta; places: Place[]; lines: Line[]; regions: Region[] }
 

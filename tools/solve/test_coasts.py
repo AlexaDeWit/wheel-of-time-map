@@ -60,6 +60,14 @@ class World(unittest.TestCase):
         self.assertEqual([(a, b) for a, b in zip(x[wrong], y[wrong])], [])
         self.assertAlmostEqual(now.sum() / was.sum(), 1, delta=0.02)
 
+    def test_open_sea_lies_before_the_southern_ice(self):
+        """Wide sea south of Seanchan, and ice within 500 miles of the Land of the Madmen, as the guide has them."""
+        ice = next(np.array(f["ring"], float) for f in self.geometry if f["id"] == "southern-ice-cap")
+        edge = C.cKDTree(C.spaced(ice[ice[:, 1] > -8500], 10))
+        gap = {i: min(edge.query(np.array(r, float))[0].min() for r in self.coasts["rings"][i]) for i in ("seanchan-south", "seanchan-southwestern-island", "maram-kashor", "land-of-the-madmen") if i in self.coasts["rings"]}
+        self.assertGreater(min(d for i, d in gap.items() if i != "land-of-the-madmen"), 700, gap)
+        self.assertTrue(200 < gap["land-of-the-madmen"] <= 500, gap)
+
     def test_worlds_end_has_no_harbour(self):
         """Sea that a circle 24 miles across can't reach is a bay. None along the cliffs is large."""
         x, y = np.meshgrid(np.arange(-1450, -1050, 2.0), np.arange(270, 1000, 2.0))

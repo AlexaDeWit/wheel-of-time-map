@@ -1,6 +1,6 @@
 # Position report
 
-470 features, 2592 constraints, fit cost 253.6 (starts: 254, 254, 254, 254, 254, 254, 254, 254, 254, 254, 254, 254).
+470 features, 2592 constraints, fit cost 253.7 (starts: 254, 254, 254, 254, 254, 254, 254, 254, 254, 254, 254, 254).
 
 ## Statements that cannot all be true
 
@@ -11,9 +11,9 @@ Strain is the miss divided by how loosely the statement was read. Above 2 the so
 - **3.4** mardecin in amadicia (stated): off by 269 miles, solved 270 miles WNW. TFoH 8; TFoH 9; Companion
 - **3.2** toman-head between arad-doman and tarabon (stated): off by 79 miles, solved 84 miles WNW. TGH 29; TGH 44; LoC 20; Map
 - **3.0** remen in dir NE altara (stated): off by 239 miles, solved 240 miles NE. TDR 33; World; Companion
+- **2.7** seanchan direction dir W of falme leagues 3000 (stated): off by 2060 miles, solved 9340 miles WSW. World 17; Companion
 - **2.6** river-cary passes [-360.8, -1060]: off by 158 miles, solved 1194 miles SSW. EotW 34; Map; Companion
 - **2.6** tarabon estimated at [-1640, -1110] by corrections: off by 261 miles, solved 2011 miles WSW. TGH 4; KoD prologue; Companion; Map
-- **2.6** seanchan direction dir W of falme leagues 3000 (stated): off by 1954 miles, solved 9446 miles WSW. World 17; Companion
 - **2.5** cairhien borders dir W spine-of-the-world (stated): off by 100 miles, solved 105 miles E. TGH 20; TFoH 23; TFoH 30; World 29; Map
 - **2.4** bandar-eban in arad-doman (stated): off by 190 miles, solved 191 miles NW. TGS 29; TGS 32; LoC 20; Map; Companion; World
 - **2.2** ebou-dar in altara (stated): off by 175 miles, solved 176 miles SSW. TPoD 1; TPoD 5; ACoS 14; ACoS 16; ACoS 17; ACoS 34; ACoS 38; ACoS 30; WH 16; WH 28; Map; World
@@ -70,7 +70,6 @@ Strain is the miss divided by how loosely the statement was read. Above 2 the so
 - **1.1** seanchan-western-island estimated at [-15420, -1550] by far-lands: off by 272 miles, solved 15238 miles W. World 15; Map
 - **1.1** spine-of-the-world passes [640, -1120]: off by 65 miles, solved 1255 miles SSE. TFoH 20; LoC 20; World 15; Map; TSR 18; World 39
 - **1.1** kandor borders dir N black-hills (stated): off by 43 miles, solved 48 miles N. NS 20; NS 22; AMoL 9; AMoL 22; Companion; World 28; Map
-- **1.1** maram-kashor estimated at [-11720, -6500] by far-lands: off by 320 miles, solved 13373 miles WSW. TGS prologue
 - **1.0** forel-market direction dir SW of caemlyn days 14 mode horse (inferred): off by 167 miles, solved 167 miles NE. TPoD 20
 - **1.0** altara estimated at [-940, -1420] by corrections: off by 101 miles, solved 1612 miles SSW. ACoS 12; KoD 11; CoT 27; Companion; Map; World
 
@@ -90,18 +89,20 @@ Strain is the miss divided by how loosely the statement was read. Above 2 the so
 
 ## Loosest places
 
+- tzura: 247 miles
+- anangore: 247 miles
+- shon-kifar: 247 miles
+- kirendad: 247 miles
+- rampore: 247 miles
+- noren-mshar: 247 miles
+- maram-kashor: 239 miles
+- seanchan-southwestern-island: 202 miles
+- qirat: 66 miles
 - asinbayar: 0 miles
-- qirat: 0 miles
-- noren-mshar: 0 miles
-- anangore: 0 miles
 - sohima: 0 miles
 - abunai: 0 miles
-- shon-kifar: 0 miles
-- tzura: 0 miles
 - aldael-mountains: 0 miles
-- kirendad: 0 miles
 - takisrom: 0 miles
-- seanchan-southwestern-island: 0 miles
 - marendalar: 0 miles
 - sharan-port-4: 0 miles
 - sharan-port-2: 0 miles
@@ -128,5 +129,3 @@ Strain is the miss divided by how loosely the statement was read. Above 2 the so
 - katar-waygate: 0 miles
 - stone-of-tear: 0 miles
 - sharan-trade-town-6: 0 miles
-- tremalking: 0 miles
-- nor-chasen: 0 miles
