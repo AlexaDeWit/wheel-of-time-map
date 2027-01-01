@@ -14,6 +14,9 @@ const { values: args } = parseArgs({ options: {
 } });
 if (args.url && args.published) throw new Error('--published serves the files itself, so it takes --dir and no --url');
 args.world ??= args.published || args.url ? '' : 'test-world'; // a published page has one world
+// GitHub's machines have no graphics card, so there the real map only has to open and draw without an error.
+// The whole route over it is for a machine like ours, before something big is published: look at its pictures.
+const OPENS_ONLY = !!process.env.CI && (args.published || !!args.url);
 const FIRST_VIEW_BYTES = 8_000_000;
 // Only the page's own files: no other host, no eval, workers from own files or blobs.
 const PAGE_RULES = "default-src 'none'; script-src 'self' 'unsafe-inline' blob:; "
@@ -151,6 +154,12 @@ async function fly({ name, tier, budget, ...screen }) {
     console.log(`${name} ${label}: ${stats.drawCalls} draw calls, ${stats.triangles} triangles`);
     await page.screenshot({ path: `out/flight/${name}-${label}.png`, timeout: 90_000 });
   };
+  const end = async () => {
+    for (const p of problems) console.error(`FAIL ${name}: ${p}`);
+    await browser.close();
+    local?.close();
+    return problems.length;
+  };
   try {
     await page.goto(url.href);
     await page.waitForFunction(() => window.__map, null, { timeout: 90_000, polling: 250 });
@@ -167,6 +176,7 @@ async function fly({ name, tier, budget, ...screen }) {
       if (sent > FIRST_VIEW_BYTES) problems.push(`first view loads ${sent} bytes, budget ${FIRST_VIEW_BYTES}`);
     }
     await settle('start');
+    if (OPENS_ONLY) return await end();
     // Low over the most important place, then the whole world, then across the seam, whatever the world holds.
     const route = await evaluate(() => {
       const { places, meta } = window.__map.ctx.world, first = places.find((p) => p.importance === 1) ?? places[0];
@@ -232,10 +242,7 @@ async function fly({ name, tier, budget, ...screen }) {
     if (!next) problems.push('style did not switch');
     await settle('restyled');
   } catch (e) { problems.push(e.message); }
-  for (const p of problems) console.error(`FAIL ${name}: ${p}`);
-  await browser.close();
-  local?.close();
-  return problems.length;
+  return await end();
 }
 let failures = 0;
 const screens = SCREENS.filter((s) => s.name === (args.screen ?? 'desktop'));
