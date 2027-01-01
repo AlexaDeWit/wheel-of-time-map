@@ -46,7 +46,7 @@ class World(unittest.TestCase):
     def test_guessed_spots_say_so(self):
         for p in self.s.places:
             if p["id"] in self.s.guess:
-                self.assertEqual([f["basis"] for f in p["fills"]], ["guess"])
+                self.assertEqual([p["fills"][0][k] for k in ("what", "basis")], ["Its exact spot", "guess"])  # before all else that is made up there
                 self.assertGreater(p["posErr"], 10)
             if p["posErr"] >= 100:
                 self.assertTrue(p["fills"], p["id"])
