@@ -268,10 +268,11 @@ def world_json(w, base, world, meta, tiles):
             r["levelsFt"] = [round(levels[i], 1) for i in base.lake_rings if i == r["id"] or i.rsplit("-", 1)[0] == r["id"]]
             r["rings"] = [[rounded(p) for p in curves.simplify(ring, 0.1)[:-1]] for ring in shores]
     # How hilly each country is, for the hills too small for the tiles that the map grows.
-    cell, unit = 50, 4
+    cell, unit = 25, 4
     gx, gy = np.meshgrid(np.arange(round(LAP / cell)) * cell + X_MIN, np.arange(meta["yMin"], meta["yMax"] + cell, cell))
     px, py = gx.ravel(), gy.ravel().astype(float)
     hilly = base._relief(px, py, 8.0, base.ground_weights(px, py, 8.0))[0] / unit
+    hilly[base.shore_miles(px, py, 8.0) < -2 * cell] = 0  # open sea has no hills, and zeros pack small
     meta["relief"] = {"cell": cell, "cols": gx.shape[1], "unitFt": unit, "data": base64.b64encode(hilly.round().clip(0, 255).astype(np.uint8).tobytes()).decode(),
                       "cities": {i: [round(x, 3), round(y, 3), round(r, 3)] for i, (x, y, r, _) in base.cities.items()}}
     meta = {**meta, "tiles": dict(sorted(tiles.items())), "areas": w["areas"], "spots": [s for s, _ in w["spots"]]}
