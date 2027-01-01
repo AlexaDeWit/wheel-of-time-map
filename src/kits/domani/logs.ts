@@ -31,7 +31,7 @@ export const tellaen: Building = {
   sign: null,
   says: [
     { what: 'A log house alone among pine-forested hills in the east of Arad Doman.', basis: 'book', src: book(['TGS', 1]) },
-    { what: 'Outer walls of thick logs, inner ones of pine planks. Large and lavish, made to seem a simple home in the woods.', basis: 'book', src: book(['TGS', 1]) },
+    { what: 'Thick logs of pine and cedar, and inner walls of pine planks. Large and lavish, made to seem a simple home in the woods, as rich Domani like it.', basis: 'book', src: book(['TGS', 1]) },
     { what: 'Two floors. From an upper window one looks down on the green.', basis: 'book', src: book(['TGS', 1]) },
     { what: 'A wide green before it, more brown than green this spring, with rows of fir and pine along its edges.', basis: 'book', src: book(['TGS', 1]) },
     { what: 'It stands on a low hill. A small stream runs past below, to the left of the green. That is for the land to show, and is not built here.', basis: 'book', src: book(['TGS', 1], ['TGS', 11]) },

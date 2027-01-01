@@ -43,7 +43,7 @@ function inn(b: Raise, o: Inn) {
 }
 const OGIER: Say = { what: 'It keeps a room for Ogier, as every inn in Illian seems to, in the hope of custom from their stonemasons.', basis: 'book', src: [{ book: 'TDR', ch: 42 }] };
 const WINDOW: Say = { what: 'The Ogier room is upstairs at one end, behind the largest window.', basis: 'guess', why: 'The books do not say where it lies. Somebody that tall needs the light high up.' };
-const YARD: Say = { what: 'A yard and a low stable at the back.', basis: 'inferred', src: [{ book: 'TDR', ch: 42 }], why: 'Boys lead the horses off, and the books never say where to. An alley runs beside the inn, not through it.' };
+const YARD: Say = { what: 'Its stable stands across a yard.', basis: 'book', src: [{ book: 'TDR', ch: 44 }] };
 
 export const badger: Building = {
   id: 'easing-the-badger', name: 'Easing the Badger', place: 'illian-city', ground: [84, 160],
@@ -53,8 +53,8 @@ export const badger: Building = {
     { what: 'It stands in the Perfumed Quarter, the port district, which smells of pitch, harbour mud and worse. A bridge is in sight down the street.', basis: 'book', src: [{ book: 'TGH', ch: 9 }, { book: 'TDR', ch: 43 }] },
     BOOK.blocks,
     { what: 'The common room has a high ceiling on rough, blackened beams, and sawdust on the floor. So the lower storey is the taller one here.', basis: 'inferred', src: [{ book: 'TDR', ch: 42 }], why: 'The room is told. What it does to the outside is ours.' },
-    { what: 'Nobody knows what the name means. There has always been an inn of that name in Illian.', basis: 'book', src: [{ book: 'TGH', ch: 9 }] },
-    OGIER, WINDOW, YARD, FILL.slats, FILL.arches, FILL.chimneys, FILL.size,
+    { what: 'Not even the innkeeper knows what the name means. There has always been an inn of that name in Illian.', basis: 'book', src: [{ book: 'TGH', ch: 9 }] },
+    OGIER, WINDOW, YARD, { what: 'The yard lies at the back, and the stable is low.', basis: 'inferred', src: [{ book: 'TDR', ch: 43 }, { book: 'TDR', ch: 44 }], why: 'Perrin takes the back stairs to it. An alley runs beside the inn.' }, FILL.slats, FILL.arches, FILL.chimneys, FILL.size,
   ],
   build(b) { inn(b, { w: 60, deep: 38, floors: [12.6, 10.4], rise: 16, walls: GRAY, roof: PALE_GREEN, finish: 'rough', paint: WOOD, veins: true, shows: [['emblem-badger', DARK, 1.15], ['emblem-stripes', WHITE, 1.1], ['emblem-dancer', BROWN, 1.1], ['emblem-shovel', SILVER, 1.1]] }); },
 };

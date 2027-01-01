@@ -93,7 +93,7 @@ function farm(b: Raise, p: Plot) {
 
 const CITY: Say[] = [
   { what: 'Gray stone under tiles of blue, red, purple or green.', basis: 'book', src: book('TFoH', 11) },
-  { what: 'Most streets are unpaved and all of them dusty. Inns, stables and horse lots nearly outnumber the houses and shops.', basis: 'book', src: book('TFoH', 11) },
+  { what: 'Many of the broad streets are unpaved and all of them dusty. Inns, stables and horse lots nearly outnumber the houses and shops.', basis: 'book', src: book('TFoH', 11) },
   { what: 'Shutters and doors painted in many colours.', basis: 'guess', why: 'The books give colour to the roofs and the signs. A town that likes bright roofs may like bright shutters.' },
   SIZES,
 ];

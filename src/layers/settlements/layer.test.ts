@@ -69,11 +69,11 @@ async function start(places: Place[], tier: 'low' | 'high' = 'low', lines: Line[
     camera.rotation.set(pitch, -heading, 0, 'YXZ');
     camera.updateMatrixWorld(); camera.updateProjectionMatrix();
   };
-  /** Waits now and then for the card's answer. */
-  const run = async (frames: number, dt = 0.06) => { for (let i = 0; i < frames; i++) { settlements.update({ dt, time: i, altitudeMiles: flight.altitudeMiles }); if (i % 60 === 59) await new Promise((r) => { setTimeout(r); }); } };
+  /** Waits now and then for the card's answer, and after each frame for shaders, which are made between frames. */
+  const run = async (frames: number, dt = 0.06) => { for (let i = 0; i < frames; i++) { settlements.update({ dt, time: i, altitudeMiles: flight.altitudeMiles }); if (i % 60 === 59 || warmth.waiting > 1) await new Promise((r) => { setTimeout(r); }); } };
   const calls = () => scene.children.filter((o) => (o as Mesh).isMesh && o.visible).length;
   return {
-    look, run, refine, shown, calls,
+    look, run, refine, shown, calls, scene, renderer: ctx.renderer as unknown as { compileAsync(o: unknown): Promise<void> },
     parts: () => shown().length,
     triangles: () => shown().reduce((n, p) => n + corners(p.kind) / 3, 0),
   };
@@ -205,6 +205,25 @@ describe('the settlements layer', { timeout: 60_000 }, () => {
     expect(asked.mock.calls.filter(([o]) => !o.site.country).map(([o]) => o.distant)).toEqual([true, false]);
     expect(Math.min(...seen) / seen.at(-1)!).toBeGreaterThan(0.75);
     expect(a.shown()[0].row[2]).toBe(0); // the largest blocks are no longer held up
+  });
+  it('sends the houses of a great city over several frames', async () => {
+    const a = await start([CAEMLYN]);
+    a.look([0, 0], 120 * MILE, 0, -1.57); await a.run(700);
+    a.look([0, 0], 3 * MILE, 0, -1.57); await a.run(1);
+    const sent = vi.spyOn(Picked.prototype, 'send'), each: number[] = [];
+    for (let i = 0; i < 700; i++) { sent.mockClear(); await a.run(1); each.push(sent.mock.calls.length); }
+    expect(each.reduce((n, v) => n + v)).toBeGreaterThan(1000);
+    expect(Math.max(...each)).toBeLessThan(250);
+  });
+  it('shows nothing of a town whose shaders are still being made', async () => {
+    const a = await start([CAEMLYN]), waiting: (() => void)[] = [], made = new Set<unknown>([(a.scene.children[0] as Mesh).material]); // the first was begun at the start
+    a.renderer.compileAsync = (m) => new Promise<void>((done) => { waiting.push(() => { made.add((m as Mesh).material); done(); }); });
+    a.look([0.3, -0.8], 40);
+    const early = () => a.scene.children.filter((o) => (o as Mesh).isMesh && o.visible && a.shown().some((p) => p.kind === a.scene.children.indexOf(o)) && !made.has((o as Mesh).material)).length;
+    await a.run(300);
+    expect(a.parts()).toBe(0);
+    for (let i = 0; i < 400; i++) { if (i % 20 === 0) waiting.shift()?.(); await a.run(5); if (i % 20 === 0) { await new Promise((r) => { setTimeout(r); }); expect(early()).toBe(0); } }
+    expect(a.parts()).toBeGreaterThan(4000);
   });
   it('lays out the country round the camera, lets it rise unseen, and lets go of it behind', async () => {
     const asked = vi.spyOn(Desk.prototype, 'town'), dropped = vi.spyOn(Desk.prototype, 'drop'), a = await start([place('whitebridge', [0, 0], 'andoran', 'town')]);

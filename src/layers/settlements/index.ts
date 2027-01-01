@@ -19,7 +19,7 @@ import { Desk, type Job } from './desk';
 import type { CloseNumbers, DistrictNumbers, TownNumbers } from './draft';
 import { FLOOR, isDrawn, isTown, radiusFt, Use } from './plan';
 import { Walkable } from './spot';
-import { colour, EASE, Pool, RISEN, stocked, uBlocks, uSeen, WET, type Stock } from './pool';
+import { colour, EASE, Pool, RISEN, stocked, uBlocks, uSeen, WET, type Show, type Stock } from './pool';
 import { AT, BLOCK, PART, ROW } from './stock';
 import { isWet, readLines, survey, surveyCountry, wetNow, type Clear } from './site';
 
@@ -124,6 +124,7 @@ function* layOut(t: TownState): Generator<boolean, void> {
   t.job = null;
   const { urban, tiles, districts, reach, built, toward, walk, spots, keys: names, mats } = job.done, kinds: number[] = [], list: District[] = [];
   for (const name of names) { kinds.push(pool.kind(name)); yield false; }
+  while (!pool.made(kinds)) yield true;
   for (const [nth, d] of districts.entries()) {
     list.push({ ...d, town: t, nth, elevFt: 0, far: yield* stocked(d.far, kinds, mats, style), feet: Infinity, inView: false, close: null, row: [0, 0, 0, 0] });
     yield false;
@@ -218,6 +219,8 @@ function seatOne(t: TownState, b: Stock, i: number, box?: Box, drowned = false) 
   if (laid && on < 0) { own[e + 1] = own[e]; own[e + 2] = own[r + 1]; own[e + 3] = own[lean]; }
 }
 
+/** Blocks sent ahead in a frame, of 3 KB each. */
+const SENT = 150;
 function seat(t: TownState, until: number): boolean {
   const drowned = !!t.level || isWet(ctx.terrain, t.pos);
   t.elevFt = ctx.terrain.elevFt(t.pos);
@@ -231,9 +234,15 @@ function seat(t: TownState, until: number): boolean {
     }
   }
   for (const d of t.districts) { point[0] = t.pos[0] + d.x / FEET_PER_MILE; point[1] = t.pos[1] - d.z / FEET_PER_MILE; d.elevFt = ground() * FEET_PER_MILE; }
+  // What takes the place of an older self does so in one frame, so it is sent ahead.
+  if (t.old.length) for (let left = SENT; t.part < t.districts.length; t.part++) {
+    if (performance.now() > until) return false;
+    const d = t.districts[t.part], show = look(d, true);
+    if (show && (left -= pool.bring(d.far, show, left)) <= 0) return false;
+  }
   t.unseated = t.box[0] <= t.box[2];
   t.ready = true;
-  t.seated = 0;
+  t.seated = t.part = 0;
   return true;
 }
 
@@ -286,11 +295,12 @@ function begin(whole = true) {
 }
 const ramp = (v: number, from: number, to: number) => Math.min(1, Math.max(0, (v - from) / (to - from)));
 
-/** Decides how much of a district to draw, from its size on screen and within the budget. The card does the rest. */
-function look(d: District) {
-  if (d.gone) return;
+/** Decides how much of a district to draw, from its size on screen and within the budget. The card does the rest.
+ *  With `ahead` it only says how much that would be, for a district that doesn't stand yet. */
+function look(d: District, ahead = false): Show | null {
+  if (d.gone) return null;
   const { camera, quality, space } = ctx, t = d.town, k = FT, thin = thinned;
-  if (t.px <= SPECK) { d.inView = false; d.feet = Infinity; pool.want(d.far, null); leave(d); near.delete(d); return; }
+  if (t.px <= SPECK) { d.inView = false; d.feet = Infinity; if (!ahead) { pool.want(d.far, null); leave(d); near.delete(d); } return null; }
   space.toScene(t.pos, t.elevFt, at);
   ball.center.set(at.x + d.x * k, (d.elevFt / FEET_PER_MILE) * space.exaggeration, at.z + d.z * k);
   bent(ball.center);
@@ -304,11 +314,11 @@ function look(d: District) {
   const reach = SEEN * uSeen.value;
   if (d.close && d.feet > reach * (d.inView ? AHEAD + 0.15 : 1.1)) leave(d);
   const due = d.close ? !d.close.ready || d.close.stale || d.close.part < d.close.stock!.n : d.feet < (d.inView ? reach * AHEAD : BEHIND) && d.lived;
-  if (due) near.add(d); else near.delete(d);
+  if (due && !ahead) near.add(d); else near.delete(d);
 
   const c = d.close?.ready && d.feet < reach * 1.05 ? d.close : null;
   if (d.close?.stock && (!c || !d.inView)) pool.want(d.close.stock, null);
-  if (!d.inView) { pool.want(d.far, null); return; }
+  if (!d.inView) { if (!ahead) pool.want(d.far, null); return null; }
   const px = ((2 * d.half * k) / Math.max(away, d.half * k)) * pixels(), { x: first, y: second } = uBlocks.value, last = d.feet + d.half * 3.2;
   // The card swaps houses for blocks by distance. Here, only which of them a district can need at all.
   const houses = !c && d.feet < first ? 1 : 0, quarters = last > first * (RISEN - 0.2) && d.feet < second ? 1 : 0, wards = t.hold > 0 || last > second * (RISEN - 0.2) ? 1 : 0;
@@ -318,14 +328,17 @@ function look(d: District) {
   const walls = ramp(t.px * thin, 9, 13), ground = c && t.laid!.urban ? 0 : ramp(t.px * thin, 9, 13) * (1 - FLOOR) + FLOOR * ramp(t.px * Math.sqrt(thin), SPECK, SPECK + 1);
   // To count them, by how much of its depth lies within each distance, or the count would jump as one is crossed.
   const within = (feet: number) => Math.min(1, Math.max(0, (feet - d.feet) / (last - d.feet)));
-  if (front) drawn += (c ? 0 : within(first)) * d.houses + Math.max(0, within(second) - within(first * (RISEN - 0.1))) * d.amount[0] + (1 - within(second * (RISEN - 0.1))) * d.amount[1] + (walls ? d.others : 0) + ground * d.ground + fields * d.fields;
+  if (front && !ahead) drawn += (c ? 0 : within(first)) * d.houses + Math.max(0, within(second) - within(first * (RISEN - 0.1))) * d.amount[0] + (1 - within(second * (RISEN - 0.1))) * d.amount[1] + (walls ? d.others : 0) + ground * d.ground + fields * d.fields;
   d.row = [houses, fields, ground, walls];
   const grow = (share: number) => share * (1 + EASE) * 1.05;
-  pool.want(d.far, { houses, quarters, wards, walls: walls && 1, ground: grow(ground), fields: grow(fields) });
+  const show = { houses, quarters, wards, walls: walls && 1, ground: grow(ground), fields: grow(fields) };
+  if (ahead) return show;
+  pool.want(d.far, show);
   // With some to spare, as the card looks again every frame.
   if (c) pool.want(c.stock!, { houses: 1, walls: (uSeen.value / d.feet) * 1.25, ground: 1, fields: 1 });
+  return show;
 }
-/** All districts at once: after a jump, or for a town that takes the place of its older self. */
+/** All districts at once, after a jump. */
 function lookAll() { todo = []; for (let i = 0; i < 5; i++) { begin(); give = Math.sqrt(thinned); swapAt(); for (const d of todo) look(d); todo = []; if (drawn <= BUDGET[ctx.quality.tier]) break; } }
 
 /** Asks the card how much it drew, and lets details come in later if that is too much. */
@@ -362,8 +375,9 @@ function comeClose(until: number) {
     while (c.job && !c.job.done) { if (performance.now() > until) return; if (desk.waits(c.job)) break; }
     if (c.job) {
       if (!c.job.done) continue;
-      const { stock, keys, mats } = c.job.done;
-      c.taking = stocked(stock, kindsOf(keys), mats, ctx.style);
+      const { stock, keys, mats } = c.job.done, kinds = kindsOf(keys);
+      if (!pool.made(kinds)) continue;
+      c.taking = stocked(stock, kinds, mats, ctx.style);
       c.job = null;
     }
     while (c.taking) {
@@ -460,6 +474,10 @@ function roam() {
   towns.push(t);
 }
 
+/** A shape in each material that most towns use. Their shaders are made at the start, as three.js writes a shader in one
+ *  piece, which holds up a phone in flight. A town with any other waits for it. */
+const USUAL = ['gable/dyed', 'gable/roof', 'block/stone', 'body/whitestone', 'body/wall', 'body/wood', 'strip/road', 'trunk/trunk', 'crown/leaf'];
+
 const settlements: Layer = {
   name: 'settlements',
   async init(c) {
@@ -486,6 +504,7 @@ const settlements: Layer = {
     const island = towns.find((t) => t.place.id === 'tar-valon');
     if (island && models['../../landmarks/white-tower/index.ts']) island.level = true;
     pool = new Pool(c, c.style);
+    for (const key of USUAL) pool.kind(key);
     desk = new Desk();
     readLines(c);
     stop = c.terrain.onRefine((x0, y0, x1, y1) => {
@@ -529,7 +548,7 @@ const settlements: Layer = {
     // Lay out and seat towns a few milliseconds at a time, the largest on screen first. A machine that draws only a
     // few frames a second may take longer, or its towns would never be done.
     const start = performance.now(), slice = f.dt > 0.05 ? f.dt * 100 : SLICE_MS[quality.tier], until = start + slice;
-    let all = false, next = choose();
+    let next = choose();
     comeClose(start + slice * 0.6); // the street in front of the eye comes first
     while (next && performance.now() < until) {
       if (next.stale) {
@@ -543,11 +562,11 @@ const settlements: Layer = {
         if (Math.abs(next.wet - next.wetness) > 0.2) { next.stale = true; continue; }
       }
       if (!seat(next, until)) break;
-      if (next.old.length) { letGo(next.old); next.old = []; all = true; }
+      if (next.old.length) { letGo(next.old); next.old = []; for (const d of next.districts) look(d); }
       next = choose();
     }
     const { pos, altitudeMiles } = ctx.flight;
-    if (all || Math.hypot(pos[0] - stood.pos[0], pos[1] - stood.pos[1], altitudeMiles - stood.miles) > 0.1 + altitudeMiles) lookAll();
+    if (Math.hypot(pos[0] - stood.pos[0], pos[1] - stood.pos[1], altitudeMiles - stood.miles) > 0.1 + altitudeMiles) lookAll();
     else if (camera.getWorldDirection(aim).angleTo(facing) > 0.3) { todo = []; begin(false); for (const d of todo) look(d); todo = []; } // a fast turn leaves the room that look() gives
     stood.pos = [pos[0], pos[1]]; stood.miles = altitudeMiles;
     if (!todo.length) { begin(); if (!asked) weigh(); }
