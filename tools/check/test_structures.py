@@ -1,0 +1,129 @@
+"""The scenes, locations and buildings in research/ name each other and real places, and say what is a guess. See docs/STRUCTURES.md."""
+import json
+import re
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+BOOKS = {"NS", "EotW", "TGH", "TDR", "TSR", "TFoH", "LoC", "ACoS", "TPoD", "WH", "CoT", "KoD", "TGS", "ToM", "AMoL"}
+BASIS = {"book", "inferred", "history", "guess"}
+MAKE = {"recipe", "recipe-plus", "one-off"}
+SLUG = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
+QUOTE = re.compile(r"[\"\u201c]([^\"\u201c\u201d]+)[\"\u201d]")
+
+
+def repeats(ids):
+    return [f"{i}: two records share this id" for i in sorted({i for i in ids if ids.count(i) > 1})]
+
+
+def where(r, known):
+    """A record stands at a place we can draw, or near something the world names."""
+    at, near = r["id"], r.get("near", [])
+    if ("place" in r) == bool(near):
+        return [f"{at}: needs either place or near"]
+    return [f"{at}: no place {i}" for i in near or [r["place"]] if i not in (known["any"] if near else known["places"])]
+
+
+def told(at, line):
+    """A line from the books has a chapter. Any other says why we believe it."""
+    out = [] if line["basis"] in BASIS else [f"{at}: basis {line['basis']}?"]
+    if line["basis"] == "book" and not line["src"]:
+        out.append(f"{at}: says it is in the books but gives no chapter")
+    if line["basis"] != "book" and not line.get("why"):
+        out.append(f"{at}: {line['basis']} needs a why")
+    return out + chapters(at, line["src"])
+
+
+def chapters(at, src):
+    return [f"{at}: unknown source {s}" for s in src
+            if s["book"] not in BOOKS | {"Companion", "World"} or (s["book"] in BOOKS and not s.get("ch"))]
+
+
+def wordy(at, record):
+    texts, todo = [], [record]
+    while todo:
+        x = todo.pop()
+        if isinstance(x, str):
+            texts.append(x)
+        elif isinstance(x, (dict, list)):
+            todo += x.values() if isinstance(x, dict) else x
+    return [f"{at}: too long, or a long quotation: {t[:40]}" for t in texts
+            if len(t) > 300 or any(len(q.split()) >= 12 for q in QUOTE.findall(t))]
+
+
+def scenes(book, known):
+    out = []
+    for s in book["scenes"]:
+        at = f"{book['book']} {s['ch']}, {s['what'][:40]}"
+        if s["at"] not in known["locations"] | known["any"]:
+            out.append(f"{at}: no location {s['at']}")
+        if s["weight"] not in range(1, 6):
+            out.append(f"{at}: weight runs from 1 to 5")
+        out += wordy(at, s)
+    return out
+
+
+def locations(rows, known):
+    out = repeats([r["id"] for r in rows])
+    for r in rows:
+        out += where(r, known) + wordy(r["id"], r) + [p for l in r["looks"] for p in chapters(r["id"], l["src"])]
+    return out
+
+
+def structures(rows, known):
+    out = repeats([r["id"] for r in rows])
+    for r in rows:
+        at = r["id"]
+        if not SLUG.fullmatch(at):
+            out.append(f"{at}: ids are small letters with hyphens")
+        out += where(r, known) + wordy(at, r)
+        if r["people"] not in known["peoples"]:
+            out.append(f"{at}: no people {r['people']}")
+        if r["make"]["how"] not in MAKE or (r["make"]["how"] != "recipe") != bool(r["make"].get("unique")):
+            out.append(f"{at}: a recipe uses only kit parts, anything else names its unique parts")
+        if r["worth"] not in range(1, 6) or not r["looks"]:
+            out.append(f"{at}: needs looks and a worth from 1 to 5")
+        if r["kind"] in ("inn", "tavern") and "sign" not in r:
+            out.append(f"{at}: every inn has a sign")
+        out += [p for line in r["looks"] + ([r["sign"]] if "sign" in r else []) for p in told(at, line)]
+        out += [p for c in r.get("changes", []) for p in chapters(at, c["src"]) + ([] if c["src"] else [f"{at}: a change needs a chapter"])]
+    return out
+
+
+def load(path):
+    return json.loads((ROOT / path).read_text())
+
+
+class Structures(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        places = {p["id"] for p in load("world/skeleton/places.json")}
+        cls.locations = load("research/locations.json")["locations"]
+        cls.known = {
+            "places": places,
+            "any": places | {x["id"] for n in ("regions", "lines") for x in load(f"world/skeleton/{n}.json")},
+            "peoples": {p.stem for p in (ROOT / "research/peoples").glob("*.json")},
+            "locations": {r["id"] for r in cls.locations},
+        }
+
+    def test_scenes(self):
+        books = [load(p.relative_to(ROOT)) for p in sorted((ROOT / "research/scenes").glob("*.json"))]
+        self.assertEqual({b["book"] for b in books}, BOOKS)
+        self.assertEqual([x for b in books for x in scenes(b, self.known)], [])
+
+    def test_locations(self):
+        self.assertEqual(locations(self.locations, self.known), [])
+
+    def test_structures(self):
+        rows = [r for p in sorted((ROOT / "research/structures").glob("*.json")) for r in load(p.relative_to(ROOT))["structures"]]
+        self.assertEqual(structures(rows, self.known), [])
+
+    def test_catches_a_guess_without_a_reason_and_an_inn_without_a_sign(self):
+        known = {"places": {"here"}, "any": {"here"}, "peoples": {"us"}}
+        row = {"id": "a", "name": "A", "kind": "inn", "place": "here", "people": "us", "worth": 1, "make": {"how": "recipe"},
+               "looks": [{"about": "roof", "what": "Thatch.", "basis": "guess", "src": []}]}
+        self.assertEqual(structures([row], known), ["a: every inn has a sign", "a: guess needs a why"])
+
+
+if __name__ == "__main__":
+    unittest.main()
