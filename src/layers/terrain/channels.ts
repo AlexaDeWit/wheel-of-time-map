@@ -194,7 +194,8 @@ export function carve({ z, tx, ty }: TileId, { segments, lakes }: Water, biome: 
       const trace = 0.5 + TRACE_FT * Math.min(1, Math.max(0, off));
       if (bank + 6 * trace <= h && high >= h) continue;
       // A landmark lays its own water and banks, on ground that must stay where it is.
-      let lift = b === Biome.Lake ? 0 : 1, inside = false;
+      // Where the lake's outline is known, samples of it beyond the shore are coarse leftovers: that is land.
+      let lift = b === Biome.Lake && !floor ? 0 : 1, inside = false;
       for (const p of pads) {
         const miles = milesOutside(p.ring, x, y);
         inside ||= !miles;
