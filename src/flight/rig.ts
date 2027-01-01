@@ -84,6 +84,7 @@ export class Rig {
   /** Puts the camera somewhere at once, `clear` miles above the ground there. */
   place(p: XY, clear: number, heading: number, pitch: number) {
     this.stop();
+    this.v = { ahead: 0, side: 0, turn: 0, climb: 0, nod: 0 };
     this.moveTo(p[0], p[1]);
     this.y = this.above(this.groundFt(this.pos), Math.max(MIN_CLEAR, clear));
     this.heading = heading;

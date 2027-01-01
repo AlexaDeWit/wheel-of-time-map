@@ -56,7 +56,7 @@ three.js skips an object whose bounds are off screen (`frustumCulled`), but it o
 
 - Split the layer into pieces small enough to skip: a patch of ground, a stand of trees, a block of a big town. Test each against the camera's frustum, with room for exaggeration and `propScale`.
 - Keep one instanced mesh for each shape, and copy the visible pieces' matrices into it only when the set of visible pieces changes. Do not make a mesh for each piece.
-- If the stored geometry is where it is drawn, as with landmarks and lakes, leave `frustumCulled` on.
+- If the stored geometry is where it is drawn, as with landmarks, leave `frustumCulled` on. If a shader only lifts it, as with lakes, widen its bounding sphere to match.
 
 **Do not add hiding of what stands behind hills or houses without measuring it on a phone.** We built it and tried it on a Pixel 9 on 31 December 2026. In a street it halved the triangles and saved 1 ms a frame. In the other views it cost more than it saved, because the script that decided what to hide took 4 to 5 ms. The code is in the project's files under `engine-stress/`.
 

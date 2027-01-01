@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import flights from './flights.json';
 import { compare, poseAt, summarise } from './report.mjs';
 
-const frame = (o = {}) => ({ ms: 4, between: 12.7, heapMB: 50, parts: { terrain: 1, render: 2 }, drawCalls: 40, triangles: 9000, bufferKB: 20, textureKB: 0, shaders: 0, buffers: 0, fetches: 0, ...o });
+const frame = (o = {}) => ({ ms: 4, between: 12.7, heapMB: 50, heapEndMB: 50, parts: { terrain: 1, render: 2 }, drawCalls: 40, triangles: 9000, bufferKB: 20, textureKB: 0, shaders: 0, buffers: 0, fetches: 0, ...o });
 const calm = () => Array.from({ length: 200 }, () => frame());
 const causesOf = (o, at = 100) => { const frames = calm(); frames[at] = frame(o); return summarise({ frames, long: [] }, 200).worst[0].causes.join('; '); };
 
@@ -15,7 +15,8 @@ describe('the smoothness report', () => {
     [{ ms: 60, shaders: 2 }, '2 shaders made'],
     [{ ms: 40, textureKB: 900 }, '900 KB of textures uploaded'],
     [{ ms: 40, bufferKB: 5000 }, '5000 KB of geometry uploaded'],
-    [{ ms: 30, heapMB: 20 }, 'memory clean-up of 30 MB'],
+    [{ ms: 30, heapMB: 20, heapEndMB: 20 }, 'memory clean-up of 30 MB'],
+    [{ ms: 45, heapEndMB: 20 }, 'memory clean-up of 30 MB'],
     [{ ms: 45, parts: { terrain: 41, render: 2 } }, 'terrain took 41 ms'],
     [{ between: 80 }, '80 ms between frames'],
   ])('names the cause of %o', (o, cause) => expect(causesOf(o)).toContain(cause));
@@ -27,6 +28,8 @@ describe('the smoothness report', () => {
     const slow = { ms: { p50: 8, p95: 8, p99: 12, worst: 12 } };
     expect(compare(run({}), run(slow))).toHaveLength(1);
     expect(compare(run({}), run(slow, 30))).toEqual([]);
+    expect(compare(run({}), run({ lateFrames: 60 }))).toHaveLength(1);
+    expect(compare(run({}), run({ lateFrames: 60 }, 20))).toEqual([]);
   });
 
   it.each(flights)('flight $id starts and ends on its keys and stays above ground', ({ keys }) => {

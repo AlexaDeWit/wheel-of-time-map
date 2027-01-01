@@ -20,6 +20,7 @@ const SCREENS = [
   { name: 'desktop', tier: 'high', slow: 1, viewport: { width: 1280, height: 720 } },
 ];
 
+if (args.save && args.flight) throw new Error('--save keeps whole runs only, so leave out --flight');
 if (!existsSync(join(args.dir, 'index.html'))) throw new Error(`Nothing in ${args.dir}. Run npm run build first.`);
 args.world ??= existsSync(join(args.dir, 'world/world.json')) ? '' : 'test-world';
 const flights = JSON.parse(readFileSync(join(here, 'flights.json'), 'utf8')).filter((f) => !args.flight || f.id === args.flight);
@@ -42,6 +43,7 @@ async function machineMs() {
 async function fly(flight, { name, tier, slow, ...screen }) {
   const context = await browser.newContext(screen), page = await context.newPage(), errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => { if (m.type() === 'error' && !m.location().url.endsWith('/world.json')) errors.push(m.text()); }); // a broken layer would look fast
   await page.addInitScript({ path: join(here, 'probe.js') });
   const url = new URL(server.url);
   url.searchParams.set('tier', tier);
@@ -89,7 +91,6 @@ const worse = last ? compare(last, run) : [];
 console.log(last ? `\nAgainst ${last.at.slice(0, 10)} (${last.commit}): ${worse.length ? `${worse.length} worse` : 'nothing worse'}` : '\nNo earlier run of this world to compare with.');
 for (const w of worse) console.log(`  WORSE ${w}`);
 if (args.save) {
-  if (args.flight) throw new Error('--save keeps whole runs only, so leave out --flight');
   appendFileSync(HISTORY, `${JSON.stringify(run)}\n`);
   console.log(`Saved to ${HISTORY}`);
 }

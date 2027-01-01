@@ -13,13 +13,17 @@ export function poseAt(keys, t) {
   });
 }
 
+/** Memory freed since the frame before began, in the gap or inside this frame. */
+const freedMB = (f, before) => Math.max(before ? before.heapEndMB - f.heapMB : 0, f.heapMB - f.heapEndMB);
+
 /** What a slow frame was doing, most telling first. */
 export function causes(f, before, usual) {
   const out = [];
   if (f.shaders) out.push(`${f.shaders} shader${f.shaders > 1 ? 's' : ''} made`);
   if (f.textureKB > 64) out.push(`${round(f.textureKB, 0)} KB of textures uploaded`);
   if (f.bufferKB > Math.max(64, usual.bufferKB * 2)) out.push(`${round(f.bufferKB, 0)} KB of geometry uploaded`);
-  if (before && before.heapMB - f.heapMB > 2) out.push(`memory clean-up of ${round(before.heapMB - f.heapMB, 0)} MB`);
+  const freed = freedMB(f, before);
+  if (freed > 2) out.push(`memory clean-up of ${round(freed, 0)} MB`);
   if (f.fetches) out.push(`${f.fetches} download${f.fetches > 1 ? 's' : ''} arrived`);
   const slow = Object.entries(f.parts).filter(([k, v]) => v > Math.max(2, (usual.parts[k] ?? 0) * 2)).sort((a, b) => b[1] - a[1]).slice(0, 2);
   for (const [k, v] of slow) out.push(`${k} took ${round(v)} ms`);
@@ -44,7 +48,7 @@ export function summarise({ frames, long }, planned) {
     most: { drawCalls: most((f) => f.drawCalls), triangles: Math.round(most((f) => f.triangles)), uploadKB: Math.round(most((f) => f.bufferKB + f.textureKB)) },
     uploadMB: round(frames.reduce((n, f) => n + f.bufferKB + f.textureKB, 0) / 1024),
     shaders: frames.reduce((n, f) => n + f.shaders, 0),
-    heapDrops: frames.filter((f, i) => i && frames[i - 1].heapMB - f.heapMB > 2).length,
+    heapDrops: frames.filter((f, i) => freedMB(f, frames[i - 1]) > 2).length,
     parts: Object.fromEntries(Object.keys(usual.parts).map((k) => [k, p99Of(k)])),
     worst,
   };
@@ -61,7 +65,7 @@ export function compare(last, now) {
     count('most triangles', a.most.triangles, b.most.triangles, 10_000);
     count('most KB uploaded in a frame', a.most.uploadKB, b.most.uploadKB, 200);
     count('shaders made in flight', a.shaders, b.shaders, 1);
-    count('late frames', a.lateFrames, b.lateFrames, Math.max(5, b.planned * 0.02));
+    if (speed < 1.25) count('late frames', a.lateFrames, b.lateFrames, Math.max(5, b.planned * 0.02)); // a slower machine is late more often
     if (b.ms.p99 > a.ms.p99 * speed * 1.5 + 2) out.push(`${key}: script at the 99th percentile ${a.ms.p99} -> ${b.ms.p99} ms (this machine is ${round(speed, 2)} times as slow)`);
   }
   return out;

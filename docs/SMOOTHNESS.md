@@ -4,6 +4,8 @@ Averages hide hitches, so this flies the same routes every time and reports the 
 
 ```
 npm ci
+pip install -r tools/requirements.txt
+npm run bake      # the real world, about 5 minutes. Leave it out to fly the test world
 npm run build
 npm run smoothness -- --save
 ```
@@ -21,7 +23,7 @@ Every frame of the last run is in `out/smoothness/`.
 
 ## Comparing with last time
 
-Each saved run is one line in `tools/smoothness/history.jsonl`, and every run is compared with the last saved one of the same world. Counts are compared as they are. Times first allow for how fast the machine is (`machineMs`). Commit the new line through a pull request, also when it is worse, and say in the pull request what got worse and why.
+Each saved run is one line in `tools/smoothness/history.jsonl`, and every run is compared with the last saved one of the same world. Counts are compared as they are. Times first allow for how fast the machine is (`machineMs`), and late frames are left out on a machine a quarter slower. Layers build within a time budget, so counts can differ a little between runs. Commit the new line through a pull request, also when it is worse, and say in the pull request what got worse and why.
 
 If something is worse, run that flight again before believing it: `npm run smoothness -- --flight city-low`. Then look at what merged since the commit in the last line. Fix it, or write down why it is worth it.
 
