@@ -224,7 +224,7 @@ const region = (id, name, type, x, y, r, importance = 2) => ({
 });
 const regions = [
   region('land', 'The Land of Testing', 'nation', 0, 0, 430, 1), region('continent', 'Testing', 'continent', 0, 0, 640, 1),
-  region('ocean', 'Sea of Tries', 'ocean', -2500, -500, 1200, 1), region('lake', 'Still Lake', 'lake', 190, 150, 14),
+  region('ocean', 'Sea of Tries', 'ocean', -2500, -500, 1200, 1), { ...region('lake', 'Still Lake', 'lake', 190, 150, 14), levelsFt: [420] },
   region('forest', 'Dark Wood', 'forest', -120, -120, 80), region('swamp', 'The Mire', 'swamp', 90, -330, 45),
   region('desert', 'Dry Waste', 'desert', 420, 0, 110), region('blight', 'The Rot', 'blight', 80, 470, 110),
   region('isle', 'Seam Isle', 'island-group', X_MAX, 500, 60),

@@ -23,13 +23,13 @@
 | `lake` | `ring`, optional `elevFt` |
 | `range` | `type` mountains or hills, `path` of `[x, y, peakFt, halfWidthMiles]` |
 | `peak` | `pos`, `elevFt`, `radiusMiles`, optional `crater` |
-| `pass` | `pos`, `elevFt`. Cuts a notch through the nearest range, which dips towards it |
+| `pass` | `pos`, `elevFt`, optional `radiusMiles` and `path`. Cuts a notch through the nearest range, which dips towards it, or along `path` |
 | `river` | `path` of `[x, y, widthMiles]` from source to mouth, `into` for the river it joins. An arm may start on another river |
 | `cliff` | `path`, `dropFt`. The low side is on the right of travel. Two with one id are the walls of a trench |
 | `ground` | `ring`, `biome`, `trees` 0 to 1, `edgeMiles`. Later ones win |
 | `upland` | `ring`, `elevFt`, `edgeMiles` |
 
-Points can be coarse. Coasts, rivers and ground edges are smoothed and roughened, gently near places. Roads pass through every given point and wander between them. Rivers and lakes go into `world.json` exactly as carved: a lake region takes the rings of the lakes named after it (`thousand-lakes-3` belongs to `thousand-lakes`). Rivers need no heights: each bed is made to fall and its valley is cut to fit. Small islands without a ring, and places that a rough coast would drown, get a little land.
+Points can be coarse. Coasts, rivers and ground edges are smoothed and roughened, gently near places. Roads pass through every given point and wander between them. Rivers and lakes go into `world.json` exactly as carved: a lake region takes the rings of the lakes named after it (`thousand-lakes-3` belongs to `thousand-lakes`). Rivers need no heights: each bed is made to fall all the way, its valley is cut to fit, and land beside it that would lie lower is raised. A lake region also gets `levelsFt`, the height of the water in each ring. `tools/check/world.py` fails if a river stands above the land beside it. Small islands without a ring, and places that a rough coast would drown, get a little land.
 
 ## Peoples
 

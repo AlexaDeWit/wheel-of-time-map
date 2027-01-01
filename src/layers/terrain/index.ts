@@ -8,6 +8,7 @@ import { FEET_PER_MILE, type Ctx, type Quality, type ServiceLayer, type StylePac
 import { laidOver, type Pad } from '../../core/pad';
 import { padsOf } from '../../core/pads';
 import { fetchTile, tileSize, tileSource, TILE_STRIDE } from '../../core/tiles';
+import { Channels } from './channels';
 import { terrainMaterial, type TerrainUniforms } from './material';
 import { drawnFt } from './surface';
 import { TileTree, type Node, type View } from './tree';
@@ -35,6 +36,7 @@ let uniforms: TerrainUniforms;
 let tier = TIERS.low, reach = 0, frame = 0, fetching = 0, stopQuality = () => {}, disposed = false;
 let hurried = false, last: XY = [0, 0];
 let pads: Pad[] = [];
+let channels: Channels;
 let limit = 0;                      // tiles held at once
 const free: number[] = [];          // unused texture layers
 const finished: Node[] = [];        // prepared, waiting for upload
@@ -135,7 +137,7 @@ async function fetchPng(n: Node, time: number) {
 async function make(n: Node, time: number) {
   n.state = 'preparing';
   try {
-    n.prepared = await shop.run({ id: n.id, png: n.png, parent: n.open || !n.baked ? n.parent?.data ?? null : null, open: n.open, plain: n.id.z > tree.growTo, pads });
+    n.prepared = await shop.run({ id: n.id, png: n.png, parent: n.open || !n.baked ? n.parent?.data ?? null : null, open: n.open, plain: n.id.z > tree.growTo, pads, channels: channels.near(n.id) });
     n.png = null;
     n.state = 'prepared';
     finished.push(n);
@@ -262,6 +264,7 @@ const terrain: ServiceLayer<Terrain> = {
     ctx = c;
     renderer = c.renderer;
     pads = [...padsOf(c.world).values()];
+    channels = new Channels(c.world);
     const gl = renderer.getContext() as WebGL2RenderingContext;
     const depth = Math.min(c.quality.maxTiles, gl.getParameter(gl.MAX_ARRAY_TEXTURE_LAYERS)); // 256 on the smallest device
     const array = (type: TextureDataType) => {

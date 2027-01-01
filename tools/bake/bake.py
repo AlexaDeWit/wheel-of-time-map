@@ -217,6 +217,8 @@ def world_json(w, base, world, meta, tiles):
     for r in regions:  # lakes are drawn from the rings that were baked
         shores = [ring for i, ring in base.lake_rings.items() if i == r["id"] or i.rsplit("-", 1)[0] == r["id"]]
         if r["type"] == "lake" and shores:
+            levels = {i: level for i, _, level in base.lakes}
+            r["levelsFt"] = [round(levels[i], 1) for i in base.lake_rings if i == r["id"] or i.rsplit("-", 1)[0] == r["id"]]
             r["rings"] = [[rounded(p) for p in curves.simplify(ring, 0.1)[:-1]] for ring in shores]
     meta = {**meta, "tiles": dict(sorted(tiles.items())), "areas": w["areas"], "spots": [s for s, _ in w["spots"]]}
     return {"meta": meta, "places": places, "lines": lines, "regions": regions}

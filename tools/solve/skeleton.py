@@ -207,7 +207,7 @@ class Skeleton:
             self.geo(f"mad-lands-volcano-{k + 1}", "peak", pos=[x, y], elevFt=h, radiusMiles=r, part_of="land-of-the-madmen",
                      note="The land has many active volcanoes. How many and where is a guess.")
         for i, (h, r) in D.PASSES.items():
-            self.geo(i, "pass", pos=r1(self.pos[i]), elevFt=h, radiusMiles=r)
+            self.geo(i, "pass", pos=r1(self.pos[i]), elevFt=h, radiusMiles=r, **({"path": D.PASS_PATHS[i]} if i in D.PASS_PATHS else {}))
         for n, h, e, ring in D.UPLANDS:
             self.geo(n, "upland", ring=ring, elevFt=h, edgeMiles=e, guess=1)
         for i, (drop, pts) in D.CLIFFS.items():

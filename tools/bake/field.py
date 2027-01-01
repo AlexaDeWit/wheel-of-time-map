@@ -45,6 +45,20 @@ def blend(a, b, t):
     return a + (b - a) * t
 
 
+def falling(want, run, share=0.2):
+    """The curve that never rises and keeps closest to `want`, with about a `share` of it below the curve."""
+    step = max(1.0, run[-1] / 1500)
+    at = np.arange(0, run[-1] + step, step)
+    blocks = []
+    for v in np.interp(at, run, want):
+        values, level = [v], v
+        while blocks and blocks[-1][1] <= level:
+            values = blocks.pop()[0] + values
+            level = float(np.quantile(values, share))
+        blocks.append((values, level))
+    return np.interp(run, at, np.concatenate([np.full(len(v), level) for v, level in blocks]))
+
+
 def polyline(points, *defaults):
     """[[x, y, a, b]...] with missing extras filled in."""
     return np.array([list(p) + list(defaults[len(p) - 2:]) for p in points], float)
@@ -178,6 +192,15 @@ class Field:
     def _cut_passes(self, feats):
         """A pass is a notch right through the range it is nearest to."""
         for f in feats:
+            if "path" in f:  # a corridor of its own, longer than the range is wide
+                line = natural(np.array([[*p, 0.0] for p in f["path"]], float), False, 0.1, seed_of(f["id"]))
+                ground = self._ground_height(wrap_x(line[:, 0]), line[:, 1], 4.0)
+                mid = int(np.argmin(np.hypot(line[:, 0] - f["pos"][0], line[:, 1] - f["pos"][1])))
+                top = float(f.get("elevFt") or 1200.0)
+                fall = np.abs(np.arange(len(line)) - mid) / max(mid, len(line) - 1 - mid)
+                line[:, 2] = np.minimum(top, blend(top, np.minimum(ground, top), fall))
+                self.passes.append((float(f.get("radiusMiles", 4)) / 2, Track([line], 40)))
+                continue
             x, y = np.array([wrap_x(f["pos"][0])]), np.array([float(f["pos"][1])])
             best = None
             for r in self.ranges:
@@ -269,7 +292,10 @@ class Field:
             end = 0.0
         if top is not None:
             ground = np.minimum(ground, top + 15)
-        bed = np.minimum.accumulate(np.maximum(ground - 15, end))
+        # Falls all the way, along the low side of the ground it crosses. It cuts through the rises, and sample()
+        # lifts the few dips to its banks, so that no long stretch lies flat at the level of one hollow upstream.
+        fall = min(0.5, 0.4 * max(float(np.percentile(ground[:max(1, len(ground) // 20)], 20)) - 15 - end, 0) / run[-1])
+        bed = np.maximum(falling(ground - 15 + fall * run, run) - fall * run, end)
         # Spread steps in the bed out over about 40 miles. Averaging a falling line leaves it falling.
         n = int(min(41, 2 * (len(bed) // 4) + 1))
         pad = np.concatenate([np.full(n // 2, bed[0]), bed, np.full(n // 2, bed[-1])])
@@ -427,19 +453,30 @@ class Field:
         for width, track in self.passes:
             h = np.where(land, self._notch(x, y, step, h, width, track), h)
         lake = np.zeros(len(x), bool)
+        near = []
         for _, rings, level in self.lakes:
             x0, y0, x1, y1 = rings.track.box
             idx = np.flatnonzero((x > x0) & (x < x1) & (y > y0) & (y < y1) & land)
             if len(idx):
                 d = rings.signed(x[idx], y[idx])
-                bank = level + 8 + (25 + bulk[idx] / 14) * np.maximum(-d, 0) ** 1.15
-                h[idx] = np.where(d > 0, level, np.clip(h[idx], level + 5 * smooth(-d), bank))
+                near.append((idx, d, level, smooth((25 + d) / 15)))  # land farther off keeps its own shape
                 lake[idx[d > 0]] = True
+        # Every shore is raised before any is cut down, so the order of the lakes is nothing.
+        for idx, d, level, share in near:
+            h[idx] = blend(h[idx], np.maximum(h[idx], level + 5 * smooth(-d)), share)
+        for idx, d, level, share in near:
+            bank = level + 8 + (25 + bulk[idx] / 14) * np.maximum(-d, 0) ** 1.15
+            h[idx] = blend(h[idx], np.minimum(h[idx], bank), share)
+        for idx, d, level, _ in near:
+            h[idx] = np.where(d > 0, level, h[idx])
         carved = np.zeros(len(x), bool)
-        for _, track in self.rivers:
-            q = track.query(x, y)
-            if q is None:
-                continue
+        near = [q for _, track in self.rivers if (q := track.query(x, y)) is not None]
+        for idx, d, cols, *_ in near:  # land drains to the river, so none beside it lies lower than its banks
+            off = np.maximum(d - cols[:, 1] * 0.6, 0)
+            bank = cols[:, 0] + 6 + 2 * off
+            dry = land[idx] & ~lake[idx] & (h[idx] < bank)
+            h[idx] = np.where(dry, blend(h[idx], bank, smooth((32 - off) / 22)), h[idx])
+        for q in near:
             idx, d, cols, *_ = q
             bed, width = cols[:, 0], cols[:, 1]
             # At least a sample and a half of level floor, so a coarse mesh can't bury the river.
@@ -448,7 +485,8 @@ class Field:
             side = (22 + bulk[idx] / 11) * off ** 1.25
             cut = np.minimum(h[idx], bed + 6 + side)
             bank = smooth(off / max(0.25, 0.75 * step))
-            cut = blend(bed - 8, cut, bank)
+            # Ground too coarse for the channel is its bank, which the river is drawn on. The map cuts the channel close up.
+            cut = blend(np.where(width * 0.6 < 0.8 * step, bed + 5, bed - 8), cut, bank)
             cut = np.where(carved[idx], np.minimum(cut, h[idx]), cut)  # a side river never dams the main one
             carved[idx] |= bank < 1
             dry = land[idx] & ~lake[idx]
