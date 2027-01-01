@@ -6,7 +6,8 @@ import type { Form } from './format';
 import { Model } from './model';
 
 export const modelled = (make: (m: Model) => unknown): Model => { const m = new Model(); make(m); return m; };
-export interface Corners { at: Float32Array<ArrayBuffer>; shade: Float32Array<ArrayBuffer> }
+/** Corners in threes, a triangle each: where they are, which way they face and how bright they are. */
+export interface Corners { at: Float32Array<ArrayBuffer>; out: Float32Array<ArrayBuffer>; shade: Float32Array<ArrayBuffer> }
 /** A part ready to be drawn. `plain` stands in for `fine` once the two differ by less than a pixel, or null if nothing need
  *  stand there then. `apart` is how far they differ along each side, as a share of its size. */
 export interface Shaped { fine: Corners; plain: Corners | null; apart: [number, number, number] }
@@ -14,7 +15,17 @@ export interface Shaped { fine: Corners; plain: Corners | null; apart: [number, 
 function corners({ pos, shade }: Model, [w, h, d]: Form['size']): Corners {
   const at = new Float32Array(pos.length);
   for (let i = 0; i < pos.length; i += 3) { at[i] = pos[i] / w; at[i + 1] = pos[i + 1] / h; at[i + 2] = pos[i + 2] / d; }
-  return { at, shade: new Float32Array(shade) };
+  return { at, out: facing(at), shade: new Float32Array(shade) };
+}
+/** Which way each triangle faces, for all of its corners. Worked out here because it held up the page when shapes arrived. */
+export function facing(at: Float32Array): Float32Array<ArrayBuffer> {
+  const out = new Float32Array(at.length);
+  for (let t = 0; t < at.length; t += 9) {
+    const ax = at[t + 6] - at[t + 3], ay = at[t + 7] - at[t + 4], az = at[t + 8] - at[t + 5], bx = at[t] - at[t + 3], by = at[t + 1] - at[t + 4], bz = at[t + 2] - at[t + 5];
+    const x = ay * bz - az * by, y = az * bx - ax * bz, z = ax * by - ay * bx, long = Math.hypot(x, y, z) || 1;
+    for (let c = t; c < t + 9; c += 3) { out[c] = x / long; out[c + 1] = y / long; out[c + 2] = z / long; }
+  }
+  return out;
 }
 export const shaped = (form: Form): Shaped => ({ fine: corners(modelled(form.fine), form.size), plain: form.plain === 'bare' ? null : corners(modelled(form.plain), form.size), apart: apart(form) });
 /** The part that a shape named "kit:part" stands for. */

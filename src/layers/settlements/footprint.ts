@@ -40,6 +40,17 @@ export function inSpots(spots: Spots, x: number, y: number): boolean {
   return !!g.get(`${Math.floor(x / CELL)}/${Math.floor(y / CELL)}`)?.some((s) => Math.hypot(x - s.x, y - s.y) < s.r);
 }
 
+/** The circles that only one of the two has. A wide stretch of farms has thousands, and the page waits for this. */
+export function changedSpots(now: Spots, old: Spots): Spots {
+  if (!old.length) return now;
+  const only = (a: Spots, b: Spots) => {
+    const byX = new Map<number, Spots>();
+    for (const s of b) { const c = byX.get(s.x); if (c) c.push(s); else byX.set(s.x, [s]); }
+    return a.filter((s) => !byX.get(s.x)?.some((o) => o.y === s.y && o.r === s.r));
+  };
+  return [...only(now, old), ...only(old, now)];
+}
+
 export const footprints = new Map<string, Footprint>();
 const watchers = new Set<(id: string, was: Footprint | undefined, now: Footprint) => void>();
 export function setFootprint(id: string, now: Footprint) {
