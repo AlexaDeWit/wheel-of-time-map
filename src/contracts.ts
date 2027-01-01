@@ -30,8 +30,9 @@ export interface WorldMeta {
   tiles: Record<string, string>;       // "z/tx/ty" -> content hash, or a place in a pack once published:
                                        // read it with tileSource() in core/tiles. Depth differs by area and by spot
   /** Feet from valley floor to crest in low country, one byte of `unitFt` a point, `cell` miles apart from
-   *  (xMin, yMin) eastward, then north, in base64. */
-  relief?: { cell: number; cols: number; unitFt: number; data: string };
+   *  (xMin, yMin) eastward, then north, in base64. `cities`: where the middle of each great city is and the miles
+   *  from there to its edge, by place id. */
+  relief?: { cell: number; cols: number; unitFt: number; data: string; cities?: Record<string, [x: number, y: number, miles: number]> };
   areas: Area[];
   spots: Spot[];
   start: { pos: XY; altitudeMiles: number; headingDeg: number; pitchDeg: number };

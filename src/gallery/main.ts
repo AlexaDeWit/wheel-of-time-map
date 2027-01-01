@@ -16,7 +16,7 @@ import { Raise } from '../kits/format';
 import { ruin, type Decay } from '../kits/ruin';
 import { lane, plotFor, quartersOf, raiseBuilding, raiseHouse } from '../kits/plots';
 import { WOODS } from './woods';
-import { Pool, stocked, type Stock } from '../layers/settlements/pool';
+import { Pool, stockedNow, type Stock } from '../layers/settlements/pool';
 import { Names, numberSteps, ROW } from '../layers/settlements/stock';
 
 const FT = 1 / 6000, params = new URLSearchParams(location.search), root = document.getElementById('app')!;
@@ -97,7 +97,7 @@ async function start() {
     const parts = standing(item), keys = new Names(), mats = new Names(), work = numberSteps(parts, keys, mats, new Map());
     let s = work.next();
     while (!s.done) s = work.next();
-    stock = stocked(s.value, keys.list.map(pool.kind), mats.list, style);
+    stock = stockedNow(s.value, keys.list.map(pool.kind), mats.list, style);
     pool.want(stock, { houses: 1, walls: 1, fields: 1, ground: 1 });
     count = parts.length;
     const xs = parts.map((q) => q.x), zs = parts.map((q) => q.z), span = (v: number[]) => [Math.min(...v), Math.max(...v)];

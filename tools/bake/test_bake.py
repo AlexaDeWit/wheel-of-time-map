@@ -4,6 +4,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 from scipy import ndimage
@@ -16,7 +17,7 @@ import curves
 import example
 import plains
 import world as check
-from field import Biome
+from field import Biome, Field
 from noise import LAP, X_MIN, noise
 from ranges import Range
 
@@ -43,6 +44,15 @@ class Pieces(unittest.TestCase):
         y = np.linspace(1300, 1700, 400)
         west, east = (curves.in_ring(cap, np.full(400, x), y) for x in (X_MIN, X_MIN + LAP))
         np.testing.assert_array_equal(west, east)
+
+
+    def test_great_cities_stand_where_the_map_puts_them(self):  # site.test.ts has the other half
+        for case in json.loads((Path(__file__).parent / "stands.json").read_text()):
+            world = SimpleNamespace(places=[{"id": "city", "pos": [5, 7]}], shore_miles=lambda x, y, step: np.ones(len(x)),
+                                    river_lines={i: np.array(r) + [5, 7, 0] for i, r in enumerate(case["rivers"])})
+            x, y, r, fields = Field._place_cities(world, {"city": {"radiusFt": case["radiusFt"], "open": True}, "elsewhere": {"radiusFt": 9}})["city"]
+            self.assertLess(np.hypot(x - 5 - case["moved"][0], y - 7 - case["moved"][1]), 0.01, case["what"])
+            self.assertEqual((r, fields), (case["radiusFt"] / 6000, True))
 
 
 class Baked(unittest.TestCase):

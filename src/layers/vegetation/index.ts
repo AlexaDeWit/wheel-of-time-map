@@ -25,9 +25,10 @@ const WOOD = 0.35;
 const BIGGEST = 4;                    // times as wide as a tree is the wood it may stand for
 const REACH = 7, FARTHEST = 4.2;      // where the last trees sink away: times `near`, and miles
 const POWER = 0.75;                   // how fast they come to stand for more with distance
-const NEAR = { low: 0.7, mid: 1.2, high: 1.8 } as const;               // miles before they start to stand for others
-/** Within this many miles a tree has its trunk and all its boughs, give or take a fifth, so that no line shows. */
-const DETAIL = { low: 0.2, mid: 0.25, high: 0.35 } as const;
+const NEAR = { low: 1.2, mid: 1.5, high: 1.8 } as const;               // miles before they start to stand for others
+/** Within this many miles a tree has its trunk and all its boughs, give or take a fifth, so that no line shows. From
+ *  there a tree is some 20 points tall on a phone: small enough to change shape without being noticed. */
+const DETAIL = { low: 0.5, mid: 0.6, high: 0.8 } as const;
 /** Squares of trees kept: enough for all round the camera, and some to come back to. */
 const SLOTS = { low: 3_000, mid: 4_800, high: 7_000 } as const;
 /** Triangles drawn at once. With more in view, trees start to stand for their neighbours nearer by. */

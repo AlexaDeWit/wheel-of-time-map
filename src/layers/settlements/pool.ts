@@ -116,7 +116,8 @@ export interface Stock extends Numbers {
 const size = new Vector2();
 const blank = new Float32Array(BLOCK * PART), dye = new Color();
 /** Colours each part: its own brightness, times its dye if it has one. Dyed parts share one white material. */
-export function colour({ n, data, paint, mats, stale }: Stock, style: StylePack) {
+export function colour(stock: Stock, style: StylePack) { for (const steps = colourSteps(stock, style); !steps.next().done;); }
+export function* colourSteps({ n, data, paint, mats, stale }: Stock, style: StylePack): Generator<false, void> {
   const dyes: Color[] = [];
   const of = (at: number) => {
     const mat = Math.floor(paint[at] / 8), bar = mats[mat].indexOf('|');
@@ -124,27 +125,31 @@ export function colour({ n, data, paint, mats, stale }: Stock, style: StylePack)
   };
   const root = (v: number) => Math.min(255, Math.round(Math.sqrt(Math.max(0, v)) * 127));
   for (let i = 0; i < n; i++) {
+    if (i % 512 === 511) yield false;
     const o = i * PART, far = of(i * PAINT + 1);
     data[o + AT.far] = (root(far.b) * 256 + root(far.g)) * 256 + root(far.r); // square roots, each in steps of 1/127
     of(i * PAINT).toArray(data, o + AT.tint);
   }
   stale.fill(1);
 }
-/** Takes in what draft.ts made. `kinds` gives the pool's number for each of its keys. */
-export function stocked(numbers: Numbers, kinds: number[], mats: readonly string[], style: StylePack): Stock {
+/** Takes in what draft.ts made, a little at a time. `kinds` gives the pool's number for each of its keys. */
+export function* stocked(numbers: Numbers, kinds: number[], mats: readonly string[], style: StylePack): Generator<false, Stock> {
   const { n, data } = numbers, blocks = Math.ceil(n / BLOCK);
   for (let o = AT.kind; o < data.length; o += PART) data[o] = kinds[data[o]];
   const s = { ...numbers, mats, slots: new Int32Array(blocks).fill(-1), stale: new Uint8Array(blocks), shown: [], seen: 0 };
-  colour(s, style);
+  yield* colourSteps(s, style);
   return s;
 }
+
+/** The same in one go. */
+export function stockedNow(...of: Parameters<typeof stocked>): Stock { for (const steps = stocked(...of);;) { const step = steps.next(); if (step.done) return step.value; } }
 
 /** How much of a stock to draw, by use. */
 export interface Show { houses: number; quarters?: number; wards?: number; walls: number; fields: number; ground: number }
 /** Blocks on the card at once: all of a great city, and everything near the camera in full. */
-const BLOCKS = { low: 6_500, mid: 8_000, high: 12_000 } as const;
+const BLOCKS = { low: 8_500, mid: 10_000, high: 12_000 } as const;
 /** The most of one kind in view at once. */
-const ROOM = { low: 16_000, mid: 20_000, high: 32_000 } as const;
+const ROOM = { low: 18_000, mid: 26_000, high: 40_000 } as const;
 
 export class Pool {
   readonly picked: Picked;
