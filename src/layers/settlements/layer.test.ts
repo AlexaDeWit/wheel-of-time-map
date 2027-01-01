@@ -7,7 +7,7 @@ import { warmth } from '../../core/shader';
 import { Picked } from '../../core/picked';
 import settlements from './index';
 import { Use } from './plan';
-import { EASE, RISEN, uBlocks, uSeen } from './pool';
+import { EASE, Pool, RISEN, uBlocks, uSeen } from './pool';
 import { AT, BLOCK, LAYERED, PART, ROW } from './stock';
 import { SEEN } from './close';
 
@@ -198,12 +198,20 @@ describe('the settlements layer', { timeout: 60_000 }, () => {
     expect(rest.filter(([m]) => before.has(m)).length / rest.length).toBeGreaterThan(0.98);
   });
   // As tall as the city is wide, and seen from straight above: all of it comes within reach of near houses at once.
-  it.each([[800, 1.6, 5000], [1180, 0.69, 6000], [844, 0.46, 5000]])('does not bring near houses and take them away again over a whole city, on a screen %i tall', async (tall, aspect, feet) => {
+  // With a third less room than there is, as the steering has to hold whatever the limits are.
+  it.each([[800, 1.6, 5000, 0], [1180, 0.69, 6000, 0], [844, 0.46, 5000, 0], [1024, 1.33, 6000, 0], [1024, 1.33, 6000, 60], [1024, 1.33, 6000, 300]])('does not bring near houses and take them away again over a whole city, on a screen %i tall, %f wide, from %i feet at %i feet a second', async (tall, aspect, feet, speed) => {
+    const full = Pool.prototype.fullness;
+    vi.spyOn(Pool.prototype, 'fullness').mockImplementation(async function (this: Pool, cap: number) { return 1.5 * await full.call(this, cap); });
     const a = await start([CAEMLYN], 'low', [], tall, aspect), at: number[] = [];
     a.look([0, 0], feet, 0, -1.57);
     for (let i = 0; i < 80; i++) await a.run(12); // the shaders are warm by then
-    for (let i = 0; i < 30; i++) { await a.run(12); at.push(uSeen.value); expect(warmth.waiting).toBe(0); }
-    expect(Math.min(...at) / Math.max(...at)).toBeGreaterThan(0.99);
+    for (let i = 0; i < 30; i++) { a.look([0, (i * speed * 0.72) / MILE], feet, 0, -1.57); await a.run(12); at.push(uSeen.value); if (!speed) expect(warmth.waiting).toBe(0); }
+    let turns = 0, way = 0; // how often detail went from less to more and back
+    for (let i = 1, top = at[0], low = at[0]; i < at.length; i++) {
+      top = Math.max(top, at[i]); low = Math.min(low, at[i]);
+      if (at[i] < top * 0.97 && way !== -1) { way = -1; turns++; low = at[i]; } else if (at[i] > low * 1.03 && way !== 1) { way = 1; turns++; top = at[i]; }
+    }
+    expect(turns).toBeLessThan(speed ? 3 : 1);
   });
   it('lets details grow without a jump', async () => {
     const a = await start([CAEMLYN]), details = () => new Map(a.shown().filter((p) => p.big).map((p) => [p.id, p.size]));

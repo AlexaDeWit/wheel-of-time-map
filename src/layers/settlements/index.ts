@@ -232,9 +232,8 @@ const SPECK = 3.5;
 /** How far off things begin to show, as a share of what BEGINS asks for, and how thinly far houses stand. Both
  *  move slowly, so that a busy view loses detail without a jump. */
 let finer = 1, wanted = 1, thinned = 1, give = 1, /** How boldly `thinned` changes, and which way it last went. */ gain = 1, lately = 1;
-/** Where `finer` last proved too much. It stays below that until the camera has moved on. */
-let most = 1;
-const weighed = new Vector3(), wasAt = new Vector3(), wasFacing = new Vector3();
+/** The same two for `finer`. */
+let tuned = 1, turned = 1;
 /** Houses give way to blocks where a small one comes to about 3 pixels, and those to larger ones where they do. */
 function swapAt() {
   const far = (pixels() / SMALLEST[ctx.quality.tier]) * give;
@@ -316,9 +315,12 @@ function weigh() {
   asked = true;
   mine.fullness(cap).then((full) => { // at rest anywhere between 0.8 and 1, or the picture would never settle
     if (mine !== pool) return;
-    // From straight above, a whole city crosses the line at once. Without `most` its houses would come and go for ever.
-    if (full > 1) most = Math.max(0.35, then * 0.95);
-    if (full > 1 || full < 0.8) wanted = Math.min(most, Math.max(0.35, then * Math.min(1.1, Math.max(0.6, full ** -0.5))));
+    const off = full > 1 || (full < 0.8 && then < 0.99) ? Math.min(1.1, Math.max(0.6, full ** -0.5)) : 1;
+    // Not while the last change is still easing in, unless it makes things worse. Smaller steps each time one went too far, as in begin().
+    if (off === 1 || (Math.abs(wanted - then) > 0.01 && !(off < 1 && wanted > then))) return;
+    tuned = off < 1 === turned < 1 ? Math.min(1, tuned * 1.3) : Math.max(0.02, tuned * 0.4);
+    turned = off;
+    wanted = Math.min(1, Math.max(0.35, then * off ** tuned));
   }).catch(() => { /* the card was taken away */ }).finally(() => { if (mine === pool) asked = false; });
 }
 
@@ -447,8 +449,6 @@ const settlements: Layer = {
     waiting.clear();
     give += (Math.sqrt(thinned) - give) * Math.min(1, f.dt);
     swapAt();
-    const { pos: [x, y], altitudeMiles: up } = ctx.flight, ahead = camera.getWorldDirection(new Vector3());
-    if (weighed.set(x, y, up).distanceTo(wasAt) > 1e-3 * up || ahead.distanceTo(wasFacing) > 1e-3) { most = Math.min(1, most * (1 + f.dt * 0.15)); wasAt.copy(weighed); wasFacing.copy(ahead); }
     uSeen.value = (k / BEGINS[quality.tier]) * (finer += (wanted - finer) * Math.min(1, f.dt * 3));
     // Lay out and seat towns a few milliseconds at a time, the largest on screen first. A machine that draws only a
     // few frames a second may take longer, or its towns would never be done.
@@ -506,7 +506,7 @@ const settlements: Layer = {
     for (const t of towns) for (const d of [...t.districts, ...t.old]) { colour(d.far, style); if (d.close?.taking) leave(d); else if (d.close?.stock) colour(d.close.stock, style); }
     lookAll();
   },
-  dispose() { stop?.(); pool.dispose(); desk.dispose(); waiting.clear(); if (counted) { warmth.waiting--; counted = false; } towns = []; todo = []; near.clear(); asked = false; finer = wanted = most = thinned = give = gain = lately = 1; stood.miles = Infinity; },
+  dispose() { stop?.(); pool.dispose(); desk.dispose(); waiting.clear(); if (counted) { warmth.waiting--; counted = false; } towns = []; todo = []; near.clear(); asked = false; finer = wanted = tuned = turned = thinned = give = gain = lately = 1; stood.miles = Infinity; },
 };
 const row = new Float32Array(ROW);
 export default settlements;
