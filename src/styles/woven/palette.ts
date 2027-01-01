@@ -32,7 +32,13 @@ export const trees: Record<Species, readonly [leaves: string, others: string, ba
   scrub: ['#9a944c', '#b29a50', '#624c3e'], blighted: ['#7d5a40', '#6a3d55', '#343027'],
 };
 
-export const sky = ['#edc278', '#d98047', '#ad4545', '#702b4f', '#3b2454', '#21173d'] as const; // horizon to zenith
+export const sky = ['#edc278', '#d98047', '#ad4545', '#702b4f', '#3b2454', '#21173d'] as const; // horizon to zenith, at dawn and dusk and from orbit
+export const noonSky = ['#f4dfae', '#e3bd86', '#b9ab95', '#7596a0', '#477590', '#305879'] as const;
+export const nightSky = ['#6a5a8c', '#54487c', '#40366a', '#302756', '#231c47', '#1a1538'] as const;
+/** What the hour does to every dye: multipliers, not colours to see. */
+export const hours = { night: '#8a93c8', low: '#ffb78c' } as const;
+/** The moon: the white Flame and the black Fang. */
+export const moon = { flame: '#f6ecd6', fang: '#120d1f', rim: '#a79bb8' } as const;
 export const thread = {
   gold: '#e6b354', linen: '#e2cfa6', haze: '#cc7a4f', star: '#f2dba6',
   shade: '#75618f', // what shadow does to a dye: a multiplier, not a colour to see

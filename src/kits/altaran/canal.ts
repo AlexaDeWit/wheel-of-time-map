@@ -29,7 +29,7 @@ const rail = (m: Model, n: number, broken: boolean) => {
 };
 const SIZE: Form['size'] = [2 * SPAN, 11, 31], SW = 9, SD = 8, SH = 9;
 
-const board = (fine: (m: Model) => void, plain: (m: Model) => void): Form => ({ size: [2.6, 2.2, 0.16], stretch: 2.6, fine, plain });
+export const board = (fine: (m: Model) => void, plain: (m: Model) => void): Form => ({ size: [2.6, 2.2, 0.16], stretch: 2.6, fine, plain });
 const round = (x: number, y: number, r: number, n: number): P[] => Array.from({ length: n }, (_, i): P => { const a = (i / n) * Math.PI * 2; return [x + r * Math.cos(a), y + r * Math.sin(a)]; });
 const fish = (m: Model, x: number, y: number, k: number) => m.plate([[x + 0.55 * k, y], [x + 0.25 * k, y + 0.2 * k], [x - 0.25 * k, y + 0.16 * k], [x - 0.5 * k, y], [x - 0.25 * k, y - 0.16 * k], [x + 0.25 * k, y - 0.2 * k]], 0, 0.1).plate([[x - 0.45 * k, y], [x - 0.8 * k, y + 0.26 * k], [x - 0.68 * k, y], [x - 0.8 * k, y - 0.26 * k]], 0, 0.1);
 

@@ -20,7 +20,7 @@ const SHOP: Say[] = [
 ];
 
 interface Kind { row?: boolean; poor?: boolean; shop?: boolean; farm?: boolean }
-function house(b: Raise, p: Plot, { row = false, poor = false, shop = false, farm = false }: Kind) {
+export function house(b: Raise, p: Plot, { row = false, poor = false, shop = false, farm = false }: Kind) {
   const { w, deep, h, rise, storeys, body, roof, place } = p, t = { w, deep, rise, up: h }, floor = h / storeys, sides = b.walls(w, deep);
   b.put('body', body, 0, 0, 0, { size: [w, h, deep], as: 'walls', seen: 0 });
   if (row) pitched(b, t, roof, body, { as: 'roof', place }); else hipped(b, t, roof, { as: 'roof' });
