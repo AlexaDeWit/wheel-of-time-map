@@ -89,12 +89,12 @@ function gully(x: number, y: number, sx: number, sy: number, seed: number): numb
   const i0 = Math.floor(x), j0 = Math.floor(y);
   let sum = 0, total = 0;
   for (let j = j0 - 1; j <= j0 + 1; j++) for (let i = i0 - 1; i <= i0 + 1; i++) {
-    const h = hash(i, j, seed), dx = x - i - h, dy = y - j - ((h * 977) % 1), w = Math.max(0, 1 - (dx * dx + dy * dy) / 2.25);
+    const h = hash(i, j, seed), dx = x - i - h, dy = y - j - ((h * 977) % 1), w = Math.max(0, 1 - dx * dx - dy * dy);
     if (!w) continue;
     sum += Math.cos((dx * sy - dy * sx) * 2 * Math.PI) * w * w;
     total += w * w;
   }
-  return total ? sum / total : 0;
+  return sum / (total + 0.05); // no jump where the last point comes into reach
 }
 
 const rough = new Float32Array(N * N), roughUp = new Float32Array(N * N);
@@ -161,7 +161,8 @@ function blendOpenEdges({ id, open }: Job, d: TileData, far: TileData) {
       near = Math.min(near, Math.hypot(Math.max(0, x), Math.max(0, y)));
     }
     if (near >= BAND) continue;
-    const t = near / BAND, w = t * t * (3 - 2 * t), n = r * N + c;
+    // The sample beside the edge is left grown too, because it gives the edge its slope.
+    const t = Math.max(0, near - 1) / (BAND - 1), w = t * t * (3 - 2 * t), n = r * N + c;
     const mix = (a: number, b: number) => a + (b - a) * w;
     d.heightFt[n] = mix(far.heightFt[n], d.heightFt[n]);
     d.trees[n] = mix(far.trees[n], d.trees[n]);
