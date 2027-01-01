@@ -8,7 +8,7 @@ const folk: Folk = {
     {
       id: 'farmer', name: 'A farmer', build: { frame: 'man' }, tall: [5.5, 6], weight: 3, moves: ['walk', 'hoe', 'stand'],
       dyes: { a: ['russet', 'green', 'blue', 'brown'], b: ['cream', 'undyed'], c: ['graybrown', 'darkbrown', 'navy'], d: ['red', 'yellow', 'sky', 'gold'] },
-      wear: (t) => t.flesh().shirt('b').breeches('c', { baggy: 0.12, to: 0.78, stitch: 'd' }).boots('leather').coat({ hem: 0.44, open: 8, edge: 'd', sleeves: { cuff: 'd' } }).furCollar('darkbrown').hair('short').beard('forked'),
+      wear: (t) => t.flesh().shirt('b').breeches('c', { baggy: 0.12, to: 0.63, stitch: 'd' }).boots('leather').coat({ hem: 0.44, open: 8, edge: 'd', sleeves: { cuff: 'd' } }).furCollar('darkbrown').hair('short').beard('forked'),
       says: [book('Baggy breeches stitched with bright patterns, and a narrow collar of fur.', 'NS 15', 'NS 20'), book('Many men of Kandor fork their beards.', 'LoC 5', 'LoC 10')],
     },
     {
@@ -20,7 +20,7 @@ const folk: Folk = {
     {
       id: 'merchant', name: 'A merchant of the guild', build: { frame: 'man', girth: 1.14, belly: 0.5 }, tall: [5.5, 6], weight: 1, moves: ['listen', 'talk', 'walk'],
       dyes: { a: ['navy', 'darkgreen', 'plum', 'charcoal'], c: ['charcoal', 'darkbrown'] },
-      wear: (t) => t.flesh().breeches('c', { to: 0.75 }).boots('black').coat({ hem: 0.3 }).furCollar('black').chains('silver', { n: 4 }).hair('back').beard('forked'),
+      wear: (t) => t.flesh().breeches('c', { to: 0.62 }).boots('black').coat({ hem: 0.3 }).furCollar('black').chains('silver', { n: 4 }).hair('back').beard('forked'),
       says: [book('Silver chains across the chest are the sign of the merchants\' guild. Many wear earrings too.', 'NS 4', 'NS 15', 'LoC 5'), guess('The number of chains.', 'The books tell that they mean something, and not to everyone what.')],
     },
     {
@@ -32,7 +32,7 @@ const folk: Folk = {
     {
       id: 'guard', name: 'A city guard', build: { frame: 'man', girth: 1.06 }, tall: [5.6, 6.1], weight: 0.7, moves: ['guard'],
       dyes: {},
-      wear: (t) => t.flesh({ fists: true }).breeches('graybrown', { to: 0.75 }).boots('darkleather').mail('darksteel', 0.38).surcoat('green', { badge: 'red', device: 'horse', hem: 0.33 }).belt('leather', { off: 0.19 }).sword().helmet('pot').spear(7.5, 3.3),
+      wear: (t) => t.flesh({ fists: true }).breeches('graybrown', { to: 0.62 }).boots('darkleather').mail('darksteel', 0.38).surcoat('green', { badge: 'red', device: 'horse', hem: 0.33 }).belt('leather', { off: 0.23 }).sword().helmet('pot').spear(7.5, 3.3),
       says: [book('A green tabard with the Red Horse of Kandor.', 'NS 22'), guess('The mail and the plain helmet.', 'To go with the tabard.')],
     },
     {

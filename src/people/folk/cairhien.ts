@@ -31,7 +31,7 @@ const folk: Folk = {
     {
       id: 'lord', name: 'A young lord', build: { frame: 'man' }, tall: [5.2, 5.7], weight: 0.4, moves: ['stand', 'walk'],
       dyes: { a: ['black', 'navy'], d: ['red', 'blue', 'gold'], e: ['white', 'green', 'yellow'], skin: ['skin1'] },
-      wear: (t) => t.flesh().shirt('white').breeches('black', { to: 0.75 }).boots('black').coat({ hem: 0.3, stripes: [...slashes(7, ['d', 'e']), ...[0, 1, 2, 3].map((i) => ({ y: [0.5 - i * 0.035, 0.512 - i * 0.035] as const, ink: i % 2 ? ('d' as const) : ('e' as const), wide: 44 }))] }).sword().hair('frontshaved').powder(),
+      wear: (t) => t.flesh().shirt('white').breeches('black', { to: 0.62 }).boots('black').coat({ hem: 0.3, stripes: [...slashes(7, ['d', 'e']), ...[0, 1, 2, 3].map((i) => ({ y: [0.5 - i * 0.035, 0.512 - i * 0.035] as const, ink: i % 2 ? ('d' as const) : ('e' as const), wide: 44 }))] }).sword().hair('frontshaved').powder(),
       says: [book('The higher the house, the farther the slashes run down the coat. Younger lords have taken to shaving and powdering the front of their heads as soldiers do.', 'TFoH 46', 'ACoS 5')],
     },
     {

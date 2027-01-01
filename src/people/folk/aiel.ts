@@ -11,19 +11,19 @@ const folk: Folk = {
     {
       id: 'warrior', name: 'A warrior', build: { frame: 'man', girth: 1.04 }, tall: [6, 6.6], weight: 2.5, moves: ['stand', 'walk', 'squat'],
       dyes: { a: ['graybrown', 'brown', 'tan', 'gray'], c: ['graybrown', 'brown', 'gray'], d: ['graybrown', 'tan', 'gray'] },
-      wear: (t) => t.flesh({ fists: true }).breeches('c', { baggy: 0.03, to: 0.75 }).boots('tan', { to: 0.28, laced: true }).coat({ hem: 0.42, belt: 'leather', collar: 'none' }).patches(['graybrown', 'tan', 'gray']).belt('leather', { knife: true }).shoufa('d').slung('spears').hair('cropped').tail().buckler('leather'),
+      wear: (t) => t.flesh({ fists: true }).breeches('c', { baggy: 0.03, to: 0.54 }).boots('tan', { to: 0.28, laced: true }).coat({ hem: 0.42, belt: 'leather', collar: 'none' }).patches(['graybrown', 'tan', 'gray']).belt('leather', { knife: true }).shoufa('d').slung('spears').hair('cropped').tail().buckler('leather'),
       says: [book('The cadin\'sor is a coat and breeches, with soft boots laced to the knee.', 'TGH 28', 'TSR 50'), book('A round shield of hide, short spears in the same hand, a cased bow on the back, a quiver and a heavy knife.', 'TGH 28', 'TDR 38'), book('Short hair, but for a tail at the nape. The cloth round the neck wraps the head, and its black veil goes up before he kills.', 'TGH 28')],
     },
     {
       id: 'maiden', name: 'A Maiden of the Spear', build: { frame: 'woman', girth: 1 }, tall: [5.6, 6.1], weight: 2, moves: ['stand', 'walk', 'squat'],
       dyes: { a: ['graybrown', 'brown', 'tan', 'gray'], c: ['graybrown', 'brown', 'gray'], d: ['graybrown', 'tan', 'gray'] },
-      wear: (t) => t.flesh({ fists: true }).breeches('c', { baggy: 0.03, to: 0.75 }).boots('tan', { to: 0.28, laced: true }).coat({ hem: 0.42, belt: 'leather', collar: 'none' }).patches(['graybrown', 'tan', 'gray']).belt('leather', { knife: true }).shoufa('d').slung('spears').hair('cropped').tail().buckler('leather'),
+      wear: (t) => t.flesh({ fists: true }).breeches('c', { baggy: 0.03, to: 0.54 }).boots('tan', { to: 0.28, laced: true }).coat({ hem: 0.42, belt: 'leather', collar: 'none' }).patches(['graybrown', 'tan', 'gray']).belt('leather', { knife: true }).shoufa('d').slung('spears').hair('cropped').tail().buckler('leather'),
       says: [book('Maidens dress, arm and crop their hair as the men do.', 'TDR 38', 'TSR 50')],
     },
     {
       id: 'craftsman', name: 'A craftsman', build: { frame: 'man' }, tall: [5.9, 6.5], weight: 1.5, moves: ['hammer', 'stand'],
       dyes: { a: ['graybrown', 'brown', 'tan'], c: ['graybrown', 'brown'], d: ['tan', 'gray'] },
-      wear: (t) => t.flesh({ fists: true }).breeches('c', { baggy: 0.03, to: 0.75 }).boots('tan', { to: 0.28, laced: true }).coat({ hem: 0.42, belt: 'leather', collar: 'none' }).shoufa('d', { veil: null }).hair('cropped').hammer(),
+      wear: (t) => t.flesh({ fists: true }).breeches('c', { baggy: 0.03, to: 0.54 }).boots('tan', { to: 0.28, laced: true }).coat({ hem: 0.42, belt: 'leather', collar: 'none' }).shoufa('d', { veil: null }).hair('cropped').hammer(),
       says: [book('He wears the cadin\'sor too, but with a small knife, and his shoufa has no black veil.', 'TSR 50'), guess('He strikes with a hammer.', 'The Aiel have smiths, whom they call blacksmiths as others do.')],
     },
     {
@@ -41,13 +41,13 @@ const folk: Folk = {
     {
       id: 'girl', name: 'A girl', build: { frame: 'child', woman: true }, tall: [3.5, 4.9], weight: 1, moves: ['stand', 'walk'],
       dyes: { a: ['graybrown', 'brown', 'tan'], d: ['red', 'sky', 'gold'] },
-      wear: (t) => t.flesh().bareLegs().barefoot().dress({ hem: 0.25, flare: 0.22, sleeves: { to: 0.5 } }).hair('back').braids({ to: 0.74, ribbons: 'd' }),
+      wear: (t) => t.flesh({ arms: true }).bareLegs().barefoot().dress({ hem: 0.25, flare: 0.22, sleeves: { to: 0.5 } }).hair('back').braids({ to: 0.74, ribbons: 'd' }),
       says: [book('Two braids tied with ribbons, one over each ear, until she is about twelve. She goes barefoot in a short dress.', 'TSR 50')],
     },
     {
       id: 'boy', name: 'A small boy', build: { frame: 'child' }, tall: [3.1, 4.3], weight: 1, moves: ['walk', 'squat'],
       dyes: { a: ['graybrown', 'graybrown', 'tan'] },
-      wear: (t) => t.flesh().bareLegs().barefoot().dress({ hem: 0.2, flare: 0.16, neck: 'round', sleeves: { to: 0.55, loose: 0.05 } }).hair('cropped').tail(),
+      wear: (t) => t.flesh({ arms: true }).bareLegs().barefoot().dress({ hem: 0.2, flare: 0.16, neck: 'round', sleeves: { to: 0.55, loose: 0.05 } }).hair('cropped').tail(),
       says: [book('Small boys run barefoot in robes of gray and brown.', 'TSR 50'), guess('His hair is cut like a man\'s.', 'The books don\'t say.')],
     },
     {

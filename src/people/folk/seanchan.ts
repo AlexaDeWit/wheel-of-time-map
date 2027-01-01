@@ -10,8 +10,8 @@ const folk: Folk = {
   looks: [
     {
       id: 'soldier', name: 'A soldier', build: { frame: 'man', girth: 1.06 }, tall: [5.5, 6.1], weight: 1.5, moves: ['guard'],
-      dyes: { a: ['blue', 'green', 'crimson', 'navy'], d: ['gold', 'yellow', 'silver'], e: ['white', 'blue', 'crimson'] },
-      wear: (t) => t.flesh({ fists: true }).breeches('charcoal', { to: 0.75 }).boots('black').segments(['a', 'd']).sword().helmet('insect', 'a', { trim: 'd', plume: 'e' }).spear(7.5, 3.4, { tassel: 'e' }),
+      dyes: { a: ['blue', 'green', 'crimson', 'navy'], d: ['gold', 'black', 'rust'], e: ['white', 'blue', 'crimson'] },
+      wear: (t) => t.flesh({ fists: true }).breeches('charcoal', { to: 0.62 }).boots('black').segments(['a', 'd']).sword().helmet('insect', 'a', { trim: 'd', plume: 'e' }).spear(7.5, 3.4, { tassel: 'e' }),
       says: [book('Lacquered plates that overlap, striped in bright colors, and a helmet like the head of a great insect, jaws and all. Thin plumes mark an officer.', 'TGH 29', 'TGH 40', 'CoT 1'), guess('Which colors go together.', 'The books tell several regiments apart by them.')],
     },
     {
@@ -41,7 +41,7 @@ const folk: Folk = {
     {
       id: 'settler', name: 'A settler', build: { frame: 'man', girth: 1.06 }, tall: [5.4, 6], weight: 3, moves: ['shoulder', 'hoe', 'walk'],
       dyes: { a: ['graybrown', 'blue', 'rust', 'green'], b: ['undyed', 'tan'], c: ['brown', 'gray', 'darkbrown'] },
-      wear: (t) => t.flesh().breeches('c', { baggy: 0.07, to: 0.8 }).boots('leather', { to: 0.18 }).shirt('a', { hem: 0.36, loose: 0.05 }).sash('b').hair('short').hat('cone', 'straw').sack('tan'),
+      wear: (t) => t.flesh().breeches('c', { baggy: 0.07, to: 0.75 }).boots('leather', { to: 0.18 }).shirt('a', { hem: 0.36, loose: 0.05 }).sash('b').hair('short').hat('cone', 'straw').sack('tan'),
       says: [book('Farmers and craftsfolk came across the ocean by the thousand, to stay.', 'WH 14', 'CoT 1'), guess('Everything he wears.', 'The books never say how these settlers dress.')],
     },
     {
@@ -53,7 +53,7 @@ const folk: Folk = {
     {
       id: 'elder', name: 'An old settler', build: { frame: 'elder' }, tall: [5.2, 5.7], weight: 0.8, moves: ['staff', 'squat'],
       dyes: { a: ['graybrown', 'blue', 'gray'], c: ['brown', 'charcoal'], b: ['undyed'] },
-      wear: (t) => t.flesh().breeches('c', { baggy: 0.07, to: 0.8 }).boots('leather', { to: 0.18 }).shirt('a', { hem: 0.34, loose: 0.05 }).sash('b').hair('thin').beard('shaven-lip').shaft(5, 3.1),
+      wear: (t) => t.flesh().breeches('c', { baggy: 0.07, to: 0.75 }).boots('leather', { to: 0.18 }).shirt('a', { hem: 0.34, loose: 0.05 }).sash('b').hair('thin').beard('shaven-lip').shaft(5, 3.1),
       says: [guess('Everything he wears.', 'The books never say how these settlers dress.')],
     },
     {

@@ -24,7 +24,7 @@ const folk: Folk = {
     {
       id: 'farmer', name: 'A farmer at market', build: { frame: 'man', girth: 1.08 }, tall: [5.5, 6.05], weight: 2, moves: ['shoulder', 'walk'],
       dyes: { a: ['graybrown', 'brown', 'gray'], b: ['undyed'], c: ['darkbrown', 'graybrown'], e: ['brown', 'straw', 'graybrown'] },
-      wear: (t) => t.flesh().shirt('b', { open: 20 }).breeches('c', { baggy: 0.05 }).boots('leather').vest('a', { hem: 0.5 }).belt('leather').hair('short').hat('brim', 'e').sack(),
+      wear: (t) => t.flesh().breeches('c', { baggy: 0.05 }).shirt('b', { open: 20 }).boots('leather').vest('a', { hem: 0.5 }).belt('leather').hair('short').hat('brim', 'e').sack(),
       says: [book('Farmers come to the city in rough wool.', 'LoC 10'), guess('The hat, the vest and the sack.', 'To tell him from the people of the town.')],
     },
     {
@@ -36,13 +36,13 @@ const folk: Folk = {
     {
       id: 'merchant', name: 'A merchant', build: { frame: 'man', girth: 1.15, belly: 0.6 }, tall: [5.5, 6], weight: 1, moves: ['talk', 'walk', 'listen'],
       dyes: { a: ['charcoal', 'plum', 'navy', 'darkgreen'], b: ['white'], c: ['charcoal', 'darkbrown'], d: ['gold', 'crimson', 'teal'] },
-      wear: (t) => t.flesh().shirt('b').breeches('c', { to: 0.75 }).boots('darkleather').coat({ hem: 0.32, open: 12, edge: 'd', buttons: 'brass', sleeves: { cuff: 'd' } }).vest('d', { hem: 0.55, open: 4 }).hair('back'),
+      wear: (t) => t.flesh().shirt('b').breeches('c', { to: 0.62 }).boots('darkleather').coat({ hem: 0.32, open: 12, edge: 'd', buttons: 'brass', sleeves: { cuff: 'd' } }).vest('d', { hem: 0.55, open: 4 }).hair('back'),
       says: [book('Merchants wear a finer and better cut wool than the crowd round them.', 'LoC 10'), guess('The bright vest and the trimmed edges.', 'To show what he can afford.')],
     },
     {
       id: 'guard', name: 'One of the Queen\'s Guard', build: { frame: 'man', girth: 1.06 }, tall: [5.7, 6.2], weight: 0.5, moves: ['guard'],
       dyes: {},
-      wear: (t) => t.flesh({ fists: true }).breeches('charcoal', { to: 0.75 }).boots('black').coat({ hem: 0.36, ink: 'crimson', split: 10, collar: 'none', sleeves: { cuff: 'white' } }).plate('steel').coatCollar('white').cloak('crimson', { hem: 0.12, open: 44, hood: 'none' }).hair('short').helmet('barred').sword().spear(8, 3.4),
+      wear: (t) => t.flesh({ fists: true }).breeches('charcoal', { to: 0.62 }).boots('black').coat({ hem: 0.36, ink: 'crimson', split: 10, collar: 'none', sleeves: { cuff: 'white' } }).plate('steel').coatCollar('white').cloak('crimson', { hem: 0.12, open: 44, hood: 'none' }).hair('short').helmet('barred').sword().spear(8, 3.4),
       says: [book('A red coat and cloak, a bright breastplate with a long white collar laid over it, and a conical helmet with bars before the face.', 'TDR 39', 'TFoH 1', 'TFoH 55', 'LoC 5')],
     },
     {

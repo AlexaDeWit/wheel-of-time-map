@@ -8,11 +8,12 @@ import { warmth } from '../core/shader';
 import { applyCss, loadStyle } from '../core/styles';
 import type { Say } from '../kits/format';
 import { humanBones, keyOf, modelOf, somebody, speedOf } from '../people/cast';
-import { Crowd, clothOf, type Person } from '../people/crowd';
+import { Crowd, clothOf, type Model, type Person } from '../people/crowd';
 import { allFolk } from '../people/folk';
 import type { Folk, Look } from '../people/format';
-import { FRAMES, type Frame } from '../people/human';
-import { MOVES, walks, type MoveName } from '../people/moves';
+import { B, FRAMES, measures, type Frame } from '../people/human';
+import { MOVES, placeOf, seatOf, walks, type MoveName } from '../people/moves';
+import { Shape } from '../people/shape';
 import { seeded } from '../layers/settlements/random';
 import { el, openStage } from './stage';
 
@@ -24,7 +25,7 @@ interface Item { id: string; name: string; group: string; who(): Stood[]; says: 
 function street(folks: readonly Folk[], n: number, long: number, wide: number, seed = 5): Stood[] {
   const rng = seeded(seed), all = folks.flatMap((folk) => folk.looks.flatMap((look) => Array.from({ length: Math.round((look.weight ?? 1) * 4) }, () => ({ folk, look }))));
   return Array.from({ length: n }, (_, i) => {
-    const one = all[Math.floor(rng() * all.length)], go = one.look.moves.filter(walks), still = one.look.moves.filter((m) => !walks(m)), moving = (rng() < 0.62 && go.length) || !still.length, side = rng() < 0.5 ? 1 : -1;
+    const one = all[Math.floor(rng() * all.length)], go = one.look.moves.filter(walks), still = one.look.moves.filter((m) => !walks(m) && m !== 'ride'), moving = (rng() < 0.62 && go.length) || !still.length, side = rng() < 0.5 ? 1 : -1;
     const list = moving && go.length ? go : still, move = list[Math.floor(rng() * list.length)];
     return { ...one, seed: i + 1, move, x: walks(move) ? (rng() - 0.5) * wide * 0.8 : side * wide * (0.36 + 0.14 * rng()), z: (rng() - 0.5) * long, yaw: walks(move) ? (side > 0 ? 0 : Math.PI) : rng() * 6.28, ...(walks(move) && { until: long / 2 }) };
   });
@@ -40,6 +41,16 @@ for (const frame of FRAMES) {
   if (wears) items.push({ id: `moves/${frame}`, name: { man: 'A man', woman: 'A woman', elder: 'Somebody old', child: 'A child' }[frame as Frame], group: 'What they do', says: [], tags: MOVES, who: () => MOVES.map((move, i) => ({ ...wears, move, seed: 4, x: -((i % 7) - 3) * 4.4, z: Math.floor(i / 7) * 9 })), back: 27, yaw: 0, pitch: 0.34 });
 }
 for (const n of [500, 2000, 5000]) items.push({ id: `crowd/${n}`, name: `${n.toLocaleString('en')} people`, group: 'Crowds', about: 'From every land at once, to see what a crowd costs.', says: [], who: () => street(allFolk, n, 20 + n * 0.28, 60), back: 90, yaw: 0.1, pitch: 0.2 });
+
+/** What they sit on here: a stool, and a trestle where a horse will be. It stands still with the hips of whoever sits on it. */
+function seat(frame: Frame, move: 'sit' | 'ride'): Model {
+  const { tall: T, hip } = measures[frame], top = (hip - 0.05) * T, down = top - (seatOf(frame, move) + 0.008) * T, s = new Shape(), weigh = () => [[B.hips, 1]] as const;
+  const leg = (x: number, z: number, out: number) => s.tube([[x + out, down, z * 1.15], [x, top - 0.1, z]], () => 0.06, 6, { weigh, paint: 'wood' });
+  if (move === 'sit') { s.box([-0.6, top - 0.12, -0.5], [0.6, top, 0.45], weigh, ['wood', 1.1]); for (const x of [-0.45, 0.45]) for (const z of [-0.36, 0.32]) leg(x, z, 0); }
+  else { s.tube([[0, top - 0.5, -1.7], [0, top - 0.5, 1.5]], () => [0.5, 0.5], 12, { weigh, paint: (_, v) => ['wood', v > 0.3 && v < 0.6 ? 0.8 : 1.1] }); for (const x of [-0.3, 0.3]) for (const z of [-1.3, 1.1]) leg(x, z, x); }
+  const skin = s.done();
+  return { id: `seat/${frame}/${move}`, tall: T, levels: [skin, skin, skin] };
+}
 
 const HEAD: Record<Basis, string> = { book: 'From the books', inferred: 'Follows from the books', history: 'Imagined from history', guess: 'Imagined for this map' };
 async function start() {
@@ -70,6 +81,8 @@ async function start() {
       crowd.model(modelled(s.folk, s.look));
       const p = somebody(s.folk, s.look, s.seed, s.move);
       const own = crowd.add({ ...p, x: s.x, z: s.z, yaw: s.yaw ?? Math.PI });
+      const on = MOVES.find((m) => (m === 'sit' || m === 'ride') && placeOf(s.look.build.frame, m) === p.move) as 'sit' | 'ride' | undefined;
+      if (on) { const model = seat(s.look.build.frame, on); crowd.model(model); crowd.add({ ...own, model: model.id, girth: 1, dyes: {} }); }
       if (s.until && s.move) walkers.push({ p: own, speed: speedOf(s.look, p, s.move), until: s.until });
     }
     spots = (item.tags ?? []).map((_, i) => ({ x: who[i].x, z: who[i].z - 1.1 }));

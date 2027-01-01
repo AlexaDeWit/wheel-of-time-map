@@ -8,13 +8,13 @@ const folk: Folk = {
     {
       id: 'armsman', name: 'An armsman', build: { frame: 'man', girth: 1.04 }, tall: [5.6, 6.15], weight: 1.5, moves: ['stand', 'walk'],
       dyes: { a: ['black', 'charcoal', 'green', 'navy'] },
-      wear: (t) => t.flesh().breeches('charcoal', { to: 0.75 }).boots('black', { to: 0.26, turned: 'darkleather' }).coat({ hem: 0.38, belt: 'leather', buttons: 'silver', sleeves: { slash: 'red' } }).bells(0.27).slung('sword').hair('back').braids({ bells: true }),
+      wear: (t) => t.flesh().breeches('charcoal', { to: 0.58 }).boots('black', { to: 0.26, turned: 'darkleather' }).coat({ hem: 0.38, belt: 'leather', buttons: 'silver', sleeves: { slash: 'red' } }).bells(0.27).slung('sword').hair('back').braids({ bells: true }),
       says: [book('Sleeves slashed with red, bells on the coat and on the turned-down tops of the boots, and a sword across the back.', 'NS 4', 'NS 19', 'LoC 10'), guess('One sword and not two.', 'Some carry a pair.')],
     },
     {
       id: 'townsman', name: 'A townsman', build: { frame: 'man' }, tall: [5.5, 6], weight: 3, moves: ['talk', 'walk', 'stand'],
       dyes: { a: ['brown', 'green', 'russet', 'navy'], b: ['cream'], c: ['charcoal', 'darkbrown', 'graybrown'] },
-      wear: (t) => t.flesh().shirt('b').breeches('c', { baggy: 0.04, to: 0.75 }).boots('leather', { to: 0.25, turned: 'darkleather' }).coat({ hem: 0.38, open: 8, buttons: 'silver' }).hair('back').braids({ bells: true }),
+      wear: (t) => t.flesh().shirt('b').breeches('c', { baggy: 0.04, to: 0.58 }).boots('leather', { to: 0.25, turned: 'darkleather' }).coat({ hem: 0.38, open: 8, buttons: 'silver' }).hair('back').braids({ bells: true }),
       says: [inferred('His braids carry bells, like a soldier\'s.', 'The books call it the fashion of the country.', 'NS 4', 'LoC 30'), guess('The plain sleeves.', 'To tell him from men at arms.')],
     },
     {
@@ -26,7 +26,7 @@ const folk: Folk = {
     {
       id: 'elder', name: 'An old man', build: { frame: 'elder' }, tall: [5.3, 5.8], weight: 0.8, moves: ['staff', 'sit'],
       dyes: { a: ['gray', 'brown', 'navy'], c: ['charcoal', 'darkbrown'] },
-      wear: (t) => t.flesh().shirt('cream').breeches('c', { to: 0.75 }).boots('leather', { to: 0.24, turned: 'darkleather' }).coat({ hem: 0.33, buttons: 'silver' }).hair('back').braids({ bells: true }).shaft(5, 3.1),
+      wear: (t) => t.flesh().shirt('cream').breeches('c', { to: 0.58 }).boots('leather', { to: 0.24, turned: 'darkleather' }).coat({ hem: 0.33, buttons: 'silver' }).hair('back').braids({ bells: true }).shaft(5, 3.1),
       says: [inferred('Gray braids, with their bells.', 'The books call it the fashion of the country.', 'NS 4', 'LoC 30'), guess('The stick.', 'For his age.')],
     },
     {
