@@ -54,6 +54,17 @@ class Pieces(unittest.TestCase):
         np.testing.assert_array_equal(west, east)
 
 
+    def test_an_ice_cap_is_ice_to_its_shore(self):
+        ring = [[X_MIN, 1500], [-9000, 1400], [0, 1550], [X_MIN + LAP, 1500], [X_MIN + LAP, 2435], [X_MIN, 2435]]
+        world = Field([{"id": "cap", "kind": "land", "ring": ring}, {"id": "cap", "kind": "ground", "biome": "Ice", "ring": ring, "edgeMiles": 30}])
+        x, y = (a.ravel() for a in np.meshgrid(np.arange(X_MIN, X_MIN + LAP, 60.0), np.arange(1200, 1700, 20.0)))
+        ice = np.zeros(len(x))
+        for _, _, at, share, _ in world.ground_weights(x, y, 8):
+            ice[at] = share
+        shore = world.shore_miles(x, y, 8)
+        self.assertEqual(((shore > 0) & (ice < 0.5)).sum(), 0)
+        self.assertEqual(((shore < -150) & (ice > 0.5)).sum(), 0)
+
     def test_great_cities_stand_where_the_map_puts_them(self):  # site.test.ts has the other half
         for case in json.loads((Path(__file__).parent / "stands.json").read_text()):
             world = SimpleNamespace(places=[{"id": "city", "pos": [5, 7]}], shore_miles=lambda x, y, step: np.ones(len(x)),

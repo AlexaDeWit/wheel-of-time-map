@@ -96,7 +96,8 @@ class Field:
         self.ground = []
         for f in by.get("ground", []):
             edge = float(f.get("edgeMiles", 10))
-            rings = [natural(r, True, 0.3, seed_of(f["id"]), None, 4, 1.2 * edge) for r in f.get("rings", [f.get("ring")])]
+            own = [ring for l, ring in self.all_coasts if l["id"] == f["id"]] if f["biome"] == "Ice" else []  # an ice cap is ice to its very shore
+            rings = own or [natural(r, True, 0.3, seed_of(f["id"]), None, 4, 1.2 * edge) for r in f.get("rings", [f.get("ring")])]
             self.ground.append((B[f["biome"]], f.get("trees"), edge, Rings(rings, 4 * edge + 5), seed_of(f["id"]), f.get("relief")))
         self.uplands = [(float(f["elevFt"]), float(f.get("edgeMiles", 60)),
                          Rings([smooth_ring(f["ring"])], 2 * float(f.get("edgeMiles", 60)))) for f in by.get("upland", [])]
