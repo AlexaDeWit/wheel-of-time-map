@@ -4,7 +4,7 @@
 import type { XY } from '../contracts';
 import type { MapHandle } from '../core/app';
 import { h } from '../layers/ui/dom';
-import { beatOf, hitches, sumLegs, sumParts, type CardTime, type Shot, type Work } from './sums';
+import { asText, beatOf, hitches, sumLegs, sumParts, type CardTime, type Shot, type Work } from './sums';
 import './recorder.css';
 
 // ---------- Counting
@@ -87,7 +87,10 @@ const LEGS: Leg[] = [
   { name: 'Mountains', seconds: 7, from: ['dragonmount', [0, -9], 0.8, 0, -5], keys: ['KeyW'] },
   { name: 'Woods', seconds: 6, from: ['emonds-field', [-4, 1], 0.06, 270, -6], keys: ['KeyW'] },
   { name: 'Roofs, still', seconds: 2, from: ['tar-valon', [-0.5, -1.2], 0.025, 20, -10] },
-  { name: 'Half the pixels', seconds: 2, pixels: 0.7071 },
+  // The low tier draws 1.5 pixels for each point of the screen. This is what two would cost.
+  { name: 'Roofs, sharper', seconds: 2, pixels: 4 / 3 },
+  { name: 'Cruising again', seconds: 3, from: ['tar-valon', [-3, -3], 2.5, 45, -20], keys: ['KeyW'] },
+  { name: 'Cruising, sharper', seconds: 3, from: ['tar-valon', [-3, -3], 2.5, 45, -20], keys: ['KeyW'], pixels: 4 / 3 },
 ];
 
 const wait = (ms: number) => new Promise<void>((r) => { setTimeout(r, ms); });
@@ -104,7 +107,7 @@ function hold(keys: string[]) {
 }
 
 async function fly(tell: (s: string) => void, legs: Leg[], stopped: () => boolean) {
-  const { ctx, flight } = map!, full = ctx.renderer.getPixelRatio();
+  const { ctx, flight } = map!;
   began = now();
   for (const [i, l] of legs.entries()) {
     if (l.from) {
@@ -119,7 +122,9 @@ async function fly(tell: (s: string) => void, legs: Leg[], stopped: () => boolea
       put(); // its ground may have sharpened
       await wait(700);
     }
-    if (l.pixels) { leg = -1; ctx.renderer.setPixelRatio(full * l.pixels); await wait(400); }
+    leg = -1;
+    ctx.renderer.setPixelRatio(ctx.quality.pixelRatio * (l.pixels ?? 1));
+    if (l.pixels) await wait(400);
     tell(l.name);
     hold(l.keys ?? []);
     leg = i;
@@ -128,7 +133,7 @@ async function fly(tell: (s: string) => void, legs: Leg[], stopped: () => boolea
   }
   leg = -1;
   hold([]);
-  ctx.renderer.setPixelRatio(full);
+  ctx.renderer.setPixelRatio(ctx.quality.pixelRatio);
 }
 
 // ---------- The page
@@ -153,22 +158,22 @@ function drawBars(beat: number, tall: number) {
 }
 
 function report(legs: Leg[], about: string[], tier: string): HTMLElement {
-  const beat = beatOf(shots.map((s) => s.gap)), sums = sumLegs(legs.map((l) => l.name), shots, card, beat), worst = hitches(shots, 8), parts = sumParts(shots);
-  const all = { about, tier, beat, sums, worst, parts, sentMB: shots.reduce((n, s) => n + s.inside.bufferKB + s.inside.textureKB + s.between.bufferKB + s.between.textureKB, 0) / 1024, shaders: shots.reduce((n, s) => n + s.inside.shaders + s.between.shaders, 0) };
+  const beat = beatOf(shots.map((s) => s.gap)), sums = sumLegs(legs.map((l) => l.name), shots, card, beat), worst = hitches(shots, 6).filter((w) => w.gap > beat * 1.5), parts = sumParts(shots);
+  const sentMB = shots.reduce((n, s) => n + s.inside.bufferKB + s.inside.textureKB + s.between.bufferKB + s.between.textureKB, 0) / 1024, shaders = shots.reduce((n, s) => n + s.inside.shaders + s.between.shaders, 0);
+  const facts = [...about, `screen ${Math.round(1000 / beat)} Hz`, `quality ${tier}`, `sent ${Math.round(sentMB)} MB`, `${shaders} shaders on the way`];
   const copy = h('button', { onclick: () => {
-    const each = shots.map((s) => [s.leg, f(s.at, 2), f(s.gap), f(s.script), ...parts.slice(0, 6).map((p) => f(s.parts[p.name] ?? 0))].join(' '));
-    navigator.clipboard.writeText(JSON.stringify({ ...all, parts, each })).then(() => { copy.textContent = 'Copied'; }, () => { copy.textContent = 'Could not copy'; });
-  } }, 'Copy all numbers');
+    navigator.clipboard.writeText(asText(facts, sums, worst, parts)).then(() => { copy.textContent = 'Copied'; }, () => { copy.textContent = 'Could not copy'; });
+  } }, 'Copy as text');
   return h('div', { class: 'sheet' },
     h('h2', {}, 'How smoothly it flew'),
-    h('p', {}, [...about, `screen ${Math.round(1000 / beat)} Hz`, `quality ${tier}`, `sent ${Math.round(all.sentMB)} MB`, `${all.shaders} shaders on the way`].join(' \u00b7 ')),
+    h('p', {}, facts.join(' \u00b7 ')),
     drawBars(beat, 54),
     table(['', 'fps', 'uneven', 'late', 'worst', 'script', 'card', 'loading'], sums.filter((s) => s.frames).map((s) => [s.name, `${s.fps}`, `${s.uneven}%`, `${s.late}%`, `${s.worst}`, s.script.map((v) => f(v)).join('/'), s.card ? s.card.map((v) => f(v)).join('/') : '\u2013', `${s.missing}%`])),
     h('div', { class: 'two' },
-      h('div', {}, h('h3', {}, 'Worst moments'), ...worst.map((w) => h('p', {}, `${Math.round(w.gap)} ms, ${legs[w.leg].name.toLowerCase()} ${f(w.at, 0)} s: ${w.causes.join(', ')}`))),
-      h('div', {}, h('h3', {}, 'Script by layer, ms'), table(['', 'usual', '1 in 100', 'worst'], parts.slice(0, 11).map((p) => [p.name, ...p.ms.map((v) => f(v))])))),
+      h('div', {}, h('h3', {}, 'Late frames'), ...(worst.length ? [] : [h('p', {}, 'None. Every frame was on time.')]), ...worst.map((w) => h('p', {}, `${Math.round(w.gap)} ms, ${legs[w.leg].name.toLowerCase()} ${f(w.at, 0)} s: ${w.causes.join(', ')}`))),
+      h('div', {}, h('h3', {}, 'Script by layer, ms'), table(['', 'usual', '1 in 100', 'worst'], parts.slice(0, 8).map((p) => [p.name, ...p.ms.map((v) => f(v))])))),
     h('div', { class: 'buttons' }, copy, h('button', { onclick: () => location.reload() }, 'Fly again')),
-    h('p', { class: 'small' }, 'Take a screenshot of this page. Nothing was sent anywhere.'));
+    h('p', { class: 'small' }, 'Take a screenshot of this page, or copy it as a few lines of text. Nothing was sent anywhere.'));
 }
 
 /** Once the map is up: offers the flight, flies it and shows what it found. `short` keeps every leg brief, for checks. */
