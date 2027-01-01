@@ -160,3 +160,5 @@ npx vite build && node tools/gallery/look.mjs out/look <kit>/<building> --yaw=30
 The towns lay out stretches of houses under one roof (`Home` in `settlements/plan.ts`). Each house in one becomes a `Plot` with its `place` in the row. Its `as` parts get the `far` of the stretch, as `close.ts` does now, and its parts take the home's seed. Before that, the pool must give back kinds that nothing uses any more, because a flight over many cultures meets more than it has room for.
 
 A town and its kit must use the same materials, or a house changes colour as one comes near. Andor's do not yet: the towns' `BRICK` is dyed orange (`wall|Desert`), and the books' brick there is red, which the kit dyes `wall|Rock`. The towns' `SLATE` is red too, in the Woven style. Change the towns' entry when the two are joined.
+
+Arad Doman's shape changes too: the towns draw `stack`, with each floor a little askew, and the books say perfectly square with a ridge at each floor. So the kit's city houses are `flat`, and their woods and washes are dyes (`domani/mats.ts`) where the towns use the bare roles.
