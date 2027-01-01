@@ -252,7 +252,7 @@ const landMaterial = (style: StylePack, { layers, doubleSided }: PatchSpec): Nod
         s.biomeA = layer(k.add(odd)); s.biomeB = layer(k.add(1).sub(odd)); s.biomeMix = select(odd.equal(1), float(1).sub(up), up);
       }
       const c = vec3(0).toVar();
-      If(wet, () => { c.assign(style.shade.haze(style.shade.water(s, float(40), float(0.5)).rgb, miles, dir)); })
+      If(wet, () => { c.assign(style.shade.haze(style.shade.water(s, float(40), float(0)).rgb, miles, dir)); })
         .Else(() => { c.assign(style.shade.haze(style.shade.terrain(s).rgb, miles, dir)); });
       return vec4(c, 1);
     },
