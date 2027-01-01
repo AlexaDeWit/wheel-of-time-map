@@ -1,6 +1,6 @@
 // Draws the picture that a link to the map shows when it is shared: a real view of the map with its name over it.
 // Needs the real world in the build: npm run bake && npm run build, then
-//   node tools/card/make.mjs [--view east,north,miles up,heading,tilt] [--out public/social-card.jpg] [--bare] [--size 1200x630]
+//   node tools/card/make.mjs [--view east,north,miles up,heading,tilt] [--out public/social-card.jpg] [--bare] [--size 1200x630] [--hour 17] [--moon 7]
 // The picture for browsers that can't draw the map:
 //   node tools/card/make.mjs --bare --size 1400x1400 --view=-500,-1100,12500,345,-86 --out public/still.jpg
 // Keep index.html's og:image:alt true to what the picture shows.
@@ -11,7 +11,7 @@ import { parseArgs } from 'node:util';
 import { launch, picture } from '../browser.mjs';
 
 const { values: o } = parseArgs({ options: {
-  view: { type: 'string', default: '1,0.6,4,218,11' }, out: { type: 'string', default: 'public/social-card.jpg' }, bare: { type: 'boolean', default: false }, size: { type: 'string', default: '1200x630' },
+  view: { type: 'string', default: '1,0.6,4,218,11' }, out: { type: 'string', default: 'public/social-card.jpg' }, bare: { type: 'boolean', default: false }, size: { type: 'string', default: '1200x630' }, hour: { type: 'string', default: '17' }, moon: { type: 'string', default: '7' },
 } });
 const [width, height] = o.size.split('x').map(Number), SIZE = { width, height };
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.woff2': 'font/woff2' };
@@ -31,7 +31,7 @@ try {
     GPUAdapter.prototype.requestDevice = async function (...a) { const d = await device.apply(this, a); drawn = () => d.queue.onSubmittedWorkDone(); return d; };
     Object.defineProperty(document, 'hidden', { get: () => true });
   });
-  await page.goto(`http://127.0.0.1:${server.address().port}/?tier=high`);
+  await page.goto(`http://127.0.0.1:${server.address().port}/?tier=high&hour=${o.hour}&moon=${o.moon}`);
   await page.waitForFunction(() => window.__map, null, { timeout: 90_000 });
   const [east, north, ...rest] = o.view.split(',').map(Number);
   const calm = await page.evaluate(async (view) => {

@@ -101,6 +101,10 @@ For tile, slate or shingle, don't model a roof by hand. `pitched(cover, [bay, he
 
 **Corners that turn up**, as in Tear, are detail laid over the town's own hip: `corners()` in `tear/build.ts` puts two sweeps and a horn on each corner. One piece fits a roof of any shape, because each is stretched by the two slopes it joins. So the far house still fits, and nothing of the plain roof has to change.
 
+**A small plastered inn of Ebou Dar** is one call to `white()` in `altaran/white.ts`. **Hills and cliffs** that a building needs of its own are in `altaran/outdoors.ts` (`terrace-hill`, `terrace-crag`), named `terrace-…` so that a ruin keeps them. That file joins the kit in `index.ts` and not in `parts.ts`, because other kits import `altaran/parts` and would go round in a circle.
+
+**A great white palace of Tear** is made of `block`, `tower` and `dome` in `tear/palace.ts`, from parts in `tear/great-parts.ts`. A wall with a canal or a river at its foot needs its street raised on a `terrace`: see `crossing()` in `illianer/canal.ts` and `tear/docks.ts`, which also has a Sea Folk raker 300 feet long.
+
 **A frieze under the eaves**, as in Ghealdan, needs room above the top windows. Give the row of windows a limit to stay below: `frieze()` and `rows()` in `ghealdanin/build.ts`.
 
 **A round building** is a ring of flat sides, as the Hall of the Counsels is (`far-madding/counsels.ts`): thirty-two of them, with `side(radius)` in `civic-parts.ts` for how wide each is. Every part is as wide as one side, so a column, a carving and a step are each drawn once.
@@ -108,6 +112,14 @@ For tile, slate or shingle, don't model a roof by hand. `pitched(cover, [bay, he
 **Low eaves over the street**, as in Far Madding, are a strip of their own hung below the town's roof line: `hall()` in `far-madding/build.ts`, asked for `eaves`. Stand doors clear of the footing (0.6) and window panes clear of the wall's stones (0.3), or the stones show through them.
 
 **A building that is a sculpture**, like Tar Valon's Blue Cat, is a few large one-off shapes (`tar-valon/cat-parts.ts`) built from rings along a curve. The same curve then places the doors and windows on its skin, so they always lie on the surface. Break up a great smooth body with brows, lines and a second tone.
+
+The fish market, the guild hall of horses and the bank of birds (`tar-valon/free-parts.ts`) go on from there. `limb()` makes a neck or a leg from a few rows of numbers, and `side()` says where a fish's flank is, for its doors. Close both ends of a skin, or the sky shows through it.
+
+**A gatehouse** comes from `arched()` in `andor/arch.ts`: give it a width, a height, a depth and the arch, and it cuts the vault through. The gates of Caemlyn and Lugard use it. `murandian/more.ts` shows a town wall with breaches in it.
+
+**Water that a ruin keeps** is a part whose name starts with `wild-`, such as `wild-river` at the ferry landing (`two-rivers/taren-ferry.ts`). A `strip` of water goes when the people do.
+
+**A town between two peoples**, like Maerone, has a small kit of its own that borrows parts from others (`maerone/`).
 
 **Roofs that are gardens, and cliffs** (`aiel/`). `garden()` in `build.ts` lays beds and crops over any flat roof or terrace. Rock that a building leans on is a part whose name starts with `terrace-`, so a ruin keeps it: `terrace-cliff` in bays, `terrace-butte` whole, `terrace-rock` for what is solid behind them. Give rock flat faces and steps, not waves: the Woven light falls in bands, and turns every slight curve into a stripe.
 
@@ -220,6 +232,8 @@ Toman Head's walls are `stone|Snow` laid at shade 0.16 (`toman-head/mats.ts`), b
 **Pointed domes, corner turrets and a sloped foot** (`saldaean/`). `pointed-dome` on a `dome-collar` is the style of Saldaea, and `domed()` in `cordamora.ts` stacks one with its tip. `turret()` in `build.ts` hangs a round turret on the corner of any house, and `footed()` runs a sloping foot along a wall with gaps for the doors. `beast-horse` is a standing horse, and a ruin drops it.
 
 **Bells, roses and rock** (`arafellin/`). `cote()` stands a bell in an arch on a ridge, `belfry` is an open floor of a tower to hang bells in, and `chimes()` hangs small ones under eaves. Flowers are a second part of the same size as their leaves, one for each dye: `roses()`, `bed()` and `bush()` in `build.ts`. `terrace-cliff` is a bay of sheer rock whose ends meet. A ruin keeps it, as it does anything named `terrace`. A facing that hides a wall of another material needs a plain form in its own colour (`stone-floor`), or the wall changes colour as one comes near.
+
+**A palace the size of a town** (`kandori/aesdaishar*.ts`). The Aesdaishar fills fifty hides, 103 acres, with about 13,500 parts. `grid()` runs wings along a grid and drops what comes too near the edge; `PLAN` says what each court holds. The fronts are large: one bay is 48 ft wide and holds the pattern or the windows of two storeys. `domed()` lays a net or stripes in a second dye over a tiled dome. `aesdaishar-hill.ts` is the mountaintop: a list of corners, each with how high the ground comes up the rock there, scaled so that the top has exactly the area in the book. Only the top 225 ft of the mountain are in the model, so set it into the terrain that deep less whatever the land there already has. In the gallery's software renderer one picture takes about 40 seconds: ask for one or two at a time.
 
 **A place that grows** (`black-tower/`). The Black Tower is a farm in one book and a walled town eight books later, so its kit has one recipe for each state that the books describe. The `stages` in `research/structures/black-tower.json` list what stood when, with chapters. Two recipes show one spot at two times: `black-tower-farm` and `black-tower-farm-named`, `black-tower-gate` and `black-tower-gate-finished`. Before they join the map, somebody has to choose the time that the map shows.
 

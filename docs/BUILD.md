@@ -12,14 +12,16 @@ The readable plan is the Claude Doc "Wheel of Time 3D map: build plan". This fil
 
 ## Systems before detail
 
-Alexandra asked on 31 December 2026 to get the systems right before adding fidelity. This comes ahead of every target in "The ongoing cycle":
+**No longer a gate.** On 1 January 2027 Alexandra asked not to hold work back, nor to let the phone hold back detail. City plans, hand-drawn places and the kits may go on the map now, as long as a desktop stays smooth. Tell them before the map would stop running on phones at all. What follows is still what to mend first.
+
+Alexandra asked on 31 December 2026 to get the systems right before adding fidelity:
 
 - flying down to street level is easy, and nothing floats above the ground or sinks into it
 - houses and trees are the right size beside each other and beside the landmarks
 - ground, fields and woods keep their pattern as the camera comes closer, with no bands or popping
 - all of it holds on a recent phone, such as the Pixel 9, and not only in the scripted flight
 
-Until they hold, a cycle fixes one of these, or does research that changes nothing on the map. No new city plans, hand-drawn places or area detail. A system counts as done when it has been checked on the live map, and, where Alexandra reported it, tried on a phone. The release thread then removes its line here, and removes this section when the list is empty. Done so far: the WebGPU engine (1 January 2027, tried on a Pixel 9).
+A system counts as done when it has been checked on the live map, and, where Alexandra reported it, tried on a phone. The release thread then removes its line here, and removes this section when the list is empty. Done so far: the WebGPU engine (1 January 2027, tried on a Pixel 9).
 
 ## Stack
 
@@ -38,6 +40,7 @@ world/
   areas/<id>/    area.json, geometry.json, places.json, notes.md
                  spots/<place-id>/   one place, raised on its own
   areas/STATUS.json   level, score inputs, who holds it
+news/              one small file for each change a visitor can see: see its README
 tools/
   merge/ solve/ bake/ check/ release/
 src/
@@ -194,7 +197,7 @@ Areas sharing an edge are not worked at the same time, nor is an area together w
 
 Then someone who did not build it reads the area's facts against the map: right side of the river, right direction, right look, nothing from the TV series. They also ask whether the place makes sense as somewhere people live, and whether any fill contradicts the books or poses as a book fact. They check that the place shows its own people and not a neighbour's, and that nothing makes them a copy of one real culture.
 
-**5 Publish.** The map is a public site on GitHub Pages, chosen by Alexandra on 31 Dec 2026. The repository is public too, since 1 Jan 2027, so anything pushed to any branch, pull request or log can be read by anyone at once: no book text beyond a short quotation (`FORMAT.md`), and no personal details. `NOTICE.md` has the rules for using the books. A workflow publishes every night, so a cycle only has to merge:
+**5 Publish.** The map is a public site on GitHub Pages, chosen by Alexandra on 31 Dec 2026. The repository is public too, since 1 Jan 2027, so anything pushed to any branch, pull request or log can be read by anyone at once: no book text beyond a short quotation (`FORMAT.md`), and no personal details. `NOTICE.md` has the rules for using the books. A workflow publishes every night, so a cycle only has to merge, with a note in `news/` about what people can now see:
 - it takes the newest commit on `main`, stops if that commit is already live, and runs every check on it
 - it stages the release, checks that nothing private or copied from the books is in it, and flies over the exact files
 - it publishes, flies over the live map, then tags the commit `release-N`

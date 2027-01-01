@@ -5,7 +5,7 @@
   "cultures": ["malkieri"],
   "places": [],
   "details": [
-    {"about": "homes", "what": "Malkier fell to the Blight about forty-five years ago. It was a land of lakes, and its kings were Lords of the Seven Towers.", "basis": "book", "src": [{"book": "EotW", "ch": 47}, {"book": "EotW", "ch": 49}, {"book": "Companion"}]},
+    {"about": "power", "what": "Malkier fell to the Blight about forty-five years ago. It was a land of lakes, and its kings were Lords of the Seven Towers.", "basis": "book", "src": [{"book": "EotW", "ch": 47}, {"book": "EotW", "ch": 49}, {"book": "Companion"}]},
     {"about": "dress", "what": "A grown man ties back his hair with a braided leather cord, the hadori. A woman paints a small mark, the ki’sain, on her brow.", "basis": "book", "src": [{"book": "NS", "ch": 1}, {"book": "NS", "ch": 15}, {"book": "NS", "ch": 16}]},
     {"about": "dress", "what": "A red mark says that a woman is married, and a white one that she is a widow.", "basis": "book", "src": [{"book": "WH", "ch": 8}, {"book": "Companion"}]},
     {"about": "customs", "what": "Music and poetry were prized as much as the sword.", "basis": "book", "src": [{"book": "Companion"}]},
