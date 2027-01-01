@@ -12,6 +12,7 @@ it('checks on a pull request all that a publish runs before the map goes out', (
   expect(commands(build).length).toBeGreaterThan(6);
   expect(commands(check)).toEqual(expect.arrayContaining(commands(build)));
 });
+it('flies both screens, as the map goes out to both', () => expect(check).not.toContain('--screen'));
 it('keeps the baked world for the publish', () => {
   const key = (text) => /key: (world-.*)/.exec(text)[1];
   expect(key(check)).toBe(key(publish));
