@@ -45,15 +45,12 @@ export function* tarValon(b: Builder, kit: Kit): Generator<void, { streets: Stre
     for (const row of [-1, 1]) {
       yield;
       for (let z = from + 60; z < to;) {
-        const w = b.between(150, 260), at = z + w / 2, turnBack = (line(at + 60) - line(at - 60)) / 120, s = 1 / Math.hypot(1, turnBack), along: P2 = [turnBack * s, s];
-        z += w * s + b.between(0, 12);
-        const cross = ((at - from) % CROSS + CROSS) % CROSS, gap = Math.min(cross, CROSS - cross);
-        if (gap < (w * s) / 2 + LANE / 2) { // ends at the crossing lane
-          if (cross < CROSS / 2) z += LANE / 2;
-          const room = gap - LANE / 2 - 4;
-          if (room < 30) continue;
-        }
-        const wide = Math.min(w, gap < w / 2 + LANE / 2 ? 2 * (gap - LANE / 2 - 4) : w), x = line(at) + row * (LANE / 2 + DEEP / 2 + 3) * s, y = at - row * (LANE / 2 + DEEP / 2 + 3) * turnBack * s;
+        // Ends at the crossing lane if that is near, and the next one starts right behind it.
+        const w = b.between(150, 260), cross = from + Math.ceil((z - from) / CROSS) * CROSS, slant = (line(z + 160) - line(z + 40)) / 120, s = 1 / Math.hypot(1, slant), stop = cross - LANE / 2 - 4;
+        const left = (stop - z) / s, last = left < w + 90, wide = last ? left : w, at = z + (wide * s) / 2;
+        z = last ? cross + LANE / 2 + 4 : z + w * s + b.between(0, 12);
+        if (wide < 40) continue;
+        const along: P2 = [slant * s, s], x = line(at) + row * (LANE / 2 + DEEP / 2 + 3) * s, y = at - row * (LANE / 2 + DEEP / 2 + 3) * slant * s;
         if (side * (x - mid(y)) < DEEP * 0.52) continue;
         for (const [part, u] of fits(x, y, along, wide)) {
           const hx = x + along[0] * u, hz = y + along[1] * u, middle = Math.hypot(hx, hz - GROUNDS.z * MILE) / MILE, tall = Math.max(2, Math.min(4, Math.round(4.4 - middle * 0.7 + b.between(-0.9, 0.7))));
