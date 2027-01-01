@@ -4,6 +4,8 @@ Points are [x, y] in book miles, or P(id, dx, dy) for "this far from a place", s
 the drawing follows a place that is solved again. The books give few coastlines
 and river courses. Whatever they don't give is a guess here, and is marked so.
 """
+import json
+from pathlib import Path
 
 
 def P(i, dx=0.0, dy=0.0, *rest):
@@ -489,15 +491,19 @@ FILLS = {
          "The books give broad avenues, crowded side streets and buildings in the shapes of waves and birds, but not where the houses are.", None),
     ],
     "caemlyn": [
-        ("The exact line of the wall, the side streets, every house, and where each gate stands. Gates are where this map's roads arrive, so there is one more than the sources show. The city is drawn smaller than told.",
-         "The sources give the general form, the named gates, the boulevards and the Inner City. At over 24 miles the real wall is too long to fill with houses for now.", None),
+        ("The exact line of the wall, the side streets, every house, and where each gate stands. Gates are where this map's roads arrive, so there is one more than the sources show.",
+         "The sources give the general form, the named gates, the boulevards and the Inner City.", None),
+        ("The farmland, orchards and villages inside the wall, between crowded quarters along the boulevards.",
+         "The sources give a wall of more than 24 miles round 300,000 people. That is far more land than their houses fill, and Constantinople too kept fields and pasture between its inner and outer walls.",
+         {"work": "History of Urbanization and the Missing Ecology", "author": "Thomas Elmqvist, Charles L. Redman, Stephan Barthel and Robert Costanza", "note": "Box 2.1, the green common between the walls of Constantinople",
+          "url": "https://www.robertcostanza.com/wp-content/uploads/2017/02/2013_Elmquist_et-al._CBO_Chapter2.pdf"}),
     ],
     "cairhien-city": [
-        ("The width of the streets and blocks, and how the Sun Palace steps up to its middle. The city is drawn on level ground and smaller than told.",
+        ("The width of the streets and blocks, and how the Sun Palace steps up to its middle. The city is drawn on level ground.",
          "The sources give a square wall, a strict grid and a palace where the two main avenues cross. The terraced hills are still to come.", None),
     ],
     "ebou-dar": [
-        ("The course of the canals and streets, and the outline of the Rahad. The city is drawn smaller than told.",
+        ("The course of the canals and streets, and the outline of the Rahad.",
          "The sources give the walls and gates, Mol Hara with the Tarasin Palace, the docks and the Rahad across the river.", None),
     ],
     "tanchico": [
@@ -505,3 +511,9 @@ FILLS = {
          "The sources give a wall on the land side and one great circle on each peninsula. The coast here is not yet detailed enough to show them.", None),
     ],
 }
+# How large the great cities are, and for how many people: world/cities.json, which the towns on the map read too.
+SIZES = {}
+for _id, _c in json.loads((Path(__file__).parents[2] / "world/cities.json").read_text()).items():
+    if _c["basis"] != "told":
+        SIZES[_id] = {"what": f"The size of the city, drawn for about {_c['people']:,} people.", "basis": _c["basis"], "src": _c.get("src", []),
+                      "why": _c.get("why", "We know of no passage that says how large it is. This is a guess from the size of its country and of the cities whose people are on record.")}

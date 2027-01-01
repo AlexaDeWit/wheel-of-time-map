@@ -766,10 +766,15 @@
      "book": "World",
      "ch": 19,
      "note": "on the site of Miereallen"
+    },
+    {
+     "book": "Companion",
+     "note": "largest town on Toman Head, about 25,000 people"
     }
    ],
    "confidence": "high",
-   "stated": true
+   "stated": true,
+   "population": "about 25,000"
   },
   {
    "id": "atuans-mill",
@@ -4342,10 +4347,16 @@
     {
      "book": "TGH",
      "ch": 9
+    },
+    {
+     "book": "TDR",
+     "ch": 41,
+     "note": "as large as Cairhien or Caemlyn"
     }
    ],
    "confidence": "high",
-   "stated": true
+   "stated": true,
+   "population": "as large as Cairhien or Caemlyn"
   },
   {
    "id": "illian-waygate",
@@ -4820,10 +4831,15 @@
     {
      "book": "World",
      "ch": 50
+    },
+    {
+     "book": "Companion",
+     "note": "300,000 people"
     }
    ],
    "confidence": "high",
-   "stated": true
+   "stated": true,
+   "population": "300,000 just before the Last Battle"
   },
   {
    "id": "stone-of-tear",

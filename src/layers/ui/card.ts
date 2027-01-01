@@ -21,7 +21,7 @@ function sources(src: Source[]) {
 }
 
 const fillList = (fills: Fill[]) => h('ul', {}, ...fills.map((f) => h('li', {}, f.what, ' ', h('span', { class: 'quiet' }, f.why),
-  ...f.src.map((s) => {
+  f.basis === 'inferred' ? sources(f.src) : null, ...(f.basis === 'inferred' ? [] : f.src).map((s) => {
     const name = `${s.author ? `${s.author}, ` : ''}${s.work}`, url = webLink(s.url);
     return h('span', { class: 'via' }, 'after ', url ? link(url, name) : name, s.note ? `: ${s.note}` : '');
   }))));
@@ -30,6 +30,7 @@ export function drawCard(ctx: Ctx, f: Feature, close: () => void): HTMLElement[]
   const place = f.kind === 'place' ? f.data : null, basis = basisOf(f);
   const src = f.data.src ?? [], look = f.data.look ?? '', second = readThrough(src);
   const fills = place?.fills ?? [], history = fills.filter((x) => x.basis === 'history'), guesses = fills.filter((x) => x.basis === 'guess');
+  const inferred = fills.filter((x) => x.basis === 'inferred' && x.src.length > 0); // what we know of its position stands at the end
   const state = place && !['inhabited', 'unknown'].includes(place.status) ? place.status : '';
   const news = place ? newsOf(ctx.world).filter((n) => n.targets.some((t) => t.placeId === place.id)) : [];
   return [
@@ -49,6 +50,8 @@ export function drawCard(ctx: Ctx, f: Feature, close: () => void): HTMLElement[]
         h('p', { class: 'quiet' }, evidence(f.data.confidence, basis)),
         second && h('p', { class: 'quiet' }, second),
         sources(src)),
+      inferred.length > 0 && block('inferred', HEADINGS.inferred,
+        h('p', { class: 'quiet' }, 'The books don\u2019t say this outright. We worked it out from what they do say.'), fillList(inferred)),
       history.length > 0 && block('history', HEADINGS.history,
         h('p', { class: 'quiet' }, 'The books don\u2019t say this. We made it up to fit, using real places as a model.'), fillList(history)),
       guesses.length > 0 && block('guess', guesses.length > 1 ? 'Our own guesses' : HEADINGS.guess,

@@ -79,6 +79,16 @@ export function ruin(kit: CultureKit, parts: readonly Placed[], state: Decay, se
     if (name === 'archway' && lasts.has(p.mat) && p.up - floor < 1) { if (chance(state === 'fallen' ? 0.9 : 0.6)) out.push(dull(p, 0.9)); continue; } // an arch holds itself up
     if (twin(p)) { hung.push(p); continue; }
     if (KEPT.has(name) || (name.endsWith('-wall') && name !== 'gable-wall')) { if (chance(state === 'fallen' ? 0.95 : 0.6)) out.push(dull(p, 0.88)); continue; }
+    if (MASS.has(p.shape) && !mass && lasts.has(p.mat) && p.up - floor < 1 && p.h > 6 && p.h <= TALL && Math.min(p.w, p.d) > 2 && Math.max(p.w, p.d) > 12) { // a yard's wall
+      const along = p.w > p.d, long = along ? p.w : p.d, n = Math.max(1, Math.round(long / 8.5)), wall = b.from(p.x, floor, p.z, p.turn + (along ? 0 : Math.PI / 2));
+      for (let i = 0; i < n; i++) {
+        const x = (i + 0.5) * (long / n) - long / 2, h = p.h * (state === 'fallen' ? 0.45 + 0.5 * rng() : 0.2 + 0.4 * rng());
+        if (chance(state === 'fallen' ? 0.14 : 0.3)) wall.put('rubble', p.mat, x, 0, 2 * rng(), { size: [long / n, 1.5 + rng(), 7], seen: 0, shade: 0.9 });
+        else wall.put('broken-wall', p.mat, x, 0, 0, { size: [long / n, h, 2.4], seen: 0, shade: 0.9 });
+        if (chance(state === 'fallen' ? 0.15 : 0.35)) wall.put('creeper', 'leaf', x, 0, 1.3, { size: [long / n, Math.min(16, Math.max(5.2, h)), undefined], seen: 0, shade: 0.9 });
+      }
+      continue;
+    }
     if (!mass || p.up - floor > 1) continue;
     if (p.h < 5) { if (lasts.has(p.mat)) out.push(dull(p, 0.9)); continue; } // a bed or a plinth is no wall
     const stands = lasts.has(p.mat), high = state === 'fallen' ? p.h * (stands ? 1 : 0.16) : Math.min(p.h * (stands ? 0.7 : 0.1), Math.max(16, p.h * 0.4)), mat = stands ? p.mat : kit.lasts[0];

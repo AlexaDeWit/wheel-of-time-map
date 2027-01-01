@@ -109,7 +109,7 @@ Books only describe what the story needs. A lived-in place needs more, and real 
            "src": [{"work": "title", "author": "name", "url": "https://...", "note": "what it says"}]}]
 ```
 
-`basis` is `history` (modelled on real places or scholarship, `src` required) or `guess` (judgement only). List only sources actually read. A fill may never contradict the books. If a later book fact disagrees, the fill goes.
+`basis` is `history` (modelled on real places or scholarship, `src` required) or `guess` (judgement only), or `inferred` (worked out from the books, with `src` naming them as on a feature). List only sources actually read. A fill may never contradict the books. If a later book fact disagrees, the fill goes.
 
 ## Conflicts
 
