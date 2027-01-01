@@ -26,6 +26,7 @@ describe('the smoothness report', () => {
     const run = (o, machineMs = 10) => ({ machineMs, flights: { a: { ...summarise({ frames: calm(), long: [] }, 200), ...o } } });
     expect(compare(run({}), run({}))).toEqual([]);
     expect(compare(run({}), run({ most: { drawCalls: 90, triangles: 9000, uploadKB: 20 } }))).toEqual(['a: most draw calls 40 -> 90']);
+    expect(compare(run({ shaders: 2 }), run({ shaders: 2, stalls: 2 }))).toEqual(['a: of them not in the background 0 -> 2']);
     const slow = { ms: { p50: 8, p95: 8, p99: 12, worst: 12 } };
     expect(compare(run({}), run(slow))).toHaveLength(1);
     expect(compare(run({}), run(slow, 30))).toEqual([]);

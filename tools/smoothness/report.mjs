@@ -80,6 +80,7 @@ export function compare(last, now) {
       count('MB in the page', a.memory.pageMB, b.memory.pageMB, 10);
     }
     count('shaders made in flight', a.shaders, b.shaders, 1);
+    if (a.stalls !== undefined) count('of them not in the background', a.stalls, b.stalls, 0);
     if (speed < 1.25) count('late frames', a.lateFrames, b.lateFrames, Math.max(5, b.planned * 0.02)); // a slower machine is late more often
     if (b.ms.p99 > a.ms.p99 * speed * 1.5 + 2) out.push(`${key}: script at the 99th percentile ${a.ms.p99} -> ${b.ms.p99} ms (this machine is ${round(speed, 2)} times as slow)`);
   }
