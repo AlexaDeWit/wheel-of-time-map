@@ -172,18 +172,21 @@ async function fly({ name, tier, budget, ...screen }) {
       const { places, meta } = window.__map.ctx.world, first = places.find((p) => p.importance === 1) ?? places[0];
       return [
         { label: 'place', pos: [first.pos[0], first.pos[1] - 6], altitudeMiles: 3 },
-        { label: 'world', pos: [first.pos[0], first.pos[1] - 1500], altitudeMiles: 1800 },
+        { label: 'world', pos: [first.pos[0], first.pos[1] - 1500], altitudeMiles: 1800, tilt: -60 },
         { label: 'seam', pos: [meta.xMax - 60, 420], altitudeMiles: 60 },
         { label: 'past-seam', pos: [meta.xMin + 20, 420], altitudeMiles: 60 },
       ];
     });
-    for (const { label, pos, altitudeMiles } of route) {
-      await evaluate(([p, altitudeMiles]) => {
+    for (const { label, pos, altitudeMiles, tilt = -20 } of route) {
+      await evaluate(([p, altitudeMiles, tilt]) => {
         const { ctx } = window.__map;
         ctx.renderer.setPixelRatio(ctx.quality.pixelRatio * 0.25);
         window.__hold = false;
+        // The map opens looking straight down from orbit, and a flight keeps that tilt. Each stop has its horizon in view, where most is drawn:
+        // from high up, the edge of the globe is far below level.
+        ctx.flight.place(ctx.flight.pos, ctx.flight.altitudeMiles, 0, tilt);
         return ctx.flight.flyTo(p, { altitudeMiles, seconds: 0.5 });
-      }, [pos, altitudeMiles]);
+      }, [pos, altitudeMiles, tilt]);
       const at = await evaluate(() => window.__map.ctx.flight.pos);
       if (Math.hypot(at[0] - pos[0], at[1] - pos[1]) > 0.01) problems.push(`${label}: arrived at ${at}, wanted ${pos}`);
       await settle(label);
