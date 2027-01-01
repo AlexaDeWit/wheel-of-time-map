@@ -211,6 +211,8 @@ export interface StylePack {
   trees: Record<Species, readonly [leaves: string, others: string, bark: string]>;
   /** What grows in a field: two dyes for its strips. */
   crops: Record<Crop, readonly [string, string]>;
+  /** What grows in the Blight, by part, as in src/layers/blight/plants.ts, and the lights that drift over it by night. */
+  blight: Record<'blade' | 'sawleaf' | 'leaf' | 'yellow' | 'black' | 'bloom' | 'heart' | 'vine' | 'light', string>;
   roads: { color: string; dash?: [number, number] };
   /** CSS custom properties for labels, cards and controls. */
   css: Record<string, string>;

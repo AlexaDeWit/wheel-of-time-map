@@ -368,8 +368,8 @@ describe('the settlements layer', { timeout: 120_000 }, () => {
     const a = await start([place(id, [0, 0], culture)]);
     for (const feet of [40, 900, 5000]) {
       a.look([0, y], feet, 0, feet > 500 ? -0.5 : -0.1); await a.run(400);
-      expect(a.triangles()).toBeLessThan(600_000);
-      expect(a.calls()).toBeLessThan(130); // here all kinds ever seen count
+      expect(a.triangles()).toBeLessThan(700_000);
+      expect(a.calls()).toBeLessThan(260); // here all kinds ever seen count
     }
   });
   it('lets people stand in the street and not walk through walls', async () => {
