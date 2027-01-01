@@ -54,6 +54,9 @@ async function start(places: Place[], tier: 'low' | 'high' = 'low', lines: Line[
     world: { places, lines, meta: { xMin: -11000, xMax: 11000, yMin: -5000, yMax: 5000 } },
   } as unknown as Ctx;
   let picked: Picked | undefined;
+  // The layer works for so many milliseconds a frame. Here each look at the clock takes a little, whatever the machine.
+  let clock = 0;
+  vi.spyOn(performance, 'now').mockImplementation(() => (clock += 0.01));
   vi.spyOn(Picked.prototype, 'flush').mockImplementation(function (this: Picked) { picked = this; (this as unknown as { resting: boolean }).resting = false; for (const m of this.meshes) m.visible = true; });
   const shown = () => (picked ? cardPicks(picked, camera) : []), corners = (k: number) => picked!.meshes[k].geometry.attributes.position.count;
   await settlements.init(ctx);
