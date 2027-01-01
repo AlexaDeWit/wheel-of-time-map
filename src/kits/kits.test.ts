@@ -24,7 +24,9 @@ const tone = ({ pos, shade }: Model) => {
   return sum / all;
 };
 const formOf = (p: Placed): Form | null => { const [kit, part] = p.shape.split(':'); return part ? (kit === 'common' ? common : allKits.find((k) => k.id === kit)!.parts)[part] : null; };
-const triangles = (parts: Placed[]) => parts.reduce((n, p) => { const f = formOf(p); return n + (f ? modelled(f.fine).triangles : 12); }, 0);
+const counted = new Map<Form, number>(); // a palace lays the same part a thousand times: model it once
+const fineOf = (f: Form) => { let n = counted.get(f); if (n === undefined) counted.set(f, (n = modelled(f.fine).triangles)); return n; };
+const triangles = (parts: Placed[]) => parts.reduce((n, p) => { const f = formOf(p); return n + (f ? fineOf(f) : 12); }, 0);
 
 it('turns every face of a box and a beam outwards', () => {
   expect(volume(new Model().box(0, 0, 0, 2, 3, 4))).toBeCloseTo(24);
