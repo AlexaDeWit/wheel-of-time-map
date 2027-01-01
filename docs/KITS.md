@@ -119,6 +119,8 @@ The fish market, the guild hall of horses and the bank of birds (`tar-valon/free
 
 **Water that a ruin keeps** is a part whose name starts with `wild-`, such as `wild-river` at the ferry landing (`two-rivers/taren-ferry.ts`). A `strip` of water goes when the people do.
 
+**A house that is not finished** takes `bare-roof` where its thatch or tiles would go, with `scaffold` against the wall (`two-rivers/manor.ts`). One that nobody has kept leans by its parts, not by turning them: see `sick-` in `two-rivers/later-parts.ts`. In a wing turned by a quarter (`from(x, 0, z, Math.PI / 2)`) the wall called `right` looks to the front and `front` looks to the left.
+
 **A town between two peoples**, like Maerone, has a small kit of its own that borrows parts from others (`maerone/`).
 
 **Roofs that are gardens, and cliffs** (`aiel/`). `garden()` in `build.ts` lays beds and crops over any flat roof or terrace. Rock that a building leans on is a part whose name starts with `terrace-`, so a ruin keeps it: `terrace-cliff` in bays, `terrace-butte` whole, `terrace-rock` for what is solid behind them. Give rock flat faces and steps, not waves: the Woven light falls in bands, and turns every slight curve into a stripe.
