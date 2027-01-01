@@ -14,6 +14,7 @@ export type { Mat };
 import { alThorFarm } from './al-thor-farm';
 import { bareFt } from './lived';
 import { hashText, seeded, type Rng } from './random';
+import { fallen, left, living, sizeOf, type Laid } from './stedding';
 import { tarValon } from './tar-valon';
 import type { Shape } from './shapes';
 
@@ -77,16 +78,20 @@ export interface Town {
   solid?: { x: number; z: number; turn: number; w: number; d: number }[];
   /** A place to stand that is better than any street. */
   stand?: P2;
+  /** For a town in a wood: circles round all that stands there. Wild trees grow everywhere else in it. */
+  clear?: { x: number; z: number; r: number }[];
 }
 
 const TAU = Math.PI * 2, STOREY = 11;
 const SETTLED = new Set(['city', 'town', 'village', 'farm', 'inn', 'fortress', 'ruin', 'stedding']);
 const RADIUS: Record<string, number[]> = { // by importance 1 to 5
   city: [6200, 4600, 3700, 3000, 2600], town: [2400, 2000, 1500, 1150, 900], village: [900, 700, 560, 460, 380],
-  fortress: [1900, 1500, 1000, 800, 600], ruin: [3600, 2200, 1500, 1100, 700], stedding: [2600, 2400, 2100, 1700, 1500], inn: [180, 160, 140, 120, 120], farm: [420, 420, 420, 420, 420],
+  fortress: [1900, 1500, 1000, 800, 600], ruin: [3600, 2200, 1500, 1100, 700], inn: [180, 160, 140, 120, 120], farm: [420, 420, 420, 420, 420],
 };
+/** Hawkwing's statue lies in one that was empty long before him. */
+export const isStedding = (p: Place) => p.type === 'stedding' || p.id === 'artur-hawkwing-statue-ruin';
 export const isTown = (p: Place) => SETTLED.has(p.type) && !absent.has(p.id);
-export const radiusFt = (p: Place): number => (cities as Record<string, { radiusFt: number }>)[p.id]?.radiusFt ?? own[p.id]?.radius ?? RADIUS[p.type]?.[p.importance - 1] ?? 500;
+export const radiusFt = (p: Place): number => isStedding(p) ? (p.type === 'ruin' ? 900 : p.status === 'inhabited' ? sizeOf(p.id, hashText(p.id)).radius : 1400) : (cities as Record<string, { radiusFt: number }>)[p.id]?.radiusFt ?? own[p.id]?.radius ?? RADIUS[p.type]?.[p.importance - 1] ?? 500;
 
 /** Places drawn by hand from what the books say of them. They stay exactly where they are put. */
 const drawn: Record<string, (b: Builder, kit: Kit) => Generator<void, P2 | void>> = { 'emonds-field': emondsField, 'al-thor-farm': alThorFarm };
@@ -128,6 +133,7 @@ export class Builder {
   constructor(readonly rng: Rng, readonly set: Setting, reach: number) { this.ground = new Ground(reach, Math.min(16, Math.max(7, reach / 520))); }
   /** The same builder on other ground. */
   on(set: Setting): Builder { return Object.assign(Object.create(Builder.prototype) as Builder, this, { set }); }
+  build(parts: readonly import('../../kits/format').Placed[], x: number, z: number, turn = 0) { void parts; void x; void z; void turn; } // STUB
   pick<T>(m: readonly T[]): T { return m[Math.min(m.length - 1, Math.floor(this.rng() * m.length))]; }
   between(a: number, b: number) { return a + (b - a) * this.rng(); }
   add(shape: Shape, mat: Mat, use: Use, x: number, z: number, turn: number, w: number, h: number, d: number, up = 0, shade = this.between(0.88, 1.1)) {
@@ -463,23 +469,11 @@ function hold(b: Builder, kit: Kit, R: number) {
   }
 }
 
-function stedding(b: Builder, kit: Kit, R: number, lived: boolean) {
-  // Trunks a hundred paces round and taller than towers. Mound houses in flower beneath them.
-  const trees: P2[] = [];
-  for (let i = 0; i < 700 && trees.length < 85; i++) {
-    const a = b.rng() * TAU, r = R * Math.sqrt(b.rng()), x = r * Math.cos(a), z = r * Math.sin(a);
-    if (b.set.blocked(x, z) || trees.some(([u, v]) => Math.hypot(u - x, v - z) < R * 0.13)) continue;
-    trees.push([x, z]);
-    const h = b.between(420, 640), w = b.between(70, 95), leaf = h * b.between(0.62, 0.8);
-    b.add('tower', 'trunk', Use.Mark, x, z, b.rng() * 6, w, h * 0.6, w, 0, 1); b.add('crown', 'leaf', Use.Mark, x, z, b.rng() * 6, leaf, h * 0.62, leaf, h * 0.42);
-    b.ground.take(x, z, w * 1.4, w * 1.4, 0);
-  }
-  if (lived) for (let i = 0; i < 170; i++) {
-    const a = b.rng() * TAU, r = R * 0.8 * Math.sqrt(b.rng()), x = r * Math.cos(a), z = r * Math.sin(a), w = b.between(60, 100);
-    if (b.set.blocked(x, z) || !b.ground.free(x, z, w * 1.5, w * 1.5, 0)) continue;
-    b.ground.take(x, z, w * 1.5, w * 1.5, 0);
-    b.add('mound', b.pick(kit.body), Use.House, x, z, a + Math.PI / 2, w, w * 0.36, w, 0, b.between(0.85, 1.25));
-  }
+/** A stedding, as src/layers/settlements/stedding.ts lays it out. */
+function* stedding(b: Builder, place: Place, R: number): Generator<void, Laid> {
+  const seed = hashText(place.id);
+  if (place.id === 'artur-hawkwing-statue-ruin') return yield* fallen(b, seed, R);
+  return yield* place.status === 'inhabited' ? living(b, sizeOf(place.id, seed), seed) : left(b, seed, { radius: R, blighted: place.region === 'great-blight', waygate: place.id !== 'abandoned-stedding-toman-head' });
 }
 
 /** Where a city marked `open` in world/cities.json is open country within its walls. Caemlyn as told has about 5,500 people to a square mile, far
@@ -571,7 +565,7 @@ export function* planSteps(place: Place, set: Setting, R = radiusFt(place)): Gen
 
   if (place.id === 'tar-valon') { const { streets, ...rest } = yield* tarValon(b, kit); return { ...done(streets, true), ...rest, free: () => false, blocked: () => false }; }
   if (isDrawn(place)) { const stand = yield* drawn[place.id](b, kit); return done([], false, stand ?? undefined); }
-  if (kit.layout === 'stedding') { stedding(b, kit, R, place.status !== 'abandoned' && !ruined); return done(); }
+  if (isStedding(place)) { const { stand, streets, clear } = yield* stedding(b, place, R); return { ...done(streets, false, stand), clear }; }
   if (kit.layout === 'hold' && !ruined) { hold(b, kit, R); return done(); }
   if (place.type === 'inn') {
     house(b, kit, kit, 0, 0, 0, 76, 40, 3, Use.Mark); house(b, kit, kit, 58, 44, Math.PI / 2, 60, 28, 1, Use.House); house(b, kit, kit, -52, 50, Math.PI / 2, 44, 24, 1, Use.House);

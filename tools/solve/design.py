@@ -521,7 +521,18 @@ LANDMARK = {"white-tower": "white-tower", "tar-valon": "tar-valon", "dragonmount
             "tower-of-ghenjei": "tower-of-ghenjei"}
 
 # ---- Invented details, by place: what, why, and the real-world work it is modelled on, or None for a plain guess ----
+STEDDING = { # what src/layers/settlements/stedding.ts makes up, by status
+    "inhabited": ("How big its town is, and where each Great Tree, house and path in it stands.",
+                  "Only Stedding Tsofu is described. We give the others the same things: a stump in the middle, a hall under a hill, and houses in grassy mounds. Their number fits the Companion's twelve thousand Ogier to a stedding on average, and far fewer in Tsofu.", None),
+    "abandoned": ("The low humps where houses were, the old trees and the Waygate.",
+                  "The books tell little of stedding that the Ogier left. Ituralde's has massive oaks. None that people visit is said to have Great Trees, so we draw none.", None),
+    "blighted": ("The bare humps where houses were, and the Waygate.", "All we are told is that the Blight has swallowed it.", None),
+}
 FILLS = {
+    "artur-hawkwing-statue-ruin": [
+        ("How many pieces of the statue there are, where they lie, and that it was about two hundred feet high.",
+         "The books tell of boulders as big as houses, an eye larger than a man's head, and four fingers that hide people and a horse. No other piece is described.", None),
+    ],
     "al-thor-farm": [
         ("How far apart the buildings stand, which way they face, and the shape of the fields, the garden and the cart track.",
          "The books give the buildings and how they are grouped, a field of tabac, a vegetable garden and rows of fruit trees towards the road, but no measures.", None),
