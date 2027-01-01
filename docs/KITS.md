@@ -105,6 +105,8 @@ For tile, slate or shingle, don't model a roof by hand. `pitched(cover, [bay, he
 
 **A great white palace of Tear** is made of `block`, `tower` and `dome` in `tear/palace.ts`, from parts in `tear/great-parts.ts`. A wall with a canal or a river at its foot needs its street raised on a `terrace`: see `crossing()` in `illianer/canal.ts` and `tear/docks.ts`, which also has a Sea Folk raker 300 feet long.
 
+**Ships and boats** for any harbour are in `ships/`. `afloat(b, 'raker', x, z, turn, { wood, band, sails: 'set' })` puts a whole one on the water, and the kit that calls it joins its parts with `boats('raker', …)` from `ships/yard.ts`. A new kind is one entry in `ships/vessels.ts`: a few measures of the hull and a list of masts. `stocks()` puts a hull on the slip at any stage, from bare ribs to nearly ready. Tall marsh grass is `reeds()` in `ships/shore.ts`. A wooden hull leaves a wreck in a ruin if the kit's `lasts` has its wood.
+
 **A frieze under the eaves**, as in Ghealdan, needs room above the top windows. Give the row of windows a limit to stay below: `frieze()` and `rows()` in `ghealdanin/build.ts`.
 
 **A round building** is a ring of flat sides, as the Hall of the Counsels is (`far-madding/counsels.ts`): thirty-two of them, with `side(radius)` in `civic-parts.ts` for how wide each is. Every part is as wide as one side, so a column, a carving and a step are each drawn once.
@@ -118,6 +120,8 @@ The fish market, the guild hall of horses and the bank of birds (`tar-valon/free
 **A gatehouse** comes from `arched()` in `andor/arch.ts`: give it a width, a height, a depth and the arch, and it cuts the vault through. The gates of Caemlyn and Lugard use it. `murandian/more.ts` shows a town wall with breaches in it.
 
 **Water that a ruin keeps** is a part whose name starts with `wild-`, such as `wild-river` at the ferry landing (`two-rivers/taren-ferry.ts`). A `strip` of water goes when the people do.
+
+**A house that is not finished** takes `bare-roof` where its thatch or tiles would go, with `scaffold` against the wall (`two-rivers/manor.ts`). One that nobody has kept leans by its parts, not by turning them: see `sick-` in `two-rivers/later-parts.ts`. In a wing turned by a quarter (`from(x, 0, z, Math.PI / 2)`) the wall called `right` looks to the front and `front` looks to the left.
 
 **A town between two peoples**, like Maerone, has a small kit of its own that borrows parts from others (`maerone/`).
 
@@ -253,3 +257,5 @@ Toman Head's walls are `stone|Snow` laid at shade 0.16 (`toman-head/mats.ts`), b
 Its black stone is `stone|Snow` at shade 0.075 (`INK`), and `blackened()` turns anything built of plain `stone` into it, such as Shienar's wall helpers. Taim's palace follows two sources. The Companion gives its plan and the last chapter of Knife of Dreams its look, and where they differ the novel wins. Not built: the quartermaster's storehouse, Craft Town, the canal, the practice canyon, the Traitor's Tree and the cells under the foundations.
 
 **Galleries, rooms one can look into, and ships** (`mayener/`). `glazed()` in `build.ts` runs a glazed gallery along any wall, over as many floors as it has. `pierced()` in `palace.ts` builds a wall out of boxes round real openings, so that a hall or a bedchamber has an inside, and `vault` is a ceiling like a hull turned over. On a wall faced with `ashlar-great`, windows start 0.34 ft out. Where a palace would need too many bays, `run()` and `nine()` in `parts.ts` make one long part out of several. `hull-planks` and `hull-ribs` are a ship half built, and `boat-hull` is a fishing boat.
+
+**Plated roofs, moon gates and the emptiest rooms** (`seanchan-home/`). The books describe no house in Seanchan, so this look is grown from what its people wear and carry: roofs in overlapping plates like their armor, plumes on the ridge like their helmets, lacquer, and lattice like an insect's wing. Each `says` line tells which is which. `plated()` in `build.ts` picks the roof part that fits a size, and `skirt()` runs a lower eave round a building, so a hall can have two or three. `halls.ts` has `moonGate()`, `openHall()` (a room one can look into), `hall()`, `range()` and `walk()` for covered walks, and `courtWall()` joins them up. Red is the `roof` role, so end a recipe with `settle(b.parts)`. The Court of the Nine Moons stands on ninety acres with 13,500 parts, and its plan is invented: nine gates whose moons grow from a sliver to full.

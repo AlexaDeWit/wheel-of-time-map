@@ -31,31 +31,6 @@ const gallery = (m: Model, rich: boolean) => {
 const point = (m: Model, rich: boolean) => eight(m, rich ? [[9.4, 0], [9.6, 0.8], [8.8, 1.4], [7, 6], [5.2, 12], [3.4, 20], [1.7, 29], [0.5, 36], [0.9, 37], [0.3, 38], [0, 42]] : [[9.4, 0], [9.6, 0.8], [5.2, 12], [1.7, 29], [0, 42]], rich ? [0.9, 1.1, 1, 1.03, 0.98, 1.03, 0.98, 1.02, 1.1, 1.1] : [0.95, 1, 1.01, 1.01]);
 const pane = (m: Model, x0: number, x1: number, y0: number, y1: number, z: number) => m.quad([x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]);
 
-/** A raker's hull, 300 feet: a long low body, sharp in front at +x. */
-const half = (x: number) => 17 * Math.max(0, 1 - Math.max(0, x / 150) ** 2.2) ** 0.8 * (x < -110 ? 1 - 0.28 * ((-110 - x) / 40) ** 2 : 1), rail = (x: number) => 15 + (x > 60 ? 6 * ((x - 60) / 90) ** 2 : 0) + (x < -88 ? 8 : 0);
-const hull = (m: Model, rich: boolean) => {
-  const cuts = rich ? [-150, -130, -110, -88.01, -88, -60, -30, 0, 30, 60, 85, 105, 122, 136, 145, 150] : [-150, -88.01, -88, 60, 118, 150], rows = rich ? [[-3, 0.5], [2, 0.84], [7, 0.97], [11, 1]] : [[-3, 0.72]];
-  for (let i = 1; i < cuts.length; i++) {
-    const [a, b] = [cuts[i - 1], cuts[i]]; if (b - a < 0.1) { m.at(0.9).quad([a, 15, -half(a)], [a, 15, half(a)], [a, 23, half(a)], [a, 23, -half(a)]).quad([a, 15, half(a)], [a, 15, -half(a)], [a, 23, -half(a)], [a, 23, half(a)]); continue; }
-    const edge = (x: number, y: number, k: number, s: number): V => [x, y, s * Math.max(0.15, half(x) * k)];
-    for (const s of [1, -1]) {
-      const q = (p: V, r: V, t: V, u: V) => (s > 0 ? m.quad(p, r, t, u) : m.quad(u, t, r, p)), all = [...rows.map(([y, k]) => [y, k] as const), null];
-      for (let j = 1; j < all.length; j++) { const [y0, k0] = all[j - 1]!, n = all[j]; m.at(j % 2 ? 0.92 : 1.06); q(edge(a, y0, k0, s), edge(b, y0, k0, s), edge(b, n ? n[0] : rail(b), n ? n[1] : 1, s), edge(a, n ? n[0] : rail(a), n ? n[1] : 1, s)); }
-      m.at(0.65); q(edge(b, rail(b) - 3.5, 0.97, s), edge(a, rail(a) - 3.5, 0.97, s), edge(a, rail(a), 0.97, s), edge(b, rail(b), 0.97, s)); m.at(1.2); q(edge(a, rail(a), 1, s), edge(b, rail(b), 1, s), edge(b, rail(b), 0.965, s), edge(a, rail(a), 0.965, s));
-    }
-    m.at(1.15).quad([a, rail(a) - 3.5, 0.97 * half(a)], [b, rail(b) - 3.5, Math.max(0.15, 0.97 * half(b))], [b, rail(b) - 3.5, -Math.max(0.15, 0.97 * half(b))], [a, rail(a) - 3.5, -0.97 * half(a)]);
-  }
-  const h = half(-150); m.at(0.95).quad([-150, -3, -h * 0.5], [-150, -3, h * 0.5], [-150, 23, h], [-150, 23, -h]);
-  if (rich) for (const s of [-1, 1]) for (let i = 0; i < 6; i++) { const x = -145 + i * 9, z = s * (half(x + 2) + 0.15); m.at(0.3); if (s > 0) m.quad([x, 15.5, z], [x + 4, 15.5, z], [x + 4, 19, z], [x, 19, z]); else m.quad([x + 4, 15.5, z], [x, 15.5, z], [x, 19, z], [x + 4, 19, z]); }
-  if (rich) m.at(0.95).box(-70, 11, -5, -56, 18, 5, 'b').box(20, 11, -6, 36, 14, 6, 'b'); m.at(0.95).beam([140, 18, 0], [196, 32, 0], 1.6, 1.6);
-};
-/** Masts, yards and ropes: three great masts, and a shorter one at the stern. */
-const MASTS = [[-66, 136], [2, 150], [70, 138], [-122, 92]] as const; // and the short one on the raised deck
-const YARDS = [[0.36, 42], [0.6, 33], [0.82, 23]] as const;
-const rigging = (m: Model, rich: boolean) => { for (const [x, h] of MASTS) { m.at(1).beam([x, 10, 0], [x - 5, h, 0], rich ? 2 : 2, 2, false); const short = x < -100; if (short && !rich) continue; for (const [k, w] of (rich ? YARDS : [YARDS[0], YARDS[2]]).map(([at, wide]) => [short ? at + 0.14 : at, short ? wide * 0.55 : wide])) m.at(0.95).beam([x - 5 * k + 1.5, h * k, -w], [x - 5 * k + 1.5, h * k, w], 1, 1, rich); if (rich) for (const s of [-1, 1]) for (let i = 0; i < 4; i++) m.at(0.6).beam([x - 8 + i * 5, 15, s * 15.5], [x - 4, h * 0.6, s * 0.8], 0.28, 0.28, false); } if (rich) for (const [a, b] of [[0, 1], [1, 2]]) m.beam([MASTS[a][0] - 5, MASTS[a][1] - 2, 0], [MASTS[b][0], 40, 0], 0.3, 0.3, false); m.at(0.6).beam([MASTS[2][0] - 5, MASTS[2][1] - 2, 0], [194, 32, 0], 0.35, 0.35, false); };
-/** Sails rolled up under the yards. */
-const furled = (m: Model, rich: boolean) => { for (const [x, h] of MASTS) for (const [k, w] of YARDS.map(([at, wide]) => (x < -100 ? [at + 0.14, wide * 0.55] : [at, wide]))) { if (!rich && x < -100) continue; const n = rich ? 9 : 1, at = x - 5 * k + 1.5; for (let i = 0; i < n; i++) { const a = -w * 0.95 + (i * 1.9 * w) / n, b = a + (1.9 * w) / n, r = rich ? 2.1 + 0.5 * (i % 2) : 2.3; m.at(rich && i % 2 ? 1.05 : 0.95).beam([at, h * k - 1.8, a], [at, h * k - 1.8, b], r, r + 0.5); } } };
-
 const loaf: Piece[] = [[1, disc(0, 1, 1, 12, 0.55), 0.14], ...[-0.45, 0, 0.45].map((x): Piece => [1.35, bar([x - 0.1, 0.72], [x + 0.14, 1.3], 0.11), 0.18])];
 export const great: Forms = {
   /** A dome over a room that is square, and square itself but for its corners. */
@@ -80,9 +55,6 @@ export const great: Forms = {
   'bronze-doors': form([16, 30, 1.2], (m, rich) => { m.at(0.75).slab(-8, 0, 0, 8, 30, 0.3); for (const s of [-1, 1]) { const a = s < 0 ? -7.7 : 0.15, b = a + 7.55; m.at(0.95).slab(a, 0.3, 0.3, b, 29.7, 0.6); for (let j = 0; j < 6; j++) for (let i = 0; i < (rich ? 2 : 1); i++) { const w = rich ? 3.4 : 7, x = a + 0.3 + i * 3.6, y = 0.9 + j * 4.8; if (rich) m.at(1.2).slab(x, y, 0.6, x + w, y + 4.3, 0.75).at(0.8).slab(x + 0.4, y + 0.4, 0.75, x + w - 0.4, y + 3.9, 0.8).at(1.25).plate(disc(x + w / 2, y + 2.15, 1.1, 8), 0.8, 1); else if (j % 2) m.at(1.1).slab(x, y, 0.6, x + w, y + 4.3, 0.7); } m.at(1.35).slab(s < 0 ? -1 : 0.5, 8, 0.6, s < 0 ? -0.5 : 1, 11, 1.2); } }, { keep: 0.7 }),
 
   // ---------- The docks ----------
-  'raker-hull': { size: [350, 36, 34], stretch: 1.3, keep: 1.5, fine: (m) => hull(m, true), plain: (m) => hull(m, false) },
-  'raker-masts': { size: [300, 150, 84], stretch: 1.3, keep: 1.2, fine: (m) => rigging(m, true), plain: (m) => rigging(m, false) },
-  'raker-sails': { size: [300, 150, 84], stretch: 1.3, keep: 1.2, fine: (m) => furled(m, true), plain: (m) => furled(m, false) },
   /** A fisherman's boat with its mast down and its nets in a heap. */
   skiff: form([18, 3.4, 6], (m, rich) => {
     const n = rich ? 10 : 4, h = (x: number) => 2.9 * Math.sqrt(Math.max(0.01, 1 - Math.abs(x / 9) ** 2.6)), t = (x: number) => 1.6 + 1.1 * (x / 9) ** 4, X = (i: number) => -9 + (18 * i) / n;

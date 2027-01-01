@@ -1,11 +1,12 @@
 # Position report
 
-464 features, 2575 constraints, fit cost 244.5 (starts: 245, 245, 245, 245, 245, 245, 245, 245, 245, 245, 245, 245).
+470 features, 2592 constraints, fit cost 253.6 (starts: 254, 254, 254, 254, 254, 254, 254, 254, 254, 254, 254, 254).
 
 ## Statements that cannot all be true
 
 Strain is the miss divided by how loosely the statement was read. Above 2 the solver has mostly set the statement aside.
 
+- **5.8** algarins-manor in tear (stated): off by 748 miles, solved 749 miles NE. CoT 23; KoD 18; KoD 19
 - **4.4** arad-doman estimated at [-1620, -60] by corrections: off by 221 miles, solved 1493 miles W. TGS 29; CoT prologue; Companion
 - **3.4** mardecin in amadicia (stated): off by 269 miles, solved 270 miles WNW. TFoH 8; TFoH 9; Companion
 - **3.2** toman-head between arad-doman and tarabon (stated): off by 79 miles, solved 84 miles WNW. TGH 29; TGH 44; LoC 20; Map
@@ -77,6 +78,7 @@ Strain is the miss divided by how loosely the statement was read. Above 2 the so
 
 - river-shal: path point hills-of-kintara
 - danabar near lugard-road
+- kings-crossing near border-andor
 - distance rands-army-camp to doirlon-hills
 - distance caemlyn to rands-army-camp
 - distance cairhien-city to last-battle-hills
@@ -88,19 +90,17 @@ Strain is the miss divided by how loosely the statement was read. Above 2 the so
 
 ## Loosest places
 
-- stedding-shamendar: 607 miles
-- stedding-sherandu: 606 miles
-- stedding-tsochan: 605 miles
-- stedding-leitiang: 605 miles
-- stedding-taishin: 605 miles
+- stedding-shamendar: 605 miles
+- stedding-leitiang: 604 miles
 - stedding-wenchen: 604 miles
-- stedding-chandar: 604 miles
-- stedding-mintai: 603 miles
-- abandoned-stedding-arafel: 602 miles
-- toman-head-waygate: 600 miles
+- stedding-mintai: 604 miles
+- stedding-tsochan: 604 miles
+- stedding-sherandu: 603 miles
+- abandoned-stedding-arafel: 603 miles
+- stedding-taishin: 603 miles
+- stedding-chandar: 602 miles
 - abandoned-stedding-arad-doman: 600 miles
 - stedding-shangtai-waygate: 600 miles
-- abandoned-stedding-toman-head: 493 miles
 - asinbayar: 0 miles
 - qirat: 0 miles
 - noren-mshar: 0 miles
@@ -128,3 +128,5 @@ Strain is the miss divided by how loosely the statement was read. Above 2 the so
 - illian-waygate: 0 miles
 - sharan-trade-town-5: 0 miles
 - sharan-trade-town-4: 0 miles
+- shara-pass: 0 miles
+- seandar: 0 miles

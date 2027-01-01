@@ -15,8 +15,8 @@ import { isFilled, type Pad } from '../../core/pad';
 import { padsOf } from '../../core/pads';
 import { footprints, inSpots, onFootprint, sector } from '../settlements/footprint';
 import { coverAt } from '../settlements/site';
-import { cornerOf, dyeTrees, geometry, grownTree, levelAt, treeShape, wind } from '../../trees/grow';
-import { cutClump, cutPlain, sizeOf, SPECIES, type Species } from '../../trees/species';
+import { cornerOf, dyeTrees, geometry, grownTree, LUSH, shapeAt, shapesOf, wind } from '../../trees/grow';
+import { cutClump, sizeOf, SPECIES } from '../../trees/species';
 import { steddingWoods, stunted, woodsOf, type Woods } from '../../trees/woods';
 
 const SPACING = 74 / FEET_PER_MILE;   // between trees up close
@@ -32,8 +32,6 @@ const NEAR = { low: 1.2, mid: 1.5, high: 1.8 } as const;               // miles 
  *  farther off, and no two at quite the same distance. Leaves and boughs ease out of the plainer tree (trees/sheets.ts).
  *  Where the outline takes over, a tree is some 16 points tall: small enough to change shape without being noticed. */
 const DETAIL = { low: [0.05, 0.2, 0.5], mid: [0.08, 0.3, 0.6], high: [0.12, 0.4, 0.8] } as const;
-/** The share of its leaves that a tree has near by. */
-const LUSH = { low: 0.5, mid: 0.75, high: 1 } as const;
 /** Squares of trees kept: enough for all round the camera, and some to come back to. */
 const SLOTS = { low: 3_000, mid: 4_800, high: 7_000 } as const;
 /** Triangles drawn at once. With more in view, trees start to stand for their neighbours nearer by. */
@@ -43,8 +41,7 @@ const ROOM = { low: 10_000, mid: 20_000, high: 40_000 } as const;
 const SLICE_MS = { low: 3, mid: 4, high: 5 } as const;
 
 /** Each species comes near by, in the middle distance, from afar, in outline, and as four crowns in one. */
-const SHAPES = 5, PLAIN = 3, CLUMP = 4;
-const shapesOf = (s: Species, lush: number): BufferGeometry[] => [treeShape(s, 2, lush), treeShape(s, 1), treeShape(s, 0), geometry(cutPlain(s)), geometry(cutClump(s))];
+const SHAPES = 5, CLUMP = 4;
 
 /** Even hash of a lattice point, 0 to 1. */
 export function dice(i: number, j: number, k: number): number {
@@ -87,8 +84,8 @@ function standing({ own: [a, b], slot: [from] }: Thing) {
 function pick(t: Thing) {
   const { root: flat, far, kind, big, stay, size } = standing(t), seed = t.own[1].w, root = globe!.closeBy(flat).toVar(), seen = stay.greaterThan(0.01).toVar() as any, wide = max(big.mul(size.x).mul(0.8), size.y.mul(1.1));
   Loop(6, ({ i }: any) => { const side = uSides.element(i) as any; seen.assign(seen.and(side.xyz.dot(root).add(side.w).greaterThan(wide.negate()))); });
-  const many = big.greaterThan(float(1).add(seed.mul(0.15))), outline = far.greaterThan(uDetail.z.mul(float(0.85).add(seed.mul(0.3)))); // each at its own distance, so that no line shows
-  const shape = select(many, int(CLUMP), select(outline, int(PLAIN), int(2).sub(levelAt(far, uDetail.y, uDetail.x, seed) as any)));
+  const many = big.greaterThan(float(1).add(seed.mul(0.15)));
+  const shape = select(many, int(CLUMP), shapeAt(far, uDetail as any, seed) as any);
   return select(seen, int(kind).mul(SHAPES).add(shape as any), int(-1)) as any;
 }
 const rooted = (pool: Picked): Placing => (p) => {
@@ -267,7 +264,7 @@ const vegetation: Layer = {
     pads = [...padsOf(c.world).values()];
     near = limit = NEAR[c.quality.tier];
     woods = woodsOf([...c.world.regions ?? [], ...steddingWoods(c.world.places)]);
-    shapes = SPECIES.flatMap((s) => shapesOf(s, LUSH[c.quality.tier]));
+    shapes = SPECIES.flatMap((s) => [...shapesOf(s, LUSH[c.quality.tier]), geometry(cutClump(s))]);
     pool = new Picked({ slots: SLOTS[c.quality.tier], perSlot: CELLS * CELLS, own: FIELDS / 4, slot: 1, shapes, room: ROOM[c.quality.tier], pick });
     dress(c.style);
     for (const m of pool.meshes) c.scene.add(m);

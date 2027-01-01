@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-BY = {"foot", "horse", "cart", "riverboat", "ship", "ways", "gateway", "portal-stone", "power"}
+BY = {"foot", "horse", "cart", "riverboat", "ship", "ways", "gateway", "portal-stone", "power", "dream"}
 PARTLY = re.compile(r", (from|as far as|until|for (part|most)|(part|most) of)\b| from .+ on$")
 QUOTE = re.compile(r"[\"\u201c]([^\"\u201c\u201d]+)[\"\u201d]")
 
@@ -48,7 +48,8 @@ def problems(book, known):
 class Journeys(unittest.TestCase):
     def test_records(self):
         load = lambda p: json.loads((ROOT / p).read_text())
-        known = {f["id"] for name in ("places", "lines") for f in load(f"world/skeleton/{name}.json")}
+        known = {f["id"] for name in ("places", "lines", "regions") for f in load(f"world/skeleton/{name}.json")}
+        known |= {f["id"] for f in load("world/skeleton/geometry.json")["features"] if f["kind"] == "river"}
         files = sorted((ROOT / "research/journeys").glob("*.json"))
         self.assertTrue(files)
         self.assertEqual([x for p in files for x in problems(json.loads(p.read_text()), known)], [])

@@ -1,6 +1,7 @@
 // Where people can stand in a town, and what they can't walk through. Pure, like plan.ts. Feet from the town's centre.
 import { Use, walk } from './basics';
 import type { Town } from './plan';
+import { BOLE, treeOf } from './trees';
 
 const CLEAR = 15, CELL = 220;
 interface Solid { x: number; z: number; turn: number; w: number; d: number }
@@ -34,7 +35,7 @@ export function* walkSteps(town: Town): Generator<void, Walk> {
   for (const p of town.parts) {
     if (/:(ramp|wild-great-root)$/.test(p.shape)) continue; // paths go over a Great Tree's roots
     if (p.up > 14 || p.home || p.h < 5 || p.use === Use.Ground || p.shape === 'field' || p.shape === 'strip' || p.shape === 'floor' || p.shape === 'bridge') continue;
-    if (p.shape === 'crown' || p.shape === 'willow') list.push({ ...p, w: p.w * 0.3, d: p.d * 0.3 }); else list.push(p);
+    if (treeOf(p.shape)) list.push({ ...p, w: p.w * BOLE, d: p.d * BOLE }); else list.push(p);
   }
   let n = 0;
   const step = town.radius > 7000 ? 90 : 40; // a great city has thousands of streets
