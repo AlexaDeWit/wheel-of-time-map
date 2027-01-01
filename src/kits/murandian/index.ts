@@ -1,0 +1,10 @@
+// How Murandy builds: Lugard behind its broken walls, and the stone towns of the hills.
+import type { CultureKit } from '../format';
+import { inTheHills } from './hills';
+import { houses } from './houses';
+import { inLugard } from './lugard';
+import { parts } from './parts';
+import { STONE } from './stuffs';
+
+const kit: CultureKit = { id: 'murandian', name: 'Murandy', people: 'murandian', lasts: [STONE, 'stone', 'whitestone'], parts, houses, buildings: [...inLugard, ...inTheHills] };
+export default kit;

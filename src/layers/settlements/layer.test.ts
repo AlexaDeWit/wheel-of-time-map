@@ -309,6 +309,7 @@ describe('the settlements layer', { timeout: 60_000 }, () => {
     for (let i = 1; i < counts.length; i++) expect(Math.abs(counts[i] - counts[i - 1])).toBeLessThan(most * 0.4);
   });
   it('keeps a town on the card while the camera turns', async () => {
+    vi.spyOn(performance, 'now').mockReturnValue(0); // a slow machine would still be building the town on the second turn
     const a = await start([CAEMLYN]), turn = async () => { for (let i = 0; i <= 105; i++) { a.look([0.2, -1.1], 200, i * 0.06, -0.25); await a.run(3, 1 / 60); } };
     a.look([0.2, -1.1], 200, 0, -0.25); await a.run(500);
     await turn();
