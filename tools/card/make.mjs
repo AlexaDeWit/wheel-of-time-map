@@ -1,6 +1,8 @@
 // Draws the picture that a link to the map shows when it is shared: a real view of the map with its name over it.
 // Needs the real world in the build: npm run bake && npm run build, then
-//   node tools/card/make.mjs [--view east,north,miles up,heading,tilt] [--out public/social-card.jpg] [--bare]
+//   node tools/card/make.mjs [--view east,north,miles up,heading,tilt] [--out public/social-card.jpg] [--bare] [--size 1200x630]
+// The picture for browsers that can't draw the map:
+//   node tools/card/make.mjs --bare --size 1400x1400 --view=-500,-1100,12500,345,-86 --out public/still.jpg
 // Keep index.html's og:image:alt true to what the picture shows.
 import { createServer } from 'node:http';
 import { mkdirSync, readFileSync } from 'node:fs';
@@ -9,9 +11,9 @@ import { parseArgs } from 'node:util';
 import { launch, picture } from '../browser.mjs';
 
 const { values: o } = parseArgs({ options: {
-  view: { type: 'string', default: '1,0.6,4,218,11' }, out: { type: 'string', default: 'public/social-card.jpg' }, bare: { type: 'boolean', default: false },
+  view: { type: 'string', default: '1,0.6,4,218,11' }, out: { type: 'string', default: 'public/social-card.jpg' }, bare: { type: 'boolean', default: false }, size: { type: 'string', default: '1200x630' },
 } });
-const SIZE = { width: 1200, height: 630 };
+const [width, height] = o.size.split('x').map(Number), SIZE = { width, height };
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.woff2': 'font/woff2' };
 const server = createServer((q, r) => {
   const path = normalize(decodeURIComponent(new URL(q.url, 'http://x').pathname)), file = path === '/' ? '/index.html' : path;
@@ -59,7 +61,7 @@ try {
   const card = await browser.newPage({ viewport: SIZE });
   await card.setContent(`<style>
     @font-face { font-family: Almendra; src: url(data:font/woff2;base64,${font}) }
-    * { margin: 0 } body { position: relative; width: 1200px; height: 630px; overflow: hidden; color: ${css['--ui-text']}; font-family: Almendra, serif }
+    * { margin: 0 } body { position: relative; width: ${width}px; height: ${height}px; overflow: hidden; color: ${css['--ui-text']}; font-family: Almendra, serif }
     img { display: block; width: 100%; height: 100% }
     div { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; padding-left: 56px; background: linear-gradient(90deg, ${css['--ui-bg']}d9 20%, transparent 62%) }
     h1 { font-size: 92px; font-weight: 400; line-height: 1 } p { font-size: 34px; line-height: 1.2; margin-top: 24px; color: ${css['--ui-accent']} }

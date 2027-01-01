@@ -48,4 +48,9 @@ describe('the public site', () => {
     expect(findPrivate(page('wheel-of-time-map/social-card.jpg'))).toEqual([]);
     expect(findPrivate(page('other/'))).toHaveLength(1);
   });
+  it('lets the page name its own repository, and no other', () => {
+    const code = (path: string) => ({ 'assets/a.js': Buffer.from(`<a href="https://github.com/AlexaDeWit/${path}">`), 'still.jpg': Buffer.from('') });
+    expect(findPrivate(code('wheel-of-time-map'))).toEqual([]);
+    for (const p of ['other', 'wheel-of-time-map-2', 'wheel-of-time-map.private', 'wheel-of-time-map/pull/1']) expect(findPrivate(code(p)), p).toHaveLength(1);
+  });
 });

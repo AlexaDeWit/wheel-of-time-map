@@ -48,6 +48,7 @@ export async function startApp(root: HTMLElement, onLost: () => void, { times = 
 
   if (layout) useGlobe(new Globe(world.meta, asset('').endsWith('/world/') ? (await layout).default : plainTable())); // ?flat is for comparing, and goes away soon
 
+  applyCss(style, document.documentElement); // first, because what one reads when there is no WebGPU wears it too
   const card = await navigator.gpu?.requestAdapter({ powerPreference: 'high-performance' }); // the one three asks for
   if (!card) throw new NoWebGPU();
   // Without a graphics card, smoothing edges makes every triangle take four times as long.
@@ -88,7 +89,6 @@ export async function startApp(root: HTMLElement, onLost: () => void, { times = 
   addEventListener('resize', resize);
   bus.on('quality', resize);
   resize();
-  applyCss(style, document.documentElement);
   post.restyle(style);
 
   const stats: Stats = { frames: 0, drawCalls: 0, triangles: 0, waiting: 0, missing: 0, parts: {} };
