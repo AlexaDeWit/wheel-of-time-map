@@ -25,9 +25,8 @@ describe('drafts of towns', () => {
     expect(ground(new Uint8Array(n * n).fill(1))).toBeLessThan(ground() * 0.7);
   });
   it('know the ground from a few samples of it', () => {
-    const { blocked, farmed } = settingOf(order().site);
+    const { blocked } = settingOf(order().site);
     expect([blocked(-1800, 0), blocked(1700, 0), blocked(100, 20), blocked(-600, 600)]).toEqual([true, true, true, false]);
-    expect([farmed!(0, 1500), farmed!(0, 900)]).toEqual([true, false]);
   });
   it('come over in one piece of memory, and unharmed', () => {
     const town = all(new Draughtsman().town(order())), [copy, buffer] = inOne(town), sent = structuredClone({ copy }, { transfer: [buffer] }).copy;

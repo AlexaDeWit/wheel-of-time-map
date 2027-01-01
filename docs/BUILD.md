@@ -45,7 +45,7 @@ tools/
 src/
   contracts.ts  core/ (app shell, space, bus, quality, loader)
   layers/terrain|water|roads|vegetation|settlements|landmarks|labels|sky|ui/
-  flight/  styles/<id>/  landmarks/<id>/
+  flight/  styles/<id>/  landmarks/<id>/  trees/  farmland/ (who tills what, and where one field ends)
 public/world/    baked output, never edited by hand
 ```
 

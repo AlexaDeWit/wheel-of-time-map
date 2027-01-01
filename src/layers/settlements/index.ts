@@ -16,6 +16,7 @@ import { standAt } from '../landmarks/place';
 import { COUNTRY, FLOOR, SEEN, Use } from './basics';
 import type { Neighbour } from './country';
 import { dropFootprint, setFootprint, setWays } from './footprint';
+import { farmedOf, Tilth } from '../../farmland/tilth';
 import { bareFt, livedIn, suburbs, type Lived } from './lived';
 import { charts } from './charts';
 import { Desk, type Job } from './desk';
@@ -127,7 +128,7 @@ function abandon(t: TownState) {
 /** Yields true while there is nothing to do but wait for the worker. */
 function* layOut(t: TownState): Generator<boolean, void> {
   t.wetness = wetness(t);
-  const key = ++keys, looking = t.country ? surveyCountry(ctx, t.place.pos, t.country.level, t.country.once, ...beside(t.place.pos), (p) => isFilled(pads, p[0], p[1])) : survey(ctx, t.place.pos, t.R, t.clear, t.fixed, !!charts[t.place.id]?.across);
+  const key = ++keys, looking = t.country ? surveyCountry(ctx, t.place.pos, t.country.level, t.country.once, ...beside(t.place.pos), (p) => isFilled(pads, p[0], p[1]), tilth!.steadsIn(...boxOf(t.place.pos))) : survey(ctx, t.place.pos, t.R, t.clear, t.fixed, !!charts[t.place.id]?.across);
   let seen = looking.next();
   while (!seen.done) { yield false; seen = looking.next(); }
   const { site, shift } = seen.value, far = distant(t), job = (t.job = desk.town({ key, place: t.place, site, distant: far })), style = ctx.style;
@@ -423,7 +424,9 @@ function choose(): TownState | undefined {
 /** How far off open country is laid out, in miles. Its houses are about a pixel there, and grow with the last third of the way. */
 const OPEN = { low: 5, mid: 9, high: 12 } as const;
 const squares = new Map<string, TownState>();
-let lived: Lived | null = null;
+let lived: Lived | null = null, tilth: Tilth | null = null;
+/** The corners of a square of open country. */
+const boxOf = ([x, y]: XY): [number, number, number, number] => { const half = COUNTRY / 2 / FEET_PER_MILE; return [x - half, y - half, x + half, y + half]; };
 /** Ground and water that landmarks lay, and the circles in feet of those that lay none. */
 let models3d: { pos: XY; r: number }[] = [], pads: Pad[] = [];
 const fresh = (place: Place, R: number, clear: Clear[], fixed: boolean): TownState => ({
@@ -468,6 +471,7 @@ function roam() {
   if (!best) return;
   const [i, j] = best, at: XY = [(i + 0.5) * side, (j + 0.5) * side], id = `country/${i}/${j}`;
   lived ??= livedIn(ctx.world);
+  tilth ??= new Tilth(farmedOf(ctx.world), lived);
   const level = lived.level(at), kin = lived.kin(at);
   const t = fresh({ id, name: '', aliases: [], type: 'country', region: kin?.region ?? null, pos: at, posErr: 0, elevFt: terrain.elevFt(at), importance: 5, status: 'inhabited', culture: kin?.culture ?? 'generic', look: '', terrain: '', confidence: 'low', stated: false, src: [], fills: [], area: '' } as unknown as Place, COUNTRY / 2, [], true);
   t.country = { level, once: lived.once(at) && terrain.elevFt(at) > 1 };
@@ -608,7 +612,7 @@ const settlements: Layer = {
     for (const t of towns) for (const d of [...t.districts, ...t.old]) { colour(d.far, style); if (d.close?.taking) leave(d); else if (d.close?.stock) colour(d.close.stock, style); }
     lookAll();
   },
-  dispose() { stop?.(); for (const { place: { id } } of towns) { setWays(id, null); dropFootprint(id); } for (const t of towns) t.laid?.lift(); pool.dispose(); desk.dispose(); waiting.clear(); if (counted) { warmth.waiting--; counted = false; } towns = []; todo = []; near.clear(); squares.clear(); lived = null; asked = false; finer = wanted = tuned = turned = thinned = give = gain = lately = 1; stood.miles = Infinity; },
+  dispose() { stop?.(); for (const { place: { id } } of towns) { setWays(id, null); dropFootprint(id); } for (const t of towns) t.laid?.lift(); pool.dispose(); desk.dispose(); waiting.clear(); if (counted) { warmth.waiting--; counted = false; } towns = []; todo = []; near.clear(); squares.clear(); lived = tilth = null; asked = false; finer = wanted = tuned = turned = thinned = give = gain = lately = 1; stood.miles = Infinity; },
 };
 const row = new Float32Array(ROW);
 export default settlements;

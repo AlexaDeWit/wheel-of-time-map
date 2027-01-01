@@ -1,5 +1,6 @@
 // Shared contracts for the fly-through. Owned by the foundation piece (F).
 // Everyone imports from here; nobody else edits it. Ask F's thread for a change.
+import type { Crop } from './farmland/crops';
 import type { Herb } from './trees/herbs';
 import type { Species } from './trees/species';
 import type { Camera, Material, Node, Object3D, Scene, Texture, WebGPURenderer } from 'three/webgpu';
@@ -134,8 +135,9 @@ export interface Terrain {
    *  Missing fine tiles are normal: use the finest ancestor that exists. Any x is fine: it wraps. */
   elevFt(p: XY): number;
   /** What the ground is, from the finest loaded tile, or null if none is loaded. `trees` is 0..1 and `shore` is
-   *  miles from the shore, positive on land, reaching 8 samples of that tile at most. As cheap as elevFt. */
-  cover(p: XY): { biome: Biome; trees: number; shore: number } | null;
+   *  miles from the shore, positive on land, reaching 8 samples of that tile at most. `tilled`, 0..1, is how much of the
+   *  ground round there is worked; which fields those are, say farmland/plots.ts. As cheap as elevFt. */
+  cover(p: XY): { biome: Biome; trees: number; tilled: number; shore: number } | null;
   /** Fires when elevFt() changes in an area, because it sharpened or its finest tile was let go. */
   onRefine(cb: (minX: number, minY: number, maxX: number, maxY: number) => void): () => void;
 }
@@ -208,6 +210,8 @@ export interface StylePack {
   biomeColor: Record<Biome, string>;
   /** By species, as in src/trees/species.ts: its leaves, the leaves of some of its trees, and its bark. */
   trees: Record<Species, readonly [leaves: string, others: string, bark: string]>;
+  /** What grows in a field: two dyes for its strips. */
+  crops: Record<Crop, readonly [string, string]>;
   /** What grows at their feet and in open country, as in src/trees/herbs.ts: its blades or leaves, those of some, and its flowers or stalks. */
   herbs: Record<Herb, readonly [blades: string, others: string, accent: string]>;
   /** What grows in the Blight, by part, as in src/layers/blight/plants.ts, and the lights that drift over it by night. */
@@ -230,6 +234,8 @@ export interface Surface {
   slope: Node<'float'>;     // 0 flat, 1 vertical
   shore: Node<'float'>;     // samples from the shore, positive on land
   trees: Node<'float'>;     // 0..1
+  /** How much of the ground is worked, 0..1, so many miles east and north of there. None where nobody could. See src/farmland/. */
+  tilled?(east: Node<'float'>, north: Node<'float'>): Node<'float'>;
   guess: Node<'float'>;     // 0 well sourced, 1 guessed
   /** Only on the globe, round the poles, where no book says anything: 0..1 how unfinished the map is there, how far
    *  round the world east of an edge (0..1), and the miles of a whole lap at this latitude. */

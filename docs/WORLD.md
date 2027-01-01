@@ -34,6 +34,8 @@ Points can be coarse. Coasts, rivers and ground edges are smoothed and roughened
 
 ## Peoples
 
+`world/farming.json` gives each region its crops. See "Farmland" in `ENGINE.md`.
+
 `world/trees.json` gives each region its trees. The bake doesn't read it: the map does, by the ids in `regions.json`. See "Towns and trees" in `ENGINE.md`.
 
 `world/undergrowth.json` does the same for grass, ferns, brambles and the like, by kind of ground and for a few regions. Each entry says whether it is told in the books, inferred or a guess.

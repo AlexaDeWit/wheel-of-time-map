@@ -15,7 +15,7 @@
 // and on mills; Wikipedia, "Pollarding". Which house stands where, the smithy's place and all distances are guesses.
 import { EARTH, GRASS, REEDS, THATCH, WATER, WOODLAND, WORN, type Kit, type Mat } from './kits';
 import { choose, standing } from './dress';
-import { armOf, fields, floor, homeOf, Use, walk, type Builder, type P2 } from './plan';
+import { armOf, floor, homeOf, Use, walk, type Builder, type P2 } from './plan';
 
 const TAU = Math.PI * 2;
 const SPRING: P2 = [-770, 6];
@@ -270,13 +270,7 @@ export function* emondsField(b: Builder, kit: Kit): Generator<void, P2> {
   herd(46, 420, 250, 110, 5, () => 'whitestone');
   detail(0.8, from);
 
-  // Hedged fields to the north, south and east. The forest keeps the west.
-  const { set } = b, blocked = (x: number, z: number) => set.blocked(x, z)
-    || (x < -780 && Math.abs(z) < -x * 1.35) || ((x + 380) / 900) ** 2 + (z / 780) ** 2 < 1 || (x > -100 && Math.abs(z - streamAt(x).z) < 120)
-    || Math.hypot(x - px, z - pz) < 260 || Math.hypot(x - 420, z - 250) < 260;
-  from = b.parts.length;
-  yield* fields(b.on({ ...set, blocked }), { ...kit, fields: { ...kit.fields, reach: 16, hedge: 'leaf' } }, 270, () => 1, [north, south, west], false);
-  for (const p of b.parts.slice(from)) p.order *= 0.2; // first of all, since they are the largest
+  // Fields lie to the north, south and east, in the land itself: `keepClear` in world/farming.json says where not.
   return [-300, 74]; // on the Green, looking along it
 }
 

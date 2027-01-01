@@ -207,6 +207,15 @@ Write `build` as a generator (`*build`) and `yield` in its loops, every half mil
 - What grows at the foot of the trees and in open country is `src/layers/undergrowth/`: grass, flowers, ferns, brambles, bushes, reeds and fallen leaves, cut in `src/trees/herbs.ts` in three levels like the trees. All of it keeps its true size. The lattice has ranks: the many of the lowest show for some sixty feet, and each rank above has a quarter as many and shows twice as far, to about a thousand feet. Each plant rises out of the ground by its own distance, so nothing is swapped and no edge shows. Tilled ground belongs to the farmland, and towns to themselves.
 - `world/undergrowth.json` says what share of each kind of ground has which plants, and which regions differ, with chapters where the books speak of it. `src/trees/meadow.ts` turns it into the plant for a place. A new herb needs its cut in `herbs.ts`, three colours in `herbs` in every style, and a share there.
 
+## Farmland
+
+- `world/farming.json` says what each land grows, what stands round its fields, which beasts it keeps, how many people a kind of place has, and how much ground a person needs. Every entry has its basis. For a new land, or a change in one, edit only that file.
+- `src/farmland/tilth.ts` says how much of the ground is worked, anywhere. Every inhabited place gets the fields its people need, round its houses. In between, the land is worked as far as `lived.ts` says it is settled: by villages, hamlets and farms (`steadsIn`), each with fields of its own, and without gaps round the great cities. The towns layer puts the houses at the same spots. Nothing is worked on steep ground, rock, sand, swamp or in the Blight.
+- It runs in the terrain's workers, for every tile, and lies in the byte of the trees (`packGrowth`). `terrain.cover(p).tilled` gives it back, and `trees` is 0 in a field that is worked.
+- `src/farmland/plots.ts` cuts the whole world into fields of about 6 acres, and `shader.ts` does the same on the graphics card. They must agree to the last bit: change both together. A field is worked when the ground there is tilled by more than its own `threshold`. What grows in it follows from its land and its own number, as does what stands on each line between two.
+- The colours are `crops` in the style pack. Woven draws fields from near by, parcels of eight or so from a mile or two up, and above that a quilt whose pieces join into ever larger ones.
+- `keepClear` keeps fields off ground that a place drawn by hand has other plans for.
+
 ## Journeys
 
 `src/layers/journeys/` shows one character's road through one book and flies along it. Nothing shows, and no book's journeys are fetched, until someone asks.
