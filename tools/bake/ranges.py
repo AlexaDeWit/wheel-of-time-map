@@ -80,7 +80,8 @@ def erode(uplift, hard, pinned, steps=STEPS, dt=DT, start=None):
 
 class Range:
     """One range. `rivers` are coarse courses that it must let through, `passes` are points it must
-    dip at, and people live at `homes`, so those lie in valleys. `spurs` says how many side ranges leave on the left
+    dip at, and people live or lakes lie at `homes`, so those are in valleys: [x, y],
+    or [x, y, miles, share] to say how wide the low ground is and how much of the uplift is missing there. `spurs` says how many side ranges leave on the left
     and on the right, 0 to 1, and `clear(x, y, miles)` whether all is clear of what they must leave alone."""
 
     def __init__(self, path, hills, seed, rivers, passes, homes=(), spurs=(0, 0), clear=None):
@@ -106,7 +107,7 @@ class Range:
         x1, y1 = self.x0 + self.shape[1] * self.cell, self.y0 + self.shape[0] * self.cell
         self.rivers = [np.asarray(p, float) for p in rivers if ((p[:, 0] > self.x0) & (p[:, 0] < x1) & (p[:, 1] > self.y0) & (p[:, 1] < y1)).any()]
         self.passes = [p for p in passes if self.x0 < p[0] < x1 and self.y0 < p[1] < y1]
-        self.homes = [p for p in homes if self.x0 < p[0] < x1 and self.y0 < p[1] < y1]
+        self.homes = [(*p, 7.0, 0.9)[:4] if len(p) == 2 else tuple(p) for p in homes if self.x0 < p[0] < x1 and self.y0 < p[1] < y1]
         self.grid = self.soft = None
 
     def key(self):
@@ -180,8 +181,8 @@ class Range:
             k = int(np.argmin(np.hypot(x[idx] - p[0], y[idx] - p[1])))
             if u[k] < 1:
                 rise[idx] *= 1 - 0.8 * np.exp(-((run - run[k]) / (0.16 * half)) ** 2)
-        for p in self.homes:
-            rise = rise * (1 - 0.9 * np.exp(-((x - p[0]) ** 2 + (y - p[1]) ** 2) / max(7.0, 0.2 * half) ** 2))
+        for px, py, wide, much in self.homes:
+            rise = rise * (1 - much * np.exp(-((x - px) ** 2 + (y - py) ** 2) / max(wide, 0.2 * half) ** 2))
         uplift = np.where(rise > 0.004, rise, 0).reshape(rows, cols)
         hard = np.exp(0.8 * fbm(x, y, 0.5 * half, self.cell, self.seed + 7)).reshape(rows, cols)
         grid = erode(uplift, hard, self._river_beds(uplift > 0.12))

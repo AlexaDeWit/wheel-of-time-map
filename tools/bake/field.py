@@ -105,7 +105,7 @@ class Field:
         gaps = [f["pos"] for f in by.get("pass", [])]
         homes = [p["pos"] for p in self.places  # stedding are groves of great trees, which need low ground too
                  if p["type"] == "stedding" or p["type"] in LIVED_IN and p.get("status", "inhabited") == "inhabited"]
-        homes += [np.mean([p[:2] for p in f["ring"]], 0) for f in by.get("lake", [])]  # lakes fill low ground, not hillsides
+        homes += [(*np.mean([p[:2] for p in f["ring"]], 0), 18.0, 0.98) for f in by.get("lake", [])]  # lakes fill low ground, not hillsides
         self.ranges = build_all([
             Range(curves.smooth_curve(polyline(f["path"], 1500 if f.get("type") == "hills" else 9000, 30), False, 15),
                   f.get("type") == "hills", seed_of(f["id"]), drawn, gaps, homes, *self._room_for_arms(f, by, drawn, roads))
