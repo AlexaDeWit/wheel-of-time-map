@@ -10,10 +10,11 @@ import { launch } from '../browser.mjs';
 import { serve } from '../smoothness/serve.mjs';
 import { jumps, summary } from './jumps.mjs';
 
-const { values: args } = parseArgs({ options: { world: { type: 'string' }, flight: { type: 'string' }, dir: { type: 'string', default: 'dist' }, only: { type: 'string' } } });
+const { values: args } = parseArgs({ options: { world: { type: 'string' }, flight: { type: 'string' }, dir: { type: 'string', default: 'dist' } } });
 if (!existsSync(join(args.dir, 'index.html'))) throw new Error(`Nothing in ${args.dir}. Run npm run build first.`);
 args.world ??= existsSync(join(args.dir, 'world/world.json')) ? '' : 'test-world';
 const flights = JSON.parse(readFileSync(join(fileURLToPath(new URL('.', import.meta.url)), 'flights.json'), 'utf8')).filter((f) => !args.flight || args.flight.split(',').includes(f.id));
+if (!flights.length) throw new Error(`No flight called ${args.flight}`);
 const W = 208, H = 448, BLOCK = 16;
 
 const server = await serve(args.dir);
@@ -45,9 +46,9 @@ async function fly(f) {
     for (let calm = 0, late = performance.now() + 25_000; calm < 15 && performance.now() < late;) { await frames(2); calm = stats.missing || stats.waiting ? 0 : calm + 1; }
     put();
     renderer.setPixelRatio(1);
-    await frames(6);
+    await frames(40); // a new size of picture changes what is small enough to leave out
     const cols = W / BLOCK, rows = H / BLOCK;
-    const { backend } = renderer, finish = backend.finishRender, diffs = [], kept = [], notes = [];
+    const { backend } = renderer, finish = backend.finishRender, diffs = [], kept = [], missing = [];
     let last = null, on = true, read = Promise.resolve();
     const { device } = backend, row = Math.ceil((W * 4) / 256) * 256;
     const compare = (now) => {
@@ -65,7 +66,7 @@ async function fly(f) {
       const to = device.createBuffer({ size: row * H, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ }), pass = device.createCommandEncoder();
       pass.copyTextureToBuffer({ texture: renderer.getCanvasTarget().context?.getCurrentTexture?.() ?? backend.context.getCurrentTexture() }, { buffer: to, bytesPerRow: row }, [W, H]);
       device.queue.submit([pass.finish()]);
-      notes.push(stats.missing);
+      missing.push(stats.missing);
       read = read.then(() => to.mapAsync(GPUMapMode.READ)).then(() => {
         const from = new Uint8Array(to.getMappedRange()), now = new Uint8ClampedArray(W * H * 4), swap = navigator.gpu.getPreferredCanvasFormat() === 'bgra8unorm';
         for (let y = 0; y < H; y++) now.set(from.subarray(y * row, y * row + W * 4), y * W * 4);
@@ -80,10 +81,10 @@ async function fly(f) {
     await read;
     for (const code of f.keys) dispatchEvent(new KeyboardEvent('keyup', { code }));
     window.__kept = kept;
-    return { diffs, notes, went: [flight.pos[0] - p[0] - f.off[0], flight.pos[1] - p[1] - f.off[1], flight.altitudeMiles] };
+    return { diffs, missing };
   }, [f, W, H, BLOCK]);
   const found = jumps(raw.diffs, W / BLOCK), sum = summary(found, raw.diffs.length);
-  let text = `\n${f.id}: ${sum.share.toFixed(2)}% of the picture jumps in a second, in ${sum.frames} of ${raw.diffs.length} frames; finer ground was late in ${raw.notes.filter(Boolean).length}`;
+  let text = `\n${f.id}: ${sum.share.toFixed(2)}% of the picture jumps in a second, in ${sum.frames} of ${raw.diffs.length} frames; finer ground was late in ${raw.missing.filter(Boolean).length}`;
   for (const [k, j] of sum.worst.entries()) {
     const png = await page.evaluate(([at, W, H, box, B]) => {
       const c = new OffscreenCanvas(W * 2 + 4, H), p = c.getContext('2d');
@@ -93,8 +94,7 @@ async function fly(f) {
     writeFileSync(`out/popping/${f.id}-${k}.png`, Buffer.from(png, 'base64'));
     text += `\n  at ${(j.frame / 60).toFixed(2)} s: ${(j.share * 100).toFixed(1)}% of the picture, by ${j.by.toFixed(0)} of 255 (out/popping/${f.id}-${k}.png)`;
   }
-  if (process.env.DEBUG) writeFileSync(`out/popping/${f.id}.json`, JSON.stringify(raw));
-  console.log(text, raw.went);
+  console.log(text);
   for (const e of errors) console.log(`  page error: ${e}`);
   await browser.close();
 }

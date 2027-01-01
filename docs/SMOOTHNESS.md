@@ -10,7 +10,7 @@ npm run build
 npm run smoothness -- --save
 ```
 
-It takes a few minutes. It uses the baked world if `dist/` holds one, else the test world; `--world test-world` forces the test world. `--flight city-low` flies one route. The exit code is 1 if something got clearly worse than last time.
+It takes a few minutes. It uses the baked world if `dist/` holds one, else the test world; `--world test-world` forces the test world. `--flight city-low` flies one route, and `--screen phone` does without the desktop. The exit code is 1 if something got clearly worse than last time.
 
 ## Reading it
 
@@ -52,6 +52,12 @@ Nothing above can show how a real phone keeps time. Open the live map with `?rec
 - **Worst moments** put each long gap down to the work of the frame before it. "Script only" means nothing stood out on the page: if that time is far below the gap, the wait was for the graphics card or the phone. Other work is seen only from 50 ms.
 
 The code is in `src/recorder/` and loads only when asked for.
+
+## The popping check
+
+`npm run popping` flies short routes over Tar Valon, Caemlyn, the country, mountains and from high up, with the keys held. It compares each frame with the one before, in blocks of 16 pixels, and reports blocks that change far more once than they do just before and after. Steady motion never does that: a house, a tile or a color that switches does. Time moves a sixtieth of a second a frame however slow this machine is, so what loads late here looks better than it is. It takes about a minute a route, two at a time. Run it after `npm run bake` and `npm run build`, and after any change to how detail comes and goes. `--flight roofs,climb` flies only those.
+
+It prints the share of the picture that jumps in a second and the worst moments, each with a before-and-after picture in `out/popping/`. Look at them: flying through smoke or close past a wall also counts as a jump. It doesn't fail by itself.
 
 ## The steadiness check
 
