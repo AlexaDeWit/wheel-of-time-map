@@ -35,7 +35,7 @@ const service: FlightService = {
     gestures.enabled = controls.enabled = on;
     if (!on) dropKeys();
   },
-  place(p, clear, heading, pitch) { northward = false; rig?.place(p, clear, heading, pitch); },
+  place(p, clear, heading, pitch) { northward = false; landing?.cancel(); rig?.place(p, clear, heading, pitch); },
   land(p) { northward = false; return rig ? landing.land(p) : Promise.resolve(); },
   flyTo(p, opts) { northward = false; landing?.cancel(); return rig?.flyTo(p, opts) ?? Promise.resolve(); },
 };

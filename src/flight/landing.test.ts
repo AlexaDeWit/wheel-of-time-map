@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import type { Ctx, Place, WorldMeta, XY } from '../contracts';
-import { footprints, setWays } from '../layers/settlements/footprint';
+import { footprints, isBlocked, setFootprint, setWays } from '../layers/settlements/footprint';
 import { Landing } from './landing';
 import { MIN_CLEAR, Rig } from './rig';
 
@@ -79,24 +79,61 @@ describe('streets', () => {
     setWays('tar-valon', null);
     expect(rig.heading).toBeCloseTo(360 - 14.04, 1);
   });
-  it('stops walkers at a wall, slides along it, and lets them out of a house', async () => {
-    const wall = (p: XY) => p[1] - p[0] * 0.4 > 0.01 && p[1] - p[0] * 0.4 < 0.03;
+  it.each([5, 21, 45, 61, 90])('keeps clear of a wall at %i degrees to it, without trembling', async (deg) => {
+    const wall = (p: XY) => p[1] > 0.01 && p[1] < 0.03;
     const rig = rigAt([0, 0], MIN_CLEAR, wall), l = new Landing({ world: { places: [] } } as unknown as Ctx, rig);
-    await play(rig, l, 15, { ...still, ahead: 1 });
-    expect(wall(rig.pos)).toBe(false);
-    expect(rig.pos[1] - rig.pos[0] * 0.4).toBeLessThan(0.01);
-    expect(rig.pos[0]).toBeGreaterThan(0.005);
-    void rig.stepTo([rig.pos[0], rig.pos[1] + 0.1]);
-    await play(rig, l, 3);
-    expect(rig.pos[1] - rig.pos[0] * 0.4).toBeLessThan(0.01);
-    rig.place([0, 0.02], MIN_CLEAR, 0, 0);
+    rig.heading = 90 - deg;
+    let nearest = Infinity, tremble = 0, y = 0;
     await play(rig, l, 8, { ...still, ahead: 1 });
-    expect(wall(rig.pos)).toBe(false);
+    for (let i = 0; i < 300; i++) { y = rig.pos[1]; rig.step(1 / 60, { ...still, ahead: 1 }); nearest = Math.min(nearest, 0.01 - rig.pos[1]); tremble = Math.max(tremble, Math.abs(rig.pos[1] - y)); }
+    if (deg > 5) expect(rig.pos[1]).toBeGreaterThan(0.007);
+    expect(nearest * 6000).toBeGreaterThan(6);
+    expect(tremble * 6000).toBeLessThan(deg > 5 ? 0.25 : 0.5);
+    if (deg < 80) expect(rig.pos[0]).toBeGreaterThan(0.01);
+    void rig.stepTo([rig.pos[0], 0.1]);
+    await play(rig, l, 3);
+    expect(rig.pos[1]).toBeLessThan(0.01);
+  });
+  it('goes through an alley, stops in a corner and gets out of a house', async () => {
+    const alley = (p: XY) => Math.abs(p[0]) > 0.0009 && p[1] > 0.005, corner = (p: XY) => p[1] > 0.01 || p[0] > 0.01;
+    const walker = async (blocked: (p: XY) => boolean, pos: XY, heading: number) => {
+      const rig = rigAt(pos, MIN_CLEAR, blocked), l = new Landing({ world: { places: [] } } as unknown as Ctx, rig);
+      rig.heading = heading;
+      await play(rig, l, 8, { ...still, ahead: 1 });
+      return rig.pos;
+    };
+    expect((await walker(alley, [0, 0], 0))[1]).toBeGreaterThan(0.02);
+    expect(corner(await walker(corner, [0, 0], 50))).toBe(false);
+    expect((await walker((p) => Math.abs(p[1]) < 0.01, [0, 0], 0))[1]).toBeGreaterThan(0.01);
+  });
+  it('keeps to a point that was picked outside the streets', async () => {
+    setWays('hamlet', { blocked: () => false, spot: () => ({ pos: [300, 0], headingDeg: 0, miles: 0.5 }) });
+    const rig = rigAt([300.5, -0.1], 0.3), l = new Landing({ world: { places } } as unknown as Ctx, rig), trip = l.land([300.5, 0]);
+    await play(rig, l, 5);
+    await trip;
+    expect(from(rig.pos, [300.5, 0])).toBeLessThan(1e-6);
+  });
+  it('finds a town that moved off the water while it was being laid out', async () => {
+    const rig = rigAt([700, 0], 30), l = new Landing({ world: { places } } as unknown as Ctx, rig), trip = l.land([300, 0]);
+    await play(rig, l, 7);
+    setWays('hamlet', { blocked: () => false, spot: (p) => from(p, [300.9, 0]) < 0.1 ? { pos: [300.9, 0], headingDeg: 0, miles: 0 } : null });
+    setFootprint('hamlet', { pos: [300.9, 0], houses: 0.1, fields: 0.1, toward: [] });
+    await play(rig, l, 6);
+    await trip;
+    expect(from(rig.pos, [300.9, 0])).toBeLessThan(1e-6);
+  });
+  it('turns from a wall to look down the street', async () => {
+    setWays('hamlet', { blocked: (p) => Math.abs(p[1]) > 0.005, spot: () => ({ pos: [300, 0], headingDeg: 10, miles: 0 }) });
+    const rig = rigAt([300, -1], 1, isBlocked), l = new Landing({ world: { places } } as unknown as Ctx, rig), trip = l.land([300, 0]);
+    await play(rig, l, 8);
+    await trip;
+    expect(Math.abs(Math.sin((rig.heading * Math.PI) / 180))).toBeGreaterThan(0.97);
   });
   it('puts someone who came down through a roof into the street', async () => {
     setWays('hamlet', { blocked: (p) => from(p, [300, 0]) < 0.02, spot: ways.spot });
-    const rig = rigAt([300, 0], MIN_CLEAR), l = new Landing({ world: { places } } as unknown as Ctx, rig);
+    const rig = rigAt([300, 0], MIN_CLEAR, isBlocked), l = new Landing({ world: { places } } as unknown as Ctx, rig);
     await play(rig, l, 2);
-    expect(from(rig.pos, [300.1, 0.05])).toBeLessThan(1e-6);
+    expect(from(rig.pos, [300, 0])).toBeGreaterThan(0.02);
+    expect(from(rig.pos, [300, 0])).toBeLessThan(0.03);
   });
 });

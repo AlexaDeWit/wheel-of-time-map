@@ -15,7 +15,7 @@ const NEAR = 0.05;         // added to heights when planning a trip, or it would
 const TURN = 55, NOD = 40; // degrees a second
 const CLIMB = 1.6;         // e-folds a second
 const ARM = 0.0013;        // miles kept from a wall, about 8 feet: more than the nearest thing the camera can draw
-const SLIDES = [0, 20, -20, 40, -40, 60, -60, 80, -80].map((d) => d * RAD); // ways to try when a wall is ahead
+const VIEW = 80;           // how many ARMs of clear street count as an open view, about 600 feet
 const BANK = 13;           // degrees of roll in a full turn at full speed
 const ORBIT_ABOVE = -8;    // degrees; closer to level than this, tilting turns the head only
 
@@ -225,17 +225,62 @@ export class Rig {
     if (end) { this.trip = null; this.cut = false; trip.done(); }
   }
 
-  /** Moves on foot, and along a wall where one is in the way. Someone inside a building can always get out. */
+  /** Which way is out, summed over what is solid within `room` miles. Null where all is open. */
+  private wallsNear(x: number, y: number, room: number): [number, number] | null {
+    let nx = 0, ny = 0, hit = this.blocked([x, y]);
+    for (let i = 0; i < 16; i++) {
+      const ux = Math.cos((i * Math.PI) / 8), uy = Math.sin((i * Math.PI) / 8);
+      if (this.blocked([x + ux * room, y + uy * room])) { hit = true; nx -= ux; ny -= uy; }
+    }
+    return hit ? [nx, ny] : null;
+  }
+  /** Moves on foot. A wall pushes back just far enough to keep clear of it, which makes one slide along it. */
   private walk(dx: number, dy: number) {
-    const far = Math.hypot(dx, dy);
+    const [x, y] = this.pos, qx = x + dx, qy = y + dy, far = Math.hypot(dx, dy);
     if (!far) return;
-    const inside = this.blocked(this.pos);
-    for (const turn of inside ? [0] : SLIDES) {
-      const c = Math.cos(turn), s = Math.sin(turn), ux = (dx * c - dy * s) / far, uy = (dx * s + dy * c) / far, reach = far * c + ARM;
-      if (!inside && this.blocked([this.pos[0] + ux * reach, this.pos[1] + uy * reach])) continue;
-      this.moveTo(this.pos[0] + ux * far * c, this.pos[1] + uy * far * c);
+    if (this.blocked(this.pos)) { this.moveTo(qx, qy); return; } // inside a building: always let people out
+    for (const room of [ARM, ARM / 2]) { // the second is for narrow alleys
+      const out = this.wallsNear(qx, qy, room);
+      if (!out) { this.moveTo(qx, qy); return; }
+      const n = Math.hypot(...out);
+      if (n < 0.1) continue;
+      const open = (t: number) => !this.wallsNear(qx + (out[0] / n) * t, qy + (out[1] / n) * t, room);
+      let lo = 0, hi = room * 1.3;
+      if (!open(hi)) continue;
+      for (let i = 0; i < 8; i++) { const mid = (lo + hi) / 2; if (open(mid)) hi = mid; else lo = mid; }
+      const tx = qx + (out[0] / n) * hi, ty = qy + (out[1] / n) * hi;
+      // Pushed back at the mouth of an alley, with nothing straight ahead? Then squeeze in.
+      const ahead = (d: number) => this.blocked([x + (dx / far) * d, y + (dy / far) * d]);
+      if (room === ARM && ((tx - x) * dx + (ty - y) * dy) / far < far * 0.3 && ![1, 2, 3].some((k) => ahead(k * ARM))) continue;
+      this.moveTo(tx, ty);
       return;
     }
+  }
+  /** The direction to look in from p: `heading` if one can see some way along it, else the most open one. */
+  outlook(p: XY, heading: number): number {
+    const sight = (deg: number) => {
+      const ux = Math.sin(deg * RAD) * ARM, uy = Math.cos(deg * RAD) * ARM;
+      let n = 1;
+      while (n < VIEW && !this.blocked([p[0] + ux * n, p[1] + uy * n])) n++;
+      return n / VIEW;
+    };
+    const open = (deg: number) => sight(deg) + (sight(deg - 12) + sight(deg + 12)) / 2; // the sides of the picture count too
+    let best = heading, most = open(heading);
+    if (most > 1) return heading;
+    for (let turn = 15; turn < 360; turn += 15) {
+      const o = open(heading + turn);
+      if (o > most + 0.01) { most = o; best = heading + turn; }
+    }
+    return ((best % 360) + 360) % 360;
+  }
+
+  /** The nearest open ground to a point, or null if there is none within `miles`. */
+  openNear(p: XY, miles: number): XY | null {
+    for (let r = 0; r <= miles; r += ARM * 1.5) for (let i = 0; i < (r ? 16 : 1); i++) {
+      const q: XY = [p[0] + r * Math.cos((i * Math.PI) / 8), p[1] + r * Math.sin((i * Math.PI) / 8)];
+      if (!this.blocked(q) && !this.wallsNear(q[0], q[1], ARM)) return q;
+    }
+    return null;
   }
 
   // ---------- Each frame ----------
