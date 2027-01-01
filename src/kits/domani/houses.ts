@@ -32,7 +32,7 @@ const COTTAGE: Say = { what: 'Single-storeyed, of painted yellow wood under that
 export const houses: House[] = [
   {
     id: 'bandar-eban-house', name: 'House with a balcony', weight: 5, quarter: ['city'], ...CITY, storeys: [3, 3],
-    says: [SQUARE, { what: 'Three storeys.', basis: 'book', src: book(['TGS', 29]) }, { what: 'A balcony on wooden supports.', basis: 'inferred', src: book(['TGS', 29]), why: 'Two face each other across the street there, and both break from their supports. That many houses have one is our step.' }, BANNERS, WALK, FLAT, OURS],
+    says: [SQUARE, { what: 'Three storeys.', basis: 'book', src: book(['TGS', 29]) }, { what: 'Many of the houses have balconies. Two that face each other across a street break from their supports and fall.', basis: 'book', src: book(['TGS', 29]) }, BANNERS, WALK, FLAT, OURS],
     build(b, p) {
       const trim = b.pick(TRIMS), s = shell(b, p), c = cloth(b, FAMILIES), n = 3, flip = b.rng() < 0.5 ? 0 : 2, col = (i: number) => ((i + 0.5) / n - 0.5) * p.w * 0.96, up = 1 + Math.floor(b.rng() * 2), both = b.rng() < 0.3;
       windows(p, s.front, p.w, n, trim, (k, i) => (k ? i === flip || (i === 1 && (k === up || both)) : i === 1));
@@ -88,7 +88,7 @@ export const houses: House[] = [
   },
   {
     id: 'domani-log-house', name: 'Log house in the hills', weight: 3, quarter: ['village'], shape: 'hip', pitch: [0.42, 0.52], bodies: [WOOD], roofs: [WOOD], w: [26, 40], deep: [20, 28], storeys: [1, 1],
-    says: [{ what: 'Walls of thick logs.', basis: 'inferred', src: book(['TGS', 1], ['TGS', 29]), why: 'Told of a lord’s retreat in the pine hills of the east. Poorer people there have the same trees.' }, { what: 'A roof of split shingles.', basis: 'guess', why: 'Pine is at hand and straw is not.' }, { what: 'No village of Arad Doman is described, so the rest is ours.', basis: 'guess', why: 'The books only pass through.' }],
+    says: [{ what: 'Walls of thick logs.', basis: 'inferred', src: book(['TGS', 1], ['TGS', 29]), why: 'Told of a lord’s retreat in the pine hills of the east, in a style that rich Domani favour. That poorer people build so too is our step: they have the same trees.' }, { what: 'A roof of split shingles.', basis: 'guess', why: 'Pine is at hand and straw is not.' }, { what: 'No village of Arad Doman is described, so the rest is ours.', basis: 'guess', why: 'The books only pass through.' }],
     build(b, p) {
       b.put('body', p.body, 0, 0, 0, { size: [p.w, p.h, p.deep], as: 'walls' }).hip('shake-hip', p.roof, { ...p, up: p.h, as: 'roof', shade: 1.35 });
       const s = logs(b, p.w, p.deep, p.h), n = p.w > 32 ? 4 : 3, at = 1, col = (i: number) => ((i + 0.5) / n - 0.5) * p.w * 0.94;

@@ -58,7 +58,7 @@ export const silverBreezes: Building = {
     { what: 'Each table stands inside a low wall pierced like lace, on a floor of green and golden tiles. The lamps are gilded, and polished brass fretwork covers the ceilings.', basis: 'book', src: book(['TSR', 38]) },
     { what: 'Guests come to a front door on the street, where stableboys fetch their horses and weapons are left behind.', basis: 'book', src: book(['TSR', 38]) },
     TWIN,
-    { what: 'Three floors, a stable beside it, and a small gilded dome over the stair.', basis: 'guess', why: 'The book says only that it has more than one floor below the top.' },
+    { what: 'Three floors, a stable beside it, and a small gilded dome over the stair.', basis: 'guess', why: 'The book tells of a top floor and does not count those below it.' },
     OURS,
   ],
   build(b) {
