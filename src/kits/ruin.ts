@@ -22,6 +22,11 @@ const KEPT = new Set(['footing', 'steps', 'flight', 'span', 'quay', 'landing', '
 /** What only lives while somebody waters it. */
 const WATERED = /^(crop|fruit)-|-ears$/;
 
+/** What grows without anybody's care, such as a great tree. It is there before the people, and after them. */
+const WILD = /^wild-/;
+/** Turf heaped over a house: it sinks, by this much. What is under it lasts as long as the stones do. */
+const SUNK: Record<Decay, number> = { empty: 1, fallen: 0.8, buried: 0.55 };
+
 /** What a land does to a place that nobody keeps. `at` is the wall or the room, and x and z are in its frame. */
 interface Growth {
   /** A wall with its top gone. */
@@ -104,6 +109,16 @@ export function ruin(kit: CultureKit, parts: readonly Placed[], state: Decay, se
   for (const p of parts) {
     const name = own(p), mass = (MASS.has(p.shape) || isTier(name)) && p.w > 6 && p.d > 6, floor = under(p), here = b.from(p.x, floor, p.z, p.turn);
     if (GONE.test(name)) continue;
+    if (WILD.test(name)) { out.push(p); continue; }
+    if (name.startsWith('earth-') && state !== 'empty') {
+      const h = p.h * SUNK[state];
+      out.push({ ...p, h });
+      for (let i = 0; i < (p.w * p.d) / (state === 'fallen' ? 6000 : 2000); i++) { // a dome, near enough: higher in the middle
+        const a = rng() * 6.283, r = 0.42 * Math.sqrt(rng()), t = (state === 'fallen' ? 14 : 26) + 24 * rng();
+        grow.fill(here.from(0, Math.max(0, h * (1 - 4 * r * r) - 3), 0), p.w * r * Math.cos(a), p.d * r * Math.sin(a), t, 0.9 + 0.2 * rng());
+      }
+      continue;
+    }
     if (state === 'empty') {
       if (roofs.has(p.shape) ? chance(0.16) : LOOSE.has(name) && chance(0.8)) continue; // holes in the roof, and the yard is bare
       if (!grow.gardens && WATERED.test(name)) continue;
