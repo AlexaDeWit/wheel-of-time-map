@@ -2,10 +2,10 @@
 // From the books: black rock with a white cap, trees that give out less than halfway up, and clouds that
 // wreathe it less than halfway to the peak. The rent in its side comes from a readers' encyclopaedia.
 // The books give no height. 30,000 ft is our choice. So is turning the rent towards Tar Valon, and so is the
-// glow in the crater. The style draws the smoke from "smoke-vent".
+// glow in the crater and the woods' patchy edge. The style draws the smoke from "smoke-vent".
 import { Group, Mesh } from 'three';
 import { Biome, FEET_PER_MILE as MILE } from '../../contracts';
-import { drum, footFt, noise, patch, ridges, riding, sheet, smokeVent, smooth, type Ground, type PlacedLandmark } from '../kit';
+import { bank, billowRing, drum, footFt, noise, patch, ridges, riding, smokeVent, smooth, type Ground, type PlacedLandmark } from '../kit';
 
 const SUMMIT_FT = 30_000, REACH = 14 * MILE;
 const VENT = { x: 0.12 * MILE, z: 0, radius: 1_800 };
@@ -40,23 +40,24 @@ const dragonmount: PlacedLandmark = {
       },
       height(x, z, ground, ring) {
         if (ring === 0) foot = footFt(ground, REACH);
-        const land = ground.at(x, z), h = shapeFt(x, z, foot);
+        const land = ground.at(x, z), full = shapeFt(x, z, foot);
+        // The lowest slopes sink by an uneven amount, so the mountain meets the fields in spurs and not in a circle.
+        const h = full - 1_400 * noise((x / MILE) * 0.55 + 9, (z / MILE) * 0.55 + 60) * (1 - smooth(500, 4_000, full - foot));
         return ring < rings && h > land + 40 ? h : land - 200; // under the terrain wherever that is higher
       },
+      layers: [Biome.Grassland, Biome.Hills, Biome.Rock, Biome.Snow],
       cover(x, z, h, slope) {
-        const wild = noise((x / MILE) * 1.3, (z / MILE) * 1.3) - 0.5;
-        if (Math.hypot(x - VENT.x, z) < VENT.radius * 1.25) return { a: Biome.BlastedLands };
-        const snow = smooth(19_000, 21_000, h + 6_000 * wild - 2_400 * slope);
-        if (snow > 0) return { a: Biome.BlastedLands, b: Biome.Snow, mix: snow };
-        const rock = smooth(8_500, 12_000, h + 4_000 * wild + 1_500 * slope);
-        return { a: Biome.Conifer, b: Biome.BlastedLands, mix: rock, trees: 0.8 * (1 - rock) };
+        const wild = noise((x / MILE) * 0.5, (z / MILE) * 0.5) - 0.5, rise = h - foot;
+        const woods = smooth(0.38, 0.5, noise((x / MILE) * 0.7 + 30, (z / MILE) * 0.7));
+        if (Math.hypot(x - VENT.x, z) < VENT.radius * 1.25) return { layer: 2 };
+        const snow = smooth(20_000, 21_500, h + 5_000 * wild - 1_200 * slope), rock = smooth(8_000, 10_500, h + 3_000 * wild);
+        return { layer: smooth(700, 2_600, rise + 1_500 * wild) + rock + snow, trees: 0.9 * woods * smooth(300, 2_000, rise) * (1 - rock) };
       },
     });
     const glow = new Mesh(drum(VENT.radius * 0.55, VENT.radius * 0.45, 30, 14).deleteAttribute('uv'), style.material('glow'));
     glow.position.set(VENT.x, 0, VENT.z);
-    const wreath = sheet(style, {
-      radiusFt: 8 * MILE, height: () => 13_000, a: Biome.Ice, b: Biome.Snow, cover: 0.62, bands: false, speed: 0.004,
-    });
+    // An upper row tucked against the rock, and lower, smaller billows in front of it.
+    const n = level === 2 ? 20 : 34, wreath = bank(style, [...billowRing(n, 4.7, 13_200, 0.95, 2), ...billowRing(n, 5.5, 11_600, 0.8, 3)], 0.002);
     return new Group().add(mountain, wreath, riding(glow, ventFt), smokeVent(VENT.x, VENT.z, VENT.radius, ventFt));
   },
 };
