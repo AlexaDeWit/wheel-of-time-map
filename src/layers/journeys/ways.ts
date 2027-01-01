@@ -32,7 +32,7 @@ export class Ways {
   /** The shortest way over open water, or null if one end lies far inland. */
   private sail(a: XY, b: XY): XY[] | null {
     const x0 = Math.min(a[0], b[0]) - ROOM, y0 = Math.min(a[1], b[1]) - ROOM, wide = Math.abs(a[0] - b[0]) + 2 * ROOM, high = Math.abs(a[1] - b[1]) + 2 * ROOM;
-    const cell = Math.max(5, wide / 400, high / 400), cols = Math.ceil(wide / cell), rows = Math.ceil(high / cell);
+    const cell = Math.max(7, wide / 260, high / 260), cols = Math.ceil(wide / cell), rows = Math.ceil(high / cell);
     const land = this.land(x0, y0, cell, cols, rows), tight = new Uint8Array(land.length);
     for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) for (const [i, j] of ROUND) if (land[(r + j) * cols + c + i] && c + i >= 0 && c + i < cols) tight[r * cols + c] = 1;
     const harbor = (p: XY) => {

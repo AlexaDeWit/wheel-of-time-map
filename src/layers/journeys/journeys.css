@@ -21,7 +21,7 @@
 .map-ui .journey-strip h3 { font-size: 16px; }
 .journey-strip .keys { display: flex; align-items: center; padding: 4px 4px 0; color: var(--ui-accent); }
 .journey-strip .keys .icon { display: grid; place-items: center; }
-.journey-strip .keys button:disabled { opacity: 0.35; cursor: default; }
+.journey-strip .keys button[aria-disabled=true] { opacity: 0.35; cursor: default; }
 .journey-strip .keys .whole { margin-left: auto; padding: 0 10px; font-size: 15px; }
 .journey-strip details { padding: 0 14px 4px; }
 .journey-strip ol { list-style: none; margin: 0; padding: 0; }

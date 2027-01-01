@@ -35,7 +35,6 @@ export class Panel {
   private book: string | null = null;
   private asked = 0;
   private shown = '';
-  private listOpen = false;
   private readonly offs: (() => void)[] = [];
 
   constructor(private readonly ctx: Ctx, private readonly ways: Ways, private readonly hands: Hands) {
@@ -75,6 +74,7 @@ export class Panel {
       const select = h('select', { onchange: () => chosen(select.value), onkeydown: (e: KeyboardEvent) => { if (e.key !== 'Escape') e.stopPropagation(); } }, ...options.map(([value, text]) => h('option', { value, selected: value === now }, text)));
       return h('label', {}, h('span', {}, label), select);
     };
+    const { activeElement } = document, held = [...this.sheet.querySelectorAll('select')].findIndex((s) => s === activeElement);
     const people = book ? travellers(book) : [];
     const person = (t: (typeof people)[number]) => h('li', {}, h('button', { onclick: () => this.choose(book!, t.name) }, h('strong', {}, t.name), h('span', { class: 'quiet' }, t.journeys.join(' \u00b7 '))));
     this.sheet.replaceChildren(
@@ -93,6 +93,7 @@ export class Panel {
         people.length > FEW && h('details', {}, h('summary', {}, `${people.length - FEW} more`), h('ul', { class: 'people' }, ...people.slice(FEW).map(person))),
         upTo && NOVELS.some((b) => mayRead(b, upTo) && !traced.includes(b)) && h('p', { class: 'quiet' }, 'We haven\u2019t traced the journeys in every book yet.')),
     );
+    if (held >= 0) this.sheet.querySelectorAll('select')[held]?.focus();
   }
   private choose(book: Book, person: string) {
     this.closeSheet();
@@ -105,20 +106,36 @@ export class Panel {
   tell(road: Road | null, at: number, under: boolean, playing: boolean) {
     slots.root.classList.toggle('has-journey', !!road);
     this.strip.hidden = !road;
-    if (!road) { this.shown = ''; this.strip.replaceChildren(); return; }
+    if (!road) { this.shown = ''; this.parts = null; this.strip.replaceChildren(); return; }
     const key = [road.person, road.book, at, playing, under].join('|');
     if (key === this.shown) return;
     this.shown = key;
     this.draw(road, at, under, playing);
   }
+  /** What stays while a journey shows, so that focus, scrolling and screen readers keep their place. */
+  private parts: { road: Road; told: HTMLElement; keys: Record<'back' | 'play' | 'on', HTMLButtonElement>; rows: HTMLElement[] } | null = null;
+  private lay(road: Road, at: () => number): NonNullable<Panel['parts']> {
+    const { hands } = this, { stops } = road;
+    const act = (press: () => void) => { const b = h('button', { class: 'icon', onclick: (e: MouseEvent) => { if (e.detail) b.blur(); if (b.getAttribute('aria-disabled') !== 'true') press(); } }); return b; };
+    const keys = { back: act(() => hands.step(at() - 1)), play: act(() => (this.playing ? hands.pause() : hands.play())), on: act(() => hands.step(at() + 1)) };
+    keys.play.dataset.key = 'play';
+    const told = h('div', { class: 'told', 'aria-live': 'polite' }), rows = stops.map((s, i) => h('button', { onclick: () => hands.step(i) }, `${i + 1}. ${s.title}`));
+    this.strip.replaceChildren(
+      h('header', {}, h('h2', {}, road.person, h('span', { class: 'quiet' }, titleOf(road.book))), h('button', { class: 'icon', 'aria-label': 'Put this journey away', onclick: () => hands.close() }, '\u2715')),
+      told,
+      h('div', { class: 'keys' }, keys.back, keys.play, keys.on, h('button', { class: 'whole', onclick: () => hands.overview() }, 'Whole road')),
+      h('details', {}, h('summary', {}, 'All stops'), h('ol', {}, ...stops.flatMap((s, i) => [
+        ...(s.journey !== stops[i - 1]?.journey ? [h('li', { class: 'quiet leg' }, s.journey.name)] : []), h('li', {}, rows[i])]))),
+    );
+    return { road, told, keys, rows };
+  }
+  private at = -1;
+  private playing = false;
   private draw(road: Road, at: number, under: boolean, playing: boolean) {
-    const { stops, person, book } = road, { hands } = this, here: Stop | undefined = stops[at], next = under ? stops[at + 1] : undefined, held = this.strip.contains(document.activeElement) ? document.activeElement?.getAttribute('data-key') : null;
-    const act = (key: string, label: string, icon: string, off: boolean, press: () => void) => {
-      const b = h('button', { class: 'icon', 'data-key': key, 'aria-label': label, title: label, disabled: off, onclick: (e: MouseEvent) => { if (e.detail) b.blur(); press(); } });
-      b.innerHTML = icon;
-      return b;
-    };
-    const told: (Node | false)[] = next ? [h('h3', {}, `On the way: ${next.title}`), h('p', {}, cameBy(next))]
+    const fresh = this.parts?.road !== road, { told, keys, rows } = fresh ? (this.parts = this.lay(road, () => this.at)) : this.parts!;
+    Object.assign(this, { at, playing });
+    const { stops } = road, here: Stop | undefined = stops[at], next = under ? stops[at + 1] : undefined;
+    const words: (Node | false)[] = next ? [h('h3', {}, `On the way: ${next.title}`), h('p', {}, cameBy(next))]
       : here ? [
         h('h3', {}, `${at + 1}. ${here.title}`),
         h('p', {}, here.record.what),
@@ -128,23 +145,12 @@ export class Panel {
       ] : [
         h('p', {}, `${stops.length} stops. Between them the thread is our guess, by the map\u2019s roads, rivers and coasts. It breaks where they use the One Power or the Ways, or the books lose sight of them.`),
       ];
-    let leg = '';
-    const row = (s: Stop, i: number) => {
-      const head = s.journey.id !== leg && h('li', { class: 'quiet leg' }, s.journey.name);
-      leg = s.journey.id;
-      return [...(head ? [head] : []), h('li', {}, h('button', { 'aria-current': i === at ? 'step' : undefined, onclick: () => hands.step(i) }, `${i + 1}. ${s.title}`))];
-    };
-    const list = h('details', { open: this.listOpen, ontoggle: () => { this.listOpen = list.open; } }, h('summary', {}, 'All stops'), h('ol', {}, ...stops.flatMap(row)));
-    this.strip.replaceChildren(
-      h('header', {}, h('h2', {}, person, h('span', { class: 'quiet' }, titleOf(book))), h('button', { class: 'icon', 'aria-label': 'Put this journey away', onclick: () => hands.close() }, '\u2715')),
-      h('div', { class: 'told', 'aria-live': 'polite' }, ...told.filter((t) => t !== false)),
-      h('div', { class: 'keys' },
-        act('back', 'Stop before', ICONS.back, at <= 0, () => hands.step(at - 1)),
-        act('play', playing ? 'Pause' : at === stops.length - 1 ? 'Fly along it again' : at < 0 ? 'Fly along it' : 'Fly on', playing ? ICONS.pause : ICONS.play, false, () => (playing ? hands.pause() : hands.play())),
-        act('on', 'Next stop', ICONS.on, at >= stops.length - 1, () => hands.step(at + 1)),
-        h('button', { class: 'whole', 'data-key': 'whole', onclick: () => hands.overview() }, 'Whole road')),
-      list,
-    );
-    if (held) this.strip.querySelector<HTMLElement>(`[data-key=${held}]`)?.focus();
+    told.replaceChildren(...words.filter((t) => t !== false));
+    const set = (b: HTMLButtonElement, label: string, icon: string, off = false) => { b.innerHTML = icon; b.setAttribute('aria-label', label); b.title = label; b.setAttribute('aria-disabled', String(off)); };
+    set(keys.back, 'Stop before', ICONS.back, at <= 0);
+    set(keys.play, playing ? 'Pause' : at === stops.length - 1 ? 'Fly along it again' : at < 0 ? 'Fly along it' : 'Fly on', playing ? ICONS.pause : ICONS.play);
+    set(keys.on, 'Next stop', ICONS.on, at >= stops.length - 1);
+    rows.forEach((r, i) => { if (i === at) r.setAttribute('aria-current', 'step'); else r.removeAttribute('aria-current'); });
+    if (fresh) { this.strip.scrollTop = 0; keys.play.focus({ preventScroll: true }); }
   }
 }

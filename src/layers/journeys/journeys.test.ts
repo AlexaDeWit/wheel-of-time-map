@@ -68,6 +68,13 @@ describe('roads', () => {
       });
     }
   });
+  it('leaves out the stretches someone missed, and keeps a stop they only joined for', () => {
+    const titles = (b: number, who: string) => roadOf(books[b], who, LAST, world, ways).stops.map((s) => s.title);
+    expect(titles(0, 'Thom').at(-1)).toBe('Whitebridge');
+    expect(titles(0, 'Nynaeve')[0]).toBe('Baerlon');
+    expect(titles(2, 'Faile')[0]).toBe('Remen');
+    expect(titles(4, 'Mat')).toContain('Caemlyn');
+  });
   it('tells only what that person was there for', () => {
     const mat = roadOf(books[1], 'Mat', LAST, world, ways).stops, perrin = roadOf(books[1], 'Perrin', LAST, world, ways).stops;
     expect(mat.every((s) => !s.record.who || s.record.who.join().includes('Mat'))).toBe(true);

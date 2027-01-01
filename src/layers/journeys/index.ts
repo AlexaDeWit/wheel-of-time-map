@@ -28,6 +28,8 @@ let courses: (Course | null)[] = [];
 let threads: Thread[] = [];
 /** The stop one is at or comes from, -1 before the first, and the share of the way to the next. */
 let at = -1, share = 0;
+/** What flight.moves was after this layer last moved the camera: still so if nobody else has since. */
+let mine = -1;
 let playing = false, moving = false, turn = 0;
 let calm: MediaQueryList;
 
@@ -49,11 +51,16 @@ function leaving(i: number) {
 function tell() { panel.tell(road, at, moving || share > 0, playing); drawMarks(); }
 
 // ---------- Flying
+/** Flies to look at a point. False if someone took the camera on the way. */
+async function go(p: XY, altitudeMiles: number) {
+  const trip = flight.flyTo(p, { altitudeMiles, look: true }), moves = (mine = flight.moves);
+  await trip;
+  return flight.moves === moves;
+}
 /** Goes straight to a stop. False if someone took the camera on the way. */
 async function jump(i: number) {
-  const { pos } = road!.stops[i], mine = flight.flyTo(pos, { altitudeMiles: ground(pos) + lowAt(i), look: true }), moves = flight.moves;
-  await mine;
-  return flight.moves === moves;
+  const { pos } = road!.stops[i];
+  return go(pos, ground(pos) + lowAt(i));
 }
 async function play() {
   if (!road) return;
@@ -74,9 +81,7 @@ async function play() {
       if (fresh) { // back to the road first, if one has strayed far from it
         const here = way.place(share * way.length), up = lowAt(at), goal = behind(land, [here.x, here.y], ground([here.x, here.y]), up, flight.headingDeg), { p, y } = flight.pose;
         if (Math.hypot(land.delta(p[0], goal.p[0]), p[1] - goal.p[1], y - goal.y) > 4 * up) {
-          const trip = flight.flyTo([here.x, here.y], { altitudeMiles: goal.y, look: true }), moves = flight.moves;
-          await trip;
-          if (stopped(flight.moves === moves)) return;
+          if (stopped(await go([here.x, here.y], goal.y))) return;
         }
         ride.join(flight.pose);
       }
@@ -134,7 +139,7 @@ function overview() {
   const wide = innerWidth >= 720, left = wide ? 400 : 0, right = wide ? 0 : 75, top = wide ? 60 : 300, half = Math.max((n - s) / (innerHeight - top), (e - w) / Math.max(200, innerWidth - left - right), 8 / innerHeight) * 0.5 * innerHeight * 1.25;
   const h0 = flight.headingDeg * RAD, side = (half * (right - left)) / innerHeight, ahead = (half * top) / innerHeight;
   const goal = land.move([x0 + (w + e) / 2, (s + n) / 2], Math.cos(h0) * side + Math.sin(h0) * ahead, Math.cos(h0) * ahead - Math.sin(h0) * side);
-  void flight.flyTo(goal, { altitudeMiles: Math.min(6000, half / Math.tan(27.5 * RAD)), look: true });
+  void go(goal, Math.min(6000, half / Math.tan(27.5 * RAD)));
   tell();
 }
 
@@ -155,7 +160,7 @@ function open(next: Road) {
 }
 function close() {
   turn++;
-  if (playing && flight.enabled) void flight.follow(() => null);
+  if ((playing || flight.moves === mine) && flight.enabled) void flight.follow(() => null);
   playing = moving = false;
   road = null;
   for (const t of threads) t.leave();

@@ -57,16 +57,23 @@ function shorter(b: Book) {
   const names = new Set(peopleIn(inBook(b)));
   return (n: string) => { const first = n.split(' ')[0]; return names.has(first) ? first : n; };
 }
+/** The stops of a journey that one person made. Some join a journey for a single stop and are named only there. */
+function theirs(j: Journey, short: (n: string) => string, person: string): StopRecord[] {
+  const has = (who: string[]) => peopleIn(who).map(short).includes(person), all = has(j.who);
+  return j.stops.filter((s) => (s.who ? has(s.who) : all));
+}
 /** Everyone whose journeys a book follows, the most travelled first, then as the book's record names them. */
 export function travellers(b: Book): { name: string; stops: number; journeys: string[] }[] {
   const short = shorter(b), all = new Map<string, { name: string; stops: number; journeys: string[] }>();
-  for (const j of b.journeys) for (const name of new Set(peopleIn(j.who).map(short))) {
+  for (const j of b.journeys) for (const name of new Set(peopleIn([...j.who, ...j.stops.flatMap((s) => s.who ?? [])]).map(short))) {
+    const { length } = theirs(j, short, name);
+    if (!length) continue;
     const t = all.get(name) ?? { name, stops: 0, journeys: [] };
-    t.stops += j.stops.length;
+    t.stops += length;
     t.journeys.push(j.name);
     all.set(name, t);
   }
-  return [...all.values()].sort((a, z) => z.stops - a.stops);
+  return [...all.values()].filter((t) => t.stops > 1).sort((a, z) => z.stops - a.stops);
 }
 
 // ---------- Roads
@@ -78,7 +85,7 @@ const list = (names: string[]) => (names.length > 1 ? `${names.slice(0, -1).join
 export function roadOf(b: Book, person: string, upTo: string | null, world: World, ways: Ways): Road {
   const road: Road = { person, book: b.book, stops: [] };
   if (!mayRead(b.spoils, upTo)) return road;
-  const lap = world.meta.xMax - world.meta.xMin, short = shorter(b), there = (who: string[]) => peopleIn(who).map(short).includes(person);
+  const lap = world.meta.xMax - world.meta.xMin, short = shorter(b);
   const places = new Map(world.places.map((p) => [p.id, p])), lines = new Map(world.lines.map((l) => [l.id, l]));
   const spot = (id: string): { name: string; pos: XY; sure: boolean } | null => {
     const p = places.get(id), l = lines.get(id);
@@ -89,8 +96,9 @@ export function roadOf(b: Book, person: string, upTo: string | null, world: Worl
   };
   const far = (a: XY, c: XY) => Math.hypot(lapDelta(a[0], c[0], lap), a[1] - c[1]);
 
-  for (const journey of b.journeys.filter((j) => there(j.who)).sort((a, z) => a.order - z.order)) {
-    const records = journey.stops.filter((s) => (!s.who || there(s.who)) && (!s.spoils || mayRead(s.spoils, upTo)));
+  for (const journey of [...b.journeys].sort((a, z) => a.order - z.order)) {
+    const records = theirs(journey, short, person).filter((s) => !s.spoils || mayRead(s.spoils, upTo));
+    const all = peopleIn(journey.who).map(short).includes(person); // else they only joined, and between such stops nobody knows
     records.forEach((record, i) => {
       const ids = record.near ?? [record.at!], spots = ids.map(spot).filter((s) => s !== null), before = road.stops.at(-1);
       if (spots.length !== ids.length) return; // not on this map
@@ -108,7 +116,7 @@ export function roadOf(b: Book, person: string, upTo: string | null, world: Worl
         const from = spots[0].pos, to = spots.at(-1)!.pos, back = start && far(start, to) < far(start, from);
         pos = along(ways.way(record.by, back ? to : from, back ? from : to), (i - first + 1) / (last - first + 2));
       }
-      const on = before?.journey === journey, moved = !!before && far(before.pos, pos) > 0.05;
+      const on = before?.journey === journey && (all || journey.stops[journey.stops.indexOf(record) - 1] === before.record), moved = !!before && far(before.pos, pos) > 0.05;
       road.stops.push({ title, pos, sure: !record.near && spots[0].sure, record, journey, way: on && moved && !LEAPS.has(record.by) ? ways.way(record.by, before.pos, pos) : null });
     });
   }

@@ -104,7 +104,7 @@ const flight: ServiceLayer<FlightService> = {
     if (!enabled) steer.ahead = steer.side = steer.turn = steer.climb = steer.nod = 0;
     gestures.frame(dt, Boolean(steer.ahead || steer.side || steer.turn || steer.climb));
     landing.update(dt, !gestures.busy && !steer.ahead && !steer.side && !steer.turn && !steer.climb && !steer.nod);
-    if (led && (steer.ahead || steer.side || steer.turn || steer.climb || steer.nod)) takeOver(); // a gamepad touches nothing
+    if ((led || rig.travelling) && (steer.ahead || steer.side || steer.turn || steer.climb || steer.nod)) takeOver(); // a gamepad touches nothing
     const next = led?.ride(dt);
     if (next) rig.lead(next, dt);
     else {
