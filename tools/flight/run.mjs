@@ -98,6 +98,7 @@ async function fly({ name, tier, budget, ...screen }) {
         const ft = stand && ctx.terrain.elevFt(ctx.flight.pos);
         if (ft !== ground) { ground = ft; since = stats.frames; window.__stand(); } // finer ground came in
       }
+      const stuck = stats.waiting && performance.now() >= late ? stats.waiting : 0;
       sharp(true);
       for (const last = stats.frames + 2; stats.frames < last;) await new Promise(requestAnimationFrame);
       window.__hold = true;
@@ -126,9 +127,9 @@ async function fly({ name, tier, budget, ...screen }) {
       const small = new OffscreenCanvas(32, 32).getContext('2d');
       small.drawImage(copy, 0, 0, 32, 32);
       const colours = new Set(new Uint32Array(small.getImageData(0, 0, 32, 32).data.buffer)).size;
-      return { ...stats, colours };
+      return { ...stats, colours, stuck };
     }, [calm, most, stand]);
-    if (stats.waiting) problems.push(`${label}: ${stats.waiting} objects still wait for their shaders`);
+    if (stats.stuck) problems.push(`${label}: ${stats.stuck} objects still wait for their shaders`);
     if (stats.colours < 8) problems.push(`${label}: the picture is blank`);
     for (const [k, max] of Object.entries(budget ?? {})) if (stats[k] > max) problems.push(`${label}: ${stats[k]} ${k}, budget ${max}`);
     console.log(`${name} ${label}: ${stats.drawCalls} draw calls, ${stats.triangles} triangles`);

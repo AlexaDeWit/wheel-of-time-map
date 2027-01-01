@@ -27,7 +27,7 @@ const flights = JSON.parse(readFileSync(join(here, 'flights.json'), 'utf8')).fil
 if (!flights.length) throw new Error(`No flight called ${args.flight}`);
 
 const server = await serve(args.dir);
-const browser = await launch('--enable-precise-memory-info');
+const browser = await launch({ args: ['--enable-precise-memory-info'] });
 
 /** How fast this machine is, so that times from different machines can be compared. */
 async function machineMs() {
