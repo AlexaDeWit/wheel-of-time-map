@@ -134,7 +134,8 @@ export class Picked {
   /** How many of each shape the card picked last, also beyond `room`. Takes a frame or more to come back. */
   async counted(renderer: WebGPURenderer): Promise<number[]> {
     const each = [...new Uint32Array(await renderer.getArrayBufferAsync(this.counts) as ArrayBuffer)];
-    if (!this.resting) this.triangles = this.shapes.reduce((n, s, i) => n + (Math.min(each[i], this.o.room) * s.attributes.position.count) / 3, 0);
+    if (this.resting) return each.fill(0); // these are from before
+    this.triangles = this.shapes.reduce((n, s, i) => n + (Math.min(each[i], this.o.room) * s.attributes.position.count) / 3, 0);
     return each;
   }
   dispose(renderer: WebGPURenderer) {

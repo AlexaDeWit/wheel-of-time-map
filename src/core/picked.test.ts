@@ -15,5 +15,6 @@ it('tells the card about every shape that is added later', async () => {
   await pool.counted(renderer);
   expect(pool.triangles).toBe(24);
   pool.rest();
+  expect(await pool.counted(renderer)).toEqual([0, 0, 0]);
   expect(pool.triangles).toBe(0);
 });
