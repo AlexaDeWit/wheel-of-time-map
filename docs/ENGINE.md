@@ -225,6 +225,9 @@ The books give its look in EotW 48 and 49, TGS 22, the epilogue of ToM and AMoL 
 - The style draws the sick ground: in Woven `fester()` in `shade.ts`. It gives the air its reek by `uFoul`, a style uniform that the layer sets to how much of the country round the camera is Blight. A style without that uniform has clear air.
 - `src/layers/blight/` grows what stands underfoot, and sends swarms of green lights over the trees at night (AMoL 34). Its dyes are `blight` in every style. That they lean towards the viewer, throb and creep is ours, and so is the pulsing glow of the ground's veins.
 - `src/trees/` and the vegetation layer have its two kinds of tree.
+- `storm.ts` in the same layer hangs the storm over Shayol Ghul. It sets `uStorm` and `uFlash`, two more style uniforms, and draws lightning that strikes upward (LoC prologue, AMoL 37). One strike comes every few seconds and dies away softly. Keep it so: fast flashes can harm people. How far the gloom reaches is ours.
+- `lurker.ts` there is what rolls over in the Thousand Lakes after dusk (EotW 48). It picks a spot near the viewer only while it is under water, so it always rises and sinks. Its size and how often it shows itself are ours.
+- `src/landmarks/shayol-ghul/` is the mountain with Thakan'dar, its valley, to the east. Every height and width is ours.
 
 ## Kits of building parts
 
