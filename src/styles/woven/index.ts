@@ -29,7 +29,7 @@ const uniforms: Record<string, IUniform> = {
 
 const woven: StylePack = {
   id: 'woven', name: 'Woven', sun, uniforms,
-  glsl: { common: glsl.common, terrain: glsl.terrain, water: glsl.water, sky: glsl.sky, haze: glsl.haze, smoke: glsl.smoke },
+  glsl: { common: glsl.common, terrain: glsl.terrain, water: glsl.water, sky: glsl.sky, haze: glsl.haze, smoke: glsl.smoke, cloud: glsl.cloud },
   material: (role, opts = {}) => clothMaterial(role, opts.tint, uniforms),
   biomeColor: Object.fromEntries(Object.entries(ground).map(([b, d]) =>
     [b, `#${new Color(d[0]).lerp(new Color(d[1]), 0.4).getHexString()}`])) as Record<Biome, string>,

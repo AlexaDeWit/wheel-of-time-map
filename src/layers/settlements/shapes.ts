@@ -5,9 +5,12 @@ import { BufferAttribute, BufferGeometry } from 'three';
 const FOOT = -0.6;
 type V = [number, number, number];
 
-class Sheet {
+/** Triangles, each with a brightness of its own, so that one part can show layers like the cloth's. */
+export class Sheet {
   private readonly pos: number[] = [];
-  tri(a: V, b: V, c: V) { this.pos.push(...a, ...b, ...c); return this; }
+  private readonly shade: number[] = [];
+  private tone = 1;
+  tri(a: V, b: V, c: V) { this.pos.push(...a, ...b, ...c); this.shade.push(this.tone, this.tone, this.tone); return this; }
   quad(a: V, b: V, c: V, d: V) { return this.tri(a, b, c).tri(a, c, d); }
   /** Upright box from y0 to y1, with a lid. */
   box(x0: number, z0: number, x1: number, z1: number, y0: number, y1: number, lid = true) {
@@ -18,26 +21,44 @@ class Sheet {
     if (lid) this.quad([x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [x0, y1, z0]);
     return this;
   }
-  /** Turned on a lathe: [radius, height] from the bottom up. */
-  lathe(profile: [number, number][], sides: number, wobble = 0) {
+  /** Turned on a lathe: [radius, height] from the bottom up. `tones` gives the brightness of each step. */
+  lathe(profile: [number, number][], sides: number, wobble = 0, tones?: number[]) {
     const at = (k: number, i: number): V => {
       const a = ((i % sides) / sides) * 2 * Math.PI, r = profile[k][0] * (1 + wobble * Math.sin((i % sides) * 2.7 + k * 1.9));
       return [r * Math.cos(a), profile[k][1], r * Math.sin(a)];
     };
     for (let k = 1; k < profile.length; k++) for (let i = 0; i < sides; i++) {
+      this.tone = tones?.[k - 1] ?? 1;
       const a = at(k - 1, i), b = at(k - 1, i + 1), c = at(k, i + 1), d = at(k, i);
       if (profile[k][0] > 0) this.tri(a, d, c);
       if (profile[k - 1][0] > 0) this.tri(a, c, b);
     }
     return this;
   }
-  build(): BufferGeometry {
+  /** A beam of square section from a to b. */
+  beam(a: V, b: V, thick: number, wide = thick) {
+    const [ax, ay, az] = a, [bx, by, bz] = b, t = thick / 2, w = wide / 2;
+    const at = (x: number, y: number, z: number): V[] => [[x, y - t, z + w], [x, y + t, z + w], [x, y + t, z - w], [x, y - t, z - w]];
+    const p = at(ax, ay, az), q = at(bx, by, bz);
+    for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; this.quad(p[i], q[i], q[j], p[j]); }
+    return this.quad(p[3], p[2], p[1], p[0]).quad(q[0], q[1], q[2], q[3]);
+  }
+  /** `soft` rounds the light round the middle, for leaves, so that each layer reads as one band. */
+  build(soft = false): BufferGeometry {
     const g = new BufferGeometry().setAttribute('position', new BufferAttribute(new Float32Array(this.pos), 3));
     // Two coordinates across each part, for packs that lay a texture or a weave on it.
     const uv = new Float32Array((this.pos.length / 3) * 2);
     for (let i = 0; i < uv.length / 2; i++) { uv[i * 2] = this.pos[i * 3] + this.pos[i * 3 + 2] + 0.5; uv[i * 2 + 1] = this.pos[i * 3 + 1]; }
+    g.setAttribute('aBand', new BufferAttribute(new Float32Array(this.shade), 1));
     g.setAttribute('uv', new BufferAttribute(uv, 2));
     g.computeVertexNormals();
+    if (soft) {
+      const normal = g.getAttribute('normal');
+      for (let i = 0; i < normal.count; i++) {
+        const x = this.pos[i * 3], z = this.pos[i * 3 + 2], n = Math.hypot(x, z, 0.16);
+        normal.setXYZ(i, x / n, 0.16 / n, z / n);
+      }
+    }
     return g;
   }
 }
@@ -45,10 +66,17 @@ class Sheet {
 const ring = (from: number, to: number, r: number, n: number): [number, number][] =>
   Array.from({ length: n + 1 }, (_, i) => { const a = from + ((to - from) * i) / n; return [Math.max(0, r * Math.cos(a)), r * Math.sin(a)]; });
 
+/** A leafy tree and a needle tree as stacked layers, dark below and light above: [radius, height], and the tones. */
+export const BROAD: [number, number][] = [[0.5, 0.08], [0.46, 0.42], [0.36, 0.42], [0.31, 0.74], [0.2, 0.74], [0, 1]];
+export const NEEDLE: [number, number][] = [[0.44, 0.04], [0.17, 0.42], [0.33, 0.42], [0.12, 0.72], [0.23, 0.72], [0, 1.04]];
+export const TIERS = [0.56, 0.92, 0.92, 1.38, 1.38];
+
 const build = {
   /** House walls. No lid: a roof always covers it. */
   body: () => new Sheet().box(-0.5, -0.5, 0.5, 0.5, FOOT, 1, false),
   block: () => new Sheet().box(-0.5, -0.5, 0.5, 0.5, FOOT, 1),
+  /** A slab of ground that leans with the slope. */
+  floor: () => new Sheet().box(-0.5, -0.5, 0.5, 0.5, -3, 1),
   /** Pitched roof, ridge along x, with eaves. */
   gable: () => {
     const x = 0.53, z = 0.6, y = -0.06;
@@ -62,6 +90,8 @@ const build = {
       .tri([x, y, z], [x, y, -z], [r, 1, 0]).tri([-x, y, -z], [-x, y, z], [-r, 1, 0]);
   },
   tower: () => new Sheet().lathe([[0.5, FOOT], [0.46, 0.9], [0.54, 0.9], [0.54, 1], [0, 1]], 8),
+  /** A tree's trunk, kept plain because there are so many. */
+  trunk: () => new Sheet().lathe([[0.5, FOOT], [0.42, 1]], 4),
   cone: () => new Sheet().lathe([[0.58, -0.02], [0, 1]], 8),
   /** The pear or turnip dome of the south, drawn up to a point. */
   onion: () => new Sheet().lathe([[0.42, -0.05], [0.56, 0.16], [0.58, 0.3], [0.46, 0.48], [0.22, 0.64], [0.07, 0.78], [0, 1]], 10),
@@ -74,8 +104,8 @@ const build = {
   mound: () => new Sheet().lathe([[0.54, -0.3], [0.5, 0.1], [0.42, 0.55], [0.24, 0.9], [0, 1]], 9, 0.05).box(-0.1, 0.36, 0.1, 0.55, FOOT, 0.45),
   /** Broken rock: canyon sides and outcrops. */
   crag: () => new Sheet().lathe([[0.56, FOOT], [0.52, 0.45], [0.42, 0.78], [0.36, 1], [0, 0.96]], 7, 0.16),
-  /** Leaves of a Great Tree. */
-  crown: () => new Sheet().lathe([[0, 0], [0.4, 0.14], [0.52, 0.42], [0.4, 0.76], [0, 1]], 8, 0.12),
+  /** Leaves of a tree, in three layers that brighten towards the top. */
+  crown: () => new Sheet().lathe(BROAD, 5, 0.12, TIERS),
   /** Ploughland, in long ridges as ox teams leave it. */
   field: () => {
     const s = new Sheet(), n = 5;
@@ -86,14 +116,57 @@ const build = {
     }
     return s;
   },
+  /** A plank bridge along x with railings. Its deck humps a little and its ends rest on the banks. */
+  bridge: () => {
+    const s = new Sheet(), n = 4, deck = (x: number) => 0.52 * (1 - (2 * x) ** 2) + 0.08;
+    for (let i = 0; i < n; i++) {
+      const a = -0.5 + i / n, b = a + 1 / n, m = (a + b) / 2;
+      s.beam([a, deck(a), 0], [b, deck(b), 0], 0.14, 1);
+      for (const z of [-0.47, 0.47]) s.beam([a, deck(a) + 0.4, z], [b, deck(b) + 0.4, z], 0.07, 0.06).box(m - 0.012, z - 0.03, m + 0.012, z + 0.03, deck(m), deck(m) + 0.42);
+    }
+    for (const x of [-0.24, 0.24]) s.box(x - 0.03, -0.4, x + 0.03, 0.4, FOOT, deck(x));
+    return s;
+  },
+  /** Leaves of a willow, hanging close to the ground. */
+  willow: () => new Sheet().lathe([[0.4, 0], [0.5, 0.16], [0.5, 0.46], [0.4, 0.74], [0.2, 0.94], [0, 1]], 9, 0.14, [0.66, 0.8, 0.95, 1.12, 1.24]),
+  /** Logs laid crosswise, layer on layer, for a bonfire. */
+  logs: () => {
+    const s = new Sheet(), layers = 7;
+    for (let k = 0; k < layers; k++) {
+      const half = 0.5 - k * 0.045, y = (k + 0.5) / layers;
+      for (const o of [-0.8, -0.27, 0.27, 0.8]) {
+        const v = o * half;
+        if (k % 2) s.beam([-half, y, v], [half, y, v], 0.92 / layers, 0.13); else s.box(v - 0.065, -half, v + 0.065, half, y - 0.46 / layers, y + 0.46 / layers);
+      }
+    }
+    return s;
+  },
+  /** A mill's wheel, standing in the plane of x, one unit across, with its foot at 0. */
+  wheel: () => {
+    const s = new Sheet(), n = 12, at = (i: number, r: number, z: number): V => { const a = (i / n) * 2 * Math.PI; return [r * Math.cos(a), 0.5 + r * Math.sin(a), z]; };
+    for (let i = 0; i < n; i++) {
+      for (const z of [-0.42, 0.42]) s.quad(at(i, 0.36, z), at(i, 0.44, z), at(i + 1, 0.44, z), at(i + 1, 0.36, z)).quad(at(i + 1, 0.36, z), at(i + 1, 0.44, z), at(i, 0.44, z), at(i, 0.36, z));
+      s.quad(at(i, 0.34, -0.5), at(i, 0.5, -0.5), at(i, 0.5, 0.5), at(i, 0.34, 0.5)).quad(at(i, 0.34, 0.5), at(i, 0.5, 0.5), at(i, 0.5, -0.5), at(i, 0.34, -0.5));
+      if (i % 3 === 0) s.quad(at(i, 0, 0), at(i, 0.4, 0), at(i + 0.4, 0.4, 0), at(i + 3, 0.03, 0)).quad(at(i + 3, 0.03, 0), at(i + 0.4, 0.4, 0), at(i, 0.4, 0), at(i, 0, 0));
+    }
+    return s;
+  },
+  /** A sheep, cow or horse, or a goose if small: a body on legs with its head at the +x end. */
+  beast: () => {
+    const s = new Sheet().box(-0.42, -0.4, 0.26, 0.4, 0.36, 0.86).box(0.22, -0.24, 0.5, 0.24, 0.56, 1);
+    s.quad([-0.42, 0.36, 0.4], [-0.42, 0.36, -0.4], [0.26, 0.36, -0.4], [0.26, 0.36, 0.4]);
+    for (const x of [-0.34, 0.16]) for (const z of [-0.26, 0.26]) s.box(x - 0.05, z - 0.1, x + 0.05, z + 0.1, 0, 0.36, false);
+    return s;
+  },
   /** A flat strip: water in a canal, or paving. */
   strip: () => new Sheet().quad([-0.5, 1, 0.5], [0.5, 1, 0.5], [0.5, 1, -0.5], [-0.5, 1, -0.5]),
 };
 export type Shape = keyof typeof build;
 
+const SOFT: ReadonlySet<Shape> = new Set<Shape>(['crown', 'willow']);
 const made = new Map<Shape, BufferGeometry>();
 export function shape(name: Shape): BufferGeometry {
   let g = made.get(name);
-  if (!g) made.set(name, (g = build[name]().build()));
+  if (!g) made.set(name, (g = build[name]().build(SOFT.has(name))));
   return g;
 }

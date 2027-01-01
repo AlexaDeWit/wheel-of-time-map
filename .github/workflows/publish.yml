@@ -18,7 +18,7 @@ concurrency:
 jobs:
   publish:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
@@ -71,6 +71,18 @@ jobs:
           pip install -r tools/requirements.txt
           wait $npm
           npx playwright install --with-deps --only-shell chromium
+      # Baking takes about ten minutes here, so an unchanged world is baked only once.
+      - if: steps.pick.outputs.go
+        id: baked
+        uses: actions/cache/restore@v6
+        with:
+          path: public/world
+          key: world-${{ hashFiles('world/**', 'tools/bake/**', 'tools/check/**', 'tools/requirements.txt') }}
+      - if: steps.pick.outputs.go && !steps.baked.outputs.cache-hit
+        run: npm run bake
+      - if: steps.pick.outputs.go && !steps.baked.outputs.cache-hit
+        uses: actions/cache/save@v6
+        with: { path: public/world, key: '${{ steps.baked.outputs.cache-primary-key }}' }
       - if: steps.pick.outputs.go
         env: { RELEASE: '${{ steps.number.outputs.release }}', LIVE: '${{ steps.number.outputs.live }}' }
         run: npm run release -- --release "$RELEASE" ${LIVE:+--live "$LIVE"}

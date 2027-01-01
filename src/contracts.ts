@@ -125,7 +125,10 @@ export interface Terrain {
   /** Real elevation in feet from the finest loaded tile. Never throws; sea level if nothing is loaded.
    *  Missing fine tiles are normal: use the finest ancestor that exists. Any x is fine: it wraps. */
   elevFt(p: XY): number;
-  /** Fires when ground under an area sharpens, so props can re-seat. */
+  /** What the ground is, from the finest loaded tile, or null if none is loaded. `trees` is 0..1 and `shore` is
+   *  miles from the shore, positive on land, reaching 8 samples of that tile at most. As cheap as elevFt. */
+  cover(p: XY): { biome: Biome; trees: number; shore: number } | null;
+  /** Fires when elevFt() changes in an area, because it sharpened or its finest tile was let go. */
   onRefine(cb: (minX: number, minY: number, maxX: number, maxY: number) => void): () => void;
 }
 export interface Flight {
@@ -195,8 +198,16 @@ export interface StylePack {
     haze: string;
     /** Optional full-screen pass: vec4 stylePost(vec2 uv). Reads tColor, tDepth. Skipped when quality.post is false. */
     post?: string;
-    /** Optional. vec4 styleSmoke(vec2 q, float age, float seed): one puff, q in -1..1, age 0..1. */
+    /** Optional. vec4 styleSmoke(vec2 p, float miles): a whole plume, p in vent radii across the view from the vent;
+     *  miles is from the eye to the vent, the same for the whole plume. Linear colour, alpha 0 or 1. The chunk declares
+     *  uPuffs[18] (vec3: x, y, radius, youngest first), uPuffAge (vec3: the youngest's age 0..1, how much older each
+     *  next one is, the youngest's number) and uVentMiles (float: the vent's radius in miles). */
     smoke?: string;
+    /** Optional. vec4 styleCloud(vec2 at, vec2 middle, float radius, float seed, float miles): one billow of a cloud
+     *  bank. `at` is this pixel's place in the bank's picture plane, in miles; middle and radius place the billow
+     *  there; seed is a whole number that differs between neighbours; miles is from the eye to the bank's centre, the
+     *  same for the whole bank. Linear colour, alpha 0 or 1. */
+    cloud?: string;
   };
   uniforms: Record<string, { value: unknown }>;
   textures?: () => Promise<Record<string, Texture>>;

@@ -10,11 +10,12 @@
 | `npm test` | Unit tests |
 | `npm run bake` | Builds the real world from `world/` into `public/world`, in about 5 minutes on 4 cores. Needs `pip install -r tools/requirements.txt`. See `WORLD.md` |
 | `npm run flight` | Flies a route over `dist/` on a phone and a desktop screen. Screenshots go to `out/flight`. Run `npm run build` first |
+| `npm run smoothness` | Flies fixed routes and reports hitches. See [SMOOTHNESS.md](SMOOTHNESS.md) |
 | `npm run check` | All of it, as CI does. Tool tests need `pip install -r tools/requirements.txt` |
 
 If Chromium is missing, run `npx playwright install chromium`.
 
-Address options: `?world=test-world`, `?style=<id>`, `?tier=low|mid|high`. In the console, `__map.ctx` is the live context and `__map.stats` has draw calls and triangles.
+Address options: `?world=test-world`, `?style=<id>`, `?tier=low|mid|high`. In the console, `__map.ctx` is the live context and `__map.stats` has draw calls, triangles and script time by layer.
 
 The loader uses `public/world/world.json`, one file holding `World` with its `meta`, or the test world if that is missing.
 
@@ -36,6 +37,14 @@ Layers start at the same time, so `ctx.terrain.elevFt()` can return 0 or a coars
 - A landmark model fills a circle `sizeFt` across at its place. The settlements layer draws the town outside that circle and leaves the inside clear.
 - `scatter` in `src/core` only serves the stubs. Delete it when nothing uses it.
 
+## The ground
+
+`src/layers/terrain` draws all of it in one call, from tiles held in two texture arrays.
+
+- Tiles sharpen near the camera and fade back into their parents' shape far off, so distant ground is drawn coarser than `elevFt()` reports. Anything draped over it needs a lift that grows with distance.
+- Where no finer tile is baked, the layer grows one from its parent: smoothed, plus relief that suits the biome. `elevFt()` and `cover()` include it, so they match the ground on screen near the camera and not the recorded elevation of a place or line. Lakes, cities and beaches get no added relief.
+- Baked detail fades out over the last 40 samples beside a missing neighbour, so uneven depth leaves no step. Keep what matters in a spot further in than that.
+
 ## Phone budget
 
 The flight fails above 150 draw calls or 500,000 triangles in total on `low`. Rough shares, so that pieces that pass alone also pass together:
@@ -48,6 +57,35 @@ The flight fails above 150 draw calls or 500,000 triangles in total on `low`. Ro
 | vegetation | 10 | 60,000 |
 | landmarks | 25 | 50,000 |
 | sky | 5 | 5,000 |
+
+## Skipping what is off screen
+
+three.js skips an object whose bounds are off screen (`frustumCulled`), but it only knows the bounds of geometry as stored. Our shaders raise the ground and place instances, so most layers turn that off and must do the test themselves:
+
+- Split the layer into pieces small enough to skip: a patch of ground, a stand of trees, a block of a big town. Test each against the camera's frustum, with room for exaggeration and `propScale`.
+- Keep one instanced mesh for each shape, and copy the visible pieces' matrices into it only when the set of visible pieces changes. Do not make a mesh for each piece.
+- If the stored geometry is where it is drawn, as with landmarks, leave `frustumCulled` on. If a shader only lifts it, as with lakes, widen its bounding sphere to match.
+
+**Do not add hiding of what stands behind hills or houses without measuring it on a phone.** We built it and tried it on a Pixel 9 on 31 December 2026. In a street it halved the triangles and saved 1 ms a frame. In the other views it cost more than it saved, because the script that decided what to hide took 4 to 5 ms. The code is in the project's files under `engine-stress/`.
+
+## Moving to WebGPU
+
+Measured on a Pixel 9 on 1 January 2027, in an invented city of 50,000 houses with the Woven cloth, in milliseconds a frame:
+
+| View | WebGL 2 | WebGPU, same work | WebGPU, graphics card picks each house and tree |
+|---|---|---|---|
+| Street | 13.8 | 10.2 | 6.5 |
+| Rooftops | 21.0 | 14.6 | 9.4 |
+| Over the city | 19.1 | 18.0 | 13.4 |
+| From the mountains | 10.8 | 13.6 | 10.0 |
+| Over a city three times as big | 40.4 | 36.5 | 27.9 |
+
+So the map is moving to three.js's `WebGPURenderer`. That is one run, each way timed twice, except the bigger city, timed once. Drawing depth first and Babylon.js gave no clear gain.
+
+- `WebGPURenderer` doesn't run GLSL, `ShaderMaterial` or `onBeforeCompile`. Shaders will be written in TSL, three.js's shader language in TypeScript.
+- **Until the move lands, start no new GLSL.** Fix faults only, and put "shader" in the pull request's title. The thread that owns the move ports every shader.
+- Geometry, layouts, tiles, data, palettes and labels carry over as they are.
+- The WebGL map stays live until the new one looks the same or better and passes the flight.
 
 ## Shaders
 
@@ -68,7 +106,7 @@ A folder in `src/styles`. `npm test` checks it is complete. `DEFAULT_STYLE` is i
 - CSS properties every pack sets: `--ui-bg`, `--ui-text`, `--ui-muted`, `--ui-accent`, `--ui-border`, `--ui-font`, `--label-text`, `--label-halo`. `--label-font` comes from `labelFont`.
 - `stylePost` can also read `uniform vec2 uResolution` and `uniform vec2 uNearFar`.
 - Outside the packs, `src/` has no colour values.
-- Two optional extras the sky layer looks for. `uniforms.uWheelDir` is a `Vector3` it points at the Wheel, which hangs over Dragonmount. `glsl.smoke` is `vec4 styleSmoke(vec2 q, float age, float seed)`: one puff, q from -1 to 1, age 0 to 1, alpha 0 or 1.
+- Optional extras. The sky layer looks for the first two. `uniforms.uWheelDir` is a `Vector3` it points at the Wheel, which hangs over Dragonmount. `glsl.smoke` is `vec4 styleSmoke(vec2 p, float miles)`: a whole plume as one shape, p in vent radii across the view from the vent, alpha 0 or 1. `src/layers/sky/smoke.ts` hands it the puffs. `glsl.cloud` is `styleCloud()`, one billow of a cloud bank, for any layer or landmark that draws clouds; the contract has its arguments.
 - Smoke rises from every visible `Object3D` named `smoke-vent`. Its world scale is the vent's true radius. The plume is stretched by `space.exaggeration`, like the mountain under it, so vents belong on landmarks that are ground and don't grow with `propScale`.
 
 ### Woven
@@ -76,6 +114,7 @@ A folder in `src/styles`. `npm test` checks it is complete. `DEFAULT_STYLE` is i
 - Threads are anchored to the ground and double in size with distance, so they stay a few pixels wide. `wvAt()` gives a value at the middle of a thread: use it for anything that varies, so each thread keeps one colour.
 - It paints from `biomeA`, `biomeB` and `biomeMix`, not `baseColor`. `Beach` is the exception: it takes `baseColor`, so a road shader should pass `Beach` with its own colour there.
 - Call `styleTerrain` and `styleWater` outside any branch: they use screen derivatives.
+- **It is one cloth, not loose blocks.** Shapes are broad and closed, with stepped edges. Never pick a colour from a thread's own random number: it reads as scattered cubes. Use `wvSwell()` for soft variation, `wvSheets()` for layers along the land's height, `wvBillow()` for smoke and cloud.
 - Colours are mixed as they look on screen. `wvLin()` turns them linear at the end.
 - `Surface.world` repeats every 1,024 miles, so noise needs a period that divides it.
 
@@ -88,6 +127,8 @@ A folder in `src/landmarks`, with the same name as `landmark` on its place. A pl
 - `culture` on a place picks a kit in `src/layers/settlements/kits.ts`. An unknown one falls back to the region's kit, then to `generic`. What the books say about one town goes in `own` in the same file.
 - A town is laid out from the ground it stands on: roads that reach it become gates, and rivers and sea stay clear. One recorded in the water is drawn on the nearer bank.
 - A town scales with `propScale` round its centre, streets and all, so it uses `placed()` in `settlements/seat.ts` and not `seated()`. A pack's material must take scene positions from `mvPosition`.
+- A place can have a plan of its own, drawn by hand: see `emonds-field.ts` and `drawn` in `plan.ts`. It stays exactly on its position, and it draws its own water, so its river line should start where the plan ends.
+- Nothing may read as a loose piece on the cloth. Trees are for low flight only: they stand where tree cover is above 0.35 and sink into the ground a few miles off, where the style's own ground shows the woods. Fields join into one quilt, and a town's floor holds its houses together from afar.
 - Trees need `cover()` on the terrain service. Without it there are none.
 
 ## The test world

@@ -12,7 +12,7 @@ The readable plan is the Claude Doc "Wheel of Time 3D map: build plan". This fil
 
 ## Stack
 
-TypeScript, Vite, three.js pinned at **0.187.0**, `WebGLRenderer` (WebGL 2) with our own GLSL. WebGL 2 is chosen over WebGPU because style shaders then need writing once and older phones are covered. World tools are Python 3 with numpy, scipy and pillow. No server: the result is static files.
+TypeScript, Vite, three.js pinned at **0.187.0**, `WebGLRenderer` (WebGL 2) with our own GLSL, moving to `WebGPURenderer` from 1 January 2027: see "Moving to WebGPU" in ENGINE.md. World tools are Python 3 with numpy, scipy and pillow. No server: the result is static files.
 
 ## Repository
 
