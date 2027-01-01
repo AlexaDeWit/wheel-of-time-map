@@ -7,7 +7,7 @@ import { GREEN, PLASTER, TILE, WATER } from './stuffs';
 
 const ALL = ['front', 'back', 'left', 'right'] as const, FLOOR = 15.5;
 /** A wing of the palace: its walls, the moulding at each floor, and a walled terrace on top. */
-function wing(b: Raise, w: number, d: number, floors: number, crest = true) {
+export function wing(b: Raise, w: number, d: number, floors: number, crest = true) {
   const h = floors * FLOOR, s = b.walls(w, d);
   b.put('block', PLASTER, 0, 0, 0, { size: [w, h, d], seen: 0 });
   paved(b, PLASTER, w - 1, d - 1, h, 0.9);
@@ -15,7 +15,7 @@ function wing(b: Raise, w: number, d: number, floors: number, crest = true) {
   return s;
 }
 /** A dome on its drum, with coloured rings. */
-function domed(b: Raise, x: number, y: number, z: number, wide: number, ringed: Mat, pear = false) {
+export function domed(b: Raise, x: number, y: number, z: number, wide: number, ringed: Mat, pear = false) {
   const k = pear ? 'dome-pear' : 'dome', by = wide / b.sizeOf(k)[0], drum = wide * 0.96;
   b.put('cupola-drum', PLASTER, x, y, z, { size: [drum, 12 * (drum / 36), drum], seen: 0 });
   const size = b.sizeOf(k).map((v) => v * by) as [number, number, number], up = y + 12 * (drum / 36);

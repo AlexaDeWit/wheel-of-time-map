@@ -100,6 +100,10 @@ For tile, slate or shingle, don't model a roof by hand. `pitched(cover, [bay, he
 
 **Corners that turn up**, as in Tear, are detail laid over the town's own hip: `corners()` in `tear/build.ts` puts two sweeps and a horn on each corner. One piece fits a roof of any shape, because each is stretched by the two slopes it joins. So the far house still fits, and nothing of the plain roof has to change.
 
+**A small plastered inn of Ebou Dar** is one call to `white()` in `altaran/white.ts`. **Hills and cliffs** that a building needs of its own are in `altaran/outdoors.ts` (`terrace-hill`, `terrace-crag`), named `terrace-…` so that a ruin keeps them. That file joins the kit in `index.ts` and not in `parts.ts`, because other kits import `altaran/parts` and would go round in a circle.
+
+**A great white palace of Tear** is made of `block`, `tower` and `dome` in `tear/palace.ts`, from parts in `tear/great-parts.ts`. A wall with a canal or a river at its foot needs its street raised on a `terrace`: see `crossing()` in `illianer/canal.ts` and `tear/docks.ts`, which also has a Sea Folk raker 300 feet long.
+
 **A frieze under the eaves**, as in Ghealdan, needs room above the top windows. Give the row of windows a limit to stay below: `frieze()` and `rows()` in `ghealdanin/build.ts`.
 
 **A round building** is a ring of flat sides, as the Hall of the Counsels is (`far-madding/counsels.ts`): thirty-two of them, with `side(radius)` in `civic-parts.ts` for how wide each is. Every part is as wide as one side, so a column, a carving and a step are each drawn once.
