@@ -32,8 +32,10 @@ describe.each(['stedding-tsofu', 'stedding-shangtai', 'stedding-yandar'])('%s', 
     const homes = of('earth-house'), trees = of('wild-great-trunk'), ways = town.streets.flatMap((s) => s.pts.slice(1).map((p, i) => [s.pts[i], p] as const));
     expect(trees.length).toBeGreaterThan(25);
     for (const [i, a] of homes.entries()) {
-      for (const b of homes.slice(i + 1)) if (Math.abs(a.x - b.x) < 75) expect(Math.hypot(a.x - b.x, a.z - b.z)).toBeGreaterThan(75);
-      for (const t of trees) expect(Math.hypot(a.x - t.x, a.z - t.z)).toBeGreaterThan(95);
+      // One expect for the nearest of them: one for each pair runs for seconds.
+      const nearest = (all: typeof homes) => all.reduce((n, b) => Math.min(n, Math.hypot(a.x - b.x, a.z - b.z)), Infinity);
+      expect(nearest(homes.slice(i + 1))).toBeGreaterThan(75);
+      expect(nearest(trees)).toBeGreaterThan(95);
       if (i % 9) continue; // the rest takes long, and all are placed by one rule
       const near = Math.min(...ways.map(([p, q]) => { const dx = q[0] - p[0], dz = q[1] - p[1], t = Math.min(1, Math.max(0, ((a.x - p[0]) * dx + (a.z - p[1]) * dz) / (dx * dx + dz * dz))); return Math.hypot(a.x - p[0] - dx * t, a.z - p[1] - dz * t); }));
       expect(near).toBeGreaterThan(44); expect(near).toBeLessThan(145);

@@ -692,11 +692,21 @@ class Field:
         cover = np.zeros(len(x))
         known = np.full(len(x), np.nan)
         firm = np.zeros(len(x), bool)
+        pock = self._pock(x, y, step) if any(b is B.Blight for b, *_ in weights) else None
         for b, trees, idx, w, _ in weights:
-            on = idx[w > 0.5]
+            # Sound ground keeps or loses a little to the Blight either way.
+            line = 0.5 if pock is None else 0.5 + np.clip(np.where(b is B.Blight, -1, biome[idx] == B.Blight) * pock[idx], -0.44, 0.44)
+            on = idx[w > line]
             biome[on] = b
             known[on] = np.nan if trees is None else trees
             firm[on] = True
+        for b, trees, edge, rings, *_ in self.ground if pock is not None else ():
+            if b is B.Blight:  # spots of it lie well before the rest, ever fewer and smaller
+                k = np.flatnonzero(pock > 0.15)
+                d = -rings.signed(x[k], y[k])
+                on = k[(d < 2 * edge) & (pock[k] > 0.15 + 0.3 * np.maximum(d, 0) / edge) & firm[k] & (biome[k] != B.BlastedLands)]
+                biome[on] = b
+                known[on] = trees
         # No country is all one thing: thin forests have clearings, open country has thickets.
         share = np.where(np.isnan(known), 0.5, known)
         woods, open_land = np.isin(biome, [B.Forest, B.Conifer]) & firm, np.isin(biome, [B.Grassland, B.Farmland]) & firm
@@ -756,6 +766,15 @@ class Field:
         biome[lake] = B.Lake
         cover[np.isin(biome, [B.Ocean, B.Shallows, B.Lake, B.Ice, B.Beach, B.Rock, B.Snow])] = 0
         return biome.astype(np.uint8), cover
+
+    def _pock(self, x, y, step):
+        """The Blight has no line where it begins: a spot here, a sickly cast there (TGS 22). High where its
+        sickness takes hold, low where sound ground holds out, and nothing either way close to where people live."""
+        out = 1.5 * fbm(x, y, 18, step, 89) + 0.6 * fbm(x, y, 60, step, 91)
+        for p in self.places:
+            if p.get("status", "inhabited") == "inhabited" and FARMS.get(p["type"]):
+                out *= smooth((np.hypot(wrap_x(x - p["pos"][0]), y - p["pos"][1]) - 3) / 6)
+        return out
 
     def _guess(self, x, y):
         """Ground near well-sourced places is well founded. The rest is our own drawing."""
