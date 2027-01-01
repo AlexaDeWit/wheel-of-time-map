@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { beatOf, hitches, sumLegs, sumParts, type Shot } from './sums';
+import { beatOf, hitches, sumLegs, sumParts, type Shot, type Work } from './sums';
 
-const shot = (o: Partial<Shot>): Shot => ({ leg: 0, at: 0, gap: 16.7, script: 5, parts: {}, bufferKB: 0, textureKB: 0, shaders: 0, arrived: 0, heapMB: 0, heapEndMB: 0, blocked: 0, missing: 0, ...o });
+const none: Work = { bufferKB: 0, textureKB: 0, shaders: 0, arrived: 0 };
+const shot = (o: Partial<Shot>): Shot => ({ leg: 0, at: 0, gap: 16.7, script: 5, parts: {}, inside: none, between: none, heapMB: 0, heapEndMB: 0, blocked: 0, missing: 0, ...o });
 const run = (gaps: number[], more: (i: number) => Partial<Shot> = () => ({})) => gaps.map((gap, i) => shot({ gap, at: i * 0.5, ...more(i) }));
 
 describe('the recorder', () => {
@@ -17,9 +18,14 @@ describe('the recorder', () => {
     expect(sumLegs(['empty'], [], [], beat)[0]).toMatchObject({ frames: 0, fps: 0 });
   });
   it('puts a long gap down to the frame before it', () => {
-    const shots = run([17, 17, 17, 90, 17], (i) => ({ parts: { settlements: i === 2 ? 70 : 2, water: 1 }, shaders: i === 1 ? 1 : 0 }));
+    const shots = run([17, 17, 17, 90, 17], (i) => ({ parts: { settlements: i === 2 ? 70 : 2, water: 1 }, inside: { ...none, shaders: i === 3 ? 1 : 0 } }));
     expect(hitches(shots, 1)).toEqual([{ leg: 0, at: 1.5, gap: 90, causes: ['settlements 70 ms'] }]);
     expect(sumParts(shots)[0]).toEqual({ name: 'settlements', ms: [2, 70, 70] });
+  });
+  it('counts what happened between the two frames, and nothing before or after', () => {
+    const shots = run([17, 17, 17, 90, 17], (i) => ({ heapMB: i < 3 ? 100 : 60, heapEndMB: i < 3 ? 100 : 60, between: { ...none, shaders: i === 3 ? 3 : 0 }, blocked: i === 3 ? 60 : 0 }));
+    expect(hitches(shots, 1)[0].causes).toEqual(['3 shaders', 'clean-up 40 MB', 'other work 60 ms']);
+    expect(hitches(shots.map((s, i) => ({ ...s, gap: i === 4 ? 200 : 17 })), 1)[0].causes).toEqual(['script only 5 ms']);
   });
   it('never blames the jump between two legs', () => {
     expect(hitches([shot({}), shot({ leg: 1, gap: 4000, at: 4 }), shot({ leg: 1, gap: 20, at: 5 })], 3).map((h) => h.gap)).toEqual([20]);

@@ -1,20 +1,23 @@
 // Turns recorded frames into the few numbers on the recorder's page. No browser here, so it can be tested alone.
 
+/** What was asked of the browser in a stretch of time. */
+export interface Work { bufferKB: number; textureKB: number; shaders: number; arrived: number }
 /** One frame, from the start of the one before it. Times in milliseconds. */
 export interface Shot {
   /** Which leg of the flight, and seconds since recording began. */
   leg: number; at: number;
   /** Time since the frame before began, as the screen's clock has it. */
   gap: number;
-  /** Time the page spent in this frame, and between the end of the last one and its start beyond waiting. */
+  /** Time the page spent in this frame. */
   script: number;
   parts: Record<string, number>;
-  bufferKB: number; textureKB: number; shaders: number; arrived: number;
+  /** Work in this frame, and between the end of the last one and its start. */
+  inside: Work; between: Work;
   /** Memory in use as the frame began and ended. 0 where the browser won't say. */
   heapMB: number; heapEndMB: number;
-  /** Other work that blocked the page since the last frame. */
+  /** The longest other work, of 50 ms or more, that kept the page busy since the last frame. */
   blocked: number;
-  /** Pieces of ground in view that had not loaded yet. */
+  /** Pieces of ground in view still drawn coarser than they should be, as the finer ones had not loaded. */
   missing: number;
 }
 /** Times of the graphics card, each with its leg. */
@@ -40,13 +43,14 @@ export interface LegSum {
   /** Percent of frames on screen for over 1.5 times the leg's usual time. */
   late: number;
   worst: number; script: [usual: number, slow: number]; card: [usual: number, slow: number] | null;
-  /** Percent of frames with ground still loading in view. */
+  /** Percent of frames with finer ground still loading in view. */
   missing: number;
 }
 export function sumLegs(names: readonly string[], shots: readonly Shot[], card: readonly CardTime[], beat: number): LegSum[] {
   const percent = (n: number, of: number) => (of ? Math.round((n / of) * 100) : 0);
   return names.map((name, leg) => {
-    const mine = shots.filter((s) => s.leg === leg), gaps = mine.map((s) => s.gap), usual = quantile(gaps, 0.5), script = mine.map((s) => s.script), ms = card.filter((c) => c.leg === leg).map((c) => c.ms);
+    // The first gap belongs to getting there.
+    const mine = shots.filter((s) => s.leg === leg).slice(1), gaps = mine.map((s) => s.gap), usual = quantile(gaps, 0.5), script = mine.map((s) => s.script), ms = card.filter((c) => c.leg === leg).map((c) => c.ms);
     const total = gaps.reduce((a, b) => a + b, 0);
     return {
       name, frames: mine.length, fps: total ? Math.round((mine.length * 1000) / total) : 0,
@@ -58,32 +62,33 @@ export function sumLegs(names: readonly string[], shots: readonly Shot[], card: 
   });
 }
 
-/** What a slow frame was doing, most telling first. */
-export function causesOf(s: Shot, before: Shot | undefined, usual: Record<string, number>, usualKB: number): string[] {
+const sentKB = (w: Work) => w.bufferKB + w.textureKB;
+/** What filled the time from the start of `s` to the start of `next`, most telling first. */
+export function causesOf(s: Shot, next: Shot, usual: Record<string, number>, usualKB: number): string[] {
   const out: string[] = [], ms = (v: number) => `${Math.round(v)} ms`;
   const slow = Object.entries(s.parts).filter(([k, v]) => v > Math.max(2, (usual[k] ?? 0) * 2)).sort((a, b) => b[1] - a[1]).slice(0, 2);
   for (const [k, v] of slow) out.push(`${k} ${ms(v)}`);
-  if (s.shaders) out.push(`${s.shaders} shader${s.shaders > 1 ? 's' : ''}`);
-  const freed = Math.max(before ? before.heapEndMB - s.heapMB : 0, s.heapMB - s.heapEndMB);
+  const shaders = s.inside.shaders + next.between.shaders;
+  if (shaders) out.push(`${shaders} shader${shaders > 1 ? 's' : ''}`);
+  const freed = Math.max(s.heapMB - s.heapEndMB, s.heapEndMB - next.heapMB);
   if (freed > 2) out.push(`clean-up ${Math.round(freed)} MB`);
-  if (s.blocked > 4) out.push(`other work ${ms(s.blocked)}`);
-  const kb = s.bufferKB + s.textureKB;
+  if (next.blocked) out.push(`other work ${ms(next.blocked)}`);
+  const kb = sentKB(s.inside) + sentKB(next.between);
   if (kb > Math.max(256, usualKB * 2)) out.push(`sent ${kb > 1000 ? `${(kb / 1024).toFixed(1)} MB` : `${Math.round(kb)} KB`}`);
-  return out.length ? out : [s.script > s.gap * 0.6 ? `script ${ms(s.script)}` : 'card or system'];
+  return out.length ? out : [`script only ${ms(s.script)}`];
 }
 
 export interface Hitch { leg: number; at: number; gap: number; causes: string[] }
 /** The worst frames, no two within a third of a second. The work of one frame shows as the length of the next gap,
- *  so a gap is put down to the frame that it follows. */
+ *  so a gap is put down to the frame that it follows, and to what came between the two. */
 export function hitches(shots: readonly Shot[], most: number): Hitch[] {
   const keys = [...new Set(shots.flatMap((s) => Object.keys(s.parts)))], usual = Object.fromEntries(keys.map((k) => [k, quantile(shots.map((s) => s.parts[k] ?? 0), 0.5)]));
-  const usualKB = quantile(shots.map((s) => s.bufferKB + s.textureKB), 0.5), out: Hitch[] = [];
+  const usualKB = quantile(shots.map((s) => sentKB(s.inside) + sentKB(s.between)), 0.5), out: Hitch[] = [];
   const order = shots.map((s, i) => ({ s, i })).filter(({ s, i }) => i > 0 && shots[i - 1].leg === s.leg).sort((a, b) => b.s.gap - a.s.gap);
   for (const { s, i } of order) {
     if (out.length >= most) break;
     if (out.some((h) => Math.abs(h.at - s.at) < 0.33)) continue;
-    const mine = { ...shots[i - 1], blocked: s.blocked, gap: s.gap };
-    out.push({ leg: s.leg, at: s.at, gap: s.gap, causes: causesOf(mine, shots[i - 2], usual, usualKB) });
+    out.push({ leg: s.leg, at: s.at, gap: s.gap, causes: causesOf(shots[i - 1], s, usual, usualKB) });
   }
   return out;
 }

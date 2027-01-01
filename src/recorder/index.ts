@@ -4,12 +4,15 @@
 import type { XY } from '../contracts';
 import type { MapHandle } from '../core/app';
 import { h } from '../layers/ui/dom';
-import { beatOf, hitches, sumLegs, sumParts, type CardTime, type Shot } from './sums';
+import { beatOf, hitches, sumLegs, sumParts, type CardTime, type Shot, type Work } from './sums';
 import './recorder.css';
 
 // ---------- Counting
 const now = performance.now.bind(performance);
-const work = { bufferKB: 0, textureKB: 0, shaders: 0, arrived: 0, blocked: 0 };
+const none = (): Work => ({ bufferKB: 0, textureKB: 0, shaders: 0, arrived: 0 });
+let work = none();
+/** Times of work that blocked the page: reported late, so they find their frames at the end. */
+const busy: { start: number; end: number }[] = [], ends: number[] = [];
 const shots: Shot[] = [], card: CardTime[] = [];
 let map: MapHandle | undefined, leg = -1, began = 0;
 
@@ -29,32 +32,39 @@ export function install() {
   const get = window.fetch;
   window.fetch = (...a) => get(...a).finally(() => { work.arrived++; });
   try {
-    new PerformanceObserver((l) => { for (const e of l.getEntries()) if (e.startTime > inFrame[1]) work.blocked += e.duration; }).observe({ entryTypes: ['longtask'] });
+    new PerformanceObserver((l) => { for (const e of l.getEntries()) busy.push({ start: e.startTime, end: e.startTime + e.duration }); }).observe({ entryTypes: ['longtask'] });
   } catch { /* this browser doesn't tell */ }
 
   const heap = () => ((performance as any).memory?.usedJSHeapSize ?? 0) / 1048576, raf = window.requestAnimationFrame.bind(window);
-  let last = 0;
+  let last = 0, asking = false;
   window.requestAnimationFrame = (run) => raf((t) => {
-    const start = now(), heapMB = heap();
+    const start = now(), heapMB = heap(), between = work;
+    work = none();
     run(t);
-    const end = now();
-    inFrame[0] = start; inFrame[1] = end;
+    const end = now(), inside = work;
+    work = none();
     // Anything else that asks for a frame runs at the same beat, and is not a frame of the map.
-    if (!map || leg < 0 || t === last) { last = t; if (leg < 0) for (const k in work) work[k as keyof typeof work] = 0; return; }
-    const mine = leg;
-    shots.push({ leg, at: (t - began) / 1000, gap: t - last, script: end - start, parts: { ...map.stats.parts }, ...work, heapMB, heapEndMB: heap(), missing: map.stats.missing });
+    if (!map || leg < 0 || t === last) { last = t; return; }
+    const mine = leg, r = map.ctx.renderer;
+    shots.push({ leg, at: (t - began) / 1000, gap: t - last, script: end - start, parts: { ...map.stats.parts }, inside, between, heapMB, heapEndMB: heap(), blocked: 0, missing: map.stats.missing });
+    ends.push(end);
     last = t;
-    for (const k in work) work[k as keyof typeof work] = 0;
-    const r = map.ctx.renderer;
-    if ((r.backend as { trackTimestamp?: boolean }).trackTimestamp) {
-      Promise.all([r.resolveTimestampsAsync('render'), r.resolveTimestampsAsync('compute')]).then((ms) => {
-        const sum = ms.reduce<number>((a, b) => a + (b ?? 0), 0);
-        if (sum > 0 && leg === mine) card.push({ leg: mine, ms: sum });
-      }).catch(() => { /* without the card's times, then */ });
-    }
+    // While one answer is on its way, asking again would only give it a second time.
+    if (asking || !(r.backend as { trackTimestamp?: boolean }).trackTimestamp) return;
+    asking = true;
+    const computed = r.info.compute.frameCalls > 0;
+    Promise.all([r.resolveTimestampsAsync('render'), computed ? r.resolveTimestampsAsync('compute') : 0]).then(([drawn, picked]) => {
+      if (drawn) card.push({ leg: mine, ms: drawn + (picked ?? 0) });
+    }).catch(() => { /* without the card's times, then */ }).finally(() => { asking = false; });
   });
 }
-const inFrame = [0, 0];
+/** Gives each frame the work that blocked the page just before it. */
+function matchBusy() {
+  shots.forEach((s, i) => {
+    const from = ends[i - 1] ?? Infinity, to = ends[i] - s.script;
+    for (const b of busy) if (b.start >= from - 1 && b.end <= to + 1) s.blocked = Math.max(s.blocked, b.end - b.start);
+  });
+}
 
 // ---------- The route
 interface Leg {
@@ -82,6 +92,9 @@ const LEGS: Leg[] = [
 
 const wait = (ms: number) => new Promise<void>((r) => { setTimeout(r, ms); });
 let held: string[] = [];
+// The map lets go of every key when the page loses the focus, for instance to a notification.
+addEventListener('blur', () => { disturbed = true; held = []; });
+let disturbed = false;
 function hold(keys: string[]) {
   for (const code of held) if (!keys.includes(code)) dispatchEvent(new KeyboardEvent('keyup', { code }));
   for (const code of keys) if (!held.includes(code)) dispatchEvent(new KeyboardEvent('keydown', { code }));
@@ -104,7 +117,7 @@ async function fly(tell: (s: string) => void, legs: Leg[], stopped: () => boolea
       put(); // its ground may have sharpened
       await wait(700);
     }
-    if (l.pixels) { ctx.renderer.setPixelRatio(full * l.pixels); await wait(300); }
+    if (l.pixels) { leg = -1; ctx.renderer.setPixelRatio(full * l.pixels); await wait(400); }
     tell(l.name);
     hold(l.keys ?? []);
     leg = i;
@@ -139,7 +152,7 @@ function drawBars(beat: number, tall: number) {
 
 function report(legs: Leg[], about: string[], tier: string): HTMLElement {
   const beat = beatOf(shots.map((s) => s.gap)), sums = sumLegs(legs.map((l) => l.name), shots, card, beat), worst = hitches(shots, 8), parts = sumParts(shots);
-  const all = { about, tier, beat, sums, worst, parts, sentMB: shots.reduce((n, s) => n + s.bufferKB + s.textureKB, 0) / 1024, shaders: shots.reduce((n, s) => n + s.shaders, 0) };
+  const all = { about, tier, beat, sums, worst, parts, sentMB: shots.reduce((n, s) => n + s.inside.bufferKB + s.inside.textureKB + s.between.bufferKB + s.between.textureKB, 0) / 1024, shaders: shots.reduce((n, s) => n + s.inside.shaders + s.between.shaders, 0) };
   const copy = h('button', { onclick: () => {
     const each = shots.map((s) => [s.leg, f(s.at, 2), f(s.gap), f(s.script), ...parts.slice(0, 6).map((p) => f(s.parts[p.name] ?? 0))].join(' '));
     navigator.clipboard.writeText(JSON.stringify({ ...all, parts, each })).then(() => { copy.textContent = 'Copied'; }, () => { copy.textContent = 'Could not copy'; });
@@ -148,7 +161,7 @@ function report(legs: Leg[], about: string[], tier: string): HTMLElement {
     h('h2', {}, 'How smoothly it flew'),
     h('p', {}, [...about, `screen ${Math.round(1000 / beat)} Hz`, `quality ${tier}`, `sent ${Math.round(all.sentMB)} MB`, `${all.shaders} shaders on the way`].join(' \u00b7 ')),
     drawBars(beat, 54),
-    table(['', 'fps', 'uneven', 'late', 'worst', 'script', 'card', 'bare'], sums.filter((s) => s.frames).map((s) => [s.name, `${s.fps}`, `${s.uneven}%`, `${s.late}%`, `${s.worst}`, s.script.map((v) => f(v)).join('/'), s.card ? s.card.map((v) => f(v)).join('/') : '\u2013', `${s.missing}%`])),
+    table(['', 'fps', 'uneven', 'late', 'worst', 'script', 'card', 'loading'], sums.filter((s) => s.frames).map((s) => [s.name, `${s.fps}`, `${s.uneven}%`, `${s.late}%`, `${s.worst}`, s.script.map((v) => f(v)).join('/'), s.card ? s.card.map((v) => f(v)).join('/') : '\u2013', `${s.missing}%`])),
     h('div', { class: 'two' },
       h('div', {}, h('h3', {}, 'Worst moments'), ...worst.map((w) => h('p', {}, `${Math.round(w.gap)} ms, ${legs[w.leg].name.toLowerCase()} ${f(w.at, 0)} s: ${w.causes.join(', ')}`))),
       h('div', {}, h('h3', {}, 'Script by layer, ms'), table(['', 'usual', '1 in 100', 'worst'], parts.slice(0, 11).map((p) => [p.name, ...p.ms.map((v) => f(v))])))),
@@ -169,15 +182,17 @@ export async function start(handle: MapHandle, short = false) {
       h('p', {}, `The map flies itself for about ${Math.round((legs.reduce((n, l) => n + l.seconds + (l.from ? 3.2 : 0), 0)) / 10) * 10} seconds and measures how smoothly it moves here. Leave the screen alone until the numbers appear. Nothing is sent anywhere.`),
       h('div', { class: 'buttons' }, b)));
   });
-  await handle.ready;
-  const note = h('p', { class: 'note' }), { quality, renderer, world } = handle.ctx, first = quality.tier, size = renderer.domElement;
+  const note = h('p', { class: 'note' }, 'Getting ready'), { quality, renderer, world } = handle.ctx, first = quality.tier, size = renderer.domElement;
   root.replaceChildren(note);
+  await handle.ready;
   // A phone that dims or locks would end the flight.
   const awake = await navigator.wakeLock?.request('screen').catch(() => null);
   let hidden = false;
+  disturbed = false;
   document.addEventListener('visibilitychange', () => { hidden ||= document.hidden; });
   await fly((s) => { note.textContent = s; }, legs, () => hidden);
   void awake?.release();
+  matchBusy();
   const info = (renderer.backend as unknown as { device: GPUDevice & { adapterInfo?: GPUAdapterInfo } }).device.adapterInfo;
-  root.replaceChildren(report(legs, [`release ${world.meta.release}`, [info?.vendor, info?.architecture].filter(Boolean).join(' ') || 'unknown card', `${size.width}\u00d7${size.height}`, ...(hidden ? ['cut short: the page was hidden'] : [])], first === quality.tier ? first : `${first} to ${quality.tier}`));
+  root.replaceChildren(report(legs, [`release ${world.meta.release}`, [info?.vendor, info?.architecture].filter(Boolean).join(' ') || 'unknown card', `${size.width}\u00d7${size.height}`, ...(hidden ? ['CUT SHORT: the page was hidden'] : disturbed ? ['DISTURBED: something came in front'] : [])], first === quality.tier ? first : `${first} to ${quality.tier}`));
 }
