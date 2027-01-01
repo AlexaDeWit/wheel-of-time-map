@@ -1,7 +1,7 @@
 // The ordinary houses of Illian: polished stone near the palaces, dressed stone in the city, rough stone by the docks.
 import type { House, Raise, Plot, Say } from '../format';
 import { BOOK, FILL, along, entry, finish, funnel, hip, house, proud, SIDES, spread } from './build';
-import { GRAY, GREENISH, OLIVE, PLASTER, RED, ORANGE, ROOFS, ROSE, ROSY, WHITE, WOOD, tone } from './stuffs';
+import { GRAY, GREENISH, PLASTER, RED, ORANGE, ROOFS, ROSE, ROSY, WHITE, WOOD, tone } from './stuffs';
 
 const STONES = [WHITE, WHITE, WHITE, GRAY, GRAY, ROSY, ROSY, GREENISH] as const;
 const CITY: Say[] = [BOOK.stone, BOOK.tiles, FILL.slats, FILL.arches, FILL.chimneys, FILL.size];
@@ -29,7 +29,7 @@ function farm(b: Raise, p: Plot) {
   for (const k of ['left', 'right'] as const) walls[k].put('window', WOOD, 0, 2.8, z, { size: [undefined, Math.min(4.6, floor - 4), undefined] });
   funnel(b, w * 0.16, 0, h, rise, body);
   front.put('bench', WOOD, xs[0], 0, 1.9).put('jar', ROSE, xs[many - 1] + 3, 0, 2);
-  const x = (b.rng() < 0.5 ? -1 : 1) * (w / 2 + 7), g = b.between(13, 17); b.put('trunk', 'trunk', x, 0, 3, { size: [2, g * 0.45, 2] }).put('crown', OLIVE, x, g * 0.3, 3, { size: [g, g * 0.7, g], shade: 1.25 });
+  const x = (b.rng() < 0.5 ? -1 : 1) * (w / 2 + 7), g = b.between(13, 17); b.tree(x, 3, g, { kind: 'olive' });
   back.put('firewood', WOOD, xs[0], 0, 0.5, { size: [5.5, 3.6, undefined] });
 }
 const fits = { w: [28, 42], deep: [26, 34], storeys: [2, 4], pitch: [0.38, 0.44], roofs: ROOFS } as const;

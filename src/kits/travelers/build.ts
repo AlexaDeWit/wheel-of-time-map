@@ -53,8 +53,7 @@ export function horseLine(b: Raise, length: number, each = 5.4, sides: readonly 
 }
 /** A broad tree, by its height and width. */
 export function oak(b: Raise, x: number, z: number, high: number, wide: number) {
-  const how = { size: [wide, high, wide] as const, turn: b.between(0, 6.28), seen: 0 };
-  b.put('oak-trunk', 'trunk', x, 0, z, how); b.put('oak-crown', 'leaf', x, 0, z, { ...how, shade: b.between(0.9, 1.1) });
+  b.tree(x, z, high, { kind: 'oak', wide, shade: b.between(0.9, 1.1) });
 }
 /** Keeps what is scattered by chance from standing in each other. */
 export class Room {

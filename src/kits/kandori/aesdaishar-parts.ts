@@ -182,7 +182,7 @@ const rack: Make = (m, rich) => { m.at(0.85).beam([-4, 3.4, 0], [4, 3.4, 0], 0.2
 
 /** The mountaintop with its slopes, across. */
 const ACROSS = Math.max(...OUTLINE.map((o) => Math.hypot(o.x, o.z))) * 2 + 900;
-const mine = ['belvedere', 'palace-walk', 'palace-walk-broken', 'lace-balcony', 'balustrade', 'checks', 'flight', 'hall-column', 'hall-column-broken', 'palace-archway', 'gilded-leaf', 'finial', 'flagpole', 'basin', 'water', 'fountain-bowls', 'fountain-falls', 'lilies', 'lily-flowers', 'fish', 'pond-rim', 'pond-water', 'bed-leaves', 'bed-flowers', 'bush', 'bush-bloom', 'leafy-crown', 'crown-bloom', 'flag-walk', 'stone-bench', 'hedge', 'trellis', 'trellis-leaves', 'trellis-roses', 'jar'];
+const mine = ['belvedere', 'palace-walk', 'palace-walk-broken', 'lace-balcony', 'balustrade', 'checks', 'flight', 'hall-column', 'hall-column-broken', 'palace-archway', 'gilded-leaf', 'finial', 'flagpole', 'basin', 'water', 'fountain-bowls', 'fountain-falls', 'lilies', 'lily-flowers', 'fish', 'pond-rim', 'pond-water', 'bed-leaves', 'bed-flowers', 'bush', 'bush-bloom', 'crown-bloom', 'flag-walk', 'stone-bench', 'hedge', 'trellis', 'trellis-leaves', 'trellis-roses', 'jar'];
 export const aesdaishar: Forms = {
   ...Object.fromEntries(mine.map((n) => [n, andor[n]])), 'beast-horse': beasts['beast-horse'], 'flag-great': { ...andor.banner, stretch: 2.4 }, flagpole: { ...andor.flagpole, stretch: 2.2 }, 'bed-leaves': { ...andor['bed-leaves'], stretch: 2.5 }, 'bed-flowers': { ...andor['bed-flowers'], stretch: 2.5 },
   'front-stars': both([BAY, 2 * FL, 0.2], [1.5, 2.1, 1.5], stars, 4), 'front-waves': both([BAY, 2 * FL, 0.2], [1.5, 2.1, 1.5], waves, 3), 'front-stairs': both([BAY, 2 * FL, 0.2], [1.5, 2.1, 1.5], stairs, 3),

@@ -64,6 +64,81 @@
    ]
   },
   {
+   "id": "abandoned-stedding-arad-doman",
+   "name": "Abandoned stedding, Arad Doman",
+   "kind": "place",
+   "type": "stedding",
+   "region": "arad-doman",
+   "importance": 4,
+   "status": "abandoned",
+   "look": "Old, massive oaks, still standing long after the Ogier left.",
+   "src": [
+    {
+     "book": "TGS",
+     "ch": 10,
+     "note": "Ituralde's army digs in here, somewhere in Arad Doman"
+    }
+   ],
+   "rel": [
+    {
+     "to": "arad-doman",
+     "how": "in",
+     "stated": true,
+     "confidence": "medium",
+     "src": [
+      {
+       "book": "TGS",
+       "ch": 10,
+       "note": "Ituralde's army digs in here, somewhere in Arad Doman"
+      }
+     ],
+     "file": "heartlands-south"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true,
+   "files": [
+    "heartlands-south"
+   ]
+  },
+  {
+   "id": "abandoned-stedding-arafel",
+   "name": "Abandoned stedding, edge of the Blight",
+   "kind": "place",
+   "type": "stedding",
+   "region": "arafel",
+   "importance": 4,
+   "status": "abandoned",
+   "src": [
+    {
+     "book": "LoC",
+     "ch": 20,
+     "note": "marked at the very edge of the Blight in Arafel"
+    }
+   ],
+   "rel": [
+    {
+     "to": "arafel",
+     "how": "in",
+     "stated": true,
+     "confidence": "medium",
+     "src": [
+      {
+       "book": "LoC",
+       "ch": 20,
+       "note": "marked at the very edge of the Blight in Arafel"
+      }
+     ],
+     "file": "heartlands-north"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true,
+   "files": [
+    "heartlands-north"
+   ]
+  },
+  {
    "id": "abandoned-stedding-shadow-coast",
    "name": "Abandoned stedding, Shadow Coast",
    "kind": "place",
@@ -16298,7 +16373,7 @@
     {
      "to": "runnien-crossing",
      "how": "direction",
-     "dir": "SW",
+     "dir": "NE",
      "stated": false,
      "confidence": "high",
      "src": [
@@ -28645,10 +28720,11 @@
    "region": "spine-of-the-world",
    "importance": 4,
    "note": "In the Spine; latitude unknown.",
+   "status": "inhabited",
    "src": [
     {
      "book": "Companion",
-     "note": "gives the region only"
+     "note": "gives the region only; one of its forty-one inhabited stedding"
     }
    ],
    "rel": [
@@ -28660,7 +28736,7 @@
      "src": [
       {
        "book": "Companion",
-       "note": "gives the region only"
+       "note": "gives the region only; one of its forty-one inhabited stedding"
       }
      ],
      "file": "heartlands-north"
@@ -28679,10 +28755,11 @@
    "type": "stedding",
    "region": "kandor",
    "importance": 4,
+   "status": "inhabited",
    "src": [
     {
      "book": "Companion",
-     "note": "gives the region only"
+     "note": "gives the region only; one of its forty-one inhabited stedding"
     }
    ],
    "rel": [
@@ -28694,7 +28771,7 @@
      "src": [
       {
        "book": "Companion",
-       "note": "gives the region only"
+       "note": "gives the region only; one of its forty-one inhabited stedding"
       }
      ],
      "file": "heartlands-north"
@@ -28713,10 +28790,11 @@
    "type": "stedding",
    "region": "mountains-of-mist",
    "importance": 4,
+   "status": "inhabited",
    "src": [
     {
      "book": "Companion",
-     "note": "gives the region only"
+     "note": "gives the region only; one of its forty-one inhabited stedding"
     }
    ],
    "rel": [
@@ -28728,7 +28806,7 @@
      "src": [
       {
        "book": "Companion",
-       "note": "gives the region only"
+       "note": "gives the region only; one of its forty-one inhabited stedding"
       }
      ],
      "file": "heartlands-north"
@@ -28747,10 +28825,11 @@
    "type": "stedding",
    "region": "saldaea",
    "importance": 4,
+   "status": "inhabited",
    "src": [
     {
      "book": "Companion",
-     "note": "gives the region only"
+     "note": "gives the region only; one of its forty-one inhabited stedding"
     }
    ],
    "rel": [
@@ -28762,7 +28841,7 @@
      "src": [
       {
        "book": "Companion",
-       "note": "gives the region only"
+       "note": "gives the region only; one of its forty-one inhabited stedding"
       }
      ],
      "file": "heartlands-north"
@@ -28827,10 +28906,11 @@
    "type": "stedding",
    "region": "black-hills",
    "importance": 4,
+   "status": "inhabited",
    "src": [
     {
      "book": "Companion",
-     "note": "gives the region only"
+     "note": "gives the region only; one of its forty-one inhabited stedding"
     }
    ],
    "rel": [
@@ -28842,7 +28922,7 @@
      "src": [
       {
        "book": "Companion",
-       "note": "gives the region only"
+       "note": "gives the region only; one of its forty-one inhabited stedding"
       }
      ],
      "file": "heartlands-north"
@@ -28862,10 +28942,11 @@
    "region": "spine-of-the-world",
    "importance": 4,
    "note": "In the Spine; latitude unknown.",
+   "status": "inhabited",
    "src": [
     {
      "book": "Companion",
-     "note": "gives the region only"
+     "note": "gives the region only; one of its forty-one inhabited stedding"
     }
    ],
    "rel": [
@@ -28877,7 +28958,7 @@
      "src": [
       {
        "book": "Companion",
-       "note": "gives the region only"
+       "note": "gives the region only; one of its forty-one inhabited stedding"
       }
      ],
      "file": "heartlands-north"
@@ -29013,10 +29094,11 @@
    "type": "stedding",
    "region": "mountains-of-mist",
    "importance": 4,
+   "status": "inhabited",
    "src": [
     {
      "book": "Companion",
-     "note": "gives the region only"
+     "note": "gives the region only; one of its forty-one inhabited stedding"
     }
    ],
    "rel": [
@@ -29028,7 +29110,7 @@
      "src": [
       {
        "book": "Companion",
-       "note": "gives the region only"
+       "note": "gives the region only; one of its forty-one inhabited stedding"
       }
      ],
      "file": "heartlands-north"
@@ -29047,10 +29129,11 @@
    "type": "stedding",
    "region": "saldaea",
    "importance": 4,
+   "status": "inhabited",
    "src": [
     {
      "book": "Companion",
-     "note": "gives the region only"
+     "note": "gives the region only; one of its forty-one inhabited stedding"
     }
    ],
    "rel": [
@@ -29062,7 +29145,7 @@
      "src": [
       {
        "book": "Companion",
-       "note": "gives the region only"
+       "note": "gives the region only; one of its forty-one inhabited stedding"
       }
      ],
      "file": "heartlands-north"
@@ -29090,7 +29173,7 @@
     },
     {
      "book": "Companion",
-     "note": "gives the region only"
+     "note": "gives the region only; one of its forty-one inhabited stedding"
     }
    ],
    "rel": [
@@ -29118,7 +29201,7 @@
      "src": [
       {
        "book": "Companion",
-       "note": "gives the region only"
+       "note": "gives the region only; one of its forty-one inhabited stedding"
       }
      ],
      "file": "heartlands-north"
@@ -29139,10 +29222,11 @@
    "region": "spine-of-the-world",
    "importance": 4,
    "note": "In the Spine; latitude unknown.",
+   "status": "inhabited",
    "src": [
     {
      "book": "Companion",
-     "note": "gives the region only"
+     "note": "gives the region only; one of its forty-one inhabited stedding"
     }
    ],
    "rel": [
@@ -29154,7 +29238,71 @@
      "src": [
       {
        "book": "Companion",
-       "note": "gives the region only"
+       "note": "gives the region only; one of its forty-one inhabited stedding"
+      }
+     ],
+     "file": "heartlands-north"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true,
+   "files": [
+    "heartlands-north"
+   ]
+  },
+  {
+   "id": "stedding-leitiang",
+   "name": "Stedding Leitiang",
+   "kind": "place",
+   "type": "stedding",
+   "importance": 4,
+   "status": "inhabited",
+   "src": [
+    {
+     "book": "LoC",
+     "ch": 20,
+     "note": "some lie in the forests above the River Ivo; no names given"
+    },
+    {
+     "book": "Companion",
+     "note": "in the forests north of the River Ivo, which runs west from the Black Hills into the Arinelle; one of its forty-one inhabited stedding"
+    }
+   ],
+   "rel": [
+    {
+     "to": "black-hills",
+     "how": "direction",
+     "dir": "W",
+     "stated": true,
+     "confidence": "medium",
+     "src": [
+      {
+       "book": "LoC",
+       "ch": 20,
+       "note": "some lie in the forests above the River Ivo; no names given"
+      },
+      {
+       "book": "Companion",
+       "note": "in the forests north of the River Ivo, which runs west from the Black Hills into the Arinelle; one of its forty-one inhabited stedding"
+      }
+     ],
+     "file": "heartlands-north"
+    },
+    {
+     "to": "river-arinelle",
+     "how": "direction",
+     "dir": "E",
+     "stated": true,
+     "confidence": "medium",
+     "src": [
+      {
+       "book": "LoC",
+       "ch": 20,
+       "note": "some lie in the forests above the River Ivo; no names given"
+      },
+      {
+       "book": "Companion",
+       "note": "in the forests north of the River Ivo, which runs west from the Black Hills into the Arinelle; one of its forty-one inhabited stedding"
       }
      ],
      "file": "heartlands-north"
@@ -29173,10 +29321,11 @@
    "type": "stedding",
    "region": "mountains-of-mist",
    "importance": 4,
+   "status": "inhabited",
    "src": [
     {
      "book": "Companion",
-     "note": "gives the region only"
+     "note": "gives the region only; one of its forty-one inhabited stedding"
     }
    ],
    "rel": [
@@ -29188,7 +29337,7 @@
      "src": [
       {
        "book": "Companion",
-       "note": "gives the region only"
+       "note": "gives the region only; one of its forty-one inhabited stedding"
       }
      ],
      "file": "heartlands-north"
@@ -29246,10 +29395,11 @@
    "region": "spine-of-the-world",
    "importance": 4,
    "note": "In the Spine; latitude unknown.",
+   "status": "inhabited",
    "src": [
     {
      "book": "Companion",
-     "note": "gives the region only"
+     "note": "gives the region only; one of its forty-one inhabited stedding"
     }
    ],
    "rel": [
@@ -29261,7 +29411,7 @@
      "src": [
       {
        "book": "Companion",
-       "note": "gives the region only"
+       "note": "gives the region only; one of its forty-one inhabited stedding"
       }
      ],
      "file": "heartlands-north"
@@ -29274,16 +29424,62 @@
    ]
   },
   {
+   "id": "stedding-mintai",
+   "name": "Stedding Mintai",
+   "kind": "place",
+   "type": "stedding",
+   "importance": 4,
+   "status": "inhabited",
+   "src": [
+    {
+     "book": "LoC",
+     "ch": 20,
+     "note": "some lie in the mountains above the River Dhagon, just north of Arad Doman; no names given"
+    },
+    {
+     "book": "Companion",
+     "note": "in the mountains north of the River Dhagon; one of its forty-one inhabited stedding"
+    }
+   ],
+   "rel": [
+    {
+     "to": "river-dhagon",
+     "how": "direction",
+     "dir": "N",
+     "stated": true,
+     "confidence": "medium",
+     "src": [
+      {
+       "book": "LoC",
+       "ch": 20,
+       "note": "some lie in the mountains above the River Dhagon, just north of Arad Doman; no names given"
+      },
+      {
+       "book": "Companion",
+       "note": "in the mountains north of the River Dhagon; one of its forty-one inhabited stedding"
+      }
+     ],
+     "file": "heartlands-south"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true,
+   "files": [
+    "heartlands-south"
+   ]
+  },
+  {
    "id": "stedding-nurshang",
    "name": "Stedding Nurshang",
    "kind": "place",
    "type": "stedding",
    "region": "hardan",
    "importance": 4,
+   "status": "inhabited",
    "src": [
     {
      "book": "Companion",
-     "note": "between Kinslayer's Dagger and Shienar"
+     "note": "between Kinslayer's Dagger and Shienar; one of its forty-one inhabited stedding"
     }
    ],
    "rel": [
@@ -29298,7 +29494,7 @@
      "src": [
       {
        "book": "Companion",
-       "note": "between Kinslayer's Dagger and Shienar"
+       "note": "between Kinslayer's Dagger and Shienar; one of its forty-one inhabited stedding"
       }
      ],
      "file": "heartlands-north"
@@ -29369,10 +29565,11 @@
    "region": "saldaea",
    "importance": 4,
    "note": "Elders refused to guard a Waygate.",
+   "status": "inhabited",
    "src": [
     {
      "book": "Companion",
-     "note": "gives the region only"
+     "note": "gives the region only; one of its forty-one inhabited stedding"
     },
     {
      "book": "CoT",
@@ -29390,7 +29587,7 @@
      "src": [
       {
        "book": "Companion",
-       "note": "gives the region only"
+       "note": "gives the region only; one of its forty-one inhabited stedding"
       },
       {
        "book": "CoT",
@@ -29503,10 +29700,11 @@
    "type": "stedding",
    "region": "black-hills",
    "importance": 4,
+   "status": "inhabited",
    "src": [
     {
      "book": "Companion",
-     "note": "gives the region only"
+     "note": "gives the region only; one of its forty-one inhabited stedding"
     }
    ],
    "rel": [
@@ -29518,7 +29716,71 @@
      "src": [
       {
        "book": "Companion",
-       "note": "gives the region only"
+       "note": "gives the region only; one of its forty-one inhabited stedding"
+      }
+     ],
+     "file": "heartlands-north"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true,
+   "files": [
+    "heartlands-north"
+   ]
+  },
+  {
+   "id": "stedding-shamendar",
+   "name": "Stedding Shamendar",
+   "kind": "place",
+   "type": "stedding",
+   "importance": 4,
+   "status": "inhabited",
+   "src": [
+    {
+     "book": "LoC",
+     "ch": 20,
+     "note": "some lie in the forests above the River Ivo; no names given"
+    },
+    {
+     "book": "Companion",
+     "note": "in the forests north of the River Ivo, which runs west from the Black Hills into the Arinelle; one of its forty-one inhabited stedding"
+    }
+   ],
+   "rel": [
+    {
+     "to": "black-hills",
+     "how": "direction",
+     "dir": "W",
+     "stated": true,
+     "confidence": "medium",
+     "src": [
+      {
+       "book": "LoC",
+       "ch": 20,
+       "note": "some lie in the forests above the River Ivo; no names given"
+      },
+      {
+       "book": "Companion",
+       "note": "in the forests north of the River Ivo, which runs west from the Black Hills into the Arinelle; one of its forty-one inhabited stedding"
+      }
+     ],
+     "file": "heartlands-north"
+    },
+    {
+     "to": "river-arinelle",
+     "how": "direction",
+     "dir": "E",
+     "stated": true,
+     "confidence": "medium",
+     "src": [
+      {
+       "book": "LoC",
+       "ch": 20,
+       "note": "some lie in the forests above the River Ivo; no names given"
+      },
+      {
+       "book": "Companion",
+       "note": "in the forests north of the River Ivo, which runs west from the Black Hills into the Arinelle; one of its forty-one inhabited stedding"
       }
      ],
      "file": "heartlands-north"
@@ -29537,10 +29799,11 @@
    "type": "stedding",
    "region": "mountains-of-mist",
    "importance": 4,
+   "status": "inhabited",
    "src": [
     {
      "book": "Companion",
-     "note": "gives the region only"
+     "note": "gives the region only; one of its forty-one inhabited stedding"
     }
    ],
    "rel": [
@@ -29552,7 +29815,7 @@
      "src": [
       {
        "book": "Companion",
-       "note": "gives the region only"
+       "note": "gives the region only; one of its forty-one inhabited stedding"
       }
      ],
      "file": "heartlands-north"
@@ -29715,10 +29978,11 @@
    "type": "stedding",
    "region": "arafel",
    "importance": 4,
+   "status": "inhabited",
    "src": [
     {
      "book": "Companion",
-     "note": "gives the region only"
+     "note": "gives the region only; one of its forty-one inhabited stedding"
     }
    ],
    "rel": [
@@ -29730,7 +29994,7 @@
      "src": [
       {
        "book": "Companion",
-       "note": "gives the region only"
+       "note": "gives the region only; one of its forty-one inhabited stedding"
       }
      ],
      "file": "heartlands-north"
@@ -29860,10 +30124,11 @@
    "region": "spine-of-the-world",
    "importance": 4,
    "note": "In the Spine; latitude unknown.",
+   "status": "inhabited",
    "src": [
     {
      "book": "Companion",
-     "note": "gives the region only"
+     "note": "gives the region only; one of its forty-one inhabited stedding"
     }
    ],
    "rel": [
@@ -29875,7 +30140,7 @@
      "src": [
       {
        "book": "Companion",
-       "note": "gives the region only"
+       "note": "gives the region only; one of its forty-one inhabited stedding"
       }
      ],
      "file": "heartlands-north"
@@ -29932,6 +30197,70 @@
    ]
   },
   {
+   "id": "stedding-taishin",
+   "name": "Stedding Taishin",
+   "kind": "place",
+   "type": "stedding",
+   "importance": 4,
+   "status": "inhabited",
+   "src": [
+    {
+     "book": "LoC",
+     "ch": 20,
+     "note": "some lie in the forests above the River Ivo; no names given"
+    },
+    {
+     "book": "Companion",
+     "note": "in the forests north of the River Ivo, which runs west from the Black Hills into the Arinelle; one of its forty-one inhabited stedding"
+    }
+   ],
+   "rel": [
+    {
+     "to": "black-hills",
+     "how": "direction",
+     "dir": "W",
+     "stated": true,
+     "confidence": "medium",
+     "src": [
+      {
+       "book": "LoC",
+       "ch": 20,
+       "note": "some lie in the forests above the River Ivo; no names given"
+      },
+      {
+       "book": "Companion",
+       "note": "in the forests north of the River Ivo, which runs west from the Black Hills into the Arinelle; one of its forty-one inhabited stedding"
+      }
+     ],
+     "file": "heartlands-north"
+    },
+    {
+     "to": "river-arinelle",
+     "how": "direction",
+     "dir": "E",
+     "stated": true,
+     "confidence": "medium",
+     "src": [
+      {
+       "book": "LoC",
+       "ch": 20,
+       "note": "some lie in the forests above the River Ivo; no names given"
+      },
+      {
+       "book": "Companion",
+       "note": "in the forests north of the River Ivo, which runs west from the Black Hills into the Arinelle; one of its forty-one inhabited stedding"
+      }
+     ],
+     "file": "heartlands-north"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true,
+   "files": [
+    "heartlands-north"
+   ]
+  },
+  {
    "id": "stedding-tanhal",
    "name": "Stedding Tanhal",
    "kind": "place",
@@ -29939,10 +30268,11 @@
    "region": "arafel",
    "importance": 4,
    "note": "Elders refused to guard a Waygate.",
+   "status": "inhabited",
    "src": [
     {
      "book": "Companion",
-     "note": "gives the region only"
+     "note": "gives the region only; one of its forty-one inhabited stedding"
     },
     {
      "book": "CoT",
@@ -29960,7 +30290,7 @@
      "src": [
       {
        "book": "Companion",
-       "note": "gives the region only"
+       "note": "gives the region only; one of its forty-one inhabited stedding"
       },
       {
        "book": "CoT",
@@ -29979,16 +30309,81 @@
    ]
   },
   {
+   "id": "stedding-tsochan",
+   "name": "Stedding Tsochan",
+   "kind": "place",
+   "type": "stedding",
+   "importance": 4,
+   "status": "inhabited",
+   "src": [
+    {
+     "book": "LoC",
+     "ch": 20,
+     "note": "some lie in the forests above the River Ivo; no names given"
+    },
+    {
+     "book": "Companion",
+     "note": "in the forests north of the River Ivo, which runs west from the Black Hills into the Arinelle; one of its forty-one inhabited stedding"
+    }
+   ],
+   "rel": [
+    {
+     "to": "black-hills",
+     "how": "direction",
+     "dir": "W",
+     "stated": true,
+     "confidence": "medium",
+     "src": [
+      {
+       "book": "LoC",
+       "ch": 20,
+       "note": "some lie in the forests above the River Ivo; no names given"
+      },
+      {
+       "book": "Companion",
+       "note": "in the forests north of the River Ivo, which runs west from the Black Hills into the Arinelle; one of its forty-one inhabited stedding"
+      }
+     ],
+     "file": "heartlands-north"
+    },
+    {
+     "to": "river-arinelle",
+     "how": "direction",
+     "dir": "E",
+     "stated": true,
+     "confidence": "medium",
+     "src": [
+      {
+       "book": "LoC",
+       "ch": 20,
+       "note": "some lie in the forests above the River Ivo; no names given"
+      },
+      {
+       "book": "Companion",
+       "note": "in the forests north of the River Ivo, which runs west from the Black Hills into the Arinelle; one of its forty-one inhabited stedding"
+      }
+     ],
+     "file": "heartlands-north"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true,
+   "files": [
+    "heartlands-north"
+   ]
+  },
+  {
    "id": "stedding-tsofan",
    "name": "Stedding Tsofan",
    "kind": "place",
    "type": "stedding",
    "region": "mountains-of-mist",
    "importance": 4,
+   "status": "inhabited",
    "src": [
     {
      "book": "Companion",
-     "note": "gives the region only"
+     "note": "gives the region only; one of its forty-one inhabited stedding"
     }
    ],
    "rel": [
@@ -30000,7 +30395,7 @@
      "src": [
       {
        "book": "Companion",
-       "note": "gives the region only"
+       "note": "gives the region only; one of its forty-one inhabited stedding"
       }
      ],
      "file": "heartlands-north"
@@ -30112,16 +30507,62 @@
    ]
   },
   {
+   "id": "stedding-wenchen",
+   "name": "Stedding Wenchen",
+   "kind": "place",
+   "type": "stedding",
+   "importance": 4,
+   "status": "inhabited",
+   "src": [
+    {
+     "book": "LoC",
+     "ch": 20,
+     "note": "some lie in the mountains above the River Dhagon, just north of Arad Doman; no names given"
+    },
+    {
+     "book": "Companion",
+     "note": "in the mountains north of the River Dhagon; one of its forty-one inhabited stedding"
+    }
+   ],
+   "rel": [
+    {
+     "to": "river-dhagon",
+     "how": "direction",
+     "dir": "N",
+     "stated": true,
+     "confidence": "medium",
+     "src": [
+      {
+       "book": "LoC",
+       "ch": 20,
+       "note": "some lie in the mountains above the River Dhagon, just north of Arad Doman; no names given"
+      },
+      {
+       "book": "Companion",
+       "note": "in the mountains north of the River Dhagon; one of its forty-one inhabited stedding"
+      }
+     ],
+     "file": "heartlands-south"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true,
+   "files": [
+    "heartlands-south"
+   ]
+  },
+  {
    "id": "stedding-yandar",
    "name": "Stedding Yandar",
    "kind": "place",
    "type": "stedding",
    "region": "mountains-of-mist",
    "importance": 4,
+   "status": "inhabited",
    "src": [
     {
      "book": "Companion",
-     "note": "gives the region only"
+     "note": "gives the region only; one of its forty-one inhabited stedding"
     }
    ],
    "rel": [
@@ -30133,7 +30574,7 @@
      "src": [
       {
        "book": "Companion",
-       "note": "gives the region only"
+       "note": "gives the region only; one of its forty-one inhabited stedding"
       }
      ],
      "file": "heartlands-north"
@@ -30153,10 +30594,11 @@
    "region": "spine-of-the-world",
    "importance": 4,
    "note": "In the Spine; latitude unknown.",
+   "status": "inhabited",
    "src": [
     {
      "book": "Companion",
-     "note": "gives the region only"
+     "note": "gives the region only; one of its forty-one inhabited stedding"
     }
    ],
    "rel": [
@@ -30168,7 +30610,7 @@
      "src": [
       {
        "book": "Companion",
-       "note": "gives the region only"
+       "note": "gives the region only; one of its forty-one inhabited stedding"
       }
      ],
      "file": "heartlands-north"
@@ -30192,10 +30634,11 @@
     -90
    ],
    "pos_err": 200,
+   "status": "inhabited",
    "src": [
     {
      "book": "Companion",
-     "note": "gives the region only"
+     "note": "gives the region only; one of its forty-one inhabited stedding"
     }
    ],
    "estimates": [
@@ -30217,7 +30660,7 @@
      "src": [
       {
        "book": "Companion",
-       "note": "gives the region only"
+       "note": "gives the region only; one of its forty-one inhabited stedding"
       }
      ],
      "file": "heartlands-north"

@@ -71,7 +71,7 @@ const royal: Building = {
     b.put('yard', LANE, 0, 0, 176, { size: [330, 0.1, 60], seen: 0 });
     // Behind: a garden on one side, the stables on the other.
     barn(b.from(96, 0, -200), { w: 110, deep: 32, h: 13, rise: 20, roof: TILE, doors: [-0.33, 0, 0.33], loft: true, fine: true }); b.put('yard', YARD, 96, 0, -152, { size: [150, 0.1, 62], seen: 0 }).put('well', 'stone', 60, 0, -150);
-    b.put('yard', GRASS, -110, 0, -172, { size: [200, 0.12, 110], seen: 0 }); for (const x of [-170, -110, -50]) for (const z of [-204, -142]) { b.put('bed', 'stone', x, 0.1, z, { size: [34, undefined, 8] }).put('soil', SOIL, x, 0.1, z, { size: [33, undefined, 7], shade: 0.9 }); } longer(b.from(-110, 0, -173), 'hedge-long', 150, 0, { seen: 0 }, 1.6, 'leaf'); for (const [x, z, t] of [[-204, -210, 30], [-204, -140, 26], [-20, -212, 28]]) b.put('trunk', 'trunk', x, 0, z, { size: [1.8, t * 0.5, 1.8], seen: 0 }).put('crown', 'leaf', x, t * 0.32, z, { size: [t * 0.7, t * 0.7, t * 0.7], seen: 0, shade: 0.95 });
+    b.put('yard', GRASS, -110, 0, -172, { size: [200, 0.12, 110], seen: 0 }); for (const x of [-170, -110, -50]) for (const z of [-204, -142]) { b.put('bed', 'stone', x, 0.1, z, { size: [34, undefined, 8] }).put('soil', SOIL, x, 0.1, z, { size: [33, undefined, 7], shade: 0.9 }); } longer(b.from(-110, 0, -173), 'hedge-long', 150, 0, { seen: 0 }, 1.6, 'leaf'); for (const [x, z, t] of [[-204, -210, 30], [-204, -140, 26], [-20, -212, 28]]) b.tree(x, z, t);
   },
 };
 
@@ -102,7 +102,7 @@ const telabin: Building = {
     // The gardens, high-hedged enough to walk unseen, and the small gate at their far end.
     const g = b.from(-50, 0, -130); g.put('yard', GRASS, 0, 0, 0, { size: [212, 0.12, 156], seen: 0 }); g.put('strip', LANE, 0, 0.05, 0, { size: [9, 0.16, 150], seen: 0 }).put('strip', LANE, 0, 0.04, 0, { size: [200, 0.16, 9], seen: 0 });
     for (const e of [-1, 1]) for (const z of [-1, 1]) { const c = g.from(e * 50, 0, z * 38); for (const [x, y, turn, long] of [[0, 28, 0, 78], [0, -28, 0, 78], [-39, 0, Math.PI / 2, 41], [39, 0, Math.PI / 2, 41]] as const) longer(c.from(x, 0, y, turn), 'hedge-long', long, 0, { size: [undefined, 6, undefined], seen: 0 }, 1.6, 'leaf'); for (const y of [-11, 11]) c.put('bed', 'stone', 0, 0.1, y, { size: [34, undefined, 8] }).put('soil', SOIL, 0, 0.1, y, { size: [33, undefined, 7], shade: 0.9 }); c.put('bench', 'wood', 0, 0, 1, { size: [7, undefined, undefined] }); }
-    for (const [x, z, t] of [[-92, 64, 28], [92, 66, 24], [-94, -62, 30]]) g.put('trunk', 'trunk', x, 0, z, { size: [1.8, t * 0.5, 1.8], seen: 0 }).put('crown', 'leaf', x, t * 0.32, z, { size: [t * 0.7, t * 0.7, t * 0.7], seen: 0, shade: 0.95 });
+    for (const [x, z, t] of [[-92, 64, 28], [92, 66, 24], [-94, -62, 30]]) g.tree(x, z, t);
     const X = 166, S = -212, N = 124; park(b, [-X, N], [-94, N], 14.5); park(b, [-X, S], [-X, N], 14.5); park(b, [X, N], [X, S], 14.5); park(b, [102, N], [X, N], 14.5); park(b, [X, S], [-96, S], 14.5); park(b, [-106, S], [-X, S], 14.5);
     const small = b.from(-101, 0, S, Math.PI); small.put('doorway', 'stone', 0, 0, 0.8, { shade: 1.05 }).put('box', 'stone', 0, 8.4, 0, { size: [11, 4, 1.8], seen: 0 }).put('door', 'wood', 0, 0, 0.7, { shade: 0.85 }); for (const e of [-1, 1]) small.put('box', 'stone', e * 4.2, 0, 0, { size: [3.4, 8.6, 1.8], seen: 0 }); small.from(0, 0, 0, Math.PI).put('door', 'wood', 0, 0, 0.7, { shade: 0.85 });
   },

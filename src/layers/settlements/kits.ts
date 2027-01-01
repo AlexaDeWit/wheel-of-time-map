@@ -156,7 +156,7 @@ export const own: Record<string, Own> = {
   'cairhien-city': { docks: true, bare: Math.PI, wall: { height: 70 }, kit: { marks: ['sun-palace', 'square-towers'] }, outside: { body: ['wood', 'wall', 'wood'], roof: ['wood', 'roof'] } },
   'tear-city': { walls: [0.52], docks: true, inner: { radius: 0.5, body: ['whitestone', 'stone'], roof: ['whitestone', 'roof'] } },
   'illian-city': { docks: true },
-  'ebou-dar': { docks: true, kit: { body: [PLASTER], roof: [PLASTER, PLASTER, 'roof'], canals: 0.4, marks: ['palace', 'domes', 'domes', 'spires'] } },
+  'ebou-dar': { docks: true, kit: { body: [PLASTER], roof: [PLASTER, PLASTER, 'roof'], storeys: [2, 4], canals: 0.4, marks: ['palace', 'domes', 'domes', 'spires'] } },
   // White, with hundreds of thin towers and pointed domes, some gilded, and three great open-air circles.
   tanchico: { docks: true, kit: { body: [PLASTER, PLASTER, 'wall'], marks: ['palace', 'arena', 'domes', 'spires', 'domes', 'spires', 'spires'], markRoof: ['whitestone', OCHRE, 'whitestone'] } },
   'bandar-eban': { docks: true },
@@ -177,7 +177,7 @@ export const own: Record<string, Own> = {
   'emonds-field': { radius: 1100 }, 'watch-hill': { radius: 560 },
   // Close-set houses on tall redstone footings, above the floods.
   'taren-ferry': { radius: 480, docks: true, kit: { body: [BRICK, 'wood'], gap: 6, storeys: [2, 3] } },
-  abila: { heart: 170, kit: { walled: [] } }, sienda: { kit: { walled: [] } }, tremonsien: { radius: 620 },
+  abila: { heart: 170, kit: { walled: [], storeys: [2, 4] } }, sienda: { kit: { walled: [] } }, tremonsien: { radius: 620 },
   jurador: { radius: 1700 }, maderin: { radius: 2000, kit: { body: [BRICK, BRICK, 'stone'], storeys: [3, 4] } },
   malden: { radius: 1300, kit: { body: ['wood', 'stone'], roof: [SLATE], marks: ['keep'] } },
   'cold-rocks-hold': { radius: 1700 },
@@ -187,4 +187,4 @@ export const own: Record<string, Own> = {
   'shadar-logoth': { radius: 5200 },
 };
 /** Never drawn here: a landmark's own model fills them, hardly anything is left to see, or, for Rhuidean, fog hides it. */
-export const absent = new Set(['stone-of-tear', 'black-tower', 'artur-hawkwing-statue-ruin', 'manetheren-city', 'rhuidean']);
+export const absent = new Set(['stone-of-tear', 'black-tower', 'manetheren-city', 'rhuidean']);
