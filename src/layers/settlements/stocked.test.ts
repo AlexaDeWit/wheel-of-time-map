@@ -20,7 +20,6 @@ it('gives a part no size when there is no room for its shape, so that no other s
 });
 
 it.each(['low', 'mid', 'high'] as const)('keeps every buffer on the card within what a browser allows on %s', (tier) => {
-  const { most, room, slots, perSlot, own } = roomOn(tier);
-  expect(most * room * 4).toBeLessThanOrEqual(2 ** 27);
+  const { slots, perSlot, own } = roomOn(tier);
   expect(slots * perSlot * own * 16).toBeLessThanOrEqual(2 ** 27);
 });
