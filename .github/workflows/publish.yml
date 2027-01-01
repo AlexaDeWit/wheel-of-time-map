@@ -73,6 +73,7 @@ jobs:
           pip install -r tools/requirements.txt
           wait $npm
           npx playwright install --with-deps chromium # both kinds: releases from before WebGPU fly in the small one
+          sudo apt-get install -y mesa-vulkan-drivers # without it Chromium's own software WebGPU crashes here
       # Baking takes about ten minutes here. bake.yml has usually done it already, under the same key.
       - if: steps.pick.outputs.go
         id: baked

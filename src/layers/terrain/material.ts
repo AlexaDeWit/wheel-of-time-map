@@ -45,7 +45,7 @@ export function terrainMaterial(style: StylePack, { ground, cover, eye }: Terrai
   const more = attribute<'vec3'>('aMore', 'vec3');   // base height, the parent's, fade
   const clip = attribute<'vec4'>('aClip', 'vec4');   // west and east limits, where the seam cuts the patch; samples to the tile, for noise
   // Every other vertex slides onto its neighbour, so the grid turns into one of half the density.
-  const g0 = positionGeometry.xy, cell = patch.z, slide = towardParent(patch.xy.add(g0.mul(cell)), patch.w, float(1));
+  const g0 = positionGeometry.xy, cell = patch.z, slide = towardParent(patch.xy.add(g0.mul(cell)), patch.w, more.z);
   const loose = patch.xy.add(g0.sub(mod(g0, 2).mul(slide)).mul(cell)), past = max(clip.x.sub(loose.x), loose.x.sub(clip.y));
   const xz = vec2(clamp(loose.x, clip.x, clip.y), loose.y), g = xz.sub(patch.xy).div(cell);
   const ownAt = own.xy.add(g.mul(own.z)), farAt = far.xy.add(g.mul(far.z)), m = towardParent(xz, patch.w, more.z);

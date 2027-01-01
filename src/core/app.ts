@@ -6,7 +6,7 @@ import { standingFt } from './ground';
 import { layers, terrain } from './layers';
 import { loadWorld } from './loader';
 import { Post } from './post';
-import { SlowFrameWatch, startQuality } from './quality';
+import { MOST_TILES, SlowFrameWatch, startQuality } from './quality';
 import { sceneUniforms, warmth } from './shader';
 import { MovingSpace } from './space';
 import { applyCss, loadStyle } from './styles';
@@ -32,7 +32,9 @@ export async function startApp(root: HTMLElement, onLost: () => void): Promise<M
   if (!card) throw new NoWebGPU();
   // Without a graphics card, smoothing edges makes every triangle take four times as long.
   const software = card.info?.architecture === 'swiftshader';
-  const renderer = new WebGPURenderer({ antialias: !software, alpha: false, powerPreference: 'high-performance' });
+  const renderer = new WebGPURenderer({ antialias: !software, alpha: false, powerPreference: 'high-performance',
+    // Every device gives 256, and most far more. One tile of the ground takes one.
+    requiredLimits: { maxTextureArrayLayers: Math.min(MOST_TILES, card.limits.maxTextureArrayLayers) } });
   // Our shaders write screen colours themselves, so three needs no last pass to turn linear ones into them.
   renderer.outputColorSpace = ColorManagement.workingColorSpace;
   await renderer.init();

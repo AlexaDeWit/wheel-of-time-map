@@ -36,3 +36,9 @@ When a place gets rich, add a route to `tools/smoothness/flights.json`:
 - `why`: what it is meant to catch.
 
 Fly as a person would, 10 to 20 seconds, low and through the densest part. Changing a flight breaks its comparison, so add a new one instead. Keep about eight, and drop the dullest.
+
+## The steadiness check
+
+`npm run steady` turns the camera once round on the spot at four places, on a phone-sized screen, and fails if the ground changes: detail that reaches nearer or further, pieces that change size or fade in, or a picture that differs after a full turn. Only the ground is drawn, because water, sky and smoke move by themselves. It takes about a minute, after `npm run bake` and `npm run build`. Run it after any change to how the ground loads or is colored. `--at valley` does one place, and the pictures are in `out/steady/`.
+
+It can't see changes that come from moving the camera, such as a pattern that switches at a fixed distance.

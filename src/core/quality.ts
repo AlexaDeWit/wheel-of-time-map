@@ -2,11 +2,16 @@ import type { Quality } from '../contracts';
 
 type Tier = Quality['tier'];
 const TIERS: Tier[] = ['low', 'mid', 'high'];
+/** maxTiles: room for all the ground round the camera, so that turning loads nothing. A tile takes 0.8 MB of the
+ *  graphics card's memory and 0.5 MB of the page's. */
 const LIMITS: Record<Tier, Omit<Quality, 'tier'>> = {
-  low: { pixelRatio: 1.5, maxTiles: 60, maxInstances: 8_000, post: false },
-  mid: { pixelRatio: 1.5, maxTiles: 120, maxInstances: 30_000, post: true },
-  high: { pixelRatio: 2, maxTiles: 220, maxInstances: 100_000, post: true },
+  low: { pixelRatio: 1.5, maxTiles: 208, maxInstances: 8_000, post: false },
+  mid: { pixelRatio: 1.5, maxTiles: 256, maxInstances: 30_000, post: true },
+  high: { pixelRatio: 2, maxTiles: 400, maxInstances: 100_000, post: true },
 };
+
+/** The most ground tiles any tier holds. */
+export const MOST_TILES = Math.max(...TIERS.map((t) => LIMITS[t].maxTiles));
 
 const settings = (tier: Tier): Quality =>
   ({ tier, ...LIMITS[tier], pixelRatio: Math.min(devicePixelRatio, LIMITS[tier].pixelRatio) });

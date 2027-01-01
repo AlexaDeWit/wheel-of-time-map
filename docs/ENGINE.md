@@ -11,6 +11,7 @@
 | `npm run bake` | Builds the real world from `world/` into `public/world`, in about 5 minutes on 4 cores. Needs `pip install -r tools/requirements.txt`. See `WORLD.md` |
 | `npm run flight` | Flies a route over `dist/` on a phone and a desktop screen. Screenshots go to `out/flight`. Run `npm run build` first |
 | `npm run smoothness` | Flies fixed routes and reports hitches. See [SMOOTHNESS.md](SMOOTHNESS.md) |
+| `npm run steady` | Turns on the spot and fails if the ground changes. See [SMOOTHNESS.md](SMOOTHNESS.md) |
 | `npm run check` | All of it, as CI does. Tool tests need `pip install -r tools/requirements.txt` |
 
 If Chromium is missing, run `npx playwright install --no-shell chromium`.
@@ -43,6 +44,7 @@ Layers start at the same time, so `ctx.terrain.elevFt()` can return 0 or a coars
 `src/layers/terrain` draws all of it in one call, from tiles held in two texture arrays.
 
 - Tiles sharpen near the camera and fade back into their parents' shape far off, so distant ground is drawn coarser than `elevFt()` reports. Anything draped over it needs a lift that grows with distance. Near the camera `elevFt()` reads the very triangles that are drawn, so seat things on it with no lift.
+- All the ground round the camera stays loaded, in view or not, so turning changes nothing. `maxTiles` and `reach` are set together for this. Never let what is in view decide how far detail reaches. `npm run steady` checks it: see [SMOOTHNESS.md](SMOOTHNESS.md).
 - A landmark that lays its own ground, such as Tar Valon, puts a `pad.ts` in its folder. The terrain is then level just under it, `elevFt()` gives the landmark's floor, and roads and rivers stop at its outline. Its `patch()` must follow `ground.at()` on the banks. See `src/core/pad.ts`.
 - `src/layers/terrain/ground.test.ts` fails if `elevFt()` and the drawn ground part, or if Tar Valon leaves its ground.
 - Where no finer tile is baked, the layer grows one from its parent: smoothed, plus relief that suits the biome and gullies that run down its slopes. `elevFt()` and `cover()` include it, so they match the ground on screen near the camera and not the recorded elevation of a place or line. Lakes, cities and beaches get no added relief.
@@ -87,7 +89,7 @@ That is one run, each way timed twice, except the bigger city, timed once. Drawi
 
 - Import from `three/webgpu` and `three/tsl`, never from `three`: two copies of three.js don't work together.
 - **Never mark a buffer `DynamicDrawUsage`.** This version of three.js then sends all of it every frame, changed or not. Set `needsUpdate`, with `addUpdateRange()` for the part that changed.
-- On a machine without a graphics card, Chromium draws WebGPU in software only with the flags in `tools/browser.mjs`, and only the full browser can. Install it with `npx playwright install --no-shell chromium`. Edges aren't smoothed there, because four samples a pixel made every triangle take four times as long. So no automatic check sees smoothing.
+- On a machine without a graphics card, Chromium draws WebGPU in software only with the flags in `tools/browser.mjs`, and only the full browser can. Install it with `npx playwright install --no-shell chromium`. Edges aren't smoothed there, because four samples a pixel made every triangle take four times as long. So no automatic check sees smoothing. GitHub's machines also need the package `mesa-vulkan-drivers`, or Chromium's graphics process crashes at its first drawing.
 - A page screenshot there misses what WebGPU drew. Read the canvas with `toDataURL()` straight after a frame, as the flight does.
 
 ## Shaders
