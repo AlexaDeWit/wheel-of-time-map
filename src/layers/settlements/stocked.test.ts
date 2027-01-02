@@ -6,7 +6,7 @@ import { AT, Names, numberSteps, PART } from './stock';
 
 it('gives a part no size when there is no room for its shape, so that no other shows in its place', () => {
   const part = (shape: 'block' | 'dome'): Part => ({ shape, mat: 'stone', use: Use.Mark, x: 5, z: 7, turn: 0.3, w: 20, h: 30, d: 10, up: 0, shade: 1, order: 0 });
-  const keys = new Names(), mats = new Names(), work = numberSteps([part('block'), part('dome')], keys, mats, new Map());
+  const keys = new Names(), mats = new Names(), work = numberSteps([part('block'), part('dome')], keys, mats);
   let step = work.next();
   while (!step.done) step = work.next();
   const { data, n } = stockedNow(step.value, keys.list.map((k) => (k.startsWith('dome') ? -1 : 3)), mats.list, neutral);

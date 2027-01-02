@@ -6,6 +6,8 @@
 import { east, GROUNDS, inGrounds, inGrove, NORTH, onStreet, SHELLS, SOUTH, TOWERS, west } from '../../landmarks/white-tower/plan';
 import { type Kit } from './kits';
 import { house, type Builder, type P2, type Street } from './plan';
+import { addressed } from './addresses';
+import { clear as cut, seatOnStreets, type Plot } from './plots';
 
 const MILE = 6000;
 /** Feet: how deep a terrace is with its yards, a lane's width, the strip along the wall, half an avenue. */
@@ -22,8 +24,8 @@ export function built(x: number, z: number): boolean {
 const GREAT = [...TOWERS.map((t) => ({ x: t.x * MILE, z: t.z * MILE, turn: 0, w: t.w * 2.5, d: t.w * 2.5 })), ...SHELLS.map((s) => ({ x: s.x * MILE, z: s.z * MILE, turn: 0, w: 400, d: 400 }))];
 const clear = (x: number, z: number, more: number) => built(x, z) && GREAT.every((g) => Math.hypot(g.x - x, g.z - z) > g.w / 2 + more) && !onStreet(x / MILE, z / MILE, (AVENUE + more) / MILE);
 
-export function* tarValon(b: Builder, kit: Kit): Generator<void, { streets: Street[]; floored: typeof built; solid: typeof GREAT }> {
-  const streets: Street[] = [], from = NORTH * MILE, to = SOUTH * MILE, step = 2 * DEEP + LANE + 8;
+export function* tarValon(b: Builder, kit: Kit, R: number, plots: Plot[]): Generator<void, { streets: Street[]; floored: typeof built; solid: typeof GREAT }> {
+  const streets: Street[] = [], lanes: { side: number; line(z: number): number; mid(z: number): number }[] = [], from = NORTH * MILE, to = SOUTH * MILE, step = 2 * DEEP + LANE + 8;
   for (let z = from + CROSS; z < to; z += CROSS) {
     let pts: P2[] = [];
     const end = () => { if (pts.length > 1) streets.push({ pts, width: LANE, canal: false }); pts = []; };
@@ -42,6 +44,15 @@ export function* tarValon(b: Builder, kit: Kit): Generator<void, { streets: Stre
     }
     end();
     if (!any) break;
+    lanes.push({ side, line, mid });
+  }
+  // The buildings that the books name take their ground on the lanes before any terrace, clear of walls, avenues and gardens.
+  const free = b.on({ ...b.set, blocked: (x, z) => !clear(x, z, 10) });
+  yield* seatOnStreets(free, addressed({ id: 'tar-valon' }), { R, ok: (x, z) => clear(x, z, 60) }, streets, plots);
+  const taken = plots.map((p) => ({ ...p, c: Math.cos(p.turn), s: Math.sin(p.turn) }));
+  const near = (x: number, z: number, w: number) => taken.some((p) => Math.hypot(x - p.x, z - p.z) < (w + DEEP + Math.hypot(p.w, p.d)) / 2 + 3);
+  const open = (x: number, z: number) => taken.every((p) => Math.abs((x - p.x) * p.c + (z - p.z) * p.s) > p.w / 2 + 3 || Math.abs((z - p.z) * p.c - (x - p.x) * p.s) > p.d / 2 + 3);
+  for (const { side, line, mid } of lanes) {
     for (const row of [-1, 1]) {
       yield;
       for (let z = from + 60; z < to;) {
@@ -52,7 +63,7 @@ export function* tarValon(b: Builder, kit: Kit): Generator<void, { streets: Stre
         if (wide < 40) continue;
         const along: P2 = [slant * s, s], x = line(at) + row * (LANE / 2 + DEEP / 2 + 3) * s, y = at - row * (LANE / 2 + DEEP / 2 + 3) * slant * s;
         if (side * (x - mid(y)) < DEEP * 0.52) continue;
-        for (const [part, u] of fits(x, y, along, wide)) {
+        for (const [part, u] of fits(x, y, along, wide, near(x, y, wide) ? open : undefined)) {
           const hx = x + along[0] * u, hz = y + along[1] * u, middle = Math.hypot(hx, hz - GROUNDS.z * MILE) / MILE, tall = Math.max(2, Math.min(4, Math.round(4.4 - middle * 0.7 + b.between(-0.9, 0.7))));
           // The front looks at the lane.
           house(b, kit, kit, hx, hz, Math.atan2(along[1], along[0]) + (row > 0 ? 0 : Math.PI), part, DEEP, tall);
@@ -60,12 +71,22 @@ export function* tarValon(b: Builder, kit: Kit): Generator<void, { streets: Stre
       }
     }
   }
-  return { streets, floored: built, solid: GREAT };
+  return { streets: yield* cut(streets, plots), floored: built, solid: GREAT };
 }
 
 /** The pieces of a terrace that stand clear of avenues, walls and gardens: how wide, and how far from its middle. */
-function fits(x: number, z: number, [ax, az]: P2, w: number): [number, number][] {
+function fits(x: number, z: number, [ax, az]: P2, w: number, open?: (x: number, z: number) => boolean): [number, number][] {
   const ok = (u: number) => clear(x + ax * u, z + az * u, DEEP * 0.55);
+  if (open) { // near a named building: what is left of it beside that, over its whole depth
+    const beside = (u: number) => ok(u) && [-0.5, -0.25, 0, 0.25, 0.5].every((v) => open(x + ax * u - az * v * DEEP, z + az * u + ax * v * DEEP));
+    const n = Math.ceil(w / 8), at = (i: number) => (i / n - 0.5) * w, runs: [number, number][] = [];
+    for (let i = 0, from = -1; i <= n + 1; i++) {
+      if (i <= n && beside(at(i))) { if (from < 0) from = i; continue; }
+      if (from >= 0 && at(i - 1) - at(from) >= 40) runs.push([at(i - 1) - at(from), (at(i - 1) + at(from)) / 2]);
+      from = -1;
+    }
+    return runs;
+  }
   if (ok(0) && ok(-w / 2) && ok(w / 2)) return [[w, 0]];
   if (w < 120) return [];
   return [-1, 1].flatMap((h): [number, number][] => (ok(h * 6) && ok((h * w) / 2) ? [[w / 2 - 6, h * (w / 4 + 3)]] : []));

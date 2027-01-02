@@ -13,13 +13,14 @@ import type { CultureKit, Forms, Placed, Say } from '../kits/format';
 import { Raise } from '../kits/format';
 import { ruin, type Decay } from '../kits/ruin';
 import { lane, plotFor, quartersOf, raiseBuilding, raiseHouse } from '../kits/plots';
+import { animals } from './beasts';
 import { el, openStage } from './stage';
 import { WOODS } from './woods';
 import { Pool, stockedNow, type Stock } from '../layers/settlements/pool';
 import { Names, numberSteps, ROW } from '../layers/settlements/stock';
 
 const params = new URLSearchParams(location.search), root = document.getElementById('app')!;
-interface Item { kit: CultureKit; id: string; name: string; group: string; parts(): Placed[]; says: readonly Say[]; sign?: Say | null; tags?: { text: string; x: number; z: number }[]; /** Feet to stand back, and how high to look. */ back?: number; up?: number }
+interface Item { kit: CultureKit; id: string; name: string; group: string; parts(): Placed[]; says: readonly Say[]; sign?: Say | null; tags?: { text: string; x: number; z: number }[]; /** Feet to stand back, and how high to look. */ back?: number; /** Feet round the outermost feet that the picture needs. */ edge?: number; up?: number }
 
 const rows = (kit: CultureKit, forms: Forms, id: string): Pick<Item, 'parts' | 'tags'> => {
   const tags: NonNullable<Item['tags']> = [], b = Raise.from(kit.id, kit.parts, common, 3);
@@ -35,13 +36,13 @@ const rows = (kit: CultureKit, forms: Forms, id: string): Pick<Item, 'parts' | '
   return { parts: () => b.parts, tags };
 };
 const LANES = { village: 'A village lane', outer: 'A street outside the walls', city: 'A street in the city', inner: 'A street in its finest part' };
-const items: Item[] = allKits.flatMap((k) => ([
+const items: Item[] = allKits.filter((k) => k.id !== 'beasts').flatMap((k) => ([
   ...k.buildings.map((b) => ({ id: `${k.id}/${b.id}`, name: b.name, group: k.name, says: b.says, sign: b.sign, parts: () => raiseBuilding(k, b) })),
   ...quartersOf(k).map((q) => ({ id: `${k.id}/lane${q ? `-${q}` : ''}`, name: q ? LANES[q] : 'A lane of ordinary houses', group: k.name, says: [], parts: () => lane(k, 420, 7, q), back: 150, up: 10 })),
   ...k.houses.map((h) => ({ id: `${k.id}/${h.id}`, name: h.name, group: k.name, says: h.says, parts: () => raiseHouse(k, h, plotFor(h, 5), 5) })),
   { id: `${k.id}/parts`, name: 'All its parts', group: k.name, says: [], back: 130, up: 4, ...rows(k, k.parts, k.id) },
 ] as Omit<Item, 'kit'>[]).map((i): Item => ({ ...i, kit: k })));
-items.push({ kit: allKits[0], id: 'common/parts', name: 'Parts that all share', group: 'Shared', says: [], back: 90, up: 4, ...rows(allKits[0], common, 'common') });
+items.push({ kit: allKits[0], id: 'common/parts', name: 'Parts that all share', group: 'Shared', says: [], back: 90, up: 4, ...rows(allKits[0], common, 'common') }, ...animals);
 
 const HEAD: Record<Basis, string> = { book: 'From the books', inferred: 'Follows from the books', history: 'Imagined from history', guess: 'Imagined for this map' };
 
@@ -59,7 +60,7 @@ async function start() {
   let stock: Stock | null = null, count = 0, now = items[0], radius = 50;
   const tags = el('div', '', root), panel = el('div', '', root), bar = el('div', '', root), list = el('nav'), about = el('div');
   panel.id = 'panel'; bar.id = 'bar';
-  el('h1', 'Buildings', panel); Object.assign(el('a', 'People', el('p', 'See also: ', panel)), { href: 'people.html' }); el('p', 'Made at true size for the map. The houses of most peoples stand in their towns now. The great buildings follow.', panel);
+  el('h1', 'Buildings and beasts', panel); Object.assign(el('a', 'People', el('p', 'See also: ', panel)), { href: 'people.html' }); el('p', 'Made at true size for the map. The houses of most peoples stand in their towns now. The great buildings and the animals follow.', panel);
   panel.append(list, about);
   const buttons = new Map<string, HTMLButtonElement>();
   let group = '';
@@ -74,9 +75,10 @@ async function start() {
   function show(item: Item, keep = false) {
     now = item;
     if (stock) pool.drop(stock);
-    if (filled && filled !== item.kit.id) { pool.dispose(); pool = fill(); }
-    filled = item.kit.id;
-    const parts = standing(item), keys = new Names(), mats = new Names(), work = numberSteps(parts, keys, mats, new Map());
+    const of = item.kit.id === 'beasts' ? item.group : item.kit.id; // the animals alone have more kinds of part than fit
+    if (filled && filled !== of) { pool.dispose(); pool = fill(); }
+    filled = of;
+    const parts = standing(item), keys = new Names(), mats = new Names(), work = numberSteps(parts, keys, mats);
     let s = work.next();
     while (!s.done) s = work.next();
     stock = stockedNow(s.value, keys.list.map(pool.kind), mats.list, style);
@@ -84,7 +86,7 @@ async function start() {
     count = parts.length;
     const xs = parts.map((q) => q.x), zs = parts.map((q) => q.z), span = (v: number[]) => [Math.min(...v), Math.max(...v)];
     const [x0, x1] = span(xs), [z0, z1] = span(zs);
-    radius = Math.max(x1 - x0, z1 - z0) / 2 + 12;
+    radius = Math.max(x1 - x0, z1 - z0) / 2 + (item.edge ?? 12);
     if (!keep) middle.set((x0 + x1) / 2, item.up ?? 12, (z0 + z1) / 2);
     if (!keep) Object.assign(view, { yaw: item.tags ? 0 : 0.5, pitch: item.tags ? 0.5 : 0.22, back: item.back ?? radius * 2.1 });
     for (const [id, b] of buttons) b.setAttribute('aria-current', String(id === item.id));

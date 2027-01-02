@@ -5,7 +5,8 @@
 // here, with four houses of the Blood beside it. That is a guess, and so are the two in every other city of Seanchan.
 import type { Place } from '../../contracts';
 import { allKits } from '../../kits/found';
-import { THICK, type P2 } from './basics';
+import { Way } from '../../core/ways';
+import type { P2 } from './basics';
 import { dressOf, standing } from './dress';
 import { PAVING, type Mark, type Mat } from './kits';
 import { Use, type Builder } from './plan';
@@ -80,7 +81,7 @@ export function* seatNamed(b: Builder, { seats, heart: round }: Seats, heart: nu
   if (!round) return;
   // Round a palace in the middle: a broad way from its front to the first street, and trees on its open ground.
   const [x0, z0] = front[0] ?? [0, 0];
-  for (let z = z0; z < round; z += 50) b.add('strip', PAVING, Use.Ground, x0, z + 25, 0, 150, 1, 51, THICK, 1);
+  b.lane([[x0, z0], [x0, round]], 150, Way.Paved);
   b.ground.take(x0, (z0 + round) / 2, 170, round - z0, 0);
   for (let i = 0; i < 700; i++) {
     if (i % 60 === 0) yield;
