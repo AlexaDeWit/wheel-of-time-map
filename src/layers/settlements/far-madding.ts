@@ -62,7 +62,7 @@ export function plantRow(b: Builder, { planted }: GreatStreets): void {
 }
 
 /** Feet from the road to its first houses, and its lanes: how far beyond the end of the bridge each one is, where it leaves the road, which bends away, and where it ends before the water. */
-const NEAR = 62, LANES: readonly [out: number, from: number, far: number][] = [[190, 0, 1080], [430, -35, 930], [680, -165, 560]];
+const NEAR = 62, LANES: readonly [out: number, from: number, far: number][] = [[370, 0, 1040], [600, -35, 930], [840, -165, 560]];
 /** The village at the end of the Caemlyn bridge, across the road from the fort: gray stone houses between the road and the water (WH 23).
  *  Its three lanes and how many houses it has are ours. */
 export function spitVillage(b: Builder, kit: Kit, look: Look): void {
@@ -71,10 +71,10 @@ export function spitVillage(b: Builder, kit: Kit, look: Look): void {
   const at = (u: number, v: number): P2 => { const r = longFt / 2 + u; return [x + r * c - v * s, z + r * s + v * c]; };
   const bend = (v: number, k: number) => 26 * Math.sin(v / 170 + k * 2.1), lane = (pts: P2[], wide: number) => { const dry = pts.filter((p) => !b.set.blocked(...p)); if (dry.length > 1) { b.lane(dry, wide, Way.Dirt); for (const [px, pz, turn] of walk(dry, () => 24)) b.ground.take(px, pz, 24, wide, turn); } };
   // The bridge lays its own stretch of road, which ends a little short of where the country's road begins.
-  lane([at(205, 0), at(270, 0), at(340, 0)], 30);
+  lane([at(205, 0), at(320, 0), at(440, 0)], 30);
   const ways = LANES.map(([u, from, long], k) => ({ u, k, from, long }));
   for (const { u, k, from, long } of ways) lane(Array.from({ length: 13 }, (_, i) => { const v = from + (i / 12) * (long - from); return at(u + bend(v, k), v); }), 15);
-  lane(Array.from({ length: 9 }, (_, i) => at(190 + (i / 8) * 490 + bend(330, 0), 430 + 22 * Math.sin(i))), 12);
+  lane(Array.from({ length: 9 }, (_, i) => at(370 + (i / 8) * 470 + bend(330, 0), 430 + 22 * Math.sin(i))), 12);
   for (const { u, k, long } of ways) for (const side of [-1, 1]) for (let v = NEAR + dice.between(0, 20); v < long;) {
     const w = dice.between(28, 38) * (dice.rng() < 0.3 ? 2 : 1), d = dice.between(36, 50), mid = v + w / 2, lean = Math.atan2(bend(mid + 20, k) - bend(mid - 20, k), 40), off = 15 / 2 + dice.between(3, 12) + d / 2, [hx, hz] = at(u + bend(mid, k) + side * off, mid);
     // Along the lane is a quarter turn from the way out, and a front looks back at its lane.
