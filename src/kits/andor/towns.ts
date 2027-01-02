@@ -24,7 +24,7 @@ const arien: Building = {
   },
 };
 const boar: Building = {
-  id: 'wild-boar', name: 'The Wild Boar', place: null, ground: [92, 150], sign: unsigned('A bristling brown boar.'),
+  id: 'wild-boar', name: 'The Wild Boar', place: 'wild-boar-village', ground: [92, 150], sign: unsigned('A bristling brown boar.'),
   says: [
     { what: 'In a village of western Andor that has no name in the book. Elayne stays a night in a room with two polished brass lamps, on the way home to Caemlyn.', basis: 'book', src: book('TPoD', 20) },
     { what: 'It has two storeys of brick under thatch.', basis: 'guess', why: 'It is not described. Andor’s villages on the road from the west are mostly so.' },
@@ -116,7 +116,7 @@ const queen: Building = {
 };
 
 const farm: Building = {
-  id: 'grinwell-farm', name: 'The Grinwell farm', place: null, ground: [230, 210], sign: null,
+  id: 'grinwell-farm', name: 'The Grinwell farm', place: 'grinwell-farm', ground: [230, 210], sign: null,
   says: [
     { what: 'The home of the Grinwells and their nine children, a day’s walk before Arien. Rand and Mat work in the barn for their supper and a bed.', basis: 'book', src: book('EotW', 31) },
     { what: 'The barn has stalls, hay, and barrels and sacks of grain to shift.', basis: 'book', src: book('EotW', 31) },

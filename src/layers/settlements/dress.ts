@@ -19,6 +19,8 @@ export interface Dress {
   kit: string; quarter: Quarter;
   /** Only these recipes, and only these materials where a recipe has them. */
   houses?: readonly string[]; bodies?: readonly Mat[]; roofs?: readonly Mat[];
+  /** How much of a long front is one row of houses, if it isn't 0.7. */
+  rows?: number;
   /** The kit whose people keep its yards, if it isn't the one that builds its houses. */
   yards?: string;
   /** The share of doors with the Dragon's Fang on them. */
@@ -48,6 +50,8 @@ const PLACE: Record<string, Partial<Dress> | null> = {
   jualdhe: { quarter: 'outer' }, luagde: { quarter: 'outer' }, daghain: { quarter: 'outer' }, osenrein: { quarter: 'outer' },
   dorlan: { houses: ['dorlan-cottage'] },
   amador: { quarter: 'inner' }, abila: { quarter: 'city' },
+  // Streets like rulers (TGH 25): long even rows, and few houses that keep to themselves.
+  'cairhien-city': { rows: 0.93 },
   // White plaster, as on Altara's coast.
   'ebou-dar': { kit: 'altaran' }, 'so-tehar': { kit: 'altaran' }, maderin: { houses: ['maderin-house', 'altara-shop', 'altara-gate-house'] }, jurador: { houses: ['jurador-house', 'altara-gate-house'] },
   malden: { houses: ['malden-house'], bodies: undefined }, 'so-habor': { kit: 'ghealdanin', houses: ['jarra-house', 'samara-house'], roofs: [SLATE] },
@@ -137,6 +141,14 @@ export const added = ({ kit }: Dress, parts: readonly Placed[], plot: Plot, yard
 
 /** Parts that only raise the ground in the gallery. */
 const MADE = /:(yard|terrace|terrace-glacis)$/;
+/** The yards, lanes and ditches that a building of the kits has on the ground in the gallery. */
+export function floorsOf(id: string): Placed[] {
+  const kit = allKits.find((k) => k.buildings.some((b) => b.id === id))!;
+  return raiseBuilding(kit, kit.buildings.find((b) => b.id === id)!).filter(onFloor);
+}
+/** Flat, broad and on the ground. */
+export const onFloor = (p: Placed): boolean => p.up < 0.9 && (p.shape.endsWith('yard') || p.shape === 'strip' || p.shape.endsWith(':box') && p.h < 1.2 && p.w * p.d > 330 && /^(road|leaf|metal)/.test(p.mat));
+
 /** A named building as it stands at a date, for `Builder.build()`. Its yards are left out: a flat sheet would part from a slope, so towns lay their own. */
 export function standing(id: string, now?: When): Placed[] {
   const is = stateOf(id, now);

@@ -293,7 +293,8 @@ describe('the settlements layer', { timeout: 240_000 }, () => {
       let bank = Infinity;
       for (const { row, data: d, use, size } of a.shown()) if (use !== Use.Field && !inCountry(row)) {
         const k = (use > 4 || use === Use.House || size > 0.99 ? 1 : size) / 2, w = (Math.abs(d[0]) + Math.abs(d[DEEP])) * k, h = (Math.abs(d[2]) + Math.abs(d[DEEP + 2])) * k, e = row[0] + d[AT.x], n = row[1] + d[AT.z];
-        if (use === Use.House || use > 4) bank = Math.min(bank, e - w); // docks may stand in the water
+        const over = id === 'cairhien-city' && e + w < x - 0.15; // its granaries, on the far bank
+        if ((use === Use.House || use > 4) && !over) bank = Math.min(bank, e - w); // docks may stand in the water
         edge[0] = Math.min(edge[0], e - w); edge[1] = Math.max(edge[1], e + w); edge[2] = Math.min(edge[2], n - h); edge[3] = Math.max(edge[3], n + h);
       }
       if (up >= whole) edges.push(edge); // all of it is in the picture

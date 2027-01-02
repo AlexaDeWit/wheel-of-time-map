@@ -123,6 +123,17 @@ export const SUBJECTS: Record<string, Subject> = {
     { from: at('AMoL', 3), is: 'walled', what: 'The black wall runs all the way round the Black Tower.', basis: 'book', why: 'The date is a guess. Later in the book the wall is finished.', src: book('AMoL', 3, 21) },
   ] },
 
+  // ---------- Houses, posts and villages by themselves
+  'borderpost-wildrose': { place: 'blight-border-towers', first: 'gone', turns: [
+    { from: at('EotW', 53), is: 'as-drawn', what: 'A wild rose is climbing the post on the border with Malkier, where there was bare stone.', basis: 'book', why: 'How far up it has grown is a guess.', src: book('EotW', 53) },
+  ] },
+  'star-juggler-village': { place: 'star-juggler-village', turns: [
+    { from: at('TGH', 41), is: 'emptied', what: 'On Toman Head stands a village without a soul in it. The three largest houses on its square are heaps of black rubble.', basis: 'book', why: 'It happened earlier, and nobody saw it. The map shows it when the story comes through.', src: book('TGH', 41) },
+  ] },
+  'tellaens-door': { place: 'tellaens-manor', turns: [
+    { from: at('TGS', 11), is: 'gone', what: 'A fire has taken the front door of Lord Tellaen’s log house and a good piece of the wall with it.', basis: 'book', src: book('TGS', 11) },
+  ] },
+
   'shadar-logoth': { place: 'shadar-logoth', turns: [
     { from: at('WH', 35), is: 'gone', what: 'Shadar Logoth is gone, the whole of it. Where the city was, the forest opens on a hole perfectly round, and so wide that its far side is a slope in the distance.', basis: 'book', why: 'How its sides and its bottom look is a guess.', src: book('WH', 35) },
     { from: at('CoT', 19), is: 'gone', what: 'People have gone to look at the hole that was Shadar Logoth. It is about three miles across and perhaps half as deep, though there is water and ice at the bottom and nobody could be certain. Here and there its sides have fallen in.', basis: 'book', why: 'Where they have fallen, and how much of the water is frozen, are guesses.', src: book('CoT', 19) },
@@ -301,6 +312,10 @@ export const SUBJECTS: Record<string, Subject> = {
     { from: at('TPoD', 5), is: 'as-drawn', what: 'On the hilltop over the Kin’s farm a circle of women is using the Bowl of the Winds to mend the weather.', basis: 'book', src: book('TPoD', 5) },
     { from: at('TPoD', 6), is: 'gone', basis: 'book', src: book('TPoD', 6) },
   ] },
+  'cairhien-granaries': { place: 'cairhien-city', turns: [
+    { from: at('TGH', 34), is: 'burnt', what: 'Fires have broken out in Cairhien, and the granaries over the river are burning.', basis: 'book', why: 'The book tells of it here. What is left of them is from a later book.', src: book('TGH', 34) },
+    { from: at('LoC', 54), is: 'mending', what: 'Scaffolds stand round the burned granaries of Cairhien. They are being built up again, though hardly anyone seems to be at work.', basis: 'book', why: 'Which of them come first is a guess.', src: book('LoC', 54) },
+  ] },
 
   // ---------- Falme: how it was held, the day that ended it, and a meeting there much later
   'falme-held': { place: 'falme', first: 'gone', turns: [
@@ -338,11 +353,12 @@ export const SUBJECTS: Record<string, Subject> = {
 
   foregate: { place: 'cairhien-city', turns: [
     { from: at('TFoH', 30), is: 'burnt', what: 'The Foregate of Cairhien has burned.', basis: 'book', why: 'The book tells of the fire here, and later shows the ash around the walls.', src: book('TFoH', 30, 41, 46) },
+    { from: at('ACoS', 4), is: 'huts', what: 'People have come back to the ashes of Cairhien’s Foregate. Huts of brush and ragged tents crowd up against the city walls.', basis: 'book', why: 'How many there are, and when the first of them went up, is a guess.', src: book('ACoS', 4) },
   ] },
 };
 SUBJECTS['illuminators-house-cairhien'] = { place: 'cairhien-city', turns: [{ from: at('LoC', 24), is: 'burnt', what: 'Outside Cairhien the chapter house of the Illuminators has burned as well.', basis: 'book', src: book('LoC', 24) }] };
 // Three named buildings that stand in the Foregate, and the village round Sidon's inn.
-for (const id of ['bunch-of-grapes', 'foregate-hall', 'foregate-house']) SUBJECTS[id] = { place: 'cairhien-city', turns: SUBJECTS.foregate.turns.map(({ what: _, ...t }) => t) };
+for (const id of ['bunch-of-grapes', 'foregate-hall', 'foregate-house']) SUBJECTS[id] = { place: 'cairhien-city', turns: SUBJECTS.foregate.turns.filter((t) => t.is === 'burnt').map(({ what: _, ...t }) => t) };
 SUBJECTS.sidon = { place: 'sidon', turns: SUBJECTS['sidon-inn'].turns.map(({ what: _, ...t }) => t) };
 
 // A ball is there when it isn't shining, until it breaks.

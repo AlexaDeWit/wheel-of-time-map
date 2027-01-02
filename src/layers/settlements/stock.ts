@@ -15,8 +15,8 @@ export const RISES = 8;
  *  x and z from the town's centre in miles, its colour packed into one, its order; the ground under it, that under what it takes the place of, how far it comes first where two share a plane, and what its x and z lack (see lost);
  *  its colour from afar packed into one, the size it is seen at (below 0 for panes), then height from afar over its own, and base from afar in miles. */
 export const PART = 20, AT = { wide: 0, tall: 3, deep: 4, what: 6, up: 7, x: 8, z: 9, tint: 10, order: 11, ground: 12, first: 14, lost: 15, far: 16, seen: 17 } as const;
-/** Uses there can be, with RISES, and the steps of a seed. Kind, use and seed are one number, which keeps them whole up to 1,800 kinds. */
-export const WHATS = RISES + 1, SEEDS = 1024;
+/** Uses there can be, with RISES, and the steps of a seed. Kind, use and seed are one number, which keeps them whole up to 3,600 kinds. All towns drafted in one visit can name some 2,100. */
+export const WHATS = RISES + 1, SEEDS = 512;
 export const whatOf = (kind: number, use: number, seed: number) => kind * WHATS + use + Math.min(SEEDS - 2, Math.max(2, Math.round(seed * SEEDS))) / SEEDS;
 export const kindIn = (what: number) => Math.floor(what / WHATS);
 export const useIn = (what: number) => Math.floor(what) % WHATS;

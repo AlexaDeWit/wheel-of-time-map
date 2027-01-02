@@ -45,8 +45,8 @@ it('keeps the place of a part to a few hundred-thousandths of a foot', () => {
     expect(Math.abs((data[i * PART + AT.z] + rest[1]) * 6000 - p.z)).toBeLessThan(2e-6);
   });
 });
-it('keeps the kind, use and seed of a part whole in one number, for all the kinds there can be', () => {
-  for (const kind of [0, 1, 777, roomOn('high').most - 1]) for (let use = 0; use < WHATS; use++) for (const seed of [0, 0.37, 1]) {
+it('keeps the kind, use and seed of a part whole in one number, for all the kinds that towns can name', () => {
+  for (const kind of [0, 1, 777, roomOn('high').most - 1, 3_600]) for (let use = 0; use < WHATS; use++) for (const seed of [0, 0.37, 1]) {
     const what = Math.fround(whatOf(kind, use, seed));
     expect([kindIn(what), useIn(what)]).toEqual([kind, use]);
     expect(Math.abs((what % 1) - seed)).toBeLessThanOrEqual(2 / SEEDS);
