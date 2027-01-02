@@ -134,8 +134,8 @@ export interface Harbour {
   place: string; docks: 'stone' | 'wood';
   /** How far the water lies under the ground that a landmark lays here. 0 if missing. */
   downFt?: number;
-  /** From the land out into the water. `roofed` ones have a roof over them. */
-  piers: [x: number, z: number, turn: number, long: number, wide: number][]; roofed?: boolean;
+  /** From the land out into the water. */
+  piers: [x: number, z: number, turn: number, long: number, wide: number][];
   /** Kinds are those of src/kits/ships. Under sail, sails rolled up, or a boat with its oars out. */
   ships: [kind: string, x: number, z: number, turn: number, way: 'set' | 'furled' | 'oars'][];
 }
