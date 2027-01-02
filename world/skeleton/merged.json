@@ -24689,8 +24689,8 @@
    "importance": 4,
    "region": "seanchan-south",
    "pos": [
-    -15620,
-    -5100
+    -15450,
+    -4880
    ],
    "pos_err": 500,
    "terrain": "Long narrow lake below the great range",
@@ -24704,8 +24704,8 @@
    "estimates": [
     {
      "pos": [
-      -15620,
-      -5100
+      -15450,
+      -4880
      ],
      "pos_err": 500,
      "file": "far-lands"
