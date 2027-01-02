@@ -127,8 +127,8 @@ export function* closeUp(town: Town, homes: Home[], floored: Floored, { x0, z0, 
       }
       if (yard < YARD) continue;
       // The plot behind: grass, a kitchen garden or bare earth, with a wall, a shed, sometimes a tree.
-      const mid = -h.d / 2 + yard / 2, [yx, yz] = at(u, mid), dice = rng(), crop = dice < 0.55 ? GRASS : dice < 0.8 ? CROPS[Math.floor(rng() * CROPS.length)] : GROUND;
-      add('strip', crop, Use.Ground, yx, yz, h.turn, plot, town.urban ? PAVED_FT + 0.2 : 1.9, yard, 0, between(0.82, 1), { seed, on: tileAt(yx, yz), far: { h: THICK + 0.6, up: 0, mat: GRASS, shade: h.yard } });
+      const mid = -h.d / 2 + yard / 2, [yx, yz] = at(u, mid), dice = rng(), ash = !!h.was?.ash, crop = ash ? GROUND : dice < 0.55 ? GRASS : dice < 0.8 ? CROPS[Math.floor(rng() * CROPS.length)] : GROUND;
+      add('strip', crop, Use.Ground, yx, yz, h.turn, plot, town.urban ? PAVED_FT + 0.2 : 1.9, yard, 0, between(0.82, 1) * (ash ? 0.3 : 1), { seed, on: tileAt(yx, yz), far: { h: THICK + 0.6, up: 0, mat: ash ? GROUND : GRASS, shade: h.yard } });
       const [wx, wz] = at(u + plot / 2, mid), [bx, bz] = at(u, -h.d / 2);
       add('block', stony, Use.Wall, wx, wz, h.turn, 1.2, 5.5, yard, 0, 0.85, { seen: 5 });
       add('block', stony, Use.Wall, bx, bz, h.turn, plot, 5.5, 1.2, 0, 0.85, { seen: 5 });

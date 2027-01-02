@@ -9,7 +9,7 @@ import { hours } from './hours';
 import { compareWith, lastSeen, markSeen, names, newsOf, type News } from './news';
 import { onOpenOther, openFeature } from './open';
 import { closeOthers, onOthersOpen, slots } from './slots';
-import { isNamed } from '../../story/changes';
+import { isNamed, mayTell } from '../../story/changes';
 import { story } from '../../story/date';
 import './ui.css';
 
@@ -18,7 +18,7 @@ let index: Entry[] = [];
 let features: Feature[] = [];
 let allNews: News[] = [];
 /** What is new about a place that the story has yet to name would give it away. */
-const newsNow = () => allNews.filter((n) => n.targets.every((t) => !t.placeId || isNamed(t.placeId, story.limit)));
+const newsNow = () => allNews.filter((n) => n.targets.every((t) => !t.placeId || mayTell(t.placeId, story.limit)));
 let shownCard: Feature | null = null;
 const named = (f: Feature) => f.kind !== 'place' || isNamed(f.data.id, story.now);
 let since = 0;

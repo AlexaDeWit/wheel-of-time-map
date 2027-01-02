@@ -31,7 +31,7 @@ it('takes the materials the books give one town', () => {
   expect(bodies.size).toBeGreaterThan(0);
   expect(bodies).not.toContain('whitestone');
 });
-it.each([['baerlon', 'town', at('EotW', 13)], ['caemlyn', 'city', at('EotW', 35)]] as const)('scrawls the Dragon’s Fang on a few doors, while the books tell of it: %s', (id, type, when) => {
+it.each([['baerlon', 'town', at('EotW', 13)], ['caemlyn', 'city', at('EotW', 39)]] as const)('scrawls the Dragon’s Fang on a few doors, while the books tell of it: %s', (id, type, when) => {
   const marks = (now?: number) => {
     const town = lay(place('andoran', type, id), now), parts = near(town, 600);
     return { n: parts.filter((p) => p.shape === 'common:dragons-fang').length, houses: parts.filter((p) => p.shape === 'body').length };

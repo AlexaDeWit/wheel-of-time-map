@@ -5,7 +5,7 @@ import { burnt } from '../kits/burnt';
 import places from '../../world/skeleton/places.json';
 import eotw from '../../research/journeys/eye-of-the-world.json';
 import { datesOf } from '../layers/journeys/books';
-import { isNamed, lookOf, stateOf, SUBJECTS, told } from './changes';
+import { isNamed, lookOf, mayTell, stateOf, SUBJECTS, told } from './changes';
 import { limitFor, placeOf, StoryDate } from './date';
 import { ALL, at, CHAPTERS, dateOf, START, TOLD } from './when';
 
@@ -13,7 +13,7 @@ it('puts every chapter in one row', () => {
   expect(ALL[0]).toBe(START);
   expect([...ALL]).toEqual([...new Set(ALL)].sort((a, b) => a - b));
   expect(dateOf('NS', 3)).toBeNull();
-  expect(dateOf('TSR', 'glossary')).toBeNull();
+  for (const [b, ch] of [['TSR', 'glossary'], ['TSR', 'prologue'], ['EotW', 'epilogue'], ['EotW', 54]] as const) expect(dateOf(b, ch)).toBeNull();
 });
 it('dates changes in order, at chapters that exist, on places of the map', () => {
   const ids = new Set((places as { id: string }[]).map((p) => p.id));
@@ -39,6 +39,8 @@ it('opens without the Fang, and lets it come and go', () => {
 it('says nothing of the Black Tower before its day', () => {
   expect(isNamed('black-tower', START)).toBe(false);
   expect(isNamed('black-tower', at('LoC', 42))).toBe(true);
+  expect([at('LoC', 42), at('ToM', 57), at('AMoL', 49)].map((w) => mayTell('black-tower', w))).toEqual([false, false, true]);
+  expect(mayTell('falme', START)).toBe(true);
   for (const t of told) if (t.when < at('LoC', 42)) expect(t.turn.what).not.toMatch(/Black Tower/);
 });
 it('never goes past the last opened book', () => {
@@ -50,7 +52,7 @@ it('never goes past the last opened book', () => {
   s.glide(at('TGH', 9), 1);
   let turned = 0;
   while (!s.settled) turned += s.step(0.1);
-  expect(s.now).toBe(at('EotW', 'epilogue'));
+  expect(s.now).toBe(at('EotW', 53));
   expect(turned).toBeCloseTo(2);
   open = null;
   s.recheck();
@@ -68,6 +70,23 @@ it('moves between two dates with a traveller, also back', () => {
   while (!s.settled) turned += s.step(0.05);
   expect(s.now).toBe(START);
   expect(turned).toBeCloseTo(-2);
+});
+it('brings the sky back to its hour when a trip is cut short', () => {
+  const cut: ((s: StoryDate) => void)[] = [(s) => s.set(START), (s) => s.glide(at('TGH', 5), 1), (s) => s.between(at('EotW', 50), at('TGH', 3), 0.5), (s) => s.recheck()];
+  for (const end of cut) {
+    const s = new StoryDate(() => 'AMoL');
+    s.glide(at('TSR', 29), 1);
+    let turned = 0;
+    for (let i = 0; i < 4; i++) turned += s.step(0.1);
+    expect(Math.abs(turned - Math.round(turned))).toBeGreaterThan(0.1);
+    end(s);
+    for (let i = 0; i < 40; i++) turned += s.step(0.1);
+    expect(turned).toBeCloseTo(Math.round(turned));
+    expect(s.step(0.1)).toBe(0);
+  }
+});
+it('says at the opening nothing of what comes later', () => {
+  for (const p of places as { id: string; look?: string }[]) expect(p.look ?? '', p.id).not.toMatch(/Seanchan (field|army|hold)|army holds|\b(TGH|TDR|TSR|TFoH|LoC|ACoS|TPoD|WH|CoT|KoD|TGS|ToM|AMoL)\b/);
 });
 it('leaves chimneys and low walls of a burned building', () => {
   for (const [id, s] of Object.entries(SUBJECTS)) if (s.turns.some((t) => t.is === 'burnt')) for (const kit of allKits) for (const b of kit.buildings) if (b.id === id) {

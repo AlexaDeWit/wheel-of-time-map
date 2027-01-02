@@ -59,7 +59,7 @@ describe('the Black Tower', () => {
     expect(new Set(walls.map((p) => p.h))).toEqual(new Set([50]));
   });
   it('grows from nothing by way of a farm', () => {
-    const [start, farm, named, village] = [undefined, at('LoC', 11), at('LoC', 42), at('WH', 0)].map(stand), wall = (t: Town) => Math.max(0, ...t.parts.filter((p) => p.shape === 'curtain').map((p) => p.h));
+    const [start, farm, named, village] = [undefined, at('LoC', 3), at('LoC', 42), at('WH', 0)].map(stand), wall = (t: Town) => Math.max(0, ...t.parts.filter((p) => p.shape === 'curtain').map((p) => p.h));
     expect(start.parts).toEqual([]);
     expect([farm.parts.length > 10, named.parts.length > farm.parts.length, farm.homes.length, wall(named)]).toEqual([true, true, 0, 0]);
     expect(village.homes.length).toBe(town.homes.length);

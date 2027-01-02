@@ -17,7 +17,9 @@ type Listener = (now: When, /** False while time still runs to where it was sent
 export class StoryDate {
   /** A place in the row of chapters, with a fraction on the way to the next. */
   private at = 0;
-  private trip: { from: number; to: number; t: number; seconds: number; turns: number } | null = null;
+  private trip: { from: number; to: number; t: number; seconds: number; sky: number; turns: number } | null = null;
+  /** How far the sky has turned since it last stood at the hour it should, in days. */
+  private sky = 0;
   private readonly ears = new Set<Listener>();
   constructor(private readonly upTo: () => string | null) {}
 
@@ -28,6 +30,8 @@ export class StoryDate {
 
   /** Goes there at once. */
   set(when: When) { this.trip = null; this.move(placeOf(when), true); }
+  /** The date a share of the way between two others. */
+  along(a: When, b: When, share: number): When { return ALL[Math.floor(placeOf(a) + (placeOf(b) - placeOf(a)) * share + 1e-6)]; }
   /** A share of the way between two dates, for someone who travels from the one to the other. */
   between(a: When, b: When, share: number) {
     const from = placeOf(a), to = placeOf(b);
@@ -40,18 +44,23 @@ export class StoryDate {
     if (far < 1) { this.set(ALL[to]); return; }
     if (!seconds) { this.set(ALL[to]); return; }
     // A whole number of days, so that the hour is the same again. Two at most in three seconds: more would flicker.
-    this.trip = { from: this.at, to, t: 0, seconds, turns: Math.sign(to - this.at) * (far > 12 ? 2 : 1) };
+    this.trip = { from: this.at, to, t: 0, seconds, sky: this.sky, turns: Math.round(this.sky) - this.sky + Math.sign(to - this.at) * (far > 12 ? 2 : 1) };
   }
   /** Time passes. Gives the days that the sky has to turn for it. */
   step(dt: number): number {
     const { trip } = this;
-    if (!trip) return 0;
-    const before = ease(trip.t);
+    if (!trip) { // the sky finishes its day if the trip was cut short
+      const rest = Math.round(this.sky) - this.sky, days = Math.sign(rest) * Math.min(Math.abs(rest), dt / 2);
+      this.sky = days === rest ? 0 : this.sky + days;
+      return days;
+    }
     trip.t = Math.min(1, trip.t + dt / trip.seconds);
     const after = ease(trip.t);
-    if (trip.t === 1) this.trip = null;
+    const days = trip.sky + trip.turns * after - this.sky;
+    this.sky += days;
+    if (trip.t === 1) { this.trip = null; this.sky = 0; }
     this.move(trip.from + (trip.to - trip.from) * after, !this.trip);
-    return trip.turns * (after - before);
+    return days;
   }
   /** After a book has been opened or closed. */
   recheck() { if (this.trip || this.now > this.limit) this.set(Math.min(this.now, this.limit)); else this.tell(true); }

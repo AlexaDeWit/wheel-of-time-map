@@ -64,7 +64,7 @@ export interface Home { x: number; z: number; turn: number; w: number; d: number
   /** How many houses stand side by side in it, how deep they are, and how high the roof is. Yards take the rest. */
   count: number; deep: number; rise: number; seed: number; yard: number; /** Brightness of its roof. */ tone: number;
   /** The kit that builds it near by, and the house it was chosen for. */ dress?: Dress; house?: string;
-  /** It has burned down, and this is what it was. */ was?: { h: number; rise: number; storeys: number; body: Mat; roof: Mat } }
+  /** It has burned down, and this is what it was. */ was?: { h: number; rise: number; storeys: number; body: Mat; roof: Mat; /** Its yard burned too, with the whole quarter. */ ash: boolean } }
 export interface Setting {
   /** Directions of roads leaving town, in radians: 0 east, a quarter turn south. */
   roads: number[];
@@ -254,9 +254,9 @@ export function homeOf(b: Builder, dress: Dress, { id }: House, x: number, z: nu
   const shade = b.between(0.88, 1.08) * walls, tone = b.between(0.9, 1.08) * (flat ? walls : tiles), seed = b.rng();
   b.home = true;
   b.seed = seed;
-  const was = seed < b.burning ? { h, rise, storeys, body, roof } : undefined, home: Home = { x, z, turn, w, d, h, storeys, kind, body, roof, pitch, shade, count, deep, rise, seed, yard: b.between(0.84, 1), tone, dress, house: id };
-  b.homes.push(was ? { ...home, h: 2.4, rise: 0.4, storeys: 1, kind: 'flat', body: SOOT, roof: SOOT, shade: 0.09, tone: 0.09, was } : home);
-  if (yard >= YARD) b.add('strip', GRASS, Use.House, x + (deep / 2) * Math.sin(turn), z - (deep / 2) * Math.cos(turn), turn, w, YARD_FT, yard, 0, b.homes.at(-1)!.yard);
+  const was = seed < b.burning ? { h, rise, storeys, body, roof, ash: b.burning === 1 } : undefined, home: Home = { x, z, turn, w, d, h, storeys, kind, body, roof, pitch, shade, count, deep, rise, seed, yard: b.between(0.84, 1), tone, dress, house: id };
+  b.homes.push(was ? { ...home, h: 2.4, rise: 0.4, storeys: 1, kind: 'flat', body: SOOT, roof: SOOT, shade: 0.09, tone: 0.09, yard: home.yard * (was.ash ? 0.3 : 1), was } : home);
+  if (yard >= YARD) b.add('strip', was?.ash ? GROUND : GRASS, Use.House, x + (deep / 2) * Math.sin(turn), z - (deep / 2) * Math.cos(turn), turn, w, YARD_FT, yard, 0, b.homes.at(-1)!.yard);
   x -= (yard / 2) * Math.sin(turn); z += (yard / 2) * Math.cos(turn);
   if (was) b.add('block', SOOT, Use.House, x, z, turn, w, 2.4, deep, 0, 0.09);
   else b.add(kind === 'flat' ? 'block' : kind === 'stack' ? 'stack' : 'body', body, Use.House, x, z, turn, w, h, deep, 0, shade);
@@ -760,6 +760,8 @@ export function* planSteps(place: Place, set: Setting, R = radiusFt(place)): Gen
     }
   }
 
+  const calm = b.burning;
+  if (place.id === 'cairhien-city' && stateOf('foregate', set.now) === 'burnt') b.burning = 1;
   // Beyond the gates: inns, tanners and late comers along the road.
   const open = bareFt(place.id) > 0;
   if (walled && !village && !fort && !ruined && !open) for (const g of roads.length ? roads : gates.slice(0, 2)) {
@@ -770,8 +772,6 @@ export function* planSteps(place: Place, set: Setting, R = radiusFt(place)): Gen
       house(b, kit, kit, x, z, side > 0 ? g + Math.PI : g, w, depth * 0.85, 1);
     }
   }
-  const calm = b.burning;
-  if (place.id === 'cairhien-city' && stateOf('foregate', set.now) === 'burnt') b.burning = 1;
   if (mine.outside) for (let i = 0; i < 2600 * Math.max(1, Math.min(1.6, R / 6600)); i++) { // no plan at all: whatever ground is free, thickest by the wall
     if (i % 60 === 0) yield;
     const a = rng() * TAU, r = R * edge(a) * (1 + skirt * (0.17 + 1.25 * rng() ** 1.6)), x = r * Math.cos(a), z = r * Math.sin(a), w = b.between(...kit.front) * grain * 0.8, turn = a + Math.PI / 2 + b.between(-0.35, 0.35);

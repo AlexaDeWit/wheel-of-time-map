@@ -34,7 +34,7 @@ export function* blackTower(b: Builder, _kit: Kit): Generator<void, P2> {
     return [0, d / 2 + 20];
   }
   // At first the wall is nowhere above fifteen feet and has no towers (WH prologue). How high it is in between is a guess.
-  const whole = is === 'walled', WALL = whole ? 50 : is === 'founded' ? 26 : 13;
+  const whole = is === 'walled', WALL = whole ? 50 : is === 'village' ? 13 : 26;
 
   // The wall, with the kit's gate in its north side.
   const gate = kitOf('black-tower')!.buildings.find((g) => g.id === (whole ? 'black-tower-gate-finished' : 'black-tower-gate'))!, half = gate.ground[0] / 2;
@@ -62,7 +62,7 @@ export function* blackTower(b: Builder, _kit: Kit): Generator<void, P2> {
   lane([[-700, SOUTH], [700, SOUTH]], 30); lane([[-700, SOUTH], [-700, 330]], 30);
   yield;
   for (const [id, x, z, turn] of STANDS) {
-    if (id === 'black-tower-foundations' && is === 'village' || id === 'great-gathering' && !whole) continue;
+    if (id === 'black-tower-foundations' && !whole && is !== 'founded' || id === 'great-gathering' && !whole) continue;
     const [w, d] = kitOf('black-tower')!.buildings.find((k) => k.id === id)!.ground;
     b.ground.take(x, z, w, d, turn);
     b.build(standing(id, b.set.now), x, z, turn);

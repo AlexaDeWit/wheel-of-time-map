@@ -3,7 +3,7 @@
 import type { Ctx, Layer } from '../../contracts';
 import { told, type Told } from '../../story/changes';
 import { placeOf, story } from '../../story/date';
-import { ALL, bookAt, chapterAt, CHAPTERS, START, TOLD, type When } from '../../story/when';
+import { ALL, bookAt, chapterAt, CHAPTERS, endOf, START, TOLD, type When } from '../../story/when';
 import { clock } from '../sky/heavens';
 import { h } from '../ui/dom';
 import { featuresOf } from '../ui/feature';
@@ -24,8 +24,8 @@ export const travel = (when: When) => story.glide(when, calm.matches ? 0 : 3);
 export const chapterName = (when: When) => { const ch = chapterAt(when); return ch === 0 ? 'Prologue' : ch > CHAPTERS[bookAt(when)] ? 'Epilogue' : `Chapter ${ch}`; };
 /** The dates at which something changes, as far as the books are open, with the opening. */
 export const stepsUpTo = (limit: When) => [...new Set([START, ...told.map((t) => t.when).filter((w) => w <= limit)])];
-/** What has changed last, by a date. All of one chapter belong together. */
-export function latest(now: When): Told[] { const past = told.filter((t) => t.when <= now), last = past.at(-1)?.when; return past.filter((t) => t.when === last); }
+/** What has changed last, by a date, if it is still so. All of one chapter belong together. */
+export function latest(now: When): Told[] { const past = told.filter((t) => t.when <= now && t.until > now), last = past.at(-1)?.when; return past.filter((t) => t.when === last); }
 /** The book that can be opened next, and the one opened last. */
 export function books(limit: When): { next: string | null; last: string | null } {
   const n = limit === START ? 0 : TOLD.indexOf(bookAt(limit)) + 1;
@@ -80,7 +80,7 @@ function draw() {
     ...(last ? [h('button', { class: 'shut', onclick: () => setReadUpTo(books(limitBefore()).last) }, `Close ${titleOf(last)} again`)] : []));
 }
 /** The limit if the book opened last were shut. */
-const limitBefore = () => { const { last } = books(story.limit), i = TOLD.indexOf(last as never); return i > 0 ? (i - 1) * 1000 + CHAPTERS[TOLD[i - 1]] + 1 : START; };
+const limitBefore = () => { const { last } = books(story.limit), i = TOLD.indexOf(last as never); return i > 0 ? endOf(TOLD[i - 1]) : START; };
 
 const layer: Layer = {
   name: 'story',

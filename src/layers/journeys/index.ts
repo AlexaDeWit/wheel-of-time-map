@@ -11,6 +11,7 @@ import { story } from '../../story/date';
 import { travel } from '../story';
 import { h } from '../ui/dom';
 import { lapDelta } from '../ui/feature';
+import { mayRead, onReading, readUpTo } from '../ui/reading';
 import type { Road } from './books';
 import './journeys.css';
 import { Panel } from './panel';
@@ -34,6 +35,7 @@ let at = -1, share = 0;
 let mine = -1;
 let playing = false, moving = false, turn = 0;
 let calm: MediaQueryList;
+let offBooks = () => {};
 
 const box = h('div', { class: 'journey-stops', 'aria-hidden': 'true' });
 let marks: { el: HTMLElement; pos: XY; x: number; y: number; on: boolean }[] = [];
@@ -80,7 +82,8 @@ async function play() {
     return !fine;
   };
   // The world goes to where their road begins, or to where one left it.
-  rewind(Math.max(0, at));
+  const left = stops[at]?.when?.[1], next = stops[at + 1]?.when?.[0];
+  if (left !== undefined && next !== undefined) travel(story.along(left, next, share)); else rewind(Math.max(0, at));
   let fresh = true; // the camera may be anywhere
   while (at < stops.length - 1) {
     moving = at >= 0;
@@ -211,6 +214,7 @@ const journeys: Layer = {
     ways = new Ways(c.world.lines, lap);
     calm = matchMedia('(prefers-reduced-motion: reduce)');
     c.ui.append(box);
+    offBooks = onReading(() => { if (road && !mayRead(road.book, readUpTo())) close(); });
     panel = new Panel(c, ways, { open, close, play: () => { void play(); }, pause, step: (i) => { void step(i); }, overview });
   },
   update(f) {
@@ -219,6 +223,6 @@ const journeys: Layer = {
     placeMarks();
   },
   restyle(style) { for (const t of threads) t.restyle(style); },
-  dispose() { close(); for (const t of threads) t.dispose(); threads = []; box.remove(); panel.dispose(); },
+  dispose() { offBooks(); close(); for (const t of threads) t.dispose(); threads = []; box.remove(); panel.dispose(); },
 };
 export default journeys;
