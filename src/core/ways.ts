@@ -29,7 +29,7 @@ export const MADE = 8;
 /** Miles over which narrow ways give out. Country roads come in as lines before that: see roads/index.ts. */
 export const GONE = [1.9, 2.25] as const;
 /** The most shapes in a cell that count. A phone would stall on more. */
-export const MOST = 48;
+export const MOST = 64;
 const FT = 1 / FEET_PER_MILE;
 export const sheets = new Set<Sheet>();
 /** Goes up with every change. */

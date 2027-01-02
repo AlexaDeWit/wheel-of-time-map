@@ -274,7 +274,7 @@ const FIELDS = 22;
 const SPECK = 3.5;
 /** How far off things begin to show, as a share of what BEGINS asks for, and how thinly far houses stand. Both
  *  move slowly, so that a busy view loses detail without a jump. */
-let finer = 1, wanted = 1, thinned = 1, give = 1, /** How boldly `thinned` changes, and which way it last went. */ gain = 1, lately = 1;
+let finer = 1, wanted = 1, thinned = 1, give = 1, /** How boldly `thinned` changes (up to 2, as a city that is a little too much would take half a minute to rest), and which way it last went. */ gain = 1, lately = 1;
 /** The same two for `finer`. */
 let tuned = 1, turned = 1;
 /** Houses give way to blocks where a small one comes to about 3 pixels, and those to larger ones where they do. */
@@ -299,7 +299,7 @@ function begin(whole = true) {
   // Not while the last change is still easing in. Seen from straight above, a whole city changes over at one
   // distance, so the steps get smaller each time one went too far, or this would swing for ever.
   if (whole && off !== 1 && Math.abs(give - Math.sqrt(thinned)) < 0.01) {
-    gain = off < 1 === lately < 1 ? Math.min(1, gain * 1.3) : gain * 0.4;
+    gain = off < 1 === lately < 1 ? Math.min(2, gain * 1.3) : gain * 0.4;
     lately = off;
     thinned *= off ** gain;
   }
