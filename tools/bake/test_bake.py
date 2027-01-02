@@ -131,6 +131,26 @@ class Baked(unittest.TestCase):
         settled.build()
         self.assertLess(settled.grid[r, c], 0.6 * wild.grid[r, c])
 
+    def test_side_ranges_leave_on_the_side_asked_and_stay_off_what_is_kept_clear(self):
+        path = np.array([[x, 0, 15000, 50] for x in range(0, 1201, 15)], float)
+        bare = Range(path, False, 5, [], [])
+        self.assertEqual(len(bare.belts), 1)
+        r = Range(path, False, 5, [], [], (), (1, 0))
+        self.assertGreater(len(r.belts), 6)
+        for arm in r.belts[1:]:
+            self.assertGreater(arm[:, 1].mean(), 0)  # left of a path that runs east
+            self.assertLess(arm[:, 2].max(), 15000)
+        again = Range(path, False, 5, [], [], (), (1, 0))
+        self.assertEqual(r.key(), again.key())
+        asked = []
+        kept = Range(path, False, 5, [], [], (), (1, 1), lambda x, y, miles: asked.append(1) or bool((x > 600).all()))
+        self.assertGreater(len(kept.belts), 2)
+        for arm in kept.belts[1:]:
+            x, _ = kept._unbend(arm[:, 0], arm[:, 1])
+            self.assertGreater(x[np.abs(arm[:, 1]) > 36].min(initial=1e9), 600)  # nearer the crest it is in the range itself
+            bx, by = kept._bend(*kept._unbend(arm[:, 0], arm[:, 1]))
+            self.assertLess(np.hypot(bx - arm[:, 0], by - arm[:, 1]).max(), 3)
+
     def test_low_country_drains_and_is_as_hilly_as_told(self):
         box = (0, 0, 400, 300)
 
