@@ -193,7 +193,7 @@ function catchUp(time: number) {
   behind = false;
   const look = (n: Node) => {
     if (!hollowsNear(hollows, n.id).length) return;
-    if (n.state !== 'ready') { behind ||= n.state !== 'empty' && n.state !== 'failed'; return; }
+    if (n.state !== 'ready') { behind ||= n.state === 'preparing' || n.state === 'prepared'; return; }
     if (n.era === era) { for (const k of n.kids) if (k) look(k); return; }
     behind = true;
     if (!n.again && time >= n.retryAt && remaking < 6) void remake(n, time);
@@ -205,7 +205,7 @@ async function remake(n: Node, time: number) {
   n.again = true;
   remaking++;
   try { remade.push({ n, from, made: await shop.run(job(n, source && await fetchTile(ctx!.asset(source.path), source))), era: its }); }
-  catch (e) { n.again = false; n.retryAt = time + 2; if (!disposed) console.warn(`Tile ${n.key} could not be made again`, e); }
+  catch (e) { n.again = false; n.retryAt = time + 2 ** ++n.tries; if (!disposed && n.tries === 4) console.warn(`Tile ${n.key} could not be made again`, e); }
   remaking--;
 }
 
@@ -270,6 +270,7 @@ function stream(time: number, dt: number) {
   while (left > 0 && remade.length) {
     const { n, from, made, era: its } = remade.shift()!;
     n.again = false;
+    n.tries = 0;
     if (n.tree !== tree || n.state !== 'ready' || n.data !== from) continue; // let go meanwhile
     show(n, made, n.layer);
     n.era = its;

@@ -69,7 +69,7 @@ export const SUBJECTS: Record<string, Subject> = {
   ] },
 
   'shadar-logoth': { place: 'shadar-logoth', turns: [
-    { from: at('WH', 35), is: 'gone', what: 'Shadar Logoth is gone, the whole of it. Where the city was, the forest opens on a hole perfectly round, and so wide that its far side is a slope in the distance.', basis: 'book', src: book('WH', 35) },
+    { from: at('WH', 35), is: 'gone', what: 'Shadar Logoth is gone, the whole of it. Where the city was, the forest opens on a hole perfectly round, and so wide that its far side is a slope in the distance.', basis: 'book', why: 'How its sides and its bottom look is a guess.', src: book('WH', 35) },
     { from: at('CoT', 19), is: 'gone', what: 'People have gone to look at the hole that was Shadar Logoth. It is about three miles across and perhaps half as deep, though there is water and ice at the bottom and nobody could be certain. Here and there its sides have fallen in.', basis: 'book', why: 'Where they have fallen, and how much of the water is frozen, are guesses.', src: book('CoT', 19) },
   ] },
   'shadar-logoth-waygate': { place: 'shadar-logoth-waygate', turns: [
@@ -108,7 +108,7 @@ const NAMED: Record<string, When> = { 'black-tower': at('LoC', 42) };
 const FORGOTTEN = new Set(['shadar-logoth-waygate']);
 export const isNamed = (place: string, now: When) => (NAMED[place] ?? -Infinity) <= now && !(FORGOTTEN.has(place) && stateOf(place, now) === 'gone');
 /** May someone who has opened the books up to this date read what we did on such a place? It tells how the place ends up. */
-export const mayTell = (place: string, limit: When) => !(place in NAMED) || Math.max(...Object.values(SUBJECTS).filter((s) => s.place === place).flatMap((s) => s.turns.map((t) => t.from))) <= limit;
+export const mayTell = (place: string, limit: When) => !(place in NAMED || FORGOTTEN.has(place)) || Math.max(...Object.values(SUBJECTS).filter((s) => s.place === place).flatMap((s) => s.turns.map((t) => t.from))) <= limit;
 
 export interface Told { when: When; place: string; turn: Turn; /** When it is no longer so. */ until: When }
 /** Every change that readers are told of, in order. */

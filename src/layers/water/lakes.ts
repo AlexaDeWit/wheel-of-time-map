@@ -121,7 +121,7 @@ export class Lakes {
   update() {
     const { space, terrain } = this.ctx;
     for (const { mesh, mid, lakes, after } of this.groups) {
-      if (after) mesh.visible = stateOf(after, story.now) === 'gone';
+      if (after && story.settled) mesh.visible = stateOf(after, story.now) === 'gone'; // as the ground does
       if (this.stale) {
         const at = mesh.geometry.getAttribute('position');
         let i = 0;

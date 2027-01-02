@@ -3,9 +3,10 @@
 import { Biome, FEET_PER_MILE, type Place, type World, type XY } from '../contracts';
 import { tileSize, type TileId } from './tiles';
 
-/** `radius` and `waterDeep` in miles. The hole is the lower half of a ball, with water this deep at the bottom. */
-const HOLES: Record<string, { radius: number; waterDeep: number }> = {
-  'shadar-logoth': { radius: 1.5, waterDeep: 0.09 }, // about three miles across and perhaps half as deep, with water and ice at the bottom (CoT 19)
+/** `radius` and `waterDeep` in miles. The hole is the lower half of a ball, with water this deep at the bottom.
+ *  `off`: its middle, in miles east and north of the place. */
+const HOLES: Record<string, { radius: number; waterDeep: number; off: XY }> = {
+  'shadar-logoth': { radius: 1.5, waterDeep: 0.09, off: [-0.13, -0.1] }, // about three miles across and perhaps half as deep, with water and ice at the bottom (CoT 19). Away from the Arinelle, which would pour into it
 };
 /** The middle in miles, the height of the rim, and that of the water, which may be far below the sea. */
 export interface Hollow { place: string; x: number; y: number; radius: number; rimFt: number; waterFt: number }
@@ -16,7 +17,7 @@ export const dryRadius = ({ radius }: Hollow) => radius + 0.4;
 /** All of them, whether they are open yet or not. */
 export const hollowsIn = (places: readonly Place[]): Hollow[] => places.flatMap((p) => {
   const it = HOLES[p.id];
-  return it ? [{ place: p.id, x: p.pos[0], y: p.pos[1], radius: it.radius, rimFt: p.elevFt, waterFt: p.elevFt - (it.radius - it.waterDeep) * FEET_PER_MILE }] : [];
+  return it ? [{ place: p.id, x: p.pos[0] + it.off[0], y: p.pos[1] + it.off[1], radius: it.radius, rimFt: p.elevFt, waterFt: p.elevFt - (it.radius - it.waterDeep) * FEET_PER_MILE }] : [];
 });
 /** Miles from the middle to the edge of the water. */
 export const waterRadius = ({ radius, rimFt, waterFt }: Hollow) => Math.sqrt(radius ** 2 - ((rimFt - waterFt) / FEET_PER_MILE) ** 2);

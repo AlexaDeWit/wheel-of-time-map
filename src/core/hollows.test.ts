@@ -3,7 +3,9 @@ import { Biome, FEET_PER_MILE, type World } from '../contracts';
 import { pack, unpack, work } from '../layers/terrain/keep';
 import { at, START } from '../story/when';
 import { goneOf, isNamed, stateOf } from '../story/changes';
-import { floorFt, hollowed, hollowsNear, knowHollows, waterRadius } from './hollows';
+import geometry from '../../world/skeleton/geometry.json';
+import places from '../../world/skeleton/places.json';
+import { floorFt, hollowed, hollowsIn, hollowsNear, knowHollows, waterRadius } from './hollows';
 import { TILE_STRIDE, tileSize } from './tiles';
 
 const world = { places: [{ id: 'shadar-logoth', pos: [-1048, -444], elevFt: 880 }, { id: 'baerlon', pos: [0, 0], elevFt: 10 }], meta: { xMin: -16950, xMax: 4950 } } as unknown as World;
@@ -45,4 +47,12 @@ it('cuts a tile, and leaves what finer tiles grow from alone', () => {
   expect(d.rawTrees!.every((v, i) => v === trees[i])).toBe(true);
   expect(Math.min(...d.trees)).toBe(0);
   expect(Math.max(...d.rawFt!.map((v, i) => Math.abs(v - heightFt[i])))).toBeLessThan(1);
+});
+it('stays clear of every river', () => {
+  const rivers = (geometry as unknown as { features: { kind: string; path: number[][] }[] }).features.filter((l) => l.kind === 'river');
+  expect(rivers.length).toBeGreaterThan(20);
+  for (const hole of hollowsIn(places as unknown as World['places'])) for (const { path } of rivers) path.slice(1).forEach(([bx, by, wide = 0], i) => {
+    const [ax, ay] = path[i], dx = bx - ax, dy = by - ay, t = Math.min(1, Math.max(0, ((hole.x - ax) * dx + (hole.y - ay) * dy) / (dx * dx + dy * dy || 1)));
+    expect(Math.hypot(ax + t * dx - hole.x, ay + t * dy - hole.y)).toBeGreaterThan(hole.radius + wide / 2 + 0.05);
+  });
 });
