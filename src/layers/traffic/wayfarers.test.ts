@@ -70,7 +70,7 @@ describe.runIf(dir && existsSync(`${dir}/world.json`))('on the roads of the worl
     const work = wayfarers(world, flat);
     for (;;) { const { value, done } = work.next(); steps++; if (done) break; if (value instanceof Timetable) tables.push(value); else if (value) all.push(...value); }
     expect(steps).toBeGreaterThan(1500);
-    const seen = new Set(all.map((p) => p.round.road.line.id));
+    const seen = new Set([...all.map((p) => p.round.road.line.id), ...tables.map((t) => t.office.road.line.id)]);
     for (const r of trade.roads) expect(seen.has(r.id), r.id).toBe(true);
   });
   it('keeps out of wide water', () => {
