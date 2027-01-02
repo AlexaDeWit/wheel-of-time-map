@@ -9,7 +9,7 @@ import {
 } from 'three/tsl';
 import type { Ctx, Placing, Surface } from '../contracts';
 import { globe } from './globe';
-import { breath } from './motion';
+import { afterFrame, breath } from './motion';
 
 export type F = Node<'float'>; export type V2 = Node<'vec2'>; export type V3 = Node<'vec3'>; export type V4 = Node<'vec4'>;
 
@@ -85,7 +85,7 @@ async function write() {
     const from = performance.now();
     await next();
     // three.js lets a frame through after 8 ms, but counts anew for each object, and here several may follow at once.
-    if ((spent += performance.now() - from) > 8) { spent = 0; await (warmth.opening || document.hidden ? breath() : new Promise(requestAnimationFrame)); }
+    if ((spent += performance.now() - from) > 8) { spent = 0; await (warmth.opening ? breath() : afterFrame()); }
     while (making.size >= (urgent.length ? 2 * ABREAST : ABREAST)) await Promise.race(making);
   }
   writing = false;
