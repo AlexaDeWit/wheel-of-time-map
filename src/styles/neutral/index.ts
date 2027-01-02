@@ -11,6 +11,7 @@ const biomeColor: Record<Biome, string> = {
   [Biome.Snow]: '#eef1f3', [Biome.Desert]: '#cdb07c', [Biome.Steppe]: '#b3a873', [Biome.Blight]: '#6b6246',
   [Biome.BlastedLands]: '#54484a', [Biome.Drowned]: '#5f7466', [Biome.City]: '#b3aaa0', [Biome.Ice]: '#dfe9ee',
 };
+const dyes: StylePack['dyes'] = { red: '#b03a35', blue: '#3f67a3', navy: '#2c3f6e', sky: '#7fb0d0', green: '#3c7350', pale: '#b3cc9c', gold: '#dcb04a', white: '#f4efe4', silver: '#cfd6dc', black: '#2a272c' };
 const roleColor: Record<Role, string> = {
   wall: '#cfc6b6', roof: '#96604c', stone: '#9b9790', whitestone: '#eeece6', wood: '#80664b', metal: '#7d848a',
   glow: '#ffdc9a', trunk: '#66523f', leaf: '#587a4a', road: '#a8977a', sail: '#e6dfcf', blighted: '#5b5340',
@@ -35,7 +36,7 @@ export function shades(hazeColor: string, skyColor: string): Shade {
 const shade = shades('#c3d2dc', '#6f9abf');
 
 const neutral: StylePack = {
-  id: 'neutral', name: 'Neutral', biomeColor, sun, uniforms: { uHazeMiles }, shade,
+  id: 'neutral', name: 'Neutral', biomeColor, dyes, sun, uniforms: { uHazeMiles }, shade,
   material(role, { tint, place } = {}) {
     const key = `${role}|${tint ?? ''}`, known = place ? undefined : materials.get(key);
     if (known) return known;

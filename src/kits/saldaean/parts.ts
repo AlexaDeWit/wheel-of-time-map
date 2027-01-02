@@ -171,7 +171,7 @@ export const parts: Forms = {
   ...some(andor, ['ashlar', 'ashlar-high', 'footing', 'door', 'barn-door', 'window', 'window-small', 'window-tall', 'quoins', 'band', 'cornice', 'surround', 'casement', 'portal', 'door-arched', 'dormer', 'dormer-roof', 'shopfront', 'chimney-stack', 'coach-arch', 'coach-doors']),
   ...some(murandy, ['wagon', 'wagon-canvas']), ...some(amadicia, ['fieldstone']),
   ...some(borderland, ['window-shuttered', 'door-strapped', 'lamp-post', 'cone-roof', 'spire', 'brazier', 'hayrick']),
-  ...some(shienar, ['pole', 'pennant', 'banner', 'moat-wall', 'drawbridge', 'archers-balcony']),
+  ...some(shienar, ['pole', 'banner', 'moat-wall', 'drawbridge', 'archers-balcony']),
   ...some(kandor, ['slates', 'slates-end', 'slate-hip', 'ashlar-broad', 'moat-arch', 'bridge-wall', 'terrace-glacis', 'tiles-low', 'tiles-low-end', 'ring']),
   ...emblems,
   /** A dome drawn up into a point, in sheets of metal, and the drum it stands on. */

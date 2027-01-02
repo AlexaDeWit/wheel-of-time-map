@@ -195,6 +195,9 @@ export type Role =
   | 'wall' | 'roof' | 'stone' | 'whitestone' | 'wood' | 'metal' | 'glow'
   | 'trunk' | 'leaf' | 'road' | 'sail' | 'blighted';
 
+/** The dyes of banners. Few and strong, so that a banner is known from far off. */
+export type Dye = 'red' | 'blue' | 'navy' | 'sky' | 'green' | 'pale' | 'gold' | 'white' | 'silver' | 'black';
+
 /** The only place a visual style lives: src/styles/<id>/index.ts.
  *  Layers own shape and position. The pack owns colour, light, line and texture. */
 export interface StylePack {
@@ -210,6 +213,8 @@ export interface StylePack {
    *  camera moves: never take it from a matrix that is measured from the camera. */
   material(role: Role, opts?: { tint?: string; place?: Placing }): Material;
   biomeColor: Record<Biome, string>;
+  /** What banners are dyed with. `pale` is a light green. */
+  dyes: Record<Dye, string>;
   /** By species, as in src/trees/species.ts: its leaves, the leaves of some of its trees, and its bark. */
   trees: Record<Species, readonly [leaves: string, others: string, bark: string]>;
   /** What grows at their feet and in open country, as in src/trees/herbs.ts: its blades or leaves, those of some, and its flowers or stalks. */

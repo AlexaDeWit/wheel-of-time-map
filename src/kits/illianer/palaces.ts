@@ -2,7 +2,8 @@
 // was told to build nothing larger than the king's, so its hall is the same building, two feet less in every measure.
 import type { Building, Raise, Say } from '../format';
 import { SIDES, along, corners, hip, line, spread, type Walls } from './build';
-import { DARK, GREEN_CLOTH, PAVING, PURPLE, RED_STONE, MARBLE as WHITE, tone } from './stuffs';
+import { DARK, PAVING, PURPLE, RED_STONE, MARBLE as WHITE, tone } from './stuffs';
+import { fly } from '../heraldry/banner';
 
 const BASE = 8, PACE = 3, SPAN = 2 * PACE;
 /** A tower that stands on the ground, `high` to its eaves. */
@@ -48,7 +49,7 @@ export function palace(whole: Raise, less: number, edge = true) {
     // High balconies, up where the breeze is.
     for (const u of [1, 2]) front.put('balcony', WHITE, s * u * one * 2, 2 * F + F * 0.16 - 1.4, 0, { size: [11, undefined, undefined] });
     // Nine golden bees on green.
-    const flag = site.from(s * (L(64) / 2 + 10), BASE, D / 2 + 22); flag.put('pole', WHITE, -6.9, 0, 0, { size: [0.9, 33, 0.9], seen: 3 }).put('flag', GREEN_CLOTH, 0, 9, 0, { seen: 0, shade: 1.25 }).put('flag-bees', 'metal', 0, 9, 0, { seen: 3, shade: 1.3 });
+    fly(site, 'illian', s * (L(64) / 2 + 10) - 7, BASE, D / 2 + 22, 15, { staff: 36, of: WHITE });
   }
   tower(site, 0, -56, L(50 * PACE), L(19), 'wall'); // fifty paces, the highest point in the city
   if (!edge) return;

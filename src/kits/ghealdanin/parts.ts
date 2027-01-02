@@ -11,7 +11,7 @@ import { parts as west } from '../two-rivers/parts';
 import { emblems } from './emblems';
 import { courses as laid } from '../cairhien/parts';
 import { grounds as domaniGrounds } from '../domani/grounds';
-import { banners, streams } from '../domani/banners';
+import { banners } from '../domani/banners';
 import { borderland } from '../borderland/parts';
 
 const from = (kit: Forms, names: string): Forms => Object.fromEntries(names.split(' ').map((n) => [n, kit[n]]));
@@ -119,8 +119,6 @@ const goat = (m: Model, rich: boolean) => {
   if (rich) m.at(0.8).beam([2.3, 2.85, 0], [2.25, 2.4, 0], 0.16, 0.1).at(0.9).beam([-1.5, 2.3, 0], [-1.8, 2.65, 0], 0.16).beam([1.9, 3.25, 0.25], [1.75, 3.15, 0.7], 0.1, 0.2).beam([1.9, 3.25, -0.25], [1.75, 3.15, -0.7], 0.1, 0.2);
 };
 
-/** A star of six points: two triangles, one over the other. */
-function star6(m: Model, x: number, y: number, r: number, at: (x: number, y: number) => V, side: 1 | -1 = 1) { m.at(1); for (const k of [0, 1]) { const p = (i: number): V => { const a = Math.PI / 2 + k * Math.PI / 3 + (i / 3) * 6.28319, [q, v, z] = at(x + r * Math.cos(a), y + r * Math.sin(a)); return [q, v, z + side * 0.01 * k]; }; if (side > 0) m.tri(p(0), p(1), p(2)); else m.tri(p(2), p(1), p(0)); } }
 export const parts: Forms = {
   ...from(west, 'thatch thatch-end barn-door window-small chimney'),
   ...from(tear, 'footing planks'), ...from(andor, 'ashlar ashlar-high band shopfront haystack hoist coach-arch coach-doors'), ...from(altara, 'stair'),
@@ -176,7 +174,7 @@ export const parts: Forms = {
     plain: (m) => { m.at(0.94).box(-2.5, 0, 0, 0.1, 2.5, 2.85, 'bk').box(0.2, 0, 0, 2.5, 2.1, 2.6, 'bk').box(-1.9, 2.5, 0, 0.9, 5.2, 2.6, 'bk'); },
   },
   /** For the palaces: hedges, statues of nobody, flags, and the three stars of the realm to sew on them. */
-  ...from(andor, 'dormer dormer-roof chimney-stack'), spire: borderland.spire, 'flag-field': banners.flag, hanging: banners.hanging, mast: banners.mast, bed: domaniGrounds.bed, soil: domaniGrounds.soil, 'iron-gate': domaniGrounds['iron-gate'],
+  ...from(andor, 'dormer dormer-roof chimney-stack'), spire: borderland.spire, mast: banners.mast, bed: domaniGrounds.bed, soil: domaniGrounds.soil, 'iron-gate': domaniGrounds['iron-gate'],
   /** Squared stone for great walls: the same courses over more of the wall at once. */
   'ashlar-broad': { size: [24, 22, 0.3], stretch: 1.6, plain: 'bare', fine: (m) => laid(m, 24, 22, 11, 7, 0.22) },
   /** A long clipped hedge, square and a little rough. */
@@ -185,7 +183,4 @@ export const parts: Forms = {
     fine: (m) => { const n = 20, at = (i: number, j: number): V => { const [y, z] = [[-0.3, 1.45], [1.6, 1.6], [3.8, 1.55], [5.7, 1.45], [5.95, 0], [5.7, -1.45], [3.8, -1.55], [1.6, -1.6], [-0.3, -1.45]][j], q = i === 0 || i === n ? 0 : chance(i, j + 51) - 0.5; return [-13 + (26 * i) / n, y + (j ? q * 0.3 : 0), z + q * 0.35 * Math.sign(z)]; }; for (let i = 0; i < n; i++) for (let j = 0; j < 8; j++) m.at([0.78, 0.92, 1, 1.15, 1.15, 1, 0.92, 0.78][j] + 0.14 * (chance(i, j + 61) - 0.5)).quad(at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)); m.at(0.9).box(-13, -0.3, -1.45, 13, 5.7, 1.45, 'kftb'); },
     plain: (m) => m.at(0.92).box(-13, -0.3, -1.5, 13, 5.85, 1.5, 't').at(1.1).quad([-13, 5.85, 1.5], [13, 5.85, 1.5], [13, 5.85, -1.5], [-13, 5.85, -1.5]),
   },
-  'three-stars': { size: [4, 10, 0.3], stretch: 2.4, keep: 0.6, fine: (m) => { for (const y of [1.7, 5, 8.3]) star6(m, 0, y, 1.5, (x, v) => [x, v, 0]); }, plain: (m) => { for (const y of [1.7, 5, 8.3]) star6(m, 0, y, 1.5, (x, v) => [x, v, 0]); } },
-  /** The same over a flag-field, one behind the other down the cloth and seen from both sides. */
-  'flag-stars': { size: [14, 7, 1.6], stretch: 1.9, keep: 1.4, fine: (m) => { for (const u of [2.6, 6, 9.4]) for (const s of [1, -1] as const) star6(m, u, 3, 1.35, (x, v) => { const [a, b, c] = streams(x / 14, v / 6); return [a, b, c + s * 0.09]; }, s); }, plain: (m) => { for (const u of [2.6, 6, 9.4]) star6(m, u, 3, 1.35, (x, v) => { const [a, b, c] = streams(x / 14, v / 6); return [a, b, c + 0.09]; }); } },
 };

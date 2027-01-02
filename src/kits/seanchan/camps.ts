@@ -2,9 +2,9 @@
 // Nine Moons. The camp is pieced together from several in the novels, and its plan follows the Roman army's.
 import type { HistorySource } from '../../contracts';
 import type { Building, Raise } from '../format';
-import { GOLD, SEA, WHITE as CLOTH } from '../toman-head/mats';
 import { fire, horseLine, lay } from '../travelers/build';
 import { ASH, BLACK, BLUE, CANVAS, EARTH, GREEN, GROUND, HEMP, HIDE, IRON, LEATHER, OAK, PALE, RED, STRAW, TAN, WHITE, YELLOW, settle, type Paint } from '../travelers/stuffs';
+import { fly } from '../heraldry/banner';
 
 const ROMAN: HistorySource = { work: 'Pseudo-Hyginus, De munitionibus castrorum', url: 'https://www.roman-britain.co.uk/classical-references/de-munitionibus-castrorum-pseudo-hyginus', note: 'Read for how an army on the march laid out its camp: rows of tents that face each other with animals behind, a main street 60 feet wide, a clear strip inside the bank, and a bank and ditch with stakes.' };
 
@@ -58,8 +58,8 @@ export const camp: Building = {
     // The general, his officers, and the women with the leash.
     const hq = b.from(CX, 0, -72);
     lay(hq, 'tent-command', PALE, 0, 0, 0, { seen: 0, shade: 1.05 });
-    const main = staff(hq, 0, 50, 54), flag = { size: [14.5, 10, undefined] as const, seen: 0 };
-    main.put('flag-cloth', CLOTH, 0.3, 0, 0, flag).put('flag-hem', SEA, 0.3, 0, 0, flag).put('flag-hawk', GOLD, 0.3, 0, 0, flag);
+    const main = staff(hq, 0, 50, 54);
+    fly(main, 'seanchan', 0.3, -1, 0, 11.5);
     for (const [s, field, edge] of [[-1, 'roof', YELLOW], [1, GREEN[0], WHITE]] as const) { const f = staff(hq, s * 20, 46, 40); const how = { size: [11, 7.6, undefined] as const, seen: 0, shade: 1.3 }; f.put('flag-cloth', field, 0.3, 2.6, 0, how).put('flag-hem', edge[0], 0.3, 2.6, 0, how); }
     for (const [i, x] of [-76, -106, -136, -166, -196].entries()) { lay(hq.from(x, 0, 14), 'tent-walled', i % 2 ? PALE : CANVAS, 0, 0, 0, { seen: 0 }); lay(hq.from(x - 4, 0, -24, Math.PI), 'tent-walled', PALE, 0, 0, 0, { seen: 0 }); }
     for (const x of [88, 128]) lay(hq.from(x, 0, 2), 'tent-walled', PALE, 0, 0, 0, { size: [22, 15.5, 28], seen: 0, shade: 1.04 });

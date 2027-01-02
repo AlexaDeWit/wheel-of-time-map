@@ -1,6 +1,7 @@
 // The palace of the First, on the rocks at the end of the headland. From the books: it is of stone, close above the
 // sea, with a long feast hall that has a huge hearth at each end, kitchens that open into it, a back hallway, store
 // rooms, and the First's own rooms up a stair. The plan that ties them together is ours.
+import { carve } from '../heraldry/banner';
 import type { Building, Raise, Say } from '../format';
 import type { Mat } from '../../layers/settlements/kits';
 import { BOOK, FILL, HONFLEUR, SIDES, along, colours, entry, glazed, lamp, spread, tree, watch, type Side, type Walls } from './build';
@@ -54,7 +55,7 @@ function feastHall(b: Raise) {
   for (const k of ['front', 'back'] as const) lay(s[k], 'cornice', HW, HH - 2.6, { size: [undefined, 2.6, undefined], shade: 1.04 * S });
   lay(s.front, 'footing', HW, 0, { size: [undefined, 2.6, undefined], shade: 0.9 * S });
   // The great door, under the hawk.
-  s.front.put('doorway', STONE, 0, 0, 0.1, { size: [9.6, 13, 1.3], seen: 0, shade: S }).put('door', BRONZE, 0, 0, 0.3, { size: [6.5, 11.6, undefined], seen: 0, shade: 1.1 }).put('shell', STONE, 0, 13, 0.1, { size: [9.4, 4.8, 1.2], seen: 0, shade: S }).put('hawk', GOLD, 0, 19, 0.3, { size: [17.5, 11.4, 1.6], seen: 0, shade: 1.1 }).put('steps', STONE, 0, -1, 0, { size: [6.7, 1.3, 2.8], shade: S });
+  s.front.put('doorway', STONE, 0, 0, 0.1, { size: [9.6, 13, 1.3], seen: 0, shade: S }).put('door', BRONZE, 0, 0, 0.3, { size: [6.5, 11.6, undefined], seen: 0, shade: 1.1 }).put('shell', STONE, 0, 13, 0.1, { size: [9.4, 4.8, 1.2], seen: 0, shade: S }).put('steps', STONE, 0, -1, 0, { size: [6.7, 1.3, 2.8], shade: S }); carve(s.front, 'mayene', GOLD, 0, 19, 0.3, 11.4, { seen: 0, shade: 1.1 });
   for (const t of [-1, 1]) lamp(s.front, t * 7, 7, 0.8);
   for (let i = 0; i < 10; i++) b.put(i === 0 || i === 9 ? 'hall-tile-end' : 'hall-tile', TEAL, (i - 4.5) * (HW / 10), HH - 0.06 * 18, 0, { size: [HW / 10, 18 * 1.06, HD * 1.2], turn: i === 0 ? Math.PI : 0, seen: 0, shade: tone(TEAL) });
   b.gables(STONE, { w: HW, deep: HD, rise: 18, up: HH, shade: S });
@@ -65,7 +66,7 @@ function feastHall(b: Raise) {
   for (const t of [-1, 1]) {
     const end = b.from(t * (IN / 2), 0, 0, t * (Math.PI / 2)); // it looks down the hall
     end.put('hearth', STONE, 0, 0.3, 0, { size: [28, 19, undefined], seen: 0, shade: 1.03 * S }); for (const x of [-4.6, 4.6]) end.put('embers', GLOW, x, 0.9, 2.6, { size: [7, 3.2, 1.6], seen: 2 });
-    for (const x of [-18.3, 18.3]) end.put('hawk', GOLD, x, 9, 0.1, { size: [7, 4.6, 0.7], seen: 2 });
+    for (const x of [-18.3, 18.3]) carve(end, 'mayene', GOLD, x, 8.6, 0.1, 5.6, { seen: 2 });
     b.put('chimney-great', STONE, t * (HW / 2 + 4), 0, 0, { size: [20, 72, 8], turn: Math.PI / 2, seen: 0, shade: S });
     for (const x of spread(4, 104)) b.put('board', WOOD, x, 0.3, t * 11, { size: [12.5, undefined, undefined], seen: 2 });
   }

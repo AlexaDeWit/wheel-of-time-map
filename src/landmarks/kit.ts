@@ -6,7 +6,7 @@ import {
 import {
   Discard, If, attribute, cameraProjectionMatrix, clamp, cos, dot, float, floor, int, length, modelWorldMatrix, normalize, positionGeometry, select, sin, sqrt, varying, vec2, vec3, vec4,
 } from 'three/tsl';
-import { Biome, FEET_PER_MILE, type Landmark, type Role, type StylePack } from '../contracts';
+import { Biome, FEET_PER_MILE, type Dye, type Landmark, type Role, type StylePack } from '../contracts';
 import { mix, random } from './numbers';
 import { columnOf, inMesh, Instances, modelAt, perFace, sceneUniforms, sight, styledMaterial, surface, tilted, toClip, toView, unview } from '../core/shader';
 
@@ -115,6 +115,7 @@ export function bar(points: Vector3[], width: number, height: number): BufferGeo
 /** Collects shapes and hands back one mesh for each role, plus one for each instanced shape. */
 export class Kit {
   private readonly parts = new Map<Role, { shape: BufferGeometry; m: Matrix4 }[]>();
+  private readonly cloths: { dye: Dye; shape: BufferGeometry; m: Matrix4 }[] = [];
   private readonly crowds: { role: Role; shape: BufferGeometry; list: Matrix4[] }[] = [];
 
   add(role: Role, shape: BufferGeometry, m = new Matrix4()): this {
@@ -122,6 +123,8 @@ export class Kit {
     if (part) part.push({ shape, m }); else this.parts.set(role, [{ shape, m }]);
     return this;
   }
+  /** Cloth in the dye of a banner. */
+  cloth(dye: Dye, shape: BufferGeometry, m = new Matrix4()): this { this.cloths.push({ dye, shape, m }); return this; }
   /** The same shape many times over. Styles may vary colour from one to the next. */
   crowd(role: Role, shape: BufferGeometry, list: Matrix4[]): this {
     if (list.length) this.crowds.push({ role, shape, list });
@@ -134,6 +137,7 @@ export class Kit {
       out.add(mesh);
       yield;
     }
+    for (const { dye, shape, m } of this.cloths) { out.add(new Mesh(yield* merged([{ shape, m }]), style.material('sail', { tint: style.dyes[dye] }))); yield; }
     for (const { role, shape, list } of this.crowds) {
       const g = shape.clone().deleteAttribute('uv'), mesh = new Instances(g, style.material(role, { place: inMesh }), list.length);
       for (const [i, m] of list.entries()) { mesh.setMatrixAt(i, m); if (i % 500 === 499) yield; }

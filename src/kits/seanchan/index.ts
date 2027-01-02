@@ -15,7 +15,7 @@ const kit: CultureKit = {
   id: 'seanchan', name: 'The Seanchan army', people: 'seanchan', lasts: [STONE[0]],
   parts: {
     ...own, ...flyers, ...some(beasts, 'beast-horse beast-horse-grazing'), ...some(tents, 'tent-small tent-walled tent-store tent-command pavilion pavilion-stripes pavilion-poles'),
-    ...some(gear, 'fire-ring fire-ring-broken faggots embers tripod log-seat horse-line mast streamer crates casks sacks hay lances'), ...some(emblems, 'flag-cloth flag-hem flag-hawk'), ...some(murandian, 'wagon wagon-canvas'),
+    ...some(gear, 'fire-ring fire-ring-broken faggots embers tripod log-seat horse-line mast streamer crates casks sacks hay lances'), ...some(emblems, 'flag-cloth flag-hem'), ...some(murandian, 'wagon wagon-canvas'),
   },
   houses: [], buildings: [camp, parley],
 };
