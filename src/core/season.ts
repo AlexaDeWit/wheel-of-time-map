@@ -78,7 +78,7 @@ export function weatherOver(w: Weather, at: XY, patches: readonly Patch[] = []):
 }
 
 /** How much of its usual height the snow line loses in the worst of winter, and gains in the long drought. Both are ours. */
-const LOWER = 0.58, HIGHER = 0.3;
+const LOWER = 0.58, HIGHER = 0.22;
 /** Where snow begins on mountains, in feet, as tools/bake/field.py draws it (SNOWLINE there), in two straight lines. */
 export const snowLineFt = (y: number): number => { const north = (y + 3040) / 60.9; return Math.min(16500 - 33 * north, 25500 - 333 * north); };
 const lineAt = (y: F, caps: F, dry: F): F => { const north = y.add(3040).div(60.9); return min(north.mul(-33).add(16500), north.mul(-333).add(25500)).mul(caps.mul(-LOWER).add(dry.mul(HIGHER)).add(1)).toVar(); };
