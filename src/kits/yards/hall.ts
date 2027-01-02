@@ -26,9 +26,17 @@ function lights(room: readonly Placed[], parts: readonly Placed[], { deep, w }: 
   const out = Math.abs(Math.cos(like.turn)) > 0.9 ? Math.abs(like.z) - deep / 2 : Math.abs(like.x) - w / 2, n = Math.max(2, Math.round(w / 13));
   return Array.from({ length: n }, (_, i) => ({ ...like, x: ((i + 0.5) / n - 0.5) * w, z: deep / 2 + out, turn: 0 }));
 }
+/** A bell under a little roof of its own, over the middle of a finished house that stands `lift` feet up. */
+export function belfry(b: Raise, parts: readonly Placed[], plot: Plot, lift = 0) {
+  const { w, deep, h, rise } = plot, flat = !parts.some((p) => p.as === 'roof'), top = lift + h + (flat ? 0 : rise - 1.6);
+  const foot = flat ? 0 : Math.max(0, (2.3 * rise) / (deep / 2) - 1.3); // down to where the roof has fallen away under it
+  const aloft = parts.filter((p) => !p.as && p.up + p.h > h + (flat ? 1 : rise) && p.w < w * 0.6), free = [0, -0.25, 0.25, -0.12, 0.12].map((u) => u * w).find((u) => aloft.every((p) => Math.abs(p.x - u) > Math.max(p.w, p.d) / 2 + 3 || Math.abs(p.z) > Math.max(p.w, p.d) / 2 + 3)) ?? 0, t = b.from(free, 0, 0);
+  for (const x of [-1.9, 1.9]) for (const z of [-1.9, 1.9]) t.put('box', S.OAK[0], x, top, z, { size: [0.5, 6.4, 0.5], shade: S.OAK[1], seen: 5 });
+  t.put('box', plot.body, 0, top - foot, 0, { size: [4.6, 2.2 + foot, 4.6], seen: 5 }).put('hip', flat ? 'roof' : plot.roof, 0, top + 6.4, 0, { size: [5.6 * EAVES, 3.4, 5.6], seen: 5 }).put('box', S.OAK[0], 0, top + 6.1, 0, { size: [5.4, 0.35, 5.4], shade: S.OAK[1] * 0.8, seen: 5 }).put('bell', S.BRONZE[0], 0, top + 3.1, 0, { shade: S.BRONZE[1] });
+}
 /** Lifts a finished house with its front towards +z onto posts, and gives it a bell. */
 export function onPosts(yards: Forms, parts: readonly Placed[], plot: Plot, seed: number): Placed[] {
-  const b = Raise.from('yards', yards, common, seed), { w, deep, h, rise } = plot, stone = /stone|wall/.test(plot.body), mat: Mat = stone ? plot.body : S.OAK[0], tone = stone ? 0.94 : S.OAK[1], thick = stone ? 2 : 1.1;
+  const b = Raise.from('yards', yards, common, seed), { w, deep } = plot, stone = /stone|wall/.test(plot.body), mat: Mat = stone ? plot.body : S.OAK[0], tone = stone ? 0.94 : S.OAK[1], thick = stone ? 2 : 1.1;
   const room = parts.filter((p) => ofTheRoom(p, plot)), up = [...room, ...lights(room, parts, plot)].map((p) => ({ ...p, up: p.up + LIFT, ...(p.as === 'walls' && { shape: 'common:box' as const }) }));
   const n = Math.max(3, Math.round(w / 11)), at = (i: number) => (i / (n - 1) - 0.5) * (w - thick), rows = [-deep / 2 + thick / 2, 0, deep / 2 - thick / 2];
   for (let i = 0; i < n; i++) for (const z of rows) {
@@ -38,10 +46,6 @@ export function onPosts(yards: Forms, parts: readonly Placed[], plot: Plot, seed
   for (const z of rows) b.put('box', stone ? plot.body : S.OLD[0], 0, LIFT - 1, z, { size: [w + 0.2, 1, thick + 0.3], shade: tone * 0.9, seen: 3 });
   // What is for sale on a wet day.
   for (let i = 0; i < n - 1; i++) if (b.rng() < 0.75) { const x = (at(i) + at(i + 1)) / 2, z = (b.rng() < 0.5 ? -1 : 1) * deep * 0.25; if (b.rng() < 0.5) b.put('sacks', S.SAND[0], x, 0, z, { shade: S.SAND[1] * b.between(0.8, 1) }); else b.put('casks', S.OAK[0], x, 0, z, { shade: S.OAK[1] }); }
-  // The bell that opens the market, over the middle of the roof.
-  const flat = !parts.some((p) => p.as === 'roof'), top = LIFT + h + (flat ? 0 : rise - 1.6);
-  const aloft = parts.filter((p) => !p.as && p.up + p.h > h + (flat ? 1 : rise) && p.w < w * 0.6), free = [0, -0.25, 0.25, -0.12, 0.12].map((u) => u * w).find((u) => aloft.every((p) => Math.abs(p.x - u) > Math.max(p.w, p.d) / 2 + 3 || Math.abs(p.z) > Math.max(p.w, p.d) / 2 + 3)) ?? 0, t = b.from(free, 0, 0);
-  for (const x of [-1.9, 1.9]) for (const z of [-1.9, 1.9]) t.put('box', S.OAK[0], x, top, z, { size: [0.5, 6.4, 0.5], shade: S.OAK[1], seen: 5 });
-  t.put('box', plot.body, 0, top, 0, { size: [4.6, 2.2, 4.6], seen: 5 }).put('hip', flat ? 'roof' : plot.roof, 0, top + 6.4, 0, { size: [5.6 * EAVES, 3.4, 5.6], seen: 5 }).put('box', S.OAK[0], 0, top + 6.1, 0, { size: [5.4, 0.35, 5.4], shade: S.OAK[1] * 0.8, seen: 5 }).put('bell', S.BRONZE[0], 0, top + 3.1, 0, { shade: S.BRONZE[1] });
+  belfry(b, parts, plot, LIFT); // rung to open the market
   return [...up, ...b.parts];
 }
