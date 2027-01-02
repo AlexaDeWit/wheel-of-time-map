@@ -45,6 +45,7 @@ import type { House, Placed, Quarter } from '../../kits/format';
 import type { Trade } from '../../kits/yards/work';
 import { LIFT } from '../../kits/yards/hall';
 import { commons, WATERED, type Common } from './commons';
+import { corners } from './corners';
 import { employ, IN_A_FORT } from './trades';
 import { hillsOf, riseFt, terracesOf } from '../../core/hills';
 import { isStony, SOOT, SOOTY } from '../../kits/burnt';
@@ -105,6 +106,7 @@ export interface Home { x: number; z: number; turn: number; w: number; d: number
   count: number; deep: number; rise: number; seed: number; /** Says what grows behind each of its houses, 0 to 1: see plotsOf in core/ways.ts. */ yard: number; /** Brightness of its roof. */ tone: number;
   /** The kit that builds it near by, and the house it was chosen for. */ dress?: Dress; house?: string;
   /** Who works in the first of its houses and the yard behind: see trades.ts. */ trade?: Trade;
+  /** Its first house (1), its last (2) or both (3) have a side on a street too: see corners.ts. */ corner?: 1 | 2 | 3;
   /** It stands on posts, as a market hall. Its height counts from the ground. */ hall?: true;
   /** It has burned down, and this is what it was. */ was?: { h: number; rise: number; storeys: number; body: Mat; roof: Mat; /** Its yard burned too, with the whole quarter. */ ash: boolean; /** How much of their height its walls keep, 0 to 1. At 0 they are down. */ shell: number } }
 /** A road from the middle of town outwards, and its direction where it leaves. */
@@ -788,6 +790,7 @@ export function planTown(place: Place, set: Setting): Town {
 export function* planSteps(place: Place, set: Setting, R = radiusFt(place)): Generator<void, Town> {
   const town = yield* layOut(place, set, R);
   town.empty = place.type === 'ruin' || !LIVES.has(set.fate?.is ?? statusOf(place, set.now)) || place.culture === 'shadow';
+  yield* corners(town);
   if (!town.empty) yield* employ(town, hashText(`${place.id} trades`), place.type === 'fortress' ? IN_A_FORT : undefined);
   return town;
 }

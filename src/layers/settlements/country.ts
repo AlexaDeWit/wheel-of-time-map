@@ -11,8 +11,13 @@ import { Builder, house, planSteps, Use, walk, type Part, type Root, type Settin
 import { COUNTRY } from './basics';
 export { COUNTRY };
 import { dressOf, lookOf } from './dress';
+import { THINGS } from '../../kits/streets/things';
+import { spread } from './commons';
+import { boxes, thingAt, type Fixture } from './laying';
+import { peopleOf } from './paved';
 import { hashText, seeded } from './random';
 import { armsOf, distance, type Stretch } from './site';
+import { Walkable } from './spot';
 import { ravagedAt } from '../../story/towns';
 import type { Stead } from '../../farmland/tilth';
 import { VERGE } from '../traffic/rounds';
@@ -76,7 +81,7 @@ export function* countrySteps(place: Place, set: Setting & { biome(x: number, z:
   /** Feet from a point to the edge of the nearest road, its verge included, or of a field where travellers turn. */
   const offRoad = (x: number, z: number) => roads.reduce((n, l) => Math.min(n, distance(l, x, z) - Math.max(l.half, VERGE)), fields.reduce((n, f) => Math.min(n, Math.hypot(f.x - x, f.z - z) - f.r), Infinity));
   /** Takes in something that was laid out round its own middle, but for what would stand on a road. */
-  const details: Part[] = [], insides: NonNullable<Town['insides']> = [];
+  const details: Part[] = [], things: Fixture[] = [], people = peopleOf(place), insides: NonNullable<Town['insides']> = [];
   const bring = (x: number, z: number, from: { parts: Part[]; details: Part[]; insides?: Town['insides']; homes: Town['homes']; lanes: Town['lanes'] }, ways: Street[] = []) => {
     const gone = new Set<number | undefined>(), roots = new Map<Root, Root>(), moved = (r: Root | undefined) => { if (!r) return r; let to = roots.get(r); if (!to) roots.set(r, (to = { x: r.x + x, z: r.z + z })); return to; };
     for (const h of from.homes) { h.x += x; h.z += z; if (offRoad(h.x, h.z) < Math.hypot(h.w, h.d) / 2 - 8) gone.add(h.seed); else homes.push(h); }
@@ -108,7 +113,16 @@ export function* countrySteps(place: Place, set: Setting & { biome(x: number, z:
     const [x, z] = at, road = roads.find((l) => distance(l, x, z) < R), turn = road ? Math.atan2(road.bz - road.az, road.bx - road.ax) : s.turn, id = `${place.id}/${kind}${k}`;
     const sub = yield* planSteps({ ...place, id, type: 'village', importance: kind === 'village' ? 4 : 5 }, { ...hereOn(x, z, turn, R), ...(burns() && { fate: { ...ravaged, burnt: 0.9 } }) }, R);
     keep(x, z, R * 1.5, (u, v, w, d, t) => sub.free(u - x, v - z, w, d, t));
+    // Its wells, washing places and graves, inside the ground that is kept clear for it, off the road that comes by and out of its
+    // gate towers, which take no ground that commons.ts knows of. Asked before the village is moved to where it belongs.
+    const shared = (people && sub.commons) || [], there = shared.length ? new Walkable(sub) : null;
+    const room = shared.filter((c) => Math.hypot(c.x, c.z) + THINGS[c.name].long / 2 < R * 1.5 && offRoad(x + c.x, z + c.z) > THINGS[c.name].long / 2 + 2 && spread(c).every(([u, v]) => !there!.solid(u, v, 1.5)));
     bring(x, z, sub, sub.streets);
+    for (const c of room) {
+      const at: Fixture = { name: sub.empty && c.name === 'washing' ? 'dry-tank' : c.name, x: x + c.x, z: z + c.z, turn: c.turn, up: 0.04 };
+      details.push(...thingAt(at, people!));
+      things.push(at);
+    }
   }
 
   const strip = new Builder(rng, ground(0, 0), near.some((t) => t.run > 0) ? half : 100).ground;
@@ -161,7 +175,7 @@ export function* countrySteps(place: Place, set: Setting & { biome(x: number, z:
   }
   for (const p of parts) if (p.use !== Use.Field || !p.order) p.order = rng();
   const free: Town['free'] = (x, z, w, d, turn) => taken.every((t) => Math.hypot(t.x - x, t.z - z) > t.r || t.free(x, z, w, d, turn));
-  return { radius: half, parts, details, insides, homes, streets, lanes, blocked: set.blocked, trees: set.trees, free, urban: false, beds: false, spots };
+  return { radius: half, parts, details, solid: boxes({ things }), insides, homes, streets, lanes, blocked: set.blocked, trees: set.trees, free, urban: false, beds: false, spots };
 }
 
 /** A point in a thing's own axes: u along it, v across. */
