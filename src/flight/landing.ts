@@ -1,12 +1,12 @@
 // Going down to stand in a street, and up again.
 import type { Ctx, Place, XY } from '../contracts';
-import { footprints, isBlocked, standingSpot, type Spot } from '../layers/settlements/footprint';
+import { footprints, standingSpot, type Spot } from '../layers/settlements/footprint';
 import { CAMPS } from '../layers/settlements/camps';
 import { LONE } from '../layers/settlements/lone-places';
 import { isTown } from '../layers/settlements/size';
 import { isNamed } from '../story/changes';
 import { story } from '../story/date';
-import { AFOOT, type Rig } from './rig';
+import type { Rig } from './rig';
 import { clamp, RAD } from './view';
 
 const TOWNS = new Set(['city', 'town', 'village', 'farm', 'fortress', 'stedding']);
@@ -26,7 +26,6 @@ interface Goal { p: XY; /** Something to look at on arrival. */ facing?: XY; /**
 export class Landing {
   private from = 1.2;   // height in miles to go back up to
   private wait: { asked: XY; left: number; askIn: number; done: () => void } | null = null;
-  private walking = false;
 
   constructor(private readonly ctx: Ctx, private readonly rig: Rig) {}
 
@@ -36,11 +35,12 @@ export class Landing {
     this.wait = null;
   }
 
-  /** Without a point: the chief town near the middle of the screen, else the ground there. */
-  land(p?: XY): Promise<void> {
+  /** Without a point: the chief town near the middle of the screen, else the ground there. With a heading: right there, in no street. */
+  land(p?: XY, heading?: number): Promise<void> {
     const { rig } = this;
     this.cancel();
     if (rig.clear > 0.05) this.from = clamp(rig.clear, 0.3, 3);
+    if (p && heading !== undefined) return rig.flyTo(p, { land: heading });
     const asked = p ?? this.aim(), goal = this.goalAt(asked), spot = this.spotFor(goal), { town } = goal;
     const here = this.miles(rig.pos, goal.p) < 2 && rig.clear < 3; // towns far away forget their streets, but not where they stood
     if (spot || !town || !isTown(town) || (here && footprints.has(town.id))) return this.down(goal, spot);
@@ -62,7 +62,7 @@ export class Landing {
 
   /** `idle` is true while no hand is on the controls. */
   update(dt: number, idle: boolean) {
-    const { rig, wait } = this;
+    const { wait } = this;
     if (wait && !idle) this.cancel();
     else if (wait) {
       wait.left -= dt;
@@ -73,13 +73,6 @@ export class Landing {
       this.wait = null;
       void this.down(goal, spot).then(wait.done);
       return;
-    }
-    // Someone who came down through a roof steps out into the street.
-    if (rig.clear >= AFOOT) this.walking = false;
-    else if (idle && !rig.travelling && !this.walking && !rig.within) {
-      this.walking = true;
-      const out = isBlocked(rig.pos) ? rig.openNear(rig.pos, ASIDE / 2) : null;
-      if (out) void rig.flyTo(out, { land: rig.outlook(out, rig.heading), seconds: 0.8 });
     }
   }
 

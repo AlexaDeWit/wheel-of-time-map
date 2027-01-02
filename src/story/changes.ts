@@ -252,9 +252,9 @@ export const SUBJECTS: Record<string, Subject> = {
     { from: at('AMoL', 9), is: 'burnt', basis: 'guess', why: 'No book says when the fire went out.', src: [] },
   ] },
   // The throne in the Grand Hall: src/kits/andor/palace-rooms.ts.
-  'lion-throne': { place: 'caemlyn', turns: [
+  'lion-throne': { place: 'caemlyn', aloft: true, turns: [
     { from: at('LoC', 0), is: 'trophy', what: 'Rand holds audience in Caemlyn from a throne made of gilded Dragons. The Lion Throne stands on a pedestal behind him.', basis: 'book', why: 'We hear of it at the start of this book, and not on which day it was done.', src: book('LoC', 'prologue', 7, 16) },
-    { from: at('TPoD', 28), is: 'as-drawn', what: 'The Lion Throne is back in its place in Caemlyn, and the throne of Dragons is gone.', basis: 'book', src: book('TPoD', 28) },
+    { from: at('TPoD', 28), is: 'as-drawn', what: 'The Lion Throne is back in its place in Caemlyn, and the throne of Dragons is gone.', basis: 'book', why: 'This is the day when Elayne finds it so. Nobody tells when it was moved.', src: book('TPoD', 28) },
   ] },
   // Who stands at Elayne's door: src/kits/andor/palace-people.ts.
   guardswomen: { place: 'caemlyn', first: 'gone', turns: [
@@ -359,6 +359,12 @@ export const SUBJECTS: Record<string, Subject> = {
   ] },
   'rhuidean-fountains': { place: 'rhuidean', first: 'dry', turns: [
     { from: at('TFoH', 7), is: 'as-drawn', what: 'Water leaps in the fountains of Rhuidean, in the middle of the Waste.', basis: 'book', src: book('TFoH', 7) },
+  ] },
+  'alcair-dal-fair': { place: 'alcair-dal', first: 'gone', turns: [
+    { from: at('TSR', 49), is: 'gathering', what: 'The Goshien and the Shaarad have come to Alcair Dal before all the others. They have a blood feud, and only the peace that every clan owes this place stands between them.', basis: 'book', src: book('TSR', 49) },
+    { from: at('TSR', 57), is: 'as-drawn', what: 'Five camps look down on the fair in the hollow, yet hardly anybody is trading. Most of those who came are in the bowl, thousands of them, sitting on its slopes to hear the chiefs. Outside the gap the Taardad stand singing on both sides of the Shaido.', basis: 'book', src: book('TSR', 57) },
+    { from: at('TSR', 58), is: 'broken', what: 'Rain has fallen on Alcair Dal and turned its floor to mud. The Shaido are gone, and so are many from the other clans. Some of those threw down their spears and ran.', basis: 'book', src: book('TSR', 57, 58) },
+    { from: at('TFoH', 2), is: 'gone', basis: 'inferred', why: 'By then the clans are camped round Rhuidean.', src: book('TFoH', 2) },
   ] },
   avendesora: { place: 'rhuidean', turns: [
     { from: at('TSR', 58), is: 'burnt', what: 'Avendesora has burned. Its trunk is black, and there is not a leaf on its branches.', basis: 'book', src: book('TSR', 58) },

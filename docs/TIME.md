@@ -33,6 +33,7 @@ A town is laid out anew when something dated about it changes, and the old one s
 
 - **Ships in a harbour**: list them under `dated` in `world/harbours.json` by subject, with `harbour: true` on the subject, and lay the harbours again.
 - **Strangers who hold a town**: `heldAt` in `src/layers/townsfolk/who.ts` says which people they are and how full the streets are of both, and `posted` in `src/layers/settlements/falme.ts` puts guards at a door.
+- **A crowd that gathers**: `gathered` in `src/layers/settlements/alcair-dal.ts` gives every person a post, by kind (`Guard` in `acts.ts`), and `GUESTS` in `src/layers/townsfolk/rounds.ts` says who each kind is and how they wait.
 
 A part's `when` may begin with `!`, for what is only there while the subject isn't. A subject with `aloft: true` is drawn by a layer, so that the town isn't laid out again for it.
 
@@ -47,6 +48,8 @@ Rooms have dates too. An `inside` lists them in its `turns` and furnishes itself
 Each subject in `changes.ts` with `weather: true` is about the weather, and `src/story/seasons.ts` says what each of its states does to the land: dead grass, bare trees, idle fields, snow, scorched leaves, autumn colours, dry rivers, cloud, rain. Where two hold at once, the worse counts. The `season` layer lets it all come and go over a few seconds, and `src/core/season.ts` hands it to the shaders: `weatherAt(part)` for a place on the ground or water, `uHere` and `uHereToo` for plants and roofs, which only show near the camera. Nothing is laid out or built again for it.
 
 A place can go its own way. `ROUND` in `seasons.ts` lists such patches, whether their fields lie idle, their land stays green or their sky is open. The Green Man's garden is green all through the opening winter, and on its own last morning its leaves have fallen in the middle of everybody else's spring: that is the kind `fallen`. The shader has room for two places with idle fields at one date, and for one each of the green and the fallen.
+
+A garden on a height can be kept green by itself, as a `tended` patch in `TENDED` of `seasons.ts`. What stands higher than `over` feet above the town there stays in leaf, and the slope and the streets below it follow the weather. The Queen's garden in Caemlyn is one until spring comes, because an Aes Sedai has made it bloom (EotW 40). In the drought it wilts like any other (LoC 9).
 
 Woven keeps its dyes for all this in `src/styles/woven/winter.ts`. A style without `winter` and `weather` stays as it is, and one without the uniform `uGloom` keeps its clear sky. Trees that drop their leaves and crops that aren't sown yet are listed in `WEARS` in `src/trees/grow.ts`. A bare tree has the same triangles as a green one: one corner of each stays, and two draw back to the trunk.
 
@@ -76,6 +79,15 @@ Rain and snow fall round the camera in showers, drawn by `src/layers/season/fall
 Lightning comes with it wherever a state has `thunder`, and `src/layers/season/thunder.ts` draws it. In rain about half the bolts come down. Under the clouds of the last books, which bring thunder but hardly ever rain (TGS prologue, 35; ToM 2, 4, 21; AMoL 6, 13), nearly all of them stay up there. Flashes are seconds apart and die away softly, and whoever asks for less motion sees none. `gale` is the wind of the cemaros, and reaches as far as the south's winter rain. It drives the rain inland, bends the trees and keeps most ships in harbour (inferred from WH 29). The storm at Tear in CoT 24 came from the Spine of the World, and we let the sea's gales last beside it.
 
 Single storms last a chapter or two round one place, as `storm` patches: Four Kings (EotW 32), Toman Head (TGH 41), Illian (TDR 43), Tear (TDR 49) and the Two Rivers (TSR 40). How far each reaches is ours. Left out are the thunder with snow at Tar Valon (WH prologue), the short storm when the heat breaks (TPoD 10), and all storms that the Power made.
+
+## Marks for scenes
+
+A few scenes have a mark at the very spot, such as the place in the palace garden where Rand meets Elayne. They are the list `SCENES` in `src/story/scenes.ts`. A mark is a small slanted name that shows from a few hundred feet away at most, and only once the date has come to its chapter. A tap opens its card, which tells the scene in our own words, says what is our guess, and has a button to stand there. The place's own card lists its scenes under "Scenes from the story".
+
+- Keep them few. A mark is for a scene that people will go looking for.
+- Tie the spot to what it belongs to, not to numbers. This one is measured from Rand's seat on the wall (`src/kits/andor/palace-hill.ts`), so it moves along if the wall does.
+- Give `on` where a kit has raised the ground. Without it the name counts as lying under the hill, and vanishes when one stands beside it.
+- A test checks that nothing stands where the visitor is set down, and that they look at the right thing. Look at it yourself as well.
 
 ## Towns that burn or empty
 

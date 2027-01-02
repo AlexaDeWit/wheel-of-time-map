@@ -35,7 +35,8 @@ it('burns the south of Malden and spares the north', () => {
   const after = homes('malden', at('CoT', 9)), south = after.filter((h) => h.z > 250), north = after.filter((h) => h.z < -160);
   expect(south.filter((h) => h.was).length / south.length).toBeGreaterThan(0.8);
   expect(north.filter((h) => h.was).length).toBe(0);
-  expect(burnsAt({ burnt: 1, where: 'square' }, [0.5, 0.5])).toBe(0);
+  expect(burnsAt({ burnt: 1, where: 'square' }, [0.5, 0.5], 0.3)).toBe(0);
+  expect(burnsAt({ burnt: 1, where: 'square' }, [0.5, 0.5], 0.01)).toBe(1);
 });
 it('empties the streets of lost towns, and fills those of Salidar for a while', () => {
   expect(folkOf(place('caemlyn'), START)).toBe('andor');

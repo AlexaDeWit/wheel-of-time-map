@@ -11,7 +11,8 @@ import { bent } from '../../core/globe';
 import { FEET_PER_MILE, type Ctx, type Harbour, type Landmark, type Layer, type Place, type World, type XY } from '../../contracts';
 import { warmth } from '../../core/shader';
 import { isFilled, type Pad } from '../../core/pad';
-import { digGround, standingFt } from '../../core/ground';
+import { digGround, layGround, standingFt } from '../../core/ground';
+import { deckOf } from './decks';
 import { dugAt } from './dig';
 import { padsOf } from '../../core/pads';
 import { terracedAt, terracesOf } from '../../core/hills';
@@ -35,7 +36,7 @@ import { liftAt, WORKS } from './works';
 import { Walkable } from './spot';
 import { colour, EASE, Pool, type Claim, RISEN, stocked, uBlocks, uSeen, WET, type Show, type Stock } from './pool';
 import { AT, BLOCK, PART, RISES, ROW, useIn } from './stock';
-import { isWet, readLines, shoresMoved, shoresOf, survey, surveyCountry, surveyPort, wetNow, type Shores, type Clear } from './site';
+import { alongBridge, isWet, readLines, shoresMoved, shoresOf, survey, surveyCountry, surveyPort, wetNow, type Shores, type Clear } from './site';
 
 const BUDGET = { low: 16_000, mid: 24_000, high: 50_000 } as const; // far parts in view at once
 /** Triangles drawn at once. Over this, details come in later. */
@@ -98,12 +99,7 @@ async function clearCircles({ places, lines, meta }: World): Promise<Map<string,
     try {
       const model = (await load()).default as PlacedLandmark, { sizeFt } = model;
       if (model.river !== 'span') { out.set(p.id, { sizeFt, whole: true, land: model.isGround, circles: [{ pos: p.pos, r: sizeFt / 2 + 40 }] }); return; }
-      // A bridge: a line across the river, with room for a square at either end.
-      const { pos, turn, grow } = standAt(model, p.pos, rivers, meta.xMax - meta.xMin), half = (sizeFt / 2) * grow, n = Math.ceil(half / 250);
-      out.set(p.id, { sizeFt, whole: false, circles: Array.from({ length: 2 * n + 1 }, (_, k) => {
-        const along = ((k / n - 1) * half) / FEET_PER_MILE;
-        return { pos: [pos[0] + along * Math.cos(turn), pos[1] + along * Math.sin(turn)] as XY, r: k === 0 || k === 2 * n ? 440 * grow : 260 };
-      }) });
+      out.set(p.id, { sizeFt, whole: false, circles: alongBridge(standAt(model, p.pos, rivers, meta.xMax - meta.xMin), sizeFt) });
     } catch { /* the landmarks layer reports it */ }
   }));
   return out;
@@ -204,6 +200,8 @@ function* layOut(t: TownState): Generator<boolean, void> {
   if (t.laid) { desk.drop(t.laid.key); t.laid.lift(); }
   t.asked = 0;
   const lifts = paint.length ? [laying(t, paint)] : [], { pos } = t;
+  const deck = deckOf(t.place.id);
+  if (deck) lifts.push(layGround((p) => { const [x, z] = from(p), ft = Math.hypot(x, z) < deck.reach ? deck.ft(x, z) : 0; return ft > 0 ? ctx.terrain.elevFt(pos) + ft : null; }));
   for (const { id, x, z, turn, up, ground } of insides ?? []) { const at: XY = [pos[0] + x / FEET_PER_MILE, pos[1] - z / FEET_PER_MILE]; lifts.push(layRooms({ id, pos: at, turn, ground, elevFt: () => ctx.terrain.elevFt(at) + up })); }
   t.laid = { key, distant: far, urban, drowned: site.drowned, lift: () => { for (const lift of lifts) lift(); } };
   if (t.ready) { t.old = t.districts; for (const d of t.old) for (const what of NEARBY) if (d[what] && !d[what].stock) leave(d, what); } else letGo(t.districts);

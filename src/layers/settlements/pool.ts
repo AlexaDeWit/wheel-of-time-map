@@ -9,7 +9,7 @@ import { eyed, sceneUniforms, seedOf, turned, warm, type F, type V3 } from '../.
 import { SEEN as OWN, Use, USES } from './basics';
 import { AT, BLOCK, DYED, kindIn, LOST, PAINT, PART, RISES, ROW, STEPS, upTo, useIn, whatOf, WHATS, type Numbers } from './stock';
 import { brought, shape, type Shape } from './shapes';
-import { uHere } from '../../core/season';
+import { tended, uHere } from '../../core/season';
 import { dyeTrees, grownTree, LUSH, shapesOf, shapeAt, wind } from '../../trees/grow';
 import { treeOf, type TreeShape } from './trees';
 
@@ -105,9 +105,9 @@ const placing = (pool: Picked): Placing => (p0) => {
   const level = turned(axes, vec3(p.x, 0, p.z)).mul(vec3(1, uExaggeration, 1)).toVar();
   const up = p.y.mul(ax.w).mul(mix(lod.y, 1, own)).add(mix(lod.z, az.w, own).mul(select(stands, size, come))).sub(select(rises, ax.w.mul(1.05).mul(float(1).sub(size)), 0));
   const local = level.add(vec3(0, up, 0));
-  const dyed = mix(unpacked(abs(paintFar)), unpacked(paint), own).toVar(), wilted = select(paintFar.lessThan(0), uHere.x, 0);
+  const dyed = mix(unpacked(abs(paintFar)), unpacked(paint), own).toVar(), at = root.add(local).toVar() as V3, wilted = select(paintFar.lessThan(0), uHere.x.mul(float(1).sub(tended(at, at.y.add(uEyeY).div(uExaggeration) as F))), 0);
   return {
-    fromEye: root.add(local).mul(float(1).sub(t1.x)), axes, seed, first,
+    fromEye: at.mul(float(1).sub(t1.x)), axes, seed, first,
     tint: mix(mix(dyed, uTurf.mul(dot(dyed, GREY)), wilted), uSnow.xyz, select(paintFar.lessThan(0), smoothstep(0.14, 0.6, uHere.w).mul(uSnow.w), 0)).mul(select(pane, 1, band)),
   };
 };
@@ -115,7 +115,7 @@ const placing = (pool: Picked): Placing => (p0) => {
 /** Stands a tree (src/trees) on the ground. It grows from its foot, and its leaves and boughs ease out of it with nearness. */
 const planting = (pool: Picked): Placing => (p0) => {
   const { ax, az, paint, root, size, seed } = standing(pool.thing()), axes: [V3, V3, V3] = [ax.xyz, vec3(0, ax.w, 0), az.xyz];
-  const far = length(root).div(ax.w).toVar() as F, { at, tint } = grownTree(p0, far, uTrees.y, uTrees.x, seed), blown = wind(at, seed, float(1).sub(smoothstep(uTrees.x, uTrees.y, far)), axes);
+  const far = length(root).div(ax.w).toVar() as F, { at, tint } = grownTree(p0, far, uTrees.y, uTrees.x, seed, tended(root, root.y.add(uEyeY).div(sceneUniforms.uExaggeration).add(az.w) as F)), blown = wind(at, seed, float(1).sub(smoothstep(uTrees.x, uTrees.y, far)), axes);
   return { fromEye: root.add(turned(axes, at.add(blown)).add(vec3(0, az.w, 0)).mul(size)), axes, seed, tint: tint.mul(unpacked(paint)), local: at };
 };
 
