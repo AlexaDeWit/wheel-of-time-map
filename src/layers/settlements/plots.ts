@@ -92,7 +92,8 @@ export function* clear<S extends Street>(streets: readonly S[], plots: readonly 
   const out: S[] = [], sides = plots.map((p) => ({ ...p, c: Math.cos(p.turn), s: Math.sin(p.turn), far: Math.hypot(p.w, p.d) / 2 }));
   for (const [i, st] of streets.entries()) {
     if (i % 60 === 0) yield;
-    const near = sides.filter((p) => st.pts.some((b, k) => k > 0 && Math.hypot((b[0] + st.pts[k - 1][0]) / 2 - p.x, (b[1] + st.pts[k - 1][1]) / 2 - p.z) < p.far + st.width + Math.hypot(b[0] - st.pts[k - 1][0], b[1] - st.pts[k - 1][1]) / 2));
+    const [xs, zs] = [0, 1].map((k) => st.pts.map((p) => p[k])), x0 = Math.min(...xs), x1 = Math.max(...xs), z0 = Math.min(...zs), z1 = Math.max(...zs), room = st.width + 1 + Math.hypot(x1 - x0, z1 - z0) / 2;
+    const near = sides.filter((p) => p.x > x0 - p.far - room && p.x < x1 + p.far + room && p.z > z0 - p.far - room && p.z < z1 + p.far + room && st.pts.some((b, k) => k > 0 && Math.hypot((b[0] + st.pts[k - 1][0]) / 2 - p.x, (b[1] + st.pts[k - 1][1]) / 2 - p.z) < p.far + st.width + Math.hypot(b[0] - st.pts[k - 1][0], b[1] - st.pts[k - 1][1]) / 2));
     const inside = ([x, z]: P2) => near.some((p) => Math.abs((x - p.x) * p.c + (z - p.z) * p.s) < p.w / 2 && Math.abs((z - p.z) * p.c - (x - p.x) * p.s) < p.d / 2);
     if (!near.length) { out.push(st); continue; }
     let run: P2[] = [];

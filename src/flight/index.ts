@@ -11,6 +11,7 @@ import { Door } from './door';
 import { Gestures } from './gestures';
 import { Indoors } from './indoors';
 import { Landing } from './landing';
+import { Notice } from './notice';
 import { AFOOT, MIN_CLEAR, Rig, type Pose } from './rig';
 import { dropKeys, listenForKeys, readSteering } from './steering';
 import { RAD } from './view';
@@ -37,6 +38,7 @@ let gestures: Gestures;
 let landing: Landing;
 let indoors: Indoors;
 let door: Door;
+let notice: Notice;
 let enabled = true;
 let northward = false;
 let moves = 0;
@@ -128,11 +130,12 @@ const flight: ServiceLayer<FlightService> = {
     mine.calm = still.matches;
     still.addEventListener('change', () => { mine.calm = still.matches; }, { signal });
     landing = new Landing(c, mine);
+    notice = new Notice(c.ui, () => { takeOver(); landing.cancel(); });
     const touched = () => { takeOver(); landing.cancel(); controls.dismissHint(); };
     const faceNorth = () => { mine.stop(); northward = true; };
     controls = new Controls(c.ui, touched, faceNorth, () => { void (mine.clear < AFOOT || house.indoors ? outside(() => landing.rise()) : landing.land()); });
     door = new Door(c.ui, goThrough, goTo, signal);
-    gestures = new Gestures(c.renderer.domElement, mine, touched, (p) => { void landing.land(p); }, signal, (gear) => controls.showSpeed(gear));
+    gestures = new Gestures(c.renderer.domElement, mine, () => { takeOver(); landing.held(); controls.dismissHint(); }, (p) => { void landing.land(p); }, signal, (gear) => controls.showSpeed(gear));
     listenForKeys(() => enabled, touched, faceNorth, signal);
     addEventListener('blur', () => controls.drop(), { signal });
     service.enabled = enabled;
@@ -157,6 +160,7 @@ const flight: ServiceLayer<FlightService> = {
     }
     indoors.settle();
     if (indoors.pressed && !leaving) { takeOver(); void outside(); }
+    notice.update(dt, landing.waitsFor?.name);
     door.update(leaving ? null : indoors.offer, () => indoors.rooms);
     ctx.ui.classList.toggle('indoors', house.indoors);
     if (steer.turn) northward = false;
@@ -171,6 +175,6 @@ const flight: ServiceLayer<FlightService> = {
     controls.update(rig.heading, rig.clear < AFOOT, house.indoors);
   },
   restyle() {},
-  dispose() { off.abort(); controls.dispose(); door.dispose(); },
+  dispose() { off.abort(); controls.dispose(); door.dispose(); notice.dispose(); },
 };
 export default flight;

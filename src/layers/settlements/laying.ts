@@ -98,8 +98,8 @@ export function* laySteps(place: Place, town: Town, solid: (x: number, z: number
   // Large stones for a great square. Small ones would be too many to draw.
   if (chief && town.urban) for (const p of town.parts) if (p.mat === PAVING && isGround(p)) squares.push({ x: p.x, z: p.z, turn: p.turn, w: p.w, d: p.d, bare: p.bare, stones: { ...chief, kerb: undefined, drain: undefined, ...(p.bare !== undefined && { wear: 0 }), ...(Math.min(p.w, p.d) > 260 && { kind: 'block' }) }, seed: hashText(`${place.id} square ${p.x | 0}`) });
   if (town.urban) for (const m of town.markets ?? []) { const q = boxOf(m.ring); squares.push({ ...q, w: q.long, d: q.wide, ring: m.ring, stones: m.way !== Way.Paved ? null : chief && { ...chief, kerb: undefined, drain: undefined, ...(q.wide > 260 && { kind: 'block' as const }) }, seed: hashText(`${place.id} market ${q.x | 0}`) }); }
-  const named = (town.named ?? []).map((p) => ({ ...p, c: Math.cos(p.turn), s: Math.sin(p.turn) }));
-  const kept = (x: number, z: number, room: number) => named.some((p) => Math.abs((x - p.x) * p.c + (z - p.z) * p.s) < p.w / 2 + room && Math.abs((z - p.z) * p.c - (x - p.x) * p.s) < p.d / 2 + room);
+  const named = (town.named ?? []).map((p) => ({ ...p, c: Math.cos(p.turn), s: Math.sin(p.turn), far: (p.w + p.d) / 2 + 1 }));
+  const kept = (x: number, z: number, room: number) => named.some((p) => Math.abs(x - p.x) < p.far + 2 * room && Math.abs(z - p.z) < p.far + 2 * room && Math.abs((x - p.x) * p.c + (z - p.z) * p.s) < p.w / 2 + room && Math.abs((z - p.z) * p.c - (x - p.x) * p.s) < p.d / 2 + room);
   const stand = (way: Line, width: number, seed: number, life: 'trade' | 'home' | 'none', busy: number, lit: boolean, stones: Stones | null, clear: (x: number, z: number) => boolean, only?: -1) => {
     const most = Math.min(STRIP, width * SHARE), up = standing(stones);
     for (const t of along({ way, width, people, life, busy, lit, only, most, rng: seeded(seed), but: (s, side) => { const p = way.beside(s, side * (width / 2 - most / 2)); return !clear(p.x, p.z) || kept(p.x, p.z, CROSSING); } })) {
@@ -140,7 +140,7 @@ export function* laySteps(place: Place, town: Town, solid: (x: number, z: number
   yield;
   return { near, people, stretches, squares, things: things.filter((t) => !gone.has(t) && !(empty && (SOLD_FROM.has(t.name) || t.name === 'sedan'))) };
 }
-const within = (q: Square, x: number, z: number, more: number): boolean => { if (q.ring) return Math.hypot(x - q.x, z - q.z) < (q.w + q.d) / 2 + more && (inRing(q.ring, x, z) ? more >= 0 || toRing(q.ring, x, z) > -more : more > 0 && toRing(q.ring, x, z) < more); const c = Math.cos(q.turn), s = Math.sin(q.turn); return Math.abs((x - q.x) * c + (z - q.z) * s) < q.w / 2 + more && Math.abs((z - q.z) * c - (x - q.x) * s) < q.d / 2 + more; };
+const within = (q: Square, x: number, z: number, more: number): boolean => { const room = (q.w + q.d) / 2 + 2 * Math.max(0, more) + 1; if (Math.abs(x - q.x) > room || Math.abs(z - q.z) > room) return false; /* most are, and a city asks a million times */ if (q.ring) return Math.hypot(x - q.x, z - q.z) < (q.w + q.d) / 2 + more && (inRing(q.ring, x, z) ? more >= 0 || toRing(q.ring, x, z) > -more : more > 0 && toRing(q.ring, x, z) < more); const c = Math.cos(q.turn), s = Math.sin(q.turn); return Math.abs((x - q.x) * c + (z - q.z) * s) < q.w / 2 + more && Math.abs((z - q.z) * c - (x - q.x) * s) < q.d / 2 + more; };
 
 /** Calls back with points all over what has stones, and with each thing: a part of town that has nothing else needs a district for them. */
 export function reached({ stretches, squares, things }: Laying, step: number, at: (x: number, z: number, thing: boolean) => void) {

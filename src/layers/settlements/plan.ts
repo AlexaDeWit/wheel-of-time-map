@@ -663,10 +663,10 @@ function sights(chart: Chart | undefined, hills: ReturnType<typeof hillsOf>): (x
 /** A great street in lengths, with or without green down its middle. There is none before a gate or where another great street
  *  comes in, so that both halves join there, and every few hundred feet one can cross. Through a gate the street is as wide as the arch. */
 function* lengths(chart: Chart, v: Chart['avenues'][number], R: number): Generator<{ pts: P2[]; width: number; green: boolean }> {
-  const feet = (pts: readonly P2[]) => pts.map(([x, z]): P2 => [x * R, z * R]), own = feet(v.pts), others = chart.avenues.filter((o) => o !== v).map((o) => ({ pts: feet(o.pts), room: (o.width + v.width * GREEN) / 2 + 50 }));
+  const feet = (pts: readonly P2[]) => pts.map(([x, z]): P2 => [x * R, z * R]), own = feet(v.pts), others = chart.avenues.filter((o) => o !== v).map((o) => { const pts = feet(o.pts), room = (o.width + v.width * GREEN) / 2 + 50, [xs, zs] = [0, 1].map((k) => pts.map((p) => p[k])); return { pts, room, x0: Math.min(...xs) - room, z0: Math.min(...zs) - room, x1: Math.max(...xs) + room, z1: Math.max(...zs) + room }; });
   const line = [...walk(own, () => 30)].map(([x, z]): P2 => [x, z]), gate = (p: P2) => v.gate ? Math.hypot(p[0] - own[0][0], p[1] - own[0][1]) : Infinity;
   line.push(own[own.length - 1]);
-  const isGreen = (p: P2, i: number) => v.planted === true && i > 2 && i < line.length - 3 && gate(p) > v.width + 220 && (i * 30) % 780 > 70 && !others.some((o) => o.pts.some((q, k) => k > 0 && off(...p, o.pts[k - 1], q) < o.room));
+  const isGreen = (p: P2, i: number) => v.planted === true && i > 2 && i < line.length - 3 && gate(p) > v.width + 220 && (i * 30) % 780 > 70 && !others.some((o) => p[0] > o.x0 && p[0] < o.x1 && p[1] > o.z0 && p[1] < o.z1 && o.pts.some((q, k) => k > 0 && off(p[0], p[1], o.pts[k - 1], q) < o.room));
   if (v.gate) yield { pts: [own[0], ...line.filter((p) => gate(p) < v.width / 2 + 60)], width: Math.min(v.width, chart.quilt ? 58 : 40), green: false };
   const rest = line.map((p, i) => ({ p, green: isGreen(p, i) })).filter(({ p }) => gate(p) > v.width / 2 + 24);
   for (let i = 0; i < rest.length - 1;) {
