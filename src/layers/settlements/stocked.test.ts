@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import neutral from '../../styles/neutral';
 import { Use, type Part } from './plan';
 import { roomOn, stockedNow } from './pool';
-import { AT, LOST, Names, numberSteps, PART, STEPS } from './stock';
+import { AT, kindIn, LOST, Names, numberSteps, PART, SEEDS, STEPS, useIn, whatOf, WHATS } from './stock';
 
 it('gives a part no size when there is no room for its shape, so that no other shows in its place', () => {
   const part = (shape: 'block' | 'dome'): Part => ({ shape, mat: 'stone', use: Use.Mark, x: 5, z: 7, turn: 0.3, w: 20, h: 30, d: 10, up: 0, shade: 1, order: 0 });
@@ -11,12 +11,12 @@ it('gives a part no size when there is no room for its shape, so that no other s
   while (!step.done) step = work.next();
   const { data, n } = stockedNow(step.value, keys.list.map((k) => (k.startsWith('dome') ? -1 : 3)), mats.list, neutral);
   expect(n).toBe(2);
-  const tall = [0, 1].map((i) => data[i * PART + AT.tall]), at = [0, 1].map((i) => data.slice(i * PART, i * PART + AT.up));
+  const tall = [0, 1].map((i) => data[i * PART + AT.tall]), at = [0, 1].map((i) => data.slice(i * PART, i * PART + AT.what));
   const lost = tall.indexOf(0), kept = 1 - lost;
-  expect([...at[lost]]).toEqual(Array(AT.up).fill(0));
-  expect(data[lost * PART + AT.kind]).toBe(0);
+  expect([...at[lost]]).toEqual(Array(AT.what).fill(0));
+  expect(kindIn(data[lost * PART + AT.what])).toBe(0);
   expect(tall[kept]).toBeGreaterThan(0);
-  expect(data[kept * PART + AT.kind]).toBe(3);
+  expect(kindIn(data[kept * PART + AT.what])).toBe(3);
 });
 
 it.each(['low', 'mid', 'high'] as const)('keeps every buffer on the card within what a browser allows on %s', (tier) => {
@@ -44,4 +44,11 @@ it('keeps the place of a part to a few hundred-thousandths of a foot', () => {
     expect(Math.abs((data[i * PART + AT.x] + rest[0]) * 6000 - p.x)).toBeLessThan(2e-6);
     expect(Math.abs((data[i * PART + AT.z] + rest[1]) * 6000 - p.z)).toBeLessThan(2e-6);
   });
+});
+it('keeps the kind, use and seed of a part whole in one number, for all the kinds that towns can name', () => {
+  for (const kind of [0, 1, 777, roomOn('high').most - 1, 3_600]) for (let use = 0; use < WHATS; use++) for (const seed of [0, 0.37, 1]) {
+    const what = Math.fround(whatOf(kind, use, seed));
+    expect([kindIn(what), useIn(what)]).toEqual([kind, use]);
+    expect(Math.abs((what % 1) - seed)).toBeLessThanOrEqual(2 / SEEDS);
+  }
 });
