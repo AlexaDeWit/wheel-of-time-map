@@ -5,13 +5,13 @@
   "cultures": ["tairen"],
   "places": [],
   "details": [
-    {"about": "town", "what": "Streets snake between peaked roofs of slate and tile. Outside the wall the ground is flat and muddy, and people leave their clogs at the door.", "basis": "book", "src": [{"book": "TDR", "ch": 48}, {"book": "TDR", "ch": 49}, {"book": "TGS", "ch": 42}]},
-    {"about": "power", "what": "High Lords rule together from the Stone, and lords look on commoners as lesser beings.", "basis": "book", "src": [{"book": "TSR", "ch": 2}, {"book": "World"}]},
-    {"about": "town", "what": "Other towns stay small because the High Lords tax any that begins to rival the city.", "basis": "book", "src": [{"book": "World"}]},
-    {"about": "dress", "what": "Widows wear white.", "basis": "book", "src": [{"book": "World"}]},
-    {"about": "work", "what": "Carters walk beside their oxen with long goads of pale, ridged wood.", "basis": "book", "src": [{"book": "TDR", "ch": 48}]},
-    {"about": "work", "what": "The olive groves of the south belong to the High Lords, not to those who work them. Tear is famous too for its horses.", "basis": "book", "src": [{"book": "TSR", "ch": 22}, {"book": "LoC", "ch": 20}, {"book": "World"}]},
-    {"about": "neighbours", "what": "Illian is the old enemy. The Aiel are feared and hated.", "basis": "book", "src": [{"book": "Companion"}, {"book": "TSR", "ch": 3}]}
+    {"about": "town", "what": "The streets snake about between peaked roofs of slate and tile. Outside the wall the ground is flat and all mud, and people leave their clogs at the door.", "basis": "book", "src": [{"book": "TDR", "ch": 48}, {"book": "TDR", "ch": 49}, {"book": "TGS", "ch": 42}]},
+    {"about": "power", "what": "The High Lords rule together from the Stone. To a lord, commoners are lesser beings.", "basis": "book", "src": [{"book": "TSR", "ch": 2}, {"book": "World"}]},
+    {"about": "town", "what": "The other towns stay small, since any that begins to rival the city is taxed for it by the High Lords.", "basis": "book", "src": [{"book": "World"}]},
+    {"about": "dress", "what": "A widow wears white.", "basis": "book", "src": [{"book": "World"}]},
+    {"about": "work", "what": "The carters walk beside their oxen, and carry long goads of a pale, ridged wood.", "basis": "book", "src": [{"book": "TDR", "ch": 48}]},
+    {"about": "work", "what": "In the south are the olive groves, which belong to the High Lords and not to those who work them. And Tear is famous for its horses.", "basis": "book", "src": [{"book": "TSR", "ch": 22}, {"book": "LoC", "ch": 20}, {"book": "World"}]},
+    {"about": "neighbours", "what": "Illian is the old enemy. The Aiel they fear, and hate.", "basis": "book", "src": [{"book": "Companion"}, {"book": "TSR", "ch": 3}]}
   ],
   "above": [
     {"what": "Muddy lanes outside the wall, under slate and tile roofs with sharp corners.", "basis": "book", "src": [{"book": "TDR", "ch": 48}], "drawn": []},

@@ -5,13 +5,13 @@
   "cultures": ["amadician"],
   "places": [],
   "details": [
-    {"about": "homes", "what": "Farmhouses are of stone under thatch, among fields fenced with stone.", "basis": "book", "src": [{"book": "TFoH", "ch": 8}]},
-    {"about": "homes", "what": "A great manor stands on an old stone base fifty feet high, but the house on top is ornate timber. The king’s law asks for wood.", "basis": "book", "src": [{"book": "TFoH", "ch": 13}]},
-    {"about": "power", "what": "A king sits in the Seranda Palace, while the Children of the Light in their fortress hold the real power.", "basis": "book", "src": [{"book": "Companion"}]},
-    {"about": "customs", "what": "To channel is a crime here, and a woman who trained in the White Tower is an outlaw.", "basis": "book", "src": [{"book": "TFoH", "ch": 9}, {"book": "TFoH", "ch": 18}, {"book": "Companion"}]},
-    {"about": "dress", "what": "Countrymen go in plain black, buttoned to the neck.", "basis": "book", "src": [{"book": "ACoS", "ch": 14}]},
-    {"about": "work", "what": "Weaving and dyeing are the main crafts.", "basis": "book", "src": [{"book": "Companion"}]},
-    {"about": "neighbours", "what": "Sober dress and timber halls set it apart from white-walled, quarrelsome Ebou Dar next door.", "basis": "inferred", "src": [{"book": "ACoS", "ch": 14}, {"book": "TFoH", "ch": 13}], "why": "Our comparison of two descriptions."}
+    {"about": "homes", "what": "Farmhouses are of stone, with thatch on top, and the fields around them are fenced with stone too.", "basis": "book", "src": [{"book": "TFoH", "ch": 8}]},
+    {"about": "homes", "what": "Under a great manor there is an old stone base, fifty feet high. But the king’s law asks for wood, and so the house that stands on it is ornate timber.", "basis": "book", "src": [{"book": "TFoH", "ch": 13}]},
+    {"about": "power", "what": "A king sits in the Seranda Palace. The real power, however, is with the Children of the Light in their fortress.", "basis": "book", "src": [{"book": "Companion"}]},
+    {"about": "customs", "what": "It is a crime here to channel, and any woman who trained in the White Tower is an outlaw.", "basis": "book", "src": [{"book": "TFoH", "ch": 9}, {"book": "TFoH", "ch": 18}, {"book": "Companion"}]},
+    {"about": "dress", "what": "Countrymen dress in plain black, and button it to the neck.", "basis": "book", "src": [{"book": "ACoS", "ch": 14}]},
+    {"about": "work", "what": "The main crafts are weaving, and the dyeing of cloth.", "basis": "book", "src": [{"book": "Companion"}]},
+    {"about": "neighbours", "what": "White-walled Ebou Dar, next door, is quick to quarrel. Here they dress soberly, and build their halls of timber.", "basis": "inferred", "src": [{"book": "ACoS", "ch": 14}, {"book": "TFoH", "ch": 13}], "why": "Our comparison of two descriptions."}
   ],
   "above": [
     {"what": "Timber manors with red tiles and balconies, perched on old stone walls.", "basis": "book", "src": [{"book": "TFoH", "ch": 13}], "drawn": []},

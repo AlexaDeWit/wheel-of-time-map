@@ -5,14 +5,14 @@
   "cultures": ["domani"],
   "places": [],
   "details": [
-    {"about": "homes", "what": "In Bandar Eban square wooden houses stand in rows, stacked like a child’s blocks, with ridges around their upper storeys.", "basis": "book", "src": [{"book": "TGS", "ch": 29}, {"book": "TGS", "ch": 31}]},
-    {"about": "town", "what": "Streets are of packed earth with boardwalks along them, and the city slopes down to the chief port of the northwest.", "basis": "book", "src": [{"book": "TGS", "ch": 29}, {"book": "TGS", "ch": 31}]},
-    {"about": "town", "what": "Banners hang over every building, some to name a family, some to name a trade.", "basis": "book", "src": [{"book": "TGS", "ch": 29}]},
-    {"about": "power", "what": "A Council of Merchants chooses the king or queen, and can remove them. Most of its members are women.", "basis": "book", "src": [{"book": "CoT", "ch": "glossary"}, {"book": "Companion"}]},
-    {"about": "dress", "what": "Men grow long thin mustaches and wear earrings. Women are known for thin, clinging gowns, and some nobles for a beauty mark on the cheek.", "basis": "book", "src": [{"book": "LoC", "ch": 10}, {"book": "ACoS", "ch": 14}, {"book": "WH", "ch": 16}, {"book": "TGS", "ch": 37}]},
-    {"about": "work", "what": "Trade is women’s business before it is men’s. They deal in carpets and glass, and a fleet guards the coast.", "basis": "book", "src": [{"book": "Companion"}]},
-    {"about": "food", "what": "At table they use slender sticks called sursa.", "basis": "book", "src": [{"book": "Companion"}]},
-    {"about": "neighbours", "what": "Arad Doman and Tarabon have long quarrelled over Almoth Plain, which lies between them.", "basis": "book", "src": [{"book": "TGH", "ch": 9}, {"book": "World"}]}
+    {"about": "homes", "what": "In Bandar Eban the houses are wooden and square, and stand in rows like a child’s blocks stacked up. Ridges run around their upper storeys.", "basis": "book", "src": [{"book": "TGS", "ch": 29}, {"book": "TGS", "ch": 31}]},
+    {"about": "town", "what": "The city slopes down to its harbour, which is the chief port of the northwest. Its streets are packed earth, and people keep to the boardwalks beside them.", "basis": "book", "src": [{"book": "TGS", "ch": 29}, {"book": "TGS", "ch": 31}]},
+    {"about": "town", "what": "Over every building hangs a banner, one to name a family, the next to name a trade.", "basis": "book", "src": [{"book": "TGS", "ch": 29}]},
+    {"about": "power", "what": "A Council of Merchants chooses the king or the queen, and can unseat them again. Most of its members are women.", "basis": "book", "src": [{"book": "CoT", "ch": "glossary"}, {"book": "Companion"}]},
+    {"about": "dress", "what": "Men wear earrings, and grow their mustaches long and thin. Women are known for gowns that are thin too, and that cling, and some nobles for a beauty mark on the cheek.", "basis": "book", "src": [{"book": "LoC", "ch": 10}, {"book": "ACoS", "ch": 14}, {"book": "WH", "ch": 16}, {"book": "TGS", "ch": 37}]},
+    {"about": "work", "what": "Trade is a woman’s business here before it is a man’s. They deal in carpets and glass, and a fleet guards the coast.", "basis": "book", "src": [{"book": "Companion"}]},
+    {"about": "food", "what": "They eat with sursa, which are two slender sticks.", "basis": "book", "src": [{"book": "Companion"}]},
+    {"about": "neighbours", "what": "Between Arad Doman and Tarabon lies Almoth Plain, and they have long quarrelled over it.", "basis": "book", "src": [{"book": "TGH", "ch": 9}, {"book": "World"}]}
   ],
   "above": [
     {"what": "Hundreds of long banners above square roofs, falling towards the harbour.", "basis": "book", "src": [{"book": "TGS", "ch": 29}], "drawn": []},

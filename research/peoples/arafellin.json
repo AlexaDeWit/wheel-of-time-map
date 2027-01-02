@@ -5,13 +5,13 @@
   "cultures": ["arafellin"],
   "places": [],
   "details": [
-    {"about": "town", "what": "Shol Arbela was built by human hands, not by Ogier, and is called the City of Ten Thousand Bells.", "basis": "book", "src": [{"book": "LoC", "ch": 20}, {"book": "KoD", "ch": 9}]},
-    {"about": "dress", "what": "Men and women wear a braid over each ear, often hung with silver bells. Bells are sewn to coats too.", "basis": "book", "src": [{"book": "NS", "ch": 4}, {"book": "NS", "ch": 19}, {"book": "LoC", "ch": 42}, {"book": "Companion"}]},
-    {"about": "dress", "what": "Women may wear a veil inside the walls, as long as it can be seen through.", "basis": "book", "src": [{"book": "Companion"}]},
-    {"about": "power", "what": "A king rules, though certain matters always belong to the queen.", "basis": "book", "src": [{"book": "Companion"}]},
-    {"about": "customs", "what": "Arafellin will go to extremes to pay a debt of honour, and are quick to call a duel.", "basis": "book", "src": [{"book": "Companion"}]},
-    {"about": "work", "what": "They trade gems, alum, timber and furs.", "basis": "book", "src": [{"book": "Companion"}]},
-    {"about": "neighbours", "what": "They share the lit streets, bare faces and signal towers of the other Borderlands. The bells and braids are their own.", "basis": "inferred", "src": [{"book": "NS", "ch": 15}, {"book": "NS", "ch": 19}, {"book": "World"}], "why": "The first habits are told of all the Borderlands; no other people wears the bells."}
+    {"about": "town", "what": "It was human hands that built Shol Arbela, and not the Ogier’s. People call it the City of Ten Thousand Bells.", "basis": "book", "src": [{"book": "LoC", "ch": 20}, {"book": "KoD", "ch": 9}]},
+    {"about": "dress", "what": "Men and women alike wear a braid over each ear, often hung with silver bells, and have more bells sewn to their coats.", "basis": "book", "src": [{"book": "NS", "ch": 4}, {"book": "NS", "ch": 19}, {"book": "LoC", "ch": 42}, {"book": "Companion"}]},
+    {"about": "dress", "what": "Inside the walls a woman may wear a veil, so long as it can be seen through.", "basis": "book", "src": [{"book": "Companion"}]},
+    {"about": "power", "what": "A king rules, though there are matters that always belong to the queen.", "basis": "book", "src": [{"book": "Companion"}]},
+    {"about": "customs", "what": "There is not much that Arafellin won’t do to pay a debt of honour, and it takes little to bring them to a duel.", "basis": "book", "src": [{"book": "Companion"}]},
+    {"about": "work", "what": "Out of Arafel come gems, alum, timber and furs.", "basis": "book", "src": [{"book": "Companion"}]},
+    {"about": "neighbours", "what": "Lit streets, bare faces and signal towers they share with the rest of the Borderlands. The bells and the braids are theirs alone.", "basis": "inferred", "src": [{"book": "NS", "ch": 15}, {"book": "NS", "ch": 19}, {"book": "World"}], "why": "The first habits are told of all the Borderlands; no other people wears the bells."}
   ],
   "above": [
     {"what": "Bell towers on the skyline of Shol Arbela.", "basis": "inferred", "src": [{"book": "KoD", "ch": 9}], "why": "The name tells of ten thousand bells, not of where they hang.", "drawn": []}

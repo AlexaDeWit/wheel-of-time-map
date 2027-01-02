@@ -5,16 +5,16 @@
   "cultures": ["shienaran"],
   "places": [],
   "details": [
-    {"about": "homes", "what": "Roofs are steep and shingled and run nearly to the ground, with chimneys set at an angle, so that snow slides off.", "basis": "book", "src": [{"book": "EotW", "ch": 46}, {"book": "TGH", "ch": 3}]},
-    {"about": "town", "what": "Around Fal Dara a full mile is kept bare, so nothing can creep up to the wall. In all the Borderlands the law forbids hiding your face inside a town.", "basis": "book", "src": [{"book": "EotW", "ch": 46}, {"book": "NS", "ch": 15}, {"book": "Companion"}]},
-    {"about": "town", "what": "Lamps burn on every street and alley through the night, as in all the Borderlands, because Myrddraal come out of shadows.", "basis": "book", "src": [{"book": "NS", "ch": 15}, {"book": "NS", "ch": 19}]},
-    {"about": "power", "what": "A king rules from Fal Moran. In a great house the shatayan runs the household.", "basis": "book", "src": [{"book": "Companion"}]},
-    {"about": "dress", "what": "Fighting men shave their heads except for one topknot.", "basis": "book", "src": [{"book": "EotW", "ch": 46}]},
-    {"about": "customs", "what": "Baths are large, tiled and shared by all, and rank is left at the door.", "basis": "book", "src": [{"book": "TGH", "ch": 2}]},
-    {"about": "customs", "what": "In a keep the women have their own apartments, which no man enters without leave.", "basis": "book", "src": [{"book": "TGH", "ch": 4}, {"book": "TGH", "ch": 8}]},
-    {"about": "work", "what": "They trade timber, furs and the gems called firedrops.", "basis": "book", "src": [{"book": "Companion"}]},
-    {"about": "death", "what": "The dead go into the earth with no coffin and no shroud. They call it the last embrace of the mother.", "basis": "book", "src": [{"book": "TGH", "ch": 10}]},
-    {"about": "neighbours", "what": "All four Borderlands are bound to guard the Blight, and pass warnings by chains of towers with mirrors by day and fires by night.", "basis": "book", "src": [{"book": "World"}, {"book": "ToM", "ch": "prologue"}]}
+    {"about": "homes", "what": "The roofs are shingled and steep, and come down nearly to the ground, with the chimneys set at a slant, so that the snow slides off.", "basis": "book", "src": [{"book": "EotW", "ch": 46}, {"book": "TGH", "ch": 3}]},
+    {"about": "town", "what": "Around Fal Dara a full mile is kept bare, and nothing can creep up to the wall unseen. Inside a town nobody may hide their face, and that is the law in all the Borderlands.", "basis": "book", "src": [{"book": "EotW", "ch": 46}, {"book": "NS", "ch": 15}, {"book": "Companion"}]},
+    {"about": "town", "what": "All night lamps burn in every street and alley, here and in the other Borderlands, for it is out of shadows that Myrddraal come.", "basis": "book", "src": [{"book": "NS", "ch": 15}, {"book": "NS", "ch": 19}]},
+    {"about": "power", "what": "There is a king, and he rules from Fal Moran. In a great house it is the shatayan who runs the household.", "basis": "book", "src": [{"book": "Companion"}]},
+    {"about": "dress", "what": "A fighting man shaves his head, all but the topknot.", "basis": "book", "src": [{"book": "EotW", "ch": 46}]},
+    {"about": "customs", "what": "The baths are large and tiled, and everyone shares them. Rank stays at the door.", "basis": "book", "src": [{"book": "TGH", "ch": 2}]},
+    {"about": "customs", "what": "In a keep the women have apartments of their own, and no man sets foot there unless he is given leave.", "basis": "book", "src": [{"book": "TGH", "ch": 4}, {"book": "TGH", "ch": 8}]},
+    {"about": "work", "what": "They sell timber and furs, and the gems that are called firedrops.", "basis": "book", "src": [{"book": "Companion"}]},
+    {"about": "death", "what": "They put their dead into the earth without a coffin or a shroud. It is the last embrace of the mother, they say.", "basis": "book", "src": [{"book": "TGH", "ch": 10}]},
+    {"about": "neighbours", "what": "All four Borderlands are bound to guard the Blight. A warning goes from tower to tower along a chain of them, by mirrors in daylight and by fires after dark.", "basis": "book", "src": [{"book": "World"}, {"book": "ToM", "ch": "prologue"}]}
   ],
   "above": [
     {"what": "A mile of close-cropped ground around the walls of Fal Dara.", "basis": "book", "src": [{"book": "EotW", "ch": 46}], "drawn": []},

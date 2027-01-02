@@ -5,14 +5,14 @@
   "cultures": ["cairhienin"],
   "places": [],
   "details": [
-    {"about": "town", "what": "Even the hills are made to obey. At Tremonsien, as at the capital, they are cut and terraced into straight lines.", "basis": "book", "src": [{"book": "TGH", "ch": 25}]},
-    {"about": "town", "what": "Outside the capital’s grid lies the Foregate, a warren of poorly built wooden buildings, loud with music halls and puppets. Several stand seven storeys or more, and sway.", "basis": "book", "src": [{"book": "TGH", "ch": 25}, {"book": "TFoH", "ch": 46}]},
-    {"about": "homes", "what": "Under slate roofs, houses are square, sober and severe.", "basis": "book", "src": [{"book": "TGH", "ch": 30}, {"book": "ACoS", "ch": 4}]},
-    {"about": "power", "what": "Nobles play Daes Dae’mar, the Great Game, in which every gesture is read for a hidden meaning.", "basis": "book", "src": [{"book": "TGH", "ch": 25}]},
-    {"about": "dress", "what": "Stripes of colour across a dark coat or gown show rank: the more stripes, the higher the house.", "basis": "book", "src": [{"book": "TGH", "ch": 25}, {"book": "TFoH", "ch": 46}, {"book": "LoC", "ch": 4}]},
-    {"about": "work", "what": "They make clocks and mirrors, press oil from olives and count more than a hundred cheeses.", "basis": "book", "src": [{"book": "Companion"}]},
-    {"about": "feasts", "what": "At the Feast of Lights all rank is laid aside for two days, and people who never bend kiss strangers in the street.", "basis": "book", "src": [{"book": "LoC", "ch": 53}, {"book": "World"}]},
-    {"about": "neighbours", "what": "Since the Aiel War its eastern farms have stood empty, and the city eats grain brought up the river from Andor and Tear.", "basis": "book", "src": [{"book": "TGH", "ch": 25}]}
+    {"about": "town", "what": "Here even the hills are made to obey. At Tremonsien, as at the capital, they have been cut and terraced into straight lines.", "basis": "book", "src": [{"book": "TGH", "ch": 25}]},
+    {"about": "town", "what": "Inside the walls the capital is a grid. Outside them lies the Foregate, a warren of shoddy wooden buildings, loud with music halls and puppets, and several of them stand seven storeys or more, and sway.", "basis": "book", "src": [{"book": "TGH", "ch": 25}, {"book": "TFoH", "ch": 46}]},
+    {"about": "homes", "what": "Their houses are square under slate roofs, and sober to the point of severity.", "basis": "book", "src": [{"book": "TGH", "ch": 30}, {"book": "ACoS", "ch": 4}]},
+    {"about": "power", "what": "The nobles play Daes Dae’mar, the Great Game. In it no gesture is only a gesture, and somebody is always looking for what it hides.", "basis": "book", "src": [{"book": "TGH", "ch": 25}]},
+    {"about": "dress", "what": "Across a dark coat or gown run stripes of colour, and they show rank. The more stripes, the higher the house.", "basis": "book", "src": [{"book": "TGH", "ch": 25}, {"book": "TFoH", "ch": 46}, {"book": "LoC", "ch": 4}]},
+    {"about": "work", "what": "They make clocks and mirrors, press oil from their olives, and can count more than a hundred cheeses of their own.", "basis": "book", "src": [{"book": "Companion"}]},
+    {"about": "feasts", "what": "These are people who never bend. But for the two days of the Feast of Lights all rank is laid aside, and they kiss strangers in the street.", "basis": "book", "src": [{"book": "LoC", "ch": 53}, {"book": "World"}]},
+    {"about": "neighbours", "what": "The farms of the east have stood empty since the Aiel War, and the city eats grain that is brought up the river from Andor and Tear.", "basis": "book", "src": [{"book": "TGH", "ch": 25}]}
   ],
   "above": [
     {"what": "Hillsides cut into straight, level steps.", "basis": "book", "src": [{"book": "TGH", "ch": 25}], "drawn": []},
