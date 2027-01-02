@@ -26,8 +26,8 @@ function cage(b: Raise, who: Beast, dye: Paint) {
   const how = { size: [24, 15, 10.4] as const };
   lay(b, 'cage-bed', dye, 0, 0, 0, { ...how, seen: 0 }); lay(b, 'cage-bars', BLACK, 0, 0, 0, { ...how, seen: 2 }); rolling(b, { rims: dye, spokes: OAK }); lay(b, 'wagon-shafts', OAK, 0, 0, 0, { ...how, seen: 3 });
   const floor = b.from(0, 3.86, 0); lay(floor, 'straw', STRAW, 0, 0, 0, { seen: 3 });
-  if (who === 'bear') for (const s of [-1, 1]) lay(floor.from(s * 3.4, 0, 0, s * 0.9 + 0.8), 'beast-bear', MANE, 0, 0, 0, { size: [3.9, 5, 3], seen: 0 });
-  else if (who !== 'empty') { const k = who === 'leopard' ? 0.8 : 1.05, size = [9 * k, 3 * k, 3.6 * k] as const, cat = floor.from(0.6, 0, 0, b.between(-0.15, 0.15)); lay(cat, 'beast-lion', LION, 0, 0, 0, { size, seen: 0, shade: who === 'leopard' ? 1.2 : 1 }); if (who === 'lion') lay(cat, 'beast-mane', MANE, 0, 0, 0, { size, seen: 0 }); }
+  if (who === 'bear') for (const s of [-1, 1]) lay(floor.from(s * 3.4, 0, 0, s * 0.9 + 0.8), 'beast-bear', MANE, 0, 0, 0, { seen: 0 });
+  else if (who !== 'empty') { lay(floor.from(0.6, 0, 0, b.between(-0.15, 0.15)), `beast-${who}`, LION, 0, 0, 0, { seen: 0, shade: who === 'leopard' ? 1.2 : 1 }); }
 }
 function platform(b: Raise, one: Paint, two: Paint) { lay(b, 'stage', ASH, 0, 0, 0, { seen: 0 }); lay(b, 'bunting', one, 0, 0, 0, { seen: 3 }); lay(b, 'bunting-b', two, 0, 0, 0, { seen: 3 }); }
 
@@ -87,7 +87,7 @@ export const show: Building = {
     lay(b.from(100, 0, 104, 0.5), 'egg-wheel', ASH, 0, 0, 0, { seen: 0 }); room.hold(100, 104, 19);
     lay(b.from(-118, 0, 122, -0.15), 'slack-rope', ASH, 0, 0, 0, { seen: 0 }); room.hold(-130, 122, 16).hold(-104, 122, 16);
     const herd = b.from(150, 0, 192); herd.put('yard', GROUND, 0, 0.02, 0, { size: [96, 0.1, 66], seen: 0 }); for (const x of [-34, 0, 34]) room.hold(150 + x, 192, 32);
-    lay(herd.from(-16, 0, 6, 2.7), 'beast-boar-horse', HIDE, 0, 0, 0, { seen: 0 }); lay(herd.from(14, 0, -8, 2.1), 'beast-boar-horse', HIDE, 0, 0, 0, { size: [13.6, 9.4, 4.7], seen: 0, shade: 1.1 }); lay(herd.from(21, 0, 9, 2.6), 'beast-boar-horse', HIDE, 0, 0, 0, { size: [7.4, 5, 2.6], seen: 0, shade: 1.2 });
+    lay(herd.from(-16, 0, 6, 2.7), 'beast-boar-horse', HIDE, 0, 0, 0, { seen: 0 }); lay(herd.from(14, 0, -8, 2.1), 'beast-boar-horse-cow', HIDE, 0, 0, 0, { seen: 0, shade: 1.1 }); lay(herd.from(21, 0, 9, 2.6), 'beast-boar-horse-calf', HIDE, 0, 0, 0, { seen: 0, shade: 1.2 });
     for (const s of [-1, 1]) for (let i = 0; i < 8; i++) lay(herd, 'crowd-rope', HEMP, -40 + i * 11, 0, s * 27, { size: [11, undefined, undefined], seen: 3 }); lay(herd.from(-38, 0, -14), 'hay', STRAW, 0, 0, 0, { seen: 0 }); lay(herd.from(38, 0, -16), 'trough', OAK, 0, 0, 0, { seen: 3 });
     // Along the street: stages, and between them wagons and tents.
     let turn = 0;
