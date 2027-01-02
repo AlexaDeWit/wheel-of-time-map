@@ -2,7 +2,7 @@
 
 Made by `node tools/order/to_build.mjs` from `research/to-build.json`, which has the details: what, where, when, and the chapters to read. Don't edit this page.
 
-80 jobs hold 428 things: 350 to make, 42 that stand only in the gallery, and 36 that stand on the map, 36 of them with a next step written down. Of 400 finished models, 325 are on the map.
+80 jobs hold 428 things: 345 to make, 36 that stand only in the gallery, and 47 that stand on the map, 38 of them with a next step written down. Of 400 finished models, 332 are on the map.
 
 ## Levels
 
@@ -20,11 +20,11 @@ Once everything on the list stands, the work goes in rounds. Each round takes wh
 
 | | Job | Things | Size | Story | After |
 | --- | --- | --- | --- | --- | --- |
-| 1 | **Raise Rhuidean in its valley of fog** `rhuidean` | 8 | large | 95 |  |
+| 1 | **Raise Rhuidean in its valley of fog** `rhuidean` | 1 | large | 19 |  |
 | 2 | **Give finished buildings a place to stand** `homeless-buildings` | 9 | middling | 102 |  |
 | 3 | **Make the plain parts that every town needs** `town-parts` | 8 | large | ours |  |
 | 4 | **Let visitors walk into a room** `open-doors` | 3 | large | 98 |  |
-| 5 | **Make the crystal and glass things of the One Power** `crystal-objects` | 11 | large | 175 |  |
+| 5 | **Make the crystal and glass things of the One Power** `crystal-objects` | 9 | large | 155 |  |
 | 6 | **Open the Stone of Tear** `heart-of-the-stone` | 4 | large | 298 | `open-doors`, `crystal-objects` |
 | 7 | **Make the White Tower’s grounds worthy of it** `tower-grounds` | 9 | large | 578 |  |
 | 8 | **Stand the kits’ bridges, docks and causeways in place** `over-the-water` | 10 | large | 75 |  |
@@ -156,6 +156,8 @@ They share no folder and wait for nothing. All of them may add a line to `addres
 - Three stone-coped wells in a copse on a low hill, on any day (level 3). Strip the trees of their leaves while the long drought lasts.
 - The ring of wagons, the broken ground and the dome of Air over it (level 3). Show the dome of Air by what it does: smoke that gathers under it and leaves by a hole at the top, and arrows that stop in mid-air.
 - The long graves on two hills afterwards (level 3). Let the earth of the graves settle and green over in the later books.
+- Broad empty avenues between unfinished palaces and towers, with no small house anywhere (level 3). Open a palace or two, so that one can look down on the plaza from Rand’s high room.
+- The two twisted redstone doorframes, one in the Stone’s Great Holding and one in Rhuidean’s plaza (level 3). Stand one in the Great Holding once visitors can go in, and let the other melt on Cairhien’s docks (TFoH 53).
 
 ## House shapes per people
 
