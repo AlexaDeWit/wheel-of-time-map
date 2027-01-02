@@ -250,8 +250,8 @@ export interface StylePack {
   stock: Record<Stock, readonly [body: string, others: string, accent: string]>;
   /** The same for whatever looks different in a late winter: bare trees, dead grass. */
   winter?: Partial<Record<Species | Herb | Stock, readonly [string, string, string]>>;
-  /** Snow on all that grows, two dyes of autumn leaves, and evergreens that a drought has scorched. */
-  weather?: Record<'snow' | 'gold' | 'rust' | 'sere', string>;
+  /** Snow on all that grows and in the air, two dyes of autumn leaves, evergreens that a drought has scorched, and falling rain. */
+  weather?: Record<'snow' | 'gold' | 'rust' | 'sere' | 'rain', string>;
   /** What grows in the Blight, by part, as in src/layers/blight/plants.ts, and the lights that drift over it by night. */
   blight: Record<'blade' | 'sawleaf' | 'leaf' | 'yellow' | 'black' | 'bloom' | 'heart' | 'vine' | 'light' | 'blue' | 'red' | 'stone' | 'gleam', string>;
   roads: { color: string; dash?: [number, number] };
