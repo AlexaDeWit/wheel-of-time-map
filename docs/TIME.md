@@ -88,7 +88,7 @@ Chapters are from `changes` in `research/`. Read them in the novel first.
 
 - **Ground:** Natrin's Barrow is erased (TGS 37), the edge of the Blight moves (TSR 17, TGS 22).
 - **Towns:** Emond's Field growing into a town (LoC prologue, WH 26), Amador under the Seanchan (ACoS 26, 30), the Stag and Lion at twice its size, farms burned round Selean (TFoH 23) and in Shienar (AMoL 13), the other towns of Kandor (ToM epilogue, AMoL 9).
-- **Buildings:** the Sun Palace under scaffolding (CoT prologue).
+- **Buildings:** the White Tower's are done: the practice yard, the student quarters and the raid. Repairs to it in the last two books are not, nor is the Sun Palace under scaffolding (CoT prologue).
 - **Camps:** those of the Tuatha'an have their dates (`src/layers/settlements/camps.ts` says where their circles stand, `changes.ts` when). Still to do: the two Aiel camps on Chaendaer, which its card already tells of (TSR 23).
 - **Who holds what:** the Seanchan, the Shaido, the Dragon's banners. Show it in the land and on the streets, never as coloured territory.
 - **Earlier Ages:** not begun.
