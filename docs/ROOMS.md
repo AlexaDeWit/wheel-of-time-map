@@ -35,7 +35,7 @@ Write in `says` what the books tell and what is ours, as for any building. The g
 
 Nobody has to announce a building. Once its recipe has an `inside`, its name stands over its nearest door with the mark of a small open door, the card of its place lists it under "Step inside" with a button that goes in, and the search offers it. The name of its town carries the same mark, so one sees from high up that there is something to go into. All of that reads one list, `src/core/doors.ts`, which the towns' worker makes from the kits for the story's date: a building that has burned or isn't there yet is left out, and so is one in a place that the story hasn't named.
 
-So give the building and its rooms names that say what somebody will see. The card shows the first four rooms with a `spot`, so put the best ones first. The first door with `out` that isn't high up is the one that the button goes to.
+So give the building and its rooms names that say what somebody will see. The card shows the first four rooms with a `spot`, so put the best ones first. The first door with `out` that isn't high up is the one that the button goes to. If all of them are high up, as in a keep with a raised court, it goes to the lowest and arrives level with it.
 
 A cave has a line in `mouths` of its landmark instead. There the button stops outside, and the visitor walks in. A gate that opens by itself, as a Waygate does, calls `addCave()` with `opens`, and the button goes right through it.
 

@@ -467,7 +467,9 @@ export function wayInto(kit: CultureKit, { id, name, place, inside }: Building &
   if (!place) return null;
   const r = new Rooms(Raise.from(kit.id, kit.parts, common, 1));
   inside.build(r, now);
-  const fronts = r.doors.filter((d) => d.out !== undefined && d.y <= HIGH_SILL).map((d): Front => ({ at: [d.at[0] - Math.sin(d.turn) * d.out!, d.y, d.at[1] + Math.cos(d.turn) * d.out!], turn: d.turn, h: d.h }));
+  // A keep may have its one door high up, at the head of a stair. Otherwise high ones only lead to balconies.
+  const outer = r.doors.filter((d) => d.out !== undefined), low = outer.filter((d) => d.y <= HIGH_SILL), sill = Math.min(...outer.map((d) => d.y));
+  const fronts = (low.length ? low : outer.filter((d) => d.y === sill)).map((d): Front => ({ at: [d.at[0] - Math.sin(d.turn) * d.out!, d.y, d.at[1] + Math.cos(d.turn) * d.out!], turn: d.turn, h: d.h }));
   return { id, name, place, rooms: r.rooms.filter((o) => o.spot).map((o) => o.name), fronts };
 }
 

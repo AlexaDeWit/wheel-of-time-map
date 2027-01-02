@@ -1,10 +1,10 @@
 // Moves the camera. rig.ts holds how it moves, gestures.ts and steering.ts what people do with their hands.
 import { PerspectiveCamera } from 'three/webgpu';
-import type { Ctx, Flight, ServiceLayer, XY } from '../contracts';
+import { FEET_PER_MILE, type Ctx, type Flight, type ServiceLayer, type XY } from '../contracts';
 import { globe } from '../core/globe';
-import { headingOf, open as house, outOf } from '../core/rooms';
+import { headingOf, HIGH_SILL, open as house, outOf } from '../core/rooms';
 import { houseOf, waysIn } from '../core/doors';
-import { caveAt, deckAt } from '../core/caves';
+import { caveAt, deckAt, openDeck } from '../core/caves';
 import { standingFt } from '../core/ground';
 import { isBlocked } from '../layers/settlements/footprint';
 import { Controls } from './controls';
@@ -80,6 +80,8 @@ function goThrough() {
 const FOR_HOUSE = 40, FOR_ROOMS = 20;
 /** Feet from a door at which one is set down before going in: past its steps, if it has many. */
 const BEFORE = [14, 18, 24, 32, 40, 48, 56, 64, 11, 9];
+/** Miles round a high door in which one comes down level with it. */
+const COURT = 80 / FEET_PER_MILE;
 let until: { met: () => boolean; left: number; done: (met: boolean) => void } | null = null;
 const wait = (met: () => boolean, left: number) => new Promise<boolean>((done) => { until?.done(false); until = { met, left, done }; });
 /** To a building's door from anywhere on the map, and in. */
@@ -96,8 +98,10 @@ async function goInside(id: string): Promise<void> {
     await rig.flyTo(place.pos, { altitudeMiles: rig.groundAt(place.pos) + 0.9, look: true });
     if (moves !== mine || rig.cut || !(await wait(() => !!find(), FOR_HOUSE)) || moves !== mine) return;
   }
-  const home = { house: find()! }, { at: [x, , z], turn } = front, spot = (out: number) => outOf(home, x - Math.sin(turn) * out, z + Math.cos(turn) * out);
-  return enterBy(spot, (headingOf(home, turn) + 180) % 360, id, mine);
+  const home = { house: find()! }, { at: [x, sill, z], turn } = front, spot = (out: number) => outOf(home, x - Math.sin(turn) * out, z + Math.cos(turn) * out);
+  // The court before a high door belongs to the model, and the map's own ground is far below it.
+  const clear = sill > HIGH_SILL ? openDeck((p) => (far(p, spot(0)) < COURT ? home.house.elevFt() + sill : null)) : null;
+  try { await enterBy(spot, (headingOf(home, turn) + 180) % 360, id, mine); } finally { clear?.(); }
 }
 /** Down to a door that is so many feet behind `spot`, and through it once it can be opened. */
 async function enterBy(spot: (out: number) => XY, land: number, id: string, mine: number): Promise<void> {
