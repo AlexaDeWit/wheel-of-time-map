@@ -1,0 +1,63 @@
+// Who works where. The books name smiths, bakers and tanners in every other town and seldom say where their shops stood, so
+// this goes by what real craftsmen had to reckon with. Smiths and stables wait where travellers come in. Potters keep their
+// fires, and tanners their stink, out at the edge, beside water if there is any, and dyers settle near them for the same
+// water. Bakers are everywhere, because everybody eats. Pure, like plan.ts.
+import { Way } from '../../core/ways';
+import type { Trade } from '../../kits/yards/work';
+import { TRADES } from '../../kits/yards/work';
+import type { P2 } from './basics';
+import type { Home, Town } from './plan';
+import { seeded } from './random';
+
+interface Habit {
+  /** Houses in town for each of them. */
+  every: number;
+  /** In a place with fewer houses there is none. */
+  from: number;
+  /** Yard it can't do without, in feet. */
+  deep: number; wide: number;
+  /** What they like: to be at the rim, by a broad street, by the water, by the market, and beside their own. */
+  rim?: number; road?: number; water?: number; market?: number; together?: number;
+}
+const HABITS: Record<Trade, Habit> = {
+  smith: { every: 130, from: 15, deep: 22, wide: 20, rim: 0.5, road: 1 }, baker: { every: 80, from: 40, deep: 18, wide: 18, road: 0.5, market: 0.5 }, cooper: { every: 260, from: 60, deep: 24, wide: 20, road: 0.4, market: 0.3 },
+  wheelwright: { every: 300, from: 40, deep: 26, wide: 21, rim: 0.7, road: 1 }, carpenter: { every: 220, from: 30, deep: 24, wide: 20, rim: 0.4 }, potter: { every: 420, from: 80, deep: 28, wide: 20, rim: 1, together: 0.4 },
+  tanner: { every: 520, from: 150, deep: 28, wide: 20, rim: 1, water: 1.6, together: 1 }, dyer: { every: 480, from: 150, deep: 24, wide: 22, rim: 0.4, water: 1, together: 0.8 }, stable: { every: 190, from: 60, deep: 30, wide: 21, rim: 0.7, road: 1.4 },
+};
+/** Gives some of a town's houses a trade, in place. */
+export function* employ(town: Pick<Town, 'homes' | 'radius' | 'streets' | 'markets' | 'lanes' | 'blocked'>, seed: number): Generator<void, void> {
+  const rng = seeded(seed), R = town.radius, open = town.homes.filter((h) => !h.was && !h.trade && h.dress?.quarter !== 'inner'), houses = open.reduce((n, h) => n + h.count, 0);
+  if (!open.length) return;
+  /** Is a broad street before the door, and is there water near? Looked up once for each row. */
+  const broad = cells(town.streets.filter((s) => s.width >= 26).map((s) => s.pts), 90), wet = cells(town.lanes.filter((l) => l.way === Way.Water).map((l) => l.pts), 180), [mx, mz] = middle(town.markets?.[0]?.ring);
+  yield;
+  const look = [] as { h: Home; wide: number; deep: number; rim: number; road: number; water: number; market: number }[];
+  for (const [n, h] of open.entries()) {
+    if (n % 200 === 0) yield;
+    const water = wet(h.x, h.z) || [[260, 0], [-260, 0], [0, 260], [0, -260]].some(([x, z]) => town.blocked(h.x + x, h.z + z));
+    look.push({ h, wide: h.w / h.count, deep: h.d - h.deep, rim: Math.min(1, Math.hypot(h.x, h.z) / R), road: broad(h.x + (h.d / 2) * -Math.sin(h.turn), h.z + (h.d / 2) * Math.cos(h.turn)) ? 1 : 0, water: water ? 1 : 0, market: 1 - Math.min(1, Math.hypot(h.x - mx, h.z - mz) / (R * 0.5)) });
+  }
+  for (const trade of TRADES) {
+    const { every, from, deep, wide, rim = 0, road = 0, water = 0, market = 0, together = 0 } = HABITS[trade];
+    if (houses < from) continue;
+    yield;
+    let left = Math.max(1, Math.round(houses / every));
+    // In a great city there are more good houses than it needs to weigh.
+    const able = look.filter((l) => !l.h.trade && l.deep >= deep && l.wide >= wide), nth = Math.ceil(able.length / Math.max(3000, left * 12));
+    yield;
+    const fit = able.filter((_, i) => i % nth === 0).map((l) => ({ l, score: rim * l.rim + road * l.road + water * l.water + market * l.market + rng() * 1.1 })).sort((a, b) => b.score - a.score), own: Home[] = [];
+    yield;
+    // Those who keep together settle round the first. The others stay out of each other's way, for the custom.
+    const apart = together ? 0 : Math.min(R * 0.3, 420), first = fit[0]?.l.h;
+    if (together && first) for (const f of fit) f.score -= together * Math.min(3, Math.hypot(f.l.h.x - first.x, f.l.h.z - first.z) / 500);
+    if (together) fit.sort((a, b) => b.score - a.score);
+    for (const { l: { h } } of fit) { if (!left) break; if (apart && own.some((o) => Math.hypot(o.x - h.x, o.z - h.z) < apart)) continue; h.trade = trade; own.push(h); left--; }
+  }
+}
+const middle = (ring?: readonly P2[]): P2 => (ring ? [ring.reduce((s, p) => s + p[0], 0) / ring.length, ring.reduce((s, p) => s + p[1], 0) / ring.length] : [0, 0]);
+/** Says if a point lies within about `reach` feet of any of these lines. */
+function cells(lines: readonly (readonly P2[])[], reach: number): (x: number, z: number) => boolean {
+  const on = new Set<number>(), key = (x: number, z: number) => Math.round(x / reach) * 65536 + Math.round(z / reach);
+  for (const pts of lines) for (let i = 1; i < pts.length; i++) { const [[a, b], [c, d]] = [pts[i - 1], pts[i]], n = Math.ceil(Math.hypot(c - a, d - b) / (reach / 2)) || 1; for (let k = 0; k <= n; k++) on.add(key(a + ((c - a) * k) / n, b + ((d - b) * k) / n)); }
+  return (x, z) => { for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) if (on.has(key(x + i * reach, z + j * reach))) return true; return false; };
+}

@@ -4,6 +4,7 @@ import { DARK, THATCH } from '../../layers/settlements/kits';
 import type { Raise } from '../format';
 import * as S from '../streets/stuffs';
 import type { Kept, Ways } from './who';
+import { WORK, type Trade } from './work';
 
 /** What a yard is like, in feet: x along the house, z from the back wall at 0 to -deep. */
 export interface Yard {
@@ -15,11 +16,13 @@ export interface Yard {
   sides: { left: boolean; right: boolean; back: boolean };
   /** Room that something takes already: a wing of the house, or the way from its door. */
   taken: readonly Room[];
+  /** Whoever works there. */
+  trade?: Trade;
 }
 export interface Room { x0: number; x1: number; z0: number; z1: number }
 
-/** Width and depth of each thing with the room people need round it, and where it likes to stand. */
-const NEEDS: Record<Kept, { w: number; d: number; at: 'house' | 'end' | 'open'; on?: readonly Yard['grows'][] }> = {
+/** `on`: what the ground has to be like for it. */
+const NEEDS: Record<Kept, Need & { on?: readonly Yard['grows'][] }> = {
   shed: { w: 13, d: 11, at: 'end' }, privy: { w: 5.6, d: 7, at: 'end' }, pigs: { w: 11.6, d: 10, at: 'end', on: ['earth', 'grass'] }, hens: { w: 6, d: 8, at: 'end' }, oven: { w: 7, d: 9, at: 'open' }, hives: { w: 6.4, d: 4, at: 'end', on: ['grass', 'beds'] },
   wash: { w: 16, d: 5, at: 'open', on: ['grass', 'earth'] }, poles: { w: 10.6, d: 4.4, at: 'open', on: ['beds'] }, greens: { w: 10.4, d: 5, at: 'open', on: ['beds'] }, heap: { w: 7.4, d: 6, at: 'end', on: ['earth', 'beds'] },
   wood: { w: 8.6, d: 2.6, at: 'house' }, chopping: { w: 6, d: 5, at: 'open', on: ['earth', 'grass'] }, tub: { w: 6, d: 4, at: 'house' }, jars: { w: 7.4, d: 3, at: 'house' }, ladder: { w: 2.6, d: 4.4, at: 'house' }, butt: { w: 3, d: 3, at: 'house' },
@@ -49,31 +52,47 @@ function put(b: Raise, what: Kept, y: Yard) {
   }
 }
 
-/** Puts things in the yard, and gives back the middle of a free spot where a tree can stand, if there is one. */
-export function behind(b: Raise, y: Yard): { x: number; z: number; wide: number } | undefined {
-  const { w, deep, ways, grows, taken } = y, M = 2, rooms: Room[] = [...taken];
-  const clear = (r: Room) => r.x0 >= -w / 2 + M && r.x1 <= w / 2 - M && r.z1 <= 0 && r.z0 >= -deep + M && !rooms.some((o) => r.x0 < o.x1 && r.x1 > o.x0 && r.z0 < o.z1 && r.z1 > o.z0);
-  const room = (x: number, z: number, a: number, c: number): Room => ({ x0: x - a / 2, x1: x + a / 2, z0: z - c / 2, z1: z + c / 2 });
-  /** What may be built over. The rest is for walking in. */
-  let left = w * deep * 0.5;
-  for (const what of ORDER) {
-    const share = ways.keeps[what] ?? 0, n = NEEDS[what], dice = b.rng(), tries = [b.rng(), b.rng(), b.rng(), b.rng()];
-    if (dice >= share || (n.on && !n.on.includes(grows)) || n.w * n.d > left) continue;
+/** What a thing needs: width and depth with the room people want round it, and where it likes to stand. */
+export interface Need { w: number; d: number; at: 'house' | 'end' | 'open' }
+/** Keeps count of the room in a yard, and finds a spot for one thing after another. */
+export class Ground {
+  private readonly rooms: Room[];
+  /** Square feet that may still be built over. The rest is for walking in. */
+  left: number;
+  constructor(private readonly b: Raise, private readonly y: Pick<Yard, 'w' | 'deep' | 'taken'>, share = 0.5) { this.rooms = [...y.taken]; this.left = y.w * y.deep * share; }
+  clear(r: Room): boolean { const { w, deep } = this.y; return r.x0 >= -w / 2 + EDGE && r.x1 <= w / 2 - EDGE && r.z1 <= 0 && r.z0 >= -deep + EDGE && !this.rooms.some((o) => r.x0 < o.x1 && r.x1 > o.x0 && r.z0 < o.z1 && r.z1 > o.z0); }
+  /** A frame of its own for it, its front to the yard, or nothing if it won't fit. */
+  spot({ w: long, d, at }: Need): Raise | undefined {
+    const { w, deep } = this.y, tries = [this.b.rng(), this.b.rng(), this.b.rng(), this.b.rng()];
+    if (long * d > this.left) return undefined;
     for (const t of tries) {
       // At the far end things look at the house. On a long side wall they look across the yard.
-      const across = n.at === 'end' && t > 0.6 && w > n.d + 9, turn = across ? (t > 0.8 ? -Math.PI / 2 : Math.PI / 2) : 0, a = across ? n.d : n.w, c = across ? n.w : n.d, far = w / 2 - M - a / 2;
-      const x = across ? (t > 0.8 ? -far : far) : n.at === 'end' ? (t < 0.3 ? -far : t < 0.55 ? far : (t - 0.575) * 20 * far) : (t * 2 - 1) * far;
-      const z = n.at === 'house' ? -c / 2 - 0.05 : n.at === 'end' && !across ? -deep + M + c / 2 : -c / 2 - 2 - (deep - c - 2 - M) * ((t * 7.3) % 1), r = room(x, z, a, c);
-      if (!clear(r)) continue;
-      rooms.push(r); left -= n.w * n.d;
-      put(b.apart(x, z, n.at === 'house' ? Math.PI : turn), what, y);
-      break;
+      const across = at === 'end' && t > 0.6 && w > d + 9, turn = across ? (t > 0.8 ? -Math.PI / 2 : Math.PI / 2) : 0, a = across ? d : long, c = across ? long : d, far = w / 2 - EDGE - a / 2;
+      const x = across ? (t > 0.8 ? -far : far) : at === 'end' ? (t < 0.3 ? -far : t < 0.55 ? far : (t - 0.575) * 20 * far) : (t * 2 - 1) * far;
+      const z = at === 'house' ? -c / 2 - 0.05 : at === 'end' && !across ? -deep + EDGE + c / 2 : -c / 2 - 2 - (deep - c - 2 - EDGE) * ((t * 7.3) % 1), r = room(x, z, a, c);
+      if (!this.clear(r)) continue;
+      this.rooms.push(r); this.left -= long * d;
+      return this.b.apart(x, z, at === 'house' ? Math.PI : turn);
     }
+    return undefined;
+  }
+}
+const EDGE = 2, room = (x: number, z: number, a: number, c: number): Room => ({ x0: x - a / 2, x1: x + a / 2, z0: z - c / 2, z1: z + c / 2 });
+
+/** Puts things in the yard, and gives back the middle of a free spot where a tree can stand, if there is one. */
+export function behind(b: Raise, y: Yard): { x: number; z: number; wide: number } | undefined {
+  const { w, deep, ways, grows, trade } = y, ground = new Ground(b, y, trade ? 0.66 : 0.5);
+  if (trade) for (const [need, put] of WORK[trade].yard) { const spot = ground.spot(need); if (spot) put(spot); }
+  for (const what of ORDER) {
+    const n = NEEDS[what], dice = b.rng();
+    if (dice >= (ways.keeps[what] ?? 0) * (trade ? 0.6 : 1) || (n.on && !n.on.includes(grows))) continue;
+    const spot = ground.spot(n);
+    if (spot) put(spot, what, y);
   }
   fences(b, y);
-  if (grows === 'earth') return undefined;
+  if (grows === 'earth' || trade) return undefined;
   const wide = b.between(11, 20), x = b.between(-0.3, 0.3) * w, z = -deep * b.between(0.35, 0.7);
-  return b.rng() < 0.5 && clear(room(x, z, 6, 6)) ? { x, z, wide } : undefined;
+  return b.rng() < 0.5 && ground.clear(room(x, z, 6, 6)) ? { x, z, wide } : undefined;
 }
 
 function fences(b: Raise, { w, deep, ways, sides, body }: Yard) {

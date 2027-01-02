@@ -1,0 +1,50 @@
+import { describe, expect, it } from 'vitest';
+import type { Place } from '../../contracts';
+import { LIFT } from '../../kits/yards/hall';
+import { closeUp } from './close';
+import { inRing } from './grown';
+import { planTown, type Home, type Part, type Town } from './plan';
+
+const place = (id: string, type: string, culture: string, more: Partial<Place> = {}) => ({ id, name: id, type, culture, region: null, pos: [0, 0], importance: 2, status: 'inhabited', ...more }) as unknown as Place;
+const near = (town: Town, h: Home): Part[] => { const steps = closeUp(town, [h], () => false, { x0: h.x - 1, x1: h.x + 1, z0: h.z - 1, z1: h.z + 1 }); for (;;) { const s = steps.next(); if (s.done) return s.value; } };
+const dry = { roads: [0.3, 2, 4], blocked: () => false };
+const count = (homes: ReturnType<typeof planTown>['homes']) => { const n: Record<string, number> = {}; for (const h of homes) if (h.trade) n[h.trade] = (n[h.trade] ?? 0) + 1; return n; };
+const far = (homes: ReturnType<typeof planTown>['homes'], trade: string) => { const own = homes.filter((h) => h.trade === trade); return own.reduce((s, h) => s + Math.hypot(h.x, h.z), 0) / own.length; };
+
+describe('trades', () => {
+  const town = planTown(place('some-andor', 'town', 'andoran'), dry), at = count(town.homes);
+  it('gives a town one of each at least, and not one in every house', () => {
+    expect(Object.keys(at).sort()).toEqual(['baker', 'carpenter', 'cooper', 'dyer', 'potter', 'smith', 'stable', 'tanner', 'wheelwright']);
+    const all = Object.values(at).reduce((a, b) => a + b, 0), houses = town.homes.reduce((n, h) => n + h.count, 0);
+    expect(all / houses).toBeGreaterThan(0.02); expect(all / houses).toBeLessThan(0.08);
+  });
+  it('keeps the kilns and the tan pits out at the edge, and bread nearer to hand', () => {
+    expect(far(town.homes, 'potter')).toBeGreaterThan(far(town.homes, 'baker')); expect(far(town.homes, 'tanner')).toBeGreaterThan(town.radius * 0.5);
+  });
+  it('sends tanners to the water', () => {
+    const wet = planTown(place('some-andor', 'town', 'andoran'), { ...dry, blocked: (x: number) => x > 900 });
+    const own = wet.homes.filter((h) => h.trade === 'tanner');
+    expect(own.length).toBeGreaterThan(0); for (const h of own) expect(h.x).toBeGreaterThan(300);
+  });
+  it('leaves a village its smith and no tannery, and a ruin nobody', () => {
+    const village = count(planTown(place('watch-hill', 'village', 'two-rivers'), dry).homes);
+    expect(village.smith).toBeGreaterThan(0); expect(village.tanner).toBeUndefined();
+    expect(count(planTown(place('some-ruin', 'ruin', 'andoran', { status: 'ruined' }), dry).homes)).toEqual({});
+  });
+  it('puts a hall up in the market of a town, off its roads, and none in a village or in Far Madding', () => {
+    const halls = town.homes.filter((h) => h.hall), ring = town.markets![0].ring;
+    expect(halls.length).toBe(1);
+    const [h] = halls, c = Math.cos(h.turn), s = Math.sin(h.turn);
+    for (const u of [-0.5, 0.5]) for (const v of [-0.5, 0.5]) expect(inRing(ring, h.x + u * h.w * c - v * h.d * s, h.z + u * h.w * s + v * h.d * c)).toBe(true);
+    const parts = near(town, h);
+    expect(parts.some((p) => p.shape === 'yards:bell')).toBe(true);
+    const room = parts.find((p) => p.shape === 'common:box' && p.far?.h === h.h)!;
+    expect([room.up, room.up + room.h]).toEqual([LIFT, expect.closeTo(h.h, 5)]); // it eases out of the whole block that stood there
+    expect(planTown(place('watch-hill', 'village', 'two-rivers'), dry).homes.some((x) => x.hall)).toBe(false);
+    expect(planTown(place('far-madding', 'city', 'far-madding'), dry).homes.some((x) => x.hall)).toBe(false);
+  });
+  it('shows a smith by the sign and by the forge behind', () => {
+    const h = town.homes.find((x) => x.trade === 'smith')!, shapes = new Set(near(town, h).map((p) => p.shape));
+    expect(shapes.has('yards:forge')).toBe(true); expect(shapes.has('yards:sign-shoe')).toBe(true);
+  });
+});

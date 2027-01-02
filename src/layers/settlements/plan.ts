@@ -35,6 +35,9 @@ import { tarValon } from './tar-valon';
 import type { Shape } from './shapes';
 import { choose, dressOf, houseOf, isAlone, keep, kindOf, tonesOf, within, type Dress } from './dress';
 import type { House, Placed, Quarter } from '../../kits/format';
+import type { Trade } from '../../kits/yards/work';
+import { LIFT } from '../../kits/yards/hall';
+import { employ } from './trades';
 import { hillsOf, riseFt } from '../../core/hills';
 import { SOOT } from '../../kits/burnt';
 import { stateOf } from '../../story/changes';
@@ -81,6 +84,8 @@ export interface Home { x: number; z: number; turn: number; w: number; d: number
   /** How many houses stand side by side in it, how deep they are, and how high the roof is. Yards take the rest. */
   count: number; deep: number; rise: number; seed: number; /** Says what grows behind each of its houses, 0 to 1: see plotsOf in core/ways.ts. */ yard: number; /** Brightness of its roof. */ tone: number;
   /** The kit that builds it near by, and the house it was chosen for. */ dress?: Dress; house?: string;
+  /** Who works in the first of its houses and the yard behind: see trades.ts. */ trade?: Trade;
+  /** It stands on posts, as a market hall. Its height counts from the ground. */ hall?: true;
   /** It has burned down, and this is what it was. */ was?: { h: number; rise: number; storeys: number; body: Mat; roof: Mat; /** Its yard burned too, with the whole quarter. */ ash: boolean } }
 /** A road from the middle of town outwards, and its direction where it leaves. */
 export interface Arm { heading: number; pts: P2[] }
@@ -319,6 +324,17 @@ export function homeOf(b: Builder, dress: Dress, { id }: House, x: number, z: nu
   if (!flat && !was) b.add(kind as 'gable', roof, Use.House, x, z, turn, w * EAVES, rise, deep, h, tone);
   b.home = false;
   b.seed = undefined;
+}
+
+/** Peoples who, as far as the books tell, sell in the open or under the earth, and the one city whose markets have no stalls. */
+const HALLS_NOT: ReadonlySet<string> = new Set(['aiel', 'ogier', 'seanchan']), BARE_MARKETS: ReadonlySet<string> = new Set(['far-madding']);
+/** A market hall: a house of one floor, lifted onto posts. */
+function hallOf(b: Builder, dress: Dress, x: number, z: number, turn: number) {
+  const first = choose(b.rng, dress, { storeys: 1, w: 46, deep: 28, row: true }), from = b.parts.length;
+  homeOf(b, dress, first, x, z, turn, Math.min(54, Math.max(34, first.w[1])), first.deep[0], 1, 1);
+  const home = b.homes.at(-1)!;
+  for (const p of b.parts.slice(from)) if (p.up) p.up += LIFT; else p.h += LIFT;
+  home.h += LIFT; home.hall = true;
 }
 
 /** One house, front along `turn`. */
@@ -670,6 +686,11 @@ export function planTown(place: Place, set: Setting): Town {
 
 /** The plan in small steps, so that laying out a city never holds up a frame. */
 export function* planSteps(place: Place, set: Setting, R = radiusFt(place)): Generator<void, Town> {
+  const town = yield* layOut(place, set, R);
+  if (place.type !== 'ruin' && place.status !== 'ruined' && place.status !== 'destroyed') yield* employ(town, hashText(`${place.id} trades`));
+  return town;
+}
+function* layOut(place: Place, set: Setting, R: number): Generator<void, Town> {
   const mine = own[place.id] ?? {}, base: Kit = kits[cultureOf(place)], kit: Kit = { ...base, ...mine.kit, dress: dressOf(place, set.now) };
   const rng = seeded(hashText(place.id)), ruined = place.type === 'ruin' || place.status === 'ruined' || place.status === 'destroyed';
   const plots: Plot[] = [], b = new Builder(rng, set, R * (isDrawn(place) || charts[place.id]?.across ? 2.2 : 1.45)), done = (streets: Street[] = [], urban = false, stand?: P2, inner?: (x: number, z: number) => boolean, markets?: readonly Market[]): Town => ({ markets: markets?.map((m) => { const stones = stonesIn(place, SQUARE); return { ...m, way: !urban ? undefined : stones ? Way.Paved : Way.Trodden, stone: lightOf(stones) }; }), radius: R, parts: mixed(b.parts, rng), details: b.details, homes: b.homes, streets: madeOf(place, streets, inner), stone: lightOf(stonesIn(place, SQUARE)), lanes: b.lanes.map((l) => (l.way === Way.Paved ? { ...l, ...madeOf(place, [{ ...l, canal: false }], inner)[0] } : l)), pits: b.pits, blocked: set.blocked, trees: set.trees, free: (x, z, w, d, turn) => b.ground.free(x, z, w, d, turn), urban, beds: urban, stand, named: plots });
@@ -772,6 +793,11 @@ export function* planSteps(place: Place, set: Setting, R = radiusFt(place)): Gen
     // No lane goes through a wall. The roads go through at its gates.
     for (const st of made.streets) laidOut.push(...(inner0.length && st.width !== main ? apart(st, (x, z) => inner0.some((w) => Math.abs(rimAt(x, z) - w) * R < 34)) : [st]));
     for (const m of markets.slice(1)) for (const [x, z] of over(m.ring, 14)) b.ground.take(x, z, 20, 20, 0);
+    // A market hall stands off the road and clear of the doors, and leaves the best of the ground to the stalls.
+    if (chief && kit.dress && !village && !fort && !ruined && !HALLS_NOT.has(cultureOf(place)) && !BARE_MARKETS.has(place.id)) {
+      const roads = roadways.ways.flatMap((w) => [...walk(w, () => 20)]), at = [...over(chief.ring, 12)].filter(([x, z]) => { const room = toRing(chief.ring, x, z); return room > 36 && room < 62 && !set.blocked(x, z) && roads.every(([u, v]) => Math.hypot(u - x, v - z) > main / 2 + 34); });
+      if (at.length) hallOf(b, kit.dress, ...b.pick(at), chief.turn);
+    }
   }
   const paved = (x: number, z: number) => chart !== undefined && (chart.squares ?? []).some((q) => Math.abs(x - q.at[0] * R) < q.w * R * 0.6 && Math.abs(z - q.at[1] * R) < q.d * R * 0.6)
     || chart !== undefined && chart.avenues.some((v) => v.pts.some(([bx, bz], i) => i > 0 && off(x / R, z / R, v.pts[i - 1], [bx, bz]) * R < v.width / 2 + 30));
