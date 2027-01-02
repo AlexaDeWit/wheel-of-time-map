@@ -1,6 +1,7 @@
 // The gallery: what the building kits hold, at true size, whether or not it stands on the map yet. It draws through the
 // towns' own pool and the map's style, so things look here, and come and go with distance, just as they will there.
-//   ?item=<kit>/<building, house, lane or parts>   &tier=low|mid|high   &style=<id>
+//   ?item=<kit>/<building, house, lane or parts>   &tier=low|mid|high   &style=<id>   &plain   shows the simple form of every part from close by
+//   An item can also be one part, as common:well, or one thing from a street, as street:cart.
 import '../page.css';
 import './gallery.css';
 import type { Basis } from '../contracts';
@@ -16,6 +17,12 @@ import { lane, plotFor, quartersOf, raiseHouse, shownBuilding } from '../kits/pl
 import { animals } from './beasts';
 import { el, openStage } from './stage';
 import { WOODS } from './woods';
+import { facesOf } from '../kits/hollow';
+import { THINGS, type ThingName } from '../kits/streets/things';
+import { WAYS } from '../kits/streets/people';
+import { drawable } from '../kits/geometry';
+import { formOf, shaped } from '../kits/shapes';
+import { bring } from '../layers/settlements/shapes';
 import { Pool, stockedNow, type Stock } from '../layers/settlements/pool';
 import { Names, numberSteps, ROW } from '../layers/settlements/stock';
 
@@ -43,6 +50,17 @@ const items: Item[] = allKits.filter((k) => k.id !== 'beasts').flatMap((k) => ([
   { id: `${k.id}/parts`, name: 'All its parts', group: k.name, says: [], back: 130, up: 4, ...rows(k, k.parts, k.id) },
 ] as Omit<Item, 'kit'>[]).map((i): Item => ({ ...i, kit: k })));
 items.push({ kit: allKits[0], id: 'common/parts', name: 'Parts that all share', group: 'Shared', says: [], back: 90, up: 4, ...rows(allKits[0], common, 'common') }, ...animals);
+
+/** One part, or one thing from a street, by itself. */
+function single(id: string): Item | undefined {
+  const [of, name] = id.split(':'), kit = allKits.find((k) => k.id === (of === 'street' ? 'streets' : of)) ?? allKits[0], b = Raise.from(kit.id, kit.parts, common, 3);
+  if (!name) return undefined;
+  if (of === 'street') { if (!(name in THINGS)) return undefined; THINGS[name as ThingName].put(b, WAYS.andoran); } else b.put(name, WOODS(of, name), 0, 0, 0, { seen: 0 });
+  return { kit, id, name, group: kit.name, says: [], parts: () => b.parts, edge: 4, up: 3 };
+}
+const find = (id: string | null) => items.find((i) => i.id === id) ?? (id ? single(id) : undefined);
+const PLAIN = params.has('plain');
+if (PLAIN) bring((name) => { const form = formOf(name), { plain } = form; return drawable(shaped(plain === 'bare' ? { ...form, fine: () => {} } : { ...form, fine: plain })); });
 
 const HEAD: Record<Basis, string> = { book: 'From the books', inferred: 'Worked out from the books', history: 'Imagined from history', guess: 'Our own guess' };
 
@@ -131,7 +149,9 @@ async function start() {
     stats.frames++; stats.waiting = warmth.waiting; stats.drawCalls = renderer.info.render.drawCalls; stats.triangles = pool.picked.triangles; stats.parts = count;
     if (!counting && stats.frames % 12 === 0) { counting = true; const mine = pool; void mine.fullness(1).catch(() => 0).then(() => { counting = false; out.value = `${Math.round(view.back)} ft away · ${count} parts · ${Math.round(pool.picked.triangles).toLocaleString('en')} triangles`; }); }
   });
-  show(items.find((i) => i.id === params.get('item')) ?? now);
-  Object.assign(window, { __map: { ctx: { renderer }, stats }, __gallery: { items: items.map((i) => i.id), view, show: (id: string, d: Decay | null = null) => { state = d; show(items.find((i) => i.id === id)!); }, middle: () => middle } });
+  show(find(params.get('item')) ?? now);
+  Object.assign(window, { __map: { ctx: { renderer }, stats }, __gallery: { items: items.map((i) => i.id), view, show: (id: string, d: Decay | null = null) => { const it = find(id); if (!it) throw new Error(`The gallery has no ${id}`); state = d; show(it); }, middle: () => middle,
+    // For tools/gallery/round.mjs: the corners of all that is shown, in feet, in threes, near or from afar.
+    faces: () => facesOf(standing(now).filter((q) => q.when?.[0] !== '!'), PLAIN).pos } });
 }
 void start();

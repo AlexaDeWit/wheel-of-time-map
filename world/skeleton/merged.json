@@ -7099,7 +7099,7 @@
    ],
    "pos_err": 250,
    "terrain": "This is the mountain on the west side of Rhuidean's valley, and it is bare.",
-   "look": "The slopes are wide and barren, and from them one looks steeply down on the fog. There are two camps of low Aiel tents, one twice the size of the other. The Portal Stone is between them, half a mile from each.",
+   "look": "The slopes are wide and barren, and from them one looks steeply down on the fog. A Portal Stone stands on them. In the story two camps of low Aiel tents are pitched half a mile to either side of it, one twice the size of the other.",
    "landmarks": [
     {
      "name": "Portal Stone",
@@ -30533,7 +30533,7 @@
    "path_err": 60,
    "spread_miles": 200,
    "snowline": "year-round",
-   "look": "Beside this wall of mountains every other range is small. Its tallest peaks rise well above the clouds, and even when the heat is not natural there is snow on them.",
+   "look": "Beside this wall of mountains every other range is small. Its tallest peaks rise well above the clouds, and the snow on them outlasts any heat.",
    "terrain": "North-south barrier between the Westlands and the Aiel Waste, crossed by only a handful of passes.",
    "peak_note": "No height given in the books. All peaks are lower than Dragonmount.",
    "region": "westlands",
