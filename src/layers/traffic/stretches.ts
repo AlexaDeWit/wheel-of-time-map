@@ -21,6 +21,8 @@ const EDGE = { town: 1.2, village: 0.3 };
 const TURNS = { near: 5, carts: 4 }, OUTER = 11.2, GAP = 0.15;
 /** Miles from a river to where a bridge's ramp has ended. */
 const RAMP = 0.06;
+/** Miles of road that a turn takes up, where the road itself ends. */
+const TURN = 0.03;
 /** Miles kept from a river that has no bridge. */
 const BANK = 0.5;
 /** A stretch shorter than this stays empty. */
@@ -63,7 +65,7 @@ export function* wayfarers(world: Ctx['world'], flat: { elevFt(p: XY): number })
     if (!road) continue;
     /** Travellers a day, both ways, at a place along it. */
     const travel = (s: number) => { const list = places[index]; let k = 0; while (k < list.length - 2 && list[k + 1].at < s) k++; return Math.max(trade.busy.journeys.least, busy[index][k] ?? 0); };
-    const cuts: Cut[] = [{ from: -1, to: 0 }, { from: road.length, to: road.length + 1 }], taken: XY[] = [];
+    const cuts: Cut[] = [{ from: -1, to: TURN }, { from: road.length - TURN, to: road.length + 1 }], taken: XY[] = [];
     // Towns. Their own streets are for those on foot.
     const reach = towns.map((p) => ({ p, far: radiusFt(p) / FEET_PER_MILE + (p.type === 'city' || p.type === 'town' ? EDGE.town : EDGE.village), close: radiusFt(p) / FEET_PER_MILE + GATE, from: Infinity, to: -Infinity, first: Infinity, last: -Infinity }));
     for (let s = 0, n = 0; s <= road.length; s += 0.1) {

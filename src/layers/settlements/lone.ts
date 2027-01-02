@@ -1,11 +1,15 @@
 // What the books tell of that stands by itself, on the map's own ground: ruins, statues and stones, and houses with no village
-// round them. Which and where is in lone-places.ts. What changes later about a ruin is in `changes` in research/structures/ruins.json.
+// round them. Which and where is in lone-places.ts. What of it comes or goes with the story is in story/changes.ts.
 import kit from '../../kits/old-stones';
 import { Raise, type Placed } from '../../kits/format';
 import { common } from '../../kits/common';
+import { allKits } from '../../kits/found';
+import { ruin, type Decay } from '../../kits/ruin';
 import { BARE, BRUSH, STONE, TURF } from '../../kits/old-stones/stuffs';
 import { Biome } from '../../contracts';
 import { Way } from '../../core/ways';
+import { stateOf } from '../../story/changes';
+import { digPit } from './dig';
 import { floorsOf, onFloor, standing } from './dress';
 import { LONE } from './lone-places';
 import type { Builder, P2 } from './plan';
@@ -45,33 +49,48 @@ function roadBy(b: Builder): P2 | undefined {
   }
   return best;
 }
+/** At the bottom of a pit, where no tree grows yet. */
+const sunk = (parts: readonly Placed[], deep: number) => parts.filter((p) => !p.shape.startsWith('tree-')).map((p) => ({ ...p, up: p.up - deep }));
 
 /** Where somebody lands, and the ground that the wood keeps clear of, if not all of it. */
 interface Found { stand: P2; clear?: { x: number; z: number; r: number }[] }
 
 /** Trees and low green things don't wait to be near: they are what a clearing looks like from above. */
 export function* lone(b: Builder, place: string): Generator<void, Found> {
-  const { stands, radius, open, road } = LONE[place], clear: Found['clear'] = [];
+  const { stands, radius, open, road, left, dig } = LONE[place], clear: Found['clear'] = [], dug = dig && (!dig.after || stateOf(dig.after, b.set.now) === 'gone');
   if (place === 'river-kings') return yield* kings(b);
   for (const [k, [id, ...spot]] of stands.entries()) {
     yield;
     let [x, z, turn] = spot;
     const by = road && roadBy(b);
     if (by) { const d = Math.hypot(...by), [u, v] = [by[0] / d, by[1] / d]; x = by[0] - u * road; z = by[1] - v * road; turn = Math.atan2(-u, v); }
-    if (!ruins.has(id) && id !== 'waygate') { // somebody's home
+    if (open !== undefined && !ruins.has(id)) { // somebody's home
       floors(b, id, x, z, turn, !!road);
       b.build(settled(standing(id, b.set.now).filter((p) => !onFloor(p))), x, z, turn);
-      clear.push({ x, z, r: open ?? radius });
+      clear.push({ x, z, r: open });
       continue;
     }
-    if (b.set.blocked(x, z) || k && b.set.roads.some((a) => Math.abs(x * Math.sin(a) - z * Math.cos(a)) < 190 && x * Math.cos(a) + z * Math.sin(a) > 0)) continue; // copies keep off the road
-    const parts = id === 'waygate' ? slab(hashText(place)) : settled(standing(id).filter(only));
+    const again = k > 0 && id === stands[0][0];
+    if (b.set.blocked(x, z) || again && b.set.roads.some((a) => Math.abs(x * Math.sin(a) - z * Math.cos(a)) < 190 && x * Math.cos(a) + z * Math.sin(a) > 0)) continue; // copies keep off the road
+    const parts = id === 'waygate' ? slab(hashText(place)) : settled(left ? wrecked(id, left, hashText(place)) : standing(id, b.set.now).filter(only));
     // One sword and one Waygate. The rest of the ground is like it, without them.
-    b.build(k ? parts.filter((p) => !/:(waygate|wild-stone-sword)$/.test(p.shape)) : parts, x, z, turn);
+    const mine = again ? parts.filter((p) => !/:(waygate|wild-stone-sword)$/.test(p.shape)) : parts;
+    b.build(dug && !dig.after ? sunk(mine, dig.deep) : mine, x, z, turn);
     clear.push({ x, z, r: 190 });
+  }
+  if (dug) {
+    yield* digPit(b, dig);
+    clear.push({ x: 0, z: 0, r: dig.radius + 90 });
+    return { stand: [0, -dig.radius - 40], clear };
   }
   if (open) { const { x, z, r } = clear[0]; return { stand: [x, z + r], clear }; }
   return { stand: [0, Math.min(radius * 0.8, 320)], ...(stands.length > 1 && { clear }) }; // the wood goes on between them
+}
+
+/** A building that its kit shows whole, as it is after many years with nobody in it. */
+export function wrecked(id: string, left: Decay, seed: number): Placed[] {
+  const of = allKits.find((k) => k.buildings.some((b) => b.id === id))!;
+  return ruin(of, standing(id).filter(only), left, seed).map((p) => ({ ...p, shade: p.shade * 0.72 })); // and darker, for the rain of all those years
 }
 
 /** A Waygate by itself, in brush as tall as an Ogier. */

@@ -5,6 +5,8 @@
 // must therefore be a function of world position and of samples that both neighbours hold.
 import { Biome, FEET_PER_MILE, TILE_SAMPLES } from '../../contracts';
 import { raisedFt, type Raised } from '../../core/hills';
+import { hash, noise } from '../../core/noise';
+import { reshape, type Shaped } from '../../core/reshape';
 import { hollowed, type Hollow } from '../../core/hollows';
 import { levelled, padsIn, type Pad } from '../../core/pad';
 import { canPlough, levelEnough, Tilth, type Farmed } from '../../farmland/tilth';
@@ -28,6 +30,8 @@ export interface Job {
   pads?: Pad[];
   /** Hills under towns that reach into this tile, from hillsNear(). */
   hills?: Raised[];
+  /** Land that a place shapes for itself, as it stands at the map's date, from shapedNear(). */
+  shaped?: Shaped[];
   /** Holes that are open at the map's date and reach into this tile, from hollowsNear(). */
   hollows?: Hollow[];
   /** Rivers and lake shores near the tile, from Channels.near(). */
@@ -68,26 +72,6 @@ Object.entries({
   [Biome.Jungle]: 0.016, [Biome.Swamp]: 0.001, [Biome.Hills]: 0.028, [Biome.Rock]: 0.07, [Biome.Snow]: 0.06,
   [Biome.Desert]: 0.014, [Biome.Steppe]: 0.011, [Biome.Blight]: 0.02, [Biome.BlastedLands]: 0.045, [Biome.Ice]: 0.005,
 }).forEach(([b, r]) => { ROUGH[Number(b)] = r; });
-
-/** 0..1 from a lattice point. */
-function hash(i: number, j: number, seed: number): number {
-  let h = Math.imul(i, 374761393) + Math.imul(j, 668265263) + Math.imul(seed, 982451653) | 0;
-  h = Math.imul(h ^ (h >>> 13), 1274126177);
-  h = Math.imul(h ^ (h >>> 16), 2246822519);
-  return ((h ^ (h >>> 13)) >>> 0) / 4294967296;
-}
-function corner(i: number, j: number, seed: number, x: number, y: number): number {
-  const a = hash(i, j, seed) * 2 * Math.PI;
-  return Math.cos(a) * x + Math.sin(a) * y;
-}
-const ease = (t: number) => t * t * t * (t * (t * 6 - 15) + 10);
-/** Gradient noise, about -0.7..0.7. */
-export function noise(x: number, y: number, seed: number): number {
-  const i = Math.floor(x), j = Math.floor(y), fx = x - i, fy = y - j, u = ease(fx), v = ease(fy);
-  const a = corner(i, j, seed, fx, fy), b = corner(i + 1, j, seed, fx - 1, fy);
-  const c = corner(i, j + 1, seed, fx, fy - 1), d = corner(i + 1, j + 1, seed, fx - 1, fy - 1);
-  return (a + (b - a) * u) * (1 - v) + (c + (d - c) * u) * v;
-}
 
 const temp = new Float32Array(N * N);
 /** Weights of the samples before, at and after: on a sample, then halfway to the next one. */
@@ -268,7 +252,8 @@ function till({ z, tx, ty }: TileId, biome: Uint8Array, h: Float32Array): Uint8A
   return out;
 }
 
-export function prepare(job: Job): Prepared {
+/** The ground itself, before it is packed for the graphics card. The roads and harbours of the bake need no more. */
+export function shape(job: Job): Grown {
   const { id, png, parent, open, plain } = job;
   let d: Grown;
   if (png) {
@@ -290,6 +275,22 @@ export function prepare(job: Job): Prepared {
     d.rawFt ??= raw;
   }
 
+  if (job.shaped?.length) {
+    const s = tileSize(id.z) / CELLS, raw = d.heightFt, out = d.heightFt = new Float32Array(N * N), at = { ft: 0, biome: -1 };
+    d.rawBiome ??= d.biome;
+    d.rawTrees ??= d.trees;
+    d.biome = d.biome.slice();
+    d.trees = d.trees.slice();
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+      const n = r * N + c;
+      at.ft = raw[n]; at.biome = -1;
+      reshape(job.shaped, id.tx * tileSize(id.z) + (c - 1) * s, (id.ty + 1) * tileSize(id.z) - (r - 1) * s, at);
+      out[n] = at.ft;
+      if (at.biome >= 0) { d.biome[n] = at.biome; d.trees[n] = 0; }
+    }
+    d.rawFt ??= raw;
+  }
+
   const pads = padsIn(job.pads ?? [], id);
   if (pads.length) {
     const s = tileSize(id.z) / CELLS, raw = d.heightFt, out = d.heightFt = new Float32Array(N * N);
@@ -303,11 +304,10 @@ export function prepare(job: Job): Prepared {
     d.rawFt ??= d.heightFt;
     d.heightFt = carve(id, job.channels, d.biome, d.heightFt, pads);
   }
-
   if (job.hollows?.length) {
     const s = tileSize(id.z) / CELLS, raw = d.heightFt, out = d.heightFt = raw.slice();
-    d.rawBiome = d.biome;
-    d.rawTrees = d.trees;
+    d.rawBiome ??= d.biome;
+    d.rawTrees ??= d.trees;
     d.biome = d.biome.slice();
     d.trees = d.trees.slice();
     for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) for (const h of job.hollows) {
@@ -320,6 +320,11 @@ export function prepare(job: Job): Prepared {
     d.rawFt ??= raw;
   }
 
+  return d;
+}
+
+export function prepare(job: Job): Prepared {
+  const { id } = job, d = shape(job);
   const tilled = d.tilled = till(id, d.biome, d.heightFt), h = d.heightFt, range = new Float32Array(8), half = CELLS / 2;
   let land = 0;
   for (let q = 0; q < 4; q++) {

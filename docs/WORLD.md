@@ -5,13 +5,29 @@
 | Command | Does |
 |---|---|
 | `npm run bake -- --max-zoom 2` | A coarse world in under a minute |
+| `npm run bake -- --fresh` | Bakes all of it again, and uses nothing from earlier bakes |
+| `npm run bake -- --tidy` | Afterwards throws out what this world has no use for from `out/kept` |
 | `python3 tools/bake/preview.py out/p.png --box X0 Y0 X1 Y1 --names` | A shaded picture of any box, without baking |
 | `npm run harbours` | Lays out the docks and ships of the baked world again |
-| `npm run roads` | Lays the roads of the baked world again, in about 4 minutes |
+| `npm run roads` | Lays the roads of the baked world again. About 4 minutes if all of them have changed |
 | `python3 tools/check/world.py` | Checks what is baked, again |
 | `python3 tools/check/world.py --against OLD/world.json --target ID` | Also checks that no place outside that area or place moved |
 
 `npm run check` bakes the two coarsest levels and checks them.
+
+## What one bake leaves for the next
+
+Most changes touch a corner of the world, so a bake keeps what it worked out in `out/kept` and next time makes only what comes out differently. Change the words on a card and no tile is drawn. Move a village, and the tiles round it are drawn again, along with the roads that cross them.
+
+Nobody keeps a list of what depends on what, because sooner or later somebody would forget to add to it, and an old tile would turn up on a new map. Each piece goes by a hash of everything it was made from instead:
+
+- **Tiles.** `tools/bake/near.py` cuts out the part of the world that can reach a tile, and the tile is drawn from that part and nothing else. Its name is a hash of the part, the code, the packages and the way the machine rounds. If you give `Field` something new to draw from, add it to `_field` in `near.py`. Until you do, the bake stops with an error.
+- **Mountains and low country.** These go by the lines, or the relief and the rivers, that their streams start out from.
+- **Roads and harbours.** While one is laid, `tools/roads/kept.ts` writes down every piece of ground that was looked at. It's used again only if all of those are still the same.
+
+A change to the code in `tools/bake` draws every tile again, though one to its comments doesn't. Roads and harbours follow their own code.
+
+As a safeguard, one piece in 25 is made again all the same and compared with the one that was kept. If they differ, or if `tools/check/world.py` finds a fault in a world with old pieces in it, those pieces are thrown out and the work is done over.
 
 ## Input
 
@@ -63,6 +79,11 @@ The 1997 guide says that Seanchan is about 4,000 leagues from north to south and
 - **A long voyage away**: see `world/skeleton/globe-report.md`.
 
 How far south it may reach was weighed against the guide's world map, which shows wide sea before the ice. There it ends well north of the southern end of the Land of the Madmen. In ours most of the south does too, but the longest cape reaches about 265 miles further and the next about 65: Alexandra chose this shape from three, and length was worth more than that detail. That map is no single projection. Its squares are even all the way up, unlike Mercator's, and the northern lands fit its scale bar as it stands. But read that way the southern ice would begin at 89 degrees. Read as Mercator it begins at 66, the Land of the Madmen gets nearly its stated size, and Seanchan ends near 53. As it stands, it ends near 62 to 64. Our longest cape reaches 62 and the next 58, and the rest of the south ends near 47. The ice lies within 500 miles of the Land of the Madmen, as the guide says, and further back elsewhere (`ICE` in `tools/solve/design.py`). Its edge is invention. In the first version the ice covered Seanchan's southern cape.
+
+## River mouths
+
+A river comes to the sea at the first water on its line that goes on for over three miles. `tools/bake/mouths.py` shapes the mouth: over the last stretch, 3 miles for a small river and 12 for the Erinin, the banks draw apart, and land between river and sea too thin to be a real spit is washed away. Towns beside it keep their ground. All of it is our invention. The line in `world.json` runs on a few miles into the sea at height 0, from about where the banks begin to part. The water layer reads that as the stretch over which the river fades into the sea. Tiles go down to z6 round each mouth, as the coarser ones have a sample only every two miles.
+
 ## Islands of the open sea
 
 The 1997 guide says that many more small and middling islands lie sprinkled over the ocean than the named ones, known to the Sea Folk alone (`sea-folk-islands` in `research/far-lands.json`). It doesn't say where. So `tools/solve/plates.py` places about a hundred, and every one is our invention: empty, without a name, none much more than ten miles wide. There are few on purpose. Alexandra asked for the small islands of the Pacific, and from orbit the oceans still look empty.
@@ -81,11 +102,11 @@ Run `plates.py` again after a change of coasts or of `globe.json`. It takes seco
 
 Real chains are trees, not bands, so `tools/bake/spurs.py` lets side ranges leave the crest on both sides: short spurs, long arms that turn to run beside the range, and outliers that stand apart. `spurs` says how many on the left and on the right of the path's direction. An arm is only kept where it stays clear of towns, rivers, lakes, roads, passes, stedding, cliffs, other ranges and the sea, and out of `bare` circles. Nearly all of them are our invention. What the books do say about a range's flanks is in `SPURS_OF` and `BARE` in `tools/solve/design.py`: three small ranges branch off the Spine into the Waste, which are drawn on their own, so the few short spurs we add there stay smaller; the Mountains of Dhoom stand like a wall from the south, the Mountains of Mist end abruptly towards Ghealdan.
 
-Results are kept in `out/ranges`, so only the first bake after a change to a range is slow (about two minutes).
+Results are kept in `out/kept`, so only the first bake after a change to a range is slow (about two minutes).
 
 ## Low country
 
-`tools/bake/plains.py` works out each continent the same way on one grid of about 3.5 miles a cell: the ground rises a little everywhere, and streams run to the sea and to the rivers of the map and cut it down. Low divides and branching valleys come out of that. Only the hills above the valley floors are kept, stretched until their relief is the one asked for, since the broad height of the land comes from `upland` and the distance to the sea. So near the map's rivers the valleys lead down to them, but far inland a valley may end in a slight hollow. Each river runs near the lowest land for 30 miles on either side, and country that would still lie below it is raised with its hills and its lakes. This takes about a minute when `geometry.json` or the code has changed, and the result is kept in `out/ranges`.
+`tools/bake/plains.py` works out each continent the same way on one grid of about 3.5 miles a cell: the ground rises a little everywhere, and streams run to the sea and to the rivers of the map and cut it down. Low divides and branching valleys come out of that. Only the hills above the valley floors are kept, stretched until their relief is the one asked for, since the broad height of the land comes from `upland` and the distance to the sea. So near the map's rivers the valleys lead down to them, but far inland a valley may end in a slight hollow. Each river runs near the lowest land for 30 miles on either side, and country that would still lie below it is raised with its hills and its lakes. This takes about a minute when the coasts, the rivers or the relief asked for have changed, and the result is kept in `out/kept`.
 
 How hilly a country is comes from `relief`. `RELIEF` in `tools/solve/design.py` holds it with the reason: told by the books, inferred or ours. Flat land is a finding, never a default: a country with no entry rolls as its kind of ground does, and a little more or less from place to place. The novels call nearly all low country rolling or hilly. They tell of flat land at the city of Tear, on the Plains of Maredo, which roll so low that a rise of fifty feet counts as a tall hill, on the east bank of the Arinelle, on a heath in Illian, and in the south of Shienar, where it still rolls gently. Round Tar Valon the plain is "relatively flat" but has slow swells, low hills and hidden valleys. Each entry names its chapter where we know it: a country can change within a day's ride, as Tear does from flat farms to hilly grass. The feet, and the shape of each valley, are invention.
 

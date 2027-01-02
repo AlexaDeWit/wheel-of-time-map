@@ -1,8 +1,9 @@
 """Turns world/ into the files the map loads. See docs/WORLD.md.
 
-    python3 tools/bake/bake.py [--world world] [--out public/world] [--max-zoom N] [--jobs N]
+    python3 tools/bake/bake.py [--world world] [--out public/world] [--max-zoom N] [--jobs N] [--fresh] [--tidy]
 
-Ends by checking the result with tools/check/world.py, and fails if anything is wrong.
+Takes what it can from earlier bakes (see tiles.py), unless it is given --fresh. --tidy then throws out what this bake
+had no use for. Ends by checking the result with tools/check/world.py, and fails if anything is wrong.
 """
 import argparse
 import base64
@@ -10,25 +11,31 @@ import hashlib
 import json
 import multiprocessing as mp
 import os
-import struct
+import shutil
 import sys
 import time
-import zlib
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+# Newer processors have other ways to work out a root, a power or a product, which differ in the last digit. All do as those
+# of 2013 here, so that a tile kept by one machine is good on another. Must come before numpy is loaded.
+if Path("/proc/cpuinfo").exists() and " avx2 " in Path("/proc/cpuinfo").read_text():
+    os.environ.setdefault("NPY_DISABLE_CPU_FEATURES", "X86_V4 AVX512_ICL AVX512_SPR")
+    os.environ.setdefault("OPENBLAS_CORETYPE", "Haswell")
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import numpy as np
 from scipy.spatial import cKDTree
 
 import curves
-from field import Biome, Field, Layered, seed_of
-from noise import LAP, X_MIN, wrap_x
+import kept
+import tiles as drawn
+from field import Field, Layered, seed_of
+from noise import LAP, X_MIN
+from tiles import ROOT
 
-ROOT = 8192
-N = 259
-OFFSET = 20000
 WHOLE_WORLD = 3   # every tile exists down to here
 ALL_LAND = 4      # and every tile with land in it down to here
+MOUTHS = 6        # and those round the mouths of great rivers, whose banks come closer than that
 ISLES = 6         # and those with the small islands of the open sea, which are a few miles wide, down to here
 
 
@@ -102,75 +109,17 @@ def build_field(w):
 
 
 # ------------------------------------------------------------ tiles
-def tile_axes(z, tx, ty):
-    """Sample positions. Exact in floating point, so neighbours ask for identical points."""
-    size = ROOT / 2 ** z
-    step = size / 256
-    return tx * size + (np.arange(N) - 1) * step, (ty + 1) * size - (np.arange(N) - 1) * step, step
-
-
-def render(world, z, tx, ty):
-    xs, ys, step = tile_axes(z, tx, ty)
-    x, y = (a.ravel() for a in np.meshgrid(xs, ys))
-    h, biome, trees, shore, guess = world.sample(x, y, step)
-    grain = 32 if z <= 1 else 8 if z <= 4 else 1  # samples are 16 miles apart and more at 0 and 1, which every visit downloads
-    v = np.round(h / grain).astype(int) * grain
-    deep = h < -1500  # nobody sees the deep sea bed clearly, and coarse steps halve the download
-    v[deep] = np.round(h[deep] / 64).astype(int) * 64
-    # Rounding must not move land into the sea or the sea onto land.
-    v = np.where(shore > 0, np.maximum(v, min(grain, 8)), np.minimum(v, -min(grain, 8))) + OFFSET
-    v = np.clip(v, 0, 65535)
-    px = np.zeros((N, N * 2, 4), np.uint8)
-    left, right = px[:, :N], px[:, N:]
-    left[..., 0], left[..., 1], left[..., 3] = (v >> 8).reshape(N, N), (v & 255).reshape(N, N), 255
-    right[..., 0] = biome.reshape(N, N)
-    right[..., 1] = (np.round(trees * 32) * 8).clip(0, 255).reshape(N, N)
-    # Land never rounds down to exactly the shore, nor sea up to it.
-    d = np.round(128 + 16 * shore / step)
-    right[..., 2] = np.where(shore > 0, np.maximum(d, 129), np.minimum(d, 128)).clip(0, 255).reshape(N, N)
-    right[..., 3] = (255 - (np.round(guess * 15) * 17).clip(0, 255)).reshape(N, N)
-    # Ground worth a closer look: land, and the water just off it, but not the empty ice caps.
-    near = (shore > -2 * step) & (biome != Biome.Ice)
-    return px, near.reshape(N, N)
-
-
-def encode(px):
-    """A PNG, some 4% smaller than Pillow's. One filter for all rows serves these numbers better than one picked for each."""
-    h, w, c = px.shape
-    row = px.reshape(h, w * c).astype(np.int16)
-    up = np.vstack([np.zeros((1, w * c), np.int16), row[:-1]])
-    left, corner = (np.hstack([np.zeros((h, c), np.int16), a[:, :-c]]) for a in (row, up))
-    near = left + up - corner
-    a, b, d = abs(near - left), abs(near - up), abs(near - corner)
-    paeth = np.where((a <= b) & (a <= d), left, np.where(b <= d, up, corner))
-    tries = []
-    for kind, guess in ((2, up), (4, paeth)):
-        body = np.hstack([np.full((h, 1), kind, np.uint8), (row - guess).astype(np.uint8)]).tobytes()
-        z = zlib.compressobj(9, zlib.DEFLATED, 15, 9, zlib.Z_FILTERED)
-        tries.append(z.compress(body) + z.flush())
-    chunk = lambda name, data: struct.pack(">I", len(data)) + name + data + struct.pack(">I", zlib.crc32(name + data))
-    head = struct.pack(">IIBBBBB", w, h, 8, 6, 0, 0, 0)
-    return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", head) + chunk(b"IDAT", min(tries, key=len)) + chunk(b"IEND", b"")
-
-
-_world = _out = None
+_world = _out = _fresh = None
 
 
 def _bake(tile):
-    px, land = render(_world, *tile)
-    data = encode(px)
+    data, land, path, old = drawn.make(_world, tile, _fresh)
     tag = hashlib.sha256(data).hexdigest()[:10]
     z, tx, ty = tile
-    path = _out / "tiles" / str(z) / f"{tx}_{ty}.{tag}.png"
-    if not path.exists():
-        path.parent.mkdir(parents=True, exist_ok=True)
-        tmp = path.with_suffix(f".{os.getpid()}.tmp")
-        tmp.write_bytes(data)
-        tmp.replace(path)
-    # Which quarters of the tile hold land, in child order: south-west, south-east, north-west, north-east.
-    half = N // 2
-    return tile, tag, len(data), [land[half - 1:, :half + 2].any(), land[half - 1:, half - 1:].any(),
-                                  land[:half + 2, :half + 2].any(), land[:half + 2, half - 1:].any()]
+    shown = _out / "tiles" / str(z) / f"{tx}_{ty}.{tag}.png"
+    if not shown.exists():
+        drawn.write(shown, data)
+    return tile, tag, len(data), land, path, old
 
 
 def touches(ring, x0, y0, x1, y1):
@@ -267,7 +216,8 @@ def world_json(w, base, world, meta, tiles):
         if r["type"] == "lake" and shores:
             levels = {i: level for i, _, level in base.lakes}
             r["levelsFt"] = [round(levels[i], 1) for i in base.lake_rings if i == r["id"] or i.rsplit("-", 1)[0] == r["id"]]
-            r["rings"] = [[rounded(p) for p in curves.simplify(ring, 0.1)[:-1]] for ring in shores]
+            # A pond keeps its shape too: what may be left out goes by its size.
+            r["rings"] = [[rounded(p, 2 if fine == 0.1 else 3) for p in curves.simplify(ring, fine)[:-1]] for ring in shores for fine in [min(0.1, 0.03 * np.ptp(ring, axis=0).max())]]
     # How hilly each country is, for the hills too small for the tiles that the map grows.
     cell, unit = 25, 4
     gx, gy = np.meshgrid(np.arange(round(LAP / cell)) * cell + X_MIN, np.arange(meta["yMin"], meta["yMax"] + cell, cell))
@@ -281,13 +231,16 @@ def world_json(w, base, world, meta, tiles):
 
 
 def main(argv=None):
-    global _world, _out
+    global _world, _out, _fresh
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--world", default="world")
     ap.add_argument("--out", default="public/world")
     ap.add_argument("--max-zoom", type=int, default=99)
     ap.add_argument("--jobs", type=int, default=os.cpu_count())
+    ap.add_argument("--fresh", action="store_true")
+    ap.add_argument("--tidy", action="store_true")
     a = ap.parse_args(argv)
+    _fresh = a.fresh
     t0 = time.time()
     w = load_world(a.world)
     base, _world = build_field(w)
@@ -300,22 +253,29 @@ def main(argv=None):
             "start": m.get("start", {"pos": [0, -90], "altitudeMiles": 30, "headingDeg": 0, "pitchDeg": -18})}
     print(f"Geometry ready in {time.time() - t0:.0f} s", flush=True)
     at = {p["id"]: p["pos"] for p in w["places"]}
-    spots = [(*at[s["placeId"]], s["radiusMiles"], s["maxZoom"]) for s, _ in w["spots"]]
+    spots = [(*at[s["placeId"]], s["radiusMiles"], s["maxZoom"]) for s, _ in w["spots"]] + [(*m.at, m.length + 4, MOUTHS) for m in base.mouths.values()]
     todo = [(0, tx, ty, True) for tx in range(-4, 4) for ty in range(-4, 4)]
-    tiles, size, z = {}, 0, 0
-    with mp.get_context("fork").Pool(a.jobs) as pool:
-        while todo and z <= a.max_zoom:
-            batch = [t[:3] for t in todo if wanted(*t, w["areas"], spots, meta, base.isles)]
-            todo, bytes_here = [], 0
-            for (_, tx, ty), tag, n, land in pool.imap_unordered(_bake, batch):
-                tiles[f"{z}/{tx}/{ty}"] = tag
-                bytes_here += n
-                todo += [(z + 1, 2 * tx + (k & 1), 2 * ty + (k >> 1), bool(land[k])) for k in range(4)]
-            if batch:
-                meta["maxZoom"] = z
-                size += bytes_here
-                print(f"z{z}: {len(batch)} tiles, {bytes_here / 1e6:.1f} MB, {time.time() - t0:.0f} s", flush=True)
-            z += 1
+    tiles, size, z, old = {}, 0, 0, 0
+    grids = [g for f in (base, *(f for *_, f in _world.spots)) for g in (*f.ranges, *f.plains)]
+    drawn.maker()  # before there are many who would each work it out
+    while todo and z <= a.max_zoom:
+        batch = [t[:3] for t in todo if wanted(*t, w["areas"], spots, meta, base.isles)]
+        todo, here, same = [], 0, 0
+        if batch:
+            with ThreadPoolExecutor(a.jobs) as threads:  # once for all who read them
+                list(threads.map(lambda g: g.at_depth(ROOT / 2 ** z / 256), grids))
+            with mp.get_context("fork").Pool(a.jobs) as pool:
+                for (_, tx, ty), tag, n, land, path, was in pool.imap_unordered(_bake, batch):
+                    tiles[f"{z}/{tx}/{ty}"] = tag
+                    here += n
+                    same += was
+                    kept.used.add(path)
+                    todo += [(z + 1, 2 * tx + (k & 1), 2 * ty + (k >> 1), land[k]) for k in range(4)]
+            meta["maxZoom"] = z
+            size += here
+            old += same
+            print(f"z{z}: {len(batch)} tiles, {same} of them as before, {here / 1e6:.1f} MB, {time.time() - t0:.0f} s", flush=True)
+        z += 1
     out = world_json(w, base, _world, meta, tiles)
     text = json.dumps(out, ensure_ascii=False, separators=(",", ":"))
     _out.mkdir(parents=True, exist_ok=True)
@@ -326,13 +286,30 @@ def main(argv=None):
             p.unlink()
     for i, miles in base.drowned:
         print(f"Warning: {i} lies {miles} miles out to sea and got an islet")
-    print(f"Baked {len(tiles)} tiles, {size / 1e6:.1f} MB; world.json {len(text) / 1e6:.1f} MB; {time.time() - t0:.0f} s")
+    print(f"Baked {len(tiles)} tiles, {old} of them as before, {size / 1e6:.1f} MB; world.json {len(text) / 1e6:.1f} MB; {time.time() - t0:.0f} s")
+    if a.tidy:
+        for p in [*kept.KEPT.glob("*.npy"), *drawn.store().glob("*.png")]:
+            if p not in kept.used:
+                p.unlink()
+    return _out, old
 
 
-    return _out
+def bake_and_check(argv):
+    """Bakes, and looks the result over. If anything is wrong and some of it was kept, that is not trusted: all is made anew."""
+    import world as checker
+    try:
+        out, old = main(argv)
+        found, summary = checker.check(out)
+    except drawn.Stale as e:
+        found, summary, old = [str(e)], "The kept tiles are no good", True
+    if found and old:
+        checker.report(found, summary)
+        print("Baking once more, with nothing kept", flush=True)
+        shutil.rmtree(kept.KEPT, ignore_errors=True)
+        found, summary = checker.check(main([*argv, "--fresh"])[0])
+    return checker.report(found, summary)
 
 
 if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "check"))
-    import world as checker
-    sys.exit(checker.report(*checker.check(main())))
+    sys.exit(bake_and_check(sys.argv[1:]))

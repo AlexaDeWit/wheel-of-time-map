@@ -1,6 +1,6 @@
 # Position report
 
-505 features, 2645 constraints, fit cost 296.5 (starts: 296, 296, 296, 296, 296, 296, 296, 296, 296, 296, 296, 296).
+508 features, 2651 constraints, fit cost 296.5 (starts: 296, 296, 296, 296, 296, 296, 296, 296, 296, 297, 297, 297).
 
 ## Statements that cannot all be true
 
@@ -90,7 +90,24 @@ Strain is the miss divided by how loosely the statement was read. Above 2 the so
 
 ## Loosest places
 
+- almoth-plain-village: 602 miles
+- star-juggler-village: 602 miles
+- osanas-hunting-lodge: 601 miles
+- marriage-knife: 601 miles
+- erinin-hamlet: 601 miles
+- amadician-royal-lodge: 601 miles
+- tellaens-manor: 600 miles
+- tar-valon-farm: 600 miles
+- wild-boar-village: 600 miles
+- jumai-estate: 600 miles
+- grinwell-farm: 600 miles
+- amadician-manor: 600 miles
+- caemlyn-road-farm: 600 miles
+- blight-border-towers: 600 miles
+- saldaea-farm: 600 miles
+- shienar-farm: 600 miles
 - kinslayers-dagger-portal-stone: 600 miles
+- two-rivers-sickhouse: 600 miles
 - asinbayar: 0 miles
 - qirat: 0 miles
 - seanchan-southwestern-island: 0 miles
@@ -113,20 +130,3 @@ Strain is the miss divided by how loosely the statement was read. Above 2 the so
 - sharan-port-3: 0 miles
 - merinloe: 0 miles
 - ijaz-mountains: 0 miles
-- tanchico: 0 miles
-- serana: 0 miles
-- qaim: 0 miles
-- atuans-mill: 0 miles
-- illian-waygate: 0 miles
-- sharan-trade-town-5: 0 miles
-- sharan-trade-town-4: 0 miles
-- shara-pass: 0 miles
-- seandar: 0 miles
-- illian-city: 0 miles
-- weesin: 0 miles
-- venir-mountains: 0 miles
-- alkindar: 0 miles
-- star-juggler-village: 0 miles
-- cindaking: 0 miles
-- alcruna: 0 miles
-- maredo-stone-face: 0 miles

@@ -5,13 +5,11 @@ the sea and to the rivers of the map and cut it down. Low divides, branching val
 and only the hills above the valley floors are kept: feet to add to the broad height of the land.
 """
 import hashlib
-import multiprocessing as mp
-import os
-from pathlib import Path
 
 import numpy as np
 from scipy import ndimage
 
+import kept
 import ranges
 from noise import LAP, fbm, smooth, warp, wrap_x
 
@@ -19,37 +17,36 @@ CELLS = 3_000_000  # of a grid, about 3.5 miles apart in the Westlands
 SNAP = 50.0        # miles. Without it, a cape that moves by half a mile would redraw the hills of its whole continent
 STEPS, DT = 30, 5.0   # long steps, so that streams reach the heart of a continent
 FADE = 40.0        # miles over which a grid fades out at its edges
+STRIP = 64         # rows of a grid whose relief is asked at once, to spare memory
 WINDOW = 24.0      # miles over which relief is measured, from valley floor to crest
 
 
-class Plain:
+class Plain(ranges.Grid):
     """One continent. `relief(x, y, step)` gives feet from valley floor to crest, 0 in the sea."""
 
-    def __init__(self, box, relief, rivers, seed, told):
-        self.seed, self.relief, self.told = seed, relief, told
+    def __init__(self, box, relief, rivers, seed):
+        self.seed, self.relief = seed, relief
         x0, y0, x1, y1 = box
         self.cell = float(np.clip(np.sqrt((x1 - x0) * (y1 - y0) / CELLS), 1.5, 4.5))
         self.x0, self.y0 = x0 - 6 * self.cell, y0 - 6 * self.cell
         self.shape = (int((y1 - y0) / self.cell) + 13, int((x1 - x0) / self.cell) + 13)
         self.rivers = rivers
-        self.grid = None
+        self.grid = self.want = None
+
+    def ask(self, row):
+        """The relief wanted in some rows of the grid."""
+        x, y = np.meshgrid(self.x0 + np.arange(self.shape[1]) * self.cell, self.y0 + np.arange(row, min(self.shape[0], row + STRIP)) * self.cell)
+        return self.relief(wrap_x(x.ravel()), y.ravel(), self.cell).reshape(x.shape).astype(np.float32)
 
     def key(self):
-        here = Path(__file__).parent
-        h = hashlib.sha256(b"".join((here / f"{n}.py").read_bytes() for n in ("plains", "ranges", "noise", "curves", "field")))
-        h.update(self.told)
-        h.update(np.array([self.x0, self.y0, self.cell, self.seed, *self.shape], float).tobytes())
-        return h.hexdigest()[:20]
+        h = hashlib.sha256(repr([kept.code("plains", "ranges", "noise", "curves"), self.x0, self.y0, self.cell, self.seed, self.shape]).encode())
+        for a in (self.want, self._water(self.want > 0)):
+            h.update(a.tobytes())
+        return f"plain-{h.hexdigest()[:20]}"
 
     def build(self):
         rows, cols = self.shape
-        want = np.empty(rows * cols, np.float32)
-        across = self.x0 + np.arange(cols) * self.cell
-        for a in range(0, rows, 64):  # in strips, to spare memory
-            y = self.y0 + np.arange(a, min(rows, a + 64)) * self.cell
-            x, y = (v.ravel() for v in np.meshgrid(across, y))
-            want[a * cols:a * cols + len(x)] = self.relief(wrap_x(x), y, self.cell)
-        want = want.reshape(rows, cols)
+        want = self.want
         y, x = np.mgrid[0:rows, 0:cols]
         x, y = (self.x0 + x * self.cell).ravel(), (self.y0 + y * self.cell).ravel()
         # Soft and hard ground in patches, so that valleys are not all alike.
@@ -87,7 +84,7 @@ class Plain:
         return bed
 
     def finish(self):
-        self.levels = {}
+        self.levels, self.off = {}, (0, 0)
 
     def read(self, x, y, step):
         """(indices, feet to add, share of it that holds) for the points in reach, or None. The share falls to 0
@@ -98,16 +95,12 @@ class Plain:
         idx = np.flatnonzero((c > 2) & (c < self.shape[1] - 3) & (r > 2) & (r < self.shape[0] - 3))
         if not len(idx):
             return None
-        blur = round(max(0.0, 0.42 * step / self.cell), 3)
-        if blur not in self.levels:
-            grid = ndimage.gaussian_filter(self.grid, blur) if blur > 0.3 else self.grid
-            self.levels[blur] = ndimage.spline_filter(grid, 2).astype(np.float32)
         px, py = x[idx], y[idx]
         wx, wy = warp(px, py, 9 * self.cell, 1.5 * self.cell, step, self.seed + 3)  # hides the eight directions of the grid
-        at = np.stack([r[idx] + (wy - py) / self.cell, c[idx] + (wx - px) / self.cell])
+        at = np.stack([r[idx] + (wy - py) / self.cell - self.off[0], c[idx] + (wx - px) / self.cell - self.off[1]])
         inside = np.minimum(np.minimum(c[idx], self.shape[1] - 1 - c[idx]), np.minimum(r[idx], self.shape[0] - 1 - r[idx])) * self.cell
         share = smooth((inside - 4 * self.cell) / FADE)
-        return idx, share * np.maximum(ndimage.map_coordinates(self.levels[blur], at, order=2, prefilter=False, mode="nearest"), 0), share
+        return idx, share * np.maximum(ndimage.map_coordinates(self.level(step), at, order=2, prefilter=False, mode="nearest"), 0), share
 
 
 def boxes(rings, least=300):
@@ -129,33 +122,10 @@ def boxes(rings, least=300):
     return out
 
 
-def _build(p):
-    path = ranges.CACHE / f"plain-{p.key()}.npy"
-    if path.exists():
-        return np.load(path)
-    p.build()
-    path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_name(f"{path.stem}.{os.getpid()}.npy")
-    np.save(tmp, p.grid)
-    tmp.replace(path)
-    return p.grid
-
-
-_todo = None
-
-
-def _build_at(k):
-    _build(_todo[k])
-
-
 def build_all(plains):
-    """Like ranges.build_all: several at once, kept in out/ranges for the next run."""
-    global _todo
-    _todo = plains  # a fork hands over what can't be pickled
-    if len(plains) > 1:
-        with mp.get_context("fork").Pool(min(os.cpu_count(), len(plains))) as pool:
-            pool.map(_build_at, range(len(plains)), chunksize=1)
+    """Asks for the relief in strips, several at once, and then works out those plains that aren't kept."""
+    strips = [(p, a) for p in plains for a in range(0, p.shape[0], STRIP)]
+    asked = kept.spread(lambda s: s[0].ask(s[1]), strips)
     for p in plains:
-        p.grid = _build(p)
-        p.finish()
-    return plains
+        p.want = np.vstack([w for (q, _), w in zip(strips, asked) if q is p])
+    return kept.grids(plains)

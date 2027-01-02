@@ -147,6 +147,8 @@ The fish market, the guild hall of horses and the bank of birds (`tar-valon/free
 
 **Stained glass** (`aiel/rhuidean.ts`). `great()` lays one part for each colour of glass over the one before, all of one size and all with the same `keep`. Its figure, sunrise, stars and hills can be dyed afresh for another window.
 
+**Rhuidean's palaces and plaza** (`aiel/`). `palaces.ts` makes the nameless ones out of a few masses and towers, each from a number, with windows from `windows.ts` and ragged masonry where the builders stopped. `columns.ts` has the glass columns, and `plaza.ts` what lies about in the square. The city itself, and what the story does to it, is `src/layers/settlements/rhuidean.ts`. Its chance numbers belong to each building by name, so taking one away moves none of the rest.
+
 `quarter` says where a house is found: `village`, `outer` (the outer town round a city), `city` or `inner` (its finest part). Each quarter gets a lane in the gallery and is counted by itself for the limit on kinds.
 
 **A fine window is several parts.** A surround in cut stone, a casement in wood and a balcony in iron can each be used with others, where one part could have only one material. Set each further out than what lies under it, and remember that a facing such as `ashlar` stands out from the wall too.
@@ -192,6 +194,7 @@ Cairhien (`src/kits/cairhien/`) proves towers and palaces that go up in steps. `
 `src/kits/streets/` paves and furnishes a street for any people. On the map, `src/layers/settlements/paved.ts` says which streets of which town have stones (`TOLD`: what the books say of a single town), and `laying.ts` lays them on `Town.streets` and puts things along them. A planned street can say `way`, `quarter` and `open` (a strip for trees) itself. At a crossing the widest street runs through, and the others stop at its edge. A district gets its stones only within about a thousand feet, and they come up out of the ground, so the land's own road has to have their colour.
 
 - `street(b, { people, quarter, line, width, life })` does all of it: `people.ts` says what each people lays for each quarter and what stands there, with its sources. `pave()` and `field()` in `lay.ts` lay only the stones, along a line or over a square. Both give back the corners of every piece, which the tests use.
+- `THINGS` in `things.ts` is everything that can stand by a street, each with the ground it takes. Market places in the towns use the same list, and `pen` (hurdles with sheep, goats or pigs in them) stands only there.
 - There is no slab. Each stone stands half a foot deep in the land's own dirt road, which shows in the joints. Nothing may lie in the plane of the ground, or it flickers. Stones keep 1.5 ft inside the road's edge with a kerb and 3 ft without, since that edge wanders.
 - Any bed fits beside any other of its kind, and after half a turn: courses stick out at the sides by turns, by the same amount in every bed. In a bend each lane has its own number of single courses. `fan` runs in waves and needs a straight street: in a bend `sett` takes its place.
 - Stones go long before they are too small to see, and then the land's own road has to carry their colour.
@@ -313,7 +316,7 @@ Toman Head's walls are `stone|Snow` laid at shade 0.16 (`toman-head/mats.ts`), b
 
 **River ships and docks** (`shienar/river-parts.ts`). `river-ship` with `river-masts` and `river-sails` is small, stout and two-masted, and floats with its foot at minus `WATERLINE`. `boom` lifts what hangs at `REACH`, and `canvas-cradle` holds a horse. `quay-stones` faces a low wall in the water.
 
-**Towers in the clouds, and the Blight** (`malkieri/`). Stack `tower-tier` and `tower-crown`, as `seamless()` does. `terrace-stump` is what is left of one. It can stand unseen inside a whole tower, so that a ruin always has it. `sickly()` in `build.ts` plants the Blight, and `terrace-lake` and `terrace-shore` are ground with an uneven edge.
+**Towers in the clouds, and the Blight** (`malkieri/`). Stack `tower-tier` and `tower-crown`, as `seamless()` does. `terrace-stump` is what is left of one. It can stand unseen inside a whole tower, so that a ruin always has it. `terrace-scree` is the hill of stone that fell from it, and `terrace-husk` a house with only its broken walls left, in one part, for a city of them. `sickly()` in `build.ts` plants the Blight, and `terrace-lake` and `terrace-shore` are ground with an uneven edge.
 
 **Bells, roses and rock** (`arafellin/`). `cote()` stands a bell in an arch on a ridge, `belfry` is an open floor of a tower to hang bells in, and `chimes()` hangs small ones under eaves. Flowers are a second part of the same size as their leaves, one for each dye: `roses()`, `bed()` and `bush()` in `build.ts`. `terrace-cliff` is a bay of sheer rock whose ends meet. A ruin keeps it, as it does anything named `terrace`. A facing that hides a wall of another material needs a plain form in its own colour (`stone-floor`), or the wall changes colour as one comes near.
 

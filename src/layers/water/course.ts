@@ -62,6 +62,12 @@ export class Course {
     }
   }
 
+  /** Miles at its end over which a river lies level with the sea and is lost in it. 0 where it ends otherwise. */
+  get mouth(): number {
+    const p = this.line.points, k = p.findIndex((q) => q[2] <= 0);
+    return this.type === 'river' && k > 0 ? this.length - this.at[k] : 0;
+  }
+
   /** Miles along at each of the line's points. */
   get ends(): readonly number[] { return this.at; }
 

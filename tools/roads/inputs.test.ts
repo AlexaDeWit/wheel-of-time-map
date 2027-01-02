@@ -19,7 +19,7 @@ it('check.yml bakes the world again when any code it is made from changes', () =
   expect(keys).toEqual([key, key]);
   const named = [...key.matchAll(/'([^']+)'/g)].map((m) => m[1]);
   const counts = (f: string) => named.some((g) => g[0] !== '!' && matchesGlob(f, g)) && !named.some((g) => g[0] === '!' && matchesGlob(f, g.slice(1)));
-  const run = 'tools/roads/run.mjs', loaded = [...readFileSync(run, 'utf8').matchAll(/ssrLoadModule\('\/([^']+)'\)/g)].map((m) => m[1]);
+  const run = 'tools/roads/run.mjs', loaded = [...readFileSync(run, 'utf8').matchAll(/'\/(tools\/[^']+\.ts)'/g)].map((m) => m[1]);
   expect(loaded).toContain('tools/roads/roads.ts');
   const made = [...loaded.flatMap((f) => [...code(f)]), run, ...readdirSync('tools/bake').filter((f) => f.endsWith('.py') && !f.startsWith('test_')).map((f) => `tools/bake/${f}`)];
   expect(made.length).toBeGreaterThan(15);

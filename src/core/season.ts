@@ -1,27 +1,85 @@
-// How much of winter lies on the land. The season layer sets it once a frame from the date in the story. Shaders ask
-// for it by place, and plants, which only show near the eye, take what holds at the camera.
+// What the weather of the story's date does to the land. The season layer sets it once a frame. Shaders of the ground ask for
+// it by place, and plants and roofs, which only show near the eye, take what holds at the camera.
 import { Vector3, Vector4 } from 'three/webgpu';
-import { renderGroup, smoothstep, uniform, vec2 } from 'three/tsl';
+import { float, max, mix, renderGroup, smoothstep, uniform, vec2, vec4 } from 'three/tsl';
 import type { XY } from '../contracts';
-import type { F, V2 } from './shader';
+import type { V2, V4 } from './shader';
 
-/** Where the novels show that winter: the Westlands, from Toman Head to the Spine of the World. It is given from the Two
- *  Rivers and Caemlyn to Shienar. That it is milder towards the southern sea is our inference, and for lands that the
- *  story hasn't shown by then nobody knows, so they stay as they are. */
-const SOUTH = [-1650, -950] as const, WEST = [-2900, -2500] as const, EAST = [760, 980] as const;
+/** How the land fares, each from 0 to 1. All 0 is an ordinary summer. */
+export interface Weather {
+  /** Grass and what else dies back: brown. */
+  dead: number;
+  /** Leaves gone from the trees that drop them. */
+  bare: number;
+  /** Fields without a crop. */
+  fields: number;
+  /** Snow: a little lies only in deep shade, and from a third up it covers open ground. */
+  snow: number;
+  /** Scorched by the sun: evergreens go brown, and everything is paler. */
+  parch: number;
+  /** Autumn leaves. */
+  gold: number;
+  /** Streams gone dry, and mud along the rivers. */
+  dry: number;
+  /** Cloud over the whole sky. */
+  gloom: number;
+  /** Rain in the air, or snow where snow lies. */
+  fall: number;
+  /** Whether the south is spared, as it is by an ordinary winter. */
+  mild: number;
+}
+export const SUMMER: Weather = { dead: 0, bare: 0, fields: 0, snow: 0, parch: 0, gold: 0, dry: 0, gloom: 0, fall: 0, mild: 0 };
+/** A place that goes its own way, and how many miles round it: its fields lie idle, its land stays green, or its sky is open. */
+export interface Patch { pos: XY; miles: number; kind: 'idle' | 'green' | 'open' }
 
-/** The scene's origin in miles, and how deep the winter is, 0 to 1. */
-const uWinter = uniform(new Vector3()).setGroup(renderGroup), uEdges = uniform(new Vector4(...WEST, ...EAST));
-/** Winter at the camera, 0 to 1. */
-export const uHere = uniform(0).setGroup(renderGroup);
+/** The Westlands, from Toman Head to the Spine of the World and down to the southern coasts. For lands beyond them the novels
+ *  hardly ever give the weather, so those stay as they are. */
+const WEST = [-2900, -2500] as const, EAST = [760, 980] as const, SEA = [-2250, -2000] as const;
+/** Where a winter that spares the south gives way. That the south is milder in the opening is our inference. */
+const SOUTH = [-1650, -950] as const;
+/** Where snow gives way to rain. It lies at Abila, Malden and So Habor (WH 1, CoT 8, 25), and only in patches north of Far
+ *  Madding (WH 35). In Illian, Tear and Ebou Dar it rains (TPoD 13 and 21, WH 29, CoT 23), and in southern Altara too (CoT 28). */
+const SNOW = [-1460, -1180] as const;
+
+/** Summer until someone sets a season, as in the gallery: a bare Vector4 would have w at 1, and that is deep snow. */
+const v4 = () => uniform(new Vector4(0, 0, 0, 0)).setGroup(renderGroup);
+/** The scene's origin in miles. */
+const uFrom = uniform(new Vector3()).setGroup(renderGroup);
+/** dead, bare, fields, snow; then parch, gold, dry, mild; then the places with idle fields and with green land: where, and how many miles, or 0. */
+const uLand = v4(), uMore = v4(), uIdle = [v4(), v4()], uGreen = v4();
+/** The same at the camera: dead, bare, fields, snow; and parch, gold. */
+export const uHere = v4(), uHereToo = v4();
 
 const step = (a: number, b: number, v: number) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
-/** The share of the winter that a place gets. */
-export const wintry = ([x, y]: XY) => step(...SOUTH, y) * step(...WEST, x) * (1 - step(...EAST, x));
-/** The same in a shader times how deep the winter is. `part` is Surface.part. */
-export const winterAt = (part: V2): F => {
-  const at = vec2(uWinter.x, uWinter.y).add(part).toVar();
-  return smoothstep(...SOUTH, at.y).mul(smoothstep(uEdges.x, uEdges.y, at.x)).mul(smoothstep(uEdges.z, uEdges.w, at.x).oneMinus()).mul(uWinter.z) as unknown as F;
-};
-/** Once a frame. */
-export function setWinter(deep: number, origin: XY, eye: XY) { uWinter.value.set(origin[0], origin[1], deep); uHere.value = deep * wintry(eye); }
+/** How much of the weather a place gets, how much of a winter that is mild in the south, and how much of its snow stays snow. */
+export const shares = ([x, y]: XY) => { const land = step(...WEST, x) * (1 - step(...EAST, x)) * step(...SEA, y); return { land, cold: land * step(...SOUTH, y), snow: step(...SNOW, y) }; };
+const within = (p: Patch, at: XY) => 1 - step(p.miles * 0.6, p.miles, Math.hypot(at[0] - p.pos[0], at[1] - p.pos[1]));
+/** The weather at one place. */
+export function weatherOver(w: Weather, at: XY, patches: readonly Patch[] = []): Weather {
+  const { land, cold, snow } = shares(at), most = (kind: Patch['kind']) => Math.max(0, ...patches.filter((p) => p.kind === kind).map((p) => within(p, at)));
+  const part = (land + (cold - land) * w.mild) * (1 - most('green')), out = { ...w };
+  for (const k of ['dead', 'bare', 'fields', 'snow', 'parch', 'gold', 'dry', 'fall'] as const) out[k] *= part;
+  out.snow *= snow;
+  out.fields = Math.max(out.fields, most('idle'));
+  out.gloom *= 1 - most('open');
+  return out;
+}
+
+/** The same in a shader. `part` is Surface.part. `land` holds dead, bare, fields, snow, and `more` parch, gold, dry. */
+export function weatherAt(part: V2): { land: V4; more: V4 } {
+  const at = vec2(uFrom.x, uFrom.y).add(part).toVar(), { x, y } = at, round = (u: V4) => smoothstep(u.z.mul(0.6), u.z.add(0.001), at.sub(u.xy).length()).oneMinus();
+  const share = smoothstep(...WEST, x).mul(smoothstep(...EAST, x).oneMinus()).mul(smoothstep(...SEA, y)).mul(mix(1, smoothstep(...SOUTH, y), uMore.w)).mul(round(uGreen as any).oneMinus()).toVar();
+  const idle = max(round(uIdle[0] as any), round(uIdle[1] as any));
+  const land = uLand.mul(share).toVar();
+  return { land: vec4(land.x, land.y, max(land.z, idle), land.w.mul(smoothstep(...SNOW, y))).toVar() as V4, more: vec4(uMore.xyz.mul(share), float(0)).toVar() as V4 };
+}
+/** Once a frame. Returns the weather at the camera. */
+export function setWeather(w: Weather, origin: XY, eye: XY, patches: readonly Patch[] = []): Weather {
+  uFrom.value.set(origin[0], origin[1], 0);
+  uLand.value.set(w.dead, w.bare, w.fields, w.snow); uMore.value.set(w.parch, w.gold, w.dry, w.mild);
+  const idle = patches.filter((p) => p.kind === 'idle'), put = (u: typeof uGreen, p?: Patch) => u.value.set(p?.pos[0] ?? 1e6, p?.pos[1] ?? 1e6, p?.miles ?? 0, 0);
+  uIdle.forEach((u, i) => put(u, idle[i])); put(uGreen, patches.find((p) => p.kind === 'green'));
+  const here = weatherOver(w, eye, patches);
+  uHere.value.set(here.dead, here.bare, here.fields, here.snow); uHereToo.value.set(here.parch, here.gold, 0, 0);
+  return here;
+}

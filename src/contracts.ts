@@ -236,7 +236,7 @@ export interface StylePack {
    *  places the vertices itself with `place`: then it gets its own, and disposes it.
    *  A style may vary colour from one thing to the next by the placing's `seed`, so that must not change when the
    *  camera moves: never take it from a matrix that is measured from the camera. */
-  material(role: Role, opts?: { tint?: string; place?: Placing }): Material;
+  material(role: Role, opts?: { tint?: string; place?: Placing; /** Snow may lie on it, as on a roof. */ snowy?: boolean }): Material;
   biomeColor: Record<Biome, string>;
   /** What banners are dyed with. `pale` is a light green. */
   dyes: Record<Dye, string>;
@@ -250,6 +250,8 @@ export interface StylePack {
   stock: Record<Stock, readonly [body: string, others: string, accent: string]>;
   /** The same for whatever looks different in a late winter: bare trees, dead grass. */
   winter?: Partial<Record<Species | Herb | Stock, readonly [string, string, string]>>;
+  /** Snow on all that grows and in the air, two dyes of autumn leaves, evergreens that a drought has scorched, and falling rain. */
+  weather?: Record<'snow' | 'gold' | 'rust' | 'sere' | 'rain', string>;
   /** What grows in the Blight, by part, as in src/layers/blight/plants.ts, and the lights that drift over it by night. */
   blight: Record<'blade' | 'sawleaf' | 'leaf' | 'yellow' | 'black' | 'bloom' | 'heart' | 'vine' | 'light' | 'blue' | 'red' | 'stone' | 'gleam', string>;
   roads: { color: string; dash?: [number, number] };
@@ -278,9 +280,10 @@ export interface Surface {
   bare?: { much: Node<'float'>; round: Node<'float'>; lap: Node<'float'> };
   /** Roads, streets and trodden ground, which are part of the land: how much of grass, trodden earth, dirt road and paving
    *  (x, y, z, w) lies there, and how much small water, such as a village stream or a canal.
+   *  `garden` is how much yard or bed there is, what grows in it (Grows in core/ways.ts), and how light that is, 0 to 1.
    *  `stone` is paving whose lightness is known: how much of it, and that times how light it is, 0 to 1. The land itself is the rest. Ask once. `offset` is miles east and north of the point, for a
    *  style whose threads have one colour each. `rough`, from -1 to 1, moves the edge in or out by a foot. */
-  ways?(offset: Node<'vec2'>, rough: Node<'float'>): { lie: Node<'vec4'>; wet: Node<'float'>; stone: Node<'vec2'> };
+  ways?(offset: Node<'vec2'>, rough: Node<'float'>): { lie: Node<'vec4'>; wet: Node<'float'>; stone: Node<'vec2'>; garden: Node<'vec3'> };
   viewMiles: Node<'float'>;
   biomeA: Node<'int'>; biomeB: Node<'int'>; biomeMix: Node<'float'>;
   baseColor: Node<'vec3'>;  // biomeColor of A and B, already mixed
@@ -298,9 +301,21 @@ export interface Shade {
    *  and radius place the billow there; seed is a whole number that differs between neighbours; miles is from the eye
    *  to the bank's centre, the same for the whole bank. `dark` is a storm's. Alpha 0 or 1. */
   cloud?(at: Node<'vec2'>, middle: Node<'vec2'>, radius: Node<'float'>, seed: Node<'float'>, miles: Node<'float'>, dark?: boolean): Node<'vec4'>;
+  /** Optional. The face of a bank of fog that one can walk into, such as Rhuidean's. Alpha 0 or 1. A style that has it also has the uniforms
+   *  `uBlind`, how thick the gray is round the eye, and `uDome`, how much the eye is under its light, both 0 to 1. */
+  fog?(f: FogFace): Node<'vec4'>;
   /** Optional. A whole plume, p in vent radii across the view from the vent; miles is from the eye to the
    *  vent, the same for the whole plume. Alpha 0 or 1. */
   smoke?(p: Node<'vec2'>, miles: Node<'float'>, plume: Plume): Node<'vec4'>;
+}
+export interface FogFace {
+  /** In feet from the middle of the bank, y up, and the same laid flat along its face, for threads to follow. */
+  at: Node<'vec3'>; along: Node<'vec2'>;
+  normal: Node<'vec3'>; miles: Node<'float'>;
+  /** The underside, which glows, as seen from within. */
+  inside: boolean;
+  /** 0 whole, 1 when it has come apart. */
+  gone: Node<'float'>;
 }
 export interface Plume {
   count: number;
