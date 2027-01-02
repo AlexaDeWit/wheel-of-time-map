@@ -8,6 +8,7 @@ import cities from '../../world/cities.json';
 import { Biome, FEET_PER_MILE, type Line, type Place, type Region, type World, type XY } from '../contracts';
 import { FIELD, middleAt, PARCEL, unbend } from './plots';
 import { bareFt, livedIn, type Lived } from '../layers/settlements/lived';
+import { LONE } from '../layers/settlements/lone-places';
 import { radiusFt } from '../layers/settlements/size';
 
 const ACRES_PER_SQUARE_MILE = FEET_PER_MILE ** 2 / 43_560;
@@ -45,7 +46,7 @@ export function farmedOf({ places, lines, regions, meta }: World): Farmed {
     patches: places.flatMap((p) => {
       const people = peopleOf(p), bare = bareFt(p.id) / FEET_PER_MILE;
       if (!people && !bare) return [];
-      const r = radiusFt(p) / FEET_PER_MILE, [x, y] = meta.relief?.cities?.[p.id] ?? p.pos;
+      const r = radiusFt(p) / FEET_PER_MILE, [px, py] = meta.relief?.cities?.[p.id] ?? p.pos, [ex, sz] = LONE[p.id]?.from ?? [0, 0], x = px + ex / FEET_PER_MILE, y = py - sz / FEET_PER_MILE;
       const open = (cities as Record<string, { open?: boolean }>)[p.id]?.open; // the fields of an open city begin inside its walls
       const clear = (farming.keepClear as unknown as Record<string, { circles: number[][] }>)[p.id]?.circles.map(([east, south, far]) => ({ x: east / FEET_PER_MILE, y: -south / FEET_PER_MILE, r: far / FEET_PER_MILE }));
       const patch: Patch = { x, y, r: r + bare, reach: people ? reachOf(people, r + bare) : 0, clear: clear ?? (open ? [] : [{ x: 0, y: 0, r: r + bare }]) };

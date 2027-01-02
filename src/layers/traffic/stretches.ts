@@ -1,4 +1,5 @@
 // Who goes on which road: cuts the roads of world/trade.json into stretches, and puts trains, riders and farm carts on them. Pure.
+import { LONE } from '../settlements/lone-places';
 import { FEET_PER_MILE, type Ctx, type XY } from '../../contracts';
 import { isFilled } from '../../core/pad';
 import { padsOf } from '../../core/pads';
@@ -37,7 +38,7 @@ export function* wayfarers(world: Ctx['world'], flat: { elevFt(p: XY): number })
   const course = (id: string) => { const l = world.lines.find((o) => o.id === id && o.type === 'road'); return l && l.points.length > 1 ? new Course(l, lap, flat) : undefined; };
   const rivers: Course[] = [];
   for (const l of world.lines) if (l.type === 'river' && l.points.length > 1) { rivers.push(new Course(l, lap, flat)); yield; }
-  const pads = [...padsOf(world).values()], towns = world.places.filter(isTown);
+  const pads = [...padsOf(world).values()], towns = world.places.filter((p) => isTown(p) && !(p.id in LONE));
   yield;
   const spans = world.places.filter((p) => p.landmark?.includes('bridge') || /\bferry\b/i.test(`${p.name} ${p.look} ${p.terrain}`));
   const cells = new Map<string, XY[]>(), cell = (x: number, y: number) => `${Math.round((x - Math.floor((x - xMin) / lap) * lap) / 0.25)},${Math.round(y / 0.25)}`;

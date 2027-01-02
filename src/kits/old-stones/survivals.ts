@@ -40,18 +40,18 @@ export const steps: Building = {
   },
 };
 export const end: Building = {
-  id: 'portal-stone-hardan', name: 'The half-buried stone in Hardan', place: 'kinslayers-dagger', ground: [170, 170], sign: null,
+  id: 'portal-stone-hardan', name: 'The half-buried stone in Hardan', place: 'portal-stone-hardan', ground: [300, 300], sign: null,
   says: [
     { what: 'A deep, nearly round hollow in Hardan, where Ingtar makes camp. Loial sits down on a half-buried stone and finds that it was once a column, with marks on it.', basis: 'book', src: src(['TGH', 11]) },
     { what: 'Rand, Loial and Hurin sleep beside it, and wake up in another world.', basis: 'book', src: src(['TGH', 11], ['TGH', 13]) }, STONES, SIGNS,
     { what: 'How much of the stone shows, and where each bush stands.', basis: 'guess', why: 'It is called half buried. Scrub oak and leatherleaf grow in the hollow.' },
   ],
   build(b) {
-    for (const [x, z, w, h, d] of [[-52, 2, 74, 17, 120], [50, -14, 78, 20, 120], [0, -58, 130, 15, 60]] as const) hill(b.from(x, 0, z), w, h, d, TURF, 1.35); b.put('wild-portal-lying', STONE, 0, -0.5, 0, { turn: 0.3, seen: 0, shade: LIGHT }); for (const [x, z] of [[-22, -8], [20, 14], [-26, 30], [14, -26]] as const) b.tree(x, z, 13, { kind: 'oak' }); grass(b, 150, 150, 46, (x, z) => Math.hypot(x, z) > 6 && Math.abs(x) < 24 && z > -30); for (const [x, z] of [[-17, 12], [16, -18], [22, 30]] as const) bramble(b, x, z); blocks(b, 60, 60, 7, { big: 2.4, free: (x, z) => Math.hypot(x, z) > 9 });
+    b.put('wild-rim', TURF, 0, 0, 0, { size: [290, 24, 270], seen: 0, shade: 1.3 }); b.put('wild-portal-lying', STONE, 0, -0.5, 0, { turn: 0.3, seen: 0, shade: LIGHT }); for (const [x, z] of [[-22, -8], [20, 14], [-26, 30], [14, -26]] as const) b.tree(x, z, 13, { kind: 'oak' }); grass(b, 150, 150, 46, (x, z) => Math.hypot(x, z) > 6 && Math.abs(x) < 24 && z > -30); for (const [x, z] of [[-17, 12], [16, -18], [22, 30]] as const) bramble(b, x, z); blocks(b, 60, 60, 7, { big: 2.4, free: (x, z) => Math.hypot(x, z) > 9 });
   },
 };
 export const grassland: Building = {
-  id: 'portal-stone-tear', name: 'The Portal Stone on the hill near Tear', place: 'tear-waygate', ground: [230, 200], sign: null,
+  id: 'portal-stone-tear', name: 'The Portal Stone on the hill near Tear', place: 'tear-portal-stones', ground: [230, 200], sign: null,
   says: [
     { what: 'A gray stone column, three spans long and a pace thick, lies half sunk in the side of a round hill, hidden by long grass.', basis: 'book', src: src(['TSR', 22]) },
     { what: 'It is carved all over. Each sign has a ring of script round it, in a tongue that nobody knows.', basis: 'book', src: src(['TSR', 22]) },
