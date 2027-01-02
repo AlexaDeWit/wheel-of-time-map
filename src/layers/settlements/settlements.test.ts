@@ -136,7 +136,8 @@ describe('recorded city plans', () => {
     const roads = [-3.05, -2.52, -1.29, 0.06], R = radiusFt(place({ id })), parts = city(id, culture, { ...open, roads }), chart = laid(charts[id], roads), edge = rim(chart.outline);
     for (const a of roads) {
       const c = Math.cos(a), s = Math.sin(a), far = (p: { x: number; z: number }) => Math.abs(p.z * c - p.x * s), on = (p: { x: number; z: number }) => p.x * c + p.z * s;
-      expect(parts.filter((p) => (p.shape === 'curtain' || p.shape === 'rampart') && on(p) > 0 && far(p) < 20 && Math.hypot(p.x, p.z) > R * edge(a) * 0.9)).toHaveLength(0);
+      // The banks of a canal are ramparts too, below the street that crosses them.
+      expect(parts.filter((p) => (p.shape === 'curtain' || p.shape === 'rampart') && p.up >= 0 && on(p) > 0 && far(p) < 20 && Math.hypot(p.x, p.z) > R * edge(a) * 0.9)).toHaveLength(0);
       const street = chart.avenues.find(({ gate, pts: [[x, z]] }) => gate && Math.abs(Math.atan2(z, x) - a) < 0.01)!.pts.map(([x, z]): P2 => [x * R, z * R]), bodies = parts.filter((p) => p.shape === 'body');
       for (const [x, z] of walk(street, () => 100)) expect(bodies.filter((p) => Math.hypot(p.x - x, p.z - z) < 25)).toHaveLength(0);
     }
