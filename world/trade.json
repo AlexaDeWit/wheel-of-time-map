@@ -105,6 +105,8 @@
       "src": [{"book": "EotW", "ch": 13, "note": "wagons and ox-carts crowd the streets of Baerlon"}]},
     {"id": "kremer-road", "wagons": [5, 9], "guards": 8, "basis": "inferred"},
     {"id": "north-road", "wagons": [0, 0], "guards": 0, "basis": "inferred"},
-    {"id": "old-road", "wagons": [0, 0], "guards": 0, "basis": "inferred"}
+    {"id": "old-road", "wagons": [0, 0], "guards": 0, "basis": "inferred"},
+    {"id": "maredo-causeway", "wagons": [0, 0], "guards": 0, "basis": "inferred"},
+    {"id": "causeway-of-northern-star", "wagons": [0, 0], "guards": 0, "basis": "inferred"}
   ]
 }

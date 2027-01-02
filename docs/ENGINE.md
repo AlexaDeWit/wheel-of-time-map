@@ -229,16 +229,20 @@ Write `build` as a generator (`*build`) and `yield` in its loops, every half mil
 - Berths off a port are shared out among all fleets that go there (`taken`). At anchor the sails are hauled up to their yards, in the shader.
 - To look for collisions and plain bridges in the way after a change of routes or rivers: `BAKE=public/world npx vitest run src/layers/traffic`.
 - A vessel shows from 2 pixels on, grows to its full size by 4, and never beyond it. At night its lantern shows for six miles as a point of light.
-- Another sort of traffic is another `Mover`.
+- Fishing boats go by the people of each place on the water (`busy.boats`), and lie near the bank. Off the coasts the bake finds them water deep enough: `shoals` in `world.json`.
+- Another sort of traffic is another `Mover`. One that stays near a place says so in `round`, and costs nothing from afar.
 
-On the roads a second layer, `wayfarers.ts`, moves merchants' trains, farm carts and riders:
+On the roads a second layer, `wayfarers.ts`, moves merchants' trains, riders, farm carts and people on foot:
 
-- `stretches.ts` cuts each road of `roads` in `world/trade.json` at towns, at water without a bridge and where two roads are one. `rounds.ts` sends everyone round and round on a stretch: out on the right, a turn through a field at the end, and back. All of one sort keep one pace, so nobody has to overtake in their own lane.
-- The lanes are fixed in feet from the middle of the road: trains inside, riders next, both narrow enough for a plain bridge. Ox-carts stay on the verge, on one side both ways, up to 39 ft from the middle. Houses and trees keep off that strip (`VERGE`). The fields where they turn round are `clearings` in `world.json`, which trees and houses keep off too: `npm run roads -- --lanes` writes them.
+- **How many there are follows from who lives there** (`busy.ts`, and `busy` in `world/trade.json`). Between two towns go the more travellers the larger and the nearer they are, each by the shortest way, so a road that leads to several cities carries the traffic of them all. Round every town and village go its own people and their carts, most of them not far. Villages that the map doesn't name stand every few miles where the land is settled. The numbers are ours, set so that the roads of which the books tell come out as told.
+- `timetable.ts` is for the many: people on foot and carts. Each town has one, like a coach office: a slot every few seconds, and a party that sets out in it is home some turns later, just in time for the same slot. So nobody meets anybody in their lane, and only those within reach are worked out at all, however many there are.
+- `afoot.ts` draws the people with the figures of `src/people`, in the dress of the nearest land, and the driver beside each cart. They stand in the same crowd budget as the streets: both together are 1,500 at most.
+- `stretches.ts` cuts each road of `roads` in `world/trade.json` at towns, at water without a bridge and where two roads are one. `rounds.ts` sends trains and riders round and round on a stretch: out on the right, a turn through a field at the end, and back. All of one sort keep one pace, so nobody has to overtake in their own lane.
+- The lanes are fixed in feet from the middle of the road: trains inside, riders next, both narrow enough for a plain bridge. Ox-carts stay on one verge both ways, and people on foot on the other, up to 40 ft from the middle. Neither goes over a plain bridge. Houses and trees keep off that strip (`VERGE`). The fields where they turn round are `clearings` in `world.json`, which trees and houses keep off too: `npm run roads -- --lanes` writes them.
 - At a ferry, trains turn round, and riders cross (`ferries.ts`), unless a town leaves them no road beyond it, as at Tear. The boat sails by the clock, and every party rides out just so far that it is back at the landing in time, so there is one party to a passage and nobody waits. Each road's crossing has riders of its own, and other riders keep to the road beyond them.
-- `teams.ts` draws each sort as one rigid shape. `aMove` says which corners are on a leg or a wheel, and the shader moves those by how far the wheels have rolled.
+- `teams.ts` draws trains, riders and carts, each sort as one rigid shape. `aMove` says which corners are on a leg or a wheel, and the shader moves those by how far the wheels have rolled.
 - On a bridge everybody goes by the deck under the middle of the road, where the ground is the river bed. There they are lifted and pulled towards the eye a little more than the bridge (`PULL`, `LIFT`), or it paints over them. Near the ground the road is the ground itself, so elsewhere they stand on it as they are. From about a mile up all are lifted, before the road lines of the far view come in (`HIGH`).
-- After a change of roads, towns or `roads`: `BAKE=public/world npx vitest run src/layers/traffic`.
+- After a change of roads, towns, `roads` or `busy`: `npm run roads -- --lanes`, then `BAKE=public/world npx vitest run src/layers/traffic`.
 
 ## Journeys
 
