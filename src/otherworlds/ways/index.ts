@@ -85,6 +85,8 @@ function opens(place: string, from: 'outside' | 'inside'): boolean {
   const is = stateOf(place, story.now);
   return is !== 'walled' && is !== 'dead' && !(is === 'locked' && from === 'inside');
 }
+/** The same for the gate that the Ways hang by. Whoever came in by a gate that is then locked has left it open behind them. */
+const stillOpens = (place: string) => opens(place, 'inside') || (place === came && stateOf(place, story.now) === 'locked');
 const isCut = (place: string) => stateOf(place, story.now) === 'broken';
 const hangBy = (g: Gate): Open => hang({ ...g, ...(isCut(g.place) && CUT) }, ctx.world.meta.xMax - ctx.world.meta.xMin, told, nameOf);
 /** What somebody in there is told of where they are. */
@@ -94,7 +96,7 @@ function told(x: number, z: number, floor: number): string | undefined {
   if (!at) return undefined;
   if ('from' in at) return named.way(at.from, at.to);
   const gate = GATES.find((g) => g.id === at.on)?.gate.place;
-  return gate && gate !== hung?.place && !opens(gate, 'inside') ? `An island. The gate at ${nameOf(gate)} doesn’t open from in here` : named.island(at.on);
+  return gate && !stillOpens(gate) ? `An island. The gate at ${nameOf(gate)} doesn’t open from in here` : named.island(at.on);
 }
 
 // ---------- What is drawn
@@ -124,6 +126,7 @@ class Made {
   private readonly lots: { mesh: Instances; mat: string; pieces: Piece[]; drawn: string }[] = [];
   private readonly chips: Instances;
   private readonly panes: [Mesh, Mesh];
+  private readonly sheets = [sheet(false), sheet(true)];
   private worn: NodeMaterial[] = [];
   ready = false; gone = false;
   constructor(private readonly shapes: Shapes, pieces: readonly Piece[]) {
@@ -136,7 +139,7 @@ class Made {
     const pane = () => new Mesh(glass(10.96, 11.96), undefined);
     this.panes = [pane(), pane()];
     this.outside = new Doors(false, shapes, this.panes[0]); this.within = new Doors(true, shapes, this.panes[1]);
-    this.ways.add(this.within.group, sheet(false), sheet(true)); this.world.add(this.outside.group);
+    this.ways.add(this.within.group, ...this.sheets); this.world.add(this.outside.group);
     for (const g of [this.ways, this.world]) { g.scale.setScalar(1 / MILE); g.visible = false; ctx.scene.add(g); }
     this.dress(ctx.style);
     void Promise.all([this.ways, this.world].map((g) => warm(g, ctx, () => !this.gone))).then(() => { this.ready = true; });
@@ -172,6 +175,7 @@ class Made {
     for (const g of [this.ways, this.world]) { ctx.scene.remove(g); g.traverse((o) => { if (o instanceof Mesh) o.geometry.dispose(); }); }
     for (const s of Object.values(this.shapes)) s.dispose();
     for (const m of this.worn) m.dispose();
+    for (const { material } of this.sheets) (material as NodeMaterial).dispose();
   }
 }
 const M = new Matrix4(), S = new Vector3();
@@ -180,7 +184,7 @@ const calm = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-mo
 // ---------- From frame to frame
 let made: Made | null = null, making: { pieces: Piece[]; left: string[]; shapes: Shapes } | null = null;
 /** The gate that the Ways hang by, and how. */
-let hung: { place: string; open: Open } | null = null;
+let hung: { place: string; open: Open } | null = null, /** The gate by which somebody came in. */ came = '';
 /** Seconds that somebody has been in there, how near the wind has come, 0 to 1, and how long the land before a new gate has been loading. */
 let spent = 0, wind = 0, waits = 0, time = 0;
 function feetTo(g: Gate): number {
@@ -196,8 +200,10 @@ function make() {
   if (part) { const { pos, shade } = modelled(formNamed(part).fine); making.shapes[part] = shapeOf(pos, shade, (LOOK[part] ?? (part.startsWith('ways-leaf') ? LEAF : PLAIN))[1]); return; }
   made = new Made(making.shapes, making.pieces); making = null; warmth.waiting--;
 }
+/** Lets go of shapes that are half made. */
+function drop() { if (!making) return; for (const s of Object.values(making.shapes)) s.dispose(); making = null; warmth.waiting--; }
 const mine = () => hung !== null && open.now === hung.open;
-function leave() { if (mine()) { open.now = null; open.indoors = false; } open.next = null; hung = null; if (made) made.ways.visible = made.world.visible = false; }
+function leave() { if (mine()) { open.now = null; open.indoors = false; } open.next = null; open.thrown = false; hung = null; if (made) made.ways.visible = made.world.visible = false; }
 
 const layer: Layer = {
   name: 'ways',
@@ -213,11 +219,11 @@ const layer: Layer = {
     const inside = mine() && open.indoors;
     let best: Gate | null = null, least = ASKS;
     if (inside) best = gateAt(hung!.place); else for (const g of gates) { const far = feetTo(g); if (far < least) { least = far; best = g; } }
-    if (!best) { if (hung) leave(); if (made && !gates.some((g) => feetTo(g) < ASKS * 1.6)) { made.dispose(); made = null; } return; }
+    if (!best) { drop(); if (hung) leave(); if (made && !gates.some((g) => feetTo(g) < ASKS * 1.6)) { made.dispose(); made = null; } return; }
     if (!made) { make(); return; }
     if (!made.ready) return;
     if (!inside) {
-      spent = wind = 0;
+      spent = wind = 0; came = '';
       if (least > NEAR || !opens(best.place, 'outside') || (open.now && !mine())) { if (hung) leave(); return; }
       if (hung?.place !== best.place) { leave(); hung = { place: best.place, open: hangBy(best) }; }
       open.now = hung!.open;
@@ -228,7 +234,7 @@ const layer: Layer = {
     const { out, off } = past(g, x, z), up = y - g.at[1], far = Math.hypot(out, off, Math.max(0, up - g.h, -up));
     // The land outside comes first, if somebody came here from within.
     waits = inside && waits > 0 && !(late.ground === 0 && waits < 7) ? waits - dt : 0;
-    const wants = waits <= 0 && (cut || ( far < (g.open > 0 ? SHUTS : OPENS) && up < HIGH && up > -2 && (inside || out > -1)));
+    const wants = waits <= 0 && (!inside || stillOpens(place)) && (cut || ( far < (g.open > 0 ? SHUTS : OPENS) && up < HIGH && up > -2 && (inside || out > -1)));
     g.open = calm || cut ? Number(wants) : Math.min(1, Math.max(0, g.open + ((wants ? 1 : -1) * dt) / SWING));
     // From the map.
     const { world, ways, outside, within } = made;
@@ -237,6 +243,7 @@ const layer: Layer = {
     // And from in there.
     ways.visible = inside;
     if (!inside) return;
+    came ||= place;
     ways.rotation.y = -o.house.turn;
     within.group.position.set(...g.at); within.group.rotation.y = -g.turn; within.group.scale.set(g.w / 11, g.h / 12, 1); within.show(g.open, cut);
     made.near(x, y, z);
@@ -248,13 +255,13 @@ const layer: Layer = {
     if (wind >= 1) { open.thrown = true; spent = 0; return; }
     // Near another gate the Ways go over to it.
     const there = whereIs(x, z, y - 5.5), next = there && 'on' in there ? GATES.find((n) => n.id === there.on) : undefined;
-    if (next && next.gate.place !== place && opens(next.gate.place, 'inside') && Math.hypot(x - next.x, z - next.z) > R + 4) {
+    if (!open.busy && next && next.gate.place !== place && opens(next.gate.place, 'inside') && Math.hypot(x - next.x, z - next.z) > R + 4) {
       hung = { place: next.gate.place, open: hangBy(gateAt(next.gate.place)) };
       open.next = hung.open; waits = 8;
     }
   },
   restyle(style) { made?.dress(style); },
-  dispose() { leave(); made?.dispose(); made = making = null; },
+  dispose() { leave(); drop(); made?.dispose(); made = null; },
 };
 /** What a signpost calls each gate. */
 const SHORT: Record<string, string> = {

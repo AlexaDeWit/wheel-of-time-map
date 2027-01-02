@@ -72,6 +72,7 @@ export class Indoors {
     const rig = this.rig();
     if (open.next && open.now && open.indoors && rig) this.carry(open.now, open.next, rig);
     open.next = null;
+    open.busy = rig?.travelling ?? false;
     const o = open.now;
     const fresh = o !== this.known;
     this.known = o;

@@ -114,7 +114,8 @@ export function regions(nameOf: (place: string) => string): { island(id: string)
     island: (id) => { const { gate } = island(id); return gate ? `An island. The white line runs to the gate at ${nameOf(gate.place)}` : 'An island with no gate of its own'; },
     way: (from, to) => {
       const ramp = RAMPS.find((r) => (r.from === from && r.to === to) || (r.to === from && r.from === to)), what = ramp ? (ramp.from === from ? 'The ramp up' : 'The ramp down') : 'The bridge', far = beyond(from, to).map(nameOf);
-      return far.length ? `${what} to ${listed(far)}` : 'A broken bridge. Nobody crosses here';
+      if (BRIDGES.some((b) => b.broken && ((b.from === from && b.to === to) || (b.to === from && b.from === to)))) return 'A broken bridge. Nobody crosses here';
+      return far.length ? `${what} to ${listed(far)}` : `${what} to an island straight ${ramp && ramp.from === from ? 'overhead' : 'below'}`;
     },
   };
 }

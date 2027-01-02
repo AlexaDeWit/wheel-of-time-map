@@ -16,7 +16,7 @@ The rest is invented. The books give a journey of a day or two and say that neig
 
 `opens()` in `src/otherworlds/ways/index.ts` reads the states in `src/story/changes.ts`.
 
-- **Manetheren** can't be opened from within once Loial has locked it (TSR 27 to 42), and not at all after its leaves are gone (TSR 53).
+- **Manetheren** can't be opened from within once Loial has locked it (TSR 27 to 42), unless one came in by it, and not at all after its leaves are gone (TSR 53).
 - **Fal Dara** has a hole burned through it from EotW 45, so it is always open, until masons shut it in (EotW 53).
 
 After five minutes in there a wind rises and the lantern shrinks. Less than a minute later whoever is still about is set down outside. The strip calls it Machin Shin only from EotW 45 on, as until then the book hasn't told anyone.
@@ -35,7 +35,7 @@ It goes through the same doors as [rooms](ROOMS.md): it sets `open.now`, and `sr
 
 **Nobody sees through.** An open gate shows a dull shimmer from outside and dark glass from within, as in the books. So the Ways can lie in the same place as the country behind the gate, and only one of them is ever drawn.
 
-**There is one network for all gates.** It hangs on the map by the gate one came in at. When somebody walks out towards another, `open.next` hangs it there and takes them along. Nothing round them changes, and the land outside that gate loads while they walk up to it. The gate waits for it, seven seconds at the most.
+**There is one network for all gates.** It hangs on the map by the gate one came in at. When somebody walks out towards another, `open.next` hangs it there and takes them along. Nothing round them changes, and the land outside that gate loads while they walk up to it. The gate waits for it, eight seconds at the most.
 
 **The slab stays where it is.** The town's own scene draws the gate shut. The open leaves and the shimmer are laid just in front of it, so `SLABS` in `src/layers/settlements/waygate-folds.ts` has to say how each slab is turned and stretched.
 

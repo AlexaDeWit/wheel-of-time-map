@@ -130,10 +130,10 @@ const PALE = GRAY * 1.45;
 export const waysIsland: Building = {
   id: 'ways-island', name: 'An island in the Ways', place: 'ways', ground: [420, 220], sign: null,
   says: [
-    say('In the Ways flat islands of pitted stone hang in the dark with nothing to hold them up, and bridges and ramps lead from one to the next.', 'EotW', 45),
-    say('A tall white slab on each, a Guiding, tells in Ogier script which bridge leads where. Much of the silver inlay has been eaten away.', 'EotW', 45),
-    say('A broad white line runs from a Waygate to the first Guiding.', 'EotW', 45),
-    say('The stone rail round an island is chest high, and made of plain curves.', 'EotW', 45),
+    say('In the Ways flat islands of pitted stone hang in the dark with nothing to hold them up, and bridges and ramps lead from one to the next.', 'EotW', 44),
+    say('A tall white slab on each, a Guiding, tells in Ogier script which bridge leads where. Much of the silver inlay has been eaten away.', 'EotW', 44),
+    say('A broad white line runs from a Waygate to the first Guiding.', 'EotW', 44),
+    say('The stone rail round an island is chest high, and made of plain curves.', 'EotW', 44),
     { what: 'How many feet across anything is.', basis: 'guess', why: 'An island has room for a party with horses to camp on. No number is given.' },
   ],
   build(b) {

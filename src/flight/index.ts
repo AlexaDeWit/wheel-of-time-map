@@ -156,9 +156,9 @@ const flight: ServiceLayer<FlightService> = {
       rig.step(dt, steer);
     }
     indoors.settle();
-    if ((indoors.pressed || house.thrown) && !leaving) {
-      house.thrown = false;
-      takeOver(); void outside(); }
+    const thrown = house.indoors && house.thrown;
+    house.thrown = false;
+    if ((indoors.pressed || thrown) && !leaving) { takeOver(); void outside(); }
     door.update(leaving ? null : indoors.offer, () => indoors.rooms);
     ctx.ui.classList.toggle('indoors', house.indoors);
     if (steer.turn) northward = false;

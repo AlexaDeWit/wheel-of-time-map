@@ -42,7 +42,7 @@ export interface Open {
 }
 /** The building that is open now, if any, and whether the camera is in it, which src/flight says. `close` goes up to 1 as one comes to a door: then
  *  walls are an arm's length away, and have to be drawn from there. */
-export const open: { now: Open | null; indoors: boolean; close: number; /** The same place hung on another gate. Whoever is in there goes with it, and sees no change. */ next: Open | null; /** Something in there turns them out. */ thrown: boolean } = { now: null, indoors: false, close: 0, next: null, thrown: false };
+export const open: { now: Open | null; indoors: boolean; close: number; /** The same place hung on another gate. Whoever is in there goes with it, and sees no change. */ next: Open | null; /** Is somebody on a trip by themselves, as after a double tap? It ends where it was going, so nothing is hung anew meanwhile. */ busy: boolean; /** Something in there turns them out. */ thrown: boolean } = { now: null, indoors: false, close: 0, next: null, busy: false, thrown: false };
 
 /** A place on the map in a building's own frame, in feet. */
 export function into({ house: { pos, turn }, lap }: Open, p: XY): [x: number, z: number] {

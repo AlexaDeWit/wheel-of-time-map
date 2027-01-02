@@ -37,6 +37,8 @@ describe('the Ways', () => {
   it('say at each bridge and ramp where it goes, and name every gate at every island', () => {
     const name = regions((p) => p.replace('-waygate', ''));
     for (const i of ISLANDS) { const told = SIGNS.filter((s) => s.y === i.y && Math.hypot(s.x - i.x, s.z - i.z) < R).map((s) => name.way(i.id, s.to)).join("; ") + name.island(i.id); for (const g of GATES) expect(told.includes(g.gate.place.replace('-waygate', '')), `${g.gate.place} from ${i.id}: ${told}`).toBe(true); }
+    for (const s of SIGNS) { const i = ISLANDS.find((o) => o.y === s.y && Math.hypot(s.x - o.x, s.z - o.z) < R)!, fallen = BRIDGES.some((b) => b.broken && [b.from, b.to].includes(i.id) && [b.from, b.to].includes(s.to)); expect(name.way(i.id, s.to).includes('broken'), `${i.id} to ${s.to}`).toBe(fallen); }
+    expect(name.way('hub', 'hub-high')).toBe('The ramp up to an island straight overhead');
     expect(GATE_AT).toBeGreaterThan(R);
   });
 });

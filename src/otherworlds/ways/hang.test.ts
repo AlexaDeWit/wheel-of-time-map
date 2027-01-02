@@ -49,6 +49,10 @@ describe('a Waygate', () => {
     expect(Math.cos(((rig.heading - heading(B)) * Math.PI) / 180)).toBeCloseTo(1, 4); // it looks straight out
     go(1, 9); expect(open.indoors).toBe(false); expect(rig.y * 6000).toBeLessThan(100); expect(Math.hypot(rig.pos[0] - B.pos[0], rig.pos[1] - B.pos[1]) * 6000).toBeLessThan(200);
   });
+  it('waits for somebody who is on their way by a double tap', () => {
+    go(1, 6); void rig.stepTo(before(A, -30)); rig.step(1 / 60, idle); indoors.settle(); expect(open.busy).toBe(true);
+    for (let i = 0; i < 1200 && rig.travelling; i++) { rig.step(1 / 60, idle); indoors.settle(); } indoors.settle(); expect(open.busy).toBe(false); expect(open.indoors).toBe(true);
+  });
   it('lets one out by pushing up, from anywhere', () => {
     go(1, 12); expect(open.indoors).toBe(true); for (let i = 0; i < 600 && !indoors.pressed; i++) { rig.step(1 / 60, { ...idle, climb: 1 }); indoors.settle(); } expect(indoors.pressed).toBe(true);
     const step = indoors.doorstep()!; rig.place(step.p, 0.00095, step.heading, 0); indoors.settle(true); expect(open.indoors).toBe(false);
