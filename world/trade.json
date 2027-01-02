@@ -74,6 +74,13 @@
     "journeys": {"of": 0.12, "power": 0.5, "near": 30, "fall": 1, "least": 8},
     "share": {"foot": 0.6, "riders": 0.37, "trains": 0.03},
     "market": {"miles": 6.67, "people": 450, "settled": 0.6},
+    "tuathaan": {"miles": 120, "wagons": [7, 22], "basis": "inferred",
+      "why": "One caravan of the Tuatha'an for so many miles of road. That they are on the roads, and how they travel, is told. How many there are is ours.",
+      "src": [
+        {"book": "EotW", "ch": 25, "note": "a band of the Traveling People, its Mahdi's wagon yellow and red, its people in bright clothes, who share their fire and their food with strangers"},
+        {"book": "TSR", "ch": 41, "note": "wagons like small houses, with music, dancing and children at play among them"},
+        {"book": "KoD", "ch": 8, "note": "caravans on the roads of Altara, bound for Ebou Dar, large dogs beside them, the Mahdi in the first wagon; they go after two women in case somebody means them harm"}
+      ]},
     "shore": {"miles": 10, "settled": 1},
     "boats": {"of": 0.6, "power": 0.45}
   },

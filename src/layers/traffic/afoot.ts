@@ -2,13 +2,14 @@
 // they look like. Nobody is kept who is out of sight: whoever comes into view is made anew, always the same.
 import type { Ctx, Place, StylePack } from '../../contracts';
 import { FEET_PER_MILE } from '../../contracts';
+import { standingFt } from '../../core/ground';
 import type { Crowd, Person } from '../../people/crowd';
 import { dressed, type Dressed } from '../../people/dresser';
 import type { Folk, Look } from '../../people/format';
 import type { MoveName } from '../../people/moves';
 import { shown } from '../../people/room';
 import { folkOf, LATE, outAt } from '../townsfolk/who';
-import { chance } from './rounds';
+import { chance, SORTS, type Party } from './rounds';
 import { PACES, type Spot, type Timetable, type Trip } from './timetable';
 
 /** Of all in view at once. Over it, people show only from nearer by. With those of the streets it makes 1,500 at the most. */
@@ -30,7 +31,7 @@ export class Afoot {
   private sewn = new Map<string, Dressed>(); private asked = new Set<string>(); private ready = new Set<string>();
   private groups = new Map<string, Group>();
   private gone = false; private loading = false; private frame = 0; private until = 0; private out = 1; private dt = 0;
-  private readonly spot = {} as Spot; private readonly at = { x: 0, y: 0, z: 0 };
+  private readonly spot = {} as Spot; private readonly ahead = {} as Spot; private readonly at = { x: 0, y: 0, z: 0 };
   private readonly lands: { place: Place; dress: string }[];
   private readonly dressOf = new Map<Timetable, [string | undefined, string | undefined]>();
   private readonly closets = new Map<string, { look: Look; moves: MoveName[]; to: number }[]>();
@@ -74,7 +75,7 @@ export class Afoot {
   }
   /** One party of a timetable, or the driver of its cart. */
   show(t: Timetable, n: number, trip: Trip): void {
-    const key = `${n} ${trip.slot} ${trip.turn}`, { crowd, kit, ctx: { space, terrain, camera }, spot, at } = this;
+    const key = `${n} ${trip.slot} ${trip.turn}`, { crowd, kit, spot } = this;
     let g = this.groups.get(key);
     if (!g) {
       const seed = (((n * 7919 + trip.slot) * 31 + trip.turn) * 2654435761) >>> 0, drives = t.office.pace === PACES.carts;
@@ -93,12 +94,42 @@ export class Afoot {
       }
       this.groups.set(key, g);
     }
+    this.place(g, g.late < this.out, (w) => t.at(trip, w.behind, w.aside, spot));
+  }
+  private readonly people = new Map<Party, number>();
+  /** Those who walk with a caravan of the Tuatha'an, `d` miles into its round. */
+  follow(party: Party, d: number, near: (x: number, y: number) => boolean): void {
+    const { crowd, kit, spot, ahead } = this;
+    let n = this.people.get(party);
+    if (n === undefined) this.people.set(party, (n = this.people.size));
+    const folk = kit?.allFolk.find((f) => f.people === 'tuathaan');
+    if (!kit) this.load();
+    if (folk && !this.asked.has(folk.id)) this.sew(folk.id);
+    if (!folk || !kit || !crowd || !this.ready.has(folk.id)) { if (kit && !crowd) void this.open(this.ctx.style); return; }
+    const pace = (SORTS[party.sort].mph * FEET_PER_MILE) / 3600;
+    party.foot!.forEach((f, i) => {
+      const key = `c${n} ${i}`, at = (w: { behind: number; aside: number }) => {
+        party.round.at(d - w.behind / FEET_PER_MILE, w.aside, spot); party.round.at(d - (w.behind - 2) / FEET_PER_MILE, w.aside, ahead);
+        const run = Math.hypot(ahead.x - spot.x, ahead.y - spot.y) || 1;
+        spot.dx = (ahead.x - spot.x) / run; spot.dy = (ahead.y - spot.y) / run; spot.resting = false;
+        return spot;
+      };
+      let g = this.groups.get(key);
+      if (!g) {
+        const s = at(f);
+        if (!near(s.x, s.y) || performance.now() > this.until) return;
+        this.groups.set(key, (g = { folk: [this.walker(folk, f.seed, f.behind, f.aside, pace, i % 4 !== 3)], seen: 0, late: -1 }));
+      } else { const s = at(f); if (!near(s.x, s.y)) return; }
+      this.place(g, true, at);
+    });
+  }
+  private place(g: Group, out: boolean, stand: (w: Walker) => Spot) {
+    const { at, ctx: { space, terrain, camera } } = this;
     g.seen = this.frame;
     // By night most are at home. Carters have their lanterns.
-    const out = g.late < this.out;
     for (const w of g.folk) {
-      const s = t.at(trip, w.behind, w.aside, spot);
-      space.toScene([s.x, s.y], terrain.elevFt([s.x, s.y]), at);
+      const s = stand(w);
+      space.toScene([s.x, s.y], standingFt(terrain, [s.x, s.y]), at);
       const p = w.who;
       w.here = Math.min(1, Math.max(0, w.here + (out ? this.dt : -this.dt) / COME)); p.here = w.here;
       p.x = (at.x - camera.position.x) * FEET_PER_MILE; p.y = (at.y - camera.position.y) * FEET_PER_MILE + w.lift; p.z = (at.z - camera.position.z) * FEET_PER_MILE;

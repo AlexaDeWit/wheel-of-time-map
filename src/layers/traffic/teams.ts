@@ -2,34 +2,30 @@
 // y = 0, in feet. The books tell of tall wagons under canvas behind six or eight horses, of high-wheeled ox-carts with the
 // driver walking beside them, and of mounted guards. The driver is one of src/people: see afoot.ts. The rest is ours. Plain numbers only, for a worker.
 import { Biome } from '../../contracts';
+import { still } from '../../kits/beasts/still';
 import { manyHorses } from '../../kits/travelers/beasts';
+import { WHEELS, houseWagon, wheels } from '../../kits/travelers/wagon';
 import { ball, limb, skin } from '../../kits/travelers/shapes';
 import { Model, type V } from '../../kits/model';
 import { facing, type Cut } from './cut';
-
-export const TEAMS = ['wagon', 'cart', 'rider'] as const;
-export type Team = (typeof TEAMS)[number];
-/** Feet: from end to end, and where the lantern hangs. */
-export const LONG: Record<Team, number> = { wagon: 52, cart: 24, rider: 9 };
-export const LAMP: Record<Team, readonly [number, number]> = { wagon: [-5.6, 11.9], cart: [-0.1, 8.1], rider: [1.05, 8.4] };
-/** Feet from the hub of a wagon's wheel to its rim. A cart's is half as high again. All legs and wheels move by one angle, that
- *  of the wagon's wheel: see `moved` in wayfarers.ts. */
-export const WHEEL = 2.2, CART = WHEEL * 1.5;
+import { CART, HOMES, INK, INKS, LAMP, WHEEL, type Team } from './rigs';
 
 /** How a corner moves: [0] still; [1, height of the hip, side] a leg, in step with those of the same side; [2, x, y of its hub] on a wheel. */
 type Move = readonly [number, number, number];
 const STILL: Move = [0, 0, 0];
 
+type Ink = (typeof INKS)[number];
+
 /** One form of one team, as it is put together. */
 class Put {
   at: number[] = []; shade: number[] = []; dye: number[] = []; move: number[] = [];
   constructor(readonly rich: boolean) {}
-  add(dye: Biome, draw: (m: Model) => void, [x, y, z]: V = [0, 0, 0], move: Move | ((p: V) => Move) = STILL, tone = 1) {
+  add(dye: Biome | Ink, draw: (m: Model) => void, [x, y, z]: V = [0, 0, 0], move: Move | ((p: V) => Move) = STILL, tone = 1) {
     const m = new Model();
     draw(m);
     for (let i = 0; i < m.pos.length; i += 3) {
       const p: V = [m.pos[i], m.pos[i + 1], m.pos[i + 2]];
-      this.at.push(p[0] + x, p[1] + y, p[2] + z); this.shade.push(m.shade[i / 3] * tone); this.dye.push(dye);
+      this.at.push(p[0] + x, p[1] + y, p[2] + z); this.shade.push(m.shade[i / 3] * tone); this.dye.push(typeof dye === 'string' ? INK + INKS.indexOf(dye) : dye);
       this.move.push(...(typeof move === 'function' ? move(p) : move));
     }
     return this;
@@ -55,7 +51,7 @@ function ox(p: Put, at: V, dye: Biome) {
   p.add(Biome.Beach, (m) => { for (const s of [-1, 1]) m.at(1.1).beam([3.4, 4.6, s * 0.3], [3.5, 4.9, s * 1.25], 0.2).beam([3.5, 4.9, s * 1.25], [3.8, 5.5, s * 1.4], 0.13); }, at);
 }
 /** Somebody in a cloak with the hood up. `sits` has the legs to the front, or else they are astride. */
-function person(p: Put, at: V, dye: Biome, how: 'sits' | 'rides') {
+function person(p: Put, at: V, dye: Biome | Ink, how: 'sits' | 'rides') {
   const n = p.rich ? 8 : 4, low = -0.5, k = 0.4;
   p.add(dye, (m) => {
     limb(m, [[-0.1, low, 0, how === 'rides' ? 1.15 : 0.85, 0.8], [0, k + 0.9, 0, 0.62, 0.5], [0, k + 1.7, 0, 0.72, 0.45], [0.05, k + 2.05, 0, 0.3, 0.28]], n, (u) => 0.85 + 0.3 * u);
@@ -123,5 +119,26 @@ function rider(p: Put) {
   p.add(Biome.City, (m) => m.at(0.7).box(-1, 5.5, -0.7, 0.9, 5.85, 0.7));
   person(p, [-0.1, 6.2, 0], Biome.Ocean, 'rides');
 }
-const DRAW: Record<Team, (p: Put) => void> = { wagon, cart, rider };
+/** Box, trim, roof, rims, spokes and every second spoke. The first is like the one that Mat meets (KoD 8), the second Raen's
+ *  (EotW 25, TSR 41). The others are ours. */
+const COATS_OF: Record<(typeof HOMES)[number], readonly [Ink, Ink, Ink, Ink, Ink, Ink]> = {
+  'home-a': ['red', 'yellow', 'red', 'green', 'yellow', 'green'], 'home-b': ['yellow', 'red', 'yellow', 'red', 'red', 'yellow'],
+  'home-c': ['blue', 'rust', 'green', 'yellow', 'rose', 'yellow'], 'home-d': ['green', 'purple', 'sky', 'rust', 'sky', 'rust'], 'home-e': ['purple', 'yellow', 'rust', 'teal', 'yellow', 'teal'],
+};
+const mastiff = still('mastiff', [4.6, 3.4, 1.4]);
+/** A house on wheels, as the kit of the Tuatha'an has it, behind a pair. */
+const home = (kind: (typeof HOMES)[number]) => (p: Put) => {
+  const X = -4.9, [box, trim, roof, rims, spokes, other] = COATS_OF[kind], n = HOMES.indexOf(kind), all = { ...houseWagon, ...wheels };
+  const rolls = ([x, y, z]: V): Move => { const [at, r] = WHEELS.find(([at, r]) => Math.hypot(x - at, y - r) < r + 0.1)!; return Math.abs(z) > 3.4 ? [2, at + X, r] : STILL; };
+  const lay = (part: keyof typeof all, dye: Biome | Ink, tone = 1, move: (p: V) => Move = () => STILL) => { const f = all[part]; p.add(dye, (m) => { if (p.rich) f.fine(m); else if (f.plain !== 'bare') f.plain(m); }, [X, 0, 0], move, tone); };
+  lay('wagon-box', box); lay('wagon-trim', trim); lay('wagon-roof', roof, 1.05); lay('wagon-gear', Biome.Hills, 0.8);
+  lay('wagon-rims', rims, 1, rolls); lay('wagon-spokes', spokes, 1, rolls); lay('wagon-spokes-b', other, 1, rolls);
+  if (p.rich) { lay('wagon-door', trim); lay('wagon-curtains', 'rose', 1.1); lay('wagon-stove', Biome.Ice, 0.7); }
+  p.add(Biome.City, (m) => { m.at(0.8).beam([X + 7.2, 2.6, 0], [13.6, 3.3, 0], 0.28); m.at(0.6).beam([X + 9.6, 3, -2.4], [X + 9.6, 3, 2.4], 0.25); if (p.rich) for (const s of [-1, 1]) limb(m, [[11.3, 5.2, s * 1.8, 0.62, 1.15], [11.7, 5.3, s * 1.8, 0.62, 1.15]], 8, 0.6); });
+  for (const s of [0, 1]) horse(p, [9.9, 0, s ? 1.8 : -1.8], n * 2 + s);
+  // Two sit in front, in whatever colours they like best.
+  person(p, [X + 7.9, 5.95, 0.95], other === box ? trim : other, 'sits'); person(p, [X + 7.9, 5.9, -0.95], INKS[(n * 3 + 1) % 7], 'sits');
+  if (n % 2 === 0) p.add(Biome.City, (m) => (p.rich ? mastiff.fine(m) : (mastiff.plain as (m: Model) => void)(m)), [1.5, 0, -5.1], ([x, y, z]) => (y < 1.1 && Math.abs(z) > 0.05 ? [1, 1.5, x * z > 0 ? 1 : -1] : STILL), 0.9);
+};
+const DRAW: Record<Team, (p: Put) => void> = { wagon, cart, rider, ...(Object.fromEntries(HOMES.map((h) => [h, home(h)])) as Record<(typeof HOMES)[number], (p: Put) => void>) };
 export const teamsOf = (kind: Team) => [true, false].map((rich) => { const p = new Put(rich); DRAW[kind](p); return p.cut(); }) as [ReturnType<Put['cut']>, ReturnType<Put['cut']>];

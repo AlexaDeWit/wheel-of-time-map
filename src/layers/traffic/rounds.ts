@@ -3,7 +3,7 @@
 // side. All of one sort keep one pace, so a train stays a train and nobody drives into the one in front. Pure.
 import { FEET_PER_MILE } from '../../contracts';
 import type { Course } from '../water/course';
-import type { Team } from './teams';
+import { HOMES, type Team } from './rigs';
 
 const FT = 1 / FEET_PER_MILE;
 /** A sort of traffic: how fast, and how many feet left of the middle it goes, out and back: on the road, and where it turns round. */
@@ -23,7 +23,9 @@ const PART = 0.07;
 
 /** One of a party: how many feet behind the first, and to the left of the others. */
 export interface Member { team: Team; behind: number; aside: number; seed: number }
-export interface Party { sort: SortName; round: Way; /** Share of the round that it is ahead. */ phase: number; long: number; members: Member[]; seed: number }
+/** Those of a party who go on foot. */
+export interface Foot { behind: number; aside: number; seed: number }
+export interface Party { foot?: Foot[]; sort: SortName; round: Way; /** Share of the round that it is ahead. */ phase: number; long: number; members: Member[]; seed: number }
 /** How one of them stands. Written over at each call. */
 export interface Stand { x: number; y: number; /** Miles along the road. */ s: number }
 
@@ -98,9 +100,17 @@ export function train(wagons: number, guards: number, seed: number): { members: 
   ride(Math.max(0, guards - ahead));
   return { members, long: at };
 }
+/** Feet from the front of one home of the Tuatha'an to the front of the next: there is room between them for those who walk. */
+const HOME = 62;
+/** A caravan of the Tuatha'an. The Mahdi drives first. Who wants to stretch their legs walks between the wagons. */
+export function caravan(wagons: number, seed: number): { members: Member[]; long: number; foot: Foot[] } {
+  const members = Array.from({ length: wagons }, (_, i): Member => ({ team: HOMES[i ? 1 + Math.floor(chance(i, seed) * (HOMES.length - 1)) : 0], behind: 30 + i * HOME, aside: 0.5, seed: chance(i, seed + 0.5) }));
+  const foot = members.flatMap(({ behind }, i) => Array.from({ length: Math.floor(chance(i, seed + 0.21) * 4.4) }, (_, k): Foot => ({ behind: behind + 22 + 5.5 * (k >> 1) + 2 * chance(k, seed + i), aside: (k % 2 ? -1 : 1) * (1 + 1.6 * chance(k, seed + i + 0.5)), seed: Math.floor(chance(i * 7 + k, seed + 0.77) * 1e6) })));
+  return { members, long: 30 + wagons * HOME, foot };
+}
 /** So many parties on one round, spread out unevenly but never one into the next. */
-export function spread(round: Round, sort: SortName, count: number, seed: number, make: (seed: number) => { members: Member[]; long: number }): Party[] {
-  const made = Array.from({ length: count }, (_, i) => { const mine = chance(i, seed + 0.17); return { ...make(mine), seed: mine }; }), longest = made.reduce((n, p) => Math.max(n, p.long), 0);
+export function spread(round: Round, sort: SortName, count: number, seed: number, make: (seed: number, i: number) => Pick<Party, 'members' | 'long' | 'foot'>): Party[] {
+  const made = Array.from({ length: count }, (_, i) => { const mine = chance(i, seed + 0.17); return { ...make(mine, i), seed: mine }; }), longest = made.reduce((n, p) => Math.max(n, p.long), 0);
   const free = Math.max(0, 1 - ((longest + 200) * FT * count) / round.length);
   return made.map((p, i) => ({ ...p, sort, round, phase: (i + free * chance(i, seed)) / count }));
 }

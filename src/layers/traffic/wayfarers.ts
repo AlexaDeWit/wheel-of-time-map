@@ -12,7 +12,9 @@ import { Afoot } from './afoot';
 import { chance, gone, type Party, type Stand, type Way } from './rounds';
 import { PACES, Timetable, type Spot, type Trip } from './timetable';
 import { wayfarers } from './stretches';
-import { LAMP, LONG, TEAMS, WHEEL, type Team, type teamsOf } from './teams';
+import { INK, INKS, LAMP, LONG, TEAMS, WHEEL, type Team } from './rigs';
+import type { teamsOf } from './teams';
+import type { Cloth } from '../../people/dyes';
 import TeamWorker from './teams.worker?worker&inline';
 
 type Forms = ReturnType<typeof teamsOf>;
@@ -60,12 +62,18 @@ const size = new Vector2(), a = {} as Stand, b = {} as Stand, c = {} as Stand, m
 const onShow = () => { if (!document.hidden) now = Date.now() / 1000; };
 const white = () => `#${new Color(1, 1, 1).getHexString()}`;
 const material = () => ctx.style.material('wall', { tint: white(), place: placing });
+/** Bright paints are those of the style's cloth, which comes a moment later. */
+let cloth: Cloth | undefined;
+const clothOf = async (style: string) => (await import('../../people/crowd')).clothOf(style), paint = (code: number) => (code >= INK ? cloth?.[INKS[code - INK]] : undefined);
 const made = (mesh: Instances) => warm(mesh, ctx, () => !!mesh.parent);
 function add(mesh: Instances) { mesh.frustumCulled = false; mesh.visible = false; ctx.scene.add(mesh); return mesh; }
+/** Colours everything anew: for another style, or once its cloth is there. */
+function redye() { for (const { meshes, forms } of crowds.values()) meshes.forEach((mesh, i) => mesh.geometry.setAttribute('aDye', new BufferAttribute(dyed(forms[i], ctx.style, paint), 3))); }
+function dress() { const { id } = ctx.style, mine = lamps; void clothOf(id).then((c) => { if (ctx.style.id === id && lamps === mine) { cloth = c; redye(); } }); }
 function launch({ kind, forms }: { kind: Team; forms: Forms }) {
   const meshes = forms.map((cut) => {
     const g = new BufferGeometry().setAttribute('position', new BufferAttribute(cut.at, 3)).setAttribute('normal', new BufferAttribute(cut.normal, 3)).setAttribute('aBand', new BufferAttribute(cut.shade, 1)), mesh = new Instances(g, mat, MOST, { aOwn: 4 });
-    mesh.geometry.setAttribute('aMove', new BufferAttribute(cut.move, 3)); mesh.geometry.setAttribute('aDye', new BufferAttribute(dyed(cut, ctx.style), 3));
+    mesh.geometry.setAttribute('aMove', new BufferAttribute(cut.move, 3)); mesh.geometry.setAttribute('aDye', new BufferAttribute(dyed(cut, ctx.style, paint), 3));
     return add(mesh);
   }) as Crowd['meshes'], crowd: Crowd = { meshes, forms, ready: false, come: 0 };
   crowds.set(kind, crowd);
@@ -130,6 +138,7 @@ const layer: Layer = {
     mat = material();
     afoot = new Afoot(ctx);
     lamps = new Instances(lampShape(), ctx.style.material('glow', { place: lampAt }), ALL, { aOwn: 4 });
+    dress();
     void made(add(lamps));
     document.addEventListener('visibilitychange', onShow);
     making = wayfarers(ctx.world, ctx.terrain);
@@ -182,6 +191,7 @@ const layer: Layer = {
         among(g, from, to, (party) => {
           const { round, members, long } = party, d = gone(party, now), mid = round.at(d - (long / 2) * FT, 0, a);
           if (Math.hypot(off(mid.x), mid.y - ey) > most + long * FT) return;
+          if (party.foot && Math.hypot(off(mid.x), mid.y - ey) < walk + long * FT) afoot!.follow(party, d, (x, y) => Math.hypot(off(x), y - ey) < walk);
           for (const { team, behind, aside, seed } of members) { const s = d - behind * FT; draw(round, team, seed, s, aside, round.walked ? round.walked(d - (long / 2) * FT) + (long / 2 - behind) * FT : s, g.come); }
         });
       }
@@ -217,7 +227,9 @@ const layer: Layer = {
     afoot!.restyle(style);
     const old = [mat, lamps!.material as Material];
     mat = material(); lamps!.material = style.material('glow', { place: lampAt });
-    for (const { meshes, forms } of crowds.values()) meshes.forEach((mesh, i) => { mesh.material = mat; mesh.geometry.setAttribute('aDye', new BufferAttribute(dyed(forms[i], style), 3)); });
+    for (const { meshes } of crowds.values()) for (const mesh of meshes) mesh.material = mat;
+    redye();
+    dress();
     for (const mesh of [lamps!, ...[...crowds.values()].flatMap((o) => o.meshes)]) void made(mesh);
     for (const m of old) m.dispose();
   },

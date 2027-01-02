@@ -11,7 +11,7 @@ import { Course } from '../water/course';
 import { landings, toldOf, type Landing } from '../roads/landings';
 import { Ferry, Passage } from './ferries';
 import { cartsOf, flows, peopleOf, reachOf, stopsOf, walkersOf } from './busy';
-import { Round, SORTS, spread, train, type Party } from './rounds';
+import { Round, SORTS, caravan, chance, spread, train, type Party } from './rounds';
 import { PACES, Timetable, type Office, type Pace } from './timetable';
 
 /** Miles past the edge of a town, and of a village, where its traffic turns round. */
@@ -110,7 +110,11 @@ export function* wayfarers(world: Ctx['world'], flat: { elevFt(p: XY): number })
         /** How many of them are on a stretch at once. */
         const some = (share: number, mph: number, long: number) => Math.max(1, Math.round((day * share * long) / (mph * DAY)));
         if (b - a >= LEAST) {
-          if (r.wagons[1]) { skirts.push(a, b); yield spread(new Round(road, a, b, SORTS.trains), 'trains', some(share.trains, SORTS.trains.mph, b - a), (seed += 0.137) % 1, (v) => train(Math.round(r.wagons[0] + v * (r.wagons[1] - r.wagons[0])), r.guards, v)); }
+          if (r.wagons[1]) { skirts.push(a, b); 
+            // Here and there a caravan of the Tuatha'an is on its way among the merchants.
+            const mine = (seed += 0.137) % 1, trains = some(share.trains, SORTS.trains.mph, b - a), [few, many] = trade.busy.tuathaan.wagons, homes = Math.floor((b - a) / trade.busy.tuathaan.miles + chance(Math.round(a * 10), mine)), all = trains + homes, every = homes ? Math.floor(all / homes) : 0, first = Math.floor(chance(3, mine) * every);
+            yield spread(new Round(road, a, b, SORTS.trains), 'trains', all, mine, (v, i) => every && i % every === first && i < homes * every ? caravan(Math.round(few + v * (many - few)), v) : train(Math.round(r.wagons[0] + v * (r.wagons[1] - r.wagons[0])), r.guards, v));
+          }
           const from = own.reduce((n, o) => (o.from < a && o.to > a ? Math.max(n, o.to + CLEAR) : n), a), to = own.reduce((n, o) => (o.to > b && o.from < b ? Math.min(n, o.from - CLEAR) : n), b);
           if (to - from > LEAST) { skirts.push(from, to); yield spread(new Round(road, from, to, SORTS.riders), 'riders', some(share.riders, SORTS.riders.mph, to - from), (seed += 0.137) % 1, (v) => train(0, 1 + Math.floor(v * 2.6), v)); }
         }
