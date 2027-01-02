@@ -25,7 +25,7 @@ function curl(m: Model, over: number, rich: boolean) {
     }
   }
 }
-const wall = (over: number) => ({ size: [34, HIGH, 170], stretch: [1.4, 1.5, 1.3], fine: (m: Model) => curl(m, over, true), plain: (m: Model) => curl(m, over, false) }) as const;
+const wall = (over: number) => ({ size: [34, HIGH, 170], stretch: [2, 12, 1.3], fine: (m: Model) => curl(m, over, true), plain: (m: Model) => curl(m, over, false) }) as const;
 
 /** A cloth over low poles, open all round: one stoops to get under it. */
 function low(m: Model, rich: boolean) {
