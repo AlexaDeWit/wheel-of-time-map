@@ -74,6 +74,8 @@ interface TownState extends Settled {
   grown: number; /** Its radius in pixels. */ px: number; /** The same from the end of the trip that the camera is on, and 0 without one. */ then: number; /** From 1 in the middle of the view to 0 at its edge. */ mid: number; /** Miles along a side of the finest ground that has come for it, and how many seconds longer it may wait for finer. */ grain: number; patience: number; /** Feet from the camera to its middle. */ away: number; /** The same from the end of the trip that the camera is on. */ soon: number; /** How far its houses have come up: 0 while it has none, then up to 1 once they arrive. */ up: number; shown: boolean; /** What was drawn before it was laid out anew, until the new one is ready. */ old: District[];
   /** For a square of open country: how settled it is, and whether it ever was. */
   country?: { level: number; once: boolean };
+  /** Is what is being laid out of it without its houses, for a view from far off? */
+  bare?: boolean;
   /** What the story had made of it when it was last laid out (story/changes.ts). */
   look: string;
   /** The same, if the file for that turned out to hold another town than the one that is drawn up here. */
@@ -141,6 +143,7 @@ function* layOut(t: TownState): Generator<boolean, void> {
   const { now } = story, key = ++keys, far = distant(t);
   t.look = lookAt(t.place, now);
   let ready: { site: Site; shift: [number, number] } | undefined, seenHere = true;
+  t.bare = far;
   // The release has laid it out already, on finer ground than the page has yet.
   if (files.has(t.place.id, t.look)) {
     const opening: Opening = files.get(t.place.id, t.look, far);
@@ -647,6 +650,7 @@ const settlements: Layer = {
       t.away = away / FT;
       t.soon = fromThere(t.pos, t.elevFt * FT, round) / FT;
       t.then = (t.R / Math.max(1, t.soon)) * k;
+      if (t.draft && t.bare && !distant(t)) abandon(t); // it comes without its houses, and the camera is already on its way to them
       if (t.laid && !t.draft && t.ready && distant(t) !== t.laid.distant) t.stale = true;
       if (!t.then) t.patience = PATIENCE; else if (t.known && t.then > SMALL) t.patience -= f.dt;
       t.mid = Math.max(0, at.sub(camera.position).dot(aim) / away) ** 24;

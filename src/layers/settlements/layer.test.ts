@@ -242,6 +242,18 @@ describe('the settlements layer', { timeout: 240_000 }, () => {
     for (let i = 1; i < seen.length; i++) expect(seen[i] / seen[i - 1] || 1, `look ${i}`).toBeGreaterThan(0.99);
     expect(seen.at(-1)).toBeGreaterThan(0.05);
   });
+  it('sends for the houses at once when somebody jumps into a city whose far view is still on its way', async () => {
+    const a = await start([CAEMLYN]), asked = vi.spyOn(Desk.prototype, 'town'), making: (() => void)[] = [];
+    let stuck = true; // it waits for shaders
+    a.renderer.compileAsync = () => new Promise<void>((done) => { if (stuck) making.push(done); else done(); });
+    a.look([0, 0], 120 * MILE, 0, -1.57); await a.run(200);
+    const sent = () => asked.mock.calls.filter(([o]) => !o.site.country).map(([o]) => o.distant);
+    expect(sent()).toEqual([true]);
+    a.look([0, 0], 3 * MILE, 0, -1.57); await a.run(5);
+    expect(sent()).toEqual([true, false]);
+    stuck = false; for (const done of making) done(); // or the next test would wait for them too
+    await a.run(200);
+  });
   it('sends the houses of a great city over several frames', async () => {
     const a = await start([CAEMLYN]);
     a.look([0, 0], 120 * MILE, 0, -1.57); await a.run(700);
