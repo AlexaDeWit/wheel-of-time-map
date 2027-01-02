@@ -13,7 +13,7 @@ it.each(Object.keys(LONE))('%s stands on the map, where its building says that i
   const place = places.find((p) => p.id === id)!;
   expect(place).toBeDefined();
   expect(isTown(place) && isDrawn(place)).toBe(true);
-  for (const [b] of LONE[id].stands) if (b !== 'waygate') expect(allKits.flatMap((k) => k.buildings).find((x) => x.id === b)?.place).toBe(id);
+  for (const [b] of LONE[id].stands) if (b !== 'waygate' && !id.startsWith('malkier-borderfort-')) expect(allKits.flatMap((k) => k.buildings).find((x) => x.id === b)?.place).toBe(id);
   if (id === 'river-kings') return;
   const t = plan(id);
   expect(t.parts.length).toBeGreaterThan(3);

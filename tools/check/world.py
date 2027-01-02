@@ -225,7 +225,9 @@ def check_valleys(world, tiles, say):
             # Tiles of depth 4 hold heights in steps of 8 ft.
             spots = [at(x + (px - x) * k, y + (py - y) * k) for px, py in ring[::5] for k in (0, 0.5, 0.8)]
             off = [s[1] - level for s in spots if s and int(s[0].split("/")[0]) >= 4 and s[2] == LAKE and abs(s[1] - level) > 5]
-            if off:
+            # A pond narrower than two samples shares them with its neighbours. The map carves it from its outline.
+            widest = [np.ptp(ring, axis=0).min() * 128 * 2 ** int(s[0].split("/")[0]) / ROOT for s in spots if s]
+            if off and min(widest) >= 1:
                 say(f"lake {r['id']} is not level: {max(off, key=abs):.0f} ft off at {round(x)}, {round(y)}")
             shore = []
             for px, py in ring[::3]:

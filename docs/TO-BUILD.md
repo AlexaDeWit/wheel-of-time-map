@@ -2,7 +2,7 @@
 
 Made by `node tools/order/to_build.mjs` from `research/to-build.json`, which has the details: what, where, when, and the chapters to read. Don't edit this page.
 
-80 jobs hold 428 things: 364 to make, 35 that stand only in the gallery, and 29 that stand on the map, 29 of them with a next step written down. Of 384 finished models, 320 are on the map.
+80 jobs hold 428 things: 364 to make, 32 that stand only in the gallery, and 32 that stand on the map, 32 of them with a next step written down. Of 384 finished models, 323 are on the map.
 
 ## Levels
 
@@ -146,9 +146,12 @@ They share no folder and wait for nothing. All of them may add a line to `addres
 - Fal Dara’s Waygate (level 2). Break it open in EotW 45 and wall it up after.
 - The Silver Circuit, and the other race courses outside the wall (level 2). Add the crowd, the horses and the courses beside it.
 - The Maule: muddy lanes of warehouses, taverns and clogs (level 2). Lay it out by hand with its inns, the knocking shop signs and the docks beyond.
+- Empty borderforts with the Blight grown into them (level 2). Plants of the Blight grown through the gates and up the towers of each fort
+- Malkier before it fell, with the Golden Crane over seven whole towers (level 2). A date before the novels on the map’s strip, then the whole city
 - Mills on streams (level 2). Thane’s mill and country mills stand. Let their wheels turn, and give each land its own.
 - Harad Dakar, a capital carried off for its stone (level 2). It is laid out as any ruined city. Leave little but outlines and a few blocks.
 - Farms and hedgerows of the Caemlyn Road, as in EotW 31 to 34 (level 2). Match the told stops, the haystacks and the hedge Rand slept under.
+- The Crowning Stone (level 3). The Stone itself, closer, with what the years have done to it
 
 ## House shapes per people
 

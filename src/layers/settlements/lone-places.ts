@@ -8,6 +8,8 @@ export interface Lone {
   /** Feet to its outermost thing, or nearly. */
   radius: number;
   stands: readonly Stand[];
+  /** What time has made of it, if its model shows it whole. */
+  left?: 'fallen' | 'buried';
   /** Feet east and south from the place to where it stands, if the map knows the place as something wider. */
   from?: P2;
 }
@@ -32,6 +34,10 @@ export const LONE: Readonly<Record<string, Lone>> = {
   'amahnrukane-hand': { radius: 140, stands: [['ghealdan-sword-arm', 0, 0, 0.3]] },
   'maredo-stone-face': { radius: 130, stands: [['maredo-stone-face', 0, 0, 0]] },
   'tremonsien-statue': { radius: 330, stands: [['tremonsien-statue', 0, 0, 0]] },
+  // Nobody in the books comes to one. Their gates look away from the Blight, which lies north.
+  'malkier-borderfort': { radius: 210, left: 'buried', stands: [['malkier-borderfort', 0, 0, 0.1]] },
+  'malkier-borderfort-west': { radius: 210, left: 'buried', stands: [['malkier-borderfort', 0, 0, -0.35]] },
+  'malkier-borderfort-east': { radius: 210, left: 'buried', stands: [['malkier-borderfort', 0, 0, 0.5]] },
   // Cities that are gone: the one scene that is told, and more of the same ground round it.
   'manetheren-city': { radius: 1500, stands: [['manetheren-remains', 0, 0, 0], ...ring('manetheren-remains', 7, 1150, 0.4)] },
   'londaren-cor': { radius: 1900, stands: [['londaren-cor-remains', 520, 340, 0], ...ring('londaren-cor-remains', 7, 1700, 1.1)] },

@@ -276,11 +276,36 @@ class Skeleton:
             a, d = k * 2.39996, spread * math.sqrt((k + .5) / n)
             self.lake(f"thousand-lakes-{k + 1}", (x + 1.5 * d * math.cos(a), y + .6 * d * math.sin(a)), g.uniform(1.5, 4.5), g.uniform(1, 2.2), g.uniform(0, 180), "thousand-lakes")
 
-    def lake(self, i, c, rx, ry, tilt, part_of=None):
+        self.city_lakes()
+
+    def city_lakes(self):
+        """The small lakes of Malkier, "like beads on strings": those in its city, and the strings that lead out from it."""
+        x, y = self.pos["seven-towers"]
+        g, n = rnd("lake-strings"), D.THOUSAND_LAKES[2]
+        taken = [(*np.mean(r["ring"], 0), max(math.dist(p, np.mean(r["ring"], 0)) for p in r["ring"])) for r in self.geometry if r.get("part_of") == "thousand-lakes"]
+
+        def add(c, rx, ry, tilt):
+            nonlocal n
+            n += 1
+            self.lake(f"thousand-lakes-{n}", c, rx, ry, tilt, "thousand-lakes", 18, .1)
+        for e, north, rx, ry, tilt in D.CITY_LAKES:
+            add((x + e / 6000, y + north / 6000), rx / 6000, ry / 6000, tilt)
+        for (a, b, c), many in D.LAKE_STRINGS:
+            for k in range(many):
+                t = (k + .5 + g.uniform(-.25, .25)) / many
+                p = [(1 - t) ** 2 * a[j] + 2 * t * (1 - t) * b[j] + t * t * c[j] + g.uniform(-.25, .25) * (.3 + t) for j in (0, 1)]
+                rx = g.uniform(.15, .32) + .5 * t * g.uniform(0, 1)
+                q = (x + p[0], y + p[1])
+                if math.hypot(*p) < 1.15 + rx or any(math.dist(q, o[:2]) < o[2] + rx * 1.1 + .1 for o in taken):
+                    continue
+                taken.append((*q, rx * 1.1))
+                add(q, rx, rx * g.uniform(.45, .8), g.uniform(0, 180))
+
+    def lake(self, i, c, rx, ry, tilt, part_of=None, corners=10, rough=.2):
         g, t = rnd(i), math.radians(tilt)
         ring = []
-        for k in range(10):
-            a, w = 2 * math.pi * k / 10, 1 + g.uniform(-.2, .2)
+        for k in range(corners):
+            a, w = 2 * math.pi * k / corners, 1 + g.uniform(-rough, rough)
             u, v = rx * w * math.cos(a), ry * w * math.sin(a)
             ring.append(r1((c[0] + u * math.cos(t) - v * math.sin(t), c[1] + u * math.sin(t) + v * math.cos(t)), 3))
         self.geo(i, "lake", ring=ring, **({"part_of": part_of} if part_of else {}))
@@ -359,7 +384,7 @@ class Skeleton:
             if rings:
                 at, ang = label(rings[0])
                 if len(rings) > 1 and (f["type"] == "island-group" or i == "thousand-lakes"):
-                    at = r1(np.mean([centroid(r) for r in rings], 0), 1)
+                    at = r1(np.mean([centroid(r) for r in (rings[:D.THOUSAND_LAKES[2]] if i == "thousand-lakes" else rings)], 0), 1)
             elif i in D.LABEL_ONLY:
                 at, ang = D.LABEL_ONLY[i], 0
             elif i == "seanchan-dividing-channel":

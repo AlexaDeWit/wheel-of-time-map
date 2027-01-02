@@ -3,6 +3,8 @@
 import kit from '../../kits/old-stones';
 import { Raise, type Placed } from '../../kits/format';
 import { common } from '../../kits/common';
+import { allKits } from '../../kits/found';
+import { ruin, type Decay } from '../../kits/ruin';
 import { BARE, BRUSH, STONE, TURF } from '../../kits/old-stones/stuffs';
 import { Biome } from '../../contracts';
 import { standing } from './dress';
@@ -28,17 +30,23 @@ interface Found { stand: P2; clear?: { x: number; z: number; r: number }[] }
 
 /** Trees and low green things don't wait to be near: they are what a clearing looks like from above. */
 export function* lone(b: Builder, place: string): Generator<void, Found> {
-  const { stands, radius } = LONE[place], clear: Found['clear'] = [];
+  const { stands, radius, left } = LONE[place], clear: Found['clear'] = [];
   if (place === 'river-kings') return yield* kings(b);
   for (const [k, [id, x, z, turn]] of stands.entries()) {
     yield;
     if (b.set.blocked(x, z) || k && b.set.roads.some((a) => Math.abs(x * Math.sin(a) - z * Math.cos(a)) < 190 && x * Math.cos(a) + z * Math.sin(a) > 0)) continue; // copies keep off the road
-    const parts = id === 'waygate' ? slab(hashText(place)) : settled(standing(id).filter(only));
+    const parts = id === 'waygate' ? slab(hashText(place)) : settled(left ? wrecked(id, left, hashText(place)) : standing(id).filter(only));
     // One sword and one Waygate. The rest of the ground is like it, without them.
     b.build(k ? parts.filter((p) => !/:(waygate|wild-stone-sword)$/.test(p.shape)) : parts, x, z, turn);
     clear.push({ x, z, r: 190 });
   }
   return { stand: [0, Math.min(radius * 0.8, 320)], ...(stands.length > 1 && { clear }) }; // the wood goes on between them
+}
+
+/** A building that its kit shows whole, as it is after many years with nobody in it. */
+export function wrecked(id: string, left: Decay, seed: number): Placed[] {
+  const of = allKits.find((k) => k.buildings.some((b) => b.id === id))!;
+  return ruin(of, standing(id).filter(only), left, seed).map((p) => ({ ...p, shade: p.shade * 0.72 })); // and darker, for the rain of all those years
 }
 
 /** A Waygate by itself, in brush as tall as an Ogier. */

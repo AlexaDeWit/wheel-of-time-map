@@ -71,6 +71,6 @@ export function madeOf(place: Where, streets: readonly Street[], inner: (x: numb
   const middle = ({ pts }: Street) => pts[pts.length >> 1], edge = place.id in EDGE ? EDGE[place.id] * Math.max(...streets.map((s) => Math.hypot(...middle(s)))) : Infinity;
   return streets.map((s) => {
     const [x, z] = middle(s), quarter = s.quarter ?? quarterOf(place, s.width, inner(x, z)), stones = s.width < BROAD && Math.hypot(x, z) > edge ? null : stonesIn(place, { ...s, quarter });
-    return s.canal ? s : { ...s, quarter, way: s.way ?? (stones ? Way.Paved : Way.Dirt), stone: lightOf(stones) };
+    return s.canal ? s : { ...s, quarter, way: s.way ?? (stones ? Way.Paved : Way.Dirt), stone: s.stone ?? lightOf(stones) };
   });
 }
