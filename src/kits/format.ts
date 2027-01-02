@@ -49,6 +49,8 @@ export type Placed = Part & {
   when?: string;
   /** Nothing to see: here stands the building of this id, whose rooms one can walk into. See rooms.ts. */
   rooms?: string;
+  /** In a room: it turns about its own middle, once in so many seconds. */
+  turns?: number;
 };
 export interface How {
   /** Width, height, depth. Leave out, or undefined, for the size it is modelled at. */
@@ -57,8 +59,8 @@ export interface How {
   /** How big it looks, in feet: it grows in once that comes to a few pixels. Worked out from its size if not given. 0 is always there. */
   seen?: number;
   as?: Placed['as'];
-  /** Only there for a while: see `Placed`. */
-  when?: string;
+  /** Only there for a while, and always turning: see `Placed`. */
+  when?: string; turns?: number;
 }
 
 /** A tree, as in the woods round it. */
@@ -103,7 +105,7 @@ export class Raise {
   /** A part of this kit, or else of `common`. Where both have one of that name, `common:mug` asks for the common one. */
   private find(name: string): [form: Form | undefined, shape: string] { const own = this.forms[name], at = name.replace(/^common:/, ''); return own ? [own, `${own.of ?? this.kit}:${name}`] : [this.shared[at], `common:${at}`]; }
   sizeOf(name: string): readonly [number, number, number] { const [f] = this.find(name); if (!f) throw new Error(`No part "${name}" in ${this.kit} or common`); return f.size; }
-  put(name: string, mat: Mat, x: number, y: number, z: number, { size, turn = 0, shade = 1, seen, as, when }: How = {}): this {
+  put(name: string, mat: Mat, x: number, y: number, z: number, { size, turn = 0, shade = 1, seen, as, when, turns }: How = {}): this {
     const [form, full] = this.find(name), plain = !form && isPlain(name);
     const own = plain ? [1, 1, 1] : this.sizeOf(name), [w, h, d] = own.map((v, i) => size?.[i] ?? v);
     const c = Math.cos(this.turned), s = Math.sin(this.turned), big = [w, h, d].sort((a, b) => b - a);
@@ -112,7 +114,7 @@ export class Raise {
       shape, mat, use: Use.Wall, as, order: 0,
       x: this.x + x * c - z * s, z: this.z + x * s + z * c, up: this.y + y, turn: this.turned + turn, w, h, d, shade, late: this.late(`${shape} ${mat}`, w, h, d),
       seen: as ? 0 : seen ?? Math.sqrt(big[0] * big[1]),
-      ...(this.foot && { foot: this.foot }), ...(when && { when }),
+      ...(this.foot && { foot: this.foot }), ...(when && { when }), ...(turns && { turns }),
       seed: this.seed, // one for the whole building: a style picks a dye by it, and the bays of a wall must match
     });
     return this;

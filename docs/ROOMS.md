@@ -25,6 +25,7 @@ Then give the recipe `inside`, as in `winespring-inn.ts`. Everything is in feet,
 - **A door or window** is a hole. It cuts every wall within about 3 feet of `at` that runs along it, and gets sides of its own between them, so one door serves two rooms. `turn` is the way out through it, as in `Raise.from`: 0 is +z and a quarter turn is -x.
 - **To the open air** a hole needs `out`: how many feet the building's outside lies beyond `at`, door frame included. A `leaf` there swings by itself when somebody comes. Its `mark` names a change in `src/story/changes.ts` that scrawls the Dragon's Fang on it. Between rooms a doorway stays open. For a room you know nothing of, put a shut `door` on the wall.
 - **Stairs** are `climb`, and the hole above them is `well`. With `thick` the steps are only that deep, and one can walk under the high end. Leave 6 feet over people's heads all the way up, and 4 feet of floor before the first step.
+- **A hall on rows of columns** has `vault: { rise: groinsRise(g), groins: g }` with the sizes from `src/kits/groins.ts`: crossing vaults from column to column and, over the middle, a dome. You place the columns yourself, at odd multiples of half a `bay`. See `heart.ts` of the Stone of Tear.
 - **Furniture** comes from `r.on(room)`, which is a `Raise` with y = 0 on that room's floor. Use parts of `src/kits/furniture`, of `common` or of the kit. Town shapes such as `body` don't work in here.
 - **Light** comes by itself from windows and doors. Each flame needs an `r.light` too, a little in front of it: 1 is a good lamp, 4 a great fire. It is worked out once and kept in the corners of the walls, so it costs nothing to draw. Tables and chairs throw shadows.
 
@@ -57,6 +58,8 @@ The house on the map is a solid shape. Nothing is cut out of it: what shows thro
 
 `src/kits/furniture/parts.ts` has hearths, tables, seats, beds, shelves, casks, lamps and crockery for any people. They follow the rules of [KITS.md](KITS.md), and the same test holds them. A part with `flame` in its name flickers. One goes through curtains, rugs, hung cloths, flames and bedding. Everything else taller than a foot stands in the way: see `SOFT` in `rooms-drawn.ts`.
 
+A thing that hangs in the air can turn: give it `turns`, the seconds for one round. It holds still for people who have asked for less motion.
+
 `fine-parts.ts` beside it has what great houses need: lamps on tall stands, rings of lamps, hangings, carved tables and chairs, paintings, and the spits, ovens and bars of kitchens and cells.
 
 A people's own furniture belongs in its own kit. What two peoples would share comes here. If a kit has a part of the same name, its own wins: Andor's `mug` is an inn's sign. Write `common:mug` for the one on the table.
@@ -84,7 +87,7 @@ The numbers are where the eye is in the recipe's own feet, which way it looks (0
 | `src/layers/rooms/` | Draws them, and swings the doors |
 | `src/flight/indoors.ts` | Walking in there, and the way in and out |
 
-A town reports its buildings by itself. A landmark calls `layRooms({ id, pos, turn, elevFt })` with the id of a building in a kit that has the `inside`.
+A town reports its buildings by itself. A landmark has `rooms`: the id of a building in a kit that has the `inside`, and where in the model it stands. It draws that building's outside with `recipe()` from `src/landmarks/recipe.ts`, and gives it a terrace in `decks` if its door is high over the ground: see [ENGINE.md](ENGINE.md). The Stone of Tear has two such doors.
 
 **Only one building has its rooms at a time.** They are asked for within 240 feet of its middle and let go of at 420. A building on a great plot says how far its rooms reach in `ground`. Nothing of them is drawn until a door opens.
 
