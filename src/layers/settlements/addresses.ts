@@ -9,8 +9,8 @@ import type { P2 } from './basics';
 import type { Mark } from './kits';
 import { hashText, seeded } from './random';
 
-/** `at`: in shares of the town's radius, x east and z south. `by`: on the waterside, or next to another named building. */
-export interface Address { at?: P2; by?: 'water' | (string & {}); /** In radians. Without it the front is towards the middle. */ turn?: number; /** The town's plain building that it stands for. */ instead?: Mark; /** How many there are of it. */ times?: number; /** Or where each of the others stands. */ also?: readonly P2[]; /** Feet of level foundation. */ up?: number; /** Before the streets, though it is small, or the other way round. */ seat?: boolean }
+/** `at`: in shares of the town's radius, x east and z south. `by`: on the waterside, on the chief market, near `at`, or next to another named building. */
+export interface Address { at?: P2; by?: 'water' | 'market' | (string & {}); /** In radians. Without it the front is towards the middle. */ turn?: number; /** The town's plain building that it stands for. */ instead?: Mark; /** How many there are of it. */ times?: number; /** Or where each of the others stands. */ also?: readonly P2[]; /** Feet of level foundation. */ up?: number; /** Before the streets, though it is small, or the other way round. */ seat?: boolean }
 
 /** The Topless Towers of Cairhien mark the points of a grid, each on a hill of its own: world/hills.json has those. In shares of 12,500 feet. */
 const TOWERS = [-0.63, -0.21, 0.21, 0.63].flatMap((z) => [-0.63, -0.21, 0.21, 0.63].map((x): P2 => [x, z]));
@@ -38,6 +38,7 @@ export const ADDRESS: Record<string, Address> = {
   'aesdaishar-palace': { at: [0, 0], turn: 0, instead: 'palace' }, 'evening-star': { at: [0.3, 0.3] }, 'chachin-bank': { at: [0.22, 0.2] }, 'ruffled-goose': { at: [-0.5, 0.35] }, 'blind-pig': { by: 'ruffled-goose' }, 'silver-penny': { by: 'blind-pig' }, 'blue-rose': { at: [0.05, -0.8] },
   // Maradon.
   'cordamora-palace': { at: [0, 0], instead: 'keep' }, 'torkumens-house': { at: [0.1, -0.75] }, 'maradon-council-hall': { at: [-0.1, -0.65] }, 'maradon-avenue': { at: [0.6, 0] }, 'maradon-hill-fort': { at: [0, -1.25] },
+  'royal-palace-fal-moran': { at: [0, 0], turn: 0, instead: 'keep' },
   'fal-dara-keep': { at: [0, 0], turn: 0, instead: 'keep' }, 'heeth-tower': { at: [0, 0], instead: 'keep' }, 'silverwall-keeps': { at: [0, 0], instead: 'keep' }, 'shol-arbela-bell-tower': { times: 9, instead: 'bells' },
   // Tar Valon: what belongs to sailors and grain near Southharbor (TDR 30 to 32). Its own plan puts all of them on lanes. The other sides are guesses.
   'woman-of-tanchico': { at: [0.03, 0.72] }, 'tremalking-splice': { at: [0.06, 0.74] }, 'great-fish-market': { at: [0.14, 0.56], seat: false },
@@ -51,6 +52,8 @@ export const ADDRESS: Record<string, Address> = {
   'mayene-palace': { by: 'water', instead: 'palace' }, 'mayene-oil-works': { by: 'water' },
   'malden-fortress': { at: [0, -0.6], instead: 'keep' }, 'so-habor-warehouse': { by: 'water' }, 'damane-house-falme': { at: [0.3, 0.1] }, 'turaks-house': { at: [0.35, 0] }, 'three-plum-blossoms': { by: 'water' }, 'falme-merchants-inn': { at: [0.75, 0] }, 'parley-pavilion-falme': { at: [1.15, 0.1], seat: true },
   'mardecin-cutler': { by: 'macuras-shop' }, 'tipsy-gelding': { at: [-0.6, -0.45] }, 'stag-and-lion': { at: [0.1, -0.3], seat: false }, 'dancing-cartman': { at: [0.85, 0] }, 'taren-ferry-inn': { by: 'water' }, 'waylands-forge': { by: 'water' },
+  // Whitebridge: the inn is on the square where the bridge comes down, and so are the houses of merchants (EotW 26).
+  'wayfarers-rest': { at: [0.2, 0.1], by: 'market' }, 'whitebridge-merchant-house': { at: [0.28, -0.18], by: 'market' },
   'bryne-manor': { at: [1.15, 0.5] }, 'vandene-adeleas-cottage': { at: [1.15, 0.2], seat: true }, 'golden-stag': { at: [-0.5, 0] }, 'river-gate': { at: [0.5, 0] },
 };
 

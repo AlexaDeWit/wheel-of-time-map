@@ -6,36 +6,14 @@
 // beyond that, and the little dining room, are ours.
 import { Biome } from '../../contracts';
 import { DARK, type Mat } from '../../layers/settlements/kits';
-import type { Raise } from '../format';
+import { candle, fire, hung, IRON, lamp, library, LINEN, PEWTER, Q, shut, TO } from '../furniture/setting';
 import type { Finish, Inside, Rooms, Span } from '../rooms';
 
-const IRON: Mat = `metal|${Biome.BlastedLands}`, PEWTER: Mat = `metal|${Biome.Ice}`, LINEN: Mat = 'sail|white', Q = Math.PI / 2;
-/** Which way a thing looks whose back is to that wall. */
-const TO = { back: 0, front: Math.PI, east: Q, west: -Q } as const;
 /** Floors and ceilings, of the cellar, the ground floor and upstairs. */
 const DOWN: Span = [-7.5, 0], LOW: Span = [1, 11], UP: Span = [12.8, 22.3];
 const plaster: Finish = { mat: 'whitestone', shade: 0.94 }, boards: Finish = { mat: 'wood', lay: 'boards', shade: 1.12 }, rock: Finish = { mat: 'stone', lay: 'blocks', shade: 0.84 }, flags: Finish = { mat: 'stone', lay: 'slabs', shade: 0.86 };
 
-/** A candle that burns. */
-const candle = (r: Rooms, b: Raise, x: number, y: number, z: number, floor: number, strength = 0.35) => { b.put('candlestick', 'metal', x, y, z, { shade: 0.8 }).put('candle-flame', 'glow', x, y + 0.95, z); r.light(x, floor + y + 1.3, z, strength); };
-/** An oil lamp on a table or a shelf. */
-const lamp = (r: Rooms, b: Raise, x: number, y: number, z: number, floor: number, strength = 0.8) => { b.put('oil-lamp', 'metal', x, y, z, { shade: 0.85 }).put('lamp-glass', 'glow', x, y + 0.66, z); r.light(x, floor + y + 1.5, z, strength); };
-/** One on a chain from a ceiling `high` above the floor. */
-const hung = (r: Rooms, b: Raise, x: number, z: number, floor: number, high: number, long = 3, strength = 1.1) => { b.put('hanging-lamp', IRON, x, high - long, z, { size: [undefined, long], shade: 1.2 }).put('lamp-glass', 'glow', x, high - long + 0.45 * (long / 3), z); r.light(x, floor + high - long + 0.2, z, strength); };
-/** A hearth with a fire in it, its back to a wall. */
-const fire = (r: Rooms, b: Raise, part: 'great-hearth' | 'small-hearth', x: number, z: number, turn: number, floor: number, strength: number, size?: readonly [number?, number?, number?]) => {
-  const at = b.from(x, 0, z, turn), great = part === 'great-hearth';
-  at.put(part, 'stone', 0, 0, 0, { size, shade: 0.9 }).put('fire-logs', 'wood', 0, 0.3, great ? 1.7 : 1, { size: great ? [7, 1.9, 2.1] : [2.5, 1.1, 1.15], shade: 0.8 }).put('flames', 'glow', 0, great ? 1.5 : 1, great ? 1.9 : 1.1, { size: great ? [6.6, 2.9, 1.6] : [2.3, 1.7, 0.9] }).put('flames', 'glow', great ? 0.5 : 0.1, great ? 1.3 : 0.9, great ? 1.4 : 0.8, { size: great ? [5.6, 3.1, 1.3] : [1.9, 1.5, 0.7], turn: Math.PI, shade: 0.8 }).put('flames', 'glow', great ? -0.8 : -0.2, 0.7, great ? 2.5 : 1.5, { size: great ? [4.6, 1.9, 0.9] : [1.7, 1.1, 0.5], shade: 0.95 });
-  const out = great ? 4.1 : 2.3, within = great ? 2.1 : 1.3;
-  r.light(x - within * Math.sin(turn), floor + (great ? 3 : 2), z + within * Math.cos(turn), great ? 1.3 : 0.5); // on the stones behind it
-  r.light(x - out * Math.sin(turn), floor + (great ? 2.4 : 1.7), z + out * Math.cos(turn), strength);
-};
-/** Books on a set of shelves, in a few dyes. */
-const library = (b: Raise, rows: number) => { const dyes: Mat[] = ['sail|red', 'sail|navy', 'sail|green', `leaf|${Biome.Steppe}`, 'sail|blue', DARK]; for (let i = 0; i < rows; i++) for (let k = 0; k < 2; k++) for (let j = 0; j < 2; j++) b.put('books', dyes[(i * 3 + k * 2 + j) % dyes.length], -1.2 + k * 2.3 + j * 0.16, 0.2 + i * 1.5, 0.2 + j * 0.04, { size: [2, 0.95 + 0.1 * j], shade: 0.8 }); };
 const window = (r: Rooms, x: number, z: number, turn: number, wide = false, up = false) => r.window({ at: [x, z], turn, w: wide ? 2.86 : 2.6, h: wide ? 4.17 : 4, y: up ? 15.5 : 3.8, out: 0.35, mat: 'whitestone', trim: 'wood', panes: [3, 4] });
-/** A door that is shut, for rooms we know nothing of. */
-const shut = (b: Raise, x: number, z: number, turn: number) => b.from(x, 0, z, turn).put('door', 'wood', 0, 0, 0, { size: [4.2, 7.2], shade: 1.05 });
-
 function guestRoom(r: Rooms, id: string, [x0, x1]: Span, dye: Mat, other: Mat, mirrored: boolean) {
   const b = r.on(id), floor = UP[0], s = mirrored ? -1 : 1, bed = mirrored ? x0 : x1, cold = mirrored ? x1 : x0; // the bed stands across from the fire
   fire(r, b, 'small-hearth', cold, 13, mirrored ? TO.east : TO.west, floor, 1.3);

@@ -8,7 +8,7 @@ import type { PlacedLandmark } from '../../landmarks/kit';
 import { standAt } from '../landmarks/place';
 import { charts } from './charts';
 import { LONE } from './lone-places';
-import { survey, surveyPort, type Clear } from './site';
+import { alongBridge, survey, surveyPort, type Clear } from './site';
 import { isDrawn, isTown, portFt, radiusFt } from './size';
 
 /** A town before it is laid out. `R` is its radius in feet. */
@@ -30,12 +30,7 @@ async function clearCircles({ places, lines, meta }: World): Promise<Map<string,
     try {
       const model = (await load()).default as PlacedLandmark, { sizeFt } = model;
       if (model.river !== 'span') { out.set(p.id, { sizeFt, whole: true, land: model.isGround, circles: [{ pos: p.pos, r: sizeFt / 2 + 40 }] }); return; }
-      // A bridge: a line across the river, with room for a square at either end.
-      const { pos, turn, grow } = standAt(model, p.pos, rivers, meta.xMax - meta.xMin), half = (sizeFt / 2) * grow, n = Math.ceil(half / 250);
-      out.set(p.id, { sizeFt, whole: false, circles: Array.from({ length: 2 * n + 1 }, (_, k) => {
-        const along = ((k / n - 1) * half) / FEET_PER_MILE;
-        return { pos: [pos[0] + along * Math.cos(turn), pos[1] + along * Math.sin(turn)] as XY, r: k === 0 || k === 2 * n ? 440 * grow : 260 };
-      }) });
+      out.set(p.id, { sizeFt, whole: false, circles: alongBridge(standAt(model, p.pos, rivers, meta.xMax - meta.xMin), sizeFt) });
     } catch { /* the landmarks layer reports it */ }
   }));
   return out;

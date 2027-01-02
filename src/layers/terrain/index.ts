@@ -15,7 +15,7 @@ import { laidOver, type Pad } from '../../core/pad';
 import { bound } from '../../core/bound';
 import { hillsIn, hillsNear, type Raised } from '../../core/hills';
 import { padsOf } from '../../core/pads';
-import { lookOfShaped, shapedNear, type Shaped } from '../../core/reshape';
+import { finerNear, lookOfShaped, shapedNear, type Shaped } from '../../core/reshape';
 import { shapedIn } from '../../core/reshape/dated';
 import { updateWays } from '../../core/waypaint';
 import { fetchTile, tileSize, tileSource, TILE_STRIDE } from '../../core/tiles';
@@ -327,6 +327,7 @@ function stream(time: number, dt: number) {
 /** Starts over with nothing loaded: at the start, and after a phone has taken the GPU's memory back. */
 function empty() {
   tree = new TileTree(ctx!.world.meta, tier.growTo);
+  tree.finer = (id) => finerNear(shaped, id);
   finished.length = free.length = remade.length = turning.length = 0;
   for (let i = uniforms.ground.image.depth - 1; i >= 0; i--) free.push(i);
 }
