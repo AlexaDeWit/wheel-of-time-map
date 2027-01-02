@@ -1482,6 +1482,43 @@
    ]
   },
   {
+   "id": "almoth-plain-village",
+   "name": "A village on Almoth Plain",
+   "kind": "place",
+   "type": "village",
+   "region": "almoth-plain",
+   "importance": 5,
+   "status": "inhabited",
+   "terrain": "Almoth Plain, toward Toman Head.",
+   "look": "White plaster covers the stone of its houses, as it does nearly everywhere on the plain. There is an inn by the green, and a well. No book gives the village a name.",
+   "src": [
+    {
+     "book": "TGH",
+     "ch": 29
+    }
+   ],
+   "rel": [
+    {
+     "to": "almoth-plain",
+     "how": "in",
+     "stated": true,
+     "confidence": "high",
+     "src": [
+      {
+       "book": "TGH",
+       "ch": 29
+      }
+     ],
+     "file": "heartlands-south"
+    }
+   ],
+   "confidence": "high",
+   "stated": true,
+   "files": [
+    "heartlands-south"
+   ]
+  },
+  {
    "id": "alqam",
    "name": "Alqam",
    "kind": "region",
@@ -2009,6 +2046,80 @@
      "pos_err": 50,
      "file": "corrections"
     }
+   ]
+  },
+  {
+   "id": "amadician-manor",
+   "name": "A lord’s manor near Sienda",
+   "kind": "place",
+   "type": "other",
+   "region": "amadicia",
+   "importance": 5,
+   "status": "inhabited",
+   "terrain": "It has a hilltop above the forest, some miles from the road.",
+   "look": "Fifty feet of old stone carry an elaborate house of wood, all balconies under red tiles. The whole of it was stone once, before the lords of Amadicia stopped needing fortresses.",
+   "src": [
+    {
+     "book": "TFoH",
+     "ch": 13
+    }
+   ],
+   "rel": [
+    {
+     "to": "sienda",
+     "how": "near",
+     "stated": true,
+     "confidence": "high",
+     "src": [
+      {
+       "book": "TFoH",
+       "ch": 13
+      }
+     ],
+     "file": "heartlands-south"
+    }
+   ],
+   "confidence": "high",
+   "stated": true,
+   "files": [
+    "heartlands-south"
+   ]
+  },
+  {
+   "id": "amadician-royal-lodge",
+   "name": "The king’s old lodge",
+   "kind": "place",
+   "type": "other",
+   "region": "amadicia",
+   "importance": 5,
+   "status": "inhabited",
+   "terrain": "It lies in a wide clearing by an old trade road that few still use. A few miles to the south the mountains begin.",
+   "look": "Kings of Amadicia used to come here to be far from everything. Their wooden palace is blue above and red along its balconies, and it sits on a stone base as big as a low hill, with a ramp up to the court.",
+   "src": [
+    {
+     "book": "KoD",
+     "ch": "prologue"
+    }
+   ],
+   "rel": [
+    {
+     "to": "amadicia",
+     "how": "in",
+     "stated": true,
+     "confidence": "high",
+     "src": [
+      {
+       "book": "KoD",
+       "ch": "prologue"
+      }
+     ],
+     "file": "heartlands-south"
+    }
+   ],
+   "confidence": "high",
+   "stated": true,
+   "files": [
+    "heartlands-south"
    ]
   },
   {
@@ -4531,6 +4642,43 @@
    ]
   },
   {
+   "id": "blight-border-towers",
+   "name": "Watchtowers on the Border",
+   "kind": "place",
+   "type": "fortress",
+   "region": "shienar",
+   "importance": 4,
+   "status": "inhabited",
+   "terrain": "The hills where Shienar stops. Somewhere ahead is the Blight.",
+   "look": "Each tower has a hill to itself, half a mile from the next, and a walled ramp winds once round it to a gate halfway up. Steel mirrors on their tops send a warning south by day, and fires by night. Beyond them a plain stone post marks where Shienar ended and Malkier began.",
+   "src": [
+    {
+     "book": "EotW",
+     "ch": 48
+    }
+   ],
+   "rel": [
+    {
+     "to": "fal-dara",
+     "how": "near",
+     "stated": true,
+     "confidence": "high",
+     "src": [
+      {
+       "book": "EotW",
+       "ch": 48
+      }
+     ],
+     "file": "heartlands-north"
+    }
+   ],
+   "confidence": "high",
+   "stated": true,
+   "files": [
+    "heartlands-north"
+   ]
+  },
+  {
    "id": "blightborder",
    "name": "Blightborder",
    "kind": "line",
@@ -5360,6 +5508,7 @@
     "arien",
     "four-kings",
     "market-sheran",
+    "caemlyn-road-farm",
     "carysford",
     "caemlyn"
    ],
@@ -5381,6 +5530,51 @@
     {
      "book": "Map",
      "note": "position read loosely off the novels' colour map, 2.4 miles per map unit"
+    }
+   ],
+   "confidence": "high",
+   "stated": true,
+   "files": [
+    "heartlands-north"
+   ]
+  },
+  {
+   "id": "caemlyn-road-farm",
+   "name": "A farm on the Caemlyn Road",
+   "kind": "place",
+   "type": "farm",
+   "region": "andor",
+   "importance": 5,
+   "status": "inhabited",
+   "terrain": "The road, with fields on both sides of it.",
+   "look": "Brick chimneys smoke behind trimmed hedges, one farm after another, until a traveller by night is never out of sight of a lit window. This is one of many, and it has no name in the books.",
+   "src": [
+    {
+     "book": "EotW",
+     "ch": 33
+    },
+    {
+     "book": "EotW",
+     "ch": 34
+    }
+   ],
+   "rel": [
+    {
+     "to": "carysford",
+     "how": "near",
+     "stated": true,
+     "confidence": "high",
+     "src": [
+      {
+       "book": "EotW",
+       "ch": 33
+      },
+      {
+       "book": "EotW",
+       "ch": 34
+      }
+     ],
+     "file": "heartlands-north"
     }
    ],
    "confidence": "high",
@@ -9775,6 +9969,43 @@
    ]
   },
   {
+   "id": "erinin-hamlet",
+   "name": "Hamlet above the Erinin",
+   "kind": "place",
+   "type": "village",
+   "region": "shienar",
+   "importance": 5,
+   "status": "inhabited",
+   "terrain": "A hilltop on the north bank.",
+   "look": "Half a dozen small houses huddle along one dirt street on top of a hill. Below them a ferry goes over on a thick rope, for the Erinin is still a small, quick river this near to its source.",
+   "src": [
+    {
+     "book": "TGH",
+     "ch": 10
+    }
+   ],
+   "rel": [
+    {
+     "to": "river-erinin",
+     "how": "near",
+     "stated": true,
+     "confidence": "high",
+     "src": [
+      {
+       "book": "TGH",
+       "ch": 10
+      }
+     ],
+     "file": "heartlands-north"
+    }
+   ],
+   "confidence": "high",
+   "stated": true,
+   "files": [
+    "heartlands-north"
+   ]
+  },
+  {
    "id": "erinin-road",
    "name": "Erinin Road",
    "kind": "line",
@@ -12373,6 +12604,7 @@
     "ebou-dar",
     "weesin",
     "so-tehar",
+    "marriage-knife",
     "alkindar",
     "coramen",
     "jurador",
@@ -12515,6 +12747,43 @@
    "stated": true,
    "files": [
     "far-lands"
+   ]
+  },
+  {
+   "id": "grinwell-farm",
+   "name": "The Grinwell farm",
+   "kind": "place",
+   "type": "farm",
+   "region": "andor",
+   "importance": 5,
+   "status": "inhabited",
+   "terrain": "Farmland off the Caemlyn Road, short of Arien.",
+   "look": "Master Grinwell and his wife have nine children and a good big barn, and they can always find work for one more pair of hands.",
+   "src": [
+    {
+     "book": "EotW",
+     "ch": 31
+    }
+   ],
+   "rel": [
+    {
+     "to": "arien",
+     "how": "near",
+     "stated": true,
+     "confidence": "high",
+     "src": [
+      {
+       "book": "EotW",
+       "ch": 31
+      }
+     ],
+     "file": "heartlands-north"
+    }
+   ],
+   "confidence": "high",
+   "stated": true,
+   "files": [
+    "heartlands-north"
    ]
   },
   {
@@ -15164,6 +15433,43 @@
    ]
   },
   {
+   "id": "jumai-estate",
+   "name": "The green manor in the forest",
+   "kind": "place",
+   "type": "other",
+   "region": "amadicia",
+   "importance": 5,
+   "status": "inhabited",
+   "terrain": "It has a huge clearing in the forest to itself. North of it there are low hills.",
+   "look": "A pale green house with yellow trim looks down from a stone hill that men piled up for it. Barns, stables and a great forge gather round its foot, painted red and blue, so that a stranger might take it all for a village.",
+   "src": [
+    {
+     "book": "TPoD",
+     "ch": 11
+    }
+   ],
+   "rel": [
+    {
+     "to": "amadicia",
+     "how": "in",
+     "stated": true,
+     "confidence": "medium",
+     "src": [
+      {
+       "book": "TPoD",
+       "ch": 11
+      }
+     ],
+     "file": "heartlands-south"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true,
+   "files": [
+    "heartlands-south"
+   ]
+  },
+  {
    "id": "jurador",
    "name": "Jurador",
    "kind": "place",
@@ -16273,6 +16579,43 @@
    "files": [
     "heartlands-north",
     "distances"
+   ]
+  },
+  {
+   "id": "kinslayers-dagger-portal-stone",
+   "name": "Portal Stone below Kinslayer’s Dagger",
+   "kind": "place",
+   "type": "portal-stone",
+   "region": "cairhien",
+   "importance": 5,
+   "status": "unknown",
+   "terrain": "A hollow in gray granite.",
+   "look": "Against the mountainside a stone column lies half buried under a fall of loose rock, and wind and water have nearly rubbed out its signs. Pieces of smooth stone turn up in the brush round about, some red and some blue.",
+   "src": [
+    {
+     "book": "TGH",
+     "ch": 17
+    }
+   ],
+   "rel": [
+    {
+     "to": "kinslayers-dagger",
+     "how": "near",
+     "stated": true,
+     "confidence": "high",
+     "src": [
+      {
+       "book": "TGH",
+       "ch": 17
+      }
+     ],
+     "file": "heartlands-north"
+    }
+   ],
+   "confidence": "high",
+   "stated": true,
+   "files": [
+    "heartlands-north"
    ]
   },
   {
@@ -18705,6 +19048,44 @@
    ]
   },
   {
+   "id": "marriage-knife",
+   "name": "The Marriage Knife",
+   "kind": "place",
+   "type": "inn",
+   "region": "altara",
+   "importance": 5,
+   "status": "inhabited",
+   "terrain": "The road runs south here between hills under forest.",
+   "look": "Salidar lies three days behind a traveller who stops here, and this is the first inn on the way. It is a little place with a few rooms upstairs, though the stable has a tiled roof and merchants’ trains stop for the night.",
+   "src": [
+    {
+     "book": "LoC",
+     "ch": 47
+    }
+   ],
+   "rel": [
+    {
+     "to": "salidar",
+     "how": "direction",
+     "dir": "S",
+     "stated": true,
+     "confidence": "high",
+     "src": [
+      {
+       "book": "LoC",
+       "ch": 47
+      }
+     ],
+     "file": "heartlands-south"
+    }
+   ],
+   "confidence": "high",
+   "stated": true,
+   "files": [
+    "heartlands-south"
+   ]
+  },
+  {
    "id": "maseen",
    "name": "Maseen",
    "kind": "place",
@@ -20855,6 +21236,43 @@
    "stated": true,
    "files": [
     "heartlands-north"
+   ]
+  },
+  {
+   "id": "osanas-hunting-lodge",
+   "name": "Lady Osana’s hunting lodge",
+   "kind": "place",
+   "type": "other",
+   "region": "arad-doman",
+   "importance": 5,
+   "status": "inhabited",
+   "terrain": "The forest stands back from the walls and then closes again for miles.",
+   "look": "Slender towers and pointed domes crowd up out of the trees, and they would hardly look out of place in Bandar Eban itself. Men and power were the game that Lady Osana hunted here.",
+   "src": [
+    {
+     "book": "CoT",
+     "ch": "prologue"
+    }
+   ],
+   "rel": [
+    {
+     "to": "arad-doman",
+     "how": "in",
+     "stated": true,
+     "confidence": "high",
+     "src": [
+      {
+       "book": "CoT",
+       "ch": "prologue"
+      }
+     ],
+     "file": "heartlands-south"
+    }
+   ],
+   "confidence": "high",
+   "stated": true,
+   "files": [
+    "heartlands-south"
    ]
   },
   {
@@ -23838,6 +24256,51 @@
    ],
    "confidence": "high",
    "stated": true,
+   "files": [
+    "heartlands-north"
+   ]
+  },
+  {
+   "id": "saldaea-farm",
+   "name": "A horse farm in Saldaea",
+   "kind": "place",
+   "type": "farm",
+   "region": "saldaea",
+   "importance": 5,
+   "status": "inhabited",
+   "terrain": "Fields that are watered by ditches.",
+   "look": "A tower house and a long stable close off a yard between them, with the paddocks outside. In a land that Trollocs raid as a matter of course, a farmer wants walls.",
+   "src": [
+    {
+     "book": "LoC",
+     "ch": "prologue"
+    },
+    {
+     "book": "LoC",
+     "ch": 2
+    }
+   ],
+   "rel": [
+    {
+     "to": "maradon",
+     "how": "near",
+     "stated": false,
+     "confidence": "low",
+     "src": [
+      {
+       "book": "LoC",
+       "ch": "prologue"
+      },
+      {
+       "book": "LoC",
+       "ch": 2
+      }
+     ],
+     "file": "heartlands-north"
+    }
+   ],
+   "confidence": "low",
+   "stated": false,
    "files": [
     "heartlands-north"
    ]
@@ -28162,6 +28625,51 @@
    ]
   },
   {
+   "id": "shienar-farm",
+   "name": "Farms near Fal Dara",
+   "kind": "place",
+   "type": "farm",
+   "region": "shienar",
+   "importance": 5,
+   "status": "inhabited",
+   "terrain": "Hills south of Fal Dara.",
+   "look": "The roofs come down almost to the ground here, under great wooden shingles. A few families share one yard, one well and a wall to shut at night.",
+   "src": [
+    {
+     "book": "EotW",
+     "ch": 46
+    },
+    {
+     "book": "TGH",
+     "ch": 10
+    }
+   ],
+   "rel": [
+    {
+     "to": "fal-dara",
+     "how": "near",
+     "stated": true,
+     "confidence": "high",
+     "src": [
+      {
+       "book": "EotW",
+       "ch": 46
+      },
+      {
+       "book": "TGH",
+       "ch": 10
+      }
+     ],
+     "file": "heartlands-north"
+    }
+   ],
+   "confidence": "high",
+   "stated": true,
+   "files": [
+    "heartlands-north"
+   ]
+  },
+  {
    "id": "shiotan-queen",
    "name": "The fallen queen of Shiota",
    "kind": "place",
@@ -29502,6 +30010,44 @@
    "stated": true,
    "files": [
     "heartlands-north"
+   ]
+  },
+  {
+   "id": "star-juggler-village",
+   "name": "Village of the star juggler",
+   "kind": "place",
+   "type": "village",
+   "region": "toman-head",
+   "importance": 5,
+   "status": "inhabited",
+   "terrain": "The whole village is built on one hill.",
+   "look": "Flat-roofed houses of stone climb the sides of a hill to a paved square on its top. The woman on the sign of the inn is juggling stars. What the village is called, no book says.",
+   "src": [
+    {
+     "book": "TGH",
+     "ch": 41
+    }
+   ],
+   "rel": [
+    {
+     "to": "falme",
+     "how": "direction",
+     "dir": "E",
+     "stated": true,
+     "confidence": "high",
+     "src": [
+      {
+       "book": "TGH",
+       "ch": 41
+      }
+     ],
+     "file": "heartlands-south"
+    }
+   ],
+   "confidence": "high",
+   "stated": true,
+   "files": [
+    "heartlands-south"
    ]
   },
   {
@@ -32532,6 +33078,51 @@
    }
   },
   {
+   "id": "tar-valon-farm",
+   "name": "A farm near Tar Valon",
+   "kind": "place",
+   "type": "farm",
+   "region": "tar-valon",
+   "importance": 5,
+   "status": "inhabited",
+   "terrain": "Gentle country beyond the bridge towns, with small woods between the farms.",
+   "look": "The house sprawls, and the barn is taller than the house. Both are of stone, like the walls round the fields, and slate keeps the rain off. Hundreds more like it feed the city.",
+   "src": [
+    {
+     "book": "CoT",
+     "ch": 16
+    },
+    {
+     "book": "KoD",
+     "ch": 1
+    }
+   ],
+   "rel": [
+    {
+     "to": "tar-valon",
+     "how": "near",
+     "stated": true,
+     "confidence": "high",
+     "src": [
+      {
+       "book": "CoT",
+       "ch": 16
+      },
+      {
+       "book": "KoD",
+       "ch": 1
+      }
+     ],
+     "file": "heartlands-north"
+    }
+   ],
+   "confidence": "high",
+   "stated": true,
+   "files": [
+    "heartlands-north"
+   ]
+  },
+  {
    "id": "tar-valon-road",
    "name": "Tar Valon Road",
    "kind": "line",
@@ -33601,6 +34192,51 @@
       {
        "book": "World",
        "note": "the grove is now horse pasture"
+      }
+     ],
+     "file": "heartlands-south"
+    }
+   ],
+   "confidence": "high",
+   "stated": true,
+   "files": [
+    "heartlands-south"
+   ]
+  },
+  {
+   "id": "tellaens-manor",
+   "name": "Lord Tellaen’s manor",
+   "kind": "place",
+   "type": "other",
+   "region": "arad-doman",
+   "importance": 5,
+   "status": "inhabited",
+   "terrain": "Pine-forested hills close it in on all sides. The house has a low one to itself, and a small stream goes twisting past below.",
+   "look": "From far off it could be a simple home in the woods, and that is the joke of it. Thick logs of pine and cedar wall a large and lavish house, because rich Domani like to play at plain living.",
+   "src": [
+    {
+     "book": "TGS",
+     "ch": 1
+    },
+    {
+     "book": "TGS",
+     "ch": 11
+    }
+   ],
+   "rel": [
+    {
+     "to": "arad-doman",
+     "how": "in",
+     "stated": true,
+     "confidence": "high",
+     "src": [
+      {
+       "book": "TGS",
+       "ch": 1
+      },
+      {
+       "book": "TGS",
+       "ch": 11
       }
      ],
      "file": "heartlands-south"
@@ -35011,6 +35647,51 @@
    ]
   },
   {
+   "id": "two-rivers-sickhouse",
+   "name": "The old sickhouse",
+   "kind": "place",
+   "type": "ruin",
+   "region": "westwood",
+   "importance": 5,
+   "status": "ruined",
+   "terrain": "The Westwood has closed in on every side.",
+   "look": "A windstorm all but destroyed it when Perrin was small, and nobody mended it, for there is a new one east of the village. Vines and briars may be all that holds up what is left. Out of one room grows a sourgum forty feet high.",
+   "src": [
+    {
+     "book": "TSR",
+     "ch": 30
+    },
+    {
+     "book": "TSR",
+     "ch": 31
+    }
+   ],
+   "rel": [
+    {
+     "to": "emonds-field",
+     "how": "near",
+     "stated": true,
+     "confidence": "high",
+     "src": [
+      {
+       "book": "TSR",
+       "ch": 30
+      },
+      {
+       "book": "TSR",
+       "ch": 31
+      }
+     ],
+     "file": "heartlands-south"
+    }
+   ],
+   "confidence": "high",
+   "stated": true,
+   "files": [
+    "heartlands-south"
+   ]
+  },
+  {
    "id": "tzura",
    "name": "T'zura",
    "kind": "place",
@@ -35934,6 +36615,43 @@
    "files": [
     "heartlands-north",
     "distances"
+   ]
+  },
+  {
+   "id": "wild-boar-village",
+   "name": "Village of the Wild Boar",
+   "kind": "place",
+   "type": "village",
+   "region": "andor",
+   "importance": 5,
+   "status": "inhabited",
+   "terrain": "Farms and villages follow one another along this road to Caemlyn.",
+   "look": "Of this village the books give only the inn, the Wild Boar, and a small upstairs room there with two lamps of polished brass.",
+   "src": [
+    {
+     "book": "TPoD",
+     "ch": 20
+    }
+   ],
+   "rel": [
+    {
+     "to": "forel-market",
+     "how": "near",
+     "stated": true,
+     "confidence": "high",
+     "src": [
+      {
+       "book": "TPoD",
+       "ch": 20
+      }
+     ],
+     "file": "heartlands-north"
+    }
+   ],
+   "confidence": "high",
+   "stated": true,
+   "files": [
+    "heartlands-north"
    ]
   },
   {

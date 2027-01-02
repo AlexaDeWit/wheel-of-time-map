@@ -106,7 +106,7 @@ function living({ places, lines, regions }: Land): Lived {
   };
 }
 /** Ground round a town's wall that its people keep bare, in feet: no fields, no houses, nothing to hide behind. */
-export const bareFt = (id: string): number => (country.bareFt as Record<string, number>)[id] ?? (id.startsWith('stedding-') ? WOOD_FT : id.startsWith('abandoned-stedding-') ? WOOD_FT / 3 : id in LONE ? 100 : 0); // nobody ploughs among the ruins that stand alone
+export const bareFt = (id: string): number => (country.bareFt as Record<string, number>)[id] ?? (id.startsWith('stedding-') ? WOOD_FT : id.startsWith('abandoned-stedding-') ? WOOD_FT / 3 : id in LONE ? 100 + (LONE[id].open ?? LONE[id].radius) - LONE[id].radius : 0); // nobody ploughs among the ruins that stand alone
 /** Nobody farms in the wood of a stedding. */
 const WOOD_FT = 20_000;
 /** How far a town's houses run on along its roads, as a share of its radius. None where nobody lives. */

@@ -45,7 +45,7 @@ function innerSide(wall: Raise, long: number, high: number, out = true) {
 }
 
 const manor: Building = {
-  id: 'amadician-manor', name: 'A lord’s manor in Amadicia', place: null, ground: [270, 220], sign: null,
+  id: 'amadician-manor', name: 'A lord’s manor in Amadicia', place: 'amadician-manor', ground: [270, 220], sign: null,
   says: [
     { what: 'On a hilltop some miles from the road a stone foundation rises fifty feet, and on top of it is an elaborate house of wood, with ornate balconies everywhere and roofs of red tile.', basis: 'book', src: book('TFoH', 13) },
     LAW,
@@ -81,7 +81,7 @@ function cottages(b: Raise, list: readonly (readonly [x: number, z: number, pain
 }
 
 const lodge: Building = {
-  id: 'amadician-royal-lodge', name: 'The king’s old lodge', place: null, ground: [520, 430], sign: null,
+  id: 'amadician-royal-lodge', name: 'The king’s old lodge', place: 'amadician-royal-lodge', ground: [520, 430], sign: null,
   says: [
     { what: 'The kings of Amadicia once used it as a lodge, deep in the country: a huge wooden palace on a stone base like a low hill with steep sides.', basis: 'book', src: book('KoD', 'prologue') },
     { what: 'The roofs are blue and the balconies red, and a wooden spire rises at each corner.', basis: 'book', src: book('KoD', 'prologue') },
@@ -116,7 +116,7 @@ const lodge: Building = {
 };
 
 const jumai: Building = {
-  id: 'jumai-estate', name: 'The estate Sevanna takes', place: null, ground: [460, 350], sign: null,
+  id: 'jumai-estate', name: 'The estate Sevanna takes', place: 'jumai-estate', ground: [460, 350], sign: null,
   says: [
     { what: 'Under its dark green tiles this lord’s house is pale green with yellow trim, three floors high.', basis: 'book', src: book('TPoD', 11) },
     { what: 'It is on a broad stone hill made by men, ten paces high. A long ramp climbs to the door, and ornately carved balconies ring the house.', basis: 'book', src: book('TPoD', 11) },
