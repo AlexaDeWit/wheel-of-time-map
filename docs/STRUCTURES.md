@@ -1,6 +1,6 @@
 # Places, buildings and what to build next
 
-What the novels say about where the story happens, and what it would take to build it. Nothing here is drawn yet. `tools/check/test_structures.py` keeps the files honest.
+What the novels say about where the story happens, and what it would take to build it. `tools/check/test_structures.py` keeps the files honest.
 
 | File | What is in it |
 | --- | --- |
@@ -12,6 +12,7 @@ What the novels say about where the story happens, and what it would take to bui
 | `research/stedding.json` | What every stedding shares (`common`), then each one the novels say something about |
 | `research/countryside.json` | How often a traveller meets a farm, road by road, and what lies outside city walls. `farms` is none, rare, scattered, regular or dense |
 | `research/build-order.json` | What to build first. Made by `python3 tools/order/build_order.py`, never by hand |
+| `research/to-build.json` | Everything still worth building, as jobs for one thread each, best first. [TO-BUILD.md](TO-BUILD.md) is its readable page |
 
 ## Rules
 
@@ -27,6 +28,15 @@ What the novels say about where the story happens, and what it would take to bui
 A building's value is the weight of the scenes in it, plus twice its `worth`. An ordinary house gets the scenes in the streets around it. The order takes the people whose kit gives the most value for each new part, counts those parts as made, and asks again. Within a kit, buildings with few unique pieces come first. Palaces and other one-offs are listed by value.
 
 It is advice. Look in `src/kits` and `src/landmarks` first for what already exists, and keep to "Systems before detail" in [BUILD.md](BUILD.md).
+
+## Everything left to build
+
+`research/to-build.json` is the long list. To take a job, read its `items`: `from` names our records of it with their chapters, `src` gives chapters where we have no record, `at` the places, `when` the part of the story it is true for, `builds` the gallery models that already exist. `touches` lists the folders the job works in, so that two threads don't meet in one.
+
+- When something stands, set its `state` to `map` and its `level`, and write in `next` what would raise it one step. Delete a `next` once it is done. An item with `builds` gets its state from the script.
+- Then run `node tools/order/to_build.mjs`, which recounts the kits against the map and rewrites the page. No check insists on a fresh page.
+- A level is the result of looking at the thing on the map, not of finishing the code.
+- An item with a `basis` is partly or wholly ours, and its card must say so. Jobs that start with `needs-` hold what no book tells of and every town needs.
 
 ## Gaps
 
