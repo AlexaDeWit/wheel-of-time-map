@@ -2,9 +2,9 @@
 import { describe, expect, it } from 'vitest';
 import type { Place } from '../../contracts';
 import { THINGS, type Thing } from '../../kits/streets/things';
-import { laySteps } from './laying';
+import { boxes, laySteps, type Laying } from './laying';
 import { off, planTown, type Setting, type Town } from './plan';
-import { Walkable, walkOf } from './spot';
+import { Walkable, walkOf, walkSteps } from './spot';
 
 const all = <T>(steps: Generator<unknown, T>): T => { for (;;) { const s = steps.next(); if (s.done) return s.value; } };
 const place = (id: string, type: string, culture: string, more: Partial<Place> = {}) => ({ id, name: id, type, culture, region: null, pos: [0, 0], importance: 2, status: 'inhabited', ...more }) as unknown as Place;
@@ -37,8 +37,24 @@ describe.each([['some-hill', 'village', 'two-rivers'], ['some-tear', 'village', 
 
 it('raises the bucket as the people there do', () => {
   const names = (culture: string, type = 'town') => new Set((planTown(place('somewhere', type, culture), river).commons ?? []).map((c) => c.name));
-  expect([...names('andoran')].sort()).toEqual(['washing', 'well']); expect([...names('altaran')].sort()).toEqual(['bow-well', 'washing']);
+  expect([...names('andoran')].sort()).toEqual(['stone-graves', 'washing', 'well']); expect([...names('altaran')].sort()).toEqual(['bow-well', 'stone-graves', 'washing']);
   expect([...names('murandian', 'village')]).toContain('sweep-well');
+});
+it('buries the dead past the last houses and the wall, clear of the roads, as the people there do, with a way in', () => {
+  for (const [id, type, culture, name] of [['some-hill', 'village', 'two-rivers', 'graves'], ['baerlon', 'town', 'andoran', 'stone-graves'], ['some-arafel', 'town', 'arafellin', 'bare-graves']] as const) {
+    const { town, things } = made(place(id, type, culture)), yards = things.filter((t) => /graves$/.test(t.name));
+    expect(yards.length, id).toBeGreaterThan(0); expect(new Set(yards.map((t) => t.name))).toEqual(new Set([name]));
+    for (const t of yards) {
+      const { long, deep } = THINGS[t.name] as Thing, c = Math.cos(t.turn), s = Math.sin(t.turn), far = Math.hypot(t.x, t.z), beyond = (o: { x: number; z: number }) => (o.x * t.x + o.z * t.z) / far > far && Math.abs(o.x * t.z - o.z * t.x) / far < 60;
+      expect(town.homes.filter(beyond), id).toEqual([]); expect(town.parts.filter((p) => p.h > 8 && beyond(p) && Math.hypot(p.x, p.z) < town.radius * 1.1), id).toEqual([]);
+      const walls = new Walkable(all(walkSteps({ ...town, solid: boxes({ things: [t] } as unknown as Laying) }))), at = (u: number, v: number) => walls.solid(t.x + u * c - v * s, t.z + u * s + v * c, 1.5);
+      expect([at(0, 0), at(0, deep / 2), at(-long / 2 + 1, 0), at(20, deep / 2 - 1)], t.name).toEqual([false, false, true, true]);
+      for (const u of [-0.5, 0, 0.5]) for (const v of [-0.5, 0, 0.5]) {
+        const x = t.x + u * long * c - v * deep * s, z = t.z + u * long * s + v * deep * c; expect(river.blocked(x, z)).toBe(false); expect(inHouse(town, x, z, 10), id).toBe(false);
+        for (const st of town.streets) for (let i = 1; i < st.pts.length; i++) expect(off(x, z, st.pts[i - 1], st.pts[i]), id).toBeGreaterThan(st.width / 2);
+      }
+    }
+  }
 });
 it('puts a washing place by the water, if there is any', () => {
   const tanks = (planTown(place('baerlon', 'town', 'andoran'), river).commons ?? []).filter((c) => c.name === 'washing'), by = tanks.filter((c) => c.x > 300 && c.x < 640);

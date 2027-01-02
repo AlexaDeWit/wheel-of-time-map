@@ -399,6 +399,31 @@ export const SUBJECTS: Record<string, Subject> = {
     { from: at('TGS', 8), is: 'ringed', what: 'Soldiers’ tents now ring the sisters’ camp before Tar Valon in straight lines. Outside them live those who follow an army, and many of the trees round about have been cut down to stumps.', basis: 'book', why: 'The book doesn’t say when the army moved up round the sisters. It was elsewhere when we last saw the camp.', src: book('TGS', 8, 24) },
     { from: at('TGS', 47), is: 'gone', what: 'The pasture before Dragonmount is empty. The sisters have gone home to the White Tower, and the army has crossed the bridges into the city.', basis: 'inferred', why: 'The book sees most of the army cross. When the last tent came down isn’t told.', src: book('TGS', 45, 46) },
   ] },
+  'show-sienda': { place: 'show-sienda', first: 'gone', turns: [
+    { from: at('TFoH', 13), is: 'as-drawn', what: 'A traveling menagerie has stopped in a clearing by the road, a few miles west of Sienda. It has lions, a few bears, and three great gray beasts of a kind that nobody here has ever seen.', basis: 'book', src: book('TFoH', 13, 17) },
+    { from: at('TFoH', 18), is: 'gone', what: 'Valan Luca has taken his menagerie off towards Ghealdan, and left a trampled clearing behind it near Sienda.', basis: 'inferred', why: 'It is the way that he means to go. Nobody in the book sees the wagons leave, or comes back to look at the clearing.', src: book('TFoH', 17) },
+  ] },
+  'show-samara': { place: 'show-samara', first: 'gone', turns: [
+    { from: at('TFoH', 37), is: 'as-drawn', what: 'Three menageries have put up their canvas outside Samara, and the town streams out to see them. Valan Luca’s has the red sign, and an acrobat who stands so high on other men’s shoulders that he can look back over the fence.', basis: 'inferred', why: 'The book stands four of them on one another inside the fence. That the topmost can see over it is arithmetic.', src: book('TFoH', 37, 38) },
+    { from: at('TFoH', 48), is: 'left', what: 'Samara is tearing itself apart. Valan Luca has harnessed his teams and gone within the hour, and the long canvas wall still hangs in the meadow with nothing behind it.', basis: 'inferred', why: 'He means to leave it behind. What became of the canvas, and of the other two menageries, isn’t told.', src: book('TFoH', 47) },
+    { from: at('LoC', 0), is: 'gone', basis: 'guess', why: 'Good canvas doesn’t hang in a field for long.', src: book('TFoH', 47) },
+  ] },
+  'show-ebou-dar': { place: 'show-ebou-dar', first: 'gone', turns: [
+    { from: at('WH', 15), is: 'as-drawn', what: 'Valan Luca’s show is wintering north of Ebou Dar. It has grown so much since Samara that it could pass for a village, and in spite of the weather its people are out practising, one of them by her heels from a slack rope.', basis: 'book', src: book('WH', 15) },
+    { from: at('CoT', 4), is: 'gone', what: 'The show north of Ebou Dar has taken down its canvas and gone off up the road, with every wagon it owns in one long line.', basis: 'book', src: book('CoT', 3) },
+  ] },
+  'show-jurador': { place: 'show-jurador', first: 'gone', turns: [
+    { from: at('CoT', 29), is: 'as-drawn', what: 'The salt town of Jurador has a show at its gates. The day has hardly begun, and already two dozen people wait between the ropes while a heavy man holds out a glass pitcher for their coins.', basis: 'book', src: book('CoT', 29) },
+    { from: at('KoD', 8), is: 'gone', what: 'Jurador woke up to an empty field. The show had packed by torchlight and was on the road before the sun was up.', basis: 'book', src: book('KoD', 8) },
+  ] },
+  'show-runnien-crossing': { place: 'show-runnien-crossing', first: 'gone', turns: [
+    { from: at('KoD', 8), is: 'as-drawn', what: 'Valan Luca has put up his canvas by the small river at Runnien Crossing. The Mayor and the innkeepers are shown round for nothing, and he smiles until they are out of sight.', basis: 'book', src: book('KoD', 8) },
+    { from: at('KoD', 9), is: 'gone', what: 'The show has moved on from Runnien Crossing.', basis: 'book', src: book('KoD', 9) },
+  ] },
+  'show-maderin': { place: 'show-maderin', first: 'gone', turns: [
+    { from: at('KoD', 11), is: 'as-drawn', what: 'Valan Luca’s canvas is going up in an idle pasture outside Maderin, and he is hurrying everybody along. They perform today and mean to be gone early in the morning.', basis: 'book', src: book('KoD', 11) },
+    { from: at('KoD', 12), is: 'gone', basis: 'guess', why: 'We leave the show in this chapter and don’t see it on the road again.', src: book('KoD', 11) },
+  ] },
   'sidon-inn': { place: 'sidon', turns: [
     { from: at('TDR', 33), is: 'burnt', what: 'All of Sidon has burned to the ground.', basis: 'book', src: book('TDR', 33) },
   ] },
@@ -561,7 +586,7 @@ for (const [id, s] of Object.entries(SUBJECTS)) if (!s.weather && !s.aloft) { co
 export const lookOf = (place: string, now: When) => (byPlace.get(place) ?? []).map((id) => stateOf(id, now)).join();
 
 /** Names that come with the story, and when. Before that, no name, search result or news tells of the place. */
-const NAMED: Record<string, When> = { 'black-tower': at('LoC', 42), 'raens-camp': at('EotW', 25), 'two-rivers-camp': at('TSR', 41), 'almizar-camps': at('KoD', 12), 'salidar-camp': at('LoC', 0), 'rebel-snow-camp': at('TPoD', 15), 'rebel-lake': at('TPoD', 17), 'rebel-siege-camp': at('TPoD', 30), 'ebou-dar-camps': at('TGS', 49) };
+const NAMED: Record<string, When> = { 'black-tower': at('LoC', 42), 'raens-camp': at('EotW', 25), 'two-rivers-camp': at('TSR', 41), 'almizar-camps': at('KoD', 12), 'salidar-camp': at('LoC', 0), 'rebel-snow-camp': at('TPoD', 15), 'rebel-lake': at('TPoD', 17), 'rebel-siege-camp': at('TPoD', 30), 'show-sienda': at('TFoH', 13), 'show-samara': at('TFoH', 37), 'show-ebou-dar': at('WH', 15), 'show-jurador': at('CoT', 29), 'show-runnien-crossing': at('KoD', 8), 'show-maderin': at('KoD', 11), 'ebou-dar-camps': at('TGS', 49) };
 /** Places that leave not even a name behind when they go. Nor does a camp that has moved on. */
 const FORGOTTEN = new Set([...Object.keys(NAMED), 'shadar-logoth-waygate']);
 export const isNamed = (place: string, now: When) => (NAMED[place] ?? -Infinity) <= now && (!FORGOTTEN.has(place) || stateOf(place, now) !== 'gone');

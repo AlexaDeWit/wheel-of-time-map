@@ -24,7 +24,7 @@ The garments are the methods of `Tailor` in `tailor.ts`. Three things to know:
 
 ## Movements
 
-`moves.ts` has nineteen: stand, talk, listen, walk, dance, pipe, carry, hold, shoulder, staff, guard, sit, lean, squat, hoe, hammer, knead, proud, ride. In `hold` somebody stands still with what they `carry`, `lean` sits with the arms on a table, and `proud` stands with the chin up and a hand at the sword. Each is a stance for each moment of a round. `human.ts` turns a stance into bones, and keeps the feet where they are put. Hands hold what they carry by two bones, `tool` and `load`, and skirts and cloaks have bones of their own. For somebody who sits or rides, `seatOf` gives the height of the seat and `LAP` how far the seat's middle is behind the feet.
+`moves.ts` has twenty-four. Nineteen are for everybody: stand, talk, listen, walk, dance, pipe, carry, hold, shoulder, staff, guard, sit, lean, squat, hoe, hammer, knead, proud, ride. In `hold` somebody stands still with what they `carry`, `lean` sits with the arms on a table, and `proud` stands with the chin up and a hand at the sword. The other five, juggle, balance, prop, teeter and draw, are what showfolk do. Only men and women have them, because every row of the table costs memory wherever there are people. Each is a stance for each moment of a round. `human.ts` turns a stance into bones, and keeps the feet where they are put. Hands hold what they carry by two bones, `tool` and `load`, and skirts and cloaks have bones of their own. For somebody who sits or rides, `seatOf` gives the height of the seat and `LAP` how far the seat's middle is behind the feet.
 
 ## On the map
 

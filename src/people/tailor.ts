@@ -1,7 +1,7 @@
 // Dresses a body: each method is one garment, made to fit any frame. Heights are those of a man whose head's top is 1: the
 // knee is 0.28, the hip 0.53, the waist 0.61, the shoulder 0.81. Angles are degrees from the front. Dyes are slots or names: see dyes.ts.
 import { add, sub, unit, type V } from './rig';
-import { B } from './human';
+import { B, measures } from './human';
 import { gripOf } from './moves';
 import { Body, steps, type Build } from './body';
 import { Shape, type Paint, type Weigh } from './shape';
@@ -685,6 +685,19 @@ export class Tailor {
     const n = this.n(18, 9, 5), weigh = this.b.only(B.load), at: V = [0, -0.1, 0.28];
     this.s.turned(at, [[0, -0.35], [0.38, -0.35], [0.5, 0.1], [0.56, 0.34], [0.5, 0.34], [0.44, 0.2]], n, { weigh, squash: [1.05, 0.72], paint: (u, v) => [ink, 1 + (this.near ? 0.12 * (((Math.floor(u * n) + Math.floor(v * 5)) % 2) * 2 - 1) : 0)] });
     if (fill) this.s.turned(at, [[0.46, 0.2], [0.34, 0.34], [0, 0.4]], n, { weigh, squash: [1.05, 0.72], paint: (u, v) => [fill, 0.85 + 0.3 * Math.abs(Math.sin(u * 23 + v * 31))] });
+    return this;
+  }
+  /** Six balls in a ring, for the movement that keeps them in the air. */
+  balls(inks: readonly Ink[]): this {
+    const weigh = this.b.only(B.load);
+    for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2; this.s.turned([1.2 * Math.cos(a), 1.2 * Math.sin(a) - 0.1, 0], [[0, 0], [0.1, 0.04], [0.11, 0.11], [0.1, 0.17], [0, 0.21]], this.n(9, 5, 3), { weigh, paint: inks[i % inks.length] }); }
+    return this;
+  }
+  /** A longbow with its string at the cheek and an arrow on it, for the movement that draws it. It lies along the line between the hands. */
+  longbow(ink: Ink = 'darkleather'): this {
+    const weigh = this.b.only(B.tool), { arm, fore } = measures[this.b.build.frame], out = -(arm + fore) * this.T * 1.0, tip = 2.55, n = this.n(14, 6, 3), limb = steps(-1, 1, n).map((t): V => [0, out + 1.05 * t * t, t * tip]);
+    this.s.tube(limb, (t) => 0.035 * (1.25 - Math.abs(t - 0.5)), this.n(6, 4, 3), { across: [1, 0, 0], weigh, paint: ink }).tube([[0, 0.05, 0], [0, out - 0.45, 0]], () => 0.014, 3, { weigh, paint: 'wood' });
+    if (this.level < 2) for (const s of [-1, 1]) this.s.tube([[0, out + 1.05, s * tip], [0, 0, 0]], () => 0.008, 3, { weigh, paint: 'undyed' });
     return this;
   }
   tray(ink: Ink = 'wood', goods: readonly Ink[] = ['cream', 'rust', 'gold']): this {

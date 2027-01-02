@@ -48,7 +48,8 @@ describe.each([['baerlon', 'town', 'andoran'], ['falme', 'town', 'toman-head'], 
     expect(parts.length).toBeGreaterThan(laying.things.length);
     expect(parts.every((q) => q.root && [q.x, q.z, q.up].every(Number.isFinite))).toBe(true);
     const walk = new Walkable(walkOf({ ...town, solid: [...town.solid ?? [], ...boxes(laying)] }));
-    expect(laying.things.every((t) => walk.solid(t.x, t.z))).toBe(true);
+    // All of them are solid but a graveyard, which is open inside its fence.
+    expect(laying.things.every((t) => walk.solid(t.x, t.z) !== !!(THINGS[t.name] as Thing).gate)).toBe(true);
     expect(walk.spot(0, 0)).not.toBeNull();
     // Whoever sells and sits there is clear of the houses, and looks at the street.
     const { stalls, benches } = keepers(laying), folk: Walker[] = [];
