@@ -7,13 +7,13 @@ import type { State, When } from './when';
 const FULL = { dead: 1, bare: 1, fields: 1 };
 /** By subject and how it stands. Where several hold, the worst of each counts. */
 const LAND: Record<string, Partial<Record<State, Partial<Weather>>>> = {
-  winter: { deep: { ...FULL, snow: 0.12, mild: 1 } },
-  autumn: { late: { dead: 0.35, bare: 0.6, fields: 0.75, gold: 1, mild: 1 }, winter: { ...FULL, snow: 0.16, mild: 1 } },
+  winter: { deep: { ...FULL, snow: 0.12, caps: 0.85, mild: 1 } },
+  autumn: { late: { dead: 0.35, bare: 0.6, fields: 0.75, caps: 0.3, gold: 1, mild: 1 }, winter: { ...FULL, snow: 0.16, caps: 0.8, mild: 1 } },
   drought: {
     begun: { dead: 0.6, bare: 0.15, fields: 0.35, parch: 0.55, dry: 0.6 }, deep: { ...FULL, bare: 0.9, parch: 1, dry: 1 },
     broken: { ...FULL, bare: 0.9, parch: 0.3, dry: 0.25, fall: 0.5 },
   },
-  snow: { deep: { ...FULL, snow: 1, fall: 1 }, melting: { dead: 0.65, bare: 0.45, fields: 0.8, snow: 0.12, fall: 0.35 } },
+  snow: { deep: { ...FULL, snow: 1, caps: 1, fall: 1 }, melting: { dead: 0.65, bare: 0.45, fields: 0.8, snow: 0.12, caps: 0.6, fall: 0.35 } },
   cemaros: { storm: { gale: 1 } },
   'spring-rain': { wet: { fall: 0.85, thunder: 0.4 } },
   'failed-spring': {

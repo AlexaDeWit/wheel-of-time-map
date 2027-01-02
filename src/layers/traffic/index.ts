@@ -306,7 +306,7 @@ const traffic: Layer = {
         at.x -= eye.x; at.y -= eye.y; at.z -= eye.z;
         const far = Math.hypot(at.x, at.y, at.z), t = Math.min(1, (reach / far - 1)), seed = (fleet.seed * 13 + i * 0.618034) % 1, open = atSea(fleet, pose), gale = open && galeAt([pose.x, pose.y]), out = trips.work ? (fleet.sea ? pose.work : 1) : 1 - open * (1 - putsOut(seed, gale)), grown = come * out * ease(t);
         const lit = trips.work ? pose.work : 1, spread = come * out * lit * night * spreadOf(far, dot);
-        if (grown > 0.01 || spread > 0.01) draw(kind, seed, grown, far > FINE * (0.75 + seed / 2) * pixels * FT, night * lit, spread, gale, trips.work && far < aboard ? `${all.indexOf(one)} ${i}` : undefined, fleet.sea);
+        if (grown > 0.01 || spread > 0.01) draw(kind, seed, grown, far > FINE * (0.75 + seed / 2) * pixels * FT, night * lit, spread, gale, trips.work && far < aboard ? `${all.indexOf(one)} ${i}` : undefined, !!fleet.sea);
       }
     }
     for (const { rich, plain } of crowds.values()) for (const { mesh } of [...rich, ...plain]) mesh.show(counts.get(mesh) ?? 0);
