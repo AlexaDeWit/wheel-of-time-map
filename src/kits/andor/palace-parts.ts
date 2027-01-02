@@ -4,7 +4,8 @@ import { band, lace, type P } from '../altaran/curves';
 import type { Form, Forms } from '../format';
 import { Model, chance, type V } from '../model';
 import { PANTILE, pitched } from '../roofs';
-import { lion } from './emblems';
+import { LION } from '../heraldry/beasts';
+import { flats, moved } from '../heraldry/draw';
 import { hill, ramp, TOP } from './palace-hill';
 
 const TAU = Math.PI * 2;
@@ -270,7 +271,7 @@ export const palaceParts: Forms = {
   // The windows in the ceiling: a frame, a field, and on it the Lion, a queen or a battle, each colour a part.
   'glass-frame': glass((m) => { for (const [a, b, c, d] of [[-10, 0, 10, 1], [-10, 19, 10, 20], [-10, 1, -9, 19], [9, 1, 10, 19]]) poly(m, 1, 0.7, rect(a, b, c, d)); for (const x of [-3, 3]) poly(m, 0.9, 0.62, rect(x - 0.15, 1, x + 0.15, 19)); for (const y of [7, 13]) poly(m, 0.9, 0.62, rect(-9, y - 0.15, 9, y + 0.15)); }),
   'glass-field': glass((m) => { for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) poly(m, 0.9 + 0.2 * chance(i, j), 0.2, rect(-9 + i * 6, 1 + j * 6, -3 + i * 6, 7 + j * 6)); }),
-  'glass-lion': glass((m) => { const t = new Model(); lion(t, 7.6, true); for (let i = 0; i < t.pos.length; i += 9) { m.at(t.shade[i / 3]); m.tri(...([0, 3, 6].map((k): V => [t.pos[i + k] + 0.4, t.pos[i + k + 1] + 2.4, 0.3 + t.pos[i + k + 2] * 0.3]) as [V, V, V])); } }),
+  'glass-lion': glass((m, rich) => { for (const f of flats(moved(LION, 1.75, -8.6, 1.4), rich ? 0.12 : 0.55, rich)) poly(m, f.tone, 0.3 + 0.008 * f.level, f.corners.map(([x, y]): P => [x, y])); }),
   'glass-queen': glass((m) => { poly(m, 1, 0.34, [[-5, 1.4], [5, 1.4], [2, 9], [2.6, 12.4], [-2.6, 12.4], [-2, 9]]); poly(m, 0.75, 0.4, [[-1, 1.4], [1, 1.4], [0.6, 11], [-0.6, 11]]); for (const s of [-1, 1]) poly(m, 1.15, 0.38, s > 0 ? [[2, 11], [5.4, 7.6], [6, 8.6], [2.6, 12.4]] : [[-2.6, 12.4], [-6, 8.6], [-5.4, 7.6], [-2, 11]]); }),
   'glass-gold': glass((m) => { poly(m, 0.95, 0.3, oval(0, 14.6, 2.6, 3)); poly(m, 1.2, 0.5, [[-2, 16.4], [2, 16.4], [2.4, 18.4], [1.1, 17.4], [0, 18.8], [-1.1, 17.4], [-2.4, 18.4]]); poly(m, 1.1, 0.5, rect(-1.9, 9.3, 1.9, 10)); }),
   'glass-pale': glass((m) => { poly(m, 1, 0.46, oval(0, 14.3, 1.5, 2)); for (const s of [-1, 1]) poly(m, 1, 0.46, oval(s * 5.8, 8, 0.7, 0.7, 8)); }),
@@ -284,7 +285,6 @@ export const palaceParts: Forms = {
   }),
   /** The Lion in moonstones on a field of rubies, over the head of whoever sits there. */
   'throne-rubies': both([4, 4.4, 0.3], 1.2, (m, rich) => m.at(1).plate(round(3.9, 2.2, rich ? 10 : 4), 0, 0.15)),
-  'throne-lion': both([3, 3, 0.5], 1.2, (m, rich) => { const t = new Model(); lion(t, 1.9, true); if (rich) lion(m, 1.9); else for (let i = 0; i < t.pos.length; i += 9) m.at(t.shade[i / 3]).tri(...([0, 3, 6].map((k): V => [t.pos[i + k], t.pos[i + k + 1], 0.2]) as [V, V, V])); }),
   'lion-throne': both([6.2, 13, 5.4], 1.2, throne),
 
   'round-court': both([88, 54, 48], 1.05, cut), 'half-ring': both([92, 18, 46], 1.05, halfRing), 'oval-ring': both([95, 15, 71], 1.1, ovalRing),

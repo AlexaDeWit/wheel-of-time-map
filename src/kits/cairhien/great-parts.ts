@@ -84,10 +84,4 @@ export const great: Forms = {
     fine: (m) => { m.at(0.5).box(-4, 0, -0.2, 4, 22, 0.2); for (const s of [1, -1]) { const at: Face = (x, y, z) => [s * x, y, s * z]; for (let j = 0; j < 6; j++) for (let i = 0; i < 2; i++) { const x = -3.6 + i * 3.75, y = 0.4 + j * 3.6; m.at(0.92); slab(m, at, x, y, x + 3.45, y + 3.35, 0.2, 0.45); m.at(1.1); slab(m, at, x + 0.6, y + 0.6, x + 2.85, y + 2.75, 0.45, 0.62); m.at(0.85); slab(m, at, x + 1.3, y + 1.25, x + 2.15, y + 2.1, 0.62, 0.8); } } },
     plain: (m) => m.at(0.93).box(-4, 0, -0.45, 4, 22, 0.45),
   },
-  /** The Rising Sun of Cairhien, cut out of sheet gold. */
-  'rising-sun': {
-    size: [20, 11, 0.6], stretch: 2,
-    fine: (m) => { const p = (a: number, r: number): [number, number] => [r * Math.cos(a), r * Math.sin(a)]; const half: [number, number][] = Array.from({ length: 13 }, (_, i) => p((i * Math.PI) / 12, 4.6)); m.at(1.1); for (let i = 0; i < 12; i++) m.tri([0, 0, 0.6], [...half[i], 0.5], [...half[i + 1], 0.5]); for (let i = 0; i < 11; i++) { const a = ((i + 0.5) * Math.PI) / 11, long = i % 2 ? 9 : 10.4; m.at(0.95 + 0.1 * (i % 2)).plate([p(a - 0.1, 5), p(a - 0.1, 7), p(a, long), p(a + 0.1, 7), p(a + 0.1, 5)], 0, 0.4); } },
-    plain: (m) => { const p = (a: number, r: number): V => [r * Math.cos(a), r * Math.sin(a), 0.45]; m.at(1.02); for (let i = 0; i < 11; i++) { const a = (i * Math.PI) / 11, b = ((i + 1) * Math.PI) / 11; m.tri([0, 0, 0.45], p(a, 5), p(b, 5)).tri(p(a, 5), p((a + b) / 2, i % 2 ? 9 : 10.4), p(b, 5)); } },
-  },
 };

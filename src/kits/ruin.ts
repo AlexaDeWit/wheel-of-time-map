@@ -15,8 +15,8 @@ export const DECAYS: readonly Decay[] = ['empty', 'fallen', 'buried'];
 const MASS = new Set(['body', 'block', 'common:box']);
 /** What people take with them, or the weather takes. */
 const LOOSE = new Set(['bench', 'barrel', 'firewood', 'table', 'hitchrail', 'lamplight', 'cart', 'awning', 'banner', 'laundry', 'flag', 'jar']);
-/** Animals and fires: none of them outlasts the people. A kit names its animals beast-something. */
-const GONE = /^(beast-|embers$)/;
+/** Animals, fires and banners: none of them outlasts the people. A kit names its animals beast-something. */
+const GONE = /^(beast-|banner-|embers$)/;
 /** Solid things on the ground, or arches, that outlast the walls round them. */
 const KEPT = new Set(['footing', 'steps', 'flight', 'span', 'quay', 'landing', 'pedestal', 'basin']);
 /** What only lives while somebody waters it. */

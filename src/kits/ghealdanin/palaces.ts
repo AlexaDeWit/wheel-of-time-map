@@ -5,16 +5,16 @@ import { GRASS, type Mat } from '../../layers/settlements/kits';
 import type { Building, Raise, Say } from '../format';
 import { gateway, parapet, roundTower } from '../shienar/forts';
 import { barn, chimneys, entry, hall, lamp, LANE, longer, PAVING, rows, SAYS, scrolled, SLATE, TILE, YARD, type Hall, type Light, type Side, type Walls } from './build';
+import { fly, hang } from '../heraldry/banner';
 
-const STAR: Mat = `sail|${Biome.Ice}`, SCARLET: Mat = `sail|${Biome.Rock}`, SOIL: Mat = `wood|${Biome.Rock}`, FLAG = { what: 'The flag of Ghealdan: three silver stars of six points on a field of red.', basis: 'book', src: [{ book: 'KoD', ch: 4 }, { book: 'CoT', ch: 25 }] } satisfies Say;
+const SOIL: Mat = `wood|${Biome.Rock}`, FLAG = { what: 'The flag of Ghealdan: three silver stars of six points on a field of red.', basis: 'book', src: [{ book: 'KoD', ch: 4 }, { book: 'CoT', ch: 25 }] } satisfies Say;
 const STYLE = (roof: string, why: string) => ({ what: `Gray stone under steep ${roof}, with scrollwork on the eaves and gables and wide windows.`, basis: 'inferred', why }) satisfies Say;
 /** The realm's flag on a mast. */
 function flag(b: Raise, x: number, y: number, z: number, tall: number, long: number) {
-  const k = long / 14, w = 0.8 * Math.max(1, tall / 30), at = b.from(x, y + tall - 7.4 * k, z, 0.5); b.put('mast', 'wood', x, y, z, { size: [w, tall, w], seen: 0 });
-  for (const [part, mat, shade] of [['flag-field', SCARLET, 1.25], ['flag-stars', STAR, 1.15]] as const) at.put(part, mat, long / 2, 0, 0, { size: [long, 7 * k, undefined], seen: 0, shade });
+  fly(b, 'ghealdan', x, y, z, long * 0.6, { turn: 0.5, staff: tall });
 }
 /** The same hung down a wall, its foot at y. */
-const cloth = (wall: Raise, x: number, y: number, tall: number, z = 0.6) => { wall.put('hanging', SCARLET, x, y, z, { size: [tall * 0.42, tall, undefined], seen: 4, shade: 1.25 }).put('three-stars', STAR, x, y + tall * 0.2, z + 0.5, { size: [tall * 0.25, tall * 0.62, undefined], seen: 3, shade: 1.15 }); };
+const cloth = (wall: Raise, x: number, y: number, tall: number, z = 0.6) => hang(wall, 'ghealdan', x, y, z - 0.2, tall, 0);
 /** A high plain wall from a to b, +z of it outside. */
 function park(b: Raise, [ax, az]: readonly [number, number], [bx, bz]: readonly [number, number], high = 15) {
   const long = Math.hypot(bx - ax, bz - az), at = b.from((ax + bx) / 2, 0, (az + bz) / 2, Math.atan2(bz - az, bx - ax)); at.put('block', 'stone', 0, 0, 0, { size: [long, high, 2], seen: 0 }).put('block', 'stone', 0, high, 0, { size: [long, 0.9, 3.2], seen: 0, shade: 1.06 });

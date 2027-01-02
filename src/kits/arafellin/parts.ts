@@ -101,15 +101,6 @@ const bushBlooms: Form = {
   plain: (m) => { for (let i = 0; i < 22; i++) { const [x, y, z] = ball(i), r = 0.34, c: V = [2.6 * x, 2.1 + 2.6 * y, 2.6 * z], h = Math.hypot(x, z) || 1, u: V = [-z / h, 0, x / h], w: V = [-(y * x) / h, h, -(y * z) / h], p = (a: number, b: number): V => [0, 1, 2].map((j) => c[j] + r * (a * u[j] + b * w[j])) as unknown as V; m.at(0.98).quad(p(0, -1), p(1, 0), p(0, 1), p(-1, 0)); } },
 };
 
-// ---------- The banner of the Roses ----------
-/** Two quarters of a hanging banner. Its staff is at the left, so that at the top the red is away from it. */
-const quarters: Form = { size: [8, 15, 0.9], stretch: 1.5, fine: (m) => { for (const [x, y] of [[-4, 8.1], [0, 0.6]]) for (let i = 0; i < 4; i++) { const a = x + i, z = (u: number) => 0.44 + 0.14 * Math.sin(u * 1.9); m.at(0.97 + 0.07 * Math.sin(a * 1.9 + 1)).quad([a, y, z(a)], [a + 1, y, z(a + 1)], [a + 1, y + 7.5, z(a + 1)], [a, y + 7.5, z(a)]); } }, plain: (m) => { for (const [x, y] of [[-4, 8.1], [0, 0.6]]) m.at(0.97).quad([x, y, 0.46], [x + 4, y, 0.46], [x + 4, y + 7.5, 0.46], [x, y + 7.5, 0.46]); } };
-/** Three roses in each of the two quarters that are `top` at the left or not. */
-const roses = (left: boolean): Form => {
-  const at: P[] = [[left ? -2 : 2, 11.9], [left ? 2 : -2, 4.4]].flatMap(([x, y]): P[] => [[x - 0.95, y + 0.9], [x + 0.95, y + 0.9], [x, y - 1.1]]);
-  return { size: [6.6, 12, 0.9], stretch: 1.5, fine: (m) => { for (const [x, y] of at) { for (let k = 0; k < 5; k++) { const a = k * (TAU / 5) + 0.94; m.at(1 + 0.06 * (k % 2)).stone(x + 0.42 * Math.cos(a), y + 0.42 * Math.sin(a), 0.42, 0.42, 0.72, 6, a); } m.at(0.7).stone(x, y, 0.25, 0.25, 0.8, 6); } }, plain: (m) => { for (const [x, y] of at) m.at(1).quad([x - 0.72, y - 0.5, 0.66], [x + 0.72, y - 0.5, 0.66], [x + 0.5, y + 0.72, 0.66], [x - 0.5, y + 0.72, 0.66]); } };
-};
-
 // ---------- Timber, and the rock of a pass ----------
 /** A bay of timber framing to lay over brick: posts, rails and a brace each way. */
 const frame: Form = { size: [10, 9, 0.45], stretch: [1.5, 1.5, 1.5], plain: 'bare', keep: 0.9, fine: (m) => { m.at(0.95).slab(-5, 0, 0, 5, 0.8, 0.45).slab(-5, 8.2, 0, 5, 9, 0.45).at(1).slab(-5, 0.8, 0, -4.55, 8.2, 0.4).slab(4.55, 0.8, 0, 5, 8.2, 0.4); for (const s of [-1, 1]) m.at(0.9).beam([s * 4.7, 5.2, 0.18], [s * 2.2, 8.4, 0.18], 0.7, 0.34, false); } };
@@ -128,10 +119,9 @@ const cliff = (m: Model, nx: number, ny: number) => {
 export const parts: Forms = {
   ...some(andor, ['ashlar', 'ashlar-high', 'brick', 'brick-high', 'footing', 'door', 'barn-door', 'window', 'window-small', 'window-tall', 'quoins', 'band', 'cornice', 'surround', 'casement', 'portal', 'door-arched', 'dormer', 'dormer-roof', 'shopfront', 'chimney-stack', 'chimney-brick', 'coach-arch', 'coach-doors', 'hedge']),
   ...some(west, ['boards']), ...some(murandy, ['wagon', 'wagon-canvas']), ...some(amadicia, ['fieldstone']), /** The same where the wall under it is of something else, so that it can't come and go. */ 'stone-floor': { ...amadicia.fieldstone, plain: (m) => m.at(0.97).quad([-5, 0, 0.26], [5, 0, 0.26], [5, 9, 0.26], [-5, 9, 0.26]), keep: undefined }, ...borderland,
-  ...some(shienar, ['pole', 'pennant', 'banner', 'archers-balcony', 'bell']),
+  ...some(shienar, ['pole', 'archers-balcony', 'bell']),
   ...some(kandor, ['slates', 'slates-end', 'ashlar-broad', 'tiles-low', 'tiles-low-end', 'ring']),
   'door-bell': doorBell, chime, 'hung-bell': hungBell, 'bell-cote': cote, belfry,
   'rose-blooms': blooms, 'flower-bed': bed, 'bed-flowers': flowers, 'rose-bush': bush, 'bush-blooms': bushBlooms,
-  'banner-quarters': quarters, 'roses-red': roses(true), 'roses-white': roses(false),
   frame, 'terrace-cliff': { size: [CW, CH, 11], stretch: [1.7, 1.5, 1.5], fine: (m) => cliff(m, 18, 21), plain: (m) => cliff(m, 6, 7) },
 };

@@ -2,7 +2,7 @@
 import { Biome } from '../../contracts';
 import { WATER, type Mat } from '../../layers/settlements/kits';
 import type { Raise } from '../format';
-import { RED } from './mats';
+import { fly } from '../heraldry/banner';
 
 export { WATER };
 /** Gray stone underfoot, in yards and streets, and the pale gravel of the walks. */
@@ -48,8 +48,7 @@ export function domed(b: Raise, x: number, y: number, z: number, wide: number) {
 const WIND = 0.5;
 /** The banner of Andor, white on red, at the top of whatever is at y. */
 export function banner(b: Raise, x: number, y: number, z: number) {
-  const fly = b.from(x, y, z, WIND); fly.put('flagpole', GOLD, 0, 0, 0, { size: [1.3, 27, 1.3], seen: 0 }).put('banner', RED, 0.2, 16, 0, { seen: 0, shade: 2.3 });
-  for (const s of [-1, 1]) fly.from(4.8, 16.5, s * 0.08, s > 0 ? 0 : Math.PI).put('lion-great', WHITE, 0, 0, 0, { seen: 2, shade: 1.1 });
+  fly(b, 'andor', x, y, z, 11, { turn: WIND, staff: 27, of: GOLD });
 }
 /** A slender tower from the ground, `high` to the floor of its open top, under a white needle or a small gilded dome. */
 export function towered(b: Raise, x: number, z: number, high: number, k: number, { top = 'needle' as 'needle' | 'dome', flag = true, gong = false } = {}) {
