@@ -24,12 +24,14 @@ const MAY: readonly RegExp[] = [
   /^power:callandor$/, // it hung in the air in the Heart of the Stone (TDR 55)
   /:(veins|long-surf)$/, // colours laid on a face
 ];
+/** What holds up the rest though nothing is under it: the islands of the Ways hang in the dark. */
+const FIRM = /^ogier:ways-island$/;
 /** A page of flags with no staffs, to compare them on. */
 const SHEET = 'heraldry/banner-all';
 const found = new Set<string>();
 function look(where: string, parts: readonly Placed[]): string[] {
   const solid = parts.filter((p) => !SOFT.test(p.shape)), bad = new Map<string, string>();
-  for (const plain of [false, true]) for (const f of afloat(solid, plain)) {
+  for (const plain of [false, true]) for (const f of afloat(solid, plain, FIRM)) {
     const { shape } = solid[f.part];
     if (MAY.some((r) => r.test(shape))) continue;
     found.add(shape);

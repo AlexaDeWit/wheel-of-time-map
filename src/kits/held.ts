@@ -125,8 +125,8 @@ function piecesOf(name: string, plain: boolean): Float32Array[] {
   return out;
 }
 
-/** What floats among these parts. Whole trees stand by themselves, and what lies among their branches is held by them. */
-export function afloat(parts: readonly Placed[], plain = false): Afloat[] {
+/** What floats among these parts. `firm`: what holds itself up. Whole trees stand by themselves, and what lies among their branches is held by them. */
+export function afloat(parts: readonly Placed[], plain = false, firm?: RegExp): Afloat[] {
   const touch = plain ? TOUCH_PLAIN : TOUCH, trees = parts.filter((p) => p.shape.startsWith('tree-')).map((p) => [p.x - p.w / 2, p.up ?? 0, p.z - p.d / 2, p.x + p.w / 2, (p.up ?? 0) + p.h, p.z + p.d / 2]);
   const all: (Piece & { part: number })[] = [], held: number[] = [], is: boolean[] = [];
   parts.forEach((p, part) => {
@@ -137,7 +137,7 @@ export function afloat(parts: readonly Placed[], plain = false): Afloat[] {
       for (let i = 0; i < o.length; i += 3) { const x = o[i] * p.w, z = o[i + 2] * p.d; pos[i] = p.x + x * c - z * s; pos[i + 1] = up + o[i + 1] * p.h; pos[i + 2] = p.z + x * s + z * c; }
       const box = boxOf(pos);
       all.push({ pos, box, part });
-      if ((is[all.length - 1] = box[1] <= GROUND || (box[1] <= LAID && box[4] - box[1] <= FLAT) || trees.some((t) => near(t, box, 0)))) held.push(all.length - 1);
+      if ((is[all.length - 1] = firm?.test(p.shape) || box[1] <= GROUND || (box[1] <= LAID && box[4] - box[1] <= FLAT) || trees.some((t) => near(t, box, 0)))) held.push(all.length - 1);
     }
   });
   // By squares of ground, and the few that cover many squares apart.
