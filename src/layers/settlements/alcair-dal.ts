@@ -23,7 +23,7 @@ import type { P2 } from './basics';
 import type { Found } from './lone';
 import type { Builder } from './plan';
 import { hashText, seeded } from './random';
-import { Guard } from './spot';
+import { Guard } from './acts';
 
 const TAU = Math.PI * 2, SUBJECT = 'alcair-dal-fair';
 /** Tents in each camp. The last is that of the Shaido, and the first two were there before the others. */
@@ -48,7 +48,7 @@ export function* alcairDal(b: Builder): Generator<void, Found> {
   }
   if (is === 'broken') { const r = raise('spears', war); for (let i = 0; i < 44; i++) { const a = r.between(0, TAU), d = 190 * Math.sqrt(r.rng()); if (-d * Math.cos(a) > -LEDGE.front + 8) dropped(r.apart(d * Math.sin(a), -d * Math.cos(a)), 0, 0); } for (const [x, z] of GORGE.slice(1)) dropped(r.apart(x + r.between(-20, 20), z + r.between(-40, 40)), 0, 0); put(r); }
   const clear = [{ x: 0, z: 0, r: LIP }, ...GORGE.map(([x, z]) => ({ x, z, r: 130 })), ...(is === 'gone' ? [] : [-1500, -750, 0, 750, 1500].map((x) => ({ x: HOLLOW.x + x, z: HOLLOW.z, r: 800, grassy: true })))];
-  return { stand: [0, 95], clear };
+  return { stand: [0, 95], clear, posts: gathered(b.set.now) };
 }
 
 function* fair(b: Builder, raise: (what: string) => Raise, early: boolean): Generator<void> {

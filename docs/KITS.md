@@ -278,6 +278,16 @@ Crystal and glass take the material `crystal`, plain or dyed (`crystal|red`, `cr
 
 People walk where `streets` in what a lone place returns says they can. Who they are is in `CAMPERS` in `townsfolk/who.ts`. The lake that freezes is a form in `src/core/reshape`.
 
+## The sisters' camps
+
+`src/kits/camp-sisters` has what the sisters who left the Tower live in: patched tents, walkways of planks, the Hall's pavilion, wagons on runners, brush shelters and a stockade. `settlements/sisters-camps.ts` lays out four places with them, each for its own chapters. A tent comes from the travelers' parts, and `tent()` in `scenes.ts` lays patches over it. For another army, use `tent-four`: four soldiers' tents in one part, so that fifty thousand men cost about 1,300 parts. `bivouac()` and `shelter()` do the same for men who have no tents.
+
+People walk where `streets` in what a lone place returns says they can. Who they are is in `CAMPERS` in `townsfolk/who.ts`. The lake that freezes is a form in `src/core/reshape`.
+
+## Luca's show
+
+`src/kits/lucas-show` has the show at two ages: `early.ts` while it was one menagerie among others, and `show.ts` once it had grown to the size of a village. `settlements/show.ts` pitches it in six places, each for its own chapters, with its way in towards the road. A scene takes a `Cast`, where it writes down who belongs where: a beast, a performer, or somebody who came to watch. Those become a place's `posts`, and the layers of people and animals read them back through `settlements/acts.ts`. To give another place somebody with a fixed task, add an act there and a look in `src/people/folk/`.
+
 ## Limits the tests hold
 
 | What | At most |

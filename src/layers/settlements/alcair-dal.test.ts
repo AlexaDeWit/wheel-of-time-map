@@ -6,7 +6,7 @@ import { LEDGE } from '../../kits/aiel/bowl';
 import { at, START } from '../../story/when';
 import { gathered } from './alcair-dal';
 import { planTown } from './plan';
-import { Guard } from './spot';
+import { Guard } from './acts';
 
 const place = (placesJson as unknown as Place[]).find((p) => p.id === 'alcair-dal')!;
 const tents = (now: number) => planTown(place, { roads: [], blocked: () => false, now: now as never }).parts.filter((p) => p.shape.endsWith('tent-open')).length;
