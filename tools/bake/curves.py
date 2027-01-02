@@ -125,6 +125,21 @@ def shifts_for(x0, x1, reach):
     return [k * LAP for k in range(lo, hi + 1)]
 
 
+def nearest(tree, pts, reach):
+    """Distance and number of the point of `tree` nearest to each of `pts`. Coasts are drawn on a grid, so two points may
+    be exactly as near. The one that comes first by x and then y is taken, whichever others the tree holds."""
+    d, v = (a.T for a in tree.query(pts, 2, distance_upper_bound=reach))
+    even = np.flatnonzero((d[0] == d[1]) & np.isfinite(d[0]))
+    d, v = d[0], v[0]
+    if len(even):
+        far, all_ = tree.query(pts[even], 8, distance_upper_bound=reach)
+        order = np.lexsort(tree.data.T[::-1])
+        rank = np.empty(len(order) + 1, int)
+        rank[order], rank[-1] = np.arange(len(order)), len(order)
+        v[even] = all_[np.arange(len(even)), np.where(far == d[even, None], rank[all_], len(order) + 1).argmin(1)]
+    return d, v
+
+
 class Track:
     """Distance from any points to one or more lines. Extra columns of the lines are read off at the nearest point."""
 
@@ -163,10 +178,10 @@ class Track:
         Side is above 0 to the left of travel."""
         x0, y0, x1, y1 = self.box
         idx = np.flatnonzero((x > x0) & (x < x1) & (y > y0) & (y < y1))
-        if not len(idx):
+        if not len(idx) or not len(self.a):
             return None
         pts = np.column_stack([x[idx], y[idx]])
-        d, v = self.tree.query(pts, distance_upper_bound=self.reach)
+        d, v = nearest(self.tree, pts, self.reach)
         ok = np.isfinite(d)
         if not ok.any():
             return None
@@ -179,7 +194,7 @@ class Track:
             off = w - t[:, None] * e[:, :2]
             dist = np.hypot(off[:, 0], off[:, 1])
             cols = a[:, 2:] + t[:, None] * e[:, 2:]
-            run = self.along[seg] + t * np.hypot(e[:, 0], e[:, 1])
+            run = self.along[seg] + t * np.hypot(e[:, 0], e[:, 1]) if self.along is not None else dist
             side = e[:, 0] * w[:, 1] - e[:, 1] * w[:, 0]
             if best is None:
                 best = [dist, cols, run, side]
@@ -187,6 +202,8 @@ class Track:
                 closer = dist < best[0]
                 best = [np.where(closer, dist, best[0]), np.where(closer[:, None], cols, best[1]),
                         np.where(closer, run, best[2]), np.where(closer, side, best[3])]
+        if self.along is None:  # cut by near.py, which leaves the miles out where nobody may ask for them
+            return idx, *best[:2], None, None, None
         return (idx, *best, self.total[self.near[0, v]])
 
 
@@ -200,6 +217,7 @@ class Rings:
             self.rings.append(r if np.allclose(r[0], r[-1]) else np.vstack([r, r[:1]]))
         self.reach = reach
         self.track = Track(self.rings, reach)
+        self.box = self.track.box
         self.copies = []
         for r in self.rings:
             for dx in shifts_for(r[:, 0].min(), r[:, 0].max(), 0):
