@@ -3,7 +3,7 @@ import { Biome } from '../../contracts';
 import type { Building } from '../format';
 import { book, chimneys, coachGate, hang, house, rows, SIZES, stable, unsigned, yardWall, YARD, type Main } from './inns';
 import { BRICK, DARK, RED, SLATE, TILE } from './mats';
-import { queensRooms } from './inn-rooms';
+import { crownsRooms, houndsRooms, queensRooms, shiainesRooms } from './inn-rooms';
 import { dormer, entrance, lamp, vines } from './shell';
 
 const GALLERIED = { work: 'The George Inn, Southwark: list entry 1378357', author: 'Historic England', url: 'https://historicengland.org.uk/listing/the-list/list-entry/1378357', note: 'A coaching inn round a yard, three storeys with dormers, brick and timber under tile, with two tiers of open galleries along the upper floors.' };
@@ -75,18 +75,19 @@ const crown: Building = {
     { what: 'Balconies, a front that steps forward in the middle, and red tiles.', basis: 'guess', why: 'The best inn of the city should look it, and red tile fills the New City.' },
     SIZES,
   ],
+  inside: crownsRooms,
   build(b) {
-    const at = b.from(-16, 0, 48), m: Main = { w: 104, deep: 42, h: 37.5, storeys: 3, rise: 21, body: 'whitestone', skin: 'ashlar', trim: 'whitestone', roof: TILE, cover: 'tiles' }, w = house(at, m), floor = m.h / 3;
+    const at = b.from(-16, 0, 48), m: Main = { w: 104, deep: 42, h: 37.5, storeys: 3, rise: 21, body: 'whitestone', skin: 'ashlar', trim: 'whitestone', roof: TILE, cover: 'tiles', doors: { back: [28.5] } }, w = house(at, m), floor = m.h / 3;
     rows(w, m, 'front', 11, (_, i) => i > 3 && i < 7); rows(w, m, 'back', 7, (k, i) => !k && i === 5, 'plain');
     for (const k of ['left', 'right'] as const) { rows(w, m, k, 3); w[k].put('window-tall', 'wood', 0, m.h + 3, 0.22); }
     // The middle steps forward under a gable of its own.
     const f = at.from(0, 0, 21.5), F: Main = { ...m, w: 28, deep: 11 }, fw = f.walls(F.w, F.deep);
     f.put('body', 'whitestone', 0, 0, 0, { size: [F.w, m.h, F.deep], seen: 0 });
     f.from(0, 0, -9.5, Math.PI / 2).roof('tiles', TILE, { w: 32, deep: F.w, rise: 14.5, up: m.h, shade: TONE }).gables('whitestone', { w: 32, deep: F.w, rise: 14.5, up: m.h });
-    fw.front.bays('ashlar-high', 'whitestone', F.w, 0, { size: [undefined, m.h / 2, undefined], seen: 0 }); fw.front.bays('ashlar-high', 'whitestone', F.w, m.h / 2, { size: [undefined, m.h / 2, undefined], seen: 0 });
+    fw.front.bays('ashlar-high-flat', 'whitestone', F.w, 0, { size: [undefined, m.h / 2, undefined], seen: 0 }); fw.front.bays('ashlar-high', 'whitestone', F.w, m.h / 2, { size: [undefined, m.h / 2, undefined], seen: 0 });
     for (const s of [-1, 1]) for (const r of [0, 1, 2]) fw.front.put('quoins', 'whitestone', s * 12.8, r * 12.5, 0.1, { size: [undefined, 12.5, undefined], shade: 1.05 });
     for (const k of [1, 2]) fw.front.bays('band', 'whitestone', F.w + 0.6, k * floor + 0.2); for (const k of ['front', 'left', 'right'] as const) fw[k].bays('cornice', 'whitestone', k === 'front' ? F.w + 1 : F.deep, m.h - 2, { seen: 0 });
-    entrance(fw.front, 0, 'whitestone', 12, 1.3);
+    entrance(fw.front, 0, 'whitestone', 12, 1.3, true);
     for (const k of [1, 2]) for (const x of [-9, 0, 9]) fw.front.put('surround', 'whitestone', x, k * floor + 1.4, 0.15, { size: [5.2, 9, undefined] }).put('casement', 'wood', x, k * floor + 2.1, 0.22, { size: [3.4, 6.7, undefined] });
     for (const x of [-9, 9]) fw.front.put('surround', 'whitestone', x, 2.4, 0.15, { size: [5.2, 8.6, undefined] }).put('casement', 'wood', x, 3.1, 0.22, { size: [3.4, 6.4, undefined] });
     fw.front.put('balcony', DARK, 0, floor, 0.15, { size: [11.5, 3.9, 4] }); for (const x of [-9, 9]) fw.front.put('balcony', DARK, x, 2 * floor, 0.15, { size: [7, 3.7, 3] });
@@ -96,7 +97,7 @@ const crown: Building = {
     for (const x of [-42, -28, 28, 42]) dormer(at, x, 0.24, { ...m, up: m.h }, TILE, TONE);
     for (const x of [-36, -12, 12, 36]) dormer(at, x, 0.24, { ...m, up: m.h }, TILE, TONE, -1);
     chimneys(at, m, [-0.45, -0.2, 0.2, 0.45]);
-    w.back.put('door', 'wood', -m.w * 0.96 * (0.5 - 1.5 / 7) * -1, 0.4, 0.25, { size: [5, 8, undefined], shade: 1.2 });
+    w.back.put('flat-door', 'wood', 28.5, 0.7, 0.25, { size: [4.6, 7.5, undefined], shade: 1.2 }).put('steps', 'whitestone', 28.5, -0.5, 0.3);
     // The stableyard, with the gate for coaches beside the house.
     coachGate(b, 51, 60, 'whitestone', 'ashlar', 'whitestone'); yardWall(b, [60, 60], [60, -84], 'whitestone', 'ashlar'); yardWall(b, [-67, 28], [-67, -84], 'whitestone', 'ashlar'); yardWall(b, [-67, -84], [60, -84], 'whitestone', 'ashlar');
     yardWall(b, [36, 60], [42, 60], 'whitestone', 'ashlar', 11);
@@ -115,14 +116,15 @@ const hound: Building = {
     { what: 'An upper window built out over the door, dormers, and a walled side yard.', basis: 'guess', why: 'It sets it apart from its neighbours on a narrow street. The street side is plain enough for the quarter.' },
     SIZES,
   ],
+  inside: houndsRooms,
   build(b) {
-    const at = b.from(-8, 0, 8), m: Main = { w: 56, deep: 36, h: 33, storeys: 3, rise: 20, body: 'stone', skin: 'ashlar', trim: 'stone', roof: TILE, cover: 'tiles' }, w = house(at, m);
-    rows(w, m, 'front', 6, (k, i) => (!k && i === 1) || (k === 1 && i === 3)); rows(w, m, 'back', 4, (k, i) => !k && i === 2, 'plain'); rows(w, m, 'right', 2); w.left.put('window-small', 'wood', 0, m.h + 5, 0.1);
+    const at = b.from(-8, 0, 8), m: Main = { w: 56, deep: 36, h: 33, storeys: 3, rise: 20, body: 'stone', skin: 'ashlar', trim: 'stone', roof: TILE, cover: 'tiles', doors: { front: [-13.44], back: [-6.7] } }, w = house(at, m);
+    rows(w, m, 'front', 6, (k, i) => (!k && i === 1) || (k === 1 && i === 3)); rows(w, m, 'back', 4, (k, i) => !k && i === 1, 'plain'); rows(w, m, 'right', 2); w.left.put('window-small', 'wood', 0, m.h + 5, 0.1);
     const x = (1.5 / 6 - 0.5) * 56 * 0.96;
-    entrance(w.front, x, 'whitestone', 10.8); lamp(w.front, x - 5, 5.8); w.front.put('oriel', 'wood', (3.5 / 6 - 0.5) * 56 * 0.96, 10.6, 0.15, { shade: 1.2 });
+    entrance(w.front, x, 'whitestone', 10.8, 1.1, true); lamp(w.front, x - 5, 5.8); w.front.put('oriel', 'wood', (3.5 / 6 - 0.5) * 56 * 0.96, 10.6, 0.15, { shade: 1.2 });
     hang(w.front, x + 5.6, 11, [['hound', DARK, 1]]);
     for (const d of [-17, 0, 17]) dormer(at, d, 0.24, { ...m, up: m.h }, TILE, TONE);
-    chimneys(at, m, [-0.42, 0.42]); w.back.put('door', 'wood', -6.7, 0.4, 0.25);
+    chimneys(at, m, [-0.42, 0.42]); w.back.put('flat-door', 'wood', -6.7, 0.7, 0.25, { size: [4.6, 7.5, undefined] }).put('steps', 'stone', -6.7, -0.5, 0.3);
     w.front.put('barrel', 'wood', 24, 0, 2).put('bench', 'wood', 10, 0, 1.8);
     yardWall(b, [20, 20], [25, 20], 'stone', 'ashlar'); yardWall(b, [36, 20], [40, 20], 'stone', 'ashlar'); yardWall(b, [40, 20], [40, -34], 'stone', 'ashlar'); yardWall(b, [40, -34], [-36, -34], 'stone', 'ashlar'); yardWall(b, [-36, -34], [-36, -10], 'stone', 'ashlar');
     b.from(30.5, 0, 20).put('barn-door', 'wood', 0, 0, -0.3, { size: [11, 10, undefined] });
@@ -165,11 +167,12 @@ const shiaine: Building = {
     { what: 'Slate roof, and how the yard, its walls and the barn lie. The hand on the doors is drawn large, to be seen.', basis: 'guess', why: 'None of these is told.' },
     SIZES,
   ],
+  inside: shiainesRooms,
   build(b) {
-    const at = b.from(-12, 0, 10), m: Main = { w: 48, deep: 34, h: 43, storeys: 4, rise: 17, body: 'stone', skin: 'ashlar', trim: 'stone', roof: SLATE, cover: 'slates' }, w = house(at, m);
+    const at = b.from(-12, 0, 10), m: Main = { w: 48, deep: 34, h: 43, storeys: 4, rise: 17, body: 'stone', skin: 'ashlar', trim: 'stone', roof: SLATE, cover: 'slates', doors: { front: [0], back: [-17.3] } }, w = house(at, m);
     rows(w, m, 'front', 5, (k, i) => !k && i === 2); rows(w, m, 'back', 4, (k, i) => !k && (i === 0 || i === 3), 'plain'); rows(w, m, 'right', 2);
-    entrance(w.front, 0, 'stone', 10.6); w.front.put('hand', 'metal', 0, 4.4, 0.75, { seen: 2.5 }).put('heart', RED, 0, 4.4, 0.8, { seen: 2.5, shade: 2 }); lamp(w.front, 5, 5.8);
-    for (const x of [-17.3, 17.3]) w.back.put('door', 'wood', x, 0.4, 0.25); chimneys(at, m, [-0.42, 0.42]);
+    entrance(w.front, 0, 'stone', 10.6, 1.1, true); w.front.put('hand', 'metal', 0, 4.4, 0.28, { size: [undefined, undefined, 0.02], seen: 2.5 }).put('heart', RED, 0, 4.4, 0.3, { size: [undefined, undefined, 0.02], seen: 2.5, shade: 2 }); lamp(w.front, 5, 5.8);
+    w.back.put('door', 'wood', 17.3, 0.4, 0.25).put('flat-door', 'wood', -17.3, 0.7, 0.25, { size: [4.6, 7.5, undefined] }).put('steps', 'stone', -17.3, -0.5, 0.3); chimneys(at, m, [-0.42, 0.42]);
     yardWall(b, [12, 20], [15, 20], 'stone', 'ashlar'); coachGate(b, 24, 20, 'stone', 'ashlar', 'stone'); yardWall(b, [33, 20], [40, 20], 'stone', 'ashlar'); yardWall(b, [40, 20], [40, -43], 'stone', 'ashlar'); yardWall(b, [-14, -43], [40, -43], 'stone', 'ashlar'); yardWall(b, [-14, -43], [-14, -7], 'stone', 'ashlar');
     b.put('yard', YARD, 13, 0, -14, { size: [50, 0.1, 54], seen: 0 }); stable(b.from(27, 0, -26.5, Math.PI / 2), 30, 21, 'ashlar', 'stone', false, [0]);
   },

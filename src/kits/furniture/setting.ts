@@ -5,7 +5,7 @@ import { DARK, type Mat } from '../../layers/settlements/kits';
 import type { Raise } from '../format';
 import type { Finish, Rooms, Span } from '../rooms';
 
-export const IRON: Mat = `metal|${Biome.BlastedLands}`, PEWTER: Mat = `metal|${Biome.Ice}`, LINEN: Mat = 'sail|white', Q = Math.PI / 2;
+export const IRON: Mat = `metal|${Biome.BlastedLands}`, PEWTER: Mat = `metal|${Biome.Ice}`, LINEN: Mat = 'sail|white', GILT: Mat = `stone|${Biome.Beach}`, Q = Math.PI / 2;
 /** Which way a thing looks whose back is to that wall. */
 export const TO = { back: 0, front: Math.PI, east: Q, west: -Q } as const;
 /** A candle that burns. */
@@ -17,18 +17,28 @@ export const hung = (r: Rooms, b: Raise, x: number, z: number, floor: number, hi
 /** A hearth with a fire in it, its back to a wall. */
 export const fire = (r: Rooms, b: Raise, part: 'great-hearth' | 'small-hearth', x: number, z: number, turn: number, floor: number, strength: number, size?: readonly [number?, number?, number?], mat: Mat = 'stone', shade = 0.9) => {
   const at = b.from(x, 0, z, turn), great = part === 'great-hearth';
-  at.put(part, mat, 0, 0, 0, { size, shade }).put('fire-logs', 'wood', 0, 0.3, great ? 1.7 : 1, { size: great ? [7, 1.9, 2.1] : [2.5, 1.1, 1.15], shade: 0.8 }).put('flames', 'glow', 0, great ? 1.5 : 1, great ? 1.9 : 1.1, { size: great ? [6.6, 2.9, 1.6] : [2.3, 1.7, 0.9] }).put('flames', 'glow', great ? 0.5 : 0.1, great ? 1.3 : 0.9, great ? 1.4 : 0.8, { size: great ? [5.6, 3.1, 1.3] : [1.9, 1.5, 0.7], turn: Math.PI, shade: 0.8 }).put('flames', 'glow', great ? -0.8 : -0.2, 0.7, great ? 2.5 : 1.5, { size: great ? [4.6, 1.9, 0.9] : [1.7, 1.1, 0.5], shade: 0.95 });
+  at.put(part, mat, 0, 0, 0, { size, shade }).put('fire-logs', 'wood', 0, 0.3, great ? 1.7 : 1, { size: great ? [7, 1.9, 2.1] : [2.5, 1.1, 1.15], shade: 0.8 }).put('common:flames', 'glow', 0, great ? 1.5 : 1, great ? 1.9 : 1.1, { size: great ? [6.6, 2.9, 1.6] : [2.3, 1.7, 0.9] }).put('common:flames', 'glow', great ? 0.5 : 0.1, great ? 1.3 : 0.9, great ? 1.4 : 0.8, { size: great ? [5.6, 3.1, 1.3] : [1.9, 1.5, 0.7], turn: Math.PI, shade: 0.8 }).put('common:flames', 'glow', great ? -0.8 : -0.2, 0.7, great ? 2.5 : 1.5, { size: great ? [4.6, 1.9, 0.9] : [1.7, 1.1, 0.5], shade: 0.95 });
   const out = great ? 4.1 : 2.3, within = great ? 2.1 : 1.3;
   r.light(x - within * Math.sin(turn), floor + (great ? 3 : 2), z + within * Math.cos(turn), great ? 1.3 : 0.5); // on the stones behind it
   r.light(x - out * Math.sin(turn), floor + (great ? 2.4 : 1.7), z + out * Math.cos(turn), strength);
 };
+
+// ---------- For great houses ----------
+/** A tall lamp with a mirror, its back to a wall. */
+export const stand = (r: Rooms, b: Raise, x: number, z: number, turn: number, floor: number, strength = 1.5, lit = true) => { const o = b.from(x, 0, z, turn); o.put('common:stand-lamp', GILT, 0, 0, 0, { shade: 1.05 }); if (!lit) return; o.put('candle-flame', 'glow', 0, 5.25, 0.05, { size: [0.3, 0.75, 0.3] }); r.light(x - 1.1 * Math.sin(turn), floor + 6, z + 1.1 * Math.cos(turn), strength); };
+/** A ring of eight lamps, `y` over the floor, on a chain from a ceiling `high` over it. */
+export const ringLamp = (r: Rooms, b: Raise, x: number, y: number, z: number, high: number, floor: number, strength: number) => { b.put('ring-lamp', GILT, x, y, z).put('box', IRON, x, y + 5, z, { size: [0.12, high - y - 5, 0.12] }); for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; b.put('candle-flame', 'glow', x + 3.55 * Math.cos(a), y + 0.8, z + 3.55 * Math.sin(a), { size: [0.26, 0.62, 0.26] }); } r.light(x, floor + y + 1.4, z, strength); };
+/** A lamp on an iron bracket, for stone walls far below. */
+export const sconce = (r: Rooms, b: Raise, x: number, z: number, turn: number, floor: number, y = 7, strength = 1.1) => { const o = b.from(x, 0, z, turn); o.put('box', IRON, 0, y - 0.2, 0.35, { size: [0.16, 0.16, 0.7] }).put('oil-lamp', 'metal', 0, y, 0.7, { shade: 0.8 }).put('lamp-glass', 'glow', 0, y + 0.66, 0.7); r.light(x - 1.5 * Math.sin(turn), floor + y + 1.1, z + 1.5 * Math.cos(turn), strength); };
+export const tapestry = (b: Raise, x: number, z: number, turn: number, field: Mat, on: Mat, w = 9, h = 14, y = 4) => { const o = b.from(x, 0, z, turn); for (const [part, mat] of [['tapestry-cloth', field], ['tapestry-cloth-figure', on]] as const) o.put(part, mat, 0, y, 0.1, { size: [w, h, undefined], shade: 0.95 }); };
+export const runner = (b: Raise, x0: number, x1: number, z0: number, z1: number, mat: Mat, edge: Mat) => { const X = (x0 + x1) / 2, Z = (z0 + z1) / 2, w = x1 - x0, d = z1 - z0; b.put('box', edge, X, 0, Z, { size: [w, 0.04, d], shade: 0.85 }).put('box', mat, X, 0.03, Z, { size: [w - 0.9, 0.04, d - 0.9], shade: 0.9 }); };
 /** Books on a set of shelves, in a few dyes. */
 export const library = (b: Raise, rows: number) => { const dyes: Mat[] = ['sail|red', 'sail|navy', 'sail|green', `leaf|${Biome.Steppe}`, 'sail|blue', DARK]; for (let i = 0; i < rows; i++) for (let k = 0; k < 2; k++) for (let j = 0; j < 2; j++) b.put('books', dyes[(i * 3 + k * 2 + j) % dyes.length], -1.2 + k * 2.3 + j * 0.16, 0.2 + i * 1.5, 0.2 + j * 0.04, { size: [2, 0.95 + 0.1 * j], shade: 0.8 }); };
 /** A door that is shut, for rooms we know nothing of. */
 export const shut = (b: Raise, x: number, z: number, turn: number) => b.from(x, 0, z, turn).put('door', 'wood', 0, 0, 0, { size: [4.2, 7.2], shade: 1.05 });
 
 /** A chair's worth of things at a place on a table: what, then how much higher than the floor. */
-const PLACE = [['mug', PEWTER], ['plate', PEWTER], ['bowl', 'whitestone'], ['mug', 'wood']] as const;
+const PLACE = [['common:mug', PEWTER], ['plate', PEWTER], ['bowl', 'whitestone'], ['common:mug', 'wood']] as const;
 /** A long table with a bench on either side, a light on it and what people left there. `turn` 0 has it run along x. */
 export function longTable(r: Rooms, b: Raise, x: number, z: number, turn: number, floor: number, { long = 8, light = true, chairs = false, seed = 0, strength = 0.45 } = {}) {
   const t = b.from(x, 0, z, turn), out = chairs ? 2.5 : 2.35;
@@ -39,8 +49,8 @@ export function longTable(r: Rooms, b: Raise, x: number, z: number, turn: number
 }
 /** A small table with stools round it. */
 export function smallTable(r: Rooms, b: Raise, x: number, z: number, floor: number, { seats = 3, chairs = false, light = true, seed = 0 } = {}) {
-  b.put('round-table', 'wood', x, 0, z, { shade: 1.05 }).put('mug', PEWTER, x - 0.6, 2.5, z + 0.3, { turn: seed }).put('mug', PEWTER, x + 0.8, 2.5, z - 0.6, { turn: seed + 2 });
-  for (let i = 0; i < seats; i++) { const a = 0.5 + seed + (i * 2 * Math.PI) / seats; b.put(chairs ? 'chair' : 'stool', 'wood', x + 2.7 * Math.cos(a), 0, z + 2.7 * Math.sin(a), { turn: a + Q, shade: 1.1 }); }
+  b.put('common:round-table', 'wood', x, 0, z, { shade: 1.05 }).put('common:mug', PEWTER, x - 0.6, 2.5, z + 0.3, { turn: seed }).put('common:mug', PEWTER, x + 0.8, 2.5, z - 0.6, { turn: seed + 2 });
+  for (let i = 0; i < seats; i++) { const a = 0.5 + seed + (i * 2 * Math.PI) / seats; b.put(chairs ? 'chair' : 'common:stool', 'wood', x + 2.7 * Math.cos(a), 0, z + 2.7 * Math.sin(a), { turn: a + Q, shade: 1.1 }); }
   if (light) candle(r, b, x + 0.1, 2.5, z + 0.5, floor);
 }
 /** Barrels in a row along a wall, lying in racks, with small casks on top. */
@@ -59,8 +69,8 @@ export function kitchenWall(r: Rooms, b: Raise, x: number, z: number, turn: numb
   const wall = b.from(x, 0, z, turn);
   things.forEach((what, i) => {
     const u = (i - (things.length - 1) / 2) * step, at = wall.from(u, 0, 0), X = x + u * Math.cos(turn), Z = z + u * Math.sin(turn);
-    if (what === 'hearth') { fire(r, b, 'small-hearth', X, Z, turn, floor, 1.8, [6, 9.4, 2.3]); at.put('kettle', IRON, 0.3, 1.7, 1.5, { shade: 1.2 }); }
-    else if (what === 'stove') at.put('stove', IRON, 0, 0, 1.5, { shade: 1.15 }).put('stove-pipe', IRON, 1, 3.05, 0.7, { shade: 1.1 }).put('kettle', 'metal', -0.8, 3.1, 1.8).put('crock', IRON, 0.5, 3.1, 1.6, { size: [1.1, 0.9, 1.1], shade: 1.2 });
+    if (what === 'hearth') { fire(r, b, 'small-hearth', X, Z, turn, floor, 1.8, [6, 9.4, 2.3]); at.put('common:kettle', IRON, 0.3, 1.7, 1.5, { shade: 1.2 }); }
+    else if (what === 'stove') at.put('stove', IRON, 0, 0, 1.5, { shade: 1.15 }).put('stove-pipe', IRON, 1, 3.05, 0.7, { shade: 1.1 }).put('common:kettle', 'metal', -0.8, 3.1, 1.8).put('crock', IRON, 0.5, 3.1, 1.6, { size: [1.1, 0.9, 1.1], shade: 1.2 });
     else if (what === 'dresser') { at.put('dresser', 'wood', 0, 0, 0, { size: [5.2], shade: 1.1 }); for (let j = 0; j < 4; j++) at.put('plate', PEWTER, -1.8 + j * 1.2, 4.5, 0.45).put('bowl', 'whitestone', -1.8 + j * 1.2, 5.9, 0.45); at.put('bowl', 'whitestone', 0.8, 3.1, 1).put('crock', `wood|${Biome.Desert}`, -1.4, 3.1, 0.9, { shade: 0.9 }); }
     else if (what === 'pots') at.put('pot-rail', 'metal', 0, 4.8, 0, { size: [4.6], shade: 0.9 });
     else if (what === 'shelves') { at.put('shelves', 'wood', 0, 0, 0); for (let k = 0; k < 4; k++) for (let j = 0; j < 4; j++) if ((k * 5 + j * 3) % 4) at.put('crock', (k + j) % 3 ? `wood|${Biome.Desert}` : 'whitestone', -1.75 + j * 1.17, 0.2 + k * 1.5, 0.55, { size: [0.85, 0.85 + 0.2 * ((k + j) % 2), 0.85], shade: 0.8 }); }
@@ -70,7 +80,7 @@ export function kitchenWall(r: Rooms, b: Raise, x: number, z: number, turn: numb
 /** A table where food is being made ready. */
 export function worktable(b: Raise, x: number, z: number, turn: number, long = 9) {
   const t = b.from(x, 0, z, turn); t.put('trestle-table', 'wood', 0, 0, 0, { size: [long, 2.7, 3.6], shade: 1.25 });
-  t.put('loaf', `wood|${Biome.Desert}`, -long * 0.32, 2.7, 0.4).put('loaf', `wood|${Biome.Desert}`, -long * 0.3, 2.7, -0.7, { turn: 0.5 }).put('bowl', 'whitestone', 0, 2.7, 0.1, { size: [1.1, 0.5, 1.1] }).put('crock', 'whitestone', long * 0.18, 2.7, -0.9, { shade: 0.85 }).put('plate', PEWTER, long * 0.33, 2.7, 0.8);
+  t.put('common:loaf', `wood|${Biome.Desert}`, -long * 0.32, 2.7, 0.4).put('common:loaf', `wood|${Biome.Desert}`, -long * 0.3, 2.7, -0.7, { turn: 0.5 }).put('bowl', 'whitestone', 0, 2.7, 0.1, { size: [1.1, 0.5, 1.1] }).put('crock', 'whitestone', long * 0.18, 2.7, -0.9, { shade: 0.85 }).put('plate', PEWTER, long * 0.33, 2.7, 0.8);
 }
 
 export interface Bedroom { x: Span; z: Span; /** Where its floor is. */ y: number; /** The wall that the head of the bed is against, and the one with the fire, if it has one. */ bed: keyof typeof TO; fire?: keyof typeof TO; dye: Mat; rich?: boolean }
@@ -79,7 +89,7 @@ export function bedroom(r: Rooms, id: string, { x: [x0, x1], z: [z0, z1], y, bed
   const b = r.on(id), mx = (x0 + x1) / 2, mz = (z0 + z1) / 2, at = (w: keyof typeof TO): [number, number, number] => w === 'back' ? [mx, z0, 0] : w === 'front' ? [mx, z1, TO.front] : w === 'east' ? [x1, mz, TO.east] : [x0, mz, TO.west];
   const [bx, bz, bt] = at(bed), head = b.from(bx, 0, bz, bt);
   head.put('four-poster', 'wood', 0, 0, 3.8, { shade: rich ? 1 : 1.15 }).put('bedding', LINEN, 0, 1.1, 3.85).put('comforter', dye, 0, 0.95, 4.85);
-  head.put('round-table', 'wood', 4.5, 0, 1.6, { size: [2.4, 2.4, 2.4], shade: 1.1 }); candle(r, b, bx + 4.5 * Math.cos(bt) - 1.6 * Math.sin(bt), 2.4, bz + 4.5 * Math.sin(bt) + 1.6 * Math.cos(bt), y, 0.6);
+  head.put('common:round-table', 'wood', 4.5, 0, 1.6, { size: [2.4, 2.4, 2.4], shade: 1.1 }); candle(r, b, bx + 4.5 * Math.cos(bt) - 1.6 * Math.sin(bt), 2.4, bz + 4.5 * Math.sin(bt) + 1.6 * Math.cos(bt), y, 0.6);
   b.put('rug', dye, mx, 0, mz, { shade: 0.85 });
   if (!hot) return b;
   const [fx, fz, ft] = at(hot); fire(r, b, 'small-hearth', fx, fz, ft, y, 1.4, undefined, rich ? 'whitestone' : 'stone', rich ? 1 : 0.9);
@@ -106,7 +116,7 @@ export function stairwell(r: Rooms, o: Stairwell) {
     r.climb({ x: run, z: lane, y, up, mat, shade: 1.05, thick: 1, rails: side === 'front' ? [true, false] : [false, true] });
     r.well({ x: open, z: lane, y: [storeys[k][1], y[1]], mat: 'whitestone' });
     const b = r.on(`${o.id}-${k + 1}`), n = Math.round((open[1] - open[0]) / 5.8), one = (open[1] - open[0]) / n;
-    for (let i = 0; i < n; i++) b.put('balustrade', 'wood', open[0] + (i + 0.5) * one, 0, edge, { size: [one], shade: 1.1 });
-    if (k + 2 >= storeys.length) b.put('balustrade', 'wood', plus ? open[0] : open[1], 0, (lane[0] + lane[1]) / 2, { size: [BROAD], turn: Q, shade: 1.1 });
+    for (let i = 0; i < n; i++) b.put('common:balustrade', 'wood', open[0] + (i + 0.5) * one, 0, edge, { size: [one], shade: 1.1 });
+    if (k + 2 >= storeys.length) b.put('common:balustrade', 'wood', plus ? open[0] : open[1], 0, (lane[0] + lane[1]) / 2, { size: [BROAD], turn: Q, shade: 1.1 });
   }
 }
