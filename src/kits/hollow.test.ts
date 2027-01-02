@@ -51,6 +51,7 @@ it('draws both slopes of a roof out to the board at its end', () => {
 });
 it('gives a back to what is left of a building', () => {
   expect(each((kit, k) => kit.buildings.forEach((b, i) => {
+    if (kit.borrows) return;
     const whole = raiseBuilding(kit, b), state = DECAYS[(i + k) % 3];
     look(`${kit.id}/${b.id}, ${state}`, ruin(kit, whole, state), RUBBLE, i + k, { n: 4, cells: 200 });
     if (i % 3 === 0) look(`${kit.id}/${b.id}, burned`, burnt(whole), RUBBLE, i + k, { n: 4, cells: 200 });

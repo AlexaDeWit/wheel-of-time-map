@@ -24,6 +24,8 @@ export function raiseBuilding(kit: CultureKit, building: Building, seed = 1): Pl
   building.build(b);
   return b.parts;
 }
+/** The same as the gallery shows it, with what is there only for a while, and without what gives way to that. */
+export const shownBuilding = (kit: CultureKit, building: Building): Placed[] => raiseBuilding(kit, building).filter((p) => p.when?.[0] !== '!');
 /** The quarters that a kit tells apart. Null is the one that all its houses stand in. People who live in tents or wagons have none. */
 export function quartersOf(kit: CultureKit): (Quarter | null)[] {
   if (!kit.houses.length) return [];

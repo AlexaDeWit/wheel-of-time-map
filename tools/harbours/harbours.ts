@@ -14,7 +14,7 @@ import { Ground } from '../roads/ground';
 import type { Kept } from '../roads/kept';
 
 type Many = Partial<Record<Name, number>>;
-export interface Port { docks: 'stone' | 'wood'; /** The river it lies on, where the nearest one is another. */ river?: string; piers?: number; long?: number; /** Docks run round the inside of Tar Valon's two harbours. */ ring?: boolean; tied?: Many; anchor?: Many; sailing?: Many; boats?: Many }
+export interface Port { docks: 'stone' | 'wood'; /** The river it lies on, where the nearest one is another. */ river?: string; piers?: number; long?: number; /** Docks run round the inside of Tar Valon's two harbours. */ ring?: boolean; tied?: Many; anchor?: Many; sailing?: Many; boats?: Many; /** Ships that are there for only a part of the story, by the subject of src/story/changes.ts that tells when. */ dated?: Record<string, { anchor?: Many; /** Under sail, out to sea. */ leaving?: Many; burning?: Many }> }
 export type Ports = Record<string, Port> & { usual: Record<'city' | 'town' | 'village', Port> };
 
 /** An oblong in the water, in feet: its middle, half its length and width, and its turn. */
@@ -59,7 +59,8 @@ export function layPort(id: string, port: Port, water: Water): { harbour: Harbou
   const swims = (b: Box, room: number) => [-1, -0.5, 0, 0.5, 1].every((u) => [-1, 0, 1].every((v) => water.wet(...along(b, u * (b.long + room), v * (b.wide + room)))));
   const fits = (b: Box, room: number, gap: number) => swims(b, room) && clear(b) && !taken.some((o) => meet(b, o, gap));
   const round = (v: number) => Math.round(v), fine = (v: number) => Math.round(v * 1000) / 1000;
-  const put = (name: Name, b: Box, way: Harbour['ships'][number][4]) => { taken.push(b); harbour.ships.push([name, round(b.x), round(b.z), fine(b.turn), way]); };
+  let when: string | undefined;
+  const put = (name: Name, b: Box, way: Harbour['ships'][number][4]) => { taken.push(b); const at = [name, round(b.x), round(b.z), fine(b.turn), way] as const; harbour.ships.push(when ? [...at, when] : [...at]); };
 
   const tied = list(port.tied), widest = Math.max(0, ...tied.map((n) => halves(n)[1])), wide = port.docks === 'stone' ? 26 : 20;
   const step = Math.max(wide + 4 * Math.min(widest, 22) + 36, 90), many = port.piers ?? 0, IN = 60;
@@ -103,6 +104,15 @@ export function layPort(id: string, port: Port, water: Water): { harbour: Harbou
   loose(list(port.anchor), water.river ? 15 : 90, 70, 'furled', (lie) => lie + between(-0.14, 0.14), past + 50, deep);
   loose(list(port.sailing), water.river ? 15 : 120, 120, 'set', (lie) => lie + (rng() < 0.5 ? Math.PI : 0) + between(-0.2, 0.2), past + 80, deep * 1.1);
   loose(list(port.boats), water.river ? 8 : 40, 24, 'oars', () => between(0, 2 * Math.PI), 50, Math.min(deep, past + 900));
+  // Ships of different dates may take the same water, but never that of the ships and docks that are always there.
+  const always = taken.length;
+  for (const [subject, { anchor, leaving, burning }] of Object.entries(port.dated ?? {})) {
+    when = subject; taken.length = always;
+    const a = water.off(0, 0), b = water.off(0, 100), out = Math.atan2(b.z - a.z, b.x - a.x);
+    loose(list(burning), 90, 120, 'burning', (lie) => lie + between(-0.3, 0.3), past + 50, deep * 1.3);
+    loose(list(anchor), 90, 110, 'furled', (lie) => lie + between(-0.14, 0.14), past + 50, deep * 2.4);
+    loose(list(leaving), 120, 260, 'set', () => out + between(-0.25, 0.25), deep * 0.8, deep * 4);
+  }
   return { harbour, left };
 }
 

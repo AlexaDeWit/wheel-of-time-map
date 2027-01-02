@@ -63,7 +63,7 @@ describe('the Foregate', () => {
     expect(ways(ash)).toBeGreaterThan(0);
   });
   it('loses its fences and sheds in the fire', () => {
-    const sheds = (t: Town) => { const some = t.homes.filter(outside).slice(0, 60), steps = closeUp(t, some, floorOf([]), { x0: -1e5, z0: -1e5, x1: 1e5, z1: 1e5 }); for (;;) { const s = steps.next(); if (s.done) return s.value.filter((p) => p.shape === 'body' && p.mat === 'wood' && p.h === 8).length; } };
+    const sheds = (t: Town) => { const some = t.homes.filter(outside).slice(0, 60), steps = closeUp(t, some, floorOf([]), { x0: -1e5, z0: -1e5, x1: 1e5, z1: 1e5 }); for (;;) { const s = steps.next(); if (s.done) return s.value.filter((p) => p.shape.startsWith('yards:')).length; } };
     expect(sheds(whole)).toBeGreaterThan(5);
     expect(sheds(ash)).toBe(0);
   });
