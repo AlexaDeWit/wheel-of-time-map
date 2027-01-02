@@ -3,15 +3,14 @@
 /** What a part is for. It decides when the part is drawn. */
 export const enum Use {
   Mark,   // always, however far away
-  House,  // until it comes to a few pixels
+  House,  // until a whole piece of town comes to a pixel: the same walls and roof from the street to there
   Wall,   // once the town is big enough on screen
   Field,  // near by only
   Ground, // the floor, paving and canals: near by, close.ts lays finer ones
-  Quarter, // blocks that stand for some houses from far off, and
-  Ward,    // for more of them from farther still: see blocks.ts
+  Ward,   // blocks that stand for the houses of a piece of town from there on: see blocks.ts
 }
 /** How many uses there are. */
-export const USES = 7;
+export const USES = 6;
 /** Roofs in a row just meet: a gable is drawn a little wider than it is told. */
 export const EAVES = 0.943;
 /** How big a house's own shape looks, in feet, when it begins to come in: what makes it differ from its terrace.

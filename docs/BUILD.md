@@ -182,6 +182,7 @@ On 31 December 2026 Alexandra asked threads to build on their own and not wait f
 | World tools' tests | if the world or its tools changed | yes | a guessed place that didn't say so |
 | The built page opens and draws (`OPENS_ONLY` in `tools/flight/run.mjs`) | if the map can change | yes, and once it is live | WebGPU breaking down on start |
 | Baking the real world, and the copy to download | no | yes | needed for a publish anyway |
+| Laying out all 325 towns ahead of time, in every state the story leaves them in | no | yes, some 3 minutes | needed for a publish anyway, and a town that can't be laid out at some date shows here first |
 
 - **Nothing on GitHub measures drawing.** Its machines have no graphics card. Of some 25 flights that failed there, nearly all failed because the machine was slow. Speed and smoothness are measured on a real graphics card with the recorder (`?record`).
 - **The phone holds nothing up.**

@@ -24,8 +24,8 @@ export const WET = -9;
 // in `uSeen`. look() in index.ts leaves out blocks that come to nothing here, and must use the same numbers.
 /** Feet from the eye at which something one foot big begins to show. */
 export const uSeen = uniform(300).setGroup(renderGroup);
-/** Feet from the eye at which houses have given way to the blocks of a quarter, and those to the blocks of a ward. */
-export const uBlocks = uniform(new Vector2(15_000, 50_000)).setGroup(renderGroup);
+/** Feet from the eye at which houses have given way to the blocks that stand for them. */
+export const uWards = uniform(150_000).setGroup(renderGroup);
 /** A block has risen by this share of that distance, before the houses inside it begin to sink. */
 export const RISEN = 0.8;
 /** Height of the camera, in the scene's miles. */
@@ -55,10 +55,12 @@ export const grown = (big: F, feet: F, seed: F): F => {
   const from = big.mul(uSeen).mul(float(1).sub(seed.mul(SPREAD)));
   return ease(from.sub(feet).div(from.mul(0.5)));
 };
-/** What blocks replace sinks into the ground between RISEN and all of a distance, each at its own. */
-const sunk = (feet: F, by: F, seed: F): F => ease(feet.div(by).sub(float(RISEN).add(seed.mul(0.1))).div(1 - RISEN - 0.1));
+/** What blocks replace sinks into the ground between RISEN and all of that distance, each at its own. */
+const sunk = (feet: F, seed: F): F => ease(feet.div(uWards).sub(float(RISEN).add(seed.mul(0.1))).div(1 - RISEN - 0.1));
 /** And they rise just before. */
-const risen = (feet: F, by: F, seed: F): F => ease(feet.div(by).sub(float(RISEN - 0.2).add(seed.mul(0.1))).div(0.1));
+const risen = (feet: F, seed: F): F => ease(feet.div(uWards).sub(float(RISEN - 0.2).add(seed.mul(0.1))).div(0.1));
+/** Things come one by one as `all` goes from 0 to 1. */
+const oneByOne = (all: F, seed: F): F => ease(all.mul(1.6).sub(seed.mul(0.6)));
 /** The same as grown() for one of a town's far parts, which shows while its order is within the share its district draws. */
 const within = (order: F, share: F): F => select(share.greaterThan(0), ease(share.mul(1 + EASE).sub(order).div(share.mul(EASE))), 0);
 
@@ -74,10 +76,10 @@ function standing({ own: [ax, more, place, elev, far], slot: [t0, t1, t2] }: Thi
   const root = rootAt(mix(elev.y, elev.x, own)).toVar() as V3;
   const shows = select(lod.x.equal(0), 1, grown(abs(lod.x), feet, seedOf(at)).mul(t1.w)).toVar();
   const shared = (share: F) => within(place.w, share);
-  const come = ease(t1.z.mul(1.6).sub(seed.mul(0.6))).toVar() as F; // a town that has just been laid out comes up house by house
-  const size = come.mul(select(use.equal(Use.House), select(t2.x.greaterThan(0), float(1).sub(sunk(feet, uBlocks.x, seed)), 0), select(use.equal(Use.Quarter), risen(feet, uBlocks.x, seed).mul(float(1).sub(sunk(feet, uBlocks.y, seed))), select(use.equal(Use.Ward), risen(feet, uBlocks.y, seed).max(t0.z), select(use.equal(Use.Field), shared(t2.y), select(use.equal(Use.Ground), shows.mul(shared(t2.z)), select(use.equal(Use.Wall), shows.mul(t2.w), shows))))))).toVar() as F;
+  const come = oneByOne(t1.z as F, seed).toVar() as F; // a town that has just been laid out comes up house by house
+  const size = come.mul(select(use.equal(Use.House), select(t2.x.greaterThan(0), float(1).sub(sunk(feet, seed)).mul(oneByOne(t0.z as F, seed)), 0), select(use.equal(Use.Ward), risen(feet, seed), select(use.equal(Use.Field), shared(t2.y), select(use.equal(Use.Ground), shows.mul(shared(t2.z)), select(use.equal(Use.Wall), shows.mul(t2.w), shows)))))).toVar() as F;
   // Houses and blocks keep their width, and rise from the ground or sink into it. Grass is too thin for that.
-  const stands = use.equal(Use.House).or(use.greaterThan(4.5).and(use.lessThan(6.5))).and(ax.w.greaterThan(4 * FT));
+  const stands = use.equal(Use.House).or(use.equal(Use.Ward)).and(ax.w.greaterThan(4 * FT));
   return { ax, az, first: elev.z, kind, paint: place.z, paintFar: far.x, lod, t1, use, seed, dry, own, root, size, come, stands };
 }
 /** The card's choice: out of sight or not grown at all, or else its own kind. */
@@ -92,8 +94,8 @@ function pick(t: Thing) {
 }
 /** A colour out of the one number that colourSteps() packs it into. */
 const unpacked = (packs: F): V3 => { const root = vec3(mod(packs, 256), mod(floor(packs.div(256)), 256), floor(packs.div(65536))).div(127).toVar(); return root.mul(root) as unknown as V3; };
-/** Puts a part on the ground. A town covers the same ground from every height. Houses too
- *  small to tell apart give way to blocks in their place. */
+/** Puts a part on the ground. A town covers the same ground from every height. Where houses
+ *  are too small to see, blocks stand in their place. */
 const placing = (pool: Picked): Placing => (p0) => {
   const { uExaggeration } = sceneUniforms, band = attribute<'float'>('aBand', 'float');
   const { ax, az, first, paint, paintFar, lod, t1, use, seed, own, root, size, come, stands } = standing(pool.thing());
@@ -192,7 +194,7 @@ export function* stocked(numbers: Numbers, kinds: readonly number[], mats: reado
 export function stockedNow(...of: Parameters<typeof stocked>): Stock { for (const steps = stocked(...of);;) { const step = steps.next(); if (step.done) return step.value; } }
 
 /** How much of a stock to draw, by use. */
-export interface Show { houses: number; quarters?: number; wards?: number; walls: number; fields: number; ground: number }
+export interface Show { houses: number; wards?: number; walls: number; fields: number; ground: number }
 /** Blocks there can be on the card at once: all of a great city, and everything near the camera in full, with some to spare for a
  *  turn of the head. A street in Tar Valon shows 8,500 on low and 15,000 on high, and a full turn in Caemlyn needs 18,500 and 23,000. Each
  *  takes 2.5 KB, so there is room for START of them until a city needs more. */
@@ -215,7 +217,7 @@ function blocksOf(s: Stock, show: Show): number[] {
   const out: number[] = [];
   let last = -1;
   for (let use: Use = 0; use < USES; use++) {
-    const n = upTo(s, use, use === Use.House ? show.houses : use === Use.Wall ? show.walls : use === Use.Field ? show.fields : use === Use.Ground ? show.ground : use === Use.Quarter ? show.quarters ?? 0 : use === Use.Ward ? show.wards ?? 0 : 1), from = use === 0 ? 0 : s.ends[use - 1];
+    const n = upTo(s, use, use === Use.House ? show.houses : use === Use.Wall ? show.walls : use === Use.Field ? show.fields : use === Use.Ground ? show.ground : use === Use.Ward ? show.wards ?? 0 : 1), from = use === 0 ? 0 : s.ends[use - 1];
     if (n) for (let b = Math.max(last + 1, Math.floor(from / BLOCK)); b * BLOCK < from + n; b++) out.push((last = b));
   }
   return out;

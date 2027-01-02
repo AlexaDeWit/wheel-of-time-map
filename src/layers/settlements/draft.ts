@@ -26,7 +26,7 @@ import { gistOf } from './gist';
 import type { When } from '../../story/when';
 
 /** What is asked for. A town goes by the number in `key`, a new one each time it is laid out. */
-export interface TownOrder { key: number; place: Place; site: Site; /** The map's date. */ now?: When; /** From so far off that no house shows, nor the smaller blocks: they stay here. */ distant?: boolean;
+export interface TownOrder { key: number; place: Place; site: Site; /** The map's date. */ now?: When; /** From so far off that no house shows: they stay here. */ distant?: boolean;
   /** Keeps the plan for its districts and sends no numbers of it back: for a town that the page has from elsewhere (`check`), or that another worker sends (`plan`). */ quiet?: 'check' | 'plan';
   /** Its streets will be wanted as soon as it stands, so that other workers should have its plan by then. */ soon?: boolean }
 /** `wet` are `n` by `n` points of the district's square, 1 where there is water now. Without it, the plan's own word holds. */
@@ -36,8 +36,8 @@ export interface CloseOrder { key: number; district: number; /** Its paving inst
 export interface Square { x: number; z: number; half: number }
 export interface DistrictNumbers extends Square {
   far: Numbers; houses: number; others: number; fields: number; ground: number;
-  /** Parts of its blocks: for quarters, and for wards. */
-  amount: [number, number];
+  /** Blocks that stand for its houses from far off. */
+  wards: number;
   /** Is there something that close() draws more finely? */
   lived: boolean;
   /** Has it paving? */
@@ -144,11 +144,10 @@ export class Draughtsman {
       if (!names) continue;
       const count = (use: Use) => part.reduce((k, p) => k + (p.use === use ? 1 : 0), 0), houses = distant ? 0 : count(Use.House), fields = count(Use.Field), ground = count(Use.Ground);
       const more = yield* blocks([...homes, ...loose(part)], square.x - square.half, square.z - square.half, square.half * 2, plan.blocked);
-      const amount = [Use.Quarter, Use.Ward].map((u) => (distant && u === Use.Quarter ? 0 : more.filter((p) => p.use === u).length)) as [number, number];
       const others = part.length - count(Use.House) - fields - ground;
       part.push(...more);
-      const sent = distant ? part.filter((p) => p.use !== Use.House && p.use !== Use.Quarter) : part;
-      out.push({ ...square, far: yield* numberSteps(sent, ...names), houses, fields, ground, others, amount, lived: homes.length > 0 || details.length > 0 || !!things || (plan.urban && !!floor), paved: !!laying && square.half === size / 2 /* not the large ones, which hold fields alone */ && paves(laying, cellOf(square)) });
+      const sent = distant ? part.filter((p) => p.use !== Use.House) : part;
+      out.push({ ...square, far: yield* numberSteps(sent, ...names), houses, fields, ground, others, wards: more.length, lived: homes.length > 0 || details.length > 0 || !!things || (plan.urban && !!floor), paved: !!laying && square.half === size / 2 /* not the large ones, which hold fields alone */ && paves(laying, cellOf(square)) });
     }
     return out;
   }

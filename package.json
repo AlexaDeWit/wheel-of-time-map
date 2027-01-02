@@ -17,6 +17,7 @@
     "test": "npm run testworld && vitest run",
     "bake": "node tools/roads/run.mjs --bake",
     "roads": "node tools/roads/run.mjs",
+    "towns": "node tools/towns/run.mjs",
     "harbours": "node tools/roads/run.mjs --harbours",
     "check:tools": "python3 tools/check/run.py",
     "flight": "node tools/flight/run.mjs",
