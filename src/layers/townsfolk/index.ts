@@ -8,8 +8,7 @@ import { warmth } from '../../core/shader';
 import type { Crowd, Person } from '../../people/crowd';
 import type { Folk, Look } from '../../people/format';
 import type { MoveName } from '../../people/moves';
-import type { Order, Sewn } from '../../people/sewn';
-import DressWorker from '../../people/dress.worker?worker&inline';
+import { dressed, type Dressed } from '../../people/dresser';
 import { allStreets, type Streets } from '../settlements/footprint';
 import { hashText } from '../settlements/random';
 import { atDoor, peopled, standOf, stretches, type Does, type Loop, type Stand, type Stretch, type Walker } from './rounds';
@@ -32,9 +31,9 @@ interface Town { on: Streets; dress: string; size: Size; /** Their miles from th
 
 /** What is only loaded once somebody comes near a street. */
 type Kit = typeof import('./wardrobe');
-let ctx: Ctx, kit: Kit | null = null, asked = false, crowd: Crowd | null = null, worker: Worker | null = null, gone = true;
+let ctx: Ctx, kit: Kit | null = null, asked = false, crowd: Crowd | null = null, gone = true;
 /** What was sewn, by people, and which of them can be drawn. */
-let sewn = new Map<string, Sewn>(), wanted = new Set<string>(), ready = new Set<string>();
+let sewn = new Map<string, Dressed>(), wanted = new Set<string>(), ready = new Set<string>();
 let towns = new Map<Streets, Town>(), live = new Set<Group>(), queue: Group[] = [], now = 0, wait = 0, grounds = 0, reads = 0, counted = false, stop: (() => void) | undefined;
 const ahead = new Vector3(), stand: Stand = { x: 0, z: 0, yaw: 0, a: 0, b: 0, k: 0 }, mid = { x: 0, y: 0, z: 0 };
 
@@ -46,24 +45,15 @@ function load() {
   if (asked) return;
   asked = true;
   const mine = ctx;
-  void import('./wardrobe').then((m) => {
-    if (gone || ctx !== mine) return;
-    kit = m;
-    try {
-      worker = new DressWorker();
-      worker.onmessage = ({ data }: MessageEvent<Sewn>) => take(data);
-      worker.onerror = () => { worker?.terminate(); worker = null; for (const w of wanted) if (!sewn.has(w)) sew(w); };
-    } catch { worker = null; }
-  });
+  void import('./wardrobe').then((m) => { if (!gone && ctx === mine) kit = m; });
 }
 function sew(folk: string) {
-  const order: Order = { folk, bones: ![...sewn.values()].some((s) => s.bones) };
-  if (worker) worker.postMessage(order); else take(kit!.sewn(order));
+  const mine = ctx;
+  void dressed(folk).then((d) => { if (gone || ctx !== mine) return; sewn.set(folk, d); void open(ctx.style); });
 }
-function take(data: Sewn) { if (gone) return; sewn.set(data.folk, data); void open(ctx.style); }
 /** Hands the crowd what it has not had yet. Nobody appears before their shaders are there. */
 async function open(style: StylePack) {
-  const bones = [...sewn.values()].find((s) => s.bones)?.bones;
+  const bones = sewn.values().next().value?.bones;
   if (!bones || !kit) return;
   if (!crowd) {
     const cloth = await kit.clothOf(style.id);
@@ -208,7 +198,7 @@ const townsfolk: Layer = {
     void open(style);
   },
   dispose() {
-    gone = true; stop?.(); document.removeEventListener('visibilitychange', onShow); worker?.terminate(); worker = null; waits(false);
+    gone = true; stop?.(); document.removeEventListener('visibilitychange', onShow); waits(false);
     crowd?.dispose(); crowd = null; kit = null; asked = false;
     sewn = new Map(); wanted = new Set(); ready = new Set(); towns = new Map(); live = new Set(); queue = []; lifts = new WeakMap(); closets.clear(); wait = 0;
   },

@@ -1,4 +1,4 @@
-import { book, guess, type Folk } from '../format';
+import { book, guess, inferred, type Folk } from '../format';
 
 const folk: Folk = {
   id: 'ogier', name: 'The Ogier', people: 'ogier',
@@ -12,7 +12,7 @@ const folk: Folk = {
       id: 'man', name: 'A man', build: { frame: 'man', girth: 1.14 }, tall: [9.4, 10.2], weight: 3, moves: ['stand', 'walk', 'talk'],
       dyes: { a: ['navy', 'brown', 'darkgreen', 'gray'], c: ['graybrown', 'charcoal', 'brown'] },
       wear: (t) => t.flesh().breeches('c', { baggy: 0.1, to: 0.62 }).boots('darkleather', { to: 0.27, toe: 1.1 }).coat({ hem: 0.2, flare: 0.42, buttons: 'brass' }).hair('full').ogier(),
-      says: [book('Young men shave. They wear plain coats that button to the neck and flare about the knees, over baggy trousers and high boots with wide toes.', 'TGH 35', 'EotW 36')],
+      says: [book('Young men shave. They wear plain coats that button to the neck and flare about the knees.', 'TGH 35'), inferred('Baggy trousers, and high boots with wide toes.', 'One young man abroad wears them.', 'EotW 36')],
     },
     {
       id: 'worker', name: 'A man at work', build: { frame: 'man', girth: 1.18 }, tall: [9.4, 10.2], weight: 2, moves: ['hoe'],
@@ -23,13 +23,13 @@ const folk: Folk = {
     {
       id: 'young-woman', name: 'A young woman', build: { frame: 'woman', girth: 1.06 }, tall: [8.2, 9], weight: 2, moves: ['stand', 'walk'],
       dyes: { a: ['green', 'blue', 'mustard'], d: ['darkgreen', 'green', 'navy'], e: ['rose', 'yellow', 'white'] },
-      wear: (t) => t.flesh().shoes('leather').dress({ hem: 0.05, flare: 0.38 }).cloak('d', { trim: 'e', open: 46 }).hair('back').long(0.74).ogier(),
-      says: [book('A long dress and a cloak worked with flowers. Younger women have the needlework on the cloak alone.', 'TGH 35'), book('Women\'s ears and noses are finer than men\'s.', 'TGH 35')],
+      wear: (t) => t.flesh().shoes('leather').dress({ hem: 0.05, flare: 0.38 }).cloak('d', { trim: 'e', open: 46 }).hair('back').long(0.74).flowers('e').ogier(),
+      says: [book('A long dress and a cloak worked with flowers. Younger women have the needlework on the cloak alone.', 'TGH 35'), book('Many women have flowers in their hair.', 'TGH 35'), book('Women\'s ears and noses are finer than men\'s.', 'TGH 35')],
     },
     {
       id: 'woman', name: 'A grown woman', build: { frame: 'woman', girth: 1.12 }, tall: [8.4, 9.2], weight: 2, moves: ['stand', 'walk', 'talk'],
       dyes: { a: ['blue', 'plum', 'rust', 'teal'], d: ['yellow', 'cream', 'rose'] },
-      wear: (t) => t.flesh().shoes('leather').dress({ hem: 0.05, flare: 0.42, trim: 'd' }).scrolls('d', { off: 0.05, n: 3, low: 0.63, high: 0.82 }).hair('back').bun().ogier(),
+      wear: (t) => t.flesh().shoes('leather').dress({ hem: 0.05, flare: 0.42, trim: 'd' }).scrolls('d', { off: 0.05, n: 3, low: 0.63, high: 0.82 }).hair('back').bun().flowers('d').ogier(),
       says: [book('Older women wear embroidered dresses.', 'TGH 35')],
     },
     {

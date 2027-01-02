@@ -4,15 +4,16 @@ const folk: Folk = {
   id: 'sea-folk', name: 'The Sea Folk', people: 'seafolk',
   skin: ['skin7', 'skin8', 'skin7', 'skin6'], hair: ['hairblack'],
   says: [
-    book('Dark skin, darker than that of most Tairens, straight black hair, and tattooed hands.', 'TSR 19', 'ACoS 13'),
-    book('Men wear no shirt, and nobody wears shoes. Both wear chains and earrings, and some women a ring in the nose.', 'TSR 19', 'ACoS 13'),
-    guess('The tattoos are not drawn.', 'They are too fine for these figures. The books tell of a star with six points between thumb and finger.'),
+    book('Dark skin, darker than that of most Tairens, black hair that is mostly straight, and tattooed hands.', 'TSR 19', 'ACoS 13'),
+    book('Aboard ship the men wear no shirt and nobody wears shoes. Men shave. Both wear chains and earrings, and some women a ring in the nose.', 'TSR 19', 'ACoS 13'),
+    book('A star with six points is tattooed by the right thumb, and the left hand shows the clan.', 'TGH pro'),
+    guess('The tattoos are not drawn.', 'They are too fine for these figures.'),
   ],
   looks: [
     {
       id: 'deckhand', name: 'A deckhand', build: { frame: 'man', girth: 1.03 }, tall: [5.5, 6.1], weight: 3, moves: ['stand', 'walk', 'talk'],
       dyes: { c: ['charcoal', 'navy', 'darkbrown'], d: ['red', 'yellow', 'teal', 'green'] },
-      wear: (t) => t.flesh({ trunk: true, arms: true }).breeches('c', { baggy: 0.15, to: 0.9 }).barefoot().sash('d').hair('short').earrings('gold').chains('gold', { n: 2, low: 0.76, wide: 40 }),
+      wear: (t) => t.flesh({ trunk: true, arms: true }).breeches('c', { baggy: 0.15, to: 0.9 }).barefoot().sash('d').hair('short').earrings('gold', { n: 2 }).chains('gold', { n: 2, low: 0.76, wide: 40 }),
       says: [book('Baggy breeches of a dark, oiled cloth, open at the ankle and held by a narrow, colorful sash.', 'TSR 19')],
     },
     {
@@ -25,25 +26,25 @@ const folk: Folk = {
       id: 'sailmistress', name: 'A Sailmistress', build: { frame: 'woman' }, tall: [5.1, 5.7], weight: 0.6, moves: ['stand', 'walk'],
       dyes: { b: ['blue', 'green', 'yellow', 'crimson'], d: ['red', 'sky', 'gold'], hair: ['hairblack', 'hairgray', 'hairblack'] },
       wear: (t) => t.flesh().shirt('b', { hem: 0.56, sleeves: { loose: 0.1 } }).breeches('b', { baggy: 0.15, to: 0.9 }).barefoot().sash('d').hair('back').long(0.74).earrings('gold', { n: 2 }).noseChain('gold').chains('gold', { n: 2, low: 0.74, wide: 36 }),
-      says: [book('Brocaded silk in one color, several rings in each ear, and a fine chain from the nose ring to an earring, hung with small golden medallions.', 'TSR 19', 'ACoS 13')],
+      says: [book('Brocaded silk, often in one color, several rings in each ear, and a fine chain from the nose ring to an earring, hung with small golden medallions.', 'TSR 19', 'ACoS 13')],
     },
     {
       id: 'cargomaster', name: 'A Cargomaster', build: { frame: 'man', girth: 1.12 }, tall: [5.5, 6], weight: 0.5, moves: ['stand', 'walk', 'talk'],
       dyes: { c: ['green', 'blue', 'crimson'], d: ['red', 'yellow'], hair: ['hairgray', 'hairblack'] },
-      wear: (t) => t.flesh({ trunk: true, arms: true }).breeches('c', { baggy: 0.15, to: 0.9 }).barefoot().sash('d').belt('leather', { knife: true, y: 0.6, off: 0.1 }).hair('short').earrings('gold', { n: 2 }).chains('gold', { n: 3, low: 0.72, wide: 40 }),
-      says: [book('One has loose silk breeches, four gold rings in each ear, three heavy chains, and knives in his sash.', 'TSR 19')],
+      wear: (t) => t.flesh({ trunk: true, arms: true }).breeches('c', { baggy: 0.15, to: 0.9 }).barefoot().sash('d').hair('short').earrings('gold', { n: 2 }).chains('gold', { n: 3, low: 0.72, wide: 40 }),
+      says: [book('One has loose silk breeches, four gold rings in each ear, three heavy chains, and two curved knives in his sash.', 'TSR 19'), guess('The knives and half of the rings are left out.', 'They are too fine for these figures.')],
     },
     {
       id: 'porter', name: 'A hand with a load', build: { frame: 'man', girth: 1.08 }, tall: [5.5, 6.1], weight: 1.5, moves: ['shoulder'],
       dyes: { c: ['charcoal', 'darkbrown'], d: ['green', 'red', 'mustard'] },
       wear: (t) => t.flesh({ trunk: true, arms: true }).breeches('c', { baggy: 0.15, to: 0.9 }).barefoot().sash('d').hair('short').earrings('gold').sack('undyed'),
-      says: [inferred('Cargo on his shoulder.', 'They are the greatest traders of the sea. The sack is a guess.', 'TSR 19')],
+      says: [inferred('Cargo on his shoulder.', 'They live by trade. The sack is a guess.', 'TSR 19')],
     },
     {
       id: 'parasol', name: 'A parasol bearer', build: { frame: 'man' }, tall: [5.6, 6.1], weight: 0.25, moves: ['guard'],
       dyes: { d: ['yellow', 'green'], e: ['red', 'blue'] },
       wear: (t) => t.flesh({ trunk: true, arms: true }).breeches('navy', { baggy: 0.15, to: 0.9 }).barefoot().sash('d').hair('short').earrings('gold').parasol('e', 'gold', 2),
-      says: [book('A fringed parasol with two tiers is carried for the Wavemistress of a clan.', 'LoC 5', 'KoD 22')],
+      says: [book('A fringed parasol with two tiers is carried for the Wavemistress of a clan.', 'LoC 5', 'KoD 20'), guess('Who carries it, and that he dresses like the crew.', 'The bearers are named, but not described.')],
     },
     {
       id: 'old-man', name: 'An old man', build: { frame: 'elder' }, tall: [5.2, 5.7], weight: 0.6, moves: ['sit', 'stand'],

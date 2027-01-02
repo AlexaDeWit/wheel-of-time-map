@@ -18,7 +18,7 @@ const folk: Folk = {
       id: 'townsman', name: 'A well-to-do townsman', build: { frame: 'man' }, tall: [5.5, 6], weight: 1.5, where: 'town', moves: ['stand', 'walk', 'talk'],
       dyes: { a: ['navy', 'crimson', 'darkgreen', 'brown'], c: ['charcoal', 'graybrown'], d: ['gold', 'cream', 'sky'] },
       wear: (t) => t.flesh().shirt('cream', { sleeves: { loose: 0.12, cuff: 'd' } }).breeches('c', { to: 0.62 }).boots('black').vest('a', { hem: 0.29, open: 6, trim: 'd' }).scrolls('d', { off: 0.1, n: 3, low: 0.62, high: 0.8, wide: 44 }).hair('back'),
-      says: [book('Full sleeves, and intricate patterns from the shoulder to the waist.', 'TGH 29')],
+      says: [book('Intricate patterns from the shoulder to the waist.', 'TGH 29'), inferred('Full sleeves.', 'A local servant in the great house of Falme has them.', 'TGH 29')],
     },
     {
       id: 'townswoman', name: 'A townswoman', build: { frame: 'woman' }, tall: [5.1, 5.6], weight: 2, where: 'town', moves: ['walk', 'stand', 'listen'],
@@ -28,14 +28,14 @@ const folk: Folk = {
     },
     {
       id: 'farmer', name: 'A farmer', build: { frame: 'man' }, tall: [5.5, 6], weight: 2.5, moves: ['walk', 'stand', 'talk'],
-      dyes: { c: ['graybrown', 'brown', 'gray'], e: ['brown', 'charcoal'] },
-      wear: (t) => t.flesh().breeches('c', { baggy: 0.05, to: 0.62 }).boots('leather').coat({ hem: 0.3, ink: 'tan', flare: 0.12, trim: 'cream', loose: 0.09 }).scrolls('red', { off: 0.165, n: 1, low: 0.69, high: 0.79, wide: 46 }).furCollar('cream').hair('short').hat('leather', 'e'),
-      says: [book('A long sheepskin coat with the fleece turned in, and bright red spirals stitched across the breast.', 'TGH 42'), guess('The cap.', 'The books don\'t say.')],
+      dyes: { c: ['graybrown', 'brown', 'gray'], e: ['brown', 'charcoal'], f: ['red', 'blue'] },
+      wear: (t) => t.flesh().breeches('c', { baggy: 0.05, to: 0.62 }).boots('leather').coat({ hem: 0.3, ink: 'tan', flare: 0.12, trim: 'cream', loose: 0.09 }).scrolls('f', { off: 0.165, n: 1, low: 0.69, high: 0.79, wide: 46 }).furCollar('cream').hair('short').hat('leather', 'e'),
+      says: [book('Two visitors dress as country folk in long sheepskin coats with the fleece turned in, and bright red spirals stitched across the breast. A borrowed coat has blue ones.', 'TGH 42', 'TGH 44'), guess('The cap.', 'The books don\'t say.')],
     },
     {
       id: 'farmwife', name: 'A farmwife', build: { frame: 'woman' }, tall: [5.1, 5.6], weight: 2.5, moves: ['stand', 'walk', 'talk'],
-      dyes: { a: ['gray', 'brown', 'blue'], d: ['undyed', 'red', 'mustard'] },
-      wear: (t) => t.flesh().shoes('leather').dress({ hem: 0.05, flare: 0.3 }).coat({ hem: 0.3, ink: 'tan', flare: 0.34, trim: 'cream', loose: 0.08 }).scrolls('red', { off: 0.155, n: 1, low: 0.69, high: 0.79, wide: 46 }).furCollar('cream').hair('back').kerchief('d', { cover: true }),
+      dyes: { a: ['gray', 'brown', 'blue'], d: ['undyed', 'red', 'mustard'], f: ['red', 'blue'] },
+      wear: (t) => t.flesh().shoes('leather').dress({ hem: 0.05, flare: 0.3 }).coat({ hem: 0.3, ink: 'tan', flare: 0.34, trim: 'cream', loose: 0.08 }).scrolls('f', { off: 0.155, n: 1, low: 0.69, high: 0.79, wide: 46 }).furCollar('cream').hair('back').kerchief('d', { cover: true }),
       says: [book('The same sheepskin coat on a country woman.', 'TGH 42', 'TGH 43'), guess('The scarf.', 'The books don\'t say.')],
     },
     {

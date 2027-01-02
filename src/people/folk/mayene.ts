@@ -2,9 +2,9 @@ import { book, guess, inferred, type Folk } from '../format';
 
 const folk: Folk = {
   id: 'mayene', name: 'Mayene', people: 'mayener',
-  skin: ['skin3', 'skin4', 'skin2', 'skin3'], hair: ['hairblack', 'hairdark', 'hairdark', 'hairbrown'],
+  skin: ['skin3', 'skin4', 'skin2', 'skin3', 'skin6'], hair: ['hairblack', 'hairdark', 'hairdark', 'hairbrown'],
   says: [
-    guess('All but the soldiers\' dress.', 'The novels never describe what the townsfolk of Mayene wear. This map gives them light, colorful clothes that suit a warm port beside Tear.'),
+    guess('All but the soldiers\' dress.', 'The novels describe the soldiers and the ruler of Mayene, but not its townsfolk. This map gives them light, colorful clothes that suit a warm port beside Tear.'),
     guess('Their skin and hair.', 'The books describe few of them.'),
   ],
   looks: [
@@ -24,7 +24,7 @@ const folk: Folk = {
       id: 'townswoman', name: 'A townswoman', build: { frame: 'woman' }, tall: [5.1, 5.6], weight: 3, moves: ['stand', 'walk', 'talk'],
       dyes: { a: ['teal', 'sky', 'rose', 'yellow', 'green'], d: ['cream', 'gold'] },
       wear: (t) => t.flesh().shoes('leather').dress({ hem: 0.05, flare: 0.38, neck: 'square', belt: 'd' }).hair('back').long(0.76),
-      says: [inferred('A lower neck than is common farther north.', 'The ruler of the city dresses so. That others do is a guess.', 'TFoH 14')],
+      says: [inferred('A lower neck than is common farther north.', 'The ruler of the city dresses so. That others do is a guess.', 'LoC 17', 'LoC 19')],
     },
     {
       id: 'winged-guard', name: 'A Winged Guard', build: { frame: 'man', girth: 1.06 }, tall: [5.6, 6.2], weight: 0.6, moves: ['guard'],

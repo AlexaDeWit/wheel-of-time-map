@@ -81,17 +81,15 @@ export function peopled({ pts, width, long, seed }: Stretch, much: number, solid
   if (!n) return out;
   const sides: number[] = [];
   for (let o = FIRST; o <= Math.max(FIRST, half - EDGE); o += APART) sides.push(o);
-  const walking = Math.round(n * (0.6 + 0.2 * rng())), rows = sides.map(() => 0);
-  for (let i = 0; i < walking; i++) rows[Math.floor(rng() * rows.length)]++;
-  rows.forEach((count, row) => {
-    if (!count) return;
+  const walking = Math.round(n * (0.6 + 0.2 * rng())), rings: Loop[] = [];
+  for (const off of sides) {
     // The longest part of it that is free on both sides.
-    const off = sides[row], free = line.map(([x, z, dx, dz]) => !solid(x - dz * off, z + dx * off, 1.2) && !solid(x + dz * off, z - dx * off, 1.2));
+    const free = line.map(([x, z, dx, dz]) => !solid(x - dz * off, z + dx * off, 1.2) && !solid(x + dz * off, z - dx * off, 1.2));
     let a = 0, b = 0;
     for (let i = 0, from = 0; i <= free.length; i++) if (!free[i]) { if (i - from > b - a) { a = from; b = i; } from = i + 1; }
     const round = Math.ceil((off + 1) / STEP); // room to turn in
     a += round; b -= round;
-    if ((b - a) * STEP < LEAST) return;
+    if ((b - a) * STEP < LEAST) continue;
     const ring: [number, number][] = [], way = line.slice(a, b);
     for (const [x, z, dx, dz] of way) ring.push([x - dz * off, z + dx * off]);
     const turn = ([x, z, dx, dz]: typeof way[number], s: 1 | -1) => { for (let i = 1; i < 6; i++) { const t = (i / 6) * Math.PI, c = Math.cos(t) * off * s, k = Math.sin(t) * off * s; ring.push([x - dz * c + dx * k, z + dx * c + dz * k]); } };
@@ -99,8 +97,15 @@ export function peopled({ pts, width, long, seed }: Stretch, much: number, solid
     for (const [x, z, dx, dz] of [...way].reverse()) ring.push([x + dz * off, z - dx * off]);
     turn(way[0], -1);
     const loop = even(ring);
-    for (let i = 0; i < loop.n; i++) if (solid(loop.at[i * 2], loop.at[i * 2 + 1], 0.6)) return;
-    const go = PACE[0] + (PACE[1] - PACE[0]) * rng(), fit = Math.min(count, Math.floor(loop.long / 5)), slack = loop.long / fit;
+    let clear = true;
+    for (let i = 0; i < loop.n && clear; i++) clear = !solid(loop.at[i * 2], loop.at[i * 2 + 1], 0.6);
+    if (clear) rings.push(loop);
+  }
+  // Everybody finds a place in the lanes that are free, so a street with things along its sides keeps its people.
+  const rows = rings.map(() => 0);
+  if (rings.length) for (let i = 0; i < walking; i++) rows[Math.floor(rng() * rows.length)]++;
+  rings.forEach((loop, row) => {
+    const count = rows[row], go = PACE[0] + (PACE[1] - PACE[0]) * rng(), fit = Math.min(count, Math.floor(loop.long / 5)), slack = loop.long / fit;
     for (let i = 0; i < fit; i++) out.push({ loop, from: (i + 0.7 * rng() * Math.max(0, 1 - 5 / slack)) * slack, go, yaw: 0, does: 'walk', order: rng(), seed: Math.floor(rng() * 1e6) });
   });
   for (let left = n - walking, tries = 0; left > 0 && tries < n * 3 + 6; tries++) {

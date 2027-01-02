@@ -12,13 +12,13 @@ const folk: Folk = {
       id: 'townsman', name: 'A townsman', build: { frame: 'man' }, tall: [5.5, 6], weight: 3, moves: ['talk', 'walk', 'stand'],
       dyes: { a: ['blue', 'gray', 'green', 'rust', 'brown'], c: ['charcoal', 'graybrown', 'darkbrown'] },
       wear: (t) => t.flesh().shirt('cream').breeches('c', { baggy: 0.05, to: 0.62 }).boots('darkleather').coat({ hem: 0.33, flare: 0.2, buttons: 'brass' }).hair('short').beard('shaven-lip'),
-      says: [book('A long coat with a raised collar, a beard and a bare upper lip. One man is described so, and the collar is said to be the fashion here.', 'LoC 16')],
+      says: [book('A long coat with a raised collar, a beard and a bare upper lip. Several men are described so.', 'LoC 16', 'ACoS 15')],
     },
     {
       id: 'townswoman', name: 'A townswoman', build: { frame: 'woman' }, tall: [5.1, 5.6], weight: 3, moves: ['stand', 'walk', 'listen'],
       dyes: { a: ['green', 'blue', 'rust', 'plum', 'teal'], d: ['cream', 'yellow', 'sky', 'red'], e: ['straw', 'undyed'] },
-      wear: (t) => t.flesh().shoes('a').bareLegs(0.6).dress({ hem: 0.11, flare: 0.36, neck: 'round' }).hair('back').bun().hat('brim', 'e', 'd').hatScarf('d'),
-      says: [book('Women seem to favor hats with a wide brim and a scarf that winds round the neck.', 'TDR 42'), book('A hem high enough to show the ankles and the slippers, on two women of Illian.', 'TGH pro', 'ACoS 41')],
+      wear: (t) => t.flesh().breeches('a', { to: 0.99 }).shoes('a').dress({ hem: 0.11, flare: 0.36, neck: 'round' }).hair('back').bun().hat('brim', 'e', 'd').hatScarf('d'),
+      says: [book('Women seem to favor hats with a wide brim and a scarf that winds round the neck.', 'TDR 42'), book('A hem high enough to show the slippers, on two women of Illian. One has stockings to match her dress.', 'TGH pro', 'ACoS 41')],
     },
     {
       id: 'dockman', name: 'A sailor ashore', build: { frame: 'man', girth: 1.1 }, tall: [5.4, 6], weight: 2, where: 'town', moves: ['shoulder', 'walk'],
@@ -28,15 +28,21 @@ const folk: Folk = {
     },
     {
       id: 'merchant', name: 'A merchant', build: { frame: 'man', girth: 1.18, belly: 0.7 }, tall: [5.4, 5.9], weight: 0.8, where: 'city', moves: ['stand', 'talk', 'walk'],
-      dyes: { a: ['green', 'crimson', 'navy'] },
-      wear: (t) => t.flesh().shirt('white').breeches('charcoal', { to: 0.62 }).boots('black').coat({ hem: 0.35, flare: 0.16, buttons: 'silver' }).hair('full').beard('shaven-lip'),
-      says: [inferred('A silk coat.', 'A ship\'s captain from Illian wears one in green when he has done well.', 'TSR 39')],
+      dyes: { a: ['brown', 'charcoal', 'navy', 'gray'], d: ['gold', 'cream'] },
+      wear: (t) => t.flesh().shirt('white').breeches('charcoal', { to: 0.62 }).boots('black').coat({ hem: 0.35, flare: 0.16, sleeves: { cuff: 'd' } }).hair('full').beard('shaven-lip'),
+      says: [book('Six merchants abroad wear somber coats and dresses with only a touch of embroidery.', 'WH 26')],
     },
     {
       id: 'lady', name: 'A lady', build: { frame: 'woman' }, tall: [5.1, 5.6], weight: 0.4, where: 'city', moves: ['stand', 'walk'],
       dyes: { a: ['crimson', 'plum', 'teal'], d: ['gold'] },
       wear: (t) => t.flesh().shoes('gold').bareLegs(0.6).dress({ hem: 0.12, flare: 0.46, neck: 'square', trim: 'd', belt: 'd' }).hair('back').bun().chains('gold', { n: 1, low: 0.77 }),
       says: [book('A scarlet dress with a low neck and a high hem over golden slippers marks one rich woman as Illian\'s.', 'TGH pro'), guess('The chain and the bun.', 'The books don\'t say.')],
+    },
+    {
+      id: 'companion', name: 'One of the Companions', build: { frame: 'man', girth: 1.06 }, tall: [5.7, 6.2], weight: 0.5, where: 'city', moves: ['guard'],
+      dyes: {},
+      wear: (t) => t.flesh({ fists: true }).breeches('charcoal', { to: 0.62 }).boots('black').coat({ hem: 0.42, ink: 'green', split: 5, sleeves: { cuff: 'yellow' } }).plate('steel').badge('gold', 'disc', 0.17).sword().hair('cropped').helmet('barred').spear(8),
+      says: [book('A green coat with yellow cuffs and a conical helmet with bars before the face.', 'TPoD 14'), guess('The gold disc on the breastplate, and the spear.', 'The glossary puts nine bees there, which are too small to draw. The spear suits a guard.')],
     },
     {
       id: 'old-man', name: 'An old man', build: { frame: 'elder' }, tall: [5.2, 5.7], weight: 0.7, moves: ['sit', 'stand'],

@@ -3,7 +3,7 @@ import { book, guess, inferred, type Folk } from '../format';
 const folk: Folk = {
   id: 'amadicia', name: 'Amadicia', people: 'amadician',
   skin: ['skin2', 'skin2', 'skin3', 'skin1'], hair: ['hairbrown', 'hairdark', 'hairlight', 'hairbrown'],
-  says: [guess('Fair to tanned skin, and mostly brown hair.', 'The books describe few of them.')],
+  says: [book('One group of captives from here is ruddy in the face.', 'CoT 9'), guess('Mostly brown hair.', 'The books describe few of them.')],
   looks: [
     {
       id: 'countryman', name: 'A countryman', build: { frame: 'man' }, tall: [5.5, 6], weight: 3, moves: ['walk', 'stand', 'talk'],
@@ -15,7 +15,7 @@ const folk: Folk = {
       id: 'bonnet', name: 'A woman in a deep bonnet', build: { frame: 'woman' }, tall: [5.1, 5.6], weight: 3, moves: ['carry'],
       dyes: { a: ['gray', 'brown', 'blue', 'green', 'russet'], b: ['cream', 'undyed', 'palegray', 'sky'] },
       wear: (t) => t.flesh().shoes('leather').dress({ hem: 0.05, flare: 0.36 }).hair('back').bonnet('b', 'a').basket('straw', 'rust'),
-      says: [book('Women wear bonnets so deep that they almost hide the face.', 'TFoH 9', 'TFoH 17'), book('Some carry baskets to market in a town that lies under the Seanchan.', 'KoD 12')],
+      says: [book('Women wear bonnets so deep that they almost hide the face.', 'TFoH 9', 'TFoH 18'), book('Some carry baskets to market in a town that lies under the Seanchan.', 'KoD 12')],
     },
     {
       id: 'townsman', name: 'A townsman', build: { frame: 'man' }, tall: [5.5, 6], weight: 2, where: 'town', moves: ['walk', 'talk', 'stand'],
@@ -27,13 +27,13 @@ const folk: Folk = {
       id: 'curls', name: 'A woman of fashion', build: { frame: 'woman' }, tall: [5.1, 5.6], weight: 0.6, where: 'town', moves: ['stand', 'walk'],
       dyes: { a: ['rose', 'sky', 'mustard', 'green'], d: ['crimson', 'navy', 'plum'] },
       wear: (t) => t.flesh().shoes('black').dress({ hem: 0.04, flare: 0.5, trim: 'cream', belt: 'd' }).hair('full').long(0.79),
-      says: [book('Long curls to the shoulder are the fashion here.', 'TFoH 9'), guess('The cut of the dress.', 'One passage only calls the fashions silly, and names large velvet bows.')],
+      says: [book('Long curls to the shoulder are the fashion here.', 'TFoH 9', 'LoC 9'), guess('The cut of the dress.', 'Ladies at court ride in bright silk and plumed hats, with long ringlets, and one visitor scorns the large velvet bows. Neither is drawn.')],
     },
     {
       id: 'soldier', name: 'A soldier of the King', build: { frame: 'man', girth: 1.05 }, tall: [5.6, 6.1], weight: 0.4, where: 'town', moves: ['guard'],
       dyes: {},
       wear: (t) => t.flesh({ fists: true }).breeches('graybrown', { to: 0.62 }).boots('darkleather').mail('steel', 0.38).cloak('blue', { open: 40, hood: 'none' }).hair('cropped').helmet('conical').spear(7.5),
-      says: [book('Mail, a conical steel cap and a blue cloak.', 'TFoH 13'), guess('The spear.', 'The passage names no weapon.')],
+      says: [book('Mail, a conical steel cap and a blue cloak.', 'TFoH 13'), guess('The spear, and a cloak without its Star and Thistle.', 'The passage names no weapon, and the badge is too fine to draw.')],
     },
     {
       id: 'whitecloak', name: 'A Child of the Light', build: { frame: 'man', girth: 1.05 }, tall: [5.6, 6.2], weight: 0.9, where: 'town', moves: ['stand', 'walk', 'talk'],
@@ -45,13 +45,13 @@ const folk: Folk = {
       id: 'old-woman', name: 'An old woman', build: { frame: 'elder', woman: true }, tall: [4.9, 5.3], weight: 0.7, moves: ['stand', 'sit'],
       dyes: { a: ['gray', 'darkbrown', 'navy'] },
       wear: (t) => t.flesh().shoes('leather').dress({ hem: 0.05, flare: 0.32 }).apron('white', { flare: 0.32, long: 0.05 }).hair('back').bonnet('palegray'),
-      says: [inferred('The same bonnet.', 'Girls and grown women of one farm all wear it.', 'ACoS 12')],
+      says: [inferred('The same bonnet.', 'Many women wear it, and no age is given.', 'TFoH 9')],
     },
     {
       id: 'girl', name: 'A girl', build: { frame: 'child' }, tall: [3.1, 4.4], weight: 1.2, moves: ['walk', 'stand'],
       dyes: { a: ['darkbrown', 'gray', 'navy'], b: ['cream', 'undyed'] },
       wear: (t) => t.flesh().shoes('leather').dress({ hem: 0.13, flare: 0.3 }).hair('back').bonnet('b'),
-      says: [book('A farmer\'s small girl wears a deep bonnet and dark, rough wool, like the rest of her family.', 'ACoS 12')],
+      says: [inferred('A bonnet like the women\'s.', 'The books don\'t describe the girls.', 'TFoH 9', 'KoD 12'), guess('The dark dress.', 'The books don\'t say.')],
     },
   ],
 };

@@ -4,27 +4,27 @@ const folk: Folk = {
   id: 'ghealdan', name: 'Ghealdan', people: 'ghealdanin',
   skin: ['skin2', 'skin3', 'skin2', 'skin3'], hair: ['hairdark', 'hairbrown', 'hairdark', 'hairlight'],
   says: [
-    guess('Almost all of their daily dress.', 'The novels describe the soldiers of Ghealdan, but hardly say what its people wear. This map gives them plain clothes of wool that fit both neighbors.'),
-    guess('Their skin and hair.', 'The books describe few of them.'),
+    guess('Almost all of their daily dress.', 'The novels describe the soldiers of Ghealdan, but say little of what its people wear. This map gives them plain clothes of wool that fit both neighbors.'),
+    inferred('Mostly fair.', 'One man is called dark for a Ghealdanin.', 'KoD 18'), guess('Their hair.', 'The books describe few of them.'),
   ],
   looks: [
     {
       id: 'villager', name: 'A villager', build: { frame: 'man' }, tall: [5.5, 6], weight: 3, moves: ['walk', 'talk', 'stand'],
       dyes: { a: ['brown', 'olive', 'russet', 'graybrown'], c: ['graybrown', 'gray', 'darkbrown'] },
-      wear: (t) => t.flesh().shirt('undyed').breeches('c', { baggy: 0.06, to: 0.62 }).boots('leather').coat({ hem: 0.42, open: 8 }).hair('short').hat('cap', 'c'),
-      says: [inferred('A plain farmer\'s coat and a cap.', 'One man in Samara wears such a coat and holds a cap in his hands.', 'TFoH 39')],
+      wear: (t) => t.flesh().shirt('undyed').breeches('c', { baggy: 0.06, to: 0.62 }).boots('leather').coat({ hem: 0.42, buttons: 'wood' }).hair('short').hat('cap', 'c'),
+      says: [book('The man of an inn in the village of Jarra has a coat with wooden buttons.', 'TDR 8'), inferred('A plain farmer\'s coat and a cap.', 'One man in Samara wears such a coat and holds a cap in his hands.', 'TFoH 39')],
     },
     {
       id: 'goodwife', name: 'A goodwife', build: { frame: 'woman' }, tall: [5.1, 5.6], weight: 3, moves: ['stand', 'walk', 'talk'],
       dyes: { a: ['gray', 'blue', 'rust', 'green', 'plum'], d: ['red', 'mustard', 'blue'] },
       wear: (t) => t.flesh().shoes('leather').dress({ hem: 0.05, flare: 0.38 }).apron('white', { flare: 0.38, long: 0.05 }).hair('back').bun().kerchief('d'),
-      says: [inferred('A plain dress with a white apron.', 'A cook in Samara wears gray with one.', 'TFoH 39'), inferred('A bright scarf.', 'A red one lies lost on the green of a village.', 'TDR 8')],
+      says: [inferred('A plain dress with a white apron.', 'A cook in Samara wears gray with one, though she may have come from elsewhere.', 'TFoH 39'), inferred('A bright scarf.', 'A red one lies lost on the green of a village.', 'TDR 8')],
     },
     {
       id: 'shopkeeper', name: 'A shopkeeper', build: { frame: 'man', girth: 1.14, belly: 0.5 }, tall: [5.4, 5.9], weight: 1.5, where: 'town', moves: ['talk', 'stand', 'walk'],
       dyes: { a: ['blue', 'navy', 'darkgreen'] },
       wear: (t) => t.flesh().shirt('cream').breeches('a', { to: 0.62 }).boots('leather').coat({ hem: 0.4, buttons: 'brass' }).hair('short'),
-      says: [inferred('A blue woolen coat and breeches.', 'A man in Samara who looks like a former shopkeeper wears them.', 'TFoH 39')],
+      says: [inferred('A blue woolen coat and breeches.', 'A man in Samara who looks like a former shopkeeper wears them, though he may have come from elsewhere.', 'TFoH 39')],
     },
     {
       id: 'maid', name: 'A young woman', build: { frame: 'woman' }, tall: [5.1, 5.6], weight: 1.5, moves: ['carry'],

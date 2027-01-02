@@ -47,6 +47,8 @@ who.z += speedOf(look, who, 'walk') * dt;    // feet don't slide at this speed
 crowd.update(camera, dt);                    // each frame
 ```
 
+On the live map, `dressed(folk)` in `src/people/dresser.ts` has the shapes and the bones sewn away from the page, once for all layers that ask. A layer makes a `Crowd` of its own, with its own limit. See `src/layers/townsfolk/index.ts`.
+
 `Crowd` knows nothing of human bones. It takes any table that `bake` in `rig.ts` makes, so animals can use it. Don't export anything named `then` from a module: it can't be imported lazily then.
 
 ## What they cost
