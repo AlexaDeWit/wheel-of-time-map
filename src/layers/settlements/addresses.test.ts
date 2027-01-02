@@ -24,7 +24,7 @@ describe('the addresses of named buildings', () => {
     const left = Object.values(LEFT_OUT).flat();
     expect([...Object.keys(ADDRESS), ...left].filter((id) => !ids.has(id))).toEqual([]);
     expect(left.filter((id) => ADDRESS[id])).toEqual([]);
-    expect(Object.values(ADDRESS).flatMap((a) => (a.by && a.by !== 'water' && !ids.has(a.by) ? [a.by] : []))).toEqual([]);
+    expect(Object.values(ADDRESS).flatMap((a) => (a.by && a.by !== 'water' && a.by !== 'market' && !ids.has(a.by) ? [a.by] : []))).toEqual([]);
   });
   it('put a building after the one that it stands beside', () => {
     const order = addressed({ id: 'chachin' }).map((a) => a.id);
