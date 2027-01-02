@@ -1,4 +1,5 @@
 {
-  "note": "Past the Eldar, the road north from Ebou Dar now fits the days that Luca's wagons take on it. The Damona Mountains stand further east, and Canluum lies close to the Blight. Most of the exact spots are still our guesses.",
-  "at": ["jurador", "malvide-narrows", "hinderstap", "canluum"]
+  "note": "The road north from Ebou Dar is as long as Luca’s wagons find it, which has pushed the Damona Mountains east. Canluum has moved up close to the Blight. Few books count in miles, so most of this is our best reckoning.",
+  "at": ["jurador", "malvide-narrows", "hinderstap", "canluum"],
+  "release": 25
 }

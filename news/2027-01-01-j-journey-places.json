@@ -1,4 +1,5 @@
 {
-  "note": "Six more places from the characters' journeys are on the map, among them World's End, Blood Springs and King's Crossing. The books say roughly where each one lies; the exact spots are our guesses. Altara now reaches north to the border with Andor there.",
-  "at": ["worlds-end-cliff-top", "blood-springs", "kings-crossing", "algarins-manor"]
+  "note": "Six places from the journeys have found their spot, World’s End and Blood Springs among them. The books tell roughly where each one lies and leave the last miles to us. Altara reaches up to meet Andor at King’s Crossing.",
+  "at": ["worlds-end-cliff-top", "blood-springs", "kings-crossing", "algarins-manor"],
+  "release": 25
 }

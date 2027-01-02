@@ -1,1 +1,5 @@
-{ "note": "Seven walled towns have their gates: Caemlyn’s high arches, the triple Jangai Gates of Cairhien, and Lugard’s, with the wall fallen down beside it. The books describe the gates and name some sides. Which road the others stand on is a guess.", "at": ["caemlyn", "cairhien-city", "lugard", "ebou-dar", "baerlon", "fal-dara", "samara"] }
+{
+  "note": "Seven walled towns have their gates, from Caemlyn’s high arches to the triple Jangai Gates of Cairhien. Lugard has one too, with the wall fallen down beside it. The books describe them, but not always which road they guard.",
+  "at": ["caemlyn", "cairhien-city", "lugard", "ebou-dar", "baerlon", "fal-dara", "samara"],
+  "release": 26
+}

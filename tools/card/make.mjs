@@ -65,7 +65,7 @@ try {
     img { display: block; width: 100%; height: 100% }
     div { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; padding-left: 56px; background: linear-gradient(90deg, ${css['--ui-bg']}d9 20%, transparent 62%) }
     h1 { font-size: 92px; font-weight: 400; line-height: 1 } p { font-size: 34px; line-height: 1.2; margin-top: 24px; color: ${css['--ui-accent']} }
-  </style><img src="data:image/png;base64,${view}">${o.bare ? '' : '<div><h1>The world<br>of the Wheel<br>of Time</h1><p>A 3D map to fly through.<br>An unofficial fan project.</p></div>'}`);
+  </style><img src="data:image/png;base64,${view}">${o.bare ? '' : '<div><h1>The world<br>of the Wheel<br>of Time</h1><p>Fly over all of it, or come down and walk.<br>An unofficial fan map.</p></div>'}`);
   await card.evaluate(() => Promise.all([document.fonts.load('78px Almendra'), document.querySelector('img').decode()]));
   mkdirSync(dirname(o.out), { recursive: true });
   await card.screenshot({ path: o.out, type: 'jpeg', quality: 86 });

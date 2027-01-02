@@ -1,4 +1,5 @@
 {
-  "note": "The Ogier stedding stand on the map: Great Trees six hundred feet high over houses in grassy mounds, and abandoned ones with Hawkwing’s broken statue. Most are only named in the books, so where they lie and how they are laid out is largely our guess.",
-  "at": ["stedding-tsofu", "artur-hawkwing-statue-ruin"]
+  "note": "The Ogier have their stedding, with Great Trees six hundred feet high over houses in grassy mounds. Some lie abandoned around the pieces of Hawkwing’s statue. Most are only names in the books, so much of where and how is ours.",
+  "at": ["stedding-tsofu", "artur-hawkwing-statue-ruin"],
+  "release": 25
 }

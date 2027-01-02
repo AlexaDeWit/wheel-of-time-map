@@ -1,1 +1,4 @@
-{ "note": "The land feeds its people now: fields lie round every town and village, as many as they need, and each land grows its own crops, from tabac to olives and ice peppers. What the books don't say about them is our guess.", "at": ["caemlyn", "emonds-field"] }
+{
+  "note": "Somebody has to feed all these people. Fields spread around every town and village, as many as it takes, with tabac in one country and olives or ice peppers in another. Where the books are silent, we chose the crop.",
+  "at": ["caemlyn", "emonds-field"]
+}

@@ -1,1 +1,5 @@
-{ "note": "Whitebridge stands beside its bridge at last, in tall brick and stone.", "at": ["whitebridge"] }
+{
+  "note": "The town of Whitebridge has grown up at the foot of its bridge, in tall brick and stone.",
+  "at": ["whitebridge"],
+  "release": 25
+}

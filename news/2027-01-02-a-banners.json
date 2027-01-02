@@ -1,1 +1,4 @@
-{ "note": "The White Lion of Andor looks like a lion at last, on the banners of Caemlyn and on the Lion Throne. Every other nation has a newly drawn banner too, in the colors the books give it, and so has the Stone of Tear.", "at": ["caemlyn", "stone-of-tear"] }
+{
+  "note": "The White Lion of Andor looks like a lion, on the banners of Caemlyn and on the Lion Throne. The other nations have new banners too, and so has the Stone of Tear, in the colours the books give them.",
+  "at": ["caemlyn", "stone-of-tear"]
+}

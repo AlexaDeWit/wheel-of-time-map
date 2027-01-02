@@ -1,1 +1,5 @@
-{"note": "The lowlands now rise and fall as the books tell of them. Grassy hills run east of Tear, the Hills of Kintara stand north of Far Madding, and the Plains of Maredo lie nearly level. The shape of each hill is a guess.", "at": ["far-madding", "tear-city", "jurador"]}
+{
+  "note": "Grassy hills roll away east of Tear and the Hills of Kintara rise north of Far Madding, though the Plains of Maredo lie very nearly level. So the books describe the country, and we shaped each hill.",
+  "at": ["far-madding", "tear-city", "jurador"],
+  "release": 25
+}

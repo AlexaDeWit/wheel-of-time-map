@@ -1,1 +1,5 @@
-{ "note": "Palaces, keeps and over a hundred inns, shops and mansions that the books name now stand in their towns, such as the Sun Palace and the Queen’s Blessing. Each is in the quarter that the books give it, where they give one. The exact spot is a guess.", "at": ["cairhien-city", "caemlyn", "ebou-dar", "fal-dara", "chachin", "illian-city"] }
+{
+  "note": "The Sun Palace is in Cairhien and the Queen’s Blessing in Caemlyn, and so it goes for over a hundred palaces, inns and shops that the books name. Each keeps to its quarter, if the books give one. The exact spot is ours.",
+  "at": ["cairhien-city", "caemlyn", "ebou-dar", "fal-dara", "chachin", "illian-city"],
+  "release": 25
+}
