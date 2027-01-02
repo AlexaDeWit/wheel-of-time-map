@@ -56,6 +56,7 @@ export class TileTree {
   private readonly spare: Patch[] = [];
   private readonly at = { x: 0, y: 0, z: 0 };
 
+  finer: ((id: TileId) => boolean) | null = null;
   /** `growTo` is the depth down to which land without baked tiles is grown from its parent. */
   constructor(private readonly meta: WorldMeta, public growTo: number) {
     this.lap = meta.xMax - meta.xMin;
@@ -88,9 +89,9 @@ export class TileTree {
     return (n.kids[q] = this.node(id, n));
   }
 
-  /** Past growTo, only beside a baked tile, whose edge fades into the grown one. */
+  /** Past growTo, only where a form asks for it (core/reshape), or beside a baked tile, whose edge fades into the grown one. */
   private grows(id: TileId) {
-    return id.z <= this.growTo || NEIGHBOURS.some(([dx, dy]) => tileKey({ z: id.z, tx: id.tx + dx, ty: id.ty + dy }) in this.meta.tiles);
+    return id.z <= this.growTo || this.finer?.(id) || NEIGHBOURS.some(([dx, dy]) => tileKey({ z: id.z, tx: id.tx + dx, ty: id.ty + dy }) in this.meta.tiles);
   }
 
   /** Fills `patches` and `wants` for this frame. */

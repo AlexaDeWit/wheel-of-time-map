@@ -15,6 +15,12 @@ const folk: Folk = {
       says: [book('The cadin\'sor is a coat and breeches, and the soft boots lace up to the knee.', 'TGH 28', 'TSR 50'), book('A round shield of hide, short spears in the same hand, a cased bow on the back, a quiver and a heavy knife.', 'TGH 28', 'TDR 38'), book('The hair is short except at the nape, where a tail is left. The cloth round the neck wraps the head, and its black veil goes up before he kills.', 'TGH 28')],
     },
     {
+      id: 'chief', name: 'A clan chief in council', build: { frame: 'man', girth: 1.06 }, tall: [6, 6.7], weight: 0, moves: ['stand'],
+      dyes: { a: ['graybrown', 'brown', 'tan', 'gray'], c: ['graybrown', 'brown', 'gray'], d: ['graybrown', 'tan', 'gray'] },
+      wear: (t) => t.flesh({ fists: true }).breeches('c', { baggy: 0.03, to: 0.54 }).boots('tan', { to: 0.28, laced: true }).coat({ hem: 0.42, belt: 'leather', collar: 'none' }).patches(['graybrown', 'tan', 'gray']).belt('leather', { knife: true }).shoufa('d').hair('cropped').tail(),
+      says: [book('He climbs onto the ledge at Alcair Dal with nothing but his long belt knife, and leaves his spears with others below.', 'TSR 57')],
+    },
+    {
       id: 'maiden', name: 'A Maiden of the Spear', build: { frame: 'woman', girth: 1 }, tall: [5.6, 6.1], weight: 2, moves: ['stand', 'walk', 'squat'],
       dyes: { a: ['graybrown', 'brown', 'tan', 'gray'], c: ['graybrown', 'brown', 'gray'], d: ['graybrown', 'tan', 'gray'] },
       wear: (t) => t.flesh({ fists: true }).breeches('c', { baggy: 0.03, to: 0.54 }).boots('tan', { to: 0.28, laced: true }).coat({ hem: 0.42, belt: 'leather', collar: 'none' }).patches(['graybrown', 'tan', 'gray']).belt('leather', { knife: true }).shoufa('d').slung('spears').hair('cropped').tail().buckler('leather'),

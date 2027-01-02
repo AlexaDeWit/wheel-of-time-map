@@ -33,7 +33,7 @@ export interface Walk {
   stalls?: Float32Array<ArrayBuffer>;
   /** Four for each bench: x, z, the way its front looks, and the feet it stands above the ground. */
   benches?: Float32Array<ArrayBuffer>;
-  /** Four for each soldier or beast on guard: what it is (see Guard in acts.ts), x, z, and the way it looks. */
+  /** Four for each soldier or beast on guard, and each guest at a gathering: what it is (see Guard in acts.ts), x, z, and the way it looks. */
   posts?: Float32Array<ArrayBuffer>;
 }
 /** The ground that a shape covers within its box, as shares of it from its middle. */
