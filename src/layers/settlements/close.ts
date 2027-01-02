@@ -5,10 +5,15 @@
 // replace (`far`) and ease into their own shape, and every detail (`seen`) grows in by its own size on screen.
 // Streets and trodden ground are the land's own: see paint.ts. Same rules as plan.ts: pure and repeatable.
 import { grownTo, kindFor } from './trees';
-import { growsIn, LAWN } from '../../core/ways';
+import { BARE, growsIn, LAWN } from '../../core/ways';
 import { BRICK, DARK, THATCH } from './kits';
-import { choose, houseOf, raised } from './dress';
+import { added, choose, houseOf, raised } from './dress';
 import { burnt } from '../../kits/burnt';
+import { common } from '../../kits/common';
+import { Raise } from '../../kits/format';
+import { behind, type Room } from '../../kits/yards/behind';
+import { parts as yards } from '../../kits/yards/parts';
+import { waysOf } from '../../kits/yards/who';
 import { EAVES, SEEN, Use, YARD } from './basics';
 export { SEEN };
 import type { Home, Part, Town } from './plan';
@@ -46,24 +51,29 @@ export function* closeUp(town: Town, homes: Home[], floored: Floored, { x0, z0, 
   let n = 0;
   for (const h of homes) {
     if (!inside(h.x, h.z)) continue;
-    if (++n % 4 === 0) yield;
+    if (++n % 2 === 0) yield;
     const c = Math.cos(h.turn), s = Math.sin(h.turn), { deep, count, rise, seed } = h, yard = h.d - deep, plot = h.w / count, tall = h.h / h.storeys;
-    const at = (u: number, v: number): [number, number] => [h.x + u * c - v * s, h.z + u * s + v * c], stony = h.body === 'wood' ? 'wood' : 'stone';
+    const at = (u: number, v: number): [number, number] => [h.x + u * c - v * s, h.z + u * s + v * c];
+    const ways = waysOf(h.dress?.kit, h.dress?.quarter);
     for (let i = 0; i < count; i++) {
       const u = (i + 0.5) * plot - h.w / 2, [least, most] = h.dress ? houseOf(h.dress, h.house!).storeys : [1, 4], storeys = Math.max(least, Math.min(most, h.storeys - (count > 1 && rng() < 0.35 ? 1 : 0))), high = tall * storeys * between(0.94, 1.05), shade = h.shade * between(0.88, 1.1);
       const v = (h.d - deep) / 2, [x, z] = at(u, v);
+      let taken: readonly Room[] = [];
       const wall = { seed, far: { h: h.h, up: 0, mat: h.body, shade: h.shade } };
       if (h.was) {
         for (const { foot: _, as: __, ...p } of burnt(raised(h.dress!, houseOf(h.dress!, h.house!), { w: plot, deep, h: h.was.h, rise: h.was.rise, storeys: h.was.storeys, place: 'alone', body: h.was.body, roof: h.was.roof }, Math.floor(seed * 1e9) + i), Math.floor(seed * 1e6) + i)) out.push({ ...p, x: x + p.x * c - p.z * s, z: z + p.x * s + p.z * c, turn: p.turn + h.turn, root: { x, z }, seed, ...(p.seen ? { seen: p.seen } : { far: { h: h.h, up: 0, mat: h.body, shade: h.shade } }) });
       } else if (h.dress) {
         // The kit's own house. Its walls and roof start out as the terrace's, and the rest grows in on them.
         const like = { storeys, row: count > 1, w: plot, body: h.body, roof: h.roof, kind: h.kind }, first = houseOf(h.dress, h.house!), house = i ? choose(rng, h.dress, like) : first, fits = house.bodies.includes(h.body) && house.roofs.includes(h.roof) ? house : first;
-        const place = count === 1 ? 'alone' : i === 0 ? 'left' : i === count - 1 ? 'right' : 'middle', parts = raised(h.dress, fits, { w: plot, deep, h: high, rise, storeys, place, body: h.body, roof: h.roof }, Math.floor(rng() * 1e9));
+        const place = count === 1 ? 'alone' : i === 0 ? 'left' : i === count - 1 ? 'right' : 'middle', lot = { w: plot, deep, h: high, rise, storeys, place, body: h.body, roof: h.roof } as const, parts = raised(h.dress, fits, lot, Math.floor(rng() * 1e9));
+        // Many have grown a wing into the yard, or a lean-to along the back.
+        const more = yard >= YARD ? added(h.dress, parts, lot, yard, Math.floor(seed * 1e9) + i) : undefined, own = parts.length;
+        if (more) { taken = more.taken; parts.push(...more.parts); }
         const walls = parts.find((p) => p.as === 'walls')!, roof = parts.find((p) => p.as === 'roof' && p.mat === h.roof && !p.shape.endsWith(':gable-wall')), root = { x, z }, from = { x: h.x - v * s, z: h.z + v * c }, k = h.h / high;
         const lit = shade / walls.shade, tone = roof ? between(0.94, 1.06) * h.tone / roof.shade : 1;
-        for (const { as, foot: _, ...p } of parts) {
+        for (const [nth, { as, foot: _, ...p }] of parts.entries()) {
           const big = [p.w, p.h, p.d].sort((a, b) => b - a), on = p.up >= high - 0.1, roofing = as === 'roof';
-          out.push({ ...p, x: x + p.x * c - p.z * s, z: z + p.x * s + p.z * c, turn: p.turn + h.turn, root, from, seed, shade: p.shade * (roofing && p.mat === h.roof ? tone : p.mat === h.body ? lit : 1),
+          out.push({ ...p, x: x + p.x * c - p.z * s, z: z + p.x * s + p.z * c, turn: p.turn + h.turn, root, from, seed, shade: p.shade * ((roofing || nth >= own) && p.mat === h.roof ? tone : p.mat === h.body ? lit : 1),
             seen: as ? 0 : Math.min(SEEN, p.seen || Math.sqrt(big[0] * big[1])),
             far: as === 'walls' ? wall.far : roofing ? { h: p.h, up: p.up - high + h.h, mat: h.roof, shade: h.tone } : { h: on ? p.h : p.h * k, up: on ? p.up - high + h.h : p.up * k, mat: p.mat, shade: p.shade } });
         }
@@ -90,15 +100,17 @@ export function* closeUp(town: Town, homes: Home[], floored: Floored, { x0, z0, 
         if (yard >= YARD) { const [rx, rz] = at(u, v - 0.25); add(face, DARK, Use.Wall, rx, rz, h.turn + Math.PI, Math.min(plot, 34), high, deep, 0, dark, { seed, seen: 7, far: { h: h.h, up: 0, mat: DARK, shade: dark } }); }
       }
       if (yard < YARD) continue;
-      // The plot behind, with a wall, a shed, sometimes a tree. The ground itself shows what grows there: see paint.ts.
-      const mid = -h.d / 2 + yard / 2, dice = growsIn(h.yard, i);
-      const [wx, wz] = at(u + plot / 2, mid), [bx, bz] = at(u, -h.d / 2);
-      add('block', stony, Use.Wall, wx, wz, h.turn, 1.2, 5.5, yard, 0, 0.85, { seen: 5 });
-      add('block', stony, Use.Wall, bx, bz, h.turn, plot, 5.5, 1.2, 0, 0.85, { seen: 5 });
-      if (rng() < 0.45) {
-        const w = Math.min(plot * 0.6, 17), [sx, sz] = at(u - plot * 0.16, -h.d / 2 + 8), own = { seed: rng(), seen: 8 };
-        add('body', 'wood', Use.Wall, sx, sz, h.turn, w, 8, 12, 0, 0.9, own); add('gable', h.roof, Use.Wall, sx, sz, h.turn, w, 5, 12, 8, 0.85, own);
-      } else if (dice < LAWN && !h.was?.ash && rng() < 0.5) tree(...at(u, mid), between(15, 22));
+      // The plot behind. The ground itself shows what grows there: see paint.ts.
+      const grows = growsIn(h.yard, i), b = Raise.from('yards', yards, common, Math.floor(seed * 1e9) + i * 31);
+      const free = behind(b, { w: plot, deep: yard, ways: h.was ? { ...ways, keeps: {} } : ways, grows: h.was?.ash || grows >= BARE ? 'earth' : grows < LAWN ? 'grass' : 'beds', body: h.body, roof: h.roof, sides: { left: i === 0, right: true, back: true }, taken });
+      const feet = new Map<object, { x: number; z: number }>(), put = (px: number, pz: number) => at(u + px, yard - h.d / 2 + pz);
+      for (const { as: __, foot, ...p } of b.parts) {
+        const [px, pz] = put(p.x, p.z);
+        let root = foot && feet.get(foot);
+        if (foot && !root) { const [x, z] = put(foot.x, foot.z); feet.set(foot, (root = { x, z })); }
+        out.push({ ...p, x: px, z: pz, turn: p.turn + h.turn, ...(root && { root }) });
+      }
+      if (free && !h.was?.ash) tree(...put(free.x, free.z), free.wide);
     }
   }
   function tree(x: number, z: number, w: number) {

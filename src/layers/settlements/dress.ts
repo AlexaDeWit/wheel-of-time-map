@@ -7,6 +7,7 @@ import type { CultureKit, House, Placed, Plot, Quarter } from '../../kits/format
 import { plotFor, raiseBuilding, raiseHouse } from '../../kits/plots';
 import { burnt } from '../../kits/burnt';
 import { scrawl } from '../../kits/scrawl';
+import { wing, type Grown } from '../../kits/yards/wing';
 import { stateOf } from '../../story/changes';
 import type { When } from '../../story/when';
 import { cultureOf, own, SLATE, type Culture, type Mat } from './kits';
@@ -105,6 +106,9 @@ export function raised({ kit, scrawled = 0 }: Dress, house: House, plot: Plot, s
   // Chance of its own, so that a mark changes nothing else about the house.
   return scrawled && seeded(seed + 1)() < scrawled ? scrawl(parts) : parts;
 }
+
+/** What a house has grown at its back, and what of its yard that takes. */
+export const added = ({ kit }: Dress, parts: readonly Placed[], plot: Plot, yard: number, seed: number): Grown => wing(kitOf(kit)!, parts, plot, yard, seed);
 
 /** Parts that only raise the ground in the gallery. */
 const MADE = /:(yard|terrace|terrace-glacis)$/;
