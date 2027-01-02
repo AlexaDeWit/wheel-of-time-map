@@ -406,6 +406,9 @@ export const SUBJECTS: Record<string, Subject> = {
     { from: at('EotW', 53), is: 'fallen', what: 'With the Green Man dead his garden is dying. By morning the trees are all but bare, and their leaves lie almost knee-deep. Only the oak has kept half of its own, and the flowers round its foot are fresh, for Loial has sung to it.', basis: 'book', src: book('EotW', 53) },
     { from: at('TGH', 0), is: 'lost', what: 'The Blight has closed over the Green Man’s garden. His oak is still green, with a ring of grass and flowers at its foot.', basis: 'inferred', why: 'The travellers see the Blight where the garden was as soon as they are over the hill, and Loial has made the oak safe from it. No one in the books comes back to look.', src: book('EotW', 53) },
   ] },
+  'eye-pool': { place: 'eye-of-the-world', turns: [
+    { from: at('EotW', 52), is: 'empty', what: 'The pool under the Green Man’s hill is empty. A column of crystal is left in the middle, and steps lead to it.', basis: 'book', why: 'How deep the pool is, and which way the steps run, is a guess.', src: book('EotW', 52) },
+  ] },
 
   // ---------- Elsewhere in the Westlands
   'dumais-wells': { place: 'dumais-wells', turns: [
@@ -544,6 +547,15 @@ SUBJECTS['illuminators-house-cairhien'] = { place: 'cairhien-city', turns: [{ fr
 // Three named buildings that stand in the Foregate, and the village round Sidon's inn.
 for (const id of ['bunch-of-grapes', 'foregate-hall', 'foregate-house']) SUBJECTS[id] = { place: 'cairhien-city', turns: SUBJECTS.foregate.turns.filter((t) => t.is === 'burnt').map(({ what: _, ...t }) => t) };
 SUBJECTS.sidon = { place: 'sidon', turns: SUBJECTS['sidon-inn'].turns.map(({ what: _, ...t }) => t) };
+
+// The Stone of Tear: where the crystal sword is, and what else changes in its rooms. One thing each, as a room shows what is there at a date.
+SUBJECTS['callandor-in-the-air'] = { place: 'stone-of-tear', turns: [{ from: at('TDR', 55), is: 'gone', what: 'Nothing hangs in the air under the dome of the Stone of Tear any more. Rand has taken Callandor.', basis: 'book', src: book('TDR', 55) }] };
+SUBJECTS['callandor-on-its-stand'] = { place: 'stone-of-tear', first: 'gone', turns: [{ from: at('TSR', 2), is: 'as-drawn', what: 'In the king’s old rooms in the Stone, Callandor lies on a gilded stand. It was a gift to Rand from the High Lords, and he thinks it ugly.', basis: 'book', src: book('TSR', 2, 7) }, { from: at('TSR', 21), is: 'gone', basis: 'book', src: book('TSR', 21) }] };
+SUBJECTS['callandor-in-the-floor'] = { place: 'stone-of-tear', first: 'gone', turns: [{ from: at('TSR', 21), is: 'as-drawn', what: 'Callandor stands in the floor of the Heart of the Stone, where Rand drove it in before he left. Half the blade is under the stones.', basis: 'book', src: book('TSR', 21) }, { from: at('TPoD', 27), is: 'gone', what: 'Callandor isn’t in the Stone of Tear any longer. Rand has had it fetched, and only a narrow hole is left in the floor.', basis: 'book', why: 'It was fetched a little earlier, and the map tells of it when the story does.', src: book('TPoD', 27) }] };
+SUBJECTS['callandor-taken'] = { place: 'stone-of-tear', first: 'gone', turns: [{ from: at('TPoD', 27), is: 'as-drawn', basis: 'book', src: book('TPoD', 27) }] };
+SUBJECTS['stone-blown-arrowslit'] = { place: 'stone-of-tear', first: 'gone', turns: [{ from: at('TDR', 54), is: 'as-drawn', what: 'Low down in the face of the Stone of Tear, one arrowslit has become a hole as big as a man. Mat’s fireworks tore it open.', basis: 'book', src: book('TDR', 54) }] };
+SUBJECTS['stone-guardroom-irons'] = { place: 'stone-of-tear', turns: [{ from: at('TSR', 5), is: 'gone', what: 'The walls of the guardroom under the Stone of Tear are bare. Rand has had the whips burned and the irons melted.', basis: 'book', src: book('TSR', 5) }] };
+SUBJECTS['stone-mantel-figures'] = { place: 'stone-of-tear', turns: [{ from: at('TSR', 7), is: 'gone', basis: 'book', src: book('TSR', 7, 8) }] };
 
 // Waygates. What each state looks like is in layers/settlements/waygates.ts.
 SUBJECTS['fal-dara-waygate'] = { place: 'fal-dara-waygate', turns: [

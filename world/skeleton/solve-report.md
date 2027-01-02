@@ -1,6 +1,6 @@
 # Position report
 
-509 features, 2654 constraints, fit cost 296.5 (starts: 296, 296, 296, 296, 296, 296, 296, 296, 296, 296, 296, 296).
+512 features, 2658 constraints, fit cost 304.6 (starts: 305, 305, 305, 305, 305, 305, 305, 305, 305, 305, 305, 305).
 
 ## Statements that cannot all be true
 
@@ -10,6 +10,7 @@ Strain is the miss divided by how loosely the statement was read. Above 2 the so
 - **5.8** algarins-manor in tear (stated): off by 748 miles, solved 749 miles NE. CoT 23; KoD 18; KoD 19
 - **4.4** arad-doman estimated at [-1620, -60] by corrections: off by 221 miles, solved 1493 miles W. TGS 29; CoT prologue; Companion
 - **3.4** mardecin in amadicia (stated): off by 269 miles, solved 270 miles WNW. TFoH 8; TFoH 9; Companion
+- **3.3** far-madding-caemlyn-road in plains-of-maredo (stated): off by 418 miles, solved 419 miles NNW. WH 22; WH 23
 - **3.2** toman-head between arad-doman and tarabon (stated): off by 79 miles, solved 84 miles WNW. TGH 29; TGH 44; LoC 20; Map
 - **3.0** remen in dir NE altara (stated): off by 239 miles, solved 240 miles NE. TDR 33; World; Companion
 - **2.6** river-cary passes [-360.8, -1060]: off by 158 miles, solved 1194 miles SSW. EotW 34; Map; Companion
@@ -26,6 +27,7 @@ Strain is the miss divided by how loosely the statement was read. Above 2 the so
 - **2.1** arafel between kandor and shienar (stated): off by 53 miles, solved 58 miles NNE. ToM 42; AMoL 9; TGH 22; Companion; World 28; Map
 - **2.1** nassad in tarabon (stated): off by 266 miles, solved 267 miles SE. KoD prologue
 - **2.1** fingers-of-dragon mouth river-erinin (stated): off by 31 miles, solved 36 miles SSE. TDR 48; TSR 1; TDR 49; Companion
+- **2.0** far-madding-lake in plains-of-maredo (stated): off by 163 miles, solved 164 miles N. WH 23
 - **2.0** termool passes [885, -1350]: off by 495 miles, solved 1991 miles SSE. World 15; Companion; TPoD 1
 - **2.0** seanchan-northwest-isles estimated at [-15920, 50] by far-lands: off by 488 miles, solved 15434 miles W. Map
 - **1.9** kinslayers-dagger to river-erinin N leagues 100 (stated): off by 127 miles, solved 253 miles W. TGH 16
@@ -90,24 +92,6 @@ Strain is the miss divided by how loosely the statement was read. Above 2 the so
 
 ## Loosest places
 
-- almoth-plain-village: 602 miles
-- star-juggler-village: 602 miles
-- jumai-estate: 601 miles
-- erinin-hamlet: 601 miles
-- amadician-royal-lodge: 601 miles
-- marriage-knife: 601 miles
-- tellaens-manor: 600 miles
-- tar-valon-farm: 600 miles
-- caemlyn-road-farm: 600 miles
-- osanas-hunting-lodge: 600 miles
-- wild-boar-village: 600 miles
-- amadician-manor: 600 miles
-- grinwell-farm: 600 miles
-- blight-border-towers: 600 miles
-- kinslayers-dagger-portal-stone: 600 miles
-- shienar-farm: 600 miles
-- saldaea-farm: 600 miles
-- two-rivers-sickhouse: 600 miles
 - asinbayar: 0 miles
 - qirat: 0 miles
 - seanchan-southwestern-island: 0 miles
@@ -130,3 +114,21 @@ Strain is the miss divided by how loosely the statement was read. Above 2 the so
 - sharan-port-3: 0 miles
 - merinloe: 0 miles
 - ijaz-mountains: 0 miles
+- tanchico: 0 miles
+- serana: 0 miles
+- qaim: 0 miles
+- atuans-mill: 0 miles
+- illian-waygate: 0 miles
+- sharan-trade-town-5: 0 miles
+- sharan-trade-town-4: 0 miles
+- shara-pass: 0 miles
+- seandar: 0 miles
+- illian-city: 0 miles
+- weesin: 0 miles
+- venir-mountains: 0 miles
+- alkindar: 0 miles
+- star-juggler-village: 0 miles
+- cindaking: 0 miles
+- alcruna: 0 miles
+- maredo-stone-face: 0 miles
+- katar-waygate: 0 miles
