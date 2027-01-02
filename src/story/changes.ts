@@ -308,6 +308,44 @@ export const SUBJECTS: Record<string, Subject> = {
     { from: at('TGS', 49), is: 'as-drawn', what: 'Great camps of the Tuatha’an have settled outside Ebou Dar. They take in travelers who come after the gates have closed.', basis: 'book', why: 'How many caravans, and on which side of the city, is a guess.', src: book('TGS', 49) },
   ] },
 
+  // ---------- Ebou Dar: a festival, and how the Seanchan take the city and settle in
+  'swovan-night': { place: 'ebou-dar', first: 'gone', turns: [
+    { from: at('ACoS', 21), is: 'as-drawn', what: 'It is Swovan Night in Ebou Dar. People with sprigs of evergreen in their hair dance in the streets to flutes, drums and horns, and fireworks go up north of the city.', basis: 'book', why: 'In which squares they dance is a guess.', src: book('ACoS', 21) },
+    { from: at('ACoS', 22), is: 'gone', basis: 'book', why: 'It lasts one night.', src: book('ACoS', 21) },
+  ] },
+  'ebou-dar': { place: 'ebou-dar', turns: [
+    { from: at('ACoS', 39), is: 'struck', what: 'Ships with ribbed sails have come in from the sea, and the Seanchan are taking Ebou Dar. Vessels burn all over the bay, smoke goes up in a dozen places in the city, and winged beasts circle above it.', basis: 'book', why: 'Where the fires are is a guess.', src: book('ACoS', 39) },
+    { from: at('TPoD', 7), is: 'as-drawn', what: 'Ebou Dar belongs to the Seanchan. Soldiers and sul’dam walk its streets.', basis: 'inferred', why: 'We only hear that they have it. When the last fires went out is a guess.', src: book('TPoD', 6, 10) },
+  ] },
+  'ebou-dar-held': { place: 'ebou-dar', first: 'gone', turns: [
+    { from: at('ACoS', 39), is: 'battle', basis: 'book', src: book('ACoS', 39) },
+    { from: at('TPoD', 7), is: 'as-drawn', basis: 'inferred', src: book('TPoD', 6, 10) },
+    { from: at('WH', 16), is: 'return', what: 'So many Seanchan have landed at Ebou Dar that one can hardly move in the streets. Most of them are farmers and craftsfolk, with their families, their animals and their tools.', basis: 'book', src: book('WH', 16, 18) },
+    { from: at('CoT', 1), is: 'settled', what: 'The Seanchan settlers are leaving Ebou Dar in long trains of wagons, to farm the country round it. Out in the harbour their great ships still lie at anchor by the hundred.', basis: 'book', src: book('CoT', 1) },
+  ] },
+  'ebou-dar-races': { place: 'ebou-dar', turns: [
+    { from: at('ACoS', 39), is: 'gone', basis: 'guess', why: 'Nobody goes to the races on the day a city falls. When they stopped for the winter is not told.', src: [] },
+    { from: at('CoT', 1), is: 'gone', what: 'Nobody sits in the stands of Ebou Dar’s race courses, and the awnings have been put away for the winter.', basis: 'book', why: 'We only see one course. That the others are closed too is a guess.', src: book('CoT', 1) },
+    { from: at('KoD', 10), is: 'as-drawn', basis: 'guess', why: 'By then it is spring in Altara.', src: [] },
+  ] },
+  'ebou-dar-free': { place: 'ebou-dar', harbour: true, turns: [{ from: at('ACoS', 39), is: 'gone', basis: 'book', src: book('ACoS', 39) }] },
+  'ebou-dar-landing': { place: 'ebou-dar', harbour: true, first: 'gone', turns: [{ from: at('ACoS', 39), is: 'as-drawn', basis: 'book', src: book('ACoS', 39) }, { from: at('TPoD', 7), is: 'gone', basis: 'inferred', why: 'The fighting is over by then.', src: book('TPoD', 6, 10) }] },
+  'ebou-dar-fleet': { place: 'ebou-dar', harbour: true, first: 'gone', turns: [{ from: at('TPoD', 7), is: 'as-drawn', basis: 'inferred', why: 'These are the ships that took the city, and those they captured.', src: book('ACoS', 39) }, { from: at('WH', 16), is: 'gone', basis: 'book', src: book('WH', 16) }] },
+  'ebou-dar-return': { place: 'ebou-dar', harbour: true, first: 'gone', turns: [
+    { from: at('WH', 16), is: 'as-drawn', what: 'The harbour of Ebou Dar is so full that it looks as if one could walk over to the Rahad from deck to deck. Every day more ships come in from over the ocean.', basis: 'book', src: book('WH', 16, 18) },
+    { from: at('WH', 31), is: 'gone', basis: 'book', src: book('WH', 31) },
+  ] },
+  'ebou-dar-breakout': { place: 'ebou-dar', harbour: true, first: 'gone', turns: [
+    { from: at('WH', 31), is: 'as-drawn', what: 'The Sea Folk held at Ebou Dar are trying to take back their ships by night and fight their way out to sea. The harbour is on fire.', basis: 'inferred', why: 'We hear what they mean to do, and only later how it went. How many ships burn is a guess.', src: book('WH', 31) },
+    { from: at('WH', 32), is: 'gone', basis: 'inferred', why: 'It was over in one night.', src: book('WH', 31) },
+  ] },
+  'ebou-dar-after': { place: 'ebou-dar', harbour: true, first: 'gone', turns: [{ from: at('WH', 32), is: 'as-drawn', basis: 'inferred', why: 'These are the ships that were left.', src: book('WH', 31) }] },
+  'ebou-dar-wrecks': { place: 'ebou-dar', harbour: true, first: 'gone', turns: [
+    { from: at('WH', 32), is: 'as-drawn', basis: 'inferred', why: 'They burned the night before.', src: book('WH', 31) },
+    { from: at('CoT', 1), is: 'as-drawn', what: 'Burned ships lie on their sides in the shallows off Ebou Dar. Divers go down to others that sank.', basis: 'book', why: 'How many there are, and where, is a guess.', src: book('CoT', 1) },
+    { from: at('KoD', 10), is: 'gone', basis: 'guess', why: 'They were being raised. No book says when that was done.', src: [] },
+  ] },
+
   // ---------- Shayol Ghul and Thakan'dar
   'thakandar-forge': { place: 'thakandar', turns: [
     { from: at('AMoL', 23), is: 'fallen', what: 'The hearths of Thakan’dar have gone cold. The great forge has fallen in, and the pens beside it have been broken open.', basis: 'book', why: 'How it fell, and how much of its walls is left, is a guess.', src: book('AMoL', 23, 24) },
@@ -360,6 +398,12 @@ export const SUBJECTS: Record<string, Subject> = {
   'rhuidean-fountains': { place: 'rhuidean', first: 'dry', turns: [
     { from: at('TFoH', 7), is: 'as-drawn', what: 'Water leaps in the fountains of Rhuidean, in the middle of the Waste.', basis: 'book', src: book('TFoH', 7) },
   ] },
+  'alcair-dal-fair': { place: 'alcair-dal', first: 'gone', turns: [
+    { from: at('TSR', 49), is: 'gathering', what: 'The Goshien and the Shaarad have come to Alcair Dal before all the others. They have a blood feud, and only the peace that every clan owes this place stands between them.', basis: 'book', src: book('TSR', 49) },
+    { from: at('TSR', 57), is: 'as-drawn', what: 'Five camps look down on the fair in the hollow, yet hardly anybody is trading. Most of those who came are in the bowl, thousands of them, sitting on its slopes to hear the chiefs. Outside the gap the Taardad stand singing on both sides of the Shaido.', basis: 'book', src: book('TSR', 57) },
+    { from: at('TSR', 58), is: 'broken', what: 'Rain has fallen on Alcair Dal and turned its floor to mud. The Shaido are gone, and so are many from the other clans. Some of those threw down their spears and ran.', basis: 'book', src: book('TSR', 57, 58) },
+    { from: at('TFoH', 2), is: 'gone', basis: 'inferred', why: 'By then the clans are camped round Rhuidean.', src: book('TFoH', 2) },
+  ] },
   avendesora: { place: 'rhuidean', turns: [
     { from: at('TSR', 58), is: 'burnt', what: 'Avendesora has burned. Its trunk is black, and there is not a leaf on its branches.', basis: 'book', src: book('TSR', 58) },
     { from: at('ToM', 48), is: 'as-drawn', what: 'Avendesora spreads its branches over the plaza as if it had never burned.', basis: 'book', why: 'The book shows it whole. When it healed is not told.', src: book('ToM', 48, 49) },
@@ -386,6 +430,39 @@ export const SUBJECTS: Record<string, Subject> = {
     { from: at('LoC', 55), is: 'battle', what: 'Aes Sedai have drawn up their wagons round the copse at Dumai’s Wells, and the Shaido come at them from every side. Many of the wagons are burning, and outside their ring the ground has been torn open.', basis: 'book', why: 'How many wagons there are, and which of them burn, is a guess.', src: book('LoC', 55) },
     { from: at('ACoS', 1), is: 'graves', what: 'The fighting at Dumai’s Wells is over, and ravens cover the field. Those who won it have camped on a hill to the south, where the Banner of Light flies, and the graves of their own dead are on the slopes to either side. The Shaido lie where they fell.', basis: 'book', why: 'Where the hills lie follows the book. How each of them looks is a guess.', src: book('ACoS', 1, 2) },
     { from: at('ACoS', 3), is: 'left', what: 'Everyone has gone from Dumai’s Wells except the dead and the birds. About a thousand Aiel are buried standing in the slope to the west, so that they can see the sun rise.', basis: 'inferred', why: 'The book shows the graves, and how everyone went away. It doesn’t come back to the place, so what stayed behind is our reading.', src: book('ACoS', 2, 3) },
+  ] },
+  // ---------- Perrin and those who follow him
+  'mist-camp': { place: 'mist-camp', first: 'gone', turns: [
+    { from: at('TDR', 1), is: 'as-drawn', what: 'High in the Mountains of Mist some twenty Shienarans have put up log huts in a hollow and are waiting for the passes to clear. Over their cook fires flies the banner of the Dragon.', basis: 'book', why: 'The book tells of a winter spent there, though not who cut which log.', src: book('TDR', 1, 2) },
+    { from: at('TDR', 7), is: 'left', what: 'Nobody is left in the hollow in the Mountains of Mist. The banner has gone with its owner, and the huts have their doors open.', basis: 'inferred', why: 'The book follows those who rode away. It never looks back at the huts.', src: book('TDR', 6, 7) },
+  ] },
+  'bethal-camp': { place: 'bethal-camp', first: 'gone', turns: [
+    { from: at('TPoD', 8), is: 'as-drawn', what: 'Perrin has come to Ghealdan with lancers from Mayene, a few hundred bowmen from home and some Aiel, and they have made three camps of it round one hill north of Bethal.', basis: 'book', src: book('TPoD', 7, 8) },
+    { from: at('WH', 2), is: 'gone', what: 'The hill near Bethal is quiet again. Perrin’s people have gone on south.', basis: 'inferred', why: 'The day they left isn’t told. We hear of them next in Amadicia.', src: book('WH', 2) },
+  ] },
+  'abila-camp': { place: 'abila-camp', first: 'gone', turns: [
+    { from: at('WH', 2), is: 'as-drawn', what: 'In the snow outside Abila there are four camps round a flat-topped hill, now that the lancers of Ghealdan ride with Perrin too.', basis: 'book', src: book('WH', 2, 5) },
+    { from: at('WH', 7), is: 'gone', what: 'Perrin’s four camps near Abila are struck, and the carts have gone off southward on runners.', basis: 'book', src: book('WH', 6) },
+  ] },
+  'brytan-camp': { place: 'brytan-camp', first: 'gone', turns: [
+    { from: at('CoT', 5), is: 'as-drawn', what: 'The last of Brytan’s people have fled, and Perrin’s army lies in their fields. Sharpened stakes go all the way round it, and the men sleep under pine boughs.', basis: 'book', src: book('CoT', 5) },
+    { from: at('CoT', 25), is: 'settled', what: 'Nobody meant to stay at Brytan, yet the camp there is taking root. Shelters have turned into huts, tents have been found for a good many, and food is running short.', basis: 'book', src: book('CoT', 25, 27) },
+    { from: at('TGS', 17), is: 'gone', what: 'The fields of Brytan lie empty inside their ring of stakes.', basis: 'inferred', why: 'Perrin is far to the north by now. We take everything away together, since the book doesn’t return there.', src: book('TGS', 17) },
+  ] },
+  'jehannah-road-camp': { place: 'jehannah-road-camp', first: 'gone', turns: [
+    { from: at('TGS', 17), is: 'as-drawn', what: 'Perrin is taking thousands home who were prisoners in Malden. A week out from there they have pitched their tents by a stream near the Jehannah Road, each people a little apart from the next.', basis: 'book', why: 'One chapter shows the camp from a hillside and a later one puts it by the stream. We take both for the same camp.', src: book('TGS', 17, 21) },
+    { from: at('TGS', 44), is: 'gone', basis: 'inferred', src: book('TGS', 44) },
+  ] },
+  'sword-arm-camp': { place: 'sword-arm-camp', first: 'gone', turns: [
+    { from: at('TGS', 44), is: 'as-drawn', what: 'The great stone arm by the Jehannah Road has company. Perrin has camped at the foot of it, and his following has grown to the size of a city.', basis: 'book', why: 'This chapter only names the place. What the camp is like comes from the book after it.', src: book('TGS', 44) },
+    { from: at('ToM', 40), is: 'gone', what: 'The grass beside the stone arm is trampled and bare. Perrin’s people have all gone through gateways.', basis: 'book', src: book('ToM', 40) },
+  ] },
+  'malden-camp': { place: 'malden-camp', first: 'gone', turns: [
+    { from: at('CoT', 8), is: 'as-drawn', what: 'Perrin’s scouts have found the Shaido. There are so many tents round the town of Malden that they cover the valley, from a mile and more on one side of its walls to a mile and more on the other.', basis: 'book', src: book('CoT', 8) },
+    { from: at('KoD', 0), is: 'mud', what: 'With the snow gone the lanes of the Shaido camp run with mud, and the looted wagons have their wheels back.', basis: 'inferred', why: 'The mud is in the book. That somebody put the wheels back on is ours.', src: book('KoD', 'prologue', 5) },
+    { from: at('KoD', 29), is: 'battle', what: 'Fire is falling on the tents round Malden. Perrin has come down from the western ridge, and the Seanchan from the north and the south along with him.', basis: 'book', why: 'How many tents are lost is a guess.', src: book('KoD', 29, 30) },
+    { from: at('TGS', 9), is: 'left', what: 'The Shaido have fled from Malden, and a hundred thousand of their captives are going home. Whatever tents were still good have been packed on wagons. The rest lies in the mud.', basis: 'book', src: book('TGS', 9) },
+    { from: at('TGS', 17), is: 'spoiled', what: 'Nobody is left outside Malden. The ground is trodden bare for a mile round the walls and covered with rubbish.', basis: 'inferred', why: 'Perrin’s people are a week away by then, and the book never goes back to look.', src: book('TGS', 9, 17) },
   ] },
   // ---------- The sisters who left the White Tower
   'salidar-camp': { place: 'salidar-camp', first: 'gone', turns: [
@@ -595,7 +672,7 @@ for (const [id, s] of Object.entries(SUBJECTS)) if (!s.weather && !s.aloft) { co
 export const lookOf = (place: string, now: When) => (byPlace.get(place) ?? []).map((id) => stateOf(id, now)).join();
 
 /** Names that come with the story, and when. Before that, no name, search result or news tells of the place. */
-const NAMED: Record<string, When> = { 'black-tower': at('LoC', 42), 'raens-camp': at('EotW', 25), 'two-rivers-camp': at('TSR', 41), 'almizar-camps': at('KoD', 12), 'salidar-camp': at('LoC', 0), 'rebel-snow-camp': at('TPoD', 15), 'rebel-lake': at('TPoD', 17), 'rebel-siege-camp': at('TPoD', 30), 'show-sienda': at('TFoH', 13), 'show-samara': at('TFoH', 37), 'show-ebou-dar': at('WH', 15), 'show-jurador': at('CoT', 29), 'show-runnien-crossing': at('KoD', 8), 'show-maderin': at('KoD', 11), 'ebou-dar-camps': at('TGS', 49) };
+const NAMED: Record<string, When> = { 'show-sienda': at('TFoH', 13), 'show-samara': at('TFoH', 37), 'show-ebou-dar': at('WH', 15), 'show-jurador': at('CoT', 29), 'show-runnien-crossing': at('KoD', 8), 'show-maderin': at('KoD', 11), 'black-tower': at('LoC', 42), 'raens-camp': at('EotW', 25), 'two-rivers-camp': at('TSR', 41), 'almizar-camps': at('KoD', 12), 'mist-camp': at('TDR', 1), 'bethal-camp': at('TPoD', 8), 'abila-camp': at('WH', 2), 'brytan-camp': at('CoT', 5), 'jehannah-road-camp': at('TGS', 17), 'sword-arm-camp': at('TGS', 44), 'malden-camp': at('CoT', 8), 'salidar-camp': at('LoC', 0), 'rebel-snow-camp': at('TPoD', 15), 'rebel-lake': at('TPoD', 17), 'rebel-siege-camp': at('TPoD', 30), 'ebou-dar-camps': at('TGS', 49) };
 /** Places that leave not even a name behind when they go. Nor does a camp that has moved on. */
 const FORGOTTEN = new Set([...Object.keys(NAMED), 'shadar-logoth-waygate']);
 export const isNamed = (place: string, now: When) => (NAMED[place] ?? -Infinity) <= now && (!FORGOTTEN.has(place) || stateOf(place, now) !== 'gone');

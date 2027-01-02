@@ -4,6 +4,7 @@
 import type { House, Plot, Raise, Say } from '../../format';
 import { ARCHED, aloft, CITY, entry, free, shell, WHITE, windows } from '../houses';
 import { domed } from '../palaces';
+import { great } from './great';
 import { BLUE, BRICK, GREEN, PLASTER, TEAL, TILE } from '../stuffs';
 
 const MADE = (what: string, why: string): Say[] => [WHITE, ARCHED, { what, basis: 'guess', why }, { what: 'Sizes, and where each door and window is.', basis: 'guess', why: 'So that neighbours differ.' }];
@@ -61,6 +62,7 @@ function store(b: Raise, p: Plot) {
 const ROOFED = MADE('The family eats and sleeps on the roof in the hot months, under a cloth on posts.', 'The books lead people out on flat roofs here. What they do there we took from the Arab towns of the Mediterranean.');
 
 export const range: House[] = [
+  ...great,
   { id: 'ebou-dar-roof-room', name: 'House with a shaded roof', weight: 2.2, quarter: ['city'], ...CITY, storeys: [2, 3], build: roofRoom, says: ROOFED },
   { id: 'altaran-shaded-house', name: 'Village house with a shaded roof', weight: 0.7, quarter: ['village'], shape: 'flat', bodies: [PLASTER], roofs: [TILE], w: [24, 38], deep: [22, 28], storeys: [1, 2], build: roofRoom, says: ROOFED },
   { id: 'ebou-dar-dome-house', name: 'House with a dome of its own', weight: 0.7, quarter: ['city'], ...CITY, w: [30, 42], deep: [30, 38], storeys: [3, 4], build: domeHouse, says: MADE('A merchant who has done well puts up one small dome, pointed and ringed in colour like those of the palaces.', 'The books tell of a palace no bigger than a house with one dome. Others would have copied it.') },

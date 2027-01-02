@@ -9,9 +9,11 @@ import type { P2 } from './basics';
 import type { Mark } from './kits';
 import { hashText, seeded } from './random';
 
-/** `at`: in shares of the town's radius, x east and z south. `by`: on the waterside, or next to another named building. */
-export interface Address { at?: P2; by?: 'water' | (string & {}); /** In radians. Without it the front is towards the middle. */ turn?: number; /** The town's plain building that it stands for. */ instead?: Mark; /** How many there are of it. */ times?: number; /** Or where each of the others stands. */ also?: readonly P2[]; /** Feet of level foundation. */ up?: number; /** Before the streets, though it is small, or the other way round. */ seat?: boolean }
+/** `at`: in shares of the town's radius, x east and z south. `by`: on the waterside, on the chief market, near `at`, or next to another named building. */
+export interface Address { at?: P2; by?: 'water' | 'market' | (string & {}); /** In radians. Without it the front is towards the middle. */ turn?: number; /** The town's plain building that it stands for. */ instead?: Mark; /** How many there are of it. */ times?: number; /** Or where each of the others stands. */ also?: readonly P2[]; /** Feet of level foundation. */ up?: number; /** Before the streets, though it is small, or the other way round. */ seat?: boolean }
 
+/** So many of a building, spread over a city as the seeds are in a sunflower. `which` of `kinds` there are, in turn. */
+const sown = (many: number, kinds: number, which: number): readonly P2[] => Array.from({ length: many }, (_, i): P2 => { const k = i * kinds + which, r = 0.17 + 0.62 * Math.sqrt((k + 0.5) / (many * kinds)), a = k * 2.39996 + 0.4; return [r * Math.cos(a), r * Math.sin(a)]; });
 /** The Topless Towers of Cairhien mark the points of a grid, each on a hill of its own: world/hills.json has those. In shares of 12,500 feet. */
 const TOWERS = [-0.63, -0.21, 0.21, 0.63].flatMap((z) => [-0.63, -0.21, 0.21, 0.63].map((x): P2 => [x, z]));
 
@@ -30,8 +32,11 @@ export const ADDRESS: Record<string, Address> = {
   'tear-palace': { at: [0.25, -0.2], times: 3 },
   // Illian: the palace and the Council's hall face each other across the Square of Tammaz in its heart.
   'square-of-tammaz': { at: [0, 0], turn: 0, instead: 'palace' }, 'easing-the-badger': { by: 'water' }, 'silver-dolphin': { by: 'water' },
-  // Ebou Dar: the palace fills a side of the Mol Hara, and the Wandering Woman looks at it across the square.
-  'tarasin-palace': { at: [0.17, 0], instead: 'palace' }, 'wandering-woman': { at: [-0.1, 0], seat: false }, 'stranded-goose': { at: [0.4, 0.02] }, 'oarsmans-pride': { by: 'water', seat: false }, 'rose-of-the-eldar': { by: 'water' }, 'silver-circuit': { at: [-0.2, 1.1] },
+  // Ebou Dar: the palace fills a side of the Mol Hara, and the Wandering Woman looks at it across the square. The Chelsaine Palace is on the left street
+  // after the bridge, not far from the Three Towers Gate (ACoS 14, 17), and the Silver Circuit close by the Moldine Gate (ACoS 14). charts.ts turns the plan by 0.61.
+  'tarasin-palace': { at: [0.02661, 0.0186], turn: 2.1808, instead: 'palace' }, 'wandering-woman': { at: [-0.01609, -0.01124], turn: -0.9608, seat: true }, 'stranded-goose': { at: [0.258, 0.126] }, 'chelsaine-palace': { at: [-0.541, -0.242] }, 'oarsmans-pride': { by: 'water', seat: false }, 'rose-of-the-eldar': { by: 'water' }, 'silver-circuit': { at: [-0.797, 0.285], turn: 0.61 },
+  ...Object.fromEntries(['ebou-dar-great-house', 'ebou-dar-columned-palace', 'ebou-dar-spired-palace'].map((id, i) => { const [at, ...also] = sown(12, 3, i); return [id, { at, also }]; })),
+  'circuit-of-heaven': { at: [0.674, -0.5214], turn: 0.61 }, 'circuit-of-the-sun': { at: [-0.744, -0.8114], turn: 2.1808 },
   // Bandar Eban, from the rich quarter down to the docks.
   'bandar-eban-palace': { at: [0, -0.2], instead: 'palace' }, 'chadmar-mansion': { at: [0.1, -0.55] }, 'winds-favor': { at: [0.05, 0.15] }, 'gulls-feast': { by: 'water' },
   // Chachin and Canluum.
@@ -51,6 +56,8 @@ export const ADDRESS: Record<string, Address> = {
   'mayene-palace': { by: 'water', instead: 'palace' }, 'mayene-oil-works': { by: 'water' },
   'malden-fortress': { at: [0, -0.6], instead: 'keep' }, 'so-habor-warehouse': { by: 'water' }, 'damane-house-falme': { at: [0.3, 0.1] }, 'turaks-house': { at: [0.35, 0] }, 'three-plum-blossoms': { by: 'water' }, 'falme-merchants-inn': { at: [0.75, 0] }, 'parley-pavilion-falme': { at: [1.15, 0.1], seat: true },
   'mardecin-cutler': { by: 'macuras-shop' }, 'tipsy-gelding': { at: [-0.6, -0.45] }, 'stag-and-lion': { at: [0.1, -0.3], seat: false }, 'dancing-cartman': { at: [0.85, 0] }, 'taren-ferry-inn': { by: 'water' }, 'waylands-forge': { by: 'water' },
+  // Whitebridge: the inn is on the square where the bridge comes down, and so are the houses of merchants (EotW 26).
+  'wayfarers-rest': { at: [0.2, 0.1], by: 'market' }, 'whitebridge-merchant-house': { at: [0.28, -0.18], by: 'market' },
   'bryne-manor': { at: [1.15, 0.5] }, 'vandene-adeleas-cottage': { at: [1.15, 0.2], seat: true }, 'golden-stag': { at: [-0.5, 0] }, 'river-gate': { at: [0.5, 0] },
 };
 
@@ -60,13 +67,14 @@ export const LEFT_OUT: Record<string, readonly string[]> = {
   'is laid out with the harbour: see works.ts': ['tear-docks', 'tear-shipyards', 'illian-shipyards', 'illian-breakwater', 'illian-fishing-boats', 'illian-bumboats', 'bandar-eban-docks', 'falme-docks', 'watchers-towers', 'medo-docks', 'mayene-shipyard', 'cairhien-docks', 'tanchico-ring-fort', 'taren-ferry-landing', 'carysford-bridge', 'far-madding-bridge'],
   'is part of the bridges of Far Madding': ['far-madding-bridge-fort'],
   'belongs on or over the water': ['causeway-northern-star',
-    'illian-canal-bridge', 'bridge-of-flowers', 'ebou-dar-shop-bridge', 'ebou-dar-harbour-boats'],
+    'illian-canal-bridge', 'bridge-of-flowers'],
   'is part of the Square of Tammaz': ['illian-kings-palace', 'illian-council-hall'],
   'stands in a world that might have been': ['portal-stone-hollow'],
   'is laid out by hand with its village or farm': ['goose-and-pipe', 'white-boar', 'aybara-farm', 'aybara-graves', 'al-seen-farm', 'whitecloak-camp-watch-hill'],
   'is laid out by hand with the White Tower, its grounds, the Grove and the squares': ['white-tower', 'white-tower-holed', 'tower-library', 'tower-north-gate', 'tower-practice-yard', 'tower-palace-works', 'tower-water-garden', 'tower-spring-garden', 'tower-west-stable', 'tower-barracks', 'grove-waygate', 'tar-valon-squares', 'tar-valon-snail-house', 'tar-valon-scallop-hall', 'tar-valon-wind-cliff', 'tar-valon-breakers'],
-  'is drawn by the town itself': ['tar-valon-gate', 'tar-valon-bridge', 'northharbor', 'southharbor', 'harbor-granary', 'panarchs-circle', 'savion-amhara-statue', 'far-madding-countinghouses', 'seven-towers-broken', 'bowl-house', 'golden-crown-of-heaven', 'kins-farm', 'bowl-of-the-winds', 'redstone-doorway', 'red-crystal-chair', 'gray-rings', 'access-keys', 'dumais-wells-ring', 'dumais-wells-camp',
-    'merrilor-pavilion', 'merrilor-palisade', 'merrilor-command-post', 'rebel-hall', 'rebel-study', 'rebel-quarter', 'rebel-stockade', 'rebel-snow-tents', 'frozen-lake-pavilion', 'salidar-army'],
+  'is drawn by the town itself': ['tar-valon-gate', 'tar-valon-bridge', 'northharbor', 'southharbor', 'harbor-granary', 'panarchs-circle', 'savion-amhara-statue', 'far-madding-countinghouses', 'seven-towers-broken', 'bowl-house', 'golden-crown-of-heaven', 'mol-hara', 'ebou-dar-shop-bridge', 'ebou-dar-harbour-boats', 'kins-farm', 'bowl-of-the-winds', 'redstone-doorway', 'red-crystal-chair', 'gray-rings', 'access-keys', 'dumais-wells-ring', 'dumais-wells-camp',
+    'merrilor-pavilion', 'merrilor-palisade', 'merrilor-command-post', 'rebel-hall', 'rebel-study', 'rebel-quarter', 'rebel-stockade', 'rebel-snow-tents', 'frozen-lake-pavilion', 'salidar-army',
+    'mountain-huts', 'winged-guards-lines', 'perrins-tent', 'wise-ones-tents', 'brytan-stakes'],
   'is drawn by the garden itself': ['green-mans-garden', 'green-mans-oak'],
   'stands indoors, where no visitor can go yet': ['callandor', 'callandor-in-the-floor', 'callandor-on-its-stand', 'far-madding-guardian', 'turaks-rooms'],
   'stands in a landmark': ['heart-of-the-stone', 'stone-river-gate'],

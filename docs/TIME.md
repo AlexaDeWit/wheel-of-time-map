@@ -32,13 +32,14 @@ Add a subject to `SUBJECTS` in `src/story/changes.ts`, with its chapters read in
 A town is laid out anew when something dated about it changes, and the old one stands until the new one is ready.
 
 - **Ships in a harbour**: list them under `dated` in `world/harbours.json` by subject, with `harbour: true` on the subject, and lay the harbours again.
-- **Strangers who hold a town**: `heldAt` in `src/layers/townsfolk/who.ts` says which people they are and how full the streets are of both, and `posted` in `src/layers/settlements/falme.ts` puts guards at a door.
+- **Strangers who hold a town**: `heldAt` in `src/layers/townsfolk/who.ts` says which people they are, how many of each walk the streets, and with `full` how busy those are. `posted` in `src/layers/settlements/falme.ts` puts guards at a door or a gate. Their flying beasts are in `SKIES` in `src/layers/raken/`.
+- **A crowd that gathers**: `gathered` in `src/layers/settlements/alcair-dal.ts` gives every person a post, by kind (`Guard` in `acts.ts`), and `GUESTS` in `src/layers/townsfolk/rounds.ts` says who each kind is and how they wait.
 
 A part's `when` may begin with `!`, for what is only there while the subject isn't. A subject with `aloft: true` is drawn by a layer, so that the town isn't laid out again for it.
 
 Every other town shows its own people at all dates. What is true at the opening needs no date.
 
-Falme uses nearly all of this, so it is the one to copy from. Its subjects begin with `falme-` in `changes.ts`. The fight over it is the layer `src/layers/falme/`, and its fog is in `src/layers/fog/`.
+Falme uses nearly all of this, so it is the one to copy from. Its subjects begin with `falme-` in `changes.ts`. Ebou Dar is the other: `ebou-dar-held` for who walks and stands guard there, seven subjects for its harbour, and `swovan-night` for a festival with dancing in the squares (`dances` on a town's plan). The fight over it is the layer `src/layers/falme/`, and its fog is in `src/layers/fog/`.
 
 ## The seasons
 
@@ -99,7 +100,7 @@ Chapters are from `changes` in `research/`. Read them in the novel first.
 - **Ground:** the edge of the Blight moves (TSR 17, TGS 22).
 - **Towns:** the Stag and Lion at twice its size, the other towns of Kandor (ToM epilogue, AMoL 9).
 - **Buildings:** the White Tower's are done: the practice yard, the student quarters and the raid. Repairs to it in the last two books are not, nor is the Sun Palace under scaffolding (CoT prologue).
-- **Camps:** those of the Tuatha'an have their dates (`src/layers/settlements/camps.ts` says where their circles stand, `changes.ts` when), and so have the sisters' (`sisters-camps.ts`) and Luca's show (`show.ts`). Still to do: the two Aiel camps on Chaendaer, which its card already tells of (TSR 23).
+- **Camps:** those of the Tuatha'an have their dates (`src/layers/settlements/camps.ts` says where their circles stand, `changes.ts` when), and so have the sisters' (`sisters-camps.ts`), Perrin's (`perrins-camps.ts`), Luca's show (`show.ts`) and the Shaido's round Malden (`malden.ts`), which leaves trampled ground and litter behind. The log huts in the Mountains of Mist stay when their people go, because a hut does. Still to do: the two Aiel camps on Chaendaer, which its card already tells of (TSR 23).
 - **Waygates:** Fal Dara, Tear and Manetheren have theirs (`src/layers/settlements/waygates.ts`). The one in Caemlyn, when it breaks open (AMoL prologue), is still to do.
 - **Who holds what:** the Seanchan, the Shaido, the Dragon's banners. Show it in the land and on the streets, never as coloured territory.
 - **Earlier Ages:** not begun.

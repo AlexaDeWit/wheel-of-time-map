@@ -146,6 +146,8 @@ export interface Own {
   walls?: number[]; wall?: Partial<Kit['wall']>; kit?: Partial<Kit>;
   /** The middle of town: an open square or green, in feet. */
   heart?: number;
+  /** Where its roads meet and its chief market lies, if that isn't in the very middle: feet east and south of it. */
+  market?: readonly [number, number];
   /** A finer quarter inside: its share of the radius and what it is built of. */
   inner?: { radius: number; body: Mix<Mat>; roof: Mix<Mat>; wall?: Mat; /** Feet of its wall. */ high?: number };
   /** Docks along the water. */
@@ -163,7 +165,7 @@ export const own: Record<string, Own> = {
   // round the three sides away from the river. The Sun Palace stands where the two avenues cross.
   'cairhien-city': { bare: Math.PI, wall: { height: 30, thick: 16 }, kit: { marks: ['sun-palace', 'square-towers'] }, outside: { body: ['wood', 'wall', 'wood'], roof: ['wood', 'roof'] } },
   'tear-city': { walls: [0.52], inner: { radius: 0.5, body: ['whitestone', 'stone'], roof: ['whitestone', 'roof'] } },
-  'ebou-dar': { wall: { mat: PLASTER, height: 52, thick: 60 }, kit: { body: [PLASTER], roof: [PLASTER, PLASTER, 'roof'], storeys: [2, 4], canals: 0.4, marks: ['palace', 'domes', 'domes', 'spires'] } },
+  'ebou-dar': { wall: { mat: PLASTER, height: 52, thick: 60 }, kit: { body: [PLASTER], roof: [PLASTER, PLASTER, 'roof'], storeys: [2, 4], canals: 0.4, marks: ['palace'] } },
   // White, with hundreds of thin towers and pointed domes, some gilded, and three great open-air circles.
   tanchico: { kit: { body: [PLASTER, PLASTER, 'wall'], marks: ['palace', 'arena', 'domes', 'spires', 'domes', 'spires', 'spires'], markRoof: ['whitestone', OCHRE, 'whitestone'] } },
   // Tiled in blue, red, purple and green; gray walls crumbling, the inner ones worse.
@@ -180,12 +182,12 @@ export const own: Record<string, Own> = {
   godan: { kit: { walled: ['town'] } },
   // A log wall nearly twenty feet high with timber watchtowers; stone and wood under slate and tile, no thatch.
   baerlon: { wall: { mat: 'wood', height: 20, thick: 6, tower: 'square', every: 420 }, kit: { body: ['wood', 'stone'], roof: ['roof', SLATE], marks: [] } },
-  // Tall brick and stone houses round a paved square at the bridge foot.
-  whitebridge: { heart: 260, kit: { body: [BRICK, 'stone'], storeys: [3, 4] } },
+  // Tall brick and stone houses round a big paved square where the bridge comes down (EotW 26).
+  whitebridge: { heart: 260, market: [320, -60], kit: { body: [BRICK, 'stone'], storeys: [3, 4] } },
   'four-kings': { kit: { walled: [], body: ['wood', 'wall'], marks: [] } }, // no palace: inns, stables and wagon yards
   // Close-set houses on tall redstone footings, above the floods.
   'taren-ferry': { kit: { body: [BRICK, 'wood'], gap: 6, storeys: [2, 3] } },
   abila: { heart: 170, kit: { walled: [], storeys: [2, 4] } }, sienda: { kit: { walled: [] } },
   maderin: { kit: { body: [BRICK, BRICK, 'stone'], storeys: [3, 4] } },
-  malden: { kit: { body: ['wood', 'stone'], roof: [SLATE], marks: ['keep'] } },
+  malden: { kit: { body: ['wood', 'stone'], roof: [SLATE], marks: ['keep'] }, wall: { mat: dyed('stone', Biome.Ice), shade: 0.6, height: 30 } },
 };

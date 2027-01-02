@@ -1,8 +1,9 @@
 // Where people are in a street. It is cut into stretches, and in each stretch they walk in lanes: out on one side, round,
 // and back on the other. Everybody in a lane keeps one pace, so nobody walks through the one in front. Others stand about
 // along the walls, alone or in talk. Pure, in feet from the middle of the town, x east and z south.
+import { LEDGE } from '../../kits/aiel/bowl';
 import { LAP } from '../../people/moves';
-import type { Act } from '../settlements/acts';
+import { Guard, type Act } from '../settlements/acts';
 import { seeded, type Rng } from '../settlements/random';
 
 /** Streets in pieces. Each is a line of points, `pts` holding x and z in turn. */
@@ -49,7 +50,7 @@ export class Loop {
 }
 /** Somebody on a loop. `go`: they walk, so many feet a second, and were `from` feet along it at the start of time. */
 export interface Walker { loop: Loop; from: number; go: number; yaw: number; does: Does; /** 0 to 1: who goes home first at night, the highest. Those who talk together share it. */ order: number; seed: number; /** Somebody who isn't of the town: their people and look. */ as?: readonly [folk: string, look: string] }
-export type Does = 'walk' | 'stand' | 'talk' | 'listen' | 'work' | 'sell' | 'shop' | 'sit' | 'dance' | 'pipe' | 'guard' | 'juggle' | 'balance' | 'prop' | 'teeter' | 'draw';
+export type Does = 'walk' | 'stand' | 'talk' | 'listen' | 'work' | 'sell' | 'shop' | 'sit' | 'dance' | 'pipe' | 'guard' | 'juggle' | 'balance' | 'prop' | 'teeter' | 'draw' | 'squat';
 
 /** Feet between two lanes, from the middle to the first, and from the walls to the last. */
 const APART = 2.7, FIRST = 2, EDGE = 3.4;
@@ -189,9 +190,28 @@ export function held(all: Walker[], { folk, looks, share, locals, still }: { fol
     return [w];
   });
 }
+/** People in a row who look on at something before them, shoulder to shoulder in places and with gaps in others. `turn` is how the row's front lies. */
+export function lookingOn(x: number, z: number, turn: number, long: number, seed: number): Walker[] {
+  const rng = seeded(seed), c = Math.cos(turn), s = Math.sin(turn), out: Walker[] = [];
+  for (let u = -long / 2 + 1; u < long / 2 - 0.9; u += 2 + 2.2 * rng() ** 2) {
+    const v = (rng() - 0.5) * 1.6;
+    out.push({ loop: spot(x + u * c - v * s, z + u * s + v * c), from: 0, go: 0, yaw: -turn + (rng() - 0.5) * 0.7, does: rng() < 0.15 ? 'talk' : 'stand', order: 0.1 + 0.85 * rng(), seed: Math.floor(rng() * 1e6) });
+  }
+  return out;
+}
 /** Somebody on guard at a spot. */
 export const onGuard = (x: number, z: number, yaw: number, seed: number, as: Walker['as']): Walker => ({ loop: spot(x, z), from: 0, go: 0, yaw, does: 'guard', order: 0, seed, as });
 
+/** Who the guests at a gathering are and how they wait there: see Guard. */
+const GUESTS: Partial<Record<number, readonly [look: string, does: Does, up?: number]>> = {
+  [Guard.Warrior]: ['warrior', 'stand'], [Guard.WarriorSits]: ['warrior', 'squat'], [Guard.Maiden]: ['maiden', 'stand'], [Guard.MaidenSits]: ['maiden', 'squat'], [Guard.Chief]: ['chief', 'stand', LEDGE.ft], [Guard.Mistress]: ['woman', 'stand', LEDGE.ft], [Guard.Trader]: ['craftsman', 'stand'], [Guard.Woman]: ['woman', 'stand'],
+};
+export const isGuest = (kind: number) => kind in GUESTS;
+/** One of them, in the dress of `folk`, and the feet they stand above the ground. The night finds most of them gone. */
+export function guest(kind: number, x: number, z: number, yaw: number, seed: number, folk: string): { walker: Walker; up: number } {
+  const [look, does, up = 0] = GUESTS[kind]!;
+  return { walker: { loop: spot(x, z), from: 0, go: 0, yaw, does, order: seeded(seed)(), seed, as: [folk, look] }, up };
+}
 /** Somebody with a place of their own in a show: see ACTS in settlements/acts.ts. They all stop together at dusk, and those who watch go home by and by. */
 export function acting(x: number, z: number, yaw: number, seed: number, { look, does, rope }: Act): Walker {
   const s = Math.sin(yaw) * (rope ?? 0) / 2, c = Math.cos(yaw) * (rope ?? 0) / 2;
