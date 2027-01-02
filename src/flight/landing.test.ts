@@ -16,7 +16,7 @@ const places = [
 const landAt = async (from: XY, p?: XY) => {
   const rig = new Rig({ ...bounds, start: { pos: from, altitudeMiles: 3, headingDeg: 0, pitchDeg: -89 } } as unknown as WorldMeta, globe, () => 0);
   const l = new Landing({ world: { places } } as unknown as Ctx, rig), trip = l.land(p);
-  for (let i = 0; i < 900; i++) { l.update(1 / 60, true); rig.step(1 / 60, { ahead: 0, side: 0, turn: 0, climb: 0, nod: 0, fast: 1 }); await Promise.resolve(); }
+  for (let i = 0; i < 2600; i++) { l.update(1 / 60, true); rig.step(1 / 60, { ahead: 0, side: 0, turn: 0, climb: 0, nod: 0, fast: 1 }); await Promise.resolve(); }
   await trip;
   expect(rig.clear).toBeCloseTo(MIN_CLEAR, 5);
   return rig.pos;
@@ -60,11 +60,50 @@ describe('streets', () => {
       await play(rig, l, 8);
       expect(from(rig.pos, [300, 0])).toBeLessThan(5);
       if (comes) setWays('hamlet', ways);
-      await play(rig, l, 6);
+      await play(rig, l, comes ? 6 : 34);
       expect(landed).toBe(true);
       expect(rig.clear).toBeCloseTo(MIN_CLEAR, 5);
       setWays('hamlet', null);
     }
+  });
+  it('waits for the houses too, and not only for their plan', async () => {
+    let stands = false;
+    setWays('hamlet', { ...ways, built: () => stands });
+    const rig = rigAt([700, 0], 30), l = new Landing({ world: { places } } as unknown as Ctx, rig), trip = l.land([300, 0]);
+    await play(rig, l, 12);
+    expect(rig.clear).toBeGreaterThan(0.2);
+    expect(l.waitsFor?.id).toBe('hamlet');
+    stands = true;
+    await play(rig, l, 6);
+    await trip;
+    expect(rig.clear).toBeCloseTo(MIN_CLEAR, 5);
+    expect(l.waitsFor).toBeNull();
+  });
+  it('remembers where one wanted to go while one looks round up there, and forgets it when one flies off', async () => {
+    for (const leaves of [false, true]) {
+      const rig = rigAt([700, 0], 30), l = new Landing({ world: { places } } as unknown as Ctx, rig);
+      let over = false;
+      void l.land([300, 0]).then(() => { over = true; });
+      await play(rig, l, 8);
+      l.held(); rig.stop(); rig.look(40, 0);
+      if (leaves) rig.place([320, 0], 1, 0, -20);
+      await play(rig, l, 1);
+      setWays('hamlet', ways);
+      await play(rig, l, 6);
+      expect(over).toBe(true);
+      if (leaves) expect(rig.clear).toBeGreaterThan(0.5); else expect(rig.clear).toBeCloseTo(MIN_CLEAR, 5);
+      setWays('hamlet', null);
+    }
+  });
+  it('sets nobody down in the middle of a drag', async () => {
+    const rig = rigAt([300, -1], 2), l = new Landing({ world: { places } } as unknown as Ctx, rig), busy = { ...still };
+    void l.land([300, 0]);
+    await play(rig, l, 1);
+    setWays('hamlet', ways);
+    await play(rig, l, 3, busy); // any steering but `still` counts as a hand on the map
+    expect(rig.clear).toBeGreaterThan(0.2);
+    await play(rig, l, 6);
+    expect(rig.clear).toBeCloseTo(MIN_CLEAR, 5);
   });
   it('lets go when a hand takes over while waiting', async () => {
     const rig = rigAt([300, -1], 2), l = new Landing({ world: { places } } as unknown as Ctx, rig);
@@ -200,11 +239,10 @@ describe('streets', () => {
     await trip;
     expect(Math.abs(Math.sin((rig.heading * Math.PI) / 180))).toBeGreaterThan(0.97);
   });
-  it('puts someone who came down through a roof into the street', async () => {
+  it('never moves anyone by itself who looks round inside a building', async () => {
     setWays('hamlet', { blocked: (p) => from(p, [300, 0]) < 0.02, spot: ways.spot });
-    const rig = rigAt([300, 0], MIN_CLEAR, isBlocked), l = new Landing({ world: { places } } as unknown as Ctx, rig);
-    await play(rig, l, 2);
-    expect(from(rig.pos, [300, 0])).toBeGreaterThan(0.02);
-    expect(from(rig.pos, [300, 0])).toBeLessThan(0.03);
+    const rig = rigAt([300, 0], 3 * MIN_CLEAR, isBlocked), l = new Landing({ world: { places } } as unknown as Ctx, rig), was = [...rig.pos, rig.y];
+    for (let i = 0; i < 120; i++) { const busy = i < 40; if (busy) rig.look(2, 0.5); l.update(1 / 60, !busy); rig.step(1 / 60, still); } // the right button goes up after 40 frames
+    expect([...rig.pos, rig.y]).toEqual(was);
   });
 });

@@ -12,12 +12,13 @@ import { sector, SECTORS } from './footprint';
 import { isGround, paintSteps } from './paint';
 import { districtFt, planSteps, Use, type Home, type Inside, type Part, type Town } from './plan';
 import { portPlan } from './port';
-import { posted } from './falme';
+import { inTheOpen, posted } from './falme';
 import { settingOf, type Site } from './site';
 import { Walkable, walkSteps, type Walk } from './spot';
 import { Names, numberSteps, type Numbers } from './stock';
 import { formOf, shaped, type Shaped } from '../../kits/shapes';
 import { allKits } from '../../kits/found';
+import { THINGS } from '../../kits/streets/things';
 import { drawRooms, insideOf, type RoomsDrawn } from '../../kits/rooms-drawn';
 import { namesIn } from './brought';
 import type { When } from '../../story/when';
@@ -103,11 +104,13 @@ export class Draughtsman {
       for (const u of [-1, 1]) { const k = sector(Math.atan2(-p.z, p.x) + (u * p.w) / 2 / Math.max(p.w, far)); toward[k] = Math.max(toward[k], far / FEET_PER_MILE); }
       if (p.use !== Use.Field) built = Math.max(built, far);
     }
+    // Graveyards lie past the last houses, and nothing may be sown or grow wild on them.
+    for (const c of plan.commons ?? []) { const far = Math.hypot(c.x, c.z) + THINGS[c.name].long / 2 + 6; built = Math.max(built, far); reach = Math.max(reach, far); for (const u of [-1, 0, 1]) { const k = sector(Math.atan2(-c.z, c.x) + (u * THINGS[c.name].long) / 2 / far); toward[k] = Math.max(toward[k], far / FEET_PER_MILE); } }
     let walk = yield* walkSteps(plan);
     yield;
     const open = new Walkable(walk), laying = country || distant ? undefined : yield* laySteps(place, plan, (x, z, room) => open.solid(x, z, room), !LIVES.has(statusOf(place, now)));
     if (laying?.things.length) walk = { ...(yield* walkSteps({ ...plan, solid: [...plan.solid ?? [], ...boxes(laying)] })), ...keepers(laying) };
-    if (!distant) walk.posts = posted(place.id, plan.named, now, (x, z) => open.solid(x, z, 1));
+    if (!distant) walk.posts = plan.posts ? inTheOpen(plan.posts, (x, z) => open.solid(x, z, 0.8)) : posted(place.id, plan.named, now, (x, z) => open.solid(x, z, 1));
     yield;
     const kept: Kept = { plan, floored, laying, districts: [] }, districts = yield* this.split(kept, country ? THIN : districtFt(plan.radius), distant);
     plan.parts.length = plan.details.length = 0; // its districts hold what is still needed

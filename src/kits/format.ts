@@ -95,6 +95,8 @@ export class Raise {
     const at = this.from(x, 0, z, turn);
     return new Raise(this.parts, this.rng, this.seed, this.kit, this.forms, this.shared, at.x, at.y, at.z, at.turned, this.late, { x: at.x, z: at.z });
   }
+  /** Where a point of it is in the whole building, and how it is turned there. */
+  spot(x: number, z: number, turn = 0): { x: number; z: number; turn: number } { const at = this.from(x, 0, z, turn); return { x: at.x, z: at.z, turn: at.turned }; }
   /** The four walls of a box w by d: x along each wall as one faces it, z out of it. */
   walls(w: number, d: number): Record<'front' | 'back' | 'left' | 'right', Raise> {
     return { front: this.from(0, 0, d / 2), back: this.from(0, 0, -d / 2, Math.PI), left: this.from(-w / 2, 0, 0, Math.PI / 2), right: this.from(w / 2, 0, 0, -Math.PI / 2) };
@@ -102,12 +104,14 @@ export class Raise {
   between(a: number, b: number): number { return a + (b - a) * this.rng(); }
   pick<T>(list: readonly T[]): T { return list[Math.floor(this.rng() * list.length)]; }
 
-  sizeOf(name: string): readonly [number, number, number] { const f = this.forms[name] ?? this.shared[name]; if (!f) throw new Error(`No part "${name}" in ${this.kit} or common`); return f.size; }
+  /** A part of this kit, or else of `common`. Where both have one of that name, `common:mug` asks for the common one. */
+  private find(name: string): [form: Form | undefined, shape: string] { const own = this.forms[name], at = name.replace(/^common:/, ''); return own ? [own, `${own.of ?? this.kit}:${name}`] : [this.shared[at], `common:${at}`]; }
+  sizeOf(name: string): readonly [number, number, number] { const [f] = this.find(name); if (!f) throw new Error(`No part "${name}" in ${this.kit} or common`); return f.size; }
   put(name: string, mat: Mat, x: number, y: number, z: number, { size, turn = 0, shade = 1, seen, as, when, turns }: How = {}): this {
-    const plain = !(name in this.forms) && !(name in this.shared) && isPlain(name);
+    const [form, full] = this.find(name), plain = !form && isPlain(name);
     const own = plain ? [1, 1, 1] : this.sizeOf(name), [w, h, d] = own.map((v, i) => size?.[i] ?? v);
     const c = Math.cos(this.turned), s = Math.sin(this.turned), big = [w, h, d].sort((a, b) => b - a);
-    const shape = (plain ? name : `${name in this.forms ? this.forms[name].of ?? this.kit : 'common'}:${name}`) as Shape;
+    const shape = (plain ? name : full) as Shape;
     this.parts.push({
       shape, mat, use: Use.Wall, as, order: 0,
       x: this.x + x * c - z * s, z: this.z + x * s + z * c, up: this.y + y, turn: this.turned + turn, w, h, d, shade, late: this.late(`${shape} ${mat}`, w, h, d),

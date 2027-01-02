@@ -49,7 +49,7 @@ describe.each([['baerlon', 'town', 'andoran'], ['samara', 'town', 'ghealdanin'],
   });
 });
 
-it.each([['canluum', 'city', 'kandori'], ['katar', 'town', 'domani'], ['godan', 'town', 'tairen'], ['maderin', 'town', 'altaran'], ['salidar', 'village', 'altaran']] as const)('the roads of %s run whole from the market to the gates, past whatever else stands there', (id, type, culture) => {
+it.each([['canluum', 'city', 'kandori'], ['katar', 'town', 'domani'], ['godan', 'town', 'tairen'], ['maderin', 'town', 'altaran'], ['nor-chasen', 'village', 'altaran']] as const)('the roads of %s run whole from the market to the gates, past whatever else stands there', (id, type, culture) => {
   const { streets, radius } = planTown(place(id, type, culture), { ...set, blocked: () => false }), widest = Math.max(...streets.map((s) => s.width)), roads = streets.filter((s) => s.width === widest);
   for (const { pts: [a, ...rest] } of roads) { const far = [a, rest[rest.length - 1]].map((p) => Math.hypot(...p)); expect(Math.min(...far)).toBeLessThan(radius * 0.3); expect(Math.max(...far)).toBeGreaterThan(radius * 0.7); }
 });

@@ -47,7 +47,7 @@ describe('landmark models', () => {
 describe('placing', () => {
   const river: Line = { id: 'r', name: 'r', type: 'river', importance: 1, confidence: 'high', points: [[0, 10, 9, 0.5], [0, -10, 1, 1.5]] };
   const bridge = models['../../landmarks/white-bridge/index.ts'].default, stone = models['../../landmarks/stone-of-tear/index.ts'].default;
-  it('sets a bridge across the river with its square on the town side', () => {
+  it('sets a bridge across the river with its near end on the town side', () => {
     for (const side of [1, -1]) {
       const s = standAt(bridge, [side * 2, 0], [river], 21900), foot = modelToWorld(s, 6000, 0);
       expect(s.pos).toEqual([0, 0]);

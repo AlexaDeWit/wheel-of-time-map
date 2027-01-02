@@ -74,6 +74,9 @@ export class Desk {
   }
   private came(job: Open, done: unknown) { job.done = done; this.open.delete(job.n); if (job.order.rooms === undefined) this.held.add(job); }
   cancel(job: Job<unknown>) { const { n } = job; this.held.delete(job); if (this.open.delete(n)) this.worker?.postMessage({ cancel: n } satisfies ToWorker); }
+  /** Has this town drawn up before the others, also before one that is half done. */
+  first({ n }: Job<unknown>) { if (n !== this.lead && this.open.has(n)) this.worker?.postMessage({ first: (this.lead = n) } satisfies ToWorker); }
+  private lead = -1;
   /** Forgets a town. */
   drop(key: number) { this.towns.delete(key); this.self?.drop(key); this.worker?.postMessage({ drop: key } satisfies ToWorker); }
 

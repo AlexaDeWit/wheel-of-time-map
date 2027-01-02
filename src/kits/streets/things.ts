@@ -1,5 +1,6 @@
 // What stands along a street, each as one thing put together from parts. Feet: x along the street, z out towards its middle,
 // both 0 in the middle of the thing. `y` is how high the stones are that it stands on.
+import { GRASS } from '../../layers/settlements/kits';
 import type { How, Raise } from '../format';
 import type { Ways } from './people';
 import * as S from './stuffs';
@@ -9,6 +10,8 @@ import { SWEEP } from './water';
 export interface Thing {
   /** The ground it takes. */
   long: number; deep: number;
+  /** Feet of the opening in front, if this is a piece of ground with a fence or a wall round it. */
+  gate?: number;
   put(b: Raise, ways: Ways): void;
 }
 /** Puts a part down in a dye. */
@@ -37,6 +40,22 @@ const flame = (b: Raise, x: number, y: number, z: number, k = 1) => b.put('flame
 /** A closed chair at rest, its poles beside it in their loops, and the small pennant of a House if it has one. */
 export function sedan(b: Raise, dye: Dye, gilt: Dye) { lay(b, 'sedan-chair', dye, 0, 0, 0, { seen: 4 }); lay(b, 'chair-curtains', S.LINEN, 0, 3.15, 0); lay(b, 'chair-poles', gilt, 0, 2, 0); }
 
+const TURF: Dye = [GRASS, 1];
+/** Rows of graves inside a fence or a wall, the oldest at the back, with a way in from the front. Each follows the ground. */
+function graves(b: Raise, head: Dye | undefined, walled: boolean) {
+  const bay = walled ? 8 : 9, side = (x: number, z: number, turn: number, long: number, gate = false) => {
+    const n = Math.round(long / bay), one = long / n;
+    for (let i = 0; i < n; i++) { const u = (i + 0.5) * one - long / 2; if (gate && Math.abs(u) < one * 0.6) continue; const at = b.from(x, 0, z, turn).apart(u, 0); if (walled) lay(at, 'stone-wall', head ?? S.GRAY, 0, 0, 0, { size: [one, 3.5, 1.7], seen: 5 }); else lay(at, 'fence', S.ASH, 0, 0, 0, { size: [one], seen: 5 }); }
+  };
+  side(0, -26, 0, 75); side(0, 26, 0, 75, true); side(-37.3, 0, Math.PI / 2, 51); side(37.3, 0, Math.PI / 2, 51);
+  for (let r = 0; r < 4; r++) for (let i = 0; i < 10; i++) {
+    const age = 1 - r / 3, x = (i - 4.5) * 7.1 + b.between(-0.7, 0.7), z = -18 + r * 11.5 + b.between(-0.6, 0.6);
+    if (b.rng() > 0.94 - 0.5 * (r / 3) ** 2 || (r > 1 && (i === 4 || i === 5) && b.rng() < 0.8)) continue;
+    const at = b.apart(x, z, b.between(-0.06, 0.06));
+    lay(at, 'grave', TURF, 0, 0, 0.6, { size: [2.7, 0.9 - 0.5 * age, 6.6], shade: 1.06, seen: 3 });
+    if (head) lay(at, 'headpiece', head, 0, 0, -3.3, { size: [2, b.between(2.9, 3.6) * (1 - 0.2 * age), walled ? 0.4 : 0.3], turn: b.between(-0.1, 0.1), shade: b.between(0.8, 1.05), seen: 2 });
+  }
+}
 const washTank = (b: Raise, { stone }: Ways, dry = false) => { lay(b, 'wash-tank', stone, 0, 0, 0, { seen: 4 }); if (!dry) for (const [x, w] of [[-3.3, 9.3], [5.05, 5.6]] as const) b.put('box', S.WATER[0], x, 0.3, 0, { size: [w, 0.9, 3.96], seen: 3 }); lay(b, 'wash-roof', S.OLD, 0, 0, 0, { seen: 9, shade: b.between(1, 1.2) }); };
 
 const PENNED: readonly (readonly [string, Dye, number])[] = [['beast-sheep', S.CREAM, 6], ['beast-sheep', S.CREAM, 6], ['beast-goat', S.OLD, 5], ['beast-pig', S.SAND, 4]];
@@ -110,5 +129,9 @@ export const THINGS = {
   notices: { long: 9, deep: 3, put: (b) => { lay(b, 'notice-board', S.OAK, 0, 0, 0); lay(b, 'notices', S.SNOW, 0, 2.6, 0); } },
   sentry: { long: 6.5, deep: 5.5, put: (b) => lay(b, 'sentry-box', S.ASH, 0, 0, 0) },
   poles: { long: 7, deep: 2.5, put: (b) => lay(b, 'pole-rack', S.OAK, 0, 0, 0) },
+  /** Where a town buries its dead: under carved boards, as in the Two Rivers, under stones, or with nothing but grass. */
+  graves: { long: 76, deep: 54, gate: 18, put: (b) => graves(b, S.OLD, false) },
+  'stone-graves': { long: 76, deep: 54, gate: 8, put: (b, w) => graves(b, w.stone, true) },
+  'bare-graves': { long: 76, deep: 54, gate: 18, put: (b) => graves(b, undefined, false) },
 } satisfies Record<string, Thing>;
 export type ThingName = keyof typeof THINGS;

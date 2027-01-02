@@ -10,7 +10,7 @@ import { boards, post, side, slope } from './shapes';
 import { tradeParts } from './trade-parts';
 
 export const parts: Forms = {
-  ...tradeParts, ...Object.fromEntries(['cart', 'hay', 'casks', 'sacks', 'beast-horse'].map((n) => [n, { ...streets[n], of: 'streets' }])), ...Object.fromEntries(['curing-shed', 'barn-door'].map((n) => [n, west[n]])),
+  ...tradeParts, ...Object.fromEntries(['cart', 'hay', 'casks', 'sacks', 'beast-horse', 'pole-rack'].map((n) => [n, { ...streets[n], of: 'streets' }])), ...Object.fromEntries(['curing-shed', 'barn-door'].map((n) => [n, west[n]])),
   // ---------- Round the yard ----------
   /** A bay of board fence. */
   boards: form([10, 5.6, 0.7], (m, rich) => {

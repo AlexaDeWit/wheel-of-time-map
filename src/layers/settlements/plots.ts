@@ -1,6 +1,7 @@
 // Gives the named buildings of a town (addresses.ts) their ground: the large ones before the streets, which then go round
 // them, and the others a plot with its front on a street, before any house. Pure, like plan.ts.
 import { walk, type P2 } from './basics';
+import { inRing } from './grown';
 import { somewhere, type Addressed } from './addresses';
 import { standing } from './dress';
 import type { Builder, Street } from './plan';
@@ -11,6 +12,8 @@ export interface Around {
   R: number;
   /** In feet from the middle, and its direction. */
   water?: P2;
+  /** The edge of its chief market. */
+  market?: readonly P2[];
   /** May a building stand there? */
   ok(x: number, z: number): boolean;
 }
@@ -21,7 +24,7 @@ const SMALL = 60, STEP = 24;
 function wish(a: Addressed, nth: number, { R, water }: Around, plots: readonly Plot[]): P2 {
   const beside = plots.find((p) => p.id === a.by);
   if (beside) return [beside.x, beside.z];
-  if (a.by && water) return water;
+  if (a.by && a.by !== 'market' && water) return water;
   const [u, v] = a.at ?? somewhere(a.id, nth);
   return [u * R, v * R];
 }
@@ -63,20 +66,22 @@ export function* seatLarge(b: Builder, all: readonly Addressed[], round: Around,
 export function* seatOnStreets(b: Builder, all: readonly Addressed[], round: Around, streets: readonly Street[], plots: Plot[]): Generator<void, void> {
   const rest = all.filter((a) => !a.seat);
   if (!rest.length) return;
-  const fronts: { x: number; z: number; turn: number; wide: number }[] = [];
+  const fronts: { x: number; z: number; turn: number; wide: number }[] = [], { market } = round;
   for (const [i, s] of streets.entries()) {
     if (i % 60 === 0) yield;
     if (!s.canal) for (const [x, z, turn] of walk(s.pts, () => 40)) if (round.ok(x, z)) fronts.push({ x, z, turn, wide: s.width });
   }
+  // On the market they stand a little back from its edge, where no stall comes.
+  const edges = market ? [...walk([...market, market[0]], () => 15)].flatMap(([x, z, turn]) => [0, 16, 32].map((wide) => ({ x, z, turn, wide }))) : [];
   for (const [i, a] of rest.entries()) {
     yield;
     const [x0, z0] = wish(a, i, round, plots), far = (f: P2) => Math.hypot(f[0] - x0, f[1] - z0);
     for (let least = 0, most = 700; least < round.R * 2; least = most, most *= 2.5) {
-      const near = fronts.filter((f) => { const r = far([f.x, f.z]); return r >= least && r < most; }).sort((p, q) => far([p.x, p.z]) - far([q.x, q.z]));
+      const near = (a.by === 'market' && market ? edges : fronts).filter((f) => { const r = far([f.x, f.z]); return r >= least && r < most; }).sort((p, q) => far([p.x, p.z]) - far([q.x, q.z]));
       const plot = near.flatMap((f) => [-1, 1].map((side): Plot => {
         const off = side * (f.wide / 2 + a.d / 2 + 4);
         return { id: a.id, x: f.x - off * Math.sin(f.turn), z: f.z + off * Math.cos(f.turn), w: a.w + 6, d: a.d, turn: side < 0 ? f.turn : f.turn + Math.PI };
-      })).find((p) => round.ok(p.x, p.z) && dry(b, p) && b.ground.free(p.x, p.z, p.w, p.d, p.turn));
+      })).find((p) => !(a.by === 'market' && market && inRing(market, p.x, p.z)) && round.ok(p.x, p.z) && dry(b, p) && b.ground.free(p.x, p.z, p.w, p.d, p.turn));
       if (!plot) continue;
       plots.push(plot);
       b.ground.take(plot.x, plot.z, plot.w, plot.d, plot.turn);
@@ -92,7 +97,8 @@ export function* clear<S extends Street>(streets: readonly S[], plots: readonly 
   const out: S[] = [], sides = plots.map((p) => ({ ...p, c: Math.cos(p.turn), s: Math.sin(p.turn), far: Math.hypot(p.w, p.d) / 2 }));
   for (const [i, st] of streets.entries()) {
     if (i % 60 === 0) yield;
-    const near = sides.filter((p) => st.pts.some((b, k) => k > 0 && Math.hypot((b[0] + st.pts[k - 1][0]) / 2 - p.x, (b[1] + st.pts[k - 1][1]) / 2 - p.z) < p.far + st.width + Math.hypot(b[0] - st.pts[k - 1][0], b[1] - st.pts[k - 1][1]) / 2));
+    const [xs, zs] = [0, 1].map((k) => st.pts.map((p) => p[k])), x0 = Math.min(...xs), x1 = Math.max(...xs), z0 = Math.min(...zs), z1 = Math.max(...zs), room = st.width + 1 + Math.hypot(x1 - x0, z1 - z0) / 2;
+    const near = sides.filter((p) => p.x > x0 - p.far - room && p.x < x1 + p.far + room && p.z > z0 - p.far - room && p.z < z1 + p.far + room && st.pts.some((b, k) => k > 0 && Math.hypot((b[0] + st.pts[k - 1][0]) / 2 - p.x, (b[1] + st.pts[k - 1][1]) / 2 - p.z) < p.far + st.width + Math.hypot(b[0] - st.pts[k - 1][0], b[1] - st.pts[k - 1][1]) / 2));
     const inside = ([x, z]: P2) => near.some((p) => Math.abs((x - p.x) * p.c + (z - p.z) * p.s) < p.w / 2 && Math.abs((z - p.z) * p.c - (x - p.x) * p.s) < p.d / 2);
     if (!near.length) { out.push(st); continue; }
     let run: P2[] = [];
