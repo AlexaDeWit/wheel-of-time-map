@@ -18,7 +18,9 @@ import { isThere } from '../../story/changes';
 import { story } from '../../story/date';
 import { allStreets, type Streets } from '../settlements/footprint';
 import { BEASTS, Guard } from '../settlements/acts';
+import { isWet } from '../settlements/stand';
 import { gather, live, rowOf, type Herd } from './mind';
+import { abroad, isOut, type Dark } from './shadow';
 import { CELL, dwellers } from './wild';
 
 const FT = 1 / FEET_PER_MILE;
@@ -38,7 +40,7 @@ const SLICE_MS = 1.5, /** Seconds. */ RISE = 0.5;
 /** A herd that is there, and its middle on the map. */
 interface Group { pos: XY; herd: Herd; /** Those on the wing, in place of the herd's animals. */ birds: Bird[]; life: Living; people: Person[]; /** Feet above the sea. */ fts: number[]; crowd: Crowd; /** 0 to 1: how far it has come up, where the camera was there first. */ come: number }
 /** A herd that could be. */
-interface Lair { pos: XY; home: Kept; seed: number; group: Group | null; /** Of a field: its name, and what it was made from. */ field?: string; from?: readonly Grazer[]; /** On guard in a town, as it was laid out. */ town?: Streets; /** Of a square of the wild. */ wild?: string; /** Kept there only for a while. */ when?: string }
+interface Lair { pos: XY; home: Kept; seed: number; group: Group | null; /** Of a field: its name, and what it was made from. */ field?: string; from?: readonly Grazer[]; /** On guard in a town, as it was laid out. */ town?: Streets; /** Of a square of the wild. */ wild?: string; /** Kept there only for a while. */ when?: string; /** Of the Shadow, and there only in some chapters. */ dark?: Dark }
 let ctx: Ctx, style: StylePack, kinds: Kinds | null = null, cloth: Cloth | null = null, asked = false, worker: Worker | null = null, lairs: Lair[] = [], turn = 0;
 /** Squares of the wild that have been looked at, near the camera. */
 const squares = new Set<string>(), idle = new Map<string, number>();
@@ -94,8 +96,10 @@ function forget() {
   for (const [k, c] of empty.sort(([a], [b]) => idle.get(b)! - idle.get(a)!).slice(IDLE)) if (clock - idle.get(k)! > FORGET) { c.dispose(); crowds.delete(k); lives.delete(k); sent.delete(k); idle.delete(k); }
 }
 /** Sets one herd in its place, or gets on with making its kind of animal and gives null. */
-function settle({ home, pos, seed }: Lair): Group | null {
-  const { beastOf, livingSteps, dyeOf } = kinds!, { patch, gap, habits, night, air, shy, size = 1, bare = [] } = home, beast = beastOf(home.beast), rng = seeded(seed);
+function settle({ home, pos, seed, dark }: Lair): Group | null {
+  const { beastOf, livingSteps, dyeOf } = kinds!, { gap, habits, night, air, shy, size = 1, bare = [] } = home, beast = beastOf(home.beast), rng = seeded(seed);
+  // No Trolloc goes into deep water.
+  const patch = dark ? { ...home.patch, free: (x: number, z: number) => home.patch.free(x, z) && !isWet(ctx.terrain, [pos[0] + x * FT, pos[1] - z * FT]) } : home.patch;
   const doing = air ? ['fly', 'glide'] : [...new Set([...Object.keys(habits), ...Object.keys(night), ...(shy ? [shy[1]] : [])])], gaits = (shy || air || !doing.every((g) => TAME.includes(g)) ? doing : TAME).filter((g) => beast.gaits.some((q) => q.id === g));
   const key = [beast.id, ...bare, ...(gaits.every((g) => TAME.includes(g)) ? [] : ['wild', ...[...gaits].sort()])].join('-');
   let life = lives.get(key), crowd = crowds.get(key);
@@ -144,13 +148,15 @@ const animals: Layer = {
   init(given) {
     ctx = given; style = given.style;
     lairs = homes.flatMap((home, i) => { const p = ctx.world.places.find((q) => q.id === home.at); return p ? [{ home, pos: p.pos, seed: 7 + i * 131, group: null, when: home.when }] : []; });
+    for (const d of abroad()) { const p = ctx.world.places.find((q) => q.id === d.at); if (p) lairs.push({ home: d.home, pos: [p.pos[0] + d.off[0] * FT, p.pos[1] - d.off[1] * FT], seed: d.seed, group: null, dark: d }); }
   },
   update({ dt }) {
     const { camera, flight, space, terrain } = ctx, { pos } = flight, away = (p: XY) => Math.hypot(wrap(p[0] - pos[0]), p[1] - pos[1], flight.altitudeMiles - terrain.elevFt(p) * FT);
     clock += dt;
     if (turn % LISTEN === 0) { follow(); roam(flight.altitudeMiles - terrain.elevFt(pos) * FT < WING.come); forget(); }
+    const after = nightNow(style) > 0.5;
     let next: Lair | undefined, nearest = Infinity, some = false;
-    for (const l of lairs) { const far = isThere(l.when, story.now) ? away(l.pos) : Infinity, { come, go } = !l.wild ? { come: COME, go: GO } : l.home.air ? WING : WILD; if (l.group && far > go) leave(l); if (!l.group && far < come && far < nearest) { next = l; nearest = far; } some ||= !!l.group; }
+    for (const l of lairs) { const far = isThere(l.when, story.now) && (!l.dark || isOut(l.dark, story.now, after)) ? away(l.pos) : Infinity, { come, go } = !l.wild ? { come: COME, go: GO } : l.home.air ? WING : WILD; if (l.group && far > go) leave(l); if (!l.group && far < come && far < nearest) { next = l; nearest = far; } some ||= !!l.group; }
     if (next && !asked) {
       asked = true;
       if (!worker && !sent.size) hire();
@@ -158,13 +164,13 @@ const animals: Layer = {
       void Promise.all([import('../../kits/beasts/living'), import('../../kits/beasts/list'), clothOf(of.id)]).then(([a, b, c]) => { if (of === style) { kinds = { ...a, ...b }; cloth = c; } }).catch(() => { setTimeout(() => { if (of === style) asked = false; }, 5000); }); // it may load the next time
     }
     if (next && kinds && cloth && (next.group = settle(next))) some = true;
-    const dark = nightNow(style) > 0.5, step = Math.min(dt, 0.1);
+    const dark = after, step = Math.min(dt, 0.1);
     turn++;
     if (some) for (const { group, home } of lairs) if (group) {
       const { herd, people, fts } = group, dx = wrap(group.pos[0] - pos[0]) * FEET_PER_MILE, dz = (pos[1] - group.pos[1]) * FEET_PER_MILE;
       if (ready.has(group.crowd)) group.come = Math.min(1, group.come + dt / RISE);
       if (group.birds.length) {
-        const { fly, glide } = group.life.acts;
+        const { fly, glide = fly } = group.life.acts; // a Draghkar never holds its wings still
         group.birds.forEach((b, i) => { const w = wingAt(home.air!, b, clock, fly.round, glide.round); Object.assign(people[i], { x: dx + w.x, y: fts[i] + w.up, z: dz + w.z, yaw: w.yaw, beat: w.beat, move: (w.beats ? fly : glide).round.row, here: group.come }); });
         continue;
       }
