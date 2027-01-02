@@ -1,0 +1,97 @@
+// Animals that live: they graze, look about, walk and lie down, each at its true size. homes.ts says where they are at home, mind.ts
+// what they do next, and src/kits/beasts/living.ts how they move. A herd is there only while the camera is near it.
+import { Vector3 } from 'three/webgpu';
+import { FEET_PER_MILE, type Ctx, type Layer, type StylePack, type XY } from '../../contracts';
+import { standingFt } from '../../core/ground';
+import { Crowd, clothOf, type Person } from '../../people/crowd';
+import type { Living } from '../../kits/beasts/living';
+import LivingWorker from './living.worker?worker&inline';
+import type { Cloth } from '../../people/dyes';
+import { seeded } from '../settlements/random';
+import { nightNow } from '../traffic/light';
+import { homes, type Home } from './homes';
+import { gather, live, rowOf, type Herd } from './mind';
+
+const FT = 1 / FEET_PER_MILE;
+/** Miles at which a herd comes, before any of it can be seen, and at which it goes. */
+const COME = 0.55, GO = 0.75;
+/** Frames after which one that stands still asks again how high the ground is, as it comes in finer. */
+const ASK = 30;
+type Kinds = typeof import('../../kits/beasts/living') & typeof import('../../kits/beasts/list');
+const SLICE_MS = 1.5, /** Seconds. */ RISE = 0.5;
+
+/** A herd that is there, and its middle on the map. */
+interface Group { pos: XY; herd: Herd; people: Person[]; /** Feet above the sea. */ fts: number[]; crowd: Crowd; /** 0 to 1: how far it has come up, where the camera was there first. */ come: number }
+/** A herd that could be. */
+interface Lair { pos: XY; home: Home; seed: number; group: Group | null }
+let ctx: Ctx, style: StylePack, kinds: Kinds | null = null, cloth: Cloth | null = null, asked = false, worker: Worker | null = null, lairs: Lair[] = [], turn = 0;
+const at = new Vector3(), ready = new WeakSet<Crowd>(), sent = new Set<string>(), crowds = new Map<string, Crowd>(), lives = new Map<string, Living>(), making = new Map<string, ReturnType<Kinds['livingSteps']>>();
+
+const wrap = (dx: number) => { const { xMin, xMax } = ctx.world.meta, lap = xMax - xMin; return dx - Math.round(dx / lap) * lap; };
+/** Animals are made in a worker. Where there is none, the page makes them in slices. */
+function hire() {
+  try {
+    worker = new LivingWorker();
+    worker.onmessage = ({ data }: MessageEvent<{ key: string; life: Living }>) => { lives.set(data.key, data.life); };
+    worker.onerror = () => { worker?.terminate(); worker = null; };
+  } catch { worker = null; }
+}
+/** Sets one herd in its place, or gets on with making its kind of animal and gives null. */
+function settle({ home, pos, seed }: Lair): Group | null {
+  const { beastOf, livingSteps, dyeOf } = kinds!, { patch, gap, habits, night, bare = [] } = home, beast = beastOf(home.beast), key = [beast.id, ...bare].join('-'), rng = seeded(seed);
+  let life = lives.get(key), crowd = crowds.get(key);
+  if (!life) {
+    const gaits = ['graze', 'peck', 'walk', 'lie'].filter((g) => beast.gaits.some((q) => q.id === g));
+    let steps = making.get(key);
+    if (worker) { if (!sent.has(key)) { sent.add(key); worker.postMessage({ key, beast: beast.id, gaits, bare }); } return null; }
+    if (!steps) making.set(key, (steps = livingSteps(beast, gaits, bare)));
+    for (const until = performance.now() + SLICE_MS; performance.now() < until;) { const s = steps.next(); if (s.done) { lives.set(key, s.value); making.delete(key); break; } }
+    return null;
+  }
+  if (!crowd) { crowds.set(key, (crowd = new Crowd(ctx, style, cloth!, life.bones))); const mine = crowd; void mine.model(life.model).then(() => { ready.add(mine); }); }
+  const { model, dyes, acts } = life, herd = gather(home.many, { patch, gap, habits, night, acts, rng }, nightNow(style) > 0.5);
+  const people = herd.animals.map((a) => crowd.add({
+    model: model.id, x: 0, y: 0, z: 0, yaw: a.yaw, tall: beast.high * a.k, girth: 0.96 + 0.1 * rng(), move: 0, beat: 0, pace: 0,
+    dyes: { ...dyes, a: dyeOf(beast.coats[home.coat ?? Math.floor(rng() ** 1.5 * beast.coats.length)]) }, seed: 0.2, // the seed for plain white: see paints.ts
+  }));
+  return { pos, herd, people, fts: herd.animals.map((a) => ground(pos, a.x, a.z)), crowd, come: 0 };
+}
+const ground = ([x, y]: XY, e: number, s: number) => standingFt(ctx.terrain, [x + e * FT, y - s * FT]);
+function leave(l: Lair) { if (l.group) for (const p of l.group.people) l.group.crowd.remove(p); l.group = null; }
+function clear() { for (const l of lairs) l.group = null; for (const c of crowds.values()) c.dispose(); crowds.clear(); cloth = null; asked = false; }
+
+const animals: Layer = {
+  name: 'animals',
+  init(given) {
+    ctx = given; style = given.style;
+    hire();
+    lairs = homes.flatMap((home, i) => { const p = ctx.world.places.find((q) => q.id === home.at); return p ? [{ home, pos: p.pos, seed: 7 + i * 131, group: null }] : []; });
+  },
+  update({ dt }) {
+    const { camera, flight, space, terrain } = ctx, { pos } = flight, away = (p: XY) => Math.hypot(wrap(p[0] - pos[0]), p[1] - pos[1], flight.altitudeMiles - terrain.elevFt(p) * FT);
+    let next: Lair | undefined, some = false;
+    for (const l of lairs) { const far = away(l.pos); if (l.group && far > GO) leave(l); if (!l.group && far < COME) next ??= l; some ||= !!l.group; }
+    if (next && !asked) {
+      asked = true;
+      const of = style;
+      void Promise.all([import('../../kits/beasts/living'), import('../../kits/beasts/list'), clothOf(of.id)]).then(([a, b, c]) => { if (of === style) { kinds = { ...a, ...b }; cloth = c; } }).catch(() => { setTimeout(() => { if (of === style) asked = false; }, 5000); }); // it may load the next time
+    }
+    if (next && kinds && cloth && (next.group = settle(next))) some = true;
+    const dark = nightNow(style) > 0.5, step = Math.min(dt, 0.1);
+    turn++;
+    if (some) for (const { group } of lairs) if (group) {
+      const { herd, people, fts } = group, dx = wrap(group.pos[0] - pos[0]) * FEET_PER_MILE, dz = (pos[1] - group.pos[1]) * FEET_PER_MILE;
+      if (ready.has(group.crowd)) group.come = Math.min(1, group.come + dt / RISE);
+      live(herd, step, dark);
+      herd.animals.forEach((a, i) => {
+        if (a.goal || (turn + i) % ASK === 0) fts[i] = ground(group.pos, a.x, a.z);
+        Object.assign(people[i], { x: dx + a.x, y: fts[i], z: dz + a.z, yaw: a.yaw, beat: kinds!.beatOf(a.beat, a.phase === 'round'), move: rowOf(herd, a).row, here: group.come });
+      });
+    }
+    space.toScene(pos, 0, at); // all are measured from below the camera
+    for (const c of crowds.values()) { c.at.copy(at); c.update(camera, 0); }
+  },
+  restyle(next) { style = next; clear(); }, // they come again in the next frames
+  dispose() { clear(); lairs = []; lives.clear(); making.clear(); sent.clear(); worker?.terminate(); worker = null; },
+};
+export default animals;

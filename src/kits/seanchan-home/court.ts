@@ -68,7 +68,7 @@ function innerCourts(b: Raise) {
   // 1. The ground where regiments stand for review, bare but for flags.
   for (const s of [-1, 1]) for (const z of [1180, 1110, 1040, 970]) { colours(b, s * 84, z); lay(b, 'lances', OAK, s * 250, 0, z, { seen: 2 }); }
   // 2. The s'redit, and their keepers.
-  for (const s of [-1, 1]) { for (const [i, z] of [820, 735, 650].entries()) { const at = b.from(s * 200, 0, z); ground(at, [WORN, 0.85], 0, 0, 118, 76, 0.3); for (const [u, v, l, t] of [[0, 38, 118, 0], [0, -38, 118, 0], [-59, 0, 76, Math.PI / 2], [59, 0, 76, Math.PI / 2]] as const) bays(at.from(u, 0, v, t), 'pen', OAK, l, 0, { seen: 3 }); lay(at, 'beast-boar-horse', HIDE, s * 14, 0, 6, { turn: 0.5 + i, seen: 0 }); if (i !== 1) lay(at, 'beast-boar-horse', HIDE, -s * 22, 0, -12, { turn: 2.6 + i, size: [13, 9, 4.4], seen: 0, shade: 1.1 }); } }
+  for (const s of [-1, 1]) { for (const [i, z] of [820, 735, 650].entries()) { const at = b.from(s * 200, 0, z); ground(at, [WORN, 0.85], 0, 0, 118, 76, 0.3); for (const [u, v, l, t] of [[0, 38, 118, 0], [0, -38, 118, 0], [-59, 0, 76, Math.PI / 2], [59, 0, 76, Math.PI / 2]] as const) bays(at.from(u, 0, v, t), 'pen', OAK, l, 0, { seen: 3 }); lay(at, 'beast-boar-horse', HIDE, s * 14, 0, 6, { turn: 0.5 + i, seen: 0 }); if (i !== 1) lay(at, 'beast-boar-horse-cow', HIDE, -s * 22, 0, -12, { turn: 2.6 + i, seen: 0, shade: 1.1 }); } }
   // 3. Two long halls where petitions are heard and written down.
   for (const s of [-1, 1]) hall(b.from(s * 190, 0, 470, -s * Math.PI / 2), { w: 176, deep: 58, floors: 2, high: 17, rise: 24, roof: T });
   // 4. Water.

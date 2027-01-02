@@ -1,7 +1,8 @@
 // What only the farm, the village and the diggings have: a barn that leans, frames going up, animals, and a windmill for the fountains.
+import { still } from '../beasts/still';
 import type { Forms } from '../format';
 import { chance, type Model, type V } from '../model';
-import { ball, limb } from '../travelers/shapes';
+import { ball } from '../travelers/shapes';
 import { two } from './stone-parts';
 
 type P = readonly [number, number];
@@ -32,12 +33,6 @@ const frame = (m: Model, rich: boolean) => { for (const x of [-6, 6]) m.at(0.9).
 const coop = (m: Model, rich: boolean) => { m.at(0.92).box(-4, 0.9, -2, 4, 4.2, 2); m.at(1.1).quad([-4.4, 4.1, 2.6], [4.4, 4.1, 2.6], [4.4, 5.6, -2.5], [-4.4, 5.6, -2.5]).at(0.6).quad([-4.4, 5.5, -2.5], [4.4, 5.5, -2.5], [4.4, 4, 2.6], [-4.4, 4, 2.6]); for (const x of [-3.6, 3.6]) for (const z of [-1.7, 1.7]) m.at(0.7).box(x - 0.2, -0.3, z - 0.2, x + 0.2, 0.9, z + 0.2, 'tb'); if (!rich) return; for (let i = 0; i < 4; i++) m.at(0.85 + 0.1 * (i % 2)).slab(-4.02, 0.95 + i * 0.8, 2, 4.02, 1.62 + i * 0.8, 2.07); for (const x of [-2, 2]) m.at(0.15).quad([x - 0.5, 1.2, 2.1], [x + 0.5, 1.2, 2.1], [x + 0.5, 2.3, 2.1], [x - 0.5, 2.3, 2.1]).at(1).beam([x, 0, 3.2], [x, 1.1, 2], 0.14, 0.7); };
 
 // Animals face +x, like those of the travelling people.
-const four = (m: Model, rich: boolean, k: number, body: readonly (readonly [number, number, number, number, number])[], head: readonly (readonly [number, number, number, number, number])[], legs: P) => {
-  limb(m, rich ? body : [body[0], body[Math.floor(body.length / 2)], body[body.length - 1]], rich ? 9 : 4, rich ? (u, v) => 1 + 0.08 * Math.sin(v * TAU + u) : 1); limb(m, rich ? head : [head[0], head[head.length - 1]], rich ? 7 : 3, 1);
-  for (const x of legs) for (const s of [-1, 1]) m.at(0.85).beam([x, 2.6 * k, s * 0.5 * k], [x + 0.05, 0, s * 0.5 * k], 0.32 * k, 0.32 * k, false);
-};
-const cow = (m: Model, rich: boolean) => { four(m, rich, 1.1, [[-3.4, 3.9, 0, 0.5, 0.6], [-2.9, 3.8, 0, 1, 1.15], [-0.6, 3.5, 0, 1.15, 1.35], [1.6, 3.8, 0, 0.9, 1.15], [2.5, 4, 0, 0.45, 0.7]], [[2.2, 4.1, 0, 0.45, 0.75], [3.3, 4.4, 0, 0.45, 0.6], [4.5, 3.5, 0, 0.3, 0.35]], [-2.6, 1.7]); if (!rich) return; for (const s of [-1, 1]) m.at(1.3).beam([3.2, 4.9, s * 0.35], [3.6, 5.5, s * 0.8], 0.14, 0.14).at(0.8).beam([3.1, 4.7, s * 0.4], [3, 4.5, s * 0.95], 0.3, 0.14); m.at(0.7).beam([-3.5, 4.3, 0], [-3.8, 1.4, 0], 0.16, 0.16); ball(m, [-1.9, 2.35, 0], [0.6, 0.4, 0.45], 7, 4, 1.25); };
-const goat = (m: Model, rich: boolean) => { four(m, rich, 0.62, [[-1.6, 2.3, 0, 0.25, 0.3], [-1.2, 2.2, 0, 0.5, 0.6], [0.3, 2.15, 0, 0.55, 0.65], [1.1, 2.4, 0, 0.3, 0.45]], [[1, 2.5, 0, 0.27, 0.4], [1.6, 3.2, 0, 0.22, 0.3], [2.2, 2.9, 0, 0.14, 0.17]], [-1.1, 0.8]); if (!rich) return; for (const s of [-1, 1]) m.at(1.6).beam([1.5, 3.3, s * 0.1], [1.35, 3.6, s * 0.2], 0.1, 0.1); m.at(0.9).beam([2, 2.7, 0], [1.95, 2.4, 0], 0.12, 0.08).beam([-1.6, 2.5, 0], [-1.75, 2.65, 0], 0.14, 0.14); };
 const hens = (m: Model, rich: boolean) => { const n = rich ? 7 : 5; for (let i = 0; i < n; i++) { const x = -4 + (i * 8) / (n - 1), z = 5 * (chance(i, 4) - 0.5), a = chance(i, 9) * TAU, c = Math.cos(a), s = Math.sin(a); m.at(0.8 + 0.4 * chance(i, 2)); ball(m, [x, 0.75, z], [0.45, 0.4, 0.38], rich ? 7 : 3, rich ? 5 : 2, 0.9 + 0.3 * chance(i, 6)); if (rich) m.beam([x + 0.3 * c, 0.9, z + 0.3 * s], [x + 0.55 * c, 1.45, z + 0.55 * s], 0.22, 0.2).beam([x - 0.3 * c, 0.85, z - 0.3 * s], [x - 0.75 * c, 1.3, z - 0.75 * s], 0.3, 0.1); if (rich) m.at(0.5).beam([x, 0.5, z], [x, 0, z], 0.07, 0.2); } };
 
 /** A wheel of sails on a stand of four legs, to lift water. */
@@ -54,7 +49,7 @@ const begun = (m: Model, rich: boolean) => { const n = rich ? 6 : 2, k = rich ? 
 export const villageParts: Forms = {
   'leaning-walls': { size: [BW + 20, TOP, BD], stretch: 1.2, ...two(leaningWalls) }, 'leaning-thatch': { size: [BW + 8, TOP, BD + 5], stretch: 1.2, ...two(leaningThatch) },
   rafters: { size: [10, 28, 46], stretch: 1.4, ...two(rafters) }, 'frame-bay': { size: [12, 22.4, 0.9], stretch: 1.4, ...two(frame) }, coop: { size: [8.8, 5.6, 5.2], stretch: 1.2, ...two(coop) },
-  'beast-cow': { size: [8.2, 5.5, 2.4], stretch: 1.2, ...two(cow) }, 'beast-goat': { size: [4.4, 4, 1.2], stretch: 1.2, ...two(goat) }, 'beast-hens': { size: [9, 1.5, 6], stretch: 1.3, ...two(hens) },
+  'beast-cow': still('cow', [8.2, 5.5, 2.4]), 'beast-goat': still('goat', [4.4, 4, 1.2]), 'beast-hens': { size: [9, 1.5, 6], stretch: 1.3, ...two(hens) },
   windmill: { size: [10.6, 32.4, 10.6], stretch: 1.3, ...two(mill) }, 'windmill-sails': { size: [18, 18, 1], stretch: 1.3, ...two(sails) }, 'emblem-hands': { size: [2.1, 2.1, 0.12], stretch: 1.3, ...two(ring) },
   'terrace-bank': { size: [30, 6.4, 14], stretch: 1.5, ...two(bank) }, 'begun-wall': { size: [13, 7, 2], stretch: [1.5, 1.5, 1.4], ...two(begun) },
 };

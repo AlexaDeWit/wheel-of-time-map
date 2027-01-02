@@ -248,6 +248,7 @@ export function* emondsField(b: Builder, kit: Kit): Generator<void, P2> {
     ground.take(x, z, 26, 26, 0);
     tree(x, z, b.between(34, 62), b.rng() < 0.4);
   }
+  ground.take(420, 250, 340, 230, 0); // the sheep's meadow: src/layers/animals/homes.ts
   for (let i = 0; i < 90; i++) { // and a few round the houses
     const x = b.between(-900, 700), z = b.between(-760, 760);
     if (inGreen(x, z) || !ground.free(x, z, 26, 26, 0)) continue;
@@ -257,18 +258,7 @@ export function* emondsField(b: Builder, kit: Kit): Generator<void, P2> {
   detail(0.3, from);
   yield;
 
-  // Beasts on the common grass, and a flock in the meadow below the mill lane.
-  from = b.parts.length;
-  const herd = (n: number, x: number, z: number, spread: number, w: number, mat: () => Mat) => {
-    for (let i = 0; i < n; i++) {
-      const a = b.rng() * TAU, r = spread * Math.sqrt(b.rng()), hx_ = x + r * Math.cos(a) * 1.5, hz_ = z + r * Math.sin(a), s = w * b.between(0.85, 1.1);
-      if (Math.abs(hz_ - streamAt(hx_).z) < streamAt(hx_).wide / 2 + 8) continue;
-      b.add('beast', mat(), use, hx_, hz_, b.rng() * TAU, s, s * 0.72, s * 0.42);
-    }
-  };
-  herd(22, -430, 96, 58, 5, () => 'whitestone'); herd(9, -640, -100, 40, 8.5, () => b.pick(['wood', 'trunk'])); herd(14, -180, -96, 22, 2.6, () => 'whitestone');
-  herd(46, 420, 250, 110, 5, () => 'whitestone');
-  detail(0.8, from);
+  // The beasts on the common grass, and the flock in the meadow below the mill lane, move about: src/layers/animals/homes.ts.
 
   // Fields lie to the north, south and east, in the land itself: `keepClear` in world/farming.json says where not.
   return [-300, 74]; // on the Green, looking along it

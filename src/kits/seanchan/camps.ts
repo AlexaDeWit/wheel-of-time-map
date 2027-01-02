@@ -3,7 +3,7 @@
 import type { HistorySource } from '../../contracts';
 import type { Building, Raise } from '../format';
 import { fire, horseLine, lay } from '../travelers/build';
-import { ASH, BLACK, BLUE, CANVAS, EARTH, GREEN, GROUND, HEMP, HIDE, IRON, LEATHER, OAK, PALE, RED, STRAW, TAN, WHITE, YELLOW, settle, type Paint } from '../travelers/stuffs';
+import { ASH, BLACK, BLUE, CANVAS, EARTH, GREEN, GROUND, HEMP, HIDE, IRON, OAK, PALE, RED, STRAW, TAN, WHITE, YELLOW, settle, type Paint } from '../travelers/stuffs';
 import { fly } from '../heraldry/banner';
 
 const ROMAN: HistorySource = { work: 'Pseudo-Hyginus, De munitionibus castrorum', url: 'https://www.roman-britain.co.uk/classical-references/de-munitionibus-castrorum-pseudo-hyginus', note: 'Read for how an army on the march laid out its camp: rows of tents that face each other with animals behind, a main street 60 feet wide, a clear strip inside the bank, and a bank and ditch with stakes.' };
@@ -14,7 +14,7 @@ const streamer = (b: Raise, x: number, z: number, high: number, dye: Paint, long
 function wagon(b: Raise, load: boolean) { lay(b, 'wagon', OAK, 0, 0, 0, { seen: 0 }); if (load) lay(b, 'wagon-canvas', CANVAS, 0, 7, 0, { seen: 0 }); }
 /** A smith at his work, out in the open. */
 function forge(b: Raise) { b.put('yard', GROUND, 0, 0.03, 0, { size: [26, 0.1, 20], seen: 4 }); lay(b, 'field-forge', IRON, 0, 0, 0, { seen: 3 }); b.put('embers', 'glow', -2.8, 2.5, 0, { size: [2, 1.7, 2], seen: 1.5 }); lay(b, 'barrel', OAK, 1, 0, 3.4, { seen: 2 }); lay(b, 'hitchrail', OAK, 2, 0, -7, { seen: 3 }); }
-function raken(b: Raise, open: boolean, tone = 1) { lay(b, 'beast-raken', HIDE, 0, 0, 0, { seen: 0, shade: tone }); lay(b, open ? 'beast-raken-open' : 'beast-raken-shut', LEATHER, 0, 0, 0, { seen: 0, shade: tone }); }
+function raken(b: Raise, open: boolean, tone = 1) { lay(b, open ? 'beast-raken-open' : 'beast-raken', HIDE, 0, 0, 0, { seen: 0, shade: tone }); }
 
 const CX = -115, HALF = 254, DEEP = 295;
 function bank(b: Raise) {

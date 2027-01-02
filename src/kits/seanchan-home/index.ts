@@ -18,7 +18,7 @@ const some = (of: CultureKit['parts'], names: string) => Object.fromEntries(name
 const kit: CultureKit = {
   id: 'seanchan-home', name: 'Seanchan', people: 'seanchan', lasts: ['whitestone', STONE[0], GRAY[0]],
   parts: { ...some(tear, 'sweep-r sweep-l horn'), flight: { ...andor.flight, stretch: [3.2, 2.4, 1.6] }, ...some(andor, 'jar hedge balustrade stone-bench water lilies lily-flowers fish bush bush-bloom bed-leaves bed-flowers crown-bloom pond-rim pond-water flag-walk'),
-    ...some(showBeasts, 'beast-boar-horse beast-lion'), ...some(beasts, 'beast-horse'), ...some(camp, 'lances'), ...some(kandori, 'sedan sedan-poles'), ...parts, ...hewn },
+    ...some(showBeasts, 'beast-boar-horse beast-boar-horse-cow beast-lion'), ...some(beasts, 'beast-horse'), ...some(camp, 'lances'), ...some(kandori, 'sedan sedan-poles'), ...parts, ...hewn },
   houses, buildings: [house, court, midnight],
 };
 export default kit;

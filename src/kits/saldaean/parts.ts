@@ -1,6 +1,7 @@
 // Saldaea's own parts. From the books: pointed domes and spires (KoD epilogue), houses like small keeps with little windows and
 // sturdy doors, slate and nothing that burns (ToM 24, 28), balconies that bowmen shoot from (ToM 28), long white ice peppers
 // (Companion). How each is made is ours. What the Borderlands build alike comes from ../borderland, ../shienar and ../kandori.
+import { still } from '../beasts/still';
 import { parts as andor } from '../andor/parts';
 import { parts as murandy } from '../murandian/parts';
 import { parts as amadicia } from '../amadician/parts';
@@ -133,19 +134,6 @@ const tube = (m: Model, line: readonly (readonly [z: number, y: number, tall: nu
   if (closed) for (const [k, flip] of [[0, true], [line.length - 1, false]] as const) { const [z, y] = line[k], c: V = [x, y, z]; for (let i = 0; i < n; i++) if (flip) m.tri(c, p(k, i + 1), p(k, i)); else m.tri(c, p(k, i), p(k, i + 1)); }
 };
 /** A light, fast horse, standing with its head to +z. */
-const horse = (m: Model, rich: boolean) => {
-  const n = rich ? 10 : 4;
-  m.at(1); tube(m, rich ? [[-3.6, 4.3, 0.5, 0.35], [-3.3, 4.2, 1, 0.8], [-2.4, 4.1, 1.28, 1.05], [-1.2, 3.95, 1.2, 1.02], [0.4, 3.9, 1.22, 1.05], [1.6, 4.05, 1.25, 0.95], [2.4, 4.3, 1, 0.65], [2.75, 4.5, 0.5, 0.3]] : [[-3.5, 4.2, 0.8, 0.7], [-2.2, 4.05, 1.28, 1.05], [1.5, 4, 1.25, 1], [2.7, 4.4, 0.7, 0.5]], n);
-  m.at(1.03); tube(m, rich ? [[1.7, 4.5, 1.05, 0.55, 0.7], [2.5, 5.5, 0.8, 0.42, 0.75], [3.1, 6.5, 0.62, 0.34, 0.8], [3.4, 7.1, 0.5, 0.3, 0.9]] : [[1.8, 4.6, 1, 0.5, 0.7], [3.4, 7.1, 0.5, 0.3, 0.9]], rich ? 8 : 4, 0, rich);
-  m.at(1.05); tube(m, rich ? [[3, 7.35, 0.4, 0.3, -0.5], [3.5, 7.2, 0.52, 0.36, -0.5], [4.3, 6.6, 0.38, 0.25, -0.5], [4.9, 6.15, 0.32, 0.23, -0.5]] : [[3.1, 7.3, 0.5, 0.33, -0.5], [4.9, 6.2, 0.32, 0.23, -0.5]], rich ? 8 : 4);
-  for (const s of [-1, 1]) {
-    for (const [z, hock] of [[1.9, 0.12], [-2.8, -0.35]] as const) { const q = (y: number, r: number): [number, number] => [r, y]; if (rich) { m.at(0.95).beam([s * 0.62, 3.6, z], [s * 0.6, 1.8, z + hock], 0.5, 0.48, false).at(0.86).beam([s * 0.6, 1.9, z + hock], [s * 0.6, 0.45, z], 0.3, 0.3, false).at(0.45).lathe([q(0, 0.34), q(0.5, 0.24), q(0.5, 0)], 6, undefined, s * 0.6, z); } else m.at(0.88).lathe([[0.26, 0], [0.34, 3.6]], 3, undefined, s * 0.6, z); }
-    if (rich) m.at(0.95).tri([s * 0.12, 7.6, 3.15], [s * 0.34, 7.6, 3.2], [s * 0.26, 8.2, 3.15]).tri([s * 0.34, 7.6, 3.2], [s * 0.12, 7.6, 3.15], [s * 0.26, 8.2, 3.15]);
-  }
-  if (rich) for (let i = 0; i < 9; i++) { const t = i / 8; m.at(0.42).beam([0.1, 7.7 - t * 2.3, 2.95 - t * 1.75], [0.34, 6.7 - t * 2.2, 2.75 - t * 1.6], 0.34, 0.2, false); } // mane
-  if (!rich) { for (const s of [1, -1]) m.at(0.42).quad([0, 1.9, -4.2 - s * 0.2], [0, 1.9, -4.2 + s * 0.2], [0, 4.7, -3.6 + s * 0.2], [0, 4.7, -3.6 - s * 0.2]); return; }
-  m.at(0.42).beam([0, 4.7, -3.55], [0, 3.6, -4.1], 0.32, 0.3).beam([0, 3.7, -4.1], [0, 1.9, -4.15], 0.42, 0.34);
-};
 /** A post to tie a horse to, its head carved as one. */
 const post = (m: Model, rich: boolean) => {
   m.at(0.95).lathe([[0.5, -1], [0.5, 0.5], [0.3, 0.8], [0.26, 4.1], [0.42, 4.3], [0.42, 4.6], [0, 4.6]], rich ? 8 : 5);
@@ -181,7 +169,7 @@ export const parts: Forms = {
   finial: { size: [2.6, 12, 2.6], stretch: 2.5, fine: (m) => finial(m, 8), plain: (m) => m.at(1).lathe([[0.3, -1], [1.1, 1.9], [0.3, 3.4], [0, 12]], 5) },
   turret: { size: [8.6, 20, 8.6], stretch: 1.5, fine: (m) => turret(m, true), plain: (m) => turret(m, false) }, 'turret-cap': { size: [10, 16.4, 10], stretch: 1.6, fine: (m) => cap(m, true), plain: (m) => cap(m, false) },
   talus, 'window-pointed': light, gatehood, gateleaves, 'bowmens-balcony': balcony,
-  'beast-horse': { size: [2.1, 8, 9.2], stretch: 1.2, fine: (m) => horse(m, true), plain: (m) => horse(m, false) },
+  'beast-horse': still('horse', [2.1, 8, 9.2], { along: 'z' }),
   'horse-post': { size: [1.2, 6.2, 1.9], stretch: 1.3, fine: (m) => post(m, true), plain: (m) => post(m, false) }, 'mounting-block': block,
   'hill-corner': { size: [1, 1, 1], stretch: Infinity, fine: hillCorner, plain: hillCorner },
   peppers, ditch: { size: [30, 1.1, 8], stretch: [1.6, 1.4, 1.5], fine: (m) => ditch(m, true), plain: (m) => ditch(m, false) },
