@@ -2,6 +2,8 @@ import { expect, it } from 'vitest';
 import placesJson from '../../../world/skeleton/places.json';
 import type { Place } from '../../contracts';
 import { allKits } from '../../kits/found';
+import { at } from '../../story/when';
+import { dugAt } from './dig';
 import { LONE } from './lone-places';
 import { planTown, type Setting } from './plan';
 import { isDrawn, isTown, radiusFt } from './size';
@@ -33,4 +35,31 @@ it('Shadar Logoth is a whole city behind a wall, and keeps the squares and palac
   expect(has('waygate') && has('tower-shaft')).toBe(true);
   // It opens by day, before Mashadar wakes.
   expect([...t.parts, ...t.details].some((p) => /mashadar|fog/.test(p.shape))).toBe(false);
+});
+
+it('the giant of Tremonsien lies on the floor of his pit, with the ball he has at the time', () => {
+  const ball = (now?: number) => plan('tremonsien-statue', { ...open, now }).parts.filter((p) => p.shape.endsWith('wild-ball'));
+  const t = plan('tremonsien-statue'), { radius, deep } = LONE['tremonsien-statue'].dig!;
+  expect(t.pits).toEqual([{ a: [-1, 0], b: [1, 0], half: radius }]);
+  for (const p of t.parts) { expect(p.up).toBeGreaterThanOrEqual(-deep * 1.2); expect(p.shape.startsWith('tree-')).toBe(false); }
+  expect(Math.hypot(...t.stand!)).toBeGreaterThan(radius);
+  const [[calm], [shining]] = [ball(), ball(at('WH', 35))];
+  expect(calm.up).toBeLessThan(-deep * 0.8);
+  expect(shining.shade).toBeGreaterThan(3);
+  expect([at('TSR', 58), at('TFoH', 1), at('CoT', 1)].map((w) => ball(w).length)).toEqual([1, 1, 1]);
+  expect(ball(at('TGS', 50))).toEqual([]);
+});
+it('the hand on Tremalking is there until word comes that it has melted, and then there is a hollow', () => {
+  const before = plan('tremalking', { ...open, now: at('KoD', 21) }), after = plan('tremalking', { ...open, now: at('KoD', 22) });
+  expect(before.pits).toEqual([]); expect(before.parts.some((p) => p.shape.endsWith('great-hand'))).toBe(true);
+  expect(after.pits!.length).toBe(1); expect(after.parts.some((p) => p.shape.startsWith('power:'))).toBe(false);
+});
+it('Egwene’s crystal comes when its day does', () => {
+  const has = (now: number) => plan('field-of-merrilor', { ...open, now }).parts.some((p) => p.shape.endsWith('crystal-column'));
+  expect([has(at('AMoL', 36)), has(at('AMoL', 37))]).toEqual([false, true]);
+});
+it('a pit is deep in the middle and shallow at its edge, also over the seam of the map', () => {
+  const down = dugAt({ radius: 1500, deep: 300 }, [100, 0], 200);
+  expect(down([100, 0])).toBe(300); expect(down([-100, 0])).toBe(300); expect(down([99, 0])).toBe(0);
+  let was = 300; for (let x = 0; x < 0.26; x += 0.01) { const d = down([100 + x, 0]); expect(d).toBeLessThanOrEqual(was); was = d; }
 });

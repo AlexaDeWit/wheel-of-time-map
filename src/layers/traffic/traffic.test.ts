@@ -88,6 +88,18 @@ describe('boats at their nets', () => {
   });
 });
 
+describe('a sharp bend by a town', () => {
+  it('leaves every berth room, on its inside too', () => {
+    const bent = new Track(atOnce(legsOf([course('bent', [[0, 0, 300, 1.4], [0, -1.2, 290, 1.4], [1.1, -1.5, 280, 1.4], [40, -3, 0, 1.4]])], [0, 0], [40, -3], LAP)), LAP);
+    for (const taken of [0, 8, 16]) {
+      const t = new Trips({ kind: 'tub', track: bent, count: 40, out: 4, back: 4, slot: 1, seed: 0.3, taken }), lie: Pose[] = [];
+      for (let i = 0; i < 40; i++) { const p = { ...t.pose(i, 1.8e9, {} as Pose) }; if (p.way === 0) lie.push(p); }
+      expect(lie.length).toBeGreaterThan(8);
+      lie.forEach((p, i) => { for (const q of lie.slice(0, i)) expect(Math.hypot(p.x - q.x, p.y - q.y) * 6000).toBeGreaterThan(200); });
+    }
+  });
+});
+
 describe('the trade', () => {
   it('keeps routes that share water in lanes of their own', () => {
     for (const a of trade.routes) for (const b of trade.routes) {

@@ -12,7 +12,7 @@ Then comes `.github/workflows/publish.yml`, every night and whenever somebody st
 
 The tag `release-N` is made last, after the live map has been opened, so a tag means that the release was seen working. A red run may already have changed the live map, so look at which step failed.
 
-A version is ready some 8 minutes after its merge, or some 20 if the world has to be baked. A publish then goes live in under a minute, and needs about 3 minutes in all to open the live map, make the download and tag it.
+A version is ready some 8 minutes after its merge, or some 12 if part of the world has to be baked. Only a change to the code that bakes it takes 20. A publish then goes live in under a minute, and needs about 3 minutes in all to open the live map, make the download and tag it.
 
 Keep to one publish a night. Never queue one behind another: gather what is merged and send it out together. If something is worth seeing that same day, look at it on your own machine first, then start the `publish` workflow by hand on `main`.
 
@@ -62,9 +62,9 @@ Without WebGPU the page shows `public/still.jpg`, a view from orbit drawn by the
 
 ## What is kept between runs
 
-GitHub's cache holds the baked world, under a hash of everything it is made from. It also holds the worked-out mountains and lowlands, so that a changed world works out only the ones that changed.
+GitHub's cache holds the baked world, under a hash of everything it is made from. It also holds the pieces that the last world was put together from, in `out/kept`: tiles, mountains, roads and harbours. When the world changes, `main` makes only the pieces that come out differently. How it can tell is in `WORLD.md`, "What one bake leaves for the next".
 
-Pull requests read what `main` saved, so one that doesn't change the land never bakes it. One that changes how mountains are made saves its own for its next push, and GitHub never lets `main` or another branch read those. `publish` takes no site except from a run started by a push to `main`.
+Pull requests read what `main` saved, so one that doesn't change the land never bakes it. One that changes the code in `tools/bake` saves its own pieces for its next push, and GitHub never lets `main` or another branch read those. `publish` takes no site except from a run started by a push to `main`.
 
 If the bake starts to use a new file, add it to the key in `check.yml`. A test notices code that is missing there, but not data.
 

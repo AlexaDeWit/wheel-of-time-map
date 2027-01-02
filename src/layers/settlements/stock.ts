@@ -59,7 +59,7 @@ export const DYED = 'dyed';
 /** Crystal keeps its own, whatever its dye. */
 const keyOf = (p: Part) => `${p.shape}/${p.mat.startsWith('crystal') ? 'crystal' : p.mat.includes('|') ? DYED : p.mat}`;
 /** Parts that lean with the ground instead of standing upright on it. */
-const LEANS: ReadonlySet<Shape> = new Set<Shape>(['curtain', 'rampart', 'field', 'strip', 'floor']);
+const LEANS: ReadonlySet<Shape> = new Set<Shape>(['curtain', 'rampart', 'field', 'strip', 'floor', ...(['power:crystal-sheet', 'power:crystal-crack'] as unknown as Shape[])]);
 
 /** Turns parts into numbers, a few at a time. `keys` names a shape and its material, `mats` a material. */
 export function* numberSteps(part: Part[], keys: Names, mats: Names): Generator<void, Numbers> {

@@ -522,6 +522,8 @@ GROUND = [  # name, biome, trees, edge, ring or region id
     ("southern-sea-folk-isles", "Jungle", .7, 10, [[1200, -2800], [1650, -2800], [1650, -3100], [1200, -3100]]),
     ("far-aryth-isles", "Jungle", .6, 10, [[-3500, -3600], [-3100, -3600], [-3100, -4000], [-3500, -4000]]),
     ("southern-isles", "Jungle", .7, 10, [[-1500, -1880], [800, -2000], [800, -2250], [-1500, -2250]]),
+    ("merrilor-grass", "Grassland", .04, 1.5, [[153, 421.8], [157, 424.2], [162, 426.6], [165, 424], [165.5, 418], [164.5, 411], [158.5, 412], [155, 417.5]]),  # a triangle between the Mora and the Erinin, with woods to the east
+    ("amayar-fields", "Farmland", .12, 8, [[-2256, -1630], [-2226, -1616], [-2190, -1628], [-2182, -1660], [-2212, -1684], [-2250, -1676]]),  # fields on every hillside round the great hand (WH 35), far inland
 ]
 # Feet from valley floor to crest in low country, and why. Flat land is a finding: what has no entry rolls as its
 # kind of ground does (RELIEF in tools/bake/field.py), a little more here and less there. The feet are ours throughout.
@@ -715,7 +717,7 @@ FILLS = {
         ("Where the stumps of columns and the worked stones lie among the trees.", "The books tell of scraps of some grand building and of a stone sword that stands in the ground.", None),
     ],
     "tremonsien-statue": [
-        ("How far the digging has come when the story opens. The pit is drawn as banks of earth round the giant, and not as a hole.", "The books never say when the digging began. We take it to be under way already, because so large a thing takes long to uncover.", None),
+        ("How far the digging has come when the story opens. The pit is as deep and as wide as Rand finds it some months later.", "The books never say when the digging began. We take it to be under way already, because so large a thing takes long to uncover.", None),
     ],
     "tar-valon": [
         ("The lanes between the avenues, every ordinary house, and the yards behind them. Lanes follow the shore and houses stand in rows.",

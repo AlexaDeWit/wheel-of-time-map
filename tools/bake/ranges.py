@@ -8,9 +8,6 @@ equation", and used for terrain as in Cordonnier et al. (2016), "Large Scale Ter
 Uplift and Fluvial Erosion". Crests, spurs and side valleys are results, not drawn by hand.
 """
 import hashlib
-import multiprocessing as mp
-import os
-from pathlib import Path
 
 import numpy as np
 from scipy import ndimage
@@ -18,11 +15,11 @@ from scipy.sparse import csr_array
 from scipy.sparse.linalg import spsolve_triangular
 from scipy.spatial import cKDTree
 
+import kept
 from curves import Track
 from noise import fbm, lattice, ridged, smooth, warp, wrap_x
 from spurs import arms
 
-CACHE = Path(__file__).resolve().parent.parent.parent / "out/ranges"
 STEPS, DT = 80, 0.6
 NEIGHBOURS = [(-1, -1), (-1, 0), (-1, 1), (0, -1), (0, 1), (1, -1), (1, 0), (1, 1)]
 
@@ -78,7 +75,28 @@ def erode(uplift, hard, pinned, steps=STEPS, dt=DT, start=None):
     return grid.reshape(rows, cols)
 
 
-class Range:
+class Grid:
+    """Heights on a grid of its own, read by tiles of any depth. `off` is the row and column that `levels` begin at, which
+    near.py moves when it cuts out what one tile reads."""
+
+    def blur(self, step):
+        return round(max(0.0, 0.42 * step / self.cell), 3)
+
+    def level(self, step):
+        """The grid for samples `step` apart. Blurred just enough that single summits don't flicker in and out."""
+        blur = self.blur(step)
+        if blur not in self.levels:
+            grid = ndimage.gaussian_filter(self.grid, blur) if blur > 0.3 else self.grid
+            self.levels[blur] = ndimage.spline_filter(grid, 2).astype(np.float32)
+        return self.levels[blur]
+
+    def at_depth(self, step):
+        """Gets ready for tiles with samples `step` apart, and lets go of what those before them read."""
+        self.levels = {k: v for k, v in self.levels.items() if k == self.blur(step)}
+        self.level(step)
+
+
+class Range(Grid):
     """One range. `rivers` are coarse courses that it must let through, `passes` are points it must
     dip at, and people live or lakes lie at `homes`, so those are in valleys: [x, y],
     or [x, y, miles, share] to say how wide the low ground is and how much of the uplift is missing there. `spurs` says how many side ranges leave on the left
@@ -111,8 +129,7 @@ class Range:
         self.grid = self.soft = None
 
     def key(self):
-        here = Path(__file__).parent
-        h = hashlib.sha256(b"".join((here / f"{n}.py").read_bytes() for n in ("ranges", "noise", "curves")))
+        h = hashlib.sha256(repr(kept.code("ranges", "noise", "curves")).encode())
         for a in (*self.belts, [self.seed, self.hills, self.cell], *self.rivers, [0], *self.passes, [1], *self.homes):
             h.update(np.asarray(a, float).tobytes() + b"|")
         return h.hexdigest()[:20]
@@ -221,15 +238,7 @@ class Range:
         """What reading needs: a smooth version for the bulk, and blurred copies made on demand for coarse tiles."""
         half = self.path[:, 3].max()
         self.soft = ndimage.gaussian_filter(self.grid, 0.22 * half / self.cell)
-        self.levels = {}
-
-    def level(self, step):
-        """The grid for samples `step` apart. Blurred just enough that single summits don't flicker in and out."""
-        blur = round(max(0.0, 0.42 * step / self.cell), 3)
-        if blur not in self.levels:
-            grid = ndimage.gaussian_filter(self.grid, blur) if blur > 0.3 else self.grid
-            self.levels[blur] = ndimage.spline_filter(grid, 2).astype(np.float32)
-        return self.levels[blur]
+        self.levels, self.off = {}, (0, 0)
 
     def read(self, x, y, step):
         """(indices, feet to add, bulk in feet) for the points in reach, or None."""
@@ -242,35 +251,10 @@ class Range:
         px, py = x[idx], y[idx]
         # A slight bend hides the grid, whose streams can only run in eight directions.
         wx, wy = warp(px, py, 9 * self.cell, 1.5 * self.cell, step, self.seed + 12)
-        at = np.stack([r[idx] + (wy - py) / self.cell, c[idx] + (wx - px) / self.cell])
+        at = np.stack([r[idx] + (wy - py) / self.cell - self.off[0], c[idx] + (wx - px) / self.cell - self.off[1]])
         h = np.maximum(ndimage.map_coordinates(self.level(step), at, order=2, prefilter=False, mode="nearest"), 0)
         bulk = ndimage.map_coordinates(self.soft, at, order=1, mode="nearest")
         if step < 2 * self.cell:  # crags finer than the grid
             fine = ridged(px, py, 3.2 * self.cell, step, self.seed + 5) - 0.45
             h = np.maximum(h + (0.10 if self.hills else 0.26) * np.minimum(h, bulk * 1.2) * fine, 0)
         return idx, h, 1.5 * bulk
-
-
-def _build(r):
-    path = CACHE / f"{r.key()}.npy"
-    if path.exists():
-        return np.load(path)
-    r.build()
-    CACHE.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_name(f"{path.stem}.{os.getpid()}.npy")
-    np.save(tmp, r.grid)
-    tmp.replace(path)
-    return r.grid
-
-
-def build_all(ranges):
-    """Works out every range, several at once, and keeps the results in out/ranges for the next run."""
-    missing = [r for r in ranges if not (CACHE / f"{r.key()}.npy").exists()]
-    if len(missing) > 1:
-        missing.sort(key=lambda r: -r.shape[0] * r.shape[1])
-        with mp.get_context("fork").Pool(min(os.cpu_count(), len(missing))) as pool:
-            pool.map(_build, missing, chunksize=1)
-    for r in ranges:
-        r.grid = _build(r)
-        r.finish()
-    return ranges

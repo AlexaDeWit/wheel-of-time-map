@@ -9,11 +9,12 @@ import numpy as np
 from scipy.spatial import cKDTree
 
 import curves
-import json
+import kept
+import mouths
 import plains
 from curves import Rings, Track, natural
 from isles import LAGOON, REACH, SLOPES, Isles
-from ranges import Range, build_all
+from ranges import Range
 from noise import LAP, fbm, noise, ridged, smooth, warp, wrap_x
 
 
@@ -92,6 +93,8 @@ class Field:
         self.holes = Rings(self.hole_rings, 420) if self.hole_rings else None
         self.shore = self._shore_tree()
         self.bumps = self._keep_places_dry(pos)
+        self.isles, self.mouths = Isles([]), {}
+        self.mouths = self._open_mouths(by.get("river", []), pos, cities or {})
 
         # ---- Ground
         self.ground = []
@@ -108,13 +111,11 @@ class Field:
         homes = [p["pos"] for p in self.places  # stedding are groves of great trees, which need low ground too
                  if p["type"] == "stedding" or p["type"] in LIVED_IN and p.get("status", "inhabited") == "inhabited"]
         homes += [(*np.mean([p[:2] for p in f["ring"]], 0), 18.0, 0.98) for f in by.get("lake", [])]  # lakes fill low ground, not hillsides
-        self.ranges = build_all([
-            Range(curves.smooth_curve(polyline(f["path"], 1500 if f.get("type") == "hills" else 9000, 30), False, 15),
-                  f.get("type") == "hills", seed_of(f["id"]), drawn, gaps, homes, *self._room_for_arms(f, by, drawn, roads))
-            for f in by.get("range", [])])
+        self.ranges = kept.grids(kept.spread(lambda f: Range(
+            curves.smooth_curve(polyline(f["path"], 1500 if f.get("type") == "hills" else 9000, 30), False, 15),
+            f.get("type") == "hills", seed_of(f["id"]), drawn, gaps, homes, *self._room_for_arms(f, by, drawn, roads)), by.get("range", [])))
         self.plains = []
-        self.isles = Isles([])
-        self.plains = self._drain_plains(features, courses)
+        self.plains = self._drain_plains(courses)
         self.isles = Isles(isles) if not isinstance(isles, Isles) else isles
         self.cliffs = {}
         self.peaks, self.pads = [], []
@@ -216,15 +217,10 @@ class Field:
         return float(self._ground_height(wrap_x(np.array([float(pos[0])])), np.array([float(pos[1])]), 1.0)[0])
 
     def _sourced(self, pos):
-        """Trees of the places the books or research pin down well, and less well."""
+        """Trees of the places that the books or research pin down equally well, best first."""
         rank = {"high": 0.0, "medium": 0.12, "low": 0.5}
         w = np.array([rank.get(p.get("confidence"), 0.5) + (0 if p.get("stated") else 0.25) for p in self.places])
-        out = []
-        for lo, hi in ((-1, 0.2), (0.2, 0.6), (0.6, 2)):
-            pick = (w > lo) & (w <= hi)
-            if pick.any():
-                out.append((float(w[pick].mean()), cKDTree(np.vstack([pos[pick] + [k * LAP, 0] for k in (-1, 0, 1)]))))
-        return out
+        return [(float(r), cKDTree(np.vstack([pos[w == r] + [k * LAP, 0] for k in (-1, 0, 1)]))) for r in np.unique(w)]
 
     def _level_towns(self, pos):
         rows = [(x, y, LIVED_IN[p["type"]]) for p, (x, y) in zip(self.places, pos) if p["type"] in LIVED_IN]
@@ -282,10 +278,16 @@ class Field:
         line[:, 0] = np.unwrap(line[:, 0], period=LAP)
         return natural(line, False, 0.16, seed_of(f["id"]), self.calm)
 
+    def _open_mouths(self, rivers, pos, cities):
+        towns = [(x, y, max(cities.get(p["id"], {}).get("radiusFt", 0) / 6000, LIVED_IN[p["type"]])) for p, (x, y) in zip(self.places, pos) if p["type"] in LIVED_IN]
+        found = {f["id"]: mouths.find(self._drawn_river(f), lambda p: self.shore_miles(wrap_x(p[:, 0]), p[:, 1], 0.5), towns) for f in rivers if not f.get("into")}
+        return {i: m for i, m in found.items() if m}
+
     def _run_rivers(self, feats):
         lines, left = {}, {f["id"]: f for f in feats}
         for f in feats:
-            lines[f["id"]] = curves.roughen(self._drawn_river(f), 0, 1.0, 0)
+            m = self.mouths.get(f["id"])
+            lines[f["id"]] = m.line if m else curves.roughen(self._drawn_river(f), 0, 1.0, 0)
         starts = {}  # an arm of a delta, or a channel round an island, starts on another river
         for i, p in lines.items():
             for j, q in lines.items():
@@ -399,11 +401,6 @@ class Field:
             k = int(np.argmin(np.hypot(*(origin[:, :2] - line[0, :2]).T)))
             line[0, :2], top = origin[k, :2], origin[k, 3]
             x, y = wrap_x(line[:, 0]), line[:, 1]
-        wet = self.shore_miles(x, y, 0.5) <= 0
-        if end is None and wet.any():  # stop at the first water that it doesn't leave again for long
-            inland = np.flatnonzero(~wet)
-            stop = min(len(line) - 1, int(inland[-1]) + 1) if len(inland) else 1
-            line, x, y = line[:stop + 1], x[:stop + 1], y[:stop + 1]
         ground = self._ground_height(x, y, 0.5)
         for width, track in self.passes:
             ground = np.minimum(ground, self._notch(x, y, 0.5, ground, width, track))
@@ -429,8 +426,9 @@ class Field:
         n = int(min(41, 2 * (len(bed) // 4) + 1))
         pad = np.concatenate([np.full(n // 2, bed[0]), bed, np.full(n // 2, bed[-1])])
         bed = np.minimum(np.convolve(pad, np.ones(n) / n, "valid"), bed)
-        bed = np.maximum(bed, end + 0.12 * (run[-1] - run))  # never quite flat
-        left = run[-1] - run
+        mouth = self.mouths.get(f["id"])
+        left = np.maximum((mouth.level if mouth else run[-1]) - run, 0)  # at a mouth the tide comes up the river
+        bed = np.maximum(bed, end + 0.12 * left)  # never quite flat
         bed = np.minimum(bed, end + 3 * left + 0.04 * left ** 2)  # down to exactly the water it joins
         if top is not None:
             bed = np.minimum(bed, top - (top - end) * run / run[-1] * 0.5)
@@ -469,6 +467,7 @@ class Field:
         near = np.abs(s) < 6
         if near.any():
             s[near] += 0.7 * fbm(x[near], y[near], 3.7, step, 21) * smooth(2 - np.abs(s[near]) / 3)
+        s = mouths.wash(self.mouths.values(), x, y, step, s)
         isle = self.isles.shore(x, y, step)
         return np.where(isle > -REACH, np.maximum(s, isle), s)
 
@@ -476,7 +475,7 @@ class Field:
         """How strongly each mapped ground type holds at each point, edges ragged."""
         out = []
         for biome, trees, edge, rings, seed, relief in self.ground:
-            x0, y0, x1, y1 = rings.track.box
+            x0, y0, x1, y1 = rings.box
             idx = np.flatnonzero((x > x0) & (x < x1) & (y > y0) & (y < y1))
             if len(idx):
                 d = rings.signed(x[idx], y[idx]) + (0.8 if biome in (B.Blight, B.BlastedLands, B.Ice) else 1.7) * edge * fbm(x[idx], y[idx], max(4, 3 * edge), step, seed)
@@ -507,7 +506,7 @@ class Field:
                 free[idx] = blend(free[idx], 1.0 if told is None else 0.0, w)
         return relief * np.exp((0.2 + 0.5 * free) * fbm(x, y, 210, step, 45, floor=60)), 1 - free
 
-    def _drain_plains(self, features, courses):
+    def _drain_plains(self, courses):
         def relief(x, y, step):
             s = self.shore_miles(x, y, step)
             out, known = self._relief(x, y, step, self.ground_weights(x, y, step))
@@ -518,9 +517,7 @@ class Field:
                 if q is not None:
                     out[q[0]] = np.maximum(out[q[0]], min(600, 180 + 0.05 * r.path[:, 2].max()) * smooth((3.6 * half - q[1]) / (2.4 * half)) * (1 - known[q[0]]))
             return np.where(s > 0, np.maximum(out * smooth(s / 30 + 0.15), 1), 0)
-        told = json.dumps([f for f in features if f["kind"] in ("land", "ground", "river", "range")]
-                          + [[p["type"], p["pos"]] for p in self.places], sort_keys=True).encode()  # places shape the coast
-        return plains.build_all([plains.Plain(b, relief, courses, 4001 + 17 * k, told) for k, b in enumerate(plains.boxes(self.land_rings))])
+        return plains.build_all([plains.Plain(b, relief, courses, 4001 + 17 * k) for k, b in enumerate(plains.boxes(self.land_rings))])
 
     def _ground_height(self, x, y, step, weights=None, shore=None):
         """Dry land before anything is cut into it, and the sea bed."""
@@ -574,6 +571,7 @@ class Field:
                 base = h[near]
                 h[near] = np.maximum(h[near], base + top * shape * rough)
                 bulk[near] = np.maximum(bulk[near], top * cone)
+        bulk = bulk.astype(float)  # whether or not there is a cliff, or a tile would round otherwise without one
         for walls in self.cliffs.values():
             up, down = np.zeros(len(x)), np.zeros(len(x))
             for drop, track in walls:
@@ -648,7 +646,7 @@ class Field:
         lake = np.zeros(len(x), bool)
         near = []
         for _, rings, level in self.lakes:
-            x0, y0, x1, y1 = rings.track.box
+            x0, y0, x1, y1 = rings.box
             idx = np.flatnonzero((x > x0) & (x < x1) & (y > y0) & (y < y1) & land)
             if len(idx):
                 d = rings.signed(x[idx], y[idx])
@@ -683,7 +681,8 @@ class Field:
             cut = np.minimum(h[idx], bed + 6 + side)
             bank = smooth(off / max(0.25, 0.75 * step))
             # Ground too coarse for the channel is its bank, which the river is drawn on. The map cuts the channel close up.
-            cut = blend(np.where(width * 0.6 < 0.8 * step, bed + 5, bed - 8), cut, bank)
+            deep = 8 if step > 1.5 else 1.5  # tiles down to z4 are told in steps of 8 ft; the map digs the bed itself
+            cut = blend(np.where(width * 0.6 < 0.8 * step, bed + 5, bed - deep), cut, bank)
             cut = np.where(carved[idx], np.minimum(cut, h[idx]), cut)  # a side river never dams the main one
             carved[idx] |= bank < 1
             dry = land[idx] & ~lake[idx]
