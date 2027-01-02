@@ -4,6 +4,8 @@ import { chance, type Model } from '../model';
 import { lace, type P } from '../altaran/curves';
 import { parts as coast } from '../altaran/parts';
 import { PANTILE, SLATES, pitched, pitchedSize } from '../roofs';
+import { parts as murandy } from '../murandian/parts';
+import { salidarParts } from './salidar-parts';
 import { parts as country } from '../two-rivers/parts';
 
 const from = (kit: Forms, names: string): Forms => Object.fromEntries(names.split(' ').map((n) => [n, kit[n]]));
@@ -13,7 +15,8 @@ const hull = (s: number): P[] => [[-1.1 * s, 0.75], [-0.8 * s, 0.3], [0.8 * s, 0
 const hoop = (m: Model, r: number, R: number, n: number, z: number) => { for (let i = 0; i < n; i++) { const a = (i / n) * 6.2832, b = ((i + 1) / n) * 6.2832, p = (t: number, q: number): [number, number, number] => [q * Math.cos(t), 1.1 + q * Math.sin(t), z]; m.quad(p(a, r), p(a, R), p(b, R), p(b, r)); } };
 
 export const parts: Forms = {
-  ...from(country, 'thatch thatch-end cobble footing door barn-door window window-small chimney'),
+  ...from(country, 'thatch thatch-end bare-roof bare-roof-end cobble cobble-door footing door door-to-rooms barn-door window window-small chimney scaffold reed-stack house-frame'),
+  ...from(murandy, 'ladder'), ...salidarParts,
   ...from(coast, 'laundry jar'),
   // Ebou Dar's arched openings, under names of their own beside the square ones of the country.
   'arch-window': coast.window, 'arch-window-broken': coast['window-broken'], 'arch-door': coast.door, 

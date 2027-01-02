@@ -69,6 +69,25 @@ const folk: Folk = {
       wear: (t) => t.flesh().shirt('b').breeches('c').boots('leather').coat({ hem: 0.42, open: 12, sleeves: { loose: 0.05 } }).hair('full').beard('long-mustache').cloak('d', { hem: 0.1, hood: 'none', patches: ['red', 'green', 'yellow', 'blue', 'russet', 'purple', 'cream', 'teal', 'rose'] }),
       says: [book('A gleeman\'s cloak is so covered in patches of every color that hardly any cloak shows.', 'EotW 1', 'EotW 4'), book('Hair and mustache as white as snow, and a long coat that is loose in the sleeve.', 'EotW 4'), guess('The colors of the patches.', 'The books only say how many there are.')],
     },
+    // ---------- At the inn ----------
+    {
+      id: 'guest', name: 'A farmer at the inn', build: { frame: 'man', girth: 1.06 }, tall: [5.4, 5.95], weight: 0, moves: ['lean', 'sit', 'stand', 'talk'],
+      dyes: { a: ['brown', 'darkgreen', 'graybrown', 'russet'], b: ['cream', 'undyed'], c: ['darkbrown', 'charcoal', 'graybrown'] },
+      wear: (t) => t.flesh().shirt('b').breeches('c', { baggy: 0.03 }).boots('leather').coat({ hem: 0.38, open: 14 }).hair('short'),
+      says: [book('A coat, breeches and boots of plain, hard-wearing make.', 'EotW 1', 'TGH 3')],
+    },
+    {
+      id: 'councilman', name: 'An old man by the fire', build: { frame: 'elder', girth: 1.1, belly: 0.4 }, tall: [5.2, 5.7], weight: 0, moves: ['sit', 'lean', 'talk'],
+      dyes: { a: ['charcoal', 'darkgreen', 'brown'], b: ['cream'], c: ['darkbrown', 'charcoal'] },
+      wear: (t) => t.flesh().shirt('b').breeches('c').boots('leather').coat({ hem: 0.4, open: 12, buttons: 'wood' }).hair('thin'),
+      says: [book('Stout plain wool, as for everybody.', 'EotW 1', 'LoC pro')],
+    },
+    {
+      id: 'tray', name: 'A young woman with a tray', build: { frame: 'woman' }, tall: [5, 5.5], weight: 0, moves: ['carry', 'hold'],
+      dyes: { a: ['green', 'blue', 'russet'], b: ['white', 'cream'], d: ['red', 'blue', 'yellow'] },
+      wear: (t) => t.flesh().shoes('leather').dress({ hem: 0.06 }).apron('b', { bib: true }).hair('back').braid().tray('wood', ['rust', 'cream', 'gold']),
+      says: [book('Her hair hangs in one braid, as it may once the Women\'s Circle calls a girl a woman.', 'EotW 2', 'TGH 3'), guess('The tray.', 'Somebody has to bring the food.')],
+    },
   ],
 };
 export default folk;
