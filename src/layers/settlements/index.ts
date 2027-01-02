@@ -320,7 +320,7 @@ function look(d: District, ahead = false): Show | null {
   const reach = SEEN * uSeen.value;
   for (const what of NEARBY) {
     const c = d[what], from = what === 'close' ? reach : STONES_SEEN * uSeen.value;
-    if (c && d.feet > from * (d.inView ? AHEAD + 0.15 : 1.1) && d.feet > BEHIND) leave(d, what);
+    if (c && d.feet > from * (d.inView ? AHEAD + 0.15 : 1.1) && d.feet > (what === 'close' ? BEHIND : from)) leave(d, what);
     const due = d[what] ? !d[what].ready || d[what].stale || d[what].part < d[what].stock!.n : d.feet < (d.inView ? from * AHEAD : Math.min(from, BEHIND)) && (what === 'close' ? d.lived : d.paved);
     if (due && !ahead) near[what].add(d); else near[what].delete(d);
   }

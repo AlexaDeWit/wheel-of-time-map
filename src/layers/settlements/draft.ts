@@ -126,7 +126,7 @@ export class Draughtsman {
       districts.push({ ...square, homes, rest });
       part.push(...more);
       const sent = distant ? part.filter((p) => p.use !== Use.House && p.use !== Use.Quarter) : part;
-      out.push({ ...square, far: yield* numberSteps(sent, this.keys, this.mats), houses, fields, ground, others, amount, lived: homes.length > 0 || details.length > 0 || !!things || (plan.urban && !!floor), paved: !!laying && paves(laying, cellOf(square)) });
+      out.push({ ...square, far: yield* numberSteps(sent, this.keys, this.mats), houses, fields, ground, others, amount, lived: homes.length > 0 || details.length > 0 || !!things || (plan.urban && !!floor), paved: !!laying && square.half === size / 2 /* not the large ones, which hold fields alone */ && paves(laying, cellOf(square)) });
     }
     return out;
   }

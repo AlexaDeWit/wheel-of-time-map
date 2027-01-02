@@ -24,6 +24,13 @@ describe('drafts of towns', () => {
     expect(ground(new Uint8Array(n * n))).toBe(ground());
     expect(ground(new Uint8Array(n * n).fill(1))).toBeLessThan(ground() * 0.7);
   });
+  it('lay each stone once, and not again for the large districts that hold fields', () => {
+    const by = new Draughtsman(), town = all(by.town({ ...order(), place: { ...city, id: 'caemlyn', type: 'city' } as Place })), paved = town.districts.filter((d) => d.paved);
+    expect(paved.length).toBeGreaterThan(5);
+    expect(new Set(paved.map((d) => d.half)).size).toBe(1);
+    expect(new Set(paved.map((d) => `${d.x} ${d.z}`)).size).toBe(paved.length);
+    expect(Math.max(...town.districts.map((d) => d.half))).toBeGreaterThan(paved[0].half);
+  });
   it('know the ground from a few samples of it', () => {
     const { blocked } = settingOf(order().site);
     expect([blocked(-1800, 0), blocked(1700, 0), blocked(100, 20), blocked(-600, 600)]).toEqual([true, true, true, false]);
