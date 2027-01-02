@@ -5,6 +5,7 @@
 import type { Mat } from '../layers/settlements/kits';
 import type { Raise, Say } from './format';
 import type { When } from '../story/when';
+import type { Dye, Slot } from '../people/dyes';
 import type { MoveName } from '../people/moves';
 import { groinAt, type Groins } from './groins';
 
@@ -84,8 +85,12 @@ export interface Figure {
   round?: boolean;
   /** The change in story/changes.ts that they are there for, if not always, and whether only by day or by night. */
   when?: string; hours?: 'day' | 'night';
+  /** Dyes of their clothes that are not left to chance, such as the fringe of a shawl. */
+  dyes?: Partial<Record<Slot, Dye>>;
+  /** They go along with the one on that place in the list, so many feet behind: see Rooms.follows(). */
+  after?: { who: number; behind: number };
 }
-export type FigureMore = Partial<Pick<Figure, 'seat' | 'when' | 'hours' | 'round'>>;
+export type FigureMore = Partial<Pick<Figure, 'seat' | 'when' | 'hours' | 'round' | 'dyes'>>;
 
 /** What a building is like within. What is in there may depend on the story's date: then `turns` has each date at which something changes, in order. */
 export interface Inside { says: readonly Say[]; turns?: readonly When[]; build(r: Rooms, now: When): void }
@@ -110,6 +115,17 @@ export class Rooms {
   who(room: string, look: string, does: MoveName, x: number, z: number, turn: number, more: FigureMore = {}): this { this.figures.push({ look, does, way: [[x, z]], y: this.floorOf(room), turn, ...more }); return this; }
   /** Somebody who goes about, from one point to the next and back again. The way may lead through doors and up stairs. */
   goes(room: string, look: string, does: MoveName, way: Figure['way'], more: FigureMore = {}): this { this.figures.push({ look, does, way, y: this.floorOf(room), turn: 0, ...more }); return this; }
+  /** Somebody who goes with the last one that `goes` round, all the time so many feet behind them and to their left. They stop together. */
+  follows(look: string, does: MoveName, behind: number, left: number, more: Omit<FigureMore, 'seat' | 'round'> = {}): this {
+    let who = this.figures.length - 1; while (this.figures[who]?.after) who--;
+    const first = this.figures[who];
+    if (!first?.round) throw new Error(`${look} can only follow somebody who goes round`);
+    const { way, y, when, hours } = first, n = way.length, ways = way.map((p, i) => { const q = way[(i + 1) % n], d = Math.hypot(q[0] - p[0], q[1] - p[1]); return [(q[0] - p[0]) / d, (q[1] - p[1]) / d]; });
+    // Beside each stretch of that way, and at its corners where the two meet.
+    const beside = way.map(([x, z, rest], i): readonly [number, number, number?] => { const [ax, az] = ways[(i + n - 1) % n], [bx, bz] = ways[i], k = left / (1 + ax * bx + az * bz); return [x + k * (az + bz), z - k * (ax + bx), rest]; });
+    this.figures.push({ look, does, way: beside, y, turn: 0, round: true, after: { who, behind }, ...(when && { when }), ...(hours && { hours }), ...more });
+    return this;
+  }
   private floorOf(id: string): number { const r = this.rooms.find((o) => o.id === id); if (!r) throw new Error(`No room ${id}`); return r.y[0]; }
   /** Places furniture on a room's floor, in the building's x and z. */
   on(id: string): Raise { return this.b.from(0, this.floorOf(id), 0); }
