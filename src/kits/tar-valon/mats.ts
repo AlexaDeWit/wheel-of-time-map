@@ -20,3 +20,7 @@ export const GOLD: Mat = `roof|${Biome.Desert}`, OLIVE: Mat = `leaf|${Biome.Fore
 export const POOL: Mat = `metal|${Biome.Shallows}`;
 /** How bright each roof is laid, so that they sit well beside each other. */
 export const sheen = (roof: Mat) => (roof === TILE ? 1.55 : roof === SLATE ? SLATED : roof === BLUE ? 1.5 : 1);
+/** The streaks in the Shining Walls, and the bronze on their gates, which Woven's metal is as it stands. */
+export const SILVER: Mat = `metal|${Biome.Ice}`, BRONZE: Mat = 'metal';
+/** The seven colors of the Ajahs, as cloth, with how bright each is laid. */
+export const SEVEN: readonly (readonly [Mat, number])[] = [[`sail|${Biome.Ocean}`, 1], [`sail|${Biome.Forest}`, 1], [`sail|${Biome.Desert}`, 1.15], [`sail|${Biome.Rock}`, 0.95], [`sail|${Biome.Snow}`, 1.1], [`sail|${Biome.Hills}`, 0.6], [`sail|${Biome.Rock}`, 0.5]];
