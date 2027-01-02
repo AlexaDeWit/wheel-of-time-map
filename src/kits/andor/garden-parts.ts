@@ -42,7 +42,7 @@ function bower(m: Model, rich: boolean) {
   for (let i = 0; i < n; i++) for (let j = 0; j < k; j++) {
     if (rich && chance(i, j + 70) < 0.12) continue;
     const o = (a: number, b: number) => (rich ? 0.35 + 0.7 * chance(a, b % k + 71) : 0.7), p = (a: number, b: number) => hoop(a / n, -5 + (b * 10) / k, o(a, b)).at, q: V[] = [p(i, j), p(i, j + 1), p(i + 1, j + 1), p(i + 1, j)];
-    m.at(rich ? 0.82 + 0.34 * chance(i, j + 72) : 1).quad(q[3], q[2], q[1], q[0]).at(0.62).quad(q[0], q[1], q[2], q[3]);
+    m.at(rich ? 0.82 + 0.34 * chance(i, j + 72) : 1).quad(q[2], q[1], q[0], q[3]).at(0.62).quad(q[0], q[1], q[2], q[3]);
   }
 }
 /** The garden's wall. Its stones are left as rough as the rock they came from, and fitted so close that no joint shows. */
@@ -50,7 +50,7 @@ function cliff(m: Model, rich: boolean) {
   const W = 9, H = 14, nx = rich ? 18 : 2, ny = rich ? 12 : 1;
   for (const s of [1, -1]) {
     const at = (i: number, j: number): V => { const edge = i === 0 || i === nx, x = -W + (i * 2 * W) / nx, y = -1 + (j * (H + 1)) / ny, ledge = rich && !edge && j < ny ? 0.95 * (chance(Math.floor((i + (Math.floor(j / 3) % 2)) / 3), Math.floor(j / 3) + 80 + s) - 0.45) + 0.5 * (chance(i, j + 84 + s) - 0.5) : 0; return [x, y, s * (1.5 + ledge)]; };
-    for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) { m.at(rich ? 0.9 + 0.17 * chance(i, j + 88 + s) : 0.98); const q: V[] = [at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)]; if (s > 0) m.quad(q[0], q[1], q[2], q[3]); else m.quad(q[3], q[2], q[1], q[0]); }
+    for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) { m.at(rich ? 0.9 + 0.17 * chance(i, j + 88 + s) : 0.98); const q: V[] = [at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)]; if (s > 0) m.quad(q[0], q[1], q[2], q[3]); else m.quad(q[2], q[1], q[0], q[3]); }
   }
   m.at(1.08).quad([-W, H, 1.5], [W, H, 1.5], [W, H, -1.5], [-W, H, -1.5]).at(0.95).quad([W, -1, 1.5], [W, -1, -1.5], [W, H, -1.5], [W, H, 1.5]).quad([-W, -1, -1.5], [-W, -1, 1.5], [-W, H, 1.5], [-W, H, -1.5]);
 }

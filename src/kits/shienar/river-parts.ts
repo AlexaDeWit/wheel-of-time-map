@@ -22,11 +22,12 @@ const masts = (m: Model, rich: boolean) => {
 const sails = (m: Model, rich: boolean) => {
   for (const [z, top] of MASTS) for (const [y, half] of [[top * 0.52, 10.4], [top * 0.8, 7]] as const) {
     const n = rich ? 14 : 2, k = rich ? 6 : 4, r = (i: number) => (0.5 + 0.65 * Math.sin((Math.PI * i) / n)) * (rich && i % 2 ? 1.1 : 0.92), p = (i: number, j: number): V => { const a = (j / k) * Math.PI * 2; return [-half + (2 * half * i) / n, y - 0.5 + r(i) * Math.cos(a), z + 0.9 + r(i) * 0.9 * Math.sin(a)]; };
-    for (let i = 0; i < n; i++) for (let j = 0; j < k; j++) m.at(0.92 + 0.1 * (i % 2)).quad(p(i, j), p(i + 1, j), p(i + 1, j + 1), p(i, j + 1));
+    for (let i = 0; i < n; i++) for (let j = 0; j < k; j++) m.at(0.92 + 0.1 * (i % 2)).quad(p(i + 1, j), p(i, j), p(i, j + 1), p(i + 1, j + 1));
+    for (let j = 1; j < k - 1; j++) m.at(0.8).tri(p(0, 0), p(0, j + 1), p(0, j)).tri(p(n, 0), p(n, j), p(n, j + 1));
   }
 };
 const hull = (m: Model, rich: boolean) => {
-  planks(m, SHIP, [0, 1], rich ? 20 : 7, rich ? 9 : 2, { strakes: rich, inside: rich });
+  planks(m, SHIP, [0, 1], rich ? 20 : 7, rich ? 9 : 2, { strakes: rich, inside: true });
   deckAt(m, SHIP, 0.66, rich ? 20 : 3, 1.05);
   if (!rich) return;
   rail(m, SHIP, 1, 12, 0.6); rail(m, SHIP, 0.72, 10, 0.42); keel(m, SHIP, 6, 0.7);
@@ -45,7 +46,7 @@ const boom = (m: Model, rich: boolean) => {
 /** A band of canvas under a horse's belly, and the ropes that draw it together 9 feet over her feet. She faces along +z. */
 const cradle = (m: Model, rich: boolean) => {
   const n = rich ? 12 : 4, p = (i: number): [number, number] => { const a = Math.PI * (i / n); return [-1.35 * Math.cos(a), 4.9 - 2.25 * Math.sin(a)]; };
-  for (let i = 0; i < n; i++) { const [x0, y0] = p(i), [x1, y1] = p(i + 1), q: V[] = [[x0, y0, -1.9], [x1, y1, -1.9], [x1, y1, 1.5], [x0, y0, 1.5]]; m.at(rich ? 0.95 + 0.1 * (i % 2) : 1).quad(q[0], q[1], q[2], q[3]).at(0.8).quad(q[3], q[2], q[1], q[0]); }
+  for (let i = 0; i < n; i++) { const [x0, y0] = p(i), [x1, y1] = p(i + 1), q: V[] = [[x0, y0, -1.9], [x1, y1, -1.9], [x1, y1, 1.5], [x0, y0, 1.5]]; m.at(rich ? 0.95 + 0.1 * (i % 2) : 1).quad(q[0], q[1], q[2], q[3]).at(0.8).quad(q[2], q[1], q[0], q[3]); }
   for (const s of [-1, 1]) for (const z of [-1.9, 1.5]) m.at(0.5).beam([s * 1.35, 4.9, z], [0, 9.6, 0], rich ? 0.13 : 0.18, rich ? 0.13 : 0.18, false);
 };
 const rowboat = (m: Model, rich: boolean) => {

@@ -90,7 +90,7 @@ const FEW = POINT.filter((_, i) => i === 0 || i === 1 || i === 3 || i === 6);
 const surround = (m: Model, w: number, h: number, t: number, out: number) => {
   for (const s of [1, -1]) for (let i = 1; i < POINT.length; i++) {
     const [a, p] = POINT[i - 1], [b, q] = POINT[i], k = (w + t) / w, top = (h + t * 1.6) / h, I = (u: number, y: number, z: number): V => [s * u * w, y * h, z], O = (u: number, y: number, z: number): V => [s * u * w * k, y * h * top, z];
-    const f = (c: V, d: V, e: V, g: V) => (s > 0 ? m.quad(c, d, e, g) : m.quad(g, e, d, c));
+    const f = (c: V, d: V, e: V, g: V) => (s > 0 ? m.quad(c, d, e, g) : m.quad(e, d, c, g));
     m.at(0.97 + 0.1 * (i % 2)); f(I(a, p, out), O(a, p, out), O(b, q, out), I(b, q, out));
     m.at(0.72); f(I(a, p, 0), I(a, p, out), I(b, q, out), I(b, q, 0)); m.at(1); f(O(a, p, out), O(a, p, 0), O(b, q, 0), O(b, q, out));
   }
@@ -107,12 +107,12 @@ class Shifted { constructor(readonly m: Model, private readonly by: number) {} r
 const gatehood: Form = {
   size: [17, 24, 1.8], stretch: 1.5,
   fine: (m) => { surround(m, 6, 18.5, 1.4, 1.2); surround(m, 7.3, 20.8, 0.9, 0.7); for (const s of [-1, 1]) m.at(1.05).slab(s * 7.6 - 0.9, -0.5, 0, s * 7.6 + 0.9, 1.6, 1.8).at(1.1).slab(s * 7.6 - 0.9, 10.6, 0, s * 7.6 + 0.9, 11.7, 1.5); },
-  plain: (m) => { for (const s of [1, -1]) for (let i = 1; i < FEW.length; i++) { const [a, p] = FEW[i - 1], [b, q] = FEW[i], f = (c: V, d: V, e: V, g: V) => (s > 0 ? m.quad(c, d, e, g) : m.quad(g, e, d, c)); m.at(1); f([s * a * 6, p * 18.5, 1], [s * a * 8.2, p * 22.3, 1], [s * b * 8.2, q * 22.3, 1], [s * b * 6, q * 18.5, 1]); } for (const s of [-1, 1]) m.at(1.05).slab(s * 7.6 - 0.9, -0.5, 0, s * 7.6 + 0.9, 1.6, 1.8); },
+  plain: (m) => { for (const s of [1, -1]) for (let i = 1; i < FEW.length; i++) { const [a, p] = FEW[i - 1], [b, q] = FEW[i], f = (c: V, d: V, e: V, g: V) => (s > 0 ? m.quad(d, e, g, c) : m.quad(e, d, c, g)); m.at(1); f([s * a * 6, p * 18.5, 1], [s * a * 8.2, p * 22.3, 1], [s * b * 8.2, q * 22.3, 1], [s * b * 6, q * 18.5, 1]); } for (const s of [-1, 1]) m.at(1.05).slab(s * 7.6 - 0.9, -0.5, 0, s * 7.6 + 0.9, 1.6, 1.8); },
 };
 const gateleaves: Form = {
   size: [12, 18.5, 0.7], stretch: 1.5,
-  fine: (m) => { pointed(m.at(0.95), 0, 6, 0, 18.5, 0.2); m.at(0.3).slab(-0.08, 0, 0.1, 0.08, 17.6, 0.3); for (const s of [-1, 1]) for (let j = 0; j < 4; j++) for (let i = 0; i < 2; i++) { const x = s * (1.6 + i * 2.5), y = 0.8 + j * 2.7; m.at(1.12).slab(x - 1, y, 0.1, x + 1, y + 2.1, 0.42).at(0.85).slab(x - 0.6, y + 0.4, 0.3, x + 0.6, y + 1.7, 0.55); } for (const y of [0.1, 11.3]) m.at(0.6).slab(-5.9, y, 0.1, 5.9, y + 0.5, 0.5); },
-  plain: (m) => { pointed(m.at(1), 0, 6, 0, 18.5, 0.35, FEW); m.at(0.3).slab(-0.1, 0, 0.1, 0.1, 17, 0.42); },
+  fine: (m) => { pointed(m.at(0.7), 0, -6, 0, 18.5, 0); pointed(m.at(0.95), 0, 6, 0, 18.5, 0.2); m.at(0.3).slab(-0.08, 0, 0.1, 0.08, 17.6, 0.3); for (const s of [-1, 1]) for (let j = 0; j < 4; j++) for (let i = 0; i < 2; i++) { const x = s * (1.6 + i * 2.5), y = 0.8 + j * 2.7; m.at(1.12).slab(x - 1, y, 0.1, x + 1, y + 2.1, 0.42).at(0.85).slab(x - 0.6, y + 0.4, 0.3, x + 0.6, y + 1.7, 0.55); } for (const y of [0.1, 11.3]) m.at(0.6).slab(-5.9, y, 0.1, 5.9, y + 0.5, 0.5); },
+  plain: (m) => { pointed(m.at(0.7), 0, -6, 0, 18.5, 0, FEW); pointed(m.at(1), 0, 6, 0, 18.5, 0.35, FEW); m.at(0.3).slab(-0.1, 0, 0.1, 0.1, 17, 0.42); },
 };
 /** A stone balcony for bowmen: a solid front with slits in it, on three brackets. y = 0 is the foot of those. */
 const balcony: Form = {
@@ -123,7 +123,7 @@ const balcony: Form = {
     m.at(1.12).box(-5, 6.9, 2.9, 5, 7.4, 4); for (const s of [-1, 1]) m.box(s * 4.5 - 0.5, 6.9, 0, s * 4.5 + 0.5, 7.4, 2.9, 'kf');
     for (const x of [-2.9, 0, 2.9]) m.at(0.18).quad([x - 0.17, 3.6, 3.84], [x + 0.17, 3.6, 3.84], [x + 0.17, 6.2, 3.84], [x - 0.17, 6.2, 3.84]).at(1.1).slab(x - 0.55, 3.3, 3.8, x - 0.25, 6.5, 3.95).slab(x + 0.25, 3.3, 3.8, x + 0.55, 6.5, 3.95);
   },
-  plain: (m) => { for (const x of [-3.8, 0, 3.8]) m.at(0.86).box(x - 0.55, 0, 0, x + 0.55, 2.4, 2, 'ktb'); m.at(1.02).box(-4.9, 2.4, 0, 4.9, 7.3, 3.9, 'kt').quad([-4.5, 4, 3.4], [4.5, 4, 3.4], [4.5, 4, 0], [-4.5, 4, 0]); for (const x of [-2.9, 0, 2.9]) m.at(0.2).quad([x - 0.17, 3.6, 3.96], [x + 0.17, 3.6, 3.96], [x + 0.17, 6.2, 3.96], [x - 0.17, 6.2, 3.96]); },
+  plain: (m) => { for (const x of [-3.8, 0, 3.8]) m.at(0.86).box(x - 0.55, 0, 0, x + 0.55, 2.4, 2, 'ktb'); m.at(1.02).lined((o) => o.box(-4.9, 2.4, 0, 4.9, 7.3, 3.9, 'kt')).quad([-4.5, 4, 3.4], [4.5, 4, 3.4], [4.5, 4, 0], [-4.5, 4, 0]); for (const x of [-2.9, 0, 2.9]) m.at(0.2).quad([x - 0.17, 3.6, 3.96], [x + 0.17, 3.6, 3.96], [x + 0.17, 6.2, 3.96], [x - 0.17, 6.2, 3.96]); },
 };
 
 // ---------- Horses ----------
@@ -153,7 +153,7 @@ const peppers: Form = {
 /** A cone of earth, where two slopes of `terrace-glacis` meet round the corner of a hill. */
 const hillCorner = (m: Model) => { const at = (i: number): V => [0.5 * Math.cos((i * Math.PI) / 8), 0, 0.5 * Math.sin((i * Math.PI) / 8)]; m.at(1); for (let i = 0; i < 16; i++) m.tri([0, 1, 0], at(i + 1), at(i)); };
 /** A reach of ditch between two banks. The water in it is a strip of its own, 0.35 up. */
-const ditch = (m: Model, rich: boolean) => { const n = rich ? 10 : 2, w = (i: number, s: number) => (i % n === 0 ? 0 : 0.5 * (chance(i, s + 4) - 0.5)); for (const s of [1, -1]) for (let i = 0; i < n; i++) { const x0 = -15 + (i * 30) / n, x1 = x0 + 30 / n, q = (x: number, k: number, z: number, y: number): V => [x, y, s * (z + w(k, s))], f = (a: V, b: V, c: V, d: V) => (s > 0 ? m.quad(a, b, c, d) : m.quad(d, c, b, a)); m.at(1); f(q(x0, i, 4, 0), q(x1, i + 1, 4, 0), q(x1, i + 1, 2.7, 1.1), q(x0, i, 2.7, 1.1)); m.at(0.72); f(q(x0, i, 2.7, 1.1), q(x1, i + 1, 2.7, 1.1), q(x1, i + 1, 1.8, 0), q(x0, i, 1.8, 0)); } };
+const ditch = (m: Model, rich: boolean) => { const n = rich ? 10 : 2, w = (i: number, s: number) => (i % n === 0 ? 0 : 0.5 * (chance(i, s + 4) - 0.5)); for (const s of [1, -1]) for (let i = 0; i < n; i++) { const x0 = -15 + (i * 30) / n, x1 = x0 + 30 / n, q = (x: number, k: number, z: number, y: number): V => [x, y, s * (z + w(k, s))], f = (a: V, b: V, c: V, d: V) => (s > 0 ? m.quad(a, b, c, d) : m.quad(c, b, a, d)); m.at(1); f(q(x0, i, 4, 0), q(x1, i + 1, 4, 0), q(x1, i + 1, 2.7, 1.1), q(x0, i, 2.7, 1.1)); m.at(0.72); f(q(x0, i, 2.7, 1.1), q(x1, i + 1, 2.7, 1.1), q(x1, i + 1, 1.8, 0), q(x0, i, 1.8, 0)); } };
 
 export const parts: Forms = {
   ...some(andor, ['ashlar', 'ashlar-high', 'footing', 'door', 'barn-door', 'window', 'window-small', 'window-tall', 'quoins', 'band', 'cornice', 'surround', 'casement', 'portal', 'door-arched', 'dormer', 'dormer-roof', 'shopfront', 'chimney-stack', 'coach-arch', 'coach-doors']),

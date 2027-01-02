@@ -19,7 +19,7 @@ const einion = (m: Model, rich: boolean) => {
   for (let i = 0; i < 16; i++) { const a = (i / 16) * TAU, b = ((i + 1) / 16) * TAU, q = (t: number): V => [1.9 * Math.cos(t), 34.5, 0.15 + 1.85 * Math.sin(t)]; m.at(1.12).beam(q(a), q(b), 0.5, 0.5, false); } m.at(1.12).plate([[-0.7, 34.5], [0.7, 34.5], [0, 36]], 1.85, 2.2);
   // the cloak, off both shoulders and blown back
   const C = 12, R = 7, cloth = (i: number, j: number): V => { const a = -1 + (2 * i) / C, t = j / R; return [a * (3.9 + 4.4 * t), 28 - 27 * t, -1.9 - 7.2 * t ** 1.4 + 2.2 * a * a + 0.55 * Math.sin(i * 2.1 + t * 2)]; };
-  for (let i = 0; i < C; i++) for (let j = 0; j < R; j++) m.at(0.88 + 0.1 * (i % 2)).quad(cloth(i, j), cloth(i + 1, j), cloth(i + 1, j + 1), cloth(i, j + 1)).quad(cloth(i, j + 1), cloth(i + 1, j + 1), cloth(i + 1, j), cloth(i, j));
+  for (let i = 0; i < C; i++) for (let j = 0; j < R; j++) m.at(0.88 + 0.1 * (i % 2)).quad(cloth(i, j), cloth(i + 1, j), cloth(i + 1, j + 1), cloth(i, j + 1)).quad(cloth(i + 1, j + 1), cloth(i + 1, j), cloth(i, j), cloth(i, j + 1));
   for (let i = 0; i < 12; i++) { const a = -1 + i / 6, q = (t: number): V => [2.9 * t, 27.6 - 3.4 * (1 - t * t), 3 + 0.4 * (1 - t * t)]; m.at(i % 2 ? 1.14 : 0.95).beam(q(a), q(a + 1 / 6), 0.5, 0.4, false); } // her chain of office
   for (const x of [-1.4, 1.5]) m.at(1).lathe([[0.95, 0], [0.8, 0.9], [0, 1.2]], 8, undefined, x, 6.4);
 };

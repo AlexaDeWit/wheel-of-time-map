@@ -55,7 +55,7 @@ const spire = (m: Model, sides: number, line: readonly P[]) => m.at(1).lathe(lin
 const BAY = 12, WALK = 8;
 const walk = (m: Model, rich: boolean) => {
   const spring = 8.6, rise = 3.9, H = 15, front = WALK, back = WALK - 1.6, n = rich ? 6 : 2, outline = arch(BAY - 1.6, spring, rise, n).slice(1, n + 2);
-  m.at(1.02).box(-BAY / 2, 0, 0, BAY / 2, 0.8, WALK + 0.3, 'lrk');
+  m.at(1.02).box(-BAY / 2, 0, 0, BAY / 2, 0.8, WALK + 0.3, 'k');
   for (const s of [-1, 1]) {
     const pts = [[BAY / 2 - 0.0, 0] as P, ...outline].slice(1).map(([x, y]): P => [s * (BAY / 2 - x), y]); // from the column up to the middle of the next arch
     const P3 = (p: P, z: number): V => [p[0], p[1], z];
@@ -70,7 +70,7 @@ const walk = (m: Model, rich: boolean) => {
   m.at(0.5).quad([-BAY / 2, 0.8, 0.06], [BAY / 2, 0.8, 0.06], [BAY / 2, H - 0.9, 0.06], [-BAY / 2, H - 0.9, 0.06]); // the shade under it
   m.at(0.45).quad([-BAY / 2, H - 0.9, 0], [BAY / 2, H - 0.9, 0], [BAY / 2, H - 0.9, back], [-BAY / 2, H - 0.9, back]).at(1.04).box(-BAY / 2, H - 0.9, 0, BAY / 2, H, WALK + 0.5, 'lrk');
   const mid = WALK - 0.8;
-  if (!rich) { m.at(1).box(-0.62, 0.8, mid - 0.62, 0.62, spring, mid + 0.62, 'tb').at(0.84).quad([-BAY / 2, 0.8, mid], [BAY / 2, 0.8, mid], [BAY / 2, 3.8, mid], [-BAY / 2, 3.8, mid]); return; }
+  if (!rich) { m.at(1).box(-0.62, 0.8, mid - 0.62, 0.62, spring, mid + 0.62, 'tb').at(0.84).lined((o) => o.quad([-BAY / 2, 0.8, mid], [BAY / 2, 0.8, mid], [BAY / 2, 3.8, mid], [-BAY / 2, 3.8, mid])); return; }
   m.at(1).lathe([[0.95, 0.8], [0.95, 1.3], [0.7, 1.6], [0.62, 2], [0.56, 7.1], [0.62, 7.3], [0.6, 7.5], [1.05, 8.3], [1.12, 8.6]], 10, [1, 1.06, 0.9, 1, 1, 0.85, 0.95, 1.05], 0, mid);
   for (const [a, b] of [[-BAY / 2, -0.6], [0.6, BAY / 2]] as const) { lace(m.at(1), (u, v, o) => [u, v, mid + o], [a, b], [0.9, 3.5], 1.3); m.at(1.06).box(a, 3.5, mid - 0.2, b, 3.8, mid + 0.25, 'lr'); }
 };
@@ -99,7 +99,7 @@ export const grand: Forms = {
   ring: {
     size: [17, 7.5, 17], stretch: [1.5, 1.4, 1.5], keep: 0.8,
     fine: (m) => { m.at(1).lathe([[4.8, 0], [6, 1.4], [8.2, 3], [8.5, 3], [8.5, 3.6], [4.6, 3.6]], 16, [0.82, 0.88, 0.8, 1.05, 1]); lace(m.at(1), (u, v, o) => { const a = -u / 8.2; return [(8.2 + o) * Math.cos(a), v, (8.2 + o) * Math.sin(a)]; }, [0, TAU * 8.2], [3.7, 7.1], 1.47); m.at(1.06).lathe([[8.1, 7.1], [8.5, 7.1], [8.5, 7.5], [8.1, 7.5]], 16); },
-    plain: (m) => m.at(1).lathe([[4.8, 0], [8.4, 3], [8.4, 3.6], [8.3, 7.5], [7.9, 7.5], [7.9, 3.6]], 8, [0.84, 1.05, 0.9, 1.05, 0.7]),
+    plain: (m) => m.at(1).lathe([[4.8, 0], [8.4, 3], [8.4, 3.6], [8.3, 7.5], [7.9, 7.5], [7.9, 3.6], [4.6, 3.6]], 8, [0.84, 1.05, 0.9, 1.05, 0.7, 0.9]),
   },
   arcade: { size: [BAY, 15, WALK + 0.5], stretch: [1.3, 1.3, 1.2], keep: 0.5, fine: (m) => walk(m, true), plain: (m) => walk(m, false) },
   'arcade-broken': {
@@ -152,7 +152,7 @@ export const grand: Forms = {
   'garden-wall': {
     size: [10, 14, 2], stretch: [1.4, 1.4, 1.3],
     fine: (m) => { m.at(0.97).box(-5, -1, -0.8, 5, 12, 0.8, 'b').at(1.05).box(-5, 12, -1, 5, 12.5, 1); for (let i = 0; i < 4; i++) { const x = -3.75 + i * 2.5; m.at(1).box(x - 0.85, 12.5, -0.6, x + 0.85, 13.3, 0.6, 'b').box(x - 0.45, 13.3, -0.6, x + 0.45, 14, 0.6, 'b'); } for (const s of [-1, 1]) m.at(0.92).box(-5, -1, s > 0 ? 0.8 : -1, 5, 1.4, s > 0 ? 1 : -0.8, s > 0 ? 'kb' : 'fb'); },
-    plain: (m) => { m.at(0.97).box(-5, -1, -0.85, 5, 12.5, 0.85, 'b'); for (let i = 0; i < 4; i++) { const x = -3.75 + i * 2.5; m.at(1).box(x - 0.75, 12.5, -0.6, x + 0.75, 13.8, 0.6, 'bk'); } },
+    plain: (m) => { m.at(0.97).box(-5, -1, -0.85, 5, 12.5, 0.85, 'b'); for (let i = 0; i < 4; i++) { const x = -3.75 + i * 2.5; m.at(1).box(x - 0.75, 12.5, -0.6, x + 0.75, 13.8, 0.6, 'b'); } },
   },
   /** A robed woman with one arm raised to point far off, a little over twice a grown man's height. */
   statue: {
@@ -184,7 +184,7 @@ export const grand: Forms = {
   flag: {
     size: [14, 24, 0.8], stretch: 1.6,
     fine: (m) => { const n = 12, at = (i: number, v: number): V => { const t = i / n; return [-6.9 + 13.8 * t, 15 + v * 7.4 - 1.5 * t * t, 0.38 * Math.sin(t * 9) * t]; }; for (let i = 0; i < n; i++) { const a = at(i, 0), b = at(i + 1, 0), c = at(i + 1, 1), d = at(i, 1); m.at(0.97 + 0.07 * Math.cos(i * 0.75 * 1.6)).quad(a, b, c, d).quad(b, a, d, c); } },
-    plain: (m) => { const q: V[] = [[-6.9, 15, 0], [6.9, 13.5, 0], [6.9, 20.9, 0], [-6.9, 22.4, 0]]; m.at(0.97).quad(q[0], q[1], q[2], q[3]).quad(q[1], q[0], q[3], q[2]); },
+    plain: (m) => { const q: V[] = [[-6.9, 15, 0], [6.9, 13.5, 0], [6.9, 20.9, 0], [-6.9, 22.4, 0]]; m.at(0.97).quad(q[0], q[1], q[2], q[3]).quad(q[2], q[1], q[0], q[3]); },
   },
   pole: { size: [0.6, 24, 0.6], stretch: [1.6, 1.6, 1.6], fine: (m) => m.at(0.95).lathe([[0.22, -1], [0.14, 23], [0.3, 23.2], [0.3, 23.6], [0, 24]], 6), plain: (m) => m.at(0.95).lathe([[0.22, -1], [0.14, 23.4], [0, 24]], 4) },
 };
@@ -193,6 +193,6 @@ function pool(m: Model, n: number) { const at = (r: number, i: number): V => { c
 function stump(m: Model, sides: number, rows: number) {
   const r = (y: number) => 5.9 - y * 0.016, top = (i: number) => 38 + 6 * Math.sin((i / sides) * TAU + 1) + (sides > 8 ? 2.4 * (chance(i % sides, 5) - 0.5) : 0), at = (i: number, y: number, o = 0): V => { const a = ((i % sides) / sides) * TAU; return [(r(y) - o) * Math.cos(a), y, (r(y) - o) * Math.sin(a)]; };
   m.at(1).lathe([[6.6, -1], [6.3, 3], [5.9, 4]], sides);
-  for (let i = 0; i < sides; i++) for (let k = 0; k < rows; k++) { const y = (j: number, c: number) => 4 + ((top(c) - 4) * j) / rows; m.at(0.94 + 0.06 * (k % 2)).quad(at(i + 1, y(k, i + 1)), at(i, y(k, i)), at(i, y(k + 1, i)), at(i + 1, y(k + 1, i + 1))); if (k === rows - 1) m.at(1.05).quad(at(i + 1, top(i + 1)), at(i, top(i)), at(i, top(i), 1.3), at(i + 1, top(i + 1), 1.3)).at(0.55).quad(at(i, top(i) - 8, 1.3), at(i + 1, top(i + 1) - 8, 1.3), at(i + 1, top(i + 1), 1.3), at(i, top(i), 1.3)); }
+  for (let i = 0; i < sides; i++) for (let k = 0; k < rows; k++) { const y = (j: number, c: number) => 4 + ((top(c) - 4) * j) / rows; m.at(0.94 + 0.06 * (k % 2)).quad(at(i + 1, y(k, i + 1)), at(i, y(k, i)), at(i, y(k + 1, i)), at(i + 1, y(k + 1, i + 1))); if (k === rows - 1) m.at(1.05).quad(at(i + 1, top(i + 1)), at(i, top(i)), at(i, top(i), 1.3), at(i + 1, top(i + 1), 1.3)).at(0.55).quad(at(i, 4, 1.3), at(i + 1, 4, 1.3), at(i + 1, top(i + 1), 1.3), at(i, top(i), 1.3)); }
 }
 function three(m: Model, n: number) { for (const [x, h] of [[-4, 7], [4, 7], [0, 8.6]]) { const p = (w: number, r: number): P[] => arch(w, h, r, n).map(([a, b]) => [a + x, b + 0.5]); band(m.at(0.22).plate(p(2.9, 2.5), 0.05, 0.05).at(1), p(2.9, 2.5), p(3.9, 3.2), 0, 0.45); } }

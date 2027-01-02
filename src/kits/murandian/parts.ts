@@ -66,7 +66,7 @@ function feud(m: Model, rich: boolean) {
 const WHEELS = [[-5.1, 2.5], [5, 2.1]] as const;
 const wheel = (m: Model, x: number, r: number, z: number, n: number) => {
   const s = Math.sign(z), p = (i: number, q: number, o: number): V => { const a = (i / n) * 6.28319; return [x + q * Math.cos(a), r + q * Math.sin(a), z + s * o]; };
-  for (let i = 0; i < n; i++) for (const t of [1, -1]) { const q = [p(i, r * 0.84, t * 0.14), p(i, r, t * 0.14), p(i + 1, r, t * 0.14), p(i + 1, r * 0.84, t * 0.14)]; m.at(0.8); if (t * s > 0) m.quad(q[0], q[1], q[2], q[3]); else m.quad(q[3], q[2], q[1], q[0]); }
+  for (let i = 0; i < n; i++) for (const t of [1, -1]) { const q = [p(i, r * 0.84, t * 0.14), p(i, r, t * 0.14), p(i + 1, r, t * 0.14), p(i + 1, r * 0.84, t * 0.14)]; m.at(0.8); if (t * s > 0) m.quad(q[0], q[1], q[2], q[3]); else m.quad(q[2], q[1], q[0], q[3]); }
   for (let i = 0; i < n; i++) { const q = [p(i, r, -0.14), p(i, r, 0.14), p(i + 1, r, 0.14), p(i + 1, r, -0.14)], u = [p(i, r * 0.84, 0.14), p(i, r * 0.84, -0.14), p(i + 1, r * 0.84, -0.14), p(i + 1, r * 0.84, 0.14)]; m.at(0.5); for (const f of [q, u]) if (s > 0) m.quad(f[3], f[2], f[1], f[0]); else m.quad(f[0], f[1], f[2], f[3]); }
   for (let i = 0; i < 10; i++) m.at(0.9).beam([x, r, z], p((i * n) / 10, r * 0.86, 0), 0.16, 0.14, false);
   m.at(0.7).beam([x, r, z - 0.35], [x, r, z + 0.35], 0.6);
@@ -99,10 +99,10 @@ export const parts: Forms = {
         const X = w / 2;
         stones(m, (x, v, o) => [x - X, y + v, d + o - 0.2], w, h, 3, size); stones(m, (x, v, o) => [X + o - 0.2, y + v, d - x], d, h, 7, size); stones(m, (x, v, o) => [-X - o + 0.2, y + v, x], d, h, 9, size);
       }
-      for (const s of [-1, 1]) { const q: V[] = [[s * 4.6, 11, 3.3], [s * 4.6, 11, 0], [s * 3.2, 13.2, 0], [s * 3.2, 13.2, 3]]; m.at(1.02); if (s > 0) m.quad(q[0], q[1], q[2], q[3]); else m.quad(q[3], q[2], q[1], q[0]); }
+      for (const s of [-1, 1]) { const q: V[] = [[s * 4.6, 11, 3.3], [s * 4.6, 11, 0], [s * 3.2, 13.2, 0], [s * 3.2, 13.2, 3]]; m.at(1.02); if (s > 0) m.quad(q[0], q[1], q[2], q[3]); else m.quad(q[2], q[1], q[0], q[3]); }
       m.at(0.95).quad([-4.6, 11, 3.3], [4.6, 11, 3.3], [3.2, 13.2, 3], [-3.2, 13.2, 3]);
     },
-    plain: (m) => { m.at(0.93).slab(-4.5, -1, 0, 4.5, 11, 3.2).slab(-3.3, 11, 0, 3.3, 20, 2.95); for (const s of [-1, 1]) { const q: V[] = [[s * 4.5, 11, 3.2], [s * 4.5, 11, 0], [s * 3.3, 13, 0], [s * 3.3, 13, 2.95]]; if (s > 0) m.quad(q[0], q[1], q[2], q[3]); else m.quad(q[3], q[2], q[1], q[0]); } },
+    plain: (m) => { m.at(0.93).slab(-4.5, -1, 0, 4.5, 11, 3.2).slab(-3.3, 11, 0, 3.3, 20, 2.95); for (const s of [-1, 1]) { const q: V[] = [[s * 4.5, 11, 3.2], [s * 4.5, 11, 0], [s * 3.3, 13, 0], [s * 3.3, 13, 2.95]]; if (s > 0) m.quad(q[0], q[1], q[2], q[3]); else m.quad(q[2], q[1], q[0], q[3]); } },
   },
   /** A bay of one of the walls that feuding lords left across Lugard: thick, and gone from the top down in steps, as
    *  coursed stone does. The same wall from both sides. Its middle is at z = 0. */

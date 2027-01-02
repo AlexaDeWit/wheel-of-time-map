@@ -11,13 +11,13 @@ const BAY = { w: 72, h: 60 };
 const palace = (rich: boolean) => (m: Model) => {
   const r = BAY.w / 2;
   if (rich) courses(m, BAY.w, 52, 8, 4, 0.35); else m.at(0.93).quad([-r, 0, 0.3], [r, 0, 0.3], [r, 52, 0.3], [-r, 52, 0.3]);
-  m.at(0.95).box(-r, -1, 0, r, 3, 2, 'kblr').at(1.3).box(-r, 3, 0, r, 4.6, 1.3, 'kblr');
+  m.at(0.95).box(-r, -1, 0, r, 3, 2, 'kb').at(1.3).box(-r, 3, 0, r, 4.6, 1.3, 'kb');
   for (const [a, b] of [[-r, -r + 3], [-14, -10], [10, 14], [r - 3, r]]) {
     if (!rich) { m.at(1.14).quad([a, 4.6, 0.9], [b, 4.6, 0.9], [b, 51, 0.9], [a, 51, 0.9]); continue; }
     for (let k = 0; k < 4; k++) { m.at(1.1 + 0.08 * (k % 2)); slab(m, flat, a, 4.6 + k * 11.6, b, 4.6 + (k + 1) * 11.6 - 0.2, 0, 1, false); }
   }
   for (const x of [-23.5, 0, 23.5]) { light(m, flat, x, 25, 4.6, 18, rich, 5, TRIM); if (rich) { m.at(1.2); slab(m, flat, x - 3.4, 12, x + 3.4, 19, 0, 0.8); } }
-  m.at(0.9).box(-r, 51, 0, r, 52.2, 1.2, 'klr').at(1.3).box(-r, 53.6, 0, r, 54.8, 2, 'klr').at(TRIM).box(-r, 54.8, 0, r, 56.2, 2.6, 'klr').at(1).box(-r, 56.2, -1.6, r, 59.2, 0.6, 'blr').at(TRIM).box(-r, 59.2, -1.9, r, 60, 0.9, 'lr');
+  m.at(0.9).box(-r, 51, 0, r, 52.2, 1.2, 'k').at(1.3).box(-r, 53.6, 0, r, 54.8, 2, 'k').at(TRIM).box(-r, 54.8, 0, r, 56.2, 2.6, 'k').at(1).box(-r, 56.2, -1.6, r, 59.2, 0.6, 'b').at(TRIM).box(-r, 59.2, -1.9, r, 60, 0.9);
   if (rich) for (let i = 0; i < 12; i++) { const x = -r + (i + 0.5) * (BAY.w / 12); m.at(1.25); slab(m, flat, x - 1.1, 52.2, x + 1.1, 53.6, 0, 1.7, false); }
 };
 
@@ -46,7 +46,7 @@ export const palaces: Forms = {
   /** The face of a terrace: great stones, leaning in by steps, under a flat coping. */
   'terrace-face': {
     size: [60, 20, 3], stretch: [2.8, 2.7, 1.4],
-    fine: (m) => { m.at(0.94).box(-30, -1, 0, 30, 3.2, 3, 'kblr').at(1.05).box(-30, 3.2, 0, 30, 4.4, 2.2, 'kblr'); courses(m, 60, 13, 4, 7, 0.9, 0, (x, y, z) => [x, y + 4.4, z]); m.at(1).box(-30, 17.4, 0, 30, 18.6, 1.6, 'klr').at(1.08).box(-30, 18.6, -1.5, 30, 20, 2.4, 'lr'); },
+    fine: (m) => { m.at(0.94).box(-30, -1, 0, 30, 3.2, 3, 'kblr').at(1.05).box(-30, 3.2, 0, 30, 4.4, 2.2, 'kb'); courses(m, 60, 13, 4, 7, 0.9, 0, (x, y, z) => [x, y + 4.4, z]); m.at(1).box(-30, 17.4, 0, 30, 18.6, 1.6, 'klr').at(1.08).box(-30, 18.6, -1.5, 30, 20, 2.4, 'lr'); },
     plain: (m) => m.at(0.96).box(-30, -1, 0, 30, 4.4, 2.6, 'kblr').at(0.93).quad([-30, 4.4, 0.9], [30, 4.4, 0.9], [30, 17.4, 0.9], [-30, 17.4, 0.9]).at(1.05).box(-30, 17.4, -1.5, 30, 20, 2.2, 'lr'),
   },
   /** A mast with an arm, a rope and a wheel to walk in. */

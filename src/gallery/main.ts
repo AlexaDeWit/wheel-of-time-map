@@ -122,7 +122,7 @@ async function start() {
   let counting = false;
   renderer.setAnimationLoop((t) => {
     const frustum = stage.look(t);
-    row[0] = -camera.position.x; row[1] = -camera.position.z; row.fill(1, 3);
+    row[0] = -camera.position.x; row[1] = -camera.position.z; row.fill(1, 3); row[4] = 0; // not afloat: see ROW in stock.ts
     if (stock) pool.place(stock, row);
     pool.flush(camera, frustum);
     renderer.info.reset();

@@ -31,7 +31,9 @@ function crow(m: Model, s: number, rich: boolean) {
   }
 }
 /** A bay of high dry wall with slabs along its top, good to climb. */
+const shutWall = (m: Model) => { for (const s of [1, -1]) m.at(0.85).quad([s * 5, -1, s * 0.95], [s * 5, -1, -s * 0.95], [s * 5, 8.5, -s * 0.72], [s * 5, 8.5, s * 0.72]); };
 function garden(m: Model) {
+  shutWall(m);
   const W = 10, H = 9, z = (y: number) => 0.85 - y * 0.03;
   for (const s of [1, -1]) {
     const q = (x: number, y: number, o: number): V => [s * x, y, s * (z(y) + o)];
@@ -140,7 +142,7 @@ export const parts: Forms = {
   },
   'steps-stoop': { size: [8.6, 4, 8], stretch: [1.6, 1.8, 2], fine: (m) => stoop(m, true), plain: (m) => stoop(m, false) },
   rubblework: { size: [16, 10, 0.35], stretch: [1.5, 1.4, 1.5], plain: 'bare', fine: rubblework },
-  'garden-wall': { size: [10, 9, 2], stretch: [1.8, 1.3, 1.3], fine: garden, plain: (m) => { for (const s of [1, -1]) m.at(0.98).quad([-5 * s, -1, s * 0.95], [5 * s, -1, s * 0.95], [5 * s, 8.5, s * 0.72], [-5 * s, 8.5, s * 0.72]); m.at(1.12).box(-5, 8.5, -1, 5, 9, 1); } },
+  'garden-wall': { size: [10, 9, 2], stretch: [1.8, 1.3, 1.3], fine: garden, plain: (m) => { for (const s of [1, -1]) m.at(0.98).quad([-5 * s, -1, s * 0.95], [5 * s, -1, s * 0.95], [5 * s, 8.5, s * 0.72], [-5 * s, 8.5, s * 0.72]); m.at(1.12).box(-5, 8.5, -1, 5, 9, 1); shutWall(m); } },
   /** Paving of small set stones, in rows. Its top is at y = 0.3. */
   setts: {
     size: [16, 0.3, 16], stretch: [2.4, 1.5, 2.4], keep: 0.5,

@@ -116,7 +116,7 @@ export class Tailor {
 
   // ---------- Cloth ----------
   /** One piece of cloth round the trunk, from a hem up to the neck. `paint` is given the middle of each patch, and how wide that is, in degrees. */
-  private wrap(ys: readonly number[], off: (y: number, a: number) => number, paint: (d: number, y: number, wide: number) => Paint | null, { from = -180, to = 180, weigh = this.b.skirtHold }: { from?: number; to?: number; weigh?: Weigh } = {}): this {
+  private wrap(ys: readonly number[], off: (y: number, a: number) => number, paint: (d: number, y: number, wide: number) => Paint | null, { from = -180, to = 180, weigh = this.b.skirtHold, lined }: { from?: number; to?: number; weigh?: Weigh; lined?: boolean } = {}): this {
     const full = to - from >= 360, near = (d: number) => this.ring.reduce((best, e) => (Math.abs(e - d) < Math.abs(best - d) ? e : best)), { b } = this;
     const ds = full ? this.ring : from < 0 ? this.ring.filter((d) => d >= near(from) && d <= near(to)) : [...this.ring, ...this.ring.map((d) => d + 360)].filter((d) => d >= near(from) && d <= 360 - near(360 - to));
     // Below the hips cloth hangs: it keeps the width of the hips and goes straight down, round both legs.
@@ -126,7 +126,7 @@ export class Tailor {
       const t = mix(1, 0, (y - 0.45) / 0.08), p = b.trunk(Math.max(y, 0.5), a, o), w = hang.w + o, d = hang.d * (1 + 0.05 * t) + o;
       return [mix(p[0], Math.sin(a) * w, t), b.y(y), mix(p[2], Math.cos(a) * d + hang.z, t)];
     };
-    this.s.net(ys.map((y) => ds.map((d) => point(y, d * RAD))), { round: full, weigh, paint: (_, __, c, r) => { const wide = (ds[c + 1] ?? 180) - ds[c]; return paint(((ds[c] + wide / 2 + 540) % 360) - 180, (ys[r] + ys[r + 1]) / 2, wide); } });
+    this.s.net(ys.map((y) => ds.map((d) => point(y, d * RAD))), { round: full, weigh, lined, paint: (_, __, c, r) => { const wide = (ds[c + 1] ?? 180) - ds[c]; return paint(((ds[c] + wide / 2 + 540) % 360) - 180, (ys[r] + ys[r + 1]) / 2, wide); } });
     return this;
   }
   /** Where the shirt's sleeves are in the shape. */
@@ -188,7 +188,7 @@ export class Tailor {
   }
   /** A long open robe with wide sleeves, worked in another dye along its edges. */
   robe(ink: Ink, trim: Ink): this {
-    this.wrap(this.rows(0.035, 0.84, [0.06]), (y, a) => 0.12 + this.hang(y, 0.035, 0.72) * (1 + (this.near ? 0.1 * Math.cos(a * FOLDS) : 0)), (d, y) => ((Math.abs(d) < 52 || y < 0.06) && this.level < 2 ? trim : this.near && (Math.floor(d / 15) * 7 + Math.floor(y * 30) * 3) % 11 === 0 ? trim : ink), { from: 38, to: 322 });
+    this.wrap(this.rows(0.035, 0.84, [0.06]), (y, a) => 0.12 + this.hang(y, 0.035, 0.72) * (1 + (this.near ? 0.1 * Math.cos(a * FOLDS) : 0)), (d, y) => ((Math.abs(d) < 52 || y < 0.06) && this.level < 2 ? trim : this.near && (Math.floor(d / 15) * 7 + Math.floor(y * 30) * 3) % 11 === 0 ? trim : ink), { from: 38, to: 322, lined: this.level < 2 });
     this.sleeves({ ink, loose: 0.07, wide: 0.24, cuff: trim }, 0.04);
     return this;
   }
@@ -301,7 +301,7 @@ export class Tailor {
       const n = b.trunk(Math.max(0.6, y), a, 0.09), rx = mix(Math.hypot(n[0] / (Math.sin(a) || 1)) || 0.2, wide + 0.1 + 0.28 * low, t), f = 1 + (near ? 0.07 * low * Math.cos(a * 9) : 0);
       const x = Math.abs(Math.sin(a)) < 0.05 ? n[0] : mix(n[0], Math.sin(a) * rx * f, t), z = mix(n[2], Math.cos(a) * (0.62 * (wide + 0.1) + (Math.cos(a) < 0 ? 0.3 : 0.1) * low) * f, t);
       return [x, b.y(y), z];
-    })), { weigh: b.capeHold, paint: (_, v, c, r) => (trim && this.level < 2 && (c === 0 || c === cols - 1 || r === 0) ? trim : patches && this.level < 2 ? patches[Math.floor(Math.abs(Math.sin(c * 12.9 + Math.floor(v * 9) * 78.2)) * 4373) % patches.length] : [ink, fold((c / cols) * 6.28, 9, 0.06)]) });
+    })), { weigh: b.capeHold, lined: this.level < 2, paint: (_, v, c, r) => (trim && this.level < 2 && (c === 0 || c === cols - 1 || r === 0) ? trim : patches && this.level < 2 ? patches[Math.floor(Math.abs(Math.sin(c * 12.9 + Math.floor(v * 9) * 78.2)) * 4373) % patches.length] : [ink, fold((c / cols) * 6.28, 9, 0.06)]) });
     if (hood === 'up') this.hood(ink, trim);
     else if (hood === 'back' && this.level < 2) s.tube([-100, -60, -25, 0, 25, 60, 100].map((d) => { const p = b.trunk(0.835, (180 - d) * RAD, 0.08); return add(p, [0, -0.012 * this.T * Math.cos(d * RAD), -0.018 * this.T * Math.cos(d * RAD)]); }), (t) => 0.018 * this.T * (0.35 + Math.sin(t * Math.PI)), this.n(8, 5), { weigh: b.trunkHold, paint: [ink, 0.92] });
     return this;
@@ -728,7 +728,8 @@ export class Tailor {
   /** Three short spears and a round hide shield in the left hand. */
   buckler(ink: Ink = 'leather'): this {
     const { w, e, hand } = this.b.arm(1), d = unit(sub(w, e)), g = add(w, d, 0.05 * this.T), weigh = this.b.only(hand), n = this.n(16, 8, 5);
-    this.s.net((this.level === 2 ? [0, 1] : [0, 0.5, 0.94, 1]).map((t) => this.angles(n).map((a): V => add(g, [0.13 + 0.09 * (1 - t * t), Math.cos(a) * 0.74 * t, Math.sin(a) * 0.74 * t]))), { round: true, weigh, paint: (_, v) => [ink, v > 0.7 ? 0.7 : 1] });
+    this.s.net((this.level === 2 ? [0, 1] : [0, 0.5, 0.94, 1]).map((t) => this.angles(n).map((a): V => add(g, [0.13 + 0.09 * (1 - t * t), Math.cos(a) * 0.74 * t, Math.sin(a) * 0.74 * t]))), { round: true, flip: true, weigh, paint: (_, v) => [ink, v > 0.7 ? 0.7 : 1] });
+    this.s.net([1, 0].map((t) => this.angles(n).map((a): V => add(g, [0.125, Math.cos(a) * 0.74 * t, Math.sin(a) * 0.74 * t]))), { round: true, flip: true, weigh, paint: [ink, 0.6] }); // its back
     for (let i = 0; i < this.n(3, 3, 1); i++) { const z = (i - 1) * 0.055, tip = add(g, [0.02, 0.35 + i * 0.1, 1.35]), foot = add(g, [0.02 + z, -0.2, -1.25]); this.s.tube([foot, tip], () => 0.022, this.n(4, 3, 3), { weigh, paint: 'wood' }); const q = unit(sub(tip, foot)); this.s.tube([tip, add(tip, q, 0.18), add(tip, q, 0.85)], (t) => [0.01, t < 0.3 ? 0.055 : 0.065 * (1 - t) + 0.004], this.n(4, 4, 3), { weigh, paint: 'steel' }); }
     return this;
   }

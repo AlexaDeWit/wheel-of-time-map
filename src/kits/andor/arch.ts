@@ -7,7 +7,7 @@ export interface Arch { W: number; H: number; D: number; R: number; RISE: number
 export function arched(m: Model, n: number, rich: boolean, { W, H, D, R, RISE, SPRING, ring = 3.6, deep = 0.6 }: Arch) {
   const p = (k: number, r: number, z: number): V => { const a = (k / n) * Math.PI; return [-r * Math.cos(a), SPRING + (r - R + RISE) * Math.sin(a), z]; };
   for (const s of [1, -1]) {
-    const z = (s * D) / 2, q = (a: V, b: V, c: V, d: V) => (s > 0 ? m.quad(a, b, c, d) : m.quad(d, c, b, a));
+    const z = (s * D) / 2, q = (a: V, b: V, c: V, d: V) => (s > 0 ? m.quad(a, b, c, d) : m.quad(c, b, a, d));
     m.at(s > 0 ? 1 : 0.92);
     for (const k of [-1, 1]) { const [a, b] = k < 0 ? [-W / 2, -R] : [R, W / 2]; q([a, -1, z], [b, -1, z], [b, SPRING, z], [a, SPRING, z]); q([a, SPRING, z], [b, SPRING, z], [b, H, z], [a, H, z]); }
     for (let i = 0; i < n; i++) { const a = p(i, R, z), b = p(i + 1, R, z); q(a, b, [b[0], H, z], [a[0], H, z]); }
@@ -25,7 +25,7 @@ export function arched(m: Model, n: number, rich: boolean, { W, H, D, R, RISE, S
   const ribs = rich ? 5 : 1;
   for (let i = 0; i < n; i++) for (let j = 0; j < ribs; j++) { const a = -D / 2 + (j * D) / ribs, b = a + D / ribs; m.at(deep + (rich ? 0.05 * chance(i, j + 7) : 0)).quad(p(i + 1, R, b), p(i, R, b), p(i, R, a), p(i + 1, R, a)); }
   m.at(deep * 1.2).quad([-R, -1, D / 2], [-R, -1, -D / 2], [-R, SPRING, -D / 2], [-R, SPRING, D / 2]).quad([R, -1, -D / 2], [R, -1, D / 2], [R, SPRING, D / 2], [R, SPRING, -D / 2]);
-  m.at(1.06).quad([-W / 2, H, D / 2], [W / 2, H, D / 2], [W / 2, H, -D / 2], [-W / 2, H, -D / 2]);
+  m.at(0.95).box(-W / 2, -1, -D / 2, W / 2, H, D / 2, 'fktb').at(1.06).quad([-W / 2, H, D / 2], [W / 2, H, D / 2], [W / 2, H, -D / 2], [-W / 2, H, -D / 2]);
 }
 /** What is carved on one face, drawn as on a wall with its back at z = 0, put on both faces of a slab `deep` thick. */
 export function twice(m: Model, deep: number, draw: (on: Model) => void) {
