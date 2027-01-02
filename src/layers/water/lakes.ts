@@ -19,11 +19,12 @@ export function seamsOf(ring: readonly XY[]): Set<number> {
 export function insideBy(ring: readonly XY[], x: number, y: number, seams?: ReadonlySet<number>): number {
   let best = Infinity, inside = false;
   for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
-    const [ax, ay] = ring[i], [bx, by] = ring[j], dx = bx - ax, dy = by - ay;
-    const t = Math.min(1, Math.max(0, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
-    if (!seams?.has(i)) best = Math.min(best, Math.hypot(x - ax - t * dx, y - ay - t * dy));
+    const a = ring[i], b = ring[j], ax = a[0], ay = a[1], bx = b[0], by = b[1], dx = bx - ax, dy = by - ay; // a million sides are asked for while the map opens
+    const t = Math.min(1, Math.max(0, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1))), u = x - ax - t * dx, v = y - ay - t * dy, far = u * u + v * v;
+    if (far < best && !seams?.has(i)) best = far;
     if (ay > y !== by > y && x < ((bx - ax) * (y - ay)) / (by - ay) + ax) inside = !inside;
   }
+  best = Math.sqrt(best);
   return inside ? best : -best;
 }
 

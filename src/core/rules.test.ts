@@ -47,5 +47,5 @@ describe("a style's shader functions", () => {
 // The copy to download is one file a page, and a page opened from disk may not start a worker from another file.
 it('builds every worker into the page', () => {
   const files = readdirSync('src', { recursive: true, encoding: 'utf8' }).filter((f) => f.endsWith('.ts') && !f.endsWith('.test.ts'));
-  expect(files.filter((f) => /from '[^']*\?worker(?!&inline)/.test(readFileSync(`src/${f}`, 'utf8')))).toEqual([]);
+  expect(files.filter((f) => /(?:from |import\()'[^']*\?worker(?!&inline)/.test(readFileSync(`src/${f}`, 'utf8')))).toEqual([]);
 });

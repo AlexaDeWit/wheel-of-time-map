@@ -48,6 +48,19 @@ It can't recognise book text without quotation marks, and it doesn't look for qu
 
 The page may load only its own files, from no other host. `check` enforces this, and keeps the first view under 8 MB.
 
+## What a browser keeps
+
+GitHub Pages lets a browser hold on to a file for ten minutes, and gives us no say in that. So the page brings a service worker, `public/sw.js`, which answers for the map's files and follows our own rules:
+
+- A file with a hash in its name never changes, so it is kept for good. That is all the code and all the ground.
+- The page itself and `world.json`, which names every other file, are asked for anew on each visit. So a new release reaches everybody at once, and only what changed is downloaded.
+- Once the map has opened, `src/core/kept.ts` throws out what the new release no longer names.
+- After that, and only while nothing else is loading, it fetches ahead: first the ground round a place whose card is open, then the rest of the code and the ground round the best known places, 16 MB a visit at the most. Phones and slow or metered lines are spared this. GitHub asks a site to stay near 100 GB a month, which is why it stops there.
+
+A new kind of file with a hash in its name has to match `LASTING` in `sw.js`, and `kept.ts` has to know it belongs to the release, or it is thrown out on the next visit. Where a browser refuses service workers, the map works as it did before there was one.
+
+The bar that fills while the map opens is drawn by `index.html` itself, before any code has come. `tools/opening.mjs` writes into the page which files are on their way and how large they are, and the style's colours. The bar's parts are in `src/opening.ts`, and each one is measured.
+
 ## The download
 
 Each publish also makes a [GitHub Release](https://github.com/AlexaDeWit/wheel-of-time-map/releases) with `wheel-of-time-map.zip`, a copy of the map that opens from disk: unzip it and open `index.html`. A browser won't let a page on disk load modules or fetch files, so `tools/release/download.mjs` puts the code inside each page and the data into scripts beside it, then opens the unzipped copy to see that it works. You can run it here after `npm run release`.

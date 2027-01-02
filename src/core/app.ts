@@ -2,18 +2,20 @@ import { ColorManagement, PerspectiveCamera, Scene, WebGPURenderer } from 'three
 import { FEET_PER_MILE, type Ctx, type Frame, type Layer } from '../contracts';
 import flight, { type FlightService } from '../flight';
 import { createBus } from './bus';
+import { FirstView } from '../opening';
 import { caveAt } from './caves';
 import { pageIsOld } from './fresh';
 import { Globe, globe, plainTable, useGlobe } from './globe';
 import { standingFt } from './ground';
+import { keepFiles } from './kept';
 import { layers, terrain } from './layers';
-import { loadWorld } from './loader';
-import { Clock, late, took } from './motion';
+import { fetchFirst, loadWorld } from './loader';
+import { breath, Clock, late, took } from './motion';
 import { open } from './rooms';
 import { Post } from './post';
 import { MOST_TILES, SlowFrameWatch, startQuality } from './quality';
 import { pickers } from './picked';
-import { countRight, sceneUniforms, warmth } from './shader';
+import { countRight, sceneUniforms, sideBySide, warmth } from './shader';
 import { MovingSpace } from './space';
 import { applyCss, loadStyle } from './styles';
 import { skipUnseen } from './view';
@@ -32,10 +34,29 @@ export interface MapHandle { ctx: Ctx; flight: FlightService; ready: Promise<voi
 /** The browser can't draw the map at all. */
 export class NoWebGPU extends Error {}
 
+/** The renderer, or null where there is no WebGPU. */
+async function startDrawing(trackTimestamp: boolean): Promise<WebGPURenderer | null> {
+  const card = await navigator.gpu?.requestAdapter({ powerPreference: 'high-performance' }); // the one three asks for
+  if (!card) return null;
+  // Without a graphics card, smoothing edges makes every triangle take four times as long.
+  const software = card.info?.architecture === 'swiftshader';
+  const renderer = new WebGPURenderer({ antialias: !software, reversedDepthBuffer: true, alpha: false, powerPreference: 'high-performance', trackTimestamp,
+    // Every device gives 256, and most far more. One tile of the ground takes one.
+    requiredLimits: { maxTextureArrayLayers: Math.min(MOST_TILES, card.limits.maxTextureArrayLayers) } });
+  // Our shaders write screen colours themselves, so three needs no last pass to turn linear ones into them.
+  renderer.outputColorSpace = ColorManagement.workingColorSpace;
+  await renderer.init();
+  if (!(renderer.backend as { isWebGPUBackend?: boolean }).isWebGPUBackend) return null; // three fell back to WebGL
+  countRight(renderer);
+  sideBySide(renderer);
+  return renderer;
+}
+
 export async function startApp(root: HTMLElement, onLost: () => void, { times = false }: { /** Time the graphics card's work, for the recorder. */ times?: boolean } = {}): Promise<MapHandle> {
   const params = new URLSearchParams(location.search);
-  const layout = import('../../world/skeleton/globe.json');
-  const [{ world, asset }, style] = await Promise.all([loadWorld(params.get('world')), loadStyle(params.get('style'))]);
+  const layout = import('../../world/skeleton/globe.json'), drawing = startDrawing(times); // while the world is still on its way
+  drawing.catch(() => {}); // heard below
+  const [{ world, asset }, style] = await Promise.all([loadWorld(params.get('world')).then(fetchFirst), loadStyle(params.get('style'))]);
   if (await pageIsOld(world.meta.page, [...document.scripts].map((s) => s.src), location.href)) {
     location.reload();
     await new Promise(() => {}); // nothing more happens on this page
@@ -45,18 +66,8 @@ export async function startApp(root: HTMLElement, onLost: () => void, { times = 
   useGlobe(new Globe(world.meta, asset('').endsWith('/world/') ? (await layout).default : plainTable()));
 
   applyCss(style, document.documentElement); // first, because what one reads when there is no WebGPU wears it too
-  const card = await navigator.gpu?.requestAdapter({ powerPreference: 'high-performance' }); // the one three asks for
-  if (!card) throw new NoWebGPU();
-  // Without a graphics card, smoothing edges makes every triangle take four times as long.
-  const software = card.info?.architecture === 'swiftshader';
-  const renderer = new WebGPURenderer({ antialias: !software, reversedDepthBuffer: true, alpha: false, powerPreference: 'high-performance', trackTimestamp: times,
-    // Every device gives 256, and most far more. One tile of the ground takes one.
-    requiredLimits: { maxTextureArrayLayers: Math.min(MOST_TILES, card.limits.maxTextureArrayLayers) } });
-  // Our shaders write screen colours themselves, so three needs no last pass to turn linear ones into them.
-  renderer.outputColorSpace = ColorManagement.workingColorSpace;
-  await renderer.init();
-  countRight(renderer);
-  if (!(renderer.backend as { isWebGPUBackend?: boolean }).isWebGPUBackend) throw new NoWebGPU(); // three fell back to WebGL
+  const renderer = await drawing;
+  if (!renderer) throw new NoWebGPU();
   // A phone may take the graphics card away, for example from a page in the background. Nothing brings it back but a new start.
   const report = renderer.onDeviceLost;
   renderer.onDeviceLost = (info) => { report.call(renderer, info); renderer.setAnimationLoop(null); onLost(); };
@@ -124,9 +135,18 @@ export async function startApp(root: HTMLElement, onLost: () => void, { times = 
   });
 
   await start(flight);
-  const ready = Promise.all(layers.map(start)).then(() => {});
+  // One after another, with room between them for a frame: together they take half a second or more, and the ground can load meanwhile.
+  const ready = (async () => {
+    const begun: Promise<void>[] = [];
+    for (let i = 0, from = performance.now(); i < layers.length; i++) {
+      begun.push(start(layers[i]));
+      if (performance.now() - from > 8) { await breath(); from = performance.now(); }
+    }
+    await Promise.all(begun);
+  })();
 
   const slow = new SlowFrameWatch(), clock = new Clock();
+  let opening: FirstView | null = new FirstView();
   let last = performance.now(), built = last, clear = Infinity; // miles above the ground, in the last frame
   const time0 = last;
   renderer.setAnimationLoop((now) => {
@@ -164,12 +184,15 @@ export async function startApp(root: HTMLElement, onLost: () => void, { times = 
     skipUnseen(scene, camera);
 
     renderer.info.reset();
+    warmth.missed = 0;
+    warmth.opening = !!opening;
     const drawing = performance.now();
     post.render(scene, camera, quality);
     stats.parts.render = performance.now() - drawing;
     stats.frames++;
-    stats.waiting = warmth.waiting;
+    stats.waiting = warmth.waiting + warmth.missed;
     stats.missing = late.ground;
+    if (opening?.step(now, stats.missing, warmth.missed)) { opening = null; void keepFiles(ctx); }
     stats.drawCalls = renderer.info.render.drawCalls;
     stats.triangles = renderer.info.render.triangles;
     for (const p of pickers) stats.triangles += p.triangles;

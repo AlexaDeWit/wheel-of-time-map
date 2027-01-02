@@ -9,6 +9,7 @@ import { pathToFileURL } from 'node:url';
 import { decode } from 'fast-png';
 import { build } from 'vite';
 import { launch, paced, picture } from '../browser.mjs';
+import { opening } from '../opening.mjs';
 import { dataScript, onePage, releaseNotes } from './one-page.mjs';
 import { findPrivate } from './stage.mjs';
 
@@ -21,7 +22,7 @@ mkdirSync(dir, { recursive: true });
 const pages = {};
 for (const page of ['index.html', 'gallery.html', 'people.html']) {
   const { output } = await build({
-    configFile: false, base: './', publicDir: false, logLevel: 'warn',
+    configFile: false, base: './', publicDir: false, logLevel: 'warn', plugins: [opening({ list: false })],
     build: { target: 'es2022', write: false, assetsInlineLimit: 1e9, cssCodeSplit: false, modulePreload: false, chunkSizeWarningLimit: 1e5, rolldownOptions: { input: page, output: { codeSplitting: false } } },
   });
   pages[page] = Buffer.from(onePage(output));

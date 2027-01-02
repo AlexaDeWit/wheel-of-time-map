@@ -46,7 +46,7 @@ export function numberNotes(meta, live, release) {
 }
 
 /** Only these may be on the public site. Images are baked tiles, files that a style pack imports, the picture a shared link shows, or the one for browsers without WebGPU. */
-const ALLOWED = [/^(index|gallery|people|to-build)\.html$/, /^licenses\.txt$/, /^(social-card|still)\.jpg$/, /^assets\/[^/]+\.(js|css|png|svg|woff2)$/, /^world\/world\.json$/, /^world\/packs\/[^/]+\.png$/];
+const ALLOWED = [/^(index|gallery|people|to-build)\.html$/, /^sw\.js$/, /^licenses\.txt$/, /^(social-card|still)\.jpg$/, /^assets\/[^/]+\.(js|css|png|svg|woff2)$/, /^world\/world\.json$/, /^world\/packs\/[^/]+\.png$/];
 /** Traces of the private repository, the project or a person. */
 const PRIVATE = [/alexa\s?-?de\s?-?wit/i, /alexandra/i, /[\w.+-]+@(gmail|outlook|hotmail|icloud|proton\w*|yahoo)\.\w+/i, /claude\.ai/i, /\b(cmsg|chan|session|cse)_\w{12,}/,
   // A folder on someone's computer. Inside a web address, "/home/" follows the site's name or another folder.

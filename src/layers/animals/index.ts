@@ -6,7 +6,6 @@ import { deadline } from '../../core/motion';
 import { standingFt } from '../../core/ground';
 import { Crowd, clothOf, type Person } from '../../people/crowd';
 import type { Living } from '../../kits/beasts/living';
-import LivingWorker from './living.worker?worker&inline';
 import type { Cloth } from '../../people/dyes';
 import { seeded } from '../settlements/random';
 import { nightNow } from '../traffic/light';
@@ -38,13 +37,11 @@ const at = new Vector3(), ready = new WeakSet<Crowd>(), sent = new Set<string>()
 
 const wrap = (dx: number) => { const { xMin, xMax } = ctx.world.meta, lap = xMax - xMin; return dx - Math.round(dx / lap) * lap; };
 /** Animals are made in a worker. Where there is none, the page makes them in slices. */
-function hire() {
-  try {
-    worker = new LivingWorker();
-    worker.onmessage = ({ data }: MessageEvent<{ key: string; life: Living }>) => { lives.set(data.key, data.life); };
-    worker.onerror = () => { worker?.terminate(); worker = null; };
-  } catch { worker = null; }
-}
+const hire = () => import('./living.worker?worker&inline').then(({ default: LivingWorker }) => {
+  worker = new LivingWorker();
+  worker.onmessage = ({ data }: MessageEvent<{ key: string; life: Living }>) => { lives.set(data.key, data.life); };
+  worker.onerror = () => { worker?.terminate(); worker = null; };
+}).catch(() => { worker = null; });
 /** Sets one herd in its place, or gets on with making its kind of animal and gives null. */
 function settle({ home, pos, seed }: Lair): Group | null {
   const { beastOf, livingSteps, dyeOf } = kinds!, { patch, gap, habits, night, bare = [] } = home, beast = beastOf(home.beast), rears = 'rear' in habits, key = [beast.id, ...bare, ...(rears ? ['rears'] : [])].join('-'), rng = seeded(seed);
@@ -98,9 +95,8 @@ const animals: Layer = {
     for (const l of lairs) { const far = isThere(l.when, story.now) ? away(l.pos) : Infinity; if (l.group && far > GO) leave(l); if (!l.group && far < COME) next ??= l; some ||= !!l.group; }
     if (next && !asked) {
       asked = true;
-      if (!worker && !sent.size) hire();
       const of = style;
-      void Promise.all([import('../../kits/beasts/living'), import('../../kits/beasts/list'), clothOf(of.id)]).then(([a, b, c]) => { if (of === style) { kinds = { ...a, ...b }; cloth = c; } }).catch(() => { setTimeout(() => { if (of === style) asked = false; }, 5000); }); // it may load the next time
+      void Promise.all([import('../../kits/beasts/living'), import('../../kits/beasts/list'), clothOf(of.id), !worker && !sent.size ? hire() : undefined]).then(([a, b, c]) => { if (of === style) { kinds = { ...a, ...b }; cloth = c; } }).catch(() => { setTimeout(() => { if (of === style) asked = false; }, 5000); }); // it may load the next time
     }
     if (next && kinds && cloth && (next.group = settle(next))) some = true;
     const dark = nightNow(style) > 0.5, step = Math.min(dt, 0.1);

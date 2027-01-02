@@ -79,3 +79,6 @@ function turn(ms: number) {
   }
   ask();
 }
+
+/** Lets the page see to frames, clicks and downloads before the work goes on. Unlike a timer it isn't held back in a tab out of sight. */
+export const breath = () => new Promise<void>((done) => { const { port1, port2 } = new MessageChannel(); port1.onmessage = () => { port1.close(); done(); }; port2.postMessage(0); });

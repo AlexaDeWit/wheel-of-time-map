@@ -15,7 +15,6 @@ import { wayfarers } from './stretches';
 import { INK, INKS, LAMP, LONG, TEAMS, WHEEL, cartOr, isFlock, type Team } from './rigs';
 import type { teamsOf } from './teams';
 import type { Cloth } from '../../people/dyes';
-import TeamWorker from './teams.worker?worker&inline';
 
 type Forms = ReturnType<typeof teamsOf>;
 const FT = 1 / FEET_PER_MILE;
@@ -149,11 +148,12 @@ const layer: Layer = {
     making = wayfarers(ctx.world, ctx.terrain);
     wake(plan);
     const mine = lamps, onPage = () => { void import('./teams').then((m) => { for (const kind of TEAMS) if (!crowds.has(kind) && lamps === mine) launch({ kind, forms: m.teamsOf(kind) }); }); };
-    try {
+    void import('./teams.worker?worker&inline').then(({ default: TeamWorker }) => {
+      if (lamps !== mine) return;
       worker = new TeamWorker();
       worker.onmessage = ({ data }: MessageEvent<{ kind: Team; forms: Forms } | null>) => { if (data) launch(data); else { worker?.terminate(); worker = null; } };
       worker.onerror = () => { worker?.terminate(); worker = null; onPage(); };
-    } catch { onPage(); }
+    }).catch(onPage);
   },
   update({ dt, altitudeMiles }) {
     now += dt;

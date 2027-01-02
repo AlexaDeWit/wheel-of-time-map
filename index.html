@@ -19,9 +19,42 @@
   <meta property="og:image:alt" content="Dragonmount at sunset, woven like a tapestry. Clouds ring its snowy slopes, smoke trails from the broken peak, and a golden wheel with seven spokes hangs in the sky. Over it are the words “The world of the Wheel of Time. Fly over all of it, or come down and walk. An unofficial fan map.”">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="data:,">
+  <style>
+    /* Shown before any other file has come. The colours are the map's own: see tools/opening.mjs. */
+    html { background: var(--ui-bg); }
+    #opening { position: fixed; inset: 0; z-index: 1; display: grid; place-content: center; justify-items: center; gap: 1rem; background: var(--ui-bg); color: var(--ui-text); font: 1rem var(--ui-font); transition: opacity 0.6s; }
+    #opening.over { opacity: 0; pointer-events: none; }
+    #opening p { margin: 0; }
+    #opening div { width: min(16rem, 70vw); height: 4px; border-radius: 2px; overflow: hidden; background: var(--ui-border); }
+    #opening i { display: block; height: 100%; background: var(--ui-accent); transform: scaleX(0); transform-origin: left; transition: transform 0.25s; }
+  </style>
 </head>
 <body>
   <div id="app"></div>
+  <div id="opening" role="progressbar" aria-label="Opening the map" aria-valuemin="0" aria-valuemax="100"><p>Fetching the map…</p><div><i></i></div></div>
+  <script>
+    // Fills the bar with each file that comes, by its size, until the code takes over in src/opening.ts. The world's data is
+    // asked for right away too: the code needs it first of all, and would otherwise ask only once it had come itself.
+    (function () {
+      var list = document.getElementById('files'), sizes = list ? JSON.parse(list.textContent).first : {}, all = 0, got = {};
+      for (var k in sizes) all += sizes[k];
+      window.__opening = { share: 0, show: function (part, to) {
+        var share = this.share = Math.max(this.share, to), box = document.getElementById('opening');
+        if (!box) return;
+        if (part) box.firstChild.textContent = part;
+        box.querySelector('i').style.transform = 'scaleX(' + share + ')';
+        box.setAttribute('aria-valuenow', Math.round(share * 100));
+      } };
+      if (all && window.PerformanceObserver) new PerformanceObserver(function (l) {
+        l.getEntries().forEach(function (e) { var n = e.name.slice(e.name.lastIndexOf('/assets/') + 1); if (sizes[n]) got[n] = sizes[n]; });
+        var sum = 0;
+        for (var k in got) sum += got[k];
+        window.__opening.show('', sum / all * 0.5);
+      }).observe({ type: 'resource', buffered: true });
+      if (!/[?&]world=/.test(location.search)) window.__world = fetch(new URL('world/world.json', document.baseURI).href, { cache: 'no-cache' });
+      if (window.__world) window.__world.catch(function () {}); // the code hears of it
+    })();
+  </script>
   <script type="module" src="/src/main.ts"></script>
 </body>
 </html>

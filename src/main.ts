@@ -3,6 +3,7 @@ import './page.css';
 import { FEET_PER_MILE } from './contracts';
 import { NoWebGPU, startApp, type MapHandle } from './core/app';
 import { standingFt } from './core/ground';
+import { endOpening } from './opening';
 import { story, type StoryDate } from './story/date';
 
 declare global {
@@ -12,6 +13,7 @@ declare global {
 
 const root = document.getElementById('app')!;
 function tell(text: string, again = false) {
+  endOpening();
   const p = document.createElement('p');
   p.className = 'fatal';
   p.textContent = text;
@@ -26,6 +28,7 @@ function tell(text: string, again = false) {
 
 /** For a browser without WebGPU: a picture of the map, and what can fly it. */
 function showStill() {
+  endOpening();
   const box = document.createElement('div');
   box.className = 'still';
   box.innerHTML = `<img src="${import.meta.env.BASE_URL}still.jpg" alt="The world seen from far above, woven in thread, with the golden Wheel rising behind it.">
