@@ -763,6 +763,10 @@ class Field:
                 ok &= ~np.isin(biome[j], list(NO_FARMS)) & (bulk[j] < 900)
                 biome[j[ok]] = B.Farmland
                 known[j[ok]] = np.nan
+        for b, trees, edge, rings, *_ in self.ground:
+            if b == B.Forest and edge <= 1:  # a wood this small is drawn for one place, so the fields of the next village leave it standing
+                inside = rings.signed(x, y) > 0
+                biome[inside], known[inside] = b, trees
         own, _, bare = self.isles.feet(x, y, step)
         mine = own > 0
         if mine.any():  # wind and salt keep the cold ones bare of trees, and fresh lava grows nothing yet

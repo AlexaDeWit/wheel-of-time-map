@@ -96,9 +96,10 @@ export function within(ring: readonly P2[], x: number, z: number): boolean {
   return inside;
 }
 /** `clear` holds circles kept for landmark models, in feet from the place. `shift` is where the town is centred, in
- *  feet from there too. `both`: the city has a quarter on the other bank as well. */
-export function* survey(ctx: Ctx, pos: XY, R: number, clear: Clear[], fixed: boolean, both = false): Generator<void, { site: Site; shift: [number, number] }> {
-  const { near, wet, shift, best, bank } = yield* standing(ctx, pos, R, fixed), world = worldFrom(pos);
+ *  feet from there too. `both`: the city has a quarter on the other bank as well.
+ *  `middle`: where a town with terraces is centred, in miles, as its ground is cut already. */
+export function* survey(ctx: Ctx, pos: XY, R: number, clear: Clear[], fixed: boolean, both = false, middle?: XY): Generator<void, { site: Site; shift: [number, number] }> {
+  const { near, wet, shift: found, best, bank } = yield* standing(ctx, pos, R, fixed), world = worldFrom(pos), shift: [number, number] = middle ? [(middle[0] - pos[0]) * FEET_PER_MILE, (pos[1] - middle[1]) * FEET_PER_MILE] : found;
   const [ox, oz] = shift, drowned = best > 0.8;
   let shore: Setting['shore'];
   for (let k = 0; k < 24; k++) {

@@ -203,7 +203,7 @@ const swans: Building = {
 };
 
 const knife: Building = {
-  id: 'marriage-knife', name: 'The Marriage Knife', place: null, ground: [150, 130],
+  id: 'marriage-knife', name: 'The Marriage Knife', place: 'marriage-knife', ground: [150, 130],
   sign: ours('A curved knife in a white sheath, its hilt down.', 'The books never describe this sign. Such knives are what wives wear in Ebou Dar, on a chain at the throat.'),
   says: [
     { what: 'A little place, the first inn on the road south from Salidar, with rooms upstairs and a stable roofed in tile. Two merchants’ trains have stopped there.', basis: 'book', src: [{ book: 'LoC', ch: 47 }] },

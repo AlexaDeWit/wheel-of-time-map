@@ -51,7 +51,7 @@ export function* walkSteps(town: Town): Generator<void, Walk> {
   }
   for (const s of town.solid ?? []) list.push(s);
   for (const p of town.parts) {
-    if (/:(ramp|wild-great-root)$/.test(p.shape)) continue; // paths go over a Great Tree's roots
+    if (/:(ramp|street-stair|wild-great-root)$/.test(p.shape)) continue; // paths go over a Great Tree's roots, and up stairs
     if (p.up > 14 || p.up + p.h < 1 || p.home || p.h < 5 || p.use === Use.Ground || p.shape === 'field' || p.shape === 'strip' || p.shape === 'floor' || p.shape === 'bridge') continue;
     if (treeOf(p.shape)) list.push({ ...p, w: p.w * BOLE, d: p.d * BOLE }); else list.push(p);
   }
@@ -80,7 +80,7 @@ export function* walkSteps(town: Town): Generator<void, Walk> {
   yield;
   // The same curves that paint.ts draws.
   const ways: number[] = [], stony: number[] = [], doors: number[] = [];
-  for (const st of [...town.streets.filter((s) => !s.canal), ...town.lanes.filter((l) => l.way !== Way.Grass)]) {
+  for (const st of [...town.streets.filter((s) => !s.canal), ...town.lanes.filter((l) => l.way !== Way.Grass && !l.ash && !l.lonely)]) {
     if (++n % 20 === 0) yield;
     let run: XY[] = [];
     const end = () => { const out: number[] = []; if (run.length > 1) thinned(run, st.width, 0, out, town.radius > 3000 ? st.width * 0.1 : undefined); for (let i = 0; i < out.length; i += 6) { ways.push(out[i], out[i + 1], out[i + 2], out[i + 3], st.width); stony.push('stone' in st && st.stone !== undefined ? 1 : 0); } run = []; };

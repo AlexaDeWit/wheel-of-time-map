@@ -22,7 +22,7 @@ function barn(b: Raise, w: number, deep: number, h: number, rise: number, more: 
 }
 
 const farm: Building = {
-  id: 'tar-valon-farm', name: 'A farm near Tar Valon', place: 'tar-valon', ground: [400, 360], sign: null,
+  id: 'tar-valon-farm', name: 'A farm near Tar Valon', place: 'tar-valon-farm', ground: [400, 360], sign: null,
   says: [
     { what: 'The farms that feed Tar Valon cover most of the land. Their houses sprawl and their barns are tall, all of stone or brick, among fields with stone walls.', basis: 'book', src: book('CoT', 16, ['KoD', 1]) },
     { what: 'Slate tops a house more often than thatch.', basis: 'book', src: book('CoT', 16) },
