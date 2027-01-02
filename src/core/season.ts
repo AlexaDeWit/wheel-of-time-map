@@ -23,10 +23,12 @@ export interface Weather {
   dry: number;
   /** Cloud over the whole sky. */
   gloom: number;
+  /** Rain in the air, or snow where snow lies. */
+  fall: number;
   /** Whether the south is spared, as it is by an ordinary winter. */
   mild: number;
 }
-export const SUMMER: Weather = { dead: 0, bare: 0, fields: 0, snow: 0, parch: 0, gold: 0, dry: 0, gloom: 0, mild: 0 };
+export const SUMMER: Weather = { dead: 0, bare: 0, fields: 0, snow: 0, parch: 0, gold: 0, dry: 0, gloom: 0, fall: 0, mild: 0 };
 /** A place that goes its own way, and how many miles round it: its fields lie idle, its land stays green, or its sky is open. */
 export interface Patch { pos: XY; miles: number; kind: 'idle' | 'green' | 'open' }
 
@@ -55,7 +57,7 @@ const within = (p: Patch, at: XY) => 1 - step(p.miles * 0.6, p.miles, Math.hypot
 export function weatherOver(w: Weather, at: XY, patches: readonly Patch[] = []): Weather {
   const { land, cold, snow } = shares(at), most = (kind: Patch['kind']) => Math.max(0, ...patches.filter((p) => p.kind === kind).map((p) => within(p, at)));
   const part = (land + (cold - land) * w.mild) * (1 - most('green')), out = { ...w };
-  for (const k of ['dead', 'bare', 'fields', 'snow', 'parch', 'gold', 'dry'] as const) out[k] *= part;
+  for (const k of ['dead', 'bare', 'fields', 'snow', 'parch', 'gold', 'dry', 'fall'] as const) out[k] *= part;
   out.snow *= snow;
   out.fields = Math.max(out.fields, most('idle'));
   out.gloom *= 1 - most('open');

@@ -19,6 +19,7 @@ it('goes dry, then snows in the north while it rains in the south', () => {
   for (const id of ['caemlyn', 'ebou-dar', 'cairhien-city', 'tanchico']) { expect(over(id, heat).dry, id).toBeGreaterThan(0.9); expect(over(id, heat).snow).toBe(0); }
   for (const id of ['caemlyn', 'tar-valon', 'cairhien-city', 'malden', 'so-habor']) expect(over(id, cold).snow, id).toBeGreaterThan(0.8);
   for (const id of ['ebou-dar', 'illian-city', 'tear-city', 'jurador']) expect(over(id, cold).snow, id).toBeLessThan(0.05);
+  for (const id of ['caemlyn', 'illian-city']) { expect(over(id, cold).fall, id).toBeGreaterThan(0.9); expect(over(id, heat).fall, id).toBe(0); expect(over(id, START).fall, id).toBe(0); }
   expect(over('caemlyn', cold).dry).toBe(0);
   expect(over('caemlyn', at('KoD', 20))).toMatchObject({ dead: 0, snow: 0 });
 });

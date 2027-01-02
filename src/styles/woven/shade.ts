@@ -56,6 +56,8 @@ export const uniforms = {
   uStorm: uniform(0).setGroup(renderGroup), uFlash: uniform(new Vector3()).setGroup(renderGroup),
   /** How much of the sky lies under the clouds of the failing spring, 0 to 1: see layers/season. */
   uGloom: uniform(0).setGroup(renderGroup),
+  /** How hard it rains or snows round the camera, 0 to 1. */
+  uFall: uniform(0).setGroup(renderGroup),
   /** 0 near the ground, 1 above the whole world. */
   uWvHeight: uniform(0).setGroup(renderGroup),
 };
@@ -445,8 +447,11 @@ function wheelOver(miles: F, dir: V3): F {
 function haze(color: V3, miles: F, dir: V3): V3 {
   const far = miles.div(uniforms.uWvHazeMiles).toVar(), f = smoothstep(0.12, 1, far).mul(0.82).add(smoothstep(1, 2.2, far).mul(0.18)).toVar();
   const high = wheelOver(miles, dir).toVar(), hour = lin(hourDye(high)).toVar(), lamps = shine.mul(float(1).sub(smoothstep(-0.16, 0.04, high)));
-  const seen = mix(color.mul(mix(hour, vec3(1), lamps)), lin(hazeDye.mul(lastThread)).mul(hour), mix(f, floor(f.mul(7).add(0.5)).div(7), 0.7)); // it thickens sheet by sheet
+  const seen = mix(color.mul(mix(hour, vec3(1), lamps)), lin(hazeDye.mul(lastThread)).mul(hour), mix(f, floor(f.mul(7).add(0.5)).div(7), 0.7)).toVar(); // it thickens sheet by sheet
   // The Blight's air is hot, damp and heavy (EotW 48). That it hides things within a few miles is ours.
+  // Rain and snow hide what is miles off, as the clouded sky does behind it.
+  const veil = float(1).sub(exp2(miles.mul(-0.4))).mul(uniforms.uFall).toVar();
+  seen.assign(mix(seen, lin(one(overcast.sheets[0]).mul(lastThread)).mul(hour), mix(veil, floor(veil.mul(6).add(0.5)).div(6), 0.7).mul(0.75)));
   const reek = float(1).sub(exp2(miles.mul(-0.42))).mul(uniforms.uFoul).toVar();
   return mix(seen, lin(reekDye.mul(lastThread)).mul(hour), mix(reek, floor(reek.mul(6).add(0.5)).div(6), 0.7).mul(0.62)) as V3;
 }
