@@ -17885,7 +17885,7 @@
    "status": "inhabited",
    "pos": [
     -11720,
-    -6500
+    -6050
    ],
    "pos_err": 600,
    "position": "inferred",
@@ -17901,7 +17901,7 @@
     {
      "pos": [
       -11720,
-      -6500
+      -6050
      ],
      "pos_err": 600,
      "file": "far-lands"
@@ -23703,7 +23703,7 @@
       }
      ]
     },
-    "use": "about 7,450 book miles north to south; see conflicts"
+    "use": "about 7,850 book miles north to south; see conflicts"
    },
    "parts": [
     "seanchan-north",
@@ -23958,8 +23958,8 @@
      -4950
     ],
     [
-     -11870,
-     -5850
+     -11970,
+     -5550
     ]
    ],
    "pos_err": 500,
@@ -24588,15 +24588,15 @@
    "path": [
     [
      -13920,
-     -5550
+     -5450
     ],
     [
-     -13420,
-     -5950
+     -13370,
+     -5750
     ],
     [
-     -12720,
-     -6450
+     -12820,
+     -6200
     ]
    ],
    "pos_err": 500,
@@ -24622,8 +24622,8 @@
    "importance": 4,
    "region": "seanchan",
    "pos": [
-    -15570,
-    -6450
+    -15520,
+    -6100
    ],
    "pos_err": 500,
    "terrain": "Off the southwest coast",
@@ -24642,8 +24642,8 @@
    "estimates": [
     {
      "pos": [
-      -15570,
-      -6450
+      -15520,
+      -6100
      ],
      "pos_err": 500,
      "file": "far-lands"
@@ -24745,16 +24745,16 @@
      -4350
     ],
     [
-     -16020,
-     -5150
+     -15970,
+     -4900
     ],
     [
-     -15570,
-     -5750
+     -15520,
+     -5250
     ],
     [
      -14820,
-     -6250
+     -5600
     ]
    ],
    "pos_err": 500,
@@ -28268,9 +28268,11 @@
    "kind": "region",
    "type": "other",
    "importance": 2,
-   "edge_y": -6890,
+   "edge_y": -7100,
    "pos_err": 400,
    "look": "Massive ice that may hide a fourth continent.",
+   "edge_is": "guess",
+   "note": "The stated 500 miles hold only south of the Land of the Madmen (about y -6920). Elsewhere the Guide's world map shows wider sea, widest south of Seanchan.",
    "src": [
     {
      "book": "World",
@@ -37569,7 +37571,7 @@
      "note": "1997 Guide world map; coarse reading, rounded"
     }
    ],
-   "suggest": "Use about 7,450 book miles, Mountains of Dhoom to 60S. The printed figure cannot fit.",
+   "suggest": "Use about 7,850 book miles, from y 1190 in the Mountains of Dhoom to the longest cape at y -6660. The printed figure cannot fit. On the Guide's world map Seanchan ends well north of the Land of the Madmen's southern coast; read plainly it ends near 62S, read as Mercator near 53S.",
    "file": "far-lands"
   },
   {
@@ -37778,7 +37780,7 @@
      "via": "https://thewertzone.blogspot.com/2022/09/tor-books-publish-new-and-possibly.html"
     }
    ],
-   "suggest": "Follow the 1997 maps and Guide text.",
+   "suggest": "Use about 7,850 book miles, from y 1190 in the Mountains of Dhoom to the longest cape at y -6660. The printed figure cannot fit. On the Guide's world map Seanchan ends well north of the Land of the Madmen's southern coast; read plainly it ends near 62S, read as Mercator near 53S.",
    "file": "far-lands"
   },
   {

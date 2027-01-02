@@ -107,6 +107,7 @@ MOVE = {
     "shon-kifar": ([-12026, -3340], "At the tip of an eastern cape."),
     "takisrom": ([-13558, -885], "On the dividing channel, east of Imfaral."),
     "shara-pass": ([1860, -53], "A way through the Cliffs of Dawn."), "merinloe": ([-10850, -4480], "By the eastern coast of Seanchan."),
+    "maram-kashor": ([-11720, -6000], "An island at the very southeastern tip of Seanchan (TGS prologue). Its size and shape are ours.", 200),
 }
 
 # ---- Land -------------------------------------------------------------------------------------
@@ -141,7 +142,7 @@ ISLANDS = {
     "far-aryth-isles-1": (P("far-aryth-isles"), 50, 30, 10), "far-aryth-isles-2": (P("far-aryth-isles", -95, 40), 30, 18, 50), "far-aryth-isles-3": (P("far-aryth-isles", 80, -60), 26, 17, -30),
     "dhoom-isle-1": ([-1290, 838], 24, 12, 0), "dhoom-isle-2": ([-1350, 850], 17, 9, 10), "dhoom-isle-3": ([-1412, 844], 11, 7, -10),
     "finger-rock-1": ([-1852, -1752], 8, 4, 55), "finger-rock-2": ([-1868, -1778], 6, 3, 50), "finger-rock-3": ([-1888, -1802], 4, 2.5, 50),
-    "marendalar": (P("marendalar"), 170, 95, 60), "seanchan-western-island": (P("seanchan-western-island"), 110, 60, 80), "seanchan-southwestern-island": (P("seanchan-southwestern-island"), 120, 70, 10),
+    "marendalar": (P("marendalar"), 170, 95, 60), "maram-kashor": (P("maram-kashor"), 90, 50, 20), "seanchan-western-island": (P("seanchan-western-island"), 110, 60, 80), "seanchan-southwestern-island": (P("seanchan-southwestern-island"), 120, 70, 10),
     "seanchan-northwest-isles-1": ([-15920, 50], 60, 34, 40), "seanchan-northwest-isles-2": ([-15990, 145], 38, 22, 70),
     "seanchan-northeast-isles-1": ([-12270, 950], 58, 30, -20), "seanchan-northeast-isles-2": ([-12165, 890], 40, 22, 10), "seanchan-northeast-isles-3": ([-12230, 1040], 26, 15, 50),
     "seanchan-channel-islands-1": ([-13965, -2400], 26, 14, 60), "seanchan-channel-islands-2": ([-13931, -2334], 18, 10, 60),

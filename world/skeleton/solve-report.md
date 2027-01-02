@@ -1,6 +1,6 @@
 # Position report
 
-471 features, 2595 constraints, fit cost 295.4 (starts: 295, 295, 295, 295, 295, 295, 295, 295, 295, 295, 295, 295).
+471 features, 2595 constraints, fit cost 294.0 (starts: 294, 294, 294, 294, 294, 294, 294, 294, 294, 294, 294, 294).
 
 ## Statements that cannot all be true
 
@@ -71,7 +71,6 @@ Strain is the miss divided by how loosely the statement was read. Above 2 the so
 - **1.1** seanchan-western-island estimated at [-15420, -1550] by far-lands: off by 272 miles, solved 15238 miles W. World 15; Map
 - **1.1** spine-of-the-world passes [640, -1120]: off by 65 miles, solved 1255 miles SSE. TFoH 20; LoC 20; World 15; Map; TSR 18; World 39
 - **1.1** kandor borders dir N black-hills (stated): off by 43 miles, solved 48 miles N. NS 20; NS 22; AMoL 9; AMoL 22; Companion; World 28; Map
-- **1.1** maram-kashor estimated at [-11720, -6500] by far-lands: off by 320 miles, solved 13373 miles WSW. TGS prologue
 - **1.0** forel-market direction dir SW of caemlyn days 14 mode horse (inferred): off by 167 miles, solved 167 miles NE. TPoD 20
 - **1.0** altara estimated at [-940, -1420] by corrections: off by 101 miles, solved 1612 miles SSW. ACoS 12; KoD 11; CoT 27; Companion; Map; World
 
@@ -90,7 +89,8 @@ Strain is the miss divided by how loosely the statement was read. Above 2 the so
 
 ## Loosest places
 
-- hills-of-kintara: 600 miles
+- maram-kashor: 294 miles
+- seanchan-southwestern-island: 247 miles
 - asinbayar: 0 miles
 - qirat: 0 miles
 - noren-mshar: 0 miles
@@ -102,7 +102,6 @@ Strain is the miss divided by how loosely the statement was read. Above 2 the so
 - aldael-mountains: 0 miles
 - kirendad: 0 miles
 - takisrom: 0 miles
-- seanchan-southwestern-island: 0 miles
 - marendalar: 0 miles
 - sharan-port-4: 0 miles
 - sharan-port-2: 0 miles
