@@ -4,6 +4,7 @@ import { houses } from './houses';
 import { chelsaine, tarasin } from './palaces';
 import { bowlHouse, goldenCrown } from './rahad';
 import { bridge } from './shop-bridge';
+import { molHara } from './mol-hara';
 import { farm } from './kins-farm';
 import { gate } from './moldine-gate';
 import { circuit } from './silver-circuit';
@@ -14,5 +15,5 @@ import { ownParts } from './own/parts';
 import { range } from './own/range';
 import { parts } from './parts';
 
-const kit: CultureKit = { id: 'altaran', name: 'Ebou Dar and Altara', people: 'altaran', lasts: ['whitestone', 'stone'], parts: { ...parts, ...outdoors, ...ownParts }, houses: [...houses, ...range], buildings: [inn, tarasin, chelsaine, bridge, bowlHouse, goldenCrown, ...inns, gate, circuit, farm] };
+const kit: CultureKit = { id: 'altaran', name: 'Ebou Dar and Altara', people: 'altaran', lasts: ['whitestone', 'stone'], parts: { ...parts, ...outdoors, ...ownParts }, houses: [...houses, ...range], buildings: [inn, tarasin, molHara, chelsaine, bridge, bowlHouse, goldenCrown, ...inns, gate, circuit, farm] };
 export default kit;

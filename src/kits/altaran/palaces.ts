@@ -31,7 +31,7 @@ function spired(b: Raise, x: number, z: number, high: number, wide: number, ring
 }
 
 export const tarasin: Building = {
-  id: 'tarasin-palace', name: 'The Tarasin Palace', place: 'ebou-dar', ground: [480, 560], sign: null,
+  id: 'tarasin-palace', name: 'The Tarasin Palace', place: 'ebou-dar', ground: [560, 450], sign: null,
   says: [
     { what: 'It takes up a whole side of the Mol Hara, all white plaster and polished marble. Its domes and spires rise over walks between columns, some of them four floors up.', basis: 'book', src: [{ book: 'LoC', ch: 47 }, { book: 'ACoS', ch: 16 }] },
     { what: 'Balconies are screened with white-painted wrought iron, so tight that nobody below can see who stands there.', basis: 'book', src: [{ book: 'ACoS', ch: 16 }, { book: 'ACoS', ch: 17 }] },
@@ -42,14 +42,14 @@ export const tarasin: Building = {
     { what: 'The largest stableyard is paved with pale stone, with white stables on three sides behind paired doors.', basis: 'book', src: [{ book: 'TPoD', ch: 1 }] },
     { what: 'Two banners fly above it, the golden leopards of Altara, and a green Anchor and Sword on white for the queen’s own house.', basis: 'book', src: [{ book: 'TPoD', ch: 1 }] },
     { what: 'Behind the doors is a hall with five rings of balconies under a painted dome.', basis: 'book', src: [{ book: 'ACoS', ch: 16 }] },
-    { what: 'The statue in the square is Queen Nariene, more than two spans tall, on a higher pedestal above a fountain, pointing south to the sea.', basis: 'book', src: [{ book: 'LoC', ch: 47 }, { book: 'ACoS', ch: 17 }, { book: 'WH', ch: 17 }] },
     { what: 'The greatest dome stands over the entry hall.', basis: 'inferred', src: [{ book: 'ACoS', ch: 16 }], why: 'The hall’s ceiling is a dome, and it is called grand.' },
-    { what: 'How many wings, domes and spires there are, where the courts and gardens lie, and every size but the width of the steps.', basis: 'guess', why: 'No plan is given. Only the strip of the square next to the palace is shown.' },
+    { what: 'The walled gardens at both ends.', basis: 'guess', why: 'They fill the side of the square, which is wider than the wings we gave it.' },
+    { what: 'How many wings, domes and spires there are, where the courts and gardens lie, and every size but the width of the steps.', basis: 'guess', why: 'No plan is given.' },
   ],
-  build(b) {
-    const F = 92, H = 4 * FLOOR; // the front range faces the square; courts lie behind it
-    paved(b, PLASTER, 470, 168, 0, 0.78, 0, 194);
-    b.put('yard', YARD, 0, 0, -20, { size: [470, 0.1, 380], seen: 0 });
+  build(all) {
+    const b = all.from(0, 0, 51), F = 92, H = 4 * FLOOR; // the front range faces the square; courts lie behind it
+    paved(b, PLASTER, 556, 58, 0, 0.78, 0, 139);
+    b.put('yard', YARD, 0, 0, -20, { size: [554, 0.1, 380], seen: 0 });
     // The middle, with the steps, the golden doors and the great dome.
     const mid = b.from(0, 0, F), m = wing(mid, 104, 92, 4);
     mid.put('block', PLASTER, 0, H, -4, { size: [84, 15, 84], seen: 0 });
@@ -109,9 +109,13 @@ export const tarasin: Building = {
     G.put('basin', PLASTER, 0, 0, 0, { seen: 0 }).put('water', WATER, 0, 2, 0);
     for (let i = 0; i < 16; i++) { const x = -178 + (i % 8) * 51, z = (i < 8 ? -1 : 1) * 32, t = b.between(16, 27); if (Math.abs(x) < 20) continue; G.tree(x, z, t, { shade: b.between(0.85, 1.1) }); }
 
-    // Banners, and Nariene in the square.
+    // And a garden at each end, so that it fills the whole side of the square.
+    for (const s of [-1, 1]) {
+      const wall = (x: number, z: number, turn: number, long: number) => { const at = b.from(x, 0, z, turn), n = Math.ceil(long / 14); for (let i = 0; i < n; i++) at.put('garden-wall', PLASTER, ((i + 0.5) / n - 0.5) * long, 0, 0, { size: [long / n, 16, undefined], seen: 0 }); };
+      wall(s * 243, 104, 0, 68); wall(s * 276, -14, s > 0 ? -Math.PI / 2 : Math.PI / 2, 236); wall(s * 239, -132, Math.PI, 74);
+      for (const [x, z, t] of [[240, 70, 27], [252, 8, 22], [236, -52, 25], [254, -102, 21]] as const) b.tree(s * x, z, t);
+    }
     for (const s of [-1, 1]) fly(mid, s < 0 ? 'altara' : 'mitsobar', s * 36 - 7, H + 15, 34, 12, { staff: 34, of: 'metal' });
-    b.put('basin', PLASTER, 0, 0, 226, { size: [44, 3.4, 44], seen: 0 }).put('water', WATER, 0, 2.3, 226, { size: [38, undefined, 38] }).put('pedestal', PLASTER, 0, 1, 226, { size: [9, 15, 9], seen: 0 }).put('statue', PLASTER, 0, 16, 226, { seen: 0 });
   },
 };
 

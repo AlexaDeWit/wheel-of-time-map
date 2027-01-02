@@ -26,8 +26,9 @@ export const ADDRESS: Record<string, Address> = {
   'tear-palace': { at: [0.25, -0.2], times: 3 },
   // Illian: the palace and the Council's hall face each other across the Square of Tammaz in its heart.
   'square-of-tammaz': { at: [0, 0], turn: 0, instead: 'palace' }, 'easing-the-badger': { by: 'water' }, 'silver-dolphin': { by: 'water' },
-  // Ebou Dar: the palace fills a side of the Mol Hara, and the Wandering Woman looks at it across the square.
-  'tarasin-palace': { at: [0.17, 0], instead: 'palace' }, 'wandering-woman': { at: [-0.1, 0], seat: false }, 'stranded-goose': { at: [0.4, 0.02] }, 'oarsmans-pride': { by: 'water', seat: false }, 'rose-of-the-eldar': { by: 'water' }, 'silver-circuit': { at: [-0.2, 1.1] },
+  // Ebou Dar: the palace fills a side of the Mol Hara, and the Wandering Woman looks at it across the square. The Chelsaine Palace is on the left street
+  // after the bridge, not far from the Three Towers Gate (ACoS 14, 17), and the Silver Circuit close by the Moldine Gate (ACoS 14). charts.ts turns the plan by 0.61.
+  'tarasin-palace': { at: [0.02661, 0.0186], turn: 2.1808, instead: 'palace' }, 'wandering-woman': { at: [-0.01609, -0.01124], turn: -0.9608, seat: true }, 'stranded-goose': { at: [0.258, 0.126] }, 'chelsaine-palace': { at: [-0.541, -0.242] }, 'oarsmans-pride': { by: 'water', seat: false }, 'rose-of-the-eldar': { by: 'water' }, 'silver-circuit': { at: [-0.797, 0.285], turn: 0.61 },
   // Bandar Eban, from the rich quarter down to the docks.
   'bandar-eban-palace': { at: [0, -0.2], instead: 'palace' }, 'chadmar-mansion': { at: [0.1, -0.55] }, 'winds-favor': { at: [0.05, 0.15] }, 'gulls-feast': { by: 'water' },
   // Chachin and Canluum.
@@ -54,11 +55,11 @@ export const ADDRESS: Record<string, Address> = {
 export const LEFT_OUT: Record<string, readonly string[]> = {
   'belongs in the town’s own wall, or outside its gate': ['cairhien-walls', 'tanchico-ring-fort'],
   'belongs on or over the water': ['bandar-eban-docks', 'cairhien-docks', 'falme-docks', 'tear-docks', 'medo-docks', 'tear-shipyards', 'illian-shipyards', 'mayene-shipyard', 'illian-breakwater', 'causeway-northern-star', 'taren-ferry-landing', 'watchers-towers', 'far-madding-bridge', 'far-madding-bridge-fort',
-    'carysford-bridge', 'illian-canal-bridge', 'bridge-of-flowers', 'ebou-dar-shop-bridge', 'ebou-dar-harbour-boats', 'illian-fishing-boats', 'illian-bumboats'],
+    'carysford-bridge', 'illian-canal-bridge', 'bridge-of-flowers', 'ebou-dar-harbour-boats', 'illian-fishing-boats', 'illian-bumboats'],
   'is part of the Square of Tammaz': ['illian-kings-palace', 'illian-council-hall'],
   'stands among fields across the river, where its town has none': ['tar-valon-farm'],
   'is laid out by hand with the White Tower, its grounds, the Grove and the squares': ['white-tower', 'white-tower-holed', 'tower-library', 'tower-north-gate', 'tower-practice-yard', 'tower-palace-works', 'tower-water-garden', 'tower-spring-garden', 'tower-west-stable', 'tower-barracks', 'grove-waygate', 'tar-valon-squares', 'tar-valon-snail-house', 'tar-valon-scallop-hall', 'tar-valon-wind-cliff', 'tar-valon-breakers'],
-  'is drawn by the town itself': ['tar-valon-gate', 'tar-valon-bridge', 'northharbor', 'southharbor', 'harbor-granary', 'panarchs-circle', 'savion-amhara-statue', 'far-madding-countinghouses', 'seven-towers-broken', 'bowl-house', 'golden-crown-of-heaven', 'kins-farm', 'bowl-of-the-winds', 'redstone-doorway', 'red-crystal-chair', 'gray-rings', 'access-keys', 'dumais-wells-ring', 'dumais-wells-camp'],
+  'is drawn by the town itself': ['tar-valon-gate', 'tar-valon-bridge', 'northharbor', 'southharbor', 'harbor-granary', 'panarchs-circle', 'savion-amhara-statue', 'far-madding-countinghouses', 'seven-towers-broken', 'bowl-house', 'golden-crown-of-heaven', 'mol-hara', 'ebou-dar-shop-bridge', 'kins-farm', 'bowl-of-the-winds', 'redstone-doorway', 'red-crystal-chair', 'gray-rings', 'access-keys', 'dumais-wells-ring', 'dumais-wells-camp'],
   'stands indoors, where no visitor can go yet': ['callandor', 'callandor-in-the-floor', 'callandor-on-its-stand', 'far-madding-guardian', 'turaks-rooms'],
   'shows another time': ['seven-towers', 'abila-burnt-house', 'abila-pulled-down', 'bowl-of-the-winds-after'],
 };
