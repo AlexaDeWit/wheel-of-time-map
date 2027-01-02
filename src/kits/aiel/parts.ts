@@ -7,6 +7,8 @@ import { parts as coast } from '../altaran/parts';
 import { parts as ghealdan } from '../ghealdanin/parts';
 import { parts as murandy } from '../murandian/parts';
 import { parts as headland } from '../toman-head/parts';
+import { palaces } from './palaces';
+import { plaza } from './plaza';
 import { rhuidean } from './rhuidean-parts';
 
 const TAU = Math.PI * 2;
@@ -175,4 +177,4 @@ const own: Forms = {
   kiln: { size: [6.8, 6.5, 7.3], stretch: 1.4, fine: (m) => kiln(m, 18), plain: (m) => kiln(m, 7) },
 };
 const pick = (from: Forms, ...names: string[]): Forms => Object.fromEntries(names.map((n): [string, Form] => [n, from[n]]));
-export const parts: Forms = { ...pick(headland, 'rubblework'), ...pick(coast, 'jar', 'basin', 'pedestal'), statue: { ...coast.statue, stretch: 4 }, ...pick(ghealdan, 'goat'), ...pick(murandy, 'ladder'), ...rhuidean, ...own };
+export const parts: Forms = { ...pick(headland, 'rubblework'), ...pick(coast, 'jar', 'basin', 'pedestal'), statue: { ...coast.statue, stretch: 4 }, ...pick(ghealdan, 'goat'), ...pick(murandy, 'ladder', 'wagon', 'wagon-canvas'), ...rhuidean, ...palaces, ...plaza, ...own };
