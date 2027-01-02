@@ -183,6 +183,10 @@ class Baked(unittest.TestCase):
         around = ndimage.minimum_filter(at, footprint=[[1, 1, 1], [1, 0, 1], [1, 1, 1]])
         self.assertLess(((at < around) & (at > 20)).mean(), 0.01)
 
+    def test_a_cape_that_moves_a_little_leaves_the_hills_of_its_continent_alone(self):
+        ring = np.array([[-2083.2, 0.0], [900, -1400], [910, 1300]])
+        self.assertEqual(plains.boxes([ring]), plains.boxes([ring + [[0.6, 0], [0, 0], [0, 0]]]))
+
     def test_a_spot_changes_nothing_beyond_its_radius(self):
         a = np.linspace(0, 2 * np.pi, 60)
         for r, same in ((6.01, True), (1.0, False)):

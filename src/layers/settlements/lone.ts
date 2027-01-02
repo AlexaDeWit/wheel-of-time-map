@@ -28,7 +28,7 @@ const ruins = new Set(kit.buildings.map((b) => b.id));
 /** Lays the yards, lanes and ditches of a home into the land. As flat sheets, as the gallery has them, they would part from a slope. */
 function floors(b: Builder, id: string, x: number, z: number, turn: number, road: boolean) {
   for (const p of floorsOf(id)) {
-    if (p.mat.startsWith('leaf') || road && p.shape === 'strip' && p.w > 200) continue; // grass grows anyway, and the road is there
+    if (p.mat.startsWith('leaf') || p.mat.startsWith('stone|') || road && p.shape === 'strip' && p.w > 200) continue; // grass and moss grow anyway, and the road is there
     const long = p.w >= p.d, far = (long ? p.w : p.d) / 2, wide = long ? p.d : p.w, a = p.turn + (long ? 0 : Math.PI / 2), run = Math.max(1, far - wide / 2);
     const to = (k: number): P2 => { const u = p.x + k * run * Math.cos(a), v = p.z + k * run * Math.sin(a), c = Math.cos(turn), s = Math.sin(turn); return [x + u * c - v * s, z + u * s + v * c]; };
     b.lane([to(-1), to(1)], wide, p.mat.startsWith('metal') ? Way.Water : p.mat.startsWith('stone') || p.mat.startsWith('whitestone') ? Way.Paved : wide < 30 ? Way.Dirt : Way.Trodden);

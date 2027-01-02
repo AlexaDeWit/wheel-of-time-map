@@ -1,5 +1,6 @@
 {
   "zones": [
+    {"id": "blight-edge", "farms": "none", "place": "blight-border-towers", "miles": 8},
     {"id": "illian-causeway", "farms": "none", "place": "illian-city", "miles": 9},
     {"id": "four-kings-country", "farms": "scattered", "place": "four-kings", "miles": 8},
     {"id": "carysford-to-caemlyn", "farms": "dense", "road": ["carysford", "caemlyn"], "miles": 14},
@@ -31,5 +32,5 @@
     {"id": "shienar-south", "farms": "scattered", "region": "shienar"}
   ],
   "bareFt": {"fal-dara": 6000, "towers-of-midnight": 3500, "artur-hawkwing-statue-ruin": 12000, "shadar-logoth": 15000, "tremonsien-statue": 1800},
-  "suburbs": {"illian-city": 0, "caemlyn": 1.0, "cairhien-city": 0.1, "tear-city": 0.7, "ebou-dar": 0.5, "samara": 0.7, "fal-dara": 0, "baerlon": 0.1, "whitebridge": 0.15, "tar-valon": 0, "far-madding": 0.1, "tanchico": 0.2}
+  "suburbs": {"illian-city": 0, "caemlyn": 1.0, "cairhien-city": 0.1, "tear-city": 0.7, "ebou-dar": 0.5, "samara": 0.7, "fal-dara": 0, "blight-border-towers": 0, "baerlon": 0.1, "whitebridge": 0.15, "tar-valon": 0, "far-madding": 0.1, "tanchico": 0.2}
 }

@@ -16,6 +16,7 @@ import ranges
 from noise import LAP, fbm, smooth, warp, wrap_x
 
 CELLS = 3_000_000  # of a grid, about 3.5 miles apart in the Westlands
+SNAP = 50.0        # miles. Without it, a cape that moves by half a mile would redraw the hills of its whole continent
 STEPS, DT = 30, 5.0   # long steps, so that streams reach the heart of a continent
 FADE = 40.0        # miles over which a grid fades out at its edges
 WINDOW = 24.0      # miles over which relief is measured, from valley floor to crest
@@ -115,7 +116,7 @@ def boxes(rings, least=300):
     for r in rings:
         b = [r[:, 0].min(), r[:, 1].min(), r[:, 0].max(), r[:, 1].max()]
         if min(b[2] - b[0], b[3] - b[1]) >= least and b[2] - b[0] < 0.9 * LAP:  # not the ice caps
-            out.append(b)
+            out.append([SNAP * np.floor(b[0] / SNAP), SNAP * np.floor(b[1] / SNAP), SNAP * np.ceil(b[2] / SNAP), SNAP * np.ceil(b[3] / SNAP)])
     k = 0
     while k < len(out):
         j = next((j for j in range(k + 1, len(out)) if out[j][0] < out[k][2] and out[j][2] > out[k][0] and out[j][1] < out[k][3] and out[j][3] > out[k][1]), None)
