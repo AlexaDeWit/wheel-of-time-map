@@ -9,6 +9,8 @@ const FT = 1 / 6000;
 /** Stands for Use.Ground in a part's use for ground laid close by. Its heights hold other things: the height of the ground
  *  under it, twice, and how the land leans along the part's width and depth. */
 export const LAYERED = 7;
+/** And for what comes up out of the ground: see `rises` in plan.ts. */
+export const RISES = 8;
 const layered = (p: Part) => p.use === Use.Ground && !!p.far;
 
 /** Numbers in a part, of which some are named here. In groups of four, as the card reads them:
@@ -74,11 +76,11 @@ export function* numberSteps(part: Part[], keys: Names, mats: Names): Generator<
     data[o + AT.x] = p.x * FT; data[o + AT.z] = p.z * FT; data[o + AT.kind] = keys.of(keyOf(p)); data[o + AT.order] = p.order;
     data[o + AT.seen] = p.use === Use.House || p.use === Use.Field || p.use >= Use.Quarter ? 0 : p.shape.startsWith('front') ? -(p.seen ?? 0) : p.seen ?? 0;
     data[o + AT.seen + 1] = p.far ? p.far.h / p.h : 1; data[o + AT.seen + 2] = (p.far ? p.far.up : p.up) * FT;
-    data[o + AT.use] = (layered(p) ? LAYERED : p.use) + Math.min(0.998, Math.max(0.002, seedAt(p)));
+    data[o + AT.use] = (layered(p) ? LAYERED : p.rises ? RISES : p.use) + Math.min(0.998, Math.max(0.002, seedAt(p)));
     for (let u: number = p.use; u < USES; u++) ends[u] = i + 1;
     uses.add(data[o + AT.kind]);
     root[i * 2] = rootOf(p.root); root[i * 2 + 1] = p.from ? rootOf(p.from) : root[i * 2];
-    leans[i] = +LEANS.has(p.shape); laid[i] = +layered(p);
+    leans[i] = +(LEANS.has(p.shape) || !!p.rises); laid[i] = +layered(p);
     const far = p.far ?? p;
     paint[i * PAINT] = paintOf(mats.of(p.mat), p.shade); paint[i * PAINT + 1] = paintOf(mats.of(far.mat), far.shade);
   }

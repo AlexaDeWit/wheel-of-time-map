@@ -53,11 +53,11 @@ export function updateWays({ camera, space, world: { meta } }: Pick<Ctx, 'camera
 }
 
 // ---------- The shader ----------
-/** What lies on the ground at a point of the scene: how much grass, trodden earth, dirt road and paving, and how much water,
- *  with the land itself as the rest. `offset` is miles east and north of the point, `rough` -1 to 1 pushes edges out or in by a foot. */
-export function waysAt(scene: V3, miles: F): (offset: V2, rough: F) => { lie: V4; wet: F } {
+/** What lies on the ground at a point of the scene: how much grass, trodden earth, dirt road and paving, how much water,
+ *  and how much stone of a known lightness, and how light all of it is together. The land itself is the rest. `offset` is miles east and north of the point, `rough` -1 to 1 pushes edges out or in by a foot. */
+export function waysAt(scene: V3, miles: F): (offset: V2, rough: F) => { lie: V4; wet: F; stone: V2 } {
   return (offset, rough) => {
-    const at = scene.xz.add(vec2(offset.x, offset.y.negate())).toVar(), out = vec4(0).toVar(), wet = float(0).toVar();
+    const at = scene.xz.add(vec2(offset.x, offset.y.negate())).toVar(), out = vec4(0).toVar(), wet = float(0).toVar(), stone = vec2(0).toVar();
     const pixel = sqrt(length(dFdx(scene.xz)).mul(length(dFdy(scene.xz)))).toVar(), soft = max(pixel.mul(0.7), 1.3 * FT).toVar();
     // People don't walk along a ruler: edges wander. The waves fit a whole mile, so that the pattern never jumps.
     const turn = worldAt(scene).fract().mul(TAU).toVar(), wave = (x: number, y: number) => sin(turn.x.mul(x).add(turn.y.mul(y)));
@@ -77,7 +77,9 @@ export function waysAt(scene: V3, miles: F): (offset: V2, rough: F) => { lie: V4
             const bent = within.add(wander.mul(min(s.x.mul(0.16), 3 * FT))).add(rough.mul(FT));
             const cover = smoothstep(soft.negate(), soft, bent).mul(min(1, s.x.div(soft))).mul(mix(narrow, 1, s.w));
             const is = (way: Way) => select(abs(s.y.sub(way)).lessThan(0.5), 1, 0);
-            out.assign(mix(out, vec4(is(Way.Grass), is(Way.Trodden), is(Way.Dirt), is(Way.Paved)), cover));
+            const light = s.y.fract().mul(2).toVar(), known = select(light.greaterThan(0.005), 1, 0);
+            out.assign(mix(out, vec4(is(Way.Grass), is(Way.Trodden), is(Way.Dirt), is(Way.Paved).mul(float(1).sub(known))), cover));
+            stone.assign(mix(stone, vec2(known, light), cover));
             wet.assign(mix(wet, is(Way.Water), cover));
           });
         });
@@ -85,7 +87,7 @@ export function waysAt(scene: V3, miles: F): (offset: V2, rough: F) => { lie: V4
     };
     const [near, far] = all();
     If(miles.lessThan(GONE[1]), () => { look(near); }).ElseIf(miles.lessThan(N * FAR.cell * FT * 0.38), () => { look(far); });
-    return { lie: out, wet };
+    return { lie: out, wet, stone };
   };
 }
 
