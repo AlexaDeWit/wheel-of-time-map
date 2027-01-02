@@ -27,6 +27,8 @@ interface Member {
   at: number; to: 1 | -1; rest: number; wait: number; rested: number;
   /** Which way they face, in the building's frame, as for Person. */
   yaw: number; speed: number; pace: number;
+  /** Whom they go along with, or those who go along with them. */
+  first: Member | null; band: Member[];
   walk: number; idle: number; going: boolean; lift: number; there: boolean; known: boolean;
 }
 
@@ -49,6 +51,12 @@ export class Household {
       await Promise.all(sewn.flatMap((s) => s.models).filter((m) => looks.has(m.id)).map((m) => crowd.model(m)));
       if (this.gone || mine !== this.frame) { crowd.dispose(); return; }
       this.members = this.people.map((p) => member(kit, crowd, p));
+      for (const m of this.members) if (m.of.after) {
+        const first = this.members[m.of.after.who];
+        m.first = first; first.band.push(m);
+        m.who.pace = m.pace = first.speed / (m.speed / m.pace); // in step with them
+        m.at = along(first, m); m.yaw = headed(m);
+      }
       this.shift = kit.shift;
       this.crowd = crowd; this.open.peopled = true;
     });
@@ -64,7 +72,7 @@ export class Household {
     bodies.length = 0;
     for (const m of members) {
       const { of, who, body } = m;
-      if (of.parts.length > 1) this.goOn(m, k, eye);
+      if (m.first) this.goAlong(m, m.first, k); else if (of.parts.length > 1) this.goOn(m, k, eye);
       const i = Math.min(of.parts.length - 1, Math.floor(m.at)), j = Math.min(of.parts.length - 1, i + 1), f = m.at - i, v = (o: number) => of.at[i * POINT + o] + (of.at[j * POINT + o] - of.at[i * POINT + o]) * f;
       const x = v(0), y = v(1), z = v(2);
       body.x = x; body.y = y; body.z = z;
@@ -92,10 +100,9 @@ export class Household {
     let go = true;
     if (m.rest > 0) { m.rest -= dt; go = false; }
     else if (eye) {
-      const ex = eye[0] - m.body.x, ez = eye[2] - m.body.z, near = Math.hypot(ex, ez);
-      if (near < STOPS && Math.abs(eye[1] - 5.5 - m.body.y) < 4 && ex * Math.sin(way) + ez * Math.cos(way) > near * 0.55) {
+      if (facesOne(m, eye, way) || m.band.some((b) => facesOne(b, eye, headed(b)))) {
         go = false; m.wait += dt;
-        if (m.wait > WAITS) { m.wait = 0; m.to = m.to > 0 ? -1 : 1; }
+        if (m.wait > WAITS && !m.band.length) { m.wait = 0; m.to = m.to > 0 ? -1 : 1; } // those who go together wait until they are let by
       } else m.wait = 0;
     }
     if (go !== m.going) { m.going = go; this.shift!(who, go ? m.walk : m.idle, go ? m.pace : 0.18); }
@@ -113,7 +120,33 @@ export class Household {
     else if (next === last) m.to = -1;
     else if (next === 0) m.to = 1;
   }
+  /** Somebody who goes along with another: they set out and stop with them. */
+  private goAlong(m: Member, first: Member, dt: number) {
+    if (first.going !== m.going) { m.going = first.going; this.shift!(m.who, m.going ? m.walk : m.idle, m.going ? m.pace : 0.18); }
+    m.at = along(first, m);
+    const off = across(m.yaw, headed(m));
+    m.yaw += Math.sign(off) * Math.min(Math.abs(off), TURNS * dt);
+  }
   dispose() { this.gone = true; this.crowd?.dispose(); this.crowd = null; this.open.people.length = 0; }
+}
+
+/** Whether a visitor is right before somebody who goes some way. */
+function facesOne({ body }: Member, eye: readonly [number, number, number], way: number): boolean {
+  const ex = eye[0] - body.x, ez = eye[2] - body.z, near = Math.hypot(ex, ez);
+  return near < STOPS && Math.abs(eye[1] - 5.5 - body.y) < 4 && ex * Math.sin(way) + ez * Math.cos(way) > near * 0.55;
+}
+/** Which way somebody's route leads where they are on it. */
+function headed({ of, at }: Member): number {
+  const i = Math.min(of.parts.length - 2, Math.floor(at)) * POINT, j = i + POINT;
+  return Math.atan2(of.at[j] - of.at[i], of.at[j + 2] - of.at[i + 2]);
+}
+/** Where on their own route somebody is who goes along with the first: as far on the same stretch of it, but so many feet behind. */
+function along(first: Member, m: Member): number {
+  const { turns = [], at } = first.of, own = m.of.turns!, far = (k: number) => Math.hypot(at[turns[k + 1] * POINT] - at[turns[k] * POINT], at[turns[k + 1] * POINT + 2] - at[turns[k] * POINT + 2]);
+  let k = 0; while (k < turns.length - 2 && first.at >= turns[k + 1]) k++;
+  let left = ((first.at - turns[k]) / (turns[k + 1] - turns[k])) * far(k) - m.of.after!.behind;
+  while (left < 0) { k = (k + turns.length - 2) % (turns.length - 1); left += far(k); }
+  return own[k] + (left / far(k)) * (own[k + 1] - own[k]);
 }
 
 function member(kit: Kit, crowd: Crowd, of: Somebody): Member {
@@ -121,9 +154,9 @@ function member(kit: Kit, crowd: Crowd, of: Somebody): Member {
   const sits = of.seat !== undefined, yaw = -of.turn, walker = of.parts.length > 1, from = walker ? p.seed * (of.parts.length - 1) : 0;
   if (!walker && sits) { of = { ...of, at: of.at.slice() }; of.at[0] += kit.LAP * Math.sin(yaw); of.at[2] += kit.LAP * Math.cos(yaw); }
   const i = Math.floor(from) * POINT, [ax, , az] = of.at.subarray(i), [bx, , bz] = walker ? of.at.subarray(i + POINT) : [ax, 0, az];
-  const who = crowd.add({ ...p, here: 0, lit: [0, 0, 0, 0] });
+  const who = crowd.add({ ...p, dyes: { ...p.dyes, ...of.dyes }, here: 0, lit: [0, 0, 0, 0] });
   return {
-    of, who, body: { x: ax, y: of.at[i + 1], z: az }, at: from, to: 1, rest: 0, wait: 0, rested: -1, yaw: walker ? Math.atan2(bx - ax, bz - az) : yaw, pace: p.pace, speed: kit.walks(of.does) ? kit.strideOf(frame, p.tall) * p.pace : 0,
+    of, who, first: null, band: [], body: { x: ax, y: of.at[i + 1], z: az }, at: from, to: 1, rest: 0, wait: 0, rested: -1, yaw: walker ? Math.atan2(bx - ax, bz - az) : yaw, pace: p.pace, speed: kit.walks(of.does) ? kit.strideOf(frame, p.tall) * p.pace : 0,
     walk: p.move, idle: kit.placeOf(frame, RESTS[of.does] ?? 'stand'), going: true, lift: sits ? of.seat! - kit.seatOf(frame, of.does) * p.tall : look.lift ?? 0, there: false, known: false,
   };
 }

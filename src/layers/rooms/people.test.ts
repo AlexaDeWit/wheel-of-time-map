@@ -57,4 +57,25 @@ describe('people in rooms', () => {
     sun.y = -1; go(0.1, [0, 5.5, 0]); expect(open.people.map((p) => p.z)).toEqual([-10, 40]);
     go(0.1, [0, 5.5, -30]); expect(open.people.map((p) => p.z)).toEqual([40]);
   });
+  it('go along with somebody: as far behind and beside them all the way, and stopping when they do', async () => {
+    const loop = (corners: [number, number][], more: Partial<Somebody>) => {
+      const points: [number, number][] = [], turns: number[] = [];
+      [...corners, corners[0]].forEach(([x, z], k, all) => {
+        if (k) { const [px, pz] = all[k - 1], n = Math.round(Math.hypot(x - px, z - pz) / 2); for (let j = 1; j < n; j++) points.push([px + ((x - px) * j) / n, pz + ((z - pz) * j) / n]); }
+        turns.push(points.length); points.push([x, z]);
+      });
+      return one(points, { round: true, turns, ...more });
+    };
+    const first = loop([[0, 0], [0, 60], [12, 60], [12, 0]], { rests: [[30, 3]] }), { open, go } = await home([first, loop([[2, 2], [2, 58], [10, 58], [10, 2]], { after: { who: 0, behind: 5 } })]);
+    let was: number[] = [], apart: number[] = [], beside = 0;
+    const see = () => {
+      const [a, b] = open.people; if (was.length) expect(Math.hypot(b.x - was[0], b.z - was[1])).toBeLessThan(0.5);
+      was = [b.x, b.z]; apart.push(Math.hypot(a.x - b.x, a.z - b.z));
+      if (a.x === 0 && a.z > 12 && a.z < 55) { expect(b.x).toBeCloseTo(2, 3); expect(a.z - b.z).toBeGreaterThan(3); expect(a.z - b.z).toBeLessThan(7); beside++; }
+    };
+    go(80, undefined, see); expect(beside).toBeGreaterThan(100); expect(Math.max(...apart)).toBeLessThan(9); expect(Math.min(...apart)).toBeGreaterThan(1.5);
+    // A visitor who stands before either of them holds up both.
+    for (let i = 0; i < 2000 && !(open.people[0].x === 0 && open.people[0].z > 20 && open.people[0].z < 24); i++) go(0.05);
+    go(20, [0, 5.5, 40], () => { expect(open.people[0].z).toBeLessThan(37); }); const where = open.people.map((p) => p.z); go(3, [0, 5.5, 40]); expect(open.people.map((p) => p.z)).toEqual(where);
+  });
 });

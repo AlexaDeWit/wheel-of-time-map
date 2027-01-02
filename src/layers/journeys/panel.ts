@@ -2,8 +2,9 @@
 import type { Ctx } from '../../contracts';
 import { h } from '../ui/dom';
 import { capital } from '../ui/feature';
-import { mayRead, NOVELS, readUpTo, setReadUpTo, titleOf } from '../ui/reading';
-import { closeOthers, onOthersOpen, slots } from '../ui/slots';
+import { books } from '../ui/books';
+import { mayRead, NOVELS, onReading, readUpTo, titleOf } from '../ui/reading';
+import { closeOthers, onOthersOpen, slots, topButton } from '../ui/slots';
 import { loadBook, roadOf, traced, travellers, type Book, type By, type Road, type Stop } from './books';
 import type { Ways } from './ways';
 
@@ -14,7 +15,7 @@ const BY: Record<By, string> = {
   'portal-stone': 'by Portal Stone', power: 'with the One Power',
 };
 const FEW = 8; // people to offer before the rest
-const PATH = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="19" r="2"/><circle cx="19" cy="5" r="2"/><path d="M7 19h8a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h8"/></svg>';
+const PATH = '<circle cx="5" cy="19" r="2"/><circle cx="19" cy="5" r="2"/><path d="M7 19h8a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h8"/>';
 const ICONS = {
   back: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14M19 5l-9 7 9 7z"/></svg>', on: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 5v14M5 5l9 7-9 7z"/></svg>',
   play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l12 8-12 8z"/></svg>', pause: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>',
@@ -29,7 +30,7 @@ export function chapters(stop: Stop): string {
 }
 
 export class Panel {
-  private readonly button = h('button', { class: 'icon journey-button', 'aria-label': 'Journeys', title: 'Journeys', onclick: () => this.openSheet() });
+  private readonly button = topButton('Journeys', PATH, () => this.openSheet());
   private readonly sheet = h('section', { class: 'news-panel journey-sheet', role: 'dialog', 'aria-label': 'Journeys', hidden: true });
   private readonly strip = h('section', { class: 'journey-strip', 'aria-label': 'Journey', hidden: true });
   private book: string | null = null;
@@ -38,7 +39,6 @@ export class Panel {
   private readonly offs: (() => void)[] = [];
 
   constructor(private readonly ctx: Ctx, private readonly ways: Ways, private readonly hands: Hands) {
-    this.button.innerHTML = PATH;
     slots.bar.append(this.button);
     slots.root.append(this.sheet);
     slots.strip.append(this.strip);
@@ -46,7 +46,7 @@ export class Panel {
     const press = (e: PointerEvent) => { if (e.target === ctx.renderer.domElement) this.closeSheet(); };
     addEventListener('keydown', key);
     addEventListener('pointerdown', press, true);
-    this.offs.push(onOthersOpen(this.closeSheet), () => removeEventListener('keydown', key), () => removeEventListener('pointerdown', press, true));
+    this.offs.push(onOthersOpen(this.closeSheet), onReading(this.reread), () => removeEventListener('keydown', key), () => removeEventListener('pointerdown', press, true));
   }
   dispose() { this.closeSheet(); for (const off of this.offs) off(); this.button.remove(); this.sheet.remove(); this.strip.remove(); }
 
@@ -64,6 +64,11 @@ export class Panel {
     slots.root.classList.remove('reading');
     this.ctx.flight.enabled = true;
   };
+  /** A journey from a book that has just been shut tells too much. */
+  private readonly reread = () => {
+    if (this.parts && !mayRead(this.parts.road.book, readUpTo())) this.hands.close();
+    if (!this.sheet.hidden) void this.drawSheet();
+  };
   private async drawSheet() {
     const me = ++this.asked, upTo = readUpTo(), open = traced.filter((b) => mayRead(b, upTo));
     if (!this.book || !open.includes(this.book)) this.book = open.at(-1) ?? null;
@@ -80,13 +85,8 @@ export class Panel {
     this.sheet.replaceChildren(
       h('header', {}, h('h2', { tabindex: '-1' }, 'Journeys'), h('button', { class: 'icon', 'aria-label': 'Close', onclick: this.closeSheet }, '\u2715')),
       h('div', { class: 'body' },
-        h('p', {}, 'Choose somebody from one of the books and go where they went, while the world changes around them. A journey gives the story away, so you will find only the books you have finished here, or have opened in the story\u2019s time.'),
-        pick('I have finished', [['', upTo ? 'No book yet' : 'Choose a book'], ...NOVELS.map((b): [string, string] => [b, titleOf(b)])], upTo ?? '', (v) => {
-          setReadUpTo(v || null);
-          this.book = null;
-          this.hands.close(); // it may tell more than they want to know now
-          void this.drawSheet();
-        }),
+        h('p', {}, 'Choose somebody from one of the books and go where they went, while the world changes around them. A journey gives the story away, so only those from books you\u2019ve read are here.'),
+        h('button', { class: 'main', onclick: books.show }, upTo ? 'Change which books you\u2019ve read' : 'Say which books you\u2019ve read'),
         open.length > 0 && pick('Journeys in', open.map((b): [string, string] => [b, titleOf(b)]), this.book!, (v) => { this.book = v; void this.drawSheet(); }),
         failed && h('p', { role: 'alert' }, 'These journeys didn\u2019t arrive. Check your connection, then choose the book again.'),
         people.length > 0 && h('ul', { class: 'people' }, ...people.slice(0, FEW).map(person)),
