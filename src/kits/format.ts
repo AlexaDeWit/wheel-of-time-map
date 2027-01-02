@@ -51,6 +51,8 @@ export interface How {
   /** How big it looks, in feet: it grows in once that comes to a few pixels. Worked out from its size if not given. 0 is always there. */
   seen?: number;
   as?: Placed['as'];
+  /** Only there for a while: see `Placed`. */
+  when?: string;
 }
 
 /** A tree, as in the woods round it. */
@@ -93,7 +95,7 @@ export class Raise {
   pick<T>(list: readonly T[]): T { return list[Math.floor(this.rng() * list.length)]; }
 
   sizeOf(name: string): readonly [number, number, number] { const f = this.forms[name] ?? this.shared[name]; if (!f) throw new Error(`No part "${name}" in ${this.kit} or common`); return f.size; }
-  put(name: string, mat: Mat, x: number, y: number, z: number, { size, turn = 0, shade = 1, seen, as }: How = {}): this {
+  put(name: string, mat: Mat, x: number, y: number, z: number, { size, turn = 0, shade = 1, seen, as, when }: How = {}): this {
     const plain = !(name in this.forms) && !(name in this.shared) && isPlain(name);
     const own = plain ? [1, 1, 1] : this.sizeOf(name), [w, h, d] = own.map((v, i) => size?.[i] ?? v);
     const c = Math.cos(this.turned), s = Math.sin(this.turned), big = [w, h, d].sort((a, b) => b - a);
@@ -101,7 +103,7 @@ export class Raise {
       shape: (plain ? name : `${name in this.forms ? this.kit : 'common'}:${name}`) as Shape, mat, use: Use.Wall, as, order: 0,
       x: this.x + x * c - z * s, z: this.z + x * s + z * c, up: this.y + y, turn: this.turned + turn, w, h, d, shade,
       seen: as ? 0 : seen ?? Math.sqrt(big[0] * big[1]),
-      ...(this.foot && { foot: this.foot }),
+      ...(this.foot && { foot: this.foot }), ...(when && { when }),
       seed: this.seed, // one for the whole building: a style picks a dye by it, and the bays of a wall must match
     });
     return this;

@@ -7,7 +7,7 @@ import { isFilled, laidOver, milesOutside } from '../../core/pad';
 import { padsOf } from '../../core/pads';
 import { TILE_STRIDE as N, tileKey, tilePath, tileSize, type TileId } from '../../core/tiles';
 import { Course } from '../water/course';
-import { Channels } from './channels';
+import { Channels, SEGMENT, carve } from './channels';
 import { ReliefMap } from './relief';
 import { GRID } from './index';
 import { work, type Kept } from './keep';
@@ -106,4 +106,13 @@ describe.each(['public/test-world', ...(process.env.BAKE ? [process.env.BAKE] : 
     expect(lake).toBeGreaterThan(0);
     expect(wrong.slice(0, 20)).toEqual([]);
   }, 180_000);
+});
+
+it.each([6, 8, 10])('lets the sea into the mouth of a river, but not over its banks, at depth %i', (z) => {
+  const size = tileSize(z), step = size / (N - 3), mid = size / 2, half = 0.6, segments = new Float64Array(SEGMENT);
+  segments.set([mid, -5, mid, size + 5, half, half, 0, 0]);
+  const ft = carve({ z, tx: 0, ty: 0 }, { segments, lakes: [] }, new Uint8Array(N * N).fill(Biome.Grassland), new Float32Array(N * N).fill(40), []);
+  const row = Array.from({ length: N }, (_, c) => ({ off: Math.abs((c - 1) * step - mid), h: ft[(N >> 1) * N + c] }));
+  expect(Math.min(...row.filter((p) => p.off > half).map((p) => p.h))).toBeGreaterThan(0);
+  expect(Math.max(...row.filter((p) => p.off < half / 2).map((p) => p.h))).toBeLessThan(-20);
 });
