@@ -214,6 +214,8 @@ export class Builder {
   constructor(readonly rng: Rng, readonly set: Setting, reach: number) { this.ground = new Ground(reach, Math.min(16, Math.max(7, reach / 520))); }
   /** The same builder on other ground. */
   on(set: Setting): Builder { return Object.assign(Object.create(Builder.prototype) as Builder, this, { set }); }
+  /** The same builder with dice of its own, so that what it does shifts nothing else in the town. */
+  aside(rng: Rng): Builder { return Object.assign(Object.create(Builder.prototype) as Builder, this, { rng }); }
   pick<T>(m: readonly T[]): T { return m[Math.min(m.length - 1, Math.floor(this.rng() * m.length))]; }
   between(a: number, b: number) { return a + (b - a) * this.rng(); }
   add(shape: Shape, mat: Mat, use: Use, x: number, z: number, turn: number, w: number, h: number, d: number, up = 0, shade = this.between(0.88, 1.1)) {
@@ -337,9 +339,11 @@ const WELL_KEPT: ReadonlySet<string> = new Set(['tar-valon', 'cairhien', 'far-ma
 function dressed(b: Builder, dress: Dress, x: number, z: number, turn: number, w: number, d: number, tall: number) {
   const first = choose(b.rng, dress, { storeys: tall, w: w > 52 ? undefined : w, many: true, deep: d > 40 ? undefined : d, row: w > 52 && b.rng() < (dress.rows ?? 0.7) }), lone = isAlone(first), [least, most] = first.w, gap = lone ? 5 : 0;
   const n = Math.max(1, Math.ceil((w + gap) / (most + gap)), Math.min(Math.floor((w + gap) / (least + gap)), Math.round((w + gap) / (b.between(Math.max(least, 25), Math.max(least, Math.min(most, 33))) + gap))));
-  if (!lone && n > 3 && dress.quarter !== 'inner' && !WELL_KEPT.has(dress.kit) && b.rng() < 0.16) { // one of them fell, and nobody has built there again
-    const one = w / n, k = 1 + Math.floor(b.rng() * (n - 2));
-    for (const [from, many] of [[0, k], [k + 1, n - k - 1]]) { const u = (from + many / 2) * one - w / 2; homeOf(b, dress, first, x + u * Math.cos(turn), z + u * Math.sin(turn), turn, many * one, d, tall, many, false, from ? b.homes[b.homes.length - 1] : undefined); }
+  const luck = seeded(hashText(`${x.toFixed(1)},${z.toFixed(1)} gap`));
+  if (!lone && n > 3 && dress.quarter !== 'inner' && !WELL_KEPT.has(dress.kit) && luck() < 0.16) { // one of them fell, and nobody has built there again
+    const one = w / n, k = 1 + Math.floor(luck() * (n - 2)), at = (u: number) => [x + u * Math.cos(turn), z + u * Math.sin(turn)] as const;
+    homeOf(b, dress, first, ...at((k * one - w) / 2), turn, k * one, d, tall, k);
+    homeOf(b.aside(luck), dress, first, ...at(((k + 1) * one) / 2), turn, (n - k - 1) * one, d, tall, n - k - 1, false, b.homes[b.homes.length - 1]);
     return;
   }
   if (!lone) { homeOf(b, dress, first, x, z, turn, w, d, tall, n); return; }
