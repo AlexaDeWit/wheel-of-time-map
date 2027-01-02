@@ -3,6 +3,7 @@ import { MeshBasicMaterial, PerspectiveCamera, Scene, Vector3 } from 'three/webg
 import { afterEach, expect, it, vi } from 'vitest';
 import { FEET_PER_MILE, type Ctx, type StylePack, type XY } from '../../contracts';
 import { Crowd, type Person } from '../../people/crowd';
+import { herds, type Grazer } from '../../farmland/herds';
 import animals from './index';
 
 const FARM: XY = [100, 50];
@@ -40,4 +41,16 @@ it('has the herds of a place only while the camera is near, on the ground, where
   expect(a.there.size).toBe(0);
   await a.look([100, 50], 20);
   expect(a.there.size).toBe(24);
+});
+
+it('brings the beasts of the fields near by to life, and lets them go with their field', async () => {
+  const a = start(), flock = (n: number, seed: number): Grazer[] => Array.from({ length: n }, (_, i) => ({ kind: 'sheep', x: 7.5 + (i * 6) / FEET_PER_MILE, y: 7.5, ft: 300, turn: 0, size: 1, seed: seed + i / 100 }));
+  herds.set('a', flock(5, 0.1));
+  await a.look([7.5, 7.5], 60);
+  const was = a.there.size, [first] = a.there;
+  expect(was).toBeGreaterThan(2);
+  herds.set('a', flock(5, 0.1)); await a.look([7.5, 7.5], 60); // the same again
+  expect(a.there.has(first)).toBe(true); expect(a.there.size).toBe(was);
+  herds.clear(); await a.look([7.5, 7.5], 60);
+  expect(a.there.size).toBe(0);
 });
