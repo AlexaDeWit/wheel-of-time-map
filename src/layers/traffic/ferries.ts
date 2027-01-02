@@ -4,7 +4,7 @@ import { FEET_PER_MILE, type XY } from '../../contracts';
 import { BOARDS, RAMP, toldOf, type Landing } from '../roads/landings';
 import { Course } from '../water/course';
 import { FERRY, SIZE } from './kinds';
-import { BULB, ease, SORTS, type Stand, type Way } from './rounds';
+import { APART, BEYOND, BULB, berth, ease, lane, SORTS, SWING, type Skirt, type Stand, type Way } from './rounds';
 import { Track } from './track';
 import { Trips, type Fleet } from './trips';
 
@@ -19,7 +19,7 @@ const SIDE = 160;
 const SETTLE = 40;
 /** Miles that riders go out from the landing, at the most. */
 export const OUT = 11.6;
-const { mph, on, end } = SORTS.riders;
+const { mph, on, half } = SORTS.riders;
 
 /** The same for both layers that ask: 0 to 1. */
 export const seedOf = (id: string) => ([...id].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 9973, 7) % 1000) / 1000;
@@ -59,11 +59,11 @@ export class Passage implements Way {
   private readonly walks: readonly [number, number];
   private readonly outs: readonly [number, number];
   private readonly over: number;
-  /** `room` is how many miles of road there are beyond the water, towards the road's end and its start. `skirt` are places along
-   *  the road, in miles, where trains turn: riders give them a wide berth. */
-  constructor(readonly ferry: Ferry, room: readonly [far: number, near: number], readonly skirt: readonly number[]) {
+  /** `room` is how many miles of road there are beyond the water, towards the road's end and its start. `skirts` are places along
+   *  the road where trains turn: riders give them a wide berth. */
+  constructor(readonly ferry: Ferry, room: readonly [far: number, near: number], private readonly skirts: readonly Skirt[], /** Miles along the road near which they don't turn, if they can help it. */ avoid: readonly number[] = []) {
     const { boat } = this.ferry, cycle = boat.period, walk = (k: number) => (mph * (FERRY.rest - 2 * SETTLE + k * cycle)) / 3600, out = (k: number) => (walk(k) - BULB) / 2;
-    const most = room.map((r) => { let k = 0; while (out(k + 1) <= Math.min(OUT, r + this.ferry.off)) k++; return k; });
+    const most = room.map((r, i) => { let k = 0; while (out(k + 1) <= Math.min(OUT, r + this.ferry.off)) k++; while (k > 0 && avoid.some((v) => Math.abs(ferry.land.banks[i ? 0 : 1] + (i ? -1 : 1) * (out(k) - this.ferry.off) - v) < BEYOND)) k--; return k; });
     this.walks = [walk(most[0]), walk(most[1])]; this.outs = [out(most[0]), out(most[1])];
     this.over = ferry.lane.length;
     this.slots = most[0] + most[1] + 1;
@@ -125,15 +125,16 @@ export class Passage implements Way {
   }
   /** Whether one is on the boat. */
   aboard(d: number): boolean { const { side, w, all } = this.where(d); return !side || Math.min(w, all - w) * FEET_PER_MILE < OFF; }
-  at(d: number, aside: number, out: Stand): Stand {
+  side(d: number): 1 | -1 { const { side, w, all } = this.where(d); return side ? ((w > all / 2 ? 1 : -1) * side as 1 | -1) : this.wrap(d) < this.over ? -1 : 1; }
+  at(d: number, aside: number, out: Stand, how = APART): Stand {
     const { side, w, all } = this.where(d);
     if (!side) return this.stand(d, aside * (this.wrap(d) < this.over ? 1 : -1), out);
-    const { land: { banks, foot }, off } = this.ferry, way = this.outs[side > 0 ? 0 : 1], right = on[0], r = end[1], turn = w > way ? -1 : 1;
+    const { land: { banks, foot }, off } = this.ferry, way = this.outs[side > 0 ? 0 : 1], s = this.along(d), calm = Math.abs(lane(on[0], half, this.road.place(Math.min(this.road.length, Math.max(0, s))).halfWidth * FEET_PER_MILE, how.by)), r = calm + berth(this.skirts, s, how.time) * ease((way - Math.min(w, all - w)) / 0.07) * (SWING.rider - calm), turn = w > way ? -1 : 1;
     let left: number, more = 0;
     if (w > way && w < all - way) { const a = ((w - way) / BULB) * Math.PI; more = Math.sin(a) * (r - aside) * FT; left = -Math.cos(a) * (r - aside); }
     else {
-      const gone = Math.min(w, all - w), s = this.along(d), wide = Math.max(1 - ease((way - gone) / 0.07), ...this.skirt.map((v) => 1 - ease((Math.abs(s - v) - 0.03) / 0.07)));
-      left = ((right + (end[0] - right) * wide) * ease(((gone - off) * FEET_PER_MILE - foot - RAMP) / SIDE) + aside) * turn;
+      const gone = Math.min(w, all - w);
+      left = (-r * ease(((gone - off) * FEET_PER_MILE - foot - RAMP) / SIDE) + aside) * turn;
     }
     this.stand(d, left * side, out);
     if (more) { const p = this.road.place(Math.min(this.road.length, Math.max(0, (side > 0 ? banks[1] : banks[0]) + side * (way - off + more)))); out.x = p.x + p.nx * left * side * FT; out.y = p.y + p.ny * left * side * FT; }

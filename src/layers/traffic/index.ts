@@ -6,15 +6,17 @@ import { Biome, FEET_PER_MILE, type Ctx, type Layer, type Placing, type StylePac
 import { forget, wake } from '../../core/motion';
 import { isFilled } from '../../core/pad';
 import { padsOf } from '../../core/pads';
-import { galeAt } from '../../core/season';
+import { galeAt, winterAt } from '../../core/season';
 import { eyed, instance, Instances, styledMaterial, surface, turned, warm, type F, type V3 } from '../../core/shader';
 import trade from '../../../world/trade.json';
 import { landings } from '../roads/landings';
 import { livedIn } from '../settlements/lived';
 import { Course } from '../water/course';
-import { Ferry } from './ferries';
+import { Ferry, seedOf } from './ferries';
 import { boatsOf, peopleOf } from './busy';
-import { Fishing, Shoal, berths } from './fishing';
+import { Crews } from './crews';
+import { Fishing, Shoal, berths, groundAt, outNow } from './fishing';
+import { chance } from './rounds';
 import type { Cut } from './cut';
 import type { Cuts } from './hulls';
 import { FERRY, MPH, SIZE, hookOf, type Kind } from './kinds';
@@ -100,6 +102,7 @@ export function* fleets(world: Ctx['world'], flat: { elevFt(p: XY): number }): G
   for (const { c } of landed) crossed.set(c.river.line.id, [...(crossed.get(c.river.line.id) ?? []), c.downstream]);
   const spots = new Map<Course, { s: number; low: number; high: number; many: number }[]>(), homes = world.places.filter((p) => peopleOf(p) > 0);
   const moor = (c: Course, s: number, many: number, up = BOATS.least + many * BOATS.each, down = up) => { const at = { s, low: Math.max(0.3, s - up), high: Math.min(c.length - 0.3, s + down), many }; if (at.high > at.low) spots.set(c, [...(spots.get(c) ?? []), at]); };
+  const lanterns: { c: Course; from: number; to: number }[] = [];
   for (const p of homes) {
     yield;
     const told = trade.fishing.find((f) => f.near === p.id);
@@ -107,39 +110,57 @@ export function* fleets(world: Ctx['world'], flat: { elevFt(p: XY): number }): G
     if (told) c = river(told.river); else for (const l of world.lines) if (l.type === 'river') for (let i = 1; i < l.points.length; i++) { const off = toSegment(p.pos, l.points[i - 1], l.points[i], lap) - l.points[i][3]! / 2; if (off < least) { least = off; c = river(l.id); } }
     if (!c) continue;
     const { s } = yield* nearest(c, p.pos, lap), many = told?.boats ?? Math.round(boatsOf(peopleOf(p)));
+    if (told && 'lantern' in told) lanterns.push({ c, from: s - told.up, to: s + told.down });
     if (c.place(s).halfWidth * 2 >= BOATS.wide) moor(c, s, many, told?.up, told?.down);
   }
   for (const l of world.lines) {
     if (l.type !== 'river' || !river(l.id)) continue;
     const c = river(l.id)!, named = [...(spots.get(c) ?? [])];
-    for (let s = miles / 2; s < c.length; s += miles) {
+    // Here and there is one, and some have hardly a boat.
+    const own = seedOf(l.id);
+    for (let n = 0; (n + 0.5) * miles < c.length; n++) {
       yield;
+      const s = Math.min(c.length - 0.5, (n + 0.1 + 0.8 * chance(n, own)) * miles), much = Math.max(0, 1.7 * chance(n, own + 0.37) - 0.25);
       const p = c.place(s);
       if (p.halfWidth * 2 < BOATS.wide || named.some((o) => Math.abs(o.s - s) < miles)) continue;
-      if (lived.level([p.x - Math.floor((p.x - world.meta.xMin) / lap) * lap, p.y]) >= settled) moor(c, s, Math.round(boatsOf(people)));
+      if (lived.level([p.x - Math.floor((p.x - world.meta.xMin) / lap) * lap, p.y]) >= settled && much) moor(c, s, Math.round(boatsOf(people) * much));
     }
   }
+  const ships = new Set(trade.routes.flatMap((r) => r.rivers));
   for (const [c, list] of spots) {
     yield;
+    const mouths = yield* mouthsOf(c, world.lines, lap), grounds = new Map<number, ReturnType<typeof groundAt>>(), ground = (s: number) => { const k = Math.round(s * 20); let g = grounds.get(k); if (!g) grounds.set(k, (g = groundAt(c, k / 20, mouths))); return g; };
     const track = new Track([{ course: c, from: 0, to: c.length }], lap), ferries = crossed.get(c.line.id) ?? [], free = (s: number) => {
       const p = c.place(s);
       return p.halfWidth * 2 >= BOATS.wide && !isFilled(pads, p.x, p.y) && !ferries.some((f) => Math.abs(f - s) < BOATS.ferry) && !homes.some((h) => Math.hypot(h.pos[0] - p.x, h.pos[1] - p.y) < CLEAR);
     };
     yield* track.ready();
-    const all = yield* berths(list, free, (seed += 0.137) % 1);
+    const all = yield* berths(list, free, ground, !ships.has(c.line.id), (seed += 0.137) % 1, (s, side) => { const p = c.place(Math.min(c.length, Math.max(0, s))); return [p.x + p.nx * side * p.halfWidth, p.y + p.ny * side * p.halfWidth]; });
     // A few at a time, so that only those of waters near by are looked at.
     for (let i = 0; i < all.length;) {
       let n = 1;
-      while (n < BOATS.few && i + n < all.length && all[i + n] - all[i] < BOATS.long) n++;
-      const at = all.slice(i, (i += n)), { x, y } = c.place((at[0] + at[n - 1]) / 2);
+      while (n < BOATS.few && i + n < all.length && all[i + n].s - all[i].s < BOATS.long) n++;
+      const at = all.slice(i, (i += n)), mid = (at[0].s + at[n - 1].s) / 2, { x, y } = c.place(mid);
       yield;
-      yield new Fishing({ kind: 'fisher', track, count: n, out: 0, back: 0, slot: 0, seed: (seed += 0.137) % 1 }, at, { x, y, r: BOATS.long });
+      yield new Fishing({ kind: 'fisher', track, count: n, out: 0, back: 0, slot: 0, seed: (seed += 0.137) % 1 }, at, { x, y, r: BOATS.long }, lanterns.some((o) => o.c === c && mid > o.from && mid < o.to));
     }
   }
   for (const s of world.shoals ?? []) yield new Shoal(s, (seed += 0.137) % 1);
 }
 /** Where fishers work on a river, and how many are kept in one group, within how many miles. Miles: how far it may be from a town's middle to the bank, how far they go up and down for few boats and for each more, how wide it must be, and how far they keep from a ferry. */
 const BOATS = { off: 2.5, least: 1.2, each: 0.04, wide: 180 * FT, ferry: 0.15, few: 32, long: 6 };
+/** Where other rivers run into one: miles along it, and the side they come from, 1 for its left. */
+function* mouthsOf(c: Course, lines: Ctx['world']['lines'], lap: number): Generator<void, { s: number; side: number }[]> {
+  const out: { s: number; side: number }[] = [], { points } = c.line;
+  for (const l of lines) {
+    if (l.type !== 'river' || l.id === c.line.id || l.points.length < 2) continue;
+    const end = l.points.at(-1)!, from = l.points.at(-2)!, at: XY = [end[0], end[1]];
+    if (!points.some((p, i) => i > 0 && toSegment(at, points[i - 1], p, lap) < 0.3 + p[3]! / 2)) continue;
+    const { s } = yield* nearest(c, at, lap), p = c.place(s);
+    out.push({ s, side: Math.sign((from[0] - p.x - Math.round((from[0] - p.x) / lap) * lap) * p.nx + (from[1] - p.y) * p.ny) || 1 });
+  }
+  return out;
+}
 const toSegment = ([x, y]: XY, [ax, ay]: readonly number[], [bx, by]: readonly number[], lap: number) => {
   const px = x - ax - Math.round((x - ax) / lap) * lap, dx = bx - ax, dy = by - ay, t = Math.min(1, Math.max(0, (px * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
   return Math.hypot(px - t * dx, y - ay - t * dy);
@@ -185,7 +206,7 @@ interface Drawn { mesh: Instances; cut: Cut }
 type Crowd = { rich: Drawn[]; plain: Drawn[]; ready: boolean; come: number };
 /** Seconds for what arrives late to come in. */
 const COME = 0.35;
-let ctx: Ctx, all: { trips: Mover; come: number }[] = [], crowds = new Map<Kind, Crowd>(), wakes: Instances | undefined, lamps: Lanterns | undefined, hullMat: Material, sailMat: Material;
+let ctx: Ctx, all: { trips: Mover; come: number }[] = [], crowds = new Map<Kind, Crowd>(), wakes: Instances | undefined, lamps: Lanterns | undefined, crews: Crews | undefined, hullMat: Material, sailMat: Material;
 let worker: Worker | null = null, making: ReturnType<typeof fleets> | null = null, now = 0;
 const size = new Vector2(), at = { x: 0, y: 0, z: 0 }, counts = new Map<Instances, number>(), pose = { x: 0, y: 0, heading: 0, way: 0, s: 0 } as Pose;
 
@@ -221,7 +242,7 @@ function write(mesh: Instances, m: readonly number[], own: readonly number[]) {
   counts.set(mesh, n + 1);
 }
 /** One vessel: where it stands from the eye, its bow, and how much of it there is. */
-function draw(kind: Kind, seed: number, grown: number, plain: boolean, night: number, spread: number, gale: number) {
+function draw(kind: Kind, seed: number, grown: number, plain: boolean, night: number, spread: number, gale: number, crew?: string, sea = false) {
   const { x, y, z } = at, far = Math.hypot(x, y, z), { long, beam } = SIZE[kind], hook = hookOf(kind), c = Math.cos(pose.heading), s = Math.sin(pose.heading);
   const swell = 1 + 3 * gale, roll = (Math.sin(now * 0.7 + seed * 40) * 0.012 + Math.sin(now * 0.43 + seed * 90) * 0.008) * swell, pitch = Math.sin(now * 0.55 + seed * 70) * 0.004 * swell, up = Math.sin(now * 0.62 + seed * 20) * 0.12 * FT * swell;
   const k = FT * grown * (1 - PULL), rise = LIFT * far;
@@ -229,6 +250,7 @@ function draw(kind: Kind, seed: number, grown: number, plain: boolean, night: nu
   const X = x * (1 - PULL), Y = (y + rise + up) * (1 - PULL), Z = z * (1 - PULL), m = [...fore.map((v) => v * k), 0, ...mast.map((v) => v * k), 0, ...side.map((v) => v * k), 0, X, Y, Z, 1];
   const crowd = crowds.get(kind)!;
   if (grown > 0.01) for (const { mesh } of plain ? crowd.plain : crowd.rich) write(mesh, m, own);
+  if (crew && grown > 0.5) { const near = (v: number[]) => v.map((e) => e * (1 - PULL)); crews!.show(crew, [pose.x, pose.y], seed, { x: X * FEET_PER_MILE, y: Y * FEET_PER_MILE, z: Z * FEET_PER_MILE, fore: near(fore), mast: near(mast), side: near(side) }, sea ? ((pose.work ?? 1) - 0.5) / 0.5 : (pose.work ?? 1) / 0.04); }
   const put = (i: number) => (fore[i] * hook.x + mast[i] * hook.y) * FT * (1 - PULL), light = lightOf(grown, night, spread, hook.big);
   lamps!.hang([X + put(0), Y + put(1), Z + put(2)], c, -s, (0.05 * Math.sin(now * 1.3 + seed * 30) + pitch) * swell, grown > 0.01 ? k * hook.big : 0, night > 0.01 && light > 0.01 ? FT * light * (1 - PULL) : 0, own);
   if (pose.way < 0.02 || grown <= 0.01) return;
@@ -242,6 +264,7 @@ const traffic: Layer = {
     ctx = c;
     now = Date.now() / 1000;
     materials();
+    crews = new Crews(c);
     wakes = new Instances(wakeShape(), wakeMaterial(c.style), ALL, { aOwn: 4 }); wakes.geometry.setAttribute('aAlong', wakeShape().getAttribute('aAlong')); wakes.renderOrder = 2.5;
     lamps = new Lanterns(c.style, ALL);
     for (const mesh of [wakes, ...lamps.meshes]) void made(add(mesh)); // before any kind's, so they are ready first
@@ -261,6 +284,8 @@ const traffic: Layer = {
     counts.clear(); lamps!.begin();
     const { camera, renderer, space } = ctx, eye = camera.position, pixels = (camera.projectionMatrix.elements[5] * renderer.getDrawingBufferSize(size).y) / 2;
     const [ex, ey] = space.toWorld(eye.x, eye.z), lap = ctx.world.meta.xMax - ctx.world.meta.xMin, night = nightNow(ctx.style), dot = dotFt(size.y, pixels);
+    crews!.begin(dt);
+    const aboard = crews!.reach, high = (ctx.style.uniforms.uWheelDir?.value as { y: number } | undefined)?.y ?? 0.3;
     for (const c of crowds.values()) if (c.ready) c.come = Math.min(1, c.come + dt / COME);
     for (const one of all) {
       const { trips } = one;
@@ -269,24 +294,28 @@ const traffic: Layer = {
       const come = Math.min(crowd.come, (one.come = Math.min(1, one.come + dt / COME)));
       if (altitudeMiles > seen + 4) continue;
       if (trips.round) { const { x, y, r } = trips.round, dx = x - ex - Math.round((x - ex) / lap) * lap; if (Math.hypot(dx, y - ey) > seen + 2 + r) continue; }
+      if (trips.work && trips.round) { const here: XY = [trips.round.x, trips.round.y]; trips.work.share = outNow(high, !!trips.lantern, winterAt(here), galeAt(here)); }
       for (let i = 0; i < fleet.count; i++) {
         const j = Math.min(rough.length / 2 - 1, Math.round(trips.roughly(i, now))) * 2, rx = rough[j] - ex, dx = rx - Math.round(rx / lap) * lap, dy = rough[j + 1] - ey;
         if (dx * dx + dy * dy > (seen + 2) ** 2) continue;
+        pose.work = 1;
+        trips.row?.(i, now);
         trips.pose(i, now, pose);
         const ft = fleet.water ? fleet.water.course.waterFt(fleet.water.s) : pose.course.waterFt(pose.s);
         space.toScene([pose.x, pose.y], ft, at);
         at.x -= eye.x; at.y -= eye.y; at.z -= eye.z;
-        const far = Math.hypot(at.x, at.y, at.z), t = Math.min(1, (reach / far - 1)), seed = (fleet.seed * 13 + i * 0.618034) % 1, open = atSea(fleet, pose), gale = open && galeAt([pose.x, pose.y]), out = 1 - open * (1 - putsOut(seed, gale)), grown = come * out * ease(t);
-        const spread = come * out * night * spreadOf(far, dot);
-        if (grown > 0.01 || spread > 0.01) draw(kind, seed, grown, far > FINE * (0.75 + seed / 2) * pixels * FT, night, spread, gale);
+        const far = Math.hypot(at.x, at.y, at.z), t = Math.min(1, (reach / far - 1)), seed = (fleet.seed * 13 + i * 0.618034) % 1, open = atSea(fleet, pose), gale = open && galeAt([pose.x, pose.y]), out = trips.work ? (fleet.sea ? pose.work : 1) : 1 - open * (1 - putsOut(seed, gale)), grown = come * out * ease(t);
+        const lit = trips.work ? pose.work : 1, spread = come * out * lit * night * spreadOf(far, dot);
+        if (grown > 0.01 || spread > 0.01) draw(kind, seed, grown, far > FINE * (0.75 + seed / 2) * pixels * FT, night * lit, spread, gale, trips.work && far < aboard ? `${all.indexOf(one)} ${i}` : undefined, !!fleet.sea);
       }
     }
     for (const { rich, plain } of crowds.values()) for (const { mesh } of [...rich, ...plain]) mesh.show(counts.get(mesh) ?? 0);
+    crews!.end();
     wakes!.show(counts.get(wakes!) ?? 0); lamps!.end();
   },
   restyle(style) {
     const old = [hullMat, sailMat, wakes!.material] as Material[];
-    materials();
+    materials(); crews!.restyle(style);
     for (const { rich, plain } of crowds.values()) for (const form of [rich, plain]) form.forEach(({ mesh, cut }, i) => { mesh.material = i ? sailMat : hullMat; mesh.geometry.setAttribute('aDye', new BufferAttribute(dyed(cut, style), 3)); });
     wakes!.material = wakeMaterial(style); lamps!.restyle(style);
     for (const mesh of [wakes!, ...lamps!.meshes, ...[...crowds.values()].flatMap((c) => [...c.rich, ...c.plain].map((d) => d.mesh))]) void made(mesh);
@@ -297,7 +326,7 @@ const traffic: Layer = {
     for (const mesh of [...[...crowds.values()].flatMap((c) => [...c.rich, ...c.plain].map((d) => d.mesh)), wakes]) { mesh?.removeFromParent(); mesh?.geometry.dispose(); }
     for (const m of [hullMat, sailMat, wakes?.material]) (m as Material | undefined)?.dispose();
     lamps?.dispose();
-    crowds = new Map(); all = []; wakes = lamps = undefined;
+    crews?.dispose(); crews = undefined; crowds = new Map(); all = []; wakes = lamps = undefined;
   },
 };
 export default traffic;
