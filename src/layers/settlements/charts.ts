@@ -22,8 +22,8 @@ export interface Chart {
   /** An inner city within its own wall: its middle, half its width and length, and its gates in radians. */
   inner?: { at: P2; rx: number; rz: number; gates: number[] };
   palace?: P2;
-  /** A quarter of no plan across the water: middle and radius, in true bearings, and its houses. */
-  across?: { at: P2; r: number; look: Look };
+  /** A quarter across the water, as rahad.ts has it: a spot on the far bank in true bearings, and its houses. */
+  across?: { at: P2; look: Look };
   /** Paved places: middle and size. */
   squares?: { at: P2; w: number; d: number }[];
   /** Open-air circles: middle and radius. */
@@ -61,7 +61,7 @@ export const charts: Record<string, Chart> = {
       { pts: [[0.28, 0], [0.74, 0.04]], width: 70 }, { pts: [[0.04, 0.05], [0.2, 0.6]], width: 60 },
     ],
     // The Rahad: crumbling brick under flaking plaster, on the far bank.
-    across: { at: [1.72, 0.25], r: 0.42, look: { body: [BRICK, BRICK, PLASTER], roof: [BRICK, PLASTER, 'roof'] } },
+    across: { at: [1.72, 0.25], look: { body: [BRICK, BRICK, PLASTER], roof: [BRICK, PLASTER, 'roof'] } },
     palace: [0.17, 0], squares: [{ at: [0, 0], w: 0.17, d: 0.13 }], water: { facing: 0.35, open: 0.85 },
   },
   // Built along the north shore of its bay, with a wall on the land side only. West to east stand the Great

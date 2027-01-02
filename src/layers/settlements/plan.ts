@@ -31,6 +31,8 @@ import { choose, dressOf, houseOf, isAlone, keep, kindOf, tonesOf, within, type 
 import type { House, Placed } from '../../kits/format';
 import { Way } from '../../core/ways';
 import { hold } from './hold';
+import { kinsFarm } from './kins-farm';
+import { rahad } from './rahad';
 import { digMoat, type Pit } from './moat';
 import type { Lane } from './paint';
 
@@ -103,7 +105,7 @@ export interface Town {
 
 const TAU = Math.PI * 2, STOREY = 11;
 /** Places drawn by hand from what the books say of them. They stay exactly where they are put. */
-const drawn: Record<string, (b: Builder, kit: Kit) => Generator<void, P2 | void>> = { 'emonds-field': emondsField, 'al-thor-farm': alThorFarm, 'black-tower': blackTower };
+const drawn: Record<string, (b: Builder, kit: Kit) => Generator<void, P2 | void>> = { 'emonds-field': emondsField, 'al-thor-farm': alThorFarm, 'black-tower': blackTower, 'kins-farm': kinsFarm };
 
 /** Marks which ground is taken, on a fine grid. */
 class Ground {
@@ -738,18 +740,7 @@ export function* planSteps(place: Place, set: Setting, R = radiusFt(place)): Gen
     house(b, { ...kits.andoran, dress: kit.dress && within(kit.dress, 'outer') }, mine.outside, x, z, turn, w, depth * 0.72, rng() < 0.3 ? 2 : 1);
   }
   if (chart?.across) {
-    const { at: [u, v], r: wide, look } = chart.across, tile = districtFt(R) / 2, i0 = Math.round((u * R) / tile), j0 = Math.round((v * R) / tile), n = Math.ceil((wide * R) / tile);
-    for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) {
-      const x = (i0 + i + 0.5) * tile, z = (j0 + j + 0.5) * tile;
-      if (Math.hypot(i, j) < n - 0.3 + b.rng() && ![[0, 0], [1, 1], [-1, 1], [1, -1], [-1, -1]].some(([p, q]) => set.blocked(x + (p * tile) / 2, z + (q * tile) / 2))) b.add('floor', GROUND, Use.Ground, x, z, 0, tile * 1.02, THICK, tile * 1.02, 0, 0.84);
-    }
-    for (let i = 0; i < 1500; i++) {
-      if (i % 60 === 0) yield;
-      const a = rng() * TAU, r = wide * R * Math.sqrt(rng()), x = u * R + r * Math.cos(a), z = v * R + r * Math.sin(a), w = b.between(...kit.front) * grain * 0.8, turn = (Math.floor(rng() * 2) * Math.PI) / 2 + 0.5 * Math.sin(x / 900) + 0.4 * Math.cos(z / 700);
-      if (wet(x, z, w, turn) || !b.ground.free(x, z, w * 1.12, depth, turn)) continue;
-      b.ground.take(x, z, w * 1.12, depth, turn);
-      house(b, kit.dress ? { ...kit, dress: within(kit.dress, 'outer') } : kit, look, x, z, turn, w, depth * 0.8, rng() < 0.4 ? 3 : 2);
-    }
+    yield* rahad(b, kit, chart.across.look, [chart.across.at[0] * R, chart.across.at[1] * R], hashText('rahad'));
   }
   if (set.shore && (mine.docks || kit.marks.includes('masts')) && set.shore.distance < R * 1.3 && (!chart?.water || Math.cos(set.shore.angle - chart.water.facing) > 0.5)) docks(b, set.shore, R);
   return done(streets, !village);

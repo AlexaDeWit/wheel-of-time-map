@@ -200,6 +200,7 @@ Write `build` as a generator (`*build`) and `yield` in its loops, every half mil
 - `standingSpot()` in `settlements/footprint.ts` gives an open place to stand in the nearest street, and the way to look.
 - Tar Valon's houses are in `settlements/tar-valon.ts`. They stand on the level of its landmark and use the landmark's ground plan.
 - The Aiel's holds are canyons among buttes, built by `settlements/hold.ts` on level ground out of sections of `slope()` from their kit. Cold Rocks follows the books. The others are smaller and set by their seed.
+- The Rahad, over the river from Ebou Dar, is laid out by `settlements/rahad.ts`: it finds the bank and runs its streets and canals along it. Another city's far bank can have one too, through `across` in `charts.ts`.
 - A place can have a plan of its own, drawn by hand: see `emonds-field.ts` and `drawn` in `plan.ts`. It stays exactly on its position, and it draws its own water, so its river line should start where the plan ends.
 - Nothing may read as a loose piece on the cloth. Trees are for low flight only: they stand where tree cover is above 0.35, keep their true size, come to stand for the wood round them as one low canopy with distance, and sink into the ground within a few miles, or as the camera climbs, where the style's own ground shows the woods. Fields join into one quilt, and a town's floor holds its houses together from afar.
 - Trees need `cover()` on the terrain service. Without it there are none.

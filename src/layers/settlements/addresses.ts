@@ -54,11 +54,9 @@ export const LEFT_OUT: Record<string, readonly string[]> = {
   'belongs in the town’s own wall, or outside its gate': ['cairhien-walls', 'tanchico-ring-fort', 'tar-valon-gate'],
   'belongs on or over the water': ['bandar-eban-docks', 'cairhien-docks', 'falme-docks', 'tear-docks', 'medo-docks', 'tear-shipyards', 'illian-shipyards', 'mayene-shipyard', 'illian-breakwater', 'causeway-northern-star', 'taren-ferry-landing', 'watchers-towers', 'far-madding-bridge', 'far-madding-bridge-fort',
     'carysford-bridge', 'illian-canal-bridge', 'bridge-of-flowers', 'ebou-dar-shop-bridge', 'ebou-dar-harbour-boats', 'illian-fishing-boats', 'illian-bumboats', 'tar-valon-bridge', 'northharbor', 'southharbor'],
-  'belongs in the Rahad, across the river': ['bowl-house', 'golden-crown-of-heaven'],
-  'is larger than the ground its place has on the map': ['kins-farm'],
   'is part of the Square of Tammaz': ['illian-kings-palace', 'illian-council-hall'],
   'stands among fields across the river, where its town has none': ['tar-valon-farm'],
-  'is drawn by the town itself': ['panarchs-circle', 'savion-amhara-statue', 'far-madding-countinghouses'],
+  'is drawn by the town itself': ['panarchs-circle', 'savion-amhara-statue', 'far-madding-countinghouses', 'bowl-house', 'golden-crown-of-heaven', 'kins-farm'],
   'shows another time': ['abila-burnt-house', 'abila-pulled-down'],
 };
 /** A gate from the kits that stands in its town's own wall. */

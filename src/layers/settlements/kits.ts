@@ -170,6 +170,7 @@ export const own: Record<string, Own> = {
   // Three tall ringwalls.
   // More than a hundred paces lie between its walls, and the city proper is all inside the third (NS 22).
   'smoke-springs-hold': { radius: 1250 }, // see hold.ts
+  'kins-farm': { radius: 560 },
   chachin: { ways: 24, walls: [1, 0.93, 0.86], wall: { height: 48, thick: 20, tower: 'tower', cap: GREEN, ...KANDOR_STONE } },
   // As high as their gates in src/kits.
   canluum: { ways: 5, wall: { height: 52, thick: 20, tower: 'tower', cap: GREEN, ...KANDOR_STONE } }, maradon: { box: [0.76, 1.04], ways: [-Math.PI / 2, Math.PI / 2], wall: { height: 62, thick: 24, tower: 'tower', cap: DARK, mat: dyed('stone', Biome.Ice), shade: 0.54 } },
