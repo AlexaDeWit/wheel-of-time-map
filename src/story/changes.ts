@@ -83,6 +83,14 @@ export const SUBJECTS: Record<string, Subject> = {
     { from: at('EotW', 7), is: 'burnt', basis: 'book', src: book('EotW', 8) },
     { from: at('TGH', 1), is: 'gone', basis: 'inferred', why: 'The festival is long over.', src: book('EotW', 53) },
   ] },
+  'peddlers-wagon': { place: 'emonds-field', first: 'gone', turns: [
+    { from: at('EotW', 3), is: 'as-drawn', what: 'The first peddler of the year has come over the Wagon Bridge with a wagon full of pots, pins and news. He pulls up in front of the inn, and the whole village comes running.', basis: 'book', src: book('EotW', 2, 3) },
+    { from: at('EotW', 7), is: 'gone', basis: 'book', src: book('EotW', 8) },
+  ] },
+  'peddlers-wagon-burnt': { place: 'emonds-field', first: 'gone', turns: [
+    { from: at('EotW', 7), is: 'as-drawn', basis: 'book', src: book('EotW', 8) },
+    { from: at('TGH', 1), is: 'gone', basis: 'inferred', why: 'The village has cleared up after the fire.', src: book('EotW', 53) },
+  ] },
   'luhhans-forge': { place: 'emonds-field', turns: [
     { from: at('EotW', 7), is: 'burnt', what: 'Master Luhhan has lost his forge to the fire, and his house as well.', basis: 'book', src: book('EotW', 7, 8) },
     { from: at('TGH', 1), is: 'as-drawn', basis: 'guess', why: 'No book says when it was built again.', src: [] }, // it stands in TSR 29

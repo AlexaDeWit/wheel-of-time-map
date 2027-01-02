@@ -14,6 +14,7 @@
 // reach of cattle. Sources: Historic England, "Introductions to Heritage Assets", on medieval settlements
 // and on mills; Wikipedia, "Pollarding". Which house stands where, the smithy's place and all distances are guesses.
 import { Way } from '../../core/ways';
+import { belTine } from './bel-tine';
 import { EARTH, GRASS, REEDS, THATCH, WATER, WOODLAND, WORN, type Kit, type Mat } from './kits';
 import { choose, standing } from './dress';
 import { SOOT } from '../../kits/burnt';
@@ -210,8 +211,7 @@ export function* emondsField(b: Builder, kit: Kit): Generator<void, P2> {
     b.add('strip', EARTH, Use.Ground, x, z, north, 64, 2, 110, 0, 0.9); if (fair !== 'gone') b.add('logs', 'wood', Use.Mark, x, z, north + i * 0.2, 30, 26, 30, 0, 1);
   }
   ground.take(px, pz, 220, 130, north);
-  if (fair === 'as-drawn') b.add('tower', 'wood', Use.Mark, -690, 62, 0, 0.9, 10, 0.9, 0, 1.2);
-  else if (fair === 'burnt') b.add('tower', SOOT, Use.Mark, -690, 62, 0, 0.9, 2.6, 0.9, 0, 0.1);
+  if (fair === 'burnt') b.add('tower', SOOT, Use.Mark, -690, 62, 0, 0.9, 2.6, 0.9, 0, 0.1);
 
   // The Westwood, whose last trees stand among the houses on that side.
   const woods = (x: number, z: number) => Math.min(1, Math.max(0, (-x - 860 + 120 * Math.sin(z / 210)) / 620));
@@ -237,6 +237,8 @@ export function* emondsField(b: Builder, kit: Kit): Generator<void, P2> {
   yield;
 
   // The beasts on the common grass, and the flock in the meadow below the mill lane, move about: src/layers/animals/homes.ts.
+
+  belTine(b);
 
   // Fields lie to the north, south and east, in the land itself: `keepClear` in world/farming.json says where not.
   return [-300, 74]; // on the Green, looking along it
