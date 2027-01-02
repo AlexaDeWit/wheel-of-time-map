@@ -261,6 +261,12 @@ Crystal and glass take the material `crystal`, plain or dyed (`crystal|red`, `cr
 
 `src/kits/war` has what a battle leaves behind: burnt wagons and flames, banks of torn earth, arrows, dropped spears, graves. `scenes.ts` puts them together, and `settlements/fields-of-battle.ts` lays out Dumai's Wells with them, a different field at each date. For the next field, add its parts and scenes to the kit and its ground to `world/hills.json`. Nothing of a battle may show before its chapter, not even a word on the card (`docs/TIME.md`). The dead are never drawn, only their graves. Smoke that should be seen from miles off goes in `src/layers/sky/fires.ts`.
 
+## The sisters' camps
+
+`src/kits/camp-sisters` has what the sisters who left the Tower live in: patched tents, walkways of planks, the Hall's pavilion, wagons on runners, brush shelters and a stockade. `settlements/sisters-camps.ts` lays out four places with them, each for its own chapters. A tent comes from the travelers' parts, and `tent()` in `scenes.ts` lays patches over it. For another army, use `tent-four`: four soldiers' tents in one part, so that fifty thousand men cost about 1,300 parts. `bivouac()` and `shelter()` do the same for men who have no tents.
+
+People walk where `streets` in what a lone place returns says they can. Who they are is in `CAMPERS` in `townsfolk/who.ts`. The lake that freezes is a form in `src/core/reshape`.
+
 ## Limits the tests hold
 
 | What | At most |

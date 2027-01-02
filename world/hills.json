@@ -13,6 +13,21 @@
       {"at": [-9500, 14500], "rise": [[400, 55], [3300, 0]]}
     ]
   },
+  "rebel-siege-camp": {
+   "why": "A broad pasture (CoT 17), where an army can pitch its tents in straight lines (TGS 24).",
+   "level": [2900, 5600],
+   "hills": []
+  },
+  "rebel-snow-camp": {
+   "why": "Nothing is said of slopes in the camp (TPoD 15 to 19). Level enough for tents is ours.",
+   "level": [1000, 3600],
+   "hills": []
+  },
+  "salidar-camp": {
+   "why": "The camps are in the woods near the village (LoC 8). That they are in clearings is inferred, and that the ground is level enough to sleep on is ours.",
+   "level": [1300, 3000],
+   "hills": []
+  },
   "dumais-wells": {
    "why": "The plain rolls in long low ridges, and the wells lie low among them (LoC 55). The camp is on a hilltop south of the wells and less than a mile off. The graves are on a squat hill east of that one, on the next slope over, and all over the face of a ridge to the west (ACoS 1 and 2). How high each of them is, and the lesser hills round about, are ours.",
    "level": [1100, 3200],

@@ -17,7 +17,7 @@ const OWN: Record<string, string> = { 'ebou-dar': 'ebou-dar', 'far-madding': 'fa
 /** Ruins that people move into, by the subject in changes.ts that says when, and their dress. */
 const SETTLED: Record<string, readonly [subject: string, dress: string]> = { rhuidean: ['rhuidean-folk', 'aiel'] };
 /** Nobody walks where a whole place has burned, or where a camp has moved on. */
-export const folkOf = (p: Pick<Place, 'id' | 'culture' | 'region' | 'type' | 'status'>, now: When = START): string | undefined => ['burnt', 'gone'].includes(stateOf(p.id, now)) ? undefined : p.id in CAMPS ? 'tuathaan' : p.id in SETTLED ? (stateOf(SETTLED[p.id][0], now) === 'gone' ? undefined : SETTLED[p.id][1]) : OWN[p.id] ?? (p.status === 'inhabited' ? DRESS[cultureOf(p)] : undefined);
+export const folkOf = (p: Pick<Place, 'id' | 'culture' | 'region' | 'type' | 'status'>, now: When = START): string | undefined => ['burnt', 'gone'].includes(stateOf(p.id, now)) ? undefined : p.id in CAMPS ? 'tuathaan' : p.id in CAMPERS ? (p.id === 'rebel-lake' && stateOf(p.id, now) !== 'met' ? undefined : 'tar-valon') : p.id in SETTLED ? (stateOf(SETTLED[p.id][0], now) === 'gone' ? undefined : SETTLED[p.id][1]) : OWN[p.id] ?? (p.status === 'inhabited' ? DRESS[cultureOf(p)] : undefined);
 
 export type Size = 'city' | 'town' | 'village';
 export const sizeOf = (p: Pick<Place, 'type'>): Size => (p.type === 'city' ? 'city' : p.type === 'town' || p.type === 'fortress' ? 'town' : 'village');
@@ -45,7 +45,18 @@ const SEANCHAN = { folk: 'seanchan', looks: { soldier: 0.82, suldam: 0.18 } };
 // There are more Falmen than soldiers in the streets (TGH 29). On the last day the townsfolk are behind their shutters (TGH 46), and after it
 // they stand about dazed (TGH 48).
 const HELD: Held = { ...SEANCHAN, share: 0.16, locals: 1 }, FIGHT: Held = { ...SEANCHAN, share: 0.5, locals: 0.02 }, AFTER: Held = { ...SEANCHAN, share: 0, locals: 0.9, still: true };
+/** In the camps of the sisters nobody is a townsman. Novices far outnumber the rest before Tar Valon (CoT 17, TGS 8). In the snow too there are
+ *  more novices than sisters, with soldiers all round them (TPoD 16, 19), and near Salidar there are hardly any but soldiers. */
+const CAMPERS: Record<string, Held> = {
+  'rebel-siege-camp': { folk: 'tar-valon', looks: { novice: 0.55, sister: 0.14, accepted: 0.03, townswoman: 0.1, townsman: 0.08, warder: 0.1 }, share: 1, locals: 0 },
+  'rebel-snow-camp': { folk: 'tar-valon', looks: { soldier: 0.38, novice: 0.24, sister: 0.16, accepted: 0.02, warder: 0.1, townswoman: 0.1 }, share: 1, locals: 0 },
+  'rebel-lake': { folk: 'tar-valon', looks: { sister: 0.5, warder: 0.5 }, share: 1, locals: 0 },
+  'salidar-camp': { folk: 'tar-valon', looks: { soldier: 0.94, warder: 0.03, sister: 0.03 }, share: 1, locals: 0 },
+};
+/** Once the army has moved up round the sisters. */
+const RINGED: Held = { folk: 'tar-valon', looks: { novice: 0.45, soldier: 0.2, sister: 0.12, accepted: 0.03, townswoman: 0.07, townsman: 0.05, warder: 0.08 }, share: 1, locals: 0 };
 export function heldAt(place: string, now: When = START): Held | undefined {
+  if (place in CAMPERS) return stateOf(place, now) === 'ringed' ? RINGED : CAMPERS[place];
   if (place !== 'falme') return undefined;
   const day = stateOf('falme-day', now);
   return day === 'battle' || day === 'fog' ? FIGHT : day === 'flight' ? AFTER : stateOf('falme-held', now) === 'gone' ? undefined : HELD;
