@@ -87,10 +87,17 @@ export interface GroundData {
   own?: boolean;
   /** Triangles to stand on, if they are not those that are drawn. */
   footing?: ArrayLike<number>;
+  /** One goes through it: leaves, flames, light, steam. All else is solid. */
+  soft?: boolean;
   /** A room in the ground. x and z as in the model, and the eye's height above the sea. */
   cave?: (x: number, z: number, ft: number) => Cave | null;
 }
 export const groundData = (o: Object3D) => o.userData as GroundData;
+const SOFT: readonly Role[] = ['leaf', 'glow', 'blighted'];
+/** Marks a mesh that nobody bumps into, by what it is made of. */
+export const madeOf = <T extends Object3D>(role: string, mesh: T): T => { if ((SOFT as readonly string[]).includes(role)) groundData(mesh).soft = true; return mesh; };
+/** Ground is stood on, clouds and light are flown through, and the rock round a cave keeps one in by its own rules. All else of a model stops the camera. */
+export const isSolid = (o: Object3D) => { const { soft, exaggerated, cave } = groundData(o); return !soft && !exaggerated && !cave; };
 /** Seats one object at once. For tests. */
 export const seatNow = (o: Object3D, ground: Ground) => { const { reseat } = groundData(o); if (reseat) finish(reseat(ground))(); };
 
@@ -180,13 +187,13 @@ export class Kit {
   *build(style: StylePack): Steps<Group> {
     const out = new Group();
     for (const [role, list] of this.parts) {
-      const mesh = new Mesh(yield* merged(list), style.material(role));
+      const mesh = madeOf(role, new Mesh(yield* merged(list), style.material(role)));
       out.add(mesh);
       yield;
     }
     for (const { dye, shape, m } of this.cloths) { out.add(new Mesh(yield* merged([{ shape, m }]), style.material('sail', { tint: style.dyes[dye] }))); yield; }
     for (const { role, shape, list } of this.crowds) {
-      const g = shape.clone().deleteAttribute('uv'), mesh = new Instances(g, style.material(role, { place: inMesh }), list.length);
+      const g = shape.clone().deleteAttribute('uv'), mesh = madeOf(role, new Instances(g, style.material(role, { place: inMesh }), list.length));
       for (const [i, m] of list.entries()) { mesh.setMatrixAt(i, m); if (i % 500 === 499) yield; }
       mesh.show(list.length);
       out.add(mesh.bound());

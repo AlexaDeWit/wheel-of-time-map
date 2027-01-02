@@ -9,7 +9,7 @@ import { raiseBuilding } from '../kits/plots';
 import { formOf, shaped, type Corners } from '../kits/shapes';
 import { isThere } from '../story/changes';
 import type { When } from '../story/when';
-import { groundData, type Steps } from './kit';
+import { groundData, madeOf, type Steps } from './kit';
 
 /** How light each part is, its seed, and how far it comes first where it shares a plane with another: docs/ENGINE.md, "Depth". */
 const own = () => attribute<'vec3'>('aPart', 'vec3');
@@ -42,7 +42,7 @@ export function* recipe(kit: CultureKit, id: string, { x, y, z, turn }: { x: num
     const g = new BufferGeometry(), [role, dye] = mat.split('|');
     for (const [name, list] of [['position', s.at], ['normal', s.out], ['aPart', s.part]] as const) g.setAttribute(name, new BufferAttribute(Float32Array.from(list), 3));
     g.computeBoundingSphere();
-    const mesh = new Mesh(g, style.material(role as Role, { place: toned, ...(dye && { tint: style.dyes[dye as Dye] ?? style.biomeColor[Number(dye) as Biome] }) }));
+    const mesh = madeOf(role, new Mesh(g, style.material(role as Role, { place: toned, ...(dye && { tint: style.dyes[dye as Dye] ?? style.biomeColor[Number(dye) as Biome] }) })));
     groundData(mesh).own = true;
     out.add(mesh);
     yield;

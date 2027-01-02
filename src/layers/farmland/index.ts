@@ -15,11 +15,13 @@ import { sceneUniforms, turned, warm, type F, type V3 } from '../../core/shader'
 import { BEASTS, type Beast } from '../../farmland/crops';
 import { herds } from '../../farmland/herds';
 import { isWorked, plotsOf, unbend, type Plot } from '../../farmland/plots';
-import { fieldsOf, squaresNear, standingIn, TREES, type Fields, type Kind } from '../../farmland/standing';
+import { fieldsOf, squaresNear, standingIn, TREES, type Fields, type Kind, type Standing } from '../../farmland/standing';
 import { cutStock, sizeOfStock, STOCK } from '../../farmland/stock';
 import { roomOf, type Room } from '../../trees/clear';
 import { dyeTrees, geometry, grownTree, levelAt, LUSH, shapeAt, shapesOf, wind } from '../../trees/grow';
 import { sizeOf } from '../../trees/species';
+import { laySolids, type Source } from '../../core/solids';
+import { bole } from '../settlements/solid';
 import { footprints, inSpots, onFootprint, sector } from '../settlements/footprint';
 import { coverAt } from '../settlements/site';
 
@@ -37,7 +39,7 @@ const SLOTS = { low: 420, mid: 640, high: 1_000 } as const, SLICE_MS = { low: 1,
 const HELD = 64, FIELDS = 12;
 
 /** A field's low things, or its trees. */
-interface Patch { plot: Plot; i: number; j: number; tall: boolean; key: string; /** Its middle, and miles from there to its corners. */ x: number; y: number; r: number; elev: number; slots: number[]; stale: boolean; /** Bit k for kind k. */ kinds: number }
+interface Patch { plot: Plot; i: number; j: number; tall: boolean; key: string; /** Its middle, and miles from there to its corners. */ x: number; y: number; r: number; elev: number; slots: number[]; stale: boolean; /** Bit k for kind k. */ kinds: number; /** What stands in it once more on the page, while the camera is in it. */ solid?: Float32Array }
 const uFar = uniform(1).setGroup(renderGroup), uReach = uniform(1).setGroup(renderGroup), uDetail = uniform(new Vector3()).setGroup(renderGroup);
 const sizes = KINDS.map((k) => [...((TREES as readonly string[]).includes(k) ? sizeOf(k as (typeof TREES)[number]) : sizeOfStock(k as (typeof STOCK)[number]))] as [number, number]);
 const uSizes = uniformArray(sizes.map((s) => new Vector2(...s).multiplyScalar(FT)), 'vec2');
@@ -92,9 +94,9 @@ function fieldsIn(i: number, j: number): Patch[] {
   return all;
 }
 
-/** Sets up what stands in a field. */
-function grow(c: Patch) {
-  const mid: XY = [c.x, c.y], known = new Map<number, boolean>(), e: [number, number] = [0, 0];
+/** What stands in a field, where the ground lets it. */
+function found(c: Patch) {
+  const known = new Map<number, boolean>();
   const worked = (q: Plot) => {
     let yes = known.get(q.node);
     if (yes === undefined) { const m = unbend(c.i + q.x0 + q.w / 2, c.j + q.y0 + q.h / 2); known.set(q.node, (yes = isWorked(m[0], m[1], coverAt(ctx.terrain, m)?.tilled ?? 0))); }
@@ -113,10 +115,35 @@ function grow(c: Patch) {
     const k = 0.018 / Math.max(0.018, Math.hypot(c.x - x, c.y - y)), at = (way: number) => (coverAt(ctx.terrain, [x + (c.x - x) * k * way, y + (c.y - y) * k * way])?.tilled ?? 0) > 0;
     return at(1) || at(-1);
   };
+  return standingIn(fields, c.plot, c.i, c.j, worked, c.tall).filter((s) => tilled(s) && free([s.x, s.y], 7));
+}
+const isBeast = (s: { kind: string }) => (BEASTS as readonly string[]).includes(s.kind);
+/** Writes down a thing in a field: FIELDS numbers. */
+function row(c: Patch, s: Standing, into: Float32Array, o: number) {
+  const d = 5 * FT, p: XY = [s.x, s.y], rise = (dx: number, dy: number) => ctx.terrain.elevFt([s.x + dx * d, s.y + dy * d]), slope = (v: number) => (c.tall ? 0 : Math.min(1.2, Math.max(-1.2, v / 10)));
+  into.set([s.x - c.x, ctx.terrain.elevFt(p) * FT, c.y - s.y, s.size, -s.turn, KINDS.indexOf(s.kind), s.shade, s.seed, slope(rise(1, 0) - rise(-1, 0)), slope(rise(0, -1) - rise(0, 1)), 0, 0], o);
+}
+/** What of a thing is in the camera's way: walls, rails and haycocks as they are from afar, and the boles of trees. Hedges are leaves. */
+const skins = KINDS.map((k) => (k === 'hedge' ? null : (STOCK as readonly string[]).includes(k) ? cutStock(k as (typeof STOCK)[number], 0).at : bole()));
+const solids: Source = (a, put) => {
+  const far = a.reach * FT, x = ctx.flight.pos[0] + wrapNear(a.p[0] - ctx.flight.pos[0]), y = a.p[1];
+  for (const c of patches.values()) {
+    if (!c.slots.length || Math.hypot(c.x - x, c.y - y) > c.r + far * 1.5 || Math.abs(a.ft - c.elev) > 400 + a.reach) continue;
+    const rows = (c.solid ??= (() => { const all = found(c).filter((s) => !isBeast(s)), own = new Float32Array(all.length * FIELDS); all.forEach((s, k) => row(c, s, own, k * FIELDS)); return own; })());
+    for (let o = 0; o < rows.length; o += FIELDS) {
+      const dx = (rows[o] + c.x - x) * FEET_PER_MILE, dz = (rows[o + 2] + y - c.y) * FEET_PER_MILE, kind = rows[o + 5], skin = skins[kind];
+      if (!skin || Math.abs(dx) > a.reach + 20 || Math.abs(dz) > a.reach + 20) continue;
+      const w = sizes[kind][0] * rows[o + 3], u = Math.cos(rows[o + 4]) * w, v = Math.sin(rows[o + 4]) * w, lean = (e: number, s: number) => e * rows[o + 8] + s * rows[o + 9];
+      put(skin, [u, lean(u, v), v], [0, sizes[kind][1] * rows[o + 3], 0], [-v, lean(-v, u), u], [dx, rows[o + 1] * FEET_PER_MILE - a.ft, dz]);
+    }
+  }
+};
+/** Sets up what stands in a field. */
+function grow(c: Patch) {
   c.stale = false;
-  c.elev = ctx.terrain.elevFt(mid);
-  const found = standingIn(fields, c.plot, c.i, c.j, worked, c.tall).filter((s) => tilled(s) && free([s.x, s.y], 7)), isBeast = (s: { kind: string }) => (BEASTS as readonly string[]).includes(s.kind), beasts = found.filter(isBeast);
-  const all = found.filter((s) => !isBeast(s)), need = Math.ceil(all.length / HELD);
+  c.solid = undefined;
+  c.elev = ctx.terrain.elevFt([c.x, c.y]);
+  const here = found(c), beasts = here.filter(isBeast), all = here.filter((s) => !isBeast(s)), need = Math.ceil(all.length / HELD);
   if (beasts.length) herds.set(c.key, beasts.map(({ kind, x, y, turn, size, seed }) => ({ kind: kind as Beast, x, y, ft: ctx.terrain.elevFt([x, y]), turn, size, seed }))); else herds.delete(c.key);
   while (c.slots.length > need) pool.give(c.slots.pop()!);
   while (c.slots.length < need) { const slot = pool.take(); if (slot < 0) break; c.slots.push(slot); }
@@ -124,9 +151,9 @@ function grow(c: Patch) {
   c.slots.forEach((slot, n) => {
     out.fill(0);
     for (let k = 0; k < HELD && n * HELD + k < all.length; k++) {
-      const s = all[n * HELD + k], kind = KINDS.indexOf(s.kind), d = 5 * FT, p: XY = [s.x, s.y], rise = (dx: number, dy: number) => { e[0] = s.x + dx * d; e[1] = s.y + dy * d; return ctx.terrain.elevFt(e); }, slope = (v: number) => (c.tall ? 0 : Math.min(1.2, Math.max(-1.2, v / 10)));
-      c.kinds |= 1 << kind;
-      out.set([s.x - c.x, ctx.terrain.elevFt(p) * FT, c.y - s.y, s.size, -s.turn, kind, s.shade, s.seed, slope(rise(1, 0) - rise(-1, 0)), slope(rise(0, -1) - rise(0, 1)), 0, 0], k * FIELDS);
+      const s = all[n * HELD + k];
+      c.kinds |= 1 << KINDS.indexOf(s.kind);
+      row(c, s, out, k * FIELDS);
     }
     pool.send(slot, out);
   });
@@ -168,7 +195,7 @@ const farmland: Layer = {
       for (const p of patches.values()) { const r = p.r + 0.1, x = (x0 + x1) / 2 + wrapNear(p.x - (x0 + x1) / 2); if (x + r > x0 && x - r < x1 && p.y - r < y1 && p.y + r > y0) p.stale = true; }
       spot = [Infinity, 0];
     };
-    stops = [c.terrain.onRefine(stale), onFootprint((_, was, now) => { for (const f of was ? [was, now] : [now]) { const r = Math.max(f.fields, f.houses); stale(f.pos[0] - r, f.pos[1] - r, f.pos[0] + r, f.pos[1] + r); } })];
+    stops = [laySolids(solids), c.terrain.onRefine(stale), onFootprint((_, was, now) => { for (const f of was ? [was, now] : [now]) { const r = Math.max(f.fields, f.houses); stale(f.pos[0] - r, f.pos[1] - r, f.pos[0] + r, f.pos[1] + r); } })];
     pool.flush(c.renderer); // the buffers are made now, not on the way
   },
   update(f) {

@@ -7,6 +7,8 @@ import { houseOf, waysIn } from '../core/doors';
 import { bound } from '../core/bound';
 import { caveAt, deckAt, openDeck } from '../core/caves';
 import { standingFt } from '../core/ground';
+import { solidity, Surroundings } from '../core/solids';
+import { EXAGGERATION } from '../core/scale';
 import { isBlocked } from '../layers/settlements/footprint';
 import { Controls } from './controls';
 import { Door } from './door';
@@ -21,6 +23,8 @@ import { RAD } from './view';
 export interface FlightService extends Flight {
   /** Puts the camera somewhere at once. For scripts that fly a fixed route. */
   place(p: XY, clearMiles: number, headingDeg: number, pitchDeg: number): void;
+  /** Is what looks solid solid? Scripts that hold a key and must come out at the same place each time say no. */
+  solid: boolean;
   /** The same for a pose, also in a room. */
   put(pose: Pose): void;
   /** Lets a ride steer until it gives null. True if it got there, false if a hand or another flight took over. */
@@ -39,6 +43,9 @@ let controls: Controls;
 let gestures: Gestures;
 let landing: Landing;
 let indoors: Indoors;
+let around: Surroundings;
+/** A height in the scene as feet above the sea. */
+const feet = (y: number) => (y * FEET_PER_MILE) / EXAGGERATION;
 let door: Door;
 let notice: Notice;
 let enabled = true;
@@ -69,6 +76,8 @@ async function outside(then?: () => unknown): Promise<void> {
   await then?.();
 }
 let leaving = false;
+/** Seconds of pushing down onto a roof that take one into the street. */
+const SUNK = 0.7;
 /** In by the nearest door, or out again. */
 function goThrough() {
   takeOver();
@@ -134,6 +143,8 @@ const service: FlightService = {
     gestures.enabled = controls.enabled = door.enabled = on;
     if (!on) { dropKeys(); takeOver(); landing.cancel(); }
   },
+  get solid() { return solidity.on; },
+  set solid(on) { solidity.on = on; },
   place(p, clear, heading, pitch) { takeOver(); landing?.cancel(); rig?.place(p, clear, heading, pitch); indoors?.settle(true); },
   put(pose) { takeOver(); landing?.cancel(); rig?.set(pose); indoors?.settle(true); },
   land(p, heading) { takeOver(); return rig ? outside(() => landing.land(p, heading)) : Promise.resolve(); },
@@ -161,9 +172,11 @@ const flight: ServiceLayer<FlightService> = {
   name: 'flight', service,
   init(c) {
     ctx = c;
-    indoors = new Indoors(() => rig, (p) => standingFt(ctx.terrain, p), isBlocked);
+    indoors = new Indoors(() => rig, (p) => standingFt(ctx.terrain, p, rig && feet(rig.y)), isBlocked);
     const { signal } = off, mine = new Rig(c.world.meta, globe!, (p) => indoors.groundFt(p), (p) => indoors.blocked(p), (p, ft) => (indoors.covers(p) ? null : caveAt(p, ft)), deckAt);
     rig = mine;
+    mine.solids = around = new Surroundings((a, b) => mine.way(a, b));
+    mine.gap = indoors.gap;
     open(mine, c.camera);
     c.camera.rotation.order = 'YXZ';
     const still = matchMedia('(prefers-reduced-motion: reduce)');
@@ -198,8 +211,12 @@ const flight: ServiceLayer<FlightService> = {
     if (next) rig.lead(next, dt);
     else {
       if (led) { const { done } = led; led = null; done(true); }
+      const from = rig.pos, steered = steer.ahead || steer.side;
       rig.step(dt, steer);
+      if (steered && !rig.travelling) indoors.usher(...rig.way(from, rig.pos));
+      if (rig.sunk > SUNK) { rig.sunk = 0; takeOver(); void landing.land(rig.pos); }
     }
+    if (next || rig.travelling || house.indoors) around.forget(); else around.look(rig.pos, feet(rig.y), feet(rig.clear));
     const down = landing.goal; // further on than the trip, which ends above the town
     bound.to = down ? { pos: down, up: rig.groundAt(down) + MIN_CLEAR } : rig.destination;
     indoors.settle();
