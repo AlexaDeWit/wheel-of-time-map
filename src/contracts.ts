@@ -1,6 +1,7 @@
 // Shared contracts for the fly-through. Owned by the foundation piece (F).
 // Everyone imports from here; nobody else edits it. Ask F's thread for a change.
 import type { Crop } from './farmland/crops';
+import type { Stock } from './farmland/stock';
 import type { Herb } from './trees/herbs';
 import type { Species } from './trees/species';
 import type { Camera, Material, Node, Object3D, Scene, Texture, WebGPURenderer } from 'three/webgpu';
@@ -223,6 +224,8 @@ export interface StylePack {
   crops: Record<Crop, readonly [string, string]>;
   /** What grows at their feet and in open country, as in src/trees/herbs.ts: its blades or leaves, those of some, and its flowers or stalks. */
   herbs: Record<Herb, readonly [blades: string, others: string, accent: string]>;
+  /** What stands in and round the fields, as in src/farmland/stock.ts: its body, that of some, and its face and legs. */
+  stock: Record<Stock, readonly [body: string, others: string, accent: string]>;
   /** What grows in the Blight, by part, as in src/layers/blight/plants.ts, and the lights that drift over it by night. */
   blight: Record<'blade' | 'sawleaf' | 'leaf' | 'yellow' | 'black' | 'bloom' | 'heart' | 'vine' | 'light' | 'blue' | 'red' | 'stone' | 'gleam', string>;
   roads: { color: string; dash?: [number, number] };
