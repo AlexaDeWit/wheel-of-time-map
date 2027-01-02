@@ -5,10 +5,10 @@ import { Biome, FEET_PER_MILE, type Ctx, type Harbour, type Line, type Place, ty
 import { SHIPS, type Name } from '../../src/kits/ships/vessels';
 import { HARBOURS as RINGS, QUAY_FT } from '../../src/landmarks/white-tower/plan';
 import { hashText, seeded } from '../../src/layers/settlements/random';
-import { distance, linesNear, survey, type Stretch } from '../../src/layers/settlements/site';
+import { distance, linesNear, standing, type Stretch } from '../../src/layers/settlements/stand';
 import { isTown, radiusFt } from '../../src/layers/settlements/size';
 import { standAt } from '../../src/layers/landmarks/place';
-import whiteBridge from '../../src/landmarks/white-bridge';
+import { whiteBridge } from '../../src/landmarks/white-bridge/plan';
 import { Course } from '../../src/layers/water/course';
 import { Ground } from '../roads/roads';
 
@@ -139,7 +139,7 @@ export const coursesOf = (lines: Line[], lap: number, river?: string) => lines.f
 export function waterAt(ctx: Ctx, ground: Ground, place: Place, all: Line[], river?: string): Water | null {
   const { pos } = place, R = radiusFt(place), lap = ctx.world.meta.xMax - ctx.world.meta.xMin;
   let shift: [number, number] = [0, 0];
-  for (const steps = survey(ctx, pos, R, [], !!place.landmark); ;) { const s = steps.next(); if (s.done) { shift = s.value.shift; break; } }
+  for (const steps = standing(ctx, pos, R, !!place.landmark); ;) { const s = steps.next(); if (s.done) { shift = s.value.shift; break; } }
   const roads = linesNear(ctx, pos, R * 2 + 6000).filter((l) => l.type === 'road');
   const world = (x: number, z: number): XY => [pos[0] + x / FEET_PER_MILE, pos[1] - z / FEET_PER_MILE], local = (p: { x: number; y: number }): [number, number] => { const dx = p.x - pos[0]; return [(dx - Math.round(dx / lap) * lap) * FEET_PER_MILE, (pos[1] - p.y) * FEET_PER_MILE]; };
   // The great bridge of Whitebridge is a model of its own, set across the river as the landmarks layer does it.

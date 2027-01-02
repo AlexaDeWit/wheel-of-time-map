@@ -133,7 +133,7 @@ export function cultureOf(p: { culture: string; region: string | null; type: str
  *
  *  Radii are in feet and at real size. Those of the great cities are in world/cities.json, with what each rests on. */
 export interface Own {
-  radius?: number; walls?: number[]; wall?: Partial<Kit['wall']>; kit?: Partial<Kit>;
+  walls?: number[]; wall?: Partial<Kit['wall']>; kit?: Partial<Kit>;
   /** The middle of town: an open square or green, in feet. */
   heart?: number;
   /** A finer quarter inside: its share of the radius and what it is built of. */
@@ -145,8 +145,6 @@ export interface Own {
   outside?: Look;
 }
 export const own: Record<string, Own> = {
-  // Streets in tar-valon.ts. The landmark model brings everything else.
-  'tar-valon': { radius: 26_000 },
   // Gray silver-streaked wall with round towers; a white Inner City of purple, white and gold domes; Low Caemlyn
   // outside. The wall's height is a guess.
   caemlyn: { wall: { height: 50, thick: 16, shade: 1.28 }, inner: { radius: 0.25, high: 38, body: ['whitestone'], roof: ['whitestone', PLUM, OCHRE] }, kit: { marks: ['palace', 'domes', 'spires'], markRoof: [OCHRE, PLUM, 'whitestone'] }, outside: ANDOR },
@@ -162,26 +160,18 @@ export const own: Record<string, Own> = {
   // Three tall ringwalls.
   chachin: { walls: [1, 0.68, 0.38] },
   'shol-arbela': { kit: { marks: ['bells', 'bells', 'bells', 'palace'] } },
-  'fal-dara': { radius: 1900, wall: { height: 50, thick: 18 } }, samara: { wall: { height: 30, thick: 12 } },
+  'fal-dara': { wall: { height: 50, thick: 18 } }, samara: { wall: { height: 30, thick: 12 } },
   godan: { kit: { walled: ['town'] } },
   // A log wall nearly twenty feet high with timber watchtowers; stone and wood under slate and tile, no thatch.
-  baerlon: { radius: 1900, wall: { mat: 'wood', height: 20, thick: 6, tower: 'square', every: 420 }, kit: { body: ['wood', 'stone'], roof: ['roof', SLATE], marks: [] } },
+  baerlon: { wall: { mat: 'wood', height: 20, thick: 6, tower: 'square', every: 420 }, kit: { body: ['wood', 'stone'], roof: ['roof', SLATE], marks: [] } },
   // Tall brick and stone houses round a paved square at the bridge foot.
-  whitebridge: { radius: 1900, heart: 260, kit: { body: [BRICK, 'stone'], storeys: [2, 3] } },
-  aringill: { radius: 1500 }, 'four-kings': { radius: 1000, kit: { walled: [], body: ['wood', 'wall'], marks: [] } }, // no palace: inns, stables and wagon yards
-  // Laid out by hand in emonds-field.ts. The radius reaches from the Wagon Bridge past the last houses.
-  'emonds-field': { radius: 1100 }, 'watch-hill': { radius: 560 },
+  whitebridge: { heart: 260, kit: { body: [BRICK, 'stone'], storeys: [2, 3] } },
+  'four-kings': { kit: { walled: [], body: ['wood', 'wall'], marks: [] } }, // no palace: inns, stables and wagon yards
   // Close-set houses on tall redstone footings, above the floods.
-  'taren-ferry': { radius: 480, kit: { body: [BRICK, 'wood'], gap: 6, storeys: [2, 3] } },
-  abila: { heart: 170, kit: { walled: [], storeys: [2, 4] } }, sienda: { kit: { walled: [] } }, tremonsien: { radius: 620 },
-  jurador: { radius: 1700 }, maderin: { radius: 2000, kit: { body: [BRICK, BRICK, 'stone'], storeys: [3, 4] } },
-  malden: { radius: 1300, kit: { body: ['wood', 'stone'], roof: [SLATE], marks: ['keep'] } },
-  'cold-rocks-hold': { radius: 1700 },
+  'taren-ferry': { kit: { body: [BRICK, 'wood'], gap: 6, storeys: [2, 3] } },
+  abila: { heart: 170, kit: { walled: [], storeys: [2, 4] } }, sienda: { kit: { walled: [] } },
+  maderin: { kit: { body: [BRICK, BRICK, 'stone'], storeys: [3, 4] } },
+  malden: { kit: { body: ['wood', 'stone'], roof: [SLATE], marks: ['keep'] } },
   // Thirteen fortresses of unpolished black marble. Standing them in a ring is a guess.
   imfaral: { kit: { marks: ['black-towers', 'palace'] } },
-  'shadar-logoth': { radius: 5200 },
-  // To the corners of its wall, two miles on a side.
-  'black-tower': { radius: 7600 },
 };
-/** Never drawn here: a landmark's own model fills them, hardly anything is left to see, or, for Rhuidean, fog hides it. */
-export const absent = new Set(['stone-of-tear', 'manetheren-city', 'rhuidean']);
