@@ -46,7 +46,7 @@ def near_coast(geometry, places):
 
 def coast_tag(geometry, places, lines):
     """What coasts.json was drawn from, so that a stale one is noticed."""
-    told = [[f for f in geometry if f["kind"] in ("land", "river", "range", "cliff")],
+    told = [[{k: v for k, v in f.items() if k not in ("spurs", "bare")} for f in geometry if f["kind"] in ("land", "river", "range", "cliff")],
             [[p["type"] == "island", p["pos"]] for p in near_coast(geometry, places)], [ln["points"] for ln in lines if ln["type"] == "road"]]
     return hashlib.sha256(json.dumps(told, sort_keys=True).encode()).hexdigest()[:16]
 
@@ -94,9 +94,10 @@ def load_world(root):
 
 def build_field(w):
     eq = w["meta"].get("equatorY", -3040)
-    base = Field(w["features"], w["places"], eq, w["cities"], w["isles"])
+    roads = [ln["points"] for ln in w["lines"] if ln["type"] == "road"]
+    base = Field(w["features"], w["places"], eq, w["cities"], w["isles"], roads)
     at = {p["id"]: p["pos"] for p in w["places"]}
-    spots = [(*at[s["placeId"]], s["radiusMiles"], Field(w["features"] + extra, w["places"], eq, w["cities"], base.isles)) for s, extra in w["spots"]]
+    spots = [(*at[s["placeId"]], s["radiusMiles"], Field(w["features"] + extra, w["places"], eq, w["cities"], base.isles, roads)) for s, extra in w["spots"]]
     return base, Layered(base, spots)
 
 

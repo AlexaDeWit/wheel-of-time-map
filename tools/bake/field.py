@@ -69,8 +69,8 @@ def polyline(points, *defaults):
 
 
 class Field:
-    def __init__(self, features, places=(), equator_y=-3040.0, cities=None, isles=()):
-        """`features` and `isles` as in docs/WORLD.md."""
+    def __init__(self, features, places=(), equator_y=-3040.0, cities=None, isles=(), roads=()):
+        """`features` and `isles` as in docs/WORLD.md. `roads` are their given points, which side ranges stay off."""
         self.equator_y = equator_y
         by = {}
         for f in features:
@@ -103,12 +103,15 @@ class Field:
         self.uplands = [(float(f["elevFt"]), float(f.get("edgeMiles", 60)),
                          Rings([smooth_ring(f["ring"])], 2 * float(f.get("edgeMiles", 60)))) for f in by.get("upland", [])]
         courses = [polyline(f["path"], 0.1)[:, :2] for f in by.get("river", [])]
+        drawn = [self._drawn_river(f)[:, :2] for f in by.get("river", [])]
         gaps = [f["pos"] for f in by.get("pass", [])]
         homes = [p["pos"] for p in self.places  # stedding are groves of great trees, which need low ground too
                  if p["type"] == "stedding" or p["type"] in LIVED_IN and p.get("status", "inhabited") == "inhabited"]
+        homes += [(*np.mean([p[:2] for p in f["ring"]], 0), 18.0, 0.98) for f in by.get("lake", [])]  # lakes fill low ground, not hillsides
         self.ranges = build_all([
             Range(curves.smooth_curve(polyline(f["path"], 1500 if f.get("type") == "hills" else 9000, 30), False, 15),
-                  f.get("type") == "hills", seed_of(f["id"]), courses, gaps, homes) for f in by.get("range", [])])
+                  f.get("type") == "hills", seed_of(f["id"]), drawn, gaps, homes, *self._room_for_arms(f, by, drawn, roads))
+            for f in by.get("range", [])])
         self.plains = []
         self.isles = Isles([])
         self.plains = self._drain_plains(features, courses)
@@ -129,19 +132,23 @@ class Field:
         self._level_towns(pos)
         self._cut_passes(by.get("pass", []))
         self._fill_lakes(by.get("lake", []))
-        self._run_rivers(by.get("river", []), calm)
+        self._run_rivers(by.get("river", []))
         self.cities = self._place_cities(cities or {})
 
     # ------------------------------------------------------------ setup
     def _shore_tree(self):
         """Coast without the stretches where two land shapes overlap or a hole's edge lies at sea."""
         lines = []
+        box = {id(r): (*r[:, :2].min(0), *r[:, :2].max(0)) for r in self.land_rings}
         for group, other in ((self.land_rings, self.land_rings), (self.hole_rings, [])):
             for r in group:
                 hidden = np.zeros(len(r), bool)
                 for o in other:
                     if o is not r:
+                        (x0, y0, x1, y1), (u0, v0, u1, v1) = box[id(r)], box[id(o)]
                         for dx in (-LAP, 0, LAP):
+                            if x1 + dx < u0 or x0 + dx > u1 or y1 < v0 or y0 > v1:
+                                continue  # most islands are nowhere near each other
                             hidden |= curves.in_ring(o, r[:, 0] + dx, r[:, 1])
                 if group is self.land_rings and self.holes:
                     hidden |= self.holes.inside(wrap_x(r[:, 0]), r[:, 1])
@@ -176,6 +183,33 @@ class Field:
                     self.drowned.append((p["id"], round(-float(s))))
                 out.append((x, y, 11.0 if island else 3.0))
         return out
+
+    def _room_for_arms(self, f, by, courses, roads):
+        """How many side ranges `f` sends out to its left and right, and a test for where they may lie."""
+        much = f.get("spurs", 0)
+        if not np.any(much):
+            return (0, 0), None
+        keep = [(*p["pos"], 0.0 if p["type"] == "stedding" else 7.0) for p in self.places if p["type"] not in ("pass", "peak")]  # x, y, miles
+        keep += [(*g["pos"], 2.0 * g.get("radiusMiles", 8)) for g in by.get("pass", []) + by.get("peak", [])]
+        keep += [(*p[:2], r) for p, r in ((g["pos"], g["miles"]) for g in f.get("bare", []))]
+        for lines, miles in ((courses, 4.0), ([g["ring"] + g["ring"][:1] for g in by.get("lake", [])], 12.0), (roads, 4.0), ([g["path"] for g in by.get("pass", []) if "path" in g], 12.0),
+                             ([c["path"] for c in by.get("cliff", [])], 8.0), ([r["path"] for r in by["range"] if r is not f], 8.0)):
+            for line in lines:
+                keep += [(*p[:2], miles) for p in curves.roughen([q[:2] for q in line], 0, 8, 0)]
+        keep = np.array(keep, float)
+        tree = cKDTree(np.column_stack([wrap_x(keep[:, 0]), keep[:, 1]]))
+
+        def clear(x, y, miles):
+            x = wrap_x(x)
+            if not all((np.hypot(wrap_x(keep[k, 0] - a), keep[k, 1] - b) > m + keep[k, 2]).all()
+                       for a, b, m, k in zip(x, y, miles, tree.query_ball_point(np.column_stack([x, y]), miles + keep[:, 2].max())) if k):
+                return False
+            if self.shore and (self.shore.tree.query(np.column_stack([x, y]))[0] < miles + 6).any():
+                return False
+            a, b = x[::3], y[::3]  # clear of the edge, so a few points tell which side of it all are on
+            return bool((self._raw_shore(a, b) > 0).all()) and not any(curves.in_ring(np.array(g["ring"] + g["ring"][:1], float), a, b).any()
+                                                                       for g in by.get("lake", []))
+        return np.broadcast_to(much, 2), clear
 
     def _foot(self, pos):
         """Height of the ground a peak stands on, so that its top ends up at the height asked for."""
@@ -243,13 +277,15 @@ class Field:
             self.lakes.append([f["id"], r, max(4.0, float(level))])
             self.lake_rings[f["id"]] = ring
 
-    def _run_rivers(self, feats, calm):
+    def _drawn_river(self, f):
+        line = polyline(f["path"], 0.1)
+        line[:, 0] = np.unwrap(line[:, 0], period=LAP)
+        return natural(line, False, 0.16, seed_of(f["id"]), self.calm)
+
+    def _run_rivers(self, feats):
         lines, left = {}, {f["id"]: f for f in feats}
         for f in feats:
-            line = polyline(f["path"], 0.1)
-            line[:, 0] = np.unwrap(line[:, 0], period=LAP)
-            line = natural(line, False, 0.16, seed_of(f["id"]), calm)
-            lines[f["id"]] = curves.roughen(line, 0, 1.0, 0)
+            lines[f["id"]] = curves.roughen(self._drawn_river(f), 0, 1.0, 0)
         starts = {}  # an arm of a delta, or a channel round an island, starts on another river
         for i, p in lines.items():
             for j, q in lines.items():
@@ -618,9 +654,13 @@ class Field:
                 d = rings.signed(x[idx], y[idx])
                 near.append((idx, d, level, smooth((25 + d) / 15)))  # land farther off keeps its own shape
                 lake[idx[d > 0]] = True
-        # Every shore is raised before any is cut down, so the order of the lakes is nothing.
+        # Every shore is raised before any is cut down, so the order of the lakes is nothing. A high lake doesn't raise the
+        # slopes that lead down to a lower one, by the same slope that _raise_lakes() leaves between them.
+        most = np.full(len(x), np.inf)
+        for idx, d, level, _ in near:
+            most[idx] = np.minimum(most[idx], level + 5 * smooth(-d) + 12 * np.maximum(-d, 0) ** 1.15)
         for idx, d, level, share in near:
-            h[idx] = blend(h[idx], np.maximum(h[idx], level + 5 * smooth(-d)), share)
+            h[idx] = blend(h[idx], np.maximum(h[idx], np.minimum(level + 5 * smooth(-d), most[idx])), share)
         for idx, d, level, share in near:
             bank = level + 8 + (25 + bulk[idx] / 14) * np.maximum(-d, 0) ** 1.15
             h[idx] = blend(h[idx], np.minimum(h[idx], bank), share)
@@ -723,6 +763,9 @@ class Field:
         line = np.interp(lat, *zip(*SNOWLINE)) * (1 + 0.16 * fbm(x, y, 21, step, 85))
         keep = np.isin(biome, [B.BlastedLands, B.Ice])
         high = ~keep & (h > 0.62 * line) & (bulk > 1200)
+        # Below the tree line, crests and crags that stand out over the slopes round them are bare too, so that side
+        # ranges show from far away as they do from near. `bulk` is half again the height of those slopes.
+        high |= ~keep & (h > 0.32 * line) & (bulk > 1500) & (h > 600 + 0.75 * bulk) & (biome != B.Desert)
         biome[high] = B.Rock
         known[high] = np.nan
         white = ~keep & (h > line) & (biome != B.Desert)
