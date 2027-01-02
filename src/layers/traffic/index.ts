@@ -8,9 +8,9 @@ import { isFilled } from '../../core/pad';
 import { padsOf } from '../../core/pads';
 import { eyed, instance, Instances, styledMaterial, surface, turned, warm, type F, type V3 } from '../../core/shader';
 import trade from '../../../world/trade.json';
-import { crossing } from '../roads/crossings';
+import { landings } from '../roads/landings';
 import { Course } from '../water/course';
-import { Ferry, seedOf } from './ferries';
+import { Ferry } from './ferries';
 import { Fishing } from './fishing';
 import type { Cut } from './cut';
 import type { Cuts } from './hulls';
@@ -81,17 +81,10 @@ export function* fleets(world: Ctx['world'], flat: { elevFt(p: XY): number }): G
     if (by) legs.unshift({ course: by, from: clear(by, (yield* nearest(by, a.pos, lap)).s, by.length, a.pos), to: by.length });
     yield* sail(new Track(legs, lap), r, 0);
   }
+  for (const land of yield* landings(world, flat)) yield* new Ferry(land, lap, flat).fleets();
   for (const f of trade.ferries) {
-    const c = river(f.river), at = place(f.near), l = 'road' in f && world.lines.find((o) => o.id === f.road);
-    if (l && c) { // one boat in the way of the road, for travellers, and others on both sides of it
-      const met = (yield* crossing([new Course(l, lap, flat)], [c], lap))[0];
-      if (!met) continue;
-      const ferry = new Ferry(met, seedOf(f.id), lap, flat);
-      yield* ferry.boat.fleet.track.ready();
-      yield ferry.boat;
-      if (f.boats > 1) { const track = ferry.track(lap); yield* track.ready(); yield new Trips({ ...ferry.boat.fleet, track, count: f.boats - 1, seed: seedOf(f.id) + 0.21 }); }
-      continue;
-    }
+    if ('road' in f) continue; // above
+    const c = river(f.river), at = place(f.near);
     if (!c || !at) continue;
     const { s } = yield* nearest(c, at.pos, lap), p = c.place(s), out = p.halfWidth - 70 * FT;
     const across = new Course({ id: f.id, name: '', type: 'river', importance: 5, confidence: 'high', points: [-out, out].map((w) => [p.x + p.nx * w, p.y + p.ny * w, p.own, 0]) }, lap, flat);

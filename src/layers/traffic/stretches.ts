@@ -7,7 +7,8 @@ import { WIDEST } from '../roads/span';
 import { crossing } from '../roads/crossings';
 import { isTown, radiusFt } from '../settlements/size';
 import { Course } from '../water/course';
-import { Ferry, Passage, seedOf } from './ferries';
+import { landings, toldOf } from '../roads/landings';
+import { Ferry, Passage } from './ferries';
 import { Round, SORTS, spread, train, type Party } from './rounds';
 
 /** Miles past the edge of a town, and of a village, where its traffic turns round. */
@@ -18,6 +19,8 @@ const SHORT = 0.35, MARKET = 11;
 const BANK = 0.5;
 /** A stretch shorter than this stays empty. */
 const LEAST = 2.5;
+/** Miles of road that they need beyond the water. */
+const ROOM = 0.45;
 /** Miles between the riders of a ferry and the others, where both turn. */
 const CLEAR = 0.25;
 /** Two roads closer than this, in miles, are one. */
@@ -36,6 +39,7 @@ export function* wayfarers(world: Ctx['world'], flat: { elevFt(p: XY): number })
   yield;
   const spans = world.places.filter((p) => p.landmark?.includes('bridge') || /\bferry\b/i.test(`${p.name} ${p.look} ${p.terrain}`));
   const cells = new Map<string, XY[]>(), cell = (x: number, y: number) => `${Math.round((x - Math.floor((x - xMin) / lap) * lap) / 0.25)},${Math.round(y / 0.25)}`;
+  const all = yield* landings(world, flat);
   let seed = 0;
   for (const r of trade.roads) {
     const road = course(r.id);
@@ -55,20 +59,21 @@ export function* wayfarers(world: Ctx['world'], flat: { elevFt(p: XY): number })
     for (const [x, y] of taken) { const k = cell(x, y), all = cells.get(k); if (all) all.push([x, y]); else cells.set(k, [[x, y]]); }
     // Water. One goes over it only where there is a bridge to go over.
     yield;
-    const bridges: number[] = [], landings: Ferry[] = [];
+    const bridges: number[] = [], ferries: Ferry[] = [];
     for (const c of yield* crossing([road], rivers, lap)) {
-      const none = c.span > WIDEST || trade.unbridged.some((u) => u.river === c.river.line.id && u.road === r.id) || spans.some(({ pos: [x, y] }) => Math.hypot(apart(c.x, x), c.y - y) < 3);
-      const boat = trade.ferries.find((f) => 'road' in f && f.road === r.id && f.river === c.river.line.id);
-      if (boat) landings.push(new Ferry(c, seedOf(boat.id), lap, flat));
-      if (none) cuts.push({ from: c.along - c.span / 2 - BANK, to: c.along + c.span / 2 + BANK, carts: 0 }); else bridges.push(c.along);
+      const none = !!toldOf(c) || c.span > WIDEST || trade.unbridged.some((u) => u.river === c.river.line.id && u.road === r.id) || spans.some(({ pos: [x, y] }) => Math.hypot(apart(c.x, x), c.y - y) < 3);
+      const land = all.find((o) => o.c.road.line.id === r.id && o.c.river.line.id === c.river.line.id && Math.abs(o.c.along - c.along) < 0.1);
+      if (land) ferries.push(new Ferry(land, lap, flat));
+      if (none) cuts.push({ from: (land?.banks[0] ?? c.along - c.span / 2) - BANK, to: (land?.banks[1] ?? c.along + c.span / 2) + BANK, carts: 0 }); else bridges.push(c.along);
     }
     cuts.sort((a, b) => a.from - b.from);
     // The ferries' own riders. They go as far as the next town or ferry, or as far as they get in a day's errand, and have the lane to themselves.
     const own: { from: number; to: number }[] = [];
-    for (const ferry of landings) {
+    for (const ferry of ferries) {
       yield;
-      const { low, high } = ferry, far = cuts.find((o) => o.from > high)?.from ?? road.length, near = cuts.filter((o) => o.to < low).reduce((n, o) => Math.max(n, o.to), 0), bank = ferry.c.span / 2 + BANK;
-      const p = new Passage(ferry, [far - high, low - near], [ferry.c.along - bank, ferry.c.along + bank]);
+      const { banks: [low, high] } = ferry.land, far = cuts.find((o) => o.from > high)?.from ?? road.length, near = cuts.filter((o) => o.to < low).reduce((n, o) => Math.max(n, o.to), 0);
+      if (Math.min(far - high, low - near) < ROOM) continue; // a town at the landing
+      const p = new Passage(ferry, [far - high, low - near], [low - BANK, high + BANK]);
       own.push(p);
       yield Array.from({ length: p.slots }, (_, i): Party => { const mine = (seed += 0.137) % 1; return { sort: 'riders', round: p, phase: i / p.slots, seed: mine, ...train(0, 1 + Math.floor(mine * 3.6), mine) }; });
     }

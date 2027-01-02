@@ -7,7 +7,7 @@ import { standingFt } from '../../core/ground';
 import { forget, wake } from '../../core/motion';
 import { instance, Instances, turned, warm, type F, type V3 } from '../../core/shader';
 import { LIGHT, dotFt, dyed, ease, lampAt, lampShape, nightNow, own, spreadOf } from './light';
-import { DECK, type Passage } from './ferries';
+import type { Passage } from './ferries';
 import { gone, type Party, type Stand } from './rounds';
 import { wayfarers } from './stretches';
 import { LAMP, LONG, TEAMS, WHEEL, type Team, type teamsOf } from './teams';
@@ -120,8 +120,8 @@ const layer: Layer = {
           if (!crowd?.ready) continue;
           const s = d - behind * FT, p = round.at(s, aside, a), at0: XY = [p.x, p.y];
           // Over a bridge all go by what lies under the middle of the road, so that nobody hangs over its edge.
-          const mid = round.middle(s, m), aboard = round.aboard?.(s) ?? 0, deck = standingFt(terrain, [mid.x, mid.y]), over = Math.min(1, Math.max(0, (deck - Math.max(0, terrain.elevFt([mid.x, mid.y]))) / 8)), feet = over ? (d: number) => { const q = round.middle(s + d * FT, c); return standingFt(terrain, [q.x, q.y]); } : aboard > 0 ? () => ft : null;
-          const boat = aboard > 0 ? (round as Passage).ferry : undefined, planks = boat ? boat.c.river.waterFt(boat.c.downstream) + DECK : 0, ground = over ? deck : terrain.elevFt(at0), ft = ground + (planks - ground) * aboard;
+          const mid = round.middle(s, m), boards = round.onBoards?.(s), aboard = boards?.much ?? 0, deck = standingFt(terrain, [mid.x, mid.y]), over = Math.min(1, Math.max(0, (deck - Math.max(0, terrain.elevFt([mid.x, mid.y]))) / 8)), feet = over ? (d: number) => { const q = round.middle(s + d * FT, c); return standingFt(terrain, [q.x, q.y]); } : aboard > 0 ? () => ft : null;
+          const on = aboard > 0 ? (round as Passage).ferry.land.c : undefined, ground = over ? deck : terrain.elevFt(at0), ft = on ? ground + Math.max(0, on.river.waterFt(on.downstream) + boards!.ft - ground) * aboard : ground;
           space.toScene([p.x, p.y], ft, at);
           const x = at.x - eye.x, y = at.y - eye.y, z = at.z - eye.z, far = Math.hypot(x, y, z), come = Math.min(crowd.come, g.come), grown = come * ease(reachOf(team) / far - 1), spread = come * night * spreadOf(far, dot);
           if ((grown <= 0.01 && spread <= 0.01) || x * look.x + y * look.y + z * look.z < -LONG[team] * FT) continue; // too far, or behind the eye

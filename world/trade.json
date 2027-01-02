@@ -42,7 +42,7 @@
     {"id": "alkindar-coramen", "river": "river-eldar", "road": "great-north-road", "near": "alkindar", "boats": 5, "basis": "told", "src": [{"book": "CoT", "ch": 28, "note": "large ferries crawl from one town to the other on long sweeps"}]},
     {"id": "remen", "river": "river-manetherendrelle", "road": "great-north-road", "near": "remen", "boats": 5, "basis": "told", "src": [{"book": "TDR", "ch": 33, "note": "half a mile of water without a bridge, and five ferries on long oars"}]},
     {"id": "taren-ferry", "river": "river-taren", "road": "baerlon-taren-ferry-road", "near": "taren-ferry", "boats": 1, "basis": "told", "src": [{"book": "EotW", "ch": 11, "note": "the one way over the Taren into the Two Rivers, hauled across by hand"}], "why": "The book has it hauled along. Here it goes on sweeps like the others."},
-    {"id": "tear", "river": "river-erinin", "near": "tear-city", "boats": 3, "basis": "told", "src": [{"book": "TDR", "ch": 50, "note": "one reaches the city from the west by ferry"}]}
+    {"id": "tear", "river": "river-erinin", "road": "illian-tear-road", "near": "tear-city", "boats": 3, "basis": "told", "src": [{"book": "TDR", "ch": 50, "note": "one reaches the city from the west by ferry"}]}
   ],
   "fishing": [
     {"id": "tear", "river": "river-erinin", "near": "tear-city", "up": 14, "down": 40, "boats": 150, "basis": "told", "src": [{"book": "TSR", "ch": 2, "note": "lights of small boats that fish by lantern dot the river above the delta"}, {"book": "TDR", "ch": 48, "note": "dozens of small fishing boats at the docks"}]},

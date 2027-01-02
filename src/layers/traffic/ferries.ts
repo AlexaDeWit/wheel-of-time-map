@@ -1,19 +1,19 @@
 // Where a road comes to a river that has a ferry: the boat that carries travellers over, and how they come and go in time for
 // it. The boat's timetable is fixed, so each party rides out just so far that it is back at the landing when the boat is. Pure.
 import { FEET_PER_MILE, type XY } from '../../contracts';
-import type { Crossing } from '../roads/crossings';
+import { BOARDS, toldOf, type Landing } from '../roads/landings';
 import { Course } from '../water/course';
 import { FERRY, SIZE } from './kinds';
 import { BULB, ease, SORTS, type Stand, type Way } from './rounds';
 import { Track } from './track';
-import { Trips } from './trips';
+import { Trips, type Fleet } from './trips';
 
 const FT = 1 / FEET_PER_MILE;
-/** Feet from the water's edge to the middle of the boat at its landing: the end of the boat is on the bank. */
-const LYING = SIZE.barge.long / 2 - 4;
+/** Feet from the head of the jetty to the middle of the boat that lies there. */
+const LYING = SIZE.barge.long / 2 + 1;
 /** Feet of the deck above the water, and how far from the middle of the boat one comes off it. */
-export const DECK = 2.2, OFF = 37;
-/** Feet over which the way goes from the deck to the ground, and from there to one's own side of the road. */
+const DECK = 2.2, OFF = 40;
+/** Feet over which the way goes from the jetty to the ground, and from there to one's own side of the road. */
 const PLANK = 34, SIDE = 160;
 /** Seconds to get off a boat that has landed, and to be aboard before it leaves. */
 const SETTLE = 40;
@@ -23,19 +23,29 @@ const { mph, on, end } = SORTS.riders;
 
 /** The same for both layers that ask: 0 to 1. */
 export const seedOf = (id: string) => ([...id].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 9973, 7) % 1000) / 1000;
-/** The boat of a road. It sails on the clock, so the two layers that ask for it get the same. */
+/** The boat of a landing. It sails on the clock, so the two layers that ask for it get the same. */
 export class Ferry {
   readonly boat: Trips;
-  /** Miles along the road where the middle of the boat lies on either side. */
-  readonly low: number; readonly high: number;
   readonly lane: Course;
-  constructor(readonly c: Crossing, seed: number, lap: number, flat: { elevFt(p: XY): number }) {
-    const half = c.span / 2 - LYING * FT;
-    this.low = c.along - half; this.high = c.along + half;
-    this.lane = new Course({ id: 'ferry', name: '', type: 'river', importance: 5, confidence: 'high', points: [this.low, this.high].map((s) => { const p = c.road.place(s); return [p.x, p.y, 0, 0]; }) }, lap, flat);
-    this.boat = new Trips({ kind: 'barge', track: this.track(lap), count: 1, out: FERRY.mph, back: FERRY.mph, slot: 0, seed, ferry: FERRY.rest, water: { course: c.river, s: c.downstream } });
+  /** Miles from the water's edge to the middle of the boat as it lies there. */
+  readonly off: number;
+  constructor(readonly land: Landing, private readonly lap: number, flat: { elevFt(p: XY): number }) {
+    const { c, ends: [[x, y]], dir: [dx, dy], long } = land, told = toldOf(c);
+    this.off = (land.head + LYING) * FT;
+    const at = (v: number): XY => [x + dx * v, y + dy * v];
+    this.lane = new Course({ id: 'ferry', name: '', type: 'river', importance: 5, confidence: 'high', points: [this.off, long - this.off].map((v) => [...at(v), 0, 0]) }, lap, flat);
+    this.boat = new Trips(this.fleet(1, seedOf(told?.id ?? `${c.road.line.id} ${c.river.line.id}`)));
+    this.others = Math.max(0, (told?.boats ?? 1) - 1);
   }
-  track(lap: number) { return new Track([{ course: this.lane, from: 0, to: this.lane.length }], lap); }
+  private fleet(count: number, seed: number): Fleet {
+    const { c } = this.land, track = new Track([{ course: this.lane, from: 0, to: this.lane.length }], this.lap);
+    return { kind: 'barge', track, count, out: FERRY.mph, back: FERRY.mph, slot: 0, seed, ferry: FERRY.rest, water: { course: c.river, s: c.downstream } };
+  }
+  /** Boats that the books tell of beside this one. They keep to both sides of it. */
+  private readonly others: number;
+  *fleets(): Generator<Trips | void> {
+    for (const t of this.others ? [this.boat, new Trips(this.fleet(this.others, this.boat.fleet.seed + 0.21))] : [this.boat]) { yield* t.fleet.track.ready(); yield t; }
+  }
 }
 
 /** Over on the boat, out along the road, round through a field, back, over again, and the same on the other bank. Written like a
@@ -48,20 +58,20 @@ export class Passage implements Way {
   private readonly walks: readonly [number, number];
   private readonly outs: readonly [number, number];
   private readonly over: number;
-  /** `room` is how many miles of road there are beyond the landings, towards the road's end and its start. `skirt` are places along
+  /** `room` is how many miles of road there are beyond the water, towards the road's end and its start. `skirt` are places along
    *  the road, in miles, where trains turn: riders give them a wide berth. */
   constructor(readonly ferry: Ferry, room: readonly [far: number, near: number], private readonly skirt: readonly number[]) {
     const { boat } = this.ferry, cycle = boat.period, walk = (k: number) => (mph * (FERRY.rest - 2 * SETTLE + k * cycle)) / 3600, out = (k: number) => (walk(k) - BULB) / 2;
-    const most = room.map((r) => { let k = 0; while (out(k + 1) <= Math.min(OUT, r)) k++; return k; });
+    const most = room.map((r) => { let k = 0; while (out(k + 1) <= Math.min(OUT, r + this.ferry.off)) k++; return k; });
     this.walks = [walk(most[0]), walk(most[1])]; this.outs = [out(most[0]), out(most[1])];
     this.over = ferry.lane.length;
     this.slots = most[0] + most[1] + 1;
     this.length = 2 * this.over + this.walks[0] + this.walks[1];
   }
   /** Miles along the road between which it runs. */
-  get from() { return this.ferry.low - this.outs[1]; }
-  get to() { return this.ferry.high + this.outs[0]; }
-  get road() { return this.ferry.c.road; }
+  get from() { return this.ferry.land.banks[0] - this.outs[1] + this.ferry.off; }
+  get to() { return this.ferry.land.banks[1] + this.outs[0] - this.ferry.off; }
+  get road() { return this.ferry.land.c.road; }
 
   /** Miles of the whole way that the middle of a party has behind it. */
   gone(phase: number, time: number): number {
@@ -89,30 +99,43 @@ export class Passage implements Way {
     return { side: -1, w: t - 2 * over - far, all: near } as const;
   }
   along(d: number): number {
-    const { side, w, all } = this.where(d), { low, high } = this.ferry;
-    if (!side) return low + w;
-    const out = this.outs[side > 0 ? 0 : 1], gone = Math.min(out, w, all - w);
-    return side > 0 ? high + gone : low - gone;
+    const { side, w, all } = this.where(d), { land: { banks: [lo, hi], long }, off } = this.ferry, over = (v: number) => lo + ((hi - lo) * v) / long;
+    if (!side) return over(off + w);
+    const back = Math.min(this.outs[side > 0 ? 0 : 1], w, all - w) - off; // miles in from the water's edge
+    return side > 0 ? (back > 0 ? hi + back : over(long + back)) : back > 0 ? lo - back : over(-back);
   }
-  middle(d: number, out: Stand): Stand { const s = this.along(d), p = this.road.place(s); out.x = p.x; out.y = p.y; out.s = s; return out; }
-  /** How much of the deck's height one has still to come down from, 1 aboard. */
-  aboard(d: number): number { const { side, w, all } = this.where(d); return side ? 1 - ease((Math.min(w, all - w) * FEET_PER_MILE - OFF) / PLANK) : 1; }
+  middle(d: number, out: Stand): Stand { return this.stand(d, 0, out); }
+  /** The same for one who is `left` feet to the left of it, as the road runs. Over water and on the jetty the way is straight, and then it comes to the road. */
+  private stand(d: number, left: number, out: Stand): Stand {
+    const { side, w, all } = this.where(d), { land: { ends, dir: [dx, dy], foot }, off } = this.ferry, s = this.along(d);
+    const back = side ? Math.min(this.outs[side > 0 ? 0 : 1], w, all - w) - off : 0, road = side ? ease((back * FEET_PER_MILE - foot) / SIDE) : 0;
+    const [x, y] = ends[side > 0 ? 1 : 0], v = side ? side * back : off + w;
+    out.s = s; out.x = x + dx * v - dy * left * FT; out.y = y + dy * v + dx * left * FT;
+    if (road > 0) { const p = this.road.place(Math.min(this.road.length, Math.max(0, s))); out.x += (p.x + p.nx * left * FT - out.x) * road; out.y += (p.y + p.ny * left * FT - out.y) * road; }
+    return out;
+  }
+  /** What one stands on at a boat or a jetty: feet above the water, and how much it counts beside the ground, 0 to 1. */
+  readonly boards = { ft: 0, much: 0 };
+  onBoards(d: number) {
+    const { side, w, all } = this.where(d), { land: { foot }, off } = this.ferry, { boards } = this, out = Math.min(w, all - w) * FEET_PER_MILE;
+    boards.ft = side ? DECK + (BOARDS - DECK) * ease((out - OFF) / 8) : DECK;
+    boards.much = side ? 1 - ease((out - off * FEET_PER_MILE - foot) / PLANK) : 1;
+    return boards;
+  }
+  /** Whether one is on the boat. */
+  aboard(d: number): boolean { const { side, w, all } = this.where(d); return !side || Math.min(w, all - w) * FEET_PER_MILE < OFF; }
   at(d: number, aside: number, out: Stand): Stand {
-    const { side, w, all } = this.where(d), t = this.wrap(d);
-    if (!side) {
-      const [a, b] = [this.ferry.lane.place(0), this.ferry.lane.place(this.over)], v = w / this.over, on = t < this.over ? 1 : -1;
-      out.x = a.x + (b.x - a.x) * v + a.nx * aside * on * FT; out.y = a.y + (b.y - a.y) * v + a.ny * aside * on * FT; out.s = this.ferry.low + w;
-      return out;
-    }
-    const way = this.outs[side > 0 ? 0 : 1], from = side > 0 ? this.ferry.high : this.ferry.low, right = on[0], r = end[1], homeward = w > way;
-    let gone = Math.min(w, all - w), left: number;
-    if (w > way && w < all - way) { const a = ((w - way) / BULB) * Math.PI; gone = way + Math.sin(a) * (r - aside) * FT; left = -Math.cos(a) * (r - aside); }
+    const { side, w, all } = this.where(d);
+    if (!side) return this.stand(d, aside * (this.wrap(d) < this.over ? 1 : -1), out);
+    const { land: { banks, foot }, off } = this.ferry, way = this.outs[side > 0 ? 0 : 1], right = on[0], r = end[1], turn = w > way ? -1 : 1;
+    let left: number, more = 0;
+    if (w > way && w < all - way) { const a = ((w - way) / BULB) * Math.PI; more = Math.sin(a) * (r - aside) * FT; left = -Math.cos(a) * (r - aside); }
     else {
-      const s = from + side * gone, wide = Math.max(1 - ease((way - gone) / 0.07), ...this.skirt.map((v) => 1 - ease((Math.abs(s - v) - 0.03) / 0.07)));
-      left = (right + (end[0] - right) * wide) * ease((gone * FEET_PER_MILE - OFF - PLANK) / SIDE) * (homeward ? -1 : 1) + aside * (homeward ? -1 : 1);
+      const gone = Math.min(w, all - w), s = this.along(d), wide = Math.max(1 - ease((way - gone) / 0.07), ...this.skirt.map((v) => 1 - ease((Math.abs(s - v) - 0.03) / 0.07)));
+      left = ((right + (end[0] - right) * wide) * ease(((gone - off) * FEET_PER_MILE - foot - PLANK) / SIDE) + aside) * turn;
     }
-    const s = from + side * gone, p = this.road.place(Math.min(this.road.length, Math.max(0, s)));
-    out.x = p.x + p.nx * left * side * FT; out.y = p.y + p.ny * left * side * FT; out.s = s;
+    this.stand(d, left * side, out);
+    if (more) { const p = this.road.place(Math.min(this.road.length, Math.max(0, (side > 0 ? banks[1] : banks[0]) + side * (way - off + more)))); out.x = p.x + p.nx * left * side * FT; out.y = p.y + p.ny * left * side * FT; }
     return out;
   }
 }

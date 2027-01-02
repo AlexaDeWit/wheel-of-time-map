@@ -37,10 +37,10 @@ export interface Way {
   along(d: number): number;
   middle(d: number, out: Stand): Stand;
   at(d: number, aside: number, out: Stand): Stand;
-  /** Where part of the way is made by boat: the miles behind the middle of a party, those on foot, and how high on the deck one is. */
+  /** Where part of the way is made by boat: the miles behind the middle of a party, those on foot, and the boards under one. */
   gone?(phase: number, time: number): number;
   walked?(d: number): number;
-  aboard?(d: number): number;
+  onBoards?(d: number): { ft: number; much: number };
 }
 /** There and back on one stretch of a road. */
 export class Round implements Way {
