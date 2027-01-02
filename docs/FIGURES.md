@@ -68,4 +68,4 @@ These were measured at 1280 by 800 without a graphics card, so they say nothing 
 - Faces that differ by people: Saldaean eyes and noses, for one.
 - Horses, which are made with the animals. Riders sit on a trestle until then.
 - Sharans, the Amayar and the last Malkieri, of whose dress the novels say too little.
-- The Traveling People stand only in the gallery, as their camps have no fixed place on the map.
+- The Tuatha’an stand only in the gallery, as their camps have no fixed place on the map.

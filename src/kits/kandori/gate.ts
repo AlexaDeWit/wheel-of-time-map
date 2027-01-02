@@ -1,11 +1,12 @@
 // A gate of Canluum: the wall, the dry moat in front of it, and one of the five bridges.
-// The bottom of the moat is at y = 0, because a hole can't be dug. The ground on both sides is raised.
+// The bottom of the moat is at y = 0, and the ground on both sides is raised. On the map the moat is dug: see `moat` in format.ts.
 import { GRASS, type Mat } from '../../layers/settlements/kits';
 import type { Building, Raise } from '../format';
 import { curtain, gateway, parapet, roundTower, steps } from '../shienar/forts';
 import { lamp } from '../borderland/build';
 import { book, grayed, house, rows, strongDoor, type Main } from './build';
 import { GRAY, GREEN, GROUND, LINEN, PAVING, SCARLET, STONE, tone } from './stuffs';
+import { fly } from '../heraldry/banner';
 
 /** Half the width of it all, the moat's depth and breadth, the walk of the wall over the ground, and where things lie along z. */
 const X = 205, DEEP = 30, MOAT = 150, WALK = 52, FACE = -38, LIP = FACE + MOAT, FAR = 60, BACK = -172, FLAT = 62;
@@ -14,7 +15,7 @@ const X = 205, DEEP = 30, MOAT = 150, WALK = 52, FACE = -38, LIP = FACE + MOAT, 
 function stagBanner(wall: Raise, x: number, y: number, z: number, big: number) {
   wall.put('banner', LINEN, x, y, z, { size: [8 * big, 16 * big, undefined], seen: 8 }).put('stag', SCARLET, x, y + 5.2 * big, z + 0.55, { size: [5.6 * big, 6 * big, undefined], seen: 5, shade: 1.35 });
 }
-export function flag(b: Raise, x: number, y: number, z: number, turn: number) { b.put('pole', 'wood', x, y, z, { size: [0.9, 28, 0.9], seen: 6 }); b.from(x, y + 22.4, z, turn).put('pennant', SCARLET, 0, 0, 0, { seen: 6, shade: 1.3 }); }
+export function flag(b: Raise, x: number, y: number, z: number, turn: number) { fly(b, 'kandor', x, y, z, 10, { turn, staff: 28 }); }
 /** A round tower with battlements, and inside those a watch room under a cone of green tile. */
 export function tower(b: Raise, x: number, z: number, thick: number, high: number, face: number, roof: Mat = GREEN) {
   roundTower(b, x, z, thick, high, { slits: 2, face });
@@ -24,7 +25,7 @@ export function tower(b: Raise, x: number, z: number, thick: number, high: numbe
 }
 
 export const gate: Building = {
-  id: 'canluum-gate', name: 'A gate of Canluum', place: 'canluum', ground: [412, 470], sign: null,
+  id: 'canluum-gate', name: 'A gate of Canluum', place: 'canluum', ground: [412, 470], sign: null, moat: { deep: DEEP, near: FACE, far: LIP, wall: FACE - 13 },
   says: [
     { what: 'High gray walls with towers, and a dry moat round them, fifty paces wide and ten deep.', basis: 'book', src: book('NS', 15) },
     { what: 'Five broad bridges of stone cross it. Each has towers at both ends, as tall as the towers of the wall.', basis: 'book', src: book('NS', 15) },

@@ -1,12 +1,12 @@
 import { book, guess, inferred, type Folk } from '../format';
 
 const folk: Folk = {
-  id: 'tinkers', name: 'The Traveling People', people: 'tuathaan',
-  skin: ['skin3', 'skin4', 'skin2', 'skin3'], hair: ['hairdark', 'hairblack', 'hairbrown'],
+  id: 'tuathaan', name: 'The Tuatha’an, or Traveling People', people: 'tuathaan',
+  skin: ['skin3', 'skin1', 'skin4', 'skin2', 'skin5', 'skin3'], hair: ['hairdark', 'hairbrown', 'hairlight', 'hairblack', 'hairred', 'hairbrown'],
   says: [
-    book('Bright clothes in colors that clash, as if chosen at random.', 'EotW 25', 'TDR 1'),
-    guess('Their skin and hair.', 'The books describe few of them.'),
-    guess('On the map they walk beside their wagons on the great roads.', 'The books tell of their caravans, but seldom where one is on a given day.'),
+    book('They live in painted wagons, mend what others have given up on, and do no harm to anybody, by the Way of the Leaf. Strangers are made welcome at their fires.', 'EotW 25'),
+    book('Old and young wear strong colors, and never mind whether they match.', 'EotW 25', 'TSR 41'),
+    inferred('Skin and hair of every kind.', 'Young people of the lands they pass through have always joined them.', 'EotW 25'),
   ],
   looks: [
     {
@@ -24,8 +24,8 @@ const folk: Folk = {
     {
       id: 'woman', name: 'A woman', build: { frame: 'woman' }, tall: [5.1, 5.7], weight: 3, moves: ['stand', 'walk', 'talk'],
       dyes: { b: ['yellow', 'red', 'sky', 'rose'], a: ['red', 'green', 'purple', 'yellow'], d: ['blue', 'green', 'rust'] },
-      wear: (t) => t.flesh().shoes('leather').shirt('b', { sleeves: { loose: 0.08 } }).skirt('a', { hem: 0.07, flare: 0.5 }).hair('back').long(0.73).earrings('gold'),
-      says: [book('A blouse and a skirt in two bright colors. Others have dresses striped in many.', 'KoD 8', 'EotW 25', 'TSR 41'), guess('The earrings.', 'The books don\'t say.')],
+      wear: (t) => t.flesh().shoes('leather').shirt('b', { sleeves: { loose: 0.08 } }).skirt('a', { hem: 0.07, flare: 0.5 }).hair('back').long(0.73),
+      says: [book('A blouse and a skirt in two bright colors. Others have dresses striped in many.', 'KoD 8', 'EotW 25', 'TSR 41')],
     },
     {
       id: 'grandmother', name: 'A grandmother', build: { frame: 'elder', woman: true }, tall: [5.1, 5.6], weight: 1, moves: ['stand', 'sit'],
@@ -35,8 +35,8 @@ const folk: Folk = {
     },
     {
       id: 'child', name: 'A child', build: { frame: 'child' }, tall: [3.1, 4.5], weight: 1.5, moves: ['walk', 'squat'],
-      dyes: { a: ['red', 'yellow', 'green', 'sky'], c: ['purple', 'green', 'yellow', 'red'], d: ['yellow', 'blue', 'red'] },
-      wear: (t) => t.flesh().shirt('a', { hem: 0.46 }).breeches('c', { baggy: 0.09, to: 0.9, tied: true }).shoes('leather').sash('d').hair('full'),
+      dyes: { a: ['red', 'yellow', 'green', 'sky'], c: ['purple', 'green', 'yellow', 'red'] },
+      wear: (t) => t.flesh().shirt('a', { hem: 0.46 }).breeches('c', { baggy: 0.09, to: 0.9, tied: true }).shoes('leather').hair('full'),
       says: [inferred('As bright as their elders.', 'All of the camp goes so.', 'EotW 25')],
     },
   ],

@@ -12,6 +12,7 @@ import type { MoveName } from '../../people/moves';
 import { dressed, type Dressed } from '../../people/dresser';
 import { allStreets, type Streets } from '../settlements/footprint';
 import { hashText } from '../settlements/random';
+import { story } from '../../story/date';
 import { atDoor, peopled, standOf, stretches, type Does, type Loop, type Stand, type Stretch, type Walker } from './rounds';
 import { CROWD, folkOf, MAIN, meets, outAt, sizeOf, type Size } from './who';
 
@@ -67,7 +68,7 @@ async function open(style: StylePack) {
 
 // ---------- Who is where ----------
 function townOf(on: Streets): Town | null {
-  const dress = folkOf(on.place);
+  const dress = folkOf(on.place, story.now);
   return dress ? { on, dress, size: sizeOf(on.place), x: 0, z: 0, cells: null } : null;
 }
 function cellsOf(t: Town): Map<string, Group[]> {

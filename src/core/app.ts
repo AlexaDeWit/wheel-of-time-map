@@ -2,6 +2,7 @@ import { ColorManagement, PerspectiveCamera, Scene, WebGPURenderer } from 'three
 import type { Ctx, Frame, Layer } from '../contracts';
 import flight, { type FlightService } from '../flight';
 import { createBus } from './bus';
+import { pageIsOld } from './fresh';
 import { Globe, globe, plainTable, useGlobe } from './globe';
 import { standingFt } from './ground';
 import { layers, terrain } from './layers';
@@ -33,6 +34,10 @@ export async function startApp(root: HTMLElement, onLost: () => void, { times = 
   const params = new URLSearchParams(location.search);
   const layout = import('../../world/skeleton/globe.json');
   const [{ world, asset }, style] = await Promise.all([loadWorld(params.get('world')), loadStyle(params.get('style'))]);
+  if (await pageIsOld(world.meta.page, [...document.scripts].map((s) => s.src), location.href)) {
+    location.reload();
+    await new Promise(() => {}); // nothing more happens on this page
+  }
   const { quality, locked } = startQuality(params.get('tier'));
 
   useGlobe(new Globe(world.meta, asset('').endsWith('/world/') ? (await layout).default : plainTable()));

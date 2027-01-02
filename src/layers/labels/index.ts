@@ -8,6 +8,8 @@ import { bent, globe } from '../../core/globe';
 import { standingFt } from '../../core/ground';
 import { choose, footReach, rankOf, reachMiles, readable, spotsAlong, type Candidate } from './choose';
 import { CLOSE, type Close } from './close';
+import { isNamed } from '../../story/changes';
+import { story } from '../../story/date';
 import './labels.css';
 
 interface Item {
@@ -138,6 +140,7 @@ function solve(altitude: number) {
   const ground = ((standingFt(ctx.terrain, ctx.flight.pos) || 0) / FEET_PER_MILE) * ctx.space.exaggeration, nearby = footReach(altitude - ground);
   const found: Candidate<Item>[] = [], [cx, cy] = ctx.flight.pos, lap = ctx.world.meta.xMax - ctx.world.meta.xMin;
   for (const it of items) {
+    if (it.of.kind === 'place' && !isNamed(it.of.data.id, story.now)) continue;
     const mine = isPicked(it);
     let rank: number;
     // The flat distance is cheap and rules most items out before anything asks for the ground height.

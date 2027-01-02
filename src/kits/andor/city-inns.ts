@@ -53,7 +53,7 @@ const plain = (why = 'The outside is not described. Most of the quarter is brick
 /** The same kind of house with more ground about it, and more on that. */
 const wider = (inn: Building, [x, z]: readonly [number, number], back: number, add: (b: Raise) => void): Building => ({ ...inn, ground: [inn.ground[0] + x, inn.ground[1] + z], build(b) { inn.build(b.from(0, 0, back)); add(b); } });
 
-const crownLion = brick('crown-and-lion', 'The Crown and Lion', { w: 56, deep: 34, storeys: 3, rise: 20 }, unsigned('A white lion in a golden crown.'), [['lion-walks', 'whitestone', 1.05], ['lion-crown', 'metal', 1.1]],
+const crownLion = brick('crown-and-lion', 'The Crown and Lion', { w: 56, deep: 34, storeys: 3, rise: 20 }, unsigned('A white lion in a golden crown.'), [['lion-white', 'whitestone', 1.05], ['lion-crown', 'metal', 1.1]],
   [{ what: 'On the other side of the New City from the Queen’s Blessing. Rand says that he has a bed in its attic, which is not true, and so the Guards may look for him there.', basis: 'book', src: book('EotW', 40, ['EotW', 41]) }, { what: 'Three storeys and dormers.', basis: 'inferred', src: book('EotW', 40), why: 'The lie only works for an inn that could have beds in the attic.' }, plain()], RED);
 const ballHoop = brick('ball-and-hoop', 'The Ball and Hoop', { w: 66, deep: 36, storeys: 3, rise: 21 }, unsigned('A ball that flies through a hoop.'), [['hoop', 'metal', 1], ['ball', RED, 1.5]],
   [{ what: 'The Wavemistress of Clan Catelar and her people take rooms here when they will not stay in the Palace, worn out by days on horseback.', basis: 'book', src: book('LoC', 26) }, { what: 'Three storeys.', basis: 'guess', why: 'It has rooms for a great lady’s whole party.' }, plain()], GREEN);

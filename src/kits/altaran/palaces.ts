@@ -4,6 +4,7 @@ import type { Building, Raise } from '../format';
 import type { Mat } from '../../layers/settlements/kits';
 import { paved } from './houses';
 import { GREEN, PLASTER, TILE, WATER } from './stuffs';
+import { fly } from '../heraldry/banner';
 
 const ALL = ['front', 'back', 'left', 'right'] as const, FLOOR = 15.5;
 /** A wing of the palace: its walls, the moulding at each floor, and a walled terrace on top. */
@@ -38,7 +39,7 @@ export const tarasin: Building = {
     { what: 'White steps sixty feet across lead up from the square to tall gilded doors with a carved pattern of coils.', basis: 'book', src: [{ book: 'ACoS', ch: 16 }] },
     { what: 'Sharp-pointed gates lead to several courts, and more of them pierce the high wall that hides the gardens. Gravel walks run between the flowers.', basis: 'book', src: [{ book: 'ACoS', ch: 16 }, { book: 'ACoS', ch: 17 }] },
     { what: 'The largest stableyard is paved with pale stone, with white stables on three sides behind paired doors.', basis: 'book', src: [{ book: 'TPoD', ch: 1 }] },
-    { what: 'The queen’s banner, a green Anchor and Sword on white, flies above it.', basis: 'book', src: [{ book: 'TPoD', ch: 1 }] },
+    { what: 'Two banners fly above it: the golden leopards of Altara, and the green Anchor and Sword of the queen’s own house on white.', basis: 'book', src: [{ book: 'TPoD', ch: 1 }] },
     { what: 'Behind the doors is a hall with five rings of balconies under a painted dome.', basis: 'book', src: [{ book: 'ACoS', ch: 16 }] },
     { what: 'The statue in the square is Queen Nariene, more than two spans tall, on a higher pedestal above a fountain, pointing south to the sea.', basis: 'book', src: [{ book: 'LoC', ch: 47 }, { book: 'ACoS', ch: 17 }, { book: 'WH', ch: 17 }] },
     { what: 'The greatest dome stands over the entry hall.', basis: 'inferred', src: [{ book: 'ACoS', ch: 16 }], why: 'The hall’s ceiling is a dome, and it is called grand.' },
@@ -108,7 +109,7 @@ export const tarasin: Building = {
     for (let i = 0; i < 16; i++) { const x = -178 + (i % 8) * 51, z = (i < 8 ? -1 : 1) * 32, t = b.between(16, 27); if (Math.abs(x) < 20) continue; G.tree(x, z, t, { shade: b.between(0.85, 1.1) }); }
 
     // Banners, and Nariene in the square.
-    for (const s of [-1, 1]) mid.from(s * 36, H + 15, 34).put('pole', 'metal', -7, 0, 0).put('flag', 'sail', 0, 0, 0).put('emblem-anchor', GREEN, -0.5, 15.6, 0.45, { size: [6, 5.4, 0.3], seen: 2 });
+    for (const s of [-1, 1]) fly(mid, s < 0 ? 'altara' : 'mitsobar', s * 36 - 7, H + 15, 34, 12, { staff: 34, of: 'metal' });
     b.put('basin', PLASTER, 0, 0, 226, { size: [44, 3.4, 44], seen: 0 }).put('water', WATER, 0, 2.3, 226, { size: [38, undefined, 38] }).put('pedestal', PLASTER, 0, 1, 226, { size: [9, 15, 9], seen: 0 }).put('statue', PLASTER, 0, 16, 226, { seen: 0 });
   },
 };

@@ -1,5 +1,5 @@
 // Every yarn on the loom. Each ground has two dyes that the weave alternates between.
-import { Biome, type Role, type StylePack } from '../../contracts';
+import { Biome, type Dye, type Role, type StylePack } from '../../contracts';
 import type { Herb } from '../../trees/herbs';
 import type { Species } from '../../trees/species';
 
@@ -23,6 +23,11 @@ export const roles: Record<Role, { dyes: Dyes; share: number }> = {
   glow: { dyes: ['#ffcf6b', '#ff9b45'], share: 0.3 }, trunk: { dyes: ['#5a2c24', '#4a2a2b'], share: 0.4 },
   leaf: { dyes: ['#265c45', '#668038'], share: 0.4 }, road: { dyes: ['#e6c280', '#d3a868'], share: 0.4 },
   sail: { dyes: ['#fff0d2', '#e8b95c'], share: 0.25 }, blighted: { dyes: ['#5a4030', '#40283a'], share: 0.4 },
+};
+
+/** Banners: the strongest yarn on the loom, so that they show over a whole city. */
+export const banners: Record<Dye, string> = {
+  red: '#b8201f', blue: '#2b5aa6', navy: '#1d3270', sky: '#5b9bcf', green: '#17603a', pale: '#a9c98c', gold: '#f0b429', white: '#fff3dc', silver: '#d5dee8', black: '#1d1822',
 };
 
 /** Trees: most of a kind, some of it, and its bark. The woods seen from above wear ground[Forest] and ground[Conifer], so these keep close to them. */

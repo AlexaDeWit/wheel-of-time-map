@@ -8,6 +8,7 @@ import { Channels } from '../../src/layers/terrain/channels';
 import { noise, prepare, type Grown } from '../../src/layers/terrain/prepare';
 import { ReliefMap } from '../../src/layers/terrain/relief';
 import { Course } from '../../src/layers/water/course';
+import { movedFrom } from '../harbours/ashore';
 import { bridgesOf, isOn, lanes, through, type Bridge } from './doors';
 import { beside, broadWay, closeWay, ease, grade, thin, worn, type Land, type Point } from './route';
 
@@ -65,11 +66,16 @@ export class Ground {
     const tx = x >> 8, ty = (j - 1) >> 8;
     return [this.tile({ z, tx, ty }), ((ty + 1) * 256 - j + 1) * TILE_STRIDE + x - tx * 256 + 1];
   }
-  /** Height at a point, by default on the finest of these depths. */
+  /** Height at a point on the finest of these depths, or on another. */
   ft([x, y]: XY, z = HARD): number {
     const s = tileSize(z) / 256, i = Math.floor(x / s), j = Math.floor(y / s), u = x / s - i, v = y / s - j;
     const at = (a: number, b: number) => { const [d, n] = this.at(z, i + a, j + b); return d.heightFt[n]; };
     return (at(0, 0) * (1 - u) + at(1, 0) * u) * (1 - v) + (at(0, 1) * (1 - u) + at(1, 1) * u) * v;
+  }
+  /** What the ground is at a point. */
+  biome([x, y]: XY): Biome {
+    const s = tileSize(HARD) / 256, [d, n] = this.at(HARD, Math.round(x / s), Math.round(y / s));
+    return d.biome[n];
   }
   /** Sea or a lake, and not just a river. */
   isSea([x, y]: XY): boolean {
@@ -236,7 +242,8 @@ function across(ground: Ground, a: XY, b: XY): Point[] {
 export function run(from: string, root: string, only?: string[]) {
   const file = `${root}/world.json`, world = JSON.parse(readFileSync(file, 'utf8')) as World;
   if (world.meta.maxZoom < 4) { console.log('The world is too coarse to lay roads on, so they stay as the bake drew them.'); return; }
-  const bridges = bridgesOf(world), all = given(from);
+  const moved = movedFrom(from, world), put = (p: number[]) => { const m = moved.find(({ was }) => Math.hypot(was[0] - p[0], was[1] - p[1]) < 0.02); return m ? [...m.now, ...p.slice(2)] : p; };
+  const bridges = bridgesOf(world), all = given(from).map((l) => ({ ...l, points: l.points.map(put) }));
   const more = lanes(bridges, all.map((l) => through(l.points.map(([x, y]): XY => [x, y]), bridges).map((s) => s.at)), world.places);
   // A second run starts from what the first one wrote.
   for (const l of more) { const n = world.lines.findIndex((w) => w.id === l.id); if (n < 0) world.lines.push(l); else world.lines[n] = l; }

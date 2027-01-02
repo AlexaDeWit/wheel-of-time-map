@@ -74,6 +74,21 @@ function dovecote(m: Model, rich: boolean) {
   if (rich) for (const [c, s] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) for (const y of [10, 12.3]) for (const u of [-1.9, 0, 1.9]) { const at = (x: number, h: number, o: number): V => [c * x + s * (w + o), h, c * (w + o) - s * x]; m.at(0.25).quad(at(u - 0.4, y, 0.04), at(u + 0.4, y, 0.04), at(u + 0.4, y + 0.9, 0.04), at(u - 0.4, y + 0.9, 0.04)).tri(at(u - 0.4, y + 0.9, 0.04), at(u + 0.4, y + 0.9, 0.04), at(u, y + 1.3, 0.04)).at(0.8).beam(at(u - 0.6, y - 0.15, 0.3), at(u + 0.6, y - 0.15, 0.3), 0.14, 0.6); }
 }
 export const moreParts: Forms = {
+  /** Two doors that slope up to a wall, over a way down to a cellar. */
+  'cellar-doors': both([8.6, 3.6, 7.4], 1.3, (m, rich) => {
+    const y = (z: number) => 3.3 - (z / 7.2) * 2.3, leaf = (x0: number, x1: number, up: number, z0: number, z1: number) => { m.quad([x0, y(z1) + up, z1], [x1, y(z1) + up, z1], [x1, y(z0) + up, z0], [x0, y(z0) + up, z0]); };
+    if (!rich) { m.at(0.8); leaf(-4, 4, 0.1, 0, 7.2); m.at(0.6).quad([-4, 0, 7.2], [4, 0, 7.2], [4, y(7.2) + 0.1, 7.2], [-4, y(7.2) + 0.1, 7.2]); return; }
+    for (let i = 0; i < 10; i++) { m.at(0.76 + 0.12 * chance(i, 71)); leaf(-4 + i * 0.8, -3.24 + i * 0.8, 0.08, 0, 7.2); }
+    m.at(0.4); leaf(-4, 4, 0.02, 0, 7.2); m.at(0.6).quad([-4, 0, 7.2], [4, 0, 7.2], [4, y(7.2) + 0.1, 7.2], [-4, y(7.2) + 0.1, 7.2]);
+    for (const z of [1.2, 5.8]) for (const s of [-1, 1]) m.at(0.95).beam([s * 3.9, y(z) + 0.14, z], [s * 0.25, y(z) + 0.14, z], 0.14, 0.5);
+    for (const s of [-1, 1]) m.at(0.3).beam([s * 0.7, y(3.9) + 0.3, 3.9], [s * 0.7, y(3.2) + 0.3, 3.2], 0.16); // iron rings for the hands, and the lock
+    m.at(0.35).box(-0.45, y(4.6), 4.3, 0.45, y(4.6) + 0.42, 4.9);
+  }),
+  /** The low brick sides of such doors. */
+  'cellar-curb': both([9.8, 3.6, 7.8], 1.3, (m, rich) => {
+    for (const s of [-1, 1]) { const a = Math.min(s * 4, s * 4.9), b = a + 0.9, rows = rich ? 6 : 1; for (let i = 0; i < rows; i++) { const z = (i / rows) * 7.6, top = 3.55 - (z / 7.6) * (rich ? 2.5 : 1.6); m.at(0.9 + 0.1 * (i % 2)).box(a, -0.5, z, b, rich ? top : 2.6, z + 7.6 / rows); } }
+    m.at(0.95).box(-4, -0.5, 7.2, 4, 0.75, 7.8);
+  }),
   'origan-arch': both([ORIGAN.W + 2, ORIGAN.H, ORIGAN.D + 3.2], 1.15, origan), 'origan-sprigs': both([46, 24, 1], 1.2, sprigs), 'origan-leaf': both([LEAF, 22.5, 0.9], 1.2, leaf),
   'bridge-planks': both([14, 2.2, 17], 1.3, planks), 'terrace-abutment': both([22.4, 9.2, 14], 1.2, abutment), trestle: both([1.4, 7, 16], 1.3, trestle),
   dovecote: both([8, 18, 8], 1.3, dovecote),

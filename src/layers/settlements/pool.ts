@@ -3,7 +3,7 @@
 // card decides for each part, every frame: in view or not, and how far it has grown.
 import { Color, Vector2, Vector3, Vector4, type BufferGeometry, type Camera, type Frustum, type Material, type Mesh } from 'three/webgpu';
 import { Loop, abs, attribute, clamp, float, floor, fract, int, length, mix, mod, renderGroup, select, smoothstep, uniform, uniformArray, vec3 } from 'three/tsl';
-import type { Biome, Ctx, Placing, Role, StylePack } from '../../contracts';
+import type { Biome, Ctx, Dye, Placing, Role, StylePack } from '../../contracts';
 import { Picked, type Thing } from '../../core/picked';
 import { eyed, sceneUniforms, seedOf, turned, warm, type F, type V3 } from '../../core/shader';
 import { SEEN as OWN, Use, USES } from './basics';
@@ -91,7 +91,7 @@ function pick(t: Thing) {
  *  small to tell apart give way to blocks in their place. */
 const placing = (pool: Picked): Placing => (p0) => {
   const { uExaggeration } = sceneUniforms, band = attribute<'float'>('aBand', 'float');
-  const { ax, az, elev, paint, lod, use, seed, laid, own, root, size, come, stands } = standing(pool.thing());
+  const { ax, az, elev, paint, lod, t1, use, seed, laid, own, root, size, come, stands } = standing(pool.thing());
   const axes: [V3, V3, V3] = [ax.xyz, vec3(0, ax.w, 0), az.xyz];
   // Doors and windows grow each round its own middle, which shapes.ts packs into the brightness.
   const pane = lod.x.lessThan(0).and(use.equal(Use.Wall)), packed = band.sub(2), middle = vec3(floor(packed).add(0.5).div(64).sub(0.5), fract(packed), p0.z);
@@ -104,7 +104,7 @@ const placing = (pool: Picked): Placing => (p0) => {
   const local = flat.add(vec3(0, up, 0));
   const unpack = vec3(mod(paint.w, 256), mod(floor(paint.w.div(256)), 256), floor(paint.w.div(65536))).div(127);
   return {
-    fromEye: root.add(local), axes, seed,
+    fromEye: root.add(local).mul(float(1).sub(t1.x)), axes, seed,
     tint: mix(unpack.mul(unpack), paint.xyz, own).mul(select(pane, 1, band)),
   };
 };
@@ -137,13 +137,15 @@ export interface Stock extends Numbers {
 export interface Claim { readonly kinds: number[]; free(): void }
 const size = new Vector2();
 const blank = new Float32Array(BLOCK * PART), dye = new Color();
+/** What a dyed material is dyed with: a banner's dye by its name, or the colour of a kind of land by its number. */
+export const tint = (style: StylePack, name: string): string => style.dyes?.[name as Dye] ?? style.biomeColor[Number(name) as Biome];
 /** Colours each part: its own brightness, times its dye if it has one. Dyed parts share one white material. */
 export function colour(stock: Stock, style: StylePack) { for (const steps = colourSteps(stock, style); !steps.next().done;); }
 export function* colourSteps({ n, data, paint, mats, stale }: Stock, style: StylePack): Generator<false, void> {
   const dyes: Color[] = [];
   const of = (at: number) => {
     const mat = Math.floor(paint[at] / 8), bar = mats[mat].indexOf('|');
-    return dye.copy(dyes[mat] ??= bar < 0 ? new Color(1, 1, 1) : new Color(style.biomeColor[Number(mats[mat].slice(bar + 1)) as Biome])).multiplyScalar(paint[at] % 8);
+    return dye.copy(dyes[mat] ??= bar < 0 ? new Color(1, 1, 1) : new Color(tint(style, mats[mat].slice(bar + 1)))).multiplyScalar(paint[at] % 8);
   };
   const root = (v: number) => Math.min(255, Math.round(Math.sqrt(Math.max(0, v)) * 127));
   for (let i = 0; i < n; i++) {

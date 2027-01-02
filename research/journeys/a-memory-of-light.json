@@ -60,7 +60,7 @@
    {"at": "field-of-merrilor", "who": ["Egwene", "Leilwin, once Egeanin"], "by": "gateway", "days": [0, 1], "reckoned": "The battle lasts one day and night.", "what": "She kills Taim, and dies as she does it.", "basis": "book", "src": [{"book": "AMoL", "ch": 37}]}
   ]},
   {"id": "amol-mat", "name": "Mat finds his wife", "book": "AMoL", "order": 1, "who": ["Mat"], "stops": [
-   {"near": ["ebou-dar"], "by": "horse", "what": "He rides up among crowds of Tinkers’ wagons.", "basis": "inferred", "why": "They camp outside the city. The book doesn’t say how he came from the Tower of Ghenjei.", "src": [{"book": "AMoL", "ch": 11}]},
+   {"near": ["ebou-dar"], "by": "horse", "what": "He rides up among crowds of the Traveling People’s wagons.", "basis": "inferred", "why": "They camp outside the city. The book doesn’t say how he came from the Tower of Ghenjei.", "src": [{"book": "AMoL", "ch": 11}]},
    {"at": "ebou-dar", "by": "horse", "days": [0, 1], "reckoned": "He goes to an inn and then to the palace.", "what": "He climbs into the palace to warn Tuon of a killer, and becomes a prince with a silk robe and a new name.", "basis": "book", "src": [{"book": "AMoL", "ch": 11}, {"book": "AMoL", "ch": 15}, {"book": "AMoL", "ch": 17}, {"book": "AMoL", "ch": 19}]}
   ]},
   {"id": "amol-seanchan", "name": "Mat and Tuon go to the Last Battle", "book": "AMoL", "order": 3, "who": ["Mat", "Tuon", "Selucia", "Karede", "Galgan"], "stops": [

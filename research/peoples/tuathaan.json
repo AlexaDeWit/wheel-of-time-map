@@ -10,8 +10,10 @@
     {"about": "power", "what": "Each band follows a Mahdi, a Seeker.", "basis": "book", "src": [{"book": "EotW", "ch": 25}]},
     {"about": "customs", "what": "By the Way of the Leaf they do no violence, even to save their own lives.", "basis": "book", "src": [{"book": "EotW", "ch": 25}]},
     {"about": "worship", "what": "They are looking for a lost song. Every stranger who comes to the fire is asked for it in set words.", "basis": "book", "src": [{"book": "EotW", "ch": 25}]},
-    {"about": "work", "what": "They mend pots, which is why others call them Tinkers.", "basis": "book", "src": [{"book": "EotW", "ch": 25}]},
-    {"about": "neighbours", "what": "Villagers call them thieves without cause. The Aiel let them cross the Waste unharmed, yet strictly avoid them.", "basis": "book", "src": [{"book": "EotW", "ch": 25}, {"book": "TGH", "ch": "glossary"}]}
+    {"about": "work", "what": "They mend pots and much else, often so well that a thing is better than new, and villages are glad of it.", "basis": "book", "src": [{"book": "EotW", "ch": 25}, {"book": "EotW", "ch": "glossary"}]},
+    {"about": "customs", "what": "Strangers are made welcome at their fires. There is food, music of fiddle and flute, and dancing.", "basis": "book", "src": [{"book": "EotW", "ch": 25}, {"book": "EotW", "ch": 27}, {"book": "TSR", "ch": 41}]},
+    {"about": "neighbours", "what": "Young people from the lands they pass through sometimes join them. Many villages distrust them without cause. Those who come to know them speak well of them.", "basis": "book", "src": [{"book": "EotW", "ch": 25}, {"book": "KoD", "ch": 8}]},
+    {"about": "neighbours", "what": "The Aiel let them cross the Waste unharmed, yet strictly avoid them.", "basis": "book", "src": [{"book": "TGH", "ch": "glossary"}]}
   ],
   "above": [
     {"what": "A ring of brightly painted wagons among trees, moving from visit to visit.", "basis": "book", "src": [{"book": "EotW", "ch": 25}], "drawn": []},

@@ -3,6 +3,7 @@ import { DARK, type Mat } from '../../layers/settlements/kits';
 import { Biome } from '../../contracts';
 import type { Raise } from '../format';
 import { hoardings, stones } from '../borderland/build';
+import { fly, hang } from '../heraldry/banner';
 
 export const GOLD: Mat = `sail|${Biome.Beach}`, IRON = DARK, STEEL: Mat = `metal|${Biome.Ice}`, GREAT = 'ashlar-great';
 
@@ -20,13 +21,11 @@ export function curtain(b: Raise, x: number, length: number, walk: number, { thi
 }
 /** A flag on a pole, streaming down the wind. */
 export function flag(b: Raise, x: number, y: number, z: number, { tall = 22, turn = 0.5 } = {}) {
-  b.put('pole', 'wood', x, y, z, { size: [0.7 * Math.max(1, tall / 30), tall, 0.7 * Math.max(1, tall / 30)], seen: 6 });
-  const c = b.from(x, y + tall * 0.95 - 4.4, z, turn);
-  c.put('pennant', GOLD, 0, 0, 0, { seen: 6 });
+  fly(b, 'shienar', x, y, z, 5 + tall * 0.17, { turn, staff: tall });
 }
-/** The Black Hawk on its gold cloth, hung down a wall. `y` is the foot of the cloth. */
+/** The Black Hawk on its stripes, hung down a wall. `y` is the foot of the cloth. */
 export function hawkBanner(wall: Raise, x: number, y: number, z = 0, big = 1) {
-  wall.put('banner', GOLD, x, y, z, { size: [8 * big, 16 * big, undefined] }).put('hawk', IRON, x, y + 5.4 * big, z + 0.55, { size: [5 * big, 6.5 * big, undefined], seen: 4 });
+  hang(wall, 'shienar', x, y, z, 16 * big, 0);
 }
 /** A square tower with its front at z = 0, under a wooden gallery and a pointed roof, or under battlements. */
 export function squareTower(b: Raise, x: number, w: number, d: number, high: number, { gallery = true, face = GREAT, from = 0, rise = w * 0.85, slits = 2 } = {}) {

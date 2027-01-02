@@ -1,10 +1,10 @@
 // What the signs of Andor's other inns show, drawn like those in emblems.ts. Only the Riverman's is from the books: the rest
 // follow the names, and the drawings are all ours.
 import type { Form, Forms } from '../format';
-import { bar, crown, cut, disc, LION, rim, type P, type Piece } from './emblems';
+import { bar, crown, cut, disc, rim, type Piece } from './emblems';
+import { LION } from '../heraldry/beasts';
+import { board } from '../heraldry/banner';
 
-/** The same picture moved and scaled. */
-const moved = (pieces: readonly Piece[], k: number, dx: number, dy: number): Piece[] => pieces.map(([tone, points, out]) => [tone, points.map(([x, y]): P => [x * k + dx, y * k + dy]), out]);
 const waves = (y: number, tone = 1): Piece[] => [-1, -0.5, 0, 0.5, 1].map((x, i): Piece => [tone * (i % 2 ? 0.88 : 1.08), [[x - 0.27, y - 0.14], [x + 0.27, y - 0.14], [x + 0.22, y + 0.02], [x, y + 0.11], [x - 0.22, y + 0.02]]]);
 const ring: Piece[] = rim(-0.15, 1.1, 0.88, 0.16);
 /** Stripes across a skirt, the seven of them from one list, so that each dye takes those that are its own. */
@@ -15,7 +15,7 @@ export const moreEmblems: Forms = {
   // Swans: silver in the city, white on the water in Forel Market.
   swan, 'swan-bill': cut([1, [[0.84, 1.74], [1.14, 1.66], [0.86, 1.9]], 0.13]), 'swan-water': cut(...waves(0.24), ...waves(0.5, 0.9).filter((_, i) => i === 0 || i === 4)),
   // The Crown and Lion.
-  'lion-walks': cut(...moved(LION, 0.9, 0, 0)), 'lion-crown': cut(...crown(0.28, 1.74, 0.26, 1.15)),
+  'lion-white': board(LION, 2, 0, 0.05), 'lion-crown': cut(...crown(0.28, 1.74, 0.26, 1.15)),
   // The Ball and Hoop, and the Hoop and Arrow.
   hoop: cut(...ring), ball: cut([1, disc(-0.15, 1.1, 0.4, 10), 0.14], [1.25, disc(-0.28, 1.25, 0.12, 6), 0.17]),
   arrow: cut([0.9, bar([-1.05, 0.66], [0.85, 1.46], 0.09), 0.14], [1.15, [[0.78, 1.28], [1.2, 1.6], [0.7, 1.58]], 0.15], [1.1, [[-1.25, 0.42], [-0.8, 0.62], [-0.72, 0.86], [-1.2, 0.72]], 0.15]),

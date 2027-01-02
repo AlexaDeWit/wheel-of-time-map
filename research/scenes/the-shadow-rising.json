@@ -4,7 +4,7 @@
   "scenes": [
     {"at": "amyrlins-study", "ch": 1, "what": "Min returns to the Tower disguised, reads deadly auras on the sisters and tells Siuan what is coming.", "weight": 3, "state": "intact, early summer heat, cold hearth"},
     {"at": "white-tower", "spot": "hall outside the study", "ch": 1, "what": "Elaida watches Min leave and begins to suspect what Siuan is hiding.", "weight": 2, "state": "intact, busy with petitioners"},
-    {"at": "taren-north-bank", "ch": 1, "what": "Dain Bornhald and Ordeith prepare to take Whitecloaks into the Two Rivers while Tinkers are searched.", "weight": 2, "state": "intact, warm, biting flies"},
+    {"at": "taren-north-bank", "ch": 1, "what": "Dain Bornhald and Ordeith prepare to take Whitecloaks into the Two Rivers while the Tuatha’an are searched.", "weight": 2, "state": "intact, warm, biting flies"},
     {"at": "suroths-terrace-cantorin", "ch": 1, "what": "Suroth questions her captive Aes Sedai on how the Tower means to control the Dragon and plots for her own gain.", "weight": 2, "state": "occupied by Seanchan, burnt ship in the harbour"},
     {"at": "stone-of-tear", "spot": "Perrin's room, south face", "ch": 2, "what": "An evil bubble turns Perrin's own axe on him while Faile is in the room.", "weight": 3, "state": "night, sticky heat; attack splits the door", "change": "Perrin's door is split by the axe"},
     {"at": "stone-of-tear", "spot": "card room", "ch": 2, "what": "Playing cards come alive and attack Mat in the middle of a game with Tairen lords.", "weight": 3, "state": "night, lamplit"},
@@ -85,7 +85,7 @@
     {"at": "emonds-field-green", "ch": 42, "what": "The red wolf-head banner goes up on the Green, and people call Perrin Goldeneyes.", "weight": 3, "state": "crowded with refugees", "change": "Banner pole stands in the Green"},
     {"at": "winespring-inn", "spot": "common room", "ch": 43, "what": "Alanna takes the arrow out and Heals Perrin; Loial and Gaul plan to close the Waygate for good.", "weight": 3, "state": "intact, full of wounded and kin"},
     {"at": "emonds-field-defences", "spot": "west side", "ch": 44, "what": "Trollocs charge from the Westwood and are broken by bows and stone-throwers before the stakes.", "weight": 3, "state": "attacked, stumps and stakes, midmorning"},
-    {"at": "emonds-field-defences", "spot": "Old Road gap, south side", "ch": 45, "what": "Tinkers stagger in from a burnt camp and Perrin lets them through the barrier.", "weight": 2, "state": "alert, wagons across the road"},
+    {"at": "emonds-field-defences", "spot": "Old Road gap, south side", "ch": 45, "what": "Tuatha’an stagger in from a burnt camp and Perrin lets them through the barrier.", "weight": 2, "state": "alert, wagons across the road"},
     {"at": "winespring-inn", "spot": "common room", "ch": 45, "what": "Aram takes up a sword and leaves the Way of the Leaf, to his grandmother's grief.", "weight": 3, "state": "intact"},
     {"at": "wagon-bridge", "spot": "north end of the village", "ch": 45, "what": "Bornhald rides in with Whitecloaks; Perrin makes a pact with them until the Trollocs are beaten.", "weight": 3, "state": "intact, guarded, late day"},
     {"at": "tanchico-streets", "spot": "Calpene near the Great Circle", "ch": 46, "what": "Egeanin saves Elayne and Nynaeve from Gelb's kidnappers in a street fight.", "weight": 2, "state": "choked with refugees and smoke, morning"},

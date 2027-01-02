@@ -32,6 +32,7 @@ const { tiles, files } = packTiles(world.meta.tiles, (key, hash) => {
 });
 world.meta.tiles = tiles;
 world.meta.news = readNews(Object.fromEntries(readdirSync('news').map((f) => [f, readFileSync(join('news', f), 'utf8')])));
+world.meta.page = /<script type="module"[^>]* src="\.\/(assets\/[^"]+)"/.exec(readFileSync(join(site, 'index.html'), 'utf8'))?.[1] ?? stop('index.html names no script.');
 writeFileSync(join(out, UNNUMBERED), JSON.stringify(world));
 for (const [path, body] of files) {
   mkdirSync(dirname(join(site, 'world', path)), { recursive: true });
