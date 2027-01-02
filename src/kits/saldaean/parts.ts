@@ -23,7 +23,7 @@ const FOLDS = 16;
 /** Sheets of metal over sixteen folds, each with its ridge and its valley, that close towards the point. */
 const dome = (m: Model, rich: boolean) => {
   if (!rich) { m.at(0.98).lathe(OGEE.filter((_, i) => [0, 3, 6, 9].includes(i)).map(([r, y]): P => [r * 0.93, y]).concat([[0, 48]]), 12); return; }
-  turned(m.at(1), [...OGEE, [0, 48.2]], { sides: FOLDS * 2, swell: (k, i) => (i % 2 ? 1 - 0.2 * Math.max(0, 1 - k / 13) : 1), tone: (k, i) => 0.97 + 0.05 * (k % 2) + (i % 2 ? 0.03 : -0.03) });
+  turned(m.at(1), [...OGEE, [0, 48.2]], { sides: FOLDS * 2, swell: (k, i) => (i % 2 ? 1 - 0.2 * Math.max(0, 1 - k / 13) : 1), tone: (k, i) => 0.97 + 0.05 * (k % 2) + (i % 2 ? 0.15 : -0.15) });
 };
 /** What is left of one: some of its shell, standing in the heap. */
 const shard = (m: Model, rich: boolean) => {
