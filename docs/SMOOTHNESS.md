@@ -5,7 +5,7 @@ An average can look fine while the map stutters. So this check flies the same ro
 ```
 npm ci
 pip install -r tools/requirements.txt
-npm run bake      # the real world, about 5 minutes. Leave it out to fly the test world
+npm run bake      # the real world, about 13 minutes the first time. Leave it out to fly the test world
 npm run build
 npm run smoothness -- --save
 ```

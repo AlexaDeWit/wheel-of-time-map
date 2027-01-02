@@ -14,5 +14,5 @@ const TONE: Partial<Record<Mat, number>> = { [ROCK]: 0.6, [EARTH]: 0.9 };
 export const tone = (m: Mat) => TONE[m] ?? 1;
 
 /** Rhuidean: marble in three colours, glazed tile, crystal and coloured glass. */
-export const MARBLE: Mat = `whitestone|${Biome.Snow}`, RED: Mat = `stone|${Biome.Rock}`, SEA: Mat = `roof|${Biome.Ocean}`, CRYSTAL: Mat = `metal|${Biome.Ice}`;
+export const MARBLE: Mat = `whitestone|${Biome.Snow}`, RED: Mat = `stone|${Biome.Rock}`, SEA: Mat = `roof|${Biome.Ocean}`, CRYSTAL: Mat = 'crystal', SILVER: Mat = `metal|${Biome.Ice}`;
 export const NIGHT: Mat = `sail|${Biome.BlastedLands}`, SKY: Mat = `sail|${Biome.Shallows}`, SKIN: Mat = `sail|${Biome.City}`, ROSE: Mat = SCARLET, IRON: Mat = `stone|${Biome.BlastedLands}`;

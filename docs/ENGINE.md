@@ -8,7 +8,7 @@
 |---|---|
 | `npm run dev` | Opens the map. Builds the test world first if needed |
 | `npm test` | Unit tests |
-| `npm run bake` | Builds the real world from `world/` into `public/world`, in about 5 minutes on 4 cores. Needs `pip install -r tools/requirements.txt`. See `WORLD.md` |
+| `npm run bake` | Builds the real world from `world/` into `public/world`, in about 13 minutes on 4 cores the first time. After that it makes only what a change reaches, in 3 or so. Needs `pip install -r tools/requirements.txt`. See `WORLD.md` |
 | `npm run flight` | Flies a route over `dist/` on a phone and a desktop screen. Screenshots go to `out/flight`. Run `npm run build` first |
 | `npm run smoothness` | Flies fixed routes and reports hitches. See [SMOOTHNESS.md](SMOOTHNESS.md) |
 | `npm run popping` | Flies forward over `dist/` and finds whatever jumps from one frame to the next. See [SMOOTHNESS.md](SMOOTHNESS.md) |
@@ -81,6 +81,19 @@ One rule for every layer: **whatever changes in view changes gradually, and no f
 - Water runs downhill inside its banks. Grown ground knows nothing of rivers, so `channels.ts` cuts each one down to its recorded height, raises lower land beside it, and makes the land slope towards it for about 4 miles. Lake shores are treated the same. `channels.test.ts` walks every river on the ground as drawn, near and far. After a change to either, or to rivers in the bake, run it on the real world: `BAKE=public/world npx vitest run src/layers/terrain/channels.test.ts`.
 - Roads lie on a bed. Near a road, `beds.ts` keeps the ground of the finest tiles (depth 10 on) close to the height recorded for the road, so that it doesn't climb each small bump. Water and landmarks win over it. `tools/roads` finds those heights: see "Roads" in `WORLD.md`.
 - Baked detail fades out over the last 40 samples beside a missing neighbour, so uneven depth leaves no step. Keep what matters in a spot further in than that.
+
+## Ground that changes
+
+Two things shape the land after the bake, and both may depend on the date.
+
+- **A hole** is one line in `src/core/hollows.ts`. It opens when its place is `gone`.
+- **Anything else** is a `Form` in `src/core/reshape/`. Its `shape()` gets the height at a point, in feet from the middle of the place, with the state that the place is in, and answers with the height that it should have. It may also name a lake, which fills and drains by itself. `rhuidean.ts` there is the example: a valley, its mountains, and what the story does to both. Add yours to `FORMS`, and its subject to `src/story/changes.ts`.
+
+Each form stands alone in the country round it, so bring its height back to the land's own before `reach` ends. The baking of the roads knows nothing of forms yet. None has a road within 30 miles. Should one come near, give `tools/roads/ground.ts` the forms as they stand at the opening, and count them in the name of each tile. The bake loads `index.ts` and the forms all the same, so a new form bakes the world again, and its file goes in both cache keys of `.github/workflows/check.yml`. A test tells you if you forget. `dated.ts` is kept apart so that a new chapter in the story doesn't.
+
+When the date turns one of them, the terrain remakes the tiles that it touches, keeps the old ones on screen until all the new ones are there, and then lets the one pass into the other for a couple of seconds.
+
+`src/layers/fog/` draws the bank over Rhuidean as two skins, one seen from outside and one from within. The style dyes them in `fog()`, and while the camera is inside the layer sets `uBlind` (how thick the gray is round it) and `uDome` (how much of the light is the dome's own). A style without those has a clear city.
 
 ## The globe
 

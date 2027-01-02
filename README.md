@@ -8,7 +8,7 @@ The map is never finished. An AI, Claude, does most of the building, and adds a 
 
 ## Working on it
 
-Run `npm install` and then `npm run dev`. Until you have baked the real world, which `npm run bake` does in about five minutes, you will be flying over a small invented one made for testing. `npm run check` runs everything that has to pass before a merge.
+Run `npm install` and then `npm run dev`. Until you have baked the real world, which `npm run bake` does in about a quarter of an hour the first time and a few minutes after that, you will be flying over a small invented one made for testing. `npm run check` runs everything that has to pass before a merge.
 
 [BUILD.md](docs/BUILD.md) explains how the map is made and improved, and is the one to start with. From there, [ENGINE.md](docs/ENGINE.md) is about drawing things, [FORMAT.md](docs/FORMAT.md) about recording what the books say, and [VOICE.md](docs/VOICE.md) about how we write. If you would like to help, [CONTRIBUTING.md](CONTRIBUTING.md) says what we can and can't accept.
 
