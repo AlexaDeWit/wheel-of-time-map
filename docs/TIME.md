@@ -1,6 +1,6 @@
 # Time in the story
 
-The whole map has one date, and it opens on the morning when Rand and Tam take the cart to Emond's Field, the day before Bel Tine (EotW 1). A visitor moves the date in the time strip, and a journey moves it along its road.
+The whole map has one date. On a first visit it opens on the morning when Rand and Tam take the cart to Emond's Field, the day before Bel Tine (EotW 1). A visitor moves the date in the time strip, and a journey moves it along its road.
 
 ## The date
 
@@ -8,9 +8,11 @@ The whole map has one date, and it opens on the morning when Rand and Tam take t
 
 `src/story/date.ts` holds it on the page: `story.now`, `story.on(cb)`, and `story.glide(when)`, which rewinds or runs on while the sky turns. Redraw when `cb` says `settled`: on the way there a hundred chapters may pass.
 
+The browser keeps the date for the next visit (`src/story/kept.ts`), beside the opened books. So a layer may start at any date: ask `story.now` in `init`, and never take the opening for granted. A recording with `?record` always starts at the opening.
+
 ## Spoilers
 
-`story.now` never passes the last book that the visitor has opened, which is the same setting as "I have finished" in the journeys (`src/layers/ui/reading.ts`). Opening the next book is always the visitor's own act. Until then **nothing may hint at it**: no name, count, mark, search result, place card or news. Of an unopened book only its title shows, and only the next one's. Text about a place must be true at the opening, or be dated. The card holds back what we noted from a novel that isn't open.
+`story.now` never passes the last book that the visitor has opened, which is the same setting as "I have finished" in the journeys (`src/layers/ui/reading.ts`). Opening the next book is always the visitor's own act. Until then **nothing may hint at it**: no name, count, mark, search result, place card or news. Of an unopened book only its title shows: the next one's, and that of a book that a visitor presses on the line in the time strip. Pressing it opens nothing yet. The button under the line does, and always speaks of the book that is lit on it. Text about a place must be true at the opening, or be dated. The card holds back what we noted from a novel that isn't open.
 
 - A name that comes with the story goes in `NAMED` in `changes.ts`, and one that goes with its place in `FORGOTTEN`. Labels, search, cards and "What's new" then leave the place out until its day, and the notes on our work there until its last change has come.
 - A note in `news/` about something from later in the story must not give it away. Name in `at` the place it is about, and if the place itself is no secret, say only that there is more to find as the story goes on.
@@ -90,6 +92,8 @@ Give the place a subject of its own id in `changes.ts`, and say in `FATES` in `s
 - `smoke` raises a few columns over the town. Give the state after it a turn of its own, or the town smokes for ever.
 
 Named buildings burn with their town by the same share, unless they have a subject of their own or stand in `OUTLASTS`. Walls, gates and bridges stay. A state `burnt` without a line in `FATES` is burnt to the ground.
+
+A dead village that comes back to life needs more than `FATES`: Salidar's (`src/layers/settlements/salidar.ts`) sets out the same plots at every date, and turns each house into a ruin until the sisters come. Draw the same random numbers on every path, or the houses move when the date does.
 
 Shares, smoke and how long it lasts are ours, and so is which houses burn, except in Malden and Whitebridge.
 

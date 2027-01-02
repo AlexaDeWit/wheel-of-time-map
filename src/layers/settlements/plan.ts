@@ -37,6 +37,7 @@ import { LONE } from './lone-places';
 import { rhuidean } from './rhuidean';
 import { shanties } from './shanties';
 import { shadarLogoth } from './shadar-logoth';
+import { salidar } from './salidar';
 import { sevenTowers } from './malkier';
 import { tarValon } from './tar-valon';
 import type { Shape } from './shapes';
@@ -45,6 +46,7 @@ import type { House, Placed, Quarter } from '../../kits/format';
 import type { Trade } from '../../kits/yards/work';
 import { LIFT } from '../../kits/yards/hall';
 import { commons, WATERED, type Common } from './commons';
+import { corners } from './corners';
 import { employ, IN_A_FORT, WITH_WEAVERS } from './trades';
 import { hillsOf, riseFt, terracesOf } from '../../core/hills';
 import { isStony, SOOT, SOOTY } from '../../kits/burnt';
@@ -104,6 +106,7 @@ export interface Home { x: number; z: number; turn: number; w: number; d: number
   count: number; deep: number; rise: number; seed: number; /** Says what grows behind each of its houses, 0 to 1: see plotsOf in core/ways.ts. */ yard: number; /** Brightness of its roof. */ tone: number;
   /** The kit that builds it near by, and the house it was chosen for. */ dress?: Dress; house?: string;
   /** Who works in the first of its houses and the yard behind: see trades.ts. */ trade?: Trade;
+  /** Its first house (1), its last (2) or both (3) have a side on a street too: see corners.ts. */ corner?: 1 | 2 | 3;
   /** It stands on posts, as a market hall. Its height counts from the ground. */ hall?: true;
   /** It has burned down, and this is what it was. */ was?: { h: number; rise: number; storeys: number; body: Mat; roof: Mat; /** Its yard burned too, with the whole quarter. */ ash: boolean; /** How much of their height its walls keep, 0 to 1. At 0 they are down. */ shell: number } }
 /** A road from the middle of town outwards, and its direction where it leaves. */
@@ -682,10 +685,10 @@ function sights(chart: Chart | undefined, hills: ReturnType<typeof hillsOf>): (x
 /** A great street in lengths, with or without green down its middle. There is none before a gate or where another great street
  *  comes in, so that both halves join there, and every few hundred feet one can cross. Through a gate the street is as wide as the arch. */
 function* lengths(chart: Chart, v: Chart['avenues'][number], R: number): Generator<{ pts: P2[]; width: number; green: boolean }> {
-  const feet = (pts: readonly P2[]) => pts.map(([x, z]): P2 => [x * R, z * R]), own = feet(v.pts), others = chart.avenues.filter((o) => o !== v).map((o) => ({ pts: feet(o.pts), room: (o.width + v.width * GREEN) / 2 + 50 }));
+  const feet = (pts: readonly P2[]) => pts.map(([x, z]): P2 => [x * R, z * R]), own = feet(v.pts), others = chart.avenues.filter((o) => o !== v).map((o) => { const pts = feet(o.pts), room = (o.width + v.width * GREEN) / 2 + 50, [xs, zs] = [0, 1].map((k) => pts.map((p) => p[k])); return { pts, room, x0: Math.min(...xs) - room, z0: Math.min(...zs) - room, x1: Math.max(...xs) + room, z1: Math.max(...zs) + room }; });
   const line = [...walk(own, () => 30)].map(([x, z]): P2 => [x, z]), gate = (p: P2) => v.gate ? Math.hypot(p[0] - own[0][0], p[1] - own[0][1]) : Infinity;
   line.push(own[own.length - 1]);
-  const isGreen = (p: P2, i: number) => v.planted === true && i > 2 && i < line.length - 3 && gate(p) > v.width + 220 && (i * 30) % 780 > 70 && !others.some((o) => o.pts.some((q, k) => k > 0 && off(...p, o.pts[k - 1], q) < o.room));
+  const isGreen = (p: P2, i: number) => v.planted === true && i > 2 && i < line.length - 3 && gate(p) > v.width + 220 && (i * 30) % 780 > 70 && !others.some((o) => p[0] > o.x0 && p[0] < o.x1 && p[1] > o.z0 && p[1] < o.z1 && o.pts.some((q, k) => k > 0 && off(p[0], p[1], o.pts[k - 1], q) < o.room));
   if (v.gate) yield { pts: [own[0], ...line.filter((p) => gate(p) < v.width / 2 + 60)], width: Math.min(v.width, chart.quilt ? 58 : 40), green: false };
   const rest = line.map((p, i) => ({ p, green: isGreen(p, i) })).filter(({ p }) => gate(p) > v.width / 2 + 24);
   for (let i = 0; i < rest.length - 1;) {
@@ -750,18 +753,22 @@ function* chartStreets(b: Builder, chart: Chart, R: number, kit: Kit, spacing: n
     if (stateOf('swovan-night', b.set.now) === 'as-drawn') b.dances = dancesIn(islands.squares);
     return streets;
   }
+  /** Inside the wall of the inner city the streets go round its palace. */
+  const ring = function* (): Generator<void, void> { if (inner) yield* cut(organicStreets(b, inner.rx * R * (1 - 0.07 * bare), 200, round, inner.gates, kit, spacing * 1.05), (x, z) => inward(x, z) < 1 - 0.06 * bare, ([x, z]) => [cx * R + x, cz * R + z * squash]); };
   const from = inner ? inner.rx * R * (1 + 0.16 * bare) : (chart.squares?.[0].w ?? 0.08) * R * 0.6, squash = inner ? inner.rz / inner.rx : 1;
   yield;
-  if (chart.quilt && inner) {
-    const built = rim(chart.outline), great = chart.avenues.filter((v) => v.planted).map((v) => v.pts.map(at)), rx = inner.rx * R;
+  if ((chart.quilt || chart.bends) && inner) {
+    const built = rim(chart.outline), great = chart.avenues.filter((v) => v.planted || chart.bends).map((v) => v.pts.map(at)), rx = inner.rx * R;
     // Most crowded by the boulevards and the wall of the Inner City. Farther out the gardens grow longer and the gaps wider.
     const loose = (x: number, z: number) => {
+      if (chart.bends) return 0;
       const r = Math.hypot(x, z), by = Math.min(...great.map((pts) => Math.min(...pts.slice(1).map((p, i) => off(x, z, pts[i], p)))));
       return Math.min(1, Math.max(0, ((r - rx) / (R * built(Math.atan2(z, x)) - rx)) * 1.5)) * Math.min(1, 0.35 + by / 3200);
     };
-    const { streets, parks: found, markets: sold } = yield* quilt(b, R, (x, z) => within(x, z) && inward(x, z) > 1.05, loose);
+    const { streets, parks: found, markets: sold } = yield* quilt(b, R, (x, z) => within(x, z) && inward(x, z) > 1.05, loose, chart.bends ? { quarter: 1250, space: [150, 190], deep: 62, widths: [26, 17, 11], way: Way.Paved, rng: b.rng, sway: 0.45, squares: true } : undefined);
     parks.push(...found);
     markets.push(...shareOut(sold, chart.avenues.filter((v) => v.gate).map((v) => at(v.pts[0])), [cx * R, cz * R]));
+    if (chart.bends) { out.push(...outside(streets, parks)); yield* ring(); return goRound(out, markets); }
     out.push(...outside(streets, parks), ...outside(yield* spiral(b, rx * 0.975, 1250, inner.rz / inner.rx, (x, z) => inward(x, z) < 0.965), parks));
     return out;
   }
@@ -771,7 +778,7 @@ function* chartStreets(b: Builder, chart: Chart, R: number, kit: Kit, spacing: n
   const sold = yield* scattered(b.rng, R, Math.min(9, Math.round(R / 1100)), (x, z, w) => b.ground.free(x, z, w, w, 0) && within(x, z) && within(x + w / 2, z) && within(x - w / 2, z) && within(x, z + w / 2) && within(x, z - w / 2) && (inward(x, z) > 1.15 || inward(x, z) < 0.8) && !parks.some((p) => inPark(p, x, z, w / 2)) && dry(x, z, w) && boats.every(([u, v]) => Math.hypot(u - x, v - z) > w * 0.55 + 14));
   markets.push(...shareOut(sold, chart.avenues.filter((v) => v.gate).map((v) => at(v.pts[0])), [cx * R, cz * R], water));
   for (const m of markets) for (const [x, z] of over(m.ring, 14)) b.ground.take(x, z, 20, 20, 0);
-  if (inner) yield* cut(organicStreets(b, inner.rx * R * (1 - 0.07 * bare), 200, round, inner.gates, kit, spacing * 1.05), (x, z) => inward(x, z) < 1 - 0.06 * bare, ([x, z]) => [cx * R + x, cz * R + z * squash]);
+  yield* ring();
   return goRound(out, markets);
 }
 
@@ -784,6 +791,7 @@ export function planTown(place: Place, set: Setting): Town {
 export function* planSteps(place: Place, set: Setting, R = radiusFt(place)): Generator<void, Town> {
   const town = yield* layOut(place, set, R);
   town.empty = place.type === 'ruin' || !LIVES.has(set.fate?.is ?? statusOf(place, set.now)) || place.culture === 'shadow';
+  yield* corners(town);
   if (!town.empty) yield* employ(town, hashText(`${place.id} trades`), place.type === 'fortress' ? IN_A_FORT : place.id === 'ebou-dar' ? WITH_WEAVERS : undefined);
   return town;
 }
@@ -804,6 +812,7 @@ function* layOut(place: Place, set: Setting, R: number): Generator<void, Town> {
   if (place.id === 'shadar-logoth') { const { streets, stand } = yield* shadarLogoth(b); return { ...done(streets, true, stand), free: () => false, beds: false }; } // no gardens between the houses
   if (place.id === 'rhuidean') { const { streets, stand } = yield* rhuidean(b); return { ...done(streets, false, stand), streets, lanes: b.lanes, free: () => false }; }
   if (place.id === 'seven-towers') { const { stand, clear } = yield* sevenTowers(b); return { ...done([], false, stand), clear }; }
+  if (place.id === 'salidar') { const { stand, clear } = yield* salidar(b); return { ...done([], false, stand), clear }; }
   if (place.id in LONE) { const { stand, clear, streets = [], posts } = yield* lone(b, place.id); return { ...done(streets, false, stand), clear, posts }; }
   if (isDrawn(place)) { const stand = yield* drawn[place.id](b, kit); return done([], false, stand ?? undefined); }
   if (isStedding(place)) { const { stand, streets, clear } = yield* stedding(b, place, R); return { ...done(streets, false, stand), clear }; }
@@ -834,7 +843,7 @@ function* layOut(place: Place, set: Setting, R: number): Generator<void, Town> {
   /** 0 in the middle of the inner city, 1 at its wall. */
   const inward = oval ? (x: number, z: number) => Math.hypot((x - oval.x) / oval.rx, (z - oval.z) / oval.rz) : () => Infinity;
   const ovalEdge = (a: number) => oval ? 1 / Math.hypot(Math.cos(a) / oval.rx, Math.sin(a) / oval.rz) / oval.rx : 1;
-  if (oval) ringWall(b, kit, { ...wall, mat: 'whitestone', shade: undefined, height: mine.inner?.high ?? wall.height * 1.15, every: 420 }, oval.rx, ovalEdge, chart!.inner!.gates, false, ruined, [oval.x, oval.z], undefined, gated?.inner, plots);
+  if (oval) ringWall(b, kit, { ...wall, mat: mine.inner?.wall ?? 'whitestone', shade: undefined, height: mine.inner?.high ?? wall.height * 1.15, every: 420 }, oval.rx, ovalEdge, chart!.inner!.gates, false, ruined, [oval.x, oval.z], undefined, gated?.inner, plots);
   const built = chart ? 0.965 - chart.belt : walled ? (mine.walls?.[1] ?? 0) > 0.9 ? 0.985 : 0.965 : 1.08, rimAt = (x: number, z: number) => Math.hypot(x, z) / (R * edge(Math.atan2(z, x)));
 
   // What lies outside a wall, and the bare strip round an inner one, are as wide for a great city as for others.
@@ -846,7 +855,10 @@ function* layOut(place: Place, set: Setting, R: number): Generator<void, Town> {
   const main = R > 1200 ? 46 : 30, roadways = wild ? roadsOf(b, R, edge, gates, (g) => armOf(set, g), set.arms ?? [], keepFt || middle || named.heart ? Math.max(heart, keepFt, middle ? Math.hypot(middle.w, middle.d) / 2 + 60 : 0) : heart * (village ? 1 : city ? Math.min(1.35, Math.max(0.8, R / 7500)) : 1.35), !!middle || !!named.heart || keepFt > 0, main, mine.market) : undefined, chief = roadways?.market;
   marketEdge = chief?.ring;
   if (chief && !middle && !named.heart && !keepFt) for (const [x, z] of over(chief.ring, 14)) b.ground.take(x, z, 20, 20, 0);
-  for (const way of roadways?.ways ?? []) for (const [x, z, turn] of walk(way, () => 30)) if (Math.hypot(x, z) > (middle || named.heart || keepFt ? heart : 0)) b.ground.take(x, z, 30, main, turn);
+  /** A keep in the middle holds the whole of its plot, corners and all: roads that took one pushed Fal Dara's off its square. Chachin's palace
+   *  is still pushed aside like that. In its place it takes the city over what a phone may draw, so it has to get lighter first. */
+  const holds = middle?.instead === 'keep', onPlot = (x: number, z: number) => { if (!middle || !holds) return false; const t = middle.turn ?? 0, c = Math.cos(t), s = Math.sin(t); return Math.abs(x * c + z * s) < middle.w / 2 + 40 && Math.abs(z * c - x * s) < middle.d / 2 + 40; };
+  for (const way of roadways?.ways ?? []) for (const [x, z, turn] of walk(way, () => 30)) if (!onPlot(x, z) && Math.hypot(x, z) > (middle || named.heart || keepFt ? heart : 0)) b.ground.take(x, z, 30, main, turn);
 
   const cut = ruined ? undefined : terracesOf(place.id);
   if (cut) yield* faceTerraces(b, cut, R * 0.86 - 60, wall.mat, wall.shade ?? 0.94);
@@ -863,6 +875,7 @@ function* layOut(place: Place, set: Setting, R: number): Generator<void, Town> {
   if (islands) claimCity(b, islands);
   if (chart) yield* avenues(b, chart, R);
   yield* seatLarge(b, known.filter((a) => !first(a)), around, square, plots);
+  if (chief && holds) for (const [x, z] of over(chief.ring, 14)) b.ground.take(x, z, 20, 20, 0); // the paving round it, where no garden grows
 
   /** The ground of what has no name. Lanes end at it too. */
   const stands: Plot[] = [];

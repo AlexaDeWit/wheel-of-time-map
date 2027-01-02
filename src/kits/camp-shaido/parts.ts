@@ -24,7 +24,7 @@ const low = (spots: readonly Spot[]) => (m: Model, rich: boolean) => copies(m, s
 /** Tents that were somebody else's, all facing the same way: peaked ones, or walled ones. */
 const PEAKED: readonly Spot[] = [[-30, -22, 0], [-9, -27, 0], [12, -19, 0], [31, -25, 0], [-22, 18, 0], [1, 14, 0], [25, 20, 0]], WALLS: readonly Spot[] = [[-26, -21, 0], [3, -25, 0], [30, -18, 0], [-15, 19, 0], [17, 23, 0]];
 const several = (spots: readonly Spot[], c: Cut) => (m: Model, rich: boolean) => copies(m, spots, (i) => {
-  if (rich) { tent(m, c, true); return; }
+  if (rich) { tent(m, { ...c, panels: Math.min(c.panels, 4), ropes: 1, edge: undefined }, true); return; } // with fewer folds and ropes than a tent by itself
   const w = c.w / 2, d = c.d / 2, h = c.h, e = c.wall, t = 0.94 + 0.1 * chance(i, 37);
   m.at(t).quad([w, e, d], [w, e, -d], [0, h, -d], [0, h, d]).quad([-w, e, -d], [-w, e, d], [0, h, d], [0, h, -d]).at(t * 0.9).quad([w, -0.3, d], [w, -0.3, -d], [w, e, -d], [w, e, d]).quad([-w, -0.3, -d], [-w, -0.3, d], [-w, e, d], [-w, e, -d]);
   for (const s of [1, -1]) { const q: V[] = [[-w * s, -0.3, d * s], [w * s, -0.3, d * s], [w * s, e, d * s], [0, h, d * s], [-w * s, e, d * s]]; m.at(t * 0.93).tri(q[0], q[1], q[2]).tri(q[0], q[2], q[3]).tri(q[0], q[3], q[4]); }
@@ -37,7 +37,9 @@ const fallen = (m: Model, rich: boolean) => copies(m, [[-19, -9, 0.4], [9, 6, 2]
   m.at(0.6).beam([-6, 0.5, -3 + i], [7, 1.9, 2], 0.3, 0.3);
 });
 /** What a hundred thousand people leave lying: rags, broken baskets and pots, bones, ashes. */
-const litter = (m: Model, rich: boolean) => { const n = rich ? 46 : 12; for (let i = 0; i < n; i++) { const a = i * 2.4, r = 27 * Math.sqrt(chance(i, 41)), x = r * Math.cos(a), z = r * Math.sin(a), k = 0.5 + 1.3 * chance(i, 42), t = chance(i, 43) * 3, c = Math.cos(t) * k, s = Math.sin(t) * k, y = 0.12 + 0.35 * chance(i, 44); m.at(0.45 + 0.75 * chance(i, 45)).quad([x - c + s, 0.05, z - s - c], [x - c - s, y, z - s + c], [x + c - s, 0.05, z + s + c], [x + c + s, y, z + s - c]); } };
+/** Which of it one still sees from afar: a few, as far from each other as they can be. */
+const farOut = (() => { const at = Array.from({ length: 46 }, (_, i) => { const r = 27 * Math.sqrt(chance(i, 41)); return [r * Math.cos(i * 2.4), r * Math.sin(i * 2.4)]; }), some = new Set([0]), alone = (i: number) => Math.min(...[...some].map((j) => Math.hypot(at[i][0] - at[j][0], at[i][1] - at[j][1]))); while (some.size < 15) some.add(at.reduce((p, _, i) => (alone(i) > alone(p) ? i : p), 0)); return some; })();
+const litter = (m: Model, rich: boolean) => { for (let i = 0; i < 46; i++) { if (!rich && !farOut.has(i)) continue; const a = i * 2.4, r = 27 * Math.sqrt(chance(i, 41)), x = r * Math.cos(a), z = r * Math.sin(a), k = 0.5 + 1.3 * chance(i, 42), t = chance(i, 43) * 3, c = Math.cos(t) * k, s = Math.sin(t) * k, y = 0.12 + 0.35 * chance(i, 44); m.at(0.45 + 0.75 * chance(i, 45)).quad([x - c + s, 0.05, z - s - c], [x - c - s, y, z - s + c], [x + c - s, 0.05, z + s + c], [x + c + s, y, z + s - c]); } };
 
 // ---------- The water
 /** Feet from pier to pier, and the depth of the channel with its walls and roof. */
@@ -82,7 +84,7 @@ const ground = (m: Model, rich: boolean) => {
 /** How high the axle is, and how long a sail from the axle to its tip. */
 export const HUB = 40, ARM = 32;
 const mill = (m: Model, rich: boolean) => {
-  m.at(1).lathe([[13, -4], [12.4, 3], [10.2, 20], [8.6, 35], [9, 35.6], [9, 36.6]], rich ? 24 : 10, [0.92, 1, 1.04, 1.1, 1.1]);
+  m.at(1).lathe([[13, -4], [12.4, 3], [10.2, 20], [8.6, 35], [9, 35.6], [9, 36.6]], rich ? 24 : 8, [0.92, 1, 1.04, 1.1, 1.1]);
   if (rich) for (let j = 0; j < 11; j++) for (let i = 0; i < 12; i++) { if (chance(i, j + 70) > 0.45) continue; const y = 1 + j * 3.1, r = 12.5 - 3.9 * (y / 35) + 0.02, a = ((i + (j % 2) / 2) / 12) * 6.283, b = a + 0.3, q = (t: number, h: number): V => { const o = 12.5 - 3.9 * ((y + h) / 35) + 0.16; return [o * Math.cos(t), y + h, o * Math.sin(t)]; }; if (r > 0) m.at(0.86 + 0.24 * chance(i, j)).quad(q(b, 0), q(a, 0), q(a, 2.6), q(b, 2.6)); }
   m.at(0.12).quad([-2, 0, 12.9], [2, 0, 12.9], [2, 7.4, 12.1], [-2, 7.4, 12.1]); m.at(1.15).beam([-2.5, 0, 12.7], [-2.5, 7.6, 11.9], 0.9, 0.9, false).beam([2.5, 0, 12.7], [2.5, 7.6, 11.9], 0.9, 0.9, false).box(-3.1, 7.4, 11.2, 3.1, 8.6, 12.7);
   for (const [t, y] of [[1.57, 19], [0.2, 15], [3.4, 23], [4.8, 15]] as const) { const r = 12.5 - 3.9 * (y / 35) + 0.25, c = Math.cos(t), s = Math.sin(t), q = (u: number, h: number): V => [r * c - u * s, y + h, r * s + u * c]; m.at(0.14).quad(q(0.9, 0), q(-0.9, 0), q(-0.9, 2.6), q(0.9, 2.6)); }

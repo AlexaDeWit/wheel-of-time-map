@@ -268,6 +268,16 @@
    "level": [1500, 3600],
    "hills": [{"at": [-680, 0], "rise": [[115, 112], [640, 0]]}]
   },
+  "salidar": {
+   "why": "The houses of the village cling to low hills (TFoH 26). How high these are, and that the street and the inns keep to the level ground between them, are ours.",
+   "level": [1250, 3600],
+   "hills": [
+    {"at": [-40, -520], "rise": [[60, 28], [290, 0]]},
+    {"at": [620, -420], "rise": [[50, 30], [260, 0]]},
+    {"at": [-640, -190], "rise": [[40, 22], [270, 0]]},
+    {"at": [-420, 560], "rise": [[60, 30], [240, 0]]}
+   ]
+  },
   "aybara-farm": {
    "why": "The family's apple trees and graves are on a low hill (TSR 29 and 40). How low, and on which side of the house, are ours.",
    "level": [330, 1100],
@@ -293,5 +303,6 @@
    "why": "Nobody builds a house this large on a slope. That the ground was made level for it is inferred.",
    "level": [560, 1500],
    "hills": []
-  }
+  },
+  "fal-moran": {"why": "Every great town of Shienar is a fortress on a hill (EotW 46), and no book says more of this one. How high the hill is, and its two shoulders, are ours.", "level": [5600, 14000], "hills": [{"at": [0, 0], "rise": [[620, 210], [1250, 165], [2400, 140], [3200, 95], [4700, 75], [6400, 20], [8600, 0]]}, {"at": [-3200, -900], "rise": [[300, 30], [1700, 0]]}, {"at": [2300, 2600], "rise": [[300, 26], [1600, 0]]}]}
 }

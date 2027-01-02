@@ -43,6 +43,7 @@ export const ADDRESS: Record<string, Address> = {
   'aesdaishar-palace': { at: [0, 0], turn: 0, instead: 'palace' }, 'evening-star': { at: [0.3, 0.3] }, 'chachin-bank': { at: [0.22, 0.2] }, 'ruffled-goose': { at: [-0.5, 0.35] }, 'blind-pig': { by: 'ruffled-goose' }, 'silver-penny': { by: 'blind-pig' }, 'blue-rose': { at: [0.05, -0.8] },
   // Maradon.
   'cordamora-palace': { at: [0, 0], instead: 'keep' }, 'torkumens-house': { at: [0.1, -0.75] }, 'maradon-council-hall': { at: [-0.1, -0.65] }, 'maradon-avenue': { at: [0.6, 0] }, 'maradon-hill-fort': { at: [0, -1.25] },
+  'royal-palace-fal-moran': { at: [0, 0], turn: 0, instead: 'keep' },
   'fal-dara-keep': { at: [0, 0], turn: 0, instead: 'keep' }, 'heeth-tower': { at: [0, 0], instead: 'keep' }, 'silverwall-keeps': { at: [0, 0], instead: 'keep' }, 'shol-arbela-bell-tower': { times: 9, instead: 'bells' },
   // Tar Valon: what belongs to sailors and grain near Southharbor (TDR 30 to 32). Its own plan puts all of them on lanes. The other sides are guesses.
   'woman-of-tanchico': { at: [0.03, 0.72] }, 'tremalking-splice': { at: [0.06, 0.74] }, 'great-fish-market': { at: [0.14, 0.56], seat: false },
@@ -70,7 +71,8 @@ export const LEFT_OUT: Record<string, readonly string[]> = {
     'illian-canal-bridge', 'bridge-of-flowers'],
   'is part of the Square of Tammaz': ['illian-kings-palace', 'illian-council-hall'],
   'stands in a world that might have been': ['portal-stone-hollow'],
-  'is laid out by hand with its village or farm': ['goose-and-pipe', 'white-boar', 'aybara-farm', 'aybara-graves', 'al-seen-farm', 'whitecloak-camp-watch-hill'],
+  'is laid out by hand with its village or farm': ['goose-and-pipe', 'white-boar', 'aybara-farm', 'aybara-graves', 'al-seen-farm', 'whitecloak-camp-watch-hill',
+    'little-tower', 'salidar-old-inn', 'salidar-kitchens', 'salidar-wash-yard', 'salidar-stable', 'nynaeves-house-salidar', 'logains-house-salidar'],
   'is laid out by hand with the White Tower, its grounds, the Grove and the squares': ['white-tower', 'white-tower-holed', 'tower-library', 'tower-north-gate', 'tower-practice-yard', 'tower-palace-works', 'tower-water-garden', 'tower-spring-garden', 'tower-west-stable', 'tower-barracks', 'grove-waygate', 'tar-valon-squares', 'tar-valon-snail-house', 'tar-valon-scallop-hall', 'tar-valon-wind-cliff', 'tar-valon-breakers'],
   'is drawn by the town itself': ['tar-valon-gate', 'tar-valon-bridge', 'northharbor', 'southharbor', 'harbor-granary', 'panarchs-circle', 'savion-amhara-statue', 'far-madding-countinghouses', 'seven-towers-broken', 'bowl-house', 'golden-crown-of-heaven', 'mol-hara', 'ebou-dar-shop-bridge', 'ebou-dar-harbour-boats', 'kins-farm', 'bowl-of-the-winds', 'redstone-doorway', 'red-crystal-chair', 'gray-rings', 'access-keys', 'dumais-wells-ring', 'dumais-wells-camp',
     'merrilor-pavilion', 'merrilor-palisade', 'merrilor-command-post', 'rebel-hall', 'rebel-study', 'rebel-quarter', 'rebel-stockade', 'rebel-snow-tents', 'frozen-lake-pavilion', 'salidar-army',
