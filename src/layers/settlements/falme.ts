@@ -1,4 +1,4 @@
-// Falme under the Seanchan: who stands guard there, and what the last day leaves in its streets. Holes blown in the cobbles, and here and there a house without its roof. The
+// Falme under the Seanchan: who stands guard there, as in Ebou Dar later, and what the last day leaves in its streets. Holes blown in the cobbles, and here and there a house without its roof. The
 // book has two holes in one street, a ring of blackened cobbles, and roofs that burst by the docks and all over the town
 // (TGH 46 and 47). How many there are, and where, is ours.
 import { stateOf } from '../../story/changes';
@@ -35,9 +35,24 @@ export function holed(b: Builder, streets: readonly Street[]) {
 /** Leaves out those who came to watch and would stand in a wagon or a rope. */
 export const inTheOpen = (posts: Float32Array, solid: (x: number, z: number) => boolean) => new Float32Array([...posts].flatMap((kind, i) => (i % 4 || kind === Guard.Act && solid(posts[i + 1], posts[i + 2]) ? [] : [...posts.subarray(i, i + 4)])));
 
+/** In Ebou Dar sul'dam stand at the gate to look at all who come in (WH 16), and soldiers before the palace. How many, and where each stands, is ours. */
+function ebouDar(named: readonly Plot[], now: When | undefined, solid: (x: number, z: number) => boolean): Float32Array<ArrayBuffer> | undefined {
+  if (['gone', 'battle'].includes(stateOf('ebou-dar-held', now))) return undefined;
+  const out: number[] = [], at = (id: string, all: readonly (readonly [kind: number, u: number, v: number, turn?: number])[]) => {
+    const p = named.find((o) => o.id === id);
+    if (!p) return;
+    const c = Math.cos(p.turn), s = Math.sin(p.turn);
+    for (const [kind, u, v, turn = 0] of all) { const x = p.x + u * c - v * s, z = p.z + u * s + v * c; if (!solid(x, z)) out.push(kind, x, z, turn - p.turn); }
+  };
+  at('moldine-gate', [-1, 1].flatMap((k) => [[Guard.Suldam, k * 9, 46], [Guard.Suldam, k * 9, -46, Math.PI], [Guard.Soldier, k * 15, 42], [Guard.Soldier, k * 15, -42, Math.PI]] as const));
+  at('tarasin-palace', [-1, 1].flatMap((k) => [0, 1, 2, 3].map((i) => [Guard.Soldier, k * (38 + i * 7), 176] as const)));
+  return new Float32Array(out);
+}
+
 /** Before the High Lord's door are about twenty soldiers and two grolm, each with a handler (TGH 29, 34 and 45). On the last day a
  *  company is drawn up in the street there (TGH 46). In what order they stand is ours. */
 export function posted(place: string, named: readonly Plot[] = [], now?: When, solid: (x: number, z: number) => boolean = () => false): Float32Array<ArrayBuffer> | undefined {
+  if (place === 'ebou-dar') return ebouDar(named, now, solid);
   const house = place === 'falme' && stateOf('falme-held', now) === 'as-drawn' ? named.find((p) => p.id === 'turaks-house') : undefined, out: number[] = [];
   if (!house) return undefined;
   const c = Math.cos(house.turn), s = Math.sin(house.turn), put = (kind: number, u: number, v: number, turn = 0) => { const x = house.x + u * c - v * s, z = house.z + u * s + v * c; if (!solid(x, z)) out.push(kind, x, z, turn - house.turn); };
