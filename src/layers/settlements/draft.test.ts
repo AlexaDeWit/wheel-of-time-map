@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import type { Ctx, Line, Place } from '../../contracts';
 import { Biome } from '../../contracts';
-import { Draughtsman, type TownNumbers, type TownOrder } from './draft';
-import { carryOut, inOne, packed } from './orders';
+import { Draughtsman, type QuietNumbers, type TownNumbers } from './draft';
+import { gistOf } from './gist';
+import { carryOut, inOne } from './orders';
 import { AT, PART, RISES, useIn } from './stock';
 import { settingOf, survey } from './site';
 
@@ -14,7 +15,7 @@ const ctx = {
   terrain: { elevFt: () => 100, cover: ([x, y]: [number, number]) => ({ biome: x > 0.25 ? Biome.Lake : y < -0.2 ? Biome.Farmland : Biome.Grassland, trees: 0, shore: 0 }) },
 } as unknown as Ctx;
 function all<T>(steps: Generator<unknown, T>): T { for (;;) { const s = steps.next(); if (s.done) return s.value; } }
-const order = (key = 1): TownOrder => ({ key, place: city, site: all(survey(ctx, [0, 0], 1500, [{ x: 100, z: 0, r: 50 }], true)).site });
+const order = (key = 1) => ({ key, place: city, site: all(survey(ctx, [0, 0], 1500, [{ x: 100, z: 0, r: 50 }], true)).site });
 
 describe('drafts of towns', () => {
   it('lay no stone on water that was not known when the town was laid out', () => {
@@ -40,12 +41,18 @@ describe('drafts of towns', () => {
     expect(town.districts.length).toBeGreaterThan(10);
     expect(sent).toEqual(town);
   });
-  it('bring their shapes apart from the numbers, as those are kept when the town is gone', () => {
-    const town = all(new Draughtsman().town(order())), [copy, buffers] = packed(town), shapes = Object.values(copy.shapes!);
-    expect(shapes.length).toBeGreaterThan(0);
-    for (const { fine } of shapes) expect(fine.at.buffer).toBe(buffers[1]);
-    for (const { far } of copy.districts) expect(far.data.buffer).toBe(buffers[0]);
-    expect(copy).toEqual(town);
+  it('are the same whoever draws them up, and after whatever else', () => {
+    const by = new Draughtsman(), fresh = all(by.town(order()));
+    all(by.town({ ...order(2), place: { ...city, culture: 'cairhienin' } as Place }));
+    expect(all(by.town(order(3)))).toEqual(fresh);
+  });
+  it('keep a quiet town for its districts, in the same order', () => {
+    const loud = new Draughtsman(), town = all(loud.town(order())), at = town.districts.findIndex((d) => d.lived && d.paved);
+    for (const quiet of ['check', 'plan'] as const) {
+      const by = new Draughtsman(), { gist, walk, insides } = all(by.town({ ...order(), quiet })) as QuietNumbers;
+      for (const stones of [undefined, true] as const) expect(all(by.close({ key: 1, district: at, stones }))).toEqual(all(loud.close({ key: 1, district: at, stones })));
+      if (quiet === 'check') expect([gist, walk, insides]).toEqual([gistOf(town.keys, town.districts), town.walk, town.insides]); else expect(walk).toBeUndefined();
+    }
   });
   it('can be taken up by another who has not laid out the town', () => {
     const known = new Map([[1, order()]]), first = new Draughtsman(), town = all(carryOut(first, { town: order() })) as TownNumbers;

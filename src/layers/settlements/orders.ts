@@ -1,30 +1,27 @@
 // What the page and the worker that draws up towns say to each other.
 import type { RoomsDrawn } from '../../kits/rooms-drawn';
-import type { CloseNumbers, CloseOrder, Draughtsman, Named, TownNumbers, TownOrder } from './draft';
+import type { Shaped } from '../../kits/shapes';
+import type { CloseNumbers, CloseOrder, Draughtsman, QuietNumbers, TownNumbers, TownOrder } from './draft';
 
-/** `rooms` is the id of a building in a kit, for what is inside it, and `now` the story's date. */
-export type Order = { town: TownOrder; close?: undefined; rooms?: undefined } | { close: CloseOrder; town?: undefined; rooms?: undefined } | { rooms: string; now: number; town?: undefined; close?: undefined };
+type Only<K extends string> = { [O in Exclude<'town' | 'close' | 'rooms' | 'shapes', K>]?: undefined };
+/** `rooms` is the id of a building in a kit, for what is inside it, and `now` the story's date. `shapes` are names of parts from kits. */
+export type Order = ({ town: TownOrder } & Only<'town'>) | ({ close: CloseOrder } & Only<'close'>) | ({ rooms: string; now: number } & Only<'rooms'>) | ({ shapes: string[] } & Only<'shapes'>);
 export type ToWorker = { n: number; order: Order } | { cancel: number } | { first: number } | { drop: number };
-export type FromWorker = { n: number; done: unknown } | { n: number; error: string };
+export type FromWorker = { n: number; done: unknown; /** How long it took. */ ms: number } | { n: number; error: string };
 
+/** What came of an order, and the shapes of one that asked for them. */
+export type Done = TownNumbers | QuietNumbers | CloseNumbers | RoomsDrawn | { shapes: Record<string, Shaped> };
 /** The steps of an order. A town that this draughtsman doesn't know, because another one laid it out, comes first. */
-export function* carryOut(by: Draughtsman, order: Order, known?: Map<number, TownOrder>): Generator<void, TownNumbers | CloseNumbers | RoomsDrawn> {
+export function* carryOut(by: Draughtsman, order: Order, known?: Map<number, TownOrder>): Generator<void, Done> {
+  if (order.shapes) return { shapes: yield* by.shapes(order.shapes) };
   if (order.rooms !== undefined) return yield* by.rooms(order.rooms, order.now);
   const { town, close } = order;
   if (town) return yield* by.town(town);
   const again = by.has(close.key) ? undefined : known?.get(close.key);
-  if (again) yield* by.town(again);
+  if (again) yield* by.town({ ...again, quiet: 'plan' });
   return yield* by.close(close);
 }
 
-/** An answer as it goes over: its numbers in one piece of memory, and the shapes it brings in another. The page keeps those
- *  for good, and they would keep the numbers of a whole city with them. */
-export function packed<T extends Named>({ shapes, ...rest }: T): [T, ArrayBuffer[]] {
-  const [mine, numbers] = inOne(rest);
-  if (!shapes || !Object.keys(shapes).length) return [{ ...mine, shapes } as T, [numbers]];
-  const [theirs, forms] = inOne(shapes);
-  return [{ ...mine, shapes: theirs } as T, [numbers, forms]];
-}
 /** A copy of a message with all its arrays in one piece of memory, which goes over in no time however many they are. */
 export function inOne<T>(message: T): [T, ArrayBuffer] {
   type Numeric = Float32Array | Int8Array | Uint32Array | Int32Array | Int16Array | Uint8Array;
