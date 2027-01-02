@@ -14,12 +14,14 @@ import type { Open, Ward } from './quilt';
 
 const TAU = Math.PI * 2, clamp = (v: number) => Math.min(1, Math.max(0, v));
 
+/** A street by points some 300 ft apart, which is as closely as anyone here needs to know where it runs. */
+const thin = (pts: readonly P2[]): P2[] => { const out: P2[] = [pts[0]]; pts.forEach((p, i) => { if (i === pts.length - 1 || Math.hypot(p[0] - out[out.length - 1][0], p[1] - out[out.length - 1][1]) > 300) out.push(p); }); return out; };
 /** Feet over which the crowd thins out: from the wall of the Inner City, from a boulevard, from a gate, and from an inn that the books put somewhere. */
 const ROUND = 3500, BESIDE = 1150, BY_GATE = 2700, BY_INN = 1250;
 export interface Draws { /** Feet to the wall of the inner city. */ inner(x: number, z: number): number; great: readonly (readonly P2[])[]; gates: readonly P2[]; inns: readonly P2[] }
 /** How close people live: 1 where they live closest, 0 in the fields. */
 export const closeness = ({ inner, great, gates, inns }: Draws) => {
-  const known = new Map<number, number>(), CELL = 250;
+  const known = new Map<number, number>(), CELL = 250, roads = great.map(thin);
   return (x: number, z: number): number => { // every house asks, and neighbours get one answer
     const i = Math.round(x / CELL), j = Math.round(z / CELL), k = i * 4096 + j;
     let c = known.get(k);
@@ -28,7 +30,7 @@ export const closeness = ({ inner, great, gates, inns }: Draws) => {
   };
   function at(x: number, z: number): number {
     const near = (pts: readonly P2[]) => Math.min(Infinity, ...pts.map(([u, v]) => Math.hypot(u - x, v - z)));
-    const by = Math.min(...great.map((pts) => Math.min(...pts.slice(1).map((p, i) => toLine(pts[i], p, x, z)))));
+    const by = Math.min(...roads.map((pts) => Math.min(...pts.slice(1).map((p, i) => toLine(pts[i], p, x, z)))));
     // The edge of the crowd is as ragged as any that nobody planned.
     const ragged = 0.12 * Math.sin(x / 1900 + 1.7 * Math.sin(z / 3100)) + 0.1 * Math.sin(z / 1500 + 2.1 * Math.sin(x / 2700) + 1);
     return clamp(Math.max(1.08 - inner(x, z) / ROUND, 1.02 - by / BESIDE, 1.05 - near(gates) / BY_GATE, 1 - near(inns) / BY_INN) + ragged);
@@ -57,14 +59,14 @@ export function* wound(b: Builder, foot: (a: number) => number, rim: (a: number)
     for (const q of pts) if (within(...q) && !b.set.blocked(...q)) run.push(q); else end();
     end();
   };
-  const used: P2[][] = great.map((pts) => [...pts]), busy = ([x, z]: P2) => used.some((pts) => pts.some((p, i) => i > 0 && toLine(pts[i - 1], p, x, z) < ALONG + 160 * Math.sin(x / 700 + z / 900)));
+  const used = great.map(thin), busy = ([x, z]: P2) => used.some((pts) => pts.some((p, i) => i > 0 && toLine(pts[i - 1], p, x, z) < ALONG + 160 * Math.sin(x / 700 + z / 900)));
   const like = (s: number, space: number, far = false): Partial<Street> => { const c = crown(s); return { deep: Math.min(150, (space - 20) / 2 - 4), bare: far ? 0.96 : 0.4 * (1 - c), ...(far && { gap: 8, short: true }) }; };
   for (let k = 0; k < ARMS; k++) {
     yield;
     const pts: P2[] = [];
     for (let s = span, a = ((k + b.between(-0.2, 0.2)) / ARMS) * TAU; s > 30;) { pts.push(at(s, a)); const r = Math.hypot(...at(s, a)), step = 90; a += (step * 0.8) / r; s -= step * 0.6; }
     cut(pts, 30, { deep: 100, bare: 0.1 });
-    used.push(pts.filter((_, i) => i % 5 === 0));
+    used.push(thin(pts));
   }
   let last = 0;
   for (let s = 196; s < span; last = s, s += s < CROWN ? b.between(206, 232) : s < MIDDLING ? b.between(250, 330) : b.between(400, 560)) {
