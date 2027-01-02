@@ -26,10 +26,17 @@ function wish(a: Addressed, nth: number, { R, water }: Around, plots: readonly P
   return [u * R, v * R];
 }
 /** No corner, side or middle in the water. */
-const dry = (b: Builder, { x, z, w, d, turn }: Plot) => {
+export const dry = (b: Builder, { x, z, w, d, turn }: Omit<Plot, 'id'>) => {
   const c = Math.cos(turn), s = Math.sin(turn);
   return [-0.5, 0, 0.5].every((u) => [-0.5, 0, 0.5].every((v) => !b.set.blocked(x + u * w * c - v * d * s, z + u * w * s + v * d * c)));
 };
+
+/** Stands a large building. Its small parts grow in later than its outline. */
+export function raise(b: Builder, id: string, { x, z, turn }: Plot) {
+  const from = b.parts.length;
+  b.build(standing(id), x, z, turn);
+  for (const p of b.parts.slice(from)) { const big = Math.max(p.w, p.h, p.d); if (big < SMALL) p.seen = big; }
+}
 
 /** Large buildings: as near to where they belong as there is dry ground that nothing else has. */
 export function* seatLarge(b: Builder, all: readonly Addressed[], round: Around, square: boolean, plots: Plot[]): Generator<void, void> {
@@ -44,9 +51,7 @@ export function* seatLarge(b: Builder, all: readonly Addressed[], round: Around,
       if (!dry(b, plot) || !b.ground.free(x, z, w, d, turn)) continue;
       plots.push(plot);
       b.ground.take(x, z, w, d, turn);
-      const from = b.parts.length;
-      b.build(standing(a.id), x, z, turn);
-      for (const p of b.parts.slice(from)) { const big = Math.max(p.w, p.h, p.d); if (big < SMALL) p.seen = big; }
+      raise(b, a.id, plot);
       break search;
     }
     yield;
