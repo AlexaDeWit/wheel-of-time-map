@@ -91,29 +91,18 @@ function fine(m: Model, kind: Kind, salt: number, state: State) {
   const edge = Math.min(0.09, (0.11 * kind.d) / kind.rows) * (kind.rough > 0.4 ? 1.3 : 1) * (state === 'whole' ? 1 : 1.3);
   stones(kind, salt, state).forEach((s, i) => (kind.round ? dome(m, s, chance(i, salt)) : cut(m, s, edge, kind.rows * kind.per < 24 && state !== 'whole' ? 0.035 : 0)));
 }
-/** The same bed with each run of stones as one bar. */
+/** The same stones by their tops alone. From where this is drawn, nobody can look in between them. */
 function plain(m: Model, kind: Kind, salt: number, state: State) {
-  const all = stones(kind, salt, state), deep = kind.d / kind.rows, waves = kind.swing ? 3 : 1;
-  const runs = new Map<number, Stone[]>();
-  let row = 0, last = -Infinity;
-  for (const s of all) { if (s.at[0][0] < last) row++; last = s.at[0][0]; (runs.get(row) ?? runs.set(row, []).get(row)!).push(s); }
-  for (const list of runs.values()) {
-    const bars: Stone[][] = [[list[0]]];
-    for (const s of list.slice(1)) { const b = bars[bars.length - 1], gap = s.at[0][0] - b[b.length - 1].at[1][0]; if (gap > (kind.w / kind.per) * 0.9 && bars.length < 2) bars.push([s]); else b.push(s); }
-    const steps = bars.length > 1 ? 1 : waves;
-    for (const b of bars) for (let k = 0; k < steps; k++) {
-      const part = b.slice(Math.floor((k * b.length) / steps), Math.floor(((k + 1) * b.length) / steps));
-      if (!part.length) continue;
-      const a = part[0], z = part[part.length - 1], next = b[Math.floor(((k + 1) * b.length) / steps)], [x1, n1, f1] = next ? [next.at[0][0], next.at[0][1], next.at[3][1]] : [z.at[1][0], z.at[1][1], z.at[2][1]];
-      const h = part.reduce((s, q) => s + q.high.reduce((u, v) => u + v, 0) / 4, 0) / part.length * (kind.round ? 0.86 : 0.97), t = part.reduce((s, q) => s + q.tone, 0) / part.length, e = deep * 0.06;
-      const [x0, n0, f0] = [a.at[0][0], a.at[0][1], a.at[3][1]];
-      m.at(t * 0.97).quad([x0, h, n0 - e], [x1, h, n1 - e], [x1, h, f1 + e], [x0, h, f0 + e]).at(t * 0.74).quad([x0, -0.12, n0], [x1, -0.12, n1], [x1, h, n1 - e], [x0, h, n0 - e]).quad([x1, -0.12, f1], [x0, -0.12, f0], [x0, h, f0 + e], [x1, h, f1 + e]);
-    }
+  for (const { at, high, tone } of stones(kind, salt, state)) {
+    const y = (high.reduce((a, b) => a + b, 0) / 4) * (kind.round ? 0.8 : 0.97), [a, b, c, d] = at.map(([x, z]): V => [x, y, z]);
+    m.at(tone * (kind.round ? 0.97 : 1)).quad(a, b, c, d);
   }
 }
+/** Feet between the two forms, by which the card chooses: a stone's own edge is this wide. */
+const EDGE = 0.1;
 /** What a street stretches them by, to fit its width and its length. */
 const STRETCH = [1.35, 1, 1.45] as const;
-const bed = (kind: Kind, salt: number, state: State): Form => ({ size: [kind.w, kind.rise, kind.d], stretch: STRETCH, fine: (m) => fine(m, kind, salt, state), plain: (m) => plain(m, kind, salt, state) });
+const bed = (kind: Kind, salt: number, state: State): Form => ({ size: [kind.w, kind.rise, kind.d], stretch: STRETCH, differs: EDGE, fine: (m) => fine(m, kind, salt, state), plain: (m) => plain(m, kind, salt, state) });
 /** One course with straight sides, for bends, where each lane has its own number of them. */
 const course = (kind: Kind, salt: number): Form => bed({ ...kind, rows: 1, d: kind.d / kind.rows, swing: undefined, teeth: 0 }, salt, 'whole');
 

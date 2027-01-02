@@ -32,6 +32,8 @@ const plum = thread.plum.map(one), puff = thread.smoke.map(one), sheets = skyDye
 const gold = one(thread.gold), linen = one(thread.linen), hazeDye = one(thread.haze), shade = one(thread.shade), foam = one(thread.foam), star = one(thread.star), ember = one(thread.ember);
 
 const dirt = mix(one(roles.road.dyes[0]), one(roles.road.dyes[1]), 0.5), paved = one(roles.road.dyes[0]);
+/** Streets whose stones are known (src/kits/streets). They are dyed like this, and seen from afar have their joints in them. */
+const flags = one(ground[Biome.Ice][0]).mul(0.93);
 const sick = { yellow: one(pox.yellow), black: one(pox.black), livid: one(pox.livid), bruise: one(pox.bruise), wax: one(pox.wax), crown: one(pox.crown), under: one(pox.under) }, reekDye = one(pox.reek), dust = one(blasted.dust), crack = one(blasted.crack), gloom = storm.sheets.map(one);
 
 /** Without a globe to stand on, as in the gallery, the Wheel is a little over the horizon on the light's side. */
@@ -338,12 +340,14 @@ function terrain(s: Surface): V4 {
   If(abs(s.shore).lessThan(7.4).and(steep.greaterThan(0)).and(abs(shore).div(steep).lessThan(w.size.mul(1.3))).and(b.notEqual(Biome.Beach)), () => { c.assign(gold); shine.assign(0.55); });
   if (s.ways) {
     // Near by each thread is of one dye, so that a road frays into the grass. Further off threads are wider than a path, which keeps its own edge.
-    const fine = float(1).sub(smoothstep(0.0004, 0.0012, w.size)).toVar(), { lie, wet } = s.ways(w.to.mul(fine), w.hatch.sub(0.5).mul(2).mul(fine)), worn = swell(w, 24).sub(0.5).mul(0.08).add(1).toVar();
-    If(dot(lie, vec4(1)).add(wet).greaterThan(0.002), () => {
+    const fine = float(1).sub(smoothstep(0.0004, 0.0012, w.size)).toVar(), { lie, wet, stone } = s.ways(w.to.mul(fine), w.hatch.sub(0.5).mul(2).mul(fine)), worn = swell(w, 24).sub(0.5).mul(0.08).add(1).toVar();
+    If(dot(lie, vec4(1)).add(wet).add(stone.x).greaterThan(0.002), () => {
       const grass = mix(light(Biome.Grassland), dark(Biome.Grassland), drift.mul(0.5).add(0.15)), trodden = mix(light(Biome.City), dark(Biome.City), 0.35);
+      // Where its stones stand, what shows is the earth in their joints.
+      const street = mix(flags.mul(pow(stone.y.div(max(stone.x, 0.001)), 1 / 2.2)), dark(Biome.City).mul(0.8), float(0.6).sub(smoothstep(0.008, 0.035, s.viewMiles).mul(0.6)));
       // Small water runs in slow sheets, and is darkest at its banks.
       const sheet = sin(swell(w, 24, uTime.mul(0.03)).mul(22).sub(uTime.mul(0.5))).mul(0.5).add(0.5), stream = mix(dark(Biome.Shallows), light(Biome.Shallows), sheet.mul(0.6).mul(smoothstep(0.5, 1, wet)).add(0.1));
-      c.assign(c.mul(max(0, float(1).sub(dot(lie, vec4(1))).sub(wet))).add(stream.mul(wet)).add(grass.mul(lie.x)).add(trodden.mul(lie.y).add(dirt.mul(lie.z)).add(paved.mul(lie.w)).mul(worn)));
+      c.assign(c.mul(max(0, float(1).sub(dot(lie, vec4(1))).sub(wet).sub(stone.x))).add(stream.mul(wet)).add(grass.mul(lie.x)).add(trodden.mul(lie.y).add(dirt.mul(lie.z)).add(paved.mul(lie.w)).add(street.mul(stone.x)).mul(worn)));
     });
   }
   const shown = sunlit(c, n, s.viewMiles, w.hatch).mul(w.bright).toVar();

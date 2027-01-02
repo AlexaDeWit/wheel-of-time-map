@@ -273,9 +273,10 @@ export interface Surface {
    *  round the world east of an edge (0..1), and the miles of a whole lap at this latitude. */
   bare?: { much: Node<'float'>; round: Node<'float'>; lap: Node<'float'> };
   /** Roads, streets and trodden ground, which are part of the land: how much of grass, trodden earth, dirt road and paving
-   *  (x, y, z, w) lies there, and how much small water, such as a village stream or a canal. The land itself is the rest. Ask once. `offset` is miles east and north of the point, for a
+   *  (x, y, z, w) lies there, and how much small water, such as a village stream or a canal.
+   *  `stone` is paving whose lightness is known: how much of it, and that times how light it is, 0 to 1. The land itself is the rest. Ask once. `offset` is miles east and north of the point, for a
    *  style whose threads have one colour each. `rough`, from -1 to 1, moves the edge in or out by a foot. */
-  ways?(offset: Node<'vec2'>, rough: Node<'float'>): { lie: Node<'vec4'>; wet: Node<'float'> };
+  ways?(offset: Node<'vec2'>, rough: Node<'float'>): { lie: Node<'vec4'>; wet: Node<'float'>; stone: Node<'vec2'> };
   viewMiles: Node<'float'>;
   biomeA: Node<'int'>; biomeB: Node<'int'>; biomeMix: Node<'float'>;
   baseColor: Node<'vec3'>;  // biomeColor of A and B, already mixed

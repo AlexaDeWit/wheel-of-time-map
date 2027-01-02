@@ -17,6 +17,8 @@ export const EAVES = 0.943;
 /** How big a house's own shape looks, in feet, when it begins to come in: what makes it differ from its terrace.
  *  Nothing of it shows from further off. */
 export const SEEN = 9;
+/** The same for the largest paving stones, which come up last of all. */
+export const STONES_SEEN = 1;
 /** The least room behind a house for a yard, in feet. */
 export const YARD = 12;
 /** How high what lies on a town's ground is from afar. */

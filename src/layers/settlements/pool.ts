@@ -7,7 +7,7 @@ import { Biome, type Ctx, type Dye, type Placing, type Role, type StylePack } fr
 import { Picked, type Thing } from '../../core/picked';
 import { eyed, sceneUniforms, seedOf, turned, warm, type F, type V3 } from '../../core/shader';
 import { SEEN as OWN, Use, USES } from './basics';
-import { AT, BLOCK, DYED, LAYERED, PAINT, PART, ROW, upTo, type Numbers } from './stock';
+import { AT, BLOCK, DYED, LAYERED, PAINT, PART, RISES, ROW, upTo, type Numbers } from './stock';
 import { brought, shape, type Shape } from './shapes';
 import { uHere } from '../../core/season';
 import { dyeTrees, grownTree, LUSH, shapesOf, shapeAt, wind } from '../../trees/grow';
@@ -94,14 +94,15 @@ const placing = (pool: Picked): Placing => (p0) => {
   const { uExaggeration } = sceneUniforms, band = attribute<'float'>('aBand', 'float');
   const { ax, az, elev, paint, lod, t1, use, seed, laid, own, root, size, come, stands } = standing(pool.thing());
   const axes: [V3, V3, V3] = [ax.xyz, vec3(0, ax.w, 0), az.xyz];
+  const rises = use.equal(RISES); // from just under the ground
   // Doors and windows grow each round its own middle, which shapes.ts packs into the brightness.
   const pane = lod.x.lessThan(0).and(use.equal(Use.Wall)), packed = band.sub(2), middle = vec3(floor(packed).add(0.5).div(64).sub(0.5), fract(packed), p0.z);
-  const p = select(pane, mix(middle, p0, size), vec3(p0.x, p0.y, p0.z).mul(vec3(select(stands, come, size), size, select(stands, come, size)))) as unknown as V3;
+  const p = select(pane, mix(middle, p0, size), vec3(p0.x, p0.y, p0.z).mul(select(rises, vec3(1), vec3(select(stands, come, size), size, select(stands, come, size))))) as unknown as V3;
 
   const level = turned(axes, vec3(p.x, 0, p.z)).mul(vec3(1, uExaggeration, 1)).toVar();
   const lean = p.x.mul(elev.z).add(p.z.mul(elev.w)).mul(uExaggeration);
   const flat = vec3(level.x, select(laid, mix(lean, level.y, own), level.y), level.z);
-  const up = p.y.mul(ax.w).mul(mix(lod.y, 1, own)).add(mix(lod.z, az.w, own).mul(select(stands, size, come)));
+  const up = p.y.mul(ax.w).mul(mix(lod.y, 1, own)).add(mix(lod.z, az.w, own).mul(select(stands, size, come))).sub(select(rises, ax.w.mul(1.05).mul(float(1).sub(size)), 0));
   const local = flat.add(vec3(0, up, 0));
   const packs = abs(paint.w).toVar(), unpack = vec3(mod(packs, 256), mod(floor(packs.div(256)), 256), floor(packs.div(65536))).div(127);
   const dyed = mix(unpack.mul(unpack), paint.xyz, own).toVar(), wilted = select(paint.w.lessThan(0), uHere, 0);
