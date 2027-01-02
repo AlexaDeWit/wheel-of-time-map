@@ -49,6 +49,8 @@ export interface Stance {
   left: Arm; right: Arm; footL: Foot; footR: Foot;
   /** The shaft: upright, nodding so many degrees, or along the line between the hands. */
   tool?: { nod?: number; lean?: number; both?: boolean };
+  /** Things in the air before one, turning in a ring: its middle, from between the shoulders in lengths of the arm, and how far round it is. */
+  load?: { at: V; spin: number };
   /** Degrees a cloak swings back, above and below. */
   cape?: readonly [number, number];
 }
@@ -93,7 +95,8 @@ export function pose(j: Joints, frame: Frame, s: Stance) {
   const right = grip(j, B.handR, T), left = grip(j, B.handL, T), t = s.tool ?? {};
   if (t.both) { const y = unit(sub(right, left)), x = unit(add([1, 0, 0], y, -dot([1, 0, 0], y))); j.set(B.tool, carry([0, 1, 0], [1, 0, 0], y, x), right); }
   else j.set(B.tool, turn(t.nod ?? 0, 0, t.lean ?? 0), right);
-  j.set(B.load, turn(0, 0, 0), [(right[0] + left[0]) / 2, (right[1] + left[1]) / 2, (right[2] + left[2]) / 2]);
+  if (s.load) { const [x, y, z] = s.load.at; j.set(B.load, turn(0, 0, s.load.spin), add(middle, turnBy(chest, [x * arm, y * arm, z * arm]))); }
+  else j.set(B.load, turn(0, 0, 0), [(right[0] + left[0]) / 2, (right[1] + left[1]) / 2, (right[2] + left[2]) / 2]);
 }
 /** The middle of a closed hand. */
 const grip = (j: Joints, hand: number, T: number): V => { const a = j.bones[hand].at; return j.point(hand, [a[0], a[1] - 0.05 * T, a[2] + 0.012 * T]); };

@@ -99,7 +99,7 @@ Chapters are from `changes` in `research/`. Read them in the novel first.
 - **Ground:** the edge of the Blight moves (TSR 17, TGS 22).
 - **Towns:** the Stag and Lion at twice its size, the other towns of Kandor (ToM epilogue, AMoL 9).
 - **Buildings:** the White Tower's are done: the practice yard, the student quarters and the raid. Repairs to it in the last two books are not, nor is the Sun Palace under scaffolding (CoT prologue).
-- **Camps:** those of the Tuatha'an have their dates (`src/layers/settlements/camps.ts` says where their circles stand, `changes.ts` when), and so have the sisters' (`sisters-camps.ts`). Still to do: the two Aiel camps on Chaendaer, which its card already tells of (TSR 23).
+- **Camps:** those of the Tuatha'an have their dates (`src/layers/settlements/camps.ts` says where their circles stand, `changes.ts` when), and so have the sisters' (`sisters-camps.ts`) and Luca's show (`show.ts`). Still to do: the two Aiel camps on Chaendaer, which its card already tells of (TSR 23).
 - **Waygates:** Fal Dara, Tear and Manetheren have theirs (`src/layers/settlements/waygates.ts`). The one in Caemlyn, when it breaks open (AMoL prologue), is still to do. Which of them opens depends on the date as well: [WAYS.md](WAYS.md).
 - **Who holds what:** the Seanchan, the Shaido, the Dragon's banners. Show it in the land and on the streets, never as coloured territory.
 - **Earlier Ages:** not begun.
