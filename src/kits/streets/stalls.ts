@@ -4,6 +4,8 @@ import { chance, type Model, type V } from '../model';
 import { ball, cloth, TAU } from '../travelers/shapes';
 
 export const form = (size: Form['size'], draw: (m: Model, rich: boolean) => void, more: Partial<Form> = {}): Form => ({ size, stretch: 1.3, fine: (m) => draw(m, true), plain: (m) => draw(m, false), ...more });
+/** For a small thing that is cheap enough to be drawn in full from any way off: 120 triangles at most. It saves a draw call. */
+export const small = (size: Form['size'], draw: (m: Model, rich: boolean) => void, more: Partial<Form> = {}): Form => form(size, (m) => draw(m, true), more);
 /** A wheel that stands along x, its hub at (x, r, z). */
 export function wheel(m: Model, x: number, z: number, r: number, rich: boolean, spokes = 10) {
   const n = rich ? 16 : 7, p = (t: number, q: number, d: number): V => [x + q * Math.sin(t * TAU), r - q * Math.cos(t * TAU), z + d], w = 0.13;

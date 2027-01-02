@@ -7,7 +7,10 @@ import { FEET_PER_MILE } from '../../contracts';
 import type { State } from '../../story/when';
 import { tileSize, type TileId } from '../tiles';
 import { bloodSprings, kandorFord, tarwinsGap } from './battlegrounds';
+import { emondsField } from './emonds-field';
+import { natrinsBarrow } from './natrins-barrow';
 import { eyeOfTheWorld } from './eye-of-the-world';
+import { rebelLake } from './rebel-lake';
 import { merrilor } from './merrilor';
 import { rhuidean } from './rhuidean';
 
@@ -27,6 +30,8 @@ export interface Form {
   subject?: string;
   /** x and z in feet from the middle, east and south. `baseFt` is the recorded height of the place. */
   shape(x: number, z: number, state: State, baseFt: number, out: Ground): void;
+  /** Circles where nobody ploughs while the story has it so: x and z from the middle, and how far, in feet. */
+  bare?(state: State): readonly (readonly [x: number, z: number, r: number])[];
   /** A lake that fills part of it while the story has it so. */
   lake?: Basin;
 }
@@ -36,7 +41,7 @@ export interface Basin {
   levelFt: number; bedFt: number;
   full(state: State): boolean;
 }
-export const FORMS: Record<string, Form> = { rhuidean, 'eye-of-the-world': eyeOfTheWorld, 'field-of-merrilor': merrilor,
+export const FORMS: Record<string, Form> = { rhuidean, 'emonds-field': emondsField, 'natrins-barrow': natrinsBarrow, 'eye-of-the-world': eyeOfTheWorld, 'rebel-lake': rebelLake, 'field-of-merrilor': merrilor,
   'tarwins-gap': tarwinsGap, 'blood-springs': bloodSprings, 'kandor-ford': kandorFord };
 
 /** A form on the map, in miles, as a worker can be told of it. */
@@ -60,3 +65,6 @@ export function reshape(near: readonly Shaped[], x: number, y: number, out: Grou
     if (dx * dx + dz * dz < reach * reach) shape(dx, dz, state, baseFt, out);
   }
 }
+
+/** Where nobody ploughs just now, in miles. */
+export const bareIn = (near: readonly Shaped[]): { x: number; y: number; r: number }[] => near.flatMap(({ place, x, y, state }) => (FORMS[place].bare?.(state) ?? []).map(([dx, dz, r]) => ({ x: x + dx / FEET_PER_MILE, y: y - dz / FEET_PER_MILE, r: r / FEET_PER_MILE })));

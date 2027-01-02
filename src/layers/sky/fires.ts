@@ -19,8 +19,8 @@ const FIRES: readonly Fire[] = [
   // At Merrilor the house of command below the Knob, the grass on the slope of the Heights and along the bogs, and the palisade.
   ...([[7990, -170, 14], [-7700, -2700, 34], [-9250, 1700, 30], [12_340, -1200, 16]] as const).map(([x, z, wide]): Fire => ({ place: 'field-of-merrilor', subject: 'merrilor-camps', during: 'battle', at: [x, z], wide, up: 6 })),
   // At Tarwin's Gap the wall of fire, and in the last war the heaps before the pass. Then the two camps in Kandor, and the lines at Blood Springs.
-  ...([['tarwins-gap', 'battle', -1700, -3000, 60], ['tarwins-gap', 'battle', -500, -3200, 70], ['tarwins-gap', 'battle', 700, -2900, 55], ['tarwins-gap', 'host', -1950, 4500, 24], ['tarwins-gap', 'host', 200, 4280, 30], ['tarwins-gap', 'host', 1700, 4260, 26],
-    ['kandor-ford', 'gateway', -5400, 3900, 34], ['kandor-ford', 'gateway', -4950, 4100, 28], ['kandor-ford', 'burning', 10_000, -1830, 20], ['kandor-ford', 'burning', 10_260, -2140, 15], ['blood-springs', 'battle', 1900, -5400, 22]] as const).map(([place, during, x, z, wide]): Fire => ({ place, during, at: [x, z], wide, up: 4 })),
+  ...([['tarwins-gap', 'battle', -1700, -2500, 60], ['tarwins-gap', 'battle', -500, -2620, 70], ['tarwins-gap', 'battle', 250, -2560, 55], ['tarwins-gap', 'pyres', -1950, 4500, 24], ['tarwins-gap', 'pyres', 200, 4280, 30], ['tarwins-gap', 'pyres', 1700, 4260, 26],
+    ['kandor-ford', 'gateway', -5400, 3900, 34], ['kandor-ford', 'gateway', -4950, 4100, 28], ['kandor-ford', 'burning', 10_000, -1830, 20], ['kandor-ford', 'burning', 10_260, -2140, 15], ['blood-springs', 'battle', 5900, -1300, 22], ['blood-springs', 'roofless', 5900, -1300, 26]] as const).map(([place, during, x, z, wide]): Fire => ({ place, during, at: [x, z], wide, up: 4 })),
 ];
 let ctx: Ctx, anchors = new Anchors(), stop = () => {};
 const group = new Group();

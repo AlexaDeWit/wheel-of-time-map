@@ -13,6 +13,37 @@
       {"at": [-9500, 14500], "rise": [[400, 55], [3300, 0]]}
     ]
   },
+  "far-madding": {
+    "why": "The Heights, at one end of the island, are the only ground in the city that comes near to being a hill, and fall to the water in a bluff (WH 25). That they lie in the east, and how high they are, is ours. The rest of the island is level with its bridges.",
+    "level": [8500, 9800],
+    "over": {"lake": "far-madding-lake", "ft": 11},
+    "hills": [
+      {"at": [6650, -450], "rise": [[500, 52], [1500, 40], [2600, 0]]}
+    ]
+  },
+  "falme": {
+    "why": "High cliffs run out on both sides of the harbour's mouth, and the Watchers' towers stand on top of one (TGH 29). The town climbs the hollow behind. How high the cliffs are and how far they run is ours.",
+    "level": [0, 1],
+    "hills": [
+      {"at": [-2330, 3160], "rise": [[560, 114], [680, 96], [860, 20], [950, 0]]},
+      {"at": [-2000, 3900], "rise": [[300, 82], [1100, 0]]}
+    ]
+  },
+  "rebel-siege-camp": {
+    "why": "A broad pasture (CoT 17), where an army can pitch its tents in straight lines (TGS 24).",
+    "level": [2900, 5600],
+    "hills": []
+  },
+  "rebel-snow-camp": {
+    "why": "Nothing is said of slopes in the camp (TPoD 15 to 19). Level enough for tents is ours.",
+    "level": [1000, 3600],
+    "hills": []
+  },
+  "salidar-camp": {
+    "why": "The camps are in the woods near the village (LoC 8). That they are in clearings is inferred, and that the ground is level enough to sleep on is ours.",
+    "level": [1300, 3000],
+    "hills": []
+  },
   "cairhien-city": {
     "why": "The city stands on hills by the river, and every hill was terraced and faced with stone until it fitted the plan. The Sun Palace has the highest, in the exact middle, and each of the Topless Towers has one of its own. The streets cut straight through (TGH 25, TFoH 46, LoC 18, ACoS 4). The Illuminators’ house stands on a larger hill than the rest, a mile or so to the east (TGH 27). How high each hill is, where the lesser ones lie, and that there are sixteen towers, is ours.",
     "level": [15500, 24000],
@@ -170,5 +201,26 @@
    "why": "The family's apple trees and graves are on a low hill (TSR 29 and 40). How low, and on which side of the house, are ours.",
    "level": [330, 1100],
    "hills": [{"at": [60, 430], "rise": [[75, 20], [290, 0]]}]
+  },
+  "tear-waygate": {
+   "why": "The Waygate has its back to a hillside, on a pasture of low round hills (TSR 18 and 21). How high they are is ours.",
+   "level": [260, 1300],
+   "hills": [
+    {"at": [315, -306], "rise": [[70, 58], [400, 0]]},
+    {"at": [-820, -420], "rise": [[90, 40], [480, 0]]},
+    {"at": [520, 640], "rise": [[80, 34], [420, 0]]}
+   ]
+  },
+  "fal-dara-waygate": {
+   "why": "The Waygate is at the foot of a hill covered in brush (EotW 45). How high and how wide it is, is ours.",
+   "level": [220, 1100],
+   "hills": [
+    {"at": [-248, -364], "rise": [[70, 72], [410, 0]]}
+   ]
+  },
+  "cairhien-waygate": {
+   "why": "Nobody builds a house this large on a slope. That the ground was made level for it is inferred.",
+   "level": [560, 1500],
+   "hills": []
   }
 }

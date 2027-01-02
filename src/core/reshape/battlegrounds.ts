@@ -72,8 +72,13 @@ export const tarwinsGap: Form = {
 
 // ---------- Blood Springs. The Mora comes down from the north-east and passes on the western side.
 /** Hills beside the river, for archers: middle, half length, half width, height, and the way they lie. */
-const KNOLLS = [[3900, -2600, 1500, 800, 105, 0.5], [6300, -300, 1700, 900, 125, 0.9], [3500, 2400, 1300, 850, 95, 0.2], [7400, -5200, 1500, 800, 100, 0.7], [9600, 2500, 1600, 900, 115, 1.2]] as const;
-export const LOOKOUT = { x: 3900, z: -2600 } as const;
+const KNOLLS = [[4700, 400, 1500, 800, 105, -0.48], [7600, 1900, 1600, 850, 125, -0.2], [1300, 2900, 1300, 850, 95, 0.2], [13_200, 3300, 1500, 850, 100, 0.7], [9800, 4600, 1600, 900, 115, 1.2]] as const;
+export const LOOKOUT = { x: 4700, z: 400 } as const;
+/** Feet from the middle of the Mora, which runs straight here. More than 0 on the side where the army stands, with the river on its west. */
+export const fromMora = (x: number, z: number) => 0.463 * (x - 300) + 0.886 * z;
+/** Where the lines met, upstream of the hills on the same side of the river: 0 where nothing happened, 0.9 at the worst. */
+export const SPRINGS_FIELD = { x: 9900, z: -1300 } as const;
+export const springsTorn = (x: number, z: number) => (fromMora(x, z) < 620 ? 0 : 0.9 * (1 - hypot((x - SPRINGS_FIELD.x) / 4300, (z - SPRINGS_FIELD.z) / 3100)));
 function knolls(list: typeof KNOLLS | typeof RIDGE, x: number, z: number, seed: number): number {
   let ft = 0;
   for (const [cx, cz, long, deep, high, turn] of list) {
@@ -85,16 +90,16 @@ function knolls(list: typeof KNOLLS | typeof RIDGE, x: number, z: number, seed: 
 export const bloodSprings: Form = {
   reach: 21_000, subject: 'blood-springs-land',
   shape(x, z, state, _baseFt, out) {
-    const edge = ss((20_500 - hypot(x, z)) / 5000), rough = ss((x - 9000) / 4500) * edge;
+    const edge = ss((20_500 - hypot(x, z)) / 5000), rough = ss((x - 9000) / 4500) * ss((abs(fromMora(x, z)) - 450) / 1200) * edge;
     out.ft += edge * knolls(KNOLLS, x, z, 111) + rough * (46 * noise(x / 1100, z / 900, 113) + 24 * (1 - 2 * abs(noise(x / 420, z / 380, 114))));
-    if (state !== 'as-drawn') { const share = (px: number, pz: number) => 0.9 * (1 - hypot((px - 5200) / 5200, (pz + 6500) / 4200)); if (burnt(x, z, 1.1 * share(x, z))) out.biome = Biome.BlastedLands; out.ft += pits(x, z, 190, 115, share) + pits(x, z, 70, 119, share); }
+    if (state !== 'as-drawn') { if (burnt(x, z, 1.1 * springsTorn(x, z))) out.biome = Biome.BlastedLands; out.ft += pits(x, z, 190, 115, springsTorn) + pits(x, z, 70, 119, springsTorn); }
   },
 };
 
 // ---------- The ford into Arafel, and the hills south-west of it.
 /** Middle, half length, half width, height and turn of each hill, in a line that runs west. */
 const RIDGE = [
-  [-1800, 1880, 1100, 900, 120, 0.1], [-5200, 3300, 1900, 1250, 185, -0.12], [-9000, 3000, 2000, 1150, 165, 0.1], [-12_800, 2500, 1900, 1000, 175, -0.1], [-16_500, 2900, 1900, 1100, 160, 0.14], [-20_200, 3400, 1800, 1100, 140, -0.05],
+  [-2570, 1620, 940, 800, 120, 0.1], [-5200, 3300, 1900, 1250, 185, -0.12], [-9000, 3000, 2000, 1150, 165, 0.1], [-12_800, 2500, 1900, 1000, 175, -0.1], [-16_500, 2900, 1900, 1100, 160, 0.14], [-20_200, 3400, 1800, 1100, 140, -0.05],
   [-4300, 7600, 2100, 1300, 170, 0.15], [-9400, 8300, 2300, 1200, 190, -0.1], [-15_400, 8400, 2400, 1300, 175, 0.08], [-20_300, 8000, 1800, 1200, 150, 0],
 ] as const;
 /** The valley where the first camp stood, between the two lines of hills. The ground there is burnt once the camp is. */
@@ -107,7 +112,7 @@ export const kandorFord: Form = {
     out.ft += ss((26_000 - hypot(x, z)) / 4000) * knolls(RIDGE, x, z, 121);
     if (state === 'as-drawn') return;
     const share = (px: number, pz: number) => 1.05 * churned(px, pz, state === 'torn');
-    if (burnt(x, z, max(share(x, z), state === 'scarred' ? 0 : 1.5 - hypot((x - VALLEY.x) / 560, (z - VALLEY.z) / 400)))) out.biome = Biome.BlastedLands;
+    if (burnt(x, z, max(share(x, z), state === 'scarred' ? 0 : 1.5 - hypot((x - VALLEY.x) / 820, (z - VALLEY.z) / 360)))) out.biome = Biome.BlastedLands;
     out.ft += pits(x, z, 190, 123, share) + pits(x, z, 70, 127, share);
   },
 };

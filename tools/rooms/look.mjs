@@ -36,7 +36,7 @@ try {
   }, wait);
   await page.evaluate((town) => { const { ctx: { world }, flight } = window.__map; flight.place(world.places.find((p) => p.id === town).pos, 0.03, 0, -40); }, town);
   for (const from = Date.now(); Date.now() < from + 90_000;) { await settle(20); if (await page.evaluate((id) => [...window.__map.rooms.houses].some((h) => h.id === id), id)) break; }
-  await page.evaluate((id) => { const { rooms, flight } = window.__map, house = [...rooms.houses].find((h) => h.id === id); flight.place(rooms.outOf({ house }, 0, 60), 0.0012, rooms.headingOf({ house }, Math.PI), 0); }, id);
+  await page.evaluate((id) => { const { rooms, flight } = window.__map, house = [...rooms.houses].find((h) => h.id === id); flight.put({ p: rooms.outOf({ house }, 0, (house.ground?.[1] ?? 40) / 2 + 40), y: (house.elevFt() + 7) / 6000, heading: rooms.headingOf({ house }, Math.PI), pitch: 0 }); }, id);
   for (const from = Date.now(); Date.now() < from + 90_000;) { await settle(20); if (await page.evaluate(() => window.__map.rooms.open.now)) break; }
   for (const given of views) {
     const [name, numbers] = given.split('='), [x, y, z, turn, tilt, seconds] = numbers.split(',').map(Number);

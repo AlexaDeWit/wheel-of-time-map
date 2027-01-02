@@ -110,6 +110,14 @@ export const SUBJECTS: Record<string, Subject> = {
     { from: at('EotW', 7), is: 'burnt', basis: 'book', src: book('EotW', 8) },
     { from: at('TGH', 1), is: 'gone', basis: 'inferred', why: 'The festival is long over.', src: book('EotW', 53) },
   ] },
+  'peddlers-wagon': { place: 'emonds-field', first: 'gone', turns: [
+    { from: at('EotW', 3), is: 'as-drawn', what: 'The first peddler of the year has come over the Wagon Bridge with a wagon full of pots, pins and news. He pulls up in front of the inn, and the whole village comes running.', basis: 'book', src: book('EotW', 2, 3) },
+    { from: at('EotW', 7), is: 'gone', basis: 'book', src: book('EotW', 8) },
+  ] },
+  'peddlers-wagon-burnt': { place: 'emonds-field', first: 'gone', turns: [
+    { from: at('EotW', 7), is: 'as-drawn', basis: 'book', src: book('EotW', 8) },
+    { from: at('TGH', 1), is: 'gone', basis: 'inferred', why: 'The village has cleared up after the fire.', src: book('EotW', 53) },
+  ] },
   'luhhans-forge': { place: 'emonds-field', turns: [
     { from: at('EotW', 7), is: 'burnt', what: 'Master Luhhan has lost his forge to the fire, and his house as well.', basis: 'book', src: book('EotW', 7, 8) },
     { from: at('TGH', 1), is: 'as-drawn', basis: 'guess', why: 'No book says when it was built again.', src: [] }, // it stands in TSR 29
@@ -119,6 +127,12 @@ export const SUBJECTS: Record<string, Subject> = {
   'fang-two-rivers': { place: 'emonds-field', first: 'gone', turns: [
     { from: at('TSR', 29), is: 'as-drawn', what: 'The Dragon’s Fang has been scrawled on a few doors in the Two Rivers.', basis: 'book', why: 'Which doors is a guess.', src: book('TSR', 29, 33) },
     { from: at('TSR', 45), is: 'gone', basis: 'guess', why: 'The village forbids it when it takes in the Whitecloaks.', src: book('TSR', 45) },
+  ] },
+  'emonds-field-town': { place: 'emonds-field', turns: [
+    { from: at('TSR', 42), is: 'staked', what: 'Sharpened stakes ring Emond’s Field, with six catapults behind them. The forest has been cut back a long bowshot, and a red wolf’s head flies over the Green.', basis: 'book', why: 'Where each catapult stands is a guess.', src: book('TSR', 42, 44, 45) },
+    { from: at('TFoH', 49), is: 'growing', what: 'Emond’s Field has more houses than before, and the frames of others are going up. On the Green stands a tall stone carved all over with names.', basis: 'book', why: 'No book says when the stakes came out. The great house going up just outside is taken for Perrin’s.', src: book('TFoH', 49) },
+    { from: at('WH', 26), is: 'town', what: 'Emond’s Field is a town now. A third of its houses are stone, tiles outnumber thatch, and a wall with towers is going up around it.', basis: 'book', why: 'Where the streets and the wall run is a guess.', src: book('WH', 26) },
+    { from: at('ToM', 18), is: 'walled', what: 'The stone wall round Emond’s Field is finished.', basis: 'inferred', why: 'Perrin sees the town with its wall in the wolf dream, and nothing about it seems unfinished.', src: book('ToM', 18) },
   ] },
   'al-thor-farm': { place: 'al-thor-farm', turns: [
     { from: at('TSR', 29), is: 'burnt', what: 'The al’Thor farm has burned. A chimney is still standing, and so is the stone sheep pen.', basis: 'book', src: book('TSR', 29) },
@@ -204,6 +218,9 @@ export const SUBJECTS: Record<string, Subject> = {
   selean: { place: 'selean', turns: [
     { from: at('TFoH', 23), is: 'burnt', what: 'Selean has been destroyed by the Shaido, and so have the farms on its hills.', basis: 'book', why: 'That its houses burned as those of Taien did is inferred.', src: book('TFoH', 23, 43) },
   ] },
+  'farms-shaido': { place: 'selean', first: 'gone', turns: [
+    { from: at('TFoH', 24), is: 'burnt', what: 'The Shaido are moving west from Selean and laying the country waste as they go. Farms and villages stand burned out on both sides of their way to Cairhien.', basis: 'book', why: 'Which farms were spared, and how far to each side the Shaido ranged, is a guess.', src: book('TFoH', 24, 43) },
+  ] },
   eianrod: { place: 'eianrod', turns: [
     { from: at('TFoH', 31), is: 'shells', what: 'Nobody lives in Eianrod any more. The Houses fought over the town until most of its fine marble buildings were burned out.', basis: 'book', why: 'It was empty before anyone in the novels came to see it. The map waits until it is told.', src: book('TFoH', 31) },
   ] },
@@ -223,6 +240,7 @@ export const SUBJECTS: Record<string, Subject> = {
   ] },
   maradon: { place: 'maradon', turns: [
     { from: at('ToM', 24), is: 'emptied', what: 'Most of the people have left Maradon, and its walls are manned against the Trollocs.', basis: 'book', src: book('ToM', 24) },
+    { from: at('ToM', 28), is: 'breached', what: 'A great piece of Maradon’s northern wall is gone, and the Trollocs are coming in over the stones.', basis: 'book', why: 'How wide the gap is, and how near to the gate, is a guess.', src: book('ToM', 28) },
     { from: at('ToM', 32), is: 'burning', what: 'Maradon is burning. The Trollocs got in, and the defenders set fire to the palace with hundreds of them inside.', basis: 'book', why: 'How much of the city is lost is a guess.', src: book('ToM', 32) },
     { from: at('AMoL', 0), is: 'ruined', basis: 'inferred', why: 'The fires were being put out already.', src: book('ToM', 32) },
   ] },
@@ -244,6 +262,12 @@ export const SUBJECTS: Record<string, Subject> = {
   'fal-dara': { place: 'fal-dara', turns: [
     { from: at('AMoL', 13), is: 'burning', what: 'The people of Fal Dara have been sent south, and its own soldiers have set the city on fire, so that the Trollocs will find nothing to eat.', basis: 'book', src: book('AMoL', 13, 16) },
     { from: at('AMoL', 24), is: 'burnt', basis: 'guess', why: 'No book says when the fires went out.', src: [] },
+  ] },
+  'natrins-barrow': { place: 'natrins-barrow', turns: [
+    { from: at('TGS', 37), is: 'gone', what: 'Natrin’s Barrow is gone. Balefire has burned the whole palace out of the Pattern, with everybody in it, and left the bare top of the ridge.', basis: 'book', why: 'That the ridge itself is unharmed is inferred: only the palace is said to have gone.', src: book('TGS', 37) },
+  ] },
+  'farms-shienar': { place: 'fal-dara', first: 'gone', turns: [
+    { from: at('AMoL', 13), is: 'burnt', what: 'The farmland of Shienar is being burned before the Trollocs reach it, and its people are on the road to Tar Valon.', basis: 'book', why: 'We burn it between Fal Dara and Fal Moran, the way the Trollocs come. How much was left standing is a guess.', src: book('AMoL', 13) },
   ] },
   'fal-moran': { place: 'fal-moran', turns: [
     { from: at('AMoL', 13), is: 'burning', what: 'Fal Moran has been burned by its own side. The smoke can be seen from far down the Mora.', basis: 'book', src: book('AMoL', 13, 16) },
@@ -344,6 +368,9 @@ export const SUBJECTS: Record<string, Subject> = {
     { from: at('EotW', 53), is: 'fallen', what: 'With the Green Man dead his garden is dying. By morning the trees are all but bare, and their leaves lie almost knee-deep. Only the oak has kept half of its own, and the flowers round its foot are fresh, for Loial has sung to it.', basis: 'book', src: book('EotW', 53) },
     { from: at('TGH', 0), is: 'lost', what: 'The Blight has closed over the Green Man’s garden. His oak is still green, with a ring of grass and flowers at its foot.', basis: 'inferred', why: 'The travellers see the Blight where the garden was as soon as they are over the hill, and Loial has made the oak safe from it. No one in the books comes back to look.', src: book('EotW', 53) },
   ] },
+  'eye-pool': { place: 'eye-of-the-world', turns: [
+    { from: at('EotW', 52), is: 'empty', what: 'The pool under the Green Man’s hill is empty. A column of crystal is left in the middle, and steps lead to it.', basis: 'book', why: 'How deep the pool is, and which way the steps run, is a guess.', src: book('EotW', 52) },
+  ] },
 
   // ---------- Elsewhere in the Westlands
   'dumais-wells': { place: 'dumais-wells', turns: [
@@ -358,18 +385,20 @@ export const SUBJECTS: Record<string, Subject> = {
   ] },
   'tarwins-gap': { place: 'tarwins-gap', turns: [
     { from: at('EotW', 51), is: 'battle', what: 'The lances of Shienar are fighting the Trollocs in Tarwin’s Gap. A wall of fire has gone roaring up the pass from south to north, and behind it the ground rose and rolled like the sea.', basis: 'book', why: 'Who stood where along the pass is a guess. We show the banners and the loose horses, and leave out the two armies.', src: book('EotW', 51) },
-    { from: at('EotW', 53), is: 'won', what: 'The battle in Tarwin’s Gap is won. In Fal Dara the soldiers talk of a miracle, and of mountains that fell on the Trollocs and buried them.', basis: 'book', why: 'The graves at the mouth of the pass are ours.', src: book('EotW', 53) },
+    { from: at('EotW', 53), is: 'won', what: 'The battle in Tarwin’s Gap is won. In Fal Dara the soldiers talk of a miracle, and of mountains that fell on the Trollocs and buried them.', basis: 'book', why: 'Shienar’s own dead aren’t shown, and we don’t know where they were buried.', src: book('EotW', 53) },
     { from: at('TGH', 1), is: 'quiet', basis: 'inferred', why: 'The soldiers are home, and no book comes back here for a long time.', src: book('EotW', 53) },
     { from: at('ToM', 'epilogue'), is: 'riders', what: 'Lan has come home to Tarwin’s Gap, with everyone who joined him on the way. At the far end of the pass wait at least ten times as many Trollocs.', basis: 'book', why: 'The tents are a guess. The book tells of a camp behind his lines a little later.', src: book('ToM', 'epilogue') },
     { from: at('AMoL', 6), is: 'held', what: 'Lan and his riders have driven the Trollocs back into Tarwin’s Gap, and hold them where the pass is narrow. Their wounded are in a camp on the plain behind them.', basis: 'book', why: 'The size of the camp is a guess.', src: book('AMoL', 6) },
-    { from: at('AMoL', 7), is: 'host', what: 'The armies of the Borderlands have come to help Lan at Tarwin’s Gap. Bonfires burn round their camp all night. Across the mouth of the pass Asha’man have heaped up the dead Trollocs like a row of low hills, and set them on fire.', basis: 'book', why: 'Which nation camps where is a guess. The map draws the heaps as burnt earth.', src: book('AMoL', 7, 9) },
-    { from: at('AMoL', 11), is: 'left', what: 'The Borderlanders have given up Tarwin’s Gap and are falling back through Shienar. They burn the fields behind them, so that the Trollocs find nothing to eat.', basis: 'book', src: book('AMoL', 9, 11) },
+    { from: at('AMoL', 7), is: 'host', what: 'The armies of the Borderlands have come to help Lan at Tarwin’s Gap. Bonfires burn round their camp, and across the mouth of the pass Asha’man have heaped up the dead Trollocs like a row of low hills.', basis: 'book', why: 'Which nation camps where is a guess. The map draws the heaps as burnt earth.', src: book('AMoL', 7) },
+    { from: at('AMoL', 9), is: 'pyres', what: 'The Borderlanders still hold the mouth of Tarwin’s Gap. Asha’man and an Aes Sedai are setting the dead Trollocs on fire, to slow those who come next.', basis: 'book', src: book('AMoL', 9) },
+    { from: at('AMoL', 11), is: 'left', what: 'The Borderlanders have given up Tarwin’s Gap and are falling back through Shienar. The fields they leave behind are set on fire.', basis: 'book', src: book('AMoL', 11) },
   ] },
   'blood-springs-land': { place: 'blood-springs', turns: [{ from: at('AMoL', 28), is: 'scarred', basis: 'inferred', why: 'The book tells of lightning that Dreadlords called down on the lines. Where it struck is a guess.', src: book('AMoL', 25, 28) }] },
   'blood-springs': { place: 'blood-springs', turns: [
-    { from: at('AMoL', 24), is: 'host', what: 'The Borderlanders have made a stand by the Mora, with the river to guard their western side and archers on the hills.', basis: 'inferred', why: 'Agelmar plans to fight at Blood Springs in an earlier chapter. We take the next battle by the river to be that one. Which hill each of them stands on is a guess.', src: book('AMoL', 18, 24) },
-    { from: at('AMoL', 28), is: 'battle', what: 'The battle by the Mora is going badly. Lightning falls on the lines of the Borderlanders, and there is almost nothing left of their command tent but its roof.', basis: 'book', why: 'That it is at Blood Springs is our reading.', src: book('AMoL', 25, 28, 29) },
-    { from: at('AMoL', 32), is: 'left', what: 'The Borderlanders have lost the battle by the Mora, and nearly two in three of them are dead. Lan is alive.', basis: 'book', why: 'The news reaches another camp, and the book doesn’t come back to this field.', src: book('AMoL', 29, 32) },
+    { from: at('AMoL', 24), is: 'host', what: 'The Borderlanders have made a stand beside a river, which guards their western side, and there are archers on the hills.', basis: 'inferred', why: 'Agelmar plans to fight at Blood Springs in an earlier chapter. We take the next battle beside a river to be that one, and the river to be the Mora. Which hill each of them stands on is a guess.', src: book('AMoL', 18, 24) },
+    { from: at('AMoL', 28), is: 'battle', what: 'The Borderlanders’ battle by the river is going badly, and lightning falls on their lines.', basis: 'book', why: 'That it is at Blood Springs is our reading.', src: book('AMoL', 25, 28) },
+    { from: at('AMoL', 29), is: 'roofless', what: 'The Borderlanders are losing ground by the river. Of their command tent there is hardly more left than a roof on poles.', basis: 'book', why: 'That it is at Blood Springs is our reading.', src: book('AMoL', 29) },
+    { from: at('AMoL', 32), is: 'left', what: 'The Borderlanders have lost their battle by the river, and nearly two in three of them are dead. Lan is alive.', basis: 'book', why: 'That it was at Blood Springs is our reading. The news reaches another camp, and the book doesn’t come back to this field.', src: book('AMoL', 29, 32) },
   ] },
   'kandor-ford-land': { place: 'kandor-ford', turns: [
     { from: at('AMoL', 13), is: 'scarred', basis: 'book', why: 'Aes Sedai tear up the plain below the hills. Where each blow fell is a guess.', src: book('AMoL', 13) },
@@ -377,13 +406,34 @@ export const SUBJECTS: Record<string, Subject> = {
     { from: at('AMoL', 27), is: 'torn', basis: 'book', why: 'The fighting by the ford rips up both banks. Where each blow fell is a guess.', src: book('AMoL', 27, 29) },
   ] },
   'kandor-ford': { place: 'kandor-ford', turns: [
-    { from: at('AMoL', 9), is: 'camped', what: 'Egwene’s army has come to the hills in the south-east of Kandor to meet the Trollocs. Its tents stand in a valley west of the river.', basis: 'book', why: 'Which valley it is, and how many tents, are guesses.', src: book('AMoL', 9) },
+    { from: at('AMoL', 9), is: 'camped', what: 'Egwene’s army has come to the hills in the south-east of Kandor to meet the Trollocs. Its tents fill a valley on this side of the border river.', basis: 'book', why: 'Which valley it is, and how many tents, are guesses.', src: book('AMoL', 9) },
     { from: at('AMoL', 13), is: 'fought', what: 'A long line of Aes Sedai has broken the first attack on the hills of Kandor, and the plain in front of them is torn and black.', basis: 'book', src: book('AMoL', 13, 18) },
-    { from: at('AMoL', 20), is: 'gateway', what: 'Behind Egwene’s camp in Kandor a gateway has opened that is almost as wide as the camp itself. An army nobody knows has come through it, and the tents are on fire.', basis: 'book', why: 'We show the gateway and not the army. How high it is, is a guess.', src: book('AMoL', 20) },
-    { from: at('AMoL', 21), is: 'taken', what: 'Sharans hold what is left of the camp in the hills of Kandor. Half the tents have burned.', basis: 'book', why: 'How many still stand is a guess.', src: book('AMoL', 20, 22, 23) },
+    { from: at('AMoL', 20), is: 'gateway', what: 'Behind Egwene’s camp in Kandor a gateway has opened that is almost as wide as the camp itself. An army of Sharans has come through it, and the tents are on fire.', basis: 'book', why: 'We show the gateway and not the army. How high it is, is a guess.', src: book('AMoL', 20) },
+    { from: at('AMoL', 21), is: 'taken', what: 'Sharans hold what is left of the camp in the hills of Kandor, and many of its tents have burned.', basis: 'book', why: 'How many still stand is a guess.', src: book('AMoL', 20, 21, 22, 23) },
     { from: at('AMoL', 25), is: 'ford', what: 'What was left of Egwene’s army has drawn up by the ford into Arafel, with its back to the river. The Sharans are gathering on the plain, a mile or two to the west.', basis: 'book', why: 'The Sharans’ tents are ours.', src: book('AMoL', 25) },
-    { from: at('AMoL', 27), is: 'burning', what: 'There is fighting on both banks of the ford into Arafel, and smoke over the camp on the Arafellin side. The Seanchan have come to help, and camp along the river.', basis: 'book', why: 'The Seanchan have a camp farther south on the river. Just where, and how large, is a guess.', src: book('AMoL', 27, 29, 31) },
+    { from: at('AMoL', 27), is: 'burning', what: 'There is fighting on both banks of the ford into Arafel, and smoke over the camp on the Arafellin side. The Seanchan have come to help, and have a camp of their own a few miles to the north.', basis: 'book', why: 'Just where their camp is, and how large, is a guess.', src: book('AMoL', 27, 29, 31) },
     { from: at('AMoL', 33), is: 'left', what: 'Mat has taken the armies away from the ford into Arafel. He doesn’t like the ground.', basis: 'inferred', why: 'He gives the order in the chapter before. How the place looked afterwards is our reading.', src: book('AMoL', 32) },
+  ] },
+  // ---------- The sisters who left the White Tower
+  'salidar-camp': { place: 'salidar-camp', first: 'gone', turns: [
+    { from: at('LoC', 0), is: 'as-drawn', what: 'The woods near Salidar are full of soldiers. Forges have been set up in the open, and Gareth Bryne has recruiters out looking for more men.', basis: 'book', src: book('LoC', 'prologue', 7, 8, 15, 38, 39) },
+    { from: at('LoC', 44), is: 'gone', what: 'The clearings near Salidar are empty. Gareth Bryne has marched his army off to the north.', basis: 'inferred', why: 'By then the sisters have to ride to catch up with it. Nobody in the book goes back to look at the camps.', src: book('LoC', 44, 48) },
+  ] },
+  'rebel-snow-camp': { place: 'rebel-snow-camp', first: 'gone', turns: [
+    { from: at('TPoD', 15), is: 'as-drawn', what: 'Snow has caught the sisters in the north of Murandy. Their wagons go on runners, and the army round them sleeps under brush for want of tents.', basis: 'book', src: book('TPoD', 15, 16, 19) },
+    { from: at('TPoD', 19), is: 'trial', what: 'In the one open space of the camp the great patched pavilion has been raised. The Hall is sitting in judgment tonight, and half the camp is trying to hear.', basis: 'book', why: 'When it was taken down again isn’t told. We leave it up until the camp is struck.', src: book('TPoD', 19) },
+    { from: at('TPoD', 30), is: 'gone', what: 'The camp in the snow is struck. Its people have left Murandy through a great gateway.', basis: 'book', src: book('TPoD', 30) },
+  ] },
+  'rebel-lake': { place: 'rebel-lake', turns: [
+    { from: at('TPoD', 15), is: 'ice', basis: 'inferred', src: book('TPoD', 15, 17) },
+    { from: at('TPoD', 17), is: 'met', what: 'A blue canopy has gone up on a frozen lake in Murandy, with carpets laid on the ice. Lords and ladies of Andor and Murandy have ridden here to tell an Amyrlin to take her army elsewhere.', basis: 'book', src: book('TPoD', 17, 18) },
+    { from: at('TPoD', 19), is: 'ice', basis: 'inferred', src: book('TPoD', 19) },
+    { from: at('KoD', 0), is: 'as-drawn', basis: 'inferred', src: book('KoD', 'prologue', 1, 4) },
+  ] },
+  'rebel-siege-camp': { place: 'rebel-siege-camp', first: 'gone', turns: [
+    { from: at('TPoD', 30), is: 'pitched', what: 'An army has come out of the air onto the plain below Dragonmount, in falling snow. The sisters who left the Tower pitch their tents there, and the siege of Tar Valon begins.', basis: 'inferred', why: 'The chapter ends as the first of them ride through. How the camp looks we learn from a later book, and we show it so from the first day.', src: book('TPoD', 30) },
+    { from: at('TGS', 8), is: 'ringed', what: 'Soldiers’ tents now ring the sisters’ camp before Tar Valon in straight lines. Outside them live those who follow an army, and many of the trees round about have been cut down to stumps.', basis: 'book', why: 'The book doesn’t say when the army moved up round the sisters. It was elsewhere when we last saw the camp.', src: book('TGS', 8, 24) },
+    { from: at('TGS', 47), is: 'gone', what: 'The pasture before Dragonmount is empty. The sisters have gone home to the White Tower, and the army has crossed the bridges into the city.', basis: 'inferred', why: 'The book sees most of the army cross. When the last tent came down isn’t told.', src: book('TGS', 45, 46) },
   ] },
   'sidon-inn': { place: 'sidon', turns: [
     { from: at('TDR', 33), is: 'burnt', what: 'All of Sidon has burned to the ground.', basis: 'book', src: book('TDR', 33) },
@@ -412,6 +462,14 @@ export const SUBJECTS: Record<string, Subject> = {
   'cairhien-granaries': { place: 'cairhien-city', turns: [
     { from: at('TGH', 34), is: 'burnt', what: 'Fires have broken out in Cairhien, and the granaries over the river are burning.', basis: 'book', why: 'The book tells of it here. What is left of them is from a later book.', src: book('TGH', 34) },
     { from: at('LoC', 54), is: 'mending', what: 'Scaffolds stand round the burned granaries of Cairhien. They are being built up again, though hardly anyone seems to be at work.', basis: 'book', why: 'Which of them come first is a guess.', src: book('LoC', 54) },
+  ] },
+
+  'amador-held': { place: 'amador', first: 'gone', turns: [
+    { from: at('ACoS', 26), is: 'as-drawn', what: 'The Seanchan have taken Amador in a single night. Their beasts came down out of the dark onto the roofs of the Fortress of the Light, and whoever swears their oath may come and go as before.', basis: 'book', why: 'The hawk over the Fortress is told only in a later book.', src: book('ACoS', 26) },
+  ] },
+  'samara-crowd': { place: 'samara', first: 'gone', turns: [
+    { from: at('TFoH', 33), is: 'as-drawn', what: 'The Prophet is in Samara. His followers have filled the town and spilled out into huts and shanties on every side of its wall, and for miles around they have left hardly a tree standing.', basis: 'book', why: 'No book says when the first of them came. How many huts there are, and where, is a guess.', src: book('TFoH', 33, 37) },
+    { from: at('TFoH', 48), is: 'left', what: 'Nobody is to be seen among the shanties outside Samara.', basis: 'book', why: 'The huts stay on the map, since no book says what became of them.', src: book('TFoH', 48) },
   ] },
 
   // ---------- The Field of Merrilor, where the last book begins and nearly ends
@@ -488,6 +546,30 @@ SUBJECTS['illuminators-house-cairhien'] = { place: 'cairhien-city', turns: [{ fr
 for (const id of ['bunch-of-grapes', 'foregate-hall', 'foregate-house']) SUBJECTS[id] = { place: 'cairhien-city', turns: SUBJECTS.foregate.turns.filter((t) => t.is === 'burnt').map(({ what: _, ...t }) => t) };
 SUBJECTS.sidon = { place: 'sidon', turns: SUBJECTS['sidon-inn'].turns.map(({ what: _, ...t }) => t) };
 
+// The Stone of Tear: where the crystal sword is, and what else changes in its rooms. One thing each, as a room shows what is there at a date.
+SUBJECTS['callandor-in-the-air'] = { place: 'stone-of-tear', turns: [{ from: at('TDR', 55), is: 'gone', what: 'Nothing hangs in the air under the dome of the Stone of Tear any more. Rand has taken Callandor.', basis: 'book', src: book('TDR', 55) }] };
+SUBJECTS['callandor-on-its-stand'] = { place: 'stone-of-tear', first: 'gone', turns: [{ from: at('TSR', 2), is: 'as-drawn', what: 'In the king’s old rooms in the Stone, Callandor lies on a gilded stand. It was a gift to Rand from the High Lords, and he thinks it ugly.', basis: 'book', src: book('TSR', 2, 7) }, { from: at('TSR', 21), is: 'gone', basis: 'book', src: book('TSR', 21) }] };
+SUBJECTS['callandor-in-the-floor'] = { place: 'stone-of-tear', first: 'gone', turns: [{ from: at('TSR', 21), is: 'as-drawn', what: 'Callandor stands in the floor of the Heart of the Stone, where Rand drove it in before he left. Half the blade is under the stones.', basis: 'book', src: book('TSR', 21) }, { from: at('TPoD', 27), is: 'gone', what: 'Callandor isn’t in the Stone of Tear any longer. Rand has had it fetched, and only a narrow hole is left in the floor.', basis: 'book', why: 'It was fetched a little earlier, and the map tells of it when the story does.', src: book('TPoD', 27) }] };
+SUBJECTS['callandor-taken'] = { place: 'stone-of-tear', first: 'gone', turns: [{ from: at('TPoD', 27), is: 'as-drawn', basis: 'book', src: book('TPoD', 27) }] };
+SUBJECTS['stone-blown-arrowslit'] = { place: 'stone-of-tear', first: 'gone', turns: [{ from: at('TDR', 54), is: 'as-drawn', what: 'Low down in the face of the Stone of Tear, one arrowslit has become a hole as big as a man. Mat’s fireworks tore it open.', basis: 'book', src: book('TDR', 54) }] };
+SUBJECTS['stone-guardroom-irons'] = { place: 'stone-of-tear', turns: [{ from: at('TSR', 5), is: 'gone', what: 'The walls of the guardroom under the Stone of Tear are bare. Rand has had the whips burned and the irons melted.', basis: 'book', src: book('TSR', 5) }] };
+SUBJECTS['stone-mantel-figures'] = { place: 'stone-of-tear', turns: [{ from: at('TSR', 7), is: 'gone', basis: 'book', src: book('TSR', 7, 8) }] };
+
+// Waygates. What each state looks like is in layers/settlements/waygates.ts.
+SUBJECTS['fal-dara-waygate'] = { place: 'fal-dara-waygate', turns: [
+  { from: at('EotW', 45), is: 'broken', what: 'The Waygate near Fal Dara has an arch burned clean through it, and the piece that was cut out lies broken in the bushes. Something dim still shimmers in the gap.', basis: 'book', src: book('EotW', 45) },
+  { from: at('EotW', 53), is: 'walled', what: 'Masons from Fal Dara have shut the broken Waygate up in stone, and somebody is always there to watch it.', basis: 'inferred', why: 'Lord Agelmar says that he will have it done. The book doesn’t show it, and the guard’s house is ours.', src: book('EotW', 47) },
+] };
+SUBJECTS['tear-waygate'] = { place: 'tear-waygate', turns: [
+  { from: at('TSR', 18), is: 'found', what: 'Loial has pulled the brush away from the Waygate near Tear. Nobody had seen the front of it for a very long time.', basis: 'book', why: 'How long it had been hidden is inferred.', src: book('TSR', 18) },
+  { from: at('LoC', 10), is: 'guarded', what: 'There are guards at the Waygate near Tear, by day and by night.', basis: 'book', why: 'Their fire and their shelter are ours.', src: book('LoC', 10) },
+] };
+SUBJECTS['manetheren-waygate'] = { place: 'manetheren-waygate', turns: [
+  { from: at('TSR', 27), is: 'locked', what: 'Loial has locked the Waygate at Manetheren. Both of its leaves of Avendesora are on the outside, so nobody can open it from within.', basis: 'book', src: book('TSR', 27) },
+  { from: at('TSR', 42), is: 'as-drawn', basis: 'book', src: book('TSR', 42) },
+  { from: at('TSR', 53), is: 'dead', what: 'Both leaves are gone from the Waygate at Manetheren, and it can never be opened again.', basis: 'book', src: book('TSR', 53) },
+] };
+
 // A ball is there when it isn't shining, until it breaks.
 SUBJECTS['tremonsien-ball'] = { place: 'tremonsien-statue', turns: [{ from: at('TSR', 58), is: 'gone', src: book('TSR', 58) }, { from: at('TFoH', 0), is: 'as-drawn', src: book('TSR', 58) }, { from: at('WH', 35), is: 'gone', src: book('WH', 35) }, { from: at('CoT', 0), is: 'as-drawn', src: book('WH', 35) }, { from: at('TGS', 50), is: 'gone', what: 'Near Tremonsien the giant’s crystal ball has burst. Rand broke it from far away, by turning its own power against it.', src: book('TGS', 50) }].map((t) => ({ basis: 'book' as const, ...t })) };
 SUBJECTS['tremalking-ball'] = { place: 'tremalking', turns: [{ from: at('WH', 35), is: 'gone', basis: 'book', src: book('WH', 35) }, { from: at('CoT', 0), is: 'as-drawn', basis: 'book', src: book('WH', 35) }] };
@@ -510,7 +592,7 @@ for (const [id, s] of Object.entries(SUBJECTS)) if (!s.weather && !s.aloft) { co
 export const lookOf = (place: string, now: When) => (byPlace.get(place) ?? []).map((id) => stateOf(id, now)).join();
 
 /** Names that come with the story, and when. Before that, no name, search result or news tells of the place. */
-const NAMED: Record<string, When> = { 'black-tower': at('LoC', 42), 'raens-camp': at('EotW', 25), 'two-rivers-camp': at('TSR', 41), 'almizar-camps': at('KoD', 12), 'ebou-dar-camps': at('TGS', 49) };
+const NAMED: Record<string, When> = { 'black-tower': at('LoC', 42), 'raens-camp': at('EotW', 25), 'two-rivers-camp': at('TSR', 41), 'almizar-camps': at('KoD', 12), 'salidar-camp': at('LoC', 0), 'rebel-snow-camp': at('TPoD', 15), 'rebel-lake': at('TPoD', 17), 'rebel-siege-camp': at('TPoD', 30), 'ebou-dar-camps': at('TGS', 49) };
 /** Places that leave not even a name behind when they go. Nor does a camp that has moved on. */
 const FORGOTTEN = new Set([...Object.keys(NAMED), 'shadar-logoth-waygate']);
 export const isNamed = (place: string, now: When) => (NAMED[place] ?? -Infinity) <= now && (!FORGOTTEN.has(place) || stateOf(place, now) !== 'gone');

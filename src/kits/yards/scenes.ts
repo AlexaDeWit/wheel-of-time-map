@@ -46,6 +46,7 @@ export const scenes: Building[] = [
     says: [{ what: 'In larger towns a room on posts stands in the market, built like the houses round it, with a bell to open and close the trading.', basis: 'guess', why: 'Market towns in Europe had such halls, so that corn and cloth stayed dry. No book mentions one.' }] },
   scene('smith', 'A smith, a wheelwright and a cooper', andor, ['caemlyn-house', 'baerlon-house', 'tall-cottage'], ['smith', 'wheelwright', 'cooper']), scene('fire', 'A potter, a baker and a stable', tear, ['wooden-house', 'row-house', 'stone-house'], ['potter', 'baker', 'stable']),
   scene('water', 'A tanner, a dyer and a carpenter', cairhien, ['plank-house', 'daubed-house', 'slated-house'], ['tanner', 'dyer', 'carpenter']),
+  scene('stores', 'A storehouse, a weaver and a chandler', andor, ['caemlyn-house', 'tall-cottage', 'baerlon-house'], ['storer', 'weaver', 'chandler']),
   scene('two-rivers', 'Back yards in the Two Rivers', twoRivers, ['whitewashed', 'timbered', 'boarded']), scene('andor', 'Back yards in Andor', andor, ['caemlyn-house', 'tall-cottage', 'baerlon-house']),
   scene('cairhien', 'Back yards in Cairhien', cairhien, ['slated-house', 'flat-house', 'plank-house']), scene('altara', 'Back yards in Ebou Dar', altaran, ['ebou-dar-house', 'circle-house-ebou-dar', 'ebou-dar-shop']),
   scene('tear', 'Back yards in Tear', tear, ['wooden-house', 'row-house', 'stone-house']), scene('shienar', 'Back yards in Shienar', shienar, ['stone-house', 'board-house', 'shop']),

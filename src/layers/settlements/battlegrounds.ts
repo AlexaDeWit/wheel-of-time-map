@@ -5,12 +5,12 @@
 // between the armies (EotW 51). In the last one the Malkieri hold it with a camp at their backs (AMoL 6), then all the
 // Borderlanders, before heaps of dead pushed up like hills (AMoL 7). Bonfires burn at the edges of their camp, and the
 // Saldaeans keep the neatest rows (AMoL 7 and 9). We draw the heaps as burnt earth, and never what is in them. At Blood Springs
-// the commanders have only an awning left (AMoL 29). In Kandor the first camp lies in a valley west of the river (AMoL 9) and
-// is burned by an army that comes out of a gateway as wide as itself (AMoL 20). The next is a few hundred paces east of the
-// ford (AMoL 27), and Seanchan camp along the bank to the south (AMoL 27 and 29). The size of every camp is ours, and its place
+// the commanders have only an awning left (AMoL 29). In Kandor the first camp lies in a valley on the Kandori side (AMoL 9) and
+// is burned by an army that comes out of a gateway nearly as wide as itself (AMoL 20). The next is across the ford, some hundreds of
+// paces from the water (AMoL 31), and the Seanchan camp on that side too, a few miles north (AMoL 27 and 29). The size of every camp is ours, and its place
 // wherever no side is named here.
 import { Biome } from '../../contracts';
-import { HEAPS, LOOKOUT, STOOD, VALLEY, churned, halfway, midway } from '../../core/reshape/battlegrounds';
+import { HEAPS, LOOKOUT, SPRINGS_FIELD, STOOD, VALLEY, churned, halfway, midway, springsTorn } from '../../core/reshape/battlegrounds';
 import { Way } from '../../core/ways';
 import { place } from '../../kits/beasts/herd';
 import { common } from '../../kits/common';
@@ -54,10 +54,6 @@ function birds(r: Raise, many: number, flying: number, spot: () => P2) {
   for (let i = 0; i < many; i++) { const flies = r.rng() < flying; place(r.apart(...spot()), 'raven', 0, 0, { pose: flies ? r.pick(['fly', 'glide']) : r.rng() < 0.6 ? 'peck' : '', y: flies ? r.between(20, 150) : 0, turn: r.between(0, TAU) }); }
 }
 const flame = (r: Raise, x: number, z: number, k: number) => r.apart(x, z, r.between(0, TAU)).put('flames', 'glow', 0, -0.6, 0, { size: [14 * k, 8 * k, 6 * k], seen: 0 });
-function graves(r: Raise, lane: Lane, [x, z]: P2, rows: number, each: number) {
-  for (let i = 0; i < rows; i++) for (let j = 0; j < each; j++) lay(r.apart(x + i * 13, z + j * 8, r.between(-0.06, 0.06)), 'earth-grave', LOAM, 0, 0, 0, { shade: r.between(0.88, 1.14), seen: 0 });
-  lane([[x + rows * 6.5 - 6, z + 30], [x + rows * 6.5 - 6, z + each * 8 - 38]], rows * 13 + 16, Way.Dirt);
-}
 /** Squares of ground kept free for gateways, with ropes round them (AMoL 27). `many` of them along x. */
 function roped(r: Raise, lane: Lane, [x, z]: P2, many: number) {
   for (let k = 0; k < many; k++) for (const [u, v, turn] of [[0, -20, 0], [0, 20, 0], [-20, 0, Math.PI / 2], [20, 0, Math.PI / 2]] as const) for (const s of [-10, 10]) lay(r.from(x + k * 62 + u, 0, z + v, turn), 'horse-line', HEMP, s, 0, 0, { size: [20, undefined, undefined], seen: 1 });
@@ -86,13 +82,13 @@ export const GAP_CAMPS: Camps = {
   foot: { at: [-400, 8100], long: 46, rows: 8, chiefs: 1, horses: false, on: ['host'] },
 };
 export function* gapBattles(b: Builder): Generator<void, Found> {
-  const is = stateOf('tarwins-gap', b.set.now), h = hands(b, 'tarwins-gap'), { put, lane } = h, old = is === 'as-drawn', host = is === 'host';
+  const is = stateOf('tarwins-gap', b.set.now), h = hands(b, 'tarwins-gap'), { put, lane } = h, old = is === 'as-drawn', pyres = is === 'pyres', host = is === 'host' || pyres;
   /** Somewhere on the floor of the pass. */
   const floor = (r: Raise, from: number, to: number): P2 => { const z = r.between(from, to); return [midway(z) + halfway(z) * 0.86 * r.between(-1, 1), z]; };
   // Scree at the foot of both walls, and once the mountains have come down, blocks of it all over the north of the pass
   const stones = raise(3), block = (z: number, in_: number, k: number) => stones.apart(midway(z) + (stones.rng() < 0.5 ? -1 : 1) * halfway(z) * in_, z, stones.between(0, TAU)).put('rubble', STONE[0], 0, -0.6, 0, { size: [16 * k, 5 * k, 14 * k], seen: 0, shade: STONE[1] * stones.between(0.5, 0.9) });
-  for (let i = 0; i < 150; i++) block(stones.between(-26_000, 200), stones.between(0.84, 1.06), stones.between(0.6, 2));
-  if (!old) for (let i = 0; i < 260; i++) block(stones.between(-26_000, -9500), stones.between(0.1, 1), stones.between(0.8, 3.4));
+  for (let i = 0; i < 150; i++) block(stones.between(-22_600, 200), stones.between(0.84, 1.06), stones.between(0.6, 2));
+  if (!old) for (let i = 0; i < 260; i++) block(stones.between(-22_600, -9500), stones.between(0.1, 1), stones.between(0.8, 3.4));
   put(stones);
   if (old) return { stand: [-h.from[0], 1500 - h.from[1]], clear: [] };
   yield;
@@ -103,17 +99,17 @@ export function* gapBattles(b: Builder): Generator<void, Found> {
     if (is === 'battle') {
       for (let i = 0; i < 84; i++) { const t = i / 83 - 0.5, z = STOOD - 2500 - 420 * Math.cos(t * 9) + r.between(-130, 130); flame(r, midway(z) + t * 1.8 * halfway(z), z, r.between(1.2, 3)); }
       for (let i = 0; i < 46; i++) { const [x, z] = floor(r, -3600, 700); lay(r.apart(x, z, r.between(0, TAU)), i % 3 ? 'beast-horse' : 'beast-horse-grazing', r.pick(HORSES), 0, 0, 0, { seen: 0 }); }
-    } else graves(r, lane, [1150, 1900], 14, 20);
+    }
     birds(r, 130, is === 'battle' ? 0.6 : 0.2, near);
     put(r);
     yield;
   }
-  yield* pitch(b, GAP_CAMPS, is, h.from);
+  yield* pitch(b, GAP_CAMPS, pyres ? 'host' : is, h.from);
   if (is === 'held' || host || is === 'left') {
     const r = raise(7), front = () => floor(r, -4200, 900);
     litter(r, lane, 200, front);
     birds(r, 200, 0.35, front);
-    if (is !== 'held') for (const [x, z, long] of HEAPS) { for (let i = 0; i < 7; i++) { const u = x + midway(z) + long * r.between(-0.8, 0.8), v = z + r.between(-60, 60); lay(r.apart(u, v, r.between(0, TAU)), 'earth-clods', CHAR, 0, 0.3, 0, { seen: 0, shade: r.between(1, 2.2) }); if (host && i % 2) flame(r, u, v, r.between(0.9, 1.8)); } }
+    if (is !== 'held') for (const [x, z, long] of HEAPS) { for (let i = 0; i < 7; i++) { const u = x + midway(z) + long * r.between(-0.8, 0.8), v = z + r.between(-60, 60); lay(r.apart(u, v, r.between(0, TAU)), 'earth-clods', CHAR, 0, 0.3, 0, { seen: 0, shade: r.between(1, 2.2) }); if (pyres && i % 2) flame(r, u, v, r.between(0.9, 1.8)); } }
     put(r);
     yield;
   }
@@ -129,8 +125,8 @@ export function* gapBattles(b: Builder): Generator<void, Found> {
 
 // ---------- Blood Springs
 export const SPRINGS_CAMPS: Camps = {
-  malkier: { at: [2500, 5600], turn: 0.3, long: 30, rows: 6, manner: 'loose', flies: ['malkier'], chiefs: 1, on: ['host', 'battle'] }, shienar: { at: [3600, 6500], turn: 0.3, long: 34, rows: 6, flies: ['shienar'], chiefs: 1, on: ['host', 'battle'] },
-  arafel: { at: [4900, 6900], turn: 0.2, long: 28, rows: 5, flies: ['arafel', 'kandor'], chiefs: 1, on: ['host', 'battle'] }, saldaea: { at: [6200, 6700], turn: 0.1, long: 32, rows: 6, flies: ['saldaea'], chiefs: 2, on: ['host', 'battle'] },
+  malkier: { at: [2500, 5600], turn: 0.3, long: 30, rows: 6, manner: 'loose', flies: ['malkier'], chiefs: 1, on: ['host', 'battle', 'roofless'] }, shienar: { at: [3600, 6500], turn: 0.3, long: 34, rows: 6, flies: ['shienar'], chiefs: 1, on: ['host', 'battle', 'roofless'] },
+  arafel: { at: [4900, 6900], turn: 0.2, long: 28, rows: 5, flies: ['arafel', 'kandor'], chiefs: 1, on: ['host', 'battle', 'roofless'] }, saldaea: { at: [6200, 6700], turn: 0.1, long: 32, rows: 6, flies: ['saldaea'], chiefs: 2, on: ['host', 'battle', 'roofless'] },
 };
 /** Where the commanders stand over their maps. */
 const AWNING: P2 = [LOOKOUT.x + 400, LOOKOUT.z + 3200];
@@ -150,13 +146,14 @@ export function* bloodSprings(b: Builder): Generator<void, Found> {
   yield;
   yield* pitch(b, SPRINGS_CAMPS, is, h.from);
   if (is !== 'as-drawn') {
-    const r = raise(5), fight = is === 'battle', spot = (): P2 => [5200 + 4300 * r.between(-1, 1) * r.between(0.3, 1), -6300 + 3300 * r.between(-1, 1) * r.between(0.3, 1)];
+    const r = raise(5), fight = is === 'battle' || is === 'roofless', spot = (): P2 => { for (let i = 0; i < 400; i++) { const p: P2 = [SPRINGS_FIELD.x + r.between(-3900, 3900), SPRINGS_FIELD.z + r.between(-2800, 2800)]; if (r.rng() < springsTorn(...p)) return p; } return [SPRINGS_FIELD.x, SPRINGS_FIELD.z]; };
     litter(r, lane, is === 'host' ? 60 : 190, spot);
     birds(r, 120, 0.4, spot);
-    if (fight) for (let i = 0; i < 40; i++) flame(r, ...spot(), r.between(0.8, 2));
+    if (fight) for (let i = 0; i < 44; i++) flame(r, ...(i < 5 ? [SPRINGS_FIELD.x + r.between(-50, 50), SPRINGS_FIELD.z + r.between(-30, 30)] as P2 : spot()), r.between(0.8, 2)); // the first few are where the smoke comes from
     if (is !== 'left') {
       const at = r.apart(...AWNING, 0.3), size = [48, 15, 30] as const;
       lay(at, 'hall-roof', TAN, 0, 0, 0, { size, seen: 0, shade: 0.9 }); lay(at, 'hall-poles', ASH, 0, 0, 0, { size, seen: 0 });
+      if (is !== 'roofless') for (const [x, z, long] of [[0, -14.6, 47], [-23.6, 0, 29], [23.6, 0, 29]] as const) lay(at, 'box', TAN, x, 0, z, { size: z ? [long, 8, 0.3] : [0.3, 8, long], seen: 0, shade: 0.84 }); // its sides are still up
       for (const s of [-1, 1]) { lay(at, 'box', ASH, s * 10, 2.5, 0, { size: [12, 0.25, 5], seen: 2 }); for (const e of [-1, 1]) lay(at, 'box', OAK, s * 10 + e * 4.6, 0, 0, { size: [0.3, 2.5, 4], seen: 2 }); }
       fly(at, 'malkier', 32, 0, 0, 9, { staff: 30 }); lane([[AWNING[0] - 50, AWNING[1]], [AWNING[0] + 50, AWNING[1]]], 90);
       for (let i = 0; i < 9; i++) fire(r.apart(LOOKOUT.x - 260 + i * 62, LOOKOUT.z + 120 * Math.sin(i * 1.7)), { logs: 1, kettle: false, lit: i % 2 === 0 });
@@ -164,7 +161,7 @@ export function* bloodSprings(b: Builder): Generator<void, Found> {
     put(r);
     yield;
   }
-  return { stand: [LOOKOUT.x - east, LOOKOUT.z - south], clear: [{ x: -east + 800, z: -south, r: 900 }, { x: LOOKOUT.x - east, z: LOOKOUT.z - south, r: 900 }, { x: AWNING[0] - east, z: AWNING[1] - south, r: 260 }, { x: 5200 - east, z: -6300 - south, r: 4200 }, ...roomFor(SPRINGS_CAMPS, h.from)] };
+  return { stand: [LOOKOUT.x - east, LOOKOUT.z - south], clear: [{ x: -east + 800, z: -south, r: 900 }, { x: LOOKOUT.x - east, z: LOOKOUT.z - south, r: 900 }, { x: AWNING[0] - east, z: AWNING[1] - south, r: 260 }, { x: SPRINGS_FIELD.x - east, z: SPRINGS_FIELD.z - south, r: 3600 }, ...roomFor(SPRINGS_CAMPS, h.from)] };
 }
 
 // ---------- The ford into Arafel, and the hills of Kandor
@@ -172,16 +169,17 @@ const FIRST = ['camped', 'fought'], FORD = ['ford', 'burning'];
 export const KANDOR_CAMPS: Camps = {
   tower: { at: [VALLEY.x - 380, VALLEY.z], long: 42, rows: 9, on: FIRST }, sisters: { at: [VALLEY.x + 380, VALLEY.z - 60], long: 26, rows: 4, chiefs: 9, horses: false, on: FIRST }, stores: { at: [VALLEY.x + 1050, VALLEY.z + 120], long: 15, rows: 6, manner: 'loose', chiefs: 0, on: FIRST },
   'tower-ford': { at: [2100, -500], turn: 0.05, long: 40, rows: 8, on: FORD }, 'stores-ford': { at: [2150, 620], long: 17, rows: 7, manner: 'loose', chiefs: 0, on: FORD },
-  sharans: { at: [-11_500, -2700], turn: 0.1, long: 34, rows: 13, manner: 'loose', chiefs: 0, on: FORD },
+  sharans: { at: [-10_200, -5600], turn: 0.1, long: 34, rows: 13, manner: 'loose', chiefs: 0, on: FORD },
 };
 /** The middle of the Seanchan camp by the river, and the gateway behind the first camp: its middle, and how wide and high. */
-export const BY_THE_RIVER: P2 = [1500, 5600], GATEWAY = { x: VALLEY.x, z: VALLEY.z + 760, wide: 1100, high: 120 } as const;
+export const BY_THE_RIVER: P2 = [500, -15_400], GATEWAY = { x: VALLEY.x, z: VALLEY.z + 760, wide: 1700, high: 120 } as const;
 export function* fordOfKandor(b: Builder): Generator<void, Found> {
   const is = stateOf('kandor-ford', b.set.now), h = hands(b, 'kandor-ford'), { put, lane, from } = h, [east, south] = from, late = is === 'ford' || is === 'burning' || is === 'left';
-  for (const s of [-1, 1]) { // both ways down to the water, as wide as twenty riders side by side
-    const at = [1700, 1100, 640, 330, 160].map((x, i): P2 => [s * x, [-80, 40, 20, 0, 0][i]]).filter(([x, z]) => !b.set.blocked(x - east, z - south));
-    if (at.length > 1) lane(at, 110);
-  }
+  const wet = (x: number) => b.set.blocked(x - east, -south);
+  let west = -655, far = -655; // the river's middle, and from there either edge of the water
+  while (wet(west) && west > -1600) west -= 10;
+  while (wet(far) && far < 600) far += 10;
+  lane([[west - 1100, -60], [west - 420, 40], [west + 12, 0]], 110); lane([[1750, -80], [1050, 40], [far - 12, 0]], 110); // both ways down to the water, as wide as twenty riders side by side
   yield* pitch(b, KANDOR_CAMPS, is, from);
   if (is === 'fought' || is === 'gateway' || is === 'taken' || late) {
     const r = raise(5), spot = (): P2 => { for (let i = 0; i < 400; i++) { const last = late && r.rng() < 0.6, p: P2 = last ? [r.between(-5200, 900), r.between(-2700, 3200)] : [r.between(-19_000, -8000), r.between(-3800, 1100)]; if (!b.set.blocked(p[0] - east, p[1] - south) && r.rng() < churned(...p, late)) return p; } return [-13_500, -1400]; };
@@ -193,9 +191,9 @@ export function* fordOfKandor(b: Builder): Generator<void, Found> {
   }
   if (is === 'gateway' || is === 'taken' || late) { // the first camp, on fire, and then black
     const r = raise(7), at = r.from(VALLEY.x, 0, VALLEY.z);
-    yield* burnt(at, 66, 13, is === 'gateway');
+    yield* burnt(at, 108, 9, is === 'gateway');
     if (is === 'gateway') {
-      const { x, z, wide, high } = GATEWAY, n = 22, w = wide / n; // a line of light that has turned on itself: you see its edges, and dull brown country beyond
+      const { x, z, wide, high } = GATEWAY, n = 30, w = wide / n; // a line of light that has turned on itself: you see its edges, and dull brown country beyond
       for (let i = 0; i < n; i++) { const u = x + (i - (n - 1) / 2) * w; r.from(u, 0, z).put('box', CANVAS[0], 0, 0, 0, { size: [w, high, 0.6], seen: 0, shade: 0.62 }).put('box', `leaf|${Biome.Steppe}`, 0, 0, 0, { size: [w, 9 + 7 * r.rng(), 2], seen: 0, shade: 0.55 }).put('box', 'glow', 0, high, 0, { size: [w, 5, 3], seen: 0 }); }
       for (let i = 0; i < 26; i++) r.from(x + (r.rng() - 0.5) * (wide - 40), 0, z - 6).tree(0, 0, r.between(48, high - 16), { kind: 'willow', shade: 1.5 });
       for (const p of r.parts) if (p.mat === 'tree') p.mat = BROWN[0]; // drooping trees, and as brown as everything else (AMoL 20)
@@ -212,6 +210,6 @@ export function* fordOfKandor(b: Builder): Generator<void, Found> {
     yield;
     if (is === 'burning') yield* seanchanAt(b, BY_THE_RIVER, from, false);
   }
-  return { stand: [520 - east, 60 - south], clear: [{ x: -east, z: -south, r: 700 }, { x: -2000 - east, z: -300 - south, r: 2600 }, { x: -13_500 - east, z: -1400 - south, r: 4200 }, { x: VALLEY.x - east, z: VALLEY.z - south, r: 1100 }, { x: BY_THE_RIVER[0] - east, z: BY_THE_RIVER[1] - south, r: 700 }, ...roomFor(KANDOR_CAMPS, from)] };
+  return { stand: [far + 150 - east, 70 - south], clear: [{ x: -east, z: -south, r: 700 }, { x: -2000 - east, z: -300 - south, r: 2600 }, { x: -13_500 - east, z: -1400 - south, r: 4200 }, { x: VALLEY.x - east, z: VALLEY.z - south, r: 1100 }, { x: BY_THE_RIVER[0] - east, z: BY_THE_RIVER[1] - south, r: 700 }, ...roomFor(KANDOR_CAMPS, from)] };
 }
 

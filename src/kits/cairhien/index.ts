@@ -6,7 +6,7 @@ import { foregate } from './foregate-parts';
 import { great } from './great-parts';
 import { houses } from './houses';
 import { defender, eianrod, greatTree, longMan, nineRings } from './inns';
-import { arilyn, barthanes, library, sunPalace, toplessTower } from './palaces';
+import { arilyn, barthanes, estate, library, sunPalace, toplessTower } from './palaces';
 import { palaces } from './palace-parts';
 import { city } from './parts';
 import { ownParts } from './own/parts';
@@ -16,6 +16,6 @@ import { docks, illuminators, jangai, walls } from './works';
 const kit: CultureKit = {
   id: 'cairhien', name: 'Cairhien', people: 'cairhienin', lasts: ['stone', DARK],
   parts: { ...city, ...great, ...palaces, ...foregate, ...ownParts }, houses: [...houses, ...range, ...foregateHouses], 
-  buildings: [sunPalace, toplessTower, barthanes, arilyn, library, jangai, walls, docks, defender, greatTree, longMan, nineRings, eianrod, illuminators, grapes, hall, tall],
+  buildings: [sunPalace, toplessTower, barthanes, estate, arilyn, library, jangai, walls, docks, defender, greatTree, longMan, nineRings, eianrod, illuminators, grapes, hall, tall],
 };
 export default kit;
