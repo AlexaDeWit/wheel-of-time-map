@@ -281,11 +281,19 @@ Crystal and glass take the material `crystal`, plain or dyed (`crystal|red`, `cr
 
 People walk where `streets` in what a lone place returns says they can. Who they are is in `CAMPERS` in `townsfolk/who.ts`. The lake that freezes is a form in `src/core/reshape`.
 
-## The sisters' camps
+## Perrin's camps
 
-`src/kits/camp-sisters` has what the sisters who left the Tower live in: patched tents, walkways of planks, the Hall's pavilion, wagons on runners, brush shelters and a stockade. `settlements/sisters-camps.ts` lays out four places with them, each for its own chapters. A tent comes from the travelers' parts, and `tent()` in `scenes.ts` lays patches over it. For another army, use `tent-four`: four soldiers' tents in one part, so that fifty thousand men cost about 1,300 parts. `bivouac()` and `shelter()` do the same for men who have no tents.
+`src/kits/camp-perrin` adds what Perrin's people build for themselves: log huts, huts of woven boughs, the Mayeners' ruled lines of horses and fires, and a belt of sharpened stakes. All else comes from the travelers', the sisters' and the Aiel's parts. `settlements/perrins-camps.ts` lays out six places with them. For lancers of any nation call `lancers()` in `scenes.ts`, which takes the number of rows and how long they are, and leaves room in the middle for a lord's tents. `friends()` is the opposite: a fire and whoever likes each other.
 
-People walk where `streets` in what a lone place returns says they can. Who they are is in `CAMPERS` in `townsfolk/who.ts`. The lake that freezes is a form in `src/core/reshape`.
+Several peoples share these camps, and a place can only have one file of dress. So `people/folk/perrins-camp.ts` borrows looks from six of them, and `CAMPERS` says how common each is in each camp.
+
+The hollow in the Mountains of Mist is a form in `src/core/reshape`. `hollowFt` gives its height at any point, for whoever wants to put something more on its slopes.
+
+## The Shaido at Malden
+
+`src/kits/camp-shaido` is for a camp too large to pitch one tent at a time. `cluster()` in `scenes.ts` puts down five to seven of them at once, as a single part with one dye. Give it the share that should be the Aiel's own low tents, and the rest come out looted. A cluster lies flat, so use it only where the ground is nearly level: `valleyFt` in `src/core/reshape/malden.ts` keeps the valley floor within eight feet.
+
+It also has the aqueduct. `length()` lays 36 feet of it for any height you ask, from a roofed channel on the ground to arches of 150 feet, and `windmill()` sets a mill beside it. Hardan's mills in cloth and Jurador's salt pumps could use the same parts. `settlements/malden.ts` lays out both places.
 
 ## Luca's show
 

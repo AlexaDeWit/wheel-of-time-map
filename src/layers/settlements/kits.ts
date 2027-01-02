@@ -187,5 +187,5 @@ export const own: Record<string, Own> = {
   'taren-ferry': { kit: { body: [BRICK, 'wood'], gap: 6, storeys: [2, 3] } },
   abila: { heart: 170, kit: { walled: [], storeys: [2, 4] } }, sienda: { kit: { walled: [] } },
   maderin: { kit: { body: [BRICK, BRICK, 'stone'], storeys: [3, 4] } },
-  malden: { kit: { body: ['wood', 'stone'], roof: [SLATE], marks: ['keep'] } },
+  malden: { kit: { body: ['wood', 'stone'], roof: [SLATE], marks: ['keep'] }, wall: { mat: dyed('stone', Biome.Ice), shade: 0.6, height: 30 } },
 };

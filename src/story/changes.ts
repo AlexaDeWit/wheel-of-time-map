@@ -422,6 +422,39 @@ export const SUBJECTS: Record<string, Subject> = {
     { from: at('ACoS', 1), is: 'graves', what: 'The fighting at Dumai’s Wells is over, and ravens cover the field. Those who won it have camped on a hill to the south, where the Banner of Light flies, and the graves of their own dead are on the slopes to either side. The Shaido lie where they fell.', basis: 'book', why: 'Where the hills lie follows the book. How each of them looks is a guess.', src: book('ACoS', 1, 2) },
     { from: at('ACoS', 3), is: 'left', what: 'Everyone has gone from Dumai’s Wells except the dead and the birds. About a thousand Aiel are buried standing in the slope to the west, so that they can see the sun rise.', basis: 'inferred', why: 'The book shows the graves, and how everyone went away. It doesn’t come back to the place, so what stayed behind is our reading.', src: book('ACoS', 2, 3) },
   ] },
+  // ---------- Perrin and those who follow him
+  'mist-camp': { place: 'mist-camp', first: 'gone', turns: [
+    { from: at('TDR', 1), is: 'as-drawn', what: 'High in the Mountains of Mist some twenty Shienarans have put up log huts in a hollow and are waiting for the passes to clear. Over their cook fires flies the banner of the Dragon.', basis: 'book', why: 'The book tells of a winter spent there, though not who cut which log.', src: book('TDR', 1, 2) },
+    { from: at('TDR', 7), is: 'left', what: 'Nobody is left in the hollow in the Mountains of Mist. The banner has gone with its owner, and the huts have their doors open.', basis: 'inferred', why: 'The book follows those who rode away. It never looks back at the huts.', src: book('TDR', 6, 7) },
+  ] },
+  'bethal-camp': { place: 'bethal-camp', first: 'gone', turns: [
+    { from: at('TPoD', 8), is: 'as-drawn', what: 'Perrin has come to Ghealdan with lancers from Mayene, a few hundred bowmen from home and some Aiel, and they have made three camps of it round one hill north of Bethal.', basis: 'book', src: book('TPoD', 7, 8) },
+    { from: at('WH', 2), is: 'gone', what: 'The hill near Bethal is quiet again. Perrin’s people have gone on south.', basis: 'inferred', why: 'The day they left isn’t told. We hear of them next in Amadicia.', src: book('WH', 2) },
+  ] },
+  'abila-camp': { place: 'abila-camp', first: 'gone', turns: [
+    { from: at('WH', 2), is: 'as-drawn', what: 'In the snow outside Abila there are four camps round a flat-topped hill, now that the lancers of Ghealdan ride with Perrin too.', basis: 'book', src: book('WH', 2, 5) },
+    { from: at('WH', 7), is: 'gone', what: 'Perrin’s four camps near Abila are struck, and the carts have gone off southward on runners.', basis: 'book', src: book('WH', 6) },
+  ] },
+  'brytan-camp': { place: 'brytan-camp', first: 'gone', turns: [
+    { from: at('CoT', 5), is: 'as-drawn', what: 'The last of Brytan’s people have fled, and Perrin’s army lies in their fields. Sharpened stakes go all the way round it, and the men sleep under pine boughs.', basis: 'book', src: book('CoT', 5) },
+    { from: at('CoT', 25), is: 'settled', what: 'Nobody meant to stay at Brytan, yet the camp there is taking root. Shelters have turned into huts, tents have been found for a good many, and food is running short.', basis: 'book', src: book('CoT', 25, 27) },
+    { from: at('TGS', 17), is: 'gone', what: 'The fields of Brytan lie empty inside their ring of stakes.', basis: 'inferred', why: 'Perrin is far to the north by now. We take everything away together, since the book doesn’t return there.', src: book('TGS', 17) },
+  ] },
+  'jehannah-road-camp': { place: 'jehannah-road-camp', first: 'gone', turns: [
+    { from: at('TGS', 17), is: 'as-drawn', what: 'Perrin is taking thousands home who were prisoners in Malden. A week out from there they have pitched their tents by a stream near the Jehannah Road, each people a little apart from the next.', basis: 'book', why: 'One chapter shows the camp from a hillside and a later one puts it by the stream. We take both for the same camp.', src: book('TGS', 17, 21) },
+    { from: at('TGS', 44), is: 'gone', basis: 'inferred', src: book('TGS', 44) },
+  ] },
+  'sword-arm-camp': { place: 'sword-arm-camp', first: 'gone', turns: [
+    { from: at('TGS', 44), is: 'as-drawn', what: 'The great stone arm by the Jehannah Road has company. Perrin has camped at the foot of it, and his following has grown to the size of a city.', basis: 'book', why: 'This chapter only names the place. What the camp is like comes from the book after it.', src: book('TGS', 44) },
+    { from: at('ToM', 40), is: 'gone', what: 'The grass beside the stone arm is trampled and bare. Perrin’s people have all gone through gateways.', basis: 'book', src: book('ToM', 40) },
+  ] },
+  'malden-camp': { place: 'malden-camp', first: 'gone', turns: [
+    { from: at('CoT', 8), is: 'as-drawn', what: 'Perrin’s scouts have found the Shaido. There are so many tents round the town of Malden that they cover the valley, from a mile and more on one side of its walls to a mile and more on the other.', basis: 'book', src: book('CoT', 8) },
+    { from: at('KoD', 0), is: 'mud', what: 'With the snow gone the lanes of the Shaido camp run with mud, and the looted wagons have their wheels back.', basis: 'inferred', why: 'The mud is in the book. That somebody put the wheels back on is ours.', src: book('KoD', 'prologue', 5) },
+    { from: at('KoD', 29), is: 'battle', what: 'Fire is falling on the tents round Malden. Perrin has come down from the western ridge, and the Seanchan from the north and the south along with him.', basis: 'book', why: 'How many tents are lost is a guess.', src: book('KoD', 29, 30) },
+    { from: at('TGS', 9), is: 'left', what: 'The Shaido have fled from Malden, and a hundred thousand of their captives are going home. Whatever tents were still good have been packed on wagons. The rest lies in the mud.', basis: 'book', src: book('TGS', 9) },
+    { from: at('TGS', 17), is: 'spoiled', what: 'Nobody is left outside Malden. The ground is trodden bare for a mile round the walls and covered with rubbish.', basis: 'inferred', why: 'Perrin’s people are a week away by then, and the book never goes back to look.', src: book('TGS', 9, 17) },
+  ] },
   // ---------- The sisters who left the White Tower
   'salidar-camp': { place: 'salidar-camp', first: 'gone', turns: [
     { from: at('LoC', 0), is: 'as-drawn', what: 'The woods near Salidar are full of soldiers. Forges have been set up in the open, and Gareth Bryne has recruiters out looking for more men.', basis: 'book', src: book('LoC', 'prologue', 7, 8, 15, 38, 39) },
@@ -625,7 +658,7 @@ for (const [id, s] of Object.entries(SUBJECTS)) if (!s.weather && !s.aloft) { co
 export const lookOf = (place: string, now: When) => (byPlace.get(place) ?? []).map((id) => stateOf(id, now)).join();
 
 /** Names that come with the story, and when. Before that, no name, search result or news tells of the place. */
-const NAMED: Record<string, When> = { 'black-tower': at('LoC', 42), 'raens-camp': at('EotW', 25), 'two-rivers-camp': at('TSR', 41), 'almizar-camps': at('KoD', 12), 'salidar-camp': at('LoC', 0), 'rebel-snow-camp': at('TPoD', 15), 'rebel-lake': at('TPoD', 17), 'rebel-siege-camp': at('TPoD', 30), 'show-sienda': at('TFoH', 13), 'show-samara': at('TFoH', 37), 'show-ebou-dar': at('WH', 15), 'show-jurador': at('CoT', 29), 'show-runnien-crossing': at('KoD', 8), 'show-maderin': at('KoD', 11), 'ebou-dar-camps': at('TGS', 49) };
+const NAMED: Record<string, When> = { 'show-sienda': at('TFoH', 13), 'show-samara': at('TFoH', 37), 'show-ebou-dar': at('WH', 15), 'show-jurador': at('CoT', 29), 'show-runnien-crossing': at('KoD', 8), 'show-maderin': at('KoD', 11), 'black-tower': at('LoC', 42), 'raens-camp': at('EotW', 25), 'two-rivers-camp': at('TSR', 41), 'almizar-camps': at('KoD', 12), 'mist-camp': at('TDR', 1), 'bethal-camp': at('TPoD', 8), 'abila-camp': at('WH', 2), 'brytan-camp': at('CoT', 5), 'jehannah-road-camp': at('TGS', 17), 'sword-arm-camp': at('TGS', 44), 'malden-camp': at('CoT', 8), 'salidar-camp': at('LoC', 0), 'rebel-snow-camp': at('TPoD', 15), 'rebel-lake': at('TPoD', 17), 'rebel-siege-camp': at('TPoD', 30), 'ebou-dar-camps': at('TGS', 49) };
 /** Places that leave not even a name behind when they go. Nor does a camp that has moved on. */
 const FORGOTTEN = new Set([...Object.keys(NAMED), 'shadar-logoth-waygate']);
 export const isNamed = (place: string, now: When) => (NAMED[place] ?? -Infinity) <= now && (!FORGOTTEN.has(place) || stateOf(place, now) !== 'gone');

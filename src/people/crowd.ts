@@ -27,7 +27,7 @@ export interface Person {
   model: string;
   /** Feet from the crowd's own middle, y up, and the way they face: 0 is +z, and more is to the left. */
   x: number; y: number; z: number; yaw: number;
-  tall: number; /** Width against what their height gives. */ girth: number;
+  tall: number; /** Feet across, for what is much wider than it is tall, such as a bird in flight. It counts for how far off one still sees it. */ wide?: number; /** Width against what their height gives. */ girth: number;
   /** Row of the movement in the table, where in it they are (0 to 1), and how many rounds they make in a second. */
   move: number; beat: number; pace: number;
   dyes: Partial<Record<Slot, Dye>>; /** 0 to 1. */ seed: number;
@@ -130,10 +130,10 @@ export class Crowd {
         if (p.here === 0) continue;
         p.beat = (p.beat + p.pace * dt) % 1;
         v.set(eye.x + p.x * FT, eye.y + (p.y + p.tall / 2) * FT, eye.z + p.z * FT);
-        const far = v.length() / FT, tall = (p.tall * pixels) / Math.max(far, 0.1);
+        const far = v.length() / FT, most = Math.max(p.tall, p.wide ?? 0), tall = (most * pixels) / Math.max(far, 0.1);
         if (tall < least) continue;
         let seen = true;
-        for (let i = 0; i < 6 && seen; i++) seen = planes[i].normal.dot(v) + off[i] > -p.tall * this.wide * FT;
+        for (let i = 0; i < 6 && seen; i++) seen = planes[i].normal.dot(v) + off[i] > -Math.max(p.tall * this.wide, most * 0.8) * FT;
         if (!seen) continue;
         const level = force ? Number(force) : tall > steps[0] ? 0 : tall > steps[1] ? 1 : 2, a = into[level], o = shown[level]++ * OWN, k = p.tall / model.tall;
         a[o] = p.x; a[o + 1] = p.y; a[o + 2] = p.z; a[o + 3] = p.yaw;

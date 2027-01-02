@@ -19,7 +19,7 @@ const EMPTY = new Set<Place['status']>(['abandoned', 'ruined', 'destroyed']);
 /** Ruins that people move into, by the subject in changes.ts that says when, and their dress. */
 const SETTLED: Record<string, readonly [subject: string, dress: string]> = { rhuidean: ['rhuidean-folk', 'aiel'], 'alcair-dal': ['alcair-dal-fair', 'aiel'] };
 /** Nobody walks where a whole place has burned, or where a camp has moved on. */
-export const folkOf = (p: Pick<Place, 'id' | 'culture' | 'region' | 'type' | 'status'>, now: When = START): string | undefined => ['burnt', 'gone', 'left'].includes(stateOf(p.id, now)) ? undefined : p.id in CAMPS ? 'tuathaan' : p.id in SHOWS ? SHOWS[p.id].dress : p.id in CAMPERS ? (p.id === 'rebel-lake' && stateOf(p.id, now) !== 'met' ? undefined : 'tar-valon') : p.id in SETTLED ? (stateOf(SETTLED[p.id][0], now) === 'gone' ? undefined : SETTLED[p.id][1]) : EMPTY.has(statusOf(p, now)) ? undefined : OWN[p.id] ?? (statusOf(p, now) === 'inhabited' ? DRESS[cultureOf(p)] : undefined);
+export const folkOf = (p: Pick<Place, 'id' | 'culture' | 'region' | 'type' | 'status'>, now: When = START): string | undefined => p.id.startsWith('malden') && atMalden(p.id, now) ? atMalden(p.id, now)!.folk : p.id === 'malden-camp' || ['burnt', 'gone', 'left'].includes(stateOf(p.id, now)) ? undefined : p.id in CAMPS ? 'tuathaan' : p.id in SHOWS ? SHOWS[p.id].dress : p.id in CAMPERS ? (p.id === 'rebel-lake' && stateOf(p.id, now) !== 'met' ? undefined : CAMPERS[p.id].folk) : p.id in SETTLED ? (stateOf(SETTLED[p.id][0], now) === 'gone' ? undefined : SETTLED[p.id][1]) : EMPTY.has(statusOf(p, now)) ? undefined : OWN[p.id] ?? (statusOf(p, now) === 'inhabited' ? DRESS[cultureOf(p)] : undefined);
 
 export type Size = 'city' | 'town' | 'village';
 export const sizeOf = (p: Pick<Place, 'type'>): Size => (p.type === 'city' ? 'city' : p.type === 'town' || p.type === 'fortress' ? 'town' : 'village');
@@ -55,14 +55,32 @@ const EBOU_DAR: Partial<Record<State, Held>> = {
   battle: { ...SEANCHAN, share: 0.3, locals: 0.05 }, 'as-drawn': { ...SEANCHAN, share: 0.12, locals: 1 },
   return: { folk: 'seanchan', looks: SETTLERS, share: 1.6, locals: 1, full: 2 }, settled: { folk: 'seanchan', looks: SETTLERS, share: 0.25, locals: 1 },
 };
-/** In the camps of the sisters nobody is a townsman. Novices far outnumber the rest before Tar Valon (CoT 17, TGS 8). In the snow too there are
+/** In a camp nobody is a townsman. In those of the sisters novices far outnumber the rest before Tar Valon (CoT 17, TGS 8). In the snow too there are
  *  more novices than sisters, with soldiers all round them (TPoD 16, 19), and near Salidar there are hardly any but soldiers. */
 const CAMPERS: Record<string, Held> = {
   'rebel-siege-camp': { folk: 'tar-valon', looks: { novice: 0.55, sister: 0.14, accepted: 0.03, townswoman: 0.1, townsman: 0.08, warder: 0.1 }, share: 1, locals: 0 },
   'rebel-snow-camp': { folk: 'tar-valon', looks: { soldier: 0.38, novice: 0.24, sister: 0.16, accepted: 0.02, warder: 0.1, townswoman: 0.1 }, share: 1, locals: 0 },
   'rebel-lake': { folk: 'tar-valon', looks: { sister: 0.5, warder: 0.5 }, share: 1, locals: 0 },
   'salidar-camp': { folk: 'tar-valon', looks: { soldier: 0.94, warder: 0.03, sister: 0.03 }, share: 1, locals: 0 },
+  // Some twenty Shienarans, and a few others the map leaves out (TDR 1 and 2).
+  'mist-camp': { folk: 'shienar', looks: { soldier: 1 }, share: 1, locals: 0 },
+  // Nine hundred Mayeners, three hundred from the Two Rivers, servants and a few Aiel (TPoD 8). Then as many Ghealdanin again (WH 2).
+  'bethal-camp': { folk: 'perrins-camp', looks: { guardsman: 0.48, bowman: 0.3, servant: 0.12, maiden: 0.05, gaishain: 0.05 }, share: 1, locals: 0 },
+  'abila-camp': { folk: 'perrins-camp', looks: { guardsman: 0.34, lancer: 0.34, bowman: 0.18, servant: 0.06, maiden: 0.04, gaishain: 0.04 }, share: 1, locals: 0 },
+  'brytan-camp': { folk: 'perrins-camp', looks: { guardsman: 0.27, lancer: 0.27, bowman: 0.28, servant: 0.14, maiden: 0.02, gaishain: 0.02 }, share: 1, locals: 0 },
+  // Far more now are people who were prisoners in Malden than are soldiers (TGS 17, ToM 29).
+  'jehannah-road-camp': { folk: 'perrins-camp', looks: { refugee: 0.34, woman: 0.3, bowman: 0.09, guardsman: 0.07, lancer: 0.07, servant: 0.06, maiden: 0.05, child: 0.01, grandmother: 0.01 }, share: 1, locals: 0 },
+  // As many captives in white as Shaido, and it is those in white who are out and busy (KoD 5).
+  'malden-camp': { folk: 'aiel', looks: { gaishain: 0.58, woman: 0.13, warrior: 0.09, maiden: 0.08, craftsman: 0.04, elder: 0.03, girl: 0.03, boy: 0.02 }, share: 1, locals: 0 },
+  'sword-arm-camp': { folk: 'perrins-camp', looks: { refugee: 0.38, woman: 0.25, bowman: 0.1, guardsman: 0.08, lancer: 0.07, servant: 0.05, maiden: 0.05, child: 0.01, grandmother: 0.01 }, share: 1, locals: 0 },
 };
+/** Those who go to Malden's pumps all day long are captives, and nobody else walks its streets (CoT 9, KoD 28). When the Shaido have fled it is
+ *  Perrin's people who pack what is left, and the freed captives, who are far more (TGS 9). */
+const CARRIERS: Held = { folk: 'aiel', looks: { gaishain: 1 }, share: 1, locals: 0 }, LEAVING: Held = { folk: 'perrins-camp', looks: { refugee: 0.46, woman: 0.36, bowman: 0.09, lancer: 0.04, guardsman: 0.03, maiden: 0.02 }, share: 1, locals: 0 };
+function atMalden(place: string, now: When): Held | undefined {
+  const camp = stateOf('malden-camp', now), held = camp === 'as-drawn' || camp === 'mud';
+  return place === 'malden' ? (held && stateOf('malden', now) === 'taken' ? CARRIERS : undefined) : place !== 'malden-camp' ? undefined : held ? CAMPERS[place] : camp === 'left' ? LEAVING : undefined;
+}
 /** Once the army has moved up round the sisters. */
 const RINGED: Held = { folk: 'tar-valon', looks: { novice: 0.45, soldier: 0.2, sister: 0.12, accepted: 0.03, townswoman: 0.07, townsman: 0.05, warder: 0.08 }, share: 1, locals: 0 };
 const showing = (locals: number): Held => ({ folk: 'showfolk', looks: { handler: 0.4, tumbler: 0.08, ropewalker: 0.06, contortionist: 0.08, spangled: 0.22, child: 0.16 }, share: 0.3, locals });
@@ -77,6 +95,7 @@ export const THRONG = { main: 0.06, lane: 0.03, door: 0 };
 export function heldAt(place: string, now: When = START): Held | undefined {
   if (place in SHOWS) return SHOWS[place].held;
   if (place === 'amador') return stateOf('amador-held', now) === 'gone' ? undefined : HELD;
+  if (place.startsWith('malden')) return atMalden(place, now);
   if (place in CAMPERS) return stateOf(place, now) === 'ringed' ? RINGED : CAMPERS[place];
   if (place === 'ebou-dar') return EBOU_DAR[stateOf('ebou-dar-held', now)];
   if (place !== 'falme') return undefined;

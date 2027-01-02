@@ -315,7 +315,9 @@ On the roads a second layer, `wayfarers.ts`, moves merchants' trains, riders, fa
 - `homes.ts` lists the herds of places that are laid out by hand: the animal, how many, the ground they keep to, and how often they do what. Add a herd there, never as parts of a layout. Say in the comment what the books tell and what is ours.
 - `mind.ts` is pure and decides what each animal does next. It changes gait only at the end of a round and by way of standing, keeps animals apart and off ground that `free` refuses, and walks them at the pace of their legs.
 - `fields.ts` brings the beasts of the fields to life. `src/farmland/herds.ts` says which stand where near the camera, and they graze round those places, inside their own hedges.
-- A herd is there only while the camera is near. Each kind of animal is one `Crowd`, made in a worker, and all are measured from below the camera.
+- `wild.ts` says which wild animals live where. The land is cut into squares, each with its own dice, so the same deer are there when you come back and nothing is kept of a square left behind. To add a kind, put a line in `WILD`: its share of the squares by wood, height, season and date, how many go together, and how close you may come before they make off. Say at the top what the books tell.
+- `air.ts` is pure too, and moves birds: a hawk soars, gulls wheel, and ravens fly in a loose flock.
+- A herd is there only while the camera is near. Each kind of animal is one `Crowd`, made in a worker, and all are measured from below the camera. A kind holds about a megabyte, so those that nobody has needed for a while are let go.
 
 ## Journeys
 
