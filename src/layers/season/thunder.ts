@@ -1,0 +1,73 @@
+// Lightning, wherever the story's weather has thunder in it: bolts that come down with the rain, others that run from cloud to cloud, and
+// flashes that only light the sky from within. The bolts are cut as those over Shayol Ghul are (layers/blight/storm.ts).
+//
+// From the books: forks that light the night over Four Kings (EotW 32) and come off the sea with the cemaros (TPoD 21), and, in the last
+// books, lightning between clouds that bring no rain and hardly ever touch the ground (TGS 35, ToM 4, AMoL 13).
+// Ours: how often it comes, where each bolt falls, and that it only ever glows up and dies away, seconds apart, so that it never flickers.
+import { Mesh, type BufferGeometry, type Material, type Vector3 } from 'three/webgpu';
+import { FEET_PER_MILE as MILE, type Ctx, type StylePack, type XY } from '../../contracts';
+import { warm } from '../../core/shader';
+import { bolt, dice, type Bolt } from '../blight/storm';
+
+/** Seconds from one chance of lightning to the next, and how long one shows. */
+const EVERY = 7, LAST = 0.75;
+/** Feet above the ground where the clouds begin, and the half width of a bolt at its foot, as a share of what storm.ts cuts. */
+const CLOUDS = 5200, WIDE = 0.4;
+/** Miles from the eye that a bolt may be. */
+const NEAR = 1.1, FAR = 7;
+const ease = (a: number, b: number, v: number) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+
+export type Sort = 'down' | 'across' | 'within';
+/** The lightning at a time, with so much thunder in the air and so much rain, each from 0 to 1. `light` is 0 for most of the time. */
+export function lightningAt(time: number, thunder: number, rain: number): { n: number; light: number; sort: Sort; miles: number; way: number } {
+  const n = Math.floor(time / EVERY), t = time - (n + 0.5 * dice(n, 11)) * EVERY, comes = dice(n, 12) < thunder * (0.55 + 0.35 * rain);
+  const sort = dice(n, 13) < 0.06 + 0.5 * rain ? 'down' : dice(n, 14) < 0.55 ? 'across' : 'within';
+  return { n, sort, miles: NEAR + (FAR - NEAR) * Math.sqrt(dice(n, 15)), way: dice(n, 16) * 2 * Math.PI, light: comes && t > 0 && t < LAST ? ease(0, 0.09, t) * (1 - ease(0.13, LAST, t)) ** 1.5 : 0 };
+}
+/** How much of a storm is seen from so many miles above the ground: from above the clouds the land is a map again. */
+export const fromBelow = (up: number) => 1 - ease(1.6, 5, up);
+
+export interface Thunder { update(time: number, thunder: number, rain: number, up: number): void; restyle(style: StylePack): void; dispose(): void }
+export function makeThunder(ctx: Ctx): Thunder {
+  const shapes: Bolt[] = [11, 12, 13, 14].map((seed) => bolt(seed)), mesh = new Mesh<BufferGeometry, Material>(shapes[0].shape), still = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
+  let ready = false, last = -1, much = 0, foot = 0;
+  const at: [number, number] = [0, 0];
+  mesh.frustumCulled = false; mesh.visible = false;
+  ctx.scene.add(mesh);
+  const restyle = (style: StylePack) => {
+    ready = false;
+    const old = mesh.material, mine = (mesh.material = style.material('glow', { tint: style.blight.blue }));
+    if (last >= 0) old.dispose();
+    void warm(mesh, ctx, () => mesh.material === mine).then(() => { ready = mesh.material === mine; });
+    last = Math.max(last, 0);
+  };
+  restyle(ctx.style);
+  return {
+    restyle,
+    update(time, thunder, rain, up) {
+      const u = ctx.style.uniforms as Partial<Record<string, { value: any }>>;
+      // Over Shayol Ghul hangs a storm of its own.
+      const seen = fromBelow(up) * (1 - (u.uStorm?.value ?? 0)), { n, light, sort, miles, way } = lightningAt(time, thunder, rain);
+      if (!light || !seen) { mesh.visible = false; return; }
+      if (n !== last) { // it stays where it began, and as strong, though the eye flies on
+        last = n; much = seen;
+        const [x, y] = ctx.flight.pos;
+        at[0] = x + miles * Math.cos(way); at[1] = y + miles * Math.sin(way);
+        foot = Math.max(0, ctx.terrain.elevFt(at as XY));
+      }
+      // Who asks for less motion sees the bolt, but no flash.
+      if (!still?.matches) (u.uFlash?.value as Vector3 | undefined)?.addScalar(0.24 * light * much * (1 - 0.6 * ease(NEAR, FAR, miles)) * (sort === 'within' ? 0.7 : 1));
+      mesh.visible = ready && sort !== 'within';
+      if (!mesh.visible) return;
+      const { shape, path, off } = shapes[Math.floor(dice(n, 17) * shapes.length)], a = shape.attributes.position, to = a.array as Float32Array, high = ctx.space.exaggeration;
+      for (let i = 0; i < to.length; i++) to[i] = path[i] + off[i] * light * much * WIDE;
+      a.needsUpdate = true;
+      mesh.geometry = shape;
+      const down = sort === 'down', k = (down ? CLOUDS + 200 : CLOUDS * (1.2 + dice(n, 18))) / MILE;
+      ctx.space.toScene(at as XY, down ? foot - 100 : foot + CLOUDS, mesh.position);
+      mesh.rotation.set(0, way + 1.2, down ? 0 : Math.PI / 2 - 0.15, 'YXZ');
+      mesh.scale.set(k, k * high, k);
+    },
+    dispose() { mesh.removeFromParent(); mesh.material.dispose(); for (const { shape } of shapes) shape.dispose(); },
+  };
+}

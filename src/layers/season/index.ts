@@ -1,10 +1,11 @@
-// The weather of the story's date. Of its own it draws only falling rain and snow: it tells the shaders of the ground, of all that grows and of the sky how the
+// The weather of the story's date. Of its own it draws only falling rain and snow, and lightning: it tells the shaders of the ground, of all that grows and of the sky how the
 // land fares, and lets that come and go over a few seconds.
 import { FEET_PER_MILE, type Ctx, type Layer } from '../../contracts';
 import { setWeather, SUMMER, type Patch, type Weather } from '../../core/season';
 import { story } from '../../story/date';
 import { patchesOn, weatherOn } from '../../story/seasons';
 import { makeFalling, shower, type Falling } from './falling';
+import { makeThunder, type Thunder } from './thunder';
 
 /** Seconds from winter to spring. Any faster and every tree in view would come into leaf at a blow. */
 const THAW = 2.5;
@@ -14,15 +15,15 @@ const ease = (a: number, b: number, v: number) => Math.min(1, Math.max(0, (v - a
 const calm = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
 /** How grey the sky is while it pours. */
 const POURS = 0.85;
-let falling: Falling | undefined, raining = 0;
+let falling: Falling | undefined, thunder: Thunder | undefined, raining = 0;
 let ctx: Ctx, as: Weather = { ...SUMMER };
 /** How much of its full size each patch has, so that it spreads from its place and draws back to it. */
 const patches = new Map<string, Patch & { full: number }>();
 
 const layer: Layer = {
   name: 'season',
-  init(c) { ctx = c; as = weatherOn(story.now); raining = 0; falling = makeFalling(c); },
-  update({ dt, altitudeMiles }) {
+  init(c) { ctx = c; as = weatherOn(story.now); raining = 0; falling = makeFalling(c); thunder = makeThunder(c); },
+  update({ dt, time, altitudeMiles }) {
     const to = weatherOn(story.now), by = dt / THAW, towards = (from: number, end: number, step: number) => from + Math.max(-step, Math.min(step, end - from));
     // On the way to summer the south stays spared, or it would go brown for a moment.
     if (!to.dead) to.mild = as.mild;
@@ -38,9 +39,11 @@ const layer: Layer = {
     if (u.uGloom) u.uGloom.value = Math.max(here.gloom * (1 - ease(4, 20, altitudeMiles)), falls * POURS * (1 - ease(1, 5, up)));
     if (u.uFall) u.uFall.value = falls * (1 - ease(0.35, 2, up));
     // Snow falls wherever snow lies, and rain where it doesn't.
-    falling?.update(dt, calm?.matches ? 0 : falls, ease(0.25, 0.5, here.snow), up);
+    falling?.update(dt, calm?.matches ? 0 : falls, ease(0.25, 0.5, here.snow), up, here.gale);
+    // Between two showers it only mutters.
+    thunder?.update(time, here.thunder * (here.fall > 0.01 ? 0.35 + 0.65 * shower(raining) : 1), falls, up);
   },
-  restyle(style) { falling?.restyle(style); },
-  dispose() { falling?.dispose(); falling = undefined; setWeather(SUMMER, [0, 0], [0, 0]); },
+  restyle(style) { falling?.restyle(style); thunder?.restyle(style); },
+  dispose() { falling?.dispose(); thunder?.dispose(); falling = thunder = undefined; setWeather(SUMMER, [0, 0], [0, 0]); },
 };
 export default layer;

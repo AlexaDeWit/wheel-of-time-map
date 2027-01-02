@@ -42,6 +42,8 @@ export interface Fleet {
   taken?: number;
   /** A ferry: it keeps its bow one way, as both its ends are alike, and lies at the bank for so many seconds. */
   ferry?: number;
+  /** On the open sea: few put out while the winter storms last. */
+  sea?: true;
   /** Whose water it floats on, where the track is not a river's own line. */
   water?: Afloat;
 }
@@ -57,7 +59,7 @@ export interface Pose {
 
 /** Anything that is somewhere at every moment: a fleet under way, or boats at their nets. */
 export interface Mover {
-  readonly fleet: Pick<Fleet, 'kind' | 'count' | 'seed' | 'ferry'> & { track: Pick<Track, 'rough'>; water?: Afloat };
+  readonly fleet: Pick<Fleet, 'kind' | 'count' | 'seed' | 'ferry' | 'sea'> & { track: Pick<Track, 'rough'>; water?: Afloat };
   /** All of them keep within so many miles of a place. */
   readonly round?: { x: number; y: number; r: number };
   /** Miles from the start of the track, near enough to tell who is in reach. */

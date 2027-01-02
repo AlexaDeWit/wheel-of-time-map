@@ -62,6 +62,33 @@ export const SUBJECTS: Record<string, Subject> = {
     { from: at('AMoL', 7), is: 'green', what: 'On the Field of Merrilor the grass has come up thick and green, in the middle of a dead land.', basis: 'book', why: 'How far the green reaches is a guess.', src: book('AMoL', 7, 16) },
     { from: at('AMoL', 37), is: 'gone', basis: 'book', src: book('AMoL', 37, 'epilogue') },
   ] },
+  // Winter storms of the south, and single storms that the books tell of.
+  cemaros: { place: 'illian-city', first: 'gone', weather: true, turns: [
+    { from: at('TPoD', 21), is: 'storm', what: 'The cemaros is months late this winter, and all the worse for it. One storm after another drives in off the sea, and between them the country round Illian lies under water and mud.', basis: 'book', why: 'That these storms lash the whole southern coast, and that few ships put out while they last, is inferred.', src: book('TPoD', 21, 22) },
+    { from: at('WH', 15), is: 'storm', place: 'ebou-dar', what: 'No snow falls on Ebou Dar. Winter there is thunder and icy rain from the sea, and in between a dampness that gets into the bones.', basis: 'book', src: book('WH', 15, 29) },
+    { from: at('CoT', 24), is: 'storm', place: 'tear-city', what: 'The storms haven’t let go of Tear. In a manor house far out in the country the lamps are burning by midafternoon, and the windows shake with every clap.', basis: 'book', src: book('CoT', 24, 28) },
+    { from: at('KoD', 0), is: 'gone', basis: 'guess', why: 'No book says when the last of them blew over. In the north the snow is melting by then.', src: [] },
+  ] },
+  'storm-four-kings': { place: 'four-kings', first: 'gone', weather: true, turns: [
+    { from: at('EotW', 32), is: 'storm', what: 'It has been muttering over Four Kings since before dark. When the storm breaks, the ruts of the Caemlyn Road fill to the brim.', basis: 'book', why: 'How far the storm reaches is a guess.', src: book('EotW', 32, 33) },
+    { from: at('EotW', 34), is: 'gone', basis: 'inferred', why: 'It doesn’t rain again on the way to Caemlyn.', src: book('EotW', 34) },
+  ] },
+  'storm-toman-head': { place: 'falme', first: 'gone', weather: true, turns: [
+    { from: at('TGH', 41), is: 'storm', what: 'A cold rain has settled on the hills of Toman Head, and the thunder goes on into the night. In some villages nobody is left to hear it.', basis: 'book', why: 'How far the storm reaches is a guess.', src: book('TGH', 41) },
+    { from: at('TGH', 42), is: 'gone', basis: 'inferred', why: 'The next chapter has no rain.', src: book('TGH', 42) },
+  ] },
+  'storm-illian': { place: 'illian-city', first: 'gone', weather: true, turns: [
+    { from: at('TDR', 43), is: 'storm', what: 'Clouds have come over Illian so thick that evening falls early, and everybody with a roof has gone under it. Then comes the rain, and the thunder with it.', basis: 'book', why: 'How far the storm reaches is a guess.', src: book('TDR', 43, 44) },
+    { from: at('TDR', 45), is: 'gone', basis: 'inferred', why: 'It dies down in the same night.', src: book('TDR', 44) },
+  ] },
+  'storm-tear': { place: 'tear-city', first: 'gone', weather: true, turns: [
+    { from: at('TDR', 49), is: 'storm', what: 'It has rained on Tear for three days and as many nights, some of them with thunder. Outside the walls a street is as deep in mud as a field.', basis: 'book', why: 'How far the rain reaches is a guess.', src: book('TDR', 49) },
+    { from: at('TDR', 50), is: 'gone', basis: 'book', src: book('TDR', 50, 52) },
+  ] },
+  'storm-two-rivers': { place: 'emonds-field', first: 'gone', weather: true, turns: [
+    { from: at('TSR', 40), is: 'storm', what: 'The Westwood drips from end to end. It has poured four times in a week, and the last time the clouds were black and full of lightning.', basis: 'book', why: 'How far the storms reach is a guess. An Aes Sedai had called up the first of them.', src: book('TSR', 40) },
+    { from: at('TSR', 41), is: 'gone', basis: 'guess', why: 'No book says when the weather cleared.', src: [] },
+  ] },
   'hunger-cairhien': { place: 'cairhien-city', first: 'gone', weather: true, turns: [
     { from: at('TDR', 37), is: 'idle', what: 'Cairhien is at war with itself. Villages along the Erinin lie empty, and the smoke of others can be seen from the river.', basis: 'book', why: 'That the fields lie idle too, and how far, is inferred.', src: book('TDR', 37) },
     { from: at('KoD', 0), is: 'gone', basis: 'guess', why: 'New farmers were to be settled there by the next year.', src: book('LoC', 17) },

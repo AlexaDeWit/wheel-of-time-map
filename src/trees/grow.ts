@@ -96,8 +96,9 @@ export const writhe = (at: V3, seed: F, much: F): V3 => {
   const swing = smoothstep(0, 0.25, part).mul(float(1).sub(smoothstep(0.62, 1, part))).toVar(), lash = swing.mul(sin(part.mul(TAU * 2.5)).mul(0.14).add(smoothstep(0.35, 0.6, part).mul(0.3))), way = seed.mul(TAU * 7);
   return vec3(cos(way).mul(lash).add(sin(shake.add(at.z.mul(20))).mul(0.0035)), swing.mul(smoothstep(0.35, 0.6, part)).mul(-0.16), sin(way).mul(lash).add(cos(shake.mul(0.83).add(at.x.mul(20))).mul(0.0035))).mul(high).mul(much) as V3;
 };
-/** A breath of wind, as a share of the tree's height. Tops move, feet don't, and nothing far off does. */
+/** A breath of wind, as a share of the tree's height. Tops move, feet don't, and nothing far off does. A gale off the southern sea bends
+ *  them inland and shakes them. */
 export const wind = (at: V3, seed: F, near: F): V3 => {
-  const t = sceneUniforms.uTime.add(seed.mul(60)), up = clamp(at.y, 0, 1);
-  return vec3(sin(t.mul(0.9).add(at.x.mul(3))).mul(0.006), sin(t.mul(1.7).add(at.x.mul(9)).add(at.z.mul(7))).mul(0.0022), cos(t.mul(0.7).add(at.z.mul(3))).mul(0.005)).mul(up.mul(up)).mul(near) as V3;
+  const t = sceneUniforms.uTime.add(seed.mul(60)), up = clamp(at.y, 0, 1), gale = uHereToo.z;
+  return vec3(sin(t.mul(0.9).add(at.x.mul(3))).mul(0.006), sin(t.mul(1.7).add(at.x.mul(9)).add(at.z.mul(7))).mul(0.0022), cos(t.mul(0.7).add(at.z.mul(3))).mul(0.005)).mul(gale.mul(2.6).add(1)).add(vec3(-0.012, 0, -0.032).mul(gale)).mul(up.mul(up)).mul(near) as V3;
 };

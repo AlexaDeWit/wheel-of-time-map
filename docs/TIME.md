@@ -59,6 +59,7 @@ What the books say, in order:
 | LoC 0 | It should be winter, and it only grows hotter. Trees are bare, evergreens brown, streams nearly gone. | LoC prologue, 1, 9, 38; TPoD 7 |
 | TPoD 12 | Rain in Cairhien and Illian. | TPoD 10, 12, 13 |
 | TPoD 15 | Deep snow in Murandy and Andor, and endless rain along the southern coasts. | TPoD 15, 20, 21, 30; WH 1, 7; CoT 8, 25 |
+| TPoD 21 | The cemaros: one gale after another along the southern coasts, with thunder. We let it last until KoD 0. | TPoD 21, 22; WH 15, 29; CoT 24, 28 |
 | KoD 0, 10 | The thaw, and then a green spring in Altara. | KoD prologue, 1, 4, 5, 10, 23 |
 | KoD 13 | Heavy rain at Caemlyn, and rain in Tear and Tar Valon. | KoD 13, 18, 20, 24, 35 |
 | TGS 0 | The land is brown again, seed doesn't sprout, and cloud covers it all. | TGS prologue, 1, 8, 30, 32 |
@@ -67,7 +68,11 @@ What the books say, in order:
 
 Much of it is inferred. The books show a few places at a time and we let all the Westlands follow. Snow gives way to rain between Abila, Malden and So Habor, which are white, and Far Madding, which has only patches of it. The winter of the opening is milder towards the southern sea. Lands beyond the Westlands stay as they are, because the books hardly ever give their weather. Oaks are bare in winter, though a later book counts them among the evergreens (TPoD 23). How wide the mud lies along a river is ours, and so is the distance that hunger reaches round Cairhien. Nobody tells when the land grew green after the Last Battle, so the map leaves it brown.
 
-Rain and snow fall round the camera in showers, drawn by `src/layers/season/falling.ts`: snow where snow lies, and rain elsewhere. The sky greys while it lasts. How hard it falls and how long a shower takes are ours. Storms and the harsh winds of the cemaros aren't drawn yet, and neither is the rain on the road to Caemlyn in the first book, which comes and goes within a few chapters.
+Rain and snow fall round the camera in showers, drawn by `src/layers/season/falling.ts`: snow where snow lies, and rain elsewhere. The sky greys while it lasts. How hard it falls and how long a shower takes are ours.
+
+Lightning comes with it wherever a state has `thunder`, and `src/layers/season/thunder.ts` draws it. In rain about half the bolts come down. Under the clouds of the last books, which bring thunder but hardly ever rain (TGS prologue, 35; ToM 2, 4, 21; AMoL 6, 13), nearly all of them stay up there. Flashes are seconds apart and die away softly, and whoever asks for less motion sees none. `gale` is the wind of the cemaros, and reaches as far as the south's winter rain. It drives the rain inland, bends the trees and keeps most ships in harbour (inferred from WH 29).
+
+Single storms last a chapter or two round one place, as `storm` patches: Four Kings (EotW 32), Toman Head (TGH 41), Illian (TDR 43), Tear (TDR 49) and the Two Rivers (TSR 40). How far each reaches is ours. Left out are the thunder with snow at Tar Valon (WH prologue), the short storm when the heat breaks (TPoD 10), and all storms that the Power made.
 
 ## What still needs a date
 

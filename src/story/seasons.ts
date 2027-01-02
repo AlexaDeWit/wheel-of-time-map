@@ -14,10 +14,11 @@ const LAND: Record<string, Partial<Record<State, Partial<Weather>>>> = {
     broken: { ...FULL, bare: 0.9, parch: 0.3, dry: 0.25, fall: 0.5 },
   },
   snow: { deep: { ...FULL, snow: 1, fall: 1 }, melting: { dead: 0.65, bare: 0.45, fields: 0.8, snow: 0.12, fall: 0.35 } },
-  'spring-rain': { wet: { fall: 0.85 } },
+  cemaros: { storm: { gale: 1 } },
+  'spring-rain': { wet: { fall: 0.85, thunder: 0.4 } },
   'failed-spring': {
-    brown: { dead: 0.9, bare: 0.85, fields: 0.92, gloom: 0.65 }, sickly: { dead: 0.8, bare: 0.25, fields: 0.8, parch: 0.6, gloom: 0.9 },
-    dead: { ...FULL, parch: 0.6, gloom: 1 }, clear: { ...FULL, parch: 0.6 },
+    brown: { dead: 0.9, bare: 0.85, fields: 0.92, gloom: 0.65, thunder: 0.25 }, sickly: { dead: 0.8, bare: 0.25, fields: 0.8, parch: 0.6, gloom: 0.9, thunder: 0.55 },
+    dead: { ...FULL, parch: 0.6, gloom: 1, thunder: 0.75 }, clear: { ...FULL, parch: 0.6 },
   },
 };
 export function weatherOn(now: When): Weather {
@@ -30,6 +31,8 @@ export function weatherOn(now: When): Weather {
 const ROUND: Record<string, { is: State; kind: Patch['kind']; miles: number }> = {
   'hunger-cairhien': { is: 'idle', kind: 'idle', miles: 170 }, 'hunger-so-habor': { is: 'idle', kind: 'idle', miles: 26 },
   'merrilor-green': { is: 'green', kind: 'green', miles: 6 }, 'caemlyn-sky': { is: 'open', kind: 'open', miles: 24 }, 'falme-sky': { is: 'gray', kind: 'gray', miles: 30 },
+  'storm-four-kings': { is: 'storm', kind: 'storm', miles: 40 }, 'storm-toman-head': { is: 'storm', kind: 'storm', miles: 120 }, 'storm-illian': { is: 'storm', kind: 'storm', miles: 45 },
+  'storm-tear': { is: 'storm', kind: 'storm', miles: 60 }, 'storm-two-rivers': { is: 'storm', kind: 'storm', miles: 45 },
 };
 export const patchesOn = (now: When): { place: string; kind: Patch['kind']; miles: number }[] =>
   Object.entries(ROUND).filter(([id, r]) => stateOf(id, now) === r.is).map(([id, { kind, miles }]) => ({ place: SUBJECTS[id].place, kind, miles }));

@@ -11,6 +11,8 @@ import { Instances, sceneUniforms, warm, type F, type V3 } from '../../core/shad
 const BOXES = [44, 140, 430] as const;
 const MOST = { low: 3000, mid: 7500, high: 15_000 } as const;
 /** Feet a second, east, up and south, and the size of a stitch in feet: half its width, and half its length. */
+/** The same for rain in a gale off the southern sea, which drives it inland. */
+const GALE = [-9, -29, -24] as const;
 const SORTS = {
   rain: { speed: [5, -27, 2], half: [0.007, 0.6], least: [0.0009, 0.014] },
   snow: { speed: [2.4, -4.2, 1.1], half: [0.05, 0.05], least: [0.0036, 0.0036] },
@@ -30,7 +32,7 @@ export const roundCamera = (up: number, speed: number) => (1 - ease(0.35, 1.1, u
 /** An even spread over the box, without a pattern that shows. */
 const spread = (i: number, k: number) => { const v = (i + 0.5) * [0.8191725134, 0.6710436067, 0.5497004779, 0.7548776662][k]; return v - Math.floor(v); };
 
-export interface Falling { update(dt: number, strength: number, snowy: number, up: number): void; restyle(style: StylePack): void; dispose(): void }
+export interface Falling { update(dt: number, strength: number, snowy: number, up: number, gale: number): void; restyle(style: StylePack): void; dispose(): void }
 export function makeFalling(ctx: Ctx): Falling {
   const quad = new BufferGeometry().setAttribute('position', new BufferAttribute(new Float32Array([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0]), 3))
     .setAttribute('normal', new BufferAttribute(new Float32Array([0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0]), 3));
@@ -39,7 +41,7 @@ export function makeFalling(ctx: Ctx): Falling {
   let speed = 0;
 
   const make = (sort: Sort) => {
-    const { speed: fall, half, least } = SORTS[sort], way = new Vector3(...fall), along = way.clone().normalize();
+    const { speed: fall, half, least } = SORTS[sort], way = new Vector3(...fall), calm = way.clone(), driven = new Vector3(...GALE), along = uniform(way.clone().normalize()).setGroup(renderGroup);
     /** Where the eye is in each box, and how far the stitches have fallen, taken together and kept small here, where numbers are exact. */
     const shifts = BOXES.map(() => uniform(new Vector3()).setGroup(renderGroup)), fallen = new Vector3();
     const place: Placing = (p) => {
@@ -50,7 +52,7 @@ export function makeFalling(ctx: Ctx): Falling {
       const at = mod(own.xyz.mul(wide).sub(shift), wide).sub(wide.mul(0.5)).add(sway).toVar() as V3, far = length(at).toVar() as F;
       // They shrink to nothing at the sides of their box, and close before the eye.
       const shown = smoothstep(0.34, 0.5, far.div(wide)).oneMinus().mul(smoothstep(1.5, 4, far));
-      const to = at.div(max(far, 0.01)), up = sort === 'rain' ? vec3(along.x, along.y, along.z).negate() : normalize(vec3(sin(turn), 1.2, sin(turn.mul(1.3)))), side = normalize(cross(up, to)) as V3;
+      const to = at.div(max(far, 0.01)), up = sort === 'rain' ? (along as unknown as V3).negate() : normalize(vec3(sin(turn), 1.2, sin(turn.mul(1.3)))), side = normalize(cross(up, to)) as V3;
       const big = own.w.mul(0.7).add(0.65).mul(shown), w = max(float(half[0]), far.mul(least[0])).mul(big), h = max(float(half[1]), far.mul(least[1])).mul(big);
       const over = sort === 'rain' ? up : cross(to, side) as V3;
       return { fromEye: at.add(side.mul(p.x).mul(w)).add(over.mul(p.y).mul(h)).div(MILE) as V3, axes: [vec3(1, 0, 0), vec3(0, 1, 0), vec3(0, 0, 1)], seed: own.w };
@@ -69,7 +71,8 @@ export function makeFalling(ctx: Ctx): Falling {
         const mine = (material = mesh.material = style.material('sail', { tint: dye, place }));
         void warm(mesh, ctx, () => material === mine).then(() => { ready = material === mine; });
       },
-      update(dt: number, much: number) {
+      update(dt: number, much: number, gale: number) {
+        along.value.copy(way.lerpVectors(calm, driven, gale)).normalize();
         fallen.addScaledVector(way, dt);
         // Whole laps of every box fall out, so this stays small however long it rains.
         BOXES.forEach((b, i) => shifts[i].value.set(...(['x', 'y', 'z'] as const).map((k) => { const v = eye[k] - fallen[k]; return v - Math.floor(v / b) * b; }) as [number, number, number]));
@@ -85,14 +88,14 @@ export function makeFalling(ctx: Ctx): Falling {
   restyle(ctx.style);
   return {
     restyle,
-    update(dt, strength, snowy, up) {
+    update(dt, strength, snowy, up, gale) {
       const { origin } = ctx.space, c = ctx.camera.position;
       eye.set((origin[0] + c.x) * MILE, c.y * MILE, (c.z - origin[1]) * MILE);
       const now = Number.isNaN(last.x) || !dt ? 0 : eye.distanceTo(last) / dt;
       speed += (now - speed) * Math.min(1, dt * 4);
       last.copy(eye);
       const much = strength * roundCamera(up, speed);
-      rain.update(dt, much * (1 - snowy)); snow.update(dt, much * snowy);
+      rain.update(dt, much * (1 - snowy), gale); snow.update(dt, much * snowy, 0);
     },
     dispose() { for (const s of both) s.dispose(); quad.dispose(); },
   };
