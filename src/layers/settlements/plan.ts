@@ -25,6 +25,9 @@ export type { Plot };
 import { bareFt } from './lived';
 import { hashText, seeded, type Rng } from './random';
 import { fallen, left, living, TOMAN_GATE, type Laid } from './stedding';
+import { lone } from './lone';
+import { LONE } from './lone-places';
+import { shadarLogoth } from './shadar-logoth';
 import { tarValon } from './tar-valon';
 import type { Shape } from './shapes';
 import { choose, dressOf, houseOf, isAlone, keep, kindOf, tonesOf, within, type Dress } from './dress';
@@ -594,7 +597,8 @@ export function* planSteps(place: Place, set: Setting, R = radiusFt(place)): Gen
   const plots: Plot[] = [], b = new Builder(rng, set, R * (isDrawn(place) || charts[place.id]?.across ? 2.2 : 1.45)), done = (streets: Street[] = [], urban = false, stand?: P2): Town => ({ radius: R, parts: mixed(b.parts, rng), details: b.details, homes: b.homes, streets, blocked: set.blocked, trees: set.trees, free: (x, z, w, d, turn) => b.ground.free(x, z, w, d, turn), urban, stand, named: plots });
 
   if (place.id === 'tar-valon') { const { streets, ...rest } = yield* tarValon(b, kit); return { ...done(streets, true), ...rest, free: () => false, blocked: () => false }; }
-  if (isDrawn(place)) { const stand = yield* drawn[place.id](b, kit); return done([], false, stand ?? undefined); }
+  if (place.id === 'shadar-logoth') { const { streets, stand } = yield* shadarLogoth(b); return { ...done(streets, true, stand), free: () => false }; } // no gardens between the houses
+  if (isDrawn(place)) { const stand = yield* place.id in LONE ? lone(b, place.id) : drawn[place.id](b, kit); return done([], false, stand ?? undefined); }
   if (isStedding(place)) { const { stand, streets, clear } = yield* stedding(b, place, R); return { ...done(streets, false, stand), clear }; }
   if (kit.layout === 'hold' && !ruined) { hold(b, kit, R); return done(); }
   if (place.type === 'inn') {

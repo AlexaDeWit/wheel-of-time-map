@@ -187,5 +187,5 @@ export const own: Record<string, Own> = {
   // To the corners of its wall, two miles on a side.
   'black-tower': { radius: 7600 },
 };
-/** Never drawn here: a landmark's own model fills them, hardly anything is left to see, or, for Rhuidean, fog hides it. */
-export const absent = new Set(['stone-of-tear', 'manetheren-city', 'rhuidean']);
+/** Never drawn here: a landmark's own model fills them or, for Rhuidean, fog hides it. */
+export const absent = new Set(['stone-of-tear', 'rhuidean']);

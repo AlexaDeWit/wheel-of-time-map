@@ -17,6 +17,7 @@ import type { Neighbour } from './country';
 import { dropFootprint, setFootprint, setWays } from './footprint';
 import { bareFt, livedIn, suburbs, type Lived } from './lived';
 import { charts } from './charts';
+import { LONE } from './lone-places';
 import { Desk, type Job } from './desk';
 import type { CloseNumbers, DistrictNumbers, TownNumbers } from './draft';
 import { isDrawn, isTown, radiusFt } from './size';
@@ -510,7 +511,8 @@ const settlements: Layer = {
     const laid = padsOf(c.world);
     pads = [...laid.values()];
     models3d = places.flatMap((p) => (sizes.has(p.id) && !laid.has(p.landmark!) ? sizes.get(p.id)!.circles : []));
-    for (const place of places) {
+    for (const known of places) {
+      const { from } = LONE[known.id] ?? {}, place: Place = from ? { ...known, pos: [known.pos[0] + from[0] / FEET_PER_MILE, known.pos[1] - from[1] / FEET_PER_MILE] } : known;
       const R = radiusFt(place), mine = sizes.get(place.id);
       // A model that is the whole place needs no town round it.
       if (!isTown(place) || (mine && (mine.whole && mine.sizeFt / 2 > R * 0.7 || place.type !== 'city' && place.type !== 'town' && place.type !== 'village'))) continue;

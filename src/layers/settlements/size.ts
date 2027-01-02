@@ -3,6 +3,7 @@ import type { Place } from '../../contracts';
 import cities from '../../../world/cities.json';
 import type { P2 } from './basics';
 import { absent, own } from './kits';
+import { LONE } from './lone-places';
 import { hashText } from './random';
 
 const SETTLED = new Set(['city', 'town', 'village', 'farm', 'inn', 'fortress', 'ruin', 'stedding']);
@@ -24,8 +25,8 @@ export function sizeOf(id: string, hash: number): Stedding {
 }
 /** Hawkwing's statue lies in one that was empty long before him. */
 export const isStedding = (p: Place) => p.type === 'stedding' || p.id === 'artur-hawkwing-statue-ruin';
-export const isTown = (p: Place) => SETTLED.has(p.type) && !absent.has(p.id);
-export const radiusFt = (p: Place): number => isStedding(p) ? (p.type === 'ruin' ? 900 : p.status === 'inhabited' ? sizeOf(p.id, hashText(p.id)).radius : 1400) : (cities as Record<string, { radiusFt: number }>)[p.id]?.radiusFt ?? own[p.id]?.radius ?? RADIUS[p.type]?.[p.importance - 1] ?? 500;
+export const isTown = (p: Place) => p.id in LONE || SETTLED.has(p.type) && !absent.has(p.id);
+export const radiusFt = (p: Place): number => LONE[p.id]?.radius ?? (isStedding(p) ? (p.type === 'ruin' ? 900 : p.status === 'inhabited' ? sizeOf(p.id, hashText(p.id)).radius : 1400) : (cities as Record<string, { radiusFt: number }>)[p.id]?.radiusFt ?? own[p.id]?.radius ?? RADIUS[p.type]?.[p.importance - 1] ?? 500);
 /** Drawn by hand from what the books say of them: see `drawn` in plan.ts. */
-const DRAWN = new Set(['emonds-field', 'al-thor-farm', 'black-tower', 'tar-valon']);
-export const isDrawn = (p: Place) => DRAWN.has(p.id);
+const DRAWN = new Set(['emonds-field', 'al-thor-farm', 'black-tower', 'tar-valon', 'shadar-logoth']);
+export const isDrawn = (p: Place) => DRAWN.has(p.id) || p.id in LONE;

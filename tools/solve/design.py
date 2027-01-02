@@ -15,6 +15,19 @@ def P(i, dx=0.0, dy=0.0, *rest):
 # ---- Hand moves -------------------------------------------------------------------------------
 # Places whose own statements leave them loose, set where the drawn rivers and roads need them.
 MOVE = {
+    # Ruins that the books only tell of in passing.
+    "caemlyn-road-hill-fort": ([-991, -461], "Perrin and Egwene pass it on foot in their first days east of the Arinelle, before Elyas finds them.", 40),
+    "leaning-tower-oak": ([-972, -468], "Perrin and Egwene pass it on foot some time after the hill fort.", 40),
+    "hardan-manor": ([523, 385], "The Hunt comes to it on the day it crosses the upper Erinin, a little way south of the river.", 45),
+    "portal-stone-hardan": ([518, 372], "The Hunt camps here early, on the day it crosses the upper Erinin and passes the dead manor.", 45),
+    "tremonsien-statue": ([270.9, -217.4], "On the way down from Kinslayer's Dagger, not far short of Tremonsien. Rand sees it at sunset and reaches the village that evening.", 36),
+    "coremanda-arch": ([-231.2, -722], "In sight of the road from Caemlyn to Tar Valon. How far along the road isn't told.", 60),
+    "mountains-of-mist-ruins": ([-1312, -1003], "In the high valleys near the camp where Perrin spends a winter, some days north of Jarra.", 60),
+    "shiotan-queen": ([-856, -1628], "On the way up to a pass from a high valley at the east end of the Venir Mountains, which run on west almost to Ebou Dar.", 40),
+    "altara-column-forest": ([-1042.5, -1691.6], "On the track by which Elayne rides to the Kin's farm, some way before she gets there.", 15),
+    "altara-statue-head": ([-905, -1215], "Egwene passes it by night on her way from Cairhien to Salidar, after she has passed Caemlyn. We read the forested hills as those of northern Altara.", 150),
+    "maredo-stone-face": ([-417, -1813], "In the hills past the marsh, some hours' ride by night from Illian.", 20),
+    "shadar-logoth-waygate": ([-1047.8, -444.4], "On one of the great squares of Shadar Logoth."),
     "al-thor-farm": ([-1228.3, -602], "The farm lies in the Westwood, a cart ride west of Emond's Field, among woods not far off the Quarry Road. Perrin, riding north, crosses the road before he reaches it, so it should stand on the north side. No distance from the village is told. About six miles fits Rand dragging his father to the village within one night.", 5),
     "maerone": ([29.3, -743], "On the Cairhienin bank, facing Aringill, at the mouth of the Alguenya."),
     "aringill": ([25, -742], "On the Andoran bank of the Erinin, facing Maerone."),
@@ -100,7 +113,7 @@ MOVE = {
     "marendalar": ([-12120, -2800], "Matching it to the unnamed island on the guide's map is a guess."), "seanchan-western-island": ([-15430, -1550], "Off the west coast."), "seanchan-southwestern-island": ([-15570, -6450], "Off the south-west coast."),
     "tower-of-ghenjei": ([-925, -505], "On the eastern side of the Arinelle, back from the water."),
     "manetheren-city": ([-1312, -645], "In the Mountains of Mist, at the head of the Manetherendrelle."),
-    "manetheren-waygate": ([-1310.5, -643], "By the ruined city, at the head of the Manetherendrelle."),
+    "manetheren-waygate": ([-1312, -645], "In what is left of the city, at the head of the Manetherendrelle."),
     "harlon-bridge": ([-279.5, -762], "We put it some 40 miles short of Cullen's Crossing, because Elayne's party needs eight days, with snow and waits at inns, between the two. The Companion's ten miles from Caemlyn fits Cullen's Crossing better.", 30),
     "cullens-crossing": ([-246, -746], "Ten miles from Caemlyn.", 5),
     "ankor-dail": ([735, 525], "On the western side of the Spine."),
@@ -270,8 +283,8 @@ RIVERS = {
     "river-iralell": ("river-erinin", [[600, -1055, .03], [450, -1085, .1], [250, -1105, .15], [98, -1130, .2]]),
     "river-manetherendrelle": (None, [[-1322, -655, .02], [-1230, -682, .05], [-1140, -682, .06], [-1076, -642, .1], [-1000, -735, .15], [-895, -835, .2], [-748, -895, .3], [-715, -990, .5], P("remen", 1, 1, .6),
                                       [-676, -1180, .7], [-590, -1300, .8], [-478, -1450, 1], [-450, -1640, 1.1], P("illian-city", -1.5, 0, 1.2), P("illian-city", -3, -10, 1.2)]),
-    "river-arinelle": ("river-manetherendrelle", [[-722, 770, .02], [-763, 665, .08], P("maradon", 4, 3, .12), P("maradon", .2, 1.5, .12), P("maradon", -.75, .6, .12), P("maradon", -.75, -.6, .12), P("maradon", -4, -4, .12), [-838, 350, .2], [-927, 160, .22], [-1058, 0, .25], [-1091, -300, .28], P("shadar-logoth", .8, 0, .3),
-                                                  P("river-kings", 0, -1, .35), [-940, -521, .35], [-865, -540, .38], P("whitebridge", -.4, 0, .45), [-748, -895, .5]]),
+    "river-arinelle": ("river-manetherendrelle", [[-722, 770, .02], [-763, 665, .08], P("maradon", 4, 3, .12), P("maradon", .2, 1.5, .12), P("maradon", -.75, .6, .12), P("maradon", -.75, -.6, .12), P("maradon", -4, -4, .12), [-838, 350, .2], [-927, 160, .22], [-1058, 0, .25], [-1091, -300, .28], P("shadar-logoth", 1.9, 0, .3),
+                                                  P("river-kings", -3, 1.4, .3), P("river-kings", -.4, .1, .16), P("river-kings", .4, -.1, .16), P("river-kings", 3, -1.8, .3), [-940, -521, .35], [-865, -540, .38], P("whitebridge", -.4, 0, .45), [-748, -895, .5]]),
     "river-taren": ("river-manetherendrelle", [[-1335, -540, .03], P("taren-ferry", 0, .5, .1), [-1154, -548, .1], [-1090, -612, .11], [-1076, -642, .12]]),
     "river-haevin": ("river-arinelle", [[-285, -185, .02], [-541, -130, .05], [-779, -300, .08], [-865, -540, .1]]),
     "winespring-water": ("river-taren", [P("emonds-field", .32, -.02, .006), [-1200, -606, .01], [-1150, -616, .02], [-1090, -612, .02]]),
@@ -603,6 +616,22 @@ FILLS = {
          {"work": "Pollards", "author": "Wikipedia contributors", "note": "why willows were pollarded", "url": "https://www.wikiwand.com/en/articles/Pollards"}),
         ("Where each house and the smithy stand, and every distance in the village.",
          "The books place only the Green, the spring, the bridges, the roads, the inn and the mill.", None),
+    ],
+    "shadar-logoth": [
+        ("How large the city is, the line of its walls, the plan of its streets, and every palace without a name.",
+         "The books never give its size. The hole that later takes its place is about three miles across, so we keep the walls well inside that. They tell of walls, a gate, broad streets and about a dozen places, but not of how these lie to each other.", None),
+    ],
+    "river-kings": [
+        ("How many rulers there are, and how wide the river is between them.", "The books give half a mile of them on both banks, each a hundred feet high.", None),
+    ],
+    "manetheren-city": [
+        ("Where each lump of melted stone lies, and how far the remains reach.", "The books say only what the ground looks like there.", None),
+    ],
+    "londaren-cor": [
+        ("Where the stumps of columns and the worked stones lie among the trees.", "The books tell of scraps of some grand building and of a stone sword that stands in the ground.", None),
+    ],
+    "tremonsien-statue": [
+        ("How far the digging has come when the story opens. The pit is drawn as banks of earth round the giant, and not as a hole.", "When Rand comes by, a few months later, hundreds of men have taken whole hills away. Work on that scale must have begun before the story does.", None),
     ],
     "tar-valon": [
         ("The lanes between the avenues, every ordinary house, and the yards behind them. Lanes follow the shore and houses stand in rows.",

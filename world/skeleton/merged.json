@@ -1731,6 +1731,80 @@
    ]
   },
   {
+   "id": "altara-column-forest",
+   "name": "The forest of columns",
+   "kind": "place",
+   "type": "ruin",
+   "region": "altara",
+   "importance": 5,
+   "status": "ruined",
+   "terrain": "Wooded hills.",
+   "look": "The stumps of a whole forest of thick fluted columns among the trees. Farmers have cut nearly all of them down for the stone. Boulders close by were once the toes of a warrior queen's statue.",
+   "src": [
+    {
+     "book": "TPoD",
+     "ch": 3
+    }
+   ],
+   "rel": [
+    {
+     "to": "kins-farm",
+     "how": "near",
+     "stated": true,
+     "confidence": "high",
+     "src": [
+      {
+       "book": "TPoD",
+       "ch": 3
+      }
+     ],
+     "file": "heartlands-south"
+    }
+   ],
+   "confidence": "high",
+   "stated": true,
+   "files": [
+    "heartlands-south"
+   ]
+  },
+  {
+   "id": "altara-statue-head",
+   "name": "The stone giant up to his shoulders",
+   "kind": "place",
+   "type": "monument",
+   "region": "altara",
+   "importance": 5,
+   "status": "ruined",
+   "terrain": "Forested hills.",
+   "look": "The head and shoulders of a huge figure come up out of the ground, with a worn grimace.",
+   "src": [
+    {
+     "book": "LoC",
+     "ch": 34
+    }
+   ],
+   "rel": [
+    {
+     "to": "altara",
+     "how": "in",
+     "stated": true,
+     "confidence": "high",
+     "src": [
+      {
+       "book": "LoC",
+       "ch": 34
+      }
+     ],
+     "file": "heartlands-south"
+    }
+   ],
+   "confidence": "high",
+   "stated": true,
+   "files": [
+    "heartlands-south"
+   ]
+  },
+  {
    "id": "amadicia",
    "name": "Amadicia",
    "kind": "region",
@@ -5281,6 +5355,44 @@
    ]
   },
   {
+   "id": "caemlyn-road-hill-fort",
+   "name": "The hill fort in the forest",
+   "kind": "place",
+   "type": "ruin",
+   "region": "andor",
+   "importance": 4,
+   "status": "ruined",
+   "terrain": "A hilltop under thick forest.",
+   "look": "Stone ramparts round the top of a hill, and roofless stone houses inside. Trees and old creeper have all of it. Nobody says who built it.",
+   "src": [
+    {
+     "book": "EotW",
+     "ch": 23
+    }
+   ],
+   "rel": [
+    {
+     "to": "shadar-logoth",
+     "how": "direction",
+     "dir": "E",
+     "stated": true,
+     "confidence": "high",
+     "src": [
+      {
+       "book": "EotW",
+       "ch": 23
+      }
+     ],
+     "file": "heartlands-north"
+    }
+   ],
+   "confidence": "high",
+   "stated": true,
+   "files": [
+    "heartlands-north"
+   ]
+  },
+  {
    "id": "caemlyn-waygate",
    "name": "Caemlyn Waygate",
    "kind": "place",
@@ -7252,6 +7364,43 @@
    "stated": true,
    "files": [
     "heartlands-south"
+   ]
+  },
+  {
+   "id": "coremanda-arch",
+   "name": "The arch of Coremanda",
+   "kind": "place",
+   "type": "ruin",
+   "region": "andor",
+   "importance": 4,
+   "status": "ruined",
+   "terrain": "In sight of the Tar Valon Road.",
+   "look": "An arch of huge, finely worked stones. Its carving has worn until nobody can read it. Some say it was the gate of a great city, others a monument to a battle.",
+   "src": [
+    {
+     "book": "ACoS",
+     "ch": 1
+    }
+   ],
+   "rel": [
+    {
+     "to": "tar-valon-road",
+     "how": "near",
+     "stated": true,
+     "confidence": "high",
+     "src": [
+      {
+       "book": "ACoS",
+       "ch": 1
+      }
+     ],
+     "file": "heartlands-north"
+    }
+   ],
+   "confidence": "high",
+   "stated": true,
+   "files": [
+    "heartlands-north"
    ]
   },
   {
@@ -12576,6 +12725,43 @@
    ]
   },
   {
+   "id": "hardan-manor",
+   "name": "Dead manor house in Hardan",
+   "kind": "place",
+   "type": "ruin",
+   "region": "hardan",
+   "importance": 5,
+   "status": "abandoned",
+   "terrain": "Open, rolling grassland that was once farms.",
+   "look": "A square of plastered brick round courtyards, two storeys at the most. Most of the plaster has gone, and brush grows inside.",
+   "src": [
+    {
+     "book": "TGH",
+     "ch": 10
+    }
+   ],
+   "rel": [
+    {
+     "to": "hardan",
+     "how": "in",
+     "stated": true,
+     "confidence": "high",
+     "src": [
+      {
+       "book": "TGH",
+       "ch": 10
+      }
+     ],
+     "file": "heartlands-north"
+    }
+   ],
+   "confidence": "high",
+   "stated": true,
+   "files": [
+    "heartlands-north"
+   ]
+  },
+  {
    "id": "harlon-bridge",
    "name": "Harlon Bridge",
    "kind": "place",
@@ -16328,6 +16514,44 @@
    ]
   },
   {
+   "id": "leaning-tower-oak",
+   "name": "The tower that leans on an oak",
+   "kind": "place",
+   "type": "ruin",
+   "region": "andor",
+   "importance": 5,
+   "status": "ruined",
+   "terrain": "Thick forest.",
+   "look": "A lone stone tower with a broken top, brown with moss. The roots of the huge oak it leans on are slowly pushing it over.",
+   "src": [
+    {
+     "book": "EotW",
+     "ch": 23
+    }
+   ],
+   "rel": [
+    {
+     "to": "shadar-logoth",
+     "how": "direction",
+     "dir": "E",
+     "stated": true,
+     "confidence": "high",
+     "src": [
+      {
+       "book": "EotW",
+       "ch": 23
+      }
+     ],
+     "file": "heartlands-north"
+    }
+   ],
+   "confidence": "high",
+   "stated": true,
+   "files": [
+    "heartlands-north"
+   ]
+  },
+  {
    "id": "lesser-blight",
    "name": "Lesser Blight",
    "kind": "region",
@@ -18021,6 +18245,43 @@
    ]
   },
   {
+   "id": "maredo-stone-face",
+   "name": "The stone face in the hills",
+   "kind": "place",
+   "type": "ruin",
+   "region": "illian",
+   "importance": 5,
+   "status": "ruined",
+   "terrain": "A mound in the hills past the marsh.",
+   "look": "A worn stone face two paces long, a woman's by the hair. Many of the stones on the hill have corners too square to be natural.",
+   "src": [
+    {
+     "book": "TDR",
+     "ch": 44
+    }
+   ],
+   "rel": [
+    {
+     "to": "illian-city",
+     "how": "near",
+     "stated": true,
+     "confidence": "high",
+     "src": [
+      {
+       "book": "TDR",
+       "ch": 44
+      }
+     ],
+     "file": "heartlands-south"
+    }
+   ],
+   "confidence": "high",
+   "stated": true,
+   "files": [
+    "heartlands-south"
+   ]
+  },
+  {
    "id": "marendalar",
    "name": "Marendalar",
    "kind": "place",
@@ -19319,6 +19580,43 @@
    ]
   },
   {
+   "id": "mountains-of-mist-ruins",
+   "name": "Forgotten ruins in the Mountains of Mist",
+   "kind": "place",
+   "type": "ruin",
+   "region": "mountains-of-mist",
+   "importance": 5,
+   "status": "ruined",
+   "terrain": "High valleys between peaks with snow that never melts.",
+   "look": "Half-buried buildings and broken monuments. Whoever raised them is forgotten.",
+   "src": [
+    {
+     "book": "TDR",
+     "ch": 1
+    }
+   ],
+   "rel": [
+    {
+     "to": "mountains-of-mist",
+     "how": "in",
+     "stated": true,
+     "confidence": "high",
+     "src": [
+      {
+       "book": "TDR",
+       "ch": 1
+      }
+     ],
+     "file": "heartlands-south"
+    }
+   ],
+   "confidence": "high",
+   "stated": true,
+   "files": [
+    "heartlands-south"
+   ]
+  },
+  {
    "id": "murandy",
    "name": "Murandy",
    "kind": "region",
@@ -20578,6 +20876,51 @@
    "stated": true,
    "files": [
     "heartlands-south"
+   ]
+  },
+  {
+   "id": "portal-stone-hardan",
+   "name": "Portal Stone in the hollow",
+   "kind": "place",
+   "type": "portal-stone",
+   "region": "hardan",
+   "importance": 4,
+   "status": "unknown",
+   "terrain": "A deep, nearly round hollow.",
+   "look": "A fallen stone column, half buried, with worn marks on it. Rand, Loial and Hurin fall asleep beside it and wake in another world.",
+   "src": [
+    {
+     "book": "TGH",
+     "ch": 11
+    },
+    {
+     "book": "TGH",
+     "ch": 13
+    }
+   ],
+   "rel": [
+    {
+     "to": "hardan",
+     "how": "in",
+     "stated": true,
+     "confidence": "high",
+     "src": [
+      {
+       "book": "TGH",
+       "ch": 11
+      },
+      {
+       "book": "TGH",
+       "ch": 13
+      }
+     ],
+     "file": "heartlands-north"
+    }
+   ],
+   "confidence": "high",
+   "stated": true,
+   "files": [
+    "heartlands-north"
    ]
   },
   {
@@ -27331,6 +27674,43 @@
    ]
   },
   {
+   "id": "shiotan-queen",
+   "name": "The fallen queen of Shiota",
+   "kind": "place",
+   "type": "ruin",
+   "region": "venir-mountains",
+   "importance": 4,
+   "status": "ruined",
+   "terrain": "Bare stone and boulders below a mountain pass.",
+   "look": "Pieces of a huge statue among the boulders: a hand with rings grips a broken sword, and a cracked head wears a crown of daggers.",
+   "src": [
+    {
+     "book": "TPoD",
+     "ch": 22
+    }
+   ],
+   "rel": [
+    {
+     "to": "venir-mountains",
+     "how": "in",
+     "stated": true,
+     "confidence": "high",
+     "src": [
+      {
+       "book": "TPoD",
+       "ch": 22
+      }
+     ],
+     "file": "heartlands-south"
+    }
+   ],
+   "confidence": "high",
+   "stated": true,
+   "files": [
+    "heartlands-south"
+   ]
+  },
+  {
    "id": "shol-arbela",
    "name": "Shol Arbela",
    "kind": "place",
@@ -33711,6 +34091,51 @@
       {
        "book": "Map",
        "note": "position read loosely off the novels' colour map, 2.4 miles per map unit"
+      }
+     ],
+     "file": "heartlands-north"
+    }
+   ],
+   "confidence": "high",
+   "stated": true,
+   "files": [
+    "heartlands-north"
+   ]
+  },
+  {
+   "id": "tremonsien-statue",
+   "name": "The buried giant of Tremonsien",
+   "kind": "place",
+   "type": "monument",
+   "region": "cairhien",
+   "importance": 3,
+   "status": "unknown",
+   "terrain": "A great pit that the king’s diggers have cut into the hills.",
+   "look": "A bearded man of stone as big as a hill, under the ground but for his face and the hand that holds a crystal ball twenty paces across.",
+   "src": [
+    {
+     "book": "TGH",
+     "ch": 20
+    },
+    {
+     "book": "TGH",
+     "ch": 21
+    }
+   ],
+   "rel": [
+    {
+     "to": "tremonsien",
+     "how": "near",
+     "stated": true,
+     "confidence": "high",
+     "src": [
+      {
+       "book": "TGH",
+       "ch": 20
+      },
+      {
+       "book": "TGH",
+       "ch": 21
       }
      ],
      "file": "heartlands-north"
