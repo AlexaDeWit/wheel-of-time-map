@@ -12,6 +12,7 @@ import { digPit } from './dig';
 import { standing } from './dress';
 import { dumaisWells } from './fields-of-battle';
 import { LONE } from './lone-places';
+import { merrilor } from './merrilor';
 import type { Builder, P2 } from './plan';
 import { hashText } from './random';
 
@@ -39,6 +40,7 @@ export function* lone(b: Builder, place: string): Generator<void, Found> {
   const { stands, radius, left, dig } = LONE[place], clear: Found['clear'] = [], open = dig && (!dig.after || stateOf(dig.after, b.set.now) === 'gone');
   if (place === 'river-kings') return yield* kings(b);
   if (place === 'dumais-wells') return yield* dumaisWells(b);
+  if (place === 'field-of-merrilor') return yield* merrilor(b);
   for (const [k, [id, x, z, turn]] of stands.entries()) {
     yield;
     const again = k > 0 && id === stands[0][0];

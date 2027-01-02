@@ -6,11 +6,16 @@ import { LONE } from '../settlements/lone-places';
 import { stateOf } from '../../story/changes';
 import { story } from '../../story/date';
 
-/** `during` is how its place stands while it burns: see src/story/changes.ts. `at`: feet east and south of what stands there. `wide`: feet from the
+/** `during` is how its place, or the `subject` it names, stands while it burns: see src/story/changes.ts. `at`: feet east and south of what stands there. `wide`: feet from the
  *  middle of the fire to its edge. The smoke rises
  *  14 times as high. At Dumai's Wells it comes from one side of the ring, where many wagons burn. */
-const FIRES = [{ place: 'dumais-wells', during: 'battle', at: [-184, -30], wide: 15, up: 10 }] as const;
-let burning: { vent: Object3D; at: XY; fire: (typeof FIRES)[number] }[] = [], ctx: Ctx;
+interface Fire { place: string; subject?: string; during: string; at: readonly [number, number]; wide: number; up: number }
+const FIRES: readonly Fire[] = [
+  { place: 'dumais-wells', during: 'battle', at: [-184, -30], wide: 15, up: 10 },
+  // At Merrilor the house of command below the Knob, the grass on the slope of the Heights and along the bogs, and the palisade.
+  ...([[5990, -4170, 14], [-9700, -6700, 34], [-11_250, -2300, 30], [10_340, -5200, 16]] as const).map(([x, z, wide]): Fire => ({ place: 'field-of-merrilor', subject: 'merrilor-camps', during: 'battle', at: [x, z], wide, up: 6 })),
+];
+let burning: { vent: Object3D; at: XY; fire: Fire }[] = [], ctx: Ctx;
 
 export const fires = {
   init(c: Ctx) {
@@ -27,7 +32,7 @@ export const fires = {
     });
   },
   update() {
-    for (const { vent, at, fire } of burning) if ((vent.visible = stateOf(fire.place, story.now) === fire.during)) ctx.space.toScene(at, standingFt(ctx.terrain, at) + fire.up, vent.position);
+    for (const { vent, at, fire } of burning) if ((vent.visible = stateOf(fire.subject ?? fire.place, story.now) === fire.during)) ctx.space.toScene(at, standingFt(ctx.terrain, at) + fire.up, vent.position);
   },
   dispose() { for (const { vent } of burning) vent.removeFromParent(); burning = []; },
 };
