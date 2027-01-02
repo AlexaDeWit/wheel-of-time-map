@@ -79,7 +79,7 @@ function even(ring: readonly [number, number][]): Loop {
 }
 /** Feet from the middle of a seat to between the feet of whoever sits there. */
 const AHEAD = 0.85;
-const spot = (x: number, z: number): Loop => new Loop(new Float32Array([x, z]), 1);
+export const spot = (x: number, z: number): Loop => new Loop(new Float32Array([x, z]), 1);
 
 /** Everybody in one stretch: `much` people to a foot. `solid` says if something stands within so many feet. */
 export function peopled({ pts, width, long, seed }: Stretch, much: number, solid: (x: number, z: number, room: number) => boolean): Walker[] {

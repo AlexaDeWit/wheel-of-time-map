@@ -28,6 +28,12 @@ const folk: Folk = {
       says: [book('Some embroider bright blossoms round the neck of a dress.', 'EotW 51'), guess('The same stitching at the hem and the cuffs.', 'To carry the neck\'s pattern through.')],
     },
     {
+      id: 'goodmother', name: 'An older woman of the village', build: { frame: 'woman', girth: 1.14 }, tall: [4.9, 5.35], weight: 1, moves: ['stand', 'talk'],
+      dyes: { a: ['graybrown', 'brown', 'darkgreen', 'blue'], b: ['cream', 'undyed'], d: ['russet', 'graybrown', 'darkbrown'], hair: ['hairgray', 'hairgray', 'hairwhite', 'hairdark'] },
+      wear: (t) => t.flesh().shoes('leather').dress({ hem: 0.05 }).apron('b').hair('back').braid(),
+      says: [book('Her hair is in a long braid, like every grown woman\'s here.', 'EotW 1'), guess('Gray in the braid, and a plain apron.', 'For her age, and the work she has come from.')],
+    },
+    {
       id: 'bowman', name: 'A shepherd with his bow', build: { frame: 'man' }, tall: [5.4, 6], weight: 2, moves: ['walk', 'stand'],
       dyes: { a: ['brown', 'graybrown', 'darkgreen'], b: ['undyed', 'cream'], c: ['darkbrown', 'graybrown'], d: ['brown', 'graybrown', 'darkbrown', 'darkgreen'] },
       wear: (t) => t.flesh().shirt('b').breeches('c', { baggy: 0.02 }).boots('leather').coat({ hem: 0.4, belt: 'leather', open: 8 }).hair('full').cloak('d', { hem: 0.2 }).slung('bow'),
@@ -56,6 +62,12 @@ const folk: Folk = {
       dyes: { a: ['russet', 'green', 'blue', 'graybrown'], b: ['cream', 'undyed'] },
       wear: (t) => t.flesh().bareLegs().shoes('leather').dress({ hem: 0.17, flare: 0.28 }).apron('b', { hem: 0.22, long: 0.17, flare: 0.28 }).hair('back').long(0.72),
       says: [inferred('Her hair hangs loose.', 'The braid is a right that the Women\'s Circle gives to grown girls.', 'EotW 2', 'TGH 3'), guess('The apron and the short hem.', 'For work and play in the mud.')],
+    },
+    {
+      id: 'gleeman', name: 'A gleeman come down from Baerlon', build: { frame: 'elder' }, tall: [5.9, 6.1], weight: 0, moves: ['talk', 'stand'],
+      dyes: { a: ['darkbrown', 'graybrown'], b: ['cream'], c: ['brown'], d: ['graybrown'], hair: ['hairwhite'] },
+      wear: (t) => t.flesh().shirt('b').breeches('c').boots('leather').coat({ hem: 0.42, open: 12, sleeves: { loose: 0.05 } }).hair('full').beard('long-mustache').cloak('d', { hem: 0.1, hood: 'none', patches: ['red', 'green', 'yellow', 'blue', 'russet', 'purple', 'cream', 'teal', 'rose'] }),
+      says: [book('A gleeman\'s cloak is so covered in patches of every color that hardly any cloak shows.', 'EotW 1', 'EotW 4'), book('Hair and mustache as white as snow, and a long coat that is loose in the sleeve.', 'EotW 4'), guess('The colors of the patches.', 'The books only say how many there are.')],
     },
   ],
 };

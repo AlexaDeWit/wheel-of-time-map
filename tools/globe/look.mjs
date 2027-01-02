@@ -1,6 +1,7 @@
 // Pictures of the globe from a few heights and places, to look at. Serves dist/, with public/world in it.
 //   node tools/globe/look.mjs OUT [name or label=x,z,miles up,heading,tilt ...] [--size 390x700] [--tier low] [--sharp 2] [--wait 45] [--hour 1] [--moon 7] [--date 3058]
 // --wait is the most seconds a view gets to load. The first needs about 45 in software, and is then often still bare.
+// --under x,z looks into a cave: heights are then from the ground at that point, for every view but the first, which loads the place.
 // --read BOOK (WH) opens the books up to that one. The first view is as the story begins, those after it at the end of that book.
 // `open` is the view the map opens with. --hour stops the sky at that hour over the Westlands, --moon is the days since new moon.
 // --date is a date of the story as src/story/when.ts counts it, a thousand for each book and one for each chapter: 3058 is TSR 58.
@@ -11,7 +12,7 @@ import { extname, join, normalize } from 'node:path';
 import { parseArgs } from 'node:util';
 import { launch, picture } from '../browser.mjs';
 
-const { values: o, positionals: [out, ...names] } = parseArgs({ allowPositionals: true, options: { size: { type: 'string', default: '390x700' }, tier: { type: 'string', default: 'mid' }, sharp: { type: 'string', default: '1' }, wait: { type: 'string', default: '45' }, hour: { type: 'string', default: '12' }, moon: { type: 'string', default: '14' }, read: { type: 'string' }, date: { type: 'string', default: '' } } });
+const { values: o, positionals: [out, ...names] } = parseArgs({ allowPositionals: true, options: { size: { type: 'string', default: '390x700' }, tier: { type: 'string', default: 'mid' }, sharp: { type: 'string', default: '1' }, wait: { type: 'string', default: '45' }, hour: { type: 'string', default: '12' }, moon: { type: 'string', default: '14' }, read: { type: 'string' }, date: { type: 'string', default: '' }, under: { type: 'string' } } });
 /** Where, miles above the ground, heading, tilt. */
 const VIEWS = {
   open: null,
@@ -48,7 +49,11 @@ try {
     const [name, numbers] = given.split('=');
     if (name === 'date') { await turn(Number(numbers)); continue; }
     const [x, z, ...rest] = (numbers ?? '').split(',').map(Number);
-    await page.evaluate((v) => v && window.__map.flight.place(...v), numbers ? [[x, z], ...rest] : VIEWS[name]);
+    if (o.under && numbers && given !== names[0]) await page.evaluate(([p, [up, heading, pitch], from]) => {
+      const { ctx, flight } = window.__map;
+      flight.put({ p, y: ctx.terrain.elevFt(from) / 6000 + up, heading, pitch });
+    }, [[x, z], rest, o.under.split(',').map(Number)]);
+    else await page.evaluate((v) => v && window.__map.flight.place(...v), numbers ? [[x, z], ...rest] : VIEWS[name]);
     const calm = await page.evaluate(async (wait) => {
       const { stats, ctx: { renderer } } = window.__map, from = performance.now(), until = from + wait * 1000, sharp = renderer.getPixelRatio();
       renderer.setPixelRatio(0.1); // small pictures while things load: drawing in software is slow

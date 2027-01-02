@@ -152,11 +152,11 @@ export class Tilth {
     return out;
   }
   /** 0 to 1: how much of the ground is worked, for `n` by `n` points `step` miles apart, row by row from the north-west one. */
-  raster(west: number, north: number, step: number, n: number): Float32Array {
-    if (step >= FINE) return this.spread(west, north, step, n);
+  raster(west: number, north: number, step: number, n: number, bare: readonly Ring[] = []): Float32Array {
+    if (step >= FINE) return this.spread(west, north, step, n, bare);
     // Close by, each field has one answer: what holds at its middle. So none is worked up to some line across it, and
     // no farm shows as a round spot. A little farther off the same goes for each parcel.
-    const near = step < 0.02, cuts = near ? FIELD : PARCEL, more = Math.ceil((near ? 0.3 : 0.85) / step), wide = n + more * 2, all = this.spread(west - more * step, north + more * step, step, wide), out = new Float32Array(n * n), mid = { u: NaN, v: NaN };
+    const near = step < 0.02, cuts = near ? FIELD : PARCEL, more = Math.ceil((near ? 0.3 : 0.85) / step), wide = n + more * 2, all = this.spread(west - more * step, north + more * step, step, wide, bare), out = new Float32Array(n * n), mid = { u: NaN, v: NaN };
     if (all.every((v) => v === 0)) return out;
     // And none at all that somebody's houses stand in.
     const yards = new Set<string>();
@@ -172,7 +172,7 @@ export class Tilth {
     return out;
     function r0(miles: number) { return Math.min(n + more - 1, Math.max(-more, Math.round(miles / step))); }
   }
-  private spread(west: number, north: number, step: number, n: number): Float32Array {
+  private spread(west: number, north: number, step: number, n: number, bare: readonly Ring[]): Float32Array {
     const out = new Float32Array(n * n), fine = step < FINE, lattice = Math.max(LATTICE, step * 16), side = (n - 1) * step;
     for (let r = 0; r < n; r++) for (let c = 0; c < n;) { // along each stretch between two points of the lattice
       const y = north - r * step, x = west + c * step, to = (Math.floor(x / lattice) + 1) * lattice, a = this.level(x, y, lattice), b = this.level(to, y, lattice);
@@ -189,6 +189,7 @@ export class Tilth {
     // Seen coarsely, a village's few fields cover only a part of the ground between two points.
     for (const p of near) round(p.x, p.y, p.reach * GONE, (i, d) => { out[i] = Math.max(out[i], falls(d / p.reach) * Math.min(1, (1.4 * p.reach) / step)); });
     for (const p of near) for (const c of p.clear) if (fine || c.r > step * 2) { const hem = Math.max(0.012, c.r * 0.08); round(p.x + c.x, p.y + c.y, c.r + hem, (i, d) => { out[i] *= ease((d - c.r) / hem); }); }
+    if (fine) for (const c of bare) round(c.x, c.y, c.r + 0.02, (i, d) => { out[i] *= ease((d - c.r) / 0.02); });
     if (step < 0.02) for (const s of this.steadsIn(west - 1, north - side - 1, west + side + 1, north + 1)) round(s.x, s.y, s.built, (i) => { out[i] = 0; });
     return out;
   }
