@@ -114,6 +114,8 @@ export interface Setting {
   /** Direction along the shore or river, if the town has one, and the side the water is on. */
   shore?: { angle: number; distance: number };
 }
+/** A building with rooms, by its id: see kits/rooms.ts. */
+export interface Inside { id: string; x: number; z: number; turn: number; /** Feet above the ground there. */ up: number }
 export interface Town {
   radius: number; parts: Part[];
   /** What comes in on the buildings of `build()` near by. */
@@ -137,6 +139,8 @@ export interface Town {
   floored?(x: number, z: number): boolean;
   /** What else stands there that nobody can walk through. */
   solid?: { x: number; z: number; turn: number; w: number; d: number }[];
+  /** Its buildings that one can walk into. */
+  insides?: Inside[];
   /** The ground of its named buildings from the kits. */
   named?: readonly Plot[];
   /** A place to stand that is better than any street. */
@@ -187,6 +191,7 @@ export class Builder {
   readonly homes: Home[] = [];
   readonly lanes: Lane[] = [];
   readonly details: Part[] = [];
+  readonly insides: Inside[] = [];
   readonly pits: Pit[] = [];
   /** Set while the parts being added belong to one of `homes`. */
   home = false;
@@ -219,6 +224,7 @@ export class Builder {
     for (const { foot, as: _, ...p } of parts) {
       let root = feet.get(foot);
       if (!root) feet.set(foot, (root = { x: x + foot!.x * c - foot!.z * s, z: z + foot!.x * s + foot!.z * c }));
+      if (p.rooms) { this.insides.push({ id: p.rooms, x: x + p.x * c - p.z * s, z: z + p.x * s + p.z * c, turn: p.turn + turn, up: p.up }); continue; }
       const q: Part = { ...p, x: x + p.x * c - p.z * s, z: z + p.x * s + p.z * c, turn: p.turn + turn, root };
       if (p.seen && p.seen < BIG) this.details.push({ ...q, use: Use.Wall, seen: Math.min(p.seen, SEEN) }); else this.parts.push({ ...q, use: Use.Mark, seen: p.seen || undefined });
     }
@@ -726,7 +732,7 @@ export function* planSteps(place: Place, set: Setting, R = radiusFt(place)): Gen
 function* layOut(place: Place, set: Setting, R: number): Generator<void, Town> {
   const mine = own[place.id] ?? {}, base: Kit = kits[cultureOf(place)], dress = dressOf(place, set.now), kit: Kit = { ...base, ...lookOf(dress), ...mine.kit, dress };
   const rng = seeded(hashText(place.id)), ruined = place.type === 'ruin' || place.status === 'ruined' || place.status === 'destroyed';
-  const plots: Plot[] = [], b = new Builder(rng, set, R * (isDrawn(place) || charts[place.id]?.across ? 2.2 : 1.45)), done = (streets: Street[] = [], urban = false, stand?: P2, inner?: (x: number, z: number) => boolean, markets?: readonly Market[]): Town => ({ markets: markets?.map((m) => { const stones = stonesIn(place, SQUARE); return { ...m, way: !urban ? undefined : stones && !SOFT.has(m.sells!) ? Way.Paved : Way.Trodden, stone: lightOf(stones) }; }), radius: R, parts: mixed(b.parts, rng), details: b.details, homes: b.homes, streets: madeOf(place, streets, inner), stone: lightOf(stonesIn(place, SQUARE)), lanes: b.lanes.map((l) => (l.way === Way.Paved && l.stone === undefined ? { ...l, ...madeOf(place, [{ ...l, canal: false }], inner)[0] } : l)), pits: b.pits, blocked: set.blocked, trees: set.trees, free: (x, z, w, d, turn) => b.ground.free(x, z, w, d, turn), urban, beds: urban, stand, named: plots });
+  const plots: Plot[] = [], b = new Builder(rng, set, R * (isDrawn(place) || charts[place.id]?.across ? 2.2 : 1.45)), done = (streets: Street[] = [], urban = false, stand?: P2, inner?: (x: number, z: number) => boolean, markets?: readonly Market[]): Town => ({ markets: markets?.map((m) => { const stones = stonesIn(place, SQUARE); return { ...m, way: !urban ? undefined : stones && !SOFT.has(m.sells!) ? Way.Paved : Way.Trodden, stone: lightOf(stones) }; }), radius: R, parts: mixed(b.parts, rng), details: b.details, insides: b.insides, homes: b.homes, streets: madeOf(place, streets, inner), stone: lightOf(stonesIn(place, SQUARE)), lanes: b.lanes.map((l) => (l.way === Way.Paved && l.stone === undefined ? { ...l, ...madeOf(place, [{ ...l, canal: false }], inner)[0] } : l)), pits: b.pits, blocked: set.blocked, trees: set.trees, free: (x, z, w, d, turn) => b.ground.free(x, z, w, d, turn), urban, beds: urban, stand, named: plots });
 
   const fate = fateOf(place.id, set.now);
   b.shells = !!fate.walls;

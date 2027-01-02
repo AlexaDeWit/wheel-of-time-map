@@ -1,0 +1,89 @@
+# Rooms
+
+Some buildings on the map have an inside. A visitor goes in by the door, on foot, and walks about among the tables. The Winespring Inn was the first: `src/kits/two-rivers/winespring-rooms.ts`. Read it beside this page.
+
+Any building of a kit can have one, and so can a landmark. A cave is another thing: see `src/core/caves.ts`. You write one file with the rooms, hang it on the building's recipe, and the rest follows: loading, light, doors that open, stairs, the button that takes people in, and the way out.
+
+## Furnish a building
+
+```ts
+export const inside: Inside = {
+  says: [{ what: '…', basis: 'book', src: [{ book: 'EotW', ch: 2 }] }],
+  build(r) {
+    r.room({ id: 'hall', name: 'The hall', x: [-15, 15], z: [-10, 10], y: [1, 11], floor: { mat: 'wood', lay: 'boards' }, walls: { mat: 'whitestone' }, ceiling: { mat: 'whitestone' } });
+    r.door({ at: [0, 11.5], turn: 0, w: 4.1, h: 7.5, y: 1, out: 0.97, mat: 'wood', trim: 'wood', leaf: { part: 'door-leaf', mat: 'wood', out: 0.3 } });
+    r.window({ at: [-8, 11.5], turn: 0, w: 2.6, h: 4, y: 3.8, out: 0.35, mat: 'whitestone', trim: 'wood' });
+    r.on('hall').put('trestle-table', 'wood', 4, 0, 2);
+    r.light(4, 8, 2, 1);
+  },
+};
+```
+
+Then give the recipe `inside`, as in `winespring-inn.ts`. Everything is in feet, in the building's own frame, with its front towards +z.
+
+- **A room** is a box, or any shape without a hollow corner by `plan`. Its `x`, `z` and `y` are the faces of its walls, floor and ceiling. Leave about half a foot between two rooms. The `name` is what a visitor reads on coming in.
+- **A door or window** is a hole. It cuts every wall within about 3 feet of `at` that runs along it, and gets sides of its own between them, so one door serves two rooms. `turn` is the way out through it, as in `Raise.from`: 0 is +z and a quarter turn is -x.
+- **To the open air** a hole needs `out`: how many feet the building's outside lies beyond `at`, door frame included. A `leaf` there swings by itself when somebody comes. Its `mark` names a change in `src/story/changes.ts` that scrawls the Dragon's Fang on it. Between rooms a doorway stays open. For a room you know nothing of, put a shut `door` on the wall.
+- **Stairs** are `climb`, and the hole above them is `well`. With `thick` the steps are only that deep, and one can walk under the high end. Leave 6 feet over people's heads all the way up, and 4 feet of floor before the first step.
+- **Furniture** comes from `r.on(room)`, which is a `Raise` with y = 0 on that room's floor. Use parts of `src/kits/furniture`, of `common` or of the kit. Town shapes such as `body` don't work in here.
+- **Light** comes by itself from windows and doors. Each flame needs an `r.light` too, a little in front of it: 1 is a good lamp, 4 a great fire. It is worked out once and kept in the corners of the walls, so it costs nothing to draw. Tables and chairs throw shadows.
+
+Write in `says` what the books tell and what is ours, as for any building. The gallery shows it.
+
+## The outside has to agree
+
+The house on the map is a solid shape. Nothing is cut out of it: what shows through an open door is drawn over it.
+
+- Put windows and doors where the recipe has them, or the view will not fit.
+- **The recipe's own door has to be flat**, such as `door-to-rooms`: its leaf a few planes that face outwards. From inside one looks at the back of the whole building, which isn't drawn, so a plank with sides would hang in the doorway. The same goes for stones and footings behind it. A test says what is in the way.
+- Steps and sill end at the height of the room's floor.
+
+## Furniture
+
+`src/kits/furniture/parts.ts` has hearths, tables, seats, beds, shelves, casks, lamps and crockery for any people. They follow the rules of [KITS.md](KITS.md), and the same test holds them. A part with `flame` in its name flickers. One goes through curtains, rugs, hung cloths, flames and bedding. Everything else taller than a foot stands in the way: see `SOFT` in `rooms-drawn.ts`.
+
+A people's own furniture belongs in its own kit. What two peoples would share comes here.
+
+## Look at it
+
+```
+npx vite build
+node tools/rooms/look.mjs /tmp/out emonds-field winespring-inn fire=8,6.5,12,235,-6 night=…  --hour 22
+```
+
+The numbers are where the eye is in the recipe's own feet, which way it looks (0 is out of the front) and its tilt. The eye of somebody standing is 5.5 feet over the floor.
+
+`npx vitest run src/kits/rooms.test.ts` tries every building that has an inside. Everyone must be able to walk from the front door into every room and out again, no wall may gape, and the whole may take 9 MB.
+
+## How it works
+
+| Where | What |
+|---|---|
+| `src/kits/rooms.ts` | The format, and `footing()`: what one stands on at a point, what hangs over it and whether the way is free |
+| `src/kits/rooms-drawn.ts` | Turns an `inside` into triangles with light in them. The towns' worker does this when somebody comes near |
+| `src/core/rooms.ts` | `layRooms()`: who has rooms and where. `open`: the building whose rooms are there now |
+| `src/layers/rooms/` | Draws them, and swings the doors |
+| `src/flight/indoors.ts` | Walking in there, and the way in and out |
+
+A town reports its buildings by itself. A landmark calls `layRooms({ id, pos, turn, elevFt })` with the id of a building in a kit that has the `inside`.
+
+**Only one building has its rooms at a time.** They are asked for within 240 feet of its middle and let go of at 420. Nothing of them is drawn until a door opens.
+
+**The world is kept out by a mask.** Rooms are drawn first. From outside, an open door then marks what shows through it as being as deep as its sill, so the front wall can't cover it. From inside, all walls mark themselves as right before the eye, so the world shows through windows and doors alone. Both leave the same picture on the sill, and nobody sees a change. From outside, the windows at the far end of a room get plain panes of daylight (`panes`), as the map's own house is still shut there.
+
+**Styles** get `indoors` in a `Solid`: how much day and how much lamplight falls on a point. They choose both colours, and the hour dims the day.
+
+## Nobody gets stuck
+
+The one rule for controls holds in here too: see [ENGINE.md](ENGINE.md). Besides the doors, these lead out of every room:
+
+- the button at the foot of the screen, or Enter
+- the button that rises into the air
+- pushing up against the ceiling for a moment, by key, button or pinch
+- any trip, such as a search or a journey
+
+Each sets one down on the doorstep of the nearest door, behind a short veil. A new trip goes through `outside()` in `src/flight/index.ts` first. What only moves one about has to walk: `shift()`, `step()` and `stepTo()` of `rig.ts` ask what is in the way, and `put()`, which drags the ground to the finger, does nothing while `rig.within`. So in a room a drag slides one along, and the wheel and a pinch only change the height.
+
+## Left to do
+
+Doors between rooms don't move. People and animals don't come in, and nothing in here changes with the story's date yet. From outside, windows are painted and show nothing of the rooms.

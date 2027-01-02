@@ -75,10 +75,11 @@ export function* countrySteps(place: Place, set: Setting & { biome(x: number, z:
   /** Feet from a point to the edge of the nearest road, its verge included, or of a field where travellers turn. */
   const offRoad = (x: number, z: number) => roads.reduce((n, l) => Math.min(n, distance(l, x, z) - Math.max(l.half, VERGE)), fields.reduce((n, f) => Math.min(n, Math.hypot(f.x - x, f.z - z) - f.r), Infinity));
   /** Takes in something that was laid out round its own middle, but for what would stand on a road. */
-  const details: Part[] = [];
-  const bring = (x: number, z: number, from: { parts: Part[]; details: Part[]; homes: Town['homes']; lanes: Town['lanes'] }, ways: Street[] = []) => {
+  const details: Part[] = [], insides: NonNullable<Town['insides']> = [];
+  const bring = (x: number, z: number, from: { parts: Part[]; details: Part[]; insides?: Town['insides']; homes: Town['homes']; lanes: Town['lanes'] }, ways: Street[] = []) => {
     const gone = new Set<number | undefined>(), roots = new Map<Root, Root>(), moved = (r: Root | undefined) => { if (!r) return r; let to = roots.get(r); if (!to) roots.set(r, (to = { x: r.x + x, z: r.z + z })); return to; };
     for (const h of from.homes) { h.x += x; h.z += z; if (offRoad(h.x, h.z) < Math.hypot(h.w, h.d) / 2 - 8) gone.add(h.seed); else homes.push(h); }
+    for (const p of from.insides ?? []) insides.push({ ...p, x: p.x + x, z: p.z + z });
     for (const p of from.details) details.push({ ...p, x: p.x + x, z: p.z + z, root: moved(p.root) });
     for (const p of from.parts) {
       p.x += x; p.z += z; p.root = moved(p.root);
@@ -153,7 +154,7 @@ export function* countrySteps(place: Place, set: Setting & { biome(x: number, z:
   }
   for (const p of parts) if (p.use !== Use.Field || !p.order) p.order = rng();
   const free: Town['free'] = (x, z, w, d, turn) => taken.every((t) => Math.hypot(t.x - x, t.z - z) > t.r || t.free(x, z, w, d, turn));
-  return { radius: half, parts, details, homes, streets, lanes, blocked: set.blocked, trees: set.trees, free, urban: false, beds: false, spots };
+  return { radius: half, parts, details, insides, homes, streets, lanes, blocked: set.blocked, trees: set.trees, free, urban: false, beds: false, spots };
 }
 
 /** A point in a thing's own axes: u along it, v across. */
