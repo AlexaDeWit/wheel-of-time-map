@@ -1,5 +1,6 @@
 // The rooms of three of Caemlyn's inns and of Lady Shiaine's house. The inns are laid out alike, as their houses are: the common
 // room along the street, and behind it the stairs and the kitchen. Each then gets what the books say of it.
+import { crownsPeople, houndsPeople, queensPeople, shiainesPeople } from './inn-people';
 import { Biome } from '../../contracts';
 import { DARK, type Mat } from '../../layers/settlements/kits';
 import { bedroom, beams, bookWall, candle, casks, fire, foot, GILT, head, hung, IRON, kitchenWall, lamp, LINEN, longTable, PEWTER, Q, runner, shut, smallTable, stairwell, stand, tapestry, TO, worktable } from '../furniture/setting';
@@ -121,6 +122,7 @@ export const queensRooms: Inside = {
     const a = r.on('attic'), end = a.from(-16, 0, oz + 16, TO.front); for (const s of [-1, 1]) end.put('attic-slope', 'whitestone', s * 5.3, 0, 0, { size: [6.4, 8, 6], shade: 0.96 });
     for (const s of [-1, 1]) end.put('box', 'wood', s * 5.2, 0, 3.6, { size: [3.6, 1.2, 6.6], shade: 0.9 }).put('comforter', s > 0 ? 'sail|green' : 'sail|navy', s * 5.2, 0.5, 4.2, { size: [3.7, 1.3, 5], shade: 0.85 }).put('bedding', LINEN, s * 5.2, 0.7, 3.5, { size: [3.5, 1, 6.4] });
     a.put('common:round-table', 'wood', -16, 0, oz + 7.6, { size: [2.4, 2.4, 2.4] }); candle(r, a, -16, 2.4, oz + 7.6, attic[0], 1.4); cloaks(r, 'attic', -17.5, oz - 0.4, TO.back); hung(r, r.on('attic-way'), -15, oz - 3.5, attic[0], 8, 1.6, 1.2);
+    queensPeople(r, oz);
   },
 };
 /** Three rows of books on shelves between two windows. */
@@ -179,6 +181,7 @@ export const crownsRooms: Inside = {
     s.put('carved-table', 'wood', -12.5, 0, 57.5, { shade: 0.9 }).put('teapot', 'metal', -13, 2.55, 57.4).put('bowl', 'whitestone', -11.4, 2.55, 58.2, { size: [0.6, 0.4, 0.6] }).put('bowl', 'whitestone', -14.4, 2.55, 58, { size: [0.6, 0.4, 0.6] }); lamp(r, s, -10, 2.55, 57, up, 1.2);
     stand(r, s, -27.5, 49.5, TO.back - 0.5, up, 1.5); stand(r, s, -4.4, 66.5, TO.east, up, 1.5); tapestry(s, -3, 57, TO.east, 'sail|green', LINEN, 7, 7.4, 2.4);
     bedroom(r, 'guest', { x: [6.8, 24.8], z: [47.8, front], y: top[0], bed: 'east', fire: 'west', dye: 'sail|blue', rich: true });
+    crownsPeople(r);
   },
 };
 
@@ -211,6 +214,7 @@ export const houndsRooms: Inside = {
     corridor(r, 'way-1', [-22, 6], [3.6, 8.6], mid[0], mid[1] - mid[0], [[-28, 'front'], [-16, 'front'], [-6, 'front'], [2, 'back'], [12, 'back']], 'sail|green', [-28, 16]);
     corridor(r, 'way-2', [-22, 6], [3.6, 8.6], top[0], top[1] - top[0], [[-24, 'front'], [-10, 'front'], [4, 'front'], [14, 'front'], [2, 'back']], 'sail|green', [-28, 16]);
     bedroom(r, 'guest', { x: [1, 19], z: [9.2, 25], y: mid[0], bed: 'west', dye: 'sail|blue' }).put('washstand', 'wood', 17.7, 0, 21.6, { turn: TO.east }).put('pitcher-and-basin', 'whitestone', 17.7, 2.56, 21.6);
+    houndsPeople(r);
   },
 };
 
@@ -248,5 +252,6 @@ export const shiainesRooms: Inside = {
 
     const c = r.on('cellar'), f = deep[0]; c.put('trestle-table', 'wood', -12, 0, 3, { size: [9, 2.7, 4], shade: 0.9 }); for (const [x, z, t] of [[-7, 12.4, TO.front], [-33.6, 0, TO.west], [9.6, 4, TO.east]] as const) stand(r, c, x, z, t, f, 1.8);
     casks(c, 6, -6, TO.back, 2); c.put('barrel', 'wood', -32.5, 0, 9, { shade: 0.9 });
+    shiainesPeople(r);
   },
 };

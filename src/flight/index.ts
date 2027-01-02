@@ -109,7 +109,7 @@ const service: FlightService = {
   set solid(on) { solidity.on = on; },
   place(p, clear, heading, pitch) { takeOver(); landing?.cancel(); rig?.place(p, clear, heading, pitch); indoors?.settle(true); },
   put(pose) { takeOver(); landing?.cancel(); rig?.set(pose); indoors?.settle(true); },
-  land(p) { takeOver(); return rig ? outside(() => landing.land(p)) : Promise.resolve(); },
+  land(p, heading) { takeOver(); return rig ? outside(() => landing.land(p, heading)) : Promise.resolve(); },
   flyTo(p, opts) { takeOver(); landing?.cancel(); return rig ? outside(() => rig!.flyTo(p, opts)) : Promise.resolve(); },
   follow(ride) {
     takeOver();

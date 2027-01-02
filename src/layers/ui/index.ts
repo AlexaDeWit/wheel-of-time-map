@@ -1,17 +1,18 @@
 // Search along the top, the card for whatever is picked, and "what's new since your last visit".
 import type { Ctx, Layer, Region } from '../../contracts';
 import { books } from './books';
-import { drawCard } from './card';
+import { drawCard, drawScene } from './card';
 import { h } from './dom';
 import { featuresOf, inRing, subtitle, type Feature } from './feature';
 import { find, indexOf, type Entry } from './find';
 import { goTo, goToTarget } from './goto';
 import { hours } from './hours';
 import { compareWith, lastSeen, markSeen, names, newsOf, type News } from './news';
-import { onOpenOther, openFeature } from './open';
+import { onOpenOther, onOpenScene, openFeature } from './open';
 import { closeOthers, onOthersOpen, slots, topButton } from './slots';
 import { goneOf, isNamed, mayTell } from '../../story/changes';
 import { story } from '../../story/date';
+import { isTold, type Scene } from '../../story/scenes';
 import './ui.css';
 
 let ctx: Ctx;
@@ -20,7 +21,7 @@ let features: Feature[] = [];
 let allNews: News[] = [];
 /** What is new about a place that the story has yet to name would give it away. */
 const newsNow = () => allNews.filter((n) => n.targets.every((t) => !t.placeId || mayTell(t.placeId, story.limit)));
-let shownCard: Feature | null = null;
+let shownCard: Feature | null = null, shownScene: Scene | null = null;
 const goneNow = (f: Feature) => (f.kind === 'place' ? goneOf(f.data.id, story.now) : null);
 /** What the card says has become of its place. */
 let shownGone: ReturnType<typeof goneNow> = null;
@@ -47,15 +48,19 @@ const card = h('section', { class: 'place-card', 'aria-label': 'About this place
 const panel = h('section', { class: 'news-panel', role: 'dialog', 'aria-label': 'What\u2019s new', hidden: true });
 
 function closeCard() { ctx.bus.emit('select', { placeId: null }); }
-function showCard(f: Feature | null) {
-  shownCard = f;
-  shownGone = f && goneNow(f);
-  card.hidden = !f;
-  root.classList.toggle('has-card', !!f);
-  if (!f) { card.replaceChildren(); return; }
-  card.replaceChildren(...drawCard(ctx, f, closeCard));
+function fill(what: HTMLElement[] | null) {
+  card.hidden = !what;
+  root.classList.toggle('has-card', !!what);
+  card.replaceChildren(...what ?? []);
   card.scrollTop = 0;
 }
+function showCard(f: Feature | null) {
+  shownCard = f;
+  shownScene = null;
+  shownGone = f && goneNow(f);
+  fill(f && drawCard(ctx, f, closeCard));
+}
+function showScene(s: Scene) { showCard(null); shownScene = s; fill(drawScene(ctx, s, closeCard)); }
 
 // ---------- Search
 function visit(f: Feature) {
@@ -201,11 +206,12 @@ const ui: Layer = {
     ctx.ui.append(root);
     const offs = [ctx.bus.on('select', ({ placeId }) => showCard(features.find((f) => f.kind === 'place' && f.data.id === placeId) ?? null))];
     offs.push(onOthersOpen(endSearch), onOthersOpen(closeNews), onOthersOpen(hours.close), onOthersOpen(books.close), books.start((on) => { ctx.flight.enabled = on; }));
-    offs.push(story.on(() => { if (shownCard && !named(shownCard)) closeCard(); else if (shownCard && shownGone !== goneNow(shownCard)) showCard(shownCard); }));
+    offs.push(story.on(() => { if ((shownCard && !named(shownCard)) || (shownScene && !isTold(shownScene, story.now))) closeCard(); else if (shownCard && shownGone !== goneNow(shownCard)) showCard(shownCard); }));
     onOpenOther(showCard);
+    onOpenScene(showScene);
     addEventListener('keydown', onEscape);
     addEventListener('pointerdown', onPress, true);
-    stop = () => { for (const o of offs) o(); onOpenOther(null); removeEventListener('keydown', onEscape); removeEventListener('pointerdown', onPress, true); };
+    stop = () => { for (const o of offs) o(); onOpenOther(null); onOpenScene(null); removeEventListener('keydown', onEscape); removeEventListener('pointerdown', onPress, true); };
     announce();
   },
   update({ dt }) {

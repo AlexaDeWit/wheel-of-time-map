@@ -18,7 +18,7 @@ const POURS = 0.85;
 let falling: Falling | undefined, thunder: Thunder | undefined, raining = 0;
 let ctx: Ctx, as: Weather = { ...SUMMER };
 /** How much of its full size each patch has, so that it spreads from its place and draws back to it. */
-const patches = new Map<string, Patch & { full: number }>();
+const patches = new Map<string, Patch & { full: number; over?: number }>();
 
 const layer: Layer = {
   name: 'season',
@@ -29,8 +29,8 @@ const layer: Layer = {
     if (!to.dead) to.mild = as.mild;
     for (const k of KEYS) as[k] = towards(as[k], to[k], by);
     const now = patchesOn(story.now);
-    for (const { place, kind, miles, by: [east, north] = [0, 0] } of now) if (!patches.has(place + kind)) { const at = ctx.world.places.find((p) => p.id === place); if (at) patches.set(place + kind, { pos: [at.pos[0] + east, at.pos[1] + north], kind, miles: 0, full: miles }); }
-    for (const [id, p] of patches) { p.miles = towards(p.miles, now.some((n) => n.place + n.kind === id) ? p.full : 0, by * p.full); if (!p.miles) patches.delete(id); }
+    for (const { place, kind, miles, over, by: [east, north] = [0, 0] } of now) if (!patches.has(place + kind)) { const at = ctx.world.places.find((p) => p.id === place); if (at) patches.set(place + kind, { pos: [at.pos[0] + east, at.pos[1] + north], kind, miles: 0, full: miles, over }); }
+    for (const [id, p] of patches) { p.miles = towards(p.miles, now.some((n) => n.place + n.kind === id) ? p.full : 0, by * p.full); if (!p.miles) patches.delete(id); if (p.over) p.above = (ctx.terrain.elevFt(p.pos) + p.over) / FEET_PER_MILE; }
     const here = setWeather(as, ctx.space.origin, ctx.flight.pos, [...patches.values()]), u = ctx.style.uniforms as Partial<Record<string, { value: number }>>;
     // Each time it starts to rain, it starts with a shower.
     raining = here.fall > 0.01 ? raining + dt : 0;

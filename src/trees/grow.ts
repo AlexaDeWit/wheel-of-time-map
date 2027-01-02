@@ -54,15 +54,16 @@ export const cornerOf = (): F => floor(attribute<'float'>('aDye', 'float').div(C
 /** A tree begins to show its boughs, and then its leaves, this many of its `reach` from the eye, and is whole at half that. */
 export const WHOLE = 0.55;
 /** What distance has made of a tree's shape at this vertex. `footFt` is the height of the ground it stands on, if that may be a mountain. `away` and the two distances are in the same unit.
- *  Each tree has its own `seed`, 0 to 1, so that a wood does not change along a line. */
-export function grownTree(p: V3, away: F, boughs: F, leaves: F, seed: F, footFt?: F): { at: V3; tint: V3 } {
+ *  The weather does nothing to one that is `spared`. Each tree has its own `seed`, 0 to 1, so that a wood does not change along a line. */
+export function grownTree(p: V3, away: F, boughs: F, leaves: F, seed: F, footFt?: F, spared: F = float(0) as F): { at: V3; tint: V3 } {
   const from = attribute<'vec4'>('aFrom', 'vec4') as V4, band = attribute<'float'>('aBand', 'float') as F, dye = mod(attribute<'float'>('aDye', 'float'), CORNER).toVar() as F;
   const level = floor(dye.div(LEVEL)).toVar() as F, kind = dye.sub(level.mul(LEVEL)).toVar() as F, bark = mod(kind, DYES), which = floor(kind.div(DYES)).mul(3);
   const reach = select(level.greaterThan(1.5), leaves, boughs).mul(spread(seed)) as F;
   const much = select(level.lessThan(0.5), 1, float(1).sub(smoothstep(WHOLE, 1, away.div(reach)))).toVar() as F;
   const wears = (uDyes.element(int(which)) as unknown as V4).w.toVar() as F, leafy = bark.lessThan(0.5);
+  const worn = float(1).sub(spared).toVar() as F;
   // Trees go by how bare the woods are, crops by the fields, and the rest by the grass. Each has its own day. Here and there a tuft stays fresh (EotW 1).
-  const due = select(wears.greaterThan(1.5), uHere.z, select(wears.greaterThan(0.5), uHere.y, uHere.x));
+  const due = select(wears.greaterThan(1.5), uHere.z, select(wears.greaterThan(0.5), uHere.y, uHere.x)).mul(worn);
   // The great old oaks hold half their leaves when the woods round them are bare (EotW 53), and hardly turn.
   const old = which.equal(SPECIES.indexOf('ancient-oak') * 3).toVar();
   const late = select(old, 1.07, fract(seed.mul(7.31))).toVar() as F, cold = smoothstep(late.mul(0.7), late.mul(0.7).add(0.3), due).mul(select(wears.lessThan(0.5).and(late.greaterThan(0.94)), 0.35, 1)).toVar() as F;
@@ -78,9 +79,9 @@ export function grownTree(p: V3, away: F, boughs: F, leaves: F, seed: F, footFt?
   const at = select(wears.greaterThan(1.5), grown.mul(float(1).sub(cold)), select(wears.greaterThan(0.5).and(leafy), bare, grown)).toVar() as V3;
   const colour = (k: F | number) => { const i = int(which.add(k)).toVar(); return mix((uDyes.element(i) as unknown as V4).xyz, (uDyes.element(i.add(ALL)) as unknown as V4).xyz, cold) as unknown as V3; };
   const drops = wears.greaterThan(0.5).and(wears.lessThan(1.5)), herb = which.greaterThan(SPECIES.length * 3 - 0.5), plain = select(leafy.not(), colour(2), select(seed.greaterThan(0.62), colour(1), colour(0)));
-  const turned = uHereToo.y.mul(uWorn).mul(select(old, 0.15, 1)).mul(smoothstep(0.1, 0.5, fract(seed.mul(3.7)))).mul(float(1).sub(cold));
+  const turned = uHereToo.y.mul(worn).mul(uWorn).mul(select(old, 0.15, 1)).mul(smoothstep(0.1, 0.5, fract(seed.mul(3.7)))).mul(float(1).sub(cold));
   const leaved = mix(plain, mix(uGold, uRust, fract(seed.mul(13.1))), select(drops.and(leafy), turned.mul(0.85), 0));
-  const dried = mix(leaved, uSere, select(leafy, uHereToo.x.mul(uWorn).mul(late.mul(0.4).add(select(drops, 0.45, 0.25))), 0));
+  const dried = mix(leaved, uSere, select(leafy, uHereToo.x.mul(worn).mul(uWorn).mul(late.mul(0.4).add(select(drops, 0.45, 0.25))), 0));
   // Snow lies on boughs and hides most of the grass. On a bare tree it is a trace.
   const fallen = smoothstep(0.14, 0.6, uHere.w), deep = (footFt ? max(fallen, cappedAt(footFt, seed)) : fallen).mul(uWorn).toVar(), lies = select(herb, 0.5, select(leafy, select(drops, 0.3, smoothstep(0.2, 0.9, from.w).mul(0.35).add(0.35)), 0.08));
   const tint = mix(dried, uSnow, deep.mul(lies)), low = vec3(1, select(herb, float(1).sub(deep.mul(0.6)), 1), 1);

@@ -190,6 +190,46 @@
    "level": [1100, 3200],
    "hills": []
   },
+  "siege-tar-valon-road": {
+   "why": "Trees are scattered over the low ground where the camp lies. A fold of the land hides it from the city, and on the other side is the rise from which Bashere looks down on it (CoT prologue). How high they are is ours.",
+   "level": [2300, 4600],
+   "hills": [{"at": [-1250, 3350], "rise": [[420, 62], [1150, 0]]}, {"at": [250, 3700], "rise": [[420, 55], [1200, 0]]}, {"at": [1800, 3450], "rise": [[420, 66], [1150, 0]]}, {"at": [300, -4700], "rise": [[380, 84], [1500, 0]]}]
+  },
+  "siege-erinin-road": {
+   "why": "A ridge ten spans high lies across the Erinin Road between the city and the camps (KoD 32). How long it is, is ours.",
+   "level": [2200, 4600],
+   "hills": [{"at": [-3500, -3100], "rise": [[420, 60], [1150, 0]]}, {"at": [-3620, -1550], "rise": [[420, 60], [1150, 0]]}, {"at": [-3500, 0], "rise": [[420, 60], [1150, 0]]}, {"at": [-3620, 1550], "rise": [[420, 60], [1150, 0]]}, {"at": [-3500, 3100], "rise": [[420, 60], [1150, 0]]}]
+  },
+  "siege-far-madding-road": {
+   "why": "That it is level is ours. An army chooses such ground if it can.",
+   "level": [2200, 4600],
+   "hills": []
+  },
+  "siege-caemlyn-road": {
+   "why": "That it is level is ours. An army chooses such ground if it can.",
+   "level": [2200, 4600],
+   "hills": []
+  },
+  "siege-west": {
+   "why": "That it is level is ours. An army chooses such ground if it can.",
+   "level": [2200, 4600],
+   "hills": []
+  },
+  "siege-north": {
+   "why": "That it is level is ours. An army chooses such ground if it can.",
+   "level": [2200, 4600],
+   "hills": []
+  },
+  "siege-south-east": {
+   "why": "That it is level is ours. An army chooses such ground if it can.",
+   "level": [2200, 4600],
+   "hills": []
+  },
+  "siege-south-west": {
+   "why": "That it is level is ours. An army chooses such ground if it can.",
+   "level": [2200, 4600],
+   "hills": []
+  },
   "jehannah-road-camp": {
    "why": "From a hillside Perrin looks down on the whole camp (TGS 17). Where that hill is, and how high, is ours.",
    "level": [1900, 4600],
