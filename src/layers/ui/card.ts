@@ -9,7 +9,8 @@ import { newsOf } from './news';
 import { goneOf, mayTell } from '../../story/changes';
 import { story } from '../../story/date';
 import { statusOf } from '../../story/towns';
-import { mayRead, NOVELS, readUpTo, titleOf as novel } from './reading';
+import { heldOf } from '../../story/held';
+import { mayRead, NOVELS, openOnly, readUpTo } from './reading';
 import type { People } from './peoples';
 
 const block = (basis: Basis | 'unsorted', heading: string, ...body: (Node | string | null | false)[]) =>
@@ -19,15 +20,15 @@ const link = (url: string, label: string) => h('a', { href: url, target: '_blank
 
 const isShut = (book: string) => NOVELS.includes(book) && !mayRead(book, readUpTo());
 /** The first novel that tells of a place, if it is still shut: why we put the place there can give its story away. */
-const shutBy = (src: Source[]) => { const first = NOVELS.find((b) => src.some((s) => s.book === b)); return first && isShut(first) ? first : null; };
+const startsShut = (src: Source[]) => { const first = NOVELS.find((b) => src.some((s) => s.book === b)); return !!first && isShut(first); };
+const LATER = 'from books you haven\u2019t opened yet. You can see which once you have.';
 function sources(src: Source[]) {
-  // What we noted from a novel stays away until that one is open.
-  const list = cite(src.map((s) => (isShut(s.book) ? { ...s, note: undefined } : s)));
-  if (!list.length) return null;
+  const open = openOnly(src), list = cite(open), more = open.length < src.length;
+  if (!list.length) return more ? h('p', { class: 'quiet' }, `We have this ${LATER}`) : null;
   return h('details', { class: 'sources' }, h('summary', {}, list.length === 1 ? '1 source' : `${list.length} sources`),
     h('ul', {}, ...list.map((c) => h('li', {}, c.title, c.notes.length > 0 && h('span', { class: 'quiet' }, `: ${c.notes.join('; ')}`),
       c.links.length > 0 && h('span', { class: 'via' }, 'via ', ...c.links.flatMap((l, i) => [i ? ', ' : '', link(l.url, l.label)])),
-      c.recalled && h('span', { class: 'via' }, 'from memory, not checked')))));
+      c.recalled && h('span', { class: 'via' }, 'from memory, not checked'))), more && h('li', { class: 'quiet' }, `The rest is ${LATER}`)));
 }
 
 const fillList = (fills: Fill[]) => h('ul', {}, ...fills.map((f) => h('li', {}, f.what, ' ', h('span', { class: 'quiet' }, f.why),
@@ -37,7 +38,7 @@ const fillList = (fills: Fill[]) => h('ul', {}, ...fills.map((f) => h('li', {}, 
   }))));
 
 /** Book and chapter in a few words, or the real work that a detail is modelled on. */
-const origin = (src: (Source | HistorySource)[]) => [...cite(src.filter((s): s is Source => 'book' in s)).map((c) => c.title),
+const origin = (src: (Source | HistorySource)[]) => [...cite(openOnly(src).filter((s): s is Source => 'book' in s)).map((c) => c.title),
   ...src.filter((s): s is HistorySource => 'work' in s).map((s) => `after ${s.author ? `${s.author}, ` : ''}${s.work}`)].join('; ');
 
 /** Empty and out of the way until the records are in. Without them the card is still whole. */
@@ -49,7 +50,7 @@ function waysOfLife(f: Feature): HTMLElement {
       ...(['book', 'inferred', 'history', 'guess'] as Basis[]).map((b) => {
         const groups = sorted(p, b);
         return groups.length > 0 && block(b, HEADINGS[b], h('dl', {}, ...groups.flatMap((g) => [h('dt', {}, g.topic),
-          ...g.details.map((d) => h('dd', {}, d.what, d.why ? h('span', { class: 'quiet' }, ` ${d.why}`) : null, h('span', { class: 'via' }, origin(d.src))))])));
+          ...g.details.map((d) => h('dd', {}, d.what, d.why ? h('span', { class: 'quiet' }, ` ${d.why}`) : null, origin(d.src) && h('span', { class: 'via' }, origin(d.src))))])));
       }));
     box.append(...peoplesOf(f).map(draw));
     box.hidden = !box.childElementCount;
@@ -59,9 +60,9 @@ function waysOfLife(f: Feature): HTMLElement {
 
 export function drawCard(ctx: Ctx, f: Feature, close: () => void): HTMLElement[] {
   const place = f.kind === 'place' ? f.data : null, basis = basisOf(f);
-  const src = f.data.src ?? [], look = f.data.look ?? '', second = readThrough(src);
+  const src = f.data.src ?? [], look = (place && heldOf(place.id, story.limit)) ?? f.data.look ?? '', second = readThrough(src);
   const fills = (f.kind === 'line' ? null : f.data.fills) ?? [], history = fills.filter((x) => x.basis === 'history'), guesses = fills.filter((x) => x.basis === 'guess');
-  const shut = place && shutBy(src), why = (f: Fill): Fill => (shut && f.what === 'Its exact spot' ? { ...f, why: `Our reasons would give away some of the story. You can read them here once you have opened ${novel(shut)}.` } : f);
+  const shut = place && startsShut(src), why = (f: Fill): Fill => (shut && f.what === 'Its exact spot' ? { ...f, why: 'Our reasons would give away some of the story. They will be here once you have read further.' } : f);
   const inferred = fills.filter((x) => x.basis === 'inferred' && x.src.length > 0); // what we know of its position stands at the end
   const now = place && statusOf(place, story.now), state = now && !['inhabited', 'unknown'].includes(now) ? now : '';
   const news = place && mayTell(place.id, story.limit) ? newsOf(ctx.world).filter((n) => n.targets.some((t) => t.placeId === place.id)) : [];
