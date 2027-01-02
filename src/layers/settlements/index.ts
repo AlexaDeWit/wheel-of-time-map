@@ -426,7 +426,7 @@ function comeClose(until: number, what: Nearby) {
   const first = [...mine].sort((a, b) => Math.min(a.feet, a.soon) - Math.min(b.feet, b.soon)).slice(0, desk.ahead);
   let fresh = 0;
   for (const d of first) {
-    if (!d[what] && fresh++) continue; // one a frame, as looking at its ground takes a moment
+    if (!d[what] && fresh++ && performance.now() > until) continue; // looking at its ground takes a moment
     const t = d.town, c = (d[what] ??= { job: desk.close({ key: t.laid!.key, district: d.nth, ...(what === 'stones' && { stones: true }), wet: dryLand(t) ? { n: LOOKS, at: wetNow(ctx.terrain, t.pos, d, LOOKS) } : undefined }), taking: null, claim: null, stock: null, part: 0, stale: false, ready: false, age: 0 });
     while (c.job && !c.job.done) { if (performance.now() > until) return; if (desk.waits(c.job)) break; }
     if (c.job) {
