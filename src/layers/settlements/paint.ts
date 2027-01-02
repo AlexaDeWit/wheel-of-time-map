@@ -71,7 +71,11 @@ function covers(ring: readonly P2[]): [pts: P2[], width: number][] {
   const { turn, x, z, wide } = boxOf(ring), c = Math.cos(turn), s = Math.sin(turn), width = Math.max(26, wide / 14), out: [P2[], number][] = [], n = ring.length;
   const local = ring.map(([px, pz]): P2 => [(px - x) * c + (pz - z) * s, (pz - z) * c - (px - x) * s]), world = ([u, v]: P2): P2 => [x + u * c - v * s, z + u * s + v * c];
   // The edge, moved in by half a line.
-  const way = Math.sign(local.reduce((a, [px, pz], i) => a + px * local[(i + 1) % n][1] - local[(i + 1) % n][0] * pz, 0)), rim = local.map((p, i): P2 => { const a = local[(i + n - 1) % n], b = local[(i + 1) % n], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [p[0] - ((b[1] - a[1]) / l) * way * (width / 2 - 2), p[1] + ((b[0] - a[0]) / l) * way * (width / 2 - 2)]; });
+  const way = Math.sign(local.reduce((a, [px, pz], i) => a + px * local[(i + 1) % n][1] - local[(i + 1) % n][0] * pz, 0)), inner = (width / 2 - 2) * way;
+  const rim = local.map(([px, pz], i): P2 => {
+    const [ax, az] = local[(i + n - 1) % n], [bx, bz] = local[(i + 1) % n], l = Math.hypot(px - ax, pz - az) || 1, m = Math.hypot(bx - px, bz - pz) || 1, nx = -(pz - az) / l - (bz - pz) / m, nz = (px - ax) / l + (bx - px) / m, k = Math.max(0.5, (nx * nx + nz * nz) / 2); // farther in at a sharp corner
+    return [px + (nx / k) * inner, pz + (nz / k) * inner];
+  });
   out.push([[...rim, rim[0]].map(world), width]);
   for (let v = -wide / 2 + width; v < wide / 2 - width / 2; v += width * 0.9) {
     const hits = local.flatMap(([au, av], i) => { const [bu, bv] = local[(i + 1) % n]; return av > v !== bv > v ? [au + ((bu - au) * (v - av)) / (bv - av)] : []; }).sort((a, b) => a - b);

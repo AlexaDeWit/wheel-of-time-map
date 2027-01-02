@@ -27,7 +27,7 @@ export interface Grown { streets: Street[]; blocks: Block[]; markets: Market[] }
 const len = ([ax, az]: P2, [bx, bz]: P2) => Math.hypot(bx - ax, bz - az);
 export const inRing = (ring: readonly P2[], x: number, z: number): boolean => {
   let is = false;
-  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const [ax, az] = ring[i], [bx, bz] = ring[j]; if (az > z !== bz > z && x < ((bx - ax) * (z - az)) / (bz - az) + ax) is = !is; }
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const ax = ring[i][0], az = ring[i][1], bx = ring[j][0], bz = ring[j][1]; if (az > z !== bz > z && x < ((bx - ax) * (z - az)) / (bz - az) + ax) is = !is; }
   return is;
 };
 const toLine = ([ax, az]: P2, [bx, bz]: P2, x: number, z: number) => { const dx = bx - ax, dz = bz - az, t = Math.min(1, Math.max(0, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))); return Math.hypot(x - ax - t * dx, z - az - t * dz); };
@@ -80,7 +80,7 @@ function tidy({ ring, wide }: Block): Block {
 function crossing(ring: readonly P2[], [px, pz]: P2, [qx, qz]: P2): P2 | undefined {
   let first = Infinity;
   for (let i = 0; i < ring.length; i++) {
-    const [ax, az] = ring[i], [bx, bz] = ring[(i + 1) % ring.length], dx = qx - px, dz = qz - pz, ex = bx - ax, ez = bz - az, det = dx * ez - dz * ex;
+    const a = ring[i], b = ring[i + 1 < ring.length ? i + 1 : 0], ax = a[0], az = a[1], dx = qx - px, dz = qz - pz, ex = b[0] - ax, ez = b[1] - az, det = dx * ez - dz * ex;
     if (Math.abs(det) < 1e-9) continue;
     const t = ((ax - px) * ez - (az - pz) * ex) / det, u = ((ax - px) * dz - (az - pz) * dx) / det;
     if (t >= 0 && t <= 1 && u >= 0 && u <= 1) first = Math.min(first, t);
@@ -270,11 +270,25 @@ export function* deal(blocks: readonly Block[], { width, gap, back, deep, stand 
   for (const [n, { ring, wide }] of blocks.entries()) {
     if (n % 3 === 0) yield;
     const sign = Math.sign(area2(ring)), count = ring.length, way = (i: number) => { const a = ring[(i + count) % count], c = ring[(i + 1 + count) % count]; return Math.atan2(c[1] - a[1], c[0] - a[0]); };
+    /** For each side: where it starts, how it runs, and the square of the room its street takes. */
+    const edges = new Float64Array(count * 6);
+    ring.forEach(([ax, az], i) => { const [bx, bz] = ring[(i + 1) % count], dx = bx - ax, dz = bz - az; edges.set([ax, az, dx, dz, dx * dx + dz * dz || 1, wide[i] <= 0 ? 0 : (wide[i] / 2 + 0.5) ** 2], i * 6); });
     /** Is every corner inside the block, and out of the streets round it? Two that meet at a sharp angle leave less room than it seems. */
-    const within = ([x, z, c, s, w, d]: number[]) => [[-w, -d], [w, -d], [w, d], [-w, d]].every(([u, v]) => {
-      const px = x + u * c - v * s, pz = z + u * s + v * c;
-      return inRing(ring, px, pz) && ring.every((a, i) => wide[i] <= 0 || toLine(a, ring[(i + 1) % count], px, pz) > wide[i] / 2 + 0.5);
-    });
+    const within = (p: number[]) => {
+      for (let k = 0; k < 4; k++) {
+        const u = k % 3 ? p[4] : -p[4], v = k > 1 ? p[5] : -p[5], px = p[0] + u * p[2] - v * p[3], pz = p[1] + u * p[3] + v * p[2];
+        let is = false;
+        for (let e = 0; e < edges.length; e += 6) {
+          const x = px - edges[e], z = pz - edges[e + 1], dx = edges[e + 2], dz = edges[e + 3];
+          if (z < 0 !== z < dz && x < (dx * z) / dz) is = !is;
+          if (!edges[e + 5]) continue;
+          const t = Math.min(1, Math.max(0, (x * dx + z * dz) / edges[e + 4])), ox = x - t * dx, oz = z - t * dz;
+          if (ox * ox + oz * oz < edges[e + 5]) return false;
+        }
+        if (!is) return false;
+      }
+      return true;
+    };
     // Sides that go on into each other are one front.
     const starts = ring.map((_, i) => i).filter((i) => wide[i] !== wide[(i + count - 1) % count] || Math.cos(way(i) - way(i - 1)) < 0.8), runs = (starts.length ? starts : [0]).map((i, k, all) => { const next = all[(k + 1) % all.length], many = ((next - i + count - 1) % count) + 1; return { pts: Array.from({ length: many + 1 }, (_, j) => ring[(i + j) % count]), street: wide[i], before: wide[(i + count - 1) % count], after: wide[next] }; });
     for (const { pts, street, before, after } of runs.sort((p, q) => (q.street || 99) - (p.street || 99))) {
@@ -294,7 +308,7 @@ export function* deal(blocks: readonly Block[], { width, gap, back, deep, stand 
           const d = Math.max(24, most * share);
           if (most < 20) break;
           const at: Frontage = { x: mx + nx * (front + d / 2), z: mz + nz * (front + d / 2), turn: Math.atan2(nx, -nz), w, d, street }, own = Taken.box(at);
-          if (!within(own) || !taken.free(own)) continue;
+          if (!taken.free(own) || !within(own)) continue;
           if (stand(at)) { taken.take(own); stood = true; }
           break;
         }
