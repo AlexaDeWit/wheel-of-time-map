@@ -44,7 +44,7 @@ export function positionNote(p: Place): string {
 export function readThrough(src: Source[]): string {
   const second = src.filter((s) => s.via).length;
   if (!second) return '';
-  return second === src.length ? 'We have this from reference sites and notes, and haven’t yet checked it against the books themselves.'
+  return second === src.length ? 'We have this from reference sites and notes, and not from the books themselves.'
     : 'Some of this we have only from reference sites and notes. The sources below say which.';
 }
 
