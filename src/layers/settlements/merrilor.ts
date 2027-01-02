@@ -18,7 +18,7 @@ import { camp as seanchanCamp } from '../../kits/seanchan/camps';
 import { lay } from '../../kits/travelers/build';
 import { ASH, CANVAS, OAK, TAN, BLUE, GREEN, RED, SKY, WHITE, YELLOW, settle } from '../../kits/travelers/stuffs';
 import war from '../../kits/war';
-import { battery, commandPost, gash, palisade, pavilion, sizeOf, stakes, tents, type Camp } from '../../kits/war/merrilor';
+import { battery, commandPost, gash, palisade, pavilion, sizeOf, stakes } from '../../kits/war/merrilor';
 import { LOAM } from '../../kits/war/parts';
 import { dropped } from '../../kits/war/scenes';
 import { stateOf } from '../../story/changes';
@@ -27,14 +27,13 @@ import { standing } from './dress';
 import type { Found } from './lone';
 import { LONE } from './lone-places';
 import type { Builder } from './plan';
+import { pitch, type Camps } from './war-camps';
 
 const TAU = Math.PI * 2, WEST = Math.PI / 2; // turned so that what looks to +z looks west
 const raise = (seed: number) => Raise.from(war.id, war.parts, common, seed);
 
-/** Who camped where, and in which states of 'merrilor-camps'. `turn` is the way their rows run. */
-interface Ground extends Camp { at: P2; turn?: number; on: readonly string[] }
 const APART = ['gathering', 'arrived', 'crowded'], FIRST = [...APART, 'meeting'], WAR = ['host', 'battle', 'won', 'after'], ALL = [...FIRST, ...WAR];
-export const CAMPS_AT: Readonly<Record<string, Ground>> = {
+export const CAMPS_AT: Camps = {
   // Behind the palisade: the army that Bryne leads, and Egwene's tents on a rise in the middle of it.
   'tower-nw': { at: [6350, -10_450], long: 48, rows: 12, on: ALL }, 'tower-ne': { at: [7350, -10_450], long: 48, rows: 12, on: ALL }, 'tower-sw': { at: [6350, -8000], long: 48, rows: 12, on: ALL }, 'tower-se': { at: [7350, -8000], long: 48, rows: 12, on: ALL },
   sisters: { at: [6850, -9250], long: 18, rows: 2, manner: 'rows', dye: WHITE, chiefs: 9, horses: false, on: ALL },
@@ -73,20 +72,7 @@ export function* merrilor(b: Builder): Generator<void, Found> {
   if (meets !== 'gone') { const r = raise(7); pavilion(r, meets === 'open'); settle(r.parts); put(r); lane([[-60, 0], [60, 0]], 84); yield; }
   if (grown) { const r = Raise.from(ogier.id, ogier.parts, common, 13); for (const [x, z, big] of GROVE) { greatTree(r.apart(x, z), 0, 0, big); yield; } put(r); }
   // The camps
-  for (const [k, c] of Object.values(CAMPS_AT).entries()) {
-    if (!c.on.includes(is)) continue;
-    const r = raise(100 + k), at = r.apart(...c.at, c.turn ?? 0), [w, d] = sizeOf(c), s = Math.sin(c.turn ?? 0), q = Math.cos(c.turn ?? 0);
-    yield* tents(at, c);
-    settle(r.parts);
-    for (const p of r.parts) if (p.shape.includes(':beast-horse')) p.seen = 5;
-    put(r);
-    const on = (u: number, v: number): P2 => [c.at[0] + u * q - v * s, c.at[1] + u * s + v * q];
-    // Bare earth under the rows, in bands, so that it ends where the tents do.
-    if (c.manner && c.manner !== 'rows') lane([on(0, -d * 0.32), on(0, d * 0.36)], w * 0.5, Way.Trodden);
-    else { const bands = Math.ceil(c.rows / 2), deep = (d - 130) / bands, half = w / 2 - deep * 0.5 - 14; for (let i = 0; i < bands; i++) { const v = -d / 2 + 105 + (i + 0.5) * deep, u = half + (i % 2 ? 12 : -12); lane([on(-u, v), on(u, v)], deep + 14, Way.Trodden); } lane([on(-60, -d / 2 + 60), on(60, -d / 2 + 60)], 110, Way.Trodden); }
-    lane([on(0, -d / 2), on(0, d / 2 + 60)], 26, Way.Dirt);
-    yield;
-  }
+  yield* pitch(b, CAMPS_AT, is, [east, south]);
   if (is !== 'gone') {
     const r = raise(21), at = r.from(PALISADE.x, 0, 0, WEST), ends = [PALISADE.from, ...GAPS.flatMap((z) => [z - 22, z + 22]), PALISADE.to];
     // In Towers of Midnight a wall is there already; before the battle the farmers are still working on it.
@@ -134,7 +120,8 @@ function bogs(b: Builder, east: number, south: number) {
   }
 }
 
-function* seanchanAt(b: Builder, [x, z]: P2, [east, south]: P2, left: boolean): Generator<void> {
+/** The Seanchan's camp, with its middle at a point. */
+export function* seanchanAt(b: Builder, [x, z]: P2, [east, south]: P2, left: boolean): Generator<void> {
   const r = Raise.from(seanchan.id, seanchan.parts, common, 5);
   seanchanCamp.build(r);
   yield;

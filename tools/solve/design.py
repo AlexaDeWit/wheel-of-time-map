@@ -278,13 +278,13 @@ COASTS = {
 
 # ---- Mountains and hills: x, y, peak feet, half width in miles ----------------------------------
 RANGES = {
-    "spine-of-the-world": [[719, 800, 11000, 26], [738, 745, 14000, 34], [795, 640, 18000, 62], [795, 450, 21000, 80], [752, 100, 23000, 85], [738, -140, 25000, 85], [715, -600, 24000, 85],
+    "spine-of-the-world": [[713, 806, 10000, 24], [706, 776, 10500, 26], [738, 742, 14000, 34], [795, 640, 18000, 62], [795, 450, 21000, 80], [752, 100, 23000, 85], [738, -140, 25000, 85], [715, -600, 24000, 85],
                            [655, -900, 21000, 78], [630, -1100, 17000, 60], [600, -1250, 11000, 48], [592, -1350, 6000, 30]],
     "mountains-of-mist": [[-1279, 63, 6000, 35], [-1290, -60, 12000, 48], [-1302, -347, 15000, 58], [-1325, -560, 16000, 60], [-1313, -650, 16000, 60], [-1325, -740, 15000, 60], [-1310, -900, 13000, 48], [-1300, -1075, 7000, 35]],
     "mountains-of-dhoom": [[-1202, 830, 8000, 35], [-1000, 838, 13000, 50], [-795, 832, 15000, 55], [-303, 830, 15000, 55], [104, 835, 16000, 55], [470, 868, 15000, 45], [640, 862, 13000, 38], [760, 822, 14000, 40],
                            [1096, 800, 14000, 55], [2200, 775, 14000, 60], [3015, 755, 14000, 60], [4090, 735, 10000, 45]],
     # The west wall of Tarwin's Gap. The Spine's end is the east one.
-    "dhoom-tarwin-wall": [[626, 850, 12000, 30], [650, 812, 12000, 26], [663, 770, 11000, 24], [660, 738, 7000, 18]],
+    "dhoom-tarwin-wall": [[626, 850, 12000, 30], [654, 814, 12000, 26], [672, 788, 11000, 24], [655, 772, 10000, 22], [649, 751, 7000, 18]],
     "banikhan-mountains": [[-1140, 740, 5000, 25], [-1175, 550, 8000, 34], [-1245, 360, 5000, 25]],
     "kinslayers-dagger": [[722, -25, 14000, 45], [600, -62, 13000, 42], [430, -78, 12000, 38], [300, -110, 6000, 28]],
     "black-hills": [[-521, 354, 1800, 70], [-373, 114, 2600, 85], [-245, -60, 2000, 60]],
@@ -320,7 +320,7 @@ RANGES = {
     "seanchan-western-range": [P("nodes:seanchan-western-range", 14000, 70)],
 }
 RANGE_NOTES = {  # ranges the research doesn't name
-    "dhoom-tarwin-wall": "A spur of Dhoom, so that the Gap is a long corridor between heights, as the books say. Its line is ours.",
+    "dhoom-tarwin-wall": "A spur of Dhoom, so that the Gap is a long corridor between heights, as the books say. Its line is ours. The bake bends every range, so this one is drawn where its crest comes out beside the pass.",
     "arafel-western-mountains": "Arafel is said to be mountainous toward Kandor at the Firchon Pass. The course is a guess.",
     "kandor-mountains": "Kandor is hill and mountain country in the middle and north. The course is a guess.",
     "shadow-coast-hills": "Tall dark hills and mountains stand inland of the Shadow Coast. The course is a guess.",
@@ -346,7 +346,7 @@ PEAKS = {  # feet, radius in miles
 }
 VOLCANOES = [[-700, -5050, 9000, 22], [150, -5000, 11000, 25], [800, -5350, 10000, 24], [-250, -5650, 13000, 28], [500, -5950, 9000, 22], [-650, -5900, 8000, 20]]
 PASSES = {  # feet, radius
-    "jangai-pass": (9000, 14), "niamh-passes": (12000, 9), "tarwins-gap": (2500, 8), "firchon-pass": (3500, 8), "malvide-narrows": (2500, 6), "molvaine-gap": (2500, 6),
+    "jangai-pass": (9000, 14), "niamh-passes": (12000, 9), "tarwins-gap": (2500, 2), "firchon-pass": (3500, 8), "malvide-narrows": (2500, 6), "molvaine-gap": (2500, 6),
 }
 # Passes that run on for longer than their range is wide, as a line from end to end.
 PASS_PATHS = {"tarwins-gap": [[690, 722], [689, 772], [694, 810], [703, 848], [710, 900]]}
@@ -601,6 +601,9 @@ GROUND = [  # name, biome, trees, edge, ring or region id
     # Open grass between the Mora and the Erinin, and over the river on Polov Heights, with woods to the east (ToM 56, AMoL 5 and 36).
     ("merrilor-woods", "Forest", .8, .4, [[160.3, 424], [160.45, 420], [160.35, 417], [160.8, 413.6], [166, 411], [169, 416], [168, 423], [164, 426]]),
     ("merrilor-grass", "Grassland", .02, .3, [[151.5, 424], [156, 426], [161, 424.5], [160.3, 421.5], [160.2, 418.5], [160.1, 416], [160.7, 413.4], [155.5, 414.6], [151.5, 416.5]]),
+    # A plain west of the river into Arafel, and brown hills south of it with no leaf on them (AMoL 13, 18, 25). How far they reach is ours.
+    ("kandor-ford-grass", "Grassland", .015, .6, [[-77, 430.5], [-74.5, 432.6], [-70, 432], [-67.9, 429.5], [-68.3, 426.4], [-70.5, 425], [-74, 424.8], [-77.2, 426.6]]),
+    ("blood-springs-grass", "Grassland", .04, .5, [[374, 524], [374.6, 528], [377.6, 529.6], [381, 528.3], [381.6, 524.6], [379.6, 521.8], [375.6, 521.6]]),
     ("amayar-fields", "Farmland", .12, 8, [[-2256, -1630], [-2226, -1616], [-2190, -1628], [-2182, -1660], [-2212, -1684], [-2250, -1676]]),  # fields on every hillside round the great hand (WH 35), far inland
 ]
 # Feet from valley floor to crest in low country, and why. Flat land is a finding: what has no entry rolls as its
@@ -614,6 +617,8 @@ RELIEF = {
     "maredo": (85, "told: rolling, but so low that a rise of fifty feet counts as a tall hill (LoC 4), and flat to the horizon south of Far Madding (WH 23)"),
     "altaran-coast": (130, "told: north of Ebou Dar much flatter than the Rhannon Hills, yet rolling, with rises of a hundred feet (TPoD 3)"),
     "merrilor-grass": (22, "inferred: from a rock a hundred feet high one sees the whole field, and a hill of forty feet commands it (AMoL 36 and 37)"),
+    "kandor-ford-grass": (45, "inferred: two armies draw up on the plain in sight of each other, and the hills beside it look over all of it (AMoL 13, 25). src/core/reshape/battlegrounds.ts makes those hills"),
+    "blood-springs-grass": (70, "inferred: hills near the river give the archers a slight advantage, so the rest lies lower (AMoL 18, 24). Made like the last"),
     "shienar-south": (90, "told: gently rolling flatland with shallow streams, and never more than a low rise (TGH 10)"),
     "taraboner-plain": (120, "inferred from the plains named there"),
     "almoth-plain": (110, "inferred from the name. The books never say how flat it is"),
@@ -900,6 +905,15 @@ FILLS = {
     ],
     "field-of-merrilor": [
         ("How far apart its hill, its rock, its ford and its ruins are, to the last few hundred paces, and the shape of each.", "The books say on which side of each other they lie, and roughly how high they are. The outlines are ours.", None),
+    ],
+    "tarwins-gap": [
+        ("The line of the pass, how wide it is, and the shape of its walls.", "One book calls it a broad pass between jagged black peaks. Another calls it long and narrow, with craggy heights to either side. The arm of mountains to the west is ours.", None),
+    ],
+    "blood-springs": [
+        ("Where its hills lie, and how high they are.", "The books give a river over red rocks, with hills near it and rough ground to the east.", None),
+    ],
+    "kandor-ford": [
+        ("The shape of its hills.", "The book has them run east and west, and begin less than a quarter of a mile from the ford. We have added a second line of them farther south.", None),
     ],
     "dumais-wells": [
         ("Which trees grow in the copse, how the wells lie among them, and the heights of the hills round about.", "The books give three wells with low stone copings in a small copse, and ridges that are long and low.", None),

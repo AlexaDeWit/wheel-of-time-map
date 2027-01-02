@@ -129,7 +129,7 @@ def _field(f, box):
         uplands=[(feet, edge, rings(r, box)) for feet, edge, r in f.uplands if box.meets(r.box)],
         peaks=[p for p in f.peaks if box.off(*p[:2]) < 1.25 * p[3] + SPARE],
         pads=[p for p in f.pads if box.off(*p[:2]) < 2.6 * p[2] + SPARE],
-        passes=[(wide, k) for wide, t in f.passes if len((k := track(t, box)).a)],
+        passes=[(wide, k, steep) for wide, t, steep in f.passes if len((k := track(t, box)).a)],
         rivers=[("", k) for _, t in f.rivers if len((k := track(t, box)).a)],
         lakes=[("", rings(r, box), level) for _, r, level in f.lakes if box.meets(r.box)])
 

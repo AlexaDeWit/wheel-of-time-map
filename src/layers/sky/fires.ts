@@ -14,10 +14,13 @@ import { radiusFt } from '../settlements/size';
  *  stands there. `wide`: feet from the middle of the fire to its edge. The smoke rises 14 times as high. At Dumai's Wells it
  *  comes from one side of the ring, where many wagons burn. Towns that burn are in src/story/towns.ts instead. */
 interface Fire { place: string; /** What to ask for its state, if not the place. */ subject?: string; during: string; at: readonly [number, number]; wide: number; up: number }
-const FIRES: readonly Fire[] = [
+export const FIRES: readonly Fire[] = [
   { place: 'dumais-wells', during: 'battle', at: [-184, -30], wide: 15, up: 10 },
   // At Merrilor the house of command below the Knob, the grass on the slope of the Heights and along the bogs, and the palisade.
   ...([[7990, -170, 14], [-7700, -2700, 34], [-9250, 1700, 30], [12_340, -1200, 16]] as const).map(([x, z, wide]): Fire => ({ place: 'field-of-merrilor', subject: 'merrilor-camps', during: 'battle', at: [x, z], wide, up: 6 })),
+  // At Tarwin's Gap the wall of fire, and in the last war the heaps before the pass. Then the two camps in Kandor, and the lines at Blood Springs.
+  ...([['tarwins-gap', 'battle', -1700, -2500, 60], ['tarwins-gap', 'battle', -500, -2620, 70], ['tarwins-gap', 'battle', 250, -2560, 55], ['tarwins-gap', 'pyres', -1950, 4500, 24], ['tarwins-gap', 'pyres', 200, 4280, 30], ['tarwins-gap', 'pyres', 1700, 4260, 26],
+    ['kandor-ford', 'gateway', -5400, 3900, 34], ['kandor-ford', 'gateway', -4950, 4100, 28], ['kandor-ford', 'burning', 10_000, -1830, 20], ['kandor-ford', 'burning', 10_260, -2140, 15], ['blood-springs', 'battle', 5900, -1300, 22], ['blood-springs', 'roofless', 5900, -1300, 26]] as const).map(([place, during, x, z, wide]): Fire => ({ place, during, at: [x, z], wide, up: 4 })),
   // Among the tents at Malden, on the side that the fighting came from and north and south of the town.
   ...([[-5100, 300, 20], [-4300, -2100, 15], [-3900, 2300, 24], [-700, -4400, 18], [900, 4700, 22]] as const).map(([x, z, wide]): Fire => ({ place: 'malden-camp', during: 'battle', at: [x, z], wide, up: 4 })),
 ];

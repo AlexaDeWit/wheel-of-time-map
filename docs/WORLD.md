@@ -41,7 +41,7 @@ As a safeguard, one piece in 25 is made again all the same and compared with the
 | `lake` | `ring`, optional `elevFt`. `exact` keeps the ring as it is, where others are roughened and thinned out |
 | `range` | `type` mountains or hills, `path` of `[x, y, peakFt, halfWidthMiles]`, optional `spurs` of `[left, right]`, 0 to 1, and `bare` of `{pos, miles}`: see Mountains |
 | `peak` | `pos`, `elevFt`, `radiusMiles`, optional `crater` |
-| `pass` | `pos`, `elevFt`, optional `radiusMiles` and `path`. Cuts a notch through the nearest range, which dips towards it, or along `path` |
+| `pass` | `pos`, `elevFt`, optional `radiusMiles` and `path`. Cuts a notch through the nearest range, which dips towards it. With a `path` it is a corridor of its own between steep sides, and no range dips |
 | `river` | `path` of `[x, y, widthMiles]` from source to mouth, `into` for the river it joins. An arm may start on another river |
 | `cliff` | `path`, `dropFt`. The low side is on the right of travel. Two with one id are the walls of a trench |
 | `ground` | `ring`, `biome`, `trees` 0 to 1, `edgeMiles`, optional `relief` in feet from valley floor to crest. Later ones win |

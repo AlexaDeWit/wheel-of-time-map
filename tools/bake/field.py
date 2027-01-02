@@ -35,6 +35,8 @@ TREES = {B.Farmland: .10, B.Grassland: .06, B.Forest: .88, B.Conifer: .8, B.Jung
 LIVED_IN = {"city": 2.0, "town": 1.6, "village": 0.8, "fortress": 1.0, "inn": 0.3}
 FARMS = {"city": 26.0, "town": 13.0, "village": 6.0, "fortress": 5.0}
 NO_FARMS = {B.Desert, B.Blight, B.BlastedLands, B.Swamp, B.Drowned, B.Ice, B.Snow}
+# Feet that the sides of a pass have climbed a mile from its floor: a dip in a range, and a corridor with a path of its own.
+OPEN, CRAGGY = 260, 1200
 SEA_FLOOR = [(-400, -13500), (-160, -11500), (-90, -6000), (-55, -900), (-25, -420), (-6, -130), (0, -6)]
 SNOWLINE = [(0, 16500), (30, 15500), (45, 10500), (55, 7500), (62, 5200), (70, 2600), (80, 300), (90, 0)]
 
@@ -112,7 +114,7 @@ class Field:
                          Rings([smooth_ring(f["ring"])], 2 * float(f.get("edgeMiles", 60)))) for f in by.get("upland", [])]
         courses = [polyline(f["path"], 0.1)[:, :2] for f in by.get("river", [])]
         drawn = [self._drawn_river(f)[:, :2] for f in by.get("river", [])]
-        gaps = [f["pos"] for f in by.get("pass", [])]
+        gaps = [f["pos"] for f in by.get("pass", []) if "path" not in f]  # a corridor of its own lies between mountains that stand as high as ever
         homes = [p["pos"] for p in self.places  # stedding are groves of great trees, which need low ground too
                  if p["type"] == "stedding" or p["type"] in LIVED_IN and p.get("status", "inhabited") == "inhabited"]
         homes += [(*np.mean([p[:2] for p in f["ring"]], 0), 18.0, 0.98) for f in by.get("lake", [])]  # lakes fill low ground, not hillsides
@@ -244,7 +246,7 @@ class Field:
                 top = float(f.get("elevFt") or 1200.0)
                 fall = np.abs(np.arange(len(line)) - mid) / max(mid, len(line) - 1 - mid)
                 line[:, 2] = np.minimum(top, blend(top, np.minimum(ground, top), fall))
-                self.passes.append((float(f.get("radiusMiles", 4)) / 2, Track([line], 40)))
+                self.passes.append((float(f.get("radiusMiles", 4)) / 2, Track([line], 40), CRAGGY))
                 continue
             x, y = np.array([wrap_x(f["pos"][0])]), np.array([float(f["pos"][1])])
             best = None
@@ -265,7 +267,7 @@ class Field:
             fall = np.abs(t[:, 0]) / (1.2 * best[2])
             line[:, 2] = np.minimum(top, blend(top, np.minimum(ground, top), fall))
             line = curves.roughen(line, 0.12, 2, seed_of(f["id"]))
-            self.passes.append((float(f.get("radiusMiles", 4)) / 2, Track([line], 40)))
+            self.passes.append((float(f.get("radiusMiles", 4)) / 2, Track([line], 40), OPEN))
 
     def _fill_lakes(self, feats):
         self.exact = set()
@@ -409,8 +411,8 @@ class Field:
             line[0, :2], top = origin[k, :2], origin[k, 3]
             x, y = wrap_x(line[:, 0]), line[:, 1]
         ground = self._ground_height(x, y, 0.5)
-        for width, track in self.passes:
-            ground = np.minimum(ground, self._notch(x, y, 0.5, ground, width, track))
+        for width, track, steep in self.passes:
+            ground = np.minimum(ground, self._notch(x, y, 0.5, ground, width, track, steep))
         run = np.concatenate([[0], np.cumsum(curves.seg_len(line))])
         ground = np.minimum(ground, self._lowest_beside(line, x, y))
         lakes = []
@@ -628,13 +630,13 @@ class Field:
             h[sea] = np.clip(depth, -19000, -3)
         return h, bulk, broad
 
-    def _notch(self, x, y, step, h, width, track):
+    def _notch(self, x, y, step, h, width, track, steep):
         q = track.query(x, y)
         if q is None:
             return h
         idx, d, cols, *_ = q
         d = d * (1 + 0.55 * fbm(x[idx], y[idx], 9, step, 57)) + 0.8 * fbm(x[idx], y[idx], 2.5, step, 58)
-        wall = 260 * np.maximum(d - width, 0) ** 1.2
+        wall = steep * np.maximum(d - width, 0) ** 1.2
         h = h.copy()
         h[idx] = np.minimum(h[idx], cols[:, 0] + wall)
         return h
@@ -653,8 +655,8 @@ class Field:
         weights = self.ground_weights(x, y, step)
         h, bulk, broad = self._ground_parts(x, y, step, weights, s)
         land = s > 0
-        for width, track in self.passes:
-            h = np.where(land, self._notch(x, y, step, h, width, track), h)
+        for width, track, steep in self.passes:
+            h = np.where(land, self._notch(x, y, step, h, width, track, steep), h)
         rivers = [q for _, track in self.rivers if (q := track.query(x, y)) is not None]
         h = h + self._lift(rivers, broad, bulk, s)  # before the lakes, so that their shores still come down to the water
         lake = np.zeros(len(x), bool)

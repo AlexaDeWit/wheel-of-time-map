@@ -9,7 +9,7 @@ import { Biome } from '../../contracts';
 import { hash, noise } from '../noise';
 import type { Form } from '.';
 
-const ss = (t: number) => { const c = Math.min(1, Math.max(0, t)); return c * c * (3 - 2 * c); };
+export const ss = (t: number) => { const c = Math.min(1, Math.max(0, t)); return c * c * (3 - 2 * c); };
 /** The edge of the top of Polov Heights, and over how many feet the land falls from each side of it to its foot. */
 const RIM: readonly (readonly [x: number, z: number, fall: number])[] = [
   [-10_900, -8900, 110], [-7700, -10_500, 90], [-4300, -13_300, 90], [-1000, -16_500, 120], // over the river
@@ -34,7 +34,7 @@ function rim(x: number, z: number): { off: number; fall: number } {
   return { off: inside ? -best : best, fall: fall / weight };
 }
 /** Pits where the One Power and the dragons struck: feet below the ground, and above it round their edges. */
-function pits(x: number, z: number, wide: number, seed: number, share: (x: number, z: number) => number): number {
+export function pits(x: number, z: number, wide: number, seed: number, share: (x: number, z: number) => number): number {
   let ft = 0;
   const cx = Math.floor(x / wide), cz = Math.floor(z / wide);
   for (let i = cx - 1; i <= cx + 1; i++) for (let j = cz - 1; j <= cz + 1; j++) {
