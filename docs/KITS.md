@@ -244,6 +244,7 @@ The Ogier (`src/kits/ogier/`) live in mounds, among trees six hundred feet tall.
 - **Stone that looks grown** (`stone.ts`): `ring()` frames any opening, and `water()` wears a surface in layers.
 - **Trees** (`trees.ts`): `greatTree()` is sixty feet through and about six hundred tall. `tree()` makes an oak, a beech, a pine or a paperbark for the stedding. Other kits use `b.tree()`.
 - **On the map** every stedding is laid out by `src/layers/settlements/stedding.ts` out of this kit: `living()`, `left()` for an abandoned one, and `fallen()` for the one with Hawkwing's statue. The plants between the houses come from the vegetation layer.
+- **More than houses** (`own/places.ts`): eight places that no book tells of, such as a mason's yard, an orchard and a pond with a bridge of living roots. `PLACES` says how much ground each needs and how many homes share one, and `living()` finds room for them before the plain mounds.
 - **Hawkwing's statue** (`giant.ts`, `left.ts`): an eye, a hand, three plain lumps, brambles and a small pool.
 
 ## Ruins
