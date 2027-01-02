@@ -6,6 +6,7 @@ import { SORTS, fields } from '../../src/layers/traffic/rounds';
 import { wayfarers } from '../../src/layers/traffic/stretches';
 import { Timetable, wide } from '../../src/layers/traffic/timetable';
 import { Ground } from './ground';
+import type { Kept } from './kept';
 import { shoals } from './shoals';
 
 /** Miles across one cell of the chart. */
@@ -137,10 +138,10 @@ export function clearings(world: World): NonNullable<World['clearings']> {
   return out;
 }
 
-export function run(out: string) {
+export function run(kept: Kept, _from: string, out: string) {
   const file = `${out}/world.json`, world = JSON.parse(readFileSync(file, 'utf8')) as World, ground = new Ground(out, world);
   world.lanes = lanes(world, (s) => console.log(s));
-  world.shoals = shoals(world, (p) => ground.ft(p, 8));
+  world.shoals = shoals(world, (p) => ground.ft(p, 8), (name, given, work) => kept.of(name, given, ground, work));
   console.log(`${world.shoals.reduce((n, s) => n + s.length / 2 - 1, 0)} fishing boats off ${world.shoals.length} shores`);
   world.clearings = clearings(world);
   console.log(`${world.clearings.length} clearings where travellers turn round`);

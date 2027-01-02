@@ -8,8 +8,12 @@ export interface Lone {
   /** Feet to its outermost thing, or nearly. */
   radius: number;
   stands: readonly Stand[];
+  /** What time has made of it, if its model shows it whole. */
+  left?: 'fallen' | 'buried';
   /** Feet east and south from the place to where it stands, if the map knows the place as something wider. */
   from?: P2;
+  /** What the button on its card says, where people are invited to stand in it. */
+  visit?: string;
   /** A hole in the ground round it, in feet: see dig.ts. */
   dig?: Dig;
 }
@@ -47,6 +51,13 @@ export const LONE: Readonly<Record<string, Lone>> = {
   'tremonsien-statue': { radius: 1750, stands: [['tremonsien-statue', 0, 0, 0]], dig: { radius: 1500, deep: 300, steps: 3, ramp: 2.09 } },
   // A hill among fields, and later a deep hollow in its place (EotW 24, TPoD 1, KoD 22). How wide and deep is a guess.
   tremalking: { radius: 330, stands: [['tremalking-statue', 0, 0, 0]], dig: { radius: 230, deep: 90, steps: 2, after: 'tremalking-statue' } },
+  // Just off the road, on the right of whoever goes to Tar Valon (LoC 55): the map's road runs through the place itself. What
+  // stands round the wells, and when, is in fields-of-battle.ts.
+  'dumais-wells': { radius: 5900, from: [700, -560], stands: [], visit: 'Stand by the wells' },
+  // Nobody in the books comes to one. Their gates look away from the Blight, which lies north.
+  'malkier-borderfort': { radius: 210, left: 'buried', stands: [['malkier-borderfort', 0, 0, 0.1]] },
+  'malkier-borderfort-west': { radius: 210, left: 'buried', stands: [['malkier-borderfort', 0, 0, -0.35]] },
+  'malkier-borderfort-east': { radius: 210, left: 'buried', stands: [['malkier-borderfort', 0, 0, 0.5]] },
   // Cities that are gone: the one scene that is told, and more of the same ground round it.
   'manetheren-city': { radius: 1500, stands: [['manetheren-remains', 0, 0, 0], ...ring('manetheren-remains', 7, 1150, 0.4)] },
   'londaren-cor': { radius: 1900, stands: [['londaren-cor-remains', 520, 340, 0], ...ring('londaren-cor-remains', 7, 1700, 1.1)] },

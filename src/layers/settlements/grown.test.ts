@@ -22,7 +22,7 @@ describe.each([['baerlon', 'town', 'andoran'], ['samara', 'town', 'ghealdanin'],
     expect(over).toEqual([]);
     for (const h of town.homes) {
       const { x, z } = middle(h);
-      for (const m of town.markets!) expect(inRing(m.ring, x, z), `${x | 0} ${z | 0}`).toBe(false);
+      for (const m of town.markets!) if (!h.hall) expect(inRing(m.ring, x, z), `${x | 0} ${z | 0}`).toBe(false);
     }
     const pieces = town.streets.flatMap((s) => s.pts.slice(1).map((p, i) => ({ a: s.pts[i], b: p, half: s.width / 2 })));
     const on = town.homes.slice(0, 600).filter((h) => { const { x, z } = middle(h); return pieces.some(({ a, b, half }) => off(x, z, a, b) < half + Math.min(h.deep, h.w) / 2 - 2); });

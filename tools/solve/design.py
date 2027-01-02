@@ -96,6 +96,9 @@ MOVE = {
     "ravinda": ([-252, 603], "On the road from Canluum, two days' ride short of Chachin. From Manala we count at least four days of hard riding.", 30),
     # Moved because the days that journeys take in the books contradicted the solved spot.
     "market-sheran": ([-321, -733.6], "Nearer Four Kings than Carysford. Rand and Mat get there from Four Kings in a night and a day, on foot and with one ride, and need two more days of rides and walking to reach Carysford.", 20),
+    "malkier-borderfort": ([541, 777], "North of the lakes, before the Mountains of Dhoom. The books name Malkier’s Borderforts together and never say where any of them stood.", 60),
+    "malkier-borderfort-west": ([484, 768], "North-west of the lakes, before the Mountains of Dhoom. The books name Malkier’s Borderforts together and never say where any of them stood.", 60),
+    "malkier-borderfort-east": ([611, 765], "North-east of the lakes, before the Mountains of Dhoom. The books name Malkier’s Borderforts together and never say where any of them stood.", 60),
     "seven-towers": ([566, 712], "By the lakes north-west of Fal Dara. The hill where the party camps, just east of the lakes, is a whole day's ride from the town.", 40),
     "eye-of-the-world": ([580, 780], "North of the Seven Towers, under the Mountains of Dhoom. Riding back from it they pass the lakes soon after noon. It is found by need and not by place, so no spot for it can be sure.", 60),
     "fal-dara-waygate": ([591.4, 660.4], "A few miles south-west of Fal Dara, whose towers are in sight from the hills near it.", 8),
@@ -334,6 +337,12 @@ RIVERS = {
 }
 LAKES = {"lake-somal": (P("katar", -18, 12), 9, 6, 30), "seanchan-central-lake": (P("seanchan-central-lake"), 150, 80, 20), "seanchan-western-lake": (P("seanchan-western-lake"), 110, 70, 70)}
 THOUSAND_LAKES = (P("seven-towers", -18, 32), 42, 16)     # centre, spread, how many
+# The small ones among the Seven Towers, where the city was: feet east and north of its middle, half their length and width, and their tilt.
+# The towers' own ground, in settlements/malkier.ts, lies between them. All of it is ours: the books say only that the lakes run through the city.
+CITY_LAKES = [(500, 900, 1470, 780, 20), (-1900, 800, 900, 560, -30), (-900, 2450, 900, 500, 35), (1600, 2680, 590, 780, 0), (2560, 950, 670, 500, 10), (2750, -1250, 900, 560, 40), (150, -1750, 920, 530, -15), (-250, -3150, 780, 480, 30), (-3350, -950, 870, 520, -50), (-3900, 2500, 780, 500, 60),
+              (-1000, 4800, 900, 500, 10), (1900, 4400, 870, 480, -25), (4350, 1900, 670, 500, 50), (3700, -2900, 900, 560, -35), (-1750, -3900, 730, 480, 0), (-3500, -2950, 760, 530, 25), (5500, -700, 670, 500, 75), (-5350, 300, 760, 530, 80)]
+# Strings of them that lead out from the city to the great lakes: each from, over and to, in miles from its middle, and how many.
+LAKE_STRINGS = [([(1, .2), (3.5, 2.5), (6, 12)], 9), ([(.3, 1), (-1, 5), (3, 10)], 7), ([(-.6, .8), (-5, 2), (-13, 6)], 10), ([(-.8, -.3), (-4, -5), (-10, -4)], 9), ([(.3, -.8), (2, -5), (8, -7)], 8), ([(.9, -.3), (6, -2), (11, 2)], 9)]
 UNKNOWN_RIVERS = ["river-antaeo"]
 
 # ---- Cliffs: low side on the right of travel -----------------------------------------------------
@@ -459,6 +468,8 @@ GROUND = [  # name, biome, trees, edge, ring or region id
     ("cairhien-farms", "Farmland", .12, 40, [[46, -121], [457, -38], [457, -338], [197, -612], [5, -721]]),
     ("eastern-cairhien", "Grassland", .15, 40, [[457, -38], [702, 41], [613, -548], [188, -704], [457, -338]]),
     ("dumai-plain", "Grassland", .08, 20, [[52, -25], [135, -40], [205, -140], [190, -215], [120, -235], [48, -160]]),
+    # Open for miles round the wells, with no more than clumps of trees (LoC 55). How far that goes is ours.
+    ("dumais-field", "Grassland", .02, 3, [[128.8, -149.4], [127.9, -143.2], [122.0, -141.0], [116.6, -141.0], [110.7, -143.2], [109.8, -149.4], [112.5, -154.3], [116.2, -159.1], [122.4, -159.1], [126.1, -154.3]]),
     ("andor-farms", "Farmland", .15, 50, [[-771, -626], [-543, -650], [-143, -682], [-3, -638], [14, -772], [-166, -884], [-500, -827], [-717, -816]]),
     ("andor-west", "Grassland", .3, 40, [[-1214, -394], [-796, -580], [-728, -834], [-1243, -513]]),
     # Trees grow right up to the walls of Shadar Logoth and line the river below it (EotW 18, 20, 21). Two days east of the
@@ -676,6 +687,24 @@ FILLS = {
         ("Where each house and the smithy stand, and every distance in the village.",
          "The books place only the Green, the spring, the bridges, the roads, the inn and the mill.", None),
     ],
+    "seven-towers": [
+        ("Where each tower stands, how much is left of it, the small lakes between them and the streets of the city.",
+         "The books tell of seven broken stumps with lakes round them, and of a city that had lakes and a thousand gardens. They don’t say how wide it was or what else is left. Here, low walls and bits of paving show where people lived.", None),
+        ("The island with its ring of arches, and that the Crowning Stone lay there.",
+         "The lords of Malkier laid their rods on the Stone to choose a king. Where it stood isn’t told.", None),
+    ],
+    "malkier-borderfort": [
+        ("How many forts there were, the ground round this one, and its square walls with a round tower on each corner.",
+         "The books never describe one. They say that Malkier had Borderforts, and that nearly all the soldiers were taken out of them before the Trollocs came. Square walls and corner towers are an old and simple way to hold a border with few people.", None),
+    ],
+    "malkier-borderfort-west": [
+        ("How many forts there were, the ground round this one, and its square walls with a round tower on each corner.",
+         "The books never describe one. They say that Malkier had Borderforts, and that nearly all the soldiers were taken out of them before the Trollocs came. Square walls and corner towers are an old and simple way to hold a border with few people.", None),
+    ],
+    "malkier-borderfort-east": [
+        ("How many forts there were, the ground round this one, and its square walls with a round tower on each corner.",
+         "The books never describe one. They say that Malkier had Borderforts, and that nearly all the soldiers were taken out of them before the Trollocs came. Square walls and corner towers are an old and simple way to hold a border with few people.", None),
+    ],
     "shadar-logoth": [
         ("How large the city is, the line of its walls, the plan of its streets, and every palace without a name.",
          "The books never give its size. Two miles across is our choice for a capital of its time. They tell of walls, a gate, broad streets and about a dozen places, but not of how these lie to each other.", None),
@@ -688,6 +717,9 @@ FILLS = {
     ],
     "londaren-cor": [
         ("Where the stumps of columns and the worked stones lie among the trees.", "The books tell of scraps of some grand building and of a stone sword that stands in the ground.", None),
+    ],
+    "dumais-wells": [
+        ("Which trees grow in the copse, how the wells lie among them, and the heights of the hills round about.", "The books give three wells with low stone copings in a small copse, and ridges that are long and low.", None),
     ],
     "tremonsien-statue": [
         ("How far the digging has come when the story opens. The pit is as deep and as wide as Rand finds it some months later.", "The books never say when the digging began. We take it to be under way already, because so large a thing takes long to uncover.", None),

@@ -57,9 +57,9 @@ export const LEFT_OUT: Record<string, readonly string[]> = {
     'carysford-bridge', 'illian-canal-bridge', 'bridge-of-flowers', 'ebou-dar-shop-bridge', 'ebou-dar-harbour-boats', 'illian-fishing-boats', 'illian-bumboats'],
   'is part of the Square of Tammaz': ['illian-kings-palace', 'illian-council-hall'],
   'stands among fields across the river, where its town has none': ['tar-valon-farm'],
-  'is drawn by the town itself': ['tar-valon-gate', 'tar-valon-bridge', 'northharbor', 'southharbor', 'harbor-granary', 'panarchs-circle', 'savion-amhara-statue', 'far-madding-countinghouses', 'bowl-house', 'golden-crown-of-heaven', 'kins-farm', 'bowl-of-the-winds', 'redstone-doorway', 'red-crystal-chair', 'gray-rings', 'access-keys'],
-  'stands indoors, where no visitor can go yet': ['callandor', 'callandor-in-the-floor', 'callandor-on-its-stand', 'far-madding-guardian'],
-  'shows another time': ['abila-burnt-house', 'abila-pulled-down', 'bowl-of-the-winds-after'],
+  'is drawn by the town itself': ['tar-valon-gate', 'tar-valon-bridge', 'northharbor', 'southharbor', 'harbor-granary', 'panarchs-circle', 'savion-amhara-statue', 'far-madding-countinghouses', 'seven-towers-broken', 'bowl-house', 'golden-crown-of-heaven', 'kins-farm', 'bowl-of-the-winds', 'redstone-doorway', 'red-crystal-chair', 'gray-rings', 'access-keys', 'dumais-wells-ring', 'dumais-wells-camp'],
+  'stands indoors, where no visitor can go yet': ['callandor', 'callandor-in-the-floor', 'callandor-on-its-stand', 'far-madding-guardian', 'turaks-rooms'],
+  'shows another time': ['seven-towers', 'abila-burnt-house', 'abila-pulled-down', 'bowl-of-the-winds-after'],
 };
 /** A gate from the kits that stands in its town's own wall. */
 interface Gate {

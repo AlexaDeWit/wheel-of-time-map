@@ -4,7 +4,8 @@
 //
 // A town is split into districts, and each picks its own detail. Far off, a few big shapes stand for many
 // houses. Nearer, every terrace is there at its own size. Within a short walk, close.ts builds the real thing.
-import { Frustum, Matrix4, Sphere, Vector3 } from 'three/webgpu';
+import { Frustum, Sphere, Vector3 } from 'three/webgpu';
+import { sightOf } from '../../core/view';
 import { deadline } from '../../core/motion';
 import { bent } from '../../core/globe';
 import { FEET_PER_MILE, type Ctx, type Harbour, type Landmark, type Layer, type Place, type World, type XY } from '../../contracts';
@@ -31,7 +32,7 @@ import { isDrawn, isTown, portFt, radiusFt } from './size';
 import { Walkable } from './spot';
 import { colour, EASE, Pool, type Claim, RISEN, stocked, uBlocks, uSeen, WET, type Show, type Stock } from './pool';
 import { AT, BLOCK, PART, RISES, ROW } from './stock';
-import { isWet, readLines, survey, surveyCountry, surveyPort, wetNow, type Clear } from './site';
+import { isWet, readLines, shoresMoved, shoresOf, survey, surveyCountry, surveyPort, wetNow, type Shores, type Clear } from './site';
 
 const BUDGET = { low: 16_000, mid: 24_000, high: 50_000 } as const; // far parts in view at once
 /** Triangles drawn at once. Over this, details come in later. */
@@ -65,7 +66,7 @@ interface TownState {
   laid: Laid | null; /** Its far fields, and the districts that hold them. */ fields: number; quilts: number; districts: District[];
   /** Has the ground here arrived, does the town need laying out, does it need seating again? */
   known: boolean; stale: boolean; unseated: boolean; seated: number; part: number; ready: boolean; inView: boolean; /** Share of the ground that is water: when it was laid out, and now. */
-  wetness: number; wet: number; /** Is there water anywhere about it, where its outer houses may have been put before the shore was known? */ damp: boolean;
+  wetness: number; wet: number; /** Is there water anywhere about it, where its outer houses may have been put before the shore was known? */ damp: boolean; /** What a town's own plan took for water. */ shores?: Shores;
   /** The ground that has changed since the town was last seated. `now` is being worked on. */
   box: Box; now: Box;
   grown: number; px: number; /** Feet from the camera to its middle. */ away: number; /** 1 while its largest blocks are all it has, and then back to 0. */ hold: number; shown: boolean; /** What was drawn before it was laid out anew, until the new one is ready. */ old: District[];
@@ -82,7 +83,7 @@ interface TownState {
 const everywhere = (): Box => [-Infinity, -Infinity, Infinity, Infinity], nowhere = (): Box => [Infinity, Infinity, -Infinity, -Infinity];
 
 let ctx: Ctx, pool: Pool, desk: Desk, keys = 0, towns: TownState[] = [], stop: (() => void) | undefined;
-const at = new Vector3(), frustum = new Frustum(), view = new Matrix4(), ball = new Sphere();
+const at = new Vector3(), frustum = new Frustum(), ball = new Sphere();
 
 const models = import.meta.glob<{ default: Landmark }>('../../landmarks/*/index.ts');
 /** The ground each landmark's model keeps to itself. `whole`: it may be all there is of its place. */
@@ -105,6 +106,8 @@ async function clearCircles({ places, lines, meta }: World): Promise<Map<string,
   return out;
 }
 
+/** The share of a town that may turn out to be land after all, or water, before it is laid out again. */
+const MOVED = 0.06;
 function wetness(t: TownState): number {
   let n = 0;
   for (let i = 0; i < 24; i++) {
@@ -159,6 +162,7 @@ function* layOut(t: TownState): Generator<boolean, void> {
   while (!seen.done) { yield false; seen = looking.next(); }
   const { site, shift } = seen.value, far = distant(t), job = (t.job = desk.town({ key, place: t.place, site, now, distant: far })), style = ctx.style;
   t.asked = key;
+  const shores = t.port || t.country ? undefined : shoresOf(site, t.R);
   while (!job.done) yield desk.waits(job);
   t.job = null;
   const { urban, paint, districts, reach, built, toward, walk, spots, keys: names, mats } = job.done, list: District[] = [], claims: Claim[] = [];
@@ -201,6 +205,7 @@ function* layOut(t: TownState): Generator<boolean, void> {
   t.districts = list;
   t.fields = list.reduce((n, d) => n + d.fields, 0);
   t.quilts = list.filter((d) => d.fields).length;
+  t.shores = shores;
   t.stale = false;
   t.unseated = true;
   t.seated = t.part = 0;
@@ -591,7 +596,7 @@ const settlements: Layer = {
   update(f) {
     const { camera, space, quality } = ctx, k = pixels();
     roam();
-    frustum.setFromProjectionMatrix(view.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+    sightOf(camera, frustum);
     for (const t of towns) {
       space.toScene(t.pos, t.elevFt, at);
       bent(at);
@@ -625,7 +630,8 @@ const settlements: Layer = {
       }
       if (!next.seated && !next.part) { // a new round: the coast may have sharpened, also while the plan was drawn up
         next.wet = wetness(next); next.damp = dampness(next);
-        if (!next.port && Math.abs(next.wet - next.wetness) > 0.2) { next.stale = true; continue; }
+        // Part of the tiles may have come between one look and the next, and left a quarter of the town out as if it were sea.
+        if (!next.port && (Math.abs(next.wet - next.wetness) > 0.2 || (next.shores && shoresMoved(ctx.terrain, next.pos, next.shores) > MOVED))) { next.stale = true; continue; }
       }
       if (!seat(next, until)) break;
       if (next.old.length) { letGo(next.old); next.old = []; for (const d of next.districts) look(d); }

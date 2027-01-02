@@ -2,7 +2,8 @@ import { expect, it } from 'vitest';
 import type { Place } from '../../contracts';
 import { closeUp, floorOf } from './close';
 import { at } from '../../story/when';
-import { dressOf, standing } from './dress';
+import { kitOf } from '../../kits/found';
+import { dressOf, lookOf, standing } from './dress';
 import { kits, type Culture } from './kits';
 import { planTown } from './plan';
 
@@ -53,4 +54,17 @@ it('burns half of Emond’s Field and moves nothing else', () => {
   expect(lost / after.length).toBeLessThan(0.7);
   const parts = near(lay(place('two-rivers', 'village', 'emonds-field'), at('EotW', 7)), 600);
   expect(parts.every((p) => [p.x, p.z, p.w, p.h, p.d, p.up, p.shade].every(Number.isFinite))).toBe(true);
+});
+it.each(PEOPLES)('the plain houses among those of %s are of the same stuff', (people) => {
+  const d = dressOf(place(people, 'town'))!, { body, roof, pitch } = lookOf(d), own = kitOf(d.kit)!.houses;
+  for (const m of body!) expect(own.some((h) => h.bodies.includes(m)), m).toBe(true);
+  for (const m of roof!) expect(own.some((h) => h.roofs.includes(m)), m).toBe(true);
+  if (pitch) { expect(pitch).toBeGreaterThanOrEqual(Math.min(...own.map((h) => (h.pitch ?? [0.72])[0]))); expect(pitch).toBeLessThanOrEqual(Math.max(...own.map((h) => (h.pitch ?? [0, 0.88])[1]))); }
+});
+it('leaves no smith at work in a town that has emptied, and no hall on posts where the fire has been', () => {
+  const town = (when: [string, number]) => lay(place('saldaean', 'city', 'maradon'), at(...when)), emptied = town(['ToM', 20]), whole = lay(place('saldaean', 'city', 'maradon'));
+  expect(whole.homes.some((h) => h.trade)).toBe(true);
+  for (const t of [emptied, town(['ToM', 57])]) if (t.empty) expect(t.homes.some((h) => h.trade)).toBe(false);
+  expect(town(['ToM', 57]).empty).toBe(true);
+  expect(town(['ToM', 57]).homes.some((h) => h.was && h.hall)).toBe(false);
 });

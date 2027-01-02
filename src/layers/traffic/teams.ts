@@ -6,6 +6,7 @@ import { still } from '../../kits/beasts/still';
 import { manyHorses } from '../../kits/travelers/beasts';
 import { WHEELS, houseWagon, wheels } from '../../kits/travelers/wagon';
 import { ball, limb, skin } from '../../kits/travelers/shapes';
+import { alike, setApart } from '../../kits/flicker';
 import { Model, type V } from '../../kits/model';
 import { facing, type Cut } from './cut';
 import { CART, HOMES, INK, INKS, LAMP, WHEEL, type Team } from './rigs';
@@ -30,7 +31,7 @@ class Put {
     }
     return this;
   }
-  cut(): Cut & { move: Float32Array<ArrayBuffer> } { return { at: new Float32Array(this.at), normal: facing(this.at), shade: new Float32Array(this.shade), dye: new Uint8Array(this.dye), sweep: new Float32Array(0), move: new Float32Array(this.move) }; }
+  cut(): Cut & { move: Float32Array<ArrayBuffer> } { setApart(this.at, alike(this.shade, this.dye)); return { at: new Float32Array(this.at), normal: facing(this.at), shade: new Float32Array(this.shade), dye: new Uint8Array(this.dye), sweep: new Float32Array(0), move: new Float32Array(this.move) }; }
 }
 
 const HIP = 4.3;

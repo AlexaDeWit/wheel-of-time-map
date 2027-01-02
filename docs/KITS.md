@@ -18,8 +18,10 @@ The worked example is `src/kits/two-rivers/`. Read it beside this page. `src/kit
 | `src/kits/ships/` | Every ship and boat (`vessels.ts`, put on the water by `afloat.ts`), docks and piers (`harbour.ts`), and whole ports for the map (`port.ts`). `hulls.ts` and `moor.ts` are an older set that Falme's and Bandar Eban's docks in the gallery use. A kit with a harbour spreads the parts into its own |
 | `src/kits/beasts/` | Every animal and creature, each pose a part. `place` and `herd` put them into any recipe. See [BEASTS.md](BEASTS.md) |
 | `src/kits/streets/` | Paving of separate stones, stalls, lamps, fountains and the rest of a street, for every people. Its buildings are samples. See "Streets" below |
+| `src/kits/yards/` | What stands behind a house, for every people: privies, hens, washing, kitchen beds, fences, and the wings that houses grow. Also nine trades with their workshops and signs, and the market hall. Its buildings are samples. See "Yards and wings" below |
 | `src/kits/common.ts` | Parts that could stand anywhere: benches, barrels, fences, a sign. Shared, so add to it in a small pull request of its own |
 | `src/kits/walls.ts` | The part of `common` that is for walls, towers and gates. See below |
+| `src/kits/toman-head/rooms.ts` | A room by itself, with its ceiling and one wall left off: Turak's, with the Horn. It waits in the gallery until visitors can go indoors |
 | `src/kits/format.ts`, `model.ts` | The types, `Raise` (places parts) and `Model` (builds a shape). Owned by the kit thread: ask before changing them |
 | `src/kits/roofs.ts` | Makes roof parts of tile or slate in any size, for a pitched or a hip roof |
 | `src/kits/ruin.ts` | Turns any finished building into a ruin |
@@ -43,6 +45,7 @@ window: {
 - **No colours.** A recipe picks a material from `settlements/kits.ts`, and the style gives it its dye.
 - **Nothing reads as loose cubes.** Close the shapes, join them, and lay them in broad layers, as the thatch does. Don't give neighbours strongly different tones: it breaks up the cloth.
 - **You can't cut a hole in a wall.** Frame the opening and put a dark pane just proud of the wall. It reads as deep.
+- **Two faces in one plane don't flicker**, so you needn't keep them apart by hundredths. The smaller part shows, of two about as large the one you put there later, and within one part what you model later: `docs/ENGINE.md`, "Depth". For a large thing to show over a small one, give it 0.05 ft of room or more.
 - Bays that stand side by side must meet: nothing may waver at their edges.
 - Faces wind anticlockwise as seen from outside. `box`, `slab`, `beam`, `lathe`, `plate` and `stone` see to that.
 
@@ -185,7 +188,7 @@ Cairhien (`src/kits/cairhien/`) proves towers and palaces that go up in steps. `
 - **A storey is a part.** Name it `tier`, or end its name with `-tier`, and stack it with `put`, each narrower than the one below. It has its own lid, cornice and windows. Let it stretch a lot (about 4 times in width, 2.5 in height), so that one shape serves a gatehouse and a great tower. Close the top with a crown.
 - **The step is the lid of the storey below.** Nothing need meet exactly, so a stack can't crack open from any side.
 - **A great block is a `block` and its faces**, long bays laid on each side that can be seen. One bay of 70 feet with piers, windows and cornice costs far less than the dozen parts it replaces. Keep faces off sides that nobody can see.
-- **Ends of bays are flush.** Let a cornice stop at the bay's edge and not wrap round it, or neighbours flicker where they overlap. Where such bays stand out from a corner, set a post on it, or the corner shows a notch.
+- **Ends of bays are flush.** Let a cornice stop at the bay's edge and not wrap round it, or neighbours run into each other. Where such bays stand out from a corner, set a post on it, or the corner shows a notch.
 - **Dark stone hides its own relief.** Give edges, sills and cornices a brightness near 1.5 and the wall near 1. The plain form needs the same, or the building changes tone as it comes near.
 - **A palace on a platform** stands on a `terrace`, in the frame `b.from(0, height, 0)`. Ruins then treat the platform's top as the ground.
 - **Ruins** keep only the lowest storey of a stack, broken: what stood on it is gone.
@@ -200,6 +203,17 @@ Cairhien (`src/kits/cairhien/`) proves towers and palaces that go up in steps. `
 - Stones go long before they are too small to see, and then the land's own road has to carry their colour.
 - On a slope, `apart` gives each thing along the street its own ground. Each piece of paving is a part that `rises` (`Part` in `settlements/plan.ts`): it is seated by itself and leans as the ground does.
 - A sample's id starts with `street-`, so that it can't hide a building of the catalogue.
+
+## Yards and wings
+`src/kits/yards/` fills the ground behind ordinary houses. `close.ts` calls it for every house in a town that has a yard, so a new people gets yards without doing anything.
+
+- `behind(b, yard)` puts things in one yard, large ones first, each with room round it, and fences it in. `who.ts` says how often each people has each thing, which fences it puts up and what colours hang on the line. Give a new people a line in `BY`. Without one it gets a stone-built town's yard.
+- It goes by what the ground shows there: kale and beanpoles where the land draws beds, a chopping block on bare earth. Nothing is in leaf that wouldn't be at the end of a long winter.
+- `wing(kit, parts, plot, yard, seed)` adds a wing or a lean-to to a finished house. It knows none of the peoples. It takes the courses off the house's own back wall, one of its windows and its roof, and lays them over something smaller, at half their size at the least. So name a window part something with `window`, `sash`, `slit`, `lattice`, `shutters` or `vent` in it and a door something with `door`, or a wing can't tell them from brick.
+- A wing keeps clear of the back door, under the ridge and within the yard. `yards.test.ts` tries every house of every kit.
+- **Trades.** `settlements/trades.ts` says who works where: bakers all over a town, smiths and stables on the roads, potters and tanners out at the edge, dyers by the water. `WORK` in `work.ts` says what each trade hangs over its door, keeps in its yard and sets out in front. A new trade is an entry in both, and its tools are parts in `trade-parts.ts`.
+- **Market halls.** `onPosts()` in `hall.ts` takes one of a people's own houses, lifts it onto posts and puts a bell on the roof. A town whose streets have grown by themselves has one on its chief market, where there's room. Cities laid out by a chart or a ruler have none yet.
+- The samples show three houses of a people from behind, the trades at work and three halls. They hold whole houses out of other kits, which `borrows` in the kit's `index.ts` says, so the gallery can't ruin them.
 
 ## Banners
 
@@ -241,6 +255,10 @@ Ruins and wonders that belong to no one people's towns stand in `src/kits/old-st
 `src/kits/power` has the things of the One Power: Callandor, the twisted doorways, the keys to the great statues, the Bowl of the Winds, the cavern of the Eye, Far Madding's floor and Merrilor's crystal. Most belong inside a building that nobody can enter yet, so they wait in the gallery. When you build the room, put the part there by its name, from that kit's `parts`, and give it its date (`docs/TIME.md`).
 
 Crystal and glass take the material `crystal`, plain or dyed (`crystal|red`, `crystal|7`). It is drawn solid, and the style paints a bent world into it, so it costs no more than stone and needs no sorting. What lies inside or behind it can't be seen: let it come up to the skin. From a shade of about 1.2 it starts to shine by itself, and at 3 it blazes. A dark dye needs more. Facets look best flat, and balls round: `ball()` in `model.ts` gives a smooth one.
+
+## Fields of battle
+
+`src/kits/war` has what a battle leaves behind: burnt wagons and flames, banks of torn earth, arrows, dropped spears, graves. `scenes.ts` puts them together, and `settlements/fields-of-battle.ts` lays out Dumai's Wells with them, a different field at each date. For the next field, add its parts and scenes to the kit and its ground to `world/hills.json`. Nothing of a battle may show before its chapter, not even a word on the card (`docs/TIME.md`). The dead are never drawn, only their graves. Smoke that should be seen from miles off goes in `src/layers/sky/fires.ts`.
 
 ## Limits the tests hold
 
@@ -316,7 +334,7 @@ Toman Head's walls are `stone|Snow` laid at shade 0.16 (`toman-head/mats.ts`), b
 
 **River ships and docks** (`shienar/river-parts.ts`). `river-ship` with `river-masts` and `river-sails` is small, stout and two-masted, and floats with its foot at minus `WATERLINE`. `boom` lifts what hangs at `REACH`, and `canvas-cradle` holds a horse. `quay-stones` faces a low wall in the water.
 
-**Towers in the clouds, and the Blight** (`malkieri/`). Stack `tower-tier` and `tower-crown`, as `seamless()` does. `terrace-stump` is what is left of one. It can stand unseen inside a whole tower, so that a ruin always has it. `sickly()` in `build.ts` plants the Blight, and `terrace-lake` and `terrace-shore` are ground with an uneven edge.
+**Towers in the clouds, and the Blight** (`malkieri/`). Stack `tower-tier` and `tower-crown`, as `seamless()` does. `terrace-stump` is what is left of one. It can stand unseen inside a whole tower, so that a ruin always has it. `terrace-scree` is the hill of stone that fell from it, and `terrace-husk` a house with only its broken walls left, in one part, for a city of them. `sickly()` in `build.ts` plants the Blight, and `terrace-lake` and `terrace-shore` are ground with an uneven edge.
 
 **Bells, roses and rock** (`arafellin/`). `cote()` stands a bell in an arch on a ridge, `belfry` is an open floor of a tower to hang bells in, and `chimes()` hangs small ones under eaves. Flowers are a second part of the same size as their leaves, one for each dye: `roses()`, `bed()` and `bush()` in `build.ts`. `terrace-cliff` is a bay of sheer rock whose ends meet. A ruin keeps it, as it does anything named `terrace`. A facing that hides a wall of another material needs a plain form in its own colour (`stone-floor`), or the wall changes colour as one comes near.
 

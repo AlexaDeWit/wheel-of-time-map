@@ -7,10 +7,11 @@ import type { CultureKit, House, Placed, Plot, Quarter } from '../../kits/format
 import { plotFor, raiseBuilding, raiseHouse } from '../../kits/plots';
 import { burnt } from '../../kits/burnt';
 import { scrawl } from '../../kits/scrawl';
-import { isDated, stateOf } from '../../story/changes';
+import { wing, type Grown } from '../../kits/yards/wing';
+import { isDated, isThere, stateOf } from '../../story/changes';
 import { burnsWith } from '../../story/towns';
 import type { When } from '../../story/when';
-import { cultureOf, own, SLATE, type Culture, type Mat } from './kits';
+import { cultureOf, own, SLATE, type Culture, type Kit, type Mat } from './kits';
 import { hashText, seeded, type Rng } from './random';
 
 export interface Dress {
@@ -65,6 +66,21 @@ export function dressOf(place: Pick<Place, 'culture' | 'region' | 'type' | 'id'>
 /** Another quarter of the same town, with houses of its own. */
 export const within = ({ kit, scrawled }: Dress, quarter: Quarter): Dress => ({ kit, quarter, scrawled: quarter === 'inner' ? undefined : scrawled });
 
+const looks = new Map<string, Pick<Kit, 'body' | 'roof' | 'pitch'>>();
+/** What a people's finished houses are made of, for the plain things that stand among them: farm sheds, the houses round a
+ *  keep, a shell without a roof. So a kit that learns better from the books puts these right as well. */
+export function lookOf(dress?: Dress): Partial<Kit> {
+  if (!dress) return {};
+  const key = `${dress.kit}/${dress.quarter}`, known = looks.get(key);
+  if (known) return known;
+  const all = kitOf(dress.kit)!.houses, here = all.filter((h) => !h.quarter || h.quarter.includes(dress.quarter)), of = here.length ? here : all, slopes = of.flatMap((h) => (kindOf(h) === 'flat' ? [] : [h.pitch ?? [0.72, 0.88]]));
+  // Each house counts alike, however many materials it may be built of.
+  const even = (list: (h: House) => readonly Mat[]) => of.flatMap((h) => Array.from({ length: 6 }, (_, i) => list(h)[i % list(h).length]));
+  const look = { body: even((h) => h.bodies), roof: even((h) => h.roofs), ...(slopes.length && { pitch: slopes.reduce((s, [a, b]) => s + (a + b) / 2, 0) / slopes.length }) } as Pick<Kit, 'body' | 'roof' | 'pitch'>;
+  looks.set(key, look);
+  return look;
+}
+
 /** What is asked of a house. */
 interface Want { storeys: number; /** Wall to wall with others. */ row?: boolean; /** Width, of one house or, with `many`, of some side by side. */ w?: number; many?: boolean; deep?: number; body?: Mat; roof?: Mat; kind?: string }
 export const kindOf = (h: House) => h.shape ?? 'gable';
@@ -107,6 +123,9 @@ export function raised({ kit, scrawled = 0 }: Dress, house: House, plot: Plot, s
   return scrawled && seeded(seed + 1)() < scrawled ? scrawl(parts) : parts;
 }
 
+/** What a house has grown at its back, and what of its yard that takes. */
+export const added = ({ kit }: Dress, parts: readonly Placed[], plot: Plot, yard: number, seed: number): Grown => wing(kitOf(kit)!, parts, plot, yard, seed);
+
 /** Parts that only raise the ground in the gallery. */
 const MADE = /:(yard|terrace|terrace-glacis)$/;
 /** A named building as it stands at a date, for `Builder.build()`. Its yards are left out: a flat sheet would part from a slope, so towns lay their own. */
@@ -115,7 +134,7 @@ export function standing(id: string, now?: When): Placed[] {
   for (const kit of allKits) {
     const it = kit.buildings.find((k) => k.id === id), moat = it?.moat;
     if (!it) continue;
-    let parts = is === 'gone' ? [] : raiseBuilding(kit, it).filter((p) => (!p.when || stateOf(p.when, now) === 'as-drawn') && p.shape !== 'common:yard' && !p.shape.endsWith(':yard'));
+    let parts = is === 'gone' ? [] : raiseBuilding(kit, it).filter((p) => isThere(p.when, now) && p.shape !== 'common:yard' && !p.shape.endsWith(':yard'));
     if (moat) {
       const middle = moat.back === undefined ? 0 : (it.ground[1] / 2 + moat.back) / 2;
       parts = parts.filter((p) => p.z > (moat.back ?? -Infinity) && !MADE.test(p.shape) && !(p.shape.endsWith('strip') && p.z + p.d / 2 > moat.far + 1) && !(p.shape.endsWith('strip') && p.z - p.d / 2 < moat.near - 1)).map((p) => ({ ...p, z: p.z - middle, up: p.up - moat.deep }));

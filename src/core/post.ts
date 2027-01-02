@@ -1,4 +1,4 @@
-import { DepthTexture, HalfFloatType, NodeMaterial, QuadMesh, RenderTarget, Vector2, type PerspectiveCamera, type Scene, type WebGPURenderer } from 'three/webgpu';
+import { DepthTexture, FloatType, HalfFloatType, NodeMaterial, QuadMesh, RenderTarget, Vector2, type PerspectiveCamera, type Scene, type WebGPURenderer } from 'three/webgpu';
 import { sRGBTransferEOTF, texture, uv, vec4 } from 'three/tsl';
 import type { Quality, StylePack } from '../contracts';
 import { styledMaterial, type V3 } from './shader';
@@ -16,10 +16,10 @@ export class Post {
     if (this.active) (this.quad.material as NodeMaterial).dispose();
     this.active = !!shade.post;
     if (!shade.post) return;
-    const { texture: picture, depthTexture } = (this.target ??= new RenderTarget(1, 1, { type: HalfFloatType, depthTexture: new DepthTexture(1, 1), samples: 4 }));
+    const { texture: picture, depthTexture } = (this.target ??= new RenderTarget(1, 1, { type: HalfFloatType, depthTexture: new DepthTexture(1, 1, FloatType), samples: 4 }));
     const m = styledMaterial({
       clip: vec4(0), depthTest: false, depthWrite: false, // the clip position is QuadMesh's own, below
-      color: () => vec4(shade.post!(uv(), (at) => sRGBTransferEOTF(texture(picture, at).rgb) as V3, (at) => texture(depthTexture!, at).r), 1),
+      color: () => vec4(shade.post!(uv(), (at) => sRGBTransferEOTF(texture(picture, at).rgb) as V3, (at) => texture(depthTexture!, at).r.oneMinus()), 1),
     });
     m.vertexNode = null;
     this.quad.material = m;
