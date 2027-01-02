@@ -45,6 +45,14 @@ const vessel = (m: Model, profile: readonly (readonly [number, number])[], sides
 };
 const book = (m: Model, x: number, w: number, h: number, d: number, tone: number, lean = 0) => { const at = (u: number, v: number, z: number): V => [x + u + lean * v, v, z]; m.at(tone).quad(at(0, 0, d), at(w, 0, d), at(w, h, d), at(0, h, d)).at(tone * 0.8).quad(at(w, 0, d), at(w, 0, 0), at(w, h, 0), at(w, h, d)).quad(at(0, 0, 0), at(0, 0, d), at(0, h, d), at(0, h, 0)).at(1.6).quad(at(0, h, d * 0.94), at(w, h, d * 0.94), at(w, h, 0), at(0, h, 0)).at(tone * 0.6).quad(at(w, 0, 0), at(0, 0, 0), at(0, h, 0), at(w, h, 0)); };
 
+const plankDoor = (m: Model) => { for (let i = 0; i < 5; i++) { m.at(0.9 + 0.12 * chance(i, 12)); const x = -2.5 + i; m.quad([x, 0, 0.05], [x + 1, 0, 0.05], [x + 1, 8, 0.05], [x, 8, 0.05]); } m.at(0.5); for (const y of [1.4, 6.2]) m.quad([-2.3, y, 0.07], [1.9, y, 0.07], [1.9, y + 0.3, 0.07], [-2.3, y + 0.3, 0.07]); };
+const panelled = (n: number) => (m: Model) => {
+  const flat = (x0: number, y0: number, x1: number, y1: number, z: number) => m.quad([x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]), r = 2.2;
+  m.at(0.95); flat(-2.25, 0, 2.25, 7.5, 0.05); m.at(0.45); flat(-0.04, 0, 0.04, 7.3, 0.07);
+  for (const a of [-2.05, 0.15]) for (const [y0, y1] of [[0.4, 2.2], [2.6, 4.6], [5, 6.9]]) { m.at(0.72); flat(a, y0, a + 1.9, y1, 0.07); m.at(1.12); flat(a + 0.2, y0 + 0.22, a + 1.7, y1 - 0.22, 0.09); }
+  m.at(0.28); for (let i = 0; i < n; i++) { const p = (k: number): [number, number, number] => [r * Math.cos((k / n) * Math.PI), 7.5 + r * Math.sin((k / n) * Math.PI), 0.06]; m.tri([0, 7.5, 0.06], p(i), p(i + 1)); }
+  m.at(0.7); flat(-2.25, 7.25, 2.25, 7.55, 0.08);
+};
 export const furniture: Forms = {
   // ---------- To sit at and on ----------
   /** A long table of thick boards on two trestles. */
@@ -204,6 +212,12 @@ export const furniture: Forms = {
   'sleeping-cat': { size: [1.3, 0.55, 1], stretch: 1.3, fine: (m) => { m.at(1); cushion(m, 0, 0.24, 0, 0.56, 0.26, 0.42, 0.1); cushion(m, -0.38, 0.3, 0.26, 0.2, 0.17, 0.18, 0.4); for (const s of [-1, 1]) m.at(0.85).lathe([[0.06, 0.42], [0, 0.55]], 4, undefined, -0.38 + s * 0.1, 0.24); for (let i = 0; i < 7; i++) { const a = 0.5 + i * 0.32, b = a + 0.34; m.at(i % 2 ? 0.78 : 1).beam([0.56 * Math.cos(a), 0.09, 0.46 * Math.sin(a)], [0.56 * Math.cos(b), 0.09, 0.46 * Math.sin(b)], 0.13); } }, plain: (m) => m.at(0.92).lathe([[0.46, 0], [0.5, 0.2], [0.3, 0.44], [0, 0.5]], 8).at(0.95).lathe([[0.15, 0.2], [0.17, 0.35], [0, 0.48]], 5, undefined, -0.38, 0.26) },
 
   // ---------- Joinery ----------
+  /** Plaster under the slope of a roof, its back to the low wall: three feet up it starts to lean into the room. */
+  'attic-slope': { size: [5, 8, 6], stretch: 3, plain: 'bare', fine: (m) => m.at(0.95).quad([-2.5, 3, 0], [2.5, 3, 0], [2.5, 8, 6], [-2.5, 8, 6]).at(0.85).tri([-2.5, 3, 0], [-2.5, 8, 6], [-2.5, 8, 0]).tri([2.5, 3, 0], [2.5, 8, 0], [2.5, 8, 6]) },
+  /** A door painted flat on the outside of a house that one can walk into, where its leaf has to lie in one plane: docs/ROOMS.md. */
+  'flat-door': { size: [5, 8, 0.2], stretch: 2, fine: plankDoor, plain: plankDoor },
+  /** The same of two panelled leaves under a fan of glass, for a doorway with a round head. */
+  'flat-door-arched': { size: [4.6, 9.8, 0.2], stretch: 1.3, fine: panelled(10), plain: panelled(5) },
   /** The leaf of a plank door, seen from both sides, its back at z = 0. */
   'door-leaf': { size: [3.5, 7, 0.24], stretch: [1.5, 1.5, 1.5], fine: (m) => { for (let i = 0; i < 5; i++) m.at(0.95 + 0.14 * chance(i, 8)).box(-1.75 + i * 0.7 + 0.01, 0.06, 0.05, -1.05 + i * 0.7 - 0.01, 7, 0.17); for (const y of [1.3, 5.6]) m.at(0.38).plate([[-1.7, y - 0.13], [0.9, y - 0.07], [1.2, y - 0.2], [1.5, y], [1.2, y + 0.2], [0.9, y + 0.07], [-1.7, y + 0.13]], 0.17, 0.23); m.at(0.35).slab(1.15, 3.3, 0.17, 1.45, 3.9, 0.22).at(0.5).slab(-1.75, 3.35, 0.17, 1, 3.65, 0.24); for (const y of [0.9, 3.4, 5.9]) m.at(0.84).box(-1.7, y, 0, 1.7, y + 0.42, 0.06, 'f'); m.at(0.84).beam([-1.5, 1.3, 0.03], [1.5, 3.4, 0.03], 0.4, 0.06, false).beam([-1.5, 3.8, 0.03], [1.5, 5.9, 0.03], 0.4, 0.06, false); }, plain: (m) => m.at(0.98).box(-1.75, 0.06, 0.03, 1.75, 7, 0.18) },
   /** The same beside a stair that climbs along +x by 0.69 of its run. Its foot is that of the first step. */
