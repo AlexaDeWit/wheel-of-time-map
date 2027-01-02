@@ -2,7 +2,7 @@
 // what that does to the land. What the novels say about it is under "The seasons" in docs/TIME.md.
 import { SUMMER, type Patch, type Weather } from '../core/season';
 import { stateOf, SUBJECTS } from './changes';
-import type { State, When } from './when';
+import { at, type State, type When } from './when';
 
 const FULL = { dead: 1, bare: 1, fields: 1 };
 /** By subject and how it stands. Where several hold, the worst of each counts. */
@@ -40,5 +40,7 @@ const ROUND: Record<string, { is: State | readonly State[]; kind: Patch['kind'];
   'mora-dammed': { is: 'dry', kind: 'drained', miles: 9.05, by: [4.6, 5.5] },
   'thakandar-war': { is: 'bloom', kind: 'green', miles: 11 },
 };
-export const patchesOn = (now: When): { place: string; kind: Patch['kind']; miles: number; by?: readonly [number, number] }[] =>
-  Object.entries(ROUND).filter(([id, { is, of = id }]) => [is].flat().includes(stateOf(of, now))).map(([id, { kind, miles, by, of = id }]) => ({ place: SUBJECTS[of].place, kind, miles, ...(by && { by }) }));
+/** Gardens that somebody keeps green. An Aes Sedai has made the Queen's bloom in the winter of the opening (EotW 40). In the drought nobody does (LoC 9). Only what stands on the palace's hill is hers, so `over` is how many feet above the town it begins. */
+const TENDED = [{ place: 'caemlyn', kind: 'tended', miles: 0.1, over: 17, until: at('EotW', 53) }] as const;
+export const patchesOn = (now: When): { place: string; kind: Patch['kind']; miles: number; by?: readonly [number, number]; over?: number }[] =>
+  [...TENDED.filter((t) => now < t.until).map(({ until: _, ...t }) => t), ...Object.entries(ROUND).filter(([id, { is, of = id }]) => [is].flat().includes(stateOf(of, now))).map(([id, { kind, miles, by, of = id }]) => ({ place: SUBJECTS[of].place, kind, miles, ...(by && { by }) }))];

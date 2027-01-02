@@ -35,11 +35,12 @@ export class Landing {
     this.wait = null;
   }
 
-  /** Without a point: the chief town near the middle of the screen, else the ground there. */
-  land(p?: XY): Promise<void> {
+  /** Without a point: the chief town near the middle of the screen, else the ground there. With a heading: right there, in no street. */
+  land(p?: XY, heading?: number): Promise<void> {
     const { rig } = this;
     this.cancel();
     if (rig.clear > 0.05) this.from = clamp(rig.clear, 0.3, 3);
+    if (p && heading !== undefined) return rig.flyTo(p, { land: heading });
     const asked = p ?? this.aim(), goal = this.goalAt(asked), spot = this.spotFor(goal), { town } = goal;
     const here = this.miles(rig.pos, goal.p) < 2 && rig.clear < 3; // towns far away forget their streets, but not where they stood
     if (spot || !town || !isTown(town) || (here && footprints.has(town.id))) return this.down(goal, spot);
