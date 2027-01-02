@@ -102,12 +102,14 @@ export interface Roads {
   sides: [P2[], P2[]];
 }
 /** Lays the roads to the gates, `main` feet wide, and the market where they meet. `heart` is how much room is wanted there, as a radius. `round`: something
- *  stands in the middle, and the market lies all round it. */
-export function roadsOf(b: Builder, R: number, edge: (a: number) => number, gates: readonly number[], armAt: (g: number) => P2[] | undefined, arms: readonly Arm[], heart: number, round: boolean, main: number): Roads {
-  const { rng } = b, near = arms.length && !round && Math.hypot(...arms[0].pts[0]) < R * 0.35 ? arms[0].pts[0] : [0, 0] as P2, at: P2 = [near[0], near[1]];
+ *  stands in the middle, and the market lies all round it. `meet` is where they meet, if that isn't in the middle: a big square then, about as broad as it is long. */
+export function roadsOf(b: Builder, R: number, edge: (a: number) => number, gates: readonly number[], armAt: (g: number) => P2[] | undefined, arms: readonly Arm[], heart: number, round: boolean, main: number, meet?: readonly [number, number]): Roads {
+  const { rng } = b, near = meet ? [meet[0], meet[1]] as P2 : arms.length && !round && Math.hypot(...arms[0].pts[0]) < R * 0.35 ? arms[0].pts[0] : [0, 0] as P2, at: P2 = [near[0], near[1]];
   const outer = (g: number): P2 => [R * edge(g) * 1.02 * Math.cos(g), R * edge(g) * 1.02 * Math.sin(g)];
   const all = gates.map((g): P2[] => {
-    const arm = armAt(g), sway = b.between(-0.13, 0.13), wave = b.between(-0.03, 0.03), wind = rng() * TAU, to = outer(g), dx = to[0] - at[0], dz = to[1] - at[1];
+    let arm = armAt(g);
+    const sway = b.between(-0.13, 0.13), wave = b.between(-0.03, 0.03), wind = rng() * TAU, to = outer(g), dx = to[0] - at[0], dz = to[1] - at[1];
+    if (arm && meet) { let k = 0; arm.forEach((p, i) => { if (len(p, at) < heart * 1.5) k = i + 1; }); arm = k < arm.length ? arm.slice(k) : [to]; } // from where it leaves the square
     if (arm) { const end = arm.findIndex(([x, z]) => Math.hypot(x, z) > R * edge(Math.atan2(z, x)) * 1.02), own = end < 0 ? arm : arm.slice(0, end + 1); return even(len(own[0], at) > 2 ? [at, ...own] : own, 60); }
     return Array.from({ length: 13 }, (_, i): P2 => { const t = i / 12, off = sway * Math.sin(t * Math.PI) + wave * Math.sin(t * 9 + wind) * Math.sin(t * Math.PI); return [at[0] + dx * t - dz * off, at[1] + dz * t + dx * off]; });
   });
@@ -117,14 +119,14 @@ export function roadsOf(b: Builder, R: number, edge: (a: number) => number, gate
   for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) { const bend = Math.PI - Math.abs(((bearing(all[i]) - bearing(all[j]) + Math.PI * 3) % TAU) - Math.PI); if (bend < best) { best = bend; pair = [i, j]; } }
   const ways = [all[pair[0]], all[pair[1]], ...all.filter((_, i) => !pair.includes(i))];
 
-  const road = main / 2 + 2, dice = rng(), sides: [P2[], P2[]] = [[], []], skew = b.between(-0.4, 0.4);
+  const road = main / 2 + 2, dice = meet ? 1 : rng(), sides: [P2[], P2[]] = [[], []], skew = b.between(-0.4, 0.4);
   if (round) {
     // All the way round what stands in the middle. Each half runs from where one road comes in to where the other does.
     const [p, q] = [ways[0], ways[1]].map((w) => { const hit = even(w, 12).find((v) => len(v, at) > heart)!; return Math.atan2(hit[1] - at[1], hit[0] - at[0]); }), turn = (((q - p) % TAU) + TAU) % TAU, bump = rng() * TAU;
     for (const [k, sweep] of [[0, turn], [1, turn - TAU]] as const) for (let i = 0; i <= 14; i++) { const a = p + (sweep * i) / 14, r = heart * (i % 14 ? 1 + 0.07 * Math.sin(3 * a + bump) : 1); sides[k].push([at[0] + r * Math.cos(a), at[1] + r * Math.sin(a)]); }
   } else {
     // How far it reaches to either side of the road, from one end (0) to the other (1).
-    const room = Math.PI * heart * heart * 0.8, far = Math.sqrt(room) * (dice < 0.4 ? b.between(0.95, 1.2) : dice < 0.7 ? b.between(0.75, 0.95) : b.between(0.6, 0.7)), wide = room / (2 * far), lean = b.pick([0.5, 0.78, 0.22, 0.9, 0.1]), flat = (t: number) => Math.min(1, Math.min(t, 1 - t) / 0.09);
+    const room = Math.PI * heart * heart * 0.8, far = Math.sqrt(room) * (dice < 0.4 ? b.between(0.95, 1.2) : dice < 0.7 ? b.between(0.75, 0.95) : b.between(0.6, 0.7)), wide = room / (2 * far), lean = meet ? 0.5 : b.pick([0.5, 0.78, 0.22, 0.9, 0.1]), flat = (t: number) => Math.min(1, Math.min(t, 1 - t) / 0.09);
     const shape = dice < 0.4 ? (t: number) => Math.sin(Math.PI * t ** (1 + skew)) ** 0.7 * 1.2 : dice < 0.7 ? (t: number) => (skew > 0 ? t : 1 - t) ** 0.8 * 1.7 * Math.min(1, (skew > 0 ? 1 - t : t) / 0.07) : flat, p = rng() * TAU;
     const line = [...[...even(ways[0], 12)].reverse(), ...even(ways[1], 12).slice(1)], mid = even(ways[0], 12).length - 1, n = Math.max(3, Math.round(far / 12));
     for (let k = Math.max(1, mid - n); k <= Math.min(line.length - 2, mid + n); k++) {
@@ -133,6 +135,8 @@ export function roadsOf(b: Builder, R: number, edge: (a: number) => number, gate
       sides[1].push([line[k][0] - ((bz - az) / l) * Math.max(road, full * (1 - lean) / wave), line[k][1] + ((bx - ax) / l) * Math.max(road, full * (1 - lean) / wave)]);
     }
   }
+  // Where the road through a broad square bends, its edge would double back.
+  if (meet) for (const side of sides) for (let i = 1; i < side.length - 1;) { const [p, q, r] = [side[i - 1], side[i], side[i + 1]], on = (q[0] - p[0]) * (r[0] - q[0]) + (q[1] - p[1]) * (r[1] - q[1]); if (on < len(p, q) * len(q, r) * 0.5) { side.splice(i, 1); i = Math.max(1, i - 1); } else i++; }
   const ring = [...sides[0], ...[...sides[1]].reverse()];
   return { ways, at, sides, market: { ring, turn: boxOf(ring).turn, chief: true } };
 }

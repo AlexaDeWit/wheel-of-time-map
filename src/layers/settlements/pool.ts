@@ -191,9 +191,14 @@ export function stockedNow(...of: Parameters<typeof stocked>): Stock { for (cons
 
 /** How much of a stock to draw, by use. */
 export interface Show { houses: number; quarters?: number; wards?: number; walls: number; fields: number; ground: number }
-/** Blocks on the card at once: all of a great city, and everything near the camera in full, with some to spare for a
- *  turn of the head. A street in Tar Valon shows 8,500 on low and 15,000 on high, and a full turn in Caemlyn needs 18,500 and 23,000. Each takes 2.5 KB. */
-const BLOCKS = { low: 20_000, mid: 24_000, high: 30_000 } as const;
+/** Blocks there can be on the card at once: all of a great city, and everything near the camera in full, with some to spare for a
+ *  turn of the head. A street in Tar Valon shows 8,500 on low and 15,000 on high, and a full turn in Caemlyn needs 18,500 and 23,000. Each
+ *  takes 2.5 KB, so there is room for START of them until a city needs more. */
+const BLOCKS = { low: 20_000, mid: 24_000, high: 30_000 } as const, START = 4_000;
+/** Frames with little in sight before the card gives back the room that a city took. */
+const CALM = 600;
+/** Milliseconds after which a block that does not show may make way before more room is made. */
+const PAST = 15_000;
 
 /** The blocks of a stock that it takes to show so much of it. */
 function blocksOf(s: Stock, show: Show): number[] {
@@ -207,7 +212,7 @@ function blocksOf(s: Stock, show: Show): number[] {
 }
 
 /** How much there can be on the card. */
-export const roomOn = (tier: keyof typeof BLOCKS) => ({ slots: BLOCKS[tier], perSlot: BLOCK, own: PART / 4, most: KINDS });
+export const roomOn = (tier: keyof typeof BLOCKS) => ({ slots: BLOCKS[tier], start: START, perSlot: BLOCK, own: PART / 4, most: KINDS });
 export class Pool {
   readonly picked: Picked;
   private readonly kinds = new Map<string, number>();
@@ -225,6 +230,11 @@ export class Pool {
   private readonly stocks = new Set<Stock>();
   private now = 0;
   private some = false;
+  private calm = 0;
+  /** What `now` was the last time PAST had gone by, and the time before that: what was used no later is some time ago. */
+  private marked = 0; private before = -1; private clock = 0;
+  /** Kinds that nobody claims any more, whose shapes the card may forget. */
+  private readonly loose = new Set<number>();
   constructor(private readonly ctx: Pick<Ctx, 'renderer' | 'camera' | 'scene' | 'quality'>, private style: StylePack, private readonly mostKinds = KINDS) {
     const { tier } = ctx.quality;
     dyeTrees(style); dyeTurf(style);
@@ -248,7 +258,7 @@ export class Pool {
   claim(names: readonly string[], uses: Iterable<number>): Claim {
     const kinds: number[] = [], mine: number[] = [];
     for (const n of uses) { const k = this.kind(names[n]); kinds[n] = k; if (k >= 0) mine.push(k); }
-    return { kinds, free: () => { for (const k of mine.splice(0)) this.claims[k]--; } };
+    return { kinds, free: () => { for (const k of mine.splice(0)) if (!--this.claims[k]) this.loose.add(k); } };
   }
   private ready(key: string): number {
     const known = this.kinds.get(key);
@@ -290,9 +300,10 @@ export class Pool {
   bring(s: Stock, show: Show, most: number): number {
     let sent = 0;
     this.stocks.add(s);
+    this.now++;
     for (const b of blocksOf(s, show)) {
       if (sent === most) break;
-      if (s.slots[b] >= 0 && !s.stale[b]) continue;
+      if (s.slots[b] >= 0 && !s.stale[b]) { s.used[b] = this.now; continue; }
       if (s.slots[b] < 0 && (s.slots[b] = this.room(s)) < 0) break;
       s.used[b] = ++this.now;
       this.send(s, b);
@@ -301,7 +312,10 @@ export class Pool {
     return sent;
   }
   private hold({ has, first }: Stock, b: number, by: number) { for (let i = first[b], end = first[b + 1]; i < end; i++) this.held[has[i]] += by; }
-  /** A place for a block. When all are taken, what has not shown for longest makes way. */
+  /** How many blocks show. */
+  private showing(): number { let n = 0; for (const s of this.stocks) n += s.shown.length; return n; }
+  /** A place for a block. When all are taken, what was left some time ago makes way. Without that there is more room made, up to a limit,
+   *  and then what has not shown for longest makes way. */
   private room(mine: Stock): number {
     const slot = this.picked.take();
     if (slot >= 0) return slot;
@@ -314,8 +328,10 @@ export class Pool {
       s.slots.forEach((at, b) => { if (at >= 0 && !on.has(b)) { idle.push([s.used[b], s, b]); held++; } });
       if (!held) this.stocks.delete(s);
     }
+    const share = Math.ceil(this.picked.room / 20), past = idle.filter(([used]) => used <= this.before);
+    if (past.length < share && this.picked.grow(this.ctx.renderer)) return this.picked.take();
     idle.sort((a, b) => a[0] - b[0]);
-    for (const [, s, b] of idle.slice(0, Math.ceil(this.picked.rows.length / ROW / 20))) { this.picked.give(s.slots[b]); s.slots[b] = -1; }
+    for (const [, s, b] of past.length < share ? idle.slice(0, share) : past) { this.picked.give(s.slots[b]); s.slots[b] = -1; }
     return this.picked.take();
   }
   /** Takes a stock off the card for good. */
@@ -350,12 +366,34 @@ export class Pool {
     await this.picked.counted(this.ctx.renderer);
     return this.picked.triangles / cap;
   }
+  /** Lets go of what the card holds and no town in sight needs: shapes, and after a while the room that a city took. */
+  private tidy() {
+    for (const k of this.loose) { // nothing shows them now, and if they are claimed again three.js sends them again
+      if (this.held[k] > 0 || this.making.has(this.picked.meshes[k].material as Material)) continue; // three.js would make its shader now
+      this.loose.delete(k);
+      if (!this.claims[k]) for (let i = k; i < k + this.places[k]; i++) this.picked.meshes[i].geometry.dispose();
+    }
+    const time = performance.now();
+    if (time > this.clock + PAST) { this.clock = time; this.before = this.marked; this.marked = this.now; }
+    if (this.picked.room <= START || this.showing() > START / 8) { this.calm = 0; return; }
+    if (++this.calm < CALM) return;
+    this.calm = 0;
+    for (const s of this.stocks) { const on = new Set(s.shown); if (s.slots.some((at, b) => at >= 0 && !on.has(b) && s.used[b] > this.before)) return; } // sent ahead for a town that is about to show
+    const rows = this.picked.rows;
+    this.picked.clear(this.ctx.renderer);
+    for (const s of this.stocks) {
+      const were = s.slots.slice();
+      s.slots.fill(-1);
+      for (const b of s.shown) { const at = (s.slots[b] = this.picked.take()); this.picked.rows.set(rows.subarray(were[b] * ROW, (were[b] + 1) * ROW), at * ROW); this.send(s, b); }
+    }
+  }
   /** Lets the card pick. Once a frame, after place(). */
   flush(camera: Camera, view: Frustum) {
     uEyeY.value = camera.position.y;
     uFine.value = (camera.projectionMatrix.elements[5] * this.ctx.renderer.getDrawingBufferSize(size).y) / 2 / UNSEEN[this.ctx.quality.tier]; // pixels to a radian
     uTrees.value.fromArray(TREES).multiplyScalar(uSeen.value);
     view.planes.forEach(({ normal: n, constant }, i) => sides[i].set(n.x, n.y, n.z, constant + n.dot(camera.position)));
+    this.tidy();
     if (!this.some) { this.picked.rest(); return; }
     this.some = false;
     this.picked.flush(this.ctx.renderer);

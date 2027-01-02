@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import type { Place } from '../../contracts';
-import { choose } from './dress';
+import { grownHouse } from './years';
 import { planTown, type Town } from './plan';
 import { seeded } from './random';
 import type { House } from '../../kits/format';
@@ -13,7 +13,7 @@ function mix(town: Town, quarter?: string) {
   const rng = seeded(7), kinds = new Map<string, number>(), floors = new Map<number, number>();
   let all = 0;
   for (const h of town.homes) if (h.dress && !h.hall && (!quarter || h.dress.quarter === quarter)) for (let i = 0; i < h.count; i++) {
-    const id = i ? choose(rng, h.dress, { storeys: h.storeys, row: h.count > 1, w: h.w / h.count, body: h.body, roof: h.roof, kind: h.kind }).id : h.house!;
+    const id = grownHouse(h, i, rng).house!.id;
     kinds.set(id, (kinds.get(id) ?? 0) + 1); floors.set(h.storeys, (floors.get(h.storeys) ?? 0) + 1); all++;
   }
   return { kind: (id: string) => (kinds.get(id) ?? 0) / all, floors: (n: number) => (floors.get(n) ?? 0) / all, most: Math.max(...kinds.values()) / all, kinds, all };
@@ -46,7 +46,7 @@ const FILLED: [kit: string, towns: string[], villagesOf?: string][] = [
   ['cairhien', ['cairhien-city', 'eianrod'], 'cairhienin'],
   ['tear', ['tear-city', 'godan'], 'tairen'],
   ['altaran', ['ebou-dar', 'so-tehar']],
-  ['altaran-inland', ['maderin', 'jurador', 'salidar', 'nor-chasen']],
+  ['altaran-inland', ['maderin', 'jurador', 'cormaed', 'nor-chasen']],
   ['murandian', ['lugard', 'remen', 'hinderstap'], 'murandian'],
   ['domani', ['bandar-eban', 'katar'], 'domani'],
   ['taraboner', ['tanchico', 'elmora', 'serana']],

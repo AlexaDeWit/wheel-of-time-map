@@ -3517,11 +3517,11 @@
      "dir": "E"
     }
    ],
-   "look": "The houses are built of stones that a river has rounded, and roofed with thatch. There are three inns, all of them stone. The streets are only earth.",
+   "look": "The forest has walked back into Salidar. Its houses were built of stones that a river had rounded, and trees now lean on their walls and stand between them, yet three stone inns still rise square along what used to be the street.",
    "landmarks": [
     {
      "name": "The Little Tower",
-     "look": "Former inn used as the rebel Aes Sedai's hall"
+     "look": "The largest of the three old inns"
     }
    ],
    "changes": [
@@ -6724,6 +6724,226 @@
     {
      "book": "LoC",
      "ch": 38
+    }
+   ],
+   "confidence": "medium",
+   "stated": true
+  },
+  {
+   "id": "show-sienda",
+   "name": "Valan Luca’s menagerie near Sienda",
+   "kind": "place",
+   "type": "other",
+   "region": "amadicia",
+   "importance": 4,
+   "status": "inhabited",
+   "rel": [
+    {
+     "to": "sienda",
+     "how": "near",
+     "dir": "W",
+     "src": [
+      {
+       "book": "TFoH",
+       "ch": 13
+      }
+     ]
+    }
+   ],
+   "look": "The lion dozes and his two mates pace, each cage filling the back of a wagon, and a rope has been strung between two poles ten paces high. A tall man in a red silk cloak bows to anybody who passes in a good coach.",
+   "terrain": "A clearing by the road, among trees.",
+   "src": [
+    {
+     "book": "TFoH",
+     "ch": 13
+    },
+    {
+     "book": "TFoH",
+     "ch": 17
+    }
+   ],
+   "confidence": "medium",
+   "stated": true
+  },
+  {
+   "id": "show-samara",
+   "name": "Valan Luca’s menagerie outside Samara",
+   "kind": "place",
+   "type": "other",
+   "region": "ghealdan",
+   "importance": 4,
+   "status": "inhabited",
+   "rel": [
+    {
+     "to": "samara",
+     "how": "near",
+     "dir": "N",
+     "src": [
+      {
+       "book": "TFoH",
+       "ch": 37
+      }
+     ]
+    }
+   ],
+   "look": "Half a mile from the walls of Samara, as near as the governor will have it, a tall canvas fence rambles through the meadow. Handlers at the ropes take each coin in a glass pitcher, under a red sign with gold writing. Two other menageries have put up their own canvas close by.",
+   "terrain": "A wide meadow where the grass has gone brown.",
+   "src": [
+    {
+     "book": "TFoH",
+     "ch": 37
+    },
+    {
+     "book": "TFoH",
+     "ch": 38
+    },
+    {
+     "book": "TFoH",
+     "ch": 40
+    },
+    {
+     "book": "TFoH",
+     "ch": 47
+    }
+   ],
+   "confidence": "medium",
+   "stated": true
+  },
+  {
+   "id": "show-ebou-dar",
+   "name": "Valan Luca’s show outside Ebou Dar",
+   "kind": "place",
+   "type": "other",
+   "region": "altara",
+   "importance": 4,
+   "status": "inhabited",
+   "rel": [
+    {
+     "to": "ebou-dar",
+     "how": "near",
+     "dir": "N",
+     "src": [
+      {
+       "book": "CoT",
+       "ch": 2
+      }
+     ]
+    }
+   ],
+   "look": "A wide blue banner flaps between its poles a hundred paces from the Great North Road, in red letters that can be read from there. Behind it a canvas wall goes round as much ground as a good-sized village needs, with streets, stages and washing on lines.",
+   "terrain": "Low hills along the Great North Road, two miles from the city.",
+   "src": [
+    {
+     "book": "WH",
+     "ch": 15
+    },
+    {
+     "book": "CoT",
+     "ch": 2
+    },
+    {
+     "book": "CoT",
+     "ch": 3
+    }
+   ],
+   "confidence": "medium",
+   "stated": true
+  },
+  {
+   "id": "show-jurador",
+   "name": "Valan Luca’s show at Jurador",
+   "kind": "place",
+   "type": "other",
+   "region": "altara",
+   "importance": 4,
+   "status": "inhabited",
+   "rel": [
+    {
+     "to": "jurador",
+     "how": "near",
+     "dir": "W",
+     "src": [
+      {
+       "book": "CoT",
+       "ch": 29
+      }
+     ]
+    }
+   ],
+   "look": "The show has pitched beside the road outside the gates of Jurador, and the town can’t stay away. Men with cudgels mind the way in. Past them, all down the main street, people stand gaping at four acrobats on one another’s shoulders and at women who can tie themselves in knots.",
+   "terrain": "A field by the road, near the walls of a town that lives on salt.",
+   "src": [
+    {
+     "book": "CoT",
+     "ch": 29
+    },
+    {
+     "book": "KoD",
+     "ch": 7
+    }
+   ],
+   "confidence": "medium",
+   "stated": true
+  },
+  {
+   "id": "show-runnien-crossing",
+   "name": "Valan Luca’s show at Runnien Crossing",
+   "kind": "place",
+   "type": "other",
+   "region": "altara",
+   "importance": 4,
+   "status": "inhabited",
+   "rel": [
+    {
+     "to": "runnien-crossing",
+     "how": "near",
+     "dir": "SW",
+     "src": [
+      {
+       "book": "KoD",
+       "ch": 8
+      }
+     ]
+    }
+   ],
+   "look": "The canvas has gone up in a clearing by the river, where the animals can be watered. Before the Mayor has walked over to see it, every wagon is in its place and the blue banner hangs across the way in.",
+   "terrain": "A clearing by a small river with a stone bridge.",
+   "src": [
+    {
+     "book": "KoD",
+     "ch": 8
+    }
+   ],
+   "confidence": "medium",
+   "stated": true
+  },
+  {
+   "id": "show-maderin",
+   "name": "Valan Luca’s show at Maderin",
+   "kind": "place",
+   "type": "other",
+   "region": "altara",
+   "importance": 4,
+   "status": "inhabited",
+   "rel": [
+    {
+     "to": "maderin",
+     "how": "near",
+     "dir": "SW",
+     "src": [
+      {
+       "book": "KoD",
+       "ch": 11
+      }
+     ]
+    }
+   ],
+   "look": "Farms and olive groves come right up to the walls of Maderin. Valan Luca has haggled with a farmer for the one pasture that lay idle, and grumbles that the price would buy a flock of goats.",
+   "terrain": "A pasture that lay idle, just outside the town.",
+   "src": [
+    {
+     "book": "KoD",
+     "ch": 11
     }
    ],
    "confidence": "medium",

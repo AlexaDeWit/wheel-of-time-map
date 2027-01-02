@@ -8,12 +8,14 @@ import { ruin, type Decay } from '../../kits/ruin';
 import { BARE, STONE, TURF } from '../../kits/old-stones/stuffs';
 import { Way } from '../../core/ways';
 import { stateOf } from '../../story/changes';
+import { alcairDal } from './alcair-dal';
 import { digPit } from './dig';
 import { floorsOf, onFloor, standing } from './dress';
 import { dumaisWells } from './fields-of-battle';
 import { greenMansGarden } from './green-mans-garden';
 import { LONE } from './lone-places';
 import { merrilor } from './merrilor';
+import { PITCHES, lucasShow } from './show';
 import { sistersCamp } from './sisters-camps';
 import type { Builder, P2, Street } from './plan';
 import { hashText } from './random';
@@ -57,16 +59,18 @@ function roadBy(b: Builder): P2 | undefined {
 const sunk = (parts: readonly Placed[], deep: number) => parts.filter((p) => !p.shape.startsWith('tree-')).map((p) => ({ ...p, up: p.up - deep }));
 
 /** Where somebody lands, and the ground that the wood keeps clear of, if not all of it. */
-export interface Found { stand: P2; clear?: { x: number; z: number; r: number; /** Trees keep off it, but not grass and flowers. */ grassy?: boolean }[]; /** Where people walk. */ streets?: Street[] }
+export interface Found { stand: P2; clear?: { x: number; z: number; r: number; /** Trees keep off it, but not grass and flowers. */ grassy?: boolean }[]; /** Where people walk. */ streets?: Street[]; /** Who has a place of their own there: see Walk in spot.ts. */ posts?: Float32Array<ArrayBuffer> }
 
 /** Trees and low green things don't wait to be near: they are what a clearing looks like from above. */
 export function* lone(b: Builder, place: string): Generator<void, Found> {
   const { stands, radius, open, road, left, dig } = LONE[place], clear: Found['clear'] = [], dug = dig && (!dig.after || stateOf(dig.after, b.set.now) === 'gone');
   if (place === 'river-kings') return yield* kings(b);
   if (place === 'dumais-wells') return yield* dumaisWells(b);
+  if (place === 'alcair-dal') return yield* alcairDal(b);
   if (place.startsWith('rebel-') || place === 'salidar-camp') return yield* sistersCamp(b, place);
   if (place === 'field-of-merrilor') return yield* merrilor(b);
   if (place === 'eye-of-the-world') return yield* greenMansGarden(b);
+  if (place in PITCHES) return yield* lucasShow(b, place, roadBy(b));
   for (const [k, [id, ...spot]] of stands.entries()) {
     yield;
     let [x, z, turn] = spot;

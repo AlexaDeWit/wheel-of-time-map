@@ -12,6 +12,7 @@ import type { Finish, Inside, Rooms, Span } from '../rooms';
 import { GRASS, type Mat } from '../../layers/settlements/kits';
 import { book } from './build';
 import { GILT } from './free-hand';
+import { ringLamp, runner, sconce, stand, tapestry as hangs } from '../furniture/setting';
 import { DARK, REDSTONE, WHITE } from './mats';
 import { PAIR, SHAFT } from './tower-parts';
 
@@ -47,15 +48,8 @@ export const YARD_DOOR = { x: 171.1, w: 4.6, h: 8 } as const, BALCONY = { x: -21
 const WELLS = { from: 211, to: 319, half: 30 } as const;
 
 // ---------- Small things ----------
+const tapestry = (b: Raise, x: number, z: number, turn: number, field: Mat, on: Mat, w?: number, h?: number, y?: number) => hangs(b, x, z, turn, field, field === GOLD ? RED : field === LINEN ? 'sail|blue' : on, w, h, y);
 const lampOn = (r: Rooms, b: Raise, x: number, y: number, z: number, floor: number, strength = 0.8) => { b.put('oil-lamp', 'metal', x, y, z, { shade: 0.9 }).put('lamp-glass', 'glow', x, y + 0.66, z); r.light(x, floor + y + 1.5, z, strength); };
-/** A tall lamp with a mirror, its back to a wall. */
-const stand = (r: Rooms, b: Raise, x: number, z: number, turn: number, floor: number, strength = 1.5, lit = true) => { const o = b.from(x, 0, z, turn); o.put('stand-lamp', GILT, 0, 0, 0, { shade: 1.05 }); if (!lit) return; o.put('candle-flame', 'glow', 0, 5.25, 0.05, { size: [0.3, 0.75, 0.3] }); r.light(x - 1.1 * Math.sin(turn), floor + 6, z + 1.1 * Math.cos(turn), strength); };
-/** A ring of eight lamps, `y` over the floor, on a chain from a ceiling `high` over it. */
-const ringLamp = (r: Rooms, b: Raise, x: number, y: number, z: number, high: number, floor: number, strength: number) => { b.put('ring-lamp', GILT, x, y, z).put('box', IRON, x, y + 5, z, { size: [0.12, high - y - 5, 0.12] }); for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; b.put('candle-flame', 'glow', x + 3.55 * Math.cos(a), y + 0.8, z + 3.55 * Math.sin(a), { size: [0.26, 0.62, 0.26] }); } r.light(x, floor + y + 1.4, z, strength); };
-/** A lamp on an iron bracket, for stone walls far below. */
-const sconce = (r: Rooms, b: Raise, x: number, z: number, turn: number, floor: number, y = 7, strength = 1.1) => { const o = b.from(x, 0, z, turn); o.put('box', IRON, 0, y - 0.2, 0.35, { size: [0.16, 0.16, 0.7] }).put('oil-lamp', 'metal', 0, y, 0.7, { shade: 0.8 }).put('lamp-glass', 'glow', 0, y + 0.66, 0.7); r.light(x - 1.5 * Math.sin(turn), floor + y + 1.1, z + 1.5 * Math.cos(turn), strength); };
-const tapestry = (b: Raise, x: number, z: number, turn: number, field: Mat, on: Mat, w = 9, h = 14, y = 4) => { const figure = field === GOLD ? RED : field === LINEN ? 'sail|blue' : on; const o = b.from(x, 0, z, turn); for (const [part, mat] of [['tapestry-cloth', field], ['tapestry-cloth-figure', figure]] as const) o.put(part, mat, 0, y, 0.1, { size: [w, h, undefined], shade: 0.95 }); };
-const runner = (b: Raise, x0: number, x1: number, z0: number, z1: number, mat: Mat, edge: Mat) => { const X = (x0 + x1) / 2, Z = (z0 + z1) / 2, w = x1 - x0, d = z1 - z0; b.put('box', edge, X, 0, Z, { size: [w, 0.04, d], shade: 0.85 }).put('box', mat, X, 0.03, Z, { size: [w - 0.9, 0.04, d - 0.9], shade: 0.9 }); };
 /** A fire in a hearth whose back is to a wall. */
 const fire = (r: Rooms, o: Raise, x: number, z: number, turn: number, floor: number, k: number, out: number, strength: number) => { o.put('fire-logs', 'wood', 0, 0.3, out * 0.55, { size: [3.6 * k, 1.3 * k, 1.5 * k], shade: 0.8 }).put('flames', 'glow', 0, 1.1 * k, out * 0.6, { size: [3.2 * k, 2 * k, 1.1 * k] }); for (const [d, y, s] of [[out * 0.7, 2, 0.5], [out + 1.8, 2.4, strength]]) r.light(x - d * Math.sin(turn), floor + y, z + d * Math.cos(turn), s); };
 const books = (b: Raise, x: number, z: number, turn: number, rows = 5, w = 5) => { const o = b.from(x, 0, z, turn), dyes: Mat[] = [RED, NAVY, LEAF, `leaf|${Biome.Steppe}`, 'sail|blue', DARK]; o.put('shelves', 'wood', 0, 0, 0, { size: [w, undefined, undefined], shade: 1.1 }); for (let i = 0; i < rows; i++) for (let j = 0; j < 2; j++) o.put('books', dyes[(i * 2 + j + Math.round(Math.abs(x))) % dyes.length], (j - 0.5) * (w / 2.2), 0.35 + i * 1.18, 0.5, { shade: 0.9, size: [w * 0.38, undefined, undefined] }); };

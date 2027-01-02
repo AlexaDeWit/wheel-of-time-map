@@ -6,7 +6,7 @@ import { alone, plotFor, raiseHouse } from '../plots';
 import { behind, type Yard } from './behind';
 import { LIFT, onPosts } from './hall';
 import { parts } from './parts';
-import { TRADES } from './work';
+import { atTheDoor, TRADES } from './work';
 import { waysOf } from './who';
 import { wing } from './wing';
 
@@ -44,6 +44,19 @@ describe('a market hall', () => {
       for (const p of room) if (p.up >= LIFT && p.up < LIFT + 7 && !p.as) { const [rx, rz] = reach(p); expect(Math.abs(p.x) + rx, `${house.id} ${p.shape}`).toBeLessThan(plot.w / 2 + 1.7); expect(Math.abs(p.z) + rz, `${house.id} ${p.shape}`).toBeLessThan(plot.deep / 2 + 1.7); }
       expect(all.filter((p) => !(Math.min(p.w, p.h, p.d) > 0)), house.id).toEqual([]);
       expect(all.filter((p) => /door|shop|portal|post$|table|steps/.test(p.shape)).map((p) => p.shape), house.id).toEqual([]);
+    }
+  });
+});
+
+describe('a guild hall', () => {
+  it.each(allKits.filter((k) => k.houses.length).map((k) => [k.id, k] as const))('of %s has a bell and a sign, and its boards hide no window or balcony', (_, kit) => {
+    for (const house of kit.houses) for (const seed of [1, 2]) {
+      const plot = plotFor(house, seed), own = raiseHouse(kit, house, plot, seed), added = atTheDoor(parts, own, plot, 'guild', seed), boards = added.filter((p) => p.shape === 'common:box' && p.d < 0.3);
+      expect(added.some((p) => /:bell$/.test(p.shape)), house.id).toBe(true);
+      expect(boards.length).toBeLessThanOrEqual(5);
+      if (!own.some((p) => /:sign$/.test(p.shape))) expect(added.some((p) => /yards:sign-/.test(p.shape)), `${house.id} has no sign`).toBe(true);
+      const lights = own.filter((p) => !p.as && p.z > plot.deep / 2 - 0.5 && Math.abs(Math.cos(p.turn)) > 0.9 && /window|casement|sash|slit|lattice|mullion|surround|balcon|gallery/.test(p.shape));
+      for (const b of boards) for (const l of lights) expect(Math.abs(b.x - l.x) < (b.w + l.w) / 2 - 0.1 && b.up < l.up + l.h && b.up + b.h > l.up, `${house.id}, ${l.shape}`).toBe(false);
     }
   });
 });
