@@ -2,10 +2,11 @@
 import type { Mat } from '../../layers/settlements/kits';
 import { EAVE, type Plot, type Raise, type Say } from '../format';
 import { along, house, lamp, lamps, SIDES, spot, strongDoor, type Main, type Side, type Walls } from '../kandori/build';
-import { FIELD, IRON, LINEN, PINE, ROOF, ROSE, SCARLET, SEA, SILVER, SLATE, STONE, WHITE, YELLOW } from './stuffs';
+import { FIELD, IRON, PINE, ROOF, ROSE, SEA, SILVER, SLATE, STONE, WHITE, YELLOW } from './stuffs';
 
 export { book, clad, corners, grayed, line, wagon } from '../kandori/build';
 import { book, yardWall as wallRound } from '../kandori/build';
+import { hang } from '../heraldry/banner';
 export { along, lamp, lamps, SIDES, spot, strongDoor };
 export type { Main, Side, Walls };
 
@@ -49,9 +50,7 @@ export const yardWall = (b: Raise, from: readonly [number, number], to: readonly
 export const ends = (p: Plot): Side[] => [...(p.place === 'alone' || p.place === 'left' ? ['left' as const] : []), ...(p.place === 'alone' || p.place === 'right' ? ['right' as const] : [])];
 /** The Roses of Arafel on a cloth that hangs down a wall. `y` is its foot. */
 export function roseBanner(wall: Raise, x: number, y: number, z: number, big = 1) {
-  const s = (w: number, h: number): [number, number, undefined] => [w * big, h * big, undefined];
-  wall.put('banner', SCARLET, x, y, z, { size: s(8, 16), seen: 6 }).put('banner-quarters', LINEN, x, y, z + 0.05, { size: s(8, 15), seen: 6 });
-  wall.put('roses-red', ROSE, x, y, z + 0.1, { size: s(6.6, 12), seen: 3 }).put('roses-white', WHITE, x, y, z + 0.1, { size: s(6.6, 12), seen: 3, shade: 1.1 });
+  hang(wall, 'arafel', x, y, z, 15.5 * big, 0);
 }
 export { house, IRON };
 /** Cut stone over a high wall, in large pieces. */

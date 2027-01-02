@@ -32,19 +32,6 @@ function sewn(m: Model, pieces: readonly Piece[], lift: number) {
 }
 const strips = (n: number, y0: number, y1: number, x0 = 0, x1 = LONG): Piece[] => Array.from({ length: n }, (_, i) => { const a = x0 + ((x1 - x0) * i) / n, b = x0 + ((x1 - x0) * (i + 1)) / n; return [1 + 0.1 * Math.cos(a * 0.6), [[a, y0], [b, y0], [b, y1], [a, y1]]]; });
 const hem = (n: number): Piece[] => [...strips(n, 0, EDGE), ...strips(n, HIGH - EDGE, HIGH), ...strips(1, EDGE, HIGH - EDGE, 0, EDGE), ...strips(1, EDGE, HIGH - EDGE, LONG - EDGE, LONG)];
-/** A hawk with its wings up, and lightning in its claws. */
-function hawk(rich: boolean): Piece[] {
-  const X = LONG / 2, out: Piece[] = [[1, [[X - 0.45, 2.9], [X, 2.3], [X + 0.45, 2.9], [X + 0.4, 4.4], [X - 0.4, 4.4]]], [1.08, disc(X, 4.75, 0.42, 7)], [0.9, [[X + 0.3, 4.95], [X + 0.3, 4.55], [X + 0.85, 4.6]]], [0.9, [[X - 0.7, 1.35], [X + 0.7, 1.35], [X + 0.2, 2.6], [X - 0.2, 2.6]]]];
-  const n = rich ? 6 : 2;
-  for (const s of [-1, 1]) {
-    for (let i = 0; i < n; i++) { const t = i / (n - 1), tip: P = [X + s * (4.3 - 1.9 * t), 6.3 - 3.1 * t], root: P = [X + s * 0.3, 4.3 - 1.1 * t]; out.push([0.92 + 0.14 * (i % 2), s > 0 ? bar(root, tip, rich ? 0.5 : 1.2, rich ? 0.42 : 0.8) : bar(tip, root, rich ? 0.42 : 0.8, rich ? 0.5 : 1.2)]); }
-  }
-  for (const k of rich ? [-1, 0, 1] : [0]) { // bolts, held crosswise
-    const y = 1.75 + k * 0.28, q: P[] = [[X - 2.6, y - 0.5 + k * 0.3], [X - 1.1, y + 0.2], [X - 0.8, y - 0.25], [X + 0.9, y + 0.25], [X + 1.1, y - 0.2], [X + 2.6, y + 0.5 - k * 0.3]];
-    for (let i = 1; i < q.length; i++) out.push([1.15, bar(q[i - 1], q[i], 0.17)]);
-  }
-  return out;
-}
 
 export const emblems: Forms = {
   // The Three Plum Blossoms, over what the board said before.
@@ -65,5 +52,4 @@ export const emblems: Forms = {
   /** A flag from a pole at x = 0, blown out along +x: the cloth, its hem, and the hawk of the Seanchan. Put all three in one place. */
   'flag-cloth': { size: [LONG, HIGH, 0.7], stretch: 1.4, keep: 2, fine: (m) => sewn(m, strips(12, 0.1, HIGH - 0.1), 0), plain: (m) => sewn(m, strips(4, 0.1, HIGH - 0.1), 0) },
   'flag-hem': { size: [LONG, HIGH, 0.7], stretch: 1.4, keep: 2, fine: (m) => sewn(m, hem(12), 0.08), plain: (m) => sewn(m, hem(4), 0.08) },
-  'flag-hawk': { size: [LONG, HIGH, 0.7], stretch: 1.4, keep: 2, fine: (m) => sewn(m, hawk(true), 0.14), plain: (m) => sewn(m, hawk(false), 0.14) },
 };

@@ -8,7 +8,8 @@ import { lamp } from '../borderland/build';
 import { book, grayed, house, rows, strongDoor, wagon, type Main } from './build';
 import { houses } from './houses';
 import { flag, tower } from './gate';
-import { BLUE, GOLD, GRAY, GREEN, GROUND, PAVING, RED, SCARLET, STONE } from './stuffs';
+import { BLUE, GOLD, GRAY, GREEN, GROUND, PAVING, RED, STONE } from './stuffs';
+import { hang } from '../heraldry/banner';
 
 /** Half the width of it all, and how deep the moat is. */
 const X = 232, DEEP = 36, MOAT = 300, APART = 318;
@@ -31,7 +32,7 @@ function ring(b: Raise, { z, walk, thick, gate, tower: high, wide, roof }: (type
     const a = near + wide / 2 - 4, c = far - wide / 2 + 5, d = far + wide / 2 - 5;
     curtain(w, (s * (a + c)) / 2, c - a, walk, { thick }); if (X - d > 6) curtain(w, (s * (d + X)) / 2, X - d, walk, { thick });
     for (const x of [a + 12, (a + c) / 2, c - 12]) w.put('arrowslit', 'stone', s * x, walk * 0.5, 0.3);
-    w.put('banner', SCARLET, s * near, gate * 0.42, wide * 0.37, { size: [9, 19, undefined], seen: 8, shade: 1.2 });
+    hang(w, 'kandor', s * near, gate * 0.42, wide * 0.37, 18, 0);
     lamp(w, s * (g.clear + 3.6), 10, 0.3); lamp(w.from(0, 0, -thick - 12, Math.PI), s * (g.clear + 3.6), 10, 0.3);
   }
   const inside = w.from(0, 0, -thick, Math.PI); steps(inside, -150, 0, walk); steps(inside, 62, 0, walk);
@@ -75,7 +76,7 @@ export const ringwalls: Building = {
       for (const [f, k] of [[out, 1.45], [back, 1.3]] as const) { const g = gateway(f, 0, 18, 56, { k }); parapet(f, g.w, 56); parapet(f.from(0, 0, -18, Math.PI), g.w, 56); for (const s of [-1, 1]) { const a = g.w / 2; curtain(f, (s * (a + wide / 2)) / 2, wide / 2 - a, 46, { thick: 14 }); f.put('arrowslit', 'stone', s * (a + 12), 20, 0.3); lamp(f, s * (g.clear + 3.4), 10, 0.3); } }
       for (const s of [-1, 1]) { const side = city.from((s * wide) / 2, 0, (LIP + END) / 2 - 4, (-s * Math.PI) / 2); curtain(side, 0, deep - 26, 46, { thick: 14 }); for (const x of [-24, 0, 24]) side.put('arrowslit', 'stone', x, 20, 0.3); }
       for (const s of [-1, 1]) for (const z of [END - 24, LIP + 16]) tower(city, s * (wide / 2 - 2), z, 36, 72, z > LIP + 40 ? 0 : Math.PI);
-      for (const s of [-1, 1]) out.put('banner', SCARLET, s * 52, 18, 0.6, { size: [9, 19, undefined], seen: 8, shade: 1.2 });
+      for (const s of [-1, 1]) hang(out, 'kandor', s * 52, 18, 0.5, 18, 0);
     });
     for (const s of [-1, 1]) for (const [i, w] of WALLS.entries()) flag(city, s * 30 * 0.9, w.gate + 1, w.z - 14, 0.4 + i * 0.05);
     for (const s of [-1, 1]) flag(city, s * (148 / 2 - 2), 72 + 46, END - 24, 0.4);

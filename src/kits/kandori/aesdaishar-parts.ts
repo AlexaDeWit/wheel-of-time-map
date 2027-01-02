@@ -126,19 +126,6 @@ const towerDress: Make = (m, rich) => {
 /** A great mirror in its frame, with a lamp before it, as on the towers along the Blight. It looks along +z. */
 const mirror: Make = (m, rich) => { const n = rich ? 20 : 8, p = (i: number, r: number, z: number): V => [r * Math.cos((i / n) * TAU), 6 + r * Math.sin((i / n) * TAU), z]; for (let i = 0; i < n; i++) { m.at(1.25).tri([0, 6, -0.4], p(i, 4, 0.2), p(i + 1, 4, 0.2)).at(0.8).quad(p(i, 4, 0.5), p(i, 4.7, 0.5), p(i + 1, 4.7, 0.5), p(i + 1, 4, 0.5)).at(0.55).tri([0, 6, -0.7], p(i + 1, 4.7, 0), p(i, 4.7, 0)); } for (const s of [-1, 1]) m.at(0.7).beam([s * 4.9, 0, -0.5], [s * 4.9, 6.6, 0], 0.5); m.at(0.6).beam([-5, 0.3, -0.5], [5, 0.3, -0.5], 0.6).beam([0, 0, 4], [0, 5, 4], 0.35); };
 
-// ---------- The Red Horse ----------
-/** A horse on its hind legs, seen from its left, so that it goes towards -x. */
-const horse: Make = (m, rich) => {
-  const z = rich ? 0.45 : 0.4, piece = (...p: P[]) => { const a = p.reduce((s, [x, y], i) => { const [u, v] = p[(i + 1) % p.length]; return s + x * v - u * y; }, 0); m.plate(a > 0 ? p : [...p].reverse(), rich ? 0 : z, z); };
-  const limb = (pts: P[], w: number[]) => { for (let i = 1; i < pts.length; i++) { const [a, b] = [pts[i - 1], pts[i]], l = Math.hypot(b[0] - a[0], b[1] - a[1]), nx = -(b[1] - a[1]) / l, ny = (b[0] - a[0]) / l, u = w[i - 1] / 2, v = w[i] / 2; piece([a[0] + nx * u, a[1] + ny * u], [a[0] - nx * u, a[1] - ny * u], [b[0] - nx * v, b[1] - ny * v], [b[0] + nx * v, b[1] + ny * v]); } };
-  m.at(1); limb([[1.5, 2.9], [0.3, 4.4], [-1.1, 5.9]], [2.5, 2.05, 2.3]); // rump, barrel and chest
-  limb([[-1, 5.9], [-1.75, 7.4], [-2.05, 8.3]], [2, 1.25, 0.95]); limb([[-1.8, 8.45], [-3.5, 7.5]], [1.15, 0.6]); piece([-2, 8.7], [-1.6, 8.7], [-1.75, 9.3]); // neck, head, ear
-  limb([[1.3, 2.9], [2.1, 1.7], [1.5, 0.3]], [1.8, 0.75, 0.5]); limb([[0.9, 3], [0.5, 1.7], [-0.1, 0.3]], [1.6, 0.75, 0.5]); for (const x of [1.25, -0.35]) piece([x - 0.5, 0], [x + 0.4, 0], [x + 0.45, 0.45], [x - 0.15, 0.45]);
-  limb([[-1.5, 5.5], [-3.1, 5.9], [-3.3, 4.6]], [1.1, 0.6, 0.42]); limb([[-1.2, 5], [-2.7, 4.5], [-2.7, 3.2]], [1.1, 0.6, 0.42]);
-  limb([[2.3, 3.6], [3.5, 4.3], [4, 3.2], [3.7, 1.9]], [0.5, 1, 0.95, 0.2]); // tail
-  if (rich) for (let i = 0; i < 5; i++) { const t = i / 5, x = -1.35 + 1.0 * (1 - t) - 0.1, y = 6.4 + 2 * t; piece([x - 0.3, y + 0.5], [x + 0.9 - 0.25 * t, y - 0.15], [x - 0.1, y - 0.3]); } // mane
-};
-
 // ---------- The hall with the painted dome ----------
 const SKY = 60;
 const skyAt = (u: number, e: number, o: number): V => { const a = u * TAU, r = (SKY - o) * Math.cos(e), y = (SKY - o) * Math.sin(e); return [r * Math.cos(a), y, r * Math.sin(a)]; };
@@ -182,9 +169,9 @@ const rack: Make = (m, rich) => { m.at(0.85).beam([-4, 3.4, 0], [4, 3.4, 0], 0.2
 
 /** The mountaintop with its slopes, across. */
 const ACROSS = Math.max(...OUTLINE.map((o) => Math.hypot(o.x, o.z))) * 2 + 900;
-const mine = ['belvedere', 'palace-walk', 'palace-walk-broken', 'lace-balcony', 'balustrade', 'checks', 'flight', 'hall-column', 'hall-column-broken', 'palace-archway', 'gilded-leaf', 'finial', 'flagpole', 'basin', 'water', 'fountain-bowls', 'fountain-falls', 'lilies', 'lily-flowers', 'fish', 'pond-rim', 'pond-water', 'bed-leaves', 'bed-flowers', 'bush', 'bush-bloom', 'crown-bloom', 'flag-walk', 'stone-bench', 'hedge', 'trellis', 'trellis-leaves', 'trellis-roses', 'jar'];
+const mine = ['belvedere', 'palace-walk', 'palace-walk-broken', 'lace-balcony', 'balustrade', 'checks', 'flight', 'hall-column', 'hall-column-broken', 'palace-archway', 'gilded-leaf', 'finial', 'basin', 'water', 'fountain-bowls', 'fountain-falls', 'lilies', 'lily-flowers', 'fish', 'pond-rim', 'pond-water', 'bed-leaves', 'bed-flowers', 'bush', 'bush-bloom', 'crown-bloom', 'flag-walk', 'stone-bench', 'hedge', 'trellis', 'trellis-leaves', 'trellis-roses', 'jar'];
 export const aesdaishar: Forms = {
-  ...Object.fromEntries(mine.map((n) => [n, andor[n]])), 'beast-horse': beasts['beast-horse'], 'flag-great': { ...andor.banner, stretch: 2.4 }, flagpole: { ...andor.flagpole, stretch: 2.2 }, 'bed-leaves': { ...andor['bed-leaves'], stretch: 2.5 }, 'bed-flowers': { ...andor['bed-flowers'], stretch: 2.5 },
+  ...Object.fromEntries(mine.map((n) => [n, andor[n]])), 'beast-horse': beasts['beast-horse'], 'bed-leaves': { ...andor['bed-leaves'], stretch: 2.5 }, 'bed-flowers': { ...andor['bed-flowers'], stretch: 2.5 },
   'front-stars': both([BAY, 2 * FL, 0.2], [1.5, 2.1, 1.5], stars, 4), 'front-waves': both([BAY, 2 * FL, 0.2], [1.5, 2.1, 1.5], waves, 3), 'front-stairs': both([BAY, 2 * FL, 0.2], [1.5, 2.1, 1.5], stairs, 3),
   'lights-two': both([BAY, 2 * FL, 1.5], [1.5, 1.2, 1.5], upper(2), 2), 'lights-one': both([BAY, FL, 1.5], [1.5, 1.2, 1.5], upper(1), 2), 'lights-low': both([BAY, FL, 1], [1.5, 1.2, 1.5], low, 3),
   'lights-two-broken': both([BAY, 2 * FL, 1.5], [1.5, 1.2, 1.5], upper(2), 2), 'lights-one-broken': both([BAY, FL, 1.5], [1.5, 1.2, 1.5], upper(1), 2), 'stair-tower-broken': { ...andor['palace-tower-broken'], stretch: 4 },
@@ -193,7 +180,7 @@ export const aesdaishar: Forms = {
   'dome-foot': both([56, DH, 56], 4.6, drum, 3), 'dome-foot-lights': both([56, DH, 56], 4.6, drumDress, 3),
   'tiles-palace': tiles.bay, 'tiles-palace-end': tiles.end, 'roof-lozenge': both(ROOF, [1.5, 1.6, 1.6], roofFigure, 4),
   'stair-tower': both([SW, SH, SW], [1.8, 2.2, 1.8], (m, rich) => m.at(1).lathe([[12, -1], [12, SH], [0, SH]], rich ? 32 : 10), 3), 'stair-tower-figure': both([SW + 1, SH, SW + 1], [1.8, 2.2, 1.8], spiral, 4), 'stair-tower-lights': both([SW + 2, SH, SW + 2], [1.8, 2.2, 1.8], towerDress, 2),
-  'signal-mirror': both([10, 11, 5], 1.3, mirror), 'red-horse': both([7.7, 9.3, 0.45], 4, horse, 0.5),
+  'signal-mirror': both([10, 11, 5], 1.3, mirror),
   'sky-dome': both([SKY * 2, SKY, SKY * 2], 1.05, sky, 4), 'sky-clouds': both([SKY * 2, SKY, SKY * 2], 1.05, clouds, 5), 'hall-ceiling': both([HALL.w, 4, HALL.d], 1.01, ceiling, 4),
   'hall-column': { ...andor['hall-column'], stretch: 1.6 }, 'hall-column-broken': { ...andor['hall-column-broken'], stretch: 1.6 }, 'glaze-star': both([8, 9, 0.2], 1.5, (m, rich) => lozenge(m, 0, 4.5, 4, 4.5, rich, 3)), statue: both([3, 7, 3], 1.6, statue), coach: both([7.8, 8.8, 5], 1.2, coach), 'coach-gear': both([22, 5.2, 5.5], 1.2, gear), pell: both([3.6, 6.1, 1], 1.2, pell), rack: both([8.3, 4.7, 1], 1.2, rack, 0.5),
   'terrace-crag': both([ACROSS, TOP, ACROSS], 1.001, crag, 12), 'terrace-slopes': both([ACROSS, TOP, ACROSS], 1.001, slopes, 12), 'terrace-street': both([ACROSS, TOP, ACROSS], 1.001, street, 12),

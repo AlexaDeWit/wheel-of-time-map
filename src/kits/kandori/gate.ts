@@ -6,6 +6,7 @@ import { curtain, gateway, parapet, roundTower, steps } from '../shienar/forts';
 import { lamp } from '../borderland/build';
 import { book, grayed, house, rows, strongDoor, type Main } from './build';
 import { GRAY, GREEN, GROUND, LINEN, PAVING, SCARLET, STONE, tone } from './stuffs';
+import { fly } from '../heraldry/banner';
 
 /** Half the width of it all, the moat's depth and breadth, the walk of the wall over the ground, and where things lie along z. */
 const X = 205, DEEP = 30, MOAT = 150, WALK = 52, FACE = -38, LIP = FACE + MOAT, FAR = 60, BACK = -172, FLAT = 62;
@@ -14,7 +15,7 @@ const X = 205, DEEP = 30, MOAT = 150, WALK = 52, FACE = -38, LIP = FACE + MOAT, 
 function stagBanner(wall: Raise, x: number, y: number, z: number, big: number) {
   wall.put('banner', LINEN, x, y, z, { size: [8 * big, 16 * big, undefined], seen: 8 }).put('stag', SCARLET, x, y + 5.2 * big, z + 0.55, { size: [5.6 * big, 6 * big, undefined], seen: 5, shade: 1.35 });
 }
-export function flag(b: Raise, x: number, y: number, z: number, turn: number) { b.put('pole', 'wood', x, y, z, { size: [0.9, 28, 0.9], seen: 6 }); b.from(x, y + 22.4, z, turn).put('pennant', SCARLET, 0, 0, 0, { seen: 6, shade: 1.3 }); }
+export function flag(b: Raise, x: number, y: number, z: number, turn: number) { fly(b, 'kandor', x, y, z, 10, { turn, staff: 28 }); }
 /** A round tower with battlements, and inside those a watch room under a cone of green tile. */
 export function tower(b: Raise, x: number, z: number, thick: number, high: number, face: number, roof: Mat = GREEN) {
   roundTower(b, x, z, thick, high, { slits: 2, face });

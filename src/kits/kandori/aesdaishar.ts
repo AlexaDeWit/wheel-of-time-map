@@ -7,9 +7,10 @@ import { HALL as ROOM, BAY, FL, ROOF } from './aesdaishar-parts';
 import { OUTLINE, TOP, inside, stretch, strips } from './aesdaishar-hill';
 import { book } from './build';
 import { BLUE, CREAM, GOLD, GRAY, GREEN, GROUND, RED, STONE, WHITE as WASH, YELLOW, tone } from './stuffs';
+import { carve, fly } from '../heraldry/banner';
 
 const MARBLE: Mat = 'whitestone', GILT: Mat = 'metal', BRONZE: Mat = `metal|${Biome.Hills}`, LEAF: Mat = 'leaf', GRASS: Mat = `leaf|${Biome.Grassland}`;
-const SNOW: Mat = `sail|${Biome.Snow}`, SCARLET: Mat = `sail|${Biome.Rock}`, SUN: Mat = `sail|${Biome.Beach}`, VIOLET: Mat = `sail|${Biome.Blight}`, SKY: Mat = `sail|${Biome.Shallows}`, FIELD: Mat = `sail|${Biome.Forest}`, PALE: Mat = `sail|${Biome.Grassland}`;
+const SNOW: Mat = `sail|${Biome.Snow}`, SCARLET: Mat = `sail|${Biome.Rock}`, SUN: Mat = `sail|${Biome.Beach}`, VIOLET: Mat = `sail|${Biome.Blight}`, SKY: Mat = `sail|${Biome.Shallows}`, FIELD: Mat = `sail|${Biome.Forest}`;
 const FLAGS = GRAY * 1.25, DEEP = 54, RISE = 19;
 type Side = 'front' | 'back' | 'left' | 'right';
 const SIDES = ['front', 'back', 'left', 'right'] as const;
@@ -71,8 +72,7 @@ function domed(b: Raise, x: number, y: number, z: number, wide: number, { ground
 const tip = (b: Raise, x: number, y: number, z: number, k: number) => b.put('finial', GILT, x, y, z, { size: [5 * Math.max(0.46, k), 15 * Math.max(0.46, k), 5 * Math.max(0.46, k)], seen: 2 });
 /** The Red Horse on green, flying over whatever is at y. */
 function banner(b: Raise, x: number, y: number, z: number, k = 1) {
-  const at = b.from(x, y, z, 0.45); at.put('flagpole', GILT, 0, 0, 0, { size: [1.1 * k, 32 * k, 1.1 * k], seen: 0 }).put('flag-great', PALE, 0.3, 19 * k, 0, { size: [20 * k, 12 * k, 1.8 * k], seen: 0, shade: 1.7 });
-  for (const s of [-1, 1]) at.from(10.5 * k, 20.2 * k, s * 0.6 * k, s > 0 ? 0 : Math.PI).put('red-horse', SCARLET, 0, 0, 0, { size: [7.7 * k, 9.3 * k, undefined], seen: 3, shade: 1.15 });
+  fly(b, 'kandor', x, y, z, 13 * k, { turn: 0.45, staff: 32 * k, of: GILT });
 }
 /** A round tower for a stair, under a small dome. */
 function tower(b: Raise, x: number, z: number, high: number, { k = 1, ground = GREEN as Mat, flag = false, open = false, lights = true } = {}) {
@@ -248,10 +248,10 @@ function gates(p: Raise) {
   const s = stretch(0), at = p.from(s.x, 0, s.z), out = at.from(0, 0, 0);
   // The arch, red all over, under a red roof, and the wings that it joins.
   const gate = at.from(0, 0, -17); gate.put('palace-archway', RED, 0, 0, 0, { seen: 0, shade: tone(RED) }); gate.roof('tiles-palace', RED, { w: 62, deep: 38, rise: 14, up: 47.5, shade: tone(RED) }).gables(RED, { w: 62, deep: 38, rise: 14, up: 47.5, shade: tone(RED) });
-  for (const t of [0, Math.PI]) { const f = gate.from(0, 0, 0, t).from(0, 0, 15.1); f.put('box', GREEN, 0, 33.2, 0, { size: [50, 12.8, 0.7], seen: 0, shade: tone(GREEN) }).put('red-horse', RED, 0, 34.6, 0.5, { size: [8.4, 10.2, undefined], seen: 3, shade: tone(RED) * 1.1 }); for (const x of [-16, 16]) f.put('glaze-star', RED, x, 35.1, 0.5, { seen: 3, shade: tone(RED) }); f.put('box', MARBLE, 0, 46, 0.2, { size: [56, 1.3, 1.8], seen: 3 }); }
+  for (const t of [0, Math.PI]) { const f = gate.from(0, 0, 0, t).from(0, 0, 15.1); f.put('box', GREEN, 0, 33.2, 0, { size: [50, 12.8, 0.7], seen: 0, shade: tone(GREEN) }); carve(f, 'kandor', RED, 0, 34.4, 0.5, 10.6, { seen: 0, shade: tone(RED) * 1.1 }); for (const x of [-16, 16]) f.put('glaze-star', RED, x, 35.1, 0.5, { seen: 3, shade: tone(RED) }); f.put('box', MARBLE, 0, 46, 0.2, { size: [56, 1.3, 1.8], seen: 3 }); }
   for (const e of [-1, 1]) {
     const leaf = gate.from(e * 12.6, 0, 4, e > 0 ? Math.PI * 0.44 : Math.PI * 0.56).from(e > 0 ? -6.5 : 6.5, 0, 0); // the leaves stand open
-    leaf.put('gilded-leaf', BRONZE, 0, 0, 0, { seen: 0, shade: 0.95 }); for (const t of [0, Math.PI]) leaf.from(0, 7.9, 0, t).put('red-horse', RED, 0, 0, 0.95, { size: [8.2, 10.6, undefined], seen: 2, shade: tone(RED) * 1.15 });
+    leaf.put('gilded-leaf', BRONZE, 0, 0, 0, { seen: 0, shade: 0.95 }); for (const t of [0, Math.PI]) carve(leaf.from(0, 7.9, 0, t), 'kandor', RED, 0, 0, 0.95, 9.4, { seen: 2, shade: tone(RED) * 1.15 });
     tower(at, e * 42, -17, 78, { k: 1.25, ground: RED, flag: true, open: true });
     const long = s.long / 2 - 54; wing(at.from(e * (54 + long / 2), 0, -DEEP / 2 - 1), { long, floors: 3, look: LOOKS[e > 0 ? 0 : 3], faces: { back: 'none', left: 'open', right: 'open' }, airy: ['front'] });
   }
@@ -280,7 +280,7 @@ function hall(p: Raise) {
     const t = { front: Math.PI, back: 0, left: -Math.PI / 2, right: Math.PI / 2 }[k], side = at.from(0, 0, 0, t).from(0, 0, -off), gap = k === 'front' ? WAY : 0;
     if (gap) { for (const e of [-1, 1]) side.put('block', CREAM, e * (gap / 2 + (long - gap) / 4), 0, 0, { size: [(long - gap) / 2, CEILING, 3], seen: 0, shade: 1.3 }); side.put('box', CREAM, 0, WAYUP, 0, { size: [gap, CEILING - WAYUP, 3], seen: 0, shade: 1.3 }).put('coach-arch', MARBLE, 0, 0, 1.5, { size: [19.4, 18.6, undefined], seen: 0 }); } else side.put('block', CREAM, 0, 0, 0, { size: [long, CEILING, 3], seen: 0, shade: 1.3 });
     const n = Math.round(long / 34); for (let i = 0; i <= n; i++) side.put('box', MARBLE, (i / n - 0.5) * (long - 5), 0, 2, { size: [3.2, CEILING, 1.6], seen: 0 }); side.put('box', GILT, 0, CEILING - 5, 2, { size: [long, 1.2, 2.2], seen: 0, shade: 0.9 }).put('box', MARBLE, 0, CEILING - 3.8, 2, { size: [long, 3.8, 3.2], seen: 0 });
-    for (let i = 0; i < n; i++) { const u = ((i + 0.5) / n - 0.5) * (long - 5), c = [FIELD, SCARLET, SKY][i % 3]; if (Math.abs(u) < 20 && gap) continue; side.put('box', c, u, 20, 1.6, { size: [19, 26, 0.4], seen: 0, shade: 1.1 }).put('box', GILT, u, 46, 1.9, { size: [21, 0.8, 0.8], seen: 2 }); if (i % 3 === 0) side.put('red-horse', SCARLET, u, 25, 2, { size: [13, 15.6, undefined], seen: 3, shade: 1.1 }); else side.put('bed-flowers', i % 2 ? SUN : SNOW, u, 22, 2.5, { size: [16, undefined, 5], seen: 4 }); }
+    for (let i = 0; i < n; i++) { const u = ((i + 0.5) / n - 0.5) * (long - 5), c = [FIELD, SCARLET, SKY][i % 3]; if (Math.abs(u) < 20 && gap) continue; side.put('box', c, u, 20, 1.6, { size: [19, 26, 0.4], seen: 0, shade: 1.1 }).put('box', GILT, u, 46, 1.9, { size: [21, 0.8, 0.8], seen: 2 }); if (i % 3 === 0) carve(side, 'kandor', SCARLET, u, 25, 1.9, 16, { seen: 3, shade: 1.1 }); else side.put('bed-flowers', i % 2 ? SUN : SNOW, u, 22, 2.5, { size: [16, undefined, 5], seen: 4 }); }
     for (let i = 1; i < n; i++) if (!gap || Math.abs(i / n - 0.5) * long > 14) lady(side, (i / n - 0.5) * (long - 5), 6, 0, 1.2);
   }
   for (const u of [-1, 1]) for (const v of [-1, 1]) at.put('box', MARBLE, u * (W / 2 - 7), 0, v * (D / 2 - 7), { size: [17, CEILING, 17], seen: 0 }); // round the corners of the wings

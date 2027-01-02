@@ -1,14 +1,15 @@
 // What Malkier's builders share: the crane, pale walls under slate, and the ground of the Blight.
 import type { Raise, Say } from '../format';
 import { book } from '../kandori/build';
-import { GOLD, ILL, ROT, STAINED, STONE, WHITE } from './stuffs';
+import { ILL, ROT, STAINED, STONE } from './stuffs';
+import { fly, hang } from '../heraldry/banner';
 
 export { book };
 export const WHITE_CRANE: Say = { what: 'The Golden Crane flies on white, as on the flag that Lan is shown. The Companion gives it a blue field.', basis: 'book', src: book('ToM', 23, ['Companion', 'Golden Crane']) };
 /** The crane on its white cloth, hung down a wall. `y` is the foot of the cloth. */
-export function craneBanner(wall: Raise, x: number, y: number, z = 0.3, k = 1) { wall.put('banner', WHITE, x, y, z, { size: [8 * k, 16 * k, undefined], seen: 6 * k }).put('crane', GOLD, x, y + 5.6 * k, z + 0.6, { size: [6 * k, 5.1 * k, undefined], seen: 4 * k }); }
+export function craneBanner(wall: Raise, x: number, y: number, z = 0.3, k = 1) { hang(wall, 'malkier', x, y, z, 16 * k, 0); }
 /** The same in the wind. */
-export function craneFlag(b: Raise, x: number, y: number, z: number, { tall = 24, turn = 0.4, k = 1 } = {}) { b.put('pole', 'wood', x, y, z, { size: [0.7 * k, tall, 0.7 * k], seen: 5 }); const c = b.from(x, y + tall - 9.2 * k, z, turn); c.put('crane-flag', WHITE, 0, 0, 0, { size: [13 * k, 8.9 * k, undefined], seen: 6 * k }); for (const s of [0, Math.PI]) c.from(5.6 * k, 0, 0, s).put('crane', GOLD, 0, 1.9 * k, 0.5, { size: [6.4 * k, 5.4 * k, undefined], seen: 4 * k }); }
+export function craneFlag(b: Raise, x: number, y: number, z: number, { tall = 24, turn = 0.4, k = 1 } = {}) { fly(b, 'malkier', x, y, z, 9 * k, { turn, staff: tall }); }
 /** What grows where the Blight has been for forty years. `n` plants in a ring between r0 and r1 from here. */
 export function sickly(b: Raise, n: number, r0: number, r1: number, clear: (x: number, z: number) => boolean = () => true) {
   for (let i = 0, tries = 0; i < n && tries < n * 6; tries++) {
