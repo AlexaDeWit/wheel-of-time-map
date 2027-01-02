@@ -201,6 +201,10 @@ const CALM = 600;
 /** Milliseconds after which a block that does not show may make way before more room is made. */
 const PAST = 15_000;
 
+/** Milliseconds after a search for room that found next to none, until it is worth the time to look again. With a city filling all there is,
+ *  each of its districts would go through every block of the map for the one or two that had just been left. */
+const AGAIN = 250;
+
 /** The blocks of a stock that it takes to show so much of it. */
 function blocksOf(s: Stock, show: Show): number[] {
   const out: number[] = [];
@@ -231,6 +235,8 @@ export class Pool {
   private readonly stocks = new Set<Stock>();
   private now = 0;
   private some = false;
+  /** When to look for room again. */
+  private again = 0;
   private calm = 0;
   /** What `now` was the last time PAST had gone by, and the time before that: what was used no later is some time ago. */
   private marked = 0; private before = -1; private clock = 0;
@@ -320,6 +326,8 @@ export class Pool {
   private room(mine: Stock): number {
     const slot = this.picked.take();
     if (slot >= 0) return slot;
+    const time = performance.now();
+    if (time < this.again) return -1;
     // Block by block: the plain houses of a street that is drawn in full can go while the street itself stands.
     const idle: [number, Stock, number][] = [];
     for (const s of this.stocks) {
@@ -331,6 +339,7 @@ export class Pool {
     }
     const share = Math.ceil(this.picked.room / 20), past = idle.filter(([used]) => used <= this.before);
     if (past.length < share && this.picked.grow(this.ctx.renderer)) return this.picked.take();
+    if (idle.length < share) this.again = time + AGAIN;
     idle.sort((a, b) => a[0] - b[0]);
     for (const [, s, b] of past.length < share ? idle.slice(0, share) : past) { this.picked.give(s.slots[b]); s.slots[b] = -1; }
     return this.picked.take();
@@ -382,6 +391,7 @@ export class Pool {
     for (const s of this.stocks) { const on = new Set(s.shown); if (s.slots.some((at, b) => at >= 0 && !on.has(b) && s.used[b] > this.before)) return; } // sent ahead for a town that is about to show
     const rows = this.picked.rows;
     this.picked.clear(this.ctx.renderer);
+    this.again = 0;
     for (const s of this.stocks) {
       const were = s.slots.slice();
       s.slots.fill(-1);
