@@ -34,7 +34,13 @@ export function facing(at: Float32Array): Float32Array<ArrayBuffer> {
   }
   return out;
 }
-export const shaped = (form: Form): Shaped => ({ fine: corners(modelled(form.fine), form.size), plain: form.plain === 'bare' ? null : corners(modelled(form.plain), form.size), apart: apart(form) });
+export function shaped(form: Form): Shaped {
+  const fine = corners(modelled(form.fine), form.size), plain = form.plain === 'bare' ? null : corners(modelled(form.plain), form.size);
+  // One whose two forms are the same is drawn as it is from any way off. So it takes one draw call, not two.
+  if (plain && plain.at.length === fine.at.length && plain.at.every((v, i) => v === fine.at[i])) return { fine, plain: null, apart: [ALWAYS, 0, 0] };
+  return { fine, plain, apart: apart(form) };
+}
+const ALWAYS = 1e9;
 /** The part that a shape named "kit:part" stands for. */
 export function formOf(name: string): Form {
   const at = name.indexOf(':'), kit = name.slice(0, at), part = name.slice(at + 1), form = kit === 'common' ? common[part] : kitOf(kit)?.parts[part];
