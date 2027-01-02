@@ -41,7 +41,7 @@
     {"id": "aringill-maerone", "river": "river-erinin", "near": "aringill", "boats": 4, "basis": "told", "src": [{"book": "LoC", "ch": 5, "note": "broad ferries between the two towns, idle while there is trouble"}]},
     {"id": "alkindar-coramen", "river": "river-eldar", "road": "great-north-road", "near": "alkindar", "boats": 5, "basis": "told", "src": [{"book": "CoT", "ch": 28, "note": "large ferries crawl from one town to the other on long sweeps"}]},
     {"id": "remen", "river": "river-manetherendrelle", "road": "great-north-road", "near": "remen", "boats": 5, "basis": "told", "src": [{"book": "TDR", "ch": 33, "note": "half a mile of water without a bridge, and five ferries on long oars"}]},
-    {"id": "taren-ferry", "river": "river-taren", "road": "baerlon-taren-ferry-road", "near": "taren-ferry", "boats": 1, "basis": "told", "src": [{"book": "EotW", "ch": 12, "note": "the one way over the Taren into the Two Rivers, hauled across by hand"}], "why": "The book has it hauled along. Here it goes on sweeps like the others."},
+    {"id": "taren-ferry", "river": "river-taren", "road": "baerlon-taren-ferry-road", "near": "taren-ferry", "kit": "taren-ferry-landing", "boats": 1, "basis": "told", "src": [{"book": "EotW", "ch": 12, "note": "the one way over the Taren into the Two Rivers, hauled across by hand"}], "why": "The book has it hauled along. Here it goes on sweeps like the others."},
     {"id": "tear", "river": "river-erinin", "road": "illian-tear-road", "near": "tear-city", "boats": 3, "basis": "told", "src": [{"book": "TDR", "ch": 50, "note": "one reaches the city from the west by ferry"}]}
   ],
   "fishing": [

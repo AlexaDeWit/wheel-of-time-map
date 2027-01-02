@@ -156,6 +156,52 @@
     ]
    },
    "worth": 4
+  },
+  {
+   "id": "eye-passage",
+   "name": "The way down to the Eye",
+   "kind": "chamber",
+   "place": "eye-of-the-world",
+   "people": "westlands",
+   "where": "Behind the white arch, under the hill.",
+   "looks": [
+    {
+     "about": "as told",
+     "what": "The passage winds gently down. Its walls round over as the arch does, high enough for an Ogier, and they are white, with no joint anywhere and specks of many colours that give a soft light.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "EotW",
+       "ch": 50
+      }
+     ]
+    },
+    {
+     "about": "as told",
+     "what": "The floor is as slick to look at as oiled slate, and yet nobody slips on it.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "EotW",
+       "ch": 50
+      }
+     ]
+    },
+    {
+     "about": "made up by us",
+     "what": "How long the passage is, how deep it goes and which way it bends.",
+     "basis": "guess",
+     "src": [],
+     "why": "The book gives no measure for it."
+    }
+   ],
+   "make": {
+    "how": "one-off",
+    "unique": [
+     "seamless white passage"
+    ]
+   },
+   "worth": 4
   }
  ]
 }

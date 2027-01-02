@@ -6,9 +6,10 @@ import {
 } from 'three/webgpu';
 import { sightOf } from '../../core/view';
 import { renderGroup, uniform } from 'three/tsl';
-import { FEET_PER_MILE, type Ctx, type Quality, type ServiceLayer, type StylePack, type Terrain } from '../../contracts';
+import { FEET_PER_MILE, type Ctx, type Place, type Quality, type ServiceLayer, type StylePack, type Terrain, type XY } from '../../contracts';
 import { globe } from '../../core/globe';
 import { late } from '../../core/motion';
+import { SHALLOW } from '../../core/caves';
 import { dryRadius, floorFt, hollowsNear, knowHollows, type Hollow } from '../../core/hollows';
 import { laidOver, type Pad } from '../../core/pad';
 import { hillsIn, hillsNear, type Raised } from '../../core/hills';
@@ -65,7 +66,7 @@ let hurried = false, last = { x: 0, y: 0, up: 0 };
 const pace = { x: 0, z: 0, up: 0 };
 let pads: Pad[] = [], hills: Raised[] = [];
 /** Holes in the land, those that are open at the map's date, land that a place shapes for itself, and a number that changes with them. */
-let hollows: Hollow[] = [], open: Hollow[] = [], shaped: Shaped[] = [], era = 0, behind = false;
+let hollows: Hollow[] = [], open: Hollow[] = [], shaped: Shaped[] = [], era = 0, behind = false, shallow: Place | undefined;
 let channels: Channels, relief: ReliefMap, beds: Beds;
 let limit = 0;                      // tiles held at once
 const free: number[] = [];          // unused texture layers
@@ -359,6 +360,7 @@ function look(dt: number) {
   Object.assign(view, { frame, space, eyeX: eye.x, eyeZ: eye.z, eyeUp: Math.max(0.02, eye.y - under), reach });
   Object.assign(uniforms.eye.value, { x: eye.x, y: view.eyeUp, z: eye.z });
   for (const h of hollows) { const at = space.toScene([h.x, h.y]); uniforms.hollow.value.set(at.x, at.z, dryRadius(h)); } // one so far
+  if (shallow) { const at = space.toScene(shallow.pos as XY); uniforms.cave.value.set(at.x, at.z, SHALLOW[shallow.id]); }
   const [x, y] = space.toWorld(eye.x, eye.z), lap = ctx!.world.meta.xMax - ctx!.world.meta.xMin;
   let dx = x - last.x;
   dx -= Math.round(dx / lap) * lap;
@@ -381,6 +383,7 @@ const terrain: ServiceLayer<Terrain> = {
     pads = [...padsOf(c.world).values()];
     hills = hillsIn(c.world);
     hollows = knowHollows(c.world);
+    shallow = c.world.places.find((p) => p.id in SHALLOW); // one so far
     redate(story.now, true);
     stopStory = story.on(redate);
     channels = new Channels(c.world);
@@ -396,7 +399,7 @@ const terrain: ServiceLayer<Terrain> = {
       t.needsUpdate = true;
       return t;
     };
-    uniforms = { height: array(RedFormat, HalfFloatType), ground: array(RGBAFormat, UnsignedByteType), cover: array(RGFormat, UnsignedByteType), eye: uniform(new Vector3()).setGroup(renderGroup), hollow: uniform(new Vector3()).setGroup(renderGroup) };
+    uniforms = { height: array(RedFormat, HalfFloatType), ground: array(RGBAFormat, UnsignedByteType), cover: array(RGFormat, UnsignedByteType), eye: uniform(new Vector3()).setGroup(renderGroup), hollow: uniform(new Vector3()).setGroup(renderGroup), cave: uniform(new Vector3()).setGroup(renderGroup) };
     empty();
     shop = new Workshop(c.quality.tier === 'high' ? 3 : 2, farmedOf(c.world));
     setLands(c.world);

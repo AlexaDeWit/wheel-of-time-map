@@ -31,9 +31,11 @@ function shore(b: Raise) {
   for (const s of [-1, 1]) up.put('hitchrail', 'wood', s * 20, 0, 120);
   up.put('barrel', 'wood', 21, 0, 40).put('barrel', 'wood', 23.6, 0, 41).put('crates', 'wood', 27, 0, 36).put('table', 'wood', 20, 0, 52); up.from(-20, 0, 30, 0.3).put('sedan-chair', 'wood', 0, 0, 0);
 }
+/** Feet up to the walk of the city's wall. */
+const WALK = 46;
 /** The gate in the city's wall, between two tall towers. Its front looks along the bridge, towards +z. */
-function gate(b: Raise) {
-  ground(b, 0, -60, 420, 120); const up = b.from(0, DECK, -16), WALK = 46;
+function gate(b: Raise, deck = DECK) {
+  if (deck) ground(b, 0, -60, 420, 120); const up = b.from(0, deck, -16);
   grayed(b, GRAY, () => {
     const g = gateway(up, 0, 30, WALK + 8, { k: 1.5 }); parapet(up, g.w, WALK + 8);
     for (const s of [-1, 1]) { const x = s * (g.w / 2 + 17); roundTower(up, x, -14, 40, 84, { slits: 3, face: 0 }); curtain(up.from(0, 0, -8), (s * (Math.abs(x) + 16 + 206)) / 2, 206 - Math.abs(x) - 16, WALK, { thick: 16 }); roundTower(up, s * 190, -14, 34, 62, { slits: 2 }); }
@@ -48,11 +50,13 @@ const FORT: Say[] = [
   { what: 'Round towers, its ground plan, and the battlements.', basis: 'guess', why: 'Only its height, its corner towers and its door are told.' },
 ];
 export const bridge: Building = {
-  id: 'far-madding-bridge', name: 'The bridge to the Caemlyn Gate', place: 'far-madding', ground: [430, 4900], sign: null,
+  id: 'far-madding-bridge', name: 'A bridge of Far Madding', place: 'far-madding', ground: [430, 4900], sign: null,
   says: [
     { what: 'The bridge is flat, as wide as the road, straight as an arrow and perhaps three quarters of a mile long. Its stone copings would stop a wagon but would hide no attacker.', basis: 'book', src: book(23) },
-    { what: 'Tall towers flank the gate, which is strapped with iron. This one is the Caemlyn Gate, on the north of the island.', basis: 'book', src: book(23, 35) },
-    { what: 'High walls studded with towers go round the whole island. There are two more such bridges.', basis: 'book', src: book(23) },
+    { what: 'Tall towers flank the gate, which is strapped with iron. The northern one is the Caemlyn Gate.', basis: 'book', src: book(23, 35) },
+    { what: 'High walls studded with towers go round the whole island.', basis: 'book', src: book(23) },
+    { what: 'Three broad bridges are the only way into the city.', basis: 'book', src: [{ book: 'TGS', ch: 44 }] },
+    { what: 'The other two are like this one, and have a fort too.', basis: 'inferred', src: [...book(23), { book: 'TGS', ch: 44 }], why: 'Only the northern one is described.' },
     ...FORT,
     { what: 'The other two lead to the Tear Gate and the Illian Gate.', basis: 'inferred', src: book(22, 23, 32), why: 'Three bridges, and three gates that are named.' },
     { what: 'Ninety low arches on pointed piers. Walls of forty-six feet, and towers of eighty-four at the gate.', basis: 'guess', why: 'How the bridge stands in the lake is not told, and neither are these heights.' },
@@ -61,11 +65,21 @@ export const bridge: Building = {
     const end = LONG / 2;
     b.put('strip', WATER, 0, 0, 0, { size: [420, 0.3, LONG], seen: 0 });
     for (let i = 0; i < N; i++) b.from(0, 0, -end + (i + 0.5) * (LONG / N), Math.PI / 2).put('span', STONE, 0, 0, 0, { seen: 0, shade: GRAY * 1.04 });
-    b.put('strip', PAVING, 0, DECK, 0, { size: [28.6, 0.14, LONG], seen: 0 });
+    b.put('strip', STONE, 0, DECK, 0, { size: [28.6, 0.14, LONG], seen: 0, shade: GRAY * 1.2 });
     gate(b.from(0, 0, -end)); shore(b.from(0, 0, end));
   },
 };
+/** The gate by itself, as it stands in the town's own wall. Its front lies at the near end of a bridge. */
+export const cityGate: Building = {
+  id: 'far-madding-gate', name: 'A gate of Far Madding', place: 'far-madding', ground: [420, 120], sign: null,
+  says: [
+    { what: 'Tall towers flank the gate, which is strapped with iron. Guards stand here with a golden sword worked on the left shoulder.', basis: 'book', src: book(23) },
+    { what: 'The island has the Caemlyn Gate in the north, the Tear Gate and the Illian Gate.', basis: 'book', src: book(22, 23, 32, 35) },
+    { what: 'All three are built alike, with walls of forty-six feet and towers of eighty-four.', basis: 'guess', why: 'Only the Caemlyn Gate is described, and its height is not told.' },
+  ],
+  build(b) { gate(b.from(0, 0, 60), 0); },
+};
 export const bridgeFort: Building = {
   id: 'far-madding-bridge-fort', name: 'The fort at the end of the bridge', place: 'far-madding', ground: [340, 400], sign: null, says: [...FORT, { what: 'The arches of the bridge are low.', basis: 'guess', why: 'How it stands in the lake is not told.' }],
-  build(b) { const at = b.from(-20, 0, -30); at.put('strip', WATER, 30, 0, -75, { size: [300, 0.3, 150], seen: 0 }); for (let i = 0; i < 3; i++) at.from(0, 0, -25 - i * 50, Math.PI / 2).put('span', STONE, 0, 0, 0, { seen: 0, shade: GRAY * 1.04 }); at.put('strip', PAVING, 0, DECK, -75, { size: [28.6, 0.14, 150], seen: 0 }); shore(at); },
+  build(b) { const at = b.from(-20, 0, -30); at.put('strip', WATER, 30, 0, -75, { size: [300, 0.3, 150], seen: 0 }); for (let i = 0; i < 3; i++) at.from(0, 0, -25 - i * 50, Math.PI / 2).put('span', STONE, 0, 0, 0, { seen: 0, shade: GRAY * 1.04 }); at.put('strip', STONE, 0, DECK, -75, { size: [28.6, 0.14, 150], seen: 0, shade: GRAY * 1.2 }); shore(at); },
 };
