@@ -8,6 +8,7 @@ import { CAMPS } from '../settlements/camps';
 import { newsOf } from './news';
 import { goneOf, mayTell } from '../../story/changes';
 import { story } from '../../story/date';
+import { statusOf } from '../../story/towns';
 import { mayRead, NOVELS, readUpTo, titleOf as novel } from './reading';
 import type { People } from './peoples';
 
@@ -62,7 +63,7 @@ export function drawCard(ctx: Ctx, f: Feature, close: () => void): HTMLElement[]
   const fills = (f.kind === 'line' ? null : f.data.fills) ?? [], history = fills.filter((x) => x.basis === 'history'), guesses = fills.filter((x) => x.basis === 'guess');
   const shut = place && shutBy(src), why = (f: Fill): Fill => (shut && f.what === 'Its exact spot' ? { ...f, why: `Our reasons would give away some of the story. You can read them here once you have opened ${novel(shut)}.` } : f);
   const inferred = fills.filter((x) => x.basis === 'inferred' && x.src.length > 0); // what we know of its position stands at the end
-  const state = place && !['inhabited', 'unknown'].includes(place.status) ? place.status : '';
+  const now = place && statusOf(place, story.now), state = now && !['inhabited', 'unknown'].includes(now) ? now : '';
   const news = place && mayTell(place.id, story.limit) ? newsOf(ctx.world).filter((n) => n.targets.some((t) => t.placeId === place.id)) : [];
   const gone = place && goneOf(place.id, story.now);
   return [

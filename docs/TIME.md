@@ -61,13 +61,26 @@ Much of it is inferred. The books show a few places at a time and we let all the
 
 Rain and snow fall round the camera in showers, drawn by `src/layers/season/falling.ts`: snow where snow lies, and rain elsewhere. The sky greys while it lasts. How hard it falls and how long a shower takes are ours. Storms and the harsh winds of the cemaros aren't drawn yet, and neither is the rain on the road to Caemlyn in the first book, which comes and goes within a few chapters.
 
+## Towns that burn or empty
+
+Give the place a subject of its own id in `changes.ts`, and say in `FATES` in `src/story/towns.ts` what each of its states does:
+
+- `burnt` is the share of houses that are lost, and `where` keeps that to the south of town or round its square. The same houses are lost on every visit.
+- With `walls`, stone houses stand on as roofless walls, black with soot, as in Taien, Eianrod and Malden (TFoH 20, 31, CoT 9). Without it little more than hearths is left, as in Sidon.
+- `is` is what the place is meanwhile. Nobody walks or trades in an abandoned, ruined or destroyed town, and its card says so.
+- `smoke` raises a few columns over the town. Give the state after it a turn of its own, or the town smokes for ever.
+
+Named buildings burn with their town by the same share, unless they have a subject of their own or stand in `OUTLASTS`. Walls, gates and bridges stay. A state `burnt` without a line in `FATES` is burnt to the ground.
+
+Shares, smoke and how long it lasts are ours, and so is which houses burn, except in Malden and Whitebridge.
+
 ## What still needs a date
 
 Chapters are from `changes` in `research/`. Read them in the novel first.
 
 - **Ground:** Rhuidean loses its fog and gains a lake (TSR 58, TFoH 2), Natrin's Barrow is erased (TGS 37), the edge of the Blight moves (TSR 17, TGS 22).
-- **Towns:** Taien (TFoH 20), Selean (TFoH 24), Samara (TFoH 47), Salidar (TFoH 26, LoC 52), Amador (ACoS 26), Malden (KoD 28), Maradon and its palace (ToM 32), Emond's Field growing into a town (LoC prologue, WH 26), Fal Dara and Fal Moran (AMoL 13), Caemlyn in the Last Battle.
-- **Buildings:** the Sun Palace under scaffolding (CoT prologue), the Kin's farm (TPoD 6), Whitebridge's square (EotW 28), the striped pavilion outside Falme, which is there for one day (TGS 35) and is drawn at all dates today.
+- **Towns:** Emond's Field growing into a town (LoC prologue, WH 26), Amador under the Seanchan (ACoS 26, 30), the Stag and Lion at twice its size, farms burned round Selean (TFoH 23) and in Shienar (AMoL 13), the other towns of Kandor (ToM epilogue, AMoL 9).
+- **Buildings:** the Sun Palace under scaffolding (CoT prologue), the striped pavilion outside Falme, which is there for one day (TGS 35) and is drawn at all dates today.
 - **Camps:** those of the Tuatha'an have their dates (`src/layers/settlements/camps.ts` says where their circles stand, `changes.ts` when). Still to do: the two Aiel camps on Chaendaer, which its card already tells of (TSR 23).
 - **Who holds what:** the Seanchan, the Shaido, the Dragon's banners. Show it in the land and on the streets, never as coloured territory.
 - **Earlier Ages:** not begun.

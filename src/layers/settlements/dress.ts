@@ -7,10 +7,11 @@ import type { CultureKit, House, Placed, Plot, Quarter } from '../../kits/format
 import { plotFor, raiseBuilding, raiseHouse } from '../../kits/plots';
 import { burnt } from '../../kits/burnt';
 import { scrawl } from '../../kits/scrawl';
-import { stateOf } from '../../story/changes';
+import { isDated, stateOf } from '../../story/changes';
+import { burnsWith } from '../../story/towns';
 import type { When } from '../../story/when';
 import { cultureOf, own, SLATE, type Culture, type Mat } from './kits';
-import { seeded, type Rng } from './random';
+import { hashText, seeded, type Rng } from './random';
 
 export interface Dress {
   kit: string; quarter: Quarter;
@@ -119,7 +120,9 @@ export function standing(id: string, now?: When): Placed[] {
       const middle = moat.back === undefined ? 0 : (it.ground[1] / 2 + moat.back) / 2;
       parts = parts.filter((p) => p.z > (moat.back ?? -Infinity) && !MADE.test(p.shape) && !(p.shape.endsWith('strip') && p.z + p.d / 2 > moat.far + 1) && !(p.shape.endsWith('strip') && p.z - p.d / 2 < moat.near - 1)).map((p) => ({ ...p, z: p.z - middle, up: p.up - moat.deep }));
     }
-    return is === 'burnt' ? burnt(parts) : parts;
+    // It shares its town's fate, unless the story says something of its own about it.
+    const fate = it.place && !isDated(id) ? burnsWith(id, it.place, now, seeded(hashText(id))()) : null;
+    return is === 'burnt' || fate ? burnt(parts, undefined, fate?.walls ? 0.8 : 0) : parts;
   }
   throw new Error(`No kit has ${id}`);
 }

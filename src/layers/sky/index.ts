@@ -5,6 +5,7 @@ import type { Ctx, Layer, StylePack } from '../../contracts';
 import { globe, type Dir } from '../../core/globe';
 import { columnOf, styledMaterial, unview } from '../../core/shader';
 import { clock, heavens, moonAge } from './heavens';
+import { fires } from './fires';
 import { smoke } from './smoke';
 
 const backdrop = new Mesh<PlaneGeometry, NodeMaterial>(new PlaneGeometry(2, 2)); // the whole screen
@@ -40,10 +41,11 @@ const sky: Layer = {
     backdrop.renderOrder = 1000;
     apply(c.style);
     ctx.scene.add(backdrop);
+    fires.init(c);
     smoke.init(c);
   },
-  update(f) { clock.step(f.dt); hangSky(); smoke.update(f); },
+  update(f) { clock.step(f.dt); hangSky(); fires.update(); smoke.update(f); },
   restyle(style) { backdrop.material.dispose(); apply(style); smoke.restyle(style); },
-  dispose() { smoke.dispose(); backdrop.material.dispose(); backdrop.geometry.dispose(); ctx.scene.remove(backdrop); },
+  dispose() { fires.dispose(); smoke.dispose(); backdrop.material.dispose(); backdrop.geometry.dispose(); ctx.scene.remove(backdrop); },
 };
 export default sky;
