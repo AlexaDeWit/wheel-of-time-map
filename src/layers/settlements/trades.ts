@@ -33,6 +33,8 @@ const HABITS: Record<Trade, Habit> = {
 };
 /** All that a garrison needs. */
 export const IN_A_FORT: readonly Trade[] = ['smith', 'baker', 'stable'];
+/** Twice the looms, for a city with weavers' shops between its palaces (ACoS 14, 23). */
+export const WITH_WEAVERS: readonly Trade[] = [...TRADES, 'weaver'];
 /** Gives some of a town's houses a trade, in place. */
 export function* employ(town: Pick<Town, 'homes' | 'radius' | 'streets' | 'markets' | 'lanes' | 'blocked'>, seed: number, trades: readonly Trade[] = TRADES): Generator<void, void> {
   // Not in the best streets, unless the whole town is that.

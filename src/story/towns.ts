@@ -31,6 +31,7 @@ const FATES: Record<string, Partial<Record<State, Fate>>> = {
   whitebridge: { scarred: { burnt: 0.14, where: 'square' } },
   salidar: { mending: { is: 'inhabited' }, lived: { is: 'inhabited' }, emptied: { is: 'abandoned' } },
   'star-juggler-village': { emptied: { is: 'abandoned' } }, // three of its houses are rubble: src/kits/toman-head/village-inn.ts
+  'ebou-dar': { struck: { burnt: 0.004, walls: true, smoke: [6, 45] } }, // smoke in a dozen places, as Mat counts them (ACoS 39)
   malden: { taken: { burnt: 0.95, where: 'south', walls: true, is: 'ruined' } },
   maradon: { emptied: { is: 'abandoned' }, breached: { is: 'abandoned', breach: NORTH }, burning: { burnt: 0.6, walls: true, is: 'ruined', smoke: [3, 90], breach: NORTH }, ruined: { burnt: 0.6, walls: true, is: 'ruined', breach: NORTH } },
   'heeth-tower': { burning: { ...torched, smoke: [2, 50] }, burnt: gutted },

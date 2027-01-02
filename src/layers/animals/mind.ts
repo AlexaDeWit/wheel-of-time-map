@@ -14,11 +14,18 @@ export interface Animal {
   x: number; z: number; /** 0 is +z, and more is to the left. */ yaw: number; /** Times its full size. */ k: number;
   act: string; phase: 'in' | 'round' | 'out'; /** Rounds still to come. */ left: number; /** 0 to 1 in the row of the table that it is in. */ beat: number;
   goal: readonly [number, number] | null;
+  /** What startled it, until it gets away. */ from?: readonly [number, number] | null; /** It is running from that. */ bolt?: boolean;
 }
-export interface Herd { animals: Animal[]; patch: Patch; gap: number; habits: Habits; /** What they do at night instead. */ night: Habits; acts: Living['acts']; rng: () => number }
+export interface Herd { animals: Animal[]; patch: Patch; gap: number; habits: Habits; /** What they do at night instead. */ night: Habits; acts: Living['acts']; rng: () => number; /** Feet at which they make off, and in which gait. */ shy?: readonly [near: number, gait: string] }
+/** The camera: feet round the herd's middle, and above its ground. */
+export interface Eye { x: number; z: number; up: number }
 
-/** Radians in a second. */
-const TURN = 1.1;
+/** Radians in a second, at ease and in flight. */
+const TURN = 1.1, BOLT = 2.6;
+/** How much quicker they finish what they are at when something startles them. */
+const START = 3.5;
+/** Feet that they run before they look back. */
+const RUN = [150, 330] as const;
 const turnTo = (from: number, to: number) => { const d = (to - from) % (Math.PI * 2); return d > Math.PI ? d - Math.PI * 2 : d < -Math.PI ? d + Math.PI * 2 : d; };
 export const rowOf = (h: Pick<Herd, 'acts'>, a: Animal): Row => h.acts[a.act][a.phase];
 
@@ -47,10 +54,28 @@ function way(h: Herd, a: Animal): readonly [number, number] | null {
   }
   return null;
 }
+/** A way out, as straight from what scared it as the ground allows. */
+function off(h: Herd, a: Animal, [fx, fz]: readonly [number, number]): readonly [number, number] | null {
+  const away = Math.atan2(a.x - fx, a.z - fz);
+  for (let tries = 0; tries < 14; tries++) {
+    const turn = away + (h.rng() - 0.5) * 0.3 * tries, far = (RUN[0] + (RUN[1] - RUN[0]) * h.rng()) * (1 - tries * 0.05), dx = Math.sin(turn) * far, dz = Math.cos(turn) * far;
+    let free = true;
+    for (let t = 0; t <= 1.001 && free; t += 0.1) free = h.patch.free(a.x + dx * t, a.z + dz * t);
+    if (free) return [a.x + dx, a.z + dz];
+  }
+  return null;
+}
+const moves = (h: Herd, act: string) => h.acts[act].round.stride > 0;
 function next(h: Herd, a: Animal, habits: Habits) {
+  if (a.from && h.shy && h.acts[h.shy[1]]) {
+    const goal = off(h, a, a.from);
+    a.from = null;
+    if (goal) { Object.assign(a, { act: h.shy[1], left: 999, phase: 'in', goal, bolt: true }); return; }
+  }
+  a.bolt = false;
   let [act, left] = choose(h, habits, a.act === 'stand' ? 'stand' : '');
   a.goal = null;
-  if (act === 'walk' && !(a.goal = way(h, a))) [act, left] = choose(h, habits, 'walk');
+  if (moves(h, act) && !(a.goal = way(h, a))) { [act, left] = choose(h, habits, act); if (moves(h, act)) [act, left] = ['stand', 1]; }
   Object.assign(a, { act, left, phase: act === 'stand' ? 'round' : 'in' });
 }
 /** Puts a herd in its place, in the middle of whatever each of them was doing. */
@@ -65,27 +90,29 @@ export function gather(many: number, h: Omit<Herd, 'animals'>, dark = false): He
   return herd;
 }
 /** A moment later: `dt` in seconds, a tenth at most. */
-export function live(h: Herd, dt: number, dark = false): void {
+export function live(h: Herd, dt: number, dark = false, eye?: Eye): void {
+  // When one takes fright they all do.
+  if (eye && h.shy && h.animals.some((a) => !a.bolt && Math.hypot(a.x - eye.x, a.z - eye.z, eye.up) < h.shy![0])) for (const a of h.animals) if (!a.bolt) { a.from = [eye.x, eye.z]; a.left = 0; }
   for (const a of h.animals) {
-    const row = rowOf(h, a), pace = 1 / (row.seconds * Math.sqrt(a.k)), stride = h.acts[a.act].round.stride * a.k;
+    const row = rowOf(h, a), pace = (a.from ? START : 1) / (row.seconds * Math.sqrt(a.k)), stride = h.acts[a.act].round.stride * a.k;
     const before = a.beat;
     a.beat += dt * pace;
     if (stride && a.goal) {
       // It gets up speed on the way into a walk, and loses it on the way out.
-      const share = a.phase === 'round' ? 1 : a.phase === 'in' ? before : 1 - Math.min(1, before), speed = (stride / (h.acts[a.act].round.seconds * Math.sqrt(a.k))) * share;
+      const share = a.phase === 'round' ? 1 : a.phase === 'in' ? before : 1 - Math.min(1, before), speed = (stride / (h.acts[a.act].round.seconds * Math.sqrt(a.k))) * share, most = (a.bolt ? BOLT : TURN) * share * dt;
       const off = turnTo(a.yaw, Math.atan2(a.goal[0] - a.x, a.goal[1] - a.z));
-      if (Math.hypot(a.goal[0] - a.x, a.goal[1] - a.z) > 1) a.yaw += Math.min(TURN * share * dt, Math.max(-TURN * share * dt, off));
+      if (Math.hypot(a.goal[0] - a.x, a.goal[1] - a.z) > 1) a.yaw += Math.min(most, Math.max(-most, off));
       const x = a.x + Math.sin(a.yaw) * speed * dt, z = a.z + Math.cos(a.yaw) * speed * dt;
       // It stops short of one that has come in its way.
       const close = (near: number) => h.animals.some((o) => o !== a && Math.hypot(o.x - x, o.z - z) < near && Math.hypot(o.x - x, o.z - z) < Math.hypot(o.x - a.x, o.z - a.z));
-      if (close(h.gap * 0.75)) a.left = 0;
-      if (h.patch.free(x, z) && !close(h.gap * 0.5)) { a.x = x; a.z = z; } else a.left = 0;
+      if (!a.bolt && close(h.gap * 0.75)) a.left = 0;
+      if (h.patch.free(x, z) && !close(h.gap * (a.bolt ? 0.3 : 0.5))) { a.x = x; a.z = z; } else a.left = 0;
     }
     if (a.beat < 1) continue;
     a.beat %= 1;
     if (a.phase === 'in') a.phase = 'round';
     else if (a.phase === 'out') next(h, a, dark ? h.night : h.habits);
-    else if (a.act === 'walk' ? a.goal && a.left > 0 && Math.hypot(a.goal[0] - a.x, a.goal[1] - a.z) > stride : a.left > 0) a.left--;
+    else if (moves(h, a.act) ? a.goal && a.left > 0 && Math.hypot(a.goal[0] - a.x, a.goal[1] - a.z) > stride : a.left > 0) a.left--;
     else if (a.act === 'stand') next(h, a, dark ? h.night : h.habits);
     else a.phase = 'out';
   }

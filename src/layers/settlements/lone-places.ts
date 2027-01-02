@@ -53,7 +53,7 @@ export const LONE: Readonly<Record<string, Lone>> = {
   'shiotan-queen': { radius: 160, stands: [['shiotan-queen', 0, 0, 0]] },
   'altara-column-forest': { radius: 220, stands: [['altara-column-forest', 0, 0, 0.2]] },
   'altara-statue-head': { radius: 130, stands: [['altara-statue-head', 0, 0, 0]] },
-  'amahnrukane-hand': { radius: 140, stands: [['ghealdan-sword-arm', 0, 0, 0.3]] },
+  'amahnrukane-hand': { radius: 140, stands: [['ghealdan-sword-arm', 0, 0, -1.5]] },
   'maredo-stone-face': { radius: 130, stands: [['maredo-stone-face', 0, 0, 0]] },
   // 300 feet deep and 3,000 across, with a cliff of clay on one side and a ramp on the other (TGH 20).
   'tremonsien-statue': { radius: 1750, stands: [['tremonsien-statue', 0, 0, 0]], dig: { radius: 1500, deep: 300, steps: 3, ramp: 2.09 } },
@@ -62,11 +62,22 @@ export const LONE: Readonly<Record<string, Lone>> = {
   // Just off the road, on the right of whoever goes to Tar Valon (LoC 55): the map's road runs through the place itself. What
   // stands round the wells, and when, is in fields-of-battle.ts.
   'dumais-wells': { radius: 5900, from: [700, -560], stands: [], visit: 'Stand by the wells' },
+  // Perrin and those who followed him: see perrins-camps.ts.
+  'mist-camp': { radius: 1100, stands: [], visit: 'Stand by the cook fires' },
+  'bethal-camp': { radius: 1650, stands: [], visit: 'Stand by Perrin’s tent' },
+  'abila-camp': { radius: 2850, stands: [], visit: 'Stand on the hilltop' },
+  'brytan-camp': { radius: 720, stands: [], visit: 'Stand among the carts' },
+  'jehannah-road-camp': { radius: 1750, stands: [], visit: 'Stand by the wagons' },
+  'sword-arm-camp': { radius: 1950, stands: [], visit: 'Stand by the wagons' },
   // The sisters who left the Tower, and the army that came with them: see sisters-camps.ts.
   'rebel-siege-camp': { radius: 3050, stands: [], visit: 'Stand on the walkway' },
   'rebel-snow-camp': { radius: 1500, stands: [], visit: 'Stand among the tents' },
   'rebel-lake': { radius: 2700, stands: [], visit: 'Stand by the lake' },
   'salidar-camp': { radius: 1700, stands: [], visit: 'Stand by the fires' },
+  // Tents for more than a mile round the walls of Malden, and the aqueduct that comes down to the town from the east. Both are in
+  // malden.ts, and both measure from the middle of the town. `open` is small, as farms were there before the Shaido came.
+  'malden-camp': { radius: 7800, from: [2340, -900], open: 300, stands: [], visit: 'Stand by the red tent' },
+  'malden-windmills': { radius: 14_600, from: [-3220, 2720], open: 300, stands: [], visit: 'Stand by the windmills' },
   // Valan Luca's show, wherever it is pitched: see show.ts. Those by a road look for it by the points that it is drawn with, which can lie
   // most of a mile apart (armsOf in site.ts), and so their radius is wider than their canvas.
   'show-sienda': { radius: 560, stands: [], visit: 'Stand among the wagons' },

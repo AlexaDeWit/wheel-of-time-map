@@ -1,0 +1,122 @@
+{
+ "title": "The Shaido round Malden, and the water that comes down to the town",
+ "structures": [
+  {
+   "id": "sevannas-tent",
+   "name": "Sevanna's tent",
+   "kind": "camp",
+   "place": "malden-camp",
+   "people": "aiel",
+   "where": "Among the low tents, a quarter of a mile from those of her servants.",
+   "looks": [
+    {
+     "about": "as told",
+     "what": "A tall wall-tent of red canvas with two center poles. Inside are bright carpets in layers, lamps with mirrors along the walls and a great gilded chair.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "CoT",
+       "ch": 9
+      },
+      {
+       "book": "KoD",
+       "ch": 5
+      }
+     ]
+    },
+    {
+     "about": "made up by us",
+     "what": "How large it is, and which side of the town it is on.",
+     "basis": "guess",
+     "src": [],
+     "why": "The books say that it is large enough to need two poles, and no more."
+    }
+   ],
+   "make": {
+    "how": "one-off",
+    "unique": [
+     "the red tent"
+    ]
+   },
+   "worth": 5
+  },
+  {
+   "id": "malden-gaishain-tents",
+   "name": "The captives' tents under the wall",
+   "kind": "camp",
+   "place": "malden-camp",
+   "people": "aiel",
+   "where": "Close to the walls of the town.",
+   "looks": [
+    {
+     "about": "as told",
+     "what": "Small peaked tents, tight for five, along a narrow muddy lane. Wagons and carts full of loot stand about.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "CoT",
+       "ch": 9
+      },
+      {
+       "book": "KoD",
+       "ch": 28
+      }
+     ]
+    },
+    {
+     "about": "made up by us",
+     "what": "Which tent is where.",
+     "basis": "guess",
+     "src": [],
+     "why": "The book names a lane and a wall."
+    }
+   ],
+   "make": {
+    "how": "one-off",
+    "unique": [
+     "tents of every kind, several to a part"
+    ]
+   },
+   "worth": 4
+  },
+  {
+   "id": "malden-windmills",
+   "name": "The windmills above Malden",
+   "kind": "mill",
+   "place": "malden-windmills",
+   "people": "altaran",
+   "where": "In a clearing on the second ridge east of the town, and on the ridge before it.",
+   "looks": [
+    {
+     "about": "as told",
+     "what": "Four tall mills of gray stone with pale sails. The aqueduct lies on the ground between them, and then crosses the valleys on high stone arches.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "CoT",
+       "ch": 8
+      },
+      {
+       "book": "KoD",
+       "ch": 26
+      }
+     ]
+    },
+    {
+     "about": "made up by us",
+     "what": "What the mills do, how the heads turn and how many of them there are on the nearer ridge.",
+     "basis": "guess",
+     "src": [],
+     "why": "The book tells of grinding gears and of heads that swing when the wind shifts."
+    }
+   ],
+   "make": {
+    "how": "one-off",
+    "unique": [
+     "windmill, and an aqueduct of any height"
+    ]
+   },
+   "worth": 5
+  }
+ ]
+}
