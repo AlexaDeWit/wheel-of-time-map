@@ -15,8 +15,9 @@ export interface WayIn {
   rooms: readonly string[];
   /** The first is the main one. Empty for a cave. */
   fronts: readonly Front[];
-  /** Where a cave begins: on the map, and in feet above the sea. */
-  mouth?: { pos: XY; elevFt(): number };
+  /** Where a cave begins: on the map, and in feet above the sea. A gate that opens by itself has `opens`: the way out of it, as in
+   *  core/rooms.ts, and the id of what it opens on. Then the button goes right in. */
+  mouth?: { pos: XY; elevFt(): number; opens?: { turn: number; house: string } };
 }
 
 let built: readonly WayIn[] = [];

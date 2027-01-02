@@ -87,14 +87,22 @@ async function goInside(id: string): Promise<void> {
   const way = waysIn().find((w) => w.id === id), place = way && ctx.world.places.find((p) => p.id === way.place);
   if (!rig || !way || !place) return;
   const mine = moves, { fronts: [front] } = way, far = (a: XY, b: XY) => Math.hypot(rig!.lapDelta(a[0], b[0]), b[1] - a[1]), find = () => houseOf(id, place.pos, far);
-  if (!front) return landing.land(place.pos);
+  if (!front) {
+    if (!way.mouth?.opens) return landing.land(place.pos);
+    const { pos, elevFt, opens: { turn, house: leads } } = way.mouth, gate = { house: { id: leads, pos, turn, elevFt } };
+    return enterBy((o) => outOf(gate, 0, o), (headingOf(gate, 0) + 180) % 360, leads, mine);
+  }
   if (!find()) {
     await rig.flyTo(place.pos, { altitudeMiles: rig.groundAt(place.pos) + 0.9, look: true });
     if (moves !== mine || rig.cut || !(await wait(() => !!find(), FOR_HOUSE)) || moves !== mine) return;
   }
   const home = { house: find()! }, { at: [x, , z], turn } = front, spot = (out: number) => outOf(home, x - Math.sin(turn) * out, z + Math.cos(turn) * out);
-  const out = BEFORE.find((o) => !isBlocked(spot(o))) ?? BEFORE[0];
-  await rig.flyTo(spot(out), { land: (headingOf(home, turn) + 180) % 360 });
+  return enterBy(spot, (headingOf(home, turn) + 180) % 360, id, mine);
+}
+/** Down to a door that is so many feet behind `spot`, and through it once it can be opened. */
+async function enterBy(spot: (out: number) => XY, land: number, id: string, mine: number): Promise<void> {
+  if (!rig) return;
+  await rig.flyTo(spot(BEFORE.find((o) => !isBlocked(spot(o))) ?? BEFORE[0]), { land });
   if (moves !== mine || rig.cut) return;
   // A town may have been laid out anew meanwhile.
   if (await wait(() => house.now?.house.id === id && !!indoors.offer, FOR_ROOMS) && moves === mine) goThrough();

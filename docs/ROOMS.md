@@ -37,7 +37,7 @@ Nobody has to announce a building. Once its recipe has an `inside`, its name sta
 
 So give the building and its rooms names that say what somebody will see. The card shows the first four rooms with a `spot`, so put the best ones first. The first door with `out` that isn't high up is the one that the button goes to.
 
-A cave has a line in `mouths` of its landmark instead. There the button stops outside, and the visitor walks in.
+A cave has a line in `mouths` of its landmark instead. There the button stops outside, and the visitor walks in. A gate that opens by itself, as a Waygate does, calls `addCave()` with `opens`, and the button goes right through it.
 
 ## Great buildings
 
