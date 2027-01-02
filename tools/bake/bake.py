@@ -217,7 +217,7 @@ def world_json(w, base, world, meta, tiles):
             levels = {i: level for i, _, level in base.lakes}
             r["levelsFt"] = [round(levels[i], 1) for i in base.lake_rings if i == r["id"] or i.rsplit("-", 1)[0] == r["id"]]
             # A pond keeps its shape too: what may be left out goes by its size.
-            r["rings"] = [[rounded(p, 2 if fine == 0.1 else 3) for p in curves.simplify(ring, fine)[:-1]] for ring in shores for fine in [min(0.1, 0.03 * np.ptp(ring, axis=0).max())]]
+            r["rings"] = [[rounded(p, 3) for p in ring] for ring in shores] if r["id"] in base.exact else [[rounded(p, 2 if fine == 0.1 else 3) for p in curves.simplify(ring, fine)[:-1]] for ring in shores for fine in [min(0.1, 0.03 * np.ptp(ring, axis=0).max())]]
     # How hilly each country is, for the hills too small for the tiles that the map grows.
     cell, unit = 25, 4
     gx, gy = np.meshgrid(np.arange(round(LAP / cell)) * cell + X_MIN, np.arange(meta["yMin"], meta["yMax"] + cell, cell))

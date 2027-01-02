@@ -13,6 +13,22 @@
       {"at": [-9500, 14500], "rise": [[400, 55], [3300, 0]]}
     ]
   },
+  "far-madding": {
+    "why": "The Heights, at one end of the island, are the only ground in the city that comes near to being a hill, and fall to the water in a bluff (WH 25). That they lie in the east, and how high they are, is ours. The rest of the island is level with its bridges.",
+    "level": [8500, 9800],
+    "over": {"lake": "far-madding-lake", "ft": 11},
+    "hills": [
+      {"at": [6650, -450], "rise": [[500, 52], [1500, 40], [2600, 0]]}
+    ]
+  },
+  "falme": {
+    "why": "High cliffs run out on both sides of the harbour's mouth, and the Watchers' towers stand on top of one (TGH 29). The town climbs the hollow behind. How high the cliffs are and how far they run is ours.",
+    "level": [0, 1],
+    "hills": [
+      {"at": [-2330, 3160], "rise": [[560, 114], [680, 96], [860, 20], [950, 0]]},
+      {"at": [-2000, 3900], "rise": [[300, 82], [1100, 0]]}
+    ]
+  },
   "rebel-siege-camp": {
     "why": "A broad pasture (CoT 17), where an army can pitch its tents in straight lines (TGS 24).",
     "level": [2900, 5600],
@@ -176,6 +192,12 @@
     {"at": [6300, 940], "rise": [[200, 40], [1500, 0]]}
    ]
   },
+  "show-sienda": {"why": "A large clearing by the road (TFoH 13). That it is level is ours.", "level": [620, 2400], "hills": []},
+  "show-samara": {"why": "A large meadow in sight of the walls (TFoH 38). Level enough for a rope between two poles.", "level": [850, 2400], "hills": []},
+  "show-ebou-dar": {"why": "Nothing is said of a slope in the show itself (WH 15, CoT 2). There are low hills round about.", "level": [850, 2400], "hills": []},
+  "show-jurador": {"why": "A field by the road (CoT 29). That it is level is ours.", "level": [850, 2400], "hills": []},
+  "show-runnien-crossing": {"why": "A clearing near the river (KoD 8). That it is level is ours.", "level": [850, 2400], "hills": []},
+  "show-maderin": {"why": "A pasture (KoD 11). That it is level is ours.", "level": [850, 2400], "hills": []},
   "watch-hill": {
    "why": "Watch Hill is a round hill like a dome, and its houses go from the bottom to the top (EotW 11, TSR 31 and 53). Riders on the North Road can stop below it, so the road passes at its foot. How high it is, and that it lies west of the road, are ours.",
    "level": [1500, 3600],

@@ -9,7 +9,7 @@ import { tileSize, type TileId } from './tiles';
 /** `at` in feet from the middle of town, x east and z south. `rise`: feet from there, and feet of height. Each is a step, level at both ends. */
 interface Hill { at: number[]; rise: number[][] }
 /** Within the first of `level`, in feet from the middle, all other unevenness of the land is gone. Past the second it is as it was. */
-interface Hills { level: number[]; hills: Hill[]; /** What is cut square. The other hills then keep off it. */ terraces?: Terraces }
+interface Hills { level: number[]; /** The level ground lies so many feet above the water of this lake, and not at the height of the middle. */ over?: { lake: string; ft: number }; hills: Hill[]; /** What is cut square. The other hills then keep off it. */ terraces?: Terraces }
 /** The hills of a town on the map: its middle in miles, and the height of the land there without them. */
 export interface Raised extends Hills { x: number; y: number; baseFt: number; /** Miles. */ reach: number }
 
@@ -37,13 +37,13 @@ export function terracedAt({ meta }: World, place: Place): XY | undefined {
 }
 
 export function hillsIn(world: World): Raised[] {
-  const { places, meta } = world;
+  const { places, meta, regions } = world;
   const lap = meta.xMax - meta.xMin;
   return places.flatMap((p) => {
     const mine = all[p.id];
     if (!mine) return [];
     const [x, y] = terracedAt(world, p) ?? meta.relief?.cities?.[p.id] ?? p.pos, reach = Math.max(mine.level[1], mine.terraces ? spreadOf(mine.terraces) : 0, ...mine.hills.map((h) => Math.hypot(...h.at) + h.rise[h.rise.length - 1][0])) / FEET_PER_MILE;
-    return [-lap, 0, lap].map((by) => ({ ...mine, x: x + by, y, baseFt: p.elevFt, reach }));
+    return [-lap, 0, lap].map((by) => ({ ...mine, x: x + by, y, baseFt: mine.over ? (regions.find((r) => r.id === mine.over!.lake)?.levelsFt?.[0] ?? p.elevFt - mine.over.ft) + mine.over.ft : p.elevFt, reach }));
   });
 }
 /** Those that shape a tile, its border included. */
