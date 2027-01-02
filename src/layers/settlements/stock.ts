@@ -56,7 +56,7 @@ export const paintOf = (mat: number, shade: number) => mat * 8 + Math.min(7.9, M
 export const DYED = 'dyed';
 const keyOf = (p: Part) => `${p.shape}/${p.mat.includes('|') ? DYED : p.mat}`;
 /** Parts that lean with the ground instead of standing upright on it. */
-const LEANS: ReadonlySet<Shape> = new Set<Shape>(['curtain', 'field', 'strip', 'floor']);
+const LEANS: ReadonlySet<Shape> = new Set<Shape>(['curtain', 'rampart', 'field', 'strip', 'floor']);
 
 /** Turns parts into numbers, a few at a time. `keys` names a shape and its material, `mats` a material. */
 export function* numberSteps(part: Part[], keys: Names, mats: Names, tiles: Map<Part, number>): Generator<void, Numbers> {

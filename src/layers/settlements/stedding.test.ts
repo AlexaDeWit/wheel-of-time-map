@@ -24,7 +24,7 @@ it('gives an average one room for twelve thousand Ogier, and young Tsofu for far
   const homes = new Map(lived.map((p) => [p.id, lay(p).of('earth-house').length])), people = 12_000 / ([...homes.values()].reduce((a, b) => a + b) / homes.size);
   expect(people).toBeGreaterThan(3.5); expect(people).toBeLessThan(8);
   expect(homes.get('stedding-tsofu')).toBe(Math.min(...homes.values()));
-}, 60_000);
+});
 
 describe.each(['stedding-tsofu', 'stedding-shangtai', 'stedding-yandar'])('%s', (id) => {
   const place = places.find((p) => p.id === id)!, { town, built, of } = lay(place);
@@ -76,4 +76,4 @@ it('lets people walk its paths, over the roots of Great Trees and round their tr
   const town = planTown(places.find((p) => p.id === 'stedding-tsofu')!, { roads: [], blocked: () => false }), walk = new Walkable(town);
   const shut = town.streets.flatMap((s) => s.pts.slice(1, -1)).filter(([x, z]) => Math.hypot(x, z) > 215 && walk.solid(x, z)); // the round stump counts as square
   expect(shut).toEqual([]);
-}, 20_000);
+});
