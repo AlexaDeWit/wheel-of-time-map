@@ -10,7 +10,7 @@ import { LONE } from './lone-places';
 import type { Builder, P2 } from './plan';
 import { hashText } from './random';
 
-const HILL = /:(wild-hill|wild-cliff|terrace-)/;
+const HILL = /:(wild-hill|wild-slope|wild-cliff|terrace-)/;
 /** What lies loose follows the ground where it lies. Walls, and all that stands on a hill of their own, keep one foot. */
 export function settled(parts: readonly Placed[]): Placed[] {
   const hills = parts.filter((p) => HILL.test(p.shape) && p.w > 40);
@@ -72,20 +72,19 @@ function* kings(b: Builder): Generator<void, Found> {
       if (i) { const now = Math.atan2(way * (to[1] - (z - way * pace * Math.sin(a))), way * (to[0] - (x - way * pace * Math.cos(a)))); a += Math.max(-0.12, Math.min(0.12, Math.atan2(Math.sin(now - a), Math.cos(now - a)) * 0.3)); }
       const half = (l + r) / 2 + 26, age = (way * i + n) / (2 * n);
       [x, z] = to;
-      for (const side of [-1, 1]) { const px = x - side * half * Math.sin(a), pz = z + side * half * Math.cos(a); ruler(b, px, pz, a + (side > 0 ? Math.PI : 0), age, i * 2 + (side > 0 ? 1 : 0), i % 2 === 0); if (i % 2 === 0) clear.push({ x: x - side * (half + 170) * Math.sin(a), z: z + side * (half + 170) * Math.cos(a), r: 220 }); }
+      for (const side of [-1, 1]) { const px = x - side * half * Math.sin(a), pz = z + side * half * Math.cos(a); ruler(b, px, pz, a + (side > 0 ? Math.PI : 0), age, i * 2 + (side > 0 ? 1 : 0)); if (i % 2 === 0) clear.push({ x: x - side * (half + 170) * Math.sin(a), z: z + side * (half + 170) * Math.cos(a), r: 220 }); }
       seen.push([x, z]);
     }
   }
   return { stand: seen[0] ?? [0, 0], clear };
 }
 /** One of them, in its piece of the bluff, with its back to the land. */
-function ruler(b: Builder, x: number, z: number, turn: number, age: number, k: number, back: boolean) {
+function ruler(b: Builder, x: number, z: number, turn: number, age: number, k: number) {
   const r = Raise.from(kit.id, kit.parts, common, k * 31 + Math.round(age * 1000)), worn = age < 0.34 ? 'worn' : age < 0.6 && r.rng() < 0.6 ? 'b' : '', shade = r.between(0.6, 0.68), [w, h, d] = r.sizeOf('wild-head-king');
   r.put('wild-cliff', BARE, 0, -14, -19, { size: [98, 138, 46], seen: 0, shade: 0.86 }).put('box', BARE, 0, -12, 0, { size: [44, 15, 30], seen: 0, shade: 0.8 }).put(worn ? `wild-robe-${worn}` : 'wild-robe', STONE, 0, 3, 0, { seen: 0, shade });
   r.put(worn === 'worn' ? 'wild-head-worn' : r.rng() < 0.5 ? 'wild-head-queen-river' : 'wild-head-king', STONE, 0, 86.5, 1, { size: [w * 1.35, h * 1.35, d * 1.35], seen: 0, shade });
-  // The bluff goes on behind it, and falls away to the land in low green ridges.
-  r.put('box', TURF, 0, -12, -52, { size: [84, 130, 50], seen: 0, shade: 1.1 });
-  if (back) r.put('wild-hill', TURF, 0, -14, -215, { size: [430, 150, 430], seen: 0, shade: 1.2 });
+  // The bluff falls away to the land behind it.
+  r.put('wild-slope', TURF, 0, -14, -28 - 150, { size: [88, 130, r.between(270, 330)], seen: 0, shade: 1.2 });
   for (const u of [-22, 20]) r.tree(u, -30 - r.between(0, 8), r.between(24, 42), { y: 122 });
   b.build(r.parts, x, z, turn);
 }

@@ -86,6 +86,13 @@ const robe = (seed: number, worn: number) => (m: Model, rich: boolean) => {
   const k = rich ? 10 : 4; for (const s of [1, -1]) { limb(m, rich ? [[s * 12.5, 75, 0], [s * 15.6, 66, 2], [s * 15, 56, 5.4], [s * 8, 53, 9.4], [s * 1.5, 54.5, 10.6]] : [[s * 12.5, 75, 0], [s * 15.4, 57, 5], [s * 1.5, 54.5, 10.6]], (t) => 4 - 1.7 * t, k, 1); if (rich) limb(m, [[s * 13, 62, 4.6], [s * 12.6, 52, 6.6], [s * 12, 43, 6.8]], (t) => 3.4 - 2.4 * t, 8, 0.9); }
   limb(m, [[0, 52, 10.4], [0, 56.5, 11]], () => 3, k, 1.04); m.at(1.08).beam([0, 50, 10.6], [0, 64, 11], 1.5, 1.5).box(-7, 48.6, 9.6, 7, 50.6, 11.8).at(1).beam([0, 49, 10.7], [0, 0, 11.5], 3.4, 1.2);
 };
+/** The land behind a cliff: from the cliff's height it falls away to the back, steeper further down. Bays meet. */
+const slope = (m: Model, rich: boolean) => {
+  const rows = rich ? 10 : 4, cols = rich ? 4 : 1, h = (k: number): [number, number] => { const t = k / rows; return [120 * (1 - t) ** 1.25 * (1 + 0.45 * t), 130 - 260 * t]; };
+  const bump = (i: number, k: number) => (rich && k && k < rows && i && i < cols ? 5 * chance(i, k + 40) - 2 : 0);
+  for (let k = 0; k < rows; k++) for (let i = 0; i < cols; i++) { const [y0, z0] = h(k), [y1, z1] = h(k + 1), l = (i / cols - 0.5) * 80, r = ((i + 1) / cols - 0.5) * 80; m.at(rich ? 0.92 + 0.14 * chance(i, k) : 0.98).quad([r, y0 + bump(i + 1, k), z0], [l, y0 + bump(i, k), z0], [l, y1 + bump(i, k + 1), z1], [r, y1 + bump(i + 1, k + 1), z1]); }
+  for (const u of [-40, 40]) for (let k = 0; k < rows; k++) { const [y0, z0] = h(k), [y1, z1] = h(k + 1); m.at(0.9); if (u < 0) m.quad([u, 0, z1], [u, 0, z0], [u, y0, z0], [u, y1, z1]); else m.quad([u, 0, z0], [u, 0, z1], [u, y1, z1], [u, y0, z0]); }
+};
 /** The face of a river cliff, in layers, 80 ft of it. Bays meet. */
 const cliff = (m: Model, rich: boolean) => {
   const nx = rich ? 20 : 4, ny = rich ? 26 : 5, p = (i: number, j: number): V => { const x = -40 + (80 * i) / nx, y = -4 + (128 * j) / ny, u = (x / 80) * TAU, lay = Math.sin(y * 0.28 + 0.5 * Math.sin(u)) ** 3; return [x, y - (j === ny ? 3 + 3 * Math.sin(u * 2) : 0), 5 * Math.sin(u + y * 0.02) + 2.4 * Math.sin(u * 3 + 1) + 3.2 * lay + 2 * Math.sin(u * 2 + y * 0.13) - y * 0.07 + (rich ? 1.6 * (chance(i % nx, j) - 0.5) : 0)]; };
@@ -104,6 +111,6 @@ export const carved: Forms = {
   'wild-head-king': face({ beard: true, band: true, seed: 4, worn: 0.15 }, [9, 10.4, 11]), 'wild-head-queen-river': face({ hair: true, band: true, seed: 6, worn: 0.15 }, [9.6, 10.4, 10.4]), 'wild-head-worn': face({ beard: true, worn: 0.75, seed: 7 }, [8.6, 10.4, 11]),
   'wild-shoulders': both([39, 19, 19.5], shoulders), 'wild-sword-arm': both([42, 27, 14], swordArm(44, false)), 'wild-sword-broken': both([26, 27, 14], swordArm(9, true)),
   'wild-cup': both([14, 13, 14], cup, { stretch: 10 }), 'wild-ball': both([10, 10, 10], (m, rich) => { const n = rich ? 48 : 12, r = rich ? 22 : 7; m.at(1).lathe(Array.from({ length: r + 1 }, (_, i): [number, number] => [5 * Math.sin((i / r) * Math.PI), 5 - 5 * Math.cos((i / r) * Math.PI)]), n); }, { stretch: 10 }),
-  'wild-robe': both([34, 90, 22], robe(1, 0)), 'wild-robe-b': both([34, 90, 22], robe(4, 0.3)), 'wild-robe-worn': both([34, 90, 22], robe(7, 0.85)), 'wild-cliff': both([80, 124, 46], cliff, { stretch: 1.5 }), 'wild-toes': both([21, 4, 12], toes, { stretch: 2.5 }),
+  'wild-robe': both([34, 90, 22], robe(1, 0)), 'wild-robe-b': both([34, 90, 22], robe(4, 0.3)), 'wild-robe-worn': both([34, 90, 22], robe(7, 0.85)), 'wild-cliff': both([80, 124, 46], cliff, { stretch: 1.5 }), 'wild-slope': both([80, 120, 260], slope, { stretch: 1.6 }), 'wild-toes': both([21, 4, 12], toes, { stretch: 2.5 }),
 };
 export { roll, shift };
