@@ -512,7 +512,7 @@
     }
    ],
    "status": "abandoned",
-   "character": "Nobody ever built a road here, for it is only a way that people went. In the twenty years since the Aiel War they have hardly used it.",
+   "character": "Nobody ever built a road here, for it is only a route. In the twenty years since the Aiel War it has hardly been used.",
    "note": "The end points are stated. The course between them is a guess."
   },
   {
@@ -1477,7 +1477,7 @@
      "stated": true
     }
    ],
-   "look": "There is water here, in a hole.",
+   "look": "There is a water hole here.",
    "note": "Position unknown"
   },
   {
@@ -1584,7 +1584,7 @@
    "pos_err": 250,
    "climate": "No water, no life. Fierce windstorms rise suddenly and blow for days, remaking the land.",
    "ground": "Drifting sand",
-   "look": "Dune follows dune down to the coast, like a sea, and their crests are two and three hundred feet high. Not even the Aiel go in."
+   "look": "Dune follows dune down to the coast, like a sea, and their crests are two to three hundred feet high. Not even the Aiel go in."
   },
   {
    "id": "cliffs-of-dawn",
@@ -2177,7 +2177,7 @@
      "stated": true
     }
    ],
-   "look": "Behind a stout wall lies a town, or so one must suppose, for none of its buildings shows over the top.",
+   "look": "Behind a stout wall lies the town, and none of its buildings shows over the top.",
    "existence": "stated",
    "position": "guess",
    "note": "Unnamed. That there are six is stated; the spacing is a guess."
@@ -2393,8 +2393,8 @@
      "stated": true
     }
    ],
-   "terrain": "It is at the southern tip of Shara.",
-   "look": "Even in the harbour there are walls, for the massive ones around the city run right out into the water. Whatever is inside doesn't show.",
+   "terrain": "Here Shara comes to its southern tip.",
+   "look": "The massive walls around the city run right out into the harbour. Whatever is inside doesn't show.",
    "note": "Unnamed in the books."
   },
   {
@@ -2531,7 +2531,7 @@
      "stated": true
     }
    ],
-   "terrain": "It is at the southeast corner of Shara.",
+   "terrain": "Here the coast of Shara turns its southeast corner.",
    "look": "Massive walls run out into the harbour, and hide the city as well from the water as they do from the land.",
    "note": "Unnamed in the books."
   },
@@ -2558,7 +2558,7 @@
      "stated": true
     }
    ],
-   "look": "At the bottom of the chasm runs a wild river, and whispers. Then it goes into a cavern.",
+   "look": "At the bottom of the chasm a wild river runs whispering into a cavern.",
    "note": "Position unknown. Deleted-scene material: optional easter egg."
   },
   {
@@ -5450,7 +5450,7 @@
      ]
     }
    ],
-   "terrain": "This is the chain in the north."
+   "terrain": "The northernmost of the three chains lies here."
   },
   {
    "id": "aile-somera",
@@ -5496,7 +5496,7 @@
      ]
     }
    ],
-   "terrain": "This is the chain in the middle.",
+   "terrain": "Of the three chains this is the middle one.",
    "changes": [
     {
      "what": "All held by the Seanchan",
@@ -5548,7 +5548,7 @@
      ]
     }
    ],
-   "terrain": "This is the chain in the south."
+   "terrain": "South of the other two lies this chain."
   },
   {
    "id": "qaim",
@@ -5583,7 +5583,7 @@
      ]
     }
    ],
-   "terrain": "It is a small island."
+   "terrain": "The island is small."
   },
   {
    "id": "cindaking",
@@ -5932,7 +5932,7 @@
     ]
    ],
    "pos_err": 400,
-   "look": "Where the Mountains of Dhoom meet the ocean there is a headland, and this water lies to the north of it, off the Blight's west coast. Along its northeast shore the islands are broken.",
+   "look": "Where the Mountains of Dhoom meet the ocean there is a headland, and this water lies to the north of it, off the Blight's west coast. There are broken islands along its northeast shore.",
    "guess": "Lifeless, oily, sick-coloured."
   },
   {

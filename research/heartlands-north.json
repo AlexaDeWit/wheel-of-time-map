@@ -93,7 +93,7 @@
     }
    ],
    "terrain": "The river runs shallow just below the south end of Polov Heights. On the Arafellin side there are bogs.",
-   "look": "Between Arafel and Shienar this is the only good place to cross the Mora for anybody near Merrilor.",
+   "look": "Near Merrilor this is the only good place to cross the Mora, between Arafel and Shienar.",
    "src": [
     {
      "book": "AMoL",
@@ -691,7 +691,7 @@
      "how": "in"
     }
    ],
-   "look": "The fortress is of rock as black as charcoal. Inside it is hot, and there is hardly any air.",
+   "look": "The fortress is of rock as black as charcoal. Inside it is hot and airless.",
    "src": [
     {
      "book": "TGS",
@@ -805,7 +805,7 @@
      ]
     }
    ],
-   "terrain": "The pass is a long and rocky corridor between craggy heights. An army can march through it, but it is narrow enough to be held against one. To the south it opens into a valley, which once belonged to Malkier.",
+   "terrain": "The pass is a long and rocky corridor between craggy heights. An army can march through it, but it is narrow enough to be held against one. To the south it opens into a valley. All this was Malkieri land once.",
    "look": "Between steep, dark walls there is bare stone, and knife-grass that the Blight has touched.",
    "changes": [
     {
@@ -2169,7 +2169,7 @@
     }
    ],
    "status": "inhabited",
-   "terrain": "Out in the grassy plains, a long way from anything, a few people farm here. Two Aes Sedai have retired to the place.",
+   "terrain": "A few people farm out here in the grassy plains, a long way from anything. Two Aes Sedai have retired to the place.",
    "src": [
     {
      "book": "TGH",
@@ -2397,7 +2397,7 @@
    ],
    "status": "inhabited",
    "terrain": "The city spreads over hills.",
-   "look": "The walls are high and gray, behind a dry moat fifty paces across and ten down. Five stone bridges cross it, and each has towers at both ends. Inside, stone houses and terraced market squares climb the hills.",
+   "look": "The walls are high and gray, behind a dry moat that is ten paces deep and fifty wide. Five stone bridges cross it, and each has towers at both ends. Inside, stone houses and terraced market squares climb the hills.",
    "landmarks": [
     {
      "name": "Stag's Stand",
@@ -2769,7 +2769,7 @@
    ],
    "outline_err": 70,
    "climate": "Cold northern winters; the Banikhan range blocks ocean weather.",
-   "terrain": "In the south there are forests and farms. Westward hills rise into mountains along the coast, eastward there are plains, and up by the Blight the land is rock, and barren.",
+   "terrain": "In the south there are forests and farms. In the west hills rise into mountains along the coast, and in the east there are plains. Up by the Blight the land is rock, and barren.",
    "architecture": "Fortress towns, signal towers and beacons along the north.",
    "banner": "Three silver fish on dark blue",
    "regions": [
@@ -3500,7 +3500,7 @@
     }
    ],
    "status": "inhabited",
-   "look": "On the east bank this village keeps the end of its bridge.",
+   "look": "The village stands on the east bank, at the end of its bridge.",
    "src": [
     {
      "book": "Companion"
@@ -3512,7 +3512,7 @@
    ],
    "confidence": "high",
    "stated": true,
-   "terrain": "The Cairhien road starts here, on the bank of the Erinin."
+   "terrain": "This is the bank of the Erinin, and the beginning of the road to Cairhien."
   },
   {
    "id": "alindaer",
@@ -3554,7 +3554,7 @@
    ],
    "confidence": "high",
    "stated": true,
-   "terrain": "Anyone bound for Caemlyn starts here, on the bank of the Erinin."
+   "terrain": "The Caemlyn road starts here, on the bank of the Erinin."
   },
   {
    "id": "darein",
@@ -4436,7 +4436,7 @@
    "spread_miles": 130,
    "snowline": "winter",
    "terrain": "Low, lopsided heaps of half-buried boulders cut by steep, twisting passes. Runs north-west to south-east, and a rider can go days without seeing a house.",
-   "look": "The hills are rough and stony, with thin forest on them and small meadows in between. It was not for their height that anybody named them.",
+   "look": "The hills are rough and stony, with thin forest on them and small meadows in between. Their name has nothing to do with height.",
    "src": [
     {
      "book": "TPoD",
@@ -4547,7 +4547,7 @@
     }
    ],
    "status": "ruined",
-   "terrain": "In the hollow there is a pool. This was a stedding, but for three thousand years no Ogier has lived in it.",
+   "terrain": "In the hollow there is a pool. This is a stedding, but for three thousand years no Ogier has lived in it.",
    "look": "A statue lies toppled here, in huge and weathered pieces. One boulder is an eye of the High King, and people can shelter against it.",
    "src": [
     {
@@ -5340,7 +5340,7 @@
     }
    ],
    "status": "inhabited",
-   "look": "The town lies by the river, dusty and without a wall. Most of it is a single storey high, in brick and stone. Its dock could nearly be the twin of the one in Aringill.",
+   "look": "The town lies by the river, dusty and without a wall. Most of it is a single storey high, in brick and stone. Its dock is nearly the twin of Aringill's.",
    "src": [
     {
      "book": "LoC",
@@ -6519,7 +6519,7 @@
     }
    ],
    "status": "inhabited",
-   "look": "Farms, and a village among them, and the road going by.",
+   "look": "The village lies among its farms, and the road goes by.",
    "src": [
     {
      "book": "EotW",
@@ -6925,7 +6925,7 @@
    "path_err": 60,
    "spread_miles": 90,
    "snowline": "winter",
-   "look": "The hills are barren and look dead, and horses go badly on them. The Caemlyn Road bends around.",
+   "look": "The hills are barren and look dead, and horses go badly on them. The Caemlyn Road bends around them.",
    "src": [
     {
      "book": "EotW",
@@ -8829,7 +8829,7 @@
      "how": "in"
     }
    ],
-   "look": "Some seventy paces above the trees leans a golden spire, made of something like metal lace. The people of the hills are afraid of it, and there is no village within four days.",
+   "look": "Some seventy paces above the trees leans a golden spire, made of something like metal lace. The people of the hills are afraid of it, and there is no village within four days of it.",
    "src": [
     {
      "book": "TPoD",

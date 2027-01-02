@@ -117,7 +117,7 @@
     "solanje",
     "coron-ford"
    ],
-   "terrain": "Here the land is squeezed between the ocean and the mountains. There is forest in the east. To the north it is a long way to Saldaea, over country that nobody claims.",
+   "terrain": "Here the land is squeezed between the ocean and the mountains. There is forest in the east. Between it and Saldaea lies country that nobody claims.",
    "architecture": "Bandar Eban's style: tall square timber buildings like stacked boxes, hung with banners.",
    "banner": "A silver hand gripping a silver sword, point down, on four green and three blue stripes.",
    "src": [
@@ -157,7 +157,7 @@
      "how": "on"
     }
    ],
-   "terrain": "The city lies on a slope at the mouth of a river, and falls away toward the sea, with the rich on the heights in the east. At the port it is widest. The harbour is on the south side, the wall runs round the north and the east, and north of the city passes an arm of the river.",
+   "terrain": "The city lies on a slope at the mouth of a river, and falls away toward the sea, with the rich on the heights in the east. It is widest at the port. The harbour is on the south side, the wall runs round the north and the east, and north of the city passes an arm of the river.",
    "look": "Houses like square wooden boxes stand in rows along streets of packed earth, and boardwalks edge the streets. Long banners hang everywhere. They are what people here have for signs.",
    "landmarks": [
     {
@@ -926,7 +926,7 @@
    ],
    "confidence": "high",
    "stated": true,
-   "look": "Dense shrubs hide it, though there are few trees near."
+   "look": "Dense shrubs hide it, and there are few trees near."
   },
   {
    "id": "tarabon",
@@ -1010,7 +1010,7 @@
      "how": "near"
     }
    ],
-   "terrain": "Three peninsulas of steep hills point south into Tanchico Bay. Verana is the one in the east, Maseta is in the middle, and Calpene, in the west, is nearest to the sea. Behind them the city spreads up the north shore. A river comes in from the east. To the west the bay opens into the ocean, about three or four miles past the Calpene if the plan in the guide is drawn to scale.",
+   "terrain": "Three peninsulas of steep hills point south into Tanchico Bay. Verana is the one in the east, Maseta is in the middle, and Calpene, in the west, is nearest to the sea. Behind them the city spreads up the north shore. A river comes in from the east. To the west the bay opens into the ocean, about three or four miles past the Calpene, going by the scale of the guide's plan.",
    "look": "White buildings climb the hills, and the streets between them are cramped, and twist. Above the roofs rise thin towers and pointed domes by the hundred, some of them gilded. Tear is not as big as this. The guide adds that the plaster is cracking, and that there is brick and wood under the white.",
    "landmarks": [
     {
@@ -1272,7 +1272,7 @@
    ],
    "confidence": "high",
    "stated": true,
-   "terrain": "Almoth Plain comes to an end here, and there is a river."
+   "terrain": "There is a river here, at the edge of Almoth Plain."
   },
   {
    "id": "serana",
@@ -1692,7 +1692,7 @@
      "stated": true
     }
    ],
-   "look": "It is a fairly large town, and has no wall, only watchtowers. The way in is over a wooden bridge. The streets are paved, and under the slate roofs there are up to four storeys.",
+   "look": "It is a fairly large town, and has no wall, only watchtowers. The way in is over a wooden bridge. The streets are paved, and the buildings have slate roofs and up to four storeys.",
    "src": [
     {
      "book": "TPoD",
@@ -3005,7 +3005,7 @@
    "confidence": "high",
    "stated": true,
    "terrain": "This is the west bank of the Eldar.",
-   "look": "It is a town with a wall, all of stone, under tile roofs. Coramen is just across the water."
+   "look": "It is a walled town of stone, under tile roofs. Coramen is just across the water."
   },
   {
    "id": "coramen",
@@ -3097,7 +3097,7 @@
     }
    ],
    "terrain": "Farms and olive groves come right up to the walls.",
-   "look": "The wall is stone, with towers at the gates. Behind it there is a main street with plenty of width to it, and brick buildings of three and four storeys under tile.",
+   "look": "The wall is stone, with towers at the gates. Behind it there is a wide main street, and brick buildings of three and four storeys under tile.",
    "src": [
     {
      "book": "KoD",
@@ -3281,7 +3281,7 @@
      "dir": "E"
     }
    ],
-   "look": "The houses are built of stones that a river has rounded, and roofed with thatch. Of the larger buildings three are inns, and those are stone. The streets are only earth.",
+   "look": "The houses are built of stones that a river has rounded, and roofed with thatch. There are three inns, all of them stone. The streets are only earth.",
    "landmarks": [
     {
      "name": "The Little Tower",
@@ -3557,7 +3557,7 @@
      "stated": false
     }
    ],
-   "terrain": "It was among three hills called the Dancers, or around them.",
+   "terrain": "It was among three hills called the Dancers, or close around them.",
    "look": "Ogier built a city here, and it was the capital of Eharon. Nothing is left standing. Three hills mark the place, which people used to call the Dancers, and the main road runs through.",
    "src": [
     {
@@ -4008,7 +4008,7 @@
    "confidence": "high",
    "stated": true,
    "terrain": "It is in a valley, and a mountain stream runs through.",
-   "look": "Several hundred houses of gray stone have chimneys here, and steep roofs of shingle."
+   "look": "There are several hundred houses of gray stone, with chimneys and steep shingle roofs."
   },
   {
    "id": "inishlinn",
@@ -4093,7 +4093,7 @@
    ],
    "confidence": "high",
    "stated": true,
-   "terrain": "Among rolling hills is a hollow with a small lake in it, and the town lies beside that."
+   "terrain": "Among rolling hills is a hollow with a small lake in it, and the town lies beside the lake."
   },
   {
    "id": "blinders-peak",
@@ -5212,7 +5212,7 @@
     }
    ],
    "terrain": "The coast road from Tear ends here, on the west shore of the Bay of Remara, near the tip of a small peninsula.",
-   "look": "The High Lords let no other town on the coast grow. But from here they can face Mayene, and they want to be strong when they do. No book describes the place.",
+   "look": "This is the one town on the coast that the High Lords have let grow. From here they can face Mayene, and they want to be strong when they do. No book describes the place.",
    "src": [
     {
      "book": "TSR",
@@ -6081,7 +6081,7 @@
      "how": "in"
     }
    ],
-   "look": "The Ogier left long ago. Their oaks are here yet, old and massive.",
+   "look": "The Ogier left long ago, but the massive old oaks are still standing.",
    "src": [
     {
      "book": "TGS",

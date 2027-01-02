@@ -71,7 +71,7 @@
    "region": "arad-doman",
    "importance": 4,
    "status": "abandoned",
-   "look": "The Ogier left long ago. Their oaks are here yet, old and massive.",
+   "look": "The Ogier left long ago, but the massive old oaks are still standing.",
    "src": [
     {
      "book": "TGS",
@@ -217,7 +217,7 @@
    "region": "amadicia",
    "importance": 3,
    "status": "inhabited",
-   "look": "It is a fairly large town, and has no wall, only watchtowers. The way in is over a wooden bridge. The streets are paved, and under the slate roofs there are up to four storeys.",
+   "look": "It is a fairly large town, and has no wall, only watchtowers. The way in is over a wooden bridge. The streets are paved, and the buildings have slate roofs and up to four storeys.",
    "pos": [
     -1090,
     -1305
@@ -361,7 +361,7 @@
    "type": "other",
    "importance": 5,
    "region": "shara",
-   "look": "At the bottom of the chasm runs a wild river, and whispers. Then it goes into a cavern.",
+   "look": "At the bottom of the chasm a wild river runs whispering into a cavern.",
    "note": "Position unknown. Deleted-scene material: optional easter egg.",
    "src": [
     {
@@ -547,7 +547,7 @@
     250
    ],
    "pos_err": 350,
-   "terrain": "This is the chain in the north.",
+   "terrain": "The northernmost of the three chains lies here.",
    "src": [
     {
      "book": "Companion"
@@ -597,7 +597,7 @@
     -1000
    ],
    "pos_err": 350,
-   "terrain": "This is the chain in the south.",
+   "terrain": "South of the other two lies this chain.",
    "src": [
     {
      "book": "TSR",
@@ -653,7 +653,7 @@
     -400
    ],
    "pos_err": 350,
-   "terrain": "This is the chain in the middle.",
+   "terrain": "Of the three chains this is the middle one.",
    "changes": [
     {
      "what": "All held by the Seanchan",
@@ -955,7 +955,7 @@
    "region": "tarabon",
    "importance": 4,
    "status": "inhabited",
-   "terrain": "Almoth Plain comes to an end here, and there is a river.",
+   "terrain": "There is a river here, at the edge of Almoth Plain.",
    "src": [
     {
      "book": "TGH",
@@ -1166,7 +1166,7 @@
    "pos_err": 0.7,
    "status": "inhabited",
    "look": "The houses are brick, two and three storeys high, and roofed with blue tile.",
-   "terrain": "Anyone bound for Caemlyn starts here, on the bank of the Erinin.",
+   "terrain": "The Caemlyn road starts here, on the bank of the Erinin.",
    "src": [
     {
      "book": "NS",
@@ -1237,7 +1237,7 @@
    "status": "inhabited",
    "note": "West bank follows from the road order; ferry to Coramen.",
    "terrain": "This is the west bank of the Eldar.",
-   "look": "It is a town with a wall, all of stone, under tile roofs. Coramen is just across the water.",
+   "look": "It is a walled town of stone, under tile roofs. Coramen is just across the water.",
    "src": [
     {
      "book": "CoT",
@@ -2504,7 +2504,7 @@
     "S": "almoth-plain",
     "W": "aryth-ocean"
    },
-   "terrain": "Here the land is squeezed between the ocean and the mountains. There is forest in the east. To the north it is a long way to Saldaea, over country that nobody claims.",
+   "terrain": "Here the land is squeezed between the ocean and the mountains. There is forest in the east. Between it and Saldaea lies country that nobody claims.",
    "architecture": "Bandar Eban's style: tall square timber buildings like stacked boxes, hung with banners.",
    "banner": "A silver hand gripping a silver sword, point down, on four green and three blue stripes.",
    "towns": [
@@ -3028,7 +3028,7 @@
    ],
    "pos_err": 50,
    "status": "ruined",
-   "terrain": "In the hollow there is a pool. This was a stedding, but for three thousand years no Ogier has lived in it.",
+   "terrain": "In the hollow there is a pool. This is a stedding, but for three thousand years no Ogier has lived in it.",
    "look": "A statue lies toppled here, in huge and weathered pieces. One boulder is an eye of the High King, and people can shelter against it.",
    "src": [
     {
@@ -3517,7 +3517,7 @@
    "region": "arad-doman",
    "importance": 2,
    "status": "inhabited",
-   "terrain": "The city lies on a slope at the mouth of a river, and falls away toward the sea, with the rich on the heights in the east. At the port it is widest. The harbour is on the south side, the wall runs round the north and the east, and north of the city passes an arm of the river.",
+   "terrain": "The city lies on a slope at the mouth of a river, and falls away toward the sea, with the rich on the heights in the east. It is widest at the port. The harbour is on the south side, the wall runs round the north and the east, and north of the city passes an arm of the river.",
    "look": "Houses like square wooden boxes stand in rows along streets of packed earth, and boardwalks edge the streets. Long banners hang everywhere. They are what people here have for signs.",
    "pos": [
     -1820,
@@ -4112,7 +4112,7 @@
    "spread_miles": 130,
    "snowline": "winter",
    "terrain": "Low, lopsided heaps of half-buried boulders cut by steep, twisting passes. Runs north-west to south-east, and a rider can go days without seeing a house.",
-   "look": "The hills are rough and stony, with thin forest on them and small meadows in between. It was not for their height that anybody named them.",
+   "look": "The hills are rough and stony, with thin forest on them and small meadows in between. Their name has nothing to do with height.",
    "src": [
     {
      "book": "TPoD",
@@ -4201,7 +4201,7 @@
    "type": "monument",
    "region": "black-hills",
    "importance": 4,
-   "look": "Some seventy paces above the trees leans a golden spire, made of something like metal lace. The people of the hills are afraid of it, and there is no village within four days.",
+   "look": "Some seventy paces above the trees leans a golden spire, made of something like metal lace. The people of the hills are afraid of it, and there is no village within four days of it.",
    "src": [
     {
      "book": "TPoD",
@@ -5923,7 +5923,7 @@
    "pos_err": 60,
    "status": "inhabited",
    "terrain": "The city spreads over hills.",
-   "look": "The walls are high and gray, behind a dry moat fifty paces across and ten down. Five stone bridges cross it, and each has towers at both ends. Inside, stone houses and terraced market squares climb the hills.",
+   "look": "The walls are high and gray, behind a dry moat that is ten paces deep and fifty wide. Five stone bridges cross it, and each has towers at both ends. Inside, stone houses and terraced market squares climb the hills.",
    "landmarks": [
     {
      "name": "Stag's Stand",
@@ -6578,7 +6578,7 @@
    "type": "other",
    "importance": 5,
    "region": "aiel-waste",
-   "look": "There is water here, in a hole.",
+   "look": "There is a water hole here.",
    "note": "Position unknown",
    "src": [
     {
@@ -7975,7 +7975,7 @@
     ]
    ],
    "pos_err": 400,
-   "look": "Where the Mountains of Dhoom meet the ocean there is a headland, and this water lies to the north of it, off the Blight's west coast. Along its northeast shore the islands are broken.",
+   "look": "Where the Mountains of Dhoom meet the ocean there is a headland, and this water lies to the north of it, off the Blight's west coast. There are broken islands along its northeast shore.",
    "guess": "Lifeless, oily, sick-coloured.",
    "src": [
     {
@@ -11577,7 +11577,7 @@
    "importance": 3,
    "status": "inhabited",
    "terrain": "The coast road from Tear ends here, on the west shore of the Bay of Remara, near the tip of a small peninsula.",
-   "look": "The High Lords let no other town on the coast grow. But from here they can face Mayene, and they want to be strong when they do. No book describes the place.",
+   "look": "This is the one town on the coast that the High Lords have let grow. From here they can face Mayene, and they want to be strong when they do. No book describes the place.",
    "pos": [
     557.6,
     -1640.0
@@ -12658,7 +12658,7 @@
    "region": "shienar",
    "importance": 5,
    "terrain": "The river runs shallow just below the south end of Polov Heights. On the Arafellin side there are bogs.",
-   "look": "Between Arafel and Shienar this is the only good place to cross the Mora for anybody near Merrilor.",
+   "look": "Near Merrilor this is the only good place to cross the Mora, between Arafel and Shienar.",
    "src": [
     {
      "book": "AMoL",
@@ -12881,7 +12881,7 @@
    "path_err": 60,
    "spread_miles": 90,
    "snowline": "winter",
-   "look": "The hills are barren and look dead, and horses go badly on them. The Caemlyn Road bends around.",
+   "look": "The hills are barren and look dead, and horses go badly on them. The Caemlyn Road bends around them.",
    "src": [
     {
      "book": "EotW",
@@ -12975,7 +12975,7 @@
    "importance": 4,
    "status": "inhabited",
    "terrain": "It is in a valley, and a mountain stream runs through.",
-   "look": "Several hundred houses of gray stone have chimneys here, and steep roofs of shingle.",
+   "look": "There are several hundred houses of gray stone, with chimneys and steep shingle roofs.",
    "src": [
     {
      "book": "TGS",
@@ -16405,7 +16405,7 @@
    "region": "altara",
    "importance": 4,
    "status": "ruined",
-   "terrain": "It was among three hills called the Dancers, or around them.",
+   "terrain": "It was among three hills called the Dancers, or close around them.",
    "look": "Ogier built a city here, and it was the capital of Eharon. Nothing is left standing. Three hills mark the place, which people used to call the Dancers, and the main road runs through.",
    "src": [
     {
@@ -16685,7 +16685,7 @@
    "importance": 3,
    "status": "inhabited",
    "terrain": "Farms and olive groves come right up to the walls.",
-   "look": "The wall is stone, with towers at the gates. Behind it there is a main street with plenty of width to it, and brick buildings of three and four storeys under tile.",
+   "look": "The wall is stone, with towers at the gates. Behind it there is a wide main street, and brick buildings of three and four storeys under tile.",
    "src": [
     {
      "book": "KoD",
@@ -16752,7 +16752,7 @@
    ],
    "pos_err": 40,
    "status": "inhabited",
-   "look": "The town lies by the river, dusty and without a wall. Most of it is a single storey high, in brick and stone. Its dock could nearly be the twin of the one in Aringill.",
+   "look": "The town lies by the river, dusty and without a wall. Most of it is a single storey high, in brick and stone. Its dock is nearly the twin of Aringill's.",
    "src": [
     {
      "book": "LoC",
@@ -18101,7 +18101,7 @@
    ],
    "pos_err": 30,
    "status": "inhabited",
-   "look": "Farms, and a village among them, and the road going by.",
+   "look": "The village lies among its farms, and the road goes by.",
    "src": [
     {
      "book": "EotW",
@@ -18917,7 +18917,7 @@
    "type": "fortress",
    "region": "great-blight",
    "importance": 4,
-   "look": "The fortress is of rock as black as charcoal. Inside it is hot, and there is hardly any air.",
+   "look": "The fortress is of rock as black as charcoal. Inside it is hot and airless.",
    "src": [
     {
      "book": "TGS",
@@ -20296,8 +20296,8 @@
    ],
    "pos_err": 0.7,
    "status": "inhabited",
-   "look": "On the east bank this village keeps the end of its bridge.",
-   "terrain": "The Cairhien road starts here, on the bank of the Erinin.",
+   "look": "The village stands on the east bank, at the end of its bridge.",
+   "terrain": "This is the bank of the Erinin, and the beginning of the road to Cairhien.",
    "src": [
     {
      "book": "Companion"
@@ -20704,7 +20704,7 @@
     -1950
    ],
    "pos_err": 250,
-   "terrain": "It is a small island.",
+   "terrain": "The island is small.",
    "src": [
     {
      "book": "Companion"
@@ -22937,7 +22937,7 @@
    ],
    "outline_err": 70,
    "climate": "Cold northern winters; the Banikhan range blocks ocean weather.",
-   "terrain": "In the south there are forests and farms. Westward hills rise into mountains along the coast, eastward there are plains, and up by the Blight the land is rock, and barren.",
+   "terrain": "In the south there are forests and farms. In the west hills rise into mountains along the coast, and in the east there are plains. Up by the Blight the land is rock, and barren.",
    "architecture": "Fortress towns, signal towers and beacons along the north.",
    "banner": "Three silver fish on dark blue",
    "regions": [
@@ -23069,7 +23069,7 @@
    "region": "altara",
    "importance": 3,
    "status": "abandoned",
-   "look": "The houses are built of stones that a river has rounded, and roofed with thatch. Of the larger buildings three are inns, and those are stone. The streets are only earth.",
+   "look": "The houses are built of stones that a river has rounded, and roofed with thatch. There are three inns, all of them stone. The streets are only earth.",
    "terrain": "A stream runs here among low hills, and the Eldar is not far off.",
    "pos": [
     -1020,
@@ -26126,8 +26126,8 @@
     -3640
    ],
    "pos_err": 400,
-   "terrain": "It is at the southern tip of Shara.",
-   "look": "Even in the harbour there are walls, for the massive ones around the city run right out into the water. Whatever is inside doesn't show.",
+   "terrain": "Here Shara comes to its southern tip.",
+   "look": "The massive walls around the city run right out into the harbour. Whatever is inside doesn't show.",
    "note": "Unnamed in the books.",
    "src": [
     {
@@ -26369,7 +26369,7 @@
     -3140
    ],
    "pos_err": 400,
-   "terrain": "It is at the southeast corner of Shara.",
+   "terrain": "Here the coast of Shara turns its southeast corner.",
    "look": "Massive walls run out into the harbour, and hide the city as well from the water as they do from the land.",
    "note": "Unnamed in the books.",
    "src": [
@@ -26590,7 +26590,7 @@
     320
    ],
    "pos_err": 300,
-   "look": "Behind a stout wall lies a town, or so one must suppose, for none of its buildings shows over the top.",
+   "look": "Behind a stout wall lies the town, and none of its buildings shows over the top.",
    "existence": "stated",
    "position": "guess",
    "note": "Unnamed. That there are six is stated; the spacing is a guess.",
@@ -27749,7 +27749,7 @@
    ],
    "pos_err": 300,
    "status": "abandoned",
-   "character": "Nobody ever built a road here, for it is only a way that people went. In the twenty years since the Aiel War they have hardly used it.",
+   "character": "Nobody ever built a road here, for it is only a route. In the twenty years since the Aiel War it has hardly been used.",
    "note": "The end points are stated. The course between them is a guess.",
    "src": [
     {
@@ -31199,7 +31199,7 @@
    "region": "tarabon",
    "importance": 2,
    "status": "inhabited",
-   "terrain": "Three peninsulas of steep hills point south into Tanchico Bay. Verana is the one in the east, Maseta is in the middle, and Calpene, in the west, is nearest to the sea. Behind them the city spreads up the north shore. A river comes in from the east. To the west the bay opens into the ocean, about three or four miles past the Calpene if the plan in the guide is drawn to scale.",
+   "terrain": "Three peninsulas of steep hills point south into Tanchico Bay. Verana is the one in the east, Maseta is in the middle, and Calpene, in the west, is nearest to the sea. Behind them the city spreads up the north shore. A river comes in from the east. To the west the bay opens into the ocean, about three or four miles past the Calpene, going by the scale of the guide's plan.",
    "look": "White buildings climb the hills, and the streets between them are cramped, and twist. Above the roofs rise thin towers and pointed domes by the hundred, some of them gilded. Tear is not as big as this. The guide adds that the plaster is cracking, and that there is brick and wood under the white.",
    "layout": "From the guide's plan: about 5 miles of built-up shore east to west; wall with round towers round the north side; forts at both ends of the wall, on the south shore and on both headlands at the bay mouth.",
    "pos": [
@@ -32064,7 +32064,7 @@
     735
    ],
    "pos_err": 60,
-   "terrain": "The pass is a long and rocky corridor between craggy heights. An army can march through it, but it is narrow enough to be held against one. To the south it opens into a valley, which once belonged to Malkier.",
+   "terrain": "The pass is a long and rocky corridor between craggy heights. An army can march through it, but it is narrow enough to be held against one. To the south it opens into a valley. All this was Malkieri land once.",
    "look": "Between steep, dark walls there is bare stone, and knife-grass that the Blight has touched.",
    "changes": [
     {
@@ -32814,7 +32814,7 @@
    "pos_err": 250,
    "climate": "No water, no life. Fierce windstorms rise suddenly and blow for days, remaking the land.",
    "ground": "Drifting sand",
-   "look": "Dune follows dune down to the coast, like a sea, and their crests are two and three hundred feet high. Not even the Aiel go in.",
+   "look": "Dune follows dune down to the coast, like a sea, and their crests are two to three hundred feet high. Not even the Aiel go in.",
    "aliases": [
     "Waterless Sands"
    ],
@@ -33033,7 +33033,7 @@
    ],
    "pos_err": 100,
    "status": "inhabited",
-   "terrain": "Out in the grassy plains, a long way from anything, a few people farm here. Two Aes Sedai have retired to the place.",
+   "terrain": "A few people farm out here in the grassy plains, a long way from anything. Two Aes Sedai have retired to the place.",
    "src": [
     {
      "book": "TGH",
@@ -33259,7 +33259,7 @@
    "region": "toman-head",
    "importance": 4,
    "note": "Taking the stedding to be the one named in LoC 20 is an inference.",
-   "look": "Dense shrubs hide it, though there are few trees near.",
+   "look": "Dense shrubs hide it, and there are few trees near.",
    "src": [
     {
      "book": "TGH",
@@ -33818,7 +33818,7 @@
    "region": "murandy",
    "importance": 5,
    "status": "inhabited",
-   "terrain": "Among rolling hills is a hollow with a small lake in it, and the town lies beside that.",
+   "terrain": "Among rolling hills is a hollow with a small lake in it, and the town lies beside the lake.",
    "src": [
     {
      "book": "TGS",
