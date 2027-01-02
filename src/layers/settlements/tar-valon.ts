@@ -15,6 +15,7 @@ import { addressed } from './addresses';
 import { clear as cut, seatOnStreets, type Plot } from './plots';
 import { Plotted, type Box } from './plotted';
 import { shareOut } from './squares';
+import { wallToWall } from './rows';
 import { shiningWalls } from './shining-walls';
 import { BAND, green, towerGrounds } from './tower-grounds';
 
@@ -43,9 +44,6 @@ const clear = (x: number, z: number, more: number) => land(x, z, more) && !onStr
 /** The great streets are laid with great paving blocks (TDR 30). That people on foot have smaller stones on both sides, up to the houses, is a guess. */
 const BLOCKS = paving({ light: 0.74, kind: 'block', cut: Cut.White, rim: Rim.Kerb }), WALK = paving({ light: 0.734, kind: 'lattice', rim: Rim.Field });
 
-/** What is tried for a row of houses, in shares of its width and its depth. */
-const SIZES = [[1, 1], [1, 0.72], [0.6, 1], [0.6, 0.72], [0.34, 1], [0.34, 0.6]] as const;
-
 export function* tarValon(b: Builder, kit: Kit, R: number, plots: Plot[]): Generator<void, { streets: Street[]; floored: typeof built; solid: typeof GREAT; markets: Market[] }> {
   // The great things first, so that no market is laid out on top of them.
   for (const g of GREAT) b.ground.take(g.x, g.z, g.w, g.d, 0);
@@ -53,7 +51,7 @@ export function* tarValon(b: Builder, kit: Kit, R: number, plots: Plot[]): Gener
   for (const pts of avenues) for (const [x, z, turn] of walk(pts, () => 60)) b.ground.take(x, z, 66, AVENUE * 2, turn);
   /** How the nearer shore runs there. */
   const shore = (x: number, z: number) => { const Z = z / MILE, side = x / MILE > (east(Z) + west(Z)) / 2 ? east : west; return Math.atan2(0.2, side(Z + 0.1) - side(Z - 0.1)); };
-  const { streets, markets: fair } = yield* quilt(b, 5.2 * MILE, (x, z) => clear(x, z, -8), () => 0, {
+  const { streets, markets: fair } = yield* quilt(b, 5.2 * MILE, (x, z) => clear(x, z, -8), {
     space: SPACE, bare: 0,
     turn: ([x, z], dice) => { const Z = z / MILE, inland = Math.min(1, Math.max(0, Math.min(east(Z) - x / MILE, x / MILE - west(Z)) / 1.1)); return shore(x, z) + (dice - 0.5) * Math.PI * (0.16 + 0.84 * inland); },
     market: (ring) => ring.every(([x, z]) => clear(x, z, 40)),
@@ -78,30 +76,15 @@ export function* tarValon(b: Builder, kit: Kit, R: number, plots: Plot[]): Gener
   const fits = ({ x, z, turn, w, d }: Box) => { const c = Math.cos(turn), s = Math.sin(turn); return b.ground.free(x, z, w, d * 0.96, turn) && !stands.isOver({ x, z, turn, w, d }) && corners.every(([u, v]) => land(x + u * w * c - v * d * s, z + u * w * s + v * d * c, -4)); };
   // Along the avenues first, then the wider streets, and the lanes get what is left.
   const fronts = [...avenues.map((pts) => ({ width: AVENUE * 2, pts })), ...[...streets].sort((a, c) => c.width - a.width)];
-  for (const { pts, width } of fronts) for (const side of [-1, 1]) {
-    yield;
-    const far = [0];
-    for (let i = 1; i < pts.length; i++) far.push(far[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
-    for (let from = 0, i = 1, w = 0; from < far[far.length - 1] - 34;) {
-      w ||= b.between(120, 280);
-      // Where streets bend or meet, a row is shorter or less deep. If none fits, the next begins a few steps on.
-      const place = (wide: number, d: number): Box => {
-        const mid = from + wide / 2;
-        while (i > 1 && far[i - 1] > mid) i--;
-        while (i < pts.length - 1 && far[i] < mid) i++;
-        const [ax, az] = pts[i - 1], [bx, bz] = pts[i], t = (mid - far[i - 1]) / (far[i] - far[i - 1]), turn = Math.atan2(bz - az, bx - ax), off = side * (width / 2 + d / 2 + 3);
-        return { x: ax + (bx - ax) * t - off * Math.sin(turn), z: az + (bz - az) * t + off * Math.cos(turn), turn: side < 0 ? turn : turn + Math.PI, w: wide, d };
-      };
-      let plot: Box | undefined;
-      const least = place(34, DEEP / 2);
-      if (b.ground.free(least.x, least.z, least.w, least.d, least.turn)) for (const [u, v] of SIZES) if (w * u >= 34 && from + w * u <= far[far.length - 1]) { const at = place(w * u, DEEP * v); if (fits(at)) { plot = at; break; } }
-      if (!plot) { from += 16; continue; }
-      from += plot.w + (b.rng() < 0.6 ? b.between(0, 2) : b.between(5, 12)); w = 0;
+  yield* wallToWall(fronts, {
+    wide: () => b.between(120, 280), gap: () => (b.rng() < 0.6 ? b.between(0, 2) : b.between(5, 12)), deep: () => DEEP,
+    clear: ({ x, z, w, d, turn }) => b.ground.free(x, z, w, d, turn), fits,
+    stand: (plot, { width }) => {
       const middle = Math.hypot(plot.x, plot.z - GROUNDS.z * MILE) / MILE, tall = Math.max(2, Math.min(4, Math.round(4.4 - middle * 0.7 + b.between(-0.9, 0.7) + (width > 60 ? 0.6 : 0))));
       stands.add(plot);
       house(b, kit, kit, plot.x, plot.z, plot.turn, plot.w, plot.d, tall);
-    }
-  }
+    },
+  });
   // The houses round a square stand back from it, and its stones go on to their doors.
   for (const s of SQUARES) b.lanes.push({ pts: [[s.x * MILE - SQUARE_FT - 70, s.z * MILE], [s.x * MILE + SQUARE_FT + 70, s.z * MILE]], width: 2 * SQUARE_FT + 140, way: Way.Paved, square: true, lonely: true, stone: WALK });
   // Some avenues of the plan end inside the Tower grounds. Here each stops under the paving that goes round them. Both its ends

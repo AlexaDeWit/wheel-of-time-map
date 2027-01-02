@@ -12,7 +12,7 @@ import { Course } from '../water/course';
 import { landings, toldOf, type Landing } from '../roads/landings';
 import { Ferry, Passage } from './ferries';
 import { cartsOf, flows, peopleOf, reachOf, stopsOf, walkersOf } from './busy';
-import { Round, SORTS, caravan, chance, spread, train, type Party } from './rounds';
+import { BEYOND, Round, SORTS, Skirt, caravan, chance, spread, train, type Party } from './rounds';
 import { PACES, Timetable, type Office, type Pace } from './timetable';
 
 /** Miles past the edge of a town, and of a village, where its traffic turns round. */
@@ -21,8 +21,8 @@ const EDGE = { town: 1.2, village: 0.3 };
 const TURNS = { near: 5, carts: 4 }, OUTER = 11.2, GAP = 0.15;
 /** Miles from a river to where a bridge's ramp has ended. */
 const RAMP = 0.06;
-/** Miles of road that a turn takes up, where the road itself ends. */
-const TURN = 0.03;
+/** Miles of road that a turn takes up, where the road itself ends: riders go round beyond the field of the trains. */
+const TURN = BEYOND + 0.02;
 /** Miles kept from a river that has no bridge. */
 const BANK = 0.5;
 /** A stretch shorter than this stays empty. */
@@ -80,7 +80,7 @@ export function* wayfarers(world: Ctx['world'], flat: { elevFt(p: XY): number })
       if (near || isFilled(pads, q.x, q.y)) cuts.push({ from: Math.max(0, s - 0.3), to: s + 0.3 }); else taken.push([q.x, q.y]);
     }
     // Those who cross a river ride on to the houses, as many ferries lie just outside a town.
-    const stops: End[] = [...cuts, ...reach.filter((o) => o.last >= o.first).map((o) => ({ from: o.first, to: o.last, people: peopleOf(o.p) / Math.max(1, arms.get(o.p.id) ?? 1), id: o.p.id }))], skirts: number[] = [];
+    const stops: End[] = [...cuts, ...reach.filter((o) => o.last >= o.first).map((o) => ({ from: o.first, to: o.last, people: peopleOf(o.p) / Math.max(1, arms.get(o.p.id) ?? 1), id: o.p.id }))], skirts: Skirt[] = [];
     for (const { from, to } of reach) if (to >= from) cuts.push({ from, to });
     for (const [x, y] of taken) { const k = cell(x, y), all = cells.get(k); if (all) all.push([x, y]); else cells.set(k, [[x, y]]); }
     // Water. One goes over it only where there is a bridge to go over.
@@ -101,8 +101,8 @@ export function* wayfarers(world: Ctx['world'], flat: { elevFt(p: XY): number })
       const others = stops.filter((o) => o.land !== ferry.land);
       const { banks: [low, high] } = ferry.land, far = others.reduce((n, o) => (o.to > high ? Math.min(n, Math.max(high, o.from)) : n), road.length), near = others.filter((o) => o.from < low).map((o) => ({ to: Math.min(low, o.to) })).reduce((n, o) => Math.max(n, o.to), 0);
       if (Math.min(far - high, low - near) < ROOM) continue; // a town at the landing
-      const p = new Passage(ferry, [far - high, low - near], [low - BANK, high + BANK]);
-      own.push(p); skirts.push(p.from, p.to, low - BANK, high + BANK);
+      const p = new Passage(ferry, [far - high, low - near], skirts, [low - BANK, high + BANK]);
+      own.push(p);
       yield Array.from({ length: p.slots }, (_, i): Party => { const mine = (seed += 0.137) % 1; return { sort: 'riders', round: p, phase: i / p.slots, seed: mine, ...train(0, 1 + Math.floor(mine * 3.6), mine) }; });
     }
     let last = cuts[0];
@@ -113,13 +113,15 @@ export function* wayfarers(world: Ctx['world'], flat: { elevFt(p: XY): number })
         /** How many of them are on a stretch at once. */
         const some = (share: number, mph: number, long: number) => Math.max(1, Math.round((day * share * long) / (mph * DAY)));
         if (b - a >= LEAST) {
-          if (r.wagons[1]) { skirts.push(a, b); 
+          if (r.wagons[1]) {
             // Here and there a caravan of the Tuatha'an is on its way among the merchants.
             const mine = (seed += 0.137) % 1, trains = some(share.trains, SORTS.trains.mph, b - a), [few, many] = trade.busy.tuathaan.wagons, homes = Math.floor((b - a) / trade.busy.tuathaan.miles + chance(Math.round(a * 10), mine)), all = trains + homes, every = homes ? Math.floor(all / homes) : 0, first = Math.floor(chance(3, mine) * every);
-            yield spread(new Round(road, a, b, SORTS.trains), 'trains', all, mine, (v, i) => every && i % every === first && i < homes * every ? caravan(Math.round(few + v * (many - few)), v) : train(Math.round(r.wagons[0] + v * (r.wagons[1] - r.wagons[0])), r.guards, v));
+            const round = new Round(road, a, b, SORTS.trains), parties = spread(round, 'trains', all, mine, (v, i) => every && i % every === first && i < homes * every ? caravan(Math.round(few + v * (many - few)), v) : train(Math.round(r.wagons[0] + v * (r.wagons[1] - r.wagons[0])), r.guards, v));
+            skirts.push(new Skirt(a, round, false, parties), new Skirt(b, round, true, parties));
+            yield parties;
           }
-          const from = own.reduce((n, o) => (o.from < a && o.to > a ? Math.max(n, o.to + CLEAR) : n), a), to = own.reduce((n, o) => (o.to > b && o.from < b ? Math.min(n, o.from - CLEAR) : n), b);
-          if (to - from > LEAST) { skirts.push(from, to); yield spread(new Round(road, from, to, SORTS.riders), 'riders', some(share.riders, SORTS.riders.mph, to - from), (seed += 0.137) % 1, (v) => train(0, 1 + Math.floor(v * 2.6), v)); }
+          const from = own.reduce((n, o) => (o.from < a && o.to > a ? Math.max(n, o.to + CLEAR) : n), a - BEYOND), to = own.reduce((n, o) => (o.to > b && o.from < b ? Math.min(n, o.from - CLEAR) : n), b + BEYOND);
+          if (to - from > LEAST) yield spread(new Round(road, from, to, SORTS.riders, skirts), 'riders', some(share.riders, SORTS.riders.mph, to - from), (seed += 0.137) % 1, (v) => train(0, 1 + Math.floor(v * 2.6), v));
         }
         last = next;
       } else last = { from: last.from, to: Math.max(last.to, next.to) };
@@ -129,8 +131,8 @@ export function* wayfarers(world: Ctx['world'], flat: { elevFt(p: XY): number })
     let before: End = ends[0];
     for (const after of ends.slice(1)) {
       if (after.from <= before.to) { if (after.to > before.to || (after.people ?? 0) > (before.people ?? 0)) before = { from: before.from, to: Math.max(before.to, after.to), people: Math.max(before.people ?? 0, after.people ?? 0) }; continue; }
-      const a = before.to, b = after.from, long = b - a, near = skirts.filter((s) => s > a - 1 && s < b + 1);
-      const office = (pace: Pace, gate: number, way: 1 | -1, room: number, daily: readonly number[]): Office => ({ road, pace, gate, way, room, daily, skirts: near.filter((s) => (s - gate) * way > -1 && (s - gate) * way < room + 1), seed: (seed += 0.137) % 1 });
+      const a = before.to, b = after.from, long = b - a, near = skirts.filter(({ s }) => s > a - 1 && s < b + 1);
+      const office = (pace: Pace, gate: number, way: 1 | -1, room: number, daily: readonly number[]): Office => ({ road, pace, gate, way, room, daily, skirts: near.filter(({ s }) => (s - gate) * way > -1 && (s - gate) * way < room + 1), seed: (seed += 0.137) % 1 });
       const far = yield* new Timetable(office(PACES.far, a, 1, long, [(travel((a + b) / 2) * trade.busy.share.foot) / 2])).fill();
       yield;
       if (long > 1 && far.count) yield far;

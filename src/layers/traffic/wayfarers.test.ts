@@ -4,9 +4,11 @@ import trade from '../../../world/trade.json';
 import { FEET_PER_MILE, type World } from '../../contracts';
 import { crossings } from '../roads/crossings';
 import { Course } from '../water/course';
-import { Round, SORTS, VERGE, caravan, gone, spread, train, type Party, type SortName, type Stand } from './rounds';
-import { PACES, Timetable, type Spot } from './timetable';
+import { Round, Skirt, SORTS, VERGE, caravan, gone, spread, train, type How, type Party, type SortName, type Stand } from './rounds';
+import { Meeting } from './giveway';
+import { PACES, Timetable, type Spot, type Trip } from './timetable';
 import { wayfarers } from './stretches';
+import { atOnce } from './track';
 import { LAMP, LONG, RIDERS, TEAMS, WHEEL, cartOr, riderOf } from './rigs';
 import { KINDS, hookOf } from './kinds';
 import { cutsOf } from './hulls';
@@ -30,7 +32,7 @@ describe('a round', () => {
   });
   it('keeps everybody clear of everybody else on the road, and trains and riders on a 34 ft bridge', () => {
     // What each takes up across, in feet left of its middle as it goes: a cart's driver walks on its right.
-    const wide = { wagon: [-3.75, 3.75], rider: [-1.45, 1.45], cart: [-5.2, 3.4], home: [-4.5, 5.85] }, sides: { name: string; lo: number; hi: number }[] = [];
+    const wide = { wagon: [-3.75, 3.75], rider: [-1.45, 1.45], cart: [-5.2, 3.85], home: [-4.5, 5.85] }, sides: { name: string; lo: number; hi: number }[] = [];
     for (const sort of ['trains', 'homes', 'riders', 'carts'] as const) for (const k of [0, 1] as const) {
       const members = sort === 'carts' ? [{ team: 'cart' as const, aside: 0 }] : sort === 'homes' ? caravan(3, 0.4).members : train(sort === 'trains' ? 3 : 0, sort === 'trains' ? 4 : 2, 0.4).members, on = k ? -1 : 1, all = members.flatMap(({ team, aside }) => wide[team.startsWith('home') ? 'home' : team as 'cart'].map((v: number) => SORTS[sort === 'homes' ? 'trains' : sort].on[k] + on * (v + aside)));
       sides.push({ name: `${sort} ${k}`, lo: Math.min(...all), hi: Math.max(...all) });
@@ -56,6 +58,35 @@ describe('a round', () => {
   it('never drives one party into the next', () => {
     const r = round('trains'), all = spread(r, 'trains', 5, 0.3, (v) => train(12, 6, v)).sort((p, q) => p.phase - q.phase);
     all.forEach((p, i) => { const next = all[(i + 1) % 5], gap = ((next.phase - p.phase + 1) % 1) * r.length * FEET_PER_MILE; expect(gap).toBeGreaterThan(next.long); });
+  });
+});
+
+describe('giving way', () => {
+  const broad = (half: number) => new Course({ id: 'r', name: 'r', type: 'road', importance: 1, confidence: 'high', points: [[0, 0, 0, (2 * half) / FEET_PER_MILE], [40, 0, 0, (2 * half) / FEET_PER_MILE]] }, 21900, flat);
+  const ends = (half: number) => { const way = new Round(broad(half), 1, 39, SORTS.riders), party: Party = { sort: 'riders', round: way, phase: 0, seed: 0, ...train(0, 2, 0.4) }; return { way, party }; };
+  it('a rider keeps on a narrow road, and makes room for a train', () => {
+    const { way, party } = ends(15), wagons = new Round(way.road, 1, 39, SORTS.trains), merchant: Party = { sort: 'trains', round: wagons, phase: 0, seed: 0, ...train(6, 2, 0.4) }, off = (how: How) => Math.abs(way.at(10, 0, a, how).y) * FEET_PER_MILE, meeting = new Meeting();
+    const how = (...at: number[]) => { meeting.clear(0); const mine = meeting.party(party, 10); for (const d of at) meeting.party(merchant, d); meeting.settle(); return mine; };
+    expect(off(how())).toBeCloseTo(11.4); expect(off(how(10.05))).toBeCloseTo(13.7); expect(off(how(20))).toBeCloseTo(11.4);
+    // One that comes the other way keeps to its own side.
+    expect(off(how(wagons.length - 9))).toBeCloseTo(11.4);
+  });
+  it('steps aside without a jump', () => {
+    const { way, party } = ends(15), t = atOnce(new Timetable({ road: way.road, pace: PACES.carts, gate: 2, way: 1, room: 11, daily: [120, 100, 80, 60], skirts: [], seed: 0.37 }).fill()), meeting = new Meeting(), trips: Trip[] = [], was = new Map<number, number>();
+    let most = 0, moved = 0;
+    for (let time = 1.8e9; time < 1.8e9 + 2400; time += 2) {
+      meeting.clear(time); trips.length = 0;
+      const hows: How[] = [];
+      meeting.party(party, 5 + ((time - 1.8e9) / 3600) * SORTS.riders.mph);
+      t.visit(time, -1, 99, 0, (p) => { trips.push({ ...p }); hows.push(meeting.trip(t, p)); });
+      meeting.settle();
+      trips.forEach((p, i) => { const { leg } = t.at(p, 0, 0, {} as Spot), id = p.slot + p.turn * 1e5 + { out: 0, back: 0.3, rest: 0.6 }[leg], { by } = hows[i], old = was.get(id); if (old !== undefined && leg !== 'rest') { most = Math.max(most, Math.abs(by - old)); moved += +(by > 0.9); } was.set(id, by); });
+    }
+    expect(moved).toBeGreaterThan(20); expect(most).toBeLessThan(0.32);
+  });
+  it('gives trains room to turn for as long as they need it', () => {
+    const r = round('trains'), one: Party = { sort: 'trains', round: r, phase: 0, seed: 0, ...train(6, 2, 0.4) }, skirt = new Skirt(18, r, true, [one]), at = (d: number) => skirt.busy((d / SORTS.trains.mph) * 3600);
+    expect(at(8)).toBe(0); expect(at(15.95)).toBe(1); expect(at(16.02)).toBe(1); expect(at(17)).toBe(0); expect(at(15.9)).toBeGreaterThan(0); expect(at(15.9)).toBeLessThan(1);
   });
 });
 
@@ -127,22 +158,40 @@ describe.runIf(dir && existsSync(`${dir}/world.json`))('on the roads of the worl
       if (!cells.get(key(q.x, q.y))?.some(([x, y, far]) => Math.hypot(q.x - x, q.y - y) < far)) throw new Error(`${r.road.line.id} at ${q.s}, ${Math.hypot(q.x - m.x, q.y - m.y) * FEET_PER_MILE} ft off`);
     }
   }, 20_000);
-  it('has nobody on foot in the way of a wagon, a horse or a cart', () => {
-    const near = { at: {} as Spot }, size = (team: string) => (team === 'rider' ? 2.2 : 5.5);
-    let n = 0;
+  it('has nobody in the way of a wagon, a horse or a cart, and keeps to the road where it can', () => {
+    const at = {} as Spot, size = (team: string) => (team === 'rider' ? 2.2 : 5.5);
+    let n = 0, off = 0, rolling = 0;
     for (const time of [1.8e9, 1.8e9 + 4321, 1.8e9 + 98765]) {
-      const cells = new Map<string, { x: number; y: number; r: number; what: string }[]>(), key = (x: number, y: number) => `${Math.floor(x * 60)},${Math.floor(y * 60)}`;
-      const put = (x: number, y: number, r: number, what: string) => { const k = key(x, y), c = cells.get(k), one = { x, y, r, what }; if (c) c.push(one); else cells.set(k, [one]); };
-      for (const p of all) for (const m of p.members) { const q = p.round.at(gone(p, time) - m.behind / FEET_PER_MILE, m.aside, a); put(q.x, q.y, size(m.team) / 2, `${p.sort} ${p.round.road.line.id} ${q.s}`); }
-      const foot: { x: number; y: number; what: string }[] = [];
-      for (const t of tables) t.visit(time, -1, 1e4, 0, (trip) => { const q = t.at(trip, 0, 0, near.at), cart = t.office.pace === PACES.carts; if (cart) put(q.x, q.y, size('cart') / 2, `cart ${t.office.road.line.id} ${q.s}`); else foot.push({ x: q.x, y: q.y, what: `walker ${t.office.road.line.id} ${q.s} ${t.office.pace.out}` }); });
+      const cells = new Map<string, { x: number; y: number; r: number; what: string; id: object }[]>(), key = (x: number, y: number) => `${Math.floor(x * 60)},${Math.floor(y * 60)}`;
+      const put = (x: number, y: number, r: number, what: string, id: object) => { const k = key(x, y), c = cells.get(k), one = { x, y, r, what, id }; if (c) c.push(one); else cells.set(k, [one]); };
+      const foot: { x: number; y: number; what: string }[] = [], roads = new Map<object, { parties: Party[]; tables: Timetable[] }>(), of = (road: object) => roads.get(road) ?? roads.set(road, { parties: [], tables: [] }).get(road)!;
+      for (const p of all) of(p.round.road).parties.push(p);
+      for (const t of tables) of(t.office.road).tables.push(t);
+      for (const { parties, tables } of roads.values()) {
+        const meeting = new Meeting(), late: (() => void)[] = [];
+        meeting.clear(time);
+        for (const p of parties) { const d = gone(p, time), how = meeting.party(p, d); late.push(() => { for (const m of p.members) { const q = p.round.at(d - m.behind / FEET_PER_MILE, m.aside, a, how); put(q.x, q.y, size(m.team) / 2, `${p.sort} ${p.round.road.line.id} ${q.s}`, p); } }); }
+        for (const t of tables) t.visit(time, -1, 1e4, 0, (trip) => {
+          const how = meeting.trip(t, trip), mine = { ...trip };
+          late.push(() => {
+            const q = t.at(mine, 0, 0, at, how), what = `${t.office.road.line.id} ${q.s} ${t.office.pace.out} ${q.leg} ${how.by}`;
+            if (t.office.pace !== PACES.carts) { foot.push({ x: q.x, y: q.y, what: `walker ${what}` }); return; }
+            put(q.x, q.y, size('cart') / 2, `cart ${what}`, mine);
+            if (q.leg !== 'rest') { rolling++; const m = t.office.road.place(Math.max(0, q.s)); if (Math.hypot(q.x - m.x, q.y - m.y) > m.halfWidth) off++; }
+          });
+        });
+        meeting.settle();
+        for (const one of late) one();
+      }
       n += foot.length;
-      const hits: string[] = [];
-      for (const f of foot) for (const i of [-1, 0, 1]) for (const j of [-1, 0, 1]) for (const o of cells.get(key(f.x + i / 60, f.y + j / 60)) ?? []) if (Math.hypot(o.x - f.x, o.y - f.y) * FEET_PER_MILE < o.r + 0.6) hits.push(`${f.what} in ${o.what}`);
+      const hits: string[] = [], about = (x: number, y: number) => [-1, 0, 1].flatMap((i) => [-1, 0, 1].flatMap((j) => cells.get(key(x + i / 60, y + j / 60)) ?? []));
+      for (const f of foot) for (const o of about(f.x, f.y)) if (Math.hypot(o.x - f.x, o.y - f.y) * FEET_PER_MILE < o.r + 0.6) hits.push(`${f.what} in ${o.what}`);
+      for (const c of cells.values()) for (const p of c) for (const o of about(p.x, p.y)) if (p.id !== o.id && p.what.startsWith('cart') && Math.hypot(o.x - p.x, o.y - p.y) * FEET_PER_MILE < o.r + p.r) hits.push(`${p.what} in ${o.what}`);
       expect(hits).toEqual([]);
     }
     expect(n).toBeGreaterThan(30_000);
-  }, 30_000);
+    expect(off / rolling).toBeLessThan(0.2);
+  }, 60_000);
   it('sends out flocks and peddlers among the carts, in the lane of a cart', () => {
     const seen: Record<string, number> = {};
     for (const t of tables) if (t.office.pace === PACES.carts) t.visit(1.8e9, -1, 1e4, 0, (trip) => { const k = cartOr(trip, t.office); seen[k] = (seen[k] ?? 0) + 1; });
@@ -155,7 +204,7 @@ describe.runIf(dir && existsSync(`${dir}/world.json`))('on the roads of the worl
       const cells = new Map<string, { x: number; y: number; id: string; team: string }[]>();
       let met = 0, n = 0;
       for (const p of all) for (const m of p.members) {
-        const q = p.round.at(gone(p, time) - m.behind / FEET_PER_MILE, m.aside, a), k = (i = 0, j = 0) => `${Math.floor(q.x * 100) + i},${Math.floor(q.y * 100) + j}`; n++;
+        const q = p.round.at(gone(p, time) - m.behind / FEET_PER_MILE, m.aside, a, { time, by: 1, rate: 0 }), k = (i = 0, j = 0) => `${Math.floor(q.x * 100) + i},${Math.floor(q.y * 100) + j}`; n++;
         for (const i of [-1, 0, 1]) for (const j of [-1, 0, 1]) for (const o of cells.get(k(i, j)) ?? []) if (Math.hypot(o.x - q.x, o.y - q.y) * FEET_PER_MILE < 3.3) { met++; console.log(o.id, o.team, p.round.road.line.id, m.team); }
         const c = cells.get(k()), one = { x: q.x, y: q.y, id: p.round.road.line.id, team: m.team }; if (c) c.push(one); else cells.set(k(), [one]);
       }

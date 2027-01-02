@@ -78,7 +78,7 @@ const WAYS_OUT = 120;
 export function* commons(town: Pick<Town, 'streets' | 'lanes' | 'homes' | 'markets' | 'parts' | 'free' | 'blocked'>, radius: number, roads: readonly number[], people: People, village: boolean, seed: number, take: (c: Common, long: number, deep: number) => void): Generator<void, Common[]> {
   const out: Common[] = [], rng = seeded(seed), houses = town.homes.reduce((n, h) => n + h.count, 0), of: Ways = WAYS[people];
   if (houses < 8) return out;
-  const built = yield* new Houses().fill(town.homes), ways = yield* new Lines(3).fill([...town.streets, ...town.lanes.filter((l) => l.width < 400)]), water = yield* new Lines(NEAR).fill(town.lanes.filter((l) => l.way === Way.Water));
+  const built = yield* new Houses().fill(town.homes), ways = yield* new Lines(3).fill([...town.streets, ...town.lanes.filter((l) => l.width < 400 && l.way !== Way.Plots)]), water = yield* new Lines(NEAR).fill(town.lanes.filter((l) => l.way === Way.Water));
   yield;
   const kinds = of.wells ?? ['well'];
   /** All of it on dry ground, off the streets and a little way from whatever is built. `green`: on ground that the market has taken. */

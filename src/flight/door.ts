@@ -1,5 +1,5 @@
 // The button at the foot of the screen that takes one into a building and out again, and the veil that falls meanwhile.
-export interface Offer { in: boolean; house: string; room?: string }
+export interface Offer { in: boolean; house: string; room?: string; /** What the buttons say, if not the usual. */ words?: { in: string; out: string; list: string } }
 /** A room that one can be taken to. */
 export interface Goal { id: string; name: string }
 
@@ -80,8 +80,10 @@ export class Door {
     if (!offer) { this.unfold(false); return; }
     this.offers(goals(), offer.room);
     this.where.textContent = offer.in ? offer.room ?? offer.house : offer.house;
-    this.button.firstElementChild!.textContent = offer.in ? 'Go outside' : 'Go inside';
-    this.button.setAttribute('aria-label', offer.in ? `Go outside, out of ${inText(offer.house)}` : `Go inside ${inText(offer.house)}`);
+    this.button.firstElementChild!.textContent = offer.in ? offer.words?.out ?? 'Go outside' : offer.words?.in ?? 'Go inside';
+    this.more.textContent = offer.words?.list ?? 'Rooms';
+    if (offer.words) this.button.removeAttribute('aria-label');
+    else this.button.setAttribute('aria-label', offer.in ? `Go outside, out of ${inText(offer.house)}` : `Go inside ${inText(offer.house)}`);
   }
   /** Does something behind a veil, as when one is set down somewhere else. */
   async through(then: () => void): Promise<void> {

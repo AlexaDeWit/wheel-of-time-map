@@ -194,9 +194,9 @@ export function stockedNow(...of: Parameters<typeof stocked>): Stock { for (cons
 /** How much of a stock to draw, by use. */
 export interface Show { houses: number; quarters?: number; wards?: number; walls: number; fields: number; ground: number }
 /** Blocks there can be on the card at once: all of a great city, and everything near the camera in full, with some to spare for a
- *  turn of the head. A street in Tar Valon shows 8,500 on low and 15,000 on high, and a full turn in Caemlyn needs 18,500 and 23,000. Each
- *  takes 2.5 KB, so there is room for START of them until a city needs more. */
-const BLOCKS = { low: 20_000, mid: 24_000, high: 30_000 } as const, START = 4_000;
+ *  turn of the head. A street in Tar Valon shows 8,500 on low and 15,000 on high, and a full turn there or in Caemlyn needs 37,000 and 44,000.
+ *  With less, a desktop would send most of it again at every turn. A phone does. Each takes 2.5 KB, so there is room for START of them until a city needs more. */
+const BLOCKS = { low: 20_000, mid: 40_000, high: 45_000 } as const, START = 4_000;
 /** Frames with little in sight before the card gives back the room that a city took. */
 const CALM = 600;
 /** Milliseconds after which a block that does not show may make way before more room is made. */

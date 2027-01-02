@@ -54,6 +54,7 @@ export interface Pose {
   heading: number;
   /** 0 at rest, 1 under way. */
   way: number;
+  /** For a fishing boat: 1 at its nets, 0 where it lies for the rest of the day. */ work?: number;
   course: Spot['course']; s: number;
 }
 
@@ -62,6 +63,12 @@ export interface Mover {
   readonly fleet: Pick<Fleet, 'kind' | 'count' | 'seed' | 'ferry' | 'sea'> & { track: Pick<Track, 'rough'>; water?: Afloat };
   /** All of them keep within so many miles of a place. */
   readonly round?: { x: number; y: number; r: number };
+  /** Share of them that are out at work, which follows the sky and the season. Set before asking for a pose. */
+  readonly work?: { share: number };
+  /** Lets one go on towards where the hour wants it, no faster than it can be rowed. Once a frame, before its pose. */
+  row?(i: number, time: number): void;
+  /** They fish by lantern. */
+  readonly lantern?: boolean;
   /** Miles from the start of the track, near enough to tell who is in reach. */
   roughly(i: number, time: number): number;
   pose(i: number, time: number, out: Pose): Pose;

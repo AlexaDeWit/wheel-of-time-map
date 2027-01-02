@@ -15,6 +15,7 @@ import { PAVING } from './kits';
 import { isGround, runs } from './paint';
 import { BROAD, LAID, peopleOf, SQUARE, stonesIn } from './paved';
 import { boxOf, inRing, toRing } from './grown';
+import { onPlot } from './plots';
 import { spread } from './commons';
 import { setOut } from './market';
 import type { Pit } from './moat';
@@ -91,7 +92,7 @@ export function* laySteps(place: Place, town: Town, solid: (x: number, z: number
   if (chief && town.urban) for (const p of town.parts) if (p.mat === PAVING && isGround(p)) squares.push({ x: p.x, z: p.z, turn: p.turn, w: p.w, d: p.d, bare: p.bare, stones: chief, seed: hashText(`${place.id} square ${p.x | 0}`) });
   if (town.urban) for (const m of town.markets ?? []) { const q = boxOf(m.ring); squares.push({ ...q, w: q.long, d: q.wide, ring: m.ring, stones: m.way !== Way.Paved ? null : chief, seed: hashText(`${place.id} market ${q.x | 0}`) }); }
   const named = (town.named ?? []).map((p) => ({ ...p, c: Math.cos(p.turn), s: Math.sin(p.turn), far: (p.w + p.d) / 2 + 1 }));
-  const kept = (x: number, z: number, room: number) => named.some((p) => Math.abs(x - p.x) < p.far + 2 * room && Math.abs(z - p.z) < p.far + 2 * room && Math.abs((x - p.x) * p.c + (z - p.z) * p.s) < p.w / 2 + room && Math.abs((z - p.z) * p.c - (x - p.x) * p.s) < p.d / 2 + room);
+  const kept = (x: number, z: number, room: number) => named.some((p) => Math.abs(x - p.x) < p.far + 2 * room && Math.abs(z - p.z) < p.far + 2 * room && Math.abs((x - p.x) * p.c + (z - p.z) * p.s) < p.w / 2 + room && Math.abs((z - p.z) * p.c - (x - p.x) * p.s) < p.d / 2 + room && (!p.rings || onPlot(p, x, z, room)));
   const stand = (way: Line, width: number, seed: number, life: 'trade' | 'home' | 'none', busy: number, lit: boolean, stones: Stones | null, clear: (x: number, z: number) => boolean, only?: -1) => {
     const most = Math.min(STRIP, width * SHARE);
     for (const t of along({ way, width, people, life, busy, lit, only, most, rng: seeded(seed), but: (s, side) => { const p = way.beside(s, side * (width / 2 - most / 2)); return !clear(p.x, p.z) || kept(p.x, p.z, CROSSING); } })) {

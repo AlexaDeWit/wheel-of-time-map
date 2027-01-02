@@ -21,7 +21,7 @@ import { houseOf, raised, type Dress } from './dress';
 import type { Found } from './lone';
 import type { Builder } from './plan';
 import { hashText } from './random';
-import { FOLD, MEADOWS } from './waygate-folds';
+import { FOLD, MEADOWS, SLABS } from './waygate-folds';
 
 const TAU = Math.PI * 2, CHAR = `road|${Biome.BlastedLands}` as const;
 /** One gate's ground, seen with its front to +z. All of it is turned together at the end. */
@@ -29,12 +29,12 @@ class Site {
   private readonly raises: Raise[] = [];
   /** The gate itself, what is old, what people bring, and what the yards of a farm have. */
   readonly ogier: Raise; readonly old: Raise; readonly war: Raise; readonly yards: Raise;
-  constructor(readonly b: Builder, readonly turn: number, private readonly seed: number) { this.ogier = this.kit(ogier); this.old = this.kit(old); this.war = this.kit(war); this.yards = this.kit(yards); }
+  constructor(readonly b: Builder, readonly place: string, readonly turn: number, private readonly seed: number) { this.ogier = this.kit(ogier); this.old = this.kit(old); this.war = this.kit(war); this.yards = this.kit(yards); }
   private kit(k: CultureKit) { const r = Raise.from(k.id, k.parts, common, this.seed + this.raises.length * 7); this.raises.push(r); return r; }
   out([x, z]: P2): P2 { const c = Math.cos(this.turn), s = Math.sin(this.turn); return [x * c - z * s, x * s + z * c]; }
   lane(pts: P2[], width: number, way = Way.Trodden) { this.b.lane(pts.map((p) => this.out(p)), width, way); }
   /** The slab itself: a part of the Ogier's kit. */
-  gate(part = 'waygate', k = 1.2) { this.ogier.put(part, STONE, 0, -0.5, 0, { size: [11 * k, 12 * k, 2.2 * k], seen: 0, shade: GRAY }); }
+  gate(part = 'waygate', { k: [x, y, z], y: up } = SLABS[this.place]) { this.ogier.put(part, STONE, 0, up, 0, { size: [11 * x, 12 * y, 2.2 * z], seen: 0, shade: GRAY }); }
   /** One of the Shienarans' own, for a guard. */
   house(id: string, x: number, z: number, turn: number, w: number, deep: number) {
     const dress: Dress = { kit: 'shienar', quarter: 'village' }, of = houseOf(dress, id), [u, v] = this.out([x, z]);
@@ -55,7 +55,7 @@ function stump(s: Site, x: number, z: number, wide: number, high: number, shade 
 
 /** In one thick clump of brush on a horse pasture, its back to a hill (TSR 18). Loial finds it, and by LoC 10 there is a guard on it. */
 function tear(s: Site, is: string): Found {
-  s.gate('waygate', 1);
+  s.gate();
   const found = is !== 'as-drawn', open = (x: number, z: number) => found && z > 1 && Math.abs(x) < 15;
   inBrush(s, (x, z) => !open(x, z), 7, 19, 30, [11, 14]);
   for (let i = 0; i < 26; i++) { const a = i * 2.4 + 0.7, q = s.old.between(6.5, 17), x = q * Math.cos(a), z = q * Math.sin(a); if (!open(x, z)) s.old.apart(x, z).tree(0, 0, s.old.between(12, 15), { kind: 'oak', wide: s.old.between(11, 15) }); }
@@ -196,14 +196,13 @@ function cairhien(s: Site): Found {
   return { stand: [60, 620], clear: [{ ...at(s, 60, 190), r: 460 }, { ...at(s, 60, 760), r: 210 }] };
 }
 
-const SITES: Record<string, { turn: number; lay: (s: Site, is: string) => Found }> = {
-  'tear-waygate': { turn: 0.8, lay: tear }, 'fal-dara-waygate': { turn: -0.6, lay: falDara }, 'manetheren-waygate': { turn: -2.36, lay: manetheren },
-  'illian-waygate': { turn: MEADOWS.turn, lay: illian }, 'ebou-dar-waygate': { turn: FOLD.turn, lay: ebouDar }, 'maradon-waygate': { turn: -0.9, lay: maradon },
-  'katar-waygate': { turn: 1.1, lay: katar }, 'new-braem-waygate': { turn: 0.5, lay: braem }, 'cairhien-waygate': { turn: 0, lay: cairhien },
+const SITES: Record<string, (s: Site, is: string) => Found> = {
+  'tear-waygate': tear, 'fal-dara-waygate': falDara, 'manetheren-waygate': manetheren, 'illian-waygate': illian, 'ebou-dar-waygate': ebouDar,
+  'maradon-waygate': maradon, 'katar-waygate': katar, 'new-braem-waygate': braem, 'cairhien-waygate': cairhien,
 };
 export const isWaygate = (place: string) => place in SITES;
 export function* waygate(b: Builder, place: string): Generator<void, Found> {
-  const { turn, lay: draw } = SITES[place], s = new Site(b, turn, hashText(place) % 9973), found = draw(s, stateOf(place, b.set.now));
+  const draw = SITES[place], s = new Site(b, place, SLABS[place].turn, hashText(place) % 9973), found = draw(s, stateOf(place, b.set.now));
   yield;
   s.raise();
   return { ...found, stand: s.out(found.stand) };
