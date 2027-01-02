@@ -5,13 +5,16 @@ import type { Place } from '../../contracts';
 import { allKits, kitOf } from '../../kits/found';
 import type { CultureKit, House, Placed, Plot, Quarter } from '../../kits/format';
 import { plotFor, raiseBuilding, raiseHouse } from '../../kits/plots';
+import { scrawl } from '../../kits/scrawl';
 import { cultureOf, own, SLATE, type Culture, type Mat } from './kits';
-import type { Rng } from './random';
+import { seeded, type Rng } from './random';
 
 export interface Dress {
   kit: string; quarter: Quarter;
   /** Only these recipes, and only these materials where a recipe has them. */
   houses?: readonly string[]; bodies?: readonly Mat[]; roofs?: readonly Mat[];
+  /** The share of doors with the Dragon's Fang on them. */
+  scrawled?: number;
 }
 /** The kit that builds for a people. Those without one keep the towns' plain houses. `town` is the quarter that their
  *  lesser towns look like: the kits' `outer` houses are often those of one city's suburb. */
@@ -25,7 +28,9 @@ const KIT: Partial<Record<Culture, { kit: string; town?: Quarter }>> = {
 const PLACE: Record<string, Partial<Dress> | null> = {
   'far-madding': { kit: 'far-madding' },
   // Logs and timber under slate or shingles, unlike Andor's brick.
-  baerlon: { houses: ['baerlon-house', 'baerlon-tall-house', 'baerlon-cabin'] }, 'four-kings': { houses: ['four-kings-house'] },
+  baerlon: { houses: ['baerlon-house', 'baerlon-tall-house', 'baerlon-cabin'], scrawled: 1 / 25 }, 'four-kings': { houses: ['four-kings-house'] },
+  // New ones every night (EotW 39 and 40). The books give no count, here or in Baerlon (EotW 13).
+  caemlyn: { scrawled: 1 / 40 },
   // Tall brick and stone houses.
   whitebridge: { quarter: 'city', houses: ['caemlyn-house'] },
   'taren-ferry': { houses: ['timbered', 'boarded'] },
@@ -52,7 +57,7 @@ export function dressOf(place: Pick<Place, 'culture' | 'region' | 'type' | 'id'>
 }
 
 /** Another quarter of the same town, with houses of its own. */
-export const within = ({ kit }: Dress, quarter: Quarter): Dress => ({ kit, quarter });
+export const within = ({ kit, scrawled }: Dress, quarter: Quarter): Dress => ({ kit, quarter, scrawled: quarter === 'inner' ? undefined : scrawled });
 
 /** What is asked of a house. */
 interface Want { storeys: number; /** Wall to wall with others. */ row?: boolean; /** Width, of one house or, with `many`, of some side by side. */ w?: number; many?: boolean; deep?: number; body?: Mat; roof?: Mat; kind?: string }
@@ -90,7 +95,11 @@ export function tonesOf({ kit }: Dress, house: House, body: Mat, roof: Mat): [wa
   }
   return t;
 }
-export const raised = ({ kit }: Dress, house: House, plot: Plot, seed: number) => raiseHouse(kitOf(kit) as CultureKit, house, plot, seed);
+export function raised({ kit, scrawled = 0 }: Dress, house: House, plot: Plot, seed: number): Placed[] {
+  const parts = raiseHouse(kitOf(kit) as CultureKit, house, plot, seed);
+  // Chance of its own, so that a mark changes nothing else about the house.
+  return scrawled && seeded(seed + 1)() < scrawled ? scrawl(parts) : parts;
+}
 
 /** A named building, for `Builder.build()`. Its yards are left out: a flat sheet would part from a slope, so towns lay their own. */
 export function standing(id: string): Placed[] {

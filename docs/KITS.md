@@ -226,6 +226,8 @@ In a town that is laid out by the computer it needs no line at all: a building w
 
 **On a foundation.** A palace that fills the middle of a city, or a building too wide for its slope, gets a seat in `SEATS` in `settlements/named.ts` instead: where it stands, which plain building it takes the place of, and a `plinth`, a level foundation with a stair. Its lawns and pools then lie level too. What is smaller than 60 ft in its outline comes in by its own size, so that thousands of parts cost little from afar. `heart` keeps the streets off it. Seandar is the example.
 
+**The Dragon's Fang.** `scrawl(parts)` in `src/kits/scrawl.ts` marks the front door of a building. In towns where the books speak of marked doors, `scrawled` in `PLACE` gives the share of houses that have one. Min foresees an inn in the Two Rivers with the mark inlaid on its door as a sign of hope (ToM 25): that waits for a map that can show other times.
+
 **The ground.** All parts of a building stand on the ground under its middle. A shed, a well or a wall some way off would hang in the air or sink on a slope, so raise it in `b.apart(x, z, turn)`, which takes the ground at that point.
 
 **Where it runs.** Recipes are raised and parts modelled in the towns' worker, so `src/kits/` stays free of three.js, and the page gets each shape once. Anything the map imports from `settlements/plan.ts` or `dress.ts` would load every kit a second time: use `basics.ts` and `size.ts`. The pool makes room for new shapes by reusing those no town needs any more.

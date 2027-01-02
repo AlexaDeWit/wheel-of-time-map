@@ -19,7 +19,7 @@ for (const old of [dir, zip, join(out, 'unzipped')]) rmSync(old, { recursive: tr
 mkdirSync(dir, { recursive: true });
 
 const pages = {};
-for (const page of ['index.html', 'gallery.html']) {
+for (const page of ['index.html', 'gallery.html', 'people.html']) {
   const { output } = await build({
     configFile: false, base: './', publicDir: false, logLevel: 'warn',
     build: { target: 'es2022', write: false, assetsInlineLimit: 1e9, cssCodeSplit: false, modulePreload: false, chunkSizeWarningLimit: 1e5, rolldownOptions: { input: page, output: { codeSplitting: false } } },
@@ -43,7 +43,7 @@ writeFileSync(join(dir, 'README.txt'), `The world of the Wheel of Time, as a map
 
 Unzip the whole folder first, then open index.html in an up-to-date Chrome or Edge.
 Nothing needs to be installed, and the map works without an internet connection.
-gallery.html shows the buildings made for the map.
+gallery.html shows the buildings made for the map, and people.html how its peoples dress.
 
 This is an unofficial fan project. See NOTICE.md and LICENSE.
 `);
@@ -61,7 +61,7 @@ for (const name of Object.keys(pages)) {
   page.on('pageerror', (e) => problems.push(`${name}: ${e.message}`));
   page.on('console', (m) => { if (m.type() === 'error') problems.push(`${name}: ${m.text()}`); });
   await page.goto(pathToFileURL(join(out, 'unzipped', NAME, name)).href);
-  // The map's ground and towns are all there. The gallery has neither, only its first building, which takes a few frames.
+  // The map's ground and towns are all there. The galleries have neither, only the first thing they show, which takes a few frames.
   const ready = await page.waitForFunction(() => {
     const { stats, ctx } = window.__map ?? {};
     return stats && (ctx.terrain ? stats.frames > 2 && !stats.missing && !stats.waiting && ctx.terrain.elevFt([0, 0]) > 0 : stats.frames > 24 && !stats.waiting && stats.triangles > 0);
