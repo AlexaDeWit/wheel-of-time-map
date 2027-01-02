@@ -2,7 +2,7 @@
 
 Made by `node tools/order/to_build.mjs` from `research/to-build.json`, which has the details: what, where, when, and the chapters to read. Don't edit this page.
 
-80 jobs hold 428 things: 364 to make, 32 that stand only in the gallery, and 32 that stand on the map, 32 of them with a next step written down. Of 384 finished models, 323 are on the map.
+80 jobs hold 428 things: 364 to make, 32 that stand only in the gallery, and 32 that stand on the map, 32 of them with a next step written down. Of 398 finished models, 330 are on the map.
 
 ## Levels
 
@@ -143,11 +143,11 @@ They share no folder and wait for nothing. All of them may add a line to `addres
 - The striped pavilion on a dais, for its one day (level 2). It stands at every date now. Date it.
 - Four Kings in the rain (level 2). Lay out its wide wagon yards.
 - The Ogier Grove: Great Trees inside a ring of white arches, with a fenced Waygate (level 2). Add the arches, the iron fence and the Waygate, and use the stedding’s Great Trees.
+- Seven jagged stumps like hills, in a city of drowned gardens and lakes (level 2). What the houses and gardens left behind: cellars, wells, garden walls under water
 - Fal Dara’s Waygate (level 2). Break it open in EotW 45 and wall it up after.
 - The Silver Circuit, and the other race courses outside the wall (level 2). Add the crowd, the horses and the courses beside it.
 - The Maule: muddy lanes of warehouses, taverns and clogs (level 2). Lay it out by hand with its inns, the knocking shop signs and the docks beyond.
 - Empty borderforts with the Blight grown into them (level 2). Plants of the Blight grown through the gates and up the towers of each fort
-- Malkier before it fell, with the Golden Crane over seven whole towers (level 2). A date before the novels on the map’s strip, then the whole city
 - Mills on streams (level 2). Thane’s mill and country mills stand. Let their wheels turn, and give each land its own.
 - Harad Dakar, a capital carried off for its stone (level 2). It is laid out as any ruined city. Leave little but outlines and a few blocks.
 - Farms and hedgerows of the Caemlyn Road, as in EotW 31 to 34 (level 2). Match the told stops, the haystacks and the hedge Rand slept under.
@@ -161,4 +161,4 @@ Almoth Plain 2, Malkier 2, Maerone 3, Shienar 3, The Two Rivers 3, The Black Tow
 
 ## Models on no list
 
-None. Every model is on the map or in a job.
+They are in the gallery, not on the map, and no job has them: `access-keys`, `eye-chamber`, `eye-chamber-empty`, `gray-rings`, `red-crystal-chair`, `redstone-doorway`, `tremalking-statue`.

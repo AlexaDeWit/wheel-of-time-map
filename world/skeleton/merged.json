@@ -17483,7 +17483,7 @@
    "region": "malkier",
    "importance": 4,
    "status": "ruined",
-   "terrain": "Broken ground before the Mountains of Dhoom, and all of it the Blight’s.",
+   "terrain": "Malkier’s border with the Blight ran here. Now it is the Blight on every side.",
    "look": "Forts like this one kept the Blight out of Malkier, until their soldiers were called away and only a handful stayed to hold the walls. Then the Trollocs came.",
    "src": [
     {
@@ -17500,7 +17500,7 @@
     {
      "to": "malkier",
      "how": "in",
-     "stated": false,
+     "stated": true,
      "confidence": "low",
      "src": [
       {
@@ -17518,7 +17518,7 @@
     {
      "to": "great-blight",
      "how": "in",
-     "stated": false,
+     "stated": true,
      "confidence": "low",
      "src": [
       {
@@ -17535,7 +17535,7 @@
     }
    ],
    "confidence": "low",
-   "stated": false,
+   "stated": true,
    "files": [
     "heartlands-north"
    ]
@@ -17548,7 +17548,7 @@
    "region": "malkier",
    "importance": 4,
    "status": "ruined",
-   "terrain": "Broken ground before the Mountains of Dhoom, and all of it the Blight’s.",
+   "terrain": "Malkier’s border with the Blight ran here. Now it is the Blight on every side.",
    "look": "Nobody has kept watch here since Malkier fell. The Blight that these walls were raised against has grown in over them, and goes on for many miles to the south.",
    "src": [
     {
@@ -17565,7 +17565,7 @@
     {
      "to": "malkier",
      "how": "in",
-     "stated": false,
+     "stated": true,
      "confidence": "low",
      "src": [
       {
@@ -17583,7 +17583,7 @@
     {
      "to": "great-blight",
      "how": "in",
-     "stated": false,
+     "stated": true,
      "confidence": "low",
      "src": [
       {
@@ -17600,7 +17600,7 @@
     }
    ],
    "confidence": "low",
-   "stated": false,
+   "stated": true,
    "files": [
     "heartlands-north"
    ]
@@ -17613,8 +17613,8 @@
    "region": "malkier",
    "importance": 4,
    "status": "ruined",
-   "terrain": "Broken ground before the Mountains of Dhoom, and all of it the Blight’s.",
-   "look": "Breyan wanted the throne of Malkier for her young son. She and the hero Cowin Fairheart drew the soldiers back from forts such as this one to take it by force, and the few who were left could not hold the border against the Trollocs.",
+   "terrain": "Malkier’s border with the Blight ran here. Now it is the Blight on every side.",
+   "look": "Breyan meant to see her young son on the throne. She and the hero Cowin Fairheart drew the soldiers back from forts such as this one to take it by force, and the few who were left could not hold the border against the Trollocs.",
    "src": [
     {
      "book": "EotW",
@@ -17630,7 +17630,7 @@
     {
      "to": "malkier",
      "how": "in",
-     "stated": false,
+     "stated": true,
      "confidence": "low",
      "src": [
       {
@@ -17648,7 +17648,7 @@
     {
      "to": "great-blight",
      "how": "in",
-     "stated": false,
+     "stated": true,
      "confidence": "low",
      "src": [
       {
@@ -17665,7 +17665,7 @@
     }
    ],
    "confidence": "low",
-   "stated": false,
+   "stated": true,
    "files": [
     "heartlands-north"
    ]

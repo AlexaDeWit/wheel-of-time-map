@@ -21,7 +21,7 @@ export const TOWERS: readonly Wreck[] = [
   { at: [2700, -2650], hill: 680, top: 188, storeys: 3, fell: 5.6 }, { at: [4050, -250], hill: 600, top: 205, storeys: 0, fell: 0.4 }, { at: [1650, 2450], hill: 600, top: 160, storeys: 2, fell: 1.9 }, { at: [-1500, 1750], hill: 610, top: 180, storeys: 0, fell: 3.3 },
 ];
 /** The island of the Crowning Stone. */
-export const ISLAND: P2 = [430, -690];
+export const ISLAND: P2 = [430, -890];
 const R = 5200, Q = Math.PI / 2, HIGH = 92, WIDEST = 156;
 
 function wreck({ hill, top, storeys, fell }: Wreck, seed: number): Placed[] {
@@ -62,11 +62,13 @@ export function* sevenTowers(b: Builder): Generator<void, { stand: P2; clear: { 
   b.build(wrecked('crowning-stone', 'fallen', seed()).filter((p) => !/lake/.test(p.shape) && Math.hypot(p.x, p.z) < 66).map((p) => ({ ...p, up: p.up + UP })), ix, iz, 0);
   for (const way of [-1, 1]) {
     const r = Raise.from(kit.id, kit.parts, common, seed());
-    for (let z = 92, i = 0; z < 1500 && wet(ix, iz + way * z); z += 34, i++) {
-      const high = r.rng() < 0.16 ? r.between(-1, 2) : r.between(5, 8);
-      r.put('block', STONE, 0, 0, way * z, { size: [13, Math.max(1, high), 9], seen: 0, shade: STAINED * r.between(1, 1.2) });
-      if (high > 6.6 && i % 5 !== 3) r.put('block', STONE, 0, high, way * (z + 15), { size: [17, 2, 38], seen: 0, shade: STAINED * 1.15 });
-    }
+    const piers: { z: number; high: number }[] = [];
+    for (let z = 92; z < 1500 && wet(ix, iz + way * z); z += 34) piers.push({ z, high: r.rng() < 0.22 ? r.between(1, 3) : 7 });
+    piers.forEach(({ z, high }, i) => {
+      r.put('block', STONE, 0, 0, way * z, { size: [13, high, 9], seen: 0, shade: STAINED * r.between(1, 1.2) });
+      // A length of the way lasts only where both of its piers have.
+      if (high === 7 && piers[i + 1]?.high === 7 && r.rng() < 0.6) r.put('block', STONE, 0, high, way * (z + 17), { size: [17, 2, 42], seen: 0, shade: STAINED * 1.15 });
+    });
     b.build(r.parts, ix, iz, 0);
   }
   yield;
@@ -92,9 +94,10 @@ export function* sevenTowers(b: Builder): Generator<void, { stand: P2; clear: { 
       const u = (k - 2.5) * 48 + b.between(-9, 9), v = side * (DEEP / 2 - 46 + b.between(-14, 12)), x = x0 + u * c - v * s, z = z0 + u * s + v * c, gone = far(x, z);
       if (!open(x, z, 26) || b.rng() < 0.18 + 0.62 * gone ** 2) continue;
       const r = Raise.from(kit.id, kit.parts, common, seed()), low = b.rng() < 0.5 + 0.3 * gone, w = r.between(30, 44), h = (low ? 7 : 14) * r.between(0.75, 1.5), d = r.between(24, 33);
-      r.put(low ? 'terrace-husk-low' : 'terrace-husk', STONE, 0, 0, 0, { size: [w, h, d], turn: r.rng() < 0.5 ? 0 : Math.PI, seen: 0, shade: STAINED * r.between(0.62, 0.94) });
+      const about = r.rng() < 0.5;
+      r.put(low ? 'terrace-husk-low' : 'terrace-husk', STONE, 0, 0, 0, { size: [w, h, d], turn: about ? Math.PI : 0, seen: 0, shade: STAINED * r.between(0.62, 0.94) });
       if (r.rng() < 0.3) r.tree(r.between(-8, 8), r.between(-5, 5), r.between(16, 34), { kind: 'blighted' });
-      if (r.rng() < 0.3) r.from(r.between(-12, 12), 0, d / 2 + 0.3, 0).put('creeper', ILL, 0, 0, 0, { size: [12.6, Math.min(17, h), undefined], seen: 0 });
+      if (!low && !about && r.rng() < 0.6) r.from(-w * 0.22, 0, d / 2 + 0.3, 0).put('creeper', ILL, 0, 0, 0, { size: [12.6, Math.min(17, h * 0.75), undefined], seen: 0 }); // where its front is highest
       if (r.rng() < 0.4) heap(r, r.between(-14, 14), d / 2 + 4, 14, 3, 10, r.rng());
       b.build(r.parts, x, z, turn + (side > 0 ? 0 : 2 * Q) + b.between(-0.06, 0.06));
     }

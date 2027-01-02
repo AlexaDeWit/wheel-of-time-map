@@ -284,12 +284,12 @@ class Skeleton:
         g, n = rnd("lake-strings"), D.THOUSAND_LAKES[2]
         taken = [(*np.mean(r["ring"], 0), max(math.dist(p, np.mean(r["ring"], 0)) for p in r["ring"])) for r in self.geometry if r.get("part_of") == "thousand-lakes"]
 
-        def add(c, rx, ry, tilt):
+        def add(c, rx, ry, tilt, level=None):
             nonlocal n
             n += 1
-            self.lake(f"thousand-lakes-{n}", c, rx, ry, tilt, "thousand-lakes", 18, .1)
+            self.lake(f"thousand-lakes-{n}", c, rx, ry, tilt, "thousand-lakes", 18, .1, level)
         for e, north, rx, ry, tilt in D.CITY_LAKES:
-            add((x + e / 6000, y + north / 6000), rx / 6000, ry / 6000, tilt)
+            add((x + e / 6000, y + north / 6000), rx / 6000, ry / 6000, tilt, 1298)  # a city lies level, and so does the water in it
         for (a, b, c), many in D.LAKE_STRINGS:
             for k in range(many):
                 t = (k + .5 + g.uniform(-.25, .25)) / many
@@ -301,14 +301,14 @@ class Skeleton:
                 taken.append((*q, rx * 1.1))
                 add(q, rx, rx * g.uniform(.45, .8), g.uniform(0, 180))
 
-    def lake(self, i, c, rx, ry, tilt, part_of=None, corners=10, rough=.2):
+    def lake(self, i, c, rx, ry, tilt, part_of=None, corners=10, rough=.2, level=None):
         g, t = rnd(i), math.radians(tilt)
         ring = []
         for k in range(corners):
             a, w = 2 * math.pi * k / corners, 1 + g.uniform(-rough, rough)
             u, v = rx * w * math.cos(a), ry * w * math.sin(a)
             ring.append(r1((c[0] + u * math.cos(t) - v * math.sin(t), c[1] + u * math.sin(t) + v * math.cos(t)), 3))
-        self.geo(i, "lake", ring=ring, **({"part_of": part_of} if part_of else {}))
+        self.geo(i, "lake", ring=ring, **({"part_of": part_of} if part_of else {}), **({"elevFt": level} if level else {}))
 
     def build_areas(self):
         pts, owner = [], []
