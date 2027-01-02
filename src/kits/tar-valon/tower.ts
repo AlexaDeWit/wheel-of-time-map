@@ -4,8 +4,9 @@ import { GRASS, type Mat } from '../../layers/settlements/kits';
 import { Biome } from '../../contracts';
 import type { Building, Raise, Say } from '../format';
 import { book } from './build';
-import { PORCH, ringAt, ROOF, SCORCHED, SHAFT, SIDES, STAIRS, TOP, WING } from './tower-parts';
+import { PAIR, PORCH, ringAt, ROSE_BAY, ROOF, SCORCHED, SHAFT, SIDES, STAIRS, TOP, WING } from './tower-parts';
 import { PAVING, SILVER, WHITE } from './mats';
+import { BALCONY, inside, YARD_DOOR } from './tower-rooms';
 
 const TAU = Math.PI * 2;
 /** The tiles of its sloping roofs, which are nearly white. */
@@ -17,6 +18,8 @@ export const PALACE = { half: 168, from: -128, to: -332, high: 100, court: { hal
 export const LANDING = { half: 90, z: 224 } as const;
 /** What the raid did. Burning at night, or cold and black. */
 export type Hurt = 'whole' | 'holed';
+/** The end wall of the Hall of the Tower, which looks at Dragonmount: whole, blown out, or with the rose window that Egwene had put in the hole. */
+export type Hall = 'whole' | 'holed' | 'glazed';
 
 /** Walls of bays round a box, each wall from `at` along its own x. */
 function front(b: Raise, x: number, z: number, turn: number, long: number, tiers: readonly ('wing' | 'hall')[], up = 0, skip?: (bay: number, tier: number, n: number) => boolean) {
@@ -31,17 +34,23 @@ const spire = (b: Raise, x: number, y: number, z: number, k: number) => b.put('r
 /** Something in stone that stands on a wall. */
 const figure = (b: Raise, x: number, y: number, z: number, turn = 0, k = 1.3) => b.put('statue', WHITE, x, y, z, { size: [6 * k, 13 * k, 6 * k], turn, seen: 9, shade: 1.08 });
 
-function wing(b: Raise, s: 1 | -1, hurt: Hurt) {
+function wing(b: Raise, s: 1 | -1, hurt: Hurt, hall: Hall) {
   const { from, to, half, high, well, dome } = WINGS, east = s > 0 && hurt === 'holed', long = to - from, mid = (s * (from + to)) / 2, x = (v: number) => s * v;
   // Where the east wing was hit, all beyond its well is open to the sky.
   const end = east ? well.to + 62 : to, last = east ? 52 : high;
   box(b, x(from), x(well.from), -half, half, high); for (const t of [-1, 1]) box(b, x(well.from), x(well.to), t * well.half, t * half, high); box(b, x(well.to), x(end), -half, half, last);
   if (east) { box(b, well.to, well.to + 12, -half, half, high); for (let k = 0; k < 2; k++) b.from(well.to + 12, 0, 0, -Math.PI / 2).bays('cut-rooms', WHITE, half * 2, 52 + k * 49, { size: [undefined, 49, undefined], seen: 0 }); }
   b.put('box', GRASS, x((well.from + well.to) / 2), 0, 0, { size: [well.to - well.from, 0.3, well.half * 2], seen: 0 });
-  const tiers = ['hall', 'wing', 'wing'] as const, lost = (face: 'front' | 'back' | 'end') => (i: number, k: number, n: number) => { if (!east) return face === 'back' && hurt === 'holed' && k === 1 && i >= 5 && i < 8; if (face === 'end') return true; const far = (face === 'front' ? i : n - 1 - i) / n; return far > 0.77 || (far > 0.6 && k > 0); };
+  const tiers = ['hall', 'wing', 'wing'] as const, lost = (face: 'front' | 'back' | 'end') => (i: number, k: number, n: number) => { if (s < 0 && k < 2 && (face === 'end' ? hall !== 'whole' && (i === 3 || i === 4) : face === 'back' && i < PAIR.bays)) return true; if (!east) return face === 'back' && hurt === 'holed' && k === 1 && i >= 5 && i < 8; if (face === 'end') return true; const far = (face === 'front' ? i : n - 1 - i) / n; return far > 0.77 || (far > 0.6 && k > 0); };
   const f = front(b, mid, half, 0, long, tiers, 0, lost('front')), r = front(b, mid, -half, Math.PI, long, tiers, 0, lost('back')), e = front(b, x(to), 0, s > 0 ? -Math.PI / 2 : Math.PI / 2, half * 2, tiers, 0, lost('end'));
   for (const [at, l] of [[f, long], [r, long], [e, half * 2]] as const) if (!east) at.from(0, high, 0).bays('wing-parapet', WHITE, l, 0, { seen: 12 });
   if (!east && hurt === 'holed') r.put('wing-breach', WHITE, 0, WING.tier, 0, { size: [(long / 14) * 3, undefined, undefined], seen: 0 });
+  if (s < 0) { // the Amyrlin's rooms over her garden, and the end wall of the Hall of the Tower: see tower-rooms.ts
+    const one = long / 14; for (let i = 0; i < PAIR.bays; i++) for (const part of ['high-bay', 'high-panes'] as const) r.put(`${part}${i === 3 ? '-right' : i === 4 ? '-left' : ''}`, part === 'high-bay' ? WHITE : 'wood', (i + 0.5) * one - long / 2, 0, 0, { size: [one, undefined, undefined], seen: part === 'high-bay' ? 40 : 14 });
+    if (hall !== 'whole') e.put(hall === 'holed' ? 'rose-bay-broken' : 'rose-bay', WHITE, 0, 0, 0, { size: [ROSE_BAY.w, undefined, undefined], seen: 0 });
+    b.from(BALCONY.x, 39, -half, Math.PI).put('tower-balcony', WHITE, 0, 0, 0, { size: [27, 9.5, 8.5], seen: 9 });
+    garden(b.from(BALCONY.x, 0, -half, Math.PI));
+  } else b.from(YARD_DOOR.x, 0.3, -half, Math.PI).put('flat-door', 'wood', 0, 0, 0, { size: [YARD_DOOR.w, YARD_DOOR.h, undefined], seen: 6, shade: 0.9 });
   // The well: galleries on all four sides.
   const W = well.to - well.from, gx = x((well.from + well.to) / 2);
   for (const [px, pz, turn, l] of [[gx, -well.half, 0, W], [gx, well.half, Math.PI, W], [gx - W / 2, 0, -Math.PI / 2, well.half * 2], [gx + W / 2, 0, Math.PI / 2, well.half * 2]] as const) for (let k = 0; k < 5; k++) for (const [part, mat] of [['gallery-bay', WHITE], ['gallery-doors', 'wood']] as const) b.from(px, 0, pz, turn).bays(part, mat, l, k * 30, { seen: part === 'gallery-bay' ? 20 : 8 });
@@ -54,8 +63,17 @@ function wing(b: Raise, s: 1 | -1, hurt: Hurt) {
   for (const [u, v, k, t] of [[404, -30, 1.5, 0.2], [436, 26, 1.3, 1.4], [480, -12, 1.1, 2.3], [414, -84, 0.9, 0.8], [486, 60, 0.7, 2.9], [366, -40, 0.9, 1.9], [500, -66, 0.6, 0.4]] as const) b.put('fallen-wall', k > 1 ? WHITE : SCORCHED, u, u < 380 ? 52 : 0, v, { size: [56 * k, 17 * k, 46 * k], turn: t, seen: 0, shade: k > 1 ? 0.72 : 0.2 });
 }
 
+/** The Amyrlin's own garden, under her balcony: a wall round it, a way, a pool and fruit trees. z runs away from the wing. */
+function garden(b: Raise) {
+  const [x0, x1, deep, high] = [-44, 32, 74, 11]; b.put('box', GRASS, (x0 + x1) / 2, 0, deep / 2, { size: [x1 - x0, 0.35, deep], seen: 0 });
+  for (const [x, z, w, d] of [[x0, deep / 2, 2, deep], [x1, deep / 2, 2, deep], [(x0 + x1) / 2, deep, x1 - x0 + 2, 2]] as const) b.put('box', WHITE, x, 0, z, { size: [w, high, d], seen: 0, shade: 0.97 }).put('box', WHITE, x, high, z, { size: [w + 0.9, 0.8, d + 0.9], seen: 12, shade: 1.05 });
+  b.put('strip', PAVING, 0, 0.1, 30, { size: [5, 0.4, 56], seen: 8 }).put('strip', PAVING, (x0 + x1) / 2, 0.1, 36, { size: [66, 0.4, 5], seen: 8 });
+  for (const [x, z, h] of [[-30, 18, 17], [-16, 24, 15], [16, 20, 16], [-32, 52, 18], [-14, 56, 15], [17, 54, 17]] as const) b.tree(x, z, h);
+  for (const [x, z] of [[-38, 8], [-24, 6], [24, 6], [25, 68], [-38, 68], [-5, 68]] as const) b.put('bush', 'leaf', x, 0, z, { size: [6, 5, 6], turn: x, seen: 4, shade: 0.8 });
+}
+
 /** All of it. The ground is y = 0, and the square's side is +z. */
-export function theTower(b: Raise, hurt: Hurt = 'whole') {
+export function theTower(b: Raise, hurt: Hurt = 'whole', hall: Hall = hurt) {
   // Hit where the square can't see it: [bay, ring], the middle one of three.
   const holes: readonly (readonly [number, number])[] = hurt === 'whole' ? [] : [[12, 2], [19, 4], [22, 1], [10, 5], [15, 6]], inHole = (i: number, k: number) => holes.some(([c, r]) => r === k && Math.abs(c - i) < 2);
   const face = (i: number, r: number, y: number) => { const a = (i / SIDES) * TAU; return b.from(r * Math.sin(a), y, r * Math.cos(a), -a); };
@@ -75,12 +93,12 @@ export function theTower(b: Raise, hurt: Hurt = 'whole') {
     const n = (i + SIDES) % SIDES; if (inHole(n, ring)) continue;
     const { q, r, y } = ringAt(ring), up = (floor * SHAFT.ring * q) / SHAFT.floors + 3 * q, back = (up / (SHAFT.ring * q)) * SHAFT.foot * (1 - SHAFT.less) * q; face(n, r - back, y + up).put('tower-balcony', WHITE, 0, 0, 0, { size: [18.6 * q, 10 * q, 6.6 * q], seen: 9 });
   }
-  wing(b, 1, hurt); wing(b, -1, hurt);
+  wing(b, 1, hurt, hall); wing(b, -1, hurt, hall);
 
   // The stairs, the landing and the way in.
   const { half, z } = LANDING; box(b, -half, half, 100, z, SHAFT.base); b.put('great-stairs', WHITE, 0, 0, z, { seen: 0 });
   const way = b.from(0, SHAFT.base, SHAFT.foot + 0.5); way.put('great-porch', WHITE, 0, 0, 0, { seen: 0 }).put('gable-wall', WHITE, 0, PORCH.h, PORCH.deep - 4, { size: [PORCH.w - 2, 34, 8], seen: 0 }).put('gable-wall', WHITE, 0, PORCH.h, PORCH.deep - 4.2, { size: [PORCH.w - 2, 34, 8], turn: Math.PI, seen: 0 }).put('flame', SILVER, 0, PORCH.h + 2, PORCH.deep + 0.1, { size: [30, 30, 2.4], seen: 6 }).put('great-hall', 'wood', 0, 0, 2.4, { seen: 0, shade: 0.7 });
-  for (const s of [1, -1]) way.put('great-door', 'wood', s * 14.4, 0, 5.6, { turn: s > 0 ? 1.107 : Math.PI - 1.107, seen: 12, shade: 1.1 });
+  way.put('great-tympanum', WHITE, 0, PORCH.spring, 2.8, { seen: 9 });
   for (const s of [-1, 1]) {
     for (const [zz, y, k] of [[z + 62, SHAFT.base * 0.5 + 3, 1.5], [z + 18, SHAFT.base + 3, 1.5]]) figure(b, s * (STAIRS.w / 2 + 4.5), y, zz, 0, k);
     b.from(0, SHAFT.base, z).from(s * (half - 6), 0, -2).bays('wing-parapet', WHITE, 12, 0, { seen: 9 }); b.from(s * half, SHAFT.base, (z + 168) / 2, s > 0 ? -Math.PI / 2 : Math.PI / 2).bays('wing-parapet', WHITE, z - 168, 0, { seen: 9 });
@@ -111,8 +129,8 @@ const TOWER: Say[] = [
   { what: 'It looks south-east, its east wing to the north-east and its west wing to the south-west.', basis: 'inferred', src: book('TGS', 46), why: 'The square is east of it and lies between the wings, and the wings are called east and west. This is the one way all three can be true.' },
   { what: 'The ribs up its sides, the flames and vines, the statues and the shape of its domes.', basis: 'guess', why: 'The books say little about its carving. The domes are buds of water lilies, to be like no other land’s.' },
 ];
-const GROUND = [1060, 900] as const;
-export const tower: Building = { id: 'white-tower', name: 'The White Tower', place: 'white-tower', ground: GROUND, sign: null, says: TOWER, build(b) { theTower(b.from(0, 0, 20)); } };
+const GROUND = [1060, 960] as const;
+export const tower: Building = { id: 'white-tower', name: 'The White Tower', place: 'white-tower', ground: GROUND, sign: null, says: TOWER, inside, build(b) { theTower(b); } };
 export const towerHoled: Building = {
   id: 'white-tower-holed', name: 'The White Tower after the raid', place: 'white-tower', ground: GROUND, sign: null,
   says: [
@@ -120,6 +138,6 @@ export const towerHoled: Building = {
     { what: 'The roof and the far wall of the east wing are gone, its dome has come down, and rubble fills the court.', basis: 'book', src: book('TGS', 41, ['TGS', 46]) },
     { what: 'Which floors were hit, and how many holes there are.', basis: 'guess', why: 'The raid is told from inside, by night.' },
   ],
-  build(b) { theTower(b.from(0, 0, 20), 'holed'); },
+  build(b) { theTower(b, 'holed'); },
 };
 export { PORCH };

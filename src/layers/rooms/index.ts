@@ -94,7 +94,7 @@ class Inside {
       let m = made.get(s.mat);
       if (!m) {
         const [role, dye] = s.mat.split('|') as [Role, string?];
-        made.set(s.mat, (m = style.material(dye === undefined || role === 'crystal' ? role : 'wall', { ...(dye !== undefined && { tint: tint(style, dye) }), place: place(role === 'glow') }) as NodeMaterial));
+        made.set(s.mat, (m = style.material(dye === undefined || role === 'crystal' || role === 'glow' ? role : 'wall', { ...(dye !== undefined && { tint: tint(style, dye) }), place: place(role === 'glow') }) as NodeMaterial));
       }
       s.mesh.material = m;
     }

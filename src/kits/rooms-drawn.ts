@@ -100,8 +100,8 @@ function clip(shape: [number, number][], [ax, az]: [number, number], [bx, bz]: [
   return out;
 }
 
-/** Furniture that one walks over or that hangs: no wall to anybody. */
-const SOFT = /(rug|curtain|flame|lamplight|cloth|bedding|sleeping)/;
+/** Furniture that one walks over or under, or that hangs: no wall to anybody. */
+const SOFT = /(gallery-walk|-frame|silver-arch|silver-ring|oval-ring|rug|curtain|flame|lamplight|cloth|bedding|sleeping)/;
 /** Things on legs, which light passes under. */
 const LEGS = /(table|bench|stool|chair|settle|stand|bed)/;
 
@@ -303,7 +303,7 @@ export function* drawRooms(kit: CultureKit, { name, inside }: { name: string; in
         if (++n % 60 === 0) yield;
       }
     } else if (room.vault) { // in bands from where the walls end
-      const { rise, along } = room.vault, form = plan.rooms.find((o) => o.id === room.id)!, bands = Math.max(5, Math.ceil(Math.max(rise, along ? 0 : (x1 - x0) / 2) / (room.ceiling.size ?? 3.5))), own = room.ceiling.shade ?? 1;
+      const { rise, along } = room.vault, form = plan.rooms.find((o) => o.id === room.id)!, bands = Math.max(along ? 10 : 5, Math.ceil((along ? Math.PI * Math.max(rise, along === 'x' ? (z1 - z0) / 2 : (x1 - x0) / 2) * 0.8 : Math.max(rise, (x1 - x0) / 2)) / (room.ceiling.size ?? 3.5))), own = room.ceiling.shade ?? 1;
       /** The way in from a point of the vault: down and to its middle. */
       const a = (x1 - x0) / 2, b0 = (z1 - z0) / 2, inwards = ([x, y, z]: P3): P3 => { const v: P3 = [along === 'x' ? 0 : (mx - x) / (a * a), (hi - y) / (rise * rise), along === 'z' ? 0 : (mz - z) / (b0 * b0)], l = Math.hypot(...v) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
       const up = (x: number, z: number): P3 => [x, ceilingAt(form, x, z), z];
@@ -399,6 +399,7 @@ export function* drawRooms(kit: CultureKit, { name, inside }: { name: string; in
     }
   };
   for (const s of r.stairs) {
+    if (s.unseen) continue;
     part = roomOf([(s.x[0] + s.x[1]) / 2, (s.y[0] + s.y[1]) / 2 + 1, (s.z[0] + s.z[1]) / 2])?.part ?? '';
     for (const { x0, x1, z0, z1, y0, y1 } of parapets(s)) slope(s.mat, [x0, x1], [z0, z1], [y0, y1], s.up[1] === 'x', -(s.thick ?? 0), RAIL, 1.04);
     if (s.smooth) { slope(s.mat, s.x, s.z, s.up[0] === '+' ? s.y : [s.y[1], s.y[0]], s.up[1] === 'x', -(s.thick ?? 1), 0, s.shade ?? 1); yield; continue; }
@@ -415,11 +416,13 @@ export function* drawRooms(kit: CultureKit, { name, inside }: { name: string; in
     part = roomOf([w.at[0] + Math.sin(w.turn) * 1.5, w.y + 1, w.at[1] - Math.cos(w.turn) * 1.5])?.part ?? '';
     const [nu, nv] = w.panes ?? [2, 2], f = { x: w.at[0], y: w.y, z: w.at[1], turn: w.turn }, z = w.out - 0.55, [a] = depthsOf(w, plan.rooms), lit = { ...litAt([w.at[0] + Math.sin(w.turn) * (0.8 - a), w.y + 1, w.at[1] - Math.cos(w.turn) * (0.8 - a)]), shades: NO_SHADE, room: null, day: 0.42 };
     const rim = 0.16;
+    if (!w.bare) {
     bar('wood', -w.w / 2, 0, z, w.w / 2, rim, z + 0.2, 0.9, f, lit); bar('wood', -w.w / 2, w.h - rim, z, w.w / 2, w.h, z + 0.2, 0.9, f, lit); bar('wood', -w.w / 2, rim, z, -w.w / 2 + rim, w.h - rim, z + 0.2, 0.9, f, lit); bar('wood', w.w / 2 - rim, rim, z, w.w / 2, w.h - rim, z + 0.2, 0.9, f, lit);
     for (let i = 1; i < nu; i++) { const u = -w.w / 2 + (w.w * i) / nu; bar('wood', u - 0.06, rim, z + 0.03, u + 0.06, w.h - rim, z + 0.17, 0.95, f, lit); }
     for (let j = 1; j < nv; j++) { const v = (w.h * j) / nv, t = j * 2 === nv ? 0.1 : 0.05; bar('wood', -w.w / 2 + rim, v - t, z + 0.02, w.w / 2 - rim, v + t, z + 0.18, 0.95, f, lit); }
+    }
     solid(PANE, modelled((m) => m.quad([w.w / 2, 0, z + 0.2], [-w.w / 2, 0, z + 0.2], [-w.w / 2, w.h, z + 0.2], [w.w / 2, w.h, z + 0.2])).pos, null, 1, f, { ...outside, day: 1, lamp: 0 }, panes);
-    bar('wood', -w.w / 2 - 0.3, -0.16, a - 0.45, w.w / 2 + 0.3, 0, a + 0.3, 1, f); // the sill
+    if (!w.bare) bar('wood', -w.w / 2 - 0.3, -0.16, a - 0.45, w.w / 2 + 0.3, 0, a + 0.3, 1, f); // the sill
   }
   for (const h of [...r.doors, ...r.windows]) if (h.trim) for (const { corners, y, part: own } of plan.rooms) if (h.y < y[1] && h.y + h.h > y[0]) corners.forEach((p, i) => {
     const q = corners[(i + 1) % corners.length], k = cut(h, p, q), long = Math.hypot(q[0] - p[0], q[1] - p[1]);

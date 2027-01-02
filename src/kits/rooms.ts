@@ -53,7 +53,7 @@ interface Hole {
   /** Feet from `at` to the plane where the building's own outside ends, for a hole to the open air. */
   out?: number;
 }
-export interface Window extends Hole { out: number; /** Panes across and up. */ panes?: readonly [number, number] }
+export interface Window extends Hole { out: number; /** Panes across and up. */ panes?: readonly [number, number]; /** An opening with nothing in it, or only what `b` puts there. */ bare?: boolean }
 export interface Door extends Hole {
   /** What swings in it: a part one foot thick or less, its back at z = 0, and how far its foot lies out from `at`. Only a door to the
    *  open air moves. One between rooms has none and stays open, unless `b` puts a closed one on the wall. */
@@ -62,7 +62,8 @@ export interface Door extends Hole {
   leaf?: { part: string; mat: Mat; shade?: number; out: number; size?: readonly [w: number, h: number]; /** The change in story/changes.ts that scrawls the Dragon's Fang on it, as in scrawl(). For a front door. */ mark?: string };
 }
 export interface Stairs { x: Span; z: Span; y: Span; /** The way one goes up. */ up: '+x' | '-x' | '+z' | '-z'; mat: Mat; shade?: number; /** Feet of stone or timber under the steps, if not all the way down. */ thick?: number;
-  /** A ramp, or a landing if both ends are as high, and not steps. */ smooth?: boolean; /** A parapet along the sides that lie at the low and the high end of the other axis. */ rails?: readonly [boolean, boolean] }
+  /** A ramp, or a landing if both ends are as high, and not steps. */ smooth?: boolean; /** A parapet along the sides that lie at the low and the high end of the other axis. */ rails?: readonly [boolean, boolean];
+  /** Only there to walk on: something that `b` places shows it, such as a gallery. */ unseen?: boolean }
 /** A hole from a ceiling to the floor above it. */
 export interface Well { x: Span; z: Span; y: Span; mat: Mat; shade?: number }
 export interface Light { at: readonly [x: number, y: number, z: number]; /** 1 is a good lamp, 4 a great fire. */ strength: number }

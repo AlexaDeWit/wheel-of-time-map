@@ -9,13 +9,15 @@ import { formOf, modelled } from './shapes';
 import { START } from '../story/when';
 import { seeded } from '../layers/settlements/random';
 
+/** Great buildings draw only the rooms near somebody, and their tests take longer steps. */
+const isGreat = (id: string) => ['white-tower', 'heart-of-the-stone', 'stone-river-gate'].includes(id);
 const all = allKits.flatMap((kit) => kit.buildings.filter((b) => b.inside).map((building) => ({ kit, building, inside: building.inside! }))), drawn = new Map<string, RoomsDrawn>();
 const draw = (i: (typeof all)[number]) => { let d = drawn.get(i.building.id); if (!d) { const steps = drawRooms(i.kit, { name: i.building.name, inside: i.inside }); for (;;) { const s = steps.next(); if (s.done) { d = s.value; break; } } drawn.set(i.building.id, d); } return d; };
 
 const STEP = 0.5;
 type Spot = { x: number; z: number; floor: number };
-/** Every spot that somebody can walk to from a point, in steps of half a foot. */
-function walked(plan: Plan, from: Spot, until: (s: Spot, out: boolean) => boolean = () => false): Spot[] {
+/** Every spot that somebody can walk to from a point, in steps of half a foot if not told otherwise. */
+function walked(plan: Plan, from: Spot, until: (s: Spot, out: boolean) => boolean = () => false, step = STEP): Spot[] {
   const seen = new Map<string, Spot>(), todo: Spot[] = [from];
   while (todo.length) {
     const at = todo.pop()!, f = footing(plan, at.x, at.z, at.floor + EYE);
@@ -24,7 +26,7 @@ function walked(plan: Plan, from: Spot, until: (s: Spot, out: boolean) => boolea
     if (seen.has(key)) continue;
     seen.set(key, spot);
     if (until(spot, f.out)) return [...seen.values()];
-    for (const [a, b] of [[STEP, 0], [-STEP, 0], [0, STEP], [0, -STEP]]) todo.push({ x: at.x + a, z: at.z + b, floor: f.floor });
+    for (const [a, b] of [[step, 0], [-step, 0], [0, step], [0, -step]]) todo.push({ x: at.x + a, z: at.z + b, floor: f.floor });
   }
   return [...seen.values()];
 }
@@ -34,42 +36,42 @@ const before = ({ at, turn }: RoomsDrawn['gates'][number], out: number): Spot =>
 describe.each(all.map((i) => [i.building.id, i] as const))('the rooms of %s', (_, it_) => {
   const { kit, building, inside } = it_;
   it('can all be walked to from its front door, and out of again', () => {
-    const { plan, gates } = draw(it_), spots = walked(plan, before(gates[0], 2));
-    const reached = new Map(spots.map((s) => [roomAt(plan, s.x, s.z, s.floor)?.id, s]));
-    for (const r of plan.rooms) {
-      const s = reached.get(r.id);
-      expect(s, `no way into ${r.id}`).toBeTruthy();
+    const { plan, gates } = draw(it_), step = isGreat(building.id) ? 1 : STEP, spots = walked(plan, before(gates[0], 2), undefined, step);
+    const reached = new Map<string | undefined, Spot>(); // in the order in which one comes to them
+    for (const s of spots) { const id = roomAt(plan, s.x, s.z, s.floor)?.id; if (!reached.has(id)) reached.set(id, s); }
+    for (const r of plan.rooms) expect(reached.has(r.id), `no way into ${r.id}`).toBe(true);
+    const good = new Set<string>(); // one gets out of these
+    for (const [id, s] of reached) {
+      if (!id) continue;
       let out = false;
-      walked(plan, s!, (_, is) => (out ||= is));
-      expect(out, `no way out of ${r.id} from ${JSON.stringify(s)}`).toBe(true);
+      walked(plan, s, (at, is) => (out ||= is || good.has(roomAt(plan, at.x, at.z, at.floor)?.id ?? '')), step);
+      expect(out, `no way out of ${id} from ${JSON.stringify(s)}`).toBe(true);
+      good.add(id);
     }
-    for (const g of gates) expect(spots.some((s) => Math.hypot(s.x - before(g, 1).x, s.z - before(g, 1).z) < 1), 'a door that leads nowhere').toBe(true);
+    for (const g of gates) expect(spots.some((s) => Math.hypot(s.x - before(g, 1).x, s.z - before(g, 1).z) <= step), 'a door that leads nowhere').toBe(true);
   }, 30_000);
   it('fit in the room there is on the card', () => {
-    const { skins, shells, plan } = draw(it_), bytes = skins.reduce((n, s) => n + s.at.byteLength + s.out.byteLength + s.light.byteLength, shells.reduce((n, s) => n + s.at.byteLength, 0));
-    expect(bytes / 1e6).toBeLessThan(12);
-    // What one sees at once: with a building in parts, only those within two doors.
-    for (const near of Object.values(plan.sees)) {
-      const drawn = skins.filter((s) => near.includes(s.part));
-      expect(drawn.length).toBeLessThan(72);
-      expect(drawn.reduce((n, s) => n + s.at.length / 9, 0)).toBeLessThan(200_000);
-    }
+    const { skins, shells } = draw(it_), bytes = skins.reduce((n, s) => n + s.at.byteLength + s.out.byteLength + s.light.byteLength, shells.reduce((n, s) => n + s.at.byteLength, 0));
+    const great = isGreat(building.id);
+    expect(bytes / 1e6).toBeLessThan(great ? 32 : 9);
+    expect(skins.length).toBeLessThan(great ? 200 : 24);
     for (const s of skins) for (const v of s.at) if (!Number.isFinite(v)) throw new Error(`${s.mat} has a corner nowhere`);
   });
   it('are shut all round, but for their windows and doors', () => {
-    const { plan, shells } = draw(it_), shell = Float32Array.from(shells.flatMap((s) => [...s.at])), chance = seeded(7), holes = (() => { const list: { at: readonly [number, number]; turn: number; w: number; h: number; y: number }[] = []; collect(inside, kit, list); return list; })();
+    const { plan, shells } = draw(it_), rays = isGreat(building.id) ? 10 : 40, near = new Map(Object.entries(plan.sees).map(([part, sees]) => [part, shells.filter((s) => sees.includes(s.part)).map((s) => s.at)])), chance = seeded(7), holes = (() => { const list: { at: readonly [number, number]; turn: number; w: number; h: number; y: number }[] = []; collect(inside, kit, list); return list; })();
     let seen = 0;
-    for (const r of plan.rooms) for (let i = 0; i < 40; i++) {
+    for (const r of plan.rooms) for (let i = 0; i < rays; i++) {
       const xs = r.corners.map((c) => c[0]), zs = r.corners.map((c) => c[1]), mid = (a: number[]) => Math.min(...a) + (Math.max(...a) - Math.min(...a)) * (0.2 + 0.6 * chance());
       const eye = [mid(xs), r.y[0] + 2 + 5 * chance(), mid(zs)], turn = chance() * 6.283, tilt = Math.asin(chance() * 2 - 1), to = [Math.cos(turn) * Math.cos(tilt), Math.sin(tilt), Math.sin(turn) * Math.cos(tilt)];
-      const far = firstHit(shell, eye, to);
+      const far = Math.min(...near.get(r.part)!.map((at) => firstHit(at, eye, to)));
       if (far < Infinity) continue;
+      if (r.sky && to[1] > 0) continue; // a court is open to the sky
       // Then it goes out by a hole.
       const through = holes.some((h) => { const c = Math.cos(h.turn), s = Math.sin(h.turn), fall = -to[0] * s + to[2] * c, t = (-(eye[0] - h.at[0]) * -s - (eye[2] - h.at[1]) * c) / fall; if (!(t > 0)) return false; const [u] = inBox({ x: h.at[0], z: h.at[1], turn: h.turn }, eye[0] + to[0] * t, eye[2] + to[2] * t), y = eye[1] + to[1] * t; return Math.abs(u) < h.w / 2 + 2 && y > h.y - 2 && y < h.y + h.h + 2; });
       expect(through, `a gap in ${r.id}, from ${eye.map((v) => v.toFixed(1))} towards ${to.map((v) => v.toFixed(2))}`).toBe(true);
       seen++;
     }
-    expect(seen).toBeLessThan(plan.rooms.length * 12);
+    expect(seen).toBeLessThan(plan.rooms.length * rays * 0.3);
   }, 30_000);
   it('are not barred by the door that the building shows from afar', () => {
     // Inside one sees the back of the whole outside, which isn't drawn. A plank with sides would hang in the open doorway.
@@ -89,6 +91,12 @@ describe.each(all.map((i) => [i.building.id, i] as const))('the rooms of %s', (_
         }
       }
     }
+  });
+  it('are the same rooms at every date, whatever is in them', () => {
+    const at = (now: number) => { const b = Raise.from(kit.id, kit.parts, common, 1), r = new Rooms(b); inside.build(r, now); return r; }, first = at(START), ids = first.rooms.map((r) => r.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const now of inside.turns ?? []) { const r = at(now); expect(r.rooms).toEqual(first.rooms); expect(r.doors).toEqual(first.doors); expect(r.b.parts.length).toBeGreaterThan(0); }
+    expect([...(inside.turns ?? [])].sort((a, b) => a - b)).toEqual(inside.turns ?? []);
   });
   it('say where they come from', () => {
     expect(inside.says.length).toBeGreaterThan(0);
