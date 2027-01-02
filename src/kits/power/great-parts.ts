@@ -93,7 +93,7 @@ export const great: Forms = {
   'maze-blue': both([FLOOR * 2, 0.12, FLOOR * 2], (m, r) => maze(m, r, true), flat), 'maze-white': both([FLOOR * 2, 0.12, FLOOR * 2], (m, r) => maze(m, r, false), flat), 'maze-middle': both([RED * 2, 0.1, RED * 2], middle, flat), 'maze-oval': both([12, 0.16, 5.6], oval(0), flat), 'maze-oval-rim': both([12.8, 0.15, 6.2], oval(0.4), flat),
   'disc-collar': both([7, 0.32, 7], collar, flat), 'disc-wedge': both([0.84, 0.46, 5.5], wedge, flat),
   'crystal-sheet': both([60, 1.5, 60], sheet, { stretch: 8 }), 'crystal-crack': both([40, 0.3, 6.5], crack, { stretch: 4 }), 'crystal-column': both([22, 50, 22], column), 'frozen-rod': both([0.15, 1.25, 0.15], rod), 'crystal-warrior': both([2.6, 6.2, 2.9], caught, flat),
-  'wild-hill': stones['wild-hill'], 'wild-grass': stones['wild-grass'], 'great-hand': carved['wild-cup'], 'great-ball': carved['wild-ball'],
+  'wild-hill': stones['wild-hill'], 'wild-grass': stones['wild-grass'], 'wild-giant-b': stones['wild-giant-b'], 'great-hand': carved['wild-cup'], 'great-ball': carved['wild-ball'],
 };
 
 /** What the small things are shown on or beside. */
