@@ -63,7 +63,15 @@ export const LONE: Readonly<Record<string, Lone>> = {
   'londaren-cor': { radius: 1900, stands: [['londaren-cor-remains', 520, 340, 0], ...ring('londaren-cor-remains', 7, 1700, 1.1)] },
   // Half a mile of them on both banks of the Arinelle (EotW 24): see kings() in lone.ts.
   'river-kings': { radius: 1700, stands: [] },
-  // A slab by itself among brush (TSR 18), and one alone in the woods (EotW 45).
-  'tear-waygate': { radius: 60, stands: [['waygate', 0, 0, 0.8]] },
-  'fal-dara-waygate': { radius: 60, stands: [['waygate', 0, 0, -0.6]] },
+  // The Waygates by themselves. What is round each is in waygates.ts.
+  'tear-waygate': { radius: 650, stands: [] },
+  'fal-dara-waygate': { radius: 190, stands: [] },
+  'manetheren-waygate': { radius: 850, stands: [] },
+  'illian-waygate': { radius: 1900, stands: [] },
+  'ebou-dar-waygate': { radius: 220, stands: [] },
+  'maradon-waygate': { radius: 430, stands: [] },
+  'katar-waygate': { radius: 420, stands: [] },
+  'new-braem-waygate': { radius: 300, stands: [] },
+  // So that the gate in its garden is where the map has it.
+  'cairhien-waygate': { radius: 1000, stands: [['barthanes-estate', 60, 192, 0]] },
 };

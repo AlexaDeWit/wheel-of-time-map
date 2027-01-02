@@ -13835,7 +13835,13 @@
    "type": "waygate",
    "region": "illian-city",
    "importance": 4,
+   "look": "The grove that the Ogier planted is the king’s own park. He hunts deer in it, and without his leave nobody else may set foot there.",
    "src": [
+    {
+     "book": "EotW",
+     "ch": 36,
+     "note": "what became of the grove"
+    },
     {
      "book": "LoC",
      "ch": 20
@@ -13852,6 +13858,11 @@
      "stated": true,
      "confidence": "high",
      "src": [
+      {
+       "book": "EotW",
+       "ch": 36,
+       "note": "what became of the grove"
+      },
       {
        "book": "LoC",
        "ch": 20
@@ -33383,6 +33394,7 @@
    "type": "waygate",
    "region": "tear",
    "importance": 4,
+   "look": "Of the grove there is nothing left but grass, where the High Lords pasture their horses. Against a hillside grows a clump of brush as tall as an Ogier and so thick that nobody would guess what is in it.",
    "src": [
     {
      "book": "TSR",

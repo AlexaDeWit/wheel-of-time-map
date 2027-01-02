@@ -345,6 +345,21 @@ SUBJECTS['illuminators-house-cairhien'] = { place: 'cairhien-city', turns: [{ fr
 for (const id of ['bunch-of-grapes', 'foregate-hall', 'foregate-house']) SUBJECTS[id] = { place: 'cairhien-city', turns: SUBJECTS.foregate.turns.map(({ what: _, ...t }) => t) };
 SUBJECTS.sidon = { place: 'sidon', turns: SUBJECTS['sidon-inn'].turns.map(({ what: _, ...t }) => t) };
 
+// Waygates. What each state looks like is in layers/settlements/waygates.ts.
+SUBJECTS['fal-dara-waygate'] = { place: 'fal-dara-waygate', turns: [
+  { from: at('EotW', 45), is: 'broken', what: 'The Waygate near Fal Dara has an arch burned clean through it, and the piece that was cut out lies broken in the bushes. Something dim still shimmers in the gap.', basis: 'book', src: book('EotW', 45) },
+  { from: at('EotW', 53), is: 'walled', what: 'Masons from Fal Dara have shut the broken Waygate up in stone, and somebody is always there to watch it.', basis: 'inferred', why: 'Lord Agelmar says that he will have it done. The book doesn’t show it, and the guard’s house is ours.', src: book('EotW', 47) },
+] };
+SUBJECTS['tear-waygate'] = { place: 'tear-waygate', turns: [
+  { from: at('TSR', 18), is: 'found', what: 'Loial has pulled the brush away from the Waygate near Tear. Nobody had seen the front of it for a very long time.', basis: 'book', why: 'How long it had been hidden is inferred.', src: book('TSR', 18) },
+  { from: at('LoC', 10), is: 'guarded', what: 'There are guards at the Waygate near Tear, by day and by night.', basis: 'book', why: 'Their fire and their shelter are ours.', src: book('LoC', 10) },
+] };
+SUBJECTS['manetheren-waygate'] = { place: 'manetheren-waygate', turns: [
+  { from: at('TSR', 27), is: 'locked', what: 'Loial has locked the Waygate at Manetheren. Both of its leaves of Avendesora are on the outside, so nobody can open it from within.', basis: 'book', src: book('TSR', 27) },
+  { from: at('TSR', 42), is: 'as-drawn', basis: 'book', src: book('TSR', 42) },
+  { from: at('TSR', 53), is: 'dead', what: 'Both leaves are gone from the Waygate at Manetheren, and it can never be opened again.', basis: 'book', src: book('TSR', 53) },
+] };
+
 // A ball is there when it isn't shining, until it breaks.
 SUBJECTS['tremonsien-ball'] = { place: 'tremonsien-statue', turns: [{ from: at('TSR', 58), is: 'gone', src: book('TSR', 58) }, { from: at('TFoH', 0), is: 'as-drawn', src: book('TSR', 58) }, { from: at('WH', 35), is: 'gone', src: book('WH', 35) }, { from: at('CoT', 0), is: 'as-drawn', src: book('WH', 35) }, { from: at('TGS', 50), is: 'gone', what: 'Near Tremonsien the giant’s crystal ball has burst. Rand broke it from far away, by turning its own power against it.', src: book('TGS', 50) }].map((t) => ({ basis: 'book' as const, ...t })) };
 SUBJECTS['tremalking-ball'] = { place: 'tremalking', turns: [{ from: at('WH', 35), is: 'gone', basis: 'book', src: book('WH', 35) }, { from: at('CoT', 0), is: 'as-drawn', basis: 'book', src: book('WH', 35) }] };
