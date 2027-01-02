@@ -4,6 +4,10 @@
 .map-ui.has-story :is(.where, .note) { display: none; }
 .map-ui .strip { flex-direction: column; gap: 8px; }
 .map-ui .strip > * { flex: 0 1 auto; }
+/* Where there is little room the news scrolls, so that the books and their button stay in sight. */
+.story-strip:not([hidden]) { display: flex; flex-direction: column; }
+.story-strip > * { flex: none; }
+.story-strip .told { flex: 0 1 auto; min-height: 72px; overflow-y: auto; overscroll-behavior: contain; }
 .map-ui .story-strip header { align-items: start; }
 .map-ui .story-strip h2 { flex: 1; min-height: 44px; align-content: center; }
 .map-ui .story-strip .keys { flex: none; padding: 0; }
