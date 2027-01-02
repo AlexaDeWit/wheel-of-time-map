@@ -1,41 +1,86 @@
-/* Layout only: every color and font comes from the style pack. The strip shares the look of a journey's. */
-.story-button svg, .story-strip svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.map-ui.has-story .extra .story-button { border-color: var(--ui-accent); }
-.map-ui.has-story :is(.where, .note) { display: none; }
-.map-ui .strip { flex-direction: column; gap: 8px; }
-.map-ui .strip > * { flex: 0 1 auto; }
-/* Where there is little room the news scrolls, so that the books and their button stay in sight. */
-.story-strip:not([hidden]) { display: flex; flex-direction: column; }
-.story-strip > * { flex: none; }
-.story-strip .told { flex: 0 1 auto; min-height: 72px; overflow-y: auto; overscroll-behavior: contain; }
-.map-ui .story-strip header { align-items: start; }
-.map-ui .story-strip h2 { flex: 1; min-height: 44px; align-content: center; }
-.map-ui .story-strip .keys { flex: none; padding: 0; }
-.map-ui .story-strip .keys + .icon { margin-left: -8px; }
+/* Layout only: every color and font comes from the style pack. */
+.loom {
+  --height: 30px; position: absolute; left: 0; right: 0; bottom: 0; pointer-events: auto; background: color-mix(in srgb, var(--ui-bg) 94%, transparent); border-top: 1px solid var(--ui-border);
+  display: grid; grid-template: 'date steps weft fold' auto 'told told weft fold' 1fr 'told told weft hour' auto / minmax(0, 236px) 88px minmax(0, 1fr) 46px; column-gap: 0;
+  padding: 12px max(20px, env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
+}
+.loom svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.loom .date { grid-area: date; min-width: 0; }
+.map-ui .loom h2 { font-size: 18px; }
+.loom .date p { font-size: 14px; color: var(--ui-muted); }
+.loom .steps { grid-area: steps; display: flex; color: var(--ui-accent); }
+.map-ui .loom .icon { display: grid; place-items: center; }
+.loom [aria-disabled=true] { opacity: 0.35; cursor: default; }
+.loom .told { grid-area: told; display: flex; flex-direction: column; gap: 6px; max-height: 116px; margin: 8px 8px 0 0; padding-right: 8px; overflow-y: auto; overscroll-behavior: contain; font-size: 14px; }
+.map-ui .loom .see { min-height: 24px; padding: 0; color: var(--ui-accent); text-decoration: underline; }
+.loom .weft { grid-area: weft; align-self: end; position: relative; margin: 0 20px 0 24px; }
+.map-ui .loom .hour-button { grid-area: hour; align-self: end; border: 1px solid var(--ui-border); border-radius: 8px; color: var(--ui-accent); }
+.map-ui .loom .fold { grid-area: fold; align-self: start; width: 46px; }
 
-/* The line of books. The slider lies over the open ones and sticks out by half its thumb at both ends, so that the middle
-   of the thumb runs exactly from the first open book to the last. --open is their share of the line. */
-.story-strip .line { --thumb: 20px; margin: 6px 14px 0; }
-.story-strip .line input { appearance: none; display: block; box-sizing: border-box; width: calc(var(--open) * 100% + var(--thumb)); height: 32px; margin: 0 calc(var(--thumb) / -2); padding: 0; background: linear-gradient(var(--ui-accent), var(--ui-accent)) center / calc(100% - var(--thumb)) 4px no-repeat; cursor: pointer; }
-.story-strip .line input[hidden] { display: none; }
-.story-strip .line input::-webkit-slider-runnable-track { height: 4px; background: none; }
-.story-strip .line input::-moz-range-track { height: 4px; background: none; }
-.story-strip .line input::-webkit-slider-thumb { appearance: none; box-sizing: border-box; width: var(--thumb); height: var(--thumb); margin-top: -8px; border: 2px solid var(--ui-bg); border-radius: 50%; background: var(--ui-accent); }
-.story-strip .line input::-moz-range-thumb { box-sizing: border-box; width: var(--thumb); height: var(--thumb); border: 2px solid var(--ui-bg); border-radius: 50%; background: var(--ui-accent); }
-.story-strip .row { display: flex; }
-.map-ui .story-strip .row button { position: relative; flex: 1; min-width: 0; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 13px; line-height: 1; color: var(--ui-accent); border: solid var(--ui-border); border-width: 1px 0 1px 1px; }
-.map-ui .story-strip .row button:last-child { border-right-width: 1px; }
-.map-ui .story-strip .row .shut { color: var(--ui-muted); }
-.story-strip .row svg { display: none; width: 12px; height: 12px; margin-top: 4px; }
-.story-strip .row .shut svg { display: block; }
-.map-ui .story-strip .row [aria-pressed=true] { color: var(--ui-bg); background: var(--ui-accent); font-weight: 700; }
-.map-ui .story-strip .row .shut[aria-pressed=true] { background: var(--ui-muted); }
-.map-ui .story-strip .row button:focus-visible { z-index: 1; }
-/* A notch that ties the words below to their book. */
-.story-strip .line::after { content: ''; display: block; width: 0; margin: 2px 0 0 calc(var(--at) * 100% - 6px); border: 6px solid transparent; border-top: 0; border-bottom-color: var(--ui-accent); }
+/* One thread for each open chapter. Past the edge there is only the bare warp. */
+.loom .band { position: relative; height: var(--height); touch-action: none; cursor: ew-resize; }
+.loom .band::before { content: ''; position: absolute; inset: -12px 0; } /* a wider hold for a finger */
+.loom .cloth { position: absolute; inset: 0; background: repeating-linear-gradient(0deg, transparent 0 4px, var(--ui-border) 4px 5px); }
+.loom .cloth::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: var(--open); background: color-mix(in srgb, var(--ui-accent) 12%, var(--ui-bg)); }
+.loom .cloth:not(.whole)::after { content: ''; position: absolute; left: var(--open); top: -4px; bottom: -4px; width: 3px; background: var(--ui-accent); }
+.loom .cloth svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; stroke-width: 1; stroke-linecap: butt; }
+.loom .one { stroke: var(--ui-accent); }
+.loom .two { stroke: color-mix(in srgb, var(--ui-accent) 42%, var(--ui-border)); }
+.loom .book { position: absolute; top: 0; bottom: 0; border-left: 2px solid var(--ui-bg); font-size: 12px; line-height: 16px; font-weight: 700; }
+.loom .book:not(:empty)::before { content: ''; position: absolute; z-index: -1; left: 0; top: 0; width: 100%; height: 16px; padding-right: 6px; background: var(--ui-bg); border-radius: 0 0 4px 0; }
+.loom .book:not(:empty) { isolation: isolate; padding-left: 3px; }
+.loom .band input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; pointer-events: none; }
+.loom .band:has(input:focus-visible) { outline: 2px solid var(--ui-accent); outline-offset: 4px; }
+.loom .pin { position: absolute; top: -6px; bottom: -6px; width: 4px; margin-left: -2px; border-radius: 2px; background: var(--ui-text); box-shadow: 0 0 0 2px var(--ui-bg); pointer-events: none; }
+.loom .pin::after { content: ''; position: absolute; left: -5px; bottom: -6px; width: 14px; height: 14px; border-radius: 50%; background: var(--ui-accent); box-shadow: 0 0 0 2px var(--ui-bg); }
 
-.map-ui .story-strip .see { min-height: 32px; padding: 0; color: var(--ui-accent); }
-.story-strip .shelf { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; padding: 4px 14px 10px; }
-.story-strip .shelf p { width: 100%; }
-.map-ui .story-strip .open { padding: 0 14px; color: var(--ui-accent); border: 1px solid var(--ui-accent); border-radius: 6px; }
-.map-ui .story-strip .open[aria-disabled=true] { opacity: 0.35; cursor: default; }
+/* The great moments lean, so that they can stand close. A line leads from each to its day. */
+.loom .names { position: relative; height: 126px; }
+.loom .names svg { position: absolute; left: 0; bottom: 0; width: 100%; height: 16px; overflow: visible; stroke: var(--ui-muted); stroke-width: 1; opacity: 0.75; }
+.map-ui .loom .names button { position: absolute; bottom: 14px; min-height: 0; height: 20px; padding: 0; line-height: 20px; font-size: 13px; white-space: nowrap; transform: translateX(-4px) rotate(-38deg); transform-origin: 4px 14px; }
+.map-ui .loom .names :is(button:hover, [aria-current]) { color: var(--ui-accent); }
+.loom .seasons { position: relative; height: 20px; margin-top: 10px; }
+.loom .seasons span { position: absolute; top: 0; height: 17px; padding-left: 5px; border-left: 1px solid var(--ui-border); font-size: 13px; line-height: 18px; white-space: nowrap; color: var(--ui-muted); }
+.loom .seasons strong { margin-left: 4px; font-weight: 600; color: var(--ui-text); }
+.map-ui .loom .more { grid-area: weft; align-self: end; justify-self: start; position: relative; z-index: 1; left: calc(24px + var(--middle)); transform: translateX(-50%); margin-bottom: 27px; min-height: 36px; padding: 0 9px; display: flex; align-items: center; gap: 7px; font-size: 14px; white-space: nowrap; color: var(--ui-accent); background: var(--ui-bg); border: 1px solid var(--ui-accent); border-radius: 6px; }
+.loom .more svg { width: 17px; height: 17px; }
+.loom .more span:empty { display: none; }
+
+/* Folded: bare threads and the date, straight on the map. The shadow must hold over snow, sand and a bright sky. */
+.loom.folded { --height: 10px; background: none; border: 0; pointer-events: none; display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; padding: 0 max(20px, env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left)); }
+.loom.folded :is(.names, .seasons, .told) { display: none; }
+.loom.folded :is(button, .band) { pointer-events: auto; }
+.loom.folded .date { display: flex; align-items: baseline; gap: 10px; }
+.loom.folded .date p { color: inherit; font-size: 15px; }
+.loom.folded .date > * { text-shadow: 0 0 1px var(--ui-bg), 0 0 2px var(--ui-bg), 0 0 2px var(--ui-bg), 0 0 3px var(--ui-bg), 0 0 4px var(--ui-bg), 0 0 6px var(--ui-bg), 0 0 6px var(--ui-bg), 0 0 10px var(--ui-bg); }
+/* and a soft smudge behind each group, without an edge to it */
+.loom.folded :is(.date, .steps, .hour-button, .fold) { position: relative; isolation: isolate; }
+.loom.folded :is(.date, .steps, .hour-button, .fold)::before { content: ''; position: absolute; z-index: -1; inset: 2px -8px; background: var(--ui-bg); opacity: 0.45; filter: blur(9px); border-radius: 12px; pointer-events: none; }
+.loom.folded .date::before { inset: -4px -12px; }
+.loom.folded button svg { filter: drop-shadow(0 0 1px var(--ui-bg)) drop-shadow(0 0 1px var(--ui-bg)) drop-shadow(0 0 2px var(--ui-bg)) drop-shadow(0 0 4px var(--ui-bg)); }
+.map-ui .loom.folded .hour-button { margin-left: auto; align-self: auto; border: 0; }
+.map-ui .loom.folded .fold { align-self: auto; }
+.loom.folded .weft { order: 1; flex: 0 0 100%; margin: 6px 0 0; }
+.loom.folded .cloth { background: color-mix(in srgb, var(--ui-bg) 45%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--ui-bg) 80%, transparent), 0 0 8px color-mix(in srgb, var(--ui-bg) 60%, transparent); }
+.loom.folded .pin { top: -4px; bottom: -4px; }
+.loom.folded .pin::after { display: none; }
+
+@media (max-width: 1099px) { .loom { grid-template-columns: minmax(0, 190px) 88px minmax(0, 1fr) 46px; } }
+@media (max-width: 719px) {
+  .loom { grid-template: 'date steps hour fold' auto 'told told told told' auto 'weft weft weft weft' auto 'more more more more' auto / minmax(0, 1fr) auto auto auto; padding: 8px max(14px, env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)); }
+  .loom .told { max-height: 66px; margin: 4px 0 0; }
+  .map-ui .loom h2 { font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .loom .date p { font-size: 13px; }
+  .loom .weft { margin: 0 6px; }
+  .loom .names { height: 138px; }
+  .map-ui .loom .names button { font-size: 12px; transform: translateX(-4px) rotate(-55deg); }
+  .loom .seasons span { font-size: 12px; }
+  .map-ui .loom .hour-button { align-self: auto; border: 0; }
+  .map-ui .loom .more { grid-area: more; justify-self: end; left: 0; transform: none; margin: 8px 0 0; }
+  .map-ui .loom .icon, .map-ui .loom .hour-button, .map-ui .loom .fold { width: 40px; }
+  .map-ui .loom.folded .hour-button { display: none; } /* one step away, in the open form */
+  .loom.folded { flex-wrap: wrap; gap: 0; padding-bottom: calc(18px + env(safe-area-inset-bottom)); }
+  .loom.folded .date { flex: 1; display: block; }
+  .loom.folded .date p { font-size: 13px; }
+  .map-ui.has-card .loom { display: none; } /* the card needs the room */
+}

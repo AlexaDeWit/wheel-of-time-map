@@ -41,7 +41,7 @@ The whole map shows one date in the story. Everything that is true for only part
 
 Code in a worker can't import `date.ts`. Send the date along with the work, as `TownOrder.now` in `settlements/draft.ts` does. A town's plan finds it in `b.set.now`, and the town is laid out anew by itself when a subject of its `place` turns.
 
-The time strip, the card, search, labels and journeys follow from the same list. Spoilers, the kits' ready-made states and what still needs a date are in [TIME.md](TIME.md).
+The timeline, the card, search, labels and journeys follow from the same list. Spoilers, the kits' ready-made states and what still needs a date are in [TIME.md](TIME.md).
 
 ## Smooth motion
 
@@ -205,7 +205,7 @@ A folder in `src/styles`. `npm test` checks it is complete. `DEFAULT_STYLE` is i
 
 - The Wheel is the sun. It, the stars and the moon go round the globe by the clock alone (`src/layers/sky/heavens.ts`). **Never let the camera move them**, neither by flying nor by climbing, and never tie them to a place on the ground. Alexandra disliked both.
 - A day takes 24 minutes, and over the Westlands the night goes by quickest, so on the far side of the world nights are long. The map opens just after midnight over the Westlands, with the Wheel behind the world. The moon opens in the phase it really has that day.
-- The clock button beside the search chooses an hour and holds it (`ui/hours.ts`, `SkyClock`), so nobody has to sit out the night. Only time itself and this may turn the sky.
+- The clock button on the timeline chooses an hour and holds it (`ui/hours.ts`, `SkyClock`), so nobody has to sit out the night. Only time itself and this may turn the sky.
 - `?hour=6.5` stops the sky at that hour over the Westlands, and `?moon=7` sets the days since new moon. Pictures to compare need both, and `tools/globe/look.mjs` has them as options.
 - Any place's hour comes from how high the Wheel stands over it. In Woven, `haze()` dyes everything by that, so whatever is drawn must go through it with its true `miles` and `dir`. Night must stay light enough to read the map by.
 - What shines at night sets `shine` in `shade.ts`: cities, coasts, everything in the `glow` role, and `crystal` that is brighter than about 1.2.
@@ -258,6 +258,7 @@ A landmark can have more, all of it in `PlacedLandmark` in `kit.ts`. Shayol Ghul
 - Tar Valon's houses are in `settlements/tar-valon.ts`. They stand on the level of its landmark and use the landmark's ground plan. The Tower, its grounds, the Ogier Grove and the monuments in the squares are in `settlements/tower-grounds.ts`. Near by, the landmark keeps only a thin shaft inside the kit's Tower, because holes are torn in that one from TGS 40.
 - The Aiel's holds are canyons among buttes, built by `settlements/hold.ts` on level ground out of sections of `slope()` from their kit. Cold Rocks follows the books. The others are smaller and set by their seed.
 - The Rahad, over the river from Ebou Dar, is laid out by `settlements/rahad.ts`: it finds the bank and runs its streets and canals along it. Another city's far bank can have one too, through `across` in `charts.ts`.
+- Ebou Dar itself is a city of islands: `canals: true` on its chart sends it through `settlements/ebou-dar.ts`. The great canals and streets are drawn there by hand, and the islands grow round squares between them. `settlements/canals.ts` digs every canal as a pit in the land, with walls and level water, and puts a bridge wherever a street crosses, so a street may simply be laid over the water. Towards the harbour the city ends at a quay that follows the shore (`quayOf()`).
 - A place can have a plan of its own, drawn by hand: see `emonds-field.ts` and `drawn` in `plan.ts`. It stays exactly on its position, and it draws its own water, so its river line should start where the plan ends.
 - Nothing may read as a loose piece on the cloth. Trees are for low flight only: they stand where tree cover is above 0.35, keep their true size, come to stand for the wood round them as one low canopy with distance, and sink into the ground within a few miles, or as the camera climbs, where the style's own ground shows the woods. Fields join into one quilt, and a town's floor holds its houses together from afar.
 - Trees need `cover()` on the terrain service. Without it there are none.
@@ -292,6 +293,7 @@ A landmark can have more, all of it in `PlacedLandmark` in `kit.ts`. Shayol Ghul
 - Berths off a port are shared out among all fleets that go there (`taken`). At anchor the sails are hauled up to their yards, in the shader.
 - To look for collisions and plain bridges in the way after a change of routes or rivers: `BAKE=public/world npx vitest run src/layers/traffic`.
 - A vessel shows from 2 pixels on, grows to its full size by 4, and never beyond it. At night its lantern shows for six miles as a point of light.
+- Lanterns are the same for ships, wagons and riders: `Lanterns` in `light.ts`, a frame and a light that swing from a hook. `LAMP` in `rigs.ts` and `hookOf` in `kinds.ts` say where the hook is, and `crook.ts` draws the pole that ends there. A test fails if a lantern hangs from nothing.
 - Fishing boats go by the people of each place on the water (`busy.boats`), and lie near the bank. Off the coasts the bake finds them water deep enough: `shoals` in `world.json`.
 - Another sort of traffic is another `Mover`. One that stays near a place says so in `round`, and costs nothing from afar.
 
@@ -303,8 +305,8 @@ On the roads a second layer, `wayfarers.ts`, moves merchants' trains, riders, fa
 - `stretches.ts` cuts each road of `roads` in `world/trade.json` at towns, at water without a bridge and where two roads are one. `rounds.ts` sends trains and riders round and round on a stretch: out on the right, a turn through a field at the end, and back. All of one sort keep one pace, so nobody has to overtake in their own lane.
 - The lanes are fixed in feet from the middle of the road: trains inside, riders next, both narrow enough for a plain bridge. Ox-carts stay on one verge both ways, and people on foot on the other, up to 44 ft from the middle. Neither goes over a plain bridge. Houses and trees keep off that strip (`VERGE`, and trees 6 ft more). The fields where they turn round are `clearings` in `world.json`, which trees and houses keep off too: `npm run roads -- --lanes` writes them.
 - At a ferry, trains turn round, and riders cross (`ferries.ts`), unless a town leaves them no road beyond it, as at Tear. The boat sails by the clock, and every party rides out just so far that it is back at the landing in time, so there is one party to a passage and nobody waits. Each road's crossing has riders of its own, and other riders keep to the road beyond them.
-- `teams.ts` draws trains, riders and carts, each sort as one rigid shape. `aMove` says which corners are on a leg or a wheel, and the shader moves those by how far the wheels have rolled.
-- **The Tuatha'an** travel as caravans among the merchants' trains, in the same lane at the same pace (`busy.tuathaan` in `world/trade.json`, `caravan` in `rounds.ts`). Their wagons are those of `src/kits/travelers/wagon.ts`, painted with the cloth dyes of the style (`INK` in `rigs.ts`). Some of their people walk between the wagons: `foot` of a party, drawn by `afoot.ts`. Their camps are towns of a kind: `settlements/camps.ts` has where the circles of wagons stand, `settlements/tuathaan-camp.ts` raises them, and round each great fire people dance (`dancing()` in `townsfolk/rounds.ts`). Show them as the novels do, by the rule in docs/PEOPLES.md.
+- `teams.ts` draws trains, riders and carts, each sort as one rigid shape. `aMove` says which corners are on a leg or a wheel, and the shader moves those by how far the wheels have rolled. Riders and drivers are figures of `src/people`, bent once into the seat by `seated.ts`, and `aMove` has how far each corner of them gives with a step. Riders come in four dresses (`RIDERS`), of which two carry a lantern on a pole.
+- **The Tuatha'an** travel as caravans among the merchants' trains, in the same lane at the same pace (`busy.tuathaan` in `world/trade.json`, `caravan` in `rounds.ts`). Their wagons are those of `src/kits/travelers/wagon.ts`, painted with the cloth dyes of the style (`INK` in `inks.ts`). Some of their people walk between the wagons: `foot` of a party, drawn by `afoot.ts`. Their camps are towns of a kind: `settlements/camps.ts` has where the circles of wagons stand, `settlements/tuathaan-camp.ts` raises them, and round each great fire people dance (`dancing()` in `townsfolk/rounds.ts`). Show them as the novels do, by the rule in docs/PEOPLES.md.
 - In place of an ox-cart, now and then a slot holds a small flock with its herder, or a peddler's wagon (`cartOr` in `rigs.ts`, `busy.among` in `world/trade.json`). Flocks are at home by night. Another thing that goes at a cart's pace within its lane needs a name in `TEAMS`, a length, a shape in `teams.ts` and a share.
 - On a bridge everybody goes by the deck under the middle of the road, where the ground is the river bed. There they are lifted and pulled towards the eye a little more than the bridge (`PULL`, `LIFT`), or it paints over them. Near the ground the road is the ground itself, so elsewhere they stand on it as they are. From about a mile up all are lifted, before the road lines of the far view come in (`HIGH`).
 - After a change of roads, towns, `roads` or `busy`: `npm run roads -- --lanes`, then `BAKE=public/world npx vitest run src/layers/traffic`.
@@ -316,7 +318,9 @@ On the roads a second layer, `wayfarers.ts`, moves merchants' trains, riders, fa
 - `homes.ts` lists the herds of places that are laid out by hand: the animal, how many, the ground they keep to, and how often they do what. Add a herd there, never as parts of a layout. Say in the comment what the books tell and what is ours.
 - `mind.ts` is pure and decides what each animal does next. It changes gait only at the end of a round and by way of standing, keeps animals apart and off ground that `free` refuses, and walks them at the pace of their legs.
 - `fields.ts` brings the beasts of the fields to life. `src/farmland/herds.ts` says which stand where near the camera, and they graze round those places, inside their own hedges.
-- A herd is there only while the camera is near. Each kind of animal is one `Crowd`, made in a worker, and all are measured from below the camera.
+- `wild.ts` says which wild animals live where. The land is cut into squares, each with its own dice, so the same deer are there when you come back and nothing is kept of a square left behind. To add a kind, put a line in `WILD`: its share of the squares by wood, height, season and date, how many go together, and how close you may come before they make off. Say at the top what the books tell.
+- `air.ts` is pure too, and moves birds: a hawk soars, gulls wheel, and ravens fly in a loose flock.
+- A herd is there only while the camera is near. Each kind of animal is one `Crowd`, made in a worker, and all are measured from below the camera. A kind holds about a megabyte, so those that nobody has needed for a while are let go.
 
 ## Journeys
 
@@ -327,7 +331,7 @@ On the roads a second layer, `wayfarers.ts`, moves merchants' trains, riders, fa
 - The way between two stops is ours (`ways.ts`): the map's roads where they save a detour, rivers for boats, open sea for ships. None is drawn through the Ways, gateways or Portal Stones, or between two journeys.
 - A stop the books only place `near` something is a ring, never a dot, and the strip says it is a guess.
 - `flight.follow(ride)` lets a layer steer, one pose a frame. A hand, a panel or another flight ends it, and the promise gives false. After a `flyTo()`, compare `flight.moves` to tell whether it was left alone.
-- To put controls beside search and news, use `src/layers/ui/slots.ts`.
+- To put controls along the top, use `topButton()` and `slots.bar` in `src/layers/ui/slots.ts`. Whatever sits at the bottom of the screen must keep clear of the timeline, which tells its height as the CSS property `--foot`.
 - The map's date goes along: on `play` the world rewinds or runs on to where the road begins, and then time passes with the traveller (`datesOf()` in `books.ts`). See [TIME.md](TIME.md). When the journey is put away, the date stays.
 
 ## The Blight
