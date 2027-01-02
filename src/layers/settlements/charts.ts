@@ -84,7 +84,7 @@ export const charts: Record<string, Chart> = {
   // Mol Hara, with the Tarasin Palace along its whole side towards the water. All between is canals and islands: see ebou-dar.ts.
   'ebou-dar': {
     turn: 0.61, canals: true,
-    outline: [[-0.94, -0.6], [-0.3, -0.64], [0.4, -0.64], [0.84, -0.58], [0.8, 0], [0.6, 0.62], [0, 0.66], [-0.9, 0.64], [-0.96, 0]],
+    outline: [[-0.94, -0.6], [-0.3, -0.64], [0.4, -0.64], [0.95, -0.6], [0.95, 0], [0.84, 0.64], [0, 0.66], [-0.9, 0.64], [-0.96, 0]],
     belt: 0.02,
     avenues: [
       { pts: ebou([[8, -86], [5, -58], [2, -24], [-0.3, -2.8]]), gate: true, width: 60 }, { pts: ebou([[-128, 8], [-100, 7], [-60, 4], [-25, -1], [-9, -3], [-2.1, -2.45]]), gate: true, width: 56 },
@@ -96,7 +96,7 @@ export const charts: Record<string, Chart> = {
       { pts: ebou([[1.7, -2.8], [4, -4.8], [10, -5.6], [30, -4], [60, 0], [104, 5]]), width: 56 }, { pts: ebou([[1.7, 2.8], [4, 12], [6, 40], [14, 82]]), width: 46 },
     ],
     // The Rahad: crumbling brick under flaking plaster, on the far bank.
-    across: { at: [1.72, 0.25], look: { body: [BRICK, BRICK, PLASTER], roof: [BRICK, PLASTER, 'roof'] } },
+    across: { at: [1.7, 0.22], look: { body: [BRICK, BRICK, PLASTER], roof: [BRICK, PLASTER, 'roof'] } },
     palace: [435 / EBOU_DAR, 0], squares: [{ at: [0, 0], w: 420 / EBOU_DAR, d: 560 / EBOU_DAR }], water: { facing: 0.35, open: 0.85 },
   },
   // Built along the north shore of its bay, with a wall on the land side only. West to east stand the Great

@@ -37,7 +37,7 @@ export interface WorldMeta {
   /** Feet from valley floor to crest in low country, one byte of `unitFt` a point, `cell` miles apart from
    *  (xMin, yMin) eastward, then north, in base64. `cities`: where the middle of each great city is and the miles
    *  from there to its edge, by place id. */
-  relief?: { cell: number; cols: number; unitFt: number; data: string; cities?: Record<string, [x: number, y: number, miles: number]> };
+  relief?: { cell: number; cols: number; unitFt: number; data: string; cities?: Record<string, [x: number, y: number, miles: number]>; /** Points along shores drawn by hand, where a city built its quay: they run smooth. */ quays?: XY[] };
   areas: Area[];
   spots: Spot[];
   /** Notes for "what's new" from news/, added when the map is published. `at` holds area or place ids; empty is the whole map. */

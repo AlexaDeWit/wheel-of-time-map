@@ -4,8 +4,9 @@
 // and narrow, and crowded with barges, and some bridges are too narrow for two to pass while others carry shops (LoC 47, ACoS 14). Coming
 // in by the Moldine Gate, Mat crosses such a bridge. At its end a street runs along the canal and two more part ahead of him, and the left
 // one brings him to the Chelsaine Palace (ACoS 14), which is not far from the Three Towers Gate (ACoS 17). A bridge lies just below the Mol Hara (ACoS 39).
-// Ours: where every canal and street runs. The order is that of Venice, where each island was a parish with its own square, and a
-// well in the middle of it: the city grew together from those, and bridges came last. So few streets here go on straight over a canal.
+// Ours: where every canal and street runs. Each island has a square of its own with water or a statue in it, after Venice, where in
+// Sansovino's day every parish square had its well (https://link.springer.com/article/10.1007/s12685-021-00288-2). The streets belong to
+// their islands, so few of them go on straight over a canal.
 import { Way } from '../../core/ways';
 import { DEEP, WET } from '../../kits/altaran/bridges';
 import { figure, figureWide } from '../../kits/altaran/figures';
@@ -55,6 +56,23 @@ const cross = (a: P2, b: P2, c: P2, d: P2): number | undefined => {
 export interface Campo { at: P2; turn: number; w: number; d: number }
 interface Isle { ring: P2[]; seed: P2; turn: number; square?: Campo }
 export interface City { /** How far the whole plan is turned. */ by: number; waters: Waters; isles: Isle[]; /** The edges of islands that are streets. */ edges: P2[][]; spin(p: P2): P2; squares: Campo[] }
+
+/** The quay: the water's edge along the city, and the ground that is left between it and the first houses. */
+export interface Quay { /** The middle of the street behind the docks. */ street: P2[]; behind(x: number, z: number): boolean }
+/** Feet from the water's edge to the middle of the street along it, how wide that is, and how far the first houses stand back. */
+const WHARF = 62, WHARF_STREET = 64, BACK = 100;
+/** Walks out from a line through the middle until it meets the water. `facing` is the way to the harbour and `half` how far the city reaches to either side. */
+export function quayOf({ set: { blocked } }: Builder, facing: number, half: number, most: number): Quay {
+  const c = Math.cos(facing), s = Math.sin(facing), STEP = 120, n = Math.floor(half / STEP), at = (u: number, v: number): P2 => [v * c - u * s, v * s + u * c];
+  const raw = Array.from({ length: n * 2 + 1 }, (_, i) => { for (let v = most * 0.45; v < most; v += 20) if (blocked(...at((i - n) * STEP, v))) return v; return NaN; });
+  // The land is only known in coarse steps, and a quay is built straight.
+  const edge = raw.map((_, i) => { const near = raw.slice(Math.max(0, i - 7), i + 8).filter((v) => !Number.isNaN(v)).sort((p, q) => p - q); return near.length ? near.slice(near.length >> 2, Math.ceil(near.length * 0.75)).reduce((p, v, _k, { length }) => p + v / length, 0) : NaN; });
+  const shore = (u: number) => { const t = Math.min(n * 2 - 1e-6, Math.max(0, u / STEP + n)), i = Math.floor(t); return edge[i] + (edge[i + 1] - edge[i]) * (t - i); };
+  return {
+    street: edge.flatMap((v, i): P2[] => (Number.isNaN(v) ? [] : [at((i - n) * STEP, v - WHARF)])),
+    behind(x, z) { const v = x * c + z * s, u = z * c - x * s, e = shore(u); return Number.isNaN(e) || v < e - BACK; },
+  };
+}
 
 /** Where its canals, islands and squares lie. `within` says what the walls hold, and `avenues` run over them. */
 export function planCity(b: Builder, by: number, avenues: readonly P2[][], within: (x: number, z: number) => boolean): City {
@@ -181,12 +199,14 @@ export function claimCity(b: Builder, { squares, waters }: City) {
 }
 
 /** All its streets but the great ones, which `avenues` has. None of them has its bridges yet. */
-export function* cityStreets(b: Builder, { by, spin, waters, isles, edges }: City, avenues: readonly { pts: P2[]; width: number }[], within: (x: number, z: number) => boolean): Generator<void, Street[]> {
+export function* cityStreets(b: Builder, { by, spin, waters, isles, edges }: City, avenues: readonly { pts: P2[]; width: number }[], within: (x: number, z: number) => boolean, quay?: Quay): Generator<void, Street[]> {
   const out: Street[] = [], street = (pts: P2[], width: number, more: Partial<Street> = {}) => { if (pts.length > 1) out.push({ pts, width, canal: false, way: Way.Paved, ...more }); };
   const great = new Waters(avenues.map((v) => ({ pts: v.pts, half: v.width / 2 })));
   // The lane round the houses of the Mol Hara, and nothing else within it but the great streets.
   const [x0, x1, z0, z1] = CHIEF, cos = Math.cos(by), sin = Math.sin(by), chief = (x: number, z: number) => { const u = x * cos + z * sin, v = z * cos - x * sin; return u > x0 && u < x1 && v > z0 && v < z1; };
   for (const [from, to] of [[[x0, z0], [x1, z0]], [[x1, z0], [x1, z1]], [[x1, z1], [x0, z1]], [[x0, z1], [x0, z0]]] as [P2, P2][]) street(Array.from({ length: 7 }, (_, i) => spin(mix(from, to, i / 6))), 20, { deep: 84 });
+  // Behind the docks. It ends at the walls, and the canals run out under it.
+  if (quay) for (const run of runsOf(quay.street, (x, z) => !b.set.blocked(x, z) && waters.off(x, z) > -1e4, 40)) street(run, WHARF_STREET, { deep: 84 });
   // Along both sides of every canal. Such a street goes on over the mouth of another canal by a bridge.
   for (const { pts, half } of waters.canals) {
     yield;

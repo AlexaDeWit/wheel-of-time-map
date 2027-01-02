@@ -29,6 +29,7 @@ export const ADDRESS: Record<string, Address> = {
   // Ebou Dar: the palace fills a side of the Mol Hara, and the Wandering Woman looks at it across the square. The Chelsaine Palace is on the left street
   // after the bridge, not far from the Three Towers Gate (ACoS 14, 17), and the Silver Circuit close by the Moldine Gate (ACoS 14). charts.ts turns the plan by 0.61.
   'tarasin-palace': { at: [0.02661, 0.0186], turn: 2.1808, instead: 'palace' }, 'wandering-woman': { at: [-0.01609, -0.01124], turn: -0.9608, seat: true }, 'stranded-goose': { at: [0.258, 0.126] }, 'chelsaine-palace': { at: [-0.541, -0.242] }, 'oarsmans-pride': { by: 'water', seat: false }, 'rose-of-the-eldar': { by: 'water' }, 'silver-circuit': { at: [-0.797, 0.285], turn: 0.61 },
+  'circuit-of-heaven': { at: [0.674, -0.5214], turn: 0.61 }, 'circuit-of-the-sun': { at: [-0.744, -0.8114], turn: 2.1808 },
   // Bandar Eban, from the rich quarter down to the docks.
   'bandar-eban-palace': { at: [0, -0.2], instead: 'palace' }, 'chadmar-mansion': { at: [0.1, -0.55] }, 'winds-favor': { at: [0.05, 0.15] }, 'gulls-feast': { by: 'water' },
   // Chachin and Canluum.

@@ -131,6 +131,17 @@ MOVE = {
     "maram-kashor": ([-11920, -5800], "An island at the very southeastern tip of Seanchan (TGS prologue). Its size and shape are ours.", 200),
 }
 
+# ---- Shores ----------------------------------------------------------------------------------
+# A stretch of coast drawn by hand, for a city whose own plan shows how its harbour lies. coasts.py puts it in the place of what it
+# made between the points nearest to the first and the last of these. Each: the land, the line, its basis and the reason.
+SHORES = {
+    "ebou-dar-bay": ("westlands", [
+        P("ebou-dar", x, y) for x, y in (
+            (-8.3, -12.2), (-7.7, -10.7), (-7.2, -9.1), (-6.3, -7.8), (-5.9, -6.6), (-4.9, -5.7), (-4.1, -4.8), (-3.2, -4.3), (-2.5, -3.6), (-1.5, -3.2), (-.8, -2.7),
+            (-.1, -2.5), (.5, -2.3), (1.2, -1.75), (1.85, -1.15), (2.3, -.55), (2.65, -.15), (2.9, -.1), (3.2, -.2), (3.45, -.7), (3.6, -1.4), (3.95, -2.1), (4, -3), (4.4, -3.9), (4.5, -4.8), (5, -5.7), (5.3, -7), (5.9, -8.4))],
+        "told", "The city stands at the head of its bay, where the Eldar comes out, with its quay along the whole side by the water and the Rahad across the river mouth (TPoD 5; WH 28; city plan in the 1997 guide). Left to itself the head of the bay came to lie three miles off."),
+}
+
 # ---- Land -------------------------------------------------------------------------------------
 B, F, T, I, E, G = "bandar-eban", "falme", "tanchico", "illian-city", "ebou-dar", "godan"
 MAINLAND = [
@@ -141,7 +152,7 @@ MAINLAND = [
     P(T, -6, 4), P(T, -8, -14), P(T, -3, -12), P(T, -2, -2), P(T, 3, -2), P(T, 6, -10), P(T, 14, -16),       # Tanchico Bay
     [-1835, -1080], [-1775, -1190], [-1725, -1310], [-1695, -1420], [-1700, -1500],                          # Shadow Coast
     [-1745, -1580], [-1800, -1665], [-1835, -1728], [-1805, -1732], [-1715, -1650], [-1620, -1570],          # Windbiter's Finger
-    [-1490, -1565], [-1360, -1595], [-1240, -1645], [-1140, -1698], P(E, -28, -15), P(E, -10, -13), P(E, -7.6, -7.6), P(E, -4.4, -3.4), P(E, -1.6, -2), P(E, .7, -1.1), P(E, 2, .4), P(E, 3.2, .4), P(E, 4, -2), P(E, 5, -6), P(E, 5, -11), P(E, 12, -14), P(E, 24, -16),  # the quay of Ebou Dar faces its bay (guide)
+    [-1490, -1565], [-1360, -1595], [-1240, -1645], [-1140, -1698], P(E, -28, -15), P(E, -10, -13), P(E, -4, -11), P(E, -3, -5), P(E, -1, -2), P(E, 3, -2), P(E, 5, -6), P(E, 5, -11), P(E, 12, -14), P(E, 24, -16),
     [-990, -1738], [-900, -1712], [-830, -1675], P("arran-head", 0, -12), P("arran-head", 14, 4),            # Altara
     [-772, -1500], [-735, -1405], [-650, -1375], [-585, -1420], [-555, -1540], [-535, -1660], [-500, -1780],  # Kabal Deep
     P(I, -10, 6), P(I, -3, -4), P(I, 10, -10), [-370, -1838], [-260, -1770], [-130, -1705], [0, -1668], [70, -1645],
@@ -324,7 +335,7 @@ RIVERS = {
     "river-reisendrelle": ("river-manetherendrelle", [[-505, -1085, .02], [-550, -1072, .05], P("lugard", 1, .5, .07), [-620, -1090, .1], [-676, -1180, .12]]),
     "river-boern": ("river-eldar", [[-1285, -930, .02], P("jehannah", 0, .5, .06), [-1112, -955, .07], [-1105, -985, .08], [-1068, -1070, .1], [-1000, -1165, .11], [-980, -1215, .12], P("boannda", .6, .4, .12), P("boannda", 0, -.7, .12)]),
     "river-eldar": (None, [[-1285, -1115, .02], [-1160, -1190, .08], P("samara", 0, -.6, .15), P("boannda", -.7, .3, .2), P("boannda", 0, -.7, .2), [-996, -1285, .25], P("salidar", -1, 0, .3), P("so-eban", -.8, 0, .35),
-                          P("mosra", -.8, 0, .35), P("cormaed", -.8, 0, .4), P("alkindar", 1.6, .5, .4), [-1062, -1590, .5], [-1042, -1660, .6], P("ebou-dar", 2.5, 1.6, .7), P("ebou-dar", 2.7, -2.6, .8)]),
+                          P("mosra", -.8, 0, .35), P("cormaed", -.8, 0, .4), P("alkindar", 1.6, .5, .4), [-1062, -1590, .5], [-1042, -1660, .6], P("ebou-dar", 2.6, 1.6, .7), P("ebou-dar", 2.9, -2.6, .8)]),
     "river-dhagon": (None, [[-1295, -75, .02], [-1500, -10, .08], [-1700, 25, .15], P("bandar-eban", 2, 0, .2), P("bandar-eban", -7, -1, .25)]),
     "river-akuum": ("river-dhagon", [[-1330, -325, .02], P("katar", .6, 0, .05), [-1435, -140, .06], [-1500, -10, .08]]),
     "river-andahar": (None, [[-1325, -815, .02], [-1500, -885, .08], [-1700, -970, .15], P("tanchico", 1.5, 0, .25), P("tanchico", 1, -4, .3)]),

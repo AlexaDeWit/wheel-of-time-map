@@ -14,7 +14,7 @@ import { Ground } from '../roads/ground';
 import type { Kept } from '../roads/kept';
 
 type Many = Partial<Record<Name, number>>;
-export interface Port { docks: 'stone' | 'wood'; /** The river it lies on, where the nearest one is another. */ river?: string; piers?: number; long?: number; /** Docks run round the inside of Tar Valon's two harbours. */ ring?: boolean; tied?: Many; anchor?: Many; sailing?: Many; boats?: Many; /** Ships that are there for only a part of the story, by the subject of src/story/changes.ts that tells when. */ dated?: Record<string, { anchor?: Many; /** Under sail, out to sea. */ leaving?: Many; burning?: Many }> }
+export interface Port { docks: 'stone' | 'wood'; /** The river it lies on, where the nearest one is another. */ river?: string; /** It lies on the sea, though a river comes out beside it. Its shore is drawn by hand round it in tools/solve/design.py, so the town stays where it is. */ sea?: boolean; piers?: number; long?: number; /** Feet from one dock to the next, where they line a whole quay. */ apart?: number; /** Mouths of the town's canals, in feet from its middle, east and south. No dock stands before one. */ mouths?: [number, number][]; /** Docks run round the inside of Tar Valon's two harbours. */ ring?: boolean; tied?: Many; anchor?: Many; sailing?: Many; boats?: Many; /** Ships that are there for only a part of the story, by the subject of src/story/changes.ts that tells when. */ dated?: Record<string, { anchor?: Many; /** Under sail, out to sea. */ leaving?: Many; burning?: Many }> }
 export type Ports = Record<string, Port> & { usual: Record<'city' | 'town' | 'village', Port> };
 
 /** An oblong in the water, in feet: its middle, half its length and width, and its turn. */
@@ -63,12 +63,12 @@ export function layPort(id: string, port: Port, water: Water): { harbour: Harbou
   const put = (name: Name, b: Box, way: Harbour['ships'][number][4]) => { taken.push(b); const at = [name, round(b.x), round(b.z), fine(b.turn), way] as const; harbour.ships.push(when ? [...at, when] : [...at]); };
 
   const tied = list(port.tied), widest = Math.max(0, ...tied.map((n) => halves(n)[1])), wide = port.docks === 'stone' ? 26 : 20;
-  const step = Math.max(wide + 4 * Math.min(widest, 22) + 36, 90), many = port.piers ?? 0, IN = 60;
+  const step = port.apart ?? Math.max(wide + 4 * Math.min(widest, 22) + 36, 90), many = port.piers ?? 0, IN = 60;
   const piers: Box[] = [];
   // Side by side along the bank. Where something is in the way, such as a bridge, the row goes on beyond it.
   for (let i = 0; i < many * 3 && piers.length < many; i++) for (const shift of [0, 0.35, -0.35]) {
     const row = i < many ? i - (many - 1) / 2 : ((i - many) % 2 ? -1 : 1) * ((many + 1) / 2 + ((i - many) >> 1)), at = water.bank((row + shift) * step);
-    if (!at) continue;
+    if (!at || port.mouths?.some(([x, z]) => Math.hypot(at.x - x, at.z - z) < 190)) continue;
     let long = Math.round(Math.min(port.long ?? 120, water.across * 0.22) * between(0.85, 1.1));
     const c = Math.cos(at.out), s = Math.sin(at.out), of = (l: number): Box => ({ x: at.x + (c * l) / 2, z: at.z + (s * l) / 2, long: l / 2, wide: wide / 2, turn: at.out });
     while (long >= 40 && ![0.35, 0.6, 0.8, 1].every((u) => [-1, 1].every((v) => water.wet(at.x + c * long * u - s * v * 30, at.z + s * long * u + c * v * 30)))) long -= 20;
@@ -89,7 +89,7 @@ export function layPort(id: string, port: Port, water: Water): { harbour: Harbou
     if (at) put(name, at, 'furled'); else left[name] = (left[name] ?? 0) + 1;
   }
   // The rest lie off the docks, all swung the same way by the wind or the stream.
-  const reach = Math.max(900, many * step * 0.75) + (water.river ? 500 : 900), deep = Math.min(water.across - 80, water.river ? Infinity : 700 + reach * 1.3), past = Math.max(60, ...piers.map((p) => p.long * 2));
+  const reach = Math.max(900, Math.min(many * step * 0.75, port.apart ? 4500 : Infinity)) + (water.river ? 500 : 900), deep = Math.min(water.across - 80, water.river ? Infinity : 700 + reach * 1.3), past = Math.max(60, ...piers.map((p) => p.long * 2));
   const loose = (names: Name[], room: number, gap: number, way: Harbour['ships'][number][4], turn: (lie: number) => number, near: number, far: number) => {
     for (const name of names) {
       const [half, beam] = halves(name);
@@ -144,7 +144,7 @@ export const coursesOf = (lines: Line[], lap: number, river?: string) => lines.f
   return c;
 });
 /** What a place has to do with water, or null if it is too far from any. */
-export function waterAt(ctx: Ctx, ground: Ground, place: Place, all: Line[], river?: string): Water | null {
+export function waterAt(ctx: Ctx, ground: Ground, place: Place, all: Line[], { river, sea }: Pick<Port, 'river' | 'sea'> = {}): Water | null {
   const { pos } = place, R = radiusFt(place), lap = ctx.world.meta.xMax - ctx.world.meta.xMin;
   let shift: [number, number] = [0, 0];
   for (const steps = standing(ctx, pos, R, !!place.landmark); ;) { const s = steps.next(); if (s.done) { shift = s.value.shift; break; } }
@@ -156,7 +156,7 @@ export function waterAt(ctx: Ctx, ground: Ground, place: Place, all: Line[], riv
     roads.push({ type: 'road', ax: mx - c, az: mz - s, bx: mx + c, bz: mz + s, half: 60 * grow });
   }
   // The river that runs by, if the town's edge is near its bank. A brook carries no ships.
-  const rivers = coursesOf(all, lap, river);
+  const rivers = sea ? [] : coursesOf(all, lap, river);
   let best: { c: Course; s: number; gap: number } | undefined;
   for (const c of rivers) for (const { from, to, minX, minY, maxX, maxY } of c.pieces()) {
     const [x0, z0] = local({ x: (minX + maxX) / 2, y: (minY + maxY) / 2 }), far = R * 2 + 3000;
@@ -183,7 +183,7 @@ export function waterAt(ctx: Ctx, ground: Ground, place: Place, all: Line[], riv
   // The sea, or a lake. The nearest shore with open water before it.
   const known = new Map<number, boolean>(), CELL = 50;
   // A city's wall runs straight on over a cove, and nothing is moored behind it.
-  const walled = (x: number, z: number) => place.type === 'city' && Math.hypot(x - shift[0], z - shift[1]) < R + 40;
+  const walled = (x: number, z: number) => place.type === 'city' && !sea && Math.hypot(x - shift[0], z - shift[1]) < R + 40;
   const wet = (x: number, z: number) => {
     if (walled(x, z)) return false;
     const i = Math.round(x / CELL), j = Math.round(z / CELL), key = i * 100003 + j;
@@ -237,7 +237,7 @@ export function run(kept: Kept, from: string, root: string, only?: string[]) {
     const told = ports[place.id], port = told ?? (['city', 'town', 'village'].includes(place.type) && place.status === 'inhabited' && !place.landmark && !NONE.test(place.culture) ? ports.usual[place.type as 'city'] : undefined);
     if (!port || !isTown(place)) { if (told) wrong.push(`${place.id} is no town`); continue; }
     const seen = { port, ...seenFrom(place, world, port.ring ? white : undefined) }, laid = kept.of(`harbour ${place.id}`, seen, ground, () => {
-      const { port, place, world, tower } = seen, water = waterAt({ world, terrain } as Ctx, ground, place, world.lines, port.river);
+      const { port, place, world, tower } = seen, water = waterAt({ world, terrain } as Ctx, ground, place, world.lines, port);
       if (!water) return null;
       const done = port.ring && tower ? ringed(place.id, port, [(tower[0] - place.pos[0]) * FEET_PER_MILE, (place.pos[1] - tower[1]) * FEET_PER_MILE], water) : layPort(place.id, port, water);
       return { ...done, river: water.river, across: water.across };

@@ -146,7 +146,7 @@ export function bridged(streets: readonly Street[], waters: Waters): { streets: 
       runs[runs.length - 1].push(mid);
     }
     runs = runs.filter((r) => r.length > 1 && r.slice(1).reduce((n, p, i) => n + len(r[i], p), 0) > 12);
-    if (runs.length === 1 && runs[0].length === st.pts.length) out.push(st); else for (const pts of runs) if (waters.off(...on(pts[0], pts[1], 0.5)) > 0) out.push({ ...st, pts });
+    if (!wet.length) out.push(st); else for (const pts of runs) if (waters.off(...on(pts[0], pts[1], 0.5)) > 0) out.push({ ...st, pts });
   }
   return { streets: out, bridges };
 }

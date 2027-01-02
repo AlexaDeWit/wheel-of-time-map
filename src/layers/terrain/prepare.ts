@@ -12,7 +12,7 @@ import { levelled, padsIn, type Pad } from '../../core/pad';
 import { canPlough, levelEnough, Tilth, type Farmed } from '../../farmland/tilth';
 import { bed } from './beds';
 import { carve, DRY, lakeFloors, type Water } from './channels';
-import { reliefAt, type Relief } from './relief';
+import { byQuay, reliefAt, type Relief } from './relief';
 import { decodeTile, TILE_STRIDE, tileSize, type TileData, type TileId } from '../../core/tiles';
 
 const N = TILE_STRIDE, CELLS = TILE_SAMPLES - 1;
@@ -139,6 +139,16 @@ function landNear(biome: Uint8Array, at: number, oddX: number, oddY: number, fli
   return best;
 }
 
+/** The same for land or sea, along a quay. */
+function sideNear(biome: Uint8Array, at: number, oddX: number, oddY: number, sea: boolean, otherwise: number): number {
+  let best = otherwise, least = Infinity;
+  for (let dy = -1; dy <= 2; dy++) for (let dx = -1; dx <= 2; dx++) {
+    const k = at + dy * N + dx, far = Math.hypot(dx - oddX / 2, dy - oddY / 2);
+    if (k >= 0 && k < biome.length && biome[k] !== Biome.Lake && isSea(biome[k]) === sea && far < least) { least = far; best = k; }
+  }
+  return best;
+}
+
 /** A tile twice as fine as its parent: the same shape, smoothed, with relief that suits the kind of ground. */
 export function growTile(id: TileId, from: Grown, plain = false, relief?: Relief, water?: Water): TileData {
   const p = { ...from, heightFt: from.rawFt ?? from.heightFt, biome: from.rawBiome ?? from.biome, trees: from.rawTrees ?? from.trees };
@@ -167,6 +177,9 @@ export function growTile(id: TileId, from: Grown, plain = false, relief?: Relief
     let pick = (oy + 1 + (j >> 1) + (j & 1 && hash(gi, gj, id.z) < 0.5 ? 1 : 0)) * N
       + ox + 1 + (i >> 1) + (i & 1 && hash(gi, gj, id.z + 50) < 0.5 ? 1 : 0);
     if (p.biome[pick] === Biome.Lake && inLake && !inLake(n)) pick = landNear(p.biome, (oy + 1 + (j >> 1)) * N + ox + 1 + (i >> 1), i & 1, j & 1, Math.floor(hash(gi, gj, id.z + 150) * 7), pick);
+    // Elsewhere a shore may fray, but a quay was built straight. How far the sea is changes evenly from sample to sample.
+    if (relief?.quays && p.biome[pick] !== Biome.Lake && isSea(p.biome[pick]) !== shoreUp[n] < 128 && byQuay(relief, id.tx * size + i * step, gj * step))
+      pick = sideNear(p.biome, (oy + 1 + (j >> 1)) * N + ox + 1 + (i >> 1), i & 1, j & 1, shoreUp[n] < 128, pick);
     const b = p.biome[pick];
     d.biome[n] = inLake?.(n) ? Biome.Lake : b; // its height doesn't matter: carve() lays the bed
     d.guess[n] = guessUp[n];

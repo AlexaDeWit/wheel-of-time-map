@@ -74,6 +74,7 @@ def load_world(root):
         for f in w["features"]:
             if f["kind"] == "land" and f["id"] in coasts["rings"]:
                 f["shores"] = coasts["rings"][f["id"]]
+    w["quiet"] = (coasts or {}).get("quiet", [])
     w["isles"] = read(skeleton / "isles.json", {}).get("isles", [])
     w["cities"] = read(root / "cities.json", {})
     # Names and sources of rivers, which geometry.json leaves to the research records.
@@ -102,9 +103,9 @@ def load_world(root):
 def build_field(w):
     eq = w["meta"].get("equatorY", -3040)
     roads = [ln["points"] for ln in w["lines"] if ln["type"] == "road"]
-    base = Field(w["features"], w["places"], eq, w["cities"], w["isles"], roads)
+    base = Field(w["features"], w["places"], eq, w["cities"], w["isles"], roads, w.get("quiet", ()))
     at = {p["id"]: p["pos"] for p in w["places"]}
-    spots = [(*at[s["placeId"]], s["radiusMiles"], Field(w["features"] + extra, w["places"], eq, w["cities"], base.isles, roads)) for s, extra in w["spots"]]
+    spots = [(*at[s["placeId"]], s["radiusMiles"], Field(w["features"] + extra, w["places"], eq, w["cities"], base.isles, roads, w.get("quiet", ()))) for s, extra in w["spots"]]
     return base, Layered(base, spots)
 
 
@@ -225,7 +226,8 @@ def world_json(w, base, world, meta, tiles):
     hilly = base._relief(px, py, 8.0, base.ground_weights(px, py, 8.0))[0] / unit
     hilly[base.shore_miles(px, py, 8.0) < -2 * cell] = 0  # open sea has no hills, and zeros pack small
     meta["relief"] = {"cell": cell, "cols": gx.shape[1], "unitFt": unit, "data": base64.b64encode(hilly.round().clip(0, 255).astype(np.uint8).tobytes()).decode(),
-                      "cities": {i: [round(x, 3), round(y, 3), round(r, 3)] for i, (x, y, r, _) in base.cities.items()}}
+                      "cities": {i: [round(x, 3), round(y, 3), round(r, 3)] for i, (x, y, r, _) in base.cities.items()},
+                      **({"quays": w["quiet"][::2]} if w.get("quiet") else {})}
     meta = {**meta, "tiles": dict(sorted(tiles.items())), "areas": w["areas"], "spots": [s for s, _ in w["spots"]]}
     return {"meta": meta, "places": places, "lines": lines, "regions": regions}
 

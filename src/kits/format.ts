@@ -199,6 +199,9 @@ export interface Building {
    *  the moat is dug, so the whole goes down by `deep`. Along its z: the moat's two sides, and the middle of the town's wall. `water` is its depth.
    *  What lies behind `back` stays out of the town, which has walls and houses of its own there. */
   moat?: { deep: number; near: number; far: number; wall: number; water?: number; back?: number };
+  /** Rows of people who stand there and look on: the middle, the feet above the ground, the way they look (as `turn` has it, 0 is +z) and the row's length.
+   *  They come and go by the hour like everybody else. */
+  crowd?: readonly (readonly [x: number, z: number, up: number, turn: number, long: number])[];
   build(b: Raise): void;
 }
 /** What comes in when a building is left alone: trees and creepers, or sand, scrub and wind, or what the Blight grows. See ruin.ts. */

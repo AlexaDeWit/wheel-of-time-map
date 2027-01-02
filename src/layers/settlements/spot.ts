@@ -34,6 +34,8 @@ export interface Walk {
   stalls?: Float32Array<ArrayBuffer>;
   /** Four for each bench: x, z, the way its front looks, and the feet it stands above the ground. */
   benches?: Float32Array<ArrayBuffer>;
+  /** Five for each row of onlookers: x, z, the way their front looks, the feet they stand above the ground, and how long it is. */
+  crowds?: Float32Array<ArrayBuffer>;
   /** Four for each soldier or beast on guard: what it is (see Guard), x, z, and the way it looks. */
   posts?: Float32Array<ArrayBuffer>;
 }
