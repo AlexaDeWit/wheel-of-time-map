@@ -36,18 +36,18 @@ interface Ground extends Camp { at: P2; turn?: number; on: readonly string[] }
 const ALL = ['gathering', 'meeting', 'host', 'battle', 'won', 'after'], FIRST = ['gathering', 'meeting'], WAR = ['host', 'battle', 'won', 'after'];
 export const CAMPS_AT: Readonly<Record<string, Ground>> = {
   // Behind the palisade: the army that Bryne leads, and Egwene's tents on a rise in the middle of it.
-  'tower-nw': { at: [6350, -10_450], long: 40, rows: 6, on: ALL }, 'tower-ne': { at: [7350, -10_450], long: 40, rows: 6, on: ALL }, 'tower-sw': { at: [6350, -8000], long: 40, rows: 6, on: ALL }, 'tower-se': { at: [7350, -8000], long: 40, rows: 6, on: ALL },
+  'tower-nw': { at: [6350, -10_450], long: 48, rows: 12, on: ALL }, 'tower-ne': { at: [7350, -10_450], long: 48, rows: 12, on: ALL }, 'tower-sw': { at: [6350, -8000], long: 48, rows: 12, on: ALL }, 'tower-se': { at: [7350, -8000], long: 48, rows: 12, on: ALL },
   sisters: { at: [6850, -9250], long: 18, rows: 2, manner: 'rows', dye: WHITE, chiefs: 9, horses: false, on: ALL },
   dragonsworn: { at: [3000, -13_200], long: 17, rows: 9, manner: 'loose', chiefs: 0, on: FIRST }, stakers: { at: [3900, -6500], long: 15, rows: 7, manner: 'loose', chiefs: 0, on: WAR },
-  illian: { at: [-9300, 700], turn: 0.3, long: 26, rows: 5, flies: ['illian'], dye: GREEN, stripes: YELLOW, chiefs: 4, on: FIRST },
-  tear: { at: [5200, 800], turn: -0.25, long: 28, rows: 5, flies: ['tear'], dye: RED, stripes: YELLOW, chiefs: 5, on: ALL },
-  cairhien: { at: [-400, 6500], turn: 0.1, long: 28, rows: 5, flies: ['cairhien'], dye: BLUE, stripes: YELLOW, chiefs: 5, on: ALL },
-  andor: { at: [2500, 5300], turn: -0.15, long: 36, rows: 6, flies: ['andor'], dye: RED, stripes: WHITE, chiefs: 4, on: ALL },
-  band: { at: [5300, 4700], turn: -0.3, long: 26, rows: 5, chiefs: 2, on: ALL },
-  'two-rivers': { at: [-3900, 5300], turn: 0.2, long: 28, rows: 5, flies: ['wolfhead', 'ghealdan', 'mayene'], chiefs: 4, on: ALL }, children: { at: [-6000, 4100], turn: 0.35, long: 24, rows: 4, flies: ['children'], dye: WHITE, chiefs: 2, on: ALL },
-  rand: { at: [-6500, -1000], turn: 0.5, long: 20, rows: 3, flies: ['dragon', 'light'], chiefs: 3, on: ['meeting', 'few'] },
-  borderlands: { at: [-4700, -2500], turn: 0.45, long: 36, rows: 5, flies: ['saldaea', 'shienar', 'arafel', 'kandor'], chiefs: 5, on: ['meeting', ...WAR] },
-  murandy: { at: [-2500, -5200], turn: 0.6, long: 22, rows: 3, flies: ['murandy'], dye: SKY, stripes: WHITE, chiefs: 3, on: ['meeting'] },
+  illian: { at: [-9300, 700], turn: 0.3, long: 32, rows: 8, flies: ['illian'], dye: GREEN, stripes: YELLOW, chiefs: 4, on: FIRST },
+  tear: { at: [5200, 800], turn: -0.25, long: 34, rows: 8, flies: ['tear'], dye: RED, stripes: YELLOW, chiefs: 5, on: ALL },
+  cairhien: { at: [-400, 6500], turn: 0.1, long: 34, rows: 8, flies: ['cairhien'], dye: BLUE, stripes: YELLOW, chiefs: 5, on: ALL },
+  andor: { at: [2500, 5300], turn: -0.15, long: 44, rows: 10, flies: ['andor'], dye: RED, stripes: WHITE, chiefs: 4, on: ALL },
+  band: { at: [5300, 4700], turn: -0.3, long: 32, rows: 8, chiefs: 2, on: ALL },
+  'two-rivers': { at: [-3900, 5300], turn: 0.2, long: 34, rows: 8, flies: ['wolfhead', 'ghealdan', 'mayene'], chiefs: 4, on: ALL }, children: { at: [-6000, 4100], turn: 0.35, long: 28, rows: 7, flies: ['children'], dye: WHITE, chiefs: 2, on: ALL },
+  rand: { at: [-6500, -1000], turn: 0.5, long: 24, rows: 5, flies: ['dragon', 'light'], chiefs: 3, on: ['meeting', 'few'] },
+  borderlands: { at: [-4700, -2500], turn: 0.45, long: 44, rows: 8, flies: ['saldaea', 'shienar', 'arafel', 'kandor'], chiefs: 5, on: ['meeting', ...WAR] },
+  murandy: { at: [-2500, -5200], turn: 0.6, long: 26, rows: 5, flies: ['murandy'], dye: SKY, stripes: WHITE, chiefs: 3, on: ['meeting'] },
   aiel: { at: [7000, -3300], long: 16, rows: 10, manner: 'aiel', chiefs: 0, on: [...ALL, 'few'] },
 };
 /** The middle of the Seanchan's camp, before the battle and after it. */
@@ -81,7 +81,10 @@ export function* merrilor(b: Builder): Generator<void, Found> {
     for (const p of r.parts) if (p.shape.includes(':beast-horse')) p.seen = 5;
     put(r);
     const on = (u: number, v: number): P2 => [c.at[0] + u * q - v * s, c.at[1] + u * s + v * q];
-    lane([on(0, -d * 0.32), on(0, d * 0.36)], c.manner && c.manner !== 'rows' ? w * 0.5 : w * 0.82, Way.Trodden); lane([on(0, -d / 2), on(0, d / 2 + 60)], 26, Way.Dirt);
+    // Bare earth under the rows, in bands, so that it ends where the tents do.
+    if (c.manner && c.manner !== 'rows') lane([on(0, -d * 0.32), on(0, d * 0.36)], w * 0.5, Way.Trodden);
+    else { const bands = Math.ceil(c.rows / 2), deep = (d - 130) / bands, half = w / 2 - deep * 0.5 - 14; for (let i = 0; i < bands; i++) { const v = -d / 2 + 105 + (i + 0.5) * deep, u = half + (i % 2 ? 12 : -12); lane([on(-u, v), on(u, v)], deep + 14, Way.Trodden); } lane([on(-60, -d / 2 + 60), on(60, -d / 2 + 60)], 110, Way.Trodden); }
+    lane([on(0, -d / 2), on(0, d / 2 + 60)], 26, Way.Dirt);
     yield;
   }
   if (is !== 'gone') {
