@@ -221,6 +221,12 @@ Shadar Logoth (`src/kits/aridhol`) is built broken, without `ruin()`, because th
 
 Ruins and wonders that belong to no one people's towns stand in `src/kits/old-stones`: the Tower of Ghenjei, Portal Stones, Manetheren, the kings of the Arinelle and other statues. Add the next one there. `carved.ts` makes heads from one set of features (`hair`, `beard`, `grim`, `crown`, `worn`). Its `weather()` darkens what faces down, because a face on its shaded side would otherwise vanish in the weave. On the map, `settlements/lone-places.ts` says where each stands, and `lone.ts` sets it on the map's own ground. Loose stones get a foot each there, so that they follow a slope. Give a new one its own place in the skeleton (`research/` and `MOVE` in `tools/solve/design.py`), so that it has a name and a card. Shadar Logoth is laid out in `settlements/shadar-logoth.ts`: the twelve places that the books tell of, and nameless ruins from `aridhol/nameless.ts` between them. The map opens by day, before Mashadar. Still to build: the snowline remains above the Jangai Pass, of which nothing is told but that they are large.
 
+## Crystal and the One Power
+
+`src/kits/power` has the things of the One Power: Callandor, the twisted doorways, the keys to the great statues, the Bowl of the Winds, the cavern of the Eye, Far Madding's floor and Merrilor's crystal. Most belong inside a building that nobody can enter yet, so they wait in the gallery. When you build the room, put the part there by its name, from that kit's `parts`, and give it its date (`docs/TIME.md`).
+
+Crystal and glass take the material `crystal`, plain or dyed (`crystal|red`, `crystal|7`). It is drawn solid, and the style paints a bent world into it, so it costs no more than stone and needs no sorting. What lies inside or behind it can't be seen: let it come up to the skin. From a shade of about 1.2 it starts to shine by itself, and at 3 it blazes. A dark dye needs more. Facets look best flat, and balls round: `ball()` in `model.ts` gives a smooth one.
+
 ## Limits the tests hold
 
 | What | At most |
@@ -232,7 +238,7 @@ Ruins and wonders that belong to no one people's towns stand in `src/kits/old-st
 | Triangles in it, if all of it were drawn fine at once | 162,000, or 61,000 for each acre |
 | Kinds (a part in a material) that a street of ordinary houses needs | 32 |
 
-Each kind costs a draw call and a place in the pool, and two if it has a plain form. So prefer a dye to a new role: all dyed materials (`role|biome`) count as one.
+Each kind costs a draw call and a place in the pool, and two if it has a plain form. So prefer a dye to a new role: all dyed materials (`role|biome`) count as one. Crystal is the exception and keeps its own.
 
 ## Checking your work
 

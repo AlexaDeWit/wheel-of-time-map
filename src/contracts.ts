@@ -216,7 +216,9 @@ export interface ServiceLayer<S> extends Layer { readonly service: S }
 // ---------- Style ----------
 export type Role =
   | 'wall' | 'roof' | 'stone' | 'whitestone' | 'wood' | 'metal' | 'glow'
-  | 'trunk' | 'leaf' | 'road' | 'sail' | 'blighted';
+  | 'trunk' | 'leaf' | 'road' | 'sail' | 'blighted'
+  /** Clear crystal and glass. It is drawn solid, and the style shows in it what would be seen through it. From a brightness of about 1.2 up it shines by itself. */
+  | 'crystal';
 
 /** The dyes of banners. Few and strong, so that a banner is known from far off. */
 export type Dye = 'red' | 'blue' | 'navy' | 'sky' | 'green' | 'pale' | 'gold' | 'white' | 'silver' | 'black';

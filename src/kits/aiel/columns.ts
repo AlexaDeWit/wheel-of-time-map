@@ -1,6 +1,6 @@
 // The heart of Rhuidean's great plaza: the rings of glass columns, Avendesora beside them, and what the Aes Sedai sent there.
 import type { Building, Raise } from '../format';
-import { BRONZE, CRYSTAL, DEEP, GOLD, GREEN, IRON, MARBLE, RED, ROCK, SEA, SKY } from './mats';
+import { BRONZE, CRYSTAL, DEEP, GOLD, GREEN, IRON, MARBLE, RED, ROCK, SEA, SILVER, SKY } from './mats';
 import { paved } from './rhuidean';
 import { LIMBS } from './rhuidean-parts';
 
@@ -31,7 +31,7 @@ export function curio(at: Raise) {
   else if (r < 0.87) at.put('thing-coil', at.pick([BRONZE, IRON, CRYSTAL]), 0, 0, 0, { size: [3 * k, 5 * k, 3 * k] });
   else if (r < 0.93) at.put('thing-slab', any, 0, 0, 0, { size: [3.4 * k, 4.6 * k, undefined], shade: 0.95 });
   else if (r < 0.965) at.put('jar', BRONZE, 0, 0, 0, { size: [1.8, at.between(2.6, 5), 1.8] });
-  else at.put('silver-ring', CRYSTAL, 0, 0, 0, { turn: 0 });
+  else at.put('silver-ring', SILVER, 0, 0, 0, { turn: 0 });
 }
 export const columns: Building = {
   id: 'glass-columns', name: 'The glass columns of Rhuidean', place: 'rhuidean', ground: [300, 260], sign: null,
