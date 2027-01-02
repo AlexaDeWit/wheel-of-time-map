@@ -18,6 +18,7 @@ import type { PlacedLandmark } from '../../landmarks/kit';
 import { standAt } from '../landmarks/place';
 import { COUNTRY, FLOOR, SEEN, STONES_SEEN, Use } from './basics';
 import type { Neighbour } from './country';
+import { drawer, layRooms } from '../../core/rooms';
 import { dropFootprint, setFootprint, setWays } from './footprint';
 import { farmedOf, Tilth } from '../../farmland/tilth';
 import { bareFt, livedIn, suburbs, type Lived } from './lived';
@@ -161,7 +162,7 @@ function* layOut(t: TownState): Generator<boolean, void> {
   t.asked = key;
   while (!job.done) yield desk.waits(job);
   t.job = null;
-  const { urban, paint, districts, reach, built, toward, walk, spots, keys: names, mats } = job.done, list: District[] = [], claims: Claim[] = [];
+  const { urban, paint, districts, reach, built, toward, walk, insides, spots, keys: names, mats } = job.done, list: District[] = [], claims: Claim[] = [];
   try {
   for (const d of districts) { claims.push(pool.claim(names, d.far.uses)); yield false; }
   for (const c of claims) while (!pool.made(c)) yield true;
@@ -196,7 +197,9 @@ function* layOut(t: TownState): Generator<boolean, void> {
   yield false;
   if (t.laid) { desk.drop(t.laid.key); t.laid.lift(); }
   t.asked = 0;
-  t.laid = { key, distant: far, urban, drowned: site.drowned, lift: paint.length ? laying(t, paint) : () => {} };
+  const lifts = paint.length ? [laying(t, paint)] : [], { pos } = t;
+  for (const { id, x, z, turn, up } of insides ?? []) { const at: XY = [pos[0] + x / FEET_PER_MILE, pos[1] - z / FEET_PER_MILE]; lifts.push(layRooms({ id, pos: at, turn, elevFt: () => ctx.terrain.elevFt(at) + up })); }
+  t.laid = { key, distant: far, urban, drowned: site.drowned, lift: () => { for (const lift of lifts) lift(); } };
   if (t.ready) { t.old = t.districts; for (const d of t.old) for (const what of NEARBY) if (d[what] && !d[what].stock) leave(d, what); } else letGo(t.districts);
   t.districts = list;
   t.fields = list.reduce((n, d) => n + d.fields, 0);
@@ -558,6 +561,7 @@ const settlements: Layer = {
     const island = towns.find((t) => t.place.id === 'tar-valon');
     if (island && models['../../landmarks/white-tower/index.ts']) island.level = true;
     desk = new Desk();
+    drawer.of = (id) => { const by = desk, job = by.rooms(id); return { done: () => { by.waits(job); return job.done; }, cancel: () => by.cancel(job) }; };
     await desk.ready; // null where a worker does the work
     pool = new Pool(c, c.style);
     for (const key of USUAL) pool.kind(key);
@@ -673,7 +677,7 @@ const settlements: Layer = {
     for (const t of towns) for (const d of [...t.districts, ...t.old]) { colour(d.far, style); for (const what of NEARBY) if (d[what]?.taking) leave(d, what); else if (d[what]?.stock) colour(d[what].stock, style); }
     lookAll();
   },
-  dispose() { stop?.(); for (const { place: { id } } of towns) { setWays(id, null); dropFootprint(id); } for (const t of towns) t.laid?.lift(); pool.dispose(); desk.dispose(); waiting.clear(); if (counted) { warmth.waiting--; counted = false; } towns = []; todo = []; for (const what of NEARBY) near[what].clear(); squares.clear(); lived = tilth = null; asked = false; finer = wanted = tuned = turned = thinned = give = gain = lately = 1; stood.miles = Infinity; },
+  dispose() { drawer.of = null; stop?.(); for (const { place: { id } } of towns) { setWays(id, null); dropFootprint(id); } for (const t of towns) t.laid?.lift(); pool.dispose(); desk.dispose(); waiting.clear(); if (counted) { warmth.waiting--; counted = false; } towns = []; todo = []; for (const what of NEARBY) near[what].clear(); squares.clear(); lived = tilth = null; asked = false; finer = wanted = tuned = turned = thinned = give = gain = lately = 1; stood.miles = Infinity; },
 };
 const row = new Float32Array(ROW);
 /** Rivers are drawn a little nearer to the eye than they are (pull() in water/ribbons.ts), and that would fill low boats. So

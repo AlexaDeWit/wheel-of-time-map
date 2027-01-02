@@ -1,0 +1,123 @@
+// Walking through doors and about in rooms: what one stands on there, what is in the way, and how one always gets out again.
+// The camera's own rules are in rig.ts. Where rooms are is in core/rooms.ts.
+import { FEET_PER_MILE, type XY } from '../contracts';
+import { headingOf, into, isInside, open, outOf, past, type Entrance, type Open } from '../core/rooms';
+import { EXAGGERATION } from '../core/scale';
+import { EYE, footing, HEAD, roomAt } from '../kits/rooms';
+import type { Quarters, Rig, Pose } from './rig';
+import { smooth } from './view';
+
+const FT = EXAGGERATION / FEET_PER_MILE;
+/** Feet to keep from walls and tables in a room. */
+const ARM = 1.4;
+/** Feet before a lintel, or the underside of a stair, at which one ducks. */
+const DUCKS = 2.5;
+/** Feet from a door over which one slows down and comes closer to walls. */
+const NEARS = 16;
+/** Seconds of pushing up against a ceiling that take one outside. */
+const PRESSED = 0.7;
+/** Feet from a door from which one is offered to go in, and how high over its sill. */
+const OFFERS = 70, LOW = 30;
+/** Nearer than this to a building, in feet from its middle, its doors are looked at. */
+const CLOSE = 600;
+
+export class Indoors {
+  /** The floor that somebody in there stands on, in the building's frame. */
+  private floor = 0;
+  constructor(private readonly rig: () => Rig | undefined, private readonly outsideFt: (p: XY) => number, private readonly outsideBlocked: (p: XY) => boolean) {}
+
+  /** How high the eye is in the building's frame. */
+  private eye(o: Open): number { return (this.rig()?.y ?? 0) / FT - o.house.elevFt(); }
+  /** The floor at a point as somebody at this height would find it, in there or in a doorway before one. */
+  private at(o: Open, p: XY) {
+    const [x, z] = into(o, p);
+    if (Math.abs(x) > CLOSE || Math.abs(z) > CLOSE) return { x, z, f: null };
+    const eye = this.eye(o), f = footing(o.plan, x, z, eye, open.indoors ? this.floor : undefined);
+    return { x, z, f: f && (open.indoors || (f.out && o.gates.some((g) => past(g, x, z).off < 1 && eye > g.at[1] + 1 && eye < g.at[1] + g.h))) ? f : null };
+  }
+  /** Feet above the sea of what one stands on. */
+  groundFt = (p: XY): number => {
+    const o = open.now;
+    if (!o) return this.outsideFt(p);
+    const { x, z, f } = this.at(o, p), up = o.house.elevFt();
+    if (open.indoors) return f ? f.floor + up : this.isOut(o, x, z) ? this.outsideFt(p) : this.floor + up;
+    return f ? Math.max(this.outsideFt(p), f.floor + up) : this.outsideFt(p);
+  };
+  blocked = (p: XY): boolean => {
+    const o = open.now;
+    if (!o) return this.outsideBlocked(p);
+    const { x, z, f } = this.at(o, p);
+    if (f) return !f.free;
+    return open.indoors ? !this.isOut(o, x, z) || this.outsideBlocked(p) : this.outsideBlocked(p);
+  };
+  /** Before a door, as seen from in there. */
+  private isOut(o: Open, x: number, z: number) { return o.gates.some((g) => { const { out, off } = past(g, x, z); return out > 0 && out < 30 && off < out; }); }
+
+  /** After each move of the camera. `placed` is for one that was put where it is, and came by no door. */
+  settle(placed = false) {
+    const rig = this.rig(), o = open.now;
+    if (!rig || !o) { open.indoors = false; open.close = 0; if (rig) rig.quarters = null; return; }
+    const [x, z] = into(o, rig.pos), eye = this.eye(o), far = Math.max(Math.abs(x), Math.abs(z));
+    if (far > CLOSE) { open.indoors = false; open.close = 0; rig.quarters = null; return; }
+    const was = open.indoors, door = nearest(o, x, z, eye);
+    open.indoors = isInside(o, x, z, eye) && (was || placed || o.gates.some((g) => { const { out, off } = past(g, x, z); return off === 0 && out > -5; }));
+    const f = footing(o.plan, x, z, eye, open.indoors && was && !placed ? this.floor : undefined);
+    if (open.indoors && f) this.floor = f.floor;
+    const k = open.indoors ? 1 : smooth(1.3 - door.feet / NEARS), q: Quarters | null = k > 0 ? { arm: (ARM + (7.8 - ARM) * (1 - k)) / FEET_PER_MILE, pace: 0.36 + 0.64 * (1 - k), inside: open.indoors, top: Infinity } : null;
+    if (q && f && (open.indoors || (f.out && door.past.out < 4)) && f.top < Infinity) {
+      const under = (g: NonNullable<typeof f>) => Math.max(g.top - HEAD, g.floor + EYE);
+      let top = under(f); // and of what is a step away, so that one ducks in time
+      for (let i = 0; i < 8; i++) { const g = footing(o.plan, x + DUCKS * Math.cos((i * Math.PI) / 4), z + DUCKS * Math.sin((i * Math.PI) / 4), eye, f.floor); if (g?.free) top = Math.min(top, under(g)); }
+      q.top = (top + o.house.elevFt()) * FT;
+      rig.y = Math.min(rig.y, (under(f) + 0.3 + o.house.elevFt()) * FT);
+    }
+    rig.quarters = q;
+    if (!open.indoors) rig.bump = 0;
+    open.close = open.indoors ? 1 : k;
+  }
+  /** Has somebody pushed so long against the ceiling that they want out? */
+  get pressed(): boolean { return open.indoors && (this.rig()?.bump ?? 0) > PRESSED; }
+
+  /** The door by which one leaves, and the pose on its doorstep, looking away from it. */
+  doorstep(): { p: XY; heading: number } | null {
+    const rig = this.rig(), o = open.now;
+    if (!rig || !o || !o.gates.length) return null;
+    const [x, z] = into(o, rig.pos), { gate } = nearest(o, x, z, this.eye(o)), spot = (out: number) => outOf(o, gate.at[0] - Math.sin(gate.turn) * out, gate.at[2] + Math.cos(gate.turn) * out);
+    for (const out of [9, 12, 16, 22, 30, 7]) if (!this.outsideBlocked(spot(out))) return { p: spot(out), heading: headingOf(o, gate.turn) };
+    return { p: spot(9), heading: headingOf(o, gate.turn) };
+  }
+  /** What one can do here by the button at the foot of the screen. */
+  get offer(): { in: boolean; house: string; room?: string } | null {
+    const rig = this.rig(), o = open.now;
+    if (!rig || !o || !o.gates.length) return null;
+    const [x, z] = into(o, rig.pos), eye = this.eye(o);
+    if (open.indoors) return { in: true, house: o.name, room: roomAt(o.plan, x, z, this.floor)?.name };
+    const { feet, past: { out } } = nearest(o, x, z, eye);
+    return feet < OFFERS && out > 0 && eye < LOW ? { in: false, house: o.name } : null;
+  }
+  /** A way in by the nearest door, for FlightService.follow. */
+  enter(): ((dt: number) => Pose | null) | null {
+    const rig = this.rig(), o = open.now;
+    if (!rig || !o || !o.gates.length || open.indoors) return null;
+    const from = into(o, rig.pos), { gate } = nearest(o, from[0], from[1], this.eye(o)), sill = gate.at[1] + EYE, y0 = this.eye(o);
+    const spot = (out: number): [number, number] => [gate.at[0] - Math.sin(gate.turn) * out, gate.at[2] + Math.cos(gate.turn) * out];
+    let deep = -9;
+    while (deep < -4 && !footing(o.plan, ...spot(deep), sill)?.free) deep += 0.5;
+    // To the doorstep, and then straight in.
+    const way = [from, spot(9), spot(deep)], long = [0, 1].map((i) => Math.hypot(way[i + 1][0] - way[i][0], way[i + 1][1] - way[i][1])), whole = long[0] + long[1], seconds = Math.min(5, 1.4 + whole / 16);
+    const aim = headingOf(o, gate.turn) + 180, h0 = rig.heading, turn = ((((aim - h0 + 180) % 360) + 360) % 360) - 180, p0 = rig.pitch;
+    let t = 0;
+    return (dt) => {
+      if (t >= 1 || open.now !== o) return null;
+      t = Math.min(1, t + dt / seconds);
+      const s = smooth(t) * whole, i = s < long[0] ? 0 : 1, k = i ? (s - long[0]) / long[1] : s / (long[0] || 1), a = way[i], b = way[i + 1], near = smooth(Math.min(1, s / Math.max(1, long[0])));
+      return { p: outOf(o, a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k), y: (y0 + (sill - y0) * near + o.house.elevFt()) * FT, heading: h0 + turn * near, pitch: p0 * (1 - near) };
+    };
+  }
+}
+/** The doorway nearest to a point. `feet` counts from its sill. */
+function nearest(o: Open, x: number, z: number, y: number): { gate: Entrance; feet: number; past: ReturnType<typeof past> } {
+  let best = { gate: o.gates[0], feet: Infinity, past: { out: 0, off: 0 } };
+  for (const gate of o.gates) { const at = past(gate, x, z), feet = Math.hypot(at.out, at.off, Math.max(0, y - gate.at[1] - gate.h, gate.at[1] - y)); if (feet < best.feet) best = { gate, feet, past: at }; }
+  return best;
+}

@@ -335,6 +335,8 @@ export type Placing = (position: Node<'vec3'>) => {
   /** 0..1, different for each object, so that a style can vary them. */
   seed: Node<'float'>;
   tint?: Node<'vec3'>;
+  /** For what is in a room, and lit by no sun: how much day comes in there, and how much light of fires and lamps, about 1 for plenty. */
+  indoors?: Node<'vec2'>;
   /** The position in the model that its cloth goes by, if that is not the one given. */
   local?: Node<'vec3'>;
 };

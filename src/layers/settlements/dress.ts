@@ -10,6 +10,7 @@ import { scrawl } from '../../kits/scrawl';
 import { stateOf } from '../../story/changes';
 import type { When } from '../../story/when';
 import { cultureOf, own, SLATE, type Culture, type Mat } from './kits';
+import { Use } from './basics';
 import { seeded, type Rng } from './random';
 
 export interface Dress {
@@ -119,7 +120,8 @@ export function standing(id: string, now?: When): Placed[] {
       const middle = moat.back === undefined ? 0 : (it.ground[1] / 2 + moat.back) / 2;
       parts = parts.filter((p) => p.z > (moat.back ?? -Infinity) && !MADE.test(p.shape) && !(p.shape.endsWith('strip') && p.z + p.d / 2 > moat.far + 1) && !(p.shape.endsWith('strip') && p.z - p.d / 2 < moat.near - 1)).map((p) => ({ ...p, z: p.z - middle, up: p.up - moat.deep }));
     }
-    return is === 'burnt' ? burnt(parts) : parts;
+    if (is === 'burnt') return burnt(parts);
+    return it.inside && parts.length ? [...parts, { shape: 'block', mat: 'stone', use: Use.Wall, x: 0, z: 0, turn: 0, w: 0, h: 0, d: 0, up: 0, shade: 1, order: 0, rooms: id }] : parts; // its rooms, for Builder.build
   }
   throw new Error(`No kit has ${id}`);
 }

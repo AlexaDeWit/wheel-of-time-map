@@ -2,18 +2,23 @@
 import { PerspectiveCamera } from 'three/webgpu';
 import type { Ctx, Flight, ServiceLayer, XY } from '../contracts';
 import { globe } from '../core/globe';
+import { open as house } from '../core/rooms';
 import { standingFt } from '../core/ground';
 import { isBlocked } from '../layers/settlements/footprint';
 import { Controls } from './controls';
+import { Door } from './door';
 import { Gestures } from './gestures';
+import { Indoors } from './indoors';
 import { Landing } from './landing';
-import { AFOOT, Rig, type Pose } from './rig';
+import { AFOOT, MIN_CLEAR, Rig, type Pose } from './rig';
 import { dropKeys, listenForKeys, readSteering } from './steering';
 import { RAD } from './view';
 
 export interface FlightService extends Flight {
   /** Puts the camera somewhere at once. For scripts that fly a fixed route. */
   place(p: XY, clearMiles: number, headingDeg: number, pitchDeg: number): void;
+  /** The same for a pose, also in a room. */
+  put(pose: Pose): void;
   /** Lets a ride steer until it gives null. True if it got there, false if a hand or another flight took over. */
   follow(ride: Ride): Promise<boolean>;
   /** Goes up whenever a hand, a panel or a call moves the camera or stops it. So one can tell if a trip was left alone. */
@@ -29,6 +34,8 @@ let rig: Rig | undefined;
 let controls: Controls;
 let gestures: Gestures;
 let landing: Landing;
+let indoors: Indoors;
+let door: Door;
 let enabled = true;
 let northward = false;
 let moves = 0;
@@ -42,6 +49,30 @@ function takeOver() {
   done?.(false);
 }
 
+/** Nobody flies through a ceiling. What takes one away from a room begins on its doorstep, behind a veil. */
+async function outside(then?: () => unknown): Promise<void> {
+  const step = house.indoors ? indoors.doorstep() : null;
+  if (step && rig) {
+    const mine = moves, { p, heading } = step;
+    rig.stop();
+    leaving = true;
+    await door.through(() => { leaving = false; rig?.place(p, MIN_CLEAR, heading, 0); indoors.settle(true); });
+    if (moves !== mine && then) return; // somebody wants something else by now
+  }
+  await then?.();
+}
+let leaving = false;
+/** In by the nearest door, or out again. */
+function goThrough() {
+  takeOver();
+  landing.cancel();
+  if (house.indoors) { void outside(); return; }
+  const way = indoors.enter();
+  if (!way || !rig) return;
+  if (!rig.calm) { void service.follow(way); return; }
+  void door.through(() => { let at = null, next; while ((next = way(0.1))) at = next; if (at && rig) { rig.lead(at, 0); indoors.settle(true); } });
+}
+
 const service: FlightService = {
   get pos() { return rig?.pos ?? [0, 0]; },
   get altitudeMiles() { return rig?.y ?? 10; },
@@ -50,18 +81,20 @@ const service: FlightService = {
   set enabled(on) {
     enabled = on;
     if (!rig) return;
-    gestures.enabled = controls.enabled = on;
+    gestures.enabled = controls.enabled = door.enabled = on;
     if (!on) { dropKeys(); takeOver(); }
   },
-  place(p, clear, heading, pitch) { takeOver(); landing?.cancel(); rig?.place(p, clear, heading, pitch); },
-  land(p) { takeOver(); return rig ? landing.land(p) : Promise.resolve(); },
-  flyTo(p, opts) { takeOver(); landing?.cancel(); return rig?.flyTo(p, opts) ?? Promise.resolve(); },
+  place(p, clear, heading, pitch) { takeOver(); landing?.cancel(); rig?.place(p, clear, heading, pitch); indoors?.settle(true); },
+  put(pose) { takeOver(); landing?.cancel(); rig?.set(pose); indoors?.settle(true); },
+  land(p) { takeOver(); return rig ? outside(() => landing.land(p)) : Promise.resolve(); },
+  flyTo(p, opts) { takeOver(); landing?.cancel(); return rig ? outside(() => rig!.flyTo(p, opts)) : Promise.resolve(); },
   follow(ride) {
     takeOver();
     if (!rig || !enabled) return Promise.resolve(false);
     landing.cancel();
     rig.stop();
-    return new Promise((done) => { led = { ride, done }; });
+    if (!house.indoors) return new Promise((done) => { led = { ride, done }; });
+    return new Promise((done) => { const mine = moves; void outside().then(() => { if (moves === mine) led = { ride, done }; else done(false); }); });
   },
   get moves() { return moves; },
   get pose(): Pose { return rig ? { p: rig.pos, y: rig.y, heading: rig.heading, pitch: rig.pitch } : { p: [0, 0], y: 10, heading: 0, pitch: -45 }; },
@@ -77,7 +110,8 @@ const flight: ServiceLayer<FlightService> = {
   name: 'flight', service,
   init(c) {
     ctx = c;
-    const { signal } = off, mine = new Rig(c.world.meta, globe!, (p) => standingFt(ctx.terrain, p), isBlocked);
+    indoors = new Indoors(() => rig, (p) => standingFt(ctx.terrain, p), isBlocked);
+    const { signal } = off, mine = new Rig(c.world.meta, globe!, (p) => indoors.groundFt(p), (p) => indoors.blocked(p));
     rig = mine;
     open(mine, c.camera);
     c.camera.rotation.order = 'YXZ';
@@ -87,7 +121,8 @@ const flight: ServiceLayer<FlightService> = {
     landing = new Landing(c, mine);
     const touched = () => { takeOver(); landing.cancel(); controls.dismissHint(); };
     const faceNorth = () => { mine.stop(); northward = true; };
-    controls = new Controls(c.ui, touched, faceNorth, () => { void (mine.clear < AFOOT ? landing.rise() : landing.land()); });
+    controls = new Controls(c.ui, touched, faceNorth, () => { void (mine.clear < AFOOT || house.indoors ? outside(() => landing.rise()) : landing.land()); });
+    door = new Door(c.ui, goThrough, signal);
     gestures = new Gestures(c.renderer.domElement, mine, touched, (p) => { void landing.land(p); }, signal, (gear) => controls.showSpeed(gear));
     listenForKeys(() => enabled, touched, faceNorth, signal);
     addEventListener('blur', () => controls.drop(), { signal });
@@ -111,6 +146,10 @@ const flight: ServiceLayer<FlightService> = {
       if (led) { const { done } = led; led = null; done(true); }
       rig.step(dt, steer);
     }
+    indoors.settle();
+    if (indoors.pressed && !leaving) { takeOver(); void outside(); }
+    door.update(leaving ? null : indoors.offer);
+    ctx.ui.classList.toggle('indoors', house.indoors);
     if (steer.turn) northward = false;
     if (northward) {
       const left = ((rig.heading + 180) % 360) - 180, turn = rig.calm || Math.abs(left) < 0.2 ? left : left * (1 - Math.exp(-dt / 0.16));
@@ -120,9 +159,9 @@ const flight: ServiceLayer<FlightService> = {
     const at = space.toScene(rig.pos);
     camera.position.set(at.x, rig.y, at.z);
     camera.rotation.set(rig.pitch * RAD, -rig.heading * RAD, rig.roll * RAD);
-    controls.update(rig.heading, rig.clear < AFOOT);
+    controls.update(rig.heading, rig.clear < AFOOT, house.indoors);
   },
   restyle() {},
-  dispose() { off.abort(); controls.dispose(); },
+  dispose() { off.abort(); controls.dispose(); door.dispose(); },
 };
 export default flight;

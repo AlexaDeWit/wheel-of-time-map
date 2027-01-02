@@ -323,6 +323,8 @@ The books give its look in EotW 48 and 49, TGS 22, the epilogue of ToM and AMoL 
 
 `src/kits/` holds detailed parts and recipes for each culture, shown in `gallery.html`. They join the towns one people at a time, by `settlements/dress.ts`. [KITS.md](KITS.md) says how to add one and how it gets on the map.
 
+Some of their buildings have rooms that one can walk into. `src/layers/rooms/` draws them, and [ROOMS.md](ROOMS.md) says how it works and how to furnish one.
+
 `src/people/` holds people in each land's dress, who walk the streets through `src/layers/townsfolk/` and are shown in `people.html`. [FIGURES.md](FIGURES.md) says how to dress a people and how to place a crowd.
 
 ## The test world

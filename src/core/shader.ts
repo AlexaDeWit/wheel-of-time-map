@@ -122,19 +122,22 @@ export interface Solid {
   local: V3; face: V3;
   normal: V3;
   seed: F; tint: V3;
+  /** In a room: see Placing. */
+  indoors?: V2;
 }
 /** In view space, worked out in double precision so that near things don't shake. */
 const onModel = (p: V3): V3 => (highpModelViewMatrix as any).mul(vec4(p, 1)).xyz;
-const still: Placing = (position) => {
+/** Where a mesh that holds still puts its points. */
+export const still: Placing = (position) => {
   const fromEye = unview(onModel(position)), m = mat3(modelWorldMatrix) as any;
   return { fromEye, axes: [m.element(0), m.element(1), m.element(2)], seed: zero() };
 };
 /** For style packs: a material for solid things, from a function that gives the linear colour. */
 export function solidMaterial(shade: (p: Solid) => V3, { place, doubleSided }: { place?: Placing; doubleSided?: boolean } = {}): NodeMaterial {
-  const { fromEye: flat, axes, size: own, seed, tint, local } = (place ?? still)(positionGeometry), fromEye = eyed(flat), lengths = axes.map((a) => length(a)) as [F, F, F];
+  const { fromEye: flat, axes, size: own, seed, tint, local, indoors } = (place ?? still)(positionGeometry), fromEye = eyed(flat), lengths = axes.map((a) => length(a)) as [F, F, F];
   const size = own ?? (place ? vec3(...lengths) : vec3(1)), n = normalGeometry;
   const normal = axes[0].mul(n.x.div(dot(axes[0], axes[0]))).add(axes[1].mul(n.y.div(dot(axes[1], axes[1])))).add(axes[2].mul(n.z.div(dot(axes[2], axes[2]))));
-  const p = { eye: varying(fromEye), local: varying((local ?? positionGeometry).mul(size)), face: varying(n), normal: varying(normal), seed: varying(seed), tint: varying(tint ?? vec3(1)) };
+  const p = { eye: varying(fromEye), local: varying((local ?? positionGeometry).mul(size)), face: varying(n), normal: varying(normal), seed: varying(seed), tint: varying(tint ?? vec3(1)), ...(indoors && { indoors: varying(indoors) }) };
   return styledMaterial({
     clip: cameraProjectionMatrix.mul(vec4(mat3(cameraViewMatrix).mul(fromEye), 1)), doubleSided,
     color: () => vec4(shade({ ...p, normal: normalize(doubleSided ? p.normal.mul(faceDirection) : p.normal) } as Solid), 1),

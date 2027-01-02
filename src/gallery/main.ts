@@ -37,7 +37,7 @@ const rows = (kit: CultureKit, forms: Forms, id: string): Pick<Item, 'parts' | '
 };
 const LANES = { village: 'A village lane', outer: 'A street outside the walls', city: 'A street in the city', inner: 'A street in its finest part' };
 const items: Item[] = allKits.filter((k) => k.id !== 'beasts').flatMap((k) => ([
-  ...k.buildings.map((b) => ({ id: `${k.id}/${b.id}`, name: b.name, group: k.name, says: b.says, sign: b.sign, parts: () => raiseBuilding(k, b) })),
+  ...k.buildings.map((b) => ({ id: `${k.id}/${b.id}`, name: b.name, group: k.name, says: [...b.says, ...b.inside?.says ?? []], sign: b.sign, parts: () => raiseBuilding(k, b) })),
   ...quartersOf(k).map((q) => ({ id: `${k.id}/lane${q ? `-${q}` : ''}`, name: q ? LANES[q] : 'A lane of ordinary houses', group: k.name, says: [], parts: () => lane(k, 420, 7, q), back: 150, up: 10 })),
   ...k.houses.map((h) => ({ id: `${k.id}/${h.id}`, name: h.name, group: k.name, says: h.says, parts: () => raiseHouse(k, h, plotFor(h, 5), 5) })),
   { id: `${k.id}/parts`, name: 'All its parts', group: k.name, says: [], back: 130, up: 4, ...rows(k, k.parts, k.id) },

@@ -1,0 +1,135 @@
+import { afterEach, describe, expect, it } from 'vitest';
+import type { WorldMeta } from '../contracts';
+import { Globe, plainTable } from '../core/globe';
+import { into, isInside, open, outOf, type Open } from '../core/rooms';
+import { allKits } from '../kits/found';
+import { EYE, footing, roomAt } from '../kits/rooms';
+import { drawRooms, insideOf } from '../kits/rooms-drawn';
+import { seeded } from '../layers/settlements/random';
+import { Indoors } from './indoors';
+import { Rig, type Steer } from './rig';
+
+const meta = { xMin: -10950, xMax: 10950, yMin: -5000, yMax: 5000, equatorY: 0, start: { pos: [0, 0], altitudeMiles: 10, headingDeg: 0, pitchDeg: -40 } } as unknown as WorldMeta;
+const globe = new Globe(meta, plainTable()), LAND = 640, idle: Steer = { ahead: 0, side: 0, turn: 0, climb: 0, nod: 0, fast: 1 };
+const inn = (() => { const { kit, building } = insideOf('winespring-inn', allKits)!, steps = drawRooms(kit, building); for (;;) { const s = steps.next(); if (s.done) return s.value; } })();
+
+/** The inn on a plain, turned as in Emond's Field, its walls 78 by 38 ft solid from outside. */
+function stand(turn = Math.PI / 2) {
+  const o: Open = { name: inn.name, house: { id: 'inn', pos: [-1210, -640], turn, elevFt: () => LAND }, plan: inn.plan, lap: 21900, gates: inn.gates.map(({ at, turn, w, h }) => ({ at, turn, w, h, open: 1 })) };
+  open.now = o;
+  open.indoors = false;
+  let rig: Rig | undefined;
+  const indoors = new Indoors(() => rig, () => LAND, (p) => { const [x, z] = into(o, p); return Math.abs(x) < 39 && Math.abs(z) < 19; });
+  rig = new Rig(meta, globe, indoors.groundFt, indoors.blocked);
+  const mine = rig, eye = () => { const [x, z] = into(o, mine.pos); return { x, z, y: mine.y * 6000 - LAND }; };
+  const put = (x: number, z: number, y: number, heading: number) => { mine.set({ p: outOf(o, x, z), y: (y + LAND) / 6000, heading, pitch: 0 }); indoors.settle(true); };
+  const face = (x: number, z: number) => { const a = mine.way(mine.pos, outOf(o, x, z)); mine.heading = (Math.atan2(a[0], a[1]) * 180) / Math.PI; };
+  const go = (s: Partial<Steer>, seconds: number, each: () => void = () => {}, dt = 1 / 60) => { for (let i = 0; i < seconds / dt; i++) { mine.step(dt, { ...idle, ...s }); indoors.settle(); each(); } };
+  /** Walks to a point and says if it got there. */
+  const walkTo = (x: number, z: number, free = false) => { for (let i = 0; i < 1200; i++) { const at = eye(); if (Math.hypot(at.x - x, at.z - z) < 0.8) break; face(x, z); go({ ahead: 1, free }, 1 / 60); } const at = eye(); return Math.hypot(at.x - x, at.z - z) < 1; };
+  return { o, rig: mine, indoors, eye, put, face, go, walkTo, room: () => { const { x, y, z } = eye(); return roomAt(o.plan, x, z, y - EYE)?.id; } };
+}
+afterEach(() => { open.now = null; open.indoors = false; open.close = 0; });
+
+describe('indoors', () => {
+  it.each([['with the stick', false], ['with the keys', true]])('walks in at the front door and through the house, %s', (_, free) => {
+    const a = stand();
+    a.put(1, 40, EYE, 0);
+    expect(open.indoors).toBe(false);
+    expect(a.walkTo(0, 24, free)).toBe(true);
+    expect(a.walkTo(0, 13, free)).toBe(true);
+    expect(open.indoors).toBe(true);
+    expect(a.eye().y).toBeCloseTo(1 + EYE, 1);
+    for (const [x, z, room] of [[-3, -7, 'common'], [-13, -9.5, 'common'], [-18, -9.5, 'passage'], [-24, -9.5, 'kitchen'], [-24, -15, 'kitchen']] as const) { expect(a.walkTo(x, z, free), `${x}, ${z}`).toBe(true); expect(a.room()).toBe(room); }
+    expect(a.walkTo(-25, -24, free)).toBe(true); // out by the yard
+    expect(open.indoors).toBe(false);
+  });
+  it('climbs the stairs to the guest rooms, and goes down to the cellar', () => {
+    const a = stand();
+    a.put(0, 10, 1 + EYE, 0);
+    for (const [x, z] of [[-1, -8], [0, -15.6], [21, -15.6], [22, -6], [22, -0.5], [-3.4, -0.5], [-3.4, 6]]) expect(a.walkTo(x, z), `${x}, ${z} from ${JSON.stringify(a.eye())}`).toBe(true);
+    expect(a.room()).toBe('front-room');
+    expect(a.eye().y).toBeCloseTo(12.8 + EYE, 1);
+    a.put(-18, -9, 1 + EYE, 0);
+    expect(a.walkTo(-18, 7)).toBe(true);
+    a.go({}, 0.5);
+    expect(a.room()).toBe('cellar');
+    expect(a.eye().y).toBeCloseTo(-7.5 + EYE, 1);
+  });
+  it('never lets anyone through a wall, a floor or a ceiling, however they steer', () => {
+    const a = stand(), chance = seeded(5), rooms = new Set<string>();
+    for (const r of a.o.plan.rooms) {
+      const [x0, x1] = [Math.min(...r.corners.map((c) => c[0])), Math.max(...r.corners.map((c) => c[0]))], [z0, z1] = [Math.min(...r.corners.map((c) => c[1])), Math.max(...r.corners.map((c) => c[1]))];
+      for (let tries = 0; tries < 50; tries++) { const x = x0 + (x1 - x0) * chance(), z = z0 + (z1 - z0) * chance(); if (footing(a.o.plan, x, z, r.y[0] + EYE)?.free) { a.put(x, z, r.y[0] + EYE, chance() * 360); break; } }
+      for (let i = 0; i < 24; i++) {
+        const s = { ahead: chance() < 0.8 ? 1 : -1, side: chance() * 2 - 1, turn: chance() * 2 - 1, climb: chance() < 0.2 ? chance() * 2 - 1 : 0, free: chance() < 0.5, fast: chance() < 0.3 ? 3 : 1 };
+        a.go(s, 1, () => {
+          const at = a.eye();
+          if (!open.indoors) { // only ever by a door
+            expect(a.o.gates.some((g) => Math.hypot(at.x - g.at[0], at.z - g.at[2]) < 40), JSON.stringify(at)).toBe(true);
+            return;
+          }
+          const here = roomAt(a.o.plan, at.x, at.z, at.y);
+          if (here) rooms.add(here.id);
+          expect(isInside(a.o, at.x, at.z, at.y), JSON.stringify(at)).toBe(true);
+          const f = footing(a.o.plan, at.x, at.z, at.y)!;
+          expect(at.y, JSON.stringify(at)).toBeLessThan(Math.max(f.top, f.floor + EYE + 0.3) + 0.01);
+          expect(at.y, JSON.stringify(at)).toBeGreaterThan(f.floor + EYE * 0.55);
+        }, chance() < 0.2 ? 0.1 : 1 / 60); // and on a machine that stutters
+        if (!open.indoors) break;
+      }
+    }
+    expect(rooms.size).toBe(a.o.plan.rooms.length);
+  }, 60_000);
+  it('leaves by pushing up against the ceiling, by keys or a pinch, but not by looking in a high corner', () => {
+    const a = stand();
+    a.put(0, 10, 1 + EYE, 0);
+    a.go({ ahead: 1 }, 2);
+    expect(a.indoors.pressed).toBe(false);
+    a.go({ climb: 1 }, 3);
+    expect(a.indoors.pressed).toBe(true);
+    a.put(0, 10, 1 + EYE, 0);
+    a.rig.bump = 0;
+    for (let i = 0; i < 20; i++) a.rig.zoom(0.1);
+    expect(a.indoors.pressed).toBe(true);
+    for (const r of a.o.plan.rooms) { // and there is a free doorstep from every room
+      const [x, z] = r.corners.reduce((s, c) => [s[0] + c[0] / r.corners.length, s[1] + c[1] / r.corners.length], [0, 0]);
+      a.put(x, z, r.y[0] + EYE, 0);
+      expect(open.indoors, r.id).toBe(true);
+      const step = a.indoors.doorstep()!, [u, v] = into(a.o, step.p);
+      expect(Math.abs(u) < 39 && Math.abs(v) < 19).toBe(false);
+      a.rig.place(step.p, 0, step.heading, 0); a.indoors.settle(true);
+      expect(open.indoors).toBe(false);
+      expect(a.eye().y).toBeCloseTo(EYE, 1);
+      a.go({ ahead: 1 }, 1); // one looks away from the house
+      const [u1, v1] = into(a.o, a.rig.pos);
+      expect(Math.hypot(u1, v1)).toBeGreaterThan(Math.hypot(u, v));
+    }
+  });
+  it('offers the door to whoever stands before it, and takes them in', () => {
+    const a = stand(0.7);
+    a.put(12, 45, EYE, 77);
+    expect(a.indoors.offer).toEqual({ in: false, house: 'The Winespring Inn' });
+    const ride = a.indoors.enter()!;
+    let n = 0, was = a.eye();
+    for (let next = ride(1 / 60); next; next = ride(1 / 60)) { a.rig.lead(next, 1 / 60); a.indoors.settle(); const at = a.eye(); expect(Math.hypot(at.x - was.x, at.y - was.y, at.z - was.z)).toBeLessThan(1.4); was = at; expect(++n).toBeLessThan(600); }
+    expect(open.indoors).toBe(true);
+    expect(a.room()).toBe('common');
+    expect(a.indoors.offer).toMatchObject({ in: true, room: 'The common room' });
+    const ahead = a.eye(); a.go({ ahead: 1 }, 0.5); // looking into the room
+    expect(a.eye().z).toBeLessThan(ahead.z);
+    a.put(0, 200, EYE, 0);
+    expect(a.indoors.offer).toBe(null);
+    a.put(0, 40, 80, 0);
+    expect(a.indoors.offer).toBe(null);
+  });
+  it('stays out where no door is open, and above the roof', () => {
+    const a = stand();
+    a.put(-15, 30, EYE, 0);
+    a.face(-15, 0); a.go({ ahead: 1 }, 5, () => { const { x, z } = a.eye(); expect(open.indoors || (Math.abs(x) < 38.9 && Math.abs(z) < 18.9)).toBe(false); }); // one slides along the wall, and round the corner
+    a.put(0, 30, 60, 0);
+    a.face(0, 0); a.go({ ahead: 1, free: true }, 2);
+    expect(open.indoors).toBe(false);
+    expect(a.eye().y).toBeGreaterThan(30);
+  });
+});

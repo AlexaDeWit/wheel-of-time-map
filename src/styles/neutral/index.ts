@@ -45,7 +45,7 @@ const neutral: StylePack = {
     const key = `${role}|${tint ?? ''}`, known = place ? undefined : materials.get(key);
     if (known) return known;
     const color = flat(tint ?? roleColor[role]);
-    const m = solidMaterial((p) => shade.haze(color.mul(p.tint).mul(lit(p.normal)), length(p.eye), p.eye), { place });
+    const m = solidMaterial((p) => shade.haze(color.mul(p.tint).mul(p.indoors ? (role === 'glow' ? float(1) : p.indoors.x.add(p.indoors.y)) : lit(p.normal)), length(p.eye), p.eye), { place });
     if (!place) materials.set(key, m);
     return m;
   },
