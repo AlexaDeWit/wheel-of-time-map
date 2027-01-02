@@ -1,7 +1,7 @@
 """The part of the world that one tile can see, and a name for it.
 
-`part_of(world, z, tx, ty)` leaves out whatever is too far off to change a single sample of the tile, and the tile is
-drawn from what is left and from nothing else. `name_of(part)` then hashes all that is left. So two tiles with the same
+`part_of(world, xs, ys, step)` leaves out whatever is too far off to change a single sample of the tile, and the tile is
+drawn from what is left and from nothing else. `name_of` then hashes all that is left. So two tiles with the same
 name are the same tile, and whatever this file might leave out by mistake would be missing from every bake alike, where
 the tests and the checks see it, and never turn up as an old tile on a new map.
 

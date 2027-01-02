@@ -12,7 +12,7 @@ Then comes `.github/workflows/publish.yml`, every night and whenever somebody st
 
 The tag `release-N` is made last, after the live map has been opened, so a tag means that the release was seen working. A red run may already have changed the live map, so look at which step failed.
 
-A version is ready some 8 minutes after its merge, or some 20 if the world has to be baked. A publish then goes live in under a minute, and needs about 3 minutes in all to open the live map, make the download and tag it.
+A version is ready some 8 minutes after its merge, or some 12 if part of the world has to be baked. Only a change to the code that bakes it takes 20. A publish then goes live in under a minute, and needs about 3 minutes in all to open the live map, make the download and tag it.
 
 Keep to one publish a night. Never queue one behind another: gather what is merged and send it out together. If something is worth seeing that same day, look at it on your own machine first, then start the `publish` workflow by hand on `main`.
 
