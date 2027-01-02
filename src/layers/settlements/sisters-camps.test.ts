@@ -70,5 +70,5 @@ it('stands clear of the slopes of Dragonmount', () => {
   const [x, y] = place('rebel-siege-camp').pos, [u, v] = place('dragonmount').pos; expect(Math.hypot(x - u, y - v)).toBeGreaterThan(11);
 });
 it('draws up no camp that is heavier than a town', () => {
-  for (const [id, now] of [...HERE, ['rebel-siege-camp', at('TGS', 8)]] as [string, When][]) { const t = lay(id, now); console.log(id, now, t.parts.length, t.details.length); expect(t.parts.length + t.details.length).toBeLessThan(14_000); }
+  for (const [id, now] of [...HERE, ['rebel-siege-camp', at('TGS', 8)]] as [string, When][]) { const t = lay(id, now); expect(t.parts.length + t.details.length).toBeLessThan(14_000); }
 });
