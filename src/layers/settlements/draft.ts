@@ -4,7 +4,7 @@
 import { FEET_PER_MILE, type Place } from '../../contracts';
 import { blocks, loose } from './blocks';
 import { closeUp, floorSteps, type Cell, type Floored } from './close';
-import { boxes, laySteps, paves, reached, stonesOfDistrict, thingsIn, type Laying } from './laying';
+import { boxes, keepers, laySteps, paves, reached, stonesOfDistrict, thingsIn, type Laying } from './laying';
 import { countrySteps, type Spot } from './country';
 import { sector, SECTORS } from './footprint';
 import { isGround, paintSteps } from './paint';
@@ -95,7 +95,7 @@ export class Draughtsman {
     let walk = yield* walkSteps(plan);
     yield;
     const open = new Walkable(walk), laying = country || distant ? undefined : yield* laySteps(place, plan, (x, z, room) => open.solid(x, z, room));
-    if (laying?.things.length) walk = yield* walkSteps({ ...plan, solid: [...plan.solid ?? [], ...boxes(laying)] });
+    if (laying?.things.length) walk = { ...(yield* walkSteps({ ...plan, solid: [...plan.solid ?? [], ...boxes(laying)] })), ...keepers(laying) };
     yield;
     const kept: Kept = { plan, floored, laying, districts: [] }, districts = yield* this.split(kept, country ? THIN : districtFt(plan.radius), distant);
     plan.parts.length = plan.details.length = 0; // its districts hold what is still needed
