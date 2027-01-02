@@ -25,7 +25,7 @@ export interface Form {
   tone(u: number, v: number, level: Level): number;
 }
 interface Corner { /** Where all strips meet: any u will do. */ tip?: boolean; u: number; v: number; at: V; from: V; out: V }
-interface Cut { a: Corner; b: Corner; c: Corner; tone: number; was: number; bark: boolean; form: Form | null; /** Seen from above or outside, or from below. */ under: boolean }
+interface Cut { a: Corner; b: Corner; c: Corner; tone: number; was: number; bark: boolean; /** One of its own, with an edge all round. */ leaf?: boolean; form: Form | null; /** Seen from above or outside, or from below. */ under: boolean }
 
 /** A tree, or a part of one, cut for one level. */
 export class Cloth {
@@ -54,7 +54,7 @@ export class Cloth {
   /** A triangle of its own, for a leaf, that grows out of one point. */
   leaf(a: V, b: V, c: V, out: V, tone: number, home: V) {
     const at = (p: V): Corner => ({ u: 0, v: 0, at: p, from: home, out });
-    this.cuts.push({ a: at(a), b: at(b), c: at(c), tone, was: tone, bark: false, form: null, under: false });
+    this.cuts.push({ a: at(a), b: at(b), c: at(c), tone, was: tone, bark: false, leaf: true, form: null, under: false });
     return this;
   }
   /** A triangle of its own that grows out of another one, `from`, and lasts at every level. Seen from both sides, unless it
@@ -69,7 +69,7 @@ export class Cloth {
   pack([wide, tall]: readonly [number, number], dye: number): Packed {
     const n = this.cuts.length * 3, out: Packed = { at: new Float32Array(n * 3), out: new Float32Array(n * 3), tone: new Float32Array(n), from: new Float32Array(n * 4), dye: new Float32Array(n) };
     let i = 0;
-    for (const { a, b, c, tone, was, bark, form, under } of this.cuts) {
+    for (const { a, b, c, tone, was, bark, leaf, form, under } of this.cuts) {
       // Corners must run anticlockwise for who looks at it. On a form they run clockwise, as u goes round by way of x and z.
       const turn = form ? !under : dot(cross(add(b.at, a.at, -1), add(c.at, a.at, -1)), a.out) < 0 !== under;
       for (const p of turn ? [a, c, b] : [a, b, c]) {
@@ -77,13 +77,15 @@ export class Cloth {
         out.out.set(p.out, i * 3);
         out.from.set([p.from[0] / wide, p.from[1] / tall, p.from[2] / wide, was], i * 4);
         out.tone[i] = tone;
-        out.dye[i] = dye + (bark ? 1 : 0);
+        out.dye[i] = dye + (bark ? 1 : leaf ? LEAF : 0);
         i++;
       }
     }
     return out;
   }
 }
+/** What marks a leaf in Packed.dye. */
+export const LEAF = 0.25;
 export interface Packed { at: Float32Array; out: Float32Array; tone: Float32Array; from: Float32Array; dye: Float32Array }
 
 /** Cuts a triangle into n by n, and drapes the new corners over the form as it is at this level. */

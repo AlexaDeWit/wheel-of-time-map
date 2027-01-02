@@ -1379,6 +1379,28 @@
    ]
   },
   {
+   "id": "almizar-camps",
+   "name": "Camps of the Tuatha’an",
+   "kind": "place",
+   "type": "other",
+   "region": "amadicia",
+   "importance": 4,
+   "status": "inhabited",
+   "look": "When three or more caravans of the Tuatha’an come together, they celebrate for days. Here there are five, and their painted wagons fill the fields outside the town.",
+   "terrain": "fields outside a town",
+   "src": [
+    {
+     "book": "KoD",
+     "ch": 12
+    }
+   ],
+   "confidence": "medium",
+   "stated": true,
+   "files": [
+    "heartlands-south"
+   ]
+  },
+  {
    "id": "almoth-plain",
    "name": "Almoth Plain",
    "kind": "region",
@@ -9178,6 +9200,32 @@
    "files": [
     "heartlands-south",
     "distances"
+   ]
+  },
+  {
+   "id": "ebou-dar-camps",
+   "name": "Camps of the Tuatha’an",
+   "kind": "place",
+   "type": "other",
+   "region": "altara",
+   "importance": 4,
+   "status": "inhabited",
+   "look": "The city shuts its gates at night, yet whoever comes too late may find shelter outside, among the painted wagons of the Traveling People. They have gathered in large groups, and the wagons have not moved for weeks.",
+   "terrain": "fields outside the city",
+   "src": [
+    {
+     "book": "TGS",
+     "ch": 49
+    },
+    {
+     "book": "AMoL",
+     "ch": 11
+    }
+   ],
+   "confidence": "medium",
+   "stated": true,
+   "files": [
+    "heartlands-south"
    ]
   },
   {
@@ -21181,6 +21229,40 @@
    "stated": true,
    "files": [
     "heartlands-north"
+   ]
+  },
+  {
+   "id": "raens-camp",
+   "name": "Raen’s camp",
+   "kind": "place",
+   "type": "other",
+   "region": "caralain-grass",
+   "importance": 4,
+   "status": "inhabited",
+   "look": "Smoke from the cook fires drifts through a stand of oak and ash out on the grassland, past wagons painted in colors that quarrel with each other. Children play here with dogs as big as bears, and there is music. Raen leads this band of the Tuatha’an. Whoever comes in peace is welcome to share the meal.",
+   "terrain": "a stand of oak and ash in rolling grassland",
+   "fills": [
+    {
+     "what": "The wagons stand in a large rough circle",
+     "why": "The novel has such a circle at another of their camps (TSR 41). Here they stand here and there among the trees",
+     "basis": "guess"
+    }
+   ],
+   "src": [
+    {
+     "book": "EotW",
+     "ch": 25
+    },
+    {
+     "book": "EotW",
+     "ch": 27,
+     "note": "the band goes south and east, a little every day"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true,
+   "files": [
+    "heartlands-south"
    ]
   },
   {
@@ -34491,6 +34573,32 @@
    "stated": true,
    "files": [
     "heartlands-north"
+   ]
+  },
+  {
+   "id": "two-rivers-camp",
+   "name": "Camp of the Tuatha’an",
+   "kind": "place",
+   "type": "other",
+   "region": "two-rivers",
+   "importance": 4,
+   "status": "inhabited",
+   "look": "Wagons like small bright houses are drawn up in the long grass, in a large rough circle round a few broad oaks. Among the fires and the washlines the Traveling People mend harness, cook and sew. There are fiddles and flutes too, and children everywhere.",
+   "terrain": "long grass with a few broad oaks, near farms",
+   "src": [
+    {
+     "book": "TSR",
+     "ch": 41
+    },
+    {
+     "book": "TSR",
+     "ch": 42
+    }
+   ],
+   "confidence": "medium",
+   "stated": true,
+   "files": [
+    "heartlands-south"
    ]
   },
   {

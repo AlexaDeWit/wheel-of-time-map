@@ -74,10 +74,6 @@ export class Passage implements Way {
   get to() { return this.ferry.land.banks[1] + this.outs[0] - this.ferry.off; }
   get road() { return this.ferry.land.c.road; }
 
-  /** The ground where they ride wide of others who turn, as circles. */
-  wide(): [x: number, y: number, radius: number][] {
-    return this.skirt.filter((s) => s > this.from && s < this.to).flatMap((v) => Array.from({ length: 15 }, (_, i): [number, number, number] => { const p = this.road.place(v + (i - 7) * 0.0135); return [p.x, p.y, 95 * FT]; }));
-  }
   /** Miles of the whole way that the middle of a party has behind it. */
   gone(phase: number, time: number): number {
     const { boat } = this.ferry, { period } = boat, half = period / 2, n = this.slots, [far, near] = this.walks;

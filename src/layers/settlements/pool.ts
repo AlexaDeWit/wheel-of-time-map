@@ -2,13 +2,14 @@
 // page decides, a few times a second, how much of each district to show, and brings in the blocks that takes. The
 // card decides for each part, every frame: in view or not, and how far it has grown.
 import { Color, Vector2, Vector3, Vector4, type BufferGeometry, type Camera, type Frustum, type Material, type Mesh } from 'three/webgpu';
-import { Loop, abs, attribute, clamp, float, floor, fract, int, length, mix, mod, renderGroup, select, smoothstep, uniform, uniformArray, vec3 } from 'three/tsl';
-import type { Biome, Ctx, Dye, Placing, Role, StylePack } from '../../contracts';
+import { Loop, abs, attribute, clamp, dot, float, floor, fract, int, length, mix, mod, renderGroup, select, smoothstep, uniform, uniformArray, vec3 } from 'three/tsl';
+import { Biome, type Ctx, type Dye, type Placing, type Role, type StylePack } from '../../contracts';
 import { Picked, type Thing } from '../../core/picked';
 import { eyed, sceneUniforms, seedOf, turned, warm, type F, type V3 } from '../../core/shader';
 import { SEEN as OWN, Use, USES } from './basics';
 import { AT, BLOCK, DYED, LAYERED, PAINT, PART, RISES, ROW, upTo, type Numbers } from './stock';
 import { brought, shape, type Shape } from './shapes';
+import { uHere } from '../../core/season';
 import { dyeTrees, grownTree, LUSH, shapesOf, shapeAt, wind } from '../../trees/grow';
 import { treeOf, type TreeShape } from './trees';
 
@@ -103,10 +104,11 @@ const placing = (pool: Picked): Placing => (p0) => {
   const flat = vec3(level.x, select(laid, mix(lean, level.y, own), level.y), level.z);
   const up = p.y.mul(ax.w).mul(mix(lod.y, 1, own)).add(mix(lod.z, az.w, own).mul(select(stands, size, come))).sub(select(rises, ax.w.mul(1.05).mul(float(1).sub(size)), 0));
   const local = flat.add(vec3(0, up, 0));
-  const unpack = vec3(mod(paint.w, 256), mod(floor(paint.w.div(256)), 256), floor(paint.w.div(65536))).div(127);
+  const packs = abs(paint.w).toVar(), unpack = vec3(mod(packs, 256), mod(floor(packs.div(256)), 256), floor(packs.div(65536))).div(127);
+  const dyed = mix(unpack.mul(unpack), paint.xyz, own).toVar(), wilted = select(paint.w.lessThan(0), uHere, 0);
   return {
     fromEye: root.add(local).mul(float(1).sub(t1.x)), axes, seed,
-    tint: mix(unpack.mul(unpack), paint.xyz, own).mul(select(pane, 1, band)),
+    tint: mix(dyed, uTurf.mul(dot(dyed, GREY)), wilted).mul(select(pane, 1, band)),
   };
 };
 
@@ -140,6 +142,14 @@ const size = new Vector2();
 const blank = new Float32Array(BLOCK * PART), dye = new Color();
 /** What a dyed material is dyed with: a banner's dye by its name, or the colour of a kind of land by its number. */
 export const tint = (style: StylePack, name: string): string => style.dyes?.[name as Dye] ?? style.biomeColor[Number(name) as Biome];
+/** Turf, kitchen gardens and reeds, which a winter turns brown. */
+const wilts = new Set([Biome.Grassland, Biome.Farmland, Biome.Swamp, Biome.Steppe].map((b) => `leaf|${b}`)), GREY = vec3(0.3, 0.6, 0.1);
+/** What dead grass is dyed, for a brightness of 1. */
+const uTurf = uniform(new Vector3(1, 1, 1)).setGroup(renderGroup);
+function dyeTurf(style: StylePack) {
+  const turf = new Color(style.biomeColor[Biome.Grassland]), dead = new Color(style.winter?.grass?.[0] ?? style.biomeColor[Biome.Grassland]);
+  uTurf.value.set(dead.r, dead.g, dead.b).divideScalar(turf.r * 0.3 + turf.g * 0.6 + turf.b * 0.1);
+}
 /** Colours each part: its own brightness, times its dye if it has one. Dyed parts share one white material. */
 export function colour(stock: Stock, style: StylePack) { for (const steps = colourSteps(stock, style); !steps.next().done;); }
 export function* colourSteps({ n, data, paint, mats, stale }: Stock, style: StylePack): Generator<false, void> {
@@ -152,7 +162,7 @@ export function* colourSteps({ n, data, paint, mats, stale }: Stock, style: Styl
   for (let i = 0; i < n; i++) {
     if (i % 512 === 511) yield false;
     const o = i * PART, far = of(i * PAINT + 1);
-    data[o + AT.far] = (root(far.b) * 256 + root(far.g)) * 256 + root(far.r); // square roots, each in steps of 1/127
+    data[o + AT.far] = ((root(far.b) * 256 + root(far.g)) * 256 + root(far.r)) * (wilts.has(mats[Math.floor(paint[i * PAINT] / 8)]) ? -1 : 1); // square roots, each in steps of 1/127. Less than nothing: it wilts
     of(i * PAINT).toArray(data, o + AT.tint);
   }
   stale.fill(1);
@@ -213,7 +223,7 @@ export class Pool {
   private some = false;
   constructor(private readonly ctx: Pick<Ctx, 'renderer' | 'camera' | 'scene' | 'quality'>, private style: StylePack, private readonly mostKinds = KINDS) {
     const { tier } = ctx.quality;
-    dyeTrees(style);
+    dyeTrees(style); dyeTurf(style);
     this.picked = new Picked({ ...roomOn(tier), slot: ROW / 4, shapes: [], most: mostKinds, pick });
     this.picked.flush(ctx.renderer); // the buffers are made now, not on the way
   }
@@ -349,7 +359,7 @@ export class Pool {
   }
   restyle(style: StylePack) {
     this.style = style;
-    dyeTrees(style);
+    dyeTrees(style); dyeTurf(style);
     const old = [...this.materials.values()];
     this.materials.clear();
     this.picked.meshes.forEach((m, k) => this.material(this.mats[k], m));

@@ -28,16 +28,25 @@ Add a subject to `SUBJECTS` in `src/story/changes.ts`, with its chapters read in
 
 A town is laid out anew when something dated about it changes, and the old one stands until the new one is ready.
 
-People, ships and animals need it too: who walks in a town can depend on the date, such as the Seanchan in Falme. Every town shows its own people at all dates so far (`folkOf` in `src/layers/townsfolk/who.ts`). What is true at the opening needs no date.
+People, ships and animals need it too: who walks in a town can depend on the date, such as the Seanchan in Falme (`folkOf` in `src/layers/townsfolk/who.ts`). So far only a place that is gone empties; every town shows its own people at all dates. What is true at the opening needs no date.
+
+## The seasons
+
+`src/story/seasons.ts` says how deep winter lies on the land at a date. The `season` layer lets it come and go over a few seconds, and `src/core/season.ts` hands it to the shaders: `winterAt(part)` for a place on the ground, `uHere` for plants, which only show near the camera. Nothing is laid out or built again for it.
+
+- **Dyes** for the winter are in `src/styles/woven/winter.ts`. A style without `winter` stays as it is.
+- **Trees** that drop their leaves and crops that aren't sown yet are listed in `WEARS` in `src/trees/grow.ts`. A bare tree has the same triangles as a green one: one corner of each stays, and two draw back to the trunk.
+- **Book:** only trees that keep their leaves in winter are green, the grass is dead and brown with few fresh patches, fields lie bare, and the last snow hangs on where tight clumps of trees keep deep shade (EotW 1, 13). It is the same at Caemlyn (EotW 35, 39) and in Shienar (EotW 48). Spring comes at once (EotW 53).
+- **Inferred:** the winter is milder towards the southern sea. Lands that the story hasn't shown by then, beyond the Westlands, stay as they are. Oaks are bare too. The woods north of the Taren are bare but for pine, fir, leatherleaf and a few others (EotW 13), though a later book counts oaks among the evergreens (TPoD 23).
 
 ## What still needs a date
 
 Chapters are from `changes` in `research/`. Read them in the novel first.
 
-- **The land's seasons.** It opens in a winter that won't let go: bare trees, old snow in deep shade, brown grass with few fresh patches (EotW 1). Spring breaks at the end of the book (EotW 53). Later come a long heat and a late, hard winter. The map now shows summer green at every date.
+- **The later seasons.** The map shows this one: see "The seasons". Later come a long heat and a late, hard winter, and the map is still summer green in both.
 - **Ground:** Shadar Logoth becomes a crater (WH 35), Rhuidean loses its fog and gains a lake (TSR 58, TFoH 2), the hill of Tremalking sinks (WH 35), Natrin's Barrow is erased (TGS 37), the edge of the Blight moves (TSR 17, TGS 22).
 - **Towns:** Taien (TFoH 20), Selean (TFoH 24), Samara (TFoH 47), Salidar (TFoH 26, LoC 52), Amador (ACoS 26), Malden (KoD 28), Maradon and its palace (ToM 32), Emond's Field growing into a town (LoC prologue, WH 26), Fal Dara and Fal Moran (AMoL 13), Caemlyn in the Last Battle.
 - **Buildings:** the Sun Palace under scaffolding (CoT prologue), the Kin's farm (TPoD 6), Whitebridge's square (EotW 28), the striped pavilion outside Falme, which is there for one day (TGS 35) and is drawn at all dates today.
-- **Camps:** the two Aiel camps on Chaendaer, which its card already tells of (TSR 23).
+- **Camps:** those of the Tuatha'an have their dates (`src/layers/settlements/camps.ts` says where their circles stand, `changes.ts` when). Still to do: the two Aiel camps on Chaendaer, which its card already tells of (TSR 23).
 - **Who holds what:** the Seanchan, the Shaido, the Dragon's banners. Show it in the land and on the streets, never as coloured territory.
 - **Earlier Ages:** not begun.

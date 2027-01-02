@@ -2,10 +2,10 @@
 // Runs on the invented test world, and with BAKE=public/world on the whole real one, which takes about 2 minutes.
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import type { World, XY } from '../../contracts';
+import { Biome, type World, type XY } from '../../contracts';
 import { isFilled, laidOver, milesOutside } from '../../core/pad';
 import { padsOf } from '../../core/pads';
-import { tileKey, tilePath, tileSize, type TileId } from '../../core/tiles';
+import { TILE_STRIDE as N, tileKey, tilePath, tileSize, type TileId } from '../../core/tiles';
 import { Course } from '../water/course';
 import { Channels } from './channels';
 import { ReliefMap } from './relief';
@@ -89,5 +89,21 @@ describe.each(['public/test-world', ...(process.env.BAKE ? [process.env.BAKE] : 
       }
     });
     expect(wrong).toEqual([]);
+  }, 180_000);
+
+  // The test world's baked tiles draw their lake a little larger than its outline, which takes two depths to mend.
+  it.each([7, 9])('paints the whole of a lake as water and nothing beside it, at depth %i', (z) => {
+    const size = tileSize(z), step = size / (N - 3), wrong: string[] = [];
+    let lake = 0;
+    for (const r of world.regions) if (r.type === 'lake') for (const ring of r.rings) {
+      const [tx, ty] = [0, 1].map((k) => Math.floor((ring[0][k] + ring[1][k]) / 2 / size)), rings = channels.near({ z, tx, ty })!.lakes.map((l) => l.ring), { biome } = make({ z, tx, ty });
+      biome.forEach((b, n) => {
+        const x = tx * size + ((n % N) - 1) * step, y = (ty + 1) * size - (Math.floor(n / N) - 1) * step;
+        const off = Math.min(...rings.map((l) => milesOutside(l, x, y)));
+        if (b === Biome.Lake) { lake++; if (off > 1e-6) wrong.push(`${r.id}: painted at ${x}, ${y}`); } else if (!off) wrong.push(`${r.id}: land at ${x}, ${y}`);
+      });
+    }
+    expect(lake).toBeGreaterThan(0);
+    expect(wrong.slice(0, 20)).toEqual([]);
   }, 180_000);
 });

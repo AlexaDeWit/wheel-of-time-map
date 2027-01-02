@@ -16,6 +16,14 @@ const icon = (path: string) => `<svg viewBox="0 0 24 24" aria-hidden="true">${pa
 const GLASS = icon('<path d="M6 3h12M6 21h12M7 3c0 5 5 6 5 9s-5 4-5 9M17 3c0 5-5 6-5 9s5 4 5 9"/>'), BACK = icon('<path d="M7 5v14M19 5l-9 7 9 7z"/>'), ON = icon('<path d="M17 5v14M5 5l9 7-9 7z"/>');
 const OPENING = 'Tomorrow is Bel Tine, and by rights it ought to be spring, yet the winter won\u2019t let go. Rand and Tam are taking the cart to Emond\u2019s Field.';
 
+/** Why the land is brown, for someone who has just arrived. Gone for good once it was pressed or waved away. */
+const KEY = 'wot-map:winter-note';
+const heard = () => { try { return localStorage.getItem(KEY) !== null; } catch { return false; } };
+function hear() { note.hidden = true; try { localStorage.setItem(KEY, '1'); } catch { /* blocked: it comes back next time */ } }
+const note = h('div', { class: 'note', hidden: true, role: 'status' },
+  h('button', { onclick: () => show(true) }, 'The story begins in a winter that won\u2019t let go'),
+  h('button', { class: 'icon', 'aria-label': 'Dismiss', onclick: hear }, '\u2715'));
+
 let ctx: Ctx, offs: (() => void)[] = [];
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 /** Runs or rewinds the whole map to a date. */
@@ -53,7 +61,7 @@ function show(open: boolean) {
   strip.hidden = !open;
   button.setAttribute('aria-expanded', String(open));
   slots.root.classList.toggle('has-story', open);
-  if (open) draw();
+  if (open) { hear(); draw(); }
 }
 let said = '';
 function draw() {
@@ -87,11 +95,12 @@ const layer: Layer = {
   init(c) {
     ctx = c;
     slots.bar.append(button);
-    slots.strip.append(strip);
+    slots.strip.append(strip, note);
+    note.hidden = heard() || story.limit !== START;
     offs = [story.on(draw), onReading(draw)];
   },
   update({ dt }) { const days = story.step(dt); if (days) clock.turn(days); },
   restyle() {},
-  dispose() { for (const off of offs) off(); button.remove(); strip.remove(); },
+  dispose() { for (const off of offs) off(); button.remove(); strip.remove(); note.remove(); },
 };
 export default layer;
