@@ -46,7 +46,7 @@ const FILLED: [kit: string, towns: string[], villagesOf?: string][] = [
   ['cairhien', ['cairhien-city', 'eianrod'], 'cairhienin'],
   ['tear', ['tear-city', 'godan'], 'tairen'],
   ['altaran', ['ebou-dar', 'so-tehar']],
-  ['altaran-inland', ['maderin', 'jurador', 'salidar', 'nor-chasen']],
+  ['altaran-inland', ['maderin', 'jurador', 'cormaed', 'nor-chasen']],
   ['murandian', ['lugard', 'remen', 'hinderstap'], 'murandian'],
   ['domani', ['bandar-eban', 'katar'], 'domani'],
   ['taraboner', ['tanchico', 'elmora', 'serana']],

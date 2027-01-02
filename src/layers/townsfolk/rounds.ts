@@ -2,6 +2,7 @@
 // and back on the other. Everybody in a lane keeps one pace, so nobody walks through the one in front. Others stand about
 // along the walls, alone or in talk. Pure, in feet from the middle of the town, x east and z south.
 import { LEDGE } from '../../kits/aiel/bowl';
+import { LAP } from '../../people/moves';
 import { Guard, type Act } from '../settlements/acts';
 import { seeded, type Rng } from '../settlements/random';
 
@@ -79,8 +80,7 @@ function even(ring: readonly [number, number][]): Loop {
   }
   return new Loop(at, step);
 }
-/** Feet from the middle of a seat to between the feet of whoever sits there. */
-const AHEAD = 0.85;
+const AHEAD = LAP;
 export const spot = (x: number, z: number): Loop => new Loop(new Float32Array([x, z]), 1);
 
 /** Everybody in one stretch: `much` people to a foot. `solid` says if something stands within so many feet. */

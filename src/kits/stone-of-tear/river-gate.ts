@@ -22,6 +22,7 @@ const inside: Inside = {
     { what: 'The Great Holding lies deeper than the dungeons: a row of filthy, crowded rooms behind rotten doors. No place but the White Tower has more things of the One Power, and the Tairens can’t bear to look at them.', basis: 'book', src: [{ book: 'TSR', ch: 6 }, { book: 'TSR', ch: 9 }] },
     { what: 'Among the crates stands a tall doorframe of twisted redstone.', basis: 'book', src: [{ book: 'TSR', ch: 6 }, { book: 'TSR', ch: 15 }] },
     { what: 'One stair leads from the gate to the cells and on to the Great Holding. There are ten cells and two rooms of treasures.', basis: 'guess', why: 'The books tell of many more corridors down here, and nobody draws a plan of them.' },
+    { what: 'The Defenders at the gate and in the guardroom.', basis: 'guess', why: 'The one time that a novel shows these cells, the guards aren’t Defenders. Who keeps them at other times isn’t told.' },
     { what: 'What lies in the open crates.', basis: 'guess', why: 'The books speak of figurines, and of shapes that nobody had a name for.' },
   ],
   build(r) {
@@ -43,13 +44,20 @@ const inside: Inside = {
     r.climb({ x: [-5, 5], z: [-40, -14.8], y: [DUNGEON, 0], up: '+z', mat: STONE, shade: 0.76 });
     r.climb({ x: [-4, 4], z: [-181, -142.8], y: [HOLDING, DUNGEON], up: '+z', mat: STONE, shade: 0.66 });
 
-    passage(r); guardroom(r); cells(r); holding(r);
+    passage(r); guardroom(r); cells(r); holding(r); guards(r);
     greyRooms(r);
   },
 };
 
 /** An iron gate that stands open, its hinge at a point: `at` looks the way it has swung. */
 const swung = (at: Raise, w: number, h: number) => at.put('bar-gate', IRON, w / 2, 0, 0, { size: [w, h], shade: 1.25 });
+
+function guards(r: Rooms) {
+  const DEFENDER = 'tear/defender', OFF = 'tear/off-duty';
+  r.who('gate-passage', DEFENDER, 'guard', -3.8, 14, -Q); r.who('guardroom', DEFENDER, 'guard', 7.6, -48, Math.PI);
+  r.who('guardroom', OFF, 'lean', -11, -57.4, -Q, { seat: 1.5 }); r.who('guardroom', OFF, 'lean', -4.4, -57.4, Q, { seat: 1.5 });
+  r.goes('cells', OFF, 'walk', [[0.4, -74, 8], [0.4, -138, 12]]);
+}
 
 function passage(r: Rooms) {
   const b = r.on('gate-passage'); torch(r, b, -5, 8, TO.west, 0, 1.5); torch(r, b, 5, -8, TO.east, 0, 1.3);

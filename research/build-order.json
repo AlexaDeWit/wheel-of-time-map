@@ -1,6 +1,6 @@
 {
   "kits": [
-    {"people": "altaran", "value": 436,
+    {"people": "altaran", "value": 472,
      "new_parts": ["plaster", "brick", "rubble", "ashlar", "timber", "flat-roof", "tiles", "thatch", "slates", "arch", "door", "double-door", "window-arched", "shutters", "screen", "balcony", "steps", "column", "well", "awning", "canal-steps", "lantern", "stone-wall"],
      "have": [],
      "buildings": [
@@ -22,6 +22,8 @@
        {"id": "ebou-dar-palace", "value": 8, "unique": 0},
        {"id": "golden-barge-inn", "value": 8, "unique": 0},
        {"id": "jurador-salt-house", "value": 8, "unique": 0},
+       {"id": "logains-house-salidar", "value": 8, "unique": 0},
+       {"id": "nynaeves-house-salidar", "value": 8, "unique": 0},
        {"id": "ebou-dar-columned-palace", "value": 6, "unique": 0},
        {"id": "ebou-dar-great-house", "value": 6, "unique": 0},
        {"id": "ebou-dar-spired-palace", "value": 6, "unique": 0},
@@ -29,6 +31,8 @@
        {"id": "golden-swans-inn", "value": 6, "unique": 0},
        {"id": "malden-house", "value": 6, "unique": 0},
        {"id": "rose-of-the-eldar", "value": 6, "unique": 0},
+       {"id": "salidar-kitchens", "value": 6, "unique": 0},
+       {"id": "salidar-old-inn", "value": 6, "unique": 0},
        {"id": "so-habor-warehouse", "value": 6, "unique": 0},
        {"id": "silver-circuit", "value": 11, "unique": 1},
        {"id": "ebou-dar-shop", "value": 10, "unique": 1},
@@ -37,6 +41,8 @@
        {"id": "circuit-of-heaven", "value": 8, "unique": 1},
        {"id": "marriage-knife", "value": 4, "unique": 0},
        {"id": "queens-glory", "value": 4, "unique": 0},
+       {"id": "salidar-stable", "value": 4, "unique": 0},
+       {"id": "salidar-wash-yard", "value": 4, "unique": 0},
        {"id": "southern-hoop", "value": 4, "unique": 0},
        {"id": "stranded-goose", "value": 4, "unique": 0},
        {"id": "twelve-salt-wells", "value": 4, "unique": 0},
@@ -356,11 +362,12 @@
        {"id": "tsofu-stump-hall", "value": 10, "unique": 2},
        {"id": "tsofu-great-stump", "value": 8, "unique": 2},
        {"id": "tsofu-waygate", "value": 8, "unique": 2}]},
-    {"people": "shienaran", "value": 46,
+    {"people": "shienaran", "value": 52,
      "new_parts": ["shingles", "low-eaves", "angled-chimney", "hoarding"],
      "have": ["timber", "rubble", "door", "window-small", "shutters", "stone-wall", "gate", "firewood"],
      "buildings": [
        {"id": "fal-dara-house", "value": 10, "unique": 0},
+       {"id": "royal-palace-fal-moran", "value": 6, "unique": 0},
        {"id": "shienar-farm", "value": 6, "unique": 0},
        {"id": "fal-dara-gate", "value": 8, "unique": 1},
        {"id": "shienar-hamlet", "value": 4, "unique": 0},

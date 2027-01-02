@@ -28,7 +28,7 @@ const FATES: Record<string, Partial<Record<State, Fate>>> = {
   samara: { burning: { burnt: 0.3, walls: true, smoke: [3, 45] }, scarred: { burnt: 0.3, walls: true } },
   // Half a dozen buildings round the square are heaps of black timber (EotW 28).
   whitebridge: { scarred: { burnt: 0.14, where: 'square' } },
-  salidar: { lived: { is: 'inhabited' } },
+  salidar: { mending: { is: 'inhabited' }, lived: { is: 'inhabited' }, emptied: { is: 'abandoned' } },
   'star-juggler-village': { emptied: { is: 'abandoned' } }, // three of its houses are rubble: src/kits/toman-head/village-inn.ts
   'ebou-dar': { struck: { burnt: 0.004, walls: true, smoke: [6, 45] } }, // smoke in a dozen places, as Mat counts them (ACoS 39)
   malden: { taken: { burnt: 0.95, where: 'south', walls: true, is: 'ruined' } },

@@ -13,6 +13,8 @@ export const cut = (...pieces: Piece[]): Form => ({
   fine: (m: Model) => { for (const [tone, points, out = 0.1] of pieces) m.at(tone).plate(points, 0, out); },
   plain: (m: Model) => { for (const [tone, points, out = 0.1] of pieces) { m.at(tone); for (let i = 1; i < points.length - 1; i++) m.tri([...points[0], out], [...points[i], out], [...points[i + 1], out]); } },
 });
+/** The same with no sides, for a sign painted on a door that opens into rooms. */
+const painted = (form: Form): Form => ({ ...form, fine: form.plain as Form['fine'] });
 export const spokes = (x: number, y: number, r: number, n: number, w: number): Piece[] => Array.from({ length: n }, (_, i) => [1, bar([x, y], [x + r * Math.cos((i / n) * 6.2832 + 0.2), y + r * Math.sin((i / n) * 6.2832 + 0.2)], w)]);
 export const rim = (x: number, y: number, r: number, w: number, n = 12): Piece[] => Array.from({ length: n }, (_, i) => { const p = (k: number, q: number): P => [x + q * Math.cos((k / n) * 6.2832), y + q * Math.sin((k / n) * 6.2832)]; return [0.95 + 0.1 * (i % 2), [p(i, r - w), p(i, r), p(i + 1, r), p(i + 1, r - w)]]; });
 /** Letters of no alphabet in particular. */
@@ -67,6 +69,6 @@ export const emblems: Forms = {
   'stall-sign': cut([1, bar([-1, 0.05], [-1, 1.5], 0.12)], [1, bar([1, 0.05], [1, 1.5], 0.12)], [1, [[-1.15, 0.6], [1.15, 0.6], [1.15, 0.78], [-1.15, 0.78]]], ...[-0.65, -0.15, 0.35, 0.75].map((x, i): Piece => [1.3 - 0.2 * (i % 2), disc(x, 0.95, 0.2, 7)])),
   stripes: cut(...[0, 1, 2, 3, 4].map((i): Piece => [i % 2 ? 0.55 : 1, [[-1.25 + i * 0.5, 1.4], [-0.75 + i * 0.5, 1.4], [-0.6 + i * 0.4, 2], [-1 + i * 0.4, 2]], 0.13])),
   // The heart in a golden hand from Lady Shiaine's doors.
-  hand: cut([1, [[-0.5, 0.2], [0.45, 0.2], [0.6, 1.1], [-0.55, 1.1]]], ...[-0.42, -0.14, 0.14, 0.42].map((x): Piece => [1.05, bar([x, 1.05], [x * 1.15, 1.85 - Math.abs(x) * 0.5], 0.24, 0.18)]), [0.95, bar([0.5, 0.55], [1, 1.05], 0.26, 0.18)]),
-  heart: cut([1, [[0, 0.35], [0.3, 0.72], [0.18, 0.92], [0, 0.8], [-0.18, 0.92], [-0.3, 0.72]], 0.15]),
+  hand: painted(cut([1, [[-0.5, 0.2], [0.45, 0.2], [0.6, 1.1], [-0.55, 1.1]]], ...[-0.42, -0.14, 0.14, 0.42].map((x): Piece => [1.05, bar([x, 1.05], [x * 1.15, 1.85 - Math.abs(x) * 0.5], 0.24, 0.18)]), [0.95, bar([0.5, 0.55], [1, 1.05], 0.26, 0.18)])),
+  heart: painted(cut([1, [[0, 0.35], [0.3, 0.72], [0.18, 0.92], [0, 0.8], [-0.18, 0.92], [-0.3, 0.72]], 0.15])),
 };
