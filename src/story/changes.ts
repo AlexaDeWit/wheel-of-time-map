@@ -167,6 +167,7 @@ export const SUBJECTS: Record<string, Subject> = {
   ] },
   maradon: { place: 'maradon', turns: [
     { from: at('ToM', 24), is: 'emptied', what: 'Most of the people have left Maradon, and its walls are manned against the Trollocs.', basis: 'book', src: book('ToM', 24) },
+    { from: at('ToM', 28), is: 'breached', what: 'A great piece of Maradon’s northern wall is gone, and the Trollocs are coming in over the stones.', basis: 'book', why: 'How wide the gap is, and how near to the gate, is a guess.', src: book('ToM', 28) },
     { from: at('ToM', 32), is: 'burning', what: 'Maradon is burning. The Trollocs got in, and the defenders set fire to the palace with hundreds of them inside.', basis: 'book', why: 'How much of the city is lost is a guess.', src: book('ToM', 32) },
     { from: at('AMoL', 0), is: 'ruined', basis: 'inferred', why: 'The fires were being put out already.', src: book('ToM', 32) },
   ] },
@@ -285,6 +286,14 @@ export const SUBJECTS: Record<string, Subject> = {
   'bowl-of-the-winds': { place: 'kins-farm', first: 'gone', turns: [
     { from: at('TPoD', 5), is: 'as-drawn', what: 'On the hilltop over the Kin’s farm a circle of women is using the Bowl of the Winds to mend the weather.', basis: 'book', src: book('TPoD', 5) },
     { from: at('TPoD', 6), is: 'gone', basis: 'book', src: book('TPoD', 6) },
+  ] },
+
+  'amador-held': { place: 'amador', first: 'gone', turns: [
+    { from: at('ACoS', 26), is: 'as-drawn', what: 'The Seanchan have taken Amador in a single night. Their beasts came down out of the dark onto the roofs of the Fortress of the Light, and whoever swears their oath may come and go as before.', basis: 'book', why: 'The hawk over the Fortress is told only in a later book.', src: book('ACoS', 26) },
+  ] },
+  'samara-crowd': { place: 'samara', first: 'gone', turns: [
+    { from: at('TFoH', 33), is: 'as-drawn', what: 'The Prophet is in Samara. His followers have filled the town and spilled out into huts and shanties on every side of its wall, and for miles around they have left hardly a tree standing.', basis: 'book', why: 'No book says when the first of them came. How many huts there are, and where, is a guess.', src: book('TFoH', 33, 37) },
+    { from: at('TFoH', 48), is: 'left', what: 'Nobody is to be seen among the shanties outside Samara.', basis: 'book', why: 'The huts stay on the map, since no book says what became of them.', src: book('TFoH', 48) },
   ] },
 
   // ---------- Falme: how it was held, the day that ended it, and a meeting there much later

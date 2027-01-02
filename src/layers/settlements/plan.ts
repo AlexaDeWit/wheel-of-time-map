@@ -31,6 +31,7 @@ import { fallen, left, living, TOMAN_GATE, type Laid } from './stedding';
 import { lone } from './lone';
 import { LONE } from './lone-places';
 import { rhuidean } from './rhuidean';
+import { shanties } from './shanties';
 import { shadarLogoth } from './shadar-logoth';
 import { sevenTowers } from './malkier';
 import { tarValon } from './tar-valon';
@@ -42,7 +43,7 @@ import { LIFT } from '../../kits/yards/hall';
 import { employ, IN_A_FORT } from './trades';
 import { hillsOf, riseFt } from '../../core/hills';
 import { isStony, SOOT, SOOTY } from '../../kits/burnt';
-import { burnsAt, fateOf, statusOf } from '../../story/towns';
+import { burnsAt, fateOf, statusOf, type Fate } from '../../story/towns';
 import { stateOf } from '../../story/changes';
 import type { When } from '../../story/when';
 import { Way } from '../../core/ways';
@@ -427,7 +428,16 @@ function upTo(a: P2, b: P2, gates: readonly Stood[]): [P2, P2][] {
   return runs;
 }
 
-function ringWall(b: Builder, kit: Kit, w: Kit['wall'], R: number, edge: (a: number) => number, gates: number[], square: boolean, ruined: boolean, at: P2 = [0, 0], open?: { facing: number; open: number }, models: readonly InWall[] = [], plots: Plot[] = [], box?: readonly [number, number]) {
+/** The stones of a wall where it was blown open, heaped in the gap and thrown to both sides. */
+function strewn(b: Builder, x: number, z: number, way: number, feet: number, w: Kit['wall']) {
+  const rng = seeded(4711), c = Math.cos(way), s = Math.sin(way); // dice of its own, so that nothing else in the town moves
+  for (let i = 0, n = Math.round(feet / 5); i < n; i++) {
+    const u = (rng() - 0.5) * feet * 1.15, v = (rng() + rng() - 1) * 75, near = 1 - Math.abs(v) / 90, size = 9 + 15 * rng() * near;
+    b.parts.push({ shape: 'common:rubble', mat: w.mat, use: Use.Wall, order: 0, x: x + u * c - v * s, z: z + u * s + v * c, up: 0, turn: rng() * TAU, w: size, h: 2 + 8 * near * rng(), d: size * (0.6 + 0.5 * rng()), shade: (w.shade ?? 1) * (0.7 + 0.25 * rng()) });
+  }
+}
+
+function ringWall(b: Builder, kit: Kit, w: Kit['wall'], R: number, edge: (a: number) => number, gates: number[], square: boolean, ruined: boolean, at: P2 = [0, 0], open?: { facing: number; open: number }, models: readonly InWall[] = [], plots: Plot[] = [], box?: readonly [number, number], breach?: Fate['breach']) {
   const sharp = box ? [1, -1].flatMap((u) => [1, -1].map((v) => Math.atan2(v * box[1], u * box[0]))) : [];
   const n = square ? 4 : Math.max(14, Math.min(Math.max(72, R / 40), Math.round((TAU * R) / 260))), corner = (i: number): P2 => {
     let a = square ? Math.PI / 4 + (i / 4) * TAU : (i / n) * TAU;
@@ -444,10 +454,21 @@ function ringWall(b: Builder, kit: Kit, w: Kit['wall'], R: number, edge: (a: num
   }), plots);
   /** A length of wall. Beside a gate from the kits it is as high to its walk as that is, with as much to stand behind. */
   const stretch = (x: number, z: number, way: number, long: number, share = 1) => {
+    if (breach) { // blown open where the line of the wall meets that direction
+      const c = Math.cos(way), s = Math.sin(way), ca = Math.cos(breach.at), sa = Math.sin(breach.at), px = x - at[0], pz = z - at[1], u = (pz * ca - px * sa) / (c * sa - s * ca), half = breach.feet / 2;
+      if (Math.abs(u) < long / 2 && (px + u * c) * ca + (pz + u * s) * sa > 0) {
+        for (const [from, to, high] of [[-long / 2, u - half - 9, 1], [u - half - 9, u - half, 0.55], [u + half, u + half + 9, 0.4], [u + half + 9, long / 2, 1]]) if (to - from > 1 && from >= -long / 2 - 1 && to <= long / 2 + 1) length(x + ((from + to) / 2) * c, z + ((from + to) / 2) * s, way, to - from, high);
+        strewn(b, x + u * c, z + u * s, way, breach.feet, w);
+        return;
+      }
+    }
+    length(x, z, way, long, share);
+  };
+  const length = (x: number, z: number, way: number, long: number, share: number) => {
     if (!stood.length || w.mat === 'wood') { b.add('curtain', w.mat, Use.Wall, x, z, way + Math.PI, long, w.height * share, w.thick, 0, w.shade ?? 1); return; }
     const out = w.thick / 2 - 1.1;
-    b.add('rampart', w.mat, Use.Wall, x, z, way, long, w.height, w.thick, 0, w.shade ?? 1);
-    b.add('rampart', w.mat, Use.Wall, x + out * Math.sin(way), z - out * Math.cos(way), way, long, 6, 2.2, w.height, w.shade ?? 1);
+    b.add('rampart', w.mat, Use.Wall, x, z, way, long, w.height * share, w.thick, 0, w.shade ?? 1);
+    if (share === 1) b.add('rampart', w.mat, Use.Wall, x + out * Math.sin(way), z - out * Math.cos(way), way, long, 6, 2.2, w.height, w.shade ?? 1);
   };
   for (let i = 0; i < n; i++) {
     const [ax, az] = corner(i), [bx, bz] = corner(i + 1), len = Math.hypot(bx - ax, bz - az), turn = Math.atan2(bz - az, bx - ax);
@@ -758,7 +779,7 @@ function* layOut(place: Place, set: Setting, R: number): Generator<void, Town> {
   const wet = (x: number, z: number, w: number, turn: number) => [0, 0.5, -0.5].some((k) => set.blocked(x + k * w * Math.cos(turn), z + k * w * Math.sin(turn)));
   const wall = { ...kit.wall, ...mine.wall };
   const gated = ruined ? undefined : gatesOf(place.id);
-  if (walled) for (const [i, share] of (mine.walls ?? [1]).entries()) ringWall(b, kit, i ? { ...wall, height: wall.height * 1.1 } : wall, R * share, edge, gates, square, ruined || (place.id === 'lugard' && i > 0), undefined, chart?.water, i ? [] : gated?.outer, plots, box);
+  if (walled) for (const [i, share] of (mine.walls ?? [1]).entries()) ringWall(b, kit, i ? { ...wall, height: wall.height * 1.1 } : wall, R * share, edge, gates, square, ruined || (place.id === 'lugard' && i > 0), undefined, chart?.water, i ? [] : gated?.outer, plots, box, i ? undefined : fate.breach);
   if (mine.inner?.wall && !charts[place.id]?.inner) ringWall(b, kit, { ...wall, mat: mine.inner.wall, height: wall.height * 1.15 }, R * mine.inner.radius, edge, gates, square, ruined);
   const oval = chart?.inner && { x: chart.inner.at[0] * R, z: chart.inner.at[1] * R, rx: chart.inner.rx * R, rz: chart.inner.rz * R };
   /** 0 in the middle of the inner city, 1 at its wall. */
@@ -963,6 +984,7 @@ function* layOut(place: Place, set: Setting, R: number): Generator<void, Town> {
     house(b, { ...kits.andoran, dress: kit.dress && within(kit.dress, 'outer') }, mine.outside, x, z, turn, w, depth * 0.72, rng() < 0.3 ? 2 : 1);
   }
   b.burning = calm;
+  if (place.id === 'samara' && stateOf('samara-crowd', set.now) !== 'gone') yield* shanties(b, R, edge, gates, wet);
   if (chart?.across) {
     yield* rahad(b, kit, chart.across.look, [chart.across.at[0] * R, chart.across.at[1] * R], hashText('rahad'));
   }
