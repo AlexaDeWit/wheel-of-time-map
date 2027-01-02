@@ -33,6 +33,8 @@ import type { CloseNumbers, DistrictNumbers, TownNumbers } from './draft';
 import { lookAt } from '../../story/towns';
 import { story } from '../../story/date';
 import { isDrawn, isTown, portFt, radiusFt } from './size';
+import { solidsIn } from './solid';
+import { laySolids, type Source } from '../../core/solids';
 import { liftAt, WORKS } from './works';
 import { Walkable } from './spot';
 import { colour, EASE, Pool, type Claim, RISEN, stocked, uBlocks, uSeen, WET, type Show, type Stock } from './pool';
@@ -617,7 +619,8 @@ const settlements: Layer = {
         for (const d of t.districts) for (const what of NEARBY) if (d[what]) { d[what].stale = true; near[what].add(d); }
       }
     });
-    stop = () => { offDate(); offGround(); };
+    const offSolid = laySolids(solids);
+    stop = () => { offDate(); offGround(); offSolid(); };
     // The ground may have come in before this layer was ready to hear of it.
     for (const t of towns) if (c.terrain.elevFt(t.place.pos) !== 0) t.known = true;
   },
@@ -717,6 +720,22 @@ const settlements: Layer = {
   dispose() { drawer.of = null; planned.ids = null; stop?.(); for (const { place: { id } } of towns) { setWays(id, null); dropFootprint(id); } for (const t of towns) t.laid?.lift(); pool.dispose(); desk.dispose(); waiting.clear(); if (counted) { warmth.waiting--; counted = false; } towns = []; todo = []; for (const what of NEARBY) near[what].clear(); squares.clear(); lived = tilth = null; asked = false; finer = wanted = tuned = turned = thinned = give = gain = lately = 1; stood.miles = Infinity; },
 };
 const row = new Float32Array(ROW);
+/** Feet that a part may reach out of its district. */
+const OVERHANG = 300;
+/** What is solid near the camera: just what is drawn there, houses from their own parts as soon as those are in. */
+const solids: Source = (a, put) => {
+  const lap = ctx.world.meta.xMax - ctx.world.meta.xMin;
+  for (const t of towns) {
+    const list = t.old.length ? t.old : t.districts, far = t.pos[0] - a.p[0], mid: [number, number] = [(far - Math.round(far / lap) * lap) * FEET_PER_MILE, (a.p[1] - t.pos[1]) * FEET_PER_MILE];
+    if (!t.shown || Math.max(Math.abs(mid[0]), Math.abs(mid[1])) > t.reach + OVERHANG + a.reach) continue;
+    for (const d of list) {
+      if (Math.max(Math.abs(mid[0] + d.x), Math.abs(mid[1] + d.z)) > d.half + OVERHANG + a.reach) continue;
+      const close = d.close?.ready ? d.close.stock : null;
+      solidsIn(d.far, mid, a, put, pool.skin, !!close);
+      if (close) solidsIn(close, mid, a, put, pool.skin);
+    }
+  }
+};
 /** Rivers are drawn a little nearer to the eye than they are (pull() in water/ribbons.ts), and that would fill low boats. So
  *  what floats is drawn nearer still: along its line of sight, where it looks the same. A share of its distance. */
 const AFLOAT = 0.016;
