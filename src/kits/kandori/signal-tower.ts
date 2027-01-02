@@ -1,6 +1,6 @@
 // A tower of the lines that run from Heeth Tower along the Blight and south to the palace in Chachin.
 import type { Building } from '../format';
-import { along, home, hut, mirrorWorks, roundShaft, SAYS, stalls, stores, yard, type Skin } from '../borderland/signal-tower';
+import { along, home, hut, mirrorWorks, roundShaft, saysOf, stalls, stores, yard, type Skin } from '../borderland/signal-tower';
 import { book, yardWall } from './build';
 import { flag } from './gate';
 import { GRAY, GREEN, STONE, tone, YELLOW } from './stuffs';
@@ -9,7 +9,7 @@ const SKIN: Skin = { mat: STONE, shade: GRAY * 1.1, roof: GREEN, roofing: 'tiles
 
 export const signal: Building = {
   id: 'kandor-signal-tower', name: 'A signal tower in Kandor', place: 'heeth-tower', ground: [88, 126], sign: null,
-  says: [...SAYS,
+  says: [...saysOf(false),
     { what: 'Kandor has such a line along the Blight to the east and west of Heeth Tower, and another that goes south to the Aesdaishar Palace in Chachin.', basis: 'book', src: book('ToM', 'prologue') },
     { what: 'A shelf of lamps stands before the mirror, for cloudy days and for the night.', basis: 'inferred', src: book('ToM', 'prologue'), why: 'Heeth Tower has both lamps and mirrors. That every tower of the line does too is ours.' },
     { what: 'A wooden box hangs out from the battlements on the side towards the Blight, to drop stones from.', basis: 'inferred', src: book('ToM', 'prologue'), why: 'Heeth Tower puts up galleries of wood for a siege. This tower has room for one piece of them.' },

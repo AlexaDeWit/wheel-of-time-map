@@ -111,7 +111,7 @@ export function wrecked(id: string, left: Decay, seed: number): Placed[] {
 
 /** A signal tower that the Trollocs have taken: its houses are burned, and the shaft stands black and empty, without its mirror. */
 function sacked(parts: readonly Placed[], seed: number): Placed[] {
-  const shaft = (p: Placed) => Math.hypot(p.x, p.z) < 17, holes = /door|arrowslit/, loose = /mirror|kettle|lamp|lantern|stair/;
+  const shaft = (p: Placed) => Math.hypot(p.x, p.z) < 23, holes = /door|arrowslit/, loose = /mirror|kettle|lamp|lantern|stair/;
   return [...burnt(parts.filter((p) => !shaft(p)), seed, 0.45), ...parts.filter((p) => shaft(p) && !loose.test(p.shape) && (isStony(p.mat) || holes.test(p.shape))).map((p) => (/door/.test(p.shape) ? { ...p, mat: SOOT, shade: 0.05 } : { ...p, shade: p.shade * SOOTY }))];
 }
 

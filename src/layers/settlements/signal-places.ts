@@ -12,10 +12,11 @@ export interface Post { id: string; land: Land; pos: XY; /** Radians that its mi
 export interface Line { id: string; posts: Post[] }
 
 const NEVER = Infinity, CULTURE: Record<Land, string> = { saldaea: 'saldaean', kandor: 'kandori', arafel: 'arafellin', shienar: 'shienaran' };
-/** The towers on the Blight go silent one at a time as the invasion begins (ToM 27), and by the end of that book those on the border
- *  of Kandor have fallen (ToM epilogue). Kandor burns at AMoL 9, and Shienar is given up at AMoL 13. Which of them goes first, and
- *  that the lines to Maradon and Shol Arbela hold out, is ours. */
+/** Rena and Farmay stop answering Heeth Tower (ToM prologue). Then the towers on the Blight go silent one at a time (ToM 27), and by
+ *  the end of that book those on the border of Kandor have fallen (ToM epilogue). Kandor burns at AMoL 9, and Shienar is given up at AMoL 13. Which goes first, that
+ *  Saldaea and Arafel have lost all of theirs by then too, and that the lines to Maradon and Shol Arbela hold out, is ours. */
 function fallOf(chain: string, land: Land, id: string, named?: string): When {
+  if (named === 'rena-tower' || named === 'farmay-tower') return at('ToM', 'prologue');
   if (land === 'shienar') return at('AMoL', 13);
   if (chain.startsWith('border')) return named || hashText(id) % 3 ? at('ToM', 'epilogue') : at('ToM', 27);
   return land === 'kandor' ? at('AMoL', 9) : NEVER;

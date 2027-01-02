@@ -10,12 +10,13 @@ const STEEL: Mat = `metal|${Biome.Ice}`;
 /** Feet from the ground to the door, to the walk on top, and to the cup and the middle of the mirror above that. */
 export const DOOR = 14, HIGH = 56, CUP = 23, MIRROR = 12;
 const TOLD = [{ book: 'EotW', ch: 48 }], HEETH = [{ book: 'ToM', ch: 'prologue' }];
-export const SAYS: readonly Say[] = [
-  { what: 'A tower on a hilltop, with a large steel mirror on its roof that flashes warnings to the next.', basis: 'book', src: TOLD },
-  { what: 'Above the mirror is a high iron cup. A fire in it does the same work when there is no sun.', basis: 'book', src: TOLD },
-  { what: 'The news goes from tower to tower, along the Blight and inland to the fortresses and the capital.', basis: 'book', src: [...TOLD, ...HEETH] },
-  { what: 'The next tower is some nine miles off. So far apart they have to stand on high ground, and the map has looked for a hill that the next one can see.', basis: 'guess', why: 'The books give one distance, half a mile, for towers right on the edge of the Blight. A mirror can be seen much farther than that.' },
-  { what: 'Its only door is fourteen feet up, at the head of a wooden stair that can be burned.', basis: 'guess', why: 'Three or four people keep a tower like this. They could not hold a door on the ground.' },
+/** What is said of a tower, for a land whose own towers the books describe (Shienar), and for one that is only known to have them. */
+export const saysOf = (told: boolean): readonly Say[] => [
+  { what: 'A tower on a hilltop, with a large steel mirror on its roof that flashes warnings to the next.', src: TOLD, ...(told ? { basis: 'book' } : { basis: 'inferred', why: 'The book shows such towers on the border of Shienar. Heeth Tower in Kandor has mirrors too.' }) },
+  { what: 'Above the mirror is a high iron cup. A fire in it does the same work when there is no sun.', src: TOLD, ...(told ? { basis: 'book' } : { basis: 'inferred', why: 'Only Shienar’s towers are said to have one.' }) },
+  { what: 'The news goes from tower to tower, along the Blight and inland to the fortresses and the capital.', src: [...TOLD, ...HEETH], basis: 'inferred', why: 'Shienar flashes its warnings on to fortresses in the heartland, and Kandor to the palace in Chachin. We let all four lands do both.' },
+  { what: 'The next tower is some nine miles off. So far apart they have to stand on high ground, and we looked for hills that can see each other. Nearly all of them do.', basis: 'guess', why: 'The books give one distance, half a mile, for towers right on the edge of the Blight. A mirror can be seen much farther than that.' },
+  { what: 'Its only door is fourteen feet up, at the head of a wooden stair that can be burned.', basis: 'guess', why: 'We think of three or four people to a tower as small as this. They could not hold a door on the ground.' },
   { what: 'A yard with a wall, a house for the watch, and a stable.', basis: 'inferred', src: HEETH, why: 'At Heeth Tower riders on fast horses carry the news when the mirrors can’t. How the yard looks is ours.' },
   { what: 'How high it is, and where its slits are.', basis: 'guess', why: 'No book describes a tower of the inland lines.' },
 ];

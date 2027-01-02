@@ -1,6 +1,6 @@
 // A tower of Arafel that hands a warning on from the Blight to Shol Arbela.
 import type { Building } from '../format';
-import { along, home, hut, mirrorWorks, SAYS, squareShaft, stalls, stores, yard, type Skin } from '../borderland/signal-tower';
+import { along, home, hut, mirrorWorks, saysOf, squareShaft, stalls, stores, yard, type Skin } from '../borderland/signal-tower';
 import { broadly, chimes, cote, roseBanner, yardWall } from './build';
 import { FIELD, PINE, ROOF, SLATE, STONE, YELLOW } from './stuffs';
 
@@ -8,7 +8,7 @@ const SKIN: Skin = { mat: STONE, shade: FIELD, roof: SLATE, roofing: 'slates', t
 
 export const signal: Building = {
   id: 'arafel-signal-tower', name: 'A signal tower in Arafel', place: 'shol-arbela', ground: [88, 126], sign: null,
-  says: [...SAYS,
+  says: [...saysOf(false),
     { what: 'Square, of gray stone below and yellow brick above, like the other towers that we built for Arafel.', basis: 'guess', why: 'The books describe no tower of Arafel’s. One fireplace in Tifan’s Well is of yellow brick.' },
     { what: 'A bell beside the mirror, to wake the watch and call in whoever is out on the hill.', basis: 'guess', why: 'The capital is called the City of Ten Thousand Bells. We couldn’t leave its towers without one.' },
   ],

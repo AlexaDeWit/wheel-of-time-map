@@ -46,14 +46,16 @@ export function flame(): BufferGeometry {
   const g = new BufferGeometry().setAttribute('position', new BufferAttribute(new Float32Array(at), 3)); g.computeVertexNormals(); return g;
 }
 
-let ctx: Ctx, stars: Instances, fires: Instances, runs: Post[][] = [], every = QUIET, dull = false, stop = () => {}, ready = false;
+/** Posts that hear each other. `trunk`: on the line along the Blight. A fortress where another line begins is drawn with that one alone. */
+interface Run { posts: Post[]; trunk: boolean }
+let ctx: Ctx, stars: Instances, fires: Instances, runs: Run[] = [], every = QUIET, dull = false, stop = () => {}, ready = false;
 const feet = new Map<string, { ft: number; asked: number }>(), still = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
 const size = new Vector2(), at = new Vector3(), big = new Vector3(), one = new Matrix4(), turn = new Quaternion(), upright = new Quaternion();
 
 /** Which towers stand, how much they have to say, and whether there is sun enough for a mirror: under the clouds of the last spring they burn lamps and fires by day too. */
 function read() {
   const sky = stateOf('failed-spring', story.now);
-  runs = LINES.flatMap((l) => standingRuns(l, story.now));
+  runs = LINES.flatMap((l, i) => standingRuns(l, story.now).map((posts) => ({ posts, trunk: !i })));
   every = story.now >= dateAt('ToM', 27) ? WAR : QUIET;
   dull = sky !== 'gone' && sky !== 'clear';
 }
@@ -81,12 +83,12 @@ const signals: Layer = {
       const { camera, renderer, space, style, world: { meta } } = ctx, eye = camera.position, pixels = (camera.projectionMatrix.elements[5] * renderer.getDrawingBufferSize(size).y) / 2;
       const [ex, ey] = space.toWorld(eye.x, eye.z), lap = meta.xMax - meta.xMin, night = nightNow(style), least = (Math.max(3, DOT * size.y) * MILE) / pixels;
       turn.copy(camera.quaternion);
-      for (const run of runs) run.forEach((p, i) => {
-        const own = p.named ? OWN[p.named] : undefined;
+      for (const { posts, trunk } of runs) posts.forEach((p, i) => {
+        const own = p.named && trunk ? OWN[p.named] : undefined;
         if (p.named && !own) return; // a town, which only reads what the last tower says
         const dx = p.pos[0] - ex, off = dx - Math.round(dx / lap) * lap;
         if (Math.hypot(off, p.pos[1] - ey) > FAR) return;
-        const says = flashAt(i, run.length, time, every, still?.matches), sun = dull ? 0 : 1 - night, [north, mirror, cup] = own ?? [0, MIRROR, CUP];
+        const says = flashAt(i, posts.length, time, every, still?.matches), sun = dull ? 0 : 1 - night, [north, mirror, cup] = own ?? [0, MIRROR, CUP];
         const ground = groundAt(p, Math.hypot(off, p.pos[1] - ey), time);
         if (!ground) return;
         const put = (up: number) => { space.toScene([p.pos[0], p.pos[1] + north / MILE], ground + up, at); at.sub(eye); return at.length(); };

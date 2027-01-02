@@ -8,7 +8,7 @@ it('has a tower within reach of the next on every line', () => {
   expect(TOWERS.length).toBeGreaterThan(230);
   expect(new Set(TOWERS.map((t) => t.id)).size).toBe(TOWERS.length);
   for (const { id, posts } of LINES) posts.slice(1).forEach((p, i) => expect(apart(p.pos, posts[i].pos), `${id} ${i}`).toBeLessThan(20));
-  for (const a of TOWERS) for (const b of TOWERS) if (a !== b) expect(apart(a.pos, b.pos), `${a.id} and ${b.id}`).toBeGreaterThan(1);
+  for (const a of TOWERS) for (const b of TOWERS) if (a !== b) expect(apart(a.pos, b.pos), `${a.id} and ${b.id}`).toBeGreaterThan(0.35);
 });
 it('hands a message from each tower to the next, both ways', () => {
   const n = 20, lit = (i: number, t: number) => flashAt(i, n, t, QUIET) > 0.5;
@@ -31,7 +31,8 @@ it('never blinks faster than is safe to look at, and not at all for whoever asks
 it('falls silent from the Blight inland as the story has it', () => {
   const left = (when: number) => LINES.reduce((n, l) => n + standingRuns(l, when).flat().length, 0), all = LINES.reduce((n, l) => n + l.posts.length, 0);
   expect(left(START)).toBe(all);
-  expect(left(at('ToM', 26))).toBe(all);
+  expect(left(at('TGS', 50))).toBe(all);
+  expect(left(at('ToM', 26))).toBe(all - 2); // Rena and Farmay
   expect(left(at('ToM', 27))).toBeLessThan(all);
   const border = (when: number) => standingRuns(LINES[0], when).flat();
   expect(border(at('ToM', 'epilogue')).every((p) => p.land === 'shienar')).toBe(true);

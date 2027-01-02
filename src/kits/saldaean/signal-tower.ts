@@ -1,6 +1,6 @@
 // A tower of Saldaea that watches the Blight and hands its warnings on to Maradon.
 import type { Building } from '../format';
-import { along, home, hut, mirrorWorks, SAYS, squareShaft, stalls, stores, yard, type Skin } from '../borderland/signal-tower';
+import { along, home, hut, mirrorWorks, saysOf, squareShaft, stalls, stores, yard, type Skin } from '../borderland/signal-tower';
 import { book, horse, horsePost, turret, yardWall } from './build';
 import { DIM, OXBLOOD, ROOF, SLATE, STONE, TRIM } from './stuffs';
 
@@ -8,7 +8,7 @@ const SKIN: Skin = { mat: STONE, shade: DIM * 1.1, roof: SLATE, roofing: 'slates
 
 export const signal: Building = {
   id: 'saldaea-signal-tower', name: 'A signal tower in Saldaea', place: 'maradon', ground: [88, 126], sign: null,
-  says: [...SAYS,
+  says: [...saysOf(false),
     { what: 'Dark stone, slate roofs and a square plan, as in Maradon.', basis: 'inferred', src: book('ToM', 24), why: 'That is how the city’s houses are described, and we let the army build the same way.' },
     { what: 'Round turrets on two corners, and a horse that stands saddled in the yard.', basis: 'guess', why: 'No people rides more than the Saldaeans, and a rider may have to go when the mirror can’t.' },
   ],

@@ -1,13 +1,13 @@
 // A tower of Shienar that hands on what the watchtowers on the Blight have seen.
 import type { Building } from '../format';
-import { along, home, hut, mirrorWorks, roundShaft, SAYS, stalls, stores, yard, type Skin } from '../borderland/signal-tower';
+import { along, home, hut, mirrorWorks, roundShaft, saysOf, stalls, stores, yard, type Skin } from '../borderland/signal-tower';
 import { flag, IRON } from './forts';
 
 const SKIN: Skin = { mat: 'stone', shade: 0.96, roof: 'wood', roofing: 'shingles', tone: 1, chimney: 'chimney-cornerwise', stack: 'stone', stackTone: 1, face: 'ashlar' };
 
 export const signal: Building = {
   id: 'shienar-signal-tower', name: 'A signal tower in Shienar', place: 'fal-dara', ground: [88, 126], sign: null,
-  says: [...SAYS,
+  says: [...saysOf(true),
     { what: 'It is round and its top flares outward, with a kettle for hot oil, like the great towers on the Border.', basis: 'inferred', src: [{ book: 'EotW', ch: 48 }], why: 'Those are described. This is a smaller one by the same builders.' },
     { what: 'Stakes along the yard’s wall, and big wooden shingles on the roofs.', basis: 'inferred', src: [{ book: 'EotW', ch: 46 }], why: 'Farmhouses here have such roofs. The stakes are ours.' },
   ],
