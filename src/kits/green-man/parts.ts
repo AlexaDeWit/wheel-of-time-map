@@ -57,7 +57,7 @@ function bank(m: Model, rich: boolean) {
   const bend = (x: number) => -0.0062 * Math.max(0, Math.abs(x) - w) ** 2 * (x > 0 ? 0.8 : 1), face = (x: number, t: number): V => { const y = -4 + (crest(x) + 4) * t, lean = 0.32 * Math.max(0, y) * Math.min(1, Math.max(0, (Math.abs(x) - w) / 8)); return [x, y, bend(x) - lean - (rich && t > 0 && t < 1 ? 0.35 * lump(x * 2.3, y * 3) * Math.min(1, (Math.abs(x) - w) / 5) : 0)]; };
   const stone = (i: number, j: number) => (rich ? 0.86 + 0.24 * chance(i, j + 21) : 0.98);
   for (let i = 0; i < fx.length - 1; i++) {
-    if (fx[i] === -w) { // over the arch
+    if (i === nx / 2 - 1) { // over the arch
       const y = crest(w); m.at(0.98).quad([-w, top, 0], [w, top, 0], [w, y, 0], [-w, y, 0]);
       continue;
     }

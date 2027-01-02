@@ -63,7 +63,9 @@ export function grownTree(p: V3, away: F, boughs: F, leaves: F, seed: F): { at: 
   const wears = (uDyes.element(int(which)) as unknown as V4).w.toVar() as F, leafy = bark.lessThan(0.5);
   // Trees go by how bare the woods are, crops by the fields, and the rest by the grass. Each has its own day. Here and there a tuft stays fresh (EotW 1).
   const due = select(wears.greaterThan(1.5), uHere.z, select(wears.greaterThan(0.5), uHere.y, uHere.x));
-  const late = fract(seed.mul(7.31)).toVar(), cold = smoothstep(late.mul(0.7), late.mul(0.7).add(0.3), due).mul(select(wears.lessThan(0.5).and(late.greaterThan(0.94)), 0.35, 1)).toVar() as F;
+  // The great old oaks hold half their leaves when the woods round them are bare (EotW 53), and hardly turn.
+  const old = which.equal(SPECIES.indexOf('ancient-oak') * 3).toVar();
+  const late = select(old, 0.74, fract(seed.mul(7.31))).toVar() as F, cold = smoothstep(late.mul(0.7), late.mul(0.7).add(0.3), due).mul(select(wears.lessThan(0.5).and(late.greaterThan(0.94)), 0.35, 1)).toVar() as F;
   const grown = mix(from.xyz, p, much).toVar() as V3;
   // A bare tree has the same triangles. Of each, one corner stays where the leaves were and two draw back to the trunk, lower
   // down, so that it is a branch. From afar they draw back less, or thin branches would be lost between two pixels. Under
@@ -76,7 +78,7 @@ export function grownTree(p: V3, away: F, boughs: F, leaves: F, seed: F): { at: 
   const at = select(wears.greaterThan(1.5), grown.mul(float(1).sub(cold)), select(wears.greaterThan(0.5).and(leafy), bare, grown)).toVar() as V3;
   const colour = (k: F | number) => { const i = int(which.add(k)).toVar(); return mix((uDyes.element(i) as unknown as V4).xyz, (uDyes.element(i.add(ALL)) as unknown as V4).xyz, cold) as unknown as V3; };
   const drops = wears.greaterThan(0.5).and(wears.lessThan(1.5)), herb = which.greaterThan(SPECIES.length * 3 - 0.5), plain = select(leafy.not(), colour(2), select(seed.greaterThan(0.62), colour(1), colour(0)));
-  const turned = uHereToo.y.mul(uWorn).mul(smoothstep(0.1, 0.5, fract(seed.mul(3.7)))).mul(float(1).sub(cold));
+  const turned = uHereToo.y.mul(uWorn).mul(select(old, 0.15, 1)).mul(smoothstep(0.1, 0.5, fract(seed.mul(3.7)))).mul(float(1).sub(cold));
   const leaved = mix(plain, mix(uGold, uRust, fract(seed.mul(13.1))), select(drops.and(leafy), turned.mul(0.85), 0));
   const dried = mix(leaved, uSere, select(leafy, uHereToo.x.mul(uWorn).mul(late.mul(0.4).add(select(drops, 0.45, 0.25))), 0));
   // Snow lies on boughs and hides most of the grass. On a bare tree it is a trace.
