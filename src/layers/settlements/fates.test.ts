@@ -2,8 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { Biome, type Place, type XY } from '../../contracts';
 import { Tilth } from '../../farmland/tilth';
 import places from '../../../world/skeleton/places.json';
-import { RAVAGED, ravagedAt } from '../../story/towns';
+import { RAVAGED, ravagedAt, statusOf } from '../../story/towns';
 import { at, type When } from '../../story/when';
+import { folkOf } from '../townsfolk/who';
 import { COUNTRY, countrySteps } from './country';
 import { standing } from './dress';
 import { planTown } from './plan';
@@ -50,4 +51,12 @@ describe('country that an army has burned through', () => {
     expect(ravagedAt([0, 0], at('AMoL', 'epilogue'))).toBeNull();
     for (const { line, from, to } of RAVAGED) for (const [id, at] of [[line[0], from], [line[1], to]] as const) expect(places.find((p) => p.id === id)!.pos, id).toEqual(at);
   });
+});
+it('takes Natrin’s Barrow away, and leaves its ridge and its lake', () => {
+  const now = at('TGS', 37), before = lay('natrins-barrow', at('TGS', 36)), after = lay('natrins-barrow', now), barrow = places.find((p) => p.id === 'natrins-barrow') as unknown as Place;
+  expect(before.parts.length).toBeGreaterThan(20);
+  expect(before.homes).toEqual([]);
+  expect(after.parts).toEqual([]);
+  expect([statusOf(barrow, at('TGS', 36)), statusOf(barrow, now)]).toEqual(['inhabited', 'destroyed']);
+  expect(folkOf(barrow, now)).toBeUndefined();
 });

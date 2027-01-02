@@ -40,6 +40,8 @@ export const LONE: Readonly<Record<string, Lone>> = {
   // Along the north side of the field (ToM 56).
   // Egwene's crystal is on the slopes south-west of it (AMoL 37). How far off is a guess.
   'field-of-merrilor': { radius: 1900, from: [3600, -9000], stands: [['merrilor-fortress', 0, 0, 0], ['egwene-crystal', -1500, 1700, 0.4]] },
+  // By itself on its ridge (TGS 37): src/core/reshape/natrins-barrow.ts.
+  'natrins-barrow': { radius: 260, stands: [['natrins-barrow-palace', 0, 0, 0]] },
   'coremanda-arch': { radius: 130, stands: [['coremanda-arch', 0, 0, 0.5]] },
   'mountains-of-mist-ruins': { radius: 200, stands: [['mountains-of-mist-remains', 0, 0, 0.3]] },
   'shiotan-queen': { radius: 160, stands: [['shiotan-queen', 0, 0, 0]] },

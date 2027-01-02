@@ -46,7 +46,7 @@ const v4 = () => uniform(new Vector4(0, 0, 0, 0)).setGroup(renderGroup);
 /** The scene's origin in miles. */
 const uFrom = uniform(new Vector3()).setGroup(renderGroup);
 /** dead, bare, fields, snow; then parch, gold, dry, mild; then the places with idle fields and with green land: where, and how many miles, or 0. */
-const uLand = v4(), uMore = v4(), uIdle = [v4(), v4()], uGreen = v4();
+const uLand = v4(), uMore = v4(), uIdle = [v4(), v4(), v4()], uGreen = v4();
 /** The same at the camera: dead, bare, fields, snow; and parch, gold. */
 export const uHere = v4(), uHereToo = v4();
 
@@ -69,7 +69,7 @@ export function weatherOver(w: Weather, at: XY, patches: readonly Patch[] = []):
 export function weatherAt(part: V2): { land: V4; more: V4 } {
   const at = vec2(uFrom.x, uFrom.y).add(part).toVar(), { x, y } = at, round = (u: V4) => smoothstep(u.z.mul(0.6), u.z.add(0.001), at.sub(u.xy).length()).oneMinus();
   const share = smoothstep(...WEST, x).mul(smoothstep(...EAST, x).oneMinus()).mul(smoothstep(...SEA, y)).mul(mix(1, smoothstep(...SOUTH, y), uMore.w)).mul(round(uGreen as any).oneMinus()).toVar();
-  const idle = max(round(uIdle[0] as any), round(uIdle[1] as any));
+  const idle = max(max(round(uIdle[0] as any), round(uIdle[1] as any)), round(uIdle[2] as any));
   const land = uLand.mul(share).toVar();
   return { land: vec4(land.x, land.y, max(land.z, idle), land.w.mul(smoothstep(...SNOW, y))).toVar() as V4, more: vec4(uMore.xyz.mul(share), float(0)).toVar() as V4 };
 }

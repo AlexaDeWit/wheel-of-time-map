@@ -6,6 +6,7 @@ import { TILE_STRIDE, tileSize } from '../tiles';
 import { datedLakes, shapedIn } from './dated';
 import { bareIn, lookOfShaped, reshape, shapedNear } from '.';
 import { emondsField } from './emonds-field';
+import { natrinsBarrow } from './natrins-barrow';
 import { floorFt, LAKE_FT, rhuidean } from './rhuidean';
 
 const world = { places: [{ id: 'rhuidean', pos: [1019.1, -271.4], elevFt: 2400 }, { id: 'baerlon', pos: [0, 0], elevFt: 10 }], meta: { xMin: -16950, xMax: 4950 } } as unknown as World;
@@ -70,4 +71,16 @@ describe('the land round Emond’s Field', () => {
     const [round] = bareIn(shapedIn(home, at('TSR', 42)));
     expect(round.r * FEET_PER_MILE).toBeCloseTo(2450);
   });
+});
+
+describe('the ridge of Natrin’s Barrow', () => {
+  const land = (x: number, z: number) => { const out = { ft: 3000, biome: -1 }; natrinsBarrow.shape(x, z, 'as-drawn', 5000, out); return out; };
+  it('has level ground for the palace, high over a lake that the land shuts in', () => {
+    for (let x = -180; x <= 180; x += 30) for (let z = -100; z <= 150; z += 25) expect(land(x, z).ft, `${x} ${z}`).toBe(5000);
+    const { ring, levelFt } = natrinsBarrow.lake!, shore = ring();
+    expect(levelFt).toBeLessThan(-400);
+    for (const [x, z] of shore) { expect(land(x, z).ft - 5000).toBeGreaterThanOrEqual(levelFt - 8); expect(land(x * 1.0 + (x + 150) * 0.15, z + (z - 3500) * 0.15).ft - 5000).toBeGreaterThan(levelFt); }
+    expect(land(-150, 3500).biome).toBe(Biome.Lake);
+  });
+  it('gives way to the land of the bake', () => expect(land(0, 12_000)).toEqual({ ft: 3000, biome: -1 }));
 });

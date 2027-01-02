@@ -193,6 +193,9 @@ export const SUBJECTS: Record<string, Subject> = {
     { from: at('AMoL', 13), is: 'burning', what: 'The people of Fal Dara have been sent south, and its own soldiers have set the city on fire, so that the Trollocs will find nothing to eat.', basis: 'book', src: book('AMoL', 13, 16) },
     { from: at('AMoL', 24), is: 'burnt', basis: 'guess', why: 'No book says when the fires went out.', src: [] },
   ] },
+  'natrins-barrow': { place: 'natrins-barrow', turns: [
+    { from: at('TGS', 37), is: 'gone', what: 'Natrin’s Barrow is gone. Balefire has burned the whole palace out of the Pattern, with everybody in it, and left the bare top of the ridge.', basis: 'book', why: 'That the ridge itself is unharmed is inferred: only the palace is said to have gone.', src: book('TGS', 37) },
+  ] },
   'farms-shienar': { place: 'fal-dara', first: 'gone', turns: [
     { from: at('AMoL', 13), is: 'burnt', what: 'The farmland of Shienar is being burned before the Trollocs reach it, and its people are on the road to Tar Valon.', basis: 'book', why: 'We burn it between Fal Dara and Fal Moran, the way the Trollocs come. How much was left standing is a guess.', src: book('AMoL', 13) },
   ] },
