@@ -36,9 +36,8 @@ export function* alcairDal(b: Builder): Generator<void, Found> {
   farWall(wall);
   put(wall);
   yield;
-  // Trodden for centuries, and churned to mud by the only rain anybody ever saw there.
   const path = (pts: P2[], width: number, way: Way = Way.Trodden) => { b.lane(pts, width, way); b.lanes.at(-1)!.lonely = true; };
-  path([[-4, 0], [4, 0]], 380, is === 'broken' ? Way.Dirt : Way.Trodden);
+  path([[-4, 0], [4, 0]], 380);
   path(GORGE.map(([x, z]): P2 => [x, z]), 34);
   if (is !== 'gone') {
     path([[GAP[0], GAP[1]], [-40, 2700], [HOLLOW.x + 60, 3400], [HOLLOW.x, HOLLOW.z]], 30);
