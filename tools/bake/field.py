@@ -10,6 +10,7 @@ from scipy.spatial import cKDTree
 
 import curves
 import json
+import mouths
 import plains
 from curves import Rings, Track, natural
 from isles import LAGOON, REACH, SLOPES, Isles
@@ -92,6 +93,8 @@ class Field:
         self.holes = Rings(self.hole_rings, 420) if self.hole_rings else None
         self.shore = self._shore_tree()
         self.bumps = self._keep_places_dry(pos)
+        self.isles, self.mouths = Isles([]), {}
+        self.mouths = self._open_mouths(by.get("river", []), pos, cities or {})
 
         # ---- Ground
         self.ground = []
@@ -113,7 +116,6 @@ class Field:
                   f.get("type") == "hills", seed_of(f["id"]), drawn, gaps, homes, *self._room_for_arms(f, by, drawn, roads))
             for f in by.get("range", [])])
         self.plains = []
-        self.isles = Isles([])
         self.plains = self._drain_plains(features, courses)
         self.isles = Isles(isles) if not isinstance(isles, Isles) else isles
         self.cliffs = {}
@@ -282,10 +284,16 @@ class Field:
         line[:, 0] = np.unwrap(line[:, 0], period=LAP)
         return natural(line, False, 0.16, seed_of(f["id"]), self.calm)
 
+    def _open_mouths(self, rivers, pos, cities):
+        towns = [(x, y, max(cities.get(p["id"], {}).get("radiusFt", 0) / 6000, LIVED_IN[p["type"]])) for p, (x, y) in zip(self.places, pos) if p["type"] in LIVED_IN]
+        found = {f["id"]: mouths.find(self._drawn_river(f), lambda p: self.shore_miles(wrap_x(p[:, 0]), p[:, 1], 0.5), towns) for f in rivers if not f.get("into")}
+        return {i: m for i, m in found.items() if m}
+
     def _run_rivers(self, feats):
         lines, left = {}, {f["id"]: f for f in feats}
         for f in feats:
-            lines[f["id"]] = curves.roughen(self._drawn_river(f), 0, 1.0, 0)
+            m = self.mouths.get(f["id"])
+            lines[f["id"]] = m.line if m else curves.roughen(self._drawn_river(f), 0, 1.0, 0)
         starts = {}  # an arm of a delta, or a channel round an island, starts on another river
         for i, p in lines.items():
             for j, q in lines.items():
@@ -399,11 +407,6 @@ class Field:
             k = int(np.argmin(np.hypot(*(origin[:, :2] - line[0, :2]).T)))
             line[0, :2], top = origin[k, :2], origin[k, 3]
             x, y = wrap_x(line[:, 0]), line[:, 1]
-        wet = self.shore_miles(x, y, 0.5) <= 0
-        if end is None and wet.any():  # stop at the first water that it doesn't leave again for long
-            inland = np.flatnonzero(~wet)
-            stop = min(len(line) - 1, int(inland[-1]) + 1) if len(inland) else 1
-            line, x, y = line[:stop + 1], x[:stop + 1], y[:stop + 1]
         ground = self._ground_height(x, y, 0.5)
         for width, track in self.passes:
             ground = np.minimum(ground, self._notch(x, y, 0.5, ground, width, track))
@@ -429,8 +432,9 @@ class Field:
         n = int(min(41, 2 * (len(bed) // 4) + 1))
         pad = np.concatenate([np.full(n // 2, bed[0]), bed, np.full(n // 2, bed[-1])])
         bed = np.minimum(np.convolve(pad, np.ones(n) / n, "valid"), bed)
-        bed = np.maximum(bed, end + 0.12 * (run[-1] - run))  # never quite flat
-        left = run[-1] - run
+        mouth = self.mouths.get(f["id"])
+        left = np.maximum((mouth.level if mouth else run[-1]) - run, 0)  # at a mouth the tide comes up the river
+        bed = np.maximum(bed, end + 0.12 * left)  # never quite flat
         bed = np.minimum(bed, end + 3 * left + 0.04 * left ** 2)  # down to exactly the water it joins
         if top is not None:
             bed = np.minimum(bed, top - (top - end) * run / run[-1] * 0.5)
@@ -469,6 +473,7 @@ class Field:
         near = np.abs(s) < 6
         if near.any():
             s[near] += 0.7 * fbm(x[near], y[near], 3.7, step, 21) * smooth(2 - np.abs(s[near]) / 3)
+        s = mouths.wash(self.mouths.values(), x, y, step, s)
         isle = self.isles.shore(x, y, step)
         return np.where(isle > -REACH, np.maximum(s, isle), s)
 
