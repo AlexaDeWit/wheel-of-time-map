@@ -263,9 +263,11 @@ class Field:
             self.passes.append((float(f.get("radiusMiles", 4)) / 2, Track([line], 40)))
 
     def _fill_lakes(self, feats):
+        self.exact = set()
         self.still = {f["id"] for f in feats if f.get("elevFt") is None}  # lakes that no river runs through
         for f in feats:
-            ring = natural(f["ring"], True, 0.15, seed_of(f["id"]), None, 0.5)
+            ring = np.asarray(f["ring"], float) if f.get("exact") else natural(f["ring"], True, 0.15, seed_of(f["id"]), None, 0.5)
+            self.exact |= {f["id"]} if f.get("exact") else set()
             r = Rings([ring], 45)
             level = f.get("elevFt")
             if level is None:

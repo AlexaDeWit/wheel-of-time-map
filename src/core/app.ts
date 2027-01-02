@@ -1,7 +1,8 @@
 import { ColorManagement, PerspectiveCamera, Scene, WebGPURenderer } from 'three/webgpu';
-import type { Ctx, Frame, Layer } from '../contracts';
+import { FEET_PER_MILE, type Ctx, type Frame, type Layer } from '../contracts';
 import flight, { type FlightService } from '../flight';
 import { createBus } from './bus';
+import { caveAt } from './caves';
 import { pageIsOld } from './fresh';
 import { Globe, globe, plainTable, useGlobe } from './globe';
 import { standingFt } from './ground';
@@ -140,9 +141,11 @@ export async function startApp(root: HTMLElement, onLost: () => void, { times = 
     globe!.settle(space.origin, camera.position);
     f.altitudeMiles = camera.position.y;
     // Near and far follow the height above ground, which keeps depth precise from street level to space.
-    const ground = space.toScene(ctx.flight.pos, standingFt(ctx.terrain, ctx.flight.pos)).y;
+    // On a terrace high over the land, that is the ground. Under a roof a wall may be right beside one.
+    const { pos } = ctx.flight, cave = caveAt(pos, (camera.position.y / space.exaggeration) * FEET_PER_MILE), close = cave && cave.roofFt < Infinity ? 1 : open.close;
+    const ground = space.toScene(pos, Math.max(standingFt(ctx.terrain, pos), cave && cave.roofFt === Infinity ? cave.floorFt : -Infinity)).y;
     clear = Math.max(0.001, camera.position.y - ground);
-    camera.near = Math.max(0.0005, clear * 0.05, (camera.position.y - 20) * 0.6) * (1 - open.close) + 0.000075 * open.close; // nothing stands 20 miles tall, so low coasts stay clear of the sea
+    camera.near = Math.max(0.0005, clear * 0.05, (camera.position.y - 20) * 0.6) * (1 - close) + 0.000075 * close; // nothing stands 20 miles tall, so low coasts stay clear of the sea
     camera.far = Math.min(24_000, 400 + camera.position.y * 60);
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();

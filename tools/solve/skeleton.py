@@ -14,6 +14,7 @@ import pathlib
 import sys
 
 import numpy as np
+from scipy.interpolate import CubicSpline
 from scipy.spatial import Voronoi
 
 import design as D
@@ -21,6 +22,7 @@ import design as D
 COMPASS = "N NNE NE ENE E ESE SE SSE S SSW SW WSW W WNW NW NNW".split()
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 LAP = 21900
+ISLES = json.loads((ROOT / "world/isles.json").read_text())
 MOVED_ERR = 60                                      # miles, for a spot set by hand inside what the text allows
 EQUATOR = -3040
 POLES = (EQUATOR - LAP / 4, EQUATOR + LAP / 4)
@@ -46,6 +48,47 @@ def rnd(key):
 
 def r1(p, n=2):
     return [round(float(v), n) for v in p]
+
+
+def lake_round(c, isle):
+    """The shore of a lake with an island in it, in one ring: round the outside, in and out along the spits that the bridges start
+    from, and then from the end of the first spit straight over to the island, round that, and back the same way. That way over has no
+    width, so an even-odd test finds water on both sides of it. A bridge lies over it. See world/isles.json."""
+    def ground(points, along=90, wave=.012, key="shore"):
+        h, r = np.asarray(points, float).T
+        at = np.linspace(0, 360, along * 4, endpoint=False)
+        r = CubicSpline([*h, h[0] + 360], [*r, r[0]], bc_type="periodic")((at - h[0]) % 360 + h[0])
+        g = rnd(f"{isle['lake']} {key}")
+        for n in (5, 9, 14, 23, 37):
+            r = r + r * wave * g.uniform(.5, 1) / (n / 5) ** .6 * np.sin(np.radians(n * at) + g.uniform(0, 7))
+        return at, r
+
+    def spot(heading, miles, aside=0.):
+        a = math.radians(heading)
+        return r1((c[0] + miles * math.sin(a) + aside * math.cos(a), c[1] + miles * math.cos(a) - aside * math.sin(a)), 3)
+    tip_at = (isle["radiusFt"] + 40 + isle["longFt"] - 220) / 6000
+    tip, root = (isle["spit"][k] / 6000 for k in ("tipFt", "rootFt"))
+    at, far = ground(isle["shore"])
+    ways = [b["heading"] for b in isle["bridges"]]
+    turn = lambda a, b: (a - b + 180) % 360 - 180
+    ring = []
+    for n, way in enumerate(ways):
+        end = float(np.interp(way, at, far, period=360))
+        half = lambda m: tip + (root - tip) * min(1, max(0, (m - tip_at) / (end - tip_at))) ** 1.6
+        out = np.linspace(tip_at + .03, end - .12, 7)
+        first = [spot(way, m, -half(m)) for m in out[::-1]] + [spot(way, tip_at, -tip * .8)]
+        last = [spot(way, tip_at, tip * .8)] + [spot(way, m, half(m)) for m in out]
+        if n == 0:  # the way over to the island and back
+            h, r = np.asarray(isle["wall"], float).T
+            around = np.linspace(360, 0, 181)
+            island = [spot(a, (isle["radiusFt"] * float(np.interp(a, h, r, period=360)) + isle["strandFt"]) / 6000) for a in around]
+            first += [spot(way, tip_at), *island, spot(way, tip_at)]
+        ring += first + last
+        until = ways[(n + 1) % len(ways)]
+        span = (until - way) % 360
+        root_at = math.degrees(math.atan2(root + .1, end))
+        ring += [spot(a, r) for a, r in sorted(((a, r) for a, r in zip(at, far) if root_at < (a - way) % 360 < span - root_at), key=lambda p: (p[0] - way) % 360)]
+    return ring
 
 
 def inside(p, ring):
@@ -277,6 +320,8 @@ class Skeleton:
             self.lake(f"thousand-lakes-{k + 1}", (x + 1.5 * d * math.cos(a), y + .6 * d * math.sin(a)), g.uniform(1.5, 4.5), g.uniform(1, 2.2), g.uniform(0, 180), "thousand-lakes")
 
         self.city_lakes()
+        for i, isle in ISLES.items():
+            self.geo(isle["lake"], "lake", ring=lake_round(self.pos[i], isle), exact=True)
 
     def city_lakes(self):
         """The small lakes of Malkier, "like beads on strings": those in its city, and the strings that lead out from it."""
@@ -374,7 +419,7 @@ class Skeleton:
                     rings = lands
                 elif i == "thousand-lakes":
                     rings = [g["ring"] for g in self.geometry if g["id"].startswith("thousand-lakes")]
-                elif i in D.LAKES:
+                elif i in D.LAKES or any(i == isle["lake"] for isle in ISLES.values()):
                     rings = [g["ring"] for g in self.geometry if g["id"] == i]
                 elif pts and len(pts) > 2 and i != "seanchan-dividing-channel":
                     meet, field = self.river["river-mora"][-1][:2], self.pos["field-of-merrilor"]

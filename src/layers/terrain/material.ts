@@ -21,6 +21,8 @@ export interface TerrainUniforms {
   eye: UniformNode<'vec3', Vector3>;
   /** Scene x and z of a hole that may go below the sea and yet is no sea, and how many miles round it are dry. */
   hollow: UniformNode<'vec3', Vector3>;
+  /** Scene x and z of a shallow cave, and how many miles round it no flap may hang down: see core/caves.ts. */
+  cave: UniformNode<'vec3', Vector3>;
 }
 
 const hash = (p: V2): F => {
@@ -37,7 +39,7 @@ function wander(at: V2): V2 {
 }
 
 /** `grid` is the number of cells along a patch. */
-export function terrainMaterial(style: StylePack, { height, ground, cover, eye, hollow }: TerrainUniforms, grid: number): NodeMaterial {
+export function terrainMaterial(style: StylePack, { height, ground, cover, eye, hollow, cave }: TerrainUniforms, grid: number): NodeMaterial {
   const colours = uniformArray(Object.values(style.biomeColor).map((c) => new Color(c)), 'color');
   const colourOf = (b: Node<'int'>) => colours.element(b) as unknown as V3;
   /** 0 = this tile's own shape, 1 = its parent's. */
@@ -62,7 +64,7 @@ export function terrainMaterial(style: StylePack, { height, ground, cover, eye, 
   const xz = vec2(clamp(loose.x, clip.x, clip.y), loose.y), g = xz.sub(patch.xy).div(cell);
   const ownAt = own.xy.add(g.mul(own.z)), farAt = far.xy.add(g.mul(far.z)), m = towardParent(xz, patch.w, more.z);
   const elev = mix(smooth(height, ownAt, own.w).r.add(more.x), smooth(height, farAt, far.w).r.add(more.y), m);
-  const drop = max(positionGeometry.z, step(cell.mul(2), past)).mul(cell).mul(float(grid * SKIRT));
+  const drop = max(positionGeometry.z.mul(step(cave.z, length(xz.sub(cave.xy)))), step(cell.mul(2), past)).mul(cell).mul(float(grid * SKIRT));
   // The sea's own disc ends, and from there on the ground itself is dyed as water. See water/sea.ts.
   const away = smoothstep(DISC * 0.35, DISC * 0.8, length(vec3(xz.x.sub(eye.x), eye.y, xz.y.sub(eye.z)))).mul(step(hollow.z, length(xz.sub(hollow.xy))));
   const shown = max(elev, elev.mul(float(1).sub(away))), scene = vec3(xz.x, shown.div(6000).mul(sceneUniforms.uExaggeration), xz.y);

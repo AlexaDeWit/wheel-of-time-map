@@ -1,6 +1,7 @@
 // Leads roads to the great bridges. A landmark's bridge stands where the landmark puts it, so a road to a town behind
 // one has to go to the bridge's own end, straight over it, and on. See docs/WORLD.md, "Roads".
 import { FEET_PER_MILE, type Line, type World, type XY } from '../../src/contracts';
+import { isleBridges } from '../../src/core/isles';
 import { padsOf } from '../../src/core/pads';
 import type { PlacedLandmark } from '../../src/landmarks/kit';
 import { standAt } from '../../src/layers/landmarks/place';
@@ -16,6 +17,7 @@ export function bridgesOf(world: World): Bridge[] {
   const out: Bridge[] = [], lap = world.meta.xMax - world.meta.xMin, rivers = world.lines.filter((l) => l.type === 'river');
   const at = (id?: string) => world.places.find((p) => p.id === id)?.pos;
   for (const pad of padsOf(world).values()) for (const { outer, inner, town, village } of pad.bridges ?? []) out.push({ outer, inner, town, village: at(village) });
+  out.push(...isleBridges(world));
   for (const place of world.places) {
     const model = place.landmark && models[`../../src/landmarks/${place.landmark}/index.ts`]?.default;
     if (!model || model.river !== 'span') continue;
