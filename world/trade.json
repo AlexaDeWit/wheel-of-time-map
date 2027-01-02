@@ -1,5 +1,5 @@
 {
-  "about": "Who sails where. Each route names its rivers in the order they are travelled, where it starts and ends, and how many of each kind of vessel ply it. The kinds are those of src/kits/ships. `slot` is the first of the lanes side by side that it takes, from the middle of the river outwards, one for each kind: routes that share water must not share lanes. `past` is how many miles below its first town a route starts. `sea` is the same for the open sea, whose lanes the bake finds round the land; `fromRiver` is the river by which ships first come down to it. Under `unbridged` are the crossings where the map would draw a plain bridge in the way of ships, and must not. The books tell what sails where. All numbers are ours, as is every single vessel.",
+  "about": "Who sails where. Each route names its rivers in the order they are travelled, where it starts and ends, and how many of each kind of vessel ply it. The kinds are those of src/kits/ships. `slot` is the first of the lanes side by side that it takes, from the middle of the river outwards, one for each kind: routes that share water must not share lanes. `past` is how many miles below its first town a route starts. `sea` is the same for the open sea, whose lanes the bake finds round the land; `fromRiver` is the river by which ships first come down to it. Under `unbridged` are the crossings where the map would draw a plain bridge in the way of ships, and must not. `roads` says how many merchants' trains and lone riders are on each 100 miles of a road, how many wagons a train has, and how many guards. Farm carts go by the size of the towns along it. The silk path and the quarry road stay empty. The books tell what travels where. All numbers are ours, as is every single vessel and wagon.",
   "routes": [
     {"id": "tar-valon-tear", "rivers": ["river-erinin"], "from": "tar-valon", "to": "tear-city", "slot": 0, "ships": {"runner": 220, "spray": 200, "tub": 200}, "basis": "told",
       "src": [{"book": "TDR", "ch": 26, "note": "a list of trading ships on the river, with the days they leave Tar Valon and reach Tear"}, {"book": "LoC", "ch": 5, "note": "bluff craft with square sails and narrow, quick ones with slanted sails go by off Maerone"}]},
@@ -53,5 +53,35 @@
     {"id": "whitebridge", "river": "river-arinelle", "near": "whitebridge", "up": 7, "down": 7, "boats": 24, "basis": "told", "src": [{"book": "EotW", "ch": 26, "note": "many small boats work the river by the town, some with nets"}]},
     {"id": "remen", "river": "river-manetherendrelle", "near": "remen", "up": 6, "down": 6, "boats": 12, "basis": "inferred", "src": [], "why": "As at Tar Valon."},
     {"id": "ebou-dar", "river": "river-eldar", "near": "ebou-dar", "up": 14, "down": 2, "boats": 34, "basis": "inferred", "src": [{"book": "ACoS", "ch": 17, "note": "the city has a guild of fishermen"}], "why": "The guild is told. That some of them work the river is ours."}
+  ],
+  "roads": [
+    {"id": "caemlyn-road", "trains": 8, "wagons": [6, 14], "guards": 6, "riders": 5, "basis": "told",
+      "src": [{"book": "EotW", "ch": 31, "note": "merchants' wagons, carts and riders go by on the road to Caemlyn"}, {"book": "EotW", "ch": 32, "note": "merchants' trains with their guards stop at Four Kings"}]},
+    {"id": "lugard-caemlyn-road", "trains": 8, "wagons": [6, 14], "guards": 6, "riders": 5, "basis": "inferred",
+      "src": [{"book": "TFoH", "ch": 11, "note": "Lugard is full of the wagon trains of many lands"}]},
+    {"id": "tar-valon-road", "trains": 7, "wagons": [6, 14], "guards": 6, "riders": 5, "basis": "inferred",
+      "src": [{"book": "TDR", "ch": 45, "note": "wagon trains and people on foot make for Caemlyn"}]},
+    {"id": "silver-road", "trains": 7, "wagons": [6, 16], "guards": 6, "riders": 4, "basis": "told",
+      "src": [{"book": "TFoH", "ch": 11, "note": "trains from Illian and elsewhere meet at Lugard"}, {"book": "ACoS", "ch": 41, "note": "trains of wagons leave Illian"}, {"book": "TPoD", "ch": 21, "note": "the road from Illian to Lugard carries the inland trade for the west"}]},
+    {"id": "maradon-road", "trains": 3, "wagons": [6, 12], "guards": 8, "riders": 3, "basis": "inferred"},
+    {"id": "borderlands-road", "trains": 5, "wagons": [6, 12], "guards": 8, "riders": 4, "basis": "inferred",
+      "src": [{"book": "NS", "ch": 15, "note": "trains of merchants' wagons with mounted guards near Canluum"}]},
+    {"id": "canluum-road", "trains": 8, "wagons": [6, 14], "guards": 8, "riders": 5, "basis": "told",
+      "src": [{"book": "NS", "ch": 15, "note": "ox-carts, and trains of tall canvas-topped wagons with mounted guards, on the road by Canluum"}, {"book": "NS", "ch": 21, "note": "more of them on the way to Chachin"}]},
+    {"id": "great-north-road", "trains": 5, "wagons": [8, 20], "guards": 8, "riders": 4, "basis": "inferred",
+      "src": [{"book": "KoD", "ch": 6, "note": "a merchant's train of about twenty wagons with six-horse teams near Jurador"}]},
+    {"id": "gold-road", "trains": 5, "wagons": [6, 14], "guards": 6, "riders": 4, "basis": "inferred"},
+    {"id": "illian-tear-road", "trains": 3, "wagons": [6, 12], "guards": 8, "riders": 3, "basis": "inferred"},
+    {"id": "maerone-tear-road", "trains": 5, "wagons": [8, 20], "guards": 8, "riders": 3, "basis": "inferred",
+      "src": [{"book": "TFoH", "ch": 51, "note": "grain goes from Tear to Cairhien by wagon"}]},
+    {"id": "jangai-road", "trains": 3, "wagons": [6, 12], "guards": 8, "riders": 3, "basis": "inferred",
+      "src": [{"book": "ACoS", "ch": 4, "note": "ox-carts with the drivers walking beside them come to Cairhien"}]},
+    {"id": "jehannah-road", "trains": 3, "wagons": [6, 12], "guards": 8, "riders": 3, "basis": "inferred"},
+    {"id": "erinin-road", "trains": 5, "wagons": [6, 12], "guards": 6, "riders": 4, "basis": "inferred"},
+    {"id": "baerlon-taren-ferry-road", "trains": 2, "wagons": [4, 8], "guards": 2, "riders": 3, "basis": "inferred",
+      "src": [{"book": "EotW", "ch": 13, "note": "wagons and ox-carts crowd the streets of Baerlon"}]},
+    {"id": "kremer-road", "trains": 1, "wagons": [5, 9], "guards": 8, "riders": 2, "basis": "inferred"},
+    {"id": "north-road", "trains": 0, "wagons": [0, 0], "guards": 0, "riders": 3, "basis": "inferred"},
+    {"id": "old-road", "trains": 0, "wagons": [0, 0], "guards": 0, "riders": 3, "basis": "inferred"}
   ]
 }
