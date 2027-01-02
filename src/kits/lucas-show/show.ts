@@ -117,8 +117,8 @@ export const show: Building = {
 /** The show at its largest. On the map the animals live and the show is on, so that `cast` takes those who stand still here. */
 export function grand(b: Raise, cast?: Cast) {
     wall(b, cast);
-    for (let z = 236; z > -226; z -= 27) b.put('yard', EARTH[0], street(z), 0.02 + (z % 2) * 0.01, z, { size: [94, 0.1, 62], turn: b.between(-0.2, 0.2), seen: 0 });
-    b.put('yard', EARTH[0], 0, 0.01, 270, { size: [90, 0.1, 60], seen: 0 });
+    if (!cast) for (let z = 236; z > -226; z -= 27) b.put('yard', EARTH[0], street(z), 0.02 + (z % 2) * 0.01, z, { size: [94, 0.1, 62], turn: b.between(-0.2, 0.2), seen: 0 });
+    if (!cast) b.put('yard', EARTH[0], 0, 0.01, 270, { size: [90, 0.1, 60], seen: 0 });
     const room = new Room();
     // Luca's own, and the few others the novels know.
     const mid = b.from(-8, 0, -8, Math.PI / 2 + 0.06), big: Fittings = { size: 1.3, long: 1.15, windows: false, shafts: 'up', stove: RED }, all = { size: [24 * 1.3 * 1.15, 15 * 1.3, 10.4 * 1.3] as const };
@@ -135,7 +135,7 @@ export function grand(b: Raise, cast?: Cast) {
     cast?.add(b.from(-142, 0, 176, 0.04), 'ropewalker', 0, 0, -Math.PI / 2, 30.2).crowd(b.from(-142, 0, 150, 0.04), 44, 20, -0.7, 0.7);
     lay(b.from(100, 0, 104, 0.5), 'egg-wheel', ASH, 0, 0, 0, { seen: 0 }); room.hold(100, 104, 19);
     lay(b.from(-118, 0, 122, -0.15), 'slack-rope', ASH, 0, 0, 0, { seen: 0 }); room.hold(-130, 122, 16).hold(-104, 122, 16);
-    const herd = b.from(150, 0, 192); herd.put('yard', GROUND, 0, 0.02, 0, { size: [96, 0.1, 66], seen: 0 }); for (const x of [-34, 0, 34]) room.hold(150 + x, 192, 32);
+    const herd = b.from(150, 0, 192); if (!cast) herd.put('yard', GROUND, 0, 0.02, 0, { size: [96, 0.1, 66], seen: 0 }); for (const x of [-34, 0, 34]) room.hold(150 + x, 192, 32);
     if (cast) { boars(herd, cast); cast.crowd(b.from(150, 0, 192, Math.PI / 2), 45, 16, -0.6, 0.6); } else { lay(herd.from(-16, 0, 6, 2.7), 'beast-boar-horse', HIDE, 0, 0, 0, { seen: 0 }); lay(herd.from(14, 0, -8, 2.1), 'beast-boar-horse-cow', HIDE, 0, 0, 0, { seen: 0, shade: 1.1 }); lay(herd.from(21, 0, 9, 2.6), 'beast-boar-horse-calf', HIDE, 0, 0, 0, { seen: 0, shade: 1.2 }); }
     for (const s of [-1, 1]) for (let i = 0; i < 8; i++) lay(herd, 'crowd-rope', HEMP, -40 + i * 11, 0, s * 27, { size: [11, undefined, undefined], seen: 3 }); lay(herd.from(-38, 0, -14), 'hay', STRAW, 0, 0, 0, { seen: 0 }); lay(herd.from(38, 0, -16), 'trough', OAK, 0, 0, 0, { seen: 3 });
     // Along the street: stages, and between them wagons and tents.

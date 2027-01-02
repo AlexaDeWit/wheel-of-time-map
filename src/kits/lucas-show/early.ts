@@ -17,6 +17,7 @@ export function clearing(b: Raise, cast: Cast) {
   lay(b.from(-62, 0, -40, 0.15), 'highwalk', ASH, 0, 0, 0, { seen: 0 }); for (const x of [-116, -89, -62, -35, -8]) room.hold(x, -40 + (x + 62) * 0.15, 14);
   const herd = b.from(74, 0, 66, -0.5); room.hold(74, 66, 40); boars(herd, cast); lay(herd.from(-30, 0, -10), 'hay', STRAW, 0, 0, 0, { seen: 0 });
   CAGED.forEach((w, i) => { const a = -0.62 + i * 0.3, x = 150 * Math.cos(a), z = 128 * Math.sin(a); cage(b.from(x, 0, z, a + Math.PI / 2), w, [RED, GREEN, YELLOW, SKY, ORANGE][i]); room.hold(x, z, 17); });
+  room.hold(0, 132, 17); // the way out to the road
   for (let i = 0; i < 19; i++) { // wagons in a ragged ring, and some tents among them
     const a = 0.95 + i * 0.235, x = (152 + b.between(-14, 16)) * Math.cos(a), z = (126 + b.between(-10, 16)) * Math.sin(a); if (!room.take(x, z, 15)) continue;
     if (i % 5 === 3) tent(b.from(x, 0, z, a + Math.PI / 2)); else if (i % 7 === 5) freight(b.from(x, 0, z, a + Math.PI / 2)); else home(b.from(x, 0, z, a + Math.PI / 2 + b.between(-0.3, 0.3)));

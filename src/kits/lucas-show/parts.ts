@@ -9,7 +9,7 @@ const form = (size: Form['size'], draw: (m: Model, rich: boolean) => void, more:
 // ---------- The banner ----------
 const LONG = 84, TALL = 13, WORD = 40;
 /** How the wind moves it. It hangs a little between its poles. */
-const blow = (x: number, y: number) => 0.4 * Math.sin(x * 0.21) * Math.cos((x / LONG) * Math.PI) + 0.02 * y;
+const blow = (x: number, y: number) => 0.3 * Math.sin(x * 0.21) * Math.cos((x / LONG) * Math.PI) + 0.02 * y;
 const sag = (x: number) => -1.1 * Math.cos((x / LONG) * Math.PI);
 /** Capitals on a field 4 wide and 6 high, each as lines through points. Ours, and only those the name needs. */
 const ABC: Record<string, P[][]> = {
@@ -18,7 +18,7 @@ const ABC: Record<string, P[][]> = {
   R: [[[0, 0], [0, 6], [2.8, 6], [3.8, 5.2], [3.8, 3.9], [2.8, 3], [0, 3]], [[2, 3], [4, 0]]], D: [[[0, 0], [0, 6], [2.5, 6], [4, 4.5], [4, 1.5], [2.5, 0], [0, 0]]], T: [[[0, 6], [4, 6]], [[2, 6], [2, 0]]], E: [[[3.8, 6], [0, 6], [0, 0], [3.8, 0]], [[0, 3], [3, 3]]],
   I: [[[2, 0], [2, 6]]], H: [[[0, 0], [0, 6]], [[4, 0], [4, 6]], [[0, 3], [4, 3]]], O: [[[1.1, 0], [0, 1.4], [0, 4.6], [1.1, 6], [2.9, 6], [4, 4.6], [4, 1.4], [2.9, 0], [1.1, 0]]], W: [[[0, 6], [1, 0], [2, 4.4], [3, 0], [4, 6]]], '’': [[[2, 6.3], [1.6, 4.6]]],
 };
-const WIDE: Record<string, number> = { I: 2.4, '’': 1.8, ' ': 2.6 };
+const WIDE: Record<string, number> = { L: 3, I: 2.4, '’': 1.8, ' ': 2.6 };
 /** A line of them with its middle at x = 0, its foot at y, `h` high. */
 function write(m: Model, text: string, y: number, h: number, rich: boolean) {
   const k = h / 6, step = (c: string) => ((WIDE[c] ?? 4) + 1.5) * k, all = [...text].reduce((s, c) => s + step(c), -1.5 * k);
@@ -26,20 +26,20 @@ function write(m: Model, text: string, y: number, h: number, rich: boolean) {
   for (const c of text) {
     const off = c === 'I' || c === '’' ? 1 : 0;
     for (const line of ABC[c] ?? []) for (let i = 1; i < line.length; i++) {
-      const [a, b] = [line[i - 1], line[i]].map(([u, v]): P => [x + (u - off) * k, y + v * k + sag(x)]), q = bar(a, b, 0.95 * k).map(([u, v]): V => [u, v, blow(u, v) + 0.14]);
+      const [a, b] = [line[i - 1], line[i]].map(([u, v]): P => [x + (u - off) * k, y + v * k + sag(x)]), q = bar(a, b, 0.95 * k).map(([u, v]): V => [u, v, blow(u, v) + 0.24]);
       m.at(1).quad(q[0], q[1], q[2], q[3]);
     }
     x += step(c);
   }
 }
 /** From afar each line of letters is a few short bars. */
-const words = (m: Model, spans: readonly (readonly [number, number])[], y: number, h: number) => { for (const [a, b] of spans) { const n = Math.max(1, Math.round((b - a) / 7)); for (let i = 0; i < n; i++) { const x0 = a + ((b - a) * i) / n, x1 = a + ((b - a) * (i + 0.8)) / n, p = (x: number, v: number): V => [x, v + sag(x), blow(x, v) + 0.14]; m.at(1).quad(p(x0, y), p(x1, y), p(x1, y + h * 0.3), p(x0, y + h * 0.3)).quad(p(x0, y + h * 0.66), p(x1, y + h * 0.66), p(x1, y + h), p(x0, y + h)); } } };
+const words = (m: Model, spans: readonly (readonly [number, number])[], y: number, h: number) => { for (const [a, b] of spans) { const n = Math.max(1, Math.round((b - a) / 7)); for (let i = 0; i < n; i++) { const x0 = a + ((b - a) * i) / n, x1 = a + ((b - a) * (i + 0.8)) / n, p = (x: number, v: number): V => [x, v + sag(x), blow(x, v) + 0.24]; m.at(1).quad(p(x0, y), p(x1, y), p(x1, y + h * 0.3), p(x0, y + h * 0.3)).quad(p(x0, y + h * 0.66), p(x1, y + h * 0.66), p(x1, y + h), p(x0, y + h)); } } };
 
 // ---------- The way in ----------
 const GATE = { w: 50, h: 21, hole: 14, top: 16 };
 const hole = (t: number, grow = 0): V => { const a = Math.PI * (1 - t), s = Math.sin(a), low = 7; return t <= 0 || t >= 1 ? [(t <= 0 ? -1 : 1) * (GATE.hole + grow), 0, 0] : [(GATE.hole + grow) * Math.cos(a), low + (GATE.top - low + grow) * s, 0]; };
 function gate(m: Model, rich: boolean) {
-  const n = rich ? 18 : 6, edge = (t: number): V => { const a = Math.PI * (1 - t), c = Math.cos(a), s = Math.sin(a), k = 1 / Math.max(Math.abs(c) * 0.86, s); return [(GATE.w / 2) * Math.max(-1, Math.min(1, c * k)), t <= 0 || t >= 1 ? 0 : 5 + (GATE.h - 5) * Math.min(1, s * k) * (0.86 + 0.14 * s), 0]; };
+  const n = rich ? 18 : 6, edge = (t: number): V => { const a = Math.PI * (1 - t), c = Math.cos(a), s = Math.sin(a), k = 1 / Math.max(Math.abs(c) * 0.86, s); return [(GATE.w / 2) * Math.max(-1, Math.min(1, c * k)), t <= 0 || t >= 1 ? 0 : 5 + (GATE.h - 5) * Math.min(1, s * k) * (0.86 + 0.24 * s), 0]; };
   for (let i = 0; i < n; i++) cloth(m, 1, rich ? 4 : 1, (u, v) => { const a = hole((i + u) / n), b = edge((i + u) / n), k = rich ? 0.08 * Math.sin(v * Math.PI) * Math.sin(i * 2.1 + u) : 0; return [a[0] + (b[0] - a[0]) * v, a[1] + (b[1] - a[1]) * v, k]; }, 0.95 + 0.06 * (i % 2));
 }
 /** A band round the opening, and a fringe under it. */
@@ -118,10 +118,10 @@ const bunting = (odd: number) => (m: Model, rich: boolean) => {
 
 export const show: Forms = {
   /** The cloth between two poles, and the name on it. */
-  'show-banner': form([LONG, TALL, 1.8], (m, rich) => { const at = (u: number, v: number): V => { const x = (u - 0.5) * LONG, y = v * TALL; return [x, y + sag(x) + 0.5 * (rich && v < 0.05 ? Math.abs(Math.sin(u * 40)) : 0), blow(x, y)]; }; cloth(m, rich ? 40 : 8, rich ? 4 : 1, at, (u, v) => 0.97 + 0.07 * Math.cos(u * 17.6 + v)); }),
+  'show-banner': form([LONG, TALL, 1.8], (m, rich) => { const at = (u: number, v: number): V => { const x = (u - 0.5) * LONG, y = v * TALL; return [x, y + sag(x) + 0.5 * (rich && v < 0.05 ? Math.abs(Math.sin(u * 40)) : 0), blow(x, y)]; }; cloth(m, rich ? 40 : 20, rich ? 4 : 1, at, (u, v) => 0.97 + 0.07 * Math.cos(u * 17.6 + v)); }),
   'show-letters': form([LONG, TALL, 1.8], (m, rich) => { if (rich) { write(m, 'VALAN LUCA’S', 7, 4.2, true); write(m, 'GRAND TRAVELING SHOW', 2.1, 3.3, true); } else { words(m, [[-23, -3], [-0.3, 21]], 7, 4.2); words(m, [[-30, -14.3], [-11, 13.8], [17, 30]], 2.1, 3.3); } }, { keep: 1.5 }),
   /** What the show had before it could afford the banner: a wide board of cloth with one line on it, to be read from both sides. */
-  'show-sign': form([WORD, 6.4, 1.8], (m, rich) => { const at = (u: number, v: number): V => { const x = (u - 0.5) * WORD, y = v * 6.4; return [x, y + sag(x), blow(x, y)]; }; cloth(m, rich ? 20 : 5, rich ? 3 : 1, at, (u) => 0.97 + 0.06 * Math.cos(u * 11)); }),
+  'show-sign': form([WORD, 6.4, 1.8], (m, rich) => { const at = (u: number, v: number): V => { const x = (u - 0.5) * WORD, y = v * 6.4; return [x, y + sag(x), blow(x, y)]; }; cloth(m, rich ? 20 : 10, rich ? 3 : 1, at, (u) => 0.97 + 0.06 * Math.cos(u * 11)); }),
   'show-sign-name': form([WORD, 6.4, 1.8], (m, rich) => { if (rich) write(m, 'VALAN LUCA', 1.3, 3.9, true); else words(m, [[-16, -2.4], [1.6, 15.6]], 1.3, 3.9); }, { keep: 1.5 }),
   'show-gate': form([GATE.w, GATE.h, 1], gate), 'show-gate-trim': form([GATE.w, GATE.h, 1], gateTrim),
   'gold-stars': wagon(stars, 1), 'silver-moons': wagon(moons, 0.6),
