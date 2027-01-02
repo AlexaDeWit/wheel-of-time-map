@@ -21,7 +21,7 @@ export function avendesora(tree: Raise, burnt = false) {
 /** One of the hundreds of things that lie about the plaza, each of which may do anything at all. */
 export function curio(at: Raise) {
   const r = at.rng(), k = at.between(0.8, 1.25), any = at.pick([CRYSTAL, MARBLE, BRONZE, ROCK, IRON, GOLD, SEA]);
-  if (r < 0.34) { const h = at.between(5.6, 6.4) * at.pick([1, 1, 0.75, 0.55]); at.put('statue', at.pick([MARBLE, ROCK, CRYSTAL, BRONZE]), 0, 0, 0, { size: [h * 0.46, h, h * 0.46], shade: 0.9 }); }
+  if (r < 0.34) { const h = at.between(5.6, 6.4) * at.pick([1, 1, 0.75, 0.64]); at.put('statue', at.pick([MARBLE, ROCK, CRYSTAL, BRONZE]), 0, 0, 0, { size: [h * 0.46, h, h * 0.46], shade: 0.9 }); }
   else if (r < 0.43) at.put('plinth', CRYSTAL, 0, 0, 0, { size: [2 * k, 3 * k, 2 * k] });
   else if (r < 0.53) at.put('thing-spire', at.pick([CRYSTAL, CRYSTAL, SKY, SEA]), 0, 0, 0, { size: [2.6, 6 * k, 2.6], shade: 1.1 });
   else if (r < 0.61) at.put('thing-frame', GOLD, 0, 0, 0, { shade: 1.05 }).put('thing-glass', at.pick([CRYSTAL, SKY, SEA]), 0, 0.75, 0, { shade: 1.1, seen: 2.5 });

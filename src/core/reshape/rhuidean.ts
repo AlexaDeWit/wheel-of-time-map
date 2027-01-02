@@ -111,7 +111,7 @@ const shore = () => Array.from({ length: 180 }, (_, i): [number, number] => {
 });
 
 export const rhuidean: Form = {
-  reach: FAR, subject: 'rhuidean',
+  reach: FAR / 0.97, subject: 'rhuidean',
   lake: { ring: shore, levelFt: LAKE_FT, bedFt: -230, full: (state) => state !== 'fog' },
   shape(x, z, state, baseFt, out) {
     const r = Math.hypot(x, z * 0.97);

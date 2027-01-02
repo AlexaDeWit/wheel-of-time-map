@@ -77,7 +77,6 @@ export function* rhuidean(b: Builder): Generator<void, { streets: Street[]; stan
     slab(0, 2, half * 2 + 8, -deep - 2, 0.16, half);
     // Three ledges to a side, darker the deeper they are.
     for (const s of [-1, 1]) for (let k = 0; k < 3; k++) { const top = [0.4, 0.3 + 0.14 * hash(i, s + 5, 74), 0.62 + 0.12 * hash(i, s + 5, 75)][k] * (k ? deep : 1), out = [half + 4, half - 1.5, half - 4.5 * hash(i, s + 5, 76) - 3.5][k]; slab(s * out, deep - top, 9, -deep, [0.52, 0.36, 0.24][k] * (0.9 + 0.2 * hash(i, s + 5, 77 + k)), k ? 2 : half * 0.9); }
-    b.ground.take(x, z, long + 20, half * 2 + 46, way);
   }
 
   // ---------- What has a name
@@ -117,10 +116,12 @@ export function* rhuidean(b: Builder): Generator<void, { streets: Street[]; stan
   const lot = (x: number, z: number, turn: number, seed: number) => {
     const v = (hashText(`${seed} fate`) % 1000) / 1000, worst = 0.5 + 0.5 * Math.sin(x / 1900 + 1) * Math.cos(z / 1600 + 0.4), near = riftAway(x, z) < 230, empty = hashText(`${seed} lot`) % 100;
     const fate: Fate = !lake ? 'whole' : v < 0.1 + 0.3 * worst || (near && v < 0.75) ? 'heap' : v < 0.28 + 0.36 * worst ? 'marred' : 'whole';
-    if (empty < 7) { if (b.ground.free(x, z, 300, 200, turn)) { b.ground.take(x, z, 300, 200, turn); b.build(begun(kit.parts, seed), x, z, turn); } return; }
+    if (empty < 7) { if (b.ground.free(x, z, 300, 200, turn) && apart(x, z, 190)) { b.ground.take(x, z, 300, 200, turn); b.build(begun(kit.parts, seed), x, z, turn); } return; }
     const { parts, ground: [w, d] } = nameless(kit.parts, seed, fate);
     if (!dry(x, z) || !b.ground.free(x, z, w, d, turn)) return;
     b.ground.take(x, z, w, d, turn);
+    // What stood over the rift has gone into it.
+    if (lake && riftAway(x, z) < 40 + 0.42 * Math.hypot(w, d)) return;
     // Those who live there have cleared much of it by the last books, and dug gardens where it lay.
     if (fate === 'heap' && healed && heaps++ % 2) { garden(x, z, w * 0.8, d * 0.8, turn, seed); return; }
     b.build(parts, x, z, turn);

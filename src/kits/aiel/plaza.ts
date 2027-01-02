@@ -40,7 +40,7 @@ export const plaza: Forms = {
   'thing-frame': thing([4.4, 3.2, 1.2], (m, rich) => { for (const s of [-1, 1]) m.at(1).box(s * 2 - 0.2, 0, -0.2, s * 2 + 0.2, 3, 0.2, 'b').at(0.9).box(s * 2 - 0.25, 0, -0.6, s * 2 + 0.25, 0.25, 0.6, 'b'); m.at(1.1).box(-2.2, 2.9, -0.2, 2.2, 3.2, 0.2).at(0.95).box(-1.8, 0.5, -0.12, 1.8, 0.75, 0.12); if (rich) for (const x of [-0.9, 0, 0.9]) m.at(1.05).box(x - 0.06, 0.75, -0.06, x + 0.06, 2.9, 0.06, 'tb'); }),
   'thing-glass': thing([3.6, 2.2, 0.2], (m, rich) => { const n = rich ? 4 : 1; for (let i = 0; i < n; i++) { const a = -1.8 + (i * 3.6) / n, b = a + 3.6 / n; m.at(0.85 + 0.35 * chance(i, 451)).box(a, 0, -0.05, b, 2.15, 0.05, 'lrtb'); } }),
   'thing-hoop': thing([6.4, 6.6, 0.6], (m, rich) => hoop(m, 3.2, 3, 0.4, rich ? 26 : 10)),
-  'thing-rods': thing([2, 7, 2], (m, rich) => { for (let i = 0; i < (rich ? 7 : 3); i++) { const a = i * 2.4, r = 0.25 + 0.1 * i; m.at(0.9 + 0.05 * (i % 4)).beam([r * Math.cos(a), 0, r * Math.sin(a)], [1.7 * r * Math.cos(a + 0.6), 3.4 + 0.5 * i, 1.7 * r * Math.sin(a + 0.6)], 0.16, 0.16); } }),
+  'thing-rods': thing([2, 7, 2], (m) => { for (let i = 0; i < 7; i++) { const a = i * 2.4, r = 0.25 + 0.1 * i; m.at(0.9 + 0.05 * (i % 4)).beam([r * Math.cos(a), 0, r * Math.sin(a)], [1.7 * r * Math.cos(a + 0.6), 3.4 + 0.5 * i, 1.7 * r * Math.sin(a + 0.6)], 0.16, 0.16); } }),
   'thing-ball': thing([3, 4.4, 3], (m, rich) => m.at(0.9).lathe([[0.9, 0], [0.45, 0.5], [0.4, 1.5]], rich ? 10 : 5).at(1.05).lathe(rich ? [[0.4, 1.5], [1.1, 1.9], [1.5, 2.9], [1.1, 3.95], [0, 4.4]] : [[0.4, 1.5], [1.5, 2.9], [0, 4.4]], rich ? 14 : 6)),
   'thing-coil': thing([3, 5, 3], (m, rich) => { const n = rich ? 30 : 12, p = (i: number): V => { const a = (i / n) * TAU * 2.5, r = 1.3 - (0.9 * i) / n; return [r * Math.cos(a), 0.2 + (4.6 * i) / n, r * Math.sin(a)]; }; for (let i = 0; i < n; i++) m.at(0.92 + 0.14 * (i % 2)).beam(p(i), p(i + 1), 0.3, 0.3, i === n - 1); }),
   'thing-slab': thing([3.4, 4.6, 1.2], (m, rich) => { m.at(1).box(-1.6, 0, -0.5, 1.6, 4.5, 0.5, 'b'); if (rich) for (let i = 0; i < 9; i++) m.at(0.72).quad([-1.2 + (i % 3) * 0.9, 0.9 + Math.floor(i / 3) * 1.1, 0.53], [-0.7 + (i % 3) * 0.9, 0.9 + Math.floor(i / 3) * 1.1, 0.53], [-0.7 + (i % 3) * 0.9, 1.6 + Math.floor(i / 3) * 1.1, 0.53], [-1.2 + (i % 3) * 0.9, 1.6 + Math.floor(i / 3) * 1.1, 0.53]); }),
@@ -54,10 +54,10 @@ export const plaza: Forms = {
   /** A young man who lifts a horn over his head. */
   'youth-horn': { size: [5, 16.2, 4], stretch: 1.5, ...both((m, rich) => { figure(m, rich, 0, 0, 12, [[0.9, 12.6, 0.5], [0.3, 12.2, -0.5]]); m.at(1.06); const n = rich ? 9 : 5, line: readonly (readonly [number, number, number])[] = [[-0.9, 11.9, 0.16], [0.1, 12.5, 0.24], [0.9, 13.6, 0.42], [HORN[0], HORN[1], 0.85]], p = (j: number, i: number): V => { const a = ((i % n) / n) * TAU, [x, y, r] = line[j]; return [x + r * Math.cos(a) * 0.75, y - r * Math.cos(a) * 0.66, r * Math.sin(a)]; }; m.lined((w) => { for (let j = 1; j < line.length; j++) for (let i = 0; i < n; i++) w.quad(p(j - 1, i + 1), p(j - 1, i), p(j, i), p(j, i + 1)); }, 0.6); }) },
   /** The fan of water that his horn throws. */
-  'horn-fan': { size: [22, 22, 22], stretch: 1.5, ...both((m, rich) => { const n = rich ? 11 : 6; for (let i = 0; i < n; i++) { const a = (i / n) * TAU; arc(m, HORN, [HORN[0] + 8.6 * Math.cos(a), 2, 8.6 * Math.sin(a)], 9, 0.5, rich ? 8 : 4); } }) },
+  'horn-fan': { size: [22, 22, 22], stretch: 1.5, ...both((m, rich) => { const n = rich ? 11 : 7; for (let i = 0; i < n; i++) { const a = (i / n) * TAU; arc(m, HORN, [HORN[0] + 8.6 * Math.cos(a), 2, 8.6 * Math.sin(a)], 9, 0.5, rich ? 8 : 2); } }) },
   /** Two women of stone who smile and hold out their hands, and water falls from between their fingers. */
   'women-two': { size: [9, 11.6, 6], stretch: 1.5, ...both((m, rich) => { for (const [x, z] of PAIR) figure(m, rich, x, z, 11.4, [[x + Math.sign(x) * 1.7, 8.2, 1.9], [x - Math.sign(x) * 0.9, 8.5, 2.2]]); }) },
-  'hands-spray': { size: [20, 10, 20], stretch: 1.5, ...both((m, rich) => { for (const [x] of PAIR) for (const [hx, hy, hz] of [[x + Math.sign(x) * 1.8, 8.3, 2.1], [x - Math.sign(x) * 0.8, 8.6, 2.4]] as const) for (let i = 0; i < (rich ? 4 : 2); i++) arc(m, [hx, hy, hz], [hx + (i - 1.5) * 2.2 + Math.sign(x), 2, hz + 5 + chance(i, 453) * 2], 0.9, 0.34, rich ? 6 : 3); }) },
+  'hands-spray': { size: [20, 10, 20], stretch: 1.5, ...both((m, rich) => { for (const [x] of PAIR) for (const [hx, hy, hz] of [[x + Math.sign(x) * 1.8, 8.3, 2.1], [x - Math.sign(x) * 0.8, 8.6, 2.4]] as const) for (let i = rich || hx > x ? 0 : 3; i < 4; i += rich ? 1 : 4) arc(m, [hx, hy, hz], [hx + (i - 1.5) * 2.2 + Math.sign(x), 2, hz + 5 + chance(i, 453) * 2], 0.9, 0.34, rich ? 6 : 3); }) },
   /** What the wide-mouthed fish of the three women pours out. */
   'fish-jet': { size: [26, 20, 9], stretch: 1.5, ...both((m, rich) => { arc(m, [4, 14, 0], [12.5, 2, 0], 2.4, 1.7, rich ? 10 : 4); for (const s of [-1, 1]) arc(m, [3.9, 14, s * 0.7], [10.6, 2, s * 3.4], 1.8, 0.7, rich ? 8 : 3); }) },
 
@@ -70,7 +70,7 @@ export const plaza: Forms = {
   }, 1.5),
   /** The same cloth raised on poles and open all round, for somebody to trade under. */
   'tent-trader': thing([44, 11, 28], (m, rich) => {
-    const nx = rich ? 12 : 4, nz = rich ? 6 : 2, p = (i: number, j: number): V => { const u = (i / nx) * 2 - 1, v = (j / nz) * 2 - 1, sag = 0.7 * Math.abs(Math.sin((i / nx) * 3 * Math.PI)); return [u * 22, 7 + 4 * (1 - Math.abs(v)) - sag - 0.5 * u * u, v * 14]; };
+    const nx = rich ? 12 : 3, nz = rich ? 6 : 2, p = (i: number, j: number): V => { const u = (i / nx) * 2 - 1, v = (j / nz) * 2 - 1, sag = 0.7 * Math.abs(Math.sin((i / nx) * 3 * Math.PI)); return [u * 22, 7 + 4 * (1 - Math.abs(v)) - sag - 0.5 * u * u, v * 14]; };
     m.lined((o) => { for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) o.at(rich ? 0.94 + 0.1 * (i % 2) : 0.98).quad(p(i, j + 1), p(i + 1, j + 1), p(i + 1, j), p(i, j)); }, 0.6);
     for (const x of [-21, -7, 7, 21]) for (const z of [-13.6, 0, 13.6]) m.at(0.6).beam([x, 0, z], [x, z ? 6.6 : 10.4, z], 0.3, 0.3, false);
   }, 1.4),
