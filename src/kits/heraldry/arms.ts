@@ -2,10 +2,10 @@
 // win where the Companion differs. All drawings are ours.
 import type { Dye, Source } from '../../contracts';
 import type { Say } from '../format';
-import { BEE, BULL, FISH, HORSE, LEOPARD, LION } from './beasts';
+import { BEE, BOAR, BULL, FISH, FOX, HORSE, LEOPARD, LION } from './beasts';
 import { CRANE, EAGLE, HAWK, HAWK_LIGHTNING, STOOP } from './birds';
 import { box, moved, ring, type Drawing, type P, type Shape } from './draw';
-import { ANCHOR_AND_SWORD, DRAGON_GOLD_OVER, DRAGON_GOLD_UNDER, DRAGON_RED, FANG, HAND, KEY, KEYSTONE, MOON, RISING, ROSE, SUNBURST, SWORD, SWORD_AND_HAND, THISTLE, TREE, WOLF, star } from './things';
+import { ANCHOR_AND_SWORD, DRAGON_GOLD_OVER, DRAGON_GOLD_UNDER, DRAGON_RED, FANG, HAND, KEY, KEYSTONE, MOON, RISING, ROSE, SUNBURST, SWORD, SWORD_AND_HAND, THISTLE, TREE, WINGED_HAMMER, WINGED_HAND, WOLF, star } from './things';
 
 /** What is sewn on, one over the other. The first covers the whole cloth. */
 export type Layer = readonly [dye: Dye, shapes: readonly Shape[]];
@@ -45,7 +45,8 @@ const LEOPARDS: Drawing = [0, 1].flatMap((i) => moved(LEOPARD, 0.84, 0.8, 5.2 - 
 const MOONS = (w: number, h: number): Shape[] => { const k = Math.min(w, h) * 0.05, e = 5.3 * k; return [0, 0.5, 1].flatMap((t) => moved(MOON, k, e + (w - 2 * e) * (0.08 + 0.84 * t) - 5 * k, h - e - (h - 2 * e) * t - 5 * k)); };
 const FOUR_MOONS: Drawing = [[0, 5.2], [5.2, 5.2], [0, 0], [5.2, 0]].flatMap(([x, y]) => moved(MOON, 0.46, x, y));
 const FIVE_STARS: Drawing = [[0, 6.4], [6.4, 6.4], [3.2, 3.2], [0, 0], [6.4, 0]].flatMap(([x, y]) => moved(STAR5, 0.36, x, y));
-const KEYS: Drawing = [0, 1, 2].flatMap((i) => moved(KEY, 0.94, -2.4 + i * 2.7, 0.3));
+const BOARS: Drawing = [0, 1].flatMap((i) => moved(BOAR, 0.95, 0.2 + i * 10.1, 0.9));
+const KEYS: Drawing = [0, 1, 2].flatMap((i) => moved(KEY, 0.96, -1.5 + i * 4.3, 0.2));
 const THREE_ROSES: readonly P[] = [[0.27, 0.7], [0.73, 0.7], [0.5, 0.29]];
 const roses = (x: number, y: number, w: number, h: number): Shape[] => THREE_ROSES.flatMap(([u, v]) => { const k = Math.min(w, h * 0.95) * 0.043; return moved(ROSE, k, x + u * w - 5 * k, y + v * h - 5 * k); });
 const half = (w: number, h: number): Shape[] => [{ at: box(w / 2, 0, w, h / 2), tone: 1 }, { at: box(0, h / 2, w / 2, h), tone: 1 }];
@@ -72,7 +73,11 @@ export const ARMS = {
   // Houses of Andor, in the winter when nobody had the throne.
   trakand: { name: 'House Trakand', ...simple('blue', 'silver', KEYSTONE, { room: 0.84 }), what: says('The silver Keystone of Elayne’s House, on blue.', book(['WH', 7], ['KoD', 35])), flies: [{ where: 'the towers of Caemlyn’s outer wall, beside the White Lion', from: from('WH', 7) }] },
   marne: { name: 'House Marne', ...simple('navy', 'silver', FOUR_MOONS, { room: 0.84 }), what: says('Four silver moons on the blue of twilight.', book(['CoT', 'prologue'])), flies: [{ where: 'the camps round Caemlyn', from: from('CoT', 'prologue'), until: from('KoD', 33) }] },
-  arawn: { name: 'House Arawn', ...simple('blue', 'silver', KEYS, { room: 0.86 }), what: { ...says('Three silver keys.', book(['LoC', 1], ['CoT', 15])), why: 'The color of the cloth is ours.' }, flies: [{ where: 'the camps round Caemlyn', from: from('CoT', 'prologue'), until: from('KoD', 33) }] },
+  arawn: { name: 'House Arawn', ...simple('blue', 'silver', KEYS, { room: 0.86, wide: 16 }), what: { ...says('Three silver keys.', book(['LoC', 1], ['CoT', 15])), why: 'The color of the cloth is ours.' }, flies: [{ where: 'the camps round Caemlyn', from: from('CoT', 'prologue'), until: from('KoD', 33) }] },
+  sarand: { name: 'House Sarand', ...simple('red', 'gold', BOARS, { room: 0.92, wide: 20 }), what: says('Two golden boars on crimson.', book(['LoC', 1], ['CoT', 15])), flies: [{ where: 'the camps round Caemlyn', from: from('CoT', 'prologue'), until: from('KoD', 33) }] },
+  anshar: { name: 'House Anshar', ...simple('white', 'red', FOX, { room: 0.9 }), what: { ...says('A red fox that runs.', book(['CoT', 15], ['KoD', 17])), why: 'The color of the cloth is ours.' }, flies: [{ where: 'the camps round Caemlyn', from: from('CoT', 15), until: from('KoD', 33) }] },
+  baryn: { name: 'House Baryn', ...simple('green', 'silver', WINGED_HAMMER, { room: 0.88 }), what: { ...says('A silver hammer with wings.', book(['CoT', 15], ['KoD', 33], ['KoD', 35])), why: 'The cloth is green because the coats are that bear the sign.' }, flies: [{ where: 'the camps round Caemlyn', from: from('CoT', 15), until: from('KoD', 33) }] },
+  talkend: { name: 'Eram Talkend', ...simple('blue', 'gold', WINGED_HAND, { room: 0.9 }), what: { ...says('A golden hand with wings.', book(['CoT', 'prologue'])), why: 'The color of the cloth is ours.' }, flies: [{ where: 'the camp on the road to Tar Valon', from: from('CoT', 'prologue'), until: from('KoD', 33) }] },
   raened: { name: 'Daerilla Raened', ...simple('green', 'silver', FIVE_STARS, { room: 0.84 }), what: { ...says('Five silver stars.', book(['CoT', 'prologue'])), why: 'The color of the cloth and the order of the stars are ours.' }, flies: [{ where: 'the camp on the road to Tar Valon', from: from('CoT', 'prologue'), until: from('KoD', 33) }] },
   bryne: { name: 'Gareth Bryne', ...simple('blue', 'gold', BRYNE, { room: 0.84 }), what: { ...says('Three golden stars, each with five rays.', book(['LoC', 'glossary'])), why: 'The color of the cloth and the order of the stars are ours.' }, flies: [{ where: 'the officers’ stockade in the camp before Tar Valon', from: from('TGS', 24), until: from('TGS', 46) }] },
   children: { name: 'The Children of the Light', ...simple('white', 'gold', SUNBURST, { room: 0.94 }), what: says('A golden sun with flaring rays on white.', book(['EotW', 'glossary'], ['TGH', 46])), flies: [{ where: 'the Fortress of the Light in Amador', until: from('ACoS', 26) }] },

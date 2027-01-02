@@ -46,6 +46,18 @@ const folk: Folk = {
       says: [book('A red coat and cloak, a bright breastplate with a long white collar laid over it, and a conical helmet with bars before the face.', 'EotW 33', 'EotW 40', 'TFoH 55', 'LoC 5')],
     },
     {
+      id: 'armsman', name: 'A noble’s armsman', build: { frame: 'man', girth: 1.05 }, tall: [5.6, 6.2], weight: 0, moves: ['guard', 'walk', 'stand', 'talk'],
+      dyes: { a: ['navy', 'darkgreen', 'russet', 'graybrown', 'plum'], c: ['charcoal', 'darkbrown', 'graybrown'], d: ['brown', 'charcoal', 'darkgreen', 'russet'] },
+      wear: (t) => t.flesh({ fists: true }).breeches('c', { to: 0.62 }).boots('leather').coat({ hem: 0.36, split: 10, sleeves: {} }).plate('steel').cloak('d', { hem: 0.16, open: 44, hood: 'none' }).hair('short').helmet('conical').sword(),
+      says: [book('Armsmen wear the sign of their House on the chest or the cloak, and some have a breastplate and a conical cap.', 'CoT 15', 'KoD 13', 'KoD 17'), guess('The colors of the coat and cloak. We leave the signs off.', 'Each House dresses its own men. Those of Baryn have bars on their helmets, and of most others we hear nothing.')],
+    },
+    {
+      id: 'levy', name: 'A farmer called up to fight', build: { frame: 'man', girth: 1.02 }, tall: [5.4, 6.1], weight: 0, moves: ['walk', 'stand', 'talk', 'listen'],
+      dyes: { a: ['graybrown', 'brown', 'gray', 'russet'], b: ['undyed'], c: ['darkbrown', 'graybrown', 'charcoal'], d: ['brown', 'graybrown', 'gray', 'darkgreen'] },
+      wear: (t) => t.flesh().shirt('b').breeches('c', { baggy: 0.05 }).boots('leather').coat({ hem: 0.42, belt: 'leather', open: 8 }).hair('full').cloak('d', { hem: 0.22, open: 40 }).sword(),
+      says: [book('Most of an army is farmers and villagers whom their lord has called up. They come in shabby coats and patched cloaks, mostly without a badge, and nearly every one has found himself a sword.', 'CoT 15'), guess('The colors, and that the patches don’t show.', 'They are too small to weave at this size.')],
+    },
+    {
       id: 'grandmother', name: 'An old woman', build: { frame: 'elder', woman: true }, tall: [4.9, 5.4], weight: 1, moves: ['sit', 'stand'],
       dyes: { a: ['graybrown', 'plum', 'charcoal'], b: ['cream'], d: ['russet', 'gray', 'blue'] },
       wear: (t) => t.flesh().shoes('darkleather').dress({ hem: 0.055 }).apron('b').hair('back').bun().shawl('d', { fringe: 'b' }),

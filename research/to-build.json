@@ -153,7 +153,7 @@
    {"id":"palace-rooms","what":"Elayne’s rooms, the sitting rooms, the small library and the cells","kind":"room","size":"L","from":["royal-palace-caemlyn","sunrise-garden"],"state":"map","level":3},
    {"id":"queens-blessing-library","what":"The Queen’s Blessing: common room and the library where Loial sat","kind":"room","size":"M","from":["queens-blessing"],"state":"map","level":3},
    {"id":"caemlyn-garden","what":"The garden wall where Rand fell and the fish pool court","kind":"garden","size":"S","from":["caemlyn-palace-garden"],"state":"map","level":3},
-   {"id":"caemlyn-siege","what":"The siege: eight camps before the gates and banners changing hands","kind":"dated change","size":"L","from":["caemlyn-siege-camps","caemlyn-siege-street","far-madding-gate"],"when":"CoT prologue to KoD 33","state":"missing","level":0},
+   {"id":"caemlyn-siege","what":"The siege: eight camps before the gates and banners changing hands","kind":"dated change","size":"L","from":["caemlyn-siege-camps","caemlyn-siege-street","far-madding-gate"],"when":"CoT prologue to KoD 33","state":"map","level":2,"next":"The fights on the northern wall and before the Far Madding Gate (KoD 13, 32 and 33), and a Caemlyn that is short of food."},
    {"id":"caemlyn-other-rooms","what":"The Crown of Roses, the Culain’s Hound, the house on Full Moon Street and Lady Shiaine’s house, inside","kind":"room","size":"L","from":["crown-of-roses","culains-hound","full-moon-street-house","lady-shiaines-house"],"state":"map","level":3}
   ]},
   {"id":"cairhien-city","name":"Finish Cairhien: terraces, towers and Foregate","size":"L","why":"One of the three or four cities that carry most of the story, and laid out by rule.","touches":["src/layers/settlements/charts.ts#cairhien","src/kits/cairhien","world/hills.json"],"items":[
@@ -484,7 +484,7 @@
   ]},
   {"id":"noble-banners","name":"Fly the banners by date","size":"S","why":"Who holds what is meant to show on staffs and walls. The list of dates is written and nothing reads it.","touches":["src/kits/heraldry","src/story/banners.ts"],"items":[
    {"id":"dated-banners","what":"Each place’s banner by the story’s date","kind":"dated change","size":"S","from":["stone-of-tear","fortress-of-the-light"],"src":[{"book":"TDR","ch":56},{"book":"ACoS","ch":26}],"state":"missing","level":0},
-   {"id":"house-banners","what":"Banners of Andor’s, Cairhien’s and Tear’s great Houses","kind":"banner","size":"M","from":["caemlyn-siege-camps"],"state":"missing","level":0},
+   {"id":"house-banners","what":"Banners of Andor’s, Cairhien’s and Tear’s great Houses","kind":"banner","size":"M","from":["caemlyn-siege-camps"],"state":"map","level":1,"next":"Eight Houses of Andor have theirs. Cairhien and Tear are still to come."},
    {"id":"ship-flags","what":"Flags for Illian’s, Arad Doman’s and the Sea Folk’s ships","kind":"banner","size":"S","from":["sea-folk-fleet-illian"],"state":"missing","level":0}
   ]},
   {"id":"people-left","name":"Dress those who have no clothes yet","size":"S","why":"Every other people walks its own streets.","touches":["src/people/folk"],"items":[
