@@ -95,7 +95,7 @@ export function write({ site, shift, town, gist }: Filed): Uint8Array<ArrayBuffe
       c.h[i] = big(Math.round(h * step), 'height'); c.up[i] = big(Math.round(up * step), 'base');
       c.kind[i] = kindIn(what) * WHATS + use; c.seed[i] = Math.round(seed * SEEDS);
       if (ordered(use)) c.order[i] = big(Math.round(data[o + AT.order] * ORDERS), 'order') - (k && use === useIn(data[o - PART + AT.what]) ? Math.round(data[o - PART + AT.order] * ORDERS) : 0);
-      c.late[i] = Math.round((data[o + AT.first] - halvings(w, h, d) - jitter(seed)) * LATE);
+      c.late[i] = Math.round((data[o + AT.first] - halvings(c.w[i] / step, c.h[i] / step, c.d[i] / step) - jitter(seed)) * LATE); // from the sizes as they come back, or a part near a step would change places with its neighbour
       const near = far.paint[k * PAINT], off = far.paint[k * PAINT + 1];
       c.mat[i] = Math.floor(near / 8); c.shade[i] = Math.round((near % 8) * SHADES); c.farMat[i] = Math.floor(off / 8) - c.mat[i]; c.farShade[i] = Math.round((off % 8) * SHADES) - c.shade[i];
       c.farHigh[i] = big(Math.round((data[o + AT.seen + 1] - 1) * 1024), 'height from afar'); c.farUp[i] = big(Math.round(data[o + AT.seen + 2] * ft) - c.up[i], 'base from afar');

@@ -9,12 +9,12 @@ import { carryOut, type Done, type FromWorker, type Order, type ToWorker } from 
 import { drawable } from '../../kits/geometry';
 import type { RoomsDrawn } from '../../kits/rooms-drawn';
 import type { Shaped } from '../../kits/shapes';
-import { isBrought } from './brought';
+import { isBrought, namesIn } from './brought';
 import { arrive } from './shapes';
 
 export interface Job<T> { readonly n: number; done: T | null }
-/** `wants` are the shapes that it still waits for, with its answer at hand. */
-interface Open extends Job<unknown> { order: Order; /** Lower goes first. */ rank: Rank; steps: Generator<void, unknown> | null; by: Hand | null; answer: unknown; wants: Set<string> | null }
+/** `wants` are the shapes that it still waits for, with its answer at hand, and `needs` all that the answer names. */
+interface Open extends Job<unknown> { order: Order; /** Lower goes first. */ rank: Rank; steps: Generator<void, unknown> | null; by: Hand | null; answer: unknown; wants: Set<string> | null; needs: string[] }
 /** A worker, what it was given, and the towns whose plans it has, with the time each took. */
 interface Hand { worker: Worker; jobs: Set<Open>; plans: Map<number, number>; /** When it last had something to do. */ since: number }
 /** What goes first: shapes that a street waits for, the street itself, the same for whole towns, then a copy of a town's plan. */
@@ -44,6 +44,8 @@ export class Desk {
   /** All that is asked for and not done, and what of it no worker has yet. */
   private readonly open = new Map<number, Open>();
   private queue: Open[] = [];
+  /** Answers that are here, whose shapes nobody has claimed yet. */
+  private readonly held = new Set<Open>();
   private readonly towns = new Map<number, TownOrder>();
   /** Shapes that are here, and those that are asked for. */
   private readonly here = new Set<string>();
@@ -75,14 +77,14 @@ export class Desk {
   close(close: CloseOrder): Job<CloseNumbers> { return this.ask({ close }, Rank.Near) as Job<CloseNumbers>; }
   /** What is inside a building of a kit. */
   rooms(id: string, now: number): Job<RoomsDrawn> { return this.ask({ rooms: id, now }, Rank.Near) as Job<RoomsDrawn>; }
-  /** Done once all of these shapes have arrived. Names that no kit brings are left out. */
+  /** Done once all of these shapes have arrived. Names that no kit brings are left out. They stay until taken() is called with this job. */
   shapes(names: readonly string[]): Job<true> {
     const job = this.opened({ shapes: [] }, Rank.TownShapes);
     this.answered(job, true, names);
     return job as Job<true>;
   }
   private opened(order: Order, rank: Rank): Open {
-    const job: Open = { n: this.count++, order, rank, done: null, steps: null, by: null, answer: null, wants: null };
+    const job: Open = { n: this.count++, order, rank, done: null, steps: null, by: null, answer: null, wants: null, needs: [] };
     this.open.set(job.n, job);
     return job;
   }
@@ -98,12 +100,13 @@ export class Desk {
     if (job.done) return false;
     if (!this.self) return true;
     const mine = job as Open, step = (mine.steps ??= this.alone(this.self, mine)).next();
-    if (step.done) { mine.done = step.value; mine.steps = null; this.open.delete(mine.n); }
+    if (step.done) { mine.steps = null; mine.answer = step.value; this.finish(mine); }
     return false;
   }
-  private *alone(self: Draughtsman, { order, wants }: Open): Generator<void, unknown> {
-    const done = order.shapes ? true : yield* carryOut(self, order, this.towns), names = order.shapes ? [...wants ?? []] : namesIn(done as Done);
-    for (const name of names) if (!this.here.has(name)) this.unpack(yield* self.shapes([name]));
+  private *alone(self: Draughtsman, job: Open): Generator<void, unknown> {
+    const { order } = job, done = order.shapes ? true : yield* carryOut(self, order, this.towns);
+    if (!order.shapes) job.needs = [...named(done as Done)];
+    for (const name of job.needs) if (!this.here.has(name)) this.unpack(yield* self.shapes([name]));
     return done;
   }
   /** Has this town drawn up before the others, also before one that is half done. */
@@ -117,12 +120,22 @@ export class Desk {
     job.by?.worker.postMessage({ first: n } satisfies ToWorker);
     this.share();
   }
-  cancel({ n }: Job<unknown>) {
-    const job = this.open.get(n);
+  cancel(it: Job<unknown>) {
+    const { n } = it, job = this.open.get(n);
+    this.held.delete(it as Open);
     if (!job) return;
     this.open.delete(n);
     if (job.by && !job.wants) { job.by.worker.postMessage({ cancel: n } satisfies ToWorker); job.by.jobs.delete(job); } else this.queue = this.queue.filter((o) => o !== job);
     this.share();
+  }
+  /** Says that the shapes an answer names are claimed. */
+  taken(job: Job<unknown>) { this.held.delete(job as Open); }
+  /** Lets go of shapes: a worker makes them again when they are named again. Gives those that no answer still needs. */
+  forget(names: readonly string[]): string[] {
+    const needed = new Set<string>(), free = () => names.filter((n) => !needed.has(n));
+    for (const { needs } of [...this.open.values(), ...this.held]) for (const n of needs) needed.add(n);
+    for (const n of free()) this.here.delete(n);
+    return free();
   }
   /** Forgets a town. */
   drop(key: number) {
@@ -194,14 +207,15 @@ export class Desk {
       hand.jobs.delete(job);
       const { town } = job.order;
       if (town) hand.plans.set(town.key, data.ms);
-      if (job.order.shapes || job.rank === Rank.Copy) this.open.delete(job.n); else this.answered(job, data.done, namesIn(data.done as Done));
+      if (job.order.shapes || job.rank === Rank.Copy) this.open.delete(job.n); else this.answered(job, data.done, named(data.done as Done));
     }
     this.share();
   }
   /** Ends a job, or has its shapes made first. */
   private answered(job: Open, answer: unknown, names: Iterable<string>) {
     job.answer = answer;
-    job.wants = new Set([...names].filter((name) => isBrought(name) && !this.here.has(name)));
+    job.needs = [...names].filter(isBrought);
+    job.wants = new Set(job.needs.filter((name) => !this.here.has(name)));
     if (!job.wants.size) { this.finish(job); return; }
     if (this.ready) return; // the page makes them
     const near = job.rank < Rank.TownShapes, rank = near ? Rank.Shapes : Rank.TownShapes, fresh = [...job.wants].filter((name) => !this.coming.has(name));
@@ -213,7 +227,7 @@ export class Desk {
     }
     this.share();
   }
-  private finish(job: Open) { job.done = job.answer; job.answer = job.wants = null; this.open.delete(job.n); }
+  private finish(job: Open) { job.done = job.answer; job.answer = job.wants = null; this.open.delete(job.n); if (job.needs.length) this.held.add(job); }
   private unpack(shapes: Record<string, Shaped>) {
     for (const name in shapes) { arrive(name, drawable(shapes[name])); this.here.add(name); this.coming.delete(name); }
     for (const job of [...this.open.values()]) if (job.wants) { for (const name in shapes) job.wants.delete(name); if (!job.wants.size) this.finish(job); }
@@ -235,7 +249,7 @@ export class Desk {
     this.ready = import('./draft').then((m) => { if (!this.gone) this.self = new m.Draughtsman(); });
   }
   private stop() { clearInterval(this.resting); for (const { worker } of this.hands) worker.terminate(); this.hands = []; this.queue = []; this.make = null; }
-  dispose() { this.gone = true; this.stop(); this.self = null; this.open.clear(); this.towns.clear(); }
+  dispose() { this.gone = true; this.stop(); this.self = null; this.open.clear(); this.held.clear(); this.towns.clear(); }
 }
 /** The shapes from kits that an answer names. */
-const namesIn = (done: Done): Set<string> => new Set(('keys' in done ? (done as Named).keys : []).map((key) => key.split('/')[0]).filter(isBrought));
+const named = (done: Done): Set<string> => namesIn('keys' in done ? (done as Named).keys : []);

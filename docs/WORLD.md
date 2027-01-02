@@ -151,7 +151,7 @@ After the roads, `tools/harbours` lays out the docks and ships of every port, fr
 
 ## Towns laid out ahead
 
-Laying out a great city takes seconds, and the page can only begin once the ground there has arrived. So `npm run towns` does it beforehand. It lays out every town and harbour of the baked world with the map's own code, on the finest ground there is, and keeps each in a file. Somebody who comes near only has to open it. `npm run release` runs it, so every published map has the files. Your own copy works without them, and then lays out each town as you get there.
+Laying out a great city takes seconds, and the page can only begin once the ground there has arrived. So `npm run towns` does it beforehand. It lays out every town and harbour of the baked world with the map's own code, on the same fine ground that the roads are laid on, and keeps each in a file. Somebody who comes near only has to open it. `npm run release` runs it, so every published map has the files. Your own copy works without them, and then lays out each town as you get there.
 
 - The files go into `public/world/towns`, and `meta.towns` in `world.json` names them: for each place, one for every look that the story gives it, as `lookAt()` in `src/story/towns.ts` tells them apart. Tar Valon has one with the Tower whole and another with holes torn in it. A large file has a smaller one beside it, without houses, for a city seen from far off.
 - `src/layers/settlements/file.ts` writes and reads them. Houses are kept to a thirty-second of a foot, and walls and great buildings to a 256th. Raise `FORM` there when you change how a file is put together.

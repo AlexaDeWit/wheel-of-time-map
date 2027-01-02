@@ -3,7 +3,8 @@ import type { Ctx, Line, Place } from '../../contracts';
 import { Biome } from '../../contracts';
 import { Draughtsman, type QuietNumbers, type TownNumbers } from './draft';
 import { gistOf } from './gist';
-import { carryOut, inOne } from './orders';
+import { carryOut, inOne, packed } from './orders';
+import { namesIn } from './brought';
 import { AT, PART, RISES, useIn } from './stock';
 import { settingOf, survey } from './site';
 
@@ -40,6 +41,13 @@ describe('drafts of towns', () => {
     expect(buffer.byteLength).toBe(0);
     expect(town.districts.length).toBeGreaterThan(10);
     expect(sent).toEqual(town);
+  });
+  it('bring each shape in memory of its own, as the page lets go of them one by one', () => {
+    const by = new Draughtsman(), names = [...namesIn(all(by.town(order())).keys)].slice(0, 5), done = { shapes: all(by.shapes(names)) }, [copy, buffers] = packed(done);
+    expect(names.length).toBe(5);
+    expect(copy).toEqual(done);
+    expect(Object.values((copy as typeof done).shapes).map(({ fine }) => fine.at.buffer)).toEqual(buffers);
+    expect(new Set(buffers).size).toBe(5);
   });
   it('are the same whoever draws them up, and after whatever else', () => {
     const by = new Draughtsman(), fresh = all(by.town(order()));

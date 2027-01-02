@@ -108,7 +108,7 @@ export class Raise {
   pick<T>(list: readonly T[]): T { return list[Math.floor(this.rng() * list.length)]; }
 
   /** A part of this kit, or else of `common`. Where both have one of that name, `common:mug` asks for the common one. */
-  private find(name: string): [form: Form | undefined, shape: string] { const own = this.forms[name], at = name.replace(/^common:/, ''); return own ? [own, `${own.of ?? this.kit}:${name}`] : [this.shared[at], `common:${at}`]; }
+  private find(name: string): [form: Form | undefined, shape: string] { const own = this.forms[name]; if (own) return [own, `${own.of ?? this.kit}:${name}`]; const at = name.startsWith('common:') ? name.slice(7) : name; return [this.shared[at], `common:${at}`]; }
   sizeOf(name: string): readonly [number, number, number] { const [f] = this.find(name); if (!f) throw new Error(`No part "${name}" in ${this.kit} or common`); return f.size; }
   put(name: string, mat: Mat, x: number, y: number, z: number, { size, turn = 0, shade = 1, seen, as, when, turns }: How = {}): this {
     const [form, full] = this.find(name), plain = !form && isPlain(name);
