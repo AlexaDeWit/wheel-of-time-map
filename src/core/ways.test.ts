@@ -40,3 +40,12 @@ it('turns a bend into few stretches that stay on the curve', () => {
   }
   for (let i = SHAPE; i < out.length; i += SHAPE) expect(out.slice(i, i + 2)).toEqual(out.slice(i - 4, i - 2));
 });
+it('hands on how light the stones of a street are, and nothing of it for other ways', () => {
+  const w = filled([sheet([0, 0], [100, -100, 900, -100, 20, codeOf(Way.Paved, { stone: 0.5 })], [100, -100, 900, -100, 30, codeOf(Way.Paved, { stone: 0.99, over: true, square: true })], [100, -100, 900, -100, 10, codeOf(Way.Dirt, { stone: 0.5 })])], [-0.1, 0.1]);
+  const ways = Array.from({ length: w.n }, (_, i) => [w.shapes[i * MADE + 5], w.shapes[i * MADE + 6]]);
+  expect(ways).toContainEqual([Way.Paved + 0.25, 0]);
+  expect(ways).toContainEqual([Way.Dirt, 0]);
+  const top = ways.find(([, square]) => square)!;
+  expect(Math.round(top[0])).toBe(Way.Paved);
+  expect(top[0]).toBeLessThan(Way.Paved + 0.5); // or it would count as the next kind of way
+});

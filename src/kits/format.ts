@@ -25,6 +25,8 @@ export interface Form {
   /** Feet. The card draws the simple form once the two differ by less than a pixel. It measures that from the shapes.
    *  Say more here if something in the rich form stands out by its colour, such as a dark beam on a white wall: how wide it is. */
   keep?: number;
+  /** Feet, in place of what is measured: for paving, whose two forms differ most under the ground, where nobody sees it. */
+  differs?: number;
 }
 export type Forms = Readonly<Record<string, Form>>;
 
