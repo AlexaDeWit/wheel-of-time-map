@@ -61,6 +61,27 @@ A thing that hangs in the air can turn: give it `turns`, the seconds for one rou
 
 A people's own furniture belongs in its own kit. What two peoples would share comes here.
 
+## People
+
+Anybody from `src/people/folk` can be in a room: see [FIGURES.md](FIGURES.md). Two calls put them there, and the Winespring Inn has both.
+
+```ts
+r.who('hall', 'two-rivers/councilman', 'sit', 10.6, 9.6, -1, { seat: 1.5 });
+r.goes('kitchen', 'two-rivers/tray', 'carry', [[-23, -9.5, 8], [-13.6, -9.5], [-2.6, -7.5], [-2.6, 5.6, 7]]);
+```
+
+- **`who`** stays in one place. Give the room, the look, what they do, x, z and the way they face. This turn is like any other here: 0 is +z and a quarter turn is -x.
+- **Sitting** takes `seat`, the height of the seat in feet, and x and z are the middle of the seat. `sit` sits upright, and `lean` has the arms on a table.
+- **`goes`** walks from point to point and back again. A third number is how many seconds they rest there. The way may lead through doors and up stairs. With `round: true` they go from the last point to the first. Somebody who carries a thing sets off and rests with it in hand.
+- **Times.** `hours: 'day'` or `'night'` keeps somebody to half of the day, and they come and go only where the visitor isn't looking. `when` names a subject in `src/story/changes.ts`, for people who are there for a part of the story only. Use that, and not `now`, so the rooms needn't be built again for them.
+- **Looks** for indoors, such as a cook or a guest without a hat, go in the people's own file with `weight: 0`. That keeps them off the streets.
+
+Nobody walks through anybody. A visitor is stopped by people as by a table, though never so that they can't step away. Somebody who walks stops about 4 feet before a visitor, and turns back after three seconds.
+
+Put each route at least 2 feet from tables, from people who stand and from other routes. A test walks every route, and says who is in whose way and who stands in the dark. Before a narrow door leave room for a visitor to pass.
+
+People cost the page very little, and the graphics card draws fewer threads of those far off. Fifty Defenders round one visitor make about 1.5 million triangles in view, so that is about the most for a room.
+
 ## Look at it
 
 ```
@@ -78,8 +99,9 @@ The numbers are where the eye is in the recipe's own feet, which way it looks (0
 |---|---|
 | `src/kits/rooms.ts` | The format, and `footing()`: what one stands on at a point, what hangs over it and whether the way is free |
 | `src/kits/rooms-drawn.ts` | Turns an `inside` into triangles with light in them. The towns' worker does this when somebody comes near |
+| `src/kits/rooms-people.ts` | Works out the way of each person, the floor under it and the light on it, also in the worker |
 | `src/core/rooms.ts` | `layRooms()`: who has rooms and where. `open`: the building whose rooms are there now |
-| `src/layers/rooms/` | Draws them, and swings the doors |
+| `src/layers/rooms/` | Draws them, and swings the doors. `people.ts` has the people: who shows now, and where each one is |
 | `src/flight/indoors.ts` | Walking in there, and the way in and out |
 
 A town reports its buildings by itself. A landmark has `rooms`: the id of a building in a kit that has the `inside`, and where in the model it stands. It draws that building's outside with `recipe()` from `src/landmarks/recipe.ts`, and gives it a terrace in `decks` if its door is high over the ground: see [ENGINE.md](ENGINE.md). The Stone of Tear has two such doors.
@@ -103,4 +125,4 @@ Each sets one down on the doorstep of the nearest door, behind a short veil. A n
 
 ## Left to do
 
-Doors between rooms don't move, and people and animals don't come in. In a court with galleries only one of them can be walked on, and whoever rises from below goes through the others. From outside, windows are painted and show nothing of the rooms.
+Doors between rooms don't move, and animals don't come in. People keep to their own round: nobody gets up from a table, and nobody looks at a visitor. In a court with galleries only one of them can be walked on, and whoever rises from below goes through the others. From outside, windows are painted and show nothing of the rooms.

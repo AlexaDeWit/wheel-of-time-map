@@ -60,6 +60,7 @@ export const inside: Inside = {
     { what: 'A tabac canister and a clock stand on the mantel.', basis: 'book', src: [{ book: 'EotW', ch: 2 }, { book: 'TSR', ch: 29 }] },
     { what: 'The kitchen has two iron stoves and more than one hearth. A lamp hangs over the cellar stairs beside its door.', basis: 'book', src: [{ book: 'EotW', ch: 2 }, { book: 'TSR', ch: 30 }] },
     { what: 'Upstairs a narrow hallway leads past the guest rooms, with their small fireplaces, feather beds and white curtains.', basis: 'book', src: [{ book: 'EotW', ch: 7 }, { book: 'TSR', ch: 44 }] },
+    { what: 'The guests in the chairs, and who cooks and carries.', basis: 'inferred', src: [{ book: 'EotW', ch: 2 }], why: 'The Village Council sits before this fire on the day before Bel Tine, and the innkeeper’s wife carries in the bread. The people you meet are nobody in particular.' },
     { what: 'The small dining room, the pantry and the closed doors upstairs, what fills the shelves, the food and the games on the tables, and where each piece of furniture has its place.', basis: 'guess', why: 'The books mention few things in these rooms, and seldom say where they are.' },
   ],
   build(r) {
@@ -93,9 +94,23 @@ export const inside: Inside = {
     r.climb({ x: [-20, -16], z: [-5.5, 4.3], y: [DOWN[0], 1], up: '-z', mat: 'stone', shade: 0.85 });
     r.well({ x: [-20, -16], z: [-5.5, 4.3], y: [DOWN[1], 1], mat: 'stone', shade: 0.8 });
 
-    common(r); kitchen(r); cellar(r); dining(r); upstairs(r);
+    common(r); kitchen(r); cellar(r); dining(r); upstairs(r); company(r);
   },
 };
+
+/** Who is there. Nobody of them is a person of the novels. */
+function company(r: Rooms) {
+  const GUEST = 'two-rivers/guest', OLD = 'two-rivers/councilman', WOMAN = 'two-rivers/goodmother', at = (x: number, z: number) => Math.atan2(-x, z);
+  // Chairs by the fire, where the Council sits. One is free.
+  for (const [look, x, z, turn] of [[OLD, 10.6, -3.6, -2.15], [GUEST, 9.3, -0.4, -1.85], [OLD, 9.3, 6.4, -1.3], [GUEST, 10.6, 9.6, -1]] as const) r.who('common', look, 'sit', x, z, turn, { seat: 1.5 });
+  // A game of stones, and supper.
+  r.who('common', GUEST, 'lean', -10.2, 12.7, Math.PI, { seat: 1.5 }); r.who('common', GUEST, 'lean', -10.2, 8.1, 0, { seat: 1.5 }); r.who('common', GUEST, 'stand', -14, 7.4, at(1, 0.6));
+  r.who('common', GUEST, 'lean', -6.4, 3.9, Math.PI, { seat: 1.5, hours: 'night' }); r.who('common', GUEST, 'lean', -10.7, 3.9, Math.PI, { seat: 1.5, hours: 'night' });
+  for (const a of [0.4, 4.4]) r.who('common', GUEST, 'lean', 5.6 + 2.5 * Math.cos(a), 13.4 + 2.5 * Math.sin(a), at(-Math.cos(a), -Math.sin(a)), { seat: 1.5 });
+  r.who('common', 'two-rivers/girl', 'stand', -6.6, -12.4, Math.PI);
+  r.goes('kitchen', 'two-rivers/tray', 'carry', [[-23.4, -9.5, 8], [-13.6, -9.5], [-2.6, -7.5], [-2.6, 5.6, 7]]);
+  r.who('kitchen', WOMAN, 'knead', -32, -8.2, -Q); r.who('kitchen', WOMAN, 'knead', -27.3, 0.3, 0);
+}
 
 function common(r: Rooms) {
   const b = r.on('common'), floor = LOW[0];
