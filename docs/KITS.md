@@ -323,7 +323,25 @@ npx vitest run src/kits
 npx vite build && node tools/gallery/look.mjs out/look <kit>/<building> --yaw=30 --back=60 --at=0,8,20
 ```
 
-`look.mjs` takes pictures. `--yaw`, `--pitch` and `--back` take lists for several views, `--at` is the point to look at, `--ruin` takes a state, `--tier=low --size=390x844` is a phone. Look from the door, from the street and from the air, and look at every picture. Then have someone who didn't build it read the facts against the book.
+`look.mjs` takes pictures. `--yaw`, `--pitch` and `--back` take lists for several views, `--at` is the point to look at, `--ruin` takes a state, `--tier=low --size=390x844` is a phone. Then have someone who didn't build it read the facts against the book.
+
+### All round
+
+Nobody knows where a visitor will stand. They walk behind a thing, crouch under it and fly over it, so nothing is done until its maker has looked at it from all round:
+
+```
+npx vite build && node tools/gallery/round.mjs out/round common:well street:cart <kit>/<building>
+node tools/gallery/round.mjs out/round --page people tear/all
+```
+
+`round.mjs` draws one sheet for each model. On it are eight sides at the height of somebody's eyes, the view up from the ground, from right under it, from a roof and from the sky. Large things are also seen from close up, and what one can stand in from its middle. The last row is the simple form, which most visitors see first. It takes anything the gallery shows, a single part (`<kit>:<part>`) or a thing from a street (`street:<thing>`). Look at every picture on the sheet, and ask of each:
+
+- What holds this up? Each part has to touch another that stands, or the ground. A roof needs posts that reach it, a shaft a cart, a sign an arm.
+- Does the sky show where it shouldn't, between boards or under a ridge?
+- Has it a back, an underside and ends?
+- Would it work? A door needs room to open, a crank a hand's height, a wheel an axle.
+
+Put the sheet in front of you again after every change, and say in the pull request that you looked. Rooms have a tool of their own: see [ROOMS.md](ROOMS.md).
 
 ### No holes
 

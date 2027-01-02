@@ -17,8 +17,8 @@ import { boatsOf, peopleOf } from './busy';
 import { Fishing, Shoal, berths } from './fishing';
 import type { Cut } from './cut';
 import type { Cuts } from './hulls';
-import { FERRY, MPH, SIZE, type Kind } from './kinds';
-import { LIGHT, dotFt, dyed, ease, lampAt, lampShape, nightNow, own, spreadOf } from './light';
+import { FERRY, MPH, SIZE, hookOf, type Kind } from './kinds';
+import { LIGHT, dotFt, dyed, ease, Lanterns, lightOf, nightNow, own, spreadOf } from './light';
 import { Track, legsOf, nearest } from './track';
 import { atSea, putsOut, Trips, type Mover, type Pose } from './trips';
 import HullWorker from './worker?worker&inline';
@@ -186,7 +186,7 @@ interface Drawn { mesh: Instances; cut: Cut }
 type Crowd = { rich: Drawn[]; plain: Drawn[]; ready: boolean; come: number };
 /** Seconds for what arrives late to come in. */
 const COME = 0.35;
-let ctx: Ctx, all: { trips: Mover; come: number }[] = [], crowds = new Map<Kind, Crowd>(), wakes: Instances | undefined, lamps: Instances | undefined, hullMat: Material, sailMat: Material;
+let ctx: Ctx, all: { trips: Mover; come: number }[] = [], crowds = new Map<Kind, Crowd>(), wakes: Instances | undefined, lamps: Lanterns | undefined, hullMat: Material, sailMat: Material;
 let worker: Worker | null = null, making: ReturnType<typeof fleets> | null = null, now = 0;
 const size = new Vector2(), at = { x: 0, y: 0, z: 0 }, counts = new Map<Instances, number>(), pose = { x: 0, y: 0, heading: 0, way: 0, s: 0 } as Pose;
 
@@ -222,17 +222,16 @@ function write(mesh: Instances, m: readonly number[], own: readonly number[]) {
   counts.set(mesh, n + 1);
 }
 /** One vessel: where it stands from the eye, its bow, and how much of it there is. */
-function draw(kind: Kind, seed: number, grown: number, plain: boolean, light: number, gale: number) {
-  const { x, y, z } = at, far = Math.hypot(x, y, z), { long, beam, lamp } = SIZE[kind], c = Math.cos(pose.heading), s = Math.sin(pose.heading);
+function draw(kind: Kind, seed: number, grown: number, plain: boolean, night: number, spread: number, gale: number) {
+  const { x, y, z } = at, far = Math.hypot(x, y, z), { long, beam } = SIZE[kind], hook = hookOf(kind), c = Math.cos(pose.heading), s = Math.sin(pose.heading);
   const swell = 1 + 3 * gale, roll = (Math.sin(now * 0.7 + seed * 40) * 0.012 + Math.sin(now * 0.43 + seed * 90) * 0.008) * swell, pitch = Math.sin(now * 0.55 + seed * 70) * 0.004 * swell, up = Math.sin(now * 0.62 + seed * 20) * 0.12 * FT * swell;
-  const k = FT * grown * (1 - PULL), lit = FT * light * (1 - PULL), rise = LIFT * far;
+  const k = FT * grown * (1 - PULL), rise = LIFT * far;
   const fore = [c, pitch, -s], mast = [s * roll - c * pitch, 1, c * roll + s * pitch], side = [s, -roll, c], own = [seed, pose.way, (now * 1.15 + seed * 50) % (2 * Math.PI), 0.82 + 0.3 * ((seed * 7.7) % 1)];
   const X = x * (1 - PULL), Y = (y + rise + up) * (1 - PULL), Z = z * (1 - PULL), m = [...fore.map((v) => v * k), 0, ...mast.map((v) => v * k), 0, ...side.map((v) => v * k), 0, X, Y, Z, 1];
   const crowd = crowds.get(kind)!;
   if (grown > 0.01) for (const { mesh } of plain ? crowd.plain : crowd.rich) write(mesh, m, own);
-  const put = (i: number) => (fore[i] * lamp[0] + mast[i] * lamp[1]) * FT;
-  const l = [...fore.map((v) => v * lit), 0, ...mast.map((v) => v * lit), 0, ...side.map((v) => v * lit), 0, 0, 0, 0, 1]; l[12] = X + put(0); l[13] = Y + put(1); l[14] = Z + put(2);
-  if (light > 0.01) write(lamps!, l, own);
+  const put = (i: number) => (fore[i] * hook.x + mast[i] * hook.y) * FT * (1 - PULL), light = lightOf(grown, night, spread, hook.big);
+  lamps!.hang([X + put(0), Y + put(1), Z + put(2)], c, -s, (0.05 * Math.sin(now * 1.3 + seed * 30) + pitch) * swell, grown > 0.01 ? k * hook.big : 0, night > 0.01 && light > 0.01 ? FT * light * (1 - PULL) : 0, own);
   if (pose.way < 0.02 || grown <= 0.01) return;
   const w = FT * grown * (1 - WAKE_PULL);
   write(wakes!, [c * long * w, 0, -s * long * w, 0, 0, w, 0, 0, s * beam * w, 0, c * beam * w, 0, x * (1 - WAKE_PULL), (y + rise + 0.15 * FT) * (1 - WAKE_PULL), z * (1 - WAKE_PULL), 1], own);
@@ -245,8 +244,8 @@ const traffic: Layer = {
     now = Date.now() / 1000;
     materials();
     wakes = new Instances(wakeShape(), wakeMaterial(c.style), ALL, { aOwn: 4 }); wakes.geometry.setAttribute('aAlong', wakeShape().getAttribute('aAlong')); wakes.renderOrder = 2.5;
-    lamps = new Instances(lampShape(), c.style.material('glow', { place: lampAt }), ALL, { aOwn: 4 });
-    void made(add(wakes)); void made(add(lamps)); // before any kind's, so they are ready first
+    lamps = new Lanterns(c.style, ALL);
+    for (const mesh of [wakes, ...lamps.meshes]) void made(add(mesh)); // before any kind's, so they are ready first
     document.addEventListener('visibilitychange', onShow);
     making = fleets(c.world, c.terrain);
     wake(plan);
@@ -259,7 +258,7 @@ const traffic: Layer = {
   },
   update({ dt, altitudeMiles }) {
     now += dt;
-    counts.clear();
+    counts.clear(); lamps!.begin();
     const { camera, renderer, space } = ctx, eye = camera.position, pixels = (camera.projectionMatrix.elements[5] * renderer.getDrawingBufferSize(size).y) / 2;
     const [ex, ey] = space.toWorld(eye.x, eye.z), lap = ctx.world.meta.xMax - ctx.world.meta.xMin, night = nightNow(ctx.style), dot = dotFt(size.y, pixels);
     for (const c of crowds.values()) if (c.ready) c.come = Math.min(1, c.come + dt / COME);
@@ -279,24 +278,25 @@ const traffic: Layer = {
         at.x -= eye.x; at.y -= eye.y; at.z -= eye.z;
         const far = Math.hypot(at.x, at.y, at.z), t = Math.min(1, (reach / far - 1)), seed = (fleet.seed * 13 + i * 0.618034) % 1, open = atSea(fleet, pose), gale = open && galeAt([pose.x, pose.y]), out = 1 - open * (1 - putsOut(seed, gale)), grown = come * out * ease(t);
         const spread = come * out * night * spreadOf(far, dot);
-        if (grown > 0.01 || spread > 0.01) draw(kind, seed, grown, far > FINE * (0.75 + seed / 2) * pixels * FT, Math.max(grown, spread), gale);
+        if (grown > 0.01 || spread > 0.01) draw(kind, seed, grown, far > FINE * (0.75 + seed / 2) * pixels * FT, night, spread, gale);
       }
     }
     for (const { rich, plain } of crowds.values()) for (const { mesh } of [...rich, ...plain]) mesh.show(counts.get(mesh) ?? 0);
-    for (const mesh of [wakes, lamps]) mesh?.show(counts.get(mesh) ?? 0);
+    wakes!.show(counts.get(wakes!) ?? 0); lamps!.end();
   },
   restyle(style) {
-    const old = [hullMat, sailMat, wakes!.material, lamps!.material] as Material[];
+    const old = [hullMat, sailMat, wakes!.material] as Material[];
     materials();
     for (const { rich, plain } of crowds.values()) for (const form of [rich, plain]) form.forEach(({ mesh, cut }, i) => { mesh.material = i ? sailMat : hullMat; mesh.geometry.setAttribute('aDye', new BufferAttribute(dyed(cut, style), 3)); });
-    wakes!.material = wakeMaterial(style); lamps!.material = style.material('glow', { place: lampAt });
-    for (const mesh of [wakes!, lamps!, ...[...crowds.values()].flatMap((c) => [...c.rich, ...c.plain].map((d) => d.mesh))]) void made(mesh);
+    wakes!.material = wakeMaterial(style); lamps!.restyle(style);
+    for (const mesh of [wakes!, ...lamps!.meshes, ...[...crowds.values()].flatMap((c) => [...c.rich, ...c.plain].map((d) => d.mesh))]) void made(mesh);
     for (const m of old) m.dispose();
   },
   dispose() {
     forget(plan); making = null; document.removeEventListener('visibilitychange', onShow); worker?.terminate(); worker = null;
-    for (const mesh of [...[...crowds.values()].flatMap((c) => [...c.rich, ...c.plain].map((d) => d.mesh)), wakes, lamps]) { mesh?.removeFromParent(); mesh?.geometry.dispose(); }
-    for (const m of [hullMat, sailMat, wakes?.material, lamps?.material]) (m as Material | undefined)?.dispose();
+    for (const mesh of [...[...crowds.values()].flatMap((c) => [...c.rich, ...c.plain].map((d) => d.mesh)), wakes]) { mesh?.removeFromParent(); mesh?.geometry.dispose(); }
+    for (const m of [hullMat, sailMat, wakes?.material]) (m as Material | undefined)?.dispose();
+    lamps?.dispose();
     crowds = new Map(); all = []; wakes = lamps = undefined;
   },
 };

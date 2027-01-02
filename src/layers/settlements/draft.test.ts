@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import type { Ctx, Line, Place } from '../../contracts';
 import { Biome } from '../../contracts';
-import { Draughtsman, type TownNumbers, type TownOrder } from './draft';
+import { Draughtsman, type QuietNumbers, type TownNumbers } from './draft';
+import { gistOf } from './gist';
 import { carryOut, inOne, packed } from './orders';
+import { namesIn } from './brought';
 import { settingOf, survey } from './site';
 
 const city = { id: 'baerlon', name: 'Baerlon', type: 'town', region: null, pos: [0, 0], importance: 1, status: 'inhabited', culture: 'andoran' } as unknown as Place;
@@ -13,7 +15,7 @@ const ctx = {
   terrain: { elevFt: () => 100, cover: ([x, y]: [number, number]) => ({ biome: x > 0.25 ? Biome.Lake : y < -0.2 ? Biome.Farmland : Biome.Grassland, trees: 0, shore: 0 }) },
 } as unknown as Ctx;
 function all<T>(steps: Generator<unknown, T>): T { for (;;) { const s = steps.next(); if (s.done) return s.value; } }
-const order = (key = 1): TownOrder => ({ key, place: city, site: all(survey(ctx, [0, 0], 1500, [{ x: 100, z: 0, r: 50 }], true)).site });
+const order = (key = 1) => ({ key, place: city, site: all(survey(ctx, [0, 0], 1500, [{ x: 100, z: 0, r: 50 }], true)).site });
 
 describe('drafts of towns', () => {
   it('know the ground from a few samples of it', () => {
@@ -26,29 +28,25 @@ describe('drafts of towns', () => {
     expect(town.districts.length).toBeGreaterThan(10);
     expect(sent).toEqual(town);
   });
-  it('bring their shapes apart from the numbers, as those are kept when the town is gone', () => {
-    const town = all(new Draughtsman().town(order())), [copy, buffers] = packed(town), shapes = Object.values(copy.shapes!);
-    expect(shapes.length).toBeGreaterThan(0);
-    shapes.forEach(({ fine }, i) => expect(fine.at.buffer).toBe(buffers[i + 1])); // each alone, as the page lets go of them one by one
-    for (const { far } of copy.districts) expect(far.data.buffer).toBe(buffers[0]);
-    expect(copy).toEqual(town);
+  it('bring each shape in memory of its own, as the page lets go of them one by one', () => {
+    const by = new Draughtsman(), names = [...namesIn(all(by.town(order())).keys)].slice(0, 5), done = { shapes: all(by.shapes(names)) }, [copy, buffers] = packed(done);
+    expect(names.length).toBe(5);
+    expect(copy).toEqual(done);
+    expect(Object.values((copy as typeof done).shapes).map(({ fine }) => fine.at.buffer)).toEqual(buffers);
+    expect(new Set(buffers).size).toBe(5);
   });
-  it('bring a shape again once the page has let go of it, and not before', () => {
-    const by = new Draughtsman(), names = Object.keys(all(by.town(order())).shapes!), again = () => Object.keys(all(by.town(order())).shapes!);
-    expect(again()).toEqual([]);
-    by.forget(names.slice(0, 2));
-    expect(again().sort()).toEqual(names.slice(0, 2).sort());
+  it('are the same whoever draws them up, and after whatever else', () => {
+    const by = new Draughtsman(), fresh = all(by.town(order()));
+    all(by.town({ ...order(2), place: { ...city, culture: 'cairhienin' } as Place }));
+    expect(all(by.town(order(3)))).toEqual(fresh);
   });
-  it('bring a shape that the page lets go of while they are being drawn up', () => {
-    const by = new Draughtsman(), names = Object.keys(all(by.town(order())).shapes!), last = names.at(-1)!;
-    const draw = (at: number) => { // and says at that step that the first shape is gone, which was passed by then
-      by.forget([last]);
-      const steps = by.town(order());
-      for (let n = 0; ; n++) { const step = steps.next(); if (step.done) return { n, shapes: Object.keys(step.value.shapes!).sort() }; if (n === at) by.forget([names[0]]); }
-    };
-    const { n, shapes } = draw(-1);
-    expect(shapes).toEqual([last]);
-    expect(draw(n - 1).shapes).toEqual([names[0], last].sort());
+  it('keep a quiet town for its districts, in the same order', () => {
+    const loud = new Draughtsman(), town = all(loud.town(order())), at = town.districts.findIndex((d) => d.lived && d.houses > 10);
+    for (const quiet of ['check', 'plan'] as const) {
+      const by = new Draughtsman(), { gist, walk, insides } = all(by.town({ ...order(), quiet })) as QuietNumbers;
+      expect(all(by.close({ key: 1, district: at }))).toEqual(all(loud.close({ key: 1, district: at })));
+      if (quiet === 'check') expect([gist, walk, insides]).toEqual([gistOf(town.keys, town.districts), town.walk, town.insides]); else expect(walk).toBeUndefined();
+    }
   });
   it('can be taken up by another who has not laid out the town', () => {
     const known = new Map([[1, order()]]), first = new Draughtsman(), town = all(carryOut(first, { town: order() })) as TownNumbers;
