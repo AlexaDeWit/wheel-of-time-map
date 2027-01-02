@@ -74,6 +74,14 @@ export const SUBJECTS: Record<string, Subject> = {
     { from: at('AMoL', 3), is: 'walled', what: 'The black wall runs all the way round the Black Tower.', basis: 'book', why: 'The date is a guess. Later in the book the wall is finished.', src: book('AMoL', 3, 21) },
   ] },
 
+  'shadar-logoth': { place: 'shadar-logoth', turns: [
+    { from: at('WH', 35), is: 'gone', what: 'Shadar Logoth is gone, the whole of it. Where the city was, the forest opens on a hole perfectly round, and so wide that its far side is a slope in the distance.', basis: 'book', why: 'How its sides and its bottom look is a guess.', src: book('WH', 35) },
+    { from: at('CoT', 19), is: 'gone', what: 'People have gone to look at the hole that was Shadar Logoth. It is about three miles across and perhaps half as deep, though there is water and ice at the bottom and nobody could be certain. Here and there its sides have fallen in.', basis: 'book', why: 'Where they have fallen, and how much of the water is frozen, are guesses.', src: book('CoT', 19) },
+  ] },
+  'shadar-logoth-waygate': { place: 'shadar-logoth-waygate', turns: [
+    { from: at('WH', 35), is: 'gone', basis: 'inferred', why: 'It stood in the city.', src: book('WH', 35) },
+  ] },
+
   // ---------- Camps of the Tuatha'an, which never stay for long
   'raens-camp': { place: 'raens-camp', first: 'gone', turns: [
     { from: at('EotW', 25), is: 'as-drawn', what: 'Raen’s band of the Tuatha’an has stopped among the trees, and there is room at the fire for travelers.', basis: 'book', why: 'The spot is a guess.', src: book('EotW', 25, 27) },
@@ -119,11 +127,14 @@ export const lookOf = (place: string, now: When) => (byPlace.get(place) ?? []).m
 
 /** Names that come with the story, and when. Before that, no name, search result or news tells of the place. */
 const NAMED: Record<string, When> = { 'black-tower': at('LoC', 42), 'raens-camp': at('EotW', 25), 'two-rivers-camp': at('TSR', 41), 'almizar-camps': at('KoD', 12), 'ebou-dar-camps': at('TGS', 49) };
-/** A camp that has moved on has no name any more either. */
-export const isNamed = (place: string, now: When) => (NAMED[place] ?? -Infinity) <= now && (!(place in NAMED) || stateOf(place, now) !== 'gone');
+/** Places that leave not even a name behind when they go. Nor does a camp that has moved on. */
+const FORGOTTEN = new Set([...Object.keys(NAMED), 'shadar-logoth-waygate']);
+export const isNamed = (place: string, now: When) => (NAMED[place] ?? -Infinity) <= now && (!FORGOTTEN.has(place) || stateOf(place, now) !== 'gone');
 /** May someone who has opened the books up to this date read what we did on such a place? It tells how the place ends up. */
-export const mayTell = (place: string, limit: When) => !(place in NAMED) || Math.max(...Object.values(SUBJECTS).filter((s) => s.place === place).flatMap((s) => s.turns.map((t) => t.from))) <= limit;
+export const mayTell = (place: string, limit: When) => !FORGOTTEN.has(place) || Math.max(...Object.values(SUBJECTS).filter((s) => s.place === place).flatMap((s) => s.turns.map((t) => t.from))) <= limit;
 
 export interface Told { when: When; place: string; turn: Turn; /** When it is no longer so. */ until: When }
 /** Every change that readers are told of, in order. */
 export const told: readonly Told[] = Object.values(SUBJECTS).flatMap(({ place, turns }) => turns.flatMap((turn, i) => (turn.what ? [{ when: turn.from, place, turn, until: turns[i + 1]?.from ?? Infinity }] : []))).sort((a, b) => a.when - b.when);
+/** What readers are told of a place that is gone at a date, or null while it stands. */
+export const goneOf = (place: string, now: When): Turn | null => (stateOf(place, now) === 'gone' ? SUBJECTS[place].turns.filter((t) => t.from <= now && t.is === 'gone' && t.what).at(-1) ?? null : null);

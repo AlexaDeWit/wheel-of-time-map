@@ -5,6 +5,7 @@
 // must therefore be a function of world position and of samples that both neighbours hold.
 import { Biome, FEET_PER_MILE, TILE_SAMPLES } from '../../contracts';
 import { raisedFt, type Raised } from '../../core/hills';
+import { hollowed, type Hollow } from '../../core/hollows';
 import { levelled, padsIn, type Pad } from '../../core/pad';
 import { canPlough, levelEnough, Tilth, type Farmed } from '../../farmland/tilth';
 import { bed } from './beds';
@@ -27,6 +28,8 @@ export interface Job {
   pads?: Pad[];
   /** Hills under towns that reach into this tile, from hillsNear(). */
   hills?: Raised[];
+  /** Holes that are open at the map's date and reach into this tile, from hollowsNear(). */
+  hollows?: Hollow[];
   /** Rivers and lake shores near the tile, from Channels.near(). */
   channels?: Water;
   /** How hilly the country round the tile is, from ReliefMap.near(). */
@@ -50,7 +53,7 @@ export interface Prepared {
 }
 
 /** `rawFt` is the height before any ground was made level or cut for a river. Finer tiles grow from it, so that depths agree. */
-export type Grown = TileData & { rawFt?: Float32Array; /** How much of the ground is worked, 0 to 255. Never grown from a parent. */ tilled?: Uint8Array };
+export type Grown = TileData & { rawFt?: Float32Array; /** The same where a hole has changed them. */ rawBiome?: Uint8Array; rawTrees?: Uint8Array; /** How much of the ground is worked, 0 to 255. Never grown from a parent. */ tilled?: Uint8Array };
 
 export const NEIGHBOURS = [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]] as const;
 
@@ -154,8 +157,8 @@ function landNear(biome: Uint8Array, at: number, oddX: number, oddY: number, fli
 
 /** A tile twice as fine as its parent: the same shape, smoothed, with relief that suits the kind of ground. */
 export function growTile(id: TileId, from: Grown, plain = false, relief?: Relief, water?: Water): TileData {
-  const p = from.rawFt ? { ...from, heightFt: from.rawFt } : from;
-  const ox = (id.tx & 1) * (CELLS / 2), oy = (1 - (id.ty & 1)) * (CELLS / 2);
+  const p = { ...from, heightFt: from.rawFt ?? from.heightFt, biome: from.rawBiome ?? from.biome, trees: from.rawTrees ?? from.trees };
+ const ox = (id.tx & 1) * (CELLS / 2), oy = (1 - (id.ty & 1)) * (CELLS / 2);
   const d: TileData = {
     heightFt: new Float32Array(N * N), biome: new Uint8Array(N * N), trees: new Uint8Array(N * N),
     shore: new Uint8Array(N * N), guess: new Uint8Array(N * N),
@@ -299,6 +302,22 @@ export function prepare(job: Job): Prepared {
   if (job.channels) {
     d.rawFt ??= d.heightFt;
     d.heightFt = carve(id, job.channels, d.biome, d.heightFt, pads);
+  }
+
+  if (job.hollows?.length) {
+    const s = tileSize(id.z) / CELLS, raw = d.heightFt, out = d.heightFt = raw.slice();
+    d.rawBiome = d.biome;
+    d.rawTrees = d.trees;
+    d.biome = d.biome.slice();
+    d.trees = d.trees.slice();
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) for (const h of job.hollows) {
+      const n = r * N + c, cut = hollowed(h, id.tx * tileSize(id.z) + (c - 1) * s, (id.ty + 1) * tileSize(id.z) - (r - 1) * s, raw[n]);
+      if (!cut) continue;
+      out[n] = cut.ft;
+      d.trees[n] *= cut.trees;
+      if (cut.biome >= 0) d.biome[n] = cut.biome;
+    }
+    d.rawFt ??= raw;
   }
 
   const tilled = d.tilled = till(id, d.biome, d.heightFt), h = d.heightFt, range = new Float32Array(8), half = CELLS / 2;
