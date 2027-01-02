@@ -361,7 +361,7 @@ function terrain(s: Surface): V4 {
     // Near by each thread is of one dye, so that a road frays into the grass. Further off threads are wider than a path, which keeps its own edge.
     const fine = float(1).sub(smoothstep(0.0004, 0.0012, w.size)).toVar(), { lie, wet, stone } = s.ways(w.to.mul(fine), w.hatch.sub(0.5).mul(2).mul(fine)), worn = swell(w, 24).sub(0.5).mul(0.08).add(1).toVar();
     If(dot(lie, vec4(1)).add(wet).add(stone.x).greaterThan(0.002), () => {
-      const grass = mix(mix(light(Biome.Grassland), dark(Biome.Grassland), drift.mul(0.5).add(0.15)), snowDye[1], deep.mul(0.7)), trodden = mix(light(Biome.City), dark(Biome.City), 0.35);
+      const grass = mix(mix(light(Biome.Grassland), dark(Biome.Grassland), drift.mul(0.5).add(0.15)), mix(snowDye[0], snowDye[1], 0.4), deep.mul(0.84)), trodden = mix(light(Biome.City), dark(Biome.City), 0.35);
       // Where its stones stand, what shows is the earth in their joints.
       const street = mix(flags.mul(pow(stone.y.div(max(stone.x, 0.001)), 1 / 2.2)), dark(Biome.City).mul(0.8), float(0.6).sub(smoothstep(0.008, 0.035, s.viewMiles).mul(0.6)));
       // Small water runs in slow sheets, and is darkest at its banks.
@@ -585,10 +585,10 @@ export function solid(first: Color, second: Color, share: number, glow: boolean,
   const a = uniform(new Vector3(first.r, first.g, first.b)), b = uniform(new Vector3(second.r, second.g, second.b)), from = uniform(1 - share);
   return (p: Solid): V3 => {
     const miles = length(p.eye).toVar();
-    threadsOn(p, miles);
+    const { id } = threadsOn(p, miles);
     const c = pow(mix(a, b, step(from, p.seed)).mul(p.tint), vec3(0.4545)).toVar();
     // Snow lies on what slopes. Flat things are floors, steps and streets, and those are swept.
-    if (snowy) c.assign(mix(c, snowDye[0], smoothstep(0.14, 0.6, uHere.w).mul(smoothstep(0.3, 0.5, p.normal.y)).mul(float(1).sub(smoothstep(0.985, 0.998, p.normal.y))).mul(hash(mod(near.yz, 512).add(41)).mul(0.25).add(0.72))));
+    if (snowy) c.assign(mix(c, snowDye[0], smoothstep(0.14, 0.6, uHere.w).mul(smoothstep(0.3, 0.5, p.normal.y)).mul(float(1).sub(smoothstep(0.985, 0.998, p.normal.y))).mul(hash(mod(id, 512).add(41)).mul(0.25).add(0.72))));
     shine.assign(glow ? 1 : 0);
     return haze(lin((glow ? c.mul(1.15) : lit(c, max(dot(p.normal, uniforms.uWvLight), 0))).mul(lastThread).mul(1.05)), miles, p.eye.div(miles));
   };
