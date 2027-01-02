@@ -66,8 +66,8 @@ export const goose: Building = {
 
     // The spring in its wall, and the water on its way from the cut to the pond.
     b.put('pond-wall', 'stone', 22, 0, 44, { size: [17, 2.8, 17], seen: 0, shade: 0.95 }).put('tower', WATER, 22, 0, 44, { size: [15.6, 1.5, 15.6], seen: 0, shade: 1.15 }).put('strip', WATER, 9.6, 0.03, 53.3, { size: [2, 0.5, 15], turn: 0.927, seen: 0, shade: 1.25 });
-    b.put('yard', WATER, -24, 0.06, 72, { size: [66, 0.2, 42], seen: 0, shade: 1.15 });
-    for (const [x, z, t] of [[34, 60, 0.6], [39, 66, 1.1], [33, 68, 2.2], [-58, 46, -0.7], [-16, 70, 2.6], [-26, 76, 2]]) b.put('beast-goose', 'whitestone', x, x < 0 && z > 50 ? -0.5 : 0, z, { turn: t, seen: 1.5 });
+    // The pond is part of the village's ground, in src/layers/settlements/deven-ride.ts. Three of the geese are on it.
+    for (const [x, z, t] of [[34, 60, 0.6], [39, 66, 1.1], [33, 68, 2.2], [-58, 46, -0.7], [-16, 70, 2.6], [-26, 76, 2]]) b.put('beast-goose', 'whitestone', x, x < 0 ? -0.5 : 0, z, { turn: t, seen: 1.5 });
     b.put('bench', 'wood', 26, 0, 84, { turn: -1 });
   },
 };

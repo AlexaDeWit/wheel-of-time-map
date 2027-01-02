@@ -20,7 +20,7 @@ describe('the villages and farms round Emond’s Field', () => {
     expect(t.homes.length).toBeGreaterThan(100); expect(t.homes.length).toBeLessThan(200);
     expect(near(t, HILL, FOOT + 60) / t.homes.length).toBeGreaterThan(0.6); expect(near(t, BELOW, 190)).toBe(0);
   });
-  it('builds round the green of Deven Ride, and leaves the green alone', () => { const t = plan('deven-ride'); expect(t.homes.length).toBeGreaterThan(50); expect(t.homes.length).toBeLessThan(110); expect(near(t, [0, 60], 110)).toBe(0); });
+  it('builds round the green of Deven Ride, and leaves the green alone', () => { const t = plan('deven-ride'); expect(t.homes.length).toBeGreaterThan(50); expect(t.homes.length).toBeLessThan(110); expect(near(t, [0, 320], 110)).toBe(0); });
   it('moves no house when the camp comes and the villages close themselves in', () => {
     for (const id of ['watch-hill', 'deven-ride']) { const first = spots(plan(id)); for (const c of [33, 53]) expect(spots(plan(id, 'TSR', c))).toEqual(first); }
   });

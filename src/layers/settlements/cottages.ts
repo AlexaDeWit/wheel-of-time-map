@@ -4,6 +4,7 @@ import { standing, choose, type Dress } from './dress';
 import { EARTH, GRASS, REEDS, THATCH, type Mat } from './kits';
 import { armOf, homeOf, Use, walk, type Builder, type P2 } from './plan';
 import { curve } from './stream';
+import { Way } from '../../core/ways';
 
 const Q = Math.PI / 2, KITCHEN: readonly Mat[] = [GRASS, EARTH, REEDS];
 
@@ -25,6 +26,8 @@ export function way(b: Builder, pts: P2[], width: number): void {
   b.lane(line, width);
   for (const [x, z, turn] of walk(line, () => 20)) b.ground.take(x, z, 26, width + 6, turn);
 }
+/** A pond along a line, `wide` feet across, with a bare bank round it. */
+export function pond(b: Builder, pts: P2[], wide: number, bank: number): void { for (const [width, way] of [[wide + bank * 2, Way.Trodden], [wide, Way.Water]] as const) b.lanes.push({ pts, width, way }); }
 /** The road that leaves nearest to a heading, from `from` to `to` feet out, as the map draws it. */
 export function road(b: Builder, want: number, from: number, to: number): P2[] {
   const a = b.set.roads.filter((r) => Math.cos(r - want) > 0.5).sort((p, q) => Math.cos(q - want) - Math.cos(p - want))[0] ?? want, arm = armOf(b.set, a);

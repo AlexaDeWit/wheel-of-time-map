@@ -13,5 +13,5 @@ export const CLOSE: Readonly<Record<string, readonly Close[]>> = {
     { name: 'Master Luhhan’s forge', x: -66, z: -560, up: 30, reach: 600 },
   ],
   'watch-hill': [{ name: 'The White Boar', x: -680, z: -6, up: 52, reach: 1500 }],
-  'deven-ride': [{ name: 'The Goose and Pipe', x: -6, z: -130, up: 48, reach: 1000 }],
+  'deven-ride': [{ name: 'The Goose and Pipe', x: -6, z: 130, up: 48, reach: 1000 }],
 };

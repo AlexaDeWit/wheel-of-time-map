@@ -11,7 +11,7 @@ import { hashText } from './random';
  *  Towers of Midnight are the ring of towers in towers-of-midnight.ts and the bare plain round it. */
 const RADII: Record<string, number> = {
   'tar-valon': 26_000, 'fal-dara': 1900, baerlon: 1900, whitebridge: 1900, aringill: 1500, 'four-kings': 1000,
-  'emonds-field': 1100, 'watch-hill': 1300, 'deven-ride': 760, 'aybara-farm': 640, 'al-seen-farm': 640, 'taren-ferry': 480, tremonsien: 620, jurador: 1700, maderin: 2000,
+  'emonds-field': 1100, 'watch-hill': 1300, 'deven-ride': 940, 'aybara-farm': 640, 'al-seen-farm': 640, 'taren-ferry': 480, tremonsien: 620, jurador: 1700, maderin: 2000,
   malden: 1300, 'cold-rocks-hold': 1700, 'smoke-springs-hold': 1250, 'kins-farm': 560, 'towers-of-midnight': 2500, 'shadar-logoth': 5200, 'seven-towers': 5600, 'black-tower': 7600, rhuidean: 9000,
 };
 /** Never drawn here: a landmark's own model fills them. */

@@ -6,7 +6,7 @@
 // the animals live in src/layers/animals/homes.ts, and the Aybaras' hill is in world/hills.json. All distances and directions are guesses.
 import { Way } from '../../core/ways';
 import { stateOf } from '../../story/changes';
-import { hedge, inOrder, scattered, seat, way } from './cottages';
+import { hedge, inOrder, pond, scattered, seat, way } from './cottages';
 import { standing } from './dress';
 import { CROPS, EARTH, GRASS, WORN, type Mat } from './kits';
 import { Use, type Builder, type P2 } from './plan';
@@ -74,7 +74,7 @@ export function* alSeenFarm(b: Builder): Generator<void, P2> {
   const from = b.parts.length, { x: px, z: pz, long, wide } = POND;
   ground(b, 620, 560, [[0, 14, 150, 100], [-70, 30, 90, 60]]);
   way(b, [[-60, 40], [-84, 92], [-76, 190], [-30, 320], [70, 420], [330, 470], [700, 430]], 13); // round the pond, and off to the North Road
-  for (const [w, kind] of [[wide + 14, Way.Trodden], [wide, Way.Water]] as const) b.lanes.push({ pts: [[px, pz], [px + long * 0.6, pz + 4], [px + long, pz + 10]], width: w, way: kind });
+  pond(b, [[px, pz], [px + long * 0.6, pz + 4], [px + long, pz + 10]], wide, 7);
   b.ground.take(px + long / 2, pz, long + wide + 20, wide + 22, 0);
   seat(b, 'al-seen-farm', 0, 0, 0, 420, 340);
   yield;
