@@ -55,6 +55,8 @@ export class Indoors {
     if (f) return !f.free;
     return open.indoors ? !this.isOut(o, x, z) || this.outsideBlocked(p) : this.outsideBlocked(p);
   };
+  /** Is this a point that only the rooms have a say in? */
+  covers(p: XY): boolean { const o = open.now; return open.indoors && !!o && !this.isOut(o, ...into(o, p)); }
   /** Before a door, as seen from in there. */
   private isOut(o: Open, x: number, z: number) { return o.gates.some((g) => { const { out, off } = past(g, x, z); return out > 0 && out < 30 && off < out; }); }
 

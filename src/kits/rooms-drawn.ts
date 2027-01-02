@@ -17,7 +17,7 @@ import { formOf, modelled } from './shapes';
 /** Triangles of one material. Three numbers a corner, in feet; four, -127 to 127, for the way it faces; and four, 0 to 255: its
  *  brightness, the day and the lamplight on it, each at 128 for 1, and a number of its own. Of what glows, the day says instead how far
  *  it sways: 128 for not at all. */
-export interface Skin { mat: Mat; /** The change in story/changes.ts that it is there for, if not always. */ when?: string; at: Float32Array<ArrayBuffer>; out: Int8Array<ArrayBuffer>; light: Uint8Array<ArrayBuffer> }
+export interface Skin { mat: Mat; /** The change in story/changes.ts that it is there for, if not always. */ when?: string; /** It turns about this point, once in so many seconds, and its corners count from there. */ spin?: { at: readonly [number, number, number]; seconds: number }; at: Float32Array<ArrayBuffer>; out: Int8Array<ArrayBuffer>; light: Uint8Array<ArrayBuffer> }
 /** A door to the open air. Its leaf is drawn round the middle of its hinge, and swings inwards about it. */
 export interface Gate { leaf: Skin[]; hinge: [x: number, y: number, z: number]; /** The way out, as for Raise.from. */ turn: number; /** The middle of its sill, where the outside ends. */ at: [x: number, y: number, z: number]; w: number; h: number }
 export interface RoomsDrawn {
@@ -65,7 +65,7 @@ function without(list: Rect[], [a, b, c, d]: Rect): Rect[] {
 }
 /** A surface from (0, 0) to (w, h) in the tiles of its finish, each with a brightness. */
 function tiles(w: number, h: number, { lay = 'smooth', size, shade = 1 }: Finish, seed: number): [Rect, number][] {
-  const out: [Rect, number][] = [], high = lay === 'boards' ? size ?? 0.85 : lay === 'slabs' ? size ?? 2.4 : lay === 'blocks' ? size ?? 1.15 : TILE, rows = Math.max(1, Math.round(h / high));
+  const out: [Rect, number][] = [], high = lay === 'boards' ? size ?? 0.85 : lay === 'slabs' ? size ?? 2.4 : lay === 'blocks' ? size ?? 1.15 : size ?? TILE, rows = Math.max(1, Math.round(h / high));
   for (let j = 0; j < rows; j++) {
     const v0 = (j * h) / rows, v1 = ((j + 1) * h) / rows, own = chance(j, seed);
     // Boards are far longer than a tile, so their tone goes by the board and its ends are where chance has them.
@@ -111,7 +111,7 @@ function planOf(r: Rooms, parts: readonly Placed[]): Plan {
     if (SOFT.test(p.shape) || p.h < 1) continue;
     const room = rooms.find((o) => p.up >= o.y[0] - 0.5 && p.up < o.y[1] && p.x > Math.min(...o.corners.map((c) => c[0])) - 2 && p.x < Math.max(...o.corners.map((c) => c[0])) + 2 && p.z > Math.min(...o.corners.map((c) => c[1])) - 2 && p.z < Math.max(...o.corners.map((c) => c[1])) + 2);
     if (!room || p.up > room.y[0] + 5) continue;
-    plan.solid.push({ x: p.x, z: p.z, turn: p.turn, w: p.w, d: p.d, y: [p.up, p.up + p.h] });
+    plan.solid.push({ x: p.x, z: p.z, turn: p.turn, w: p.w, d: p.d, y: [p.up, p.up + p.h], ...(p.when && { when: p.when }) });
   }
   return plan;
 }
@@ -177,7 +177,7 @@ export function* drawRooms(kit: CultureKit, { name, inside }: { name: string; in
   const of = (mat: Mat, list = cloths) => { let c = list.get(mat); if (!c) list.set(mat, (c = new Cloth())); return c; };
 
   // ---------- Where the light comes from ----------
-  const shades = plan.solid.map((s, i): Box => ({ ...s, ...(i < b.parts.length && { y: s.y }) }));
+  const shades = plan.solid.filter((s) => !s.when).map((s, i): Box => ({ ...s, ...(i < b.parts.length && { y: s.y }) }));
   const legs = new Set(b.parts.filter((p) => LEGS.test(p.shape)).map((p) => `${p.x},${p.z},${p.up}`));
   for (const s of shades) if (legs.has(`${s.x},${s.z},${s.y[0]}`)) s.y = [s.y[0] + (s.y[1] - s.y[0]) * (s.y[1] - s.y[0] > 3.4 ? 0.34 : 0.78), s.y[1]];
   const inRoom = (o: Room, [x, y, z]: P3) => { const c = cornersOf(o); return y > o.y[0] - 0.6 && y < o.y[1] + 0.6 && c.every(([ax, az], i) => { const [bx, bz] = c[(i + 1) % c.length]; return ((bz - az) * (x - ax) - (bx - ax) * (z - az)) / Math.hypot(bx - ax, bz - az) > -0.7; }); };
@@ -311,10 +311,13 @@ export function* drawRooms(kit: CultureKit, { name, inside }: { name: string; in
   const shapes = new Map<string, { pos: number[]; shade: number[]; size: readonly [number, number, number] }>();
   const shapeOf = (name: string) => { let o = shapes.get(name); if (!o) { const form = formOf(name), m = modelled(form.fine); shapes.set(name, (o = { pos: setApart(m.pos, alike(m.shade)), shade: m.shade, size: form.size })); } return o; };
   const stretched = (name: string, w: number, h: number, d: number) => { const o = shapeOf(name), k = [w / o.size[0], h / o.size[1], d / o.size[2]]; return { pos: o.pos.map((v, i) => v * k[i % 3]), shade: o.shade }; };
+  /** What is there for a while only, or turns, has skins of its own. */
+  const apart = new Map<string, { when?: string; spin?: Skin['spin']; list: Map<Mat, Cloth> }>();
+  const listOf = ({ when, turns, x, up, z }: Placed) => { if (!when && !turns) return cloths; const key = `${when} ${turns ? `${x},${up},${z}` : ''}`; let o = apart.get(key); if (!o) apart.set(key, (o = { when, ...(turns && { spin: { at: [x, up, z], seconds: turns } }), list: new Map() })); return o.list; };
   for (const [i, p] of b.parts.entries()) {
     if (!p.shape.includes(':')) throw new Error(`${p.shape} can't be used in a room: take a part from a kit`);
     const o = stretched(p.shape, p.w, p.h, p.d);
-    solid(p.mat, o.pos, o.shade, p.shade, { x: p.x, y: p.up, z: p.z, turn: p.turn }, undefined, cloths, Math.floor(chance(i, 77) * 255), p.shape.includes('flame') ? Math.min(1, p.h / 3) / p.h : 0);
+    solid(p.mat, o.pos, o.shade, p.shade, { x: p.x, y: p.up, z: p.z, turn: p.turn }, undefined, listOf(p), Math.floor(chance(i, 77) * 255), p.shape.includes('flame') ? Math.min(1, p.h / 3) / p.h : 0);
     yield;
   }
 
@@ -330,7 +333,8 @@ export function* drawRooms(kit: CultureKit, { name, inside }: { name: string; in
     }
     gates.push({ leaf: [...[...leaf].map(([mat, o]) => o.skin(mat, hinge)), ...[...marks].map(([mat, o]) => ({ ...o.skin(mat, hinge), when: d.leaf?.mark }))], hinge, turn: d.turn, at: [d.at[0] - d.out * s, d.y, d.at[1] + d.out * c], w: d.w, h: d.h });
   }
-  return { name, skins: [...cloths].map(([mat, c]) => c.skin(mat)), gates, plan, panes: (panes.get(PANE) ?? new Cloth()).skin(PANE), shell: Float32Array.from(shell) };
+  const dated = [...apart.values()].flatMap(({ when, spin, list }) => [...list].map(([mat, c]): Skin => ({ ...c.skin(mat, spin && [...spin.at]), ...(when && { when }), ...(spin && { spin }) })));
+  return { name, skins: [...[...cloths].map(([mat, c]) => c.skin(mat)), ...dated], gates, plan, panes: (panes.get(PANE) ?? new Cloth()).skin(PANE), shell: Float32Array.from(shell) };
 }
 
 /** The building with this id that has an inside, and its kit. */

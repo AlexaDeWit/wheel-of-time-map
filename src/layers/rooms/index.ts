@@ -6,7 +6,7 @@
 import { AlwaysDepth, LessDepth, BufferAttribute, BufferGeometry, Group, Mesh, NodeMaterial, Vector3 } from 'three/webgpu';
 import { Discard, Fn, attribute, cameraProjectionMatrix, dot, min, mix, positionGeometry, sin, uniform, varying, vec2, vec3, vec4 } from 'three/tsl';
 import { FEET_PER_MILE as MILE, type Ctx, type Layer, type Placing, type Role, type StylePack } from '../../contracts';
-import { drawer, houses, into, open, past, type Drawing, type House, type Open } from '../../core/rooms';
+import { drawer, houses, into, open, past, type Box, type Drawing, type House, type Open } from '../../core/rooms';
 import { isThere } from '../../story/changes';
 import { story } from '../../story/date';
 import { columnOf, modelAt, sceneUniforms, still, toClip, warm, warmth, type F, type V2, type V3 } from '../../core/shader';
@@ -66,13 +66,18 @@ class Inside {
   /** What closes the windows as seen from outside, and its veil. */
   private readonly panes: Solid[] = [];
   private readonly leaves: Group[] = [];
+  private readonly turning: { group: Group; seconds: number }[] = [];
+  private readonly solid: Box[];
   ready = false; gone = false;
   constructor(public house: House, drawn: RoomsDrawn, private readonly ctx: Ctx) {
     const { xMin, xMax } = ctx.world.meta;
     this.open = { name: drawn.name, house, plan: drawn.plan, lap: xMax - xMin, gates: drawn.gates.map(({ at, turn, w, h }) => ({ at, turn, w, h, open: 0 })) };
+    this.solid = drawn.plan.solid;
     const veil = mask(true), add = (mesh: Solid, to: Group, order: number) => { mesh.renderOrder = order; mesh.frustumCulled = false; to.add(mesh); return mesh; };
     const skin = (s: Skin, to: Group) => { const g = shapeOf(s); const mesh = add(new Mesh(g, undefined as unknown as NodeMaterial), to, -100), over = add(new Mesh(new BufferGeometry().setAttribute('position', g.attributes.position), veil), to, -99); this.skins.push({ mesh, mat: s.mat }); if (s === drawn.panes) this.panes.push(mesh); this.veils.push(over); if (s.when) this.dated.push({ mesh, veil: over, when: s.when }); };
-    for (const s of [...drawn.skins, drawn.panes]) skin(s, this.group);
+    const about = new Map<string, Group>();
+    const turned = ({ at, seconds }: NonNullable<Skin['spin']>) => { const key = at.join(); let g = about.get(key); if (!g) { g = new Group(); g.position.set(...at); about.set(key, g); this.group.add(g); this.turning.push({ group: g, seconds }); } return g; };
+    for (const s of [...drawn.skins, drawn.panes]) skin(s, s.spin ? turned(s.spin) : this.group);
     for (const { leaf, hinge } of drawn.gates) { const g = new Group(); g.position.set(...hinge); this.group.add(g); this.leaves.push(g); for (const s of leaf) skin(s, g); }
     this.wall = add(new Mesh(new BufferGeometry().setAttribute('position', new BufferAttribute(drawn.shell, 3)), mask(false)), this.group, -99);
     this.group.scale.setScalar(1 / MILE);
@@ -97,6 +102,9 @@ class Inside {
     this.worn = [...made.values()];
   }
   private worn: NodeMaterial[] = [];
+  /** What is in the way of a walker at the date of the map. */
+  private stock(solid: Box[]) { const { now } = story; if (now !== this.day) { this.day = now; this.open.plan = { ...this.open.plan, solid: solid.filter((s) => isThere(s.when, now)) }; } }
+  private day = NaN;
   private stand() { this.ctx.space.toScene(this.house.pos, this.house.elevFt(), this.group.position); }
   /** Where the camera is, in feet in the building's frame. */
   private eye(): [number, number, number] {
@@ -104,7 +112,8 @@ class Inside {
     return [x, (this.ctx.camera.position.y - this.group.position.y) * MILE, z];
   }
   update(dt: number) {
-    this.stand();
+    this.stand(); this.stock(this.solid);
+    for (const { group, seconds } of this.turning) group.rotation.y = calm ? 0 : (time / seconds) * 2 * Math.PI;
     const [x, y, z] = this.eye(), { gates } = this.open, inside = this.ready && open.indoors && open.now === this.open;
     let seen = -1, nearest = Infinity;
     gates.forEach((g, i) => {
@@ -143,11 +152,11 @@ class Inside {
 const calm = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 let ctx: Ctx, inside: Inside | null = null, asked: { house: House; job: Drawing } | null = null, time = 0;
 const drop = () => { asked?.job.cancel(); if (asked) warmth.waiting--; asked = null; };
-/** Feet from the camera to the middle of a building. */
+/** Feet from the camera to the middle of a building, or to its furthest door if it is a large one. */
 function feetTo(h: House): number {
   const { flight: { pos }, space, camera, world: { meta } } = ctx, lap = meta.xMax - meta.xMin, far = h.pos[0] - pos[0], east = (far - Math.round(far / lap) * lap) * MILE, north = (h.pos[1] - pos[1]) * MILE;
-  if (Math.abs(east) > LEAVES * 2 || Math.abs(north) > LEAVES * 2) return Infinity;
-  return Math.hypot(east, north, (camera.position.y - space.toScene(h.pos, h.elevFt(), at).y) * MILE);
+  if (Math.abs(east) > LEAVES * 3 || Math.abs(north) > LEAVES * 3) return Infinity;
+  return Math.hypot(east, north, (camera.position.y - space.toScene(h.pos, h.elevFt(), at).y) * MILE) - (h.reach ?? 0);
 }
 const at = new Vector3();
 

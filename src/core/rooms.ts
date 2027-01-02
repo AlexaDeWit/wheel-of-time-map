@@ -12,6 +12,8 @@ export interface House {
   pos: XY; turn: number;
   /** Feet above the sea where its recipe has y = 0. Asked often, as the ground sharpens. */
   elevFt(): number;
+  /** Feet from there to its furthest door to the open air, for a building so large that one comes to it from further off. */
+  reach?: number;
 }
 export const houses = new Set<House>();
 /** Reports a building. Gives back how to take it away. */

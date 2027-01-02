@@ -70,7 +70,7 @@ export class Rooms {
 
 // ---------- What a walker needs to know ----------
 /** A thing in a room, or a doorway: an upright box. */
-export interface Box { x: number; z: number; turn: number; w: number; d: number; y: Span }
+export interface Box { x: number; z: number; turn: number; w: number; d: number; y: Span; /** There only for a while: a change in story/changes.ts, as for `Placed`. */ when?: string }
 export interface Plan {
   rooms: { id: string; name: string; corners: [number, number][]; y: Span }[];
   /** Doorways. Along its depth, z, 0 is the middle. */
