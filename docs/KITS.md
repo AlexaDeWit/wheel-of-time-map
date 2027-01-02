@@ -194,6 +194,10 @@ Dressed stone and plaster leave pieces that people know. Give a kit a second for
 
 Vanished peoples, such as the Ten Nations, get kits of their own, which are then mostly seen in ruin.
 
+Shadar Logoth (`src/kits/aridhol`) is built broken, without `ruin()`, because the story depends on what still stands where. Each recipe has a `Fate`: how high the walls stand at any point. Bays, floors, posts and domes all ask it, so a breach runs on round a corner and a floor hangs only from a wall that is there. With `WHOLE` in its place the same plan gives the palace as it was. Its great domes come whole, `-hacked`, `-half` and `-shard`. A street by night is a building of its own.
+
+Ruins and wonders that belong to no one people's towns stand in `src/kits/old-stones`: the Tower of Ghenjei, Portal Stones, Manetheren, the kings of the Arinelle and other statues. Add the next one there. `carved.ts` makes heads from one set of features (`hair`, `beard`, `grim`, `crown`, `worn`). Its `weather()` darkens what faces down, because a face on its shaded side would otherwise vanish in the weave. Landed in the gallery only: these scenes bring their own hills, and the map should use its own ground instead. Still to build: the snowline remains above the Jangai Pass, of which nothing is told but that they are large.
+
 ## Limits the tests hold
 
 | What | At most |
