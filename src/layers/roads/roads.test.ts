@@ -40,7 +40,7 @@ it('leaves the road undrawn over the water', () => {
 });
 
 it('ends at a city with a street plan, and runs on past a place that stands alone', () => {
-  const at = (id: string, type: string) => ({ id, name: id, type, pos: [0, 0], importance: 1, country: 'cairhien', culture: 'cairhien' }) as unknown as Place;
+  const at = (id: string, type: string) => ({ id, name: id, type, pos: [0, 0], importance: 1, region: 'cairhien', culture: 'cairhienin' }) as unknown as Place;
   const world = { meta: {}, places: [at('cairhien-city', 'city'), at('dumais-wells', 'battlefield')] } as unknown as World;
   expect(planned(world)).toHaveLength(1);
 });
