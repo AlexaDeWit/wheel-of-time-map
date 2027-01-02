@@ -11,7 +11,7 @@ export const BOOKS: Record<string, string> = {
 };
 
 export const HEADINGS: Record<Basis, string> = {
-  book: 'From the books', inferred: 'Inferred from the books', history: 'Imagined from history', guess: 'Our own guess',
+  book: 'From the books', inferred: 'Worked out from the books', history: 'Imagined from history', guess: 'Our own guess',
 };
 
 /** Which heading the main description goes under. Null when nobody recorded whether the books state it or
@@ -24,28 +24,28 @@ export function basisOf(f: Feature): Basis | null {
 }
 
 export function evidence(c: Confidence, basis: Basis | null): string {
-  if (basis === null && c === 'low') return 'The evidence is thin, so treat this with care.';
-  if (basis === null) return 'We have not recorded whether the books say this outright or we inferred it.';
-  if (basis === 'inferred') return 'No passage we know of says this outright. We worked it out from what the books do say.';
-  if (basis === 'guess') return 'We found no passage that settles this.';
-  if (c === 'high') return 'The evidence is good: several passages, or one that says it outright.';
-  return 'The evidence is one passage, or a loose one.';
+  if (basis === null && c === 'low') return 'There is little to go on here, so don’t lean on it too hard.';
+  if (basis === null) return 'Our notes don’t say whether the books tell us this outright, or whether we worked it out.';
+  if (basis === 'inferred') return 'We know of no passage that says so outright, but what the books do say points this way.';
+  if (basis === 'guess') return 'We looked for a passage that settles this, and found none.';
+  if (c === 'high') return 'The books are clear on this. Several passages agree, or one says it outright.';
+  return 'This rests on a single passage, or on a loose one.';
 }
 
 export function positionNote(p: Place): string {
-  if (p.posErr < 1.5) return 'Its position is worked out to within about a mile.';
+  if (p.posErr < 1.5) return 'We know where this is to within about a mile.';
   const near = `${p.posErr < 20 ? Math.round(p.posErr) : Math.round(p.posErr / 10) * 10} miles`;
-  if (p.posErr > 200) return `We only know roughly where this is. It could be off by about ${near}.`;
-  if (p.posErr > 60) return `Its position is an estimate, and could be off by about ${near}.`;
-  return `Its position is worked out to within about ${near}.`;
+  if (p.posErr > 200) return `Nobody says quite where this is. We could be wrong by ${near} or so.`;
+  if (p.posErr > 60) return `We estimated where this is, and could be wrong by ${near} or so.`;
+  return `We know where this is to within about ${near}.`;
 }
 
 /** Research began with reference sites and is being checked against the novels, so one card can hold both. */
 export function readThrough(src: Source[]): string {
   const second = src.filter((s) => s.via).length;
   if (!second) return '';
-  return second === src.length ? 'We read this through reference sites and notes, not in the books themselves.'
-    : 'Some of this we read only through reference sites and notes. The sources below say which.';
+  return second === src.length ? 'We have this from reference sites and notes, and haven’t yet checked it against the books themselves.'
+    : 'Some of this we have only from reference sites and notes. The sources below say which.';
 }
 
 export interface Cited { title: string; notes: string[]; links: { label: string; url: string }[]; recalled: boolean }
