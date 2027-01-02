@@ -26,6 +26,10 @@ export function* tuathaanCamp(b: Builder, id: string): Generator<void, { stand: 
     ring.build(made);
     b.build(made.parts.filter((p) => p.shape !== 'common:yard'), x, z, turn);
     b.ground.take(x, z, 380, 360, turn);
+const next = circles[(k + 1) % circles.length];
+    // The meadow that they stand on, where the map has fields.
+    b.lane([[x - 10, z], [x + 10, z]], 372, Way.Grass);
+    if (next !== circles[k]) { b.lane([[x, z], [next.x, next.z]], 300 + 50 * Math.sin(k * 2.1), Way.Grass); b.lane([[x, z], [0, 0]], 430, Way.Grass); }
     for (const [rx, rz, width] of WALKS) streets.push({ pts: round(x, z, rx, rz), width, canal: false, way: Way.Grass });
     yield;
   }
