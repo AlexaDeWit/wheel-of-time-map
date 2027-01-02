@@ -71,6 +71,7 @@ function nearest(p: number[], v: readonly number[], t: number): number[] {
 }
 /** How far apart the two forms are, each way, as a share of the part's size. */
 export function apart(form: Form): [number, number, number] {
+  if (form.differs) return [form.differs / form.size[0], 0, 0];
   const fine = modelled(form.fine).pos, { size, plain, keep = 0 } = form;
   let d: [number, number, number];
   if (plain === 'bare') d = [0, 0, Math.max(...fine.filter((_, i) => i % 3 === 2))];

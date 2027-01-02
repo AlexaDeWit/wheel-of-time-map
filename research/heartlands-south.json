@@ -6091,6 +6091,132 @@
    ],
    "confidence": "medium",
    "stated": true
+  },
+  {
+   "id": "mountains-of-mist-ruins",
+   "name": "Forgotten ruins in the Mountains of Mist",
+   "kind": "place",
+   "type": "ruin",
+   "region": "mountains-of-mist",
+   "importance": 5,
+   "status": "ruined",
+   "rel": [
+    {
+     "to": "mountains-of-mist",
+     "how": "in"
+    }
+   ],
+   "terrain": "High valleys between peaks with snow that never melts.",
+   "look": "Half-buried buildings and broken monuments. Whoever raised them is forgotten.",
+   "src": [
+    {
+     "book": "TDR",
+     "ch": 1
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "shiotan-queen",
+   "name": "The fallen queen of Shiota",
+   "kind": "place",
+   "type": "ruin",
+   "region": "venir-mountains",
+   "importance": 4,
+   "status": "ruined",
+   "rel": [
+    {
+     "to": "venir-mountains",
+     "how": "in"
+    }
+   ],
+   "terrain": "Bare stone and boulders below a mountain pass.",
+   "look": "Pieces of a huge statue among the boulders: a hand with rings grips a broken sword, and a cracked head wears a crown of daggers.",
+   "src": [
+    {
+     "book": "TPoD",
+     "ch": 22
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "altara-column-forest",
+   "name": "The forest of columns",
+   "kind": "place",
+   "type": "ruin",
+   "region": "altara",
+   "importance": 5,
+   "status": "ruined",
+   "rel": [
+    {
+     "to": "kins-farm",
+     "how": "near"
+    }
+   ],
+   "terrain": "Wooded hills.",
+   "look": "The stumps of a whole forest of thick fluted columns among the trees. Farmers have cut nearly all of them down for the stone. Boulders close by were once the toes of a warrior queen's statue.",
+   "src": [
+    {
+     "book": "TPoD",
+     "ch": 3
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "altara-statue-head",
+   "name": "The stone giant up to his shoulders",
+   "kind": "place",
+   "type": "monument",
+   "region": "altara",
+   "importance": 5,
+   "status": "ruined",
+   "rel": [
+    {
+     "to": "altara",
+     "how": "in",
+     "note": "our reading: the book says only that it comes between Caemlyn and Salidar"
+    }
+   ],
+   "terrain": "Forested hills.",
+   "look": "The head and shoulders of a huge figure come up out of the ground, with a worn grimace.",
+   "src": [
+    {
+     "book": "LoC",
+     "ch": 34
+    }
+   ],
+   "confidence": "medium",
+   "stated": true
+  },
+  {
+   "id": "maredo-stone-face",
+   "name": "The stone face in the hills",
+   "kind": "place",
+   "type": "ruin",
+   "region": "illian",
+   "importance": 5,
+   "status": "ruined",
+   "rel": [
+    {
+     "to": "illian-city",
+     "how": "near"
+    }
+   ],
+   "terrain": "A mound in the hills past the marsh.",
+   "look": "A worn stone face two paces long, a woman's by the hair. Many of the stones on the hill have corners too square to be natural.",
+   "src": [
+    {
+     "book": "TDR",
+     "ch": 44
+    }
+   ],
+   "confidence": "high",
+   "stated": true
   }
  ],
  "distances": [

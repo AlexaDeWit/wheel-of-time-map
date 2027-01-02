@@ -12,7 +12,7 @@ export const PIT = 6 * 16;
 /** What `Filled.shapes` calls one, in place of its way. */
 export const HOLE = 7;
 /** `square` ends stop at the line's ends, others are round. What is `over` lies over every road. */
-export const codeOf = (way: Way, { square = false, over = false } = {}) => (over ? 5 : way) * 16 + (square ? 8 : 0) + way;
+export const codeOf = (way: Way, { square = false, over = false, stone = 0 } = {}) => (over ? 5 : way) * 16 + (square ? 8 : 0) + way + (way === Way.Paved ? Math.round(Math.min(0.98, stone) * 64) / 128 : 0);
 
 export interface Sheet {
   pos: XY;
@@ -105,7 +105,7 @@ export function* fill(out: Filled, corner: XY, window: (typeof WINDOWS)[number],
   for (let i = 0, o = 0; i < all.length; i += SHAPE, o += MADE) {
     if (o % (4000 * MADE) === 0) yield;
     for (let k = 0; k < 5; k++) out.shapes[o + k] = all[i + k] * FT;
-    out.shapes[o + 5] = all[i + 5] >= PIT ? HOLE : all[i + 5] & 7; out.shapes[o + 6] = (all[i + 5] & 8) / 8; out.shapes[o + 7] = +(all[i + 4] * 2 >= WINDOWS[1].least);
+    out.shapes[o + 5] = all[i + 5] >= PIT ? HOLE : all[i + 5] % 8; out.shapes[o + 6] = (all[i + 5] & 8) / 8; out.shapes[o + 7] = +(all[i + 4] * 2 >= WINDOWS[1].least);
   }
 }
 /** Room for what `fill` makes. */

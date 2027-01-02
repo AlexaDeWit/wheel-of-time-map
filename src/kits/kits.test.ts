@@ -16,12 +16,12 @@ import { DECAYS, ruin } from './ruin';
 import { treesOf } from './trees';
 
 const volume = ({ pos }: Model) => { let v = 0; for (let i = 0; i < pos.length; i += 9) { const [a, b, c, d, e, f, g, h, k] = pos.slice(i, i + 9); v += (a * (e * k - f * h) - b * (d * k - f * g) + c * (d * h - e * g)) / 6; } return v; };
-/** Brightness, by the area that carries it. */
-const tone = ({ pos, shade }: Model) => {
+/** Brightness, by the area that carries it, or by what of it shows from above. */
+const tone = ({ pos, shade }: Model, above = false) => {
   let sum = 0, all = 0;
   for (let i = 0; i < pos.length; i += 9) {
     const u = [0, 1, 2].map((k) => pos[i + 3 + k] - pos[i + k]), v = [0, 1, 2].map((k) => pos[i + 6 + k] - pos[i + k]);
-    const a = Math.hypot(u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]);
+    const a = above ? Math.max(0, u[2] * v[0] - u[0] * v[2]) : Math.hypot(u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]);
     sum += a * shade[i / 3]; all += a;
   }
   return sum / all;
@@ -55,7 +55,7 @@ describe.each(sets)('parts of %s', (_, forms) => {
     if (form.plain === 'bare') return;
     const plain = modelled(form.plain);
     expect(plain.triangles).toBeLessThanOrEqual(Math.max(120, fine.triangles / 7)); // enough to be closed all round
-    expect(Math.abs(tone(fine) - tone(plain))).toBeLessThan(0.2);
+    expect(Math.abs(tone(fine, !!form.differs) - tone(plain, !!form.differs))).toBeLessThan(form.differs ? 0.1 : 0.2);
     expect(Math.hypot(...apart(form).map((v, i) => v * form.size[i]))).toBeLessThan(Math.max(0.6, biggest * 0.2)); // or the plain one would come too late to help
   });
 });

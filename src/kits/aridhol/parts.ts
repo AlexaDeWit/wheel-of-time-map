@@ -4,6 +4,7 @@ import type { Model, V } from '../model';
 import { parts as ogier } from '../ogier/parts';
 import { BAY, DOOR, FALLS, HACKED, HALF, ONION, ROUND, SHARD, STOREY, STUB, TALL, TAU, TORN, THICK, WINDOW, domeForm, pierced, wall } from './shell';
 import { rotunda } from './rotunda-parts';
+import { husks } from './nameless';
 import { stones } from './stone-parts';
 
 const both = (size: Form['size'], draw: (m: Model, rich: boolean) => void, more: Partial<Form> = {}): Form => ({ size, stretch: 1.6, fine: (m) => draw(m, true), plain: (m) => draw(m, false), ...more });
@@ -41,7 +42,7 @@ export const shells: Forms = {
 /** A gilded point with two balls on it. */
 const spire = (m: Model, rich: boolean) => m.lathe(rich ? [[1.1, 0], [0.5, 1.4], [0.45, 3], [1.3, 4.2], [1.3, 5], [0.4, 6.2], [0.35, 7], [0.85, 7.9], [0.3, 8.8], [0, 15]] : [[0.9, 0], [1, 4.6], [0.5, 8], [0, 15]], rich ? 12 : 5);
 export const parts: Forms = {
-  ...shells, ...stones, ...rotunda, waygate: ogier.waygate, spire: both([2.6, 15, 2.6], spire, { stretch: 3 }), pole: both([0.5, 7, 0.5], (m) => m.lathe([[0.25, 0], [0.18, 6.6], [0.34, 7], [0, 7]], 5), { stretch: 2 }),
+  ...shells, ...stones, ...rotunda, ...husks, waygate: ogier.waygate, spire: both([2.6, 15, 2.6], spire, { stretch: 3 }), pole: both([0.5, 7, 0.5], (m) => m.lathe([[0.25, 0], [0.18, 6.6], [0.34, 7], [0, 7]], 5), { stretch: 2 }),
   flame: both([0.8, 1.8, 0.8], (m) => m.lathe([[0.2, 0], [0.4, 0.5], [0.25, 1.1], [0, 1.8]], 6)),
   /** A block of worked stone that fell from above. */
   'stone-block': both([1.3, 1, 1], (m, rich) => { const k = rich ? 3 : 1; for (let i = 0; i < k; i++) m.at(0.94 + 0.08 * i).beam([-0.62 + (1.24 * i) / k, 0.34, -0.1], [-0.62 + (1.24 * (i + 1)) / k, 0.44 + 0.04 * i, 0.1], 0.84, 0.8); }, { stretch: 8 }),
