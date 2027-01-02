@@ -14,7 +14,7 @@ import { Ground } from '../roads/ground';
 import type { Kept } from '../roads/kept';
 
 type Many = Partial<Record<Name, number>>;
-export interface Port { docks: 'stone' | 'wood'; /** The river it lies on, where the nearest one is another. */ river?: string; /** It lies on the sea, though a river comes out beside it. Its shore is drawn by hand round it in tools/solve/design.py, so the town stays where it is. */ sea?: boolean; piers?: number; long?: number; /** Feet from one dock to the next, where they line a whole quay. */ apart?: number; /** Mouths of the town's canals, in feet from its middle, east and south. No dock stands before one. */ mouths?: [number, number][]; /** Docks run round the inside of Tar Valon's two harbours. */ ring?: boolean; tied?: Many; anchor?: Many; sailing?: Many; boats?: Many; /** Ships that are there for only a part of the story, by the subject of src/story/changes.ts that tells when. */ dated?: Record<string, { anchor?: Many; /** Under sail, out to sea. */ leaving?: Many; burning?: Many }> }
+export interface Port { docks: 'stone' | 'wood'; /** The river it lies on, where the nearest one is another. */ river?: string; /** It lies on the sea, though a river comes out beside it. Its shore is drawn by hand round it in tools/solve/design.py, so the town stays where it is. */ sea?: boolean; piers?: number; long?: number; /** Feet from one dock to the next, where they line a whole quay. */ apart?: number; /** Feet by which the row of docks is moved along the shore, to the right as one looks out. */ along?: number; /** Mouths of the town's canals, in feet from its middle, east and south. No dock stands before one. */ mouths?: [number, number][]; /** Docks run round the inside of Tar Valon's two harbours. */ ring?: boolean; tied?: Many; anchor?: Many; sailing?: Many; boats?: Many; /** Ships that are there for only a part of the story, by the subject of src/story/changes.ts that tells when. */ dated?: Record<string, { anchor?: Many; /** Under sail, out to sea. */ leaving?: Many; burning?: Many }> }
 export type Ports = Record<string, Port> & { usual: Record<'city' | 'town' | 'village', Port> };
 
 /** An oblong in the water, in feet: its middle, half its length and width, and its turn. */
@@ -67,7 +67,7 @@ export function layPort(id: string, port: Port, water: Water): { harbour: Harbou
   const piers: Box[] = [];
   // Side by side along the bank. Where something is in the way, such as a bridge, the row goes on beyond it.
   for (let i = 0; i < many * 3 && piers.length < many; i++) for (const shift of [0, 0.35, -0.35]) {
-    const row = i < many ? i - (many - 1) / 2 : ((i - many) % 2 ? -1 : 1) * ((many + 1) / 2 + ((i - many) >> 1)), at = water.bank((row + shift) * step);
+    const row = i < many ? i - (many - 1) / 2 : ((i - many) % 2 ? -1 : 1) * ((many + 1) / 2 + ((i - many) >> 1)), at = water.bank((row + shift) * step + (port.along ?? 0));
     if (!at || port.mouths?.some(([x, z]) => Math.hypot(at.x - x, at.z - z) < 190)) continue;
     let long = Math.round(Math.min(port.long ?? 120, water.across * 0.22) * between(0.85, 1.1));
     const c = Math.cos(at.out), s = Math.sin(at.out), of = (l: number): Box => ({ x: at.x + (c * l) / 2, z: at.z + (s * l) / 2, long: l / 2, wide: wide / 2, turn: at.out });

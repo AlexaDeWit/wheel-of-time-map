@@ -793,8 +793,8 @@ function* layOut(place: Place, set: Setting, R: number): Generator<void, Town> {
   const first = (a: Addressed) => (chart?.quilt === true && a.instead === 'palace') || (chart?.canals === true && a.turn !== undefined);
   yield* seatLarge(b, known.filter(first), around, square, plots);
   // Towards its harbour a city of islands ends at the quay, not at a line of its own.
-  const quay = chart?.canals && chart.water ? quayOf(b, chart.water.facing, R * 0.8, R * 1.1) : undefined, held = (x: number, z: number) => rimAt(x, z) < (quay && Math.cos(Math.atan2(z, x) - chart!.water!.facing) > Math.cos(chart!.water!.open + 0.12) ? 0.995 : built) && (!quay || quay.behind(x, z));
-  const islands = chart?.canals ? planCity(b, chart.turn ?? 0, chart.avenues.map((v) => v.pts.map(([x, z]): P2 => [x * R, z * R])), held) : undefined;
+  const quay = chart?.canals && chart.water ? quayOf(b, chart.water.facing, R * 0.8, R * 1.1, (x, z) => rimAt(x, z) < 0.985) : undefined, held = (x: number, z: number) => rimAt(x, z) < (quay && Math.cos(Math.atan2(z, x) - chart!.water!.facing) > Math.cos(chart!.water!.open + 0.12) ? 0.995 : built) && (!quay || quay.behind(x, z));
+  const islands = chart?.canals ? planCity(b, chart.turn ?? 0, chart.avenues.map((v) => v.pts.map(([x, z]): P2 => [x * R, z * R])), held, quay) : undefined;
   if (islands) claimCity(b, islands);
   if (chart) yield* avenues(b, chart, R);
   yield* seatLarge(b, known.filter((a) => !first(a)), around, square, plots);
@@ -894,7 +894,7 @@ function* layOut(place: Place, set: Setting, R: number): Generator<void, Town> {
   const settle = (x: number, z: number, turn: number, w: number, depth: number, empty: boolean, street = 0): boolean => {
     const r = Math.hypot(x, z), rel = r / (R * edge(Math.atan2(z, x))), core = inward(x, z);
     if (parks.some((p) => inPark(p, x, z, depth / 2))) return false;
-    if (rel > built || (square && r < heart * 0.9) || (core > 1 - 0.05 * bare && core < 1 + 0.09 * bare)) return false;
+    if ((islands ? !held(x, z) : rel > built) || (square && r < heart * 0.9) || (core > 1 - 0.05 * bare && core < 1 + 0.09 * bare)) return false;
     if (empty || (ends && rng() < ends)) return false; // gardens and yards
     if (wet(x, z, w, turn) || [-0.5, 0.5].some((k) => wet(x - k * depth * Math.sin(turn), z + k * depth * Math.cos(turn), w, turn)) || !b.ground.free(x, z, w * 0.94, depth * 0.92, turn)) return false;
     b.ground.take(x, z, w * 0.94, depth * 0.92, turn);

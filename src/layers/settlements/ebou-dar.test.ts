@@ -13,7 +13,7 @@ const TURN = charts['ebou-dar'].turn!, c = Math.cos(TURN), s = Math.sin(TURN);
 const u = (x: number, z: number) => x * c + z * s, v = (x: number, z: number) => z * c - x * s;
 const off = (x: number, z: number, { a, b }: Pit) => { const dx = b[0] - a[0], dz = b[1] - a[1], t = Math.min(1, Math.max(0, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1))); return Math.hypot(a[0] + dx * t - x, a[1] + dz * t - z); };
 /** The harbour, as far off as on the map. */
-const SHORE = 11_200, wet = (x: number, z: number) => u(x, z) > SHORE + 300 * Math.sin(v(x, z) / 3000) && u(x, z) < SHORE + 8000;
+const SHORE = 12_300, wet = (x: number, z: number) => u(x, z) > SHORE + 300 * Math.sin(v(x, z) / 3000) && u(x, z) < SHORE + 8000;
 
 const SITE = { roads: [-1.05], shore: { angle: TURN, distance: SHORE }, blocked: wet };
 
@@ -52,7 +52,7 @@ describe('Ebou Dar', () => {
     expect(crossed).toBeGreaterThan(300);
   });
   it('lets a barge come in from the harbour to any canal', () => {
-    const pits = t.pits!.filter((p) => !p.bare), seen = new Set<Pit>(pits.filter((p) => [p.a, p.b].some(([x, z]) => wet(x, z)) || u(...p.a) > 10_850 || u(...p.b) > 10_850)), todo = [...seen];
+    const pits = t.pits!.filter((p) => !p.bare), seen = new Set<Pit>(pits.filter((p) => [p.a, p.b].some(([x, z]) => wet(x, z)) || u(...p.a) > 11_950 || u(...p.b) > 11_950)), todo = [...seen];
     expect(seen.size).toBeGreaterThanOrEqual(4);
     while (todo.length) { const p = todo.pop()!; for (const at of [p.a, p.b]) for (const q of near(...at)) if (!seen.has(q) && !q.bare && off(...at, q) < q.half + 3) { seen.add(q); todo.push(q); } for (const q of pits) if (!seen.has(q) && !q.bare && [q.a, q.b].some((e) => off(...e, p) < p.half + 3)) { seen.add(q); todo.push(q); } }
     expect(pits.filter((p) => !seen.has(p)).map((p) => p.a.map(Math.round)).slice(0, 5)).toEqual([]);
