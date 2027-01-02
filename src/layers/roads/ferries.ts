@@ -3,7 +3,9 @@
 import { type Material, BoxGeometry, Matrix4 } from 'three/webgpu';
 import { FEET_PER_MILE, type Ctx, type StylePack, type XY } from '../../contracts';
 import { Anchors } from '../../core/anchors';
+import { frameAt, putMesh } from '../../core/hull';
 import { Instances, seated } from '../../core/shader';
+import type { Source } from '../../core/solids';
 import type { Crossing } from './crossings';
 import { BOARDS, RAMP, ferriesAt, kitAt, kitSide, landingOf, toldOf } from './landings';
 
@@ -17,7 +19,7 @@ function jetty(head: number, foot: number): Box[] {
 }
 
 export class Ferries {
-  private readonly groups: { mesh: Instances; c: Crossing; /** Towards the middle of the river, east and north. */ out: XY; boxes: readonly Box[]; shore: XY; foot: number }[] = [];
+  private readonly groups: { mesh: Instances; at: XY; c: Crossing; /** Towards the middle of the river, east and north. */ out: XY; boxes: readonly Box[]; shore: XY; foot: number }[] = [];
   private readonly anchors = new Anchors();
   private readonly geometry = new BoxGeometry(1, 1, 1);
   private wood: Material;
@@ -35,8 +37,9 @@ export class Ferries {
         if (side === taken) continue; // the harbour there brings a landing of its own
         const [x, y] = land.ends[side], on = side ? -1 : 1, boxes = jetty(land.head, land.foot), mesh = new Instances(this.geometry, this.wood, boxes.length);
         mesh.visible = false;
-        this.groups.push({ mesh, c, out: [land.dir[0] * on, land.dir[1] * on], boxes, shore: [x, y], foot: land.foot });
-        this.anchors.add(mesh, [x - Math.floor((x - xMin) / lap) * lap, y], () => 0);
+        const at: XY = [x - Math.floor((x - xMin) / lap) * lap, y];
+        this.groups.push({ mesh, at, c, out: [land.dir[0] * on, land.dir[1] * on], boxes, shore: [x, y], foot: land.foot });
+        this.anchors.add(mesh, at, () => 0);
         ctx.scene.add(mesh);
       }
     }
@@ -61,6 +64,11 @@ export class Ferries {
       mesh.show(mesh.most);
     }
   }
+  /** For laySolids(). */
+  readonly solids: Source = (a, put) => {
+    const { xMin, xMax } = this.ctx.world.meta;
+    for (const { at, mesh } of this.groups) if (mesh.visible) putMesh(mesh, frameAt(a, at, 0, xMax - xMin, FEET_PER_MILE), a, put);
+  };
   update(dt: number) {
     if (!this.groups.length) return;
     this.wait -= dt;

@@ -12,7 +12,7 @@ import { bound, fromThere } from '../../core/bound';
 import { FEET_PER_MILE, type Ctx, type Harbour, type Landmark, type Layer, type Place, type World, type XY } from '../../contracts';
 import { warmth } from '../../core/shader';
 import { isFilled, type Pad } from '../../core/pad';
-import { digGround, layGround, standingFt } from '../../core/ground';
+import { digGround, layGround, spans, standingFt } from '../../core/ground';
 import { decksOf } from './canal-bridges';
 import { dugAt } from './dig';
 import { padsOf } from '../../core/pads';
@@ -33,6 +33,8 @@ import type { CloseNumbers, DistrictNumbers, TownNumbers } from './draft';
 import { lookAt } from '../../story/towns';
 import { story } from '../../story/date';
 import { isDrawn, isTown, portFt, radiusFt } from './size';
+import { solidsIn } from './solid';
+import { laySolids, type Source } from '../../core/solids';
 import { liftAt, WORKS } from './works';
 import { Walkable } from './spot';
 import { colour, EASE, Pool, type Claim, RISEN, stocked, uBlocks, uSeen, WET, type Show, type Stock } from './pool';
@@ -152,6 +154,8 @@ function abandon(t: TownState) {
   t.draft = t.job = null;
   t.asked = 0;
 }
+/** Feet from a town's middle to its edge from which several workers share its streets. */
+const GREAT = 4000;
 /** Yields true while there is nothing to do but wait for the worker. */
 function* layOut(t: TownState): Generator<boolean, void> {
   t.wetness = wetness(t);
@@ -160,7 +164,7 @@ function* layOut(t: TownState): Generator<boolean, void> {
   const key = ++keys, looking = t.port ? surveyPort(t.port) : t.country ? surveyCountry(ctx, t.place.pos, t.country.level, t.country.once, ...beside(t.place.pos), (p) => isFilled(pads, p[0], p[1]), tilth!.steadsIn(...boxOf(t.place.pos))) : survey(ctx, t.place.pos, t.R, t.clear, t.fixed, !!charts[t.place.id]?.across || !!terracesOf(t.place.id), terracedAt(ctx.world, t.place));
   let seen = looking.next();
   while (!seen.done) { yield false; seen = looking.next(); }
-  const { site, shift } = seen.value, far = distant(t), job = (t.job = desk.town({ key, place: t.place, site, now, distant: far })), style = ctx.style;
+  const { site, shift } = seen.value, far = distant(t), job = (t.job = desk.town({ key, place: t.place, site, now, distant: far, soon: !far && t.R > GREAT && Math.min(t.away, t.soon) - t.reach < SEEN * uSeen.value })), style = ctx.style;
   t.asked = key;
   const shores = t.port || t.country ? undefined : shoresOf(site, t.R);
   while (!job.done) yield desk.waits(job);
@@ -202,7 +206,7 @@ function* layOut(t: TownState): Generator<boolean, void> {
   if (t.laid) { desk.drop(t.laid.key); t.laid.lift(); }
   t.asked = 0;
   const lifts = paint.length ? [laying(t, paint)] : [], { pos } = t;
-  if (walk.spans) { const over = decksOf(walk.spans); lifts.push(layGround((p) => { const [x, z] = from(p), on = Math.hypot(x, z) < built ? over(x, z) : null; return on && ctx.terrain.elevFt([pos[0] + on.x / FEET_PER_MILE, pos[1] - on.z / FEET_PER_MILE]) + on.up; })); }
+  if (walk.spans) { const over = decksOf(walk.spans); lifts.push(layGround((p, eyeFt) => { const [x, z] = from(p), on = Math.hypot(x, z) < built ? over(x, z) : null; return on && spans(ctx.terrain.elevFt([pos[0] + on.x / FEET_PER_MILE, pos[1] - on.z / FEET_PER_MILE]) + on.up, () => ctx.terrain.elevFt(p), eyeFt); })); }
   for (const { id, x, z, turn, up, ground } of insides ?? []) { const at: XY = [pos[0] + x / FEET_PER_MILE, pos[1] - z / FEET_PER_MILE]; lifts.push(layRooms({ id, pos: at, turn, ground, elevFt: () => ctx.terrain.elevFt(at) + up })); }
   t.laid = { key, distant: far, urban, drowned: site.drowned, lift: () => { for (const lift of lifts) lift(); } };
   if (t.ready) { t.old = t.districts; for (const d of t.old) for (const what of NEARBY) if (d[what] && !d[what].stock) leave(d, what); } else letGo(t.districts);
@@ -419,16 +423,14 @@ const AHEAD = 1.2;
 const BEHIND = 1_800;
 /** Points along a side of a district at which its ground is looked at again. */
 const LOOKS = 24;
-/** Districts asked for at once, so that the worker always has the next one. */
-const ASKED = 3;
 /** Builds the nearest districts that need it, as from their streets. */
 function comeClose(until: number, what: Nearby) {
   const mine = near[what];
   for (const o of mine) if (!o.town.ready || !o.town.laid) mine.delete(o);
-  const first = [...mine].sort((a, b) => Math.min(a.feet, a.soon) - Math.min(b.feet, b.soon)).slice(0, ASKED);
+  const first = [...mine].sort((a, b) => Math.min(a.feet, a.soon) - Math.min(b.feet, b.soon)).slice(0, desk.ahead);
   let fresh = 0;
   for (const d of first) {
-    if (!d[what] && fresh++) continue; // one a frame, as looking at its ground takes a moment
+    if (!d[what] && fresh++ && performance.now() > until) continue; // looking at its ground takes a moment
     const t = d.town, c = (d[what] ??= { job: desk.close({ key: t.laid!.key, district: d.nth, ...(what === 'stones' && { stones: true }), wet: dryLand(t) ? { n: LOOKS, at: wetNow(ctx.terrain, t.pos, d, LOOKS) } : undefined }), taking: null, claim: null, stock: null, part: 0, stale: false, ready: false, age: 0 });
     while (c.job && !c.job.done) { if (performance.now() > until) return; if (desk.waits(c.job)) break; }
     if (c.job) {
@@ -585,11 +587,11 @@ const settlements: Layer = {
     // Tar Valon stands on its landmark's island, which is level.
     const island = towns.find((t) => t.place.id === 'tar-valon');
     if (island && models['../../landmarks/white-tower/index.ts']) island.level = true;
-    desk = new Desk();
+    desk = new Desk(c.quality.tier === 'low' ? 2 : 3);
     drawer.of = (id, now) => { const by = desk, job = by.rooms(id, now); return { done: () => { by.waits(job); return job.done; }, cancel: () => by.cancel(job) }; };
     await desk.ready; // null where a worker does the work
     pool = new Pool(c, c.style);
-    pool.forget = (names) => desk.forget(names); desk.forgot = (names) => pool.forgot(names);
+    pool.forget = (names) => pool.forgot(desk.forget(names));
     for (const key of USUAL) pool.kind(key);
     readLines(c);
     const offDate = story.on((now, settled) => {
@@ -616,7 +618,8 @@ const settlements: Layer = {
         for (const d of t.districts) for (const what of NEARBY) if (d[what]) { d[what].stale = true; near[what].add(d); }
       }
     });
-    stop = () => { offDate(); offGround(); };
+    const offSolid = laySolids(solids);
+    stop = () => { offDate(); offGround(); offSolid(); };
     // The ground may have come in before this layer was ready to hear of it.
     for (const t of towns) if (c.terrain.elevFt(t.place.pos) !== 0) t.known = true;
   },
@@ -716,6 +719,22 @@ const settlements: Layer = {
   dispose() { drawer.of = null; planned.ids = null; stop?.(); for (const { place: { id } } of towns) { setWays(id, null); dropFootprint(id); } for (const t of towns) t.laid?.lift(); pool.dispose(); desk.dispose(); waiting.clear(); if (counted) { warmth.waiting--; counted = false; } towns = []; todo = []; for (const what of NEARBY) near[what].clear(); squares.clear(); lived = tilth = null; asked = false; finer = wanted = tuned = turned = thinned = give = gain = lately = 1; stood.miles = Infinity; },
 };
 const row = new Float32Array(ROW);
+/** Feet that a part may reach out of its district. */
+const OVERHANG = 300;
+/** What is solid near the camera: just what is drawn there, houses from their own parts as soon as those are in. */
+const solids: Source = (a, put) => {
+  const lap = ctx.world.meta.xMax - ctx.world.meta.xMin;
+  for (const t of towns) {
+    const list = t.old.length ? t.old : t.districts, far = t.pos[0] - a.p[0], mid: [number, number] = [(far - Math.round(far / lap) * lap) * FEET_PER_MILE, (a.p[1] - t.pos[1]) * FEET_PER_MILE];
+    if (!t.shown || Math.max(Math.abs(mid[0]), Math.abs(mid[1])) > t.reach + OVERHANG + a.reach) continue;
+    for (const d of list) {
+      if (Math.max(Math.abs(mid[0] + d.x), Math.abs(mid[1] + d.z)) > d.half + OVERHANG + a.reach) continue;
+      const close = d.close?.ready ? d.close.stock : null;
+      solidsIn(d.far, mid, a, put, pool.skin, !!close);
+      if (close) solidsIn(close, mid, a, put, pool.skin);
+    }
+  }
+};
 /** Rivers are drawn a little nearer to the eye than they are (pull() in water/ribbons.ts), and that would fill low boats. So
  *  what floats is drawn nearer still: along its line of sight, where it looks the same. A share of its distance. */
 const AFLOAT = 0.016;

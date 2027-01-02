@@ -9,7 +9,9 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { float } from 'three/tsl';
 import { FEET_PER_MILE, type Ctx, type Placing, type StylePack, type XY } from '../../contracts';
 import { Anchors } from '../../core/anchors';
+import { frameAt, putMesh } from '../../core/hull';
 import { Instances, seated } from '../../core/shader';
+import type { Source } from '../../core/solids';
 import { codeOf, Way, type Sheet } from '../../core/ways';
 import { radiusFt } from '../settlements/size';
 import { hashText, seeded } from '../settlements/random';
@@ -129,6 +131,11 @@ export class Causeways {
     mile.slabs.show(counts.slabs);
   }
 
+  /** For laySolids(). */
+  readonly solids: Source = (a, put) => {
+    const { xMin, xMax } = this.ctx.world.meta;
+    for (const { at, bank, slabs } of this.miles) if (bank.visible) for (const mesh of [bank, slabs]) putMesh(mesh, frameAt(a, at, 0, xMax - xMin, FEET_PER_MILE), a, put);
+  };
   /** Height for layGround(): the road at a point, or null off every causeway. */
   deckFt = ([x, y]: XY): number | null => {
     const { xMin, xMax } = this.ctx.world.meta, lap = xMax - xMin;

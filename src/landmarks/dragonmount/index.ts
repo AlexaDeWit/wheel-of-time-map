@@ -6,7 +6,7 @@
 // style dyes it to its own palette, as Woven does in plum. The style draws the smoke from "smoke-vent".
 import { Group, Mesh } from 'three/webgpu';
 import { Biome, FEET_PER_MILE as MILE } from '../../contracts';
-import { bank, billowRing, drum, footFt, noise, patch, ridges, riding, smokeVent, smooth, type Ground, type PlacedLandmark } from '../kit';
+import { bank, billowRing, drum, footFt, madeOf, noise, patch, ridges, riding, smokeVent, smooth, type Ground, type PlacedLandmark } from '../kit';
 
 const SUMMIT_FT = 30_000, REACH = 14 * MILE;
 const VENT = { x: 0.12 * MILE, z: 0, radius: 1_800 };
@@ -55,7 +55,7 @@ const dragonmount: PlacedLandmark = {
         return { layer: smooth(700, 2_600, rise + 1_500 * wild) + rock + snow, trees: 0.9 * woods * smooth(300, 2_000, rise) * (1 - rock) };
       },
     });
-    const glow = new Mesh(drum(VENT.radius * 0.55, VENT.radius * 0.45, 30, 14).deleteAttribute('uv'), style.material('glow'));
+    const glow = madeOf('glow', new Mesh(drum(VENT.radius * 0.55, VENT.radius * 0.45, 30, 14).deleteAttribute('uv'), style.material('glow')));
     glow.position.set(VENT.x, 0, VENT.z);
     const wreath = bank(style, [...billowRing(50, 5.5, 9_300, 1.15, 2, 0.2), ...billowRing(60, 5.9, 9_300, 1, 3, -0.15)], 0.002);
     return new Group().add(mountain, wreath, riding(glow, ventFt), smokeVent(VENT.x, VENT.z, VENT.radius, ventFt));
