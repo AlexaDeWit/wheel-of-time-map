@@ -67,7 +67,6 @@ const neutral: StylePack = {
   },
   stock: {
     hedge: ['#567048', '#657a4a', '#5f4a3d'], wall: ['#9c978c', '#a69e8e', '#74706a'], rail: ['#8a7052', '#7c6248', '#625040'], haycock: ['#c8ab68', '#b89e62', '#9c8250'],
-    sheep: ['#e2dac6', '#d4cab4', '#443c3e'], cow: ['#7c5644', '#463e42', '#d6cab0'], goat: ['#d4c8b0', '#8a7260', '#403a3c'], horse: ['#7c5844', '#584640', '#3a3436'],
   },
   roads: { color: roleColor.road },
   css: {

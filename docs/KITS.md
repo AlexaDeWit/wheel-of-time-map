@@ -244,6 +244,8 @@ In a town that is laid out by the computer it needs no line at all: a building w
 
 **A gate.** List it in `GATES` in `settlements/addresses.ts`, with how far its own stretch of wall reaches and the side of the town it is for. `ringWall()` in `settlements/plan.ts` puts it where the road crosses the wall, and the town's wall runs up to both its ends. Give the town's wall in `kits.ts` the height, thickness and stone that the gate has. A gate with a moat says in its `moat` how deep that is and where it lies. The town then digs one all round its wall (`settlements/moat.ts`), and what raised the ground in the gallery stays out (`standing()` in `dress.ts`).
 
+**On a foundation.** A palace that fills the middle of a city, or a building too wide for its slope, gets a seat in `SEATS` in `settlements/named.ts` instead: where it stands, which plain building it takes the place of, and a `plinth`, a level foundation with a stair. Its lawns and pools then lie level too. What is smaller than 60 ft in its outline comes in by its own size, so that thousands of parts cost little from afar. `heart` keeps the streets off it. Seandar is the example.
+
 **The Dragon's Fang.** `scrawl(parts)` in `src/kits/scrawl.ts` marks the front door of a building. In towns where the books speak of marked doors, `scrawled` in `PLACE` gives the share of houses that have one. Min foresees an inn in the Two Rivers with the mark inlaid on its door as a sign of hope (ToM 25): that waits for a map that can show other times.
 
 **The ground.** All parts of a building stand on the ground under its middle. A shed, a well or a wall some way off would hang in the air or sink on a slope, so raise it in `b.apart(x, z, turn)`, which takes the ground at that point.

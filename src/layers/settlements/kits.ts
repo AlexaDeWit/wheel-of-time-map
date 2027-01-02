@@ -192,7 +192,8 @@ export const own: Record<string, Own> = {
   malden: { radius: 1300, kit: { body: ['wood', 'stone'], roof: [SLATE], marks: ['keep'] } },
   'cold-rocks-hold': { radius: 1700 },
   // Thirteen fortresses of unpolished black marble. Standing them in a ring is a guess.
-  imfaral: { kit: { marks: ['black-towers', 'palace'] } }, seandar: { docks: true },
+  // The ring of towers in towers-of-midnight.ts, and the bare plain round it.
+  'towers-of-midnight': { radius: 2500 }, seandar: { docks: true },
   'shadar-logoth': { radius: 5200 },
   // To the corners of its wall, two miles on a side.
   'black-tower': { radius: 7600 },
