@@ -93,7 +93,7 @@ it('leaves chimneys and low walls of a burned building', () => {
     const parts = burnt(raiseBuilding(kit, b));
     expect(parts.length, id).toBeGreaterThan(3);
     expect(parts.every((p) => [p.x, p.z, p.w, p.h, p.d, p.up, p.shade].every(Number.isFinite) && Math.min(p.w, p.h, p.d) > 0), id).toBe(true);
-    expect(parts.filter((p) => !/chimney|tower/.test(p.shape) && p.up > 12).map((p) => p.shape), id).toEqual([]);
+    expect(parts.filter((p) => !/chimney|tower/.test(p.shape) && p.up > 12 + Math.max(0, ...parts.filter((q) => q.shape.endsWith(':terrace')).map((q) => q.h))).map((p) => p.shape), id).toEqual([]);
   }
 });
 it('lets time pass along a road, and never run back', () => {

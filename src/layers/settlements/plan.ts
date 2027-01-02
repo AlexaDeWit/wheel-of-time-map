@@ -40,8 +40,9 @@ import type { House, Placed, Quarter } from '../../kits/format';
 import type { Trade } from '../../kits/yards/work';
 import { LIFT } from '../../kits/yards/hall';
 import { employ, IN_A_FORT } from './trades';
-import { hillsOf, riseFt } from '../../core/hills';
-import { SOOT } from '../../kits/burnt';
+import { hillsOf, riseFt, terracesOf } from '../../core/hills';
+import { isStony, SOOT, SOOTY } from '../../kits/burnt';
+import { burnsAt, fateOf, statusOf } from '../../story/towns';
 import { stateOf } from '../../story/changes';
 import type { When } from '../../story/when';
 import { Way } from '../../core/ways';
@@ -56,6 +57,8 @@ import { goRound, ruled, ruledWidth, scattered, shareOut, type Goods } from './s
 import { boxOf, deal, grown, inRing, over, roadsOf, toRing, type Block, type Market } from './grown';
 import { lightOf, madeOf, SQUARE, stonesIn, LIVES } from './paved';
 import type { Lane } from './paint';
+import { foregate, granaries } from './foregate';
+import { alleys, faceTerraces, fronts, terracedMarkets, terracedStreets } from './terraces';
 
 export interface Part {
   shape: Shape; mat: Mat; use: Use;
@@ -94,7 +97,7 @@ export interface Home { x: number; z: number; turn: number; w: number; d: number
   /** The kit that builds it near by, and the house it was chosen for. */ dress?: Dress; house?: string;
   /** Who works in the first of its houses and the yard behind: see trades.ts. */ trade?: Trade;
   /** It stands on posts, as a market hall. Its height counts from the ground. */ hall?: true;
-  /** It has burned down, and this is what it was. */ was?: { h: number; rise: number; storeys: number; body: Mat; roof: Mat; /** Its yard burned too, with the whole quarter. */ ash: boolean } }
+  /** It has burned down, and this is what it was. */ was?: { h: number; rise: number; storeys: number; body: Mat; roof: Mat; /** Its yard burned too, with the whole quarter. */ ash: boolean; /** How much of their height its walls keep, 0 to 1. At 0 they are down. */ shell: number } }
 /** A road from the middle of town outwards, and its direction where it leaves. */
 export interface Arm { heading: number; pts: P2[] }
 export interface Setting {
@@ -189,7 +192,9 @@ export class Builder {
   home = false;
   seed: number | undefined;
   /** The share of houses added from here on that have burned down. Nothing else about a town changes with it. */
-  burning = 0;
+  burning: number | ((x: number, z: number) => number) = 0;
+  /** Those of stone stand on as walls without a roof. */
+  shells = false;
   readonly ground: Ground;
   constructor(readonly rng: Rng, readonly set: Setting, reach: number) { this.ground = new Ground(reach, Math.min(16, Math.max(7, reach / 520))); }
   /** The same builder on other ground. */
@@ -200,7 +205,7 @@ export class Builder {
     this.parts.push({ shape, mat, use, x, z, turn, w, h, d, up, shade, order: 0, ...(this.home && { home: true, seed: this.seed }) });
   }
   /** Lays a way along a smooth line through these points, as part of the ground. It takes no room by itself. */
-  lane(pts: P2[], width: number, way = Way.Dirt, over = false, worn = false) { this.lanes.push({ pts, width, way, over, worn }); }
+  lane(pts: P2[], width: number, way = Way.Dirt, over = false, worn: boolean | 'worn' | 'ash' = false) { this.lanes.push({ pts, width, way, over, worn: worn === true || worn === 'worn', ...(worn === 'ash' && { ash: true }) }); }
   /** Plants a tree with so much room, in feet. It is as tall as its kind grows, or younger where it is cramped. */
   tree(use: Use, x: number, z: number, room: number, sort: Sort | Species = 'wild') {
     const kind = sort === 'wild' || sort === 'fruit' || sort === 'water' ? kindFor(sort, this.set.trees, this.rng()) : sort, [w, h] = grownTo(kind, room, this.rng());
@@ -312,7 +317,7 @@ export interface Decay { ruined: number }
 
 /** A kit's houses on a stretch of street, wall to wall or each by itself. What is added here is how they look from afar. */
 function dressed(b: Builder, dress: Dress, x: number, z: number, turn: number, w: number, d: number, tall: number) {
-  const first = choose(b.rng, dress, { storeys: tall, w: w > 52 ? undefined : w, many: true, deep: d > 40 ? undefined : d, row: w > 52 && b.rng() < 0.7 }), lone = isAlone(first), [least, most] = first.w, gap = lone ? 5 : 0;
+  const first = choose(b.rng, dress, { storeys: tall, w: w > 52 ? undefined : w, many: true, deep: d > 40 ? undefined : d, row: w > 52 && b.rng() < (dress.rows ?? 0.7) }), lone = isAlone(first), [least, most] = first.w, gap = lone ? 5 : 0;
   const n = Math.max(1, Math.ceil((w + gap) / (most + gap)), Math.min(Math.floor((w + gap) / (least + gap)), Math.round((w + gap) / (b.between(Math.max(least, 25), Math.max(least, Math.min(most, 33))) + gap))));
   if (!lone) { homeOf(b, dress, first, x, z, turn, w, d, tall, n); return; }
   for (let i = 0; i < n; i++) { const one = (w + gap) / n, u = (i + 0.5) * one - (w + gap) / 2; homeOf(b, dress, i ? choose(b.rng, dress, { storeys: tall, w: one - gap, kind: kindOf(first) }) : first, x + u * Math.cos(turn), z + u * Math.sin(turn), turn, one - gap, d, tall, 1); }
@@ -325,10 +330,12 @@ export function homeOf(b: Builder, dress: Dress, { id }: House, x: number, z: nu
   const shade = b.between(0.88, 1.08) * walls, tone = b.between(0.9, 1.08) * (flat ? walls : tiles), seed = b.rng();
   b.home = true;
   b.seed = seed;
-  const was = seed < b.burning ? { h, rise, storeys, body, roof, ash: b.burning === 1 } : undefined, home: Home = { x, z, turn, w, d, h, storeys, kind, body, roof, pitch, shade, count, deep, rise, seed, yard: b.rng(), tone, dress, house: id };
-  b.homes.push(was ? { ...home, h: 2.4, rise: 0.4, storeys: 1, kind: 'flat', body: SOOT, roof: SOOT, shade: 0.09, tone: 0.09, was } : home);
+  const lost = typeof b.burning === 'number' ? b.burning : b.burning(x, z), shell = b.shells && isStony(body) ? 0.62 + 0.34 * ((seed * 97) % 1) : 0;
+  const was = seed < lost ? { h, rise, storeys, body, roof, ash: lost === 1 && !b.shells, shell } : undefined, home: Home = { x, z, turn, w, d, h, storeys, kind, body, roof, pitch, shade, count, deep, rise, seed, yard: b.rng(), tone, dress, house: id };
+  b.homes.push(was?.shell ? { ...home, h: h * shell, rise: 0.4, kind: 'flat', roof: SOOT, shade: shade * SOOTY, tone: 0.06, was } : was ? { ...home, h: 2.4, rise: 0.4, storeys: 1, kind: 'flat', body: SOOT, roof: SOOT, shade: 0.09, tone: 0.09, was } : home);
   x -= (yard / 2) * Math.sin(turn); z += (yard / 2) * Math.cos(turn);
-  if (was) b.add('block', SOOT, Use.House, x, z, turn, w, 2.4, deep, 0, 0.09);
+  if (was?.shell) { b.add('block', body, Use.House, x, z, turn, w, h * shell, deep, 0, shade * SOOTY); b.add('block', SOOT, Use.House, x, z, turn, Math.max(4, w - 3), 0.3, deep - 3, h * shell, 0.06); } // the dark inside, seen from above
+  else if (was) b.add('block', SOOT, Use.House, x, z, turn, w, 2.4, deep, 0, 0.09);
   else b.add(kind === 'flat' ? 'block' : kind === 'stack' ? 'stack' : 'body', body, Use.House, x, z, turn, w, h, deep, 0, shade);
   if (!flat && !was) b.add(kind as 'gable', roof, Use.House, x, z, turn, w * EAVES, rise, deep, h, tone);
   b.home = false;
@@ -351,6 +358,7 @@ export function hallOf(b: Builder, dress: Dress, x: number, z: number, turn: num
   const from = b.parts.length;
   homeOf(b, dress, first, x, z, turn, Math.min(54, Math.max(34, first.w[1])), first.deep[0], 1, 1, true);
   const home = b.homes.at(-1)!;
+  if (home.was) return; // burned down, posts and all
   for (const p of b.parts.slice(from)) if (p.up) p.up += LIFT; else p.h += LIFT;
   home.h += LIFT; home.storeys = 1; home.hall = true;
 }
@@ -711,7 +719,7 @@ export function planTown(place: Place, set: Setting): Town {
 /** The plan in small steps, so that laying out a city never holds up a frame. */
 export function* planSteps(place: Place, set: Setting, R = radiusFt(place)): Generator<void, Town> {
   const town = yield* layOut(place, set, R);
-  town.empty = place.type === 'ruin' || !LIVES.has(place.status) || place.culture === 'shadow';
+  town.empty = place.type === 'ruin' || !LIVES.has(statusOf(place, set.now)) || place.culture === 'shadow';
   if (!town.empty) yield* employ(town, hashText(`${place.id} trades`), place.type === 'fortress' ? IN_A_FORT : undefined);
   return town;
 }
@@ -720,7 +728,9 @@ function* layOut(place: Place, set: Setting, R: number): Generator<void, Town> {
   const rng = seeded(hashText(place.id)), ruined = place.type === 'ruin' || place.status === 'ruined' || place.status === 'destroyed';
   const plots: Plot[] = [], b = new Builder(rng, set, R * (isDrawn(place) || charts[place.id]?.across ? 2.2 : 1.45)), done = (streets: Street[] = [], urban = false, stand?: P2, inner?: (x: number, z: number) => boolean, markets?: readonly Market[]): Town => ({ markets: markets?.map((m) => { const stones = stonesIn(place, SQUARE); return { ...m, way: !urban ? undefined : stones && !SOFT.has(m.sells!) ? Way.Paved : Way.Trodden, stone: lightOf(stones) }; }), radius: R, parts: mixed(b.parts, rng), details: b.details, homes: b.homes, streets: madeOf(place, streets, inner), stone: lightOf(stonesIn(place, SQUARE)), lanes: b.lanes.map((l) => (l.way === Way.Paved && l.stone === undefined ? { ...l, ...madeOf(place, [{ ...l, canal: false }], inner)[0] } : l)), pits: b.pits, blocked: set.blocked, trees: set.trees, free: (x, z, w, d, turn) => b.ground.free(x, z, w, d, turn), urban, beds: urban, stand, named: plots });
 
-  if (stateOf(place.id, set.now) === 'burnt') b.burning = 1;
+  const fate = fateOf(place.id, set.now);
+  b.shells = !!fate.walls;
+  b.burning = fate.where ? (x, z) => burnsAt(fate, [x / R, z / R]) : fate.burnt ?? 0;
   if (place.id === 'falme' && stateOf('falme-scars', set.now) === 'as-drawn') b.burning = ROOFLESS;
   if (place.id === 'tar-valon') { const { streets, markets, ...rest } = yield* tarValon(b, kit, R, plots); return { ...done(streets, true, undefined, undefined, markets), ...rest, free: () => false, beds: false, blocked: () => false }; }
   if (stateOf(place.id, set.now) === 'gone' && place.id !== 'black-tower') return done();
@@ -769,6 +779,9 @@ function* layOut(place: Place, set: Setting, R: number): Generator<void, Town> {
   if (chief && !middle && !named.heart && !keepFt) for (const [x, z] of over(chief.ring, 14)) b.ground.take(x, z, 20, 20, 0);
   for (const way of roadways?.ways ?? []) for (const [x, z, turn] of walk(way, () => 30)) if (Math.hypot(x, z) > (middle || named.heart || keepFt ? heart : 0)) b.ground.take(x, z, 30, main, turn);
 
+  const cut = ruined ? undefined : terracesOf(place.id);
+  if (cut) yield* faceTerraces(b, cut, R * 0.86 - 60, wall.mat, wall.shade ?? 0.94);
+
   const bank = set.shore && Math.min(set.shore.distance - 120, R * 0.9);
   const around: Around = { R, water: set.shore && [Math.cos(set.shore.angle) * bank!, Math.sin(set.shore.angle) * bank!], ok: (x, z) => { const core = inward(x, z); return rimAt(x, z) < built - 120 / R && sight(x, z) > 60 && !parks.some((p) => inPark(p, x, z, 60)) && (chief ? !inRing(chief.ring, x, z) : chart !== undefined || Math.hypot(x, z) > heart * 0.9) && !(core > 1 - 0.05 * bare && core < 1 + 0.09 * bare); } };
   if (named.seats.length) yield* seatNamed(b, named, heart, R, (m) => (m === 'sun-palace' ? [0, 0] : m === 'palace' && chart?.palace ? [chart.palace[0] * R, chart.palace[1] * R] : undefined), plots);
@@ -804,7 +817,7 @@ function* layOut(place: Place, set: Setting, R: number): Generator<void, Town> {
       if (mat && !set.blocked(x, z)) b.add('floor', mat, Use.Ground, x, z, 0, tile * 1.02, THICK, tile * 1.02, 0, 1);
     } }
     for (const [share, way] of [[0.91, Way.Grass], [1.09, Way.Trodden]] as const) b.lane(Array.from({ length: 73 }, (_, i): P2 => [oval.x + share * oval.rx * Math.cos((i / 72) * TAU), oval.z + share * oval.rz * Math.sin((i / 72) * TAU)]), 0.18 * oval.rx, way);
-  } else yield* floor(b, R, edge, chart ? built + 0.01 : mine.outside ? 1 + skirt : walled ? built - 0.005 : 1.02);
+  } else yield* floor(b, R, edge, chart ? built + 0.01 : mine.outside && !cut ? 1 + skirt : walled ? built - 0.005 : 1.02);
   if (chart?.quilt) { // the last houses, and those outside the wall, end along a line and not in steps
     const ring = (share: number): P2[] => Array.from({ length: 145 }, (_, i) => { const a = (i / 144) * TAU, r = R * share * edge(a); return [r * Math.cos(a), r * Math.sin(a)]; });
     b.lane(ring(built - 420 / R), 840, Way.Trodden);
@@ -812,11 +825,12 @@ function* layOut(place: Place, set: Setting, R: number): Generator<void, Town> {
     if (mine.outside) b.lane(ring(1.005 + skirt / 2), skirt * R, Way.Trodden);
   } else if (chart && mine.outside) yield* floor(b, R, edge, 1 + skirt, GROUND, THICK, 1.01);
   const tiles = b.parts.filter((p) => p.shape === 'floor');
-  const squares: Market[] = [], lines = Math.max(1, Math.floor((R * 0.86) / spacing)), laidOut = square ? gridStreets(spacing, lines, R * 0.86) : chart ? yield* chartStreets(b, chart, R, kit, spacing, (x, z) => rimAt(x, z) < built, inward, bare, parks, squares, (x, z, w) => !set.blocked(x, z) && !wet(x, z, w, 0), around.water) : [];
+  const squares: Market[] = [], lines = Math.max(1, Math.floor((R * 0.86) / spacing)), laidOut = cut ? terracedStreets(cut, R * 0.86) : square ? gridStreets(spacing, lines, R * 0.86) : chart ? yield* chartStreets(b, chart, R, kit, spacing, (x, z) => rimAt(x, z) < built, inward, bare, parks, squares, (x, z, w) => !set.blocked(x, z) && !wet(x, z, w, 0), around.water) : [];
   if (square && !village && !fort && !ruined) {
-    for (const m of ruled(spacing, lines, (x, z, w) => b.ground.free(x, z, w, w, 0) && rimAt(x, z) < built - 0.1 && !set.blocked(x, z) && !(wet(x, z, w, 0)))) { squares.push(m); const q = boxOf(m.ring); b.ground.take(q.x, q.z, q.long, q.wide, 0); }
+    for (const m of (cut ? terracedMarkets.bind(null, cut, R * 0.86) : ruled.bind(null, spacing, lines))((x, z, w) => b.ground.free(x, z, w, w, 0) && rimAt(x, z) < built - 0.1 && !set.blocked(x, z) && !(wet(x, z, w, 0)))) { squares.push(m); const q = boxOf(m.ring); b.ground.take(q.x, q.z, q.long, q.wide, 0); }
     if (squares.length > 4) squares.splice(0, Infinity, ...shareOut(squares, gates.map((g): P2 => [R * Math.cos(g), R * Math.sin(g)]), [0, 0], around.water));
   }
+  if (cut) yield* alleys(b, cut, R * 0.86);
   let blocks: Block[] = [], markets: Market[] = chief ? [chief] : squares;
   const deepAt = plotsOf(place, R, village, city);
   if (roadways) {
@@ -887,7 +901,16 @@ function* layOut(place: Place, set: Setting, R: number): Generator<void, Town> {
     if (banners && rng() < 0.4) b.add('block', b.pick(['sail', ...base.markRoof]), Use.House, x - depth * 0.5 * Math.sin(turn), z + depth * 0.5 * Math.cos(turn), turn, w * 0.16, tall * STOREY * 0.7, 2.5, tall * 3);
     return true;
   };
-  if (!wild) for (const st of streets) for (const side of [-1, 1]) {
+  if (cut) { // wall to wall, and in two where something is in the way
+    let n = 0;
+    for (const { x, z, turn, w, d, street } of fronts(cut, R * 0.86)) {
+      if (++n % 20 === 0) yield;
+      const c = Math.cos(turn), s = Math.sin(turn), parts = w > 110 && rng() < 0.5 ? 2 : 1;
+      const stand = (m: number): number => Array.from({ length: m }, (_, k) => { const u = ((k + 0.5) / m - 0.5) * w; return settle(x + u * c, z + u * s, turn, w / m, d, rng() < 0.15, street); }).filter(Boolean).length;
+      count += stand(parts) || (w > 80 ? stand(parts + 1) : 0);
+    }
+  }
+  else if (!wild) for (const st of streets) for (const side of [-1, 1]) {
     if (count > most) break;
     yield;
     let w = 0, run = 0, garden = false; // houses stand in runs, with gardens between
@@ -934,11 +957,9 @@ function* layOut(place: Place, set: Setting, R: number): Generator<void, Town> {
   }
 
   if (place.id === 'falme' && stateOf('falme-scars', set.now) === 'as-drawn') holed(b, streets);
-  const calm = b.burning;
-  if (place.id === 'cairhien-city' && stateOf('foregate', set.now) === 'burnt') b.burning = 1;
   // Beyond the gates: inns, tanners and late comers along the road.
   const open = bareFt(place.id) > 0;
-  if (walled && !village && !fort && !ruined && !open) for (const g of roads.length ? roads : gates.slice(0, 2)) {
+  if (walled && !village && !fort && !ruined && !open && !cut) for (const g of roads.length ? roads : gates.slice(0, 2)) {
     for (let r = R * edge(g) + Math.min(R * 0.08, 400); r < R * edge(g) + Math.min(R * 0.38, 4000); r += b.between(...kit.front) * grain + gap * 2) for (const side of [-1, 1]) {
       const x = r * Math.cos(g) - side * (depth * 0.9 + 20) * Math.sin(g), z = r * Math.sin(g) + side * (depth * 0.9 + 20) * Math.cos(g), w = b.between(...kit.front) * grain;
       if (rng() < 0.3 || wet(x, z, w, g) || !b.ground.free(x, z, w, depth, g)) continue;
@@ -946,7 +967,13 @@ function* layOut(place: Place, set: Setting, R: number): Generator<void, Town> {
       house(b, kit, kit, x, z, side > 0 ? g + Math.PI : g, w, depth * 0.85, 1);
     }
   }
-  if (mine.outside) for (let i = 0; i < 2600 * Math.max(1, Math.min(1.6, R / 6600)); i++) { // no plan at all: whatever ground is free, thickest by the wall
+  if (mine.outside && cut) {
+    const is = stateOf('foregate', set.now), calm = b.burning;
+    b.burning = is === 'as-drawn' ? calm : 1;
+    streets.push(...yield* foregate(b, kit, mine.outside, R * 0.86 + wall.thick / 2, is, plots));
+    b.burning = calm;
+    yield* granaries(b, R * 0.86, stateOf('cairhien-granaries', set.now));
+  } else if (mine.outside) for (let i = 0; i < 2600 * Math.max(1, Math.min(1.6, R / 6600)); i++) { // no plan at all: whatever ground is free, thickest by the wall
     if (i % 60 === 0) yield;
     const a = rng() * TAU, r = R * edge(a) * (1 + skirt * (0.17 + 1.25 * rng() ** 1.6)), x = r * Math.cos(a), z = r * Math.sin(a), w = b.between(...kit.front) * grain * 0.8, turn = a + Math.PI / 2 + b.between(-0.35, 0.35);
     if (mine.bare !== undefined && Math.cos(a - mine.bare) > 0.72) continue; // the river side
@@ -954,7 +981,6 @@ function* layOut(place: Place, set: Setting, R: number): Generator<void, Town> {
     b.ground.take(x, z, w * 1.15, depth * 0.9, turn);
     house(b, { ...kits.andoran, dress: kit.dress && within(kit.dress, 'outer') }, mine.outside, x, z, turn, w, depth * 0.72, rng() < 0.3 ? 2 : 1);
   }
-  b.burning = calm;
   if (chart?.across) {
     yield* rahad(b, kit, chart.across.look, [chart.across.at[0] * R, chart.across.at[1] * R], hashText('rahad'));
   }

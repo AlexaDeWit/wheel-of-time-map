@@ -63,7 +63,7 @@ export function* closeUp(town: Town, homes: Home[], floored: Floored, { x0, z0, 
       let taken: readonly Room[] = [];
       const wall = { seed, far: { h: h.h, up: 0, mat: h.body, shade: h.shade } };
       if (h.was) {
-        for (const { foot: _, as: __, ...p } of burnt(raised(h.dress!, houseOf(h.dress!, h.house!), { w: plot, deep, h: h.was.h, rise: h.was.rise, storeys: h.was.storeys, place: 'alone', body: h.was.body, roof: h.was.roof }, Math.floor(seed * 1e9) + i), Math.floor(seed * 1e6) + i)) out.push({ ...p, x: x + p.x * c - p.z * s, z: z + p.x * s + p.z * c, turn: p.turn + h.turn, root: { x, z }, seed, ...(p.seen ? { seen: p.seen } : { far: { h: h.h, up: 0, mat: h.body, shade: h.shade } }) });
+        for (const { foot: _, as: __, ...p } of burnt(raised(h.dress!, houseOf(h.dress!, h.house!), { w: plot, deep, h: h.was.h, rise: h.was.rise, storeys: h.was.storeys, place: 'alone', body: h.was.body, roof: h.was.roof }, Math.floor(seed * 1e9) + i), Math.floor(seed * 1e6) + i, h.was.shell)) out.push({ ...p, x: x + p.x * c - p.z * s, z: z + p.x * s + p.z * c, turn: p.turn + h.turn, root: { x, z }, seed, ...(p.seen ? { seen: p.seen } : { far: { h: h.h, up: 0, mat: h.body, shade: h.shade } }) });
       } else if (h.dress) {
         // The kit's own house. Its walls and roof start out as the terrace's, and the rest grows in on them.
         const like = { storeys, row: count > 1, w: plot, body: h.body, roof: h.roof, kind: h.kind }, first = houseOf(h.dress, h.house!), house = i ? choose(rng, h.dress, like) : first, fits = house.bodies.includes(h.body) && house.roofs.includes(h.roof) ? house : first;
@@ -103,7 +103,7 @@ export function* closeUp(town: Town, homes: Home[], floored: Floored, { x0, z0, 
         if (yard >= YARD) { const [rx, rz] = at(u, v - 0.25); add(face, DARK, Use.Wall, rx, rz, h.turn + Math.PI, Math.min(plot, 34), high, deep, 0, dark, { seed, seen: 7, far: { h: h.h, up: 0, mat: DARK, shade: dark } }); }
         if (h.trade && !i) for (const { as: _, foot: __, ...p } of atTheDoor(yards, [], { w: plot, deep, h: high, rise, storeys, place: 'alone', body: h.body, roof: h.roof }, h.trade, Math.floor(seed * 1e9))) { const [px, pz] = at(u + p.x, v + p.z); out.push({ ...p, x: px, z: pz, turn: p.turn + h.turn, root: { x, z } }); }
       }
-      if (yard < YARD) continue;
+      if (yard < YARD || (h.was?.ash && !h.was.body.includes('stone'))) continue; // where a whole town burned, only what belongs to stone houses still stands
       // The plot behind. The ground itself shows what grows there: see paint.ts.
       const grows = growsIn(h.yard, i), b = Raise.from('yards', yards, common, Math.floor(seed * 1e9) + i * 31);
       const free = behind(b, { w: plot, deep: yard, ways: h.was || town.empty ? { ...ways, keeps: {} } : ways, grows: h.was?.ash || grows >= BARE ? 'earth' : grows < LAWN || town.empty ? 'grass' : 'beds', body: h.body, roof: h.roof, sides: { left: i === 0, right: true, back: true }, taken, trade: i || h.was ? undefined : h.trade });

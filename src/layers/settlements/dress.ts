@@ -9,15 +9,18 @@ import { burnt } from '../../kits/burnt';
 import { scrawl } from '../../kits/scrawl';
 import { BLUE, BRICK, TILE } from '../../kits/tar-valon/mats';
 import { wing, type Grown } from '../../kits/yards/wing';
-import { isThere, stateOf } from '../../story/changes';
+import { isDated, isThere, stateOf } from '../../story/changes';
+import { burnsWith } from '../../story/towns';
 import type { When } from '../../story/when';
 import { cultureOf, own, SLATE, type Culture, type Kit, type Mat } from './kits';
-import { seeded, type Rng } from './random';
+import { hashText, seeded, type Rng } from './random';
 
 export interface Dress {
   kit: string; quarter: Quarter;
   /** Only these recipes, and only these materials where a recipe has them. */
   houses?: readonly string[]; bodies?: readonly Mat[]; roofs?: readonly Mat[];
+  /** How much of a long front is one row of houses, if it isn't 0.7. */
+  rows?: number;
   /** The kit whose people keep its yards, if it isn't the one that builds its houses. */
   yards?: string;
   /** The share of doors with the Dragon's Fang on them. */
@@ -47,6 +50,8 @@ const PLACE: Record<string, Partial<Dress> | null> = {
   jualdhe: { quarter: 'outer' }, luagde: { quarter: 'outer' }, daghain: { quarter: 'outer' }, osenrein: { quarter: 'outer' },
   dorlan: { houses: ['dorlan-cottage'] },
   amador: { quarter: 'inner' }, abila: { quarter: 'city' },
+  // Streets like rulers (TGH 25): long even rows, and few houses that keep to themselves.
+  'cairhien-city': { rows: 0.93 },
   // White plaster, as on Altara's coast.
   'ebou-dar': { kit: 'altaran' }, 'so-tehar': { kit: 'altaran' }, maderin: { houses: ['maderin-house', 'altara-shop', 'altara-gate-house'] }, jurador: { houses: ['jurador-house', 'altara-gate-house'] },
   malden: { houses: ['malden-house'], bodies: undefined }, 'so-habor': { kit: 'ghealdanin', houses: ['jarra-house', 'samara-house'], roofs: [SLATE] },
@@ -136,6 +141,14 @@ export const added = ({ kit }: Dress, parts: readonly Placed[], plot: Plot, yard
 
 /** Parts that only raise the ground in the gallery. */
 const MADE = /:(yard|terrace|terrace-glacis)$/;
+/** The yards, lanes and ditches that a building of the kits has on the ground in the gallery. */
+export function floorsOf(id: string): Placed[] {
+  const kit = allKits.find((k) => k.buildings.some((b) => b.id === id))!;
+  return raiseBuilding(kit, kit.buildings.find((b) => b.id === id)!).filter(onFloor);
+}
+/** Flat, broad and on the ground. */
+export const onFloor = (p: Placed): boolean => p.up < 0.9 && (p.shape.endsWith('yard') || p.shape === 'strip' || p.shape.endsWith(':box') && p.h < 1.2 && p.w * p.d > 330 && /^(road|leaf|metal)/.test(p.mat));
+
 /** A named building as it stands at a date, for `Builder.build()`. Its yards are left out: a flat sheet would part from a slope, so towns lay their own. */
 export function standing(id: string, now?: When): Placed[] {
   const is = stateOf(id, now);
@@ -147,7 +160,9 @@ export function standing(id: string, now?: When): Placed[] {
       const middle = moat.back === undefined ? 0 : (it.ground[1] / 2 + moat.back) / 2;
       parts = parts.filter((p) => p.z > (moat.back ?? -Infinity) && !MADE.test(p.shape) && !(p.shape.endsWith('strip') && p.z + p.d / 2 > moat.far + 1) && !(p.shape.endsWith('strip') && p.z - p.d / 2 < moat.near - 1)).map((p) => ({ ...p, z: p.z - middle, up: p.up - moat.deep }));
     }
-    return is === 'burnt' ? burnt(parts) : parts;
+    // It shares its town's fate, unless the story says something of its own about it.
+    const fate = it.place && !isDated(id) ? burnsWith(id, it.place, now, seeded(hashText(id))()) : null;
+    return is === 'burnt' || fate ? burnt(parts, undefined, fate?.walls ? 0.8 : 0) : parts;
   }
   throw new Error(`No kit has ${id}`);
 }

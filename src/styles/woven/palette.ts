@@ -51,6 +51,12 @@ export const pox = { yellow: '#b9a03a', black: '#211820', livid: '#a3343a', brui
 export const blight = { blade: '#8d8a45', sawleaf: '#7c5a35', leaf: '#6f7434', yellow: '#c4a93c', black: '#2a1f28', bloom: '#d9cda6', heart: '#a3404a', vine: '#5b3f38', light: '#a9d957', blue: '#9fc0e8', red: '#e07a62', stone: '#857c82', gleam: '#3a8a80' } as const;
 /** The Blasted Lands: bare gray rock, with dust over it and cracks through it (AMoL 34, 35 and 37). */
 export const blasted = { dust: '#7b7073', crack: '#191219' } as const;
+/** Inside Shayol Ghul: its rock from the dark to where its own light is palest, the lake from crust to white heat, and the streaks of its sky. */
+export const pit = {
+  rock: ['#231b22', '#3d3138', '#5d4e52', '#85746f', '#b3a08f'], seam: '#8a5a3c', heat: '#e06a34',
+  lake: ['#1c1013', '#4a1716', '#96291b', '#d4552a', '#f29a3e', '#ffdc84'],
+  sky: ['#120b12', '#8f1f1c', '#d8a02c', '#c4411f', '#2a141a', '#e9c25a'], dark: '#040306', thread: '#a9977f',
+} as const;
 /** The sky over Shayol Ghul, from the horizon up: gray cloud on cloud, and what its light does to every dye. */
 export const storm = { sheets: ['#7b6a68', '#554b56', '#6c6270', '#3f3743', '#574d5c', '#2b2530'], light: '#a19aaa', cloud: '#443c49' } as const;
 
