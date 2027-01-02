@@ -1,12 +1,15 @@
 // What the page and the worker that draws up towns say to each other.
+import type { RoomsDrawn } from '../../kits/rooms-drawn';
 import type { CloseNumbers, CloseOrder, Draughtsman, Named, TownNumbers, TownOrder } from './draft';
 
-export type Order = { town: TownOrder; close?: undefined } | { close: CloseOrder; town?: undefined };
+/** `rooms` is the id of a building in a kit, for what is inside it. */
+export type Order = { town: TownOrder; close?: undefined; rooms?: undefined } | { close: CloseOrder; town?: undefined; rooms?: undefined } | { rooms: string; town?: undefined; close?: undefined };
 export type ToWorker = { n: number; order: Order } | { cancel: number } | { drop: number };
 export type FromWorker = { n: number; done: unknown } | { n: number; error: string };
 
 /** The steps of an order. A town that this draughtsman doesn't know, because another one laid it out, comes first. */
-export function* carryOut(by: Draughtsman, { town, close }: Order, known?: Map<number, TownOrder>): Generator<void, TownNumbers | CloseNumbers> {
+export function* carryOut(by: Draughtsman, { town, close, rooms }: Order, known?: Map<number, TownOrder>): Generator<void, TownNumbers | CloseNumbers | RoomsDrawn> {
+  if (rooms !== undefined) return yield* by.rooms(rooms);
   if (town) return yield* by.town(town);
   const again = by.has(close.key) ? undefined : known?.get(close.key);
   if (again) yield* by.town(again);
@@ -23,7 +26,7 @@ export function packed<T extends Named>({ shapes, ...rest }: T): [T, ArrayBuffer
 }
 /** A copy of a message with all its arrays in one piece of memory, which goes over in no time however many they are. */
 export function inOne<T>(message: T): [T, ArrayBuffer] {
-  type Numeric = Float32Array | Uint32Array | Int32Array | Int16Array | Uint8Array;
+  type Numeric = Float32Array | Int8Array | Uint32Array | Int32Array | Int16Array | Uint8Array;
   const wide = (a: Numeric) => Math.ceil(a.byteLength / 8) * 8;
   let bytes = 0, at = 0;
   const walk = (v: unknown, visit: (a: Numeric) => unknown): unknown => {

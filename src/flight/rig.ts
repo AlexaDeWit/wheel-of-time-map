@@ -32,6 +32,18 @@ export interface Grip { p: XY; elevFt: number }
 export interface Pose { p: XY; y: number; heading: number; pitch: number }
 export interface TripOptions { altitudeMiles?: number; seconds?: number; look?: boolean; /** End at eye height, facing this way. */ land?: number }
 
+/** What being in a building, or at its door, asks of a walker: see indoors.ts. */
+export interface Quarters {
+  /** Miles to keep from a wall, in place of ARM. */
+  arm: number;
+  /** Times the speed out of doors. */
+  pace: number;
+  /** Is one in there? Then one always walks, whatever the height. */
+  inside: boolean;
+  /** How high the eye may go, in scene units. */
+  top: number;
+}
+
 interface Trip {
   from: XY; dx: number; dy: number; path: ReturnType<typeof zoomPath>; alt1: number;
   pitch0: number; pitch1: number; heading0: number; turn: number; lands: boolean; ground0: number; t: number; seconds: number; lift: number; done: () => void;
@@ -54,6 +66,10 @@ export class Rig {
   calm = false;
   /** Did something end the last trip early? */
   cut = false;
+  /** Set by whoever knows the rooms that the camera is in or near. */
+  quarters: Quarters | null = null;
+  /** How long somebody has pushed up against a ceiling, more or less in seconds. */
+  bump = 0;
   private trip: Trip | null = null;
   private v = { ahead: 0, side: 0, turn: 0, climb: 0, nod: 0 };
   private glide = { x: 0, y: 0, zoom: 0, turn: 0, nod: 0 };
@@ -80,6 +96,7 @@ export class Rig {
   }
 
   private shown(elevFt: number) { return (elevFt / FEET_PER_MILE) * EXAGGERATION; }
+  private get arm() { return this.quarters?.arm ?? ARM; }
   private groundFt(p: XY) { return this.cave(p)?.floorFt ?? floorFt(p, this.elevFt(p)); }
   /** The cave at a point close by, if that is where the camera is or is going: from further off, a hill is a hill. */
   private cave(p: XY) {
@@ -94,6 +111,8 @@ export class Rig {
   groundAt(p: XY) { return this.shown(this.groundFt(p)); }
   /** Height above the ground right below. */
   get clear() { return Math.max(MIN_CLEAR, this.y - this.shown(this.groundFt(this.pos))); }
+  /** In a room one walks by every means: nothing slides or swings the camera through a wall. */
+  get within() { return this.quarters?.inside ?? false; }
   get travelling() { return this.trip !== null; }
 
   /** Miles over the ground from one place to another close by, east and north. */
@@ -133,6 +152,8 @@ export class Rig {
       this.y = Math.max(this.above(ft, MIN_CLEAR * 0.6), this.y + (y - this.y) * ease(dt, 0.1));
       if (y - this.y < MIN_CLEAR * 0.002) this.y = y;
     }
+    const top = this.quarters?.top ?? CEILING;
+    if (this.y > top) this.y = Math.max(top, this.y + (top - this.y) * ease(dt, 0.07)); // one ducks under a lintel
     const roof = this.cave(this.pos)?.roofFt ?? Infinity;
     this.y = Math.min(CEILING, this.y, Math.max(this.shown(roof) - 0.4 * MIN_CLEAR, this.shown(ft) + 0.5 * MIN_CLEAR));
   }
@@ -162,6 +183,11 @@ export class Rig {
     this.roll = 0;
     this.hold = this.keep = null;
   }
+  /** Puts the camera right there, whatever is round it. */
+  set({ p, y, heading, pitch }: Pose) {
+    this.place(p, 0, heading, pitch);
+    this.y = y;
+  }
   /** One frame of a flight that someone else steers. It keeps clear of the ground, and hands can take over at any time. */
   lead({ p, y, heading, pitch }: Pose, dt: number) {
     this.moveTo(p[0], p[1]);
@@ -188,12 +214,13 @@ export class Rig {
   }
   /** Moves the camera sideways so that the held ground sits at a screen point. */
   put(g: Grip, sx: number, sy: number) {
+    if (this.within) return;
     for (let i = 0; i < 3; i++) this.arrive(this.globe.carry(this.pos, this.meet(ray(this.lens, this.heading, this.pitch, sx, sy), g.elevFt), this.globe.at(g.p[0], g.p[1])));
     this.hold = this.keep = null;
     this.stayAboveGround();
   }
-  /** Can the ground at a screen point be held and dragged? Not in the sky, nor close to the horizon. */
-  holds(sx: number, sy: number) { return ray(this.lens, this.heading, this.pitch, sx, sy).up < -FLAT; }
+  /** Can the ground at a screen point be held and dragged? Not in the sky, nor close to the horizon, nor in a room. */
+  holds(sx: number, sy: number) { return !this.within && ray(this.lens, this.heading, this.pitch, sx, sy).up < -FLAT; }
   /** Moves the map by a drag at a screen point, in radians of view to the right and down, without holding the ground.
    *  Where the ground can't be held, the map moves as fast as at the furthest point where it can. */
   slide(sx: number, sy: number, right: number, down: number) {
@@ -203,9 +230,9 @@ export class Rig {
   }
   private shift(dx: number, dy: number) {
     const far = Math.hypot(dx, dy);
-    if (this.clear < AFOOT && far) { // through streets, in steps too short to hop over a wall
-      const n = Math.min(8, Math.ceil(far / ARM)), k = Math.min(1 / n, ARM / far);
-      for (let i = 0; i < n; i++) this.walk(dx * k, dy * k);
+    if ((this.within || this.clear < AFOOT) && far) { // through streets, in steps too short to hop over a wall
+      const n = Math.min(8, Math.ceil(far / this.arm)), k = Math.min(1 / n, this.arm / far);
+      for (let i = 0; i < n; i++) this.stride(dx * k, dy * k);
     } else { const was = this.pos; this.go(dx, dy); this.keepIn(was); }
     this.hold = this.keep = null;
     this.stayAboveGround();
@@ -217,8 +244,11 @@ export class Rig {
     this.y = Math.min(this.above(elevFt, Math.max(MIN_CLEAR, scaled(from, amount))), this.shown(roof)); // one large step must not end above the roof
     this.hold = this.keep = null;
     this.stayAboveGround();
+    if (amount > 0) this.press(amount);
     this.lean(was, this.clear);
   }
+  /** Somebody wants higher than the room allows. */
+  private press(by: number) { if (this.within && this.y > this.quarters!.top - MIN_CLEAR * 0.02) this.bump += by; }
   private lean(from: number, to: number) {
     const nod = comfortPitch(to) - comfortPitch(from); // never up past level: who looked ahead from high up keeps looking ahead
     this.pitch = clamp(nod > 0 ? Math.min(this.pitch + nod, Math.max(this.pitch, comfortPitch(to))) : this.pitch + nod, PITCH_MIN, PITCH_MAX);
@@ -230,7 +260,7 @@ export class Rig {
   /** Swings round the ground in the middle of the screen, keeping its distance. */
   orbit(turnDeg: number, tiltDeg: number) {
     const next = clamp(this.pitch + tiltDeg, PITCH_MIN, PITCH_MAX);
-    if (this.pitch > ORBIT_ABOVE || next > ORBIT_ABOVE) { this.look(turnDeg, tiltDeg); return; }
+    if (this.within || this.pitch > ORBIT_ABOVE || next > ORBIT_ABOVE) { this.look(turnDeg, tiltDeg); return; }
     const g = this.grip(0, 0), dist = (this.y - this.shown(g.elevFt)) / Math.sin(-this.pitch * RAD);
     this.look(turnDeg, tiltDeg);
     this.y = this.above(g.elevFt, Math.max(MIN_CLEAR, dist * Math.sin(-this.pitch * RAD)));
@@ -279,10 +309,10 @@ export class Rig {
   }
   /** Walks to a point, not too far in one go, facing the way one goes. */
   stepTo(p: XY) {
-    const dx = this.lapDelta(this.pos[0], p[0]), dy = p[1] - this.pos[1], far = Math.hypot(dx, dy);
+    const { arm } = this, look = this.quarters ? arm / 6 : arm, dx = this.lapDelta(this.pos[0], p[0]), dy = p[1] - this.pos[1], far = Math.hypot(dx, dy); // walls between rooms are thin
     let k = Math.min(1, 0.12 / Math.max(far, 1e-9));
-    if (!this.blocked(this.pos)) for (let d = ARM; d < far * k + ARM; d += ARM) { // as far as the first wall
-      if (this.blocked([this.pos[0] + (dx * d) / far, this.pos[1] + (dy * d) / far])) { k = Math.max(0, d - 2 * ARM) / far; break; }
+    if (this.within || !this.blocked(this.pos)) for (let d = look; d < far * k + arm; d += look) { // as far as the first wall
+      if (this.blocked([this.pos[0] + (dx * d) / far, this.pos[1] + (dy * d) / far])) { k = Math.max(0, d - 2 * arm) / far; break; }
     }
     return this.flyTo([this.pos[0] + dx * k, this.pos[1] + dy * k], { land: this.heading, seconds: 0.5 + far * k * 12 });
   }
@@ -320,6 +350,11 @@ export class Rig {
     if (end) { this.trip = null; this.cut = false; trip.done(); }
   }
 
+  /** A step on foot. The walls between rooms are thin, so there it is made of shorter ones. */
+  private stride(dx: number, dy: number) {
+    const n = this.quarters ? Math.min(12, Math.max(1, Math.ceil(Math.hypot(dx, dy) / (this.arm * 0.25)))) : 1;
+    for (let i = 0; i < n; i++) this.walk(dx / n, dy / n);
+  }
   /** The push and the last step of someone on foot, and how much they were just sent back near `at`. */
   private pace: { at: XY; backs: number; dx: number; dy: number; mx: number; my: number } | null = null;
   /** Is there something solid here or within `room` miles? */
@@ -339,7 +374,7 @@ export class Rig {
     // In a pocket between walls one would go to and fro for ever. After three times one stands still until
     // the push changes direction. A single step back is only someone rounding a corner.
     if (pace && dx * pace.dx + dy * pace.dy < 0.97 * far * Math.hypot(pace.dx, pace.dy)) pace = null;
-    if (pace && Math.hypot(this.lapDelta(pace.at[0], was[0]), was[1] - pace.at[1]) > ARM / 5) pace.backs = 0;
+    if (pace && Math.hypot(this.lapDelta(pace.at[0], was[0]), was[1] - pace.at[1]) > this.arm / 5) pace.backs = 0;
     const back = pace ? -(mx * pace.mx + my * pace.my) / (far * far) : 0;
     if (pace && back > 0) {
       if (!pace.backs) pace.at = was;
@@ -349,10 +384,10 @@ export class Rig {
     this.pace = { at: pace?.at ?? was, backs: pace?.backs ?? 0, dx: pace?.dx ?? dx, dy: pace?.dy ?? dy, mx, my };
   }
   private turnAside(dx: number, dy: number, far: number) {
-    const [x, y] = this.pos;
+    const [x, y] = this.pos, { arm } = this;
     if (this.blocked(this.pos)) { this.moveTo(x + dx, y + dy); return; } // inside a building: always let people out
-    const ahead = [0, 1, 2, 3].every((k) => !this.blocked([x + (dx / far) * k * ARM, y + (dy / far) * k * ARM]));
-    for (const room of [ARM, ARM / 2, 0]) { // the second is for narrow alleys, the last for a doorstep
+    const ahead = [0, 1, 2, 3].every((k) => !this.blocked([x + (dx / far) * k * arm, y + (dy / far) * k * arm]));
+    for (const room of [arm, arm / 2, 0]) { // the second is for narrow alleys, the last for a doorstep
       if (this.tight(x, y, room)) continue;
       const to = (deg: number): XY => {
         const c = Math.cos(deg * RAD), s = Math.sin(deg * RAD);
@@ -371,16 +406,16 @@ export class Rig {
   }
   /** Steps a little away from a wall that is too close, if there is room on the other side. */
   private easeOff(by: number) {
-    const [x, y] = this.pos;
+    const [x, y] = this.pos, { arm } = this;
     let nx = 0, ny = 0;
     for (let i = 0; i < 16; i++) {
       const ux = Math.cos((i * Math.PI) / 8), uy = Math.sin((i * Math.PI) / 8);
-      if (this.blocked([x + ux * ARM, y + uy * ARM])) { nx -= ux; ny -= uy; }
+      if (this.blocked([x + ux * arm, y + uy * arm])) { nx -= ux; ny -= uy; }
     }
     const n = Math.hypot(nx, ny);
     if (n < 0.1) return;
     nx /= n; ny /= n;
-    if (!this.blocked([x + nx * by, y + ny * by]) && !this.tight(x + nx * ARM * 1.1, y + ny * ARM * 1.1, ARM)) this.moveTo(x + nx * by, y + ny * by);
+    if (!this.blocked([x + nx * by, y + ny * by]) && !this.tight(x + nx * arm * 1.1, y + ny * arm * 1.1, arm)) this.moveTo(x + nx * by, y + ny * by);
   }
   /** The direction to look in from p: `heading` if one can see some way along it, else the most open one. */
   outlook(p: XY, heading: number): number {
@@ -420,7 +455,7 @@ export class Rig {
       return !want && Math.abs(next) < 0.004 ? 0 : next;
     };
     if (steering) this.free = Boolean(s.free);
-    const { free } = this, afoot = (this.hold ?? this.clear) < AFOOT;
+    const { free, quarters } = this, within = this.within, afoot = within || (this.hold ?? this.clear) < AFOOT;
     const fast = s.fast * (free ? Math.min(this.gear, afoot ? 1 : Infinity) : 1); // nobody runs through streets that fast
     v.ahead = follow(v.ahead, s.ahead * fast);
     v.side = follow(v.side, s.side * fast);
@@ -428,6 +463,8 @@ export class Rig {
     v.climb = free ? follow(v.climb, s.climb * fast) : clamp(follow(v.climb, s.climb), -1, 1);
     v.nod = follow(v.nod, s.nod);
     this.roll = this.calm ? 0 : -BANK * v.turn * clamp(Math.abs(v.ahead), 0, 1) * clamp(this.clear / 0.03, 0, 1);
+    this.bump = s.climb > 0.3 ? this.bump : this.bump * (1 - ease(dt, 0.6));
+    if (s.climb > 0.3) this.press(dt * 1.4);
     if (this.trip) {
       Object.assign(v, { ahead: 0, side: 0, turn: 0, climb: 0, nod: 0 });
       this.roll = 0;
@@ -450,7 +487,7 @@ export class Rig {
     }
     if (free && !afoot && (v.ahead || v.side || v.climb)) { this.soar(dt); return; }
     this.keep = null;
-    const pace = ((this.hold ?? this.clear) + WALK) * SPEED, h = this.heading * RAD;
+    const pace = ((this.hold ?? this.clear) + WALK) * SPEED * (quarters?.pace ?? 1), h = this.heading * RAD;
     const vx = (Math.sin(h) * v.ahead + Math.cos(h) * v.side) * pace + glide.x;
     const vy = (Math.cos(h) * v.ahead - Math.sin(h) * v.side) * pace + glide.y;
     if (glide.x || glide.y) {
@@ -459,20 +496,20 @@ export class Rig {
       glide.y *= keep;
       if (Math.hypot(glide.x, glide.y) < this.clear * 0.01) glide.x = glide.y = 0;
     }
-    if (this.clear < AFOOT) this.hold ??= this.clear; // stay with the ground while its detail arrives
-    if (vx || vy || v.climb || (this.hold !== null && this.hold < AFOOT)) {
+    if (within || this.clear < AFOOT) this.hold ??= this.clear; // stay with the ground while its detail arrives
+    if (vx || vy || v.climb || (this.hold !== null && (within || this.hold < AFOOT))) {
       this.hold ??= this.clear;
       const base = this.y - this.hold;
-      if (this.hold < AFOOT) this.walk(vx * dt, vy * dt); else { const was = this.pos; this.pace = null; this.go(vx * dt, vy * dt); this.keepIn(was); }
+      if (within || this.hold < AFOOT) this.stride(vx * dt, vy * dt); else { const was = this.pos; this.pace = null; this.go(vx * dt, vy * dt); this.keepIn(was); }
       // Ride over the land at a steady height, looking a second ahead so that hills lift the camera gently.
       const at = (t: number) => this.groundFt([this.pos[0] + vx * t, this.pos[1] + vy * t]);
-      const ground = this.shown(Math.max(at(0), at(0.5), at(1)));
+      const ground = this.shown(within ? at(0) : Math.max(at(0), at(0.5), at(1))); // a floor is level, and stairs are short
       const was = this.hold;
       // On foot, looking up is no reason to take off, but one may sink the last few feet.
       const next = free ? was + (v.climb + Math.min(0, v.ahead * Math.sin(this.pitch * RAD))) * pace * dt : scaled(was, v.climb * CLIMB * dt);
-      this.hold = clamp(next, MIN_CLEAR, CEILING);
+      this.hold = clamp(next, MIN_CLEAR, within ? Math.max(MIN_CLEAR, quarters!.top - ground) : CEILING);
       if (v.climb && !free) this.lean(was, this.hold);
-      this.y = base + (ground - base) * ease(dt, 0.6) + this.hold;
+      this.y = base + (ground - base) * ease(dt, within ? 0.1 : 0.6) + this.hold;
       if (this.y >= CEILING) this.hold = Math.min(this.hold, CEILING - ground);
     }
     this.stayAboveGround(dt);

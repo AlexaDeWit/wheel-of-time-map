@@ -8,20 +8,20 @@ import { SLOPE, TOP } from './palace-hill';
 
 const TAU = Math.PI * 2;
 /** A blossom that faces along n, `r` across its middle. */
-function blossom(m: Model, c: V, n: V, r: number, petals: number, tone = 1) {
+export function blossom(m: Model, c: V, n: V, r: number, petals: number, tone = 1) {
   const l = Math.hypot(...n), d = n.map((v) => v / l) as unknown as V, a: V = Math.abs(d[1]) > 0.8 ? [1, 0, 0] : [0, 1, 0];
   const u0: V = [a[1] * d[2] - a[2] * d[1], a[2] * d[0] - a[0] * d[2], a[0] * d[1] - a[1] * d[0]], lu = Math.hypot(...u0), u = u0.map((v) => v / lu) as unknown as V, v: V = [d[1] * u[2] - d[2] * u[1], d[2] * u[0] - d[0] * u[2], d[0] * u[1] - d[1] * u[0]];
   const p = (k: number): V => { const t = (k / petals) * TAU, x = r * Math.cos(t), y = r * Math.sin(t); return [0, 1, 2].map((i) => c[i] + u[i] * x + v[i] * y) as unknown as V; }, top = [0, 1, 2].map((i) => c[i] + d[i] * r * 0.5) as unknown as V;
   for (let k = 0; k < petals; k++) m.at(tone * (k % 2 ? 0.9 : 1.1)).tri(top, p(k), p(k + 1));
 }
 /** A tuft of leaves: a lump with few sides. */
-const tuft = (m: Model, [x, y, z]: V, r: number, h: number, n: number, tone: number, salt = 0) => m.at(tone).lathe([[r * 0.7, y], [r * (0.95 + 0.1 * chance(salt, 4)), y + h * 0.45], [r * 0.6, y + h * 0.85], [0, y + h]], n, [tone * 0.82, tone, tone * 1.14], x, z);
+export const tuft = (m: Model, [x, y, z]: V, r: number, h: number, n: number, tone: number, salt = 0) => m.at(tone).lathe([[r * 0.7, y], [r * (0.95 + 0.1 * chance(salt, 4)), y + h * 0.45], [r * 0.6, y + h * 0.85], [0, y + h]], n, [tone * 0.82, tone, tone * 1.14], x, z);
 
 /** The boughs of a fruit tree (src/trees), to hang blossom on. */
 const LUMPS = roundsOf('fruit');
 const within = ([x, y, z]: V, but: number) => LUMPS.some(([c, r, h], i) => i !== but && ((x - c[0]) / r) ** 2 + ((y - c[1]) / h) ** 2 + ((z - c[2]) / r) ** 2 < 0.93);
 /** A point near the outside of those, and the way it faces. */
-function onCrown(i: number, n: number): { at: V; out: V } | null {
+export function onCrown(i: number, n: number): { at: V; out: V } | null {
   const l = i % LUMPS.length, [c, r, h] = LUMPS[l], t = (Math.floor(i / LUMPS.length) + 0.5) / Math.ceil(n / LUMPS.length), b = Math.acos(1 - 1.35 * t), a = Math.floor(i / LUMPS.length) * 2.39996 + l, out: V = [Math.sin(b) * Math.cos(a), Math.cos(b), Math.sin(b) * Math.sin(a)], at: V = [c[0] + r * out[0] * 1.02, c[1] + h * out[1] * 1.02, c[2] + r * out[2] * 1.02];
   return within(at, l) ? null : { at, out };
 }
