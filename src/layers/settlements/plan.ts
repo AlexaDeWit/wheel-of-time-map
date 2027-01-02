@@ -455,7 +455,7 @@ function addMark(b: Builder, mark: Mark, kit: Kit, R: number, heart: number, slo
         b.add('hip', cap, Use.Mark, x + s * size * 0.5, z + size * 0.32, 0, size * 0.24, h * 0.4, size * 0.6, h * 0.8);
         towerAt(b, 'tower', m, cap, Use.Mark, x + s * size * 0.6, z - size * 0.22, 0, size * 0.16, h * 2.1, size * 0.26);
       }
-      b.add('tower', m, Use.Mark, x, z, 0, size * 0.3, h * 1.9, size * 0.3, 0, 1); b.add('dome', cap, Use.Mark, x, z, 0, size * 0.3, size * 0.2, size * 0.3, h * 1.9, 1);
+      b.add('tower', m, Use.Mark, x, z, 0, size * 0.3, h * 1.9, size * 0.3, 0, 1); b.add(kit.dome ?? 'dome', cap, Use.Mark, x, z, 0, size * 0.3, size * (kit.dome ? 0.32 : 0.2), size * 0.3, h * 1.9, 1);
       break;
     }
     case 'sun-palace': {
@@ -471,7 +471,7 @@ function addMark(b: Builder, mark: Mark, kit: Kit, R: number, heart: number, slo
       const [x, z] = spot(0.6), s = size * b.between(0.45, 0.85);
       claim(x, z, s * 1.3);
       const h = s * 0.5, roof = b.pick(kit.markRoof);
-      b.add('block', m, Use.Mark, x, z, 0, s, h, s, 0, 1); b.add('onion', roof, Use.Mark, x, z, 0, s * 0.62, s * 0.8, s * 0.62, h, 1);
+      b.add('block', m, Use.Mark, x, z, 0, s, h, s, 0, 1); b.add(kit.dome ?? 'onion', roof, Use.Mark, x, z, 0, s * 0.66, s * 0.8, s * 0.66, h, 1);
       for (const [u, v] of [[-1, -1], [1, 1], [-1, 1], [1, -1]].slice(0, i % 2 ? 2 : 4)) towerAt(b, 'tower', m, roof, Use.Mark, x + u * s * 0.55, z + v * s * 0.55, 0, s * 0.13, s * 1.15, s * 0.25);
     } break;
     case 'spires': for (let i = 0; i < (city ? 14 : 3); i++) {

@@ -183,7 +183,7 @@ A folder in `src/styles`. `npm test` checks it is complete. `DEFAULT_STYLE` is i
 - The clock button beside the search chooses an hour and holds it (`ui/hours.ts`, `SkyClock`), so nobody has to sit out the night. Only time itself and this may turn the sky.
 - `?hour=6.5` stops the sky at that hour over the Westlands, and `?moon=7` sets the days since new moon. Pictures to compare need both, and `tools/globe/look.mjs` has them as options.
 - Any place's hour comes from how high the Wheel stands over it. In Woven, `haze()` dyes everything by that, so whatever is drawn must go through it with its true `miles` and `dir`. Night must stay light enough to read the map by.
-- What shines at night sets `shine` in `shade.ts`: cities, coasts and everything in the `glow` role.
+- What shines at night sets `shine` in `shade.ts`: cities, coasts, everything in the `glow` role, and `crystal` that is brighter than about 1.2.
 - Relief is lit from the Wheel near the ground by day. From high up and at night it is lit from the north-west, as on a shaded map, because mountains lit from the south look like valleys to most people.
 
 ### Woven

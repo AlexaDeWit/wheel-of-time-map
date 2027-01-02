@@ -2,6 +2,7 @@
 // a great banner on every building; walls of thick logs in the hills. How boards and logs go together follows common old
 // carpentry. The rest is ours.
 import type { Form, Forms } from '../format';
+import { turned } from '../domes';
 import { chance, type Model, type V } from '../model';
 import { SLATES, hipped, pitched } from '../roofs';
 import { parts as west } from '../two-rivers/parts';
@@ -162,11 +163,15 @@ export const parts: Forms = {
     fine: (m) => { m.lathe([[7, -1], [7, 1], [6.5, 1.4], [6.4, 16.6], [6.8, 17], [6.8, 17.5], [7.4, 18.3], [7.4, 19.2], [6.6, 19.6], [0, 20]], 24, [0.92, 1.1, 1, 0.9, 1.05, 0.85, 1.1, 1.05, 0.95]); for (let k = 0; k < 8; k++) { const a = (k / 8) * 6.28319, c = Math.cos(a), s = Math.sin(a), at = (u: number, y: number, r = 6.5): V => [r * c + u * s, y, r * s - u * c]; m.at(1.12).quad(at(-1, 5, 6.55), at(1, 5, 6.55), at(1, 13, 6.55), at(-1, 13, 6.55)).tri(at(-1, 13, 6.55), at(1, 13, 6.55), at(0, 14.8, 6.55)).at(0.24).quad(at(-0.65, 5.4, 6.62), at(0.65, 5.4, 6.62), at(0.65, 12.9, 6.62), at(-0.65, 12.9, 6.62)).tri(at(-0.65, 12.9, 6.62), at(0.65, 12.9, 6.62), at(0, 14.1, 6.62)); } },
     plain: (m) => m.lathe([[6.8, -1], [6.45, 17], [7.4, 18.5], [7.4, 19.3], [0, 20]], 8, [0.96, 0.95, 1.08, 0.97]),
   },
-  /** A slender dome drawn up to a point, with a ball on it. */
+  /** A slender dome like a cone of sugar: eight rows of scallops, each set between those below it, and a ball on the point. */
   'dome-slender': {
     size: [15, 30, 15], stretch: 1.6,
-    fine: (m) => m.lathe([[6.4, 0], [7.1, 2], [7.3, 4.2], [7, 6.8], [6, 10], [4.5, 13.4], [3, 16.8], [1.8, 20], [0.9, 23.2], [0.4, 26], [0.35, 26.6], [1, 27.2], [1, 27.8], [0.3, 28.4], [0, 30]], 24, [0.86, 0.96, 1.02, 1.05, 0.97, 1.05, 0.97, 1.05, 0.97, 1.05, 0.8, 1.1, 1.1, 1]),
-    plain: (m) => m.lathe([[6.5, 0], [7.3, 4.2], [5.9, 10], [3, 16.8], [0.8, 23.2], [0, 30]], 8, [0.92, 1.03, 1, 1, 1]),
+    fine: (m) => {
+      const n = 36, wide = [7.1, 7, 6.6, 5.9, 5, 3.9, 2.8, 1.7, 0.7], rise = 3.15;
+      for (let t = 0; t < 8; t++) turned(m.at(1), [[wide[t] - 0.25, t * rise], [wide[t] + 0.35, t * rise + 0.5], [wide[t] + 0.1, t * rise + 1.9], [wide[t + 1] * 0.84, (t + 1) * rise + 0.1]], { sides: n, swell: (k, i) => (k === 3 ? 1 : [1.03, 1, 0.9][Math.min((i + (t % 2) * 2) % 4, 4 - ((i + (t % 2) * 2) % 4))]), tone: (k, i) => [0.72, 1.06, 0.92][k] * (i % 4 < 2 ? 1.02 : 0.98) });
+      m.at(1).lathe([[0.45, 25], [0.35, 26.6], [1, 27.2], [1, 27.8], [0.3, 28.4], [0, 30]], 10, [0.9, 1.05, 0.8, 1.1, 1.1]);
+    },
+    plain: (m) => m.lathe([[6.9, 0], [7.1, 4], [5.9, 11.5], [2.8, 20], [0.6, 25.4], [0, 30]], 8, [0.95, 0.97, 0.96, 0.97, 1]),
   },
   /** A window of upright slats, set on edge to let the air through and keep the sun out. */
   slats: {

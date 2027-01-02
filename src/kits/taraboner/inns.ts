@@ -98,8 +98,8 @@ export const silverBreezes: Building = {
     for (const x of [-20, 20]) s.front.put('hitchrail', 'wood', x * 1.8, 0, 12);
     for (const [x, c] of [[46, CRIMSON], [54, INDIGO], [62, SILK]] as const) sedan(b, x + 20, 72, 0.06 * (x - 54), c);
     // Over the stair.
-    hat.put('drum', PLASTER, 0, H, 18, { size: [26, 8.6, 26], seen: 0 }).put('dome', PLASTER, 0, H + 8.6, 18, { size: [27, 22.3, 27], seen: 0 }).put('dome-cap', GOLD, 0, H + 8.6, 18, { size: [27, 22.3, 27], seen: 0 });
-    crown(hat, 0, H + 30.6, 18, 0.9, 'vane');
+    hat.put('drum', PLASTER, 0, H, 18, { size: [26, 8.6, 26], seen: 0 }).put('dome', PLASTER, 0, H + 8.6, 18, { size: [27, 28.3, 27], seen: 0 }).put('dome-cap', GOLD, 0, H + 8.6, 18, { size: [27, 28.3, 27], seen: 0 });
+    crown(hat, 0, H + 36.6, 18, 0.9, 'vane');
     // The stable, down the side.
     const yard = b.from(-104, 0, 4, -Math.PI / 2); stable(yard, 92, 30, 5);
     b.put('trough', 'stone', -72, 0, 20, { turn: Math.PI / 2 }).put('hitchrail', 'wood', -70, 0, -14, { turn: Math.PI / 2 });
