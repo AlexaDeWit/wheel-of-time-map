@@ -120,6 +120,8 @@ For tile, slate or shingle, don't model a roof by hand. `pitched(cover, [bay, he
 
 The fish market, the guild hall of horses and the bank of birds (`tar-valon/free-parts.ts`) go on from there. `limb()` makes a neck or a leg from a few rows of numbers, and `side()` says where a fish's flank is, for its doors. Close both ends of a skin, or the sky shows through it.
 
+**A bridge that rises** (`tar-valon/bridge-parts.ts`). A part can't lean, so the arch is made of straight stretches, each with a slope and a bay of its own. Six slopes are enough: they meet at a degree or so, which nobody sees. `bridgeSpan(b, baysFor(feet))` in `tar-valon/bridge.ts` lays one over any width of water, with its road level with the ground at x = ± half its length, 60 feet wide. `{ far: true }` gives the same arch in two parts, for miles away. `bridgeGate()` and `harbor()` put up the rest. All of it is at book size, which is larger than the landmark that the map still shows: the walls are 170 feet high.
+
 **A gatehouse** comes from `arched()` in `andor/arch.ts`: give it a width, a height, a depth and the arch, and it cuts the vault through. The gates of Caemlyn and Lugard use it. `murandian/more.ts` shows a town wall with breaches in it.
 
 **Water that a ruin keeps** is a part whose name starts with `wild-`, such as `wild-river` at the ferry landing (`two-rivers/taren-ferry.ts`). A `strip` of water goes when the people do.

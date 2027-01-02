@@ -47,10 +47,10 @@ export const ADDRESS: Record<string, Address> = {
 
 /** Buildings that no town shows yet, and why. */
 export const LEFT_OUT: Record<string, readonly string[]> = {
-  'belongs in the town’s own wall, or outside its gate': ['cairhien-walls', 'chachin-ringwalls', 'tanchico-ring-fort'],
+  'belongs in the town’s own wall, or outside its gate': ['cairhien-walls', 'chachin-ringwalls', 'tanchico-ring-fort', 'tar-valon-gate'],
   'needs a moat, which its town has not': ['canluum-gate', 'maradon-wall'],
   'belongs on or over the water': ['bandar-eban-docks', 'cairhien-docks', 'falme-docks', 'tear-docks', 'medo-docks', 'tear-shipyards', 'illian-shipyards', 'mayene-shipyard', 'illian-breakwater', 'causeway-northern-star', 'taren-ferry-landing', 'watchers-towers', 'far-madding-bridge', 'far-madding-bridge-fort',
-    'carysford-bridge', 'illian-canal-bridge', 'bridge-of-flowers', 'ebou-dar-shop-bridge', 'ebou-dar-harbour-boats', 'illian-fishing-boats', 'illian-bumboats'],
+    'carysford-bridge', 'illian-canal-bridge', 'bridge-of-flowers', 'ebou-dar-shop-bridge', 'ebou-dar-harbour-boats', 'illian-fishing-boats', 'illian-bumboats', 'tar-valon-bridge', 'northharbor', 'southharbor'],
   'belongs in the Rahad, across the river': ['bowl-house', 'golden-crown-of-heaven'],
   'is larger than the ground its place has on the map': ['kins-farm'],
   'is part of the Square of Tammaz': ['illian-kings-palace', 'illian-council-hall'],
