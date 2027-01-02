@@ -1,6 +1,7 @@
+import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import places from '../../world/skeleton/places.json';
-import { SUMMER, uHere, uHereToo, weatherOver, type Patch } from '../core/season';
+import { snowLineFt, SUMMER, uHere, uHereToo, weatherOver, type Patch } from '../core/season';
 import { SUBJECTS } from './changes';
 import { patchesOn, weatherOn } from './seasons';
 import { ALL, at, START } from './when';
@@ -25,6 +26,16 @@ it('goes dry, then snows in the north while it rains in the south', () => {
   for (const id of ['caemlyn', 'illian-city']) { expect(over(id, cold).fall, id).toBeGreaterThan(0.9); expect(over(id, heat).fall, id).toBe(0); expect(over(id, START).fall, id).toBe(0); }
   expect(over('caemlyn', cold).dry).toBe(0);
   expect(over('caemlyn', at('KoD', 20))).toMatchObject({ dead: 0, snow: 0 });
+});
+it('brings snow far down the mountains in the long winter, and melts it back in the drought', () => {
+  expect(over('manetheren-city', START).caps).toBeGreaterThan(0.5);
+  expect(over('manetheren-city', at('EotW', 53)).caps).toBe(0);
+  expect(over('manetheren-city', at('TDR', 2)).caps).toBeGreaterThan(0.4); // the heights hold their winter longer (TDR 1)
+  expect(over('manetheren-city', at('LoC', 20))).toMatchObject({ caps: 0, snow: 0 });
+  expect(over('manetheren-city', at('WH', 7)).caps).toBeGreaterThan(0.9);
+  // The shader's two straight lines keep to the heights that the bake draws snow from.
+  const baked = [...readFileSync('tools/bake/field.py', 'utf8').match(/^SNOWLINE = (.*)$/m)![1].matchAll(/\((\d+), (\d+)\)/g)].map((m) => [Number(m[1]), Number(m[2])]);
+  for (const [north, ft] of baked) if (north >= 15 && north <= 70) expect(Math.abs(snowLineFt(north * 60.9 - 3040) - ft), `${north}`).toBeLessThan(450);
 });
 it('clouds over before the Last Battle, but for the sky over Caemlyn and the grass at Merrilor', () => {
   expect(over('tar-valon', at('ToM', 40)).gloom).toBeGreaterThan(0.8);

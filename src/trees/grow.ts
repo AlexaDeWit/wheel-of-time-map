@@ -1,8 +1,8 @@
 // Trees on the graphics card: their shapes, their colours, and how the detail of one level eases out of the one before.
 import { BufferAttribute, BufferGeometry, Color, Vector3, Vector4 } from 'three/webgpu';
-import { attribute, clamp, cos, dot, float, floor, fract, length, mix, mod, select, sin, smoothstep, uniform, uniformArray, vec3, vertexIndex, int } from 'three/tsl';
+import { attribute, clamp, cos, dot, float, floor, fract, length, max, mix, mod, select, sin, smoothstep, uniform, uniformArray, vec3, vertexIndex, int } from 'three/tsl';
 import type { StylePack } from '../contracts';
-import { uHere, uHereToo } from '../core/season';
+import { cappedAt, uHere, uHereToo } from '../core/season';
 import { sceneUniforms, type F, type V3, type V4 } from '../core/shader';
 import { CORNER, cutPlain, cutTree, DYES, LEVEL, SPECIES, type Species } from './species';
 import { STOCK } from '../farmland/stock';
@@ -53,9 +53,9 @@ export const cornerOf = (): F => floor(attribute<'float'>('aDye', 'float').div(C
 
 /** A tree begins to show its boughs, and then its leaves, this many of its `reach` from the eye, and is whole at half that. */
 export const WHOLE = 0.55;
-/** What distance has made of a tree's shape at this vertex. `away` and the two distances are in the same unit.
+/** What distance has made of a tree's shape at this vertex. `footFt` is the height of the ground it stands on, if that may be a mountain. `away` and the two distances are in the same unit.
  *  The weather does nothing to one that is `spared`. Each tree has its own `seed`, 0 to 1, so that a wood does not change along a line. */
-export function grownTree(p: V3, away: F, boughs: F, leaves: F, seed: F, spared: F = float(0) as F): { at: V3; tint: V3 } {
+export function grownTree(p: V3, away: F, boughs: F, leaves: F, seed: F, footFt?: F, spared: F = float(0) as F): { at: V3; tint: V3 } {
   const from = attribute<'vec4'>('aFrom', 'vec4') as V4, band = attribute<'float'>('aBand', 'float') as F, dye = mod(attribute<'float'>('aDye', 'float'), CORNER).toVar() as F;
   const level = floor(dye.div(LEVEL)).toVar() as F, kind = dye.sub(level.mul(LEVEL)).toVar() as F, bark = mod(kind, DYES), which = floor(kind.div(DYES)).mul(3);
   const reach = select(level.greaterThan(1.5), leaves, boughs).mul(spread(seed)) as F;
@@ -83,7 +83,7 @@ export function grownTree(p: V3, away: F, boughs: F, leaves: F, seed: F, spared:
   const leaved = mix(plain, mix(uGold, uRust, fract(seed.mul(13.1))), select(drops.and(leafy), turned.mul(0.85), 0));
   const dried = mix(leaved, uSere, select(leafy, uHereToo.x.mul(worn).mul(uWorn).mul(late.mul(0.4).add(select(drops, 0.45, 0.25))), 0));
   // Snow lies on boughs and hides most of the grass. On a bare tree it is a trace.
-  const deep = smoothstep(0.14, 0.6, uHere.w).mul(uWorn).toVar(), lies = select(herb, 0.5, select(leafy, select(drops, 0.3, smoothstep(0.2, 0.9, from.w).mul(0.35).add(0.35)), 0.08));
+  const fallen = smoothstep(0.14, 0.6, uHere.w), deep = (footFt ? max(fallen, cappedAt(footFt, seed)) : fallen).mul(uWorn).toVar(), lies = select(herb, 0.5, select(leafy, select(drops, 0.3, smoothstep(0.2, 0.9, from.w).mul(0.35).add(0.35)), 0.08));
   const tint = mix(dried, uSnow, deep.mul(lies)), low = vec3(1, select(herb, float(1).sub(deep.mul(0.6)), 1), 1);
   return { at: at.mul(low) as V3, tint: tint.mul(mix(from.w, band, much)) as V3 };
 }
