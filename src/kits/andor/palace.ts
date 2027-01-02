@@ -1,5 +1,6 @@
 // The Royal Palace of Andor, on the highest hill of Caemlyn's Inner City. The gates look north over the Queen's Plaza.
 // So +z is north and +x is west: see the last of its `says`. Its gardens are in palace-garden.ts.
+import type { HistorySource } from '../../contracts';
 import type { Building, Raise } from '../format';
 import { book } from './inns';
 import { DARK, RED } from './mats';
@@ -140,6 +141,7 @@ function yards(p: Raise) {
   for (const [part, x, z, t] of [['trough', -60, 20, 0], ['trough', 60, -20, 0], ['hitchrail', -40, -30, 0.1], ['barrel', 92, 30, 0], ['barrel', 95, 33, 0], ['yard-cart', 50, 24, 0.5], ['yard-cart', 66, 30, 0.3], ['firewood', -98, 46, 1.57]] as const) m.put(part, part === 'trough' ? 'stone' : 'wood', x, 0, z, { turn: t, seen: 2 });
 }
 
+const FLORENCE: HistorySource = { work: 'Brunelleschi, Dome of the Cathedral of Florence, Smarthistory', url: 'https://smarthistory.org/brunelleschi-dome-of-the-cathedral-of-florence', note: 'Read for the ribs, the somewhat pointed outline and the lantern on top.' };
 export const palace: Building = {
   id: 'royal-palace-caemlyn', name: 'The Royal Palace of Andor', place: 'caemlyn', ground: [1300, 1590], sign: null,
   says: [
@@ -156,6 +158,7 @@ export const palace: Building = {
     { what: 'A gong on the tallest tower tolls the hours.', basis: 'book', src: book('WH', 10) },
     { what: 'The gates face north.', basis: 'inferred', src: book('WH', 7, ['TFoH', 19], ['LoC', 10]), why: 'The main stables are at the back, and elsewhere they are called the south stables.' },
     { what: 'The plan: which court lies beside which, where Elayne’s garden is, and how the ranges join.', basis: 'guess', why: 'The books tell of the rooms and courts one at a time and never how they fit together. We put the garden close to the plaza, since Rand could see the gates from its wall.' },
+    { what: 'Eight ribs climb each dome to a small lantern on its crown.', basis: 'history', read: [FLORENCE], why: 'The books say golden and leave the shape to us. The ribbed, slightly pointed dome of Florence was a proud city’s answer to the same wish.' },
     { what: 'How many domes, towers and storeys there are, and all sizes but the columns, the steps of the throne and the height of the garden wall.', basis: 'guess', why: 'The books give no numbers for them.' },
   ],
   build(whole) {

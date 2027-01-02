@@ -87,7 +87,19 @@ A house gets a `Plot` and must cover exactly the plain house that stands there f
 
 **Flat roofs** (`altaran/houses.ts`). The `block` is the whole plain house. Lay the floor of the roof on its lid as one more part in the roof's material, and stand the parapet 1.1 in from the wall's face, both `seen: 0`. Give people a way up: a hatch, or a stair outside. From afar the towns draw the lid in the colour of the walls, so a roof of another colour comes in with the near house.
 
-**Domes and spires** (`altaran/grand.ts`). Turn them on a lathe. Coloured bands are a second part of the same size, put at the same place in another material: a part has one material. Give both the same `keep`, or one of them turns plain before the other and they cut through each other.
+**Domes.** Each land has an outline of its own, so that one dome is enough to say where you are. Don't borrow a neighbour's.
+
+| Land | Outline | From |
+|---|---|---|
+| Altara | A turnip on a narrow neck, and a pear, both banded | The books (LoC 47, ACoS 14) |
+| Tarabon | Ribbed, straight into its point, the tip capped in gold | Pointed and gilded in the books; the ribs are Cairo's |
+| Saldaea | A half-closed umbrella, sixteen folds | Pointed in the books; the folds are Armenia's |
+| Arad Doman | A sugarloaf of scalloped tiers | Slender and pointed in the books; the tiers are Imam al-Dur's |
+| Andor | Eight ribs and a lantern | Golden in the books; the shape is Florence's |
+| Kandor | Onions in facets, twists and zigzags for the Aesdaishar, plain helmets for the bank | Only the colours are in the books; the shapes are Russia's |
+| Tear, Far Madding, Amador | Squared; half a ball; one great round dome | The books |
+
+We take a way of building from the real world, never one building's whole design. Turn a dome on the lathe, or use `turned()` in `kits/domes.ts` when it has ribs, folds or scallops. From afar a town's domes are drawn by `settlements/shapes.ts`, and `dome` in `settlements/kits.ts` picks the outline there. Coloured bands are a second part of the same size, put at the same place in another material: a part has one material. Give both the same `keep`, or one of them turns plain before the other and they cut through each other.
 
 **White on white.** A white part on a white wall disappears in the light of noon. Put something dark behind it: the shade under a balcony, the gaps of a shutter, the depth of an arch.
 
@@ -305,7 +317,7 @@ Toman Head's walls are `stone|Snow` laid at shade 0.16 (`toman-head/mats.ts`), b
 
 **Bells, roses and rock** (`arafellin/`). `cote()` stands a bell in an arch on a ridge, `belfry` is an open floor of a tower to hang bells in, and `chimes()` hangs small ones under eaves. Flowers are a second part of the same size as their leaves, one for each dye: `roses()`, `bed()` and `bush()` in `build.ts`. `terrace-cliff` is a bay of sheer rock whose ends meet. A ruin keeps it, as it does anything named `terrace`. A facing that hides a wall of another material needs a plain form in its own colour (`stone-floor`), or the wall changes colour as one comes near.
 
-**A palace the size of a town** (`kandori/aesdaishar*.ts`). The Aesdaishar fills fifty hides, 103 acres, with about 13,500 parts. `grid()` runs wings along a grid and drops what comes too near the edge; `PLAN` says what each court holds. The fronts are large: one bay is 48 ft wide and holds the pattern or the windows of two storeys. `domed()` lays a net or stripes in a second dye over a tiled dome. `aesdaishar-hill.ts` is the mountaintop: a list of corners, each with how high the ground comes up the rock there, scaled so that the top has exactly the area in the book. Only the top 225 ft of the mountain are in the model, so set it into the terrain that deep less whatever the land there already has. In the gallery's software renderer one picture takes about 40 seconds: ask for one or two at a time.
+**A palace the size of a town** (`kandori/aesdaishar*.ts`). The Aesdaishar fills fifty hides, 103 acres, with about 13,500 parts. `grid()` runs wings along a grid and drops what comes too near the edge; `PLAN` says what each court holds. The fronts are large: one bay is 48 ft wide and holds the pattern or the windows of two storeys. `domed()` lays facets, a twist or zigzags in a second dye over a tiled onion dome. `aesdaishar-hill.ts` is the mountaintop: a list of corners, each with how high the ground comes up the rock there, scaled so that the top has exactly the area in the book. Only the top 225 ft of the mountain are in the model, so set it into the terrain that deep less whatever the land there already has. In the gallery's software renderer one picture takes about 40 seconds: ask for one or two at a time.
 
 **A place that grows** (`black-tower/`). The Black Tower is a farm in one book and a walled town eight books later, so its kit has one recipe for each state that the books describe. The `stages` in `research/structures/black-tower.json` list what stood when, with chapters. Two recipes show one spot at two times: `black-tower-farm` and `black-tower-farm-named`, `black-tower-gate` and `black-tower-gate-finished`. The map shows the last of them, just before the Last Battle. The others wait for a map that can show other times.
 

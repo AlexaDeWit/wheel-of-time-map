@@ -116,7 +116,7 @@ const bank: Building = {
     { what: 'A doorman bows visitors in, and there are footmen in short black coats. Mistress Noallin sees them in a room panelled in wood.', basis: 'book', src: book('NS', 24) },
     LAMPS,
     { what: 'Two square halls, each under its dome, with a lower one between them, and a walled court in front.', basis: 'guess', why: 'With two domes of one size this is the simplest plan. The book gives none.' },
-    { what: 'The domes are onion-shaped, like those of Ebou Dar, but plain.', basis: 'guess', why: 'The book says tall and white. Plain half rounds are not tall.' },
+    { what: 'The domes are shaped like tall helmets, each on a high round wall.', basis: 'guess', why: 'The book says tall and white. Russia’s oldest churches have plain helmets like these where its later ones have onions, and the palace up the mountain has the onions.' },
     { what: 'Patterns of white and red on the gold.', basis: 'guess', why: 'The book compares it with the palaces up the mountain, where the tiles make patterns.' }, SIZES,
   ],
   build(b) {
@@ -134,7 +134,7 @@ const bank: Building = {
     const mid = hall(0, 44, 44, 23, CREAM, ['front', 'back']);
     for (const s of [-1, 1]) {
       const { c } = hall(s * 42, 42, 52, H, RED, ['front', 'back', s < 0 ? 'left' : 'right']);
-      c.put('cupola-drum', 'whitestone', 0, H + 1.4, 0, { size: [34, 11, 34], seen: 0 }).put('dome', 'whitestone', 0, H + 12, 0, { size: [34, 46, 34], seen: 0, shade: 1.03 });
+      c.put('cupola-drum', 'whitestone', 0, H + 1.4, 0, { size: [27, 19, 27], seen: 0 }).put('dome-helm', 'whitestone', 0, H + 20, 0, { size: [30, 36, 30], seen: 0, shade: 1.03 });
     }
     mid.q.front.put('block', 'whitestone', 0, 0, 5, { size: [26, 1.2, 10], seen: 4 }).put('steps', 'whitestone', 0, -0.1, 10, { size: [6.7, 1.3, 3.2] });
     for (const x of [-11, -5, 5, 11]) mid.q.front.put('column', 'whitestone', x, 1.2, 8.6, { size: [2.2, 12, 2.2], seen: 5 });

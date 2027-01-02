@@ -1,4 +1,5 @@
 // The Cordamora: the royal palace of Saldaea, just inside the north gate of Maradon.
+import type { HistorySource } from '../../contracts';
 import type { Building, Raise } from '../format';
 import { lamp, streetLamp } from '../borderland/build';
 import { along, book, DARKSTONE, horse, horsePost, SIDES, spot, type Side, type Walls } from './build';
@@ -31,6 +32,7 @@ export function spired(b: Raise, x: number, z: number, wide: number, high: numbe
   for (let k = 0; k < 3; k++) { const a = 0.4 + k * 2, r = wide * 0.445; b.from(x + r * Math.sin(a), 0, z + r * Math.cos(a), -a).put('arrowslit', STONE, 0, high * (0.35 + k * 0.2), 0, { shade: PALE * 1.1 }); }
 }
 
+const ARMENIA: HistorySource = { work: 'Armenian church architecture, Wikipedia', url: 'https://en.wikipedia.org/wiki/Armenian_church_architecture', note: 'Read for the steep pointed domes in segments and the many-sided drums that carry them.' };
 export const cordamora: Building = {
   id: 'cordamora-palace', name: 'The Cordamora Palace', place: 'maradon', ground: [440, 440], sign: null,
   says: [
@@ -40,6 +42,7 @@ export const cordamora: Building = {
     { what: 'The hill under it is round.', basis: 'book', src: [{ book: 'Map', note: 'city plan in Towers of Midnight' }] },
     { what: 'It has pointed domes and spires.', basis: 'inferred', src: book('KoD', 'epilogue'), why: 'They are called the style of Saldaea. The palace of its queens ought to have them, though no book says so.' },
     { what: 'In the end Ituralde filled it with oil and had it set on fire, with hundreds of Trollocs inside. Little was left.', basis: 'book', src: book('ToM', 32) },
+    { what: 'Each dome is folded like a half-closed umbrella and narrows all the way up.', basis: 'history', read: [ARMENIA], why: 'No book gives the shape beyond the point. The stone churches of Armenia, in another cold country of horses and hills, have steep domes in segments that shed the snow.' },
     { what: 'The stone is pale, under green copper and silver, in a city of dark stone and slate.', basis: 'guess', why: 'No colour is told. Copper keeps the law against what burns, and Saldaea mines silver.' },
     { ...DARKSTONE, what: 'The wall round it is of the dark stone of the city.', basis: 'inferred', why: 'The stone of Maradon is called dark. The palace wall is not described.' },
     { what: 'The plan: one great block, two wings, four spires and a forecourt, with stables for the household’s horses.', basis: 'guess', why: 'The book shows a balcony, a stair and a wall. All else is ours.' },

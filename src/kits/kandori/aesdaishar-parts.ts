@@ -73,25 +73,30 @@ const gallery: Make = (m, rich) => {
 };
 
 // ---------- Domes ----------
-const DOME: P[] = [[27, 0], [28.6, 3], [29.7, 7.5], [30, 12], [29.2, 17], [27, 22], [23.6, 27], [19, 31.6], [13.6, 35.4], [8, 38.6], [3.4, 41.4], [0, 44]];
+/** An onion over a narrow neck, as in Moscow: it swells at once to half as wide again, and ends in a long point. */
+const DOME: P[] = [[18, 0], [23.4, 2], [27.6, 5.6], [29.7, 10], [30, 14.6], [28.6, 19.4], [25.6, 24.2], [21, 29], [15.6, 33.6], [10.6, 38.2], [6.5, 43.4], [3.2, 50], [0, 60]], HIGH = 60, LAST = DOME.length - 2;
 const SIDES = 48, FEW = 12;
-/** A point on the dome: u from 0 to 1 round it, v up it from 0 to 11. The plain dome has fewer sides, and the pattern follows it. */
+/** A point on the dome: u from 0 to 1 round it, v up it by the rows of its outline. The plain dome has fewer sides, and the pattern follows it. */
 const onDome = (u: number, v: number, o: number, rich: boolean): V => {
-  const k = Math.min(10, Math.floor(v)), t = v - k, r = DOME[k][0] + (DOME[k + 1][0] - DOME[k][0]) * t + o, y = DOME[k][1] + (DOME[k + 1][1] - DOME[k][1]) * t + o * Math.min(1, v / 9), n = rich ? SIDES : FEW;
+  const k = Math.min(LAST, Math.floor(v)), t = v - k, r = DOME[k][0] + (DOME[k + 1][0] - DOME[k][0]) * t + o, y = DOME[k][1] + (DOME[k + 1][1] - DOME[k][1]) * t + o * Math.min(1, v / 9), n = rich ? SIDES : FEW;
   const a = u * TAU, one = TAU / n, near = Math.abs(((a % one) + one) % one - one / 2), cut = r * (Math.cos(one / 2) / Math.cos(near)); return [cut * Math.cos(-a), y, cut * Math.sin(-a)];
 };
-const ROWS = [0, 2, 4, 7, 9, 11];
+const ROWS = [0, 2, 4, 6, 8, 10, 12];
 const dome: Make = (m, rich) => {
   const n = rich ? SIDES : FEW, ks = rich ? DOME.map((_, i) => i) : ROWS;
   for (let j = 1; j < ks.length; j++) for (let i = 0; i < n; i++) { const a = onDome(i / n, ks[j - 1], 0, rich), b = onDome((i + 1) / n, ks[j - 1], 0, rich), c = onDome((i + 1) / n, ks[j], 0, rich), d = onDome(i / n, ks[j], 0, rich); m.at(rich ? 0.98 + 0.06 * (chance(i, j) - 0.5) : 0.98); if (j < ks.length - 1) m.quad(a, b, c, d); else m.tri(a, b, d); }
 };
-/** A net of lozenges, smaller towards the top. */
-const net: Make = (m, rich) => {
-  const n = 12; for (const [j, v, r] of [[0, 1.5, 1.35], [1, 4.1, 1.45], [2, 6.6, 1.25], [3, 8.8, 0.95]] as const) for (let i = 0; i < n; i++) { const u = (i + (j % 2) / 2) / n, p = diamond(u, v, 0.39 / n, r); if (rich) mosaic(m, p, 4, 4, i + j * 13, ([a, b]) => onDome(a, b, 0.35, true)); else m.at(0.99).quad(...(p.map(([a, b]) => onDome(a, b, 1.3, false)) as [V, V, V, V])); }
+/** Cut stones in rings, each raised to a point of its own, and smaller towards the top. */
+const facets: Make = (m, rich) => {
+  const n = 12; for (const [j, v, r] of [[0, 2.1, 1.5], [1, 4.8, 1.55], [2, 7.4, 1.35], [3, 9.6, 1]] as const) for (let i = 0; i < n; i++) { const u = (i + (j % 2) / 2) / n, w = 0.42 / n, p = diamond(u, v, w, r); if (rich) mosaic(m, p, 4, 4, i + j * 13, ([a, b]) => onDome(a, b, 0.35 + 2.3 * (r / 1.5) * Math.max(0, 1 - Math.abs(a - u) / w - Math.abs(b - v) / r), true)); else m.at(0.99).quad(...(p.map(([a, b]) => onDome(a, b, 1.4, false)) as [V, V, V, V])); }
 };
-/** Broad stripes that run up to the point, their edges in steps. */
-const gores: Make = (m, rich) => {
-  const n = 12, seams = rich ? 10 : 3; for (let i = 0; i < n; i++) for (let k = 0; k < seams; k++) { const v0 = (k / seams) * 10, v1 = ((k + 1) / seams) * 10, w = rich && k % 2 ? 0.31 : rich ? 0.2 : 0.25, u = (i + 0.5) / n, p: [P, P, P, P] = [[u - w / n, v0], [u + w / n, v0], [u + w / n, v1], [u - w / n, v1]]; if (rich) mosaic(m, p, 3, 2, i * 3 + k, ([a, b]) => onDome(a, b, 0.35, true)); else m.at(0.99).quad(...(p.map(([a, b]) => onDome(a, b, 1.2, false)) as [V, V, V, V])); }
+/** Stripes that wind up round it to the point, like a rope. */
+const twist: Make = (m, rich) => {
+  const n = 8, seams = rich ? 16 : 6, lean = (v: number) => 0.045 * v; for (let i = 0; i < n; i++) for (let k = 0; k < seams; k++) { const v0 = (k / seams) * 11.4, v1 = ((k + 1) / seams) * 11.4, u = i / n, w = 0.25 / n, p: [P, P, P, P] = [[u - w + lean(v0), v0], [u + w + lean(v0), v0], [u + w + lean(v1), v1], [u - w + lean(v1), v1]]; if (rich) mosaic(m, p, 4, 1, i * 3 + k, ([a, b]) => onDome(a, b, 0.3 + 1.2 * Math.max(0, 1 - Math.abs(a - u - lean(b)) / w), true)); else m.at(0.99).quad(...(p.map(([a, b]) => onDome(a, b, 1.5, false)) as [V, V, V, V])); }
+};
+/** Broad bands that go round in points, like a hem of braid. */
+const zigzag: Make = (m, rich) => {
+  const n = 10; for (const [j, v, tall] of [[0, 1.2, 1.15], [1, 3.9, 1.15], [2, 6.6, 1.05], [3, 9, 0.8]] as const) for (let i = 0; i < n; i++) for (const s of [0, 1]) { const u = (i + s / 2) / n, h = 0.5 / n, rise = 1.3, y0 = v + (s ? rise : 0), y1 = v + (s ? 0 : rise), p: [P, P, P, P] = [[u, y0], [u + h, y1], [u + h, y1 + tall], [u, y0 + tall]]; if (rich) mosaic(m, p, 5, 2, i * 2 + s + j * 13, ([a, b]) => onDome(a, b, 0.4, true)); else m.at(0.99).quad(...(p.map(([a, b]) => onDome(a, b, 1.4, false)) as [V, V, V, V])); }
 };
 /** The wall under a dome, and its windows. */
 const DH = 15;
@@ -176,8 +181,8 @@ export const aesdaishar: Forms = {
   'lights-two': both([BAY, 2 * FL, 1.5], [1.5, 1.2, 1.5], upper(2), 2), 'lights-one': both([BAY, FL, 1.5], [1.5, 1.2, 1.5], upper(1), 2), 'lights-low': both([BAY, FL, 1], [1.5, 1.2, 1.5], low, 3),
   'lights-two-broken': both([BAY, 2 * FL, 1.5], [1.5, 1.2, 1.5], upper(2), 2), 'lights-one-broken': both([BAY, FL, 1.5], [1.5, 1.2, 1.5], upper(1), 2), 'stair-tower-broken': { ...andor['palace-tower-broken'], stretch: 4 },
   'lace-gallery': both([GW, FL, GD], 1.3, gallery),
-  'dome-tiled': both([60, 44, 60], 4.6, dome, 3), 'dome-tiled-broken': { ...altara['dome-broken'], stretch: 5 }, 'figure-net': both([60, 44, 60], 4.6, net, 3), 'figure-gores': both([60, 44, 60], 4.6, gores, 3),
-  'dome-foot': both([56, DH, 56], 4.6, drum, 3), 'dome-foot-lights': both([56, DH, 56], 4.6, drumDress, 3),
+  'dome-tiled': both([60, HIGH, 60], 4.6, dome, 3), 'dome-tiled-broken': { ...altara['dome-broken'], stretch: 5 }, 'figure-facets': both([60, HIGH, 60], 4.6, facets, 3), 'figure-twist': both([60, HIGH, 60], 4.6, twist, 3), 'figure-zigzag': both([60, HIGH, 60], 4.6, zigzag, 3),
+  'dome-foot': both([56, DH, 56], 6.4, drum, 3), 'dome-foot-lights': both([56, DH, 56], 6.4, drumDress, 3),
   'tiles-palace': tiles.bay, 'tiles-palace-end': tiles.end, 'roof-lozenge': both(ROOF, [1.5, 1.6, 1.6], roofFigure, 4),
   'stair-tower': both([SW, SH, SW], [1.8, 2.2, 1.8], (m, rich) => m.at(1).lathe([[12, -1], [12, SH], [0, SH]], rich ? 32 : 10), 3), 'stair-tower-figure': both([SW + 1, SH, SW + 1], [1.8, 2.2, 1.8], spiral, 4), 'stair-tower-lights': both([SW + 2, SH, SW + 2], [1.8, 2.2, 1.8], towerDress, 2),
   'signal-mirror': both([10, 11, 5], 1.3, mirror),
