@@ -131,7 +131,7 @@ const flock = (beast: string, rows: number, [long, wide]: readonly [number, numb
 /** A peddler's great wagon: wheels taller than a man, canvas over hoops, and pots hung along its sides. */
 function peddler(p: Put) {
   const r = p.rich, X = -7.5, half = 6, floor = 4, rail = 6.2, n = r ? 14 : 3, k = r ? 10 : 4;
-  for (const x of [X - 3.6, X + 3.6]) for (const s of [-1, 1]) wheel(p, x, s * 3.1, CART, r ? 12 : 4);
+  for (const x of [X - 3.6, X + 3.6]) for (const s of [-1, 1]) wheel(p, x, s * 3, CART, r ? 12 : 4);
   p.add(Biome.Hills, (m) => {
     m.at(0.9).box(X - half, floor, -2.4, X + half, floor + 0.3, 2.4);
     for (const s of [-1, 1]) { m.at(0.95).box(X - half, floor, s > 0 ? 2.3 : -2.5, X + half, rail, s > 0 ? 2.5 : -2.3); m.at(0.88).box(X + s * half - 0.1, floor, -2.4, X + s * half + 0.1, rail, 2.4); }
