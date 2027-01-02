@@ -216,6 +216,8 @@ export interface CultureKit {
   /** Its buildings only show in the gallery how its parts go together. They stand for no one place, so they have no record
    *  in research/structures. */
   samples?: true;
+  /** They hold houses out of other kits, which ruin() can't see into, so they are always shown whole. */
+  borrows?: true;
 }
 
 /** Puts a finished building on its spot in a town: feet from the town's centre. */
