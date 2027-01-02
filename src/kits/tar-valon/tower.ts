@@ -48,6 +48,7 @@ function wing(b: Raise, s: 1 | -1, hurt: Hurt, hall: Hall) {
   if (s < 0) { // the Amyrlin's rooms over her garden, and the end wall of the Hall of the Tower: see tower-rooms.ts
     const one = long / 14; for (let i = 0; i < PAIR.bays; i++) for (const part of ['high-bay', 'high-panes'] as const) r.put(`${part}${i === 3 ? '-right' : i === 4 ? '-left' : ''}`, part === 'high-bay' ? WHITE : 'wood', (i + 0.5) * one - long / 2, 0, 0, { size: [one, undefined, undefined], seen: part === 'high-bay' ? 40 : 14 });
     if (hall !== 'whole') e.put(hall === 'holed' ? 'rose-bay-broken' : 'rose-bay', WHITE, 0, 0, 0, { size: [ROSE_BAY.w, undefined, undefined], seen: 0 });
+    if (hall === 'holed') e.put('box', 'wood', 0, ROSE_BAY.y - 24, 0, { size: [46, 48, 0.5], seen: 0, shade: 0.2 }); // the dark hall behind the hole
     b.from(BALCONY.x, 39, -half, Math.PI).put('tower-balcony', WHITE, 0, 0, 0, { size: [27, 9.5, 8.5], seen: 9 });
     garden(b.from(BALCONY.x, 0, -half, Math.PI));
   } else b.from(YARD_DOOR.x, 0.3, -half, Math.PI).put('flat-door', 'wood', 0, 0, 0, { size: [YARD_DOOR.w, YARD_DOOR.h, undefined], seen: 6, shade: 0.9 });
