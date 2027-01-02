@@ -10,7 +10,10 @@ import type { Mark } from './kits';
 import { hashText, seeded } from './random';
 
 /** `at`: in shares of the town's radius, x east and z south. `by`: on the waterside, or next to another named building. */
-export interface Address { at?: P2; by?: 'water' | (string & {}); /** In radians. Without it the front is towards the middle. */ turn?: number; /** The town's plain building that it stands for. */ instead?: Mark; /** How many there are of it. */ times?: number; /** Feet of level foundation. */ up?: number; /** Before the streets, though it is small, or the other way round. */ seat?: boolean }
+export interface Address { at?: P2; by?: 'water' | (string & {}); /** In radians. Without it the front is towards the middle. */ turn?: number; /** The town's plain building that it stands for. */ instead?: Mark; /** How many there are of it. */ times?: number; /** Or where each of the others stands. */ also?: readonly P2[]; /** Feet of level foundation. */ up?: number; /** Before the streets, though it is small, or the other way round. */ seat?: boolean }
+
+/** The Topless Towers of Cairhien mark the points of a grid, each on a hill of its own: world/hills.json has those. In shares of 12,500 feet. */
+const TOWERS = [-0.63, -0.21, 0.21, 0.63].flatMap((z) => [-0.63, -0.21, 0.21, 0.63].map((x): P2 => [x, z]));
 
 export const ADDRESS: Record<string, Address> = {
   // Caemlyn. Its palace was modelled with north to the front.
@@ -19,8 +22,9 @@ export const ADDRESS: Record<string, Address> = {
   'dusty-wheel': { at: [-0.3, 0.42] }, 'hoop-and-arrow': { at: [-0.2, 0.5] }, 'culains-hound': { at: [-0.78, 0.06] }, 'seven-striped-lass': { at: [-0.6, 0.15] }, 'dead-mans-breath': { at: [-0.7, 0.3] }, 'two-apples': { at: [-0.72, -0.14] }, 'silver-swan': { at: [0.34, 0.25], seat: false },
   'red-bull': { at: [0.55, -0.1] }, 'caemlyn-waygate-cellar': { at: [0.206, -0.298], seat: false }, 'lady-shiaines-house': { at: [0.5, -0.32] }, 'caemlyn-road-market': { at: [-0.8, -0.72] },
   // Cairhien: the palace on the hill in the middle, the Foregate outside three walls.
-  'sun-palace': { at: [0, 0], turn: 0, instead: 'sun-palace' }, 'barthanes-manor': { at: [0.3, -0.3], turn: 0 }, 'the-long-man': { at: [0.05, 0.14] }, 'topless-towers': { at: [-0.35, 0.3], turn: 0, times: 4 }, 'arilyns-palace': { turn: 0 }, 'cairhien-royal-library': { turn: 0 },
-  'bunch-of-grapes': { at: [1.06, 0.03], seat: true }, 'foregate-hall': { at: [1.06, -0.15], seat: true }, 'foregate-house': { at: [1.06, 0.2], seat: true }, 'illuminators-house-cairhien': { at: [1.3, 0.05] },
+  'sun-palace': { at: [0, 0], turn: 0, instead: 'sun-palace' }, 'barthanes-manor': { at: [0.3, -0.3], turn: 0 }, 'the-long-man': { at: [0.05, 0.14] }, 'topless-towers': { at: TOWERS[0], also: TOWERS.slice(1), turn: 0, instead: 'square-towers' }, 'arilyns-palace': { turn: 0 }, 'cairhien-royal-library': { turn: 0 },
+  'bunch-of-grapes': { at: [0.925, 0.032], turn: 0.3, seat: true }, 'foregate-hall': { at: [0.93, -0.09], turn: 1.4, also: [[-0.05, -0.95], [0.09, 0.94], [0.93, 0.36], [-0.5, 0.93]], seat: true },
+  'foregate-house': { at: [0.99, 0.075], turn: -0.5, also: [[0.96, -0.2], [0.94, -0.52], [0.93, 0.56], [0.99, -0.03], [0.04, -1], [0.33, -0.94], [-0.36, -0.95], [0.02, 0.985], [-0.24, 0.94], [0.42, 0.95], [-0.62, 0.94]], seat: true }, 'illuminators-house-cairhien': { at: [1.3, 0.05] },
   // Tear: the Star between the weaver and the smith, the potter beside Mother Guenna, both in the Maule by the docks.
   'star-inn': { at: [0.1, 0.6] }, 'tear-weavers-shop': { by: 'star-inn' }, 'ajalas-smithy': { by: 'star-inn' }, 'mother-guennas-house': { by: 'water' }, 'tear-potter': { by: 'mother-guennas-house' }, 'three-moons': { by: 'the-dragon-tear' }, 'golden-cup': { at: [-0.2, 0.8] }, 'white-crescent': { at: [0.1, -0.88] },
   'tear-palace': { at: [0.25, -0.2], times: 3 },
@@ -56,7 +60,7 @@ export const LEFT_OUT: Record<string, readonly string[]> = {
   'belongs on or over the water': ['bandar-eban-docks', 'cairhien-docks', 'falme-docks', 'tear-docks', 'medo-docks', 'tear-shipyards', 'illian-shipyards', 'mayene-shipyard', 'illian-breakwater', 'causeway-northern-star', 'taren-ferry-landing', 'watchers-towers', 'far-madding-bridge', 'far-madding-bridge-fort',
     'carysford-bridge', 'illian-canal-bridge', 'bridge-of-flowers', 'ebou-dar-shop-bridge', 'ebou-dar-harbour-boats', 'illian-fishing-boats', 'illian-bumboats'],
   'is part of the Square of Tammaz': ['illian-kings-palace', 'illian-council-hall'],
-  'stands among fields across the river, where its town has none': ['tar-valon-farm'],
+  'stands in a world that might have been': ['portal-stone-hollow'],
   'is laid out by hand with the White Tower, its grounds, the Grove and the squares': ['white-tower', 'white-tower-holed', 'tower-library', 'tower-north-gate', 'tower-practice-yard', 'tower-palace-works', 'tower-water-garden', 'tower-spring-garden', 'tower-west-stable', 'tower-barracks', 'grove-waygate', 'tar-valon-squares', 'tar-valon-snail-house', 'tar-valon-scallop-hall', 'tar-valon-wind-cliff', 'tar-valon-breakers'],
   'is drawn by the town itself': ['tar-valon-gate', 'tar-valon-bridge', 'northharbor', 'southharbor', 'harbor-granary', 'panarchs-circle', 'savion-amhara-statue', 'far-madding-countinghouses', 'seven-towers-broken', 'bowl-house', 'golden-crown-of-heaven', 'kins-farm', 'bowl-of-the-winds', 'redstone-doorway', 'red-crystal-chair', 'gray-rings', 'access-keys', 'dumais-wells-ring', 'dumais-wells-camp', 'merrilor-pavilion', 'merrilor-palisade', 'merrilor-command-post'],
   'stands indoors, where no visitor can go yet': ['callandor', 'callandor-in-the-floor', 'callandor-on-its-stand', 'far-madding-guardian', 'turaks-rooms'],
@@ -96,8 +100,8 @@ export interface Addressed extends Address { id: string; w: number; d: number; s
 /** The named buildings of a town, those that others stand beside first. */
 export function addressed(place: Pick<Place, 'id'>): Addressed[] {
   const found = allKits.filter((k) => !APART.includes(k.id)).flatMap((k) => k.buildings).filter((b) => b.place === place.id && !left.has(b.id) && !inWalls.has(b.id)).flatMap((b): Addressed[] => {
-    const { times = 1, ...to } = ADDRESS[b.id] ?? {}, [w, d] = b.ground, seat = to.seat ?? Math.max(w, d) > 215;
-    return Array.from({ length: times }, (_, i) => ({ ...to, ...(i && { at: undefined }), id: b.id, w, d, seat }));
+    const { also = [], times = 1 + also.length, ...to } = ADDRESS[b.id] ?? {}, [w, d] = b.ground, seat = to.seat ?? Math.max(w, d) > 215;
+    return Array.from({ length: times }, (_, i) => ({ ...to, ...(i && { at: also[i - 1] }), id: b.id, w, d, seat }));
   });
   const depth = (a: Addressed): number => { const by = found.find((b) => b.id === a.by); return by && by !== a ? 1 + depth(by) : 0; };
   return found.map((a, i) => ({ a, i, n: depth(a) })).sort((p, q) => p.n - q.n || p.i - q.i).map((p) => p.a);

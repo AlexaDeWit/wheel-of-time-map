@@ -9,6 +9,247 @@
  ],
  "features": [
   {
+   "id": "grinwell-farm",
+   "name": "The Grinwell farm",
+   "kind": "place",
+   "type": "farm",
+   "region": "andor",
+   "importance": 5,
+   "status": "inhabited",
+   "rel": [
+    {
+     "to": "arien",
+     "how": "near"
+    }
+   ],
+   "terrain": "Farmland off the Caemlyn Road, short of Arien.",
+   "look": "Master Grinwell and his wife have nine children and a good big barn, and they can always find work for one more pair of hands.",
+   "src": [
+    {
+     "book": "EotW",
+     "ch": 31
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "caemlyn-road-farm",
+   "name": "A farm on the Caemlyn Road",
+   "kind": "place",
+   "type": "farm",
+   "region": "andor",
+   "importance": 5,
+   "status": "inhabited",
+   "rel": [
+    {
+     "to": "carysford",
+     "how": "near"
+    }
+   ],
+   "terrain": "The road, with fields on both sides of it.",
+   "look": "Brick chimneys smoke behind trimmed hedges, one farm after another, until a traveller by night is never out of sight of a lit window. This is one of many, and it has no name in the books.",
+   "src": [
+    {
+     "book": "EotW",
+     "ch": 33
+    },
+    {
+     "book": "EotW",
+     "ch": 34
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "wild-boar-village",
+   "name": "Village of the Wild Boar",
+   "kind": "place",
+   "type": "village",
+   "region": "andor",
+   "importance": 5,
+   "status": "inhabited",
+   "rel": [
+    {
+     "to": "forel-market",
+     "how": "near"
+    }
+   ],
+   "terrain": "Farms and villages follow one another along this road to Caemlyn.",
+   "look": "Of this village the books give only the inn, the Wild Boar, and a small upstairs room there with two lamps of polished brass.",
+   "src": [
+    {
+     "book": "TPoD",
+     "ch": 20
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "blight-border-towers",
+   "name": "Watchtowers on the Border",
+   "kind": "place",
+   "type": "fortress",
+   "region": "shienar",
+   "importance": 4,
+   "status": "inhabited",
+   "rel": [
+    {
+     "to": "fal-dara",
+     "how": "near"
+    }
+   ],
+   "terrain": "The hills where Shienar stops. Somewhere ahead is the Blight.",
+   "look": "Each tower has a hill to itself, half a mile from the next, and a walled ramp winds once round it to a gate halfway up. Steel mirrors on their tops send a warning south by day, and fires by night. Beyond them a plain stone post marks where Shienar ended and Malkier began.",
+   "src": [
+    {
+     "book": "EotW",
+     "ch": 48
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "shienar-farm",
+   "name": "Farms near Fal Dara",
+   "kind": "place",
+   "type": "farm",
+   "region": "shienar",
+   "importance": 5,
+   "status": "inhabited",
+   "rel": [
+    {
+     "to": "fal-dara",
+     "how": "near"
+    }
+   ],
+   "terrain": "Hills south of Fal Dara.",
+   "look": "The roofs come down almost to the ground here, under great wooden shingles. A few families share one yard, one well and a wall to shut at night.",
+   "src": [
+    {
+     "book": "EotW",
+     "ch": 46
+    },
+    {
+     "book": "TGH",
+     "ch": 10
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "erinin-hamlet",
+   "name": "Hamlet above the Erinin",
+   "kind": "place",
+   "type": "village",
+   "region": "shienar",
+   "importance": 5,
+   "status": "inhabited",
+   "rel": [
+    {
+     "to": "river-erinin",
+     "how": "near"
+    }
+   ],
+   "terrain": "A hilltop on the north bank.",
+   "look": "Half a dozen small houses huddle along one dirt street on top of a hill. Below them a ferry goes over on a thick rope, for the Erinin is still a small, quick river this near to its source.",
+   "src": [
+    {
+     "book": "TGH",
+     "ch": 10
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "saldaea-farm",
+   "name": "A horse farm in Saldaea",
+   "kind": "place",
+   "type": "farm",
+   "region": "saldaea",
+   "importance": 5,
+   "status": "inhabited",
+   "rel": [
+    {
+     "to": "maradon",
+     "how": "near"
+    }
+   ],
+   "terrain": "Fields that are watered by ditches.",
+   "look": "A tower house and a long stable close off a yard between them, with the paddocks outside. In a land that Trollocs raid as a matter of course, a farmer wants walls.",
+   "src": [
+    {
+     "book": "LoC",
+     "ch": "prologue"
+    },
+    {
+     "book": "LoC",
+     "ch": 2
+    }
+   ],
+   "confidence": "low",
+   "stated": false
+  },
+  {
+   "id": "kinslayers-dagger-portal-stone",
+   "name": "Portal Stone below Kinslayer’s Dagger",
+   "kind": "place",
+   "type": "portal-stone",
+   "region": "cairhien",
+   "importance": 5,
+   "status": "unknown",
+   "rel": [
+    {
+     "to": "kinslayers-dagger",
+     "how": "near"
+    }
+   ],
+   "terrain": "A hollow in gray granite.",
+   "look": "Against the mountainside a stone column lies half buried under a fall of loose rock, and wind and water have nearly rubbed out its signs. Pieces of smooth stone turn up in the brush round about, some red and some blue.",
+   "src": [
+    {
+     "book": "TGH",
+     "ch": 17
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "tar-valon-farm",
+   "name": "A farm near Tar Valon",
+   "kind": "place",
+   "type": "farm",
+   "region": "tar-valon",
+   "importance": 5,
+   "status": "inhabited",
+   "rel": [
+    {
+     "to": "tar-valon",
+     "how": "near"
+    }
+   ],
+   "terrain": "Gentle country beyond the bridge towns, with small woods between the farms.",
+   "look": "The house sprawls, and the barn is taller than the house. Both are of stone, like the walls round the fields, and slate keeps the rain off. Hundreds more like it feed the city.",
+   "src": [
+    {
+     "book": "CoT",
+     "ch": 16
+    },
+    {
+     "book": "KoD",
+     "ch": 1
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
    "id": "coremanda-arch",
    "name": "The arch of Coremanda",
    "kind": "place",
@@ -7261,6 +7502,7 @@
     "arien",
     "four-kings",
     "market-sheran",
+    "caemlyn-road-farm",
     "carysford",
     "caemlyn"
    ],

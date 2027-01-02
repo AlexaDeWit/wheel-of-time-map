@@ -6,7 +6,7 @@ import { BLUE, DRIFT, EVERGREEN, WHITE, WOOD } from '../toman-head/mats';
 import { SAYS, shell, worn } from './houses';
 
 export const inn: Building = {
-  id: 'almoth-plain-inn', name: 'The inn of a village on Almoth Plain', place: null, ground: [120, 170],
+  id: 'almoth-plain-inn', name: 'The inn of a village on Almoth Plain', place: 'almoth-plain-village', ground: [120, 170],
   sign: { what: 'A single tree grows on open ground.', basis: 'guess', why: 'The book gives neither its name nor its sign. The plain is mostly grass.' },
   says: [
     SAYS.plaster,
