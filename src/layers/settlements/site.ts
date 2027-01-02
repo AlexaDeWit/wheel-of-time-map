@@ -50,6 +50,8 @@ export interface Clear { x: number; z: number; r: number }
 export interface Site {
   roads: number[]; arms?: Arm[]; shore?: Setting['shore']; /** The coast is too coarse here to say where the land ends: build anyway. */ drowned: boolean;
   rivers: Stretch[]; clear: Clear[];
+  /** The shores of lakes that reach into the town, as they are recorded: the ground may still be too coarse to show a small one. */
+  lakes?: P2[][];
   /** Which way the near bank of its river lies, and how far off the river's middle is, if the far side stays country. */
   bank?: [x: number, z: number, far: number];
   /** `n` by `n` samples of the ground from -half to half: 1 for water, 2 for farmland. */
@@ -79,6 +81,20 @@ function treesRound({ world: { regions = [], ...world }, terrain }: Ctx, [x, y]:
   const usual = new Set([...often].sort((a, b) => b[1] - a[1]).slice(0, KINDS).map(([k]) => k));
   return all.filter((k) => usual.has(k));
 }
+/** Lakes within so many feet of a place, in feet from it. */
+function lakesNear({ world: { regions = [], meta: { xMin, xMax } } }: Ctx, pos: XY, reach: number): P2[][] {
+  const lap = xMax - xMin;
+  return regions.filter((r) => r.type === 'lake').flatMap((r) => r.rings).flatMap((ring) => {
+    const shift = Math.round((ring[0][0] - pos[0]) / lap) * lap, pts = ring.map(([x, y]): P2 => [(x - shift - pos[0]) * FEET_PER_MILE, (pos[1] - y) * FEET_PER_MILE]), xs = pts.map((p) => p[0]), zs = pts.map((p) => p[1]);
+    return Math.min(...xs) < reach && Math.max(...xs) > -reach && Math.min(...zs) < reach && Math.max(...zs) > -reach ? [pts] : [];
+  });
+}
+/** Is a point inside a ring? */
+export function within(ring: readonly P2[], x: number, z: number): boolean {
+  let inside = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const [ax, az] = ring[i], [bx, bz] = ring[j]; if (az > z !== bz > z && x < ((bx - ax) * (z - az)) / (bz - az) + ax) inside = !inside; }
+  return inside;
+}
 /** `clear` holds circles kept for landmark models, in feet from the place. `shift` is where the town is centred, in
  *  feet from there too. `both`: the city has a quarter on the other bank as well. */
 export function* survey(ctx: Ctx, pos: XY, R: number, clear: Clear[], fixed: boolean, both = false): Generator<void, { site: Site; shift: [number, number] }> {
@@ -102,7 +118,7 @@ export function* survey(ctx: Ctx, pos: XY, R: number, clear: Clear[], fixed: boo
     yield;
   }
   const moved = near.map((s) => ({ ...s, ax: s.ax - ox, bx: s.bx - ox, az: s.az - oz, bz: s.bz - oz }));
-  return { shift, site: { ...(bank && !both && { bank }), roads: roadsOut(moved, R), arms: armsOf(moved, R, R * 1.1 + 900), shore: drowned ? undefined : shore, drowned, rivers: moved.filter((s) => s.type === 'river'), clear: clear.map((c) => ({ ...c, x: c.x - ox, z: c.z - oz })), half, n, ground, trees: treesRound(ctx, world(ox, oz), R) } };
+  return { shift, site: { ...(bank && !both && { bank }), roads: roadsOut(moved, R), arms: armsOf(moved, R, R * 1.1 + 900), shore: drowned ? undefined : shore, drowned, rivers: moved.filter((s) => s.type === 'river'), lakes: lakesNear(ctx, pos, R * 1.5).map((l) => l.map(([x, z]): P2 => [x - ox, z - oz])), clear: clear.map((c) => ({ ...c, x: c.x - ox, z: c.z - oz })), half, n, ground, trees: treesRound(ctx, world(ox, oz), R) } };
 }
 /** A harbour is laid out already. */
 export function* surveyPort(port: Harbour): Generator<void, { site: Site; shift: [number, number] }> {
@@ -138,12 +154,12 @@ export function* surveyCountry(ctx: Ctx, pos: XY, level: number, once: boolean, 
   return { shift: [0, 0], site: { roads: [], drowned: false, rivers: lines.filter((s) => s.type === 'river'), clear, half, n, ground, country: { level, once, fields: clearings.map(([x, y, r]) => ({ x: (x - pos[0] - Math.round((x - pos[0]) / lap) * lap) * FEET_PER_MILE, z: (pos[1] - y) * FEET_PER_MILE, r: r * FEET_PER_MILE })).filter((f) => Math.hypot(f.x, f.z) < COUNTRY), lines: lines.filter((s) => s.type === 'road' || s.type === 'river'), near, steads: steads.map((s) => ({ kind: s.kind, x: (s.x - pos[0]) * FEET_PER_MILE, z: (pos[1] - s.y) * FEET_PER_MILE, R: s.built * FEET_PER_MILE, turn: -s.turn })) }, trees: treesRound(ctx, pos, half) } };
 }
 
-export function settingOf({ bank, roads, arms, shore, drowned, rivers, clear, half, n, ground, trees }: Site): Setting & { biome(x: number, z: number): number } {
+export function settingOf({ bank, roads, arms, shore, drowned, rivers, lakes = [], clear, half, n, ground, trees }: Site): Setting & { biome(x: number, z: number): number } {
   const near = rivers.filter((s) => distance(s, 0, 0) < s.half + half * 1.5), cell = (v: number) => Math.min(n - 1, Math.max(0, Math.floor((v / half + 1) / 2 * n)));
   const is = (x: number, z: number, what: number) => (ground[cell(z) * n + cell(x)] & what) !== 0;
   return {
     roads, arms, shore, trees: named(trees),
-    blocked: (x, z) => (bank !== undefined && x * bank[0] + z * bank[1] < -bank[2]) || clear.some((c) => Math.hypot(x - c.x, z - c.z) < c.r) || (!drowned && (inRiver(near, x, z) || is(x, z, WATER))),
+    blocked: (x, z) => (bank !== undefined && x * bank[0] + z * bank[1] < -bank[2]) || clear.some((c) => Math.hypot(x - c.x, z - c.z) < c.r) || (!drowned && (inRiver(near, x, z) || is(x, z, WATER) || lakes.some((l) => within(l, x, z)))),
     biome: (x, z) => Math.floor(ground[cell(z) * n + cell(x)] / BIOME),
   };
 }
