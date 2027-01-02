@@ -31,7 +31,7 @@ export function stonework(b: Raise, p: Plot): Sides {
   return walls;
 }
 /** The same number of windows on each floor, one above the other. */
-function openings(b: Raise, p: Plot, walls: Sides, { shop = false, balcony = false } = {}) {
+export function openings(b: Raise, p: Plot, walls: Sides, { shop = false, balcony = false } = {}) {
   const { w, deep, h, storeys } = p, floor = h / storeys, tall = Math.min(7.6, floor - 2.6), sill = 1.9;
   const many = w < 38 ? 3 : 5, at = (i: number, n: number, wide: number) => ((i + 0.5) / n - 0.5) * wide * 0.94, mid = (many - 1) / 2;
   for (const k of all) if (free(p, k)) {
@@ -49,9 +49,9 @@ function openings(b: Raise, p: Plot, walls: Sides, { shop = false, balcony = fal
   }
   if (shop) walls.front.put('plaque', 'metal', 3.9, floor * 0.62, 0.35, { size: [2.6, 1.3, undefined], shade: 0.8 });
 }
-const smoke = (b: Raise, p: Plot, up: number, side = b.rng() < 0.5 ? -1 : 1) => { const x = side * p.w * 0.3; for (const z of p.deep > 36 ? [-0.22, 0.22] : [0.2]) b.put('chimney', 'stone', x, up, z * p.deep, { size: [undefined, 9, undefined], seen: 4 }); };
+export const smoke = (b: Raise, p: Plot, up: number, side = b.rng() < 0.5 ? -1 : 1) => { const x = side * p.w * 0.3; for (const z of p.deep > 36 ? [-0.22, 0.22] : [0.2]) b.put('chimney', 'stone', x, up, z * p.deep, { size: [undefined, 9, undefined], seen: 4 }); };
 /** Under slate that slopes to all four sides. */
-function slated(b: Raise, p: Plot) {
+export function slated(b: Raise, p: Plot) {
   const { w, deep, h, rise } = p;
   b.put('body', p.body, 0, 0, 0, { size: [w, h, deep], as: 'walls' });
   b.hip('slate-hip', p.roof, { w, deep, rise, up: h, as: 'roof' });
@@ -59,7 +59,7 @@ function slated(b: Raise, p: Plot) {
   return stonework(b, p);
 }
 /** Under a flat roof with a rail round it. */
-function level(b: Raise, p: Plot) {
+export function level(b: Raise, p: Plot) {
   const { w, deep, h } = p;
   b.put('block', p.body, 0, 0, 0, { size: [w, h, deep], as: 'walls' });
   const walls = stonework(b, p);

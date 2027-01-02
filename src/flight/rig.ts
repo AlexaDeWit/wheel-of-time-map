@@ -1,6 +1,7 @@
 // The camera and how it moves. Knows nothing about fingers or keys, so it can be tested alone.
 import { FEET_PER_MILE, type WorldMeta, type XY } from '../contracts';
 import type { Arc, Dir, Globe } from '../core/globe';
+import type { Under } from '../core/caves';
 import { floorFt } from '../core/hollows';
 import { EXAGGERATION } from '../core/scale';
 import { clamp, comfortPitch, ease, RAD, ray, reach, smooth, zoomPath, type Lens } from './view';
@@ -68,7 +69,9 @@ export class Rig {
 
   constructor(private readonly meta: WorldMeta, private readonly globe: Globe, private readonly elevFt: (p: XY) => number,
     /** Is there a house or a wall here? Asked only on foot. */
-    private readonly blocked: (p: XY) => boolean = () => false) {
+    private readonly built: (p: XY) => boolean = () => false,
+    /** The cave at a point, for an eye at this height. */
+    private readonly under: Under = () => null) {
     const { start } = meta;
     this.pos = start.pos;
     this.y = start.altitudeMiles;
@@ -77,7 +80,16 @@ export class Rig {
   }
 
   private shown(elevFt: number) { return (elevFt / FEET_PER_MILE) * EXAGGERATION; }
-  private groundFt(p: XY) { return floorFt(p, this.elevFt(p)); }
+  private groundFt(p: XY) { return this.cave(p)?.floorFt ?? floorFt(p, this.elevFt(p)); }
+  /** The cave at a point close by, if that is where the camera is or is going: from further off, a hill is a hill. */
+  private cave(p: XY) {
+    return Math.abs(this.lapDelta(this.pos[0], p[0])) + Math.abs(p[1] - this.pos[1]) < 0.07 ? this.under(p, (this.y * FEET_PER_MILE) / EXAGGERATION) : null;
+  }
+  /** Is there something here that stops one on foot? */
+  private blocked(p: XY): boolean {
+    const cave = this.cave(p);
+    return cave ? Boolean(cave.wall || (cave.drop && !this.cave(this.pos)?.drop)) : this.built(p);
+  }
   /** Scene height of the ground at a point. */
   groundAt(p: XY) { return this.shown(this.groundFt(p)); }
   /** Height above the ground right below. */
@@ -121,7 +133,14 @@ export class Rig {
       this.y = Math.max(this.above(ft, MIN_CLEAR * 0.6), this.y + (y - this.y) * ease(dt, 0.1));
       if (y - this.y < MIN_CLEAR * 0.002) this.y = y;
     }
-    this.y = Math.min(CEILING, this.y);
+    const roof = this.cave(this.pos)?.roofFt ?? Infinity;
+    this.y = Math.min(CEILING, this.y, Math.max(this.shown(roof) - 0.4 * MIN_CLEAR, this.shown(ft) + 0.5 * MIN_CLEAR));
+  }
+  /** Keeps someone who flies about in a cave out of its rock: they slide along it. */
+  private keepIn(was: XY) {
+    const [x, y] = this.pos;
+    if (!this.cave(this.pos)?.wall || this.cave(was)?.wall) return;
+    for (const p of [[x, was[1]], [was[0], y], was] as XY[]) { this.moveTo(...p); if (!this.cave(this.pos)?.wall) return; }
   }
 
   // ---------- Hands ----------
@@ -187,15 +206,15 @@ export class Rig {
     if (this.clear < AFOOT && far) { // through streets, in steps too short to hop over a wall
       const n = Math.min(8, Math.ceil(far / ARM)), k = Math.min(1 / n, ARM / far);
       for (let i = 0; i < n; i++) this.walk(dx * k, dy * k);
-    } else this.go(dx, dy);
+    } else { const was = this.pos; this.go(dx, dy); this.keepIn(was); }
     this.hold = this.keep = null;
     this.stayAboveGround();
   }
   /** Changes height by a factor of e^amount, seen from the held ground, and eases the tilt to suit. */
   zoom(amount: number, elevFt = this.groundFt(this.pos)) {
     for (const k of ['ahead', 'side', 'climb'] as const) if (!this.held[k]) this.v[k] = 0; // what is left of a flight would pull against it
-    const was = this.clear, from = Math.max(MIN_CLEAR, this.y - this.shown(elevFt));
-    this.y = this.above(elevFt, Math.max(MIN_CLEAR, scaled(from, amount)));
+    const was = this.clear, from = Math.max(MIN_CLEAR, this.y - this.shown(elevFt)), roof = this.cave(this.pos)?.roofFt ?? Infinity;
+    this.y = Math.min(this.above(elevFt, Math.max(MIN_CLEAR, scaled(from, amount))), this.shown(roof)); // one large step must not end above the roof
     this.hold = this.keep = null;
     this.stayAboveGround();
     this.lean(was, this.clear);
@@ -444,7 +463,7 @@ export class Rig {
     if (vx || vy || v.climb || (this.hold !== null && this.hold < AFOOT)) {
       this.hold ??= this.clear;
       const base = this.y - this.hold;
-      if (this.hold < AFOOT) this.walk(vx * dt, vy * dt); else { this.pace = null; this.go(vx * dt, vy * dt); }
+      if (this.hold < AFOOT) this.walk(vx * dt, vy * dt); else { const was = this.pos; this.pace = null; this.go(vx * dt, vy * dt); this.keepIn(was); }
       // Ride over the land at a steady height, looking a second ahead so that hills lift the camera gently.
       const at = (t: number) => this.groundFt([this.pos[0] + vx * t, this.pos[1] + vy * t]);
       const ground = this.shown(Math.max(at(0), at(0.5), at(1)));
@@ -477,7 +496,9 @@ export class Rig {
     const was = size(this.y), now = size(Math.min(CEILING, this.y + v.climb * pace)), from = this.pitch + 90;
     this.look(0, (from < was ? from * (now / was - 1) : now - was) * bend);
     const east = (Math.sin(h) * flat + Math.cos(h) * side) * over, north = (Math.cos(h) * flat - Math.sin(h) * side) * over;
+    const stood = this.pos;
     this.go(east, north, true);
+    this.keepIn(stood);
     this.y = Math.min(CEILING, y);
     this.keep = keep = Math.max(MIN_CLEAR, Math.min(keep + up, CEILING - this.shown(this.groundFt(this.pos)))); // or the speed would grow without end up there
     // Hills in the way lift one over them, gently and a little ahead of time.

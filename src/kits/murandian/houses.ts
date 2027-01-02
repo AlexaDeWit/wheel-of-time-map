@@ -4,9 +4,9 @@ import type { House, Plot, Raise, Say } from '../format';
 import { book, rough, SIZES, spot } from './build';
 import { BLUE, DEEP, GRAY, GREEN, LEAFY, PURPLE, RED, STONE, TAN, TONE, YELLOW } from './stuffs';
 
-const open = (p: Plot): Side[] => ['front', 'back', ...(p.place === 'alone' || p.place === 'left' ? ['left' as const] : []), ...(p.place === 'alone' || p.place === 'right' ? ['right' as const] : [])];
+export const open = (p: Plot): Side[] => ['front', 'back', ...(p.place === 'alone' || p.place === 'left' ? ['left' as const] : []), ...(p.place === 'alone' || p.place === 'right' ? ['right' as const] : [])];
 /** One box of rough stone and one tile roof: what the town draws here from afar. */
-function shell(b: Raise, p: Plot, shade: number, roof: 'tiles' | 'tiles-steep'): Walls {
+export function shell(b: Raise, p: Plot, shade: number, roof: 'tiles' | 'tiles-steep'): Walls {
   const walls = b.walls(p.w, p.deep);
   b.put('body', p.body, 0, 0, 0, { size: [p.w, p.h, p.deep], as: 'walls', shade });
   b.roof(roof, p.roof, { ...p, up: p.h, as: 'roof', shade: TONE[p.roof] }).gables(p.body, { ...p, up: p.h, as: 'roof', shade });
@@ -15,7 +15,7 @@ function shell(b: Raise, p: Plot, shade: number, roof: 'tiles' | 'tiles-steep'):
 }
 interface Panes { paint?: typeof LEAFY; shade: number; each: number; skip?: (x: number) => boolean }
 /** A front door, a back door, and shuttered windows in rows. Returns where the front door is. */
-function openings(b: Raise, p: Plot, walls: Walls, { paint = 'wood', shade, each, skip }: Panes, at?: number): number {
+export function openings(b: Raise, p: Plot, walls: Walls, { paint = 'wood', shade, each, skip }: Panes, at?: number): number {
   const floor = p.h / p.storeys, n = Math.max(2, Math.round(p.w / each)), i0 = n > 2 ? 1 + Math.floor(b.rng() * (n - 2)) : b.rng() < 0.5 ? 0 : 1, door = at ?? spot(p.w, n, i0), size = [Math.min(5.8, p.w / n - 0.8), Math.min(4.8, floor * 0.47), undefined] as const;
   for (let k = 0; k < p.storeys; k++) for (let i = 0; i < n; i++) {
     const x = spot(p.w, n, i);
@@ -27,9 +27,9 @@ function openings(b: Raise, p: Plot, walls: Walls, { paint = 'wood', shade, each
   return door;
 }
 /** Away from the door, and still on the wall. */
-const beside = (p: Plot, door: number, by: number) => Math.max(-p.w / 2 + 3, Math.min(p.w / 2 - 3, door + (door > 0 ? -by : by)));
+export const beside = (p: Plot, door: number, by: number) => Math.max(-p.w / 2 + 3, Math.min(p.w / 2 - 3, door + (door > 0 ? -by : by)));
 const PAINTS = ['wood', 'wood', BLUE, RED, LEAFY, YELLOW] as const;
-const stack = (b: Raise, p: Plot) => { b.put('chimney', STONE, (p.place === 'left' ? -0.4 : p.place === 'alone' && b.rng() < 0.5 ? -0.4 : 0.4) * p.w, p.h + p.rise * 0.58, 0, { size: [4, p.rise * 0.42 + 5.5, 3.6], shade: GRAY }); };
+export const stack = (b: Raise, p: Plot) => { b.put('chimney', STONE, (p.place === 'left' ? -0.4 : p.place === 'alone' && b.rng() < 0.5 ? -0.4 : 0.4) * p.w, p.h + p.rise * 0.58, 0, { size: [4, p.rise * 0.42 + 5.5, 3.6], shade: GRAY }); };
 
 /** A house in Lugard. */
 function lugard(b: Raise, p: Plot) {
@@ -61,7 +61,7 @@ function livery(b: Raise, p: Plot) {
 }
 
 /** One great chimney: outside the gable of a house that stands free, or through the ridge. */
-function hearth(b: Raise, p: Plot) {
+export function hearth(b: Raise, p: Plot) {
   const free = open(p).slice(2), outside = free.length > 0 && b.rng() < 0.6, top = p.rise * 0.45 + 7.5;
   if (!outside) { b.put('chimney-great', STONE, (b.rng() < 0.5 ? -1 : 1) * b.between(0.12, 0.28) * p.w, p.h + p.rise * 0.55, 0, { size: [6.2, top, 4.6], shade: DEEP * 1.05, turn: Math.PI / 2, seen: 0 }); return; }
   const k = b.pick(free), s = k === 'left' ? -1 : 1;

@@ -7,14 +7,22 @@ import {
   Discard, If, attribute, cameraProjectionMatrix, clamp, cos, dot, float, floor, int, length, modelWorldMatrix, normalize, positionGeometry, select, sin, sqrt, varying, vec2, vec3, vec4,
 } from 'three/tsl';
 import { Biome, FEET_PER_MILE, type Dye, type Landmark, type Role, type StylePack } from '../contracts';
+import type { Cave } from '../core/caves';
+import type { When } from '../story/when';
 import { mix, random } from './numbers';
 import { waysAt } from '../core/waypaint';
 import { columnOf, inMesh, Instances, modelAt, perFace, sceneUniforms, sight, styledMaterial, surface, tilted, toClip, toView, unview } from '../core/shader';
 
 /** What the landmarks layer understands beyond the shared contract. All of it is optional. */
 export interface PlacedLandmark extends Landmark {
-  /** `rich` is false on phones: keep the whole model within 30,000 triangles then. */
-  build(level: 0 | 1 | 2, style: StylePack, rich?: boolean): Object3D | Steps<Object3D>;
+  /** `rich` is false on phones: keep the whole model within 30,000 triangles then. `now` is the map's date, for those with `dated`. */
+  build(level: 0 | 1 | 2, style: StylePack, rich?: boolean, now?: When): Object3D | Steps<Object3D>;
+  /** The subjects in src/story/changes.ts that it goes by. It is built again when one of them changes. */
+  dated?: readonly string[];
+  /** Pieces that are drawn only from closer by than the whole, or from further off. */
+  parts?: readonly Part[];
+  /** Paths for the ground to paint, its own and the terrain's: shapes as in src/core/ways.ts, and the miles that they reach from its middle. */
+  ways?: { reach: number; shapes(): Float32Array };
   /** The model stands level, on the highest ground within this many feet of its centre. */
   levelOverFt?: number;
   /** span: moves to the nearest river, x running across it. face: turns so that -x looks at the river. */
@@ -25,6 +33,15 @@ export interface PlacedLandmark extends Landmark {
   isGround?: boolean;
 }
 
+/** A piece of a landmark that comes and goes by a distance of its own. */
+export interface Part extends Pick<PlacedLandmark, 'build' | 'dated'> {
+  id: string;
+  /** Its own middle, in feet east and south of the landmark's. Everything in it is counted from there. */
+  at: readonly [x: number, z: number];
+  /** Levels go by this, as for a landmark. A level with nothing in it is an empty group. */
+  sizeFt: number;
+}
+
 /** Work that stops for breath every half millisecond or so, and gives its result at the end. */
 export type Steps<T> = Generator<void, T>;
 /** Does all of it at once. */
@@ -32,8 +49,8 @@ export function finish<T>(work: Steps<T>): T {
   for (;;) { const step = work.next(); if (step.done) return step.value; }
 }
 /** Builds a whole model at once. For tests: the map builds models a little at a time. */
-export const buildNow = (l: Landmark, level: 0 | 1 | 2, style: StylePack, rich?: boolean): Object3D => {
-  const made = (l as PlacedLandmark).build(level, style, rich);
+export const buildNow = (l: Landmark | Part, level: 0 | 1 | 2, style: StylePack, rich?: boolean, now?: When): Object3D => {
+  const made = (l as PlacedLandmark).build(level, style, rich, now);
   return 'next' in made ? finish(made) : made;
 };
 
@@ -43,7 +60,15 @@ export interface Ground { at(x: number, z: number): number; levelFt: number }
  *  a whole model together, so that its parts never stand apart. */
 type Reseat = (ground: Ground) => Steps<() => void>;
 /** Objects that follow the terrain. `rideFt` is height over the model's base. */
-export interface GroundData { reseat?: Reseat; rideFt?: number; exaggerated?: boolean }
+export interface GroundData {
+  reseat?: Reseat; rideFt?: number; exaggerated?: boolean;
+  /** Its material belongs to this model alone, and goes with it. */
+  own?: boolean;
+  /** Triangles to stand on, if they are not those that are drawn. */
+  footing?: ArrayLike<number>;
+  /** A room in the ground. x and z as in the model, and the eye's height above the sea. */
+  cave?: (x: number, z: number, ft: number) => Cave | null;
+}
 export const groundData = (o: Object3D) => o.userData as GroundData;
 /** Seats one object at once. For tests. */
 export const seatNow = (o: Object3D, ground: Ground) => { const { reseat } = groundData(o); if (reseat) finish(reseat(ground))(); };
@@ -179,6 +204,12 @@ export interface PatchSpec {
   layers?: Biome[];
   /** For fog that one can fly beneath. */
   doubleSided?: boolean;
+  /** It is a sheet and not a disc: its first and last spoke don't meet. */
+  open?: boolean;
+  /** It lies over pits (PIT in core/ways.ts) like a roof, and isn't left out there. */
+  roofs?: boolean;
+  /** Leaves the ground open there, between this ring and spoke and the next ones. One still stands on it. */
+  hole?(ring: number, spoke: number): boolean;
   /** Feet from the centre. `ring` runs 0..rings, `turn` 0..1 starting north. */
   point(ring: number, turn: number): [x: number, z: number];
   /** Feet above sea level. */
@@ -192,18 +223,21 @@ const isWater = (b: Biome) => b <= Biome.Lake;
 export function* patch(style: StylePack, spec: PatchSpec): Steps<Mesh> {
   const { rings, segments } = spec, row = segments + 1, n = (rings + 1) * row;
   const pos = new Float32Array(n * 3), grad = new Float32Array(n * 2), base = new Float32Array(n * 3), info = new Float32Array(n * 4);
-  const index: number[] = [];
+  const index: number[] = [], drawn: number[] = [];
   for (let r = 0; r <= rings; r++, yield) for (let s = 0; s < row; s++) {
     const i = r * row + s, [x, z] = spec.point(r, s / segments);
     pos[i * 3] = x;
     pos[i * 3 + 2] = z;
-    if (r < rings && s < segments) index.push(i, i + 1, i + row, i + 1, i + row + 1, i + row);
+    if (r === rings || s === segments) continue;
+    index.push(i, i + 1, i + row, i + 1, i + row + 1, i + row);
+    if (spec.hole && !spec.hole(r, s)) drawn.push(i, i + 1, i + row, i + 1, i + row + 1, i + row);
   }
-  const g = new BufferGeometry().setIndex(index)
+  const g = new BufferGeometry().setIndex(spec.hole ? drawn : index)
     .setAttribute('position', new BufferAttribute(pos, 3)).setAttribute('aGrad', new BufferAttribute(grad, 2))
     .setAttribute('aBase', new BufferAttribute(base, 3)).setAttribute('aInfo', new BufferAttribute(info, 4));
   const mesh = new Mesh(g, landMaterial(style, spec)), colours = Object.values(style.biomeColor).map((c) => new Color(c)), c = new Color();
   groundData(mesh).exaggerated = true;
+  if (spec.hole) groundData(mesh).footing = index;
   groundData(mesh).reseat = function* (ground) {
     // Into arrays of its own: the old ground stays on screen until all of the new is ready.
     const high = new Float32Array(n), lean = new Float32Array(n * 2), dye = new Float32Array(n * 3), more = new Float32Array(n * 4), nor = new Float32Array(n * 3);
@@ -219,7 +253,7 @@ export function* patch(style: StylePack, spec: PatchSpec): Steps<Mesh> {
       if (t % 6_000 === 5_997) yield;
     }
     for (let r = 0; r <= rings; r++, yield) {
-      for (let k = 0, a = r * row * 3, b = a + segments * 3; k < 3; k++) nor[a + k] = nor[b + k] = nor[a + k] + nor[b + k]; // the first and last spoke are the same place
+      if (!spec.open) for (let k = 0, a = r * row * 3, b = a + segments * 3; k < 3; k++) nor[a + k] = nor[b + k] = nor[a + k] + nor[b + k]; // the first and last spoke are the same place
       for (let i = r * row; i < (r + 1) * row; i++) {
         const nx = nor[i * 3], nz = nor[i * 3 + 2], ny = Math.max(0.02 * Math.hypot(nx, nor[i * 3 + 1], nz), nor[i * 3 + 1], 1e-9), gx = -nx / ny, gz = -nz / ny, h = high[i] + ground.levelFt;
         const k = spec.cover(pos[i * 3], pos[i * 3 + 2], h, Math.hypot(gx, gz), r), t = k.b === undefined ? 0 : k.mix ?? 0;
@@ -239,7 +273,7 @@ export function* patch(style: StylePack, spec: PatchSpec): Steps<Mesh> {
   return mesh;
 }
 
-const landMaterial = (style: StylePack, { layers, doubleSided }: PatchSpec): NodeMaterial => {
+const landMaterial = (style: StylePack, { layers, doubleSided, roofs }: PatchSpec): NodeMaterial => {
   const info = attribute<'vec4'>('aInfo', 'vec4'), grad = attribute<'vec2'>('aGrad', 'vec2'), x = columnOf(modelWorldMatrix, 0), z = columnOf(modelWorldMatrix, 2);
   const at = modelAt(positionGeometry), vScene = varying(at), vBase = varying(attribute<'vec3'>('aBase', 'vec3')), vInfo = varying(info);
   const vGrad = varying(x.xz.mul(grad.x).add(z.xz.mul(grad.y)).div(length(x))), vBiome = perFace(int(info.x.add(0.5)));
@@ -248,7 +282,7 @@ const landMaterial = (style: StylePack, { layers, doubleSided }: PatchSpec): Nod
     color: () => {
       const { miles, dir } = sight(at), wet = vInfo.z.greaterThan(0.5).toVar(), g = select(wet, vec2(0), vGrad).toVar();
       const s = surface(vScene, miles, {
-        normal: tilted(g.x, g.y), slope: float(1).sub(float(1).div(sqrt(dot(g, g).add(1)))), elevFt: vInfo.w, trees: vInfo.y, shore: select(wet, -3, 40), biomeA: vBiome, baseColor: vBase, ways: waysAt(vScene, miles),
+        normal: tilted(g.x, g.y), slope: float(1).sub(float(1).div(sqrt(dot(g, g).add(1)))), elevFt: vInfo.w, trees: vInfo.y, shore: select(wet, -3, 40), biomeA: vBiome, baseColor: vBase, ways: doubleSided ? undefined : waysAt(vScene, miles, roofs),
       });
       if (layers) {
         // Every second pair runs backwards, so that the mix has no jump for the style's derivatives to trip on.

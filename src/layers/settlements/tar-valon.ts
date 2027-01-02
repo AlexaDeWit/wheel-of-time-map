@@ -3,13 +3,15 @@
 // them. shining-walls.ts puts the wall, the bridges and the harbors round it, and tower-grounds.ts the Tower, its grounds and the Grove inside.
 // From the books: a city of white stone and slender towers, laid out by Ogier, with broad avenues and crowded
 // side streets, busy with trade from the harbours. That the lanes follow the shore, and every house here, is ours.
-import { east, GROUNDS, inGrounds, inGrove, inHarbour, NORTH, onStreet, SHELLS, SOUTH, SQUARES, SQUARE_FT, STREETS, TOWERS, west } from '../../landmarks/white-tower/plan';
+import { BRIDGES, east, GROUNDS, HARBOURS, inGrounds, inGrove, inHarbour, NORTH, onStreet, SHELLS, SOUTH, SQUARES, SQUARE_FT, STREETS, TOWERS, west } from '../../landmarks/white-tower/plan';
 import { Way } from '../../core/ways';
 import { type Kit } from './kits';
-import { house, type Builder, type P2, type Street } from './plan';
+import type { Market } from './grown';
+import { hallOf, house, type Builder, type P2, type Street } from './plan';
 import { addressed } from './addresses';
 import { clear as cut, seatOnStreets, type Plot } from './plots';
 import { Plotted, type Box } from './plotted';
+import { shareOut } from './squares';
 import { shiningWalls } from './shining-walls';
 import { BAND, green, towerGrounds } from './tower-grounds';
 
@@ -18,6 +20,8 @@ const MILE = 6000;
 const DEEP = 96, LANE = 26, QUAY = 300, AVENUE = 62;
 /** Feet between the lanes that cross the others. */
 const CROSS = 1100;
+/** How many markets there are. */
+const MARKETS = 11;
 
 /** Is this inside the walls and outside the Grove and the Tower grounds? */
 export function built(x: number, z: number): boolean {
@@ -28,7 +32,7 @@ export function built(x: number, z: number): boolean {
 const GREAT = [...TOWERS.map((t) => ({ x: t.x * MILE, z: t.z * MILE, turn: 0, w: t.w * 2.5, d: t.w * 2.5 })), ...SHELLS.map((s) => ({ x: s.x * MILE, z: s.z * MILE, turn: 0, w: 400, d: 400 }))];
 const clear = (x: number, z: number, more: number) => built(x, z) && GREAT.every((g) => Math.hypot(g.x - x, g.z - z) > g.w / 2 + more) && SQUARES.every((s) => Math.max(Math.abs(s.x * MILE - x), Math.abs(s.z * MILE - z)) > SQUARE_FT + more) && !onStreet(x / MILE, z / MILE, (AVENUE + more) / MILE);
 
-export function* tarValon(b: Builder, kit: Kit, R: number, plots: Plot[]): Generator<void, { streets: Street[]; floored: typeof built; solid: typeof GREAT }> {
+export function* tarValon(b: Builder, kit: Kit, R: number, plots: Plot[]): Generator<void, { streets: Street[]; floored: typeof built; solid: typeof GREAT; markets: Market[] }> {
   const streets: Street[] = [], lanes: { side: number; line(z: number): number; mid(z: number): number }[] = [], from = NORTH * MILE, to = SOUTH * MILE, step = 2 * DEEP + LANE + 8;
   for (let z = from + CROSS; z < to; z += CROSS) {
     let pts: P2[] = [];
@@ -53,7 +57,25 @@ export function* tarValon(b: Builder, kit: Kit, R: number, plots: Plot[]): Gener
   // The buildings that the books name take their ground on the lanes before any terrace, clear of walls, avenues and gardens.
   const free = b.on({ ...b.set, blocked: (x, z) => !clear(x, z, 10) });
   yield* seatOnStreets(free, addressed({ id: 'tar-valon' }), { R, ok: (x, z) => clear(x, z, 60) }, streets, plots);
-  const taken = plots.map((p) => ({ ...p, c: Math.cos(p.turn), s: Math.sin(p.turn) }));
+  // Each market takes the place of the two rows of houses between one lane and the next, from a crossing onwards.
+  const sites: { at: P2; turn: number; w: number; d: number; ring: P2[] }[] = [], fair: Market[] = [];
+  for (const { side, line, mid: middle } of lanes) for (let z = from + CROSS; z < to - CROSS; z += CROSS) {
+    // Square to the lanes, and so further from the crossing where they slant.
+    const long = b.between(230, 330), slant = (line(z + long) - line(z)) / long, s = 1 / Math.hypot(1, slant), wide = step * s - LANE - 10, mid = z + LANE / 2 + 5 + (long * s + wide * Math.abs(slant) * s) / 2;
+    const at: P2 = [line(mid) - (side * step) / 2, mid], ring = ([[-1, -1], [1, -1], [1, 1], [-1, 1]] as const).map(([u, v]): P2 => [at[0] + (u * long * slant * s - v * wide * s) / 2, mid + (u * long * s + v * wide * slant * s) / 2]);
+    // The lanes from either shore end where they meet, in the middle of the island.
+    if (wide > 130 && ring.every(([x, v]) => clear(x, v, 40) && side * (x - middle(v)) > step) && clear(...at, 60) && plots.every((p) => Math.hypot(p.x - at[0], p.z - at[1]) > long / 2 + 120 + Math.hypot(p.w, p.d) / 2)) sites.push({ at, turn: Math.atan2(s, slant * s), w: long, d: wide, ring });
+  }
+  // As far from one another as they can well be.
+  const chosen: typeof sites = [];
+  while (sites.length && chosen.length < MARKETS) {
+    const far = ({ at }: (typeof sites)[0]) => Math.min(...chosen.map((o) => Math.hypot(o.at[0] - at[0], o.at[1] - at[1])), 2.2 * MILE), best = sites.reduce((a, s) => (far(s) > far(a) ? s : a));
+    if (far(best) < 3000) break;
+    chosen.push(best); fair.push({ ring: best.ring, turn: best.turn, chief: false, exact: true });
+  }
+  const markets = shareOut(fair, [BRIDGES[1], BRIDGES[4]].map(({ gate: [x, z] }): P2 => [x * MILE, z * MILE]), [GROUNDS.x * MILE, GROUNDS.z * MILE], [HARBOURS[1].x * MILE, HARBOURS[1].z * MILE]);
+  for (const { ring, turn, sells } of markets) if (kit.dress && sells === 'cloth') hallOf(b, kit.dress, (ring[0][0] + ring[2][0]) / 2, (ring[0][1] + ring[2][1]) / 2, turn);
+  const taken = [...plots, ...chosen.map(({ at, turn, w, d }) => ({ x: at[0], z: at[1], turn, w, d }))].map((p) => ({ ...p, c: Math.cos(p.turn), s: Math.sin(p.turn) }));
   const near = (x: number, z: number, w: number) => taken.some((p) => Math.hypot(x - p.x, z - p.z) < (w + DEEP + Math.hypot(p.w, p.d)) / 2 + 3);
   const open = (x: number, z: number) => taken.every((p) => Math.abs((x - p.x) * p.c + (z - p.z) * p.s) > p.w / 2 + 3 || Math.abs((z - p.z) * p.c - (x - p.x) * p.s) > p.d / 2 + 3);
   const stands = new Plotted<Box>();
@@ -87,7 +109,7 @@ export function* tarValon(b: Builder, kit: Kit, R: number, plots: Plot[]): Gener
   }
   yield* shiningWalls(b);
   yield* towerGrounds(b);
-  return { streets: yield* cut(streets, plots), floored: (x, z) => built(x, z) || green(x, z), solid: GREAT };
+  return { streets: yield* cut(streets, plots), floored: (x, z) => built(x, z) || green(x, z), solid: GREAT, markets };
 }
 
 /** The pieces of a terrace that stand clear of avenues, walls and gardens: how wide, and how far from its middle. */

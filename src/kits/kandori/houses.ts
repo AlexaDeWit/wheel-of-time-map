@@ -7,14 +7,14 @@ import { BLUE, BRICK, CREAM, DARK, GOLD, GRAY, GREEN, LEAFY, RED, ROSE, SEA, SLA
 import { signs } from '../format';
 
 const open = (p: Plot): Side[] => ['front', 'back', ...(p.place === 'alone' || p.place === 'left' ? ['left' as const] : []), ...(p.place === 'alone' || p.place === 'right' ? ['right' as const] : [])];
-const ends = (p: Plot) => open(p).slice(2);
-const PAINTS: readonly Mat[] = [LEAFY, SEA, YELLOW, ROSE, 'wood'];
+export const ends = (p: Plot) => open(p).slice(2);
+export const PAINTS: readonly Mat[] = [LEAFY, SEA, YELLOW, ROSE, 'wood'];
 const light = (m: Mat) => (m === STONE ? GRAY : 1);
-function shell(b: Raise, p: Plot, more: Partial<Main> = {}): { walls: Walls; m: Main } {
+export function shell(b: Raise, p: Plot, more: Partial<Main> = {}): { walls: Walls; m: Main } {
   const m: Main = { w: p.w, deep: p.deep, h: p.h, storeys: p.storeys, rise: p.rise, body: p.body, roof: p.roof, shade: light(p.body), skin: p.body === BRICK ? 'brick' : 'ashlar', as: true, ...more };
   return { walls: house(b, m, open(p), p.place), m };
 }
-const stack = (b: Raise, p: Plot) => { b.put('chimney-stack', STONE, (p.place === 'left' ? -0.4 : p.place === 'alone' && b.rng() < 0.5 ? -0.4 : 0.4) * p.w, p.h + p.rise * 0.66, 0, { size: [6, p.rise * 0.34 + 5.5, undefined], turn: Math.PI / 2, shade: GRAY * 1.05 }); };
+export const stack = (b: Raise, p: Plot) => { b.put('chimney-stack', STONE, (p.place === 'left' ? -0.4 : p.place === 'alone' && b.rng() < 0.5 ? -0.4 : 0.4) * p.w, p.h + p.rise * 0.66, 0, { size: [6, p.rise * 0.34 + 5.5, undefined], turn: Math.PI / 2, shade: GRAY * 1.05 }); };
 /** Away from the door, and still on the wall. */
 const beside = (p: Plot, door: number, by: number) => Math.max(-p.w / 2 + 3, Math.min(p.w / 2 - 3, door + (door > 0 ? -by : by)));
 
@@ -124,12 +124,12 @@ const MANALA: Say[] = [
   { what: 'Solid shutters, painted, a lamp by the door, and wood stacked behind.', basis: 'guess', why: 'The Blight is a night’s run away, and the winters are long.' },
   SIZES,
 ];
-const CANLUUM: Say[] = [
+export const CANLUUM: Say[] = [
   { what: 'Canluum is built of stone and brick, on paved streets that wind round high hills.', basis: 'book', src: book('NS', 15) },
   { what: 'The roofs are of many colours.', basis: 'inferred', src: book('NS', 17, ['NS', 22]), why: 'Its best inn has green tile, and Chachin has tile of every colour. Only the inns of its low quarter are said to have slate.' },
   LAMPS, TILES, SIZES,
 ];
-const roofs = [RED, GREEN], fits = { pitch: [0.72, 0.84] } as const;
+export const roofs = [RED, GREEN], fits = { pitch: [0.72, 0.84] } as const;
 export const houses: House[] = [
   { id: 'strong-house', name: 'Village house with arrow slits', weight: 5, quarter: ['village'], ...fits, bodies: ['stone'], roofs, w: [28, 46], deep: [22, 30], storeys: [2, 2], says: [{ what: 'So near the Blight many houses are strongpoints against Trollocs, as the inns are.', basis: 'book', src: book('NS', 20) }, { what: 'Like the inn of Manala they have arrow slits below in place of windows, and a door of heavy planks.', basis: 'inferred', src: book('NS', 20), why: 'The slits are told of the inn. Houses that serve the same end would have them too.' }, ...MANALA], build(b, p) { village(b, p, true); } },
   { id: 'village-house', name: 'Village house', weight: 4, quarter: ['village'], ...fits, bodies: ['stone'], roofs, w: [26, 42], deep: [22, 28], storeys: [1, 2], says: MANALA, build(b, p) { village(b, p, false); } },

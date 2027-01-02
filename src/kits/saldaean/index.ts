@@ -1,6 +1,8 @@
 // How Saldaea builds: Maradon under the Blight, the towns behind the Sea Wall, and the farms on their ditches.
 import type { CultureKit } from '../format';
 import { houses } from './houses';
+import { ownParts } from './own/parts';
+import { range } from './own/range';
 import { parts } from './parts';
 import { queensLance } from './queens-lance';
 import { torkumens } from './torkumens-house';
@@ -13,5 +15,5 @@ import { council } from './council-hall';
 import { war } from './war-parts';
 import { COPPER, SILVER, STONE } from './stuffs';
 
-const kit: CultureKit = { id: 'saldaean', name: 'Saldaea', people: 'saldaean', lasts: ['stone', STONE, COPPER, SILVER], parts: { ...parts, ...war }, houses, buildings: [queensLance, torkumens, wall, cordamora, farm, hillFort, council, avenue] };
+const kit: CultureKit = { id: 'saldaean', name: 'Saldaea', people: 'saldaean', lasts: ['stone', STONE, COPPER, SILVER], parts: { ...parts, ...war, ...ownParts }, houses: [...houses, ...range], buildings: [queensLance, torkumens, wall, cordamora, farm, hillFort, council, avenue] };
 export default kit;

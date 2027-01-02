@@ -8,9 +8,11 @@ import { watch } from './watch-parts';
 import { inChachin } from './chachin';
 import { houses } from './houses';
 import { inns } from './inns';
+import { ownParts } from './own/parts';
+import { range } from './own/range';
 import { parts } from './parts';
 import { BLUE, BRICK, CREAM, GOLD, GREEN, RED, STONE } from './stuffs';
 
 // Walls of glazed tile stand as long as the stone under them.
-const kit: CultureKit = { id: 'kandori', name: 'Kandor', people: 'kandori', lasts: ['stone', STONE, 'whitestone', BRICK, GOLD, CREAM, RED, GREEN, BLUE], parts: { ...parts, ...watch }, houses, buildings: [...inns, ...inChachin, gate, aesdaishar, ringwalls, heeth] };
+const kit: CultureKit = { id: 'kandori', name: 'Kandor', people: 'kandori', lasts: ['stone', STONE, 'whitestone', BRICK, GOLD, CREAM, RED, GREEN, BLUE], parts: { ...parts, ...watch, ...ownParts }, houses: [...houses, ...range], buildings: [...inns, ...inChachin, gate, aesdaishar, ringwalls, heeth] };
 export default kit;
