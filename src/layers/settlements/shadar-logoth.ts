@@ -9,12 +9,12 @@
 // It is shown by day, so Mashadar is not abroad. What becomes of the place later is in `changes` in research/structures/ruins.json.
 import kit from '../../kits/aridhol';
 import { crossing, GROUND as ROOM, nameless, paving, rampart, wallTower, type Nameless } from '../../kits/aridhol/nameless';
-import { PAVING } from '../../kits/aridhol/stuffs';
+import { Way } from '../../core/ways';
 import type { Placed } from '../../kits/format';
 import { standing } from './dress';
 import { GROUND } from './kits';
 import { settled } from './lone';
-import { floor, walk, type Builder, type P2, type Street } from './plan';
+import { districtFt, THICK, Use, walk, type Builder, type P2, type Street } from './plan';
 
 const Q = Math.PI / 2, R = 5200;
 /** The line of the wall, by direction. */
@@ -81,7 +81,7 @@ export function* shadarLogoth(b: Builder): Generator<void, { streets: Street[]; 
   const open = (p: P2) => rel(...p) < 0.965 && !inside(...p) && dry(...p);
   const trace = (at: (t: number) => P2, from: number, to: number, width: number) => {
     let run: P2[] = [];
-    const end = () => { if (run.length > 1) streets.push({ pts: run, width, canal: false, mat: PAVING }); run = []; };
+    const end = () => { if (run.length > 1) streets.push({ pts: run, width, canal: false, way: Way.Paved }); run = []; };
     for (let t = from; t <= to; t += 0.25) { const p = at(t); if (open(p)) run.push(p); else end(); }
     end();
   };
