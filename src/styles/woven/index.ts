@@ -5,6 +5,7 @@ import { solidMaterial } from '../../core/shader';
 import fontUrl from './almendra.woff2?url';
 import { banners, blight, crops, ground, herbs, roles, stock, trees } from './palette';
 import { cavern } from './cavern';
+import { css } from './css';
 import { pit } from './pit';
 import { crystal, lightFrom, shades, solid, uniforms } from './shade';
 import { sun } from './sun';
@@ -26,11 +27,7 @@ const woven: StylePack = {
     [b, `#${new Color(d[0]).lerp(new Color(d[1]), 0.4).getHexString()}`])) as Record<Biome, string>,
   trees, crops, herbs, stock, winter, weather, blight, dyes: banners,
   roads: { color: roles.road.dyes[0] },
-  css: {
-    '--ui-bg': '#26101e', '--ui-text': '#f7e6c6', '--ui-muted': '#cdb194', '--ui-accent': '#e6b354', '--ui-border': '#6b4550',
-    '--ui-font': 'system-ui, sans-serif', '--label-text': '#fbeccd', '--label-halo': '#260e1c',
-    '--label-water': '#cfe3e0', '--label-region': '#f0c878',
-  },
+  css,
   labelFont: { family: '"Almendra", serif', url: fontUrl },
   update({ altitudeMiles: a }) {
     lightFrom(uniforms.uWheelDir.value);

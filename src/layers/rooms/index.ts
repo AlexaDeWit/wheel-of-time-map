@@ -90,7 +90,7 @@ class Inside {
     this.dress(ctx.style);
     this.stand();
     ctx.scene.add(this.group);
-    void warm(this.group, ctx, () => !this.gone).then(() => { this.ready = true; });
+    void warm(this.group, ctx, () => !this.gone, true).then(() => { this.ready = true; });
   }
   dress(style: StylePack) {
     const made = new Map<string, NodeMaterial>();

@@ -23,7 +23,6 @@ import { FERRY, MPH, SIZE, hookOf, type Kind } from './kinds';
 import { LIGHT, dotFt, dyed, ease, Lanterns, lightOf, nightNow, own, spreadOf } from './light';
 import { Track, legsOf, nearest } from './track';
 import { atSea, putsOut, Trips, type Mover, type Pose } from './trips';
-import HullWorker from './worker?worker&inline';
 
 const FT = 1 / FEET_PER_MILE;
 /** Pixels at which a vessel begins to show. At twice that it is all there. */
@@ -273,11 +272,12 @@ const traffic: Layer = {
     making = fleets(c.world, c.terrain);
     wake(plan);
     const mine = wakes, onPage = () => { void import('./hulls').then(async (m) => { const { KINDS } = await import('./kinds'); for (const k of KINDS) if (!crowds.has(k) && wakes === mine) launch(m.cutsOf(k)); }); };
-    try {
+    void import('./worker?worker&inline').then(({ default: HullWorker }) => {
+      if (wakes !== mine) return;
       worker = new HullWorker();
       worker.onmessage = ({ data }: MessageEvent<Cuts | null>) => { if (data) launch(data); else { worker?.terminate(); worker = null; } };
       worker.onerror = () => { worker?.terminate(); worker = null; onPage(); };
-    } catch { onPage(); }
+    }).catch(onPage);
   },
   update({ dt, altitudeMiles }) {
     now += dt;

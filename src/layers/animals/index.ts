@@ -6,7 +6,6 @@ import { deadline } from '../../core/motion';
 import { standingFt } from '../../core/ground';
 import { Crowd, clothOf, type Person } from '../../people/crowd';
 import type { Living } from '../../kits/beasts/living';
-import LivingWorker from './living.worker?worker&inline';
 import type { Cloth } from '../../people/dyes';
 import { seeded } from '../settlements/random';
 import { nightNow } from '../traffic/light';
@@ -47,13 +46,12 @@ const at = new Vector3(), ready = new WeakSet<Crowd>(), sent = new Set<string>()
 
 const wrap = (dx: number) => { const { xMin, xMax } = ctx.world.meta, lap = xMax - xMin; return dx - Math.round(dx / lap) * lap; };
 /** Animals are made in a worker. Where there is none, the page makes them in slices. */
-function hire() {
-  try {
-    worker = new LivingWorker();
-    worker.onmessage = ({ data }: MessageEvent<{ key: string; life: Living }>) => { lives.set(data.key, data.life); };
-    worker.onerror = () => { worker?.terminate(); worker = null; };
-  } catch { worker = null; }
-}
+let hired: Promise<void> | undefined;
+const hire = () => hired ??= import('./living.worker?worker&inline').then(({ default: LivingWorker }) => {
+  worker = new LivingWorker();
+  worker.onmessage = ({ data }: MessageEvent<{ key: string; life: Living }>) => { lives.set(data.key, data.life); };
+  worker.onerror = () => { worker?.terminate(); worker = null; };
+}).catch(() => { worker = null; });
 /** What farm animals do. All of a kind that only do this share one crowd. */
 const TAME = ['graze', 'peck', 'walk', 'lie', 'stand'];
 const wings = new WeakMap<Living, number>();
@@ -153,9 +151,8 @@ const animals: Layer = {
     for (const l of lairs) { const far = isThere(l.when, story.now) ? away(l.pos) : Infinity, { come, go } = !l.wild ? { come: COME, go: GO } : l.home.air ? WING : WILD; if (l.group && far > go) leave(l); if (!l.group && far < come && far < nearest) { next = l; nearest = far; } some ||= !!l.group; }
     if (next && !asked) {
       asked = true;
-      if (!worker && !sent.size) hire();
       const of = style;
-      void Promise.all([import('../../kits/beasts/living'), import('../../kits/beasts/list'), clothOf(of.id)]).then(([a, b, c]) => { if (of === style) { kinds = { ...a, ...b }; cloth = c; } }).catch(() => { setTimeout(() => { if (of === style) asked = false; }, 5000); }); // it may load the next time
+      void Promise.all([import('../../kits/beasts/living'), import('../../kits/beasts/list'), clothOf(of.id), hire()]).then(([a, b, c]) => { if (of === style) { kinds = { ...a, ...b }; cloth = c; } }).catch(() => { setTimeout(() => { if (of === style) asked = false; }, 5000); }); // it may load the next time
     }
     if (next && kinds && cloth && (next.group = settle(next))) some = true;
     const dark = nightNow(style) > 0.5, step = Math.min(dt, 0.1);
@@ -178,6 +175,6 @@ const animals: Layer = {
     for (const c of crowds.values()) { c.at.copy(at); c.update(camera, 0); }
   },
   restyle(next) { style = next; clear(); }, // they come again in the next frames
-  dispose() { clear(); lairs = []; squares.clear(); since = NaN; lives.clear(); making.clear(); sent.clear(); worker?.terminate(); worker = null; },
+  dispose() { clear(); lairs = []; squares.clear(); since = NaN; lives.clear(); making.clear(); sent.clear(); worker?.terminate(); worker = null; hired = undefined; },
 };
 export default animals;

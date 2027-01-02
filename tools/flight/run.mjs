@@ -56,7 +56,7 @@ async function fly({ name, tier, budget, ...screen }) {
   const problems = [], local = args.url ? null : await serve(), base = args.url ?? local.base;
   // A browser each, so that a screen starts clean.
   const browser = await launch({ trouble: (text) => { if (problems.length < 20) problems.push(`browser: ${text.trim().slice(0, 300)}`); } });
-  const page = await (await browser.newContext(screen)).newPage();
+  const page = await (await browser.newContext({ ...screen, ...(args.published && { serviceWorkers: 'block' }) })).newPage(); // without one nothing is fetched ahead, so what is counted is the first view alone
   // Software drawing on a small runner takes seconds a frame. Frames stop while __hold is set, or they
   // would starve the screenshot.
   await page.addInitScript(() => {

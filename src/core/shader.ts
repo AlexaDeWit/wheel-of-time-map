@@ -9,6 +9,7 @@ import {
 } from 'three/tsl';
 import type { Ctx, Placing, Surface } from '../contracts';
 import { globe } from './globe';
+import { afterFrame, breath } from './motion';
 
 export type F = Node<'float'>; export type V2 = Node<'vec2'>; export type V3 = Node<'vec3'>; export type V4 = Node<'vec4'>;
 
@@ -58,16 +59,64 @@ export const perFace = <N extends Node>(v: N): N => { const o = (varying as any)
 /** The normal of ground with this rise over run along scene x and z. */
 export const tilted = (gx: F, gz: F): V3 => normalize(vec3(gx.negate().mul(uExaggeration), 1, gz.negate().mul(uExaggeration)));
 
-/** Makes an object's shaders in the background. Made when it first comes into view, they stop a phone for a moment.
- *  three.js forgets a shader once nothing that used it is left, so keep the object. */
-export function warm(object: Object3D, ctx: Pick<Ctx, 'renderer' | 'camera' | 'scene'>, wanted = () => true): Promise<void> {
+/** Makes an object's shaders in the background, so that it can be drawn without a wait when it first comes into view.
+ *  three.js forgets a shader once nothing that used it is left, so keep the object. `soon` puts it ahead of whatever is made
+ *  only in case: for what somebody is looking at, or flying to. */
+export function warm(object: Object3D, ctx: Pick<Ctx, 'renderer' | 'camera' | 'scene'>, wanted = () => true, soon = false): Promise<void> {
   warmth.waiting++;
-  return (warming = warming.then(() => (wanted() ? prepare(object, ctx) : undefined))
-    .catch((e) => console.warn('Shaders could not be made ahead', e)).finally(() => { warmth.waiting--; }));
+  return new Promise<void>((done) => {
+    (soon ? urgent : others).push(async () => {
+      if (!wanted()) { done(); return; }
+      const card: Promise<unknown>[] = onCard = [];
+      try { await prepare(object, ctx); } catch (e) { console.warn('Shaders could not be made ahead', e); }
+      void Promise.all(card).then(() => done());
+    });
+    if (!writing) void write();
+  }).then(() => { warmth.waiting--; });
 }
-let warming = Promise.resolve(); // three.js can only do one at a time
-/** How many objects wait for their shaders. */
-export const warmth = { waiting: 0 };
+const urgent: (() => Promise<void>)[] = [], others: (() => Promise<void>)[] = [];
+let writing = false;
+/** Writes one shader's text after another, as three.js can't do two at a time. */
+async function write() {
+  writing = true;
+  await null; // so that all that is asked for together is sorted first
+  let spent = 0;
+  for (let next; (next = urgent.shift() ?? others.shift());) {
+    const from = performance.now();
+    await next();
+    // three.js lets a frame through after 8 ms, but counts anew for each object, and here several may follow at once.
+    if ((spent += performance.now() - from) > 8) { spent = 0; await (warmth.opening ? breath() : afterFrame()); }
+    while (making.size >= (urgent.length ? 2 * ABREAST : ABREAST)) await Promise.race(making);
+  }
+  writing = false;
+}
+/** How many objects wait for their shaders, and how many were left out of the last frame for want of them. While the map is
+ *  `opening`, behind its bar, frames leave out what has no shader yet, and the card makes them all side by side. Later a frame
+ *  would rather be late than lack the ground, as when the style changes. */
+export const warmth = { waiting: 0, missed: 0, opening: false };
+/** How many shaders the graphics card's driver makes side by side. Each keeps a core busy, and the page and the towns need some too. */
+const ABREAST = Math.max(2, Math.min(8, (globalThis.navigator?.hardwareConcurrency ?? 4) - 2));
+/** Those that it is making, and those that the object being written waits for. */
+const making = new Set<Promise<unknown>>();
+let onCard: Promise<unknown>[] = [];
+/** Writing a shader's text takes some milliseconds, and making it on the card up to some seconds. By itself three.js waits for the
+ *  card before it writes the next. Here warm() goes on with the next text while the card works. */
+export function sideBySide(renderer: WebGPURenderer) {
+  const shared = (renderer as any)._pipelines, ask = shared.getForRender, begun = new WeakMap<object, Promise<unknown>>();
+  shared.getForRender = function (object: object, promises: Promise<unknown>[] | null = null) {
+    if (!promises && !warmth.opening) return ask.call(this, object);
+    const mine: Promise<unknown>[] = [], pipeline = ask.call(this, object, mine);
+    if (mine.length) {
+      const all = Promise.all(mine).finally(() => { making.delete(all); begun.delete(pipeline); });
+      making.add(all);
+      begun.set(pipeline, all);
+      if (promises && making.size >= 16) promises.push(all); // for an object of many materials: three.js then holds back, as it would at 16 by itself
+    }
+    const on = begun.get(pipeline); // perhaps begun for another object, which doesn't make it ready for this one
+    if (on) { if (promises) onCard.push(on); else warmth.missed++; }
+    return pipeline;
+  };
+}
 function prepare(object: Object3D, { renderer, camera, scene }: Pick<Ctx, 'renderer' | 'camera' | 'scene'>): Promise<void> {
   const culled: Object3D[] = [], unseen: Object3D[] = [], { visible } = object;
   object.visible = true;

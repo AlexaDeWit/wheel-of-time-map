@@ -270,7 +270,7 @@ export class Pool {
     const made = m;
     this.first.set(mat, mesh);
     this.making.add(made);
-    warm(mesh, this.ctx, () => this.materials.get(mat) === made).finally(() => { this.making.delete(made); }); // other shapes of this material share its shader
+    warm(mesh, this.ctx, () => this.materials.get(mat) === made, true).finally(() => { this.making.delete(made); }); // other shapes of this material share its shader
   }
   /** The number of a shape and its material, for good. Makes them ready the first time. */
   kind = (key: string): number => { const k = this.ready(key); if (k >= 0) this.claims[k]++; return k; };
