@@ -4,7 +4,7 @@ import type { Feature } from './feature';
 
 export const BOOKS: Record<string, string> = {
   NS: 'New Spring', EotW: 'The Eye of the World', TGH: 'The Great Hunt', TDR: 'The Dragon Reborn', TSR: 'The Shadow Rising',
-  TFoH: 'The Fires of Heaven', LoC: 'Lord of Chaos', ACoS: 'A Crown of Swords', TPoD: 'The Path of Daggers', WH: "Winter's Heart",
+  TFoH: 'The Fires of Heaven', LoC: 'Lord of Chaos', ACoS: 'A Crown of Swords', TPoD: 'The Path of Daggers', WH: 'Winter\u2019s Heart',
   CoT: 'Crossroads of Twilight', KoD: 'Knife of Dreams', TGS: 'The Gathering Storm', ToM: 'Towers of Midnight', AMoL: 'A Memory of Light',
   World: "The World of Robert Jordan's The Wheel of Time", Companion: 'The Wheel of Time Companion',
   Map: 'A map printed in the books', RJ: 'Robert Jordan, in interviews and notes',
