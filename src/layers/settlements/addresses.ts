@@ -53,8 +53,9 @@ export const ADDRESS: Record<string, Address> = {
 /** Buildings that no town shows yet, and why. */
 export const LEFT_OUT: Record<string, readonly string[]> = {
   'belongs in the town’s own wall, or outside its gate': ['cairhien-walls', 'tanchico-ring-fort'],
-  'belongs on or over the water': ['bandar-eban-docks', 'cairhien-docks', 'falme-docks', 'tear-docks', 'medo-docks', 'tear-shipyards', 'illian-shipyards', 'mayene-shipyard', 'illian-breakwater', 'causeway-northern-star', 'taren-ferry-landing', 'watchers-towers', 'far-madding-bridge', 'far-madding-bridge-fort',
-    'carysford-bridge', 'illian-canal-bridge', 'bridge-of-flowers', 'ebou-dar-shop-bridge', 'ebou-dar-harbour-boats', 'illian-fishing-boats', 'illian-bumboats'],
+  'is laid out with the harbour: see works.ts': ['tear-docks', 'tear-shipyards', 'illian-shipyards', 'illian-breakwater', 'illian-fishing-boats', 'illian-bumboats', 'bandar-eban-docks', 'falme-docks', 'watchers-towers', 'medo-docks', 'mayene-shipyard', 'taren-ferry-landing'],
+  'belongs on or over the water': ['cairhien-docks', 'causeway-northern-star', 'far-madding-bridge', 'far-madding-bridge-fort',
+    'carysford-bridge', 'illian-canal-bridge', 'bridge-of-flowers', 'ebou-dar-shop-bridge', 'ebou-dar-harbour-boats'],
   'is part of the Square of Tammaz': ['illian-kings-palace', 'illian-council-hall'],
   'stands in a world that might have been': ['portal-stone-hollow'],
   'is laid out by hand with the White Tower, its grounds, the Grove and the squares': ['white-tower', 'white-tower-holed', 'tower-library', 'tower-north-gate', 'tower-practice-yard', 'tower-palace-works', 'tower-water-garden', 'tower-spring-garden', 'tower-west-stable', 'tower-barracks', 'grove-waygate', 'tar-valon-squares', 'tar-valon-snail-house', 'tar-valon-scallop-hall', 'tar-valon-wind-cliff', 'tar-valon-breakers'],

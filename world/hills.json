@@ -13,6 +13,14 @@
       {"at": [-9500, 14500], "rise": [[400, 55], [3300, 0]]}
     ]
   },
+  "falme": {
+    "why": "High cliffs run out on both sides of the harbour's mouth, and the Watchers' towers stand on top of one (TGH 29). The town climbs the hollow behind. How high the cliffs are and how far they run is ours.",
+    "level": [0, 1],
+    "hills": [
+      {"at": [-2330, 3160], "rise": [[560, 114], [680, 96], [860, 20], [950, 0]]},
+      {"at": [-2000, 3900], "rise": [[300, 82], [1100, 0]]}
+    ]
+  },
   "blight-border-towers": {
     "why": "Every tower stands on a hilltop, half a mile from the next (EotW 48). How high the hills are is ours.",
     "level": [0, 1],
