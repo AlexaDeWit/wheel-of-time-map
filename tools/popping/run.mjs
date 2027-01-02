@@ -42,6 +42,7 @@ async function fly(f) {
     ctx.ui.style.display = 'none';
     const frames = async (n) => { for (const end = stats.frames + n; stats.frames < end;) await new Promise((r) => setTimeout(r, 5)); };
     const p = ctx.world.places.find((q) => q.id === f.at)?.pos ?? ctx.world.meta.start.pos;
+    flight.solid = false; // the same way each time, through a spire if need be
     const put = () => flight.place([p[0] + f.off[0], p[1] + f.off[1]], f.up, f.heading, f.pitch);
     put();
     for (let calm = 0, late = performance.now() + 25_000; calm < 15 && performance.now() < late;) { await frames(2); calm = stats.missing || stats.waiting ? 0 : calm + 1; }

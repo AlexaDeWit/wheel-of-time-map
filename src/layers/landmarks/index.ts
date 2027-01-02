@@ -11,8 +11,10 @@ import { layWays } from '../../core/ways';
 import { forget, wake } from '../../core/motion';
 import { openCave, openDeck, type Cave } from '../../core/caves';
 import { layRooms } from '../../core/rooms';
+import { frameAt, lumped, putModel } from '../../core/hull';
 import { Instances, warm, warmth } from '../../core/shader';
-import { deckUnder, groundData, type Ground, type Part, type PlacedLandmark, type Steps } from '../../landmarks/kit';
+import { laySolids, type Source } from '../../core/solids';
+import { deckUnder, groundData, isSolid, type Ground, type Part, type PlacedLandmark, type Steps } from '../../landmarks/kit';
 import { stateOf } from '../../story/changes';
 import { story } from '../../story/date';
 import type { When } from '../../story/when';
@@ -100,6 +102,9 @@ function* build(s: Standing, level: Level): Steps<void> {
   yield;
   yield* seat(s, m);
   for (const o of riders) if (isFooting(o)) { footingOf(o as Mesh); yield; }
+  const solid: Mesh[] = [];
+  if (level < 2) object.traverse((o) => { if ((o as Mesh).isMesh && isSolid(o)) solid.push(o as Mesh); });
+  for (const o of solid) { yield* lumped(o.geometry); yield; }
   shaders.then(() => { m.ready = true; });
 }
 /** Fits a model to the ground. Everything moves at once, at the end. */
@@ -174,6 +179,16 @@ function caveAt(p: XY, ft: number): Cave | null {
   }
   return null;
 }
+/** The models that the camera is at. */
+const solids: Source = (a, put) => {
+  const lap = ctx.world.meta.xMax - ctx.world.meta.xMin;
+  for (const s of all) {
+    if (!s.shown) continue;
+    const { pos, turn, grow } = s.stand, far = s.landmark.sizeFt * grow + a.reach, frame = frameAt(a, pos, s.shown.levelFt, lap, grow, turn);
+    if (Math.abs(frame.elements[12]) > far || Math.abs(frame.elements[14]) > far) continue;
+    for (const o of s.shown.object.children) { o.updateMatrix(); putModel(o, frame.clone().multiply(o.matrix), a, put, isSolid); }
+  }
+};
 /** Feet above the sea of a model's own y = 0, as it is drawn. */
 const baseOf = (s: Standing) => s.shown?.levelFt ?? s.levelFt;
 function deckAt(p: XY): number | null {
@@ -205,7 +220,7 @@ const landmarks: Layer = {
     for (const s of all) s.look = lookNow(s.landmark, day);
     stops = [
       ...ways,
-      layGround(laidAt),
+      layGround(laidAt), laySolids(solids),
       openCave(caveAt), openDeck(deckAt), ...homes,
       story.on((now, settled) => {
         if (!settled) return; // while someone drags the strip, nothing is built
