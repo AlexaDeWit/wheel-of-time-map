@@ -144,8 +144,8 @@ export const walls: Forms = {
   /** The tiled floor of a flat roof. Its top is at y = 0.25. */
   rooftop: {
     size: [12, 0.25, 12], stretch: [3.5, 1.5, 3.5], keep: 0.6,
-    fine: (m) => { m.at(0.8).quad([-6, 0.2, 6], [6, 0.2, 6], [6, 0.2, -6], [-6, 0.2, -6]); const n = 12; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const x = -6 + i, z = -6 + j; m.at(0.95 + 0.1 * chance(i, j) + 0.05 * Math.sin(i * 0.9 + j * 0.6)).quad([x + 0.05, 0.25, z + 0.95], [x + 0.95, 0.25, z + 0.95], [x + 0.95, 0.25, z + 0.05], [x + 0.05, 0.25, z + 0.05]); } },
-    plain: (m) => m.at(0.97).quad([-6, 0.25, 6], [6, 0.25, 6], [6, 0.25, -6], [-6, 0.25, -6]),
+    fine: (m) => { m.at(0.6).quad([-6, 0, -6], [6, 0, -6], [6, 0, 6], [-6, 0, 6]); m.at(0.8).quad([-6, 0.2, 6], [6, 0.2, 6], [6, 0.2, -6], [-6, 0.2, -6]); const n = 12; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const x = -6 + i, z = -6 + j; m.at(0.95 + 0.1 * chance(i, j) + 0.05 * Math.sin(i * 0.9 + j * 0.6)).quad([x + 0.05, 0.25, z + 0.95], [x + 0.95, 0.25, z + 0.95], [x + 0.95, 0.25, z + 0.05], [x + 0.05, 0.25, z + 0.05]); } },
+    plain: (m) => m.at(0.97).quad([-6, 0.25, 6], [6, 0.25, 6], [6, 0.25, -6], [-6, 0.25, -6]).at(0.6).quad([-6, 0, -6], [6, 0, -6], [6, 0, 6], [-6, 0, 6]),
   },
   /** The trap door that roofs are reached by, let down on its kerb. */
   hatch: {

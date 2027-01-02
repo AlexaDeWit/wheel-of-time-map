@@ -57,6 +57,7 @@ function wall(m: Model, [W, H, D]: V, rich: boolean, broken = false) {
     for (let i = 0; i < n; i++) { const a = -1 + (2 * i) / n, b = -1 + (2 * (i + 1)) / n; m.at(rich ? 0.74 : 1.02).quad(at(a, -8, 0), at(b, -8, 0), at(b, high(f * b), 0), at(a, high(f * a), 0)); if (f > 0) m.at(1.15).quad(at(a, high(a), 0), at(b, high(b), 0), [(b * W) / 2, high(b), -z(high(b))], [(a * W) / 2, high(a), -z(high(a))]); }
     if (rich) blocks(m, at, top, 7, 4, 1.4, { seed: f > 0 ? 3 : 29, keep: (u0, u1, _y0, y1) => y1 < Math.min(high(f * u0), high((f * (u0 + u1)) / 2), high(f * u1)) + 0.1 });
   }
+  for (const s of [1, -1]) for (const f of [1, -1]) { const x = (s * W) / 2, y = high(s), a: V = [x, -8, f * z(-8)], b: V = [x, -8, 0], c: V = [x, y, 0], d: V = [x, y, f * z(y)]; m.at(0.8); if (s * f > 0) m.quad(a, b, c, d); else m.quad(b, a, d, c); }
   if (broken) return;
   const k = rich ? 4 : 2; for (let i = 0; i < k; i++) { const x = (-0.5 + (i + 0.5) / k) * W; slab(m, x, top, head - 2.4, 0, (W / k) * 0.82, 3.6, 6 + (rich ? 3 * chance(i, 40) : 1.5), 6 + (rich ? 3 * chance(i, 41) : 1.5), 0, 1); }
 }

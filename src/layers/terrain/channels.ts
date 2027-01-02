@@ -135,10 +135,12 @@ function listen(x: number, y: number, segments: Float64Array, near: ArrayLike<nu
 
 const offs = new Float32Array(LATTICE * LATTICE), banks = new Float32Array(LATTICE * LATTICE), highs = new Float32Array(LATTICE * LATTICE);
 
-/** The bed of every sample inside a lake, a little under its water, and a great height elsewhere. */
-function lakeFloors(lakes: Water['lakes'], west: number, north: number, step: number): Float32Array | null {
+/** What lakeFloors() says of a sample outside every lake. */
+export const DRY = GONE * 10;
+/** The bed of every sample inside a lake, a little under its water, and DRY elsewhere. */
+export function lakeFloors(lakes: Water['lakes'], west: number, north: number, step: number): Float32Array | null {
   if (!lakes.length) return null;
-  const floor = new Float32Array(N * N).fill(GONE * 10), cuts: number[] = [];
+  const floor = new Float32Array(N * N).fill(DRY), cuts: number[] = [];
   for (const { ring, levelFt } of lakes) for (let r = 0; r < N; r++) {
     const y = north - (r - 1) * step;
     cuts.length = 0;
@@ -182,7 +184,7 @@ export function carve({ z, tx, ty }: TileId, { segments, lakes }: Water, biome: 
     for (let r = r0; r < r1; r++) for (let c = c0; c < c1; c++) {
       const n = r * N + c, b = biome[n];
       if (b === Biome.Ocean || b === Biome.Shallows) continue;
-      if (floor && floor[n] < GONE * 10) { out[n] = floor[n]; continue; }
+      if (floor && floor[n] < DRY) { out[n] = floor[n]; continue; }
       const x = west + (c - 1) * step, y = north - (r - 1) * step;
       let bank: number, high: number, off: number;
       if (sparse) {

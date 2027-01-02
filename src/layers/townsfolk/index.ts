@@ -6,14 +6,16 @@ import { FEET_PER_MILE, type Ctx, type Layer, type StylePack } from '../../contr
 import { standingFt } from '../../core/ground';
 import { warmth } from '../../core/shader';
 import type { Crowd, Person } from '../../people/crowd';
+import { shown } from '../../people/room';
 import type { Folk, Look } from '../../people/format';
 import type { MoveName } from '../../people/moves';
 import { dressed, type Dressed } from '../../people/dresser';
+import { CAMPS, circlesOf } from '../settlements/camps';
 import { allStreets, type Streets } from '../settlements/footprint';
 import { hashText } from '../settlements/random';
 import { story } from '../../story/date';
-import { atDoor, peopled, standOf, stretches, type Does, type Loop, type Stand, type Stretch, type Walker } from './rounds';
-import { CROWD, folkOf, MAIN, meets, outAt, sizeOf, type Size } from './who';
+import { atDoor, dancing, peopled, standOf, stretches, type Does, type Loop, type Stand, type Stretch, type Walker } from './rounds';
+import { CAMPED, CROWD, folkOf, MAIN, meets, outAt, sizeOf, type Size } from './who';
 
 /** Of all in view at once. Over it, people show only from nearer by. */
 const MOST = { low: 250, mid: 600, high: 1500 } as const;
@@ -73,14 +75,15 @@ function townOf(on: Streets): Town | null {
 /** How high the stones of a street stand out of the ground, in feet: see standing() in kits/streets/street.ts. */
 const STONES = 0.15;
 function cellsOf(t: Town): Map<string, Group[]> {
-  const cells = new Map<string, Group[]>(), { walkable } = t.on, { ways, stony, doors } = walkable.walk, seed = hashText(t.on.place.id), much = CROWD[t.size], solid = (x: number, z: number, room: number) => walkable.solid(x, z, room);
+  const cells = new Map<string, Group[]>(), { walkable } = t.on, { ways, stony, doors } = walkable.walk, seed = hashText(t.on.place.id), much = t.on.place.id in CAMPS ? { main: CAMPED, lane: CAMPED, door: 0 } : CROWD[t.size], solid = (x: number, z: number, room: number) => walkable.solid(x, z, room);
   const put = (x: number, z: number, make: () => Walker[], up = 0) => { const key = `${Math.floor(x / CELL)}/${Math.floor(z / CELL)}`, g: Group = { town: t, up, x, z, make, folk: [], people: [], out: 0, here: 0, live: false, seen: false }, c = cells.get(key); if (c) c.push(g); else cells.set(key, [g]); };
   for (const s of stretches(ways, seed, stony)) put(s.x, s.z, ((s: Stretch) => () => peopled(s, s.width >= MAIN ? much.main * Math.min(2.2, Math.max(1, s.width / 45)) : much.lane, solid))(s), s.stony ? STONES : 0);
   if (much.door) for (let i = 0; i < doors.length; i += 3) { const [x, z, turn] = doors.subarray(i, i + 3); put(x, z, () => atDoor(x, z, turn, (seed + i * 7919) >>> 0, much.door, solid)); }
+  if (ways.length) circlesOf(t.on.place.id).forEach(({ fire: [x, z] }, k) => put(x, z, () => dancing(x, z, seed + k, solid)));
   return cells;
 }
 const closets = new Map<string, { look: Look; moves: MoveName[]; to: number }[]>();
-const SUITS: Record<Does, readonly MoveName[]> = { walk: ['walk', 'carry', 'shoulder', 'staff'], stand: ['stand', 'guard', 'squat'], talk: ['talk'], listen: ['listen', 'stand'], work: ['hoe'] };
+const SUITS: Record<Does, readonly MoveName[]> = { walk: ['walk', 'carry', 'shoulder', 'staff'], stand: ['stand', 'guard', 'squat'], talk: ['talk'], listen: ['listen', 'stand'], work: ['hoe'], dance: ['dance'], pipe: ['pipe'] };
 /** Somebody of this people who does this, by how common their look is. */
 function person(folk: Folk, size: Size, { does, seed, go }: Walker): Person {
   const amble = does !== 'walk' || go < 2.6, key = `${folk.id}/${size}/${does}/${amble}`;
@@ -94,7 +97,7 @@ function person(folk: Folk, size: Size, { does, seed, go }: Walker): Person {
   }
   const draw = ((seed * 0.618034) % 1) * list.at(-1)!.to, { look, moves } = list.find((l) => l.to > draw) ?? list[0];
   const move = moves[seed % moves.length], p = kit!.somebody(folk, look, seed, move);
-  if (does === 'walk') p.pace = go / kit!.strideOf(look.build.frame, p.tall);
+  if (does === 'walk' || does === 'dance') p.pace = go / kit!.strideOf(look.build.frame, p.tall);
   return p;
 }
 function leave(g: Group) { for (const p of g.people) if (p) crowd?.remove(p); g.people = []; g.folk = []; g.live = false; g.here = 0; live.delete(g); }
@@ -192,7 +195,7 @@ const townsfolk: Layer = {
     crowd.at.copy(eye);
     crowd.update(camera, dt);
     // Slowly, so that nobody jumps in or out of sight.
-    const { people } = crowd.stats, most = MOST[quality.tier];
+    const { people } = crowd.stats, most = MOST[quality.tier] - shown.roads;
     if (people > most) crowd.sparse = Math.min(4, crowd.sparse * (1 + 0.3 * dt)); else if (people < most * 0.8) crowd.sparse = Math.max(1, crowd.sparse * (1 - 0.15 * dt));
   },
   restyle(style) {

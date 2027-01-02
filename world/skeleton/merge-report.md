@@ -1,6 +1,6 @@
 # Merge report
 
-483 features and 119 distances from build-order, countryside, distances, far-lands, heartlands-north, heartlands-south, locations, ruins, stedding.
+487 features and 119 distances from build-order, countryside, distances, far-lands, heartlands-north, heartlands-south, locations, ruins, stedding.
 
 ## Records that break the format
 
@@ -16,6 +16,7 @@ None.
 
 ## Ids sharing a name
 
+- almizar-camps, ebou-dar-camps
 - cairhien, cairhien-city
 - great-north-road, lugard-caemlyn-road
 - illian, illian-city
