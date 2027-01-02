@@ -226,6 +226,7 @@ The books describe a house or two for each people, and a town made of those alon
 - `choose()` in `settlements/dress.ts` first looks for the right number of storeys, then the width, then the materials, and only then at `weight`. A kind that alone has four storeys takes every house of four storeys, however light it is. Give a new kind the storeys that a few others have too.
 - `mixed.test.ts` plans the towns and counts. A kind we added may be a third of a town at most, all of them together six houses in ten, and each has to live somewhere. Run it with `MIX=1` to see the shares. A kit with a new range needs a line in its `FILLED` list.
 - What stands in the yard keeps close to the house, within half its diagonal and 12 ft. Anything farther out is missing when the house is seen from afar, and a test will say so.
+- **Years of wear.** `settlements/years.ts` makes the houses of one row differ: a storey more or less, a wall or a roof rebuilt in something else, one stretch of a gabled roof laid again. It draws from the `bodies` and `roofs` of the row's first house, as often as each stands there, so write those in the proportions that the books give a place. A recipe with one material gives rows of one material. `dressed()` in `plan.ts` leaves a house out of some rows of four or more, but not in the best streets, nor in the cities that `WELL_KEPT` names.
 
 ## Banners
 

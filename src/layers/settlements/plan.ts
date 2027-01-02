@@ -331,19 +331,26 @@ export function off(x: number, z: number, [ax, az]: P2, [bx, bz]: P2): number {
 
 export interface Decay { ruined: number }
 
+/** Cities that the books show as orderly or cared for, where no plot in a row stays empty. */
+const WELL_KEPT: ReadonlySet<string> = new Set(['tar-valon', 'cairhien', 'far-madding']);
 /** A kit's houses on a stretch of street, wall to wall or each by itself. What is added here is how they look from afar. */
 function dressed(b: Builder, dress: Dress, x: number, z: number, turn: number, w: number, d: number, tall: number) {
   const first = choose(b.rng, dress, { storeys: tall, w: w > 52 ? undefined : w, many: true, deep: d > 40 ? undefined : d, row: w > 52 && b.rng() < (dress.rows ?? 0.7) }), lone = isAlone(first), [least, most] = first.w, gap = lone ? 5 : 0;
   const n = Math.max(1, Math.ceil((w + gap) / (most + gap)), Math.min(Math.floor((w + gap) / (least + gap)), Math.round((w + gap) / (b.between(Math.max(least, 25), Math.max(least, Math.min(most, 33))) + gap))));
+  if (!lone && n > 3 && dress.quarter !== 'inner' && !WELL_KEPT.has(dress.kit) && b.rng() < 0.16) { // one of them fell, and nobody has built there again
+    const one = w / n, k = 1 + Math.floor(b.rng() * (n - 2));
+    for (const [from, many] of [[0, k], [k + 1, n - k - 1]]) { const u = (from + many / 2) * one - w / 2; homeOf(b, dress, first, x + u * Math.cos(turn), z + u * Math.sin(turn), turn, many * one, d, tall, many, false, from ? b.homes[b.homes.length - 1] : undefined); }
+    return;
+  }
   if (!lone) { homeOf(b, dress, first, x, z, turn, w, d, tall, n); return; }
   for (let i = 0; i < n; i++) { const one = (w + gap) / n, u = (i + 0.5) * one - (w + gap) / 2; homeOf(b, dress, i ? choose(b.rng, dress, { storeys: tall, w: one - gap, kind: kindOf(first) }) : first, x + u * Math.cos(turn), z + u * Math.sin(turn), turn, one - gap, d, tall, 1); }
 }
-/** One home of `count` houses from a kit, on a plot w by d. */
-export function homeOf(b: Builder, dress: Dress, { id }: House, x: number, z: number, turn: number, w: number, d: number, tall: number, count: number, hall = false) {
+/** One home of `count` houses from a kit, on a plot w by d. `like` is the other part of the same row, if it is in two. */
+export function homeOf(b: Builder, dress: Dress, { id }: House, x: number, z: number, turn: number, w: number, d: number, tall: number, count: number, hall = false, like?: Home) {
   const house = houseOf(dress, id), into = (v: number, [lo, hi]: readonly [number, number]) => Math.min(hi, Math.max(lo, v)), bodies = keep(house.bodies, dress.bodies), roofs = keep(house.roofs, dress.roofs);
-  const deep = Math.min(d, into(d > 40 ? Math.min(44, Math.max(32, d * 0.5)) : d, house.deep)), yard = d - deep, storeys = hall ? 1 : into(tall, house.storeys), body = b.pick(bodies), kind = kindOf(house), flat = kind === 'flat' || kind === 'stack';
-  const roof = b.pick(roofs), pitch = b.between(...(house.pitch ?? [0.72, 0.88])), rise = deep * pitch, h = storeys * b.between(9.3, 10.6) + (storeys === 1 ? 1 : 0), [walls, tiles] = tonesOf(dress, house, body, roof);
-  const shade = b.between(0.88, 1.08) * walls, tone = b.between(0.9, 1.08) * (flat ? walls : tiles), seed = b.rng();
+  const deep = Math.min(d, into(d > 40 ? Math.min(44, Math.max(32, d * 0.5)) : d, house.deep)), yard = d - deep, storeys = hall ? 1 : into(tall, house.storeys), body = like?.was?.body ?? like?.body ?? b.pick(bodies), kind = kindOf(house), flat = kind === 'flat' || kind === 'stack';
+  const roof = like?.was?.roof ?? like?.roof ?? b.pick(roofs), pitch = like?.pitch ?? b.between(...(house.pitch ?? [0.72, 0.88])), rise = deep * pitch, h = like ? like.was?.h ?? like.h : storeys * b.between(9.3, 10.6) + (storeys === 1 ? 1 : 0), [walls, tiles] = tonesOf(dress, house, body, roof);
+  const near = like && !like.was ? like : undefined, shade = near?.shade ?? b.between(0.88, 1.08) * walls, tone = near?.tone ?? b.between(0.9, 1.08) * (flat ? walls : tiles), seed = b.rng();
   b.home = true;
   b.seed = seed;
   const lost = typeof b.burning === 'number' ? b.burning : b.burning(x, z), shell = b.shells && isStony(body) ? 0.62 + 0.34 * ((seed * 97) % 1) : 0;
