@@ -131,8 +131,8 @@ class Made {
       const mine = pieces.filter((p) => p.part === part), mesh = new Instances(shapes[part], undefined as unknown as NodeMaterial, mine.length);
       mesh.renderOrder = -100; this.ways.add(mesh); this.lots.push({ mesh, mat: (LOOK[part] ?? PLAIN)[0], pieces: mine, drawn: '' });
     }
-    const chip = formNamed('ways-flakes'), one = modelled(chip.fine); // a few of the flakes, for the wind to carry
-    this.chips = new Instances(shapeOf(one.pos.slice(0, 63), one.shade.slice(0, 21)), undefined as unknown as NodeMaterial, 90); this.chips.renderOrder = -100; this.ways.add(this.chips);
+    const chip = modelled((m) => m.at(1).tri([-0.9, 0, 0], [0.5, -0.09, 0], [0.5, 0.09, 0]).tri([-0.9, 0, 0], [0.5, 0.09, 0], [0.5, -0.09, 0]).tri([-0.9, 0, 0], [0.5, 0, 0.09], [0.5, 0, -0.09]).tri([-0.9, 0, 0], [0.5, 0, -0.09], [0.5, 0, 0.09])); // dust and chips, drawn out by how fast they go
+    this.chips = new Instances(shapeOf(chip.pos, chip.shade), undefined as unknown as NodeMaterial, 140); this.chips.renderOrder = -100; this.ways.add(this.chips);
     const pane = () => new Mesh(glass(10.96, 11.96), undefined);
     this.panes = [pane(), pane()];
     this.outside = new Doors(false, shapes, this.panes[0]); this.within = new Doors(true, shapes, this.panes[1]);
@@ -163,8 +163,8 @@ class Made {
   }
   /** Chips of stone on the wind, past somebody. */
   blow(t: number, strong: number, x: number, y: number, z: number) {
-    const n = calm ? 0 : Math.round(90 * strong);
-    for (let i = 0; i < n; i++) { const a = (i * 0.618) % 1, b = (i * 0.381 + 0.2) % 1, u = ((a * 90 + t * (38 + 30 * b)) % 90) - 45, k = 0.06 + 0.1 * b; this.chips.setMatrixAt(i, M.makeRotationY(t * 9 * b + i).scale(S.set(k, k * 2, k)).setPosition(x + u, y - 5 + 11 * ((i * 0.237) % 1) + Math.sin(t * 3 + i), z + 34 * (((i * 0.729) % 1) - 0.5) + 2 * Math.sin(t * 2 + i))); }
+    const n = calm ? 0 : Math.round(140 * Math.sqrt(strong));
+    for (let i = 0; i < n; i++) { const a = (i * 0.618) % 1, b = (i * 0.381 + 0.2) % 1, u = ((a * 90 + t * (38 + 30 * b)) % 90) - 45, k = 0.35 + 0.65 * b; this.chips.setMatrixAt(i, M.makeRotationY(0.25 * Math.sin(t * 2 + i)).scale(S.set(k * (1 + strong), k, k)).setPosition(x + u, y - 5 + 11 * ((i * 0.237) % 1) + Math.sin(t * 3 + i), z + 34 * (((i * 0.729) % 1) - 0.5) + 2 * Math.sin(t * 2 + i))); }
     this.chips.show(n);
   }
   dispose() {
