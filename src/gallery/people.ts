@@ -42,7 +42,7 @@ for (const frame of FRAMES) {
 }
 /** Two of every land, a boy and a girl or an old man and an old woman, in rows. The first of each pair carries the land's name. */
 const pairs = (frame: Frame): { names: string[]; who: Stood[] } => {
-  const twos = allFolk.map((folk) => { const all = folk.looks.filter((l) => l.build.frame === frame && l.weight !== 0); return { folk, two: [all.find((l) => !l.build.woman)!, all.find((l) => l.build.woman)!] }; });
+  const twos = allFolk.filter((f) => f.id !== 'perrins-camp').map((folk) => { const all = folk.looks.filter((l) => l.build.frame === frame && l.weight !== 0); return { folk, two: [all.find((l) => !l.build.woman)!, all.find((l) => l.build.woman)!] }; });
   return { names: twos.map(({ folk }) => folk.name), who: [0, 1].flatMap((n) => twos.map(({ folk, two }, i) => ({ folk, look: two[n], x: (3 - (i % 7)) * 7.4 + (n ? -1.3 : 1.3), z: Math.floor(i / 7) * 8 - 12, seed: i * 2 + n + 3, move: 'stand' }))) };
 };
 for (const [frame, name, about] of [['child', 'Children', 'A boy and a girl of every land.'], ['elder', 'Old people', 'An old man and an old woman of every land.']] as const) {

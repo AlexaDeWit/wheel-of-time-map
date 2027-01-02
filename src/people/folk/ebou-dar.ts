@@ -9,25 +9,25 @@ const folk: Folk = {
   ],
   looks: [
     {
-      id: 'vest', name: 'A man in a long vest', build: { frame: 'man' }, tall: [5.4, 6], weight: 3, moves: ['stand', 'walk', 'talk'],
+      id: 'vest', name: 'A man in a long vest', build: { frame: 'man' }, tall: [5.4, 6], weight: 3, moves: ['stand', 'walk', 'talk', 'dance', 'pipe'],
       dyes: { a: ['red', 'yellow', 'teal', 'green', 'purple', 'sky'], c: ['graybrown', 'undyed', 'charcoal', 'brown'] },
       wear: (t) => t.flesh({ trunk: true, arms: true }).breeches('c', { baggy: 0.05 }).shoes('leather').vest('a', { hem: 0.4, open: 12 }).belt('leather', { knife: true, off: 0.12 }).hair('short').earrings('brass', { r: 0.075 }),
       says: [book('Men and women alike wear long curved knives in their belts.', 'LoC 47', 'LoC 52'), book('A long vest, often bright and often with no shirt under it.', 'LoC 47', 'LoC 52'), book('In the poorer streets the hoops are brass.', 'LoC 52'), guess('The breeches.', 'The books describe only those of palace servants, which are white.')],
     },
     {
-      id: 'townswoman', name: 'A townswoman', build: { frame: 'woman' }, tall: [5, 5.5], weight: 3.5, moves: ['talk', 'walk', 'stand', 'listen'],
+      id: 'townswoman', name: 'A townswoman', build: { frame: 'woman' }, tall: [5, 5.5], weight: 3.5, moves: ['talk', 'walk', 'stand', 'listen', 'dance'],
       dyes: { a: ['cream', 'sky', 'palegray', 'yellow', 'undyed'], d: ['red', 'teal', 'green', 'purple', 'rust', 'blue'] },
       wear: (t) => t.flesh().shoes('leather').petticoat('d', { hem: 0.05, flare: 0.44 }).dress({ hem: 0.05, flare: 0.44, neck: 'narrow', hitch: true }).marriageKnife('silver').belt('leather', { knife: true, off: 0.11 }).hair('back').long(0.79).earrings('gold', { r: 0.075 }),
       says: [book('A pale dress with a deep, narrow neck, and a skirt gathered up on one side to show bright petticoats.', 'LoC 47'), book('Wives wear a knife that hangs hilt down from a close necklace. Stones in the hilt stand for children.', 'LoC 47', 'LoC 48', 'ACoS 16')],
     },
     {
-      id: 'guildsman', name: 'A weaver', build: { frame: 'man' }, tall: [5.4, 5.9], weight: 1, where: 'city', moves: ['walk', 'talk', 'stand'],
+      id: 'guildsman', name: 'A weaver', build: { frame: 'man' }, tall: [5.4, 5.9], weight: 1, where: 'city', moves: ['walk', 'talk', 'stand', 'dance'],
       dyes: { a: ['white', 'cream'], d: ['blue', 'rust', 'green'], c: ['graybrown', 'charcoal'] },
       wear: (t) => t.flesh().shirt('white', { sleeves: { loose: 0.09 } }).breeches('c', { baggy: 0.05 }).shoes('leather').vest('a', { hem: 0.42, open: 12, stripes: 'd' }).hair('short').earrings('gold', { r: 0.075 }).belt('leather', { knife: true, off: 0.12 }),
       says: [book('Weavers can be told by upright stripes on their vests.', 'ACoS 14'), book('Women of the guild wear such vests too.', 'ACoS 17')],
     },
     {
-      id: 'saltworker', name: 'A saltworker', build: { frame: 'man', girth: 1.06 }, tall: [5.4, 5.9], weight: 1, where: 'city', moves: ['shoulder', 'walk'],
+      id: 'saltworker', name: 'A saltworker', build: { frame: 'man', girth: 1.06 }, tall: [5.4, 5.9], weight: 1, where: 'city', moves: ['shoulder', 'walk', 'dance'],
       dyes: { c: ['graybrown', 'undyed'] },
       wear: (t) => t.flesh({ trunk: true, arms: true }).breeches('c', { baggy: 0.07, to: 0.84 }).shoes('leather').vest('white', { hem: 0.44, open: 12 }).hair('short').earrings('brass', { r: 0.075 }).sack('white'),
       says: [book('The saltworkers\' guild wears white vests.', 'ACoS 14'), guess('The sack.', 'It holds salt.')],

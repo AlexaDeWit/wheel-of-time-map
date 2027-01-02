@@ -1,6 +1,6 @@
 // Who is in the streets of each land. A land used to have one child and one old person, and so only boys or only girls.
 import { describe, expect, it } from 'vitest';
-import { meets, type Size } from '../layers/townsfolk/who';
+import { meets, mixes, type Size } from '../layers/townsfolk/who';
 import { allFolk } from './folk';
 import type { Look } from './format';
 import type { Tailor } from './tailor';
@@ -30,5 +30,12 @@ describe.each(allFolk.map((f) => [f.id, f] as const))('%s', (_, folk) => {
       look.wear(tailor);
       expect(worn.filter((w) => w === 'dress' || w === 'skirt'), look.id).toEqual([]);
     }
+  });
+});
+
+describe('those who hold a town or camp', () => {
+  it.each(mixes().map((m) => [m.folk, Object.keys(m.looks).join(' '), m] as const))('of %s: %s', (_, _names, { folk, looks }) => {
+    const all = allFolk.find((f) => f.id === folk)!.looks, of = Object.entries(looks).map(([id, weight]) => { const look = all.find((l) => l.id === id); expect(look, `${folk} has no ${id}`).toBeDefined(); return { ...look!, weight }; });
+    for (const frame of ['child', 'elder']) { const some = of.filter((l) => l.build.frame === frame); expect(count(some.filter(woman)), `as many of each sex: ${frame}`).toBeCloseTo(count(some) / 2, 5); }
   });
 });
