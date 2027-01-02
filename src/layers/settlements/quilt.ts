@@ -39,7 +39,7 @@ export function* quilt(b: Builder, reach: number, within: (x: number, z: number)
   const lay = (a: P2, c: P2, width: number, deep: number, bare: number) => {
     const steps = Math.max(2, Math.ceil(Math.hypot(c[0] - a[0], c[1] - a[1]) / 110));
     let run: P2[] = [];
-    const end = () => { if (run.length > 1) streets.push({ pts: run, width, canal: false, way: Way.Paved, deep, bare }); if (run.length > 1 && bare < 0.3) b.lane(run, width + 70, Way.Trodden); run = []; };
+    const end = () => { if (run.length > 1) streets.push({ pts: run, width, canal: false, way: Way.Paved, deep, bare }); run = []; };
     for (let i = 0; i <= steps; i++) { const q = bent([a[0] + ((c[0] - a[0]) * i) / steps, a[1] + ((c[1] - a[1]) * i) / steps]); if (within(...q) && !b.set.blocked(...q)) run.push(q); else end(); }
     end();
   };
@@ -83,7 +83,7 @@ export function* spiral(b: Builder, out: number, top: number, squash: number, wi
   const at = (r: number, a: number): P2 => { const k = Math.min(1, (r - top) / (out - top)), q = r * (1 + 0.07 * k * (1 - k) * 4 * Math.sin(3 * a + p[0])); return [q * Math.cos(a), q * Math.sin(a) * (1 + (squash - 1) * k)]; };
   const cut = (pts: P2[], width: number, deep: number, gap: number) => {
     let run: P2[] = [];
-    const end = () => { if (run.length > 2) streets.push({ pts: run, width, canal: false, way: Way.Paved, deep, gap }); run = []; };
+    const end = () => { if (run.length > 2) { streets.push({ pts: run, width, canal: false, way: Way.Paved, deep, gap }); if (width >= 30) b.lane(run, width + 130, Way.Trodden); } run = []; };
     for (const q of pts) if (within(...q) && !b.set.blocked(...q)) run.push(q); else end();
     end();
   };

@@ -687,11 +687,13 @@ export function* planSteps(place: Place, set: Setting, R = radiusFt(place)): Gen
 
   yield;
   if (village) yield* floor(b, R, edge, 1, GRASS, 1.6);
-  else if (chart?.quilt && oval) { // the Inner City lies among lawns
-    const within = (x: number, z: number) => inward(x, z) < 1.1;
-    yield* floor(b.on({ ...set, blocked: (x, z) => set.blocked(x, z) || within(x, z) }), R, edge, built + 0.01 - 420 / R);
-    yield* floor(b.on({ ...set, blocked: (x, z) => set.blocked(x, z) || inward(x, z) > 1 }), R, edge, built, GRASS);
-    b.lane(Array.from({ length: 73 }, (_, i): P2 => [oval.x + 1.09 * oval.rx * Math.cos((i / 72) * TAU), oval.z + 1.09 * oval.rz * Math.sin((i / 72) * TAU)]), 0.18 * oval.rx, Way.Trodden);
+  else if (chart?.quilt && oval) { // the Inner City lies among lawns. Whole tiles only: the lanes along every edge are smooth
+    const tile = districtFt(R) / 2, n = Math.ceil(R / tile), all = (x: number, z: number, keep: (x: number, z: number) => boolean) => [-1, 1].every((u) => [-1, 1].every((v) => keep(x + (u * tile) / 2, z + (v * tile) / 2)));
+    for (let i = -n; i < n; i++) { yield; for (let j = -n; j < n; j++) {
+      const x = (i + 0.5) * tile, z = (j + 0.5) * tile, mat = all(x, z, (u, v) => inward(u, v) > 1.01 && rimAt(u, v) < built) ? GROUND : all(x, z, (u, v) => inward(u, v) < 0.99) ? GRASS : undefined;
+      if (mat && !set.blocked(x, z)) b.add('floor', mat, Use.Ground, x, z, 0, tile * 1.02, THICK, tile * 1.02, 0, 1);
+    } }
+    for (const [share, way] of [[0.91, Way.Grass], [1.09, Way.Trodden]] as const) b.lane(Array.from({ length: 73 }, (_, i): P2 => [oval.x + share * oval.rx * Math.cos((i / 72) * TAU), oval.z + share * oval.rz * Math.sin((i / 72) * TAU)]), 0.18 * oval.rx, way);
   } else yield* floor(b, R, edge, chart ? built + 0.01 : mine.outside ? 1 + skirt : walled ? 0.96 : 1.02);
   if (chart?.quilt) { // the last houses, and those outside the wall, end along a line and not in steps
     const ring = (share: number): P2[] => Array.from({ length: 145 }, (_, i) => { const a = (i / 144) * TAU, r = R * share * edge(a); return [r * Math.cos(a), r * Math.sin(a)]; });
@@ -764,7 +766,7 @@ export function* planSteps(place: Place, set: Setting, R = radiusFt(place)): Gen
   }
 
   // Gardens behind the houses of the New City, wherever there is room.
-  if (chart?.quilt && oval) for (const [size, tries] of [[330, 3000], [210, 5000], [130, 8000]]) for (let i = 0; i < tries; i++) {
+  if (chart?.quilt && oval) for (const [size, tries] of [[330, 3000], [210, 5000]]) for (let i = 0; i < tries; i++) {
     if (i % 200 === 0) yield;
     const a = rng() * TAU, r = R * edge(a) * built * Math.sqrt(rng()), x = r * Math.cos(a), z = r * Math.sin(a), long = size * b.between(1, 1.6), wide = size * b.between(0.7, 1), turn = rng() * Math.PI || 0.01;
     if (inward(x, z) < 1.1 || !b.ground.free(x, z, long + 16, wide + 16, turn) || parks.some((p) => inPark(p, x, z, size / 2))) continue;
