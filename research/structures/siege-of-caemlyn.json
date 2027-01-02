@@ -44,10 +44,7 @@
     }
    ],
    "make": {
-    "how": "kit",
-    "unique": [
-     "none beyond the banners of the Houses"
-    ]
+    "how": "recipe"
    },
    "worth": 4
   }
