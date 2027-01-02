@@ -1,0 +1,112 @@
+{
+ "title": "What stands and lies on the fields of battle",
+ "structures": [
+  {
+   "id": "dumais-wells-ring",
+   "name": "The wagons at Dumai’s Wells",
+   "kind": "battlefield",
+   "place": "dumais-wells",
+   "people": "westlands",
+   "where": "Round a small copse just off Cairhien’s Tar Valon Road.",
+   "looks": [
+    {
+     "about": "as told",
+     "what": "Three wells with low stone copings stand in a small copse, and wagons are drawn up in a ring all round the trees with their teams in harness.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "LoC",
+       "ch": 55
+      }
+     ]
+    },
+    {
+     "about": "as told",
+     "what": "Wagons burn, a tree at the edge is split by lightning, and the ground outside the ring is torn open in rings that go farther out each time.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "LoC",
+       "ch": 55
+      }
+     ]
+    },
+    {
+     "about": "made up by us",
+     "what": "Thirty-four wagons, and the kinds of trees.",
+     "basis": "guess",
+     "src": [],
+     "why": "No number and no kind is given."
+    }
+   ],
+   "make": {
+    "how": "one-off",
+    "unique": [
+     "the ring of wagons round the copse"
+    ]
+   },
+   "worth": 5,
+   "changes": [
+    {
+     "what": "The battle is fought here.",
+     "src": [
+      {
+       "book": "LoC",
+       "ch": 55
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dumais-wells-camp",
+   "name": "The camp above Dumai’s Wells",
+   "kind": "camp",
+   "place": "dumais-wells",
+   "people": "westlands",
+   "where": "On a hilltop less than a mile south of the wells, on the day after the battle.",
+   "looks": [
+    {
+     "about": "as told",
+     "what": "The wagons that can still roll stand in a circle, their canvas browned or burnt off the iron hoops, and a crimson banner flies from a dead young tree that is tied to one of them.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "ACoS",
+       "ch": 1
+      }
+     ]
+    },
+    {
+     "about": "as told",
+     "what": "Nineteen graves are on a squat hill east of the camp, nearly a hundred Mayeners with a greater number of Cairhienin are on the next slope, and about a thousand Aiel stand buried in the ridge to the west, turned to the sunrise.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "ACoS",
+       "ch": 1
+      },
+      {
+       "book": "ACoS",
+       "ch": 2
+      }
+     ]
+    },
+    {
+     "about": "made up by us",
+     "what": "Fifteen wagons, and the heights of the hills.",
+     "basis": "guess",
+     "src": [],
+     "why": "No number is given."
+    }
+   ],
+   "make": {
+    "how": "one-off",
+    "unique": [
+     "the circle of scorched wagons"
+    ]
+   },
+   "worth": 5
+  }
+ ]
+}

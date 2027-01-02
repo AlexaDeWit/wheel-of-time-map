@@ -8,8 +8,8 @@ export interface Stretch { pts: number[]; width: number; x: number; z: number; l
 /** Feet of a stretch, from a short one to a long one, and the least in which it is worth walking to and fro. */
 const LONG = [260, 640] as const, LEAST = 60;
 
-/** Cuts the ways of a town (see Walk in settlements/spot.ts) into stretches. */
-export function stretches(ways: Float32Array, seed: number, paved?: Uint8Array): Stretch[] {
+/** Cuts the ways of a town (see Walk in settlements/spot.ts) into stretches, some at a time. */
+export function* stretchSteps(ways: Float32Array, seed: number, paved?: Uint8Array): Generator<void, Stretch[]> {
   const out: Stretch[] = [], rng = seeded(seed);
   let pts: number[] = [], long = 0, goal = 0, width = 0, stony = false;
   const end = () => {
@@ -18,6 +18,7 @@ export function stretches(ways: Float32Array, seed: number, paved?: Uint8Array):
   };
   end();
   for (let i = 0; i < ways.length; i += 5) {
+    if (i % 1000 === 995) yield;
     let ax = ways[i], az = ways[i + 1];
     const bx = ways[i + 2], bz = ways[i + 3];
     if (pts.length && (pts.at(-2) !== ax || pts.at(-1) !== az || width !== ways[i + 4] || stony !== !!paved?.[i / 5])) end();
@@ -33,6 +34,9 @@ export function stretches(ways: Float32Array, seed: number, paved?: Uint8Array):
   end();
   return out;
 }
+
+/** The same in one go. */
+export function stretches(...of: Parameters<typeof stretchSteps>): Stretch[] { for (const steps = stretchSteps(...of);;) { const step = steps.next(); if (step.done) return step.value; } }
 
 /** A way that closes on itself, with a point every `step` feet. One point only for somebody who stays there. */
 export class Loop {

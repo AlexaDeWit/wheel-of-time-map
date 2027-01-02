@@ -2,7 +2,7 @@
 
 Made by `node tools/order/to_build.mjs` from `research/to-build.json`, which has the details: what, where, when, and the chapters to read. Don't edit this page.
 
-80 jobs hold 428 things: 348 to make, 32 that stand only in the gallery, and 48 that stand on the map, 39 of them with a next step written down. Of 398 finished models, 333 are on the map.
+80 jobs hold 428 things: 344 to make, 33 that stand only in the gallery, and 51 that stand on the map, 42 of them with a next step written down. Of 400 finished models, 335 are on the map.
 
 ## Levels
 
@@ -153,6 +153,9 @@ They share no folder and wait for nothing. All of them may add a line to `addres
 - Harad Dakar, a capital carried off for its stone (level 2). It is laid out as any ruined city. Leave little but outlines and a few blocks.
 - Farms and hedgerows of the Caemlyn Road, as in EotW 31 to 34 (level 2). Match the told stops, the haystacks and the hedge Rand slept under.
 - Ash, chimneys and tents where the Foregate stood, and the camps round the city (level 3). Set up the camps of the Aiel, of Rand and of Toram Riatin outside the city.
+- Three stone-coped wells in a copse on a low hill, on any day (level 3). Strip the trees of their leaves while the long drought lasts.
+- The ring of wagons, the broken ground and the dome of Air over it (level 3). Show the dome of Air by what it does: smoke that gathers under it and leaves by a hole at the top, and arrows that stop in mid-air.
+- The long graves on two hills afterwards (level 3). Let the earth of the graves settle and green over in the later books.
 - Broad empty avenues between unfinished palaces and towers, with no small house anywhere (level 3). Open a palace or two, so that one can look down on the plaza from Rand’s high room.
 - The two twisted redstone doorframes, one in the Stone’s Great Holding and one in Rhuidean’s plaza (level 3). Stand one in the Great Holding once visitors can go in, and let the other melt on Cairhien’s docks (TFoH 53).
 - The Foregate: painted halls, lanes at all angles, puppets as tall as houses (level 3). Let the puppets walk, with drummers and dancers before them.

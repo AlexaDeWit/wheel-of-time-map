@@ -57,5 +57,22 @@
         {"at": [17, 0], "top": 4, "n": [3, 4], "e": [2, 3], "s": [2, 4], "w": [2, 4]}
       ]
     }
+  },
+  "dumais-wells": {
+   "why": "The plain rolls in long low ridges, and the wells lie low among them (LoC 55). The camp is on a hilltop south of the wells and less than a mile off. The graves are on a squat hill east of that one, on the next slope over, and all over the face of a ridge to the west (ACoS 1 and 2). How high each of them is, and the lesser hills round about, are ours.",
+   "level": [1100, 3200],
+   "hills": [
+    {"at": [500, 3640], "rise": [[130, 72], [900, 0]]},
+    {"at": [1950, 3440], "rise": [[90, 46], [620, 0]]},
+    {"at": [4000, 3740], "rise": [[160, 58], [1100, 0]]},
+    {"at": [-1600, 2740], "rise": [[150, 52], [950, 0]]},
+    {"at": [-1750, 3640], "rise": [[170, 60], [1000, 0]]},
+    {"at": [-1600, 4540], "rise": [[150, 50], [950, 0]]},
+    {"at": [-4900, 1140], "rise": [[300, 70], [1900, 0]]},
+    {"at": [-3600, -3060], "rise": [[250, 48], [1700, 0]]},
+    {"at": [5400, -2460], "rise": [[300, 62], [2000, 0]]},
+    {"at": [2000, -5760], "rise": [[260, 55], [1800, 0]]},
+    {"at": [6300, 940], "rise": [[200, 40], [1500, 0]]}
+   ]
   }
 }
