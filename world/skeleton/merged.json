@@ -1302,12 +1302,23 @@
    "region": "amadicia",
    "importance": 4,
    "status": "inhabited",
-   "look": "Unwalled town with six watchtowers, granite paving, and brick and stone buildings. A Seanchan field for flying beasts lies just north.",
+   "look": "Unwalled town with six watchtowers, granite paving, and brick and stone buildings.",
    "pos": [
     -1365,
     -1380
    ],
    "pos_err": 100,
+   "changes": [
+    {
+     "what": "A Seanchan field for flying beasts lies just north",
+     "src": [
+      {
+       "book": "KoD",
+       "ch": 12
+      }
+     ]
+    }
+   ],
    "src": [
     {
      "book": "KoD",
@@ -15338,7 +15349,7 @@
    "region": "kandor",
    "importance": 5,
    "terrain": "A ford in a deep river, less than a quarter of a mile from hills that run east and west along Kandor's southern edge.",
-   "look": "Crossing at the south-eastern tip of Kandor, where Egwene's army holds the river. The book gives the ford no name; ours only says what it is.",
+   "look": "Crossing at the south-eastern tip of Kandor. The book gives the ford no name; ours only says what it is.",
    "src": [
     {
      "book": "AMoL",
@@ -27621,7 +27632,17 @@
    "importance": 5,
    "status": "inhabited",
    "terrain": "West end of a stone arch bridge between fifty-foot cliffs.",
-   "look": "Burned out when travellers pass in TDR.",
+   "changes": [
+    {
+     "what": "Burned to the ground",
+     "src": [
+      {
+       "book": "TDR",
+       "ch": 33
+      }
+     ]
+    }
+   ],
    "src": [
     {
      "book": "TDR",

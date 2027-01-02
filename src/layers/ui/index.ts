@@ -9,12 +9,18 @@ import { hours } from './hours';
 import { compareWith, lastSeen, markSeen, names, newsOf, type News } from './news';
 import { onOpenOther, openFeature } from './open';
 import { closeOthers, onOthersOpen, slots } from './slots';
+import { isNamed, mayTell } from '../../story/changes';
+import { story } from '../../story/date';
 import './ui.css';
 
 let ctx: Ctx;
 let index: Entry[] = [];
 let features: Feature[] = [];
-let news: News[] = [];
+let allNews: News[] = [];
+/** What is new about a place that the story has yet to name would give it away. */
+const newsNow = () => allNews.filter((n) => n.targets.every((t) => !t.placeId || mayTell(t.placeId, story.limit)));
+let shownCard: Feature | null = null;
+const named = (f: Feature) => f.kind !== 'place' || isNamed(f.data.id, story.now);
 let since = 0;
 let results: Feature[] = [];
 let active = -1;
@@ -25,7 +31,7 @@ let over: Region[] = [];
 
 const { root } = slots;
 const input = h('input', {
-  type: 'text', inputmode: 'search', enterkeyhint: 'go', placeholder: 'Find a place', 'aria-label': 'Search for a place', autocomplete: 'off',
+  type: 'text', inputmode: 'search', enterkeyhint: 'go', placeholder: 'Search', 'aria-label': 'Search for a place', autocomplete: 'off',
   autocorrect: 'off', spellcheck: 'false', role: 'combobox', 'aria-expanded': 'false', 'aria-controls': 'map-results', 'aria-autocomplete': 'list',
 });
 const clear = h('button', { class: 'icon', 'aria-label': 'Close search', hidden: true, onclick: () => endSearch() }, '\u2715');
@@ -38,6 +44,7 @@ const panel = h('section', { class: 'news-panel', role: 'dialog', 'aria-label': 
 
 function closeCard() { ctx.bus.emit('select', { placeId: null }); }
 function showCard(f: Feature | null) {
+  shownCard = f;
   card.hidden = !f;
   root.classList.toggle('has-card', !!f);
   if (!f) { card.replaceChildren(); return; }
@@ -53,7 +60,7 @@ function visit(f: Feature) {
 }
 function drawResults() {
   const asked = input.value.trim();
-  const matches = asked ? find(index, asked) : features.filter((f) => f.kind === 'place' && f.data.importance === 1).slice(0, 12).map((feature) => ({ feature, alias: undefined }));
+  const matches = asked ? find(index, asked).filter((m) => named(m.feature)) : features.filter((f) => f.kind === 'place' && f.data.importance === 1).slice(0, 12).map((feature) => ({ feature, alias: undefined }));
   results = matches.map((m) => m.feature);
   active = asked && results.length ? 0 : -1;
   list.replaceChildren(
@@ -116,6 +123,7 @@ function newsItem(n: News) {
 function openNews() {
   closeOthers(closeNews);
   // On a first visit nothing is "since", so the latest work leads.
+  const news = newsNow();
   const line = firstVisit ? (news[0]?.release ?? 0) - 1 : since;
   const fresh = news.filter((n) => n.release > line), older = news.filter((n) => n.release <= line);
   panel.replaceChildren(
@@ -151,7 +159,7 @@ function announce() {
   firstVisit = kept === null;
   since = compareWith(kept, release);
   if (kept === null || kept > release) markSeen(release);
-  const n = news.filter((x) => x.release > since).length;
+  const n = newsNow().filter((x) => x.release > since).length;
   if (!n) return;
   newsButton.classList.add('fresh');
   note.replaceChildren(
@@ -178,7 +186,7 @@ const ui: Layer = {
     ctx = c;
     features = featuresOf(c.world);
     index = indexOf(features);
-    news = newsOf(c.world);
+    allNews = newsOf(c.world);
     over = c.world.regions.filter((r) => r.rings.length && r.type !== 'continent')
       .sort((a, b) => size(a.rings) - size(b.rings)); // the smallest one that holds the camera names the spot best
     root.replaceChildren(h('div', { class: 'top' }, h('div', { class: 'bar' }, h('div', { class: 'search' }, input, clear), slots.bar, newsButton), hours.box, list, slots.strip, where, note), card, panel);
@@ -186,6 +194,7 @@ const ui: Layer = {
     ctx.ui.append(root);
     const offs = [ctx.bus.on('select', ({ placeId }) => showCard(features.find((f) => f.kind === 'place' && f.data.id === placeId) ?? null))];
     offs.push(onOthersOpen(endSearch), onOthersOpen(closeNews), onOthersOpen(hours.close));
+    offs.push(story.on(() => { if (shownCard && !named(shownCard)) closeCard(); }));
     onOpenOther(showCard);
     addEventListener('keydown', onEscape);
     addEventListener('pointerdown', onPress, true);

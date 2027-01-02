@@ -80,7 +80,7 @@ export class Panel {
     this.sheet.replaceChildren(
       h('header', {}, h('h2', { tabindex: '-1' }, 'Journeys'), h('button', { class: 'icon', 'aria-label': 'Close', onclick: this.closeSheet }, '\u2715')),
       h('div', { class: 'body' },
-        h('p', {}, 'Follow someone\u2019s road through one book. Journeys give the story away, so you see only the books you have finished.'),
+        h('p', {}, 'Follow someone\u2019s road through one book. Journeys give the story away, so you see only the books you have finished, or opened in the story\u2019s time. The world changes with them on the way.'),
         pick('I have finished', [['', upTo ? 'No book yet' : 'Choose a book'], ...NOVELS.map((b): [string, string] => [b, titleOf(b)])], upTo ?? '', (v) => {
           setReadUpTo(v || null);
           this.book = null;
