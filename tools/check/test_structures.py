@@ -108,7 +108,7 @@ def to_build(plan, known):
     jobs = plan["jobs"]
     out = repeats([j["id"] for j in jobs]) + repeats([i["id"] for j in jobs for i in j["items"]])
     for j in jobs:
-        out += [f"{j['id']}: no job {a}" for a in j.get("after", []) if a not in {x["id"] for x in jobs}]
+        out += [f"{j['id']}: no job {a} ranked above it" for a in j.get("after", []) if a not in {x["id"] for x in jobs[:jobs.index(j)]}]
         out += ([] if j["size"] in SIZES else [f"{j['id']}: size {j['size']}?"]) + wordy(j["id"], {k: v for k, v in j.items() if k != "items"})
         for i in j["items"]:
             at = i["id"]

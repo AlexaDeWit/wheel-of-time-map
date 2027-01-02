@@ -11,6 +11,9 @@ const text = (path) => readFileSync(join(root, path), 'utf8');
 const json = (path) => JSON.parse(text(path));
 const files = (dir, wanted) => readdirSync(join(root, dir), { recursive: true }).filter((f) => wanted.test(f)).sort().map((f) => `${dir}/${f}`);
 
+/** The same test as in plan.ts: a ruin's layout names its own models, and its catalogue isn't drawn. */
+const ruined = (p) => p.type === 'ruin' || ['ruined', 'destroyed'].includes(p.status);
+
 /** Every model of the kits, and which of them the map draws. */
 async function models(list) {
   const server = await createServer({ root, configFile: false, server: { middlewareMode: true, hmr: false, ws: false }, appType: 'custom', optimizeDeps: { noDiscovery: true }, logLevel: 'error' });
@@ -21,7 +24,7 @@ async function models(list) {
     const stands = new Set(Object.values(LONE).flatMap((l) => l.stands.map(([id]) => id)));
     for (const place of new Set(buildings.map((b) => b.place))) {
       const p = places.get(place);
-      if (p && isTown(p)) for (const a of towns.addressed(p)) stands.add(a.id);
+      if (p && isTown(p) && !ruined(p)) for (const a of towns.addressed(p)) stands.add(a.id);
     }
     for (const sides of Object.values(towns.GATES)) for (const g of Object.values(sides).flat()) stands.add(g.id);
     const left = new Set();
@@ -32,7 +35,7 @@ async function models(list) {
     // Some kits reach the map another way, unless a job says that a model of theirs doesn't.
     const waiting = new Set([...left, ...list.jobs.flatMap((j) => j.items.flatMap((i) => i.builds ?? []))]);
     for (const k of allKits) if (k.id in list.elsewhere) for (const b of k.buildings) if (!waiting.has(b.id)) stands.add(b.id);
-    return { buildings: new Set(buildings.map((b) => b.id)), stands, houses: allKits.filter((k) => k.houses?.length).map((k) => [k.name, k.houses.length]) };
+    return { buildings: new Set(buildings.map((b) => b.id)), stands, unseen: new Set(allKits.filter((k) => k.id in list.elsewhere).flatMap((k) => k.buildings.map((b) => b.id))), houses: allKits.filter((k) => k.houses?.length).map((k) => [k.name, k.houses.length]) };
   } finally {
     await server.close();
   }
@@ -48,9 +51,13 @@ function story() {
 }
 
 /** An item whose models all stand is on the map. Everything else about a state is written by hand. */
-export function recount(item, { buildings, stands }) {
+function recount(item, { buildings, stands, unseen }) {
   if (!item.builds) return item;
-  const state = item.builds.every((b) => stands.has(b)) ? 'map' : item.builds.some((b) => buildings.has(b)) ? 'gallery' : 'missing';
+  const wrong = item.builds.filter((b) => !buildings.has(b));
+  if (wrong.length) throw new Error(`${item.id} builds ${wrong.join(', ')}, which no kit has`);
+  // We can't see whether the kits under `elsewhere` are drawn, so there a state set by hand counts.
+  if (item.state === 'map' && item.builds.every((b) => stands.has(b) || unseen.has(b))) return item;
+  const state = item.builds.every((b) => stands.has(b)) ? 'map' : 'gallery';
   return { ...item, state, level: state === 'map' ? Math.max(item.level, 2) : Math.min(item.level, 1) };
 }
 

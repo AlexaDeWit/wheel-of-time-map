@@ -2,7 +2,7 @@
 
 Made by `node tools/order/to_build.mjs` from `research/to-build.json`, which has the details: what, where, when, and the chapters to read. Don't edit this page.
 
-80 jobs hold 427 things: 365 to make, 33 that stand only in the gallery, and 29 that stand on the map, 28 of them with a next step written down. Of 384 finished models, 322 are on the map.
+80 jobs hold 427 things: 364 to make, 34 that stand only in the gallery, and 29 that stand on the map, 29 of them with a next step written down. Of 384 finished models, 320 are on the map.
 
 ## Levels
 
@@ -52,7 +52,7 @@ Once everything on the list stands, the work goes in rounds. Each round takes wh
 | 30 | **Furnish Fal Dara and raise Fal Moran** `fal-dara` | 5 | middling | 115 |  |
 | 31 | **Bring Salidar back to life** `salidar` | 3 | middling | 67 |  |
 | 32 | **Fill Malden with the Shaido** `malden` | 3 | middling | 49 |  |
-| 33 | **Put mills, kilns and workshops to work** `mills-and-trades` | 9 | large | 17 |  |
+| 33 | **Put mills, kilns and workshops to work** `mills-and-trades` | 9 | large | 13 |  |
 | 34 | **Fill the markets with each land’s goods** `goods-and-markets` | 5 | middling | 49 |  |
 | 35 | **Fill out Altara and Murandy** `needs-altara-murandy` | 4 | middling | ours | `town-parts` |
 | 36 | **Change the weather and the land with the years** `weather-of-the-story` | 6 | large | 27 |  |
@@ -99,7 +99,7 @@ Once everything on the list stands, the work goes in rounds. Each round takes wh
 | 77 | **Show the other worlds behind a door** `otherworlds` | 4 | large | 120 | `ways` |
 | 78 | **Give villages that are only names a reason to exist** `unnamed-villages` | 2 | large | 6 |  |
 | 79 | **Shape the empty countries** `open-country` | 7 | large | 20 |  |
-| 80 | **Let the map go back before the story** `earlier-ages` | 4 | large | 25 |  |
+| 80 | **Let the map go back before the story** `earlier-ages` | 5 | large | 43 |  |
 
 ## These can run side by side
 
@@ -146,6 +146,7 @@ They share no folder and wait for nothing. All of them may add a line to `addres
 - Fal Dara’s Waygate (level 2). Break it open in EotW 45 and wall it up after.
 - The Silver Circuit, and the other race courses outside the wall (level 2). Add the crowd, the horses and the courses beside it.
 - The Maule: muddy lanes of warehouses, taverns and clogs (level 2). Lay it out by hand with its inns, the knocking shop signs and the docks beyond.
+- Mills on streams (level 2). Thane’s mill and country mills stand. Let their wheels turn, and give each land its own.
 - Harad Dakar, a capital carried off for its stone (level 2). It is laid out as any ruined city. Leave little but outlines and a few blocks.
 - Farms and hedgerows of the Caemlyn Road, as in EotW 31 to 34 (level 2). Match the told stops, the haystacks and the hedge Rand slept under.
 
@@ -157,4 +158,4 @@ Almoth Plain 2, Malkier 2, Maerone 3, Shienar 3, The Two Rivers 3, The Black Tow
 
 ## Models on no list
 
-None. Every model is on the map or in a job.
+They are in the gallery, not on the map, and no job has them: `shadar-logoth-mashadar`.
