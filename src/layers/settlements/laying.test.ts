@@ -1,0 +1,72 @@
+// That the stones and the things on a town's streets lie where they should: on the streets, clear of houses and of each other.
+import { describe, expect, it } from 'vitest';
+import type { Place } from '../../contracts';
+import { Way } from '../../core/ways';
+import { THINGS, type Thing } from '../../kits/streets/things';
+import { boxes, laySteps, paves, stonesOfDistrict, thingsIn } from './laying';
+import { madeOf, stonesIn } from './paved';
+import { planTown, type Part, type Setting } from './plan';
+import { Walkable, walkOf } from './spot';
+
+const all = <T>(steps: Generator<unknown, T>): T => { for (;;) { const s = steps.next(); if (s.done) return s.value; } };
+const place = (o: Partial<Place>) => ({ id: 'somewhere', name: 'Somewhere', type: 'town', region: null, pos: [0, 0], importance: 3, status: 'inhabited', culture: 'andoran', ...o }) as Place;
+const open: Setting = { roads: [0, 2.5], blocked: (x, z) => x < -700 && z > 400 };
+const made = (p: Place) => { const town = planTown(p, open), houses = new Walkable(walkOf(town)); return { town, houses, laying: all(laySteps(p, town, (x, z, r) => houses.solid(x, z, r)))! }; };
+const ALL = { x0: -5000, z0: -5000, x1: 5000, z1: 5000 };
+const key = (p: Part) => `${p.shape} ${p.x.toFixed(3)} ${p.z.toFixed(3)}`;
+
+describe.each([['baerlon', 'town', 'andoran'], ['falme', 'town', 'toman-head'], ['darein', 'village', 'tar-valon'], ['fal-dara', 'fortress', 'shienaran']])('the streets of %s', (id, type, culture) => {
+  const p = place({ id, type: type as Place['type'], culture }), { town, houses, laying } = made(p), stones = all(stonesOfDistrict(laying, ALL, town)), beds = stones.filter((s) => !/:(kerb|drain|weeds)$/.test(s.shape));
+  const paved = laying.stretches.filter((s) => s.stones);
+  it('have stones, on paved ground and on dry land alone', () => {
+    expect(beds.length).toBeGreaterThan(300);
+    for (const b of beds) {
+      expect(open.blocked(b.x, b.z)).toBe(false);
+      expect(laying.squares.some((q) => Math.hypot(q.x - b.x, q.z - b.z) < (q.w + q.d) / 2) || paved.some((s) => s.way.off(b.x, b.z) < s.width / 2), key(b)).toBe(true);
+    }
+    for (const s of town.streets) expect(s.way === Way.Paved, `${s.width}`).toBe(!!stonesIn(p, s));
+  });
+  it('have hardly a bed that lies on another', () => {
+    let over = 0;
+    const by = [...beds].sort((a, b) => a.x - b.x);
+    for (let i = 0; i < by.length; i++) for (let j = i + 1; j < by.length && by[j].x - by[i].x < 4; j++) if (Math.hypot(by[i].x - by[j].x, by[i].z - by[j].z) < Math.min(by[i].w, by[i].d, by[j].w, by[j].d) * 0.45) over++;
+    expect(over / beds.length).toBeLessThan(0.004);
+  });
+  it('are the same however the town is cut up', () => {
+    const cut = [[-5000, 0], [0, 5000]].flatMap(([x0, x1]) => [[-5000, 130], [130, 5000]].flatMap(([z0, z1]) => all(stonesOfDistrict(laying, { x0, z0, x1, z1 }, town)))).map(key).sort();
+    expect(cut).toEqual(stones.map(key).sort());
+    expect(paves(laying, ALL)).toBe(true);
+    expect(paves(laying, { x0: 9000, z0: 9000, x1: 9900, z1: 9900 })).toBe(false);
+  });
+  it('have things along them, clear of houses, and room in the middle', () => {
+    expect(laying.things.length).toBeGreaterThan(30);
+    for (const t of laying.things) {
+      const { deep } = THINGS[t.name] as Thing;
+      expect(houses.solid(t.x, t.z, deep / 2), t.name).toBe(false);
+      for (const s of laying.stretches) expect(s.way.off(t.x, t.z), `${t.name} on a street of ${s.width}`).toBeGreaterThan(s.width / 2 - Math.max(deep / 2 + 0.6, s.width * 0.2));
+    }
+    const parts = all(thingsIn(laying, ALL));
+    expect(parts.length).toBeGreaterThan(laying.things.length);
+    expect(parts.every((q) => q.root && [q.x, q.z, q.up].every(Number.isFinite))).toBe(true);
+    const walk = new Walkable(walkOf({ ...town, solid: [...town.solid ?? [], ...boxes(laying)] }));
+    expect(laying.things.every((t) => walk.solid(t.x, t.z))).toBe(true);
+    expect(walk.spot(0, 0)).not.toBeNull();
+  });
+});
+
+describe('what a street is made of', () => {
+  const street = (width: number) => ({ pts: [[0, 0], [50, 0], [100, 0]] as [number, number][], width, canal: false }), way = (o: Partial<Place>, width: number, inner = false) => madeOf(place(o), [street(width)], () => inner)[0].way;
+  it('follows the books where they tell', () => {
+    expect([way({ id: 'baerlon' }, 30), way({ id: 'baerlon' }, 14)]).toEqual([Way.Paved, Way.Dirt]);
+    expect([way({ id: 'jurador', culture: 'altaran' }, 30), way({ id: 'jurador', culture: 'altaran' }, 14)]).toEqual([Way.Paved, Way.Paved]);
+    expect(way({ id: 'maerone', culture: 'cairhienin', type: 'village' }, 30)).toBe(Way.Dirt);
+    expect(way({ id: 'bandar-eban', culture: 'domani', type: 'city' }, 46)).toBe(Way.Dirt);
+    expect([way({ id: 'lugard', culture: 'murandian', type: 'city' }, 46), way({ id: 'lugard', culture: 'murandian', type: 'city' }, 46, true)]).toEqual([Way.Dirt, Way.Paved]);
+  });
+  it('is dirt in a village, and is left as the plan has it', () => {
+    expect(way({ type: 'village' }, 30)).toBe(Way.Dirt);
+    expect(madeOf(place({}), [{ ...street(40), way: Way.Dirt }])[0].way).toBe(Way.Dirt);
+    expect(stonesIn(place({}), { ...street(40), way: Way.Dirt })).toBeNull();
+    expect(stonesIn(place({ status: 'destroyed' }), street(40))).toBeNull();
+  });
+});

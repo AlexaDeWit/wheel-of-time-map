@@ -19,6 +19,15 @@ export const isGround = (p: Part) => p.use === Use.Ground && (p.shape === 'floor
 /** Feet by which pieces of one floor reach over each other, so that no soft edge shows between them. */
 const LAP = 7;
 
+/** The smooth line of a way through a town, in as many pieces as water and the edge of its ground leave. */
+export function runs(town: Pick<Town, 'blocked' | 'floored'>, pts: readonly P2[]): XY[][] {
+  const out: XY[][] = [];
+  let run: XY[] = [];
+  const end = () => { if (run.length > 1) out.push(run); run = []; };
+  for (const p of rounded(pts)) if (town.blocked(p[0], p[1]) || town.floored?.(p[0], p[1]) === false) end(); else run.push(p);
+  end();
+  return out;
+}
 /** Six numbers a shape: see SHAPE in core/ways.ts. */
 export function* paintSteps(town: Pick<Town, 'radius' | 'urban' | 'parts' | 'streets' | 'lanes' | 'blocked' | 'floored'>): Generator<void, Float32Array<ArrayBuffer>> {
   const out: number[] = [], rows = new Map<string, Part[]>();
@@ -47,10 +56,7 @@ export function* paintSteps(town: Pick<Town, 'radius' | 'urban' | 'parts' | 'str
   }
   // A great city has tens of thousands of stretches, so its streets bend in fewer and longer ones.
   const lay = ({ pts, width, way, over }: Lane) => {
-    let run: XY[] = [];
-    const end = () => { if (run.length > 1) thinned(run, width, codeOf(way, { over }), out, town.radius > 3000 ? width * 0.1 : undefined); run = []; };
-    for (const p of rounded(pts)) if (town.blocked(p[0], p[1]) || town.floored?.(p[0], p[1]) === false) end(); else run.push(p);
-    end();
+    for (const run of runs(town, pts)) thinned(run, width, codeOf(way, { over }), out, town.radius > 3000 ? width * 0.1 : undefined);
   };
   for (const s of town.streets) { if (++n % 20 === 0) yield; if (!s.canal) lay({ ...s, way: s.way ?? Way.Dirt }); }
   for (const l of town.lanes) { if (++n % 20 === 0) yield; lay(l); }

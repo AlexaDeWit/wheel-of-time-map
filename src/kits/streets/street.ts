@@ -21,28 +21,43 @@ export interface Street {
   but?: (s: number, side: -1 | 1) => boolean;
 }
 /** What the things along a street stand on: a little lower than the tops of its stones, so that none seems to hover. */
-const standing = (stones: Stones | null) => (stones ? KINDS[stones.kind].rise * 0.8 : 0.04);
+export const standing = (stones: Stones | null) => (stones ? KINDS[stones.kind].rise * 0.8 : 0.04);
 
 /** Puts one thing down at a point, with its front turned to the line. It follows the ground under it. */
 export function at(b: Raise, name: ThingName, people: People, x: number, z: number, turn: number, y = 0) { (THINGS[name] as Thing).put(b.apart(x, z, turn).from(0, y, 0), WAYS[people]); }
 
-/** Paves a street and puts things along it. Gives back the stones' pieces. */
-export function street(b: Raise, { people, quarter, line, width, stones = stonesOf(people, quarter), life, busy = 0.6, only, but = () => false }: Street): Laid[] {
-  const ways: Ways = WAYS[people], way = new Line(line, width), laid = stones ? pave(b, way, width, stones) : [], y = standing(stones);
-  const edge = width / 2 - 0.4, every = ways.lamps, lamp: ThingName = people === 'tar-valon' || people === 'cairhienin' ? 'tall-lamp' : 'lamp', lamps: { s: number; side: -1 | 1 }[] = [];
-  if (every && stonesOf(people, quarter)) { const n = Math.max(1, Math.round(way.length / every)) * 2; for (let i = 0; i < n; i++) lamps.push({ s: ((i + 0.5) * way.length) / n, side: i % 2 ? 1 : -1 }); }
-  const put = (name: ThingName, s: number, side: -1 | 1) => { const p = way.beside(s, side * (edge - (THINGS[name] as Thing).deep / 2)); at(b, name, people, p.x, p.z, p.turn, y); };
+/** A thing beside a street: where its middle stands, and its turn, which faces it to the street. */
+export interface Beside { name: ThingName; s: number; side: -1 | 1; x: number; z: number; turn: number }
+export interface Along extends Pick<Street, 'people' | 'width' | 'life' | 'busy' | 'only' | 'but'> {
+  way: Line; rng: () => number;
+  /** Has it lamps, if its people light their streets? */
+  lit: boolean;
+  /** Nothing takes more than this much of either side, in feet. */
+  most?: number;
+}
+/** What stands along a street, without putting it there. */
+export function along({ people, width, way, rng, life, busy = 0.6, only, but = () => false, lit, most = Infinity }: Along): Beside[] {
+  const ways: Ways = WAYS[people], out: Beside[] = [], edge = width / 2 - 0.4, every = ways.lamps, lamp: ThingName = people === 'tar-valon' || people === 'cairhienin' ? 'tall-lamp' : 'lamp', lamps: { s: number; side: -1 | 1 }[] = [];
+  const stock = life === 'none' ? [] : ways[life].filter((n) => (THINGS[n] as Thing).deep <= most);
+  if (every && lit) { const n = Math.max(1, Math.round(way.length / every)) * 2; for (let i = 0; i < n; i++) lamps.push({ s: ((i + 0.5) * way.length) / n, side: i % 2 ? 1 : -1 }); }
+  const put = (name: ThingName, s: number, side: -1 | 1) => out.push({ name, s, side, ...way.beside(s, side * (edge - (THINGS[name] as Thing).deep / 2)) });
   for (const { s, side } of lamps) if (!but(s, side)) put(lamp, s, side);
-  if (life === 'none') return laid;
+  if (!stock.length) return out;
   for (const side of only ? [only] : ([-1, 1] as const)) {
     let last = '';
-    for (let s = 1.5 + 6 * b.rng(); s < way.length - 3;) {
-      const name = b.pick(ways[life]) as ThingName, { long } = THINGS[name] as Thing, mid = s + long / 2;
-      if (name === last && ways[life].some((n) => n !== last)) { s += 0.5; last = ''; continue; }
+    for (let s = 1.5 + 6 * rng(); s < way.length - 3;) {
+      const name = stock[Math.floor(rng() * stock.length)], { long } = THINGS[name] as Thing, mid = s + long / 2;
+      if (name === last && stock.some((n) => n !== last)) { s += 0.5; last = ''; continue; }
       if (s + long > way.length - 1) break;
-      if (b.rng() > busy || but(mid, side) || but(s, side) || but(s + long, side) || lamps.some((l) => l.side === side && Math.abs(l.s - mid) < long / 2 + 2)) { s += 4; continue; }
-      put(name, mid, side); last = name; s += long + b.between(0.8, 5);
+      if (rng() > busy || but(mid, side) || but(s, side) || but(s + long, side) || lamps.some((l) => l.side === side && Math.abs(l.s - mid) < long / 2 + 2)) { s += 4; continue; }
+      put(name, mid, side); last = name; s += long + 0.8 + 4.2 * rng();
     }
   }
+  return out;
+}
+/** Paves a street and puts things along it. Gives back the stones' pieces. */
+export function street(b: Raise, { people, quarter, line, width, stones = stonesOf(people, quarter), ...rest }: Street): Laid[] {
+  const way = new Line(line, width), laid = stones ? pave(b, way, width, stones) : [], y = standing(stones);
+  for (const t of along({ ...rest, people, width, way, rng: b.rng, lit: !!stonesOf(people, quarter) })) at(b, t.name, people, t.x, t.z, t.turn, y);
   return laid;
 }
