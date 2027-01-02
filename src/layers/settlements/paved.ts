@@ -19,7 +19,9 @@ const st = (kind: Stones['kind'], [mat, shade]: typeof GRAY, wear: number, more:
 /** Towns of which the books tell more: the stones of their broad streets and of their lanes, or null for dirt. */
 const TOLD: Record<string, { broad: Stones | null; lanes: Stones | null }> = {
   // Stone-paved, every street that is seen: TDR 11, TPoD 30, CoT 26, TFoH 39. Of what stones is a guess.
-  darein: both(st('fist', GRAY, 0.3)), abila: both(st('sett', GRAY, 0.35)), 'so-habor': both(st('fist', GRAY, 0.6)), samara: both(st('fist', GRAY, 0.7)),
+  darein: both(st('fist', GRAY, 0.3)), abila: both(st('sett', GRAY, 0.35)), 'so-habor': both(st('fist', GRAY, 0.6)),
+  // Its narrow streets have rounded stones (TFoH 39, 40). What its broad ones have is a guess.
+  samara: { broad: st('fist', GRAY, 0.7), lanes: st('cobble', GRAY, 0.7) },
   // Granite slabs, worn by generations (TFoH 9).
   mardecin: both(st('flag', GRANITE, 0.7)),
   // Stone-paved, most of them wide (CoT 29, KoD 6).
@@ -51,9 +53,13 @@ export function stonesIn(place: Where, { width, quarter, way, canal }: Pick<Stre
   if (told) return width >= BROAD ? told.broad : told.lanes;
   return stonesOf(people, quarter ?? quarterOf(place, width, false));
 }
+/** Cities whose stones begin at the gates of the inner city, with mud outside (Tear: TDR 50, TSR 13, 18). */
+const MUD: ReadonlySet<string> = new Set(['tear-city']);
+/** Towns whose cobbles give way to dirt at the edge (TGH 29, 45): from this share of the way out, and the broad streets go on. */
+const EDGE: Record<string, number> = { falme: 0.8 };
 /** The quarter that a street belongs to, as far as its paving goes. */
-export function quarterOf({ type }: Pick<Place, 'type'>, width: number, inner: boolean): Quarter {
-  return type === 'city' ? (inner ? 'inner' : 'city') : type === 'town' || type === 'fortress' ? (width >= BROAD ? 'city' : 'outer') : 'village';
+export function quarterOf({ id, type }: Pick<Place, 'id' | 'type'>, width: number, inner: boolean): Quarter {
+  return type === 'city' ? (inner ? 'inner' : MUD.has(id) ? 'outer' : 'city') : type === 'town' || type === 'fortress' ? (width >= BROAD ? 'city' : 'outer') : 'village';
 }
 /** What a town's squares are paved with is what its broadest street would be. */
 export const SQUARE: Pick<Street, 'width' | 'quarter' | 'canal'> = { width: 99, canal: false, quarter: 'city' };
@@ -61,7 +67,10 @@ export const SQUARE: Pick<Street, 'width' | 'quarter' | 'canal'> = { width: 99, 
 const LIGHT: Record<string, number> = { whitestone: 0.95, [YELLOW[0]]: 0.55 };
 export const lightOf = (stones: Stones | null): number | undefined => (stones ? Math.min(0.95, (stones.shade ?? 1) * (LIGHT[stones.mat] ?? 1)) : undefined);
 /** Says of each street what it is made of, where its plan doesn't. */
-export const madeOf = (place: Where, streets: readonly Street[], inner: (x: number, z: number) => boolean = () => false): Street[] => streets.map((s) => {
-  const [x, z] = s.pts[s.pts.length >> 1], quarter = s.quarter ?? quarterOf(place, s.width, inner(x, z)), stones = stonesIn(place, { ...s, quarter });
-  return s.canal ? s : { ...s, quarter, way: s.way ?? (stones ? Way.Paved : Way.Dirt), stone: lightOf(stones) };
-});
+export function madeOf(place: Where, streets: readonly Street[], inner: (x: number, z: number) => boolean = () => false): Street[] {
+  const middle = ({ pts }: Street) => pts[pts.length >> 1], edge = place.id in EDGE ? EDGE[place.id] * Math.max(...streets.map((s) => Math.hypot(...middle(s)))) : Infinity;
+  return streets.map((s) => {
+    const [x, z] = middle(s), quarter = s.quarter ?? quarterOf(place, s.width, inner(x, z)), stones = s.width < BROAD && Math.hypot(x, z) > edge ? null : stonesIn(place, { ...s, quarter });
+    return s.canal ? s : { ...s, quarter, way: s.way ?? (stones ? Way.Paved : Way.Dirt), stone: lightOf(stones) };
+  });
+}

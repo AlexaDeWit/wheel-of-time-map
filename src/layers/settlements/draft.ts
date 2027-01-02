@@ -4,7 +4,7 @@
 import { FEET_PER_MILE, type Place } from '../../contracts';
 import { blocks, loose } from './blocks';
 import { closeUp, floorSteps, type Cell, type Floored } from './close';
-import { boxes, laySteps, paves, stonesOfDistrict, thingsIn, type Laying } from './laying';
+import { boxes, laySteps, paves, reached, stonesOfDistrict, thingsIn, type Laying } from './laying';
 import { countrySteps, type Spot } from './country';
 import { sector, SECTORS } from './footprint';
 import { isGround, paintSteps } from './paint';
@@ -103,7 +103,7 @@ export class Draughtsman {
 
   /** Sorts a plan's parts into districts. Fields go into larger ones. */
   private *split({ plan, laying, districts }: Kept, size: number, distant = false): Generator<void, DistrictNumbers[]> {
-    const by = new Map<string, Square & { part: Part[]; homes: Home[]; details: Part[]; /** Has it some of the town's floor? */ floor?: true }>(), out: DistrictNumbers[] = [];
+    const by = new Map<string, Square & { part: Part[]; homes: Home[]; details: Part[]; /** Has it some of the town's floor? */ floor?: true; /** Does anything stand by its streets? */ things?: true }>(), out: DistrictNumbers[] = [];
     const find = (x: number, z: number, step: number) => {
       const i = Math.floor(x / step), j = Math.floor(z / step), key = `${step}/${i}/${j}`;
       let c = by.get(key);
@@ -114,7 +114,8 @@ export class Draughtsman {
     for (const p of plan.parts) { if (++n % 2000 === 0) yield; const to = find(p.x, p.z, p.use === Use.Field ? size * 6 : size); if (isGround(p)) to.floor = true; else to.part.push(p); }
     for (const h of plan.homes) { if (++n % 2000 === 0) yield; find(h.x, h.z, size).homes.push(h); }
     for (const p of plan.details) { if (++n % 2000 === 0) yield; find(p.x, p.z, size).details.push(p); }
-    for (const { part, homes, details, floor, ...square } of by.values()) {
+    if (laying) reached(laying, size / 4, (x, z, thing) => { if (plan.blocked(x, z)) return; const c = find(x, z, size); if (thing) c.things = true; });
+    for (const { part, homes, details, floor, things, ...square } of by.values()) {
       yield;
       const rest = part.filter((p) => p.use === Use.House && !p.home).map((p): Part => ({ ...p, use: Use.Wall, order: 0 }));
       rest.push(...details);
@@ -125,7 +126,7 @@ export class Draughtsman {
       districts.push({ ...square, homes, rest });
       part.push(...more);
       const sent = distant ? part.filter((p) => p.use !== Use.House && p.use !== Use.Quarter) : part;
-      out.push({ ...square, far: yield* numberSteps(sent, this.keys, this.mats), houses, fields, ground, others, amount, lived: homes.length > 0 || details.length > 0 || (plan.urban && !!floor), paved: !!laying && paves(laying, cellOf(square)) });
+      out.push({ ...square, far: yield* numberSteps(sent, this.keys, this.mats), houses, fields, ground, others, amount, lived: homes.length > 0 || details.length > 0 || !!things || (plan.urban && !!floor), paved: !!laying && paves(laying, cellOf(square)) });
     }
     return out;
   }

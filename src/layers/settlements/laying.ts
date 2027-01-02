@@ -88,7 +88,7 @@ export function* laySteps(place: Place, town: Town, solid: (x: number, z: number
   if (chief && town.urban) for (const p of town.parts) if (p.mat === PAVING && isGround(p)) squares.push({ x: p.x, z: p.z, turn: p.turn, w: p.w, d: p.d, stones: { ...chief, kerb: undefined, drain: undefined, ...(Math.min(p.w, p.d) > 260 && { kind: 'block' }) }, seed: hashText(`${place.id} square ${p.x | 0}`) });
   const named = (town.named ?? []).map((p) => ({ ...p, c: Math.cos(p.turn), s: Math.sin(p.turn) }));
   const kept = (x: number, z: number, room: number) => named.some((p) => Math.abs((x - p.x) * p.c + (z - p.z) * p.s) < p.w / 2 + room && Math.abs((z - p.z) * p.c - (x - p.x) * p.s) < p.d / 2 + room);
-  const stand = (way: Line, width: number, seed: number, life: 'trade' | 'home' | 'none', busy: number, lit: boolean, stones: Stones | null, clear: (x: number, z: number) => boolean, only?: 1) => {
+  const stand = (way: Line, width: number, seed: number, life: 'trade' | 'home' | 'none', busy: number, lit: boolean, stones: Stones | null, clear: (x: number, z: number) => boolean, only?: -1) => {
     const most = Math.min(STRIP, width * SHARE), up = standing(stones);
     for (const t of along({ way, width, people, life, busy, lit, only, most, rng: seeded(seed), but: (s, side) => { const p = way.beside(s, side * (width / 2 - most / 2)); return !clear(p.x, p.z) || kept(p.x, p.z, CROSSING); } })) {
       const { long, deep } = THINGS[t.name] as Thing, c = Math.cos(t.turn), s = Math.sin(t.turn);
@@ -106,14 +106,20 @@ export function* laySteps(place: Place, town: Town, solid: (x: number, z: number
   // Markets stand round the edge of a square and look inwards.
   for (const q of squares) {
     yield;
-    const c = Math.cos(q.turn), s = Math.sin(q.turn), put = (u: number, v: number): P2 => [q.x + u * c - v * s, q.z + u * s + v * c], u = q.w / 2 - 16, v = q.d / 2 - 16;
-    if (Math.min(u, v) < 40) continue;
-    for (const [i, [a, b]] of ([[[-u, -v], [u, -v]], [[u, -v], [u, v]], [[u, v], [-u, v]], [[-u, v], [-u, -v]]] as const).entries()) stand(new Line([put(...a), put(...b)], 20), 36, q.seed + i, 'trade', 0.45, false, q.stones, (x, z) => !near.on(x, z, () => CROSSING), 1);
+    const c = Math.cos(q.turn), s = Math.sin(q.turn), put = (u: number, v: number): P2 => [q.x + u * c - v * s, q.z + u * s + v * c], u = q.w / 2 - 30, v = q.d / 2 - 30; // stalls stand with their backs to the edge, 12 ft from it, and none reaches into a corner
+    if (Math.min(u, v) < 26) continue;
+    for (const [i, [a, b]] of ([[[-u, -v], [u, -v]], [[u, -v], [u, v]], [[u, v], [-u, v]], [[-u, v], [-u, -v]]] as const).entries()) stand(new Line([put(...a), put(...b)], 20), 36, q.seed + i, 'trade', 0.45, false, q.stones, (x, z) => !near.on(x, z, () => CROSSING), -1);
   }
   return { near, people, stretches, squares, things };
 }
 const within = (q: Square, x: number, z: number, more: number) => { const c = Math.cos(q.turn), s = Math.sin(q.turn); return Math.abs((x - q.x) * c + (z - q.z) * s) < q.w / 2 + more && Math.abs((z - q.z) * c - (x - q.x) * s) < q.d / 2 + more; };
 
+/** Calls back with points all over what has stones, and with each thing: a part of town that has nothing else needs a district for them. */
+export function reached({ stretches, squares, things }: Laying, step: number, at: (x: number, z: number, thing: boolean) => void) {
+  for (const { way, width, stones } of stretches) if (stones) for (const s of way.steps(step)) for (const u of [-0.45, 0.45]) { const p = way.beside(s, u * width); at(p.x, p.z, false); }
+  for (const q of squares) at(q.x, q.z, false);
+  for (const t of things) at(t.x, t.z, true);
+}
 /** The boxes of what stands by the streets, for whoever walks there. */
 export const boxes = ({ things }: Laying) => things.map(({ name, x, z, turn }) => { const { long, deep } = THINGS[name] as Thing; return { x, z, turn, w: long, d: deep }; });
 /** Has a district any stones? */
