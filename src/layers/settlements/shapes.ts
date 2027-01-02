@@ -171,13 +171,6 @@ const build = {
     }
     return s;
   },
-  /** A sheep, cow or horse, or a goose if small: a body on legs with its head at the +x end. */
-  beast: () => {
-    const s = new Sheet().box(-0.42, -0.4, 0.26, 0.4, 0.36, 0.86).box(0.22, -0.24, 0.5, 0.24, 0.56, 1);
-    s.quad([-0.42, 0.36, 0.4], [-0.42, 0.36, -0.4], [0.26, 0.36, -0.4], [0.26, 0.36, 0.4]);
-    for (const x of [-0.34, 0.16]) for (const z of [-0.26, 0.26]) s.box(x - 0.05, z - 0.1, x + 0.05, z + 0.1, 0, 0.36, false);
-    return s;
-  },
   front1: front(1), front2: front(2), front3: front(3), front4: front(4),
   /** A flat strip: water in a canal, or paving. */
   strip: () => new Sheet().quad([-0.5, 1, 0.5], [0.5, 1, 0.5], [0.5, 1, -0.5], [-0.5, 1, -0.5]),

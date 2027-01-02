@@ -1,6 +1,7 @@
 // Ghealdan's own parts. From the books: gray stone under slate, tile or thatch, scrollwork on the eaves and gables of the
 // best houses, wide windows there and narrow ones in a village inn, long narrow barns and high stone pens for goats.
 // Mullions, hoods and doorways follow old upland stone farmhouses (see SAYS in build.ts). The scrolls are ours.
+import { still } from '../beasts/still';
 import type { Form, Forms } from '../format';
 import { parts as andor } from '../andor/parts';
 import { parts as altara } from '../altaran/parts';
@@ -109,15 +110,6 @@ const porch = (m: Model, rich: boolean) => {
   for (const s of [-1, 1]) for (let j = 0; j < 6; j++) { const w = j % 2 ? 0.9 : 1.3; m.at(1.02 + 0.1 * chance(j, s + 40)).slab(s < 0 ? -W - 0.05 : W - w, j * 1.35, D, s < 0 ? -W + w : W + 0.05, j * 1.35 + 1.28, D + 0.12); m.slab(s < 0 ? -o - 0.55 : o, j * 1.16, D, s < 0 ? -o : o + 0.55, j * 1.16 + 1.1, D + 0.2); }
   for (const s of [1, -1] as const) scroll(m, s * 0.62, 9.7, 0.6, s > 0 ? 3.1 : 0, s > 0 ? -1 : 1, D, D + 0.2, 12);
 };
-/** A goat, about to eat something. It looks along +x. */
-const goat = (m: Model, rich: boolean) => {
-  const n = rich ? 8 : 4, ring = (x: number, y: number, r: number, k = 1): V[] => Array.from({ length: n }, (_, i) => { const a = ((i + (rich ? 0 : 0.5)) / n) * 6.28319; return [x, y + r * k * Math.sin(a), r * 0.72 * Math.cos(a)]; });
-  const all = [ring(-1.5, 2.1, 0.25), ring(-1.2, 2.1, 0.62), ring(-0.2, 2.02, 0.72), ring(0.8, 2.15, 0.62), ring(1.25, 2.5, 0.42), ring(1.75, 3.05, 0.27), ring(2, 3.2, 0.3), ring(2.55, 2.95, 0.14)], body = rich ? all : [1, 3, 6, 7].map((i) => all[i]);
-  for (let k = 1; k < body.length; k++) for (let i = 0; i < n; i++) { const j = (i + 1) % n; m.at(0.82 + 0.3 * Math.max(0, Math.sin(((i + 0.5) / n) * 6.283))).quad(body[k - 1][j], body[k - 1][i], body[k][i], body[k][j]); }
-  m.at(0.7); for (const [x, z] of [[-1.1, 0.3], [-1, -0.3], [0.75, 0.3], [0.95, -0.3]]) m.beam([x, 1.8, z], [x + (z > 0 ? 0.12 : -0.08), 0, z], 0.24, 0.24, false);
-  m.at(0.45); for (const z of [0.14, -0.14]) { m.beam([1.95, 3.4, z], [1.7, 3.9, z * 1.8], 0.14, 0.14, false).beam([1.7, 3.9, z * 1.8], [1.25, 4.05, z * 2.6], 0.1, 0.1, false); }
-  if (rich) m.at(0.8).beam([2.3, 2.85, 0], [2.25, 2.4, 0], 0.16, 0.1).at(0.9).beam([-1.5, 2.3, 0], [-1.8, 2.65, 0], 0.16).beam([1.9, 3.25, 0.25], [1.75, 3.15, 0.7], 0.1, 0.2).beam([1.9, 3.25, -0.25], [1.75, 3.15, -0.7], 0.1, 0.2);
-};
 
 /** A star of six points: two triangles, one over the other. */
 function star6(m: Model, x: number, y: number, r: number, at: (x: number, y: number) => V, side: 1 | -1 = 1) { m.at(1); for (const k of [0, 1]) { const p = (i: number): V => { const a = Math.PI / 2 + k * Math.PI / 3 + (i / 3) * 6.28319, [q, v, z] = at(x + r * Math.cos(a), y + r * Math.sin(a)); return [q, v, z + side * 0.01 * k]; }; if (side > 0) m.tri(p(0), p(1), p(2)); else m.tri(p(2), p(1), p(0)); } }
@@ -162,7 +154,7 @@ export const parts: Forms = {
     size: [11, 8, 0.15], stretch: 1.5, plain: 'bare', keep: 3,
     fine: (m) => { const top = (i: number) => (i % 12 ? 2 + 5.6 * Math.sin((i / 12) * Math.PI) * (0.55 + 0.45 * chance(i, 171)) : 0.4), x = (i: number) => -5.5 + (i * 11) / 12; for (let i = 0; i < 12; i++) m.at(1 + 0.25 * chance(i, 170)).quad([x(i), 0, 0.12], [x(i + 1), 0, 0.12], [x(i + 1), top(i + 1), 0.12], [x(i), top(i), 0.12]); },
   },
-  goat: { size: [4.4, 4.1, 1.1], stretch: 1.35, fine: (m) => goat(m, true), plain: (m) => goat(m, false) },
+  goat: still('goat', [4.4, 4.1, 1.1]),
   /** Old sailcloth or blanket tacked to a wall. */
   patch: {
     size: [7, 7, 0.4], stretch: 1.6,
