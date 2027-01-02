@@ -67,7 +67,7 @@ describe('grown tiles', () => {
   });
   it('follow the shore of a lake, and agree about it across an edge', () => {
     // One lake across the edge between two tiles of depth 4, which have it wherever a sample lies in the ring, as the bake does.
-    const ring: [number, number][] = [[-31, 200], [-3, 231], [9, 212], [40, 219], [22, 190], [3, 199], [1, 180]], water = { segments: new Float64Array(0), lakes: [{ ring, levelFt: 90 }] };
+    const ring: [number, number][] = [[-31.13, 200.07], [-3.11, 231.17], [9.03, 212.21], [40.19, 219.07], [22.23, 190.13], [3.17, 199.11], [1.07, 180.03]], water = { segments: new Float64Array(0), lakes: [{ ring, levelFt: 90 }] };
     const wet = (x: number, y: number) => ring.reduce((odd, [ax, ay], i) => { const [bx, by] = ring[(i + 1) % ring.length]; return ay > y !== by > y && x < ((bx - ax) * (y - ay)) / (by - ay) + ax ? !odd : odd; }, false);
     const at = (id: TileId, n: number) => { const s = tileSize(id.z), step = s / (N - 3); return [id.tx * s + ((n % N) - 1) * step, (id.ty + 1) * s - (Math.floor(n / N) - 1) * step] as const; };
     const baked = (tx: number): TileData => {
@@ -80,7 +80,7 @@ describe('grown tiles', () => {
       west = growTile(ids[0], west, false, undefined, water); east = growTile(ids[1], east, false, undefined, water);
       expectSameEdge(west, east, 1);
       const counts = [west, east].map(({ biome }, k) => biome.reduce((sum, b, n) => (b !== Biome.Lake ? sum : [sum[0] + 1, sum[1] + (wet(...at(ids[k], n)) ? 0 : 1)]), [0, 0]));
-      for (const [all, astray] of counts) { expect(all).toBeGreaterThan(0); expect(astray).toBeLessThan(3); } // at most the tip of land between two bays, thinner than the samples
+      for (const [all, astray] of counts) { expect(all).toBeGreaterThan(0); expect(astray).toBe(0); }
     }
   });
   it('meet a baked tile without a step', () => {
