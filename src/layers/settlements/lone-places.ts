@@ -39,7 +39,7 @@ export const LONE: Readonly<Record<string, Lone>> = {
   chaendaer: { radius: 150, from: [12000, 4000], stands: [['portal-stone-chaendaer', 0, 0, -1.4]] },
   // Two miles and more across, with Polov Heights beyond the river. What stands on it, and when, is in merrilor.ts, which measures
   // from the place itself; this is the middle of it all.
-  'field-of-merrilor': { radius: 16_500, from: [-5000, -4500], stands: [], visit: 'Stand on the field' },
+  'field-of-merrilor': { radius: 18_000, from: [-7000, -8500], stands: [], visit: 'Stand on the field' },
   'coremanda-arch': { radius: 130, stands: [['coremanda-arch', 0, 0, 0.5]] },
   'mountains-of-mist-ruins': { radius: 200, stands: [['mountains-of-mist-remains', 0, 0, 0.3]] },
   'shiotan-queen': { radius: 160, stands: [['shiotan-queen', 0, 0, 0]] },

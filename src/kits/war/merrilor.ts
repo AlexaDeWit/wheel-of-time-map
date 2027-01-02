@@ -96,7 +96,7 @@ export function palisade(b: Raise, from: number, to: number, hurt = 0) {
 /** Sharpened stakes on a low bank, along x, leaning out to +z. */
 export function stakes(b: Raise, from: number, to: number, keep = 1) {
   const n = Math.max(1, Math.round((to - from) / 24)), w = (to - from) / n;
-  for (let i = 0; i < n; i++) { if (b.rng() > keep) continue; const at = b.apart(from + (i + 0.5) * w, 0); lay(at, 'turf-wall', EARTH, 0, 0, 0, { size: [w, 6, 13], seen: 0, shade: b.between(0.92, 1.05) }); if (b.rng() < keep) lay(at, 'stakes', OAK, 0, 0, 0, { size: [w, 8.4, 9], seen: 2, shade: b.between(0.9, 1.1) }); }
+  for (let i = 0; i < n; i++) { if (b.rng() > keep) continue; const at = b.apart(from + (i + 0.5) * w, 0); lay(at, 'turf-wall', EARTH, 0, 0, 0, { size: [w, 6, 13], seen: 0, shade: b.between(0.92, 1.05) }); if (b.rng() < keep) lay(at, 'stakes', OAK, 0, 0, 0, { size: [w, 9.6, 10], seen: 2, shade: b.between(0.9, 1.1) }); }
 }
 /** One dragon, pointing to +x. */
 export function dragon(b: Raise, broken = false) {
@@ -137,7 +137,7 @@ export const wall: Building = {
   build(b) {
     b.put('yard', LANE, 0, 0.02, -14, { size: [290, 0.1, 40], seen: 0 });
     palisade(b.from(0, 0, 8), -144, 144); stakes(b.from(0, 0, 46), -132, 132); for (const s of [-1, 1]) lay(b.from(s * 134, 0, 45, s * Math.PI / 2), 'earth-bank', EARTH, 0, 0, 0, { size: [22, 6.6, 12], seen: 0 });
-    for (const x of [-80, -40, 0]) { dragon(b.from(x, 0, -34, -Math.PI / 2 + 0.06)); } lay(b, 'crates', ASH, 44, 0, -38, { seen: 0 });
+    for (const x of [-80, -40, 0]) { dragon(b.from(x, 0, -34, Math.PI / 2 + 0.06)); } lay(b, 'crates', ASH, 44, 0, -38, { seen: 0 });
     for (const z of [-2.1, 2.1]) lay(b, 'beast-horse', b.pick(HORSES), 92, 0, -36 + z * 1.4, { turn: 0.1, seen: 0 });
   },
 };

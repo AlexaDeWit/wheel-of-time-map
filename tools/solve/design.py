@@ -528,8 +528,8 @@ GROUND = [  # name, biome, trees, edge, ring or region id
     ("far-aryth-isles", "Jungle", .6, 10, [[-3500, -3600], [-3100, -3600], [-3100, -4000], [-3500, -4000]]),
     ("southern-isles", "Jungle", .7, 10, [[-1500, -1880], [800, -2000], [800, -2250], [-1500, -2250]]),
     # Open grass between the Mora and the Erinin, and over the river on Polov Heights, with woods to the east (ToM 56, AMoL 5 and 36).
-    ("merrilor-woods", "Forest", .8, 1, [[159.9, 424], [160.3, 420], [159.9, 417], [160.6, 413.6], [166, 411], [169, 416], [168, 423], [164, 426]]),
-    ("merrilor-grass", "Grassland", .02, .5, [[151.5, 424], [156, 426], [161, 424.5], [159.9, 421.5], [159.75, 418.5], [159.6, 416], [160.4, 413.4], [155.5, 414.6], [151.5, 416.5]]),
+    ("merrilor-woods", "Forest", .8, .4, [[160.3, 424], [160.45, 420], [160.35, 417], [160.8, 413.6], [166, 411], [169, 416], [168, 423], [164, 426]]),
+    ("merrilor-grass", "Grassland", .02, .3, [[151.5, 424], [156, 426], [161, 424.5], [160.3, 421.5], [160.2, 418.5], [160.1, 416], [160.7, 413.4], [155.5, 414.6], [151.5, 416.5]]),
     ("amayar-fields", "Farmland", .12, 8, [[-2256, -1630], [-2226, -1616], [-2190, -1628], [-2182, -1660], [-2212, -1684], [-2250, -1676]]),  # fields on every hillside round the great hand (WH 35), far inland
 ]
 # Feet from valley floor to crest in low country, and why. Flat land is a finding: what has no entry rolls as its
@@ -633,6 +633,8 @@ LANDMARK = {"white-tower": "white-tower", "tar-valon": "tar-valon", "dragonmount
             "tower-of-ghenjei": "tower-of-ghenjei"}
 
 # ---- Invented details, by place: what, why, and the real-world work it is modelled on, or None for a plain guess ----
+# How far the wood of a stedding reaches, in miles, where something open lies close by. Merrilor's field is hardly a mile from Sholoon.
+WOOD_MILES = {"stedding-sholoon": 1.6}
 STEDDING = { # what src/layers/settlements/stedding.ts makes up, by status
     "inhabited": ("How big its town is, and where each Great Tree, house and path in it stands.",
                   "Only Stedding Tsofu is described. We give the others the same things: a stump in the middle, a hall under a hill, and houses in grassy mounds. Their number fits the Companion's twelve thousand Ogier to a stedding on average, and far fewer in Tsofu. Each has a Waygate just outside, but on which side is ours, and so is the low stone coping round it, which is told of Tsofu's alone.", None),

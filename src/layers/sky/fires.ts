@@ -13,7 +13,7 @@ interface Fire { place: string; subject?: string; during: string; at: readonly [
 const FIRES: readonly Fire[] = [
   { place: 'dumais-wells', during: 'battle', at: [-184, -30], wide: 15, up: 10 },
   // At Merrilor the house of command below the Knob, the grass on the slope of the Heights and along the bogs, and the palisade.
-  ...([[5990, -4170, 14], [-9700, -6700, 34], [-11_250, -2300, 30], [10_340, -5200, 16]] as const).map(([x, z, wide]): Fire => ({ place: 'field-of-merrilor', subject: 'merrilor-camps', during: 'battle', at: [x, z], wide, up: 6 })),
+  ...([[7990, -170, 14], [-7700, -2700, 34], [-9250, 1700, 30], [12_340, -1200, 16]] as const).map(([x, z, wide]): Fire => ({ place: 'field-of-merrilor', subject: 'merrilor-camps', during: 'battle', at: [x, z], wide, up: 6 })),
 ];
 let burning: { vent: Object3D; at: XY; fire: Fire }[] = [], ctx: Ctx;
 
