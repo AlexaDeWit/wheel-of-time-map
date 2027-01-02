@@ -58,6 +58,29 @@ const crown = (m: Model, rich: boolean) => {
     for (const e of [0, 0.5]) { const g = on(r - 4, ((i + e) / n) * TAU); m.at(1.02).quad(g(-0.9, 1, 1), g(0.9, 1, 1), g(0.9, 10, 4.6), g(-0.9, 10, 4.6)).at(0.75).quad(g(0.9, 1, 1), g(0.9, 1, -1), g(0.9, 10, -1), g(0.9, 10, 4.6)).quad(g(-0.9, 1, -1), g(-0.9, 1, 1), g(-0.9, 10, 4.6), g(-0.9, 10, -1)); }
   }
 };
+/** What came down from a tower in one great heap, 100 across and 20 high: blocks of masonry in a hill, with gullies down its sides. It goes on into the ground. */
+const scree = (m: Model, rich: boolean) => {
+  const n = rich ? 48 : 12, rows = rich ? 11 : 3, p = (i: number, k: number): V => {
+    const a = ((i % n) / n) * TAU, t = k / rows, j = i % n, edge = 50 * (0.86 + 0.1 * Math.sin(a * 3 + 1) + 0.05 * Math.sin(a * 7)), r = edge * (1 - t) * (rich && k && k < rows ? 1 + 0.16 * (chance(j, k) - 0.5) : 1);
+    return [r * Math.cos(a), k ? 20 * t ** 0.85 * (0.9 + 0.1 * Math.sin(a * 5 + 2)) + (rich && k < rows ? 3 * (chance(j + 50, k) - 0.5) : 0) : -5, -r * Math.sin(a)];
+  }, top: V = [0, 19, 0];
+  for (let k = 0; k < rows; k++) for (let i = 0; i < n; i++) { m.at(rich ? 0.74 + 0.42 * chance(i, k + 9) : 0.95); if (k === rows - 1) m.tri(p(i, k), p(i + 1, k), top); else m.quad(p(i, k), p(i + 1, k), p(i + 1, k + 1), p(i, k + 1)); }
+};
+/** A house of the city as the Blight has left it, 40 by 28: four walls broken off at different heights, a doorway, and the heap inside. */
+const husk = (seed: number, left: number) => (m: Model, rich: boolean) => {
+  const W = 20, D = 14, T = 1.5, n = rich ? 9 : 2, LOW = -8, hi = (k: number, side: number) => Math.max(1.4, left * (0.5 + 0.5 * Math.sin(side * 2.1 + seed + k * 2.3)) + (rich ? 3.4 * (chance(Math.round(k * 9), side + seed) - 0.5) : 0));
+  for (const [side, [dx, dz, turn, half]] of ([[0, D - T, 0, W], [W - T, 0, -Math.PI / 2, D], [0, -D + T, Math.PI, W], [-W + T, 0, Math.PI / 2, D]] as const).entries()) {
+    const c = Math.cos(turn), s = Math.sin(turn), at = (x: number, y: number, z: number): V => [dx + x * c - z * s, y, dz + x * s + z * c];
+    for (let i = 0; i < n; i++) {
+      const u = i / n, v = (i + 1) / n, l = -half + 2 * half * u, r = -half + 2 * half * v, door = rich && side === 0 && i === 4, a = door ? 0.4 : hi(u, side), b = door ? 0.4 : hi(v, side);
+      m.at(rich ? 0.88 + 0.22 * chance(i, side + seed) : 0.97).quad(at(l, LOW, T), at(r, LOW, T), at(r, b, T), at(l, a, T)).at(0.66).quad(at(r, LOW, -T), at(l, LOW, -T), at(l, a, -T), at(r, b, -T)).at(1.1).quad(at(l, a, T), at(r, b, T), at(r, b, -T), at(l, a, -T));
+      if (rich) m.at(0.8).quad(at(r, LOW, T), at(r, LOW, -T), at(r, b, -T), at(r, b, T)).quad(at(l, LOW, -T), at(l, LOW, T), at(l, a, T), at(l, a, -T)); // where the next piece stands lower
+    }
+    if (!rich) for (const e of [-1, 1]) { const x = e * half, y = hi(e < 0 ? 0 : 1, side); m.at(0.8); if (e > 0) m.quad(at(x, LOW, T), at(x, LOW, -T), at(x, y, -T), at(x, y, T)); else m.quad(at(x, LOW, -T), at(x, LOW, T), at(x, y, T), at(x, y, -T)); }
+  }
+  const gx = rich ? 8 : 2, gz = rich ? 6 : 2, h = (i: number, j: number): V => [(i / gx - 0.5) * 2 * (W - T), 0.5 + (rich ? 3.6 * chance(i, j + seed) ** 2 : 1), (j / gz - 0.5) * 2 * (D - T)];
+  for (let i = 0; i < gx; i++) for (let j = 0; j < gz; j++) m.at(rich ? 0.6 + 0.24 * chance(i + 9, j + seed) : 0.7).quad(h(i, j + 1), h(i + 1, j + 1), h(i + 1, j), h(i, j));
+};
 /** A block of the wall as it fell, courses and all. */
 const fallen = (m: Model, rich: boolean) => {
   const c = Math.cos(0.5), s = Math.sin(0.5), p = (x: number, y: number, z: number): V => [x * c - y * s * 0.8, x * s * 0.8 + y * c + 3, z + 0.18 * y], X = [-15, 15], Y = [-6, 9], Z = [-5, 5];
@@ -124,6 +147,7 @@ export const parts: Forms = {
   'tower-tier': both([97, T, 97], tier, { stretch: [3.2, 1.6, 3.2] }), 'tower-crown': both([80, 20, 80], crown, { stretch: 2.2 }),
   /** What a ruin keeps of a tower's lowest storey. `terrace-stump` is the same, for a place that lies in ruins already. */
   'tower-tier-broken': both([99, 96, 99], stump, { stretch: [1.6, 2.2, 1.6] }), 'terrace-stump': both([99, 96, 99], stump, { stretch: [1.6, 2.2, 1.6] }),
+  'terrace-scree': both([100, 20, 100], scree, { stretch: [7, 5, 7] }), 'terrace-husk': both([40, 14, 28], husk(1, 13), { stretch: 2, keep: 2 }), 'terrace-husk-low': both([40, 7, 28], husk(4, 6), { stretch: 2, keep: 2 }),
   'terrace-fallen': both([40, 24, 14], fallen, { stretch: 2.5 }),
   /** Round ground of stone for something to stand on, with a step up it. */
   'terrace-round': { size: [100, 4, 100], stretch: [3, 2, 3], fine: (m) => m.lathe([[50, -1], [50, 1.9], [48.4, 2], [48.4, 3.6], [47.9, 4], [0, 4]], 48, [0.9, 1.1, 0.92, 1.12, 1]), plain: (m) => m.lathe([[49.8, -1], [48.6, 4], [0, 4]], 24, [0.95, 1]) },

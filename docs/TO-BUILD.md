@@ -2,7 +2,7 @@
 
 Made by `node tools/order/to_build.mjs` from `research/to-build.json`, which has the details: what, where, when, and the chapters to read. Don't edit this page.
 
-80 jobs hold 428 things: 343 to make, 35 that stand only in the gallery, and 50 that stand on the map, 41 of them with a next step written down. Of 414 finished models, 346 are on the map.
+80 jobs hold 428 things: 343 to make, 40 that stand only in the gallery, and 45 that stand on the map, 36 of them with a next step written down. Of 414 finished models, 333 are on the map.
 
 ## Levels
 
@@ -143,24 +143,19 @@ They share no folder and wait for nothing. All of them may add a line to `addres
 - The Topless Towers, burned and jagged, far above the wall (level 2). Check their height against the wall from the river.
 - The striped pavilion on a dais, for its one day (level 2). It stands at every date now. Date it.
 - Four Kings in the rain (level 2). Lay out its wide wagon yards.
+- Seven jagged stumps like hills, in a city of drowned gardens and lakes (level 2). What the houses and gardens left behind: cellars, wells, garden walls under water
 - Fal Dara’s Waygate (level 2). Break it open in EotW 45 and wall it up after.
 - The Silver Circuit, and the other race courses outside the wall (level 2). Add the crowd, the horses and the courses beside it.
 - The Maule: muddy lanes of warehouses, taverns and clogs (level 2). Lay it out by hand with its inns, the knocking shop signs and the docks beyond.
 - The Crystal Throne of Seandar, which overawes whoever comes near (level 2). Let visitors into the hall where it stands.
+- Empty borderforts with the Blight grown into them (level 2). Plants of the Blight grown through the gates and up the towers of each fort
 - Mills on streams (level 2). Thane’s mill and country mills stand. Let their wheels turn, and give each land its own.
 - Harad Dakar, a capital carried off for its stone (level 2). It is laid out as any ruined city. Leave little but outlines and a few blocks.
 - Farms and hedgerows of the Caemlyn Road, as in EotW 31 to 34 (level 2). Match the told stops, the haystacks and the hedge Rand slept under.
-- The White Tower up close: ramps, balconies, the great doors and steps, the flat roof (level 3). Carve flames and vines on the shaft, and open the great doors on a real hall.
-- The holes that the Seanchan raid leaves in the Tower (level 3). Show the repairs that go on through the last two books.
 - Broad empty avenues between unfinished palaces and towers, with no small house anywhere (level 3). Open a palace or two, so that one can look down on the plaza from Rand’s high room.
 - The two twisted redstone doorframes, one in the Stone’s Great Holding and one in Rhuidean’s plaza (level 3). Stand one in the Great Holding once visitors can go in, and let the other melt on Cairhien’s docks (TFoH 53).
-- The Tower’s gardens, the low stone bridge, the North Gate with its star-shaped guardhouse (level 3). Add the Amyrlin’s private garden under her balcony.
-- The Library, like a wave frozen at its peak in blue-streaked pale stone (level 3). Build its reading rooms and the Ninth Depository.
-- The Warders’ practice yards with racks of staffs (level 3). Let Warders train there.
-- The Ogier Grove: Great Trees inside a ring of white arches, with a fenced Waygate (level 3). Put carriages on the street round it, and ferns under the trees.
-- More Ogier buildings in the city shaped like shells, waves and wind-carved cliffs (level 3). Model more kinds, so that none is seen twice: a flock of birds, a nautilus.
-- Fountains and statues in Tar Valon’s squares (level 3). Model more kinds of statue.
 - Blue tile on the roofs of Alindaer (level 3). Lay out its streets by hand.
+- The Crowning Stone (level 3). The Stone itself, closer, with what the years have done to it
 
 ## House shapes per people
 

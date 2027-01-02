@@ -8,7 +8,7 @@ import { DARK, GROUND, PALE, PAVING, SLATE, STONE, TEAL, TRIM } from './stuffs';
 
 const X = 92, Z = 84, WALK = 40, THICK = 16;
 export const fort: Building = {
-  id: 'malkier-borderfort', name: 'A Borderfort', place: null, ground: [230, 220], sign: null,
+  id: 'malkier-borderfort', name: 'A Borderfort', place: 'malkier-borderfort', ground: [230, 220], sign: null,
   says: [
     { what: 'Borderforts stood along the edge of the Blight, in Malkier as in other Borderlands.', basis: 'book', src: book('EotW', 47, ['Companion', 'Borderforts']) },
     { what: 'When Cowin and Breyan wanted the throne for her son, they drew the soldiers back from these forts. The Trollocs came through like a flood.', basis: 'book', src: book('EotW', 47) },
