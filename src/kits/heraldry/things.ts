@@ -28,6 +28,14 @@ const crescent = (): P[] => { // the part of a round that a smaller round beside
 };
 export const MOON: readonly Shape[] = [{ at: crescent(), tone: 1, ink: LINE }];
 
+/** The stone in the middle of an arch, which holds up all the others. */
+export const KEYSTONE: readonly Shape[] = [{ at: [[2.9, 0.3], [7.1, 0.3], [9.3, 9.7], [0.7, 9.7]], tone: 0.72, ink: LINE }, { at: [[3.5, 1], [6.5, 1], [8.3, 9], [1.7, 9]], tone: 1.05 }];
+/** A key that stands on its bit, its ring up. */
+export const KEY: readonly Shape[] = [
+  { at: outline([[5, 10, 1], [6.5, 9.4], [7.1, 8], [6.5, 6.6], [5.45, 6.05, 1], [4.55, 6.05, 1], [3.5, 6.6], [2.9, 8], [3.5, 9.4]]), tone: 1, ink: LINE }, { at: outline([[5, 9, 1], [5.8, 8.6], [6.05, 8], [5.8, 7.4], [5, 7, 1], [4.2, 7.4], [3.95, 8], [4.2, 8.6]]), tone: DARK },
+  { at: [[4.55, 0], [5.45, 0], [5.45, 6.2], [4.55, 6.2]], tone: 1, ink: LINE }, { at: [[5.45, 0.3], [7.6, 0.3], [7.6, 1.3], [5.45, 1.3]], tone: 1, ink: LINE }, { at: [[5.45, 2], [7, 2], [7, 2.9], [5.45, 2.9]], tone: 1, ink: LINE },
+];
+
 /** The Flame of Tar Valon: a teardrop with its point up. */
 export const FLAME: readonly Shape[] = [{ at: outline([[5, 10, 1], [6.4, 7.2], [7.9, 4.6], [7.9, 2.0], [6.5, 0.4], [5, 0], [3.5, 0.4], [2.1, 2.0], [2.1, 4.6], [3.6, 7.2]]), tone: 1.05, ink: LINE }];
 /** A star with so many points, the first one up. */
