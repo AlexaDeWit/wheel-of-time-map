@@ -30,3 +30,8 @@ it('takes the materials the books give one town', () => {
   expect(bodies.size).toBeGreaterThan(0);
   expect(bodies).not.toContain('whitestone');
 });
+it.each([['baerlon', 'town', 1], ['caemlyn', 'city', 1], ['whitebridge', 'town', 0]])('scrawls the Dragon’s Fang on a few doors, or none: %s', (id, type, least) => {
+  const parts = near(lay(place('andoran', type, id))), marks = parts.filter((p) => p.shape === 'common:dragons-fang').length;
+  expect(marks).toBeGreaterThanOrEqual(least);
+  expect(marks).toBeLessThanOrEqual(least * parts.filter((p) => p.shape === 'body').length / 8);
+}, 30_000);
