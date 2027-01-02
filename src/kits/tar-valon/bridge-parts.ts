@@ -142,7 +142,7 @@ const LEAF = 30.4, leafTop = (x: number) => WAY.SPRING + WAY.RISE * Math.sqrt(Ma
 function leaf(m: Model, rich: boolean) {
   const n = rich ? 12 : 5, t = 0.9;
   for (let i = 0; i < n; i++) {
-    const a = -LEAF / 2 + (i * LEAF) / n, b = a + LEAF / n - (rich ? 0.12 : 0), ya = leafTop(a), yb = leafTop(b);
+    const a = -LEAF / 2 + (i * LEAF) / n, b = a + LEAF / n, ya = leafTop(a), yb = leafTop(b);
     m.at(rich ? 0.9 + 0.2 * chance(i, 311) : 1); m.quad([a, 0.3, t], [b, 0.3, t], [b, yb, t], [a, ya, t]).quad([b, 0.3, -t], [a, 0.3, -t], [a, ya, -t], [b, yb, -t]).at(1.1).quad([a, ya, t], [b, yb, t], [b, yb, -t], [a, ya, -t]);
   }
   m.at(0.85).quad([-LEAF / 2, 0.3, -t], [-LEAF / 2, 0.3, t], [-LEAF / 2, leafTop(-LEAF / 2), t], [-LEAF / 2, leafTop(-LEAF / 2), -t]).quad([LEAF / 2, 0.3, t], [LEAF / 2, 0.3, -t], [LEAF / 2, leafTop(LEAF / 2), -t], [LEAF / 2, leafTop(LEAF / 2), t]);

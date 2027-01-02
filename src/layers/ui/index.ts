@@ -9,7 +9,7 @@ import { hours } from './hours';
 import { compareWith, lastSeen, markSeen, names, newsOf, type News } from './news';
 import { onOpenOther, openFeature } from './open';
 import { closeOthers, onOthersOpen, slots } from './slots';
-import { isNamed, mayTell } from '../../story/changes';
+import { goneOf, isNamed, mayTell } from '../../story/changes';
 import { story } from '../../story/date';
 import './ui.css';
 
@@ -20,6 +20,9 @@ let allNews: News[] = [];
 /** What is new about a place that the story has yet to name would give it away. */
 const newsNow = () => allNews.filter((n) => n.targets.every((t) => !t.placeId || mayTell(t.placeId, story.limit)));
 let shownCard: Feature | null = null;
+const goneNow = (f: Feature) => (f.kind === 'place' ? goneOf(f.data.id, story.now) : null);
+/** What the card says has become of its place. */
+let shownGone: ReturnType<typeof goneNow> = null;
 const named = (f: Feature) => f.kind !== 'place' || isNamed(f.data.id, story.now);
 let since = 0;
 let results: Feature[] = [];
@@ -45,6 +48,7 @@ const panel = h('section', { class: 'news-panel', role: 'dialog', 'aria-label': 
 function closeCard() { ctx.bus.emit('select', { placeId: null }); }
 function showCard(f: Feature | null) {
   shownCard = f;
+  shownGone = f && goneNow(f);
   card.hidden = !f;
   root.classList.toggle('has-card', !!f);
   if (!f) { card.replaceChildren(); return; }
@@ -194,7 +198,7 @@ const ui: Layer = {
     ctx.ui.append(root);
     const offs = [ctx.bus.on('select', ({ placeId }) => showCard(features.find((f) => f.kind === 'place' && f.data.id === placeId) ?? null))];
     offs.push(onOthersOpen(endSearch), onOthersOpen(closeNews), onOthersOpen(hours.close));
-    offs.push(story.on(() => { if (shownCard && !named(shownCard)) closeCard(); }));
+    offs.push(story.on(() => { if (shownCard && !named(shownCard)) closeCard(); else if (shownCard && shownGone !== goneNow(shownCard)) showCard(shownCard); }));
     onOpenOther(showCard);
     addEventListener('keydown', onEscape);
     addEventListener('pointerdown', onPress, true);

@@ -49,7 +49,7 @@ const moves = {
   /** On guard, with a shaft beside the right foot. */
   guard: [6, (t) => standing(t, { shift: [0, 0, 0], pelvis: [0, 0, 0], waist: [0, 0, 0], chest: [-2 + 0.6 * wave(t), 0, 0], footL: planted(0.05, 0, 12), footR: planted(0.05, 0, 12), head: [0, wave(t, 9), 0], right: { to: [0.48, -0.36, 0.42] }, left: { fwd: -4, out: 6, bend: 18 }, tool: {} })],
   /** On a bench a foot and a half high. */
-  sit: [5, (t) => ({ hips: 0.5, shift: [0, 0, -0.35], pelvis: [-4, 0, 0], waist: [5, 0, 0], chest: [3 + wave(t, 0.8), 0, 0], head: [0, wave(t, 8), 0], left: { to: [0.16, -0.7, 0.52] }, right: { to: [0.18, -0.68, 0.5] }, footL: planted(0.03, 0.12), footR: planted(0.05, 0.05), cape: [0, 0] })],
+  sit: [5, (t) => ({ hips: 0.6, shift: [0, 0, -0.35], pelvis: [-4, 0, 0], waist: [5, 0, 0], chest: [3 + wave(t, 0.8), 0, 0], head: [0, wave(t, 8), 0], left: { to: [0.16, -0.7, 0.52] }, right: { to: [0.18, -0.68, 0.5] }, footL: planted(0.03, 0.12), footR: planted(0.05, 0.05), cape: [0, 0] })],
   /** Down on the heels, as Aiel do for hours. */
   squat: [5, (t) => ({ hips: 0.31, shift: [0, 0, -0.14], pelvis: [14, 0, 0], waist: [12, 0, 0], chest: [6 + wave(t, 0.8), 0, 0], neck: [-12, 0, 0], head: [-12, wave(t, 9), 0], left: { to: [0.24, -0.5, 0.66] }, right: { to: [0.24, -0.52, 0.64] }, footL: { at: [0.12, 0, 0.06], heel: 22, out: 20 }, footR: { at: [0.12, 0, -0.06], heel: 26, out: 20 }, cape: [-8, -8] })],
   /** Working the ground with a long-handled tool, both hands on it. */

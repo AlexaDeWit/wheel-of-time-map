@@ -48,7 +48,7 @@ const stump = (m: Model, rich: boolean) => {
 /** A walk that stands out round a tower, on arches, with battlements like the wings of birds. */
 const crown = (m: Model, rich: boolean) => {
   const r = 40, n = 24;
-  if (rich) m.at(1).lathe([[r - 5, 0], [r - 4.4, 5], [r, 10], [r, 15], [r - 2, 15], [r - 2, 12], [0, 12]], 36, [0.9, 0.7, 1, 1.1, 0.7, 0.9]); else m.at(1).lathe([[r - 4.6, 0], [r - 0.3, 10], [r - 0.6, 15], [0, 13]], N, [0.85, 1, 0.9]);
+  if (rich) m.at(1).lathe([[0, 0], [r - 5, 0], [r - 4.4, 5], [r, 10], [r, 15], [r - 2, 15], [r - 2, 12], [0, 12]], 36, [0.6, 0.9, 0.7, 1, 1.1, 0.7, 0.9]); else m.at(1).lathe([[0, 0], [r - 4.6, 0], [r - 0.3, 10], [r - 0.6, 15], [0, 13]], N, [0.6, 0.85, 1, 0.9]);
   for (let i = 0; i < n; i++) {
     const f = on(r * (rich ? 1 : 0.985), ((i + 0.5) / n) * TAU), w = 3.1, d = (s: number): [number, number][] => [[s * w, 15], [s * w * 1.25, 20], [s * w * 0.4, 18.2]];
     m.at(1.06); const [a, b, c] = d(1), [p, q, t] = d(-1), z = (k: readonly [number, number], o: number) => f(k[0], k[1], o);

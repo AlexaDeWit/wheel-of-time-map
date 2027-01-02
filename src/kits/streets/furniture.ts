@@ -54,7 +54,7 @@ export const furniture: Forms = {
   }),
 
   // ---------- Seats, steps and posts ----------
-  'stone-bench': form([7, 1.9, 2], (m, rich) => { m.at(1.05).box(-3.5, 1.45, -1, 3.5, 1.9, 1); if (rich) m.at(0.9).box(-3.35, 1.3, -0.88, 3.35, 1.45, 0.88, 't'); for (const x of [-2.4, 2.4]) { m.at(0.92).box(x - 0.5, -0.4, -0.75, x + 0.5, 1.3, 0.75, 'bt'); if (rich) m.at(1).box(x - 0.62, -0.4, -0.85, x + 0.62, 0.22, 0.85, 'b'); } }),
+  'stone-bench': form([7, 1.6, 2], (m, rich) => { m.at(1.05).box(-3.5, 1.2, -1, 3.5, 1.6, 1); if (rich) m.at(0.9).box(-3.35, 1.05, -0.88, 3.35, 1.2, 0.88, 't'); for (const x of [-2.4, 2.4]) { m.at(0.92).box(x - 0.5, -0.4, -0.75, x + 0.5, 1.05, 0.75, 'bt'); if (rich) m.at(1).box(x - 0.62, -0.4, -0.85, x + 0.62, 0.22, 0.85, 'b'); } }),
   /** Two steps of stone to get up on a horse from. */
   'mounting-block': form([2.6, 2.2, 3.6], (m, rich) => { m.at(0.96).box(-1.3, -0.5, -1.8, 1.3, 2.1, 0.1, 'bt').at(0.98).box(-1.2, -0.5, 0.1, 1.2, 1, 1.8, 'btk'); m.at(1.1).box(-1.35, 2.1, -1.85, 1.35, rich ? 2.2 : 2.18, 0.16).box(-1.25, 1, 0.16, 1.25, 1.1, 1.86); }),
   /** A stone post. Its iron ring is `ring`. */

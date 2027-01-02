@@ -1,5 +1,6 @@
 // The course of one river or road: a smooth curve through its points that can be asked for at any detail.
 import { FEET_PER_MILE, type Line, type Space, type Terrain, type XY } from '../../contracts';
+import { floorFt } from '../../core/hollows';
 
 /** One point of a course. x runs on past the seam, so neighbours never jump by a lap. */
 export interface Node {
@@ -195,6 +196,6 @@ export class Course {
 export type Eye = Parameters<Course['walk']>[0];
 export const eyeOf = (space: Space, cam: { x: number; y: number; z: number }, terrain: Terrain): Eye => {
   const pos = space.toWorld(cam.x, cam.z);
-  const ground = (Math.max(0, terrain.elevFt(pos)) / FEET_PER_MILE) * space.exaggeration;
+  const ground = (floorFt(pos, terrain.elevFt(pos)) / FEET_PER_MILE) * space.exaggeration;
   return { pos, height: Math.max(0.02, cam.y - ground) };
 };

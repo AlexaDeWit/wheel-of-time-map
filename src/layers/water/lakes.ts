@@ -1,7 +1,10 @@
 // Lakes: a flat sheet per lake at its own height, with neighbours joined into one mesh. The ground around it rises through the sheet and cuts the shore.
 import { BufferGeometry, Color, Float32BufferAttribute, Mesh, type NodeMaterial } from 'three/webgpu';
 import { Discard, attribute, clamp, float, fwidth, int, max, min, positionGeometry, varying, vec3, vec4 } from 'three/tsl';
-import { Biome, FEET_PER_MILE, type Ctx, type StylePack, type XY } from '../../contracts';
+import { Biome, FEET_PER_MILE, type Ctx, type Region, type StylePack, type XY } from '../../contracts';
+import { hollowsIn, waterRadius } from '../../core/hollows';
+import { stateOf } from '../../story/changes';
+import { story } from '../../story/date';
 import { modelAt, pull, sceneUniforms, sight, styledMaterial, surface, toClip } from '../../core/shader';
 
 const CELLS = 28, MOST_CELLS = 96;
@@ -21,20 +24,31 @@ export function insideBy(ring: readonly XY[], x: number, y: number): number {
 /** `level` in feet, or null in a world that doesn't record it: the lake then lies on the ground at `levelAt`. */
 interface Lake { mid: XY; levelAt: XY; level: number | null; at: number[]; shore: number[]; index: number[] }
 /** Lakes within reach of each other: one draw call. */
-interface Group { mesh: Mesh<BufferGeometry, NodeMaterial>; mid: XY; lakes: Lake[] }
+interface Group { mesh: Mesh<BufferGeometry, NodeMaterial>; mid: XY; lakes: Lake[]; /** The place that is gone once there is water here. */ after?: string }
 const REACH = 250;
 
 export class Lakes {
   private readonly groups: Group[] = [];
   private material!: NodeMaterial;
+  /** The same, but not drawn a little nearer than it is: that would flood plates of ice a few feet high. */
+  private exact!: NodeMaterial;
   private stale = true;
   private readonly unwatch: () => void;
 
   constructor(private readonly ctx: Ctx) {
     this.restyle(ctx.style);
-    const lakes: Lake[] = [];
     const lap = ctx.world.meta.xMax - ctx.world.meta.xMin;
-    for (const region of ctx.world.regions) if (region.type === 'lake') for (const [k, raw] of region.rings.entries()) {
+    this.lay(ctx.world.regions.filter((r) => r.type === 'lake'), lap);
+    for (const h of hollowsIn(ctx.world.places)) {
+      const r = waterRadius(h) * 1.02, ring = Array.from({ length: 48 }, (_, i): XY => [h.x + r * Math.cos((i * Math.PI) / 24), h.y + r * Math.sin((i * Math.PI) / 24)]);
+      this.lay([{ rings: [ring], levelsFt: [h.waterFt] }], lap, h.place);
+    }
+    this.unwatch = ctx.terrain.onRefine(() => { this.stale = true; });
+  }
+
+  private lay(regions: readonly Pick<Region, 'rings' | 'levelsFt'>[], lap: number, after?: string) {
+    const { ctx } = this, lakes: Lake[] = [];
+    for (const region of regions) for (const [k, raw] of region.rings.entries()) {
       if (raw.length < 3) continue;
       const ring = raw.map(([x, y]): XY => [x - Math.round((x - raw[0][0]) / lap) * lap, y]);
       const xs = ring.map((p) => p[0]), ys = ring.map((p) => p[1]);
@@ -77,20 +91,20 @@ export class Lakes {
       }
       const g = new BufferGeometry().setIndex(index)
         .setAttribute('position', new Float32BufferAttribute(at, 3)).setAttribute('aIn', new Float32BufferAttribute(shore, 1));
-      const mesh = new Mesh(g, this.material);
+      const mesh = new Mesh(g, after ? this.exact : this.material);
       mesh.renderOrder = 1;
-      this.groups.push({ mesh, mid, lakes: near });
+      this.groups.push({ mesh, mid, lakes: near, after });
       ctx.scene.add(mesh);
     }
-    this.unwatch = ctx.terrain.onRefine(() => { this.stale = true; });
   }
 
   restyle(style: StylePack) {
     this.material?.dispose();
+    this.exact?.dispose();
     const lake = new Color(style.biomeColor[Biome.Lake]), flat = modelAt(vec3(positionGeometry.x, 0, positionGeometry.z));
     const at = vec3(flat.x, positionGeometry.y.mul(sceneUniforms.uExaggeration), flat.z), vScene = varying(at), vIn = varying(attribute<'float'>('aIn', 'float'));
-    this.material = styledMaterial({
-      clip: toClip(at).add(pull(0.004)), transparent: true, depthWrite: false,
+    const make = (clip: ReturnType<typeof toClip>) => styledMaterial({
+      clip, transparent: true, depthWrite: false,
       color: () => {
         const alpha = clamp(vIn.div(max(fwidth(vIn), 1e-6)).add(0.5), 0, 1).toVar(), { miles, dir } = sight(at);
         Discard(alpha.lessThanEqual(0));
@@ -99,12 +113,15 @@ export class Lakes {
         return vec4(style.shade.haze(c.rgb, miles, dir), alpha);
       },
     });
-    for (const { mesh } of this.groups) mesh.material = this.material;
+    this.material = make(toClip(at).add(pull(0.004)));
+    this.exact = make(toClip(at));
+    for (const { mesh, after } of this.groups) mesh.material = after ? this.exact : this.material;
   }
 
   update() {
     const { space, terrain } = this.ctx;
-    for (const { mesh, mid, lakes } of this.groups) {
+    for (const { mesh, mid, lakes, after } of this.groups) {
+      if (after && story.settled) mesh.visible = stateOf(after, story.now) === 'gone'; // as the ground does
       if (this.stale) {
         const at = mesh.geometry.getAttribute('position');
         let i = 0;
@@ -125,5 +142,6 @@ export class Lakes {
     this.unwatch();
     for (const { mesh } of this.groups) { mesh.removeFromParent(); mesh.geometry.dispose(); }
     this.material.dispose();
+    this.exact.dispose();
   }
 }

@@ -3,10 +3,11 @@ import { describe, expect, it } from 'vitest';
 import type { Place } from '../../contracts';
 import { Way } from '../../core/ways';
 import { THINGS, type Thing } from '../../kits/streets/things';
-import { boxes, laySteps, paves, stonesOfDistrict, thingsIn } from './laying';
+import { boxes, keepers, laySteps, paves, stonesOfDistrict, thingsIn } from './laying';
 import { madeOf, stonesIn } from './paved';
 import { planTown, type Part, type Setting } from './plan';
 import { Walkable, walkOf } from './spot';
+import { atStall, onBench, type Walker } from '../townsfolk/rounds';
 
 const all = <T>(steps: Generator<unknown, T>): T => { for (;;) { const s = steps.next(); if (s.done) return s.value; } };
 const place = (o: Partial<Place>) => ({ id: 'somewhere', name: 'Somewhere', type: 'town', region: null, pos: [0, 0], importance: 3, status: 'inhabited', culture: 'andoran', ...o }) as Place;
@@ -49,6 +50,12 @@ describe.each([['baerlon', 'town', 'andoran'], ['falme', 'town', 'toman-head'], 
     const walk = new Walkable(walkOf({ ...town, solid: [...town.solid ?? [], ...boxes(laying)] }));
     expect(laying.things.every((t) => walk.solid(t.x, t.z))).toBe(true);
     expect(walk.spot(0, 0)).not.toBeNull();
+    // Whoever sells and sits there is clear of the houses, and looks at the street.
+    const { stalls, benches } = keepers(laying), folk: Walker[] = [];
+    for (let i = 0; i < stalls.length; i += 5) folk.push(...atStall(stalls[i], stalls[i + 1], stalls[i + 2], stalls[i + 4], i, (x, z, r) => walk.solid(x, z, r)));
+    for (let i = 0; i < benches.length; i += 4) folk.push(...onBench(benches[i], benches[i + 1], benches[i + 2], i));
+    expect(folk.length).toBeGreaterThan(5);
+    for (const { loop: { at }, does } of folk) expect(houses.solid(at[0], at[1], 0.2), does).toBe(false);
   });
 });
 
