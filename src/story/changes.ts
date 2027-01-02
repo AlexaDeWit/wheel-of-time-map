@@ -129,6 +129,17 @@ export const SUBJECTS: Record<string, Subject> = {
     { from: at('AMoL', 3), is: 'walled', what: 'The black wall runs all the way round the Black Tower.', basis: 'book', why: 'The date is a guess. Later in the book the wall is finished.', src: book('AMoL', 3, 21) },
   ] },
 
+  // ---------- Houses, posts and villages by themselves
+  'borderpost-wildrose': { place: 'blight-border-towers', first: 'gone', turns: [
+    { from: at('EotW', 53), is: 'as-drawn', what: 'A wild rose is climbing the post on the border with Malkier, where there was bare stone.', basis: 'book', why: 'How far up it has grown is a guess.', src: book('EotW', 53) },
+  ] },
+  'star-juggler-village': { place: 'star-juggler-village', turns: [
+    { from: at('TGH', 41), is: 'emptied', what: 'On Toman Head stands a village without a soul in it. The three largest houses on its square are heaps of black rubble.', basis: 'book', why: 'It happened earlier, and nobody saw it. The map shows it when the story comes through.', src: book('TGH', 41) },
+  ] },
+  'tellaens-door': { place: 'tellaens-manor', turns: [
+    { from: at('TGS', 11), is: 'gone', what: 'A fire has taken the front door of Lord Tellaen’s log house and a good piece of the wall with it.', basis: 'book', src: book('TGS', 11) },
+  ] },
+
   'shadar-logoth': { place: 'shadar-logoth', turns: [
     { from: at('WH', 35), is: 'gone', what: 'Shadar Logoth is gone, the whole of it. Where the city was, the forest opens on a hole perfectly round, and so wide that its far side is a slope in the distance.', basis: 'book', why: 'How its sides and its bottom look is a guess.', src: book('WH', 35) },
     { from: at('CoT', 19), is: 'gone', what: 'People have gone to look at the hole that was Shadar Logoth. It is about three miles across and perhaps half as deep, though there is water and ice at the bottom and nobody could be certain. Here and there its sides have fallen in.', basis: 'book', why: 'Where they have fallen, and how much of the water is frozen, are guesses.', src: book('CoT', 19) },
@@ -229,6 +240,27 @@ export const SUBJECTS: Record<string, Subject> = {
     { from: at('TGS', 49), is: 'as-drawn', what: 'Great camps of the Tuatha’an have settled outside Ebou Dar. They take in travelers who come after the gates have closed.', basis: 'book', why: 'How many caravans, and on which side of the city, is a guess.', src: book('TGS', 49) },
   ] },
 
+  // ---------- Shayol Ghul and Thakan'dar
+  'thakandar-forge': { place: 'thakandar', turns: [
+    { from: at('AMoL', 23), is: 'fallen', what: 'The hearths of Thakan’dar have gone cold. The great forge has fallen in, and the pens beside it have been broken open.', basis: 'book', why: 'How it fell, and how much of its walls is left, is a guess.', src: book('AMoL', 23, 24) },
+  ] },
+  'thakandar-war': { place: 'thakandar', turns: [
+    { from: at('AMoL', 24), is: 'held', what: 'Seven walls of thorn lie one behind the other across the pass into Thakan’dar. Aiel and Tairens have pitched their tents under the mountain, and the fog is thinning.', basis: 'book', why: 'Where each wall and each tent stands is a guess.', src: book('AMoL', 24, 30, 33) },
+    { from: at('AMoL', 31), is: 'pressed', what: 'The walls of thorn have been broken through. The defenders hold the mouth of the pass from behind banks of earth, with bonfires burning all along them.', basis: 'book', src: book('AMoL', 31) },
+    { from: at('AMoL', 37), is: 'overrun', what: 'The pass is lost. The wind has torn the fog out of the valley, and under it the camp lies trampled.', basis: 'book', why: 'When each of the steamwagons broke down is inferred. The last of them lies near the foot of the path.', src: book('AMoL', 37, 44) },
+    { from: at('AMoL', 42), is: 'sprouting', what: 'Small green plants have come up in patches all over Thakan’dar, out of ground that was bare rock and dust.', basis: 'book', src: book('AMoL', 42, 46) },
+    { from: at('AMoL', 'epilogue'), is: 'bloom', what: 'Thakan’dar is in flower. Grass is growing up round the weapons that lie where they fell, and the healers have a great tent at the foot of the mountain.', basis: 'book', why: 'Which flowers they are, and how far up the slopes they grow, is a guess.', src: book('AMoL', 'epilogue') },
+  ] },
+  'pit-of-doom': { place: 'shayol-ghul', turns: [
+    { from: at('AMoL', 25), is: 'nothing', what: 'The lake of fire under Shayol Ghul is gone, and so is its strange sky. The tunnel ends at a darkness that pulls the very air into itself.', basis: 'book', why: 'How that looks is hard to draw. The threads in it are ours.', src: book('AMoL', 25, 34, 49) },
+    { from: at('AMoL', 'epilogue'), is: 'sealed', what: 'The cave in the side of Shayol Ghul has closed. Its stone teeth have bitten together.', basis: 'book', src: book('AMoL', 'epilogue') },
+  ] },
+  'shayol-sky': { place: 'shayol-ghul', turns: [
+    { from: at('AMoL', 40), is: 'contested', what: 'White clouds have come up against the black over Shayol Ghul, and the two are turning round each other.', basis: 'book', why: 'How far they reach is a guess.', src: book('AMoL', 40, 45) },
+    { from: at('AMoL', 48), is: 'beam', what: 'A shaft of light stands on the top of Shayol Ghul and goes straight up into the sky. The tip of the mountain is melting, and every cloud is gone.', basis: 'book', src: book('AMoL', 48) },
+    { from: at('AMoL', 'epilogue'), is: 'clear', what: 'The sky over Shayol Ghul is clear.', basis: 'book', src: book('AMoL', 'epilogue') },
+  ] },
+
   // ---------- The White Tower
   'student-quarters': { place: 'tar-valon', turns: [
     { from: at('TSR', 47), is: 'burnt', place: 'white-tower', what: 'Smoke is rising over the grounds of the White Tower. It comes from near the quarters of the young men who trained there with the Warders.', basis: 'book', why: 'That the building itself burned down is a guess.', src: book('TSR', 47) },
@@ -296,6 +328,10 @@ export const SUBJECTS: Record<string, Subject> = {
     { from: at('TPoD', 5), is: 'as-drawn', what: 'On the hilltop over the Kin’s farm a circle of women is using the Bowl of the Winds to mend the weather.', basis: 'book', src: book('TPoD', 5) },
     { from: at('TPoD', 6), is: 'gone', basis: 'book', src: book('TPoD', 6) },
   ] },
+  'cairhien-granaries': { place: 'cairhien-city', turns: [
+    { from: at('TGH', 34), is: 'burnt', what: 'Fires have broken out in Cairhien, and the granaries over the river are burning.', basis: 'book', why: 'The book tells of it here. What is left of them is from a later book.', src: book('TGH', 34) },
+    { from: at('LoC', 54), is: 'mending', what: 'Scaffolds stand round the burned granaries of Cairhien. They are being built up again, though hardly anyone seems to be at work.', basis: 'book', why: 'Which of them come first is a guess.', src: book('LoC', 54) },
+  ] },
 
   'amador-held': { place: 'amador', first: 'gone', turns: [
     { from: at('ACoS', 26), is: 'as-drawn', what: 'The Seanchan have taken Amador in a single night. Their beasts came down out of the dark onto the roofs of the Fortress of the Light, and whoever swears their oath may come and go as before.', basis: 'book', why: 'The hawk over the Fortress is told only in a later book.', src: book('ACoS', 26) },
@@ -341,11 +377,12 @@ export const SUBJECTS: Record<string, Subject> = {
 
   foregate: { place: 'cairhien-city', turns: [
     { from: at('TFoH', 30), is: 'burnt', what: 'The Foregate of Cairhien has burned.', basis: 'book', why: 'The book tells of the fire here, and later shows the ash around the walls.', src: book('TFoH', 30, 41, 46) },
+    { from: at('ACoS', 4), is: 'huts', what: 'People have come back to the ashes of Cairhien’s Foregate. Huts of brush and ragged tents crowd up against the city walls.', basis: 'book', why: 'How many there are, and when the first of them went up, is a guess.', src: book('ACoS', 4) },
   ] },
 };
 SUBJECTS['illuminators-house-cairhien'] = { place: 'cairhien-city', turns: [{ from: at('LoC', 24), is: 'burnt', what: 'Outside Cairhien the chapter house of the Illuminators has burned as well.', basis: 'book', src: book('LoC', 24) }] };
 // Three named buildings that stand in the Foregate, and the village round Sidon's inn.
-for (const id of ['bunch-of-grapes', 'foregate-hall', 'foregate-house']) SUBJECTS[id] = { place: 'cairhien-city', turns: SUBJECTS.foregate.turns.map(({ what: _, ...t }) => t) };
+for (const id of ['bunch-of-grapes', 'foregate-hall', 'foregate-house']) SUBJECTS[id] = { place: 'cairhien-city', turns: SUBJECTS.foregate.turns.filter((t) => t.is === 'burnt').map(({ what: _, ...t }) => t) };
 SUBJECTS.sidon = { place: 'sidon', turns: SUBJECTS['sidon-inn'].turns.map(({ what: _, ...t }) => t) };
 
 // A ball is there when it isn't shining, until it breaks.

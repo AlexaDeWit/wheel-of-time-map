@@ -1,13 +1,15 @@
 // Hills under a town that the books tell of: the bake knows nothing of them, and the page raises them on its land. Pure, as the
-// terrain's worker and the plans of towns both use it. How high they are and where is in world/hills.json.
+// terrain's worker and the plans of towns both use it. How high they are and where is in world/hills.json. Hills that were cut
+// square are in terraces.ts.
 import given from '../../world/hills.json';
-import { FEET_PER_MILE, type World } from '../contracts';
+import { FEET_PER_MILE, type Place, type World, type XY } from '../contracts';
+import { seated, spreadOf, terraceFt, type Terraces } from './terraces';
 import { tileSize, type TileId } from './tiles';
 
 /** `at` in feet from the middle of town, x east and z south. `rise`: feet from there, and feet of height. Each is a step, level at both ends. */
 interface Hill { at: number[]; rise: number[][] }
 /** Within the first of `level`, in feet from the middle, all other unevenness of the land is gone. Past the second it is as it was. */
-interface Hills { level: number[]; hills: Hill[] }
+interface Hills { level: number[]; hills: Hill[]; /** What is cut square. The other hills then keep off it. */ terraces?: Terraces }
 /** The hills of a town on the map: its middle in miles, and the height of the land there without them. */
 export interface Raised extends Hills { x: number; y: number; baseFt: number; /** Miles. */ reach: number }
 
@@ -27,13 +29,20 @@ export function riseFt(hills: readonly Hill[], x: number, z: number): number {
   return sum;
 }
 export const hillsOf = (place: string): readonly Hill[] => all[place]?.hills ?? [];
+export const terracesOf = (place: string): Terraces | undefined => all[place]?.terraces;
+/** Where the middle of a town with terraces is, in miles. Its streets have to lie so on the ground's samples that each step falls between two. */
+export function terracedAt({ meta }: World, place: Place): XY | undefined {
+  const [x, y] = meta.relief?.cities?.[place.id] ?? place.pos;
+  return all[place.id]?.terraces && [seated(x), seated(y)];
+}
 
-export function hillsIn({ places, meta }: World): Raised[] {
+export function hillsIn(world: World): Raised[] {
+  const { places, meta } = world;
   const lap = meta.xMax - meta.xMin;
   return places.flatMap((p) => {
     const mine = all[p.id];
     if (!mine) return [];
-    const [x, y] = meta.relief?.cities?.[p.id] ?? p.pos, reach = Math.max(mine.level[1], ...mine.hills.map((h) => Math.hypot(...h.at) + h.rise[h.rise.length - 1][0])) / FEET_PER_MILE;
+    const [x, y] = terracedAt(world, p) ?? meta.relief?.cities?.[p.id] ?? p.pos, reach = Math.max(mine.level[1], mine.terraces ? spreadOf(mine.terraces) : 0, ...mine.hills.map((h) => Math.hypot(...h.at) + h.rise[h.rise.length - 1][0])) / FEET_PER_MILE;
     return [-lap, 0, lap].map((by) => ({ ...mine, x: x + by, y, baseFt: p.elevFt, reach }));
   });
 }
@@ -47,7 +56,7 @@ export function raisedFt(hills: readonly Raised[], x: number, y: number, ft: num
   for (const h of hills) {
     const dx = (x - h.x) * FEET_PER_MILE, dz = (h.y - y) * FEET_PER_MILE, r = Math.hypot(dx, dz);
     if (r > h.reach * FEET_PER_MILE) continue;
-    ft += (h.baseFt - ft) * (1 - ease((r - h.level[0]) / (h.level[1] - h.level[0]))) + riseFt(h.hills, dx, dz);
+    ft += (h.baseFt - ft) * (1 - ease((r - h.level[0]) / (h.level[1] - h.level[0]))) + riseFt(h.hills, dx, dz) + (h.terraces ? terraceFt(h.terraces, dx, dz) : 0);
   }
   return ft;
 }
