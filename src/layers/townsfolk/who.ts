@@ -17,7 +17,7 @@ const DRESS: Partial<Record<Culture, string>> = {
 const OWN: Record<string, string> = { 'ebou-dar': 'ebou-dar', 'far-madding': 'far-madding' };
 const EMPTY = new Set<Place['status']>(['abandoned', 'ruined', 'destroyed']);
 /** Ruins that people move into, by the subject in changes.ts that says when, and their dress. */
-const SETTLED: Record<string, readonly [subject: string, dress: string]> = { rhuidean: ['rhuidean-folk', 'aiel'] };
+const SETTLED: Record<string, readonly [subject: string, dress: string]> = { rhuidean: ['rhuidean-folk', 'aiel'], 'alcair-dal': ['alcair-dal-fair', 'aiel'] };
 /** Nobody walks where a whole place has burned, or where a camp has moved on. */
 export const folkOf = (p: Pick<Place, 'id' | 'culture' | 'region' | 'type' | 'status'>, now: When = START): string | undefined => ['burnt', 'gone'].includes(stateOf(p.id, now)) ? undefined : p.id in CAMPS ? 'tuathaan' : p.id in SETTLED ? (stateOf(SETTLED[p.id][0], now) === 'gone' ? undefined : SETTLED[p.id][1]) : EMPTY.has(statusOf(p, now)) ? undefined : OWN[p.id] ?? (statusOf(p, now) === 'inhabited' ? DRESS[cultureOf(p)] : undefined);
 

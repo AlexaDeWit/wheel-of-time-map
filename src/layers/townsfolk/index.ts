@@ -14,7 +14,7 @@ import { CAMPS, circlesOf } from '../settlements/camps';
 import { allStreets, type Streets } from '../settlements/footprint';
 import { hashText } from '../settlements/random';
 import { story } from '../../story/date';
-import { atDoor, atStall, dancing, held, onBench, onGuard, peopled, standOf, stretchSteps, type Does, type Loop, type Stand, type Walker } from './rounds';
+import { atDoor, atStall, dancing, guest, held, isGuest, onBench, onGuard, peopled, standOf, stretchSteps, type Does, type Loop, type Stand, type Walker } from './rounds';
 import { CAMPED, CROWD, folkOf, fullness, heldAt, MAIN, meets, outAt, sizeOf, type Held, type Size } from './who';
 import { Guard } from '../settlements/spot';
 
@@ -98,7 +98,7 @@ function* planOf(t: Town): Generator<void, Plan> {
   if (much.door) for (let i = 0; i < doors.length; i += 3) if (put(doors[i], doors[i + 1], i * SORTS + 1)) yield;
   if (stalls) for (let i = 0; i < stalls.length; i += 5) if (put(stalls[i], stalls[i + 1], i * SORTS + 2)) yield;
   if (benches) for (let i = 0; i < benches.length; i += 4) if (put(benches[i], benches[i + 1], i * SORTS + 3)) yield;
-  if (posts && t.held) for (let i = 0; i < posts.length; i += 4) if (posts[i] === Guard.Soldier) put(posts[i + 1], posts[i + 2], i * SORTS + 5);
+  if (posts) for (let i = 0; i < posts.length; i += 4) if (isGuest(posts[i]) || t.held && posts[i] === Guard.Soldier) put(posts[i + 1], posts[i + 2], i * SORTS + 5);
   fires.forEach(({ fire: [x, z] }, k) => put(x, z, k * SORTS + 4));
   const make = (x: number, z: number, all: () => Walker[], up = 0): Group => ({ town: t, up, x, z, make: t.held ? () => held(all(), t.held!) : all, folk: [], people: [], out: 0, here: 0, live: false, seen: false });
   return { cells, group(which) {
@@ -108,13 +108,13 @@ function* planOf(t: Town): Generator<void, Plan> {
       case 1: { const [x, z, turn] = doors.subarray(i, i + 3); return make(x, z, () => atDoor(x, z, turn, (seed + i * 7919) >>> 0, much.door, solid)); }
       case 2: { const [x, z, turn, up, deep] = stalls!.subarray(i, i + 5); return make(x, z, () => atStall(x, z, turn, deep, (seed + i * 6271) >>> 0, solid), up); }
       case 3: { const [x, z, turn, up] = benches!.subarray(i, i + 4); return make(x, z, () => onBench(x, z, turn, (seed + i * 5443) >>> 0), up); }
-      case 5: { const [, x, z, yaw] = posts!.subarray(i, i + 4); return make(x, z, () => [onGuard(x, z, yaw, (seed + i * 4801) % 1e6, [t.held!.folk, 'soldier'])]); }
+      case 5: { const [kind, x, z, yaw] = posts!.subarray(i, i + 4); if (isGuest(kind)) { const { walker, up } = guest(kind, x, z, yaw, (seed + i * 4801) % 1e6, t.dress); return make(x, z, () => [walker], up); } return make(x, z, () => [onGuard(x, z, yaw, (seed + i * 4801) % 1e6, [t.held!.folk, 'soldier'])]); }
       default: { const [x, z] = fires[i].fire; return make(x, z, () => dancing(x, z, seed + i, solid)); }
     }
   } };
 }
 const closets = new Map<string, { look: Look; moves: MoveName[]; to: number }[]>();
-const SUITS: Record<Does, readonly MoveName[]> = { walk: ['walk', 'carry', 'shoulder', 'staff'], stand: ['stand', 'guard', 'squat'], talk: ['talk'], listen: ['listen', 'stand'], work: ['hoe'], dance: ['dance'], pipe: ['pipe'], sell: ['talk', 'listen', 'stand'], shop: ['stand', 'listen'], sit: ['sit'], guard: ['guard'] };
+const SUITS: Record<Does, readonly MoveName[]> = { walk: ['walk', 'carry', 'shoulder', 'staff'], stand: ['stand', 'guard', 'squat'], talk: ['talk'], listen: ['listen', 'stand'], work: ['hoe'], dance: ['dance'], pipe: ['pipe'], sell: ['talk', 'listen', 'stand'], shop: ['stand', 'listen'], sit: ['sit'], guard: ['guard'], squat: ['squat'] };
 /** Of what weight a look is at least, for somebody to sell things in it: lords and officers are rarer. And the feet from the ground to a bench. */
 const PLAIN = 1, BENCH = 1.6;
 /** Somebody of another people, in a look of theirs. A soldier walks with the spear in hand. */

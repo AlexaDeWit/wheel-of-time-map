@@ -9,6 +9,7 @@ import { BARE, BRUSH, STONE, TURF } from '../../kits/old-stones/stuffs';
 import { Biome } from '../../contracts';
 import { Way } from '../../core/ways';
 import { stateOf } from '../../story/changes';
+import { alcairDal } from './alcair-dal';
 import { digPit } from './dig';
 import { floorsOf, onFloor, standing } from './dress';
 import { dumaisWells } from './fields-of-battle';
@@ -62,6 +63,7 @@ export function* lone(b: Builder, place: string): Generator<void, Found> {
   const { stands, radius, open, road, left, dig } = LONE[place], clear: Found['clear'] = [], dug = dig && (!dig.after || stateOf(dig.after, b.set.now) === 'gone');
   if (place === 'river-kings') return yield* kings(b);
   if (place === 'dumais-wells') return yield* dumaisWells(b);
+  if (place === 'alcair-dal') return yield* alcairDal(b);
   if (place === 'eye-of-the-world') return yield* greenMansGarden(b);
   for (const [k, [id, ...spot]] of stands.entries()) {
     yield;

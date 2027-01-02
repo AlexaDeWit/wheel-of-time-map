@@ -1,6 +1,8 @@
 // Where people are in a street. It is cut into stretches, and in each stretch they walk in lanes: out on one side, round,
 // and back on the other. Everybody in a lane keeps one pace, so nobody walks through the one in front. Others stand about
 // along the walls, alone or in talk. Pure, in feet from the middle of the town, x east and z south.
+import { LEDGE } from '../../kits/aiel/bowl';
+import { Guard } from '../settlements/spot';
 import { seeded, type Rng } from '../settlements/random';
 
 /** Streets in pieces. Each is a line of points, `pts` holding x and z in turn. */
@@ -47,7 +49,7 @@ export class Loop {
 }
 /** Somebody on a loop. `go`: they walk, so many feet a second, and were `from` feet along it at the start of time. */
 export interface Walker { loop: Loop; from: number; go: number; yaw: number; does: Does; /** 0 to 1: who goes home first at night, the highest. Those who talk together share it. */ order: number; seed: number; /** Somebody who isn't of the town: their people and look. */ as?: readonly [folk: string, look: string] }
-export type Does = 'walk' | 'stand' | 'talk' | 'listen' | 'work' | 'sell' | 'shop' | 'sit' | 'dance' | 'pipe' | 'guard';
+export type Does = 'walk' | 'stand' | 'talk' | 'listen' | 'work' | 'sell' | 'shop' | 'sit' | 'dance' | 'pipe' | 'guard' | 'squat';
 
 /** Feet between two lanes, from the middle to the first, and from the walls to the last. */
 const APART = 2.7, FIRST = 2, EDGE = 3.4;
@@ -190,6 +192,17 @@ export function held(all: Walker[], { folk, looks, share, locals, still }: { fol
 }
 /** Somebody on guard at a spot. */
 export const onGuard = (x: number, z: number, yaw: number, seed: number, as: Walker['as']): Walker => ({ loop: spot(x, z), from: 0, go: 0, yaw, does: 'guard', order: 0, seed, as });
+
+/** Who the guests at a gathering are and how they wait there: see Guard. */
+const GUESTS: Partial<Record<number, readonly [look: string, does: Does, up?: number]>> = {
+  [Guard.Warrior]: ['warrior', 'stand'], [Guard.WarriorSits]: ['warrior', 'squat'], [Guard.Maiden]: ['maiden', 'stand'], [Guard.MaidenSits]: ['maiden', 'squat'], [Guard.Chief]: ['chief', 'stand', LEDGE.ft], [Guard.Mistress]: ['woman', 'stand', LEDGE.ft], [Guard.Trader]: ['craftsman', 'stand'], [Guard.Woman]: ['woman', 'stand'],
+};
+export const isGuest = (kind: number) => kind in GUESTS;
+/** One of them, in the dress of `folk`, and the feet they stand above the ground. The night finds most of them gone. */
+export function guest(kind: number, x: number, z: number, yaw: number, seed: number, folk: string): { walker: Walker; up: number } {
+  const [look, does, up = 0] = GUESTS[kind]!;
+  return { walker: { loop: spot(x, z), from: 0, go: 0, yaw, does, order: seeded(seed)(), seed, as: [folk, look] }, up };
+}
 
 /** Where somebody is at a moment, in seconds. `y` is how far between two points of the loop, for the ground there. */
 export interface Stand { x: number; z: number; yaw: number; /** The point before, the one after, and how far between them. */ a: number; b: number; k: number }
