@@ -4,10 +4,10 @@ import { type Part, type Town } from './plan';
 import { SHAPE, Way } from '../../core/ways';
 import { type P2 } from './basics';
 import { isGround, paintSteps } from './paint';
+import { streamAt } from './emonds-field';
 import { BED_FT, closeUp, floorOf } from './close';
 import { Walkable } from './spot';
 import { charts, laid, rim } from './charts';
-import { streamAt } from './emonds-field';
 import { CROPS, cultureOf, kits, own } from './kits';
 import { planTown, radiusFt, Use, type Setting } from './plan';
 import { AT, Names, numberSteps, PART, upTo } from './stock';
@@ -70,11 +70,18 @@ describe('town plans', () => {
     for (const r of own.chachin.walls!) expect(chachin.some((w) => Math.abs(w - r) < 0.12)).toBe(true);
   });
   it('lay canals on the floor of the town', () => {
-    const { parts } = planTown(place({ id: 'illian-city', type: 'city', importance: 1, culture: 'illianer' }), { ...open, blocked: (x) => x > 2000 });
-    const tiles = parts.filter((p) => p.shape === 'floor'), water = parts.filter((p) => p.shape === 'strip' && p.h === 2);
-    expect(water.length).toBeGreaterThan(1000);
+    const town = planTown(place({ id: 'illian-city', type: 'city', importance: 1, culture: 'illianer' }), { ...open, blocked: (x) => x > 2000 }), canals = town.lanes.filter((l) => l.way === Way.Water), tiles = town.parts.filter((p) => p.shape === 'floor');
+    expect(canals.reduce((n, l) => n + l.pts.length, 0)).toBeGreaterThan(1000);
     expect(tiles.every((t) => t.x + t.w * 0.49 <= 2000)).toBe(true);
-    expect(water.every((w) => tiles.some((t) => Math.abs(t.x - w.x) < t.w / 2 && Math.abs(t.z - w.z) < t.d / 2 && t.h <= w.up + 1e-6))).toBe(true);
+    for (const { pts } of canals) for (const [x, z] of pts) expect(tiles.some((t) => Math.abs(t.x - x) < t.w / 2 && Math.abs(t.z - z) < t.d / 2)).toBe(true);
+  });
+  it('let the stream run through the land, with mud at its edge, and the roads over it', () => {
+    const paint = paintNow(planTown(place({ id: 'emonds-field', type: 'village', culture: 'two-rivers' }), open));
+    for (const x of [-500, -200, 300, 600]) {
+      const { z, wide } = streamAt(x);
+      expect(under(paint, x, z)).toBe(Way.Water);
+      expect(under(paint, x, z + wide / 2 + 12)).not.toBe(Way.Water);
+    }
   });
   it('leave the fields to the land itself', () => {
     for (const culture of ['andoran', 'cairhienin', 'two-rivers']) expect(planTown(place({ id: 'quilt', culture }), open).parts.filter((p) => p.shape === 'field' && p.w > 250)).toHaveLength(0);
@@ -233,7 +240,7 @@ function under(paint: Float32Array, x: number, z: number): number {
   let top = -1, rank = -1;
   for (let i = 0; i < paint.length; i += SHAPE) {
     const [ax, az, bx, bz, half, code] = paint.subarray(i, i + SHAPE), dx = bx - ax, dz = bz - az, t = Math.min(1, Math.max(0, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)));
-    if (Math.hypot(x - ax - t * dx, z - az - t * dz) < half && code >> 3 >= rank) { rank = code >> 3; top = code & 3; }
+    if (Math.hypot(x - ax - t * dx, z - az - t * dz) < half && code >> 4 >= rank) { rank = code >> 4; top = code & 7; }
   }
   return top;
 }

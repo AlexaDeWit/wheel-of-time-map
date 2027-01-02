@@ -23,7 +23,7 @@
 |---|---|
 | `land` | `ring`, coarse: see Coasts. `hole: true` cuts water out of land. `rough` (0.28) is how ragged the coast is |
 | `lake` | `ring`, optional `elevFt` |
-| `range` | `type` mountains or hills, `path` of `[x, y, peakFt, halfWidthMiles]` |
+| `range` | `type` mountains or hills, `path` of `[x, y, peakFt, halfWidthMiles]`, optional `spurs` of `[left, right]`, 0 to 1, and `bare` of `{pos, miles}`: see Mountains |
 | `peak` | `pos`, `elevFt`, `radiusMiles`, optional `crater` |
 | `pass` | `pos`, `elevFt`, optional `radiusMiles` and `path`. Cuts a notch through the nearest range, which dips towards it, or along `path` |
 | `river` | `path` of `[x, y, widthMiles]` from source to mouth, `into` for the river it joins. An arm may start on another river |
@@ -67,9 +67,11 @@ Run `plates.py` again after a change of coasts or of `globe.json`. It takes seco
 
 ## Mountains
 
-`tools/bake/ranges.py` works out each range on its own grid before any tile is drawn: the ground rises along a belt while streams cut it down. Crests, spurs, side valleys and foothills come out of that. `path` says where a range runs, how high and how wide. The crest wanders off it by up to about half the width. Rivers in `geometry.json` cut through or rise in the range, a `pass` makes it dip, and towns and stedding in it lie in valleys. Their courses come from the books. The shape of each valley is invention.
+`tools/bake/ranges.py` works out each range on its own grid before any tile is drawn: the ground rises along a belt while streams cut it down. Crests, spurs, side valleys and foothills come out of that. `path` says where a range runs, how high and how wide. The crest wanders off it by up to about the half width, and the belt is broad in one stretch and pinched in the next. Rivers in `geometry.json` cut through or rise in the range, a `pass` makes it dip, and towns and stedding in it lie in valleys. Their courses come from the books. The shape of each valley is invention.
 
-Results are kept in `out/ranges`, so only the first bake after a change to a range is slow (about a minute).
+Real chains are trees, not bands, so `tools/bake/spurs.py` lets side ranges leave the crest on both sides: short spurs, long arms that turn to run beside the range, and outliers that stand apart. `spurs` says how many on the left and on the right of the path's direction. An arm is only kept where it stays clear of towns, rivers, lakes, roads, passes, stedding, cliffs, other ranges and the sea, and out of `bare` circles. Nearly all of them are our invention. What the books do say about a range's flanks is in `SPURS_OF` and `BARE` in `tools/solve/design.py`: three small ranges branch off the Spine into the Waste, which are drawn on their own, so the few short spurs we add there stay smaller; the Mountains of Dhoom stand like a wall from the south, the Mountains of Mist end abruptly towards Ghealdan.
+
+Results are kept in `out/ranges`, so only the first bake after a change to a range is slow (about two minutes).
 
 ## Low country
 
