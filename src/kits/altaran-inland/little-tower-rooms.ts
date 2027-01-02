@@ -135,7 +135,7 @@ function chambers(r: Rooms, used: boolean, amyrlin: boolean) {
   d.put('round-table', 'wood', -19.2, 0, 10, { size: [2.7, undefined, 2.7] }); if (used) { lamp(r, d, -19.2, 2.5, 10, floor, { strength: 1 }); candle(r, d, -24.2, 2.55, 20.5, floor); papers(d, -24.2, 2.55, 15, 2); }
   holedAbove(d, 10.6, [[-22, 13, 1.2], [-20, 23, 0.9]]); holed(d.from(-17.5, 0, 0, TO.east), [[-16.5, 4, 1.3]]);
 
-  s.put('rug', amyrlin ? ROSE : 'sail|red', 9, 0, amyrlin ? 17.6 : 18, { size: amyrlin ? [5, undefined, 7] : [9, undefined, 9], shade: 0.85 });
+  s.put('floor-rug', amyrlin ? ROSE : 'sail|red', 9, 0, amyrlin ? 17.6 : 18, { size: amyrlin ? [5, undefined, 7] : [9, undefined, 9], shade: 0.85 });
   for (let i = 0; i < 16; i++) { const e = s.from(i % 2 ? 2.9 : 15, 0, 0, i % 2 ? TO.west : TO.east); e.put('box', DARK, (i % 2 ? 1 : -1) * (10 + ((i * 5) % 15)), 1.2 + ((i * 29) % 80) / 11, 0, { size: [0.5 + 0.1 * (i % 4), 0.12, 0.05], shade: 0.35, turn: 0 }); } // the beetles' galleries
   if (amyrlin) {
     s.put('trestle-table', 'wood', 9, 0, 14, { size: [5.6, undefined, 2.5], shade: 1.15 }).put('high-chair', 'wood', 9, 0, 11.4, { shade: 1.05 });
@@ -162,7 +162,7 @@ function upstairs(r: Rooms, used: boolean, amyrlin: boolean) {
   holed(c.from(0, 0, 22, TO.back), [[-13.6, 5, 1.2], [17, 2, 1]]); holedAbove(c, 11, [[-4, 24.6, 1], [16, 24.4, 1.1]]);
 
   // A sister's own room, with what she could get.
-  bed(s, -25.6, 16.8, Math.PI, 'sail|blue', 3.3); s.put('rug', 'sail|blue', -20, 0, 15, { size: [5, undefined, 4], shade: 0.7 });
+  bed(s, -25.6, 16.8, Math.PI, 'sail|blue', 3.3); s.put('floor-rug', 'sail|blue', -20, 0, 15, { size: [5, undefined, 4], shade: 0.7 });
   s.from(0, 0, 8, TO.back).put('chest', 'wood', -25.6, 0, 1, { size: [3.2] }); wash(s.from(-13.5, 0, 0, TO.east), -11.4);
   s.put('round-table', 'wood', -16, 0, 17.8, { size: [2.7, undefined, 2.7] }).put('high-chair', 'wood', -18.8, 0, 18, { turn: -Q, shade: 1.05 }).put('chair', 'wood', -16.2, 0, 15, { turn: 0 });
   if (used) { lamp(r, s, -16, 2.5, 17.8, floor, { strength: 1 }); s.put('mug', PEWTER, -16.7, 2.5, 18.3).put('mug', PEWTER, -15.4, 2.5, 17.2, { turn: 2 }); }
@@ -180,7 +180,7 @@ function upstairs(r: Rooms, used: boolean, amyrlin: boolean) {
   if (amyrlin) {
     for (const x of [13.5, 22]) mb.put('curtains', LINEN, x, 2.1, 0.1, { size: [4.9, 5.2], shade: 1.05 }); me.put('curtains', LINEN, -16, 2.1, 0.1, { size: [4.9, 5.2], shade: 1.05 });
     m.from(9.6, 0, 20, -Q - 0.75).put('box', 'glow', 0, 0.5, 0, { size: [2.5, 5.7, 0.16], shade: 0.35 }).put('box', PEWTER, 0, 0.7, 0.12, { size: [2.1, 5.3, 0.06], shade: 1.5 }); // a stand-mirror in its gilding
-    m.put('rug', 'sail|red', 15.6, 0, 13.4, { size: [7, undefined, 5], shade: 0.8 });
+    m.put('floor-rug', 'sail|red', 15.6, 0, 13.4, { size: [7, undefined, 5], shade: 0.8 });
     me.put('trestle-table', 'wood', -10.4, 0, 1.1, { size: [4.9, undefined, 2.1] }).put('box', PEWTER, -10.4, 3.3, 0.1, { size: [1.8, 2.4, 0.14], shade: 1.4 });
   } else me.put('chest', 'wood', -10.6, 0, 1, { shade: 0.95 });
   if (used) { m.put('round-table', 'wood', 18, 0, 20, { size: [2.7, undefined, 2.7] }); lamp(r, m, 18, 2.5, 20, floor, { strength: 1.3 }); }

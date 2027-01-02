@@ -178,7 +178,7 @@ const quiet: Inside = {
     casement(r, -10.4, 11.5, 0, 3.4); casement(r, 9, 11.5, 0, 3.4); casement(r, -6, -11.5, Math.PI, 3.4);
     const b = r.on('sitting'), m = r.on('sleeping'), west = b.from(-14.2, 0, 0, TO.west);
     west.put('small-hearth', 'stone', -2, 0, 0, { size: [6.4, 8.7, undefined], shade: 0.9 });
-    b.put('rug', 'sail|red', -5.5, 0, 0.5, { size: [11, undefined, 8], shade: 0.9 }); for (const z of [-2.2, 3.2]) b.put('rug', `roof|${Biome.Beach}`, -5.5, 0.03, z, { size: [9.6, undefined, 2.3] }); b.put('rug', 'sail|red', -5.5, 0.06, 0.5, { size: [9, undefined, 6.8], shade: 0.95 });
+    b.put('floor-rug', 'sail|red', -5.5, 0, 0.5, { size: [11, undefined, 8], shade: 0.9 }); for (const z of [-2.2, 3.2]) b.put('floor-rug', `roof|${Biome.Beach}`, -5.5, 0.03, z, { size: [9.6, undefined, 2.3] }); b.put('floor-rug', 'sail|red', -5.5, 0.06, 0.5, { size: [9, undefined, 6.8], shade: 0.95 });
     b.put('high-chair', 'wood', -10.6, 0, 5.2, { turn: -0.7 - Q, shade: 1.1 }).put('round-table', 'wood', -7.6, 0, 6.6, { size: [2.7, undefined, 2.7], shade: 0.9 }).put('trestle-table', 'wood', -5, 0, -6.6, { size: [6, undefined, 2.4], shade: 1.1 }).put('chair', 'wood', -6.2, 0, -4.2, { turn: Math.PI }).put('stool', 'wood', -3.2, 0, -4.4).put('chair', 'wood', 0.8, 0, -7.4, { turn: 0.5, shade: 1.2 });
     bed(m, 12, -4.8, 0, CLAY, 3.8); wash(m.from(0, 0, 9.2, TO.front), -5.9); m.from(14.2, 0, 0, TO.east).put('chest', 'wood', 4.5, 0, 1);
     if (!used) return;

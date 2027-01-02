@@ -133,6 +133,9 @@ export function* salidar(b: Builder): Generator<void, Found> {
     for (const p of spots) if (kept.every((q) => Math.hypot(p[0] - q[0], p[1] - q[1]) > 70)) kept.push(p);
     for (const [x, z] of kept) clear.push({ x, z, r: 165, grassy: true });
     for (const h of b.homes) clear.push({ x: h.x, z: h.z, r: 17 });
+    // Nothing grows where people walk.
+    for (const [pts, r] of [[line, 18], ...LANES.map((l) => [curve(l, 45), 9])] as [P2[], number][]) for (const [x, z] of walk(pts, () => r)) clear.push({ x, z, r });
+    for (const [x, z, turn, w, d] of [...NAMED.map(([, ...at]) => at), [...CLEARED, 0.1, 44, 44] as const]) for (let u = 11 - w / 2; u < w / 2; u += 16) for (let v = 11 - d / 2; v < d / 2; v += 16) clear.push({ x: x + u * Math.cos(turn) - v * Math.sin(turn), z: z + u * Math.sin(turn) + v * Math.cos(turn), r: 12 });
     for (let i = 0; i < 70; i++) { const [x, z] = b.pick(kept), a = b.between(0, TAU), q: P2 = [x + 120 * Math.cos(a), z + 120 * Math.sin(a)]; if (b.ground.free(...q, 10, 10, 0) && !b.set.blocked(...q)) { b.ground.take(...q, 10, 10, 0); const s = Raise.from(kit.id, kit.parts, common, i); s.put('stump', 'wood', 0, 0, 0, { size: [b.between(3.5, 6.5), b.between(1.2, 2.2), b.between(3.5, 6.5)], shade: 1.25 }); b.build(s.parts, ...q, a); } }
   }
   return { stand: wild ? [150, -14] : [26, 8], clear };
