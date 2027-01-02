@@ -19,7 +19,7 @@ const EMPTY = new Set<Place['status']>(['abandoned', 'ruined', 'destroyed']);
 /** Ruins that people move into, by the subject in changes.ts that says when, and their dress. */
 const SETTLED: Record<string, readonly [subject: string, dress: string]> = { rhuidean: ['rhuidean-folk', 'aiel'] };
 /** Nobody walks where a whole place has burned, or where a camp has moved on. */
-export const folkOf = (p: Pick<Place, 'id' | 'culture' | 'region' | 'type' | 'status'>, now: When = START): string | undefined => ['burnt', 'gone'].includes(stateOf(p.id, now)) ? undefined : p.id in CAMPS ? 'tuathaan' : p.id in SETTLED ? (stateOf(SETTLED[p.id][0], now) === 'gone' ? undefined : SETTLED[p.id][1]) : EMPTY.has(statusOf(p, now)) ? undefined : OWN[p.id] ?? (statusOf(p, now) === 'inhabited' ? DRESS[cultureOf(p)] : undefined);
+export const folkOf = (p: Pick<Place, 'id' | 'culture' | 'region' | 'type' | 'status'>, now: When = START): string | undefined => ['burnt', 'gone'].includes(stateOf(p.id, now)) ? undefined : p.id in CAMPS ? 'tuathaan' : p.id in CAMPERS ? (p.id === 'rebel-lake' && stateOf(p.id, now) !== 'met' ? undefined : 'tar-valon') : p.id in SETTLED ? (stateOf(SETTLED[p.id][0], now) === 'gone' ? undefined : SETTLED[p.id][1]) : EMPTY.has(statusOf(p, now)) ? undefined : OWN[p.id] ?? (statusOf(p, now) === 'inhabited' ? DRESS[cultureOf(p)] : undefined);
 
 export type Size = 'city' | 'town' | 'village';
 export const sizeOf = (p: Pick<Place, 'type'>): Size => (p.type === 'city' ? 'city' : p.type === 'town' || p.type === 'fortress' ? 'town' : 'village');
@@ -44,6 +44,7 @@ export const outAt = (high: number): number => { const t = Math.min(1, Math.max(
 /** Strangers who hold a town: how many are out for each of its own people, how many of those still are, and whether they only stand and stare. */
 export interface Held { folk: string; /** By look, and how common each is. */ looks: Readonly<Record<string, number>>; share: number; locals: number; still?: true; /** How full the streets are, where that isn't as usual. */ full?: number }
 const SEANCHAN = { folk: 'seanchan', looks: { soldier: 0.82, suldam: 0.18 } };
+// How many hold Amador is a guess (ACoS 26).
 // There are more Falmen than soldiers in the streets (TGH 29). On the last day the townsfolk are behind their shutters (TGH 46), and after it
 // they stand about dazed (TGH 48).
 const HELD: Held = { ...SEANCHAN, share: 0.16, locals: 1 }, FIGHT: Held = { ...SEANCHAN, share: 0.5, locals: 0.02 }, AFTER: Held = { ...SEANCHAN, share: 0, locals: 0.9, still: true };
@@ -54,7 +55,19 @@ const EBOU_DAR: Partial<Record<State, Held>> = {
   battle: { ...SEANCHAN, share: 0.3, locals: 0.05 }, 'as-drawn': { ...SEANCHAN, share: 0.12, locals: 1 },
   return: { folk: 'seanchan', looks: SETTLERS, share: 1.6, locals: 1, full: 2 }, settled: { folk: 'seanchan', looks: SETTLERS, share: 0.25, locals: 1 },
 };
+/** In the camps of the sisters nobody is a townsman. Novices far outnumber the rest before Tar Valon (CoT 17, TGS 8). In the snow too there are
+ *  more novices than sisters, with soldiers all round them (TPoD 16, 19), and near Salidar there are hardly any but soldiers. */
+const CAMPERS: Record<string, Held> = {
+  'rebel-siege-camp': { folk: 'tar-valon', looks: { novice: 0.55, sister: 0.14, accepted: 0.03, townswoman: 0.1, townsman: 0.08, warder: 0.1 }, share: 1, locals: 0 },
+  'rebel-snow-camp': { folk: 'tar-valon', looks: { soldier: 0.38, novice: 0.24, sister: 0.16, accepted: 0.02, warder: 0.1, townswoman: 0.1 }, share: 1, locals: 0 },
+  'rebel-lake': { folk: 'tar-valon', looks: { sister: 0.5, warder: 0.5 }, share: 1, locals: 0 },
+  'salidar-camp': { folk: 'tar-valon', looks: { soldier: 0.94, warder: 0.03, sister: 0.03 }, share: 1, locals: 0 },
+};
+/** Once the army has moved up round the sisters. */
+const RINGED: Held = { folk: 'tar-valon', looks: { novice: 0.45, soldier: 0.2, sister: 0.12, accepted: 0.03, townswoman: 0.07, townsman: 0.05, warder: 0.08 }, share: 1, locals: 0 };
 export function heldAt(place: string, now: When = START): Held | undefined {
+  if (place === 'amador') return stateOf('amador-held', now) === 'gone' ? undefined : HELD;
+  if (place in CAMPERS) return stateOf(place, now) === 'ringed' ? RINGED : CAMPERS[place];
   if (place === 'ebou-dar') return EBOU_DAR[stateOf('ebou-dar-held', now)];
   if (place !== 'falme') return undefined;
   const day = stateOf('falme-day', now);

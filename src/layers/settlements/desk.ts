@@ -39,7 +39,7 @@ export class Desk {
   town(town: TownOrder): Job<TownNumbers> { this.towns.set(town.key, town); return this.ask({ town }) as Job<TownNumbers>; }
   close(close: CloseOrder): Job<CloseNumbers> { return this.ask({ close }) as Job<CloseNumbers>; }
   /** What is inside a building of a kit. */
-  rooms(id: string): Job<RoomsDrawn> { return this.ask({ rooms: id }) as Job<RoomsDrawn>; }
+  rooms(id: string, now: number): Job<RoomsDrawn> { return this.ask({ rooms: id, now }) as Job<RoomsDrawn>; }
   private ask(order: Order): Job<unknown> {
     const job: Open = { n: this.count++, order, done: null, steps: null };
     this.open.set(job.n, job);

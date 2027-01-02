@@ -85,10 +85,10 @@ export class Draughtsman {
     return { keys: [...this.keys.list], mats: [...this.mats.list], shapes };
   }
 
-  *rooms(id: string): Generator<void, RoomsDrawn> {
+  *rooms(id: string, now: number): Generator<void, RoomsDrawn> {
     const it = insideOf(id, allKits);
     if (!it) throw new Error(`${id} has no inside`);
-    return yield* drawRooms(it.kit, it.building);
+    return yield* drawRooms(it.kit, it.building, now);
   }
 
   has(key: number) { return this.kept.has(key); }

@@ -73,6 +73,14 @@ function goThrough() {
   if (!rig.calm) { void service.follow(way); return; }
   void door.through(() => { let at = null, next; while ((next = way(0.1))) at = next; if (at && rig) { rig.lead(at, 0); indoors.settle(true); } });
 }
+/** Straight into a room that was picked from the list. */
+function goTo(id: string) {
+  takeOver();
+  landing.cancel();
+  rig?.stop();
+  const mine = moves;
+  void door.through(() => { const pose = moves === mine ? indoors.spotIn(id) : null; if (pose && rig) { rig.set(pose); indoors.settle(true); } });
+}
 
 const service: FlightService = {
   get pos() { return rig?.pos ?? [0, 0]; },
@@ -123,7 +131,7 @@ const flight: ServiceLayer<FlightService> = {
     const touched = () => { takeOver(); landing.cancel(); controls.dismissHint(); };
     const faceNorth = () => { mine.stop(); northward = true; };
     controls = new Controls(c.ui, touched, faceNorth, () => { void (mine.clear < AFOOT || house.indoors ? outside(() => landing.rise()) : landing.land()); });
-    door = new Door(c.ui, goThrough, signal);
+    door = new Door(c.ui, goThrough, goTo, signal);
     gestures = new Gestures(c.renderer.domElement, mine, touched, (p) => { void landing.land(p); }, signal, (gear) => controls.showSpeed(gear));
     listenForKeys(() => enabled, touched, faceNorth, signal);
     addEventListener('blur', () => controls.drop(), { signal });
@@ -149,7 +157,7 @@ const flight: ServiceLayer<FlightService> = {
     }
     indoors.settle();
     if (indoors.pressed && !leaving) { takeOver(); void outside(); }
-    door.update(leaving ? null : indoors.offer);
+    door.update(leaving ? null : indoors.offer, () => indoors.rooms);
     ctx.ui.classList.toggle('indoors', house.indoors);
     if (steer.turn) northward = false;
     if (northward) {

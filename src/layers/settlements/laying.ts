@@ -10,15 +10,16 @@ import { Raise, type Placed } from '../../kits/format';
 import { field, inside, Line, pave, type Stones } from '../../kits/streets/lay';
 import { KINDS } from '../../kits/streets/paving';
 import { parts } from '../../kits/streets/parts';
-import type { People } from '../../kits/streets/people';
+import { WAYS, type People } from '../../kits/streets/people';
 import { along, at as putAt, standing, type Beside } from '../../kits/streets/street';
 import { THINGS, type Thing, type ThingName } from '../../kits/streets/things';
 import { STONES_SEEN, Use, type P2 } from './basics';
 import type { Cell } from './close';
 import { PAVING } from './kits';
 import { isGround, runs } from './paint';
-import { BROAD, lightOf, LIVES, peopleOf, SQUARE, stonesIn } from './paved';
+import { BROAD, LAID, lightOf, peopleOf, SQUARE, stonesIn } from './paved';
 import { boxOf, inRing, over, toRing } from './grown';
+import { spread } from './commons';
 import { setOut } from './market';
 import type { Pit } from './moat';
 import { off, type Part, type Street, type Town } from './plan';
@@ -71,7 +72,7 @@ class Near {
 /** Whole squares and streets: what is where, and what stands by them. `solid` says where houses are. In an `empty` town nobody sells anything. */
 export function* laySteps(place: Place, town: Town, solid: (x: number, z: number, room: number) => boolean, empty = false): Generator<void, Laying | undefined> {
   const people = peopleOf(place);
-  if (!people || !LIVES.has(place.status)) return undefined;
+  if (!people || !LAID.has(place.status)) return undefined;
   const stretches: Stretch[] = [], squares: Square[] = [], things: Fixture[] = [];
   let n = 0;
   for (const street of [...town.streets, ...town.lanes.filter((l) => l.way === Way.Paved).map((l): Street => ({ ...l, canal: false }))]) {
@@ -127,7 +128,18 @@ export function* laySteps(place: Place, town: Town, solid: (x: number, z: number
     if (Math.min(u, v) < 26) continue;
     for (const [i, [a, b]] of ([[[-u, -v], [u, -v]], [[u, -v], [u, v]], [[u, v], [-u, v]], [[-u, v], [-u, -v]]] as const).entries()) stand(new Line([put(...a), put(...b)], 20), 36, q.seed + i, 'trade', 0.45, false, q.stones, (x, z) => !near.on(x, z, () => CROSSING), -1);
   }
-  return { near, people, stretches, squares, things: empty ? things.filter((t) => !SOLD_FROM.has(t.name) && t.name !== 'sedan') : things };
+  // Wells and washing places come last. What stands by somebody's door makes room for them, and nothing else does.
+  const beside = new Map<number, Fixture[]>(), cell = (x: number, z: number) => Math.floor(x / 40) * 65536 + Math.floor(z / 40);
+  if (town.commons?.length) for (const t of things) { const k = cell(t.x, t.z); (beside.get(k) ?? beside.set(k, []).get(k)!).push(t); }
+  const gone = new Set<Fixture>(), homely: readonly ThingName[] = WAYS[people].home;
+  for (const well of town.commons ?? []) {
+    const { name, x, z, turn } = well, { long } = THINGS[name] as Thing, by = [-1, 0, 1].flatMap((i) => [-1, 0, 1].flatMap((j) => beside.get(cell(x + i * 40, z + j * 40)) ?? [])).filter((t) => Math.hypot(t.x - x, t.z - z) < (long + (THINGS[t.name] as Thing).long) / 2 + 1);
+    if (by.some((t) => !homely.includes(t.name)) || !spread(well).every(([px, pz]) => !kept(px, pz, 2) && !solid(px, pz, 1.5) && !dug(town, px, pz))) continue;
+    for (const t of by) gone.add(t);
+    things.push({ name: empty && name === 'washing' ? 'dry-tank' : name, x, z, turn, up: 0.04 });
+  }
+  yield;
+  return { near, people, stretches, squares, things: things.filter((t) => !gone.has(t) && !(empty && (SOLD_FROM.has(t.name) || t.name === 'sedan'))) };
 }
 const within = (q: Square, x: number, z: number, more: number): boolean => { if (q.ring) return Math.hypot(x - q.x, z - q.z) < (q.w + q.d) / 2 + more && (inRing(q.ring, x, z) ? more >= 0 || toRing(q.ring, x, z) > -more : more > 0 && toRing(q.ring, x, z) < more); const c = Math.cos(q.turn), s = Math.sin(q.turn); return Math.abs((x - q.x) * c + (z - q.z) * s) < q.w / 2 + more && Math.abs((z - q.z) * c - (x - q.x) * s) < q.d / 2 + more; };
 

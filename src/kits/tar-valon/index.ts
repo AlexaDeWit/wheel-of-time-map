@@ -18,6 +18,7 @@ import { library } from './library';
 import { libraryParts } from './library-parts';
 import { BRICK, BROWN, CAT, CREAM, GRAY, REDSTONE, WHITE } from './mats';
 import { parts } from './parts';
+import { roomParts } from './room-parts';
 import { tower, towerHoled } from './tower';
 import { towerParts } from './tower-parts';
 import { grounds } from './grounds';
@@ -25,5 +26,5 @@ import { groundsParts } from './grounds-parts';
 import { wonderParts } from './wonder-parts';
 import { wonders } from './wonders';
 
-const kit: CultureKit = { id: 'tar-valon', name: 'Tar Valon', people: 'tar-valon', lasts: [WHITE, 'stone', GRAY, BRICK, BROWN, CAT, REDSTONE, CREAM, GREEN, GILT], parts: { ...parts, ...bridgeParts, ...harborParts, ...afloatParts, ...towerParts, ...libraryParts, ...groundsParts, ...wonderParts, ...ownParts }, houses: [...houses, ...range], buildings: [bridge, gate, ...harbors, ...inns, cat, granary, ...freeHand, ...country, tower, towerHoled, library, ...grounds, ...wonders] };
+const kit: CultureKit = { id: 'tar-valon', name: 'Tar Valon', people: 'tar-valon', lasts: [WHITE, 'stone', GRAY, BRICK, BROWN, CAT, REDSTONE, CREAM, GREEN, GILT], parts: { ...parts, ...bridgeParts, ...harborParts, ...afloatParts, ...towerParts, ...roomParts, ...libraryParts, ...groundsParts, ...wonderParts, ...ownParts }, houses: [...houses, ...range], buildings: [bridge, gate, ...harbors, ...inns, cat, granary, ...freeHand, ...country, tower, towerHoled, library, ...grounds, ...wonders] };
 export default kit;
