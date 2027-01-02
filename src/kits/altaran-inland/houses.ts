@@ -5,8 +5,8 @@ import type { Mat } from '../../layers/settlements/kits';
 import type { House, Plot, Raise, Say } from '../format';
 
 type Sides = ReturnType<Raise['walls']>;
-const SIZES: Say = { what: 'Sizes, chimneys, and which house has what.', basis: 'guess', why: 'So that neighbours differ.' };
-const free = (p: Plot, s: Sides) => ([[s.front, p.w, true], [s.back, p.w, true], [s.left, p.deep, p.place === 'alone' || p.place === 'left'], [s.right, p.deep, p.place === 'alone' || p.place === 'right']] as const).filter((x) => x[2]);
+export const SIZES: Say = { what: 'Sizes, chimneys, and which house has what.', basis: 'guess', why: 'So that neighbours differ.' };
+export const free = (p: Plot, s: Sides) => ([[s.front, p.w, true], [s.back, p.w, true], [s.left, p.deep, p.place === 'alone' || p.place === 'left'], [s.right, p.deep, p.place === 'alone' || p.place === 'right']] as const).filter((x) => x[2]);
 
 /** One box and one roof, as the plain house has, with a face of stone if it has one, a footing and a chimney. */
 export function shell(b: Raise, p: Plot, { roof, face, chimney = 'chimney', stack = 'stone', shade = 1 }: { roof: string; face?: string; chimney?: string; stack?: Mat; shade?: number }): Sides {
@@ -20,17 +20,17 @@ export function shell(b: Raise, p: Plot, { roof, face, chimney = 'chimney', stac
   b.put(chimney, stack, (b.rng() < 0.5 ? -1 : 1) * w * b.between(0.22, 0.32), h + rise * 0.6, deep * 0.08, { size: [undefined, rise * 0.4 + 5, undefined], shade: 0.95 });
   return s;
 }
-interface Look { door: string; window: string; wide: number; tall: number; pane: Mat; grille?: boolean; laundry?: number }
+interface Look { door: string; window: string; wide: number; tall: number; pane: Mat; grille?: boolean; laundry?: number; /** What of the front, downstairs, is taken by something else. */ skip?: (x: number) => boolean }
 /** A door near the middle and windows in rows. Returns where the door is. */
-export function openings(b: Raise, p: Plot, s: Sides, { door, window, wide, tall, pane, grille, laundry = 0 }: Look): number {
-  const floor = p.h / p.storeys, many = Math.max(2, Math.floor(p.w / (wide + 4))), at = (i: number, n = many, w = p.w) => ((i + 0.5) / n - 0.5) * w * 0.95, mine = many > 2 ? 1 + Math.floor(b.rng() * (many - 2)) : b.rng() < 0.5 ? 0 : 1;
+export function openings(b: Raise, p: Plot, s: Sides, { door, window, wide, tall, pane, grille, laundry = 0, skip }: Look): number {
+  const floor = p.h / p.storeys, many = Math.max(2, Math.floor(p.w / (wide + 4))), at = (i: number, n = many, w = p.w) => ((i + 0.5) / n - 0.5) * w * 0.95, mine = skip ? (skip(at(0)) ? many - 1 : 0) : many > 2 ? 1 + Math.floor(b.rng() * (many - 2)) : b.rng() < 0.5 ? 0 : 1;
   const one = (side: Raise, x: number, k: number, front: boolean) => {
     side.put(window, pane, x, k * floor + floor * 0.3, 0.28, { size: [wide, tall, undefined], shade: pane === 'wood' ? 1.2 : 1 });
     if (grille && !k) side.put('grille', front ? 'whitestone' : 'metal', x, floor * 0.3 - 0.2, 0.3, { size: [wide + 0.4, tall + 0.4, undefined] });
     if (laundry && k && b.rng() < laundry) side.put('laundry', 'sail', x, k * floor + floor * 0.3 - 2.6, 0.5, { size: [6, undefined, undefined], shade: b.between(0.85, 1.05) });
   };
   for (let k = 0; k < p.storeys; k++) for (let i = 0; i < many; i++) {
-    if (k || i !== mine) one(s.front, at(i), k, true);
+    if (k || (i !== mine && !skip?.(at(i)))) one(s.front, at(i), k, true);
     if (k || i !== many - 1 - mine) one(s.back, at(i), k, false); else s.back.put('door', 'wood', at(i), 0.4, 0.25, { size: [4.2, Math.min(7.4, floor - 1), undefined], shade: 0.95 });
   }
   for (const [side] of free(p, s).slice(2)) for (let k = 0; k < p.storeys; k++) one(side, b.pick([-0.18, 0, 0.18]) * p.deep, k, false);
@@ -40,7 +40,7 @@ export function openings(b: Raise, p: Plot, s: Sides, { door, window, wide, tall
 
 export const houses: House[] = [
   {
-    id: 'salidar-house', name: 'House of river stone', weight: 5, quarter: ['village'], bodies: ['stone'], roofs: [THATCH], w: [26, 44], deep: [20, 28], storeys: [1, 1],
+    id: 'salidar-house', name: 'House of river stone', weight: 5, quarter: ['village'], bodies: ['stone'], roofs: [THATCH], w: [26, 44], deep: [20, 28], storeys: [1, 2],
     says: [
       { what: 'Salidar’s houses are of rounded stones from the river, under thatch.', basis: 'book', src: [{ book: 'TFoH', ch: 26 }] },
       { what: 'Trees grew close against the walls of some, and stumps were left before others.', basis: 'book', src: [{ book: 'TFoH', ch: 26 }] },

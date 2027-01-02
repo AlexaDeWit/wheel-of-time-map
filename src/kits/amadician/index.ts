@@ -3,6 +3,8 @@ import type { CultureKit } from '../format';
 import { abila } from './abila';
 import { fortress } from './fortress';
 import { houses } from './houses';
+import { ownParts } from './own/parts';
+import { range } from './own/range';
 import { inns } from './inns';
 import { manors } from './manors';
 import { mardecin } from './mardecin';
@@ -11,5 +13,5 @@ import { parts } from './parts';
 import { seranda } from './seranda';
 import { works } from './works';
 
-const kit: CultureKit = { id: 'amadician', name: 'Amadicia', people: 'amadician', lasts: ['stone', 'whitestone', BRICK, GRAY], parts, houses, buildings: [...inns, ...mardecin, ...abila, ...manors, ...fortress, ...works, seranda] };
+const kit: CultureKit = { id: 'amadician', name: 'Amadicia', people: 'amadician', lasts: ['stone', 'whitestone', BRICK, GRAY], parts: { ...parts, ...ownParts }, houses: [...houses, ...range], buildings: [...inns, ...mardecin, ...abila, ...manors, ...fortress, ...works, seranda] };
 export default kit;

@@ -10,7 +10,9 @@ import { circuit } from './silver-circuit';
 import { inns } from './inns';
 import { inn } from './wandering-woman';
 import { outdoors } from './outdoors';
+import { ownParts } from './own/parts';
+import { range } from './own/range';
 import { parts } from './parts';
 
-const kit: CultureKit = { id: 'altaran', name: 'Ebou Dar and Altara', people: 'altaran', lasts: ['whitestone', 'stone'], parts: { ...parts, ...outdoors }, houses, buildings: [inn, tarasin, chelsaine, bridge, bowlHouse, goldenCrown, ...inns, gate, circuit, farm] };
+const kit: CultureKit = { id: 'altaran', name: 'Ebou Dar and Altara', people: 'altaran', lasts: ['whitestone', 'stone'], parts: { ...parts, ...outdoors, ...ownParts }, houses: [...houses, ...range], buildings: [inn, tarasin, chelsaine, bridge, bowlHouse, goldenCrown, ...inns, gate, circuit, farm] };
 export default kit;

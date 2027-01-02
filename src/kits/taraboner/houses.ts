@@ -4,33 +4,33 @@ import { signs, type House, type Plot, type Raise, type Say } from '../format';
 import { OURS, TWIN, WHITE, LACE, book, domed, free, gabled, lamp, line, paved, rug, spread, window, worn, type Sides } from './build';
 import { AMBER, BLUE, BOARD, BRICK, CREAM, CRIMSON, DARK, GREEN, INDIGO, PLASTER, RED, SILK } from './stuffs';
 
-const FLAT: Say = { what: 'The roof is flat.', basis: 'book', src: book(['TSR', 11]) };
+export const FLAT: Say = { what: 'The roof is flat.', basis: 'book', src: book(['TSR', 11]) };
 const BLIND: Say = { what: 'No window looks on the street.', basis: 'book', src: book(['TSR', 11]) };
 const SHAFT: Say = { what: 'Light comes down a shaft in the middle and through small openings at the back.', basis: 'guess', why: 'A house with no window to the street needs its light from somewhere. Old towns round the Mediterranean solve it with an inner court.' };
 const ROOF: Say = { what: 'People use the roof: a trap door, jars, washing, and rugs out to air.', basis: 'guess', why: 'The books leave the roofs empty. Rugs are what Tarabon is known for.' };
 const TIRED: Say = { what: 'Carts, houses and ships alike look in poor repair.', basis: 'book', src: book(['TSR', 11]) };
 
 const INN: Say = { what: 'The merchant trains once kept over a dozen inns busy in this one village.', basis: 'book', src: book(['KoD', 'prologue']) };
-const CLOTHS = [[CRIMSON, SILK], [INDIGO, CREAM], [CRIMSON, INDIGO]] as const;
-function shell(b: Raise, p: Plot, wall = 2.6): Sides {
+export const CLOTHS = [[CRIMSON, SILK], [INDIGO, CREAM], [CRIMSON, INDIGO]] as const;
+export function shell(b: Raise, p: Plot, wall = 2.6): Sides {
   const s = b.walls(p.w, p.deep);
   b.put('block', p.body, 0, 0, 0, { size: [p.w, p.h, p.deep], as: 'walls' });
   paved(b, p.roof, p.w - 0.6, p.deep - 0.6, p.h, 0.9);
   for (const [side, wide] of free(p, s)) line(side, 'parapet', p.body, wide, p.h, { z: -1.1, high: wall });
   return s;
 }
-function aloft(b: Raise, p: Plot, s: Sides, shaft: boolean, rugAt?: number) {
+export function aloft(b: Raise, p: Plot, s: Sides, shaft: boolean, rugAt?: number) {
   if (shaft) b.put('lightwell', p.body, 0, p.h + 0.2, -p.deep * 0.08, { size: [Math.min(13, p.w * 0.42), undefined, Math.min(11, p.deep * 0.36)], seen: 3 });
   b.put('hatch', 'wood', p.w * (b.rng() < 0.5 ? -0.34 : 0.34), p.h + 0.2, p.deep * b.between(-0.3, 0.1));
   if (b.rng() < 0.5) for (const k of [0, 1]) b.put('jar', BRICK, p.w * 0.3 - k * 2.6, p.h + 0.2, p.deep * 0.3, { shade: b.between(0.95, 1.25) });
   if (rugAt !== undefined && b.rng() < 0.4) { const [cloth, figure] = b.pick(CLOTHS); rug(s.front, rugAt, p.h - 5.6, cloth, figure, 0.1, 1); }
   else if (b.rng() < 0.35) b.from(-p.w * 0.2, p.h + 0.2, p.deep * 0.28).put('laundry', 'sail', 0, 2, -1.9);
 }
-function entry(wall: Raise, x: number, one: number, shade = 1) { wall.put('door', 'wood', x, 0.2, 0.1, { size: [undefined, Math.min(9.4, one - 0.7), undefined], shade }).put('steps', PLASTER, x, -0.9, 0.1, { size: [5.6, undefined, 2], shade: 0.9 }); }
+export function entry(wall: Raise, x: number, one: number, shade = 1) { wall.put('door', 'wood', x, 0.2, 0.1, { size: [undefined, Math.min(9.4, one - 0.7), undefined], shade }).put('steps', PLASTER, x, -0.9, 0.1, { size: [5.6, undefined, 2], shade: 0.9 }); }
 /** The back gives on a yard, and may have openings. */
-function behind(p: Plot, s: Sides) { const one = p.h / p.storeys, n = Math.max(2, Math.floor(p.w / 11)); for (let k = 0; k < p.storeys; k++) spread(n, p.w).forEach((x, i) => { if (!k && !i) entry(s.back, x, one); else s.back.put('vent', p.body, x, k * one + one * 0.5, 0.1, { size: [3, 2.9, undefined] }); }); }
+export function behind(p: Plot, s: Sides) { const one = p.h / p.storeys, n = Math.max(2, Math.floor(p.w / 11)); for (let k = 0; k < p.storeys; k++) spread(n, p.w).forEach((x, i) => { if (!k && !i) entry(s.back, x, one); else s.back.put('vent', p.body, x, k * one + one * 0.5, 0.1, { size: [3, 2.9, undefined] }); }); }
 
-const CITY = { shape: 'flat', bodies: [PLASTER], roofs: [PLASTER], pitch: [0.28, 0.32] } as const;
+export const CITY = { shape: 'flat', bodies: [PLASTER], roofs: [PLASTER], pitch: [0.28, 0.32] } as const;
 export const houses: House[] = [
   {
     id: 'tanchico-house', name: 'House with a blind front', weight: 6, quarter: ['outer', 'city'], ...CITY, w: [22, 36], deep: [24, 34], storeys: [1, 2],
@@ -94,7 +94,7 @@ export const houses: House[] = [
   village('serana-inn', 'Roadside inn', 1, { w: [44, 60], deep: [28, 34], storeys: [2, 2] }),
 ];
 
-function village(id: string, name: string, weight: number, size: Pick<House, 'w' | 'deep' | 'storeys'>): House {
+export function village(id: string, name: string, weight: number, size: Pick<House, 'w' | 'deep' | 'storeys'>): House {
   const isInn = id === 'serana-inn';
   return {
     id, name, weight, quarter: ['village'], shape: 'gable', pitch: [0.4, 0.5], bodies: [BOARD], roofs: [RED, GREEN, BLUE], ...size,
