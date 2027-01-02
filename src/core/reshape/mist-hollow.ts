@@ -36,6 +36,6 @@ export const mistHollow: Form = {
     const own = 1 - ss((r - 3200) / (FAR - 3200)), { ft, rock } = hollowFt(x, z); out.ft += (baseFt + ft - out.ft) * own;
     if (r > 5200) return;
     out.biome = rock ? Biome.Rock : Biome.Conifer;
-    out.trees = rock ? 0 : outside(x, z) < 0 ? 70 : 130 + 40 * noise(x / 500, z / 500, 86);
+    out.trees = rock ? 0 : outside(x, z) < 0 ? 0.4 : 0.7 + 0.16 * noise(x / 500, z / 500, 86);
   },
 };
