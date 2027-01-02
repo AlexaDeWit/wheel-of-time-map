@@ -6,13 +6,14 @@ import { FEET_PER_MILE, type Ctx, type Layer, type Placing, type XY } from '../.
 import { standingFt } from '../../core/ground';
 import { forget, wake } from '../../core/motion';
 import { instance, Instances, turned, warm, type F, type V3 } from '../../core/shader';
-import { LIGHT, dotFt, dyed, ease, lampAt, lampShape, nightNow, own, spreadOf } from './light';
+import { LIGHT, dotFt, dyed, ease, Lanterns, lightOf, nightNow, own, spreadOf } from './light';
 import type { Passage } from './ferries';
 import { Afoot } from './afoot';
 import { chance, gone, type Party, type Stand, type Way } from './rounds';
 import { PACES, Timetable, type Spot, type Trip } from './timetable';
 import { wayfarers } from './stretches';
-import { INK, INKS, LAMP, LONG, TEAMS, WHEEL, cartOr, isFlock, type Team } from './rigs';
+import { LAMP, LONG, TEAMS, WHEEL, cartOr, isFlock, riderOf, type Team } from './rigs';
+import { INK, INKS } from './inks';
 import type { teamsOf } from './teams';
 import type { Cloth } from '../../people/dyes';
 import TeamWorker from './teams.worker?worker&inline';
@@ -42,20 +43,22 @@ const moved = (p: V3): V3 => {
   const swing = tan(sin(stride).mul(sign(move.z) as F).mul(SWING)), share = clamp(down.div(move.y.max(0.1)), 0, 1);
   const leg = vec3(p.x.add(swing.mul(down)), p.y.add(max(0, cos(stride).mul(sign(move.z) as F)).mul(STEP).mul(share)), p.z);
   const a = turn.mul(WHEEL).div(move.z.max(0.1)).negate(), x = p.x.sub(move.y), y = p.y.sub(move.z);
+  // A rider's back: see seated.ts.
+  const sway = sin(turn.mul(6)), body = vec3(p.x.add(move.y.mul(sway)), p.y.add(move.z.mul(sway)), p.z);
   const wheel = vec3(move.y.add(x.mul(cos(a))).sub(y.mul(sin(a))), move.z.add(x.mul(sin(a))).add(y.mul(cos(a))), p.z);
-  return move.x.lessThan(0.5).select(p, move.x.lessThan(1.5).select(leg, wheel)) as V3;
+  return move.x.lessThan(0.5).select(p, move.x.lessThan(1.5).select(leg, move.x.lessThan(2.5).select(wheel, body))) as V3;
 };
 const placing: Placing = (p) => {
   const { axes, at } = instance(), o = own();
   return { fromEye: at.add(turned(axes, moved(p))), axes, seed: o.x, tint: attribute<'vec3'>('aDye', 'vec3').mul(attribute<'float'>('aBand', 'float')).mul(o.w) };
 };
 
-interface Crowd { meshes: [Instances, Instances]; forms: Forms; ready: boolean; come: number }
+interface Crowd { meshes: [Instances, Instances]; forms: Forms; /** Wears dyes of the cloth. */ inked: boolean; ready: boolean; come: number }
 /** All parties on one round, by how far round they are, and when that came to be known. */
 interface Group { round: Way; parties: Party[]; long: number; come: number }
 /** All that goes on one road. `runs` are pieces of it, each in the circle that holds it, to find what is near. */
 interface Road { groups: Group[]; tables: { t: Timetable; n: number; come: number }[]; runs: { s: number; x: number; y: number; r: number }[]; length: number }
-let ctx: Ctx, roads = new Map<string, Road>(), tables = 0, afoot: Afoot | undefined, crowds = new Map<Team, Crowd>(), lamps: Instances | undefined, mat: Material, worker: Worker | null = null, making: ReturnType<typeof wayfarers> | null = null, // what wakes it is plan()
+let ctx: Ctx, roads = new Map<string, Road>(), tables = 0, afoot: Afoot | undefined, crowds = new Map<Team, Crowd>(), lamps: Lanterns | undefined, mat: Material, worker: Worker | null = null, making: ReturnType<typeof wayfarers> | null = null, // what wakes it is plan()
   now = 0;
 const size = new Vector2(), a = {} as Stand, b = {} as Stand, c = {} as Stand, m = {} as Stand, spot = {} as Spot, spot2 = {} as Spot, ahead3 = new Vector3(), at = { x: 0, y: 0, z: 0 }, counts = new Map<Instances, number>();
 
@@ -80,7 +83,7 @@ function launch({ kind, forms }: { kind: Team; forms: Forms }) {
     const g = new BufferGeometry().setAttribute('position', new BufferAttribute(cut.at, 3)).setAttribute('normal', new BufferAttribute(cut.normal, 3)).setAttribute('aBand', new BufferAttribute(cut.shade, 1)), mesh = new Instances(g, mat, MOST, { aOwn: 4 });
     mesh.geometry.setAttribute('aMove', new BufferAttribute(cut.move, 3)); mesh.geometry.setAttribute('aDye', new BufferAttribute(dyed(cut, ctx.style, paint), 3));
     return add(mesh);
-  }) as Crowd['meshes'], crowd: Crowd = { meshes, forms, ready: false, come: 0 };
+  }) as Crowd['meshes'], crowd: Crowd = { meshes, forms, inked: forms[0].dye.some((d) => d >= INK), ready: false, come: 0 };
   crowds.set(kind, crowd);
   void Promise.all(meshes.map(made)).then(() => { crowd.ready = true; });
 }
@@ -142,9 +145,9 @@ const layer: Layer = {
     now = Date.now() / 1000;
     mat = material();
     afoot = new Afoot(ctx);
-    lamps = new Instances(lampShape(), ctx.style.material('glow', { place: lampAt }), ALL, { aOwn: 4 });
+    lamps = new Lanterns(ctx.style, ALL);
     dress();
-    void made(add(lamps));
+    for (const mesh of lamps.meshes) void made(add(mesh));
     document.addEventListener('visibilitychange', onShow);
     making = wayfarers(ctx.world, ctx.terrain);
     wake(plan);
@@ -157,15 +160,16 @@ const layer: Layer = {
   },
   update({ dt, altitudeMiles }) {
     now += dt;
-    counts.clear();
+    counts.clear(); lamps!.begin();
     const { camera, renderer, space, terrain } = ctx, eye = camera.position, pixels = (camera.projectionMatrix.elements[5] * renderer.getDrawingBufferSize(size).y) / 2;
     const [ex, ey] = space.toWorld(eye.x, eye.z), look = camera.getWorldDirection(ahead3), lap = ctx.world.meta.xMax - ctx.world.meta.xMin, night = nightNow(ctx.style), dot = dotFt(size.y, pixels), off = (x: number) => x - ex - Math.round((x - ex) / lap) * lap;
     for (const o of crowds.values()) if (o.ready) o.come = Math.min(1, o.come + dt / COME);
     const high = ease((altitudeMiles - HIGH[0]) / (HIGH[1] - HIGH[0]));
     const reachOf = (team: Team) => (LONG[team] * pixels * FT) / SEEN, most = Math.max(reachOf('wagon'), night > 0 ? LIGHT.far : 0);
-    const draw = (round: Pick<Way, 'middle' | 'at' | 'onBoards'>, team: Team, seed: number, s: number, aside: number, rolled: number, come: number) => {
+    const draw = (round: Pick<Way, 'middle' | 'at' | 'onBoards'>, sort: Team, seed: number, s: number, aside: number, rolled: number, come: number) => {
+      const team = sort === 'rider' ? riderOf(seed) : sort, lamp = LAMP[team];
       const crowd = crowds.get(team);
-      if (!crowd?.ready || (!cloth && team.startsWith('home'))) return;
+      if (!crowd?.ready || (!cloth && crowd.inked)) return;
       const p = round.at(s, aside, a), at0: XY = [p.x, p.y];
       // Over a bridge all go by what lies under the middle of the road, so that nobody hangs over its edge.
       const mid = round.middle(s, m), boards = round.onBoards?.(s), aboard = boards?.much ?? 0, deck = standingFt(terrain, [mid.x, mid.y]), over = Math.min(1, Math.max(0, (deck - Math.max(0, terrain.elevFt([mid.x, mid.y]))) / 8)), feet = over ? (d: number) => { const q = round.middle(s + d * FT, c); return standingFt(terrain, [q.x, q.y]); } : aboard > 0 ? () => ft : null;
@@ -179,11 +183,11 @@ const layer: Layer = {
       const ahead = [cx, pitch, -cy], up = [-pitch * cx + roll * cy, 1, pitch * cy + roll * cx], side = [cy, -roll, cx], Y = y + sit * FT;
       const turn = ((rolled * FEET_PER_MILE) / WHEEL + seed * 40) % (12 * Math.PI), extra = [seed, 1, turn, 0.82 + 0.34 * ((seed * 7.7) % 1)];
       const above = Math.max(over, high, aboard), near = 1 - PULL * above, rise = LIFT * above * far;
-      const put = (size: number, [X, H]: readonly [number, number] = [0, 0]) => { const k = size * near; return [...ahead.map((v) => v * k), 0, ...up.map((v) => v * k), 0, ...side.map((v) => v * k), 0, (x + (ahead[0] * X + up[0] * H) * FT) * near, (Y + rise + (ahead[1] * X + up[1] * H) * FT) * near, (z + (ahead[2] * X + up[2] * H) * FT) * near, 1]; };
+      const put = (size: number) => { const k = size * near; return [...ahead.map((v) => v * k), 0, ...up.map((v) => v * k), 0, ...side.map((v) => v * k), 0, x * near, (Y + rise) * near, z * near, 1]; };
       if (grown > 0.01) write(crowd.meshes[far > FINE * (0.75 + seed / 2) * pixels * FT ? 1 : 0], put(FT * grown), extra);
-      const light = Math.max(grown * 0.6 * Math.min(1, night * 3), spread);
-      // Not every guard carries one.
-      if (night > 0.01 && light > 0.01 && !isFlock(team) && (team !== 'rider' || seed < 0.5)) write(lamps!, put(FT * light, LAMP[team]), extra);
+      if (!lamp) return;
+      const light = lightOf(grown, night, spread), [X, H, Z] = lamp, hook = (i: number) => (ahead[i] * X + up[i] * H + side[i] * Z) * FT;
+      lamps!.hang([(x + hook(0)) * near, (Y + rise + hook(1)) * near, (z + hook(2)) * near], cx, -cy, 0.09 * Math.sin(turn * 6 + 1), grown > 0.01 ? FT * grown * near : 0, night > 0.01 && light > 0.01 ? FT * light * near : 0, extra);
     };
     afoot!.begin(dt);
     const walk = afoot!.reach;
@@ -227,22 +231,22 @@ const layer: Layer = {
     }
     afoot!.end();
     for (const { meshes } of crowds.values()) for (const mesh of meshes) mesh.show(counts.get(mesh) ?? 0);
-    lamps?.show(counts.get(lamps) ?? 0);
+    lamps!.end();
   },
   restyle(style) {
     afoot!.restyle(style);
-    const old = [mat, lamps!.material as Material];
-    mat = material(); lamps!.material = style.material('glow', { place: lampAt });
+    const old = mat;
+    mat = material(); lamps!.restyle(style);
     for (const { meshes } of crowds.values()) for (const mesh of meshes) mesh.material = mat;
     dress();
     redye();
-    for (const mesh of [lamps!, ...[...crowds.values()].flatMap((o) => o.meshes)]) void made(mesh);
-    for (const m of old) m.dispose();
+    for (const mesh of [...lamps!.meshes, ...[...crowds.values()].flatMap((o) => o.meshes)]) void made(mesh);
+    old.dispose();
   },
   dispose() {
     forget(plan); making = null; document.removeEventListener('visibilitychange', onShow); worker?.terminate(); worker = null;
-    for (const mesh of [...[...crowds.values()].flatMap((o) => o.meshes), lamps]) { mesh?.removeFromParent(); mesh?.geometry.dispose(); }
-    for (const m of [mat, lamps?.material]) (m as Material | undefined)?.dispose();
+    for (const mesh of [...crowds.values()].flatMap((o) => o.meshes)) { mesh.removeFromParent(); mesh.geometry.dispose(); }
+    lamps?.dispose(); (mat as Material | undefined)?.dispose();
     crowds = new Map(); roads = new Map(); tables = 0; lamps = undefined; afoot?.dispose(); afoot = undefined;
   },
 };

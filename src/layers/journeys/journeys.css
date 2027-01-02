@@ -1,11 +1,9 @@
 /* Layout only: every color and font comes from the style pack. */
-.map-ui .extra { display: flex; flex: none; gap: 8px; }
-.map-ui .extra:empty, .map-ui .strip:not(:has(> :not([hidden]))) { display: none; }
-.map-ui .extra button { pointer-events: auto; background: var(--ui-bg); border: 1px solid var(--ui-border); border-radius: 8px; color: var(--ui-accent); display: grid; place-items: center; }
+.map-ui .strip:not(:has(> :not([hidden]))) { display: none; }
 .map-ui.has-journey .extra .journey-button { border-color: var(--ui-accent); }
-.map-ui.searching .extra, .map-ui.searching .strip, .map-ui.reading .strip, .map-ui.has-card .strip { display: none; }
+.map-ui.searching .strip, .map-ui.reading .strip, .map-ui.has-card .strip { display: none; }
 .map-ui.has-journey :is(.where, .note) { display: none; }
-.journey-button svg, .journey-strip svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.journey-strip svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 .journey-sheet label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: var(--ui-muted); }
 .journey-sheet select { height: 44px; padding: 0 10px; font: inherit; font-size: 16px; color: var(--ui-text); background: var(--ui-bg); border: 1px solid var(--ui-border); border-radius: 6px; }
