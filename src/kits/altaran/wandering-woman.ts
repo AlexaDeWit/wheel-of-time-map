@@ -3,11 +3,12 @@ import { GROUND as YARD, TILE } from '../../layers/settlements/kits';
 import { signs, type Building } from '../format';
 import { paved } from './houses';
 import { BRICK, PLASTER, TEAL } from './stuffs';
+import { innRooms } from './wandering-woman-rooms';
 
 const W = 92, D = 52, LOW = 15, UP = 11, FLOORS = 4, H = LOW + UP * (FLOORS - 1);
 
 export const inn: Building = {
-  id: 'wandering-woman', name: 'The Wandering Woman', place: 'ebou-dar', ground: [150, 166],
+  id: 'wandering-woman', name: 'The Wandering Woman', place: 'ebou-dar', ground: [150, 166], inside: innRooms,
   sign: { what: 'A roughly painted woman on the road, staff in hand, gazes ahead.', basis: 'book', src: [{ book: 'ACoS', ch: 22 }] },
   says: [
     { what: 'White and wide, the inn is on the Mol Hara, across the square from the palace. Its sign swings over an arched door.', basis: 'book', src: [{ book: 'LoC', ch: 47 }, { book: 'WH', ch: 18 }] },
@@ -32,7 +33,7 @@ export const inn: Building = {
     // The common room: wide windows behind carved screens, and the door between them.
     for (const x of [-38, -26.5, -15, 15, 26.5, 38]) s.front.put('screen', 'wood', x, 2.6, 0.1, { size: [9.6, 11, undefined], shade: 1.45 });
     for (const x of [15, 3]) for (const [side, e] of [[s.left, 1], [s.right, -1]] as const) side.put('screen', 'wood', x * e, 3, 0.1, { size: [9, 10, undefined], shade: 1.45 });
-    s.front.put('door', 'wood', 0, 0.9, 0.1, { size: [7, 11.4, 0.8], shade: 1.3 }).put('steps', PLASTER, 0, -0.3, 0.2, { size: [6.6, undefined, 2.8] });
+    s.front.put('door-to-rooms', 'wood', 0, 0.9, 0.1, { size: [7, 11.4, undefined], shade: 1.3 }).put('steps', PLASTER, 0, -0.3, 0.2, { size: [6.6, 1.2, 2.8] });
     for (const x of [-5.6, 5.6]) s.front.put('lantern', 'metal', x, 7.4, 0.2, { shade: 0.5 }).put('lamplight', 'glow', x, 7.55, 1.2, { seen: 1 });
     signs(s.front, 0, 13.2, [['emblem-road', TEAL, 1.1], ['emblem-wanderer', BRICK, 1.05]]);
 
@@ -48,7 +49,7 @@ export const inn: Building = {
       for (const side of [s.left, s.right]) for (const x of [-18, -6, 6, 18]) side.put('window', PLASTER, x, y + 1.9, 0.1, { size: [4.2, 7, undefined] });
     }
     // The kitchen is at the back, and its door gives on the yard.
-    s.back.put('door', 'wood', 16, 0.2, 0.1, { shade: 1.2 }).put('opening', PLASTER, -26, 0, 0.1, { size: [9.4, 10, undefined] });
+    s.back.put('door-to-rooms', 'wood', 16, 0.9, 0.1, { shade: 1.2 }).put('steps', PLASTER, 16, -0.3, 0.2, { size: [5.6, 1.2, 2.4] }).put('opening', PLASTER, -26, 0, 0.1, { size: [9.4, 10, undefined] });
     for (const x of [-38, -8, 4, 29, 40]) s.back.put('window', 'wood', x, 3.6, 0.1, { size: [4.2, 7, undefined], shade: 1.3 });
     for (const [x, z] of [[22, 2], [24.4, 2.2], [23.2, 4.3]]) s.back.put('barrel', 'wood', x, 0, z, { shade: b.between(0.9, 1.2) });
     for (const x of [9, 11.6]) s.back.put('jar', BRICK, x, 0, 1.8, { shade: 1.15 });

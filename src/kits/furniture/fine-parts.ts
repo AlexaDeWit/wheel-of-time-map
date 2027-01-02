@@ -62,5 +62,5 @@ const forms: Forms = {
   'cell-bars': { size: [8, 8, 0.3], stretch: 1.4, fine: (m) => { for (const y of [0.2, 3.9, 7.7]) m.at(0.9).box(-4, y, -0.1, 4, y + 0.2, 0.1); for (let i = 0; i <= 18; i++) m.at(0.85 + 0.2 * (i % 2)).lathe([[0.06, 0], [0.06, 8]], 5, undefined, -3.9 + i * 0.433, 0); for (const x of [-1.3, 1.3]) m.at(1).box(x - 0.1, 0, -0.14, x + 0.1, 7.8, 0.14); m.at(0.8).box(0.85, 3.5, -0.15, 1.3, 4.3, 0.15); }, plain: (m) => { for (let i = 0; i < 7; i++) m.at(0.9).box(-4 + i * 1.3, 0, -0.06, -3.9 + i * 1.3, 8, 0.06); } },
 };
 /** Rooms always draw the fine form, as nobody sees them from afar. */
-export const bare = (forms: Forms): Forms => Object.fromEntries(Object.entries(forms).map(([name, form]) => [name, { ...form, plain: 'bare' as const }]));
+export const bare = (forms: Record<string, Omit<Form, 'plain'>>): Forms => Object.fromEntries(Object.entries(forms).map(([name, form]) => [name, { ...form, plain: 'bare' as const }]));
 export const fineFurniture = bare(forms);

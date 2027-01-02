@@ -7,14 +7,14 @@ import { GIRTH, past } from '../core/rooms';
 import { allFolk } from '../people/folk';
 import { walks, type MoveName } from '../people/moves';
 import { POINT, type Somebody } from './rooms-people';
-import { EYE, footing, inBox, roomAt, Rooms, type Box, type Plan } from './rooms';
+import { EYE, footing, holds, inBox, roomAt, Rooms, type Box, type Plan } from './rooms';
 import { drawRooms, type RoomsDrawn } from './rooms-drawn';
 import { formOf, modelled } from './shapes';
 import { START } from '../story/when';
 import { seeded } from '../layers/settlements/random';
 
 /** Great buildings draw only the rooms near somebody, and their tests take longer steps. */
-const isGreat = (id: string) => ['white-tower', 'heart-of-the-stone', 'stone-river-gate', 'fal-dara-keep'].includes(id);
+const isGreat = (id: string) => ['white-tower', 'heart-of-the-stone', 'stone-river-gate', 'fal-dara-keep', 'tarasin-palace'].includes(id);
 const all = allKits.flatMap((kit) => kit.buildings.filter((b) => b.inside).map((building) => ({ kit, building, inside: building.inside! }))), drawn = new Map<string, RoomsDrawn>();
 const draw = (i: (typeof all)[number]) => { let d = drawn.get(i.building.id); if (!d) { const steps = drawRooms(i.kit, { name: i.building.name, inside: i.inside }); for (;;) { const s = steps.next(); if (s.done) { d = s.value; break; } } drawn.set(i.building.id, d); } return d; };
 
@@ -95,6 +95,7 @@ describe.each(all.map((i) => [i.building.id, i] as const))('the rooms of %s', (_
     for (const r of plan.rooms) for (let i = 0; i < rays; i++) {
       const xs = r.corners.map((c) => c[0]), zs = r.corners.map((c) => c[1]), mid = (a: number[]) => Math.min(...a) + (Math.max(...a) - Math.min(...a)) * (0.2 + 0.6 * chance());
       const eye = [mid(xs), r.y[0] + 2 + 5 * chance(), mid(zs)], turn = chance() * 6.283, tilt = Math.asin(chance() * 2 - 1), to = [Math.cos(turn) * Math.cos(tilt), Math.sin(tilt), Math.sin(turn) * Math.cos(tilt)];
+      if (!holds(r.corners, eye[0], eye[2])) continue; // a room that lies askew doesn't fill its box
       const far = Math.min(...near.get(r.part)!.map((at) => firstHit(at, eye, to)));
       if (far < Infinity) continue;
       if (r.sky && to[1] > 0) continue; // a court is open to the sky

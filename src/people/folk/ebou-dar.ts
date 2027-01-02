@@ -68,6 +68,49 @@ const folk: Folk = {
       wear: (t) => t.flesh({ trunk: true, arms: true }).breeches('c', { baggy: 0.07, to: 0.8 }).barefoot().vest('a', { open: 12 }).hair('short'),
       says: [guess('A vest like a man\'s, and bare feet.', 'The books tell of children in the streets, but of their clothes only one red dress.')],
     },
+    // Indoors.
+    {
+      id: 'patron', name: 'A man at a table', build: { frame: 'man' }, tall: [5.4, 6], weight: 0, moves: ['lean', 'sit', 'stand', 'talk'],
+      dyes: { a: ['red', 'yellow', 'teal', 'green', 'purple', 'sky'], c: ['graybrown', 'undyed', 'charcoal', 'brown'] },
+      wear: (t) => t.flesh({ trunk: true, arms: true }).breeches('c', { baggy: 0.05 }).shoes('leather').vest('a', { hem: 0.5, open: 12 }).hair('short').earrings('brass', { r: 0.075 }),
+      says: [book('A bright vest, often with no shirt under it.', 'LoC 47', 'LoC 52'), guess('It is shorter here than in the street.', 'So that he can sit down in it.')],
+    },
+    {
+      id: 'flutist', name: 'A woman with a flute', build: { frame: 'woman' }, tall: [5, 5.5], weight: 0, moves: ['pipe'],
+      dyes: { a: ['cream', 'sky', 'yellow'], d: ['red', 'teal', 'purple'] },
+      wear: (t) => t.flesh().shoes('leather').petticoat('d', { hem: 0.05, flare: 0.4 }).dress({ hem: 0.05, flare: 0.4, neck: 'narrow', hitch: true }).hair('back').long(0.79).earrings('gold', { r: 0.075 }).shaft(1.7, 0.85, { thick: 0.035 }),
+      says: [book('Women play the flute at the inns.', 'LoC 47', 'ACoS 17'), guess('The flute is held straight, and is of wood.', 'The books only name it.')],
+    },
+    {
+      id: 'server', name: 'A serving woman with a tray', build: { frame: 'woman' }, tall: [5, 5.5], weight: 0, moves: ['carry', 'hold'],
+      dyes: { a: ['cream', 'palegray', 'undyed'], d: ['red', 'green', 'blue', 'teal'] },
+      wear: (t) => t.flesh().shoes('leather').petticoat('d', { hem: 0.05, flare: 0.4 }).dress({ hem: 0.05, flare: 0.4, neck: 'narrow', hitch: true }).apron('white', { hem: 0.3, flare: 0.4, wide: 26, long: 0.05 }).hair('back').bun().earrings('gold', { r: 0.075 }).tray('wood', ['rust', 'cream', 'gold']),
+      says: [book('A girl at the inn sweeps in a white apron.', 'ACoS 22'), guess('The tray.', 'For what the kitchen sends out.')],
+    },
+    {
+      id: 'cook', name: 'A cook', build: { frame: 'woman', girth: 1.18 }, tall: [5, 5.4], weight: 0, moves: ['knead', 'stand', 'talk'],
+      dyes: { a: ['palegray', 'undyed', 'sky'], d: ['red', 'green', 'blue'] },
+      wear: (t) => t.flesh().shoes('leather').petticoat('d', { hem: 0.05, flare: 0.4 }).dress({ hem: 0.05, flare: 0.4, neck: 'narrow', hitch: true, sleeves: { to: 0.5 } }).apron('white', { hem: 0.2, flare: 0.4, wide: 30, long: 0.05, bib: true }).marriageKnife('silver').hair('back').bun().earrings('gold', { r: 0.075 }),
+      says: [book('A cook of middle years wears her marriage knife outside a white apron.', 'ACoS 23')],
+    },
+    {
+      id: 'palace-maid', name: 'A maid of the Tarasin Palace', build: { frame: 'woman' }, tall: [5, 5.5], weight: 0, moves: ['walk', 'stand', 'talk', 'listen'],
+      dyes: {},
+      wear: (t) => t.flesh().shoes('black').petticoat('green', { hem: 0.05, flare: 0.4 }).dress({ hem: 0.05, ink: 'white', flare: 0.4, neck: 'narrow', hitch: true }).badge('green', 'disc').hair('short').earrings('gold', { r: 0.06 }),
+      says: [book('A white dress with a deep, narrow neckline, sewn up on the left to the knee over a green petticoat, and the queen\'s green Anchor and Sword on the left breast.', 'LoC 48', 'ACoS 16'), guess('The emblem is a round patch here.', 'At this size nobody could tell an anchor from a sword.')],
+    },
+    {
+      id: 'palace-man', name: 'A serving man of the Tarasin Palace', build: { frame: 'man' }, tall: [5.4, 5.9], weight: 0, moves: ['walk', 'stand', 'listen'],
+      dyes: {},
+      wear: (t) => t.flesh().shirt('white', { sleeves: { loose: 0.1 } }).breeches('white', { baggy: 0.05 }).shoes('black').vest('green', { hem: 0.38, open: 12 }).hair('short').earrings('gold', { r: 0.06 }),
+      says: [book('White breeches, and a long green vest over a white shirt with wide sleeves.', 'LoC 48')],
+    },
+    {
+      id: 'palace-waiter', name: 'A serving man with a silver tray', build: { frame: 'man' }, tall: [5.4, 5.9], weight: 0, moves: ['carry', 'hold'],
+      dyes: {},
+      wear: (t) => t.flesh().shirt('white', { sleeves: { loose: 0.1 } }).breeches('white', { baggy: 0.05 }).shoes('black').vest('green', { hem: 0.38, open: 12 }).hair('short').earrings('gold', { r: 0.06 }).tray('silver', ['cream', 'gold', 'rust']),
+      says: [book('White breeches, and a long green vest over a white shirt with wide sleeves.', 'LoC 48'), book('Servants hurry along the corridors with trays of silver or gold.', 'ACoS 16')],
+    },
   ],
 };
 export default folk;

@@ -4,6 +4,8 @@ import { bridges } from './bridges';
 import { canal } from './canal';
 import { emblems } from './emblems';
 import { grand } from './grand';
+import { palaceParts } from './palace-parts';
+import { roomParts } from './room-parts';
 import { walls } from './walls';
 
-export const parts: Forms = { ...walls, ...grand, ...canal, ...bridges, ...emblems };
+export const parts: Forms = { ...walls, ...grand, ...canal, ...bridges, ...emblems, ...roomParts, ...palaceParts };

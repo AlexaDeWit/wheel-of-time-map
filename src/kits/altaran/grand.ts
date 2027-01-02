@@ -132,7 +132,7 @@ export const grand: Forms = {
   /** Great double doors covered with beaten gold and worked all over in coils. */
   'gold-door': {
     size: [14, 22, 0.8], stretch: 1.35, keep: 0.4,
-    fine: (m) => { const w = 14, s = 13, r = 9; m.at(0.86).plate(arch(w, s, r, 8), 0, 0.3); lace(m.at(1.14), (u, v, o) => [u, v, 0.42 + o], [-6.6, 6.6], [0.5, 21], 1.66, (y) => Math.max(0, (y < s ? 6.6 : 6.6 * Math.sqrt(Math.max(0, 1 - ((y - s) / (r + 0.4)) ** 2)) * 0.97)), 0.3); m.at(0.45).box(-0.1, 0, 0.3, 0.1, 21, 0.36, 'kb').at(1.2); for (const x of [-1, 1]) m.lathe([[0, 9.6], [0.35, 10], [0, 10.4]], 6, undefined, x, 0.75); },
+    fine: (m) => { const w = 14, s = 13, r = 9; m.at(0.86).plate(arch(w, s, r, 8), 0, 0.3); const half = (y: number) => Math.max(0, (y < s ? 6.6 : 6.6 * Math.sqrt(Math.max(0, 1 - ((y - s) / (r + 0.4)) ** 2)) * 0.97)), flat = (u: number, v: number, o: number): V => [u, v, 0.42 + o]; lace(m.at(1.14), flat, [-6.6, 6.6], [7.6, 21], 1.66, half, 0.3); lace(m, flat, [-6.6, 0.9], [0.5, 7.5], 1.66, half, 0.3); for (const u of [0.96, 5.14]) m.slab(u - 0.1, 0, 0.3, u + 0.1, 7.5, 0.46); m.slab(0.86, 7.3, 0.3, 5.24, 7.5, 0.46); /* the little door that is used every day */ m.at(0.45).box(-0.1, 0, 0.3, 0.1, 21, 0.36, 'kb').at(1.2); for (const x of [-1, 1]) m.lathe([[0, 9.6], [0.35, 10], [0, 10.4]], 6, undefined, x, 0.75); },
     plain: (m) => m.at(1).plate(arch(14, 13, 9, 4), 0, 0.5).at(0.5).quad([-0.1, 0, 0.55], [0.1, 0, 0.55], [0.1, 21, 0.55], [-0.1, 21, 0.55]),
   },
   /** The deep moulded frame of a great door or a gate, open in the middle. */

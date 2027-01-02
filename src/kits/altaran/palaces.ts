@@ -5,14 +5,16 @@ import type { Mat } from '../../layers/settlements/kits';
 import { paved } from './houses';
 import { GREEN, PLASTER, TILE, WATER } from './stuffs';
 import { fly } from '../heraldry/banner';
+import { bay, DANCING, tarasinRooms, THREES } from './tarasin-rooms';
 
 const ALL = ['front', 'back', 'left', 'right'] as const, FLOOR = 15.5;
-/** A wing of the palace: its walls, the moulding at each floor, and a walled terrace on top. */
-export function wing(b: Raise, w: number, d: number, floors: number, crest = true) {
+/** A wing of the palace: its walls, the moulding at each floor, and a walled terrace on top. `crest` may say where along a side there is no wall, as
+ *  another wing hides it: `x` runs along that side, from its middle. */
+export function wing(b: Raise, w: number, d: number, floors: number, crest: boolean | ((side: (typeof ALL)[number], x: number) => boolean) = true) {
   const h = floors * FLOOR, s = b.walls(w, d);
   b.put('block', PLASTER, 0, 0, 0, { size: [w, h, d], seen: 0 });
   paved(b, PLASTER, w - 1, d - 1, h, 0.9);
-  for (const k of ALL) { const wide = k === 'front' || k === 'back' ? w : d; if (crest) for (let i = 0, n = Math.ceil(wide / 12); i < n; i++) s[k].put('parapet', PLASTER, ((i + 0.5) / n - 0.5) * wide, h, -1.1, { size: [wide / n, 4.4, undefined], seen: 0 }); s[k].put('box', PLASTER, 0, h - 1.5, 0.1, { size: [wide + 1.6, 1.4, 1.6], shade: 1.05 }); }
+  for (const k of ALL) { const wide = k === 'front' || k === 'back' ? w : d; if (crest) for (let i = 0, n = Math.ceil(wide / 12); i < n; i++) { const x = ((i + 0.5) / n - 0.5) * wide; if (crest === true || crest(k, x)) s[k].put('parapet', PLASTER, x, h, -1.1, { size: [wide / n, 4.4, undefined], seen: 0 }); } s[k].put('box', PLASTER, 0, h - 1.5, 0.1, { size: [wide + 1.6, 1.4, 1.6], shade: 1.05 }); }
   return s;
 }
 /** A dome on its drum, with coloured rings. */
@@ -31,7 +33,7 @@ export function spired(b: Raise, x: number, z: number, high: number, wide: numbe
 }
 
 export const tarasin: Building = {
-  id: 'tarasin-palace', name: 'The Tarasin Palace', place: 'ebou-dar', ground: [560, 450], sign: null,
+  id: 'tarasin-palace', name: 'The Tarasin Palace', place: 'ebou-dar', ground: [560, 450], sign: null, inside: tarasinRooms,
   says: [
     { what: 'It takes up a whole side of the Mol Hara, all white plaster and polished marble. Its domes and spires rise over walks between columns, some of them four floors up.', basis: 'book', src: [{ book: 'LoC', ch: 47 }, { book: 'ACoS', ch: 16 }] },
     { what: 'Balconies are screened with white-painted wrought iron, so tight that nobody below can see who stands there.', basis: 'book', src: [{ book: 'ACoS', ch: 16 }, { book: 'ACoS', ch: 17 }] },
@@ -64,31 +66,41 @@ export const tarasin: Building = {
     let east = m.front;
     for (const s of [-1, 1]) {
       // The long front, with its columned walks on the upper floors: the better rooms are high, for the breeze.
-      const long = b.from(s * 126, 0, F - 10), l = wing(long, 148, 56, 4), n = 11, one = 148 / n;
-      for (const f of [2, 3]) for (let i = 0; i < n; i++) l.front.put('arcade', PLASTER, ((i + 0.5) / n - 0.5) * 148, f * FLOOR, 0, { size: [one, FLOOR, undefined], seen: 0 });
+      const long = b.from(s * 126, 0, F - 10), l = wing(long, 148, 56, 4, (k) => k !== (s > 0 ? 'left' : 'right')), n = 11, one = 148 / n;
+      for (const f of [2, 3]) for (let i = 0; i < n; i++) if (s > 0 || f < 3 || !THREES.includes(i as 1)) l.front.put('arcade', PLASTER, ((i + 0.5) / n - 0.5) * 148, f * FLOOR, 0, { size: [one, FLOOR, undefined], seen: 0 });
       for (const x of [-56, -28, 0, 28, 56]) { l.front.put('triple', PLASTER, x, FLOOR + 1.3, 0.1); if (x % 56 === 0) l.front.put('balcony', PLASTER, x, FLOOR - 1.6, 0.05, { size: [15, 11.4, 4.6] }); l.front.put('window', PLASTER, x - 7, 3, 0.1).put('window', PLASTER, x + 7, 3, 0.1); }
-      for (const x of [-60, -40, -20, 0, 20, 40, 60]) for (const f of [1, 2, 3]) l.back.put('window', PLASTER, x, f * FLOOR + 2, 0.1, { size: [5.4, 10.6, undefined] });
+      for (const x of [-60, -40, -20, 0, 20, 40, 60]) for (const f of s < 0 ? [3] : [1, 2, 3]) l.back.put('window', PLASTER, x, f * FLOOR + 2, 0.1, { size: [5.4, 10.6, undefined] });
+      if (s < 0) { // the queen's rooms and her best guest's look down on the square through screens
+        for (const i of THREES) l.front.put('triple', PLASTER, bay(i) + 126, 47.8, 0.1, { size: [11, 10.7, undefined] });
+        for (const i of THREES) l.front.put('balcony', PLASTER, bay(i) + 126, 3 * FLOOR - 1.6, 0.05, { size: [one, 11.4, 4.6] }); // side by side, so they make long ones
+        // The dancing floor reaches back from it, with tall windows.
+        const [X0, X1] = [-174, DANCING.x[1] + 2], Z0 = DANCING.z[0] - 2, back = b.from((X0 + X1) / 2, 0, (Z0 + 105) / 2 - 51), d = wing(back, X1 - X0, 105 - Z0, 3, (k) => k === 'back' || k === 'right');
+        for (const x of DANCING.back) d.back.put('triple', PLASTER, (X0 + X1) / 2 - x, 16, 0.1, { size: [16, 17.6, undefined] });
+        d.right.put('triple', PLASTER, (Z0 + 105) / 2 - DANCING.side, 16, 0.1, { size: [16, 17.6, undefined] });
+      }
       domed(long, s * 42, H, 0, 44, GREEN);
       domed(long, -s * 30, H, 0, 30, s > 0 ? TILE : GREEN, true);
 
       // A wing back from each end, with a gate through it, and the spires where the ranges meet.
-      const w = b.from(s * 178, 0, -34), v = wing(w, 48, 196, 3);
+      const w = b.from(s * 178, 0, -34), v = wing(w, 48, 196, 3, (k, x) => k === 'back' || (k !== 'front' && (k === 'left' ? x : -x) < -4));
       const outer = s > 0 ? v.right : v.left, inner = s > 0 ? v.left : v.right;
       if (s > 0) east = inner;
       for (const x of [-80, -48, 48, 80]) for (const f of [1, 2]) outer.put('triple', PLASTER, x, f * FLOOR + 1.3, 0.1);
-      for (const x of [-84, -66, -48, -30, 30, 48, 66, 84]) { for (const f of [1, 2]) inner.put('window', PLASTER, x, f * FLOOR + 2, 0.1, { size: [5.4, 10.6, undefined] }); outer.put('window', PLASTER, x, 3, 0.1); }
+      for (const x of [-84, -66, -48, -30, 30, 48, 66, 84]) { for (const f of [1, 2]) if (s > 0 || x > -40) inner.put('window', PLASTER, x, f * FLOOR + 2, 0.1, { size: [5.4, 10.6, undefined] }); outer.put('window', PLASTER, x, 3, 0.1); }
       for (const side of [outer, inner]) side.put('opening', PLASTER, 0, 0, 0.1, { size: [14, 12.4, undefined], seen: 0 }).put('portal', PLASTER, 0, 0, 0.1, { size: [17, 18, undefined], seen: 0 });
       outer.put('balcony', PLASTER, 0, 2 * FLOOR - 1.6, 0.05, { size: [15, 11.4, 4.6] }).put('triple', PLASTER, 0, 2 * FLOOR + 1.3, 0.1);
+      // An attic without a window, over the half of it next to the front.
+      const loft = w.from(0, 3 * FLOOR, 43); loft.put('block', PLASTER, 0, 0, 0, { size: [47, 16.5, 92], seen: 0, shade: 0.97 }); paved(loft, PLASTER, 46, 91, 16.5, 0.88); for (const k of ALL) loft.walls(47, 92)[k].put('box', PLASTER, 0, 15.6, 0.1, { size: [(k === 'front' || k === 'back' ? 47 : 92) + 1.4, 1.2, 1.4], shade: 1.05 });
       domed(w, 0, 3 * FLOOR, -70, 34, s > 0 ? GREEN : TILE);
       spired(b, s * 60, F - 46, 168, 17, GREEN); spired(b, s * 201, F - 44, 136, 15, TILE); spired(b, s * 150, -128, 112, 13, s > 0 ? TILE : GREEN);
     }
     // The range across the back of the courts, and one between them.
-    const rear = b.from(0, 0, -106), r = wing(rear, 308, 44, 3);
+    const rear = b.from(0, 0, -106), r = wing(rear, 308, 44, 3, (k) => k === 'front' || k === 'back');
     for (let i = 0; i < 12; i++) for (const f of [1, 2]) { const x = -132 + i * 24; r.back.put('triple', PLASTER, x, f * FLOOR + 1.3, 0.1); r.front.put('window', PLASTER, x, f * FLOOR + 2, 0.1, { size: [5.4, 10.6, undefined] }); }
     for (const x of [-96, 0, 96]) r.back.put('balcony', PLASTER, x, 2 * FLOOR - 1.6, 0.05, { size: [15, 11.4, 4.6] });
     domed(rear, 0, 3 * FLOOR, 0, 38, TILE, true);
-    const cross = b.from(0, 0, -19), c = wing(cross, 40, 130, 3, false);
-    for (const side of [c.left, c.right]) for (const x of [-50, -25, 0, 25, 50]) for (const f of [1, 2]) side.put('window', PLASTER, x, f * FLOOR + 2, 0.1, { size: [5.4, 10.6, undefined] });
+    const cross = b.from(0, 0, -19), c = wing(cross, 40, 130, 4, false);
+    for (const side of [c.left, c.right]) for (const x of [-50, -25, 0, 25, 50]) for (const f of [1, 2, 3]) side.put('window', PLASTER, x, f * FLOOR + 2, 0.1, { size: [5.4, 10.6, undefined] });
 
     // The stableyard, in the eastern court: paired doors on three sides.
     paved(b, PLASTER, 126, 126, 0.02, 0.8, 87, -20);
@@ -99,7 +111,7 @@ export const tarasin: Building = {
     for (const z of [-60, 30]) b.put('trough', 'stone', 92, 0, z, { size: [9, undefined, undefined] }).put('hitchrail', 'wood', 110, 0, z);
     // The western court has trees and a basin.
     b.put('basin', PLASTER, -87, 0, -20, { size: [26, 3, 26], seen: 0 }).put('water', WATER, -87, 2, -20, { size: [22.4, undefined, 22.4] });
-    for (const [x, z] of [[-122, -52], [-54, -50], [-120, 14], [-52, 12]]) b.tree(x, z, 25);
+    for (const [x, z] of [[-122, -52], [-54, -50], [-132, -14], [-52, 12]]) b.tree(x, z, 25);
 
     // The gardens behind, hidden by their wall.
     const G = b.from(0, 0, -198), g = G.walls(400, 136);
