@@ -51,12 +51,12 @@ const round = (rx: number, rz: number): P2[] => Array.from({ length: 49 }, (_, i
 export const charts: Record<string, Chart> = {
   // A great circle of wall with five gates, and in its middle, on the hills, the Inner City (EotW 35, LoC 1, AMoL prologue).
   // The boulevards all lead there (TDR 45). Inside, the streets curve with the hills and wind in on the Palace (EotW 39).
-  // The widest comes up from the gate in the northwest, goes round by the north and east, and passes below the garden wall on its way into the
-  // Queen's Plaza: there Rand sat and saw Logain brought in round the last curve. Its course is ours. The plan of 1997
+  // The widest comes up from the gate in the northwest, goes round by the north, and bends down out of the northeast into the Queen's Plaza.
+  // From the garden wall one looks over the roofs in a hollow to that last curve: there Rand sat and saw Logain brought in. Its course is ours. The plan of 1997
   // has the Inner City south of the middle, where the novels do not.
   caemlyn: {
     outline: Array.from({ length: 40 }, (_, i): P2 => { const a = (i / 40) * 2 * Math.PI, r = 0.985 + 0.014 * Math.sin(3 * a + 1) + 0.009 * Math.sin(5 * a + 4); return [0.945 * r * Math.cos(a), 0.99 * r * Math.sin(a)]; }),
-    belt: 0.09, quilt: true,
+    belt: 0.01, quilt: true,
     avenues: [
       { pts: [[-0.77, -0.55], [-0.5, -0.4], [-0.23, -0.222]], gate: true, width: 130, planted: true }, { pts: [[0.95, 0.06], [0.6, 0.01], [0.325, 0.033]], gate: true, width: 130, planted: true },
       { pts: [[0.27, -0.95], [0.2, -0.6], [0.09, -0.301]], gate: true, width: 120, planted: true }, { pts: [[-0.02, 0.97], [0.03, 0.62], [0.01, 0.313]], gate: true, width: 120, planted: true },
@@ -64,8 +64,8 @@ export const charts: Record<string, Chart> = {
       // Round the wall of the Inner City.
       { pts: round(0.325, 0.313), width: 110, planted: true },
       // Up to the Palace.
-      { pts: feet([[-6020, -5815], [-5500, -5480], [-4300, -5250], [-2400, -5650], [-300, -5500], [1700, -4750], [3200, -3500], [3700, -2200], [3100, -1250], [2250, -620], [1600, -310], [1200, -400], [960, -760], [580, -1010], [260, -820], [0, -640]]), width: 90 },
-      { pts: feet([[8490, 850], [7900, 810], [6200, 1500], [4700, 1000], [4000, -300], [3700, -1300], [3500, -1700]]), width: 60 },
+      { pts: feet([[-6020, -5815], [-5500, -5480], [-4300, -5250], [-2400, -5650], [-300, -5500], [1600, -4700], [2900, -3700], [3250, -2700], [2700, -1900], [1900, -1540], [1000, -1400], [740, -1340], [500, -1180], [300, -930], [0, -640]]), width: 90 },
+      { pts: feet([[8490, 850], [7900, 810], [6200, 1500], [4700, 1000], [4000, -300], [3700, -1500], [3200, -2650]]), width: 60 },
       { pts: feet([[250, 8200], [200, 7600], [-1400, 6000], [-3100, 4300], [-3600, 2000], [-3100, 0], [-2300, -1300], [-1200, -1350], [-500, -950], [-200, -720]]), width: 60 },
     ],
     inner: { at: [0, 0], rx: 0.313, rz: 0.301, gates: [-2.36, 0.1, 1.542] },
@@ -74,7 +74,7 @@ export const charts: Record<string, Chart> = {
       [[-5600, 1900], [-4300, 2700], 620], [[4200, 3900], [5400, 3200], 600], [[700, 5600], [2300, 5200], 620], [[-1100, -3900], [500, -3500], 620], [[-5700, -1700], [-5000, -3100], 560],
       [[5900, -2600], [4900, -4300], 560], [[-1700, 3000], [0, 3500], 560], [[1900, 1900], [2900, 700], 430], [[-2300, 900], [-2000, 2000], 330], [[-4700, 4900], [-4100, 5500], 380], [[3600, 6000], [4300, 5500], 330],
     ] as [P2, P2, number][]).map(([a, b, r]) => ({ a, b, r })),
-    views: [{ eye: [470, -330], up: 37, over: [[1600, -310], [1200, -400], [1050, -560], [960, -760], [780, -930], [580, -1010], [260, -820], [0, -640], [20, -420]] }],
+    views: [{ eye: [470, -330], up: 37, over: [[1000, -1400], [740, -1340], [500, -1180], [300, -930], [60, -690], [20, -420]] }],
   },
   // A walled oblong on the west bank, its fourth side open to the docks. Roads come to gates in the three
   // walls. The great square of Mol Hara is in the middle, with the Tarasin Palace on its water side.

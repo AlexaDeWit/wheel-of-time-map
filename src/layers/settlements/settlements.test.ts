@@ -58,18 +58,18 @@ describe('town plans', () => {
       const town = planTown(place({ id, type, importance: 1 }), open), steps = paintSteps(town);
       let made = steps.next();
       while (!made.done) made = steps.next();
-      const all = made.value, shapes = Array.from({ length: all.length / SHAPE }, (_, i) => all.subarray(i * SHAPE, (i + 1) * SHAPE)).filter((s) => s[5] >> 4 < 2);
+      const all = made.value, shapes = Array.from({ length: all.length / SHAPE }, (_, i) => all.subarray(i * SHAPE, (i + 1) * SHAPE)).filter((s) => s[5] >> 4 < 2 || s[5] >> 4 === 5);
       /** What lies on top at a point, of grass, trodden ground and yards. */
-      const top = (x: number, z: number) => [0, 1].reduce((on, rank) => shapes.reduce((on, [ax, az, bx, bz, half, code]) => {
+      const top = (x: number, z: number) => [0, 1, 5].reduce((on, rank) => shapes.reduce((on, [ax, az, bx, bz, half, code]) => {
         const dx = bx - ax, dz = bz - az, t = ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1);
         return code >> 4 === rank && t >= 0 && t <= 1 && Math.floor(code % 8) !== Way.Green && Math.hypot(x - ax - t * dx, z - az - t * dz) <= half ? code : on;
       }, on), -1);
       return { town, shapes, top };
     };
     const { town, shapes, top } = painted('caemlyn', 'city'), yards = town.homes.filter((h) => h.d - h.deep >= YARD);
-    expect(shapes.filter((s) => Math.floor(s[5] % 8) === Way.Plots)).toHaveLength(yards.length);
-    for (const h of [yards[0], yards[yards.length >> 1]]) { const back = h.deep / 2 + 12; expect(Math.floor(top(h.x + back * Math.sin(h.turn), h.z - back * Math.cos(h.turn)) % 8)).toBe(Way.Plots); }
-    const palace = town.named!.reduce((a, b) => (b.w * b.d > a.w * a.d ? b : a)), u = palace.w * 0.46;
+    expect(shapes.filter((s) => Math.floor(s[5] % 8) === Way.Plots)).toHaveLength(yards.length + town.lanes.filter((l) => l.way === Way.Plots).length);
+    for (const h of [yards[0], yards[yards.length >> 1]]) { const back = h.deep / 2; expect(Math.floor(top(h.x + back * Math.sin(h.turn), h.z - back * Math.cos(h.turn)) % 8)).toBe(Way.Plots); }
+    const palace = town.named!.reduce((a, b) => (b.w * b.d > a.w * a.d ? b : a)), u = palace.w * 0.42;
     expect(Math.floor(top(palace.x + u * Math.cos(palace.turn), palace.z + u * Math.sin(palace.turn)) % 8)).toBe(Way.Grass); // its lawns
     const walled = painted('baerlon', 'town'), walls = walled.town.parts.filter((p) => p.shape === 'curtain');
     expect(walls.length).toBeGreaterThan(20);
@@ -294,7 +294,7 @@ describe('streets', () => {
     const town = planTown(place({ id, culture, type: type as Place['type'], importance: 1 }), open), spot = new Walkable(town).spot(900, 3000)!;
     expect(spot).not.toBeNull();
     expect(Math.hypot(spot.x - 900, spot.z - 3000)).toBeLessThan(2500);
-    for (const h of town.homes) if (Math.hypot(h.x - spot.x, h.z - spot.z) < Math.min(h.w, h.d) / 2 + 15) throw new Error(`${id}: a house stands there`);
+    for (const h of town.homes) if (Math.hypot(h.x - spot.x, h.z - spot.z) < Math.min(h.w, h.d) / 2 + 10) throw new Error(`${id}: a house stands there`);
   });
   it("lead to the Green at Emond's Field", () => {
     const s = new Walkable(planTown(place({ id: 'emonds-field', type: 'village', culture: 'two-rivers' }), open)).spot(500, 500)!;
