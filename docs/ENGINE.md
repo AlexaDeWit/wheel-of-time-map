@@ -257,6 +257,7 @@ A landmark can have more, all of it in `PlacedLandmark` in `kit.ts`. Shayol Ghul
 - Tar Valon's houses are in `settlements/tar-valon.ts`. They stand on the level of its landmark and use the landmark's ground plan. The Tower, its grounds, the Ogier Grove and the monuments in the squares are in `settlements/tower-grounds.ts`. Near by, the landmark keeps only a thin shaft inside the kit's Tower, because holes are torn in that one from TGS 40.
 - The Aiel's holds are canyons among buttes, built by `settlements/hold.ts` on level ground out of sections of `slope()` from their kit. Cold Rocks follows the books. The others are smaller and set by their seed.
 - The Rahad, over the river from Ebou Dar, is laid out by `settlements/rahad.ts`: it finds the bank and runs its streets and canals along it. Another city's far bank can have one too, through `across` in `charts.ts`.
+- Ebou Dar itself is a city of islands: `canals: true` on its chart sends it through `settlements/ebou-dar.ts`. The great canals and streets are drawn there by hand, and the islands grow round squares between them. `settlements/canals.ts` digs every canal as a pit in the land, with walls and level water, and puts a bridge wherever a street crosses, so a street may simply be laid over the water. Towards the harbour the city ends at a quay that follows the shore (`quayOf()`).
 - A place can have a plan of its own, drawn by hand: see `emonds-field.ts` and `drawn` in `plan.ts`. It stays exactly on its position, and it draws its own water, so its river line should start where the plan ends.
 - Nothing may read as a loose piece on the cloth. Trees are for low flight only: they stand where tree cover is above 0.35, keep their true size, come to stand for the wood round them as one low canopy with distance, and sink into the ground within a few miles, or as the camera climbs, where the style's own ground shows the woods. Fields join into one quilt, and a town's floor holds its houses together from afar.
 - Trees need `cover()` on the terrain service. Without it there are none.
@@ -315,7 +316,9 @@ On the roads a second layer, `wayfarers.ts`, moves merchants' trains, riders, fa
 - `homes.ts` lists the herds of places that are laid out by hand: the animal, how many, the ground they keep to, and how often they do what. Add a herd there, never as parts of a layout. Say in the comment what the books tell and what is ours.
 - `mind.ts` is pure and decides what each animal does next. It changes gait only at the end of a round and by way of standing, keeps animals apart and off ground that `free` refuses, and walks them at the pace of their legs.
 - `fields.ts` brings the beasts of the fields to life. `src/farmland/herds.ts` says which stand where near the camera, and they graze round those places, inside their own hedges.
-- A herd is there only while the camera is near. Each kind of animal is one `Crowd`, made in a worker, and all are measured from below the camera.
+- `wild.ts` says which wild animals live where. The land is cut into squares, each with its own dice, so the same deer are there when you come back and nothing is kept of a square left behind. To add a kind, put a line in `WILD`: its share of the squares by wood, height, season and date, how many go together, and how close you may come before they make off. Say at the top what the books tell.
+- `air.ts` is pure too, and moves birds: a hawk soars, gulls wheel, and ravens fly in a loose flock.
+- A herd is there only while the camera is near. Each kind of animal is one `Crowd`, made in a worker, and all are measured from below the camera. A kind holds about a megabyte, so those that nobody has needed for a while are let go.
 
 ## Journeys
 

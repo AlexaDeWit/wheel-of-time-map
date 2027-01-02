@@ -1,0 +1,211 @@
+{
+ "title": "The camps of Perrin Aybara's army, and the hollow in the Mountains of Mist",
+ "structures": [
+  {
+   "id": "mountain-huts",
+   "name": "Log huts in the Mountains of Mist",
+   "kind": "camp",
+   "place": "mist-camp",
+   "people": "shienaran",
+   "where": "Scattered among the trees on the sides of the hollow, with the largest highest up at the far end.",
+   "looks": [
+    {
+     "about": "as told",
+     "what": "Walls and sloping roof of logs with the bark on, and dried mud in the chinks. Most are barely high enough to stand in.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "TDR",
+       "ch": 2
+      },
+      {
+       "book": "TDR",
+       "ch": 3
+      }
+     ]
+    },
+    {
+     "about": "made up by us",
+     "what": "The roof slopes to the back only.",
+     "basis": "guess",
+     "src": [],
+     "why": "The book says that it slopes and no more."
+    }
+   ],
+   "make": {
+    "how": "one-off",
+    "unique": [
+     "huts of unpeeled logs"
+    ]
+   },
+   "worth": 5
+  },
+  {
+   "id": "winged-guards-lines",
+   "name": "The lines of the Winged Guards",
+   "kind": "camp",
+   "place": "bethal-camp",
+   "people": "mayener",
+   "where": "In the meadow under the hill.",
+   "looks": [
+    {
+     "about": "as told",
+     "what": "Horses tied to ropes between chest-high posts, a man's blankets by each, a cook fire every twenty paces and lances in cones, round five peaked tents of which the largest is striped gold and blue.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "TPoD",
+       "ch": 8
+      },
+      {
+       "book": "TPoD",
+       "ch": 9
+      }
+     ]
+    },
+    {
+     "about": "made up by us",
+     "what": "How many horses make a row, and whose the smaller tents are.",
+     "basis": "guess",
+     "src": [],
+     "why": "The books give about nine hundred men and no plan."
+    }
+   ],
+   "make": {
+    "how": "one-off",
+    "unique": [
+     "the gold and blue tent"
+    ]
+   },
+   "worth": 5
+  },
+  {
+   "id": "perrins-tent",
+   "name": "Perrin's tent and his banners",
+   "kind": "camp",
+   "place": "bethal-camp",
+   "people": "two-rivers",
+   "where": "Among the trees round the curve of the hill.",
+   "looks": [
+    {
+     "about": "as told",
+     "what": "A tent striped red and white, the only one in its part of the camp, with the Red Wolfhead and the Red Eagle on two tall fresh-cut poles near it.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "TPoD",
+       "ch": 8
+      }
+     ]
+    },
+    {
+     "about": "made up by us",
+     "what": "How far apart they are.",
+     "basis": "guess",
+     "src": [],
+     "why": "The book says only that the banners are near the tent."
+    }
+   ],
+   "make": {
+    "how": "one-off",
+    "unique": [
+     "the red and white stripes"
+    ]
+   },
+   "worth": 5
+  },
+  {
+   "id": "wise-ones-tents",
+   "name": "The Wise Ones' tents",
+   "kind": "camp",
+   "place": "abila-camp",
+   "people": "aiel",
+   "where": "On the flat top of the hill.",
+   "looks": [
+    {
+     "about": "as told",
+     "what": "Low tents between gray and brown, in which a tall man has to stoop.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "TPoD",
+       "ch": 8
+      },
+      {
+       "book": "TPoD",
+       "ch": 9
+      },
+      {
+       "book": "WH",
+       "ch": 2
+      }
+     ]
+    },
+    {
+     "about": "made up by us",
+     "what": "How many there are.",
+     "basis": "guess",
+     "src": [],
+     "why": "The book gives fewer than fifty people, servants included, and doesn't count the tents."
+    }
+   ],
+   "make": {
+    "how": "one-off",
+    "unique": [
+     "none beyond the Aiel's low tent"
+    ]
+   },
+   "worth": 4
+  },
+  {
+   "id": "brytan-stakes",
+   "name": "Huts and stakes at Brytan",
+   "kind": "camp",
+   "place": "brytan-camp",
+   "people": "two-rivers",
+   "where": "All round the camp in the fields of Brytan.",
+   "looks": [
+    {
+     "about": "as told",
+     "what": "Sharp stakes in a belt ten paces across, with angled gaps for riders in front of the lancers.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "CoT",
+       "ch": 5
+      }
+     ]
+    },
+    {
+     "about": "as told",
+     "what": "Behind it first shelters of pine boughs, and later sturdy little huts whose needles have gone brown.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "CoT",
+       "ch": 5
+      },
+      {
+       "book": "CoT",
+       "ch": 25
+      }
+     ]
+    },
+    {
+     "about": "made up by us",
+     "what": "That a hut is a dome of bent poles.",
+     "basis": "guess",
+     "src": [],
+     "why": "The book doesn't say how they are built."
+    }
+   ],
+   "make": {
+    "how": "one-off",
+    "unique": [
+     "huts of woven boughs"
+    ]
+   },
+   "worth": 5
+  }
+ ]
+}
