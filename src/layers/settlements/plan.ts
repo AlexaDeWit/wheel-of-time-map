@@ -47,6 +47,7 @@ import { kinsFarm } from './kins-farm';
 import { tuathaanCamp } from './tuathaan-camp';
 import { rahad } from './rahad';
 import { digMoat, type Pit } from './moat';
+import { holed, ROOFLESS } from './falme';
 import { inPark, outside, plant, quilt, spiral, type Park } from './quilt';
 import { deal, grown, inRing, over, roadsOf, toRing, type Block, type Market } from './grown';
 import { lightOf, madeOf, SQUARE, stonesIn } from './paved';
@@ -679,6 +680,7 @@ export function* planSteps(place: Place, set: Setting, R = radiusFt(place)): Gen
   const plots: Plot[] = [], b = new Builder(rng, set, R * (isDrawn(place) || charts[place.id]?.across ? 2.2 : 1.45)), done = (streets: Street[] = [], urban = false, stand?: P2, inner?: (x: number, z: number) => boolean, markets?: readonly Market[]): Town => ({ markets: markets?.map((m) => { const stones = stonesIn(place, SQUARE); return { ...m, way: !urban ? undefined : stones ? Way.Paved : Way.Trodden, stone: lightOf(stones) }; }), radius: R, parts: mixed(b.parts, rng), details: b.details, homes: b.homes, streets: madeOf(place, streets, inner), stone: lightOf(stonesIn(place, SQUARE)), lanes: b.lanes.map((l) => (l.way === Way.Paved ? { ...l, ...madeOf(place, [{ ...l, canal: false }], inner)[0] } : l)), pits: b.pits, blocked: set.blocked, trees: set.trees, free: (x, z, w, d, turn) => b.ground.free(x, z, w, d, turn), urban, beds: urban, stand, named: plots });
 
   if (stateOf(place.id, set.now) === 'burnt') b.burning = 1;
+  if (place.id === 'falme' && stateOf('falme-scars', set.now) === 'as-drawn') b.burning = ROOFLESS;
   if (place.id === 'tar-valon') { const { streets, ...rest } = yield* tarValon(b, kit, R, plots); return { ...done(streets, true), ...rest, free: () => false, beds: false, blocked: () => false }; }
   if (stateOf(place.id, set.now) === 'gone' && place.id !== 'black-tower') return done();
   if (place.id === 'shadar-logoth') { const { streets, stand } = yield* shadarLogoth(b); return { ...done(streets, true, stand), free: () => false, beds: false }; } // no gardens between the houses
@@ -875,6 +877,7 @@ export function* planSteps(place: Place, set: Setting, R = radiusFt(place)): Gen
     b.tree(Use.Field, x, z, w, rng() < 0.45 ? 'fruit' : 'wild');
   }
 
+  if (place.id === 'falme' && stateOf('falme-scars', set.now) === 'as-drawn') holed(b, streets);
   const calm = b.burning;
   if (place.id === 'cairhien-city' && stateOf('foregate', set.now) === 'burnt') b.burning = 1;
   // Beyond the gates: inns, tanners and late comers along the road.

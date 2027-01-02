@@ -19,7 +19,7 @@ const SHAPES = 3;
 
 const ease = (a: number, b: number, v: number) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 /** Even hash of two whole numbers, 0 to 1. */
-const dice = (i: number, k: number) => { let h = Math.imul(i + 7, 374761393) ^ Math.imul(k + 101, 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+export const dice = (i: number, k: number) => { let h = Math.imul(i + 7, 374761393) ^ Math.imul(k + 101, 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 
 /** How much of the storm is over a place this many miles from the mountain and this many up. */
 export const gloomAt = (miles: number, up: number) => (1 - ease(9, 55, miles)) * (1 - ease(7, 24, up));
@@ -32,8 +32,8 @@ export function strikeAt(time: number): { n: number; tall: number; light: number
 
 /** One strike, a jagged tree with its foot on 0 and its top at 1. Two blades cross, so it shows from any side. `path` and `off` are the
  *  middle of each blade and the way out to its edge, so that a strike can thin to nothing where it stands. */
-interface Bolt { shape: BufferGeometry; path: Float32Array; off: Float32Array }
-function bolt(seed: number): Bolt {
+export interface Bolt { shape: BufferGeometry; path: Float32Array; off: Float32Array }
+export function bolt(seed: number): Bolt {
   const path: number[] = [], off: number[] = [];
   const run = (x: number, y: number, z: number, top: number, lean: number, wide: number, k: number, depth: number) => {
     const n = Math.max(3, Math.round((top - y) * 16));

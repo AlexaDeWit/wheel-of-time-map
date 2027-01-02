@@ -138,8 +138,9 @@ export interface Harbour {
   downFt?: number;
   /** From the land out into the water. */
   piers: [x: number, z: number, turn: number, long: number, wide: number][];
-  /** Kinds are those of src/kits/ships. Under sail, sails rolled up, or a boat with its oars out. */
-  ships: [kind: string, x: number, z: number, turn: number, way: 'set' | 'furled' | 'oars'][];
+  /** Kinds are those of src/kits/ships. Under sail, sails rolled up, a boat with its oars out, or on fire. `when`: there only while this
+   *  subject of src/story/changes.ts is. */
+  ships: [kind: string, x: number, z: number, turn: number, way: 'set' | 'furled' | 'oars' | 'burning', when?: string][];
 }
 export interface World {
   meta: WorldMeta; places: Place[]; lines: Line[]; regions: Region[];
@@ -302,7 +303,7 @@ export interface Shade {
    *  to the bank's centre, the same for the whole bank. `dark` is a storm's. Alpha 0 or 1. */
   cloud?(at: Node<'vec2'>, middle: Node<'vec2'>, radius: Node<'float'>, seed: Node<'float'>, miles: Node<'float'>, dark?: boolean): Node<'vec4'>;
   /** Optional. The face of a bank of fog that one can walk into, such as Rhuidean's. Alpha 0 or 1. A style that has it also has the uniforms
-   *  `uBlind`, how thick the gray is round the eye, and `uDome`, how much the eye is under its light, both 0 to 1. */
+   *  `uBlind`, how thick the gray is round the eye, `uDome`, how much the eye is under its light, and `uPale`, whether the fog is a white one, all 0 to 1. */
   fog?(f: FogFace): Node<'vec4'>;
   /** Optional. A whole plume, p in vent radii across the view from the vent; miles is from the eye to the
    *  vent, the same for the whole plume. Alpha 0 or 1. */
@@ -329,6 +330,8 @@ export interface FogFace {
   inside: boolean;
   /** 0 whole, 1 when it has come apart. */
   gone: Node<'float'>;
+  /** White as bleached wool, where others are gray. */
+  white?: boolean;
 }
 export interface Plume {
   count: number;

@@ -5,7 +5,7 @@
 import { streamAt } from '../settlements/stream';
 import type { Habits, Patch } from './mind';
 
-export interface Kept { beast: string; many: number; /** Feet between two of them. */ gap: number; patch: Patch; habits: Habits; night: Habits; /** Pieces left off. */ bare?: readonly string[]; /** Which coat, or any. */ coat?: number }
+export interface Kept { beast: string; many: number; /** Feet between two of them. */ gap: number; patch: Patch; habits: Habits; night: Habits; /** Pieces left off. */ bare?: readonly string[]; /** Which coat, or any. */ coat?: number; /** The way it looks, for one on guard. */ yaw?: number }
 export interface Home extends Kept { /** Its place on the map. */ at: string }
 
 export const GRAZING: Habits = { graze: [6, 2, 7], stand: [2, 1, 2], walk: [3, 3, 9], lie: [0.5, 5, 14] }, ASLEEP: Habits = { lie: [6, 8, 30], stand: [1, 1, 3], graze: [0.4, 1, 2] };
@@ -32,3 +32,5 @@ export const homes: readonly Home[] = [
   { ...village, beast: 'cow', many: 9, gap: 10, patch: common(-640, -100, 40), habits: GRAZING, night: ASLEEP },
   { ...village, beast: 'goose', many: 14, gap: 4, patch: common(-190, 48, 23), habits: PECKING, night: ROOSTING },
 ];
+/** A beast that keeps watch at one spot, and never leaves it. */
+export const onWatch = (beast: string, yaw: number): Kept => ({ beast, many: 1, gap: 1, yaw, patch: { spot: () => [0, 0], free: () => true }, habits: { stand: [1, 4, 9] }, night: { stand: [1, 4, 9] } });
