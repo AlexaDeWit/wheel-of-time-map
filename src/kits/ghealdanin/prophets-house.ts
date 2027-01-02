@@ -6,8 +6,8 @@ const SRC = [{ book: 'TFoH', ch: 39 }];
 export const prophetsHouse: Building = {
   id: 'prophets-house-samara', name: 'The Prophet’s house in Samara', place: 'samara', ground: [110, 110], sign: null,
   says: [
-    { what: 'Three broad storeys of pale gray stone, among the finest houses in the town.', basis: 'book', src: SRC },
-    { what: 'Wide windows, scrollwork on the eaves and gables, and a roof of dark red tile.', basis: 'book', src: SRC },
+    { what: 'Its three broad storeys of pale gray stone are among the finest in the town.', basis: 'book', src: SRC },
+    { what: 'It has wide windows, scrollwork on the eaves and gables, and a roof of dark red tile.', basis: 'book', src: SRC },
     { what: 'Behind it a stone wall with a narrow wooden gate shuts off a small cobbled yard, where weeds come up between the stones. Visitors enter there from a narrow alley, and go through the kitchen.', basis: 'book', src: SRC },
     { what: 'The kitchen has several wide fireplaces.', basis: 'book', src: SRC },
     { what: 'People crowd the street in front for a glimpse of the Prophet at a window.', basis: 'book', src: SRC },

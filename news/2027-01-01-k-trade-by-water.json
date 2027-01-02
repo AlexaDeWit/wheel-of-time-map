@@ -1,4 +1,5 @@
 {
-  "note": "Ships sail the great rivers and the coasts at their true size and speed, and small boats fish near the cities, by lantern light at night. The books tell of these trades. How many ships there are, and each single one, is ours.",
-  "at": ["tear-city", "aringill", "illian-city"]
+  "note": "Ships work the great rivers and the coasts, no bigger and no faster than they ought to be, and small boats fish near the cities by lantern light. The trade is in the books. Nobody there counted the ships, so we did.",
+  "at": ["tear-city", "aringill", "illian-city"],
+  "release": 25
 }

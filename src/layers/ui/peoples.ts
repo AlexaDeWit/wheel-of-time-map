@@ -10,8 +10,8 @@ export const peoples: People[] = Object.values(import.meta.glob<People>('../../.
 
 /** In the order the card gives them. */
 export const TOPICS: Record<string, string> = {
-  homes: 'Homes', town: 'Towns', power: 'Who rules', dress: 'Dress', work: 'Work and trade', food: 'Food', customs: 'Customs', worship: 'Faith',
-  feasts: 'Feasts', death: 'The dead', neighbours: 'Neighbours',
+  homes: 'Under their roofs', town: 'In their towns', power: 'Who rules', dress: 'What they wear', work: 'Work and trade', food: 'At table', customs: 'Customs', worship: 'What they believe',
+  feasts: 'Feast days', death: 'Their dead', neighbours: 'Their neighbours',
 };
 
 /** Somewhere people live. Passes, battlefields, Waygates and the like carry a `culture` too, for what was built there. */

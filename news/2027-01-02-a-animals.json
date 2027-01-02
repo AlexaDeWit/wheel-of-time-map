@@ -1,1 +1,5 @@
-{"note": "Animals have come to life. On the al'Thor farm the flock grazes in its pen, hens peck in the yard and Bela wanders by the barn, and sheep, milk cows and geese roam round Emond's Field. How many there are, and where, is our guess.", "at": ["al-thor-farm", "emonds-field"]}
+{
+  "note": "Hens peck about the yard at the al’Thor farm, the flock is in its pen, and Bela wanders by the barn. In Emond’s Field there are milk cows and geese to step around. How many, and where they’ve got to, is our guess.",
+  "at": ["al-thor-farm", "emonds-field"],
+  "release": 29
+}

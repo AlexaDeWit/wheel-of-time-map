@@ -8,7 +8,7 @@ const ROUND = 6.28319;
 export const hillFort: Building = {
   id: 'caemlyn-road-hill-fort', name: 'The hill fort in the forest', place: 'caemlyn-road-hill-fort', ground: [360, 320], sign: null,
   says: [
-    { what: 'Tall ramparts of stone round the top of a hill, and roofless stone houses inside.', basis: 'book', src: E23 },
+    { what: 'Tall ramparts of stone ring the top of a hill, and the stone houses inside have lost their roofs.', basis: 'book', src: E23 },
     { what: 'The forest has all of it. Trees grow in the houses and on the walls, and webs of old creeper hold the blocks together.', basis: 'book', src: E23 },
     { what: 'Perrin and Egwene pass it on foot, some days before they meet Elyas. Nobody says who built it.', basis: 'book', src: E23 },
     { what: 'The ring with one gate, and the number of houses.', basis: 'history', why: 'Hill forts follow the edge of their hill, with huts close under the wall.', read: [{ work: 'Iron Age Communities in Britain', author: 'Barry Cunliffe', note: 'Ramparts along the contour, one or two gates, and round or square huts inside.' }] },
@@ -40,9 +40,9 @@ function manorWall(b: Raise, n: number, left: number, door = -1) {
 export const manor: Building = {
   id: 'hardan-manor', name: 'A dead manor house in Hardan', place: 'hardan-manor', ground: [300, 260], sign: null,
   says: [
-    { what: 'A square of plastered brick round courtyards, two storeys at the most but spread wide. Most of the white plaster has gone.', basis: 'book', src: src(['TGH', 10]) },
+    { what: 'The house is of plastered brick, built in a square round its courtyards. It spreads wide, and is two storeys high at the most. Most of the white plaster has gone.', basis: 'book', src: src(['TGH', 10]) },
     { what: 'A few rags of dark tile still cling to the rafters. Brush grows in the courtyards, and some walls have fallen open.', basis: 'book', src: src(['TGH', 10]) },
-    { what: 'A lord of Hardan lived here. He would have had farms and orchards for a league around. His whole nation is gone, and its name almost.', basis: 'book', src: src(['TGH', 10]) },
+    { what: 'A lord of Hardan lived here. He would have had farms and orchards for a league around. His whole nation is gone, and even its name is almost forgotten.', basis: 'book', src: src(['TGH', 10]) },
     { what: 'Two courtyards, and where the gate is.', basis: 'guess', why: 'There is more than one. The rest is not told.' },
   ],
   build(b) {
@@ -67,7 +67,7 @@ export const merrilor: Building = {
 export const arch: Building = {
   id: 'coremanda-arch', name: 'The arch of Coremanda', place: 'coremanda-arch', ground: [170, 150], sign: null,
   says: [
-    { what: 'An arch of huge, finely cut stones beside the road north of Caemlyn. Its carving has worn until nobody can read it.', basis: 'book', src: src(['ACoS', 1]) },
+    { what: 'Beside the road north of Caemlyn is an arch built of huge stones, finely cut. The carving on it is now too worn for anyone to read.', basis: 'book', src: src(['ACoS', 1]) },
     { what: 'Coremanda built it, one of the Ten Nations. Some say that it was the gate of a city, others that it stands for a battle.', basis: 'book', src: src(['ACoS', 1]) },
     { what: 'Its height, and the courses missing at one corner.', basis: 'guess', why: 'It is called huge, and no more.' },
   ],
@@ -76,7 +76,7 @@ export const arch: Building = {
 export const londaren: Building = {
   id: 'londaren-cor-remains', name: 'What is left of Londaren Cor', place: 'londaren-cor', ground: [260, 230], sign: null,
   says: [
-    { what: 'The capital of Eharon was miles across, and Ogier built it. Now it is forest, with worked stones, bits of column and nothing like a wall.', basis: 'book', src: src(['KoD', 8]) },
+    { what: 'The capital of Eharon was miles across, and Ogier built it. Now it is forest. Worked stones and bits of column lie about in it, and nowhere is there anything like a wall.', basis: 'book', src: src(['KoD', 8]) },
     { what: 'A sword of stone two spans long stands out of the ground. It must have belonged to some huge statue.', basis: 'book', src: src(['KoD', 8]) },
     { what: 'The sword is half buried, point down. It is drawn two spans from the ground up.', basis: 'guess', why: 'How it lies is not told clearly, and a blade that stands is easier to see.' },
     { what: 'Which columns are left.', basis: 'guess', why: 'They are only said to be there.' },
@@ -90,7 +90,7 @@ export const mist: Building = {
   id: 'mountains-of-mist-remains', name: 'Half-buried halls in the Mountains of Mist', place: 'mountains-of-mist-ruins', ground: [280, 240], sign: null,
   says: [
     { what: 'In the high valleys above Perrin’s camp lie half-buried buildings and broken monuments. Whoever raised them is forgotten.', basis: 'book', src: src(['TDR', 1]) },
-    { what: 'Snow, pine, leatherleaf and mountain holly.', basis: 'book', src: src(['TDR', 1]) },
+    { what: 'Snow lies here, among pine, leatherleaf and mountain holly.', basis: 'book', src: src(['TDR', 1]) },
     { what: 'A hall sunk up to its windows, a broken dome, a stump of a monument and a few columns.', basis: 'guess', why: 'No shape is told. We show what would be left of a city that the mountain slid over.' },
   ],
   build(b) {

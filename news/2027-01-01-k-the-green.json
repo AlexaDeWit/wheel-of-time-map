@@ -1,6 +1,5 @@
 {
-  "note": "Stand in Emond's Field and you can tell the Green now: a track runs all round it past the doors, the grass is brighter, and the Green, the spring and the inn are named as you come near. The Green and spring are from the books, the track is our guess.",
-  "at": [
-    "emonds-field"
-  ]
+  "note": "Stand in Emond’s Field and you will know the Green when you see it, by its brighter grass and the track that runs around it past the doors. The spring and the inn give their names as you come near. We added the track.",
+  "at": ["emonds-field"],
+  "release": 25
 }

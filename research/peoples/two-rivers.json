@@ -5,17 +5,17 @@
   "cultures": ["two-rivers"],
   "places": [],
   "details": [
-    {"about": "homes", "what": "Village houses are mostly frame-built under high-peaked thatch. Before Bel Tine, housewives clean them from top to bottom and the thatch is looked over.", "basis": "book", "src": [{"book": "EotW", "ch": 1}]},
-    {"about": "town", "what": "A village gathers round its green and inn, with no wall, no lord’s hall and no barracks.", "basis": "inferred", "src": [{"book": "EotW", "ch": 1}, {"book": "EotW", "ch": 2}], "why": "The descriptions of Emond’s Field name none of these, and nobody there is a lord."},
-    {"about": "power", "what": "Two bodies share the running of a village: the Mayor with the Village Council, and the Wisdom with the Women’s Circle.", "basis": "book", "src": [{"book": "EotW", "ch": 2}]},
-    {"about": "power", "what": "On maps they are Andor’s, but no tax collector has come for six generations.", "basis": "book", "src": [{"book": "Companion"}]},
-    {"about": "dress", "what": "A young woman braids her hair only when the Women’s Circle says she is old enough to marry.", "basis": "book", "src": [{"book": "EotW", "ch": 2}, {"book": "TGH", "ch": 3}]},
-    {"about": "work", "what": "They raise sheep and grow tabac. A farm has its stone sheep pen, its shearing shed and a tall curing shed for the leaf.", "basis": "book", "src": [{"book": "EotW", "ch": 5}, {"book": "TSR", "ch": 29}]},
-    {"about": "food", "what": "Hedged fields carry barley, oats, tabac and hay.", "basis": "book", "src": [{"book": "TSR", "ch": 28}, {"book": "TSR", "ch": 32}]},
-    {"about": "customs", "what": "A couple will walk out together for about a year before they are betrothed.", "basis": "book", "src": [{"book": "TFoH", "ch": 31}]},
-    {"about": "feasts", "what": "On Winternight, families go from house to house with gifts and food. Bel Tine follows, with great bonfires and a Spring Pole.", "basis": "book", "src": [{"book": "EotW", "ch": 1}, {"book": "EotW", "ch": 6}, {"book": "EotW", "ch": 7}]},
-    {"about": "death", "what": "The Aybara farm has its own graves: grassy mounds, each with a carved wooden headpiece. Other farms probably have theirs.", "basis": "inferred", "src": [{"book": "TSR", "ch": 40}], "why": "The book shows one family’s plot, with dates going back nearly three hundred years."},
-    {"about": "neighbours", "what": "Outsiders remark on their stubbornness. Shienaran soldiers prize a Two Rivers bow.", "basis": "book", "src": [{"book": "Companion"}, {"book": "TDR", "ch": 1}]}
+    {"about": "homes", "what": "Most houses in a village have a wooden frame, and thatch that comes to a high peak. Before Bel Tine the housewives clean them from top to bottom, and somebody looks over the thatch.", "basis": "book", "src": [{"book": "EotW", "ch": 1}]},
+    {"about": "town", "what": "A village gathers round its green and its inn. It has no wall, no lord’s hall and no barracks.", "basis": "inferred", "src": [{"book": "EotW", "ch": 1}, {"book": "EotW", "ch": 2}], "why": "The descriptions of Emond’s Field name none of these, and nobody there is a lord."},
+    {"about": "power", "what": "In a village two bodies share the running of things. One is the Mayor with the Village Council, and the other is the Wisdom with the Women’s Circle.", "basis": "book", "src": [{"book": "EotW", "ch": 2}]},
+    {"about": "power", "what": "By the map they are Andor’s. But for six generations no tax collector has come.", "basis": "book", "src": [{"book": "Companion"}]},
+    {"about": "dress", "what": "A young woman may braid her hair once the Women’s Circle judges her old enough to marry, and not before.", "basis": "book", "src": [{"book": "EotW", "ch": 2}, {"book": "TGH", "ch": 3}]},
+    {"about": "work", "what": "They raise sheep and grow tabac. So a farm has its sheep pen, of stone, and its shearing shed, and a tall shed where the leaf is cured.", "basis": "book", "src": [{"book": "EotW", "ch": 5}, {"book": "TSR", "ch": 29}]},
+    {"about": "food", "what": "Barley, oats, tabac and hay grow in fields with hedges around them.", "basis": "book", "src": [{"book": "TSR", "ch": 28}, {"book": "TSR", "ch": 32}]},
+    {"about": "customs", "what": "For about a year a couple will walk out together, and then they are betrothed.", "basis": "book", "src": [{"book": "TFoH", "ch": 31}]},
+    {"about": "feasts", "what": "On Winternight families go from house to house with gifts and food. Then comes Bel Tine, with its great bonfires and the Spring Pole.", "basis": "book", "src": [{"book": "EotW", "ch": 1}, {"book": "EotW", "ch": 6}, {"book": "EotW", "ch": 7}]},
+    {"about": "death", "what": "The Aybaras bury their own on the farm, under grassy mounds, and each grave has a headpiece of carved wood. Other farms probably do the same.", "basis": "inferred", "src": [{"book": "TSR", "ch": 40}], "why": "The book shows one family’s plot, with dates going back nearly three hundred years."},
+    {"about": "neighbours", "what": "Strangers find them stubborn, and say so. Shienaran soldiers think highly of a Two Rivers bow.", "basis": "book", "src": [{"book": "Companion"}, {"book": "TDR", "ch": 1}]}
   ],
   "above": [
     {"what": "A tall bare pole on the Green, and three log stacks as big as houses on cleared ground across the stream.", "basis": "book", "src": [{"book": "EotW", "ch": 1}], "drawn": []},

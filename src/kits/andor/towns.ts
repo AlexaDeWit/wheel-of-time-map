@@ -8,12 +8,12 @@ import { dormer, entrance, lamp, line, SIDES, vines } from './shell';
 
 const arien: Building = {
   id: 'arien-inn', name: 'The inn at Arien', place: 'arien', ground: [88, 150],
-  sign: { what: 'A flute laid across a loaf of bread.', basis: 'guess', why: 'Neither its name nor its sign is told. This is for the two who first played for their supper here.' },
+  sign: { what: 'A flute lies across a loaf of bread.', basis: 'guess', why: 'Neither its name nor its sign is told. This is for the two who first played for their supper here.' },
   says: [
     { what: 'The one inn of its village. Rand plays the flute here and Mat juggles, for a hot supper and a bed.', basis: 'book', src: book('EotW', 31) },
     { what: 'They get the smallest room, up under the eaves at the back.', basis: 'book', src: book('EotW', 31) },
     { what: 'The low dormer at the back is the window of that room.', basis: 'inferred', src: book('EotW', 31), why: 'A room under the eaves has to have its window there.' },
-    { what: 'Brick and thatch.', basis: 'inferred', src: book('EotW', 33), why: 'Villages further along the same road are.' },
+    { what: 'The inn is brick under thatch.', basis: 'inferred', src: book('EotW', 33), why: 'Villages further along the same road are.' },
     SIZES,
   ],
   build(b) {
@@ -27,7 +27,7 @@ const boar: Building = {
   id: 'wild-boar', name: 'The Wild Boar', place: null, ground: [92, 150], sign: unsigned('A bristling brown boar.'),
   says: [
     { what: 'In a village of western Andor that has no name in the book. Elayne stays a night in a room with two polished brass lamps, on the way home to Caemlyn.', basis: 'book', src: book('TPoD', 20) },
-    { what: 'Two storeys of brick under thatch.', basis: 'guess', why: 'It is not described. Andor’s villages on the road from the west are mostly so.' },
+    { what: 'It has two storeys of brick under thatch.', basis: 'guess', why: 'It is not described. Andor’s villages on the road from the west are mostly so.' },
     SIZES,
   ],
   build(b) {
@@ -40,7 +40,7 @@ const swan: Building = {
   id: 'white-swan', name: 'The White Swan', place: 'forel-market', ground: [104, 150], sign: unsigned('A white swan on blue water.'),
   says: [
     { what: 'In Forel Market. While snow falls outside, Elayne’s party settles round a table here to work out how to clothe everybody for the winter.', basis: 'book', src: book('TPoD', 20) },
-    { what: 'Two storeys of brick under red tile, and a green door.', basis: 'guess', why: 'It is not described. Farmhouses near by are of stone under thatch, and a place with a market may have bought better.' },
+    { what: 'Two storeys of brick rise to a roof of red tile, and the door is green.', basis: 'guess', why: 'It is not described. Farmhouses near by are of stone under thatch, and a place with a market may have bought better.' },
     SIZES,
   ],
   build(b) {
@@ -57,7 +57,7 @@ const royal: Building = {
   id: 'royal-inn', name: 'The Royal Inn', place: 'four-kings', ground: [118, 164], sign: unsigned('Four golden crowns, two high and two low.'),
   says: [
     { what: 'It must be the best inn of Four Kings. The rich stranger who hunts Rand looks in at half the inns of the town, and people are surprised that he walked out of this one too.', basis: 'inferred', src: book('EotW', 32), why: 'They say that he left even the Royal Inn without a word.' },
-    { what: 'Boards in loud paint. The houses of Four Kings are bare gray wood, and its inns are not.', basis: 'inferred', src: book('EotW', 32), why: 'So are the other inns there that Rand and Mat see.' },
+    { what: 'The boards are in loud paint. The houses of Four Kings are bare gray wood, and its inns are not.', basis: 'inferred', src: book('EotW', 32), why: 'So are the other inns there that Rand and Mat see.' },
     { what: 'Yellow walls, green bands and red shutters.', basis: 'guess', why: 'One inn of the town is green and yellow. The colours of this one are not told.' },
     { what: 'Three storeys, a tiled roof, and a yard with room for merchants’ wagons.', basis: 'guess', why: 'The best inn of a town that lives on wagon trains would have them.' },
     SIZES,
@@ -82,7 +82,7 @@ const riverman: Building = {
   sign: { what: 'A fellow with no shoes and no shirt, who dances a jig.', basis: 'book', src: book('TDR', 40) },
   says: [
     { what: 'So full of people who have fled from Cairhien that the innkeeper sleeps four to a bed.', basis: 'book', src: book('TDR', 40) }, ARINGILL,
-    { what: 'A ground floor of stone, one of brick over it, and boards at the top, all under slate.', basis: 'guess', why: 'Nothing of this house but its sign is told. It wears all that the town is made of.' },
+    { what: 'The ground floor is stone, the next one brick and the top one boards, all under slate.', basis: 'guess', why: 'Nothing of this house but its sign is told. It wears all that the town is made of.' },
     SIZES,
   ],
   build(b) {

@@ -27,12 +27,12 @@ const cloth = (b: Raise, marks: readonly string[]): Cloth => ({ ...b.pick(DYES),
 function sideBanner(p: Plot, s: Sides, x: number, c: Cloth, wide: number) { const one = p.h / p.storeys, foot = p.storeys > 2 ? one * 1.15 : one * 0.95; hang(s.front, x, foot, p.h - 1.4 - foot, c, wide); }
 
 const CITY = { w: [30, 38], deep: [30, 37], shape: 'flat', bodies: [WOOD, PINE, PINE], roofs: [WOOD] } as const;
-const COTTAGE: Say = { what: 'Single-storeyed, of painted yellow wood under thatch, with shutters.', basis: 'inferred', src: book(['TGS', 37]), why: 'The gatekeeper’s cottage at Lady Chadmar’s is built so. That villages have its like is our step.' };
+const COTTAGE: Say = { what: 'The houses are of painted yellow wood under thatch, a single storey high, with shutters.', basis: 'inferred', src: book(['TGS', 37]), why: 'The gatekeeper’s cottage at Lady Chadmar’s is built so. That villages have its like is our step.' };
 
 export const houses: House[] = [
   {
     id: 'bandar-eban-house', name: 'House with a balcony', weight: 5, quarter: ['city'], ...CITY, storeys: [3, 3],
-    says: [SQUARE, { what: 'Three storeys.', basis: 'book', src: book(['TGS', 29]) }, { what: 'Many of the houses have balconies. Two that face each other across a street break from their supports and fall.', basis: 'book', src: book(['TGS', 29]) }, BANNERS, WALK, FLAT, OURS],
+    says: [SQUARE, { what: 'The house has three storeys.', basis: 'book', src: book(['TGS', 29]) }, { what: 'Many of the houses have balconies. Two that face each other across a street break from their supports and fall.', basis: 'book', src: book(['TGS', 29]) }, BANNERS, WALK, FLAT, OURS],
     build(b, p) {
       const trim = b.pick(TRIMS), s = shell(b, p), c = cloth(b, FAMILIES), n = 3, flip = b.rng() < 0.5 ? 0 : 2, col = (i: number) => ((i + 0.5) / n - 0.5) * p.w * 0.96, up = 1 + Math.floor(b.rng() * 2), both = b.rng() < 0.3;
       windows(p, s.front, p.w, n, trim, (k, i) => (k ? i === flip || (i === 1 && (k === up || both)) : i === 1));
@@ -56,7 +56,7 @@ export const houses: House[] = [
   },
   {
     id: 'gull-quarter-house', name: 'Old house by the docks', weight: 4, quarter: ['outer'], ...CITY, w: [18, 28], deep: [24, 32], storeys: [2, 2],
-    says: [SQUARE, { what: 'Narrow, with two rooms on the upper floor.', basis: 'inferred', src: book(['TGS', 32]), why: 'Told of the chandler’s shop in this quarter.' }, { what: 'Broken boards, and a banner that has been mended.', basis: 'inferred', src: book(['TGS', 29]), why: 'Said of some buildings after the city’s troubles. By the docks it would be the rule.' }, { what: 'Fish dried on racks at the back.', basis: 'guess', why: 'The quarter stinks of fish, but the books speak only of its waste.' }, WALK, FLAT, OURS],
+    says: [SQUARE, { what: 'The house is narrow, with two rooms on the upper floor.', basis: 'inferred', src: book(['TGS', 32]), why: 'Told of the chandler’s shop in this quarter.' }, { what: 'Broken boards, and a banner that has been mended.', basis: 'inferred', src: book(['TGS', 29]), why: 'Said of some buildings after the city’s troubles. By the docks it would be the rule.' }, { what: 'Fish dries on racks at the back.', basis: 'guess', why: 'The quarter stinks of fish, but the books speak only of its waste.' }, WALK, FLAT, OURS],
     build(b, p) {
       const s = shell(b, p, { shade: b.between(0.8, 0.95), roofShade: 0.7 }), c = cloth(b, ['mark-fish', 'mark-gull']), side = b.rng() < 0.5 ? -1 : 1;
       windows(p, s.front, p.w, 2, WOOD, (k, i) => i === (side < 0 ? 0 : 1) && (!k || p.w < 23), 1.15);
@@ -69,7 +69,7 @@ export const houses: House[] = [
   },
   {
     id: 'bandar-eban-merchant', name: 'Merchant’s house', weight: 3, quarter: ['inner'], ...CITY, w: [40, 48], deep: [38, 46], bodies: [WASH, PINE, WASH], storeys: [3, 3],
-    says: [SQUARE, { what: 'Homes in the rich quarter are more lavish.', basis: 'book', src: book(['TGS', 29]) }, { what: 'Washed white, with wooden pillars before the door.', basis: 'inferred', src: book(['TGS', 29]), why: 'Told of Lady Chadmar’s mansion, in the same quarter.' }, BANNERS, WALK, FLAT, OURS],
+    says: [SQUARE, { what: 'Homes in the rich quarter are more lavish.', basis: 'book', src: book(['TGS', 29]) }, { what: 'It is washed white, with wooden pillars before the door.', basis: 'inferred', src: book(['TGS', 29]), why: 'Told of Lady Chadmar’s mansion, in the same quarter.' }, BANNERS, WALK, FLAT, OURS],
     build(b, p) {
       const trim = p.body === WASH ? WASH : WOOD, frame = trim === WOOD ? WASH : WOOD, s = shell(b, p, { trim: p.body }), c = cloth(b, FAMILIES), one = p.h / p.storeys, col = (i: number) => ((i + 0.5) / 4 - 0.5) * p.w * 0.96, { low, high } = clear(p, 1);
       windows(p, s.front, p.w, 4, frame, (k, i) => k === 1 || (!k && (i === 1 || i === 2)) || (k === 2 && (i === 0 || i === 3)));
@@ -83,12 +83,12 @@ export const houses: House[] = [
   },
   {
     id: 'domani-cottage', name: 'Painted cottage under thatch', weight: 3, quarter: ['village'], shape: 'gable', bodies: [YELLOW, WASH, YELLOW], roofs: [THATCH], w: [24, 38], deep: [18, 26], storeys: [1, 1],
-    says: [COTTAGE, { what: 'A gray stone fireplace.', basis: 'inferred', src: book(['TGS', 37]), why: 'Told of the same cottage.' }, { what: 'No village of Arad Doman is described, so the rest is ours.', basis: 'guess', why: 'The books only pass through.' }],
+    says: [COTTAGE, { what: 'The fireplace is gray stone.', basis: 'inferred', src: book(['TGS', 37]), why: 'Told of the same cottage.' }, { what: 'No village of Arad Doman is described, so the rest is ours.', basis: 'guess', why: 'The books only pass through.' }],
     build(b, p) { cottage(b, p); },
   },
   {
     id: 'domani-log-house', name: 'Log house in the hills', weight: 3, quarter: ['village'], shape: 'hip', pitch: [0.42, 0.52], bodies: [WOOD], roofs: [WOOD], w: [26, 40], deep: [20, 28], storeys: [1, 1],
-    says: [{ what: 'Walls of thick logs.', basis: 'inferred', src: book(['TGS', 1], ['TGS', 29]), why: 'Told of a lord’s retreat in the pine hills of the east, in a style that rich Domani favour. That poorer people build so too is our step: they have the same trees.' }, { what: 'A roof of split shingles.', basis: 'guess', why: 'Pine is at hand and straw is not.' }, { what: 'No village of Arad Doman is described, so the rest is ours.', basis: 'guess', why: 'The books only pass through.' }],
+    says: [{ what: 'The walls are thick logs.', basis: 'inferred', src: book(['TGS', 1], ['TGS', 29]), why: 'Told of a lord’s retreat in the pine hills of the east, in a style that rich Domani favour. That poorer people build so too is our step: they have the same trees.' }, { what: 'Split shingles cover the roof.', basis: 'guess', why: 'Pine is at hand and straw is not.' }, { what: 'No village of Arad Doman is described, so the rest is ours.', basis: 'guess', why: 'The books only pass through.' }],
     build(b, p) {
       b.put('body', p.body, 0, 0, 0, { size: [p.w, p.h, p.deep], as: 'walls' }).hip('shake-hip', p.roof, { ...p, up: p.h, as: 'roof', shade: 1.35 });
       const s = logs(b, p.w, p.deep, p.h), n = p.w > 32 ? 4 : 3, at = 1, col = (i: number) => ((i + 0.5) / n - 0.5) * p.w * 0.94;

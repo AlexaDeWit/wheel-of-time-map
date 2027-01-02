@@ -14,9 +14,9 @@ export const fort: Building = {
     { what: 'When Cowin and Breyan wanted the throne for her son, they drew the soldiers back from these forts. The Trollocs came through like a flood.', basis: 'book', src: book('EotW', 47) },
     { what: 'Malkier was overrun in 953 NE, when Lan was still in his cradle. By 957 the Blight had swallowed all of it.', basis: 'book', src: book('EotW', 47, ['Companion', 'Malkier']) },
     WHITE_CRANE,
-    { what: 'Square, with a round tower on each corner, one gate on the side away from the Blight, and a strong house in the middle.', basis: 'guess', why: 'No book describes a Borderfort. Small forts on many frontiers have had this plan.' },
-    { what: 'A fire basket on every tower, to warn the next fort.', basis: 'guess', why: 'The towers of Shienar and Kandor pass signals. Nothing is told of Malkier’s.' },
-    { what: 'Pale gray stone and slate, with a few doors and shutters painted the colour of the lakes.', basis: 'guess', why: 'No colour is told.' },
+    { what: 'The fort is square, with a round tower on each corner, one gate on the side away from the Blight, and a strong house in the middle.', basis: 'guess', why: 'No book describes a Borderfort. Small forts on many frontiers have had this plan.' },
+    { what: 'Every tower has a fire basket, to warn the next fort.', basis: 'guess', why: 'The towers of Shienar and Kandor pass signals. Nothing is told of Malkier’s.' },
+    { what: 'It is pale gray stone under slate, with a few doors and shutters painted the colour of the lakes.', basis: 'guess', why: 'No colour is told.' },
   ],
   build(b) {
     b.put('yard', GROUND, 0, 0, 0, { size: [X * 2, 0.1, Z * 2], seen: 0 }).put('strip', PAVING, 0, 0.12, -58, { size: [16, 0.1, 100], seen: 0 });

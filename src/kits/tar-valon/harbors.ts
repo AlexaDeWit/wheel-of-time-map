@@ -64,7 +64,7 @@ const BOTH: Say[] = [
 export const harbors: readonly Building[] = [
   { id: 'southharbor', name: 'Southharbor', place: 'tar-valon', ground: [5800, 5900], sign: null,
     says: [
-      { what: 'A huge round basin made by Ogier, inside high walls of white stone streaked with silver. The wide water gates stand open to the river.', basis: 'book', src: book('TDR', 32) },
+      { what: 'Ogier made this huge round basin, inside high walls of white stone streaked with silver. The wide water gates stand open to the river.', basis: 'book', src: book('TDR', 32) },
       { what: 'An arch of polished redstone opens on broad steps down to the wharf.', basis: 'book', src: book('TDR', 32) },
       { what: 'The chain is let down, and five such arches lead in.', basis: 'guess', why: 'Ships come and go at night in TDR 32, so it can’t be up. The book tells of one arch, and one would be too few for so long a wharf.' },
       { what: `${WHARF_ROUND}, most of it under a roof. Vessels of every size lie at it, most of them by the stern.`, basis: 'book', src: book('TDR', 32) },

@@ -5,15 +5,15 @@
   "cultures": ["taraboner"],
   "places": [],
   "details": [
-    {"about": "homes", "what": "In Tanchico white-plastered buildings, flat roofs and domes crowd streets that twist around the hills.", "basis": "book", "src": [{"book": "TSR", "ch": 38}, {"book": "TSR", "ch": 46}]},
-    {"about": "homes", "what": "The inland village of Serana is built of wood, under roofs of red, green and blue tile. Washing is boiled in kettles behind the houses.", "basis": "book", "src": [{"book": "KoD", "ch": "prologue"}]},
-    {"about": "town", "what": "The city sits on three hilly peninsulas. Each has its own great round place of assembly, and fortresses guard the harbour.", "basis": "book", "src": [{"book": "TSR", "ch": 11}, {"book": "TSR", "ch": 38}]},
-    {"about": "power", "what": "A King and a Panarch rule as equals. He has the army and the spending; she has the taxes and the Civil Watch.", "basis": "book", "src": [{"book": "TSR", "ch": 11}, {"book": "TSR", "ch": 38}]},
-    {"about": "dress", "what": "Men and women wear thin veils across the face, and lift them to eat.", "basis": "book", "src": [{"book": "TSR", "ch": 46}, {"book": "LoC", "ch": 42}]},
-    {"about": "dress", "what": "Men wear thick mustaches under the veil, with a round, flat-topped cap.", "basis": "book", "src": [{"book": "TSR", "ch": 39}, {"book": "LoC", "ch": 5}]},
-    {"about": "food", "what": "In wartime Tanchico the fashion is for Domani food: slivers in many small white bowls, eaten with slender sticks called sursa.", "basis": "book", "src": [{"book": "TSR", "ch": 51}]},
-    {"about": "work", "what": "Tarabon is known for its rugs, dyes, lace, olives and silverwork, and was the home of the Guild of Illuminators.", "basis": "book", "src": [{"book": "Companion"}]},
-    {"about": "neighbours", "what": "It has long fought Arad Doman over Almoth Plain.", "basis": "book", "src": [{"book": "TGH", "ch": 9}, {"book": "World"}]}
+    {"about": "homes", "what": "In Tanchico the streets twist around the hills, and white plaster, flat roofs and domes crowd in on them.", "basis": "book", "src": [{"book": "TSR", "ch": 38}, {"book": "TSR", "ch": 46}]},
+    {"about": "homes", "what": "Inland, the village of Serana is built of wood, under tiles of red and green and blue. Behind the houses washing is boiled in kettles.", "basis": "book", "src": [{"book": "KoD", "ch": "prologue"}]},
+    {"about": "town", "what": "The city sits on three hilly peninsulas, and on each there is a great round place where people assemble. Fortresses guard the harbour.", "basis": "book", "src": [{"book": "TSR", "ch": 11}, {"book": "TSR", "ch": 38}]},
+    {"about": "power", "what": "A King and a Panarch rule as equals. The army is his, and the spending, but the taxes are hers, and the Civil Watch.", "basis": "book", "src": [{"book": "TSR", "ch": 11}, {"book": "TSR", "ch": 38}]},
+    {"about": "dress", "what": "Men and women both wear thin veils across the face, and lift them to eat.", "basis": "book", "src": [{"book": "TSR", "ch": 46}, {"book": "LoC", "ch": 42}]},
+    {"about": "dress", "what": "Under the veil a man has a thick mustache, and on his head a round cap with a flat top.", "basis": "book", "src": [{"book": "TSR", "ch": 39}, {"book": "LoC", "ch": 5}]},
+    {"about": "food", "what": "While there is war the fashion in Tanchico is for Domani food, which comes as slivers in many small white bowls. It is eaten with slender sticks called sursa.", "basis": "book", "src": [{"book": "TSR", "ch": 51}]},
+    {"about": "work", "what": "Tarabon is known for rugs and dyes, for lace, olives and silverwork, and it was the home of the Guild of Illuminators.", "basis": "book", "src": [{"book": "Companion"}]},
+    {"about": "neighbours", "what": "It has long fought with Arad Doman over Almoth Plain.", "basis": "book", "src": [{"book": "TGH", "ch": 9}, {"book": "World"}]}
   ],
   "above": [
     {"what": "White domes, flat roofs and slender spires over three arms of land.", "basis": "book", "src": [{"book": "TSR", "ch": 38}], "drawn": []},

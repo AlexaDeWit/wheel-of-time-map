@@ -25,7 +25,7 @@ const folk: Folk = {
       id: 'feastday', name: 'A woman in an embroidered dress', build: { frame: 'woman' }, tall: [5, 5.5], weight: 1, moves: ['stand', 'walk', 'talk'],
       dyes: { a: ['sky', 'green', 'blue'], b: ['rose', 'yellow', 'white'], d: ['red', 'blue', 'green'] },
       wear: (t) => t.flesh().shoes('leather').dress({ hem: 0.055, neck: 'round', trim: 'b', belt: 'b', flare: 0.38 }).hair('back').braid(),
-      says: [book('A dress may have bright blossoms embroidered round the neck.', 'EotW 51'), guess('The same stitching at the hem and the cuffs.', 'To carry the neck\'s pattern through.')],
+      says: [book('Some embroider bright blossoms round the neck of a dress.', 'EotW 51'), guess('The same stitching at the hem and the cuffs.', 'To carry the neck\'s pattern through.')],
     },
     {
       id: 'bowman', name: 'A shepherd with his bow', build: { frame: 'man' }, tall: [5.4, 6], weight: 2, moves: ['walk', 'stand'],

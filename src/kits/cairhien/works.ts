@@ -46,7 +46,7 @@ export const jangai: Building = {
   id: 'jangai-gate', name: 'The Jangai Gates', place: 'cairhien-city', ground: [330, 220],
   sign: null,
   says: [
-    { what: 'Three tall square arches side by side in the eastern wall, with towers at both sides and gates bound in iron.', basis: 'book', src: [{ book: 'TFoH', ch: 46 }, { book: 'ACoS', ch: 4 }, { book: 'TGH', ch: 26 }] },
+    { what: 'Three tall square arches open side by side in the eastern wall, between towers, and their gates are bound in iron.', basis: 'book', src: [{ book: 'TFoH', ch: 46 }, { book: 'ACoS', ch: 4 }, { book: 'TGH', ch: 26 }] },
     { what: 'Just inside stands a squat guardhouse with arrow slits and a door bound in iron.', basis: 'book', src: [{ book: 'TGH', ch: 25 }, { book: 'ACoS', ch: 4 }] },
     ...WALLS,
     { what: 'How wide the arches are.', basis: 'guess', why: 'Wide enough for two carts to pass, as gates commonly were.' },

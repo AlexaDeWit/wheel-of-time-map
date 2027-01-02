@@ -18,12 +18,12 @@ function stop(b: Raise, x: number, z: number, wide: number) {
 export const avenue: Building = {
   id: 'maradon-avenue', name: 'The avenue of the ambush', place: 'maradon', ground: [150, 158], sign: null,
   says: [
-    { what: 'A wide avenue in the east of Maradon. Rubble was piled with care, so that the Trollocs who broke in would come down it.', basis: 'book', src: T },
+    { what: 'Rubble was piled with care in the east of Maradon, so that the Trollocs who broke in would come down this wide avenue.', basis: 'book', src: T },
     { ...SHOOTING, what: 'When they had, shutters flew open and bowmen came out on the balconies on both sides.' },
     { what: 'Large crossbows shot at the Fades with quarrels nearly as big as spears.', basis: 'book', src: T },
     { what: 'Then horsemen with lances charged down the street.', basis: 'book', src: T },
     KEEPLIKE, DARKSTONE, SLATED,
-    { what: 'The crossbows stand on the pavement behind low walls of stone, at the end the Trollocs were running to.', basis: 'guess', why: 'The book doesn’t say where they stood. From here they have the whole street before them.' },
+    { what: 'The crossbows wait on the pavement behind low walls of stone, at the end the Trollocs were running to.', basis: 'guess', why: 'The book doesn’t say where they stood. From here they have the whole street before them.' },
     { what: 'The side streets are stopped with rubble, and the middle of the end is left open for the horses.', basis: 'guess', why: 'Rubble led the Trollocs into the avenue. Closing the ways out of it would be the same work.' },
     { what: 'Each house, its width and its place in the row.', basis: 'guess', why: 'The books describe no single house here.' },
   ],

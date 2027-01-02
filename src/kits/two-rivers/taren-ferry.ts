@@ -11,7 +11,7 @@ export const landing: Building = {
   id: 'taren-ferry-landing', name: 'The ferry at Taren Ferry', place: 'taren-ferry', ground: [150, 240], sign: null,
   says: [
     { what: 'A landing of wooden planks, like a bridge that goes nowhere but to the ferryboat. Two heavy ropes are tied to great posts at its end, and run out over the water to the far side.', basis: 'book', src: book(12) },
-    { what: 'The ferry is a wooden barge with high sides. A ramp lets horses aboard and is then pulled up to shut the end, and there is another at the far end.', basis: 'book', src: book(12) },
+    { what: 'The ferry is a high-sided barge of wood. A ramp lets horses aboard and is then pulled up to shut the end, and there is another at the far end.', basis: 'book', src: book(12) },
     { what: 'One rope runs along each side of the barge. Six haulers, three to a side, take hold of them at the front and walk to the back, and so pull it across. Iron brackets on the sides hold their torches.', basis: 'book', src: book(12) },
     { what: 'The Taren is wide and deep, and nobody could swim against its current. There is a landing on the other bank too, on pilings.', basis: 'book', src: book(12) },
     { what: 'The barge was broken up in a whirlpool on the night that Moiraine and her party crossed. This is how it lay before.', basis: 'book', src: book(12) },
@@ -58,12 +58,12 @@ function raised(b: Raise, w: number, deep: number, h: number, rise: number) {
 }
 export const ferryInn: Building = {
   id: 'taren-ferry-inn', name: 'The inn at Taren Ferry', place: 'taren-ferry', ground: [110, 130],
-  sign: { what: 'The ferry, with two men at the rope.', basis: 'guess', why: 'No book names an inn here. The sign is ours, and so is the thought that there is one: travellers wait for the ferry, and the other large villages of the Two Rivers have inns.' },
+  sign: { what: 'The ferry has two men at the rope.', basis: 'guess', why: 'No book names an inn here. The sign is ours, and so is the thought that there is one: travellers wait for the ferry, and the other large villages of the Two Rivers have inns.' },
   says: [
-    { what: 'The houses of Taren Ferry are tall and narrow, and of stone. They stand on high foundations of redstone, because the Taren floods each spring when the snow melts in the Mountains of Mist.', basis: 'book', src: book(11, ['TSR', 1], ['TSR', 53]) },
+    { what: 'The houses of Taren Ferry are tall and narrow, and of stone. High foundations of redstone lift them up, because the Taren floods each spring when the snow melts in the Mountains of Mist.', basis: 'book', src: book(11, ['TSR', 1], ['TSR', 53]) },
     { what: 'The front door is about as high over the street as a man’s head, at the top of a stair.', basis: 'inferred', src: book(11), why: 'The ferryman’s house is so, and it is like all the others.' },
-    { what: 'Three storeys, and thatch.', basis: 'guess', why: 'Villages of the Two Rivers are thatched, and no roof here is described.' },
-    { what: 'A stable behind, lower than the house. In a flood the horses would be led uphill.', basis: 'guess', why: 'The books never mention one.' },
+    { what: 'It has three storeys, under thatch.', basis: 'guess', why: 'Villages of the Two Rivers are thatched, and no roof here is described.' },
+    { what: 'The stable behind is lower than the house. In a flood the horses would be led uphill.', basis: 'guess', why: 'The books never mention one.' },
     { what: 'Nearly half the foundations of the village bear only ash and burnt beams in the Wolf Dream, after the Trollocs have come. The empty and fallen forms of this house show that.', basis: 'book', src: [{ book: 'TSR', ch: 53 }] },
   ],
   build(b) {

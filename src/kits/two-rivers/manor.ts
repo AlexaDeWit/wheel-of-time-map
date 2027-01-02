@@ -7,7 +7,7 @@ export const manor: Building = {
   id: 'perrins-manor', name: 'Perrin and Faile’s manor', place: 'emonds-field', ground: [200, 150],
   sign: null,
   says: [
-    { what: 'It stands a hundred paces north of the village. Faile calls it a manor and knows that it is an overgrown farmhouse.', basis: 'book', src: book('LoC', 'prologue') },
+    { what: 'The house is a hundred paces north of the village. Faile calls it a manor and knows that it is an overgrown farmhouse.', basis: 'book', src: book('LoC', 'prologue') },
     { what: 'On the third floor, at the front, is a porch with columns and a roof.', basis: 'book', src: book('LoC', 'prologue') },
     { what: 'Nynaeve sees it go up in the World of Dreams: a very large, spread-out house of three floors, just outside the village.', basis: 'inferred', src: book('TFoH', 49), why: 'She does not know whose it is. Its height, its place and the time all fit the manor.' },
     { what: 'The greatroom is less than fifteen paces long, with a stone fireplace at each end and doorways beside the far one. Its wood panels are still pale.', basis: 'book', src: book('LoC', 'prologue') },
@@ -53,7 +53,7 @@ export const sickhouse: Building = {
   says: [
     { what: 'One sprawling storey in the Westwood, where people with a catching illness were once cared for. A windstorm wrecked it when Perrin was small, and a new one was built east of the village.', basis: 'book', src: book('TSR', 30, ['TSR', 31]) },
     { what: 'It leans badly, and is so overgrown with vines and briars, walls and thatch alike, that Perrin wonders whether anything else keeps it standing.', basis: 'book', src: book('TSR', 31) },
-    { what: 'Half of its rooms are open to the sky, and out of one grows a sourgum tree forty feet tall. The forest stands close on every side.', basis: 'book', src: book('TSR', 31) },
+    { what: 'Half of its rooms are open to the sky, and out of one grows a sourgum tree forty feet tall. The forest presses close on every side.', basis: 'book', src: book('TSR', 31) },
     { what: 'The front door has been cleared. Behind it is a large bare room with a stone hearth, where Verin and Alanna stay unseen.', basis: 'book', src: book('TSR', 31) },
     { what: 'A badger has its den under the back steps, as Perrin remembers.', basis: 'book', src: book('TSR', 30) },
     { what: 'Board walls, how many rooms there are, and which of them have lost their roof.', basis: 'guess', why: 'The book tells how it looks as a whole, and not its plan.' },

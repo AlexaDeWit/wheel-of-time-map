@@ -23,9 +23,9 @@ function home(b: Raise, p: Plot, lake: boolean) {
   chimneys(b, m, [p.place === 'left' ? -0.28 : 0.28]);
 }
 const UNKNOWN: Say = { what: 'The whole house: its stone, its slate and its shape.', basis: 'guess', why: 'No book describes a house in Malkier. We took what the other Borderlands have in common: thick walls, narrow slits below, a steep roof and strong doors.' };
-const CRANE: Say = { what: 'A golden crane on the gable.', basis: 'guess', why: 'The Golden Crane is the sign of Malkier. That people put it on their houses is ours.' };
+const CRANE: Say = { what: 'There is a golden crane on the gable.', basis: 'guess', why: 'The Golden Crane is the sign of Malkier. That people put it on their houses is ours.' };
 const common = { bodies: [STONE], roofs: [SLATE], deep: [26, 31], pitch: [0.7, 0.8] } as const;
 export const houses: readonly House[] = [
-  { ...common, id: 'town-house', name: 'A house in Malkier', weight: 4, w: [28, 40], storeys: [2, 3], says: [UNKNOWN, CRANE, { what: 'Doors and shutters in the blue and green of the lakes.', basis: 'guess', why: 'No colours are told.' }], build: (b, p) => home(b, p, false) },
-  { ...common, id: 'lake-house', name: 'A house by the lakes', weight: 3, w: [34, 46], storeys: [2, 2], says: [{ what: 'The Thousand Lakes ran right through the city of Malkier.', basis: 'book', src: book('TGH', 23) }, UNKNOWN, CRANE, { what: 'A wooden gallery that looks out on the water.', basis: 'guess', why: 'So many lakes would make people want to sit beside them.' }], build: (b, p) => home(b, p, true) },
+  { ...common, id: 'town-house', name: 'A house in Malkier', weight: 4, w: [28, 40], storeys: [2, 3], says: [UNKNOWN, CRANE, { what: 'Doors and shutters are in the blue and green of the lakes.', basis: 'guess', why: 'No colours are told.' }], build: (b, p) => home(b, p, false) },
+  { ...common, id: 'lake-house', name: 'A house by the lakes', weight: 3, w: [34, 46], storeys: [2, 2], says: [{ what: 'The Thousand Lakes ran right through the city of Malkier.', basis: 'book', src: book('TGH', 23) }, UNKNOWN, CRANE, { what: 'A wooden gallery looks out on the water.', basis: 'guess', why: 'So many lakes would make people want to sit beside them.' }], build: (b, p) => home(b, p, true) },
 ];

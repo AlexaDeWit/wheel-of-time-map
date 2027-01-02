@@ -28,6 +28,18 @@ X0, X1 = -LAP / 2 - 6000, LAP / 2 - 6000            # one lap that keeps every c
 ROAD_WIDTH = {1: .012, 2: .01, 3: .008, 4: .005, 5: .003}
 
 
+# For cards, when a spot is worked out from distances. Several wordings, as visitors meet hundreds of them. {} is miles.
+REASONED = ("We worked this out from what is said of the country around it, and could be {} miles out.",
+            "The books tell of its surroundings, and we reasoned from those. Allow {} miles either way.",
+            "What lies around it is told, and from that we estimated the spot. It may be off by {} miles.")
+
+
+def where(f):
+    """"in Andor", "on Aile Jafar", "in the Aiel Waste"."""
+    article = "" if f["type"] in ("nation", "former-nation", "continent", "island-group", "forest") else "the "
+    return ("on " if f["type"] in ("island-group", "other") else "in ") + article + f["name"]
+
+
 def rnd(key):
     return np.random.default_rng(int.from_bytes(hashlib.sha256(key.encode()).digest()[:8], "big"))
 
@@ -483,11 +495,11 @@ class Skeleton:
             if i in D.LANDMARK:
                 p["landmark"] = D.LANDMARK[i]
             if i in self.guess:
-                p["fills"].append({"what": "Its exact spot", "why": f"The books only place it in {self.f[self.home(i)]['name']}.", "basis": "guess", "src": []})
+                p["fills"].append({"what": "Its exact spot", "why": f"The books say that it is {where(self.f[self.home(i)])}, and no more than that.", "basis": "guess", "src": []})
             elif i in self.moved:
-                p["fills"].append({"what": "Its exact spot", "why": D.MOVE[i][1] + " The exact spot is a guess.", "basis": "guess", "src": []})
+                p["fills"].append({"what": "Its exact spot", "why": D.MOVE[i][1], "basis": "guess", "src": []})
             elif f.get("position") == "guess" or err >= 50 or i in self.nudged:
-                p["fills"].append({"what": "Its exact spot", "why": f"Estimated from what is said of its surroundings, give or take {round(err)} miles.",
+                p["fills"].append({"what": "Its exact spot", "why": REASONED[len(i) % len(REASONED)].format(round(err)),
                                    "basis": "guess" if f.get("position") == "guess" or err >= 300 else "inferred", "src": []})
             p["fills"] += [{"what": what, "why": why, "basis": "history" if src else "guess", "src": [src] if src else []} for what, why, src in D.FILLS.get(i, D.BLOOD if p["culture"] == "seanchan" and p["type"] == "city" else []) + ([D.STEDDING["blighted" if p["region"] == "great-blight" else p["status"]]] if p["type"] == "stedding" else [])]
             p["fills"] += [d[i] for d in (D.SIZES, D.OUTSIDE) if i in d]

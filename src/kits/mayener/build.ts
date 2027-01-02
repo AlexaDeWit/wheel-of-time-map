@@ -79,7 +79,7 @@ export const BOOK = {
   warm: { what: 'There is no real winter in Mayene.', basis: 'book', src: [src('TPoD', 30), src('AMoL', 13)] },
 } satisfies Record<string, Say>;
 export const FILL = {
-  look: { what: 'Pale plaster under tiles in the greens and blues of the sea, with shell shapes cut in the stone.', basis: 'guess', why: 'No street or house in Mayene is ever described.' },
+  look: { what: 'The plaster is pale, under tiles in the greens and blues of the sea, and shell shapes are cut in the stone.', basis: 'guess', why: 'No street or house in Mayene is ever described.' },
   galleries: { what: 'Upper floors look out through glazed galleries, made of small panes in white wood.', basis: 'history', read: [GALLEON, CORUNA], why: 'The harbour front of A Coruña in Spain is built so, after the sterns of galleons. Mayene has both the shipwrights and the glass for it.' },
   watch: { what: 'Merchants build a room on the roof, with a terrace over it, to see whose ships are coming in.', basis: 'history', read: [CADIZ], why: 'The merchants of Cádiz did so when their wealth came by sea. Mayeners also have Tear to keep an eye on.' },
   lamps: { what: 'A lamp burns beside every door.', basis: 'guess', why: 'In the city that sells the oil, light is cheap.' },

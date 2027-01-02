@@ -8,13 +8,13 @@ const eveningStar: Building = {
   id: 'evening-star', name: 'The Evening Star', place: 'chachin', ground: [150, 150],
   sign: unsigned('One white star over a dark hill.'),
   says: [
-    { what: 'A most respectable inn: three sprawling storeys of stone, for merchants of middling rank. Women who want no noise and no rough company like it best.', basis: 'book', src: book('NS', 23) },
+    { what: 'This most respectable inn, three sprawling storeys of stone, is for merchants of middling rank. Women who want no noise and no rough company like it best.', basis: 'book', src: book('NS', 23) },
     { what: 'In the common room, two very large men lean on blue columns and watch the front door.', basis: 'book', src: book('NS', 23) },
     { what: 'A small strongroom keeps the merchants’ coin, and men sleep over the stable.', basis: 'book', src: book('NS', 24) },
     { what: 'Ailene Tolvina keeps it.', basis: 'book', src: book('NS', 24) },
     LAMPS,
-    { what: 'Blue columns outside as well, along a porch.', basis: 'guess', why: 'So that one sees from the street what the book sees inside.' },
-    { what: 'Blue tile on the roof, and an L of two wings round the yard.', basis: 'guess', why: 'The book says only that it sprawls. Roofs in Chachin come in many colours.' },
+    { what: 'There are blue columns outside as well, along a porch.', basis: 'guess', why: 'So that one sees from the street what the book sees inside.' },
+    { what: 'Blue tile covers the roof, and two wings make an L round the yard.', basis: 'guess', why: 'The book says only that it sprawls. Roofs in Chachin come in many colours.' },
     TILES, SIZES,
   ],
   build(b) {
@@ -46,7 +46,7 @@ const eveningStar: Building = {
 };
 
 const STREET: readonly Say[] = [
-  { what: 'A narrow street of stone houses inside the first ringwall of Chachin, shabby under bright tile. Doors and window frames have cracked paint or none, and the panes are dirty and broken.', basis: 'book', src: book('NS', 23) },
+  { what: 'Inside the first ringwall of Chachin the stone houses of a narrow street look shabby under bright tile. Doors and window frames have cracked paint or none, and the panes are dirty and broken.', basis: 'book', src: book('NS', 23) },
   { what: 'Shopkeepers with cudgels guard the goods on tables before their shops.', basis: 'book', src: book('NS', 23) },
   LAMPS,
 ];
@@ -76,8 +76,8 @@ const wares = (wall: Raise, x: number, z: number) => { wall.put('table', 'wood',
 const ruffledGoose: Building = {
   id: 'ruffled-goose', name: 'The Ruffled Goose', place: 'chachin', ground: [64, 96], sign: unsigned('A goose with every feather on end.'),
   says: [
-    { what: 'The first inn on a rough street. It looks dusty outside, and the dim common room is no better.', basis: 'book', src: book('NS', 23) }, ...STREET,
-    { what: 'Two storeys, a yard behind, and green tile.', basis: 'guess', why: 'None of it is told.' }, SIZES,
+    { what: 'This is the first inn on a rough street. It looks dusty outside, and the dim common room is no better.', basis: 'book', src: book('NS', 23) }, ...STREET,
+    { what: 'It has two storeys under green tile, and a yard behind.', basis: 'guess', why: 'None of it is told.' }, SIZES,
   ],
   build(b) {
     const { w } = rough(b, { w: 42, deep: 28, storeys: 2, roof: GREEN, paint: YELLOW, worn: 0.68, shows: [['goose', 'whitestone', 0.85], ['ruffles', WHITE, 0.95], ['goose-gold', YELLOW, 1]], board: ROSE });
@@ -87,8 +87,8 @@ const ruffledGoose: Building = {
 const blindPig: Building = {
   id: 'blind-pig', name: 'The Blind Pig', place: 'chachin', ground: [60, 96], sign: unsigned('A pig with a cloth tied over its eyes.'),
   says: [
-    { what: 'The second inn on that street. Its innkeeper, in an apron that may once have been white, laughs at every word she says, and so do her customers.', basis: 'book', src: book('NS', 23) }, ...STREET,
-    { what: 'Two storeys, a yard behind, and red tile.', basis: 'guess', why: 'None of it is told.' }, SIZES,
+    { what: 'In the second inn on that street the innkeeper, in an apron that may once have been white, laughs at every word she says, and so do her customers.', basis: 'book', src: book('NS', 23) }, ...STREET,
+    { what: 'It has two storeys under red tile, and a yard behind.', basis: 'guess', why: 'None of it is told.' }, SIZES,
   ],
   build(b) {
     const { w } = rough(b, { w: 38, deep: 29, storeys: 2, roof: RED, paint: LEAFY, worn: 0.66, shows: [['pig', ROSE, 1.5], ['blindfold', WHITE, 1]], board: 'wood' });
@@ -99,9 +99,9 @@ const blindPig: Building = {
 const silverPenny: Building = {
   id: 'silver-penny', name: 'The Silver Penny', place: 'chachin', ground: [64, 96], sign: unsigned('A silver coin with a woman’s head on it.'),
   says: [
-    { what: 'The last inn on that street, and the only clean one: a swept floor and a good smell from the kitchen. Nedare Satarov keeps it, and here Moiraine is given drugged wine.', basis: 'book', src: book('NS', 23) }, ...STREET,
-    { what: 'Whole windows and fresh paint.', basis: 'guess', why: 'The book tells only of the clean floor. A house that sets such a trap would look after its front.' },
-    { what: 'Three storeys, a yard behind, and blue tile.', basis: 'guess', why: 'None of it is told.' }, SIZES,
+    { what: 'The last inn on that street is the only clean one, with a swept floor and a good smell from the kitchen. Nedare Satarov keeps it, and here Moiraine is given drugged wine.', basis: 'book', src: book('NS', 23) }, ...STREET,
+    { what: 'The windows are whole and the paint is fresh.', basis: 'guess', why: 'The book tells only of the clean floor. A house that sets such a trap would look after its front.' },
+    { what: 'It has three storeys under blue tile, and a yard behind.', basis: 'guess', why: 'None of it is told.' }, SIZES,
   ],
   build(b) {
     const { w } = rough(b, { w: 40, deep: 29, storeys: 3, roof: BLUE, paint: SEA, worn: 1.1, swept: true, shows: [['penny', STEEL, 1.1], ['penny-face', STEEL, 0.75]], board: ROSE });
@@ -112,11 +112,11 @@ const silverPenny: Building = {
 const bank: Building = {
   id: 'chachin-bank', name: 'The bank of Kamile Noallin', place: 'chachin', ground: [150, 132], sign: null,
   says: [
-    { what: 'It looks like a small palace. Golden tiles cover every wall and shine in the morning sun, and over it stand two tall white domes.', basis: 'book', src: book('NS', 24) },
+    { what: 'It looks like a small palace. Golden tiles cover every wall and shine in the morning sun, and two tall white domes rise over it.', basis: 'book', src: book('NS', 24) },
     { what: 'A doorman bows visitors in, and there are footmen in short black coats. Mistress Noallin sees them in a room panelled in wood.', basis: 'book', src: book('NS', 24) },
     LAMPS,
     { what: 'Two square halls, each under its dome, with a lower one between them, and a walled court in front.', basis: 'guess', why: 'With two domes of one size this is the simplest plan. The book gives none.' },
-    { what: 'Onion domes, like those of Ebou Dar but plain.', basis: 'guess', why: 'The book says tall and white. Plain half rounds are not tall.' },
+    { what: 'The domes are onion-shaped, like those of Ebou Dar, but plain.', basis: 'guess', why: 'The book says tall and white. Plain half rounds are not tall.' },
     { what: 'Patterns of white and red on the gold.', basis: 'guess', why: 'The book compares it with the palaces up the mountain, where the tiles make patterns.' }, SIZES,
   ],
   build(b) {

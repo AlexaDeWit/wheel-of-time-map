@@ -66,12 +66,12 @@ export function bridgeGate(b: Raise, reach = 360, sink = 0) {
 }
 
 const GATE: Say[] = [
-  { what: 'Wide enough for five or six wagons side by side, or for twenty riders. The great leaves are strapped with bronze, and stand open on a broad avenue.', basis: 'book', src: book('NS', 4, ['TDR', 11]) },
+  { what: 'The gate is wide enough for five or six wagons side by side, or for twenty riders. Its great leaves are strapped with bronze, and stand open on a broad avenue.', basis: 'book', src: book('NS', 4, ['TDR', 11]) },
   { what: 'A tall tower on each side with a toothed top, where Guards keep watch. No other towers of the wall are as high or as strong.', basis: 'book', src: book('NS', 4) },
-  { what: 'White, shining stone with streaks of silver in it. The guard towers along the wall stand on great footings in the river.', basis: 'book', src: book('TDR', 11, ['TGH', 18]) },
+  { what: 'The stone is white and shining, with streaks of silver in it. The guard towers along the wall have great footings in the river.', basis: 'book', src: book('TDR', 11, ['TGH', 18]) },
   { what: 'The walls are a hundred and seventy feet high.', basis: 'inferred', src: book('TDR', 11), why: 'They are higher than the bridge, and that rises more than fifty paces over the water.' },
   { what: 'The way through is sixty-two feet wide.', basis: 'inferred', src: book('NS', 4, ['TDR', 11]), why: 'Six wagons, or twenty riders at three feet each, need about that much.' },
-  { what: 'Banners fly from the towers, with a white flame on a spiral of seven colors.', basis: 'inferred', src: book('CoT', 16, ['TPoD', 17], ['TGH', 1]), why: 'The city is seen full of banners, and that is the standard of the White Tower. Which ones fly here is not told.' },
+  { what: 'Banners fly from the towers, and on each a white flame burns over a spiral in seven colors.', basis: 'inferred', src: book('CoT', 16, ['TPoD', 17], ['TGH', 1]), why: 'The city is seen full of banners, and that is the standard of the White Tower. Which ones fly here is not told.' },
   { what: 'The towers’ spreading feet and winding ribs, the flame carved over the arch, and every height but the wall’s.', basis: 'guess', why: 'The books say only how the gate compares with the rest. The shapes follow the city’s Ogier buildings, some of which look like waves and shells.' },
 ];
 export const gate: Building = {
@@ -88,7 +88,7 @@ export const bridge: Building = {
     { what: 'Its walls are openwork, stone as fine as lace.', basis: 'book', src: book('TDR', 11, ['TGH', 18]) },
     { what: 'In another book the same kind of bridge crosses half a mile of water or more. Here it has the longer measure.', basis: 'book', src: book('TDR', 11) },
     { what: 'A mile is a thousand spans, and a span is six feet. So it is 5,700 feet long here, and its road climbs to 160 feet.', basis: 'inferred', src: book('NS', 4), why: 'Nearly a mile, and more than fifty paces of three feet.' },
-    { what: 'Soldiers stand guard at its foot, and a line of people and carts waits to be let over. They are missing here.', basis: 'book', src: book('TDR', 11) },
+    { what: 'Soldiers guard its foot, and a line of people and carts waits to be let over. They are missing here.', basis: 'book', src: book('TDR', 11) },
     { what: 'The pattern of the lace, the ribs under the road and the lamps at its foot.', basis: 'guess', why: 'The books compare the stone with lace, and never say what it shows.' },
     ...GATE,
   ],

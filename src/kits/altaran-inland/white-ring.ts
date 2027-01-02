@@ -6,11 +6,11 @@ const W = 58, D = 36, LOW = 12.5, UP = 10.5, H = LOW + 2 * UP;
 
 export const whiteRing: Building = {
   id: 'white-ring', name: 'The White Ring', place: 'maderin', ground: [90, 90],
-  sign: { what: 'A ring of white lace with a frill. It is a garter.', basis: 'book', src: [{ book: 'KoD', ch: 11 }] },
+  sign: { what: 'The ring is of white lace with a frill. It is, in fact, a garter.', basis: 'book', src: [{ book: 'KoD', ch: 11 }] },
   says: [
-    { what: 'A brick inn of three floors, with a red door under its painted sign.', basis: 'book', src: [{ book: 'KoD', ch: 11 }] },
+    { what: 'The inn is brick, three floors of it, and under the painted sign the door is red.', basis: 'book', src: [{ book: 'KoD', ch: 11 }] },
     { what: 'Its street winds, and a man with his arms spread reaches past both its sides.', basis: 'book', src: [{ book: 'KoD', ch: 11 }] },
-    { what: 'A roof of tile.', basis: 'inferred', src: [{ book: 'KoD', ch: 11 }], why: 'The buildings on the main street have them.' },
+    { what: 'The roof is tiled.', basis: 'inferred', src: [{ book: 'KoD', ch: 11 }], why: 'The buildings on the main street have them.' },
     { what: 'Windows, chimneys, the yard behind, and all sizes.', basis: 'guess', why: 'None are told.' },
   ],
   build(b) {

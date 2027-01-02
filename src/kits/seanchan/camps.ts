@@ -38,16 +38,16 @@ function strip(b: Raise, z: number) {
 export const camp: Building = {
   id: 'seanchan-camp', name: 'A camp of the Ever Victorious Army', place: null, ground: [780, 640], sign: null,
   says: [
-    { what: 'Neat rows of pale tents and horselines, for about a thousand men, on open ground large enough for raken to land.', basis: 'book', src: [{ book: 'KoD', ch: 34 }] },
+    { what: 'For about a thousand men there are horselines and tidy rows of pale tents, on open ground roomy enough for raken to land.', basis: 'book', src: [{ book: 'KoD', ch: 34 }] },
     { what: 'The command tent is tall and walled, of pale canvas. Vents along its peak also let out smoke.', basis: 'book', src: [{ book: 'KoD', ch: 34 }] },
     { what: 'Three flagstaffs mark it. The tallest flies the Imperial Banner, a golden hawk with lightning in its claws and a blue border. The others fly the banners of two regiments.', basis: 'book', src: [{ book: 'KoD', ch: 34 }] },
-    { what: 'A tall message pole, with a long red strip at its top.', basis: 'book', src: [{ book: 'KoD', ch: 34 }, { book: 'TPoD', ch: 22 }] },
+    { what: 'A long red strip flies from the top of a tall message pole.', basis: 'book', src: [{ book: 'KoD', ch: 34 }, { book: 'TPoD', ch: 22 }] },
     { what: 'The sul’dam have a tent larger than the captain’s.', basis: 'book', src: [{ book: 'TPoD', ch: 22 }] },
-    { what: 'The fliers’ field is a long, trampled pasture marked by colored streamers on tall poles. Men hold up baskets to feed the raken.', basis: 'book', src: [{ book: 'TPoD', ch: 24 }] },
+    { what: 'The fliers’ field is a long, trampled pasture, and tall poles with colored streamers mark it out. Men hold up baskets to feed the raken.', basis: 'book', src: [{ book: 'TPoD', ch: 24 }] },
     { what: 'Raken are gray and leathery, with long necks, long thin tails and two legs. Their ribbed wings span thirty paces or more.', basis: 'book', src: [{ book: 'KoD', ch: 12 }, { book: 'TPoD', ch: 24 }] },
-    { what: 'Store tents as big as large houses, and great stacks of crates, casks and barrels.', basis: 'book', src: [{ book: 'KoD', ch: 'prologue' }] },
-    { what: 'Supply wagons with canvas lashed tight over their loads.', basis: 'book', src: [{ book: 'CoT', ch: 1 }] },
-    { what: 'A bank with sharpened stakes round the whole camp, open at three gates.', basis: 'inferred', src: [{ book: 'WH', ch: 32 }], why: 'The Seanchan are said to build fortified camps in Illian. How they are fortified is not told.' },
+    { what: 'The store tents are as big as large houses, among great stacks of crates, casks and barrels.', basis: 'book', src: [{ book: 'KoD', ch: 'prologue' }] },
+    { what: 'Supply wagons have their canvas lashed tight over their loads.', basis: 'book', src: [{ book: 'CoT', ch: 1 }] },
+    { what: 'A bank with sharpened stakes runs round the whole camp, open at three gates.', basis: 'inferred', src: [{ book: 'WH', ch: 32 }], why: 'The Seanchan are said to build fortified camps in Illian. How they are fortified is not told.' },
     { what: 'Tents face each other across lanes, with the horses behind them. A wide street runs through the middle, and a strip inside the bank is kept clear.', basis: 'history', read: [ROMAN], why: 'The books say only that the rows are neat.' },
     { what: 'The regiments’ banners, the smithies in the open, and where each thing stands.', basis: 'guess', why: 'No camp is described from end to end. This one joins what is told of several.' },
   ],
@@ -92,8 +92,8 @@ function field(b: Raise) {
 export const parley: Building = {
   id: 'parley-pavilion-falme', name: 'The pavilion outside Falme', place: 'falme', ground: [110, 90], sign: null,
   says: [
-    { what: 'A striped pavilion of black and white, open at its sides, just outside the town. Here the Dragon Reborn meets the Daughter of the Nine Moons.', basis: 'book', src: [{ book: 'TGS', ch: 35 }] },
-    { what: 'A table stands on a dais, with two chairs on the same level across from each other.', basis: 'book', src: [{ book: 'TGS', ch: 35 }] },
+    { what: 'Just outside the town is a pavilion striped in black and white, open at its sides. Here the Dragon Reborn meets the Daughter of the Nine Moons.', basis: 'book', src: [{ book: 'TGS', ch: 35 }] },
+    { what: 'On a dais is a table, with two chairs on the same level across from each other.', basis: 'book', src: [{ book: 'TGS', ch: 35 }] },
     { what: 'The scalloped edge, the cloth on the table, and the lacquer of the chairs.', basis: 'guess', why: 'None of it is described. High Lord Turak’s household uses lacquered things (TGH 29).' },
     { what: 'Its size.', basis: 'guess', why: 'It has to hold a dais, both parties and their guards.' },
   ],

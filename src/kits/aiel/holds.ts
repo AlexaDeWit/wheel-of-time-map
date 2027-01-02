@@ -15,9 +15,9 @@ export function cliffs(b: Raise, w: number, h: number, y: number, z: number, x =
 export const lian: Building = {
   id: 'lians-roof', name: 'Lian’s roof', place: 'cold-rocks-hold', ground: [110, 96], sign: null,
   says: [
-    { what: 'A modest rectangle of large yellow clay bricks, big enough for two rooms at most, on the highest level of the west side.', basis: 'book', src: TSR49 },
-    { what: 'Narrow windows without glass, behind plain white curtains.', basis: 'book', src: TSR49 },
-    { what: 'Vegetables on the flat roof, and more on a small terrace across a narrow path of flat gray stones.', basis: 'book', src: TSR49 },
+    { what: 'The house is a modest rectangle of large yellow clay bricks, big enough for two rooms at most, on the highest level of the west side.', basis: 'book', src: TSR49 },
+    { what: 'Plain white curtains hang in narrow windows without glass.', basis: 'book', src: TSR49 },
+    { what: 'Vegetables grow on the flat roof, and more on a small terrace across a narrow path of flat gray stones.', basis: 'book', src: TSR49 },
     { what: 'A square bronze gong hangs beside the door. Little else sets a clan chief’s house apart.', basis: 'book', src: TSR49 },
     { what: 'The canyon wall goes up a good hundred paces behind it, and most of the rooms are cut into the rock.', basis: 'book', src: TSR49 },
     { what: 'A blue-striped carpet hangs on a line to be beaten, with more in a heap.', basis: 'book', src: TSR50 },

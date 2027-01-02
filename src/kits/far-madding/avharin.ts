@@ -52,9 +52,9 @@ export const avharinParts: Forms = {
 const avharin: Building = {
   id: 'einion-avharin-statue', name: 'The Avharin Market', place: 'far-madding', ground: [330, 420], sign: null,
   says: [
-    { what: 'A huge statue of Einion Avharin stands in the middle of this large square and points at the Caemlyn Gate.', basis: 'book', src: book(23) },
+    { what: 'A huge statue of Einion Avharin towers over the middle of this large square and points at the Caemlyn Gate.', basis: 'book', src: book(23) },
     { what: 'A row of trees divides the street beyond the square. They are bare, since the book comes here in winter.', basis: 'book', src: book(23) },
-    { what: 'Sedan chairs and coaches pass. It is one of the three markets where strangers may trade. Bankers’ tall stone houses, inns, warehouses without windows and wagon yards stand round all three.', basis: 'book', src: book(22, 23) },
+    { what: 'Sedan chairs and coaches pass. It is one of the three markets where strangers may trade. Bankers’ tall stone houses, inns, warehouses without windows and wagon yards surround all three.', basis: 'book', src: book(22, 23) },
     { what: 'No goods are on show.', basis: 'inferred', src: book(22), why: 'So it is in the Amhara, where everything is settled by word of mouth.' },
     { what: 'She is thirty-six feet high, in a robe, a cloak, a chain of office and a diadem, on a round base of fifteen feet.', basis: 'guess', why: 'The book says only that she is huge. Savion’s statue in the Amhara, on its round pedestal, is the model.' },
     { what: 'Steps and stone benches round her, and low walls to the square with lamps.', basis: 'guess', why: 'People who trade standing up want somewhere to sit.' },

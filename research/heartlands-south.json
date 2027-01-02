@@ -24,8 +24,8 @@
      "how": "near"
     }
    ],
-   "terrain": "Muddy fields, with the Spine of the World in reach to the east.",
-   "look": "A rambling country house that grew piece by piece, the home of a lesser Tairen lord.",
+   "terrain": "The fields are muddy. To the east the Spine of the World is within reach.",
+   "look": "A lesser lord of Tear has his home here. It is a rambling country house, and was never planned, but grew one piece at a time.",
    "src": [
     {
      "book": "CoT",
@@ -66,8 +66,8 @@
      "how": "near"
     }
    ],
-   "terrain": "Low, forested hills with farms in the clearings, a few miles south of the border with Andor.",
-   "look": "Village with a wooden bridge over a narrow river, the Reshalle. Lady Deirdru's manor stands some miles short of it on the same road.",
+   "terrain": "The hills are low and wooded, with farms in the clearings. Andor's border is a few miles to the north.",
+   "look": "The village has a narrow river, the Reshalle, and a wooden bridge to cross it by. Some miles before you come to it, on the same road, you pass Lady Deirdru's manor.",
    "src": [
     {
      "book": "KoD",
@@ -117,7 +117,7 @@
     "solanje",
     "coron-ford"
    ],
-   "terrain": "Coastal nation squeezed between the ocean and the mountains, with forest in the east. Unclaimed land separates it from Saldaea.",
+   "terrain": "Here the land is squeezed between the ocean and the mountains. There is forest in the east. Between it and Saldaea lies country that nobody claims.",
    "architecture": "Bandar Eban's style: tall square timber buildings like stacked boxes, hung with banners.",
    "banner": "A silver hand gripping a silver sword, point down, on four green and three blue stripes.",
    "src": [
@@ -157,8 +157,8 @@
      "how": "on"
     }
    ],
-   "terrain": "River-mouth port on a slope that falls to the sea. The wealthy heights are in the east and the port is the widest part. The harbour is on the south side, the wall runs round the north and east, and an arm of the river passes north of the city.",
-   "look": "Square, box-like wooden houses in rows on packed-earth streets edged with boardwalks. Long banners hang everywhere and serve as signs.",
+   "terrain": "The city lies on a slope at the mouth of a river, and falls away toward the sea, with the rich on the heights in the east. It is widest at the port. The harbour is on the south side, the wall runs round the north and the east, and north of the city passes an arm of the river.",
+   "look": "Houses like square wooden boxes stand in rows along streets of packed earth, and boardwalks edge the streets. Long banners hang everywhere. They are what people here have for signs.",
    "landmarks": [
     {
      "name": "City gate",
@@ -267,8 +267,8 @@
      "dir": "SE"
     }
    ],
-   "terrain": "Mining city on the western skirts of the Mountains of Mist.",
-   "look": "Rich, near-independent mining city: mines, foundries and forges. No description of its buildings in any book.",
+   "terrain": "It lies where the Mountains of Mist come down toward the west.",
+   "look": "Mines, foundries and forges have made the city rich, and it does very nearly as it likes. But no book describes its buildings.",
    "src": [
     {
      "book": "CoT",
@@ -482,7 +482,7 @@
    ],
    "confidence": "high",
    "stated": true,
-   "look": "Fairly large city behind a granite wall about twenty feet high."
+   "look": "It is a fairly large city, and its wall is granite, about twenty feet high."
   },
   {
    "id": "natrins-barrow",
@@ -506,8 +506,8 @@
      "stated": false
     }
    ],
-   "terrain": "On its own ridge beside a small three-cornered mountain lake, among pines.",
-   "look": "White stone palace-fort of rectangular tiers stacked and narrowing upward.",
+   "terrain": "It has a ridge to itself, among pines, and beside it is a small mountain lake with three corners.",
+   "look": "The palace is a fortress too. Its tiers are rectangles of white stone, stacked one on another, and each is narrower than the last.",
    "changes": [
     {
      "what": "Erased by balefire, leaving bare ground",
@@ -565,7 +565,7 @@
     "W": "toman-head"
    },
    "terrain": "Broad open plain facing the Aryth Ocean, with no city or large town.",
-   "look": "Scattered self-governing villages under mayors and councils; war-torn from late 998 NE.",
+   "look": "Here and there is a village that governs itself, under a mayor and a council.",
    "note": "Site of the vanished nation of Almoth, which also held Toman Head.",
    "src": [
     {
@@ -615,7 +615,7 @@
    "aliases": [
     "Dark Wood"
    ],
-   "terrain": "Very large dark forest along the western foot of the Mountains of Mist.",
+   "terrain": "Under the Mountains of Mist, on their western side, lies a very large forest, and a dark one.",
    "src": [
     {
      "book": "LoC",
@@ -699,7 +699,7 @@
     "atuans-mill"
    ],
    "terrain": "Long peninsula of low, lightly wooded hills, with modest mountains along the north. The coast is dark cliff broken by narrow strips of sand.",
-   "look": "Small independent towns and fishing villages, many emptied by the Seanchan.",
+   "look": "The towns are small and answer to nobody, and there are fishing villages among them.",
    "src": [
     {
      "book": "TGH",
@@ -798,8 +798,8 @@
      "how": "on"
     }
    ],
-   "terrain": "On a spit at the very tip of Toman Head. Cliffs stand on both sides of the harbour mouth and the town climbs the hollow between them.",
-   "look": "Dark stone houses with slate roofs on cobbled streets, taller toward the top of the hollow, above stone docks.",
+   "terrain": "The town is on a spit at the very tip of Toman Head. Cliffs rise on both sides of the harbour mouth.",
+   "look": "From the stone docks the cobbled streets climb a hollow in the cliffs, between houses of dark stone under slate that stand taller the higher one goes.",
    "landmarks": [
     {
      "name": "Towers of the Watchers",
@@ -891,7 +891,7 @@
    ],
    "confidence": "high",
    "stated": true,
-   "look": "Village around a square, half deserted, with a burned patch in the square.",
+   "look": "The village is built around a square.",
    "note": "A nearby hill village has a paved square at the top and flat-roofed stone houses."
   },
   {
@@ -926,7 +926,7 @@
    ],
    "confidence": "high",
    "stated": true,
-   "look": "Hidden by dense shrubs, with few trees near."
+   "look": "Dense shrubs hide it, and there are few trees near."
   },
   {
    "id": "tarabon",
@@ -1010,8 +1010,8 @@
      "how": "near"
     }
    ],
-   "terrain": "Steep hills on three peninsulas that point south into Tanchico Bay: Verana (east), Maseta (middle), Calpene (west, nearest the sea). The city spreads up the north shore behind them; the river comes in from the east and the bay opens west to the ocean about 3 to 4 miles past the Calpene (scale of the guide's plan).",
-   "look": "White buildings climbing the hills, hundreds of thin towers and pointed domes, some gilded, on cramped twisting streets. Bigger than Tear. The guide adds that the white plaster is cracking off brick and wood.",
+   "terrain": "Three peninsulas of steep hills point south into Tanchico Bay. Verana is the one in the east, Maseta is in the middle, and Calpene, in the west, is nearest to the sea. Behind them the city spreads up the north shore. A river comes in from the east. To the west the bay opens into the ocean, about three or four miles past the Calpene, going by the scale of the guide's plan.",
+   "look": "White buildings climb the hills, and the streets between them are cramped, and twist. Above the roofs rise thin towers and pointed domes by the hundred, some of them gilded. Tear is not as big as this. The guide adds that the plaster is cracking, and that there is brick and wood under the white.",
    "landmarks": [
     {
      "name": "Panarch's Palace",
@@ -1272,7 +1272,7 @@
    ],
    "confidence": "high",
    "stated": true,
-   "terrain": "On a river at the edge of Almoth Plain."
+   "terrain": "There is a river here, at the edge of Almoth Plain."
   },
   {
    "id": "serana",
@@ -1300,8 +1300,8 @@
    ],
    "confidence": "high",
    "stated": true,
-   "terrain": "Flat grassy valley among forested hills.",
-   "look": "Wooden buildings under red, green and blue roof tiles."
+   "terrain": "The valley is flat and grassy, and the hills around it are wooded.",
+   "look": "The buildings are of wood, and the tiles on them are red and green and blue."
   },
   {
    "id": "shadow-coast",
@@ -1329,7 +1329,7 @@
     "W": "aryth-ocean"
    },
    "terrain": "Broken, reef-strewn shore with many small islands and few harbours; tall dark hills and mountains inland.",
-   "look": "Nearly empty wilderness with dangerous animals.",
+   "look": "Hardly anybody lives in this wilderness, and the animals in it are dangerous.",
    "src": [
     {
      "book": "LoC",
@@ -1373,7 +1373,7 @@
     }
    ],
    "terrain": "Jagged peninsula, partly drowned, so it breaks into rocks and islets.",
-   "look": "A long line of teeth in heavy surf where the Aryth Ocean meets the Sea of Storms. Ships use it as a mark but stay well clear.",
+   "look": "Where the Aryth Ocean meets the Sea of Storms a long line of teeth breaks the heavy surf. Ships steer by it, and keep well away.",
    "src": [
     {
      "book": "Companion",
@@ -1458,7 +1458,7 @@
      "how": "in"
     }
    ],
-   "terrain": "In the mountains of the Shadow Coast.",
+   "terrain": "It lies in the mountains of the Shadow Coast.",
    "src": [
     {
      "book": "CoT",
@@ -1537,7 +1537,7 @@
     "mardecin",
     "sienda"
    ],
-   "terrain": "Landlocked, around the southern end of the Mountains of Mist, with a little iron, silver and gold mining there.",
+   "terrain": "The country curves around the southern end of the Mountains of Mist, and has no coast. A little iron is mined in those mountains, and some silver and gold.",
    "src": [
     {
      "book": "LoC",
@@ -1580,7 +1580,7 @@
      "stated": false
     }
    ],
-   "look": "High-walled city with crowded streets, dominated by the Fortress of the Light and the banner flying above it.",
+   "look": "The walls are high and the streets are crowded, and over all of it stands the Fortress of the Light, with a banner flying above.",
    "landmarks": [
     {
      "name": "Fortress of the Light",
@@ -1666,7 +1666,7 @@
    ],
    "confidence": "high",
    "stated": true,
-   "terrain": "Inland, amid woods, coppices and stone-fenced fields with thatched stone farmhouses, reached by hard dirt roads.",
+   "terrain": "This is inland country, and hard dirt roads lead through it. There are woods and coppices, fields with stone fences, and farmhouses of stone with thatch on top.",
    "fills": [
     {
      "what": "Street pattern running from the gates to the Fortress, with stone and timber houses inside the high wall",
@@ -1692,7 +1692,7 @@
      "stated": true
     }
    ],
-   "look": "Fairly large unwalled town: paved streets, watchtowers, and slate-roofed buildings up to four storeys. A wooden bridge leads in.",
+   "look": "It is a fairly large town, and has no wall, only watchtowers. The way in is over a wooden bridge. The streets are paved, and the buildings have slate roofs and up to four storeys.",
    "src": [
     {
      "book": "TPoD",
@@ -1772,7 +1772,7 @@
    ],
    "confidence": "high",
    "stated": true,
-   "look": "Unwalled town with six watchtowers, granite paving, and brick and stone buildings.",
+   "look": "In place of a wall the town has six watchtowers. Its streets are paved with granite, and its buildings are of brick and stone.",
    "changes": [
     {
      "what": "A Seanchan field for flying beasts lies just north",
@@ -1853,7 +1853,7 @@
    ],
    "confidence": "high",
    "stated": true,
-   "look": "About a mile across, over two hills with a small bridged stream between. Granite-paved streets, brick and stone buildings."
+   "look": "The town lies over two hills and is about a mile across, and in the dip between them a bridge crosses a small stream. It is built of brick and stone, and paved with granite."
   },
   {
    "id": "sienda",
@@ -1885,7 +1885,7 @@
    ],
    "confidence": "high",
    "stated": true,
-   "look": "Stone and thatch houses on dirt streets."
+   "look": "The streets are dirt, and the houses stone with a roof of thatch."
   },
   {
    "id": "ghealdan",
@@ -1927,7 +1927,7 @@
     "jarra",
     "willar"
    ],
-   "terrain": "Mountains and foothills in the west, rocky ground along the eastern cliffs, big forests between, including the Dhallin Forest.",
+   "terrain": "The country has its mountains and foothills in the west, and in the east rocky ground along the cliffs. Between them are big forests, and the Dhallin Forest is one.",
    "architecture": "Walled stone towns under slate or tile (Samara, Boannda, Bethal).",
    "ground": "Alum mining is the main trade.",
    "src": [
@@ -2016,7 +2016,7 @@
    ],
    "confidence": "high",
    "stated": true,
-   "terrain": "City with the swift River Boern running through it, reached from the east across highland plains.",
+   "terrain": "Through the middle of the city runs the Boern, which is swift. From the east one comes to it over highland plains.",
    "fills": [
     {
      "what": "Stone houses under gray slate, two or more stone bridges, and embankments along a fast river through the middle",
@@ -2051,7 +2051,7 @@
      "dir": "S"
     }
    ],
-   "look": "Good-sized walled town of slate roofs with half a dozen tall stone buildings, among farms.",
+   "look": "Among its farms lies a town of a good size, with a wall and slate roofs. Half a dozen stone buildings are taller than the rest.",
    "src": [
     {
      "book": "TPoD",
@@ -2091,7 +2091,7 @@
      "how": "upstream"
     }
    ],
-   "look": "Large river town behind a high gray stone wall with squat gate towers. Stone buildings up to three storeys under slate or tile.",
+   "look": "This large town lies on the river. Its wall is high and of gray stone, but the towers at the gates are squat. Inside there are stone buildings of up to three storeys, under slate or tile.",
    "changes": [
     {
      "what": "Packed with followers of the Prophet, then riots and fire",
@@ -2144,7 +2144,7 @@
      "how": "upstream"
     }
    ],
-   "look": "Larger than Samara: tall gray walls, three towers, and a small white palace with red tiles.",
+   "look": "It is larger than Samara, and has tall gray walls and three towers, and a palace that is small and white, with red tiles.",
    "src": [
     {
      "book": "TFoH",
@@ -2153,7 +2153,7 @@
    ],
    "confidence": "high",
    "stated": true,
-   "terrain": "On the point of land where the swift Boern meets the slower Eldar."
+   "terrain": "Here the swift Boern runs into the Eldar, which is slower. The town is on the point of land between them."
   },
   {
    "id": "jarra",
@@ -2194,7 +2194,7 @@
    ],
    "confidence": "high",
    "stated": true,
-   "look": "Gray stone, slate-roofed houses on a hillside above a stream with a wooden bridge."
+   "look": "Gray stone houses with slate roofs climb a hillside. At the bottom is a stream, and a wooden bridge."
   },
   {
    "id": "sidon",
@@ -2223,7 +2223,7 @@
    ],
    "confidence": "high",
    "stated": true,
-   "terrain": "West end of a stone arch bridge between fifty-foot cliffs.",
+   "terrain": "Cliffs fifty feet high hem in the river here, and a stone bridge crosses it on an arch. The village is at the western end.",
    "changes": [
     {
      "what": "Burned to the ground",
@@ -2474,7 +2474,7 @@
      "dir": "E"
     }
    ],
-   "terrain": "Roadless, uninhabited forest reaching more than 100 miles south of the Manetherendrelle.",
+   "terrain": "From the Manetherendrelle the forest reaches more than a hundred miles south, without a road and without anyone living in it.",
    "src": [
     {
      "book": "EotW",
@@ -2645,7 +2645,7 @@
     "sehar",
     "nor-chasen"
    ],
-   "terrain": "Coastal lowland and farms in the south, north-south ridges in the north, rough mountains in the east.",
+   "terrain": "The south is lowland by the sea, with farms on it. In the north ridges run from north to south, and in the east there are rough mountains.",
    "ground": "Olive groves are common; salt comes from brine wells.",
    "architecture": "South: white plaster in the capital, stone or brick with reddish tile inland.",
    "banner": "Two golden leopards on a red and blue check, four by four.",
@@ -2699,8 +2699,8 @@
      "how": "near"
     }
    ],
-   "terrain": "Flat ground on both sides of the river mouth at the head of a large bay. The walled city is on the west bank and the Rahad on the east. The Cordese Hills close the west side and the Rhannon Hills the east side of the bay.",
-   "look": "Gleaming white-plastered city of canals and bridges, some lined with shops, under slender spires and domes ringed in colour.",
+   "terrain": "At the head of a large bay a river comes out, and the land on both sides is flat. On the west bank is the city with its wall, and on the east bank is the Rahad. The Cordese Hills close in the bay from the west, and the Rhannon Hills from the east.",
+   "look": "The plaster is white, and the whole city gleams with it. Slender spires rise over it, and domes ringed with colour. Canals run everywhere with bridges over them, and on some of those there are shops.",
    "landmarks": [
     {
      "name": "City wall",
@@ -3004,8 +3004,8 @@
    ],
    "confidence": "high",
    "stated": true,
-   "terrain": "West bank of the Eldar.",
-   "look": "Walled stone town under tile roofs, facing Coramen."
+   "terrain": "This is the west bank of the Eldar.",
+   "look": "It is a walled town of stone, under tile roofs. Coramen is just across the water."
   },
   {
    "id": "coramen",
@@ -3035,8 +3035,8 @@
    ],
    "confidence": "high",
    "stated": true,
-   "terrain": "East bank, below a ridge.",
-   "look": "Walled stone town under tile roofs, with half a dozen stone docks."
+   "terrain": "It is on the east bank, and behind it is a ridge.",
+   "look": "Like its neighbour over the river it is built of stone, and roofed with tile, and it has a wall. Half a dozen docks reach out from it, and they are stone as well."
   },
   {
    "id": "jurador",
@@ -3057,8 +3057,8 @@
      "dir": "E"
     }
    ],
-   "terrain": "Salt wells in the hills around it.",
-   "look": "Large stone-walled town with stone-paved streets, reddish tile roofs and a brine fountain.",
+   "terrain": "In the hills all around there are salt wells.",
+   "look": "Around this large town goes a stone wall. The streets are paved in stone too, the tiles are a reddish colour, and brine plays in the fountain.",
    "src": [
     {
      "book": "CoT",
@@ -3096,8 +3096,8 @@
      "dir": "NE"
     }
    ],
-   "terrain": "Farms and olive groves run right up to the walls.",
-   "look": "Stone-walled with gate towers, a wide main street, and tile-roofed brick buildings of three and four storeys.",
+   "terrain": "Farms and olive groves come right up to the walls.",
+   "look": "The wall is stone, with towers at the gates. Behind it there is a wide main street, and brick buildings of three and four storeys under tile.",
    "src": [
     {
      "book": "KoD",
@@ -3142,7 +3142,7 @@
    ],
    "confidence": "high",
    "stated": true,
-   "look": "Tiny thatched village."
+   "look": "It is a tiny village, and all of it is thatched."
   },
   {
    "id": "so-tehar",
@@ -3170,7 +3170,7 @@
    ],
    "confidence": "high",
    "stated": true,
-   "look": "White-plastered brick village."
+   "look": "Under the white plaster the houses of this village are brick."
   },
   {
    "id": "runnien-crossing",
@@ -3203,7 +3203,7 @@
    ],
    "confidence": "high",
    "stated": true,
-   "look": "Village with four three-storey inns and a stone bridge over a small river."
+   "look": "It is only a village on a small river with a stone bridge. Yet it has four inns, and each of them is three storeys high."
   },
   {
    "id": "remen",
@@ -3230,7 +3230,7 @@
      "stated": false
     }
    ],
-   "terrain": "On the Manetherendrelle, over half a mile wide here, with no bridge. Barge-like ferries cross to the Murandian side.",
+   "terrain": "The Manetherendrelle is over half a mile wide here, and has no bridge. Ferries like barges cross it to Murandy.",
    "src": [
     {
      "book": "TDR",
@@ -3245,7 +3245,7 @@
    ],
    "confidence": "high",
    "stated": true,
-   "look": "Buildings of gray stone under yellow, red and purple tile, streets running every way round a paved square. Long stone docks and a few bulky warehouses on the river.",
+   "look": "The buildings are gray stone, but the tiles on them are yellow and red and purple. Streets run off every way from a square that is paved. At the river the docks are long and made of stone, and there are a few bulky warehouses.",
    "landmarks": [
     {
      "name": "Wayland's Forge",
@@ -3281,7 +3281,7 @@
      "dir": "E"
     }
    ],
-   "look": "Thatched houses of rounded river stones and three stone inns on fresh-dug earth streets.",
+   "look": "The houses are built of stones that a river has rounded, and roofed with thatch. There are three inns, all of them stone. The streets are only earth.",
    "landmarks": [
     {
      "name": "The Little Tower",
@@ -3330,7 +3330,7 @@
    ],
    "confidence": "high",
    "stated": true,
-   "terrain": "Low hills by a stream, close to the Eldar."
+   "terrain": "A stream runs here among low hills, and the Eldar is not far off."
   },
   {
    "id": "so-eban",
@@ -3405,7 +3405,7 @@
      "how": "on"
     }
    ],
-   "look": "Has a ferry between Altara and Amadicia.",
+   "look": "A ferry goes back and forth here between Altara and Amadicia.",
    "src": [
     {
      "book": "TFoH",
@@ -3438,8 +3438,8 @@
      "how": "between"
     }
    ],
-   "terrain": "In a valley between ridges in far northern Altara.",
-   "look": "Gray granite walls with iron-strapped gates, slate roofs, and the lady's fortress at the north end. An aqueduct brings water from a lake five miles east. Wool and wine town.",
+   "terrain": "This is the far north of Altara, and the town is in a valley, with ridges on both sides.",
+   "look": "Wool and wine are what the town lives by. It has walls of gray granite, gates strapped with iron, and roofs of slate, and at its north end is the lady's fortress. Water comes to it by an aqueduct, from a lake five miles to the east.",
    "changes": [
     {
      "what": "Occupied by the Shaido, then stormed",
@@ -3506,7 +3506,7 @@
    ],
    "confidence": "high",
    "stated": true,
-   "look": "A few dozen families at most."
+   "look": "A few dozen families live here, if there are that many."
   },
   {
    "id": "so-habor",
@@ -3522,7 +3522,7 @@
      "how": "near"
     }
    ],
-   "terrain": "Hard by a small river crossed by two timber bridges.",
+   "terrain": "A small river runs hard by, and two timber bridges cross it.",
    "src": [
     {
      "book": "CoT",
@@ -3535,7 +3535,7 @@
    ],
    "confidence": "high",
    "stated": true,
-   "look": "Two massive stone walls with towers, warehouses between them, slate roofs, and a barge wharf. Filthy and haunted when seen."
+   "look": "There are two walls, one inside the other, both massive and both with towers, and the space between is full of warehouses. The roofs are slate, and there is a wharf for barges."
   },
   {
    "id": "londaren-cor",
@@ -3557,8 +3557,8 @@
      "stated": false
     }
    ],
-   "terrain": "In or around three hills called the Dancers.",
-   "look": "Nothing stands. Three hills, once called the Dancers, mark where the Ogier-built capital of Eharon was; the main road runs through it.",
+   "terrain": "It was among three hills called the Dancers, or close around them.",
+   "look": "Ogier built a city here, and it was the capital of Eharon. Nothing is left standing. Three hills mark the place, which people used to call the Dancers, and the main road runs through.",
    "src": [
     {
      "book": "KoD",
@@ -3601,7 +3601,7 @@
     "malvide-narrows",
     "molvaine-gap"
    ],
-   "terrain": "Rugged mountains, new in geological terms, full of false passes that lead nowhere.",
+   "terrain": "As mountains go these are new, and they are rugged. Many a pass in them looks like a way through and leads nowhere.",
    "src": [
     {
      "book": "KoD",
@@ -3637,7 +3637,7 @@
      "dir": "SW"
     }
    ],
-   "look": "Five-mile-wide gap that carries the road from Ebou Dar to Lugard.",
+   "look": "The road from Ebou Dar to Lugard has to come through here, and the gap is five miles wide.",
    "src": [
     {
      "book": "KoD",
@@ -3670,7 +3670,7 @@
      "dir": "SW"
     }
    ],
-   "look": "Main way through the Damonas toward Murandy.",
+   "look": "Most people who cross the Damonas to Murandy come this way.",
    "src": [
     {
      "book": "KoD",
@@ -3735,7 +3735,7 @@
      "stated": true
     }
    ],
-   "terrain": "Headland at the western side of the mouth of Kabal Deep.",
+   "terrain": "Where Kabal Deep opens to the sea, this headland is on the western side.",
    "src": [
     {
      "book": "TPoD",
@@ -3767,7 +3767,7 @@
      "how": "between"
     }
    ],
-   "terrain": "Great gulf, a hundred leagues across at the mouth. A mile offshore, sounding lines find no bottom.",
+   "terrain": "The gulf is a hundred leagues across at its mouth. A mile out from the shore a sounding line will find no bottom.",
    "climate": "Winter storms called cemaros strike hard here.",
    "src": [
     {
@@ -3829,7 +3829,7 @@
     "mindea",
     "trustair"
    ],
-   "terrain": "Small landlocked country of rolling hills.",
+   "terrain": "It is a small country of rolling hills, and has no coast.",
    "architecture": "Gray stone under coloured tile roofs, often neglected (Lugard).",
    "src": [
     {
@@ -3872,7 +3872,7 @@
      "how": "in"
     }
    ],
-   "look": "Dusty, run-down crossroads city. Gray walls are crumbling, the inner ones worse. Broad roads are mostly unpaved and full of wagons; roofs of blue, red, purple and green tile are dulled by dirt.",
+   "look": "The city has grown where the roads cross, and it is dusty and run down. Its gray walls are crumbling, the inner ones worst of all. The roads through it are broad, mostly unpaved, and full of wagons. There is blue tile on the roofs, and red, and purple and green, but dirt has dulled it.",
    "landmarks": [
     {
      "name": "Shilene Gate",
@@ -4007,8 +4007,8 @@
    ],
    "confidence": "high",
    "stated": true,
-   "terrain": "In a valley with a mountain stream.",
-   "look": "Several hundred gray stone houses with chimneys and steep shingle roofs."
+   "terrain": "It is in a valley, and a mountain stream runs through.",
+   "look": "There are several hundred houses of gray stone, with chimneys and steep shingle roofs."
   },
   {
    "id": "inishlinn",
@@ -4093,7 +4093,7 @@
    ],
    "confidence": "high",
    "stated": true,
-   "terrain": "Hollow beside a small lake among rolling hills."
+   "terrain": "Among rolling hills is a hollow with a small lake in it, and the town lies beside the lake."
   },
   {
    "id": "blinders-peak",
@@ -4195,7 +4195,7 @@
    ],
    "confidence": "high",
    "stated": true,
-   "terrain": "Forested hills that end a mile or so north of Far Madding's lake. Behind them stand mountains in a line from north-east to south-west.",
+   "terrain": "A mile or so north of the lake at Far Madding the forested hills come to an end. Behind them mountains stand in line, from north-east to south-west.",
    "note": "Named for the vanished nation of Kintara. How long and how high they are is not told."
   },
   {
@@ -4363,7 +4363,7 @@
    "towns": [
     "illian-city"
    ],
-   "terrain": "Mountains wall the west coast, forested hills stand near the eastern border, and miles of marsh surround the capital.",
+   "terrain": "Along the west coast is a wall of mountains, and near the eastern border there are forested hills. Around the capital there is nothing but marsh, for miles.",
    "src": [
     {
      "book": "LoC",
@@ -4412,8 +4412,8 @@
      "leagues": 100
     }
    ],
-   "terrain": "Surrounded by a marsh that runs for miles, crossed by raised earth causeways. A long breakwater guards the harbour.",
-   "look": "Unwalled city of pale stone, all towers and palaces, under red and green roof tiles and cut by canals, some about thirty paces wide.",
+   "terrain": "The marsh runs for miles on every side, and causeways of earth have been raised across it. A long breakwater guards the harbour.",
+   "look": "No wall goes around it. The city is all towers and palaces, in pale stone, under tiles of red and green, and through it cut the canals, some about thirty paces wide.",
    "landmarks": [
     {
      "name": "King's Palace and Great Hall of the Council",
@@ -4542,7 +4542,7 @@
    ],
    "confidence": "high",
    "stated": true,
-   "look": "Wide packed-dirt road raised through the marsh."
+   "look": "Over the marsh runs a wide road of packed dirt, raised above the water."
   },
   {
    "id": "causeway-of-northern-star",
@@ -4572,7 +4572,7 @@
    ],
    "confidence": "high",
    "stated": true,
-   "look": "Straight raised earth road with flat stone bridges."
+   "look": "It is a road of raised earth, and straight. Its bridges are flat, and made of stone."
   },
   {
    "id": "gold-road",
@@ -4656,7 +4656,7 @@
    "confidence": "high",
    "stated": false,
    "terrain": "Forested hills a little inside Illian's eastern border, with farms and vineyards.",
-   "look": "Five big hill forts with wooden walls, about ten miles apart, along the eastern edge."
+   "look": "Along the eastern edge are five forts, each on a hill of its own and about ten miles from the next. They are big, and have wooden walls."
   },
   {
    "id": "nemarellin-mountains",
@@ -4692,7 +4692,7 @@
    ],
    "confidence": "high",
    "stated": false,
-   "terrain": "Sharp dark peaks walling Illian's west coast along Kabal Deep.",
+   "terrain": "Dark, sharp peaks wall off the west coast of Illian, along Kabal Deep.",
    "pos": [
     -630.0,
     -1590.0
@@ -4740,7 +4740,7 @@
    ],
    "confidence": "high",
    "stated": false,
-   "terrain": "Run along Altara's south coast west from Arran Head and shrink to hills short of Ebou Dar.",
+   "terrain": "From Arran Head the mountains run west along Altara's south coast. Before they come to Ebou Dar they have shrunk to hills.",
    "pos": [
     -1090.0,
     -1630.0
@@ -4788,7 +4788,7 @@
    ],
    "confidence": "high",
    "stated": true,
-   "look": "Flat grass where a fifty-foot rise counts as tall. Villages are few and burn dung.",
+   "look": "The grass is so flat that fifty feet of rise will pass for a hill. There are few villages, and what they burn is dung.",
    "pos": [
     -220.0,
     -1430.0
@@ -4830,7 +4830,7 @@
     "tear-city",
     "godan"
    ],
-   "terrain": "Flat, wet farmland with grain and olive groves, and fishing. East of the farms lies rolling, hilly grassland where the horses graze.",
+   "terrain": "The farmland is flat and wet, and grows grain and olives, and along the water people fish. East of the farms the grassland rolls up into hills, and there the horses graze.",
    "architecture": "Only villages outside the two cities, because the High Lords tax building heavily.",
    "src": [
     {
@@ -4879,8 +4879,8 @@
      "dir": "S"
     }
    ],
-   "terrain": "Flat ground beside the river just above the delta, with farms and then rolling grassland to the east. Only the outer streets turn to mud (guide), where people wear raised clogs.",
-   "look": "Sprawling, flat city of narrow winding streets. Roofs of slate and tile rise to sharp corners. Inside the high dark gray wall are balconied towers and palaces with squared white domes. The Stone looms over all of it.",
+   "terrain": "Just below the city the river spreads into its delta. To the east are farms, and after those the grassland begins to roll. Only the outer streets turn to mud, by the guide's account, and people go about them in raised clogs.",
+   "look": "The city sprawls over flat ground, and its streets are narrow, and wind. Roofs of slate and tile rise to sharp corners. Behind a high wall of dark gray are towers with balconies, and palaces whose white domes are squared. And over all of it looms the Stone.",
    "landmarks": [
     {
      "name": "Stone of Tear",
@@ -4991,8 +4991,8 @@
      "how": "on"
     }
    ],
-   "terrain": "Runs from the river into the heart of the city, on the northwest side.",
-   "look": "Like a sheer-sided hill of weathered gray stone without a joint, at least a square mile. The first battlements are a hundred paces up, the tallest tower stands at the centre, and it has walled docks of its own.",
+   "terrain": "On the northwest side it begins at the river, and it runs on into the heart of the city.",
+   "look": "It looks like a hill with sheer sides, a square mile of it at least, in weathered gray stone, and nowhere is there a joint. The first battlements are a hundred paces up. In the middle rises the tallest tower. The fortress has docks of its own, with a wall around them.",
    "landmarks": [
     {
      "name": "Heart of the Stone",
@@ -5083,7 +5083,7 @@
    ],
    "confidence": "high",
    "stated": true,
-   "look": "The one used lies on its side among a patch of low round grassy hills, under a square mile, with two long bent ridges beside them to the south."
+   "look": "Low, round hills with grass on them cover a little less than a square mile, and beside them to the south are two ridges, long and bent. Among the hills are the stones, and one of them lies on its side."
   },
   {
    "id": "fingers-of-dragon",
@@ -5104,7 +5104,7 @@
     }
    ],
    "terrain": "Delta of twisting channels and swamp running down to the Sea of Storms.",
-   "look": "Uninhabited apart from a few fishermen; the High Lords allow no town there. Ships must take a Tairen pilot.",
+   "look": "Apart from a few who fish nobody lives here, and the High Lords allow no town. A ship that wants to pass must take a Tairen pilot.",
    "src": [
     {
      "book": "TDR",
@@ -5211,8 +5211,8 @@
      "dir": "SE"
     }
    ],
-   "terrain": "On the west shore of the Bay of Remara, near the tip of a small peninsula, at the end of the coast road from Tear.",
-   "look": "The one coastal town the High Lords let grow, as a strong presence facing Mayene. No book describes it.",
+   "terrain": "The coast road from Tear ends here, on the west shore of the Bay of Remara, near the tip of a small peninsula.",
+   "look": "This is the one town on the coast that the High Lords have let grow. From here they can face Mayene, and they want to be strong when they do. No book describes the place.",
    "src": [
     {
      "book": "TSR",
@@ -5275,7 +5275,7 @@
      "dir": "S"
     }
    ],
-   "terrain": "Large bay in the far southeast corner, enclosed on the east by the Mayene peninsula and the Drowned Lands.",
+   "terrain": "In the far southeast corner the sea makes a large bay. The peninsula of Mayene and the Drowned Lands close it off on the east.",
    "src": [
     {
      "book": "TSR",
@@ -5323,8 +5323,8 @@
      "dir": "S"
     }
    ],
-   "terrain": "Southern tip of a peninsula running more than 100 miles from the mainland.",
-   "look": "Rich port living on the oilfish shoals. The palace is of stone, near enough the shore to hear waves and gulls. No book describes the streets.",
+   "terrain": "From the mainland a peninsula runs out for more than a hundred miles, and the city is at its southern tip.",
+   "look": "The port is rich, and what keeps it so is the shoals of oilfish. Its palace is stone, and so near the shore that one can hear the waves in it, and the gulls. About the streets the books say nothing.",
    "banner": "A golden hawk in flight on blue; fringed with gold when the First is present.",
    "note": "City-state. The ruined Mayene in AMoL 44 is seen in the world of dreams, so do not draw it.",
    "src": [
@@ -5401,7 +5401,7 @@
     }
    ],
    "terrain": "Huge, almost impassable swamp with little open water. Dry ground over 100 paces across counts as large.",
-   "look": "Bright birds, tusked water-pigs, giant rats, swamp cats, venomous snakes and twenty-foot water lizards.",
+   "look": "The birds are bright. There are pigs with tusks that live in the water, and giant rats, and swamp cats, and snakes with venom in them, and water lizards twenty feet long.",
    "note": "Beyond it lies the Termool desert.",
    "src": [
     {
@@ -5456,7 +5456,7 @@
     }
    ],
    "terrain": "Immense tangled forest without roads, on choppy, almost mountainous ground at its northern edge.",
-   "look": "Thick enough to hide an army; a refuge for rebels and a false Dragon.",
+   "look": "An army could hide in this forest and not be found. Rebels have taken refuge in it, and so has a false Dragon.",
    "note": "Site of the vanished nation of Mar Haddon.",
    "src": [
     {
@@ -5838,7 +5838,7 @@
      "how": "near"
     }
    ],
-   "look": "Huge stone hand made for a statue that was never finished.",
+   "look": "Somebody meant to make a statue, and never finished it. This huge stone hand was to be part of it.",
    "src": [
     {
      "book": "TGS",
@@ -6081,7 +6081,7 @@
      "how": "in"
     }
    ],
-   "look": "Old, massive oaks, still standing long after the Ogier left.",
+   "look": "The Ogier left long ago, but the massive old oaks are still standing.",
    "src": [
     {
      "book": "TGS",
@@ -6106,8 +6106,8 @@
      "how": "in"
     }
    ],
-   "terrain": "High valleys between peaks with snow that never melts.",
-   "look": "Half-buried buildings and broken monuments. Whoever raised them is forgotten.",
+   "terrain": "These are high valleys, between peaks where the snow never melts.",
+   "look": "Buildings lie half buried here among broken monuments, and whoever raised them is forgotten.",
    "src": [
     {
      "book": "TDR",
@@ -6131,8 +6131,8 @@
      "how": "in"
     }
    ],
-   "terrain": "Bare stone and boulders below a mountain pass.",
-   "look": "Pieces of a huge statue among the boulders: a hand with rings grips a broken sword, and a cracked head wears a crown of daggers.",
+   "terrain": "Below a mountain pass there is only bare stone, with boulders.",
+   "look": "A huge statue lies in pieces among the boulders. One hand, with rings on it, still holds a broken sword, and the cracked head wears a crown made of daggers.",
    "src": [
     {
      "book": "TPoD",
@@ -6156,8 +6156,8 @@
      "how": "near"
     }
    ],
-   "terrain": "Wooded hills.",
-   "look": "The stumps of a whole forest of thick fluted columns among the trees. Farmers have cut nearly all of them down for the stone. Boulders close by were once the toes of a warrior queen's statue.",
+   "terrain": "The hills here are wooded.",
+   "look": "Thick fluted columns once stood here, a whole forest of them. Farmers wanted the stone and cut nearly all of them down, so mostly stumps are left among the trees. Some boulders close by were once the toes of a warrior queen's statue.",
    "src": [
     {
      "book": "TPoD",
@@ -6182,8 +6182,8 @@
      "note": "our reading: the book says only that it comes between Caemlyn and Salidar"
     }
    ],
-   "terrain": "Forested hills.",
-   "look": "The head and shoulders of a huge figure come up out of the ground, with a worn grimace.",
+   "terrain": "Forest covers the hills here.",
+   "look": "A huge figure rises out of the ground, head and shoulders and no more. It wears a grimace, much worn.",
    "src": [
     {
      "book": "LoC",
@@ -6207,8 +6207,8 @@
      "how": "near"
     }
    ],
-   "terrain": "A mound in the hills past the marsh.",
-   "look": "A worn stone face two paces long, a woman's by the hair. Many of the stones on the hill have corners too square to be natural.",
+   "terrain": "This mound is in the hills past the marsh.",
+   "look": "The stone face is two paces long and worn. By its hair it is a woman's. Many stones on the hill have corners so square that nature can't have made them.",
    "src": [
     {
      "book": "TDR",
