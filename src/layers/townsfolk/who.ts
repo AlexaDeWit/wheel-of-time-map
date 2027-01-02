@@ -14,8 +14,10 @@ const DRESS: Partial<Record<Culture, string>> = {
 };
 /** Cities whose dress is their own, also where the map doesn't say whether they are inhabited. */
 const OWN: Record<string, string> = { 'ebou-dar': 'ebou-dar', 'far-madding': 'far-madding' };
+/** Ruins that people move into, by the subject in changes.ts that says when, and their dress. */
+const SETTLED: Record<string, readonly [subject: string, dress: string]> = { rhuidean: ['rhuidean-folk', 'aiel'] };
 /** Nobody walks where a whole place has burned, or where a camp has moved on. */
-export const folkOf = (p: Pick<Place, 'id' | 'culture' | 'region' | 'type' | 'status'>, now: When = START): string | undefined => ['burnt', 'gone'].includes(stateOf(p.id, now)) ? undefined : p.id in CAMPS ? 'tuathaan' : OWN[p.id] ?? (p.status === 'inhabited' ? DRESS[cultureOf(p)] : undefined);
+export const folkOf = (p: Pick<Place, 'id' | 'culture' | 'region' | 'type' | 'status'>, now: When = START): string | undefined => ['burnt', 'gone'].includes(stateOf(p.id, now)) ? undefined : p.id in CAMPS ? 'tuathaan' : p.id in SETTLED ? (stateOf(SETTLED[p.id][0], now) === 'gone' ? undefined : SETTLED[p.id][1]) : OWN[p.id] ?? (p.status === 'inhabited' ? DRESS[cultureOf(p)] : undefined);
 
 export type Size = 'city' | 'town' | 'village';
 export const sizeOf = (p: Pick<Place, 'type'>): Size => (p.type === 'city' ? 'city' : p.type === 'town' || p.type === 'fortress' ? 'town' : 'village');
@@ -28,9 +30,13 @@ export const CROWD: Record<Size, { main: number; lane: number; door: number }> =
 };
 /** The same round the fires of the Tuatha'an, whose whole life is out of doors. */
 export const CAMPED = 0.06;
+/** In a city far too large for the few who have moved in. */
+export const FEW = 0.25;
 /** Feet across from which a street is a main one. Wider ones hold more: see planOf() in index.ts. */
 export const MAIN = 30;
 /** The share of them still out in the dark. */
 export const LATE = 0.12;
 /** How many are out, 0 to 1, by how high the light stands: 0 at the horizon, 1 overhead. */
 export const outAt = (high: number): number => { const t = Math.min(1, Math.max(0, (high + 0.14) / 0.24)); return LATE + (1 - LATE) * t * t * (3 - 2 * t); };
+/** How full the streets of a place are, as a share of its like. */
+export const fullness = (p: Pick<Place, 'id'>) => (p.id in SETTLED ? FEW : 1);

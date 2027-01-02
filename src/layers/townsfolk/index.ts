@@ -15,7 +15,7 @@ import { allStreets, type Streets } from '../settlements/footprint';
 import { hashText } from '../settlements/random';
 import { story } from '../../story/date';
 import { atDoor, atStall, dancing, onBench, peopled, standOf, stretchSteps, type Does, type Loop, type Stand, type Walker } from './rounds';
-import { CAMPED, CROWD, folkOf, MAIN, meets, outAt, sizeOf, type Size } from './who';
+import { CAMPED, CROWD, folkOf, fullness, MAIN, meets, outAt, sizeOf, type Size } from './who';
 
 /** Of all in view at once. Over it, people show only from nearer by. */
 const MOST = { low: 250, mid: 600, high: 1500 } as const;
@@ -89,7 +89,7 @@ function groupsAt({ cells, group }: Plan, key: string): Group[] {
 }
 /** Sorts a town's people into cells, some at a time. */
 function* planOf(t: Town): Generator<void, Plan> {
-  const cells = new Map<string, number[]>(), { walkable } = t.on, { ways, stony, doors, stalls, benches } = walkable.walk, seed = hashText(t.on.place.id), much = t.on.place.id in CAMPS ? { main: CAMPED, lane: CAMPED, door: 0 } : CROWD[t.size], solid = (x: number, z: number, room: number) => walkable.solid(x, z, room);
+  const cells = new Map<string, number[]>(), { walkable } = t.on, { ways, stony, doors, stalls, benches } = walkable.walk, seed = hashText(t.on.place.id), few = fullness(t.on.place), much = t.on.place.id in CAMPS ? { main: CAMPED, lane: CAMPED, door: 0 } : CROWD[t.size], solid = (x: number, z: number, room: number) => walkable.solid(x, z, room);
   let n = 0;
   const put = (x: number, z: number, which: number) => { const key = `${Math.floor(x / CELL)}/${Math.floor(z / CELL)}`, c = cells.get(key); if (c) c.push(which); else cells.set(key, [which]); return ++n % 500 === 0; };
   const streets = yield* stretchSteps(ways, seed, stony), fires = ways.length ? circlesOf(t.on.place.id) : [];
@@ -102,7 +102,7 @@ function* planOf(t: Town): Generator<void, Plan> {
   return { cells, group(which) {
     const i = Math.floor(which / SORTS);
     switch (which % SORTS) {
-      case 0: { const s = streets[i]; return make(s.x, s.z, () => peopled(s, s.width >= MAIN ? much.main * Math.min(2.2, Math.max(1, s.width / 45)) : much.lane, solid), s.stony ? STONES : 0); }
+      case 0: { const s = streets[i]; return make(s.x, s.z, () => peopled(s, few * (s.width >= MAIN ? much.main * Math.min(2.2, Math.max(1, s.width / 45)) : much.lane), solid), s.stony ? STONES : 0); }
       case 1: { const [x, z, turn] = doors.subarray(i, i + 3); return make(x, z, () => atDoor(x, z, turn, (seed + i * 7919) >>> 0, much.door, solid)); }
       case 2: { const [x, z, turn, up, deep] = stalls!.subarray(i, i + 5); return make(x, z, () => atStall(x, z, turn, deep, (seed + i * 6271) >>> 0, solid), up); }
       case 3: { const [x, z, turn, up] = benches!.subarray(i, i + 4); return make(x, z, () => onBench(x, z, turn, (seed + i * 5443) >>> 0), up); }
