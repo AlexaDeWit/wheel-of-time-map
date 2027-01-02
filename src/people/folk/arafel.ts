@@ -6,10 +6,10 @@ const folk: Folk = {
   says: [book('Men of Arafel wear their hair in two braids hung with silver bells.', 'NS 4', 'LoC 42'), guess('Mostly dark hair.', 'Those whom the books describe mostly have it.')],
   looks: [
     {
-      id: 'armsman', name: 'An armsman', build: { frame: 'man', girth: 1.04 }, tall: [5.6, 6.15], weight: 1.5, moves: ['stand', 'walk'],
+      id: 'armsman', name: 'An armsman', build: { frame: 'man', girth: 1.04 }, tall: [5.6, 6.15], weight: 1.5, where: 'town', moves: ['stand', 'walk'],
       dyes: { a: ['black', 'charcoal', 'green', 'navy'] },
       wear: (t) => t.flesh().breeches('charcoal', { to: 0.58 }).boots('black', { to: 0.26, turned: 'darkleather' }).coat({ hem: 0.38, belt: 'leather', buttons: 'silver', sleeves: { slash: 'red' } }).bells(0.27).slung('swords').hair('back').braids({ bells: true }),
-      says: [book('Two swords across the back.', 'NS 16', 'ToM 51'), book('Some have sleeves slashed with red, and some have bells on the coat or on the turned-down tops of their boots.', 'NS 4', 'NS 16', 'NS 19'), guess('All of it on one man.', 'The books show these things on several.')],
+      says: [book('Two swords across the back.', 'NS 16', 'ToM 51'), book('Some have sleeves slashed with red, and some have bells on the coat, or on their boots where the tops turn down.', 'NS 4', 'NS 16', 'NS 19'), guess('All of it on one man.', 'The books show these things on several.')],
     },
     {
       id: 'townsman', name: 'A townsman', build: { frame: 'man' }, tall: [5.5, 6], weight: 3, moves: ['talk', 'walk', 'stand'],

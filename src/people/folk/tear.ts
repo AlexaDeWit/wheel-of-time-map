@@ -11,10 +11,10 @@ const folk: Folk = {
   ],
   looks: [
     {
-      id: 'porter', name: 'A man of the poor quarter', build: { frame: 'man', girth: 1.06 }, tall: [5.4, 5.95], weight: 3, moves: ['shoulder', 'walk'],
+      id: 'porter', name: 'A man of the poor quarter', build: { frame: 'man', girth: 1.06 }, tall: [5.4, 5.95], weight: 3, where: 'city', moves: ['shoulder', 'walk'],
       dyes: { c: ['undyed', 'graybrown', 'brown', 'gray'], d: ['red', 'teal', 'mustard', 'blue', 'green'] },
       wear: (t) => t.flesh({ trunk: true, arms: true }).breeches('c', { baggy: 0.17, to: 0.93, tied: true }).barefoot().sash('d').hair('short').hat('cone', 'straw').sack('tan'),
-      says: [book('Baggy breeches, usually tied at the ankle. Many go barefoot, with no shirt and a broad sash, and some wear a wide, pointed straw hat.', 'TDR 48'), guess('The sack.', 'Porters are needed near any harbor.')],
+      says: [book('Their breeches are baggy, and most tie them at the ankle. Many go barefoot, with no shirt and a broad sash, and some wear a wide, pointed straw hat.', 'TDR 48'), guess('The sack.', 'Porters are needed near any harbor.')],
     },
     {
       id: 'townsman', name: 'A townsman', build: { frame: 'man' }, tall: [5.4, 5.95], lift: CLOGS, weight: 2, moves: ['talk', 'walk', 'stand'],
@@ -29,28 +29,28 @@ const folk: Folk = {
       says: [book('A dress with a high neck and a hem at the ankle, often with short pale aprons worn two or three deep, each smaller than the last, and a straw hat dyed to go with the aprons.', 'TDR 48'), book('The hat has a flat top.', 'ToM 15')],
     },
     {
-      id: 'fisherwoman', name: 'A woman of the fishing boats', build: { frame: 'woman', girth: 1.1 }, tall: [5, 5.5], weight: 1.5, moves: ['carry'],
+      id: 'fisherwoman', name: 'A woman of the fishing boats', build: { frame: 'woman', girth: 1.1 }, tall: [5, 5.5], weight: 1.5, where: 'town', moves: ['carry'],
       dyes: { a: ['graybrown', 'blue', 'rust'], b: ['undyed', 'cream'] },
       wear: (t) => t.flesh().barefoot().dress({ hem: 0.07, flare: 0.26 }).apron('b', { hem: 0.32, flare: 0.26, long: 0.07 }).apron('b', { hem: 0.44, flare: 0.26, over: 0.035, long: 0.07 }).hair('back').bun().hat('cone', 'straw').basket('straw', 'silver'),
       says: [book('Barefoot women help to unload the fishing boats.', 'TDR 48'), book('Most women wear the same wide, pointed hats as the men.', 'TDR 48')],
     },
     {
-      id: 'lord', name: 'A lord', build: { frame: 'man' }, tall: [5.5, 6], weight: 0.4, moves: ['stand', 'listen', 'walk'],
+      id: 'lord', name: 'A lord', build: { frame: 'man' }, tall: [5.5, 6], weight: 0.4, where: 'city', moves: ['stand', 'listen', 'walk'],
       dyes: { a: ['crimson', 'teal', 'purple', 'green'], d: ['gold', 'yellow', 'silver'], e: ['black', 'crimson', 'navy'] },
       wear: (t) => t.flesh().shirt('white').breeches('charcoal', { to: 0.62 }).boots('black').coat({ hem: 0.34, trim: 'd', flare: 0.3, sleeves: { puff: 'd', cuff: 'd' }, buttons: 'd' }).sword().hair('back').beard('pointed').hat('velvet', 'e', 'd'),
       says: [book('A coat with full sleeves striped in satin, a peaked velvet hat, and a beard oiled to a point.', 'TFoH 46', 'ACoS 5')],
     },
     {
-      id: 'lady', name: 'A lady', build: { frame: 'woman' }, tall: [5.1, 5.6], weight: 0.4, moves: ['stand', 'walk'],
+      id: 'lady', name: 'A lady', build: { frame: 'woman' }, tall: [5.1, 5.6], weight: 0.4, where: 'city', moves: ['stand', 'walk'],
       dyes: { a: ['crimson', 'teal', 'gold', 'plum', 'green'], d: ['gold', 'silver'] },
       wear: (t) => t.flesh().shoes('black').dress({ hem: 0.04, flare: 0.6, trim: 'd', belt: 'd' }).hair('back').long(0.74).ruff('white').hat('close', 'silver', 'ivory'),
       says: [book('A stiff ruff of lace round the neck and a close cap of pearls.', 'TFoH 46', 'LoC 19', 'ACoS 5')],
     },
     {
-      id: 'defender', name: 'A Defender of the Stone', build: { frame: 'man', girth: 1.06 }, tall: [5.6, 6.1], weight: 0.5, moves: ['guard'],
+      id: 'defender', name: 'A Defender of the Stone', build: { frame: 'man', girth: 1.06 }, tall: [5.6, 6.1], weight: 0.5, where: 'city', moves: ['guard'],
       dyes: {},
       wear: (t) => t.flesh({ fists: true }).breeches('black', { to: 0.62 }).boots('black').coat({ hem: 0.42, ink: 'black', split: 4, sleeves: { puff: 'gold', cuff: 'black' } }).plate('steel').sword().hair('short').helmet('ridged').spear(8.5),
-      says: [book('A breastplate over a coat whose full sleeves are striped in black and gold, and a helmet with a rim and a ridge.', 'TFoH 41', 'TPoD 14', 'KoD 21')],
+      says: [book('He wears a breastplate over a coat with full sleeves, striped in gold and black. The helmet has a rim and a ridge.', 'TFoH 41', 'TPoD 14', 'KoD 21')],
     },
     {
       id: 'widow', name: 'An old widow', build: { frame: 'elder', woman: true }, tall: [4.8, 5.3], weight: 0.7, moves: ['stand', 'sit'],

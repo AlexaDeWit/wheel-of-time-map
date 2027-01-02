@@ -1,5 +1,6 @@
 // The ground exactly as the grid in index.ts draws it near the camera: flat triangles between its vertices.
-import { sampleHeightFt, tileSize, type Heights, type TileId } from '../../core/tiles';
+import { TILE_SAMPLES } from '../../contracts';
+import { heightAt, sampleHeightFt, tileSize, type Heights, type TileId } from '../../core/tiles';
 import type { Patch } from './tree';
 
 /** Height at a world point inside the tile, which is drawn as 2 x 2 patches of `cells` x `cells`. */
@@ -7,11 +8,11 @@ export function drawnFt(id: TileId, d: Heights, cells: number, x: number, y: num
   const size = tileSize(id.z), cell = size / (2 * cells), west = id.tx * size, north = (id.ty + 1) * size, last = 2 * cells - 1;
   const u = (x - west) / cell, v = (north - y) / cell;
   const c = Math.min(last, Math.max(0, Math.floor(u))), r = Math.min(last, Math.max(0, Math.floor(v))), fu = u - c, fv = v - r;
-  const at = (dc: number, dr: number) => sampleHeightFt(id, d, west + (c + dc) * cell, north - (r + dr) * cell);
-  // Each cell is split from its south-west to its north-east corner.
-  const ne = at(1, 0), sw = at(0, 1);
-  if (fu + fv <= 1) { const nw = at(0, 0); return nw + fu * (ne - nw) + fv * (sw - nw); }
-  const se = at(1, 1);
+  // Each cell is split from its south-west to its north-east corner. It is `wide` samples across.
+  const wide = (TILE_SAMPLES - 1) / (2 * cells), x0 = c * wide + 1, x1 = x0 + wide, y0 = r * wide + 1, y1 = y0 + wide;
+  const ne = heightAt(d, x1, y0), sw = heightAt(d, x0, y1);
+  if (fu + fv <= 1) { const nw = heightAt(d, x0, y0); return nw + fu * (ne - nw) + fv * (sw - nw); }
+  const se = heightAt(d, x1, y1);
   return se + (1 - fu) * (sw - se) + (1 - fv) * (ne - se);
 }
 

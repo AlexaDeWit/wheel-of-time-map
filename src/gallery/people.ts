@@ -52,7 +52,7 @@ function seat(frame: Frame, move: 'sit' | 'ride'): Model {
   return { id: `seat/${frame}/${move}`, tall: T, levels: [skin, skin, skin] };
 }
 
-const HEAD: Record<Basis, string> = { book: 'From the books', inferred: 'Follows from the books', history: 'Imagined from history', guess: 'Imagined for this map' };
+const HEAD: Record<Basis, string> = { book: 'From the books', inferred: 'Worked out from the books', history: 'Imagined from history', guess: 'Our own guess' };
 async function start() {
   const style = await loadStyle(params.get('style')), { quality } = startQuality(params.get('tier')), cloth = await clothOf(style.id);
   applyCss(style, document.documentElement);
@@ -62,7 +62,7 @@ async function start() {
 
   const tags = el('div', '', root), panel = el('div', '', root), bar = el('div', '', root), list = el('nav'), about = el('div'), buttons = new Map<string, HTMLButtonElement>();
   panel.id = 'panel'; bar.id = 'bar';
-  el('h1', 'People', panel); el('p', 'How each land dresses, as the novels tell it, made at true size for the map. They are nobody in particular, and they don’t walk its streets yet.', panel);
+  el('h1', 'People', panel); el('p', 'How each land dresses, as the novels tell it, made at true size for the map. They are nobody in particular, and you can meet them in its streets.', panel);
   Object.assign(el('a', 'Buildings', el('p', 'See also: ', panel)), { href: 'gallery.html' });
   panel.append(list, about);
   let group = '', now = items[0], walkers: { p: Person; speed: number; until: number }[] = [], spots: { x: number; z: number }[] = [];

@@ -9,7 +9,7 @@ const folk: Folk = {
       id: 'rider', name: 'A horseman', build: { frame: 'man' }, tall: [5.5, 6], weight: 2, moves: ['stand', 'ride', 'walk'],
       dyes: { a: ['green', 'navy', 'russet', 'brown'], c: ['graybrown', 'charcoal', 'darkbrown'] },
       wear: (t) => t.flesh().shirt('cream').breeches('c', { baggy: 0.13, to: 0.56 }).boots('darkleather', { to: 0.27, turned: 'leather' }).coat({ hem: 0.5, belt: 'leather', buttons: 'brass' }).sword().hair('short').beard('full'),
-      says: [book('A short coat, and baggy breeches tucked into his boots.', 'LoC 10'), inferred('The boots are turned down at the knee.', 'One lord of Saldaea wears his so.', 'LoC 1'), book('Some riders have full black beards, some thick mustaches, and some are clean-shaven.', 'LoC 45')],
+      says: [book('A short coat, and baggy breeches tucked into his boots.', 'LoC 10'), inferred('The boots are turned down at the knee.', 'One lord of Saldaea wears his so.', 'LoC 1'), book('Among the riders are full black beards, thick mustaches and clean-shaven faces.', 'LoC 45')],
     },
     {
       id: 'townsman', name: 'A townsman', build: { frame: 'man', girth: 1.06 }, tall: [5.5, 6], weight: 2, moves: ['talk', 'walk', 'listen'],

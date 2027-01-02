@@ -9,7 +9,7 @@ export const lay = (b: Raise, part: string, [mat, tone]: Paint, x: number, y: nu
 
 const VARDO: HistorySource = { work: 'Vardo (Romani wagon), Wikipedia', url: 'https://en.wikipedia.org/wiki/Vardo_(Romani_wagon)', note: 'Read for how living wagons were built: sides that lean outwards over wheels set outside the body, arched roofs carried out over brackets, a stove whose chimney goes through the roof to one side, carved and painted trim.' };
 export const WAGON_SAYS = {
-  body: { what: 'Sides that lean out over the wheels, an arched roof on carved brackets, and lozenges and scallops in a second paint.', basis: 'history', read: [VARDO], why: 'The books say small houses on wheels, tall and boxy. Real living wagons were built so, for room above and large wheels below.' },
+  body: { what: 'The sides lean out over the wheels, and an arched roof rests on carved brackets. Lozenges and scallops are picked out in a second paint.', basis: 'history', read: [VARDO], why: 'The books say small houses on wheels, tall and boxy. Romani families in Britain lived in wagons built so, with room above and large wheels below, and this is learned from their builders.' },
 } satisfies Record<string, Say>;
 
 export interface Coat { box: Paint; trim: Paint; roof: Paint; rims: Paint; spokes: Paint; /** Every second spoke. */ other?: Paint; door?: Paint; gear?: Paint }

@@ -25,4 +25,10 @@ it.each([['seandar', 'seanchan'], ['chachin', 'kandori'], ['caemlyn', 'andoran']
   expect(out.n).toBeLessThan(near.room * 0.75);
   expect(out.refs).toBeLessThan(near.refs * 0.75);
   expect(out.most).toBeLessThanOrEqual(MOST);
+  // From afar too: where a cell has more than it can list, its lowest ground is left out, and shows as a square.
+  const far = WINDOWS[1], wide = (far.cell * 128) / 6000, seen = emptied(far);
+  for (const s = fill(seen, [-wide / 2, wide / 2], far, [{ pos: [0, 0], reach: 5, shapes: made.value }], 21_900); !s.next().done;);
+  expect(seen.most, 'in a far cell').toBeLessThanOrEqual(MOST);
+  expect(seen.n).toBeLessThan(far.room * 0.75);
+  expect(seen.refs).toBeLessThan(far.refs * 0.75);
 });
