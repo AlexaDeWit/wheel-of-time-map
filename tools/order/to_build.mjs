@@ -1,12 +1,15 @@
-// Recounts research/to-build.json against the kits and the map, and writes docs/TO-BUILD.md (not kept in git). See docs/STRUCTURES.md.
-//   node tools/order/to_build.mjs
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+// Recounts research/to-build.json against the kits and the map, and makes it a page to read. See docs/STRUCTURES.md.
+//   node tools/order/to_build.mjs               recounts the list, and writes out/to-build.html
+//   node tools/order/to_build.mjs --site <dir>  writes <dir>/to-build.html only, as the release build does
+// The page is not kept in git: its totals change with every finished job. docs/TO-BUILD.md only links to it.
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createServer } from 'vite';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
-const LIST = 'research/to-build.json', PAGE = 'docs/TO-BUILD.md';
+const LIST = 'research/to-build.json';
+const site = process.argv[2] === '--site' ? process.argv[3] : null;
 const text = (path) => readFileSync(join(root, path), 'utf8');
 const json = (path) => JSON.parse(text(path));
 const files = (dir, wanted) => readdirSync(join(root, dir), { recursive: true }).filter((f) => wanted.test(f)).sort().map((f) => `${dir}/${f}`);
@@ -107,8 +110,27 @@ function page({ levels, jobs }, { buildings, stands, houses }, told) {
   return lines.join('\n');
 }
 
+/** The few kinds of Markdown that `page` writes, as a page a browser shows. */
+function html(md) {
+  const inline = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/`([^`]+)`/g, '<code>$1</code>');
+  const cells = (l) => l.split('|').slice(1, -1).map((c) => c.trim());
+  const body = md.trim().split(/\n\n+/).map((block) => {
+    const lines = block.split('\n'), head = /^(#+) (.*)/.exec(lines[0]);
+    if (head) return `<h${head[1].length}>${inline(head[2])}</h${head[1].length}>`;
+    if (lines[0].startsWith('- ')) return `<ul>${lines.map((l) => `<li>${inline(l.slice(2))}</li>`).join('')}</ul>`;
+    if (!lines[0].startsWith('|')) return `<p>${inline(block)}</p>`;
+    const row = (l, tag) => `<tr>${cells(l).map((c) => `<${tag}>${inline(c)}</${tag}>`).join('')}</tr>`;
+    return `<table>${row(lines[0], 'th')}${lines.slice(2).map((l) => row(l, 'td')).join('')}</table>`;
+  }).join('\n');
+  return `<!doctype html>\n<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Everything left to build</title>
+<style>body{font:16px/1.5 system-ui,sans-serif;max-width:52rem;margin:2rem auto;padding:0 1rem}table{border-collapse:collapse;display:block;overflow-x:auto}td,th{border:1px solid #8886;padding:.25rem .5rem;text-align:left}:root{color-scheme:light dark}</style>
+${body}\n</html>\n`;
+}
+
 const list = json(LIST), have = await models(list);
 for (const j of list.jobs) j.items = j.items.map((i) => recount(i, have));
-writeFileSync(join(root, LIST), write(list));
-writeFileSync(join(root, PAGE), page(list, have, story()));
-console.log(`${LIST} and ${PAGE} are up to date.`);
+if (!site) writeFileSync(join(root, LIST), write(list));
+const to = resolve(root, site ?? 'out', 'to-build.html');
+mkdirSync(dirname(to), { recursive: true });
+writeFileSync(to, html(page(list, have, story())));
+console.log(site ? `Wrote ${to}.` : `${LIST} is up to date, and the page is in ${to}.`);

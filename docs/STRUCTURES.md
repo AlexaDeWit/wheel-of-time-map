@@ -12,7 +12,7 @@ These files hold what the novels say about where the story happens, and what it 
 | `research/stedding.json` | What every stedding shares (`common`), then each one the novels say something about |
 | `research/countryside.json` | How often a traveller meets a farm, road by road, and what lies outside city walls. `farms` is none, rare, scattered, regular or dense |
 | `research/build-order.json` | What to build first. Made by `python3 tools/order/build_order.py`, never by hand |
-| `research/to-build.json` | Everything still worth building, as jobs for one thread each, best first. `node tools/order/to_build.mjs` makes its readable page, `docs/TO-BUILD.md` |
+| `research/to-build.json` | Everything still worth building, as jobs for one thread each, best first. [TO-BUILD.md](TO-BUILD.md) links to its readable page on the live site |
 
 ## Rules
 
@@ -34,7 +34,7 @@ Take it as advice. Look in `src/kits` and `src/landmarks` first for what already
 `research/to-build.json` is the long list. To take a job, read its `items`: `from` names our records of it with their chapters, `src` gives chapters where we have no record, `at` the places, `when` the part of the story it is true for, `builds` the gallery models that already exist. `touches` lists the folders the job works in, so that two threads don't meet in one.
 
 - When something stands, set its `state` to `map` and its `level`, and write in `next` what would raise it one step. Delete a `next` once it is done. An item with `builds` gets its state from the script, and level 2 once its models are drawn.
-- Then run `node tools/order/to_build.mjs`, which recounts the kits against the map and writes the page. The page is not kept in git: every pull request rewrote its totals, so no two merged without a conflict.
+- Then run `node tools/order/to_build.mjs`, which recounts the kits against the map. The release build makes the page anew. It is not kept in git: every pull request rewrote its totals, so no two merged without a conflict.
 - Give any higher level only after you have looked at the thing on the map.
 - An item with a `basis` is partly or wholly ours, and its card must say so. Jobs that start with `needs-` hold what no book tells of and every town needs.
 
