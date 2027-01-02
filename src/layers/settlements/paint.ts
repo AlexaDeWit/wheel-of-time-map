@@ -5,6 +5,7 @@ import { codeOf, PIT, rounded, thinned, Way } from '../../core/ways';
 import { Use, type P2 } from './basics';
 import { EARTH, GRASS, GROUND, LANE, PAVING, WOODLAND, WORN, type Mat } from './kits';
 import type { Quarter } from '../../kits/format';
+import { boxOf } from './grown';
 import type { Part, Town } from './plan';
 
 /** A way through a town, or the strip of green along one. */
@@ -30,7 +31,7 @@ export function runs(town: Pick<Town, 'blocked' | 'floored'>, pts: readonly P2[]
   return out;
 }
 /** Six numbers a shape: see SHAPE in core/ways.ts. */
-export function* paintSteps(town: Pick<Town, 'radius' | 'urban' | 'stone' | 'parts' | 'streets' | 'lanes' | 'blocked' | 'floored' | 'pits'>): Generator<void, Float32Array<ArrayBuffer>> {
+export function* paintSteps(town: Pick<Town, 'radius' | 'urban' | 'stone' | 'parts' | 'streets' | 'lanes' | 'markets' | 'blocked' | 'floored' | 'pits'>): Generator<void, Float32Array<ArrayBuffer>> {
   const out: number[] = [], rows = new Map<string, Part[]>();
   let n = 0;
   for (const p of town.parts) {
@@ -60,7 +61,21 @@ export function* paintSteps(town: Pick<Town, 'radius' | 'urban' | 'stone' | 'par
   const lay = ({ pts, width, way, over, stone }: Lane) => {
     for (const run of runs(town, pts)) thinned(run, width, codeOf(way, { over, stone }), out, town.radius > 3000 ? width * 0.1 : undefined);
   };
+  for (const m of town.markets ?? []) if (m.way !== undefined) for (const [pts, width] of covers(m.ring)) lay({ pts, width, way: m.way, stone: m.stone });
   for (const s of town.streets) { if (++n % 20 === 0) yield; if (!s.canal) lay({ ...s, way: s.way ?? Way.Dirt }); }
   for (const l of town.lanes) { if (++n % 20 === 0) yield; lay(l); }
   return new Float32Array(out);
+}
+/** Lines that cover some ground of any shape: one along its edge, which has the corners, and others side by side within. */
+function covers(ring: readonly P2[]): [pts: P2[], width: number][] {
+  const { turn, x, z, wide } = boxOf(ring), c = Math.cos(turn), s = Math.sin(turn), width = Math.max(26, wide / 14), out: [P2[], number][] = [], n = ring.length;
+  const local = ring.map(([px, pz]): P2 => [(px - x) * c + (pz - z) * s, (pz - z) * c - (px - x) * s]), world = ([u, v]: P2): P2 => [x + u * c - v * s, z + u * s + v * c];
+  // The edge, moved in by half a line.
+  const way = Math.sign(local.reduce((a, [px, pz], i) => a + px * local[(i + 1) % n][1] - local[(i + 1) % n][0] * pz, 0)), rim = local.map((p, i): P2 => { const a = local[(i + n - 1) % n], b = local[(i + 1) % n], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [p[0] - ((b[1] - a[1]) / l) * way * (width / 2 - 2), p[1] + ((b[0] - a[0]) / l) * way * (width / 2 - 2)]; });
+  out.push([[...rim, rim[0]].map(world), width]);
+  for (let v = -wide / 2 + width; v < wide / 2 - width / 2; v += width * 0.9) {
+    const hits = local.flatMap(([au, av], i) => { const [bu, bv] = local[(i + 1) % n]; return av > v !== bv > v ? [au + ((bu - au) * (v - av)) / (bv - av)] : []; }).sort((a, b) => a - b);
+    for (let i = 0; i + 1 < hits.length; i += 2) if (hits[i + 1] - hits[i] > width * 1.6) out.push([([[hits[i] + width * 0.7, v], [(hits[i] + hits[i + 1]) / 2, v], [hits[i + 1] - width * 0.7, v]] as P2[]).map(world), width]);
+  }
+  return out;
 }

@@ -672,7 +672,7 @@ export function planTown(place: Place, set: Setting): Town {
 export function* planSteps(place: Place, set: Setting, R = radiusFt(place)): Generator<void, Town> {
   const mine = own[place.id] ?? {}, base: Kit = kits[cultureOf(place)], kit: Kit = { ...base, ...mine.kit, dress: dressOf(place, set.now) };
   const rng = seeded(hashText(place.id)), ruined = place.type === 'ruin' || place.status === 'ruined' || place.status === 'destroyed';
-  const plots: Plot[] = [], b = new Builder(rng, set, R * (isDrawn(place) || charts[place.id]?.across ? 2.2 : 1.45)), done = (streets: Street[] = [], urban = false, stand?: P2, inner?: (x: number, z: number) => boolean, markets?: readonly Market[]): Town => ({ markets, radius: R, parts: mixed(b.parts, rng), details: b.details, homes: b.homes, streets: madeOf(place, streets, inner), stone: lightOf(stonesIn(place, SQUARE)), lanes: b.lanes.map((l) => (l.way === Way.Paved ? { ...l, ...madeOf(place, [{ ...l, canal: false }], inner)[0] } : l)), pits: b.pits, blocked: set.blocked, trees: set.trees, free: (x, z, w, d, turn) => b.ground.free(x, z, w, d, turn), urban, stand, named: plots });
+  const plots: Plot[] = [], b = new Builder(rng, set, R * (isDrawn(place) || charts[place.id]?.across ? 2.2 : 1.45)), done = (streets: Street[] = [], urban = false, stand?: P2, inner?: (x: number, z: number) => boolean, markets?: readonly Market[]): Town => ({ markets: markets?.map((m) => { const stones = stonesIn(place, SQUARE); return { ...m, way: !urban ? undefined : stones ? Way.Paved : Way.Trodden, stone: lightOf(stones) }; }), radius: R, parts: mixed(b.parts, rng), details: b.details, homes: b.homes, streets: madeOf(place, streets, inner), stone: lightOf(stonesIn(place, SQUARE)), lanes: b.lanes.map((l) => (l.way === Way.Paved ? { ...l, ...madeOf(place, [{ ...l, canal: false }], inner)[0] } : l)), pits: b.pits, blocked: set.blocked, trees: set.trees, free: (x, z, w, d, turn) => b.ground.free(x, z, w, d, turn), urban, stand, named: plots });
 
   if (stateOf(place.id, set.now) === 'burnt') b.burning = 1;
   if (place.id === 'tar-valon') { const { streets, ...rest } = yield* tarValon(b, kit, R, plots); return { ...done(streets, true), ...rest, free: () => false, blocked: () => false }; }
@@ -714,7 +714,7 @@ export function* planSteps(place: Place, set: Setting, R = radiusFt(place)): Gen
 
   // A town that grew has its roads and its market first. All else finds room round them.
   const inner0 = (mine.walls ?? []).slice(1).filter((w) => w < 0.9), keepFt = !wild || known.some((a) => a.instead === 'keep') || !(fort || (kit.marks[0] === 'keep' && place.type !== 'village')) ? 0 : Math.min(R * 0.12, city ? 420 : 190) * 0.48 + 62;
-  const main = R > 1200 ? 46 : 30, roadways = wild ? roadsOf(b, R, edge, gates, (g) => armOf(set, g), set.arms ?? [], keepFt || middle || named.heart ? Math.max(heart, keepFt) : heart * (village ? 1 : 1.35), !!middle || !!named.heart || keepFt > 0) : undefined, chief = roadways?.market;
+  const main = R > 1200 ? 46 : 30, roadways = wild ? roadsOf(b, R, edge, gates, (g) => armOf(set, g), set.arms ?? [], keepFt || middle || named.heart ? Math.max(heart, keepFt) : heart * (village ? 1 : city ? Math.min(1.35, Math.max(0.8, R / 7500)) : 1.35), !!middle || !!named.heart || keepFt > 0, main) : undefined, chief = roadways?.market;
   if (chief && !middle && !named.heart && !keepFt) for (const [x, z] of over(chief.ring, 14)) b.ground.take(x, z, 20, 20, 0);
 
   const bank = set.shore && Math.min(set.shore.distance - 120, R * 0.9);
@@ -726,11 +726,13 @@ export function* planSteps(place: Place, set: Setting, R = radiusFt(place)): Gen
   if (chart) yield* avenues(b, chart, R);
   yield* seatLarge(b, known.filter((a) => !first(a)), around, square, plots);
 
+  /** The ground of what has no name. Lanes end at it too. */
+  const stands: Plot[] = [];
   const marks = (village && place.importance > 3 ? kit.marks.filter((m) => m === 'inn') : place.type === 'town' && place.importance > 3 ? kit.marks.slice(0, 1) : kit.marks).filter((m) => !known.some((a) => a.instead === m) && !named.seats.some((s) => s.instead === m) && !(m === 'inn' && known.length) && (city || m !== 'palace'));
   /** A palace looks over the market, from the side where it has the most room. */
   const facing = (size: number): P2 => { const { at: [x, z], sides } = roadways!, [p, q] = sides.map((side) => side[side.length >> 1]), [u, v] = Math.hypot(p[0] - x, p[1] - z) > Math.hypot(q[0] - x, q[1] - z) ? p : q, far = Math.hypot(u - x, v - z) || 1; return [u + ((u - x) / far) * size * 0.95, v + ((v - z) / far) * size * 0.95]; };
-  marks.forEach((m, i) => addMark(b, m, kit, R, heart, i, city, chart, chart && ((x, z) => rimAt(x, z) < built - 0.05 && sight(x, z) > 250 && !parks.some((p) => inPark(p, x, z, 200))), oval || undefined, wild ? plots : undefined, roadways && facing));
-  if (fort && !marks.includes('keep') && !known.some((a) => a.instead === 'keep')) addMark(b, 'keep', kit, R, heart, 0, false, undefined, undefined, undefined, wild ? plots : undefined);
+  marks.forEach((m, i) => addMark(b, m, kit, R, heart, i, city, chart, chart && ((x, z) => rimAt(x, z) < built - 0.05 && sight(x, z) > 250 && !parks.some((p) => inPark(p, x, z, 200))), oval || undefined, wild ? stands : undefined, roadways && facing));
+  if (fort && !marks.includes('keep') && !known.some((a) => a.instead === 'keep')) addMark(b, 'keep', kit, R, heart, 0, false, undefined, undefined, undefined, wild ? stands : undefined);
 
   yield;
   if (village) yield* floor(b, R, edge, 1, GRASS, 1.6);
@@ -767,11 +769,11 @@ export function* planSteps(place: Place, set: Setting, R = radiusFt(place)): Gen
     b.lane([to, [R * Math.cos(g), R * Math.sin(g)]], chart?.quilt ? 56 : 30);
     if (chart) for (const [x, z, turn] of walk([to, [R * 1.15 * Math.cos(g), R * 1.15 * Math.sin(g)]], () => 60)) b.ground.take(x, z, 76, 60, turn);
   }
-  for (const st of laidOut) if (st.canal || st.width >= 30) for (const [x, z, turn] of walk(st.pts, () => 30)) b.ground.take(x, z, 30, st.width * 0.8, turn);
+  for (const st of laidOut) if (st.canal || st.width >= 30) for (const [x, z, turn] of walk(st.pts, () => 30)) b.ground.take(x, z, 30, st.width * (wild ? 1 : 0.8), turn);
   yield* seatOnStreets(b, known, around, laidOut, plots);
   yield* plant(b, parks, sight);
-  const streets = yield* clear(laidOut, plots);
-  const lanes = yield* clear(b.lanes.map((l) => ({ ...l, canal: false })), plots);
+  const streets = yield* clear(laidOut, [...plots, ...stands]);
+  const lanes = yield* clear(b.lanes.map((l) => ({ ...l, canal: false })), [...plots, ...stands]);
   b.lanes.splice(0, Infinity, ...lanes);
   // The road runs on through a gate that has a moat, over its bridge.
   for (const p of plots) if (gated?.outer.some((g) => g.moat && g.id === p.id)) { const u = -Math.sin(p.turn) * (p.d / 2 + 40), v = Math.cos(p.turn) * (p.d / 2 + 40); b.lane([[p.x - u, p.z - v], [p.x + u, p.z + v]], 30, Way.Paved); }
@@ -799,7 +801,7 @@ export function* planSteps(place: Place, set: Setting, R = radiusFt(place)): Gen
     if (parks.some((p) => inPark(p, x, z, depth / 2))) return false;
     if (rel > built || (square && r < heart * 0.9) || (core > 1 - 0.05 * bare && core < 1 + 0.09 * bare)) return false;
     if (empty || (ends && rng() < ends)) return false; // gardens and yards
-    if (wet(x, z, w, turn) || !b.ground.free(x, z, w * 0.94, depth * 0.92, turn)) return false;
+    if (wet(x, z, w, turn) || [-0.5, 0.5].some((k) => wet(x - k * depth * Math.sin(turn), z + k * depth * Math.cos(turn), w, turn)) || !b.ground.free(x, z, w * 0.94, depth * 0.92, turn)) return false;
     b.ground.take(x, z, w * 0.94, depth * 0.92, turn);
     const inner = mine.inner && (oval ? core < 1 : rel < mine.inner.radius) ? mine.inner : undefined;
     const most_ = kit.storeys[1], clear = sight(x, z), low = Math.floor((clear - 20) / 11);

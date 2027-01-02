@@ -8,6 +8,7 @@
 // What we read: Victoria County History on markets in Salisbury (Wiltshire, volume 6, 1962) and on market towns; and G. Stell and R. Tait,
 // "Framework and form" (Urban History 43, 2016): plots come in a few widths, get split and joined, and keep their
 // bounds for centuries, and houses creep forward unevenly into the street.
+import type { Way } from '../../core/ways';
 import type { P2 } from './basics';
 import type { Arm, Builder, Street } from './plan';
 
@@ -17,7 +18,7 @@ const TAU = Math.PI * 2;
 export interface Block { ring: P2[]; wide: number[] }
 /** Open ground where people trade, or a village's green. `turn` is the way its stalls run. */
 export interface Market { ring: P2[]; turn: number; /** The first one, where the roads meet. */ chief: boolean;
-  /** Ways that carts need to keep. */ ways: { pts: P2[]; width: number }[] }
+  /** Ways that carts need to keep. */ ways: { pts: P2[]; width: number }[]; /** What its ground is, if it isn't that of the town round it. */ way?: Way; stone?: number }
 /** Ground for some houses side by side. The front looks at the street, which is so wide. */
 export interface Frontage { x: number; z: number; turn: number; w: number; d: number; street: number }
 export interface Grown { streets: Street[]; blocks: Block[]; markets: Market[] }
@@ -29,13 +30,11 @@ export const inRing = (ring: readonly P2[], x: number, z: number): boolean => {
   for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const [ax, az] = ring[i], [bx, bz] = ring[j]; if (az > z !== bz > z && x < ((bx - ax) * (z - az)) / (bz - az) + ax) is = !is; }
   return is;
 };
+const toLine = ([ax, az]: P2, [bx, bz]: P2, x: number, z: number) => { const dx = bx - ax, dz = bz - az, t = Math.min(1, Math.max(0, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))); return Math.hypot(x - ax - t * dx, z - az - t * dz); };
 /** Feet from a point to the line round some ground. */
 export const toRing = (ring: readonly P2[], x: number, z: number): number => {
   let least = Infinity;
-  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
-    const [ax, az] = ring[j], dx = ring[i][0] - ax, dz = ring[i][1] - az, t = Math.min(1, Math.max(0, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)));
-    least = Math.min(least, Math.hypot(x - ax - t * dx, z - az - t * dz));
-  }
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) least = Math.min(least, toLine(ring[j], ring[i], x, z));
   return least;
 };
 /** Twice as much as it holds, and below 0 if it goes round the other way. */
@@ -55,7 +54,7 @@ export function boxOf(ring: readonly P2[]): { turn: number; x: number; z: number
 /** The side of a ring nearest to a point. */
 function sideAt(ring: readonly P2[], [x, z]: P2): number {
   let best = 0, least = Infinity;
-  for (let i = 0; i < ring.length; i++) { const [ax, az] = ring[i], [bx, bz] = ring[(i + 1) % ring.length], dx = bx - ax, dz = bz - az, t = Math.min(1, Math.max(0, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))), far = Math.hypot(x - ax - t * dx, z - az - t * dz); if (far < least) { least = far; best = i; } }
+  for (let i = 0; i < ring.length; i++) { const far = toLine(ring[i], ring[(i + 1) % ring.length], x, z); if (far < least) { least = far; best = i; } }
   return best;
 }
 /** Cuts ground in two along a path from one point of its edge to another. `wide` is for each length of the path. */
@@ -101,9 +100,9 @@ export interface Roads {
   /** The edge of the market on each side of the road through it, which goes in and out in the first two of `ways`. */
   sides: [P2[], P2[]];
 }
-/** Lays the roads to the gates, and the market where they meet. `heart` is how much room is wanted there, as a radius. `round`: something
+/** Lays the roads to the gates, `main` feet wide, and the market where they meet. `heart` is how much room is wanted there, as a radius. `round`: something
  *  stands in the middle, and the market lies all round it. */
-export function roadsOf(b: Builder, R: number, edge: (a: number) => number, gates: readonly number[], armAt: (g: number) => P2[] | undefined, arms: readonly Arm[], heart: number, round: boolean): Roads {
+export function roadsOf(b: Builder, R: number, edge: (a: number) => number, gates: readonly number[], armAt: (g: number) => P2[] | undefined, arms: readonly Arm[], heart: number, round: boolean, main: number): Roads {
   const { rng } = b, near = arms.length && !round && Math.hypot(...arms[0].pts[0]) < R * 0.35 ? arms[0].pts[0] : [0, 0] as P2, at: P2 = [near[0], near[1]];
   const outer = (g: number): P2 => [R * edge(g) * 1.02 * Math.cos(g), R * edge(g) * 1.02 * Math.sin(g)];
   const all = gates.map((g): P2[] => {
@@ -117,7 +116,7 @@ export function roadsOf(b: Builder, R: number, edge: (a: number) => number, gate
   for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) { const bend = Math.PI - Math.abs(((bearing(all[i]) - bearing(all[j]) + Math.PI * 3) % TAU) - Math.PI); if (bend < best) { best = bend; pair = [i, j]; } }
   const ways = [all[pair[0]], all[pair[1]], ...all.filter((_, i) => !pair.includes(i))];
 
-  const road = 15, dice = rng(), sides: [P2[], P2[]] = [[], []], skew = b.between(-0.4, 0.4);
+  const road = main / 2 + 2, dice = rng(), sides: [P2[], P2[]] = [[], []], skew = b.between(-0.4, 0.4);
   if (round) {
     // All the way round what stands in the middle. Each half runs from where one road comes in to where the other does.
     const [p, q] = [ways[0], ways[1]].map((w) => { const hit = even(w, 12).find((v) => len(v, at) > heart)!; return Math.atan2(hit[1] - at[1], hit[0] - at[0]); }), turn = (((q - p) % TAU) + TAU) % TAU, bump = rng() * TAU;
@@ -242,7 +241,7 @@ function lane(b: Builder, block: Block, box: ReturnType<typeof boxOf>, across: b
 
 // ---------- Plots ----------
 /** Ground that is taken, to the foot. */
-class Taken {
+export class Taken {
   private readonly cells = new Map<number, number[][]>();
   private each(p: number[], visit: (key: number) => boolean | void) { const r = Math.hypot(p[4], p[5]); for (let i = Math.floor((p[0] - r) / 100); i <= Math.floor((p[0] + r) / 100); i++) for (let j = Math.floor((p[1] - r) / 100); j <= Math.floor((p[1] + r) / 100); j++) if (visit(i * 65536 + j)) return true; return false; }
   /** The middle, the cosine and sine of its turn, half its width and half its depth. */
@@ -271,6 +270,11 @@ export function* deal(blocks: readonly Block[], { width, gap, back, deep, stand 
   for (const [n, { ring, wide }] of blocks.entries()) {
     if (n % 3 === 0) yield;
     const sign = Math.sign(area2(ring)), count = ring.length, way = (i: number) => { const a = ring[(i + count) % count], c = ring[(i + 1 + count) % count]; return Math.atan2(c[1] - a[1], c[0] - a[0]); };
+    /** Is every corner inside the block, and out of the streets round it? Two that meet at a sharp angle leave less room than it seems. */
+    const within = ([x, z, c, s, w, d]: number[]) => [[-w, -d], [w, -d], [w, d], [-w, d]].every(([u, v]) => {
+      const px = x + u * c - v * s, pz = z + u * s + v * c;
+      return inRing(ring, px, pz) && ring.every((a, i) => wide[i] <= 0 || toLine(a, ring[(i + 1) % count], px, pz) > wide[i] / 2 + 0.5);
+    });
     // Sides that go on into each other are one front.
     const starts = ring.map((_, i) => i).filter((i) => wide[i] !== wide[(i + count - 1) % count] || Math.cos(way(i) - way(i - 1)) < 0.8), runs = (starts.length ? starts : [0]).map((i, k, all) => { const next = all[(k + 1) % all.length], many = ((next - i + count - 1) % count) + 1; return { pts: Array.from({ length: many + 1 }, (_, j) => ring[(i + j) % count]), street: wide[i], before: wide[(i + count - 1) % count], after: wide[next] }; });
     for (const { pts, street, before, after } of runs.sort((p, q) => (q.street || 99) - (p.street || 99))) {
@@ -290,7 +294,7 @@ export function* deal(blocks: readonly Block[], { width, gap, back, deep, stand 
           const d = Math.max(24, most * share);
           if (most < 20) break;
           const at: Frontage = { x: mx + nx * (front + d / 2), z: mz + nz * (front + d / 2), turn: Math.atan2(nx, -nz), w, d, street }, own = Taken.box(at);
-          if (!taken.free(own)) continue;
+          if (!within(own) || !taken.free(own)) continue;
           if (stand(at)) { taken.take(own); stood = true; }
           break;
         }
