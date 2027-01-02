@@ -6,6 +6,7 @@ import { DARK, RED } from './mats';
 import { DAYLIGHT, DEEP, FL, GOLD, GRASS, GRAY, LEAF, PAVING, REDSTONE, SCARLET,  SNOW, SUN, VIOLET, WHITE, banner, bench, domed, fountain, ground, pond, range, rose, run, stables, towered, tree } from './palace-build';
 import { eastGarden, hallGarden, northWest, servants, southGarden, west } from './palace-garden';
 import { OUTLINE, TOP, pushed, strips } from './palace-hill';
+import { carve, hang } from '../heraldry/banner';
 
 /** How far the middle of its ground lies north of the middle of the plan. */
 const SHIFT = 99, FLOOR = 7;
@@ -39,7 +40,7 @@ function walls(p: Raise) {
   const gate = p.from(0, 0, 336); gate.put('palace-archway', WHITE, 0, 0, 0, { seen: 0 });
   for (const s of [-1, 1]) {
     gate.from(s * 6.5, 0, 7, s < 0 ? 0 : Math.PI).put('gilded-leaf', GOLD, 0, 0, 0, { seen: 0 }); towered(gate, s * 41, 2, 92, 1.3, { top: 'dome' });
-    const face = gate.from(0, 0, s * 15, s > 0 ? 0 : Math.PI); face.bays('balustrade', WHITE, 54, 48, { z: -1, seen: 0 }); face.put('lion-great', GOLD, 0, 35, 0.3, { size: [11, 11, undefined], seen: 0 }); for (const x of [-19, 19]) face.put('lace-balcony', WHITE, x, 27, 0).put('window-tall', WHITE, x, 32, 0.1);
+    const face = gate.from(0, 0, s * 15, s > 0 ? 0 : Math.PI); face.bays('balustrade', WHITE, 54, 48, { z: -1, seen: 0 }); carve(face, 'andor', GOLD, 0, 35, 0.3, 11, { seen: 0 }); for (const x of [-19, 19]) face.put('lace-balcony', WHITE, x, 27, 0).put('window-tall', WHITE, x, 32, 0.1);
   }
   gate.put('sally-port', 'wood', 7.6, 0.4, 7.9, { seen: 3, shade: 0.8 }); gate.from(0, 0, 0).put('yard', WHITE, 0, 48.02, 0, { size: [55, 0.1, 29], seen: 0 });
 }
@@ -56,7 +57,7 @@ function front(p: Raise) {
   range(main, 600, 60, 3, { front: [[-300, -172], [172, 300], [-112, -64], [64, 112]], back: [[-240, -64], [64, 240]], left: true, right: true }, { balconies: ['front', 'back'] });
   const mid = range(main, 128, 100, 4, { front: [[-64, -12], [12, 64]], back: [[-64, 64]], left: [[-50, 50]], right: [[-50, 50]] }, { balconies: ['front'], roof: false });
   mid.front.put('coach-doors', GOLD, 0, FLOOR, 0.2, { size: [13.4, 16, undefined], seen: 0, shade: 0.8 }).put('coach-arch', WHITE, 0, FLOOR, 0, { size: [18.6, 18, undefined], seen: 0 }); run(mid.front, 'bay-upper', WHITE, [-12, 12], 2 * FL); run(mid.front, 'bay-upper', WHITE, [-12, 12], 3 * FL);
-  mid.front.put('lace-balcony', WHITE, 0, FL + 8.3, 0.4, { seen: 0, size: [20, 7.6, 6] }).put('lion-great', GOLD, 0, 2 * FL - 1, 1.7, { seen: 3, size: [7, 7, undefined] });
+  mid.front.put('lace-balcony', WHITE, 0, FL + 8.3, 0.4, { seen: 0, size: [20, 7.6, 6] }); carve(mid.front, 'andor', GOLD, 0, 2 * FL - 1, 1.7, 7, { seen: 3 });
   // Wide steps of gray stone.
   for (const x of [-42, 0, 42]) mid.front.put('flight', GRAY, x, 0, 0, { size: [42, FLOOR, 26], seen: 0 });
   domed(main, 0, 4 * FL, 0, 98); for (const e of [-1, 1]) for (const z of [-1, 1]) towered(main, e * 64, z * 50, 104, 1.05, { flag: z > 0 });
@@ -71,14 +72,14 @@ function grandHall(p: Raise) {
   const h = p.from(0, 0, MID), one = LONG / BAYS, in0 = HALL.w / 2 - 3;
   for (const e of [-1, 1]) {
     h.put('block', WHITE, e * (HALL.w / 2 - 1.5), 0, 0, { size: [3, HALL.wall, LONG], seen: 0 }); const out = h.from((e * HALL.w) / 2, 0, 0, (-e * Math.PI) / 2), inn = h.from(e * in0, FLOOR, 0, (e * Math.PI) / 2);
-    for (let i = 0; i < BAYS; i++) { const x = (i - (BAYS - 1) / 2) * one; out.put('hall-bay', WHITE, x, 0, 0, { size: [one, undefined, undefined], seen: 0 }); inn.put('hall-light', DAYLIGHT, x, 9, 0, { seen: 0, shade: 1.3 }); if (i % 2) inn.put('box', RED, x + one / 2, 20, 0.3, { size: [10, 17, 0.3], seen: 0, shade: 2.1 }).put('lion-great', WHITE, x + one / 2, 24.5, 0.5, { size: [7.6, 7.6, undefined], seen: 3, shade: 1.1 }); }
+    for (let i = 0; i < BAYS; i++) { const x = (i - (BAYS - 1) / 2) * one; out.put('hall-bay', WHITE, x, 0, 0, { size: [one, undefined, undefined], seen: 0 }); inn.put('hall-light', DAYLIGHT, x, 9, 0, { seen: 0, shade: 1.3 }); if (i % 2) hang(inn, 'andor', x + one / 2, 19, 0.2, 18.5, 0); }
     // Columns of sixty feet, and over them a beam and short piers up to the ceiling.
     for (let i = 0; i <= BAYS; i++) { const z = (i - BAYS / 2) * one * 0.97; h.put('hall-column', WHITE, e * 32, FLOOR, z, { seen: 0 }).put('box', WHITE, e * 32, FLOOR + 65, z, { size: [3, 16.5, 3], seen: 0 }); }
     h.put('box', WHITE, e * 32, FLOOR + 60, 0, { size: [5, 5, LONG], seen: 0, shade: 1.03 }).from(e * 29.5, 0, 0, (e * Math.PI) / 2).bays('cornice', WHITE, LONG, FLOOR + 63, { seen: 3 });
   }
   for (const e of [-1, 1]) { h.put('block', WHITE, 0, 0, e * (LONG / 2 - 1.5), { size: [HALL.w - 6, HALL.wall, 3], seen: 0 }); h.from(0, 0, e * (LONG / 2 - 1.5), e > 0 ? 0 : Math.PI).put('vault-end', WHITE, 0, HALL.wall, 0, { seen: 0 }); }
   // Lions on the wall behind the throne, and the doors at the other end.
-  const far = h.from(0, FLOOR, -LONG / 2 + 3); for (const x of [-22, 22]) far.put('box', WHITE, x, 12, 0.2, { size: [15, 17, 0.8], seen: 0, shade: 1.06 }).put('lion-great', WHITE, x, 14, 0.6, { size: [12.4, 12.4, 0.7], seen: 2, shade: 0.8 }); far.put('box', RED, 0, 5, 0.2, { size: [17, 30, 0.4], seen: 0, shade: 2.1 }).put('lion-great', WHITE, 0, 18, 0.5, { size: [12.4, 12.4, undefined], seen: 2, shade: 1.1 });
+  const far = h.from(0, FLOOR, -LONG / 2 + 3); for (const x of [-22, 22]) { far.put('box', WHITE, x, 12, 0.2, { size: [15, 17, 0.8], seen: 0, shade: 1.06 }); carve(far, 'andor', WHITE, x, 14, 0.65, 12.4, { seen: 2, shade: 0.8 }); } hang(far, 'andor', 0, 5, 0.2, 30, 0);
   h.from(0, FLOOR, LONG / 2 - 3, Math.PI).put('coach-doors', GOLD, 0, 0, 0.2, { size: [14, 17.4, undefined], seen: 0, shade: 0.8 }).put('coach-arch', WHITE, 0, 0, 0, { size: [19.4, 19.4, undefined], seen: 0 });
   h.put('box', WHITE, 0, 0, 0, { size: [HALL.w - 6, FLOOR, LONG - 6], seen: 0 }); const nx = 9, nz = 20; for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) h.put('checks', REDSTONE, (i - (nx - 1) / 2) * 11.7, FLOOR, (j - (nz - 1) / 2) * 11.7, { size: [11.7, undefined, 11.7], seen: 0, shade: 1.25 });
   // The ceiling: a Lion, a queen, a battle, a Lion again.
@@ -91,7 +92,7 @@ function grandHall(p: Raise) {
   // The throne, on four steps of white marble under a red carpet.
   const t = h.from(0, FLOOR, -LONG / 2 + 24); for (let i = 0; i < 4; i++) t.put('box', WHITE, 0, i * 0.75, 0, { size: [34 - i * 3.4, 0.75, 26 - i * 3.4], seen: 0, shade: 1.02 + 0.03 * (i % 2) });
   for (let i = 0; i < 4; i++) t.put('box', RED, 0, i * 0.75, 0, { size: [8, 0.83, 26.2 - i * 3.4], seen: 2, shade: 1.9 }); t.put('box', RED, 0, 0, 20, { size: [8, 0.4, 16], seen: 2, shade: 1.9 });
-  t.put('lion-throne', GOLD, 0, 3.05, -2, { seen: 0 }).put('throne-rubies', SCARLET, 0, 9, -3.65, { seen: 1, shade: 1.1 }).put('throne-lion', SNOW, 0, 9.3, -3.48, { seen: 1, shade: 1.3 });
+  t.put('lion-throne', GOLD, 0, 3.05, -2, { seen: 0 }).put('throne-rubies', SCARLET, 0, 9, -3.65, { seen: 1, shade: 1.1 }); carve(t, 'andor', SNOW, 0, 9.4, -3.5, 3.3, { seen: 0, shade: 1.3 });
   for (const e of [-1, 1]) banner(h, e * 20, HALL.wall + 29, -LONG / 2 + 6);
 }
 

@@ -13,7 +13,7 @@ export function levelFor(miles: number, sizeMiles: number, last: Level | null): 
 export interface Stand { pos: XY; turn: number; grow: number }
 
 /** Finds the nearest river within reach and sets the model across it, or facing it. */
-export function standAt(l: PlacedLandmark, pos: XY, rivers: Line[], lap: number): Stand {
+export function standAt(l: Pick<PlacedLandmark, 'river' | 'spanFt'>, pos: XY, rivers: Line[], lap: number): Stand {
   if (!l.river) return { pos, turn: 0, grow: 1 };
   const near = (d: number) => d - Math.round(d / lap) * lap; // the short way round the world
   let best = l.river === 'span' ? 6 : 12, hit: { at: XY; dx: number; dy: number; width: number } | null = null;

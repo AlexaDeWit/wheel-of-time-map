@@ -4,7 +4,10 @@ import type { Form, Forms } from '../format';
 import { chance, type Model, type V } from '../model';
 import { villageParts } from '../two-rivers/village-parts';
 import { pitched, SLATES } from '../roofs';
-import { bar, cut, LION, type P, type Piece } from './emblems';
+import { bar, cut, type P, type Piece } from './emblems';
+import { LION } from '../heraldry/beasts';
+import { mirrored } from '../heraldry/draw';
+import { board } from '../heraldry/banner';
 
 const both = (size: readonly [number, number, number], stretch: Form['stretch'], draw: (m: Model, rich: boolean) => void): Form => ({ size, stretch, fine: (m) => draw(m, true), plain: (m) => draw(m, false) });
 
@@ -109,7 +112,7 @@ export const baerlonParts: Forms = {
   'log-ends': both([3.4, 10, 3.4], [1.3, 1.4, 1.3], (m, rich) => { if (!rich) { m.at(0.94).box(-1.7, 0, -0.45, 1.7, 9.9, 0.45, 'b').box(-0.45, 0, -1.7, 0.45, 9.9, 1.7, 'b'); return; } for (let j = 0; j < 9; j++) { const y = (j + 0.5) * (10 / 9), l = 1.5 + 0.2 * chance(j, 26); m.at(0.98 + 0.12 * (chance(j, 27) - 0.5)); if (j % 2) m.beam([-l, y, 0], [l, y, 0], 0.95, 0.9); else m.beam([0, y, -l], [0, y, l], 0.95, 0.9); } }),
   'shut-window': both([4.7, 5.1, 0.55], 1.3, shut),
   'frame-wall': frameWall, embers: villageParts.embers, 'ore-wheel': { ...villageParts['cart-wheel'], stretch: 1.5 },
-  'stag-rears': cut(...moved(STAG, 0.82, 0.72, 0, -1)), 'stag-horns': cut(...moved(HORNS, 0.82, 0.72, 0, -1)), 'lion-rears': cut(...moved(LION, 0.82, -0.72, 0)),
+  'stag-rears': cut(...moved(STAG, 0.82, 0.72, 0, -1)), 'stag-horns': cut(...moved(HORNS, 0.82, 0.72, 0, -1)), 'lion-rears': board(mirrored(LION), 1.75, -0.66, 0.1),
   mug: cut([1, [[0.05, 0.1], [0.95, 0.1], [1, 1.25], [0, 1.25]]], [1.3, [[-0.05, 1.2], [1.05, 1.2], [0.9, 1.5], [0.5, 1.6], [0.1, 1.48]], 0.13], [0.85, bar([0.95, 1], [1.25, 0.95], 0.12)], [0.85, bar([1.25, 1], [1.2, 0.4], 0.12)], [0.85, bar([1.22, 0.42], [0.95, 0.38], 0.12)]),
   pick: cut([0.8, bar([-1.05, 0.1], [-0.35, 1.75], 0.13), 0.13], [0.8, bar([-0.1, 0.1], [-0.75, 1.5], 0.13), 0.16]), 'pick-head': cut([1.1, bar([-1, 1.55], [-0.4, 1.8], 0.1, 0.24), 0.16], [1.1, bar([-0.4, 1.8], [0.25, 1.7], 0.24, 0.08), 0.16], [0.9, bar([-1.1, 1.3], [-0.42, 1.62], 0.38), 0.18]),
 };

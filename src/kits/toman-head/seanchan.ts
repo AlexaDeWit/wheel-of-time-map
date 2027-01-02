@@ -1,7 +1,8 @@
 // Two great houses at the top of Falme that the Seanchan take for themselves, as they stand in those months.
 import type { Building, Raise, Say } from '../format';
 import { KEYS, SAYS, WALL, entry, lamp, pane, paved, shell, spread, wallTo, type Box, type Sides } from './build';
-import { BLUE, CUT, EVERGREEN, GOLD, PALE, SEA, SLATE, SLATED, SOIL, STONE, WHITE, WOOD, DRIFT } from './mats';
+import { BLUE, CUT, EVERGREEN, PALE, SLATE, SLATED, SOIL, STONE, WOOD, DRIFT } from './mats';
+import { fly } from '../heraldry/banner';
 
 const SIZE: Say = { what: 'How many windows, the exact sizes, and how the garden is laid out.', basis: 'guess', why: 'The book tells what is there and not how much of it.' };
 
@@ -36,7 +37,7 @@ export const turak: Building = {
   says: [
     { what: 'The largest house at the top of Falme, in streets where houses have three and four storeys.', basis: 'book', src: [{ book: 'TGH', ch: 29 }, { book: 'TGH', ch: 45 }] },
     { what: 'Above it flies a banner edged in blue, with a golden hawk that holds lightning in its claws.', basis: 'book', src: [{ book: 'TGH', ch: 29 }, { book: 'TGH', ch: 45 }] },
-    { what: 'The field of the banner is white.', basis: 'guess', why: 'The book gives its edge and its hawk, not the colour behind them.' },
+    { what: 'The field of the banner is white.', basis: 'inferred', src: [{ book: 'KoD', ch: 34 }], why: 'So it is on the Imperial Banner in a later book. Here only the edge and the hawk are told.' },
     { what: 'Behind it lies a garden in a high stone wall that is easy to climb, with flagstone walks, flower beds, a few evergreen shrubs and trees. An alley runs along its back.', basis: 'book', src: [{ book: 'TGH', ch: 45 }] },
     SAYS.stone, SAYS.stoops, SAYS.gables, SIZE,
   ],
@@ -45,7 +46,7 @@ export const turak: Building = {
     // The banner on its pole, over the middle of the roof.
     const top = at.from(0, box.h + box.rise - 1, 0);
     top.put('pole', WOOD, 0, 0, 0, { size: [undefined, 25, undefined], seen: 0 });
-    for (const [part, mat] of [['flag-cloth', WHITE], ['flag-hem', SEA], ['flag-hawk', GOLD]] as const) top.put(part, mat, 0.3, 15.4, 0, { size: [13, 9, undefined], seen: 0 });
+    fly(top, 'seanchan', 0.3, 13.8, 0, 10.5);
     paved(b, 86, 10, 0, 78);
     wallTo(b, [-42, 31], [-42, -79]); wallTo(b, [42, 31], [42, -79]); wallTo(b, [-42, -79], [42, -79]); wallTo(b, [-42, 31], [-33, 31]); wallTo(b, [33, 31], [42, 31]);
     garden(b.from(0, 0, -25), 80, 104);
