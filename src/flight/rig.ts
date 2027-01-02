@@ -195,6 +195,17 @@ export class Rig {
     this.place(p, 0, heading, pitch);
     this.y = y;
   }
+  /** Goes on somewhere else just as before, `up` higher and turned by `turn` degrees. */
+  carry(p: XY, up: number, turn: number) {
+    this.moveTo(p[0], p[1]);
+    this.y += up;
+    this.heading = (((this.heading + turn) % 360) + 360) % 360;
+    const { x, y } = this.glide, c = Math.cos(turn * RAD), s = Math.sin(turn * RAD);
+    this.glide.x = x * c + y * s;
+    this.glide.y = y * c - x * s;
+    this.pace = this.keep = null;
+    if (this.quarters) this.quarters.top += up;
+  }
   /** One frame of a flight that someone else steers. It keeps clear of the ground, and hands can take over at any time. */
   lead({ p, y, heading, pitch }: Pose, dt: number) {
     this.moveTo(p[0], p[1]);

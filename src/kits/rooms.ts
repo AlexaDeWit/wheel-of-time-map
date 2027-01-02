@@ -102,6 +102,8 @@ export interface Plan {
   ways: (Box & { /** Leads to the open air, by its +z. */ out?: boolean })[];
   stairs: Stairs[]; wells: Well[];
   solid: Box[];
+  /** A place that is no building and works out for itself what one stands on: the Ways. One is in it only after going in by its gate. */
+  own?: { ground(x: number, z: number, eye: number, from?: number): { floor: number; top: number; free: boolean; out: boolean } | null; /** What a point in there is called. */ name(x: number, z: number, floor: number): string | undefined; /** Times the speed of a walk through a small room. */ pace: number };
 }
 /** Somebody's eye above the floor, how high a step they take, and how low a beam they pass under. Feet. */
 export const EYE = 5.5, STEP = 2.6, HEAD = 0.5;
@@ -152,6 +154,7 @@ function solidsAt(solid: Box[], x: number, z: number): Box[] {
 /** Where somebody with their eye at `eye`, who comes from a floor at `from`, would stand at a point, the underside of what is over them, and whether anything is in the way.
  *  Null where the building has neither room nor doorway. */
 export function footing(plan: Plan, x: number, z: number, eye: number, from = eye - EYE): { floor: number; top: number; free: boolean; out: boolean } | null {
+  if (plan.own) return plan.own.ground(x, z, eye, from);
   let floor = -Infinity, top = Infinity, found = false, out = false;
   const stand = (y: number, over: number) => { if (y <= from + STEP && y > floor) { floor = y; top = over; found = true; } };
   for (const r of plan.rooms) if (holds(r.corners, x, z)) {

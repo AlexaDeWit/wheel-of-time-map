@@ -39,10 +39,12 @@ export interface Open {
   house: House; plan: Plan; gates: Entrance[];
   /** The width of the world, as the map's east end is its west end. */
   lap: number;
+  /** What its button and its list say, if they don't go inside and list rooms. */
+  words?: { in: string; out: string; list: string };
 }
 /** The building that is open now, if any, and whether the camera is in it, which src/flight says. `close` goes up to 1 as one comes to a door: then
  *  walls are an arm's length away, and have to be drawn from there. */
-export const open: { now: Open | null; indoors: boolean; close: number } = { now: null, indoors: false, close: 0 };
+export const open: { now: Open | null; indoors: boolean; close: number; /** The same place hung on another gate. Whoever is in there goes with it, and sees no change. */ next: Open | null; /** Is somebody on a trip by themselves, as after a double tap? It ends where it was going, so nothing is hung anew meanwhile. */ busy: boolean; /** Something in there turns them out. */ thrown: boolean } = { now: null, indoors: false, close: 0, next: null, busy: false, thrown: false };
 
 /** A place on the map in a building's own frame, in feet. */
 export function into({ house: { pos, turn }, lap }: Open, p: XY): [x: number, z: number] {

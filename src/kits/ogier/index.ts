@@ -7,6 +7,7 @@ import { range } from './own/places';
 import { parts } from './parts';
 import { STONE } from './stuffs';
 import { tsofu } from './tsofu';
+import { waysIsland } from './ways';
 
-const kit: CultureKit = { id: 'ogier', name: 'The Ogier', people: 'ogier', lasts: [STONE, 'stone'], parts, houses: [], buildings: [tsofu, ogierHouse, guestHouse, stumpHall, greatStump, greatTreeAlone, waygate, portalStone, giantStatue, ...range] };
+const kit: CultureKit = { id: 'ogier', name: 'The Ogier', people: 'ogier', lasts: [STONE, 'stone'], parts, houses: [], buildings: [tsofu, ogierHouse, guestHouse, stumpHall, greatStump, greatTreeAlone, waygate, portalStone, giantStatue, waysIsland, ...range] };
 export default kit;

@@ -176,6 +176,7 @@ const layer: Layer = {
   name: 'rooms',
   init(c: Ctx) { ctx = c; },
   update({ dt }) {
+    if (open.now?.plan.own) return; // somebody is at a Waygate
     time += dt;
     uFlicker.value = 1 + 0.045 * Math.sin(time * 9.1) * Math.sin(time * 2.3) + 0.035 * Math.sin(time * 14.7 + 2 * Math.sin(time * 1.9));
     if (inside && (!houses.has(inside.house) || (!open.indoors && feetTo(inside.house) > LEAVES))) { // a town that is laid out anew has new houses in the old places

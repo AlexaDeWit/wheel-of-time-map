@@ -372,6 +372,8 @@ export type Placing = (position: Node<'vec3'>) => {
   tint?: Node<'vec3'>;
   /** For what is in a room, and lit by no sun: how much day comes in there, and how much light of fires and lamps, about 1 for plenty. */
   indoors?: Node<'vec2'>;
+  /** The same where the light is carried about: worked out at each point, from the way to it from the eye and the way it faces. */
+  lamp?(fromEye: Node<'vec3'>, normal: Node<'vec3'>): Node<'vec2'>;
   /** How far it comes first where it shares a plane with another: docs/ENGINE.md, "Depth". Worked out from `axes` and `seed` if left out. */
   first?: Node<'float'>;
   /** The position in the model that its cloth goes by, if that is not the one given. */
