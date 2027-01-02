@@ -13,10 +13,13 @@ export const allInside = ({ world: { places } }: Ctx): { way: WayIn; place: Plac
   const place = places.find((p) => p.id === way.place);
   return place && isNamed(place.id, story.now) ? [{ way, place }] : [];
 });
-/** With the best known first as seen from high up, and the nearest first to somebody who has come down. */
+/** With the best known first as seen from high up, one door of each place before the second of any, and the nearest first to somebody who has come down. */
 export function sorted<T extends { place: Place }>(list: readonly T[], { flight, world: { meta } }: Pick<Ctx, 'flight' | 'world'>): T[] {
   const [x, y] = flight.pos, lap = meta.xMax - meta.xMin, far = (p: Place) => Math.hypot(lapDelta(x, p.pos[0], lap), p.pos[1] - y), high = flight.altitudeMiles > 60;
-  return [...list].sort((a, b) => (high ? a.place.importance - b.place.importance : 0) || far(a.place) - far(b.place));
+  const by = [...list].sort((a, b) => (high ? a.place.importance - b.place.importance : 0) || far(a.place) - far(b.place));
+  if (!high) return by;
+  const seen = new Map<Place, number>(), turn = new Map(by.map((it) => { const n = seen.get(it.place) ?? 0; seen.set(it.place, n + 1); return [it, n]; }));
+  return by.sort((a, b) => turn.get(a)! - turn.get(b)!);
 }
 export function insideAt({ world: { places, meta } }: Pick<Ctx, 'world'>, place: Place): WayIn[] {
   const lap = meta.xMax - meta.xMin;

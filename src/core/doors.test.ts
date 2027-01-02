@@ -4,7 +4,7 @@ import type { Place, World } from '../contracts';
 import { allKits } from '../kits/found';
 import { ADDRESS, LEFT_OUT } from '../layers/settlements/addresses';
 import { waysInto } from '../layers/settlements/dress';
-import { insideAt, roomsOf } from '../layers/ui/inside';
+import { insideAt, roomsOf, sorted } from '../layers/ui/inside';
 import { entryOf, find, indexOf } from '../layers/ui/find';
 import { planTown } from '../layers/settlements/plan';
 import { at as when, START } from '../story/when';
@@ -54,6 +54,10 @@ describe('what one can go into', () => {
   it('is found by name in the search, apart from its town', () => {
     const town = { kind: 'place' as const, data: place('emonds-field') }, way = at(START).find((w) => w.id === 'winespring-inn')!, index = [...indexOf([town]), entryOf(town, way)];
     expect(find(index, 'winespring')[0].way).toBe(way); expect(find(index, 'emonds')[0].way).toBeUndefined();
+  });
+  it('shows doors of several places from high up, and the nearest ones to somebody who is down there', () => {
+    const list = ['caemlyn', 'caemlyn', 'emonds-field', 'tear-city'].map((id, n) => ({ n, place: place(id) })), from = (altitudeMiles: number) => sorted(list, { flight: { pos: place('caemlyn').pos, altitudeMiles }, world } as never).map((d) => d.place.id);
+    expect(new Set(from(5000).slice(0, 3)).size).toBe(3); expect(from(1).slice(0, 2)).toEqual(['caemlyn', 'caemlyn']);
   });
   it('names a few rooms and counts the rest', () => {
     expect(roomsOf({ rooms: [] })).toBe(''); expect(roomsOf({ rooms: ['The guard hall', 'The Heart'] })).toBe('The guard hall, the Heart');
