@@ -365,7 +365,7 @@
      "new_parts": ["house-wagon", "wheel", "bright-panel", "cook-fire", "stovepipe"],
      "have": ["cart", "awning"],
      "buildings": [
-       {"id": "tinker-camp", "value": 8, "unique": 0},
+       {"id": "tuathaan-camp", "value": 8, "unique": 0},
        {"id": "tuathaan-wagon", "value": 10, "unique": 1}]},
     {"people": "westlands", "value": 17,
      "new_parts": ["broken-wall", "broken-chimney", "hedge-mound", "moss", "vine", "fallen-column", "statue-fragment", "half-buried-arch", "root"],

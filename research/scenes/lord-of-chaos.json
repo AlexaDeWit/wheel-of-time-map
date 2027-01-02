@@ -41,7 +41,7 @@
     {"at": "royal-palace-caemlyn", "spot": "courtyard", "ch": 20, "what": "Ogier come for Loial: his mother Covril, Elder Haman and his intended, Erith.", "weight": 3, "state": "intact"},
     {"at": "shadar-logoth-square", "ch": 21, "what": "Haman leads Rand to the city's Waygate, and Rand wards it with deadly weaves.", "weight": 3, "state": "dead ruin, high sun, watched", "change": "Waygate warded and trapped by Rand"},
     {"at": "shadar-logoth-streets", "ch": 21, "what": "The Maiden Liah vanishes, and Rand must give up the search as the sun sinks.", "weight": 3, "state": "ruined, hot, unseen watchers, before midafternoon"},
-    {"at": "tinker-wreck-road", "ch": 22, "what": "Mat's scouts find a slaughtered Tinker band and a warning to Rand scrawled in blood.", "weight": 3, "state": "burnt, bodies days old"},
+    {"at": "burnt-caravan-road", "ch": 22, "what": "Mat's scouts find a slaughtered band of the Tuatha’an and a warning to Rand scrawled in blood.", "weight": 3, "state": "burnt, bodies days old"},
     {"at": "band-camp-night", "ch": 22, "what": "Aiel creep into Mat's tent to kill him, and he lives because he was out smoking.", "weight": 3, "state": "quiet night, then a fierce small fight"},
     {"at": "illian-council-hall", "ch": 23, "what": "Sammael shows Graendal his treasures and claims he has a truce with Rand.", "weight": 2, "state": "sealed, cool, full of relics"},
     {"at": "cairhien-streets", "ch": 24, "what": "Egwene sees Elaida's embassy ride in and hurries out to warn the Wise Ones.", "weight": 2, "state": "hot, full, rumours flying"},
