@@ -97,6 +97,7 @@ A house gets a `Plot` and must cover exactly the plain house that stands there f
 | Arad Doman | A sugarloaf of scalloped tiers | Slender and pointed in the books; the tiers are Imam al-Dur's |
 | Andor | Eight ribs and a lantern | Golden in the books; the shape is Florence's |
 | Kandor | Onions in facets, twists and zigzags for the Aesdaishar, plain helmets for the bank | Only the colours are in the books; the shapes are Russia's |
+| Tar Valon | The bud of a water lily, three rows of petals with their tips curling open | Only that there are domes is in the books; the lily is ours |
 | Tear, Far Madding, Amador | Squared; half a ball; one great round dome | The books |
 
 We take a way of building from the real world, never one building's whole design. Turn a dome on the lathe, or use `turned()` in `kits/domes.ts` when it has ribs, folds or scallops. From afar a town's domes are drawn by `settlements/shapes.ts`, and `dome` in `settlements/kits.ts` picks the outline there. Coloured bands are a second part of the same size, put at the same place in another material: a part has one material. Give both the same `keep`, or one of them turns plain before the other and they cut through each other.

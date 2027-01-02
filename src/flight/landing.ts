@@ -13,8 +13,9 @@ const HOVER = 0.9;    // miles above a town while its streets are laid out
 const PATIENCE = 2.5; // seconds to wait for that
 const ASIDE = 0.1;    // miles that someone may be set down from the point they picked
 
-/** Great buildings, in miles: nobody lands `within` this of the middle, but stands `back` from it to the south. */
-const STAND_BACK: Record<string, { within: number; back: number }> = { 'white-tower': { within: 0.22, back: 0.45 }, 'stone-of-tear': { within: 0.8, back: 1 }, 'al-thor-farm': { within: 0.01, back: 0 } };
+/** Great buildings, in miles: nobody lands `within` this of the middle, but stands `back` from it to the south, and so far `east`.
+ *  The White Tower looks south-east, over the Great Square. */
+const STAND_BACK: Record<string, { within: number; back: number; east?: number }> = { 'white-tower': { within: 0.14, back: 0.17, east: 0.17 }, 'stone-of-tear': { within: 0.8, back: 1 }, 'al-thor-farm': { within: 0.01, back: 0 } };
 
 interface Goal { p: XY; /** Something to look at on arrival. */ facing?: XY; /** Set if a town was asked for and not a certain point. */ town: Place | null }
 
@@ -93,7 +94,8 @@ export class Landing {
   private goalAt(p: XY): Goal {
     const { places } = this.ctx.world;
     const model = places.find((t) => this.miles(p, t.pos) < (STAND_BACK[t.landmark ?? t.id]?.within ?? 0));
-    if (model) return { p: [model.pos[0], model.pos[1] - STAND_BACK[model.landmark ?? model.id].back], facing: model.pos, town: this.townNear(p, 1, isTown) };
+    const { back = 0, east = 0 } = STAND_BACK[model?.landmark ?? model?.id ?? ''] ?? {};
+    if (model) return { p: [model.pos[0] + east, model.pos[1] - back], facing: model.pos, town: this.townNear(p, 1, isTown) };
     const town = this.townNear(p, 0.01);
     return { p: (town && footprints.get(town.id)?.pos) || p, town }; // a town recorded in the water is drawn on the bank
   }
