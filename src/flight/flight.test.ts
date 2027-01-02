@@ -155,11 +155,14 @@ describe('trips', () => {
   it('arrives exactly, the short way round the world', async () => {
     const r = make(ridge);
     r.pos = [10900, 0];
+    expect(r.destination).toBe(null);
     const trip = r.flyTo([-10900, 20], { altitudeMiles: 8 });
+    expect(r.destination).toEqual({ pos: [-10900, 20], up: 8 });
     run(r, {}, 8, () => { expect(Math.abs(r.pos[0])).toBeGreaterThan(10800); expect(height(r, ridge)).toBeGreaterThan(MIN_CLEAR * 0.99); });
     await trip;
     expect(r.pos).toEqual([-10900, 20]);
     expect(r.y).toBe(8);
+    expect(r.destination).toBe(null);
   });
   it('can end looking at the place', async () => {
     const r = make(), trip = r.flyTo([200, 100], { altitudeMiles: 4, look: true });

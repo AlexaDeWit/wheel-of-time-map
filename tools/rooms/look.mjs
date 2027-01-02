@@ -38,6 +38,8 @@ try {
   for (const from = Date.now(); Date.now() < from + 90_000;) { await settle(20); if (await page.evaluate((id) => [...window.__map.rooms.houses].some((h) => h.id === id), id)) break; }
   await page.evaluate((id) => { const { rooms, flight } = window.__map, house = [...rooms.houses].find((h) => h.id === id); flight.put({ p: rooms.outOf({ house }, 0, (house.ground?.[1] ?? 40) / 2 + 40), y: (house.elevFt() + 7) / 6000, heading: rooms.headingOf({ house }, Math.PI), pitch: 0 }); }, id);
   for (const from = Date.now(); Date.now() < from + 90_000;) { await settle(20); if (await page.evaluate(() => window.__map.rooms.open.now)) break; }
+  // Those who live there come in a little after the rooms.
+  await page.waitForFunction(() => window.__map.rooms.open.now?.peopled !== false, null, { timeout: 60_000 }).catch(() => console.log('nobody came'));
   for (const given of views) {
     const [name, numbers] = given.split('='), [x, y, z, turn, tilt, seconds] = numbers.split(',').map(Number);
     await page.evaluate(([x, y, z, turn, tilt]) => {

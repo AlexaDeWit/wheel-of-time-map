@@ -3,6 +3,8 @@
 import andor from '../andor';
 import altaran from '../altaran';
 import cairhien from '../cairhien';
+import kandori from '../kandori';
+import murandian from '../murandian';
 import type { Building, CultureKit, Raise } from '../format';
 import { stand } from '../format';
 import { plotFor, raiseHouse } from '../plots';
@@ -10,6 +12,7 @@ import shienar from '../shienar';
 import tear from '../tear';
 import twoRivers from '../two-rivers';
 import { behind } from './behind';
+import { cornered } from './corner';
 import { READ, waysOf } from './who';
 import { wing } from './wing';
 import { onPosts } from './hall';
@@ -41,7 +44,16 @@ function halls(b: Raise) {
     b.parts.push(...stand(onPosts(yards, raiseHouse(kit, house, plot, 7 + i), plot, 9 + i), (i - 1) * 62, 0, 0));
   }
 }
+/** The last houses of four rows, each where two streets meet. */
+function corners(b: Raise) {
+  for (const [i, [kit, id]] of ([[andor, 'caemlyn-house'], [cairhien, 'narrow-house'], [murandian, 'lugard-house'], [kandori, 'city-house']] as const).entries()) {
+    const house = kit.houses.find((h) => h.id === id)!, seed = 11 + i, plot = plotFor(house, seed, 'right');
+    b.parts.push(...stand(cornered(raiseHouse(kit, house, plot, seed), plot, 'right', seed), (i - 1.5) * 52, 0, 0.7));
+  }
+}
 export const scenes: Building[] = [
+  { id: 'yards-corners', name: 'Corner houses', place: null, ground: [220, 70], sign: null, build: corners,
+    says: [{ what: 'Where two streets meet, the last house of a row looks out on both of them. Some have a second door.', basis: 'guess', why: 'Corner plots fetched the best prices in old towns, as they had light and customers on two sides. The books seldom speak of a house’s sides. In Far Madding the alleys run between walls without windows, so nothing changes there.' }] },
   { id: 'yards-halls', name: 'Market halls', place: null, ground: [190, 60], sign: null, build: halls,
     says: [{ what: 'In larger towns a room on posts stands in the market, built like the houses round it, with a bell to open and close the trading.', basis: 'guess', why: 'Market towns in Europe had such halls, so that corn and cloth stayed dry. No book mentions one.' }] },
   scene('smith', 'A smith, a wheelwright and a cooper', andor, ['caemlyn-house', 'baerlon-house', 'tall-cottage'], ['smith', 'wheelwright', 'cooper']), scene('fire', 'A potter, a baker and a stable', tear, ['wooden-house', 'row-house', 'stone-house'], ['potter', 'baker', 'stable']),
