@@ -418,7 +418,7 @@ const terrain: ServiceLayer<Terrain> = {
     standAt(ctx!.space.origin, ctx!.world.meta);
     frame++;
     look(dt);
-    updateWays(ctx!, view.eyeUp);
+    updateWays(ctx!, view.eyeUp, dt);
     stream(time, dt);
     late.ground = tree.missing + Number(behind);
     draw(time);

@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { BEDDED, codeOf, emptied, fill, greenOf, growsIn, HOLE, isBedded, MADE, MOST, N, PIT, plotsOf, rounded, SHAPE, SWEPT, thinned, Way, WINDOWS, type Sheet } from './ways';
+import { AHEAD, asField, BEDDED, codeOf, COURSES, Cut, emptied, fill, greenOf, growsIn, HOLE, isBedded, MADE, MOST, N, paving, PIT, plotsOf, Rim, rounded, SHAPE, SWEPT, thinned, TOLD, Way, WINDOWS, type Sheet } from './ways';
 
 const [NEAR, FAR] = WINDOWS, LAP = 21_900;
 const filled = (sheets: Sheet[], corner: [number, number], window: typeof NEAR | typeof FAR = NEAR) => { const out = emptied(window); for (const s = fill(out, corner, window, sheets, LAP); !s.next().done;); return out; };
@@ -40,14 +40,25 @@ it('turns a bend into few stretches that stay on the curve', () => {
   }
   for (let i = SHAPE; i < out.length; i += SHAPE) expect(out.slice(i, i + 2)).toEqual(out.slice(i - 4, i - 2));
 });
-it('hands on how light the stones of a street are, and nothing of it for other ways', () => {
-  const w = filled([sheet([0, 0], [100, -100, 900, -100, 20, codeOf(Way.Paved, { stone: 0.5 })], [100, -100, 900, -100, 30, codeOf(Way.Paved, { stone: 0.99, over: true, square: true })], [100, -100, 900, -100, 10, codeOf(Way.Dirt, { stone: 0.5 })])], [-0.1, 0.1]);
-  const ways = Array.from({ length: w.n }, (_, i) => [w.shapes[i * MADE + 5], w.shapes[i * MADE + 6]]);
-  expect(ways).toContainEqual([Way.Paved + 0.25, 0]);
-  expect(ways).toContainEqual([Way.Dirt, 0]);
-  const top = ways.find(([, square]) => square)!;
-  expect(Math.round(top[0])).toBe(Way.Paved);
-  expect(top[0]).toBeLessThan(Way.Paved + 0.5); // or it would count as the next kind of way
+it('hands on the paving of a street whole, and nothing of it for other ways', () => {
+  const plain = paving({ light: 0.5, kind: 'sett' }), most = paving({ light: 1, kind: 'broad', wear: 1, cut: Cut.Yellow, rim: Rim.Field });
+  const w = filled([sheet([0, 0], [100, -100, 900, -100, 20, codeOf(Way.Paved, { stone: plain })], [100, -100, 900, -100, 30, codeOf(Way.Paved, { stone: most, over: true, square: true })], [100, -100, 900, -100, 10, codeOf(Way.Dirt, { stone: plain })])], [-0.1, 0.1]);
+  const ways = Array.from({ length: w.n }, (_, i) => ({ code: w.shapes[i * MADE + 5], square: w.shapes[i * MADE + 6] > 0 }));
+  const told = (square: boolean) => ways.filter((q) => q.square === square && Math.round(q.code) === Way.Paved).map((q) => (q.code - Way.Paved) * TOLD);
+  expect(told(false)).toEqual([plain]);
+  expect(told(true)).toEqual([most]);
+  expect(ways.some((q) => q.code === Way.Dirt)).toBe(true);
+  expect(most / TOLD).toBeLessThan(0.5); // or it would count as the next kind of way
+  expect([COURSES[(most >> 6) & 15], (most >> 4) & 3, (most >> 2) & 3, most & 3]).toEqual(['broad', 3, Cut.Yellow, Rim.Field]);
+});
+it('lets courses go on from one stretch of a street to the next, and from one piece of a floor to the other', () => {
+  const street = codeOf(Way.Paved, { stone: paving({ light: 0.5, kind: 'sett' }) }), floor = codeOf(Way.Paved, { square: true, stone: asField(paving({ light: 0.5, kind: 'sett' }), 900) });
+  const w = filled([sheet([0, 0], [100, 0, 500, 0, 20, street], [500, 0, 500, 300, 20, street], [-900, -50, 0, -50, 50, floor], [-700, 50, 0, 50, 50, floor])], [-0.1, 0.1]);
+  const starts = Array.from({ length: 4 }, (_, i) => [Math.abs(w.shapes[i * MADE + 6]) - AHEAD, Math.abs(w.shapes[i * MADE + 7]) - AHEAD]);
+  expect(starts.slice(0, 2)).toEqual([[0, 0], [400, 0]]);
+  expect(starts[2][0] + 200).toBeCloseTo(starts[3][0], 2);
+  expect(starts[2][1] - 100).toBeCloseTo(starts[3][1], 2); // across runs to the north
+  expect(COURSES[(asField(paving({ light: 0.5, kind: 'sett' }), 900) >> 6) & 15]).toBe('block'); // small stones would be lost there
 });
 it('hands on what grows in every yard of a row, as the shader reads it', () => {
   for (const [count, own] of [[1, 0], [7, 0.31], [31, 0.999], [0, 0.5]]) {
@@ -62,5 +73,5 @@ it('hands on what grows in every yard of a row, as the shader reads it', () => {
   expect(Math.round(green)).toBe(Way.Green);
   expect((green - Way.Green) * 2).toBe(0.75);
   expect(filled([sheet([0, 0], [100, -100, 900, -100, 40, codeOf(Way.Trodden) + SWEPT], [100, -100, 900, -100, 40, codeOf(Way.Trodden) + BEDDED])], [-0.1, 0.1], FAR).n).toBe(1);
-  expect([codeOf(Way.Trodden) + SWEPT, codeOf(Way.Trodden) + BEDDED, codeOf(Way.Trodden), plotsOf(9, 0.9), codeOf(Way.Paved, { stone: 0.5 })].map(isBedded)).toEqual([false, true, false, false, false]);
+  expect([codeOf(Way.Trodden) + SWEPT, codeOf(Way.Trodden) + BEDDED, codeOf(Way.Trodden), plotsOf(9, 0.9), codeOf(Way.Paved, { stone: paving({ light: 1, kind: 'broad' }) })].map(isBedded)).toEqual([false, true, false, false, false]);
 });

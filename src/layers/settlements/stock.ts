@@ -7,16 +7,14 @@ import { seedAt } from './random';
 import type { Shape } from './shapes';
 
 const FT = 1 / 6000;
-/** Stands in a part's use for what comes up out of the ground: see `rises` in plan.ts. */
-export const RISES = 8;
 
 /** Numbers in a part, of which some are named here. In groups of four, as the card reads them:
  *  its axis along its width, and its height; its depth over its width, how far that side leans, its kind, use and seed in one, and how high it stands;
  *  x and z from the town's centre in miles, its colour packed into one, its order; the ground under it, that under what it takes the place of, how far it comes first where two share a plane, and what its x and z lack (see lost);
  *  its colour from afar packed into one, the size it is seen at (below 0 for panes), then height from afar over its own, and base from afar in miles. */
 export const PART = 20, AT = { wide: 0, tall: 3, deep: 4, what: 6, up: 7, x: 8, z: 9, tint: 10, order: 11, ground: 12, first: 14, lost: 15, far: 16, seen: 17 } as const;
-/** Uses there can be, with RISES, and the steps of a seed. Kind, use and seed are one number, which keeps them whole up to 3,600 kinds. All towns drafted in one visit can name some 2,100. */
-export const WHATS = RISES + 1, SEEDS = 512;
+/** Uses there can be, and the steps of a seed. Kind, use and seed are one number, which keeps them whole up to 3,600 kinds. All towns drafted in one visit can name some 2,100. */
+export const WHATS = USES, SEEDS = 512;
 export const whatOf = (kind: number, use: number, seed: number) => kind * WHATS + use + Math.min(SEEDS - 2, Math.max(2, Math.round(seed * SEEDS))) / SEEDS;
 export const kindIn = (what: number) => Math.floor(what / WHATS);
 export const useIn = (what: number) => Math.floor(what) % WHATS;
@@ -89,11 +87,11 @@ export function* numberSteps(part: Part[], keys: Names, mats: Names): Generator<
     data[o + AT.seen] = p.use === Use.House || p.use === Use.Field || p.use >= Use.Quarter ? 0 : p.shape.startsWith('front') ? -(p.seen ?? 0) : p.seen ?? 0;
     data[o + AT.seen + 1] = p.far ? p.far.h / p.h : 1; data[o + AT.seen + 2] = (p.far ? p.far.up : p.up) * FT;
     const kind = keys.of(keyOf(p));
-    data[o + AT.what] = whatOf(kind, p.rises ? RISES : p.use, seed);
+    data[o + AT.what] = whatOf(kind, p.use, seed);
     for (let u: number = p.use; u < USES; u++) ends[u] = i + 1;
     uses.add(kind);
     root[i * 2] = rootOf(p.root); root[i * 2 + 1] = p.from ? rootOf(p.from) : root[i * 2];
-    leans[i] = +(LEANS.has(p.shape) || !!p.rises);
+    leans[i] = +LEANS.has(p.shape);
     const far = p.far ?? p;
     paint[i * PAINT] = paintOf(mats.of(p.mat), p.shade); paint[i * PAINT + 1] = paintOf(mats.of(far.mat), far.shade);
   }

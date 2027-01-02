@@ -126,8 +126,8 @@ const pines = scene('pine-road', 'An ancient road among the pines', [170, 110], 
 });
 /** All kinds side by side, each from new to broken. */
 const board = scene('paving', 'Nine kinds of paving, from new to broken', [150, 74], [
-  { what: 'Rounded stones from a river, blocks of two fists, cut stones in rows and in waves, bricks, flagstones, great blocks, and the broad slabs of old roads.', basis: 'history', why: 'The books name cobbles, flagstones, blocks and slabs without saying how they are laid. Brick is ours, from northern towns.', read: [READ.paving, READ.britain] }, SPOT], (b) => {
-  const dyes: Record<Paving, S.Dye> = { cobble: S.GRAY, pebble: S.YELLOW, fist: S.DARK, sett: S.GRANITE, fan: S.PALE, brick: S.BRICK, flag: S.GRAY, block: S.WHITE, broad: S.WHITE };
+  { what: 'Rounded stones from a river, blocks of two fists, cut stones in rows and with a lattice of darker ones, bricks, flagstones, great blocks, and the broad slabs of old roads.', basis: 'history', why: 'The books name cobbles, flagstones, blocks and slabs without saying how they are laid. Brick is ours, from northern towns.', read: [READ.paving, READ.britain] }, SPOT], (b) => {
+  const dyes: Record<Paving, S.Dye> = { cobble: S.GRAY, pebble: S.YELLOW, fist: S.DARK, sett: S.GRANITE, lattice: S.PALE, brick: S.BRICK, flag: S.GRAY, block: S.WHITE, broad: S.WHITE };
   ground(b, 0, 0, 148, 72);
   (Object.keys(KINDS) as Paving[]).forEach((kind, i) => ['a', 'b', 'worn', 'worn-b', 'broken'].forEach((state, j) => { const k = KINDS[kind], x = -65 + i * 16.2; lay(b, `${kind}-${state}`, dyes[kind], x, 0, 30 - j * 15 + (j ? 0 : 0), { size: [Math.min(k.w * 1.35, 15), undefined, Math.min(k.d * 1.4, 13.4)], seen: 1.1 }); }));
 });

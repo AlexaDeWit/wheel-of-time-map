@@ -10,6 +10,7 @@ import { globe } from '../../core/globe';
 import { uHere, weatherAt } from '../../core/season';
 import { Grows } from '../../core/ways';
 import * as farmland from '../../farmland/shader';
+import { cobbled } from './paving';
 import { between, blasted, crops, fog as fogDyes, ground, hours, moon, nightSky, noonSky, pox, roles, rooms, sky as skyDyes, sparks, storm, thread, through } from './palette';
 import { sun } from './sun';
 import { coldBetween, coldCrops, coldGround, land, overcast, weather } from './winter';
@@ -34,8 +35,8 @@ const plum = thread.plum.map(one), puff = thread.smoke.map(one), sheets = skyDye
 const gold = one(thread.gold), linen = one(thread.linen), hazeDye = one(thread.haze), shade = one(thread.shade), foam = one(thread.foam), star = one(thread.star), ember = one(thread.ember);
 
 const dirt = mix(one(roles.road.dyes[0]), one(roles.road.dyes[1]), 0.5), paved = one(roles.road.dyes[0]);
-/** Streets whose stones are known (src/kits/streets). They are dyed like this, and seen from afar have their joints in them. */
-const flags = one(ground[Biome.Ice][0]).mul(0.93);
+/** Streets whose stones are known (src/kits/streets) are cut from these: see paving.ts. */
+const flags = { gray: one(ground[Biome.Ice][0]).mul(0.98), white: one(roles.whitestone.dyes[1]), yellow: one(ground[Biome.Desert][0]) };
 const sick = { yellow: one(pox.yellow), black: one(pox.black), livid: one(pox.livid), bruise: one(pox.bruise), wax: one(pox.wax), crown: one(pox.crown), under: one(pox.under) }, reekDye = one(pox.reek), dust = one(blasted.dust), crack = one(blasted.crack), gloom = storm.sheets.map(one), lidded = overcast.sheets.map(one);
 const [snowDye, iceDye, mud] = [land.snow, land.ice, land.mud].map((d) => d.map(one)), autumn = [one(weather.gold), one(weather.rust)];
 const veil = { out: fogDyes.billows.map(one), in: fogDyes.glow.map(one), under: one(fogDyes.under), over: one(fogDyes.over), edge: one(fogDyes.edge), white: one(fogDyes.white), rim: one(fogDyes.rim), light: one(fogDyes.light), shade: one(fogDyes.shade), gray: one(fogDyes.gray) };
@@ -374,11 +375,11 @@ function terrain(s: Surface): V4 {
   If(abs(s.shore).lessThan(7.4).and(steep.greaterThan(0)).and(abs(shore).div(steep).lessThan(w.size.mul(1.3))).and(b.notEqual(Biome.Beach)), () => { c.assign(gold); shine.assign(0.55); });
   if (s.ways) {
     // Near by each thread is of one dye, so that a road frays into the grass. Further off threads are wider than a path, which keeps its own edge.
-    const fine = float(1).sub(smoothstep(0.0004, 0.0012, w.size)).toVar(), { lie, wet, stone, garden } = s.ways(w.to.mul(fine), w.hatch.sub(0.5).mul(2).mul(fine)), worn = swell(w, 24).sub(0.5).mul(0.08).add(1).toVar();
+    const fine = float(1).sub(smoothstep(0.0004, 0.0012, w.size)).toVar(), { lie, wet, stone, paving, garden } = s.ways(w.to.mul(fine), w.hatch.sub(0.5).mul(2).mul(fine)), worn = swell(w, 24).sub(0.5).mul(0.08).add(1).toVar();
     If(dot(lie, vec4(1)).add(wet).add(stone.x).add(garden.x).greaterThan(0.002), () => {
       const soil = select(is(b, Biome.BlastedLands), mix(dust, dirt, 0.2), dirt), fallen = mix(snowDye[0], snowDye[1], 0.4), grass = mix(mix(light(Biome.Grassland), dark(Biome.Grassland), drift.mul(0.5).add(0.15)), fallen, deep.mul(0.84)), trodden = mix(light(Biome.City), dark(Biome.City), 0.35);
-      // Where its stones stand, what shows is the earth in their joints.
-      const street = mix(flags.mul(pow(stone.y.div(max(stone.x, 0.001)), 1 / 2.2)), dark(Biome.City).mul(0.8), float(0.6).sub(smoothstep(0.008, 0.035, s.viewMiles).mul(0.6)));
+      const street = vec3(0).toVar();
+      If(stone.x.greaterThan(0.002), () => { street.assign(cobbled(paving, { ...flags, earth: dark(Biome.City), grass: dark(Biome.Grassland) }, uniforms.uWvLight)); });
       // Small water runs in slow sheets, and is darkest at its banks.
       const sheet = sin(swell(w, 24, uTime.mul(0.03)).mul(22).sub(uTime.mul(0.5))).mul(0.5).add(0.5), stream = mix(dark(Biome.Shallows), light(Biome.Shallows), sheet.mul(0.6).mul(smoothstep(0.5, 1, wet)).add(0.1)).toVar();
       // In the long heat small streams dry out, and in the deep winter they freeze.

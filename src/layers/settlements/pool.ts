@@ -7,7 +7,7 @@ import { Biome, type Ctx, type Dye, type Placing, type Role, type StylePack } fr
 import { Picked, type Thing } from '../../core/picked';
 import { eyed, sceneUniforms, seedOf, turned, warm, type F, type V3 } from '../../core/shader';
 import { SEEN as OWN, Use, USES } from './basics';
-import { AT, BLOCK, DYED, kindIn, LOST, PAINT, PART, RISES, ROW, STEPS, upTo, useIn, whatOf, WHATS, type Numbers } from './stock';
+import { AT, BLOCK, DYED, kindIn, LOST, PAINT, PART, ROW, STEPS, upTo, useIn, whatOf, WHATS, type Numbers } from './stock';
 import { isBrought, nameOf } from './brought';
 import { brought, forget, shape, type Shape } from './shapes';
 import { skinOf, solidOf, type Skin } from './solid';
@@ -99,13 +99,12 @@ const placing = (pool: Picked): Placing => (p0) => {
   const { uExaggeration } = sceneUniforms, band = attribute<'float'>('aBand', 'float');
   const { ax, az, first, paint, paintFar, lod, t1, use, seed, own, root, size, come, stands } = standing(pool.thing());
   const axes: [V3, V3, V3] = [ax.xyz, vec3(0, ax.w, 0), az.xyz];
-  const rises = use.equal(RISES); // from just under the ground
   // Doors and windows grow each round its own middle, which shapes.ts packs into the brightness.
   const pane = lod.x.lessThan(0).and(use.equal(Use.Wall)), packed = band.sub(2), middle = vec3(floor(packed).add(0.5).div(64).sub(0.5), fract(packed), p0.z);
-  const p = select(pane, mix(middle, p0, size), vec3(p0.x, p0.y, p0.z).mul(select(rises, vec3(1), vec3(select(stands, come, size), size, select(stands, come, size))))) as unknown as V3;
+  const p = select(pane, mix(middle, p0, size), vec3(p0.x, p0.y, p0.z).mul(vec3(select(stands, come, size), size, select(stands, come, size)))) as unknown as V3;
 
   const level = turned(axes, vec3(p.x, 0, p.z)).mul(vec3(1, uExaggeration, 1)).toVar();
-  const up = p.y.mul(ax.w).mul(mix(lod.y, 1, own)).add(mix(lod.z, az.w, own).mul(select(stands, size, come))).sub(select(rises, ax.w.mul(1.05).mul(float(1).sub(size)), 0));
+  const up = p.y.mul(ax.w).mul(mix(lod.y, 1, own)).add(mix(lod.z, az.w, own).mul(select(stands, size, come)));
   const local = level.add(vec3(0, up, 0));
   const dyed = mix(unpacked(abs(paintFar)), unpacked(paint), own).toVar(), wilted = select(paintFar.lessThan(0), uHere.x, 0);
   return {

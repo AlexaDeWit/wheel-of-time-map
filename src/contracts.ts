@@ -265,6 +265,11 @@ export interface StylePack {
   update?(f: Frame): void;
 }
 
+/** The paving at a point of the ground, for a style to draw its stones. Feet along the street, then feet to one side, for the point
+ *  itself and not for an `offset`. `told` is what paving() in core/ways.ts made, and `half` half the street's width. `way` is which way
+ *  it runs, in the scene's x and z. `grain` is how many feet of ground a pixel covers, along and across, and `sight` how far the line
+ *  to the eye goes over the ground while it rises by a foot. It only holds where `stone` shows. */
+export interface Paving { at: Node<'vec2'>; told: Node<'float'>; half: Node<'float'>; way: Node<'vec2'>; grain: Node<'vec2'>; sight: Node<'vec2'> }
 /** One point of ground or water, in the fragment shader. */
 export interface Surface {
   world: Node<'vec2'>;      // miles, wrapped to 1024 so patterns stay precise
@@ -286,7 +291,7 @@ export interface Surface {
    *  `garden` is how much yard or bed there is, what grows in it (Grows in core/ways.ts), and how light that is, 0 to 1.
    *  `stone` is paving whose lightness is known: how much of it, and that times how light it is, 0 to 1. The land itself is the rest. Ask once. `offset` is miles east and north of the point, for a
    *  style whose threads have one colour each. `rough`, from -1 to 1, moves the edge in or out by a foot. */
-  ways?(offset: Node<'vec2'>, rough: Node<'float'>): { lie: Node<'vec4'>; wet: Node<'float'>; stone: Node<'vec2'>; garden: Node<'vec3'> };
+  ways?(offset: Node<'vec2'>, rough: Node<'float'>): { lie: Node<'vec4'>; wet: Node<'float'>; stone: Node<'vec2'>; paving: Paving; garden: Node<'vec3'> };
   viewMiles: Node<'float'>;
   biomeA: Node<'int'>; biomeB: Node<'int'>; biomeMix: Node<'float'>;
   baseColor: Node<'vec3'>;  // biomeColor of A and B, already mixed

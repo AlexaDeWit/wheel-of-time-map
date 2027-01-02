@@ -5,7 +5,7 @@
 // side streets, busy with trade from the harbours. Where the streets run is ours, and so is every house: quarters that lean with the shore
 // near it and turn more freely inland, as if the Ogier had drawn the avenues and the people had filled in the rest.
 import { BRIDGES, east, GROUNDS, inGrounds, inGrove, inHarbour, NORTH, onStreet, SHELLS, SOUTH, SQUARES, SQUARE_FT, STREETS, TOWERS, west } from '../../landmarks/white-tower/plan';
-import { Way } from '../../core/ways';
+import { Cut, paving, Rim, Way } from '../../core/ways';
 import { type Kit } from './kits';
 import { boxOf, toRing, type Market } from './grown';
 import { quilt } from './quilt';
@@ -40,6 +40,9 @@ const NEAR = new Map<number, typeof GREAT>(), GRID = 600, cellOf = (x: number, z
 for (const g of GREAT) for (let u = -2; u <= 2; u++) for (let v = -2; v <= 2; v++) { const k = cellOf(g.x + u * GRID, g.z + v * GRID), l = NEAR.get(k); if (l) l.push(g); else NEAR.set(k, [g]); }
 const land = (x: number, z: number, more: number) => built(x, z) && (NEAR.get(cellOf(x, z)) ?? []).every((g) => Math.hypot(g.x - x, g.z - z) > g.w / 2 + more) && SQUARES.every((s) => Math.max(Math.abs(s.x * MILE - x), Math.abs(s.z * MILE - z)) > SQUARE_FT + more);
 const clear = (x: number, z: number, more: number) => land(x, z, more) && !onStreet(x / MILE, z / MILE, (AVENUE + more) / MILE);
+
+/** The great streets are laid with great paving blocks (TDR 30). That people on foot have smaller stones on both sides, up to the houses, is a guess. */
+const BLOCKS = paving({ light: 0.74, kind: 'block', cut: Cut.White, rim: Rim.Kerb }), WALK = paving({ light: 0.734, kind: 'lattice', rim: Rim.Field });
 
 export function* tarValon(b: Builder, kit: Kit, R: number, plots: Plot[]): Generator<void, { streets: Street[]; floored: typeof built; solid: typeof GREAT; markets: Market[] }> {
   // The great things first, so that no market is laid out on top of them.
@@ -82,10 +85,13 @@ export function* tarValon(b: Builder, kit: Kit, R: number, plots: Plot[]): Gener
       house(b, kit, kit, plot.x, plot.z, plot.turn, plot.w, plot.d, tall);
     },
   });
-  // Some avenues of the plan end inside the Tower grounds. Here each stops under the paving that goes round them.
+  // The houses round a square stand back from it, and its stones go on to their doors.
+  for (const s of SQUARES) b.lanes.push({ pts: [[s.x * MILE - SQUARE_FT - 70, s.z * MILE], [s.x * MILE + SQUARE_FT + 70, s.z * MILE]], width: 2 * SQUARE_FT + 140, way: Way.Paved, square: true, lonely: true, stone: WALK });
+  // Some avenues of the plan end inside the Tower grounds. Here each stops under the paving that goes round them. Both its ends
+  // have to lie on the city's ground, or nothing of it would be painted.
   for (const [ax, az, bx, bz] of STREETS) {
-    const pts = Array.from({ length: 65 }, (_, i): P2 => [(ax + ((bx - ax) * i) / 64) * MILE, (az + ((bz - az) * i) / 64) * MILE]).filter(([x, z]) => !inGrounds(x / MILE, z / MILE, BAND / 2 / MILE) && !inGrove(x / MILE, z / MILE));
-    if (pts.length > 1) b.lane([pts[0], pts[pts.length - 1]], AVENUE * 2.6, Way.Trodden, false, true);
+    const pts = Array.from({ length: 401 }, (_, i): P2 => [(ax + ((bx - ax) * i) / 400) * MILE, (az + ((bz - az) * i) / 400) * MILE]).filter(([x, z]) => built(x, z) && !inGrounds(x / MILE, z / MILE, BAND / 2 / MILE) && !inGrove(x / MILE, z / MILE));
+    if (pts.length > 1) for (const [width, stone] of [[AVENUE * 2.6, WALK], [AVENUE * 1.5, BLOCKS]] as const) b.lanes.push({ pts: [pts[0], pts[pts.length - 1]], width, way: Way.Paved, stone, worn: true, ...(stone === WALK && { lonely: true }) });
   }
   yield* shiningWalls(b);
   yield* towerGrounds(b);

@@ -197,14 +197,17 @@ Cairhien (`src/kits/cairhien/`) proves towers and palaces that go up in steps. `
 - **Ruins** keep only the lowest storey of a stack, broken: what stood on it is gone.
 
 ## Streets
-`src/kits/streets/` paves and furnishes a street for any people. On the map, `src/layers/settlements/paved.ts` says which streets of which town have stones (`TOLD`: what the books say of a single town), and `laying.ts` lays them on `Town.streets` and puts things along them. A planned street can say `way`, `quarter` and `open` (a strip for trees) itself. At a crossing the widest street runs through, and the others stop at its edge. A district gets its stones only within about a thousand feet, and they come up out of the ground, so the land's own road has to have their colour.
+`src/kits/streets/` furnishes a street for any people and says how it is paved. On the map, `src/layers/settlements/paved.ts` says which streets of which town have stones (`TOLD`: what the books say of a single town), and `laying.ts` puts stalls, lamps and benches along `Town.streets`. A planned street can say `way`, `quarter` and `open` (a strip for trees) itself. At a crossing the widest street runs through.
+
+**No paving stone on the map is a model.** The ground's own shader draws them (`src/styles/woven/paving.ts`), level with the land beside them, from a town's far side down to the joints at your feet. Each way carries its paving as one number: `paving({ kind, light, wear, cut, rim })` in `src/core/ways.ts`. Give a floor of your own `rim: Rim.Field`, and its courses go by the town's middle, so that pieces of one floor fit. Only what one sees from the side is a real shape, such as a step or the edge of a terrace. Real stones remain in the gallery, where one stands a foot away from a sample.
+
+**A court or a square round a building** is a `strip` of paving in its recipe, at the foot of it. `Builder.build()` in `settlements/plan.ts` paints it on the land. A flat sheet would keep the level of the building's middle, and on a hill it would hang in the air.
 
 - `street(b, { people, quarter, line, width, life })` does all of it: `people.ts` says what each people lays for each quarter and what stands there, with its sources. `pave()` and `field()` in `lay.ts` lay only the stones, along a line or over a square. Both give back the corners of every piece, which the tests use.
 - `THINGS` in `things.ts` is everything that can stand by a street, each with the ground it takes. Market places in the towns use the same list, and `pen` (hurdles with sheep, goats or pigs in them) stands only there.
-- There is no slab. Each stone stands half a foot deep in the land's own dirt road, which shows in the joints. Nothing may lie in the plane of the ground, or it flickers. Stones keep 1.5 ft inside the road's edge with a kerb and 3 ft without, since that edge wanders.
-- Any bed fits beside any other of its kind, and after half a turn: courses stick out at the sides by turns, by the same amount in every bed. In a bend each lane has its own number of single courses. `fan` runs in waves and needs a straight street: in a bend `sett` takes its place.
-- Stones go long before they are too small to see, and then the land's own road has to carry their colour.
-- On a slope, `apart` gives each thing along the street its own ground. Each piece of paving is a part that `rises` (`Part` in `settlements/plan.ts`): it is seated by itself and leans as the ground does.
+- In the gallery there is no slab either. Each stone stands half a foot deep in the land's own dirt road, which shows in the joints. Nothing may lie in the plane of the ground, or it flickers. Stones keep 1.5 ft inside the road's edge with a kerb and 3 ft without, since that edge wanders.
+- Any bed fits beside any other of its kind, and after half a turn: courses stick out at the sides by turns, by the same amount in every bed. In a bend each lane has its own number of single courses.
+- On a slope, `apart` gives each thing along the street its own ground.
 - A sample's id starts with `street-`, so that it can't hide a building of the catalogue.
 
 ## Yards and wings

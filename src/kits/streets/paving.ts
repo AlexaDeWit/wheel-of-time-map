@@ -1,9 +1,11 @@
-// Paving as real stones, each standing in the ground by itself. There is no slab under them: the land's own road shows in
+// Paving as real stones, for the gallery, where one looks at it from a foot away. On the map the ground's own shader draws the
+// same kinds (src/styles/woven/paving.ts), level with the land. Here each stone stands in the ground by itself. There is no slab under them: the land's own road shows in
 // the joints, and where a stone is missing. So nothing lies in the plane of the ground, and nothing can flicker against it.
 //
 // A bed is a piece of paving, `w` across the street and `d` along it. The stones at its sides stick out in one course and
 // draw back in the next, by the same amount in every piece of its kind. So neighbours lock together like the teeth of a
 // zip, any piece fits beside any other, and it still fits after half a turn. lay.ts puts them down along a street.
+import type { Course } from '../../core/ways';
 import type { Form, Forms } from '../format';
 import { chance, type Model, type V } from '../model';
 
@@ -21,8 +23,8 @@ interface Kind {
   round?: true;
   /** How unlike each other they are, 0 to 1: in width, height and edges. */
   rough: number;
-  /** Each course swings back and forth by so many feet. Such a bed can't be turned round. */
-  swing?: number;
+  /** Darker stones cross in a lattice. */
+  crossed?: true;
   /** How far the end of a course stands out from the side of the bed, as a share of one stone: TOOTH if not given. */
   teeth?: number;
 }
@@ -31,13 +33,14 @@ export const KINDS = {
   pebble: { about: 'Small rounded stones, for paths on foot', w: 6, d: 4, rows: 10, per: 13, rise: 0.16, joint: 0.02, round: true, rough: 0.7 },
   fist: { about: 'Roughly squared blocks the size of two fists', w: 8, d: 6, rows: 10, per: 11, rise: 0.24, joint: 0.09, rough: 0.75 },
   sett: { about: 'Granite cut to one size and laid in straight courses', w: 8, d: 6, rows: 12, per: 10, rise: 0.17, joint: 0.06, rough: 0.2 },
-  fan: { about: 'Small cut stones whose courses run in waves', w: 8, d: 6, rows: 12, per: 11, rise: 0.17, joint: 0.06, rough: 0.2, swing: 0.9 },
+  lattice: { about: 'Small cut stones with a lattice of darker ones', w: 8, d: 6, rows: 12, per: 11, rise: 0.17, joint: 0.06, rough: 0.2, crossed: true },
   brick: { about: 'Hard bricks on edge', w: 8, d: 5, rows: 14, per: 10, rise: 0.14, joint: 0.045, rough: 0.12 },
   flag: { about: 'Flagstones a stride long, no two alike', w: 10, d: 8, rows: 4, per: 4, rise: 0.16, joint: 0.11, rough: 0.55 },
   block: { about: 'Great blocks that hardly leave a joint', w: 12, d: 12, rows: 4, per: 3, rise: 0.2, joint: 0.09, rough: 0.12 },
   broad: { about: 'The broad slabs of the great roads of the past', w: 15, d: 12, rows: 2, per: 3, rise: 0.3, joint: 0.16, rough: 0.3 },
-} satisfies Record<string, Kind>;
-export type Paving = keyof typeof KINDS;
+} satisfies Record<Course, Kind>;
+/** The ground's shader draws the same kinds: see COURSES in core/ways.ts. */
+export type Paving = Course;
 
 /** How deep stones go into the earth, so that their feet are hidden on a slope. */
 const DEEP = 0.5;
@@ -46,11 +49,11 @@ const TOOTH = 0.22;
 
 interface Stone { /** Seen from above, anticlockwise from the near left. */ at: [number, number][]; high: number[]; tone: number }
 /** The stones of a bed. `salt` makes each bed its own. */
-export function stones({ w, d, rows, per, rise, joint, rough, swing = 0, teeth = TOOTH }: Kind, salt: number, state: State): Stone[] {
+export function stones({ w, d, rows, per, rise, joint, rough, crossed, teeth = TOOTH }: Kind, salt: number, state: State): Stone[] {
   const out: Stone[] = [], deep = d / rows, size = w / per, wear = state === 'whole' ? 0.35 : state === 'worn' ? 1 : 1.7;
   const few = rows * per < 24, holes = state === 'broken' ? (few ? 1 : 2) : 0, hole = Array.from({ length: holes }, (_, k) => ({ x: (chance(salt + k, 201) - 0.5) * w * 0.7, z: (chance(salt + k, 202) - 0.5) * d * 0.7, r: (0.17 + 0.13 * chance(salt + k, 203)) * Math.min(w, d) }));
   // Where courses meet. They waver together, and are straight at the sides of the bed, where the next one goes on.
-  const line = (j: number, x: number) => -d / 2 + j * deep + (swing ? swing * Math.cos((x / w) * 2 * Math.PI) : 0) + (j > 0 && j < rows && !swing ? rough * 0.13 * deep * Math.sin((x / w) * 2 * Math.PI * (1 + (j % 3))) : 0);
+  const line = (j: number, x: number) => -d / 2 + j * deep + (j > 0 && j < rows ? rough * 0.13 * deep * Math.sin((x / w) * 2 * Math.PI * (1 + (j % 3))) : 0);
   for (let j = 0; j < rows; j++) {
     const from = -w / 2 + (j % 2 ? 1 : -1) * teeth * size, n = Math.max(1, per + (rough > 0.4 && j % 3 === 1 ? 1 : 0) - (rough > 0.4 && j % 4 === 2 ? 1 : 0));
     const wide = Array.from({ length: n }, (_, i) => 1 + rough * 0.75 * (chance(i + salt * 17, j + 60) - 0.5)), all = wide.reduce((a, b) => a + b, 0);
@@ -64,7 +67,7 @@ export function stones({ w, d, rows, per, rise, joint, rough, swing = 0, teeth =
         const e = 1 - loose * 0.12, dx = (px - cx) * e, dz = (pz - cz) * e;
         return [cx + dx * Math.cos(turn) - dz * Math.sin(turn) + skew(10 + k) * (k === 0 || k === 3 ? 1 : -1) * Math.sign(skew(10 + k) || 1), cz + dx * Math.sin(turn) + dz * Math.cos(turn)];
       });
-      out.push({ at: pts, high: [4, 5, 6, 7].map(tip).map((h) => Math.max(0.06, h)), tone: 1 + (0.09 + 0.16 * rough) * (c(9) - 0.5) * 2 });
+      out.push({ at: pts, high: [4, 5, 6, 7].map(tip).map((h) => Math.max(0.06, h)), tone: (1 + (0.09 + 0.16 * rough) * (c(9) - 0.5) * 2) * (crossed && Math.abs(Math.abs(2 * cx / w) + Math.abs(2 * cz / d) - 1) < 0.11 ? 0.7 : 1) });
     }
   }
   return out;
@@ -104,7 +107,7 @@ const EDGE = 0.1;
 const STRETCH = [1.35, 1, 1.45] as const;
 const bed = (kind: Kind, salt: number, state: State): Form => ({ size: [kind.w, kind.rise, kind.d], stretch: STRETCH, differs: EDGE, fine: (m) => fine(m, kind, salt, state), plain: (m) => plain(m, kind, salt, state) });
 /** One course with straight sides, for bends, where each lane has its own number of them. */
-const course = (kind: Kind, salt: number): Form => bed({ ...kind, rows: 1, d: kind.d / kind.rows, swing: undefined, teeth: 0 }, salt, 'whole');
+const course = (kind: Kind, salt: number): Form => bed({ ...kind, rows: 1, d: kind.d / kind.rows, crossed: undefined, teeth: 0 }, salt, 'whole');
 
 /** Each kind of paving: two whole beds, two worn, one broken, and courses for bends. */
 export const paving: Forms = Object.fromEntries((Object.entries(KINDS) as [Paving, Kind][]).flatMap(([name, kind], i) => [

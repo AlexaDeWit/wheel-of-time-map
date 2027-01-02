@@ -53,7 +53,7 @@ import { isStony, SOOT, SOOTY } from '../../kits/burnt';
 import { burnsAt, fateOf, statusOf, type Fate } from '../../story/towns';
 import { stateOf } from '../../story/changes';
 import type { When } from '../../story/when';
-import { Way } from '../../core/ways';
+import { Cut, paving, Rim, Way } from '../../core/ways';
 import { hold } from './hold';
 import { kinsFarm } from './kins-farm';
 import { tuathaanCamp } from './tuathaan-camp';
@@ -68,8 +68,8 @@ import { CLOSE, wallToWall } from './rows';
 import { Plotted, type Box } from './plotted';
 import { goRound, ruled, ruledWidth, scattered, shareOut, type Goods } from './squares';
 import { boxOf, deal, grown, inRing, over, roadsOf, toRing, type Block, type Market } from './grown';
-import { lightOf, madeOf, peopleOf, SQUARE, stonesIn, LIVES } from './paved';
-import { covers, type Lane } from './paint';
+import { toldOf, madeOf, peopleOf, SQUARE, stonesIn, LIVES } from './paved';
+import { covers, LIES, type Lane } from './paint';
 import { foregate, granaries } from './foregate';
 import { alleys, faceTerraces, fronts, terracedMarkets, terracedStreets } from './terraces';
 
@@ -84,7 +84,7 @@ export interface Part {
   order: number;
   /** Part of a house in `homes`, which close.ts draws in full near by. */
   home?: boolean;
-  /** Of a paved square where nobody sells: which way its stones lie, in rows out from the town's centre. Lanes in it that say how light their stones are make a pattern. */
+  /** Of a paved square: nobody sells there. Lanes over it that say what stones they have make a pattern. */
   bare?: number;
   /** 0 to 1: which of a style's dyes it takes, and how soon it shows. Without one it comes from its place. */
   seed?: number;
@@ -98,8 +98,6 @@ export interface Part {
   root?: Root;
   /** The same for what it takes the place of. */
   from?: Root;
-  /** Close by only: it comes up out of the ground at its full width, and leans as the ground does. */
-  rises?: true;
 }
 /** Feet from the town's centre. */
 export interface Root { readonly x: number; readonly z: number }
@@ -144,7 +142,7 @@ export interface Town {
   urban: boolean;
   /** Are there garden beds wherever nothing else lies? */
   beds: boolean;
-  /** How light the stones of its squares are, if it is known. */
+  /** The stones of its squares, if they are known, as paving() in core/ways.ts tells them. */
   stone?: number;
   /** Its market places, and the greens of villages, where no house stands. */
   markets?: readonly Market[];
@@ -199,7 +197,7 @@ class Ground {
 }
 
 export interface Street { pts: P2[]; width: number; canal: boolean; /** Dirt, if it doesn't say. */ way?: Way; /** Feet of ground to each house, from the street back, how much wider than usual the gaps between them are, and what share of the street has only gardens. */ deep?: number; gap?: number; bare?: number; /** Feet of grass down its middle. */ open?: number;
-  /** The quarter whose paving it has: see paved.ts. */ quarter?: Quarter; /** Do its houses stand a few to a row? */ short?: boolean; /** How light its stones are, 0 to 1, for the land to have their colour from afar. */ stone?: number }
+  /** The quarter whose paving it has: see paved.ts. */ quarter?: Quarter; /** Do its houses stand a few to a row? */ short?: boolean; /** Its stones, as paving() in core/ways.ts tells them. */ stone?: number }
 
 /** The road that leaves town in this direction, if one does. */
 export function armOf({ arms = [] }: Setting, heading: number): P2[] | undefined {
@@ -212,6 +210,8 @@ export class Builder {
   readonly parts: Part[] = [];
   readonly homes: Home[] = [];
   readonly lanes: Lane[] = [];
+  /** What lies round the buildings of the kits, over every road. */
+  readonly floors: Lane[] = [];
   readonly details: Part[] = [];
   readonly insides: Inside[] = [];
   readonly pits: Pit[] = [];
@@ -251,10 +251,26 @@ export class Builder {
       let root = feet.get(foot);
       if (!root) feet.set(foot, (root = { x: x + foot!.x * c - foot!.z * s, z: z + foot!.x * s + foot!.z * c }));
       if (p.rooms) { this.insides.push({ id: p.rooms, x: x + p.x * c - p.z * s, z: z + p.x * s + p.z * c, turn: p.turn + turn, up: p.up }); continue; }
+      if (isOutside(p)) { this.floors.push(...floorsIn(p, x + p.x * c - p.z * s, z + p.x * s + p.z * c, p.turn + turn)); continue; }
       const q: Part = { ...p, x: x + p.x * c - p.z * s, z: z + p.x * s + p.z * c, turn: p.turn + turn, root };
       if (p.seen && p.seen < BIG) this.details.push({ ...q, use: Use.Wall, seen: Math.min(p.seen, SEEN) }); else this.parts.push({ ...q, use: Use.Mark, seen: p.seen || undefined });
     }
   }
+}
+
+/** Paving round a building. A building stands on one level, and the land beside it need not: the square before the palace of Caemlyn
+ *  once hung nine feet over its hill. So on the map such a floor is painted on the land, and only the gallery lays it as a sheet. */
+const isOutside = (p: Placed) => !p.foot && p.up < 0.2 && p.w * p.d > 400 && (p.shape === 'strip' ? LIES.has(p.mat) || /^(stone|whitestone)/.test(p.mat) : /:(paving-rings|setts)$/.test(p.shape));
+/** What such a court is paved with, if it isn't the town's own stones. */
+const PALE = paving({ light: 0.66, kind: 'block', rim: Rim.Field }), SETTS = paving({ light: 0.55, kind: 'fist', rim: Rim.Field }), WHITE = paving({ light: 0.9, kind: 'block', cut: Cut.White, rim: Rim.Field });
+const LIGHT = paving({ light: 0.92, kind: 'block', rim: Rim.Field }), RINGS = [1, 0.8, 0.58, 0.34] as const;
+function floorsIn(p: Placed, x: number, z: number, turn: number): Lane[] {
+  const way = LIES.get(p.mat)?.way ?? Way.Paved, across = Math.min(p.w, p.d), dir = p.w >= p.d ? turn : turn + Math.PI / 2;
+  const lane = (run: number, width: number, more: Partial<Lane>): Lane => { const u = Math.max(0.5, run) * Math.cos(dir), v = Math.max(0.5, run) * Math.sin(dir); return { pts: [[x - u, z - v], [x + u, z + v]], width, way, over: true, lonely: true, ...more }; };
+  // An oval of paving, in rings of lighter and darker stone.
+  if (p.shape.endsWith('rings')) return RINGS.map((k, i) => lane(((Math.max(p.w, p.d) - across) / 2) * k, across * k, { stone: i % 2 ? PALE : LIGHT }));
+  const stone = p.shape.endsWith('setts') ? SETTS : p.mat.startsWith('whitestone') ? WHITE : p.mat.startsWith('stone') ? PALE : undefined;
+  return [lane(Math.max(p.w, p.d) / 2, across, { square: true, ...(stone && { stone }) })];
 }
 
 /** What looks this big, in feet, needn't wait for its district to come near. A stedding has thousands of mounds, and from ten miles off none shows. */
@@ -813,7 +829,7 @@ export function* planSteps(place: Place, set: Setting, R = radiusFt(place)): Gen
 function* layOut(place: Place, set: Setting, R: number): Generator<void, Town> {
   const mine = own[place.id] ?? {}, base: Kit = kits[cultureOf(place)], dress = dressOf(place, set.now), kit: Kit = { ...base, ...lookOf(dress), ...mine.kit, dress };
   const rng = seeded(hashText(place.id)), ruined = place.type === 'ruin' || place.status === 'ruined' || place.status === 'destroyed';
-  const plots: Plot[] = [], b = new Builder(rng, set, R * (isDrawn(place) || charts[place.id]?.across ? 2.2 : 1.45)), done = (streets: Street[] = [], urban = false, stand?: P2, inner?: (x: number, z: number) => boolean, markets?: readonly Market[]): Town => ({ markets: markets?.map((m) => { const stones = stonesIn(place, SQUARE); return { ...m, way: !urban ? undefined : stones && !SOFT.has(m.sells!) ? Way.Paved : Way.Trodden, stone: lightOf(stones) }; }), radius: R, parts: mixed(b.parts, rng), details: b.details, insides: b.insides, homes: b.homes, streets: madeOf(place, streets, inner), stone: lightOf(stonesIn(place, SQUARE)), lanes: b.lanes.map((l) => (l.way === Way.Paved && l.stone === undefined ? { ...l, ...madeOf(place, [{ ...l, canal: false }], inner)[0] } : l)), pits: b.pits, blocked: set.blocked, trees: set.trees, free: (x, z, w, d, turn) => b.ground.free(x, z, w, d, turn), urban, beds: urban, stand, named: plots, ...(b.dances && { dances: b.dances }) });
+  const plots: Plot[] = [], b = new Builder(rng, set, R * (isDrawn(place) || charts[place.id]?.across ? 2.2 : 1.45)), done = (streets: Street[] = [], urban = false, stand?: P2, inner?: (x: number, z: number) => boolean, markets?: readonly Market[]): Town => ({ markets: markets?.map((m) => { const stones = stonesIn(place, SQUARE); return { ...m, way: !urban ? undefined : stones && !SOFT.has(m.sells!) ? Way.Paved : Way.Trodden, stone: toldOf(stones) }; }), radius: R, parts: mixed(b.parts, rng), details: b.details, insides: b.insides, homes: b.homes, streets: madeOf(place, streets, inner), stone: toldOf(stonesIn(place, SQUARE)), lanes: [...b.lanes, ...b.floors].map((l) => (l.way === Way.Paved && l.stone === undefined ? { ...l, ...madeOf(place, [{ ...l, canal: false }], inner)[0] } : l)), pits: b.pits, blocked: set.blocked, trees: set.trees, free: (x, z, w, d, turn) => b.ground.free(x, z, w, d, turn), urban, beds: urban, stand, named: plots, ...(b.dances && { dances: b.dances }) });
 
   const fate = set.fate ?? fateOf(place.id, set.now);
   b.shells = !!fate.walls;
@@ -825,7 +841,7 @@ function* layOut(place: Place, set: Setting, R: number): Generator<void, Town> {
   if (place.id === 'tar-valon') { const { streets, markets, ...rest } = yield* tarValon(b, kit, R, plots); return { ...done(streets, true, undefined, undefined, markets), ...rest, free: () => false, beds: false, blocked: () => false }; }
   if (stateOf(place.id, set.now) === 'gone' && place.id !== 'black-tower') return done();
   if (place.id === 'shadar-logoth') { const { streets, stand } = yield* shadarLogoth(b); return { ...done(streets, true, stand), free: () => false, beds: false }; } // no gardens between the houses
-  if (place.id === 'rhuidean') { const { streets, stand } = yield* rhuidean(b); return { ...done(streets, false, stand), streets, lanes: b.lanes, free: () => false }; }
+  if (place.id === 'rhuidean') { const { streets, stand } = yield* rhuidean(b); return { ...done(streets, false, stand), streets, lanes: [...b.lanes, ...b.floors], free: () => false }; }
   if (place.id === 'seven-towers') { const { stand, clear } = yield* sevenTowers(b); return { ...done([], false, stand), clear }; }
   if (place.id === 'salidar') { const { stand, clear } = yield* salidar(b); return { ...done([], false, stand), clear }; }
   if (place.id in LONE) { const { stand, clear, streets = [], posts } = yield* lone(b, place.id); return { ...done(streets, false, stand), clear, posts }; }

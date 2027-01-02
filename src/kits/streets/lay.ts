@@ -23,8 +23,6 @@ export interface Stones {
 /** How much room a street leaves between its own edge and its stones, in feet: the land's roads have edges that wander. A kerb
  *  hides that, and a lane is too narrow to give much away. */
 export const inside = (width: number, kerb: boolean) => Math.min(kerb ? 1.5 : 3, width * 0.11);
-/** Courses that run in waves reach this far over the ends of their bed. */
-const WAVE = 1;
 /** How large a detail a bed is, in feet, by how large its stones are, and kerbs: it is gone long before its stones would be too fine to see, and then the land's own road shows. */
 const seenOf = (k: { w: number; per: number }) => 0.85 + (0.35 * k.w) / k.per, SEEN = 1.1;
 /** Most that a bed may gape on the outside of a bend, in feet. More than that, and courses are laid one by one. */
@@ -104,8 +102,8 @@ export class Line {
     return { x: q.x - Math.sin(q.way) * right, z: q.z + Math.cos(q.way) * right, turn: q.way + (right > 0 ? Math.PI : 0) };
   }
 }
-/** Which bed to lay, by how worn the street is. */
-const bedOf = (b: Raise, wear: number) => { const t = b.rng(); return t < wear * wear * 0.75 ? 'broken' : t < wear * 1.15 ? (b.rng() < 0.5 ? 'worn' : 'worn-b') : b.rng() < 0.5 ? 'a' : 'b'; };
+/** Which bed to lay, by how worn the street is. One that is looked after has no holes. */
+const bedOf = (b: Raise, wear: number) => { const t = b.rng(); return t < (wear - 0.25) * 0.6 ? 'broken' : t < wear * 1.15 ? (b.rng() < 0.5 ? 'worn' : 'worn-b') : b.rng() < 0.5 ? 'a' : 'b'; };
 const grow = (b: Raise, x: number, z: number, w: number, d: number, turn: number) => b.put('weeds', 'leaf', x, 0, z, { size: [Math.min(16, Math.max(6.3, w)), undefined, Math.min(12.8, Math.max(5, d))], turn, seen: 0.6, shade: 0.9 });
 /** One piece laid: its corners on the ground, for whoever checks that none lie over each other. */
 export type Laid = readonly P2[];
@@ -115,9 +113,7 @@ export type Left = (x: number, z: number, kerb: boolean) => boolean;
 /** Paves a street. Gives back the pieces. What `left` leaves out changes nothing about the rest. */
 export function pave(b: Raise, line: readonly P2[] | Line, width: number, stones: Stones, left?: Left): Laid[] {
   const way = line instanceof Line ? line : new Line(line, width);
-  // Waves only fit one another on a straight street. In a bend the same stones lie in plain courses.
-  if (stones.kind === 'fan' && way.bends) return pave(b, way, width, { ...stones, kind: 'sett' }, left);
-  const { kind, mat, shade = 1, wear = 0.2, kerb, drain, open = drain ? 1.8 : 0, weeds = 0 } = stones, k = KINDS[kind], full = width - 2 * inside(width, !!kerb), ends = kind === 'fan' ? WAVE : 0;
+  const { kind, mat, shade = 1, wear = 0.2, kerb, drain, open = drain ? 1.8 : 0, weeds = 0 } = stones, k = KINDS[kind], full = width - 2 * inside(width, !!kerb);
   const out: Laid[] = [], side = open ? (full - open) / 2 : full, rim = kerb ? 0.95 : 0;
   // Lanes of beds side by side. An open middle has lanes on both sides, and its own kerbs.
   const inner = open && kerb && !drain ? rim : 0, room = side - rim - inner, lanes = Math.max(1, Math.round(room / k.w)), one = room / lanes, mids: number[] = [];
@@ -139,10 +135,10 @@ export function pave(b: Raise, line: readonly P2[] | Line, width: number, stones
     out.push(([[-one, -d], [one, -d], [one, d], [-one, d]] as const).map(([u, v]): P2 => [x + (u * c - v * q) / 2, z + (u * q + v * c) / 2]));
     if (green) grow(b, x, z, one, d, turn + half);
   };
-  const last = way.length - ends, short = k.d / k.rows;
-  for (const { from, to: till, bent } of way.runs(ends, last, k.d * 0.72, GAPE / (k.d * one))) {
+  const short = k.d / k.rows;
+  for (const { from, to: till, bent } of way.runs(0, way.length, k.d * 0.72, GAPE / (k.d * one))) {
     // Whole beds side by side where it runs straight enough. In a bend each lane has as many courses as it has room for.
-    if (!bent) { const many = Math.max(1, Math.round((till - from) / k.d)), step = (till - from) / many; for (let i = 0; i < many; i++) for (const to of mids) put(bedOf(b, wear), from + i * step, from + (i + 1) * step, to, k.d, !('swing' in k) && b.rng() < 0.5 ? Math.PI : 0); continue; }
+    if (!bent) { const many = Math.max(1, Math.round((till - from) / k.d)), step = (till - from) / many; for (let i = 0; i < many; i++) for (const to of mids) put(bedOf(b, wear), from + i * step, from + (i + 1) * step, to, k.d, b.rng() < 0.5 ? Math.PI : 0); continue; }
     for (const to of mids) {
       const room = way.inLane(till, to) - way.inLane(from, to), many = Math.max(1, Math.round(room / short)), ends: number[] = [from];
       for (let i = 1; i < many; i++) { let lo = ends[i - 1], hi = till; for (let j = 0; j < 26; j++) { const mid = (lo + hi) / 2; if (way.inLane(mid, to) - way.inLane(from, to) < (i * room) / many) lo = mid; else hi = mid; } ends.push(hi); }
@@ -168,10 +164,9 @@ export function rim(b: Raise, x: number, z: number, w: number, d: number, mat: M
 }
 /** Paves a square or a yard, w along x by d along z. `but` says what stays open, such as the foot of a fountain. */
 export function field(b: Raise, x: number, z: number, w: number, d: number, { kind, mat, shade = 1, wear = 0.2, weeds = 0 }: Stones, but: (x: number, z: number, w: number, d: number) => boolean = () => false): Laid[] {
-  if (kind === 'fan') d -= 2 * WAVE;
   const k = KINDS[kind], nx = Math.max(1, Math.round(w / k.w)), nz = Math.max(1, Math.round(d / k.d)), one = w / nx, deep = d / nz, out: Laid[] = [];
   for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) {
-    const px = x - w / 2 + (i + 0.5) * one, pz = z - d / 2 + (j + 0.5) * deep, half = !('swing' in k) && b.rng() < 0.5 ? Math.PI : 0, bed = bedOf(b, wear), tone = shade * (0.96 + 0.08 * b.rng()), green = b.rng() < weeds;
+    const px = x - w / 2 + (i + 0.5) * one, pz = z - d / 2 + (j + 0.5) * deep, half = b.rng() < 0.5 ? Math.PI : 0, bed = bedOf(b, wear), tone = shade * (0.96 + 0.08 * b.rng()), green = b.rng() < weeds;
     if (but(px, pz, one, deep)) continue; // and nothing changes about the rest
     b.put(`${kind}-${bed}`, mat, px, 0, pz, { size: [one, undefined, deep], turn: half, seen: seenOf(k), shade: tone });
     if (green) grow(b, px, pz, one, deep, half);

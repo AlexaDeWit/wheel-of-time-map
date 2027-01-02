@@ -16,7 +16,22 @@ export const PIT = 6 * 16;
 /** What `Filled.shapes` calls one, in place of its way. */
 export const HOLE = 7;
 /** `square` ends stop at the line's ends, others are round. What is `over` lies over every road. */
-export const codeOf = (way: Way, { square = false, over = false, stone = 0 } = {}) => (over ? 5 : way) * 16 + (square ? 8 : 0) + way + (way === Way.Paved ? Math.round(Math.min(0.98, stone) * 64) / 128 : 0);
+export const codeOf = (way: Way, { square = false, over = false, stone = 0 } = {}) => (over ? 5 : way) * 16 + (square ? 8 : 0) + way + (way === Way.Paved ? stone / TOLD : 0);
+
+/** The kinds of paving, as src/kits/streets/paving.ts describes them. The shader knows each by its number. */
+export const COURSES = ['cobble', 'pebble', 'fist', 'sett', 'lattice', 'brick', 'flag', 'block', 'broad'] as const;
+export type Course = (typeof COURSES)[number];
+/** What its stones are cut from, where how light they are doesn't say it. */
+export const enum Cut { Gray, White, Yellow }
+/** What lies along a street's stones: nothing, kerbs, a drain down the middle. `Field` is for a square: its courses go by the town's middle and not by its own, so that pieces of one floor fit. */
+export const enum Rim { None, Kerb, Drain, Field }
+/** Paving as one whole number below 65,536, for `stone` in codeOf. `light` is 0 to 1, and `wear` runs from 0, new, to 1, broken. 0 stands for stones of which nothing is known. */
+export const paving = ({ light, kind, wear = 0, cut = Cut.Gray, rim = Rim.None }: { light: number; kind: Course; wear?: number; cut?: Cut; rim?: Rim }) =>
+  Math.min(63, Math.max(1, Math.round(light * 64))) * 1024 + COURSES.indexOf(kind) * 64 + Math.min(3, Math.round(wear * 3.4)) * 16 + cut * 4 + rim;
+/** By this a paving is divided to go into a code. It stays under a half, or it would count as the next kind of way. */
+export const TOLD = 131072;
+/** The same paving as the floor of a square: no kerbs. Small stones would be lost on a great one. */
+export const asField = (stone: number, across: number) => (stone ? (stone & ~3 & (across > 260 ? ~(15 * 64) : ~0)) + (across > 260 ? COURSES.indexOf('block') * 64 : 0) + Rim.Field : 0);
 
 /** What grows in a garden: grass, one of four beds, bare earth, or ashes. */
 export const enum Grows { Grass, Crops, Greens, Herbs, Roots, Bare, Ash }
@@ -47,8 +62,10 @@ export const N = 128;
 export const WINDOWS = [{ cell: 256, least: 0, fringe: 16, room: 140_000, refs: 500_000 }, { cell: 2048, least: 50, fringe: 90, room: 12_000, refs: 24_000 }] as const;
 /** In `Filled.lists`, where the lists begin. Before them stand two numbers a cell: where its own begins, and how long it is. */
 export const LISTS = N * N * 2;
-/** Numbers a shape in `Filled.shapes`: its ends, half its width in miles, its way, has it square ends, and is it also in the far window? */
+/** Numbers a shape in `Filled.shapes`: its ends, half its width in miles, its way, and where its paving starts, in feet along it and across.
+ *  AHEAD is added to those two, and then their signs say: has it square ends, and is it also in the far window? */
 export const MADE = 8;
+export const AHEAD = 65536;
 /** Miles over which narrow ways give out. Country roads come in as lines before that: see roads/index.ts. */
 export const GONE = [1.9, 2.25] as const;
 /** The most shapes in a cell that count. A phone would stall on more. */
@@ -68,7 +85,7 @@ export function layWays(sheet: Sheet): () => void {
 export interface Filled { lists: Uint32Array; shapes: Float32Array; /** Shapes, and what the lists hold together. */ n: number; refs: number; /** The most in one cell, before any were left out. */ most: number }
 /** Sorts shapes into the cells of a window whose north-west corner is `corner`. Pure, in small steps. */
 export function* fill(out: Filled, corner: XY, window: (typeof WINDOWS)[number], from: Iterable<Sheet>, lap: number): Generator<void, void> {
-  const { cell, least, fringe, room, refs } = window, side = N * cell, found: number[][] = [[], [], [], [], [], [], []];
+  const { cell, least, fringe, room, refs } = window, side = N * cell, found: number[][] = [[], [], [], [], [], [], []], put = 8;
   let seen = 0;
   for (const s of from) {
     let east = s.pos[0] - corner[0];
@@ -76,24 +93,27 @@ export function* fill(out: Filled, corner: XY, window: (typeof WINDOWS)[number],
     const x0 = east * FEET_PER_MILE, z0 = (corner[1] - s.pos[1]) * FEET_PER_MILE, far = s.reach * FEET_PER_MILE + fringe;
     if (x0 < -far || z0 < -far || x0 > side + far || z0 > side + far) continue;
     const list = typeof s.shapes === 'function' ? (s.shapes = s.shapes()) : s.shapes;
-    for (let i = 0; i < list.length; i += SHAPE) {
+    for (let i = 0, run = 0; i < list.length; i += SHAPE) {
       if (++seen % 2000 === 0) yield;
+      // The next stretch of a street goes on with the courses of the last one. A floor's go by the sheet's middle.
+      const on = i > 0 && list[i] === list[i - 4] && list[i + 1] === list[i - 3] && list[i + 5] === list[i - 1];
+      run = on ? run + Math.hypot(list[i - 4] - list[i - 6], list[i - 3] - list[i - 5]) : 0;
       const half = list[i + 4], r = half + fringe;
       if (half * 2 < least || (least && isNear(list[i + 5]))) continue;
       const ax = x0 + list[i], az = z0 + list[i + 1], bx = x0 + list[i + 2], bz = z0 + list[i + 3];
       if (Math.max(ax, bx) < -r || Math.max(az, bz) < -r || Math.min(ax, bx) > side + r || Math.min(az, bz) > side + r) continue;
-      found[list[i + 5] >> 4].push(ax, az, bx, bz, half, list[i + 5]);
+      found[list[i + 5] >> 4].push(ax, az, bx, bz, half, list[i + 5], ...(isPaved(list[i + 5]) ? startOf(list, i, run) : NOWHERE));
     }
   }
   // Should there ever be too many, the lowest go.
-  const all = new Float64Array(Math.min(room * SHAPE, found.reduce((n, f) => n + f.length, 0)));
+  const all = new Float64Array(Math.min(room * put, found.reduce((n, f) => n + f.length, 0)));
   for (let k = found.length - 1, end = all.length; k >= 0 && end > 0; end -= found[k--].length) {
     yield;
     all.set(found[k].length > end ? found[k].slice(-end) : found[k], Math.max(0, end - found[k].length));
   }
   const count = new Uint32Array(N * N + 1);
   const into = function* (visit: (cell: number, shape: number) => void): Generator<void, void> {
-    for (let i = 0, done = 0; i < all.length; i += SHAPE) {
+    for (let i = 0, done = 0; i < all.length; i += put) {
       const ax = all[i], az = all[i + 1], bx = all[i + 2], bz = all[i + 3], half = all[i + 4], r = half * ((all[i + 5] & 8) ? Math.SQRT2 : 1) + fringe, dx = bx - ax, dz = bz - az, len = dx * dx + dz * dz || 1;
       const at = (v: number) => Math.min(N - 1, Math.max(0, Math.floor(v / cell)));
       for (let k = at(Math.min(az, bz) - r); k <= at(Math.max(az, bz) + r); k++) for (let j = at(Math.min(ax, bx) - r); j <= at(Math.max(ax, bx) + r); j++) {
@@ -112,19 +132,27 @@ export function* fill(out: Filled, corner: XY, window: (typeof WINDOWS)[number],
     out.lists[c * 2] = LISTS + count[c]; out.lists[c * 2 + 1] = n;
     count[c + 1] = count[c] + n;
   }
-  out.refs = count[N * N]; out.n = all.length / SHAPE;
+  out.refs = count[N * N]; out.n = all.length / put;
   const next = new Int32Array(N * N);
   for (let c = 0; c < N * N; c++) next[c] = out.lists[c * 2 + 1] - full[c]; // below 0: too many, and the lowest go
   yield* into((c, i) => {
     const k = next[c]++;
     if (k < 0) return;
-    out.lists[out.lists[c * 2] + k] = i / SHAPE;
+    out.lists[out.lists[c * 2] + k] = i / put;
   });
-  for (let i = 0, o = 0; i < all.length; i += SHAPE, o += MADE) {
+  for (let i = 0, o = 0; i < all.length; i += put, o += MADE) {
     if (o % (4000 * MADE) === 0) yield;
     for (let k = 0; k < 5; k++) out.shapes[o + k] = all[i + k] * FT;
-    out.shapes[o + 5] = all[i + 5] >= PIT ? HOLE : all[i + 5] % 8; out.shapes[o + 6] = (all[i + 5] & 8) / 8; out.shapes[o + 7] = +(all[i + 4] * 2 >= WINDOWS[1].least && !isNear(all[i + 5]));
+    out.shapes[o + 5] = all[i + 5] >= PIT ? HOLE : all[i + 5] % 8; out.shapes[o + 6] = (AHEAD + all[i + 6]) * (all[i + 5] & 8 ? 1 : -1); out.shapes[o + 7] = (AHEAD + all[i + 7]) * (all[i + 4] * 2 >= WINDOWS[1].least && !isNear(all[i + 5]) ? 1 : -1);
   }
+}
+const isPaved = (code: number) => code < PIT && Math.floor(code % 8) === Way.Paved, NOWHERE = [0, 0] as const;
+/** Where the courses of a shape start, in feet along it and across. */
+function startOf(list: ArrayLike<number>, i: number, run: number): readonly [number, number] {
+  if (!(list[i + 5] & 8) && Math.round((list[i + 5] % 1) * TOLD) % 4 !== Rim.Field) return [run, 0];
+  // Pieces that lie the same way must agree to an inch a mile from the middle, so the way they lie is rounded.
+  const turn = Math.round(Math.atan2(list[i + 3] - list[i + 1], list[i + 2] - list[i]) * 1000) / 1000, c = Math.cos(turn), s = Math.sin(turn);
+  return [list[i] * c + list[i + 1] * s, list[i] * s - list[i + 1] * c];
 }
 /** Yards, and ground swept of beds, are only there for an eye close by. */
 const isNear = (code: number) => code < PIT && (Math.floor(code % 8) === Way.Plots || (Math.floor(code % 8) === Way.Trodden && code % 1 > 0 && !isBedded(code)));

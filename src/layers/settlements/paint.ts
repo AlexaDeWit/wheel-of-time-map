@@ -1,7 +1,7 @@
 // What a town makes of the ground: streets, squares, trodden earth and village grass. None of it is a part that stands on the
 // land. It goes to core/ways.ts as plain shapes, and the ground's own shader draws it. Pure, like plan.ts.
 import type { XY } from '../../contracts';
-import { BEDDED, codeOf, greenOf, isBedded, PIT, plotsOf, rounded, SHAPE, SWEPT, thinned, Way } from '../../core/ways';
+import { asField, BEDDED, codeOf, greenOf, isBedded, PIT, plotsOf, Rim, rounded, SHAPE, SWEPT, thinned, Way } from '../../core/ways';
 import { Use, YARD, type P2 } from './basics';
 import { EARTH, GRASS, GROUND, LANE, PAVING, WOODLAND, WORN, type Mat } from './kits';
 import type { Quarter } from '../../kits/format';
@@ -9,10 +9,10 @@ import { boxOf } from './grown';
 import type { Part, Town } from './plan';
 
 /** A way through a town, or the strip of green along one. */
-export interface Lane { pts: P2[]; width: number; way: Way; /** Lies over every road. */ over?: boolean; /** Trodden ground where nothing grows: no yard or bed reaches over it. */ worn?: boolean; /** Burned over: nothing but ashes. */ ash?: boolean; /** Too few use it for anyone to be seen there. */ lonely?: boolean; /** How light its stones are. */ stone?: number; /** The quarter whose paving it has. */ quarter?: Quarter }
+export interface Lane { pts: P2[]; width: number; way: Way; /** Lies over every road. */ over?: boolean; /** Trodden ground where nothing grows: no yard or bed reaches over it. */ worn?: boolean; /** Burned over: nothing but ashes. */ ash?: boolean; /** Too few use it for anyone to be seen there. */ lonely?: boolean; /** The floor of a court or a square, which ends where its line does. */ square?: boolean; /** Its stones, as paving() in core/ways.ts tells them. */ stone?: number; /** The quarter whose paving it has. */ quarter?: Quarter }
 
 /** Patches of bare earth lie over the grass, and have no corners. */
-const LIES: ReadonlyMap<Mat, { way: Way; patch?: true }> = new Map([
+export const LIES: ReadonlyMap<Mat, { way: Way; patch?: true }> = new Map([
   [GRASS, { way: Way.Grass }], [WOODLAND, { way: Way.Grass }], [GROUND, { way: Way.Trodden }], [PAVING, { way: Way.Paved }],
   [LANE, { way: Way.Dirt, patch: true }], [WORN, { way: Way.Trodden, patch: true }], [EARTH, { way: Way.Trodden, patch: true }],
 ]);
@@ -95,7 +95,7 @@ export function* paintSteps(town: Pick<Town, 'radius' | 'homes' | 'beds' | 'free
       out.push(p.x - run * Math.cos(turn), p.z - run * Math.sin(turn), p.x + run * Math.cos(turn), p.z + run * Math.sin(turn), half, codeOf(way, { over: town.urban })); // over a city's paving, but under a village's roads
     } else if (p.turn) {
       const run = p.w / 2 + LAP;
-      out.push(p.x - run * Math.cos(p.turn), p.z - run * Math.sin(p.turn), p.x + run * Math.cos(p.turn), p.z + run * Math.sin(p.turn), p.d / 2 + LAP, codeOf(way, { square: true, stone: town.stone }));
+      out.push(p.x - run * Math.cos(p.turn), p.z - run * Math.sin(p.turn), p.x + run * Math.cos(p.turn), p.z + run * Math.sin(p.turn), p.d / 2 + LAP, codeOf(way, { square: true, stone: asField(town.stone ?? 0, Math.min(p.w, p.d)) }));
     } else { const key = `${way} ${p.z.toFixed(1)} ${p.d.toFixed(1)}`, row = rows.get(key); if (row) row.push(p); else rows.set(key, [p]); }
   }
   for (const { a, b, half, square, bare } of town.pits ?? []) out.push(...a, ...b, half, bare ? codeOf(Way.Dirt, { over: true }) : PIT + (square ? 8 : 0));
@@ -106,15 +106,15 @@ export function* paintSteps(town: Pick<Town, 'radius' | 'homes' | 'beds' | 'free
       const { z, d } = row[i], from = row[i].x - row[i].w / 2;
       let to = row[i].x + row[i].w / 2;
       for (i++; i < row.length && row[i].x - row[i].w / 2 < to + 2; i++) to = Math.max(to, row[i].x + row[i].w / 2);
-      out.push(from - LAP, z, to + LAP, z, d / 2 + LAP, codeOf(Number(key.split(' ')[0]), { square: true, stone: town.stone }) + (town.beds && Number(key.split(' ')[0]) === Way.Trodden ? BEDDED : 0));
+      out.push(from - LAP, z, to + LAP, z, d / 2 + LAP, codeOf(Number(key.split(' ')[0]), { square: true, stone: asField(town.stone ?? 0, Math.min(to - from, d)) }) + (town.beds && Number(key.split(' ')[0]) === Way.Trodden ? BEDDED : 0));
     }
   }
   // A great city has tens of thousands of stretches, so its streets bend in fewer and longer ones.
-  const lay = ({ pts, width, way, over, stone, worn, ash }: Lane) => {
-    const code = ash ? plotsOf(0, 0) - 8 : codeOf(way, { over, stone }) + (town.beds && way === Way.Trodden && !over && !worn ? BEDDED : 0);
+  const lay = ({ pts, width, way, over, stone, worn, ash, square }: Lane) => {
+    const code = ash ? plotsOf(0, 0) - 8 : codeOf(way, { over, square, stone: square && (stone ?? 0) % 4 !== Rim.Field ? asField(stone ?? 0, width) : stone }) + (town.beds && way === Way.Trodden && !over && !worn ? BEDDED : 0);
     for (const run of runs(town, pts)) thinned(run, width, code, out, town.radius > 3000 ? width * 0.1 : undefined);
   };
-  const markets = (late: boolean) => { for (const m of town.markets ?? []) if (m.way !== undefined && late === (m.way === Way.Trodden && m.sells !== undefined)) for (const [pts, width] of covers(m.ring)) lay({ pts, width, way: m.way, stone: m.stone, worn: true }); };
+  const markets = (late: boolean) => { for (const m of town.markets ?? []) if (m.way !== undefined && late === (m.way === Way.Trodden && m.sells !== undefined)) for (const [pts, width] of covers(m.ring)) lay({ pts, width, way: m.way, stone: asField(m.stone ?? 0, boxOf(m.ring).wide), worn: true }); };
   markets(false);
   for (const s of town.streets) { if (++n % 20 === 0) yield; if (!s.canal) lay({ ...s, way: s.way ?? Way.Dirt }); }
   for (const l of town.lanes) if (!l.worn && l.way !== Way.Plots) { if (++n % 20 === 0) yield; lay(l); }

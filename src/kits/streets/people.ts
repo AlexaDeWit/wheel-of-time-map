@@ -62,13 +62,13 @@ export const WAYS = {
     ],
   },
   'tar-valon': {
-    paved: { city: st('fan', S.PALE, 0.15, { kerb: true }), outer: st('cobble', S.GRAY, 0.35, { drain: true }), inner: st('block', S.WHITE, 0.03, { kerb: true }) }, trade: ['pies', 'pies', 'fruit', 'cloth', 'sedan', 'stall'], home: ['stone-bench', 'tub', 'stone-bench', 'sedan'], lamps: 70, cloth: [[S.LINEN, S.BLUE], [S.LINEN, S.RED], [S.LINEN, S.TEAL]], stone: S.WHITE,
+    paved: { city: st('lattice', S.PALE, 0, { kerb: true }), outer: st('cobble', S.GRAY, 0.35, { drain: true }), inner: st('block', S.WHITE, 0.03, { kerb: true }) }, trade: ['pies', 'pies', 'fruit', 'cloth', 'sedan', 'stall'], home: ['stone-bench', 'tub', 'stone-bench', 'sedan'], lamps: 70, cloth: [[S.LINEN, S.BLUE], [S.LINEN, S.RED], [S.LINEN, S.TEAL]], stone: S.WHITE,
     says: [
       book('The great streets are laid with great paving blocks, and those near Southharbor with cobblestones.', ['TDR', 30]),
       book('Pairs of lamplighters climb ladders to light lanterns on tall poles along the chief avenues.', ['TDR', 30]),
       book('A fountain, statue or monument marks every square and crossing, and some stand on enormous columns.', ['TDR', 11], ['NS', 4]),
       book('Even the cobbles seem to have been laid out as a work of art.', ['ToM', 37]),
-      guess('They run in waves.', 'The book doesn’t say what the art is. Waves are ours, for a city built on a river.'),
+      guess('Darker stones cross them in a lattice.', 'The book doesn’t say what the art is. The lattice is ours.'),
       book('Meat pies and roasted nuts are sold from barrows, and sweepers clear the streets.', ['NS', 4], ['NS', 13]),
     ],
   },
@@ -160,8 +160,8 @@ export const WAYS = {
     ],
   },
   arafellin: {
-    bare: true, paved: { village: null, outer: null, city: st('fan', S.GRAY, 0.15, { kerb: true }), inner: st('block', S.PALE, 0.05, { kerb: true }) }, trade: MARKET, home: HOME, lamps: 50, cloth: [[S.RED, S.LINEN], [S.LINEN, S.BLUE]], stone: S.PALE,
-    says: [guess('Small cut stones in waves, with many lamps.', 'No street in Arafel is described. The lamps follow the law against shadows in the lands beside it.')],
+    bare: true, paved: { village: null, outer: null, city: st('lattice', S.GRAY, 0.15, { kerb: true }), inner: st('block', S.PALE, 0.05, { kerb: true }) }, trade: MARKET, home: HOME, lamps: 50, cloth: [[S.RED, S.LINEN], [S.LINEN, S.BLUE]], stone: S.PALE,
+    says: [guess('Small cut stones with a lattice of darker ones, and many lamps.', 'No street in Arafel is described. The lamps follow the law against shadows in the lands beside it.')],
   },
   saldaean: {
     bare: true, paved: { village: null, outer: null, city: st('cobble', S.GRAY, 0.4), inner: st('sett', S.GRAY, 0.2, { kerb: true }) }, trade: ['stall', 'sacks', 'hay', 'blades', 'cloth'], home: ['rail', 'trough', 'hitch', 'firewood'], lamps: 50, cloth: [[S.RED, S.OCHRE], [S.LINEN, S.RED]], stone: S.GRAY,

@@ -10,12 +10,14 @@ import { heap, sickly } from '../../kits/malkieri/build';
 import { ILL, STAINED, STONE } from '../../kits/malkieri/stuffs';
 import { common } from '../../kits/common';
 import { Raise, type Placed } from '../../kits/format';
-import { Way } from '../../core/ways';
+import { paving, Way } from '../../core/ways';
 import { wrecked } from './lone';
 import type { Builder, P2 } from './plan';
 
 /** Where a tower stands, how wide its hill of rubble is, how high its last walls reach above it, with how many whole storeys, and which way the rest of it fell. */
 interface Wreck { at: P2; hill: number; top: number; storeys: number; fell: number }
+/** Streets that nobody has mended for fifty years. Of what stones they are is a guess. */
+const OLD = paving({ light: 0.3, kind: 'fist', wear: 1 });
 export const TOWERS: readonly Wreck[] = [
   { at: [-3400, -700], hill: 620, top: 196, storeys: 1, fell: 2.5 }, { at: [-2250, -2550], hill: 640, top: 170, storeys: 2, fell: 4.1 }, { at: [300, -3700], hill: 560, top: 150, storeys: 1, fell: 1.2 },
   { at: [2700, -2650], hill: 680, top: 188, storeys: 3, fell: 5.6 }, { at: [4050, -250], hill: 600, top: 205, storeys: 0, fell: 0.4 }, { at: [1650, 2450], hill: 600, top: 160, storeys: 2, fell: 1.9 }, { at: [-1500, 1750], hill: 610, top: 180, storeys: 0, fell: 3.3 },
@@ -80,7 +82,7 @@ export function* sevenTowers(b: Builder): Generator<void, { stand: P2; clear: { 
   const U = Math.ceil(R / WIDE) + 1, V = Math.ceil(R / DEEP) + 1;
   const street = (at: (t: number) => P2, n: number, width: number) => {
     let run: P2[] = [];
-    const end = () => { if (run.length > 2) b.lanes.push({ pts: run, width, way: Way.Paved, stone: 0.1 }); run = []; };
+    const end = () => { if (run.length > 2) b.lanes.push({ pts: run, width, way: Way.Paved, stone: OLD }); run = []; };
     for (let t = -n; t <= n; t += 0.25) { const p = at(t); if (open(p[0], p[1], 20) && Math.sin(t * 1.3 + at(0)[0]) + Math.sin(t * 2.9 + at(0)[1]) > 0.1 + 0.9 * far(...p)) run.push(p); else end(); }
     end();
   };
