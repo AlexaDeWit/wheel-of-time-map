@@ -5,6 +5,9 @@ import { basisOf, cite, evidence, HEADINGS, positionNote, readThrough, webLink }
 import { capital, subtitle, type Feature } from './feature';
 import { goTo, hasStreets } from './goto';
 import { newsOf } from './news';
+import { mayTell } from '../../story/changes';
+import { story } from '../../story/date';
+import { mayRead, NOVELS, readUpTo, titleOf as novel } from './reading';
 import type { People } from './peoples';
 
 const block = (basis: Basis | 'unsorted', heading: string, ...body: (Node | string | null | false)[]) =>
@@ -12,8 +15,12 @@ const block = (basis: Basis | 'unsorted', heading: string, ...body: (Node | stri
 
 const link = (url: string, label: string) => h('a', { href: url, target: '_blank', rel: 'noopener noreferrer' }, label);
 
+const isShut = (book: string) => NOVELS.includes(book) && !mayRead(book, readUpTo());
+/** The first novel that tells of a place, if it is still shut: why we put the place there can give its story away. */
+const shutBy = (src: Source[]) => { const first = NOVELS.find((b) => src.some((s) => s.book === b)); return first && isShut(first) ? first : null; };
 function sources(src: Source[]) {
-  const list = cite(src);
+  // What we noted from a novel stays away until that one is open.
+  const list = cite(src.map((s) => (isShut(s.book) ? { ...s, note: undefined } : s)));
   if (!list.length) return null;
   return h('details', { class: 'sources' }, h('summary', {}, list.length === 1 ? '1 source' : `${list.length} sources`),
     h('ul', {}, ...list.map((c) => h('li', {}, c.title, c.notes.length > 0 && h('span', { class: 'quiet' }, `: ${c.notes.join('; ')}`),
@@ -36,7 +43,7 @@ function waysOfLife(f: Feature): HTMLElement {
   const box = h('div', { class: 'ways', hidden: true });
   void import('./peoples').then(({ peoplesOf, sorted, titleOf }) => {
     const draw = (p: People) => h('details', { open: f.kind === 'region' }, h('summary', {}, titleOf(p)),
-      h('p', { class: 'quiet' }, 'Around the time the story begins. Not every line holds for every town.'),
+      h('p', { class: 'quiet' }, 'This is how things were around the time the story begins. Not all of it holds for every town.'),
       ...(['book', 'inferred', 'history', 'guess'] as Basis[]).map((b) => {
         const groups = sorted(p, b);
         return groups.length > 0 && block(b, HEADINGS[b], h('dl', {}, ...groups.flatMap((g) => [h('dt', {}, g.topic),
@@ -52,9 +59,10 @@ export function drawCard(ctx: Ctx, f: Feature, close: () => void): HTMLElement[]
   const place = f.kind === 'place' ? f.data : null, basis = basisOf(f);
   const src = f.data.src ?? [], look = f.data.look ?? '', second = readThrough(src);
   const fills = place?.fills ?? [], history = fills.filter((x) => x.basis === 'history'), guesses = fills.filter((x) => x.basis === 'guess');
+  const shut = place && shutBy(src), why = (f: Fill): Fill => (shut && f.what === 'Its exact spot' ? { ...f, why: `Our reasons would give away some of the story. You can read them here once you have opened ${novel(shut)}.` } : f);
   const inferred = fills.filter((x) => x.basis === 'inferred' && x.src.length > 0); // what we know of its position stands at the end
   const state = place && !['inhabited', 'unknown'].includes(place.status) ? place.status : '';
-  const news = place ? newsOf(ctx.world).filter((n) => n.targets.some((t) => t.placeId === place.id)) : [];
+  const news = place && mayTell(place.id, story.limit) ? newsOf(ctx.world).filter((n) => n.targets.some((t) => t.placeId === place.id)) : [];
   return [
     h('header', {},
       h('div', {}, h('h2', { tabindex: '-1' }, f.data.name), h('p', { class: 'quiet' }, [subtitle(f, ctx.world), state].filter(Boolean).join(', '))),
@@ -67,19 +75,19 @@ export function drawCard(ctx: Ctx, f: Feature, close: () => void): HTMLElement[]
           place.type === 'stedding' ? 'Stand among the trees' : place.type === 'farm' ? 'Stand in the farmyard' : 'Stand in the streets')),
       place && place.aliases.length > 0 && h('p', { class: 'quiet' }, `Also called ${place.aliases.join(', ')}.`),
       block(basis ?? 'unsorted', basis ? HEADINGS[basis] : 'What we know',
-        look ? h('p', {}, look) : h('p', { class: 'quiet' }, 'No description found yet.'),
+        look ? h('p', {}, look) : h('p', { class: 'quiet' }, 'We haven\u2019t found a description of it yet.'),
         place && place.terrain ? h('p', {}, /[.!?]$/.test(place.terrain) ? capital(place.terrain) : `${capital(place.terrain)}.`) : null,
         h('p', { class: 'quiet' }, evidence(f.data.confidence, basis)),
         second && h('p', { class: 'quiet' }, second),
         sources(src)),
       inferred.length > 0 && block('inferred', HEADINGS.inferred,
-        h('p', { class: 'quiet' }, 'The books don\u2019t say this outright. We worked it out from what they do say.'), fillList(inferred)),
+        h('p', { class: 'quiet' }, 'No book says this in so many words. We pieced it together from what they do say.'), fillList(inferred.map(why))),
       history.length > 0 && block('history', HEADINGS.history,
-        h('p', { class: 'quiet' }, 'The books don\u2019t say this. We made it up to fit, using real places as a model.'), fillList(history)),
+        h('p', { class: 'quiet' }, 'The books are silent here, so we made something up that fits, and took real places for a model.'), fillList(history)),
       guesses.length > 0 && block('guess', guesses.length > 1 ? 'Our own guesses' : HEADINGS.guess,
-        h('p', { class: 'quiet' }, 'The books don\u2019t say this. It is only our judgement.'), fillList(guesses)),
+        h('p', { class: 'quiet' }, 'The books are silent here too, and this is only what seems likely to us.'), fillList(guesses.map(why))),
       waysOfLife(f),
       place && h('p', { class: 'quiet' }, positionNote(place)),
-      news.length > 0 && h('div', {}, h('h3', {}, 'Work on this place'), h('ul', {}, ...news.map((n) => h('li', {}, n.note))))),
+      news.length > 0 && h('div', {}, h('h3', {}, 'What we have done here'), h('ul', {}, ...news.map((n) => h('li', {}, n.note))))),
   ];
 }

@@ -34,3 +34,18 @@ describe('landmarks', () => {
     for (const level of [0, 1, 2] as const) expect(buildNow(l, level, style)).toBeTruthy();
   });
 });
+
+// three.js gives one text of such a function to every material, and elsewhere its uniforms may have other names.
+describe("a style's shader functions", () => {
+  const files = readdirSync('src/styles', { recursive: true, encoding: 'utf8' }).filter((f) => f.endsWith('.ts') && !f.endsWith('.test.ts'));
+  it.each(files)('%s reads no uniforms inside typed()', (f) => {
+    const typed = readFileSync(`src/styles/${f}`, 'utf8').split('= typed(').slice(1).map((t) => t.slice(0, t.search(/\}, \{ \w+: '/)));
+    expect(typed.filter((t) => /\bu[A-Z]\w*|niforms\.|farmland\.|texture\w*\(/.test(t))).toEqual([]);
+  });
+});
+
+// The copy to download is one file a page, and a page opened from disk may not start a worker from another file.
+it('builds every worker into the page', () => {
+  const files = readdirSync('src', { recursive: true, encoding: 'utf8' }).filter((f) => f.endsWith('.ts') && !f.endsWith('.test.ts'));
+  expect(files.filter((f) => /from '[^']*\?worker(?!&inline)/.test(readFileSync(`src/${f}`, 'utf8')))).toEqual([]);
+});

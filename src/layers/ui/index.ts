@@ -9,12 +9,18 @@ import { hours } from './hours';
 import { compareWith, lastSeen, markSeen, names, newsOf, type News } from './news';
 import { onOpenOther, openFeature } from './open';
 import { closeOthers, onOthersOpen, slots } from './slots';
+import { isNamed, mayTell } from '../../story/changes';
+import { story } from '../../story/date';
 import './ui.css';
 
 let ctx: Ctx;
 let index: Entry[] = [];
 let features: Feature[] = [];
-let news: News[] = [];
+let allNews: News[] = [];
+/** What is new about a place that the story has yet to name would give it away. */
+const newsNow = () => allNews.filter((n) => n.targets.every((t) => !t.placeId || mayTell(t.placeId, story.limit)));
+let shownCard: Feature | null = null;
+const named = (f: Feature) => f.kind !== 'place' || isNamed(f.data.id, story.now);
 let since = 0;
 let results: Feature[] = [];
 let active = -1;
@@ -25,7 +31,7 @@ let over: Region[] = [];
 
 const { root } = slots;
 const input = h('input', {
-  type: 'text', inputmode: 'search', enterkeyhint: 'go', placeholder: 'Find a place', 'aria-label': 'Search for a place', autocomplete: 'off',
+  type: 'text', inputmode: 'search', enterkeyhint: 'go', placeholder: 'Search', 'aria-label': 'Search for a place', autocomplete: 'off',
   autocorrect: 'off', spellcheck: 'false', role: 'combobox', 'aria-expanded': 'false', 'aria-controls': 'map-results', 'aria-autocomplete': 'list',
 });
 const clear = h('button', { class: 'icon', 'aria-label': 'Close search', hidden: true, onclick: () => endSearch() }, '\u2715');
@@ -38,6 +44,7 @@ const panel = h('section', { class: 'news-panel', role: 'dialog', 'aria-label': 
 
 function closeCard() { ctx.bus.emit('select', { placeId: null }); }
 function showCard(f: Feature | null) {
+  shownCard = f;
   card.hidden = !f;
   root.classList.toggle('has-card', !!f);
   if (!f) { card.replaceChildren(); return; }
@@ -53,11 +60,11 @@ function visit(f: Feature) {
 }
 function drawResults() {
   const asked = input.value.trim();
-  const matches = asked ? find(index, asked) : features.filter((f) => f.kind === 'place' && f.data.importance === 1).slice(0, 12).map((feature) => ({ feature, alias: undefined }));
+  const matches = asked ? find(index, asked).filter((m) => named(m.feature)) : features.filter((f) => f.kind === 'place' && f.data.importance === 1).slice(0, 12).map((feature) => ({ feature, alias: undefined }));
   results = matches.map((m) => m.feature);
   active = asked && results.length ? 0 : -1;
   list.replaceChildren(
-    ...(asked ? [] : [h('li', { class: 'quiet', role: 'presentation' }, 'Places to start with')]),
+    ...(asked ? [] : [h('li', { class: 'quiet', role: 'presentation' }, 'Good places to begin')]),
     ...matches.map(({ feature, alias }, i) => h('li', {
       id: `map-result-${i}`, role: 'option', 'aria-selected': String(i === active), onclick: () => visit(feature),
     }, h('span', {}, feature.data.name), h('span', { class: 'quiet' }, [alias && `also ${alias}`, subtitle(feature, ctx.world)].filter(Boolean).join(' \u00b7 ')))),
@@ -116,16 +123,18 @@ function newsItem(n: News) {
 function openNews() {
   closeOthers(closeNews);
   // On a first visit nothing is "since", so the latest work leads.
+  const news = newsNow();
   const line = firstVisit ? (news[0]?.release ?? 0) - 1 : since;
   const fresh = news.filter((n) => n.release > line), older = news.filter((n) => n.release <= line);
   panel.replaceChildren(
-    h('header', {}, h('h2', { tabindex: '-1' }, fresh.length && !firstVisit ? 'New since your last visit' : 'What\u2019s new'), h('button', { class: 'icon', 'aria-label': 'Close', onclick: () => closeNews() }, '\u2715')),
+    h('header', {}, h('h2', { tabindex: '-1' }, fresh.length && !firstVisit ? 'New since you were last here' : 'What\u2019s new'), h('button', { class: 'icon', 'aria-label': 'Close', onclick: () => closeNews() }, '\u2715')),
     h('div', { class: 'body' },
-      fresh.length > 0 ? h('ul', {}, ...fresh.map(newsItem)) : h('p', {}, firstVisit ? 'This is the first version of the map.' : 'Nothing has changed since your last visit.'),
-      older.length > 0 && h('details', {}, h('summary', {}, 'Earlier work'), h('ul', {}, ...older.map(newsItem))),
+      fresh.length > 0 ? h('ul', {}, ...fresh.map(newsItem)) : h('p', {}, firstVisit ? 'This is the very first version of the map.' : 'Nothing has changed since you were last here.'),
+      older.length > 0 && h('details', {}, h('summary', {}, 'Older news'), h('ul', {}, ...older.map(newsItem))),
       h('h3', {}, 'How to read the map'),
-      h('p', {}, 'A filled dot marks a place whose position is fairly sure. A ring marks one we could only place roughly.'),
-      h('p', {}, 'Each place card keeps four things apart: what the books say, what we inferred from them, what we imagined from real history, and what we only guessed.')),
+      h('p', {}, 'Where you see a filled dot, we are fairly sure of the spot. A ring means that the place is somewhere about there.'),
+      h('p', {}, 'The card for a place keeps four kinds of things apart. Some the books tell us, and some we worked out from what they tell. Others we imagined with the help of real history, and the rest we guessed.'),
+      h('p', {}, `You are looking at release ${ctx.world.meta.release} of the map.`)),
   );
   panel.hidden = false;
   root.classList.add('reading');
@@ -150,11 +159,11 @@ function announce() {
   firstVisit = kept === null;
   since = compareWith(kept, release);
   if (kept === null || kept > release) markSeen(release);
-  const n = news.filter((x) => x.release > since).length;
+  const n = newsNow().filter((x) => x.release > since).length;
   if (!n) return;
   newsButton.classList.add('fresh');
   note.replaceChildren(
-    h('button', { onclick: () => openNews() }, n === 1 ? 'One thing is new since your last visit' : `${n} things are new since your last visit`),
+    h('button', { onclick: () => openNews() }, n === 1 ? 'One thing is new since you were last here' : `${n} things are new since you were last here`),
     h('button', { class: 'icon', 'aria-label': 'Dismiss', onclick: () => seen() }, '\u2715'));
   note.hidden = false;
 }
@@ -177,7 +186,7 @@ const ui: Layer = {
     ctx = c;
     features = featuresOf(c.world);
     index = indexOf(features);
-    news = newsOf(c.world);
+    allNews = newsOf(c.world);
     over = c.world.regions.filter((r) => r.rings.length && r.type !== 'continent')
       .sort((a, b) => size(a.rings) - size(b.rings)); // the smallest one that holds the camera names the spot best
     root.replaceChildren(h('div', { class: 'top' }, h('div', { class: 'bar' }, h('div', { class: 'search' }, input, clear), slots.bar, newsButton), hours.box, list, slots.strip, where, note), card, panel);
@@ -185,6 +194,7 @@ const ui: Layer = {
     ctx.ui.append(root);
     const offs = [ctx.bus.on('select', ({ placeId }) => showCard(features.find((f) => f.kind === 'place' && f.data.id === placeId) ?? null))];
     offs.push(onOthersOpen(endSearch), onOthersOpen(closeNews), onOthersOpen(hours.close));
+    offs.push(story.on(() => { if (shownCard && !named(shownCard)) closeCard(); }));
     onOpenOther(showCard);
     addEventListener('keydown', onEscape);
     addEventListener('pointerdown', onPress, true);

@@ -8,7 +8,7 @@ import { dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { decode } from 'fast-png';
 import { build } from 'vite';
-import { launch, picture } from '../browser.mjs';
+import { launch, paced, picture } from '../browser.mjs';
 import { dataScript, onePage, releaseNotes } from './one-page.mjs';
 import { findPrivate } from './stage.mjs';
 
@@ -58,6 +58,7 @@ for (const name of Object.keys(pages)) {
   // Nothing may come from anywhere but the folder itself.
   await context.route(/^https?:/, (r) => { problems.push(`${name} asks for ${r.request().url()}`); return r.abort(); });
   const page = await context.newPage();
+  await paced(page);
   page.on('pageerror', (e) => problems.push(`${name}: ${e.message}`));
   page.on('console', (m) => { if (m.type() === 'error') problems.push(`${name}: ${m.text()}`); });
   await page.goto(pathToFileURL(join(out, 'unzipped', NAME, name)).href);

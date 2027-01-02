@@ -70,7 +70,7 @@ In the docs, watch also for the bold label on every paragraph and the rule with 
 
 Canadian spelling: colour, harbour, centre, storey, traveller. Gray is gray. Names are spelled as the books print them, so Southharbor and the Traveling People stay as they are. Say Tuatha'an or the Traveling People, never the other name. Use curly apostrophes in text for visitors. Numbers are in words unless they measure something.
 
-Cards stay short. Rewriting one is no reason to make it longer by more than a third.
+Cards stay short. Rewriting one is no reason to make it longer by more than a third. A news note has 260 characters at the most, and so has an entry about a people.
 
 ## Before you merge
 

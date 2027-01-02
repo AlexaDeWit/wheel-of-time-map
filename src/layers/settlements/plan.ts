@@ -31,6 +31,9 @@ import { tarValon } from './tar-valon';
 import type { Shape } from './shapes';
 import { choose, dressOf, houseOf, isAlone, keep, kindOf, tonesOf, within, type Dress } from './dress';
 import type { House, Placed } from '../../kits/format';
+import { SOOT } from '../../kits/burnt';
+import { stateOf } from '../../story/changes';
+import type { When } from '../../story/when';
 import { Way } from '../../core/ways';
 import type { Lane } from './paint';
 
@@ -62,12 +65,15 @@ export interface Root { readonly x: number; readonly z: number }
 export interface Home { x: number; z: number; turn: number; w: number; d: number; h: number; storeys: number; kind: Kit['shape'][number]; body: Mat; roof: Mat; pitch: number; shade: number;
   /** How many houses stand side by side in it, how deep they are, and how high the roof is. Yards take the rest. */
   count: number; deep: number; rise: number; seed: number; yard: number; /** Brightness of its roof. */ tone: number;
-  /** The kit that builds it near by, and the house it was chosen for. */ dress?: Dress; house?: string }
+  /** The kit that builds it near by, and the house it was chosen for. */ dress?: Dress; house?: string;
+  /** It has burned down, and this is what it was. */ was?: { h: number; rise: number; storeys: number; body: Mat; roof: Mat; /** Its yard burned too, with the whole quarter. */ ash: boolean } }
 /** A road from the middle of town outwards, and its direction where it leaves. */
 export interface Arm { heading: number; pts: P2[] }
 export interface Setting {
   /** Directions of roads leaving town, in radians: 0 east, a quarter turn south. */
   roads: number[];
+  /** The map's date: when the story begins, if not given. */
+  now?: When;
   /** The roads themselves, as the map draws them, from the one point nearest to the middle of town outwards. */
   arms?: readonly Arm[];
   /** True where nothing can stand: rivers, sea, another model's ground. */
@@ -145,6 +151,8 @@ export class Builder {
   /** Set while the parts being added belong to one of `homes`. */
   home = false;
   seed: number | undefined;
+  /** The share of houses added from here on that have burned down. Nothing else about a town changes with it. */
+  burning = 0;
   readonly ground: Ground;
   constructor(readonly rng: Rng, readonly set: Setting, reach: number) { this.ground = new Ground(reach, Math.min(16, Math.max(7, reach / 520))); }
   /** The same builder on other ground. */
@@ -265,11 +273,13 @@ export function homeOf(b: Builder, dress: Dress, { id }: House, x: number, z: nu
   const shade = b.between(0.88, 1.08) * walls, tone = b.between(0.9, 1.08) * (flat ? walls : tiles), seed = b.rng();
   b.home = true;
   b.seed = seed;
-  b.homes.push({ x, z, turn, w, d, h, storeys, kind, body, roof, pitch, shade, count, deep, rise, seed, yard: b.between(0.84, 1), tone, dress, house: id });
-  if (yard >= YARD) b.add('strip', GRASS, Use.House, x + (deep / 2) * Math.sin(turn), z - (deep / 2) * Math.cos(turn), turn, w, YARD_FT, yard, 0, b.homes.at(-1)!.yard);
+  const was = seed < b.burning ? { h, rise, storeys, body, roof, ash: b.burning === 1 } : undefined, home: Home = { x, z, turn, w, d, h, storeys, kind, body, roof, pitch, shade, count, deep, rise, seed, yard: b.between(0.84, 1), tone, dress, house: id };
+  b.homes.push(was ? { ...home, h: 2.4, rise: 0.4, storeys: 1, kind: 'flat', body: SOOT, roof: SOOT, shade: 0.09, tone: 0.09, yard: home.yard * (was.ash ? 0.3 : 1), was } : home);
+  if (yard >= YARD) b.add('strip', was?.ash ? GROUND : GRASS, Use.House, x + (deep / 2) * Math.sin(turn), z - (deep / 2) * Math.cos(turn), turn, w, YARD_FT, yard, 0, b.homes.at(-1)!.yard);
   x -= (yard / 2) * Math.sin(turn); z += (yard / 2) * Math.cos(turn);
-  b.add(kind === 'flat' ? 'block' : kind === 'stack' ? 'stack' : 'body', body, Use.House, x, z, turn, w, h, deep, 0, shade);
-  if (!flat) b.add(kind as 'gable', roof, Use.House, x, z, turn, w * EAVES, rise, deep, h, tone);
+  if (was) b.add('block', SOOT, Use.House, x, z, turn, w, 2.4, deep, 0, 0.09);
+  else b.add(kind === 'flat' ? 'block' : kind === 'stack' ? 'stack' : 'body', body, Use.House, x, z, turn, w, h, deep, 0, shade);
+  if (!flat && !was) b.add(kind as 'gable', roof, Use.House, x, z, turn, w * EAVES, rise, deep, h, tone);
   b.home = false;
   b.seed = undefined;
 }
@@ -614,10 +624,11 @@ export function planTown(place: Place, set: Setting): Town {
 
 /** The plan in small steps, so that laying out a city never holds up a frame. */
 export function* planSteps(place: Place, set: Setting, R = radiusFt(place)): Generator<void, Town> {
-  const mine = own[place.id] ?? {}, base: Kit = kits[cultureOf(place)], kit: Kit = { ...base, ...mine.kit, dress: dressOf(place) };
+  const mine = own[place.id] ?? {}, base: Kit = kits[cultureOf(place)], kit: Kit = { ...base, ...mine.kit, dress: dressOf(place, set.now) };
   const rng = seeded(hashText(place.id)), ruined = place.type === 'ruin' || place.status === 'ruined' || place.status === 'destroyed';
   const plots: Plot[] = [], b = new Builder(rng, set, R * (isDrawn(place) || charts[place.id]?.across ? 2.2 : 1.45)), done = (streets: Street[] = [], urban = false, stand?: P2): Town => ({ radius: R, parts: mixed(b.parts, rng), details: b.details, homes: b.homes, streets, lanes: b.lanes, blocked: set.blocked, trees: set.trees, free: (x, z, w, d, turn) => b.ground.free(x, z, w, d, turn), urban, stand, named: plots });
 
+  if (stateOf(place.id, set.now) === 'burnt') b.burning = 1;
   if (place.id === 'tar-valon') { const { streets, ...rest } = yield* tarValon(b, kit, R, plots); return { ...done(streets, true), ...rest, free: () => false, blocked: () => false }; }
   if (isDrawn(place)) { const stand = yield* drawn[place.id](b, kit); return done([], false, stand ?? undefined); }
   if (isStedding(place)) { const { stand, streets, clear } = yield* stedding(b, place, R); return { ...done(streets, false, stand), clear }; }
@@ -726,6 +737,8 @@ export function* planSteps(place: Place, set: Setting, R = radiusFt(place)): Gen
     }
   }
 
+  const calm = b.burning;
+  if (place.id === 'cairhien-city' && stateOf('foregate', set.now) === 'burnt') b.burning = 1;
   // Beyond the gates: inns, tanners and late comers along the road.
   const open = bareFt(place.id) > 0;
   if (walled && !village && !fort && !ruined && !open) for (const g of roads.length ? roads : gates.slice(0, 2)) {
@@ -744,6 +757,7 @@ export function* planSteps(place: Place, set: Setting, R = radiusFt(place)): Gen
     b.ground.take(x, z, w * 1.15, depth * 0.9, turn);
     house(b, { ...kits.andoran, dress: kit.dress && within(kit.dress, 'outer') }, mine.outside, x, z, turn, w, depth * 0.72, rng() < 0.3 ? 2 : 1);
   }
+  b.burning = calm;
   if (chart?.across) {
     const { at: [u, v], r: wide, look } = chart.across, tile = districtFt(R) / 2, i0 = Math.round((u * R) / tile), j0 = Math.round((v * R) / tile), n = Math.ceil((wide * R) / tile);
     for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) {
