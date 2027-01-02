@@ -2,4 +2,4 @@
 export { somebody } from '../../people/cast';
 export { Crowd, clothOf } from '../../people/crowd';
 export { allFolk } from '../../people/folk';
-export { strideOf } from '../../people/moves';
+export { seatOf, strideOf } from '../../people/moves';

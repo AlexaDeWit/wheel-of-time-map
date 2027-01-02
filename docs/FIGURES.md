@@ -32,6 +32,7 @@ The garments are the methods of `Tailor` in `tailor.ts`. Three things to know:
 
 - `who.ts` says who lives where, how many are out for each foot of a street, and how few at night. The books never count them, so these numbers are ours.
 - `rounds.ts` cuts the streets and paths of a town into stretches. Walkers go round in lanes, each lane at one pace, so nobody walks through the one in front. Others stand along the walls in ones, twos and threes, and in the country somebody may be about before a house. Streets come from `Walk.ways` and houses from `Walk.doors` in `settlements/spot.ts`.
+- Sellers stand behind the stalls and barrows, up to three people before them, and old people sit on some of the benches: `Walk.stalls` and `Walk.benches`, filled from the streets' things by `keepers()` in `settlements/laying.ts`.
 - Where somebody is follows from the clock, and who they are from the town. Streets out of reach keep nothing. People come and go only behind the camera, when a street comes within reach, or as specks.
 - Shapes are sewn in a worker (`src/people/dress.worker.ts`) when the first street of their people comes near.
 - More in view than `MOST` in `index.ts`, and everybody shows only from nearer by, which changes slowly.
