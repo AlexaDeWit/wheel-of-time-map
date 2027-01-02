@@ -3,6 +3,7 @@
 import { Biome } from '../../contracts';
 import { DARK, GROUND as YARD, TILE, WATER, type Mat } from '../../layers/settlements/kits';
 import { signs, type Building, type Raise } from '../format';
+import { fly } from '../heraldry/banner';
 import { book, chimney, doorway, lamp, lights, raise, SIDES, SIZES, spread, unsigned, type Frame, type Walls } from './build';
 
 /** A boarded stable under thatch, its doors towards +z. */
@@ -20,7 +21,7 @@ export const whiteBoar: Building = {
   says: [
     { what: 'The inn is at the very top of the round hill that the village of Watch Hill covers, and has the only tiled roof there. All the others are thatch.', basis: 'book', src: book('TSR', 31, ['TSR', 53]) },
     { what: 'Mat ranks it well below the Winespring Inn, and Perrin stands up for it. Both would like one of its mutton pies.', basis: 'book', src: book('EotW', 11) },
-    { what: 'During the Trolloc war the Red Eagle of Manetheren flies from a tall pole in front. It is drawn as it was before.', basis: 'book', src: book('TSR', 53) },
+    { what: 'During the Trolloc war the Red Eagle of Manetheren flies from a tall pole in front.', basis: 'book', src: book('TSR', 53) },
     { what: 'It is smaller than the Winespring Inn, with river stone below and a white frame above.', basis: 'guess', why: 'Its walls and its size are never told. This is how the other tiled inn of the Two Rivers is built.' },
     { what: 'The tiles are of the same red.', basis: 'guess', why: 'No colour is given.' },
     SIZES,
@@ -31,6 +32,7 @@ export const whiteBoar: Building = {
     for (const k of ['left', 'right'] as const) { lights(s[k], [-8, 8], 3.2); lights(s[k], [-8, 8], 13); s[k].put('window-small', 'wood', 0, 26, 0.1); }
     doorway(s.front, 0, { wide: 5.4, high: 8 }); doorway(s.back, 8); for (const x of [-4.6, 4.6]) lamp(s.front, x);
     signs(s.front, 7.4, 9.4, [['emblem-boar', 'whitestone', 1.15]], DARK);
+    { const n = b.parts.length; fly(b.apart(-18, 62), 'manetheren', 0, 0, 0, 9, { turn: 0.5, staff: 44 }); for (const p of b.parts.slice(n)) p.when = 'watch-hill-ringed'; }
     for (const [x, z] of [[-25, 2], [-7, -3], [11, 3], [26, -2]]) chimney(at, M, x, z);
     for (const x of [-19.5, 20]) s.front.put('bench', 'wood', x, 0, 1.7); s.back.put('barrel', 'wood', 15, 0, 2).put('barrel', 'wood', 17.4, 0, 2.3, { shade: 1.1 }).put('firewood', 'wood', -18, 0, 0.5, { size: [9, 5, undefined] });
     b.put('yard', YARD, 0, 0, 56, { size: [104, 0.1, 32], seen: 0 }).put('yard', YARD, 0, 0, -12, { size: [88, 0.12, 52], seen: 0 });

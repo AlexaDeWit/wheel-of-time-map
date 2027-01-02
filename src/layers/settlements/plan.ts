@@ -19,6 +19,9 @@ import { CAMPS } from './camps';
 import { isDrawn, isStedding, isTown, radiusFt, sizeOf } from './size';
 export { isDrawn, isStedding, isTown, radiusFt };
 import { alThorFarm } from './al-thor-farm';
+import { alSeenFarm, aybaraFarm } from './farms';
+import { watchHill } from './watch-hill';
+import { devenRide } from './deven-ride';
 import { seatNamed, seatsOf } from './named';
 import { towersOfMidnight } from './towers-of-midnight';
 import { addressed, gatesOf, type Addressed, type InWall } from './addresses';
@@ -143,7 +146,8 @@ export interface Town {
 
 const TAU = Math.PI * 2, STOREY = 11;
 /** Places drawn by hand from what the books say of them. They stay exactly where they are put. */
-const drawn: Record<string, (b: Builder, kit: Kit) => Generator<void, P2 | void>> = { 'emonds-field': emondsField, 'al-thor-farm': alThorFarm, 'black-tower': blackTower, 'towers-of-midnight': towersOfMidnight, 'kins-farm': kinsFarm };
+const drawn: Record<string, (b: Builder, kit: Kit) => Generator<void, P2 | void>> = { 'emonds-field': emondsField, 'al-thor-farm': alThorFarm, 'black-tower': blackTower, 'towers-of-midnight': towersOfMidnight, 'kins-farm': kinsFarm,
+  'aybara-farm': aybaraFarm, 'al-seen-farm': alSeenFarm, 'watch-hill': watchHill, 'deven-ride': devenRide };
 
 /** Marks which ground is taken, on a fine grid. */
 class Ground {

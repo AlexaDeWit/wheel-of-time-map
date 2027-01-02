@@ -7,11 +7,11 @@ import { LONE } from './lone-places';
 import { hashText } from './random';
 
 /** Feet, for towns that are not as large as their kind and importance would have them. Emond's Field is as far as from the Wagon
- *  Bridge to past the last houses, and the Black Tower to the corners of its wall, two miles on a side. The
+ *  Bridge to past the last houses, Watch Hill as from the road to the far side of its hill, and the Black Tower to the corners of its wall, two miles on a side. The
  *  Towers of Midnight are the ring of towers in towers-of-midnight.ts and the bare plain round it. */
 const RADII: Record<string, number> = {
   'tar-valon': 26_000, 'fal-dara': 1900, baerlon: 1900, whitebridge: 1900, aringill: 1500, 'four-kings': 1000,
-  'emonds-field': 1100, 'watch-hill': 560, 'taren-ferry': 480, tremonsien: 620, jurador: 1700, maderin: 2000,
+  'emonds-field': 1100, 'watch-hill': 1300, 'deven-ride': 760, 'aybara-farm': 640, 'al-seen-farm': 640, 'taren-ferry': 480, tremonsien: 620, jurador: 1700, maderin: 2000,
   malden: 1300, 'cold-rocks-hold': 1700, 'smoke-springs-hold': 1250, 'kins-farm': 560, 'towers-of-midnight': 2500, 'shadar-logoth': 5200, 'seven-towers': 5600, 'black-tower': 7600, rhuidean: 9000,
 };
 /** Never drawn here: a landmark's own model fills them. */
@@ -38,7 +38,7 @@ export const isStedding = (p: Place) => p.type === 'stedding' || p.id === 'artur
 export const isTown = (p: Place) => p.id in LONE || (SETTLED.has(p.type) || p.id === 'kins-farm' || p.id in CAMPS) && !absent.has(p.id);
 export const radiusFt = (p: Place): number => LONE[p.id]?.radius ?? (isStedding(p) ? (p.type === 'ruin' ? 900 : p.status === 'inhabited' ? sizeOf(p.id, hashText(p.id)).radius : 1400) : (cities as Record<string, { radiusFt: number }>)[p.id]?.radiusFt ?? RADII[p.id] ?? (p.id in CAMPS ? campFt(p.id) : undefined) ?? RADIUS[p.type]?.[p.importance - 1] ?? 500);
 /** Drawn by hand from what the books say of them: see `drawn` in plan.ts. */
-const DRAWN = new Set(['emonds-field', 'al-thor-farm', 'black-tower', 'tar-valon', 'towers-of-midnight', 'kins-farm', 'shadar-logoth', 'rhuidean', 'seven-towers']);
+const DRAWN = new Set(['emonds-field', 'al-thor-farm', 'black-tower', 'tar-valon', 'towers-of-midnight', 'kins-farm', 'shadar-logoth', 'rhuidean', 'seven-towers', 'aybara-farm', 'al-seen-farm', 'watch-hill', 'deven-ride']);
 export const isDrawn = (p: Place) => DRAWN.has(p.id) || p.id in LONE;
 /** How far a harbour's docks and ships reach, in feet. */
 export const portFt = ({ piers, ships }: Harbour) => Math.max(600, ...piers.map(([x, z, , long]) => Math.hypot(x, z) + long), ...ships.map(([, x, z]) => Math.hypot(x, z) + 200));
