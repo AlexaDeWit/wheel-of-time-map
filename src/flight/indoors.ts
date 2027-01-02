@@ -81,7 +81,7 @@ export class Indoors {
   gap = (): Gap | undefined => {
     const rig = this.rig(), o = open.now;
     if (!rig || !o) return undefined;
-    const [u, v] = into(o, rig.pos), c = Math.cos(o.house.turn), s = Math.sin(o.house.turn), eye = this.eye(o), near = o.gates.filter((g) => Math.hypot(g.at[0] - u, g.at[2] - v) < 100);
+    const [u, v] = into(o, rig.pos), c = Math.cos(o.house.turn), s = Math.sin(o.house.turn), eye = this.eye(o), near = o.gates.filter((g) => Math.hypot(g.at[0] - u, g.at[2] - v) < 100 && (!o.plan.own || (g.open > 0 && past(g, u, v).out > 0))); // a Waygate is solid from behind, and while it is shut
     return near.length ? (x, y, z) => near.some((g) => { const { out, off } = past(g, u + x * c + z * s, v + z * c - x * s), at = eye + y; return off < JAMB && Math.abs(out) < DEEP && at > g.at[1] - 1 && at < g.at[1] + g.h + JAMB; }) : undefined;
   };
   /** Leads somebody who flies at a door the last few feet into its opening. `east` and `north` are how far they came in this frame, in miles. */
@@ -104,21 +104,27 @@ export class Indoors {
   private amid(o: Open, x: number, z: number, eye: number) { return o.plan.rooms.some((r) => eye < r.y[1] + 1 && r.corners.some(([u]) => u < x + 3) && r.corners.some(([u]) => u > x - 3) && r.corners.some(([, v]) => v < z + 3) && r.corners.some(([, v]) => v > z - 3)); }
 
   /** After each move of the camera. `placed` is for one that was put where it is, and came by no door. */
-  settle(placed = false) {
-    const rig = this.rig(), o = open.now;
+  settle(placed = false, led = false) {
+    const rig = this.rig();
+    if (open.next && open.now && open.indoors && rig) this.carry(open.now, open.next, rig);
+    open.next = null;
+    open.busy = rig?.travelling ?? false;
+    const o = open.now;
     const fresh = o !== this.known;
     this.known = o;
+    const stood = this.stands;
     if (o) this.stands = o.house.elevFt();
+    if (o?.plan.own && !fresh && open.indoors && !placed && stood !== this.stands) rig?.hangOn(rig.pos, (this.stands - stood) * FT, 0); // the land outside that it hangs by got sharper
     if (!rig || !o) { open.indoors = false; open.close = 0; if (rig) rig.quarters = null; return; }
     const [x, z] = (this.stood = into(o, rig.pos)), eye = this.eye(o), far = Math.max(Math.abs(x), Math.abs(z));
     if (far > CLOSE) { open.indoors = false; open.close = 0; rig.quarters = null; return; }
     const was = open.indoors, door = nearest(o, x, z, eye);
     // Rooms may come to be round somebody who is there already, as when the page starts anew. And whoever is in the thickness of a wall is still in.
-    open.indoors = isInside(o, x, z, eye) ? was || placed || fresh || o.gates.some((g) => { const { out, off } = past(g, x, z); return off === 0 && out > -5; }) : was && !placed && !fresh && !this.isOut(o, x, z) && this.amid(o, x, z, eye);
+    open.indoors = o.plan.own ? this.crossed(o, x, z, eye, was, placed, led) : isInside(o, x, z, eye) ? was || placed || fresh || o.gates.some((g) => { const { out, off } = past(g, x, z); return off === 0 && out > -5; }) : was && !placed && !fresh && !this.isOut(o, x, z) && this.amid(o, x, z, eye);
     let f = footing(o.plan, x, z, eye, open.indoors && was && !placed ? this.floor : undefined);
     if (fresh && was && open.indoors && !f?.free) { const free = this.roomNear(o, x, z, eye); if (free) { rig.place(outOf(o, free.x, free.z), EYE / FEET_PER_MILE, rig.heading, rig.pitch); f = footing(o.plan, free.x, free.z, eye, this.floor); } } // the story went on, and something was put where one stood
     if (open.indoors && f) this.floor = f.floor;
-    const k = open.indoors ? 1 : smooth(1.3 - door.feet / NEARS), q: Quarters | null = k > 0 ? { arm: (ARM + (7.8 - ARM) * (1 - k)) / FEET_PER_MILE, pace: (0.36 + 0.64 * (1 - k)) * (open.indoors && f ? Math.min(3, Math.max(1, (Math.min(f.top, 99) - f.floor) / LOW_ROOM)) : 1), inside: open.indoors, top: Infinity } : null;
+    const k = open.indoors ? 1 : smooth(1.3 - door.feet / NEARS), q: Quarters | null = k > 0 ? { arm: (ARM + (7.8 - ARM) * (1 - k)) / FEET_PER_MILE, pace: (0.36 + 0.64 * (1 - k)) * (open.indoors && o.plan.own ? o.plan.own.pace : open.indoors && f ? Math.min(3, Math.max(1, (Math.min(f.top, 99) - f.floor) / LOW_ROOM)) : 1), inside: open.indoors, top: Infinity } : null;
     if (q && f && (open.indoors || (f.out && door.past.out < 4)) && f.top < Infinity) {
       const under = (g: NonNullable<typeof f>) => Math.max(g.top - HEAD, g.floor + EYE);
       let top = under(f); // and of what is a step away, so that one ducks in time
@@ -133,6 +139,22 @@ export class Indoors {
     this.aloft = aloft;
     if (!open.indoors) rig.bump = 0;
     open.close = open.indoors ? 1 : k;
+  }
+  /** How far out from the gate somebody was in the last frame. */
+  private before = 0;
+  /** What is behind such a gate isn't on the map. So one is in there only after going through it from the front, and out again past it. */
+  private crossed(o: Open, x: number, z: number, eye: number, was: boolean, placed: boolean, led: boolean): boolean {
+    const [g] = o.gates, { out, off } = past(g, x, z), { before } = this;
+    this.before = out;
+    return was || led || placed ? (was || led) && out <= 0 : before > 0 && before < 20 && out <= 0 && off === 0 && g.open > 0 && eye > g.at[1] && eye < g.at[1] + g.h;
+  }
+  /** Takes somebody along to another gate. What is round them stays as it was, and only the map outside changes. */
+  private carry(from: Open, to: Open, rig: Rig) {
+    const [x, z] = into(from, rig.pos);
+    rig.hangOn(outOf(to, x, z), (to.house.elevFt() - from.house.elevFt()) * FT, headingOf(to, 0) - headingOf(from, 0));
+    open.now = this.known = to;
+    this.stands = to.house.elevFt();
+    this.before = past(to.gates[0], x, z).out;
   }
   /** A free spot near a point of a floor, with room to walk away from it, so that nobody lands behind a cupboard. */
   private roomNear(o: Open, x: number, z: number, eye: number): { x: number; z: number } | null {
@@ -161,13 +183,13 @@ export class Indoors {
     return { p: spot(9), heading: headingOf(o, gate.turn) };
   }
   /** What one can do here by the button at the foot of the screen. */
-  get offer(): { in: boolean; house: string; room?: string } | null {
+  get offer(): { in: boolean; house: string; room?: string; words?: Open['words'] } | null {
     const rig = this.rig(), o = open.now;
     if (!rig || !o || !o.gates.length) return null;
     const [x, z] = into(o, rig.pos), eye = this.eye(o);
-    if (open.indoors) return { in: true, house: o.name, room: roomAt(o.plan, x, z, this.floor)?.name };
+    if (open.indoors) return { in: true, house: o.name, words: o.words, room: o.plan.own ? o.plan.own.name(x, z, this.floor) : roomAt(o.plan, x, z, this.floor)?.name };
     const { gate, feet, past: { out } } = nearest(o, x, z, eye);
-    return feet < OFFERS && out > 0 && eye - gate.at[1] < LOW && eye > gate.at[1] - 12 ? { in: false, house: o.name } : null;
+    return feet < OFFERS && out > 0 && eye - gate.at[1] < LOW && eye > gate.at[1] - 12 ? { in: false, house: o.name, words: o.words } : null;
   }
   /** A way in by the nearest door, for FlightService.follow. */
   enter(): ((dt: number) => Pose | null) | null {

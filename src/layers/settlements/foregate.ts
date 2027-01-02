@@ -64,7 +64,7 @@ export function* foregate(b: Builder, kit: Kit, look: Look, half: number, is: St
     s += 90;
   }
   // Then lanes in between, each few blocks by whoever built there.
-  const { streets: lanes } = yield* quilt(b, half * 1.34, within, () => 0, { quarter: 640, space: [190, 236], deep: 90, widths: [15, 11, 10], way: Way.Dirt, rng, sway: 0.3, squares: false });
+  const { streets: lanes } = yield* quilt(b, half * 1.34, within, { quarter: 640, space: [190, 236], deep: 90, widths: [15, 11, 10], way: Way.Dirt, rng, sway: 0.3, squares: false });
   const all = yield* clear([...spokes, ...lanes.map((s) => ({ ...s, quarter: 'outer' as const }))], plots);
   for (const s of all) for (const [x, z, turn] of walk(s.pts, () => 20)) b.ground.take(x, z, 20, s.width * 0.9, turn);
   for (const s of all) b.lane(s.pts, s.width + 120, Way.Trodden, false, whole ? 'worn' : 'ash');
