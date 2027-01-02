@@ -464,8 +464,8 @@ function comeClose(until: number, what: Nearby) {
 /** Does this town need work, and is it close enough to be worth it? */
 const due = (t: TownState) => t.known && (t.stale || t.unseated) && (t.px > SPECK * 0.7 || t.then > SPECK * 0.7) && !(t.stale && !t.draft && waitsForGround(t));
 /** Plans drawn up for the end of a trip on ground too coarse to show a shore would be drawn up again a moment later. */
-const waitsForGround = (t: TownState) => !t.country && t.then > SMALL && t.px < SMALL && t.grain > FINE && t.patience > 0;
-const FINE = 40, PATIENCE = 2;
+const waitsForGround = (t: TownState) => !t.country && !t.level && t.then > SMALL && t.px < SMALL && t.grain > FINE && t.patience > 0;
+const FINE = 40, PATIENCE = 1.5;
 /** A town where a trip ends comes first, and then those in view, above all in the middle of it, as that is where people go. All of them come before open country, which is large on screen
  *  wherever the camera is. */
 const urgency = (t: TownState) => (t.country ? Math.min(Math.max(t.px, t.then), 1000) * (t.inView ? 0.01 : 0.001) : Math.max(t.inView ? t.px * (1 + 9 * t.mid) : t.px, t.then * 100));
