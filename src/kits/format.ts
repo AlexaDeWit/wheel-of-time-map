@@ -39,6 +39,8 @@ export type Placed = Part & {
   as?: 'walls' | 'roof';
   /** Where the thing it belongs to meets the ground, in feet, if it stands apart from the rest: see `Raise.apart`. */
   foot?: { x: number; z: number };
+  /** There for only a while in the books. The gallery shows it. The map leaves it out, until it can show other times. */
+  passing?: true;
 };
 export interface How {
   /** Width, height, depth. Leave out, or undefined, for the size it is modelled at. */

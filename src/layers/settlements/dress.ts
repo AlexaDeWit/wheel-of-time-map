@@ -94,14 +94,16 @@ export function tonesOf({ kit }: Dress, house: House, body: Mat, roof: Mat): [wa
   }
   return t;
 }
+/** What stands there whatever the day. */
+const lasting = (p: Placed) => !p.passing;
 export function raised({ kit, scrawled = 0 }: Dress, house: House, plot: Plot, seed: number): Placed[] {
   const parts = raiseHouse(kitOf(kit) as CultureKit, house, plot, seed);
   // Chance of its own, so that a mark changes nothing else about the house.
-  return scrawled && seeded(seed + 1)() < scrawled ? scrawl(parts) : parts;
+  return scrawled && seeded(seed + 1)() < scrawled ? scrawl(parts).filter(lasting) : parts;
 }
 
-/** A named building, for `Builder.build()`. Its yards are left out: a flat sheet would part from a slope, so towns lay their own. */
+/** A named building, for `Builder.build()`. What is there for only a while is left out, and so are its yards: a flat sheet would part from a slope, so towns lay their own. */
 export function standing(id: string): Placed[] {
-  for (const kit of allKits) { const it = kit.buildings.find((k) => k.id === id); if (it) return raiseBuilding(kit, it).filter((p) => p.shape !== 'common:yard' && !p.shape.endsWith(':yard')); }
+  for (const kit of allKits) { const it = kit.buildings.find((k) => k.id === id); if (it) return raiseBuilding(kit, it).filter((p) => lasting(p) && p.shape !== 'common:yard' && !p.shape.endsWith(':yard')); }
   throw new Error(`No kit has ${id}`);
 }

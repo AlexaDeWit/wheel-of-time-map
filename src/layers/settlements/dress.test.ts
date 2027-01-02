@@ -1,7 +1,9 @@
 import { expect, it } from 'vitest';
 import type { Place } from '../../contracts';
 import { closeUp, floorOf } from './close';
-import { dressOf } from './dress';
+import { allKits } from '../../kits/found';
+import { raiseBuilding } from '../../kits/plots';
+import { dressOf, standing } from './dress';
 import { kits, type Culture } from './kits';
 import { planTown } from './plan';
 
@@ -30,8 +32,11 @@ it('takes the materials the books give one town', () => {
   expect(bodies.size).toBeGreaterThan(0);
   expect(bodies).not.toContain('whitestone');
 });
-it.each([['baerlon', 'town', 1], ['caemlyn', 'city', 1], ['whitebridge', 'town', 0]])('scrawls the Dragon’s Fang on a few doors, or none: %s', (id, type, least) => {
-  const parts = near(lay(place('andoran', type, id))), marks = parts.filter((p) => p.shape === 'common:dragons-fang').length;
-  expect(marks).toBeGreaterThanOrEqual(least);
-  expect(marks).toBeLessThanOrEqual(least * parts.filter((p) => p.shape === 'body').length / 8);
+it.each([['baerlon', 'town'], ['caemlyn', 'city']])('leaves the Dragon’s Fang off the doors, as it is there for only a while: %s', (id, type) => {
+  expect(near(lay(place('andoran', type, id))).filter((p) => p.shape === 'common:dragons-fang')).toEqual([]);
 }, 30_000);
+it('leaves it off the inn too, though the inn’s own recipe has it', () => {
+  const inn = allKits.flatMap((kit) => kit.buildings.filter((b) => b.id === 'winespring-inn').map((b) => raiseBuilding(kit, b)))[0], marked = (parts: { shape: string }[]) => parts.some((p) => p.shape === 'common:dragons-fang');
+  expect(marked(inn)).toBe(true);
+  expect(marked(standing('winespring-inn'))).toBe(false);
+});

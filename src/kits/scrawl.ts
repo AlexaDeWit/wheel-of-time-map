@@ -38,6 +38,6 @@ const FACE: Record<string, number> = { door: 0.46, 'door-arched': 0.66 };
 export function scrawl(parts: Placed[]): Placed[] {
   let on: Placed | undefined;
   for (const p of parts) if (p.shape.split(':')[1] in FACE && Math.abs(p.turn) < 0.01 && (!on || p.z > on.z)) on = p;
-  if (on) parts.push({ shape: 'common:dragons-fang', mat: CHARCOAL, use: Use.Wall, order: 0, x: on.x, z: on.z + on.d * FACE[on.shape.split(':')[1]], up: on.up + on.h * 0.26, turn: on.turn, w: on.w * 0.42, h: on.h * 0.42, d: 0.03, shade: BLACK, seen: on.w * 0.42, seed: on.seed, ...(on.foot && { foot: on.foot }) });
+  if (on) parts.push({ shape: 'common:dragons-fang', mat: CHARCOAL, use: Use.Wall, order: 0, x: on.x, z: on.z + on.d * FACE[on.shape.split(':')[1]], up: on.up + on.h * 0.26, turn: on.turn, w: on.w * 0.42, h: on.h * 0.42, d: 0.03, shade: BLACK, seen: on.w * 0.42, seed: on.seed, passing: true, ...(on.foot && { foot: on.foot }) });
   return parts;
 }
