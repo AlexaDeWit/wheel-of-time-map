@@ -72,7 +72,7 @@ export function* closeUp(town: Town, homes: Home[], floored: Floored, { x0, z0, 
         if (!floored(x, z)) continue;
         const tile = tileAt(x, z);
         if (st.canal) add('strip', WATER, Use.Ground, x, z, turn, 53, WATER_FT, st.width * 0.72, 0, 1, { on: tile, far: { h: THICK + 2, up: 0, mat: WATER, shade: 1 } });
-        else add('strip', LANE, Use.Ground, x, z, turn, 51, PAVED_FT + (st.width > 30 ? 0.1 : 0), st.width, 0, 0.97, trodden(tile));
+        else add('strip', st.mat ?? LANE, Use.Ground, x, z, turn, 51, PAVED_FT + (st.width > 30 ? 0.1 : 0), st.width, 0, 0.97, trodden(tile));
       }
     }
   }

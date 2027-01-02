@@ -23,9 +23,12 @@ export function settled(parts: readonly Placed[]): Placed[] {
 /** What a scene has for the gallery only: a river, where the map has one, and the door of a tower that has none until somebody draws it (ToM 53). */
 const only = (p: Placed) => p.shape !== 'strip' && !/:wild-door/.test(p.shape);
 
+/** Where somebody lands, and the ground that the wood keeps clear of, if not all of it. */
+interface Found { stand: P2; clear?: { x: number; z: number; r: number }[] }
+
 /** Trees and low green things don't wait to be near: they are what a clearing looks like from above. */
-export function* lone(b: Builder, place: string): Generator<void, P2> {
-  const { stands, radius } = LONE[place];
+export function* lone(b: Builder, place: string): Generator<void, Found> {
+  const { stands, radius } = LONE[place], clear: Found['clear'] = [];
   if (place === 'river-kings') return yield* kings(b);
   for (const [k, [id, x, z, turn]] of stands.entries()) {
     yield;
@@ -33,8 +36,9 @@ export function* lone(b: Builder, place: string): Generator<void, P2> {
     const parts = id === 'waygate' ? slab(hashText(place)) : settled(standing(id).filter(only));
     // One sword and one Waygate. The rest of the ground is like it, without them.
     b.build(k ? parts.filter((p) => !/:(waygate|wild-stone-sword)$/.test(p.shape)) : parts, x, z, turn);
+    clear.push({ x, z, r: 190 });
   }
-  return [0, Math.min(radius * 0.8, 320)];
+  return { stand: [0, Math.min(radius * 0.8, 320)], ...(stands.length > 1 && { clear }) }; // the wood goes on between them
 }
 
 /** A Waygate by itself, in brush as tall as an Ogier. */
@@ -46,7 +50,7 @@ function slab(seed: number): Placed[] {
 }
 
 /** The carved rulers, side by side along both banks, all looking over the water. Those upriver are the older and the more worn. */
-function* kings(b: Builder): Generator<void, P2> {
+function* kings(b: Builder): Generator<void, Found> {
   const wet = (x: number, z: number) => b.set.blocked(x, z), FAR = 1600;
   /** Feet from a point in the river to the land, in one direction. */
   const bank = (x: number, z: number, a: number) => { let d = 0; while (d < FAR && wet(x + d * Math.cos(a), z + d * Math.sin(a))) d += 12; return d; };
@@ -57,7 +61,7 @@ function* kings(b: Builder): Generator<void, P2> {
   for (let k = 0; k < 36; k++) { const a = (k / 36) * Math.PI, w = bank(...mid, a) + bank(...mid, a + Math.PI); if (w < least) { least = w; across = a; } }
   let down = across + Math.PI / 2;
   if (Math.sin(down) < 0) down += Math.PI; // the river runs to the south
-  const pace = 78, n = Math.round(3000 / pace / 2), seen: P2[] = [];
+  const pace = 78, n = Math.round(3000 / pace / 2), seen: P2[] = [], clear: Found['clear'] = [];
   for (const way of [1, -1]) {
     let [x, z] = mid, a = down;
     for (let i = way > 0 ? 0 : 1; i <= n; i++) {
@@ -68,18 +72,20 @@ function* kings(b: Builder): Generator<void, P2> {
       if (i) { const now = Math.atan2(way * (to[1] - (z - way * pace * Math.sin(a))), way * (to[0] - (x - way * pace * Math.cos(a)))); a += Math.max(-0.12, Math.min(0.12, Math.atan2(Math.sin(now - a), Math.cos(now - a)) * 0.3)); }
       const half = (l + r) / 2 + 26, age = (way * i + n) / (2 * n);
       [x, z] = to;
-      for (const side of [-1, 1]) { const px = x - side * half * Math.sin(a), pz = z + side * half * Math.cos(a); ruler(b, px, pz, a + (side > 0 ? Math.PI : 0), age, i * 2 + (side > 0 ? 1 : 0), i % 3 === 0); }
+      for (const side of [-1, 1]) { const px = x - side * half * Math.sin(a), pz = z + side * half * Math.cos(a); ruler(b, px, pz, a + (side > 0 ? Math.PI : 0), age, i * 2 + (side > 0 ? 1 : 0), i % 2 === 0); if (i % 2 === 0) clear.push({ x: x - side * (half + 170) * Math.sin(a), z: z + side * (half + 170) * Math.cos(a), r: 220 }); }
       seen.push([x, z]);
     }
   }
-  return seen[0] ?? [0, 0];
+  return { stand: seen[0] ?? [0, 0], clear };
 }
 /** One of them, in its piece of the bluff, with its back to the land. */
 function ruler(b: Builder, x: number, z: number, turn: number, age: number, k: number, back: boolean) {
   const r = Raise.from(kit.id, kit.parts, common, k * 31 + Math.round(age * 1000)), worn = age < 0.34 ? 'worn' : age < 0.6 && r.rng() < 0.6 ? 'b' : '', shade = r.between(0.6, 0.68), [w, h, d] = r.sizeOf('wild-head-king');
-  r.put('wild-cliff', BARE, 0, -14, -19, { size: [81, 138, 46], seen: 0, shade: 0.86 }).put('box', BARE, 0, -12, 0, { size: [44, 15, 30], seen: 0, shade: 0.8 }).put(worn ? `wild-robe-${worn}` : 'wild-robe', STONE, 0, 3, 0, { seen: 0, shade });
+  r.put('wild-cliff', BARE, 0, -14, -19, { size: [98, 138, 46], seen: 0, shade: 0.86 }).put('box', BARE, 0, -12, 0, { size: [44, 15, 30], seen: 0, shade: 0.8 }).put(worn ? `wild-robe-${worn}` : 'wild-robe', STONE, 0, 3, 0, { seen: 0, shade });
   r.put(worn === 'worn' ? 'wild-head-worn' : r.rng() < 0.5 ? 'wild-head-queen-river' : 'wild-head-king', STONE, 0, 86.5, 1, { size: [w * 1.35, h * 1.35, d * 1.35], seen: 0, shade });
-  if (back) r.put('wild-hill', TURF, 0, -14, -330, { size: [560, 148, 640], seen: 0, shade: 1.2 });
+  // The bluff goes on behind it, and falls away to the land in low green ridges.
+  r.put('box', TURF, 0, -12, -52, { size: [84, 130, 50], seen: 0, shade: 1.1 });
+  if (back) r.put('wild-hill', TURF, 0, -14, -215, { size: [430, 150, 430], seen: 0, shade: 1.2 });
   for (const u of [-22, 20]) r.tree(u, -30 - r.between(0, 8), r.between(24, 42), { y: 122 });
   b.build(r.parts, x, z, turn);
 }

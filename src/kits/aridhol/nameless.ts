@@ -58,7 +58,17 @@ const HUSKS: Record<string, Husk> = {
   'husk-long': { nx: 6, nz: 4, floors: 2, left: 0.78, seed: 5 }, 'husk-palace': { nx: 7, nz: 4, floors: 3, left: 0.72, seed: 11 }, 'husk-small': { nx: 5, nz: 3, floors: 2, left: 0.84, seed: 3 },
   'husk-low': { nx: 5, nz: 5, floors: 1, left: 0.8, seed: 8 }, 'husk-tall': { nx: 4, nz: 3, floors: 4, left: 0.7, seed: 14 }, 'husk-core': { nx: 3, nz: 3, floors: 2, open: true },
 };
-export const husks: Forms = Object.fromEntries(Object.entries(HUSKS).map(([id, h]) => [id, form(h)]));
+/** Bare vines over a stretch of wall, in hanging layers with ragged edges. From afar it is one dark ragged sheet. */
+function vines(m: Model, rich: boolean) {
+  const n = rich ? 12 : 4, rows = rich ? 7 : 1, w = 40, up = (i: number) => 36 * [0.5, 0.84, 1, 0.62, 0.4][(i / n) * 4] || 36 * (i % 3 === 1 ? [0.66, 0.84, 0.94, 0.5] : [0.7, 0.98, 0.72, 0.56])[Math.floor((i / n) * 4)];
+  for (let j = rows - 1; j >= 0; j--) for (let i = 0; i < n; i++) {
+    const l = (i / n - 0.5) * w, r = ((i + 1) / n - 0.5) * w, a0 = (up(i) * j) / rows, a1 = (up(i + 1) * j) / rows, b0 = (up(i) * (j + 1)) / rows, b1 = (up(i + 1) * (j + 1)) / rows;
+    if (rich && j > 1 && chance(i * 13 + j, 77) < 0.16) continue;
+    const z = rich ? 0.7 + 0.9 * chance(i, j + 50) : 0.9, drop = rich ? 1.6 * chance(i, j + 60) : 0;
+    m.at(rich ? 0.72 + 0.5 * chance(i * 3, j + 90) : 0.95).quad([l, Math.max(0, a0 - drop), z], [r, Math.max(0, a1 - drop * 0.4), z], [r, b1, rich ? 0.25 : z], [l, b0, rich ? 0.25 : z]);
+  }
+}
+export const husks: Forms = { ...Object.fromEntries(Object.entries(HUSKS).map(([id, h]) => [id, form(h)])), vines: { size: [40, 36, 1.6], stretch: 2, keep: 2, fine: (m) => vines(m, true), plain: (m) => vines(m, false) } };
 
 export type Nameless = 'long' | 'palace' | 'small' | 'low' | 'tall' | 'domed' | 'tower' | 'hill';
 /** Feet of ground that each takes. */
@@ -68,7 +78,7 @@ const TOPS: readonly (readonly [Top, '' | '-hacked' | '-half' | '-shard'])[] = [
 /** One of them, as it lies there. `parts` are the kit's. What is small shows only near by. */
 export function nameless(parts: Forms, what: Nameless, seed: number): Placed[] {
   const b = Raise.from('aridhol', parts, common, seed), mat = b.rng() < 0.84 ? MARBLE : BRICK, shade = b.between(0.72, 0.92) * (mat === BRICK ? 0.95 : 1);
-  const shell = (at: Raise, name: string, k = 1) => { const [w, h, d] = at.sizeOf(name); at.put(name, mat, 0, 0, 0, { size: [w, h * k, d], turn: at.rng() < 0.5 ? 0 : Math.PI, shade }); for (let i = 0; i < 4; i++) { const s = at.rng() * 4 | 0, side = at.walls(w, d)[(['front', 'back', 'left', 'right'] as const)[s]]; spill(side, side.between(-0.4, 0.4) * (s < 2 ? w : d), 2, side.between(0.7, 1.3)); } };
+  const shell = (at: Raise, name: string, k = 1) => { const [w, h, d] = at.sizeOf(name); at.put(name, mat, 0, 0, 0, { size: [w, h * k, d], turn: at.rng() < 0.5 ? 0 : Math.PI, shade }); for (const s of ['front', 'back', 'left', 'right'] as const) if (at.rng() < 0.4) { const side = at.walls(w, d)[s], run = s === 'front' || s === 'back' ? w : d; side.put('vines', side.rng() < 0.8 ? DEAD : 'leaf', side.between(-0.3, 0.3) * (run - 34), -1, 0.1, { size: [side.between(22, 38), Math.min(h * k * 0.62, side.between(18, 40)), undefined], shade: side.between(0.5, 0.78) }); } for (let i = 0; i < 4; i++) { const s = at.rng() * 4 | 0, side = at.walls(w, d)[(['front', 'back', 'left', 'right'] as const)[s]]; spill(side, side.between(-0.4, 0.4) * (s < 2 ? w : d), 2, side.between(0.7, 1.3)); } };
   /** A dome over a square core of arches. */
   const crown = (at: Raise, across: number, high: number) => { const [top, state] = at.pick(TOPS), k = across / 67; at.put('husk-core', MARBLE, 0, 0, 0, { size: [72 * k, high, 72 * k], shade: DULL }); domed(at, 0, high, 0, top, across, state, { turn: at.rng() * 6, ring: across < 110 || at.rng() < 0.5 }); };
   switch (what) {
@@ -101,7 +111,7 @@ export function rampart(parts: Forms, torn: boolean, seed: number): Placed[] {
   const [, h, d] = b.sizeOf(torn ? 'rampart-torn' : 'rampart');
   b.put(torn ? 'rampart-torn' : 'rampart', MARBLE, 0, torn ? -5 * b.rng() : 0, 0, { size: [40.5, h, d], turn: b.rng() < 0.5 ? 0 : Math.PI, seen: 0, shade: 0.7 });
   if (torn) for (const t of [0, Math.PI]) b.from(0, 0, 0, t).put('spill-stone', MARBLE, 0, 0, 5, { size: [34, 11, 24], seen: 20, shade: 0.7 });
-  for (const t of [0, Math.PI]) { const s = b.from(0, 0, 0, t); for (let i = 0; i < 4; i++) if (b.rng() < 0.8) s.put('creeper', b.rng() < 0.5 ? DEAD : 'leaf', -15 + i * 10, 0, 5.5, { size: [12, b.between(8, 15.5), undefined], shade: b.between(0.6, 0.9) }); }
+  for (const t of [0, Math.PI]) { const s = b.from(0, 0, 0, t); if (b.rng() < 0.85) s.put('vines', DEAD, 0, -1, 5.5, { size: [b.between(34, 42), Math.min(h, b.between(20, torn ? 26 : 48)), undefined], seen: 30, shade: b.between(0.5, 0.75) }); for (let i = 0; i < 3; i++) if (b.rng() < 0.7) s.put('creeper', b.rng() < 0.6 ? DEAD : 'leaf', -14 + i * 14, 0, 6, { size: [13, b.between(9, 20), undefined], shade: b.between(0.6, 0.9) }); }
   return b.parts;
 }
 /** One of the towers along the wall, broken off on top. */

@@ -127,7 +127,7 @@ class Ground {
   take(x: number, z: number, w: number, d: number, turn: number) { this.each(x, z, w, d, turn, (i) => { this.used[i >> 3] |= 1 << (i & 7); return true; }); }
 }
 
-export interface Street { pts: P2[]; width: number; canal: boolean }
+export interface Street { pts: P2[]; width: number; canal: boolean; /** What it is paved with, if not as everywhere. */ mat?: Mat }
 
 export class Builder {
   readonly parts: Part[] = [];
@@ -657,7 +657,8 @@ export function* planSteps(place: Place, set: Setting, R = radiusFt(place)): Gen
 
   if (place.id === 'tar-valon') { const { streets, ...rest } = yield* tarValon(b, kit); return { ...done(streets, true), ...rest, free: () => false, blocked: () => false }; }
   if (place.id === 'shadar-logoth') { const { streets, stand } = yield* shadarLogoth(b); return { ...done(streets, true, stand), free: () => false }; } // no gardens between the houses
-  if (isDrawn(place)) { const stand = yield* place.id in LONE ? lone(b, place.id) : drawn[place.id](b, kit); return done([], false, stand ?? undefined); }
+  if (place.id in LONE) { const { stand, clear } = yield* lone(b, place.id); return { ...done([], false, stand), clear }; }
+  if (isDrawn(place)) { const stand = yield* drawn[place.id](b, kit); return done([], false, stand ?? undefined); }
   if (isStedding(place)) { const { stand, streets, clear } = yield* stedding(b, place, R); return { ...done(streets, false, stand), clear }; }
   if (kit.layout === 'hold' && !ruined) { hold(b, kit, R); return done(); }
   if (place.type === 'inn') {

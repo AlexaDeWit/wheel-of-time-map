@@ -18,7 +18,7 @@ export const LONE: Readonly<Record<string, Lone>> = {
   'caemlyn-road-hill-fort': { radius: 240, stands: [['caemlyn-road-hill-fort', 0, 0, 0.3]] },
   'leaning-tower-oak': { radius: 130, stands: [['leaning-tower-oak', 0, 0, -0.5]] },
   'hardan-manor': { radius: 220, stands: [['hardan-manor', 0, 0, 0.2]] },
-  'portal-stone-hardan': { radius: 130, stands: [['portal-stone-hardan', 0, 0, 0]] },
+  'portal-stone-hardan': { radius: 160, stands: [['portal-stone-hardan', 0, 0, 0]] },
   'tear-portal-stones': { radius: 160, stands: [['portal-stone-tear', 0, 0, 0]] },
   // On the lower slope that looks down into Rhuidean's valley (TSR 23). The place itself is the mountain's top.
   chaendaer: { radius: 150, from: [12000, 4000], stands: [['portal-stone-chaendaer', 0, 0, -1.4]] },
