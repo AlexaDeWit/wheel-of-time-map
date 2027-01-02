@@ -41,4 +41,4 @@ export const radiusFt = (p: Place): number => LONE[p.id]?.radius ?? (isStedding(
 const DRAWN = new Set(['emonds-field', 'al-thor-farm', 'black-tower', 'tar-valon', 'towers-of-midnight', 'kins-farm', 'shadar-logoth', 'rhuidean', 'seven-towers', 'aybara-farm', 'al-seen-farm', 'watch-hill', 'deven-ride', 'salidar']);
 export const isDrawn = (p: Place) => DRAWN.has(p.id) || p.id in LONE;
 /** How far a harbour's docks and ships reach, in feet. */
-export const portFt = ({ piers, ships }: Harbour) => Math.max(600, ...piers.map(([x, z, , long]) => Math.hypot(x, z) + long), ...ships.map(([, x, z]) => Math.hypot(x, z) + 200));
+export const portFt = ({ piers, ships, works }: Harbour) => Math.max(600, ...(works ?? []).map(([, x, z]) => Math.hypot(x, z) + 500), ...piers.map(([x, z, , long]) => Math.hypot(x, z) + long), ...ships.map(([, x, z]) => Math.hypot(x, z) + 200));

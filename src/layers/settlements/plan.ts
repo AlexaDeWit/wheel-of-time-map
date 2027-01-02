@@ -140,6 +140,7 @@ export interface Town {
   stone?: number;
   /** Its market places, and the greens of villages, where no house stands. */
   markets?: readonly Market[];
+  /** Who has a place of their own there: see Walk in spot.ts. */ posts?: Float32Array<ArrayBuffer>;
   /** Nobody lives here any more, so nobody hangs out washing. */ empty?: boolean;
   /** The kinds of tree that grow round it. */
   trees?: readonly Species[];
@@ -775,7 +776,7 @@ function* layOut(place: Place, set: Setting, R: number): Generator<void, Town> {
   if (place.id === 'rhuidean') { const { streets, stand } = yield* rhuidean(b); return { ...done(streets, false, stand), streets, lanes: b.lanes, free: () => false }; }
   if (place.id === 'seven-towers') { const { stand, clear } = yield* sevenTowers(b); return { ...done([], false, stand), clear }; }
   if (place.id === 'salidar') { const { stand, clear } = yield* salidar(b); return { ...done([], false, stand), clear }; }
-  if (place.id in LONE) { const { stand, clear, streets = [] } = yield* lone(b, place.id); return { ...done(streets, false, stand), clear }; }
+  if (place.id in LONE) { const { stand, clear, streets = [], posts } = yield* lone(b, place.id); return { ...done(streets, false, stand), clear, posts }; }
   if (isDrawn(place)) { const stand = yield* drawn[place.id](b, kit); return done([], false, stand ?? undefined); }
   if (isStedding(place)) { const { stand, streets, clear } = yield* stedding(b, place, R); return { ...done(streets, false, stand), clear }; }
   if (kit.layout === 'hold' && !ruined) { const { stand, streets } = yield* hold(b, place.id, hashText(place.id), R * 1.4); return done(streets, false, stand); }
@@ -787,7 +788,7 @@ function* layOut(place: Place, set: Setting, R: number): Generator<void, Town> {
 
   const square = kit.layout === 'grid', city = R > 2500, village = place.type === 'village', fort = place.type === 'fortress';
   const plotted = charts[place.id], chart = plotted && laid(plotted, set.roads);
-  const { box } = mine, edge = chart ? rim(chart.outline) : box ? (a: number) => 1 / Math.max(Math.abs(Math.cos(a)) / box[0], Math.abs(Math.sin(a)) / box[1]) : outline(rng, square, village ? 0.2 : 0.11), roads = square && !set.roads.length ? [0, Math.PI / 2, Math.PI, -Math.PI / 2] : set.roads;
+  const { box } = mine, edge = chart ? rim(chart.outline) : mine.outline ? rim(mine.outline as P2[]) : box ? (a: number) => 1 / Math.max(Math.abs(Math.cos(a)) / box[0], Math.abs(Math.sin(a)) / box[1]) : outline(rng, square, village ? 0.2 : 0.11), roads = square && !set.roads.length ? [0, Math.PI / 2, Math.PI, -Math.PI / 2] : set.roads;
   const gates = mine.ways && typeof mine.ways !== 'number' ? [...mine.ways] : square ? [0, Math.PI / 2, Math.PI, -Math.PI / 2] : chart ? chart.avenues.filter((a) => a.gate).map(({ pts: [[x, z]] }) => Math.atan2(z, x)) : gatesFor(rng, roads, mine.ways ?? (city ? 7 : village ? 3 : 4));
   const known = ruined ? [] : addressed(place), middle = known.find((a) => a.seat && a.at?.[0] === 0 && a.at[1] === 0);
   const named = ruined ? { seats: [] } : seatsOf(place), heart = mine.heart ?? named.heart ?? Math.max(city ? 230 : village ? 105 : 120, middle ? Math.max(middle.w, middle.d) / 2 + 30 : 0), wild = !square && !chart, walled = (kit.walled as readonly string[]).includes(place.type);

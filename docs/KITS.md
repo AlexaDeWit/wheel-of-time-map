@@ -278,6 +278,16 @@ Crystal and glass take the material `crystal`, plain or dyed (`crystal|red`, `cr
 
 People walk where `streets` in what a lone place returns says they can. Who they are is in `CAMPERS` in `townsfolk/who.ts`. The lake that freezes is a form in `src/core/reshape`.
 
+## The sisters' camps
+
+`src/kits/camp-sisters` has what the sisters who left the Tower live in: patched tents, walkways of planks, the Hall's pavilion, wagons on runners, brush shelters and a stockade. `settlements/sisters-camps.ts` lays out four places with them, each for its own chapters. A tent comes from the travelers' parts, and `tent()` in `scenes.ts` lays patches over it. For another army, use `tent-four`: four soldiers' tents in one part, so that fifty thousand men cost about 1,300 parts. `bivouac()` and `shelter()` do the same for men who have no tents.
+
+People walk where `streets` in what a lone place returns says they can. Who they are is in `CAMPERS` in `townsfolk/who.ts`. The lake that freezes is a form in `src/core/reshape`.
+
+## Luca's show
+
+`src/kits/lucas-show` has the show at two ages: `early.ts` while it was one menagerie among others, and `show.ts` once it had grown to the size of a village. `settlements/show.ts` pitches it in six places, each for its own chapters, with its way in towards the road. A scene takes a `Cast`, where it writes down who belongs where: a beast, a performer, or somebody who came to watch. Those become a place's `posts`, and the layers of people and animals read them back through `settlements/acts.ts`. To give another place somebody with a fixed task, add an act there and a look in `src/people/folk/`.
+
 ## Limits the tests hold
 
 | What | At most |
@@ -316,7 +326,7 @@ Only the front of a face is drawn, so a wall without an end, or a roof without a
 
 **A named building.** `b.build(standing('winespring-inn'), x, z, turn)` stands it in a plan drawn by hand, as in `emonds-field.ts`. Parts with `seen: 0` are its outline and are seen from any distance in their plain form, so keep them few. `standing()` leaves out the flat yards, which would part from a slope: the plan lays its own.
 
-In a town that is laid out by the computer it needs no line at all: a building whose `place` is that town gets a plot with its front on a street, and one wider or deeper than 215 ft takes its ground before the streets, which end at it (`settlements/plots.ts`). If the books say where it stands, which building it is next to or how many there are, write that in `ADDRESS` in `settlements/addresses.ts`, in shares of the town's radius. `instead` names the town's plain palace or keep that it takes the place of. What no town can show yet, such as docks, is in `LEFT_OUT` there with the reason. The Black Tower is drawn by hand in `black-tower.ts`. A building that stands for only part of the story gets a date: see [TIME.md](TIME.md).
+In a town that is laid out by the computer it needs no line at all: a building whose `place` is that town gets a plot with its front on a street, and one wider or deeper than 215 ft takes its ground before the streets, which end at it (`settlements/plots.ts`). If the books say where it stands, which building it is next to or how many there are, write that in `ADDRESS` in `settlements/addresses.ts`, in shares of the town's radius. `instead` names the town's plain palace or keep that it takes the place of. What a town doesn't place itself is in `LEFT_OUT` there with the reason. Docks, shipyards and long bridges are laid out with the harbour: [WORLD.md](WORLD.md), "Harbours". The Black Tower is drawn by hand in `black-tower.ts`. A building that stands for only part of the story gets a date: see [TIME.md](TIME.md).
 
 **A gate.** List it in `GATES` in `settlements/addresses.ts`, with how far its own stretch of wall reaches and the side of the town it is for. `ringWall()` in `settlements/plan.ts` puts it where the road crosses the wall, and the town's wall runs up to both its ends. Give the town's wall in `kits.ts` the height, thickness and stone that the gate has. A gate with a moat says in its `moat` how deep that is and where it lies. The town then digs one all round its wall (`settlements/moat.ts`), and what raised the ground in the gallery stays out (`standing()` in `dress.ts`).
 

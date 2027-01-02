@@ -11088,6 +11088,7 @@
    "name": "Far Madding",
    "kind": "place",
    "type": "city",
+   "look": "The city fills an island in the middle of a lake. High walls with many towers stand all round it, and three broad bridges are the only way in. A fort guards the far end of the northern one, and we give the other two a fort as well. The houses are of gray stone under slate.",
    "importance": 3,
    "pos": [
     -150,
@@ -11124,6 +11125,97 @@
    "stated": false,
    "files": [
     "distances"
+   ]
+  },
+  {
+   "id": "far-madding-caemlyn-road",
+   "name": "Far Madding to Caemlyn road",
+   "kind": "line",
+   "type": "road",
+   "region": "plains-of-maredo",
+   "importance": 3,
+   "path": [
+    "far-madding",
+    "caemlyn"
+   ],
+   "look": "It is a wide road of packed dirt. It comes out of the wooded hills in the north and bends towards the lake. Merchants use it, but how it runs through the hills is not told.",
+   "src": [
+    {
+     "book": "WH",
+     "ch": 22,
+     "note": "merchants from Caemlyn"
+    },
+    {
+     "book": "WH",
+     "ch": 23,
+     "note": "the road down to the lake"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true,
+   "files": [
+    "heartlands-south"
+   ]
+  },
+  {
+   "id": "far-madding-lake",
+   "name": "Lake of Far Madding",
+   "kind": "region",
+   "type": "lake",
+   "region": "plains-of-maredo",
+   "importance": 4,
+   "look": "The hills end a mile or so to the north, and brown grassland runs flat to the horizon on the other side. Reeds grow along the western shore. At most the lake is ten miles long. Fishermen here row, because a boat with a mast would not fit under the bridges.",
+   "note": "Descriptive label, no canon name",
+   "src": [
+    {
+     "book": "WH",
+     "ch": 23
+    }
+   ],
+   "rel": [
+    {
+     "to": "far-madding",
+     "how": "near",
+     "stated": true,
+     "confidence": "high",
+     "src": [
+      {
+       "book": "WH",
+       "ch": 23
+      }
+     ],
+     "file": "heartlands-south"
+    }
+   ],
+   "confidence": "high",
+   "stated": true,
+   "files": [
+    "heartlands-south"
+   ]
+  },
+  {
+   "id": "far-madding-tear-road",
+   "name": "Far Madding to Tear road",
+   "kind": "line",
+   "type": "road",
+   "region": "plains-of-maredo",
+   "importance": 3,
+   "path": [
+    "far-madding",
+    "tear-city"
+   ],
+   "look": "The books tell of a Tear Gate and of merchants from Tear, so there must be a road. Where it runs is a guess.",
+   "src": [
+    {
+     "book": "WH",
+     "ch": 22,
+     "note": "the Tear Gate, and merchants from Tear"
+    }
+   ],
+   "confidence": "low",
+   "stated": false,
+   "files": [
+    "heartlands-south"
    ]
   },
   {
@@ -17459,6 +17551,7 @@
    "path": [
     "lugard",
     "four-kings",
+    "carysford",
     "caemlyn"
    ],
    "aliases": [
@@ -29144,6 +29237,262 @@
    "stated": true,
    "files": [
     "far-lands"
+   ]
+  },
+  {
+   "id": "show-ebou-dar",
+   "name": "Valan Luca’s show outside Ebou Dar",
+   "kind": "place",
+   "type": "other",
+   "region": "altara",
+   "importance": 4,
+   "status": "inhabited",
+   "look": "A wide blue banner flaps between its poles a hundred paces from the Great North Road, in red letters that can be read from there. Behind it a canvas wall goes round as much ground as a good-sized village needs, with streets, stages and washing on lines.",
+   "terrain": "Low hills along the Great North Road, two miles from the city.",
+   "src": [
+    {
+     "book": "WH",
+     "ch": 15
+    },
+    {
+     "book": "CoT",
+     "ch": 2
+    },
+    {
+     "book": "CoT",
+     "ch": 3
+    }
+   ],
+   "rel": [
+    {
+     "to": "ebou-dar",
+     "how": "near",
+     "dir": "N",
+     "src": [
+      {
+       "book": "CoT",
+       "ch": 2
+      }
+     ],
+     "stated": true,
+     "confidence": "medium",
+     "file": "heartlands-south"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true,
+   "files": [
+    "heartlands-south"
+   ]
+  },
+  {
+   "id": "show-jurador",
+   "name": "Valan Luca’s show at Jurador",
+   "kind": "place",
+   "type": "other",
+   "region": "altara",
+   "importance": 4,
+   "status": "inhabited",
+   "look": "The show has pitched beside the road outside the gates of Jurador, and the town can’t stay away. Men with cudgels mind the way in. Past them, all down the main street, people stand gaping at four acrobats on one another’s shoulders and at women who can tie themselves in knots.",
+   "terrain": "A field by the road, near the walls of a town that lives on salt.",
+   "src": [
+    {
+     "book": "CoT",
+     "ch": 29
+    },
+    {
+     "book": "KoD",
+     "ch": 7
+    }
+   ],
+   "rel": [
+    {
+     "to": "jurador",
+     "how": "near",
+     "dir": "W",
+     "src": [
+      {
+       "book": "CoT",
+       "ch": 29
+      }
+     ],
+     "stated": true,
+     "confidence": "medium",
+     "file": "heartlands-south"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true,
+   "files": [
+    "heartlands-south"
+   ]
+  },
+  {
+   "id": "show-maderin",
+   "name": "Valan Luca’s show at Maderin",
+   "kind": "place",
+   "type": "other",
+   "region": "altara",
+   "importance": 4,
+   "status": "inhabited",
+   "look": "Farms and olive groves come right up to the walls of Maderin. Valan Luca has haggled with a farmer for the one pasture that lay idle, and grumbles that the price would buy a flock of goats.",
+   "terrain": "A pasture that lay idle, just outside the town.",
+   "src": [
+    {
+     "book": "KoD",
+     "ch": 11
+    }
+   ],
+   "rel": [
+    {
+     "to": "maderin",
+     "how": "near",
+     "dir": "SW",
+     "src": [
+      {
+       "book": "KoD",
+       "ch": 11
+      }
+     ],
+     "stated": true,
+     "confidence": "medium",
+     "file": "heartlands-south"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true,
+   "files": [
+    "heartlands-south"
+   ]
+  },
+  {
+   "id": "show-runnien-crossing",
+   "name": "Valan Luca’s show at Runnien Crossing",
+   "kind": "place",
+   "type": "other",
+   "region": "altara",
+   "importance": 4,
+   "status": "inhabited",
+   "look": "The canvas has gone up in a clearing by the river, where the animals can be watered. Before the Mayor has walked over to see it, every wagon is in its place and the blue banner hangs across the way in.",
+   "terrain": "A clearing by a small river with a stone bridge.",
+   "src": [
+    {
+     "book": "KoD",
+     "ch": 8
+    }
+   ],
+   "rel": [
+    {
+     "to": "runnien-crossing",
+     "how": "near",
+     "dir": "SW",
+     "src": [
+      {
+       "book": "KoD",
+       "ch": 8
+      }
+     ],
+     "stated": true,
+     "confidence": "medium",
+     "file": "heartlands-south"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true,
+   "files": [
+    "heartlands-south"
+   ]
+  },
+  {
+   "id": "show-samara",
+   "name": "Valan Luca’s menagerie outside Samara",
+   "kind": "place",
+   "type": "other",
+   "region": "ghealdan",
+   "importance": 4,
+   "status": "inhabited",
+   "look": "Half a mile from the walls of Samara, as near as the governor will have it, a tall canvas fence rambles through the meadow. Handlers at the ropes take each coin in a glass pitcher, under a red sign with gold writing. Two other menageries have put up their own canvas close by.",
+   "terrain": "A wide meadow where the grass has gone brown.",
+   "src": [
+    {
+     "book": "TFoH",
+     "ch": 37
+    },
+    {
+     "book": "TFoH",
+     "ch": 38
+    },
+    {
+     "book": "TFoH",
+     "ch": 40
+    },
+    {
+     "book": "TFoH",
+     "ch": 47
+    }
+   ],
+   "rel": [
+    {
+     "to": "samara",
+     "how": "near",
+     "dir": "N",
+     "src": [
+      {
+       "book": "TFoH",
+       "ch": 37
+      }
+     ],
+     "stated": true,
+     "confidence": "medium",
+     "file": "heartlands-south"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true,
+   "files": [
+    "heartlands-south"
+   ]
+  },
+  {
+   "id": "show-sienda",
+   "name": "Valan Luca’s menagerie near Sienda",
+   "kind": "place",
+   "type": "other",
+   "region": "amadicia",
+   "importance": 4,
+   "status": "inhabited",
+   "look": "The lion dozes and his two mates pace, each cage filling the back of a wagon, and a rope has been strung between two poles ten paces high. A tall man in a red silk cloak bows to anybody who passes in a good coach.",
+   "terrain": "A clearing by the road, among trees.",
+   "src": [
+    {
+     "book": "TFoH",
+     "ch": 13
+    },
+    {
+     "book": "TFoH",
+     "ch": 17
+    }
+   ],
+   "rel": [
+    {
+     "to": "sienda",
+     "how": "near",
+     "dir": "W",
+     "src": [
+      {
+       "book": "TFoH",
+       "ch": 13
+      }
+     ],
+     "stated": true,
+     "confidence": "medium",
+     "file": "heartlands-south"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true,
+   "files": [
+    "heartlands-south"
    ]
   },
   {

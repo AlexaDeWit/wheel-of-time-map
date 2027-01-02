@@ -141,6 +141,8 @@ export interface Harbour {
   /** Kinds are those of src/kits/ships. Under sail, sails rolled up, a boat with its oars out, or on fire. `when`: there only while this
    *  subject of src/story/changes.ts is. */
   ships: [kind: string, x: number, z: number, turn: number, way: 'set' | 'furled' | 'oars' | 'burning', when?: string][];
+  /** Docks, shipyards, landings, bridges and forts of the kits, by the id of the building: see src/layers/settlements/works.ts. `turn` takes their own z from south. `over`: feet to the far bank, for ropes that reach it. */
+  works?: [id: string, x: number, z: number, turn: number, over?: number][];
 }
 export interface World {
   meta: WorldMeta; places: Place[]; lines: Line[]; regions: Region[];
