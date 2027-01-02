@@ -42,15 +42,18 @@ export function along({ people, width, way, rng, life, busy = 0.6, only, but = (
   if (every && lit) { const n = Math.max(1, Math.round(way.length / every)) * 2; for (let i = 0; i < n; i++) lamps.push({ s: ((i + 0.5) * way.length) / n, side: i % 2 ? 1 : -1 }); }
   const put = (name: ThingName, s: number, side: -1 | 1) => out.push({ name, s, side, ...way.beside(s, side * (edge - (THINGS[name] as Thing).deep / 2)) });
   for (const { s, side } of lamps) if (!but(s, side)) put(lamp, s, side);
-  if (!stock.length) return out;
+  if (!stock.length || busy <= 0) return out;
+  // How many places stay empty in a row is drawn at once: a city has millions of them.
+  const some = new Set(stock).size > 1, skip = Math.log(1 - Math.min(0.999, busy));
   for (const side of only ? [only] : ([-1, 1] as const)) {
     let last = '';
-    for (let s = 1.5 + 6 * rng(); s < way.length - 3;) {
+    const empty = () => 4 * Math.floor(Math.log(1 - rng()) / skip);
+    for (let s = 1.5 + 6 * rng() + empty(); s < way.length - 3;) {
       const name = stock[Math.floor(rng() * stock.length)], { long } = THINGS[name] as Thing, mid = s + long / 2;
-      if (name === last && stock.some((n) => n !== last)) { s += 0.5; last = ''; continue; }
+      if (name === last && some) { s += 0.5; last = ''; continue; }
       if (s + long > way.length - 1) break;
-      if (rng() > busy || but(mid, side) || but(s, side) || but(s + long, side) || lamps.some((l) => l.side === side && Math.abs(l.s - mid) < long / 2 + 2)) { s += 4; continue; }
-      put(name, mid, side); last = name; s += long + 0.8 + 4.2 * rng();
+      if (but(mid, side) || but(s, side) || but(s + long, side) || lamps.some((l) => l.side === side && Math.abs(l.s - mid) < long / 2 + 2)) { s += 4 + empty(); continue; }
+      put(name, mid, side); last = name; s += long + 0.8 + 4.2 * rng() + empty();
     }
   }
   return out;

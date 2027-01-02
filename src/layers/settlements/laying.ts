@@ -42,14 +42,15 @@ export interface Laying { near: Near; people: People; stretches: Stretch[]; squa
 class Near {
   /** For each cell, a street and the first and last of its pieces there, over and over. */
   private readonly cells = new Map<number, number[]>();
-  constructor(private readonly of: readonly Stretch[]) {
-    of.forEach(({ way, width }, n) => { for (let k = 0; k < way.pieces; k++) {
+  constructor(private readonly of: readonly Stretch[]) {}
+  *fill(): Generator<void, void> {
+    for (const [n, { way, width }] of this.of.entries()) { if (n % 200 === 199) yield; for (let k = 0; k < way.pieces; k++) {
       const r = width / 2 + CROSSING, [a, b] = way.piece(k);
       for (let i = Math.floor((Math.min(a.x, b.x) - r) / CELL); i <= Math.floor((Math.max(a.x, b.x) + r) / CELL); i++) for (let j = Math.floor((Math.min(a.z, b.z) - r) / CELL); j <= Math.floor((Math.max(a.z, b.z) + r) / CELL); j++) {
         const key = i * 65536 + j, c = this.cells.get(key);
         if (!c) this.cells.set(key, [n, k, k + 1]); else if (c[c.length - 3] === n && c[c.length - 1] === k) c[c.length - 1] = k + 1; else c.push(n, k, k + 1);
       }
-    } });
+    } }
   }
   /** Is this point on some street, or within `more` feet of it? At most CROSSING, and null leaves that street out. */
   on(x: number, z: number, more: (n: number) => number | null): boolean {
@@ -83,7 +84,9 @@ export function* laySteps(place: Place, town: Town, solid: (x: number, z: number
   }
   stretches.sort((a, b) => b.width - a.width || b.way.length - a.way.length);
   yield;
-  const near = new Near(stretches), chief = stonesIn(place, SQUARE);
+  const near = new Near(stretches);
+  yield* near.fill();
+  const chief = stonesIn(place, SQUARE);
   // Large stones for a great square. Small ones would be too many to draw.
   if (chief && town.urban) for (const p of town.parts) if (p.mat === PAVING && isGround(p)) squares.push({ x: p.x, z: p.z, turn: p.turn, w: p.w, d: p.d, stones: { ...chief, kerb: undefined, drain: undefined, ...(Math.min(p.w, p.d) > 260 && { kind: 'block' }) }, seed: hashText(`${place.id} square ${p.x | 0}`) });
   const named = (town.named ?? []).map((p) => ({ ...p, c: Math.cos(p.turn), s: Math.sin(p.turn) }));
