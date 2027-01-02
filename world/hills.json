@@ -181,6 +181,16 @@
    "level": [1500, 3600],
    "hills": [{"at": [-680, 0], "rise": [[115, 112], [640, 0]]}]
   },
+  "salidar": {
+   "why": "The houses of the village cling to low hills (TFoH 26). How high these are, and that the street and the inns keep to the level ground between them, are ours.",
+   "level": [1250, 3600],
+   "hills": [
+    {"at": [-40, -520], "rise": [[60, 28], [290, 0]]},
+    {"at": [620, -420], "rise": [[50, 30], [260, 0]]},
+    {"at": [-640, -190], "rise": [[40, 22], [270, 0]]},
+    {"at": [-420, 560], "rise": [[60, 30], [240, 0]]}
+   ]
+  },
   "aybara-farm": {
    "why": "The family's apple trees and graves are on a low hill (TSR 29 and 40). How low, and on which side of the house, are ours.",
    "level": [330, 1100],

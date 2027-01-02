@@ -17,7 +17,7 @@ const DRESS: Partial<Record<Culture, string>> = {
 const OWN: Record<string, string> = { 'ebou-dar': 'ebou-dar', 'far-madding': 'far-madding' };
 const EMPTY = new Set<Place['status']>(['abandoned', 'ruined', 'destroyed']);
 /** Ruins that people move into, by the subject in changes.ts that says when, and their dress. */
-const SETTLED: Record<string, readonly [subject: string, dress: string]> = { rhuidean: ['rhuidean-folk', 'aiel'] };
+const SETTLED: Record<string, readonly [subject: string, dress: string]> = { rhuidean: ['rhuidean-folk', 'aiel'], salidar: ['salidar-folk', 'tar-valon'] };
 /** Nobody walks where a whole place has burned, or where a camp has moved on. */
 export const folkOf = (p: Pick<Place, 'id' | 'culture' | 'region' | 'type' | 'status'>, now: When = START): string | undefined => ['burnt', 'gone'].includes(stateOf(p.id, now)) ? undefined : p.id in CAMPS ? 'tuathaan' : p.id in CAMPERS ? (p.id === 'rebel-lake' && stateOf(p.id, now) !== 'met' ? undefined : 'tar-valon') : p.id in SETTLED ? (stateOf(SETTLED[p.id][0], now) === 'gone' ? undefined : SETTLED[p.id][1]) : EMPTY.has(statusOf(p, now)) ? undefined : OWN[p.id] ?? (statusOf(p, now) === 'inhabited' ? DRESS[cultureOf(p)] : undefined);
 
@@ -34,6 +34,8 @@ export const CROWD: Record<Size, { main: number; lane: number; door: number }> =
 export const CAMPED = 0.06;
 /** In a city far too large for the few who have moved in. */
 export const FEW = 0.25;
+/** In a village that has to hold hundreds of sisters, with their servants and their soldiers. */
+export const CROWDED = 3;
 /** Feet across from which a street is a main one. Wider ones hold more: see planOf() in index.ts. */
 export const MAIN = 30;
 /** The share of them still out in the dark. */
@@ -58,7 +60,10 @@ const CAMPERS: Record<string, Held> = {
 };
 /** Once the army has moved up round the sisters. */
 const RINGED: Held = { folk: 'tar-valon', looks: { novice: 0.45, soldier: 0.2, sister: 0.12, accepted: 0.03, townswoman: 0.07, townsman: 0.05, warder: 0.08 }, share: 1, locals: 0 };
+/** Salidar while the sisters are there. Nobody else lives in it (TFoH 50, LoC prologue, 8). Most soldiers keep to their camps in the woods. */
+const SISTERS: Held = { folk: 'tar-valon', looks: { sister: 0.2, novice: 0.14, accepted: 0.06, warder: 0.14, soldier: 0.18, townswoman: 0.16, townsman: 0.12 }, share: 1, locals: 0 };
 export function heldAt(place: string, now: When = START): Held | undefined {
+  if (place === 'salidar') return stateOf('salidar-folk', now) === 'gone' ? undefined : SISTERS;
   if (place === 'amador') return stateOf('amador-held', now) === 'gone' ? undefined : HELD;
   if (place in CAMPERS) return stateOf(place, now) === 'ringed' ? RINGED : CAMPERS[place];
   if (place !== 'falme') return undefined;
@@ -66,4 +71,4 @@ export function heldAt(place: string, now: When = START): Held | undefined {
   return day === 'battle' || day === 'fog' ? FIGHT : day === 'flight' ? AFTER : stateOf('falme-held', now) === 'gone' ? undefined : HELD;
 }
 /** How full the streets of a place are, as a share of its like. */
-export const fullness = (p: Pick<Place, 'id'>) => (p.id in SETTLED ? FEW : 1);
+export const fullness = (p: Pick<Place, 'id'>) => (p.id === 'salidar' ? CROWDED : p.id in SETTLED ? FEW : 1);
