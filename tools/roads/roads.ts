@@ -1,6 +1,7 @@
 // Lays every road of a baked world again, along the land as the map draws it. See docs/WORLD.md, "Roads".
 import { readFileSync, readdirSync, existsSync, writeFileSync } from 'node:fs';
 import { Biome, FEET_PER_MILE, type Line, type World, type XY } from '../../src/contracts';
+import { stretchesInside } from '../../src/core/pad';
 import { padsOf } from '../../src/core/pads';
 import { TILE_STRIDE, tileKey, tilePath, tileSize, type TileId } from '../../src/core/tiles';
 import { Channels } from '../../src/layers/terrain/channels';
@@ -8,6 +9,7 @@ import { noise, prepare, type Grown } from '../../src/layers/terrain/prepare';
 import { ReliefMap } from '../../src/layers/terrain/relief';
 import { Course } from '../../src/layers/water/course';
 import { movedFrom } from '../harbours/ashore';
+import { bridgesOf, isOn, lanes, through, type Bridge } from './doors';
 import { beside, broadWay, closeWay, ease, grade, thin, worn, type Land, type Point } from './route';
 
 /** Depths of the ground that the broad way, a way through easy country and one through mountains are found on: a sample
@@ -74,6 +76,11 @@ export class Ground {
   biome([x, y]: XY): Biome {
     const s = tileSize(HARD) / 256, [d, n] = this.at(HARD, Math.round(x / s), Math.round(y / s));
     return d.biome[n];
+  }
+  /** Sea or a lake, and not just a river. */
+  isSea([x, y]: XY): boolean {
+    const s = tileSize(HARD) / 256, [d, n] = this.at(HARD, Math.round(x / s), Math.round(y / s)), b = d.biome[n];
+    return (b === Biome.Ocean || b === Biome.Shallows || b === Biome.Lake) && this.river(x, y)[0] > 0.3;
   }
   /** Miles from the edge of the nearest river, and that river's width. */
   private river(x: number, y: number): [off: number, width: number] {
@@ -210,31 +217,58 @@ export function faults(id: string, given: XY[], laid: Point[], isPlace: (p: XY) 
   return out;
 }
 
+/** Roads that come to water and find no way over it. A narrow river gets a plain bridge and a wide one a ferry, in
+ *  src/layers/roads/. So what is left is a landmark's own water, where its bridge must stand, and the sea and lakes. */
+export function stranded(world: World, bridges: readonly Bridge[], isSea: (p: XY) => boolean): string[] {
+  const out: string[] = [], lap = world.meta.xMax - world.meta.xMin, pads = [...padsOf(world).values()];
+  for (const l of world.lines) if (l.type === 'road' && !STRAIGHT.test(l.id)) {
+    const c = new Course(l, lap, { elevFt: () => 0 }), at = (s: number): XY => { const { x, y } = c.place(s); return [x, y]; };
+    const say = (what: string, [x, y]: XY) => out.push(`${l.id} ${what} at ${x.toFixed(1)}, ${y.toFixed(1)}`);
+    for (const [from, to] of stretchesInside(pads, c.length, (s) => c.place(s))) for (const s of [from, to]) if (s > 0.05 && s < c.length - 0.05) {
+      const p = at(s), off = Math.min(...bridges.map(({ outer: [ax, ay], inner: [bx, by] }) => { const dx = bx - ax, dy = by - ay, t = Math.min(1, Math.max(0, ((p[0] - ax) * dx + (p[1] - ay) * dy) / (dx * dx + dy * dy))); return Math.hypot(p[0] - ax - t * dx, p[1] - ay - t * dy); }));
+      if (off > 0.05) say('stops at the water with no bridge', p);
+    }
+    for (let s = 0.5, wet = 0; s < c.length; s += 0.25) { wet = isSea(at(s)) ? wet + 1 : 0; if (wet === 3) say('runs into open water', at(s)); }
+  }
+  return out;
+}
+
+/** Straight over a bridge. The landmark draws that stretch itself. */
+function across(ground: Ground, a: XY, b: XY): Point[] {
+  const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.2), from = ground.ft(a), to = ground.ft(b);
+  return Array.from({ length: n + 1 }, (_, i) => [a[0] + ((b[0] - a[0]) * i) / n, a[1] + ((b[1] - a[1]) * i) / n, from + ((to - from) * i) / n]);
+}
+
 export function run(from: string, root: string, only?: string[]) {
   const file = `${root}/world.json`, world = JSON.parse(readFileSync(file, 'utf8')) as World;
   if (world.meta.maxZoom < 4) { console.log('The world is too coarse to lay roads on, so they stay as the bake drew them.'); return; }
+  const moved = movedFrom(from, world), put = (p: number[]) => { const m = moved.find(({ was }) => Math.hypot(was[0] - p[0], was[1] - p[1]) < 0.02); return m ? [...m.now, ...p.slice(2)] : p; };
+  const bridges = bridgesOf(world), all = given(from).map((l) => ({ ...l, points: l.points.map(put) }));
+  const more = lanes(bridges, all.map((l) => through(l.points.map(([x, y]): XY => [x, y]), bridges).map((s) => s.at)), world.places);
+  // A second run starts from what the first one wrote.
+  for (const l of more) { const n = world.lines.findIndex((w) => w.id === l.id); if (n < 0) world.lines.push(l); else world.lines[n] = l; }
   const ground = new Ground(root, world);
   const places = world.places.map((p) => p.pos), isPlace = ([x, y]: XY) => places.some(([a, b]) => Math.hypot(a - x, b - y) < 0.6);
   // The great roads first: the lesser ones join them.
-  const moved = movedFrom(from, world), put = (p: number[]) => { const m = moved.find(({ was }) => Math.hypot(was[0] - p[0], was[1] - p[1]) < 0.02); return m ? [...m.now, ...p.slice(2)] : p; };
-  const roads = given(from).filter((l) => l.points.length > 1 && !STRAIGHT.test(l.id) && (!only || only.includes(l.id)))
-    .map((l) => ({ id: l.id, points: l.points.map(put), line: world.lines.find((w) => w.id === l.id)! })).sort((a, b) => a.line.importance - b.line.importance || (a.id < b.id ? -1 : 1));
+  const roads = [...all, ...more].filter((l) => l.points.length > 1 && !STRAIGHT.test(l.id) && (!only || only.includes(l.id)))
+    .map((l) => ({ id: l.id, points: l.points, line: world.lines.find((w) => w.id === l.id)! })).sort((a, b) => a.line.importance - b.line.importance || (a.id < b.id ? -1 : 1));
   const wrong: string[] = [], laid = new Map<string, Point[]>();
   for (const { id, points, line } of roads) {
-    const began = Date.now(), at = points.map(([x, y]): XY => [x, y]), out: Point[] = [];
+    const began = Date.now(), stops = through(points.map(([x, y]): XY => [x, y]), bridges), at = stops.map((s) => s.at), out: Point[] = [], isStop = (p: XY) => isPlace(p) || bridges.some((b) => isOn(b, p));
     for (let a = 0, b = 1; b < at.length; b++) {
-      if (b < at.length - 1 && !isPlace(at[b])) continue;
+      if (b < at.length - 1 && !isStop(at[b])) continue;
       const key = at.slice(a, b + 1).join(' '), back = at.slice(a, b + 1).reverse().join(' ');
       let way = laid.get(key);
-      if (!way) { way = lay(ground, at.slice(a, b + 1)); laid.set(key, way); laid.set(back, [...way].reverse()); ground.tread(way); }
+      if (!way) { way = stops[b].over ? across(ground, at[a], at[b]) : lay(ground, at.slice(a, b + 1)); laid.set(key, way); laid.set(back, [...way].reverse()); ground.tread(way); }
       out.push(...way.slice(out.length ? 1 : 0));
       a = b;
     }
     const width = points[0][3] ?? 0, before = length(line.points);
     line.points = out.map(([x, y, ft]) => [+x.toFixed(3), +y.toFixed(3), Math.max(0, Math.round(ft)), width]);
-    wrong.push(...faults(id, at, out, isPlace));
+    wrong.push(...faults(id, at, out, isStop));
     console.log(`${id}: ${Math.round(length(at))} miles as given, ${Math.round(before)} as baked, ${Math.round(length(out))} as laid, ${out.length} points, ${((Date.now() - began) / 1000).toFixed(1)} s`);
   }
+  wrong.push(...stranded(world, bridges, (p) => ground.isSea(p)));
   if (wrong.length) throw new Error(`Roads went wrong:\n  ${wrong.join('\n  ')}`);
   writeFileSync(file, JSON.stringify(world));
 }

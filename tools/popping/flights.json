@@ -7,6 +7,7 @@
   { "id": "woods", "at": "emonds-field", "off": [-10.4, -2.1], "up": 0.03, "heading": 300, "pitch": -8, "seconds": 4, "keys": ["ArrowUp"] },
   { "id": "walk", "at": "emonds-field", "off": [-10.4, -2.1], "up": 0.00092, "heading": 300, "pitch": -8, "seconds": 3, "keys": ["ArrowUp"] },
   { "id": "village", "at": "emonds-field", "off": [-0.2, -0.13], "up": 0.012, "heading": 60, "pitch": -6, "seconds": 3, "keys": ["ArrowUp"] },
+  { "id": "street", "at": "emonds-field", "off": [0, -0.1], "up": 0.006, "heading": 0, "pitch": -14, "seconds": 3, "keys": ["ArrowUp", "KeyR"] },
   { "id": "blight", "at": "seven-towers", "off": [3, -6], "up": 0.03, "heading": 20, "pitch": -8, "seconds": 4, "keys": ["ArrowUp"] },
   { "id": "thakandar", "at": "shayol-ghul", "off": [19, 1], "up": 1.2, "heading": 272, "pitch": -8, "seconds": 4, "keys": ["ArrowUp"] },
   { "id": "mountains", "at": "dragonmount", "off": [18, -16], "up": 1.2, "heading": 330, "pitch": -5, "seconds": 4, "keys": ["ArrowUp"] },

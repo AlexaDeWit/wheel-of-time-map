@@ -10,12 +10,17 @@ import { globe } from '../../core/globe';
 import { late } from '../../core/motion';
 import { laidOver, type Pad } from '../../core/pad';
 import { padsOf } from '../../core/pads';
+import { updateWays } from '../../core/waypaint';
 import { fetchTile, tileSize, tileSource, TILE_STRIDE } from '../../core/tiles';
+import { isWorked } from '../../farmland/plots';
+import { setLands, standAt } from '../../farmland/shader';
+import { farmedOf } from '../../farmland/tilth';
 import { Beds } from './beds';
 import { Channels } from './channels';
 import { ReliefMap } from './relief';
 import { terrainMaterial, type TerrainUniforms } from './material';
 import { sample } from './keep';
+import { isFarmed } from './prepare';
 import { drawnFt } from './surface';
 import { TileTree, type Node, type View } from './tree';
 import { Workshop } from './workshop';
@@ -66,7 +71,8 @@ const service: Terrain = {
     const size = tileSize(n.id.z), step = size / 256, d = n.data!;
     const c = Math.round((tree.wrappedX - n.id.tx * size) / step) + 1, r = Math.round(((n.id.ty + 1) * size - p[1]) / step) + 1;
     const i = r * N + c;
-    return { biome: sample(d.biome, i), trees: sample(d.trees, i) / 255, shore: ((sample(d.shore, i) - 128) / 16) * step };
+    const wood = sample(d.trees, i), much = d.tilled ? sample(d.tilled, i) : 0, trees = wood / 255, tilled = isFarmed(wood, much) ? much / 255 : 0;
+    return { biome: sample(d.biome, i), trees: isWorked(tree.wrappedX, p[1], tilled) ? 0 : trees, tilled, shore: ((sample(d.shore, i) - 128) / 16) * step };
   },
   onRefine(cb) { watchers.add(cb); return () => { watchers.delete(cb); }; },
 };
@@ -307,7 +313,8 @@ const terrain: ServiceLayer<Terrain> = {
     };
     uniforms = { height: array(RedFormat, HalfFloatType), ground: array(RGBAFormat, UnsignedByteType), cover: array(RGFormat, UnsignedByteType), eye: uniform(new Vector3()).setGroup(renderGroup) };
     empty();
-    shop = new Workshop(c.quality.tier === 'high' ? 3 : 2);
+    shop = new Workshop(c.quality.tier === 'high' ? 3 : 2, farmedOf(c.world));
+    setLands(c.world);
     mesh = new Mesh(grid(GRID), dress(c.style));
     mesh.frustumCulled = false;
     c.scene.add(mesh);
@@ -315,8 +322,10 @@ const terrain: ServiceLayer<Terrain> = {
     stopQuality = c.bus.on('quality', applyQuality);
   },
   update({ time, dt }) {
+    standAt(ctx!.space.origin, ctx!.world.meta);
     frame++;
     look(dt);
+    updateWays(ctx!, view.eyeUp);
     stream(time, dt);
     late.ground = tree.missing;
     draw(time);

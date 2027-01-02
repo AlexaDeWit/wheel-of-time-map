@@ -126,7 +126,7 @@ function ringed(id: string, port: Port, from: [number, number], water: Water): {
 }
 
 /** The ground as towns ask for it. */
-const terrainOf = (ground: Ground): Ctx['terrain'] => ({ elevFt: (p) => ground.ft(p), cover: (p) => ({ biome: ground.biome(p), trees: 0, shore: 0 }), onRefine: () => () => {} });
+const terrainOf = (ground: Ground): Ctx['terrain'] => ({ elevFt: (p) => ground.ft(p), cover: (p) => ({ biome: ground.biome(p), trees: 0, tilled: 0, shore: 0 }), onRefine: () => () => {} });
 
 /** The rivers that ships could be on, or the one named. */
 const courses = new WeakMap<Line, Course>();

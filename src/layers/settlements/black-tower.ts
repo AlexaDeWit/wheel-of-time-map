@@ -6,7 +6,8 @@
 // streets as broad as Tar Valon's, small bleached huts in the south, seven barracks, Logain's house, a hall for drinking, Taim's
 // palace, and the foundations of the tower itself (WH prologue, KoD epilogue, ToM 46 and 56, AMoL 21). Where in the square
 // any of it stands, apart from the gate and the huts, is a guess. So is the wood round the village: the place was cut out of a forest.
-import { PAVING, GRASS, type Kit } from './kits';
+import { Way } from '../../core/ways';
+import { GRASS, type Kit } from './kits';
 import { kitOf } from '../../kits/found';
 import { BLACK, INK } from '../../kits/black-tower/stuffs';
 import { standing } from './dress';
@@ -22,7 +23,10 @@ const STREETS = [-2100, -1700, -1300, -900, -500], SOUTH = 1150;
 
 export function* blackTower(b: Builder, _kit: Kit): Generator<void, P2> {
   const dry = (x: number, z: number) => !b.set.blocked(x, z);
-  const lane = (pts: P2[], width: number) => { for (const [x, z, turn] of walk(pts, () => 40)) if (dry(x, z)) { b.add('strip', PAVING, Use.Ground, x, z, turn, 44, 3, width, 0, 0.94); b.ground.take(x, z, 44, width + 6, turn); } };
+  const lane = (pts: P2[], width: number) => {
+    for (let i = 1; i < pts.length; i++) b.lane([pts[i - 1], pts[i]], width, Way.Paved); // each side alone, or its corners would be rounded
+    for (const [x, z, turn] of walk(pts, () => 40)) if (dry(x, z)) b.ground.take(x, z, 44, width + 6, turn);
+  };
 
   // The wall, with the kit's gate in its north side.
   const gate = kitOf('black-tower')!.buildings.find((g) => g.id === 'black-tower-gate-finished')!, half = gate.ground[0] / 2;

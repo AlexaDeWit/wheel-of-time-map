@@ -1,0 +1,38 @@
+import { expect, it } from 'vitest';
+import { codeOf, emptied, fill, MADE, MOST, N, rounded, SHAPE, thinned, Way, WINDOWS, type Sheet } from './ways';
+
+const [NEAR, FAR] = WINDOWS, LAP = 21_900;
+const filled = (sheets: Sheet[], corner: [number, number], window: typeof NEAR | typeof FAR = NEAR) => { const out = emptied(window); for (const s = fill(out, corner, window, sheets, LAP); !s.next().done;); return out; };
+/** The shapes listed in the cell at a point in feet from the window's corner. */
+const at = (w: ReturnType<typeof filled>, x: number, z: number, cell: number = NEAR.cell) => { const c = Math.floor(z / cell) * N + Math.floor(x / cell); return Array.from(w.lists.subarray(w.lists[c * 2], w.lists[c * 2] + w.lists[c * 2 + 1]), (i) => i * MADE); };
+const sheet = (pos: [number, number], ...shapes: number[][]): Sheet => ({ pos, reach: 5, shapes: new Float32Array(shapes.flat()) });
+
+it('lists a way in every cell it touches, in the order they lie', () => {
+  const w = filled([sheet([101, 199], [-2000, 0, 2000, 0, 15, codeOf(Way.Dirt)], [0, 0, 300, 0, 900, codeOf(Way.Grass)])], [100, 200]);
+  for (let x = 4000; x <= 8000; x += 100) { const here = at(w, x, 6000); expect(w.shapes[here.at(-1)! + 5]).toBe(Way.Dirt); }
+  expect(at(w, 6000, 6000).map((o) => w.shapes[o + 5])).toEqual([Way.Grass, Way.Dirt]);
+  expect(at(w, 6000, 9000)).toEqual([]);
+  expect([...w.shapes.slice(at(w, 6000, 6000)[1], at(w, 6000, 6000)[1] + 4)].map((v) => Math.round(v * 6000))).toEqual([4000, 6000, 8000, 6000]);
+});
+it('finds ways on the other side of the seam', () => {
+  const w = filled([sheet([-10_949.5, 0], [0, 0, 500, 0, 15, codeOf(Way.Dirt)])], [10_949.5, 1]);
+  expect(at(w, 6100, 6000)).toHaveLength(1);
+});
+it('leaves narrow ways out far off, and never lists more than a shader will read', () => {
+  const many = Array.from({ length: 90 }, (_, i) => [0, i, 100, i, 10 + (i % 2) * 40, codeOf(Way.Dirt)]);
+  expect(filled([sheet([1, -1], ...many)], [0, 0], FAR).most).toBe(45);
+  const w = filled([sheet([1, -1], ...many)], [0, 0]);
+  expect(w.most).toBe(90);
+  expect(at(w, 6050, 6050)).toHaveLength(MOST);
+});
+it('turns a bend into few stretches that stay on the curve', () => {
+  const curve = rounded([[0, 0], [300, 0], [500, 200], [500, 900]]), out: number[] = [];
+  thinned(curve, 24, codeOf(Way.Dirt), out);
+  expect(out.length / SHAPE).toBeLessThan(curve.length / 2);
+  for (const [x, z] of curve) {
+    let off = Infinity;
+    for (let i = 0; i < out.length; i += SHAPE) { const [ax, az, bx, bz] = out.slice(i), dx = bx - ax, dz = bz - az, t = Math.min(1, Math.max(0, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz))); off = Math.min(off, Math.hypot(x - ax - t * dx, z - az - t * dz)); }
+    expect(off).toBeLessThan(0.6);
+  }
+  for (let i = SHAPE; i < out.length; i += SHAPE) expect(out.slice(i, i + 2)).toEqual(out.slice(i - 4, i - 2));
+});
