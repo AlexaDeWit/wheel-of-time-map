@@ -1,6 +1,6 @@
 # Time in the story
 
-The whole map has one date. On a first visit it opens on the morning when Rand and Tam take the cart to Emond's Field, the day before Bel Tine (EotW 1). A visitor moves the date in the time strip, and a journey moves it along its road.
+The whole map has one date. On a first visit it opens on the morning when Rand and Tam take the cart to Emond's Field, the day before Bel Tine (EotW 1). A visitor moves the date on the timeline along the bottom, and a journey moves it along its road.
 
 ## The date
 
@@ -8,11 +8,15 @@ The whole map has one date. On a first visit it opens on the morning when Rand a
 
 `src/story/date.ts` holds it on the page: `story.now`, `story.on(cb)`, and `story.glide(when)`, which rewinds or runs on while the sky turns. Redraw when `cb` says `settled`: on the way there a hundred chapters may pass.
 
+`src/story/calendar.ts` gives every chapter a rough day, `dayOf(when)`, for anything that needs a sense of how long things took. The books tell a handful of days, mostly by a feast, and readers have worked out a few more. All the rest are our estimates, spread evenly between those. Each pin in the file says which of the three it is. If you find a better one in a book, put it there with its word, and keep the days in order: a test checks that.
+
+`src/story/moments.ts` lists the great moments of the story, each with its chapter, its place and a sentence about it. A name alone gives a book away, so ask for `momentsUpTo(story.limit)` and never for the whole list.
+
 The browser keeps the date for the next visit (`src/story/kept.ts`), beside the opened books. So a layer may start at any date: ask `story.now` in `init`, and never take the opening for granted. A recording with `?record` always starts at the opening.
 
 ## Spoilers
 
-`story.now` never passes the last book that the visitor has opened, which is the same setting as "I have finished" in the journeys (`src/layers/ui/reading.ts`). Opening the next book is always the visitor's own act. Until then **nothing may hint at it**: no name, count, mark, search result, place card or news. Of an unopened book only its title shows: the next one's, and that of a book that a visitor presses on the line in the time strip. Pressing it opens nothing yet. The button under the line does, and always speaks of the book that is lit on it. Text about a place must be true at the opening, or be dated. The card names no chapter of a novel that isn't open, and says only that some of its sources are still to come.
+`story.now` never passes the last book that the visitor has opened, which is the same setting as "I have finished" in the journeys (`src/layers/ui/reading.ts`). Opening the next book is always the visitor's own act. Until then **nothing may hint at it**: no name, count, mark, search result, place card or news. Of an unopened book only the title shows, in the list of books and on the button at the edge of the timeline. That list (`src/layers/ui/books.ts`) is the only place where books are opened. A tick there opens nothing yet: the button under the list does, so one stray press gives nothing away. Past the last open book the timeline is bare. It has no thread, name or number there, only the seasons, which everybody knows will come. Text about a place must be true at the opening, or be dated. The card names no chapter of a novel that isn't open, and says only that some of its sources are still to come.
 
 - A name that comes with the story goes in `NAMED` in `changes.ts`, and one that goes with its place in `FORGOTTEN`. Labels, search, cards and "What's new" then leave the place out until its day, and the notes on our work there until its last change has come.
 - A place whose name is known, but whose description tells what somebody only finds out later, gets a plainer one in `src/story/held.ts` until that chapter's book is open. So has Rhuidean, whose fog hides what is in it.

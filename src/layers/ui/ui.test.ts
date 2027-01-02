@@ -7,6 +7,7 @@ import { hasStreets } from './goto';
 import { compareWith, names, newsOf } from './news';
 import { peoples, peoplesOf, sorted, titleOf, TOPICS } from './peoples';
 import { openOnly } from './reading';
+import { offer, ticked } from './shelf';
 
 const place = (name: string, more: Partial<Place> = {}): Place => ({
   id: plain(name).replace(/ /g, '-'), name, aliases: [], type: 'town', region: null, pos: [0, 0], posErr: 5, elevFt: 0, area: 'a', importance: 3,
@@ -135,5 +136,18 @@ describe('geometry', () => {
   it('finds a point in a ring that crosses the seam', () => {
     const ring = [[10900, -50], [-10900, -50], [-10900, 50], [10900, 50]] as [number, number][];
     expect([inRing(10940, 0, ring, 21900), inRing(-10940, 0, ring, 21900), inRing(10800, 0, ring, 21900), inRing(0, 0, ring, 21900)]).toEqual([true, true, false, false]);
+  });
+});
+
+describe('the list of books', () => {
+  it('ticks those before the one that is pressed, and unticks those after', () => {
+    expect([ticked(0, 0), ticked(5, 0), ticked(5, 2), ticked(2, 6), ticked(5, 6)]).toEqual([1, 6, 6, 2, 5]);
+  });
+  it('only offers what is ticked and still shut, and calls one book by its name', () => {
+    const title = (i: number) => `Book ${i + 1}`;
+    expect(offer(3, 3, title)).toBeNull();
+    expect(offer(1, 3, title)).toBeNull();
+    expect(offer(3, 2, title)?.press).toBe('Open Book 3');
+    expect(offer(15, 2, title)?.press).toBe('Open these 13 books');
   });
 });

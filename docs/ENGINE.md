@@ -41,7 +41,7 @@ The whole map shows one date in the story. Everything that is true for only part
 
 Code in a worker can't import `date.ts`. Send the date along with the work, as `TownOrder.now` in `settlements/draft.ts` does. A town's plan finds it in `b.set.now`, and the town is laid out anew by itself when a subject of its `place` turns.
 
-The time strip, the card, search, labels and journeys follow from the same list. Spoilers, the kits' ready-made states and what still needs a date are in [TIME.md](TIME.md).
+The timeline, the card, search, labels and journeys follow from the same list. Spoilers, the kits' ready-made states and what still needs a date are in [TIME.md](TIME.md).
 
 ## Smooth motion
 
@@ -205,7 +205,7 @@ A folder in `src/styles`. `npm test` checks it is complete. `DEFAULT_STYLE` is i
 
 - The Wheel is the sun. It, the stars and the moon go round the globe by the clock alone (`src/layers/sky/heavens.ts`). **Never let the camera move them**, neither by flying nor by climbing, and never tie them to a place on the ground. Alexandra disliked both.
 - A day takes 24 minutes, and over the Westlands the night goes by quickest, so on the far side of the world nights are long. The map opens just after midnight over the Westlands, with the Wheel behind the world. The moon opens in the phase it really has that day.
-- The clock button beside the search chooses an hour and holds it (`ui/hours.ts`, `SkyClock`), so nobody has to sit out the night. Only time itself and this may turn the sky.
+- The clock button on the timeline chooses an hour and holds it (`ui/hours.ts`, `SkyClock`), so nobody has to sit out the night. Only time itself and this may turn the sky.
 - `?hour=6.5` stops the sky at that hour over the Westlands, and `?moon=7` sets the days since new moon. Pictures to compare need both, and `tools/globe/look.mjs` has them as options.
 - Any place's hour comes from how high the Wheel stands over it. In Woven, `haze()` dyes everything by that, so whatever is drawn must go through it with its true `miles` and `dir`. Night must stay light enough to read the map by.
 - What shines at night sets `shine` in `shade.ts`: cities, coasts, everything in the `glow` role, and `crystal` that is brighter than about 1.2.
@@ -325,7 +325,7 @@ On the roads a second layer, `wayfarers.ts`, moves merchants' trains, riders, fa
 - The way between two stops is ours (`ways.ts`): the map's roads where they save a detour, rivers for boats, open sea for ships. None is drawn through the Ways, gateways or Portal Stones, or between two journeys.
 - A stop the books only place `near` something is a ring, never a dot, and the strip says it is a guess.
 - `flight.follow(ride)` lets a layer steer, one pose a frame. A hand, a panel or another flight ends it, and the promise gives false. After a `flyTo()`, compare `flight.moves` to tell whether it was left alone.
-- To put controls beside search and news, use `src/layers/ui/slots.ts`.
+- To put controls along the top, use `topButton()` and `slots.bar` in `src/layers/ui/slots.ts`. Whatever sits at the bottom of the screen must keep clear of the timeline, which tells its height as the CSS property `--foot`.
 - The map's date goes along: on `play` the world rewinds or runs on to where the road begins, and then time passes with the traveller (`datesOf()` in `books.ts`). See [TIME.md](TIME.md). When the journey is put away, the date stays.
 
 ## The Blight
