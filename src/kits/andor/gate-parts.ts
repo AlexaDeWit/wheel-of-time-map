@@ -1,12 +1,12 @@
-// What only the gates in Caemlyn's great wall need: a vault for ten giants, streaked stone, the Lion banner.
+// What only the gates in Caemlyn's great wall need: a low vault for ten giants side by side, streaked stone, the Lion banner.
 import type { Forms } from '../format';
 import { chance, type Model, type V } from '../model';
 import { arched } from './arch';
 import { lion } from './emblems';
 
-export const W = 60, H = 50, D = 30;
+export const W = 86, H = 50, D = 30;
 /** Half the way through, how high its curve rises, and where that starts: 20 high in all, as the books say. */
-const R = 17, RISE = 12.5, SPRING = 7.5;
+const R = 30, RISE = 12, SPRING = 8;
 
 const LEAF = R, TOP = SPRING + RISE, curve = (x: number) => SPRING + RISE * Math.sqrt(Math.max(0, 1 - ((R - x) / R) ** 2));
 /** One leaf of the gates, hinged at its left edge: its top follows the arch. Strapped with iron on both faces. */
@@ -53,8 +53,8 @@ function cloth(m: Model, n: number) {
 const GATE = { W, H, D, R, RISE, SPRING };
 
 export const gateParts: Forms = {
-  /** Like the common one, a slab with an open way through, but 30 deep, with a way 34 wide and 20 high. z = 0 is its middle. */
-  archway: { size: [W, H, D], stretch: 1.2, fine: (m) => arched(m, 15, true, GATE), plain: (m) => arched(m, 6, false, GATE) },
+  /** Like the common one, a slab with an open way through, but 30 deep, with a way 60 wide and 20 high. z = 0 is its middle. */
+  archway: { size: [W, H, D], stretch: 1.2, fine: (m) => arched(m, 23, true, GATE), plain: (m) => arched(m, 8, false, GATE) },
   'great-leaf': { size: [LEAF, TOP, 1.5], stretch: 1.3, fine: (m) => leaf(m, 14, true), plain: (m) => leaf(m, 4, false) },
   /** Streaks on a wall 50 high, to lay over `ashlar-great`, and on the shaft of a common `drum`. */
   streaks: { size: [40, 50, 0.1], stretch: [1.5, 1.2, 1.5], fine: (m) => veins(m, 14, 40, 10, (x, y) => [x, y, 0.58]), plain: (m) => veins(m, 14, 40, 3, (x, y) => [x, y, 0.58]) },
