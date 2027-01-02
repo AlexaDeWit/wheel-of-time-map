@@ -34,7 +34,7 @@ const folk: Folk = {
       says: [book('Hawkers cry their wares from trays in the streets of Caemlyn.', 'LoC 10'), guess('Everything she wears.', 'The books show the tray and not the clothes.')],
     },
     {
-      id: 'merchant', name: 'A merchant', build: { frame: 'man', girth: 1.15, belly: 0.6 }, tall: [5.5, 6], weight: 1, where: 'town', moves: ['talk', 'walk', 'listen'],
+      id: 'merchant', name: 'A merchant', build: { frame: 'man', girth: 1.15, belly: 0.6 }, tall: [5.5, 6], weight: 1, where: 'town', fine: true, moves: ['talk', 'walk', 'listen'],
       dyes: { a: ['charcoal', 'plum', 'navy', 'darkgreen'], b: ['white'], c: ['charcoal', 'darkbrown'], d: ['gold', 'crimson', 'teal'] },
       wear: (t) => t.flesh().shirt('b').breeches('c', { to: 0.62 }).boots('darkleather').coat({ hem: 0.32, open: 12, edge: 'd', buttons: 'brass', sleeves: { cuff: 'd' } }).vest('d', { hem: 0.55, open: 4 }).hair('back'),
       says: [book('Merchants\' clothes have a finer cut than the rough wool of the farmers round them.', 'LoC 10'), guess('The bright vest and the trimmed edges.', 'To show what he can afford.')],

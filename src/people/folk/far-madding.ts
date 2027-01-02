@@ -15,7 +15,7 @@ const folk: Folk = {
       says: [book('The colors are dull, but the embroidery round the shoulders and chest is brighter.', 'WH 22')],
     },
     {
-      id: 'merchant', name: 'A merchant', build: { frame: 'woman', girth: 1.08 }, tall: [5.1, 5.6], weight: 2.5, moves: ['stand', 'walk', 'talk'],
+      id: 'merchant', name: 'A merchant', build: { frame: 'woman', girth: 1.08 }, tall: [5.1, 5.6], weight: 2.5, fine: true, moves: ['stand', 'walk', 'talk'],
       dyes: { a: ['gray', 'navy', 'darkgreen', 'plum'], d: ['gold', 'rose', 'sky'] },
       wear: (t) => t.flesh().shoes('black').dress({ hem: 0.04, flare: 0.4 }).scrolls('d', { low: 0.68, high: 0.84, off: 0.05, wide: 46, n: 3 }).hair('back').bun('top'),
       says: [book('Trade and banking are for women only, and those who deal wear sober colors.', 'WH 32'), book('Dresses have high necks, with flowers and birds worked on the breast and shoulders up to the chin. Three visitors put on such dresses to fit in.', 'WH 22'), guess('The flowers and birds are drawn as scrolls.', 'They are too fine for these figures.')],

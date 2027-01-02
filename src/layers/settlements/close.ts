@@ -11,9 +11,12 @@ import { added, houseOf, raised } from './dress';
 import { grownHouse, mended } from './years';
 import { burnt } from '../../kits/burnt';
 import { common } from '../../kits/common';
-import { bigness, Raise } from '../../kits/format';
+import { kitOf } from '../../kits/found';
+import { bigness, Raise, type Form } from '../../kits/format';
 import { behind, type Room } from '../../kits/yards/behind';
 import { cornered } from '../../kits/yards/corner';
+import { opened } from '../../kits/yards/open';
+import { topped } from '../../kits/yards/upper';
 import { parts as yards } from '../../kits/yards/parts';
 import { LIFT, onPosts } from '../../kits/yards/hall';
 import { waysOf } from '../../kits/yards/who';
@@ -27,6 +30,8 @@ import type { Shape } from './shapes';
 /** Feet from the town's centre. */
 export interface Cell { x0: number; z0: number; x1: number; z1: number }
 
+/** The part of this name, if there is one. */
+const formOf = (shape: string): Form | undefined => { const [kit, name] = shape.split(':'); return (kit === 'common' ? common : kitOf(kit)?.parts)?.[name]; };
 /** Is a point on a town's floor? */
 export type Floored = (x: number, z: number) => boolean;
 /** Built once for a town: on one of its floor tiles, or within 32 ft of one? */
@@ -69,18 +74,21 @@ export function* closeUp(town: Town, homes: Home[], floored: Floored, { x0, z0, 
       } else if (h.dress) {
         // The kit's own house. Its walls and roof start out as the terrace's, and the rest grows in on them.
         const { body, roof: tiles, house: fits } = grown;
-        const place = count === 1 ? 'alone' : i === 0 ? 'left' : i === count - 1 ? 'right' : 'middle', lot = { w: plot, deep, h: high, rise, storeys, place, body, roof: tiles } as const, whole = high + (h.hall ? LIFT : 0), made = raised(h.dress, fits!, lot, Math.floor(rng() * 1e9)), stands = ([['left', 1, 0], ['right', 2, count - 1]] as const).reduce((all, [side, bit, at]) => ((h.corner ?? 0) & bit && i === at ? cornered(all, lot, side, Math.floor(seed * 1e9) + i) : all), made), parts = h.hall ? onPosts(yards, stands, lot, Math.floor(seed * 1e9)) : stands;
+        const place = count === 1 ? 'alone' : i === 0 ? 'left' : i === count - 1 ? 'right' : 'middle', lot = { w: plot, deep, h: high, rise, storeys, place, body, roof: tiles } as const, whole = high + (h.hall ? LIFT : 0), made = raised(h.dress, fits!, lot, Math.floor(rng() * 1e9)), stands = ([['left', 1, 0], ['right', 2, count - 1]] as const).reduce((all, [side, bit, at]) => ((h.corner ?? 0) & bit && i === at ? cornered(all, lot, side, Math.floor(seed * 1e9) + i) : all), made), parts = h.hall ? onPosts(yards, stands, lot, Math.floor(seed * 1e9)) : stands, { upper } = grown;
         // Many have grown a wing into the yard, or a lean-to along the back.
-        const more = yard >= YARD ? added(h.dress, parts, lot, yard, Math.floor(seed * 1e9) + i) : undefined, own = parts.length;
+        const more = yard >= YARD ? added(h.dress, parts, lot, yard, Math.floor(seed * 1e9) + i) : undefined, house = [...parts];
         if (more) { taken = more.taken; parts.push(...more.parts); }
-        if (h.trade && !i) parts.push(...atTheDoor(yards, parts, lot, h.trade, Math.floor(seed * 1e9)));
+        // After the wing, or that would take the plaster for its own walls, and a shop front for its windows.
+        const layers = upper ? topped(house, lot, upper, shade * upper.lit, formOf) : house, shop = h.trade && !i && !h.hall ? opened(layers, lot, h.trade, yards, formOf, Math.floor(seed * 1e9)) : undefined, top = shop?.parts ?? layers;
+        if (h.trade && !i) parts.push(...atTheDoor(yards, house, lot, h.trade, Math.floor(seed * 1e9), shop));
+        const own = top.length, all = [...top, ...parts.slice(house.length)];
         const walls = parts.find((p) => p.as === 'walls')!, roof = parts.find((p) => p.as === 'roof' && p.mat === tiles && !p.shape.endsWith(':gable-wall')), newer = h.hall ? undefined : mended(parts, tiles, seed, i), root = { x, z }, from = { x: h.x - v * s, z: h.z + v * c }, k = h.h / whole;
         const lit = (shade / walls.shade) * (grown.lit?.[0] ?? 1), tone = roof ? (between(0.94, 1.06) * h.tone / roof.shade) * (grown.lit?.[1] ?? 1) : 1;
-        for (let nth = 0; nth < parts.length; nth++) { // they were made for this house alone, and a city has too many to copy each
-          const p = parts[nth], { as, x: px, z: pz } = p, on = p.up >= whole - 0.1, roofing = as === 'roof';
+        for (let nth = 0; nth < all.length; nth++) { // they were made for this house alone, and a city has too many to copy each
+          const p = all[nth], { as, x: px, z: pz } = p, on = p.up >= whole - 0.1, roofing = as === 'roof';
           out.push(Object.assign(p, { x: x + px * c - pz * s, z: z + px * s + pz * c, turn: p.turn + h.turn, root, from, seed, shade: p.shade * ((roofing || nth >= own) && p.mat === tiles ? tone * (newer?.at === p.x && roofing ? newer.shade : 1) : p.mat === body ? lit : 1),
             seen: as ? 0 : Math.min(SEEN, p.seen || bigness(p.w, p.h, p.d)),
-            far: as === 'walls' ? wall.far : roofing ? { h: p.h, up: p.up - whole + h.h, mat: h.roof, shade: h.tone } : { h: on ? p.h : p.h * k, up: on ? p.up - whole + h.h : p.up * k, mat: p.mat, shade: p.shade } }));
+            far: as === 'walls' ? (top === house || p.h === high ? wall.far : { ...wall.far, h: p.h * k, up: p.up * k }) : roofing ? { h: p.h, up: p.up - whole + h.h, mat: h.roof, shade: h.tone } : { h: on ? p.h : p.h * k, up: on ? p.up - whole + h.h : p.up * k, mat: p.mat, shade: p.shade } }));
         }
       } else {
         /** Something on the roof: it stands on the terrace's from afar. */

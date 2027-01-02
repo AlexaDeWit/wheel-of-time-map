@@ -120,12 +120,13 @@ const ARMS = [['sign-shoe', IRON, I], ['sign-loom', OAK, O * 1.25], ['sign-cask'
 function yarn(): readonly [Need, Put] { return [{ w: 11, d: 3, at: 'open' }, (b) => { const c = b.pick(cloths), d = b.pick([...cloths, S.LINEN]); b.put('yarn-rail', OAK, 0, 0, 0, { shade: O }).put('hanks', c[0], 0, 2.4, 0, { shade: c[1] }).put('hanks', d[0], 0, 2.4, 0, { turn: Math.PI, shade: d[1] }); }]; }
 function dips(): readonly [Need, Put] { return [{ w: 9.4, d: 4, at: 'open' }, (b) => b.put('candle-frame', ASH, 0, 0, 0, { shade: H }).put('candles', S.LINEN[0], 0, 3.75, 0, { shade: S.LINEN[1] })]; }
 
-/** Hangs out the sign and sets wares by the door of a finished house, in its own frame, its front towards +z. */
-export function atTheDoor(yards: Forms, parts: readonly Placed[], plot: Plot, trade: Trade, seed: number): Placed[] {
+/** Hangs out the sign and sets wares by the door of a finished house, in its own frame, its front towards +z. If its shop is open
+ *  to the street (see open.ts), they keep clear of that. */
+export function atTheDoor(yards: Forms, parts: readonly Placed[], plot: Plot, trade: Trade, seed: number, open?: { x: number; wide: number; high: number }): Placed[] {
   const b = Raise.from('yards', yards, common, seed), { w, deep, h } = plot, { sign, front } = WORK[trade], wall = b.from(0, 0, deep / 2);
   // Whatever is on the front at the height of a person, or at that of the sign, keeps its place.
-  const on = (low: number, high: number) => parts.filter((p) => !p.as && p.z > deep / 2 - 0.5 && Math.abs(Math.cos(p.turn)) > 0.9 && p.w < w * 0.6 && p.up < high && p.up + p.h > low && /window|door|sash|slit|lattice|shutter|stall|awning|sign|bench|barrel|steps|vent|stair|porch|roof|arch|portal|gate/.test(p.shape));
-  const gap = (list: readonly Placed[], wide: number, from = -w / 2 + 0.6, to = w / 2 - 0.6): number | undefined => {
+  const on = (low: number, high: number) => [...(open && low < open.high ? [{ x: open.x, w: open.wide }] : []), ...parts.filter((p) => !p.as && p.z > deep / 2 - 0.5 && Math.abs(Math.cos(p.turn)) > 0.9 && p.w < w * 0.6 && p.up < high && p.up + p.h > low && /window|door|sash|slit|lattice|shutter|stall|awning|sign|bench|barrel|steps|vent|stair|porch|roof|arch|portal|gate/.test(p.shape))];
+  const gap = (list: readonly Pick<Placed, 'x' | 'w'>[], wide: number, from = -w / 2 + 0.6, to = w / 2 - 0.6): number | undefined => {
     const spans = list.map((p) => [p.x - p.w / 2 - 0.2, p.x + p.w / 2 + 0.2] as const).sort((p, q) => p[0] - q[0]);
     let at = from, best: number | undefined, most = wide;
     for (const [a, c] of [...spans, [to, to] as const]) { if (a - at >= most) { most = a - at; best = (a + at) / 2; } at = Math.max(at, c); }

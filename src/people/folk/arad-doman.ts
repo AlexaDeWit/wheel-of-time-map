@@ -22,7 +22,7 @@ const folk: Folk = {
       says: [book('Dresses cover a woman from neck to toe, but the cloth is thin and clings, be it silk, linen or wool.', 'ACoS 14', 'TGS 29'), guess('Here the cloth is drawn closed and not sheer.', 'A choice of this map.')],
     },
     {
-      id: 'merchant', name: 'A merchant', build: { frame: 'woman' }, tall: [5.2, 5.7], weight: 1, where: 'town', moves: ['talk', 'stand', 'walk'],
+      id: 'merchant', name: 'A merchant', build: { frame: 'woman' }, tall: [5.2, 5.7], weight: 1, where: 'town', fine: true, moves: ['talk', 'stand', 'walk'],
       dyes: { a: ['crimson', 'teal', 'green', 'purple'], d: ['gold', 'silver'], e: ['plum', 'navy', 'darkgreen'] },
       wear: (t) => t.flesh().shoes('gold').dress({ hem: 0.04, flare: 0.18, trim: 'd', sleeves: { loose: 0.01 } }).ruff('d', 0.08).cloak('e', { trim: 'd' }).hair('back').bun('top'),
       says: [book('Traders go abroad in cloaks with fancy needlework, and most Domani women seen in Tar Valon are merchants.', 'NS 4'), book('Three wear tall necklaces of gold that hide the whole neck.', 'NS 23')],

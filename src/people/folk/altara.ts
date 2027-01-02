@@ -28,7 +28,7 @@ const folk: Folk = {
       says: [book('A lace cap, and a somber dress with a collar under a long white apron.', 'KoD 11')],
     },
     {
-      id: 'merchant', name: 'A woman of means', build: { frame: 'woman' }, tall: [5, 5.5], weight: 1, where: 'town', moves: ['stand', 'walk'],
+      id: 'merchant', name: 'A woman of means', build: { frame: 'woman' }, tall: [5, 5.5], weight: 1, where: 'town', fine: true, moves: ['stand', 'walk'],
       dyes: { a: ['charcoal', 'navy', 'plum', 'darkgreen'], d: ['gold', 'silver', 'rose'] },
       wear: (t) => t.flesh().shoes('black').dress({ hem: 0.04, flare: 0.42 }).scrolls('d', { off: 0.05 }).hair('back').bun(),
       says: [book('A dark dress with a high neck and embroidery that curls across the bosom.', 'KoD 11')],

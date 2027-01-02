@@ -1,7 +1,8 @@
 // Who lives in a place, and how full its streets are. The books tell of crowded and of quiet streets, but never count
 // them, so every number here is our guess.
 import type { Place } from '../../contracts';
-import type { Look } from '../../people/format';
+import type { Folk, Look } from '../../people/format';
+import type { MoveName } from '../../people/moves';
 import { stateOf } from '../../story/changes';
 import { statusOf } from '../../story/towns';
 import { START, type State, type When } from '../../story/when';
@@ -29,6 +30,15 @@ export type Size = 'city' | 'town' | 'village';
 export const sizeOf = (p: Pick<Place, 'type'>): Size => (p.type === 'city' ? 'city' : p.type === 'town' || p.type === 'fortress' ? 'town' : 'village');
 const RANK = { village: 0, town: 1, city: 2 };
 export const meets = (look: Look, size: Size): boolean => look.weight !== 0 && (!look.where || RANK[look.where] <= RANK[size]);
+
+/** What those have in hand or on the back who come by with a load. */
+const LADEN: ReadonlySet<MoveName> = new Set(['shoulder', 'staff', 'guard', 'hoe', 'hammer']);
+/** Looks that are common in a place of this size, with both hands free for the crank of a well or for the washing. At the tanks that is women,
+ *  or men where no such woman is dressed yet. */
+export function handsFor(folk: Folk, size: Size, does: 'wash' | 'crank'): Look[] {
+  const all = folk.looks.filter((l) => meets(l, size) && !l.fine && (l.weight ?? 1) >= 1 && (l.build.frame === 'man' || l.build.frame === 'woman') && l.moves[0] !== 'carry' && !l.moves.some((m) => LADEN.has(m))), women = all.filter((l) => l.build.frame === 'woman');
+  return does === 'wash' && women.length ? women : all;
+}
 
 /** People out by day for each foot of a main street and of a lane, and at each door outside the towns. */
 export const CROWD: Record<Size, { main: number; lane: number; door: number }> = {

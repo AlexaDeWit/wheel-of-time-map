@@ -155,6 +155,8 @@ export interface Town {
   floored?(x: number, z: number): boolean;
   /** What else stands there that nobody can walk through. */
   solid?: { x: number; z: number; turn: number; w: number; d: number }[];
+  /** Where neighbours meet over their water, as Walk in spot.ts has it, if the plan knows that already. */
+  wells?: Float32Array<ArrayBuffer>;
   /** Its wells and washing places. */
   commons?: readonly Common[];
   /** Its buildings that one can walk into. */

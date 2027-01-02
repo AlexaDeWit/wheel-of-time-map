@@ -48,6 +48,16 @@ describe('movements', () => {
       expect(a[0][2] - b[0][2], `${move} ${i}`).toBeCloseTo(each, 2);
     }
   });
+  it('bring the hands to the slope of a washing tank, and to the crank of a well', () => {
+    // As atWell() in townsfolk/rounds.ts places them: 4.25 ft from the middle of a tank, whose rim is 3.3 ft out and 1.95 up, and 1.5 ft from a crank 4.65 up.
+    for (const frame of ['man', 'woman'] as const) for (const b of [B.handL, B.handR]) for (let i = 0; i < MOMENTS; i++) {
+      const { arm, fore, broad, shoulder, tall: T } = measures[frame], k = b === B.handL ? 1 : -1, a = (9 * Math.PI) / 180, palm = [k * (broad + (arm + fore) * Math.sin(a)) * T, (shoulder - (arm + fore) * Math.cos(a) - 0.05) * T, 0] as const;
+      const [x, y, z] = moved(frame, 'wash', i, b, [...palm]), slope = 1.4 + ((4.25 - z - 2) / 1.3) * 0.55;
+      expect(Math.abs(x)).toBeLessThan(0.7); expect(y - slope, `${frame} ${i} at ${4.25 - z}`).toBeGreaterThan(-0.15); expect(y - slope).toBeLessThan(0.6);
+      const [, high, far] = moved(frame, 'crank', i, b, [...palm]);
+      expect(Math.abs(high - 4.5)).toBeLessThan(0.3); expect(Math.abs(far - 1.5)).toBeLessThan(0.35);
+    }
+  });
   it('set the foot of a shaft on the ground', () => {
     for (const frame of FRAMES) for (const move of ['guard', 'staff'] as const) {
       const low = Math.min(...Array.from({ length: MOMENTS }, (_, i) => moved(frame, move, i, B.tool, [0, -gripOf(frame) * measures[frame].tall, 0])[1]));

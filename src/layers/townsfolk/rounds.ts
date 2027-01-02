@@ -3,6 +3,7 @@
 // along the walls, alone or in talk. Pure, in feet from the middle of the town, x east and z south.
 import { LEDGE } from '../../kits/aiel/bowl';
 import { LAP } from '../../people/moves';
+import { SHARED } from '../settlements/spot';
 import { Guard, type Act } from '../settlements/acts';
 import { seeded, type Rng } from '../settlements/random';
 
@@ -50,7 +51,7 @@ export class Loop {
 }
 /** Somebody on a loop. `go`: they walk, so many feet a second, and were `from` feet along it at the start of time. */
 export interface Walker { loop: Loop; from: number; go: number; yaw: number; does: Does; /** 0 to 1: who goes home first at night, the highest. Those who talk together share it. */ order: number; seed: number; /** Somebody who isn't of the town: their people and look. */ as?: readonly [folk: string, look: string] }
-export type Does = 'walk' | 'stand' | 'talk' | 'listen' | 'work' | 'sell' | 'shop' | 'sit' | 'dance' | 'pipe' | 'guard' | 'juggle' | 'balance' | 'prop' | 'teeter' | 'draw' | 'squat';
+export type Does = 'walk' | 'stand' | 'talk' | 'listen' | 'work' | 'sell' | 'shop' | 'sit' | 'dance' | 'pipe' | 'guard' | 'juggle' | 'balance' | 'prop' | 'teeter' | 'draw' | 'squat' | 'wash' | 'crank';
 
 /** Feet between two lanes, from the middle to the first, and from the walls to the last. */
 const APART = 2.7, FIRST = 2, EDGE = 3.4;
@@ -80,6 +81,9 @@ function even(ring: readonly [number, number][]): Loop {
   }
   return new Loop(at, step);
 }
+/** Feet from the middle of a tank to somebody on their knees at it, from the middle of a well to the handle of its crank, and from the middle of one
+ *  with a long pole to where the bucket hangs. */
+export const KNEES = 4.25, CRANK = 3.15, BUCKET = 4.7;
 const AHEAD = LAP;
 export const spot = (x: number, z: number): Loop => new Loop(new Float32Array([x, z]), 1);
 
@@ -170,6 +174,23 @@ export function atStall(x: number, z: number, turn: number, deep: number, seed: 
   if (!places.some(([u, v]) => put(u, v, (rng() - 0.5) * 0.5, 'sell', order, roofed ? 0 : 0.5))) return out;
   const many = Math.floor(rng() * rng() * 4.4);
   for (let i = 0; i < many; i++) put((i - (many - 1) / 2) * 2.5 + (rng() - 0.5) * 0.7, roofed ? 3.25 : deep / 2 + 0.95, Math.PI + (rng() - 0.5) * 0.7, 'shop', Math.max(order, rng()), 0);
+  return out;
+}
+/** The pieces in the tank of a washing place, by where each hangs along it and on which side: see `rinsed` in kits/streets/water.ts. */
+const RINSED = [[-6.4, 1], [-3.2, 1], [3.6, 1], [-5, -1], [4.9, -1]] as const;
+/** Who is at a well or a washing place. `sort` is its place in SHARED in settlements/spot.ts, and `turn` how its front lies. Water is
+ *  fetched and clothes are washed by day, and those who wait for the bucket stand about and talk. */
+export function atWell(sort: number, x: number, z: number, turn: number, seed: number, solid: (x: number, z: number, room: number) => boolean): Walker[] {
+  const rng = seeded(seed), out: Walker[] = [], c = Math.cos(turn), s = Math.sin(turn), from = (u: number, v: number): [number, number] => [x + u * c - v * s, z + u * s + v * c];
+  const put = (u: number, v: number, yaw: number, does: Does) => out.push({ loop: spot(...from(u, v)), from: 0, go: 0, yaw: yaw - turn, does, order: 0.2 + 0.8 * rng(), seed: Math.floor(rng() * 1e6) });
+  const name = SHARED[sort], washes = name === 'washing', middle = name === 'sweep-well' ? BUCKET : 0, [mx, mz] = from(middle, 0);
+  if (washes) for (const [u, side] of RINSED) { if (rng() < 0.5) put(u, side * KNEES, side > 0 ? Math.PI : 0, 'wash'); }
+  // The crank is at the right end of its roller.
+  else if (name === 'well' && rng() < 0.45) put(CRANK + 1.5, 0.3, -Math.PI / 2, 'crank');
+  if (rng() < (out.length ? 0.6 : 0.4)) for (let i = 0; i < 4; i++) {
+    const a = rng() * 2 * Math.PI, far = washes ? 11 : 6.5 + rng(), [px, pz] = from(middle + far * (washes ? 1.25 : 1) * Math.cos(a), far * Math.sin(a));
+    if (gathered(rng, px, pz, Math.atan2(mx - px, mz - pz), 3, solid, out)) break;
+  }
   return out;
 }
 /** One or two old people on a bench of 6 ft, if it isn't empty. They go home early. */

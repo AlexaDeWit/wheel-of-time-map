@@ -34,12 +34,13 @@ describe.each([['caemlyn', 'city', 'andoran'], ['chachin', 'city', 'kandori'], [
     expect(share((g) => g.body !== g.h.body || g.roof !== g.h.roof)).toBeGreaterThan(0.1); expect(share((g) => g.body === g.h.body && g.roof === g.h.roof)).toBeGreaterThan(0.5);
   });
   it('keep to the storeys and the materials of their kind, and to the same ones each time', () => {
-    for (const { h, i, storeys, body, roof, house } of houses) {
+    for (const { h, i, storeys, body, roof, house, upper } of houses) {
       const first = houseOf(h.dress!, h.house!);
       expect(storeys).toBeGreaterThanOrEqual(first.storeys[0]); expect(storeys).toBeLessThanOrEqual(first.storeys[1]);
       expect(keep(first.bodies, h.dress!.bodies)).toContain(body); expect(keep(first.roofs, h.dress!.roofs)).toContain(roof);
       expect(house!.bodies).toContain(body); expect(house!.roofs).toContain(roof);
       if (!i) expect([body, roof]).toEqual([h.body, h.roof]);
+      if (upper) { expect(house!.bodies).toContain(upper.mat); expect(upper.mat).not.toBe(body); expect(storeys).toBeGreaterThan(1); }
     }
     expect(all()).toEqual(houses);
   });
@@ -52,6 +53,22 @@ describe.each([['caemlyn', 'city', 'andoran'], ['chachin', 'city', 'kandori'], [
     }
     expect(roofs).toBeGreaterThan(60); expect(patched / roofs).toBeGreaterThan(0.05); expect(patched / roofs).toBeLessThan(0.6);
   });
+});
+it('draws upper storeys in lighter stuff, out to the same far house', () => {
+  const town = made('caemlyn', 'city', 'andoran'), rows = town.homes.filter((h) => h.count > 2 && h.dress && !h.was && !h.trade).slice(0, 120);
+  let split = 0;
+  for (const h of rows) {
+    const by = new Map<object, Part[]>();
+    for (const p of near(town, h)) if (p.root && p.seen === 0 && p.far?.mat === h.body && p.far.shade === h.shade) by.set(p.root, [...by.get(p.root) ?? [], p]);
+    for (const walls of by.values()) {
+      if (walls.length === 2) split++;
+      // Together they are the terrace's wall from afar, with no gap and nothing twice.
+      const [low, high] = walls.sort((a, b) => a.up - b.up);
+      expect(low.far!.up).toBe(0); if (high) { expect(high.far!.up).toBeCloseTo(low.far!.h); expect(high.up).toBeCloseTo(low.h); expect(high.mat).not.toBe(low.mat); }
+      expect(walls.reduce((n, p) => n + p.far!.h, 0)).toBeCloseTo(h.h);
+    }
+  }
+  expect(split).toBeGreaterThan(20);
 });
 it('leaves a gap in some long rows, and the rows beside it where they were', () => {
   const homes = made('lugard', 'city', 'murandian').homes, ends = homes.filter((h) => h.count > 0);

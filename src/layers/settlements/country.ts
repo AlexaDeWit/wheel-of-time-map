@@ -13,7 +13,7 @@ export { COUNTRY };
 import { dressOf, lookOf } from './dress';
 import { THINGS } from '../../kits/streets/things';
 import { spread } from './commons';
-import { boxes, thingAt, type Fixture } from './laying';
+import { boxes, thingAt, wellsOf, type Fixture } from './laying';
 import { peopleOf } from './paved';
 import { hashText, seeded } from './random';
 import { armsOf, distance, type Stretch } from './site';
@@ -175,7 +175,7 @@ export function* countrySteps(place: Place, set: Setting & { biome(x: number, z:
   }
   for (const p of parts) if (p.use !== Use.Field || !p.order) p.order = rng();
   const free: Town['free'] = (x, z, w, d, turn) => taken.every((t) => Math.hypot(t.x - x, t.z - z) > t.r || t.free(x, z, w, d, turn));
-  return { radius: half, parts, details, solid: boxes({ things }), insides, homes, streets, lanes, blocked: set.blocked, trees: set.trees, free, urban: false, beds: false, spots };
+  return { radius: half, parts, details, solid: boxes({ things }), wells: wellsOf(things), insides, homes, streets, lanes, blocked: set.blocked, trees: set.trees, free, urban: false, beds: false, spots };
 }
 
 /** A point in a thing's own axes: u along it, v across. */

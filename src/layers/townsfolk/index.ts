@@ -16,8 +16,8 @@ import { hashText } from '../settlements/random';
 import { story } from '../../story/date';
 import type { When } from '../../story/when';
 import { gatheringsAt } from './gatherings';
-import { acting, atDoor, atStall, dancing, guest, held, isGuest, lookingOn, onBench, onGuard, peopled, standOf, stretchSteps, type Does, type Loop, type Stand, type Walker } from './rounds';
-import { CAMPED, CROWD, SHOWS, THRONG, folkOf, fullness, heldAt, MAIN, meets, outAt, sizeOf, type Held, type Size } from './who';
+import { acting, atDoor, atStall, atWell, dancing, guest, held, isGuest, lookingOn, onBench, onGuard, peopled, standOf, stretchSteps, type Does, type Loop, type Stand, type Walker } from './rounds';
+import { CAMPED, CROWD, SHOWS, THRONG, folkOf, fullness, handsFor, heldAt, MAIN, meets, outAt, sizeOf, type Held, type Size } from './who';
 import { ACTS, Guard } from '../settlements/acts';
 
 /** Of all in view at once. Over it, people show only from nearer by. */
@@ -78,10 +78,10 @@ function townOf(on: Streets): Town | null {
 }
 /** How high the stones of a street stand out of the ground, in feet: see standing() in kits/streets/street.ts. */
 const STONES = 0.15;
-/** What makes a group: a stretch of street, a door, a stall, a bench, a fire, somebody on guard, a gathering, a row of onlookers or a ring of dancers. A cell holds numbers that say which, and the
+/** What makes a group: a stretch of street, a door, a stall, a bench, a well, a fire, somebody on guard, a gathering, a row of onlookers or a ring of dancers. A cell holds numbers that say which, and the
  *  groups themselves from when somebody comes near: a great city has tens of thousands. */
 type Cells = Map<string, number[] | Group[]>;
-const SORTS = 9;
+const SORTS = 10;
 interface Plan { cells: Cells; group(which: number): Group }
 const isGroups = (c: number[] | Group[]): c is Group[] => typeof c[0] === 'object';
 function groupsAt({ cells, group }: Plan, key: string): Group[] {
@@ -93,7 +93,7 @@ function groupsAt({ cells, group }: Plan, key: string): Group[] {
 }
 /** Sorts a town's people into cells, some at a time. */
 function* planOf(t: Town): Generator<void, Plan> {
-  const cells = new Map<string, number[]>(), { walkable } = t.on, { ways, stony, doors, stalls, benches, posts, crowds, dances } = walkable.walk, seed = hashText(t.on.place.id), few = fullness(t.on.place) * (t.held?.full ?? 1), much = t.on.place.id in CAMPS ? { main: CAMPED, lane: CAMPED, door: 0 } : t.on.place.id in SHOWS ? THRONG : CROWD[t.size], solid = (x: number, z: number, room: number) => walkable.solid(x, z, room);
+  const cells = new Map<string, number[]>(), { walkable } = t.on, { ways, stony, doors, stalls, benches, wells, posts, crowds, dances } = walkable.walk, seed = hashText(t.on.place.id), few = fullness(t.on.place) * (t.held?.full ?? 1), much = t.on.place.id in CAMPS ? { main: CAMPED, lane: CAMPED, door: 0 } : t.on.place.id in SHOWS ? THRONG : CROWD[t.size], solid = (x: number, z: number, room: number) => walkable.solid(x, z, room);
   let n = 0;
   const put = (x: number, z: number, which: number) => { const key = `${Math.floor(x / CELL)}/${Math.floor(z / CELL)}`, c = cells.get(key); if (c) c.push(which); else cells.set(key, [which]); return ++n % 500 === 0; };
   const streets = yield* stretchSteps(ways, seed, stony), fires = ways.length ? circlesOf(t.on.place.id) : [];
@@ -101,6 +101,7 @@ function* planOf(t: Town): Generator<void, Plan> {
   if (much.door) for (let i = 0; i < doors.length; i += 3) if (put(doors[i], doors[i + 1], i * SORTS + 1)) yield;
   if (stalls) for (let i = 0; i < stalls.length; i += 5) if (put(stalls[i], stalls[i + 1], i * SORTS + 2)) yield;
   if (benches) for (let i = 0; i < benches.length; i += 4) if (put(benches[i], benches[i + 1], i * SORTS + 3)) yield;
+  if (wells) for (let i = 0; i < wells.length; i += 5) if (put(wells[i + 1], wells[i + 2], i * SORTS + 9)) yield;
   if (crowds) for (let i = 0; i < crowds.length; i += 5) if (put(crowds[i], crowds[i + 1], i * SORTS + 7)) yield;
   if (posts) for (let i = 0; i < posts.length; i += 4) if (isGuest(posts[i]) || t.held && (posts[i] === Guard.Soldier || posts[i] === Guard.Suldam || posts[i] >= Guard.Act)) put(posts[i + 1], posts[i + 2], i * SORTS + 5);
   if (dances) for (let i = 0; i < dances.length; i += 2) put(dances[i], dances[i + 1], i * SORTS + 8);
@@ -119,12 +120,13 @@ function* planOf(t: Town): Generator<void, Plan> {
       case 6: { const g = met[i]; return make(g.x, g.z, () => g.make(solid, seed + i * 3313)); }
       case 7: { const [x, z, turn, up, long] = crowds!.subarray(i, i + 5); return make(x, z, () => lookingOn(x, z, turn, long, (seed + i * 3571) >>> 0), up); }
       case 8: { const [x, z] = dances!.subarray(i, i + 2); return make(x, z, () => dancing(x, z, (seed + i * 2957) >>> 0, solid), STONES); }
+      case 9: { const [sort, x, z, turn, up] = wells!.subarray(i, i + 5); return make(x, z, () => atWell(sort, x, z, turn, (seed + i * 7247) >>> 0, solid), up); }
       default: { const [x, z] = fires[i].fire; return make(x, z, () => dancing(x, z, seed + i, solid)); }
     }
   } };
 }
-const closets = new Map<string, { look: Look; moves: MoveName[]; to: number }[]>();
-const SUITS: Record<Does, readonly MoveName[]> = { walk: ['walk', 'carry', 'shoulder', 'staff'], stand: ['stand', 'guard', 'squat'], talk: ['talk'], listen: ['listen', 'stand'], work: ['hoe'], dance: ['dance'], pipe: ['pipe'], sell: ['talk', 'listen', 'stand'], shop: ['stand', 'listen'], sit: ['sit'], guard: ['guard'], juggle: ['juggle'], balance: ['balance'], prop: ['prop'], teeter: ['teeter'], draw: ['draw'], squat: ['squat'] };
+const closets = new Map<string, { look: Look; moves: readonly MoveName[]; to: number }[]>();
+const SUITS: Record<Does, readonly MoveName[]> = { walk: ['walk', 'carry', 'shoulder', 'staff'], stand: ['stand', 'guard', 'squat'], talk: ['talk'], listen: ['listen', 'stand'], work: ['hoe'], dance: ['dance'], pipe: ['pipe'], sell: ['talk', 'listen', 'stand'], shop: ['stand', 'listen'], sit: ['sit'], guard: ['guard'], juggle: ['juggle'], balance: ['balance'], prop: ['prop'], teeter: ['teeter'], draw: ['draw'], squat: ['squat'], wash: ['wash'], crank: ['crank'] };
 /** Of what weight a look is at least, for somebody to sell things in it: lords and officers are rarer. And the feet from the ground to a bench. */
 const PLAIN = 1, BENCH = 1.6;
 /** Somebody of another people, in a look of theirs. A soldier walks with the spear in hand. */
@@ -141,8 +143,9 @@ function person(folk: Folk, size: Size, { does, seed, go, as }: Walker): Person 
   if (!list) {
     let to = 0;
     list = [];
+    if (does === 'wash' || does === 'crank') for (const look of handsFor(folk, size, does)) list.push({ look, moves: SUITS[does], to: (to += look.weight ?? 1) });
     // Those with no such habit stand there instead.
-    for (const suits of [SUITS[does], SUITS.stand]) { for (const look of folk.looks) { const moves = look.moves.filter((m) => suits.includes(m)); if (moves.length && meets(look, size) && (amble && does !== 'sell' || look.build.frame !== 'child') && (does !== 'sell' || (look.weight ?? 1) >= PLAIN)) list.push({ look, moves, to: (to += look.weight ?? 1) }); } if (list.length) break; }
+    else for (const suits of [SUITS[does], SUITS.stand]) { for (const look of folk.looks) { const moves = look.moves.filter((m) => suits.includes(m)); if (moves.length && meets(look, size) && (amble && does !== 'sell' || look.build.frame !== 'child') && (does !== 'sell' || (look.weight ?? 1) >= PLAIN)) list.push({ look, moves, to: (to += look.weight ?? 1) }); } if (list.length) break; }
     closets.set(key, list);
   }
   const draw = ((seed * 0.618034) % 1) * list.at(-1)!.to, { look, moves } = list.find((l) => l.to > draw) ?? list[0];
@@ -154,7 +157,7 @@ function person(folk: Folk, size: Size, { does, seed, go, as }: Walker): Person 
 function leave(g: Group) { for (const p of g.people) if (p) crowd?.remove(p); g.people = []; g.folk = []; g.live = false; g.here = 0; live.delete(g); }
 function come(g: Group) {
   const { town } = g, folk = kit!.allFolk.find((f) => f.id === town.dress)!;
-  g.out = outNow(); g.folk = g.make().filter((w) => w.order < g.out); g.live = true; live.add(g);
+  g.out = outNow(); g.folk = g.make().filter((w) => w.order < g.out && (w.does !== 'wash' && w.does !== 'crank' || handsFor(folk, town.size, w.does).length > 0)); g.live = true; live.add(g);
   g.people = g.folk.map((w) => { const p = person(folk, town.size, w); return crowd!.add({ ...p, here: 0, y: p.y }); });
   g.folk.forEach((w, i) => { lifts.set(w, g.people[i]!.y + g.up); });
 }

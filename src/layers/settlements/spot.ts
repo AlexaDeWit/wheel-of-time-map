@@ -32,6 +32,8 @@ export interface Walk {
   stalls?: Float32Array<ArrayBuffer>;
   /** Four for each bench: x, z, the way its front looks, and the feet it stands above the ground. */
   benches?: Float32Array<ArrayBuffer>;
+  /** Five for each well and washing place: which sort (see SHARED), x, z, the way its front looks, and the feet it stands above the ground. */
+  wells?: Float32Array<ArrayBuffer>;
   /** Five for each row of onlookers: x, z, the way their front looks, the feet they stand above the ground, and how long it is. */
   crowds?: Float32Array<ArrayBuffer>;
   /** Two for each ring of dancers: the middle of it. */
@@ -39,6 +41,8 @@ export interface Walk {
   /** Four for each soldier or beast on guard, and each guest at a gathering: what it is (see Guard in acts.ts), x, z, and the way it looks. */
   posts?: Float32Array<ArrayBuffer>;
 }
+/** The things where neighbours meet over their water, by their names in kits/streets/things.ts. */
+export const SHARED = ['washing', 'well', 'bow-well', 'sweep-well'] as const;
 /** The ground that a shape covers within its box, as shares of it from its middle. */
 export type Outline = { x: number; z: number; w: number; d: number }[];
 /** `outline` gives that of a shape, or null for one that fills its box: see outline.ts, which needs all the kits and so stays off the page. */

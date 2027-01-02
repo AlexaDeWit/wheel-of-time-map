@@ -7,15 +7,17 @@ import kandori from '../kandori';
 import murandian from '../murandian';
 import type { Building, CultureKit, Raise } from '../format';
 import { stand } from '../format';
+import { common } from '../common';
 import { plotFor, raiseHouse } from '../plots';
 import shienar from '../shienar';
 import tear from '../tear';
 import twoRivers from '../two-rivers';
 import { behind } from './behind';
 import { cornered } from './corner';
-import { READ, waysOf } from './who';
+import { READ, SHOPS_READ, waysOf } from './who';
 import { wing } from './wing';
 import { onPosts } from './hall';
+import { opened } from './open';
 import { parts as yards } from './parts';
 import { atTheDoor, type Trade } from './work';
 
@@ -51,7 +53,24 @@ function corners(b: Raise) {
     b.parts.push(...stand(cornered(raiseHouse(kit, house, plot, seed), plot, 'right', seed), (i - 1.5) * 52, 0, 0.7));
   }
 }
+/** Open shops of several peoples, side by side along a street. */
+function shops(b: Raise) {
+  const row = [[andor, 'low-caemlyn-house', 'smith'], [tear, 'wooden-house', 'cooper'], [altaran, 'ebou-dar-weavers', 'weaver'], [andor, 'caemlyn-house', 'baker'], [murandian, 'lugard-house', 'potter'], [twoRivers, 'boarded', 'carpenter']] as const;
+  let x = -115;
+  for (const [i, [kit, id, trade]] of row.entries()) {
+    const house = kit.houses.find((h) => h.id === id)!, form = (shape: string) => { const [k, name] = shape.split(':'); return (k === 'common' ? common : k === 'yards' ? yards : kit.parts)[name]; };
+    for (let seed = 20 + i; seed < 80; seed += 8) { // the first that has room beside its door
+      const plot = plotFor(house, seed), parts = raiseHouse(kit, house, plot, seed), shop = opened(parts, plot, trade, yards, form, seed);
+      if (!shop && seed < 72) continue;
+      b.parts.push(...stand([...shop?.parts ?? parts, ...atTheDoor(yards, parts, plot, trade, seed, shop)], x + plot.w / 2, -plot.deep / 2, 0));
+      x += plot.w + 5;
+      break;
+    }
+  }
+}
 export const scenes: Building[] = [
+  { id: 'yards-shops', name: 'Open shops', place: null, ground: [270, 90], sign: null, build: shops,
+    says: [{ what: 'Smiths, coopers, bakers and others work in a front room that is open to the street, behind a hatch or a counter.', basis: 'history', read: [SHOPS_READ], why: 'The books put many craftsmen in their shops and seldom describe the front. In old towns it had a wide window without glass, and the shutter folded down into a counter.' }] },
   { id: 'yards-corners', name: 'Corner houses', place: null, ground: [220, 70], sign: null, build: corners,
     says: [{ what: 'Where two streets meet, the last house of a row looks out on both of them. Some have a second door.', basis: 'guess', why: 'Corner plots fetched the best prices in old towns, as they had light and customers on two sides. The books seldom speak of a house’s sides. In Far Madding the alleys run between walls without windows, so nothing changes there.' }] },
   { id: 'yards-halls', name: 'Market halls', place: null, ground: [190, 60], sign: null, build: halls,
