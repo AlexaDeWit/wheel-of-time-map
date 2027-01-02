@@ -1,6 +1,6 @@
 # Time in the story
 
-The whole map has one date. On a first visit it opens on the morning when Rand and Tam take the cart to Emond's Field, the day before Bel Tine (EotW 1). A visitor moves the date in the time strip, and a journey moves it along its road.
+The whole map has one date. On a first visit it opens on the morning when Rand and Tam take the cart to Emond's Field, the day before Bel Tine (EotW 1). A visitor moves the date on the timeline along the bottom, and a journey moves it along its road.
 
 ## The date
 
@@ -8,13 +8,18 @@ The whole map has one date. On a first visit it opens on the morning when Rand a
 
 `src/story/date.ts` holds it on the page: `story.now`, `story.on(cb)`, and `story.glide(when)`, which rewinds or runs on while the sky turns. Redraw when `cb` says `settled`: on the way there a hundred chapters may pass.
 
+`src/story/calendar.ts` gives every chapter a rough day, `dayOf(when)`, for anything that needs a sense of how long things took. The books tell a handful of days, mostly by a feast, and readers have worked out a few more. All the rest are our estimates, spread evenly between those. Each pin in the file says which of the three it is. If you find a better one in a book, put it there with its word, and keep the days in order: a test checks that.
+
+`src/story/moments.ts` lists the great moments of the story, each with its chapter, its place and a sentence about it. A name alone gives a book away, so ask for `momentsUpTo(story.limit)` and never for the whole list.
+
 The browser keeps the date for the next visit (`src/story/kept.ts`), beside the opened books. So a layer may start at any date: ask `story.now` in `init`, and never take the opening for granted. A recording with `?record` always starts at the opening.
 
 ## Spoilers
 
-`story.now` never passes the last book that the visitor has opened, which is the same setting as "I have finished" in the journeys (`src/layers/ui/reading.ts`). Opening the next book is always the visitor's own act. Until then **nothing may hint at it**: no name, count, mark, search result, place card or news. Of an unopened book only its title shows: the next one's, and that of a book that a visitor presses on the line in the time strip. Pressing it opens nothing yet. The button under the line does, and always speaks of the book that is lit on it. Text about a place must be true at the opening, or be dated. The card holds back what we noted from a novel that isn't open.
+`story.now` never passes the last book that the visitor has opened, which is the same setting as "I have finished" in the journeys (`src/layers/ui/reading.ts`). Opening the next book is always the visitor's own act. Until then **nothing may hint at it**: no name, count, mark, search result, place card or news. Of an unopened book only the title shows, in the list of books and on the button at the edge of the timeline. That list (`src/layers/ui/books.ts`) is the only place where books are opened. A tick there opens nothing yet: the button under the list does, so one stray press gives nothing away. Past the last open book the timeline is bare. It has no thread, name or number there, only the seasons, which everybody knows will come. Text about a place must be true at the opening, or be dated. The card names no chapter of a novel that isn't open, and says only that some of its sources are still to come.
 
 - A name that comes with the story goes in `NAMED` in `changes.ts`, and one that goes with its place in `FORGOTTEN`. Labels, search, cards and "What's new" then leave the place out until its day, and the notes on our work there until its last change has come.
+- A place whose name is known, but whose description tells what somebody only finds out later, gets a plainer one in `src/story/held.ts` until that chapter's book is open. So has Rhuidean, whose fog hides what is in it.
 - A note in `news/` about something from later in the story must not give it away. Name in `at` the place it is about, and if the place itself is no secret, say only that there is more to find as the story goes on.
 
 ## Dating something
@@ -75,6 +80,8 @@ What the books say, in order:
 | AMoL 1 | Nothing buds or grows, but for the grass at Merrilor from AMoL 7. The Mora runs dry at Merrilor from AMoL 37 to 42. The clouds burn away in AMoL 48, and by the epilogue Thakan'dar is green. | AMoL 1, 7, 13, 16, 37, 43, 48, epilogue |
 
 Much of it is inferred. The books show a few places at a time and we let all the Westlands follow. Snow gives way to rain between Abila, Malden and So Habor, which are white, and Far Madding, which has only patches of it. The winter of the opening is milder towards the southern sea. Lands beyond the Westlands stay as they are, because the books hardly ever give their weather. Oaks are bare in winter, though a later book counts them among the evergreens (TPoD 23). How wide the mud lies along a river is ours, and so is the distance that hunger reaches round Cairhien. Nobody tells when the land grew green after the Last Battle, so the map leaves it brown.
+
+Snow on the mountains has a height of its own, `caps` in `Weather`. The bake draws the snow of an ordinary summer, and the shader brings its lower edge down in a long winter or a deep one and lifts it in the drought, without a new bake. The books give the direction and we give the feet. Snow holds on in the Mountains of Mist when the lowlands are nearly rid of it (TDR 1), the Spine of the World keeps its white peaks even in the worst heat (TFoH 20), and in the drought it takes a steady stream of wagons to bring enough ice down to Amador (LoC prologue). `LOWER` and `HIGHER` in `src/core/season.ts` say how far the edge moves. It hangs lower on north slopes, thins on steep ones, and its tears are of fixed sizes so that they stay put as one flies. Trees on a mountain go by the height of their own feet.
 
 Rain and snow fall round the camera in showers, drawn by `src/layers/season/falling.ts`: snow where snow lies, and rain elsewhere. The sky greys while it lasts. How hard it falls and how long a shower takes are ours.
 

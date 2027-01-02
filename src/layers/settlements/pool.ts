@@ -116,7 +116,7 @@ const placing = (pool: Picked): Placing => (p0) => {
 /** Stands a tree (src/trees) on the ground. It grows from its foot, and its leaves and boughs ease out of it with nearness. */
 const planting = (pool: Picked): Placing => (p0) => {
   const { ax, az, paint, root, size, seed } = standing(pool.thing()), axes: [V3, V3, V3] = [ax.xyz, vec3(0, ax.w, 0), az.xyz];
-  const far = length(root).div(ax.w).toVar() as F, { at, tint } = grownTree(p0, far, uTrees.y, uTrees.x, seed, tended(root, root.y.add(uEyeY).div(sceneUniforms.uExaggeration).add(az.w) as F)), blown = wind(at, seed, float(1).sub(smoothstep(uTrees.x, uTrees.y, far)), axes);
+  const far = length(root).div(ax.w).toVar() as F, { at, tint } = grownTree(p0, far, uTrees.y, uTrees.x, seed, undefined, tended(root, root.y.add(uEyeY).div(sceneUniforms.uExaggeration).add(az.w) as F)), blown = wind(at, seed, float(1).sub(smoothstep(uTrees.x, uTrees.y, far)), axes);
   return { fromEye: root.add(turned(axes, at.add(blown)).add(vec3(0, az.w, 0)).mul(size)), axes, seed, tint: tint.mul(unpacked(paint)), local: at };
 };
 
