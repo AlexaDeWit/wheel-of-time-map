@@ -144,9 +144,10 @@ export function stepping(q: Four, bones: readonly Bone[], { id, seconds, stride:
   };
 }
 /** Standing, with a breath and a switch of the tail. `down` turns neck, neck2 and head, as a grazing animal does. */
-export function resting(q: Four, bones: readonly Bone[], id: string, { down = [0, 0, 0], seconds = 4, chew = 0, dip = 0, spread = 0, tail = [0, 0] }: { down?: readonly number[]; seconds?: number; chew?: number; dip?: number; /** How far one forefoot stands before the other. */ spread?: number; tail?: readonly number[] } = {}): Gait {
+export function resting(q: Four, bones: readonly Bone[], id: string, { down = [0, 0, 0], seconds = 4, chew = 0, dip = 0, spread = 0, tail = [0, 0] }: { /** How the neck bends, or what works that out once somebody asks: with all the beasts there are it takes a tenth of a second. */ down?: readonly number[] | (() => readonly number[]); seconds?: number; chew?: number; dip?: number; /** How far one forefoot stands before the other. */ spread?: number; tail?: readonly number[] } = {}): Gait {
+  let bent = typeof down === 'function' ? null : down;
   return { id, seconds, stride: 0, at(t) {
-    const a = Math.sin(Math.PI * 2 * t), b = Math.sin(Math.PI * 4 * t), [n1 = 0, n2 = 0, h = 0] = down, [t1 = 0, t2 = 0] = tail;
+    const a = Math.sin(Math.PI * 2 * t), b = Math.sin(Math.PI * 4 * t), [n1 = 0, n2 = 0, h = 0] = (bent ??= (down as () => readonly number[])()), [t1 = 0, t2 = 0] = tail;
     return stand(q, bones, { chest: [dip, 0, 0], neck: [n1 + 0.015 * a, 0.03 * a, 0], neck2: [n2, 0.04 * a, 0], head: [h + chew * b, 0, 0], tail: [t1, 0.14 * a, 0], tail2: [t2, 0.3 * b, 0] }, [0, 0, 0], (i) => ({ z: i === 1 ? spread : i === 3 ? -spread : 0, y: 0, shank: (i === 1 ? -spread : i === 3 ? spread : 0) * 0.3, toe: 0 }));
   } };
 }
