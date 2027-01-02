@@ -3,7 +3,7 @@
 import { Biome } from '../../contracts';
 import { DARK, type Mat } from '../../layers/settlements/kits';
 import type { Raise } from '../format';
-import type { Finish, Rooms, Span } from '../rooms';
+import type { Finish, Room, Rooms, Span } from '../rooms';
 
 export const IRON: Mat = `metal|${Biome.BlastedLands}`, PEWTER: Mat = `metal|${Biome.Ice}`, LINEN: Mat = 'sail|white', GILT: Mat = `stone|${Biome.Beach}`, Q = Math.PI / 2;
 /** Which way a thing looks whose back is to that wall. */
@@ -103,6 +103,7 @@ const END = 4.6, BROAD = 5.2, TALL = 6.5;
 export interface Stairwell {
   id: string; name: string; x: Span; z: Span; /** Which way the flights rise, all of them: back along the other side of the well one comes to the next. */ up: '+x' | '-x'; /** The side of the well they are on. */ side: 'front' | 'back';
   /** Floor and ceiling of each storey. */ storeys: readonly Span[]; floor: Finish; walls: Finish; ceiling: Finish; mat?: Mat; part?: string;
+  /** What one storey has unlike the others, counted from the lowest. */ but?: Readonly<Record<number, Partial<Pick<Room, 'name' | 'floor' | 'walls' | 'ceiling'>>>>;
 }
 /** Where somebody stands before the first step of a flight, and where they come to its top. */
 export const foot = ({ x, up }: Pick<Stairwell, 'x' | 'up'>) => (up === '+x' ? x[0] + END / 2 : x[1] - END / 2);
@@ -110,7 +111,7 @@ export const head = ({ x, up }: Pick<Stairwell, 'x' | 'up'>) => (up === '+x' ? x
 /** A stair through all storeys of a house, one flight over the other. It needs about 24 feet by 12. The rooms are `id-0`, `id-1` and so on; doors in them are yours to make. */
 export function stairwell(r: Rooms, o: Stairwell) {
   const { x, z, up, side, storeys, mat = 'wood' } = o, plus = up === '+x', lane: Span = side === 'front' ? [z[1] - BROAD, z[1]] : [z[0], z[0] + BROAD], run: Span = [x[0] + END, x[1] - END], long = run[1] - run[0], edge = side === 'front' ? lane[0] : lane[1];
-  storeys.forEach((y, k) => r.room({ id: `${o.id}-${k}`, name: o.name, x, z, y, floor: o.floor, walls: o.walls, ceiling: o.ceiling, ...(o.part && { part: o.part }) }));
+  storeys.forEach((y, k) => r.room({ id: `${o.id}-${k}`, name: o.name, x, z, y, floor: o.floor, walls: o.walls, ceiling: o.ceiling, ...(o.part && { part: o.part }), ...o.but?.[k] }));
   for (let k = 0; k + 1 < storeys.length; k++) {
     const y: Span = [storeys[k][0], storeys[k + 1][0]], off = long * Math.max(0.1, (storeys[k][1] - y[0] - TALL) / (y[1] - y[0])), open: Span = plus ? [run[0] + off, run[1]] : [run[0], run[1] - off];
     r.climb({ x: run, z: lane, y, up, mat, shade: 1.05, thick: 1, rails: side === 'front' ? [true, false] : [false, true] });

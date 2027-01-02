@@ -1,5 +1,5 @@
-// The rooms of Caemlyn's inns: The Queen's Blessing, The Crown of Roses and Culain's Hound. All three are laid out alike, as their
-// houses are: the common room along the street, and behind it the stairs and the kitchen. Each then gets what the books say of it.
+// The rooms of three of Caemlyn's inns and of Lady Shiaine's house. The inns are laid out alike, as their houses are: the common
+// room along the street, and behind it the stairs and the kitchen. Each then gets what the books say of it.
 import { Biome } from '../../contracts';
 import { DARK, type Mat } from '../../layers/settlements/kits';
 import { bedroom, beams, bookWall, candle, casks, fire, foot, GILT, head, hung, IRON, kitchenWall, lamp, LINEN, longTable, PEWTER, Q, runner, shut, smallTable, stairwell, stand, tapestry, TO, worktable } from '../furniture/setting';
@@ -52,8 +52,8 @@ const Q_HOUSE: House = { at: [0, 58], w: 88, deep: 40, storey: 34 / 3, storeys: 
 const LIBRARY = { x: [-59.2, -36.8] as Span, z: [-6, 36] as Span, y: [0.7, 10.7] as Span };
 export const queensRooms: Inside = {
   says: [
-    { what: 'The common room is large, panelled in dark wood and warmed by two hearths. Its tables stay clean however thin the custom.', basis: 'book', src: book('EotW', 35) },
-    { what: 'A hall beside the common room goes to the library. Three or four hundred books crowd its shelves and spill onto the tables, more than Rand ever saw in one place before.', basis: 'book', src: book('EotW', 36, ['TDR', 45]) },
+    { what: 'Two hearths warm the large common room with its dark panels. Gill’s people keep the floor clean, however thin the custom.', basis: 'book', src: book('EotW', 35) },
+    { what: 'One reaches the library by a side hall. Three or four hundred books crowd its shelves and spill onto the tables, more than Rand ever saw in one place before.', basis: 'book', src: book('EotW', 36, ['TDR', 45]) },
     { what: 'Basel Gill plays stones there, and seldom wins. A cat keeps the board company. Of the big chairs one could hold two people, and it just about holds Loial.', basis: 'book', src: book('EotW', 36, ['EotW', 41], ['TDR', 45]) },
     { what: 'Stoves and roasting spits keep the kitchen hot. It has a door to the stableyard, and a back stair.', basis: 'book', src: book('EotW', 41, ['TDR', 45]) },
     { what: 'Rand and Mat get a room in the attic, where a dormer window breaks the slope of the wall between two beds.', basis: 'book', src: book('EotW', 36) },
@@ -80,7 +80,7 @@ export const queensRooms: Inside = {
     between(r, -14, oz - 0.1, 0, mid[0], 3.5); between(r, 14, oz - 0.1, 0, top[0], 3.5); between(r, -11, oz - 0.7, 0, attic[0], 3.5);
 
     const open = (k: number, i: number) => (!k && i === 4) || (k === 1 && (i === 1 || i === 7));
-    glaze(r, Q_HOUSE, [...rowsOf(Q_HOUSE, 'front', 9, open), ...rowsOf(Q_HOUSE, 'left', 3), ...rowsOf(Q_HOUSE, 'right', 3), ...[-32, -20, 4, 16, 27].map((u): Pane => ({ side: 'back', u, y: 3.2, h: 5.2, w: 3.1 }))]);
+    glaze(r, Q_HOUSE, [...rowsOf(Q_HOUSE, 'front', 9, open), ...rowsOf(Q_HOUSE, 'left', 3), ...rowsOf(Q_HOUSE, 'right', 3, (k, i) => !k && i === 2), ...[-32, -20, 4, 16, 27].map((u): Pane => ({ side: 'back', u, y: 3.2, h: 5.2, w: 3.1 }))]);
     r.window({ at: [-16, oz + 16.6], turn: 0, w: 3.1, h: 3.1, y: 39.55, out: 0.78, mat: 'whitestone', trim: 'wood', panes: [4, 4] });
     for (let i = 0; i < 5; i++) for (const s of [-1, 1]) if (s < 0 || i !== 2) r.window({ at: [-48 + s * 12, 15 - s * (-17 + i * 8.5)], turn: s > 0 ? -Q : Q, w: 3.5, h: 7, y: 2.4, out: 0.4, mat: 'whitestone', trim: 'wood', panes: [3, 6] });
 
@@ -93,7 +93,7 @@ export const queensRooms: Inside = {
     const wall = b.from(0, 0, oz - 6, TO.back); wall.put('dresser', 'wood', 6, 0, 0, { shade: 0.95 }); for (let j = 0; j < 4; j++) wall.put('plate', PEWTER, 4.2 + j * 1.2, 4.5, 0.45).put('common:mug', PEWTER, 4.2 + j * 1.2, 5.9, 0.45);
     casks(b, 29, oz - 6, TO.back, 3);
     for (const x of [37, 39]) wall.put('candlestick', 'metal', x, 2.5, 1.9); wall.put('common:round-table', 'wood', 38, 0, 1.9); cloaks(r, 'common', 6.5, front, TO.front);
-    const h = r.on('hall'); hung(r, h, -36, oz - 12.6, y, tall, 2.4, 1.6); shut(h, -43, oz - 15.5, TO.west); h.from(-32, 0, part, TO.front).put('long-bench', 'wood', 0, 0, 0.8);
+    const h = r.on('hall'); hung(r, h, -36, oz - 12.6, y, tall, 2.4, 1.6); h.from(-32, 0, part, TO.front).put('long-bench', 'wood', 0, 0, 0.8);
 
     // The kitchen, which Coline rules.
     const k = r.on('kitchen'); kitchenWall(r, k, 22, part, TO.front, y, ['dresser', 'hearth', 'stove', 'stove', 'hearth', 'pots'], 6.6); fire(r, k, 'small-hearth', 43, oz - 13, TO.east, y, 2, [7, 9.4, 2.5]);
@@ -131,8 +131,8 @@ const C_HOUSE: House = { at: [-16, 48], w: 104, deep: 42, storey: 12.5, storeys:
 export const crownsRooms: Inside = {
   says: [
     { what: 'Dark panels polished till they gleam, tall fireplaces of white marble and a wide clock with a little gilding on one of the mantels make this a better inn than most.', basis: 'book', src: book('LoC', 43, ['LoC', 49]) },
-    { what: 'The wine has a room to itself. No barrels stand in sight.', basis: 'book', src: book('LoC', 43) },
-    { what: 'Aes Sedai who stay here have a sitting room of their own upstairs.', basis: 'book', src: book('LoC', 49) },
+    { what: 'No barrels stand about here. The wine has a room to itself.', basis: 'book', src: book('LoC', 49) },
+    { what: 'Merana, who leads an embassy of Aes Sedai, receives people in a private sitting room upstairs.', basis: 'book', src: book('LoC', 43, ['LoC', 49]) },
     { what: 'Where the stairs, the kitchen and the bedrooms are, and that the sitting room has the windows over the door.', basis: 'guess', why: 'The books say what these rooms look like, never how one gets from one to the next.' },
   ],
   build(r) {
@@ -141,6 +141,7 @@ export const crownsRooms: Inside = {
     r.room({ id: 'dining', name: 'A smaller room for dining', x: [5.2, 35], z: [41.6, front], y: low, floor: boards, walls: polished, ceiling: plaster });
     r.room({ id: 'porch', name: 'Inside the front door', x: [-29, -3], z: [68.6, 74], y: low, floor: flags, walls: polished, ceiling: plaster });
     r.room({ id: 'kitchen', name: 'The kitchen', x: [-67, -25], z: [back, part], y: low, floor: flags, walls: plaster, ceiling: { ...plaster, shade: 0.84 } });
+    r.room({ id: 'wine', name: 'The wine room', x: [8, 35], z: [back, part], y: low, floor: flags, walls: plaster, ceiling: { ...plaster, shade: 0.84 } });
     const stairs = { id: 'stairs', name: 'The stairs', x: [-20.4, 4] as Span, z: [back, part - 0.4] as Span, up: '+x', side: 'front', storeys: [low, mid, top], floor: boards, walls: polished, ceiling: plaster } as const;
     stairwell(r, stairs);
     for (const [k, at] of [[1, mid], [2, top]] as const) r.room({ id: `way-${k}`, name: k > 1 ? 'The upper hallway' : 'The guests’ hallway', x: [-67, 35], z: [41.6, 47.2], y: at, floor: boards, walls: polished, ceiling: plaster });
@@ -149,8 +150,8 @@ export const crownsRooms: Inside = {
 
     street(r, -16, 75, 12); yard(r, -44.5, 27); r.door({ at: [-16, 68.3], turn: 0, w: 11, h: 9.2, arch: 2.4, y, mat: 'wood', trim: 'wood' });
     between(r, -38, 41.3, 0, y); between(r, foot(stairs), 41.1, 0, y); for (const at of [mid, top]) between(r, head(stairs), 41.1, 0, at[0], 3.6);
-    between(r, -16, 47.5, 0, mid[0], 4.2); between(r, 15.7, 47.5, 0, top[0], 3.5);
-    glaze(r, C_HOUSE, [...rowsOf(C_HOUSE, 'front', 11, (_, i) => i > 3 && i < 7), ...rowsOf(C_HOUSE, 'back', 7, (k, i) => !k && i === 5, true), ...rowsOf(C_HOUSE, 'left', 3), ...rowsOf(C_HOUSE, 'right', 3)]);
+    between(r, -16, 47.5, 0, mid[0], 4.2); between(r, 15.7, 47.5, 0, top[0], 3.5); between(r, 30, 41.3, 0, y);
+    glaze(r, C_HOUSE, [...rowsOf(C_HOUSE, 'front', 11, (_, i) => i > 3 && i < 7), ...rowsOf(C_HOUSE, 'back', 7, (k, i) => !k && i === 5, true), ...rowsOf(C_HOUSE, 'left', 3, (k, i) => !k && !i), ...rowsOf(C_HOUSE, 'right', 3)]);
     for (const x of [-25, -7]) r.window({ at: [x, 74.5], turn: 0, w: 3.4, h: 6.4, y: 3.1, out: 0.9, mat: 'whitestone', trim: 'wood', panes: [3, 5] });
     for (const x of [-25, -16, -7]) r.window({ at: [x, 74.5], turn: 0, w: 3.4, h: 6.7, y: 14.6, out: 0.9, mat: 'whitestone', trim: 'wood', panes: [3, 5] });
 
@@ -158,14 +159,15 @@ export const crownsRooms: Inside = {
     b.from(-67, 0, 54.8, TO.west).put('mantel-clock', 'wood', 0, 5.1, 1.2, { size: [2.8, 1.6], shade: 0.8 }).put('box', GILT, 0, 6.72, 1.2, { size: [2.2, 0.12, 0.7] }).put('candlestick', 'metal', -2.8, 5.1, 1.2).put('candlestick', 'metal', 2.8, 5.1, 1.2);
     b.from(4.6, 0, 54.8, TO.east).put('tall-vase', 'sail|blue', -2.6, 5.1, 1.2).put('candlestick', 'metal', 2.6, 5.1, 1.2);
     for (const [i, [x, z]] of ([[-55.5, 47.6], [-55.5, 61.5], [-42, 62.4], [-43, 51.5], [-30.5, 56.5], [-28, 47], [-1.5, 47.2], [-2, 63]] as const).entries()) if (i % 3 === 2) smallTable(r, b, x, z, y, { chairs: true, seats: 4, seed: i }); else longTable(r, b, x, z, i % 2 ? Q : 0, y, { long: 8, chairs: true, seed: i, light: i % 2 === 0 });
-    for (const x of [-51, -32, -13]) hung(r, b, x, 55, y, tall, 2.6, 2); shut(b, -56, 41.6, TO.back);
+    for (const x of [-51, -32, -13]) hung(r, b, x, 55, y, tall, 2.6, 2);
     for (const x of [-47.5, -27.5]) { const d = b.from(x, 0, 41.6, TO.back).put('dresser', 'wood', 0, 0, 0, { size: [6.4], shade: 0.75 }); for (let j = 0; j < 5; j++) d.put('common:mug', PEWTER, -2.4 + j * 1.2, 4.5, 0.5).put('plate', PEWTER, -2.4 + j * 1.2, 5.9, 0.5); }
     between(r, 4.9, 45.2, -Q, y); const d = r.on('dining'); d.put('carved-table', 'wood', 21, 0, 54.8, { size: [15], shade: 0.9 }).put('rug', 'sail|red', 21, 0, 54.8, { size: [21, undefined, 12], shade: 0.7 });
     for (const s of [-1, 1]) { for (let i = 0; i < 4; i++) d.put('chair', 'wood', 15.2 + i * 3.9, 0, 54.8 + s * 3, { turn: s > 0 ? Math.PI : 0 }).put('plate', PEWTER, 15.2 + i * 3.9, 2.55, 54.8 + s * 1.3).put('common:mug', PEWTER, 16.3 + i * 3.9, 2.55, 54.8 + s * 0.9); lamp(r, d, 21 + s * 4.5, 2.55, 54.8, y, 1.4); }
     hung(r, d, 21, 54.8, y, tall, 2.6, 2); fire(r, d, 'small-hearth', 35, 54.8, TO.east, y, 2.4, [7.4, 10.4, 2.4], 'whitestone', 1.05); d.from(21, 0, 41.6, TO.back).put('dresser', 'wood', 0, 0, 0, { size: [6.4], shade: 0.75 }); tapestry(d, 11, 41.6, TO.back, 'sail|red', GILT, 6, 7, 2.4);
+    const c = r.on('wine'); casks(c, 17, part, TO.front, 5); casks(c, 8, 33.5, TO.west, 3); casks(c, 35, 33.5, TO.east, 2); hung(r, c, 21, 33, y, tall, 2.6, 1.5);
     cloaks(r, 'porch', -24.5, 68.6, TO.back); hung(r, r.on('porch'), -16, 71.5, y, tall, 2, 1.4);
 
-    const k = r.on('kitchen'); kitchenWall(r, k, -57, part, TO.front, y, ['hearth', 'stove', 'dresser'], 6.4); kitchenWall(r, k, -25.6, 36.2, TO.east, y, ['shelves'], 6); fire(r, k, 'small-hearth', -67, 34.5, TO.west, y, 2, [7, 9.6, 2.5]);
+    const k = r.on('kitchen'); kitchenWall(r, k, -57, part, TO.front, y, ['hearth', 'stove', 'dresser'], 6.4); kitchenWall(r, k, -25, 36.2, TO.east, y, ['shelves'], 6); fire(r, k, 'small-hearth', -67, 34.5, TO.west, y, 2, [7, 9.6, 2.5]);
     worktable(k, -54, 33, 0, 9); for (const x of [-56, -34]) hung(r, k, x, 34, y, tall, 2.6, 1.6); k.put('barrel', 'wood', -27.5, 0, 30, { shade: 1.1 }).put('pot-rail', 'metal', -32, 4.9, part, { turn: TO.front, shade: 0.9 });
     for (const [i, at] of [low, mid, top].entries()) hung(r, r.on(`stairs-${i}`), -8, 31.4, at[0], at[1] - at[0], 1.8, 1.3);
     corridor(r, 'way-1', [-50, -16, 20], [41.6, 47.2], mid[0], mid[1] - mid[0], [[-58, 'front'], [-44, 'front'], [2, 'front'], [16, 'front'], [29, 'front'], [-54, 'back'], [-34, 'back'], [20, 'back']], 'sail|red', [-60, 30]);
@@ -184,7 +186,7 @@ export const crownsRooms: Inside = {
 const H_HOUSE: House = { at: [-8, 8], w: 56, deep: 36, storey: 11, storeys: 3 };
 export const houndsRooms: Inside = {
   says: [
-    { what: 'A plain, clean common room: plaster walls, a beamed ceiling, bare boards, and two stone hearths.', basis: 'book', src: book('LoC', 10) },
+    { what: 'Nobody has spent a coin on show here. Under the beams of its ceiling the common room has bare plaster, and two hearths of stone.', basis: 'book', src: book('LoC', 10) },
     { what: 'Barrels of ale and wine and casks of brandy line one wall. A cat with gray stripes sleeps on top of them.', basis: 'book', src: book('LoC', 10) },
     { what: 'The kitchen, the stairs and the guest room.', basis: 'guess', why: 'No scene goes past the common room. Every inn needs them.' },
   ],
@@ -197,7 +199,7 @@ export const houndsRooms: Inside = {
     for (const [k, at] of [[1, mid], [2, top]] as const) r.room({ id: `way-${k}`, name: k > 1 ? 'The upper hallway' : 'The guests’ hallway', x: [-35, 19], z: [3.6, 8.6], y: at, floor: boards, walls: plaster, ceiling: plaster });
     r.room({ id: 'guest', name: 'A guest room', x: [1, 19], z: [9.2, 25], y: mid, floor: boards, walls: plaster, ceiling: plaster });
     street(r, -21.44, 26, 10.8); yard(r, -1.3, -10); between(r, foot(stairs), 3.3, 0, y); between(r, 2.5, 3.3, 0, y); for (const at of [mid, top]) between(r, head(stairs), 3.3, 0, at[0], 3.6); between(r, 4.5, 8.9, 0, mid[0], 3.5);
-    glaze(r, H_HOUSE, [...rowsOf(H_HOUSE, 'front', 6, (k, i) => (!k && i === 1) || (k === 1 && i === 3)), ...rowsOf(H_HOUSE, 'back', 4, (k, i) => !k && i === 1, true), ...rowsOf(H_HOUSE, 'right', 2)]);
+    glaze(r, H_HOUSE, [...rowsOf(H_HOUSE, 'front', 6, (k, i) => (!k && i === 1) || (k === 1 && i === 3)), ...rowsOf(H_HOUSE, 'back', 4, (k, i) => !k && i === 1, true), ...rowsOf(H_HOUSE, 'right', 2, (k, i) => !k && i === 1)]);
 
     const b = r.on('common'); beams(b, [-28, -19, -10, -1, 8, 15], [3.6, 25], tall);
     fire(r, b, 'small-hearth', -35, 15, TO.west, y, 2.8, [7.4, tall, 2.4]); fire(r, b, 'small-hearth', 19, 9.4, TO.east, y, 2.8, [7.4, tall, 2.4]);
@@ -208,7 +210,7 @@ export const houndsRooms: Inside = {
     for (const [i, at] of [low, mid, top].entries()) hung(r, r.on(`stairs-${i}`), -22, 0, at[0], at[1] - at[0], 1.7, 1.2);
     corridor(r, 'way-1', [-22, 6], [3.6, 8.6], mid[0], mid[1] - mid[0], [[-28, 'front'], [-16, 'front'], [-6, 'front'], [2, 'back'], [12, 'back']], 'sail|green', [-28, 16]);
     corridor(r, 'way-2', [-22, 6], [3.6, 8.6], top[0], top[1] - top[0], [[-24, 'front'], [-10, 'front'], [4, 'front'], [14, 'front'], [2, 'back']], 'sail|green', [-28, 16]);
-    bedroom(r, 'guest', { x: [1, 19], z: [9.2, 25], y: mid[0], bed: 'east', dye: 'sail|blue' }).put('washstand', 'wood', 1, 0, 19, { turn: TO.west }).put('pitcher-and-basin', 'whitestone', 1.9, 2.56, 19);
+    bedroom(r, 'guest', { x: [1, 19], z: [9.2, 25], y: mid[0], bed: 'west', dye: 'sail|blue' }).put('washstand', 'wood', 17.7, 0, 21.6, { turn: TO.east }).put('pitcher-and-basin', 'whitestone', 17.7, 2.56, 21.6);
   },
 };
 
@@ -216,14 +218,15 @@ export const houndsRooms: Inside = {
 const S_HOUSE: House = { at: [-12, 10], w: 48, deep: 34, storey: 10.75, storeys: 4 };
 export const shiainesRooms: Inside = {
   says: [
-    { what: 'A back door leads to a kitchen with brick walls and a wide stone hearth. From there a short hall goes to the stairs at the front of the house.', basis: 'book', src: book('TPoD', 28, ['CoT', 15]) },
-    { what: 'The sitting room, two flights up, has gilded stand-lamps, tapestries, carpets, and a wide fireplace of blue-veined marble. Sea Folk porcelain fills its side tables with their gilt edges.', basis: 'book', src: book('TPoD', 28, ['CoT', 15]) },
-    { what: 'The cellar is rough stone with little in it: a few casks, one heavy table, and lamps too fine for the place.', basis: 'book', src: book('KoD', 31) },
+    { what: 'The entry hall is a fine cold place with a tiled floor, rich hangings on polished panels, and stand-lamps that wouldn’t shame the Royal Palace.', basis: 'book', src: book('CoT', 15) },
+    { what: 'Brick walls surround the kitchen, where a black stove and a long hearth share the cooking. People with reasons not to be seen come in by its back door.', basis: 'book', src: book('CoT', 15, ['KoD', 31]) },
+    { what: 'In the sitting room, two flights up, a wide fireplace of blue-veined marble burns. Sea Folk porcelain fills the side tables with their gilt edges, and everything in sight was costly.', basis: 'book', src: book('CoT', 15, ['KoD', 31]) },
+    { what: 'The cellar is rough stone with little in it but one heavy table and a few casks. Its gilded lamps look lost there.', basis: 'book', src: book('TPoD', 28) },
     { what: 'Which doors these rooms have, and what is behind the ones that stay shut.', basis: 'guess', why: 'Visitors are led straight to the kitchen, the sitting room or the cellar.' },
   ],
   build(r) {
     const [low, mid, high] = floors(S_HOUSE), deep: Span = [-9, -0.3], rough: Finish = { mat: 'stone', lay: 'blocks', shade: 0.72, size: 1.6 }, y = low[0], tall = low[1] - y;
-    const stairs = { id: 'stairs', name: 'The hall and the stairs', x: [-35, -9.6] as Span, z: [14, 26] as Span, up: '-x', side: 'back', storeys: [deep, low, mid, high], floor: boards, walls: plaster, ceiling: plaster } as const;
+    const stairs = { id: 'stairs', name: 'The hall and the stairs', x: [-35, -9.6] as Span, z: [14, 26] as Span, up: '-x', side: 'back', storeys: [deep, low, mid, high], floor: boards, walls: plaster, ceiling: plaster, but: { 1: { name: 'The entry hall', floor: { mat: 'whitestone', mats: ['whitestone', 'stone'], lay: 'tiles', size: 1.5 }, walls: { ...panels, shade: 0.95 } } } } as const;
     stairwell(r, stairs);
     r.room({ id: 'kitchen', name: 'The kitchen', x: [-35, 11], z: [-6, 13.4], y: low, floor: flags, walls: { mat: BRICK, lay: 'blocks', size: 0.75 }, ceiling: { ...plaster, shade: 0.84 } });
     r.room({ id: 'cellar', name: 'The cellar', x: [-35, 11], z: [-6, 13.4], y: deep, floor: { mat: 'stone', lay: 'slabs', shade: 0.66 }, walls: rough, ceiling: { ...boards, shade: 0.7 } });
@@ -232,8 +235,8 @@ export const shiainesRooms: Inside = {
     glaze(r, S_HOUSE, [...rowsOf(S_HOUSE, 'front', 5, (k, i) => !k && i === 2), ...rowsOf(S_HOUSE, 'back', 4, (k, i) => !k && (i === 0 || i === 3), true), ...rowsOf(S_HOUSE, 'right', 2)]);
 
     const k = r.on('kitchen'); fire(r, k, 'great-hearth', -35, 3.7, TO.west, y, 2.8, [13, tall, 3.4]); k.from(-35, 0, 3.7, TO.west).put('common:kettle', IRON, 2.2, 2.6, 1.9, { shade: 1.2 });
-    kitchenWall(r, k, 1, 13.4, TO.front, y, ['dresser', 'shelves'], 7); k.from(11, 0, 9, TO.east).put('pot-rail', 'metal', 0, 4.9, 0, { shade: 0.9 }); worktable(k, -2, 3.4, 0, 8); longTable(r, k, -17, 3.4, 0, y, { long: 7, chairs: true }); for (const x of [-16, 0]) hung(r, k, x, 3.4, y, tall, 2.3, 1.8);
-    const h = r.on('stairs-1'); hung(r, h, -14, 23, y, tall, 2.2, 1.4); cloaks(r, 'stairs-1', -9.6, 20, TO.east); hung(r, r.on('stairs-0'), -14, 21, deep[0], deep[1] - deep[0], 1.6, 0.9);
+    kitchenWall(r, k, 1, 13.4, TO.front, y, ['stove', 'dresser'], 7); k.from(11, 0, 9, TO.east).put('pot-rail', 'metal', 0, 4.9, 0, { shade: 0.9 }); worktable(k, -2, 3.4, 0, 8); longTable(r, k, -17, 3.4, 0, y, { long: 7, chairs: true }); for (const x of [-16, 0]) hung(r, k, x, 3.4, y, tall, 2.3, 1.8);
+    const h = r.on('stairs-1'); stand(r, h, -16.6, 25, TO.front, y, 1.8); stand(r, h, -33.9, 25, TO.front, y, 1.6); tapestry(h, -25.8, 26, TO.front, 'sail|navy', GILT, 4.4, 6.4, 2); tapestry(h, -35, 22.6, TO.west, 'sail|red', GILT, 5, 6.4, 2); cloaks(r, 'stairs-1', -9.6, 20, TO.east); hung(r, r.on('stairs-0'), -14, 21, deep[0], deep[1] - deep[0], 1.6, 0.9);
     for (const [i, at] of [[2, mid], [3, high]] as const) { const o = r.on(`stairs-${i}`); hung(r, o, -20, 23, at[0], at[1] - at[0], 2, 1.3); if (i < 3) shut(o, -9.6, 22.8, TO.east); shut(o, -33, 14, TO.back); runner(o, -33, -12, 21, 24, 'sail|red', 'sail|navy'); }
 
     const s = r.on('sitting'), up = high[0]; fire(r, s, 'small-hearth', 11, 10, TO.east, up, 3, [8.4, high[1] - up, 2.6], `stone|${Biome.Ice}`, 1.15);

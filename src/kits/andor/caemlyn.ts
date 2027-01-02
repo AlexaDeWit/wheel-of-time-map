@@ -159,7 +159,7 @@ const throng = brick('happy-throng', 'The Happy Throng', { w: 48, deep: 34, stor
   [['grins', 'wall', 1], ['grin-lines', DARK, 0.8], ['hats', RED, 1.4]], [{ what: 'The sign hangs just outside the window of a private dining room.', basis: 'book', src: book('ToM', 47) }, { what: 'The inn has two storeys of brick under a tiled roof.', basis: 'guess', why: 'The outside is not described.' }], 'wood');
 
 const shiaine: Building = {
-  id: 'lady-shiaines-house', name: 'Lady Shiaine’s house', place: 'caemlyn', ground: [84, 90],
+  id: 'lady-shiaines-house', name: 'The house with the golden hand', place: 'caemlyn', ground: [84, 90],
   sign: { what: 'A golden hand with a tiny heart of red on it marks the doors.', basis: 'book', src: book('TPoD', 28) },
   says: [
     { what: 'Four storeys of solid stone, fit for a banker or a rich merchant and not ornate, rise beside the gate of a stableyard.', basis: 'book', src: book('KoD', 31, ['TPoD', 28]) },
