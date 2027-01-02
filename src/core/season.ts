@@ -1,7 +1,7 @@
 // What the weather of the story's date does to the land. The season layer sets it once a frame. Shaders of the ground ask for
 // it by place, and plants and roofs, which only show near the eye, take what holds at the camera.
 import { Vector3, Vector4 } from 'three/webgpu';
-import { float, max, mix, renderGroup, smoothstep, uniform, vec2, vec4 } from 'three/tsl';
+import { max, mix, renderGroup, smoothstep, uniform, vec2, vec4 } from 'three/tsl';
 import type { XY } from '../contracts';
 import type { V2, V4 } from './shader';
 
@@ -33,8 +33,8 @@ export interface Weather {
   mild: number;
 }
 export const SUMMER: Weather = { dead: 0, bare: 0, fields: 0, snow: 0, parch: 0, gold: 0, dry: 0, gloom: 0, fall: 0, thunder: 0, gale: 0, mild: 0 };
-/** A place that goes its own way, and how many miles round it: its fields lie idle, its land stays green, its leaves have fallen, its sky is open, clouds hang over it, or a storm with rain and lightning does. */
-export interface Patch { pos: XY; miles: number; kind: 'idle' | 'green' | 'fallen' | 'open' | 'gray' | 'storm' }
+/** A place that goes its own way, and how many miles round it: its fields lie idle, its land stays green, its leaves have fallen, its sky is open, clouds hang over it, a storm with rain and lightning does, or somebody has dammed its river. */
+export interface Patch { pos: XY; miles: number; kind: 'idle' | 'green' | 'fallen' | 'open' | 'gray' | 'storm' | 'drained' }
 /** What a place looks like whose leaves have come down in a night. */
 const FALLEN = { dead: 0.55, bare: 0.9, gold: 0.8 } as const;
 
@@ -51,8 +51,8 @@ const SNOW = [-1460, -1180] as const;
 const v4 = () => uniform(new Vector4(0, 0, 0, 0)).setGroup(renderGroup);
 /** The scene's origin in miles. */
 const uFrom = uniform(new Vector3()).setGroup(renderGroup);
-/** dead, bare, fields, snow; then parch, gold, dry, mild; then the places with idle fields and with green land: where, and how many miles, or 0. The last is for fallen leaves. */
-const uLand = v4(), uMore = v4(), uIdle = [v4(), v4()], uGreen = v4(), uFallen = v4();
+/** dead, bare, fields, snow; then parch, gold, dry, mild; then the places with idle fields, with green land and with an empty river: where, and how many miles, or 0. The last is for fallen leaves. */
+const uLand = v4(), uMore = v4(), uIdle = [v4(), v4(), v4()], uGreen = v4(), uDrained = v4(), uFallen = v4();
 /** The same at the camera: dead, bare, fields, snow; and parch, gold, gale. */
 export const uHere = v4(), uHereToo = v4();
 
@@ -75,13 +75,14 @@ export function weatherOver(w: Weather, at: XY, patches: readonly Patch[] = []):
   return out;
 }
 
-/** The same in a shader. `part` is Surface.part. `land` holds dead, bare, fields, snow, and `more` parch, gold, dry. */
+/** The same in a shader. `part` is Surface.part. `land` holds dead, bare, fields, snow, and `more` parch, gold, dry, and how empty the rivers are. */
 export function weatherAt(part: V2): { land: V4; more: V4 } {
   const at = vec2(uFrom.x, uFrom.y).add(part).toVar(), { x, y } = at, round = (u: V4) => smoothstep(u.z.mul(0.6), u.z.add(0.001), at.sub(u.xy).length()).oneMinus();
   const share = smoothstep(...WEST, x).mul(smoothstep(...EAST, x).oneMinus()).mul(smoothstep(...SEA, y)).mul(mix(1, smoothstep(...SOUTH, y), uMore.w)).mul(round(uGreen as any).oneMinus()).toVar();
-  const idle = max(round(uIdle[0] as any), round(uIdle[1] as any));
+  const idle = max(max(round(uIdle[0] as any), round(uIdle[1] as any)), round(uIdle[2] as any));
   const land = uLand.mul(share).toVar(), fell = round(uFallen as any).toVar();
-  return { land: vec4(max(land.x, fell.mul(FALLEN.dead)), max(land.y, fell.mul(FALLEN.bare)), max(land.z, idle), land.w.mul(smoothstep(...SNOW, y))).toVar() as V4, more: vec4(uMore.x.mul(share), max(uMore.y.mul(share), fell.mul(FALLEN.gold)), uMore.z.mul(share), float(0)).toVar() as V4 };
+  const emptied = smoothstep(uDrained.z.mul(0.93), uDrained.z.add(0.001), at.sub(uDrained.xy).length()).oneMinus(); // it ends within half a mile, as another river may be near
+  return { land: vec4(max(land.x, fell.mul(FALLEN.dead)), max(land.y, fell.mul(FALLEN.bare)), max(land.z, idle), land.w.mul(smoothstep(...SNOW, y))).toVar() as V4, more: vec4(uMore.x.mul(share), max(uMore.y.mul(share), fell.mul(FALLEN.gold)), uMore.z.mul(share), emptied).toVar() as V4 };
 }
 let last: readonly [Weather, readonly Patch[]] = [SUMMER, []];
 /** How hard the gale blows at a place, as things stand on the map this moment. */
@@ -91,7 +92,7 @@ export function setWeather(w: Weather, origin: XY, eye: XY, patches: readonly Pa
   uFrom.value.set(origin[0], origin[1], 0);
   uLand.value.set(w.dead, w.bare, w.fields, w.snow); uMore.value.set(w.parch, w.gold, w.dry, w.mild);
   const idle = patches.filter((p) => p.kind === 'idle'), put = (u: typeof uGreen, p?: Patch) => u.value.set(p?.pos[0] ?? 1e6, p?.pos[1] ?? 1e6, p?.miles ?? 0, 0);
-  uIdle.forEach((u, i) => put(u, idle[i])); put(uGreen, patches.find((p) => p.kind === 'green')); put(uFallen, patches.find((p) => p.kind === 'fallen'));
+  uIdle.forEach((u, i) => put(u, idle[i])); put(uGreen, patches.find((p) => p.kind === 'green')); put(uFallen, patches.find((p) => p.kind === 'fallen')); put(uDrained, patches.find((p) => p.kind === 'drained'));
   last = [w, patches];
   const here = weatherOver(w, eye, patches);
   uHere.value.set(here.dead, here.bare, here.fields, here.snow); uHereToo.value.set(here.parch, here.gold, here.gale, 0);

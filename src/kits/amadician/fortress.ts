@@ -28,11 +28,13 @@ function gray(b: Raise, shade: number, build: () => void) {
   const from = b.parts.length; build();
   for (const p of b.parts.slice(from) as Placed[]) if (p.mat === 'stone') { p.mat = GRAY; p.shade *= shade; }
 }
+/** The subject in story/changes.ts that says when the Seanchan hold it. */
+const HELD = 'amador-held';
 /** The Children's flag on a mast. The wind is the same for all of them. */
 function flag(b: Raise, x: number, y: number, z: number, big = 1) {
-  fly(b, 'children', x, y, z, 12 * big, { turn: 0.5, staff: 34 * big });
+  fly(b, 'children', x, y, z, 12 * big, { turn: 0.5, staff: 34 * big, when: `!${HELD}` });
 }
-const hanging = (wall: Raise, x: number, y: number, z: number, big = 1) => hang(wall, 'children', x, y, z, 27 * big, 0);
+const hanging = (wall: Raise, x: number, y: number, z: number, big = 1) => hang(wall, 'children', x, y, z, 27 * big, 0, `!${HELD}`);
 /** An arched doorway of a great building, its two leaves shut. */
 function portal(wall: Raise, x: number, k = 1, shut = true) {
   wall.put('archway', 'stone', x, 0, 0.2, { size: [15 * k, Math.max(18.6, 20 * k), undefined], seen: 8, shade: 1.08 });
@@ -110,7 +112,7 @@ function domeOfTruth(b: Raise) {
     if (DOORS.includes(i)) { // a real way in
       for (const s of [-1, 1]) out.put('block', WHITE, s * 15.1, 0, -THICK / 2, { size: [10.2, EAVES, THICK], seen: 0 }); out.put('box', WHITE, 0, 27.5, -THICK / 2, { size: [20.2, EAVES - 27.5, THICK], seen: 0 });
       out.put('archway', WHITE, 0, 0, -0.6, { size: [26, 33, undefined], seen: 0 }); within.put('archway', WHITE, 0, 0, 0, { size: [26, 33, undefined], seen: 0 });
-      for (const s of [-1, 1]) { out.put('box', WHITE, s * 9.4, 0, -THICK / 2, { size: [2.8, 27.6, THICK - 0.4], seen: 0, shade: 0.9 }); out.from(s * 8.6, 0.3, 1.6, s > 0 ? 0.35 : Math.PI - 0.35).from(3.9, 0, 0).put('gate-leaf', WHITE, 0, 0, 0, { size: [7.6, 20, undefined], seen: 5, shade: 0.93 }); hang(out, 'children', s * 14.6, 15, 1.7, 13.5); }
+      for (const s of [-1, 1]) { out.put('box', WHITE, s * 9.4, 0, -THICK / 2, { size: [2.8, 27.6, THICK - 0.4], seen: 0, shade: 0.9 }); out.from(s * 8.6, 0.3, 1.6, s > 0 ? 0.35 : Math.PI - 0.35).from(3.9, 0, 0).put('gate-leaf', WHITE, 0, 0, 0, { size: [7.6, 20, undefined], seen: 5, shade: 0.93 }); hang(out, 'children', s * 14.6, 15, 1.7, 13.5, 4, `!${HELD}`); }
       out.put('sun-disc', GOLD, 0, 33.3, 1.4, { size: [6.4, 6.4, undefined], seen: 3 }); out.put('box', WHITE, 0, 40, 0, { size: [wide, 2, 3.4], seen: 3, shade: 1.06 });
     } else {
       out.put('block', WHITE, 0, 0, -THICK / 2, { size: [wide, EAVES, THICK], seen: 0 }).put('truth-bay', WHITE, 0, 0, 0, { seen: 0 });
@@ -149,7 +151,7 @@ function commandersTower(b: Raise) {
   b.put('box', 'stone', 0, top - 3, 0, { size: [W - 1, 3, D - 1], seen: 0, shade: 0.9 }).put('box', 'stone', 0, top, 0, { size: [W + 8.4, 1.2, D + 8.4], seen: 0 });
   const o = b.walls(W + 8.4, D + 8.4); for (const k of SIDES4) parapet(o[k], k === 'front' || k === 'back' ? W + 8.4 : D + 4, top + 1.2);
   for (const s of [-1, 1]) b.put('chimney-stack', 'stone', s * 33, top + 1, 8, { size: [undefined, 17, undefined], turn: Math.PI / 2, seen: 6 });
-  flag(b, 0, top + 1.2, 0, 1.6); hanging(w.front, 0, 40, 1, 1.25);
+  flag(b, 0, top + 1.2, 0, 1.6); fly(b, 'seanchan', 0, top + 1.2, 0, 19.2, { turn: 0.5, staff: 54.4, when: HELD }); hanging(w.front, 0, 40, 1, 1.25);
 
   // The audience chamber takes the front of the top floor, 64 by 38, and the anteroom the back.
   const IN = W / 2 - THICKNESS, front = D / 2 - THICKNESS, PART = -12, mid = (front + PART) / 2, deep = front - PART, room = up.from(0, 0, mid);
@@ -263,7 +265,7 @@ const fortressOfTheLight: Building = {
     { what: 'One can walk from a small paved court with posts for sword practice through a barracks, a stableyard, a second barracks and the kitchens to a court with a long scaffold, and then up steep stairs to that chamber.', basis: 'book', src: book('LoC', 31) },
     { what: 'There is a yard for the laundry, and in a corner of the stableyard a farrier is at work.', basis: 'book', src: book('LoC', 31) },
     { what: 'The banner is a flaring golden sun on white, edged with gold.', basis: 'book', src: [...book('TGH', 46), { book: 'World' }] },
-    { what: 'It is shown while the Children still hold it. After the Seanchan take it, a golden hawk flies there.', basis: 'book', src: [...book('ACoS', 26), ...book('WH', 1)] },
+    { what: 'Once the Seanchan have taken it, a golden hawk flies there.', basis: 'book', src: [...book('ACoS', 26), ...book('WH', 1)] },
     { what: 'The dome is flatter than half a ball.', basis: 'inferred', src: book('LoC', 31), why: 'It starts on top of the columns, and its peak is only fifty paces over the floor they stand on.' },
     { what: 'Main gates on the north, the east or the west side. Here they look east.', basis: 'inferred', src: book('ACoS', 26), why: 'Morgase sees the flash in their direction from a window that looks north.' },
     { what: 'The chamber is at the top of a tower over the main court.', basis: 'inferred', src: book('LoC', 31), why: 'Steep stairs lead up to his door. Elsewhere the chamber is said to be in the heart of the Fortress, and from a tower he can watch his men.' },

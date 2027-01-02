@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Place } from '../../contracts';
 import { LIFT } from '../../kits/yards/hall';
+import { TRADES } from '../../kits/yards/work';
 import { closeUp } from './close';
 import { inRing } from './grown';
 import { planTown, type Home, type Part, type Town } from './plan';
@@ -14,7 +15,7 @@ const far = (homes: ReturnType<typeof planTown>['homes'], trade: string) => { co
 describe('trades', () => {
   const town = planTown(place('some-andor', 'town', 'andoran'), dry), at = count(town.homes);
   it('gives a town one of each at least, and not one in every house', () => {
-    expect(Object.keys(at).sort()).toEqual(['baker', 'carpenter', 'cooper', 'dyer', 'potter', 'smith', 'stable', 'tanner', 'wheelwright']);
+    expect(Object.keys(at).sort()).toEqual([...TRADES].sort());
     const all = Object.values(at).reduce((a, b) => a + b, 0), houses = town.homes.reduce((n, h) => n + h.count, 0);
     expect(all / houses).toBeGreaterThan(0.02); expect(all / houses).toBeLessThan(0.08);
   });
@@ -25,6 +26,12 @@ describe('trades', () => {
     const wet = planTown(place('some-andor', 'town', 'andoran'), { ...dry, blocked: (x: number) => x > 900 });
     const own = wet.homes.filter((h) => h.trade === 'tanner');
     expect(own.length).toBeGreaterThan(0); for (const h of own) expect(h.x).toBeGreaterThan(300);
+  });
+  it('puts the scales by the market, and stores where carts come in', () => {
+    const scales = town.homes.filter((h) => h.trade === 'weigher');
+    expect(scales.length).toBe(1); expect(Math.hypot(scales[0].x, scales[0].z)).toBeLessThan(town.radius * 0.45);
+    const shapes = new Set(town.homes.filter((h) => h.trade === 'storer').flatMap((h) => near(town, h)).map((p) => p.shape));
+    expect(shapes.has('yards:sign-sheaf')).toBe(true); expect(shapes.has('yards:granary')).toBe(true); expect(shapes.has('yards:hoist')).toBe(true);
   });
   it('leaves a village its smith and no tannery, and a ruin nobody', () => {
     const village = count(planTown(place('watch-hill', 'village', 'two-rivers'), dry).homes);
@@ -62,7 +69,7 @@ describe('trades', () => {
     }
   });
   it('gives a whole town of the finest quarter its trades too, and a fort only those that it needs', () => {
-    expect(Object.keys(count(planTown(place('amador', 'city', 'amadician'), dry).homes)).length).toBe(9);
+    expect(Object.keys(count(planTown(place('amador', 'city', 'amadician'), dry).homes)).length).toBe(TRADES.length);
     expect(Object.keys(count(planTown(place('fal-dara', 'fortress', 'shienaran'), dry).homes)).sort()).toEqual(['baker', 'smith', 'stable']);
   });
 });
