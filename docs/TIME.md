@@ -34,7 +34,7 @@ People, ships and animals need it too: who walks in a town can depend on the dat
 
 ## The seasons
 
-Each subject in `changes.ts` with `weather: true` is about the weather, and `src/story/seasons.ts` says what each of its states does to the land: dead grass, bare trees, idle fields, snow, scorched leaves, autumn colours, dry rivers, cloud. Where two hold at once, the worse counts. The `season` layer lets it all come and go over a few seconds, and `src/core/season.ts` hands it to the shaders: `weatherAt(part)` for a place on the ground or water, `uHere` and `uHereToo` for plants and roofs, which only show near the camera. Nothing is laid out or built again for it.
+Each subject in `changes.ts` with `weather: true` is about the weather, and `src/story/seasons.ts` says what each of its states does to the land: dead grass, bare trees, idle fields, snow, scorched leaves, autumn colours, dry rivers, cloud, rain. Where two hold at once, the worse counts. The `season` layer lets it all come and go over a few seconds, and `src/core/season.ts` hands it to the shaders: `weatherAt(part)` for a place on the ground or water, `uHere` and `uHereToo` for plants and roofs, which only show near the camera. Nothing is laid out or built again for it.
 
 A place can go its own way. `ROUND` in `seasons.ts` lists such patches, whether their fields lie idle, their land stays green or their sky is open. The shader has room for two of the first kind at one date and one of the second.
 
@@ -53,13 +53,14 @@ What the books say, in order:
 | TPoD 12 | Rain in Cairhien and Illian. | TPoD 10, 12, 13 |
 | TPoD 15 | Deep snow in Murandy and Andor, and endless rain along the southern coasts. | TPoD 15, 20, 21, 30; WH 1, 7; CoT 8, 25 |
 | KoD 0, 10 | The thaw, and then a green spring in Altara. | KoD prologue, 1, 4, 5, 10, 23 |
+| KoD 13 | Heavy rain at Caemlyn, and rain in Tear and Tar Valon. | KoD 13, 18, 20, 24, 35 |
 | TGS 0 | The land is brown again, seed doesn't sprout, and cloud covers it all. | TGS prologue, 1, 8, 30, 32 |
 | ToM 1 | Leaves come, but yellow, and fruit withers. From ToM 33 the sky is open round Caemlyn. | ToM 1, 17, 33, 44, 47 |
 | AMoL 1 | Nothing buds or grows, but for the grass at Merrilor from AMoL 7. The clouds burn away in AMoL 48. | AMoL 1, 7, 13, 16, 48, epilogue |
 
 Much of it is inferred. The books show a few places at a time and we let all the Westlands follow. Snow gives way to rain between Abila, Malden and So Habor, which are white, and Far Madding, which has only patches of it. The winter of the opening is milder towards the southern sea. Lands beyond the Westlands stay as they are, because the books hardly ever give their weather. Oaks are bare in winter, though a later book counts them among the evergreens (TPoD 23). How wide the mud lies along a river is ours, and so is the distance that hunger reaches round Cairhien. Nobody tells when the land grew green after the Last Battle, so the map leaves it brown.
 
-Falling rain and snow, storms and the harsh winds of the cemaros aren't drawn yet.
+Rain and snow fall round the camera in showers, drawn by `src/layers/season/falling.ts`: snow where snow lies, and rain elsewhere. The sky greys while it lasts. How hard it falls and how long a shower takes are ours. Storms and the harsh winds of the cemaros aren't drawn yet, and neither is the rain on the road to Caemlyn in the first book, which comes and goes within a few chapters.
 
 ## What still needs a date
 

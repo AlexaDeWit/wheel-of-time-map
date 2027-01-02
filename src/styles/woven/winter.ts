@@ -24,7 +24,7 @@ export const winter: NonNullable<StylePack['winter']> = {
   hedge: ['#6c5c44', '#75664c', '#5a4439'],
 };
 /** Snow, autumn leaves and evergreens that a drought has scorched (LoC 38, TPoD 7), as plants wear them. */
-export const weather: NonNullable<StylePack['weather']> = { snow: '#eceef0', gold: '#d9a03c', rust: '#b4532f', sere: '#a08a52' };
+export const weather: NonNullable<StylePack['weather']> = { snow: '#eceef0', gold: '#d9a03c', rust: '#b4532f', sere: '#a08a52', rain: '#c3ccd8' };
 /** The same for the land. `parched` is what the heat does to every dye: a multiplier. Mud along a shrunken river is black and yellow (TFoH 49). */
 export const land = { snow: ['#f0f0ee', '#c8cfdf'], ice: ['#c9d6dc', '#a9bccb'], mud: ['#8d7350', '#463a34'], parched: '#fff0c8' } as const;
 /** The sky under unbroken cloud, from the horizon up, and what its light does to every dye (TGS, ToM and AMoL). */
