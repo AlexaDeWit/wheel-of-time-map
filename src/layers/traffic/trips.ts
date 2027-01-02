@@ -79,10 +79,15 @@ export class Trips implements Mover {
     this.berths = Math.ceil((count * (this.rest + WAY * 4)) / this.period) + 2;
     this.phase = Float64Array.from({ length: count }, (_, i) => (i + 0.5 * chance(i, seed)) / count + seed);
   }
+  /** Seconds since it last set out from the start. */
+  since(i: number, time: number): number { return ((time / this.period + this.phase[i]) % 1) * this.period; }
+  /** Seconds that the way out takes, and the miles made in so many of them, where nobody has a berth to keep. */
+  get sailing() { return taken(this.fleet.track.length, this.fleet.out); }
+  made(t: number) { return made(t, this.fleet.track.length, this.fleet.out); }
   /** What part of its round a vessel is in: on its way back, or else out, and the seconds since it started on that. */
   private home = false; private t = 0;
   private stage(i: number, time: number): 1 | -1 {
-    const { track: { length }, out } = this.fleet, first = taken(length, out) + this.rest, t = ((time / this.period + this.phase[i]) % 1) * this.period;
+    const { track: { length }, out } = this.fleet, first = taken(length, out) + this.rest, t = this.since(i, time);
     this.home = t >= first;
     this.t = this.home ? t - first : t;
     return this.home ? -1 : 1;

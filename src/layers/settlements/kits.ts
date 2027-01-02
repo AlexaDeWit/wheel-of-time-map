@@ -172,6 +172,4 @@ export const own: Record<string, Own> = {
   abila: { heart: 170, kit: { walled: [], storeys: [2, 4] } }, sienda: { kit: { walled: [] } },
   maderin: { kit: { body: [BRICK, BRICK, 'stone'], storeys: [3, 4] } },
   malden: { kit: { body: ['wood', 'stone'], roof: [SLATE], marks: ['keep'] } },
-  // Thirteen fortresses of unpolished black marble. Standing them in a ring is a guess.
-  imfaral: { kit: { marks: ['black-towers', 'palace'] } },
 };

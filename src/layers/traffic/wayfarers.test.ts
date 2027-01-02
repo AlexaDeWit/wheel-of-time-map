@@ -74,10 +74,10 @@ describe.runIf(dir && existsSync(`${dir}/world.json`))('on the roads of the worl
   });
   it('keeps out of wide water', () => {
     const wide = world.lines.filter((l) => l.type === 'river').flatMap((l) => l.points.filter((p) => p[3] > 0.15));
-    for (const r of new Set(all.map((p) => p.round))) for (let s = r.from; s < r.to; s += 0.2) { const p = r.road.place(s); for (const w of wide) if (Math.abs(w[0] - p.x) < 1 && Math.hypot(w[0] - p.x, w[1] - p.y) < w[3] / 2) throw new Error(`${r.road.line.id} in water at ${s.toFixed(1)}`); }
+    for (const r of new Set(all.map((p) => p.round))) if (!r.gone) for (let s = r.from; s < r.to; s += 0.2) { const p = r.road.place(s); for (const w of wide) if (Math.abs(w[0] - p.x) < 1 && Math.hypot(w[0] - p.x, w[1] - p.y) < w[3] / 2) throw new Error(`${r.road.line.id} in water at ${s.toFixed(1)}`); }
   });
   it('goes over every bridge between its sides', () => {
-    const rivers = world.lines.filter((l) => l.type === 'river').map((l) => new Course(l, 21900, flat)), rounds = [...new Set(all.map((p) => p.round))];
+    const rivers = world.lines.filter((l) => l.type === 'river').map((l) => new Course(l, 21900, flat)), rounds = [...new Set(all.map((p) => p.round))].filter((r) => !r.gone);
     let n = 0;
     for (const road of new Set(rounds.map((r) => r.road))) for (const c of crossings([road], rivers, 21900)) if (rounds.some((r) => r.road === road && c.along > r.from && c.along < r.to)) {
       n++;
@@ -85,8 +85,17 @@ describe.runIf(dir && existsSync(`${dir}/world.json`))('on the roads of the worl
     }
     expect(n).toBeGreaterThan(2);
   });
+  it('has room to turn: no tree or house stands where anyone rides', () => {
+    const cells = new Map<string, number[][]>(), key = (x: number, y: number) => `${Math.round(x)},${Math.round(y)}`;
+    for (const f of world.clearings!) for (const i of [-1, 0, 1]) for (const j of [-1, 0, 1]) { const k = key(f[0] + i, f[1] + j); cells.set(k, [...(cells.get(k) ?? []), f]); }
+    for (const r of new Set(all.map((p) => p.round))) for (let d = 0; d < r.length; d += 0.004) {
+      const q = r.at(d, 0, a), m = r.middle(d, b);
+      if (Math.hypot(q.x - m.x, q.y - m.y) * FEET_PER_MILE < 38) continue;
+      if (!cells.get(key(q.x, q.y))?.some(([x, y, far]) => Math.hypot(q.x - x, q.y - y) < far)) throw new Error(`${r.road.line.id} at ${q.s}, ${Math.hypot(q.x - m.x, q.y - m.y) * FEET_PER_MILE} ft off`);
+    }
+  }, 20_000);
   it('never has two in one place', () => {
-    for (const time of [1.8e9, 1.8e9 + 54321]) {
+    for (const time of Array.from({ length: 40 }, (_, i) => 1.8e9 + i * 5432.1)) {
       const cells = new Map<string, { x: number; y: number; id: string; team: string }[]>();
       let met = 0, n = 0;
       for (const p of all) for (const m of p.members) {
