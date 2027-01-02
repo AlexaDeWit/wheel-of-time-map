@@ -499,6 +499,8 @@ const settlements: Layer = {
       if (!isTown(place) || (mine && (mine.whole && mine.sizeFt / 2 > R * 0.7 || place.type !== 'city' && place.type !== 'town' && place.type !== 'village'))) continue;
       const clear: Clear[] = [];
       for (const o of places) {
+        // A landmark with a pad fills only what its ring holds, which is water and wall to a village beside it.
+        if (!mine && o.id !== place.id && laid.has(o.landmark!) && place.type === 'village') continue;
         for (const { pos, r } of sizes.get(o.id)?.circles ?? []) {
           const dx = pos[0] - place.pos[0], x = (dx - Math.round(dx / lap) * lap) * FEET_PER_MILE, z = (place.pos[1] - pos[1]) * FEET_PER_MILE;
           if (Math.hypot(x, z) < R * 2 + r * 2) clear.push({ x, z, r });

@@ -19,6 +19,7 @@ jobs:
     timeout-minutes: 330 # room for the bake to grow: GitHub stops any job at 360
     permissions:
       actions: read # the preview's build
+      checks: read # which versions have passed
       contents: read
       pages: read
     outputs:
@@ -37,7 +38,14 @@ jobs:
         run: |
           last=$(git tag --list 'release-*' --sort=-v:refname | head -1)
           if [ -n "$ASKED" ]; then sha=$(git rev-parse --verify "$ASKED^{commit}")
-          else sha=$(git rev-parse origin/main); fi
+          else
+            # The newest version whose tests and flight have passed on main. They don't run again here.
+            for c in $(git rev-list --first-parent -n 10 origin/main); do
+              ok=$(gh api "repos/$REPO/commits/$c/check-runs?per_page=100" --jq '[.check_runs[] | select(.conclusion == "success") | .name] | contains(["tests", "flight"])')
+              if [ "$ok" = true ]; then sha=$c; echo "passed=true" >> "$GITHUB_OUTPUT"; break; fi
+            done
+            sha=${sha:-$(git rev-parse origin/main)}
+          fi
           git merge-base --is-ancestor "$sha" origin/main || { echo "$sha is not on main."; exit 1; }
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
           echo "last=${last#release-}" >> "$GITHUB_OUTPUT"
@@ -76,22 +84,22 @@ jobs:
           wait $npm
           npx playwright install --with-deps chromium # both kinds: releases from before WebGPU fly in the small one
           sudo apt-get install -y mesa-vulkan-drivers # without it Chromium's own software WebGPU crashes here
-      # check.yml has run all of this on the pull request. Only a commit that was released before skips them.
+      # Skipped for a commit that passed them on main or was released before.
       # The flight over the test world is the strict one: the release's own flight below forgives a slow runner.
-      - if: steps.pick.outputs.go && !steps.pick.outputs.released
+      - if: steps.pick.outputs.go && !steps.pick.outputs.released && !steps.pick.outputs.passed
         run: |
           npm run typecheck
           npm test
           python3 tools/check/run.py --skip world # the whole world is baked and checked next
           npm run build
-          npm run flight -- --screen desktop
+          npm run flight
       # Baking takes about ten minutes here, so an unchanged world is kept.
       - if: steps.pick.outputs.go
         id: baked
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: public/world
-          key: world-${{ hashFiles('world/**/*.json', '!world/areas/STATUS.json', 'tools/bake/*.py', '!tools/bake/test_*.py', 'tools/check/world.py', 'tools/solve/banks.json', 'tools/requirements.txt', 'tools/roads/*', '!tools/roads/*.test.ts', 'src/contracts.ts', 'src/core/tiles.ts', 'src/core/pad*.ts', 'src/landmarks/*/pad.ts', 'src/landmarks/*/plan.ts', 'src/landmarks/numbers.ts', 'src/layers/terrain/prepare.ts', 'src/layers/terrain/channels.ts', 'src/layers/terrain/relief.ts', 'src/layers/water/course.ts') }}
+          key: world-${{ hashFiles('world/**/*.json', '!world/areas/STATUS.json', 'tools/bake/*.py', '!tools/bake/test_*.py', 'tools/check/world.py', 'tools/solve/banks.json', 'tools/requirements.txt', 'tools/roads/*', '!tools/roads/*.test.ts', 'src/contracts.ts', 'src/core/tiles.ts', 'src/core/pad*.ts', 'src/landmarks/*/pad.ts', 'src/landmarks/*/plan.ts', 'src/landmarks/*/index.ts', 'src/layers/landmarks/place.ts', 'src/landmarks/numbers.ts', 'src/layers/terrain/prepare.ts', 'src/layers/terrain/channels.ts', 'src/layers/terrain/relief.ts', 'src/layers/water/course.ts') }}
       - if: steps.pick.outputs.go && !steps.baked.outputs.cache-hit
         run: npm run bake
       - if: steps.pick.outputs.go && !steps.baked.outputs.cache-hit
@@ -167,7 +175,7 @@ jobs:
       - env: { URL: '${{ needs.deploy.outputs.url }}' }
         run: |
           node tools/release/live.mjs "$URL"
-          node tools/flight/run.mjs --url "$URL" --screen phone # both screens flew these same files before they went out
+          node tools/flight/run.mjs --url "$URL" # the same files flew before they went out
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with: { name: flight-live, path: out/flight, if-no-files-found: ignore, retention-days: 3 }

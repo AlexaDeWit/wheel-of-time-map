@@ -76,6 +76,9 @@ The bake first draws every road as a plain wandering line. Then `tools/roads` la
 - Each point gets the height at which the road is built, never much steeper than one in ten. `src/layers/terrain/beds.ts` digs and fills the ground beside the road to match, in the finest tiles.
 - It fails if a road misses a place, is too steep, is drawn off the way it found, or gets more than a quarter longer than it was given. Travel times in the books were turned into miles for roads that wind about as much as these.
 
+- A road to a town behind water goes to the town's own bridge, straight over it and on through the gate (`tools/roads/doors.ts`). Tar Valon's bridges come from its `pad.ts`, and a landmark such as the White Bridge from where it stands. A village at a bridge that no road reaches gets a short one. That one is a guess.
+- It fails if a road stops at a landmark's water with no bridge there, or runs into the sea or a lake.
+
 Which places a road joins comes from the books, or from `ROADS` in `tools/solve/design.py`. Every bend is invention, except where a record of the road says otherwise. The causeways of Illian stay straight.
 
 ### Sea lanes

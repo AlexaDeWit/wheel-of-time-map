@@ -7,8 +7,8 @@ import { pathToFileURL } from 'node:url';
 const RESEARCH = 'python3 tools/check/run.py --skip bake world';
 /** Files that say how everything is built or checked. */
 const ALL = /^(package(-lock)?\.json|tsconfig.*\.json|vite\.config\.ts|\.github\/|tools\/(check\/changed|testworld\/))/;
-/** The gallery is a page of its own. The building kits are also on the map. */
-const GALLERY = /^(src\/gallery\/|gallery\.html$)/;
+/** The galleries are pages of their own. The building kits are also on the map. */
+const GALLERY = /^(src\/gallery\/|(gallery|people)\.html$)/;
 /** Data built into the app itself. changed.test.mjs fails if one is missing here. */
 export const BUILT_IN = /^(world\/(cities|country|farming|trade|trees|undergrowth|skeleton\/globe)|research\/peoples\/[^/]+)\.json$/;
 
@@ -32,7 +32,7 @@ export function plan(files, since = 'origin/main') {
   }
   const app = files.filter((f) => code(f) || ALL.test(f));
   // The desktop flight takes three times as long, so it is left to GitHub and `npm run check`.
-  if (app.some((f) => !GALLERY.test(f) && !/\.test\.\w+$/.test(f))) run.push('npm run build', 'npm run flight -- --screen phone');
+  if (app.some((f) => !GALLERY.test(f) && !/\.test\.\w+$/.test(f))) run.push('npm run build', 'npm run flight');
   else if (app.length) run.push('npm run build');
   return run;
 }

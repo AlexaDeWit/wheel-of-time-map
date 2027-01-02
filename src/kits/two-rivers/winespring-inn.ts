@@ -1,6 +1,7 @@
 // The Winespring Inn in Emond's Field, with its stable. The same footprint and heights as in layers/settlements/emonds-field.ts.
 import { GROUND as YARD, THATCH, TILE, WATER } from '../../layers/settlements/kits';
 import { signs, type Building } from '../format';
+import { scrawl } from '../scrawl';
 
 const LOW = { w: 78, d: 38, h: 12 }, UP = { w: 86, d: 46, h: 11 }, RISE = 24, EAVES = LOW.h + UP.h;
 
@@ -12,6 +13,7 @@ export const inn: Building = {
     { what: 'A whitewashed second floor juts out over the lower one all the way round.', basis: 'book', src: [{ book: 'EotW', ch: 1 }, { book: 'TSR', ch: 29 }] },
     { what: 'It has the only tiled roof for miles, red, with a dozen tall chimneys.', basis: 'book', src: [{ book: 'EotW', ch: 1 }, { book: 'TSR', ch: 29 }] },
     { what: 'The stable is long and narrow under high-peaked thatch. There is a hitching post by the kitchen door.', basis: 'book', src: [{ book: 'EotW', ch: 4 }, { book: 'TSR', ch: 29 }] },
+    { what: 'The morning after Winternight, someone has scrawled the Dragon’s Fang on the door with a burnt stick: a teardrop on its point, to accuse those inside of evil.', basis: 'book', src: [{ book: 'EotW', ch: 7 }] },
     { what: 'The frame of the upper floor shows under its whitewash, and its floor beams rest on brackets.', basis: 'guess', why: 'An upper floor that juts out needs something to hold it, and the village builds in timber frame.' },
     { what: 'Its size, the number of windows, and where the doors and chimneys stand.', basis: 'guess', why: 'The books call it small for an inn, yet the biggest building the village boys had seen.' },
   ],
@@ -37,6 +39,7 @@ export const inn: Building = {
     for (const x of [-32, -20, -8, 24, 33]) low.back.put('window', 'wood', x, 3.4, 0.25);
     for (const x of [-11, 0, 11]) { low.right.put('window', 'wood', x, 3.4, 0.25); if (x) low.left.put('window', 'wood', x, 3.4, 0.25); }
     low.front.put('door', 'wood', 0, 1, 0.3, { size: [5.4, 8.2, 0.65], shade: 1.15 }).put('steps', 'stone', 0, 0, 0.4, { size: [6.4, 1.2, 2.8] });
+    scrawl(b.parts);
     low.back.put('door', 'wood', 10, 1, 0.3).put('steps', 'stone', 10, 0, 0.4);
     for (const x of [-4.4, 4.4]) low.front.put('lantern', 'metal', x, 5.9, 0.3, { shade: 0.5 }).put('lamplight', 'glow', x, 6.05, 1.3, { seen: 1 });
     signs(up.front, 7.2, LOW.h + 4.6, [['emblem-rock', 'stone', 0.8], ['emblem-spring', WATER, 1.25]]);

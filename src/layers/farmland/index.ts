@@ -58,7 +58,7 @@ const rooted = (pool: Picked): Placing => (p) => {
 };
 
 let ctx: Ctx, pool: Picked, material: Material | undefined, shapes: BufferGeometry[] = [], stops: (() => void)[] = [], pads: Pad[] = [], fields: Fields, room: (p: XY, into: Room) => Room, some = false;
-const patches = new Map<string, Patch>(), squares = new Map<string, Patch[]>(), near: Room = { road: 0, water: 0 }, out = new Float32Array(HELD * FIELDS);
+const patches = new Map<string, Patch>(), squares = new Map<string, Patch[]>(), near: Room = { road: 0, water: 0, middle: 0 }, out = new Float32Array(HELD * FIELDS);
 let wanted: Patch[] = [], spot: XY = [Infinity, 0], height = 0;
 const view = new Matrix4(), frustum = new Frustum(), at = new Vector3();
 

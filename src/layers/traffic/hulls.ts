@@ -6,18 +6,9 @@ import { Model } from '../../kits/model';
 import { BROWN, CANVAS, GRAY, OAK, PAINT, PINE, TARRED, SEA, afloat, type Look } from '../../kits/ships/afloat';
 import { gear } from '../../kits/ships/parts';
 import { SHIPS, vessels } from '../../kits/ships/vessels';
+import { facing, type Cut } from './cut';
 import { SIZE, type Kind } from './kinds';
 
-/** What one vessel is drawn from: its wood and paint, and its cloth, which has two sides. */
-export interface Cut {
-  at: Float32Array<ArrayBuffer>; normal: Float32Array<ArrayBuffer>; shade: Float32Array<ArrayBuffer>;
-  /** The biome whose colour dyes each corner. */
-  dye: Uint8Array<ArrayBuffer>;
-  /** Feet out from the rail for what is part of a sweep, else 0. */
-  sweep: Float32Array<ArrayBuffer>;
-  /** For cloth: the height of its yard or stay straight above, in feet, to which it is hauled up at anchor. */
-  yard?: Float32Array<ArrayBuffer>;
-}
 export interface Cuts { kind: Kind; /** Rich and simple. */ hull: [Cut, Cut]; sails: [Cut, Cut] | null }
 
 /** No book tells the colour of a hull, so these are ours, as in the gallery. */
@@ -85,13 +76,7 @@ export function cutsOf(kind: Kind): Cuts {
         sweep.push(p.shape.endsWith('-oars') ? Math.abs(m.pos[i + 2]) - rail : 0);
       }
     }
-    const normal = new Float32Array(at.length);
-    for (let i = 0; i < at.length; i += 9) {
-      const [ux, uy, uz, vx, vy, vz] = [3, 4, 5, 6, 7, 8].map((k) => at[i + k] - at[i + (k % 3)]);
-      const x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx, n = Math.hypot(x, y, z) || 1;
-      for (let k = 0; k < 9; k += 3) { normal[i + k] = x / n; normal[i + k + 1] = y / n; normal[i + k + 2] = z / n; }
-    }
-    return { at: new Float32Array(at), normal, shade: new Float32Array(shade), dye: new Uint8Array(dye), sweep: new Float32Array(sweep), ...(cloth && { yard: yardsOf(at) }) };
+    return { at: new Float32Array(at), normal: facing(at), shade: new Float32Array(shade), dye: new Uint8Array(dye), sweep: new Float32Array(sweep), ...(cloth && { yard: yardsOf(at) }) };
   };
   return { kind, hull: [cut(false, true), cut(false, false)], sails: LOOKS[kind].sails ? [cut(true, true), cut(true, false)] : null };
 }

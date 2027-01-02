@@ -10,7 +10,9 @@ import { layWays } from '../../core/ways';
 import { Course } from '../water/course';
 import { Ribbons, type RibbonLook } from '../water/ribbons';
 import { Bridges } from './bridges';
+import { banksOf, Ferries } from './ferries';
 import { crossings } from './crossings';
+import { WIDEST } from './span';
 import { inside, planned, sheetsOf } from './sheets';
 
 const look = (style: StylePack): RibbonLook => {
@@ -31,7 +33,7 @@ const look = (style: StylePack): RibbonLook => {
   };
 };
 
-let ribbons: Ribbons | undefined, bridges: Bridges | undefined, lift: (() => void)[] = [];
+let ribbons: Ribbons | undefined, bridges: Bridges | undefined, ferries: Ferries | undefined, lift: (() => void)[] = [];
 const roads: Layer = {
   name: 'roads',
   init(ctx) {
@@ -39,13 +41,14 @@ const roads: Layer = {
     const lap = ctx.world.meta.xMax - ctx.world.meta.xMin;
     const rivers = ctx.world.lines.filter((l) => l.type === 'river' && l.points.length > 1).map((l) => new Course(l, lap, ctx.terrain));
     const ways = ribbons.courses.filter((c) => c.type === 'road'), met = crossings(ways, rivers, lap), towns = planned(ctx.world);
-    for (const { road, along, span } of met) road.gaps.push([along - span / 2, along + span / 2]);
+    for (const c of met) c.road.gaps.push(c.span > WIDEST ? banksOf(c, lap) : [c.along - c.span / 2, c.along + c.span / 2]);
     for (const c of ways) c.cuts.push(...inside(c, towns, lap));
     const laid = (bridges = new Bridges(ctx, met));
+    ferries = new Ferries(ctx, met);
     lift = [layGround((p) => laid.deckFt(p)), ...sheetsOf(ways).map(layWays)];
   },
-  update(f) { ribbons?.update(f); bridges?.update(f.dt); },
-  restyle(style) { ribbons?.restyle(style); bridges?.restyle(style); },
-  dispose() { ribbons?.dispose(); bridges?.dispose(); for (const off of lift) off(); lift = []; ribbons = bridges = undefined; },
+  update(f) { ribbons?.update(f); bridges?.update(f.dt); ferries?.update(f.dt); },
+  restyle(style) { ribbons?.restyle(style); bridges?.restyle(style); ferries?.restyle(style); },
+  dispose() { ribbons?.dispose(); bridges?.dispose(); ferries?.dispose(); for (const off of lift) off(); lift = []; ribbons = bridges = ferries = undefined; },
 };
 export default roads;
