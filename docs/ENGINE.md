@@ -243,6 +243,14 @@ On the roads a second layer, `wayfarers.ts`, moves merchants' trains, farm carts
 - On a bridge everybody goes by the deck under the middle of the road, where the ground is the river bed. There they are lifted and pulled towards the eye a little more than the bridge (`PULL`, `LIFT`), or it paints over them. Near the ground the road is the ground itself, so elsewhere they stand on it as they are. From about a mile up all are lifted, before the road lines of the far view come in (`HIGH`).
 - After a change of roads, towns or `roads`: `BAKE=public/world npx vitest run src/layers/traffic`.
 
+## Animals
+
+`src/layers/animals` draws herds that graze, look up, walk on, lie down and sleep at night.
+
+- `homes.ts` lists the herds of places that are laid out by hand: the animal, how many, the ground they keep to, and how often they do what. Add a herd there, never as parts of a layout. Say in the comment what the books tell and what is ours.
+- `mind.ts` is pure and decides what each animal does next. It changes gait only at the end of a round and by way of standing, keeps animals apart and off ground that `free` refuses, and walks them at the pace of their legs.
+- Only the one place near the camera has its herds, and they go again when it is left.
+
 ## Journeys
 
 `src/layers/journeys/` shows one character's road through one book and flies along it. Nothing shows, and no book's journeys are fetched, until someone asks.
