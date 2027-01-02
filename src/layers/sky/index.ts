@@ -3,7 +3,8 @@ import { Mesh, PlaneGeometry, type NodeMaterial, type Vector2, type Vector3 } fr
 import { cameraProjectionMatrix, normalize, positionGeometry, varying, vec3, vec4 } from 'three/tsl';
 import type { Ctx, Layer, StylePack } from '../../contracts';
 import { globe, type Dir } from '../../core/globe';
-import { columnOf, styledMaterial, unview } from '../../core/shader';
+import { columnOf, farthest, styledMaterial, unview } from '../../core/shader';
+import { fires } from './fires';
 import { clock, heavens, moonAge } from './heavens';
 import { smoke } from './smoke';
 
@@ -13,7 +14,7 @@ let ctx: Ctx;
 function apply(style: StylePack) {
   // Drawn after the ground at the far plane, so a phone shades only the sky it can see.
   const at = positionGeometry.xy, dir = varying(unview(vec3(at.x.div(columnOf(cameraProjectionMatrix, 0).x), at.y.div(columnOf(cameraProjectionMatrix, 1).y), -1)));
-  backdrop.material = styledMaterial({ depthWrite: false, clip: vec4(at, 1, 1), color: () => vec4(style.shade.sky(normalize(dir)), 1) });
+  backdrop.material = styledMaterial({ depthWrite: false, clip: farthest(at), color: () => vec4(style.shade.sky(normalize(dir)), 1) });
 }
 
 // ?hour=0..24 stops the sky at that hour over the Westlands, and ?moon= sets the days since new moon. For pictures and checks.
@@ -40,10 +41,11 @@ const sky: Layer = {
     backdrop.renderOrder = 1000;
     apply(c.style);
     ctx.scene.add(backdrop);
+    fires.init(c);
     smoke.init(c);
   },
-  update(f) { clock.step(f.dt); hangSky(); smoke.update(f); },
+  update(f) { clock.step(f.dt); hangSky(); fires.update(); smoke.update(f); },
   restyle(style) { backdrop.material.dispose(); apply(style); smoke.restyle(style); },
-  dispose() { smoke.dispose(); backdrop.material.dispose(); backdrop.geometry.dispose(); ctx.scene.remove(backdrop); },
+  dispose() { smoke.dispose(); fires.dispose(); backdrop.material.dispose(); backdrop.geometry.dispose(); ctx.scene.remove(backdrop); },
 };
 export default sky;

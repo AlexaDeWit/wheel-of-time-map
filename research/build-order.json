@@ -405,6 +405,8 @@
     {"id": "callandor", "value": 10, "unique": 1},
     {"id": "callandor-in-the-floor", "value": 10, "unique": 1},
     {"id": "causeway-northern-star", "value": 10, "unique": 2},
+    {"id": "dumais-wells-camp", "value": 10, "unique": 1},
+    {"id": "dumais-wells-ring", "value": 10, "unique": 1},
     {"id": "egwene-crystal", "value": 10, "unique": 3},
     {"id": "manetheren-remains", "value": 10, "unique": 3},
     {"id": "redstone-doorway", "value": 10, "unique": 1},

@@ -17,6 +17,8 @@ export interface Lone {
   open?: number;
   /** Feet from its middle to the middle of the road it stands on: it turns its front to the one that comes nearest, if that is within half the radius. */
   road?: number;
+  /** What the button on its card says, where people are invited to stand in it. */
+  visit?: string;
   /** A hole in the ground round it, in feet: see dig.ts. */
   dig?: Dig;
 }
@@ -54,6 +56,9 @@ export const LONE: Readonly<Record<string, Lone>> = {
   'tremonsien-statue': { radius: 1750, stands: [['tremonsien-statue', 0, 0, 0]], dig: { radius: 1500, deep: 300, steps: 3, ramp: 2.09 } },
   // A hill among fields, and later a deep hollow in its place (EotW 24, TPoD 1, KoD 22). How wide and deep is a guess.
   tremalking: { radius: 330, stands: [['tremalking-statue', 0, 0, 0]], dig: { radius: 230, deep: 90, steps: 2, after: 'tremalking-statue' } },
+  // Just off the road, on the right of whoever goes to Tar Valon (LoC 55): the map's road runs through the place itself. What
+  // stands round the wells, and when, is in fields-of-battle.ts.
+  'dumais-wells': { radius: 5900, from: [700, -560], stands: [], visit: 'Stand by the wells' },
   // Nobody in the books comes to one. Their gates look away from the Blight, which lies north.
   'malkier-borderfort': { radius: 210, left: 'buried', stands: [['malkier-borderfort', 0, 0, 0.1]] },
   'malkier-borderfort-west': { radius: 210, left: 'buried', stands: [['malkier-borderfort', 0, 0, -0.35]] },
@@ -66,7 +71,7 @@ export const LONE: Readonly<Record<string, Lone>> = {
   // A slab by itself among brush (TSR 18), and one alone in the woods (EotW 45).
   'tear-waygate': { radius: 60, stands: [['waygate', 0, 0, 0.8]] },
   'fal-dara-waygate': { radius: 60, stands: [['waygate', 0, 0, -0.6]] },
-  'kinslayers-dagger-portal-stone': { radius: 160, stands: [['portal-stone-rockfall', 0, 0, 0.5]] },
+  'kinslayers-dagger-portal-stone': { radius: 160, stands: [['portal-stone-rockfall', 0, 0, 2.9]] }, // the mountain goes up to the south of it
   'two-rivers-sickhouse': { radius: 120, open: 62, stands: [['two-rivers-sickhouse', 0, 0, 0.7]] }, // the forest presses close on it
   // Lords' houses, and a king's.
   'tellaens-manor': { radius: 300, open: 215, stands: [['tellaens-manor', 0, 0, 0.35]] },

@@ -26,7 +26,7 @@ MOVE = {
     "star-juggler-village": ([-1984, -572], "Past Atuan's Mill, and two days short of Falme.", 25),
     "two-rivers-sickhouse": ([-1225.3, -600.1], "In the Westwood, past the split oak that is a mile from the village. How far past isn't told.", 2),
     "grinwell-farm": ([-473, -737], "Near the Caemlyn Road, a short day's walk before Arien.", 30),
-    "caemlyn-road-farm": ([-276.2, -721.3], "Beside the road between Market Sheran and Carysford, where farms stand close together.", 10),
+    "caemlyn-road-farm": ([-278.6, -721.0], "Beside the road between Market Sheran and Carysford, where farms stand close together.", 10),
     "wild-boar-village": ([-287, -783], "Past Forel Market, with about a week of snowy road still to go to Caemlyn.", 30),
     "blight-border-towers": ([600, 689], "On the Border north of Fal Dara, a morning's ride from it.", 10),
     "shienar-farm": ([592.5, 661.5], "By the road near Fal Dara.", 8),
@@ -487,6 +487,8 @@ GROUND = [  # name, biome, trees, edge, ring or region id
     ("cairhien-farms", "Farmland", .12, 40, [[46, -121], [457, -38], [457, -338], [197, -612], [5, -721]]),
     ("eastern-cairhien", "Grassland", .15, 40, [[457, -38], [702, 41], [613, -548], [188, -704], [457, -338]]),
     ("dumai-plain", "Grassland", .08, 20, [[52, -25], [135, -40], [205, -140], [190, -215], [120, -235], [48, -160]]),
+    # Open for miles round the wells, with no more than clumps of trees (LoC 55). How far that goes is ours.
+    ("dumais-field", "Grassland", .02, 3, [[128.8, -149.4], [127.9, -143.2], [122.0, -141.0], [116.6, -141.0], [110.7, -143.2], [109.8, -149.4], [112.5, -154.3], [116.2, -159.1], [122.4, -159.1], [126.1, -154.3]]),
     ("andor-farms", "Farmland", .15, 50, [[-771, -626], [-543, -650], [-143, -682], [-3, -638], [14, -772], [-166, -884], [-500, -827], [-717, -816]]),
     ("andor-west", "Grassland", .3, 40, [[-1214, -394], [-796, -580], [-728, -834], [-1243, -513]]),
     # Trees grow right up to the walls of Shadar Logoth and line the river below it (EotW 18, 20, 21). Two days east of the
@@ -740,6 +742,9 @@ FILLS = {
     ],
     "londaren-cor": [
         ("Where the stumps of columns and the worked stones lie among the trees.", "The books tell of scraps of some grand building and of a stone sword that stands in the ground.", None),
+    ],
+    "dumais-wells": [
+        ("Which trees grow in the copse, how the wells lie among them, and the heights of the hills round about.", "The books give three wells with low stone copings in a small copse, and ridges that are long and low.", None),
     ],
     "tremonsien-statue": [
         ("How far the digging has come when the story opens. The pit is as deep and as wide as Rand finds it some months later.", "The books never say when the digging began. We take it to be under way already, because so large a thing takes long to uncover.", None),

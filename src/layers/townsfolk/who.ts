@@ -34,7 +34,7 @@ export const CROWD: Record<Size, { main: number; lane: number; door: number }> =
 export const CAMPED = 0.06;
 /** In a city far too large for the few who have moved in. */
 export const FEW = 0.25;
-/** Feet across from which a street is a main one. Wider ones hold more: see cellsOf() in index.ts. */
+/** Feet across from which a street is a main one. Wider ones hold more: see planOf() in index.ts. */
 export const MAIN = 30;
 /** The share of them still out in the dark. */
 export const LATE = 0.12;

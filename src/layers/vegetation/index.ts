@@ -5,7 +5,8 @@
 //
 // Trees grow on the page once, when their ground comes into view, and stay on the graphics card, which picks each frame
 // which to draw and how finely (core/picked.ts). So nothing already seen near by is sent again.
-import { Frustum, Matrix4, Sphere, Vector2, Vector3, Vector4, Color, type BufferGeometry, type Material } from 'three/webgpu';
+import { Frustum, Sphere, Vector2, Vector3, Vector4, Color, type BufferGeometry, type Material } from 'three/webgpu';
+import { sightOf } from '../../core/view';
 import { Loop, clamp, cos, float, int, length, log2, max, min, mod, pow, renderGroup, select, sin, smoothstep, uniform, uniformArray, vec3 } from 'three/tsl';
 import { Biome, FEET_PER_MILE, type Ctx, type Layer, type Placing, type StylePack } from '../../contracts';
 import { deadline } from '../../core/motion';
@@ -115,7 +116,7 @@ let news: News[] = [], told = 0;
 /** Squares left in this round, how many a round has, and the seconds it takes. */
 let todo: Square[] = [], round = 0, count = 0, pads: Pad[] = [], material: Material | undefined;
 const ROUND = 0.15;
-const frustum = new Frustum(), view = new Matrix4(), at = new Vector3(), ball = new Sphere();
+const frustum = new Frustum(), at = new Vector3(), ball = new Sphere();
 
 function dress(style: StylePack) {
   material?.dispose();
@@ -302,7 +303,7 @@ const vegetation: Layer = {
     uCut.value = edge * (1 - 0.8 * up * up * (3 - 2 * up));
     // A machine that draws only a few frames a second may take longer, or its trees would never be done.
     const until = f.dt > 0.05 ? performance.now() + f.dt * 100 : deadline(SLICE_MS[quality.tier]), low = heightOver() < uCut.value;
-    frustum.setFromProjectionMatrix(view.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+    sightOf(camera, frustum);
     if (low) {
       if (!todo.length) { begin(); if (!asked) weigh(); }
       for (let n = Math.ceil(count * Math.min(1, f.dt / ROUND)); n > 0 && todo.length; n--) look(todo.pop()!);

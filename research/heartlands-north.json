@@ -7551,6 +7551,34 @@
    "stated": true
   },
   {
+   "id": "cairhien-tar-valon-road",
+   "name": "Cairhien’s Tar Valon Road",
+   "kind": "line",
+   "type": "road",
+   "importance": 3,
+   "look": "The road that goes up from Cairhien to Tar Valon is broad, and its earth is trodden hard. For the first days it keeps to wooded hills, and after them comes a rolling plain.",
+   "path": [
+    "cairhien-city",
+    "dumais-wells",
+    "osenrein"
+   ],
+   "path_err": 15,
+   "src": [
+    {
+     "book": "LoC",
+     "ch": 54,
+     "note": "Cairhien has a Tar Valon Road of its own, and Perrin's march follows it"
+    },
+    {
+     "book": "LoC",
+     "ch": 55,
+     "note": "the wells are just off it, on the right for somebody bound for Tar Valon"
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
    "id": "tar-valon-road",
    "name": "Tar Valon Road",
    "kind": "line",

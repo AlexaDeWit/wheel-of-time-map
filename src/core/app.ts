@@ -47,7 +47,7 @@ export async function startApp(root: HTMLElement, onLost: () => void, { times = 
   if (!card) throw new NoWebGPU();
   // Without a graphics card, smoothing edges makes every triangle take four times as long.
   const software = card.info?.architecture === 'swiftshader';
-  const renderer = new WebGPURenderer({ antialias: !software, alpha: false, powerPreference: 'high-performance', trackTimestamp: times,
+  const renderer = new WebGPURenderer({ antialias: !software, reversedDepthBuffer: true, alpha: false, powerPreference: 'high-performance', trackTimestamp: times,
     // Every device gives 256, and most far more. One tile of the ground takes one.
     requiredLimits: { maxTextureArrayLayers: Math.min(MOST_TILES, card.limits.maxTextureArrayLayers) } });
   // Our shaders write screen colours themselves, so three needs no last pass to turn linear ones into them.
