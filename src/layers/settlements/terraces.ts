@@ -39,8 +39,10 @@ export function* fronts(t: Terraces, half: number): Generator<Front, void> {
     for (const way of [-1, 1]) for (const side of [-1, 1]) {
       const next = south ? levelAt(t, i, j + way) : levelAt(t, i + way, j), ramp = next < here && isBroad(t, own);
       const from = cross / 2 + 4 + (corner ? 0 : deep(other) + 3), to = PITCH / 2 - (next !== here ? CELL / 2 + 1 : south ? 1 : ALLEY / 2 + 2), d = deep(own);
+      /** The middle street is one slope from block to block, so no house there stands right at it. */
+      const slope = south && i === 0 && next !== here && (j > t.crown || (j === t.crown && way > 0));
       /** Beside a ramp the houses are up on the terrace, behind its wall. */
-      const past = PITCH / 2 - CELL * 2.5, back = (halfOf(own) + 0.5) * CELL + 2 - wide / 2, runs = !ramp ? [[from, to, 4]] : [[from, past, 4], [Math.max(from, past), to, back]];
+      const past = PITCH / 2 - CELL * 2.5, back = (halfOf(own) + 0.5) * CELL + 2 - wide / 2, runs = slope ? [[from, to, back]] : !ramp ? [[from, to, 4]] : [[from, past, 4], [Math.max(from, past), to, back]];
       for (const [a, c, set] of runs) {
         const w = c - a, room = d + 4 - set;
         if (w < 22 || room < 34) continue;
