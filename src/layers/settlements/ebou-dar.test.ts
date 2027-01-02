@@ -67,6 +67,14 @@ describe('Ebou Dar', () => {
     expect(queen.length).toBeGreaterThan(0);
     for (const h of t.homes) expect(Math.abs(u(h.x, h.z)) < 200 && Math.abs(v(h.x, h.z)) < 270, 'a house on the square').toBe(false);
   });
+  it('sets nobles’ palaces among the houses all over the city', () => {
+    const palaces = t.named!.filter((p) => ['ebou-dar-great-house', 'ebou-dar-columned-palace', 'ebou-dar-spired-palace'].includes(p.id));
+    expect(palaces.length).toBeGreaterThanOrEqual(18);
+    for (const p of palaces) {
+      expect(inWater(p.x, p.z, 40) || wet(p.x, p.z), p.id).toBe(false);
+      expect(t.homes.filter((h) => Math.hypot(h.x - p.x, h.z - p.z) < 260).length, `houses by ${p.id}`).toBeGreaterThan(3);
+    }
+  });
   it('gives the islands their squares, and goods to a few of them', () => {
     expect(t.parts.filter((p) => p.shape === 'strip' && p.w > 60).length).toBeGreaterThan(60);
     expect(t.markets!.length).toBeGreaterThan(5);

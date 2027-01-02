@@ -23,7 +23,7 @@ export function domed(b: Raise, x: number, y: number, z: number, wide: number, r
   b.put(k, PLASTER, x, up, z, { size, seen: 0 }).put(`${k}-rings`, ringed, x, up, z, { size, seen: 0, shade: 1.1 });
 }
 /** A spire from the ground up, with its balconies. */
-function spired(b: Raise, x: number, z: number, high: number, wide: number, ringed?: Mat) {
+export function spired(b: Raise, x: number, z: number, high: number, wide: number, ringed?: Mat) {
   const by = high / 100;
   b.put('spire', PLASTER, x, 0, z, { size: [wide, high, wide], seen: 0 });
   if (ringed) b.put('spire-rings', ringed, x, 0, z, { size: [wide, high, wide], seen: 0, shade: 1.1 });

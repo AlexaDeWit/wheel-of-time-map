@@ -12,6 +12,8 @@ import { hashText, seeded } from './random';
 /** `at`: in shares of the town's radius, x east and z south. `by`: on the waterside, or next to another named building. */
 export interface Address { at?: P2; by?: 'water' | (string & {}); /** In radians. Without it the front is towards the middle. */ turn?: number; /** The town's plain building that it stands for. */ instead?: Mark; /** How many there are of it. */ times?: number; /** Or where each of the others stands. */ also?: readonly P2[]; /** Feet of level foundation. */ up?: number; /** Before the streets, though it is small, or the other way round. */ seat?: boolean }
 
+/** So many of a building, spread over a city as the seeds are in a sunflower. `which` of `kinds` there are, in turn. */
+const sown = (many: number, kinds: number, which: number): readonly P2[] => Array.from({ length: many }, (_, i): P2 => { const k = i * kinds + which, r = 0.17 + 0.62 * Math.sqrt((k + 0.5) / (many * kinds)), a = k * 2.39996 + 0.4; return [r * Math.cos(a), r * Math.sin(a)]; });
 /** The Topless Towers of Cairhien mark the points of a grid, each on a hill of its own: world/hills.json has those. In shares of 12,500 feet. */
 const TOWERS = [-0.63, -0.21, 0.21, 0.63].flatMap((z) => [-0.63, -0.21, 0.21, 0.63].map((x): P2 => [x, z]));
 
@@ -33,6 +35,7 @@ export const ADDRESS: Record<string, Address> = {
   // Ebou Dar: the palace fills a side of the Mol Hara, and the Wandering Woman looks at it across the square. The Chelsaine Palace is on the left street
   // after the bridge, not far from the Three Towers Gate (ACoS 14, 17), and the Silver Circuit close by the Moldine Gate (ACoS 14). charts.ts turns the plan by 0.61.
   'tarasin-palace': { at: [0.02661, 0.0186], turn: 2.1808, instead: 'palace' }, 'wandering-woman': { at: [-0.01609, -0.01124], turn: -0.9608, seat: true }, 'stranded-goose': { at: [0.258, 0.126] }, 'chelsaine-palace': { at: [-0.541, -0.242] }, 'oarsmans-pride': { by: 'water', seat: false }, 'rose-of-the-eldar': { by: 'water' }, 'silver-circuit': { at: [-0.797, 0.285], turn: 0.61 },
+  ...Object.fromEntries(['ebou-dar-great-house', 'ebou-dar-columned-palace', 'ebou-dar-spired-palace'].map((id, i) => { const [at, ...also] = sown(7, 3, i); return [id, { at, also }]; })),
   'circuit-of-heaven': { at: [0.674, -0.5214], turn: 0.61 }, 'circuit-of-the-sun': { at: [-0.744, -0.8114], turn: 2.1808 },
   // Bandar Eban, from the rich quarter down to the docks.
   'bandar-eban-palace': { at: [0, -0.2], instead: 'palace' }, 'chadmar-mansion': { at: [0.1, -0.55] }, 'winds-favor': { at: [0.05, 0.15] }, 'gulls-feast': { by: 'water' },
