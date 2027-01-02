@@ -242,6 +242,8 @@ export interface StylePack {
   herbs: Record<Herb, readonly [blades: string, others: string, accent: string]>;
   /** What stands in and round the fields, as in src/farmland/stock.ts: its body, that of some, and its face and legs. */
   stock: Record<Stock, readonly [body: string, others: string, accent: string]>;
+  /** The same for whatever looks different in a late winter: bare trees, dead grass. */
+  winter?: Partial<Record<Species | Herb | Stock, readonly [string, string, string]>>;
   /** What grows in the Blight, by part, as in src/layers/blight/plants.ts, and the lights that drift over it by night. */
   blight: Record<'blade' | 'sawleaf' | 'leaf' | 'yellow' | 'black' | 'bloom' | 'heart' | 'vine' | 'light' | 'blue' | 'red' | 'stone' | 'gleam', string>;
   roads: { color: string; dash?: [number, number] };

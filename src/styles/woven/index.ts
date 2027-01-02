@@ -6,6 +6,7 @@ import fontUrl from './almendra.woff2?url';
 import { banners, blight, crops, ground, herbs, roles, stock, trees } from './palette';
 import { lightFrom, shades, solid, uniforms } from './shade';
 import { sun } from './sun';
+import { winter } from './winter';
 
 const materials = new Map<string, Material>();
 function material(role: Role, { tint, place }: NonNullable<Parameters<StylePack['material']>[1]> = {}): Material {
@@ -21,7 +22,7 @@ const woven: StylePack = {
   id: 'woven', name: 'Woven', sun, uniforms, shade: shades, material,
   biomeColor: Object.fromEntries(Object.entries(ground).map(([b, d]) =>
     [b, `#${new Color(d[0]).lerp(new Color(d[1]), 0.4).getHexString()}`])) as Record<Biome, string>,
-  trees, crops, herbs, stock, blight, dyes: banners,
+  trees, crops, herbs, stock, winter, blight, dyes: banners,
   roads: { color: roles.road.dyes[0] },
   css: {
     '--ui-bg': '#26101e', '--ui-text': '#f7e6c6', '--ui-muted': '#cdb194', '--ui-accent': '#e6b354', '--ui-border': '#6b4550',

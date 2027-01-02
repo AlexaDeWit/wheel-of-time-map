@@ -15,6 +15,12 @@ const book = (b: string, ...chs: (number | string)[]) => chs.map((ch) => ({ book
 
 /** By id: a place, a named building of the kits, or something else that asks for itself by this name. */
 export const SUBJECTS: Record<string, Subject> = {
+  // ---------- The land
+  // Spring is first seen on the way out of the Blight, and then at Fal Dara.
+  winter: { place: 'fal-dara', first: 'deep', turns: [
+    { from: at('EotW', 53), is: 'gone', what: 'The winter that wouldn’t end is over. Spring has come all at once, and trees and grass are green again.', basis: 'book', why: 'The book shows it in Shienar. That it comes to all the Westlands on the same day is inferred.', src: book('EotW', 53) },
+  ] },
+
   // ---------- The Two Rivers
   'fang-winespring': { place: 'emonds-field', first: 'gone', turns: [
     { from: at('EotW', 7), is: 'as-drawn', what: 'Someone has scrawled the Dragon’s Fang on the door of the Winespring Inn.', basis: 'book', src: book('EotW', 7) },
