@@ -7,7 +7,7 @@ import { Biome, type Ctx, type Dye, type Placing, type Role, type StylePack } fr
 import { Picked, type Thing } from '../../core/picked';
 import { eyed, sceneUniforms, seedOf, turned, warm, type F, type V3 } from '../../core/shader';
 import { SEEN as OWN, Use, USES } from './basics';
-import { AT, BLOCK, DYED, LAYERED, PAINT, PART, RISES, ROW, upTo, type Numbers } from './stock';
+import { AT, BLOCK, DYED, PAINT, PART, RISES, ROW, upTo, type Numbers } from './stock';
 import { brought, shape, type Shape } from './shapes';
 import { uHere } from '../../core/season';
 import { dyeTrees, grownTree, LUSH, shapesOf, shapeAt, wind } from '../../trees/grow';
@@ -65,7 +65,7 @@ const within = (order: F, share: F): F => select(share.greaterThan(0), ease(shar
 function standing({ own: [ax, az, place, elev, paint, lod], slot: [t0, t1, t2] }: Thing) {
   const { uExaggeration } = sceneUniforms, at = vec3(place.x, az.w, place.y);
   const use = floor(lod.w).toVar() as F, seed = fract(lod.w);
-  const laid = use.equal(LAYERED), dry = laid.or(elev.x.greaterThan(-5));
+  const dry = elev.x.greaterThan(-5);
   const rootAt = (height: F) => vec3(t0.x.add(at.x), height.mul(uExaggeration).sub(uEyeY), t0.y.add(at.z));
   const feet = length(rootAt(elev.y)).div(FT).toVar();
   const own = grown(float(OWN), feet, seed).mul(t1.w).toVar() as F; // how far a near part is from standing in for a far one
@@ -76,7 +76,7 @@ function standing({ own: [ax, az, place, elev, paint, lod], slot: [t0, t1, t2] }
   const size = come.mul(select(use.equal(Use.House), select(t2.x.greaterThan(0), float(1).sub(sunk(feet, uBlocks.x, seed)), 0), select(use.equal(Use.Quarter), risen(feet, uBlocks.x, seed).mul(float(1).sub(sunk(feet, uBlocks.y, seed))), select(use.equal(Use.Ward), risen(feet, uBlocks.y, seed).max(t0.z), select(use.equal(Use.Field), shared(t2.y), select(use.equal(Use.Ground), shows.mul(shared(t2.z)), select(use.equal(Use.Wall), shows.mul(t2.w), shows))))))).toVar() as F;
   // Houses and blocks keep their width, and rise from the ground or sink into it. Grass is too thin for that.
   const stands = use.equal(Use.House).or(use.greaterThan(4.5).and(use.lessThan(6.5))).and(ax.w.greaterThan(4 * FT));
-  return { ax, az, elev, paint, lod, t1, use, seed, laid, dry, own, root, size, come, stands };
+  return { ax, az, paint, lod, t1, use, seed, dry, own, root, size, come, stands };
 }
 /** The card's choice: out of sight or not grown at all, or else its own kind. */
 function pick(t: Thing) {
@@ -92,7 +92,7 @@ function pick(t: Thing) {
  *  small to tell apart give way to blocks in their place. */
 const placing = (pool: Picked): Placing => (p0) => {
   const { uExaggeration } = sceneUniforms, band = attribute<'float'>('aBand', 'float');
-  const { ax, az, elev, paint, lod, t1, use, seed, laid, own, root, size, come, stands } = standing(pool.thing());
+  const { ax, az, paint, lod, t1, use, seed, own, root, size, come, stands } = standing(pool.thing());
   const axes: [V3, V3, V3] = [ax.xyz, vec3(0, ax.w, 0), az.xyz];
   const rises = use.equal(RISES); // from just under the ground
   // Doors and windows grow each round its own middle, which shapes.ts packs into the brightness.
@@ -100,10 +100,8 @@ const placing = (pool: Picked): Placing => (p0) => {
   const p = select(pane, mix(middle, p0, size), vec3(p0.x, p0.y, p0.z).mul(select(rises, vec3(1), vec3(select(stands, come, size), size, select(stands, come, size))))) as unknown as V3;
 
   const level = turned(axes, vec3(p.x, 0, p.z)).mul(vec3(1, uExaggeration, 1)).toVar();
-  const lean = p.x.mul(elev.z).add(p.z.mul(elev.w)).mul(uExaggeration);
-  const flat = vec3(level.x, select(laid, mix(lean, level.y, own), level.y), level.z);
   const up = p.y.mul(ax.w).mul(mix(lod.y, 1, own)).add(mix(lod.z, az.w, own).mul(select(stands, size, come))).sub(select(rises, ax.w.mul(1.05).mul(float(1).sub(size)), 0));
-  const local = flat.add(vec3(0, up, 0));
+  const local = level.add(vec3(0, up, 0));
   const packs = abs(paint.w).toVar(), unpack = vec3(mod(packs, 256), mod(floor(packs.div(256)), 256), floor(packs.div(65536))).div(127);
   const dyed = mix(unpack.mul(unpack), paint.xyz, own).toVar(), wilted = select(paint.w.lessThan(0), uHere.x, 0);
   return {

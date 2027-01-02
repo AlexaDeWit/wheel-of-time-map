@@ -9,7 +9,8 @@
   "heartlands-south",
   "locations",
   "ruins",
-  "stedding"
+  "stedding",
+  "to-build"
  ],
  "features": [
   {
@@ -17469,6 +17470,201 @@
     }
    ],
    "confidence": "high",
+   "stated": true,
+   "files": [
+    "heartlands-north"
+   ]
+  },
+  {
+   "id": "malkier-borderfort",
+   "name": "A Borderfort of Malkier",
+   "kind": "place",
+   "type": "ruin",
+   "region": "malkier",
+   "importance": 4,
+   "status": "ruined",
+   "terrain": "Malkier’s border with the Blight ran here. Now it is the Blight on every side.",
+   "look": "Forts like this one kept the Blight out of Malkier, until their soldiers were called away and only a handful stayed to hold the walls. Then the Trollocs came.",
+   "src": [
+    {
+     "book": "EotW",
+     "ch": 47,
+     "note": "the Borderforts are told of together, and none by itself"
+    },
+    {
+     "book": "Companion",
+     "note": "Borderforts"
+    }
+   ],
+   "rel": [
+    {
+     "to": "malkier",
+     "how": "in",
+     "stated": true,
+     "confidence": "low",
+     "src": [
+      {
+       "book": "EotW",
+       "ch": 47,
+       "note": "the Borderforts are told of together, and none by itself"
+      },
+      {
+       "book": "Companion",
+       "note": "Borderforts"
+      }
+     ],
+     "file": "heartlands-north"
+    },
+    {
+     "to": "great-blight",
+     "how": "in",
+     "stated": true,
+     "confidence": "low",
+     "src": [
+      {
+       "book": "EotW",
+       "ch": 47,
+       "note": "the Borderforts are told of together, and none by itself"
+      },
+      {
+       "book": "Companion",
+       "note": "Borderforts"
+      }
+     ],
+     "file": "heartlands-north"
+    }
+   ],
+   "confidence": "low",
+   "stated": true,
+   "files": [
+    "heartlands-north"
+   ]
+  },
+  {
+   "id": "malkier-borderfort-east",
+   "name": "Eastern Borderfort of Malkier",
+   "kind": "place",
+   "type": "ruin",
+   "region": "malkier",
+   "importance": 4,
+   "status": "ruined",
+   "terrain": "Malkier’s border with the Blight ran here. Now it is the Blight on every side.",
+   "look": "Nobody has kept watch here since Malkier fell. The Blight that these walls were raised against has grown in over them, and goes on for many miles to the south.",
+   "src": [
+    {
+     "book": "EotW",
+     "ch": 47,
+     "note": "the Borderforts are told of together, and none by itself"
+    },
+    {
+     "book": "Companion",
+     "note": "Borderforts"
+    }
+   ],
+   "rel": [
+    {
+     "to": "malkier",
+     "how": "in",
+     "stated": true,
+     "confidence": "low",
+     "src": [
+      {
+       "book": "EotW",
+       "ch": 47,
+       "note": "the Borderforts are told of together, and none by itself"
+      },
+      {
+       "book": "Companion",
+       "note": "Borderforts"
+      }
+     ],
+     "file": "heartlands-north"
+    },
+    {
+     "to": "great-blight",
+     "how": "in",
+     "stated": true,
+     "confidence": "low",
+     "src": [
+      {
+       "book": "EotW",
+       "ch": 47,
+       "note": "the Borderforts are told of together, and none by itself"
+      },
+      {
+       "book": "Companion",
+       "note": "Borderforts"
+      }
+     ],
+     "file": "heartlands-north"
+    }
+   ],
+   "confidence": "low",
+   "stated": true,
+   "files": [
+    "heartlands-north"
+   ]
+  },
+  {
+   "id": "malkier-borderfort-west",
+   "name": "Western Borderfort of Malkier",
+   "kind": "place",
+   "type": "ruin",
+   "region": "malkier",
+   "importance": 4,
+   "status": "ruined",
+   "terrain": "Malkier’s border with the Blight ran here. Now it is the Blight on every side.",
+   "look": "Breyan meant to see her young son on the throne. She and the hero Cowin Fairheart drew the soldiers back from forts such as this one to take it by force, and the few who were left could not hold the border against the Trollocs.",
+   "src": [
+    {
+     "book": "EotW",
+     "ch": 47,
+     "note": "the Borderforts are told of together, and none by itself"
+    },
+    {
+     "book": "Companion",
+     "note": "Borderforts"
+    }
+   ],
+   "rel": [
+    {
+     "to": "malkier",
+     "how": "in",
+     "stated": true,
+     "confidence": "low",
+     "src": [
+      {
+       "book": "EotW",
+       "ch": 47,
+       "note": "the Borderforts are told of together, and none by itself"
+      },
+      {
+       "book": "Companion",
+       "note": "Borderforts"
+      }
+     ],
+     "file": "heartlands-north"
+    },
+    {
+     "to": "great-blight",
+     "how": "in",
+     "stated": true,
+     "confidence": "low",
+     "src": [
+      {
+       "book": "EotW",
+       "ch": 47,
+       "note": "the Borderforts are told of together, and none by itself"
+      },
+      {
+       "book": "Companion",
+       "note": "Borderforts"
+      }
+     ],
+     "file": "heartlands-north"
+    }
+   ],
+   "confidence": "low",
    "stated": true,
    "files": [
     "heartlands-north"
