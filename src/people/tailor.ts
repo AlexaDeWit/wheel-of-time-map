@@ -58,6 +58,10 @@ export class Tailor {
   }
 
   // ---------- The body ----------
+  /** Are the arms there whole, or only the hands? */
+  private bare = false;
+  /** Do the trousers end above the ankles? */
+  private ankles = false;
   /** Face, neck, ears and hands. `bare` adds the trunk, the arms or the feet. */
   flesh({ hands = true, trunk = false, arms = false, fists = false }: { hands?: boolean; trunk?: boolean; arms?: boolean; fists?: boolean } = {}): this {
     const { s, b } = this;
@@ -83,6 +87,7 @@ export class Tailor {
     }
     s.net([[0.75, 0.78, 0.81, 0.835, 0.86, 0.885], [0.77, 0.81, 0.845, 0.885], [0.842, 0.885]][this.level].map((y) => this.ring.map((d) => b.trunk(y, d * RAD))), { round: true, weigh: b.trunkHold, paint: ['skin', 0.95] });
     if (trunk) s.net(this.rows(0.5, 0.84).map((y) => this.ring.map((d) => b.trunk(y, d * RAD))), { round: true, weigh: b.trunkHold, paint: (u, v) => ['skin', this.near && v > 0.35 && v < 0.75 && Math.abs(u - 0.5) < 0.04 ? 0.92 : 1] });
+    this.bare = arms;
     if (arms) this.limb('arm', 0, 1, 0, 'skin');
     if (hands && this.level < 2) for (const k of [1, -1] as const) this.hand(k, fists);
     else if (hands) for (const k of [1, -1] as const) { const { w, e, hand } = b.arm(k), d = unit(sub(w, e)); s.tube([w, add(w, d, 0.1 * this.T)], () => 0.017 * this.T, 3, { weigh: b.only(hand), paint: 'skin' }); }
@@ -135,6 +140,7 @@ export class Tailor {
   }
   private sleeves({ ink = 'a', to = 1, loose = 0.03, wide = loose, cuff, puff, slash }: Sleeves, over = 0) {
     const edge = to - 0.09;
+    if (to < 0.9 && !this.bare) { this.bare = true; this.limb('arm', to - 0.12, 1, 0, 'skin', 5); }
     this.limb('arm', 0, to, (t) => over + (puff && t < 0.56 ? 0.05 + 0.09 * Math.sin((t / 0.56) * Math.PI) : mix(loose, wide, (t - 0.5) / 0.5)) + (this.near ? 0.006 * Math.sin(t * 40) : 0), (u, v) => {
       const t = v * to;
       if (cuff && t > edge && this.level < 2) return cuff;
@@ -212,7 +218,7 @@ export class Tailor {
   }
   breeches(ink: Ink = 'c', { baggy = 0.02, to = 0.96, tied = false, stitch }: { baggy?: number; /** How far down the leg. */ to?: number; tied?: boolean; /** Embroidery down the leg. */ stitch?: Ink } = {}): this {
     const { b, s } = this;
-    this.trousers = to > 0.9 && !tied; this.full = baggy;
+    this.trousers = to > 0.9 && !tied; this.ankles = !this.trousers && to > 0.7; this.full = baggy;
     s.net(this.rows(0.455, 0.62).map((y) => this.ring.map((d) => b.trunk(y, d * RAD, 0.012 + baggy * 0.35))), { round: true, weigh: b.trunkHold, paint: ink });
     this.limb('leg', 0.02, to, (t) => 0.018 + baggy * (t < 0.15 ? 0.5 + t * 3 : tied || to < 0.8 ? Math.min(1, (to - t) * 7 + 0.1) : 1), (u, v) => (stitch && this.level < 2 && Math.floor(u * 12) % 6 === (this.near ? 3 : 2) && (v * 14) % 2 < 1.5 ? stitch : [ink, 1 + 0.05 * Math.cos(u * 30) * Math.min(1, baggy * 8)]), 11);
     return this;
@@ -221,7 +227,7 @@ export class Tailor {
   boots(ink: Ink = 'darkleather', { to = 0.24, laced = false, turned, toe = 1 }: { to?: number; laced?: boolean; /** The top folded down, in this dye. */ turned?: Ink; toe?: number } = {}): this {
     const { b, s, T } = this;
     if (this.trousers) to = Math.min(to, 0.08);
-    else if (to < 0.1 && this.level < 2) this.limb('leg', 0.78, 1, 0, 'skin', 2);
+    else if (to < 0.1 && (this.level < 2 || this.ankles)) this.limb('leg', 0.78, 1, 0, 'skin', 2);
     for (const k of [1, -1] as const) {
       const { a, hold, foot } = b.leg(k), top = b.y(to), n = this.n(7, 3, 1), low = a[1] * 0.75;
       const shank = (y: number) => b.legAt(Math.min(1, Math.max(0, (b.leg(k).h[1] - y) / (b.leg(k).h[1] - a[1]))));
@@ -362,6 +368,7 @@ export class Tailor {
       const y0 = mix(low, 0.825, i / n), y1 = mix(low, 0.825, (i + 1.25) / n);
       this.wrap([y0, Math.min(0.83, y1)], (y) => (y === y0 ? 0.15 : 0.1) + (y < 0.53 ? 0.1 * ((0.53 - y) / 0.1) : 0), (d) => (y0 > 0.76 && Math.abs(Math.abs(d) - 90) < 28 ? null : inks[Math.abs(d) < 30 && inks[2] ? 2 : i % 2] as Ink));
     }
+    if (this.level === 2) this.limb('arm', 0, 0.94, 0.06, inks[1]);
     if (this.level < 2) for (const k of [1, -1] as const) {
       const { hold } = b.arm(k), m = this.n(8, 4);
       for (let i = 0; i < m; i++) s.tube(b.armPath(k, i * (0.92 / m), (i + 1.2) * (0.92 / m), 1), (t) => b.armAt((i / m) * 0.92) + (i < 2 ? 0.1 : 0.05) + 0.035 * t, this.n(10, 6), { weigh: hold, paint: inks[i % 2] as Ink, caps: i === 0 });
@@ -617,8 +624,8 @@ export class Tailor {
   }
   /** Helmets. `conical` is plain, `barred` has bars over the face, `ridged` a brim and a high comb, `insect` jaws and feelers. */
   helmet(kind: 'conical' | 'barred' | 'ridged' | 'insect' | 'pot', ink: Ink = 'steel', { trim = ink, plume, brim = false }: { trim?: Ink; plume?: Ink; /** A narrow rim all round, and lower at the nape. */ brim?: boolean } = {}): this {
-    const { b, s, T } = this, weigh = b.headHold, k = T / 5.75, sides = this.n(20, 10, 6), c = b.head(0.64, Math.PI / 2, 0), at: V = [0, c[1], (b.head(0.68, 0)[2] + b.head(0.68, Math.PI)[2]) / 2], r = 0.335 * k, squash = [0.9, 1.04] as const;
-    const turned = (p: readonly (readonly [number, number])[], paint: Paint | ((u: number, v: number, c: number, r: number) => Paint)) => s.turned(at, p.map(([a, y]) => [a * r, y * r] as const), sides, { weigh, squash, paint });
+    const { b, s, T } = this, weigh = b.headHold, k = T / 5.75, sides = this.n(20, 10, 6), c = b.head(0.64, Math.PI / 2, 0), at: V = [0, c[1], (b.head(0.68, 0)[2] + b.head(0.68, Math.PI)[2]) / 2], r = 0.335 * k, squash = [0.9, 1.04] as const, wide = this.level === 2 ? 1.16 : 1; // six sides cut the hair's corners
+    const turned = (p: readonly (readonly [number, number])[], paint: Paint | ((u: number, v: number, c: number, r: number) => Paint)) => s.turned(at, p.map(([a, y]) => [a * r * wide, y * r * wide] as const), sides, { weigh, squash, paint });
     if (kind === 'conical' || kind === 'barred') turned([[1.02, -0.05], [1.05, 0.02], [1, 0.1], [0.86, 0.45], [0.5, 0.92], [0.1, 1.28], [0, 1.32]], (_, v) => (v < 0.3 ? trim : ink));
     if (kind === 'pot') turned([[1.03, -0.15], [1.07, 0.1], [1.02, 0.5], [0.72, 0.9], [0, 1.05]], (_, v) => (v < 0.25 ? trim : ink));
     if (kind === 'pot' && brim) s.net([0, 1, 2].map((i) => this.angles(sides).map((a) => b.head(0.64 - 0.44 * Math.max(0, -Math.cos(a)) ** 0.7 - i * 0.05, a, [0.09, 0.15, 0.09][i]))).reverse(), { round: true, weigh, paint: [trim, 0.94] }), s.net([0, 1].map((i) => this.angles(this.n(12, 6, 3), 80, 280).map((a) => b.head(mix(0.6 - 0.44 * Math.max(0, -Math.cos(a)) ** 0.7, 0.66, i), a, 0.085))), { weigh, paint: ink });

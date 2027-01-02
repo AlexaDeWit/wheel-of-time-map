@@ -35,7 +35,7 @@ const folk: Folk = {
     {
       id: 'guard', name: 'A Street Guard', build: { frame: 'man', girth: 1.06 }, tall: [5.6, 6.1], weight: 0.5, where: 'city', moves: ['guard'],
       dyes: {},
-      wear: (t) => t.flesh({ fists: true }).breeches('charcoal', { to: 0.62 }).boots('black').coat({ hem: 0.42, ink: 'graybrown' }).segments(['steel', 'leather'], { low: 0.44 }).hair('back').tail(0.72, 0.045).helmet('pot').shaft(7.5),
+      wear: (t) => t.flesh({ fists: true }).breeches('charcoal', { to: 0.62 }).boots('black').shirt('graybrown').segments(['steel', 'leather'], { low: 0.42 }).hair('back').tail(0.72, 0.045).helmet('pot').shaft(7.5),
       says: [book('A steel cap, and a leather coat sewn with square metal plates that overlap. They carry cudgels, quarterstaffs and long poles to catch a man with.', 'WH 22', 'WH 34'), guess('The plates are drawn as bands, and the Golden Hand on the left shoulder is left out.', 'Both are too fine for these figures.')],
     },
     {
