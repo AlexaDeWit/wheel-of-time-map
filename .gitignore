@@ -6,3 +6,4 @@ public/world/
 __pycache__/
 .venv/
 *.log
+docs/TO-BUILD.md

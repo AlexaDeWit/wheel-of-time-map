@@ -1,4 +1,4 @@
-// Recounts research/to-build.json against the kits and the map, and writes docs/TO-BUILD.md. See docs/STRUCTURES.md.
+// Recounts research/to-build.json against the kits and the map, and writes docs/TO-BUILD.md (not kept in git). See docs/STRUCTURES.md.
 //   node tools/order/to_build.mjs
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
