@@ -5,11 +5,11 @@ import { add, chance, Cloth, mid, TAU, unit, type Level, type Packed, type V } f
 import { DYES, LEVEL, SPECIES } from './species';
 
 /** Each tuft covers some feet of ground. `HERBS` only ever grows at its end. */
-export const HERBS = ['grass', 'tallgrass', 'flowers', 'fern', 'bramble', 'bush', 'reeds', 'leaves'] as const;
+export const HERBS = ['grass', 'tallgrass', 'flowers', 'fern', 'bramble', 'bush', 'reeds', 'leaves', 'corn', 'tabac', 'greens', 'peppers', 'vine', 'flax'] as const;
 export type Herb = (typeof HERBS)[number];
 
 /** Width and height in feet. */
-const SIZE: Record<Herb, readonly [wide: number, tall: number]> = { grass: [6, 1.3], tallgrass: [5.5, 3.2], flowers: [5.5, 1.5], fern: [5.5, 2.3], bramble: [8, 3.4], bush: [6.5, 5.4], reeds: [5, 7], leaves: [7, 0.5] };
+const SIZE: Record<Herb, readonly [wide: number, tall: number]> = { grass: [6, 1.3], tallgrass: [5.5, 3.2], flowers: [5.5, 1.5], fern: [5.5, 2.3], bramble: [8, 3.4], bush: [6.5, 5.4], reeds: [5, 7], leaves: [7, 0.5], corn: [6.4, 3.6], tabac: [4.6, 4.6], greens: [4, 1.3], peppers: [3.6, 2.2], vine: [6.5, 4.6], flax: [6, 2.5] };
 export const sizeOfHerb = (h: Herb) => SIZE[h];
 
 /** A blade, or a tooth of cloth that is several blades from afar. It bends over at its tip. */
@@ -60,7 +60,7 @@ function frond(c: Cloth, i: number, n: number, r: number, tall: number) {
   }
 }
 /** A leaf, or from afar a tatter of cloth that is several: it hangs from `at` along `way`. */
-function leaf(c: Cloth, at: V, way: V, side: V, out: V, long: number, wide: number, tone: number, seed: number) {
+export function leaf(c: Cloth, at: V, way: V, side: V, out: V, long: number, wide: number, tone: number, seed: number) {
   const tip = add(at, way, long), l = add(add(at, way, long * 0.42), side, -wide), r = add(add(at, way, long * 0.42), side, wide);
   if (c.level === 0) { c.sheet([l, r, tip], [l, r, tip], out, tone, tone); return; }
   // Near by it is three leaves on one twig, each folded along its middle.
@@ -102,6 +102,23 @@ function bramble(c: Cloth, n: number, r: number, tall: number) {
   }
 }
 
+/** An ear of grain on its stalk. */
+function ear(c: Cloth, i: number, r: number, tall: number) {
+  const a = i * 2.39996 + 0.7, d = r * Math.sqrt((i + 0.5) / 26), foot: V = [d * Math.cos(a), tall * 0.62, d * Math.sin(a)], turn = chance(i, 84) * TAU, side: V = [0.13 * Math.cos(turn), 0, 0.13 * Math.sin(turn)], tip: V = [foot[0] + 0.22 * Math.sin(turn), tall * (0.94 + 0.12 * chance(i, 85)), foot[2] - 0.22 * Math.cos(turn)], up = unit([side[2] * 3, 1, -side[0] * 3]);
+  const wide = mid(foot, tip, 0.62), low: [V, V, V] = [foot, add(wide, side), add(wide, side, -1)], top: [V, V, V] = [add(wide, side, -1), add(wide, side), tip];
+  c.sheet(low, low, up, 1, 1, true).sheet(top, top, up, 1.1, 1.1, true);
+}
+/** A plant of broad leaves that stand out from one stalk, `each` in a round, the lowest the longest. */
+function plant(c: Cloth, r: number, tall: number, rounds: number, each: number, wide: number) {
+  for (let k = 0; k < rounds; k++) for (let i = 0; i < each; i++) {
+    const a = ((i + 0.5 * (k % 2) + 0.35 * chance(i, k + 86)) / each) * TAU, up = (k + 0.25) / rounds, far = r * (1 - 0.5 * up) * (0.84 + 0.26 * chance(i, k + 87)), way: V = [Math.cos(a), 0, Math.sin(a)], side: V = [-way[2], 0, way[0]], y = tall * up * 0.8, lift = tall * 0.24, out = unit([way[0] * 0.5, 1, way[2] * 0.5]), tone = 0.8 + 0.22 * up + 0.14 * chance(i, k + 88);
+    const at = (t: number, s: number): V => add(add([0, y + lift * Math.sin(t * 2.5), 0], way, far * t), side, s * wide * r * Math.sin(Math.PI * Math.min(0.94, 0.16 + t * 0.78)));
+    const A = at(0, 0), B = at(0.55, 1), C = at(0.55, -1), D = at(1, 0), rib = add(mid(B, C, 0.5), [0, c.level ? -0.06 * tall : 0, 0]), flat = mid(B, C, 0.5);
+    if (c.level === 0) { c.sheet([A, B, C], [A, B, C], out, tone, tone).sheet([B, D, C], [B, D, C], out, tone, tone); continue; }
+    for (const [p, q, s] of [[A, B, 1], [C, A, -1], [B, D, 1], [D, C, -1]] as const) c.sheet([p, q, rib], c.level === 1 ? [p, q, flat] : [p, q, rib], out, tone * (1 + 0.1 * s), c.level === 1 ? tone : tone * (1 + 0.1 * s));
+  }
+}
+
 /** A herb at one level, one unit wide and tall. `lush` is its share of leaves and blades. */
 export function cutHerb(h: Herb, level: Level, lush = 1): Packed {
   const dye = (SPECIES.length + HERBS.indexOf(h)) * DYES + level * LEVEL, c = new Cloth(level), some = (n: number) => Math.max(3, Math.round(n * lush)), [wide, tall] = SIZE[h];
@@ -112,7 +129,16 @@ export function cutHerb(h: Herb, level: Level, lush = 1): Packed {
   else if (h === 'reeds') patch(c, some(18), wide * 0.42, tall, 0.26, 0.1, 3);
   else if (h === 'flowers') { patch(c, some(20), wide * 0.48, tall * 0.8, 0.32, 0.45, 4, 50); for (let i = 0; i < 11; i++) flower(c, i, wide * 0.42, tall); }
   else if (h === 'fern') for (let i = 0; i < 9; i++) frond(c, i, 9, wide * 0.5, tall);
-  else for (let i = 0; i < some(22); i++) { // fallen leaves, in sheets that lie over each other
+  else if (h === 'corn') { patch(c, some(44), wide * 0.48, tall * 0.86, 0.38, 0.1, 4); for (let i = 0; i < 26; i++) ear(c, i, wide * 0.44, tall); }
+  else if (h === 'flax') { patch(c, some(24), wide * 0.46, tall * 0.9, 0.24, 0.1, 4, 20); for (let i = 0; i < 11; i++) flower(c, i, wide * 0.44, tall); }
+  else if (h === 'tabac') plant(c, wide * 0.5, tall, 4, 6, 0.42);
+  else if (h === 'greens') plant(c, wide * 0.5, tall, 3, 8, 0.34);
+  else if (h === 'peppers') { plant(c, wide * 0.46, tall, 4, 6, 0.3); for (let i = 0; i < 9; i++) { const a = i * 2.39996, at: V = [wide * 0.34 * Math.cos(a), tall * (0.45 + 0.3 * chance(i, 81)), wide * 0.34 * Math.sin(a)], side: V = [-0.09 * Math.sin(a), 0, 0.09 * Math.cos(a)], pod: [V, V, V] = [add(at, side), add(at, side, -1), add(at, [0.05 * Math.cos(a), -0.42, 0.05 * Math.sin(a)])]; c.sheet(pod, pod, unit([Math.cos(a), 0.4, Math.sin(a)]), 1.1, 1.1, true); } }
+  else if (h === 'vine') { // tied to a stake
+    const stake: [V, V, V] = [[-0.12, -0.3, 0], [0.12, -0.3, 0], [0, tall, 0]], turned = stake.map(([x, y]): V => [0, y, x]) as [V, V, V];
+    c.sheet(stake, stake, [0, 0.3, 1], 1, 1, true).sheet(turned, turned, [1, 0.3, 0], 1, 1, true);
+    for (let i = 0; i < some(54); i++) { const a = i * 2.39996, up = 0.24 + 0.7 * ((i + 0.5) / some(54)), r = wide * (0.16 + 0.2 * Math.sin(up * 2.6)) * (0.7 + 0.5 * chance(i, 82)); leaf(c, [r * Math.cos(a), up * tall, r * Math.sin(a)], unit([Math.cos(a) * 0.5, -0.7, Math.sin(a) * 0.5]), [-Math.sin(a), 0, Math.cos(a)], unit([Math.cos(a), 0.6, Math.sin(a)]), 0.95, 0.5, 0.76 + 0.3 * up + 0.14 * chance(i, 83), i); }
+  } else for (let i = 0; i < some(22); i++) { // fallen leaves, in sheets that lie over each other
     const a = i * 2.39996, d = wide * 0.46 * Math.sqrt((i + 0.3) / 22), at: V = [d * Math.cos(a), 0.1 + 0.3 * (1 - (2 * d) / wide) + 0.1 * chance(i, 3), d * Math.sin(a)], r = 0.55 + 0.35 * chance(i, 4), tilt = chance(i, 5) * TAU, up: V = unit([0.25 * Math.cos(tilt), 1, 0.25 * Math.sin(tilt)]), tone = 0.78 + 0.44 * chance(i, 6);
     const p = (k: number, o: number): V => { const t = tilt + (k / 6) * TAU; return [at[0] + o * Math.cos(t), at[1] - 0.16 * Math.cos(t - tilt), at[2] + o * Math.sin(t)]; };
     for (let k = 0; k < 6; k += 2) { // a hexagon from afar, and a lobed leaf of cloth near by

@@ -207,7 +207,7 @@ Write `build` as a generator (`*build`) and `yield` in its loops, every half mil
 - Towns plant the same trees. `b.tree(use, x, z, room, sort)` in a plan picks a kind that grows round the town (`trees` in `site.ts`), a fruit tree or a willow, no taller than its kind. One part is a whole tree, with the shape `tree-<kind>` and the material `tree`. `settlements/trees.ts` has the rules, and `pool.ts` draws it in the same four shapes as the woods do.
 - For a new kind: add its name and plan in `species.ts`, its three colours (leaves, the leaves of some, bark) to `trees` in every style, and its share in `world/trees.json`.
 - No wild tree or plant stands on a road, in a river or in a lake: `src/trees/clear.ts` knows their edges to the foot, from `world.json`.
-- What grows at the foot of the trees and in open country is `src/layers/undergrowth/`: grass, flowers, ferns, brambles, bushes, reeds and fallen leaves, cut in `src/trees/herbs.ts` in three levels like the trees. All of it keeps its true size. The lattice has ranks: the many of the lowest show for some sixty feet, and each rank above has a quarter as many and shows twice as far, to about a thousand feet. Each plant rises out of the ground by its own distance, so nothing is swapped and no edge shows. Tilled ground belongs to the farmland, and towns to themselves.
+- What grows at the foot of the trees and in open country is `src/layers/undergrowth/`: grass, flowers, ferns, brambles, bushes, reeds and fallen leaves, cut in `src/trees/herbs.ts` in three levels like the trees. All of it keeps its true size. The lattice has ranks: the many of the lowest show for some sixty feet, and each rank above has a quarter as many and shows twice as far, to about a thousand feet. Each plant rises out of the ground by its own distance, so nothing is swapped and no edge shows. On tilled ground crops grow in its place (see Farmland), and towns keep to themselves.
 - `world/undergrowth.json` says what share of each kind of ground has which plants, and which regions differ, with chapters where the books speak of it. `src/trees/meadow.ts` turns it into the plant for a place. A new herb needs its cut in `herbs.ts`, three colours in `herbs` in every style, and a share there.
 
 ## Farmland
@@ -217,6 +217,9 @@ Write `build` as a generator (`*build`) and `yield` in its loops, every half mil
 - It runs in the terrain's workers, for every tile, and lies in the byte of the trees (`packGrowth`). `terrain.cover(p).tilled` gives it back, and `trees` is 0 in a field that is worked.
 - `src/farmland/plots.ts` cuts the whole world into fields of about 6 acres, and `shader.ts` does the same on the graphics card. They must agree to the last bit: change both together. A field is worked when the ground there is tilled by more than its own `threshold`. What grows in it follows from its land and its own number, as does what stands on each line between two.
 - The colours are `crops` in the style pack. Woven draws fields from near by, parcels of eight or so from a mile or two up, and above that a quilt whose pieces join into ever larger ones.
+- What stands in the fields is `src/farmland/standing.ts`: hedges, stone walls and rail fences on the lines that the ground paints, orchards, olive groves, hedgerow trees, haycocks and grazing beasts. All of it follows from the place alone. `src/layers/farmland/` shows it. Each thing rises out of the ground when it is a few pixels tall, by its own distance, so low things show for some 1,500 feet and trees for most of a mile. The beasts round the camera are also in `src/farmland/herds.ts`, for a layer that moves them. Shapes are in `stock.ts`, cut in three levels like the trees, with three colours each in `stock` in every style.
+- The crops grow in the undergrowth layer, on its lattice: `tuftAt` moves a plant into its row and keeps lanes and the strip round a field clear. Plants in rows show for some 250 feet, as a few of them far apart look like shrubs.
+- Nothing stands in the fields inside a great city yet, only on the ground's cloth, because a city's outline does not say where its open land is.
 - `keepClear` keeps fields off ground that a place drawn by hand has other plans for.
 
 ## Traffic
@@ -239,6 +242,14 @@ On the roads a second layer, `wayfarers.ts`, moves merchants' trains, farm carts
 - `teams.ts` draws each sort as one rigid shape. `aMove` says which corners are on a leg or a wheel, and the shader moves those by how far the wheels have rolled.
 - On a bridge everybody goes by the deck under the middle of the road, where the ground is the river bed. There they are lifted and pulled towards the eye a little more than the bridge (`PULL`, `LIFT`), or it paints over them. Near the ground the road is the ground itself, so elsewhere they stand on it as they are. From about a mile up all are lifted, before the road lines of the far view come in (`HIGH`).
 - After a change of roads, towns or `roads`: `BAKE=public/world npx vitest run src/layers/traffic`.
+
+## Animals
+
+`src/layers/animals` draws herds that graze, look up, walk on, lie down and sleep at night.
+
+- `homes.ts` lists the herds of places that are laid out by hand: the animal, how many, the ground they keep to, and how often they do what. Add a herd there, never as parts of a layout. Say in the comment what the books tell and what is ours.
+- `mind.ts` is pure and decides what each animal does next. It changes gait only at the end of a round and by way of standing, keeps animals apart and off ground that `free` refuses, and walks them at the pace of their legs.
+- Only the one place near the camera has its herds, and they go again when it is left.
 
 ## Journeys
 
