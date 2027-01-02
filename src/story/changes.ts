@@ -148,6 +148,9 @@ export const SUBJECTS: Record<string, Subject> = {
   selean: { place: 'selean', turns: [
     { from: at('TFoH', 23), is: 'burnt', what: 'Selean has been destroyed by the Shaido, and so have the farms on its hills.', basis: 'book', why: 'That its houses burned as those of Taien did is inferred.', src: book('TFoH', 23, 43) },
   ] },
+  'farms-shaido': { place: 'selean', first: 'gone', turns: [
+    { from: at('TFoH', 24), is: 'burnt', what: 'The Shaido are moving west from Selean and laying the country waste as they go. Farms and villages stand burned out on both sides of their way to Cairhien.', basis: 'book', why: 'Which farms were spared, and how far to each side the Shaido ranged, is a guess.', src: book('TFoH', 24, 43) },
+  ] },
   eianrod: { place: 'eianrod', turns: [
     { from: at('TFoH', 31), is: 'shells', what: 'Nobody lives in Eianrod any more. The Houses fought over the town until most of its fine marble buildings were burned out.', basis: 'book', why: 'It was empty before anyone in the novels came to see it. The map waits until it is told.', src: book('TFoH', 31) },
   ] },
@@ -189,6 +192,9 @@ export const SUBJECTS: Record<string, Subject> = {
   'fal-dara': { place: 'fal-dara', turns: [
     { from: at('AMoL', 13), is: 'burning', what: 'The people of Fal Dara have been sent south, and its own soldiers have set the city on fire, so that the Trollocs will find nothing to eat.', basis: 'book', src: book('AMoL', 13, 16) },
     { from: at('AMoL', 24), is: 'burnt', basis: 'guess', why: 'No book says when the fires went out.', src: [] },
+  ] },
+  'farms-shienar': { place: 'fal-dara', first: 'gone', turns: [
+    { from: at('AMoL', 13), is: 'burnt', what: 'The farmland of Shienar is being burned before the Trollocs reach it, and its people are on the road to Tar Valon.', basis: 'book', why: 'We burn it between Fal Dara and Fal Moran, the way the Trollocs come. How much was left standing is a guess.', src: book('AMoL', 13) },
   ] },
   'fal-moran': { place: 'fal-moran', turns: [
     { from: at('AMoL', 13), is: 'burning', what: 'Fal Moran has been burned by its own side. The smoke can be seen from far down the Mora.', basis: 'book', src: book('AMoL', 13, 16) },

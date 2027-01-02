@@ -104,6 +104,8 @@ export interface Setting {
   roads: number[];
   /** The map's date: when the story begins, if not given. */
   now?: When;
+  /** What an army has done to it, for a village without a name. Towns have theirs in story/towns.ts. */
+  fate?: Fate;
   /** The roads themselves, as the map draws them, from the one point nearest to the middle of town outwards. */
   arms?: readonly Arm[];
   /** True where nothing can stand: rivers, sea, another model's ground. */
@@ -738,7 +740,7 @@ export function planTown(place: Place, set: Setting): Town {
 /** The plan in small steps, so that laying out a city never holds up a frame. */
 export function* planSteps(place: Place, set: Setting, R = radiusFt(place)): Generator<void, Town> {
   const town = yield* layOut(place, set, R);
-  town.empty = place.type === 'ruin' || !LIVES.has(statusOf(place, set.now)) || place.culture === 'shadow';
+  town.empty = place.type === 'ruin' || !LIVES.has(set.fate?.is ?? statusOf(place, set.now)) || place.culture === 'shadow';
   if (!town.empty) yield* employ(town, hashText(`${place.id} trades`), place.type === 'fortress' ? IN_A_FORT : undefined);
   return town;
 }
@@ -747,7 +749,7 @@ function* layOut(place: Place, set: Setting, R: number): Generator<void, Town> {
   const rng = seeded(hashText(place.id)), ruined = place.type === 'ruin' || place.status === 'ruined' || place.status === 'destroyed';
   const plots: Plot[] = [], b = new Builder(rng, set, R * (isDrawn(place) || charts[place.id]?.across ? 2.2 : 1.45)), done = (streets: Street[] = [], urban = false, stand?: P2, inner?: (x: number, z: number) => boolean, markets?: readonly Market[]): Town => ({ markets: markets?.map((m) => { const stones = stonesIn(place, SQUARE); return { ...m, way: !urban ? undefined : stones && !SOFT.has(m.sells!) ? Way.Paved : Way.Trodden, stone: lightOf(stones) }; }), radius: R, parts: mixed(b.parts, rng), details: b.details, homes: b.homes, streets: madeOf(place, streets, inner), stone: lightOf(stonesIn(place, SQUARE)), lanes: b.lanes.map((l) => (l.way === Way.Paved && l.stone === undefined ? { ...l, ...madeOf(place, [{ ...l, canal: false }], inner)[0] } : l)), pits: b.pits, blocked: set.blocked, trees: set.trees, free: (x, z, w, d, turn) => b.ground.free(x, z, w, d, turn), urban, beds: urban, stand, named: plots });
 
-  const fate = fateOf(place.id, set.now);
+  const fate = set.fate ?? fateOf(place.id, set.now);
   b.shells = !!fate.walls;
   b.burning = fate.where ? (x, z) => burnsAt(fate, [x / R, z / R]) : fate.burnt ?? 0;
   if (place.id === 'falme' && stateOf('falme-scars', set.now) === 'as-drawn') b.burning = ROOFLESS;
