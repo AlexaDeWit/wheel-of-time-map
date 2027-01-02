@@ -128,9 +128,10 @@ function listen(x: number, y: number, segments: Float64Array, near: ArrayLike<nu
     // The water beside a point is that of the nearest stretch, and turns gradually into the next one's.
     const weight = 1 / (Math.max(0, off) + 0.2) ** 4;
     sum += water * weight; total += weight;
-    // Only under the water itself: ground beside it that is too coarse for the bank must not be sea.
-    const wide = segments[k + 4] + (segments[k + 5] - segments[k + 4]) * t, deep = water < NEAR_SEA && off + spare < 0 ? TIDE_FT * (1 - water / NEAR_SEA) * Math.min(1, (-off - spare) / (0.2 * wide)) : 0;
-    const side = off <= 0 ? water - 1 - deep : water + BANK_FT + 1 + STEEP * off + STEEPER * off * off + slackFt(off);
+    const wide = segments[k + 4] + (segments[k + 5] - segments[k + 4]) * t, under = -off - spare; // miles in from the true bank
+    const deep = water < NEAR_SEA && under > 0 ? TIDE_FT * (1 - water / NEAR_SEA) * Math.min(1, under / (0.2 * wide)) : 0;
+    // Level ground beside the channel stays above the sea, which would stand over the banks there, and the more so the coarser the tile.
+    const side = off <= 0 ? (under > 0 || segments[k + 4] === 0 ? water - 1 - deep : Math.max(water - 1, 1)) : water + BANK_FT + 1 + STEEP * off + STEEPER * off * off + slackFt(off);
     if (side < high) high = side;
   }
   ask.off = least; ask.bank = total ? sum / total + BANK_FT + RISE * Math.max(0, least) - slackFt(least) : -GONE * 10; ask.high = high;

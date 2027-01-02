@@ -524,7 +524,7 @@ class Field:
                     out[q[0]] = np.maximum(out[q[0]], min(600, 180 + 0.05 * r.path[:, 2].max()) * smooth((3.6 * half - q[1]) / (2.4 * half)) * (1 - known[q[0]]))
             return np.where(s > 0, np.maximum(out * smooth(s / 30 + 0.15), 1), 0)
         told = json.dumps([f for f in features if f["kind"] in ("land", "ground", "river", "range")]
-                          + [[p["type"], p["pos"]] for p in self.places], sort_keys=True).encode()  # places shape the coast
+                          + [[p["type"], p["pos"]] for p in self.places] + [[*m.at, m.coast, m.level] for m in self.mouths.values()], sort_keys=True).encode()  # places shape the coast
         return plains.build_all([plains.Plain(b, relief, courses, 4001 + 17 * k, told) for k, b in enumerate(plains.boxes(self.land_rings))])
 
     def _ground_height(self, x, y, step, weights=None, shore=None):
