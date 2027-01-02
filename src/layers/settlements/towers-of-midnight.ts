@@ -24,7 +24,7 @@ export function* towersOfMidnight(b: Builder): Generator<void, P2> {
   // The trodden yards inside the walls.
   for (let k = -1; k < 12; k++) {
     const [x, z] = k < 0 ? [0, 0] : at(k, RING), across = k < 0 ? 400 : 240;
-    b.add('strip', WORN, Use.Ground, x, z, 0, across, 1, across, 0, 1);
+    b.add('strip', WORN, Use.Ground, x, z, 0, across + 24, 1, across - 24, 0, 1); // longer than wide, or it has no round ends
   }
   yield;
   b.build(standing('towers-of-midnight').filter((p) => p.shape !== 'strip'), 0, 0, 0);
