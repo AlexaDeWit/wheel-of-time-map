@@ -34,7 +34,7 @@ const rings = (line: readonly P[], w: number, where: readonly P[]): Form => {
   return {
     size: [w, h, w], stretch: 2.6, keep: KEEP,
     fine: (m) => { for (const [a, b] of where) ring(m.at(1), a, b, FINE, 0.28); },
-    plain: (m) => { for (const [a, b] of where) { const [r, y] = along(line, a), [s, z] = along(line, b); m.at(1).lathe([[r + 0.45, y], [s + 0.45, z]], FEW); } },
+    plain: (m) => { for (const [a, b] of where) { const [r, y] = along(line, a), [s, z] = along(line, b); m.at(1).lathe([[r - 0.3, y], [(r + s) / 2 + 0.6, (y + z) / 2], [s - 0.3, z]], FEW); } },
   };
 };
 /** What is left of a dome that came down: part of its shell, standing in the heap. */

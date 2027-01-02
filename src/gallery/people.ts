@@ -124,6 +124,6 @@ async function start() {
     if (stats.frames % 12 === 0) out.value = `${stats.people.toLocaleString('en')} people in view · ${Math.round(stats.triangles).toLocaleString('en')} triangles · ${crowd.stats.calls} draw calls`;
   });
   show(items.find((i) => i.id === params.get('item')) ?? now);
-  Object.assign(window, { __map: { ctx: { renderer }, stats }, __gallery: { items: items.map((i) => i.id), view, show: (id: string) => show(items.find((i) => i.id === id)!), middle: () => middle } });
+  Object.assign(window, { __map: { ctx: { renderer }, stats }, __gallery: { items: items.map((i) => i.id), view, show: (id: string) => show(items.find((i) => i.id === id)!), middle: () => middle, box: () => { const who = now.who(), xs = who.map((q) => q.x), zs = who.map((q) => q.z); return [Math.min(...xs) - 1.6, 0, Math.min(...zs) - 1.6, Math.max(...xs) + 1.6, 6.4, Math.max(...zs) + 1.6]; } } });
 }
 void start();
