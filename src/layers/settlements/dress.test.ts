@@ -31,8 +31,8 @@ it('takes the materials the books give one town', () => {
   expect(bodies).not.toContain('whitestone');
 });
 it.each([['baerlon', 'town', 1], ['caemlyn', 'city', 1], ['whitebridge', 'town', 0]])('scrawls the Dragon’s Fang on a few doors, or none: %s', (id, type, least) => {
-  // so few have one that fifty houses can miss them all
-  const parts = near(lay(place('andoran', type, id)), 600), marks = parts.filter((p) => p.shape === 'common:dragons-fang').length;
+  // Of Caemlyn's doors 1 in 40 is marked: enough of them that chance can't leave none.
+  const parts = near(lay(place('andoran', type, id)), 250), marks = parts.filter((p) => p.shape === 'common:dragons-fang').length;
   expect(marks).toBeGreaterThanOrEqual(least);
   expect(marks).toBeLessThanOrEqual(least * parts.filter((p) => p.shape === 'body').length / 8);
-}, 30_000);
+});

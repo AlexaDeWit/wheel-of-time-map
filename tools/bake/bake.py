@@ -29,6 +29,7 @@ N = 259
 OFFSET = 20000
 WHOLE_WORLD = 3   # every tile exists down to here
 ALL_LAND = 4      # and every tile with land in it down to here
+ISLES = 6         # and those with the small islands of the open sea, which are a few miles wide, down to here
 
 
 # ------------------------------------------------------------ reading
@@ -45,7 +46,7 @@ def near_coast(geometry, places):
 
 def coast_tag(geometry, places, lines):
     """What coasts.json was drawn from, so that a stale one is noticed."""
-    told = [[f for f in geometry if f["kind"] in ("land", "river", "range", "cliff")],
+    told = [[{k: v for k, v in f.items() if k not in ("spurs", "bare")} for f in geometry if f["kind"] in ("land", "river", "range", "cliff")],
             [[p["type"] == "island", p["pos"]] for p in near_coast(geometry, places)], [ln["points"] for ln in lines if ln["type"] == "road"]]
     return hashlib.sha256(json.dumps(told, sort_keys=True).encode()).hexdigest()[:16]
 
@@ -66,6 +67,7 @@ def load_world(root):
         for f in w["features"]:
             if f["kind"] == "land" and f["id"] in coasts["rings"]:
                 f["shores"] = coasts["rings"][f["id"]]
+    w["isles"] = read(skeleton / "isles.json", {}).get("isles", [])
     w["cities"] = read(root / "cities.json", {})
     # Names and sources of rivers, which geometry.json leaves to the research records.
     w["records"] = {f["id"]: f for f in read(skeleton / "merged.json", {"features": []})["features"]}
@@ -92,9 +94,10 @@ def load_world(root):
 
 def build_field(w):
     eq = w["meta"].get("equatorY", -3040)
-    base = Field(w["features"], w["places"], eq, w["cities"])
+    roads = [ln["points"] for ln in w["lines"] if ln["type"] == "road"]
+    base = Field(w["features"], w["places"], eq, w["cities"], w["isles"], roads)
     at = {p["id"]: p["pos"] for p in w["places"]}
-    spots = [(*at[s["placeId"]], s["radiusMiles"], Field(w["features"] + extra, w["places"], eq, w["cities"])) for s, extra in w["spots"]]
+    spots = [(*at[s["placeId"]], s["radiusMiles"], Field(w["features"] + extra, w["places"], eq, w["cities"], base.isles, roads)) for s, extra in w["spots"]]
     return base, Layered(base, spots)
 
 
@@ -184,12 +187,14 @@ def touches(ring, x0, y0, x1, y1):
     return False
 
 
-def wanted(z, tx, ty, land, areas, spots, meta):
+def wanted(z, tx, ty, land, areas, spots, meta, isles=None):
     size = ROOT / 2 ** z
     box = (tx * size, ty * size, (tx + 1) * size, (ty + 1) * size)
     if box[2] <= X_MIN or box[0] >= X_MIN + LAP or box[3] <= meta["yMin"] or box[1] >= meta["yMax"]:
         return False
     if z <= WHOLE_WORLD or (z <= ALL_LAND and land):
+        return True
+    if z <= ISLES and isles and isles.touches(*box):  # coarser tiles don't show the small ones
         return True
     for x, y, r, deepest in spots:
         for dx in (-LAP, 0, LAP):
@@ -242,6 +247,10 @@ def world_json(w, base, world, meta, tiles):
         n = nth[f["id"]] = nth.get(f["id"], 0) + 1
         lines.append({"id": f"coast-{f['id']}" + (f"-{n}" if n > 1 else ""), "name": f.get("name", f["id"]), "type": "coast", "importance": 1,
                       "confidence": f.get("confidence", "low"), "points": [[*rounded(p, 1), 0, 0] for p in curves.simplify(ring, 1.0)]})
+    for isle in base.isles.all:  # no name: nobody in the books gives them one
+        for n, ring in enumerate(isle.rings):
+            lines.append({"id": f"coast-wild-{isle.id}" + (f"-{n + 1}" if n else ""), "name": "", "type": "coast", "importance": 5,
+                          "confidence": "low", "stated": False, "points": [[*rounded(p, 2), 0, 0] for p in curves.simplify(ring, min(0.15, 0.05 * np.ptp(ring, axis=0).max()))]})
     for ln in w["lines"]:
         if ln["type"] in ("river", "coast"):
             continue
@@ -296,7 +305,7 @@ def main(argv=None):
     tiles, size, z = {}, 0, 0
     with mp.get_context("fork").Pool(a.jobs) as pool:
         while todo and z <= a.max_zoom:
-            batch = [t[:3] for t in todo if wanted(*t, w["areas"], spots, meta)]
+            batch = [t[:3] for t in todo if wanted(*t, w["areas"], spots, meta, base.isles)]
             todo, bytes_here = [], 0
             for (_, tx, ty), tag, n, land in pool.imap_unordered(_bake, batch):
                 tiles[f"{z}/{tx}/{ty}"] = tag

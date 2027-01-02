@@ -221,7 +221,12 @@ class Skeleton:
                 path = [r1(p) for p in pts]
             f = self.f.get(i)
             hills = i.endswith("-hills") or (f and f["type"] == "hills")
-            self.geo(i, "range", type="hills" if hills else "mountains", path=path, **({} if f else {"note": D.RANGE_NOTES[i]}))
+            more = {} if f else {"note": D.RANGE_NOTES[i]}
+            if not hills and (much := D.SPURS_OF.get(i, D.SPURS)):
+                more["spurs"] = list(much) if isinstance(much, tuple) else [much, much]
+            if i in D.BARE:
+                more["bare"] = [{"pos": p, "miles": r} for p, r in D.BARE[i]]
+            self.geo(i, "range", type="hills" if hills else "mountains", path=path, **more)
         for i, (h, r) in D.PEAKS.items():
             self.geo(i, "peak", pos=r1(self.pos[i]), elevFt=h, radiusMiles=r)
         for k, (x, y, h, r) in enumerate(D.VOLCANOES):

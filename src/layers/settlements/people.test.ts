@@ -11,4 +11,4 @@ it.each(Object.entries(TOLD))('has houses enough in %s for its people', (id, [cu
   const houses = planTown(place, { roads: [0.3, 2, 4], blocked: () => false }).homes.reduce((n, h) => n + h.count, 0);
   expect(people / houses, 'people to a house').toBeGreaterThan(3.5);
   expect(people / houses, 'people to a house').toBeLessThan(8);
-}, 60_000);
+});
