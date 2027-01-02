@@ -46,6 +46,30 @@ export const lian: Building = {
 
 /** How much higher each level is, and how far back. A roof comes out just below the next level's floor. */
 const RISE = 13.5, STEP = 29, LEVELS = 5;
+export const LEVEL = { rise: RISE, depth: STEP };
+export interface Slope { width: number; levels: number; /** Feet of cliff over the highest level. */ above: number; /** How far the ledges reach back into the rock behind the last one. */ rear: number }
+/** Roofs up a canyon wall. The foot of it all is at z = 0, and it goes up towards -z. */
+export function slope(b: Raise, { width, levels, above, rear }: Slope) {
+  const W = width, floor = (k: number) => -20 - k * STEP; // the front edge of level k
+  b.put('strip', DUST, 0, 0.05, -10, { size: [W, 0.1, 34], seen: 0, shade: 0.95 });
+  const path = [34, 22, 36, 24, 37], end = floor(levels) - rear;
+  for (let k = 0; k < levels; k++) {
+    const up = b.from(0, k * RISE, 0), z = floor(k), next = z - STEP;
+    if (k) b.put('terrace', ROCK, 0, 0, (z + end) / 2, { size: [W, k * RISE, z - end], seen: 0, shade: GRAY * (k % 2 ? 1 : 0.94) });
+    const x = path[k % path.length] * (k % 10 < 5 ? 1 : -1);
+    if (k < levels - 1) up.put('steps-carved', ROCK, x, 0, next + 6.6, { size: [6, RISE, 13.2], seen: 0, shade: GRAY * 1.15 });
+    up.from(x, 0, z - 8).put('flags', ROCK, 0, 0, 0, { shade: GRAY * 1.25 });
+    // Houses on both sides of the path, now and then an open bed.
+    for (const [from, to] of [[-W / 2 + 2, x - 7], [x + 7, W / 2 - 2]]) for (let at = from; to - at > 24;) {
+      const left = to - at, w = left < 50 ? left : b.between(35, 46), mid = at + w / 2, deep = STEP - 6; at += w + 1.5;
+      if (k > 0 && b.rng() < 0.2) { garden(up, w - 3, deep - 6, 0, mid, z - 13); up.from(mid, 0, z - 1).bays('rim', CLAY, w - 2, 0, { shade: 0.95 }); continue; }
+      const body = b.rng() < 0.58 ? CLAY : ROCK, box = { w, deep, h: b.between(10.4, 11.6) }, house = up.from(mid, 0, z - 5 - deep / 2), s = shell(house, box, { body, hidden: true, tight: true }), door = face(house, s, box, body, { side: false });
+      if (b.rng() < 0.4) jars(b, s.front, door + 5, 1 + Math.floor(b.rng() * 2));
+    }
+    for (const [x0, x1] of [[-W / 2, x - 3], [x + 3, W / 2]]) if (k < levels - 1) up.from((x0 + x1) / 2, 0, next).bays('rubblework', ROCK, x1 - x0, 0, { size: [undefined, RISE], shade: GRAY * 1.1 });
+  }
+  if (above) cliffs(b.from(0, (levels - 1) * RISE, 0), W, above, 0, floor(levels) + 1);
+}
 export const climb: Building = {
   id: 'cold-rocks-climb', name: 'Roofs up the canyon wall', place: 'cold-rocks-hold', ground: [176, 212], sign: null,
   says: [
@@ -53,26 +77,5 @@ export const climb: Building = {
     SAYS.walls, SAYS.roof, SAYS.strange, SAYS.windows, { what: 'The paths are narrow and paved with small stones, and some of the steeper are carved in steps.', basis: 'book', src: TSR50 },
     SAYS.ledges, SAYS.cells, { what: 'A stretch of five levels, with this many houses in these places.', basis: 'guess', why: 'It shows how a hold is put together. No stretch of it is described house by house, and the real climb has more levels.' },
   ],
-  build(b) {
-    const W = 172, front = 88, floor = (k: number) => front - 20 - k * STEP; // the front edge of level k
-    b.put('strip', DUST, 0, 0.05, front - 10, { size: [W, 0.1, 34], seen: 0, shade: 0.95 });
-    const path = [34, 22, 36, 24, 37];
-    for (let k = 0; k < LEVELS; k++) {
-      const up = b.from(0, k * RISE, 0), z = floor(k), next = z - STEP;
-      if (k) b.put('terrace', ROCK, 0, 0, (z - 80) / 2, { size: [W, k * RISE, z + 80], seen: 0, shade: GRAY * (k % 2 ? 1 : 0.94) });
-      const x = path[k];
-      if (k < LEVELS - 1) up.put('steps-carved', ROCK, x, 0, next + 6.6, { size: [6, RISE, 13.2], seen: 0, shade: GRAY * 1.15 });
-      up.from(x, 0, z - 8).put('flags', ROCK, 0, 0, 0, { shade: GRAY * 1.25 });
-      // Houses on both sides of the path, now and then an open bed.
-      for (const [from, to] of [[-W / 2 + 2, x - 7], [x + 7, W / 2 - 2]]) for (let at = from; to - at > 24;) {
-        const left = to - at, w = left < 50 ? left : b.between(35, 46), mid = at + w / 2, deep = STEP - 6; at += w + 1.5;
-        if (k > 0 && b.rng() < 0.2) { garden(up, w - 3, deep - 6, 0, mid, z - 13); up.from(mid, 0, z - 1).bays('rim', CLAY, w - 2, 0, { shade: 0.95 }); continue; }
-        const body = b.rng() < 0.58 ? CLAY : ROCK, box = { w, deep, h: b.between(10.4, 11.6) }, house = up.from(mid, 0, z - 5 - deep / 2), s = shell(house, box, { body, hidden: true, tight: true }), door = face(house, s, box, body, { side: false });
-        if (b.rng() < 0.4) jars(b, s.front, door + 5, 1 + Math.floor(b.rng() * 2));
-      }
-      for (const [x0, x1] of [[-W / 2, x - 3], [x + 3, W / 2]]) if (k < LEVELS - 1) up.from((x0 + x1) / 2, 0, next).bays('rubblework', ROCK, x1 - x0, 0, { size: [undefined, RISE], shade: GRAY * 1.1 });
-    }
-    cliffs(b.from(0, (LEVELS - 1) * RISE, 0), W, 130, 0, floor(LEVELS) + 1);
-    b.put('boulder', ROCK, -58, 0, front - 2, { size: [18, 6, 13], turn: 0.3, seen: 0, shade: GRAY * 1.1 });
-  },
+  build(b) { slope(b.from(0, 0, 88), { width: 172, levels: LEVELS, above: 130, rear: 3 }); b.put('boulder', ROCK, -58, 0, 86, { size: [18, 6, 13], turn: 0.3, seen: 0, shade: GRAY * 1.1 }); },
 };

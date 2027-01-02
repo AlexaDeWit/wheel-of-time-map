@@ -11,7 +11,7 @@ import { charts, laid, rim, type Chart } from './charts';
 import { emondsField } from './emonds-field';
 import type { Species } from '../../trees/species';
 import { grownTo, kindFor, type Sort } from './trees';
-import { CROPS, cultureOf, GRASS, GROUND, kits, own, PAVING, type Kit, type Look, type Mark, type Mat } from './kits';
+import { cultureOf, GRASS, GROUND, kits, own, PAVING, type Kit, type Look, type Mark, type Mat } from './kits';
 export type { Mat };
 import { EAVES, FLOOR, SEEN, THICK, Use, USES, walk, YARD, type P2 } from './basics';
 export { EAVES, FLOOR, THICK, Use, USES, walk, YARD, type P2 };
@@ -30,6 +30,7 @@ import type { Shape } from './shapes';
 import { choose, dressOf, houseOf, isAlone, keep, kindOf, tonesOf, within, type Dress } from './dress';
 import type { House, Placed } from '../../kits/format';
 import { Way } from '../../core/ways';
+import { hold } from './hold';
 import { digMoat, type Pit } from './moat';
 import type { Lane } from './paint';
 
@@ -517,27 +518,6 @@ export function* floor(b: Builder, R: number, edge: (a: number) => number, reach
   } }
 }
 
-function hold(b: Builder, kit: Kit, R: number) {
-  // Two rock faces with a strip of green between, open at one end by a narrow cleft.
-  const turn = b.rng() * Math.PI, c = Math.cos(turn), s = Math.sin(turn), at = (u: number, v: number): P2 => [u * c - v * s, u * s + v * c];
-  const wide = (u: number) => R * 0.2 * (0.35 + 0.65 * Math.sqrt(Math.max(0, 1 - (u / R) ** 2))), rock = kit.body[1];
-  for (const side of [-1, 1]) {
-    for (let i = 0; i < 13; i++) {
-      const u = -R + (i / 12) * 2 * R, [x, z] = at(u, side * (wide(u) + R * 0.22 + b.rng() * R * 0.05));
-      b.add('crag', rock, Use.Mark, x, z, b.rng() * 6, R * b.between(0.24, 0.36), R * b.between(0.14, 0.24), R * b.between(0.24, 0.3));
-    }
-    for (let tier = 0; tier < 4; tier++) for (let u = -R * 0.86; u < R * 0.86; u += b.between(40, 70)) {
-      if (b.rng() < 0.25 + tier * 0.1) continue;
-      const [x, z] = at(u, side * (wide(u) + tier * 34)), w = b.between(...kit.front);
-      b.add('block', b.pick(kit.body), Use.House, x, z, turn + b.between(-0.1, 0.1), w, 12 + tier * 20, kit.depth);
-    }
-  }
-  for (let u = -R * 0.8; u < R * 0.8; u += 105) for (const v of [-0.45, 0.45]) {
-    const [x, z] = at(u, v * wide(u));
-    b.add('field', b.pick(CROPS), Use.Field, x, z, turn, 92, 5, wide(u) * 0.7, 1);
-  }
-}
-
 /** A stedding, as src/layers/settlements/stedding.ts lays it out. */
 function* stedding(b: Builder, place: Place, R: number): Generator<void, Laid> {
   const seed = hashText(place.id);
@@ -633,7 +613,7 @@ export function* planSteps(place: Place, set: Setting, R = radiusFt(place)): Gen
   if (place.id === 'tar-valon') { const { streets, ...rest } = yield* tarValon(b, kit, R, plots); return { ...done(streets, true), ...rest, free: () => false, blocked: () => false }; }
   if (isDrawn(place)) { const stand = yield* drawn[place.id](b, kit); return done([], false, stand ?? undefined); }
   if (isStedding(place)) { const { stand, streets, clear } = yield* stedding(b, place, R); return { ...done(streets, false, stand), clear }; }
-  if (kit.layout === 'hold' && !ruined) { hold(b, kit, R); return done(); }
+  if (kit.layout === 'hold' && !ruined) { const { stand, streets } = yield* hold(b, place.id, hashText(place.id), R * 1.4); return done(streets, false, stand); }
   if (place.type === 'inn') {
     house(b, kit, kit, 0, 0, 0, 76, 40, 3, Use.Mark); house(b, kit, kit, 58, 44, Math.PI / 2, 60, 28, 1, Use.House); house(b, kit, kit, -52, 50, Math.PI / 2, 44, 24, 1, Use.House);
     return done();
