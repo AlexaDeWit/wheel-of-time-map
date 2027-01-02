@@ -16,16 +16,16 @@ def P(i, dx=0.0, dy=0.0, *rest):
 # Places whose own statements leave them loose, set where the drawn rivers and roads need them.
 MOVE = {
     # Ruins that the books only tell of in passing.
-    "caemlyn-road-hill-fort": ([-991, -461], "Perrin and Egwene pass it on foot in their first days east of the Arinelle, before Elyas finds them.", 40),
-    "leaning-tower-oak": ([-972, -468], "Perrin and Egwene pass it on foot some time after the hill fort.", 40),
-    "hardan-manor": ([523, 385], "The Hunt comes to it on the day it crosses the upper Erinin, a little way south of the river.", 45),
-    "portal-stone-hardan": ([518, 372], "The Hunt camps here early, on the day it crosses the upper Erinin and passes the dead manor.", 45),
-    "tremonsien-statue": ([270.9, -217.4], "On the way down from Kinslayer's Dagger, not far short of Tremonsien. Rand sees it at sunset and reaches the village that evening.", 36),
+    "caemlyn-road-hill-fort": ([-991, -461], "In the forest a few days' walk east of the Arinelle. Which hill isn't told.", 40),
+    "leaning-tower-oak": ([-972, -468], "In the same forest as the hill fort, and further east.", 40),
+    "hardan-manor": ([523, 385], "Less than a day's ride south of the upper Erinin.", 45),
+    "portal-stone-hardan": ([518, 372], "Less than a day's ride south of the upper Erinin, a little beyond the dead manor.", 45),
+    "tremonsien-statue": ([270.9, -217.4], "On the way down from Kinslayer's Dagger, an evening's ride short of Tremonsien.", 36),
     "coremanda-arch": ([-231.2, -722], "In sight of the road from Caemlyn to Tar Valon. How far along the road isn't told.", 60),
-    "mountains-of-mist-ruins": ([-1312, -1003], "In the high valleys near the camp where Perrin spends a winter, some days north of Jarra.", 60),
+    "mountains-of-mist-ruins": ([-1312, -1003], "In high valleys some days north of Jarra.", 60),
     "shiotan-queen": ([-856, -1628], "On the way up to a pass from a high valley at the east end of the Venir Mountains, which run on west almost to Ebou Dar.", 40),
-    "altara-column-forest": ([-1042.5, -1691.6], "On the track by which Elayne rides to the Kin's farm, some way before she gets there.", 15),
-    "altara-statue-head": ([-905, -1215], "Egwene passes it by night on her way from Cairhien to Salidar, after she has passed Caemlyn. We read the forested hills as those of northern Altara.", 150),
+    "altara-column-forest": ([-1042.5, -1691.6], "On the track from Ebou Dar's side to the farm in the hills, some way before it.", 15),
+    "altara-statue-head": ([-905, -1215], "Somewhere in forested hills between Caemlyn and the far side of Altara. We read them as those of northern Altara.", 150),
     "maredo-stone-face": ([-417, -1813], "In the hills past the marsh, some hours' ride by night from Illian.", 20),
     "shadar-logoth-waygate": ([-1047.8, -444.4], "On one of the great squares of Shadar Logoth."),
     "al-thor-farm": ([-1228.3, -602], "The farm lies in the Westwood, a cart ride west of Emond's Field, among woods not far off the Quarry Road. Perrin, riding north, crosses the road before he reaches it, so it should stand on the north side. No distance from the village is told. About six miles fits Rand dragging his father to the village within one night.", 5),
@@ -649,7 +649,7 @@ FILLS = {
     ],
     "shadar-logoth": [
         ("How large the city is, the line of its walls, the plan of its streets, and every palace without a name.",
-         "The books never give its size. The hole that later takes its place is about three miles across, so we keep the walls well inside that. They tell of walls, a gate, broad streets and about a dozen places, but not of how these lie to each other.", None),
+         "The books never give its size. Two miles across is our choice for a capital of its time. They tell of walls, a gate, broad streets and about a dozen places, but not of how these lie to each other.", None),
     ],
     "river-kings": [
         ("How many rulers there are, and how wide the river is between them.", "The books give half a mile of them on both banks, each a hundred feet high.", None),
@@ -661,7 +661,7 @@ FILLS = {
         ("Where the stumps of columns and the worked stones lie among the trees.", "The books tell of scraps of some grand building and of a stone sword that stands in the ground.", None),
     ],
     "tremonsien-statue": [
-        ("How far the digging has come when the story opens. The pit is drawn as banks of earth round the giant, and not as a hole.", "When Rand comes by, a few months later, hundreds of men have taken whole hills away. Work on that scale must have begun before the story does.", None),
+        ("How far the digging has come when the story opens. The pit is drawn as banks of earth round the giant, and not as a hole.", "The books never say when the digging began. We take it to be under way already, because so large a thing takes long to uncover.", None),
     ],
     "tar-valon": [
         ("The lanes between the avenues, every ordinary house, and the yards behind them. Lanes follow the shore and houses stand in rows.",
