@@ -4,16 +4,16 @@ import type { Biome, Role, StylePack } from '../../contracts';
 import { solidMaterial } from '../../core/shader';
 import fontUrl from './almendra.woff2?url';
 import { banners, blight, crops, ground, herbs, roles, stock, trees } from './palette';
-import { lightFrom, shades, solid, uniforms } from './shade';
+import { crystal, lightFrom, shades, solid, uniforms } from './shade';
 import { sun } from './sun';
-import { winter } from './winter';
+import { weather, winter } from './winter';
 
 const materials = new Map<string, Material>();
-function material(role: Role, { tint, place }: NonNullable<Parameters<StylePack['material']>[1]> = {}): Material {
-  const key = `${role}|${tint ?? ''}`, known = place ? undefined : materials.get(key);
+function material(role: Role, { tint, place, snowy }: NonNullable<Parameters<StylePack['material']>[1]> = {}): Material {
+  const key = `${role}|${tint ?? ''}|${snowy ?? ''}`, known = place ? undefined : materials.get(key);
   if (known) return known;
   const { dyes, share } = roles[role], first = new Color(tint ?? dyes[0]), second = tint ? first.clone().multiplyScalar(0.84) : new Color(dyes[1]);
-  const m = solidMaterial(solid(first, second, share, role === 'glow'), { place, doubleSided: role === 'sail' });
+  const m = solidMaterial(role === 'crystal' ? crystal(first) : solid(first, second, share, role === 'glow', snowy), { place, doubleSided: role === 'sail' });
   if (!place) materials.set(key, m);
   return m;
 }
@@ -22,7 +22,7 @@ const woven: StylePack = {
   id: 'woven', name: 'Woven', sun, uniforms, shade: shades, material,
   biomeColor: Object.fromEntries(Object.entries(ground).map(([b, d]) =>
     [b, `#${new Color(d[0]).lerp(new Color(d[1]), 0.4).getHexString()}`])) as Record<Biome, string>,
-  trees, crops, herbs, stock, winter, blight, dyes: banners,
+  trees, crops, herbs, stock, winter, weather, blight, dyes: banners,
   roads: { color: roles.road.dyes[0] },
   css: {
     '--ui-bg': '#26101e', '--ui-text': '#f7e6c6', '--ui-muted': '#cdb194', '--ui-accent': '#e6b354', '--ui-border': '#6b4550',

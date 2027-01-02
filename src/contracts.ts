@@ -216,7 +216,9 @@ export interface ServiceLayer<S> extends Layer { readonly service: S }
 // ---------- Style ----------
 export type Role =
   | 'wall' | 'roof' | 'stone' | 'whitestone' | 'wood' | 'metal' | 'glow'
-  | 'trunk' | 'leaf' | 'road' | 'sail' | 'blighted';
+  | 'trunk' | 'leaf' | 'road' | 'sail' | 'blighted'
+  /** Clear crystal and glass. It is drawn solid, and the style shows in it what would be seen through it. From a brightness of about 1.2 up it shines by itself. */
+  | 'crystal';
 
 /** The dyes of banners. Few and strong, so that a banner is known from far off. */
 export type Dye = 'red' | 'blue' | 'navy' | 'sky' | 'green' | 'pale' | 'gold' | 'white' | 'silver' | 'black';
@@ -234,7 +236,7 @@ export interface StylePack {
    *  places the vertices itself with `place`: then it gets its own, and disposes it.
    *  A style may vary colour from one thing to the next by the placing's `seed`, so that must not change when the
    *  camera moves: never take it from a matrix that is measured from the camera. */
-  material(role: Role, opts?: { tint?: string; place?: Placing }): Material;
+  material(role: Role, opts?: { tint?: string; place?: Placing; /** Snow may lie on it, as on a roof. */ snowy?: boolean }): Material;
   biomeColor: Record<Biome, string>;
   /** What banners are dyed with. `pale` is a light green. */
   dyes: Record<Dye, string>;
@@ -248,6 +250,8 @@ export interface StylePack {
   stock: Record<Stock, readonly [body: string, others: string, accent: string]>;
   /** The same for whatever looks different in a late winter: bare trees, dead grass. */
   winter?: Partial<Record<Species | Herb | Stock, readonly [string, string, string]>>;
+  /** Snow on all that grows, two dyes of autumn leaves, and evergreens that a drought has scorched. */
+  weather?: Record<'snow' | 'gold' | 'rust' | 'sere', string>;
   /** What grows in the Blight, by part, as in src/layers/blight/plants.ts, and the lights that drift over it by night. */
   blight: Record<'blade' | 'sawleaf' | 'leaf' | 'yellow' | 'black' | 'bloom' | 'heart' | 'vine' | 'light' | 'blue' | 'red' | 'stone' | 'gleam', string>;
   roads: { color: string; dash?: [number, number] };

@@ -56,7 +56,8 @@ export const PAINT = 2;
 export const paintOf = (mat: number, shade: number) => mat * 8 + Math.min(7.9, Math.max(0, shade));
 /** Stands in a key for every material that takes a dye: they share one white one. */
 export const DYED = 'dyed';
-const keyOf = (p: Part) => `${p.shape}/${p.mat.includes('|') ? DYED : p.mat}`;
+/** Crystal keeps its own, whatever its dye. */
+const keyOf = (p: Part) => `${p.shape}/${p.mat.startsWith('crystal') ? 'crystal' : p.mat.includes('|') ? DYED : p.mat}`;
 /** Parts that lean with the ground instead of standing upright on it. */
 const LEANS: ReadonlySet<Shape> = new Set<Shape>(['curtain', 'rampart', 'field', 'strip', 'floor']);
 

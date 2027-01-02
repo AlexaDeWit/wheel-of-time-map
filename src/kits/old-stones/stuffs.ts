@@ -9,6 +9,6 @@ export const MOSS: Mat = `stone|${Biome.Grassland}`;
 export const STEEL: Mat = `metal|${Biome.Ice}`, GOLD: Mat = 'metal';
 /** Rock that the Power melted. It glitters like glass. */
 export const GLAZED: Mat = `metal|${Biome.Ice}`, BARE: Mat = 'stone';
-export const CRYSTAL: Mat = `metal|${Biome.Ice}`;
+export const CRYSTAL: Mat = 'crystal';
 export const TURF: Mat = `leaf|${Biome.Grassland}`, MEADOW: Mat = `leaf|${Biome.Hills}`, EARTH: Mat = `road|${Biome.Hills}`, DUST: Mat = `road|${Biome.Desert}`, SNOW: Mat = `whitestone|${Biome.Snow}`, VINE: Mat = 'leaf', BRUSH: Mat = `leaf|${Biome.Steppe}`, WOOD: Mat = `trunk|${Biome.Hills}`;
 export const PLASTER: Mat = 'whitestone', BRICK: Mat = `wall|${Biome.Desert}`, TILE: Mat = `roof|${Biome.BlastedLands}`, RIVER: Mat = `metal|${Biome.Shallows}`;

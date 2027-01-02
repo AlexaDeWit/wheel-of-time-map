@@ -53,11 +53,11 @@ export function worn(b: Raise, wall: Raise, wide: number, high: number, much: nu
 }
 /** A dome on its drum. Gold over its upper part, and a spike or a weathervane on top. */
 export function domed(b: Raise, x: number, y: number, z: number, wide: number, { gold = true, top = 'spike', drum = true }: { gold?: boolean; top?: 'spike' | 'vane'; drum?: boolean } = {}) {
-  const k = wide / 40, high = drum ? 12 * (wide * 0.96 / 36) : 0, up = y + high, size: [number, number, number] = [wide, 33 * k, wide];
+  const k = wide / 40, high = drum ? 12 * (wide * 0.96 / 36) : 0, up = y + high, size: [number, number, number] = [wide, 42 * k, wide];
   if (drum) b.put('drum', PLASTER, x, y, z, { size: [wide * 0.96, high, wide * 0.96], seen: 0 });
   b.put('dome', PLASTER, x, up, z, { size, seen: 0 });
   if (gold) b.put('dome-cap', GOLD, x, up, z, { size, seen: 0 });
-  crown(b, x, up + 32.6 * k, z, Math.min(1.75, Math.max(0.56, k)), top);
+  crown(b, x, up + 41.6 * k, z, Math.min(1.75, Math.max(0.56, k)), top);
 }
 export function crown(b: Raise, x: number, y: number, z: number, k: number, top: 'spike' | 'vane') {
   if (top === 'spike') b.put('spike', GOLD, x, y, z, { size: [2.4 * k, 14 * k, 2.4 * k] });

@@ -12,10 +12,15 @@ export interface Corners { at: Float32Array<ArrayBuffer>; out: Float32Array<Arra
  *  stand there then. `apart` is how far they differ along each side, as a share of its size. */
 export interface Shaped { fine: Corners; plain: Corners | null; apart: [number, number, number] }
 
-function corners({ pos, shade }: Model, [w, h, d]: Form['size']): Corners {
+function corners({ pos, shade, curves }: Model, [w, h, d]: Form['size']): Corners {
   const at = new Float32Array(pos.length);
   for (let i = 0; i < pos.length; i += 3) { at[i] = pos[i] / w; at[i + 1] = pos[i + 1] / h; at[i + 2] = pos[i + 2] / d; }
-  return { at, out: facing(at), shade: new Float32Array(shade) };
+  const out = facing(at);
+  for (const c of curves) for (let i = c.from; i < c.to; i += 3) {
+    const n = c.out([pos[i], pos[i + 1], pos[i + 2]]), long = Math.hypot(n[0] * w, n[1] * h, n[2] * d) || 1;
+    out[i] = (n[0] * w) / long; out[i + 1] = (n[1] * h) / long; out[i + 2] = (n[2] * d) / long;
+  }
+  return { at, out, shade: new Float32Array(shade) };
 }
 /** Which way each triangle faces, for all of its corners. Worked out here because it held up the page when shapes arrived. */
 export function facing(at: Float32Array): Float32Array<ArrayBuffer> {
