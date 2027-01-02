@@ -11088,7 +11088,7 @@
    "name": "Far Madding",
    "kind": "place",
    "type": "city",
-   "look": "The city fills an island in the middle of a lake. High walls with many towers stand all round it, and three flat stone bridges are the only way in, each with a fort on its far shore. The houses are of gray stone under slate.",
+   "look": "The city fills an island in the middle of a lake. High walls with many towers stand all round it, and three broad bridges are the only way in. A fort guards the far end of the northern one, and we give the other two a fort as well. The houses are of gray stone under slate.",
    "importance": 3,
    "pos": [
     -150,

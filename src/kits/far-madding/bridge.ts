@@ -54,7 +54,9 @@ export const bridge: Building = {
   says: [
     { what: 'The bridge is flat, as wide as the road, straight as an arrow and perhaps three quarters of a mile long. Its stone copings would stop a wagon but would hide no attacker.', basis: 'book', src: book(23) },
     { what: 'Tall towers flank the gate, which is strapped with iron. The northern one is the Caemlyn Gate.', basis: 'book', src: book(23, 35) },
-    { what: 'High walls studded with towers go round the whole island. There are two more such bridges.', basis: 'book', src: book(23) },
+    { what: 'High walls studded with towers go round the whole island.', basis: 'book', src: book(23) },
+    { what: 'Three broad bridges are the only way into the city.', basis: 'book', src: [{ book: 'TGS', ch: 44 }] },
+    { what: 'The other two are like this one, and have a fort too.', basis: 'inferred', src: [...book(23), { book: 'TGS', ch: 44 }], why: 'Only the northern one is described.' },
     ...FORT,
     { what: 'The other two lead to the Tear Gate and the Illian Gate.', basis: 'inferred', src: book(22, 23, 32), why: 'Three bridges, and three gates that are named.' },
     { what: 'Ninety low arches on pointed piers. Walls of forty-six feet, and towers of eighty-four at the gate.', basis: 'guess', why: 'How the bridge stands in the lake is not told, and neither are these heights.' },
