@@ -1,4 +1,5 @@
 {
-  "note": "Roads and streets are part of the land now. They bend as one worn path with soft edges, stay whole from eye height to high above, and no longer flicker or tear.",
-  "at": ["emonds-field", "baerlon"]
+  "note": "Roads and streets lie in the land like the worn paths they are, soft at the edges, and hold together whether you walk on them or look down from the clouds.",
+  "at": ["emonds-field", "baerlon"],
+  "release": 29
 }

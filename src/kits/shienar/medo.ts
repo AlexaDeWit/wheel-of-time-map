@@ -36,7 +36,7 @@ export const medo: Building = {
     { what: 'Medo was burned in the Last Battle.', basis: 'book', src: [{ book: 'AMoL', ch: 13 }, { book: 'Companion' }] },
     { what: 'The houses by the water have steep shingled roofs that come down almost to the ground.', basis: 'inferred', src: [{ book: 'TGH', ch: 10 }], why: 'This is how the villages of Shienar are built elsewhere. The houses of Medo are not described.' },
     { what: 'The docks are 150 feet long, and the ships 60.', basis: 'guess', why: 'The book calls the ships small, but each carries horses and soldiers.' },
-    { what: 'A store and a stone edge to the river, with bollards along it.', basis: 'guess', why: 'A landing that ships come to needs somewhere to keep goods dry.' },
+    { what: 'There is a store, and a stone edge to the river with bollards along it.', basis: 'guess', why: 'A landing that ships come to needs somewhere to keep goods dry.' },
   ],
   build(whole) {
     const b = whole.from(0, 0, -28), v = b.from(0, BANK, 0), out = LONG + 58;

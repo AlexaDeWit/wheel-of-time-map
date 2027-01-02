@@ -17,7 +17,7 @@ const PORT: HistorySource = { work: 'Pittenweem Conservation Area Appraisal, Fif
 const FLATS: HistorySource = { work: 'Minoan roofs, Greek Reporter, 28 November 2026', url: 'https://greekreporter.com/2026/11/28/minoan-roofs-flat-archaeological-evidence/', note: 'Read for what flat roofs on the Aegean were made of, their clay spouts, and how they were used.' };
 
 export const SAYS = {
-  stone: { what: 'Dark stone under slate.', basis: 'book', src: [{ book: 'TGH', ch: 29 }, { book: 'TGS', ch: 35 }] },
+  stone: { what: 'The houses are dark stone under slate.', basis: 'book', src: [{ book: 'TGH', ch: 29 }, { book: 'TGS', ch: 35 }] },
   taller: { what: 'Houses grow larger and taller the higher their street climbs, up to three and four storeys.', basis: 'book', src: [{ book: 'TGH', ch: 29 }, { book: 'TGH', ch: 45 }] },
   squat: { what: 'Most of the town is squat, one storey high and built wide, as if against the sea.', basis: 'book', src: [{ book: 'TGS', ch: 35 }] },
   stoops: { what: 'Stone steps lead up to the doors, high enough for soldiers to shelter behind.', basis: 'book', src: [{ book: 'TGH', ch: 46 }] },
@@ -25,10 +25,10 @@ export const SAYS = {
   gables: { what: 'Gables rise in steps above the slates, with the chimneys on their heads.', basis: 'history', read: [CROWS, PORT], why: 'Stone ports on the windy coast of Fife were built so, where there was good stone and no brick.' },
   loft: { what: 'Nets and sails are kept on an upper floor, with a beam to haul them up.', basis: 'history', read: [PORT], why: 'Fishermen’s houses in such ports had sail lofts with hoists. Falme lives by the sea too.' },
   small: { what: 'Small windows under long lintels, sizes, and which house has what.', basis: 'guess', why: 'One window in Falme is described, a narrow one under the eaves (TGH 42). Small ones suit the wind, and neighbours should differ.' },
-  flat: { what: 'Stone, flat-roofed, and seldom more than one storey.', basis: 'book', src: [{ book: 'TGH', ch: 41 }, { book: 'TGH', ch: 44 }] },
+  flat: { what: 'They are stone and flat-roofed, and seldom more than one storey.', basis: 'book', src: [{ book: 'TGH', ch: 41 }, { book: 'TGH', ch: 44 }] },
   beams: { what: 'The roofs lie on beams.', basis: 'book', src: [{ book: 'TGH', ch: 41 }] },
   clay: { what: 'The roof is clay rolled hard over its beams, with slabs along the edge and clay spouts to throw the water clear.', basis: 'history', read: [FLATS], why: 'Flat roofs round the Aegean were made so. The slabs and the stone roller left on top are our guess at how to keep one sound in the rain here.' },
-  same: { what: 'The same dark stone as in Falme.', basis: 'guess', why: 'The book says stone and no more, and it is the same headland.' },
+  same: { what: 'It is the same dark stone as in Falme.', basis: 'guess', why: 'The book says stone and no more, and it is the same headland.' },
 } satisfies Record<string, Say>;
 
 /** A building's main box. */

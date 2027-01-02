@@ -14,7 +14,7 @@ const folk: Folk = {
       id: 'porter', name: 'A man of the poor quarter', build: { frame: 'man', girth: 1.06 }, tall: [5.4, 5.95], weight: 3, where: 'city', moves: ['shoulder', 'walk'],
       dyes: { c: ['undyed', 'graybrown', 'brown', 'gray'], d: ['red', 'teal', 'mustard', 'blue', 'green'] },
       wear: (t) => t.flesh({ trunk: true, arms: true }).breeches('c', { baggy: 0.17, to: 0.93, tied: true }).barefoot().sash('d').hair('short').hat('cone', 'straw').sack('tan'),
-      says: [book('Baggy breeches, usually tied at the ankle. Many go barefoot, with no shirt and a broad sash, and some wear a wide, pointed straw hat.', 'TDR 48'), guess('The sack.', 'Porters are needed near any harbor.')],
+      says: [book('Their breeches are baggy, and most tie them at the ankle. Many go barefoot, with no shirt and a broad sash, and some wear a wide, pointed straw hat.', 'TDR 48'), guess('The sack.', 'Porters are needed near any harbor.')],
     },
     {
       id: 'townsman', name: 'A townsman', build: { frame: 'man' }, tall: [5.4, 5.95], lift: CLOGS, weight: 2, moves: ['talk', 'walk', 'stand'],
@@ -50,7 +50,7 @@ const folk: Folk = {
       id: 'defender', name: 'A Defender of the Stone', build: { frame: 'man', girth: 1.06 }, tall: [5.6, 6.1], weight: 0.5, where: 'city', moves: ['guard'],
       dyes: {},
       wear: (t) => t.flesh({ fists: true }).breeches('black', { to: 0.62 }).boots('black').coat({ hem: 0.42, ink: 'black', split: 4, sleeves: { puff: 'gold', cuff: 'black' } }).plate('steel').sword().hair('short').helmet('ridged').spear(8.5),
-      says: [book('A breastplate over a coat whose full sleeves are striped in black and gold, and a helmet with a rim and a ridge.', 'TFoH 41', 'TPoD 14', 'KoD 21')],
+      says: [book('He wears a breastplate over a coat with full sleeves, striped in gold and black. The helmet has a rim and a ridge.', 'TFoH 41', 'TPoD 14', 'KoD 21')],
     },
     {
       id: 'widow', name: 'An old widow', build: { frame: 'elder', woman: true }, tall: [4.8, 5.3], weight: 0.7, moves: ['stand', 'sit'],

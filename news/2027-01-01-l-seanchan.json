@@ -1,1 +1,5 @@
-{ "note": "Seandar has the Court of the Nine Moons, the thirteen black Towers of Midnight stand near Imfaral, and Seanchan's cities have houses of their own. The books give the names, number and stone. How it all looks is our guess.", "at": ["seandar", "towers-of-midnight"] }
+{
+  "note": "Across the ocean Seandar has its Court of the Nine Moons, and the thirteen Towers of Midnight loom black near Imfaral. Names, number and stone are from the books. How it all looks, down to the houses, we had to imagine.",
+  "at": ["seandar", "towers-of-midnight"],
+  "release": 29
+}

@@ -59,6 +59,6 @@ export function white(b: Raise, { w, d, floors, low = 12, up = 10.4, door = 0, f
   return { ...s, h };
 }
 
-export const PLASTERED: Say = { what: 'White plaster, like the rest of the city.', basis: 'book', src: [{ book: 'ACoS', ch: 14 }, { book: 'WH', ch: 16 }] };
-export const FLAT: Say = { what: 'A flat roof behind a low wall, arched windows with louvered shutters, and an arched door.', basis: 'inferred', src: [{ book: 'LoC', ch: 13 }, { book: 'ACoS', ch: 14 }, { book: 'ACoS', ch: 30 }], why: 'Told of the city’s houses and of another inn, not of this one.' };
+export const PLASTERED: Say = { what: 'The plaster is white, like the rest of the city’s.', basis: 'book', src: [{ book: 'ACoS', ch: 14 }, { book: 'WH', ch: 16 }] };
+export const FLAT: Say = { what: 'A low wall runs round the flat roof. The windows are arched and have louvered shutters, and the door is arched too.', basis: 'inferred', src: [{ book: 'LoC', ch: 13 }, { book: 'ACoS', ch: 14 }, { book: 'ACoS', ch: 30 }], why: 'Told of the city’s houses and of another inn, not of this one.' };
 export const SIZES: Say = { what: 'All sizes, and what stands round it.', basis: 'guess', why: 'The books give no measures.' };

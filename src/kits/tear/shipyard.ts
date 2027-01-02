@@ -19,7 +19,7 @@ export const shipyards: Building[] = [{
   id: 'tear-shipyards', name: 'The shipyards of Tear', place: 'tear-city', ground: [W + 6, D + 6], sign: null,
   says: [
     { what: 'The shipyards lie further south along the river. A wind from there brings pitch, wood and hempen rope to the city.', basis: 'book', src: [{ book: 'TDR', ch: 50 }] },
-    { what: 'Ships stand on timber ways that run down into the water, held up by rows of props.', basis: 'history', read: [HARD], why: 'Such ways were dug up at an English yard. The book names the yards and does not go there.' },
+    { what: 'Ships rest on timber ways that run down into the water, held up by rows of props.', basis: 'history', read: [HARD], why: 'Such ways were dug up at an English yard. The book names the yards and does not go there.' },
     { what: 'Pitch is boiled in pans, and rope is laid out on trestles under a long roof.', basis: 'inferred', src: [{ book: 'TDR', ch: 50 }], why: 'The smells of both are in the book. The work behind them must be near.' },
     { what: 'River boats and one large hull, the sheds, the plan, and every size.', basis: 'guess', why: 'The book does not say what is built here.' }, BOOK.roofs,
   ],

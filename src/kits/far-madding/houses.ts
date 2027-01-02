@@ -48,20 +48,20 @@ function store(b: Raise, p: Plot) {
   if (b.rng() < 0.6) walls.front.put('crates', 'wood', x - 10, 0, 0.8); trap(walls.back, o, 0);
 }
 
-const CROWDED: Say = { what: 'Narrow, twisting streets lined with shops and houses, mostly of two storeys. Some stand hard against each other and some leave a little alley.', basis: 'book', src: book(33) };
+const CROWDED: Say = { what: 'Shops and houses, mostly of two storeys, line narrow, twisting streets. Some are hard against each other and some leave a little alley.', basis: 'book', src: book(33) };
 const EAVES: Say = { what: 'The roofs of low houses reach far out, and people shelter from the rain below them.', basis: 'book', src: book(32, 33) };
-const HATCH: Say = { what: 'The trapdoor in the slates, for whoever mends them.', basis: 'inferred', src: book(33), why: 'Zeram’s roof has one, with metal round it to keep the water out, and Rand expected it.' };
-const YARD: Say = { what: 'Round the three markets where foreigners may trade stand tall houses of bankers, slate-roofed inns, warehouses, stables and wagon yards, all mixed together and all of stone.', basis: 'book', src: book(22) };
+const HATCH: Say = { what: 'The trapdoor in the slates is for whoever mends them.', basis: 'inferred', src: book(33), why: 'Zeram’s roof has one, with metal round it to keep the water out, and Rand expected it.' };
+const YARD: Say = { what: 'Round the three markets where foreigners may trade are tall houses of bankers, slate-roofed inns, warehouses, stables and wagon yards, all mixed together and all of stone.', basis: 'book', src: book(22) };
 const both = { bodies: [STONE], roofs: [SLATE], pitch: [0.5, 0.58] as const };
 export const houses: House[] = [
   { ...both, id: 'far-madding-house', name: 'House in Far Madding', weight: 5, quarter: ['city'], w: [22, 32], deep: [26, 32], storeys: [1, 2], says: [SAYS.stone, CROWDED, EAVES, SAYS.blind, HATCH, SAYS.windows, SAYS.sizes], build: house },
   {
     ...both, id: 'far-madding-shop', name: 'Shop in Far Madding', weight: 5, quarter: ['city'], w: [22, 32], deep: [26, 32], storeys: [1, 2], build: shop,
-    says: [SAYS.stone, CROWDED, EAVES, { what: 'A small shop window with bubbled panes. A cutler shows scissors and knives in it, fixed to a board.', basis: 'book', src: book(33) }, { what: 'In the back streets are butchers, candlemakers, barbers, tinsmiths, potters and coopers.', basis: 'book', src: book(22) }, SAYS.blind, { what: 'The boards that show a trade.', basis: 'guess', why: 'The books speak of inn signs here and not of shop signs.' }, SAYS.windows, SAYS.sizes],
+    says: [SAYS.stone, CROWDED, EAVES, { what: 'The shop window is small, with bubbled panes. A cutler shows scissors and knives in it, fixed to a board.', basis: 'book', src: book(33) }, { what: 'In the back streets are butchers, candlemakers, barbers, tinsmiths, potters and coopers.', basis: 'book', src: book(22) }, SAYS.blind, { what: 'The boards that show a trade.', basis: 'guess', why: 'The books speak of inn signs here and not of shop signs.' }, SAYS.windows, SAYS.sizes],
   },
   {
     ...both, id: 'far-madding-apartments', name: 'Apartments over the shops', weight: 2, quarter: ['city'], w: [26, 34], deep: [28, 34], storeys: [3, 4], build: flats,
-    says: [{ what: 'Narrow apartment houses of stone, three and four storeys high, tower over the shops on the crooked back streets.', basis: 'book', src: book(22) }, SAYS.blind, SAYS.windows, { what: 'A shop on the ground floor of most.', basis: 'inferred', src: book(33), why: 'Zeram lets the floor above his shop, and the seamstress works on the ground floor of her building.' }, SAYS.sizes],
+    says: [{ what: 'Narrow apartment houses of stone, three and four storeys high, tower over the shops on the crooked back streets.', basis: 'book', src: book(22) }, SAYS.blind, SAYS.windows, { what: 'Most have a shop on the ground floor.', basis: 'inferred', src: book(33), why: 'Zeram lets the floor above his shop, and the seamstress works on the ground floor of her building.' }, SAYS.sizes],
   },
   {
     ...both, id: 'far-madding-bank', name: 'Banker’s house by a market', weight: 4, quarter: ['inner'], w: [42, 58], deep: [32, 38], storeys: [3, 4], build: bank,
@@ -73,6 +73,6 @@ export const houses: House[] = [
   },
   {
     ...both, id: 'far-madding-village-house', name: 'House in the village by the bridge', weight: 1, quarter: ['village'], w: [26, 38], deep: [22, 28], storeys: [1, 2], pitch: [0.56, 0.7], build: village,
-    says: [{ what: 'A village of gray stone houses under darker slate stands at the end of the spit, between the road and the water.', basis: 'book', src: book(23) }, { what: 'Deep eaves, and no windows but in front.', basis: 'inferred', src: book(32, 33), why: 'Houses in the city are like that.' }, SAYS.windows, SAYS.sizes],
+    says: [{ what: 'At the end of the spit, between the road and the water, lies a village of gray stone houses under darker slate.', basis: 'book', src: book(23) }, { what: 'Deep eaves, and no windows but in front.', basis: 'inferred', src: book(32, 33), why: 'Houses in the city are like that.' }, SAYS.windows, SAYS.sizes],
   },
 ];

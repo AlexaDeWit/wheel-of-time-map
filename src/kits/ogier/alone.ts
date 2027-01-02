@@ -7,7 +7,7 @@ import { STUMP_R } from './trees';
 const T35 = src('TGH', 35), T36 = src('TGH', 36), T37 = src('TGH', 37);
 export const ogierHouse: Building = {
   id: 'ogier-house', name: 'An Ogier house', place: 'stedding-tsofu', ground: [130, 130], sign: null,
-  says: [SAYS.mound, SAYS.frames, SAYS.steps, SAYS.glass, SAYS.door, SAYS.bank, SAYS.size, { what: 'A bench sung from one piece of wood, and tools left by someone who tends trees.', basis: 'guess', why: 'The men carry shovels, mattocks, saws and buckets of pitch. Where they put them down is ours.' }],
+  says: [SAYS.mound, SAYS.frames, SAYS.steps, SAYS.glass, SAYS.door, SAYS.bank, SAYS.size, { what: 'A bench has been sung from one piece of wood, and someone who tends trees has left tools there.', basis: 'guess', why: 'The men carry shovels, mattocks, saws and buckets of pitch. Where they put them down is ours.' }],
   build(b) {
     house(b, { chimneys: [[-0.24, -0.3]] });
     b.put('yard', LANE, 0, 0.03, 54, { shade: TROD, size: [22, undefined, 18], seen: 0 });
@@ -18,10 +18,10 @@ export const ogierHouse: Building = {
 export const guestHouse: Building = {
   id: 'tsofu-guest-house', name: 'The house for human guests', place: 'stedding-tsofu', ground: [250, 160], sign: null,
   says: [
-    { what: 'A house covered in wildflowers, with steps down to its door, kept for human guests.', basis: 'book', src: T35 },
-    { what: 'Inside, rooms of twenty paces from stone wall to stone wall, painted ceilings a good two spans up, and a stone fireplace that a man could walk into, worn as if by water.', basis: 'book', src: T35 },
-    { what: 'The chairs lift a man’s heels from the floor and the table stands higher than his waist, though the Ogier did their best to make them small.', basis: 'book', src: T35 },
-    SAYS.frames, { what: 'A larger mound with a lower one on either side.', basis: 'guess', why: 'Rooms of sixty feet need more than one ordinary mound would hold.' }, SAYS.glass, SAYS.door, SAYS.bank, SAYS.size,
+    { what: 'Human guests are given a house covered in wildflowers, with steps down to its door.', basis: 'book', src: T35 },
+    { what: 'The rooms inside are twenty paces across, with painted ceilings fully two spans high. A man could walk into the stone fireplace, which looks worn by water.', basis: 'book', src: T35 },
+    { what: 'The chairs lift a man’s heels from the floor and the table comes higher than his waist, though the Ogier did their best to make them small.', basis: 'book', src: T35 },
+    SAYS.frames, { what: 'A larger mound has a lower one on either side.', basis: 'guess', why: 'Rooms of sixty feet need more than one ordinary mound would hold.' }, SAYS.glass, SAYS.door, SAYS.bank, SAYS.size,
   ],
   build(b) {
     for (const s of [-1, 1]) b.from(s * 72, 0, -14, s * -0.9).put('earth-house', GRASS, 0, 0, 0, { size: [88, 14.5, 90], seen: 0, turn: Math.PI }).put('grass-house', GRASS, 0, 0, 0, { size: [88, 14.5, 90], seen: 2, shade: 1.1, turn: Math.PI }).put('flowers-house-1', YELLOW, 0, 0, 0, { size: [88, 14.5, 90], seen: 5, turn: Math.PI });
@@ -33,8 +33,8 @@ export const guestHouse: Building = {
 export const stumpHall: Building = {
   id: 'tsofu-stump-hall', name: 'The hall of the Elders', place: 'stedding-tsofu', ground: [480, 640], sign: null,
   says: [
-    { what: 'A grassy mound far bigger than any other, a hill for all practical purposes, almost at the foot of a Great Tree. Wide stone steps lead down to a broad door.', basis: 'book', src: T36 },
-    { what: 'Inside, a hall without windows, its thick beams like great roots more than four spans up, its walls like the rough side of a cliff, its floor of large smooth stones of no regular shape.', basis: 'book', src: T36 },
+    { what: 'Almost at the foot of a Great Tree is a grassy mound far bigger than any other, so big that one may as well call it a hill. Wide stone steps lead down to a broad door.', basis: 'book', src: T36 },
+    { what: 'The hall inside has no windows. Its thick beams are like great roots more than four spans up, its walls are as rough as a cliff, and its floor is of large smooth stones of no regular shape.', basis: 'book', src: T36 },
     { what: 'Seven Elders sit on a dais facing the door, in heavy chairs carved with vines. The eldest sits a little higher.', basis: 'book', src: T36 },
     SAYS.tree, SAYS.tall, SAYS.roots,
     { what: 'The size of the hill, the rock around the steps and the vine on the doors.', basis: 'guess', why: 'The hall could stand in any palace, and no measure is given but its height.' }, SAYS.bank,
@@ -57,7 +57,7 @@ export const greatStump: Building = {
   id: 'tsofu-great-stump', name: 'The stump in the middle of the town', place: 'stedding-tsofu', ground: [360, 360], sign: null,
   says: [
     { what: 'What can only be the stump of a Great Tree, nearly a hundred paces across, in the middle of a large open space.', basis: 'book', src: T35 },
-    { what: 'Its top is polished as smooth as any floor, and steps are built up to it at several places.', basis: 'book', src: T35 },
+    { what: 'The top has been polished floor-smooth, and here and there steps lead up to it.', basis: 'book', src: T35 },
     { what: 'The town meets here.', basis: 'inferred', src: [...T35, ...src('KoD', 19)], why: 'The assembly of a stedding is called the Stump, and Loial pictures speaking there with a crowd standing all round him.' },
     { what: 'How high it stands, and its five flights of wooden steps.', basis: 'guess', why: 'Only the steps themselves are told.' },
   ],
@@ -77,9 +77,9 @@ export function gate(b: Raise) {
 export const waygate: Building = {
   id: 'tsofu-waygate', name: 'The Waygate of Stedding Tsofu', place: 'tsofu-waygate', ground: [230, 230], sign: null,
   says: [
-    { what: 'A big slab in a small clearing past a tall oak, its front carved all over with close, tangled vines and the leaves of about a hundred kinds of plant.', basis: 'book', src: T36 },
-    { what: 'It stands just outside the stedding, for the Ways were begun with the One Power.', basis: 'book', src: T36 },
-    { what: 'A low stone coping round the edge of the clearing seems to have grown there. It suggests the roots of bramble and briar, burningleaf and itch oak, to warn people away.', basis: 'book', src: T36 },
+    { what: 'Past a tall oak, in a small clearing, is a big slab. Its front is carved all over with close, tangled vines and the leaves of about a hundred kinds of plant.', basis: 'book', src: T36 },
+    { what: 'The Waygate is just outside the stedding, for the Ways were begun with the One Power.', basis: 'book', src: T36 },
+    { what: 'The low stone coping round the edge of the clearing seems to have grown there. It suggests the roots of itch oak and burningleaf, of briar and bramble, to warn people away.', basis: 'book', src: T36 },
     { what: 'One leaf with three points, of Avendesora, is the key.', basis: 'book', src: [...T36, ...src('EotW', 44)] },
     { what: 'It is smooth behind.', basis: 'inferred', src: src('TGH', 33), why: 'Told of the Waygate in Cairhien, which is also called square and taller than a man.' },
     { what: 'Its measure of eleven feet by twelve, and the width of the clearing.', basis: 'guess', why: 'A horse and rider must fit through half of it. Small is all that is said of the clearing.' },
@@ -96,9 +96,9 @@ export function portal(b: Raise) { b.put('wild-portal-stone', STONE, 0, 0, 0, { 
 export const portalStone: Building = {
   id: 'tsofu-portal-stone', name: 'The Portal Stone near Stedding Tsofu', place: 'tsofu-waygate', ground: [170, 170], sign: null,
   says: [
-    { what: 'A weathered column of gray stone covered with signs, which the Ogier found and set upright. No coping warns anyone off it.', basis: 'book', src: T37 },
-    { what: 'It stands in leaf mould with a few wildflowers. The beech beside it is nearly a hundred feet high, its trunk four paces through.', basis: 'book', src: T37 },
-    { what: 'Three spans high and a pace thick.', basis: 'inferred', src: src('TGH', 13), why: 'So is the one in Kinslayer’s Dagger. This one is not measured.' },
+    { what: 'The Ogier found this weathered column of gray stone, covered with signs, and set it upright. No coping warns anyone off it.', basis: 'book', src: T37 },
+    { what: 'It rises from leaf mould with a few wildflowers. The beech beside it is nearly a hundred feet high, its trunk four paces through.', basis: 'book', src: T37 },
+    { what: 'It is a pace thick and three spans high.', basis: 'inferred', src: src('TGH', 13), why: 'So is the one in Kinslayer’s Dagger. This one is not measured.' },
     { what: 'The signs themselves.', basis: 'guess', why: 'No book draws them.' },
   ],
   build(b) {

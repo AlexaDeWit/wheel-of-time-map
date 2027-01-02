@@ -78,13 +78,13 @@ export function entry(wall: Raise, x: number, { wide = 4.8, high = 8, clogs = 1,
 }
 
 export const BOOK = {
-  roofs: { what: 'Roofs of slate or tile with sharp corners that turn up.', basis: 'book', src: [{ book: 'TDR', ch: 48 }, { book: 'TSR', ch: 22 }, { book: 'KoD', ch: 21 }] },
+  roofs: { what: 'The roofs are slate or tile, with sharp corners that turn up.', basis: 'book', src: [{ book: 'TDR', ch: 48 }, { book: 'TSR', ch: 22 }, { book: 'KoD', ch: 21 }] },
   walls: { what: 'Houses and inns are of wood or stone, inside the wall much as outside it.', basis: 'book', src: [{ book: 'TDR', ch: 48 }, { book: 'TDR', ch: 50 }] },
   clogs: { what: 'People wear high wooden platforms under their shoes against the mud, and leave them at the door.', basis: 'book', src: [{ book: 'TDR', ch: 48 }, { book: 'TDR', ch: 49 }] },
 } satisfies Record<string, Say>;
 export const GUESS = {
   curve: { what: 'How far the corners sweep, and the curls on the ridges.', basis: 'guess', why: 'The books say that corners are sharp and turn up, and no more.' },
-  openings: { what: 'Narrow casements with slatted shutters, and doors behind a high sill, carved with tall grass.', basis: 'guess', why: 'No window or door of an ordinary house is described. A kitchen cupboard in the Maule is carved with such grass, and a sill keeps mud out.' },
+  openings: { what: 'The casements are narrow, with slatted shutters. The doors are behind a high sill, and carved with tall grass.', basis: 'guess', why: 'No window or door of an ordinary house is described. A kitchen cupboard in the Maule is carved with such grass, and a sill keeps mud out.' },
 } satisfies Record<string, Say>;
 
 export interface Inn {

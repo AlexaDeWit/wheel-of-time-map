@@ -21,8 +21,8 @@ export const defender: Building = {
   says: [
     say('A tall cube of stone.', 'TGH', 31),
     say('A slate roof, on a street where the hill is cut into stone terraces.', 'TGH', 30),
-    { what: 'Three storeys at least.', basis: 'inferred', src: [{ book: 'TGH', ch: 25 }], why: 'Its guests look down on the street from two floors up.' },
-    { what: 'A fourth storey.', basis: 'guess', why: 'It is a cube and called tall, and four storeys make one of a building this wide.' },
+    { what: 'The inn has three storeys at least.', basis: 'inferred', src: [{ book: 'TGH', ch: 25 }], why: 'Its guests look down on the street from two floors up.' },
+    { what: 'It has a fourth storey.', basis: 'guess', why: 'It is a cube and called tall, and four storeys make one of a building this wide.' },
     { what: 'The crowned man is King Laman, in an Aiel War that ends as the city would like.', basis: 'inferred', src: [{ book: 'TGH', ch: 25 }], why: 'The name is the Aiel War’s, and red hair is an Aielman’s. The book does not name the two.' },
     say('It is set on fire on the day the Horn is stolen from Rand’s rooms, and the flames come out through the slates.', 'TGH', 30),
     MAKE,
@@ -34,22 +34,22 @@ export const defender: Building = {
 };
 export const greatTree: Building = {
   id: 'great-tree', name: 'The Great Tree', place: 'cairhien-city', ground: [84, 92],
-  sign: { what: 'A huge tree with people no taller than its roots.', basis: 'guess', why: 'Only the name is told. The size is from the Great Trees of the Ogier.' },
+  sign: { what: 'People no taller than its roots stand about a huge tree.', basis: 'guess', why: 'Only the name is told. The size is from the Great Trees of the Ogier.' },
   says: [
     say('It could be the twin of the Defender of the Dragonwall: the same tall cube of stone, the same dark panels and silver within.', 'TGH', 31),
-    { what: 'Slate roof.', basis: 'inferred', src: [{ book: 'TGH', ch: 30 }, { book: 'TGH', ch: 31 }], why: 'Its near twin has one.' },
-    { what: 'Four storeys.', basis: 'guess', why: 'As we made its twin.' },
+    { what: 'The roof is slate.', basis: 'inferred', src: [{ book: 'TGH', ch: 30 }, { book: 'TGH', ch: 31 }], why: 'Its near twin has one.' },
+    { what: 'It has four storeys.', basis: 'guess', why: 'As we made its twin.' },
     MAKE,
   ],
   build(b) { const walls = cube(b); signs(walls.front, -9.5, 11.6, [['emblem-tree', GREEN, 1.15], ['emblem-stem', 'wood']]); },
 };
 export const longMan: Building = {
   id: 'the-long-man', name: 'The Long Man', place: 'cairhien-city', ground: [66, 80],
-  sign: { what: 'A man drawn out to twice his height.', basis: 'guess', why: 'Only the name is told.' },
+  sign: { what: 'The man on the sign is drawn out to twice his height.', basis: 'guess', why: 'Only the name is told.' },
   says: [
     say('An inn in the city with private dining rooms, panelled in dark wood. Egwene and Gawyn meet there.', 'LoC', 25),
-    { what: 'A square stone front like its neighbours’.', basis: 'inferred', src: [{ book: 'ACoS', ch: 4 }], why: 'All the city, from shops to palaces, is stark squares and rectangles.' },
-    { what: 'Narrow and five storeys high, with a flat roof.', basis: 'guess', why: 'A joke on its name.' },
+    { what: 'Its stone front is square, like its neighbours’.', basis: 'inferred', src: [{ book: 'ACoS', ch: 4 }], why: 'All the city, from shops to palaces, is stark squares and rectangles.' },
+    { what: 'The inn is narrow and five storeys high, with a flat roof.', basis: 'guess', why: 'A joke on its name.' },
   ],
   build(b) {
     const walls = mansion(b, { w: 34, deep: 44, storeys: 5, floor: 11.5, body: DARK, along: 3, side: 3, door: 1, balconies: [[2, 1]], chimneys: [[-10, 8], [10, -12]] });
@@ -61,10 +61,10 @@ export const longMan: Building = {
 
 export const nineRings: Building = {
   id: 'nine-rings', name: 'The Nine Rings', place: 'tremonsien-village', ground: [130, 160],
-  sign: { what: 'Nine rings, on the painted board over its doors.', basis: 'inferred', src: [{ book: 'TGH', ch: 20 }], why: 'The book gives a painted sign over the doors, and the name. What was painted there is not told.' },
+  sign: { what: 'Nine rings are painted on the board over its doors.', basis: 'inferred', src: [{ book: 'TGH', ch: 20 }], why: 'The book gives a painted sign over the doors, and the name. What was painted there is not told.' },
   says: [
     say('The inn of Tremonsien crowns the village’s hill. It is of stone, with its painted sign above the entrance and posts in front to tie horses to.', 'TGH', 20),
-    { what: 'Two storeys, under slate.', basis: 'inferred', src: [{ book: 'TGH', ch: 21 }, { book: 'TFoH', ch: 31 }], why: 'Guests sleep upstairs, and slate is what this country’s towns are roofed with.' },
+    { what: 'It has two storeys, under slate.', basis: 'inferred', src: [{ book: 'TGH', ch: 21 }, { book: 'TFoH', ch: 31 }], why: 'Guests sleep upstairs, and slate is what this country’s towns are roofed with.' },
     say('The village is cut into the hill in terraces, its streets as straight as the slope allows. Each house has an exact garden.', 'TGH', 20),
     { what: 'The low terrace and its ramp, the stable and the trough.', basis: 'guess', why: 'Travellers come here with horses. The book does not show the yard.' },
   ],

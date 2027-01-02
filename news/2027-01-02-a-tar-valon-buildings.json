@@ -1,1 +1,5 @@
-{ "note": "Tar Valon has the strange buildings that Ogier masons made when nobody told them what to build: an inn like a sleeping blue cat, a market like a shoal of huge fish, a bank of golden birds. The books describe them. Where most of them stand is a guess.", "at": ["tar-valon"] }
+{
+  "note": "Ogier masons once built in Tar Valon with nobody to tell them what to make. So there is an inn like a sleeping blue cat, and a market like a shoal of huge fish. The books describe them, but seldom give the street. We did.",
+  "at": ["tar-valon"],
+  "release": 28
+}

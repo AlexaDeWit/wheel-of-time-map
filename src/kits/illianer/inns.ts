@@ -43,14 +43,14 @@ function inn(b: Raise, o: Inn) {
 }
 const OGIER: Say = { what: 'It keeps a room for Ogier, as every inn in Illian seems to, in the hope of custom from their stonemasons.', basis: 'book', src: [{ book: 'TDR', ch: 42 }] };
 const WINDOW: Say = { what: 'The Ogier room is upstairs at one end, behind the largest window.', basis: 'guess', why: 'The books do not say where it lies. Somebody that tall needs the light high up.' };
-const YARD: Say = { what: 'Its stable stands across a yard.', basis: 'book', src: [{ book: 'TDR', ch: 44 }] };
+const YARD: Say = { what: 'Its stable is across a yard.', basis: 'book', src: [{ book: 'TDR', ch: 44 }] };
 
 export const badger: Building = {
   id: 'easing-the-badger', name: 'Easing the Badger', place: 'illian-city', ground: [84, 160],
-  sign: { what: 'A white-striped badger dancing on its hind legs with a man who carries a silver shovel.', basis: 'book', src: [{ book: 'TGH', ch: 9 }, { book: 'TDR', ch: 42 }] },
+  sign: { what: 'A man with a silver shovel dances with a badger, white-striped and up on its hind legs.', basis: 'book', src: [{ book: 'TGH', ch: 9 }, { book: 'TDR', ch: 42 }] },
   says: [
-    { what: 'Two storeys of rough stone with green veins in it, under pale green tile.', basis: 'book', src: [{ book: 'TDR', ch: 42 }] },
-    { what: 'It stands in the Perfumed Quarter, the port district, which smells of pitch, harbour mud and worse. A bridge is in sight down the street.', basis: 'book', src: [{ book: 'TGH', ch: 9 }, { book: 'TDR', ch: 43 }] },
+    { what: 'Its two storeys are of rough stone with green veins in it, under pale green tile.', basis: 'book', src: [{ book: 'TDR', ch: 42 }] },
+    { what: 'It is in the Perfumed Quarter, the port district, which smells of pitch, harbour mud and worse. A bridge is in sight down the street.', basis: 'book', src: [{ book: 'TGH', ch: 9 }, { book: 'TDR', ch: 43 }] },
     BOOK.blocks,
     { what: 'The common room has a high ceiling on rough, blackened beams, and sawdust on the floor. So the lower storey is the taller one here.', basis: 'inferred', src: [{ book: 'TDR', ch: 42 }], why: 'The room is told. What it does to the outside is ours.' },
     { what: 'Not even the innkeeper knows what the name means. There has always been an inn of that name in Illian.', basis: 'book', src: [{ book: 'TGH', ch: 9 }] },
@@ -60,11 +60,11 @@ export const badger: Building = {
 };
 export const dolphin: Building = {
   id: 'silver-dolphin', name: 'The Silver Dolphin', place: 'illian-city', ground: [80, 156],
-  sign: { what: 'A silver dolphin leaping over waves.', basis: 'guess', why: 'The books never describe this sign, so the picture comes from the name.' },
+  sign: { what: 'A silver dolphin leaps over waves.', basis: 'guess', why: 'The books never describe this sign, so the picture comes from the name.' },
   says: [
     { what: 'Yarin, second on Bayle Domon’s ship, has a room here, and somebody searches it by night.', basis: 'book', src: [{ book: 'TGH', ch: 9 }] },
     { what: 'It lies near the harbour.', basis: 'inferred', src: [{ book: 'TGH', ch: 9 }], why: 'The ship lies at the docks, and her officer lodges here.' },
-    { what: 'White plaster, blue tile, two storeys and a balcony.', basis: 'guess', why: 'The book only names it. Some buildings in the city are plastered white.' },
+    { what: 'It has two storeys of white plaster under blue tile, and a balcony.', basis: 'guess', why: 'The book only names it. Some buildings in the city are plastered white.' },
     { ...OGIER, basis: 'inferred', why: 'Told at the Badger of every inn in the city.' }, WINDOW, { ...YARD, basis: 'guess', why: 'Nothing is told of it. It is laid out like the Badger.', src: undefined }, FILL.slats, FILL.arches, FILL.chimneys,
   ],
   build(b) { inn(b, { w: 58, deep: 34, floors: [11, 10], rise: 14, walls: PLASTER, roof: BLUE, finish: 'plaster', paint: `wall|1`, balcony: true, shows: [['emblem-dolphin', SILVER, 1.1], ['emblem-waves', BLUE, 1.5]], board: WHITE }); },

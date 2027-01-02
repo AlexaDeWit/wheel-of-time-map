@@ -81,9 +81,9 @@ function gateHouse(b: Raise) {
 export const village: Building = {
   id: 'shienar-hamlet', name: 'A hamlet on a hilltop', place: null, ground: [300, 220], sign: null,
   says: [
-    { what: 'Half a dozen small houses stand close together on a hilltop above the river, along one street of dirt.', basis: 'book', src: [{ book: 'TGH', ch: 10 }] },
+    { what: 'Half a dozen small houses huddle on a hilltop above the river, along one street of dirt.', basis: 'book', src: [{ book: 'TGH', ch: 10 }] },
     { what: 'Their shingled roofs come down almost to the ground.', basis: 'book', src: [{ book: 'TGH', ch: 10 }] },
-    { what: 'Villages stand on hilltops, a mile or more apart.', basis: 'book', src: [{ book: 'TGH', ch: 10 }] },
+    { what: 'Villages keep to hilltops, a mile or more apart.', basis: 'book', src: [{ book: 'TGH', ch: 10 }] },
     { what: 'No wall is told of, so there is none: the hill is all the warning these people have, and the nearest town their refuge.', basis: 'inferred', src: [{ book: 'TGH', ch: 10 }], why: 'The book describes the place without naming a wall.' },
     { what: 'The bell to call the fields in, the shared barn, the sheep pen and the well at the middle of the street.', basis: 'guess', why: 'What a place this small would hold in common.' },
   ],

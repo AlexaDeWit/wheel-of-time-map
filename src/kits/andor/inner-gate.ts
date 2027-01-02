@@ -13,7 +13,7 @@ export const origan: Building = {
     { what: 'An arch of white marble leads through the wall of the Inner City. The book calls it great.', basis: 'book', src: book('LoC', 46) },
     { what: 'People, carts and wagons stream through it all day. Aielmen watch them while the city is in Rand’s hands.', basis: 'book', src: book('LoC', 46) },
     { what: 'The wall round the Inner City is white, with streaks of silver, and has towers. It runs up and down over hills.', basis: 'book', src: book('EotW', 35, ['TPoD', 28]) },
-    { what: 'Sprigs of origan over the arch, carved with their leaves and flowers.', basis: 'guess', why: 'The books never say why the gate has its name. Origan is an old name for oregano, which is a herb of the kitchen and of the healer.' },
+    { what: 'Sprigs of origan are carved over the arch, with their leaves and flowers.', basis: 'guess', why: 'The books never say why the gate has its name. Origan is an old name for oregano, which is a herb of the kitchen and of the healer.' },
     { what: 'Half columns, a plain attic above, and gates of pale metal that stand open.', basis: 'guess', why: 'Only the marble, the colour and the size are told. An arch of triumph is what the word great brings to mind.' },
     { what: 'The arch is thirty-two feet wide and thirty-eight high. The wall is as high as that.', basis: 'guess', why: 'The Mondel Gate in the same wall is twenty feet high (KoD 31), but only this one is called great. The outer wall of the city is fifty feet high, and this one is older and need not be higher.' },
     SIZES,

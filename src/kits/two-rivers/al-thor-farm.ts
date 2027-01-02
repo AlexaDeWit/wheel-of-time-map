@@ -16,7 +16,7 @@ export const farm: Building = {
   says: [
     { what: 'The house is a plain rectangle with most of its rooms on one floor, and two bedrooms and a storeroom under steep thatch.', basis: 'book', src: [{ book: 'EotW', ch: 5 }] },
     { what: 'Its walls are stout wood, and winter has worn most of the whitewash off them.', basis: 'book', src: [{ book: 'EotW', ch: 5 }] },
-    { what: 'House, barn and stone sheep pen stand in a triangle round the farmyard, with an open shearing shed and a stone dipping trough by the pen.', basis: 'book', src: [{ book: 'EotW', ch: 5 }] },
+    { what: 'The barn, the house and the stone pen for the sheep make a triangle round the farmyard. By the pen are an open shed for shearing and a dipping trough of stone.', basis: 'book', src: [{ book: 'EotW', ch: 5 }] },
     { what: 'The curing shed is a tall, tight-walled cone at the edge of the fields. There is a smokehouse and a well.', basis: 'book', src: [{ book: 'EotW', ch: 5 }] },
     { what: 'Firewood is stacked against the side of the house, most of it up to the eaves.', basis: 'book', src: [{ book: 'EotW', ch: 5 }] },
     { what: 'All sizes and distances, and which way each building faces.', basis: 'guess', why: 'The book gives the arrangement and no measures.' },

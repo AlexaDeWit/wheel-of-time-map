@@ -5,17 +5,17 @@
   "cultures": ["kandori"],
   "places": [],
   "details": [
-    {"about": "homes", "what": "Country towns are of stone under red or green tile. So near the Blight, an inn has arrow slits below instead of windows, and so do many houses.", "basis": "book", "src": [{"book": "NS", "ch": 20}]},
-    {"about": "town", "what": "Chachin is built over mountains, the three highest with flattened tops, under glazed roofs of many colours and inside three ringwalls.", "basis": "book", "src": [{"book": "NS", "ch": 22}]},
-    {"about": "town", "what": "The mountains of Chachin are terraced with orchards, parks and garden plots, and springs fill its reservoirs.", "basis": "book", "src": [{"book": "Companion"}]},
-    {"about": "town", "what": "In Canluum paved streets twist round the hills, markets fill terraced squares, and there is a player or tumbler at every crossing.", "basis": "book", "src": [{"book": "NS", "ch": 15}]},
-    {"about": "power", "what": "A king or a queen rules, with a Council of Twelve to advise. By law half of it is commoners, mostly from the guilds.", "basis": "book", "src": [{"book": "Companion"}]},
-    {"about": "dress", "what": "Men fork their beards. A merchant of the guild wears its silver chains across the chest.", "basis": "book", "src": [{"book": "LoC", "ch": 10}, {"book": "NS", "ch": 15}]},
-    {"about": "dress", "what": "Country people show success in bright embroidery, on a man’s baggy breeches or a woman’s wide trousers.", "basis": "book", "src": [{"book": "NS", "ch": 15}]},
-    {"about": "work", "what": "Gems from the hills make Canluum rich, and some of the finest clockmakers anywhere work there.", "basis": "book", "src": [{"book": "NS", "ch": 15}]},
-    {"about": "customs", "what": "It is the woman who proposes marriage.", "basis": "book", "src": [{"book": "Companion"}]},
-    {"about": "feasts", "what": "At Bel Tine newly married couples wind the Spring Pole with bright ribbons, and long tables of food stand by the green.", "basis": "book", "src": [{"book": "NS", "ch": 20}]},
-    {"about": "neighbours", "what": "Of the four Borderlands this one looks most like a land of merchants. That people dance at Bel Tine with swords and long knives at their belts says it is still the Borderlands.", "basis": "inferred", "src": [{"book": "NS", "ch": 15}, {"book": "NS", "ch": 20}], "why": "The guild, the gems and the clocks are singled out here, and the feast at Manala goes on beside fresh Trolloc heads."}
+    {"about": "homes", "what": "Country towns are of stone, and roofed with red or green tile. But the Blight is near. On the ground floor an inn has arrow slits where another land would have windows, and so do many houses.", "basis": "book", "src": [{"book": "NS", "ch": 20}]},
+    {"about": "town", "what": "Chachin is built over mountains, and the three highest have had their tops made flat. Three walls ring it, and inside them the glazed roofs are of many colours.", "basis": "book", "src": [{"book": "NS", "ch": 22}]},
+    {"about": "town", "what": "Orchards, parks and garden plots stand in terraces on the mountains of Chachin, and its reservoirs are filled by springs.", "basis": "book", "src": [{"book": "Companion"}]},
+    {"about": "town", "what": "Canluum has paved streets that twist round its hills, and markets in terraced squares. At every crossing there is somebody playing or tumbling.", "basis": "book", "src": [{"book": "NS", "ch": 15}]},
+    {"about": "power", "what": "There is a king, or a queen, and a Council of Twelve to advise. By law half of it must be commoners, and most of those come from the guilds.", "basis": "book", "src": [{"book": "Companion"}]},
+    {"about": "dress", "what": "Men fork their beards. If one of them is a merchant of the guild, its silver chains hang across his chest.", "basis": "book", "src": [{"book": "LoC", "ch": 10}, {"book": "NS", "ch": 15}]},
+    {"about": "dress", "what": "In the country, people who have done well show it in bright embroidery. The men wear it on baggy breeches, and the women on wide trousers.", "basis": "book", "src": [{"book": "NS", "ch": 15}]},
+    {"about": "work", "what": "Gems from the hills have made Canluum rich, and some of the finest clockmakers anywhere have their workshops there.", "basis": "book", "src": [{"book": "NS", "ch": 15}]},
+    {"about": "customs", "what": "It is the woman who asks for the man’s hand.", "basis": "book", "src": [{"book": "Companion"}]},
+    {"about": "feasts", "what": "At Bel Tine the newly married wind the Spring Pole with bright ribbons, and beside the green stand long tables of food.", "basis": "book", "src": [{"book": "NS", "ch": 20}]},
+    {"about": "neighbours", "what": "Of all the Borderlands this one looks most like a country of merchants. Yet at Bel Tine people dance with swords and long knives at their belts, so it is still the Borderlands.", "basis": "inferred", "src": [{"book": "NS", "ch": 15}, {"book": "NS", "ch": 20}], "why": "The guild, the gems and the clocks are singled out here, and the feast at Manala goes on beside fresh Trolloc heads."}
   ],
   "above": [
     {"what": "Roofs of many colours climbing Chachin’s three flat-topped mountains, with orchards on the terraces.", "basis": "book", "src": [{"book": "NS", "ch": 22}, {"book": "Companion"}], "drawn": []},

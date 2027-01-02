@@ -9,11 +9,11 @@ export const waygateShop: Building = {
   id: 'caemlyn-waygate-cellar', name: 'The shop over the Waygate', place: 'caemlyn', ground: [112, 84],
   sign: unsigned('A plain green board. What the shop sells is never told.'),
   says: [
-    { what: 'A shop whose owner sleeps above it. A sloping pair of doors in the alley beside it opens on a ramp to the cellar, wide enough to lead horses down.', basis: 'book', src: book('EotW', 44) },
+    { what: 'The shop’s owner sleeps above it. A sloping pair of doors in the alley beside it opens on a ramp to the cellar, wide enough to lead horses down.', basis: 'book', src: book('EotW', 44) },
     { what: 'The cellar is as large as the building. Brick columns flare up into arches, and in one wall, far older than the brick, stands the Waygate.', basis: 'book', src: book('EotW', 44) },
     { what: 'The Ogier grove stood here, and the New City has grown over it.', basis: 'book', src: book('EotW', 42, ['LoC', 20]) },
-    { what: 'Brick and red tile, with one floor above the shop.', basis: 'guess', why: 'The building is not described. Most of the quarter is brick and tile.' },
-    { what: 'In the northeast of the New City, near the wall of the Inner City.', basis: 'guess', why: 'No book says in which part of the New City it is.' },
+    { what: 'The shop is brick and red tile, with one floor above.', basis: 'guess', why: 'The building is not described. Most of the quarter is brick and tile.' },
+    { what: 'It is in the northeast of the New City, near the wall of the Inner City.', basis: 'guess', why: 'No book says in which part of the New City it is.' },
     SIZES,
   ],
   build(b) {

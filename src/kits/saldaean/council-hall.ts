@@ -11,11 +11,11 @@ export const council: Building = {
   id: 'maradon-council-hall', name: 'The Council Hall', place: 'maradon', ground: [230, 180], sign: null,
   says: [
     { what: 'Maradon had a Council Hall, near enough to the north wall to be lost when the Shadow’s channelers blew that wall open.', basis: 'book', src: book('ToM', 32) },
-    { what: 'Slate and stone, with little wood.', basis: 'inferred', src: book('ToM', 24, ['ToM', 28]), why: 'The law limits wood in all the city’s buildings, and its roofs are slate. The hall itself is not described.' },
-    { what: 'Pointed domes and a pair of spires.', basis: 'inferred', src: book('KoD', 'epilogue'), why: 'They are called the style of Saldaea. We give them to its great buildings.' },
-    { ...DARKSTONE, what: 'Dark stone below, as in the rest of the city, and paler stone above.', basis: 'inferred', why: 'The dark stone is the book’s. The paler stone is ours, as in the palace.' },
+    { what: 'It is slate and stone, with little wood.', basis: 'inferred', src: book('ToM', 24, ['ToM', 28]), why: 'The law limits wood in all the city’s buildings, and its roofs are slate. The hall itself is not described.' },
+    { what: 'It has pointed domes and a pair of spires.', basis: 'inferred', src: book('KoD', 'epilogue'), why: 'They are called the style of Saldaea. We give them to its great buildings.' },
+    { ...DARKSTONE, what: 'The stone is dark below, as in the rest of the city, and paler above.', basis: 'inferred', why: 'The dark stone is the book’s. The paler stone is ours, as in the palace.' },
     { what: 'One high room under a dome for the council, and a lower wing on each side for its clerks.', basis: 'guess', why: 'Nothing is told of the building but its name, its end, and that it was near the north wall.' },
-    { what: 'Silver Fish on the front, and posts for the councillors’ horses.', basis: 'guess', why: 'The fish is the sign of Saldaea. Its lords ride everywhere.' },
+    { what: 'There are Silver Fish on the front, and posts for the councillors’ horses.', basis: 'guess', why: 'The fish is the sign of Saldaea. Its lords ride everywhere.' },
   ],
   build(b) {
     b.put('strip', PAVING, 0, 0.05, 0, { size: [226, 0.1, 176], seen: 0 });

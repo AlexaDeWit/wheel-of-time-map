@@ -20,7 +20,7 @@ export const manor: Building = {
     { what: 'The yard in front is paved with stone. Twenty of his old soldiers wait there with their horses.', basis: 'book', src: book('TFoH', 1) },
     { what: 'The family has held this land for a thousand years, as long as there has been an Andor.', basis: 'book', src: book('TFoH', 1) },
     { what: 'A lane between oaks leads down to the road.', basis: 'book', src: book('TFoH', 1) },
-    { what: 'The oldest part is the low stone house in the middle. A hall of brick stands before it, and wings went on at both ends, each with a floor and a ridge at a height of its own.', basis: 'guess', why: 'The book says only that it grew. A house built in pieces shows where they meet.' },
+    { what: 'The oldest part is the low stone house in the middle. Then a hall of brick went up before it, and wings went on at both ends, each with a floor and a ridge at a height of its own.', basis: 'guess', why: 'The book says only that it grew. A house built in pieces shows where they meet.' },
     { what: 'Stables, a barn and a kitchen garden behind, and vines on the older walls.', basis: 'guess', why: 'An estate with fields and twenty men needs the first two. None of it is described.' },
     SIZES,
   ],

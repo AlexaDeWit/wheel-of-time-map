@@ -8,13 +8,13 @@ import { CAT, CREAM, DARK, PAVING, POOL, WHITE } from './mats';
 const TONE = 1.35;
 export const cat: Building = {
   id: 'blue-cat', name: 'The Blue Cat', place: 'tar-valon', ground: [160, 190],
-  sign: { what: 'No board. The house is its own sign.', basis: 'inferred', src: book('NS', 4), why: 'The book describes the building and mentions no sign.' },
+  sign: { what: 'There is no board. The house is its own sign.', basis: 'inferred', src: book('NS', 4), why: 'The book describes the building and mentions no sign.' },
   says: [
-    { what: 'A very large inn that looks just like what it is called: a blue cat, curled up asleep. Ogier masons were given a free hand with it.', basis: 'book', src: book('NS', 4) },
-    { what: 'Four storeys of blue stone, 46 feet high at the haunch.', basis: 'guess', why: 'The book says only that it is very large.' },
+    { what: 'The Blue Cat is a very large inn that looks just like what it is called, curled up asleep. Ogier masons were given a free hand with it.', basis: 'book', src: book('NS', 4) },
+    { what: 'The cat is four storeys of blue stone, 46 feet high at the haunch.', basis: 'guess', why: 'The book says only that it is very large.' },
     { what: 'How the cat lies: its chin on its tail, paws out to the street, its ears up, with lamplight under its lashes at night.', basis: 'guess', why: 'The book gives the pose in three words. The rest comes from sleeping cats.' },
     { what: 'Its windows lie under brows like half-shut eyelids, in rows along its side.', basis: 'guess', why: 'A hundred guests need light, and Ogier would not spoil the cat to give it.' },
-    { what: 'A fountain with a fish stands before its nose.', basis: 'guess', why: 'Every square in the city has its fountain or its statue (NS 4, TDR 11). Which one is here is ours.' },
+    { what: 'A fountain with a fish is in front of the cat’s nose.', basis: 'guess', why: 'Every square in the city has its fountain or its statue (NS 4, TDR 11). Which one is here is ours.' },
     BOOK.inns,
   ],
   build(b) {

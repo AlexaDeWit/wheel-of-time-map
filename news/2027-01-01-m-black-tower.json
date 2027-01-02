@@ -1,1 +1,5 @@
-{ "note": "The Black Tower stands south of Caemlyn as it was just before the Last Battle: two miles of black wall on a side, its gate, the village, the barracks and Taim’s palace. How the village lies within the wall is a guess.", "at": ["black-tower"] }
+{
+  "note": "South of Caemlyn lies the Black Tower, as it was just before the Last Battle, with two miles of black wall on every side. Through the gate are the barracks and Taim’s palace, and a village that we had to lay out ourselves.",
+  "at": ["black-tower"],
+  "release": 25
+}

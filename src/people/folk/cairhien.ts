@@ -6,7 +6,7 @@ const folk: Folk = {
   skin: ['skin1', 'skin1', 'skin2'], hair: ['hairdark', 'hairblack', 'hairbrown', 'hairdark'],
   says: [
     book('Short and pale beside their neighbors.', 'NS 4', 'LoC 10'),
-    book('They dress in dark, sober colors, and slashes of color across the chest tell their rank.', 'TGH 25', 'TFoH 46', 'LoC 4'),
+    book('They dress in dark, sober colors. How high they rank can be read from the colored slashes across the chest.', 'TGH 25', 'TFoH 46', 'LoC 4'),
     guess('Mostly dark hair.', 'Those whom the books describe mostly have it.'),
   ],
   looks: [

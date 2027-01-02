@@ -24,9 +24,9 @@ export function boulder(b: Raise) {
 export const giantStatue: Building = {
   id: 'hawkwings-statue', name: 'Artur Hawkwing’s statue', place: 'artur-hawkwing-statue-ruin', ground: [260, 260], sign: null,
   says: [
-    { what: 'Lumps of gray stone half buried in low hills, covered in lichen, some as big as a house, with brambles and brush all over them.', basis: 'book', src: E29 },
-    { what: 'A small pool, clear down to its sandy bottom. Anyone could wade across it in two strides.', basis: 'book', src: E29 },
-    { what: 'One lump is rounded and worn into grooves, with a sharp break on one side, and has an eye larger than a man’s head. Soot of many travellers’ fires lies on it.', basis: 'book', src: E29 },
+    { what: 'Lumps of gray stone lie half buried in low hills, covered in lichen. Some are as big as a house, with brambles and brush all over them.', basis: 'book', src: E29 },
+    { what: 'The pool is small, and clear down to its sandy bottom. Anyone could wade across it in two strides.', basis: 'book', src: E29 },
+    { what: 'One lump is rounded and worn into grooves, sharply broken along one side, and has an eye larger than a man’s head. Soot of many travellers’ fires lies on it.', basis: 'book', src: E29 },
     { what: 'From the side of another hill, out of sight of the pool, four joined fingers jut out like a shed, with room below for people and a horse.', basis: 'book', src: E30 },
     { what: 'It was carved in five years, when Hawkwing chose this stedding for his capital, and pulled down in the War of the Hundred Years.', basis: 'book', src: E29 },
     { what: 'The head is drawn from a statue about two hundred feet high, and the hand larger, as if from one of three hundred or more.', basis: 'guess', why: 'It is called a hundred times bigger than the man, which cannot be meant as a height if its eye is only larger than a head. Fingers that hide people and a horse ask for a bigger one than the eye does, and we give each piece the size that it is told to have.' },

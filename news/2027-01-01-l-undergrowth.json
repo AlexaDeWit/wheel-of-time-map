@@ -1,1 +1,5 @@
-{ "note": "Come down to the ground: grass and wildflowers stand in the meadows, ferns, brambles and fallen leaves lie under the trees, and reeds line the rivers. The Caralain Grass is a sea of tall grass.", "at": ["emonds-field"] }
+{
+  "note": "Come down among the trees and there are ferns and brambles and fallen leaves. Wildflowers grow in the meadows, reeds line the rivers, and the Caralain Grass is a sea of tall grass.",
+  "at": ["emonds-field"],
+  "release": 25
+}

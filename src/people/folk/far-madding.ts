@@ -12,7 +12,7 @@ const folk: Folk = {
       id: 'townsman', name: 'A townsman', build: { frame: 'man' }, tall: [5.5, 6], weight: 3, moves: ['stand', 'walk', 'listen'],
       dyes: { a: ['gray', 'brown', 'graybrown', 'olive', 'charcoal'], d: ['yellow', 'red', 'sky', 'green'], c: ['graybrown', 'charcoal'] },
       wear: (t) => t.flesh().shirt('cream').breeches('c', { to: 0.62 }).boots('leather').coat({ hem: 0.38 }).scrolls('d', { low: 0.7, high: 0.81, off: 0.125, wide: 40 }).hair('back').tail(0.66, 0.05),
-      says: [book('Dull colors, with brighter embroidery about the chest and shoulders.', 'WH 22')],
+      says: [book('The colors are dull, but the embroidery round the shoulders and chest is brighter.', 'WH 22')],
     },
     {
       id: 'merchant', name: 'A merchant', build: { frame: 'woman', girth: 1.08 }, tall: [5.1, 5.6], weight: 2.5, moves: ['stand', 'walk', 'talk'],
@@ -48,13 +48,13 @@ const folk: Folk = {
       id: 'bearer', name: 'A man of the Counsels\' hall', build: { frame: 'man' }, tall: [5.5, 6], weight: 0.4, where: 'city', moves: ['stand', 'walk', 'squat'],
       dyes: {},
       wear: (t) => t.flesh().shirt('cream').breeches('charcoal', { to: 0.62 }).boots('black').coat({ hem: 0.4, ink: 'blue', buttons: 'brass' }).hair('back').tail(0.68, 0.05),
-      says: [book('The chair bearers in the hall of the Counsels wear blue coats, and their long hair tied at the nape.', 'WH 24')],
+      says: [book('In the Hall of the Counsels the chair bearers wear blue coats, with their long hair gathered at the nape.', 'WH 24')],
     },
     {
       id: 'old-man', name: 'An old man', build: { frame: 'elder' }, tall: [5.2, 5.7], weight: 0.7, moves: ['stand', 'sit'],
       dyes: { a: ['gray', 'brown'], d: ['palegray', 'sky'] },
       wear: (t) => t.flesh().shirt('undyed').breeches('graybrown').shoes('leather').coat({ hem: 0.38 }).scrolls('d', { low: 0.72, high: 0.8, off: 0.125, n: 1 }).hair('back').tail(0.7, 0.04),
-      says: [inferred('Long hair tied at the nape.', 'As other men wear it.', 'WH 22')],
+      says: [inferred('He ties his long hair at the back of the neck.', 'As other men wear it.', 'WH 22')],
     },
     {
       id: 'child', name: 'A child', build: { frame: 'child' }, tall: [3.1, 4.4], weight: 1.2, moves: ['walk', 'stand'],

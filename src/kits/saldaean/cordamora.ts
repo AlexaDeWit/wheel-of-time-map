@@ -34,13 +34,13 @@ export function spired(b: Raise, x: number, z: number, wide: number, high: numbe
 export const cordamora: Building = {
   id: 'cordamora-palace', name: 'The Cordamora Palace', place: 'maradon', ground: [440, 440], sign: null,
   says: [
-    { what: 'The royal palace of Saldaea. Its name means Heart of the People in the Old Tongue.', basis: 'book', src: book('ToM', 'glossary') },
-    { what: 'It stands just inside the north gate, near enough for its own wall to be damaged when the city wall was blown open.', basis: 'book', src: book('ToM', 28) },
+    { what: 'The Cordamora is the royal palace of Saldaea. Its name means Heart of the People in the Old Tongue.', basis: 'book', src: book('ToM', 'glossary') },
+    { what: 'It is just inside the north gate, near enough for its own wall to be damaged when the city wall was blown open.', basis: 'book', src: book('ToM', 28) },
     { what: 'It is walled. On its third floor, the top one, a balcony looks over the gate and the ground beyond, and Ituralde led the defence from there.', basis: 'book', src: book('ToM', 28) },
-    { what: 'It stands on a round hill.', basis: 'book', src: [{ book: 'Map', note: 'city plan in Towers of Midnight' }] },
-    { what: 'Pointed domes and spires.', basis: 'inferred', src: book('KoD', 'epilogue'), why: 'They are called the style of Saldaea. The palace of its queens ought to have them, though no book says so.' },
+    { what: 'The hill under it is round.', basis: 'book', src: [{ book: 'Map', note: 'city plan in Towers of Midnight' }] },
+    { what: 'It has pointed domes and spires.', basis: 'inferred', src: book('KoD', 'epilogue'), why: 'They are called the style of Saldaea. The palace of its queens ought to have them, though no book says so.' },
     { what: 'In the end Ituralde filled it with oil and had it set on fire, with hundreds of Trollocs inside. Little was left.', basis: 'book', src: book('ToM', 32) },
-    { what: 'Pale stone under green copper and silver, in a city of dark stone and slate.', basis: 'guess', why: 'No colour is told. Copper keeps the law against what burns, and Saldaea mines silver.' },
+    { what: 'The stone is pale, under green copper and silver, in a city of dark stone and slate.', basis: 'guess', why: 'No colour is told. Copper keeps the law against what burns, and Saldaea mines silver.' },
     { ...DARKSTONE, what: 'The wall round it is of the dark stone of the city.', basis: 'inferred', why: 'The stone of Maradon is called dark. The palace wall is not described.' },
     { what: 'The plan: one great block, two wings, four spires and a forecourt, with stables for the household’s horses.', basis: 'guess', why: 'The book shows a balcony, a stair and a wall. All else is ours.' },
   ],

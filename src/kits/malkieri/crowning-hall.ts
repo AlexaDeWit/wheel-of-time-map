@@ -13,7 +13,7 @@ export const crowning: Building = {
     { what: 'The king after that was to be Lan. He was named so in his cradle.', basis: 'book', src: book('EotW', 47) },
     WHITE_CRANE,
     { what: 'The Malkieri were warriors, but they prized music and song, and everyone was expected to make poems or at least recite them.', basis: 'book', src: [{ book: 'Companion' }] },
-    { what: 'A ring of twelve pointed arches, open to the sky, with a seat between them for each lord and the Stone in the middle.', basis: 'guess', why: 'Nothing is told of where the Stone stood. Kings elsewhere have been made in the open, on a stone, where everyone could see it.' },
+    { what: 'Twelve pointed arches make a ring, open to the sky, with a seat between them for each lord and the Stone in the middle.', basis: 'guess', why: 'Nothing is told of where the Stone stood. Kings elsewhere have been made in the open, on a stone, where everyone could see it.' },
     { what: 'Nine rods lie on the Stone, in four colours.', basis: 'guess', why: 'A rod’s colour showed whom a lord chose. How many lords had a rod, how many men stood for king, and the colours themselves are not told.' },
     { what: 'The harps, for the songs at a crowning.', basis: 'guess', why: 'Our nod to the love of music. No book tells of them.' },
   ],

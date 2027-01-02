@@ -30,7 +30,7 @@ function breach(b: Raise, a: number, highs: readonly number[]) {
 const shilene: Building = {
   id: 'shilene-gate', name: 'The Shilene Gate', place: 'lugard', ground: [400, 150], sign: null,
   says: [
-    { what: 'One of the gates in the tall gray outer walls of Lugard. Siuan, Leane, Min and Logain ride in by it.', basis: 'book', src: book('TFoH', 11) },
+    { what: 'This is one of the gates in the tall gray outer walls of Lugard. Siuan, Leane, Min and Logain ride in by it.', basis: 'book', src: book('TFoH', 11) },
     { what: 'The walls are in poor repair. In two places near the gate so much stone has come down that the wall is hardly higher than a good fence.', basis: 'book', src: book('TFoH', 11) },
     { what: 'Long trains of merchants’ wagons come and go under clouds of dust.', basis: 'book', src: book('TFoH', 11) },
     { what: 'The gate has no doors left, and the tower on one side has lost its top.', basis: 'guess', why: 'A city that leaves its wall open in two places has no use for gates, and its lords spend their stone on walls against each other. The book does not describe the gate itself.' },
@@ -52,10 +52,10 @@ const shilene: Building = {
 const mayor: Building = {
   id: 'barldens-manor', name: 'Mayor Barlden’s manor', place: 'hinderstap', ground: [130, 130], sign: null,
   says: [
-    { what: 'The mayor’s home. The book calls it a manor, though its sitting room is neat and simple, with a carpet and curtains of soft pale green and panels of light tan wood.', basis: 'book', src: book('TGS', 28) },
+    { what: 'This is the mayor’s home. The book calls it a manor, though its sitting room is neat and simple, with a carpet and curtains of soft pale green and panels of light tan wood.', basis: 'book', src: book('TGS', 28) },
     { what: 'The sitting room has a door to the street on one side, and a window in the eastern wall across from it. So the house faces west.', basis: 'inferred', src: book('TGS', 28), why: 'Mat leans on the wall by the street door, and the mayor stands at that window opposite him.' },
     { what: 'The mayor’s wife brings tea and honey from a kitchen close by.', basis: 'book', src: book('TGS', 28) },
-    { what: 'Walls of deep gray stone, a peaked tan roof and a large chimney.', basis: 'inferred', src: book('TGS', 27), why: 'So are the houses of Hinderstap. Nothing is said of the outside of this one.' },
+    { what: 'Its walls are deep gray stone, under a peaked tan roof with a large chimney.', basis: 'inferred', src: book('TGS', 27), why: 'So are the houses of Hinderstap. Nothing is said of the outside of this one.' },
     { what: 'Two storeys, a lower wing for the kitchen, shutters of pale green, and a walled garden.', basis: 'guess', why: 'More than a house and less than a lord’s seat. The green follows the curtains.' },
     { what: 'A goat shed, with cheeses to sell.', basis: 'inferred', src: book('TGS', 27), why: 'The town lives by its goats’ cheese and its mutton.' },
     SIZES,

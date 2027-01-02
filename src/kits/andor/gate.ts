@@ -19,8 +19,8 @@ function tower(at: Raise, high: number, wind: number) {
 export const gate: Building = {
   id: 'caemlyn-gate', name: 'A gate of Caemlyn', place: 'caemlyn', ground: [324, 110], sign: null,
   says: [
-    { what: 'A sheer wall of pale gray stone, fifty feet high and streaked with silver and white.', basis: 'book', src: book('EotW', 35, ['LoC', 10]) },
-    { what: 'Round towers rise well above the wall, each with a banner: the White Lion on red.', basis: 'book', src: book('EotW', 35, ['TDR', 45]) },
+    { what: 'The wall is sheer, fifty feet of pale gray stone streaked with silver and white.', basis: 'book', src: book('EotW', 35, ['LoC', 10]) },
+    { what: 'Round towers rise well above the wall, and from each flies the White Lion on red.', basis: 'book', src: book('EotW', 35, ['TDR', 45]) },
     { what: 'The way in is one vaulting arch between two towers. A giant could walk through it, or ten side by side.', basis: 'book', src: book('EotW', 35) },
     { what: 'The arch is twenty feet high.', basis: 'book', src: book('TDR', 45, ['CoT', 'prologue']) },
     { what: 'Towers of eighty-four feet, seventy-five feet apart.', basis: 'guess', why: 'The books say only that they stand high above the wall. So close to each other, archers on two of them can reach all of the ground between.' },

@@ -7,8 +7,8 @@ import { at, book, house, lamp, line, SIDES, SIZES, stoneFence, YARD, yardGate, 
 const prophet: Building = {
   id: 'prophets-house-abila', name: 'The Prophet’s house in Abila', place: 'abila', ground: [110, 120], sign: null,
   says: [
-    { what: 'A merchant’s house, four storeys of gray stone, with mouldings and window frames of white marble.', basis: 'book', src: book('TPoD', 30) },
-    { what: 'Slate, like every roof in Abila.', basis: 'book', src: book('TPoD', 30) },
+    { what: 'This is a merchant’s house, four storeys of gray stone with mouldings and window frames of white marble.', basis: 'book', src: book('TPoD', 30) },
+    { what: 'The roof is slate, like every other in Abila.', basis: 'book', src: book('TPoD', 30) },
     { what: 'The large room where the Prophet receives people has a hearth at either end.', basis: 'book', src: book('TPoD', 30) },
     { what: 'So a broad chimney stands at each end of the house.', basis: 'inferred', src: book('TPoD', 30), why: 'Two hearths at the ends of one large room need them about there.' },
     { what: 'The street before it is paved, and his visitors leave their horses there among the guards.', basis: 'book', src: book('WH', 1) },

@@ -21,9 +21,9 @@ const swan: Building = {
   id: 'silver-swan', name: 'The Silver Swan', place: 'caemlyn', ground: [176, 200],
   sign: unsigned('A swan in silver.'),
   says: [
-    { what: 'In the New City. For months there are always eight to ten Aes Sedai here, some coming as others go, and most with their Warders.', basis: 'book', src: book('ACoS', 7, ['WH', 7], ['CoT', 12]) },
+    { what: 'For months there are always eight to ten Aes Sedai in this New City inn, some coming as others go, and most with their Warders.', basis: 'book', src: book('ACoS', 7, ['WH', 7], ['CoT', 12]) },
     { what: 'They keep to themselves. Many in the city take it as a sign that the White Tower backs Elayne, and she wishes she knew what they want.', basis: 'book', src: book('CoT', 12) },
-    { what: 'Stone under red tile, three storeys high.', basis: 'inferred', src: book('LoC', 10), why: 'Other inns of the New City are, and an inn that holds so many sisters with their Warders for months is a large one.' },
+    { what: 'The inn has three storeys of stone under red tile.', basis: 'inferred', src: book('LoC', 10), why: 'Other inns of the New City are, and an inn that holds so many sisters with their Warders for months is a large one.' },
     { what: 'Two gabled bays with balconies, and a yard behind with room to practise the sword.', basis: 'guess', why: 'No book describes it. Warders practise each day, and have to do it somewhere.' },
     SIZES,
   ],
@@ -49,12 +49,12 @@ const swan: Building = {
   },
 };
 
-const plain = (why = 'The outside is not described. Most of the quarter is brick and tile.') => ({ what: 'Brick, with a tiled roof.', basis: 'guess' as const, why });
+const plain = (why = 'The outside is not described. Most of the quarter is brick and tile.') => ({ what: 'It is brick, with a tiled roof.', basis: 'guess' as const, why });
 /** The same kind of house with more ground about it, and more on that. */
 const wider = (inn: Building, [x, z]: readonly [number, number], back: number, add: (b: Raise) => void): Building => ({ ...inn, ground: [inn.ground[0] + x, inn.ground[1] + z], build(b) { inn.build(b.from(0, 0, back)); add(b); } });
 
 const crownLion = brick('crown-and-lion', 'The Crown and Lion', { w: 56, deep: 34, storeys: 3, rise: 20 }, unsigned('A white lion in a golden crown.'), [['lion-white', 'whitestone', 1.05], ['lion-crown', 'metal', 1.1]],
-  [{ what: 'On the other side of the New City from the Queen’s Blessing. Rand says that he has a bed in its attic, which is not true, and so the Guards may look for him there.', basis: 'book', src: book('EotW', 40, ['EotW', 41]) }, { what: 'Three storeys and dormers.', basis: 'inferred', src: book('EotW', 40), why: 'The lie only works for an inn that could have beds in the attic.' }, plain()], RED);
+  [{ what: 'The whole New City lies between it and the Queen’s Blessing. Rand says that he has a bed in its attic, which is not true, and so the Guards may look for him there.', basis: 'book', src: book('EotW', 40, ['EotW', 41]) }, { what: 'Three storeys and dormers.', basis: 'inferred', src: book('EotW', 40), why: 'The lie only works for an inn that could have beds in the attic.' }, plain()], RED);
 const ballHoop = brick('ball-and-hoop', 'The Ball and Hoop', { w: 66, deep: 36, storeys: 3, rise: 21 }, unsigned('A ball that flies through a hoop.'), [['hoop', 'metal', 1], ['ball', RED, 1.5]],
   [{ what: 'The Wavemistress of Clan Catelar and her people take rooms here when they will not stay in the Palace, worn out by days on horseback.', basis: 'book', src: book('LoC', 26) }, { what: 'Three storeys.', basis: 'guess', why: 'It has rooms for a great lady’s whole party.' }, plain()], GREEN);
 const pigeons = wider(brick('hoop-and-arrow', 'The Hoop and Arrow', { w: 48, deep: 32, storeys: 2, rise: 19 }, unsigned('An arrow that flies through a hoop.'), [['hoop', DARK, 1.4], ['arrow', 'wood', 1.2]],
@@ -64,18 +64,18 @@ const pigeons = wider(brick('hoop-and-arrow', 'The Hoop and Arrow', { w: 48, dee
   for (const s of [-1, 1]) yardWall(b, [s * 25, 2], [s * 25, -44], BRICK, 'brick', 8); yardWall(b, [-25, -44], [25, -44], BRICK, 'brick', 8);
 });
 const redBull = wider(brick('red-bull', 'The Red Bull', { w: 54, deep: 34, storeys: 2, rise: 20 }, unsigned('A red bull with its head down.'), [['bull', RED, 1.5], ['bull-horns', 'whitestone', 1]],
-  [{ what: 'In the New City. A rider can leave his horse in its stable, a mile’s walk from Lady Shiaine’s house.', basis: 'book', src: book('TPoD', 28) }, { what: 'The stable across a yard, with a gate at the side.', basis: 'guess', why: 'Where it stands is not told.' }, plain()], YELLOW), [34, 74], 34, (b) => {
+  [{ what: 'A rider can leave a horse in the stable of this New City inn, a mile’s walk from Lady Shiaine’s house.', basis: 'book', src: book('TPoD', 28) }, { what: 'The stable is across a yard, with a gate at the side.', basis: 'guess', why: 'Where it stands is not told.' }, plain()], YELLOW), [34, 74], 34, (b) => {
   stable(b.from(0, 0, -50), 74, 26, 'brick', BRICK, false, [-0.28, 0, 0.28]); coachGate(b, 39, 42, BRICK, 'brick', 'whitestone');
   yardWall(b, [48, 42], [48, -38], BRICK, 'brick'); yardWall(b, [-40, 20], [-40, -38], BRICK, 'brick'); yardWall(b, [-40, 20], [-27, 20], BRICK, 'brick'); b.put('yard', YARD, 4, 0, 0, { size: [84, 0.1, 72], seen: 0 }).put('trough', 'stone', -28, 0, 0);
 });
 const lass = brick('seven-striped-lass', 'The Seven-Striped Lass', { w: 58, deep: 38, storeys: 2, rise: 21 }, unsigned('A girl who spreads her skirt, which has seven stripes in four colours.'), [['lass-hair', DARK, 1.2], ['lass-skin', 'wall', 1], ['lass-red', RED, 1.6], ['lass-gold', 'metal', 1.1], ['lass-green', GREEN, 0.9], ['lass-blue', DEEP, 1.2]],
-  [{ what: 'Melli’s tavern, well thought of on the western side of Caemlyn. The ale is strong, people dice, and the place is free of rats.', basis: 'book', src: book('ToM', 8) }, { what: 'Two storeys.', basis: 'guess', why: 'A tavern needs no more.' }, plain()]);
+  [{ what: 'People on the western side of Caemlyn think well of Melli’s tavern. The ale is strong, people dice there, and the place is free of rats.', basis: 'book', src: book('ToM', 8) }, { what: 'Two storeys.', basis: 'guess', why: 'A tavern needs no more.' }, plain()]);
 const breath = brick('dead-mans-breath', 'The Dead Man’s Breath', { w: 44, deep: 36, storeys: 2, rise: 18 }, unsigned('A skull that breathes out a curl of smoke.'), [['skull', 'whitestone', 0.95], ['skull-holes', DARK, 0.7], ['skull-breath', GRAY, 0.9]],
-  [{ what: 'North of the Seven-Striped Lass, with an alley close by. Bernherd keeps it. Two toughs with cudgels stand at the door.', basis: 'book', src: book('ToM', 8) }, { what: 'In the west of the city.', basis: 'inferred', src: book('ToM', 8), why: 'Mat walks here from the other tavern, which is there.' }, { what: 'Dark inside, for strong drink and low talk. The nails in the bar stand out far enough to jab an arm.', basis: 'book', src: book('ToM', 8) }, { what: 'Its glass is dull and dark.', basis: 'guess', why: 'It is darker inside than the Seven-Striped Lass. Dirty windows are one way to come by that.' }, plain()], DARK, true);
+  [{ what: 'Bernherd keeps this tavern north of the Seven-Striped Lass, with an alley close by. Two toughs with cudgels stand at the door.', basis: 'book', src: book('ToM', 8) }, { what: 'It is in the west of the city.', basis: 'inferred', src: book('ToM', 8), why: 'Mat walks here from the other tavern, which is there.' }, { what: 'It is dark inside, a place for strong drink and low talk. The nails in the bar stand out far enough to jab an arm.', basis: 'book', src: book('ToM', 8) }, { what: 'Its glass is dull and dark.', basis: 'guess', why: 'It is darker inside than the Seven-Striped Lass. Dirty windows are one way to come by that.' }, plain()], DARK, true);
 const hike = brick('grand-hike', 'The Grand Hike', { w: 60, deep: 36, storeys: 2, rise: 20 }, unsigned('A man with a staff, on the top of a hill.'), [['hilltop', GREEN, 0.9], ['hiker', 'wood', 1]],
   [{ what: 'Drinking booths, a man at the door to throw people out, and an innkeeper who is a friend of Birgitte’s. Rain fills it to the walls.', basis: 'book', src: book('ToM', 22) }, { what: 'Two storeys.', basis: 'guess', why: 'Nothing of the outside is told.' }, plain()], DEEP);
 const hall = wider(brick('greeting-hall', 'The Greeting Hall', { w: 72, deep: 38, storeys: 3, rise: 22 }, unsigned('Two hands that clasp each other.'), [['clasp-left', 'wall', 1], ['clasp-right', 'wall', 0.82], ['clasp-cuffs', RED, 1.5]],
-  [{ what: 'The Red sister Duhara lives here while she offers herself to Elayne as an adviser. The Palace has the inn watched.', basis: 'book', src: book('KoD', 31, ['ToM', 11]) }, { what: 'Large, with three storeys.', basis: 'inferred', src: book('ToM', 11), why: 'An Aes Sedai who wants to be a queen’s adviser would choose a good inn.' }, plain()], DEEP), [0, 14], 7, (b) => {
+  [{ what: 'The Red sister Duhara lives here while she offers herself to Elayne as an adviser. The Palace has the inn watched.', basis: 'book', src: book('KoD', 31, ['ToM', 11]) }, { what: 'It is a large house of three storeys.', basis: 'inferred', src: book('ToM', 11), why: 'An Aes Sedai who wants to be a queen’s adviser would choose a good inn.' }, plain()], DEEP), [0, 14], 7, (b) => {
   const w = b.from(0, 0, 7).walls(72, 38).front; for (const s of [-1, 1]) for (const x of [14, 28]) w.put('balcony', DARK, s * x, 22, 0.15, { size: [7, 3.7, 2.7] }); // for its best rooms
 });
 export const cityInns = [swan, crownLion, ballHoop, pigeons, redBull, lass, breath, hike, hall];
