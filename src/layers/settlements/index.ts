@@ -11,7 +11,8 @@ import { bent } from '../../core/globe';
 import { FEET_PER_MILE, type Ctx, type Harbour, type Landmark, type Layer, type Place, type World, type XY } from '../../contracts';
 import { warmth } from '../../core/shader';
 import { isFilled, type Pad } from '../../core/pad';
-import { digGround, standingFt } from '../../core/ground';
+import { digGround, layGround, standingFt } from '../../core/ground';
+import { deckOf } from './decks';
 import { dugAt } from './dig';
 import { padsOf } from '../../core/pads';
 import { terracedAt, terracesOf } from '../../core/hills';
@@ -204,6 +205,8 @@ function* layOut(t: TownState): Generator<boolean, void> {
   if (t.laid) { desk.drop(t.laid.key); t.laid.lift(); }
   t.asked = 0;
   const lifts = paint.length ? [laying(t, paint)] : [], { pos } = t;
+  const deck = deckOf(t.place.id);
+  if (deck) lifts.push(layGround((p) => { const [x, z] = from(p), ft = Math.hypot(x, z) < deck.reach ? deck.ft(x, z) : 0; return ft > 0 ? ctx.terrain.elevFt(pos) + ft : null; }));
   for (const { id, x, z, turn, up, ground } of insides ?? []) { const at: XY = [pos[0] + x / FEET_PER_MILE, pos[1] - z / FEET_PER_MILE]; lifts.push(layRooms({ id, pos: at, turn, ground, elevFt: () => ctx.terrain.elevFt(at) + up })); }
   t.laid = { key, distant: far, urban, drowned: site.drowned, lift: () => { for (const lift of lifts) lift(); } };
   if (t.ready) { t.old = t.districts; for (const d of t.old) for (const what of NEARBY) if (d[what] && !d[what].stock) leave(d, what); } else letGo(t.districts);
