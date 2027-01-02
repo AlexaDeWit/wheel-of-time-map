@@ -15,6 +15,8 @@ import { Picked, type Thing } from '../../core/picked';
 import { sceneUniforms, turned, warm, type F, type V3 } from '../../core/shader';
 import { isFilled, type Pad } from '../../core/pad';
 import { padsOf } from '../../core/pads';
+import { laySolids, type Source } from '../../core/solids';
+import { bole } from '../settlements/solid';
 import { changedSpots, footprints, inSpots, onFootprint, sector } from '../settlements/footprint';
 import { coverAt } from '../settlements/site';
 import { roomOf } from '../../trees/clear';
@@ -44,6 +46,8 @@ const SLICE_MS = { low: 3, mid: 4, high: 5 } as const;
 
 /** Each species comes near by, in the middle distance, from afar, in outline, and as four crowns in one. */
 const SHAPES = 5, CLUMP = 4;
+/** Feet: no tree is taller. */
+const TALLEST = 400;
 
 /** Even hash of a lattice point, 0 to 1. */
 export function dice(i: number, j: number, k: number): number {
@@ -63,6 +67,7 @@ interface Chunk {
   square: Square; key: number; level: number; i: number; j: number; x: number; y: number; size: number;
   /** Where its trees are, or -1. */
   slot: number; /** Its lowest and highest tree, in feet. */ low: number; high: number; /** The species in it, one bit each. */ kinds: number; stale: boolean; seen: number; away: number;
+  /** Its trees once more on the page, while the camera is among them. */ boles?: Float32Array;
 }
 /** Numbers of a tree: x, elevation, z from the chunk's south-west corner in miles, size; turn, rank and kind, shade, seed. */
 const FIELDS = 8, RANKS = 8;
@@ -93,7 +98,7 @@ function pick(t: Thing) {
 const rooted = (pool: Picked): Placing => (p) => {
   const t = pool.thing(), { root, big, stay, size, far, kind } = standing(t), [, b] = t.own, c = cos(b.x), s = sin(b.x);
   const axes: [V3, V3, V3] = [vec3(c.mul(size.x), 0, s.mul(size.x)), vec3(0, size.y, 0), vec3(s.negate().mul(size.x), 0, c.mul(size.x))];
-  const { at, tint } = grownTree(p, far, uDetail.y, uDetail.x, b.w);
+  const { at, tint } = grownTree(p, far, uDetail.y, uDetail.x, b.w, t.own[0].y.mul(FEET_PER_MILE));
   // No tree grows taller with distance. The four crowns of a far one move apart until they cover the ground of four trees,
   // each still a tree wide. Farther off, where a crown is a few pixels, they spread over the ground of sixteen.
   const corner = cornerOf().toVar(), one = corner.sub(1), wide = select(corner.lessThan(0.5), 1, max(1, big.div(2))).toVar();
@@ -156,6 +161,12 @@ const out = new Float32Array(CELLS * CELLS * FIELDS), edges = { road: 0, water: 
 function grow(c: Chunk) {
   const slot = c.slot < 0 ? room() : c.slot;
   if (slot < 0) return; // all in use: a coarser chunk stands in
+  Object.assign(c, plant(c, out), { slot, stale: false });
+  c.boles = undefined;
+  pool.send(slot, out);
+}
+/** Writes down the trees of a chunk, a row for each point of its lattice. */
+function plant(c: Chunk, out: Float32Array): Pick<Chunk, 'low' | 'high' | 'kinds'> {
   const step = 2 ** c.level, p: [number, number] = [0, 0];
   const mid = c.size / 2;
   let low = Infinity, high = -Infinity, kinds = 0;
@@ -176,11 +187,23 @@ function grow(c: Chunk) {
     low = Math.min(low, elev); high = Math.max(high, elev);
     out.set([p[0] - c.x, elev / FEET_PER_MILE, c.y - p[1], (0.75 + 0.55 * dice(i, j, 5)) * stunted(elev), dice(i, j, 6) * 6.28, rank + RANKS * kind, 0.84 + 0.42 * dice(i, j, 7), Math.max(1e-4, dice(i, j, 8))], (a * CELLS + b) * FIELDS);
   }
-  pool.send(slot, out);
-  c.slot = slot;
-  c.low = low; c.high = high; c.kinds = kinds;
-  c.stale = false;
+  return { low, high, kinds };
 }
+const trunk = bole();
+/** The boles of the trees about the camera, for it to slide round. The card alone keeps the trees, so those of a chunk that one comes to are worked out again. */
+const solids: Source = (a, put) => {
+  const far = a.reach / FEET_PER_MILE, x = ctx.flight.pos[0] + wrapNear(a.p[0] - ctx.flight.pos[0]), y = a.p[1];
+  for (const s of squares.values()) for (const c of s.shown) {
+    if (c.level || x + far < c.x - SPACING || x - far > c.x + c.size + SPACING || y + far < c.y - SPACING || y - far > c.y + c.size + SPACING || a.ft - a.reach > c.high + TALLEST) continue;
+    const rows = (c.boles ??= (() => { const own = new Float32Array(CELLS * CELLS * FIELDS); plant(c, own); return own; })());
+    for (let o = 0; o < rows.length; o += FIELDS) {
+      const size = rows[o + 3], dx = rows[o] + c.x - x, dz = rows[o + 2] + y - c.y;
+      if (!size || Math.abs(dx) > far + SPACING / 4 || Math.abs(dz) > far + SPACING / 4) continue;
+      const [wide, tall] = sizeOf(SPECIES[Math.floor(rows[o + 5] / RANKS)]), w = wide * size;
+      put(trunk, [w, 0, 0], [0, tall * size, 0], [0, 0, w], [dx * FEET_PER_MILE, rows[o + 1] * FEET_PER_MILE - a.ft, dz * FEET_PER_MILE]);
+    }
+  }
+};
 
 const heightOver = () => Math.max(0, ctx.camera.position.y - (ctx.terrain.elevFt(ctx.flight.pos) / FEET_PER_MILE) * ctx.space.exaggeration - 0.5);
 
@@ -280,7 +303,7 @@ const vegetation: Layer = {
       if (Math.abs(x - px) > half + far || y0 > py + far || y1 < py - far) return;
       news.push({ n: ++told, x0: x - half, x1: x + half, y0, y1, wide });
     };
-    stops = [onFootprint((_, was, now) => {
+    stops = [laySolids(solids), onFootprint((_, was, now) => {
       if (now.spots) { // what is the same as before has its clearing already
         const fresh = changedSpots(now.spots, was?.spots ?? []);
         if (fresh.length > 400) { // a stedding, or a great many fields: one word for all of it

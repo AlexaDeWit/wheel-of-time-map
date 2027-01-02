@@ -6,6 +6,7 @@ import { exp2, float, floor, fract, int, length, log2, smoothstep, vec3, vec4 } 
 import { Biome, type Layer, type StylePack } from '../../contracts';
 import { layGround } from '../../core/ground';
 import { sceneUniforms, surface } from '../../core/shader';
+import { laySolids } from '../../core/solids';
 import { layWays } from '../../core/ways';
 import { Course } from '../water/course';
 import { Ribbons, type RibbonLook } from '../water/ribbons';
@@ -48,7 +49,7 @@ const roads: Layer = {
     for (const c of ways) c.cuts.push(...inside(c, towns, lap), ...kits.over(c));
     const laid = (bridges = new Bridges(ctx, met.filter((c) => !kits.carries(c))));
     ferries = new Ferries(ctx, met);
-    lift = [layGround((p) => laid.deckFt(p)), layGround(kits.deckFt), ...sheetsOf(ways).map(layWays)];
+    lift = [layGround((p, eyeFt) => laid.deckFt(p, eyeFt)), layGround(kits.deckFt), laySolids(laid.solids), laySolids(ferries.solids), ...sheetsOf(ways).map(layWays)];
   },
   update(f) { ribbons?.update(f); bridges?.update(f.dt); ferries?.update(f.dt); },
   restyle(style) { ribbons?.restyle(style); bridges?.restyle(style); ferries?.restyle(style); },

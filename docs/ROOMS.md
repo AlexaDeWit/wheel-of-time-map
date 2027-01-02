@@ -79,6 +79,15 @@ r.goes('kitchen', 'two-rivers/tray', 'carry', [[-23, -9.5, 8], [-13.6, -9.5], [-
 - **`who`** stays in one place. Give the room, the look, what they do, x, z and the way they face. This turn is like any other here: 0 is +z and a quarter turn is -x.
 - **Sitting** takes `seat`, the height of the seat in feet, and x and z are the middle of the seat. `sit` sits upright, and `lean` has the arms on a table.
 - **`goes`** walks from point to point and back again. A third number is how many seconds they rest there. The way may lead through doors and up stairs. With `round: true` they go from the last point to the first. Somebody who carries a thing sets off and rests with it in hand.
+- **`follows`** adds somebody to the last round: the look, what they do, how many feet behind and how many to the left. They set off, stop and wait together. A sister with two Warders, or an Accepted with a class of novices, is one round.
+
+```ts
+r.goes('west-corridor', 'tar-valon/sister', 'walk', [[-58, 82], [-240, 82, 9], [-240, 87], [-58, 87, 6]], { round: true, dyes: { f: 'green' } })
+  .follows('white-tower/gaidin', 'walk', 6, 0);
+```
+
+- **Dyes** are left to chance. `dyes` sets those that mean something, such as the fringe of a shawl (slot `f`).
+- **Galleries.** People start on the floor of their room. Give `y` for those who start higher up, on a gallery or a ramp.
 - **Times.** `hours: 'day'` or `'night'` keeps somebody to half of the day, and they come and go only where the visitor isn't looking. `when` names a subject in `src/story/changes.ts`, for people who are there for a part of the story only. Use that, and not `now`, so the rooms needn't be built again for them.
 - **Looks** for indoors, such as a cook or a guest without a hat, go in the people's own file with `weight: 0`. That keeps them off the streets.
 
