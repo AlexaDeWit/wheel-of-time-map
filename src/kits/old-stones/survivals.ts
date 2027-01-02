@@ -49,12 +49,12 @@ export const fallen: Building = {
   ],
   build(b) {
     const rise = (x: number, z: number) => Math.max(mound(x, z + 62, 210, 46, 130), mound(x + 6, z + 20, 76, 15, 64));
-    b.put('wild-hill', BARE, 0, 0, -62, { size: [210, 46, 130], seen: 0, shade: 0.72 }).put('wild-hill', BARE, -6, 0, -20, { size: [76, 15, 64], seen: 0, shade: 0.8 });
+    b.put('wild-hill', STONE, 0, 0, -62, { size: [210, 46, 130], seen: 0, shade: 0.5 }).put('wild-hill', STONE, -6, 0, -20, { size: [76, 15, 64], seen: 0, shade: 0.54 });
     b.put('wild-portal-slant', STONE, 4, rise(4, 2) - 3.4, 2, { turn: 0.35, seen: 0, shade: LIGHT });
     for (let i = 0; i < 70; i++) { // the fall, thickest over the foot of the stone
       const a = b.between(0, 6.28), r = 46 * b.rng() ** 0.7, x = r * 1.1 * Math.cos(a) - 5, z = r * 0.8 * Math.sin(a) - 12, k = b.between(0.5, 1.5) * (r > 34 ? 0.7 : 1);
       if (z > 2 && Math.abs(x - 4) < 7) continue; // its face is open to the hollow
-      b.put('stone-block', BARE, x, rise(x, z) - 1.2 * k, z, { size: [5 * k, 3.6 * k, 4.2 * k], turn: i * 1.3, seen: 0, shade: b.between(0.72, 1) });
+      b.put('stone-block', STONE, x, rise(x, z) - 1.2 * k, z, { size: [5 * k, 3.6 * k, 4.2 * k], turn: i * 1.3, seen: 0, shade: b.between(0.46, 0.64) });
     }
     for (const [i, [x, z, dye]] of ([[-26, 34, 0], [18, 40, 5], [34, 22, 0], [-8, 52, 5], [-44, 16, 5], [48, 46, 0]] as const).entries()) b.put('stone-block', COLOURS[dye], x, -0.9, z, { size: [b.between(2.4, 4.6), 1.9, b.between(1.8, 3)], turn: i * 1.9, seen: 2, shade: 0.95 });
     for (let i = 0; i < 26; i++) { const x = b.between(-95, 95), z = b.between(-60, 85); if (Math.hypot(x - 2, z) < 30) continue; b.put('scrub', i % 3 ? BRUSH : TURF, x, rise(x, z) - 0.3, z, { size: [b.between(5, 9), b.between(3, 5), b.between(5, 9)], turn: i, seen: 0, shade: 0.95 }); }
