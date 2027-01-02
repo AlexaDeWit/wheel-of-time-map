@@ -7,6 +7,7 @@
 import { grownTo, kindFor } from './trees';
 import { BRICK, CROPS, DARK, GRASS, GROUND, LANE, THATCH, WATER } from './kits';
 import { choose, houseOf, raised } from './dress';
+import { burnt } from '../../kits/burnt';
 import { EAVES, SEEN, THICK, Use, walk, YARD } from './basics';
 export { SEEN };
 import type { Home, Part, Town } from './plan';
@@ -88,7 +89,9 @@ export function* closeUp(town: Town, homes: Home[], floored: Floored, { x0, z0, 
       const u = (i + 0.5) * plot - h.w / 2, [least, most] = h.dress ? houseOf(h.dress, h.house!).storeys : [1, 4], storeys = Math.max(least, Math.min(most, h.storeys - (count > 1 && rng() < 0.35 ? 1 : 0))), high = tall * storeys * between(0.94, 1.05), shade = h.shade * between(0.88, 1.1);
       const v = (h.d - deep) / 2, [x, z] = at(u, v);
       const wall = { seed, far: { h: h.h, up: 0, mat: h.body, shade: h.shade } };
-      if (h.dress) {
+      if (h.was) {
+        for (const { foot: _, as: __, ...p } of burnt(raised(h.dress!, houseOf(h.dress!, h.house!), { w: plot, deep, h: h.was.h, rise: h.was.rise, storeys: h.was.storeys, place: 'alone', body: h.was.body, roof: h.was.roof }, Math.floor(seed * 1e9) + i), Math.floor(seed * 1e6) + i)) out.push({ ...p, x: x + p.x * c - p.z * s, z: z + p.x * s + p.z * c, turn: p.turn + h.turn, root: { x, z }, seed, ...(p.seen ? { seen: p.seen } : { far: { h: h.h, up: 0, mat: h.body, shade: h.shade } }) });
+      } else if (h.dress) {
         // The kit's own house. Its walls and roof start out as the terrace's, and the rest grows in on them.
         const like = { storeys, row: count > 1, w: plot, body: h.body, roof: h.roof, kind: h.kind }, first = houseOf(h.dress, h.house!), house = i ? choose(rng, h.dress, like) : first, fits = house.bodies.includes(h.body) && house.roofs.includes(h.roof) ? house : first;
         const place = count === 1 ? 'alone' : i === 0 ? 'left' : i === count - 1 ? 'right' : 'middle', parts = raised(h.dress, fits, { w: plot, deep, h: high, rise, storeys, place, body: h.body, roof: h.roof }, Math.floor(rng() * 1e9));

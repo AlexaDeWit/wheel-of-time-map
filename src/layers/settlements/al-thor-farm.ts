@@ -26,7 +26,7 @@ export function* alThorFarm(b: Builder, kit: Kit): Generator<void, P2> {
   yield;
 
   // The gallery's model: house, barn, pen and sheds, each on its own ground.
-  b.build(standing('al-thor-farm'), 0, 0, 0);
+  b.build(standing('al-thor-farm', b.set.now), 0, 0, 0);
   for (const [x, z, w, d, turn] of [[0, -52, 52, 36, 0], [-72, 22, 64, 42, Math.PI * 0.42], [62, 36, 56, 48, 0], [56, -6, 50, 24, 0], [38, -66, 22, 21, 0], [-62, -70, 30, 30, 0], [0, 0, 90, 80, 0]]) ground.take(x, z, w, d, turn);
   // The flock in its pen, and a few hens.
   for (let i = 0; i < 16; i++) { const s = b.between(4, 5); b.add('beast', 'whitestone', near, 62 + b.between(-19, 19), 36 + b.between(-15, 15), b.rng() * 6, s, s * 0.72, s * 0.44); }

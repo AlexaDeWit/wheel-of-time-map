@@ -13,9 +13,10 @@ import { walkSteps, type Walk } from './spot';
 import { Names, numberSteps, type Numbers } from './stock';
 import { formOf, shaped, type Shaped } from '../../kits/shapes';
 import { isBrought } from './brought';
+import type { When } from '../../story/when';
 
 /** What is asked for. A town goes by the number in `key`, a new one each time it is laid out. */
-export interface TownOrder { key: number; place: Place; site: Site; /** From so far off that no house shows, nor the smaller blocks: they stay here. */ distant?: boolean }
+export interface TownOrder { key: number; place: Place; site: Site; /** The map's date. */ now?: When; /** From so far off that no house shows, nor the smaller blocks: they stay here. */ distant?: boolean }
 /** `wet` are `n` by `n` points of the district's square, 1 where there is water now. Without it, the plan's own word holds. */
 export interface CloseOrder { key: number; district: number; wet?: { n: number; at: Uint8Array } }
 
@@ -74,8 +75,8 @@ export class Draughtsman {
   has(key: number) { return this.kept.has(key); }
   drop(key: number) { this.kept.delete(key); }
 
-  *town({ key, place, site, distant }: TownOrder): Generator<void, TownNumbers> {
-    const set = settingOf(site), country = site.country && (yield* countrySteps(place, set, site.country)), plan: Town = country ?? (yield* planSteps(place, set));
+  *town({ key, place, site, now, distant }: TownOrder): Generator<void, TownNumbers> {
+    const set = { ...settingOf(site), now }, country = site.country && (yield* countrySteps(place, set, site.country)), plan: Town = country ?? (yield* planSteps(place, set));
     yield;
     const tileAt = yield* floorSteps(plan.parts), number = new Map<Part, number>(), toward = new Array<number>(SECTORS).fill(0);
     let built = 0, reach = 0, n = 0;

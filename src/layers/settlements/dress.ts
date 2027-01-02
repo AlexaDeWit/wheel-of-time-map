@@ -5,7 +5,10 @@ import type { Place } from '../../contracts';
 import { allKits, kitOf } from '../../kits/found';
 import type { CultureKit, House, Placed, Plot, Quarter } from '../../kits/format';
 import { plotFor, raiseBuilding, raiseHouse } from '../../kits/plots';
+import { burnt } from '../../kits/burnt';
 import { scrawl } from '../../kits/scrawl';
+import { stateOf } from '../../story/changes';
+import type { When } from '../../story/when';
 import { cultureOf, own, SLATE, type Culture, type Mat } from './kits';
 import { seeded, type Rng } from './random';
 
@@ -47,12 +50,14 @@ const PLACE: Record<string, Partial<Dress> | null> = {
   serana: { quarter: 'village' },
 };
 
+/** Are there marks on the doors of a town just now? */
+const marked = (place: string, now?: When) => stateOf(`fang-${place}`, now) === 'as-drawn';
 /** `place` is a town or a stretch of open country. */
-export function dressOf(place: Pick<Place, 'culture' | 'region' | 'type' | 'id'>): Dress | undefined {
+export function dressOf(place: Pick<Place, 'culture' | 'region' | 'type' | 'id'>, now?: When): Dress | undefined {
   const mine = PLACE[place.id], kit = place.region === 'almoth-plain' ? { kit: 'almoth-plain' } : KIT[cultureOf(place)], look = own[place.id]?.kit;
   if (mine === null || !(mine?.kit ?? kit)) return undefined;
   const quarter: Quarter = place.type === 'city' ? 'city' : place.type === 'town' || place.type === 'fortress' ? kit?.town ?? 'outer' : 'village';
-  return { kit: kit?.kit ?? '', quarter, bodies: look?.body, roofs: look?.roof, ...mine };
+  return { kit: kit?.kit ?? '', quarter, bodies: look?.body, roofs: look?.roof, ...mine, scrawled: marked(place.id, now) ? mine?.scrawled : undefined };
 }
 
 /** Another quarter of the same town, with houses of its own. */
@@ -94,16 +99,20 @@ export function tonesOf({ kit }: Dress, house: House, body: Mat, roof: Mat): [wa
   }
   return t;
 }
-/** What stands there whatever the day. */
-const lasting = (p: Placed) => !p.passing;
 export function raised({ kit, scrawled = 0 }: Dress, house: House, plot: Plot, seed: number): Placed[] {
   const parts = raiseHouse(kitOf(kit) as CultureKit, house, plot, seed);
   // Chance of its own, so that a mark changes nothing else about the house.
-  return scrawled && seeded(seed + 1)() < scrawled ? scrawl(parts).filter(lasting) : parts;
+  return scrawled && seeded(seed + 1)() < scrawled ? scrawl(parts) : parts;
 }
 
-/** A named building, for `Builder.build()`. What is there for only a while is left out, and so are its yards: a flat sheet would part from a slope, so towns lay their own. */
-export function standing(id: string): Placed[] {
-  for (const kit of allKits) { const it = kit.buildings.find((k) => k.id === id); if (it) return raiseBuilding(kit, it).filter((p) => lasting(p) && p.shape !== 'common:yard' && !p.shape.endsWith(':yard')); }
+/** A named building as it stands at a date, for `Builder.build()`. Its yards are left out: a flat sheet would part from a slope, so towns lay their own. */
+export function standing(id: string, now?: When): Placed[] {
+  const is = stateOf(id, now);
+  for (const kit of allKits) {
+    const it = kit.buildings.find((k) => k.id === id);
+    if (!it) continue;
+    const parts = is === 'gone' ? [] : raiseBuilding(kit, it).filter((p) => (!p.when || stateOf(p.when, now) === 'as-drawn') && p.shape !== 'common:yard' && !p.shape.endsWith(':yard'));
+    return is === 'burnt' ? burnt(parts) : parts;
+  }
   throw new Error(`No kit has ${id}`);
 }

@@ -229,7 +229,7 @@ Write `build` as a generator (`*build`) and `yield` in its loops, every half mil
 - A stop the books only place `near` something is a ring, never a dot, and the strip says it is a guess.
 - `flight.follow(ride)` lets a layer steer, one pose a frame. A hand, a panel or another flight ends it, and the promise gives false. After a `flyTo()`, compare `flight.moves` to tell whether it was left alone.
 - To put controls beside search and news, use `src/layers/ui/slots.ts`.
-- A timeline may come later, so nothing here assumes that a place has one form: a stop knows its book and its `order`.
+- The map's date goes along: on `play` the world rewinds or runs on to where the road begins, and then time passes with the traveller (`datesOf()` in `books.ts`). See [TIME.md](TIME.md). When the journey is put away, the date stays.
 
 ## The Blight
 

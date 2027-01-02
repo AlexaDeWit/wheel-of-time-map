@@ -19,6 +19,8 @@ import { bareFt, livedIn, suburbs, type Lived } from './lived';
 import { charts } from './charts';
 import { Desk, type Job } from './desk';
 import type { CloseNumbers, DistrictNumbers, TownNumbers } from './draft';
+import { lookOf } from '../../story/changes';
+import { story } from '../../story/date';
 import { isDrawn, isTown, radiusFt } from './size';
 import { Walkable } from './spot';
 import { colour, EASE, Pool, type Claim, RISEN, stocked, uBlocks, uSeen, WET, type Show, type Stock } from './pool';
@@ -63,6 +65,8 @@ interface TownState {
   grown: number; px: number; /** Feet from the camera to its middle. */ away: number; /** 1 while its largest blocks are all it has, and then back to 0. */ hold: number; shown: boolean; /** What was drawn before it was laid out anew, until the new one is ready. */ old: District[];
   /** For a square of open country: how settled it is, and whether it ever was. */
   country?: { level: number; once: boolean };
+  /** What the story had made of it when it was last laid out (story/changes.ts). */
+  look: string;
   /** For a town on level ground that a landmark lays: nothing is wet there. */
   level?: boolean;
 }
@@ -129,7 +133,7 @@ function* layOut(t: TownState): Generator<boolean, void> {
   const key = ++keys, looking = t.country ? surveyCountry(ctx, t.place.pos, t.country.level, t.country.once, ...beside(t.place.pos), (p) => isFilled(pads, p[0], p[1])) : survey(ctx, t.place.pos, t.R, t.clear, t.fixed, !!charts[t.place.id]?.across);
   let seen = looking.next();
   while (!seen.done) { yield false; seen = looking.next(); }
-  const { site, shift } = seen.value, far = distant(t), job = (t.job = desk.town({ key, place: t.place, site, distant: far })), style = ctx.style;
+  const { site, shift } = seen.value, far = distant(t), job = (t.job = desk.town({ key, place: t.place, site, now: story.now, distant: far })), style = ctx.style;
   t.asked = key;
   while (!job.done) yield desk.waits(job);
   t.job = null;
@@ -449,7 +453,7 @@ let lived: Lived | null = null;
 let models3d: { pos: XY; r: number }[] = [], pads: Pad[] = [];
 const fresh = (place: Place, R: number, clear: Clear[], fixed: boolean): TownState => ({
   place, R, reach: R * 1.6, pos: place.pos, elevFt: place.elevFt, clear, fixed, draft: null, job: null, asked: 0, fields: 0, quilts: 0, laid: null, districts: [],
-  known: false, stale: true, unseated: true, seated: 0, part: 0, ready: false, inView: false, wetness: 0, wet: 0, box: everywhere(), now: everywhere(), grown: 0, px: 0, away: Infinity, hold: 0, shown: false, old: [],
+  known: false, stale: true, unseated: true, seated: 0, part: 0, ready: false, inView: false, wetness: 0, wet: 0, box: everywhere(), now: everywhere(), grown: 0, px: 0, away: Infinity, hold: 0, shown: false, old: [], look: lookOf(place.id, story.now),
 });
 /** Lets go of a town's plan and all that came of it. */
 function forget(t: TownState) {
@@ -531,7 +535,17 @@ const settlements: Layer = {
     pool = new Pool(c, c.style);
     for (const key of USUAL) pool.kind(key);
     readLines(c);
-    stop = c.terrain.onRefine((x0, y0, x1, y1) => {
+    const offDate = story.on((now, settled) => {
+      if (!settled) return; // time may run past a hundred chapters to get there
+      for (const t of towns) {
+        const look = lookOf(t.place.id, now);
+        if (look === t.look) continue;
+        t.look = look;
+        if (t.draft) abandon(t);
+        t.stale = true; // what stands there stays until the new one is ready
+      }
+    });
+    const offGround = c.terrain.onRefine((x0, y0, x1, y1) => {
       grounds++;
       for (const t of towns) {
         const mid = (x0 + x1) / 2, x = mid + (t.place.pos[0] - mid) - Math.round((t.place.pos[0] - mid) / lap) * lap, y = t.place.pos[1], pad = 0.12;
@@ -544,6 +558,7 @@ const settlements: Layer = {
         for (const d of t.districts) if (d.close) { d.close.stale = true; near.add(d); }
       }
     });
+    stop = () => { offDate(); offGround(); };
     // The ground may have come in before this layer was ready to hear of it.
     for (const t of towns) if (c.terrain.elevFt(t.place.pos) !== 0) t.known = true;
   },

@@ -45,7 +45,7 @@ export function* seatLarge(b: Builder, all: readonly Addressed[], round: Around,
       plots.push(plot);
       b.ground.take(x, z, w, d, turn);
       const from = b.parts.length;
-      b.build(standing(a.id), x, z, turn);
+      b.build(standing(a.id, b.set.now), x, z, turn);
       for (const p of b.parts.slice(from)) { const big = Math.max(p.w, p.h, p.d); if (big < SMALL) p.seen = big; }
       break search;
     }
@@ -75,7 +75,7 @@ export function* seatOnStreets(b: Builder, all: readonly Addressed[], round: Aro
       if (!plot) continue;
       plots.push(plot);
       b.ground.take(plot.x, plot.z, plot.w, plot.d, plot.turn);
-      b.build(standing(a.id), plot.x, plot.z, plot.turn);
+      b.build(standing(a.id, b.set.now), plot.x, plot.z, plot.turn);
       break;
     }
   }

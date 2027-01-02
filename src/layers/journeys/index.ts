@@ -7,6 +7,8 @@ import { standingFt } from '../../core/ground';
 import type { FlightService } from '../../flight';
 import { RAD } from '../../flight/view';
 import { Course } from '../water/course';
+import { story } from '../../story/date';
+import { travel } from '../story';
 import { h } from '../ui/dom';
 import { lapDelta } from '../ui/feature';
 import type { Road } from './books';
@@ -57,6 +59,10 @@ async function go(p: XY, altitudeMiles: number) {
   await trip;
   return flight.moves === moves;
 }
+/** Takes the world to the date at which they come to a stop. */
+function rewind(i: number) { const when = road!.stops[i]?.when; if (when) travel(when[0]); }
+/** Time passes with them: a share of the way to a stop, or of their stay there. */
+function pass(a: number | undefined, b: number | undefined, part: number) { if (a !== undefined && b !== undefined && story.settled) story.between(a, b, part); }
 /** Goes straight to a stop. False if someone took the camera on the way. */
 async function jump(i: number) {
   const { pos } = road!.stops[i];
@@ -73,6 +79,8 @@ async function play() {
     if (!fine) { playing = moving = false; tell(); }
     return !fine;
   };
+  // The world goes to where their road begins, or to where one left it.
+  rewind(Math.max(0, at));
   let fresh = true; // the camera may be anywhere
   while (at < stops.length - 1) {
     moving = at >= 0;
@@ -86,7 +94,7 @@ async function play() {
         ride.join(flight.pose);
       }
       tell();
-      if (stopped(await flight.follow(ride.along(way, [lowAt(at), lowAt(at + 1)], share, (s) => { share = s; })))) return;
+      if (stopped(await flight.follow(ride.along(way, [lowAt(at), lowAt(at + 1)], share, (s) => { share = s; pass(stops[at].when?.[1], stops[at + 1].when?.[0], s); })))) return;
     } else {
       tell();
       const near = at >= 0 && Math.hypot(land.delta(stops[at].pos[0], stops[at + 1].pos[0]), stops[at].pos[1] - stops[at + 1].pos[1]) < 0.05;
@@ -102,8 +110,10 @@ async function play() {
     const { record } = stops[at];
     if (at === stops.length - 1) break;
     const { pos } = stops[at], still = flight.pose;
-    let left = readingTime(`${record.what} ${record.why ?? ''}`);
-    const wait = calm.matches ? (dt: number) => ((left -= dt) <= 0 ? null : still) : ride.rest(pos, lowAt(at), left, leaving(at));
+    const whole = readingTime(`${record.what} ${record.why ?? ''}`), when = stops[at].when;
+    let left = whole;
+    const look = calm.matches ? () => (left <= 0 ? null : still) : ride.rest(pos, lowAt(at), left, leaving(at));
+    const wait = (dt: number) => { left -= dt; pass(when?.[0], when?.[1], 1 - left / whole); return look(dt); };
     if (stopped(await flight.follow(wait))) return;
   }
   playing = false;
@@ -122,6 +132,7 @@ async function step(i: number) {
   share = 0;
   moving = false;
   tell();
+  rewind(i);
   const fine = await jump(i);
   if (me !== turn) return;
   if (!fine || !on) { playing = false; tell(); } else void play();
