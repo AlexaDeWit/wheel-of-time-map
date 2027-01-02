@@ -22,5 +22,6 @@ export const ACTS = [
 export const act = (look?: string, up = 0): number => { const i = (ACTS as readonly Act[]).findIndex((a) => a.look === look && Math.abs(a.up - up) < 0.01); if (i < 0) throw new Error(`no act ${look} at ${up}`); return Guard.Act + i; };
 export const beast = (name: (typeof BEASTS)[number]['beast']): number => Guard.Beast + BEASTS.findIndex((b) => b.beast === name);
 
-/** What stands at a post: a soldier of those who hold the place, a beast of BEASTS, or somebody of ACTS. */
-export const Guard = { Soldier: 0, Beast: 1, Act: 20 } as const;
+/** What stands at a post: a soldier of those who hold the place, a beast of BEASTS, or somebody of ACTS. From 60 on, a guest at a gathering of the
+ *  place's own people: see GUESTS in townsfolk/rounds.ts. */
+export const Guard = { Soldier: 0, Beast: 1, Act: 20, Warrior: 60, WarriorSits: 61, Maiden: 62, MaidenSits: 63, Chief: 64, Mistress: 65, Trader: 66, Woman: 67 } as const;

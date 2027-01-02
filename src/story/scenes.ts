@@ -33,7 +33,7 @@ export const SCENES: readonly Scene[] = [
   {
     id: 'rand-meets-elayne', place: 'caemlyn', name: 'Where Rand meets Elayne', from: at('EotW', 40),
     spot: inCaemlyn(RAND_LANDS), on: TOP, up: 7, reach: 260, stand: inCaemlyn(BY_THE_WALK), facing: inCaemlyn(ELAYNES_TREE), visit: 'Stand in the garden',
-    what: 'Rand has climbed a wall to see the false Dragon brought in, and hasn’t asked himself whose wall it is. Then a girl speaks from the tree above him, and he starts so badly that he falls into the Queen’s own garden. She climbs down after him in silk and velvet, with her brother behind her, and has his cuts washed and bandaged before she asks his name. Hers is Elayne, and she is the Daughter-Heir of Andor.',
+    what: 'Rand has climbed a wall to see the false Dragon brought in, and hasn’t asked himself whose wall it is. Then a girl speaks from the tree above him, and he starts so badly that he falls into the Queen’s own garden. She climbs down after him in silk and velvet, with her brother behind her, and has his cuts washed and bandaged before she asks his name. Hers is Elayne, and one day the throne of Andor will be hers.',
     src: [{ book: 'EotW', ch: 39 }, { book: 'EotW', ch: 40 }],
     ours: 'No book says which corner of the palace grounds this is. We chose the stretch of wall from which a climber could watch the last bend of the road to the gates, and the tree is as tall as Elayne would need to see it too.',
   },
