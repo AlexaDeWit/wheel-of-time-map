@@ -1,6 +1,5 @@
 // What the page has to know of each thing that rolls or rides, without its shape: see teams.ts.
 import trade from '../../../world/trade.json';
-import { DYES } from '../../people/dyes';
 import { chance } from './rounds';
 import type { Office, Trip } from './timetable';
 
@@ -20,10 +19,6 @@ export const LAMP: Partial<Record<Team, readonly [number, number, number]>> = { 
 /** Feet from the hub of a wagon's wheel to its rim. A cart's is half as high again. All legs and wheels move by one angle, that
  *  of the wagon's wheel: see `moved` in wayfarers.ts. */
 export const WHEEL = 2.2, CART = WHEEL * 1.5;
-/** Paints that no land has, by the names of what people wear. They stand in a `Cut` after all the biomes. The first ten are those of the
- *  Tuatha'an's wagons. */
-const BRIGHT = ['red', 'yellow', 'green', 'blue', 'sky', 'purple', 'rust', 'teal', 'rose', 'white'] as const;
-export const INKS = [...BRIGHT, ...DYES.filter((d) => !(BRIGHT as readonly string[]).includes(d))], INK = 190;
 /** Flocks on their way to market or pasture, with somebody behind them. They are at home by night. */
 export const isFlock = (team: Team) => team === 'sheep' || team === 'geese';
 /** What goes in a slot of the carts' timetable: mostly an ox-cart. */
