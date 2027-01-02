@@ -70,9 +70,9 @@ export function living(beast: Beast, gaits: readonly string[], bare: readonly st
 export function* livingSteps(beast: Beast, gaits: readonly string[], bare: readonly string[] = []): Generator<void, Living> {
   const pieces = ['', ...Object.keys(beast.also ?? {}).filter((p) => !bare.includes(p))], count = beast.bones.length, size = Math.sqrt(beast.high / 4), rows: ((t: number) => Pose)[] = [];
   const row = (at: (t: number) => Pose, seconds: number, stride = 0): Row => ({ row: rows.push(at) - 1, seconds, stride });
-  const still = gaitOf(beast, 'stand').at(0), acts: Record<string, Act> = {};
+  const rest = beast.gaits.some((g) => g.id === 'stand') ? 'stand' : beast.gaits[0].id /* a grolm squats */, still = gaitOf(beast, rest).at(0), acts: Record<string, Act> = {};
   for (const id of ['stand', ...gaits.filter((g) => g !== 'stand')]) {
-    const g = gaitOf(beast, id), from = g.at(0), take = into(g, size), round = row((t) => g.at(t), g.seconds, g.stride);
+    const g = gaitOf(beast, id === 'stand' ? rest : id), from = g.at(0), take = into(g, size), round = row((t) => g.at(t), g.seconds, g.stride);
     yield;
     // A way in or out ends at its last moment, and must never come round to its first: `beatOf` stops there.
     const way = (a: Pose, b: Pose) => row((t) => amid(a, b, ease((t * MOMENTS) / (MOMENTS - 1))), take);

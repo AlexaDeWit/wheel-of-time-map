@@ -24,6 +24,9 @@ cpSync('dist', site, { recursive: true, filter: (p) => !['world', 'test-world'].
 const licenses = [...['three', 'fast-png', 'fflate', 'iobuffer'].map((p) => `node_modules/${p}/LICENSE`), ...globSync('src/styles/*/OFL.txt').sort()];
 writeFileSync(join(site, 'licenses.txt'), licenses.map((p) => `${p.split('/').at(-2)}\n\n${readFileSync(p, 'utf8')}`).join('\n\n'));
 
+// What is left to build, as a page to read. The map can go out without it, so a fault here stops nothing.
+spawnSync('node', ['tools/order/to_build.mjs', '--site', site], { stdio: 'inherit' });
+
 // The world: world.json and the tiles it names, in packs. Anything else in the folder stays behind.
 const world = JSON.parse(readFileSync(join(from, 'world.json'), 'utf8'));
 const { tiles, files } = packTiles(world.meta.tiles, (key, hash) => {

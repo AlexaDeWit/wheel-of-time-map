@@ -19,8 +19,10 @@ The worked example is `src/kits/two-rivers/`. Read it beside this page. `src/kit
 | `src/kits/beasts/` | Every animal and creature, each pose a part. `place` and `herd` put them into any recipe. See [BEASTS.md](BEASTS.md) |
 | `src/kits/streets/` | Paving of separate stones, stalls, lamps, fountains and the rest of a street, for every people. Its buildings are samples. See "Streets" below |
 | `src/kits/furniture/` | What stands in rooms, for every people: hearths, tables, beds, lamps, crockery. Part of `common` |
+| `src/kits/yards/` | What stands behind a house, for every people: privies, hens, washing, kitchen beds, fences, and the wings that houses grow. Also nine trades with their workshops and signs, and the market hall. Its buildings are samples. See "Yards and wings" below |
 | `src/kits/common.ts` | Parts that could stand anywhere: benches, barrels, fences, a sign. Shared, so add to it in a small pull request of its own |
 | `src/kits/walls.ts` | The part of `common` that is for walls, towers and gates. See below |
+| `src/kits/toman-head/rooms.ts` | A room by itself, with its ceiling and one wall left off: Turak's, with the Horn. It waits in the gallery for its building to be opened, as [ROOMS.md](ROOMS.md) explains |
 | `src/kits/format.ts`, `model.ts` | The types, `Raise` (places parts) and `Model` (builds a shape). Owned by the kit thread: ask before changing them |
 | `src/kits/roofs.ts` | Makes roof parts of tile or slate in any size, for a pitched or a hip roof |
 | `src/kits/ruin.ts` | Turns any finished building into a ruin |
@@ -99,6 +101,7 @@ A house gets a `Plot` and must cover exactly the plain house that stands there f
 | Arad Doman | A sugarloaf of scalloped tiers | Slender and pointed in the books; the tiers are Imam al-Dur's |
 | Andor | Eight ribs and a lantern | Golden in the books; the shape is Florence's |
 | Kandor | Onions in facets, twists and zigzags for the Aesdaishar, plain helmets for the bank | Only the colours are in the books; the shapes are Russia's |
+| Tar Valon | The bud of a water lily, three rows of petals with their tips curling open | Only that there are domes is in the books; the lily is ours |
 | Tear, Far Madding, Amador | Squared; half a ball; one great round dome | The books |
 
 We take a way of building from the real world, never one building's whole design. Turn a dome on the lathe, or use `turned()` in `kits/domes.ts` when it has ribs, folds or scallops. From afar a town's domes are drawn by `settlements/shapes.ts`, and `dome` in `settlements/kits.ts` picks the outline there. Coloured bands are a second part of the same size, put at the same place in another material: a part has one material. Give both the same `keep`, or one of them turns plain before the other and they cut through each other.
@@ -203,6 +206,17 @@ Cairhien (`src/kits/cairhien/`) proves towers and palaces that go up in steps. `
 - On a slope, `apart` gives each thing along the street its own ground. Each piece of paving is a part that `rises` (`Part` in `settlements/plan.ts`): it is seated by itself and leans as the ground does.
 - A sample's id starts with `street-`, so that it can't hide a building of the catalogue.
 
+## Yards and wings
+`src/kits/yards/` fills the ground behind ordinary houses. `close.ts` calls it for every house in a town that has a yard, so a new people gets yards without doing anything.
+
+- `behind(b, yard)` puts things in one yard, large ones first, each with room round it, and fences it in. `who.ts` says how often each people has each thing, which fences it puts up and what colours hang on the line. Give a new people a line in `BY`. Without one it gets a stone-built town's yard.
+- It goes by what the ground shows there: kale and beanpoles where the land draws beds, a chopping block on bare earth. Nothing is in leaf that wouldn't be at the end of a long winter.
+- `wing(kit, parts, plot, yard, seed)` adds a wing or a lean-to to a finished house. It knows none of the peoples. It takes the courses off the house's own back wall, one of its windows and its roof, and lays them over something smaller, at half their size at the least. So name a window part something with `window`, `sash`, `slit`, `lattice`, `shutters` or `vent` in it and a door something with `door`, or a wing can't tell them from brick.
+- A wing keeps clear of the back door, under the ridge and within the yard. `yards.test.ts` tries every house of every kit.
+- **Trades.** `settlements/trades.ts` says who works where: bakers all over a town, smiths and stables on the roads, potters and tanners out at the edge, dyers by the water. `WORK` in `work.ts` says what each trade hangs over its door, keeps in its yard and sets out in front. A new trade is an entry in both, and its tools are parts in `trade-parts.ts`.
+- **Market halls.** `onPosts()` in `hall.ts` takes one of a people's own houses, lifts it onto posts and puts a bell on the roof. A town whose streets have grown by themselves has one on its chief market, where there's room. Cities laid out by a chart or a ruler have none yet.
+- The samples show three houses of a people from behind, the trades at work and three halls. They hold whole houses out of other kits, which `borrows` in the kit's `index.ts` says, so the gallery can't ruin them.
+
 ## Banners
 
 - **One drawing of each emblem.** `src/kits/heraldry/arms.ts` holds the banners of the nations and of the people in the story: what the books say of each, and where and when it flies. Never draw a second lion. A new bearer is an entry there, built from `beasts.ts`, `birds.ts` and `things.ts`.
@@ -243,6 +257,10 @@ Ruins and wonders that belong to no one people's towns stand in `src/kits/old-st
 `src/kits/power` has the things of the One Power: Callandor, the twisted doorways, the keys to the great statues, the Bowl of the Winds, the cavern of the Eye, Far Madding's floor and Merrilor's crystal. Most belong inside a building that nobody can enter yet, so they wait in the gallery. When you build the room, put the part there by its name, from that kit's `parts`, and give it its date (`docs/TIME.md`).
 
 Crystal and glass take the material `crystal`, plain or dyed (`crystal|red`, `crystal|7`). It is drawn solid, and the style paints a bent world into it, so it costs no more than stone and needs no sorting. What lies inside or behind it can't be seen: let it come up to the skin. From a shade of about 1.2 it starts to shine by itself, and at 3 it blazes. A dark dye needs more. Facets look best flat, and balls round: `ball()` in `model.ts` gives a smooth one.
+
+## Fields of battle
+
+`src/kits/war` has what a battle leaves behind: burnt wagons and flames, banks of torn earth, arrows, dropped spears, graves. `scenes.ts` puts them together, and `settlements/fields-of-battle.ts` lays out Dumai's Wells with them, a different field at each date. For the next field, add its parts and scenes to the kit and its ground to `world/hills.json`. Nothing of a battle may show before its chapter, not even a word on the card (`docs/TIME.md`). The dead are never drawn, only their graves. Smoke that should be seen from miles off goes in `src/layers/sky/fires.ts`.
 
 ## Limits the tests hold
 

@@ -21,7 +21,9 @@ export const inn: Building = {
     for (const side of [left, right]) for (const x of [-9, 9]) { pane(side, x, 3, 8, wood); pane(side, x, 12.4, 8, wood); }
     entry(front, xs[3], wood, { foot: 1.8, high: 7.6, wide: 5.4 }); entry(back, xs[2], WOOD, { high: 7, wide: 4.6 });
     for (const s of [-1, 1]) lamp(front, s * 5.2, 7.4);
+    const before = b.parts.length;
     hang(front, 15.4, 11.2, [['paint-patch', SEA, 0.55], ['old-letters', GOLD, 0.95], ['plum-twig', DRIFT, 0.8], ['blossoms', WHITE, 1.12]], BLUE);
+    for (const p of b.parts.slice(before)) if (/paint-patch|plum-twig|blossoms/.test(p.shape)) p.when = 'falme-changed'; // until then only the old name is there
     for (const k of [-0.28, 0.28]) { const t = 0.3, z = (main.deep / 2) * (1 - t); at.put('dormer', wood, k * main.w, main.h + main.rise * t - 0.4, z - 2.4).put('dormer-roof', SLATE, k * main.w, main.h + main.rise * t + 3.9, z - 2.2, { shade: SLATED }); }
     front.put('bench', DRIFT, -13, 0, 1.9).put('barrel', WOOD, 24, 0, 1.9).put('barrel', WOOD, 26.6, 0, 2.2, { shade: 0.9 }).put('creels', WOOD, 31, 0, 2.2, { shade: 1.1 });
     paved(b, 96, 10, 0, 57); b.put('yard', DIRT, 0, 0, -18, { size: [84, 0.1, 62], seen: 0 });

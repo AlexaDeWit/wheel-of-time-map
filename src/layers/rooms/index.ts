@@ -7,7 +7,7 @@ import { AlwaysDepth, LessDepth, BufferAttribute, BufferGeometry, Group, Mesh, N
 import { Discard, Fn, attribute, cameraProjectionMatrix, dot, min, mix, positionGeometry, sin, uniform, varying, vec2, vec3, vec4 } from 'three/tsl';
 import { FEET_PER_MILE as MILE, type Ctx, type Layer, type Placing, type Role, type StylePack } from '../../contracts';
 import { drawer, houses, into, open, past, type Drawing, type House, type Open } from '../../core/rooms';
-import { stateOf } from '../../story/changes';
+import { isThere } from '../../story/changes';
 import { story } from '../../story/date';
 import { columnOf, modelAt, sceneUniforms, still, toClip, warm, warmth, type F, type V2, type V3 } from '../../core/shader';
 import type { RoomsDrawn, Skin } from '../../kits/rooms-drawn';
@@ -118,7 +118,7 @@ class Inside {
     this.group.visible = inside || seen >= 0;
     this.wall.visible = inside;
     for (const v of this.veils) v.visible = !inside;
-    for (const d of this.dated) { d.mesh.visible = stateOf(d.when, story.now) === 'as-drawn'; d.veil.visible &&= d.mesh.visible; }
+    for (const d of this.dated) { d.mesh.visible = isThere(d.when, story.now); d.veil.visible &&= d.mesh.visible; }
     if (inside || seen < 0) return;
     const { at, turn, w, h } = gates[seen];
     uEye.value.set(x, y, z); uSill.value.set(...at); uWay.value.set(-Math.sin(turn), 0, Math.cos(turn)); uAcross.value.set(Math.cos(turn), 0, Math.sin(turn)); uSize.value.set(w, h, 0);

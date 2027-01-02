@@ -10,6 +10,7 @@ import { sector, SECTORS } from './footprint';
 import { isGround, paintSteps } from './paint';
 import { districtFt, planSteps, Use, type Home, type Inside, type Part, type Town } from './plan';
 import { portPlan } from './port';
+import { posted } from './falme';
 import { settingOf, type Site } from './site';
 import { Walkable, walkSteps, type Walk } from './spot';
 import { Names, numberSteps, type Numbers } from './stock';
@@ -91,7 +92,7 @@ export class Draughtsman {
   drop(key: number) { this.kept.delete(key); }
 
   *town({ key, place, site, now, distant }: TownOrder): Generator<void, TownNumbers> {
-    const set = { ...settingOf(site), now }, country = site.country && (yield* countrySteps(place, set, site.country)), plan: Town = country ?? (site.port ? portPlan(site.port) : yield* planSteps(place, set));
+    const set = { ...settingOf(site), now }, country = site.country && (yield* countrySteps(place, set, site.country)), plan: Town = country ?? (site.port ? portPlan(site.port, now) : yield* planSteps(place, set));
     yield;
     const floored = plan.floored ?? (yield* floorSteps(plan.parts)), paint = yield* paintSteps(plan), toward = new Array<number>(SECTORS).fill(0);
     let built = 0, reach = 0, n = 0;
@@ -106,6 +107,7 @@ export class Draughtsman {
     yield;
     const open = new Walkable(walk), laying = country || distant ? undefined : yield* laySteps(place, plan, (x, z, room) => open.solid(x, z, room));
     if (laying?.things.length) walk = { ...(yield* walkSteps({ ...plan, solid: [...plan.solid ?? [], ...boxes(laying)] })), ...keepers(laying) };
+    if (!distant) walk.posts = posted(place.id, plan.named, now, (x, z) => open.solid(x, z, 1));
     yield;
     const kept: Kept = { plan, floored, laying, districts: [] }, districts = yield* this.split(kept, country ? THIN : districtFt(plan.radius), distant);
     plan.parts.length = plan.details.length = 0; // its districts hold what is still needed
