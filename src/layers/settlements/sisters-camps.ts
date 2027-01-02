@@ -28,6 +28,8 @@ const at = (a: number, r: number): P2 => [r * Math.cos(a), r * Math.sin(a)];
 const round = (r: number, from = 0, to = TAU, n = 40): P2[] => Array.from({ length: n + 1 }, (_, i) => at(from + ((to - from) * i) / n, r));
 const street = (pts: P2[], width: number, way = Way.Dirt): Street => ({ pts, width, canal: false, way });
 const between = (a: number, b: number) => Math.abs(((a - b + Math.PI * 5) % TAU) - Math.PI);
+/** A path round that nobody measured. */
+const strolled = (r: number, n = 48): P2[] => Array.from({ length: n + 1 }, (_, i) => { const a = (i / n) * TAU; return at(a, r * (1 + 0.07 * Math.sin(2 * a + r) + 0.04 * Math.sin(5 * a + 2 * r))); });
 /** A round of ground that is trodden bare. */
 const trodden = (b: Builder, x: number, z: number, r: number, way = Way.Trodden) => b.lane([[x - 4, z], [x + 4, z]], r * 2, way);
 
@@ -139,7 +141,7 @@ const SISTERS = 440, GAP = 135;
 const OPEN: P2 = [-150, 120];
 function* inSnow(b: Builder, trial: boolean): Generator<void, Found> {
   const r = raise(11), spots: [number, number, number][] = [[...OPEN, 92]], streets: Street[] = [];
-  const paths: P2[][] = Array.from({ length: 6 }, (_, i) => { const a = 0.4 + (i / 6) * TAU; return [OPEN, at(a - 0.25, 230), at(a, SISTERS + GAP)]; }); paths.push(round(265, 0, TAU, 30));
+  const paths: P2[][] = Array.from({ length: 6 }, (_, i) => { const a = 0.4 + (i / 6) * TAU; return [OPEN, at(a - 0.25, 230), at(a, SISTERS + GAP)]; }); paths.push(strolled(265, 30));
   for (const pts of paths) { b.lane(pts, 9, Way.Trodden); streets.push(street(pts, 7, Way.Trodden)); }
   trodden(b, ...OPEN, 82);
   if (trial) { hall(r.apart(...OPEN, 0.3), { layers: true }); put(b, r); yield; } // it was raised for trials alone (TPoD 19)
@@ -158,9 +160,10 @@ function* inSnow(b: Builder, trial: boolean): Generator<void, Found> {
     for (let i = 0; i < 24; i++) { const a = ((k + s.rng()) / 10) * TAU, d = s.between(SISTERS + GAP + 40, 1440), [x, z] = at(a, d); campfire(s.apart(x, z)); const n = Math.round(s.between(3, 7)); for (let j = 0; j < n; j++) { const e = (j / n) * TAU + s.between(-0.25, 0.25), p = s.apart(x + 22 * Math.cos(e), z + 22 * Math.sin(e), facing(e + Math.PI)); if (s.rng() < 0.14) tent(p, 'small'); else shelter(p); } }
     if (k % 2) horseLine(s.apart(...at(((k + 0.5) / 10) * TAU, 1180), k), 110, 6.2, [1], 0.7);
     if (k % 3 === 0) smithy(s.apart(...at(((k + 0.2) / 10) * TAU, 700), k));
+    for (let i = 0; i < 26; i++) { const a = ((k + s.rng()) / 10) * TAU, d = s.between(SISTERS + GAP + 30, 1500); s.apart(...at(a, d)).tree(0, 0, s.between(28, 55)); }
     put(b, s); yield;
   }
-  const walks = [700, 1000].map((d) => round(d)); for (const pts of walks) { b.lane(pts, 9, Way.Trodden); streets.push(street(pts, 7, Way.Trodden)); }
+  const walks = [700, 1000].map((d) => strolled(d)); for (const pts of walks) { b.lane(pts, 9, Way.Trodden); streets.push(street(pts, 7, Way.Trodden)); }
   return { stand: [OPEN[0] + 20, OPEN[1] + 74], streets, clear: [{ x: 0, z: 0, r: SISTERS + GAP }] };
 }
 
@@ -192,7 +195,8 @@ function* nearSalidar(b: Builder): Generator<void, Found> {
   const streets: Street[] = [];
   for (const [k, [x, z, far]] of CLEARINGS.entries()) {
     const r = raise(500 + k), turn = 0.3 * Math.sin(k * 2.3), c = Math.cos(turn), s = Math.sin(turn), on = (u: number, v: number): P2 => [x + u * c - v * s, z + u * s + v * c];
-    trodden(b, x, z, far); const free = (u: number, v: number, room: number) => Math.hypot(u, v) < far - room;
+    trodden(b, x, z, far * 0.8); for (let i = 0; i < 7; i++) { const a = ((i + r.between(-0.2, 0.2)) / 7) * TAU, wide = far * r.between(0.3, 0.46); trodden(b, x + (far * 1.04 - wide) * Math.cos(a), z + (far * 1.04 - wide) * Math.sin(a), wide); } // no edge that somebody drew
+    const free = (u: number, v: number, room: number) => Math.hypot(u, v) < far - room;
     for (let i = -11; i <= 11; i++) for (let j = -11; j <= 11; j++) {
       const u = i * 42, v = j * 42 + (j > 0 ? 14 : -14) * (j ? 1 : 0); if (!j || !free(u, v, 30) || Math.hypot(u, v) < 70) continue;
       if (j === 6 || j === -6) { if (i % 3 === 0 && free(u, v, 70)) horseLine(r.apart(...on(u, v), turn), 110, 6, [1, -1], 0.7); continue; }

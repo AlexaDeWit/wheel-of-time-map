@@ -55,7 +55,7 @@ export const LONE: Readonly<Record<string, Lone>> = {
   // stands round the wells, and when, is in fields-of-battle.ts.
   'dumais-wells': { radius: 5900, from: [700, -560], stands: [], visit: 'Stand by the wells' },
   // The sisters who left the Tower, and the army that came with them: see sisters-camps.ts.
-  'rebel-siege-camp': { radius: 2900, stands: [], visit: 'Stand on the walkway' },
+  'rebel-siege-camp': { radius: 3050, stands: [], visit: 'Stand on the walkway' },
   'rebel-snow-camp': { radius: 1500, stands: [], visit: 'Stand among the tents' },
   'rebel-lake': { radius: 2700, stands: [], visit: 'Stand by the lake' },
   'salidar-camp': { radius: 1700, stands: [], visit: 'Stand by the fires' },
