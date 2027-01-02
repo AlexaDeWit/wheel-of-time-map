@@ -4,10 +4,38 @@
 .map-ui.has-story :is(.where, .note) { display: none; }
 .map-ui .strip { flex-direction: column; gap: 8px; }
 .map-ui .strip > * { flex: 0 1 auto; }
-.story-strip .keys input { flex: 1; min-width: 0; height: 44px; margin: 0; accent-color: var(--ui-accent); }
-.story-strip .told:has(+ [hidden]) { padding-bottom: 4px; }
+/* Where there is little room the news scrolls, so that the books and their button stay in sight. */
+.story-strip:not([hidden]) { display: flex; flex-direction: column; }
+.story-strip > * { flex: none; }
+.story-strip .told { flex: 0 1 auto; min-height: 72px; overflow-y: auto; overscroll-behavior: contain; }
+.map-ui .story-strip header { align-items: start; }
+.map-ui .story-strip h2 { flex: 1; min-height: 44px; align-content: center; }
+.map-ui .story-strip .keys { flex: none; padding: 0; }
+.map-ui .story-strip .keys + .icon { margin-left: -8px; }
+
+/* The line of books. The slider lies over the open ones and sticks out by half its thumb at both ends, so that the middle
+   of the thumb runs exactly from the first open book to the last. --open is their share of the line. */
+.story-strip .line { --thumb: 20px; margin: 6px 14px 0; }
+.story-strip .line input { appearance: none; display: block; box-sizing: border-box; width: calc(var(--open) * 100% + var(--thumb)); height: 32px; margin: 0 calc(var(--thumb) / -2); padding: 0; background: linear-gradient(var(--ui-accent), var(--ui-accent)) center / calc(100% - var(--thumb)) 4px no-repeat; cursor: pointer; }
+.story-strip .line input[hidden] { display: none; }
+.story-strip .line input::-webkit-slider-runnable-track { height: 4px; background: none; }
+.story-strip .line input::-moz-range-track { height: 4px; background: none; }
+.story-strip .line input::-webkit-slider-thumb { appearance: none; box-sizing: border-box; width: var(--thumb); height: var(--thumb); margin-top: -8px; border: 2px solid var(--ui-bg); border-radius: 50%; background: var(--ui-accent); }
+.story-strip .line input::-moz-range-thumb { box-sizing: border-box; width: var(--thumb); height: var(--thumb); border: 2px solid var(--ui-bg); border-radius: 50%; background: var(--ui-accent); }
+.story-strip .row { display: flex; }
+.map-ui .story-strip .row button { position: relative; flex: 1; min-width: 0; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 13px; line-height: 1; color: var(--ui-accent); border: solid var(--ui-border); border-width: 1px 0 1px 1px; }
+.map-ui .story-strip .row button:last-child { border-right-width: 1px; }
+.map-ui .story-strip .row .shut { color: var(--ui-muted); }
+.story-strip .row svg { display: none; width: 12px; height: 12px; margin-top: 4px; }
+.story-strip .row .shut svg { display: block; }
+.map-ui .story-strip .row [aria-pressed=true] { color: var(--ui-bg); background: var(--ui-accent); font-weight: 700; }
+.map-ui .story-strip .row .shut[aria-pressed=true] { background: var(--ui-muted); }
+.map-ui .story-strip .row button:focus-visible { z-index: 1; }
+/* A notch that ties the words below to their book. */
+.story-strip .line::after { content: ''; display: block; width: 0; margin: 2px 0 0 calc(var(--at) * 100% - 6px); border: 6px solid transparent; border-top: 0; border-bottom-color: var(--ui-accent); }
+
 .map-ui .story-strip .see { min-height: 32px; padding: 0; color: var(--ui-accent); }
 .story-strip .shelf { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; padding: 4px 14px 10px; }
 .story-strip .shelf p { width: 100%; }
 .map-ui .story-strip .open { padding: 0 14px; color: var(--ui-accent); border: 1px solid var(--ui-accent); border-radius: 6px; }
-.map-ui .story-strip .shut { padding: 0; color: var(--ui-muted); font-size: 14px; }
+.map-ui .story-strip .open[aria-disabled=true] { opacity: 0.35; cursor: default; }

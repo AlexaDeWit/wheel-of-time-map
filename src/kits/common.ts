@@ -11,6 +11,15 @@ import { walls } from './walls';
 const rope = (m: Model, a: [number, number, number], b: [number, number, number]) => m.at(0.5).beam(a, b, 0.07, 0.07, false);
 /** It meets the underside of the roof that Raise.roof() lays: see EAVE and SAG there. */
 const gable = (m: Model) => { const y = 1 + SAG - (1 + SAG) / EAVE - SAG; m.quad([-0.5, 0, 0], [0.5, 0, 0], [0.5, y, 0], [-0.5, y, 0]).tri([-0.5, y, 0], [0.5, y, 0], [0, 1, 0]); };
+/** What holds up the roof of the well: two posts as high as the ridge, the beam along it, and at each post a pair of rafters on a tie. */
+function wellFrame(m: Model, rich: boolean) {
+  for (const x of [-2.3, 2.3]) {
+    m.at(0.55).box(x - 0.2, 2.9, -0.2, x + 0.2, 8.75, 0.2, rich ? 'b' : 'tb');
+    for (const s of [-1, 1]) m.at(0.5).beam([x, 6.95, s * 2.4], [x, 8.8, s * 0.1], 0.2, 0.22, rich);
+    if (rich) m.at(0.58).beam([x, 7.2, -2], [x, 7.2, 2], 0.26, 0.3);
+  }
+  m.at(0.5).beam([-2.95, 8.78, 0], [2.95, 8.78, 0], 0.24, 0.2, rich);
+}
 /** A broken wall: faces with a few stones out of true, and a top that goes up and down. Bays meet at 0.75 of their height. */
 function wreck(m: Model, rich: boolean) {
   const n = rich ? 8 : 4, at = (k: number) => (k <= 0 || k >= 8 ? 6.75 : 9 * (0.5 + 0.5 * chance(k, 90)))
@@ -191,20 +200,19 @@ export const common: Forms = {
     fine: (m) => {
       for (let k = 0; k < 4; k++) m.at(k % 2 ? 1.05 : 0.92).lathe([[2.5 + 0.06 * (k % 2), -0.8 + k * 0.85], [2.5 + 0.06 * (k % 2), 0.05 + k * 0.85]], 12);
       m.at(1.1).lathe([[2.5, 2.6], [2.7, 2.6], [2.7, 2.95], [1.9, 2.95], [1.9, 1.2], [0, 1.2]], 12, [0.9, 1.1, 1.15, 0.5, 0.3]);
-      for (const x of [-2.3, 2.3]) m.at(0.55).box(x - 0.2, 2.9, -0.2, x + 0.2, 7.4, 0.2, 'b');
+      wellFrame(m, true);
       m.at(0.6).beam([-2.9, 5.2, 0], [2.6, 5.2, 0], 0.45).beam([-2.9, 5.2, 0], [-2.9, 4.5, 0.5], 0.14);
       rope(m, [0.3, 5, 0.1], [0.3, 3.4, 0.1]); m.at(0.5).lathe([[0.3, 2.7], [0.42, 3.4], [0.36, 3.4], [0.3, 2.9], [0, 2.9]], 8, undefined, 0.3, 0.1);
-      for (let k = 0; k < 4; k++) for (const s of [-1, 1]) { // a few courses of boards
-        const z = (v: number) => s * (2.5 - v * 0.62), y = (v: number) => 7 + v * 0.5, a = -3, b = 3, lift = 0.08;
-        m.at(0.62 + 0.07 * k); const q = [[a, y(k) + lift, z(k)], [b, y(k) + lift, z(k)], [b, y(k + 1), z(k + 1)], [a, y(k + 1), z(k + 1)]] as [number, number, number][];
-        if (s > 0) m.quad(q[0], q[1], q[2], q[3]); else m.quad(q[2], q[1], q[0], q[3]);
-        const u = q.map(([x, yy, zz]) => [x, yy - 0.14, zz] as [number, number, number]);
-        if (s > 0) m.quad(u[2], u[1], u[0], u[3]); else m.quad(u[2], u[3], u[0], u[1]);
+      for (const s of [-1, 1]) for (let k = 0; k < 4; k++) { // courses of boards, each lying on the one below it
+        const on = (x: number, v: number, out: number): V => [s * x, 7 + v * 0.5 + 0.78 * out, s * (2.5 - v * 0.62 + 0.63 * out)], lo = k ? k - 0.15 : 0, rest = k ? 0.14 : 0, t = 0.14;
+        const q = (x: number) => [on(x, lo, rest), on(x, k + 1, 0), on(x, k + 1, t), on(x, lo, rest + t)], [l, r] = [q(-3), q(3)];
+        m.at(0.62 + 0.07 * k).quad(l[3], r[3], r[2], l[2]).at(0.45).quad(l[1], r[1], r[0], l[0]).at(0.55).quad(l[0], r[0], r[3], l[3]).quad(r[0], r[1], r[2], r[3]).quad(l[3], l[2], l[1], l[0]);
       }
+      m.at(0.7).beam([-3.05, 9.1, 0], [3.05, 9.1, 0], 0.16, 0.5); // the board over the ridge
     },
     plain: (m) => {
-      m.lathe([[2.55, -0.8], [2.65, 2.95], [1.9, 2.95], [1.9, 1.2], [0, 1.2]], 7, [1, 1.1, 0.5, 0.3]);
-      for (const x of [-2.3, 2.3]) m.at(0.55).box(x - 0.2, 2.9, -0.2, x + 0.2, 7.3, 0.2, 'tb');
+      m.lathe([[2.55, -0.8], [2.65, 2.95], [1.9, 2.95], [1.9, 1.2], [0, 1.2]], 6, [1, 1.1, 0.5, 0.3]);
+      wellFrame(m, false);
       m.at(0.6).beam([-2.9, 5.2, 0], [2.6, 5.2, 0], 0.45).at(0.72).quad([-3, 7, 2.5], [3, 7, 2.5], [3, 9, 0], [-3, 9, 0]).quad([3, 7, -2.5], [-3, 7, -2.5], [-3, 9, 0], [3, 9, 0]).at(0.5).quad([3, 9, 0], [3, 7, 2.5], [-3, 7, 2.5], [-3, 9, 0]).quad([-3, 9, 0], [-3, 7, -2.5], [3, 7, -2.5], [3, 9, 0]);
     },
   },

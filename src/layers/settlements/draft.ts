@@ -14,13 +14,14 @@ import { districtFt, planSteps, Use, type Home, type Inside, type Part, type Tow
 import { portPlan } from './port';
 import { inTheOpen, posted } from './falme';
 import { settingOf, type Site } from './site';
+import { outlineOf } from './outline';
 import { Walkable, walkSteps, type Walk } from './spot';
 import { Names, numberSteps, type Numbers } from './stock';
 import { formOf, shaped, type Shaped } from '../../kits/shapes';
 import { allKits } from '../../kits/found';
 import { THINGS } from '../../kits/streets/things';
 import { drawRooms, insideOf, type RoomsDrawn } from '../../kits/rooms-drawn';
-import { isBrought } from './brought';
+import { namesIn } from './brought';
 import type { When } from '../../story/when';
 
 /** What is asked for. A town goes by the number in `key`, a new one each time it is laid out. */
@@ -75,12 +76,8 @@ export class Draughtsman {
   /** What the numbers name. Modelling a part takes from one to a few hundred milliseconds, and each is done once. */
   private *named(numbers: Numbers[]): Generator<void, Named> {
     const shapes: Record<string, Shaped> = {};
-    for (const { uses } of numbers) for (const k of uses) {
-      const name = this.keys.list[k].split('/')[0];
-      if (!isBrought(name) || name in shapes || this.handed.has(name)) continue;
-      shapes[name] = shaped(formOf(name));
-      yield;
-    }
+    const names = [...namesIn(this.keys.list, numbers)], next = () => names.find((n) => !(n in shapes) && !this.handed.has(n));
+    for (let name = next(); name; name = next()) { shapes[name] = shaped(formOf(name)); yield; } // from the front each time, as the page may have let go of one meanwhile
     for (const name in shapes) this.handed.add(name);
     return { keys: [...this.keys.list], mats: [...this.mats.list], shapes };
   }
@@ -91,6 +88,8 @@ export class Draughtsman {
     return yield* drawRooms(it.kit, it.building, now);
   }
 
+  /** The page lets go of these, so they go over again with the next numbers that name them. */
+  forget(names: readonly string[]) { for (const n of names) this.handed.delete(n); }
   has(key: number) { return this.kept.has(key); }
   drop(key: number) { this.kept.delete(key); }
 
@@ -108,10 +107,10 @@ export class Draughtsman {
     }
     // Graveyards lie past the last houses, and nothing may be sown or grow wild on them.
     for (const c of plan.commons ?? []) { const far = Math.hypot(c.x, c.z) + THINGS[c.name].long / 2 + 6; built = Math.max(built, far); reach = Math.max(reach, far); for (const u of [-1, 0, 1]) { const k = sector(Math.atan2(-c.z, c.x) + (u * THINGS[c.name].long) / 2 / far); toward[k] = Math.max(toward[k], far / FEET_PER_MILE); } }
-    let walk = yield* walkSteps(plan);
+    let walk = yield* walkSteps(plan, outlineOf);
     yield;
     const open = new Walkable(walk), laying = country || distant ? undefined : yield* laySteps(place, plan, (x, z, room) => open.solid(x, z, room), !LIVES.has(statusOf(place, now)));
-    if (laying?.things.length) walk = { ...(yield* walkSteps({ ...plan, solid: [...plan.solid ?? [], ...boxes(laying)] })), ...keepers(laying) };
+    if (laying?.things.length) walk = { ...(yield* walkSteps({ ...plan, solid: [...plan.solid ?? [], ...boxes(laying)] }, outlineOf)), ...keepers(laying) };
     if (!distant) walk.posts = plan.posts ? inTheOpen(plan.posts, (x, z) => open.solid(x, z, 0.8)) : posted(place.id, plan.named, now, (x, z) => open.solid(x, z, 1));
     yield;
     const kept: Kept = { plan, floored, laying, districts: [] }, districts = yield* this.split(kept, country ? THIN : districtFt(plan.radius), distant);
