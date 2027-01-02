@@ -44,7 +44,7 @@ const items: Item[] = allKits.filter((k) => k.id !== 'beasts').flatMap((k) => ([
 ] as Omit<Item, 'kit'>[]).map((i): Item => ({ ...i, kit: k })));
 items.push({ kit: allKits[0], id: 'common/parts', name: 'Parts that all share', group: 'Shared', says: [], back: 90, up: 4, ...rows(allKits[0], common, 'common') }, ...animals);
 
-const HEAD: Record<Basis, string> = { book: 'From the books', inferred: 'Follows from the books', history: 'Imagined from history', guess: 'Imagined for this map' };
+const HEAD: Record<Basis, string> = { book: 'From the books', inferred: 'Worked out from the books', history: 'Imagined from history', guess: 'Our own guess' };
 
 async function start() {
   const style = await loadStyle(params.get('style')), { quality } = startQuality(params.get('tier'));
@@ -122,7 +122,7 @@ async function start() {
   let counting = false;
   renderer.setAnimationLoop((t) => {
     const frustum = stage.look(t);
-    row[0] = -camera.position.x; row[1] = -camera.position.z; row.fill(1, 3);
+    row[0] = -camera.position.x; row[1] = -camera.position.z; row.fill(1, 3); row[4] = 0; // not afloat: see ROW in stock.ts
     if (stock) pool.place(stock, row);
     pool.flush(camera, frustum);
     renderer.info.reset();

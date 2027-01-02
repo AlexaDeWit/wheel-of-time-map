@@ -8,7 +8,7 @@ import { chance, type Model, type V } from '../model';
 function face(m: Model, a: V, b: V, c: V, d: V, out: V) {
   const u = [0, 1, 2].map((k) => c[k] - a[k]), v = [0, 1, 2].map((k) => d[k] - b[k]);
   const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
-  if (n[0] * out[0] + n[1] * out[1] + n[2] * out[2] >= 0) m.quad(a, b, c, d); else m.quad(d, c, b, a);
+  if (n[0] * out[0] + n[1] * out[1] + n[2] * out[2] >= 0) m.quad(a, b, c, d); else m.quad(c, b, a, d);
 }
 interface Lines {
   /** Over all, and half the beam. */
@@ -28,17 +28,21 @@ function hull(m: Model, l: Lines, n: number, rows: number, rich: boolean) {
     const r = k / rows, high = l.rail(t), y = -l.deep + (high + l.deep) * r, full = 0.62 + 0.38 * Math.sin(Math.min(1, r * 1.25) * Math.PI / 2);
     return [-l.long / 2 + (body * (t + 1)) / 2 + l.rake * r * r * Math.max(0, t) ** 5, y, s * l.half * l.beam(t) * full];
   };
+  /** A point on the inside of its planks as they are drawn, so far down from the rail. */
+  const within = (t: number, down: number, s: number): V => { const one = (l.rail(t) + l.deep) / rows, k = Math.max(0, rows - Math.floor(down / one + 1e-6) - 1), f = k + 1 - (rows - down / one), a = at(t, k + 1, s), b = at(t, k, s), p = [0, 1, 2].map((i) => a[i] + (b[i] - a[i]) * f); return [p[0] - Math.max(0, t) * 0.6, p[1], Math.sign(s) * Math.max(0, Math.abs(p[2]) - 0.5)]; };
   const ts = Array.from({ length: n + 1 }, (_, i) => -Math.cos((i / n) * Math.PI) * 0.35 + (-1 + (2 * i) / n) * 0.65);
   for (const s of [-1, 1]) for (let i = 0; i < n; i++) {
     const [t, u] = [ts[i], ts[i + 1]], out: V = [Math.max(0, t) * 0.6, 0.1, s];
     for (let k = 0; k < rows; k++) { m.at(rich ? (k === rows - 1 ? 1.2 : 0.9 + 0.13 * (k % 2) + 0.05 * chance(i, k)) : 0.98); face(m, at(t, k, s), at(u, k, s), at(u, k + 1, s), at(t, k + 1, s), out); }
-    const inner = (x: number, down: number): V => { const p = at(x, rows, s); return [p[0] - Math.max(0, x) * 0.6, p[1] - down, Math.sign(s) * Math.max(0, Math.abs(p[2]) - 0.5)]; };
+    const inner = (x: number, down: number): V => within(x, down, s);
     m.at(0.7); face(m, inner(t, 0), inner(u, 0), inner(u, l.well), inner(t, l.well), [-Math.max(0, t) * 0.6, 0, -s]);
     m.at(1.15); face(m, at(t, rows, s), at(u, rows, s), inner(u, 0), inner(t, 0), [0, 1, 0]);
   }
-  const deck = (t: number, s: number): V => { const p = at(t, rows, s); return [p[0] - Math.max(0, t) * 0.6, p[1] - l.well, p[2] * 0.985]; };
+  const deck = (t: number, s: number): V => within(t, l.well, s);
   for (let i = 0; i < n; i++) { m.at(1.06); face(m, deck(ts[i], 1), deck(ts[i + 1], 1), deck(ts[i + 1], -1), deck(ts[i], -1), [0, 1, 0]); }
   for (let k = 0; k < rows; k++) { m.at(rich ? 0.86 + 0.16 * (k % 2) : 0.95); face(m, at(-1, k, 1), at(-1, k, -1), at(-1, k + 1, -1), at(-1, k + 1, 1), [-1, 0, 0]); }
+  const a = at(-1, rows, 1), b = at(-1, rows, -1); m.at(0.7); face(m, a, b, deck(-1, -1), deck(-1, 1), [1, 0, 0]);
+  if (l.beam(1) > 0.1) { for (let k = 0; k < rows; k++) { m.at(rich ? 0.9 + 0.13 * (k % 2) : 0.98); face(m, at(1, k, 1), at(1, k, -1), at(1, k + 1, -1), at(1, k + 1, 1), [1, 0, 0]); } m.at(0.7); face(m, at(1, rows, 1), at(1, rows, -1), deck(1, -1), deck(1, 1), [-1, 0, 0]); } // a bluff bow is flat in front
 }
 const made = (l: Lines, n: number, rows: number, extra?: (m: Model, rich: boolean) => void, high = Math.max(l.rail(-1), l.rail(1))): Form => ({
   size: [l.long, high, l.half * 2], stretch: 1.25,

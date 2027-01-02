@@ -23,11 +23,11 @@ function swim(b: Raise, { x, z, turn, k, body, tone, fins, finTone, stripe }: Sw
 }
 export const fishMarket: Building = {
   id: 'great-fish-market', name: 'The Great Fish Market', place: 'tar-valon', ground: [400, 330],
-  sign: { what: 'No board. The fish are their own sign.', basis: 'guess', why: 'The book mentions none.' },
+  sign: { what: 'There is no board. The fish are their own sign.', basis: 'guess', why: 'The book mentions none.' },
   says: [
     { what: 'The city’s largest market has the look of a shoal of giant fish. Some are green, some red, some blue, and some have stripes.', basis: 'book', src: book('NS', 4) }, free,
-    { what: 'Eight halls, each a whole fish 80 to 110 feet long, all swimming the same way.', basis: 'guess', why: 'The book gives neither their number nor their size. A shoal turns together.' },
-    { what: 'People go in by doors in the bellies. Tubs, tables and carts stand in the lanes between.', basis: 'guess', why: 'The book does not go inside, or say what is sold there. Fish seems likely.' },
+    { what: 'There are eight halls, each a whole fish 80 to 110 feet long, all swimming the same way.', basis: 'guess', why: 'The book gives neither their number nor their size. A shoal turns together.' },
+    { what: 'People go in by doors in the bellies. Tubs, tables and carts fill the lanes between.', basis: 'guess', why: 'The book does not go inside, or say what is sold there. Fish seems likely.' },
   ],
   build(b) {
     b.put('strip', PAVING, 0, 0, 0, { size: [396, 0.1, 326], seen: 0 });
@@ -44,7 +44,7 @@ export const guildHall: Building = {
   id: 'kandori-guild-hall', name: 'The Kandori merchants’ guild hall', place: 'tar-valon', ground: [210, 170], sign: null,
   says: [
     { what: 'One cannot tell if it shows horses in the breakers, or breakers on their way to becoming horses.', basis: 'book', src: book('NS', 4) }, free,
-    { what: 'One long wave of pale stone about to break, and nine white horses coming out of it. Their manes end as spray.', basis: 'guess', why: 'The sentence can be read both ways, so the horses here are only half out of the water.' },
+    { what: 'One long wave of pale stone is about to break, and nine white horses come out of it. Their manes end as spray.', basis: 'guess', why: 'The sentence can be read both ways, so the horses here are only half out of the water.' },
     { what: 'Kandori merchants wear silver chains across the chest, and they ride in the city’s streets.', basis: 'book', src: book('NS', 4) },
     { what: 'The doors are under the curl of the wave, and the windows of the offices in its back.', basis: 'guess', why: 'A guild needs rooms, and the book does not say where they are.' },
   ],
@@ -66,7 +66,7 @@ export const birdBank: Building = {
     { what: 'A bank, three storeys high, that makes people think of birds of golden marble as they leave the ground.', basis: 'book', src: book('NS', 4) }, free,
     { what: 'The book does not name the bank. The name here is ours.', basis: 'guess', why: 'It needs something to be called by.' },
     { what: 'Each storey is set back behind the one below, and birds rise round all three, with one over the roof.', basis: 'guess', why: 'So that the whole house seems to lift.' },
-    { what: 'Small windows between the wings, and one heavy door. Walls of plain warm stone, so that the birds stand out.', basis: 'guess', why: 'There is money inside.' },
+    { what: 'The windows between the wings are small, and the one door is heavy. The walls are plain warm stone, so that the birds stand out.', basis: 'guess', why: 'There is money inside.' },
   ],
   build(b) {
     b.put('strip', PAVING, 0, 0, 0, { size: [128, 0.1, 118], seen: 0 }).put('terrace', WHITE, 0, 0, -6, { size: [96, 1.6, 82], seen: 0, shade: 0.9 });

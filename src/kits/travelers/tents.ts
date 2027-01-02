@@ -35,11 +35,11 @@ function tent(m: Model, c: Cut, rich: boolean) {
     const up = (x: number) => (Math.abs(x) >= a ? (Math.abs(x) > a ? 0 : c.wall) : c.wall + (c.h - c.wall) * (1 - Math.abs(x) / a));
     for (let i = 1; i < xs.length; i++) {
       const x0 = xs[i - 1], x1 = xs[i], q: V[] = [[x0, 0, z], [x1, 0, z], [x1, up(x1), z], [x0, up(x0), z]];
-      m.at(rich ? 0.9 + 0.05 * (i % 2) : 0.92); if (s > 0) m.quad(q[0], q[1], q[2], q[3]); else m.quad(q[1], q[0], q[3], q[2]);
+      m.at(rich ? 0.9 + 0.05 * (i % 2) : 0.92); if (s > 0) m.quad(q[0], q[1], q[2], q[3]); else m.quad(q[2], q[1], q[0], q[3]);
     }
     if (s < 0) continue;
     m.at(0.13).tri([-dw, 0, z + 0.06], [dw, 0, z + 0.06], [0, dh, z + 0.06]);
-    if (rich) for (const e of [-1, 1]) { const p: V[] = [[e * dw, 0, z + 0.1], [e * (dw + Math.min(a * 0.35, dw * 0.9)), 0.1, z + 0.35], [e * dw * 0.9, dh * 0.45, z + 0.4], [0, dh, z + 0.1]]; m.at(1.06); if (e > 0) m.quad(p[0], p[1], p[2], p[3]); else m.quad(p[3], p[2], p[1], p[0]); }
+    if (rich) for (const e of [-1, 1]) { const p: V[] = [[e * dw, 0, z + 0.1], [e * (dw + Math.min(a * 0.35, dw * 0.9)), 0.1, z + 0.35], [e * dw * 0.9, dh * 0.45, z + 0.4], [0, dh, z + 0.1]]; m.at(1.06); if (e > 0) m.quad(p[0], p[1], p[2], p[3]); else m.quad(p[2], p[1], p[0], p[3]); }
   }
   if (c.edge) hem(m, c, rich, () => true, 0.12);
   if (c.vents) for (let i = 0; i < c.bays * 2; i++) { // a hood over each opening
@@ -51,7 +51,7 @@ function tent(m: Model, c: Cut, rich: boolean) {
 /** The edge that hangs from the eaves, on panels that `on` picks. */
 function hem(m: Model, c: Cut, rich: boolean, on: (i: number) => boolean, off: number) {
   const n = rich ? c.panels * 2 : c.bays, e = c.edge!;
-  for (const s of [1, -1]) { const at = side(c, s, off); for (let i = 0; i < n; i++) { if (!on(Math.floor((i * c.panels) / n))) continue; const a = at(i / n, 0.7), b = at((i + 1) / n, 0.7), q: V[] = [[a[0] + s * 0.15, a[1] - e, a[2]], [b[0] + s * 0.15, b[1] - e, b[2]], b, a]; m.at(1.06); if (s > 0) m.quad(q[1], q[0], q[3], q[2]); else m.quad(q[0], q[1], q[2], q[3]); if (rich) { const d: V = [(q[0][0] + q[1][0]) / 2, (q[0][1] + q[1][1]) / 2 - e * 0.5, (a[2] + b[2]) / 2]; if (s > 0) m.tri(q[1], d, q[0]); else m.tri(q[0], d, q[1]); } } }
+  for (const s of [1, -1]) { const at = side(c, s, off); for (let i = 0; i < n; i++) { if (!on(Math.floor((i * c.panels) / n))) continue; const a = at(i / n, 0.7), b = at((i + 1) / n, 0.7), q: V[] = [[a[0] + s * 0.15, a[1] - e, a[2]], [b[0] + s * 0.15, b[1] - e, b[2]], b, a]; m.at(1.06); if (s > 0) m.quad(q[2], q[1], q[0], q[3]); else m.quad(q[0], q[1], q[2], q[3]); if (rich) { const d: V = [(q[0][0] + q[1][0]) / 2, (q[0][1] + q[1][1]) / 2 - e * 0.5, (a[2] + b[2]) / 2]; if (s > 0) m.tri(q[1], d, q[0]); else m.tri(q[0], d, q[1]); } } }
 }
 /** Every other panel again, to lie over the first in another dye. */
 function stripes(m: Model, c: Cut, rich: boolean) {
@@ -72,8 +72,8 @@ const round = (k: number, v: number): V => { const a = k * Math.PI * 2, c = Math
 const canopy = (odd: number) => (m: Model, rich: boolean) => {
   for (let i = odd; i < PAV.panels; i += 2) {
     const k = (u: number) => (i + 1 - u) / PAV.panels, n = rich ? 2 : 1;
-    cloth(m, n, rich ? 6 : 1, (u, v) => round(k(u), v), (_, v) => 0.95 + 0.1 * (1 - v), rich);
-    for (let j = 0; j < n; j++) { const a = round(k(j / n), 1), b = round(k((j + 1) / n), 1), y = PAV.eave - 1.3, o = 1.01; m.at(1.04); const q: V[] = [[a[0] * o, y, a[2] * o], [b[0] * o, y, b[2] * o], b, a]; m.quad(q[0], q[1], q[2], q[3]); if (rich) { m.at(0.8).quad(q[3], q[2], q[1], q[0]); const d: V = [(q[0][0] + q[1][0]) / 2, y - 0.8, (q[0][2] + q[1][2]) / 2]; m.at(1.04).tri(q[0], d, q[1]).tri(q[1], d, q[0]); } }
+    cloth(m, n, rich ? 6 : 1, (u, v) => round(k(u), v), (_, v) => 0.95 + 0.1 * (1 - v));
+    for (let j = 0; j < n; j++) { const a = round(k(j / n), 1), b = round(k((j + 1) / n), 1), y = PAV.eave - 1.3, o = 1.01; m.at(1.04); const q: V[] = [[a[0] * o, y, a[2] * o], [b[0] * o, y, b[2] * o], b, a]; m.quad(q[0], q[1], q[2], q[3]); if (rich) { m.at(0.8).quad(q[2], q[1], q[0], q[3]); const d: V = [(q[0][0] + q[1][0]) / 2, y - 0.8, (q[0][2] + q[1][2]) / 2]; m.at(1.04).tri(q[0], d, q[1]).tri(q[1], d, q[0]); } }
   }
 };
 const pavilion = (draw: (m: Model, rich: boolean) => void, keep?: number): Form => ({ size: [PAV.w, PAV.h, PAV.d], stretch: 1.3, keep, fine: (m) => draw(m, true), plain: (m) => draw(m, false) });

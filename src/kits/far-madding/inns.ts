@@ -27,13 +27,13 @@ function inn(b: Raise, { doors, bays: n, door, shows, board, pairs, ...i }: Inn)
 const MARKET: Say = { what: 'Round the markets where foreigners may trade, the inns are of stone under slate, in among tall banks and warehouses.', basis: 'book', src: book(22) };
 const BEHIND: Say = { what: 'The stable and the wagon gate, and how they lie round the yard.', basis: 'inferred', src: book(22, 32), why: 'Stone stables and walled yards stand all round the markets, and two inns have a door from the common room to the stableyard.' };
 const painted = (what: string): Say => ({ what, basis: 'guess', why: 'The books never describe this sign. The picture comes from the name.' });
-const QUIET = (next: string): Say[] => [{ what: `One of two inns that Rand walks past in the rain, near ${next}. Nothing more is told.`, basis: 'book', src: book(32) }, { what: 'Two storeys of stone under slate.', basis: 'inferred', src: book(22, 33), why: 'Far Madding is all stone walls and slate roofs, and Blue Carp Street is mostly of two storeys.' }, BEHIND, SAYS.windows, SAYS.sizes];
+const QUIET = (next: string): Say[] => [{ what: `One of two inns that Rand walks past in the rain, near ${next}. Nothing more is told.`, basis: 'book', src: book(32) }, { what: 'The inn has two storeys of stone under slate.', basis: 'inferred', src: book(22, 33), why: 'Far Madding is all stone walls and slate roofs, and Blue Carp Street is mostly of two storeys.' }, BEHIND, SAYS.windows, SAYS.sizes];
 
 const head: Building = {
   id: 'counsels-head', name: 'The Counsel’s Head', place: 'far-madding', ground: [110, 128],
-  sign: { what: 'The stern face of a woman in the jewelled coronet of a First Counsel. Its hinges creak.', basis: 'book', src: book(32) },
+  sign: { what: 'The sign shows the stern face of a woman in the jewelled coronet of a First Counsel. Its hinges creak.', basis: 'book', src: book(32) },
   says: [
-    { what: 'An inn for the richer foreign merchants, with rooms that look out over the Nethvin Market.', basis: 'book', src: book(25, 32) }, MARKET,
+    { what: 'The richer foreign merchants stay here, in rooms that look out over the Nethvin Market.', basis: 'book', src: book(25, 32) }, MARKET,
     { what: 'Inside are carved and polished wall panels, red ceiling beams and fireplaces of pale marble. The doorway of the Women’s Room is red and carved like lace.', basis: 'book', src: book(32) },
     { what: 'A door leads from the common room to the stableyard.', basis: 'book', src: book(32) }, BEHIND,
     { what: 'Three storeys, stepped gables and a red door.', basis: 'guess', why: 'Its height is not told. The red follows the beams and the doorway inside.' }, SAYS.windows, SAYS.sizes,
@@ -48,9 +48,9 @@ const wheel: Building = {
   id: 'golden-wheel', name: 'The Golden Wheel', place: 'far-madding', ground: [126, 128],
   sign: painted('A golden wheel with seven spokes, as the Wheel of Time has.'),
   says: [
-    { what: 'A large inn just off the Avharin Market. Merchants and bankers talk business here over small square tables, in a long room under beams.', basis: 'book', src: book(32) },
+    { what: 'Merchants and bankers talk business over small square tables in a long room under beams. The inn is large, and just off the Avharin Market.', basis: 'book', src: book(32) },
     { what: 'Stairs stand at the back of the room, and almost at their foot is the door to the stableyard. The Women’s Room lies behind a yellow arch.', basis: 'book', src: book(32) }, MARKET, BEHIND,
-    { what: 'Three storeys.', basis: 'guess', why: 'It is large, and its common room has a stair. No more is told.' }, SAYS.windows, SAYS.sizes,
+    { what: 'It has three storeys.', basis: 'guess', why: 'It is large, and its common room has a stair. No more is told.' }, SAYS.windows, SAYS.sizes,
   ],
   build(b) { inn(b, { w: 84, deep: 40, storeys: 3, floor: 10.4, rise: 21, bays: 9, door: 4, doors: [-0.34, 0, 0.34], pairs: (k, i) => !k && (i === 1 || i === 7), board: DARK, shows: [['wheel-gold', GOLD, 1.15]] }).front.put('bench', 'wood', -18, 0, 1.7); b.from(-34, 0, 58).put('sedan-chair', 'wood', 0, 0, 0, { shade: 0.95 }); },
 };
@@ -58,10 +58,10 @@ const crown: Building = {
   id: 'crown-of-maredo', name: 'The Crown of Maredo', place: 'far-madding', ground: [100, 128],
   sign: painted('A tall old crown.'),
   says: [
-    { what: 'A modest inn for so grand a name, with two dozen rooms on the two floors over the common room.', basis: 'book', src: book(22) },
-    { what: 'Plaster walls painted yellow, serving men in long yellow aprons, and a stone fireplace at each end of the room. The shutters are bolted in winter.', basis: 'book', src: book(22) },
+    { what: 'For so grand a name the inn is modest, with two dozen rooms on the two floors over the common room.', basis: 'book', src: book(22) },
+    { what: 'The plaster walls are painted yellow, and the serving men wear long yellow aprons. There is a stone fireplace at each end of the room, and in winter the shutters are bolted.', basis: 'book', src: book(22) },
     { what: 'It was named for the old nation of Maredo, whose capital this city was.', basis: 'inferred', src: book(22), why: 'The novel gives the name of the inn and, elsewhere, that history.' },
-    { what: 'Stone under slate, with a chimney at each end.', basis: 'inferred', src: book(22), why: 'The city is built so, and the two fireplaces need chimneys.' }, BEHIND, { what: 'A yellow door.', basis: 'guess', why: 'It follows the yellow inside.' }, SAYS.windows, SAYS.sizes,
+    { what: 'It is stone under slate, with a chimney at each end.', basis: 'inferred', src: book(22), why: 'The city is built so, and the two fireplaces need chimneys.' }, BEHIND, { what: 'The door is yellow.', basis: 'guess', why: 'It follows the yellow inside.' }, SAYS.windows, SAYS.sizes,
   ],
   build(b) { inn(b, { w: 56, deep: 34, storeys: 3, floor: 9.6, rise: 18, bays: 6, door: 2, doors: [-0.25, 0.25], pairs: () => false, board: BLUE, shows: [['crown-band', GOLD, 1.1], ['crown-jewels', RED, 1.6]] }).front.put('door', YELLOW, -4.54, 0.9, 0.7, { size: [3.7, 7, undefined], shade: 0.95 }); },
 };

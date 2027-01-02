@@ -1,33 +1,73 @@
 # Publishing the map
 
-The map is at https://alexadewit.github.io/wheel-of-time-map/. The site and the repository are both public. Only what `npm run release` stages may be uploaded to the site.
+The map lives at https://alexadewit.github.io/wheel-of-time-map/. Both the site and this repository are public, and only what `npm run release` stages may go on the site.
 
-**Two steps.** `.github/workflows/check.yml` runs on `main` after every merge. It runs every test, bakes the world if anything it is made from changed, stages the site and sees that it opens and draws. A green run is the proof that this version can go out, and its site is kept for 30 days. If versions are merged faster than that, only the newest waits its turn. Pull requests get a shorter set: see "What GitHub checks" in `BUILD.md`.
+## How a version goes out
 
-`.github/workflows/publish.yml` runs every night and on demand. It takes the newest version that has passed, writes the release number and the numbers of the notes into its `world.json`, runs the public check on that file again and sends the site out. Nothing is built or baked again. It does nothing if no version since the last release has passed. So a broken `main` never holds up what was merged before it, but `check` must be mended for anything newer to go out: the publish's log says how many newer commits haven't passed. It tags `release-N` last, after opening the live map, so a tag means that release was seen working. A red run may have changed the live map: look at which step failed.
+It takes two steps, and they are kept apart so that a broken `main` never holds up what was merged before it.
 
-**"What's new" notes.** Every change that a visitor can see brings a small file in `news/`: see its README. Publishing adds them to `world.json`. Areas and spots can carry notes too, in `improved`, where `release` can be any number: publishing gives each note the release it first appears in, by comparing with the live map. Changing a note's text makes it new again.
+First comes `.github/workflows/check.yml`, which runs on `main` after every merge. It runs every test, bakes the world if anything it is made from has changed, stages the site, and sees that it opens and draws. If that comes out green, this version can go out, and its site is kept for 30 days. When versions are merged faster than the check can run, only the newest waits its turn. Pull requests get a shorter set of checks: see "What GitHub checks" in `BUILD.md`.
 
-**Try it here.** `npm run release -- --release 1` stages in `out/release/site`. Add `--world test-world` before a real world is baked. It builds, joins tiles into packs, runs the public check and flies over the exact files on a desktop screen. GitHub's machines have no graphics card, so there the real map only has to open and draw without an error: the whole flight is for your own machine. A phone holds nothing up, so it flies only when asked: `node tools/flight/run.mjs --published --screen phone`. Screenshots are in `out/flight`. Look at the two `street-` pictures of Tar Valon and Emond's Field before publishing something new: the flight passes even when a city floats or the camera stands inside a house.
+Then comes `.github/workflows/publish.yml`, every night and whenever somebody starts it. It takes the newest version that has passed, writes the release number and the numbers of the notes into its `world.json`, runs the public check on that file again and sends the site out. Nothing is built or baked a second time. If no version has passed since the last release, it does nothing. If newer commits haven't passed, its log says how many, and they can't go out until `check` is mended.
 
-**Publish now.** Start the `publish` workflow by hand on `main`.
+The tag `release-N` is made last, after the live map has been opened, so a tag means that the release was seen working. A red run may already have changed the live map, so look at which step failed.
 
-**Try a branch on a real phone.** Set `NEXT` in `publish.yml` to a branch. Each publish then also serves that branch's newest build, from a `check` run started by hand on it, at `/next/`, with the map's own world and the same public check. The branch needs `main`'s `check.yml`, which keeps the build. The rule that the page loads only its own files is checked for the map, not for the preview: run the branch's flight with `--published` yourself. It can't hold the map up: if it fails, `/next/` is missing and the step shows why. Empty `NEXT` when the branch is merged.
+A version is ready some 8 minutes after its merge, or some 20 if the world has to be baked. A publish then goes live in under a minute, and needs about 3 minutes in all to open the live map, make the download and tag it.
 
-**Time.** A version is ready to publish some 8 minutes after its merge, or some 20 if the world has to be baked. A publish then goes live in under a minute, and takes some 3 minutes in all to open the live map, make the download and tag it. One publish a night is the rule. Never queue one behind another: gather what is merged and send it out together. Start others by hand only for something worth seeing that day, after looking at it here.
+Keep to one publish a night. Never queue one behind another: gather what is merged and send it out together. If something is worth seeing that same day, look at it on your own machine first, then start the `publish` workflow by hand on `main`.
 
-**What is kept between runs.** GitHub's cache holds the baked world, under a hash of everything it is made from, and the worked-out mountains and lowlands, so that a changed world works out only the ones that changed. Pull requests read what `main` saved, so one that doesn't change the land never bakes it. A pull request that changes how mountains are made saves its own for its next push, and GitHub never lets `main` or another branch read those. `publish` takes no site except from a run started by a push to `main`. If the bake starts to use a new file, add it to the key in `check.yml`: a test notices code that is missing there, not data.
+## "What's new" notes
 
-**The download.** Each publish also makes a [GitHub Release](https://github.com/AlexaDeWit/wheel-of-time-map/releases) with `wheel-of-time-map.zip`, a copy of the map that opens from disk: unzip it and open `index.html`. A browser won't let a page on disk load modules or fetch files, so `tools/release/download.mjs` puts the code inside each page and the data into scripts beside it, then opens the unzipped copy as a check. After `npm run release` you can run it here. If it fails, the map still goes out, but the `download` job is red and no release is made. Releases can't be changed once they are out, so a fix comes with the next one.
+Every change that a visitor can see brings a small file in `news/`, and the README there says how to write one. Publishing adds them to `world.json`. Areas and spots can carry notes too, in `improved`. Their `release` can be any number, because publishing compares them with the live map and gives each note the release it first appears in. Changing a note's text makes it new again.
 
-**Who may write.** In `publish.yml` the jobs that run our code can only read. `deploy` may write to Pages and `release` may make releases, each in an environment that only `main` can use. Actions are pinned to full commits: to update one, take the commit that the new version's tag names. The zip carries a signed proof of the run that built it: `gh attestation verify wheel-of-time-map.zip -R AlexaDeWit/wheel-of-time-map`.
+## Trying it here first
 
-**Roll back.** Revert the bad commit on `main`, so the next night doesn't bring it back. Then start `publish` by hand with `ref` set to the last good tag, such as `release-12`. A run with `ref` never skips and adds no tag. It sends out the files that passed then, or builds the release again if they are no longer kept, which takes about half an hour. It refuses a commit that neither passed nor was released.
+`npm run release -- --release 1` stages the site in `out/release/site`. Add `--world test-world` if you haven't baked a real world yet. It builds, joins tiles into packs, runs the public check and flies over the exact files on a desktop screen.
 
-**The public check** (`findPrivate` in `tools/release/stage.mjs`) refuses kinds of files that aren't part of the map, names, addresses and paths from the project, and quotations of 12 words or more in the world data. It can't recognise book text without quotation marks, and doesn't look for quotations in the code: `look`, `terrain` and `fills` must be in our own words. Everything in `world.json` can be read by anyone.
+GitHub's machines have no graphics card, so over there the real map only has to open and draw without an error, and the whole flight is for your own machine. A phone holds nothing up and flies only when asked: `node tools/flight/run.mjs --published --screen phone`.
 
-**The page** loads only its own files, no other host. `check` enforces this and the 8 MB first view.
+Screenshots land in `out/flight`. Before you publish something new, look at the two `street-` pictures of Tar Valon and Emond's Field. The flight passes even when a city floats or the camera is inside a house.
 
-**The shared link.** `index.html` holds the title, text and picture that social sites show for a link to the map. The picture is `public/social-card.jpg`, a real view drawn by `tools/card/make.mjs` from the baked world. Draw it again when the map looks better, and keep its `og:image:alt` true to it. Social sites keep an old card for a while.
+## Trying a branch on a real phone
 
-**Without WebGPU** the page shows `public/still.jpg`, a view from orbit drawn by the same tool, with a few words on which browsers can fly the map. Keep those words (in `src/main.ts`) true to the [WebGPU status page](https://github.com/gpuweb/gpuweb/wiki/Implementation-Status).
+Set `NEXT` in `publish.yml` to a branch. Each publish then also serves that branch's newest build at `/next/`, with the map's own world and the same public check. The build has to come from a `check` run started by hand on the branch, and the branch needs `main`'s `check.yml`, which keeps the build.
+
+The rule that the page loads only its own files is checked for the map but not for the preview, so run the branch's flight with `--published` yourself. The preview can't hold the map up: if it fails, `/next/` is missing and the step shows why. Empty `NEXT` once the branch is merged.
+
+## Rolling back
+
+Revert the bad commit on `main`, so that the next night doesn't bring it back. Then start `publish` by hand with `ref` set to the last good tag, such as `release-12`.
+
+A run with `ref` never skips and adds no tag. It sends out the files that passed back then. If they are no longer kept it builds the release again, which takes about half an hour. It refuses a commit that neither passed nor was released.
+
+## The public check
+
+`findPrivate` in `tools/release/stage.mjs` refuses kinds of files that aren't part of the map, names, addresses and paths from the project, and quotations of 12 words or more in the world data.
+
+It can't recognise book text without quotation marks, and it doesn't look for quotations in the code. So `look`, `terrain` and `fills` must be in our own words, and it is up to whoever writes them to see to that: `VOICE.md` says how. Anybody can read everything in `world.json`.
+
+The page may load only its own files, from no other host. `check` enforces this, and keeps the first view under 8 MB.
+
+## The download
+
+Each publish also makes a [GitHub Release](https://github.com/AlexaDeWit/wheel-of-time-map/releases) with `wheel-of-time-map.zip`, a copy of the map that opens from disk: unzip it and open `index.html`. A browser won't let a page on disk load modules or fetch files, so `tools/release/download.mjs` puts the code inside each page and the data into scripts beside it, then opens the unzipped copy to see that it works. You can run it here after `npm run release`.
+
+If it fails, the map still goes out, but the `download` job is red and no release is made. Releases can't be changed once they are out, so a fix comes with the next one.
+
+## The shared link
+
+`index.html` holds the title, text and picture that social sites show for a link to the map. The picture is `public/social-card.jpg`, a real view that `tools/card/make.mjs` draws from the baked world. Draw it again when the map looks better, and keep its `og:image:alt` true to it. Social sites hold on to an old card for a while.
+
+Without WebGPU the page shows `public/still.jpg`, a view from orbit drawn by the same tool, with a few words on which browsers can fly the map. Those words are in `src/main.ts`, and should stay true to the [WebGPU status page](https://github.com/gpuweb/gpuweb/wiki/Implementation-Status).
+
+## What is kept between runs
+
+GitHub's cache holds the baked world, under a hash of everything it is made from. It also holds the worked-out mountains and lowlands, so that a changed world works out only the ones that changed.
+
+Pull requests read what `main` saved, so one that doesn't change the land never bakes it. One that changes how mountains are made saves its own for its next push, and GitHub never lets `main` or another branch read those. `publish` takes no site except from a run started by a push to `main`.
+
+If the bake starts to use a new file, add it to the key in `check.yml`. A test notices code that is missing there, but not data.
+
+## Who may write
+
+In `publish.yml` the jobs that run our code can only read. `deploy` may write to Pages and `release` may make releases, each in an environment that only `main` can use. Actions are pinned to full commits, and to update one you take the commit that the new version's tag names. The zip carries a signed proof of the run that built it: `gh attestation verify wheel-of-time-map.zip -R AlexaDeWit/wheel-of-time-map`.

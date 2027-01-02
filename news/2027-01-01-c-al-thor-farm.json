@@ -1,7 +1,5 @@
 {
-  "note": "Tam al’Thor’s farm stands in the Westwood. Its exact spot is a guess.",
-  "at": [
-    "al-thor-farm"
-  ],
+  "note": "Tam al’Thor’s farm lies in a clearing in the Westwood. The books never say quite where, so the spot is our choice.",
+  "at": ["al-thor-farm"],
   "release": 21
 }

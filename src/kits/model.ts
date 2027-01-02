@@ -54,12 +54,13 @@ export class Model {
     this.tone = was;
     return this;
   }
-  /** A flat shape cut from a board that stands on the wall: corners anticlockwise, all in sight of their middle. */
-  plate(points: readonly (readonly [number, number])[], z0: number, z1: number): this {
+  /** A flat shape cut from a board that stands on the wall: corners anticlockwise, all in sight of their middle. With `back` it may stand free. */
+  plate(points: readonly (readonly [number, number])[], z0: number, z1: number, back = false): this {
     const n = points.length, mx = points.reduce((s, p) => s + p[0], 0) / n, my = points.reduce((s, p) => s + p[1], 0) / n;
     for (let i = 0; i < n; i++) {
       const [ax, ay] = points[i], [bx, by] = points[(i + 1) % n];
       this.tri([mx, my, z1], [ax, ay, z1], [bx, by, z1]);
+      if (back) this.tri([mx, my, z0], [bx, by, z0], [ax, ay, z0]);
       if (z1 > z0) this.quad([ax, ay, z0], [bx, by, z0], [bx, by, z1], [ax, ay, z1]);
     }
     return this;
@@ -68,6 +69,13 @@ export class Model {
   stone(x: number, y: number, rx: number, ry: number, out: number, sides = 6, turn = 0): this {
     const p = (i: number, r: number, z: number): V => { const a = turn + ((i % sides) / sides) * TAU; return [x + rx * r * Math.cos(a), y + ry * r * Math.sin(a), z]; };
     for (let i = 0; i < sides; i++) this.quad(p(i, 1, 0), p(i + 1, 1, 0), p(i + 1, 0.72, out * 0.8), p(i, 0.72, out * 0.8)).tri([x, y, out], p(i, 0.72, out * 0.8), p(i + 1, 0.72, out * 0.8));
+    return this;
+  }
+  /** Gives what `draw` adds a back as well, darker, for things with no thickness: cloth, leaves, the inside of a hull.
+   *  A surface is seen only from the side it faces, so without this it is a hole from behind. A solid thing wants its own faces instead. */
+  lined(draw: (m: this) => void, back = 0.75): this {
+    const from = this.pos.length; draw(this);
+    for (let i = from, to = this.pos.length; i < to; i += 9) for (const k of [0, 6, 3]) { this.pos.push(this.pos[i + k], this.pos[i + k + 1], this.pos[i + k + 2]); this.shade.push(this.shade[(i + k) / 3] * back); }
     return this;
   }
   get triangles(): number { return this.pos.length / 9; }

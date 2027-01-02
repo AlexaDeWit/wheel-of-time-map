@@ -13,10 +13,11 @@ function ramp(m: Model, n: number, k: number) {
 }
 /** A bench grown in one piece: a seat that runs down into its own feet, and up into a back. */
 function bench(m: Model, n: number, rich: boolean) {
-  const cut: readonly V[] = [[0, 2.7, 0.9], [0, 2.85, 0.3], [0, 2.7, -0.55], [0, 3.4, -1], [0, 4.9, -1.35], [0, 5, -1.2], [0, 3.3, -0.72], [0, 2.4, -0.4], [0, 2.4, 0.8]], L = 9;
+  const cut: readonly V[] = [[0, 2.7, 0.9], [0, 2.85, 0.3], [0, 2.7, -0.55], [0, 3.3, -0.72], [0, 5, -1.2], [0, 4.9, -1.35], [0, 3.4, -1], [0, 2.4, -0.7], [0, 2.4, 0.8]], L = 9;
   const at = (i: number, j: number): V => { const t = (2 * i) / n - 1, c = cut[j % cut.length], end = Math.abs(t) ** 6; return [t * (L / 2) * (1 + (c[1] > 3 ? -0.06 : 0)), c[1] + (c[1] > 4 ? 0.35 * Math.cos(t * Math.PI * 1.5) - 0.9 * end : 0.1 * t * t), c[2] + 0.25 * t * t]; };
-  for (let i = 0; i < n; i++) for (let j = 0; j < cut.length; j++) m.at(rich ? 0.96 + 0.16 * chance(j, 3) : 1).quad(at(i, j), at(i, j + 1), at(i + 1, j + 1), at(i + 1, j));
-  for (const s of [-1, 1]) { m.at(0.9); for (let j = 1; j < cut.length - 1; j++) { const e = s > 0 ? n : 0, a = at(e, 0), b = at(e, j), c = at(e, j + 1); if (s > 0) m.tri(a, c, b); else m.tri(a, b, c); } for (const z of [0.55, -0.6]) tube(m, rich ? [[s * 3.4, 2.6, z], [s * 3.6, 1.3, z * 1.1], [s * 3.95, -0.2, z * 1.5]] : [[s * 3.4, 2.6, z], [s * 3.95, -0.2, z * 1.5]], (t) => 0.42 - 0.16 * Math.sin(t * 3), rich ? 7 : 3, 0.95); }
+  for (let i = 0; i < n; i++) for (let j = 0; j < cut.length; j++) m.at(rich ? 0.96 + 0.16 * chance(j, 3) : 1).quad(at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1));
+  for (const s of [-1, 1]) { m.at(0.9); for (let j = 3; j < cut.length + 1; j++) { const e = s > 0 ? n : 0, a = at(e, 2), b = at(e, j), c = at(e, j + 1); // from the crook, which sees all of it
+      if (s > 0) m.tri(a, c, b); else m.tri(a, b, c); } for (const z of [0.55, -0.6]) tube(m, rich ? [[s * 3.4, 2.6, z], [s * 3.6, 1.3, z * 1.1], [s * 3.95, -0.2, z * 1.5]] : [[s * 3.4, 2.6, z], [s * 3.95, -0.2, z * 1.5]], (t) => 0.42 - 0.16 * Math.sin(t * 3), rich ? 7 : 3, 0.95); }
 }
 export const parts: Forms = {
   ...mounds, ...stone, ...trees, ...giant,

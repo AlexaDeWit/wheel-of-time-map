@@ -28,14 +28,14 @@ function fire(b: Raise, x: number, z: number) { b.put('fire-ring', STONE, x, 0, 
 export const hillFort: Building = {
   id: 'maradon-hill-fort', name: 'The hill fort at the ford', place: 'maradon', ground: [560, 620], sign: null,
   says: [
-    { what: 'A hill a little north of Maradon, made into a fortress over years with trenches, bulwarks and towers for archers.', basis: 'book', src: F },
+    { what: 'Trenches, bulwarks and towers for archers have turned this hill, a little north of Maradon, into a fortress over years.', basis: 'book', src: F },
     { what: 'A long slope runs down from it to the only good ford of the Arinelle near here. Behind, the ground falls steeply.', basis: 'book', src: F },
     { what: 'The top is flat enough for a camp and a command pavilion with a wooden roof. A second camp lies in the shelter of the hill behind.', basis: 'book', src: F },
     { what: 'Rodel Ituralde and his army held it against the Trollocs from the ford until it was overrun. Their retreat broke, and riders from Maradon saved them and let them in.', basis: 'book', src: book('ToM', 18, ['ToM', 21]) },
     { what: 'The ford and the river are not built here. They belong to the land in front.', basis: 'inferred', src: F, why: 'The map draws the Arinelle itself.' },
     { what: 'Three steps of earth, each with its trench, its bank and a row of stakes.', basis: 'guess', why: 'The book names trenches and bulwarks without a plan. In steps like these each line can shoot over the heads of the one below.' },
     { what: 'The towers are of timber, and so is the breastwork on them.', basis: 'guess', why: 'Nothing says what they are made of. Outside the walls the law about fire matters less.' },
-    { what: 'A small guardhouse of dark stone stands on the top.', basis: 'guess', why: 'Saldaea built the place before Ituralde came. Somebody must have kept it.' },
+    { what: 'There is a small guardhouse of dark stone on the top.', basis: 'guess', why: 'Saldaea built the place before Ituralde came. Somebody must have kept it.' },
   ],
   build(whole) {
     const b = whole.from(0, 0, -72);

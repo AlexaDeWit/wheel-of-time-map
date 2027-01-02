@@ -29,9 +29,9 @@ const street = (b: Raise, w: number, z: number, deep: number) => b.put('strip', 
 
 const tanchico: Building = {
   id: 'woman-of-tanchico', name: 'The Woman of Tanchico', place: 'tar-valon', ground: [150, 140],
-  sign: { what: 'A woman with her hair in braids. Mat takes what she holds for an olive branch. The name stands there in words.', basis: 'book', src: book('TDR', 30) },
+  sign: { what: 'The sign shows a woman with her hair in braids. Mat takes what she holds for an olive branch. The name is there in words.', basis: 'book', src: book('TDR', 30) },
   says: [
-    { what: 'An inn on a street near the docks, with taverns along it. The light from its windows is enough to read the sign by.', basis: 'book', src: book('TDR', 30, ['TDR', 31]) },
+    { what: 'The inn is on a street near the docks, with taverns along it. The light from its windows is enough to read the sign by.', basis: 'book', src: book('TDR', 30, ['TDR', 31]) },
     { what: 'A long hearth at either end of the common room, so a great chimney stands at each end of the house.', basis: 'inferred', src: book('TDR', 31), why: 'The book tells of the hearths and not of the chimneys.' },
     BOOK.harbor, BOOK.cobbles, BOOK.bridges,
     { what: 'A wooden bridge leads from its second storey over an alley to a narrow house where more guests sleep.', basis: 'guess', why: 'Such bridges are common in the quarter. Nothing says that this inn has one.' },

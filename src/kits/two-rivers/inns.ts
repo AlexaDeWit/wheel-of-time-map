@@ -18,11 +18,11 @@ export const whiteBoar: Building = {
   id: 'white-boar', name: 'The White Boar', place: 'watch-hill', ground: [128, 150],
   sign: unsigned('A white boar.'),
   says: [
-    { what: 'It stands at the very top of the round hill that the village of Watch Hill covers, and has the only tiled roof there. All the others are thatch.', basis: 'book', src: book('TSR', 31, ['TSR', 53]) },
+    { what: 'The inn is at the very top of the round hill that the village of Watch Hill covers, and has the only tiled roof there. All the others are thatch.', basis: 'book', src: book('TSR', 31, ['TSR', 53]) },
     { what: 'Mat ranks it well below the Winespring Inn, and Perrin stands up for it. Both would like one of its mutton pies.', basis: 'book', src: book('EotW', 11) },
-    { what: 'During the Trolloc war a tall pole stands in front with the Red Eagle of Manetheren. It is drawn as it was before.', basis: 'book', src: book('TSR', 53) },
-    { what: 'Smaller than the Winespring Inn, with river stone below and a white frame above.', basis: 'guess', why: 'Its walls and its size are never told. This is how the other tiled inn of the Two Rivers is built.' },
-    { what: 'Tiles of the same red.', basis: 'guess', why: 'No colour is given.' },
+    { what: 'During the Trolloc war the Red Eagle of Manetheren flies from a tall pole in front. It is drawn as it was before.', basis: 'book', src: book('TSR', 53) },
+    { what: 'It is smaller than the Winespring Inn, with river stone below and a white frame above.', basis: 'guess', why: 'Its walls and its size are never told. This is how the other tiled inn of the Two Rivers is built.' },
+    { what: 'The tiles are of the same red.', basis: 'guess', why: 'No colour is given.' },
     SIZES,
   ],
   build(b) {
@@ -42,10 +42,10 @@ export const goose: Building = {
   id: 'goose-and-pipe', name: 'The Goose and Pipe', place: 'deven-ride', ground: [170, 210],
   sign: unsigned('A goose that smokes a long pipe.'),
   says: [
-    { what: 'It stands at the head of the green in Deven Ride, under thatch like every house there.', basis: 'book', src: book('TSR', 53) },
-    { what: 'It is a little larger than the Winespring Inn, though Perrin supposes that even fewer strangers come by.', basis: 'book', src: book('TSR', 53) },
+    { what: 'It is at the head of the green in Deven Ride, under thatch like every house there.', basis: 'book', src: book('TSR', 53) },
+    { what: 'This inn is slightly bigger than the Winespring Inn, though Perrin supposes that even fewer strangers come by.', basis: 'book', src: book('TSR', 53) },
     { what: 'On the green is a pond, and a spring with a stone wall round it that feeds it. The overflow has run so long that it has deepened the cuts made for it.', basis: 'book', src: book('TSR', 53) },
-    { what: 'Two ranges built at different times, with bare dark beams.', basis: 'guess', why: 'So that it is not the Winespring Inn again. The book tells its roof and its size, and no more.' },
+    { what: 'Its two ranges were built at different times, and have bare dark beams.', basis: 'guess', why: 'So that it is not the Winespring Inn again. The book tells its roof and its size, and no more.' },
     { what: 'The spring and the pond lie right before the door.', basis: 'guess', why: 'All are at the green, but the book does not say how far apart.' },
     SIZES,
   ],
@@ -73,13 +73,13 @@ export const goose: Building = {
 const BLUE: Mat = `roof|${Biome.Ocean}`, GREEN: Mat = `roof|${Biome.Jungle}`;
 export const archers: Building = {
   id: 'archers-inn', name: 'The Archers', place: 'emonds-field', ground: [224, 190],
-  sign: { what: 'A large sign with its name, over the door.', basis: 'book', src: book('WH', 26) },
+  sign: { what: 'A large sign over the door gives its name.', basis: 'book', src: book('WH', 26) },
   says: [
-    { what: 'An inn many times larger than the old one, across the ancient foundation with the oak. When Elayne and Egwene see it, it is almost finished and already has its sign.', basis: 'book', src: book('WH', 26) },
+    { what: 'Many times larger than the old inn, the new one reaches across the ancient foundation with the oak. When Elayne and Egwene see it, it is almost finished and already has its sign.', basis: 'book', src: book('WH', 26) },
     { what: 'It is seen in the World of Dreams, in winter.', basis: 'book', src: book('WH', 26) },
-    { what: 'Dressed stone, three storeys, and tiles in several colours.', basis: 'inferred', src: book('WH', 26), why: 'Most houses round the green are stone by then. Some in the town have three storeys, and its tiles come in every hue. The inn’s own walls are not described.' },
-    { what: 'The last roof still has to be tiled, and the scaffold stands.', basis: 'guess', why: 'The book says only that it is almost finished.' },
-    { what: 'Two wings round a yard.', basis: 'guess', why: 'An inn of that size needs light in its rooms, and a place for wagons.' },
+    { what: 'It has three storeys of dressed stone, under tiles in several colours.', basis: 'inferred', src: book('WH', 26), why: 'Most houses round the green are stone by then. Some in the town have three storeys, and its tiles come in every hue. The inn’s own walls are not described.' },
+    { what: 'The last roof still has to be tiled, and the scaffold is still up.', basis: 'guess', why: 'The book says only that it is almost finished.' },
+    { what: 'Two wings enclose a yard.', basis: 'guess', why: 'An inn of that size needs light in its rooms, and a place for wagons.' },
     SIZES,
   ],
   build(b) {
@@ -98,7 +98,7 @@ export const archers: Building = {
       else {
         n = wing.walls(long, deep); wing.put('body', 'stone', 0, 0, 0, { size: [long, H, deep], seen: 0 }).put('box', 'wood', 0, H, 0, { size: [long - 2, 0.3, deep - 2], seen: 0 });
         for (const k of SIDES) { const wide = k === 'front' || k === 'back' ? long : deep; if (wide > 60) n[k].bays('ashlar-great', 'stone', wide, 0, { size: [undefined, H], seen: 0 }); else for (let r = 0; r < 3; r++) n[k].bays('ashlar', 'stone', wide, (r * H) / 3, { size: [undefined, H / 3], seen: 0 }); n[k].bays('footing', 'stone', wide + 0.8, 0, { size: [undefined, 1.8], shade: 0.85 }); }
-        const half = wing.from(-long / 4, 0, 0), r = { deep, rise: 25, up: H }; half.roof('tiles-broad', GREEN, { ...r, w: long / 2, shade: 1.8, place: 'middle' }); wing.from(long / 4, 0, 0).roof('bare-roof', 'wood', { ...r, w: long / 2, shade: 2.1 }); n.left.put('gable-wall', 'stone', 0, H, 0, { size: [deep, 25, 1], seen: 0 }); n.right.put('gable-wall', 'stone', 0, H, 0, { size: [deep, 25, 1], seen: 0 });
+        const half = wing.from(-long / 4, 0, 0), r = { deep, rise: 25, up: H }; half.roof('tiles-broad', GREEN, { ...r, w: long / 2, shade: 1.8, place: 'middle' }); wing.from(long / 4, 0, 0).roof('bare-roof', 'wood', { ...r, w: long / 2, shade: 2.1 }); n.left.put('gable-wall', 'stone', 0, H, 0, { size: [deep, 25, 1], seen: 0 }); n.right.put('gable-wall', 'stone', 0, H, 0, { size: [deep, 25, 1], seen: 0 }); for (const k of ['left', 'right'] as const) n[k].put('gable-wall', 'stone', 0, H, -0.1, { size: [deep, 25, 1], turn: Math.PI, seen: 0 }); // and as one sees them from inside
       }
       const [out, yard] = e < 0 ? [n.front, n.back] : [n.back, n.front]; // turned a quarter, `front` looks west
       for (let k = 0; k < 3; k++) { const y = k * 10.2 + 3.2; lights(out, spread(8, 104), y, 5); lights(yard, spread(7, 98).filter((_, i) => k || i !== 3), y, 5); lights(n.left, [-12, 0, 12], y, 5); }

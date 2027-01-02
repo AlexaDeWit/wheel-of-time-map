@@ -39,7 +39,7 @@ const folk: Folk = {
       id: 'whitecloak', name: 'A Child of the Light', build: { frame: 'man', girth: 1.05 }, tall: [5.6, 6.2], weight: 0.9, where: 'town', moves: ['stand', 'walk', 'talk'],
       dyes: {},
       wear: (t) => t.flesh({ fists: true }).breeches('white', { to: 0.62 }).boots('black').mail('steel', 0.38).surcoat('white', { badge: 'gold', device: 'disc' }).cloak('white', { open: 44, hood: 'none' }).sword().hair('cropped').helmet('conical'),
-      says: [book('Snow-white cloaks with a flaring golden sun on the breast, over bright mail. In the streets of Amador they seem to be one man in five.', 'TFoH 11', 'TFoH 13', 'TFoH 18'), guess('The sun is drawn on a tunic, as a plain disc.', 'So that it shows when the cloak hangs open.')],
+      says: [book('Their cloaks are snow-white, over bright mail, and on the breast flares a golden sun. In the streets of Amador they seem to be one man in five.', 'TFoH 11', 'TFoH 13', 'TFoH 18'), guess('The sun is drawn on a tunic, as a plain disc.', 'So that it shows when the cloak hangs open.')],
     },
     {
       id: 'old-woman', name: 'An old woman', build: { frame: 'elder', woman: true }, tall: [4.9, 5.3], weight: 0.7, moves: ['stand', 'sit'],

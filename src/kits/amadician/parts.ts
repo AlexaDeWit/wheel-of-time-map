@@ -190,17 +190,17 @@ export const parts: Forms = {
   /** Carved boards along the edges of a gable, with a spike where they meet. As wide as the walls are deep, as high as the roof rises. */
   barge: {
     size: [30, 17, 0.9], stretch: [2.2, 2.2, 1.5],
-    fine: (m) => {
+    fine: (m) => m.lined(() => {
       const n = 11, x = (t: number) => 18 * t, y = (t: number) => 17 - 18 * t;
       for (const s of [-1, 1]) for (let i = 0; i < n; i++) {
-        const a = i / n, b = (i + 1) / n, c = (a + b) / 2, q = (t: number, d: number, z: number): V => [s * x(t), y(t) + d, z], f = (A: V, B: V, C: V, D: V) => (s > 0 ? m.quad(A, B, C, D) : m.quad(D, C, B, A));
+        const a = i / n, b = (i + 1) / n, c = (a + b) / 2, q = (t: number, d: number, z: number): V => [s * x(t), y(t) + d, z], f = (A: V, B: V, C: V, D: V) => (s > 0 ? m.quad(A, B, C, D) : m.quad(C, B, A, D));
         m.at(1); f(q(a, -1.3, 0.5), q(b, -1.3, 0.5), q(b, 0.3, 0.5), q(a, 0.3, 0.5)); m.at(1.12); f(q(a, -0.25, 0.75), q(b, -0.25, 0.75), q(b, 0.3, 0.75), q(a, 0.3, 0.75)); m.at(0.6); f(q(a, -1.3, 0), q(b, -1.3, 0), q(b, -1.3, 0.5), q(a, -1.3, 0.5));
         m.at(0.94); const A = q(a, -1.3, 0.48), B = q(b, -1.3, 0.48), C = q(c, -2.5, 0.48); if (s > 0) m.tri(A, C, B); else m.tri(B, C, A);
         m.at(0.35); const k = 0.28, o = q(c, -0.8, 0.54); m.quad([o[0] - k, o[1], 0.54], [o[0], o[1] - k, 0.54], [o[0] + k, o[1], 0.54], [o[0], o[1] + k, 0.54]);
       }
       m.at(1.1).lathe([[0.3, 13.6], [0.5, 14.4], [0.28, 15], [0.3, 17.5], [0.55, 18], [0.25, 18.5], [0, 20]], 8, undefined, 0, 0.5);
-    },
-    plain: (m) => { for (const s of [-1, 1]) { const q: V[] = [[0, 15.2, 0.5], [s * 18, -2.8, 0.5], [s * 18, -0.7, 0.5], [0, 17.3, 0.5]]; m.at(1); if (s > 0) m.quad(q[0], q[1], q[2], q[3]); else m.quad(q[3], q[2], q[1], q[0]); } m.lathe([[0.35, 13.6], [0.38, 18], [0, 20]], 4, undefined, 0, 0.5); },
+    }),
+    plain: (m) => { for (const s of [-1, 1]) { const q: V[] = [[0, 15.2, 0.5], [s * 18, -2.8, 0.5], [s * 18, -0.7, 0.5], [0, 17.3, 0.5]]; m.at(1).quad(q[0], q[1], q[2], q[3]).quad(q[2], q[1], q[0], q[3]); } m.lathe([[0.35, 13.6], [0.38, 18], [0, 20]], 4, undefined, 0, 0.5); },
   },
   /** A tall window in a carved frame, with a board cut like a wave above it. */
   'window-carved': {
@@ -272,7 +272,7 @@ export const parts: Forms = {
     size: [5.6, 7, 3], stretch: 1.3,
     fine: (m) => {
       m.at(0.9).box(-2.6, 0, -1.3, 0.6, 5, 1.3, 'bt'); for (let j = 0; j < 2; j++) for (let i = 0; i < 3; i++) { const x = -2.1 + i * 1.1, y = 2.2 + j * 1.35; m.at(0.18).plate([[x - 0.25, y], [x + 0.25, y], [x + 0.25, y + 0.5], [x, y + 0.75], [x - 0.25, y + 0.5]], 1.3, 1.33); m.at(1.1).box(x - 0.4, y - 0.18, 1.3, x + 0.4, y - 0.06, 1.75, 'k'); }
-      for (const s of [1, -1]) { m.at(0.95); const q: V[] = [[-2.95, 4.8, s * 1.65], [0.95, 4.8, s * 1.65], [0.95, 6.8, 0], [-2.95, 6.8, 0]]; if (s > 0) m.quad(q[0], q[1], q[2], q[3]); else m.quad(q[1], q[0], q[3], q[2]); m.at(0.5); if (s > 0) m.quad(q[3], q[2], q[1], q[0]); else m.quad(q[2], q[3], q[0], q[1]); } m.at(0.85).tri([0.6, 5, 1.3], [0.6, 5, -1.3], [0.6, 6.6, 0]).tri([-2.6, 5, -1.3], [-2.6, 5, 1.3], [-2.6, 6.6, 0]);
+      for (const s of [1, -1]) { m.at(0.95); const q: V[] = [[-2.95, 4.8, s * 1.65], [0.95, 4.8, s * 1.65], [0.95, 6.8, 0], [-2.95, 6.8, 0]]; if (s > 0) m.quad(q[0], q[1], q[2], q[3]); else m.quad(q[2], q[1], q[0], q[3]); m.at(0.5); if (s > 0) m.quad(q[2], q[1], q[0], q[3]); else m.quad(q[3], q[0], q[1], q[2]); } m.at(0.85).tri([0.6, 5, 1.3], [0.6, 5, -1.3], [0.6, 6.6, 0]).tri([-2.6, 5, -1.3], [-2.6, 5, 1.3], [-2.6, 6.6, 0]);
       m.at(0.75).box(1.1, 0, -1.2, 2.7, 2.6, 1.2, 'bt').at(0.15).quad([1.2, 2.5, 1.1], [2.6, 2.5, 1.1], [2.6, 2.5, -1.1], [1.2, 2.5, -1.1]).at(0.9).beam([1.9, 2.6, -1.2], [1.9, 4.7, -1.7], 0.14, 1.6);
     },
     plain: (m) => { m.at(0.86).box(-2.6, 0, -1.3, 0.6, 5, 1.3, 'bt'); m.at(0.95).quad([-2.95, 4.8, 1.65], [0.95, 4.8, 1.65], [0.95, 6.8, 0], [-2.95, 6.8, 0]).quad([0.95, 4.8, -1.65], [-2.95, 4.8, -1.65], [-2.95, 6.8, 0], [0.95, 6.8, 0]).at(0.8).tri([0.6, 5, 1.3], [0.6, 5, -1.3], [0.6, 6.8, 0]).tri([-2.6, 5, -1.3], [-2.6, 5, 1.3], [-2.6, 6.8, 0]); m.at(0.75).box(1.1, 0, -1.2, 2.7, 2.6, 1.2, 'b').at(0.9).beam([1.9, 2.6, -1.2], [1.9, 4.7, -1.7], 0.14, 1.6); },

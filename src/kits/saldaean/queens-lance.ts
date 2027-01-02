@@ -8,13 +8,13 @@ export const queensLance: Building = {
   id: 'queens-lance', name: 'The Queen’s Lance', place: 'kayacun', ground: [150, 156],
   sign: unsigned('A lance with a royal pennant, and a crown.'),
   says: [
-    { what: 'A merchants’ inn in Kayacun. Buyers and sellers of ice peppers meet in its large common room, each with a clerk and a guard, and gems change hands on black velvet.', basis: 'book', src: book('KoD', 20) },
+    { what: 'Buyers and sellers of ice peppers meet in this merchants’ inn in Kayacun, in a large common room, each with a clerk and a guard, and gems change hands on black velvet.', basis: 'book', src: book('KoD', 20) },
     { what: 'The common room has several tall fireplaces of stone, with a low platform for a musician beside one of them.', basis: 'book', src: book('KoD', 20) },
     { what: 'Here three men of Malkier stood up and shouted that the Golden Crane flies for the Last Battle.', basis: 'book', src: book('KoD', 20) },
-    { what: 'Four great chimneys, and tall windows for the common room.', basis: 'inferred', src: book('KoD', 20), why: 'Several large hearths need as many flues, and dealers in gems want light.' },
+    { what: 'It has four great chimneys, and tall windows for the common room.', basis: 'inferred', src: book('KoD', 20), why: 'Several large hearths need as many flues, and dealers in gems want light.' },
     LIKE_MARADON,
     { what: 'Three storeys with a wing behind, a walled yard, and a turret at each front corner.', basis: 'guess', why: 'The book never shows it from outside. Men who carry gems would want walls round them.' },
-    { what: 'Ropes of white ice peppers by the kitchen door, and sacks of them on a wagon in the yard.', basis: 'guess', why: 'They are what the town lives by.' }, SIZES,
+    { what: 'Ropes of white ice peppers hang by the kitchen door, and sacks of them are on a wagon in the yard.', basis: 'guess', why: 'They are what the town lives by.' }, SIZES,
   ],
   build(b) {
     b.put('strip', PAVING, 0, 0, 65, { size: [148, 0.1, 22], seen: 0 }).put('strip', GROUND, 0, 0.01, -12, { size: [138, 0.08, 126], seen: 0 });

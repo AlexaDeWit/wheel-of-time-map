@@ -47,7 +47,7 @@ function gateTrim(m: Model, rich: boolean) {
   const n = rich ? 22 : 8;
   for (const s of [1, -1]) for (let i = 0; i < n; i++) {
     const p = (t: number, g: number): V => { const q = hole(t, g); return [q[0], q[1], s * 0.45]; }, a = i / n, b = (i + 1) / n, q = [p(a, 0), p(b, 0), p(b, 1.7), p(a, 1.7)];
-    m.at(rich && i % 2 ? 0.92 : 1.02); if (s > 0) m.quad(q[0], q[1], q[2], q[3]); else m.quad(q[3], q[2], q[1], q[0]);
+    m.at(rich && i % 2 ? 0.92 : 1.02); if (s > 0) m.quad(q[0], q[1], q[2], q[3]); else m.quad(q[2], q[1], q[0], q[3]);
     if (rich) { const d = p((a + b) / 2, -1.1); if (s > 0) m.tri(q[1], q[0], d); else m.tri(q[0], q[1], d); }
   }
 }
@@ -106,7 +106,7 @@ function egg(m: Model, rich: boolean) {
 function stage(m: Model, rich: boolean) {
   const n = rich ? 14 : 1; for (let i = 0; i < n; i++) m.at(rich ? 0.92 + 0.16 * chance(i, 3) : 1).box(-12 + (24 * i) / n, 3.7, -7, -12 + (24 * (i + 1)) / n - (rich ? 0.05 : 0), 4, 7);
   for (const x of rich ? [-11.6, -4, 3.7, 11.3] : [-11.6, 11.3]) for (const z of [-6.8, 6.5]) m.at(0.75).box(x, -0.5, z, x + 0.3, 3.7, z + 0.3, 'tb');
-  m.at(0.35).quad([-11.5, 0, -6], [11.5, 0, -6], [11.5, 3.7, -6], [-11.5, 3.7, -6]);
+  m.at(0.35).lined((o) => o.quad([-11.5, 0, -6], [11.5, 0, -6], [11.5, 3.7, -6], [-11.5, 3.7, -6]));
   for (let i = 0; i < 3; i++) m.at(1).box(12 + i * 0.9, 2.7 - i, 3, 13 + i * 0.9, 3 - i, 6.4, rich ? '' : 'bk');
 }
 /** Swags of cloth along a stage's front and ends, in two dyes by turns. */

@@ -1,1 +1,5 @@
-{ "note": "Mountain ranges branch as real ones do, with side ranges, spurs, foothills and valleys between. The books tell where the ranges stand. Where nearly every side range runs is our guess.", "at": ["spine", "manetheren-city"] }
+{
+  "note": "Mountains seldom keep to a line. The great ranges send out spurs and lesser ranges, with foothills beyond and valleys folded in between. The ranges are in the books, but nearly all that branches from them is ours.",
+  "at": ["spine", "manetheren-city"],
+  "release": 27
+}

@@ -37,7 +37,7 @@ const folk: Folk = {
       id: 'lady', name: 'A lady', build: { frame: 'woman' }, tall: [5.2, 5.7], weight: 0.4, where: 'city', moves: ['stand', 'walk'],
       dyes: { a: ['darkgreen', 'crimson', 'blue'], d: ['gold'] },
       wear: (t) => t.flesh().shoes('gold').dress({ hem: 0.03, flare: 0.2, sleeves: { loose: 0.01 } }).chains('ivory', { n: 2, low: 0.75, wide: 40 }).hair('full').long(0.72).earrings('gold'),
-      says: [book('One wealthy merchant, the head of her House, wears deep green, pearls at the neck, and dark hair in tight curls past her shoulders.', 'TGS 29')],
+      says: [book('One wealthy merchant, the head of her House, wears deep green, and pearls at the neck. Her dark hair falls past her shoulders, tightly curled.', 'TGS 29')],
     },
     {
       id: 'old-man', name: 'An old man', build: { frame: 'elder' }, tall: [5.2, 5.7], weight: 0.7, moves: ['stand', 'sit'],

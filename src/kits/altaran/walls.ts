@@ -103,6 +103,7 @@ export const walls: Forms = {
     fine: (m) => {
       const w = 3.9, spring = 5.6, rise = 2.5, half = halfAt(w, spring, rise);
       opening(w, spring, rise, 0.6, 0.55).fine(m, 7);
+      m.at(0.7).plate(arch(w + 1.2, spring, rise + 0.78, 7), 0, 0, true); // its back, for where it stands open
       for (let i = 0; i < 6; i++) { // planks, cut to the arch
         const a = -w / 2 + (i * w) / 6 + 0.025, b = a + w / 6 - 0.05, top = (x: number) => { let y = spring; while (y < spring + rise && half(y) > Math.abs(x)) y += 0.05; return y; };
         m.at(0.9 + 0.14 * chance(i, 3)).quad([a, 0.1, 0.2], [b, 0.1, 0.2], [b, top(b), 0.2], [a, top(a), 0.2]);
@@ -110,7 +111,7 @@ export const walls: Forms = {
       for (const y of [1.2, 3.3, 5.4]) { m.at(0.72).slab(-w / 2, y, 0.2, w / 2, y + 0.3, 0.27); for (let i = 0; i < 6; i++) m.at(0.45).slab(-1.7 + i * 0.66, y + 0.09, 0.27, -1.58 + i * 0.66, y + 0.21, 0.33); }
       m.at(0.4).slab(0.2, 3.9, 0.2, 0.42, 4.4, 0.38);
     },
-    plain: (m) => opening(3.9, 5.6, 2.5, 0.6, 0.55).plain(m, 0.8),
+    plain: (m) => opening(3.9, 5.6, 2.5, 0.6, 0.55).plain(m.at(0.7).plate(arch(5.1, 5.6, 3.28, 2), 0, 0, true), 0.8),
   },
   /** An open arch wide enough for a counter or a cart, dark inside. */
   opening: {
@@ -159,12 +160,12 @@ export const walls: Forms = {
       const n = 10, at = (x: number, t: number): V => [x, 9.4 - 2.2 * t - 0.5 * Math.sin(t * Math.PI), 6.2 * t];
       for (let i = 0; i < n; i++) for (let k = 0; k < 4; k++) {
         const a = -5 + i, b = a + 1, s = k / 4, t = (k + 1) / 4;
-        m.at(i % 2 ? 1.06 : 0.84).quad(at(a, t), at(b, t), at(b, s), at(a, s)).at(0.6).quad(at(a, s), at(b, s), at(b, t), at(a, t));
+        m.at(i % 2 ? 1.06 : 0.84).quad(at(a, t), at(b, t), at(b, s), at(a, s)).at(0.6).quad(at(b, s), at(b, t), at(a, t), at(a, s));
         if (k === 3) { const [, y, z] = at(0, 1); m.at(i % 2 ? 1 : 0.8).tri([a, y, z], [a + 0.5, y - 0.9, z + 0.02], [b, y, z]).tri([b, y, z], [a + 0.5, y - 0.9, z + 0.02], [a, y, z]); }
       }
       for (const x of [-4.8, 4.8]) m.at(0.5).box(x - 0.1, -0.5, 5.9, x + 0.1, 7.2, 6.1, 'b');
     },
-    plain: (m) => { m.at(0.95).quad([-5, 7.2, 6.2], [5, 7.2, 6.2], [5, 9.4, 0], [-5, 9.4, 0]).at(0.6).quad([-5, 9.4, 0], [5, 9.4, 0], [5, 7.2, 6.2], [-5, 7.2, 6.2]); for (const x of [-4.8, 4.8]) m.at(0.5).box(x - 0.1, -0.5, 5.9, x + 0.1, 7.2, 6.1, 'tb'); },
+    plain: (m) => { m.at(0.95).quad([-5, 7.2, 6.2], [5, 7.2, 6.2], [5, 9.4, 0], [-5, 9.4, 0]).at(0.6).quad([5, 9.4, 0], [5, 7.2, 6.2], [-5, 7.2, 6.2], [-5, 9.4, 0]); for (const x of [-4.8, 4.8]) m.at(0.5).box(x - 0.1, -0.5, 5.9, x + 0.1, 7.2, 6.1, 'tb'); },
   },
   /** Washing on a pole out of a window. */
   laundry: {

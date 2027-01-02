@@ -226,10 +226,10 @@ Ruins and wonders that belong to no one people's towns stand in `src/kits/old-st
 | What | At most |
 |---|---|
 | Triangles in a part: fine | 2,600 |
-| plain | 90, or an eighth of the fine form if that is more |
+| plain | 120, or a seventh of the fine form if that is more |
 | Parts in an ordinary house | 110 |
 | Parts in a named building | 600, or 160 for each acre of its ground if that is more |
-| Triangles in it, if all of it were drawn fine at once | 160,000, or 60,000 for each acre |
+| Triangles in it, if all of it were drawn fine at once | 162,000, or 61,000 for each acre |
 | Kinds (a part in a material) that a street of ordinary houses needs | 32 |
 
 Each kind costs a draw call and a place in the pool, and two if it has a plain form. So prefer a dye to a new role: all dyed materials (`role|biome`) count as one.
@@ -242,6 +242,16 @@ npx vite build && node tools/gallery/look.mjs out/look <kit>/<building> --yaw=30
 ```
 
 `look.mjs` takes pictures. `--yaw`, `--pitch` and `--back` take lists for several views, `--at` is the point to look at, `--ruin` takes a state, `--tier=low --size=390x844` is a phone. Look from the door, from the street and from the air, and look at every picture. Then have someone who didn't build it read the facts against the book.
+
+### No holes
+
+Only the front of a face is drawn, so a wall without an end, or a roof without an underside, is a hole that one looks straight through. `hollow.test.ts` walks round every building, near and from afar, and round what ruin and fire leave of it, and names the part that shows its inside. Most of what it finds is one of these:
+
+- A wall or a beam needs both its ends and its top, unless another part always covers them. A wall that stands free needs a back.
+- A cloth, a shell or a flat leaf has two sides: wrap its drawing in `lined()`, or give `plate()` a back.
+- A pitched roof over a room or a shed that one can look into needs `inside()`, and a broad eave `shutEaves()`.
+- A back that is a copy of its front must split each `quad` along the same diagonal, or the two cross: turn `quad(a, b, c, d)` into `quad(c, b, a, d)`.
+- A part that leans on a wall may have no back. `backs.ts` gives it one when a ruin or a fire takes the wall away, if its name says what it is: `footing`, `window`, `door`, `arch`, `flight` and so on.
 
 ## On the map
 

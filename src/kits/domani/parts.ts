@@ -39,17 +39,17 @@ const SHAKES = { ...SLATES, wide: 1.15, shows: 1.7, lip: 0.24, mix: 0.13 }, shak
 const RIDGE: Form = {
   size: [24, 2.6, 1.9], stretch: [1.8, 1.4, 1.4],
   fine: (m) => {
-    m.at(0.95).slab(-12, 0, 0, 12, 0.45, 0.45).at(0.55).slab(-12, 0.45, 0, 12, 1.15, 0.3);
+    m.at(0.9).quad([12, 0, 0], [-12, 0, 0], [-12, 2.6, 0.1], [12, 2.6, 0.1]).at(0.95).slab(-12, 0, 0, 12, 0.45, 0.45).at(0.55).slab(-12, 0.45, 0, 12, 1.15, 0.3);
     for (let i = 0; i < 16; i++) { const x = -12 + (i + 0.5) * 1.5; m.at(0.92).box(x - 0.27, 0.5, 0.2, x + 0.27, 1.15, 1.35, 'kt'); }
     m.at(1.16).slab(-12, 1.15, 0, 12, 1.55, 1.9);
     for (let k = 0; k < 3; k++) { const z = (t: number) => 1.9 - 1.75 * t, y = (t: number) => 1.55 + 1.05 * t, a = k / 3, b = (k + 1) / 3; for (let i = 0; i < 24; i++) { const x = -12 + i; m.at(0.98 + 0.16 * (chance(i, k + 3) - 0.5)).quad([x, y(a) + 0.1, z(a)], [x + 1, y(a) + 0.1, z(a)], [x + 1, y(b), z(b)], [x, y(b), z(b)]); } m.at(0.6).quad([-12, y(a), z(a)], [12, y(a), z(a)], [12, y(a) + 0.1, z(a)], [-12, y(a) + 0.1, z(a)]); }
   },
-  plain: (m) => m.at(0.68).slab(-12, 0, 0, 12, 1.15, 0.5).at(1.16).slab(-12, 1.15, 0, 12, 1.55, 1.9).at(0.98).quad([-12, 1.55, 1.9], [12, 1.55, 1.9], [12, 2.6, 0.15], [-12, 2.6, 0.15]),
+  plain: (m) => m.at(0.9).quad([12, 0, 0], [-12, 0, 0], [-12, 2.6, 0.1], [12, 2.6, 0.1]).at(0.68).slab(-12, 0, 0, 12, 1.15, 0.5).at(1.16).slab(-12, 1.15, 0, 12, 1.55, 1.9).at(0.98).quad([-12, 1.55, 1.9], [12, 1.55, 1.9], [12, 2.6, 0.15], [-12, 2.6, 0.15]),
 };
 /** Turned posts and rails round a floor of boards, on brackets. The boards are at y = 2.2. */
 const balcony = (rich: boolean) => (m: Model) => {
   for (const x of [-4.6, 0, 4.6]) { m.at(0.8).box(x - 0.2, 1.45, 0, x + 0.2, 1.8, 3.9, 'kt'); if (rich) m.beam([x, 0.1, 0.1], [x, 0.95, 1.1], 0.34, 0.34).beam([x, 0.95, 1.1], [x, 1.5, 3], 0.34, 0.34); else m.beam([x, 0.1, 0.1], [x, 1.5, 3], 0.34, 0.34, false); }
-  if (rich) for (let i = 0; i < 6; i++) m.at(1 + 0.12 * (chance(i, 2) - 0.5)).box(-5.7, 1.8, i * 0.7, 5.7, 2.15, i * 0.7 + 0.66, i === 5 ? 'k' : 'kf'); else m.at(1).box(-5.7, 1.8, 0, 5.7, 2.15, 4.2, 'k');
+  if (rich) for (let i = 0; i < 6; i++) m.at(1 + 0.12 * (chance(i, 2) - 0.5)).box(-5.7, 1.8, i * 0.7, 5.7, 2.15, i * 0.7 + 0.66, i === 5 ? 'k' : i ? 'kf' : 'f'); else m.at(1).box(-5.7, 1.8, 0, 5.7, 2.15, 4.2);
   m.at(1.2).box(-5.9, 5.1, 3.8, 5.9, 5.4, 4.3); for (const s of [-1, 1]) m.box(s * 5.65 - 0.2, 5.1, 0, s * 5.65 + 0.2, 5.4, 3.8, 'kf');
   for (const x of rich ? [-5.6, 0, 5.6] : [-5.6, 5.6]) m.at(1.1).box(x - 0.24, 2.15, 3.8, x + 0.24, rich ? 5.95 : 5.1, 4.28, 'b');
   if (!rich) { m.at(0.8); pane(m, -5.3, 2.5, 5.3, 4.6, 4.05); return; }
@@ -130,8 +130,8 @@ export const parts: Forms = {
   /** A bay of boardwalk before a house, with its back to the wall. */
   'walk-boards': {
     size: [10, 1.1, 7], stretch: [1.5, 1.4, 1.4],
-    fine: (m) => { m.at(0.5).box(-5, -1, 0, 5, 0.75, 6.6, 'kb'); for (let i = 0; i < 12; i++) { const x = -5 + (i * 10) / 12; m.at(1 + 0.2 * (chance(i, 33) - 0.5)).box(x + 0.04, 0.78, 0, x + 0.8, 1.05 + 0.04 * chance(i, 34), 6.9 + 0.1 * chance(i, 35), 'kb'); } for (const x of [-3.3, 0, 3.3]) m.at(0.85).box(x - 0.3, -1, 6.1, x + 0.3, 0.75, 6.8, 'kb'); },
-    plain: (m) => m.at(0.6).box(-5, -1, 0, 5, 0.8, 6.8, 'kbt').at(0.98).box(-5, 0.8, 0, 5, 1.08, 6.95, 'k'),
+    fine: (m) => { m.at(0.5).box(-5, -1, 0, 5, 0.75, 6.6); for (let i = 0; i < 12; i++) { const x = -5 + (i * 10) / 12; m.at(1 + 0.2 * (chance(i, 33) - 0.5)).box(x + 0.04, 0.78, 0, x + 0.8, 1.05 + 0.04 * chance(i, 34), 6.9 + 0.1 * chance(i, 35), 'kb'); } for (const x of [-3.3, 0, 3.3]) m.at(0.85).box(x - 0.3, -1, 6.1, x + 0.3, 0.75, 6.8, 'kb'); },
+    plain: (m) => m.at(0.6).box(-5, -1, 0, 5, 0.8, 6.8, 't').at(0.98).box(-5, 0.8, 0, 5, 1.08, 6.95),
   },
   /** A turned wooden pillar. */
   pillar: {

@@ -51,7 +51,7 @@ function sredit(id: string, name: string, k: number, tusk: number, says: Beast['
 }
 const boarHorses: Beast[] = [
   sredit('sredit', 'Boar-horse bull', 1, 1, [
-    { what: 'Huge, gray and wrinkled, with a nose that hangs to the ground and tusks as thick as a woman’s leg and a good three paces long. Seanchan calls it s’redit. Luca calls it a boar-horse, for no one in the Westlands has seen one.', basis: 'book', src: [{ book: 'TFoH', ch: 17 }] },
+    { what: 'Huge, gray and wrinkled, it has a nose that hangs to the ground. Its tusks are three paces long and more, and as thick as a woman’s leg. Seanchan calls it s’redit. Luca calls it a boar-horse, for no one in the Westlands has seen one.', basis: 'book', src: [{ book: 'TFoH', ch: 17 }] },
     { what: 'It can rise on its hind legs, and does so in the show.', basis: 'book', src: [{ book: 'TFoH', ch: 38 }] }, real('Ten feet at the shoulder.', 'The build of an elephant, which it plainly is.')]),
   sredit('sredit-cow', 'Boar-horse cow', 0.84, 0.95, [
     { what: 'Luca has three: a bull, a cow with tusks almost as large as his, and a calf with none.', basis: 'book', src: [{ book: 'TFoH', ch: 13 }, { book: 'TFoH', ch: 17 }] }]),
@@ -96,7 +96,7 @@ const torm: Beast = hunter({
   more: (f) => { three(f, [0.42, 5.28, 3.95], 0.085, 0.16, 1.6); ears(f, [0.42, 5.4, 3.3], [0.22, 0.24, -0.14], 0.15, 0.85, 0.35); f.bead('head', [0, 4.88, 4.34], 0.1, 0.3, 4); for (let i = 0; i < (f.rich ? 9 : 0); i++) { const z = -3 + i * 0.62, t = tormFrame.trunk, j = Math.max(1, t.findIndex((v) => v[0] >= z)), y = Math.min(t[j][1] + t[j][3], t[j - 1][1] + t[j - 1][3]); f.leaf([[z < -0.2 ? 'root' : 'chest', 0, y - 0.05, z + 0.25], [z < -0.2 ? 'root' : 'chest', 0, y - 0.05, z - 0.2], [z < -0.2 ? 'root' : 'chest', 0, y + 0.22, z - 0.28]], 0.7); } },
   also: { saddle: { paint: LEATHER_BROWN, skin: (f) => saddle(f, tormFrame, 1, false) } }, seat: { at: [0, 4.95, 0], wide: 1.8, foot: [1.06, 2.75, 0.18], bone: 'chest' }, low: 0.14,
   says: [
-    { what: 'Like a cat the size of a horse, but with bronze scales, no tail, three eyes, and six toes on each foot that grip the stones of the street.', basis: 'book', src: [{ book: 'TGH', ch: 29 }, { book: 'TGH', ch: 42 }, { book: 'WH', ch: 18 }, { book: 'Companion', ch: 'torm' }] }, { what: 'Soldiers ride them, and horses that are not used to them go wild with fear.', basis: 'book', src: [{ book: 'WH', ch: 18 }, { book: 'CoT', ch: 28 }] }, real('A crest of low scales along the back.', 'The books don’t speak of its back.')],
+    { what: 'It is like a cat the size of a horse, if a cat had bronze scales, no tail, three eyes, and six toes on each foot that grip the stones of the street.', basis: 'book', src: [{ book: 'TGH', ch: 29 }, { book: 'TGH', ch: 42 }, { book: 'WH', ch: 18 }, { book: 'Companion', ch: 'torm' }] }, { what: 'Soldiers ride them, and horses that are not used to them go wild with fear.', basis: 'book', src: [{ book: 'WH', ch: 18 }, { book: 'CoT', ch: 28 }] }, real('A crest of low scales along the back.', 'The books don’t speak of its back.')],
 });
 
 // ---------- Corlm ----------

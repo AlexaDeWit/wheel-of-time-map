@@ -58,10 +58,11 @@ function deck(m: Model, slope: number, rich: boolean) {
     m.at(rich ? 0.8 + 0.09 * chance(i, j) - (j === 3 || j === 4 ? 0.02 : 0) : 0.83).quad([a, y(a, 0), z1], [b, y(b, 0), z1], [b, y(b, 0), z0], [a, y(a, 0), z0]);
   }
   m.at(0.62).quad([-H, y(-H, -3), -Z], [H, y(H, -3), -Z], [H, y(H, -3), Z], [-H, y(-H, -3), Z]);
+  for (const e of [1, -1]) m.at(0.7).quad([e * H, y(e * H, -3), e * Z], [e * H, y(e * H, -3), -e * Z], [e * H, y(e * H, 0), -e * Z], [e * H, y(e * H, 0), e * Z]); // where a bridge ends, or has broken
   if (rich) for (const s of [-1, 1]) m.at(1).beam([-H, y(-H, 0.4), s * 30.4], [H, y(H, 0.4), s * 30.4], 0.9, 1.2, false); // kerbs
   const n = rich ? 8 : 3, under = (k: number) => -5 - 20 * Math.abs((2 * k) / n - 1) ** 2;
   if (!rich) { // the ribs as they look from the side and from below, which is all that shows from afar
-    for (const x of [-20, 0, 20]) for (let k = 0; k < n; k++) { const z0 = -Z + (k * 2 * Z) / n, z1 = z0 + (2 * Z) / n, a = y(x, under(k)), b = y(x, under(k + 1)); for (const s of [1, -1]) { const q: V[] = [[x + s, a - 1, z0], [x + s, b - 1, z1], [x + s, b + 1, z1], [x + s, a + 1, z0]]; m.at(0.86); if (s < 0) m.quad(q[0], q[1], q[2], q[3]); else m.quad(q[3], q[2], q[1], q[0]); } }
+    for (const x of [-20, 0, 20]) for (let k = 0; k < n; k++) { const z0 = -Z + (k * 2 * Z) / n, z1 = z0 + (2 * Z) / n, a = y(x, under(k)), b = y(x, under(k + 1)); for (const s of [1, -1]) { const q: V[] = [[x + s, a - 1, z0], [x + s, b - 1, z1], [x + s, b + 1, z1], [x + s, a + 1, z0]]; m.at(0.86); if (s < 0) m.quad(q[0], q[1], q[2], q[3]); else m.quad(q[3], q[2], q[1], q[0]); } m.quad([x - 1, a + 1, z0], [x - 1, b + 1, z1], [x + 1, b + 1, z1], [x + 1, a + 1, z0]); }
     return;
   }
   for (const x of [-20, -10, 0, 10, 20]) for (let k = 0; k < n; k++) m.at(0.86).beam([x, y(x, under(k)), -Z + (k * 2 * Z) / n], [x, y(x, under(k + 1)), -Z + ((k + 1) * 2 * Z) / n], 1.6, 1.4, false);
@@ -191,7 +192,7 @@ export const bridgeParts: Forms = {
   ...bays, ...banners,
   'terrace-bridge-far': two([far.long, far.high + DROP, OVER_ALL], ribbon, { stretch: [2.2, 2.2, 1.5] }),
   'river-tower': two([128, TH, 128], shaft, { stretch: 2.2 }),
-  'river-tower-broken': two([128, 110, 128], (m, rich) => { const top = (t: number) => 64 + 34 * Math.cos(t * TAU) + 9 * Math.sin(t * 5 * TAU); shaft(m, rich, top); m.at(0.62).lathe([[46, 20], [44, 62]], rich ? 24 : 6).at(0.5).lathe([[0, 20.1], [46, 20]], rich ? 24 : 6); }, { stretch: 2.2 }),
+  'river-tower-broken': two([128, 110, 128], (m, rich) => { const top = (t: number) => 64 + 34 * Math.cos(t * TAU) + 9 * Math.sin(t * 5 * TAU); shaft(m, rich, top); const n = rich ? 64 : 16, q = (i: number, y: number, out: number) => on(i / n, y, out), T = (i: number) => top(i / n); for (let i = 0; i < n; i++) m.at(0.62).quad(q(i + 1, 20, -7), q(i, 20, -7), q(i, T(i), -7), q(i + 1, T(i + 1), -7)).at(1.05).quad(q(i, T(i), 0), q(i + 1, T(i + 1), 0), q(i + 1, T(i + 1), -7), q(i, T(i), -7)); for (let i = 0, j = rich ? 1 : 2; i < n; i += j) m.at(0.5).tri([0, 20, 0], q(i, 20, -7), q(i + j, 20, -7)); }, { stretch: 2.2 }),
   'river-crown': two([131, 33, 131], crown, { stretch: 2.2 }),
   veins: two([76, 60, 0.2], veins, { stretch: 2, keep: 1.2 }),
   'bridge-arch': two([WAY.W, WAY.H, WAY.D], (m, rich) => arched(m, rich ? 25 : 9, rich, WAY)),

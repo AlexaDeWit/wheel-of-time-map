@@ -80,7 +80,7 @@ export class Panel {
     this.sheet.replaceChildren(
       h('header', {}, h('h2', { tabindex: '-1' }, 'Journeys'), h('button', { class: 'icon', 'aria-label': 'Close', onclick: this.closeSheet }, '\u2715')),
       h('div', { class: 'body' },
-        h('p', {}, 'Follow someone\u2019s road through one book. Journeys give the story away, so you see only the books you have finished, or opened in the story\u2019s time. The world changes with them on the way.'),
+        h('p', {}, 'Choose somebody from one of the books and go where they went, while the world changes around them. A journey gives the story away, so you will find only the books you have finished here, or have opened in the story\u2019s time.'),
         pick('I have finished', [['', upTo ? 'No book yet' : 'Choose a book'], ...NOVELS.map((b): [string, string] => [b, titleOf(b)])], upTo ?? '', (v) => {
           setReadUpTo(v || null);
           this.book = null;
@@ -88,10 +88,10 @@ export class Panel {
           void this.drawSheet();
         }),
         open.length > 0 && pick('Journeys in', open.map((b): [string, string] => [b, titleOf(b)]), this.book!, (v) => { this.book = v; void this.drawSheet(); }),
-        failed && h('p', { role: 'alert' }, 'These journeys didn\u2019t load. Check the connection and choose the book again.'),
+        failed && h('p', { role: 'alert' }, 'These journeys didn\u2019t arrive. Check your connection, then choose the book again.'),
         people.length > 0 && h('ul', { class: 'people' }, ...people.slice(0, FEW).map(person)),
         people.length > FEW && h('details', {}, h('summary', {}, `${people.length - FEW} more`), h('ul', { class: 'people' }, ...people.slice(FEW).map(person))),
-        upTo && NOVELS.some((b) => mayRead(b, upTo) && !traced.includes(b)) && h('p', { class: 'quiet' }, 'We haven\u2019t traced the journeys in every book yet.')),
+        upTo && NOVELS.some((b) => mayRead(b, upTo) && !traced.includes(b)) && h('p', { class: 'quiet' }, 'There are books whose journeys we haven\u2019t traced yet.')),
     );
     if (held >= 0) this.sheet.querySelectorAll('select')[held]?.focus();
   }
@@ -123,8 +123,8 @@ export class Panel {
     this.strip.replaceChildren(
       h('header', {}, h('h2', {}, road.person, h('span', { class: 'quiet' }, titleOf(road.book))), h('button', { class: 'icon', 'aria-label': 'Put this journey away', onclick: () => hands.close() }, '\u2715')),
       told,
-      h('div', { class: 'keys' }, keys.back, keys.play, keys.on, h('button', { class: 'whole', onclick: () => hands.overview() }, 'Whole road')),
-      h('details', {}, h('summary', {}, 'All stops'), h('ol', {}, ...stops.flatMap((s, i) => [
+      h('div', { class: 'keys' }, keys.back, keys.play, keys.on, h('button', { class: 'whole', onclick: () => hands.overview() }, 'See the whole road')),
+      h('details', {}, h('summary', {}, 'Every stop on the way'), h('ol', {}, ...stops.flatMap((s, i) => [
         ...(s.journey !== stops[i - 1]?.journey ? [h('li', { class: 'quiet leg' }, s.journey.name)] : []), h('li', {}, rows[i])]))),
     );
     return { road, told, keys, rows };
@@ -139,17 +139,17 @@ export class Panel {
       : here ? [
         h('h3', {}, `${at + 1}. ${here.title}`),
         h('p', {}, here.record.what),
-        here.record.basis === 'inferred' && !!here.record.why && h('p', { class: 'quiet' }, `Inferred from the books: ${here.record.why}`),
-        !!here.record.near && h('p', { class: 'quiet' }, 'The books don\u2019t say exactly where, so the ring is our guess.'),
+        here.record.basis === 'inferred' && !!here.record.why && h('p', { class: 'quiet' }, `The book doesn\u2019t say this outright. ${here.record.why}`),
+        !!here.record.near && h('p', { class: 'quiet' }, 'The book doesn\u2019t say exactly where this was, so we drew a ring around our best guess.'),
         h('p', { class: 'quiet' }, chapters(here)),
       ] : [
-        h('p', {}, `${stops.length} stops. Between them the thread is our guess, by the map\u2019s roads, rivers and coasts. It breaks where they use the One Power, the Ways or the like, or the books lose sight of them.`),
+        h('p', {}, `There are ${stops.length} stops on this road. From one to the next the thread keeps to roads, rivers and coasts, and that part is our guess. Where it breaks off they went by the One Power, the Ways or something like it, or else the book lost sight of them.`),
       ];
     told.replaceChildren(...words.filter((t) => t !== false));
     const set = (b: HTMLButtonElement, label: string, icon: string, off = false) => { b.innerHTML = icon; b.setAttribute('aria-label', label); b.title = label; b.setAttribute('aria-disabled', String(off)); };
-    set(keys.back, 'Stop before', ICONS.back, at <= 0);
+    set(keys.back, 'The stop before this', ICONS.back, at <= 0);
     set(keys.play, playing ? 'Pause' : at === stops.length - 1 ? 'Fly along it again' : at < 0 ? 'Fly along it' : 'Fly on', playing ? ICONS.pause : ICONS.play);
-    set(keys.on, 'Next stop', ICONS.on, at >= stops.length - 1);
+    set(keys.on, 'The next stop', ICONS.on, at >= stops.length - 1);
     rows.forEach((r, i) => { if (i === at) r.setAttribute('aria-current', 'step'); else r.removeAttribute('aria-current'); });
     if (fresh) { this.strip.scrollTop = 0; keys.play.focus({ preventScroll: true }); }
   }

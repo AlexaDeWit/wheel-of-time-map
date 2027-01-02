@@ -14,7 +14,7 @@ function range(b: Raise, w: number, d: number, floors: number, { sides = SIDES, 
 export const carridin: Building = {
   id: 'carridins-palace-tanchico', name: 'Carridin’s palace on the Verana', place: 'tanchico', ground: [330, 330], sign: null,
   says: [
-    { what: 'An ornate mass of pale domes and lacy spires, among shaded gardens. Carridin has seized it as headquarters for the Children of the Light.', basis: 'book', src: book(['TSR', 38]) },
+    { what: 'Pale domes and lacy spires crowd together among shaded gardens. Carridin has seized the palace as headquarters for the Children of the Light.', basis: 'book', src: book(['TSR', 38]) },
     { what: 'Tall narrow windows look out on gardens under trees.', basis: 'book', src: book(['TSR', 38]) },
     { what: 'Its owner had laid claim to the Throne of the Light, and lost his head for it.', basis: 'book', src: book(['TSR', 38]) },
     TWIN, { ...LACE, basis: 'inferred', why: 'Told of the Panarch’s Palace.' },
@@ -53,11 +53,11 @@ export const carridin: Building = {
 export const liandrin: Building = {
   id: 'liandrins-house-tanchico', name: 'The merchant’s house on the Verana', place: 'tanchico', ground: [150, 156], sign: null,
   says: [
-    { what: 'Two sprawling storeys of stone and white plaster with a flat roof, on a hillside at the foot of the Verana. It belonged to a merchant.', basis: 'book', src: book(['TSR', 38]) },
+    { what: 'The house is two sprawling storeys of stone and white plaster under a flat roof, on a hillside at the foot of the Verana. It belonged to a merchant.', basis: 'book', src: book(['TSR', 38]) },
     { what: 'Gates open on a small court. No window looks on it except from the upper floor.', basis: 'book', src: book(['TSR', 38]) },
     { what: 'Narrow windows, one of them on a little court with a tiny fountain. A double arch over the doors of the front room.', basis: 'book', src: book(['TSR', 38]) },
-    { what: 'Iron grilles over the windows.', basis: 'inferred', src: book(['TSR', 38], ['TSR', 39]), why: 'Told of an inn and of another house in the city, not of this one.' },
-    { what: 'Stone below and plaster above.', basis: 'inferred', src: book(['TSR', 38]), why: 'Both are named, and not where each is.' }, TWIN,
+    { what: 'Iron grilles cover the windows.', basis: 'inferred', src: book(['TSR', 38], ['TSR', 39]), why: 'Told of an inn and of another house in the city, not of this one.' },
+    { what: 'The house is stone below and plaster above.', basis: 'inferred', src: book(['TSR', 38]), why: 'Both are named, and not where each is.' }, TWIN,
     { what: 'Where the wings and the second court lie, and the roofs.', basis: 'guess', why: 'The plan is not told.' }, OURS,
   ],
   build(b) {
@@ -82,11 +82,11 @@ export const liandrin: Building = {
 export const panarch: Building = {
   id: 'panarchs-palace', name: 'The Panarch’s Palace', place: 'tanchico', ground: [860, 1090], sign: null,
   says: [
-    { what: 'Piles of white marble on one of the highest hills. Slender towers are banded with lacy stone, and snowy domes capped with gold carry golden spires or weathervanes.', basis: 'book', src: book(['TSR', 11], ['TSR', 54]) },
+    { what: 'White marble is piled up on one of the highest hills. Slender towers are banded with lacy stone, and snowy domes capped with gold carry golden spires or weathervanes.', basis: 'book', src: book(['TSR', 11], ['TSR', 54]) },
     { what: 'Wide white stairs lead down from tall carved doors to a huge square. A much smaller square lies behind the palace, and the streets on both sides are wide and straight.', basis: 'book', src: book(['TSR', 11], ['TSR', 54]) },
-    { what: 'The hall of curiosities is perhaps two hundred paces long and nearly half as wide. Tiny carvings pierce its walls up under the ceiling and let in the light.', basis: 'book', src: book(['TSR', 11]) },
+    { what: 'The hall of curiosities is some two hundred paces long, and its width is nearly half of that. Tiny carvings pierce its walls up under the ceiling and let in the light.', basis: 'book', src: book(['TSR', 11]) },
     { what: 'Courts lie among slim fluted columns, with fountains where bright fish swim under lily leaves and great white flowers.', basis: 'book', src: book(['TSR', 11], ['TSR', 54]) },
-    LACE, { what: 'Doorways under a double point.', basis: 'book', src: book(['TSR', 11], ['TSR', 52], ['TSR', 54]) },
+    LACE, { what: 'The doorways open under a double point.', basis: 'book', src: book(['TSR', 11], ['TSR', 52], ['TSR', 54]) },
     { what: 'The Panarch’s own rooms are on the second floor, on the west side.', basis: 'book', src: book(['TSR', 54]) },
     { what: 'Two hundred paces are six hundred feet, and the hall is drawn so.', basis: 'inferred', src: book(['LoC', 'glossary'], ['TSR', 11]), why: 'The glossary gives three feet to a pace. On a later visit (TSR 52) the hall seems nearly as wide as it is long. We keep to the first.' },
     { what: 'The plan: the hall in the middle, a court on each side of it, and ranges round them. The number of domes and towers.', basis: 'guess', why: 'No plan is told. The great hall, the courts and both squares have to fit together somehow.' },

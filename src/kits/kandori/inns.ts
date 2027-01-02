@@ -8,7 +8,7 @@ const gatesOfHeaven: Building = {
   id: 'gates-of-heaven', name: 'The Gates of Heaven', place: 'canluum', ground: [176, 190],
   sign: unsigned('Two golden gates that stand open on a blue sky.'),
   says: [
-    { what: 'The best and largest inn of Canluum: four sprawling storeys of stone under a green roof.', basis: 'book', src: book('NS', 17) },
+    { what: 'The best and largest inn of Canluum has four sprawling storeys of stone under a green roof.', basis: 'book', src: book('NS', 17) },
     { what: 'The roof is of tile.', basis: 'inferred', src: book('NS', 17, ['NS', 20]), why: 'The book gives only its colour. In this country that means tile.' },
     { what: 'It stands below the Stand, the hill of the lords. Jewellers, goldsmiths, silversmiths and seamstresses are its neighbours.', basis: 'book', src: book('NS', 17) },
     { what: 'Inside, red beams cross the ceiling of a large common room with four big hearths, and there are private sitting rooms with red panels and silver lamps.', basis: 'book', src: book('NS', 17) },
@@ -59,11 +59,11 @@ const blueRose: Building = {
   sign: unsigned('A blue rose.'),
   says: [
     { what: 'An inn in the Deeps, the hollows by the north wall of Canluum, where traders and merchants’ guards sleep. Racelle keeps it.', basis: 'book', src: book('NS', 16) },
-    { what: 'A cube of gray stone under slate, with a bright sign in front.', basis: 'inferred', src: book('NS', 16), why: 'The three inns before it on that street are drawn so. It is the fourth.' },
+    { what: 'It is a cube of gray stone under slate, with a bright sign in front.', basis: 'inferred', src: book('NS', 16), why: 'The three inns before it on that street are drawn so. It is the fourth.' },
     { what: 'There are sleeping places in the attic, and the kitchens have iron stoves, stone ovens and open hearths.', basis: 'book', src: book('NS', 16) },
     { what: 'The kitchens open on a stable yard. Here six men with swords came for Lan, and the stable has heavy doors that creak.', basis: 'book', src: book('NS', 16) },
     LAMPS,
-    { what: 'Three storeys, and shutters as blue as the rose.', basis: 'guess', why: 'The book does not say how high it is.' }, SIZES,
+    { what: 'It has three storeys, and shutters as blue as the rose.', basis: 'guess', why: 'The book does not say how high it is.' }, SIZES,
   ],
   build(b) {
     b.put('strip', PAVING, 0, 0, 58, { size: [114, 0.1, 20], seen: 0 }).put('strip', GROUND, 0, 0.01, -10, { size: [106, 0.08, 116], seen: 0 });
@@ -90,13 +90,13 @@ const blueRose: Building = {
 
 const plowmansBlade: Building = {
   id: 'plowmans-blade', name: 'The Plowman’s Blade', place: 'manala', ground: [170, 210],
-  sign: { what: 'No board at all: over the door hangs a real two-handed sword, point down, of the kind that farmers carry on their plows.', basis: 'book', src: book('NS', 20) },
+  sign: { what: 'There is no board at all. Over the door hangs a real two-handed sword, point down, of the kind that farmers carry on their plows.', basis: 'book', src: book('NS', 20) },
   says: [
-    { what: 'Two storeys of stone under red tile. The ground floor has arrow slits for windows, and the door is of heavy planks.', basis: 'book', src: book('NS', 20) },
+    { what: 'It has two storeys of stone under red tile. The ground floor has arrow slits for windows, and the door is of heavy planks.', basis: 'book', src: book('NS', 20) },
     { what: 'So near the Blight an inn is a strongpoint against Trollocs.', basis: 'book', src: book('NS', 20) },
     { what: 'Rings to tie horses to are set in its front.', basis: 'book', src: book('NS', 20) },
     { what: 'It is one of three inns on a large green beside the road, in the hollow between the two hills of Manala. One hill rises behind it.', basis: 'book', src: book('NS', 20) },
-    { what: 'At Bel Tine newly married couples dance round a Spring Pole two spans tall in the middle of the green and wind it with long bright ribbons of linen. Long tables of food stand on the far side.', basis: 'book', src: book('NS', 20) },
+    { what: 'At Bel Tine newly married couples dance round a Spring Pole two spans tall in the middle of the green and wind it with long bright ribbons of linen. Long tables of food wait on the far side.', basis: 'book', src: book('NS', 20) },
     { what: 'The green is brought closer and made smaller here, to fit on one plot with the inn.', basis: 'guess', why: 'The real one is large, with two more inns on it.' },
     { what: 'A walled yard with a stable and a well beside the house, solid shutters, and slits in the gables.', basis: 'guess', why: 'A house that may be besieged needs its horses and its water inside.' },
     SIZES,
@@ -140,7 +140,7 @@ const whiteTower: Building = {
   id: 'ravinda-white-tower', name: 'The White Tower', place: 'ravinda', ground: [150, 156],
   sign: { what: 'Carved and painted, and up over the front door before there is a roof: the White Tower, in a scale that would make it more than a thousand feet high.', basis: 'book', src: book('NS', 21) },
   says: [
-    { what: 'A new inn in a thriving village, still being built. The second floor is going up.', basis: 'book', src: book('NS', 21) },
+    { what: 'The village is thriving, and the inn is so new that it is still being built. The second floor is going up.', basis: 'book', src: book('NS', 21) },
     { what: 'Avene Sahera pays for it with the gold that Tar Valon gave to women who bore a child in the days of the battle by Dragonmount.', basis: 'book', src: book('NS', 21) },
     { what: 'The village has a wide field of packed dirt for a market. On this morning two pedlars compete there, their tall wagon covers hung all over with pots and pans.', basis: 'book', src: book('NS', 21) },
     { what: 'It is of stone, with arrow slits below.', basis: 'inferred', src: book('NS', 20), why: 'The inn of Manala, two days nearer Canluum, is built so, and Ravinda is a village of the same country.' },
@@ -150,7 +150,7 @@ const whiteTower: Building = {
   build(b) {
     b.put('yard', GROUND, 0, 0, 10, { size: [146, 0.1, 132], seen: 0 });
     const at = b.from(0, 0, -36), m: Main = { w: 64, deep: 34, h: 11.6, storeys: 1, rise: 0, body: 'stone', roof: RED }, w = at.walls(m.w, m.deep), n = 7;
-    at.put('body', 'stone', 0, 0, 0, { size: [m.w, m.h - 1, m.deep], seen: 0 });
+    at.put('block', 'stone', 0, 0, 0, { size: [m.w, m.h - 1, m.deep], seen: 0 });
     for (const k of ['front', 'back', 'left', 'right'] as const) {
       w[k].bays('ashlar', 'stone', along(k, m), 0, { size: [undefined, m.h], seen: 0 }); w[k].bays('footing', 'stone', along(k, m), 0, { size: [undefined, 2], shade: 1.07 });
       w[k].put('box', 'stone', 0, m.h - 1, -0.75, { size: [along(k, m), 1, 1.5], seen: 0 });

@@ -5,9 +5,9 @@ import { AMBER, BRICK, CREAM, CRIMSON, GOLD, GREEN, GROUND, INDIGO, PLASTER, PLU
 
 export const plumCourt: Building = {
   id: 'three-plum-court', name: 'The Three Plum Court', place: 'tanchico', ground: [116, 156],
-  sign: { what: 'Three plums on a branch, on a board over the gate.', basis: 'guess', src: book(['TSR', 39]), why: 'The book tells where the sign is and what it is called, not what is painted on it.' },
+  sign: { what: 'The board over the gate shows three plums on a branch.', basis: 'guess', src: book(['TSR', 39]), why: 'The book tells where the sign is and what it is called, not what is painted on it.' },
   says: [
-    { what: 'A white-plastered inn below the Great Circle: three square storeys, with no windows near the ground and fanciful iron over those above.', basis: 'book', src: book(['TSR', 39]) },
+    { what: 'The inn lies below the Great Circle, three square storeys of white plaster with no windows near the ground and fanciful iron over those above.', basis: 'book', src: book(['TSR', 39]) },
     { what: 'A court with a high wall, paved with flagstones, lies in front of it. Arched gates open on a narrow street.', basis: 'book', src: book(['TSR', 39], ['TSR', 46]) },
     { what: 'An alley runs behind the inn.', basis: 'book', src: book(['TSR', 52]) },
     { what: 'Inside are a common room and private dining rooms. One has no window, and a grove of plum trees is painted on its plastered brick.', basis: 'book', src: book(['TSR', 39], ['TSR', 46]) },
@@ -52,10 +52,10 @@ export const silverBreezes: Building = {
   id: 'garden-of-silver-breezes', name: 'The Garden of Silver Breezes', place: 'tanchico', ground: [252, 172],
   sign: { what: 'A silver tree that leans in the wind.', basis: 'guess', why: 'No sign is told of. The picture comes from the name.' },
   says: [
-    { what: 'No garden but a huge wineshop, the dearest in the city, on a hilltop in the middle of the Calpene.', basis: 'book', src: book(['TSR', 38]) },
-    { what: 'On every floor but the top, one wall is left out. Polished marble columns streaked with green stand there, with balustrades between them, over a steep drop towards the harbour.', basis: 'book', src: book(['TSR', 38]) },
+    { what: 'It has no garden. It is a huge wineshop, the dearest in the city, on a hilltop in the middle of the Calpene.', basis: 'book', src: book(['TSR', 38]) },
+    { what: 'On every floor but the top, one wall is left out. Polished marble columns streaked with green take its place, with balustrades between them, over a steep drop towards the harbour.', basis: 'book', src: book(['TSR', 38]) },
     { what: 'Curtains of golden oiled silk come down when it rains.', basis: 'book', src: book(['TSR', 38]) },
-    { what: 'Each table stands inside a low wall pierced like lace, on a floor of green and golden tiles. The lamps are gilded, and polished brass fretwork covers the ceilings.', basis: 'book', src: book(['TSR', 38]) },
+    { what: 'Each table has a low wall round it, pierced like lace, on a floor of green and golden tiles. The lamps are gilded, and polished brass fretwork covers the ceilings.', basis: 'book', src: book(['TSR', 38]) },
     { what: 'Guests come to a front door on the street, where stableboys fetch their horses and weapons are left behind.', basis: 'book', src: book(['TSR', 38]) },
     TWIN,
     { what: 'Three floors, a stable beside it, and a small gilded dome over the stair.', basis: 'guess', why: 'The book tells of a top floor and does not count those below it.' },

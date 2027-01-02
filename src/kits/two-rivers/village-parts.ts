@@ -17,14 +17,14 @@ function hoop(m: Model, r0: number, r1: number, c: number, z0: number, z1: numbe
 
 /** A timber bridge along x. Its deck humps a little, and its ends come down to the road. y = 0 is the road. */
 function planked(m: Model, { long, wide, hump, planks, bents, rail }: { long: number; wide: number; hump: number; planks: number; bents: readonly number[]; rail: number }, rich: boolean) {
-  const deck = (x: number) => 0.5 + hump * (1 - ((2 * x) / long) ** 2), half = wide / 2, n = rich ? 7 : 4, X = (i: number, of: number) => -long / 2 + (long * i) / of, beam = wide > 12 ? 1.1 : 0.7;
+  const deck = (x: number) => 0.5 + hump * (1 - ((2 * x) / long) ** 2), half = wide / 2, n = rich ? 7 : 3, X = (i: number, of: number) => -long / 2 + (long * i) / of, beam = wide > 12 ? 1.1 : 0.7;
   if (rich) for (let i = 0; i < planks; i++) { // each a little longer or shorter than the next
     const a = X(i, planks) + 0.03, b = X(i + 1, planks) - 0.03, y = deck((a + b) / 2), out = half + 0.35 * (chance(i, 3) - 0.4);
     m.at(0.92 + 0.2 * chance(i, 4)).box(a, y - 0.35, -out, b, y + 0.06 * chance(i, 5), out, i ? 'b' : 'bl');
   }
   for (let i = 0; i < n; i++) {
     const a = X(i, n), b = X(i + 1, n), ya = deck(a), yb = deck(b);
-    if (!rich) m.at(1).beam([a, ya - 0.18, 0], [b, yb - 0.18, 0], 0.36, wide, false);
+    if (!rich) m.at(1).beam([a, ya - 0.18, 0], [b, yb - 0.18, 0], 0.36, wide, i === 0 || i === n - 1);
     for (const z of rich ? [-half + 1, ...(wide > 12 ? [-half / 3, half / 3] : []), half - 1] : []) m.at(0.62).beam([a, ya - 0.35 - beam / 2, z], [b, yb - 0.35 - beam / 2, z], beam, beam * 0.8, false);
     for (const s of [-1, 1]) {
       const z = s * (half - 0.35);
@@ -35,7 +35,7 @@ function planked(m: Model, { long, wide, hump, planks, bents, rail }: { long: nu
   const posts = rich ? n * 2 : n;
   for (let i = 0; i <= posts; i++) for (const s of [-1, 1]) {
     const x = Math.min(long / 2 - 0.3, Math.max(-long / 2 + 0.3, X(i, posts))), z = s * (half - 0.35), y = deck(x);
-    if (!rich) { m.at(0.85).box(x - 0.2, y, z - 0.2, x + 0.2, y + rail, z + 0.2, 'btlr'); continue; }
+    if (!rich) { m.at(0.85).box(x - 0.2, y, z - 0.2, x + 0.2, y + rail, z + 0.2, 'bt'); continue; }
     m.at(0.86).box(x - 0.22, y - 0.5, z - 0.22, x + 0.22, y + rail + 0.1, z + 0.22, 'b');
     if (i % 2) m.at(0.74).beam([x, y + rail * 0.7, z], [x, y - 0.5, z + s * 0.9], 0.24, 0.24, false); // leans on the end of a deck beam
   }
@@ -53,7 +53,7 @@ function arched(m: Model, rich: boolean) {
   for (let i = 1; i < xs.length; i++) {
     const a = xs[i - 1], b = xs[i], open = Math.abs((a + b) / 2) < SPAN, la = open ? under(a) : -4, lb = open ? under(b) : -4, ya = road(a) + top, yb = road(b) + top;
     for (const s of [-1, 1]) {
-      const z = s * half, q = (p: V, r: V, t: V, u: V) => (s > 0 ? m.quad(p, r, t, u) : m.quad(u, t, r, p));
+      const z = s * half, q = (p: V, r: V, t: V, u: V) => (s > 0 ? m.quad(p, r, t, u) : m.quad(t, r, p, u));
       m.at(0.98); q([a, la, z], [b, lb, z], [b, yb, z], [a, ya, z]);
       m.at(0.9); q([b, road(b), z - s * 1.6], [a, road(a), z - s * 1.6], [a, ya, z - s * 1.6], [b, yb, z - s * 1.6]);
       m.at(1.08); q([a, ya, z], [b, yb, z], [b, yb, z - s * 1.6], [a, ya, z - s * 1.6]);
@@ -105,9 +105,9 @@ export const villageParts: Forms = {
       m.at(0.7).beam([0, 9, -5.4], [0, 9, 3], 1.5, 1.5).at(0.45); hoop(m, 0.3, 1.2, 9, -2.3, -1.4, 10, false); hoop(m, 0.3, 1.2, 9, 1.4, 2.3, 10, false);
     },
     plain: (m) => {
-      m.at(0.92); hoop(m, 6.8, 8.4, 9, -2, 2, 8, false);
+      m.at(0.92); hoop(m, 6.8, 8.4, 9, -2, 2, 8);
       for (let i = 0; i < 2; i++) m.at(0.82).beam(spin(i / 4, -7.4, 9, 0), spin(i / 4, 7.4, 9, 0), 0.6, 3.4, false);
-      for (let i = 0; i < 9; i++) { const t = i / 9; m.at(0.95).quad(spin(t, 6.8, 9, 2.1), spin(t, 9, 9, 2.1), spin(t, 9, 9, -2.1), spin(t, 6.8, 9, -2.1)).quad(spin(t, 6.8, 9, -2.1), spin(t, 9, 9, -2.1), spin(t, 9, 9, 2.1), spin(t, 6.8, 9, 2.1)); }
+      for (let i = 0; i < 9; i++) { const t = i / 9; m.at(0.95).quad(spin(t, 6.8, 9, 2.1), spin(t, 9, 9, 2.1), spin(t, 9, 9, -2.1), spin(t, 6.8, 9, -2.1)).quad(spin(t, 9, 9, -2.1), spin(t, 9, 9, 2.1), spin(t, 6.8, 9, 2.1), spin(t, 6.8, 9, -2.1)); }
       m.at(0.7).beam([0, 9, -5.4], [0, 9, 3], 1.5, 1.5, false);
     },
   },
@@ -147,7 +147,7 @@ export const villageParts: Forms = {
       for (const s of [-1, 1]) for (let k = 0; k < 4; k++) { // boards on its roof
         const x0 = s * (3.8 - k * 0.95), x1 = s * (3.8 - (k + 1) * 0.95), y0 = 7.3 + k * 0.92, y1 = y0 + 0.92, o = 0.16; m.at(0.8 + 0.07 * k);
         const q: V[] = [[x0, y0 + o, 6.4], [x0, y0 + o, 0], [x1, y1, 0], [x1, y1, 6.4]], f: V[] = [[x0, y0 - 0.1, 6.4], [x0, y0 - 0.1, 0], [x1, y1 - 0.25, 0], [x1, y1 - 0.25, 6.4]];
-        if (s > 0) m.quad(q[0], q[1], q[2], q[3]).at(0.5).quad(f[3], f[2], f[1], f[0]); else m.quad(q[3], q[2], q[1], q[0]).at(0.5).quad(f[0], f[1], f[2], f[3]);
+        if (s > 0) m.quad(q[0], q[1], q[2], q[3]).at(0.5).quad(f[3], f[2], f[1], f[0]); else m.quad(q[2], q[1], q[0], q[3]).at(0.5).quad(f[0], f[1], f[2], f[3]);
       }
       m.at(0.88).tri([-2.9, 7.6, 5.5], [2.9, 7.6, 5.5], [0, 10.5, 5.5]).at(0.6).beam([0, 7, 0.5], [0, 7, 5], 0.7, 0.6).at(0.35).beam([0, 6.7, 4.2], [0, -3.4, 4.2], 0.14, 0.14, false).at(0.4).lathe([[0, -4], [0.24, -3.9], [0.24, -3.5], [0, -3.3]], 6, undefined, 0, 4.2);
     },
@@ -177,10 +177,10 @@ export const villageParts: Forms = {
       const n = 9, lung = (t: number, k: number): V[] => Array.from({ length: n }, (_, i) => { const z = -4.3 + (6.3 * i) / (n - 1), w = (1 - ((z + 4.3) / 6.9) ** 2) * 1.9 + 0.12; return [t * w * k, 0, z]; });
       for (let f = 0; f < 4; f++) for (const s of [-1, 1]) { // folds
         const a = lung(s, 1), b = lung(s, 0.84), y = (i: number, g: number) => 2.9 + (g / 4) * (0.5 + 2 * (1 - i / (n - 1)));
-        for (let i = 0; i < n - 1; i++) { const P = (q: V[], j: number, g: number): V => [q[j][0], y(j, g), q[j][2]], w = (A: V, B: V, C: V, D: V) => (s > 0 ? m.quad(A, B, C, D) : m.quad(D, C, B, A)); m.at(0.72); w(P(a, i + 1, f), P(a, i, f), P(b, i, f + 0.5), P(b, i + 1, f + 0.5)); m.at(1.1); w(P(b, i + 1, f + 0.5), P(b, i, f + 0.5), P(a, i, f + 1), P(a, i + 1, f + 1)); }
+        for (let i = 0; i < n - 1; i++) { const P = (q: V[], j: number, g: number): V => [q[j][0], y(j, g), q[j][2]], w = (A: V, B: V, C: V, D: V) => (s > 0 ? m.quad(A, B, C, D) : m.quad(C, B, A, D)); m.at(0.72); w(P(a, i + 1, f), P(a, i, f), P(b, i, f + 0.5), P(b, i + 1, f + 0.5)); m.at(1.1); w(P(b, i + 1, f + 0.5), P(b, i, f + 0.5), P(a, i, f + 1), P(a, i + 1, f + 1)); }
       }
       const edge = lung(1, 1.05), other = lung(-1, 1.05);
-      for (const [g, o] of [[0, -0.2], [4, 0.2]] as const) for (let i = 0; i < n - 1; i++) { const y = (j: number) => 2.9 + (g / 4) * (0.5 + 2 * (1 - j / (n - 1))) + o; m.at(o > 0 ? 1.25 : 0.55); const q: V[] = [[other[i + 1][0], y(i + 1), other[i + 1][2]], [edge[i + 1][0], y(i + 1), edge[i + 1][2]], [edge[i][0], y(i), edge[i][2]], [other[i][0], y(i), other[i][2]]]; if (o > 0) m.quad(q[0], q[1], q[2], q[3]); else m.quad(q[3], q[2], q[1], q[0]); }
+      for (const [g, o] of [[0, -0.2], [4, 0.2]] as const) for (let i = 0; i < n - 1; i++) { const y = (j: number) => 2.9 + (g / 4) * (0.5 + 2 * (1 - j / (n - 1))) + o; m.at(o > 0 ? 1.25 : 0.55); const q: V[] = [[other[i + 1][0], y(i + 1), other[i + 1][2]], [edge[i + 1][0], y(i + 1), edge[i + 1][2]], [edge[i][0], y(i), edge[i][2]], [other[i][0], y(i), other[i][2]]]; if (o > 0) m.quad(q[0], q[1], q[2], q[3]); else m.quad(q[2], q[1], q[0], q[3]); }
       m.at(0.8).box(-1.9, 2.7, -4.45, 1.9, 5.6, -4.3).at(0.45).beam([0, 3, 1.9], [0, 3, 4.8], 0.45, 0.45);
       for (const s of [-1, 1]) { m.at(0.95).box(s * 2 - 0.18, 0, -2.2, s * 2 + 0.18, 7, -1.8, 'b').box(s * 1.3 - 0.18, 0, 0.9, s * 1.3 + 0.18, 2.8, 1.3, 'bt'); }
       m.at(1).box(-2.1, 6.8, -2.2, 2.1, 7.2, -1.8).beam([0, 7.3, -4.4], [0, 7.4, 3.6], 0.3, 0.3).at(0.5).beam([0, 7.3, -4.2], [0, 5.6, -4.2], 0.1, 0.1, false).beam([0, 7.3, 3.4], [0, 4.4, 3.5], 0.1, 0.1, false);
@@ -226,8 +226,8 @@ export const villageParts: Forms = {
   /** One slope of roof against a wall at z = 0, thick and cut round at its edge. y = 0 is its lower edge. */
   'lean-roof': {
     size: [12, 4, 9], stretch: [1.5, 1.4, 1.4],
-    fine: (m) => { const N = 6, K = 4, on = (x: number, t: number, o: number): V => [x, 4 * (1 - t) * 0.86 + o, 9 * t]; for (let k = 0; k < K; k++) for (let i = 0; i < N; i++) { const a = -6 + i * 2, b = a + 2, t0 = k / K, t1 = (k + 1) / K, w = (j: number) => (j === 0 || j === N ? 0 : 0.03 * (chance(j, k + 20) - 0.5)); m.at(0.94 + 0.03 * k + 0.05 * (chance(i, k) - 0.5)).quad(on(a, t1 + (k < 3 ? w(i) : 0), 0.56), on(b, t1 + (k < 3 ? w(i + 1) : 0), 0.56), on(b, t0, 0.36), on(a, t0, 0.36)).at(0.65).quad(on(a, t1, 0.3), on(b, t1, 0.3), on(b, t1, 0.56), on(a, t1, 0.56)); } m.at(0.55).quad(on(-6, 1, -0.1), on(6, 1, -0.1), on(6, 1, 0.5), on(-6, 1, 0.5)).quad(on(-6, 0, -0.2), on(6, 0, -0.2), on(6, 1, -0.1), on(-6, 1, -0.1)); for (const s of [-1, 1]) { const q = [on(s * 6, 1, -0.1), on(s * 6, 0, -0.2), on(s * 6, 0, 0.4), on(s * 6, 1, 0.5)]; m.at(0.72); if (s > 0) m.quad(q[0], q[1], q[2], q[3]); else m.quad(q[3], q[2], q[1], q[0]); } },
-    plain: (m) => { const on = (x: number, t: number, o: number): V => [x, 4 * (1 - t) * 0.86 + o, 9 * t]; m.at(0.96).quad(on(-6, 1, 0.5), on(6, 1, 0.5), on(6, 0, 0.4), on(-6, 0, 0.4)).at(0.55).quad(on(-6, 1, -0.1), on(6, 1, -0.1), on(6, 1, 0.5), on(-6, 1, 0.5)).quad(on(-6, 0, -0.2), on(6, 0, -0.2), on(6, 1, -0.1), on(-6, 1, -0.1)); for (const s of [-1, 1]) { const q = [on(s * 6, 1, -0.1), on(s * 6, 0, -0.2), on(s * 6, 0, 0.4), on(s * 6, 1, 0.5)]; m.at(0.72); if (s > 0) m.quad(q[0], q[1], q[2], q[3]); else m.quad(q[3], q[2], q[1], q[0]); } },
+    fine: (m) => { const N = 6, K = 4, on = (x: number, t: number, o: number): V => [x, 4 * (1 - t) * 0.86 + o, 9 * t]; for (let k = 0; k < K; k++) for (let i = 0; i < N; i++) { const a = -6 + i * 2, b = a + 2, t0 = k / K, t1 = (k + 1) / K, w = (j: number) => (j === 0 || j === N ? 0 : 0.03 * (chance(j, k + 20) - 0.5)); m.at(0.94 + 0.03 * k + 0.05 * (chance(i, k) - 0.5)).quad(on(a, t1 + (k < 3 ? w(i) : 0), 0.56), on(b, t1 + (k < 3 ? w(i + 1) : 0), 0.56), on(b, t0, 0.36), on(a, t0, 0.36)).at(0.65).quad(on(a, t1, 0.3), on(b, t1, 0.3), on(b, t1, 0.56), on(a, t1, 0.56)); } m.at(0.55).quad(on(-6, 1, -0.1), on(6, 1, -0.1), on(6, 1, 0.5), on(-6, 1, 0.5)).quad(on(-6, 0, -0.2), on(6, 0, -0.2), on(6, 1, -0.1), on(-6, 1, -0.1)); for (const s of [-1, 1]) { const q = [on(s * 6, 1, -0.1), on(s * 6, 0, -0.2), on(s * 6, 0, 0.4), on(s * 6, 1, 0.5)]; m.at(0.72); if (s > 0) m.quad(q[0], q[1], q[2], q[3]); else m.quad(q[2], q[1], q[0], q[3]); } },
+    plain: (m) => { const on = (x: number, t: number, o: number): V => [x, 4 * (1 - t) * 0.86 + o, 9 * t]; m.at(0.96).quad(on(-6, 1, 0.5), on(6, 1, 0.5), on(6, 0, 0.4), on(-6, 0, 0.4)).at(0.55).quad(on(-6, 1, -0.1), on(6, 1, -0.1), on(6, 1, 0.5), on(-6, 1, 0.5)).quad(on(-6, 0, -0.2), on(6, 0, -0.2), on(6, 1, -0.1), on(-6, 1, -0.1)); for (const s of [-1, 1]) { const q = [on(s * 6, 1, -0.1), on(s * 6, 0, -0.2), on(s * 6, 0, 0.4), on(s * 6, 1, 0.5)]; m.at(0.72); if (s > 0) m.quad(q[0], q[1], q[2], q[3]); else m.quad(q[2], q[1], q[0], q[3]); } },
   },
   /** A farm cart on two wheels, its shafts on the ground towards +x. */
   cart: {
@@ -238,7 +238,7 @@ export const villageParts: Forms = {
       for (const s of [-1, 1]) {
         for (const y of [3.4, 4.3]) m.at(0.95).beam(tip(-6.5, y, s * 2.2), tip(3, y, s * 2.2), 0.55, 0.16); for (const x of [-6.2, -3.2, 0, 2.8]) m.at(0.72).beam(tip(x, 2.6, s * 2.32), tip(x, 4.7, s * 2.32), 0.3, 0.16);
         m.at(0.8).beam(tip(-5, 2.6, s * 1.5), [9, 0.5, s * 1.3], 0.4, 0.34);
-        const w = s * 2.75; for (let i = 0; i < 14; i++) { const a = i / 14, b = (i + 1) / 14, p = (t: number, r: number, z: number): V => { const q = spin(t, r, 2.3, z); return [q[0] - 1.5, q[1], q[2]]; }; for (const z of [w - 0.14, w + 0.14]) { const f = z > w; m.at(0.78); if (f) m.quad(p(a, 1.9, z), p(a, 2.3, z), p(b, 2.3, z), p(b, 1.9, z)); else m.quad(p(b, 1.9, z), p(b, 2.3, z), p(a, 2.3, z), p(a, 1.9, z)); } m.at(0.45).quad(p(a, 2.3, w + 0.14), p(a, 2.3, w - 0.14), p(b, 2.3, w - 0.14), p(b, 2.3, w + 0.14)).at(0.7).quad(p(b, 1.9, w + 0.14), p(b, 1.9, w - 0.14), p(a, 1.9, w - 0.14), p(a, 1.9, w + 0.14)); if (i < 10) m.at(0.85).beam(p(i / 10, 0.2, w), p(i / 10, 2, w), 0.18, 0.18, false); }
+        const w = s * 2.75; for (let i = 0; i < 14; i++) { const a = i / 14, b = (i + 1) / 14, p = (t: number, r: number, z: number): V => { const q = spin(t, r, 2.3, z); return [q[0] - 1.5, q[1], q[2]]; }; for (const z of [w - 0.14, w + 0.14]) { const f = z > w; m.at(0.78); if (f) m.quad(p(a, 1.9, z), p(a, 2.3, z), p(b, 2.3, z), p(b, 1.9, z)); else m.quad(p(b, 2.3, z), p(a, 2.3, z), p(a, 1.9, z), p(b, 1.9, z)); } m.at(0.45).quad(p(a, 2.3, w + 0.14), p(a, 2.3, w - 0.14), p(b, 2.3, w - 0.14), p(b, 2.3, w + 0.14)).at(0.7).quad(p(b, 1.9, w + 0.14), p(b, 1.9, w - 0.14), p(a, 1.9, w - 0.14), p(a, 1.9, w + 0.14)); if (i < 10) m.at(0.85).beam(p(i / 10, 0.2, w), p(i / 10, 2, w), 0.18, 0.18, false); }
       }
       m.at(0.9).beam(tip(-6.45, 3.9, -2.1), tip(-6.45, 3.9, 2.1), 1.5, 0.16).at(0.6).beam([-1.5, 2.3, -3.2], [-1.5, 2.3, 3.2], 0.5, 0.5);
     },

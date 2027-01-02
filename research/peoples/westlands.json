@@ -6,11 +6,11 @@
   "cultures": [],
   "places": [],
   "details": [
-    {"about": "feasts", "what": "A few feasts are kept nearly everywhere: the Feast of Lights at the turn of the year, Bel Tine in spring and Sunday at midsummer.", "basis": "book", "src": [{"book": "World"}]},
-    {"about": "feasts", "what": "At the Feast of Lights in Tar Valon every window in the city is lit from top to bottom.", "basis": "book", "src": [{"book": "NS", "ch": 14}]},
-    {"about": "feasts", "what": "For the Festival of Lanterns, people hang paper lanterns in Arad Doman, Tarabon, Amadicia, Ghealdan, Altara, Murandy and Illian.", "basis": "book", "src": [{"book": "World"}]},
-    {"about": "worship", "what": "People swear by the Light and the Creator, but we have found no temples or priests. Faith shows in sayings, oaths and feasts.", "basis": "inferred", "src": [{"book": "World"}], "why": "Searches of the novels for temples, shrines and clergy among the nations of 998 NE turned up none."},
-    {"about": "customs", "what": "The year has thirteen months of twenty-eight days, and the week has ten days.", "basis": "book", "src": [{"book": "LoC", "ch": "glossary"}]}
+    {"about": "feasts", "what": "A few feasts are kept nearly everywhere. The Feast of Lights comes at the turn of the year, Bel Tine in spring, and Sunday at midsummer.", "basis": "book", "src": [{"book": "World"}]},
+    {"about": "feasts", "what": "In Tar Valon, for the Feast of Lights, there isn’t a window in the city that is left dark.", "basis": "book", "src": [{"book": "NS", "ch": 14}]},
+    {"about": "feasts", "what": "On the Festival of Lanterns people hang up lanterns made of paper, and they do it in seven lands: Arad Doman, Tarabon, Amadicia, Ghealdan, Altara, Murandy and Illian.", "basis": "book", "src": [{"book": "World"}]},
+    {"about": "worship", "what": "People swear by the Light and by the Creator, yet we have found no temples, and no priests. Their faith is in their sayings, their oaths and their feasts.", "basis": "inferred", "src": [{"book": "World"}], "why": "Searches of the novels for temples, shrines and clergy among the nations of 998 NE turned up none."},
+    {"about": "customs", "what": "There are thirteen months in the year, each of them twenty-eight days long, and ten days in a week.", "basis": "book", "src": [{"book": "LoC", "ch": "glossary"}]}
   ],
   "above": [
     {"what": "On the nights of the Feast of Lights, lamps in every window of the cities.", "basis": "book", "src": [{"book": "World"}, {"book": "NS", "ch": 14}], "drawn": []},

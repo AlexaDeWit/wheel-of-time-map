@@ -27,11 +27,11 @@ export function tower(b: Raise, x: number, z: number, thick: number, high: numbe
 export const gate: Building = {
   id: 'canluum-gate', name: 'A gate of Canluum', place: 'canluum', ground: [412, 470], sign: null, moat: { deep: DEEP, near: FACE, far: LIP, wall: FACE - 13 },
   says: [
-    { what: 'High gray walls with towers, and a dry moat round them, fifty paces wide and ten deep.', basis: 'book', src: book('NS', 15) },
+    { what: 'The walls are high and gray, with towers, and round them runs a dry moat fifty paces wide and ten deep.', basis: 'book', src: book('NS', 15) },
     { what: 'Five broad bridges of stone cross it. Each has towers at both ends, as tall as the towers of the wall.', basis: 'book', src: book('NS', 15) },
-    { what: 'By day the gates, plated with iron, stand open. A stone guardhouse stands inside. At night they are barred, with lamps near them.', basis: 'book', src: book('NS', 15, ['NS', 19]) },
+    { what: 'By day the gates, plated with iron, stand open, with a stone guardhouse inside. At night they are barred, with lamps near them.', basis: 'book', src: book('NS', 15, ['NS', 19]) },
     { what: 'Guards at the outer towers look under every hood before they let anyone cross. They wear the Red Stag of Lord Varan, whose crest has antlers.', basis: 'book', src: book('NS', 15) },
-    { what: 'The road outside is beaten nearly as hard as stone, and stony hills stand round.', basis: 'book', src: book('NS', 15) },
+    { what: 'The road outside is beaten nearly as hard as stone, among stony hills.', basis: 'book', src: book('NS', 15) },
     { what: 'The towers at the inner end of the bridge are the ones beside the gate.', basis: 'guess', why: 'The moat runs along the foot of the wall, so there is no room for a second pair.' },
     { what: 'The wall is 52 feet high. Its towers are round, with a watch room under green tile.', basis: 'guess', why: 'No measure or shape is given. Fal Dara’s wall, built against the same enemy, is fifty.' },
     { what: 'The bridge has three arches.', basis: 'guess', why: 'The book says stone, and fifty paces is far for one.' },

@@ -29,7 +29,7 @@ const palace: Building = {
   id: 'tear-palace', name: 'A High Lord’s palace in Tear', place: 'tear-city', ground: [440, 430], sign: null,
   says: [
     { what: 'White domes that are all but square, and pointed towers with balconies round them.', basis: 'book', src: [{ book: 'TDR', ch: 50 }, { book: 'KoD', ch: 21 }] },
-    { what: 'Palaces stand anywhere in the city. Some have wide streets on every side, with shops, inns and houses across the way.', basis: 'book', src: [{ book: 'TDR', ch: 50 }] },
+    { what: 'Palaces can be anywhere in the city. Some have wide streets on every side, with shops, inns and houses across the way.', basis: 'book', src: [{ book: 'TDR', ch: 50 }] },
     { what: 'White walls, tall windows with stone screens, and a gate of bronze behind columns.', basis: 'guess', why: 'Domes and towers are all that is told. The screens are for a hot, wet city, and the columns are borrowed from its great halls.' },
     { what: 'How many domes and towers, the court, and all sizes.', basis: 'guess', why: 'No plan is given.' },
     BOOK.roofs,
@@ -58,7 +58,7 @@ const palace: Building = {
 };
 
 const HALL: Say[] = [
-  { what: 'A huge hall behind a row of squared marble columns, four paces on a side. Fifty steps lead up to bronze doors five spans high.', basis: 'book', src: [{ book: 'TDR', ch: 50 }] },
+  { what: 'Fifty steps lead up to a row of squared marble columns, four paces on a side, and bronze doors five spans high. Behind them is a huge hall.', basis: 'book', src: [{ book: 'TDR', ch: 50 }] },
   { what: 'On one side of it is a bakery, and on the other a tailor’s.', basis: 'book', src: [{ book: 'TDR', ch: 50 }] },
   { what: 'The city has great halls of marble for its guilds, its bankers and its merchants, with tall doors of bronze behind massive white columns.', basis: 'book', src: [{ book: 'TDR', ch: 50 }, { book: 'KoD', ch: 21 }] },
   { what: 'That it belongs to a guild.', basis: 'guess', why: 'Nobody says whose hall it is. Guild halls with such doors and columns are told of in a later book.' },

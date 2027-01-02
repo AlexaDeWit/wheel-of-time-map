@@ -10,6 +10,9 @@ function bank(m: Model, rich: boolean) {
   const line: [number, number, number][] = rich ? [[-8, 6, 1.05], [-4.5, 5.8, 1], [-1.6, 4.6, 0.86], [1.5, 2.7, 0.72], [4.6, 1, 0.66], [8, -0.8, 0.6]] : [[-8, 6, 1.02], [-3, 5.3, 0.8], [8, -0.8, 0.66]], n = rich ? 10 : 2;
   const p = (i: number, k: number): V => { const [z, y] = line[k], soft = !rich || i === 0 || i === n || k === 0 ? 0 : chance(i, k + 40) - 0.5; return [-15 + (30 * i) / n, y + soft * 0.5, z + soft * 1.6]; };
   for (let k = 1; k < line.length; k++) for (let i = 0; i < n; i++) m.at(line[k][2] * (rich ? 0.94 + 0.12 * chance(i, k) : 1)).quad(p(i, k), p(i + 1, k), p(i + 1, k - 1), p(i, k - 1));
+  const last = line.length - 1, foot = (i: number, k: number): V => [p(i, k)[0], -0.8, p(i, k)[2]];
+  for (let k = 1; k <= last; k++) m.at(0.7).quad(foot(0, k - 1), foot(0, k), p(0, k), p(0, k - 1)).quad(foot(n, k), foot(n, k - 1), p(n, k - 1), p(n, k));
+  m.at(0.7).quad(foot(n, 0), foot(0, 0), p(0, 0), p(n, 0)); // its two ends and its back
   if (!rich) return;
   for (let i = 0; i < 16; i++) { const x = -14 + 28 * chance(i, 50), t = chance(i, 51), z = -0.5 + 7 * t, y = 3.9 - 4.2 * t, r = 0.4 + 0.8 * chance(i, 52); m.at(0.55 + 0.2 * chance(i, 53)).lathe([[r, y - 0.5], [r * 0.9, y + r * 0.4], [0, y + r * 0.75]], 6, undefined, x, z); }
   for (let i = 0; i < 40; i++) { const x = -14.4 + 28.8 * chance(i, 54), z = 3.5 + 3.4 * chance(i, 55), y = 1.4 - (z - 3.5) * 0.5, h = 1.6 + 2 * chance(i, 56); m.at(0.95 + 0.3 * chance(i, 57)).beam([x, y - 0.3, z], [x + 0.5 * (chance(i, 58) - 0.5), y + h, z + 0.3], 0.1, 0.16, false); }

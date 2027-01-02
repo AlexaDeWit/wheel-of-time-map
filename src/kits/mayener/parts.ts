@@ -85,7 +85,7 @@ const WW = 7, WH = 13;
 const sash = (m: Model, rich: boolean) => {
   const w = WW / 2, spring = WH - w, z = 0.35, n = rich ? 8 : 4, A = (i: number, r: number, o: number): V => [r * Math.cos((i / n) * Math.PI), spring + r * Math.sin((i / n) * Math.PI), o], both = (x0: number, y0: number, x1: number, y1: number) => (rich ? m.box(x0, y0, -0.1, x1, y1, z, 'bt') : (pane(m, x0, y0, x1, y1, z), m.quad([x1, y0, z], [x0, y0, z], [x0, y1, z], [x1, y1, z])));
   m.at(1.08); for (const s of [-1, 1]) both(s > 0 ? w - 0.35 : -w, 0, s > 0 ? w : -w + 0.35, spring); both(-w, 0, w, 0.4); both(-w, spring - 0.18, w, spring + 0.18); both(-0.16, 0.4, 0.16, spring);
-  for (let i = 0; i < n; i++) { const a = A(i, w, z), b = A(i + 1, w, z), c = A(i + 1, w - 0.35, z), d = A(i, w - 0.35, z); m.at(1.08).quad(a, b, c, d).quad(d, c, b, a); }
+  for (let i = 0; i < n; i++) { const a = A(i, w, z), b = A(i + 1, w, z), c = A(i + 1, w - 0.35, z), d = A(i, w - 0.35, z); m.at(1.08).quad(a, b, c, d).quad(c, b, a, d); }
   if (!rich) return;
   m.at(0.95); for (const x of [-w / 2, w / 2]) both(x - 0.07, 0.4, x + 0.07, spring); for (let j = 1; j < 5; j++) both(-w, 0.4 + (j * (spring - 0.4)) / 5 - 0.06, w, 0.4 + (j * (spring - 0.4)) / 5 + 0.06);
   for (let i = 1; i < 6; i++) { const a = (i / 6) * Math.PI; m.beam([0.5 * Math.cos(a), spring + 0.5 * Math.sin(a), 0.12], [(w - 0.3) * Math.cos(a), spring + (w - 0.3) * Math.sin(a), 0.12], 0.13, 0.13, false); }
@@ -180,6 +180,7 @@ const crag = (m: Model, n: number, rows: number) => {
   const p = (i: number, j: number): V => { const t = j / rows, u = i / n, end = i === 0 || i === n ? 0 : 1, k = Math.floor(u * 7), step = chance(k, 3) * 5 + chance(Math.floor(u * 15), 4) * 2.2; return [-15 + 30 * u + end * 0.7 * (chance(i, j + 7) - 0.5), 20 * t - 1.5, Math.max(0, (1 - t ** 1.7) * (6.5 + step * end) + end * 1.3 * (chance(i, Math.floor(j / 2) * 2 + 9) - 0.5))]; };
   for (let j = 0; j < rows; j++) for (let i = 0; i < n; i++) { const a = p(i, j), b = p(i + 1, j), c = p(i + 1, j + 1), d = p(i, j + 1); m.at((rows > 4 ? 0.84 + 0.26 * chance(Math.floor(i / 2), j) : 0.97) * (j === 0 ? 0.85 : 1)); m.tri(a, b, c).tri(a, c, d); }
   for (let i = 0; i < n; i++) m.at(1.05).quad(p(i, rows), p(i + 1, rows), [p(i + 1, rows)[0], 18.5, -2], [p(i, rows)[0], 18.5, -2]);
+  for (const s of [1, -1]) for (let j = 0; j < rows; j++) { const a = p(s > 0 ? n : 0, j), b = p(s > 0 ? n : 0, j + 1), c: V = [b[0], b[1], -2], d: V = [a[0], a[1], -2]; m.at(0.85); if (s > 0) m.quad(a, d, c, b); else m.quad(b, c, d, a); }
 };
 /** Broken water along the foot of the rocks. */
 const surf = (m: Model, rich: boolean) => { const n = rich ? 26 : 8; for (let k = 0; k < 3; k += rich ? 1 : 2) for (let i = 0; i < n; i++) { if (rich && chance(i, k + 80) < 0.22 * k) continue; const x = (t: number) => -15 + (30 * t) / n, z = (t: number, o: number) => 1.5 + k * 2.6 + o + 1.1 * Math.sin(t * 0.9 + k * 2) + 0.5 * Math.sin(t * 2.3 + k), w = (t: number) => (rich ? 0.35 + 0.8 * chance(t, k + 81) : 1.1); m.at(1.05).quad([x(i), 0.12, z(i, w(i))], [x(i + 1), 0.12, z(i + 1, w(i + 1))], [x(i + 1), 0.3, z(i + 1, -w(i + 1) * 0.6)], [x(i), 0.3, z(i, -w(i) * 0.6)]); } };

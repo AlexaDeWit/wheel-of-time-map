@@ -8,14 +8,14 @@ const WAFFLE: HistorySource = { work: 'The resurgence of waffle gardens is helpi
 const CLIFFS: HistorySource = { work: 'Cliff Dwellings, Mesa Verde National Park, National Park Service', url: 'https://www.nps.gov/meve/learn/historyculture/cliff_dwellings_home.htm', note: 'Read for how people built on sloping rock: a flat foundation made first, then the walls.' };
 const at = (ch: number, book = 'TSR') => [{ book, ch }];
 export const SAYS = {
-  walls: { what: 'Small, flat-roofed, of yellow clay or of gray stone.', basis: 'book', src: at(49) },
-  roof: { what: 'Every roof is a garden: beans, squash, peppers, melons, and plants a Two Rivers farmer could not name.', basis: 'book', src: at(49) },
-  strange: { what: 'Low bushes with shiny red fruit, and tall stalks with yellow tassels.', basis: 'book', src: at(49) },
+  walls: { what: 'The houses are small and flat-roofed, and built of yellow clay or gray stone.', basis: 'book', src: at(49) },
+  roof: { what: 'Every roof is a garden of beans, squash, peppers and melons, and of plants a Two Rivers farmer could not name.', basis: 'book', src: at(49) },
+  strange: { what: 'Low bushes bear shiny red fruit, and tall stalks carry yellow tassels.', basis: 'book', src: at(49) },
   water: { what: 'Gai’shain and children water the plants one by one from clay pitchers, and water is carried in tall clay jars.', basis: 'book', src: [...at(49), ...at(50)] },
-  windows: { what: 'Narrow windows with no glass in them, behind plain white curtains.', basis: 'inferred', src: at(49), why: 'Told of the clan chief’s house, which is said to look much like the rest.' },
+  windows: { what: 'The windows are narrow and have no glass in them, only plain white curtains.', basis: 'inferred', src: at(49), why: 'Told of the clan chief’s house, which is said to look much like the rest.' },
   cells: { what: 'The gardens are laid in small sunk cells with rims of clay.', basis: 'history', read: [WAFFLE], why: 'Gardeners of the high desert in our own world keep hand-poured water where it is needed in this way. The book names the plants and the pouring, not the beds.' },
   back: { what: 'Nothing opens at the back.', basis: 'inferred', src: at(49), why: 'The houses are stacked against the canyon wall, and the clan chief’s goes on into rooms cut in the rock.' },
-  door: { what: 'Doors pieced together from short planks.', basis: 'inferred', src: [...at(37), ...at(49)], why: 'Told of a herders’ stand. There is little wood even in the clan chief’s house.' },
+  door: { what: 'The doors are pieced together from short planks.', basis: 'inferred', src: [...at(37), ...at(49)], why: 'Told of a herders’ stand. There is little wood even in the clan chief’s house.' },
   ours: { what: 'Sizes, what grows where, and what stands by the door.', basis: 'guess', why: 'So that neighbours differ.' },
   ledges: { what: 'Each level of houses stands on a ledge that was cut flat for it.', basis: 'history', read: [CLIFFS], why: 'The builders of the cliff dwellings of Mesa Verde often had to make a flat footing first. The book says only that the houses are stacked up the walls, among terraces.' },
 } satisfies Record<string, Say>;

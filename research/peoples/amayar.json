@@ -5,11 +5,11 @@
   "cultures": [],
   "places": ["tremalking", "cantorin", "cindaking", "qaim"],
   "details": [
-    {"about": "power", "what": "Their villages run their own affairs under Sea Folk governors.", "basis": "book", "src": [{"book": "World"}]},
-    {"about": "customs", "what": "By the Water Way they accept what is and frown on violence. This world, they hold, is only illusion.", "basis": "book", "src": [{"book": "TPoD", "ch": 1}, {"book": "World"}]},
-    {"about": "work", "what": "They are makers and farmers: glass, the finest porcelain, pearls, sheep, goats and small cattle.", "basis": "book", "src": [{"book": "World"}, {"book": "TPoD", "ch": 1}, {"book": "Companion"}]},
-    {"about": "neighbours", "what": "They are fair and stocky, unlike the dark and slender Sea Folk.", "basis": "book", "src": [{"book": "World"}, {"book": "TPoD", "ch": 1}]},
-    {"about": "neighbours", "what": "They live beside Sea Folk, yet seldom go to sea except for pearls and fish.", "basis": "book", "src": [{"book": "World"}, {"book": "Companion"}]}
+    {"about": "power", "what": "Each of their villages runs its own affairs, though there are Sea Folk governors over them.", "basis": "book", "src": [{"book": "World"}]},
+    {"about": "customs", "what": "The Water Way teaches them to accept what is, and to frown on violence. This world, they hold, is only illusion.", "basis": "book", "src": [{"book": "TPoD", "ch": 1}, {"book": "World"}]},
+    {"about": "work", "what": "They make glass and pearls and the finest porcelain, and they farm, and keep sheep, goats and small cattle.", "basis": "book", "src": [{"book": "World"}, {"book": "TPoD", "ch": 1}, {"book": "Companion"}]},
+    {"about": "neighbours", "what": "They are fair and stocky, where the Sea Folk are dark and slender.", "basis": "book", "src": [{"book": "World"}, {"book": "TPoD", "ch": 1}]},
+    {"about": "neighbours", "what": "The Sea Folk live beside them, yet the Amayar seldom go to sea except for pearls and fish.", "basis": "book", "src": [{"book": "World"}, {"book": "Companion"}]}
   ],
   "above": [
     {"what": "Small fields, sheep and little spotted cattle inland.", "basis": "book", "src": [{"book": "World"}], "drawn": []},

@@ -35,10 +35,10 @@ export const furniture: Forms = {
   /** A stem with a bowl on it, for the middle of a basin. */
   'bowl-stem': form([7, 7, 7], (m, rich) => m.lathe(!rich ? [[1.6, 0], [0.7, 1.5], [0.75, 4], [3.4, 5.3], [0.6, 4.9], [0, 7]] : [[1.6, 0], [1.5, 0.9], [0.8, 1.4], [0.6, 2.8], [0.95, 3.5], [0.7, 4], [3.3, 5.1], [3.45, 5.4], [3.1, 5.4], [0.6, 4.8], [0.45, 6.3], [0.7, 6.7], [0, 7]], rich ? 16 : 8, !rich ? [0.95, 0.95, 0.72, 0.9, 1.05] : [0.9, 1.05, 0.95, 0.9, 1.05, 0.72, 1.1, 1.15, 0.8, 1, 1.05, 1.1]), { stretch: 1.5 }),
   /** Water that falls from its rim. */
-  'bowl-water': form([8, 5.6, 8], (m, rich) => { const n = rich ? 20 : 8; for (let i = 0; i < n; i++) { const a = (i / n) * TAU, w = (rich ? 0.3 : 0.5) * (TAU / n), p = (t: number, r: number, y: number): V => [r * Math.cos(t), y, r * Math.sin(t)]; const pts: [number, number][] = rich ? [[3.3, 5.45], [3.65, 5.2], [3.85, 3.4], [3.98, 0]] : [[3.3, 5.45], [3.98, 0]]; for (let k = 1; k < pts.length; k++) { const q = [p(a + w, ...pts[k]), p(a - w, ...pts[k]), p(a - w, ...pts[k - 1]), p(a + w, ...pts[k - 1])] as const; m.at(1.05 + 0.15 * (i % 2)).quad(q[0], q[1], q[2], q[3]).quad(q[3], q[2], q[1], q[0]); } } m.at(1).lathe([[3.1, 5.15], [0, 5.2]], rich ? 16 : 7); }, { stretch: 1.5, keep: 0.5 }),
+  'bowl-water': form([8, 5.6, 8], (m, rich) => { const n = rich ? 20 : 8; for (let i = 0; i < n; i++) { const a = (i / n) * TAU, w = (rich ? 0.3 : 0.5) * (TAU / n), p = (t: number, r: number, y: number): V => [r * Math.cos(t), y, r * Math.sin(t)]; const pts: [number, number][] = rich ? [[3.3, 5.45], [3.65, 5.2], [3.85, 3.4], [3.98, 0]] : [[3.3, 5.45], [3.98, 0]]; for (let k = 1; k < pts.length; k++) { const q = [p(a + w, ...pts[k]), p(a - w, ...pts[k]), p(a - w, ...pts[k - 1]), p(a + w, ...pts[k - 1])] as const; m.at(1.05 + 0.15 * (i % 2)).quad(q[0], q[1], q[2], q[3]).quad(q[2], q[1], q[0], q[3]); } } m.at(1).lathe([[3.1, 5.15], [0, 5.2]], rich ? 16 : 7); }, { stretch: 1.5, keep: 0.5 }),
   /** A small fountain on the wall of a house: a stone back, a trough, and a coping to stand a pot on. Its back is at z = 0. */
   'wall-fountain': form([7, 7.5, 3.8], (m, rich) => {
-    m.at(0.97).plate([[-2.6, -0.5], [2.6, -0.5], [2.6, 5.4], [1.7, 6.8], [0, 7.5], [-1.7, 6.8], [-2.6, 5.4]], 0, 0.5);
+    m.at(0.97).plate([[-2.6, -0.5], [2.6, -0.5], [2.6, 5.4], [1.7, 6.8], [0, 7.5], [-1.7, 6.8], [-2.6, 5.4]], 0, 0.5, true);
     if (rich) { m.at(1.1).plate([[-1.7, 2.6], [1.7, 2.6], [1.7, 5], [1.1, 6], [0, 6.5], [-1.1, 6], [-1.7, 5]], 0.5, 0.64).at(0.84).plate([[-1.35, 2.9], [1.35, 2.9], [1.35, 4.9], [0.85, 5.7], [0, 6.1], [-0.85, 5.7], [-1.35, 4.9]], 0.64, 0.66); }
     for (const [x0, z0, x1, z1] of [[-3.3, 3, 3.3, 3.5], [-3.3, 0, -2.8, 3], [2.8, 0, 3.3, 3]]) m.at(0.95).box(x0, -0.6, z0, x1, 2.2, z1, 'b').at(1.1).box(x0 - 0.15, 2.2, z0 === 0 ? 0 : z0 - 0.1, x1 + 0.15, 2.5, z1 + 0.15);
   }),
@@ -117,19 +117,19 @@ export const furniture: Forms = {
   'sentry-box': form([5, 11, 4.6], (m, rich) => {
     m.at(0.95).box(-2, -0.4, -1.9, -1.8, 8, 1.9, 'b').box(1.8, -0.4, -1.9, 2, 8, 1.9, 'b').at(0.6).box(-1.8, -0.4, -1.9, 1.8, 8, -1.7, 'bk').at(0.9).quad([2, -0.4, -1.9], [-2, -0.4, -1.9], [-2, 8, -1.9], [2, 8, -1.9]);
     m.at(0.97).plate([[-1.8, 7], [1.8, 7], [1.8, 8], [-1.8, 8]], 1.6, 1.9); if (rich) for (let i = 0; i < 4; i++) for (const s of [-1, 1]) m.at(0.75).box(s * 2.02 - 0.03, 0, -1.6 + i * 1, s * 2.02 + 0.03, 7.9, -1.5 + i * 1);
-    const t: V = [0, 11, 0], p = [[-2.5, 7.9, 2.3], [2.5, 7.9, 2.3], [2.5, 7.9, -2.3], [-2.5, 7.9, -2.3]] as V[]; for (let i = 0; i < 4; i++) m.at(i % 2 ? 0.8 : 0.92).tri(p[i], p[(i + 1) % 4], t); m.at(0.5).quad(p[3], p[2], p[1], p[0]);
+    const t: V = [0, 11, 0], p = [[-2.5, 7.9, 2.3], [2.5, 7.9, 2.3], [2.5, 7.9, -2.3], [-2.5, 7.9, -2.3]] as V[]; for (let i = 0; i < 4; i++) m.at(i % 2 ? 0.8 : 0.92).tri(p[i], p[(i + 1) % 4], t); m.at(0.5).quad(p[2], p[1], p[0], p[3]);
   }),
   /** Halberds in a stand. */
   'pole-rack': form([6, 9.4, 1.8], (m, rich) => { for (const x of [-2.7, 2.7]) m.at(0.8).box(x - 0.16, -0.3, -0.5, x + 0.16, 4.4, 0.5, 'b'); for (const y of [0.9, 4]) m.at(0.85).beam([-2.9, y, 0], [2.9, y, 0], 0.28, 0.24); const n = rich ? 6 : 4; for (let i = 0; i < n; i++) { const x = -2.2 + (i * 4.4) / (n - 1); m.at(1).beam([x, 0, 0.5], [x, rich ? 8 : 9.4, rich ? -0.1 : -0.2], 0.14, 0.14, false); if (rich) m.at(1.7).beam([x, 7.9, -0.1], [x, 9.4, -0.2], 0.1, 0.2); if (rich) m.plate([[x + 0.05, 7.3], [x + 0.8, 7.1], [x + 0.9, 8.1], [x + 0.05, 7.9]], -0.16, -0.06); } }),
   /** A chair to be carried in, closed, with doors and a curtained window. Its poles lie beside it in their loops. People carry it along z. */
   'sedan-chair': form([3.4, 6.4, 3.8], (m, rich) => {
     m.at(0.98).box(-1.45, 0.5, -1.6, 1.45, 5.2, 1.6, 't'); for (const x of [-1.25, 1.25]) for (const z of [-1.4, 1.4]) m.at(0.7).box(x - 0.15, 0, z - 0.15, x + 0.15, 0.5, z + 0.15, 'tb');
-    const p = [[-1.65, 5.15, 1.8], [1.65, 5.15, 1.8], [1.65, 5.15, -1.8], [-1.65, 5.15, -1.8]] as V[], q = [[-0.9, 6.1, 1], [0.9, 6.1, 1], [0.9, 6.1, -1], [-0.9, 6.1, -1]] as V[]; for (let i = 0; i < 4; i++) m.at(0.86).quad(p[i], p[(i + 1) % 4], q[(i + 1) % 4], q[i]); m.at(1.1).quad(q[0], q[1], q[2], q[3]).at(0.5).quad(p[3], p[2], p[1], p[0]);
+    const p = [[-1.65, 5.15, 1.8], [1.65, 5.15, 1.8], [1.65, 5.15, -1.8], [-1.65, 5.15, -1.8]] as V[], q = [[-0.9, 6.1, 1], [0.9, 6.1, 1], [0.9, 6.1, -1], [-0.9, 6.1, -1]] as V[]; for (let i = 0; i < 4; i++) m.at(0.86).quad(p[i], p[(i + 1) % 4], q[(i + 1) % 4], q[i]); m.at(1.1).quad(q[0], q[1], q[2], q[3]).at(0.5).quad(p[2], p[1], p[0], p[3]);
     if (rich) for (const s of [-1, 1]) for (const [z0, z1, y0, y1, t] of [[-1.35, 1.35, 0.7, 2.9, 0.84], [-1.35, 1.35, 3.1, 4.95, 1.14]]) { const x = s * 1.5; m.at(t).box(Math.min(x, x - s * 0.06), y0, z0, Math.max(x, x - s * 0.06), y1, z1); }
   }),
   /** The dark of its windows, its gilt, and its poles, each with its own material. */
   'chair-curtains': form([3.2, 1.7, 2.3], (m, rich) => { for (const s of [-1, 1]) { const n = rich ? 7 : 1; for (let i = 0; i < n; i++) m.at(i % 2 ? 0.8 : 1.05).box(s * 1.56 - 0.03, 0, -1.1 + (i * 2.2) / n, s * 1.56 + 0.03, 1.6, -1.1 + ((i + 1) * 2.2) / n); } }, { keep: 0.5 }),
   /** The small stiff flag of a House, for a corner of a chair. */
-  'house-pennant': form([1.6, 3.6, 0.2], (m) => { m.at(0.6).beam([0, -1, 0], [0, 2.6, 0], 0.07, 0.07).at(1.1).plate([[0.03, 1.3], [1.5, 1.6], [1, 1.95], [1.5, 2.3], [0.03, 2.5]], -0.02, 0.02); }),
+  'house-pennant': form([1.6, 3.6, 0.2], (m) => { m.at(0.6).beam([0, -1, 0], [0, 2.6, 0], 0.07, 0.07).at(1.1).plate([[0.03, 1.3], [1.5, 1.6], [1, 1.95], [1.5, 2.3], [0.03, 2.5]], -0.02, 0.02, true); }),
   'chair-poles': form([4.2, 0.4, 13], (m) => { for (const s of [-1, 1]) m.at(0.95).beam([s * 1.85, 0.2, -6.5], [s * 1.85, 0.2, 6.5], 0.24, 0.24); }),
 };
