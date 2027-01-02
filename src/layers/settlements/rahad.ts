@@ -50,6 +50,8 @@ export function* rahad(b: Builder, kit: Kit, look: Look, at: P2, seed: number): 
     for (let t = from; t <= end; t += 50) { const [u, v] = spotOf(t), p = spot(u, v); if (inside(u, v) && !blocked(...p)) run.push(p); else { lay(run, line); run = []; } }
     lay(run, line);
   };
+  // Its own ground, so that nobody plants trees or lays grass there. It is taken once the houses stand.
+  const taken = (line: Line, up: boolean) => { const from = up ? 0 : -HALF, end = up ? BACK * 1.15 : HALF, wide = line.canal ? CANAL + 22 : LANE; for (let t = from; t <= end; t += 24) { const [u, v] = up ? [line.at, t] : [t, line.at]; if (inside(u, v)) b.ground.take(...spot(u, v), 26, wide, turnAt(u, v) + (up ? Math.PI / 2 : 0)); } };
   for (const l of ups) draw(l, (t) => [l.at, t], 0, BACK * 1.15);
   for (const l of alongs) draw(l, (t) => [t, l.at], -HALF * 1.1, HALF * 1.1);
   yield;
@@ -80,6 +82,8 @@ export function* rahad(b: Builder, kit: Kit, look: Look, at: P2, seed: number): 
   }
   yield;
 
+  for (const l of ups) taken(l, true);
+  for (const l of alongs) taken(l, false);
   // Bridges, wherever a street meets a canal, and low walls of stone along the water.
   const bridge = made((r) => { r.put('span', 'stone', 0, 0, 0, { size: [58.5, 9.2, 13], seen: 0, shade: 0.72 }); for (const s of [-1, 1]) r.put('rail-broken', 'stone', 0, 0, s * 5.7, { size: [58.5, 9.2, 1.1], seen: 0, shade: 0.72 }); });
   const dry = (u: number, v: number) => inside(u, v) && !blocked(...spot(u, v));
