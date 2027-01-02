@@ -66,7 +66,7 @@ MOVE = {
     "stedding-qichen": ([770, 700], "North end of the Spine."), "stedding-sanshen": ([785, 640], "North end of the Spine, apart from Qichen."),
     "stedding-taijing": ([632, -985], "In the southern Spine."), "stedding-kolomon": ([645, -1060], "Between Taijing and Daiting."), "stedding-daiting": ([655, -1180], "North of Shangtai."),
     "stedding-cantoine": ([570, -985], "West of Taijing, north of the Iralell."), "stedding-shangtai": ([652, -1262], "East side of the Spine, level with Haddon Mirk."), "stedding-shangtai-waygate": ([652.8, -1260.7], "Just outside the stedding."),
-    "tsofu-waygate": ([288.5, -344], "Just outside the stedding."), "jangai-pass": ([738, -110], "Just south of Kinslayer's Dagger."),
+    "caemlyn-waygate": ([-237.4, -737.8], "In the New City, which has grown over the old Ogier grove outside the walls of the Inner City. Which part of the New City is a guess.", 3), "tsofu-waygate": ([288.5, -344], "Just outside the stedding."), "jangai-pass": ([738, -110], "Just south of Kinslayer's Dagger."),
     "chaendaer": ([1011.4, -268.9], "The mountain on the west side of Rhuidean's valley. Rand walks down from it to the city in the later part of an afternoon.", 15), "imre-stand": ([985, -238], "A day by wagon north-west of Rhuidean."),
     "cold-rocks-hold": ([862, -84], "Twelve days by wagon north-west of Rhuidean."), "comarda-hold": ([845, -60], "North-west of Cold Rocks."),
     # The west and the south
@@ -625,12 +625,12 @@ FILLS = {
          "The books give broad avenues, crowded side streets and buildings in the shapes of waves and birds, but not where the houses are.", None),
     ],
     "caemlyn": [
-        ("The exact line of the wall, the side streets, every house, and where each gate stands. Gates are where this map's roads arrive, so there is one more than the sources show.",
-         "The sources give the general form, the named gates, the boulevards and the Inner City.", None),
-        ("The farmland, orchards and villages inside the wall, between crowded quarters along the boulevards.",
-         "The sources give a wall of more than 24 miles round 300,000 people. That is far more land than their houses fill, and Constantinople too kept fields and pasture between its inner and outer walls.",
-         {"work": "History of Urbanization and the Missing Ecology", "author": "Thomas Elmqvist, Charles L. Redman, Stephan Barthel and Robert Costanza", "note": "Box 2.1, the green common between the walls of Constantinople",
-          "url": "https://www.robertcostanza.com/wp-content/uploads/2017/02/2013_Elmquist_et-al._CBO_Chapter2.pdf"}),
+        ("The exact line of the walls, every side street and house, the hills' exact heights, and where each gate stands. Gates are where this map's roads arrive.",
+         "The sources give a great circle of wall, five gates, boulevards that all lead to the Inner City, a New City whose streets run every which way, and an Inner City on the hills in the middle whose streets curve with the land and wind in on the Palace.", None),
+        ("The large walled gardens, yards and orchards behind the houses, the parks of the New City, and the green belt inside the wall.",
+         "The sources give a wall of more than 24 miles round 300,000 people, which is more land than their houses would fill, and call the city crowded all the same. So the streets are built up, and the spare ground lies behind the houses and along the wall.", None),
+        ("The course of the main street from the New City to the Palace, and the open slope that keeps it in view from the garden wall.",
+         "Rand, on the garden wall, sees the procession round a last curve and go in at the Palace gate. The books say that the Inner City was laid out for such views, and that what stands in them is low.", None),
     ],
     "cairhien-city": [
         ("The width of the streets and blocks, and how the Sun Palace steps up to its middle. The city is drawn on level ground.",

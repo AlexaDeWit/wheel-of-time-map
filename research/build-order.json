@@ -111,7 +111,7 @@
        {"id": "bellon-ford-inn", "value": 2, "unique": 0},
        {"id": "golden-head", "value": 2, "unique": 0},
        {"id": "oak-and-thorn", "value": 2, "unique": 0}]},
-    {"people": "andoran", "value": 412,
+    {"people": "andoran", "value": 423,
      "new_parts": ["barn-door", "dormer", "fence", "hedge", "gate", "trough", "hitchpost", "sign", "haystack", "coppice"],
      "have": ["brick", "ashlar", "plaster", "timber", "thatch", "tiles", "slates", "door", "double-door", "window", "shutters", "chimney", "steps", "balcony", "well", "lantern"],
      "buildings": [
@@ -120,6 +120,7 @@
        {"id": "crown-of-roses", "value": 15, "unique": 0},
        {"id": "culains-hound", "value": 14, "unique": 0},
        {"id": "lady-shiaines-house", "value": 12, "unique": 0},
+       {"id": "caemlyn-waygate-cellar", "value": 11, "unique": 0},
        {"id": "good-queens-justice", "value": 11, "unique": 0},
        {"id": "andor-road-farm", "value": 10, "unique": 0},
        {"id": "queens-blessing", "value": 30, "unique": 2},
