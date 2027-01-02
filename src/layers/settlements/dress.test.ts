@@ -61,3 +61,10 @@ it.each(PEOPLES)('the plain houses among those of %s are of the same stuff', (pe
   for (const m of roof!) expect(own.some((h) => h.roofs.includes(m)), m).toBe(true);
   if (pitch) { expect(pitch).toBeGreaterThanOrEqual(Math.min(...own.map((h) => (h.pitch ?? [0.72])[0]))); expect(pitch).toBeLessThanOrEqual(Math.max(...own.map((h) => (h.pitch ?? [0, 0.88])[1]))); }
 });
+it('leaves no smith at work in a town that has emptied, and no hall on posts where the fire has been', () => {
+  const town = (when: Parameters<typeof at>) => lay(place('saldaean', 'city', 'maradon'), at(...when)), emptied = town(['ToM', 20]), whole = lay(place('saldaean', 'city', 'maradon'));
+  expect(whole.homes.some((h) => h.trade)).toBe(true);
+  for (const t of [emptied, town(['ToM', 57])]) if (t.empty) expect(t.homes.some((h) => h.trade)).toBe(false);
+  expect(town(['ToM', 57]).empty).toBe(true);
+  expect(town(['ToM', 57]).homes.some((h) => h.was && h.hall)).toBe(false);
+});
