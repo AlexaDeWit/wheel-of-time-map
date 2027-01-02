@@ -83,6 +83,7 @@ export const keep: Building = {
     for (const x of [-58, 58]) front.front.put('archers-balcony', 'stone', x, 27, 0);
     front.front.put('archway', 'stone', 0, 0, -1, { size: [18, 23, undefined] }).put('flat-wall', 'stone', 0, 0, 0.5, { size: [11.4, 17.4, undefined], shade: 0.9 }).put('hall-door', 'wood', 0, 1.1, 0.7, { size: [6.6, 9.6, undefined] });
     stones(front.front, 'stone', 17.8, 31, 23);
+    main.from(-100, 0, 27, Math.PI / 2).put('archers-balcony', 'stone', 0, 11, 0); // off the infirmary
     front.back.put('hall-door', 'wood', -10, 1.1, 0.6, { size: [5.2, 8.7, undefined] }).put('steps', 'stone', -10, 0, 0.6, { size: [6, 1.1, 3] }).put('arrowslit', 'stone', -28.4, 56 * 0.32, 0.2);
     front.front.put('steps', 'stone', 0, 0, 0.6, { size: [6.7, 1.1, 3] }); for (const s of [-1, 1]) lamp(front.front, s * 11, 9, 0.2);
     hawkBanner(front.front, 0, 26, 0.5, 1.45);

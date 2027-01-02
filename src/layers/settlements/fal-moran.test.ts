@@ -21,6 +21,10 @@ describe('the capital of Shienar', () => {
       expect(long / Math.hypot(a[0] - b[0], a[1] - b[1])).toBeGreaterThan(1.15);
     }
   });
+  it('ends a road that has no avenue of its own at the inner wall', () => {
+    const crowded = planTown(place, { roads: [0.3, 0.9, 1.5, 2.9, -1.1], blocked: () => false });
+    for (const { pts, width } of crowded.streets) if (width >= 40) for (const [x, z] of pts) expect(Math.abs(x - palace.x) > 350 || Math.abs(z - palace.z) > 300).toBe(true);
+  });
   it('builds no house where the palace stands', () => {
     const inside = town.homes.filter((h) => Math.abs(h.x - palace.x) < 340 && Math.abs(h.z - palace.z) < 290);
     expect(inside).toEqual([]);

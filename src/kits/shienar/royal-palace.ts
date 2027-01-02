@@ -16,7 +16,7 @@ export const palace: Building = {
   says: [
     { what: 'King Easar’s palace stands in Fal Moran, and its women have quarters of their own.', basis: 'book', src: [{ book: 'NS', ch: 22 }, { book: 'TGH', ch: 9 }] },
     { what: 'It is built for war, like every great house in Shienar: a towered wall, slits for windows, and iron on the gates.', basis: 'inferred', src: [{ book: 'EotW', ch: 46 }, { book: 'TGH', ch: 5 }], why: 'The keep of Fal Dara is like that down to its gardens, and the Blight is no further from the King’s mind than from Lord Agelmar’s.' },
-    { what: 'A great keep that narrows with each storey, under steep skirts of shingle.', basis: 'guess', why: 'Nobody describes the palace. Lords of castle towns from Poland to Japan raised the seat of their power over the roofs around it, so that the whole country could see it.' },
+    { what: 'A great keep that narrows with each storey, under steep skirts of shingle.', basis: 'guess', why: 'Nobody describes the palace. The great castles of Japan rose in steps like these, high over the roofs of their towns.' },
     { what: 'A tower with a mirror and a cup for a beacon fire, which passes on warnings from the north.', basis: 'guess', why: 'The towers on the Border send such signals (EotW 48). Somebody has to read them in the capital.' },
     { what: 'The plan, all sizes, the audience hall on the west side and the stables on the east.', basis: 'guess', why: 'The books give none of it.' },
   ],

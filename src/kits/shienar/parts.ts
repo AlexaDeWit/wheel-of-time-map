@@ -71,7 +71,6 @@ export const mine: Forms = {
     },
     plain: (m) => { for (const x of [-5.5, 0, 5.5]) m.at(0.88).box(x - 0.8, 0, 0, x + 0.8, 1.6, 1.8, 'ktb').box(x - 0.8, 1.6, 0, x + 0.8, 3.2, 3.8, 'kt'); m.at(1).box(-7.1, 3.2, 0, 7.1, 7.2, 5.3, 'k').quad([-6.4, 7.2, 0.1], [-6.4, 7.2, 4], [-6.4, 10.4, 4], [-6.4, 10.4, 0.1]).quad([6.4, 7.2, 4], [6.4, 7.2, 0.1], [6.4, 10.4, 0.1], [6.4, 10.4, 4]); for (let i = 0; i < 4; i++) { const x = -5.25 + i * 3.5; m.at(1.02).box(x - 1.15, 7.2, 4, x + 1.15, 10.7, 5.2, 'bk'); } },
   },
-  /** A long flag at a masthead. Pole and cloth are parts of their own. */
   /** A round of bound straw on a stand of three legs, to shoot at, with a few arrows left in it. */
   'archery-butt': {
     size: [4.4, 5.6, 3.4], stretch: 1.4,
@@ -84,6 +83,7 @@ export const mine: Forms = {
     },
     plain: (m) => { m.at(0.98).box(-1.9, 1.3, -0.3, 1.9, 5.3, 0.35); for (const s of [-1, 1]) m.at(0.55).beam([s * 0.4, 5.5, -0.42], [s * 1.9, 0, 0.5], 0.24, 0.24); m.beam([0, 5.5, -0.5], [0, 0, -2.6], 0.24, 0.24); },
   },
+  /** A long flag at a masthead. Pole and cloth are parts of their own. */
   pole: { size: [0.7, 22, 0.7], stretch: 1.6, fine: (m) => m.at(0.9).lathe([[0.3, -1], [0.17, 21], [0.34, 21.4], [0, 22]], 6), plain: (m) => m.at(0.9).lathe([[0.3, -1], [0.17, 21.5], [0, 22]], 4) },
   /** Plain cloth that hangs down a wall from a rod. */
   banner: {

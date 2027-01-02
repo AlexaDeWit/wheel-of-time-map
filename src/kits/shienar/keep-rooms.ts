@@ -153,7 +153,7 @@ function men(r: Rooms, f: Fires, now: number) {
   const i = r.on('infirmary'); for (let k = 0; k < 6; k++) { const x = -86 + k * 7; i.from(x, 0, 6.8, TO.back).put('stove-bed', TILED, 0, 0, 3.6, { shade: 1.05 }).put('bedding', LINEN, 0, 1.6, 3.55, { size: [4.2, 1.3, 6.5] }); if (k < 5) i.put('stool', 'wood', x + 3.5, 0, 8.6); }
   i.put('trestle-table', 'wood', -77, 0, 28.6, { size: [8, undefined, 2.8], shade: 1.1 }); for (const [x, part, mat] of [[-79.8, 'crock', WHITE], [-78.5, 'jar', GREEN], [-77.4, 'jar', NAVY], [-76, 'bowl', WHITE], [-74.6, 'pitcher-and-basin', WHITE]] as const) i.put(part, mat, x, 2.55, 28.6);
   i.put('shelves', 'wood', -58, 0, 31, { turn: Math.PI }).put('hung-herbs', 'leaf', -63, 8.4, 30.4).put('hung-herbs', CROPS[3], -61.6, 8.4, 30.4); for (const x of [-59, -58, -57]) for (const y of [1.7, 3.2, 4.7]) i.put('jar', [WHITE, GREEN, `wall|${Biome.Rock}`][Math.round(-x + y) % 3] as Mat, x, y, 30.5);
-  for (const t of [13.6, 24.6]) { const a = i.from(-97, 0, t, TO.west); a.put('archway', 'stone', 0, 0, -1, { size: [9.4, 12, undefined], shade: 1.06 }).put('door-strapped', 'wood', 0, 0, 0.05, { size: [4, 7.4, undefined] }); } // to the healers' own rooms
+  slit(r, -98.5, 19, Q, { y: UP[0] + 0.6, h: 8.4 }, 6.4); f.light(-92, UP[0] + 7, 19, 2.2); // out to an archers' balcony
   for (const x of [-82.5, -68.5, -54.5]) f.sconce(i, x, 6.8, TO.back, UP[0], 1.7, 7.4); f.sconce(i, -72, 31, TO.front, UP[0], 2); f.sconce(i, -52, 31, TO.front, UP[0], 2);
 }
 
@@ -243,7 +243,7 @@ function women(r: Rooms, f: Fires, now: number) {
   const b = r.on('hers'); windows('hers', [-51.3], `sail|${Biome.Beach}`); bed(b, -163, -46, TO.front, `sail|${Biome.Ocean}`); b.put('round-table', 'wood', -167.2, 0, -47.6, { size: [2.4, 2.4, 2.4] }).put('bowl', WHITE, -167.7, 2.4, -47.6).put('morningstars', LINEN, -167.7, 2.5, -47.6); f.lamp(b, -166.7, 2.4, -47.4, y, 1.8);
   b.put('rug', RED, -169.4, 0, -52.4, { size: [7, undefined, 5] }).put('high-chair', 'wood', -170, 0, -51, { turn: -2.4, shade: 1.1 }).put('wardrobe', 'wood', -176.5, 0, -50.4, { turn: TO.west, shade: 1.05 }); for (const x of [-171.6, -156.4]) b.from(x, 0, -46, TO.front).put('battle-cloth', `sail|${Biome.Ocean}`, 0, 3, 0.06, { size: [4.4, 6.4, 0.1] }).put('battle-peaks', `sail|${Biome.Forest}`, 0, 3, 0.08, { size: [4.4, 6.4, undefined] }).put('box', LINEN, 0, 3.8, 0.2, { size: [0.6, 4, 0.03] }); f.sconce(b, -160, -57.4, TO.back, y, 1.2);
 
-  r.room({ id: 'amalisa', name: 'Lady Amalisa’s rooms', part: 'amalisa', spot: [-185, -88, -Q], x: east, z: [-109.5, -79.6], y: WOMEN, floor: flags, walls: kind, ceiling: beams }); way(r, -187.7, -88, Q, y, 4.4, 8);
+  r.room({ id: 'amalisa', name: 'A hearth among layered carpets', part: 'amalisa', spot: [-185, -88, -Q], x: east, z: [-109.5, -79.6], y: WOMEN, floor: flags, walls: kind, ceiling: beams }); way(r, -187.7, -88, Q, y, 4.4, 8);
   const a = r.on('amalisa'); windows('amalisa', [-84.7, -101.3], GOLD); f.hearth(a, 'great-hearth', -170, -109.5, TO.back, y, 4.6, [14, 10, 3.6]);
   carpet(a, -170, -95, 28, 22, RED, GOLD); carpet(a, -166, -99, 15, 10, NAVY, GOLD, 0.07); carpet(a, -177, -91, 11, 8, GREEN, GOLD, 0.07);
   for (const [i, [x, z, d]] of ([[-176.5, -101, 0.6], [-163.5, -101, -0.6], [-178.5, -94.5, 1.3], [-161, -94.5, -1.3], [-171, -89, 2.9]] as const).entries()) a.put('high-chair', DARK, x, 0.1, z, { turn: Math.PI - d, shade: 1.05 }).put('box', [GOLD, RED, GREEN, NAVY, GOLD][i], x, 1.55, z, { size: [1.6, 0.28, 1.5], turn: Math.PI - d }); for (const [x, z, m] of [[-169, -96.5, GOLD], [-173.5, -97.5, GREEN], [-166.5, -93.5, RED]] as const) a.put('box', m, x, 0.12, z, { size: [2, 0.6, 2], turn: x });
@@ -253,31 +253,31 @@ function women(r: Rooms, f: Fires, now: number) {
   const n = r.on('anteroom'); windows('anteroom', [-118, -134.7], `sail|${Biome.Ocean}`); carpet(n, -170, -126.5, 30, 26, NAVY, GOLD); carpet(n, -172, -124, 16, 12, RED, GOLD, 0.07); carpet(n, -161, -131, 11, 9, GREEN, GOLD, 0.07); f.hearth(n, 'small-hearth', -172, -110.1, TO.front, y, now >= at('TGH', 4) && now < at('TGH', 5) ? 0 : 2.6);
   for (const [x, z, d] of [[-166, -117, 2.6], [-178, -117, 3.7], [-182, -135, 0.9], [-163, -126, -1.9]] as const) n.put('chair', DARK, x, 0.1, z, { turn: d, size: [1.9, 3.6, 1.8], shade: 1.1 }); for (const [x, z] of [[-172, -130], [-158.4, -138.8]] as const) { n.put('round-table', DARK, x, 0.1, z); n.put('books', NAVY, x + 0.3, 2.6, z, { size: [1.2, 0.8, 0.7] }); f.lamp(n, x - 0.9, 2.6, z, y, 1.8); } n.put('long-bench', DARK, -178, 0.1, -141, { size: [7, 1.6, 1.6] }).put('box', GOLD, -178, 1.72, -141, { size: [6.8, 0.25, 1.5] }); f.sconce(n, -187.4, -116, TO.west, y, 1.8); f.sconce(n, -187.4, -135, TO.west, y, 1.8);
 
-  // Where the Amyrlin Seat received them. The golden chest on the table went north with the hunt.
+  // Where the Amyrlin Seat received them. The golden chest is on the table for her audience alone: it goes back to Agelmar's strongroom, and is stolen from there.
   r.room({ id: 'amyrlin', name: 'The chambers kept for great guests', part: 'amyrlin', spot: [-170, -146, Math.PI], x: east, z: [-190, -143.6], y: WOMEN, floor: flags, walls: kind, ceiling: beams }); way(r, -170, -143.3, 0, y, 4.6, 8);
   const m = r.on('amyrlin'); windows('amyrlin', [-151.3, -168, -184.7], RED); carpet(m, -170, -166, 26, 34, `sail|${Biome.Ocean}`, GOLD); open(m, -165.2, -143.6, TO.front); f.hearth(m, 'great-hearth', -187.4, -168, TO.west, y, 4.6, [14, 10, 3.6]);
-  const table = m.from(-169, 0.07, -172); table.put('trestle-table', DARK, 0, 0, 0, { size: [9, 2.6, 4], shade: 1.1 }).put('high-chair', DARK, 0, 0, -3.8, { size: [2.8, 5.8, 2.5], shade: 1.1 }); f.lamp(table, 3.6, 2.6, -0.4, 0, 0); f.light(-165.6, y + 4.4, -170.6, 1.8); table.put('open-book', LINEN, -2.4, 2.6, -0.4, { turn: Math.PI }); if (now >= at('TGH', 4) && now < at('TGH', 9)) table.put('chest', GOLD, 0, 2.6, 0.3, { size: [2.2, 1.1, 1.5], shade: 1.1 });
+  const table = m.from(-169, 0.07, -172); table.put('trestle-table', DARK, 0, 0, 0, { size: [9, 2.6, 4], shade: 1.1 }).put('high-chair', DARK, 0, 0, -3.8, { size: [2.8, 5.8, 2.5], shade: 1.1 }); f.lamp(table, 3.6, 2.6, -0.4, 0, 0); f.light(-165.6, y + 4.4, -170.6, 1.8); table.put('open-book', LINEN, -2.4, 2.6, -0.4, { turn: Math.PI }); if (now >= at('TGH', 4) && now < at('TGH', 5)) table.put('chest', GOLD, 0, 2.6, 0.3, { size: [2.2, 1.1, 1.5], shade: 1.1 });
   for (const s of [-1, 1]) m.put('chair', DARK, -169 + s * 9, 0.07, -158, { turn: Math.PI + s * 0.5, size: [1.9, 3.6, 1.8] }); hanging(m, -170, -190, TO.back, GREEN, GOLD, 12, 9.6, 2.4); f.sconce(m, -180, -190, TO.back, y, 2); f.sconce(m, -160, -190, TO.back, y, 2); f.sconce(m, -187.4, -152, TO.west, y, 2); f.sconce(m, -157, -143.6, TO.front, y, 1.6); screen(m, -182, -146.4, TO.front, PALE, NAVY);
 }
 
 export const inside: Inside = {
-  turns: [RIDES, HOME, at('TGH', 4), at('TGH', 5), RAID, at('TGH', 9), SCRUBBED, LEFT],
+  turns: [RIDES, HOME, at('TGH', 4), at('TGH', 5), RAID, SCRUBBED, LEFT],
   says: [
     { what: 'Stone corridors, smooth-walled and draughty, have a few simple tapestries and long painted screens with hunts and battles on the silk.', basis: 'book', src: [{ book: 'EotW', ch: 46 }, { book: 'TGH', ch: 2 }] },
     { what: 'Broad stairs, where twenty men could climb side by side, lead to the men’s apartments and their wide doors bound with iron.', basis: 'book', src: [{ book: 'TGH', ch: 2 }] },
-    { what: 'Lord Agelmar’s study is as warlike as the rest: arrowslits, a strapped door, a littered table, one chest and a few chairs. A battle against Trollocs in a mountain pass fills one wall.', basis: 'book', src: [{ book: 'EotW', ch: 46 }] },
+    { what: 'Lord Agelmar’s study is as warlike as the rest: arrowslits, a strapped door, a chest, a littered table and hardly a chair to spare. A battle against Trollocs in a mountain pass fills one wall.', basis: 'book', src: [{ book: 'EotW', ch: 46 }] },
     { what: 'On one of his racks are a two-handed sword, a broadsword, a mace and a kite-shaped shield with three foxes, and on the other a whole suit of armour. Both are empty while he rides to Tarwin’s Gap.', basis: 'book', src: [{ book: 'EotW', ch: 46 }, { book: 'EotW', ch: 53 }] },
     { what: 'The table in the bare dining chamber is twelve of Rand’s strides long, with a wide fireplace at the end of the room.', basis: 'book', src: [{ book: 'EotW', ch: 46 }, { book: 'EotW', ch: 47 }] },
     { what: 'Men’s rooms are bare. Their beds stand on tiled platforms with a small fire inside, which keeps them warm through a winter’s night.', basis: 'book', src: [{ book: 'TGH', ch: 2 }, { book: 'TGH', ch: 6 }] },
     { what: 'The baths have big tiled pools, and men and women of every rank share them.', basis: 'book', src: [{ book: 'TGH', ch: 2 }] },
     { what: 'In the women’s apartments there are carpets in layers, cushions, flowers, waterfalls on the tapestries and curtains beside the arrowslits, so that these look more like windows.', basis: 'book', src: [{ book: 'TGH', ch: 4 }, { book: 'TGH', ch: 6 }] },
-    { what: 'The infirmary is long and white-walled, with archways to the rooms of those who nurse the sick.', basis: 'book', src: [{ book: 'TGH', ch: 7 }] },
+    { what: 'The infirmary is long and white-walled, with beds down the side and daylight from an archers’ balcony at the end.', basis: 'book', src: [{ book: 'TGH', ch: 7 }] },
     { what: 'Rush torches light the storerooms deep below, with their grain sacks, racks of turnips and beets, wine, ale and salted beef.', basis: 'book', src: [{ book: 'TGH', ch: 3 }] },
     { what: 'The cells are under the women’s apartments. A guardroom strewn with straw leads to a wide hall with iron grilles on either side.', basis: 'book', src: [{ book: 'TGH', ch: 3 }] },
-    { what: 'After the Trollocs’ raid its walls are daubed with lines in blood.', basis: 'book', src: [{ book: 'TGH', ch: 6 }] },
+    { what: 'After the Trollocs’ raid the walls of the guardroom are daubed with lines in blood.', basis: 'book', src: [{ book: 'TGH', ch: 6 }] },
     { what: 'Somebody scrubs the walls once the hunt for the Horn has left.', basis: 'guess', why: 'The books never return to the cells.' },
     { what: 'Nothing burns in there any more once Fal Dara is given up.', basis: 'inferred', src: [{ book: 'AMoL', ch: 13 }], why: 'Everybody has gone south.' },
-    { what: 'Which room lies where, how large each is, the kitchen, the soldiers’ sleeping hall and the covered way between the two apartments.', basis: 'guess', why: 'The books tell what the rooms hold, and hardly ever how one gets from one to the next.' },
+    { what: 'Which room lies where, how large each is, the infirmary’s remedies, the kitchen, the soldiers’ sleeping hall and the covered way between the two apartments.', basis: 'guess', why: 'The books tell what the rooms hold, and hardly ever how one gets from one to the next.' },
   ],
   build(r, now) { const f = new Fires(r, now < LEFT); hall(r, f); lords(r, f, now); men(r, f, now); court(r, f, now); below(r, f, now); women(r, f, now); },
 };

@@ -156,7 +156,7 @@ export function laid(c: Chart, all: number[]): Chart {
     met.add(road);
     a.pts = [gateAt(road), ...(c.quilt || c.bends ? a.pts.slice(1) : [[0, 0] as P2])];
   }
-  for (const road of roads) if (!met.has(road)) avenues.push({ pts: [gateAt(road), c.quilt && c.inner ? [c.inner.rx * 1.04 * Math.cos(road), c.inner.rz * 1.04 * Math.sin(road)] : [0, 0]], gate: true, width: 60 });
+  for (const road of roads) if (!met.has(road)) avenues.push({ pts: [gateAt(road), (c.quilt || c.bends) && c.inner ? [c.inner.rx * 1.04 * Math.cos(road), c.inner.rz * 1.04 * Math.sin(road)] : [0, 0]], gate: true, width: 60 });
   if (c.quilt || c.bends) for (const a of avenues) a.pts = rounded(a.pts, 0.004) as P2[];
   return {
     ...c, outline, avenues, palace: c.palace && spin(c.palace), squares: c.squares?.map((q) => ({ ...q, at: spin(q.at) })),
