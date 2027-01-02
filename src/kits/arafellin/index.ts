@@ -6,8 +6,10 @@ import { range } from './own/range';
 import { parts } from './parts';
 import { silverwall } from './silverwall';
 import { cottage } from './tifans-well';
+import { signals } from '../borderland/signal-parts';
+import { signal } from './signal-tower';
 import { bellTower } from './bell-tower';
 import { SILVER, STONE, YELLOW } from './stuffs';
 
-const kit: CultureKit = { id: 'arafellin', name: 'Arafel', people: 'arafellin', lasts: ['stone', STONE, YELLOW, SILVER], parts: { ...parts, ...ownParts }, houses: [...houses, ...range], buildings: [silverwall, cottage, bellTower] };
+const kit: CultureKit = { id: 'arafellin', name: 'Arafel', people: 'arafellin', lasts: ['stone', STONE, YELLOW, SILVER], parts: { ...parts, ...signals, ...ownParts }, houses: [...houses, ...range], buildings: [silverwall, cottage, bellTower, signal] };
 export default kit;

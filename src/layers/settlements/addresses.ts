@@ -44,7 +44,7 @@ export const ADDRESS: Record<string, Address> = {
   // Maradon.
   'cordamora-palace': { at: [0, 0], instead: 'keep' }, 'torkumens-house': { at: [0.1, -0.75] }, 'maradon-council-hall': { at: [-0.1, -0.65] }, 'maradon-avenue': { at: [0.6, 0] }, 'maradon-hill-fort': { at: [0, -1.25] },
   'royal-palace-fal-moran': { at: [0, 0], turn: 0, instead: 'keep' },
-  'fal-dara-keep': { at: [0, 0], turn: 0, instead: 'keep' }, 'heeth-tower': { at: [0, 0], instead: 'keep' }, 'silverwall-keeps': { at: [0, 0], instead: 'keep' }, 'shol-arbela-bell-tower': { times: 9, instead: 'bells' },
+  'fal-dara-keep': { at: [0, 0], turn: 0, instead: 'keep' }, 'heeth-tower': { at: [0, 0], turn: 0, instead: 'keep', seat: true }, 'silverwall-keeps': { at: [0, 0], instead: 'keep' }, 'shol-arbela-bell-tower': { times: 9, instead: 'bells' },
   // Tar Valon: what belongs to sailors and grain near Southharbor (TDR 30 to 32). Its own plan puts all of them on lanes. The other sides are guesses.
   'woman-of-tanchico': { at: [0.03, 0.72] }, 'tremalking-splice': { at: [0.06, 0.74] }, 'great-fish-market': { at: [0.14, 0.56], seat: false },
   'blue-cat': { at: [0.1, -0.2], seat: false }, 'golden-birds-bank': { at: [0.13, 0.05] }, 'kandori-guild-hall': { at: [-0.1, 0.12], seat: false }, 'upriver-run': { at: [-0.05, -0.62] },
@@ -64,6 +64,7 @@ export const ADDRESS: Record<string, Address> = {
 
 /** Buildings that no town shows yet, and why. */
 export const LEFT_OUT: Record<string, readonly string[]> = {
+  'stands on its own hill, far from the place that its book tells of: see signal-places.ts': ['shienar-signal-tower', 'kandor-signal-tower', 'arafel-signal-tower', 'saldaea-signal-tower'],
   'is a corner of the wall that the town draws itself': ['cairhien-walls'],
   'is laid out with the harbour: see works.ts': ['tear-docks', 'tear-shipyards', 'illian-shipyards', 'illian-breakwater', 'illian-fishing-boats', 'illian-bumboats', 'bandar-eban-docks', 'falme-docks', 'watchers-towers', 'medo-docks', 'mayene-shipyard', 'cairhien-docks', 'tanchico-ring-fort', 'taren-ferry-landing', 'carysford-bridge', 'far-madding-bridge'],
   'is part of the bridges of Far Madding': ['far-madding-bridge-fort'],

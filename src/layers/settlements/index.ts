@@ -27,6 +27,7 @@ import { farmedOf, Tilth } from '../../farmland/tilth';
 import { bareFt, livedIn, suburbs, type Lived } from './lived';
 import { charts } from './charts';
 import { LONE } from './lone-places';
+import { towerPlaces } from './signal-places';
 import { Desk, type Job } from './desk';
 import type { CloseNumbers, DistrictNumbers, TownNumbers } from './draft';
 import { lookAt } from '../../story/towns';
@@ -560,7 +561,7 @@ const settlements: Layer = {
     const laid = padsOf(c.world);
     pads = [...laid.values()];
     models3d = places.flatMap((p) => (sizes.has(p.id) && !laid.has(p.landmark!) ? sizes.get(p.id)!.circles : []));
-    for (const known of places) {
+    for (const known of [...places, ...towerPlaces(c.terrain.elevFt)]) {
       const { from } = LONE[known.id] ?? {}, place: Place = from ? { ...known, pos: [known.pos[0] + from[0] / FEET_PER_MILE, known.pos[1] - from[1] / FEET_PER_MILE] } : known;
       const R = radiusFt(place), mine = sizes.get(place.id);
       // A model that is the whole place needs no town round it.

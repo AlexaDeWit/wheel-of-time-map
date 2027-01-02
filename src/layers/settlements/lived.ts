@@ -11,7 +11,7 @@ export const LEVELS = { none: 0, rare: 0.7, scattered: 1.8, regular: 3, dense: 4
 type Farms = keyof typeof LEVELS;
 interface Zone { id: string; farms: string; region?: string; place?: string; road?: string[]; miles?: number }
 
-const inRing = (ring: readonly XY[], x: number, y: number) => {
+export const inRing = (ring: readonly XY[], x: number, y: number) => {
   let odd = false;
   for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
     const [ax, ay] = ring[i], [bx, by] = ring[j];
