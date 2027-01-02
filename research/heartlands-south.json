@@ -3517,11 +3517,11 @@
      "dir": "E"
     }
    ],
-   "look": "The houses are built of stones that a river has rounded, and roofed with thatch. There are three inns, all of them stone. The streets are only earth.",
+   "look": "The forest has walked back into Salidar. Its houses were built of stones that a river had rounded, and trees now lean on their walls and stand between them, yet three stone inns still rise square along what used to be the street.",
    "landmarks": [
     {
      "name": "The Little Tower",
-     "look": "Former inn used as the rebel Aes Sedai's hall"
+     "look": "The largest of the three old inns"
     }
    ],
    "changes": [

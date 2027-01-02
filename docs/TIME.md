@@ -98,6 +98,8 @@ Give the place a subject of its own id in `changes.ts`, and say in `FATES` in `s
 
 Named buildings burn with their town by the same share, unless they have a subject of their own or stand in `OUTLASTS`. Walls, gates and bridges stay. A state `burnt` without a line in `FATES` is burnt to the ground.
 
+A dead village that comes back to life needs more than `FATES`: Salidar's (`src/layers/settlements/salidar.ts`) sets out the same plots at every date, and turns each house into a ruin until the sisters come. Draw the same random numbers on every path, or the houses move when the date does.
+
 Shares, smoke and how long it lasts are ours, and so is which houses burn, except in Malden and Whitebridge.
 
 ## What still needs a date
