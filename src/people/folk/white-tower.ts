@@ -11,7 +11,7 @@ const folk: Folk = {
   skin: ['skin2', 'skin3', 'skin1', 'skin4', 'skin5', 'skin2', 'skin6'], hair: ['hairdark', 'hairbrown', 'hairblack', 'hairlight', 'hairred', 'hairgold'],
   says: [
     book('Sisters, Accepted and novices come from every land.', 'NS 2', 'NS 3'),
-    inferred('They are only seen inside. The shawls, and the white dresses of the younger women, are with the people of Tar Valon.', 'Most of them seldom leave the Tower’s grounds.', 'NS 4'),
+    guess('They are only seen inside the Tower. The shawls, and the white dresses of the younger women, are with the people of Tar Valon.', 'The streets have people enough of their own.'),
   ],
   looks: [
     {

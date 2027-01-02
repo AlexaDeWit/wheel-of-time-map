@@ -93,7 +93,7 @@ export interface Figure {
   /** They go along with the one on that place in the list, so many feet behind: see Rooms.follows(). */
   after?: { who: number; behind: number };
 }
-export type FigureMore = Partial<Pick<Figure, 'seat' | 'when' | 'hours' | 'round' | 'dyes'>>;
+export type FigureMore = Partial<Pick<Figure, 'seat' | 'when' | 'hours' | 'round' | 'dyes'>> & { /** The height of what they stand on, if it isn't the room's floor, such as a gallery. */ y?: number };
 
 /** What a building is like within. What is in there may depend on the story's date: then `turns` has each date at which something changes, in order. */
 export interface Inside { says: readonly Say[]; turns?: readonly When[]; build(r: Rooms, now: When): void }
