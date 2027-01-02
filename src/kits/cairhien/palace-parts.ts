@@ -21,6 +21,18 @@ const palace = (rich: boolean) => (m: Model) => {
   if (rich) for (let i = 0; i < 12; i++) { const x = -r + (i + 0.5) * (BAY.w / 12); m.at(1.25); slab(m, flat, x - 1.1, 52.2, x + 1.1, 53.6, 0, 1.7, false); }
 };
 
+/** A street's stair up one step of the terraces, towards -z, in a cut between two walls that are as high as the ground above. */
+const STAIR = { w: 46.875, h: 20, half: 15, treads: 28 };
+const stair = (rich: boolean) => (m: Model) => {
+  const { w, h, half, treads } = STAIR, r = w / 2;
+  for (const s of [-1, 1]) {
+    const a = s < 0 ? -r : half, b = s < 0 ? -half : r;
+    m.at(0.97).box(a, -3, -r, b, h - 0.9, r, s < 0 ? 'bkr' : 'bkl').at(1.1).box(a - 0.01, h - 0.9, -r, b + 0.01, h + 0.6, r + 0.5, 'kblr');
+  }
+  if (!rich) { m.at(1).quad([-half, 0.5, r], [half, 0.5, r], [half, h + 0.2, -r], [-half, h + 0.2, -r]); return; }
+  for (let k = 0; k < treads; k++) { const y = ((k + 1) * h) / treads, z = r - (k * w) / treads, back = z - w / treads - 0.3; m.at(0.82 + 0.05 * chance(k, 1)).quad([-half, y - h / treads - 0.1, z], [half, y - h / treads - 0.1, z], [half, y, z], [-half, y, z]).at(1.05 + 0.06 * chance(k, 2)).quad([-half, y, z], [half, y, z], [half, y, back], [-half, y, back]); }
+};
+
 const RAMP = { w: 90, h: 22, d: 180 };
 /** A street that climbs to a gate between low walls: paved, up towards -z. */
 const ramp = (rich: boolean) => (m: Model) => {
@@ -41,6 +53,7 @@ const disc = (m: Model, x: number, y: number, r: number, t: number, n: number, z
 export const palaces: Forms = {
   'palace-bay': { size: [BAY.w, BAY.h, 2.7], stretch: [1.6, 1.65, 1.6], fine: palace(true), plain: palace(false) },
   'terrace-ramp': { size: [RAMP.w, RAMP.h, RAMP.d], stretch: [2.2, 2.5, 2.6], fine: ramp(true), plain: ramp(false) },
+  'street-stair': { size: [STAIR.w, STAIR.h, STAIR.w], stretch: 1.2, fine: stair(true), plain: stair(false) },
   /** A short slope up to a low terrace, for horses and carts. */
   'terrace-slope': { size: [20, 4, 26], stretch: 1.6, fine: (m) => { const n = 9; for (let j = 0; j < n; j++) { const z1 = 13 - (j * 26) / n, z0 = z1 - 26 / n, y = (z: number) => 4 * (0.5 - z / 26); for (let i = 0; i < 5; i++) m.at(0.94 + 0.12 * chance(i, j)).quad([-10 + i * 4, y(z1), z1], [-6 + i * 4, y(z1), z1], [-6 + i * 4, y(z0), z0], [-10 + i * 4, y(z0), z0]); } for (const s of [-1, 1]) m.at(0.96).box(s * 10 - 0.8, -1, -13, s * 10 + 0.8, 4.4, 0, 'bk').box(s * 10 - 0.8, -1, 0, s * 10 + 0.8, 2.4, 13, 'bk'); }, plain: (m) => { m.at(1).quad([-10, 0, 13], [10, 0, 13], [10, 4, -13], [-10, 4, -13]); for (const s of [-1, 1]) m.at(0.96).box(s * 10 - 0.8, -1, -13, s * 10 + 0.8, 4.4, 0, 'bk').box(s * 10 - 0.8, -1, 0, s * 10 + 0.8, 2.4, 13, 'bk'); } },
   /** The face of a terrace: great stones, leaning in by steps, under a flat coping. */
