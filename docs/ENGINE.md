@@ -166,6 +166,18 @@ They are written in TSL, three.js's shader language in TypeScript. There is no G
 - `worldAt()` is for patterns only: it runs on across the seam, so it isn't a position.
 - Materials write screen colours themselves, which saves a full-screen pass. To restyle, make a new material and dispose the old one.
 
+## Depth
+
+Two surfaces in one plane flicker: the graphics card can't tell which is in front, and bits of both show. Four rules keep that from happening. Only the first asks something of a builder.
+
+1. **What lies on the land is part of the land.** Roads, squares, yards, beds and lawns are painted by the ground's own shader (see below). Never lay a flat part on the ground.
+2. **Depth runs backwards**, from 1 near the eye to 0 far off, in 32-bit floats (`reversedDepthBuffer`). It then tells about a ten-millionth of the distance apart, near and far alike: a hundredth of an inch at a mile. The usual way round, seen from the street, it was a quarter of an inch at 1,000 ft and two feet at 2 miles. So a gap of a quarter of an inch holds as far as one can see it.
+3. **Where two things share a plane, the smaller one shows.** `solidMaterial()` brings each thing nearer by four millionths of its distance for every time its size halves. That is far less than a pixel, and comes out the same in every frame. Of two parts of a building that are within a halving of each other, the kind that the recipe put there later shows (`late` of a part, from `src/kits/late.ts`; about six kinds of one size are told apart, then it begins again). For an eye a few feet away that only works because a part keeps its place to a few millionths of a foot (`lost()` in `settlements/stock.ts`). Anything without a `place`, such as a landmark's own walls, lies behind, and two of those must be kept apart by hand.
+4. **Within one part of a kit, what was modelled later lies in front.** `setApart()` in `src/kits/flicker.ts` moves it out by a quarter of an inch when the shape is made. Ships and wagons are put through it too. Another sort of shape that is built from a `Model` needs the same call.
+
+- A sheet over the whole screen that stands behind everything takes `farthest()` for its `clip`. What the camera sees comes from `sightOf()` in `core/view.ts`: three.js's own sides of the view take depth the other way round.
+- `pull()` still brings water and lamplight nearer by a share of their distance, as they lie over ground that is drawn coarser far off.
+
 ## Water and roads in a style
 
 - `shade.water()` gets `s.shore` in **miles**, not samples: 0 at the shore, negative outwards. On a river it is the distance in from the nearer bank.

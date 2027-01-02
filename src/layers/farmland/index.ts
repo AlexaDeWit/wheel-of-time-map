@@ -2,7 +2,8 @@
 // grazing beasts. Where each thing stands hangs on the place alone (src/farmland/standing.ts), on the lines the ground shows.
 // The crops themselves grow in the undergrowth layer. A field's low things and its trees come separately, as trees show from farther off.
 // Each thing rises out of the ground at a distance that suits its height, when it is a few pixels tall, and then keeps its true size.
-import { Color, Frustum, Matrix4, Vector2, Vector3, Vector4, type BufferGeometry, type Material } from 'three/webgpu';
+import { Color, Frustum, Vector2, Vector3, Vector4, type BufferGeometry, type Material } from 'three/webgpu';
+import { sightOf } from '../../core/view';
 import { Loop, cos, float, int, length, min, renderGroup, select, sin, smoothstep, uniform, uniformArray, vec3 } from 'three/tsl';
 import { Biome, FEET_PER_MILE, type Ctx, type Layer, type Placing, type StylePack, type XY } from '../../contracts';
 import { deadline } from '../../core/motion';
@@ -65,7 +66,7 @@ const rooted = (pool: Picked): Placing => (p) => {
 let ctx: Ctx, pool: Picked, material: Material | undefined, shapes: BufferGeometry[] = [], stops: (() => void)[] = [], pads: Pad[] = [], fields: Fields, room: (p: XY, into: Room) => Room;
 const patches = new Map<string, Patch>(), squares = new Map<string, Patch[]>(), near: Room = { road: 0, water: 0, middle: 0 }, out = new Float32Array(HELD * FIELDS);
 let wanted: Patch[] = [], spot: XY = [Infinity, 0], height = 0;
-const view = new Matrix4(), frustum = new Frustum(), at = new Vector3();
+const frustum = new Frustum(), at = new Vector3();
 
 function dress(style: StylePack) {
   material?.dispose();
@@ -180,7 +181,7 @@ const farmland: Layer = {
     const { rows } = pool, eye = camera.position.y;
     space.toScene([px, py], 0, at);
     const ex = at.x - camera.position.x - px, ez = at.z - camera.position.z + py;
-    frustum.setFromProjectionMatrix(view.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+    sightOf(camera, frustum);
     let kinds = 0;
     for (const c of patches.values()) for (const slot of c.slots) {
       const o = slot * 4, on = Math.abs(eye - c.elev * FT * space.exaggeration) < reachOf(c.tall) + 0.1;
