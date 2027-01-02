@@ -4,7 +4,7 @@ import { FEET_PER_MILE, type Ctx, type Line } from '../../contracts';
 import type { Instances } from '../../core/shader';
 import { Course } from '../water/course';
 import { crossings } from './crossings';
-import { Ferries, ferriesAt } from './ferries';
+import { banksOf, Ferries, ferriesAt } from './ferries';
 
 const LAP = 21900, terrain = { elevFt: () => 500, onRefine: () => () => {} };
 const course = (type: Line['type'], width: number, ...at: [number, number][]) =>
@@ -22,6 +22,20 @@ it('runs a ferry over wide water only, and never beside a great bridge', () => {
 it('has one where masts must pass, though the water is narrow', () => {
   const [c] = meet(0.05), line = (id: string) => ({ id }) as Line;
   expect(ferriesAt({ world: world() }, [{ ...c, river: { line: line('river-mora') }, road: { line: line('borderlands-road') } } as unknown as typeof c])).toHaveLength(1);
+});
+
+it('puts both landings at the water, also where the river bends', () => {
+  const [c] = crossings([course('road', 0.01, [0, 0], [20, 0.5])], [course('river', 0.4, [10, 4], [10, 0.4], [10.8, -0.2], [14, -0.5])], LAP);
+  for (const s of banksOf(c, LAP)) {
+    const p = c.road.place(s);
+    let off = Infinity;
+    for (let d = 0; d < c.river.length; d += 0.002) { const r = c.river.place(d); off = Math.min(off, Math.hypot(r.x - p.x, r.y - p.y) - r.halfWidth); }
+    expect(Math.abs(off) * FEET_PER_MILE).toBeLessThan(30);
+  }
+});
+it('lets two roads share a landing', () => {
+  const [c] = meet(0.4);
+  expect(ferriesAt({ world: world() }, [c, { ...c, downstream: c.downstream + 0.02 }])).toHaveLength(1);
 });
 
 it('sets a jetty on each bank, reaching over the water just above it', () => {

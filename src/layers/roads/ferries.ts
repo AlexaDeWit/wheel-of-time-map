@@ -23,8 +23,27 @@ const BOAT: readonly Box[] = [
 /** Crossings that need a boat: water too wide for a plain bridge, or kept open for masts, with no great bridge of its own. */
 export function ferriesAt({ world }: Pick<Ctx, 'world'>, all: readonly Crossing[]): Crossing[] {
   const lap = world.meta.xMax - world.meta.xMin, pads = [...padsOf(world).values()], spans = world.places.filter((p) => p.landmark?.includes('bridge'));
-  return all.filter((c) => (c.span > WIDEST || isKeptOpen(c)) && !isFilled(pads, c.x - Math.floor((c.x - world.meta.xMin) / lap) * lap, c.y)
+  const wide = all.filter((c) => (c.span > WIDEST || isKeptOpen(c)) && !isFilled(pads, c.x - Math.floor((c.x - world.meta.xMin) / lap) * lap, c.y)
     && !spans.some(({ pos: [x, y] }) => Math.hypot(c.x - x - Math.round((c.x - x) / lap) * lap, c.y - y) < 3));
+  // Roads that come to the water together share one landing.
+  return wide.filter((c, i) => !wide.slice(0, i).some((d) => d.river === c.river && Math.abs(d.downstream - c.downstream) < 0.1));
+}
+/** Where the road leaves the water on either side, in miles along it. Near a bend that is not half the span from the middle. */
+export function banksOf({ road, along, river, downstream, span }: Crossing, lap: number): [from: number, to: number] {
+  const near: { x: number; y: number; half: number }[] = [], reach = span * 2 + 0.2, mid = road.place(along);
+  for (let s = Math.max(0, downstream - reach); s <= Math.min(river.length, downstream + reach); s += 0.01) {
+    const p = river.place(s);
+    near.push({ x: p.x - Math.round((p.x - mid.x) / lap) * lap, y: p.y, half: p.halfWidth });
+  }
+  const end = (way: 1 | -1) => {
+    let s = along;
+    for (const last = Math.min(span * 2, way > 0 ? road.length - along : along); Math.abs(s - along) < last; s += way * 0.004) {
+      const p = road.place(s);
+      if (!near.some((r) => Math.hypot(r.x - p.x, r.y - p.y) < r.half)) break;
+    }
+    return Math.max(0, Math.min(road.length, s));
+  };
+  return [end(-1), end(1)];
 }
 
 export class Ferries {
@@ -41,11 +60,11 @@ export class Ferries {
     this.wood = ctx.style.material('wood', { place: seated });
     // The traffic layer has boats of its own under way at some towns.
     const busy = trade.ferries.flatMap((f) => ctx.world.places.filter((p) => p.id === f.near));
-    for (const c of ferriesAt(ctx, all)) for (const side of [-1, 1]) {
+    for (const c of ferriesAt(ctx, all)) for (const [side, shore] of banksOf(c, lap).entries()) {
       // Just where the road stops, which may bend on its way to the middle of the river.
-      const { x, y } = c.road.place(Math.max(0, Math.min(c.road.length, c.along + (side * c.span) / 2))), long = Math.hypot(x - c.x, y - c.y) || 1;
+      const { x, y } = c.road.place(shore), long = Math.hypot(x - c.x, y - c.y) || 1;
       const at: XY = [x - Math.floor((x - xMin) / lap) * lap, y], out: XY = [(c.x - x) / long, (c.y - y) / long];
-      const mesh = new Instances(this.geometry, this.wood, side < 0 && !busy.some((p) => Math.hypot(p.pos[0] - at[0], p.pos[1] - at[1]) < 3) ? JETTY.length + BOAT.length : JETTY.length);
+      const mesh = new Instances(this.geometry, this.wood, !side && !busy.some((p) => Math.hypot(p.pos[0] - at[0], p.pos[1] - at[1]) < 3) ? JETTY.length + BOAT.length : JETTY.length);
       mesh.visible = false;
       this.groups.push({ mesh, c, out, back: Math.max(0, 190 - 0.13 * c.span * FEET_PER_MILE) });
       this.anchors.add(mesh, at, () => 0);
