@@ -250,8 +250,8 @@ export interface StylePack {
   stock: Record<Stock, readonly [body: string, others: string, accent: string]>;
   /** The same for whatever looks different in a late winter: bare trees, dead grass. */
   winter?: Partial<Record<Species | Herb | Stock, readonly [string, string, string]>>;
-  /** Snow on all that grows, two dyes of autumn leaves, and evergreens that a drought has scorched. */
-  weather?: Record<'snow' | 'gold' | 'rust' | 'sere', string>;
+  /** Snow on all that grows and in the air, two dyes of autumn leaves, evergreens that a drought has scorched, and falling rain. */
+  weather?: Record<'snow' | 'gold' | 'rust' | 'sere' | 'rain', string>;
   /** What grows in the Blight, by part, as in src/layers/blight/plants.ts, and the lights that drift over it by night. */
   blight: Record<'blade' | 'sawleaf' | 'leaf' | 'yellow' | 'black' | 'bloom' | 'heart' | 'vine' | 'light' | 'blue' | 'red' | 'stone' | 'gleam', string>;
   roads: { color: string; dash?: [number, number] };
@@ -300,9 +300,21 @@ export interface Shade {
    *  and radius place the billow there; seed is a whole number that differs between neighbours; miles is from the eye
    *  to the bank's centre, the same for the whole bank. `dark` is a storm's. Alpha 0 or 1. */
   cloud?(at: Node<'vec2'>, middle: Node<'vec2'>, radius: Node<'float'>, seed: Node<'float'>, miles: Node<'float'>, dark?: boolean): Node<'vec4'>;
+  /** Optional. The face of a bank of fog that one can walk into, such as Rhuidean's. Alpha 0 or 1. A style that has it also has the uniforms
+   *  `uBlind`, how thick the gray is round the eye, and `uDome`, how much the eye is under its light, both 0 to 1. */
+  fog?(f: FogFace): Node<'vec4'>;
   /** Optional. A whole plume, p in vent radii across the view from the vent; miles is from the eye to the
    *  vent, the same for the whole plume. Alpha 0 or 1. */
   smoke?(p: Node<'vec2'>, miles: Node<'float'>, plume: Plume): Node<'vec4'>;
+}
+export interface FogFace {
+  /** In feet from the middle of the bank, y up, and the same laid flat along its face, for threads to follow. */
+  at: Node<'vec3'>; along: Node<'vec2'>;
+  normal: Node<'vec3'>; miles: Node<'float'>;
+  /** The underside, which glows, as seen from within. */
+  inside: boolean;
+  /** 0 whole, 1 when it has come apart. */
+  gone: Node<'float'>;
 }
 export interface Plume {
   count: number;

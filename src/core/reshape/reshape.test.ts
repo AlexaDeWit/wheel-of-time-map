@@ -1,0 +1,58 @@
+import { describe, expect, it } from 'vitest';
+import { Biome, FEET_PER_MILE, type World } from '../../contracts';
+import { pack, unpack, work } from '../../layers/terrain/keep';
+import { at, START } from '../../story/when';
+import { TILE_STRIDE, tileSize } from '../tiles';
+import { datedLakes, shapedIn } from './dated';
+import { lookOfShaped, reshape, shapedNear } from '.';
+import { floorFt, LAKE_FT, rhuidean } from './rhuidean';
+
+const world = { places: [{ id: 'rhuidean', pos: [1019.1, -271.4], elevFt: 2400 }, { id: 'baerlon', pos: [0, 0], elevFt: 10 }], meta: { xMin: -16950, xMax: 4950 } } as unknown as World;
+const ftAt = (x: number, z: number, lake: boolean, base = 1000) => { const out = { ft: base, biome: -1 }; rhuidean.shape(x, z, lake ? 'lake' : 'fog', 2400, out); return out; };
+
+describe('the valley of Rhuidean', () => {
+  it('is level under the city, and shut in by mountains all round', () => {
+    for (let a = 0; a < 6.28; a += 0.1) {
+      const [c, s] = [Math.cos(a), Math.sin(a)];
+      for (const r of [0, 4000, 9000]) expect(ftAt(r * c, r * s, false).ft, `${a} ${r}`).toBe(2400);
+      expect(Math.max(...Array.from({ length: 50 }, (_, i) => ftAt((15_000 + i * 700) * c, (15_000 + i * 700) * s, false).ft)) - 2400, `${a}`).toBeGreaterThan(1100);
+      expect(ftAt(84_600 * c, 84_600 * s, false)).toEqual({ ft: 1000, biome: -1 }); // and beyond it is the world's own
+    }
+  });
+  it('loses its mountain in the north, and some of Chaendaer', () => {
+    const top = (x: number, z: number, lake: boolean) => Math.max(...Array.from({ length: 625 }, (_, i) => ftAt(x + ((i % 25) - 12) * 300, z + (Math.floor(i / 25) - 12) * 300, lake).ft)) - 2400;
+    expect(top(500, -39_500, false)).toBeGreaterThan(2500);
+    expect(top(500, -39_500, true)).toBeLessThan(1400);
+    expect(top(-44_500, -15_000, false) - top(-44_500, -15_000, true)).toBeGreaterThan(500);
+  });
+  it('holds its lake in the lowest ground, with dry land all round and under the city', () => {
+    const ring = rhuidean.lake!.ring(), long = Math.max(...ring.map((p) => p[1])) - Math.min(...ring.map((p) => p[1]));
+    expect(long / FEET_PER_MILE).toBeGreaterThan(2);
+    expect(long / FEET_PER_MILE).toBeLessThan(4);
+    for (const [x, z] of ring) { expect(ftAt(x, z, true).ft - 2400).toBeGreaterThanOrEqual(LAKE_FT); expect(Math.hypot(x, z)).toBeGreaterThan(9400); }
+    for (let a = 0; a < 6.28; a += 0.05) for (const r of [0, 3000, 6000, 9300]) expect(floorFt(r * Math.cos(a), r * Math.sin(a), true)).toBeGreaterThan(LAKE_FT);
+    expect(ftAt(-700, 19_500, true).biome).toBe(Biome.Lake);
+  });
+});
+
+it('follows the story, and finds the tiles it concerns', () => {
+  const then = shapedIn(world, START), now = shapedIn(world, at('TSR', 58)), s = tileSize(9), id = { z: 9, tx: Math.floor(1019.1 / s), ty: Math.floor(-271.4 / s) };
+  expect(lookOfShaped(shapedNear(then, id))).not.toBe(lookOfShaped(shapedNear(now, id)));
+  expect(lookOfShaped(then)).toBe(lookOfShaped(shapedIn(world, at('TSR', 57))));
+  expect(shapedNear(then, { z: 0, tx: 0, ty: -1 })).toEqual([]);
+  expect(shapedNear(then, { z: 0, tx: 0, ty: -1 }, true)).toHaveLength(1);
+  expect(shapedNear(then, { ...id, tx: id.tx + 40 })).toEqual([]);
+  const [lake] = datedLakes(world);
+  expect([START, at('TSR', 57), at('TSR', 58), at('ToM', 48)].map(lake.full)).toEqual([false, false, true, true]);
+  const out = { ft: 0, biome: -1 };
+  reshape(shapedNear(now, id), 1019.1, -271.4, out);
+  expect(out.ft).toBeCloseTo(2400);
+});
+it('makes the same land on both sides of a tile’s edge, and keeps what finer tiles grow from', () => {
+  const n = TILE_STRIDE, flat = pack({ heightFt: new Float32Array(n * n).fill(900), biome: new Uint8Array(n * n).fill(Biome.Steppe), trees: new Uint8Array(n * n).fill(90), shore: new Uint8Array(n * n).fill(255), guess: new Uint8Array(n * n) });
+  const s = tileSize(10), tx = Math.floor(1019.1 / s), ty = Math.floor(-274.5 / s), all = shapedIn(world, at('TSR', 58));
+  const [a, b] = [0, 1].map((k) => { const id = { z: 10, tx: tx + k, ty }; return unpack(work({ id, png: null, parent: flat, open: 0, plain: true, shaped: shapedNear(all, id) }).data); });
+  for (let r = 0; r < n; r++) expect(Math.abs(a.heightFt[r * n + n - 2] - b.heightFt[r * n + 1])).toBeLessThan(0.5);
+  expect(a.rawBiome!.every((v) => v === Biome.Steppe)).toBe(true);
+  expect(Math.max(...a.rawFt!.map((v) => Math.abs(v - 900)))).toBeLessThan(200);
+});
