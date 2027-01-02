@@ -14,7 +14,7 @@ export interface Stood { name: ThingName; x: number; z: number; turn: number }
 const COUNTERS: ReadonlySet<ThingName> = new Set<ThingName>(['stall', 'fruit', 'bread', 'cloth', 'pots', 'blades', 'fish']);
 /** Every town needs these, whatever else it is known for. */
 const DAILY: readonly ThingName[] = ['fruit', 'bread', 'pots', 'fruit'];
-/** Far Madding's chief market has no stalls (WH 22). */
+/** In Far Madding the Amhara Market has no stalls, for all its name (WH 22). Which of the city's squares it is, no book says, so none has any. Its chief square lies round the Hall of the Counsels and is no market. */
 const BARE: ReadonlySet<People> = new Set<People>(['far-madding']);
 /** Feet between two rows, for people on foot with baskets, and from the last stall to the doors round about. */
 const AISLE = 13, ROUND = 15;
@@ -37,7 +37,7 @@ export function* setOut(market: Market, people: People, city: boolean, seed: num
   // They gather where there is most room, away from the road.
   let focus: P2 | undefined, most = 24;
   for (const [x, z] of over(ring, 16)) { const room = Math.min(toRing(ring, x, z), 70) * between(0.9, 1); if (room > most && clear(x, z, 14)) { most = room; focus = [x, z]; } }
-  if (!focus) return out;
+  if (!focus || (chief && BARE.has(people))) return out;
   yield;
   // A smaller square may be where beasts are sold.
   const beasts = !chief && rng() < (city ? 0.35 : 1), reach = 420;
@@ -62,7 +62,7 @@ export function* setOut(market: Market, people: People, city: boolean, seed: num
   yield;
   // Pens, two deep along an alley. Those of the chief market lie at its edge.
   const rim = [...over(ring, 14)].filter(([x, z]) => { const room = toRing(ring, x, z); return room > 16 && room < 34; }), from = beasts || !rim.length ? focus : pick(rim);
-  let pens = beasts ? 16 : city ? 4 : 6;
+  let pens = BARE.has(people) ? 0 : beasts ? 16 : city ? 4 : 6;
   for (const [u, v] of spiral(7)) { if (!pens) break; const [x, z] = at(from, u * 17.5, v * 12 + Math.floor(v / 2) * 12); if (put('pen', x, z, turn, 9, 0)) pens--; }
   // What came with the sellers. A pump, a trough and a board stand on every one.
   const loose: ThingName[] = ['pump', 'trough', 'notices', 'cart', 'hay', 'coop', 'sacks', 'cart', 'crates', 'barrels', 'horse', ...(beasts ? ['hay', 'cart', 'trough', 'horse'] as const : []), ...(chief && city ? ['pies', 'barrow', 'tray', 'pies', 'cart', 'porter'] as const : ['barrow'] as const)], spots = [...over(ring, 9)];

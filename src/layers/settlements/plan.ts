@@ -46,7 +46,7 @@ import { tuathaanCamp } from './tuathaan-camp';
 import { rahad } from './rahad';
 import { digMoat, type Pit } from './moat';
 import { inPark, outside, plant, quilt, spiral, type Park } from './quilt';
-import { deal, grown, inRing, over, roadsOf, type Block, type Market } from './grown';
+import { deal, grown, inRing, over, roadsOf, toRing, type Block, type Market } from './grown';
 import { lightOf, madeOf, SQUARE, stonesIn } from './paved';
 import type { Lane } from './paint';
 
@@ -716,9 +716,10 @@ export function* planSteps(place: Place, set: Setting, R = radiusFt(place)): Gen
   const sight = sights(chart, hillsOf(place.id)), parks: Park[] = [...chart?.parks ?? []];
 
   // A town that grew has its roads and its market first. All else finds room round them.
-  const inner0 = (mine.walls ?? []).slice(1).filter((w) => w < 0.9), keepFt = !wild || known.some((a) => a.instead === 'keep') || !(fort || (kit.marks[0] === 'keep' && place.type !== 'village')) ? 0 : Math.min(R * 0.12, city ? 420 : 190) * 0.48 + 62;
-  const main = R > 1200 ? 46 : 30, roadways = wild ? roadsOf(b, R, edge, gates, (g) => armOf(set, g), set.arms ?? [], keepFt || middle || named.heart ? Math.max(heart, keepFt) : heart * (village ? 1 : city ? Math.min(1.35, Math.max(0.8, R / 7500)) : 1.35), !!middle || !!named.heart || keepFt > 0, main) : undefined, chief = roadways?.market;
+  const inner0 = (walled ? mine.walls ?? [] : []).filter((w) => w < 0.97), keepFt = !wild || known.some((a) => a.instead === 'keep') || !(fort || (kit.marks[0] === 'keep' && place.type !== 'village')) ? 0 : Math.min(R * 0.12, city ? 420 : 190) * 0.48 + 62;
+  const main = R > 1200 ? 46 : 30, roadways = wild ? roadsOf(b, R, edge, gates, (g) => armOf(set, g), set.arms ?? [], keepFt || middle || named.heart ? Math.max(heart, keepFt, middle ? Math.hypot(middle.w, middle.d) / 2 + 60 : 0) : heart * (village ? 1 : city ? Math.min(1.35, Math.max(0.8, R / 7500)) : 1.35), !!middle || !!named.heart || keepFt > 0, main) : undefined, chief = roadways?.market;
   if (chief && !middle && !named.heart && !keepFt) for (const [x, z] of over(chief.ring, 14)) b.ground.take(x, z, 20, 20, 0);
+  for (const way of roadways?.ways ?? []) for (const [x, z, turn] of walk(way, () => 30)) if (Math.hypot(x, z) > (middle || named.heart || keepFt ? heart : 0)) b.ground.take(x, z, 30, main, turn);
 
   const bank = set.shore && Math.min(set.shore.distance - 120, R * 0.9);
   const around: Around = { R, water: set.shore && [Math.cos(set.shore.angle) * bank!, Math.sin(set.shore.angle) * bank!], ok: (x, z) => { const core = inward(x, z); return rimAt(x, z) < built - 120 / R && sight(x, z) > 60 && !parks.some((p) => inPark(p, x, z, 60)) && (chief ? !inRing(chief.ring, x, z) : chart !== undefined || Math.hypot(x, z) > heart * 0.9) && !(core > 1 - 0.05 * bare && core < 1 + 0.09 * bare); } };
@@ -732,8 +733,17 @@ export function* planSteps(place: Place, set: Setting, R = radiusFt(place)): Gen
   /** The ground of what has no name. Lanes end at it too. */
   const stands: Plot[] = [];
   const marks = (village && place.importance > 3 ? kit.marks.filter((m) => m === 'inn') : place.type === 'town' && place.importance > 3 ? kit.marks.slice(0, 1) : kit.marks).filter((m) => !known.some((a) => a.instead === m) && !named.seats.some((s) => s.instead === m) && !(m === 'inn' && known.length) && (city || m !== 'palace'));
-  /** A palace looks over the market, from the side where it has the most room. */
-  const facing = (size: number): P2 => { const { at: [x, z], sides } = roadways!, [p, q] = sides.map((side) => side[side.length >> 1]), [u, v] = Math.hypot(p[0] - x, p[1] - z) > Math.hypot(q[0] - x, q[1] - z) ? p : q, far = Math.hypot(u - x, v - z) || 1; return [u + ((u - x) / far) * size * 0.95, v + ((v - z) / far) * size * 0.95]; };
+  /** A palace looks over the market, from the nearest place beside it that has the room. */
+  const facing = (size: number): P2 => {
+    const { at: [x, z], sides } = roadways!, free = (u: number, v: number) => b.ground.free(u, v, size * 1.5, size, 0) && ![[0, 0], [-0.75, -0.5], [0.75, -0.5], [0.75, 0.5], [-0.75, 0.5]].some(([i, j]) => set.blocked(u + i * size, v + j * size));
+    let best: P2 | undefined, least = Infinity;
+    for (const [u, v] of sides.flat()) for (let out = size * 0.6; out < size * 4; out += size * 0.2) {
+      const far = Math.hypot(u - x, v - z) || 1, p: P2 = [u + ((u - x) / far) * out, v + ((v - z) / far) * out], from = toRing(chief!.ring, ...p);
+      if (from >= least || inRing(chief!.ring, ...p)) continue;
+      if (free(...p)) { best = p; least = from; break; }
+    }
+    return best ?? [0, -heart - size * 0.8];
+  };
   marks.forEach((m, i) => addMark(b, m, kit, R, heart, i, city, chart, chart && ((x, z) => rimAt(x, z) < built - 0.05 && sight(x, z) > 250 && !parks.some((p) => inPark(p, x, z, 200))), oval || undefined, wild ? stands : undefined, roadways && facing));
   if (fort && !marks.includes('keep') && !known.some((a) => a.instead === 'keep')) addMark(b, 'keep', kit, R, heart, 0, false, undefined, undefined, undefined, wild ? stands : undefined);
 
@@ -819,14 +829,15 @@ export function* planSteps(place: Place, set: Setting, R = radiusFt(place)): Gen
     yield;
     let w = 0, run = 0, garden = false; // houses stand in runs, with gardens between
     const depth = st.deep ?? kit.depth * grain;
-    for (const [x0, z0, turn] of walk(st.pts, () => { w = b.between(...kit.front) * grain * ((st.gap ?? 1) > 4 ? 0.6 : 1); return w + gap * (st.gap ?? 1) * b.between(0.4, 1.5); })) {
+    for (const [x0, z0, turn] of walk(st.pts, () => { w = b.between(...kit.front) * grain * ((st.gap ?? 1) > 4 ? 0.6 : 1); return w + gap * (st.gap ?? 1) * (village ? b.between(0.5, 2) : b.between(0.4, 1.5)); })) {
       if (st.bare) {
         if (run <= 0) { garden = rng() < st.bare; run = b.between(160, 560); }
         run -= w;
         if (garden) continue;
       }
-      const off = side * (st.width / 2 + depth / 2 + 4 + (square ? 0 : b.between(0, 6)));
-      if (settle(x0 - off * Math.sin(turn), z0 + off * Math.cos(turn), side < 0 ? turn : turn + Math.PI, w, depth, rng() < (chart ? 0.03 : 0.1))) count++;
+      const off = side * (st.width / 2 + depth / 2 + 4 + (village ? b.between(0, 26) : square ? 0 : b.between(0, 6)));
+      const x = x0 - off * Math.sin(turn), z = z0 + off * Math.cos(turn);
+      if (settle(x, z, side < 0 ? turn : turn + Math.PI, w, depth, rng() < (village ? 0.12 : 0.03) + (chart ? 0 : walled ? 0.1 : 0.55) * Math.max(0, rimAt(x, z) - 0.62))) count++;
     }
   }
   if (roadways) {

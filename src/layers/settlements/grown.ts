@@ -18,7 +18,7 @@ const TAU = Math.PI * 2;
 export interface Block { ring: P2[]; wide: number[] }
 /** Open ground where people trade, or a village's green. `turn` is the way its stalls run. */
 export interface Market { ring: P2[]; turn: number; /** The first one, where the roads meet. */ chief: boolean;
-  /** Ways that carts need to keep. */ ways: { pts: P2[]; width: number }[]; /** What its ground is, if it isn't that of the town round it. */ way?: Way; stone?: number }
+  /** What its ground is, if it isn't that of the town round it. */ way?: Way; stone?: number }
 /** Ground for some houses side by side. The front looks at the street, which is so wide. */
 export interface Frontage { x: number; z: number; turn: number; w: number; d: number; street: number }
 export interface Grown { streets: Street[]; blocks: Block[]; markets: Market[] }
@@ -133,7 +133,7 @@ export function roadsOf(b: Builder, R: number, edge: (a: number) => number, gate
     }
   }
   const ring = [...sides[0], ...[...sides[1]].reverse()];
-  return { ways, at, sides, market: { ring, turn: boxOf(ring).turn, chief: true, ways: [] } };
+  return { ways, at, sides, market: { ring, turn: boxOf(ring).turn, chief: true } };
 }
 
 // ---------- Blocks ----------
@@ -191,9 +191,12 @@ export function* grown(b: Builder, { ways, at, sides, market }: Roads, { main, d
   const markets = [market];
   yield;
   // Smaller squares, on corners by the great streets: a block that stayed open.
+  const boxes = new Map<Block, ReturnType<typeof boxOf>>();
+  if (squares) for (const [i, c] of done.entries()) { if (i % 40 === 0) yield; boxes.set(c, boxOf(c.ring)); }
   for (let k = 0; k < squares; k++) {
+    yield;
     const a = rng() * TAU, r = rim(a) * b.between(0.35, 0.85), x = r * Math.cos(a), z = r * Math.sin(a);
-    const fit = done.map((c, i) => { const q = boxOf(c.ring), far = Math.hypot(q.x - x, q.z - z); return { c, i, q, far: far * (c.wide.includes(main) ? 1 : 2) }; }).filter(({ q, c }) => Math.hypot(q.x - at[0], q.z - at[1]) > 700 && q.wide > 90 && areaOf(c.ring) / (q.long * q.wide) > 0.6 && !c.wide.includes(-1) && !markets.some((m) => Math.hypot(m.ring[0][0] - q.x, m.ring[0][1] - q.z) < 900)).sort((p, q) => p.far - q.far)[0];
+    const fit = done.map((c, i) => { const q = boxes.get(c)!, far = Math.hypot(q.x - x, q.z - z); return { c, i, q, far: far * (c.wide.includes(main) ? 1 : 2) }; }).filter(({ q, c }) => Math.hypot(q.x - at[0], q.z - at[1]) > 700 && q.wide > 90 && areaOf(c.ring) / (q.long * q.wide) > 0.6 && !c.wide.includes(-1) && !markets.some((m) => Math.hypot(m.ring[0][0] - q.x, m.ring[0][1] - q.z) < 900)).sort((p, q) => p.far - q.far)[0];
     if (!fit) break;
     let own = fit.c;
     done.splice(fit.i, 1);
@@ -202,15 +205,14 @@ export function* grown(b: Builder, { ways, at, sides, market }: Roads, { main, d
       if (!halves) break;
       streets.push(halves.street);
       halves.two.sort((p, s) => +s.wide.includes(main) - +p.wide.includes(main) || areaOf(p.ring) - areaOf(s.ring));
-      own = halves.two[0]; done.push(halves.two[1]);
+      own = halves.two[0]; done.push(halves.two[1]); boxes.set(halves.two[1], boxOf(halves.two[1].ring));
     }
     const q = boxOf(own.ring);
-    markets.push({ ring: inset(own), turn: q.turn, chief: false, ways: [] });
+    markets.push({ ring: inset(own), turn: q.turn, chief: false });
   }
   // From the middle outwards, so that a town too big for its houses is bare at its edge and nowhere else.
   const out = new Map(done.map((c) => [c, Math.hypot(c.ring[0][0], c.ring[0][1])]));
   done.sort((p, q) => out.get(p)! - out.get(q)!);
-  market.ways = ways.map((pts) => ({ pts, width: main * 0.6 }));
   return { streets, blocks: done, markets };
 }
 /** The ground between the streets round a block. */

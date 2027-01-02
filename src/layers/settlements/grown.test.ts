@@ -48,3 +48,14 @@ describe.each([['baerlon', 'town', 'andoran'], ['samara', 'town', 'ghealdanin'],
     expect([Way.Paved, Way.Trodden]).toContain(chief.way);
   });
 });
+
+it.each([['canluum', 'city', 'kandori'], ['katar', 'town', 'domani'], ['godan', 'town', 'tairen'], ['maderin', 'town', 'altaran'], ['salidar', 'village', 'altaran']] as const)('the roads of %s run whole from the market to the gates, past whatever else stands there', (id, type, culture) => {
+  const { streets, radius } = planTown(place(id, type, culture), { ...set, blocked: () => false }), widest = Math.max(...streets.map((s) => s.width)), roads = streets.filter((s) => s.width === widest);
+  for (const { pts: [a, ...rest] } of roads) { const far = [a, rest[rest.length - 1]].map((p) => Math.hypot(...p)); expect(Math.min(...far)).toBeLessThan(radius * 0.3); expect(Math.max(...far)).toBeGreaterThan(radius * 0.7); }
+});
+it('no lane of Tear goes through the wall of its inner city', () => {
+  const { streets, parts } = planTown(place('tear-city', 'city', 'tairen'), { ...set, blocked: () => false }), walls = parts.filter((p) => p.shape === 'curtain'), widest = Math.max(...streets.map((s) => s.width));
+  expect(walls.length).toBeGreaterThan(20);
+  const through = streets.filter((s) => s.width < widest).flatMap((s) => s.pts).filter(([x, z]) => walls.some((w) => Math.abs((x - w.x) * Math.cos(w.turn) + (z - w.z) * Math.sin(w.turn)) < w.w / 2 && Math.abs((z - w.z) * Math.cos(w.turn) - (x - w.x) * Math.sin(w.turn)) < w.d / 2));
+  expect(through).toEqual([]);
+});
