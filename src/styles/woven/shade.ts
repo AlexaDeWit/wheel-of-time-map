@@ -334,7 +334,7 @@ function terrain(s: Surface): V4 {
   // it reaches lower on slopes that the noon sun never sees. A long winter brings it down, and the drought lays rock bare that the bake drew white.
   const capped = float(0).toVar();
   If(elev.greaterThan(fares.line.mul(0.5)).and(fares.caps.greaterThan(0.001).or(dry.greaterThan(0.001).and(is(b, Biome.Snow)))), () => {
-    const torn = (size: number): F => { const g = grid(w.whole, w.at, float(size)).toVar(); return mix(0, noise(g.xy as V2, g.zw as V2, round(float(size))).sub(0.5), float(1).sub(smoothstep(0.25, 0.6, w.size.div(size)))) as F; };
+    const torn = (size: number): F => { const g = grid(w.whole, w.at, float(size)).toVar(); return mix(0, noise(g.xy as V2, g.zw as V2, round(float(size))).sub(0.5), float(1).sub(smoothstep(0.25, 0.6, w.ideal.div(size)))) as F; };
     const over = elev.div(fares.line).sub(1).add(torn(8).mul(0.35)).add(torn(2).mul(0.45)).add(torn(0.5).mul(0.35)).add(torn(1 / 16).mul(0.2)).add(n.z.mul(-0.5)).sub(smoothstep(0.1, 0.5, s.slope).mul(0.3)).add(w.hatch.sub(0.5).mul(0.05)).toVar();
     capped.assign(smoothstep(-0.015, 0.025, over).mul(smoothstep(0, 0.2, fares.caps)));
     If(is(b, Biome.Snow).and(over.lessThan(0)).and(dry.greaterThan(fares.caps)), () => { (b as any).assign(int(Biome.Rock)); });
