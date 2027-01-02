@@ -31,7 +31,7 @@ export const IN_A_FORT: readonly Trade[] = ['smith', 'baker', 'stable'];
 /** Gives some of a town's houses a trade, in place. */
 export function* employ(town: Pick<Town, 'homes' | 'radius' | 'streets' | 'markets' | 'lanes' | 'blocked'>, seed: number, trades: readonly Trade[] = TRADES): Generator<void, void> {
   // Not in the best streets, unless the whole town is that.
-  const rng = seeded(seed), R = town.radius, all = town.homes.filter((h) => !h.was && !h.hall), plain = all.filter((h) => h.dress?.quarter !== 'inner'), open = plain.length ? plain : all, houses = open.reduce((n, h) => n + h.count, 0);
+  const rng = seeded(seed), R = town.radius, all = town.homes.filter((h) => !h.was && !h.hall && h.house !== 'samara-hut'), plain = all.filter((h) => h.dress?.quarter !== 'inner'), open = plain.length ? plain : all, houses = open.reduce((n, h) => n + h.count, 0);
   if (!open.length) return;
   /** Is a broad street before the door, and is there water near? Looked up once for each row. */
   const broad = cells(town.streets.filter((s) => s.width >= 26).map((s) => s.pts), 90), wet = cells(town.lanes.filter((l) => l.way === Way.Water).map((l) => l.pts), 180), [mx, mz] = middle(town.markets?.find((m) => m.chief)?.ring);
