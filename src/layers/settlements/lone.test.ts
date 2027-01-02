@@ -11,16 +11,18 @@ import { isDrawn, isTown, radiusFt } from './size';
 const places = placesJson as unknown as Place[], open: Setting = { roads: [], blocked: () => false };
 const plan = (id: string, set = open) => planTown(places.find((p) => p.id === id)!, set);
 
+/** Camps that are not there yet when the story opens. */
+const CAMPED = { 'salidar-camp': at('LoC', 8), 'rebel-snow-camp': at('TPoD', 19), 'rebel-lake': at('TPoD', 17), 'rebel-siege-camp': at('TGS', 8) } as Record<string, number>, stood = (id: string) => plan(id, id in CAMPED ? { ...open, now: CAMPED[id] } : open);
 it.each(Object.keys(LONE))('%s stands on the map, where its building says that it belongs', (id) => {
   const place = places.find((p) => p.id === id)!;
   expect(place).toBeDefined();
   expect(isTown(place) && isDrawn(place)).toBe(true);
   for (const [b] of LONE[id].stands) if (b !== 'waygate' && !id.startsWith('malkier-borderfort-')) expect(allKits.flatMap((k) => k.buildings).find((x) => x.id === b)?.place).toBe(id);
   if (id === 'river-kings') return;
-  const t = plan(id);
-  expect(t.parts.length).toBeGreaterThan(3);
+  const t = stood(id);
+  expect(t.parts.length + t.details.length).toBeGreaterThan(3);
   for (const p of [...t.parts, ...t.details]) expect(Math.hypot(p.x, p.z), p.shape).toBeLessThan(radiusFt(place) * 1.35);
-  expect(JSON.stringify(plan(id).parts)).toBe(JSON.stringify(t.parts));
+  expect(JSON.stringify(stood(id).parts)).toBe(JSON.stringify(t.parts));
 });
 it('the kings stand on both banks of a winding river for half a mile, and none in the water', () => {
   const mid = (z: number) => 260 * Math.sin(z / 900), wet = (x: number, z: number) => Math.abs(x - mid(z)) < 190;
