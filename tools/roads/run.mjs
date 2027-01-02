@@ -8,7 +8,7 @@
 import { spawnSync } from 'node:child_process';
 import { readFileSync, rmSync } from 'node:fs';
 import { argv, exit, version } from 'node:process';
-import { createServer } from 'vite';
+import { build, createServer } from 'vite';
 
 const option = (name, usual) => { const at = argv.indexOf(name); return at > 0 ? argv[at + 1] : usual; };
 if (argv.includes('--bake')) {
@@ -20,11 +20,11 @@ const vite = await createServer({ server: { middlewareMode: true, hmr: false, wa
 try {
   const world = option('--world', 'world'), out = option('--out', 'public/world'), only = option('--only')?.split(','), harbours = argv.includes('--harbours'), lanes = argv.includes('--lanes'), roads = !harbours && !lanes;
   const { Kept, hash } = await vite.ssrLoadModule('/tools/roads/kept.ts');
-  /** A hash of a file and of all that it loads, packages by their versions. */
+  /** A hash of the code that a file runs: what is left of it and of all it loads once Vite has thrown out everything unused, as
+   *  for a page. Most changes to a landmark touch nothing that the roads ask about it, and then the roads are kept. */
   const code = async (file) => {
-    const seen = new Set(), add = (m) => { if (m && !seen.has(m)) { seen.add(m); m.importedModules.forEach(add); } };
-    add(await vite.environments.ssr.moduleGraph.getModuleByUrl(file));
-    return hash(version, readFileSync('package-lock.json'), ...[...seen].map((m) => m.file).filter(Boolean).sort().flatMap((f) => [f.slice(process.cwd().length), readFileSync(f)]));
+    const { output } = await build({ configFile: false, logLevel: 'error', build: { ssr: file.slice(1), write: false, minify: true } });
+    return hash(version, readFileSync('package-lock.json'), ...output.map((o) => o.code ?? o.source));
   };
   /** Does a part of the work with what was kept of it, or without if that turns out to be no good. */
   const keeping = async (name, file) => {
@@ -45,5 +45,5 @@ try {
   if (roads && !only) (await vite.ssrLoadModule('/tools/harbours/ashore.ts')).run(world, out);
   if (roads) await keeping('roads', '/tools/roads/roads.ts');
   if (harbours || (roads && !only)) await keeping('harbours', '/tools/harbours/harbours.ts');
-  if (lanes || argv.includes('--bake')) (await vite.ssrLoadModule('/tools/roads/lanes.ts')).run(out);
+  if (lanes || argv.includes('--bake')) await keeping('lanes', '/tools/roads/lanes.ts');
 } finally { await vite.close(); }

@@ -20,7 +20,7 @@ The whole map has one date, and it opens on the morning when Rand and Tam take t
 Add a subject to `SUBJECTS` in `src/story/changes.ts`, with its chapters read in the novel. Each turn has the date `from` which it holds, how it stands (`is`), a sentence for readers (`what`) and its `basis`. Leave `what` out where the change itself is a guess. No sentence may give away a later book.
 
 - **A named building of a kit**: use its id. `gone` and `burnt` work by themselves (`src/kits/burnt.ts`), and the streets stay as they are.
-- **A part of one**: `when: '<subject>'` on the part. The gallery shows the building as the story opens.
+- **A part of one**: `when: '<subject>'` on the part. The gallery shows all of them but those with a `!` (see below).
 - **A share of a town's houses** that burns: set `b.burning` while they are added, as in `emonds-field.ts`.
 - **A whole village that burns**: use the place's id. Nobody walks its streets then.
 - **Anything else in a town**: ask `stateOf('<subject>', b.set.now)` in its plan. Draw on every chance number as before, so that nothing else moves.
@@ -30,7 +30,14 @@ Add a subject to `SUBJECTS` in `src/story/changes.ts`, with its chapters read in
 
 A town is laid out anew when something dated about it changes, and the old one stands until the new one is ready.
 
-People, ships and animals need it too: who walks in a town can depend on the date, such as the Seanchan in Falme (`folkOf` in `src/layers/townsfolk/who.ts`). So far only a place that is gone empties; every town shows its own people at all dates. What is true at the opening needs no date.
+- **Ships in a harbour**: list them under `dated` in `world/harbours.json` by subject, with `harbour: true` on the subject, and lay the harbours again.
+- **Strangers who hold a town**: `heldAt` in `src/layers/townsfolk/who.ts` says which people they are and how full the streets are of both, and `posted` in `src/layers/settlements/falme.ts` puts guards at a door.
+
+A part's `when` may begin with `!`, for what is only there while the subject isn't. A subject with `aloft: true` is drawn by a layer, so that the town isn't laid out again for it.
+
+Every other town shows its own people at all dates. What is true at the opening needs no date.
+
+Falme uses nearly all of this, so it is the one to copy from. Its subjects begin with `falme-` in `changes.ts`. The fight over it is the layer `src/layers/falme/`, and its fog is in `src/layers/fog/`.
 
 ## The seasons
 
@@ -68,7 +75,7 @@ Chapters are from `changes` in `research/`. Read them in the novel first.
 
 - **Ground:** Natrin's Barrow is erased (TGS 37), the edge of the Blight moves (TSR 17, TGS 22).
 - **Towns:** Taien (TFoH 20), Selean (TFoH 24), Samara (TFoH 47), Salidar (TFoH 26, LoC 52), Amador (ACoS 26), Malden (KoD 28), Maradon and its palace (ToM 32), Emond's Field growing into a town (LoC prologue, WH 26), Fal Dara and Fal Moran (AMoL 13), Caemlyn in the Last Battle.
-- **Buildings:** the Sun Palace under scaffolding (CoT prologue), the Kin's farm (TPoD 6), Whitebridge's square (EotW 28), the striped pavilion outside Falme, which is there for one day (TGS 35) and is drawn at all dates today.
+- **Buildings:** the Sun Palace under scaffolding (CoT prologue), the Kin's farm (TPoD 6), Whitebridge's square (EotW 28).
 - **Camps:** those of the Tuatha'an have their dates (`src/layers/settlements/camps.ts` says where their circles stand, `changes.ts` when). Still to do: the two Aiel camps on Chaendaer, which its card already tells of (TSR 23).
 - **Who holds what:** the Seanchan, the Shaido, the Dragon's banners. Show it in the land and on the streets, never as coloured territory.
 - **Earlier Ages:** not begun.

@@ -12,7 +12,9 @@ import { seeded } from '../settlements/random';
 import { nightNow } from '../traffic/light';
 import { herds, type Grazer } from '../../farmland/herds';
 import { kept } from './fields';
-import { homes, type Kept } from './homes';
+import { homes, onWatch, type Kept } from './homes';
+import { allStreets, type Streets } from '../settlements/footprint';
+import { Guard } from '../settlements/spot';
 import { gather, live, rowOf, type Herd } from './mind';
 
 const FT = 1 / FEET_PER_MILE;
@@ -28,7 +30,7 @@ const SLICE_MS = 1.5, /** Seconds. */ RISE = 0.5;
 /** A herd that is there, and its middle on the map. */
 interface Group { pos: XY; herd: Herd; people: Person[]; /** Feet above the sea. */ fts: number[]; crowd: Crowd; /** 0 to 1: how far it has come up, where the camera was there first. */ come: number }
 /** A herd that could be. */
-interface Lair { pos: XY; home: Kept; seed: number; group: Group | null; /** Of a field: its name, and what it was made from. */ field?: string; from?: readonly Grazer[] }
+interface Lair { pos: XY; home: Kept; seed: number; group: Group | null; /** Of a field: its name, and what it was made from. */ field?: string; from?: readonly Grazer[]; /** On guard in a town, as it was laid out. */ town?: Streets }
 let ctx: Ctx, style: StylePack, kinds: Kinds | null = null, cloth: Cloth | null = null, asked = false, worker: Worker | null = null, lairs: Lair[] = [], turn = 0;
 const at = new Vector3(), ready = new WeakSet<Crowd>(), sent = new Set<string>(), crowds = new Map<string, Crowd>(), lives = new Map<string, Living>(), making = new Map<string, ReturnType<Kinds['livingSteps']>>();
 
@@ -55,6 +57,7 @@ function settle({ home, pos, seed }: Lair): Group | null {
   }
   if (!crowd) { crowds.set(key, (crowd = new Crowd(ctx, style, cloth!, life.bones))); const mine = crowd; void mine.model(life.model).then(() => { ready.add(mine); }); }
   const { model, dyes, acts } = life, herd = gather(home.many, { patch, gap, habits, night, acts, rng }, nightNow(style) > 0.5);
+  if (home.yaw !== undefined) for (const a of herd.animals) a.yaw = home.yaw;
   const people = herd.animals.map((a) => crowd.add({
     model: model.id, x: 0, y: 0, z: 0, yaw: a.yaw, tall: beast.high * a.k, girth: 0.96 + 0.1 * rng(), move: 0, beat: 0, pace: 0,
     dyes: { ...dyes, a: dyeOf(beast.coats[home.coat ?? Math.floor(rng() ** 1.5 * beast.coats.length)]) }, seed: 0.2, // the seed for plain white: see paints.ts
@@ -72,6 +75,11 @@ function follow() {
     lairs.push({ ...kept(from), group: null, field, from });
   }
   for (const gone of known.values()) { leave(gone); lairs.splice(lairs.indexOf(gone), 1); }
+  // Beasts on guard come and go with the town that they stand in.
+  const guarded = new Set<Streets>(), has = new Set(lairs.map((l) => l.town));
+  for (const on of allStreets()) if (on.walkable.walk.posts) guarded.add(on);
+  lairs = lairs.filter((l) => { if (!l.town || guarded.has(l.town)) return true; leave(l); return false; });
+  for (const on of guarded) if (!has.has(on)) { const { posts } = on.walkable.walk; for (let i = 0; i < posts!.length; i += 4) if (posts![i] === Guard.Grolm) lairs.push({ pos: [on.pos[0] + posts![i + 1] * FT, on.pos[1] - posts![i + 2] * FT], home: onWatch('grolm', posts![i + 3]), seed: 5 + i, group: null, town: on }); }
 }
 function clear() { for (const l of lairs) l.group = null; for (const c of crowds.values()) c.dispose(); crowds.clear(); cloth = null; asked = false; }
 

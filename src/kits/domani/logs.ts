@@ -58,7 +58,7 @@ export const tellaen: Building = {
     f.put('box', DARK, 0, 1.3, 0.35, { size: [15, 12.5, 1.6], seen: 0, shade: 0.3 }).put('box', DARK, 0, 13.6, 0.3, { size: [22, 7.6, 1.3], seen: 0, shade: 0.5 });
     for (const s of [-1, 1]) for (let i = 0; i < 6; i++) f.put('box', DARK, s * (8.2 + 1.6 * ((i * 5) % 3)), 1.3 + i * 2.1, 0.5, { size: [3.4, 1.9, 1.7], seen: 2, shade: 0.42 });
     for (const [i, x] of [-9, -4, 3, 8].entries()) f.put('box', DARK, x, 1.2, 4 + 2 * (i % 2), { size: [7, 0.9, 0.9], turn: i * 1.1, seen: 2, shade: 0.5 });
-    for (const q of b.parts.slice(from)) q.when = 'tellaens-burn';
+    for (const q of b.parts.slice(from)) q.when = '!tellaens-door';
     for (const x of [-20, -11, 11, 20]) light(f, x, 3.2, 6.2);
     for (const x of [-20, -10, 0, 10, 20]) light(f, x, 14, 5.8);
     f.bays('porch-roof', 'wood', wide, 9.6, { seen: 0, shade: 1.4, size: [undefined, 3.6, 12.4] });

@@ -93,7 +93,7 @@ Each form stands alone in the country round it, so bring its height back to the 
 
 When the date turns one of them, the terrain remakes the tiles that it touches, keeps the old ones on screen until all the new ones are there, and then lets the one pass into the other for a couple of seconds.
 
-`src/layers/fog/` draws the bank over Rhuidean as two skins, one seen from outside and one from within. The style dyes them in `fog()`, and while the camera is inside the layer sets `uBlind` (how thick the gray is round it) and `uDome` (how much of the light is the dome's own). A style without those has a clear city.
+`src/layers/fog/` draws banks of fog by date, from the list `BANKS`. Falme's is white all through for a chapter. Rhuidean's is hollow and has two skins, one seen from outside and one from within. The style dyes them in `fog()`, and while the camera is inside the layer sets `uBlind` (how thick the gray is round it) and `uDome` (how much of the light is the dome's own). A style without those has clear air in both.
 
 ## The globe
 
