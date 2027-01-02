@@ -19,8 +19,8 @@ export const EAVES = 0.943;
 export const SEEN = 9;
 /** The least room behind a house for a yard, in feet. */
 export const YARD = 12;
-/** How thick a town's floor is. */
-export const THICK = 2;
+/** How high what lies on a town's ground is from afar. */
+export const THICK = 0.6;
 /** The share of a town's ground that shows its floor and nothing else. */
 export const FLOOR = 0.01;
 /** Side of a square of country, in feet: four miles. */

@@ -10,11 +10,13 @@ import { FEET_PER_MILE, type Ctx, type Landmark, type Layer, type Place, type Wo
 import { warmth } from '../../core/shader';
 import { isFilled, type Pad } from '../../core/pad';
 import { padsOf } from '../../core/pads';
+import { layWays, SHAPE } from '../../core/ways';
 import type { PlacedLandmark } from '../../landmarks/kit';
 import { standAt } from '../landmarks/place';
 import { COUNTRY, FLOOR, SEEN, Use } from './basics';
 import type { Neighbour } from './country';
 import { dropFootprint, setFootprint, setWays } from './footprint';
+import { farmedOf, Tilth } from '../../farmland/tilth';
 import { bareFt, livedIn, suburbs, type Lived } from './lived';
 import { charts } from './charts';
 import { Desk, type Job } from './desk';
@@ -48,7 +50,7 @@ interface District extends Omit<DistrictNumbers, 'far'> {
   row: [houses: number, fields: number, ground: number, walls: number];
 }
 /** A town as it was laid out. `key` is what the desk knows it by. */
-interface Laid { key: number; /** Without its houses, for now. */ distant: boolean; urban: boolean; /** The ground was too coarse to tell land from water. */ drowned: boolean; tiles: Float32Array; /** How each tile lies, three numbers, and the `grounds` for which that was worked out. */ lies: Float32Array; lain: Int32Array }
+interface Laid { key: number; /** Without its houses, for now. */ distant: boolean; urban: boolean; /** The ground was too coarse to tell land from water. */ drowned: boolean; /** Takes its streets off the land. */ lift(): void }
 
 interface TownState {
   place: Place; R: number; pos: XY; /** Feet to the farthest part. */ reach: number; elevFt: number; clear: Clear[]; fixed: boolean;
@@ -126,14 +128,14 @@ function abandon(t: TownState) {
 /** Yields true while there is nothing to do but wait for the worker. */
 function* layOut(t: TownState): Generator<boolean, void> {
   t.wetness = wetness(t);
-  const key = ++keys, looking = t.country ? surveyCountry(ctx, t.place.pos, t.country.level, t.country.once, ...beside(t.place.pos), (p) => isFilled(pads, p[0], p[1])) : survey(ctx, t.place.pos, t.R, t.clear, t.fixed, !!charts[t.place.id]?.across);
+  const key = ++keys, looking = t.country ? surveyCountry(ctx, t.place.pos, t.country.level, t.country.once, ...beside(t.place.pos), (p) => isFilled(pads, p[0], p[1]), tilth!.steadsIn(...boxOf(t.place.pos))) : survey(ctx, t.place.pos, t.R, t.clear, t.fixed, !!charts[t.place.id]?.across);
   let seen = looking.next();
   while (!seen.done) { yield false; seen = looking.next(); }
   const { site, shift } = seen.value, far = distant(t), job = (t.job = desk.town({ key, place: t.place, site, distant: far })), style = ctx.style;
   t.asked = key;
   while (!job.done) yield desk.waits(job);
   t.job = null;
-  const { urban, tiles, districts, reach, built, toward, walk, spots, keys: names, mats } = job.done, list: District[] = [], claims: Claim[] = [];
+  const { urban, paint, districts, reach, built, toward, walk, spots, keys: names, mats } = job.done, list: District[] = [], claims: Claim[] = [];
   try {
   for (const d of districts) { claims.push(pool.claim(names, d.far.uses)); yield false; }
   for (const c of claims) while (!pool.made(c)) yield true;
@@ -165,9 +167,9 @@ function* layOut(t: TownState): Generator<boolean, void> {
     },
   });
   yield false;
-  if (t.laid) desk.drop(t.laid.key);
+  if (t.laid) { desk.drop(t.laid.key); t.laid.lift(); }
   t.asked = 0;
-  t.laid = { key, distant: far, urban, drowned: site.drowned, tiles, lies: new Float32Array((tiles.length / 4) * 3), lain: new Int32Array(tiles.length / 4).fill(-1) };
+  t.laid = { key, distant: far, urban, drowned: site.drowned, lift: paint.length ? layWays({ pos: t.pos, reach: farthest(paint) / FEET_PER_MILE, shapes: paint }) : () => {} };
   if (t.ready) { t.old = t.districts; for (const d of t.old) if (d.close && !d.close.stock) leave(d); } else letGo(t.districts);
   t.districts = list;
   t.fields = list.reduce((n, d) => n + d.fields, 0);
@@ -179,23 +181,14 @@ function* layOut(t: TownState): Generator<boolean, void> {
   t.ready = false;
 }
 
+/** Feet to the end of the farthest way. */
+const farthest = (paint: Float32Array) => { let n = 0; for (let i = 0; i < paint.length; i += SHAPE) n = Math.max(n, Math.hypot(paint[i], paint[i + 1]) + paint[i + 4] * 1.5, Math.hypot(paint[i + 2], paint[i + 3]) + paint[i + 4] * 1.5); return n; };
+
 const point: [number, number] = [0, 0];
 const ground = () => ctx.terrain.elevFt(point) / FEET_PER_MILE;
 let counted = false; // in warmth.waiting
 /** Goes up when finer ground arrives. */
 let grounds = 0;
-/** Works out how a floor tile lies: the height in miles of its middle, and its rise for every mile east and south. Gives
- *  where that stands in `lies`. */
-function lieOf(t: TownState, { tiles, lies, lain }: Laid, tile: number): number {
-  const at = tile * 3;
-  if (lain[tile] === grounds) return at;
-  lain[tile] = grounds;
-  const x0 = t.pos[0] + tiles[tile * 4] / FEET_PER_MILE, y0 = t.pos[1] - tiles[tile * 4 + 1] / FEET_PER_MILE, w = tiles[tile * 4 + 2] / FEET_PER_MILE, d = tiles[tile * 4 + 3] / FEET_PER_MILE;
-  const g = (dx: number, dy: number) => { point[0] = x0 + dx; point[1] = y0 + dy; return ground(); };
-  lies[at] = g(0, 0); lies[at + 1] = (g(w / 2, 0) - g(-w / 2, 0)) / w; lies[at + 2] = (g(0, -d / 2) - g(0, d / 2)) / d;
-  return at;
-}
-
 /** The ground under a whole building, in miles. */
 function rootOf(t: TownState, { roots, rootFt, read }: Stock, k: number): number {
   if (read[k] === grounds) return rootFt[k];
@@ -215,19 +208,6 @@ function seatOne(t: TownState, b: Stock, i: number, box?: Box, drowned = false) 
   own[e] = !drowned && house && t.wet > 0 && !t.level && isWet(ctx.terrain, point) ? WET : b.root[i * 2] < 0 ? ground() : rootOf(t, b, b.root[i * 2]); // docks stand in the water
   own[e + 1] = b.root[i * 2 + 1] < 0 ? own[e] : rootOf(t, b, b.root[i * 2 + 1]);
   if (!b.leans[i]) return;
-  const on = b.on[i], laid = b.layered[i], town = t.laid!;
-  if (on >= 0) {
-    const at = lieOf(t, town, on), { lies, tiles } = town, east = lies[at + 1], south = lies[at + 2];
-    const up = lies[at] + (dx - tiles[on * 4] / FEET_PER_MILE) * east + (-dy - tiles[on * 4 + 1] / FEET_PER_MILE) * south;
-    const along = own[r] * east + own[r + 2] * south, across = own[lean - 1] * east + own[lean + 1] * south;
-    if (laid) { own[e + 1] = up; own[e + 2] = along; own[e + 3] = across; }
-    // A village keeps its green when people come near, so its yards stay on it.
-    if (!laid || !town.urban) {
-      if (own[e] !== WET) own[e] = up;
-      own[r + 1] = along; own[lean] = across;
-      return;
-    }
-  }
   // Tilt by the slope across the part's own length and depth.
   const half = 60 / FEET_PER_MILE, x0 = t.pos[0] + dx, y0 = t.pos[1] + dy;
   const slope = (ux: number, uz: number) => {
@@ -238,7 +218,7 @@ function seatOne(t: TownState, b: Stock, i: number, box?: Box, drowned = false) 
   };
   own[r + 1] = slope(own[r], own[r + 2]);
   own[lean] = slope(own[lean - 1], own[lean + 1]);
-  if (laid && on < 0) { own[e + 1] = own[e]; own[e + 2] = own[r + 1]; own[e + 3] = own[lean]; }
+  if (b.layered[i]) { own[e + 1] = own[e]; own[e + 2] = own[r + 1]; own[e + 3] = own[lean]; }
 }
 
 /** Blocks sent ahead in a frame, of 3 KB each. */
@@ -444,7 +424,9 @@ function choose(): TownState | undefined {
 /** How far off open country is laid out, in miles. Its houses are about a pixel there, and grow with the last third of the way. */
 const OPEN = { low: 5, mid: 9, high: 12 } as const;
 const squares = new Map<string, TownState>();
-let lived: Lived | null = null;
+let lived: Lived | null = null, tilth: Tilth | null = null;
+/** The corners of a square of open country. */
+const boxOf = ([x, y]: XY): [number, number, number, number] => { const half = COUNTRY / 2 / FEET_PER_MILE; return [x - half, y - half, x + half, y + half]; };
 /** Ground and water that landmarks lay, and the circles in feet of those that lay none. */
 let models3d: { pos: XY; r: number }[] = [], pads: Pad[] = [];
 const fresh = (place: Place, R: number, clear: Clear[], fixed: boolean): TownState => ({
@@ -455,7 +437,7 @@ const fresh = (place: Place, R: number, clear: Clear[], fixed: boolean): TownSta
 function forget(t: TownState) {
   if (t.draft) abandon(t);
   letGo(t.districts); letGo(t.old);
-  if (t.laid) desk.drop(t.laid.key);
+  if (t.laid) { desk.drop(t.laid.key); t.laid.lift(); }
   t.laid = null; t.districts = []; t.old = []; t.ready = t.shown = false; t.stale = true; t.grown = 0;
   setWays(t.place.id, null);
 }
@@ -489,6 +471,7 @@ function roam() {
   if (!best) return;
   const [i, j] = best, at: XY = [(i + 0.5) * side, (j + 0.5) * side], id = `country/${i}/${j}`;
   lived ??= livedIn(ctx.world);
+  tilth ??= new Tilth(farmedOf(ctx.world), lived);
   const level = lived.level(at), kin = lived.kin(at);
   const t = fresh({ id, name: '', aliases: [], type: 'country', region: kin?.region ?? null, pos: at, posErr: 0, elevFt: terrain.elevFt(at), importance: 5, status: 'inhabited', culture: kin?.culture ?? 'generic', look: '', terrain: '', confidence: 'low', stated: false, src: [], fills: [], area: '' } as unknown as Place, COUNTRY / 2, [], true);
   t.country = { level, once: lived.once(at) && terrain.elevFt(at) > 1 };
@@ -516,6 +499,8 @@ const settlements: Layer = {
       if (!isTown(place) || (mine && (mine.whole && mine.sizeFt / 2 > R * 0.7 || place.type !== 'city' && place.type !== 'town' && place.type !== 'village'))) continue;
       const clear: Clear[] = [];
       for (const o of places) {
+        // A landmark with a pad fills only what its ring holds, which is water and wall to a village beside it.
+        if (!mine && o.id !== place.id && laid.has(o.landmark!) && place.type === 'village') continue;
         for (const { pos, r } of sizes.get(o.id)?.circles ?? []) {
           const dx = pos[0] - place.pos[0], x = (dx - Math.round(dx / lap) * lap) * FEET_PER_MILE, z = (place.pos[1] - pos[1]) * FEET_PER_MILE;
           if (Math.hypot(x, z) < R * 2 + r * 2) clear.push({ x, z, r });
@@ -629,7 +614,7 @@ const settlements: Layer = {
     for (const t of towns) for (const d of [...t.districts, ...t.old]) { colour(d.far, style); if (d.close?.taking) leave(d); else if (d.close?.stock) colour(d.close.stock, style); }
     lookAll();
   },
-  dispose() { stop?.(); for (const { place: { id } } of towns) { setWays(id, null); dropFootprint(id); } pool.dispose(); desk.dispose(); waiting.clear(); if (counted) { warmth.waiting--; counted = false; } towns = []; todo = []; near.clear(); squares.clear(); lived = null; asked = false; finer = wanted = tuned = turned = thinned = give = gain = lately = 1; stood.miles = Infinity; },
+  dispose() { stop?.(); for (const { place: { id } } of towns) { setWays(id, null); dropFootprint(id); } for (const t of towns) t.laid?.lift(); pool.dispose(); desk.dispose(); waiting.clear(); if (counted) { warmth.waiting--; counted = false; } towns = []; todo = []; near.clear(); squares.clear(); lived = tilth = null; asked = false; finer = wanted = tuned = turned = thinned = give = gain = lately = 1; stood.miles = Infinity; },
 };
 const row = new Float32Array(ROW);
 export default settlements;

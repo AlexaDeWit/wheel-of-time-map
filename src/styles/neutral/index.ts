@@ -1,6 +1,6 @@
 // Plain stand-in pack: lit colour, soft haze, no texture. Real packs replace it.
 import { Color, Vector3, type Material } from 'three/webgpu';
-import { clamp, dot, exp, length, max, mix, renderGroup, smoothstep, uniform, vec3, vec4 } from 'three/tsl';
+import { clamp, dot, exp, float, length, max, mix, renderGroup, smoothstep, uniform, vec2, vec3, vec4 } from 'three/tsl';
 import { Biome, type Role, type Shade, type StylePack } from '../../contracts';
 import { solidMaterial, type F, type V3 } from '../../core/shader';
 
@@ -26,7 +26,11 @@ const lit = (n: V3): F => max(dot(n, toSun), 0).mul(0.75).add(0.4);
 /** The pack's shading with its own haze and sky colours. */
 export function shades(hazeColor: string, skyColor: string): Shade {
   return {
-    terrain: (s) => vec4(mix(s.baseColor, s.baseColor.mul(0.75), s.trees).mul(lit(s.normal)), 1),
+    terrain: (s) => {
+      const land = mix(s.baseColor, s.baseColor.mul(0.75), s.trees), lie = s.ways?.(vec2(0), float(0)).toVar();
+      const c = lie ? land.mul(float(1).sub(dot(lie, vec4(1)))).add(flat(biomeColor[Biome.Grassland]).mul(lie.x)).add(flat(biomeColor[Biome.City]).mul(lie.y)).add(flat(roleColor.road).mul(lie.z)).add(flat(roleColor.road).mul(1.08).mul(lie.w)) : land;
+      return vec4(c.mul(lit(s.normal)), 1);
+    },
     water: (s, depthFt) => vec4(s.baseColor.mul(mix(1.15, 0.85, clamp(depthFt.div(3000), 0, 1))), 1),
     sky: (dir) => mix(flat(hazeColor), flat(skyColor), smoothstep(0, 0.5, dir.y)),
     haze: (color, miles) => mix(flat(hazeColor), color, exp(miles.negate().div(uHazeMiles))),
@@ -50,6 +54,10 @@ const neutral: StylePack = {
     ash: ['#6c8a52', '#7d9355', '#82725f'], paperbark: ['#8c9a5c', '#9ba05f', '#e8e2d4'], sourgum: ['#667f4c', '#8e7a4c', '#5f4a3d'], willow: ['#8a9a62', '#7c9060', '#6a5644'],
     olive: ['#869070', '#788468', '#76685a'], cypress: ['#5f7d5e', '#6b805a', '#7d6858'], fruit: ['#6a8a50', '#7c9452', '#6a5241'], jungle: ['#467a48', '#587f46', '#8c7c68'],
     scrub: ['#8d8b60', '#9a9066', '#66523f'], blighted: ['#857b46', '#736a44', '#4a3d33'], clawing: ['#7c3f42', '#685e40', '#40352f'], 'ancient-oak': ['#4d6e3c', '#4d6e3c', '#66523f'],
+  },
+  crops: {
+    wheat: ['#d3b56c', '#c4a65f'], barley: ['#cfbf80', '#bcae72'], oats: ['#cabf8a', '#b6ab79'], fallow: ['#9b7a60', '#8a6c55'], roots: ['#71935b', '#61824e'], hay: ['#a3ab66', '#929b5a'], pasture: ['#8ea262', '#809457'],
+    tabac: ['#64854f', '#557544'], orchard: ['#869758', '#76884e'], olives: ['#a8a374', '#949065'], vines: ['#96805f', '#74895a'], peppers: ['#a8644e', '#6f875a'], flax: ['#8496ad', '#7f9672'],
   },
   herbs: {
     grass: ['#7d8c50', '#6c7c48', '#b09a5c'], tallgrass: ['#9c9356', '#ab9a5a', '#c4b070'], flowers: ['#788a50', '#6e8048', '#ece2c4'], fern: ['#567f50', '#6a8a50', '#5a4c3a'],
