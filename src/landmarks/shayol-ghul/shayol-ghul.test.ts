@@ -13,7 +13,7 @@ import { passSheet, slopeSheet } from './ground';
 import { DEEP, edgeAt, floorOf, HALL, halfOf, hollowAt, LAKE_Y, LEDGE_Y, middle, radiusAt, SKY_Y } from './hollow';
 import landmark from './index';
 import { rockShape } from './pit';
-import { bend, FACE, FOOT, LEDGE, mouth, PASS, path, SLOPE } from './shape';
+import { bend, drawnFt, FACE, FOOT, LEDGE, mouth, PASS, passFt, path, risesFt, SLOPE } from './shape';
 
 const flatLand: Ground = { levelFt: 500, at: () => 500 };
 function seated(o: Object3D) { o.traverse((c) => seatNow(c, flatLand)); return o; }
@@ -47,6 +47,18 @@ describe('the parts of Shayol Ghul', () => {
       if (foot.at(x * MILE, (z + lean(x)) * MILE)! + flatLand.levelFt - FOOT > sheet.at(x * MILE, (z + lean(x)) * MILE) + 5) over++;
     }
     expect(over / n).toBeLessThan(0.004);
+  });
+});
+
+describe('where the close ground ends', () => {
+  it('lies on the triangles of the whole mountain, with no step and no trench', () => {
+    for (const rich of [true, false]) {
+      const sheet = finish(slopeSheet(rich)), { x0, x1, z0, z1 } = SLOPE, off: number[] = [];
+      for (let t = 0.02; t < 1; t += 0.02) for (const [x, z] of [[x0, z0 + (z1 - z0) * t], [x1, z0 + (z1 - z0) * t], [x0 + (x1 - x0) * t, z0], [x0 + (x1 - x0) * t, z1]]) off.push(Math.abs(sheet.at(x * MILE, z * MILE) - drawnFt(x, z, rich)));
+      expect(Math.max(...off)).toBeLessThan(rich ? 25 : 60);
+      expect(off.reduce((a, b) => a + b) / off.length).toBeLessThan(6);
+    }
+    for (const x of [13.3, 14.2, 15]) for (const side of [-1, 1]) for (let n = 0.2; n <= 0.5; n += 0.02) expect(passFt(x, bend(x) + side * n) - risesFt(x, bend(x) + side * n)).toBeGreaterThan(-140);
   });
 });
 

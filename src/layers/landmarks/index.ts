@@ -46,6 +46,8 @@ let ctx: Ctx;
 let all: Standing[] = [];
 let stops: (() => void)[] = [];
 let waited = 0;
+/** The date that models are built for: where the map last came to rest. */
+let day: When;
 /** The one piece of work in hand. */
 let job: { of: Standing; work: Steps<void> } | null = null;
 let counted = false; // in warmth.waiting
@@ -58,7 +60,7 @@ function free(m: Model) {
     if (!mesh.isMesh) return;
     mesh.geometry.dispose();
     // The pack owns and shares its own materials. Those of crowds and the shaders built in the kit belong to one model.
-    if (mesh instanceof Instances || (groundData(mesh).exaggerated && mesh.material instanceof NodeMaterial)) (mesh.material as NodeMaterial).dispose();
+    if (mesh instanceof Instances || groundData(mesh).own || (groundData(mesh).exaggerated && mesh.material instanceof NodeMaterial)) (mesh.material as NodeMaterial).dispose();
   });
 }
 /** Has every model built again. What is on screen stays there until its successor is ready. */
@@ -85,7 +87,7 @@ function findLevel(s: Standing) {
 }
 
 function* build(s: Standing, level: Level): Steps<void> {
-  const made = s.landmark.build(level, ctx.style, ctx.quality.tier !== 'low', story.now), object = 'next' in made ? yield* made : made, riders: Object3D[] = [];
+  const made = s.landmark.build(level, ctx.style, ctx.quality.tier !== 'low', day), object = 'next' in made ? yield* made : made, riders: Object3D[] = [];
   object.rotation.y = s.stand.turn;
   object.traverse((o) => { if (groundData(o).reseat) riders.push(o); });
   object.visible = false;
@@ -181,15 +183,18 @@ const landmarks: Layer = {
     all = (await Promise.all(wanted.map(async ({ pos, path, pad }): Promise<Standing[]> => {
       const landmark = (await found[path]()).default, stand = standAt(landmark, pos, rivers, lap);
       if (landmark.ways) ways.push(layWays({ pos: stand.pos, ...landmark.ways }));
-      const on = (landmark: Model3D, stand: Stand): Standing => ({ landmark, stand, levelFt: 0, models: [], shown: null, stale: true, want: 2, ahead: 2, miles: Infinity, pad, look: lookNow(landmark, story.now) });
+      const on = (landmark: Model3D, stand: Stand): Standing => ({ landmark, stand, levelFt: 0, models: [], shown: null, stale: true, want: 2, ahead: 2, miles: Infinity, pad, look: '' });
       return [on(landmark, stand), ...(landmark.parts ?? []).map((part: Part) => on(part, { ...stand, pos: modelToWorld(stand, ...part.at) }))];
     }))).flat();
+    day = story.now; // it may have moved while the models loaded
+    for (const s of all) s.look = lookNow(s.landmark, day);
     stops = [
       ...ways,
       layGround(laidAt),
       openCave(caveAt),
       story.on((now, settled) => {
         if (!settled) return; // while someone drags the strip, nothing is built
+        day = now;
         const other = all.filter((s) => s.look !== (s.look = lookNow(s.landmark, now)));
         if (other.length) renew(other);
       }),

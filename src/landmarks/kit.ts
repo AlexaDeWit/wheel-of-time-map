@@ -62,6 +62,8 @@ type Reseat = (ground: Ground) => Steps<() => void>;
 /** Objects that follow the terrain. `rideFt` is height over the model's base. */
 export interface GroundData {
   reseat?: Reseat; rideFt?: number; exaggerated?: boolean;
+  /** Its material belongs to this model alone, and goes with it. */
+  own?: boolean;
   /** Triangles to stand on, if they are not those that are drawn. */
   footing?: ArrayLike<number>;
   /** A room in the ground. x and z as in the model, and the eye's height above the sea. */

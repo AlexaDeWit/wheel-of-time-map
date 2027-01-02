@@ -4,7 +4,7 @@ import { BufferAttribute, BufferGeometry, Group, Matrix4, Mesh, type Material } 
 import { attribute, cos, positionGeometry, sin, varying, vec3 } from 'three/tsl';
 import type { PitFace, StylePack } from '../../contracts';
 import { modelAt, sceneUniforms, sight, styledMaterial, toClip } from '../../core/shader';
-import { cone, flat, noise, smooth, type Steps } from '../kit';
+import { cone, flat, groundData, noise, smooth, type Steps } from '../kit';
 import { DEEP, edgeAt, floorOf, HALL, halfOf, LAKE_Y, LEDGE_Y, middle, radiusAt, SKY_Y, tallOf } from './hollow';
 import { FACE } from './shape';
 
@@ -164,12 +164,18 @@ function pitMaterial(style: StylePack, face: PitFace['face'], cold = false): Mat
   return styledMaterial({ clip: toClip(at), color: () => { const { miles, dir } = sight(at); return shade({ face, at: local, normal, miles, dir, up: up ?? miles.mul(0), cold }); } });
 }
 
+function faced(g: BufferGeometry, style: StylePack, face: PitFace['face'], cold?: boolean): Mesh {
+  const mesh = new Mesh(g, pitMaterial(style, face, cold));
+  groundData(mesh).own = !!style.shade.pit;
+  return mesh;
+}
+
 /** Everything inside the mountain, in up to four draws. */
 export function* insides(style: StylePack, rich: boolean, hall: boolean): Steps<Group> {
-  const out = new Group().add(new Mesh(yield* rockShape(rich, hall), pitMaterial(style, 'rock', !hall)));
+  const out = new Group().add(faced(yield* rockShape(rich, hall), style, 'rock', !hall));
   yield;
-  if (!hall) return out.add(new Mesh(nothing(), pitMaterial(style, 'nothing')));
-  out.add(new Mesh(disc(LAKE_Y, HALL.radius + 6), pitMaterial(style, 'lake')), new Mesh(disc(SKY_Y, radiusAt(SKY_Y) + 20, true), pitMaterial(style, 'sky')));
+  if (!hall) return out.add(faced(nothing(), style, 'nothing'));
+  out.add(faced(disc(LAKE_Y, HALL.radius + 6), style, 'lake'), faced(disc(SKY_Y, radiusAt(SKY_Y) + 20, true), style, 'sky'));
   yield;
-  return out.add(new Mesh(flames(rich ? 320 : 110), pitMaterial(style, 'flame')));
+  return out.add(faced(flames(rich ? 320 : 110), style, 'flame'));
 }

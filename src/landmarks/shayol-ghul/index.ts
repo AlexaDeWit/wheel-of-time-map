@@ -16,11 +16,10 @@ import { at, cone, groundData, Kit, noise, patch, riding, smooth, type Part, typ
 import { grounds, pathShapes } from './ground';
 import { hollowAt } from './hollow';
 import { insides, mouthShape } from './pit';
-import { bend, FOOT, FORGE, half, MID, mouth, REACH, risesFt, stream, wholeFt } from './shape';
+import { bend, FOOT, FORGE, gridOf, half, knot, MID, mouth, REACH, risesFt, stream, wholeFt } from './shape';
 import { columns, lid, skies, TIP } from './sky';
 import { living } from './valley';
 
-const EAST = Math.PI / 2;
 const HEARTHS = Array.from({ length: 30 }, (_, i): [number, number] => { const x = 5.3 + 6.9 * ((i * 0.618) % 1); return [x, bend(x) + (noise(i * 3.3, 8) * 2 - 1) * (half(x) - 0.4) * 0.95]; });
 
 /** How far the fog reaches from the middle of the valley, in miles. */
@@ -70,16 +69,14 @@ const shayolGhul: PlacedLandmark = {
   parts: [...grounds, pit, ...living, ...skies],
   ways: { reach: 5.5, shapes: pathShapes },
   *build(level, style, rich = false, now) {
-    const [rings, segments] = ([rich ? [170, 240] : [60, 110], [44, 90], [18, 48]] as const)[level], fog = [28, 14, 8][level];
+    const [rings, segments] = ([gridOf(rich), [44, 90], [18, 48]] as const)[level], fog = [28, 14, 8][level];
     const sky = stateOf('shayol-sky', now), war = stateOf('thakandar-war', now), worked = stateOf('thakandar-forge', now) !== 'fallen', thin = war !== 'as-drawn', misty = !thin || war === 'held' || war === 'pressed';
     const tip = sky === 'beam' || sky === 'clear' ? TIP : Infinity, ft = (x: number, z: number) => Math.min(wholeFt(x / MILE, z / MILE), tip + 160 * noise(x / 400, z / 400));
     const out = new Group().add(
       yield* patch(style, {
         rings, segments,
         point(ring, turn) {
-          // Closer together towards the valley and its pass.
-          const r = REACH * (ring / rings) ** 1.2, u = turn * 2 * Math.PI, a = u - 0.6 * Math.sin(u - EAST);
-          return [r * Math.sin(a), -r * Math.cos(a)];
+          return knot(ring / rings, turn);
         },
         height(x, z, ground, ring) {
           const land = ground.at(x, z), h = FOOT + ft(x, z);

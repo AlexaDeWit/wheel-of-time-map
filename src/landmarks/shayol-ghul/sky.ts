@@ -7,7 +7,7 @@ import { attribute, cameraPosition, cos, modelWorldMatrix, sin, smoothstep, vec3
 import { Biome, FEET_PER_MILE as MILE, type Role, type StylePack } from '../../contracts';
 import { columnOf, modelAt, sceneUniforms } from '../../core/shader';
 import { stateOf } from '../../story/changes';
-import { bank, billowRing, noise, riding, smooth, type Billow, type Part, type Steps } from '../kit';
+import { bank, billowRing, groundData, noise, riding, smooth, type Billow, type Part, type Steps } from '../kit';
 import { FOOT, risesFt, SUMMIT_FT } from './shape';
 
 const wild = (i: number, k: number) => noise(i * 7.31 + 0.5, k * 3.17 + 0.5);
@@ -29,7 +29,9 @@ export function columns(style: StylePack, role: Role, tint: string, list: readon
     const to = vec3(at.x.add(p.x.sub(at.x).mul(grown)).add(sin(k.mul(0.31)).mul(lean)), p.y, at.y.add(p.z.sub(at.y).mul(grown)).add(cos(k.mul(0.37)).mul(lean)));
     return { fromEye: modelAt(to).sub(cameraPosition), axes: [columnOf(modelWorldMatrix, 0), columnOf(modelWorldMatrix, 1), columnOf(modelWorldMatrix, 2)], seed: k.mul(0), local: vec3(p.x, climbed, p.z) };
   } });
-  return new Mesh(g, material);
+  const mesh = new Mesh(g, material);
+  groundData(mesh).own = true;
+  return mesh;
 }
 const onFoot = <T extends Mesh>(o: T) => riding(o, () => FOOT);
 

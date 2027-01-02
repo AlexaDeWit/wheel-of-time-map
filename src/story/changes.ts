@@ -146,14 +146,14 @@ export const SUBJECTS: Record<string, Subject> = {
 
   // ---------- Shayol Ghul and Thakan'dar
   'thakandar-forge': { place: 'thakandar', turns: [
-    { from: at('AMoL', 23), is: 'fallen', what: 'The hearths of Thakan’dar have gone cold. The great forge has fallen in, and the pens beside it have been broken open.', basis: 'book', why: 'How it fell, and what is left standing, is a guess.', src: book('AMoL', 23) },
+    { from: at('AMoL', 23), is: 'fallen', what: 'The hearths of Thakan’dar have gone cold. The great forge has fallen in, and the pens beside it have been broken open.', basis: 'book', why: 'How it fell, and how much of its walls is left, is a guess.', src: book('AMoL', 23, 24) },
   ] },
   'thakandar-war': { place: 'thakandar', turns: [
-    { from: at('AMoL', 24), is: 'held', what: 'Seven walls of thorn stand one behind the other across the pass into Thakan’dar. Aiel and Tairens have pitched their tents under the mountain, and the fog is thinning.', basis: 'book', why: 'Where each wall and each tent stands is a guess.', src: book('AMoL', 24, 30, 33) },
-    { from: at('AMoL', 31), is: 'pressed', what: 'The walls of thorn have been broken through. Now they are holding the mouth of the pass from behind banks of earth, with bonfires burning all along them.', basis: 'book', src: book('AMoL', 31) },
+    { from: at('AMoL', 24), is: 'held', what: 'Seven walls of thorn lie one behind the other across the pass into Thakan’dar. Aiel and Tairens have pitched their tents under the mountain, and the fog is thinning.', basis: 'book', why: 'Where each wall and each tent stands is a guess.', src: book('AMoL', 24, 30, 33) },
+    { from: at('AMoL', 31), is: 'pressed', what: 'The walls of thorn have been broken through. The defenders hold the mouth of the pass from behind banks of earth, with bonfires burning all along them.', basis: 'book', src: book('AMoL', 31) },
     { from: at('AMoL', 37), is: 'overrun', what: 'The pass is lost. The wind has torn the fog out of the valley, and under it the camp lies trampled.', basis: 'book', why: 'When each of the steamwagons broke down is inferred. The last of them lies near the foot of the path.', src: book('AMoL', 37, 44) },
-    { from: at('AMoL', 46), is: 'sprouting', what: 'There are small green plants in Thakan’dar, where nothing has ever grown.', basis: 'book', src: book('AMoL', 46) },
-    { from: at('AMoL', 'epilogue'), is: 'bloom', what: 'Thakan’dar is in flower. Grass has come up over the whole valley and hides the dropped spears, and the healers have a great tent at the foot of the mountain.', basis: 'book', why: 'Which flowers they are, and how far up the slopes they grow, is a guess.', src: book('AMoL', 'epilogue') },
+    { from: at('AMoL', 42), is: 'sprouting', what: 'Small green plants have come up in patches all over Thakan’dar, out of ground that was bare rock and dust.', basis: 'book', src: book('AMoL', 42, 46) },
+    { from: at('AMoL', 'epilogue'), is: 'bloom', what: 'Thakan’dar is in flower. Grass is growing up round the weapons that lie where they fell, and the healers have a great tent at the foot of the mountain.', basis: 'book', why: 'Which flowers they are, and how far up the slopes they grow, is a guess.', src: book('AMoL', 'epilogue') },
   ] },
   'pit-of-doom': { place: 'shayol-ghul', turns: [
     { from: at('AMoL', 25), is: 'nothing', what: 'The lake of fire under Shayol Ghul is gone, and so is its strange sky. The tunnel ends at a darkness that pulls the very air into itself.', basis: 'book', why: 'How that looks is hard to draw. The threads in it are ours.', src: book('AMoL', 25, 34, 49) },

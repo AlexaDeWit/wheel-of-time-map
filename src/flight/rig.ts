@@ -213,8 +213,8 @@ export class Rig {
   /** Changes height by a factor of e^amount, seen from the held ground, and eases the tilt to suit. */
   zoom(amount: number, elevFt = this.groundFt(this.pos)) {
     for (const k of ['ahead', 'side', 'climb'] as const) if (!this.held[k]) this.v[k] = 0; // what is left of a flight would pull against it
-    const was = this.clear, from = Math.max(MIN_CLEAR, this.y - this.shown(elevFt));
-    this.y = this.above(elevFt, Math.max(MIN_CLEAR, scaled(from, amount)));
+    const was = this.clear, from = Math.max(MIN_CLEAR, this.y - this.shown(elevFt)), roof = this.cave(this.pos)?.roofFt ?? Infinity;
+    this.y = Math.min(this.above(elevFt, Math.max(MIN_CLEAR, scaled(from, amount))), this.shown(roof)); // one large step must not end above the roof
     this.hold = this.keep = null;
     this.stayAboveGround();
     this.lean(was, this.clear);

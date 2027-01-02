@@ -46,8 +46,40 @@ const into = (b: Box, x: number, z: number) => smooth(0, 0.2, Math.min(x - b.x0,
 /** What the whole mountain shows: it keeps under the two stretches. */
 export const wholeFt = (x: number, z: number) => {
   const slope = into(SLOPE, x, z), pass = into(PASS, x, z - bend(x));
-  return risesFt(x, z, pass > 0) - 230 * slope - 120 * pass;
+  const ft = risesFt(x, z);
+  return ft - 230 * slope + (pass ? (risesFt(x, z, true) - 120 - ft) * pass : 0);
 };
+
+// ---------- The whole mountain's own triangles ----------
+/** Rings and spokes of the whole mountain from close by. */
+export const gridOf = (rich: boolean) => (rich ? [170, 240] : [60, 110]) as [rings: number, spokes: number];
+const EAST = Math.PI / 2;
+/** Where its rings and spokes meet, in feet: closer together towards the valley and its pass. `ring` and `turn` from 0 to 1. */
+export function knot(ring: number, turn: number): [x: number, z: number] {
+  const r = REACH * ring ** 1.2, u = turn * 2 * Math.PI, a = u - 0.6 * Math.sin(u - EAST);
+  return [r * Math.sin(a), -r * Math.cos(a)];
+}
+/** How high those triangles lie at a point, in feet. They are large, so that is seldom what the sums say. */
+export function drawnFt(x: number, z: number, rich: boolean): number {
+  const [rings, spokes] = gridOf(rich), X = x * MILE, Z = z * MILE, a = Math.atan2(X, -Z);
+  let u = a;
+  for (let i = 0; i < 24; i++) u -= (u - 0.6 * Math.sin(u - EAST) - a) / (1 - 0.6 * Math.cos(u - EAST));
+  const r = Math.floor((Math.hypot(X, Z) / REACH) ** (1 / 1.2) * rings), s = Math.floor((u / (2 * Math.PI)) * spokes);
+  let best = -Infinity, ft = 0;
+  // The chord of a ring lies inside it, so the point may be in the next ring.
+  for (const ring of [r, r + 1]) for (const three of [[[0, 0], [0, 1], [1, 0]], [[0, 1], [1, 1], [1, 0]]]) {
+    const [p, q, t] = three.map(([dr, ds]) => knot((ring + dr) / rings, (s + ds) / spokes)), area = (q[0] - p[0]) * (t[1] - p[1]) - (t[0] - p[0]) * (q[1] - p[1]);
+    const v = ((X - p[0]) * (t[1] - p[1]) - (t[0] - p[0]) * (Z - p[1])) / area, w = ((q[0] - p[0]) * (Z - p[1]) - (X - p[0]) * (q[1] - p[1])) / area, least = Math.min(v, w, 1 - v - w);
+    if (least > best) { best = least; const h = [p, q, t].map(([kx, kz]) => wholeFt(kx / MILE, kz / MILE)); ft = h[0] * (1 - v - w) + h[1] * v + h[2] * w; }
+  }
+  return ft;
+}
+/** What to add to the slope's sheet, so that its edges lie on those triangles and no step shows round it. */
+export function meetFt(x: number, z: number, rich: boolean): number {
+  const { x0, x1, z0, z1 } = SLOPE, ex = x - x0 < x1 - x ? x0 : x1, ez = z - z0 < z1 - z ? z0 : z1, wx = smooth(0.25, 0, Math.abs(x - ex)), wz = smooth(0.25, 0, Math.abs(z - ez));
+  const gap = (X: number, Z: number) => drawnFt(X, Z, rich) - risesFt(X, Z);
+  return (wx && wx * gap(ex, z)) + (wz && wz * gap(x, ez)) - (wx && wz && wx * wz * gap(ex, ez));
+}
 
 // ---------- The path ----------
 /** Feet across, and the legs it climbs in. */
@@ -104,9 +136,8 @@ export function slopeFt(x: number, z: number): number {
 }
 /** The pass closely: ledges and rubble down its sides, and a floor one can walk on. */
 export function passFt(x: number, z: number): number {
-  const plain = risesFt(x, z), broad = risesFt(x, z, true), off = (Math.abs(z - bend(x)) - half(x)) * MILE, steep = smooth(6, 90, off);
-  const close = plain + steep * (120 * (ridges(x * 9, z * 9, 4) - 0.55) + 46 * (ridges(x * 37, z * 37, 3) - 0.5)) + (1 - steep) * 3.5 * noise(x * 90, z * 90);
-  return broad + (close - broad) * into(PASS, x, z - bend(x));
+  const plain = risesFt(x, z), off = (Math.abs(z - bend(x)) - half(x)) * MILE, steep = smooth(6, 90, off);
+  return plain + into(PASS, x, z - bend(x)) * (steep * (120 * (ridges(x * 9, z * 9, 4) - 0.55) + 46 * (ridges(x * 37, z * 37, 3) - 0.5)) + (1 - steep) * 3.5 * noise(x * 90, z * 90));
 }
 
 /** A piece of ground with rows and columns of its own, close together where much happens. x and z in feet. */

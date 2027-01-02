@@ -6,7 +6,7 @@ import { codeOf, PIT, SHAPE, Way } from '../../core/ways';
 import { stateOf } from '../../story/changes';
 import type { When } from '../../story/when';
 import { at, Kit, noise, patch, riding, smooth, type Part, type Steps } from '../kit';
-import { bend, FOOT, half, LEDGE, mouth, PASS, passFt, path, PATH_FT, Sheet, SLOPE, slopeFt, spaced } from './shape';
+import { bend, FOOT, half, LEDGE, meetFt, mouth, PASS, passFt, path, PATH_FT, Sheet, SLOPE, slopeFt, spaced } from './shape';
 import { DEEP, HALL, middle } from './hollow';
 import { netOf } from './pit';
 
@@ -17,8 +17,9 @@ function* kept(name: string, make: () => Steps<Sheet>): Steps<Sheet> {
   sheets.set(name, known);
   return known;
 }
-/** With a hem round it: its last rows lie a foot apart, and the outermost goes down into the mountain. */
-const rimmed = (v: number[]) => { const k = Math.sign(v[1] - v[0]), a = v[0], b = v[v.length - 1]; return [a - 2 * k, a - k, ...v, b + k, b + 2 * k]; };
+/** With a hem round it, which slopes down into the mountain. One more row lies just outside the last,
+ *  so that the light on the ground inside doesn't know of it. */
+const HEM = 600, rimmed = (v: number[]) => { const k = Math.sign(v[1] - v[0]) * HEM, e = k / 150; return [v[0] - k, v[0] - e, ...v, v[v.length - 1] + e, v[v.length - 1] + k]; };
 /** Where the face stands open for the cave: half as wide, and as far back. */
 const OPEN = { n: 9, e: 4.5 };
 export const slopeSheet = (rich: boolean) => kept(`slope ${rich}`, function* () {
@@ -27,7 +28,7 @@ export const slopeSheet = (rich: boolean) => kept(`slope ${rich}`, function* () 
   const xs = [...west, ...[-13, -11, -9, -7, -4.5, -3, -1.5, 0].map((e) => x + e), x + 3, x + 6, ...east.filter((v) => v > x + 8)];
   const south = spaced(z + 9, z1 * MILE, z + 9, z + 1_160, 13 * k, 1.13, 170 * k).slice(1), north = spaced(z0 * MILE, z - 9, z - 220, z - 9, 11 * k, 1.13, 170 * k);
   const zs = [...[...south].reverse().filter((v) => v > z + 10), z + 9, z + 3, z - 3, ...[...north].reverse()];
-  return yield* new Sheet(rimmed(xs), rimmed(zs)).fill(slopeFt);
+  return yield* new Sheet(rimmed(xs), rimmed(zs)).fill((x, z) => slopeFt(x, z) + meetFt(x, z, rich));
 });
 export const passSheet = (rich: boolean) => kept(`pass ${rich}`, function* () {
   const { x0, x1, z0, z1 } = PASS, k = rich ? 1 : 1.8, xs = spaced(x0 * MILE, x1 * MILE, x0 * MILE, x1 * MILE, 105 * k, 1, 105 * k), zs = spaced(z0 * MILE, z1 * MILE, -290, 290, 13 * k, 1.16, 210 * k);
@@ -38,6 +39,7 @@ export const passSheet = (rich: boolean) => kept(`pass ${rich}`, function* () {
 function* laid(style: StylePack, sheet: Sheet, from: readonly [number, number], cover: (x: number, z: number, slope: number) => { a: Biome; b: Biome; mix: number }, hole?: (x: number, z: number) => boolean) {
   const rings = sheet.zs.length - 1, segments = sheet.xs.length - 1, w = segments + 1;
   let n = 0;
+  const { xs, zs } = sheet, hem = (x: number, z: number) => x < xs[1] - 1 || x > xs[w - 2] + 1 || Math.abs(z - (zs[1] + zs[rings - 1]) / 2) > (zs[1] - zs[rings - 1]) / 2 + 1;
   return yield* patch(style, {
     rings, segments, open: true, roofs: true,
     hole: hole && ((r, s) => hole((sheet.xs[s] + sheet.xs[s + 1]) / 2, (sheet.zs[r] + sheet.zs[r + 1]) / 2)),
@@ -45,9 +47,10 @@ function* laid(style: StylePack, sheet: Sheet, from: readonly [number, number], 
     height(_x, _z, _ground, r) {
       if (n >= (rings + 1) * w) n = 0;
       const s = n++ % w;
-      return FOOT + sheet.high[r * w + s] + (r && s && r < rings && s < segments ? 5 : -260);
+      return FOOT + sheet.high[r * w + s] + (r && s && r < rings && s < segments ? 5 : -HEM / 2);
     },
-    cover: (x, z, _h, slope) => cover((x + from[0]) / MILE, (z + from[1]) / MILE, slope),
+    // What covers the ground there goes by the mountain, and not by how the hem leans.
+    cover: (x, z, _h, slope) => cover((x + from[0]) / MILE, (z + from[1]) / MILE, hem(x + from[0], z + from[1]) ? Math.min(slope, 0.3) : slope),
   });
 }
 const pale = (x: number, z: number, slope: number) => 0.3 * smooth(0.55, 0.75, noise(x * 0.9, z * 3)) * smooth(0.9, 0.3, slope);
