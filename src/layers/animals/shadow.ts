@@ -35,7 +35,7 @@ export const BANDS: readonly Band[] = [
   { at: 'emonds-field', off: [[-3300, -300], [-3200, 500], [-3500, 1200]], from: at('TSR', 44), until: at('TSR', 45), many: 44, fades: 1 },
   { at: 'emonds-field', off: [...arc(3300, -0.1, 0.1, 5), ...arc(3300, 0.4, 0.6, 5)], from: at('TSR', 56), until: at('TSR', 56), many: 44, fades: 1 },
   // A hundred thousand against a manor in Tear (KoD 19, 20).
-  { at: 'algarins-manor', off: [...arc(1500, 0, 1, 6), ...arc(2600, 0.06, 1.06, 9)], from: at('KoD', 19), until: at('KoD', 19), many: 44, fades: 1 },
+  { at: 'algarins-manor', off: [...arc(1150, 0, 1, 10), ...arc(1750, 0.04, 1.04, 14)], from: at('KoD', 19), until: at('KoD', 19), many: 44, fades: 1 },
   // The Shadow comes down over the Borderlands: a tower in Kandor, and the hills and plain before Maradon (ToM prologue, 18, 21, 28, 32).
   { at: 'heeth-tower', off: arc(2300, -0.16, 0.16, 8), from: at('ToM', 0), until: at('ToM', 0), many: 44, fades: 1 },
   { at: 'maradon', off: [...arc(9500, -0.14, 0.14, 9), ...arc(12_000, -0.12, 0.12, 9)], from: at('ToM', 18), until: at('ToM', 32), many: 44, fades: 1 },
@@ -46,7 +46,7 @@ export const BANDS: readonly Band[] = [
 const PACKS: readonly Met[] = [{ at: 'malden', off: [[-26_000, -9000]], from: at('CoT', 6), until: at('CoT', 7), night: true }];
 export const SKIES: readonly Sky[] = [
   // Ravens by the thousand hunt across the hills for whoever walks there (EotW 29).
-  { at: 'artur-hawkwing-statue-ruin', off: arc(3400, 0, 1, 7), from: at('EotW', 29), until: at('EotW', 29), beast: 'raven', many: 90, up: [50, 190] },
+  { at: 'artur-hawkwing-statue-ruin', off: [...arc(1500, 0, 1, 5), ...arc(3600, 0.1, 1.1, 8)], from: at('EotW', 29), until: at('EotW', 29), beast: 'raven', many: 80, up: [50, 190] },
   // One Draghkar comes singing to a garden at Tifan's Well (TGH 22), and two into Cold Rocks Hold (TSR 50).
   { at: 'tifans-well', off: [[150, -120]], from: at('TGH', 22), until: at('TGH', 22), night: true, beast: 'draghkar', many: 1, up: [120, 200] },
   { at: 'cold-rocks-hold', off: [[0, 0]], from: at('TSR', 50), until: at('TSR', 50), night: true, beast: 'draghkar', many: 2, up: [260, 380] },

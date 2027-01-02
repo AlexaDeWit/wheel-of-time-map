@@ -18,7 +18,7 @@ import { isThere } from '../../story/changes';
 import { story } from '../../story/date';
 import { allStreets, type Streets } from '../settlements/footprint';
 import { BEASTS, Guard } from '../settlements/acts';
-import { isWet } from '../settlements/stand';
+import { coverAt, isWet } from '../settlements/stand';
 import { gather, live, rowOf, type Herd } from './mind';
 import { abroad, isOut, type Dark } from './shadow';
 import { CELL, dwellers } from './wild';
@@ -98,6 +98,7 @@ function forget() {
 /** Sets one herd in its place, or gets on with making its kind of animal and gives null. */
 function settle({ home, pos, seed, dark }: Lair): Group | null {
   const { beastOf, livingSteps, dyeOf } = kinds!, { gap, habits, night, air, shy, size = 1, bare = [] } = home, beast = beastOf(home.beast), rng = seeded(seed);
+  if (dark && 'cover' in ctx.terrain && !coverAt(ctx.terrain, pos)) return null; // its ground is still on the way
   // No Trolloc goes into deep water.
   const patch = dark ? { ...home.patch, free: (x: number, z: number) => home.patch.free(x, z) && !isWet(ctx.terrain, [pos[0] + x * FT, pos[1] - z * FT]) } : home.patch;
   const doing = air ? ['fly', 'glide'] : [...new Set([...Object.keys(habits), ...Object.keys(night), ...(shy ? [shy[1]] : [])])], gaits = (shy || air || !doing.every((g) => TAME.includes(g)) ? doing : TAME).filter((g) => beast.gaits.some((q) => q.id === g));
