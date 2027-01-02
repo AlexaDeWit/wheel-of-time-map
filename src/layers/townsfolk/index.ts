@@ -16,7 +16,7 @@ import { hashText } from '../settlements/random';
 import { story } from '../../story/date';
 import type { When } from '../../story/when';
 import { gatheringsAt } from './gatherings';
-import { acting, atDoor, atStall, dancing, held, lookingOn, onBench, onGuard, peopled, standOf, stretchSteps, type Does, type Loop, type Stand, type Walker } from './rounds';
+import { acting, atDoor, atStall, dancing, guest, held, isGuest, lookingOn, onBench, onGuard, peopled, standOf, stretchSteps, type Does, type Loop, type Stand, type Walker } from './rounds';
 import { CAMPED, CROWD, SHOWS, THRONG, folkOf, fullness, heldAt, MAIN, meets, outAt, sizeOf, type Held, type Size } from './who';
 import { ACTS, Guard } from '../settlements/acts';
 
@@ -102,7 +102,7 @@ function* planOf(t: Town): Generator<void, Plan> {
   if (stalls) for (let i = 0; i < stalls.length; i += 5) if (put(stalls[i], stalls[i + 1], i * SORTS + 2)) yield;
   if (benches) for (let i = 0; i < benches.length; i += 4) if (put(benches[i], benches[i + 1], i * SORTS + 3)) yield;
   if (crowds) for (let i = 0; i < crowds.length; i += 5) if (put(crowds[i], crowds[i + 1], i * SORTS + 7)) yield;
-  if (posts && t.held) for (let i = 0; i < posts.length; i += 4) if (posts[i] === Guard.Soldier || posts[i] === Guard.Suldam || posts[i] >= Guard.Act) put(posts[i + 1], posts[i + 2], i * SORTS + 5);
+  if (posts) for (let i = 0; i < posts.length; i += 4) if (isGuest(posts[i]) || t.held && (posts[i] === Guard.Soldier || posts[i] === Guard.Suldam || posts[i] >= Guard.Act)) put(posts[i + 1], posts[i + 2], i * SORTS + 5);
   if (dances) for (let i = 0; i < dances.length; i += 2) put(dances[i], dances[i + 1], i * SORTS + 8);
   fires.forEach(({ fire: [x, z] }, k) => put(x, z, k * SORTS + 4));
   const met = gatheringsAt(t.on.place.id, t.now);
@@ -115,7 +115,7 @@ function* planOf(t: Town): Generator<void, Plan> {
       case 1: { const [x, z, turn] = doors.subarray(i, i + 3); return make(x, z, () => atDoor(x, z, turn, (seed + i * 7919) >>> 0, much.door, solid)); }
       case 2: { const [x, z, turn, up, deep] = stalls!.subarray(i, i + 5); return make(x, z, () => atStall(x, z, turn, deep, (seed + i * 6271) >>> 0, solid), up); }
       case 3: { const [x, z, turn, up] = benches!.subarray(i, i + 4); return make(x, z, () => onBench(x, z, turn, (seed + i * 5443) >>> 0), up); }
-      case 5: { const [kind, x, z, yaw] = posts!.subarray(i, i + 4), act = ACTS[kind - Guard.Act]; if (act) return make(x, z, () => [acting(x, z, yaw, (seed + i * 4801) % 1e6, act)], act.up); return make(x, z, () => [onGuard(x, z, yaw, (seed + i * 4801) % 1e6, [t.held!.folk, kind === Guard.Suldam ? 'suldam' : 'soldier'])]); }
+      case 5: { const [kind, x, z, yaw] = posts!.subarray(i, i + 4), act = ACTS[kind - Guard.Act]; if (isGuest(kind)) { const { walker, up } = guest(kind, x, z, yaw, (seed + i * 4801) % 1e6, t.dress); return make(x, z, () => [walker], up); } if (act) return make(x, z, () => [acting(x, z, yaw, (seed + i * 4801) % 1e6, act)], act.up); return make(x, z, () => [onGuard(x, z, yaw, (seed + i * 4801) % 1e6, [t.held!.folk, kind === Guard.Suldam ? 'suldam' : 'soldier'])]); }
       case 6: { const g = met[i]; return make(g.x, g.z, () => g.make(solid, seed + i * 3313)); }
       case 7: { const [x, z, turn, up, long] = crowds!.subarray(i, i + 5); return make(x, z, () => lookingOn(x, z, turn, long, (seed + i * 3571) >>> 0), up); }
       case 8: { const [x, z] = dances!.subarray(i, i + 2); return make(x, z, () => dancing(x, z, (seed + i * 2957) >>> 0, solid), STONES); }
@@ -124,7 +124,7 @@ function* planOf(t: Town): Generator<void, Plan> {
   } };
 }
 const closets = new Map<string, { look: Look; moves: MoveName[]; to: number }[]>();
-const SUITS: Record<Does, readonly MoveName[]> = { walk: ['walk', 'carry', 'shoulder', 'staff'], stand: ['stand', 'guard', 'squat'], talk: ['talk'], listen: ['listen', 'stand'], work: ['hoe'], dance: ['dance'], pipe: ['pipe'], sell: ['talk', 'listen', 'stand'], shop: ['stand', 'listen'], sit: ['sit'], guard: ['guard'], juggle: ['juggle'], balance: ['balance'], prop: ['prop'], teeter: ['teeter'], draw: ['draw'] };
+const SUITS: Record<Does, readonly MoveName[]> = { walk: ['walk', 'carry', 'shoulder', 'staff'], stand: ['stand', 'guard', 'squat'], talk: ['talk'], listen: ['listen', 'stand'], work: ['hoe'], dance: ['dance'], pipe: ['pipe'], sell: ['talk', 'listen', 'stand'], shop: ['stand', 'listen'], sit: ['sit'], guard: ['guard'], juggle: ['juggle'], balance: ['balance'], prop: ['prop'], teeter: ['teeter'], draw: ['draw'], squat: ['squat'] };
 /** Of what weight a look is at least, for somebody to sell things in it: lords and officers are rarer. And the feet from the ground to a bench. */
 const PLAIN = 1, BENCH = 1.6;
 /** Somebody of another people, in a look of theirs. A soldier walks with the spear in hand. */

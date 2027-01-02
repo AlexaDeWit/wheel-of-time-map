@@ -33,6 +33,7 @@ A town is laid out anew when something dated about it changes, and the old one s
 
 - **Ships in a harbour**: list them under `dated` in `world/harbours.json` by subject, with `harbour: true` on the subject, and lay the harbours again.
 - **Strangers who hold a town**: `heldAt` in `src/layers/townsfolk/who.ts` says which people they are, how many of each walk the streets, and with `full` how busy those are. `posted` in `src/layers/settlements/falme.ts` puts guards at a door or a gate. Their flying beasts are in `SKIES` in `src/layers/raken/`.
+- **A crowd that gathers**: `gathered` in `src/layers/settlements/alcair-dal.ts` gives every person a post, by kind (`Guard` in `acts.ts`), and `GUESTS` in `src/layers/townsfolk/rounds.ts` says who each kind is and how they wait.
 
 A part's `when` may begin with `!`, for what is only there while the subject isn't. A subject with `aloft: true` is drawn by a layer, so that the town isn't laid out again for it.
 

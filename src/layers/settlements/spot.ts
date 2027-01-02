@@ -36,7 +36,7 @@ export interface Walk {
   crowds?: Float32Array<ArrayBuffer>;
   /** Two for each ring of dancers: the middle of it. */
   dances?: Float32Array<ArrayBuffer>;
-  /** Four for each soldier or beast on guard: what it is (see Guard in acts.ts), x, z, and the way it looks. */
+  /** Four for each soldier or beast on guard, and each guest at a gathering: what it is (see Guard in acts.ts), x, z, and the way it looks. */
   posts?: Float32Array<ArrayBuffer>;
 }
 export function walkOf(town: Town): Walk {

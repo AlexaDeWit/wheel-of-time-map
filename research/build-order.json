@@ -429,6 +429,7 @@
     {"id": "hall-of-the-counsels", "value": 19, "unique": 2},
     {"id": "northharbor", "value": 19, "unique": 3},
     {"id": "mayene-palace", "value": 18, "unique": 3},
+    {"id": "alcair-dal-ledge", "value": 17, "unique": 1},
     {"id": "frozen-lake-pavilion", "value": 17, "unique": 1},
     {"id": "illian-council-hall", "value": 16, "unique": 1},
     {"id": "illian-kings-palace", "value": 15, "unique": 1},
