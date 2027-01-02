@@ -817,8 +817,9 @@ function* layOut(place: Place, set: Setting, R: number): Generator<void, Town> {
   const inner0 = (walled ? mine.walls ?? [] : []).filter((w) => w < 0.97), keepFt = !wild || known.some((a) => a.instead === 'keep') || !(fort || (kit.marks[0] === 'keep' && place.type !== 'village')) ? 0 : Math.min(R * 0.12, city ? 420 : 190) * 0.48 + 62;
   const main = R > 1200 ? 46 : 30, roadways = wild ? roadsOf(b, R, edge, gates, (g) => armOf(set, g), set.arms ?? [], keepFt || middle || named.heart ? Math.max(heart, keepFt, middle ? Math.hypot(middle.w, middle.d) / 2 + 60 : 0) : heart * (village ? 1 : city ? Math.min(1.35, Math.max(0.8, R / 7500)) : 1.35), !!middle || !!named.heart || keepFt > 0, main) : undefined, chief = roadways?.market;
   if (chief && !middle && !named.heart && !keepFt) for (const [x, z] of over(chief.ring, 14)) b.ground.take(x, z, 20, 20, 0);
-  /** A great building in the middle keeps the whole of its plot, corners and all: roads that took one pushed the keep of Fal Dara off its square. */
-  const onPlot = (x: number, z: number) => { if (!middle) return false; const t = middle.turn ?? 0, c = Math.cos(t), s = Math.sin(t); return Math.abs(x * c + z * s) < middle.w / 2 + 40 && Math.abs(z * c - x * s) < middle.d / 2 + 40; };
+  /** A keep in the middle holds the whole of its plot, corners and all: roads that took one pushed Fal Dara's off its square. Chachin's palace
+   *  is still pushed aside like that. In its place it takes the city over what a phone may draw, so it has to get lighter first. */
+  const holds = middle?.instead === 'keep', onPlot = (x: number, z: number) => { if (!middle || !holds) return false; const t = middle.turn ?? 0, c = Math.cos(t), s = Math.sin(t); return Math.abs(x * c + z * s) < middle.w / 2 + 40 && Math.abs(z * c - x * s) < middle.d / 2 + 40; };
   for (const way of roadways?.ways ?? []) for (const [x, z, turn] of walk(way, () => 30)) if (!onPlot(x, z) && Math.hypot(x, z) > (middle || named.heart || keepFt ? heart : 0)) b.ground.take(x, z, 30, main, turn);
 
   const cut = ruined ? undefined : terracesOf(place.id);
@@ -832,7 +833,7 @@ function* layOut(place: Place, set: Setting, R: number): Generator<void, Town> {
   yield* seatLarge(b, known.filter(first), around, square, plots);
   if (chart) yield* avenues(b, chart, R);
   yield* seatLarge(b, known.filter((a) => !first(a)), around, square, plots);
-  if (chief && middle) for (const [x, z] of over(chief.ring, 14)) b.ground.take(x, z, 20, 20, 0); // the paving round it, where no garden grows
+  if (chief && holds) for (const [x, z] of over(chief.ring, 14)) b.ground.take(x, z, 20, 20, 0); // the paving round it, where no garden grows
 
   /** The ground of what has no name. Lanes end at it too. */
   const stands: Plot[] = [];
