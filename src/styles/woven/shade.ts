@@ -316,7 +316,7 @@ function yarn(b: Node<'int'>, w: Weave, elev: F, base: V3, miles: F, drift: F): 
 
 function terrain(s: Surface): V4 {
   const w = weave(s);
-  const fares = s.part ? weatherAt(s.part) : { land: vec4(0), more: vec4(0) }, snow = fares.land.w, parch = fares.more.x, dry = fares.more.z;
+  const fares = s.part ? weatherAt(s.part) : { land: vec4(0), more: vec4(0), line: float(1e6), caps: float(0) }, snow = fares.land.w, parch = fares.more.x, dry = fares.more.z;
   cold.assign(fares.land.x); bared.assign(fares.land.y); unsown.assign(fares.land.z); turning.assign(fares.more.y.mul(float(1).sub(bared.mul(0.4))));
   const elev = w.mid(s.elevFt), mixB = clamp(w.mid(s.biomeMix), 0, 1), trees = w.mid(s.trees), shore = w.mid(s.shore), n = normalize(w.mid(s.broad)), steep = w.steep(s.shore);
   const drift = swell(w, 32), ruffle = swell(w, 8).sub(0.5).add(w.row.sub(0.5).mul(0.10)).toVar();
@@ -330,6 +330,15 @@ function terrain(s: Surface): V4 {
     (b as any).assign(select(wooded(rest).or(rest.lessThanEqual(Biome.Beach)), int(Biome.Grassland), rest));
   });
   If(is(b, Biome.Farmland), () => { (b as any).assign(int(Biome.Grassland)); }); // the fields themselves are laid over whatever they were won from
+  // Where snow lies on the mountains by the story's date. Its edge is torn by swells of fixed sizes, so that it stays put while one flies, and
+  // it reaches lower on slopes that the noon sun never sees. A long winter brings it down, and the drought lays rock bare that the bake drew white.
+  const capped = float(0).toVar();
+  If(elev.greaterThan(fares.line.mul(0.5)).and(fares.caps.greaterThan(0.001).or(dry.greaterThan(0.001).and(is(b, Biome.Snow)))), () => {
+    const torn = (size: number): F => { const g = grid(w.whole, w.at, float(size)).toVar(); return mix(0, noise(g.xy as V2, g.zw as V2, round(float(size))).sub(0.5), float(1).sub(smoothstep(0.25, 0.6, w.size.div(size)))) as F; };
+    const over = elev.div(fares.line).sub(1).add(torn(8).mul(0.3)).add(torn(2).mul(0.3)).add(torn(0.5).mul(0.2)).add(torn(1 / 16).mul(0.1)).add(n.z.mul(-0.35)).add(w.hatch.sub(0.5).mul(0.05)).toVar();
+    capped.assign(smoothstep(-0.05, 0.07, over).mul(smoothstep(0, 0.2, fares.caps)));
+    If(is(b, Biome.Snow).and(over.lessThan(0)).and(dry.greaterThan(fares.caps)), () => { (b as any).assign(int(Biome.Rock)); });
+  });
   const c = yarn(b, w, elev, s.baseColor, s.viewMiles, drift);
   // Woods on other ground: closed copses with a dark hem.
   If(wooded(b).or(is(b, Biome.Beach)).not().and(trees.greaterThan(0.12)).and(cover.greaterThan(0)), () => {
@@ -348,8 +357,8 @@ function terrain(s: Surface): V4 {
     c.assign(mix(c, light(Biome.Snow), smoothstep(0.64, 0.67, lie).mul(smoothstep(0.1, 0.25, shady)).mul(0.85).mul(close)));
   });
   // A deep winter. Under leafless crowns half of it shows from above, and the wind keeps steep slopes bare. Hollows and furrows come through.
-  const deep = smoothstep(0.14, 0.6, snow).toVar();
-  If(deep.greaterThan(0).and(open), () => {
+  const deep = max(smoothstep(0.14, 0.6, snow), capped).toVar();
+  If(deep.greaterThan(0).and(open.or(is(b, Biome.Snow).and(capped.greaterThan(0)))), () => {
     const lie = swell(w, 16).sub(0.5).mul(0.5).add(w.hatch.sub(0.5).mul(0.25)), woody = max(smoothstep(0, 0.1, cover), select(wooded(b), 1, 0)).toVar();
     const lies = select(is(b, Biome.City), 0.62, mix(0.92, 0.5, woody)).sub(smoothstep(0.35, 0.8, s.slope).mul(0.6)).add(lie.mul(0.5)).toVar();
     const under = clamp(dot(c, vec3(0.3, 0.6, 0.1)).mul(1.1).add(0.52), 0.75, 1.08);
