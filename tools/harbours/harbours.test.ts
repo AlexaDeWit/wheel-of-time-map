@@ -2,6 +2,8 @@ import { describe, expect, test } from 'vitest';
 import ports from '../../world/harbours.json';
 import { raisePort } from '../../src/kits/ships/port';
 import { SHIPS, type Name } from '../../src/kits/ships/vessels';
+import { THICK, WHARF } from '../../src/kits/tar-valon/harbor-parts';
+import { WALL, WHARF_FT } from '../../src/landmarks/white-tower/plan';
 import { portPlan } from '../../src/layers/settlements/port';
 import { halves, layPort, meet, type Box, type Port, type Water } from './harbours';
 
@@ -57,3 +59,5 @@ test('every kind of ship can be drawn in a harbour, whichever way she lies there
     expect(raisePort({ place, docks: 'wood', piers: [], ships: [[name, 0, 0, 0, way]] }).length, name).toBeGreaterThan(0);
   }
 });
+
+test('Tar Valon’s ships are moored at the wharf that its kit builds', () => expect([WALL.thick, WHARF_FT]).toEqual([THICK, WHARF]));

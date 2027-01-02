@@ -3,8 +3,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { Biome, FEET_PER_MILE, type Ctx, type Harbour, type Line, type Place, type World, type XY } from '../../src/contracts';
 import { SHIPS, type Name } from '../../src/kits/ships/vessels';
-import { THICK, WHARF } from '../../src/kits/tar-valon/harbor-parts';
-import { HARBOURS as RINGS, QUAY_FT } from '../../src/landmarks/white-tower/plan';
+import { HARBOURS as RINGS, QUAY_FT, WALL, WHARF_FT } from '../../src/landmarks/white-tower/plan';
 import { hashText, seeded } from '../../src/layers/settlements/random';
 import { distance, linesNear, standing, type Stretch } from '../../src/layers/settlements/stand';
 import { isTown, radiusFt } from '../../src/layers/settlements/size';
@@ -109,14 +108,14 @@ export function layPort(id: string, port: Port, water: Water): { harbour: Harbou
 /** Tar Valon's harbours: ships moored by the stern to the wharf round the inside of each. The town brings the
  *  wharf itself: src/kits/tar-valon/harbors.ts. */
 function ringed(id: string, port: Port, from: [number, number], water: Water): { harbour: Harbour; left: Many } {
-  const rng = seeded(hashText(`harbour/${id}`)), loose = layPort(id, { ...port, tied: {}, piers: 0 }, water), { harbour } = loose, names = list(port.tied), WHARF_FT = THICK / 2 + WHARF;
+  const rng = seeded(hashText(`harbour/${id}`)), loose = layPort(id, { ...port, tied: {}, piers: 0 }, water), { harbour } = loose, names = list(port.tied), EDGE = WALL.thick / 2 + WHARF_FT;
   harbour.downFt = QUAY_FT;
   RINGS.forEach((h, k) => {
     const X = from[0] + h.x * FEET_PER_MILE, Z = from[1] + h.z * FEET_PER_MILE, R = h.r * FEET_PER_MILE, at = (a: number, r: number): [number, number] => [X + r * Math.sin(a), Z + h.out * r * Math.cos(a)];
     const first = 0.24;
     const mine = names.filter((_, i) => i % 2 === k);
     mine.sort(() => rng() - 0.5).forEach((name, i) => {
-      const a = first + 0.14 + ((i + 0.3 + 0.4 * rng()) / mine.length) * (2 * Math.PI - 2 * first - 0.28), [x, z] = at(a, R - WHARF_FT - 6 - halves(name)[0]), [cx, cz] = [X - x, Z - z];
+      const a = first + 0.14 + ((i + 0.3 + 0.4 * rng()) / mine.length) * (2 * Math.PI - 2 * first - 0.28), [x, z] = at(a, R - EDGE - 6 - halves(name)[0]), [cx, cz] = [X - x, Z - z];
       harbour.ships.push([name, Math.round(x), Math.round(z), Math.round(Math.atan2(cz, cx) * 1000) / 1000, 'furled']);
     });
   });

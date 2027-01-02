@@ -43,6 +43,8 @@ export const HARBOURS = [
   { x: 0, z: -4.75, r: 2722 / 6000, out: -1 }, // Northharbor, "near a mile across"
   { x: 0.3, z: 3.75, r: 2522 / 6000, out: 1 }, // Southharbor
 ];
+/** How broad the wharf is round the inside of each ring, in feet: WHARF in src/kits/tar-valon/harbor-parts.ts. */
+export const WHARF_FT = 64;
 /** Is this inside a harbour's ring, or within so many miles of the middle of its wall? */
 export const inHarbour = (x: number, z: number, more = 0) => HARBOURS.some((h) => Math.hypot(x - h.x, z - h.z) < h.r + more);
 /** The island's outline, or a line so many miles within it. */
