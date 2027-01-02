@@ -1,6 +1,34 @@
-// The seasons of the story, as far as the map shows them. What the novels say is under "The seasons" in docs/TIME.md.
-import { stateOf } from './changes';
-import type { When } from './when';
+// The weather of the story's date. Each subject in changes.ts that is about the weather stands some way at a date, and this says
+// what that does to the land. What the novels say about it is under "The seasons" in docs/TIME.md.
+import { SUMMER, type Patch, type Weather } from '../core/season';
+import { stateOf, SUBJECTS } from './changes';
+import type { State, When } from './when';
 
-/** How deep winter lies on the land, 0 to 1. */
-export const winterOn = (now: When): number => (stateOf('winter', now) === 'deep' ? 1 : 0);
+const FULL = { dead: 1, bare: 1, fields: 1 };
+/** By subject and how it stands. Where several hold, the worst of each counts. */
+const LAND: Record<string, Partial<Record<State, Partial<Weather>>>> = {
+  winter: { deep: { ...FULL, snow: 0.12, mild: 1 } },
+  autumn: { late: { dead: 0.35, bare: 0.6, fields: 0.75, gold: 1, mild: 1 }, winter: { ...FULL, snow: 0.16, mild: 1 } },
+  drought: {
+    begun: { dead: 0.6, bare: 0.15, fields: 0.35, parch: 0.55, dry: 0.6 }, deep: { ...FULL, bare: 0.9, parch: 1, dry: 1 },
+    broken: { ...FULL, bare: 0.9, parch: 0.3, dry: 0.25 },
+  },
+  snow: { deep: { ...FULL, snow: 1 }, melting: { dead: 0.65, bare: 0.45, fields: 0.8, snow: 0.12 } },
+  'failed-spring': {
+    brown: { dead: 0.9, bare: 0.85, fields: 0.92, gloom: 0.65 }, sickly: { dead: 0.8, bare: 0.25, fields: 0.8, parch: 0.6, gloom: 0.9 },
+    dead: { ...FULL, parch: 0.6, gloom: 1 }, clear: { ...FULL, parch: 0.6 },
+  },
+};
+export function weatherOn(now: When): Weather {
+  const out = { ...SUMMER };
+  for (const [id, by] of Object.entries(LAND)) for (const [k, v] of Object.entries(by[stateOf(id, now)] ?? {}) as [keyof Weather, number][]) out[k] = Math.max(out[k], v);
+  return out;
+}
+
+/** Places that go their own way, and how far round them. The distances are ours. */
+const ROUND: Record<string, { is: State; kind: Patch['kind']; miles: number }> = {
+  'hunger-cairhien': { is: 'idle', kind: 'idle', miles: 170 }, 'hunger-so-habor': { is: 'idle', kind: 'idle', miles: 26 },
+  'merrilor-green': { is: 'green', kind: 'green', miles: 6 }, 'caemlyn-sky': { is: 'open', kind: 'open', miles: 24 },
+};
+export const patchesOn = (now: When): { place: string; kind: Patch['kind']; miles: number }[] =>
+  Object.entries(ROUND).filter(([id, r]) => stateOf(id, now) === r.is).map(([id, { kind, miles }]) => ({ place: SUBJECTS[id].place, kind, miles }));

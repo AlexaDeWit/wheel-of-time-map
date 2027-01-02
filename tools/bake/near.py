@@ -10,6 +10,7 @@ Whoever gives Field something new to draw from adds it to `_field` too. Until th
 import enum
 import hashlib
 from math import hypot
+from types import SimpleNamespace
 
 import numpy as np
 from scipy.spatial import cKDTree
@@ -120,6 +121,7 @@ def _field(f, box):
     return _bare(
         f, equator_y=f.equator_y, **spans, places=places, cities=cities, cliffs=cliffs, sourced=sourced,
         land=f.land and rings(f.land, box, False), holes=f.holes and rings(f.holes, box, False), shore=f.shore and track(f.shore, box),
+        mouths={i: SimpleNamespace(track=track(m.track, box)) for i, m in f.mouths.items() if box.meets(m.track.box)},
         bumps=[b for b in f.bumps if box.off(*b[:2]) < 4 * b[2] + SPARE],
         isles=_bare(f.isles, all=seen, sets={}),
         ground=[(*g[:3], rings(g[3], box), *g[4:]) for g in f.ground if box.meets(g[3].box)],
@@ -159,7 +161,7 @@ def name_of(*things):
                 add(one)
         elif isinstance(v, cKDTree):
             add(np.asarray(v.data))
-        elif type(v).__module__ in OURS and hasattr(v, "__dict__"):
+        elif isinstance(v, SimpleNamespace) or type(v).__module__ in OURS and hasattr(v, "__dict__"):
             h.update(f"{type(v).__name__};".encode())
             add(dict(sorted(vars(v).items())))
         else:

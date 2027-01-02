@@ -19,12 +19,13 @@ import bake
 import curves
 import example
 import kept
+import mouths
 import plains
 import tiles
 import world as check
 from field import Biome, Field
 from near import name_of, part_of
-from noise import LAP, X_MIN, noise
+from noise import LAP, X_MIN, noise, smooth
 from ranges import Range
 
 
@@ -68,6 +69,25 @@ class Pieces(unittest.TestCase):
         shore = world.shore_miles(x, y, 8)
         self.assertEqual(((shore > 0) & (ice < 0.5)).sum(), 0)
         self.assertEqual(((shore < -150) & (ice > 0.5)).sum(), 0)
+
+    def test_a_river_opens_into_the_sea_and_leaves_no_strip_of_land_between(self):
+        coast = lambda x, y: -y - 0.9 * smooth((x + 12) / 10)  # a shore that comes ever closer to the river, which runs beside it at first
+        river = np.array([[-60.0, 14, 0.8], [-20, 3, 1], [-8, 1.3, 1], [10, 1.3, 1]]) * [1, -1, 1]
+        shore = lambda p: np.where(p[:, 0] > 4, -1.0, coast(p[:, 0], p[:, 1]))
+        m = mouths.find(river, shore, [])
+        self.assertTrue(3 < m.at[0] < 6, m.at)
+        self.assertGreater(m.line[-1, 0], m.at[0] + 2)  # it runs on into the sea, where the map lets it fade
+        self.assertLess(m.level, m.coast - 2)
+        y = np.linspace(-1.3, 0, 30)  # from the river to the sea beside it
+        before, after = coast(np.full(30, 2.0), y), mouths.wash([m], np.full(30, 2.0), y, 0.1, coast(np.full(30, 2.0), y))
+        self.assertGreater(before.max(), 0)
+        self.assertLessEqual(after.max(), 0)
+        far = np.array([-50.0, -40, -30]), np.array([-20.0, -20, -20])
+        np.testing.assert_allclose(mouths.wash([m], *far, 0.1, coast(*far)), coast(*far))
+        self.assertIsNone(mouths.find(river, lambda p: np.ones(len(p)), []))  # one that ends on land or in a lake
+        town = mouths.find(river, shore, [[2.0, -4, 2]])  # and a town beside it keeps its ground
+        x, y = 2 + 1.9 * np.cos(np.arange(20)), -4 + 1.9 * np.sin(np.arange(20))
+        self.assertGreater(mouths.wash([town], x, y, 0.1, np.full(20, 9.0)).min(), 0)
 
     def test_great_cities_stand_where_the_map_puts_them(self):  # site.test.ts has the other half
         for case in json.loads((Path(__file__).parent / "stands.json").read_text()):
@@ -202,7 +222,7 @@ class Baked(unittest.TestCase):
             for a, b in zip(tiles.render(self.world, *tile), tiles.render(part, *tile)):
                 self.assertTrue((a == b).all(), tile)
             seen |= {k for f in (part.base, *(f for *_, f in part.spots)) for k, v in vars(f).items() if v or isinstance(v, (int, float))} | ({"spot"} if part.spots else set())
-        self.assertEqual({"ranges", "plains", "peaks", "cliffs", "pads", "passes", "lakes", "rivers", "ground", "uplands", "sourced", "places", "spot", "holes"} - seen, set())
+        self.assertEqual({"ranges", "plains", "mouths", "peaks", "cliffs", "pads", "passes", "lakes", "rivers", "ground", "uplands", "sourced", "places", "spot", "holes"} - seen, set())
 
     def test_of_two_points_as_near_the_same_one_is_taken_whatever_lies_beyond(self):
         ring, by = [[3, 4], [0, 5], [-4, 3], [5, 0], [0, -5], [-3, -4], [9, 9]], np.array([[0.0, 0.0], [4, 4.5]])
