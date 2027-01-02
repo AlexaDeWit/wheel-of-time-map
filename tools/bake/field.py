@@ -688,7 +688,8 @@ class Field:
             cut = np.minimum(h[idx], bed + 6 + side)
             bank = smooth(off / max(0.25, 0.75 * step))
             # Ground too coarse for the channel is its bank, which the river is drawn on. The map cuts the channel close up.
-            cut = blend(np.where(width * 0.6 < 0.8 * step, bed + 5, bed - 8), cut, bank)
+            deep = 8 if step > 1.5 else 1.5  # tiles down to z4 are told in steps of 8 ft; the map digs the bed itself
+            cut = blend(np.where(width * 0.6 < 0.8 * step, bed + 5, bed - deep), cut, bank)
             cut = np.where(carved[idx], np.minimum(cut, h[idx]), cut)  # a side river never dams the main one
             carved[idx] |= bank < 1
             dry = land[idx] & ~lake[idx]
