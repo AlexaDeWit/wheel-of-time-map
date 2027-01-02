@@ -50,7 +50,14 @@ export interface Lived {
   kin(p: XY): Place | undefined;
 }
 
-export function livedIn({ places, lines, regions }: Pick<World, 'places' | 'lines' | 'regions'>): Lived {
+type Land = Pick<World, 'places' | 'lines' | 'regions'>;
+let last: { of: Land; lived: Lived } | undefined;
+/** Several layers ask the same of one world, and it takes some milliseconds to work out. */
+export function livedIn(of: Land): Lived {
+  if (last?.of.places !== of.places || last.of.lines !== of.lines || last.of.regions !== of.regions) last = { of, lived: living(of) };
+  return last.lived;
+}
+function living({ places, lines, regions }: Land): Lived {
   const place = new Map(places.map((p) => [p.id, p])), region = new Map(regions.map((r) => [r.id, r]));
   const boxed = (r: Region) => r.rings.map((ring) => ({ ring, x0: Math.min(...ring.map((p) => p[0])), x1: Math.max(...ring.map((p) => p[0])), y0: Math.min(...ring.map((p) => p[1])), y1: Math.max(...ring.map((p) => p[1])) }));
   const within = (r: Region | undefined) => { const rings = r ? boxed(r) : []; return ([x, y]: XY) => rings.some((b) => x >= b.x0 && x <= b.x1 && y >= b.y0 && y <= b.y1 && inRing(b.ring, x, y)); };

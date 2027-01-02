@@ -65,10 +65,10 @@ export class Ground {
     const tx = x >> 8, ty = (j - 1) >> 8;
     return [this.tile({ z, tx, ty }), ((ty + 1) * 256 - j + 1) * TILE_STRIDE + x - tx * 256 + 1];
   }
-  /** Height at a point on the finest of these depths. */
-  ft([x, y]: XY): number {
-    const s = tileSize(HARD) / 256, i = Math.floor(x / s), j = Math.floor(y / s), u = x / s - i, v = y / s - j;
-    const at = (a: number, b: number) => { const [d, n] = this.at(HARD, i + a, j + b); return d.heightFt[n]; };
+  /** Height at a point, by default on the finest of these depths. */
+  ft([x, y]: XY, z = HARD): number {
+    const s = tileSize(z) / 256, i = Math.floor(x / s), j = Math.floor(y / s), u = x / s - i, v = y / s - j;
+    const at = (a: number, b: number) => { const [d, n] = this.at(z, i + a, j + b); return d.heightFt[n]; };
     return (at(0, 0) * (1 - u) + at(1, 0) * u) * (1 - v) + (at(0, 1) * (1 - u) + at(1, 1) * u) * v;
   }
   /** Sea or a lake, and not just a river. */

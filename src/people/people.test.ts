@@ -77,7 +77,7 @@ describe.each(allFolk.map((f) => [f.id, f] as const))('%s', (id, folk) => {
       return Math.max(...all.map((p) => p[1]));
     });
     expect(Math.max(...high) - Math.min(...high), 'as tall from afar as close by').toBeLessThan(0.4);
-    expect(look.tall[0] < look.tall[1] && look.tall[0] > 2.8 && look.tall[1] < 6.8).toBe(true);
+    expect(look.tall[0] < look.tall[1] && look.tall[0] > 2.8 && look.tall[1] < (folk.id === 'ogier' ? 10.5 : 6.8)).toBe(true);
     for (const seed of [1, 2, 3]) expect(Object.values(somebody(folk, look, seed).dyes).every((d) => DYES.includes(d))).toBe(true);
   });
 });

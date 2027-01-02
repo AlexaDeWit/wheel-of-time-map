@@ -1,7 +1,7 @@
 // Draws a crowd. Each look is one shape in three degrees of detail, and each of those is one draw call for everybody who
 // wears it. The card bends the shape: it reads the bones' table (rig.ts) at each person's own moment of a movement, so
 // a walking crowd costs the page a few numbers for each person in view.
-import { Color, Frustum, InstancedBufferGeometry, InstancedInterleavedBuffer, InterleavedBufferAttribute, BufferAttribute, Matrix4, Mesh, StorageBufferAttribute, Vector3, type Material, type PerspectiveCamera } from 'three/webgpu';
+import { Color, Frustum, InstancedBufferGeometry, InstancedInterleavedBuffer, InterleavedBufferAttribute, BufferAttribute, Matrix4, Mesh, StorageBufferAttribute, Vector3, type Material, type Camera } from 'three/webgpu';
 import { attribute, cos, dot, float, floor, fract, int, mix, mod, renderGroup, select, sin, storage, uniform, uniformArray, vec3, vec4 } from 'three/tsl';
 import type { Ctx, Placing, StylePack } from '../contracts';
 import { warm, type F, type V3, type V4 } from '../core/shader';
@@ -30,6 +30,7 @@ export interface Person {
   /** Row of the movement in the table, where in it they are (0 to 1), and how many rounds they make in a second. */
   move: number; beat: number; pace: number;
   dyes: Partial<Record<Slot, Dye>>; /** 0 to 1. */ seed: number;
+  /** 0 to 1: how far they have come up, for somebody who arrives in view. All the way if not given. */ here?: number;
 }
 interface Kind { model: Model; people: Member[]; meshes: Mesh<InstancedBufferGeometry>[]; buffers: (InstancedInterleavedBuffer | null)[]; shown: number[] }
 interface Member extends Person { ink: [number, number] }
@@ -41,6 +42,8 @@ export class Crowd {
   readonly at = new Vector3();
   /** What the last frame drew. */
   readonly stats = { people: 0, triangles: 0, calls: 0 };
+  /** Over 1, people show only from nearer by. */
+  sparse = 1;
   private readonly kinds = new Map<string, Kind>();
   private readonly material: Material;
   private readonly eye = uniform(new Vector3()).setGroup(renderGroup);
@@ -70,8 +73,8 @@ export class Crowd {
       };
     };
   }
-  /** Takes in a shape. Its shaders are made in the background. */
-  model(model: Model) {
+  /** Takes in a shape. Its shaders are made in the background, and it can be drawn without a stall once they are. */
+  async model(model: Model): Promise<void> {
     if (this.kinds.has(model.id)) return;
     const meshes = model.levels.map((skin) => {
       const g = new InstancedBufferGeometry(), set = (name: string, a: Float32Array, n: number) => g.setAttribute(name, new BufferAttribute(a, n));
@@ -85,7 +88,7 @@ export class Crowd {
     this.kinds.set(model.id, kind);
     meshes.forEach((_, i) => this.room(kind, i, 8));
     this.ctx.scene.add(...meshes);
-    void warm(meshes[0], this.ctx, () => this.kinds.has(model.id));
+    await warm(meshes[0], this.ctx, () => this.kinds.has(model.id));
   }
   /** Room for so many of one shape. */
   private room(kind: Kind, level: number, n: number): Float32Array {
@@ -103,28 +106,36 @@ export class Crowd {
     kind.people.push(m);
     return m;
   }
+  remove(p: Person) {
+    const list = this.kinds.get(p.model)?.people, i = list?.indexOf(p as Member) ?? -1;
+    if (i >= 0) { list![i] = list!.at(-1)!; list!.pop(); }
+  }
+  /** Feet from which somebody this tall begins to show. */
+  reach(tall: number): number { return (tall * this.pixels()) / (PIXELS[this.ctx.quality.tier][2] * this.sparse); }
+  private pixels(): number { return (this.ctx.camera.projectionMatrix.elements[5] * this.ctx.renderer.domElement.height) / 2; }
   clear() { for (const k of this.kinds.values()) k.people.length = 0; }
   /** Every frame, after the camera has moved: `dt` in seconds. */
-  update(camera: PerspectiveCamera, dt: number) {
-    const { quality, renderer } = this.ctx, steps = PIXELS[quality.tier], { planes } = this.frustum.setFromProjectionMatrix(this.m.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse), camera.coordinateSystem);
-    const eye = this.eye.value.copy(this.at).sub(camera.position), pixels = (camera.projectionMatrix.elements[5] * renderer.domElement.height) / 2, off = planes.map((p) => p.constant + p.normal.dot(camera.position)), { v, stats } = this;
+  update(camera: Camera, dt: number) {
+    const steps = PIXELS[this.ctx.quality.tier], least = steps[2] * this.sparse, { planes } = this.frustum.setFromProjectionMatrix(this.m.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse), camera.coordinateSystem);
+    const eye = this.eye.value.copy(this.at).sub(camera.position), pixels = this.pixels(), off = planes.map((p) => p.constant + p.normal.dot(camera.position)), { v, stats } = this;
     stats.people = stats.triangles = stats.calls = 0;
     for (const kind of this.kinds.values()) {
       const { people, meshes, shown, model } = kind;
       shown.fill(0);
       const into = meshes.map((_, i) => this.room(kind, i, Math.max(1, people.length)));
       for (const p of people) {
+        if (p.here === 0) continue;
         p.beat = (p.beat + p.pace * dt) % 1;
         v.set(eye.x + p.x * FT, eye.y + (p.y + p.tall / 2) * FT, eye.z + p.z * FT);
         const far = v.length() / FT, tall = (p.tall * pixels) / Math.max(far, 0.1);
-        if (tall < steps[2]) continue;
+        if (tall < least) continue;
         let seen = true;
         for (let i = 0; i < 6 && seen; i++) seen = planes[i].normal.dot(v) + off[i] > -p.tall * 0.8 * FT;
         if (!seen) continue;
         const level = force ? Number(force) : tall > steps[0] ? 0 : tall > steps[1] ? 1 : 2, a = into[level], o = shown[level]++ * OWN, k = p.tall / model.tall;
         a[o] = p.x; a[o + 1] = p.y; a[o + 2] = p.z; a[o + 3] = p.yaw;
         a[o + 4] = k * p.girth; a[o + 5] = k; a[o + 6] = p.move; a[o + 7] = p.beat;
-        a[o + 8] = p.ink[0]; a[o + 9] = p.ink[1]; a[o + 10] = p.seed; a[o + 11] = Math.min(1, tall / steps[2] - 1); // the furthest come up out of the ground over a few steps, when they are specks
+        a[o + 8] = p.ink[0]; a[o + 9] = p.ink[1]; a[o + 10] = p.seed; a[o + 11] = Math.min(1, tall / least - 1) * (p.here ?? 1); // the furthest come up out of the ground over a few steps, when they are specks
       }
       meshes.forEach((mesh, i) => {
         const n = shown[i], buffer = kind.buffers[i]!;

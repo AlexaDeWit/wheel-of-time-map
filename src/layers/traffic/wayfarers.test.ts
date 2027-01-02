@@ -5,6 +5,7 @@ import { FEET_PER_MILE, type World } from '../../contracts';
 import { crossings } from '../roads/crossings';
 import { Course } from '../water/course';
 import { Round, SORTS, VERGE, gone, spread, train, type Party, type SortName, type Stand } from './rounds';
+import { PACES, Timetable, type Spot } from './timetable';
 import { wayfarers } from './stretches';
 import { LONG, TEAMS, WHEEL, teamsOf } from './teams';
 
@@ -63,11 +64,11 @@ describe('the shapes', () => {
 
 const dir = process.env.BAKE;
 describe.runIf(dir && existsSync(`${dir}/world.json`))('on the roads of the world', () => {
-  const world = (dir && existsSync(`${dir}/world.json`) ? JSON.parse(readFileSync(`${dir}/world.json`, 'utf8')) : { lines: [] }) as World, all: Party[] = [];
+  const world = (dir && existsSync(`${dir}/world.json`) ? JSON.parse(readFileSync(`${dir}/world.json`, 'utf8')) : { lines: [] }) as World, all: Party[] = [], tables: Timetable[] = [];
   it('works itself out in small steps', () => {
     let steps = 0;
     const work = wayfarers(world, flat);
-    for (;;) { const { value, done } = work.next(); steps++; if (done) break; if (value) all.push(...value); }
+    for (;;) { const { value, done } = work.next(); steps++; if (done) break; if (value instanceof Timetable) tables.push(value); else if (value) all.push(...value); }
     expect(steps).toBeGreaterThan(1500);
     const seen = new Set(all.map((p) => p.round.road.line.id));
     for (const r of trade.roads) expect(seen.has(r.id), r.id).toBe(true);
@@ -94,6 +95,22 @@ describe.runIf(dir && existsSync(`${dir}/world.json`))('on the roads of the worl
       if (!cells.get(key(q.x, q.y))?.some(([x, y, far]) => Math.hypot(q.x - x, q.y - y) < far)) throw new Error(`${r.road.line.id} at ${q.s}, ${Math.hypot(q.x - m.x, q.y - m.y) * FEET_PER_MILE} ft off`);
     }
   }, 20_000);
+  it('has nobody on foot in the way of a wagon, a horse or a cart', () => {
+    const near = { at: {} as Spot }, size = { wagon: 5.5, cart: 5.5, rider: 2.2 };
+    let n = 0;
+    for (const time of [1.8e9, 1.8e9 + 4321, 1.8e9 + 98765]) {
+      const cells = new Map<string, { x: number; y: number; r: number; what: string }[]>(), key = (x: number, y: number) => `${Math.floor(x * 60)},${Math.floor(y * 60)}`;
+      const put = (x: number, y: number, r: number, what: string) => { const k = key(x, y), c = cells.get(k), one = { x, y, r, what }; if (c) c.push(one); else cells.set(k, [one]); };
+      for (const p of all) for (const m of p.members) { const q = p.round.at(gone(p, time) - m.behind / FEET_PER_MILE, m.aside, a); put(q.x, q.y, size[m.team] / 2, `${p.sort} ${p.round.road.line.id} ${q.s}`); }
+      const foot: { x: number; y: number; what: string }[] = [];
+      for (const t of tables) t.visit(time, -1, 1e4, 0, (trip) => { const q = t.at(trip, 0, 0, near.at), cart = t.office.pace === PACES.carts; if (cart) put(q.x, q.y, size.cart / 2, `cart ${t.office.road.line.id} ${q.s}`); else foot.push({ x: q.x, y: q.y, what: `walker ${t.office.road.line.id} ${q.s} ${t.office.pace.out}` }); });
+      n += foot.length;
+      const hits: string[] = [];
+      for (const f of foot) for (const i of [-1, 0, 1]) for (const j of [-1, 0, 1]) for (const o of cells.get(key(f.x + i / 60, f.y + j / 60)) ?? []) if (Math.hypot(o.x - f.x, o.y - f.y) * FEET_PER_MILE < o.r + 0.6) hits.push(`${f.what} in ${o.what}`);
+      expect(hits).toEqual([]);
+    }
+    expect(n).toBeGreaterThan(30_000);
+  }, 30_000);
   it('never has two in one place', () => {
     for (const time of Array.from({ length: 40 }, (_, i) => 1.8e9 + i * 5432.1)) {
       const cells = new Map<string, { x: number; y: number; id: string; team: string }[]>();

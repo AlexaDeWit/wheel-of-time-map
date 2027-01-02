@@ -8,7 +8,9 @@ import { forget, wake } from '../../core/motion';
 import { instance, Instances, turned, warm, type F, type V3 } from '../../core/shader';
 import { LIGHT, dotFt, dyed, ease, lampAt, lampShape, nightNow, own, spreadOf } from './light';
 import type { Passage } from './ferries';
-import { gone, type Party, type Stand } from './rounds';
+import { Afoot } from './afoot';
+import { chance, gone, type Party, type Stand, type Way } from './rounds';
+import { PACES, Timetable, type Spot, type Trip } from './timetable';
 import { wayfarers } from './stretches';
 import { LAMP, LONG, TEAMS, WHEEL, type Team, type teamsOf } from './teams';
 import TeamWorker from './teams.worker?worker&inline';
@@ -19,7 +21,7 @@ const FT = 1 / FEET_PER_MILE;
 const SEEN = 2;
 /** The simple form stands in once about this many feet are less than a pixel. */
 const FINE = 0.45;
-const MOST = 140, ALL = 420;
+const MOST = 260, ALL = 900;
 /** Bridges, and the road lines seen from high up, are drawn a little above the ground and nearer the eye (roads/bridges.ts,
  *  water/ribbons.ts). On those, these do slightly more, to stay above them. Shares of the distance. */
 const PULL = 0.022, LIFT = 0.003;
@@ -47,10 +49,13 @@ const placing: Placing = (p) => {
 };
 
 interface Crowd { meshes: [Instances, Instances]; forms: Forms; ready: boolean; come: number }
-/** All parties on one round, and the box that holds them, in miles. */
-interface Group { parties: Party[]; x: number; y: number; w: number; h: number; come: number }
-let ctx: Ctx, groups: Group[] = [], crowds = new Map<Team, Crowd>(), lamps: Instances | undefined, mat: Material, worker: Worker | null = null, making: ReturnType<typeof wayfarers> | null = null, now = 0;
-const size = new Vector2(), a = {} as Stand, b = {} as Stand, c = {} as Stand, m = {} as Stand, ahead3 = new Vector3(), at = { x: 0, y: 0, z: 0 }, counts = new Map<Instances, number>();
+/** All parties on one round, by how far round they are, and when that came to be known. */
+interface Group { round: Way; parties: Party[]; long: number; come: number }
+/** All that goes on one road. `runs` are pieces of it, each in the circle that holds it, to find what is near. */
+interface Road { groups: Group[]; tables: { t: Timetable; n: number; come: number }[]; runs: { s: number; x: number; y: number; r: number }[]; length: number }
+let ctx: Ctx, roads = new Map<string, Road>(), tables = 0, afoot: Afoot | undefined, crowds = new Map<Team, Crowd>(), lamps: Instances | undefined, mat: Material, worker: Worker | null = null, making: ReturnType<typeof wayfarers> | null = null, // what wakes it is plan()
+  now = 0;
+const size = new Vector2(), a = {} as Stand, b = {} as Stand, c = {} as Stand, m = {} as Stand, spot = {} as Spot, spot2 = {} as Spot, ahead3 = new Vector3(), at = { x: 0, y: 0, z: 0 }, counts = new Map<Instances, number>();
 
 const onShow = () => { if (!document.hidden) now = Date.now() / 1000; };
 const white = () => `#${new Color(1, 1, 1).getHexString()}`;
@@ -66,15 +71,41 @@ function launch({ kind, forms }: { kind: Team; forms: Forms }) {
   crowds.set(kind, crowd);
   void Promise.all(meshes.map(made)).then(() => { crowd.ready = true; });
 }
-function group(parties: Party[]): Group {
-  const { road, from, to } = parties[0].round, far = { lo: [Infinity, Infinity], hi: [-Infinity, -Infinity] };
-  for (let s = from; ; s = Math.min(to, s + 2)) { const p = road.place(s); [p.x, p.y].forEach((v, i) => { far.lo[i] = Math.min(far.lo[i], v); far.hi[i] = Math.max(far.hi[i], v); }); if (s >= to) break; }
-  const [x, y, w, h] = [far.lo[0] + far.hi[0], far.lo[1] + far.hi[1], far.hi[0] - far.lo[0], far.hi[1] - far.lo[1]].map((v) => v / 2);
-  return { parties, x, y, w: w + 1, h: h + 1, come: 0 };
+/** Miles of road in a run, and between two looks at where it goes. */
+const RUN = 8, LOOK = 0.5;
+function roadOf(course: Way['road']): Road {
+  let road = roads.get(course.line.id);
+  if (road) return road;
+  road = { groups: [], tables: [], runs: [], length: course.length };
+  for (let s = 0; s < course.length; s += RUN) {
+    const at = Array.from({ length: RUN / LOOK + 1 }, (_, i) => course.place(Math.min(course.length, s + i * LOOK))), mid = at[at.length >> 1];
+    road.runs.push({ s, x: mid.x, y: mid.y, r: at.reduce((n, p) => Math.max(n, Math.hypot(p.x - mid.x, p.y - mid.y)), 0) + LOOK });
+  }
+  roads.set(course.line.id, road);
+  return road;
 }
 function plan(until: number): boolean {
-  while (making && performance.now() < until) { const { value, done } = making.next(); if (done) making = null; else if (value?.length) groups.push(group(value)); }
+  while (making && performance.now() < until) {
+    const { value, done } = making.next();
+    if (done) making = null;
+    else if (value instanceof Timetable) roadOf(value.office.road).tables.push({ t: value, n: tables++, come: 0 });
+    else if (value?.length) roadOf(value[0].round.road).groups.push({ round: value[0].round, parties: [...value].sort((p, q) => p.phase - q.phase), long: value.reduce((n, p) => Math.max(n, p.long), 0), come: 0 });
+  }
   return !!making;
+}
+/** Calls `each` for the parties that may be between two places on the road. */
+function among({ round, parties, long }: Group, from: number, to: number, each: (p: Party) => void) {
+  const { length } = round, way = round.to - round.from, slack = long * FT + 0.1, lo = from - round.from, hi = to - round.from;
+  if (hi < -slack || lo > way + slack) return;
+  // A ferry's few riders, and short rounds, are all looked at.
+  if (round.gone || (hi - lo + 2 * slack) * 2 > length * 0.9) { parties.forEach(each); return; }
+  const base = gone({ ...parties[0], phase: 0 }, now), turn = length / 2 - way;
+  for (const [a, b] of [[lo - 0.1, hi + slack], [2 * way + turn - hi - 0.1, 2 * way + turn - lo + slack]]) {
+    const first = ((((a - base) / length) % 1) + 1) % 1, span = (b - a) / length, n = parties.length;
+    let l = 0, h = n;
+    while (l < h) { const m = (l + h) >> 1; if (parties[m].phase % 1 < first) l = m + 1; else h = m; }
+    for (let k = 0; k < n; k++) { const p = parties[(l + k) % n]; if ((((p.phase % 1) - first + 1) % 1) > span) break; each(p); }
+  }
 }
 function write(mesh: Instances, m: readonly number[], own: readonly number[]) {
   const n = counts.get(mesh) ?? 0;
@@ -83,12 +114,18 @@ function write(mesh: Instances, m: readonly number[], own: readonly number[]) {
   counts.set(mesh, n + 1);
 }
 
+/** A cart of a timetable, as something that goes along: its middle is at 0. */
+let table: Timetable, way: Trip;
+const along = { at: (d: number, aside: number, out: Stand) => { const q = table.at(way, -d * FEET_PER_MILE, aside, spot2); out.x = q.x; out.y = q.y; out.s = q.s; return out; }, middle: (d: number, out: Stand) => along.at(d, 0, out) };
+const rolling = (t: Timetable, trip: Trip) => { table = t; way = trip; return along; };
+
 const layer: Layer = {
   name: 'wayfarers',
   init(given) {
     ctx = given;
     now = Date.now() / 1000;
     mat = material();
+    afoot = new Afoot(ctx);
     lamps = new Instances(lampShape(), ctx.style.material('glow', { place: lampAt }), ALL, { aOwn: 4 });
     void made(add(lamps));
     document.addEventListener('visibilitychange', onShow);
@@ -109,40 +146,72 @@ const layer: Layer = {
     for (const o of crowds.values()) if (o.ready) o.come = Math.min(1, o.come + dt / COME);
     const high = ease((altitudeMiles - HIGH[0]) / (HIGH[1] - HIGH[0]));
     const reachOf = (team: Team) => (LONG[team] * pixels * FT) / SEEN, most = Math.max(reachOf('wagon'), night > 0 ? LIGHT.far : 0);
-    if (altitudeMiles < most + 4) for (const g of groups) {
-      if (Math.abs(off(g.x)) > g.w + most || Math.abs(ey - g.y) > g.h + most) continue;
-      g.come = Math.min(1, g.come + dt / COME);
-      for (const party of g.parties) {
-        const { round, members, long } = party, d = gone(party, now), mid = round.at(d - (long / 2) * FT, 0, a);
-        if (Math.hypot(off(mid.x), mid.y - ey) > most + long * FT) continue;
-        for (const { team, behind, aside, seed } of members) {
-          const crowd = crowds.get(team);
-          if (!crowd?.ready) continue;
-          const s = d - behind * FT, p = round.at(s, aside, a), at0: XY = [p.x, p.y];
-          // Over a bridge all go by what lies under the middle of the road, so that nobody hangs over its edge.
-          const mid = round.middle(s, m), boards = round.onBoards?.(s), aboard = boards?.much ?? 0, deck = standingFt(terrain, [mid.x, mid.y]), over = Math.min(1, Math.max(0, (deck - Math.max(0, terrain.elevFt([mid.x, mid.y]))) / 8)), feet = over ? (d: number) => { const q = round.middle(s + d * FT, c); return standingFt(terrain, [q.x, q.y]); } : aboard > 0 ? () => ft : null;
-          const on = aboard > 0 ? (round as Passage).ferry.land.c : undefined, ground = over ? deck : terrain.elevFt(at0), ft = on ? ground + Math.max(0, on.river.waterFt(on.downstream) + boards!.ft - ground) * aboard : ground;
-          space.toScene([p.x, p.y], ft, at);
-          const x = at.x - eye.x, y = at.y - eye.y, z = at.z - eye.z, far = Math.hypot(x, y, z), come = Math.min(crowd.come, g.come), grown = come * ease(reachOf(team) / far - 1), spread = come * night * spreadOf(far, dot);
-          if ((grown <= 0.01 && spread <= 0.01) || x * look.x + y * look.y + z * look.z < -LONG[team] * FT) continue; // too far, or behind the eye
-          const half = LONG[team] * 0.32, f = round.at(s + half * FT, aside, b), r = round.at(s - half * FT, aside, c), run = Math.hypot(f.x - r.x, f.y - r.y) || 1, cx = (f.x - r.x) / run, cy = (f.y - r.y) / run;
-          const fore = feet ? feet(half) : terrain.elevFt([f.x, f.y]), rear = feet ? feet(-half) : terrain.elevFt([r.x, r.y]), pitch = (fore - rear) / (2 * half), sit = ((fore + rear) / 2 + ft) / 2 - ft; // half way between the middle and both ends, so neither floats much
-          const roll = far < LEAN && !over && !aboard ? (terrain.elevFt([p.x - cy * 3 * FT, p.y + cx * 3 * FT]) - terrain.elevFt([p.x + cy * 3 * FT, p.y - cx * 3 * FT])) / 6 : 0;
-          const ahead = [cx, pitch, -cy], up = [-pitch * cx + roll * cy, 1, pitch * cy + roll * cx], side = [cy, -roll, cx], Y = y + sit * FT;
-          const turn = (((round.walked ? round.walked(d - (long / 2) * FT) + (long / 2 - behind) * FT : s) * FEET_PER_MILE) / WHEEL + seed * 40) % (6 * Math.PI), extra = [seed, 1, turn, 0.82 + 0.34 * ((seed * 7.7) % 1)];
-          const above = Math.max(over, high, aboard), near = 1 - PULL * above, rise = LIFT * above * far;
-          const put = (size: number, [X, H]: readonly [number, number] = [0, 0]) => { const k = size * near; return [...ahead.map((v) => v * k), 0, ...up.map((v) => v * k), 0, ...side.map((v) => v * k), 0, (x + (ahead[0] * X + up[0] * H) * FT) * near, (Y + rise + (ahead[1] * X + up[1] * H) * FT) * near, (z + (ahead[2] * X + up[2] * H) * FT) * near, 1]; };
-          if (grown > 0.01) write(crowd.meshes[far > FINE * (0.75 + seed / 2) * pixels * FT ? 1 : 0], put(FT * grown), extra);
-          const light = Math.max(grown * 0.6 * Math.min(1, night * 3), spread);
-          // Not every guard carries one.
-          if (night > 0.01 && light > 0.01 && (team !== 'rider' || seed < 0.5)) write(lamps!, put(FT * light, LAMP[team]), extra);
+    const draw = (round: Pick<Way, 'middle' | 'at' | 'onBoards'>, team: Team, seed: number, s: number, aside: number, rolled: number, come: number) => {
+      const crowd = crowds.get(team);
+      if (!crowd?.ready) return;
+      const p = round.at(s, aside, a), at0: XY = [p.x, p.y];
+      // Over a bridge all go by what lies under the middle of the road, so that nobody hangs over its edge.
+      const mid = round.middle(s, m), boards = round.onBoards?.(s), aboard = boards?.much ?? 0, deck = standingFt(terrain, [mid.x, mid.y]), over = Math.min(1, Math.max(0, (deck - Math.max(0, terrain.elevFt([mid.x, mid.y]))) / 8)), feet = over ? (d: number) => { const q = round.middle(s + d * FT, c); return standingFt(terrain, [q.x, q.y]); } : aboard > 0 ? () => ft : null;
+      const on = aboard > 0 ? (round as Passage).ferry.land.c : undefined, ground = over ? deck : terrain.elevFt(at0), ft = on ? ground + Math.max(0, on.river.waterFt(on.downstream) + boards!.ft - ground) * aboard : ground;
+      space.toScene([p.x, p.y], ft, at);
+      const x = at.x - eye.x, y = at.y - eye.y, z = at.z - eye.z, far = Math.hypot(x, y, z), here = Math.min(crowd.come, come), grown = here * ease(reachOf(team) / far - 1), spread = here * night * spreadOf(far, dot);
+      if ((grown <= 0.01 && spread <= 0.01) || x * look.x + y * look.y + z * look.z < -LONG[team] * FT) return; // too far, or behind the eye
+      const half = LONG[team] * 0.32, f = round.at(s + half * FT, aside, b), r = round.at(s - half * FT, aside, c), run = Math.hypot(f.x - r.x, f.y - r.y) || 1, cx = (f.x - r.x) / run, cy = (f.y - r.y) / run;
+      const fore = feet ? feet(half) : terrain.elevFt([f.x, f.y]), rear = feet ? feet(-half) : terrain.elevFt([r.x, r.y]), pitch = (fore - rear) / (2 * half), sit = ((fore + rear) / 2 + ft) / 2 - ft; // half way between the middle and both ends, so neither floats much
+      const roll = far < LEAN && !over && !aboard ? (terrain.elevFt([p.x - cy * 3 * FT, p.y + cx * 3 * FT]) - terrain.elevFt([p.x + cy * 3 * FT, p.y - cx * 3 * FT])) / 6 : 0;
+      const ahead = [cx, pitch, -cy], up = [-pitch * cx + roll * cy, 1, pitch * cy + roll * cx], side = [cy, -roll, cx], Y = y + sit * FT;
+      const turn = ((rolled * FEET_PER_MILE) / WHEEL + seed * 40) % (6 * Math.PI), extra = [seed, 1, turn, 0.82 + 0.34 * ((seed * 7.7) % 1)];
+      const above = Math.max(over, high, aboard), near = 1 - PULL * above, rise = LIFT * above * far;
+      const put = (size: number, [X, H]: readonly [number, number] = [0, 0]) => { const k = size * near; return [...ahead.map((v) => v * k), 0, ...up.map((v) => v * k), 0, ...side.map((v) => v * k), 0, (x + (ahead[0] * X + up[0] * H) * FT) * near, (Y + rise + (ahead[1] * X + up[1] * H) * FT) * near, (z + (ahead[2] * X + up[2] * H) * FT) * near, 1]; };
+      if (grown > 0.01) write(crowd.meshes[far > FINE * (0.75 + seed / 2) * pixels * FT ? 1 : 0], put(FT * grown), extra);
+      const light = Math.max(grown * 0.6 * Math.min(1, night * 3), spread);
+      // Not every guard carries one.
+      if (night > 0.01 && light > 0.01 && (team !== 'rider' || seed < 0.5)) write(lamps!, put(FT * light, LAMP[team]), extra);
+    };
+    afoot!.begin(dt);
+    const walk = afoot!.reach;
+    if (altitudeMiles < most + 4) for (const { groups, tables, runs, length } of roads.values()) {
+      let from = Infinity, to = -Infinity, near = Infinity;
+      for (const r of runs) { const far = Math.hypot(off(r.x), r.y - ey) - r.r; if (far < most) { from = Math.min(from, r.s); to = Math.max(to, r.s + RUN); } near = Math.min(near, far); }
+      if (to < from) continue;
+      for (const g of groups) {
+        g.come = Math.min(1, g.come + dt / COME);
+        among(g, from, to, (party) => {
+          const { round, members, long } = party, d = gone(party, now), mid = round.at(d - (long / 2) * FT, 0, a);
+          if (Math.hypot(off(mid.x), mid.y - ey) > most + long * FT) return;
+          for (const { team, behind, aside, seed } of members) { const s = d - behind * FT; draw(round, team, seed, s, aside, round.walked ? round.walked(d - (long / 2) * FT) + (long / 2 - behind) * FT : s, g.come); }
+        });
+      }
+      for (const e of tables) {
+        const { t, n } = e, { office } = t, carts = office.pace === PACES.carts, lo = office.way > 0 ? office.gate : office.gate - office.room;
+        e.come = Math.min(1, e.come + dt / COME);
+        if (lo > to || lo + office.room < from || (!carts && near > walk)) continue;
+        // The piece of road within reach, looked for more closely: those on foot show only from near by.
+        const reach = carts ? most : walk;
+        let s0 = Infinity, s1 = -Infinity;
+        for (let s = Math.max(lo, from, 0); ; s = Math.min(s + Math.max(LOOK / 2, reach / 8), lo + office.room, to, length)) {
+          const q = office.road.place(s);
+          if (Math.hypot(off(q.x), q.y - ey) < reach + LOOK / 2) { s0 = Math.min(s0, s); s1 = Math.max(s1, s); }
+          if (s >= Math.min(lo + office.room, to, length)) break;
         }
+        if (s1 < s0) continue;
+        t.visit(now, s0 - LOOK / 2, s1 + LOOK / 2, 60, (trip) => {
+          const q = t.at(trip, 0, 0, spot), far = Math.hypot(off(q.x), q.y - ey);
+          if (far > reach) return;
+          if (carts) {
+            const seed = chance(trip.slot + trip.turn * 131, office.seed);
+            draw(rolling(t, trip), 'cart', seed, 0, 0, spot.walked * FT, e.come);
+          }
+          if (far < walk) afoot!.show(t, n, trip);
+        });
       }
     }
+    afoot!.end();
     for (const { meshes } of crowds.values()) for (const mesh of meshes) mesh.show(counts.get(mesh) ?? 0);
     lamps?.show(counts.get(lamps) ?? 0);
   },
   restyle(style) {
+    afoot!.restyle(style);
     const old = [mat, lamps!.material as Material];
     mat = material(); lamps!.material = style.material('glow', { place: lampAt });
     for (const { meshes, forms } of crowds.values()) meshes.forEach((mesh, i) => { mesh.material = mat; mesh.geometry.setAttribute('aDye', new BufferAttribute(dyed(forms[i], style), 3)); });
@@ -153,7 +222,7 @@ const layer: Layer = {
     forget(plan); making = null; document.removeEventListener('visibilitychange', onShow); worker?.terminate(); worker = null;
     for (const mesh of [...[...crowds.values()].flatMap((o) => o.meshes), lamps]) { mesh?.removeFromParent(); mesh?.geometry.dispose(); }
     for (const m of [mat, lamps?.material]) (m as Material | undefined)?.dispose();
-    crowds = new Map(); groups = []; lamps = undefined;
+    crowds = new Map(); roads = new Map(); tables = 0; lamps = undefined; afoot?.dispose(); afoot = undefined;
   },
 };
 export default layer;

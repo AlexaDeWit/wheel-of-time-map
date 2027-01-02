@@ -9,9 +9,11 @@ import { padsOf } from '../../core/pads';
 import { eyed, instance, Instances, styledMaterial, surface, turned, warm, type F, type V3 } from '../../core/shader';
 import trade from '../../../world/trade.json';
 import { landings } from '../roads/landings';
+import { livedIn } from '../settlements/lived';
 import { Course } from '../water/course';
 import { Ferry } from './ferries';
-import { Fishing } from './fishing';
+import { boatsOf, peopleOf } from './busy';
+import { Fishing, Shoal, berths } from './fishing';
 import type { Cut } from './cut';
 import type { Cuts } from './hulls';
 import { FERRY, MPH, SIZE, type Kind } from './kinds';
@@ -52,14 +54,14 @@ export function* fleets(world: Ctx['world'], flat: { elevFt(p: XY): number }): G
     return s + on * 0.2;
   };
   let seed = 0;
-  const berths = new Map<string, number>();
+  const docks = new Map<string, number>();
   /** The fleets of one route, each in its own lane and with its own berths at both ends. */
   function* sail(track: Track, r: { from: string; to: string; slot: number; ships: object }, down: number) {
     yield* track.ready();
     let slot = r.slot;
     for (const [kind, count] of Object.entries(r.ships) as [Kind, number][]) {
-      const taken = Math.max(berths.get(r.from) ?? 0, berths.get(r.to) ?? 0), t = new Trips({ kind, track, count, out: MPH[kind][down], back: MPH[kind][1 - down], slot: slot++, taken, seed: (seed += 0.137) % 1 });
-      for (const at of [r.from, r.to]) berths.set(at, taken + t.berths + (count % t.berths));
+      const taken = Math.max(docks.get(r.from) ?? 0, docks.get(r.to) ?? 0), t = new Trips({ kind, track, count, out: MPH[kind][down], back: MPH[kind][1 - down], slot: slot++, taken, seed: (seed += 0.137) % 1 });
+      for (const at of [r.from, r.to]) docks.set(at, taken + t.berths + (count % t.berths));
       yield t;
     }
   }
@@ -81,7 +83,8 @@ export function* fleets(world: Ctx['world'], flat: { elevFt(p: XY): number }): G
     if (by) legs.unshift({ course: by, from: clear(by, (yield* nearest(by, a.pos, lap)).s, by.length, a.pos), to: by.length });
     yield* sail(new Track(legs, lap), r, 0);
   }
-  for (const land of yield* landings(world, flat)) yield* new Ferry(land, lap, flat).fleets();
+  const landed = yield* landings(world, flat);
+  for (const land of landed) yield* new Ferry(land, lap, flat).fleets();
   for (const f of trade.ferries) {
     if ('road' in f) continue; // above
     const c = river(f.river), at = place(f.near);
@@ -92,20 +95,48 @@ export function* fleets(world: Ctx['world'], flat: { elevFt(p: XY): number }): G
     yield* track.ready();
     yield new Trips({ kind: 'barge', track, count: f.boats, out: FERRY.mph, back: FERRY.mph, slot: 0, seed: (seed += 0.137) % 1, ferry: FERRY.rest, water: { course: c, s } });
   }
-  for (const f of trade.fishing) {
-    const c = river(f.river), at = place(f.near);
+  // Fishing boats, off every town and village on a river, by the people there. Between those that the map names, others live.
+  const lived = livedIn(world), crossed = new Map<string, number[]>(), { miles, people, settled } = trade.busy.market;
+  for (const { c } of landed) crossed.set(c.river.line.id, [...(crossed.get(c.river.line.id) ?? []), c.downstream]);
+  const spots = new Map<Course, { s: number; low: number; high: number; many: number }[]>(), homes = world.places.filter((p) => peopleOf(p) > 0);
+  const moor = (c: Course, s: number, many: number, up = BOATS.least + many * BOATS.each, down = up) => { const at = { s, low: Math.max(0.3, s - up), high: Math.min(c.length - 0.3, s + down), many }; if (at.high > at.low) spots.set(c, [...(spots.get(c) ?? []), at]); };
+  for (const p of homes) {
     yield;
-    if (!c || !at) continue;
-    const { s } = yield* nearest(c, at.pos, lap), whole = f.up + f.down;
-    for (const miles of [-f.up, f.down]) {
-      const end = Math.min(c.length - 0.3, Math.max(0.3, s + miles)), from = clear(c, s, end, at.pos);
-      if ((end - from) * miles <= 0) continue;
-      const track = new Track([{ course: c, from, to: end }], lap);
-      yield* track.ready();
-      yield new Fishing({ kind: 'fisher', track, count: Math.round((f.boats * Math.abs(miles)) / whole), out: 0, back: 0, slot: 0, seed: (seed += 0.137) % 1 });
+    const told = trade.fishing.find((f) => f.near === p.id);
+    let c: Course | undefined, least: number = BOATS.off;
+    if (told) c = river(told.river); else for (const l of world.lines) if (l.type === 'river') for (let i = 1; i < l.points.length; i++) { const off = toSegment(p.pos, l.points[i - 1], l.points[i], lap) - l.points[i][3]! / 2; if (off < least) { least = off; c = river(l.id); } }
+    if (!c) continue;
+    const { s } = yield* nearest(c, p.pos, lap), many = told?.boats ?? Math.round(boatsOf(peopleOf(p)));
+    if (c.place(s).halfWidth * 2 >= BOATS.wide) moor(c, s, many, told?.up, told?.down);
+  }
+  for (const l of world.lines) {
+    if (l.type !== 'river' || !river(l.id)) continue;
+    const c = river(l.id)!, named = [...(spots.get(c) ?? [])];
+    for (let s = miles / 2; s < c.length; s += miles) {
+      yield;
+      const p = c.place(s);
+      if (p.halfWidth * 2 < BOATS.wide || named.some((o) => Math.abs(o.s - s) < miles)) continue;
+      if (lived.level([p.x - Math.floor((p.x - world.meta.xMin) / lap) * lap, p.y]) >= settled) moor(c, s, Math.round(boatsOf(people)));
     }
   }
+  for (const [c, list] of spots) {
+    yield;
+    const track = new Track([{ course: c, from: 0, to: c.length }], lap), ferries = crossed.get(c.line.id) ?? [], free = (s: number) => {
+      const p = c.place(s);
+      return p.halfWidth * 2 >= BOATS.wide && !isFilled(pads, p.x, p.y) && !ferries.some((f) => Math.abs(f - s) < BOATS.ferry) && !homes.some((h) => Math.hypot(h.pos[0] - p.x, h.pos[1] - p.y) < CLEAR);
+    };
+    yield* track.ready();
+    const at = yield* berths(list, free, (seed += 0.137) % 1);
+    yield new Fishing({ kind: 'fisher', track, count: at.length, out: 0, back: 0, slot: 0, seed }, at);
+  }
+  for (const s of world.shoals ?? []) yield new Shoal(s, (seed += 0.137) % 1);
 }
+/** Where fishers work on a river. Miles: how far it may be from a town's middle to the bank, how far they go up and down for few boats and for each more, how wide it must be, and how far they keep from a ferry. */
+const BOATS = { off: 2.5, least: 1.2, each: 0.04, wide: 180 * FT, ferry: 0.15 };
+const toSegment = ([x, y]: XY, [ax, ay]: readonly number[], [bx, by]: readonly number[], lap: number) => {
+  const px = x - ax - Math.round((x - ax) / lap) * lap, dx = bx - ax, dy = by - ay, t = Math.min(1, Math.max(0, (px * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
+  return Math.hypot(px - t * dx, y - ay - t * dy);
+};
 /** Does most of the way go with the stream? */
 const trackDown = (legs: { from: number; to: number }[]) => legs.reduce((n, l) => n + l.to - l.from, 0) > 0;
 
@@ -230,6 +261,7 @@ const traffic: Layer = {
       if (!crowd?.ready) continue;
       const come = Math.min(crowd.come, (one.come = Math.min(1, one.come + dt / COME)));
       if (altitudeMiles > seen + 4) continue;
+      if (trips.round) { const { x, y, r } = trips.round, dx = x - ex - Math.round((x - ex) / lap) * lap; if (Math.hypot(dx, y - ey) > seen + 2 + r) continue; }
       for (let i = 0; i < fleet.count; i++) {
         const j = Math.min(rough.length / 2 - 1, Math.round(trips.roughly(i, now))) * 2, rx = rough[j] - ex, dx = rx - Math.round(rx / lap) * lap, dy = rough[j + 1] - ey;
         if (dx * dx + dy * dy > (seen + 2) ** 2) continue;

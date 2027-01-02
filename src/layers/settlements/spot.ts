@@ -1,5 +1,7 @@
 // Where people can stand in a town, and what they can't walk through. Pure, like plan.ts. Feet from the town's centre.
+import type { XY } from '../../contracts';
 import { Use, walk } from './basics';
+import { rounded, thinned, Way } from '../../core/ways';
 import type { Town } from './plan';
 import { BOLE, treeOf } from './trees';
 
@@ -20,6 +22,10 @@ export interface Walk {
   /** Four for each open point of a street: x, z, its direction, and 1 if the street is a main one. */
   open: Float32Array<ArrayBuffer>;
   stand?: readonly [number, number];
+  /** Five for each stretch of its streets and paths: both ends, and the width. One that begins where the last one ends goes on from it. */
+  ways: Float32Array<ArrayBuffer>;
+  /** Outside towns, three for each house: the middle of its front wall, and the way that looks. */
+  doors: Float32Array<ArrayBuffer>;
 }
 export function walkOf(town: Town): Walk {
   for (const steps = walkSteps(town); ;) { const s = steps.next(); if (s.done) return s.value; }
@@ -59,11 +65,22 @@ export function* walkSteps(town: Town): Generator<void, Walk> {
   for (let c = 0; c < wide * deep; c++) from[c + 1] += from[c];
   const next = from.slice(), held = new Uint32Array(from[wide * deep]);
   each((cell, n) => { held[next[cell]++] = n; });
-  return { solid, grid: [i0, j0, wide, deep], from, held, open: new Float32Array(open), stand: town.stand };
+  yield;
+  // The same curves that paint.ts draws.
+  const ways: number[] = [], doors: number[] = [];
+  for (const st of [...town.streets.filter((s) => !s.canal), ...town.lanes.filter((l) => l.way !== Way.Grass)]) {
+    if (++n % 20 === 0) yield;
+    let run: XY[] = [];
+    const end = () => { const out: number[] = []; if (run.length > 1) thinned(run, st.width, 0, out, town.radius > 3000 ? st.width * 0.1 : undefined); for (let i = 0; i < out.length; i += 6) ways.push(out[i], out[i + 1], out[i + 2], out[i + 3], st.width); run = []; };
+    for (const p of rounded(st.pts)) if (town.blocked(p[0], p[1]) || town.floored?.(p[0], p[1]) === false) end(); else run.push(p);
+    end();
+  }
+  if (!town.urban) for (const h of town.homes) doors.push(h.x - (h.d / 2) * Math.sin(h.turn), h.z + (h.d / 2) * Math.cos(h.turn), h.turn);
+  return { solid, grid: [i0, j0, wide, deep], from, held, open: new Float32Array(open), stand: town.stand, ways: new Float32Array(ways), doors: new Float32Array(doors) };
 }
 
 export class Walkable {
-  private readonly walk: Walk;
+  readonly walk: Walk;
   constructor(of: Town | Walk) { this.walk = 'held' in of ? of : walkOf(of); }
   /** Is there something solid within `room` feet, at most 15? */
   solid(x: number, z: number, room = 0): boolean {

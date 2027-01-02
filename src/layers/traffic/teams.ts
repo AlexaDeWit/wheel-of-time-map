@@ -1,6 +1,6 @@
 // What goes on the roads, as shapes: a merchant's wagon with its team, a farmer's ox-cart and a rider. Bow to +x, the road at
 // y = 0, in feet. The books tell of tall wagons under canvas behind six or eight horses, of high-wheeled ox-carts with the
-// driver walking beside them, goad in hand, and of mounted guards. The rest is ours. Plain numbers only, for a worker.
+// driver walking beside them, and of mounted guards. The driver is one of src/people: see afoot.ts. The rest is ours. Plain numbers only, for a worker.
 import { Biome } from '../../contracts';
 import { beasts } from '../../kits/travelers/beasts';
 import { ball, limb, skin } from '../../kits/travelers/shapes';
@@ -54,9 +54,9 @@ function ox(p: Put, at: V, dye: Biome) {
   }, at, ([x, y, z]) => (y < 3.3 && Math.abs(z) > 0.3 && x < 2.2 ? [1, 3.6, x * z > 0 ? 1 : -1] : STILL));
   p.add(Biome.Beach, (m) => { for (const s of [-1, 1]) m.at(1.1).beam([3.4, 4.6, s * 0.3], [3.5, 4.9, s * 1.25], 0.2).beam([3.5, 4.9, s * 1.25], [3.8, 5.5, s * 1.4], 0.13); }, at);
 }
-/** Somebody in a cloak with the hood up. `sits` has the legs to the front, or astride. */
-function person(p: Put, at: V, dye: Biome, how: 'walks' | 'sits' | 'rides') {
-  const n = p.rich ? 8 : 4, low = how === 'walks' ? 0.9 : -0.5, k = how === 'walks' ? 3.1 : 0.4;
+/** Somebody in a cloak with the hood up. `sits` has the legs to the front, or else they are astride. */
+function person(p: Put, at: V, dye: Biome, how: 'sits' | 'rides') {
+  const n = p.rich ? 8 : 4, low = -0.5, k = 0.4;
   p.add(dye, (m) => {
     limb(m, [[-0.1, low, 0, how === 'rides' ? 1.15 : 0.85, 0.8], [0, k + 0.9, 0, 0.62, 0.5], [0, k + 1.7, 0, 0.72, 0.45], [0.05, k + 2.05, 0, 0.3, 0.28]], n, (u) => 0.85 + 0.3 * u);
     ball(m, [0.02, k + 2.45, 0], [0.4, 0.45, 0.38], n, p.rich ? 5 : 3, 0.95);
@@ -64,9 +64,8 @@ function person(p: Put, at: V, dye: Biome, how: 'walks' | 'sits' | 'rides') {
   if (!p.rich) return;
   p.add(Biome.Beach, (m) => ball(m, [0.22, k + 2.4, 0], [0.26, 0.32, 0.24], 6, 4, 1), at);
   p.add(Biome.City, (m) => { // boots, and arms under the cloak
-    if (how === 'walks') for (const s of [-1, 1]) m.at(0.8).beam([0, 2.4, s * 0.28], [0, 0, s * 0.28], 0.34);
-    else for (const s of [-1, 1]) { const z = how === 'rides' ? 1.15 : 0.35; m.at(0.8).beam([0.1, 0, s * z * 0.7], [how === 'rides' ? 0.5 : 1.5, -1, s * z], 0.42).beam([how === 'rides' ? 0.5 : 1.5, -1, s * z], [how === 'rides' ? 0.2 : 1.5, -2.5, s * z], 0.34); }
-  }, at, how === 'walks' ? ([, y, z]) => [1, 2.6, z > 0 ? 1 : -1] as Move : STILL);
+    for (const s of [-1, 1]) { const z = how === 'rides' ? 1.15 : 0.35; m.at(0.8).beam([0.1, 0, s * z * 0.7], [how === 'rides' ? 0.5 : 1.5, -1, s * z], 0.42).beam([how === 'rides' ? 0.5 : 1.5, -1, s * z], [how === 'rides' ? 0.2 : 1.5, -2.5, s * z], 0.34); }
+  }, at);
 }
 function wheel(p: Put, x: number, z: number, r: number, spokes: number) {
   p.add(Biome.City, (m) => {
@@ -118,8 +117,6 @@ function cart(p: Put) {
   });
   p.add(Biome.Farmland, (m) => skin(m, r ? 10 : 5, r ? 6 : 3, (u, v) => { const a = u * 2 * Math.PI, b = v * Math.PI * 0.5; return [X + 3.9 * Math.cos(a) * Math.cos(b) ** 0.6, CART + 0.3 + 3.4 * Math.sin(b), 2.2 * Math.sin(a) * Math.cos(b) ** 0.6]; }, (u, v) => 0.85 + 0.2 * v + 0.08 * Math.sin(u * 40)));
   ox(p, [6, 0, -1.5], Biome.Hills); ox(p, [6, 0, 1.5], Biome.Steppe);
-  person(p, [5, 0, 4], Biome.Hills, 'walks');
-  p.add(Biome.Steppe, (m) => m.at(1).beam([5.3, 3, 3.7], [8.3, 6.6, 2.9], 0.12));
 }
 function rider(p: Put) {
   horse(p, [0, 0, 0], 1);
