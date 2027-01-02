@@ -2,6 +2,8 @@
 import { BufferGeometry, Color, Float32BufferAttribute, Mesh, type NodeMaterial } from 'three/webgpu';
 import { Discard, attribute, clamp, float, fwidth, int, max, min, positionGeometry, varying, vec3, vec4 } from 'three/tsl';
 import { Biome, FEET_PER_MILE, type Ctx, type StylePack, type XY } from '../../contracts';
+import { datedLakes, type DatedLake } from '../../core/reshape';
+import { story } from '../../story/date';
 import { modelAt, pull, sceneUniforms, sight, styledMaterial, surface, toClip } from '../../core/shader';
 
 const CELLS = 28, MOST_CELLS = 96;
@@ -21,21 +23,24 @@ export function insideBy(ring: readonly XY[], x: number, y: number): number {
 /** `level` in feet, or null in a world that doesn't record it: the lake then lies on the ground at `levelAt`. */
 interface Lake { mid: XY; levelAt: XY; level: number | null; at: number[]; shore: number[]; index: number[] }
 /** Lakes within reach of each other: one draw call. */
-interface Group { mesh: Mesh<BufferGeometry, NodeMaterial>; mid: XY; lakes: Lake[] }
+interface Group { mesh: Mesh<BufferGeometry, NodeMaterial>; mid: XY; lakes: Lake[]; /** One that the story fills, and how full it is, 0 to 1. */ tide?: { of: DatedLake; full: number } }
 const REACH = 250;
+/** Seconds that the story takes to fill a lake, or to empty it. */
+const FILLS = 9, DRAINS = 2;
 
 export class Lakes {
   private readonly groups: Group[] = [];
   private material!: NodeMaterial;
   private stale = true;
   private readonly unwatch: () => void;
+  private readonly lap: number;
 
   constructor(private readonly ctx: Ctx) {
     this.restyle(ctx.style);
-    const lakes: Lake[] = [];
-    const lap = ctx.world.meta.xMax - ctx.world.meta.xMin;
-    for (const region of ctx.world.regions) if (region.type === 'lake') for (const [k, raw] of region.rings.entries()) {
-      if (raw.length < 3) continue;
+    const lap = this.lap = ctx.world.meta.xMax - ctx.world.meta.xMin, dated = datedLakes(ctx.world), fillings = new Map<Lake, DatedLake>();
+    /** The sheet of one lake. */
+    const sheet = (raw: readonly XY[], level: number | null): Lake | null => {
+      if (raw.length < 3) return null;
       const ring = raw.map(([x, y]): XY => [x - Math.round((x - raw[0][0]) / lap) * lap, y]);
       const xs = ring.map((p) => p[0]), ys = ring.map((p) => p[1]);
       const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
@@ -48,7 +53,7 @@ export class Lakes {
         around += Math.hypot(bx - ax, by - ay);
       });
       const width = (2 * Math.abs(area)) / around;
-      if (!(width > 0)) continue;
+      if (!(width > 0)) return null;
       const cells = Math.min(MOST_CELLS, Math.max(CELLS, Math.ceil((side / width) * 2), Math.ceil(side / 6))), cell = side / cells;
       const at: number[] = [], shore: number[] = [], index: number[] = [];
       let deepest = -Infinity, levelAt = mid;
@@ -62,11 +67,13 @@ export class Lakes {
         const a = r * (cells + 1) + c, b = a + cells + 1;
         if (Math.max(shore[a], shore[a + 1], shore[b], shore[b + 1]) > 0) index.push(a, b, a + 1, a + 1, b, b + 1);
       }
-      lakes.push({ mid, levelAt, level: region.levelsFt?.[k] ?? null, at, shore, index });
-    }
+      return { mid, levelAt, level, at, shore, index };
+    };
+    const lakes = ctx.world.regions.flatMap((r) => (r.type === 'lake' ? r.rings.flatMap((ring, k) => sheet(ring, r.levelsFt?.[k] ?? null) ?? []) : []));
+    for (const d of dated) { const l = sheet(d.ring, d.levelFt); if (l) { fillings.set(l, d); lakes.push(l); } }
     const east = (a: XY, b: XY) => b[0] - a[0] - Math.round((b[0] - a[0]) / lap) * lap;
     while (lakes.length) {
-      const { mid } = lakes[0], near = lakes.filter((l) => Math.hypot(east(mid, l.mid), l.mid[1] - mid[1]) < REACH);
+      const { mid } = lakes[0], of = fillings.get(lakes[0]), near = of ? [lakes[0]] : lakes.filter((l) => !fillings.has(l) && Math.hypot(east(mid, l.mid), l.mid[1] - mid[1]) < REACH);
       const at: number[] = [], shore: number[] = [], index: number[] = [];
       for (const l of near) {
         lakes.splice(lakes.indexOf(l), 1);
@@ -79,7 +86,7 @@ export class Lakes {
         .setAttribute('position', new Float32BufferAttribute(at, 3)).setAttribute('aIn', new Float32BufferAttribute(shore, 1));
       const mesh = new Mesh(g, this.material);
       mesh.renderOrder = 1;
-      this.groups.push({ mesh, mid, lakes: near });
+      this.groups.push({ mesh, mid, lakes: near, ...(of && { tide: { of, full: of.full(story.now) ? 1 : 0 } }) });
       ctx.scene.add(mesh);
     }
     this.unwatch = ctx.terrain.onRefine(() => { this.stale = true; });
@@ -102,10 +109,27 @@ export class Lakes {
     for (const { mesh } of this.groups) mesh.material = this.material;
   }
 
-  update() {
+  /** Feet above sea level of a lake that comes with the story, for whoever walks into it. The bed of every other lies just under its water. */
+  feetAt([x, y]: XY): number | null {
+    for (const { mid, tide } of this.groups) if (tide?.full) {
+      const at = x - Math.round((x - mid[0]) / this.lap) * this.lap;
+      if (Math.hypot(at - mid[0], y - mid[1]) < 20 && insideBy(tide.of.ring, at, y) > 0) return levelOf(tide);
+    }
+    return null;
+  }
+
+  update(dt = 0) {
     const { space, terrain } = this.ctx;
-    for (const { mesh, mid, lakes } of this.groups) {
-      if (this.stale) {
+    for (const { mesh, mid, lakes, tide } of this.groups) {
+      let moved = this.stale;
+      if (tide) {
+        const want = tide.of.full(story.now) && story.settled ? 1 : tide.of.full(story.now) ? tide.full : 0, was = tide.full;
+        tide.full = want > was ? Math.min(want, was + dt / FILLS) : Math.max(want, was - dt / DRAINS);
+        mesh.visible = tide.full > 0;
+        moved ||= tide.full !== was;
+        lakes[0].level = levelOf(tide);
+      }
+      if (moved) {
         const at = mesh.geometry.getAttribute('position');
         let i = 0;
         for (const l of lakes) {
@@ -127,3 +151,6 @@ export class Lakes {
     this.material.dispose();
   }
 }
+
+/** It fills quickly while only the deepest part is wet, and ever more slowly as it spreads. */
+const levelOf = ({ of, full }: { of: DatedLake; full: number }) => of.bedFt + (of.levelFt - of.bedFt) * (1 - (1 - full) ** 2);

@@ -31,9 +31,10 @@ const water: Layer = {
   name: 'water',
   init(ctx) {
     const rivers = new Ribbons(ctx, ['river'], riverLook, 2);
-    parts = [new Sea(ctx), new Lakes(ctx), rivers];
+    const lakes = new Lakes(ctx);
+    parts = [new Sea(ctx), { update: ({ dt }) => lakes.update(dt), restyle: (style) => lakes.restyle(style), dispose: () => lakes.dispose() }, rivers];
     const surface = new RiverSurface(rivers.courses, ctx.world.meta.xMax - ctx.world.meta.xMin);
-    lift = layGround((p) => surface.feetAt(p));
+    lift = layGround((p) => surface.feetAt(p) ?? lakes.feetAt(p));
   },
   update(f) { for (const p of parts) p.update(f); },
   restyle(style) { for (const p of parts) p.restyle(style); },

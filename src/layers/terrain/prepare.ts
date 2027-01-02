@@ -5,6 +5,8 @@
 // must therefore be a function of world position and of samples that both neighbours hold.
 import { Biome, FEET_PER_MILE, TILE_SAMPLES } from '../../contracts';
 import { raisedFt, type Raised } from '../../core/hills';
+import { hash, noise } from '../../core/noise';
+import { reshape, type Shaped } from '../../core/reshape';
 import { levelled, padsIn, type Pad } from '../../core/pad';
 import { canPlough, levelEnough, Tilth, type Farmed } from '../../farmland/tilth';
 import { bed } from './beds';
@@ -27,6 +29,8 @@ export interface Job {
   pads?: Pad[];
   /** Hills under towns that reach into this tile, from hillsNear(). */
   hills?: Raised[];
+  /** Land that a place shapes for itself, as it stands at the map's date, from shapedNear(). */
+  shaped?: Shaped[];
   /** Rivers and lake shores near the tile, from Channels.near(). */
   channels?: Water;
   /** How hilly the country round the tile is, from ReliefMap.near(). */
@@ -65,26 +69,6 @@ Object.entries({
   [Biome.Jungle]: 0.016, [Biome.Swamp]: 0.001, [Biome.Hills]: 0.028, [Biome.Rock]: 0.07, [Biome.Snow]: 0.06,
   [Biome.Desert]: 0.014, [Biome.Steppe]: 0.011, [Biome.Blight]: 0.02, [Biome.BlastedLands]: 0.045, [Biome.Ice]: 0.005,
 }).forEach(([b, r]) => { ROUGH[Number(b)] = r; });
-
-/** 0..1 from a lattice point. */
-function hash(i: number, j: number, seed: number): number {
-  let h = Math.imul(i, 374761393) + Math.imul(j, 668265263) + Math.imul(seed, 982451653) | 0;
-  h = Math.imul(h ^ (h >>> 13), 1274126177);
-  h = Math.imul(h ^ (h >>> 16), 2246822519);
-  return ((h ^ (h >>> 13)) >>> 0) / 4294967296;
-}
-function corner(i: number, j: number, seed: number, x: number, y: number): number {
-  const a = hash(i, j, seed) * 2 * Math.PI;
-  return Math.cos(a) * x + Math.sin(a) * y;
-}
-const ease = (t: number) => t * t * t * (t * (t * 6 - 15) + 10);
-/** Gradient noise, about -0.7..0.7. */
-export function noise(x: number, y: number, seed: number): number {
-  const i = Math.floor(x), j = Math.floor(y), fx = x - i, fy = y - j, u = ease(fx), v = ease(fy);
-  const a = corner(i, j, seed, fx, fy), b = corner(i + 1, j, seed, fx - 1, fy);
-  const c = corner(i, j + 1, seed, fx, fy - 1), d = corner(i + 1, j + 1, seed, fx - 1, fy - 1);
-  return (a + (b - a) * u) * (1 - v) + (c + (d - c) * u) * v;
-}
 
 const temp = new Float32Array(N * N);
 /** Weights of the samples before, at and after: on a sample, then halfway to the next one. */
@@ -284,6 +268,18 @@ export function prepare(job: Job): Prepared {
   if (job.hills?.length) {
     const s = tileSize(id.z) / CELLS, raw = d.heightFt, out = d.heightFt = new Float32Array(N * N);
     for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) out[r * N + c] = raisedFt(job.hills, id.tx * tileSize(id.z) + (c - 1) * s, (id.ty + 1) * tileSize(id.z) - (r - 1) * s, raw[r * N + c]);
+    d.rawFt ??= raw;
+  }
+
+  if (job.shaped?.length) {
+    const s = tileSize(id.z) / CELLS, raw = d.heightFt, out = d.heightFt = new Float32Array(N * N), at = { ft: 0, biome: -1 };
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+      const n = r * N + c;
+      at.ft = raw[n]; at.biome = -1;
+      reshape(job.shaped, id.tx * tileSize(id.z) + (c - 1) * s, (id.ty + 1) * tileSize(id.z) - (r - 1) * s, at);
+      out[n] = at.ft;
+      if (at.biome >= 0) { d.biome[n] = at.biome; d.trees[n] = 0; }
+    }
     d.rawFt ??= raw;
   }
 

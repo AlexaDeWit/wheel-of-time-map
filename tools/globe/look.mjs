@@ -1,14 +1,16 @@
 // Pictures of the globe from a few heights and places, to look at. Serves dist/, with public/world in it.
-//   node tools/globe/look.mjs OUT [name or label=x,z,miles up,heading,tilt ...] [--size 390x700] [--tier low] [--sharp 2] [--wait 45] [--hour 1] [--moon 7]
+//   node tools/globe/look.mjs OUT [name or label=x,z,miles up,heading,tilt ...] [--size 390x700] [--tier low] [--sharp 2] [--wait 45] [--hour 1] [--moon 7] [--date 3058]
 // --wait is the most seconds a view gets to load. The first needs about 45 in software, and is then often still bare.
 // `open` is the view the map opens with. --hour stops the sky at that hour over the Westlands, --moon is the days since new moon.
+// --date is a date of the story as src/story/when.ts counts it, a thousand for each book and one for each chapter: 3058 is TSR 58.
+// Between views, `date=3058` moves it there with the map in sight, as a visitor would.
 import { createServer } from 'node:http';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { extname, join, normalize } from 'node:path';
 import { parseArgs } from 'node:util';
 import { launch, picture } from '../browser.mjs';
 
-const { values: o, positionals: [out, ...names] } = parseArgs({ allowPositionals: true, options: { size: { type: 'string', default: '390x700' }, tier: { type: 'string', default: 'mid' }, sharp: { type: 'string', default: '1' }, wait: { type: 'string', default: '45' }, hour: { type: 'string', default: '12' }, moon: { type: 'string', default: '14' } } });
+const { values: o, positionals: [out, ...names] } = parseArgs({ allowPositionals: true, options: { size: { type: 'string', default: '390x700' }, tier: { type: 'string', default: 'mid' }, sharp: { type: 'string', default: '1' }, wait: { type: 'string', default: '45' }, hour: { type: 'string', default: '12' }, moon: { type: 'string', default: '14' }, date: { type: 'string', default: '' } } });
 /** Where, miles above the ground, heading, tilt. */
 const VIEWS = {
   open: null,
@@ -38,8 +40,12 @@ try {
   });
   await page.goto(`http://127.0.0.1:${server.address().port}/?tier=${o.tier}&hour=${o.hour}&moon=${o.moon}`);
   await page.waitForFunction(() => window.__map, null, { timeout: 60_000 });
+  const turn = (when) => page.evaluate((w) => { localStorage.setItem('wot-map:read-up-to', 'AMoL'); window.__map.story.glide(w, 0); }, when);
+  if (o.date) await turn(Number(o.date));
   for (const given of names.length ? names : Object.keys(VIEWS)) {
-    const [name, numbers] = given.split('='), [x, z, ...rest] = (numbers ?? '').split(',').map(Number);
+    const [name, numbers] = given.split('=');
+    if (name === 'date') { await turn(Number(numbers)); continue; }
+    const [x, z, ...rest] = (numbers ?? '').split(',').map(Number);
     await page.evaluate((v) => v && window.__map.flight.place(...v), numbers ? [[x, z], ...rest] : VIEWS[name]);
     const calm = await page.evaluate(async (wait) => {
       const { stats, ctx: { renderer } } = window.__map, from = performance.now(), until = from + wait * 1000, sharp = renderer.getPixelRatio();

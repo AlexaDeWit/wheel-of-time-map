@@ -91,6 +91,30 @@ export const SUBJECTS: Record<string, Subject> = {
     { from: at('TGS', 49), is: 'as-drawn', what: 'Great camps of the Tuatha’an have settled outside Ebou Dar. They take in travelers who come after the gates have closed.', basis: 'book', why: 'How many caravans, and on which side of the city, is a guess.', src: book('TGS', 49) },
   ] },
 
+  // ---------- The Aiel Waste
+  // The land itself follows this one: src/core/reshape/rhuidean.ts.
+  rhuidean: { place: 'rhuidean', first: 'fog', turns: [
+    { from: at('TSR', 58), is: 'lake', what: 'The fog over Rhuidean has blown away, and half its great buildings lie in heaps. A mountain is gone from the north end of the valley. In the south, where the ground has sunk, a lake is rising out of the earth.', basis: 'book', why: 'Which buildings fell, and how the rift runs, is a guess.', src: book('TSR', 58) },
+  ] },
+  'rhuidean-folk': { place: 'rhuidean', first: 'gone', turns: [
+    { from: at('TFoH', 2), is: 'as-drawn', what: 'People are living in Rhuidean. Aiel have planted beans, squash and zemai down the middle of its broad streets, where nobody ever got round to planting trees.', basis: 'book', why: 'Which streets is a guess.', src: book('TFoH', 2, 3) },
+  ] },
+  'kaderes-wagons': { place: 'rhuidean', first: 'gone', turns: [
+    { from: at('TFoH', 2), is: 'as-drawn', basis: 'book', src: book('TFoH', 2) },
+    { from: at('TFoH', 7), is: 'gone', basis: 'book', src: book('TFoH', 7) },
+  ] },
+  'rhuidean-fountains': { place: 'rhuidean', first: 'dry', turns: [
+    { from: at('TFoH', 7), is: 'as-drawn', what: 'Water leaps in the fountains of Rhuidean, in the middle of the Waste.', basis: 'book', src: book('TFoH', 7) },
+  ] },
+  avendesora: { place: 'rhuidean', turns: [
+    { from: at('TSR', 58), is: 'burnt', what: 'Avendesora has burned. Its trunk is black, and there is not a leaf on its branches.', basis: 'book', src: [...book('TSR', 58), ...book('TFoH', 2)] },
+    { from: at('ToM', 48), is: 'as-drawn', what: 'Avendesora spreads its branches over the plaza as if it had never burned.', basis: 'book', why: 'The book shows it whole. When it healed is not told.', src: book('ToM', 48, 49) },
+  ] },
+  'rhuidean-plaza': { place: 'rhuidean', turns: [
+    { from: at('TSR', 58), is: 'tumbled', basis: 'book', src: [...book('TSR', 58), ...book('TFoH', 2)] },
+    { from: at('ToM', 48), is: 'clean', what: 'The great plaza of Rhuidean has been swept clean. Families have cleared much of the rubble out of the streets round it too, though a large part of the city still shows its scars.', basis: 'book', src: book('ToM', 48) },
+  ] },
+
   // ---------- Elsewhere in the Westlands
   'sidon-inn': { place: 'sidon', turns: [
     { from: at('TDR', 33), is: 'burnt', what: 'All of Sidon has burned to the ground.', basis: 'book', src: book('TDR', 33) },
