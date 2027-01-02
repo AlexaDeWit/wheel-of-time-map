@@ -4,7 +4,7 @@
 // Streets run into each other. The widest goes through with its stones, and the others stop at its edge. Its kerb is
 // open where another comes in.
 import type { Place } from '../../contracts';
-import { thinned } from '../../core/ways';
+import { thinned, Way } from '../../core/ways';
 import { common } from '../../kits/common';
 import { Raise, type Placed } from '../../kits/format';
 import { field, inside, Line, pave, type Stones } from '../../kits/streets/lay';
@@ -71,7 +71,7 @@ export function* laySteps(place: Place, town: Town, solid: (x: number, z: number
   if (!people || !LIVES.has(place.status)) return undefined;
   const stretches: Stretch[] = [], squares: Square[] = [], things: Fixture[] = [];
   let n = 0;
-  for (const street of town.streets) {
+  for (const street of [...town.streets, ...town.lanes.filter((l) => l.way === Way.Paved).map((l): Street => ({ ...l, canal: false }))]) {
     if (++n % 10 === 0) yield;
     if (street.canal) continue;
     const stones = stonesIn(place, street);

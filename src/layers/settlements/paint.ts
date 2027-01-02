@@ -4,10 +4,11 @@ import type { XY } from '../../contracts';
 import { codeOf, PIT, rounded, thinned, Way } from '../../core/ways';
 import { Use, type P2 } from './basics';
 import { EARTH, GRASS, GROUND, LANE, PAVING, WOODLAND, WORN, type Mat } from './kits';
+import type { Quarter } from '../../kits/format';
 import type { Part, Town } from './plan';
 
 /** A way through a town, or the strip of green along one. */
-export interface Lane { pts: P2[]; width: number; way: Way; /** Lies over every road. */ over?: boolean; /** How light its stones are. */ stone?: number }
+export interface Lane { pts: P2[]; width: number; way: Way; /** Lies over every road. */ over?: boolean; /** How light its stones are. */ stone?: number; /** The quarter whose paving it has. */ quarter?: Quarter }
 
 /** Patches of bare earth lie over the grass, and have no corners. */
 const LIES: ReadonlyMap<Mat, { way: Way; patch?: true }> = new Map([
