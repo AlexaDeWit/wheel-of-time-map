@@ -32,7 +32,7 @@ export async function openStage(root: HTMLElement, style: StylePack, quality: Qu
 
   // ---------- Looking round ----------
   /** Radians, and feet from `middle`, which is in feet too. */
-  const view = { yaw: 0.5, pitch: 0.2, back: 120 }, middle = new Vector3();
+  const view = { yaw: 0.5, pitch: 0.2, back: 120, /** For pictures: the camera goes wherever it is told, even under the ground, and looks straight at the middle. */ free: false }, middle = new Vector3();
   const canvas = renderer.domElement, fingers = new Map<number, [number, number]>();
   let pinch = 0;
   canvas.onpointerdown = (e) => { canvas.setPointerCapture(e.pointerId); fingers.set(e.pointerId, [e.clientX, e.clientY]); pinch = 0; };
@@ -62,11 +62,11 @@ export async function openStage(root: HTMLElement, style: StylePack, quality: Qu
   const frustum = new Frustum(), v = new Vector3(), begun = performance.now();
   /** Before each frame: puts the camera where `view` says. */
   const look = (t: number, lowest = 1.5): Frustum => {
-    const flat = Math.cos(view.pitch) * view.back, side = root.clientWidth > 640 ? 0.16 : 0;
-    camera.position.set(middle.x + Math.sin(view.yaw) * flat, Math.max(lowest, middle.y + Math.sin(view.pitch) * view.back), middle.z + Math.cos(view.yaw) * flat).multiplyScalar(FT);
+    const flat = Math.cos(view.pitch) * view.back, side = root.clientWidth > 640 && !view.free ? 0.16 : 0;
+    camera.position.set(middle.x + Math.sin(view.yaw) * flat, Math.max(view.free ? -Infinity : lowest, middle.y + Math.sin(view.pitch) * view.back), middle.z + Math.cos(view.yaw) * flat).multiplyScalar(FT);
     camera.lookAt(v.copy(middle).multiplyScalar(FT));
-    camera.near = Math.max(0.4, view.back * 0.02) * FT;
-    camera.setViewOffset(root.clientWidth, root.clientHeight, -root.clientWidth * side, side ? 0 : root.clientHeight * 0.2, root.clientWidth, root.clientHeight); // the panel covers part of the page
+    camera.near = Math.max(view.free ? 0.1 : 0.4, view.back * 0.02) * FT;
+    camera.setViewOffset(root.clientWidth, root.clientHeight, -root.clientWidth * side, side || view.free ? 0 : root.clientHeight * 0.2, root.clientWidth, root.clientHeight); // the panel covers part of the page
     camera.updateProjectionMatrix(); camera.updateMatrixWorld();
     sceneUniforms.uTime.value = (t - begun) / 1000;
     style.update?.({ dt: 0.016, time: (t - begun) / 1000, altitudeMiles: camera.position.y });
