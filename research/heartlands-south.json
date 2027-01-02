@@ -1772,7 +1772,18 @@
    ],
    "confidence": "high",
    "stated": true,
-   "look": "Unwalled town with six watchtowers, granite paving, and brick and stone buildings. A Seanchan field for flying beasts lies just north."
+   "look": "Unwalled town with six watchtowers, granite paving, and brick and stone buildings.",
+   "changes": [
+    {
+     "what": "A Seanchan field for flying beasts lies just north",
+     "src": [
+      {
+       "book": "KoD",
+       "ch": 12
+      }
+     ]
+    }
+   ]
   },
   {
    "id": "bellon",
@@ -2213,7 +2224,17 @@
    "confidence": "high",
    "stated": true,
    "terrain": "West end of a stone arch bridge between fifty-foot cliffs.",
-   "look": "Burned out when travellers pass in TDR."
+   "changes": [
+    {
+     "what": "Burned to the ground",
+     "src": [
+      {
+       "book": "TDR",
+       "ch": 33
+      }
+     ]
+    }
+   ]
   },
   {
    "id": "cosamelle",

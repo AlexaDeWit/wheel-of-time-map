@@ -6,6 +6,7 @@
 |---|---|
 | `npm run bake -- --max-zoom 2` | A coarse world in under a minute |
 | `python3 tools/bake/preview.py out/p.png --box X0 Y0 X1 Y1 --names` | A shaded picture of any box, without baking |
+| `npm run harbours` | Lays out the docks and ships of the baked world again |
 | `npm run roads` | Lays the roads of the baked world again, in about 4 minutes |
 | `python3 tools/check/world.py` | Checks what is baked, again |
 | `python3 tools/check/world.py --against OLD/world.json --target ID` | Also checks that no place outside that area or place moved |
@@ -52,6 +53,16 @@ How far all this goes depends on the kind of coast, in `KINDS`. `COASTS` in `too
 
 To look at one land and leave `coasts.json` alone: `python3 tools/solve/coasts.py --only westlands --picture out/coast.png --box -2000 -1950 -900 -1150`. Its rings land beside the picture.
 
+## Seanchan
+
+The 1997 guide says that Seanchan is about 4,000 leagues from north to south and 1,500 wide (chapter 15). That is 16,000 book miles on a world that measures 10,950 from pole to pole, so the length can't be true. What the figure is there to say can be kept:
+
+- **Larger than the main continent.** The guide says much larger. South of the Blight ours is 1.2 times as large by true area on the globe. Measured roughly on the guide's own world map it is 1.2 to 1.4 times, depending on how that map is read.
+- **Taller than wide.** About 7,950 miles by 6,000. The width is the stated one, and holds at one latitude only. Below it the land narrows to long capes: an even trim of the south looked squat. The guide's map draws it 1.67 times as tall as wide, which at this width would run into the ice.
+- **On both sides of the equator**, from about 69 degrees north to 62 south.
+- **A long voyage away**: see `world/skeleton/globe-report.md`.
+
+How far south it may reach was weighed against the guide's world map, which shows wide sea before the ice. There it ends well north of the southern end of the Land of the Madmen. In ours most of the south does too, but the longest cape reaches about 265 miles further and the next about 65: Alexandra chose this shape from three, and length was worth more than that detail. That map is no single projection. Its squares are even all the way up, unlike Mercator's, and the northern lands fit its scale bar as it stands. But read that way the southern ice would begin at 89 degrees. Read as Mercator it begins at 66, the Land of the Madmen gets nearly its stated size, and Seanchan ends near 53. As it stands, it ends near 62 to 64. Our longest cape reaches 62 and the next 58, and the rest of the south ends near 47. The ice lies within 500 miles of the Land of the Madmen, as the guide says, and further back elsewhere (`ICE` in `tools/solve/design.py`). Its edge is invention. In the first version the ice covered Seanchan's southern cape.
 ## Islands of the open sea
 
 The 1997 guide says that many more small and middling islands lie sprinkled over the ocean than the named ones, known to the Sea Folk alone (`sea-folk-islands` in `research/far-lands.json`). It doesn't say where. So `tools/solve/plates.py` places about a hundred, and every one is our invention: empty, without a name, none much more than ten miles wide. There are few on purpose. Alexandra asked for the small islands of the Pacific, and from orbit the oceans still look empty.
@@ -98,6 +109,17 @@ Which places a road joins comes from the books, or from `ROADS` in `tools/solve/
 ### Sea lanes
 
 `tools/roads/lanes.ts` then finds the ways of ships between the ports under `sea` in `world/trade.json`, and writes them to `world.json` as `lanes`. `npm run roads -- --lanes` does only that and the fields where wagons turn round, in some seconds. Those come from the traffic layer's own code (`clearings`), and no tree or house stands there. It takes the shortest way over open water on a grid of two miles, some 14 miles off the land where there is room, and wears it to a smooth curve. The ports and trades come from the books. Every lane is invented.
+
+## Harbours
+
+After the roads, `tools/harbours` lays out the docks and ships of every port, from `world/harbours.json`, and writes them into `world.json`. `npm run harbours` does it again alone, in a minute or two; add `-- --only tear-city` for one place, which then leaves out all others.
+
+- Before the roads, `tools/harbours/ashore.ts` moves each port of the file whose plan puts it a little way from its water: up to 2 miles to a river (`river` names it where the nearest is another), or up to 12 to the sea, behind open water. The plan is only good to some miles, and no place can know where the bake will bend a river. Roads follow. So a port's `pos` in `world.json` may differ from the one in `world/`.
+- It uses the map's own ground. A river town's docks stand on its bank, and a coast town's on the nearest shore with open water before it. Docks grow shorter where the water is narrow.
+- A ship lies along a dock or across its end, swings at anchor with all the others, or is under sail. All of her is in the water, clear of docks, other ships and bridges. What finds no room is left out, and the log says so.
+- It warns if a port of the file has no water or no room for a dock, and goes on without it. Look for `Warning:` in the log after moving a place.
+- `basis` and `src` are about what lies there. `why` says what of it is ours. Numbers are far below the hundreds that the books tell of in the great harbours, so say so.
+- The map shows each port as the books best describe it, not at one date: Ebou Dar before the Seanchan, and Falme under them.
 
 ## Rules for changing `tools/bake`
 

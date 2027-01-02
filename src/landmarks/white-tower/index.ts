@@ -5,35 +5,22 @@
 // the tallest towers at the six bridge gates. Bridges of stone lace that leap to the far bank without a pier,
 // over fifty paces up. Lesser towers, some spiral, some fluted, joined by bridges in the air. Buildings shaped
 // like waves, fish and birds. From readers' atlases: 64 wall towers, and the heights of wall and towers.
+// Near by, the wall, the bridges, their gates and the harbours are the city's own kit: settlements/shining-walls.ts.
 // The bridges are longer here, up to 1.6 miles against the novels' "nearly a mile", because the guide's plan
 // draws the river that wide.
 // Ours: the streets between the avenues, which building stands where, and the look of each one.
 import { IcosahedronGeometry, Matrix4, SphereGeometry, Vector3 } from 'three/webgpu';
 import { Biome, FEET_PER_MILE as MILE } from '../../contracts';
 import {
-  BRIDGES, east, farEast, farWest, groveAt, GROUNDS, HARBOURS, LAKE_NORTH, LAKE_SOUTH, NORTH, QUAY_FT, rim, SHELLS, SOUTH, TOWERS, west,
+  east, farEast, farWest, groveAt, GROUNDS, HARBOURS, LAKE_NORTH, LAKE_SOUTH, NORTH, QUAY_FT, rim, SHELLS, shore, shoreTurns, SOUTH, SPANS, TOWERS, wallRuns, west,
 } from './plan';
-import { at, bar, block, drum, Kit, mix, noise, patch, random, smooth, turned, type PlacedLandmark, type Steps } from '../kit';
+import { at, bar, block, drum, Kit, mix, noise, patch, random, smooth, turned, type PlacedLandmark } from '../kit';
 
 const flatAt = ([x, z]: readonly number[]) => new Vector3(x * MILE, 0, z * MILE);
-const shore = (turn: number) => rim(east, west, NORTH, SOUTH, turn);
 const atMouth = (z: number) => z < (LAKE_NORTH + 0.02) * MILE || z > (LAKE_SOUTH - 0.02) * MILE;
 /** Miles in from the nearer shore. */
 const inland = (x: number, z: number) => (z < NORTH || z > SOUTH ? -1 : Math.min(east(z) - x, x - west(z)));
 
-const wallLine = (n: number) => Array.from({ length: n + 1 }, (_, i) => {
-  const [x, z] = shore(i / n), mid = (east(z) + west(z)) / 2;
-  return new Vector3((x - Math.sign(x - mid) * 0.025) * MILE, 0, z * 0.997 * MILE);
-});
-function evenly(line: Vector3[], count: number): Vector3[] {
-  const run = [0];
-  for (let i = 1; i < line.length; i++) run.push(run[i - 1] + line[i].distanceTo(line[i - 1]));
-  return Array.from({ length: count }, (_, k) => {
-    const d = ((k + 0.5) / count) * run[run.length - 1], i = Math.max(1, run.findIndex((r) => r >= d));
-    return line[i - 1].clone().lerp(line[i], (d - run[i - 1]) / (run[i] - run[i - 1]));
-  });
-}
-/** A house's walls: a block with neither floor nor top, since neither is ever seen. */
 const raise = (line: Vector3[], y: number) => line.map((p) => p.clone().setY(y));
 
 function theTower(kit: Kit, sides: number, near: boolean) {
@@ -55,25 +42,12 @@ function theTower(kit: Kit, sides: number, near: boolean) {
   kit.add('whitestone', bar([[-g, -g], [g, -g], [g, g], [-g, g], [-g, -g]].map(([x, z]) => new Vector3(x, 14, z + cz)), 14, 30));
 }
 
-function* sixBridges(kit: Kit, n: number, ribs: number): Steps<void> {
-  for (const { gate, end } of BRIDGES) {
-    const from = flatAt(gate), to = flatAt(end);
-    const deck = (t: number) => from.clone().lerp(to, t).setY(40 + 165 * Math.sin(Math.PI * t));
-    const across = new Vector3(0, 1, 0).cross(to.clone().sub(from)).normalize();
-    const line = (f: (t: number) => Vector3) => Array.from({ length: n + 1 }, (_, i) => f(i / n));
-    yield;
-    kit.add('whitestone', bar(line(deck), 90, 14));
-    if (!ribs) continue;
-    for (const s of [-1, 1]) {
-      const low = (t: number) => from.clone().lerp(to, mix(0.02, 0.98, t)).setY(4 + 155 * Math.sin(Math.PI * t) ** 0.85).addScaledVector(across, s * 40);
-      kit.add('whitestone', bar(line(low), 10, 14));
-      for (let i = 1; i < ribs; i++) { // the lace
-        if (i % 16 === 0) yield;
-        const t = i / ribs, u = Math.min(0.99, Math.max(0.01, t + (i % 2 ? 0.6 : -0.6) / ribs));
-        kit.add('whitestone', bar([low(t), deck(u).addScaledVector(across, s * 42)], 7, 7));
-      }
-    }
-    for (const s of [-1, 1]) kit.add('whitestone', drum(62, 54, 165, 8), at(from.x + across.x * s * 110, -10, from.z + across.z * s * 110)); // the gate
+/** The bridges and their gates from far off: a pale ribbon from bank to bank, as high as the kit's. */
+function sixBridges(kit: Kit, n: number) {
+  for (const { foot, end, long, dir } of SPANS) {
+    const from = flatAt(foot), to = flatAt(end), high = 160 + (long - 5_700) * 0.015;
+    kit.add('whitestone', bar(Array.from({ length: n + 1 }, (_, i) => from.clone().lerp(to, i / n).setY(high * (1 - (1 - (2 * i) / n) ** 2) - 13)), 68, 36));
+    for (const s of [-1, 1]) kit.add('whitestone', drum(56, 52, 232, 6), at(from.x - dir[1] * s * 101, -QUAY_FT, from.z + dir[0] * s * 101));
   }
 }
 
@@ -84,19 +58,21 @@ const whiteTower: PlacedLandmark = {
     theTower(kit, [rich ? 48 : 22, 12, 8][level], near);
     yield;
 
-    // The island on its quays, inside the Shining Walls.
-    const line = wallLine([96, 48, 24][level]), wall = level < 2 ? 50 : 70;
-    kit.add('whitestone', bar(raise(line, wall / 2 - 10), level < 2 ? 40 : 90, wall + 20));
-    if (level < 2) for (const p of evenly(line, 64)) kit.add('whitestone', drum(46, 40, 100, rich ? 10 : 5), at(p.x, 0, p.z));
-    for (const h of level < 2 ? HARBOURS : []) for (const e of [-1, 1]) { // rings, open to the river
-      const points = Array.from({ length: 15 }, (_, i) => {
-        const a = mix(0.13, Math.PI, i / 14);
-        return new Vector3((h.x + e * h.r * Math.sin(a)) * MILE, 14, (h.z + h.out * h.r * Math.cos(a)) * MILE);
-      });
-      kit.add('whitestone', bar(points, 44, 72));
-      kit.add('whitestone', drum(60, 50, 120, 10), at(points[0].x, 0, points[0].z));
+    // The Shining Walls. Near by, all of this is the city's own kit, laid in settlements/shining-walls.ts. What is left here
+    // stands inside its wall, so that the city is never without one.
+    for (const run of wallRuns()) {
+      const line = run.filter((_, i) => i === 0 || i === run.length - 1 || i % [6, 12, 40][level] === 0).map(flatAt);
+      kit.add('whitestone', near ? bar(raise(line, 72), 34, 176) : bar(raise(line, 74), level === 1 ? 44 : 80, 192));
     }
-    yield* sixBridges(kit, [rich ? 36 : 14, 8, 5][level], [rich ? 44 : 10, 0, 0][level]);
+    if (!near) for (const h of HARBOURS) {
+      const n = level === 1 ? 40 : 16;
+      kit.add('whitestone', bar(Array.from({ length: n + 1 }, (_, i) => { // rings, open to the river
+        const a = mix(0.06, 2 * Math.PI - 0.06, i / n);
+        return new Vector3((h.x + h.r * Math.sin(a)) * MILE, 74, (h.z + h.out * h.r * Math.cos(a)) * MILE);
+      }), level === 1 ? 44 : 80, 192));
+    }
+    if (!near) sixBridges(kit, level === 1 ? 12 : 6);
+    yield;
 
     // Tall towers in clusters, joined high up. Some buildings are shells and waves.
     const tall: Vector3[] = [];
@@ -146,7 +122,7 @@ const whiteTower: PlacedLandmark = {
     const out = yield* kit.build(style);
     if (level === 2) return out;
     // The island, the two arms of the Erinin and the far banks. The banks follow pad.ts down to the land around.
-    const segments = [96, 60][level], BANK = [0, 16, 900, 4_000, 5_500, 7_000, 8_500, 10_500], RINGS = 4 + BANK.length;
+    const segments = [240, 84][level], BANK = [0, 16, 900, 4_000, 5_500, 7_000, 8_500, 10_500], RINGS = 4 + BANK.length, turns = shoreTurns(segments);
     out.add(yield* patch(style, {
       rings: RINGS, segments,
       point(ring, turn) {
@@ -154,10 +130,10 @@ const whiteTower: PlacedLandmark = {
           const a = turn * 2 * Math.PI, x = Math.sin(a), z = -Math.cos(a), k = (GROUNDS.half * MILE * [0, 1, 1.02][ring]) / Math.max(Math.abs(x), Math.abs(z));
           return [GROUNDS.x + x * k, GROUNDS.z * MILE + z * k];
         }
-        const [ix, iz] = shore(turn);
-        if (ring < 5) { // the quay, and the water just off it
-          const grow = ring === 3 ? 1 : 1.0015;
-          return [ix * MILE * grow, iz * MILE * grow];
+        turn = turns[Math.round(turn * segments)];
+        if (ring < 5) { // under the wall, the street's height and the water's
+          const [ix, iz] = shore(turn, ring === 4);
+          return [ix * MILE, iz * MILE];
         }
         const on = (t: number) => rim(farEast, farWest, LAKE_NORTH, LAKE_SOUTH, t), [bx, bz] = on(turn), out = ring === 7 && atMouth(bz * MILE) ? 320 : BANK[ring - 5];
         const [x0, z0] = on(turn - 0.01), [x1, z1] = on(turn + 0.01), l = Math.hypot(x1 - x0, z1 - z0); // straight out from the shore

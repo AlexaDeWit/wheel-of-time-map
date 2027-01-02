@@ -67,13 +67,13 @@ export function* seatNamed(b: Builder, { seats, heart: round }: Seats, heart: nu
     b.ground.take(x, z, wide, deep, turn);
     plots.push({ id, x, z, w: wide, d: deep, turn }); // streets end at it
     if (!front.length) front.push([x, z + d / 2]);
-    if (!plinth) b.build(standing(id), x, z, turn);
+    if (!plinth) b.build(standing(id, b.set.now), x, z, turn);
     else {
       const lay = (v: number, pw: number, h: number, pd: number, shade: number) => b.parts.push({ shape: 'block', mat: plinth.mat ?? PAVING, use: Use.Mark, x: x - v * s, z: z + v * c, turn, w: pw, h, d: pd, up: -FOOT, shade, order: 0, root });
       lay(0, w, FOOT + up, d, 0.92);
       for (let i = 1; i < steps; i++) lay(d / 2 + i * 2, plinth.stair, FOOT + up - (i * up) / steps, i * 4, 1); // each lies under the one before it
       // Its lawns and pools are as level as the foundation, and a strip would lean with the land.
-      b.build(standing(id).map((p) => ({ ...p, up: p.up + up, shape: p.shape === 'strip' ? 'block' : p.shape })), x, z, turn);
+      b.build(standing(id, b.set.now).map((p) => ({ ...p, up: p.up + up, shape: p.shape === 'strip' ? 'block' : p.shape })), x, z, turn);
     }
     for (const p of b.parts.slice(from)) { const big = Math.max(p.w, p.h, p.d); if (big < SMALL) p.seen = big; }
     yield;

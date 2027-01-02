@@ -1,6 +1,6 @@
 # Position report
 
-483 features, 2616 constraints, fit cost 295.4 (starts: 295, 295, 295, 295, 295, 295, 295, 295, 295, 295, 295, 295).
+483 features, 2608 constraints, fit cost 296.5 (starts: 296, 296, 296, 296, 296, 296, 296, 296, 296, 296, 296, 296).
 
 ## Statements that cannot all be true
 
@@ -55,6 +55,7 @@ Strain is the miss divided by how loosely the statement was read. Above 2 the so
 - **1.4** jangai-pass estimated at [725, -125] by corrections: off by 41 miles, solved 757 miles E. TFoH 20; TFoH 23; Companion; World 15; Map; ACoS 4; World
 - **1.3** caemlyn to altara W leagues 150 (stated): off by 103 miles, solved 649 miles SW. KoD 27
 - **1.3** seanchan-northeast-isles estimated at [-12270, 950] by far-lands: off by 329 miles, solved 12635 miles W. Map
+- **1.3** maram-kashor estimated at [-11720, -6050] by far-lands: off by 394 miles, solved 13209 miles WSW. TGS prologue
 - **1.3** malvide-narrows in altara (stated): off by 104 miles, solved 105 miles ENE. KoD 36
 - **1.3** saldaea passes [-1082.4, 40]: off by 78 miles, solved 1143 miles W. ToM 24; TGS 22; KoD 20; Companion; World 28; Map
 - **1.2** shienar direction dir E of arafel (stated): off by 25 miles, solved 74 miles SSE. EotW 46; EotW 48; TGH 12; Companion; World 28; Map
@@ -71,7 +72,6 @@ Strain is the miss divided by how loosely the statement was read. Above 2 the so
 - **1.1** seanchan-western-island estimated at [-15420, -1550] by far-lands: off by 272 miles, solved 15238 miles W. World 15; Map
 - **1.1** spine-of-the-world passes [640, -1120]: off by 65 miles, solved 1255 miles SSE. TFoH 20; LoC 20; World 15; Map; TSR 18; World 39
 - **1.1** kandor borders dir N black-hills (stated): off by 43 miles, solved 48 miles N. NS 20; NS 22; AMoL 9; AMoL 22; Companion; World 28; Map
-- **1.1** maram-kashor estimated at [-11720, -6500] by far-lands: off by 320 miles, solved 13373 miles WSW. TGS prologue
 - **1.0** forel-market direction dir SW of caemlyn days 14 mode horse (inferred): off by 167 miles, solved 167 miles NE. TPoD 20
 - **1.0** altara estimated at [-940, -1420] by corrections: off by 101 miles, solved 1612 miles SSW. ACoS 12; KoD 11; CoT 27; Companion; Map; World
 
@@ -90,19 +90,20 @@ Strain is the miss divided by how loosely the statement was read. Above 2 the so
 
 ## Loosest places
 
-- caemlyn-road-hill-fort: 608 miles
-- leaning-tower-oak: 607 miles
+- leaning-tower-oak: 612 miles
+- caemlyn-road-hill-fort: 609 miles
 - hardan-manor: 602 miles
-- portal-stone-hardan: 601 miles
 - altara-statue-head: 601 miles
-- mountains-of-mist-ruins: 600 miles
+- mountains-of-mist-ruins: 601 miles
+- portal-stone-hardan: 601 miles
 - tremonsien-statue: 600 miles
 - altara-column-forest: 600 miles
+- maredo-stone-face: 600 miles
 - shiotan-queen: 600 miles
 - coremanda-arch: 600 miles
-- maredo-stone-face: 137 miles
 - asinbayar: 0 miles
 - qirat: 0 miles
+- seanchan-southwestern-island: 0 miles
 - noren-mshar: 0 miles
 - anangore: 0 miles
 - towers-of-midnight: 0 miles
@@ -110,10 +111,10 @@ Strain is the miss divided by how loosely the statement was read. Above 2 the so
 - abunai: 0 miles
 - shon-kifar: 0 miles
 - tzura: 0 miles
+- maram-kashor: 0 miles
 - aldael-mountains: 0 miles
 - kirendad: 0 miles
 - takisrom: 0 miles
-- seanchan-southwestern-island: 0 miles
 - marendalar: 0 miles
 - sharan-port-4: 0 miles
 - sharan-port-2: 0 miles
@@ -129,4 +130,3 @@ Strain is the miss divided by how loosely the statement was read. Above 2 the so
 - illian-waygate: 0 miles
 - sharan-trade-town-5: 0 miles
 - sharan-trade-town-4: 0 miles
-- shara-pass: 0 miles

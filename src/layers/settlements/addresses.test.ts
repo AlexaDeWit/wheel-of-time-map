@@ -3,6 +3,7 @@ import type { Place } from '../../contracts';
 import { allKits } from '../../kits/found';
 import { addressed, ADDRESS, APART, GATES, gatesOf, LEFT_OUT } from './addresses';
 import { Use } from './basics';
+import { at } from '../../story/when';
 import { onStreet } from '../../landmarks/white-tower/plan';
 import { built } from './tar-valon';
 import { planTown, type Plot, type Setting, type Town } from './plan';
@@ -53,11 +54,18 @@ it('stand beside what the books put them beside, and at the front of a street', 
 });
 
 describe('the Black Tower', () => {
-  const town: Town = planTown(place('black-tower', 'andoran', 'fortress', 2), open), walls = town.parts.filter((p) => p.shape === 'curtain' && p.use === Use.Wall);
+  const stand = (now?: number): Town => planTown(place('black-tower', 'andoran', 'fortress', 2), { ...open, now }), town = stand(at('AMoL', 3)), walls = town.parts.filter((p) => p.shape === 'curtain' && p.use === Use.Wall);
   it('has a square wall two miles on a side', () => {
     expect(Math.max(...walls.map((p) => p.x))).toBeCloseTo(5280);
     expect(Math.min(...walls.map((p) => p.x))).toBeCloseTo(-5280);
     expect(new Set(walls.map((p) => p.h))).toEqual(new Set([50]));
+  });
+  it('grows from nothing by way of a farm', () => {
+    const [start, farm, named, village] = [undefined, at('LoC', 3), at('LoC', 42), at('WH', 0)].map(stand), wall = (t: Town) => Math.max(0, ...t.parts.filter((p) => p.shape === 'curtain').map((p) => p.h));
+    expect(start.parts).toEqual([]);
+    expect([farm.parts.length > 10, named.parts.length > farm.parts.length, farm.homes.length, wall(named)]).toEqual([true, true, 0, 0]);
+    expect(village.homes.length).toBe(town.homes.length);
+    expect(wall(village)).toBeLessThan(16);
   });
   it('has nearly two hundred houses, and the huts to the south', () => {
     expect(town.homes.length).toBeGreaterThan(160);
