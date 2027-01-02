@@ -1,5 +1,5 @@
 .flight-controls {
-  position: absolute; right: calc(14px + env(safe-area-inset-right)); bottom: calc(18px + env(safe-area-inset-bottom));
+  position: absolute; right: calc(14px + env(safe-area-inset-right)); bottom: calc(18px + env(safe-area-inset-bottom) + var(--foot, 0px));
   display: flex; flex-direction: column; align-items: flex-end; gap: 12px; color: var(--ui-text);
   transition: opacity 0.2s, visibility 0.2s; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
 }
@@ -26,7 +26,7 @@
 @media (pointer: coarse) { .flight-help { display: none !important; } }
 .flight-help { font: inherit; font-size: 20px; }
 .flight-speed {
-  position: absolute; left: 50%; bottom: 76px; transform: translateX(-50%); margin: 0; padding: 6px 12px; border-radius: 8px; font-size: 15px;
+  position: absolute; left: 50%; bottom: calc(76px + var(--foot, 0px)); transform: translateX(-50%); margin: 0; padding: 6px 12px; border-radius: 8px; font-size: 15px;
   color: var(--ui-text); background: color-mix(in srgb, var(--ui-bg) 85%, transparent); border: 1px solid var(--ui-border); transition: opacity 0.3s;
 }
 .flight-speed.gone { opacity: 0; }
@@ -43,13 +43,13 @@
   color: var(--ui-text); background: color-mix(in srgb, var(--ui-bg) 85%, transparent); border: 1px solid var(--ui-border); transition: opacity 1.2s;
 }
 /* With a mouse it keeps to the edges, clear of the globe and the Wheel: a line along the bottom, the list beside its button. */
-.flight-hint.line { top: auto; bottom: 18px; max-width: calc(100% - 180px); }
-.flight-hint.keys { top: auto; left: auto; right: 74px; bottom: 18px; transform: none; }
+.flight-hint.line { top: auto; bottom: calc(18px + var(--foot, 0px)); max-width: calc(100% - 180px); }
+.flight-hint.keys { top: auto; left: auto; right: 74px; bottom: calc(18px + var(--foot, 0px)); transform: none; }
 @media (any-pointer: coarse) { .flight-hint.keys { right: 142px; } } /* a laptop with a touch screen shows the stick too */
 /* On a narrow screen search and notices fill the top, so the hint sits beside the stick. */
 @media (max-width: 719px) and (min-height: 481px) {
   .flight-hint, .flight-hint.line, .flight-hint.keys {
-    top: auto; left: calc(14px + env(safe-area-inset-left)); bottom: calc(18px + env(safe-area-inset-bottom)); transform: none;
+    top: auto; left: calc(14px + env(safe-area-inset-left)); bottom: calc(18px + env(safe-area-inset-bottom) + var(--foot, 0px)); transform: none;
     width: auto; max-width: none; right: calc(142px + env(safe-area-inset-right)); text-align: left;
   }
 }
@@ -57,7 +57,7 @@
 
 /* The way into a building and out again. */
 .flight-door {
-  position: absolute; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%); box-sizing: border-box;
+  position: absolute; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom) + var(--foot, 0px)); transform: translateX(-50%); box-sizing: border-box;
   display: flex; align-items: center; gap: 12px; padding: 6px 6px 6px 16px; border-radius: 26px; font-size: 15px; line-height: 1.25;
   color: var(--ui-text); background: color-mix(in srgb, var(--ui-bg) 85%, transparent); border: 1px solid var(--ui-border); transition: opacity 0.25s, visibility 0.25s;
 }

@@ -6,7 +6,8 @@ import type { Look } from './format';
 import type { Tailor } from './tailor';
 
 const woman = ({ build }: Look) => build.woman ?? build.frame === 'woman', count = (looks: readonly Look[]) => looks.reduce((n, l) => n + (l.weight ?? 1), 0);
-describe.each(allFolk.map((f) => [f.id, f] as const))('%s', (_, folk) => {
+// The household of one great building is in no street.
+describe.each(allFolk.filter((f) => f.looks.some((l) => l.weight !== 0)).map((f) => [f.id, f] as const))('%s', (_, folk) => {
   it.each(['village', 'town', 'city'] as const)('has boys and girls, old men and old women, and as many women as men in a %s', (size: Size) => {
     const out = folk.looks.filter((l) => meets(l, size)), young = out.filter((l) => l.build.frame === 'child'), grown = out.filter((l) => l.build.frame !== 'child'), old = out.filter((l) => l.build.frame === 'elder');
     const girls = young.filter(woman), boys = young.filter((l) => !woman(l));
