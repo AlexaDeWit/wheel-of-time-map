@@ -13,6 +13,14 @@
       {"at": [-9500, 14500], "rise": [[400, 55], [3300, 0]]}
     ]
   },
+  "falme": {
+    "why": "High cliffs run out on both sides of the harbour's mouth, and the Watchers' towers stand on top of one (TGH 29). The town climbs the hollow behind. How high the cliffs are and how far they run is ours.",
+    "level": [0, 1],
+    "hills": [
+      {"at": [-2330, 3160], "rise": [[560, 114], [680, 96], [860, 20], [950, 0]]},
+      {"at": [-2000, 3900], "rise": [[300, 82], [1100, 0]]}
+    ]
+  },
   "cairhien-city": {
     "why": "The city stands on hills by the river, and every hill was terraced and faced with stone until it fitted the plan. The Sun Palace has the highest, in the exact middle, and each of the Topless Towers has one of its own. The streets cut straight through (TGH 25, TFoH 46, LoC 18, ACoS 4). The Illuminators’ house stands on a larger hill than the rest, a mile or so to the east (TGH 27). How high each hill is, where the lesser ones lie, and that there are sixteen towers, is ours.",
     "level": [15500, 24000],
