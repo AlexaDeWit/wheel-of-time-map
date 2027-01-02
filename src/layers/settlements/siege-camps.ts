@@ -1,9 +1,9 @@
 // The eight camps that Arymilla Marne laid round Caemlyn in the winter when Andor had no queen. Feet from the middle of each, x east and z south.
 //
-// One of them is told (Crossroads of Twilight prologue and 15): about five thousand soldiers and as many who live off them, among scattered trees a
-// couple of miles from the city. Nobody laid it out. Each noble's men have pitched whatever they own in a clump of their own round its banner, the
-// horses stand on long lines far apart from each other, and those who wash, sew and sell have settled all round the edge. The other seven are only said
-// to be like it. Which of the Houses lies in which, and where all but the first of them stand, is ours.
+// One of them is seen from a rise (Crossroads of Twilight prologue): about five thousand soldiers and as many who live off them, among scattered trees
+// a couple of miles from the city, in clumps, as every noble keeps those who came along close by. Chapter 15 rides through one that it doesn't name,
+// past horse lines, carts and men of Baryn and Anshar. Others lie behind a ridge on the Erinin Road (Knife of Dreams 32). Which of the Houses lies in
+// which, and where the rest of them stand, is ours.
 import { Way } from '../../core/ways';
 import { common } from '../../kits/common';
 import { cart } from '../../kits/camp-perrin/scenes';
@@ -45,11 +45,11 @@ export function grounds(seed: number, road: (p: P2, room: number) => boolean = (
 }
 const KINDS: readonly (readonly [Tent, number])[] = [['small', 0.62], ['walled', 0.82], ['round', 0.985], ['store', 1]];
 /** One lord's men: a tent for the lord, a banner if it has one that the books name, and round them whatever the rest could find, close together and every way. */
-function clump(b: Raise, mid: P2, much: number, lived: boolean, top?: House, other?: House) {
+function clump(b: Raise, mid: P2, much: number, lived: boolean, top?: House, other?: House, claims = false) {
   const own = top ? 0 : b.between(0, TAU), taken: [number, number, number][] = top ? [[...mid, 46], [mid[0], mid[1] + 62, 26]] : [[...mid, 27]], dyes: readonly Paint[] = [RED, BLUE, YELLOW, WHITE];
   const room = ([x, z]: P2, q: number) => { if (taken.some(([u, v, o]) => Math.hypot(u - x, v - z) < q + o)) return false; taken.push([x, z, q]); return true; };
   const head = b.apart(...mid, own);
-  if (top) claimant(head, top, top === 'marne' ? BLUE : b.pick(dyes)); else { tent(head, 'walled', b.rng() < 0.4 ? b.pick(dyes) : undefined, { k: 1.25 }); standard(head.from(11, 0, 14), other, b.pick(dyes)); }
+  if (top && claims) claimant(head, top, BLUE); else if (top) { tent(head, 'command', b.pick(dyes), { mend: false, k: 0.85 }); standard(head.from(26, 0, 27), top, WHITE, 1.35); } else { tent(head, 'walled', b.rng() < 0.4 ? b.pick(dyes) : undefined, { k: 1.25 }); standard(head.from(11, 0, 14), other, b.pick(dyes)); }
   for (let i = 0, fires = top ? 5 : 3; i < 60 && fires; i++) { const p = at(b.between(0, TAU), 55 + 65 * b.rng(), mid); if (!room(p, 15)) continue; fires--; if (b.rng() < 0.4) fire(b.apart(...p), { lit: lived }); else campfire(b.apart(...p)); }
   for (let i = 0, n = 0; i < 260 && n < much; i++) {
     const a = b.between(0, TAU), p = at(a, (top ? 150 : 124) * Math.sqrt(b.rng()), mid), q = b.rng(); if (!room(p, q < 0.3 ? 8.5 : 11)) continue; n++;
@@ -62,7 +62,7 @@ export function* siegeCamp(b: Builder, place: string): Generator<void, Found> {
   const { houses, seed, city } = SIEGE[place], lived = stateOf(place, b.set.now) !== 'stripped', { lords, lines } = grounds(seed, (p, room) => onRoad(b, p, room)), streets: Street[] = [];
   let r = raise(seed + 1);
   for (const [i, p] of lords.entries()) {
-    clump(r, p, i ? 15 + Math.floor(r.rng() * 9) : 24, lived, i ? undefined : houses[0], i % 5 === 2 ? houses[(i / 5 | 0) % houses.length] : undefined); worn(b, r, p, i ? 142 : 168);
+    clump(r, p, i ? 15 + Math.floor(r.rng() * 9) : 24, lived, i ? undefined : houses[0], i % 4 === 2 ? houses[(i / 4 | 0) % houses.length] : undefined, place === 'siege-tar-valon-road'); worn(b, r, p, i ? 142 : 168);
     if (i % 8 === 7) { put(b, r); yield; r = raise(seed + 1 + i); }
   }
   put(b, r); yield;

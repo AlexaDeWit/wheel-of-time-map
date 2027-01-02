@@ -72,7 +72,7 @@ const CAMPERS: Record<string, Held> = {
   // Far more now are people who were prisoners in Malden than are soldiers (TGS 17, ToM 29).
   'jehannah-road-camp': { folk: 'perrins-camp', looks: { refugee: 0.34, woman: 0.3, bowman: 0.09, guardsman: 0.07, lancer: 0.07, servant: 0.06, maiden: 0.05, child: 0.01, grandmother: 0.01 }, share: 1, locals: 0 },
   // As many people who live off the soldiers as there are soldiers (CoT prologue).
-  ...Object.fromEntries(Object.keys(SIEGE).map((id): [string, Held] => [id, { folk: 'andor', looks: { armsman: 0.5, bonnet: 0.16, villager: 0.14, hawker: 0.07, farmer: 0.08, grandmother: 0.02, child: 0.03 }, share: 1, locals: 0 }])),
+  ...Object.fromEntries(Object.keys(SIEGE).map((id): [string, Held] => [id, { folk: 'andor', looks: { levy: 0.36, armsman: 0.15, bonnet: 0.16, villager: 0.13, hawker: 0.07, farmer: 0.08, grandmother: 0.02, child: 0.03 }, share: 1, locals: 0 }])),
   // As many captives in white as Shaido, and it is those in white who are out and busy (KoD 5).
   'malden-camp': { folk: 'aiel', looks: { gaishain: 0.58, woman: 0.13, warrior: 0.09, maiden: 0.08, craftsman: 0.04, elder: 0.03, girl: 0.03, boy: 0.02 }, share: 1, locals: 0 },
   'sword-arm-camp': { folk: 'perrins-camp', looks: { refugee: 0.38, woman: 0.25, bowman: 0.1, guardsman: 0.08, lancer: 0.07, servant: 0.05, maiden: 0.05, child: 0.01, grandmother: 0.01 }, share: 1, locals: 0 },
@@ -84,6 +84,8 @@ function atMalden(place: string, now: When): Held | undefined {
   const camp = stateOf('malden-camp', now), held = camp === 'as-drawn' || camp === 'mud';
   return place === 'malden' ? (held && stateOf('malden', now) === 'taken' ? CARRIERS : undefined) : place !== 'malden-camp' ? undefined : held ? CAMPERS[place] : camp === 'left' ? LEAVING : undefined;
 }
+/** The camps round Caemlyn on the day when every soldier is before the walls (KoD 33). */
+const STRIPPED: Held = { folk: 'andor', looks: { bonnet: 0.34, villager: 0.28, hawker: 0.13, farmer: 0.14, grandmother: 0.05, child: 0.06 }, share: 0.6, locals: 0 };
 /** Once the army has moved up round the sisters. */
 const RINGED: Held = { folk: 'tar-valon', looks: { novice: 0.45, soldier: 0.2, sister: 0.12, accepted: 0.03, townswoman: 0.07, townsman: 0.05, warder: 0.08 }, share: 1, locals: 0 };
 const showing = (locals: number): Held => ({ folk: 'showfolk', looks: { handler: 0.4, tumbler: 0.08, ropewalker: 0.06, contortionist: 0.08, spangled: 0.22, child: 0.16 }, share: 0.3, locals });
@@ -99,7 +101,7 @@ export function heldAt(place: string, now: When = START): Held | undefined {
   if (place in SHOWS) return SHOWS[place].held;
   if (place === 'amador') return stateOf('amador-held', now) === 'gone' ? undefined : HELD;
   if (place.startsWith('malden')) return atMalden(place, now);
-  if (place in CAMPERS) return stateOf(place, now) === 'ringed' ? RINGED : CAMPERS[place];
+  if (place in CAMPERS) { const is = stateOf(place, now); return is === 'ringed' ? RINGED : is === 'stripped' ? STRIPPED : CAMPERS[place]; }
   if (place === 'ebou-dar') return EBOU_DAR[stateOf('ebou-dar-held', now)];
   if (place !== 'falme') return undefined;
   const day = stateOf('falme-day', now);

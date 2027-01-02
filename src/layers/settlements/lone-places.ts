@@ -62,7 +62,7 @@ export const LONE: Readonly<Record<string, Lone>> = {
   // stands round the wells, and when, is in fields-of-battle.ts.
   'dumais-wells': { radius: 5900, from: [700, -560], stands: [], visit: 'Stand by the wells' },
   // The eight camps round Caemlyn: see siege-camps.ts.
-  'siege-tar-valon-road': { radius: 2250, stands: [], visit: 'Stand before Arymilla’s tent' },
+  'siege-tar-valon-road': { radius: 2250, stands: [], visit: 'Stand under the two banners' },
   'siege-erinin-road': { radius: 2250, stands: [], visit: 'Stand in the middle of the camp' },
   'siege-far-madding-road': { radius: 2250, stands: [], visit: 'Stand in the middle of the camp' },
   'siege-caemlyn-road': { radius: 2250, stands: [], visit: 'Stand in the middle of the camp' },

@@ -89,7 +89,7 @@ MOVE = {
     "abila-camp": ([-1085.5, -1300.6], "In the forest outside Abila, near enough to ride there and back in a morning. Which way it lies is ours.", 10),
     "brytan-camp": ([-926.78, -1228.95], "In the fields of Brytan, with the village's few houses close by on the far side from the Aiel. Which fields they are is ours.", 50),
     "siege-tar-valon-road": ([-236.14, -732.44], "Astride the road to Tar Valon, a couple of miles from Caemlyn and behind a fold of the land that hides it from the walls. How far off that is exactly is ours.", 2),
-    "siege-erinin-road": ([-231.3, -739.3], "Astride the road that leads east from Caemlyn. The book says that the camps cover every road and every gate. Which of them lies where is ours.", 6),
+    "siege-erinin-road": ([-231.3, -739.3], "Astride the road to the Erinin, on the far side of the ridge that crosses it east of the city (KoD 32). How far beyond the ridge is ours.", 6),
     "siege-far-madding-road": ([-236.26, -745.8], "Astride the road to Far Madding, since the book says that the camps cover every road and every gate. How far down the road it lies is ours.", 6),
     "siege-caemlyn-road": ([-244.18, -735.31], "Astride the Caemlyn Road, which comes in from Whitebridge. The book says that the camps cover every road and every gate. Which of them lies where is ours.", 6),
     "siege-west": ([-245.3, -738.9], "Before the western gate. The book says that the camps cover every road and every gate. Which of them lies where is ours.", 6),
@@ -859,28 +859,28 @@ FILLS = {
         ("How wide the ring is, and how many huts, tents and carts are in it.", "The book gives the order of its parts and the depth of the stakes. Several thousand animals and the men who came with them have to fit.", None),
     ],
     "siege-tar-valon-road": [
-        ("Where each noble's clump of tents is, and how many tents there are.", "The book gives about five thousand soldiers and as many others, and says that nobody gave the camp a plan. We show some of the tents.", None),
+        ("Where each noble's clump of tents is, and how many tents there are.", "The book gives about five thousand soldiers and as many others, in clumps of every size. We show some of the tents.", None),
     ],
     "siege-erinin-road": [
-        ("Which Houses camp here, and how the camp is laid out.", "The book shows one of the eight from near by and says the others are like it.", None),
+        ("Which Houses camp here, and how the camp is laid out.", "The books show one camp from a hill and ride through another without naming it. The rest are like those two here.", None),
     ],
     "siege-far-madding-road": [
-        ("Which Houses camp here, and how the camp is laid out.", "The book shows one of the eight from near by and says the others are like it.", None),
+        ("Which Houses camp here, and how the camp is laid out.", "The books show one camp from a hill and ride through another without naming it. The rest are like those two here.", None),
     ],
     "siege-caemlyn-road": [
-        ("Which Houses camp here, and how the camp is laid out.", "The book shows one of the eight from near by and says the others are like it.", None),
+        ("Which Houses camp here, and how the camp is laid out.", "The books show one camp from a hill and ride through another without naming it. The rest are like those two here.", None),
     ],
     "siege-west": [
-        ("Which Houses camp here, and how the camp is laid out.", "The book shows one of the eight from near by and says the others are like it.", None),
+        ("Which Houses camp here, and how the camp is laid out.", "The books show one camp from a hill and ride through another without naming it. The rest are like those two here.", None),
     ],
     "siege-north": [
-        ("Which Houses camp here, and how the camp is laid out.", "The book shows one of the eight from near by and says the others are like it.", None),
+        ("Which Houses camp here, and how the camp is laid out.", "The books show one camp from a hill and ride through another without naming it. The rest are like those two here.", None),
     ],
     "siege-south-east": [
-        ("Which Houses camp here, and how the camp is laid out.", "The book shows one of the eight from near by and says the others are like it.", None),
+        ("Which Houses camp here, and how the camp is laid out.", "The books show one camp from a hill and ride through another without naming it. The rest are like those two here.", None),
     ],
     "siege-south-west": [
-        ("Which Houses camp here, and how the camp is laid out.", "The book shows one of the eight from near by and says the others are like it.", None),
+        ("Which Houses camp here, and how the camp is laid out.", "The books show one camp from a hill and ride through another without naming it. The rest are like those two here.", None),
     ],
     "jehannah-road-camp": [
         ("How many tents there are, and where each people has its own.", "The book has a huge gathering in several camps, with the food wagons in the middle. We show some of the tents.", None),

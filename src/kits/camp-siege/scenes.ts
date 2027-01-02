@@ -14,18 +14,18 @@ export function claimant(b: Raise, who: House, paint: Paint = BLUE) {
   for (const x of [-7, 7]) lay(b, 'lamp-stand', IRON, x, 0, d / 2 + 5, { seen: 2 });
 }
 /** A pole with a lord's own sign on it, or with a strip of cloth where the books leave the lord without a name. */
-export function standard(b: Raise, who: House | undefined, dye: Paint) {
-  lay(b, 'mast', ASH, 0, 0, 0, { size: [0.7, 27, 0.7], seen: 0 });
-  if (who) fly(b, who, 0.3, 18, 0, 7.5, { turn: 0.35 }); else lay(b, 'streamer', dye, 0.3, 22, 0, { size: [9.5, 3, undefined], turn: 0.35, seen: 0 });
+export function standard(b: Raise, who: House | undefined, dye: Paint, k = 1) {
+  lay(b, 'mast', ASH, 0, 0, 0, { size: [0.7 * k, 27 * k, 0.7 * k], seen: 0 });
+  if (who) fly(b, who, 0.3, 18 * k, 0, 7.5 * k, { turn: 0.35 }); else lay(b, 'streamer', dye, 0.3, 22, 0, { size: [9.5, 3, undefined], turn: 0.35, seen: 0 });
 }
 
 const src = (book: string, ...chs: (number | string)[]) => chs.map((ch) => ({ book, ch }));
 const arymilla: Building = {
-  id: 'arymillas-tent', name: 'Arymilla Marne’s tent', place: 'siege-tar-valon-road', ground: [170, 150], sign: null,
+  id: 'arymillas-tent', name: 'A tent for Arymilla Marne', place: 'siege-tar-valon-road', ground: [170, 150], sign: null,
   says: [
-    { what: 'Arymilla eats with her allies here, at one long table in a tent in the middle of the camp. Outside it is mud.', basis: 'book', src: src('KoD', 17) },
-    { what: 'Her claim to the throne flies over the camp: the White Lion, and beside it the four silver moons of House Marne. They are twice the size of any other banner.', basis: 'book', src: src('CoT', 'prologue') },
-    { what: 'In which of the eight camps she sleeps. We chose the one where her banners were seen.', basis: 'inferred', why: 'The book shows her tent without saying where it stands.', src: src('CoT', 'prologue') },
+    { what: 'The White Lion flies over this camp beside the four silver moons of House Marne, and each of the two is at least twice the size of any other banner. Whoever hangs them side by side is claiming a throne.', basis: 'book', src: src('CoT', 'prologue') },
+    { what: 'Arymilla and the High Seats who back her move from camp to camp, and nobody in Caemlyn can work out where they will turn up next.', basis: 'book', src: src('KoD', 16) },
+    { what: 'That a tent is kept ready for her under her banners. In the book she dines in one that seems to be somebody else’s, with mud outside the door.', basis: 'guess', why: 'No chapter tells of a tent of her own, or which camp she likes best.', src: src('KoD', 17) },
     { what: 'That the tent is blue, and has lamps before its door.', basis: 'guess', why: 'Blue is the color of her House. The book doesn’t describe the tent from outside.' },
   ],
   build(b) {
