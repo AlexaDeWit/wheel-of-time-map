@@ -43,6 +43,7 @@
     "town": [12000, 8000, 5000, 3000, 1800], "village": [900, 600, 400, 260, 160], "fortress": [5000, 3500, 1800, 900, 500], "inn": [25, 25, 20, 20, 20], "farm": [12, 12, 12, 12, 12]
   },
   "keepClear": {
+    "malden": { "why": "Only the town itself. Its fields begin at the wall, though no farmhouse is near: see bareFt in country.json.", "circles": [[0, 0, 1420]] },
     "emonds-field": { "why": "The houses, the Green, the mill, the flock's meadow, the log stacks, and the Westwood, whose trees come right up to the houses.", "circles": [[-380, 0, 820], [1000, 62, 130], [1500, -60, 80], [420, 250, 260], [0, 0, 420], [-2300, 0, 1500], [60, -1080, 250]] },
     "watch-hill": { "why": "The hill with all its houses, and the open ground at its foot where an army can camp.", "circles": [[-680, 0, 760], [-690, 960, 430], [-690, 1500, 420], [0, 0, 260]] },
     "deven-ride": { "why": "The green and the rows of houses round it.", "circles": [[0, 280, 560]] },

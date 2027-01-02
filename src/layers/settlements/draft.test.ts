@@ -29,9 +29,26 @@ describe('drafts of towns', () => {
   it('bring their shapes apart from the numbers, as those are kept when the town is gone', () => {
     const town = all(new Draughtsman().town(order())), [copy, buffers] = packed(town), shapes = Object.values(copy.shapes!);
     expect(shapes.length).toBeGreaterThan(0);
-    for (const { fine } of shapes) expect(fine.at.buffer).toBe(buffers[1]);
+    shapes.forEach(({ fine }, i) => expect(fine.at.buffer).toBe(buffers[i + 1])); // each alone, as the page lets go of them one by one
     for (const { far } of copy.districts) expect(far.data.buffer).toBe(buffers[0]);
     expect(copy).toEqual(town);
+  });
+  it('bring a shape again once the page has let go of it, and not before', () => {
+    const by = new Draughtsman(), names = Object.keys(all(by.town(order())).shapes!), again = () => Object.keys(all(by.town(order())).shapes!);
+    expect(again()).toEqual([]);
+    by.forget(names.slice(0, 2));
+    expect(again().sort()).toEqual(names.slice(0, 2).sort());
+  });
+  it('bring a shape that the page lets go of while they are being drawn up', () => {
+    const by = new Draughtsman(), names = Object.keys(all(by.town(order())).shapes!), last = names.at(-1)!;
+    const draw = (at: number) => { // and says at that step that the first shape is gone, which was passed by then
+      by.forget([last]);
+      const steps = by.town(order());
+      for (let n = 0; ; n++) { const step = steps.next(); if (step.done) return { n, shapes: Object.keys(step.value.shapes!).sort() }; if (n === at) by.forget([names[0]]); }
+    };
+    const { n, shapes } = draw(-1);
+    expect(shapes).toEqual([last]);
+    expect(draw(n - 1).shapes).toEqual([names[0], last].sort());
   });
   it('can be taken up by another who has not laid out the town', () => {
     const known = new Map([[1, order()]]), first = new Draughtsman(), town = all(carryOut(first, { town: order() })) as TownNumbers;

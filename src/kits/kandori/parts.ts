@@ -185,6 +185,8 @@ const rising = (m: Model, rich: boolean) => {
 };
 
 const HELM: readonly (readonly [number, number])[] = [[15.8, 0], [16, 3], [15.9, 6.4], [15.3, 10], [14, 13.6], [12, 17], [9.3, 20.2], [6.2, 23], [3.4, 25.4], [1.6, 28], [0.7, 31.5], [0, 36]];
+/** Its foot reaches past the drum below, and has an underside there. */
+const UNDER = [12.6, 0] as const;
 export const parts: Forms = {
   ...some(andor, ['brick', 'brick-high', 'ashlar', 'ashlar-high', 'footing', 'door', 'barn-door', 'window', 'window-small', 'window-tall', 'quoins', 'band', 'cornice', 'surround', 'casement', 'portal', 'door-arched', 'dormer', 'dormer-roof', 'shopfront', 'awning', 'chimney-stack', 'chimney-brick', 'balcony', 'coach-arch', 'coach-doors', 'stall', 'stall-cloth', 'goose', 'goose-gold', 'hoist']),
   ...some(murandy, ['ladder', 'wagon', 'wagon-canvas', 'pig']),
@@ -195,8 +197,8 @@ export const parts: Forms = {
   /** A tall plain dome like a helmet: upright, then over to a short spike, as on the oldest churches of Novgorod and Vladimir. */
   'dome-helm': {
     size: [32, 36, 32], stretch: 1.5,
-    fine: (m) => { const at = HELM.flatMap(([r, y], k): (readonly [number, number])[] => (k && k < 8 ? [[r + 0.35, y], [r, y + 0.05]] : [[r, y]])); m.at(1).lathe(at, 36, at.slice(1).map((_, k) => (k % 2 ? 0.8 : 1.02))); },
-    plain: (m) => m.at(0.98).lathe([0, 2, 4, 6, 8, 11].map((i) => HELM[i]), 12),
+    fine: (m) => { const at = HELM.flatMap(([r, y], k): (readonly [number, number])[] => (k && k < 8 ? [[r + 0.35, y], [r, y + 0.05]] : [[r, y]])); m.at(1).lathe([UNDER, ...at], 36, [0.7, ...at.slice(1).map((_, k) => (k % 2 ? 0.8 : 1.02))]); },
+    plain: (m) => m.at(0.98).lathe([UNDER, ...[0, 2, 4, 6, 8, 11].map((i) => HELM[i])], 12),
   },
   'dome-helm-broken': shard([...HELM.slice(0, 8), ...[28, 29, 30, 31, 32, 33].map((y) => [2, y] as const)], 32),
   ...emblems, ...aesdaishar,

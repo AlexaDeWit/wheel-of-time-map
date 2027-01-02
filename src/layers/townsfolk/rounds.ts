@@ -190,6 +190,15 @@ export function held(all: Walker[], { folk, looks, share, locals, still }: { fol
     return [w];
   });
 }
+/** People in a row who look on at something before them, shoulder to shoulder in places and with gaps in others. `turn` is how the row's front lies. */
+export function lookingOn(x: number, z: number, turn: number, long: number, seed: number): Walker[] {
+  const rng = seeded(seed), c = Math.cos(turn), s = Math.sin(turn), out: Walker[] = [];
+  for (let u = -long / 2 + 1; u < long / 2 - 0.9; u += 2 + 2.2 * rng() ** 2) {
+    const v = (rng() - 0.5) * 1.6;
+    out.push({ loop: spot(x + u * c - v * s, z + u * s + v * c), from: 0, go: 0, yaw: -turn + (rng() - 0.5) * 0.7, does: rng() < 0.15 ? 'talk' : 'stand', order: 0.1 + 0.85 * rng(), seed: Math.floor(rng() * 1e6) });
+  }
+  return out;
+}
 /** Somebody on guard at a spot. */
 export const onGuard = (x: number, z: number, yaw: number, seed: number, as: Walker['as']): Walker => ({ loop: spot(x, z), from: 0, go: 0, yaw, does: 'guard', order: 0, seed, as });
 

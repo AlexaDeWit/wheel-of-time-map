@@ -17,6 +17,7 @@ import { BROAD, LAID, peopleOf, SQUARE, stonesIn } from './paved';
 import { boxOf, inRing, toRing } from './grown';
 import { spread } from './commons';
 import { setOut } from './market';
+import type { Pit } from './moat';
 import { off, type Part, type Street, type Town } from './plan';
 import { hashText, seeded } from './random';
 
@@ -133,7 +134,19 @@ export function* laySteps(place: Place, town: Town, solid: (x: number, z: number
 const within = (q: Square, x: number, z: number, more: number): boolean => { const room = (q.w + q.d) / 2 + 2 * Math.max(0, more) + 1; if (Math.abs(x - q.x) > room || Math.abs(z - q.z) > room) return false; /* most are, and a city asks a million times */ if (q.ring) return Math.hypot(x - q.x, z - q.z) < (q.w + q.d) / 2 + more && (inRing(q.ring, x, z) ? more >= 0 || toRing(q.ring, x, z) > -more : more > 0 && toRing(q.ring, x, z) < more); const c = Math.cos(q.turn), s = Math.sin(q.turn); return Math.abs((x - q.x) * c + (z - q.z) * s) < q.w / 2 + more && Math.abs((z - q.z) * c - (x - q.x) * s) < q.d / 2 + more; };
 
 /** Is this over a moat? The gates bring their own bridges. */
-const dug = ({ pits }: Pick<Town, 'pits'>, x: number, z: number) => !!pits?.some(({ a, b, half }) => off(x, z, a, b) < half + 4);
+const dug = ({ pits }: Pick<Town, 'pits'>, x: number, z: number) => !!pits?.length && !!nearPits(pits).get(Math.floor(x / 128) * 65536 + Math.floor(z / 128))?.some(({ a, b, half }) => off(x, z, a, b) < half + 4);
+/** Those that reach into each square of 128 feet. A city with canals has thousands. */
+const nearPits = (pits: readonly Pit[]): Map<number, Pit[]> => {
+  let map = sorted.get(pits);
+  if (map) return map;
+  sorted.set(pits, (map = new Map()));
+  for (const p of pits) {
+    const r = p.half + 4, [x0, x1, z0, z1] = [Math.min(p.a[0], p.b[0]) - r, Math.max(p.a[0], p.b[0]) + r, Math.min(p.a[1], p.b[1]) - r, Math.max(p.a[1], p.b[1]) + r].map((v) => Math.floor(v / 128));
+    for (let i = x0; i <= x1; i++) for (let j = z0; j <= z1; j++) { const k = i * 65536 + j, c = map.get(k); if (c) c.push(p); else map.set(k, [p]); }
+  }
+  return map;
+};
+const sorted = new WeakMap<readonly Pit[], Map<number, Pit[]>>();
 /** What somebody sells from, and what somebody sits on. */
 const SOLD_FROM: ReadonlySet<string> = new Set<ThingName>(['stall', 'fruit', 'bread', 'cloth', 'pots', 'blades', 'fish', 'tray', 'barrow', 'pies', 'grinder']), SAT_ON: ReadonlySet<string> = new Set<ThingName>(['bench', 'stone-bench']);
 /** Where people sell and sit, as Walk in spot.ts has it. */
