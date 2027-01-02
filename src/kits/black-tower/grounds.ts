@@ -2,7 +2,7 @@
 import type { Building, Raise } from '../format';
 import { dormitory as inside } from './dormitory-rooms';
 import { BOUGHS } from './grounds-parts';
-import { book, BRICK, CANVAS, DARK, DEAL, GRASS, GROUND, LANE, MUD, OAK, SOOT, THATCH, WORN } from './stuffs';
+import { book, BRICK, CANVAS, DARK, DEAL, GRASS, GROUND, MUD, OAK, SOOT, THATCH, WORN } from './stuffs';
 import { hall, SIZES, wayIn } from './village';
 
 const Q = Math.PI / 2, WINTER = book('WH', 'prologue'), GUIDE = [{ book: 'Companion', note: 'Black Tower' }] as const;
@@ -72,7 +72,7 @@ export const tree: Building = {
     { what: 'What kind of tree it was, and that it is dead.', basis: 'guess', why: 'It is winter when the book tells of bare branches.' },
   ],
   build(b) {
-    b.put('strip', LANE, 0, 0, 21, { size: [68, 0.12, 12], seen: 0 }).put('bare-tree', 'trunk', 0, 0, -6, { seen: 0, shade: 0.9 });
+    b.put('bare-tree', 'trunk', 0, 0, -6, { seen: 0, shade: 0.9 });
     for (const [i, turn] of [[0, 2.6], [1, 3.9], [4, 1.7]] as const) { const [x, y, z] = BOUGHS[i]; b.put('hung-head', `wood|${i ? 6 : 7}`, x, y - 2.5, z - 6, { turn, seen: 1.2, shade: 0.7 }); }
     for (const [x, z] of [[-18, -20], [16, -24], [24, 4], [-25, 2], [3, -28]] as const) b.put('weeds', WORN, x, 0, z, { seen: 3 });
   },
