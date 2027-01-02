@@ -10941,6 +10941,7 @@
    "name": "Far Madding",
    "kind": "place",
    "type": "city",
+   "look": "The city fills an island in the middle of a lake. High walls with many towers stand all round it, and three flat stone bridges are the only way in, each with a fort on its far shore. The houses are of gray stone under slate.",
    "importance": 3,
    "pos": [
     -150,
@@ -10977,6 +10978,97 @@
    "stated": false,
    "files": [
     "distances"
+   ]
+  },
+  {
+   "id": "far-madding-caemlyn-road",
+   "name": "Far Madding to Caemlyn road",
+   "kind": "line",
+   "type": "road",
+   "region": "plains-of-maredo",
+   "importance": 3,
+   "path": [
+    "far-madding",
+    "caemlyn"
+   ],
+   "look": "It is a wide road of packed dirt. It comes out of the wooded hills in the north and bends towards the lake. Merchants use it, but how it runs through the hills is not told.",
+   "src": [
+    {
+     "book": "WH",
+     "ch": 22,
+     "note": "merchants from Caemlyn"
+    },
+    {
+     "book": "WH",
+     "ch": 23,
+     "note": "the road down to the lake"
+    }
+   ],
+   "confidence": "medium",
+   "stated": true,
+   "files": [
+    "heartlands-south"
+   ]
+  },
+  {
+   "id": "far-madding-lake",
+   "name": "Lake of Far Madding",
+   "kind": "region",
+   "type": "lake",
+   "region": "plains-of-maredo",
+   "importance": 4,
+   "look": "The hills end a mile or so to the north, and brown grassland runs flat to the horizon on the other side. Reeds grow along the western shore. At most the lake is ten miles long. Fishermen here row, because a boat with a mast would not fit under the bridges.",
+   "note": "Descriptive label, no canon name",
+   "src": [
+    {
+     "book": "WH",
+     "ch": 23
+    }
+   ],
+   "rel": [
+    {
+     "to": "far-madding",
+     "how": "near",
+     "stated": true,
+     "confidence": "high",
+     "src": [
+      {
+       "book": "WH",
+       "ch": 23
+      }
+     ],
+     "file": "heartlands-south"
+    }
+   ],
+   "confidence": "high",
+   "stated": true,
+   "files": [
+    "heartlands-south"
+   ]
+  },
+  {
+   "id": "far-madding-tear-road",
+   "name": "Far Madding to Tear road",
+   "kind": "line",
+   "type": "road",
+   "region": "plains-of-maredo",
+   "importance": 3,
+   "path": [
+    "far-madding",
+    "tear-city"
+   ],
+   "look": "The books tell of a Tear Gate and of merchants from Tear, so there must be a road. Where it runs is a guess.",
+   "src": [
+    {
+     "book": "WH",
+     "ch": 22,
+     "note": "the Tear Gate, and merchants from Tear"
+    }
+   ],
+   "confidence": "low",
+   "stated": false,
+   "files": [
+    "heartlands-south"
    ]
   },
   {
@@ -17301,6 +17393,7 @@
    "path": [
     "lugard",
     "four-kings",
+    "carysford",
     "caemlyn"
    ],
    "aliases": [

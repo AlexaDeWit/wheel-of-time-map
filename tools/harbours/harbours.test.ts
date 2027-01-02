@@ -10,9 +10,9 @@ import { kitSide } from '../../src/layers/roads/landings';
 import { halves, layPort, meet, type Box, type Port, type Water } from './harbours';
 
 /** A bay south of a straight coast with a headland in it, and a river a fifth of a mile wide that runs west. */
-const ferry = { x: -2000, z: 0, out: Math.PI / 2, over: 900 };
-const bay: Water = { ferry, river: false, across: 9000, roads: [], wet: (x, z) => z > 0 && Math.hypot(x - 900, z) > 300, bank: (t) => ({ x: t, z: Math.abs(t - 900) < 300 ? Math.sqrt(90_000 - (t - 900) ** 2) : 0, out: Math.PI / 2 }), off: (t, far) => ({ x: t, z: far, lie: 0.4 }) };
-const river: Water = { ferry, river: true, across: 1200, roads: [{ type: 'road', ax: 200, az: -500, bx: 200, bz: 2000, half: 15 }], wet: (_, z) => z > 0 && z < 1200, bank: (t) => ({ x: t, z: 0, out: Math.PI / 2 }), off: (t, far) => ({ x: t, z: far, lie: 0 }) };
+const ferry = { x: -2000, z: 0, out: Math.PI / 2, over: 900 }, ford = { x: -2600, z: 300, out: 0.4, wide: 93 };
+const bay: Water = { ferry, ford, land: () => 20, river: false, across: 9000, roads: [], wet: (x, z) => z > 0 && Math.hypot(x - 900, z) > 300, bank: (t) => ({ x: t, z: Math.abs(t - 900) < 300 ? Math.sqrt(90_000 - (t - 900) ** 2) : 0, out: Math.PI / 2 }), off: (t, far) => ({ x: t, z: far, lie: 0.4 }) };
+const river: Water = { ferry, ford, land: () => 20, river: true, across: 1200, roads: [{ type: 'road', ax: 200, az: -500, bx: 200, bz: 2000, half: 15 }], wet: (_, z) => z > 0 && z < 1200, bank: (t) => ({ x: t, z: 0, out: Math.PI / 2 }), off: (t, far) => ({ x: t, z: far, lie: 0 }) };
 const told = Object.entries(ports as unknown as Record<string, Port & { src: unknown[]; basis: string; why?: string }>).filter(([id]) => id !== 'usual');
 
 test('oblongs that cross are seen to meet, and those side by side are not', () => {
@@ -77,4 +77,20 @@ test('a landing of the kits takes the end of the ferry that its place lies by, a
   const ends = [[4940, 0], [4949.9, 0]] as [[number, number], [number, number]], lap = 21900;
   expect(kitSide({ ends }, [4941, 1], lap)).toBe(0);
   expect(kitSide({ ends }, [-16949, 0], lap)).toBe(1);
+});
+
+test('a river too wide for the bridge of the kits gets none', () => {
+  const port = (ports as unknown as Record<string, Port>).carysford;
+  expect(layPort('carysford', port, bay).harbour.works).toHaveLength(1);
+  expect(layPort('carysford', port, { ...bay, ford: { ...ford, wide: 200 } }).lost).toEqual(['carysford-bridge']);
+});
+
+test('a fort goes to the highest level ground near its spot, and never onto a slope or into the water', () => {
+  const hill = (x: number, z: number) => (z > 800 ? null : Math.hypot(x - 300, z - 200) < 260 ? 60 : Math.hypot(x + 400, z) < 300 ? 300 - Math.hypot(x + 400, z) : 20);
+  const put = (land: Water['land'], spot: [number, number]) => layPort('x', { docks: 'wood', ashore: { 'tanchico-ring-fort': [spot] } }, { ...bay, land });
+  const [[, x, z]] = put(hill, [0, 0]).harbour.works!;
+  expect(Math.hypot(x - 300, z - 200)).toBeLessThan(75);
+  expect(put(() => null, [0, 0]).lost).toEqual(['tanchico-ring-fort']);
+  const [[, , south]] = put(hill, [5000, 1000]).harbour.works!;
+  expect(south).toBeLessThanOrEqual(800 - 190);
 });

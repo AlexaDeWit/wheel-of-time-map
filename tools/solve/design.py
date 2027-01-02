@@ -338,7 +338,7 @@ RIVERS = {
     "river-taren": ("river-manetherendrelle", [[-1335, -540, .03], P("taren-ferry", 0, .5, .1), [-1154, -548, .1], [-1090, -612, .11], [-1076, -642, .12]]),
     "river-haevin": ("river-arinelle", [[-285, -185, .02], [-541, -130, .05], [-779, -300, .08], [-865, -540, .1]]),
     "winespring-water": ("river-taren", [P("emonds-field", .32, -.02, .006), [-1200, -606, .01], [-1150, -616, .02], [-1090, -612, .02]]),
-    "river-cary": ("river-manetherendrelle", [[-262, -690, .02], P("carysford", 0, 0, .05), [-303, -830, .06], [-361, -1060, .1], [-420, -1270, .12], [-478, -1450, .14]]),
+    "river-cary": ("river-manetherendrelle", [[-262, -690, .01], P("carysford", 0, 0, .0155), [-303, -830, .05], [-361, -1060, .1], [-420, -1270, .12], [-478, -1450, .14]]),
     "river-storn": ("river-reisendrelle", [[-497, -963, .02], [-545, -1000, .06], P("lugard", 1, .5, .08)]),
     "river-reisendrelle": ("river-manetherendrelle", [[-505, -1085, .02], [-550, -1072, .05], P("lugard", 1, .5, .07), [-620, -1090, .1], [-676, -1180, .12]]),
     "river-boern": ("river-eldar", [[-1285, -930, .02], P("jehannah", 0, .5, .06), [-1112, -955, .07], [-1105, -985, .08], [-1068, -1070, .1], [-1000, -1165, .11], [-980, -1215, .12], P("boannda", .6, .4, .12), P("boannda", 0, -.7, .12)]),
@@ -378,6 +378,8 @@ RIFT = ([[1745, -200], [1879, -636], [2066, -1407], [2145, -1720], [2185, -1945]
 # ---- Roads ------------------------------------------------------------------------------------
 ROADS = {  # through: extra bends only. Everything else follows the research path.
     "gold-road": ["illian-city", [-405, -1500], [-300, -1330], "far-madding"],
+    "far-madding-caemlyn-road": ["far-madding", [-150, -1118], [-172, -960], "caemlyn"],
+    "far-madding-tear-road": ["far-madding", [-70, -1265], [40, -1410], "tear-city"],
     "illian-tear-road": ["illian-city", [-380, -1780], [-230, -1700], [0, -1590], "tear-city"],
     "maerone-tear-road": ["maerone", [75, -900], [113, -1125], [135, -1330], "tear-city"],
     "kremer-road": ["maradon", [-900, 585], [-1010, 545], "kayacun"],
@@ -518,7 +520,7 @@ GROUND = [  # name, biome, trees, edge, ring or region id
     ("illian-heath", "Grassland", .12, 25, [[-700, -1470], [-480, -1490], [-330, -1430], [-300, -1620], [-460, -1650], [-680, -1600]]),
     ("illian-marsh", "Swamp", .1, 25, [[-452, -1671], [-344, -1633], [-213, -1651], [-221, -1758], [-465, -1858]]),
     ("maredo", "Grassland", .05, 40, [[-319, -999], [19, -950], [95, -1327], [105, -1519], [-306, -1639], [-293, -1311]]),
-    ("kintara-foothills", "Forest", .6, 4, [[-250, -1204], [-195, -1174], [-165, -1153], [-122, -1149], [-88, -1116], [-42, -1094], [-38, -1058], [-140, -1100], [-242, -1158]]),
+    ("kintara-foothills", "Forest", .6, 4, [[-250, -1204], [-195, -1174], [-165, -1153.5], [-156, -1156], [-142, -1156.1], [-122, -1149], [-88, -1116], [-42, -1094], [-38, -1058], [-140, -1100], [-242, -1158]]),
     ("haddon-mirk", "Forest", .95, 20, "haddon-mirk"),
     # Three lords' houses stand deep in forest, and a fourth looks over it from its hill (CoT prologue, KoD prologue, TPoD 11, TFoH 13). How wide the woods are is ours.
     ("osanas-forest", "Forest", .85, 7, [[-1582, -190], [-1592, -177], [-1606, -174], [-1624, -174], [-1630, -182], [-1632, -196], [-1624, -204], [-1607, -210], [-1590, -204]]),

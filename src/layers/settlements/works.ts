@@ -9,6 +9,14 @@ export interface Works {
   half: number; back: number; front: number;
   /** How far to either side of its middle it lies on the bank, if that isn't all of it: a half moon only does so at its deepest. */
   grip?: number;
+  /** Where it takes the height of the water from, if not at its front. */
+  foot?: number;
+  /** A bridge: how far its roadway lies above the water. One to an island stands where src/core/isles.ts says. */
+  over?: number;
+  /** It carries a road over a river, and this is the widest that the river may be. */
+  crosses?: number;
+  /** It stands on dry land, and this many feet round its middle are its own: no wood, field or farm comes there. */
+  land?: number;
   /** It lies out in the water, clear of the docks. */
   off?: boolean;
   /** It is where a ferry puts in, at the end of its road: where the water's edge is. The boat is that of the traffic layer. */
@@ -35,5 +43,12 @@ export const WORKS: Readonly<Record<string, Works>> = {
   'watchers-towers': { half: 212, back: -132, front: 160, into: 170 },
   'medo-docks': { half: 192, back: -40, front: 178, keep: (p) => p.z > -40 && !NIGHT.test(p.shape) },
   'mayene-shipyard': { half: 95, back: -115, front: 115 },
+  // The ramp behind its gate would lie in the city's own streets.
+  'cairhien-docks': { half: 215, back: -120, front: 98, keep: (p) => !/ramp/.test(p.shape) },
+  'tanchico-ring-fort': { half: 150, back: -155, front: 155, foot: 0, land: 190 },
+  // The land on either side is the map's.
+  'carysford-bridge': { half: 30, back: -95, front: 95, foot: 0, over: 5.4, crosses: 110, keep: (p) => !/river|^common:terrace$|terrace-bank|tree|crown|trunk/.test(p.shape) && p.mat !== 'tree' },
+  // The town's own gate and wall stand where the gallery shows them at the near end.
+  'far-madding-bridge': { half: 210, back: -2250, front: 2470, foot: 0, over: 11, keep: (p) => p.z > -2250 },
   'taren-ferry-landing': { half: 75, back: -119, front: 118, ferry: -42, keep: (p) => !/ferry-barge|ferry-irons|ferry-rope/.test(p.shape) && !(p.shape === 'common:lamplight' && p.z > 20) },
 };

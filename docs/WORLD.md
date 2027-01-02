@@ -38,7 +38,7 @@ As a safeguard, one piece in 25 is made again all the same and compared with the
 | `kind` | Fields |
 |---|---|
 | `land` | `ring`, coarse: see Coasts. `hole: true` cuts water out of land. `rough` (0.28) is how ragged the coast is |
-| `lake` | `ring`, optional `elevFt` |
+| `lake` | `ring`, optional `elevFt`. `exact` keeps the ring as it is, where others are roughened and thinned out |
 | `range` | `type` mountains or hills, `path` of `[x, y, peakFt, halfWidthMiles]`, optional `spurs` of `[left, right]`, 0 to 1, and `bare` of `{pos, miles}`: see Mountains |
 | `peak` | `pos`, `elevFt`, `radiusMiles`, optional `crater` |
 | `pass` | `pos`, `elevFt`, optional `radiusMiles` and `path`. Cuts a notch through the nearest range, which dips towards it, or along `path` |
@@ -143,9 +143,21 @@ After the roads, `tools/harbours` lays out the docks and ships of every port, fr
 - It uses the map's own ground. A river town's docks stand on its bank, and a coast town's on the nearest shore with open water before it. Docks grow shorter where the water is narrow.
 - A ship lies along a dock or across its end, swings at anchor with all the others, or is under sail. All of her is in the water, clear of docks, other ships and bridges. What finds no room is left out, and the log says so.
 - `works` names docks, shipyards and landings that the kits have built, and how far along the bank from the middle of the town each is wanted, in feet: down a river, or to the right as one looks out to sea. Each takes the nearest spot with a straight bank and water enough, before any plain dock does. It is pushed out into the shallows on its own stone until its back lies on the bank. Its measures are in `src/layers/settlements/works.ts`, so a new one needs a line there too.
+- `ashore` names buildings that guard a harbour from dry land, such as the ring forts of Tanchico, each with its spots in feet east and south of the place. Each goes to the highest level ground within 900 ft, and woods, fields and farms keep clear of it.
 - It warns if a port of the file has no water, or no room for a dock or one of its works, and goes on without it. Look for `Warning:` in the log after moving a place.
 - `basis` and `src` are about what lies there. `why` says what of it is ours. Falme aside, numbers are far below the hundreds that the books tell of in the great harbours, so say so.
 - The map shows each port as the books best describe it, not at one date: Ebou Dar before the Seanchan, for one. What is there for part of the story goes under `dated`, by its subject in `src/story/changes.ts`: Falme has the Seanchan fleet that way, all 210 ships of it. Ships of different dates may lie in the same water.
+
+## A city on an island
+
+`world/isles.json` has the places that stand on an island in a lake and are reached over long bridges. Far Madding is the only one so far. One entry says where the city's wall runs, how wide a strip of ground lies outside it, which ways the bridges go and how long they are, and roughly where the shore of the lake is. Everything else follows from it:
+
+- `tools/solve/skeleton.py` draws the lake, with a spit out to the end of each bridge. Its ring runs from the end of the first spit straight over to the island, round it and back the same way, so that anything that tests whether a point is inside sees water on both sides. That way over is no shore: `seamsOf()` in `src/layers/water/lakes.ts` finds it.
+- `tools/roads` leads each road to the bridge nearest to where it comes from, and `tools/harbours` writes the bridges into `world.json` among the `works` of the town's harbour.
+- The town takes its wall and its gates from there (`own` in `settlements/kits.ts`), and the roads layer gives the bridges ground to ride over.
+- `over` in `world/hills.json` keeps the island level with the bridges, whatever height the bake finds for the lake.
+
+`radiusFt` has to be the same as in `world/cities.json`. A test checks that, and that every bridge runs from land to land.
 
 ## Rules for changing `tools/bake`
 
