@@ -29,8 +29,10 @@ export interface Weather {
   mild: number;
 }
 export const SUMMER: Weather = { dead: 0, bare: 0, fields: 0, snow: 0, parch: 0, gold: 0, dry: 0, gloom: 0, fall: 0, mild: 0 };
-/** A place that goes its own way, and how many miles round it: its fields lie idle, its land stays green, its sky is open, or clouds hang over it. */
-export interface Patch { pos: XY; miles: number; kind: 'idle' | 'green' | 'open' | 'gray' }
+/** A place that goes its own way, and how many miles round it: its fields lie idle, its land stays green, its leaves have fallen, its sky is open, or clouds hang over it. */
+export interface Patch { pos: XY; miles: number; kind: 'idle' | 'green' | 'fallen' | 'open' | 'gray' }
+/** What a place looks like whose leaves have come down in a night. */
+const FALLEN = { dead: 0.55, bare: 0.9, gold: 0.8 } as const;
 
 /** The Westlands, from Toman Head to the Spine of the World and down to the southern coasts. For lands beyond them the novels
  *  hardly ever give the weather, so those stay as they are. */
@@ -45,8 +47,8 @@ const SNOW = [-1460, -1180] as const;
 const v4 = () => uniform(new Vector4(0, 0, 0, 0)).setGroup(renderGroup);
 /** The scene's origin in miles. */
 const uFrom = uniform(new Vector3()).setGroup(renderGroup);
-/** dead, bare, fields, snow; then parch, gold, dry, mild; then the places with idle fields and with green land: where, and how many miles, or 0. */
-const uLand = v4(), uMore = v4(), uIdle = [v4(), v4()], uGreen = v4();
+/** dead, bare, fields, snow; then parch, gold, dry, mild; then the places with idle fields and with green land: where, and how many miles, or 0. The last is for fallen leaves. */
+const uLand = v4(), uMore = v4(), uIdle = [v4(), v4()], uGreen = v4(), uFallen = v4();
 /** The same at the camera: dead, bare, fields, snow; and parch, gold. */
 export const uHere = v4(), uHereToo = v4();
 
@@ -61,6 +63,7 @@ export function weatherOver(w: Weather, at: XY, patches: readonly Patch[] = []):
   for (const k of ['dead', 'bare', 'fields', 'snow', 'parch', 'gold', 'dry', 'fall'] as const) out[k] *= part;
   out.snow *= snow;
   out.fields = Math.max(out.fields, most('idle'));
+  for (const k of ['dead', 'bare', 'gold'] as const) out[k] = Math.max(out[k], FALLEN[k] * most('fallen'));
   out.gloom = Math.max(out.gloom * (1 - most('open')), most('gray'));
   return out;
 }
@@ -70,15 +73,15 @@ export function weatherAt(part: V2): { land: V4; more: V4 } {
   const at = vec2(uFrom.x, uFrom.y).add(part).toVar(), { x, y } = at, round = (u: V4) => smoothstep(u.z.mul(0.6), u.z.add(0.001), at.sub(u.xy).length()).oneMinus();
   const share = smoothstep(...WEST, x).mul(smoothstep(...EAST, x).oneMinus()).mul(smoothstep(...SEA, y)).mul(mix(1, smoothstep(...SOUTH, y), uMore.w)).mul(round(uGreen as any).oneMinus()).toVar();
   const idle = max(round(uIdle[0] as any), round(uIdle[1] as any));
-  const land = uLand.mul(share).toVar();
-  return { land: vec4(land.x, land.y, max(land.z, idle), land.w.mul(smoothstep(...SNOW, y))).toVar() as V4, more: vec4(uMore.xyz.mul(share), float(0)).toVar() as V4 };
+  const land = uLand.mul(share).toVar(), fell = round(uFallen as any).toVar();
+  return { land: vec4(max(land.x, fell.mul(FALLEN.dead)), max(land.y, fell.mul(FALLEN.bare)), max(land.z, idle), land.w.mul(smoothstep(...SNOW, y))).toVar() as V4, more: vec4(uMore.x.mul(share), max(uMore.y.mul(share), fell.mul(FALLEN.gold)), uMore.z.mul(share), float(0)).toVar() as V4 };
 }
 /** Once a frame. Returns the weather at the camera. */
 export function setWeather(w: Weather, origin: XY, eye: XY, patches: readonly Patch[] = []): Weather {
   uFrom.value.set(origin[0], origin[1], 0);
   uLand.value.set(w.dead, w.bare, w.fields, w.snow); uMore.value.set(w.parch, w.gold, w.dry, w.mild);
   const idle = patches.filter((p) => p.kind === 'idle'), put = (u: typeof uGreen, p?: Patch) => u.value.set(p?.pos[0] ?? 1e6, p?.pos[1] ?? 1e6, p?.miles ?? 0, 0);
-  uIdle.forEach((u, i) => put(u, idle[i])); put(uGreen, patches.find((p) => p.kind === 'green'));
+  uIdle.forEach((u, i) => put(u, idle[i])); put(uGreen, patches.find((p) => p.kind === 'green')); put(uFallen, patches.find((p) => p.kind === 'fallen'));
   const here = weatherOver(w, eye, patches);
   uHere.value.set(here.dead, here.bare, here.fields, here.snow); uHereToo.value.set(here.parch, here.gold, 0, 0);
   return here;

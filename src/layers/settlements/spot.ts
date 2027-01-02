@@ -78,7 +78,9 @@ export function* walkSteps(town: Town): Generator<void, Walk> {
   yield;
   // The same curves that paint.ts draws.
   const ways: number[] = [], stony: number[] = [], doors: number[] = [];
-  for (const st of [...town.streets.filter((s) => !s.canal), ...town.lanes.filter((l) => l.way !== Way.Grass && !l.ash && !l.lonely)]) {
+  // Nobody walks on a stream or a pond, nor along the bare bank that is drawn beneath it.
+  const wet = new Set(town.lanes.filter((l) => l.way === Way.Water).map((l) => String(l.pts)));
+  for (const st of [...town.streets.filter((s) => !s.canal), ...town.lanes.filter((l) => l.way !== Way.Grass && !l.ash && !l.lonely && !wet.has(String(l.pts)))]) {
     if (++n % 20 === 0) yield;
     let run: XY[] = [];
     const end = () => { const out: number[] = []; if (run.length > 1) thinned(run, st.width, 0, out, town.radius > 3000 ? st.width * 0.1 : undefined); for (let i = 0; i < out.length; i += 6) { ways.push(out[i], out[i + 1], out[i + 2], out[i + 3], st.width); stony.push('stone' in st && st.stone !== undefined ? 1 : 0); } run = []; };

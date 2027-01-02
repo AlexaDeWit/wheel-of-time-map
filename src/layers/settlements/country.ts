@@ -25,7 +25,7 @@ export interface Country {
 /** A Stead in feet from the square's centre. */
 export interface Home { x: number; z: number; R: number; turn: number; kind: Stead['kind'] }
 /** Ground that people keep clear of trees, in feet from the centre. */
-export interface Spot { x: number; z: number; r: number }
+export interface Spot { x: number; z: number; r: number; /** Trees keep off it, but not grass and flowers. */ grassy?: boolean }
 
 /** How many there are to a square, where nobody lives up to where farm touches farm: see LEVELS in lived.ts. Villages and
  *  farms stand where tilth.ts has their fields. */

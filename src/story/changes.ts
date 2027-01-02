@@ -96,6 +96,30 @@ export const SUBJECTS: Record<string, Subject> = {
   'al-thor-farm': { place: 'al-thor-farm', turns: [
     { from: at('TSR', 29), is: 'burnt', what: 'The al’Thor farm has burned. A chimney is still standing, and so is the stone sheep pen.', basis: 'book', src: book('TSR', 29) },
   ] },
+  'aybara-farm': { place: 'aybara-farm', turns: [
+    { from: at('TSR', 29), is: 'burnt', what: 'The Aybara farm has burned, and nobody who lived there is left. Men from Emond’s Field have buried all fourteen on the low hill, among the apple trees.', basis: 'book', src: book('TSR', 29, 40) },
+  ] },
+  'aybara-graves-new': { place: 'aybara-farm', first: 'gone', turns: [{ from: at('TSR', 29), is: 'as-drawn', basis: 'book', src: book('TSR', 29, 40) }] },
+  'al-seen-kin': { place: 'al-seen-farm', first: 'gone', turns: [
+    { from: at('TSR', 32), is: 'as-drawn', what: 'Kin and neighbours have moved in with Jac al’Seen, away from the woods, and their carts fill his yard. Boys with bows keep watch from the thatch.', basis: 'book', src: book('TSR', 32) },
+    { from: at('TSR', 33), is: 'gone', basis: 'book', src: book('TSR', 33) },
+  ] },
+  'al-seen-farm': { place: 'al-seen-farm', turns: [
+    { from: at('TSR', 33), is: 'empty', what: 'Jac al’Seen has hitched up every wagon and gone off to the village with his whole household. The flock and the cattle went along.', basis: 'book', src: book('TSR', 33) },
+    { from: at('LoC', 0), is: 'as-drawn', basis: 'guess', why: 'No book says when he went home.', src: [] },
+  ] },
+  'whitecloak-camp-watch-hill': { place: 'watch-hill', first: 'gone', turns: [
+    { from: at('TSR', 29), is: 'as-drawn', what: 'The Children of the Light have come to the Two Rivers. Their white tents lie below Watch Hill in long straight rows, enough of them for a second village.', basis: 'book', src: book('TSR', 29, 31, 33) },
+    { from: at('TSR', 45), is: 'gone', what: 'The Whitecloaks’ camp below Watch Hill is empty.', basis: 'inferred', why: 'They ride down to Emond’s Field and are still there when the fighting ends. Nobody sees a camp when Watch Hill is next described.', src: book('TSR', 45, 53, 56) },
+  ] },
+  'watch-hill-ringed': { place: 'watch-hill', first: 'gone', turns: [
+    { from: at('TSR', 53), is: 'as-drawn', what: 'Watch Hill has shut itself in behind a ring of wagons and carts. On a tall pole before the White Boar flies the Red Eagle of old Manetheren.', basis: 'book', src: book('TSR', 53) },
+    { from: at('LoC', 0), is: 'gone', basis: 'guess', why: 'The Trollocs are beaten by then, and the road is open.', src: book('LoC', 'prologue') },
+  ] },
+  'deven-ride-ringed': { place: 'deven-ride', first: 'gone', turns: [
+    { from: at('TSR', 53), is: 'as-drawn', what: 'Wagons and carts block every way into Deven Ride. Trollocs are camped round about, and the village waits for them.', basis: 'book', src: book('TSR', 53) },
+    { from: at('LoC', 0), is: 'gone', basis: 'guess', why: 'The Trollocs are beaten by then, and the road is open.', src: book('LoC', 'prologue') },
+  ] },
   'thanes-mill': { place: 'emonds-field', turns: [
     { from: at('TSR', 56), is: 'burnt', what: 'Master Thane’s mill has burned in the fight for the Two Rivers.', basis: 'book', src: book('TSR', 56) },
     { from: at('LoC', 0), is: 'as-drawn', basis: 'guess', why: 'A village that grows this fast needs its mill.', src: [] },
@@ -280,6 +304,14 @@ export const SUBJECTS: Record<string, Subject> = {
   'rhuidean-plaza': { place: 'rhuidean', turns: [
     { from: at('TSR', 58), is: 'tumbled', basis: 'book', src: book('TSR', 58) },
     { from: at('ToM', 48), is: 'clean', what: 'The great plaza of Rhuidean has been swept clean. Families have cleared much of the rubble out of the streets round it too, though a large part of the city still shows its scars.', basis: 'book', src: book('ToM', 48) },
+  ] },
+
+  // ---------- The garden in the Blight. The land follows this one too: src/core/reshape/eye-of-the-world.ts.
+  'green-mans-garden': { place: 'eye-of-the-world', turns: [
+    { from: at('EotW', 51), is: 'oak', what: 'The Green Man is gone. Where he fell an oak spreads over half the clearing, as thick as if it had been growing for five centuries, and not far from it a blackened pit gapes in the grass.', basis: 'book', why: 'Where in the clearing each of them is, is a guess.', src: book('EotW', 50, 52) },
+    { from: at('EotW', 52), is: 'shedding', what: 'The Green Man’s oak has begun to drop its leaves. They lie brown in the grass of the clearing, with petals from the flowers among them.', basis: 'book', src: book('EotW', 52) },
+    { from: at('EotW', 53), is: 'fallen', what: 'With the Green Man dead his garden is dying. By morning the trees are all but bare, and their leaves lie almost knee-deep. Only the oak has kept half of its own, and the flowers round its foot are fresh, for Loial has sung to it.', basis: 'book', src: book('EotW', 53) },
+    { from: at('TGH', 0), is: 'lost', what: 'The Blight has closed over the Green Man’s garden. His oak is still green, with a ring of grass and flowers at its foot.', basis: 'inferred', why: 'The travellers see the Blight where the garden was as soon as they are over the hill, and Loial has made the oak safe from it. No one in the books comes back to look.', src: book('EotW', 53) },
   ] },
 
   // ---------- Elsewhere in the Westlands
