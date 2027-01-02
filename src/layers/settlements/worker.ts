@@ -1,6 +1,6 @@
 // Draws up towns away from the page: see draft.ts.
-import { Draughtsman } from './draft';
-import { carryOut, inOne, type FromWorker, type Order, type ToWorker } from './orders';
+import { Draughtsman, type Named } from './draft';
+import { carryOut, packed, type FromWorker, type Order, type ToWorker } from './orders';
 
 const port = self as unknown as { onmessage: (e: MessageEvent<ToWorker>) => void; postMessage(m: FromWorker, move?: Transferable[]): void };
 const by = new Draughtsman(), todo = new Map<number, { order: Order; steps: Generator<void, unknown> }>(), turn = new MessageChannel();
@@ -21,8 +21,8 @@ turn.port1.onmessage = () => {
       const step = job.steps.next();
       if (!step.done) continue;
       todo.delete(n);
-      const [done, buffer] = inOne(step.value);
-      port.postMessage({ n, done }, [buffer]);
+      const [done, buffers] = packed(step.value as Named);
+      port.postMessage({ n, done }, buffers);
       break;
     }
   } catch (e) { todo.delete(n); port.postMessage({ n, error: String(e) }); }
