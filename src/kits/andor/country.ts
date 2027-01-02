@@ -9,7 +9,7 @@ import { line, SIDES, vines } from './shell';
 const run = (b: Raise, part: 'hedge' | 'fence', [ax, az]: readonly [number, number], [bx, bz]: readonly [number, number]) => { const at = b.from((ax + bx) / 2, 0, (az + bz) / 2, Math.atan2(bz - az, bx - ax)); at.bays(part, part === 'hedge' ? 'leaf' : 'wood', Math.hypot(bx - ax, bz - az), 0, { seen: part === 'hedge' ? 0 : undefined }); };
 
 const farm: Building = {
-  id: 'andor-road-farm', name: 'A farm by the Caemlyn Road', place: null, ground: [300, 300], sign: null,
+  id: 'andor-road-farm', name: 'A farm by the Caemlyn Road', place: 'caemlyn-road-farm', ground: [300, 300], sign: null,
   says: [
     { what: 'Small farmhouses with red brick chimneys, ever closer together toward Caemlyn, until there is always the light of one in sight.', basis: 'book', src: book('EotW', 33, ['EotW', 34]) },
     { what: 'Trimmed hedges and rail fences line the road and the fields.', basis: 'book', src: book('EotW', 33, ['EotW', 34]) },

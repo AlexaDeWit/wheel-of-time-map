@@ -11,7 +11,7 @@ function paddock(b: Raise, w: number, d: number) {
   for (const e of [-1, 1]) s.front.from(e * (w / 4 + 3), 0, 0).bays('fence', 'wood', w / 2 - 6, 0);
 }
 export const farm: Building = {
-  id: 'saldaea-farm', name: 'A horse farm', place: null, ground: [330, 300], sign: null,
+  id: 'saldaea-farm', name: 'A horse farm', place: 'saldaea-farm', ground: [330, 300], sign: null,
   says: [
     { what: 'Half the fields of Saldaea are watered by ditches.', basis: 'book', src: book('LoC', 'prologue') },
     { what: 'Trollocs raid the north as a matter of course, and in bad years whole villages are lost.', basis: 'book', src: book('LoC', 'prologue', ['TSR', 32]) },

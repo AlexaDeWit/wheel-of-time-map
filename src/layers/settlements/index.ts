@@ -14,6 +14,7 @@ import { isFilled, type Pad } from '../../core/pad';
 import { digGround, standingFt } from '../../core/ground';
 import { dugAt } from './dig';
 import { padsOf } from '../../core/pads';
+import { terracedAt, terracesOf } from '../../core/hills';
 import { layWays, PIT, SHAPE } from '../../core/ways';
 import type { PlacedLandmark } from '../../landmarks/kit';
 import { standAt } from '../landmarks/place';
@@ -158,7 +159,7 @@ function* layOut(t: TownState): Generator<boolean, void> {
   t.wetness = wetness(t);
   const { now } = story;
   t.look = lookOf(t.place.id, now);
-  const key = ++keys, looking = t.port ? surveyPort(t.port) : t.country ? surveyCountry(ctx, t.place.pos, t.country.level, t.country.once, ...beside(t.place.pos), (p) => isFilled(pads, p[0], p[1]), tilth!.steadsIn(...boxOf(t.place.pos))) : survey(ctx, t.place.pos, t.R, t.clear, t.fixed, !!charts[t.place.id]?.across);
+  const key = ++keys, looking = t.port ? surveyPort(t.port) : t.country ? surveyCountry(ctx, t.place.pos, t.country.level, t.country.once, ...beside(t.place.pos), (p) => isFilled(pads, p[0], p[1]), tilth!.steadsIn(...boxOf(t.place.pos))) : survey(ctx, t.place.pos, t.R, t.clear, t.fixed, !!charts[t.place.id]?.across || !!terracesOf(t.place.id), terracedAt(ctx.world, t.place));
   let seen = looking.next();
   while (!seen.done) { yield false; seen = looking.next(); }
   const { site, shift } = seen.value, far = distant(t), job = (t.job = desk.town({ key, place: t.place, site, now, distant: far })), style = ctx.style;

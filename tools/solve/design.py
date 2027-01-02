@@ -15,6 +15,25 @@ def P(i, dx=0.0, dy=0.0, *rest):
 # ---- Hand moves -------------------------------------------------------------------------------
 # Places whose own statements leave them loose, set where the drawn rivers and roads need them.
 MOVE = {
+    # Houses, farms and inns that stand by themselves. Most of the books' words for where they are fit a whole country.
+    "tellaens-manor": ([-1445, -70], "Among the pine hills in the east of Arad Doman. Which hill isn't told.", 120),
+    "osanas-hunting-lodge": ([-1610, -190], "Deep in a forest of Arad Doman, some hours' ride from any road. We put it in the south, as lords from both sides of Almoth Plain meet there.", 200),
+    "amadician-royal-lodge": ([-1396, -1396], "By an old road that trade has left, a few miles north of a tangle of mountains. We take those for the hills at the head of the Shadow Coast.", 80),
+    "jumai-estate": ([-1200, -1266], "Amador is two days away to the west. Mountains should rise a few leagues north of here, but on our map none come so near to Amador, so we kept to the days.", 100),
+    "amadician-manor": ([-1239, -1286], "A few miles from the road, seen from a coach on the last stretch before Sienda.", 15),
+    "marriage-knife": ([-1078.6, -1544.9], "On the road south, a day's ride short of So Tehar. Salidar should be three days behind, but on our map it is farther than that.", 30),
+    "almoth-plain-village": ([-1712, -560], "The Whitecloaks who stop here are about to ride on to Toman Head, so we put it in the west of the plain.", 80),
+    "star-juggler-village": ([-1984, -572], "Past Atuan's Mill, and two days short of Falme.", 25),
+    "two-rivers-sickhouse": ([-1225.3, -600.1], "In the Westwood, past the split oak that is a mile from the village. How far past isn't told.", 2),
+    "grinwell-farm": ([-473, -737], "Near the Caemlyn Road, a short day's walk before Arien.", 30),
+    "caemlyn-road-farm": ([-278.6, -721.0], "Beside the road between Market Sheran and Carysford, where farms stand close together.", 10),
+    "wild-boar-village": ([-287, -783], "Past Forel Market, with about a week of snowy road still to go to Caemlyn.", 30),
+    "blight-border-towers": ([600, 689], "On the Border north of Fal Dara, a morning's ride from it.", 10),
+    "shienar-farm": ([592.5, 661.5], "By the road near Fal Dara.", 8),
+    "erinin-hamlet": ([552.0, 394.0], "On the north bank of the upper Erinin, where the riders from Fal Dara cross.", 30),
+    "saldaea-farm": ([-834, 606], "South of Maradon, where the land is best for horses. No book shows such a farm, so the spot is ours too.", 100),
+    "kinslayers-dagger-portal-stone": ([306, -95], "On the lower slopes of the north side of the mountains. Tremonsien is about two days' ride away, on the other side.", 40),
+    "tar-valon-farm": ([8, -6], "Beyond the bridge towns. Farms cover most of the land here.", 10),
     # Ruins that the books only tell of in passing.
     "caemlyn-road-hill-fort": ([-991, -461], "In the forest a few days' walk east of the Arinelle. Which hill isn't told.", 40),
     "leaning-tower-oak": ([-972, -468], "In the same forest as the hill fort, and further east.", 40),
@@ -477,6 +496,7 @@ GROUND = [  # name, biome, trees, edge, ring or region id
     ("arinelle-woods", "Forest", .85, 7, [[-1100, -428], [-1062, -412], [-1030, -426], [-992, -436], [-958, -444], [-946, -468], [-962, -486], [-990, -484], [-1012, -492], [-1048, -474], [-1088, -464]]),
     ("two-rivers", "Forest", .45, 10, "two-rivers"), ("waterwood", "Forest", .8, 4, "waterwood"), ("westwood", "Forest", .8, 3, "westwood"), ("mire", "Swamp", .15, 5, "mire"),
     ("two-rivers-farms", "Farmland", .15, 4, [[-1229, -576], [-1208, -583], [-1220, -670], [-1241, -662]]),
+    ("westwood-edge", "Forest", .85, 1, [[-1223.9, -599.9], [-1224.5, -598.5], [-1225.8, -598.1], [-1227.2, -598.8], [-1227.6, -600.3], [-1226.9, -601.5], [-1225.4, -601.9], [-1224.3, -601.2]]), # the old sickhouse is deep among trees, no great way from the village (TSR 31)
     ("braem-wood", "Forest", .8, 12, "braem-wood"),
     ("domani-east", "Forest", .6, 30, [[-1394, 166], [-1297, 160], [-1384, -65], [-1347, -257], [-1495, -255]]),
     ("domani-coast", "Farmland", .15, 30, [[-1652, 125], [-1476, 124], [-1598, -189], [-1854, -203]]),
@@ -500,6 +520,11 @@ GROUND = [  # name, biome, trees, edge, ring or region id
     ("maredo", "Grassland", .05, 40, [[-319, -999], [19, -950], [95, -1327], [105, -1519], [-306, -1639], [-293, -1311]]),
     ("kintara-foothills", "Forest", .6, 4, [[-250, -1204], [-195, -1174], [-165, -1153], [-122, -1149], [-88, -1116], [-42, -1094], [-38, -1058], [-140, -1100], [-242, -1158]]),
     ("haddon-mirk", "Forest", .95, 20, "haddon-mirk"),
+    # Three lords' houses stand deep in forest, and a fourth looks over it from its hill (CoT prologue, KoD prologue, TPoD 11, TFoH 13). How wide the woods are is ours.
+    ("osanas-forest", "Forest", .85, 7, [[-1582, -190], [-1592, -177], [-1606, -174], [-1624, -174], [-1630, -182], [-1632, -196], [-1624, -204], [-1607, -210], [-1590, -204]]),
+    ("royal-lodge-forest", "Forest", .8, 6, [[-1375, -1394], [-1384, -1385], [-1393, -1381], [-1406, -1379], [-1410, -1388], [-1415, -1398], [-1405, -1406], [-1393, -1411], [-1380, -1404]]),
+    ("sienda-forest", "Forest", .75, 6, [[-1180, -1268], [-1190, -1261], [-1198, -1254], [-1218, -1251], [-1234, -1257], [-1251, -1264], [-1249, -1281], [-1246, -1294], [-1235, -1296], [-1224, -1284], [-1203, -1280], [-1182, -1277]]),
+    ("marriage-knife-woods", "Forest", .6, 5, [[-1066, -1543], [-1073, -1532], [-1084, -1531], [-1092, -1541], [-1090, -1555], [-1080, -1560], [-1069, -1555]]), # the road south from Salidar runs through forest (LoC 47); how far is ours
     ("tairen-farms", "Farmland", .12, 25, "tear"),
     ("tairen-grass", "Grassland", .04, 5, [[124, -1440], [250, -1435], [420, -1425], [540, -1365], [600, -1420], [605, -1540], [520, -1600], [330, -1620], [215, -1590], [122, -1545]]),
     ("tear-flats", "Farmland", .08, 2, [[104, -1494], [117, -1493], [122, -1506], [119, -1518], [108, -1526], [98, -1510]]),

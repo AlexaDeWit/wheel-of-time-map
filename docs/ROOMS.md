@@ -2,7 +2,7 @@
 
 Some buildings on the map have an inside. A visitor goes in by the door, on foot, and walks about among the tables. The Winespring Inn was the first: `src/kits/two-rivers/winespring-rooms.ts`. Read it beside this page.
 
-Any building of a kit can have one, and so can a landmark. You write one file with the rooms, hang it on the building's recipe, and the rest follows: loading, light, doors that open, stairs, the button that takes people in, and the way out.
+Any building of a kit can have one, and so can a landmark. A cave is another thing: see `src/core/caves.ts`. You write one file with the rooms, hang it on the building's recipe, and the rest follows: loading, light, doors that open, stairs, the button that takes people in, and the way out.
 
 ## Furnish a building
 

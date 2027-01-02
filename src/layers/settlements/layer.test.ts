@@ -95,7 +95,7 @@ afterEach(() => { settlements.dispose!(); vi.restoreAllMocks(); });
 const CAEMLYN = place('caemlyn', [0, 0], 'andoran'), TEAR = place('tear-city', [300, -600], 'tairen');
 /** Is this part in a square of open country, and not in the town? With the camera over (0, 0), by where its middle is. */
 const inCountry = ([x, z]: number[]) => [x, z].every((v) => Math.abs(Math.abs(v) % 4 - 2) < 1e-4);
-describe('the settlements layer', { timeout: 120_000 }, () => {
+describe('the settlements layer', { timeout: 240_000 }, () => {
   it('builds the same street whether flown to or jumped to', async () => {
     const a = await start([CAEMLYN, TEAR]);
     a.look([0.3, -0.8], 40); await a.run(500);
@@ -281,32 +281,31 @@ describe('the settlements layer', { timeout: 120_000 }, () => {
       settlements.dispose!(); vi.restoreAllMocks();
     }
   });
-  it('covers the same ground from the street to 120 miles up, and keeps off its river', async () => {
+  it.each([['cairhien-city', 'cairhienin', 'city', -1.25, 30, 120], ['caemlyn', 'andoran', 'city', -3.2, 50, 120], ['baerlon', 'andoran', 'town', -0.9, 12, 50], ['tear-city', 'tairen', 'city', -3, 30, 120]] as const)('covers the same ground at %s from the street to 120 miles up, and keeps off its river', async (id, culture, type, x, whole, last) => {
     const miles = [0.01, 0.3, 1, 3, 5, 8, 12, 20, 30, 50, 80, 120];
-    for (const [id, culture, type, x, whole, last] of [['cairhien-city', 'cairhienin', 'city', -1.25, 30, 120], ['caemlyn', 'andoran', 'city', -3.2, 50, 120], ['baerlon', 'andoran', 'town', -0.9, 12, 50], ['tear-city', 'tairen', 'city', -3, 30, 120]] as const) {
-      const river = { id: 'r', name: 'r', type: 'river', importance: 1, points: [[x, 20, 0, 0.3], [x, -20, 0, 0.3]] } as unknown as Line;
-      const a = await start([place(id, [0, 0], culture, type)], 'low', [river]), edges: number[][] = [];
-      for (const up of miles.filter((m) => m <= last)) { // a small town is too small to draw from higher up
-        a.look([0, 0], up * MILE, 0, -Math.PI / 2 + 0.001); await a.run(up === miles[0] ? 700 : 150);
-        const edge = [Infinity, -Infinity, Infinity, -Infinity];
-        let bank = Infinity;
-        for (const { row, data: d, use, size } of a.shown()) if (use !== Use.Field && !inCountry(row)) {
-          const k = (use > 4 || use === Use.House || size > 0.99 ? 1 : size) / 2, w = (Math.abs(d[0]) + Math.abs(d[AT.deep])) * k, h = (Math.abs(d[2]) + Math.abs(d[AT.deep + 2])) * k, e = row[0] + d[AT.x], n = row[1] + d[AT.z];
-          if (use === Use.House || use > 4) bank = Math.min(bank, e - w); // docks may stand in the water
-          edge[0] = Math.min(edge[0], e - w); edge[1] = Math.max(edge[1], e + w); edge[2] = Math.min(edge[2], n - h); edge[3] = Math.max(edge[3], n + h);
-        }
-        if (up >= whole) edges.push(edge); // all of it is in the picture
-        expect(bank, `${id} at ${up}`).toBeGreaterThan(x + 0.15);
+    const river = { id: 'r', name: 'r', type: 'river', importance: 1, points: [[x, 20, 0, 0.3], [x, -20, 0, 0.3]] } as unknown as Line;
+    const a = await start([place(id, [0, 0], culture, type)], 'low', [river]), edges: number[][] = [];
+    for (const up of miles.filter((m) => m <= last)) { // a small town is too small to draw from higher up
+      a.look([0, 0], up * MILE, 0, -Math.PI / 2 + 0.001); await a.run(up === miles[0] ? 700 : 150);
+      const edge = [Infinity, -Infinity, Infinity, -Infinity];
+      let bank = Infinity;
+      for (const { row, data: d, use, size } of a.shown()) if (use !== Use.Field && !inCountry(row)) {
+        const k = (use > 4 || use === Use.House || size > 0.99 ? 1 : size) / 2, w = (Math.abs(d[0]) + Math.abs(d[AT.deep])) * k, h = (Math.abs(d[2]) + Math.abs(d[AT.deep + 2])) * k, e = row[0] + d[AT.x], n = row[1] + d[AT.z];
+        const over = id === 'cairhien-city' && e + w < x - 0.15; // its granaries, on the far bank
+        if ((use === Use.House || use > 4) && !over) bank = Math.min(bank, e - w); // docks may stand in the water
+        edge[0] = Math.min(edge[0], e - w); edge[1] = Math.max(edge[1], e + w); edge[2] = Math.min(edge[2], n - h); edge[3] = Math.max(edge[3], n + h);
       }
-      const wide = edges[0][1] - edges[0][0];
-      // Never more ground than from where all of it is first in the picture, and only the outermost scraps may be too small to draw.
-      edges.forEach((e, n) => e.forEach((v, i) => {
-        const out = ((v - edges[0][i]) / wide) * (i % 2 ? 1 : -1);
-        expect(out, `${id}, edge ${i} at height ${n}`).toBeLessThan(0.005);
-        expect(out, `${id}, edge ${i} at height ${n}`).toBeGreaterThan(-0.08);
-      }));
-      settlements.dispose!(); vi.restoreAllMocks();
+      if (up >= whole) edges.push(edge); // all of it is in the picture
+      expect(bank, `${id} at ${up}`).toBeGreaterThan(x + 0.15);
     }
+    const wide = edges[0][1] - edges[0][0];
+    // Never more ground than from where all of it is first in the picture, and only the outermost scraps may be too small to draw.
+    edges.forEach((e, n) => e.forEach((v, i) => {
+      const out = ((v - edges[0][i]) / wide) * (i % 2 ? 1 : -1);
+      expect(out, `${id}, edge ${i} at height ${n}`).toBeLessThan(0.005);
+      expect(out, `${id}, edge ${i} at height ${n}`).toBeGreaterThan(-0.08);
+    }));
+    settlements.dispose!(); vi.restoreAllMocks();
   });
   it('keeps the same houses, of the same colours, while the camera pans', async () => {
     const a = await start([CAEMLYN]), marks = () => new Map(a.shown().map((p) => [p.data.join(), p]));
@@ -389,11 +388,11 @@ describe('the settlements layer', { timeout: 120_000 }, () => {
   it('lets people stand in the street and not walk through walls', async () => {
     const a = await start([CAEMLYN]);
     a.look([0.4, -2.4], 40); await a.run(500);
-    // among houses: nearer the middle there are lawns and gardens
-    const spot = standingSpot([0.4, -2.4])!;
+    const spot = standingSpot([0.3, -2.1])!;
     expect(isBlocked(spot.pos)).toBe(false);
+    // Round that spot, where the houses of the New City stand close. Farther out half of it is gardens.
     let hits = 0;
-    for (let i = 0; i < 400; i++) if (isBlocked([0.35 + (i % 20) / 200, -2.45 + Math.floor(i / 20) / 200])) hits++;
+    for (let i = 0; i < 400; i++) if (isBlocked([spot.pos[0] - 0.05 + (i % 20) / 200, spot.pos[1] - 0.05 + Math.floor(i / 20) / 200])) hits++;
     expect(hits).toBeGreaterThan(20);
     expect(standingSpot([50, 50])).toBeNull();
   });

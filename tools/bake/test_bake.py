@@ -6,6 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
+from unittest import mock
 
 import numpy as np
 from PIL import Image
@@ -207,6 +208,19 @@ class Baked(unittest.TestCase):
         at = plain.grid  # hollows with no way out are rare
         around = ndimage.minimum_filter(at, footprint=[[1, 1, 1], [1, 0, 1], [1, 1, 1]])
         self.assertLess(((at < around) & (at > 20)).mean(), 0.01)
+
+    def test_a_cape_that_moves_a_little_leaves_the_hills_of_its_continent_alone(self):
+        ring = np.array([[-2083.2, 0.0], [900, -1400], [910, 1300]])
+        self.assertEqual(plains.boxes([ring]), plains.boxes([ring + [[0.6, 0], [0, 0], [0, 0]]]))
+
+    def test_a_small_wood_stands_among_the_fields_of_a_village(self):
+        land = {Biome.Farmland, Biome.City}
+        px, py = next(p["pos"] for p in self.base.places if p["type"] in ("city", "town", "village") and p.get("status", "inhabited") == "inhabited"
+                      and self.base.sample(np.array([p["pos"][0] + 3.0]), np.array([p["pos"][1]]), 0.5)[1][0] in land)
+        ring = np.array([[px + 2, py - 1], [px + 4, py - 1], [px + 4, py + 1], [px + 2, py + 1]])
+        for edge, want in ((1.0, Biome.Forest), (3.0, Biome.Farmland)):
+            with mock.patch.object(self.base, "ground", [*self.base.ground, (Biome.Forest, 0.8, edge, curves.Rings([ring], 9), 5, None)]):
+                self.assertEqual(self.base.sample(np.array([px + 3.0]), np.array([py]), 0.5)[1][0], want)
 
     def test_a_spot_changes_nothing_beyond_its_radius(self):
         a = np.linspace(0, 2 * np.pi, 60)

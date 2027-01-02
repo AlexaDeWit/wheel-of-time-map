@@ -3,7 +3,7 @@ import type { House, Plot, Raise, Say } from '../format';
 import { bed, along, BRICKS, chimes, cote, doorBell, ends, lamps, LIT, over, PAINTS, RINGING, roofTone, roses, ROSES, SIZES, spot, stacks, strongDoor, tone, UNTOLD, windows, type Side, type Walls } from './build';
 import { BLUE, FIELD, SLATE, STONE, WHITE, YELLOW } from './stuffs';
 
-interface Ways { /** What the floors over the ground floor are faced with. */ upper?: 'brick' | 'frame' | 'boards'; shop?: boolean; barn?: boolean; grand?: boolean; garden?: boolean }
+interface Ways { /** What the floors over the ground floor are faced with. */ upper?: 'brick' | 'frame' | 'boards'; shop?: boolean; barn?: boolean; grand?: boolean; garden?: boolean; /** Leaves the ground before it to a trade. */ bare?: boolean }
 /** The walls of the plot and the roof over it, which must be exactly the far house, and a skin over each floor. */
 function shell(b: Raise, p: Plot, upper: Ways['upper']): Walls {
   const walls = b.walls(p.w, p.deep), shade = tone(p.body), up = roofTone(p.roof), floor = p.h / p.storeys, open: Side[] = ['front', 'back', ...ends(p)];
@@ -20,7 +20,7 @@ function shell(b: Raise, p: Plot, upper: Ways['upper']): Walls {
   }
   return walls;
 }
-function home(b: Raise, p: Plot, { upper, shop = false, barn = false, grand = false, garden = false }: Ways = {}) {
+export function home(b: Raise, p: Plot, { upper, shop = false, barn = false, grand = false, garden = false, bare = false }: Ways = {}) {
   const walls = shell(b, p, upper), floor = p.h / p.storeys, side = b.rng() < 0.5 ? 1 : -1, paint = b.pick(PAINTS), eave = over(p.deep);
   // With a barn under the same roof, the people have only one end of it.
   const part = barn ? p.w * 0.52 : p.w, hx = barn ? side * (p.w - part) / 2 : 0, n = Math.max(2, Math.round(part / 11)), i0 = shop ? (side > 0 ? n - 1 : 0) : Math.floor(b.rng() * n), door = hx + spot(part, n, i0), high = Math.min(7.8, floor - 1.3);
@@ -47,16 +47,17 @@ function home(b: Raise, p: Plot, { upper, shop = false, barn = false, grand = fa
   if (grand) { for (const k of ['front', 'back'] as const) walls[k].bays('band', STONE, p.w, floor - 0.3, { z: 0.1, shade: FIELD * 1.2 }); }
   // Roses by the door, and a bed along the wall.
   const free = (i0 + 1) % n, beside = at(free);
-  if (!shop && b.rng() < 0.6) roses(b, walls.front, (door + beside) / 2 + Math.sign(beside - door) * 0.3, 5.2, Math.min(p.h - 2.4, 14));
-  if (garden || b.rng() < 0.35) if (!shop) bed(b, beside, p.deep / 2 + 3.4, Math.min(10, part / n - 1), 3, [b.rng() < 0.5 ? BLUE : YELLOW, WHITE]);
+  if (!shop && !bare && b.rng() < 0.6) roses(b, walls.front, (door + beside) / 2 + Math.sign(beside - door) * 0.3, 5.2, Math.min(p.h - 2.4, 14));
+  if (garden || b.rng() < 0.35) if (!shop && !bare) bed(b, beside, p.deep / 2 + 3.4, Math.min(10, part / n - 1), 3, [b.rng() < 0.5 ? BLUE : YELLOW, WHITE]);
   if (!shop && b.rng() < 0.4) walls.back.put('firewood', 'wood', -beside, 0, 0.7, { size: [6, 3.4, undefined] });
   // The roof: chimneys, and over the finest houses a bell of their own.
   stacks(b, p, p.w > 46 ? [(hx + part * 0.28) / p.w, (hx - part * 0.3) / p.w] : [hx / p.w + side * 0.3]);
   if (grand && p.place !== 'middle') cote(b, -side * p.w * 0.22, p.h + p.rise, STONE, FIELD * 1.15);
+  return { walls, door, beside };
 }
-const STEEP: Say = { what: 'Snow slides off the steep roof with its wide eaves, whether of shingles or of slate.', basis: 'guess', why: 'As in Shienar and Kandor. No roof in Arafel is described.' };
+export const STEEP: Say = { what: 'Snow slides off the steep roof with its wide eaves, whether of shingles or of slate.', basis: 'guess', why: 'As in Shienar and Kandor. No roof in Arafel is described.' };
 const FRAMED: Say = { what: 'The house is timber above stone.', basis: 'guess', why: 'Timber is among what the country sells most of, by the Companion. Where wood is cheap, people build with it.' };
-const pitch = [0.92, 1] as const, slated = { deep: [22, 24.5], pitch } as const, shingled = { deep: [23, 28], pitch } as const;
+export const pitch = [0.92, 1] as const, slated = { deep: [22, 24.5], pitch } as const, shingled = { deep: [23, 28], pitch } as const;
 export const houses: readonly House[] = [
   { id: 'village-house', name: 'A house in a village', weight: 5, quarter: ['village'], ...shingled, bodies: [STONE], roofs: ['wood'], w: [26, 40], storeys: [1, 2], says: [UNTOLD, STEEP, LIT, RINGING, ROSES, SIZES], build: (b, p) => home(b, p, { garden: true }) },
   { id: 'framed-house', name: 'A framed house', weight: 3, quarter: ['village', 'outer'], ...shingled, bodies: [YELLOW], roofs: ['wood'], w: [26, 40], storeys: [2, 2], says: [UNTOLD, BRICKS, FRAMED, STEEP, LIT, RINGING, SIZES], build: (b, p) => home(b, p, { upper: 'frame', garden: true }) },

@@ -367,7 +367,7 @@ function terrain(s: Surface): V4 {
     // Near by each thread is of one dye, so that a road frays into the grass. Further off threads are wider than a path, which keeps its own edge.
     const fine = float(1).sub(smoothstep(0.0004, 0.0012, w.size)).toVar(), { lie, wet, stone, garden } = s.ways(w.to.mul(fine), w.hatch.sub(0.5).mul(2).mul(fine)), worn = swell(w, 24).sub(0.5).mul(0.08).add(1).toVar();
     If(dot(lie, vec4(1)).add(wet).add(stone.x).add(garden.x).greaterThan(0.002), () => {
-      const fallen = mix(snowDye[0], snowDye[1], 0.4), grass = mix(mix(light(Biome.Grassland), dark(Biome.Grassland), drift.mul(0.5).add(0.15)), fallen, deep.mul(0.84)), trodden = mix(light(Biome.City), dark(Biome.City), 0.35);
+      const soil = select(is(b, Biome.BlastedLands), mix(dust, dirt, 0.2), dirt), fallen = mix(snowDye[0], snowDye[1], 0.4), grass = mix(mix(light(Biome.Grassland), dark(Biome.Grassland), drift.mul(0.5).add(0.15)), fallen, deep.mul(0.84)), trodden = mix(light(Biome.City), dark(Biome.City), 0.35);
       // Where its stones stand, what shows is the earth in their joints.
       const street = mix(flags.mul(pow(stone.y.div(max(stone.x, 0.001)), 1 / 2.2)), dark(Biome.City).mul(0.8), float(0.6).sub(smoothstep(0.008, 0.035, s.viewMiles).mul(0.6)));
       // Small water runs in slow sheets, and is darkest at its banks.
@@ -377,7 +377,7 @@ function terrain(s: Surface): V4 {
       // Each yard keeps to the dye of what grows in it.
       const row = (n: Grows, of: Biome, rest: V3, more = of) => select(garden.y.lessThan(n + 0.5), mix(light(more), dark(of), drift.mul(0.5).add(0.15)), rest) as unknown as V3;
       const beds = mix(row(Grows.Grass, Biome.Grassland, row(Grows.Crops, Biome.Farmland, row(Grows.Greens, Biome.Forest, row(Grows.Herbs, Biome.Steppe, row(Grows.Roots, Biome.Hills, select(garden.y.lessThan(Grows.Bare + 0.5), trodden.mul(0.9), trodden.mul(0.3)) as unknown as V3)), Biome.Grassland))).mul(garden.z.mul(0.18).add(0.84)), fallen, deep.mul(0.84));
-      c.assign(c.mul(max(0, float(1).sub(dot(lie, vec4(1))).sub(wet).sub(stone.x).sub(garden.x))).add(beds.mul(garden.x)).add(stream.mul(wet)).add(grass.mul(lie.x)).add(mix(trodden, snowDye[1], deep.mul(w.hatch.mul(0.3).add(0.45))).mul(lie.y).add(mix(dirt, snowDye[1], deep.mul(0.4)).mul(lie.z)).add(paved.mul(lie.w)).add(street.mul(stone.x)).mul(worn)));
+      c.assign(c.mul(max(0, float(1).sub(dot(lie, vec4(1))).sub(wet).sub(stone.x).sub(garden.x))).add(beds.mul(garden.x)).add(stream.mul(wet)).add(grass.mul(lie.x)).add(mix(trodden, snowDye[1], deep.mul(w.hatch.mul(0.3).add(0.45))).mul(lie.y).add(mix(soil, snowDye[1], deep.mul(0.4)).mul(lie.z)).add(paved.mul(lie.w)).add(street.mul(stone.x)).mul(worn)));
     });
   }
   const shown = sunlit(c, n, s.viewMiles, w.hatch).mul(w.bright).toVar();
@@ -605,6 +605,9 @@ function fog({ at, along, normal, miles, inside, gone, white }: FogFace): V4 {
   shine.assign(0);
   return vec4(lin(c.mul(bright)), select(bare, step(gone.mul(4), hash(mod(floor(along.div(S)), 512).add(5))), 1));
 }
+
+/** For shades that stand in files of their own. */
+export { haze, hash, held, lastThread, one, shine, threadSize };
 
 export const shades: Shade = { terrain, water, sky, haze, smoke, cloud, fog };
 

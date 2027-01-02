@@ -197,7 +197,7 @@ export const docks: Building = {
 };
 
 export const lodge: Building = {
-  id: 'osanas-lodge', name: 'Lady Osana’s lodge', place: null, ground: [330, 330],
+  id: 'osanas-lodge', name: 'Lady Osana’s lodge', place: 'osanas-hunting-lodge', ground: [330, 330],
   sign: null,
   says: [
     { what: 'This hunting lodge is like a palace. Its pale towers and pointed domes, all of them slender, crowd up out of the forest.', basis: 'book', src: book(['CoT', 'prologue']) },

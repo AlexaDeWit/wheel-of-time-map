@@ -30,6 +30,7 @@ export function weatherOn(now: When): Weather {
 const ROUND: Record<string, { is: State; kind: Patch['kind']; miles: number }> = {
   'hunger-cairhien': { is: 'idle', kind: 'idle', miles: 170 }, 'hunger-so-habor': { is: 'idle', kind: 'idle', miles: 26 },
   'merrilor-green': { is: 'green', kind: 'green', miles: 6 }, 'caemlyn-sky': { is: 'open', kind: 'open', miles: 24 }, 'falme-sky': { is: 'gray', kind: 'gray', miles: 30 },
+  'thakandar-war': { is: 'bloom', kind: 'green', miles: 11 },
 };
 export const patchesOn = (now: When): { place: string; kind: Patch['kind']; miles: number }[] =>
   Object.entries(ROUND).filter(([id, r]) => stateOf(id, now) === r.is).map(([id, { kind, miles }]) => ({ place: SUBJECTS[id].place, kind, miles }));

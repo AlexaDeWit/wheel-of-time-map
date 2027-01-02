@@ -6,10 +6,10 @@ import { along, book, DARKSTONE, footed, HORSES, horsePost, keep, KEEPLIKE, lamp
 import { COPPER, DARK, DIM, OCHRE, OXBLOOD, PINE, ROOF, SILVER, SLATE, STONE, TRIM } from './stuffs';
 import { hang } from '../heraldry/banner';
 
-const PAINTS: readonly Mat[] = ['wood', 'wood', OXBLOOD, PINE, OCHRE];
-const open = (p: Plot): Side[] => ['front', 'back', ...(p.place === 'alone' || p.place === 'left' ? ['left' as const] : []), ...(p.place === 'alone' || p.place === 'right' ? ['right' as const] : [])];
-const ends = (p: Plot) => open(p).slice(2);
-const box = (p: Plot) => ({ w: p.w, deep: p.deep, h: p.h, storeys: p.storeys, rise: p.rise, as: true as const, body: p.body, roof: p.roof });
+export const PAINTS: readonly Mat[] = ['wood', 'wood', OXBLOOD, PINE, OCHRE];
+export const open = (p: Plot): Side[] => ['front', 'back', ...(p.place === 'alone' || p.place === 'left' ? ['left' as const] : []), ...(p.place === 'alone' || p.place === 'right' ? ['right' as const] : [])];
+export const ends = (p: Plot) => open(p).slice(2);
+export const box = (p: Plot) => ({ w: p.w, deep: p.deep, h: p.h, storeys: p.storeys, rise: p.rise, as: true as const, body: p.body, roof: p.roof });
 
 /** A house in Maradon. With `bowmen`, it has a balcony that commands the street. */
 function city(b: Raise, p: Plot, bowmen: boolean) {
@@ -87,7 +87,7 @@ function country(b: Raise, p: Plot, byre: boolean) {
 }
 
 const TRADE: Say = { what: 'Shops sell blades, silver and peppers.', basis: 'inferred', src: book('Companion', 'Saldaea'), why: 'These are what the country lives by. No shop in Maradon is shown.' };
-const common = { bodies: [STONE], roofs: [SLATE] } as const;
+export const common = { bodies: [STONE], roofs: [SLATE] } as const;
 export const houses: readonly House[] = [
   { ...common, id: 'keep-house', name: 'A house in Maradon', weight: 5, quarter: ['city', 'outer'], pitch: [0.66, 0.8], w: [25, 36], deep: [27, 33], storeys: [2, 3], says: [KEEPLIKE, DARKSTONE, SLATED, LIT, TURRETS, HORSES, SIZES], build: (b, p) => city(b, p, false) },
   { ...common, id: 'bowmens-house', name: 'A house on an avenue', weight: 3, quarter: ['city', 'inner'], pitch: [0.66, 0.8], w: [30, 42], deep: [28, 34], storeys: [3, 3], says: [KEEPLIKE, DARKSTONE, SLATED, SHOOTING, LIT, TURRETS, { what: 'The balconies are of stone, with slits in their fronts.', basis: 'guess', why: 'The book names balconies and says nothing of how they look.' }, SIZES], build: (b, p) => city(b, p, true) },

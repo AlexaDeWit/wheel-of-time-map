@@ -1,30 +1,11 @@
 // The ordinary houses of Andor: its villages, Low Caemlyn outside the walls, the New City and the Inner City.
 import type { House, Plot, Raise, Say } from '../format';
 import { BRICK, DARK, SLATE, SLATED, THATCH, TILE } from './mats';
-import { clad, corners, dormer, entrance, lamp, line, tall, vines, type Side, type Walls } from './shell';
+import { many, open, shell, skin, spot, stack, TILED } from './house-parts';
+import { clad, corners, dormer, entrance, lamp, line, tall, vines } from './shell';
 
 const EotW = (ch: number) => [{ book: 'EotW', ch }];
 const ACT = { work: 'Rebuilding of London Act 1666 (18 & 19 Cha. 2 c. 8)', url: 'https://www.legislation.gov.uk/aep/Cha2/18-19/8/section/XII/enacted', note: 'Section 12: a doorstep of 6 to 18 inches, nothing built out over the street, and shop boards of up to 11 inches when the windows are open. Section 11 is headed for balconies with iron rails in high streets.' };
-const TILED = 1.55; // the dye of red tile is dark by itself
-
-/** The sides that touch no neighbour. */
-const open = (p: Plot): Side[] => ['front', 'back', ...(p.place === 'alone' || p.place === 'left' ? ['left' as const] : []), ...(p.place === 'alone' || p.place === 'right' ? ['right' as const] : [])];
-const many = (p: Plot, each: number) => Math.max(2, Math.round(p.w / each));
-const spot = (p: Plot, n: number, i: number) => ((i + 0.5) / n - 0.5) * p.w * 0.96;
-/** One box, and a pitched roof: what the town draws here from afar. */
-function shell(b: Raise, p: Plot, roof: 'tiles' | 'slates' | 'thatch'): Walls {
-  b.put('body', p.body, 0, 0, 0, { size: [p.w, p.h, p.deep], as: 'walls' });
-  b.roof(roof, p.roof, { ...p, up: p.h, as: 'roof', shade: p.roof === TILE ? TILED : 1 }).gables(p.body, { ...p, up: p.h, as: 'roof' });
-  return b.walls(p.w, p.deep);
-}
-/** Brick or stone on the walls that have it. White plaster is left smooth, with cut stone at its corners. */
-function skin(p: Plot, walls: Walls) {
-  const free = open(p);
-  if (p.body === BRICK) clad(walls, p, 'brick', BRICK, free); else if (p.body === 'stone') clad(walls, p, 'ashlar', 'stone', free);
-  if (p.place === 'alone') corners(walls, p, 'whitestone', ['front']);
-}
-const stack = (b: Raise, p: Plot, at: number, big: boolean) => { b.put(big ? 'chimney-stack' : 'chimney-brick', BRICK, at * p.w, p.h + p.rise * 0.66, 0, { size: [undefined, p.rise * 0.34 + (big ? 6.5 : 5.5), undefined], turn: big ? Math.PI / 2 : 0 }); };
-
 /** A town house: a shop or a hall below, rooms above with tall windows, an attic with dormers. */
 function townhouse(b: Raise, p: Plot) {
   const walls = shell(b, p, 'tiles'), { front, back } = walls, floor = p.h / p.storeys, n = many(p, 9), trim = 'whitestone', free = open(p).filter((k) => k !== 'back');

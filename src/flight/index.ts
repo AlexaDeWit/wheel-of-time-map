@@ -3,6 +3,7 @@ import { PerspectiveCamera } from 'three/webgpu';
 import type { Ctx, Flight, ServiceLayer, XY } from '../contracts';
 import { globe } from '../core/globe';
 import { open as house } from '../core/rooms';
+import { caveAt } from '../core/caves';
 import { standingFt } from '../core/ground';
 import { isBlocked } from '../layers/settlements/footprint';
 import { Controls } from './controls';
@@ -111,7 +112,7 @@ const flight: ServiceLayer<FlightService> = {
   init(c) {
     ctx = c;
     indoors = new Indoors(() => rig, (p) => standingFt(ctx.terrain, p), isBlocked);
-    const { signal } = off, mine = new Rig(c.world.meta, globe!, (p) => indoors.groundFt(p), (p) => indoors.blocked(p));
+    const { signal } = off, mine = new Rig(c.world.meta, globe!, (p) => indoors.groundFt(p), (p) => indoors.blocked(p), caveAt);
     rig = mine;
     open(mine, c.camera);
     c.camera.rotation.order = 'YXZ';
