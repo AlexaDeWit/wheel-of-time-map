@@ -28,7 +28,7 @@ export const CROWD: Record<Size, { main: number; lane: number; door: number }> =
 };
 /** The same round the fires of the Tuatha'an, whose whole life is out of doors. */
 export const CAMPED = 0.06;
-/** Feet across from which a street is a main one. Wider ones hold more: see cellsOf() in index.ts. */
+/** Feet across from which a street is a main one. Wider ones hold more: see planOf() in index.ts. */
 export const MAIN = 30;
 /** The share of them still out in the dark. */
 export const LATE = 0.12;

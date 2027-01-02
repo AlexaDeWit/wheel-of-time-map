@@ -1,5 +1,5 @@
 // What the page and the worker that draws up towns say to each other.
-import type { CloseNumbers, CloseOrder, Draughtsman, TownNumbers, TownOrder } from './draft';
+import type { CloseNumbers, CloseOrder, Draughtsman, Named, TownNumbers, TownOrder } from './draft';
 
 export type Order = { town: TownOrder; close?: undefined } | { close: CloseOrder; town?: undefined };
 export type ToWorker = { n: number; order: Order } | { cancel: number } | { drop: number };
@@ -13,6 +13,14 @@ export function* carryOut(by: Draughtsman, { town, close }: Order, known?: Map<n
   return yield* by.close(close);
 }
 
+/** An answer as it goes over: its numbers in one piece of memory, and the shapes it brings in another. The page keeps those
+ *  for good, and they would keep the numbers of a whole city with them. */
+export function packed<T extends Named>({ shapes, ...rest }: T): [T, ArrayBuffer[]] {
+  const [mine, numbers] = inOne(rest);
+  if (!shapes || !Object.keys(shapes).length) return [{ ...mine, shapes } as T, [numbers]];
+  const [theirs, forms] = inOne(shapes);
+  return [{ ...mine, shapes: theirs } as T, [numbers, forms]];
+}
 /** A copy of a message with all its arrays in one piece of memory, which goes over in no time however many they are. */
 export function inOne<T>(message: T): [T, ArrayBuffer] {
   type Numeric = Float32Array | Uint32Array | Int32Array | Int16Array | Uint8Array;
