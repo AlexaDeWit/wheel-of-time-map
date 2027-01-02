@@ -69,7 +69,7 @@ const firstOf = (p: Part, seed: number) => halvings(p.w, p.h, p.d) + (p.late ?? 
 export const LOST = 2 ** -21, STEPS = 4096;
 /** What the card's numbers lose of a place in miles, which is up to half a thousandth of a foot: enough to put the wrong one of
  *  two parts in front for an eye a few feet away. Both ways in one number. */
-const lost = (x: number, z: number) => { const of = (v: number) => Math.min(STEPS - 1, Math.max(0, Math.round(((v - Math.fround(v)) / LOST + 0.5) * STEPS))); return of(x) * STEPS + of(z); };
+export const lost = (x: number, z: number) => { const of = (v: number) => Math.min(STEPS - 1, Math.max(0, Math.round(((v - Math.fround(v)) / LOST + 0.5) * STEPS))); return of(x) * STEPS + of(z); };
 /** Turns parts into numbers, a few at a time. `keys` names a shape and its material, `mats` a material. */
 export function* numberSteps(part: Part[], keys: Names, mats: Names): Generator<void, Numbers> {
   // Near parts come in by size, so what is seen from furthest off goes first.

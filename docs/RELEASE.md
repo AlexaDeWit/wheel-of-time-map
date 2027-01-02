@@ -6,7 +6,7 @@ The map lives at https://alexadewit.github.io/wheel-of-time-map/. Both the site 
 
 It takes two steps, and they are kept apart so that a broken `main` never holds up what was merged before it.
 
-First comes `.github/workflows/check.yml`, which runs on `main` after every merge. It runs every test, bakes the world if anything it is made from has changed, stages the site, and sees that it opens and draws. If that comes out green, this version can go out, and its site is kept for 30 days. When versions are merged faster than the check can run, only the newest waits its turn. Pull requests get a shorter set of checks: see "What GitHub checks" in `BUILD.md`.
+First comes `.github/workflows/check.yml`, which runs on `main` after every merge. It runs every test, bakes the world if anything it is made from has changed, lays out the towns, stages the site, and sees that it opens and draws. If that comes out green, this version can go out, and its site is kept for 30 days. When versions are merged faster than the check can run, only the newest waits its turn. Pull requests get a shorter set of checks: see "What GitHub checks" in `BUILD.md`.
 
 Then comes `.github/workflows/publish.yml`, every night and whenever somebody starts it. It takes the newest version that has passed, writes the release number and the numbers of the notes into its `world.json`, runs the public check on that file again and sends the site out. Nothing is built or baked a second time. If no version has passed since the last release, it does nothing. If newer commits haven't passed, its log says how many, and they can't go out until `check` is mended.
 

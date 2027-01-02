@@ -38,6 +38,9 @@ export interface WorldMeta {
    *  (xMin, yMin) eastward, then north, in base64. `cities`: where the middle of each great city is and the miles
    *  from there to its edge, by place id. */
   relief?: { cell: number; cols: number; unitFt: number; data: string; cities?: Record<string, [x: number, y: number, miles: number]>; /** Points along shores drawn by hand, where a city built its quay: they run smooth. */ quays?: XY[] };
+  /** Towns that are laid out already (tools/towns), by place, then by what the story has made of the place: lookAt() in
+   *  story/towns. The hash in the name of the file, and after a space that of a smaller one for the town seen from far off. */
+  towns?: Record<string, Record<string, string>>;
   areas: Area[];
   spots: Spot[];
   /** Notes for "what's new" from news/, added when the map is published. `at` holds area or place ids; empty is the whole map. */

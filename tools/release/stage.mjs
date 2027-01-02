@@ -45,8 +45,8 @@ export function numberNotes(meta, live, release) {
   each(meta, (key, n) => { n.release = shown.get(key) ?? (key.startsWith('news ') && n.release < release ? n.release : release); });
 }
 
-/** Only these may be on the public site. Images are baked tiles, files that a style pack imports, the picture a shared link shows, or the one for browsers without WebGPU. */
-const ALLOWED = [/^(index|gallery|people|to-build)\.html$/, /^licenses\.txt$/, /^(social-card|still)\.jpg$/, /^assets\/[^/]+\.(js|css|png|svg|woff2)$/, /^world\/world\.json$/, /^world\/packs\/[^/]+\.png$/];
+/** Only these may be on the public site. Towns are laid out ahead, as packed numbers (tools/towns). Images are baked tiles, files that a style pack imports, the picture a shared link shows, or the one for browsers without WebGPU. */
+const ALLOWED = [/^(index|gallery|people|to-build)\.html$/, /^licenses\.txt$/, /^(social-card|still)\.jpg$/, /^assets\/[^/]+\.(js|css|png|svg|woff2)$/, /^world\/world\.json$/, /^world\/packs\/[^/]+\.png$/, /^world\/towns\/[\w-]+\.[0-9a-f]+\.bin$/];
 /** Traces of the private repository, the project or a person. */
 const PRIVATE = [/alexa\s?-?de\s?-?wit/i, /alexandra/i, /[\w.+-]+@(gmail|outlook|hotmail|icloud|proton\w*|yahoo)\.\w+/i, /claude\.ai/i, /\b(cmsg|chan|session|cse)_\w{12,}/,
   // A folder on someone's computer. Inside a web address, "/home/" follows the site's name or another folder.
@@ -63,7 +63,7 @@ export function findPrivate(files) {
   const problems = [];
   for (const [path, bytes] of Object.entries(files)) {
     if (!ALLOWED.some((r) => r.test(path))) problems.push(`${path}: this kind of file is not published`);
-    if (/\.(png|jpg|woff2)$/.test(path) || path === 'licenses.txt') continue; // licence texts name their authors
+    if (/\.(png|jpg|woff2|bin)$/.test(path) || path === 'licenses.txt') continue; // licence texts name their authors
     const text = OWN.reduce((t, own) => t.replaceAll(own, ''), bytes.toString('utf8'));
     for (const r of PRIVATE) { const m = r.exec(text); if (m) problems.push(`${path}: "${m[0]}"`); }
     if (path === 'world/world.json') JSON.parse(text, (key, v) => {
