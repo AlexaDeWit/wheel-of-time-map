@@ -62,7 +62,9 @@ const bearers = Object.keys(ARMS) as Bearer[];
 // All the dyes of one banner have the same `keep`, more than any fold differs. So they all turn plain at one moment, and never cut through each other.
 /** A staff with a round top. */
 const staff = (m: Model, rich: boolean) => m.lathe([[0.42, 0], [0.28, 33], [0.62, 33.3], [0.5, 34]], rich ? 7 : 4, [1, 1.4, 1.5]);
-export const banners: Forms = { 'banner-staff': { size: [1.2, 34, 1.2], stretch: 3, keep: 0.4, fine: (m) => staff(m, true), plain: (m) => staff(m, false) }, ...Object.fromEntries(bearers.flatMap((id) => {
+/** What a banner hangs from: a pole through the top of the cloth, on two arms that go back into the wall. y = 0.3 is its middle. */
+const rod = (m: Model, rich: boolean) => { const r = HUNG[0] / 2; m.at(0.9).beam([-r - 0.4, 0.3, 0.06], [r + 0.4, 0.3, 0.06], 0.24, 0.24, rich); for (const x of [-r - 0.2, r + 0.2]) { m.at(0.7).beam([x, 0.3, 0.1], [x, 0.3, -2.3], 0.18, 0.18, false); if (rich) m.at(1.2).box(x - 0.24, 0.06, -0.14, x + 0.24, 0.54, 0.26); } };
+export const banners: Forms = { 'banner-staff': { size: [1.2, 34, 1.2], stretch: 3, keep: 0.4, fine: (m) => staff(m, true), plain: (m) => staff(m, false) }, 'banner-rod': { size: [HUNG[0] + 1, 0.6, 2.6], stretch: [4, 2, 2], keep: 0.4, fine: (m) => rod(m, true), plain: (m) => rod(m, false) }, ...Object.fromEntries(bearers.flatMap((id) => {
   const arms = armsOf(id), [w, h] = flagOf(id), fly = arms.layers(w, h), hang = arms.layers(...HUNG), alone = trimmed(arms.charge);
   return [
     ...dyesOf(fly).map((d) => [`banner-${id}-${d}`, form([w, h, 2], flag(fly, d, w), [0.03, 0.09], 1.5)] as const),
@@ -94,6 +96,7 @@ export function fly(b: Raise, who: Bearer, x: number, y: number, z: number, high
 export function hang(wall: Raise, who: Bearer, x: number, y: number, z: number, high: number, seen = 4, when?: string): void {
   const k = high / HUNG[1];
   for (const d of dyesOf(armsOf(who).layers(...HUNG))) wall.put(`banner-hung-${who}-${d}`, `sail|${d}`, x, y, z + 0.25, { size: [HUNG[0] * k, high, 0.6], seen, when });
+  wall.put('banner-rod', 'wood', x, y + high - 0.4, z + 0.25, { size: [(HUNG[0] + 1) * k, undefined, undefined], seen, when });
 }
 /** A flag as bare triangles for a model of its own, by dye: its staff at x = 0, its foot at y = 0, `high` feet from edge to edge. Made to be seen from miles off, so its sheets lie further apart. */
 export function cloths(who: Bearer, high: number, near: boolean): { dye: Dye; at: Float32Array }[] {

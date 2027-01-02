@@ -12,6 +12,9 @@ const opening = (w: number, spring: number, rise: number, edge: number, out: num
   plain: (m: Model, tone = 0.36) => m.at(1).plate(arch(w + edge * 2, spring, rise + edge * 1.3, 2), 0, out * 0.4).at(tone).plate(arch(w, spring, rise, 2), out * 0.4, out * 0.4 + 0.08),
 });
 
+/** Two poles for a washing line, with a cleat each. */
+const poles = (m: Model, rich: boolean) => { for (const x of [-3.5, 3.5]) { m.at(0.6).beam([x, -2.6, 1.92], [x, 4.25, 1.92], 0.24, 0.24, rich); if (rich) m.at(0.5).beam([x, 3.2, 1.6], [x, 3.2, 2.24], 0.12); } };
+
 /** Louvered shutters, closed against the sun, in two leaves. */
 const window: Form = {
   size: [4.6, 8.3, 0.6], stretch: [1.35, 2.1, 1.3],
@@ -171,12 +174,14 @@ export const walls: Forms = {
   laundry: {
     size: [7, 4.4, 2.4], stretch: 1.4,
     fine: (m) => {
-      m.at(0.5).beam([-3.5, 4, 1.9], [3.5, 4, 1.9], 0.1).beam([-3, 3.6, 0], [-3, 4, 2], 0.1).beam([3, 3.6, 0], [3, 4, 2], 0.1);
+      m.at(0.5).beam([-3.5, 4, 1.9], [3.5, 4, 1.9], 0.1).beam([-3, 3.4, -0.6], [-3, 4, 2], 0.1).beam([3, 3.4, -0.6], [3, 4, 2], 0.1);
       const things = [[-3.2, 1.5, 3.3], [-1.55, 1.1, 2.1], [-0.3, 1.8, 3.8], [1.7, 1.5, 2.6]];
       things.forEach(([x, w, h], k) => { const n = 3; for (let i = 0; i < n; i++) { const a = x + (i * w) / n, b = a + w / n, z = (c: number) => 1.9 + 0.22 * Math.sin(c * 5 + k), low = 4 - h + 0.2 * chance(k, i), t = 0.82 + 0.3 * chance(k, 7) + 0.07 * (i % 2); m.at(t).quad([a, low, z(a)], [b, low, z(b)], [b, 4, 1.96], [a, 4, 1.96]).at(t * 0.85).quad([b, low, z(b) - 0.02], [a, low, z(a) - 0.02], [a, 4, 1.94], [b, 4, 1.94]); } });
     },
-    plain: (m) => { for (const [x, w, h] of [[-3.2, 1.5, 3.3], [-1.55, 1.1, 2.1], [-0.3, 1.8, 3.8], [1.7, 1.5, 2.6]]) m.at(0.96).quad([x, 4 - h, 1.9], [x + w, 4 - h, 1.9], [x + w, 4, 1.95], [x, 4, 1.95]).at(0.84).quad([x + w, 4 - h, 1.88], [x, 4 - h, 1.88], [x, 4, 1.93], [x + w, 4, 1.93]); m.at(0.5).beam([-3.5, 4, 1.9], [3.5, 4, 1.9], 0.1).beam([-3, 3.6, 0], [-3, 4, 2], 0.1, 0.1, false).beam([3, 3.6, 0], [3, 4, 2], 0.1, 0.1, false); },
+    plain: (m) => { for (const [x, w, h] of [[-3.2, 1.5, 3.3], [-1.55, 1.1, 2.1], [-0.3, 1.8, 3.8], [1.7, 1.5, 2.6]]) m.at(0.96).quad([x, 4 - h, 1.9], [x + w, 4 - h, 1.9], [x + w, 4, 1.95], [x, 4, 1.95]).at(0.84).quad([x + w, 4 - h, 1.88], [x, 4 - h, 1.88], [x, 4, 1.93], [x + w, 4, 1.93]); m.at(0.5).beam([-3.5, 4, 1.9], [3.5, 4, 1.9], 0.1).beam([-3, 3.4, -0.6], [-3, 4, 2], 0.1, 0.1, false).beam([3, 3.4, -0.6], [3, 4, 2], 0.1, 0.1, false); },
   },
+  /** Poles for such a line where no wall is near. They go down far enough for a line that is hung higher. */
+  'laundry-poles': { size: [7, 6.4, 2.4], stretch: [1.4, 1.2, 1.4], keep: 0.8, fine: (m) => poles(m, true), plain: (m) => poles(m, false) },
   /** A stair of solid masonry up the side of a house to its roof, rising towards +x. */
   stair: {
     size: [17, 10, 3.4], stretch: [1.4, 1.5, 1.3],

@@ -18,7 +18,7 @@ import { gateParts } from './gate-parts';
 const tile = pitched(PANTILE, [8, 18, 37]), slate = pitched(SLATES, [8, 18, 37]);
 const FROM_WEST = ['thatch', 'thatch-end', 'boards', 'footing', 'door', 'barn-door', 'window', 'window-small', 'terrace-bank', 'wild-river'] as const;
 /** What the palace has like the great houses of Tarabon: basins, lilies, balustrades, paving in two colours. */
-const FROM_SOUTH = ['basin', 'basin-broken', 'water', 'lilies', 'lily-flowers', 'balustrade', 'checks', 'flight', 'laundry', 'jar'] as const;
+const FROM_SOUTH = ['basin', 'basin-broken', 'water', 'lilies', 'lily-flowers', 'balustrade', 'checks', 'flight', 'laundry', 'laundry-poles', 'jar'] as const;
 
 /** An arch of cut stones from angle 0 to half a turn, standing on (cx ± r, cy). */
 function arch(m: Model, cy: number, r: number, thick: number, z: number, n: number, back = 0) {
@@ -270,10 +270,10 @@ export const parts: Forms = {
     size: [6, 11, 5], stretch: 1.3,
     fine: (m) => {
       m.at(0.6); frame(m, -2.6, 0, 2.6, 7.4, 0.4, 0.4); for (let i = 0; i < 6; i++) m.at(0.92 + 0.14 * chance(i, 77)).slab(-2.2 + i * 0.735 + 0.02, 0.4, 0, -1.465 + i * 0.735 - 0.02, 7, 0.16); for (const y of [1.2, 5.6]) m.at(0.72).slab(-2.2, y, 0.16, 2.2, y + 0.45, 0.28);
-      m.at(0.75).beam([0, 9.6, -0.5], [0, 9.6, 4.8], 0.75, 0.6).beam([0, 7.6, 0.2], [0, 9.3, 2.4], 0.4).at(0.45).lathe([[0, 8.5], [0.4, 8.6], [0.4, 8.85], [0, 8.95]], 8, undefined, 0, 4.2).beam([0.25, 8.7, 4.2], [0.25, 3.4, 4.2], 0.1, 0.1, false).beam([0, 8.6, 4.2], [0, 9.3, 4.2], 0.14).lathe([[0, 2.9], [0.2, 3], [0.2, 3.3], [0, 3.5]], 6, undefined, 0.25, 4.2);
+      m.at(0.75).beam([0, 9.6, -0.5], [0, 9.6, 4.8], 0.75, 0.6).beam([0, 7.6, 0.2], [0, 9.3, 2.4], 0.4); for (const z of [0.4, 4.5]) m.beam([-1.6, 9.8, z], [1.6, 9.8, z], 0.2, 0.2); m.at(0.45).lathe([[0, 8.5], [0.4, 8.6], [0.4, 8.85], [0, 8.95]], 8, undefined, 0, 4.2).beam([0.25, 8.7, 4.2], [0.25, 3.4, 4.2], 0.1, 0.1, false).beam([0, 8.6, 4.2], [0, 9.3, 4.2], 0.14).lathe([[0, 2.9], [0.2, 3], [0.2, 3.3], [0, 3.5]], 6, undefined, 0.25, 4.2);
       for (const s of [-1, 1]) { const q: V[] = [[s * 1.6, 9.7, 5], [s * 1.6, 9.7, 0], [0, 11, 0], [0, 11, 5]]; m.at(0.85); if (s > 0) m.quad(q[0], q[1], q[2], q[3]); else m.quad(q[2], q[1], q[0], q[3]); m.at(0.5); if (s > 0) m.quad(q[2], q[1], q[0], q[3]); else m.quad(q[0], q[1], q[2], q[3]); }
     },
-    plain: (m) => { m.at(0.84).box(-2.5, 0, 0, 2.5, 7.3, 0.2).at(0.75).beam([0, 9.6, 0], [0, 9.6, 4.8], 0.75, 0.6).at(0.8).quad([1.6, 9.7, 5], [1.6, 9.7, 0], [0, 11, 0], [0, 11, 5]).quad([0, 11, 5], [0, 11, 0], [-1.6, 9.7, 0], [-1.6, 9.7, 5]).at(0.45).beam([0.25, 8.9, 4.2], [0.25, 3, 4.2], 0.14, 0.14, false); },
+    plain: (m) => { m.at(0.84).box(-2.5, 0, 0, 2.5, 7.3, 0.2).at(0.75).beam([0, 9.6, -0.5], [0, 9.6, 4.8], 0.75, 0.6).beam([-1.6, 9.8, 2.4], [1.6, 9.8, 2.4], 0.2, 0.2).beam([0, 7.1, 0.1], [0, 9.4, 2.4], 0.4, 0.4, false).at(0.8).quad([1.6, 9.7, 5], [1.6, 9.7, 0], [0, 11, 0], [0, 11, 5]).quad([0, 11, 5], [0, 11, 0], [-1.6, 9.7, 0], [-1.6, 9.7, 5]).at(0.45).beam([0.25, 8.9, 4.2], [0.25, 3, 4.2], 0.14, 0.14, false); },
   },
   /** One bay of an open market hall: brick piers that carry an arch, the same from both sides. */
   'market-arch': {

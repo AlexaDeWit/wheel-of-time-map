@@ -44,7 +44,7 @@ export const plumCourt: Building = {
     // The roof.
     rug(s.left, -10, H - 5.4, CRIMSON, SILK, 0.1, 1.1); rug(s.front, 30, H - 5.4, INDIGO, CREAM, 0.1, 1.1); rug(s.front, 18, H - 5.4, CRIMSON, INDIGO, 0.1, 1.1);
     house.put('lightwell', PLASTER, -8, H + 0.2, 0, { size: [15, undefined, 13], seen: 3 }).put('hatch', 'wood', 20, H + 0.2, -8).put('chimney', PLASTER, 33, H, -16, { size: [4.4, 9, 4.4], seen: 0 }).put('chimney', PLASTER, 26, H, -16, { size: [3.6, 8, 3.6], seen: 0 });
-    for (const z of [6, 12]) house.from(28, H + 0.2, z).put('laundry', 'sail', 0, 2, -1.9, { size: [9, undefined, undefined] });
+    for (const z of [6, 12]) house.from(28, H + 0.2, z).put('laundry', 'sail', 0, 2, -1.9, { size: [9, undefined, undefined] }).put('laundry-poles', 'wood', 0, 2, -1.9, { size: [9, undefined, undefined] });
   },
 };
 

@@ -88,9 +88,9 @@ export const parts: Forms = {
     for (const z of [-0.85, 0.85]) for (let i = 0; i < (rich ? 6 : 2); i++) { const n = rich ? 6 : 2, y = (u: number) => 6.35 - 1.7 * (u - u * u) * 1.1, a = i / n, b = (i + 1) / n; m.at(1).beam([-7.2 + 14.4 * a, y(a), z], [-7.2 + 14.4 * b, y(b), z], 0.07, 0.07, false); }
   }, { stretch: 1.4 }),
   /** What hangs on it, in two dyes. */
-  ...Object.fromEntries([0, 1].map((k) => [k ? 'wash-b' : 'wash', form([13.6, 5.2, 1.9], (m, rich) => {
+  ...Object.fromEntries([0, 1].map((k) => [k ? 'wash-b' : 'wash', form([13.6, 6.2, 1.9], (m, rich) => {
     for (const [line, z] of [[0, -0.85], [1, 0.85]] as const) for (let i = 0; i < 5; i++) if ((i + line) % 2 === k && chance(i, 40 + line) > 0.12) {
-      const w = 1.5 + 0.9 * chance(i, 41 + line), x = -6.3 + i * 2.6 + 0.3 * chance(i, 42), h = 2.1 + 1.7 * chance(i, 43 + line), top = (u: number) => 4.68 - 1.7 * ((v) => v - v * v)((x + u * w + 7.2) / 14.4) * 1.1 + 0.45;
+      const w = 1.5 + 0.9 * chance(i, 41 + line), x = -6.3 + i * 2.6 + 0.3 * chance(i, 42), h = 2.1 + 1.7 * chance(i, 43 + line), top = (u: number) => 6.36 - 1.7 * ((v) => v - v * v)((x + u * w + 7.2) / 14.4) * 1.1; // as the line hangs
       cloth(m, rich ? 6 : 1, rich ? 4 : 1, (u, v) => [x + u * w, top(u) - v * h, z + (rich ? 0.16 * v * Math.sin(u * 9 + i) : 0) + 0.12 * v], (u, v) => 1 + 0.06 * Math.sin(u * 9 + i) * v);
     }
   }, { stretch: 1.4, keep: 0.8 })])),

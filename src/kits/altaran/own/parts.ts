@@ -19,9 +19,9 @@ export const ownParts: Forms = {
   'cloth-lines': {
     size: [16, 8.6, 9], stretch: [1.4, 1.3, 1.4],
     fine: (m) => {
-      for (const x of [-7.6, 7.6]) { for (const z of [-4, 4]) m.at(0.5).beam([x, 0, z], [x, 8.4, z], 0.35); m.beam([x, 8.3, -4.4], [x, 8.3, 4.4], 0.35); }
+      for (const x of [-7.6, 7.6]) { for (const z of [-4, 4]) m.at(0.5).beam([x, -0.6, z], [x, 8.4, z], 0.35); m.beam([x, 8.3, -4.4], [x, 8.3, 4.4], 0.35); } for (let k = 0; k < 4; k++) m.at(0.5).beam([-7.6, 8.32, -3.6 + k * 2.4], [7.6, 8.32, -3.6 + k * 2.4], 0.1, 0.1, false);
       for (let k = 0; k < 4; k++) { const z = -3.6 + k * 2.4, low = 1.6 + (k % 3) * 1.1; for (let i = 0; i < 5; i++) { const x = -7 + i * 2.8, s = i % 2 ? 0.18 : -0.18; m.at(0.9 + 0.08 * (i % 3)).quad([x, low, z + s], [x + 2.8, low, z - s], [x + 2.8, 8.3, z], [x, 8.3, z]).quad([x, low, z + s], [x, 8.3, z], [x + 2.8, 8.3, z], [x + 2.8, low, z - s]); } }
     },
-    plain: (m) => { for (const x of [-7.6, 7.6]) m.at(0.5).beam([x, 0, 4], [x, 8.4, 4], 0.4, 0.4, false).beam([x, 0, -4], [x, 8.4, -4], 0.4, 0.4, false).beam([x, 8.3, -4.4], [x, 8.3, 4.4], 0.35, 0.35, false); for (let k = 0; k < 4; k++) { const z = -3.6 + k * 2.4, y = 1.6 + (k % 3) * 1.1; m.at(0.95).quad([-7, y, z], [7, y, z], [7, 8.3, z], [-7, 8.3, z]).quad([7, y, z], [-7, y, z], [-7, 8.3, z], [7, 8.3, z]); } },
+    plain: (m) => { for (const x of [-7.6, 7.6]) m.at(0.5).beam([x, -0.6, 4], [x, 8.4, 4], 0.4, 0.4, false).beam([x, -0.6, -4], [x, 8.4, -4], 0.4, 0.4, false).beam([x, 8.3, -4.4], [x, 8.3, 4.4], 0.35, 0.35, false); for (let k = 0; k < 4; k++) { const z = -3.6 + k * 2.4, y = 1.6 + (k % 3) * 1.1; m.at(0.95).quad([-7, y, z], [7, y, z], [7, 8.3, z], [-7, 8.3, z]).quad([7, y, z], [-7, y, z], [-7, 8.3, z], [7, 8.3, z]); } },
   },
 };

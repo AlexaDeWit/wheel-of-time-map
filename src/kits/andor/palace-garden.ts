@@ -103,7 +103,7 @@ export function southGarden(p: Raise) {
 export function servants(p: Raise) {
   const s = range(p.from(-300, 0, -412, 0.0), 150, 36, 2, { front: true, back: true, left: true, right: true }, { rise: 10.4 }); s.back.put('door-arched', 'wood', 0, 0, 1, { size: [5.4, 11, undefined], seen: 0 });
   walk(p, [[-418, -436], [-380, -452], [-320, -450], [-240, -452], [-196, -470]], 10, 'yard', GRAVEL, 0.9); ground(p, PAVING, -412, -428, 40, 36, 1);
-  p.from(-300, 0, -470, 0.16).put('laundry', WHITE, -20, 0, 0, { seen: 2 }).put('laundry', WHITE, -12, 0, 0, { seen: 2 }); p.put('firewood', 'wood', -262, 0, -434, { seen: 2 }).put('barrel', 'wood', -350, 0, -434, { seen: 2 }).put('well', 'stone', -330, 0, -466, { seen: 3 });
+  p.from(-300, 0, -470, 0.16).put('laundry', WHITE, -20, 0, 0, { seen: 2 }).put('laundry-poles', 'wood', -20, 0, 0, { seen: 2 }).put('laundry', WHITE, -12, 0, 0, { seen: 2 }).put('laundry-poles', 'wood', -12, 0, 0, { seen: 2 }); p.put('firewood', 'wood', -262, 0, -434, { seen: 2 }).put('barrel', 'wood', -350, 0, -434, { seen: 2 }).put('well', 'stone', -330, 0, -466, { seen: 3 });
   for (const [x, z, h] of [[-366, -350, 30], [-250, -350, 27], [-310, -368, 24], [-440, -376, 28], [-262, -488, 26], [-210, -500, 24], [300, -470, 30], [250, -480, 32], [200, -490, 27], [210, -430, 28]] as const) tree(p, x, z, h, { shade: p.between(0.86, 1.05) });
   for (const x of [-350, -280]) bed(p, x, -378, 11, SUN); run(s.front, 'balustrade', WHITE, [-60, 60], FL, { z: 1.2 });
 }

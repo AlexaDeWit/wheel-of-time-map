@@ -124,14 +124,14 @@ function gear(m: Model, rich: boolean) {
 }
 /** The shafts: lifted against the seat, or let down in front. */
 const shafts = (up: boolean) => (m: Model, rich: boolean) => {
-  const a: V = [7.2, 2.5, 1.5], b: V = up ? [10.9, 12.4, 1.5] : [11.9, 0.3, 1.5];
+  const a: V = [7.2, 2.5, 1.5], b: V = up ? [10.9, 12.4, 1.5] : [11.9, 0.12, 1.5];
   for (const s of [1, -1]) { const p = (v: V): V => [v[0], v[1], s * v[2]]; if (rich) { const mid: V = [(a[0] + b[0]) / 2 + (up ? 0.3 : 0), (a[1] + b[1]) / 2 + 0.25, 1.75]; m.at(0.95).beam(p(a), p(mid), 0.26, 0.26, false).beam(p(mid), p(b), 0.24, 0.22); } else m.at(0.95).beam(p(a), p(b), 0.26, 0.24, false); }
-  const t = 0.16, c: V = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, 0]; m.at(0.85).beam([c[0], c[1], -1.6], [c[0], c[1], 1.6], 0.24, 0.24, false);
+  const t = up ? 0 : 0.16, c: V = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, 0]; m.at(0.85).beam([c[0], c[1], -1.6], [c[0], c[1], 1.6], 0.24, 0.24, false).beam([5.8, 2.55, 0], c, 0.24, 0.24, false); // the bar between them, and the pole to the axle
 };
 const TREADS = 4;
 const steps = (m: Model, rich: boolean) => {
   for (let i = 0; i < TREADS; i++) { const x = -7.5 - i * 0.85, y = FLOOR - 0.45 - i * 0.82; m.at(1 + 0.05 * (i % 2)).box(x - 0.75, y - 0.14, -1.35, x, y, 1.35, rich ? '' : 'rk'); }
-  for (const z of rich ? [-1.3, 1.3] : []) m.at(0.85).beam([-7.1, FLOOR - 0.35, z], [-11, 0, z], 0.5, 0.14);
+  for (const z of rich ? [-1.3, 1.3] : [0]) m.at(0.85).beam([-7.1, FLOOR - 0.35, z], [-11, 0, z], rich ? 0.5 : 0.16, rich ? 0.14 : 2.4, rich);
 };
 function curtains(m: Model, rich: boolean) {
   for (const s of [1, -1]) for (const x of WINDOWS) {
@@ -152,7 +152,7 @@ function door(m: Model, rich: boolean) {
   m.at(0.4).box(x - 0.34, 7.25, 0.85, x - 0.15, 7.5, 1.1);
 }
 /** A tin chimney through the roof, left of the door, under a cap. */
-const stove = (m: Model, n: number) => { const z = -2.1, x = 1.2; m.lathe([[0.55, top(z) - 0.25], [0.34, top(z) + 0.35], [0.3, 13.9], [0.3, 13.9]], n, [0.8, 1, 1], x, z).lathe([[0.62, 13.85], [0.62, 14], [0, 14.7]], n, [0.7, 1.15], x, z); };
+const stove = (m: Model, n: number) => { const z = -2.1, x = 1.2; m.lathe([[0.55, top(z) - 0.25], [0.34, top(z) + 0.35], [0.3, 13.9], [0.3, 13.9]], n, [0.8, 1, 1], x, z).lathe([[0.28, 13.75], [0.62, 13.95], [0, 14.7]], n, [0.6, 1.15], x, z); };
 /** A box for clothes, lashed on. Its back is at z = 0. */
 const trunk = (m: Model, rich: boolean) => {
   m.at(rich ? 1 : 0.88).box(-1.8, 0, 0, 1.8, 1.5, 1.5).at(rich ? 1.1 : 0.98); for (let i = 0; i < (rich ? 4 : 1); i++) { const n = rich ? 4 : 1, p = (t: number): V => [1.8, 1.5 + 0.4 * Math.sin(t * Math.PI), 1.5 - 1.5 * t], a = p(i / n), b = p((i + 1) / n); m.quad([-1.8, a[1], a[2]], a, b, [-1.8, b[1], b[2]]); }

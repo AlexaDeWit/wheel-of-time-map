@@ -1,0 +1,49 @@
+import { afterAll, expect, it } from 'vitest';
+import { allKits } from './all';
+import type { Placed } from './format';
+import { afloat } from './held';
+import { KNOWN } from './held-known';
+import { lane, quartersOf, raiseBuilding } from './plots';
+
+// The roof of a farm well once hung in the air above its posts. Every part has to stand on the ground or touch something that is
+// held up, near by and in the simple form that is seen from afar.
+/** Flowers, fruit and leaves: they hang on stalks too thin to draw. They aren't measured at all, which also saves the time. */
+const SOFT = /wild-|leaf-|meadow|bush|bramble|creeper|-leaves|flowers|roses|-bloom|blossoms|grass|weeds|fruit-|crop-|iris-heads|lilies/;
+/** What may float, each for its own reason. */
+const MAY: readonly RegExp[] = [
+  /:(embers|flame|fire|smoke)/, // sparks and smoke rise
+  /:(mashadar-)/, // a fog
+  /:beast-(pigeon|gull|raven|lake)/, // birds on the wing, and a beast that swims
+  /^war:light-globe$/, // the One Power holds them up
+  /^power:callandor$/, // it hung in the air in the Heart of the Stone (TDR 55)
+  /:(veins|long-surf)$/, // colours laid on a face
+];
+/** A page of flags with no staffs, to compare them on. */
+const SHEET = 'heraldry/banner-all';
+const found = new Set<string>();
+function look(where: string, parts: readonly Placed[]): string[] {
+  const solid = parts.filter((p) => !SOFT.test(p.shape)), bad = new Map<string, string>();
+  for (const plain of [false, true]) for (const f of afloat(solid, plain)) {
+    const { shape } = solid[f.part];
+    if (MAY.some((r) => r.test(shape))) continue;
+    found.add(shape);
+    if (!KNOWN.has(shape) && !bad.has(shape)) bad.set(shape, `${shape} in ${where}${plain ? ', from afar' : ''}: near x ${f.box[0].toFixed(1)}, y ${f.box[1].toFixed(1)}, z ${f.box[2].toFixed(1)}, ${f.gap < 1 ? `${f.gap.toFixed(2)} feet off` : 'nothing near it'}`);
+  }
+  return [...bad.values()];
+}
+
+// In four turns, so that none takes long.
+const TURNS = 4;
+let turns = 0;
+it.each(Array.from({ length: TURNS }, (_, i) => [i]))('holds up every part of every building, turn %i', (turn) => {
+  turns++;
+  expect(allKits.flatMap((kit, i) => (i % TURNS === turn ? [
+    ...kit.buildings.filter((b) => `${kit.id}/${b.id}` !== SHEET).flatMap((b) => look(`${kit.id}/${b.id}`, raiseBuilding(kit, b))),
+    ...quartersOf(kit).flatMap((q) => look(`a lane of ${kit.id}, ${q}`, lane(kit, 200, 7, q))),
+  ] : []))).toEqual([]);
+}, 120_000);
+afterAll(() => {
+  // Only said, not failed: somebody may mend one while another pull request waits.
+  const mended = [...KNOWN].filter((name) => !found.has(name));
+  if (turns === TURNS && mended.length) console.warn(`Mended, so take them out of held-known.ts: ${mended.join(' ')}`);
+});
