@@ -5,10 +5,11 @@
 // replace (`far`) and ease into their own shape, and every detail (`seen`) grows in by its own size on screen.
 // Streets and trodden ground are the land's own: see paint.ts. Same rules as plan.ts: pure and repeatable.
 import { grownTo, kindFor } from './trees';
-import { BRICK, CROPS, DARK, GRASS, GROUND, THATCH } from './kits';
+import { growsIn, LAWN } from '../../core/ways';
+import { BRICK, DARK, THATCH } from './kits';
 import { choose, houseOf, raised } from './dress';
 import { burnt } from '../../kits/burnt';
-import { EAVES, SEEN, THICK, Use, YARD } from './basics';
+import { EAVES, SEEN, Use, YARD } from './basics';
 export { SEEN };
 import type { Home, Part, Town } from './plan';
 import { hashText, seeded } from './random';
@@ -16,8 +17,6 @@ import type { Shape } from './shapes';
 
 /** Feet from the town's centre. */
 export interface Cell { x0: number; z0: number; x1: number; z1: number }
-/** Height of beds and of the water above the land, in feet. */
-export const BED_FT = 0.9;
 
 /** Is a point on a town's floor? */
 export type Floored = (x: number, z: number) => boolean;
@@ -91,31 +90,28 @@ export function* closeUp(town: Town, homes: Home[], floored: Floored, { x0, z0, 
         if (yard >= YARD) { const [rx, rz] = at(u, v - 0.25); add(face, DARK, Use.Wall, rx, rz, h.turn + Math.PI, Math.min(plot, 34), high, deep, 0, dark, { seed, seen: 7, far: { h: h.h, up: 0, mat: DARK, shade: dark } }); }
       }
       if (yard < YARD) continue;
-      // The plot behind: grass, a kitchen garden or bare earth, with a wall, a shed, sometimes a tree.
-      const mid = -h.d / 2 + yard / 2, [yx, yz] = at(u, mid), dice = rng(), ash = !!h.was?.ash, crop = ash ? GROUND : dice < 0.55 ? GRASS : dice < 0.8 ? CROPS[Math.floor(rng() * CROPS.length)] : GROUND;
-      add('strip', crop, Use.Ground, yx, yz, h.turn, plot, BED_FT + 0.2, yard, 0, between(0.82, 1) * (ash ? 0.3 : 1), { seed, far: { h: THICK + 0.6, up: 0, mat: ash ? GROUND : GRASS, shade: h.yard } });
+      // The plot behind, with a wall, a shed, sometimes a tree. The ground itself shows what grows there: see paint.ts.
+      const mid = -h.d / 2 + yard / 2, dice = growsIn(h.yard, i);
       const [wx, wz] = at(u + plot / 2, mid), [bx, bz] = at(u, -h.d / 2);
       add('block', stony, Use.Wall, wx, wz, h.turn, 1.2, 5.5, yard, 0, 0.85, { seen: 5 });
       add('block', stony, Use.Wall, bx, bz, h.turn, plot, 5.5, 1.2, 0, 0.85, { seen: 5 });
       if (rng() < 0.45) {
         const w = Math.min(plot * 0.6, 17), [sx, sz] = at(u - plot * 0.16, -h.d / 2 + 8), own = { seed: rng(), seen: 8 };
         add('body', 'wood', Use.Wall, sx, sz, h.turn, w, 8, 12, 0, 0.9, own); add('gable', h.roof, Use.Wall, sx, sz, h.turn, w, 5, 12, 8, 0.85, own);
-      } else if (dice < 0.55 && rng() < 0.5) tree(...at(u, mid), between(15, 22));
+      } else if (dice < LAWN && !h.was?.ash && rng() < 0.5) tree(...at(u, mid), between(15, 22));
     }
   }
   function tree(x: number, z: number, w: number) {
     const kind = kindFor(rng() < 0.6 ? 'fruit' : 'wild', town.trees, rng()), [wide, tall] = grownTo(kind, w * 1.15, rng());
     add(`tree-${kind}`, 'tree', Use.Wall, x, z, rng() * 6, wide, tall, wide, 0, undefined, { seed: rng(), seen: SEEN });
   }
-  // What is left over between the plots is never waste: kitchen gardens, grass for geese, a tree.
+  // What is left over between the plots is never waste: the ground shows beds there, and here and there stands a tree.
   const BED = 34;
-  if (town.urban) for (let i = Math.ceil(x0 / BED); i * BED < x1; i++) {
+  if (town.beds) for (let i = Math.ceil(x0 / BED); i * BED < x1; i++) {
     yield;
     for (let j = Math.ceil(z0 / BED); j * BED < z1; j++) {
       const x = i * BED, z = j * BED;
       if (!floored(x, z) || town.blocked(x, z) || !town.free(x, z, BED, BED, 0)) continue;
-      const plot = Math.sin(i * 0.9 + 1.7 * Math.sin(j * 0.5)) + Math.cos(j * 0.7), crop = plot > 0.5 ? CROPS[Math.abs(i * 7 + j * 3) % CROPS.length] : GRASS;
-      add('strip', crop, Use.Ground, x, z, 0, BED, BED_FT, BED, 0, between(0.84, 0.98), { seen: BED / 4 });
       if (rng() < 0.16) tree(x + between(-9, 9), z + between(-9, 9), between(18, 30));
     }
   }
