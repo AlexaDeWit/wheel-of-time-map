@@ -2,30 +2,19 @@
 // The books name its parts but not where they lie. What is known of that: the gate leads into the outer courtyard; a smaller
 // court with a fountain lies on the way from there to the Lord's Stable on the north side, which is built into the wall, with a
 // smithy across its yard and the sally gate round the corner; the Dog Gate is at the back. Front is south here.
-import { CROPS, GRASS, GROUND, PAVING, WATER, type Mat } from '../../layers/settlements/kits';
-import type { Building, Raise } from '../format';
+import { GROUND, PAVING, WATER } from '../../layers/settlements/kits';
+import type { Building } from '../format';
+import { Biome } from '../../contracts';
 import { hoardings, lamp, stones, streetLamp } from '../borderland/build';
+import { garden, hall, SHINGLE, VAST } from './halls';
+import { inside } from './keep-rooms';
 import { curtain, flag, gateway, hawkBanner, IRON, parapet, roundTower, squareTower, STEEL, steps } from './forts';
 
 /** The keep's side, how thick its wall is, its walk above the courts, the moat's width and depth, and the square beyond. */
-const W = 440, THICK = 14, WALK = 44, MOAT = 60, DEEP = 30, OUT = 240, IN = W / 2 - THICK, SHINGLE: Mat = 'wood', VAST = 'ashlar-vast';
+const W = 440, THICK = 14, WALK = 44, MOAT = 60, DEEP = 30, OUT = 240, IN = W / 2 - THICK;
 /** Where the bridges lie on each side: how far along it, and half the width of the gap. */
 const WAYS: Partial<Record<'front' | 'back' | 'left' | 'right', readonly [number, number]>> = { front: [0, 11], right: [120, 5.5], back: [0, 3.5] };
 const all = ['front', 'back', 'left', 'right'] as const;
-
-/** A hall of plain stone: tall slits in rows, and a steep roof along its length or battlements. */
-function hall(b: Raise, w: number, d: number, h: number, { rise = 0, rows = [0.3, 0.68], every = 1, sides = all as readonly (typeof all)[number][] } = {}) {
-  const s = b.walls(w, d);
-  b.put('block', 'stone', 0, 0, 0, { size: [w, h, d], seen: 0 });
-  for (const k of sides) {
-    const wide = k === 'front' || k === 'back' ? w : d, n = Math.max(1, Math.round((wide * every) / 66));
-    stones(s[k], 'stone', wide, h - 2, 0, VAST);
-    for (const y of rows) for (let i = 0; i < n; i++) s[k].put('arrowslit-row', 'stone', ((i + 0.5) / n - 0.5) * wide, h * y, 0.2, { size: [wide / n, undefined, undefined], seen: 8 });
-  }
-  if (rise) { b.roof('shingles-great', SHINGLE, { w: w + 1.5, deep: d, rise, up: h, shade: 1.15 }).gables('stone', { w, deep: d, rise, up: h }); for (const k of ['left', 'right'] as const) s[k].put('arrowslit', 'stone', 0, h + rise * 0.3, 0); }
-  else for (const k of all) parapet(s[k], k === 'front' || k === 'back' ? w : d - 4.4, h);
-  return s;
-}
 
 export const keep: Building = {
   id: 'fal-dara-keep', name: 'The keep of Fal Dara', place: 'fal-dara', ground: [1044, 1044], sign: null,
@@ -39,11 +28,13 @@ export const keep: Building = {
     { what: 'The Lord’s Stable, tall and long, is built into the wall on the north side. It keeps horses on two floors, big windows face the yard, and there is a smithy across from it.', basis: 'book', src: [{ book: 'TGH', ch: 2 }] },
     { what: 'At the back is the Dog Gate, where one man on foot can just get through. Trollocs came in and left by it.', basis: 'book', src: [{ book: 'TGH', ch: 3 }, { book: 'TGH', ch: 6 }] },
     { what: 'There is a bell tower, a small court with a fountain, and gardens, among them one below the women’s apartments and Lord Agelmar’s own.', basis: 'book', src: [{ book: 'TGH', ch: 2 }, { book: 'TGH', ch: 5 }] },
+    { what: 'Archers shoot at butts of straw in a yard beside the wall, where fletchers have their stalls.', basis: 'inferred', src: [{ book: 'TGH', ch: 2 }], why: 'Fletchers’ stalls line the outer courtyard, and so many bowmen must practise somewhere. Where the yard lies is a guess.' },
     { what: 'The ground slopes up to the moat on every side.', basis: 'inferred', src: [{ book: 'EotW', ch: 46 }], why: 'The keep stands on the top of a hill.' },
     { what: 'The four towers along the side walls are ten paces across on top. One of them stands for the tower of the sword lessons.', basis: 'guess', why: 'The book does not say where in the keep that tower is.' },
     { what: 'The sally gate and the Dog Gate have narrow bridges of their own.', basis: 'guess', why: 'Both are used in the story, and the moat runs all the way round. How one crosses it there is not told.' },
     { what: 'How large it is, which building stands where, its heights, and its steep shingled roofs.', basis: 'guess', why: 'The books give none of it. The plan puts each place where the walks through the keep in TGH 2 and 3 can happen, and the roofs follow the town’s.' },
   ],
+  inside,
   build(b) {
     // ---------- Outside: the slope, the moat, the bridge ----------
     const lip = W / 2 + MOAT, far = lip + OUT, rim = b.walls(lip * 2, lip * 2), K = b.from(0, DEEP, 0), wall = b.walls(W, W);
@@ -88,10 +79,12 @@ export const keep: Building = {
     for (const s of [-1, 1]) { steps(wall.front.from(0, DEEP, -THICK, Math.PI), s > 0 ? 44 : -44 - WALK * 1.2, 0, WALK); streetLamp(K, s * 24, 190); }
 
     // ---------- The fortress itself ----------
-    const main = K.from(0, 0, -8), front = hall(main, 200, 84, 56, { rise: 0, rows: [0.32, 0.7], sides: ['front', 'back'] });
+    const main = K.from(0, 0, -8), front = hall(main, 200, 84, 56, { rise: 0, rows: [0.32, 0.7], sides: ['front', 'back'], doors: { front: [0, 8.9], back: [-10, 3] } });
     for (const x of [-58, 58]) front.front.put('archers-balcony', 'stone', x, 27, 0);
-    front.front.put('archway', 'stone', 0, 0, -1, { size: [18, 23, undefined] }).put('box', 'stone', 0, 0, -0.9, { size: [13, 18, 0.6], shade: 0.35 });
-    for (const s of [-1, 1]) front.front.put('gate-leaf', IRON, s * 2.7, 0, 0.1, { size: [5.3, 13.5, 0.75], shade: 1.25 });
+    front.front.put('archway', 'stone', 0, 0, -1, { size: [18, 23, undefined] }).put('flat-wall', 'stone', 0, 0, 0.5, { size: [11.4, 17.4, undefined], shade: 0.9 }).put('hall-door', 'wood', 0, 1.1, 0.7, { size: [6.6, 9.6, undefined] });
+    stones(front.front, 'stone', 17.8, 31, 23);
+    main.from(-100, 0, 27, Math.PI / 2).put('archers-balcony', 'stone', 0, 11, 0); // off the infirmary
+    front.back.put('hall-door', 'wood', -10, 1.1, 0.6, { size: [5.2, 8.7, undefined] }).put('steps', 'stone', -10, 0, 0.6, { size: [6, 1.1, 3] }).put('arrowslit', 'stone', -28.4, 56 * 0.32, 0.2);
     front.front.put('steps', 'stone', 0, 0, 0.6, { size: [6.7, 1.1, 3] }); for (const s of [-1, 1]) lamp(front.front, s * 11, 9, 0.2);
     hawkBanner(front.front, 0, 26, 0.5, 1.45);
     main.from(0, 56, -4).put('box', 'stone', 0, 0, 0, { size: [130, 12, 46], seen: 0 }).roof('shingles-great', SHINGLE, { w: 132, deep: 46, rise: 42, up: 12, shade: 1.15 }).gables('stone', { w: 130, deep: 46, rise: 42, up: 12 });
@@ -111,12 +104,20 @@ export const keep: Building = {
     w.back.put('door-strapped', 'wood', 0, 0.2, 0.3); lamp(w.back, 4.5, 6, 0.3);
     for (let i = -3.5; i < 4; i++) w.back.put('hoarding', 'wood', i * 14, 15, 0, { size: [14, undefined, undefined], seen: 8 }); // the long balcony
     w.back.bays('skirt', SHINGLE, 112, 26.3, { size: [undefined, 5, 7.6], shade: 1.1 });
+    const way = K.from(-129, 0, -68.75), over = way.walls(44, 15); // the covered way to them from the great tower
+    way.put('block', 'stone', 0, 0, 0, { size: [44, 37, 15], seen: 0 });
+    for (const k of ['front', 'back'] as const) { stones(over[k], 'stone', 44, 35); parapet(over[k], 44, 37); }
     garden(K.from(-97, 0, -152), 96, 88);
     garden(K.from(-176, 0, 8), 48, 54);
     const court = K.from(8, 0, -112);
     court.put('fountain', 'stone', 0, 0, 0).put('box', WATER, 0, 1.4, 0, { size: [13, 0.5, 13], turn: 0.4, seen: 6, shade: 1.15 });
     for (const [x, z] of [[-17, 0], [17, 0]]) court.from(x, 0, z, Math.PI / 2).put('bench', 'wood', 0, 0, 0);
     hall(K.from(8, 0, -174), 88, 40, 30, { rise: 34, rows: [0.4], every: 0.7, sides: ['front'] });
+
+    // ---------- The archery yard, between the main hall and the wall: five butts, a rail to shoot from, and stalls where fletchers work ----------
+    const yard = K.from(160, 0, -22); yard.put('strip', GROUND, 0, 0.06, 0, { size: [76, 0.1, 88], seen: 2, shade: 1.1 });
+    for (let i = 0; i < 5; i++) yard.put('archery-butt', `leaf|${Biome.Steppe}`, -28 + i * 14, 0, -38, { seen: 2 }); for (const x of [-20, 20]) yard.put('hitchrail', 'wood', x, 0, 36, { seen: 3 });
+    for (const [x, z, turn] of [[33, 2, -Math.PI / 2], [33, 18, -Math.PI / 2]] as const) yard.from(x, 0, z, -turn).put('little-roof', SHINGLE, 0, 7.5, 0, { size: [13, 5, 9], shade: 1.1 }).put('table', 'wood', 0, 0, 1);
 
     const stable = K.from(118, 0, -IN + 19), st = stable.walls(150, 38);
     stable.put('block', 'stone', 0, 0, 0, { size: [150, 30, 38], seen: 0 }).roof('shingles-great', SHINGLE, { w: 152, deep: 38, rise: 34, up: 30, shade: 1.15 }).gables('stone', { w: 150, deep: 38, rise: 34, up: 30 });
@@ -136,13 +137,3 @@ export const keep: Building = {
     dog.put('door-strapped', 'wood', 0, 0.2, 0.3, { size: [3.6, 6.6, undefined], shade: 0.8 }).put('drawbridge', 'wood', 0, -2, 32.5, { size: [4, undefined, 66], shade: 1.1 });
   },
 };
-
-/** Beds and clipped trees round a path: what the women of the keep plant against all that stone. */
-function garden(b: Raise, w: number, d: number) {
-  b.put('box', GRASS, 0, 0, 0, { size: [w, 0.5, d], seen: 0 }).put('strip', PAVING, 0, 0.5, 0, { size: [6, 0.1, d], seen: 4 }).put('strip', PAVING, 0, 0.52, 0, { size: [w, 0.1, 6], seen: 4 });
-  for (const x of [-1, 1]) for (const z of [-1, 1]) {
-    for (let i = d > 60 ? 0 : 1; i < 3; i++) b.put('box', CROPS[(i * 2 + (x > 0 ? 1 : 0)) % CROPS.length], x * (w * 0.27), 0.4, z * (d * 0.12 + i * d * 0.12), { size: [w * 0.36, 1.1 + 0.5 * (i % 2), d * 0.07], seen: 3, shade: 1.1 + 0.15 * i });
-    b.tree(x * w * 0.43, z * d * 0.43, 20, { kind: 'fir' });
-  }
-  b.put('bench', 'wood', 5.5, 0.4, 6, { turn: 0.5 });
-}

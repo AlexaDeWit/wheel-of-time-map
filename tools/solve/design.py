@@ -740,6 +740,10 @@ REGION_FILLS = {
 # Every city of Seanchan without words of its own in FILLS. settlements/named.ts seats the houses.
 BLOOD = [("The two houses of the Blood, and how every house here looks.", "The books say that the Blood rule here, and never describe a house or a palace in Seanchan.", None)]
 FILLS = {
+    "fal-moran": [
+        ("The hill, the streets that bend on their way up, the market square inside each gate, the inner wall, and the whole of the Royal Palace.",
+         "No book describes the city. In many a castle town of Japan the streets turned on their way to the lord’s gate, to slow an enemy down, and Fal Moran does the same here.", None),
+    ],
     "towers-of-midnight": [
         ("Twelve of the towers stand in a ring, with the thirteenth and tallest in the middle. Their height, their shape and the paths between them are ours too.",
          "The books give their number, the rough black marble and the bare plain round them, and say nothing of how they stand.", None),
