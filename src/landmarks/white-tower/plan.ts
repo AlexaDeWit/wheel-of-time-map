@@ -133,7 +133,7 @@ export const groveAt = (angle: number, far: number) => [GROVE.x + GROVE.rx * far
 
 /** Main streets. The plan shows avenues that fan out from the harbours and run from the Tower to the gates. */
 const FORK = [0.12, 1.5], GATE_N = HARBOURS[0].z + HARBOURS[0].r, GATE_S = HARBOURS[1].z - HARBOURS[1].r;
-const STREETS = [
+export const STREETS = [
   [0, GATE_N, 0, -0.4], [0, GATE_N, -0.8, -0.9], [0, GATE_N, 0.55, -0.9], [0, 0.2, ...FORK], [-0.75, 0.55, ...FORK], [0.9, 0.5, ...FORK],
   [...FORK, 0.3, GATE_S], ...BRIDGES.map(({ gate: [x, z] }) => [x, z, Math.sign(x) * 0.3, Math.max(-0.4, Math.min(0.2, z))]),
 ];

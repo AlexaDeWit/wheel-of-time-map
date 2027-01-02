@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { codeOf, emptied, fill, HOLE, MADE, MOST, N, PIT, rounded, SHAPE, thinned, Way, WINDOWS, type Sheet } from './ways';
+import { BEDDED, codeOf, emptied, fill, greenOf, growsIn, HOLE, isBedded, MADE, MOST, N, PIT, plotsOf, rounded, SHAPE, SWEPT, thinned, Way, WINDOWS, type Sheet } from './ways';
 
 const [NEAR, FAR] = WINDOWS, LAP = 21_900;
 const filled = (sheets: Sheet[], corner: [number, number], window: typeof NEAR | typeof FAR = NEAR) => { const out = emptied(window); for (const s = fill(out, corner, window, sheets, LAP); !s.next().done;); return out; };
@@ -23,10 +23,10 @@ it('finds ways on the other side of the seam', () => {
   expect(at(w, 6100, 6000)).toHaveLength(1);
 });
 it('leaves narrow ways out far off, and never lists more than a shader will read', () => {
-  const many = Array.from({ length: 90 }, (_, i) => [0, i, 100, i, 10 + (i % 2) * 40, codeOf(Way.Dirt)]);
-  expect(filled([sheet([1, -1], ...many)], [0, 0], FAR).most).toBe(45);
+  const many = Array.from({ length: 120 }, (_, i) => [0, i, 100, i, 10 + (i % 2) * 40, codeOf(Way.Dirt)]);
+  expect(filled([sheet([1, -1], ...many)], [0, 0], FAR).most).toBe(60);
   const w = filled([sheet([1, -1], ...many)], [0, 0]);
-  expect(w.most).toBe(90);
+  expect(w.most).toBe(120);
   expect(at(w, 6050, 6050)).toHaveLength(MOST);
 });
 it('turns a bend into few stretches that stay on the curve', () => {
@@ -48,4 +48,19 @@ it('hands on how light the stones of a street are, and nothing of it for other w
   const top = ways.find(([, square]) => square)!;
   expect(Math.round(top[0])).toBe(Way.Paved);
   expect(top[0]).toBeLessThan(Way.Paved + 0.5); // or it would count as the next kind of way
+});
+it('hands on what grows in every yard of a row, as the shader reads it', () => {
+  for (const [count, own] of [[1, 0], [7, 0.31], [31, 0.999], [0, 0.5]]) {
+    const w = filled([sheet([0, 0], [100, -100, 900, -100, 40, plotsOf(count, own)])], [-0.1, 0.1]), code = w.shapes[5]; // a float of 32 bits, as on the card
+    expect(Math.round(code)).toBe(Way.Plots);
+    const told = Math.floor((code - Way.Plots) * 16384 + 0.5), seed = told % 256;
+    expect(Math.floor(told / 256)).toBe(count);
+    for (let nth = 0; nth < count; nth++) expect(((seed * 37 + nth * 101 + nth * nth * 29) % 251) / 251).toBe(growsIn(own, nth));
+  }
+  expect(filled([sheet([0, 0], [100, -100, 900, -100, 40, plotsOf(3, 0.5)])], [-0.1, 0.1], FAR).n).toBe(0);
+  const green = filled([sheet([0, 0], [100, -100, 900, -100, 256, greenOf(0.75)])], [-0.1, 0.1]).shapes[5];
+  expect(Math.round(green)).toBe(Way.Green);
+  expect((green - Way.Green) * 2).toBe(0.75);
+  expect(filled([sheet([0, 0], [100, -100, 900, -100, 40, codeOf(Way.Trodden) + SWEPT], [100, -100, 900, -100, 40, codeOf(Way.Trodden) + BEDDED])], [-0.1, 0.1], FAR).n).toBe(1);
+  expect([codeOf(Way.Trodden) + SWEPT, codeOf(Way.Trodden) + BEDDED, codeOf(Way.Trodden), plotsOf(9, 0.9), codeOf(Way.Paved, { stone: 0.5 })].map(isBedded)).toEqual([false, true, false, false, false]);
 });
