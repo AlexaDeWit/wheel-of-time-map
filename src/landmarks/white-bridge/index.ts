@@ -4,14 +4,15 @@
 // height and the pattern of the webbing. From afar it is drawn thicker than it is, or it would be thinner than a thread.
 import { Vector3 } from 'three/webgpu';
 import { at, bar, block, Kit, mix, type PlacedLandmark } from '../kit';
+import { HALF, whiteBridge as plan } from './plan';
 
-const HALF = 2_100, RISE = 270;
+const RISE = 270;
 /** Height of the deck, t from -1 (west bank) to 1 (east bank). */
 const deckFt = (t: number) => 26 + RISE * (1 - t * t);
 const line = (n: number, f: (t: number) => Vector3) => Array.from({ length: n + 1 }, (_, i) => f(mix(-1, 1, i / n)));
 
 const whiteBridge: PlacedLandmark = {
-  id: 'white-bridge', placeId: 'whitebridge', sizeFt: 2 * HALF + 900, levelOverFt: HALF, river: 'span', spanFt: 3_400,
+  ...plan, levelOverFt: HALF,
   *build(level, style, rich = false) {
     const kit = new Kit(), n = [rich ? 96 : 48, 24, 10][level];
     const DECK = [70, 200, 420][level], stout = [1, 3, 5][level];

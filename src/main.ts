@@ -60,6 +60,9 @@ function startOver() {
   go();
 }
 
+// A tab left open over a publish asks for files that are gone.
+addEventListener('vite:preloadError', () => tell('Part of the map could not load. There may be a newer version.', true));
+
 // ?record measures how smoothly the map moves on this device. It has to listen in before the map starts.
 const asked = new URLSearchParams(location.search).get('record'), recorder = asked === null ? null : await import('./recorder');
 recorder?.install();

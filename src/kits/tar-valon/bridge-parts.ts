@@ -26,7 +26,12 @@ export function baysFor(long: number): number[] {
 type P = readonly [x: number, v: number];
 /** Openwork: thin stone along lines drawn on a sheet that leans by `slope`. v is measured from the roadway. */
 function lace(m: Model, slope: number, rich: boolean) {
-  const at = (x: number, v: number): V => [x, DROP + v + slope * x, 0], rod = (a: P, b: P, t: number, deep = t) => m.beam(at(...a), at(...b), t, deep, false);
+  /** From afar, the same lines cut flat, for each side: a bridge has hundreds of bays. */
+  const strip = (a: P, b: P, t: number) => {
+    const [ax, ay] = at(...a), [bx, by] = at(...b), k = t / 2 / Math.hypot(bx - ax, by - ay), u = (ay - by) * k, w = (bx - ax) * k, q = (z: number): V[] => [[ax - u, ay - w, z], [bx - u, by - w, z], [bx + u, by + w, z], [ax + u, ay + w, z]];
+    const [f, g] = [q(0.6), q(-0.6)]; return m.quad(f[0], f[1], f[2], f[3]).quad(g[3], g[2], g[1], g[0]);
+  };
+  const at = (x: number, v: number): V => [x, DROP + v + slope * x, 0], rod = (a: P, b: P, t: number, deep = t) => (rich ? m.beam(at(...a), at(...b), t, deep, false) : strip(a, b, t));
   const line = (p: readonly P[], t: number, deep = t) => { for (let i = 1; i < p.length; i++) rod(p[i - 1], p[i], t, deep); };
   const ring = (x: number, v: number, r: number, n: number, t: number) => line(Array.from({ length: n + 1 }, (_, i): P => [x + r * Math.sin((i / n) * TAU), v + r * Math.cos((i / n) * TAU)]), t);
   const H = BAY / 2, bar = (v: number, high: number, deep: number) => m.beam(at(-H, v), at(H, v), high, deep, false);
@@ -55,7 +60,11 @@ function deck(m: Model, slope: number, rich: boolean) {
   m.at(0.62).quad([-H, y(-H, -3), -Z], [H, y(H, -3), -Z], [H, y(H, -3), Z], [-H, y(-H, -3), Z]);
   if (rich) for (const s of [-1, 1]) m.at(1).beam([-H, y(-H, 0.4), s * 30.4], [H, y(H, 0.4), s * 30.4], 0.9, 1.2, false); // kerbs
   const n = rich ? 8 : 3, under = (k: number) => -5 - 20 * Math.abs((2 * k) / n - 1) ** 2;
-  for (const x of rich ? [-20, -10, 0, 10, 20] : [-20, 0, 20]) for (let k = 0; k < n; k++) m.at(0.86).beam([x, y(x, under(k)), -Z + (k * 2 * Z) / n], [x, y(x, under(k + 1)), -Z + ((k + 1) * 2 * Z) / n], rich ? 1.6 : 2.2, rich ? 1.4 : 2, false);
+  if (!rich) { // the ribs as they look from the side and from below, which is all that shows from afar
+    for (const x of [-20, 0, 20]) for (let k = 0; k < n; k++) { const z0 = -Z + (k * 2 * Z) / n, z1 = z0 + (2 * Z) / n, a = y(x, under(k)), b = y(x, under(k + 1)); for (const s of [1, -1]) { const q: V[] = [[x + s, a - 1, z0], [x + s, b - 1, z1], [x + s, b + 1, z1], [x + s, a + 1, z0]]; m.at(0.86); if (s < 0) m.quad(q[0], q[1], q[2], q[3]); else m.quad(q[3], q[2], q[1], q[0]); } }
+    return;
+  }
+  for (const x of [-20, -10, 0, 10, 20]) for (let k = 0; k < n; k++) m.at(0.86).beam([x, y(x, under(k)), -Z + (k * 2 * Z) / n], [x, y(x, under(k + 1)), -Z + ((k + 1) * 2 * Z) / n], 1.6, 1.4, false);
 }
 const far = half(BAYS);
 /** Half a bridge in one piece, its foot at -x, for miles away. Simpler still, its lace closes up to a pale ribbon. */
@@ -117,11 +126,11 @@ function crown(m: Model, rich: boolean) {
 function veins(m: Model, rich: boolean) {
   const W = 76, H = 60;
   for (let i = 0; i < 15; i++) {
-    let x = (chance(i, 301) - 0.5) * (W - 14), y = H * (0.45 + 0.52 * chance(i, 302)); const n = rich ? 9 : 3, step = (H * (0.3 + 0.4 * chance(i, 303))) / n, lean = 3.4 * (chance(i, 304) - 0.35), thick = (rich ? 0.55 : 0.6) * (0.6 + chance(i, 305));
-    for (let k = 0; k < n && y - step > 0.5; k++) {
-      const u = x + ((lean + 2.6 * (chance(i * 7 + k, 306) - 0.5)) * 9) / n, w = (q: number) => thick * (0.25 + Math.sin((Math.PI * (q + 0.4)) / (n + 0.8)));
-      m.at(1 + 0.25 * chance(i, k + 307)).quad([u - w(k + 1), y - step, 0.1], [u + w(k + 1), y - step, 0.1], [x + w(k), y, 0.1], [x - w(k), y, 0.1]); x = Math.max(-W / 2 + 2, Math.min(W / 2 - 2, u)); y -= step;
-    }
+    let x = (chance(i, 301) - 0.5) * (W - 14), y = H * (0.45 + 0.52 * chance(i, 302)); const n = 9, step = (H * (0.3 + 0.4 * chance(i, 303))) / n, lean = 3.4 * (chance(i, 304) - 0.35), thick = 0.55 * (0.6 + chance(i, 305));
+    const w = (q: number) => thick * (0.25 + Math.sin((Math.PI * (q + 0.4)) / (n + 0.8))), path: [number, number, number][] = [[x, y, w(0)]];
+    for (let k = 0; k < n && y - step > 0.5; k++) { x = Math.max(-W / 2 + 2, Math.min(W / 2 - 2, x + lean + 2.6 * (chance(i * 7 + k, 306) - 0.5))); y -= step; path.push([x, y, w(k + 1)]); }
+    const some = rich ? path : path.filter((_, k) => k % 3 === 0 || k === path.length - 1);
+    for (let k = 1; k < some.length; k++) { const [x0, y0, w0] = some[k - 1], [x1, y1, w1] = some[k]; m.at(1 + 0.25 * chance(i, k + 306)).quad([x1 - w1, y1, 0.1], [x1 + w1, y1, 0.1], [x0 + w0, y0, 0.1], [x0 - w0, y0, 0.1]); }
   }
 }
 

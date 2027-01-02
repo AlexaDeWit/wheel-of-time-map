@@ -1,0 +1,121 @@
+// The side streets of a great city that grew without a plan: quarters that each have their own direction and their own closeness,
+// like pieces of a quilt. And the streets of a hill town, which wind up round its top. Pure, like plan.ts. Feet from the
+// town's middle, x east and z south.
+import { Way } from '../../core/ways';
+import { PAVING } from './kits';
+import { Use, type P2 } from './basics';
+import type { Builder, Street } from './plan';
+
+const TAU = Math.PI * 2;
+/** About how wide a quarter is. */
+const QUARTER = 2500;
+
+/** Ground without houses: all within `r` feet of a line from `a` to `b`. */
+export interface Park { a: P2; b: P2; r: number }
+export const inPark = ({ a: [ax, az], b: [bx, bz], r }: Park, x: number, z: number, more = 0) => {
+  const dx = bx - ax, dz = bz - az, t = Math.min(1, Math.max(0, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)));
+  return Math.hypot(x - ax - t * dx, z - az - t * dz) < r + more;
+};
+
+/** The part of a polygon on the near side of the line halfway between its own seed and another. */
+function nearer(shape: P2[], [ax, az]: P2, [bx, bz]: P2, side: number, sides: number[]): [P2[], number[]] {
+  const nx = bx - ax, nz = bz - az, most = (bx * bx + bz * bz - ax * ax - az * az) / 2, out: P2[] = [], from: number[] = [];
+  const over = ([x, z]: P2) => x * nx + z * nz - most;
+  shape.forEach((p, i) => {
+    const q = shape[(i + 1) % shape.length], u = over(p), v = over(q);
+    if (u <= 0) { out.push(p); from.push(sides[i]); }
+    if (u <= 0 !== v <= 0) { const t = u / (u - v); out.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]); from.push(u <= 0 ? side : sides[i]); }
+  });
+  return [out, from];
+}
+
+export interface Quilted { streets: Street[]; parks: Park[] }
+/** Streets for all the ground that `within` allows, out to `reach`. `loose` is 0 where the city is most crowded and 1 where it is least. */
+export function* quilt(b: Builder, reach: number, within: (x: number, z: number) => boolean, loose: (x: number, z: number) => number): Generator<void, Quilted> {
+  const { rng } = b, n = Math.ceil(reach / QUARTER) + 1, seeds = new Map<string, P2>(), streets: Street[] = [], parks: Park[] = [], p = Array.from({ length: 4 }, () => rng() * TAU);
+  for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) seeds.set(`${i}/${j}`, [(i + 0.5 * (j & 1) + b.between(-0.36, 0.36)) * QUARTER, (j + b.between(-0.36, 0.36)) * QUARTER]);
+  /** Nothing runs quite straight, and neighbours bend alike. */
+  const bent = ([x, z]: P2): P2 => [x + 150 * Math.sin(z / 1700 + p[0]) + 60 * Math.sin((x + z) / 900 + p[1]), z + 150 * Math.sin(x / 1900 + p[2]) + 60 * Math.sin((x - z) / 1000 + p[3])];
+  const lay = (a: P2, c: P2, width: number, deep: number, bare: number) => {
+    const steps = Math.max(2, Math.ceil(Math.hypot(c[0] - a[0], c[1] - a[1]) / 110));
+    let run: P2[] = [];
+    const end = () => { if (run.length > 1) streets.push({ pts: run, width, canal: false, way: Way.Paved, deep, bare }); run = []; };
+    for (let i = 0; i <= steps; i++) { const q = bent([a[0] + ((c[0] - a[0]) * i) / steps, a[1] + ((c[1] - a[1]) * i) / steps]); if (within(...q) && !b.set.blocked(...q)) run.push(q); else end(); }
+    end();
+  };
+  for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) {
+    const seed = seeds.get(`${i}/${j}`)!, turn = rng() * Math.PI, dice = rng(), far = b.between(0.25, 0.75);
+    if (!within(...bent(seed)) && ![0, 1, 2, 3, 4, 5].some((k) => within(...bent([seed[0] + 1100 * Math.cos(k), seed[1] + 1100 * Math.sin(k)])))) continue;
+    yield;
+    let shape: P2[] = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]): P2 => [seed[0] + u * 2 * QUARTER, seed[1] + v * 2 * QUARTER]), sides = [-1, -1, -1, -1];
+    for (let u = -2; u <= 2; u++) for (let v = -2; v <= 2; v++) { const other = (u || v) && seeds.get(`${i + u}/${j + v}`); if (other) [shape, sides] = nearer(shape, seed, other, (i + u + n) * 1000 + j + v + n, sides); }
+    const roomy = Math.min(1, Math.max(0, loose(...bent(seed)))), space = 280 + 420 * roomy, deep = Math.min(190, (space - 20) / 2 - 8), bare = 0.14 + 0.66 * roomy;
+    shape.forEach((a, k) => { if (sides[k] > (i + n) * 1000 + j + n || sides[k] < 0) lay(a, shape[(k + 1) % shape.length], 34, deep, bare * 0.7); });
+    const mid = bent(seed);
+    if (dice < 0.07 && roomy > 0.25 && within(...mid)) { // a park takes the heart of some quarters
+      const long = b.between(200, 420);
+      const wide = b.between(300, 430), along: P2 = [long * Math.cos(turn), long * Math.sin(turn)];
+      if (b.ground.free(...mid, 2 * (long + wide), 2 * wide, turn)) parks.push({ a: [mid[0] - along[0], mid[1] - along[1]], b: [mid[0] + along[0], mid[1] + along[1]], r: wide });
+    } else if (dice < 0.22 && within(...mid) && b.ground.free(...mid, 240, 190, turn)) { // and a market square others
+      b.add('strip', PAVING, Use.Ground, ...mid, turn || 0.01, 230, 1, 180, 0, 1);
+      b.ground.take(...mid, 230, 180, turn);
+    }
+    const c = Math.cos(turn), s = Math.sin(turn), along = shape.map(([x, z]) => x * c + z * s), across = shape.map(([x, z]) => z * c - x * s), lo = Math.min(...across), hi = Math.max(...across);
+    let last: [from: number, to: number, at: number] | undefined;
+    for (let v = lo + space * far; v < hi; v += space) {
+      const cuts = shape.flatMap((_, k) => { const m = (k + 1) % shape.length, d = across[m] - across[k]; return across[k] < v !== across[m] < v ? [along[k] + ((along[m] - along[k]) * (v - across[k])) / d] : []; }).sort((x, y) => x - y);
+      if (cuts.length < 2) continue;
+      const at = (u: number, w: number): P2 => [u * c - w * s, u * s + w * c], [from, to] = cuts;
+      lay(at(from, v), at(to, v), 20, deep, bare);
+      // Lanes through to the next street, never in line with each other.
+      if (last) for (let u = Math.max(from, last[0]) + b.between(150, 600); u < Math.min(to, last[1]) - 120; u += b.between(450, 900) + 500 * roomy) lay(at(u, last[2]), at(u, v), 16, deep, Math.min(0.9, bare * 1.35));
+      last = [from, to, v];
+    }
+  }
+  return { streets, parks };
+}
+
+/** Streets that wind from a wall up to the top, all the same way round, with others that follow the hill between them. `out` and
+ *  `top` are how far from the middle they begin and end, along x, and `squash` is how much less far along z. */
+export function* spiral(b: Builder, out: number, top: number, squash: number, within: (x: number, z: number) => boolean): Generator<void, Street[]> {
+  const streets: Street[] = [], ARMS = 9, p = [b.rng() * TAU, b.rng() * TAU];
+  /** The hill is not quite round, and less so farther down. */
+  const at = (r: number, a: number): P2 => { const k = Math.min(1, (r - top) / (out - top)), q = r * (1 + 0.07 * k * (1 - k) * 4 * Math.sin(3 * a + p[0])); return [q * Math.cos(a), q * Math.sin(a) * (1 + (squash - 1) * k)]; };
+  const cut = (pts: P2[], width: number, deep: number, gap: number) => {
+    let run: P2[] = [];
+    const end = () => { if (run.length > 2) { streets.push({ pts: run, width, canal: false, way: Way.Paved, deep, gap }); if (width >= 30) b.lane(run, width + 130, Way.Trodden); } run = []; };
+    for (const q of pts) if (within(...q) && !b.set.blocked(...q)) run.push(q); else end();
+    end();
+  };
+  for (let k = 0; k < ARMS; k++) {
+    yield;
+    const from = (k + b.between(-0.2, 0.2)) / ARMS * TAU, pts: P2[] = [];
+    for (let r = out, a = from; r > top; ) { pts.push(at(r, a)); const step = 110; a += (step * 0.86) / r; r -= step * 0.51; }
+    cut(pts, 30, 140, 8);
+  }
+  for (let r = top + 120; r < out; r += b.between(430, 620)) {
+    yield;
+    const n = Math.round((r * TAU) / 110), ring = Array.from({ length: n + 1 }, (_, i) => at(r, (i / n) * TAU + p[1]));
+    for (let i = 0; i < n;) { const run = Math.round(b.between(0.08, 0.24) * n); cut(ring.slice(i, i + run + 1), 20, 140, 8); i += run + Math.round(b.between(0, 0.08) * n); }
+  }
+  return streets;
+}
+
+/** The runs of these streets that are in no park. */
+export const outside = (streets: readonly Street[], parks: readonly Park[]) => streets.flatMap((s) => {
+  const runs: P2[][] = [[]];
+  for (const p of s.pts) if (!parks.some((k) => inPark(k, ...p, s.width / 2))) runs[runs.length - 1].push(p); else if (runs[runs.length - 1].length) runs.push([]);
+  return runs.filter((pts) => pts.length > 1).map((pts) => ({ ...s, pts }));
+});
+/** Grass on both sides of a path, and trees. */
+export function* plant(b: Builder, parks: readonly Park[], sight: (x: number, z: number) => number): Generator<void, void> {
+  for (const { a, b: z, r } of parks) {
+    yield;
+    const turn = Math.atan2(z[1] - a[1], z[0] - a[0]), far = Math.hypot(z[0] - a[0], z[1] - a[1]) / 2 + r, nx = -Math.sin(turn), nz = Math.cos(turn), mid: P2 = [(a[0] + z[0]) / 2, (a[1] + z[1]) / 2];
+    for (const side of [-1, 1]) { const o = side * (r / 2 + 5); b.lane([[a[0] + o * nx, a[1] + o * nz], [z[0] + o * nx, z[1] + o * nz]], r - 10, Way.Grass, true); }
+    for (let i = 0; i < (r * far) / 2600; i++) {
+      const u = b.between(-far, far), v = b.between(-r, r), x = mid[0] + u * Math.cos(turn) + v * nx, y = mid[1] + u * Math.sin(turn) + v * nz;
+      if (Math.abs(v) > 24 && inPark({ a, b: z, r }, x, y, -40) && !b.set.blocked(x, y) && sight(x, y) > 60) b.tree(Use.Field, x, y, b.between(28, 50));
+    }
+  }
+}

@@ -13,6 +13,7 @@ import { palace } from './palace';
 import { parts } from './parts';
 import { road } from './road';
 import { towns } from './towns';
+import { waygateShop } from './waygate-shop';
 
-const kit: CultureKit = { id: 'andor', name: 'Andor', people: 'andoran', lasts: ['stone', 'whitestone', BRICK], parts, houses: [...houses, ...northHouses], buildings: [...inCaemlyn, ...cityInns, ...road, ...towns, ...country, ...inBaerlon, manor, gate, origan, palace] };
+const kit: CultureKit = { id: 'andor', name: 'Andor', people: 'andoran', lasts: ['stone', 'whitestone', BRICK], parts, houses: [...houses, ...northHouses], buildings: [...inCaemlyn, ...cityInns, ...road, ...towns, ...country, ...inBaerlon, manor, gate, origan, palace, waygateShop] };
 export default kit;

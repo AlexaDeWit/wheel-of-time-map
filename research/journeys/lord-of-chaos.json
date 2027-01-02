@@ -66,7 +66,7 @@
   ]},
   {"id": "loc-band-south", "name": "The Band of the Red Hand marches for Tear", "book": "LoC", "order": 1, "who": ["Mat", "Nalesean", "Talmanes", "Olver", "the Band of the Red Hand, six thousand men"], "stops": [
    {"at": "maerone", "what": "They leave at dawn, half on foot, for everyone to see. Mat wants thirty-five miles a day.", "basis": "book", "src": [{"book": "LoC", "ch": 5}]},
-   {"near": ["maerone-tear-road"], "by": "foot", "days": [11, 11], "after": "about halfway to Tear, or a little better; forty-five miles on their best day", "what": "In the hills beside the Erinin they come on murdered Tinkers, and that night Aiel get in among the tents.", "basis": "book", "src": [{"book": "LoC", "ch": 22}]},
+   {"near": ["maerone-tear-road"], "by": "foot", "days": [11, 11], "after": "about halfway to Tear, or a little better; forty-five miles on their best day", "what": "In the hills beside the Erinin they come on a murdered band of the Traveling People, and that night Aiel get in among the tents.", "basis": "book", "src": [{"book": "LoC", "ch": 22}]},
    {"near": ["tear-city"], "by": "foot", "days": [3, 10], "reckoned": "Halfway took eleven days, and Mat is still a few days short of Tear.", "after": "a few more days and he would have been in Tear", "what": "Rand comes to Mat’s tent at night with Aviendha, and asks him to fetch Elayne from Salidar.", "basis": "inferred", "why": "The days are ours. The book doesn’t count them.", "src": [{"book": "LoC", "ch": 33}]}
   ]},
   {"id": "loc-band-to-salidar", "name": "Mat is sent to fetch Elayne", "book": "LoC", "order": 2, "from": "loc-band-south", "who": ["Mat", "Aviendha", "Nalesean", "Talmanes", "Olver", "the Band of the Red Hand"], "stops": [

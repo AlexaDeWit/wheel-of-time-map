@@ -1,4 +1,4 @@
-// A little house on wheels, as the Tinkers live in and showfolk too. It points to +x, with its door and steps at -x. Every
+// A little house on wheels, as the Tuatha'an live in and showfolk too. It points to +x, with its door and steps at -x. Every
 // piece is modelled where it belongs on the wagon, so all go in one place and at one size, each in a paint of its own.
 import type { Form, Forms } from '../format';
 import { chance, type Model, type V } from '../model';

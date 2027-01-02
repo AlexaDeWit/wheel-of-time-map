@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Place } from '../../contracts';
 import { allFolk } from '../../people/folk';
+import { at as when } from '../../story/when';
 import { planTown } from '../settlements/plan';
 import { Walkable } from '../settlements/spot';
 import { atDoor, peopled, standOf, stretches, type Stand, type Walker } from './rounds';
@@ -51,6 +52,9 @@ it.each(['city', 'town', 'village'])('keeps everybody in a %s out of its houses'
 it('dresses everybody in something that is worn there', () => {
   expect(folkOf(place('city', 'tairen'))).toBe('tear');
   expect(folkOf({ ...place('city'), status: 'ruined' })).toBeUndefined();
+  // Sidon burns in TDR 33.
+  expect(folkOf({ ...place('village', 'altaran'), id: 'sidon' }, when('TDR', 32))).toBe('altara');
+  expect(folkOf({ ...place('village', 'altaran'), id: 'sidon' }, when('TDR', 33))).toBeUndefined();
   for (const folk of allFolk) for (const size of ['city', 'town', 'village'] as const) {
     const looks = folk.looks.filter((l) => meets(l, size));
     expect(looks.some((l) => l.moves.includes('walk')) && looks.some((l) => l.moves.includes('stand')), `${folk.id} in a ${size}`).toBe(true);

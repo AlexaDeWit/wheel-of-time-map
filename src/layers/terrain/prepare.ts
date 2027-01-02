@@ -4,6 +4,7 @@
 // Every tile here agrees exactly with its neighbours along shared edges and in the border. Anything added
 // must therefore be a function of world position and of samples that both neighbours hold.
 import { Biome, FEET_PER_MILE, TILE_SAMPLES } from '../../contracts';
+import { raisedFt, type Raised } from '../../core/hills';
 import { levelled, padsIn, type Pad } from '../../core/pad';
 import { canPlough, levelEnough, Tilth, type Farmed } from '../../farmland/tilth';
 import { bed } from './beds';
@@ -24,6 +25,8 @@ export interface Job {
   plain: boolean;
   /** Ground to make level, of the whole map or only what touches this tile. */
   pads?: Pad[];
+  /** Hills under towns that reach into this tile, from hillsNear(). */
+  hills?: Raised[];
   /** Rivers and lake shores near the tile, from Channels.near(). */
   channels?: Water;
   /** How hilly the country round the tile is, from ReliefMap.near(). */
@@ -257,6 +260,12 @@ export function prepare(job: Job): Prepared {
   if (job.roads) {
     d.rawFt = d.heightFt;
     d.heightFt = bed(id, job.roads, d.heightFt);
+  }
+
+  if (job.hills?.length) {
+    const s = tileSize(id.z) / CELLS, raw = d.heightFt, out = d.heightFt = new Float32Array(N * N);
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) out[r * N + c] = raisedFt(job.hills, id.tx * tileSize(id.z) + (c - 1) * s, (id.ty + 1) * tileSize(id.z) - (r - 1) * s, raw[r * N + c]);
+    d.rawFt ??= raw;
   }
 
   const pads = padsIn(job.pads ?? [], id);

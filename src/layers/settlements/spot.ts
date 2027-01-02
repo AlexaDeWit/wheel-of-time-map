@@ -75,7 +75,7 @@ export function* walkSteps(town: Town): Generator<void, Walk> {
     for (const p of rounded(st.pts)) if (town.blocked(p[0], p[1]) || town.floored?.(p[0], p[1]) === false) end(); else run.push(p);
     end();
   }
-  if (!town.urban) for (const h of town.homes) doors.push(h.x - (h.d / 2) * Math.sin(h.turn), h.z + (h.d / 2) * Math.cos(h.turn), h.turn);
+  if (!town.urban) for (const h of town.homes) if (!h.was) doors.push(h.x - (h.d / 2) * Math.sin(h.turn), h.z + (h.d / 2) * Math.cos(h.turn), h.turn);
   return { solid, grid: [i0, j0, wide, deep], from, held, open: new Float32Array(open), stand: town.stand, ways: new Float32Array(ways), doors: new Float32Array(doors) };
 }
 

@@ -1,6 +1,6 @@
 // Malkier's own parts. From the books: seven towers that brushed the clouds, now jagged like hills (TGH 23, EotW 48), a city
 // threaded with lakes, the Golden Crane, and a huge thing in the water (EotW 48). Every shape here is ours.
-import { bar, cut, disc, type P, type Piece } from '../andor/emblems';
+import { type P } from '../andor/emblems';
 import { borderland } from '../borderland/parts';
 import type { Form, Forms } from '../format';
 import { parts as kandor } from '../kandori/parts';
@@ -84,20 +84,6 @@ const beast = (m: Model, rich: boolean) => {
   m.at(1.25).lathe([[1.5, 25.5], [1.1, 27.5], [0, 33]], rich ? 8 : 5, undefined, 40.6, 0);
 };
 
-// ---------- The Golden Crane ----------
-const turn = (points: readonly P[], k: number): P[] => points.map(([x, y]): P => [x * k, y * k]);
-const big = (k: number, w: number, h: number, ...pieces: Piece[]): Form => ({ ...cut(...pieces.map(([t, points, out = 0.1]): Piece => [t, turn(points, k), out * 2])), size: [w * k, h * k, 0.3], stretch: 2.2 });
-/** A crane in flight to the left: neck and legs stretched, one wing raised and one lowered. */
-const crane = big(2, 3.4, 2.9,
-  [1, [[-0.75, 1.3], [-0.3, 1.16], [0.35, 1.2], [0.75, 1.36], [0.3, 1.52], [-0.35, 1.52]], 0.13], // body
-  [1.05, bar([-0.6, 1.4], [-1.25, 1.72], 0.13, 0.17)], [1.1, disc(-1.3, 1.75, 0.13, 8)], [0.9, [[-1.38, 1.82], [-1.7, 1.68], [-1.36, 1.69]]],
-  [0.95, bar([0.6, 1.36], [1.68, 1.18], 0.05)], [0.95, bar([0.6, 1.3], [1.6, 1.04], 0.05)],
-  ...[0, 1, 2, 3].map((i): Piece => [1.02 + 0.07 * (i % 2), [[-0.28 + i * 0.16, 1.42], [-0.05 + i * 0.16, 1.42], [0.34 + i * 0.3, 2.84 - i * 0.24], [0.16 + i * 0.26, 2.8 - i * 0.26]], 0.1 + 0.015 * i]),
-  ...[0, 1, 2, 3].map((i): Piece => [0.86 + 0.07 * (i % 2), [[-0.05 + i * 0.15, 1.28], [-0.26 + i * 0.15, 1.28], [0.02 + i * 0.26, 0.12 + i * 0.2], [0.2 + i * 0.28, 0.16 + i * 0.22]], 0.08 + 0.015 * i]));
-
-/** The flag's cloth, streaming along +x from its pole. The crane goes on both sides of it, 5 along and 2.2 up. */
-const cloth = (m: Model, rich: boolean) => { const n = rich ? 14 : 4, p = (i: number, y: number): V => { const t = i / n; return [13 * t, y * (1 - 0.12 * t) - 0.9 * t * t + 0.9, 0.55 * Math.sin(t * 7.5) * t]; }; for (let i = 0; i < n; i++) m.at(rich ? 0.96 + 0.1 * Math.sin(i * 1.4) : 0.96).quad(p(i, 0), p(i + 1, 0), p(i + 1, 8), p(i, 8)).quad(p(i + 1, 0), p(i, 0), p(i, 8), p(i + 1, 8)); };
-
 // ---------- The hall of the Crowning Stone ----------
 /** The Stone: rough, waist high, flat on top, on a step. The rods lie on it. */
 const crowning = (m: Model, rich: boolean) => {
@@ -142,5 +128,5 @@ export const parts: Forms = {
   'terrace-round': { size: [100, 4, 100], stretch: [3, 2, 3], fine: (m) => m.lathe([[50, -1], [50, 1.9], [48.4, 2], [48.4, 3.6], [47.9, 4], [0, 4]], 48, [0.9, 1.1, 0.92, 1.12, 1]), plain: (m) => m.lathe([[49.8, -1], [48.6, 4], [0, 4]], 24, [0.95, 1]) },
   'terrace-shore': { size: [1, 1, 1], stretch: Infinity, fine: shore(0.4), plain: shore(0.4) }, 'terrace-lake': { size: [1, 1, 1], stretch: Infinity, fine: shore(2.1), plain: shore(2.1) },
   'beast-lake': both([96, 33, 18], beast),
-  crane, 'crane-flag': both([13, 8.9, 1.1], cloth, { stretch: 2 }), 'crowning-stone': both([11.2, 4.3, 11.2], crowning), rod: both([3.2, 0.3, 0.3], rod), 'ring-arch': both([16.4, 35, 5.6], arch), harp: both([3.6, 5.3, 1.6], harp),
+  'crowning-stone': both([11.2, 4.3, 11.2], crowning), rod: both([3.2, 0.3, 0.3], rod), 'ring-arch': both([16.4, 35, 5.6], arch), harp: both([3.6, 5.3, 1.6], harp),
 };

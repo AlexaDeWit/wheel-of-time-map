@@ -67,7 +67,7 @@ Each file is JSON: `{"format": 1, "source_thread": "...", "features": [...], "di
 | `confidence` | `high` several passages or one explicit one; `medium` one loose passage; `low` guess |
 | `stated` | `true` if the text says it, `false` if inferred |
 
-The map shows the world as it is **around the start of the series**, about 998 NE. Put later changes in `"changes": [{"what": "...", "src": [...]}]` instead of overwriting the starting look.
+The map opens on the day before Bel Tine, 998 NE, and time can move on from there: see [TIME.md](TIME.md). Describe a place as it is **then**. Put later changes in `"changes": [{"what": "...", "src": [...]}]` instead of overwriting the starting look.
 
 ## `rel`: position relative to something else
 
