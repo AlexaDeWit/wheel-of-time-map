@@ -206,5 +206,6 @@
    "why": "Nobody builds a house this large on a slope. That the ground was made level for it is inferred.",
    "level": [560, 1500],
    "hills": []
-  }
+  },
+  "fal-moran": {"why": "Every great town of Shienar is a fortress on a hill (EotW 46), and no book says more of this one. How high the hill is, and its two shoulders, are ours.", "level": [5600, 14000], "hills": [{"at": [0, 0], "rise": [[620, 210], [1250, 165], [2400, 140], [3200, 95], [4700, 75], [6400, 20], [8600, 0]]}, {"at": [-3200, -900], "rise": [[300, 30], [1700, 0]]}, {"at": [2300, 2600], "rise": [[300, 26], [1600, 0]]}]}
 }

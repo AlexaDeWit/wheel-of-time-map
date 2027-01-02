@@ -38,6 +38,7 @@ export const ADDRESS: Record<string, Address> = {
   'aesdaishar-palace': { at: [0, 0], turn: 0, instead: 'palace' }, 'evening-star': { at: [0.3, 0.3] }, 'chachin-bank': { at: [0.22, 0.2] }, 'ruffled-goose': { at: [-0.5, 0.35] }, 'blind-pig': { by: 'ruffled-goose' }, 'silver-penny': { by: 'blind-pig' }, 'blue-rose': { at: [0.05, -0.8] },
   // Maradon.
   'cordamora-palace': { at: [0, 0], instead: 'keep' }, 'torkumens-house': { at: [0.1, -0.75] }, 'maradon-council-hall': { at: [-0.1, -0.65] }, 'maradon-avenue': { at: [0.6, 0] }, 'maradon-hill-fort': { at: [0, -1.25] },
+  'royal-palace-fal-moran': { at: [0, 0], turn: 0, instead: 'keep' },
   'fal-dara-keep': { at: [0, 0], turn: 0, instead: 'keep' }, 'heeth-tower': { at: [0, 0], instead: 'keep' }, 'silverwall-keeps': { at: [0, 0], instead: 'keep' }, 'shol-arbela-bell-tower': { times: 9, instead: 'bells' },
   // Tar Valon: what belongs to sailors and grain near Southharbor (TDR 30 to 32). Its own plan puts all of them on lanes. The other sides are guesses.
   'woman-of-tanchico': { at: [0.03, 0.72] }, 'tremalking-splice': { at: [0.06, 0.74] }, 'great-fish-market': { at: [0.14, 0.56], seat: false },
