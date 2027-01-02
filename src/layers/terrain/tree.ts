@@ -25,6 +25,10 @@ export interface Node {
   /** Frame it was last found to lie where the camera is heading. */
   ahead: number;
   distance: number; tries: number; retryAt: number;
+  /** Which date of the land it was made for (`era` in index.ts), and whether it is being made again for a later one. */
+  era: number; again: boolean;
+  /** While it turns from an older shape of the land into that of the date: the older one's texture layer and base, and since when. */
+  was: { layer: number; baseFt: number; since: number } | null;
 }
 export interface Patch { node: Node; quarter: number; x0: number; z0: number; size: number; clip0: number; clip1: number; distance: number }
 
@@ -72,7 +76,7 @@ export class TileTree {
     return {
       tree: this, id, key, size: tileSize(id.z), parent, kids: [null, null, null, null], baked, open, state: 'empty', png: null, prepared: null,
       data: null, layer: -1, readyAt: 0, range: new Float32Array([0, 0, 0, 0, 0, 0, 0, 0]), baseFt: 0, land: 0,
-      used: -1, wanted: -1, ahead: -1, distance: 0, tries: 0, retryAt: 0,
+      used: -1, wanted: -1, ahead: -1, distance: 0, tries: 0, retryAt: 0, era: 0, again: false, was: null,
     };
   }
 
@@ -194,7 +198,7 @@ export class TileTree {
 
   /** Forgets a tile's contents. */
   drop(n: Node) {
-    Object.assign(n, { state: 'empty', png: null, prepared: null, data: null, layer: -1 });
+    Object.assign(n, { state: 'empty', png: null, prepared: null, data: null, layer: -1, was: null });
     const q = this.quarterOf(n);
     // A late tile may have been replaced meanwhile. Its successor stays.
     if (n.parent?.kids[q] === n && n.kids.every((k) => !k)) n.parent.kids[q] = null;

@@ -1,8 +1,10 @@
 // Lakes: a flat sheet per lake at its own height, with neighbours joined into one mesh. The ground around it rises through the sheet and cuts the shore.
 import { BufferGeometry, Color, Float32BufferAttribute, Mesh, type NodeMaterial } from 'three/webgpu';
 import { Discard, attribute, clamp, float, fwidth, int, max, min, positionGeometry, varying, vec3, vec4 } from 'three/tsl';
-import { Biome, FEET_PER_MILE, type Ctx, type StylePack, type XY } from '../../contracts';
-import { datedLakes, type DatedLake } from '../../core/reshape';
+import { Biome, FEET_PER_MILE, type Ctx, type Region, type StylePack, type XY } from '../../contracts';
+import { hollowsIn, waterRadius } from '../../core/hollows';
+import { datedLakes, type DatedLake } from '../../core/reshape/dated';
+import { stateOf } from '../../story/changes';
 import { story } from '../../story/date';
 import { modelAt, pull, sceneUniforms, sight, styledMaterial, surface, toClip } from '../../core/shader';
 
@@ -23,7 +25,7 @@ export function insideBy(ring: readonly XY[], x: number, y: number): number {
 /** `level` in feet, or null in a world that doesn't record it: the lake then lies on the ground at `levelAt`. */
 interface Lake { mid: XY; levelAt: XY; level: number | null; at: number[]; shore: number[]; index: number[] }
 /** Lakes within reach of each other: one draw call. */
-interface Group { mesh: Mesh<BufferGeometry, NodeMaterial>; mid: XY; lakes: Lake[]; /** One that the story fills, and how full it is, 0 to 1. */ tide?: { of: DatedLake; full: number } }
+interface Group { mesh: Mesh<BufferGeometry, NodeMaterial>; mid: XY; lakes: Lake[]; /** The place that is gone once there is water here. */ after?: string; /** A lake that the story fills, and how full it is, 0 to 1. */ tide?: { of: DatedLake; full: number } }
 const REACH = 250;
 /** Seconds that the story takes to fill a lake, or to empty it. */
 const FILLS = 9, DRAINS = 2;
@@ -31,16 +33,28 @@ const FILLS = 9, DRAINS = 2;
 export class Lakes {
   private readonly groups: Group[] = [];
   private material!: NodeMaterial;
+  /** The same, but not drawn a little nearer than it is: that would flood plates of ice a few feet high. */
+  private exact!: NodeMaterial;
   private stale = true;
   private readonly unwatch: () => void;
   private readonly lap: number;
 
   constructor(private readonly ctx: Ctx) {
     this.restyle(ctx.style);
-    const lap = this.lap = ctx.world.meta.xMax - ctx.world.meta.xMin, dated = datedLakes(ctx.world), fillings = new Map<Lake, DatedLake>();
-    /** The sheet of one lake. */
-    const sheet = (raw: readonly XY[], level: number | null): Lake | null => {
-      if (raw.length < 3) return null;
+    const lap = this.lap = ctx.world.meta.xMax - ctx.world.meta.xMin;
+    this.lay(ctx.world.regions.filter((r) => r.type === 'lake'), lap);
+    for (const h of hollowsIn(ctx.world.places)) {
+      const r = waterRadius(h) * 1.02, ring = Array.from({ length: 48 }, (_, i): XY => [h.x + r * Math.cos((i * Math.PI) / 24), h.y + r * Math.sin((i * Math.PI) / 24)]);
+      this.lay([{ rings: [ring], levelsFt: [h.waterFt] }], lap, h.place);
+    }
+    for (const d of datedLakes(ctx.world)) this.lay([{ rings: [d.ring], levelsFt: [d.levelFt] }], lap, undefined, { of: d, full: d.full(story.now) ? 1 : 0 });
+    this.unwatch = ctx.terrain.onRefine(() => { this.stale = true; });
+  }
+
+  private lay(regions: readonly Pick<Region, 'rings' | 'levelsFt'>[], lap: number, after?: string, tide?: Group['tide']) {
+    const { ctx } = this, lakes: Lake[] = [];
+    for (const region of regions) for (const [k, raw] of region.rings.entries()) {
+      if (raw.length < 3) continue;
       const ring = raw.map(([x, y]): XY => [x - Math.round((x - raw[0][0]) / lap) * lap, y]);
       const xs = ring.map((p) => p[0]), ys = ring.map((p) => p[1]);
       const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
@@ -53,7 +67,7 @@ export class Lakes {
         around += Math.hypot(bx - ax, by - ay);
       });
       const width = (2 * Math.abs(area)) / around;
-      if (!(width > 0)) return null;
+      if (!(width > 0)) continue;
       const cells = Math.min(MOST_CELLS, Math.max(CELLS, Math.ceil((side / width) * 2), Math.ceil(side / 6))), cell = side / cells;
       const at: number[] = [], shore: number[] = [], index: number[] = [];
       let deepest = -Infinity, levelAt = mid;
@@ -67,13 +81,11 @@ export class Lakes {
         const a = r * (cells + 1) + c, b = a + cells + 1;
         if (Math.max(shore[a], shore[a + 1], shore[b], shore[b + 1]) > 0) index.push(a, b, a + 1, a + 1, b, b + 1);
       }
-      return { mid, levelAt, level, at, shore, index };
-    };
-    const lakes = ctx.world.regions.flatMap((r) => (r.type === 'lake' ? r.rings.flatMap((ring, k) => sheet(ring, r.levelsFt?.[k] ?? null) ?? []) : []));
-    for (const d of dated) { const l = sheet(d.ring, d.levelFt); if (l) { fillings.set(l, d); lakes.push(l); } }
+      lakes.push({ mid, levelAt, level: region.levelsFt?.[k] ?? null, at, shore, index });
+    }
     const east = (a: XY, b: XY) => b[0] - a[0] - Math.round((b[0] - a[0]) / lap) * lap;
     while (lakes.length) {
-      const { mid } = lakes[0], of = fillings.get(lakes[0]), near = of ? [lakes[0]] : lakes.filter((l) => !fillings.has(l) && Math.hypot(east(mid, l.mid), l.mid[1] - mid[1]) < REACH);
+      const { mid } = lakes[0], near = lakes.filter((l) => Math.hypot(east(mid, l.mid), l.mid[1] - mid[1]) < REACH);
       const at: number[] = [], shore: number[] = [], index: number[] = [];
       for (const l of near) {
         lakes.splice(lakes.indexOf(l), 1);
@@ -84,20 +96,20 @@ export class Lakes {
       }
       const g = new BufferGeometry().setIndex(index)
         .setAttribute('position', new Float32BufferAttribute(at, 3)).setAttribute('aIn', new Float32BufferAttribute(shore, 1));
-      const mesh = new Mesh(g, this.material);
+      const mesh = new Mesh(g, after ? this.exact : this.material);
       mesh.renderOrder = 1;
-      this.groups.push({ mesh, mid, lakes: near, ...(of && { tide: { of, full: of.full(story.now) ? 1 : 0 } }) });
+      this.groups.push({ mesh, mid, lakes: near, after, tide });
       ctx.scene.add(mesh);
     }
-    this.unwatch = ctx.terrain.onRefine(() => { this.stale = true; });
   }
 
   restyle(style: StylePack) {
     this.material?.dispose();
+    this.exact?.dispose();
     const lake = new Color(style.biomeColor[Biome.Lake]), flat = modelAt(vec3(positionGeometry.x, 0, positionGeometry.z));
     const at = vec3(flat.x, positionGeometry.y.mul(sceneUniforms.uExaggeration), flat.z), vScene = varying(at), vIn = varying(attribute<'float'>('aIn', 'float'));
-    this.material = styledMaterial({
-      clip: toClip(at).add(pull(0.004)), transparent: true, depthWrite: false,
+    const make = (clip: ReturnType<typeof toClip>) => styledMaterial({
+      clip, transparent: true, depthWrite: false,
       color: () => {
         const alpha = clamp(vIn.div(max(fwidth(vIn), 1e-6)).add(0.5), 0, 1).toVar(), { miles, dir } = sight(at);
         Discard(alpha.lessThanEqual(0));
@@ -106,7 +118,9 @@ export class Lakes {
         return vec4(style.shade.haze(c.rgb, miles, dir), alpha);
       },
     });
-    for (const { mesh } of this.groups) mesh.material = this.material;
+    this.material = make(toClip(at).add(pull(0.004)));
+    this.exact = make(toClip(at));
+    for (const { mesh, after } of this.groups) mesh.material = after ? this.exact : this.material;
   }
 
   /** Feet above sea level of a lake that comes with the story, for whoever walks into it. The bed of every other lies just under its water. */
@@ -120,10 +134,11 @@ export class Lakes {
 
   update(dt = 0) {
     const { space, terrain } = this.ctx;
-    for (const { mesh, mid, lakes, tide } of this.groups) {
+    for (const { mesh, mid, lakes, after, tide } of this.groups) {
       let moved = this.stale;
+      if (after && story.settled) mesh.visible = stateOf(after, story.now) === 'gone'; // as the ground does
       if (tide) {
-        const want = tide.of.full(story.now) && story.settled ? 1 : tide.of.full(story.now) ? tide.full : 0, was = tide.full;
+        const will = tide.of.full(story.now), want = will && !story.settled ? tide.full : Number(will), was = tide.full;
         tide.full = want > was ? Math.min(want, was + dt / FILLS) : Math.max(want, was - dt / DRAINS);
         mesh.visible = tide.full > 0;
         moved ||= tide.full !== was;
@@ -149,6 +164,7 @@ export class Lakes {
     this.unwatch();
     for (const { mesh } of this.groups) { mesh.removeFromParent(); mesh.geometry.dispose(); }
     this.material.dispose();
+    this.exact.dispose();
   }
 }
 

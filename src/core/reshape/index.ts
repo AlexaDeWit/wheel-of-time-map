@@ -3,9 +3,8 @@
 //
 // To shape land of your own, write a `Form` in a file beside this one and add it to FORMS, with its subject in
 // story/changes.ts if the story changes it. docs/ENGINE.md, "Ground that changes".
-import { FEET_PER_MILE, type World, type XY } from '../../contracts';
-import { stateOf } from '../../story/changes';
-import type { State, When } from '../../story/when';
+import { FEET_PER_MILE } from '../../contracts';
+import type { State } from '../../story/when';
 import { tileSize, type TileId } from '../tiles';
 import { rhuidean } from './rhuidean';
 
@@ -32,23 +31,16 @@ export interface Basin {
   levelFt: number; bedFt: number;
   full(state: State): boolean;
 }
-const FORMS: Record<string, Form> = { rhuidean };
+export const FORMS: Record<string, Form> = { rhuidean };
 
 /** A form on the map, in miles, as a worker can be told of it. */
 export interface Shaped { place: string; x: number; y: number; baseFt: number; state: State }
 
-/** One for each lap of the world that a tile may lie on. */
-export function shapedIn({ places, meta }: World, now: When): Shaped[] {
-  const lap = meta.xMax - meta.xMin;
-  return places.flatMap((p) => (p.id in FORMS ? [-lap, 0, lap].map((by) => ({ place: p.id, x: p.pos[0] + by, y: p.pos[1], baseFt: p.elevFt, state: stateIn(p.id, now) })) : []));
-}
-const stateIn = (place: string, now: When): State => { const { subject } = FORMS[place]; return subject ? stateOf(subject, now) : 'as-drawn'; };
-
 /** From this depth on. Samples of the tiles above lie a mile and more apart. */
 const FROM_DEPTH = 5;
-/** Those that shape a tile, its border included. */
-export function shapedNear(all: readonly Shaped[], { z, tx, ty }: TileId): Shaped[] {
-  if (z < FROM_DEPTH) return [];
+/** Those that shape a tile, its border included. `within` asks for those that shape any tile in it. */
+export function shapedNear(all: readonly Shaped[], { z, tx, ty }: TileId, within = false): Shaped[] {
+  if (z < FROM_DEPTH && !within) return [];
   const s = tileSize(z), b = s / 64;
   return all.filter(({ place, x, y }) => { const r = FORMS[place].reach / FEET_PER_MILE; return x + r > tx * s - b && x - r < (tx + 1) * s + b && y + r > ty * s - b && y - r < (ty + 1) * s + b; });
 }
@@ -62,10 +54,3 @@ export function reshape(near: readonly Shaped[], x: number, y: number, out: Grou
     if (dx * dx + dz * dz < reach * reach) shape(dx, dz, state, baseFt, out);
   }
 }
-
-/** A lake that comes or goes with the story: its shore in miles round the world, its levels above the sea. */
-export interface DatedLake { ring: XY[]; levelFt: number; bedFt: number; full(now: When): boolean }
-export const datedLakes = ({ places }: World): DatedLake[] => places.flatMap((p) => {
-  const lake = FORMS[p.id]?.lake;
-  return lake ? [{ ring: lake.ring().map(([x, z]): XY => [p.pos[0] + x / FEET_PER_MILE, p.pos[1] - z / FEET_PER_MILE]), levelFt: p.elevFt + lake.levelFt, bedFt: p.elevFt + lake.bedFt, full: (now) => lake.full(stateIn(p.id, now)) }] : [];
-});

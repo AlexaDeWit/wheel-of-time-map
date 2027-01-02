@@ -14,6 +14,8 @@ BOOKS = {"NS", "EotW", "TGH", "TDR", "TSR", "TFoH", "LoC", "ACoS", "TPoD", "WH",
 BASIS = {"book", "inferred", "history", "guess"}
 MAKE = {"recipe", "recipe-plus", "one-off"}
 FARMS = {"none", "rare", "scattered", "regular", "dense"}
+SIZES = {"S", "M", "L"}
+STATES = {"missing", "gallery", "map"}
 SLUG = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
 QUOTE = re.compile(r"[\"\u201c]([^\"\u201c\u201d]+)[\"\u201d]")
 
@@ -101,6 +103,29 @@ def land(rows, known):
     return repeats([r["id"] for r in rows]) + [p for r in rows for p in where(r, known) + wordy(r["id"], r) + [q for l in r["looks"] for q in told(r["id"], l)]]
 
 
+def to_build(plan, known):
+    """Each thing still to build stands somewhere, and points at our records, at a chapter, or at a reason."""
+    jobs = plan["jobs"]
+    out = repeats([j["id"] for j in jobs]) + repeats([i["id"] for j in jobs for i in j["items"]])
+    for j in jobs:
+        out += [f"{j['id']}: no job {a} ranked above it" for a in j.get("after", []) if a not in {x["id"] for x in jobs[:jobs.index(j)]}]
+        out += ([] if j["size"] in SIZES else [f"{j['id']}: size {j['size']}?"]) + wordy(j["id"], {k: v for k, v in j.items() if k != "items"})
+        for i in j["items"]:
+            at = i["id"]
+            out += wordy(at, i) + chapters(at, i.get("src", []))
+            out += [f"{at}: no place {p}" for p in i.get("at", []) if p not in known["any"]]
+            out += [f"{at}: no record {r}" for r in i.get("from", []) if r not in known["records"]]
+            if not SLUG.fullmatch(at) or i["size"] not in SIZES or i["state"] not in STATES or i["level"] not in range(len(plan["levels"])):
+                out.append(f"{at}: needs a slug, a size, a state and a level")
+            if (i["state"] == "missing" and i["level"] > 1) or (i["state"] == "map" and i["level"] == 0):
+                out.append(f"{at}: {i['state']} can't be at level {i['level']}")
+            if i.get("basis", "book") not in BASIS or ("basis" in i) != ("why" in i):
+                out.append(f"{at}: a basis needs a why")
+            if not any(k in i for k in ("from", "src", "basis")):
+                out.append(f"{at}: needs a record, a chapter, or a basis and a why")
+    return out
+
+
 def load(path):
     return json.loads((ROOT / path).read_text())
 
@@ -151,6 +176,10 @@ class Structures(unittest.TestCase):
             self.assertEqual(land(rows, self.known), [])
         self.assertEqual([p for l in ruins["why"] + stedding["common"] for p in told(l["about"], l)], [])
         self.assertLessEqual({r["farms"] for r in country["stretches"] + country["outskirts"]}, FARMS)
+
+    def test_everything_left_to_build(self):
+        records = self.known["locations"] | {r["id"] for r in self.rows} | {r["id"] for n in ("ruins", "stedding") for r in load(f"research/{n}.json")[n]}
+        self.assertEqual(to_build(load("research/to-build.json"), {**self.known, "records": records}), [])
 
     def test_build_order_is_up_to_date(self):
         self.assertEqual(build_order.OUT.read_text(), build_order.text(build_order.build()), "run python3 tools/order/build_order.py")

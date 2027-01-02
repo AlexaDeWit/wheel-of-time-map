@@ -660,6 +660,7 @@ export function* planSteps(place: Place, set: Setting, R = radiusFt(place)): Gen
 
   if (stateOf(place.id, set.now) === 'burnt') b.burning = 1;
   if (place.id === 'tar-valon') { const { streets, ...rest } = yield* tarValon(b, kit, R, plots); return { ...done(streets, true), ...rest, free: () => false, blocked: () => false }; }
+  if (stateOf(place.id, set.now) === 'gone' && place.id !== 'black-tower') return done();
   if (place.id === 'shadar-logoth') { const { streets, stand } = yield* shadarLogoth(b); return { ...done(streets, true, stand), free: () => false }; } // no gardens between the houses
   if (place.id === 'rhuidean') { const { streets, stand } = yield* rhuidean(b); return { ...done(streets, false, stand), streets, lanes: b.lanes, free: () => false }; }
   if (place.id in LONE) { const { stand, clear } = yield* lone(b, place.id); return { ...done([], false, stand), clear }; }

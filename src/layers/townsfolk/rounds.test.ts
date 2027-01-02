@@ -4,7 +4,7 @@ import { allFolk } from '../../people/folk';
 import { at as when } from '../../story/when';
 import { planTown } from '../settlements/plan';
 import { Walkable } from '../settlements/spot';
-import { atDoor, peopled, standOf, stretches, type Stand, type Walker } from './rounds';
+import { atDoor, atStall, peopled, standOf, stretches, type Stand, type Walker } from './rounds';
 import { CROWD, folkOf, LATE, MAIN, meets, outAt } from './who';
 
 const place = (type: string, culture = 'andoran') => ({ id: `some-${type}`, name: '', type, culture, region: null, importance: 3, status: 'inhabited', pos: [0, 0] }) as unknown as Place;
@@ -50,6 +50,20 @@ it.each(['city', 'town', 'village'])('keeps everybody in a %s out of its houses'
   for (const w of folk) for (let t = 0; t < 200; t += 20) { const { x, z } = at(w, t); expect(walkable.solid(x, z, 0)).toBe(false); }
 }, 30_000);
 
+it('puts a seller behind each stall, and those who buy before it', () => {
+  const turn = 0.7, c = Math.cos(turn), s = Math.sin(turn);
+  let sold = 0, bought = 0;
+  for (const deep of [7.8, 4.2]) for (let seed = 0; seed < 200; seed++) {
+    const folk = atStall(100, 50, turn, deep, seed, () => false);
+    if (folk.length) expect(folk[0].does).toBe('sell');
+    for (const { loop: { at: [x, z] }, yaw, does } of folk) {
+      const v = (z - 50) * c - (x - 100) * s, look = Math.cos(yaw) * c - Math.sin(yaw) * s; // along the way the front looks
+      if (does === 'sell') { sold++; expect(v).toBeLessThan(-2); expect(look).toBeGreaterThan(0.9); } else { bought++; expect(v).toBeGreaterThan(2); expect(look).toBeLessThan(-0.9); }
+    }
+  }
+  expect(sold).toBeGreaterThan(330); expect(bought).toBeGreaterThan(100);
+  expect(atStall(0, 0, 0, 4.2, 3, () => true)).toEqual([]);
+});
 it('dresses everybody in something that is worn there', () => {
   expect(folkOf(place('city', 'tairen'))).toBe('tear');
   expect(folkOf({ ...place('city'), status: 'ruined' })).toBeUndefined();
@@ -59,6 +73,7 @@ it('dresses everybody in something that is worn there', () => {
   for (const folk of allFolk) for (const size of ['city', 'town', 'village'] as const) {
     const looks = folk.looks.filter((l) => meets(l, size));
     expect(looks.some((l) => l.moves.includes('walk')) && looks.some((l) => l.moves.includes('stand')), `${folk.id} in a ${size}`).toBe(true);
+    expect(looks.some((l) => (l.weight ?? 1) >= 1 && l.build.frame !== 'child' && l.moves.some((m) => ['talk', 'listen', 'stand'].includes(m))), `who sells for ${folk.id}`).toBe(true);
     expect(new Set(looks.map((l) => l.build.frame)).size, `${folk.id} in a ${size}`).toBeGreaterThan(1);
   }
 });

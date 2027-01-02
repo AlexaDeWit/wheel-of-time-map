@@ -1,6 +1,7 @@
 // The camera and how it moves. Knows nothing about fingers or keys, so it can be tested alone.
 import { FEET_PER_MILE, type WorldMeta, type XY } from '../contracts';
 import type { Arc, Dir, Globe } from '../core/globe';
+import { floorFt } from '../core/hollows';
 import { EXAGGERATION } from '../core/scale';
 import { clamp, comfortPitch, ease, RAD, ray, reach, smooth, zoomPath, type Lens } from './view';
 
@@ -76,7 +77,7 @@ export class Rig {
   }
 
   private shown(elevFt: number) { return (elevFt / FEET_PER_MILE) * EXAGGERATION; }
-  private groundFt(p: XY) { return Math.max(0, this.elevFt(p)); }
+  private groundFt(p: XY) { return floorFt(p, this.elevFt(p)); }
   /** Scene height of the ground at a point. */
   groundAt(p: XY) { return this.shown(this.groundFt(p)); }
   /** Height above the ground right below. */

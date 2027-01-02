@@ -8,19 +8,25 @@ import { renderGroup, uniform } from 'three/tsl';
 import { FEET_PER_MILE, type Ctx, type Quality, type ServiceLayer, type StylePack, type Terrain } from '../../contracts';
 import { globe } from '../../core/globe';
 import { late } from '../../core/motion';
+import { dryRadius, floorFt, hollowsNear, knowHollows, type Hollow } from '../../core/hollows';
 import { laidOver, type Pad } from '../../core/pad';
 import { hillsIn, hillsNear, type Raised } from '../../core/hills';
 import { padsOf } from '../../core/pads';
+import { lookOfShaped, shapedNear, type Shaped } from '../../core/reshape';
+import { shapedIn } from '../../core/reshape/dated';
 import { updateWays } from '../../core/waypaint';
 import { fetchTile, tileSize, tileSource, TILE_STRIDE } from '../../core/tiles';
 import { isWorked } from '../../farmland/plots';
 import { setLands, standAt } from '../../farmland/shader';
 import { farmedOf } from '../../farmland/tilth';
+import { stateOf } from '../../story/changes';
+import { story } from '../../story/date';
+import type { When } from '../../story/when';
 import { Beds } from './beds';
 import { Channels } from './channels';
 import { ReliefMap } from './relief';
 import { terrainMaterial, type TerrainUniforms } from './material';
-import { sample } from './keep';
+import { sample, type Kept, type KeptTile } from './keep';
 import { isFarmed } from './prepare';
 import { drawnFt } from './surface';
 import { TileTree, type Node, type View } from './tree';
@@ -28,6 +34,8 @@ import { Workshop } from './workshop';
 
 const N = TILE_STRIDE;
 const FADE_SECONDS = 0.35;
+/** How long land takes that the story changes, from its old shape to the new one. */
+const CHANGE_SECONDS = 2.5;
 const MAX_PATCHES = 1024;
 /** Fast flight: this many times the height above ground in a second. A finger dragging the ground stays below it. */
 const HURRY = 6;
@@ -50,11 +58,13 @@ let ctx: Ctx | undefined;
 let tree: TileTree, shop: Workshop, renderer: WebGPURenderer;
 let mesh: Mesh<InstancedBufferGeometry, NodeMaterial>;
 let uniforms: TerrainUniforms;
-let tier = TIERS.low, reach = 0, frame = 0, fetching = 0, stopQuality = () => {}, disposed = false;
+let tier = TIERS.low, reach = 0, frame = 0, fetching = 0, stopQuality = () => {}, stopStory = () => {}, disposed = false;
 let hurried = false, last = { x: 0, y: 0, up: 0 };
 /** Miles a second, smoothed, in the scene's axes. */
 const pace = { x: 0, z: 0, up: 0 };
 let pads: Pad[] = [], hills: Raised[] = [];
+/** Holes in the land, those that are open at the map's date, land that a place shapes for itself, and a number that changes with them. */
+let hollows: Hollow[] = [], open: Hollow[] = [], shaped: Shaped[] = [], era = 0, behind = false;
 let channels: Channels, relief: ReliefMap, beds: Beds;
 let limit = 0;                      // tiles held at once
 const free: number[] = [];          // unused texture layers
@@ -121,9 +131,10 @@ function draw(time: number) {
     const u = (q & 1) * 128, v = (1 - (q >> 1)) * 128, p = n.parent;
     patch.setXYZW(i, x0, z0, size / cells, reach * tileSize(n.id.z));
     own.setXYZW(i, u, v, 128 / cells, n.layer);
-    if (p) far.setXYZW(i, (n.id.tx & 1) * 128 + u / 2, (1 - (n.id.ty & 1)) * 128 + v / 2, 64 / cells, p.layer);
+    if (n.was) far.setXYZW(i, u, v, 128 / cells, n.was.layer);
+    else if (p) far.setXYZW(i, (n.id.tx & 1) * 128 + u / 2, (1 - (n.id.ty & 1)) * 128 + v / 2, 64 / cells, p.layer);
     else far.setXYZW(i, u, v, 128 / cells, n.layer);
-    more.setXYZ(i, n.baseFt, (p ?? n).baseFt, Math.min(1, (time - n.readyAt) / FADE_SECONDS));
+    more.setXYZ(i, n.baseFt, (n.was ?? p ?? n).baseFt, Math.min(1, n.was ? (time - n.was.since) / CHANGE_SECONDS : (time - n.readyAt) / FADE_SECONDS));
     let at: Node = n, x = u, y = v, side = 128;
     for (let up = 1; up <= 4; up++) {
       if (at.parent) { x = (at.id.tx & 1) * 128 + x / 2; y = (1 - (at.id.ty & 1)) * 128 + y / 2; side /= 2; at = at.parent; }
@@ -157,14 +168,68 @@ async function fetchPng(n: Node, time: number) {
   fetching--;
 }
 
+const job = (n: Node, png: Uint8Array | null) => ({ id: n.id, png, parent: n.open || !n.baked ? n.parent?.data ?? null : null, open: n.open, plain: n.id.z > tree.growTo, pads, hills: hillsNear(hills, n.id), hollows: hollowsNear(open, n.id), shaped: shapedNear(shaped, n.id), channels: channels.near(n.id), relief: relief.near(n.id), roads: beds.near(n.id) });
+/** Does the story change anything in this tile, or in any that lie in it? */
+const dated = ({ id }: Node, within = false) => hollowsNear(hollows, id).length > 0 || shapedNear(shaped, id, within).length > 0;
+
 async function make(n: Node, time: number) {
   n.state = 'preparing';
+  n.era = era;
   try {
-    n.prepared = await shop.run({ id: n.id, png: n.png, parent: n.open || !n.baked ? n.parent?.data ?? null : null, open: n.open, plain: n.id.z > tree.growTo, pads, hills: hillsNear(hills, n.id), channels: channels.near(n.id), relief: relief.near(n.id), roads: beds.near(n.id) });
+    n.prepared = await shop.run(job(n, n.png));
     n.png = null;
     n.state = 'prepared';
     finished.push(n);
   } catch (e) { if (!disposed) report(n, e, time); }
+}
+
+/** The story has opened or closed a hole, or given a place other land. */
+function redate(now: When, settled: boolean) {
+  if (!settled) return;
+  const then = hollows.filter((h) => stateOf(h.place, now) === 'gone'), forms = shapedIn(ctx!.world, now);
+  if (then.length === open.length && then.every((h) => open.includes(h)) && lookOfShaped(forms) === lookOfShaped(shaped)) return;
+  open = then;
+  shaped = forms;
+  era++;
+  behind = true;
+}
+const remade: { n: Node; from: Kept; made: KeptTile; era: number }[] = [];
+let remaking = 0, turning: Node[] = [];
+/** Makes loaded tiles again that are behind the date. What they show stays until all are made, and then they turn into their
+ *  new shape together, a few each frame. What a tile grows from holds nothing of the story, so they can be made in any order. */
+function catchUp(time: number, most: number) {
+  behind = false;
+  let waits = remaking > 0;
+  const look = (n: Node) => {
+    if (!dated(n, true)) return;
+    if (n.state !== 'ready') { behind ||= n.state === 'preparing' || n.state === 'prepared'; return; }
+    if (n.era !== era && dated(n)) {
+      behind = true;
+      if (!n.again) { waits ||= n.tries < 4; if (time >= n.retryAt && remaking < 6) void remake(n, time); }
+    }
+    for (const k of n.kids) if (k) look(k);
+  };
+  tree.roots.forEach(look);
+  while (!waits && most-- > 0 && remade.length) {
+    const { n, from, made, era: its } = remade.shift()!;
+    n.again = false;
+    n.tries = 0;
+    if (n.tree !== tree || n.state !== 'ready' || n.data !== from || its !== era) continue; // let go meanwhile, or too old already
+    // Both shapes are needed while the one turns into the other. Without room for that it changes at once.
+    const old = n.was || free.length ? null : tree.oldest(frame, true), spare = n.was ? undefined : free.pop() ?? (old && old !== n ? letGo(old) : undefined);
+    if (spare !== undefined) { n.was = { layer: n.layer, baseFt: n.baseFt, since: time }; turning.push(n); }
+    show(n, made, spare ?? n.layer);
+    n.era = its;
+    tell(n);
+  }
+}
+async function remake(n: Node, time: number) {
+  const from = n.data!, its = era, source = n.baked ? tileSource(n.id, ctx!.world.meta.tiles[n.key]) : null;
+  n.again = true;
+  remaking++;
+  try { remade.push({ n, from, made: await shop.run(job(n, source && await fetchTile(ctx!.asset(source.path), source))), era: its }); }
+  catch (e) { n.again = false; n.retryAt = time + 2 ** ++n.tries; if (!disposed && n.tries === 4) console.warn(`Tile ${n.key} could not be made again`, e); }
+  remaking--;
 }
 
 /** Lets the other layers know that elevFt() has changed inside a tile. */
@@ -179,6 +244,7 @@ const held = () => uniforms.ground.image.depth - free.length;
 
 function letGo(n: Node): number {
   const { layer } = n;
+  if (n.was) free.push(n.was.layer);
   tree.drop(n);
   tell(n);
   return layer;
@@ -192,12 +258,8 @@ function layerFor(n: Node): number | undefined {
   return letGo(old);
 }
 
-function upload(n: Node, time: number): boolean {
-  const p = n.prepared;
-  if (!p || n.tree !== tree) return false; // from before the GPU's memory was lost
-  if (n.wanted < frame - 1 || (n.parent && n.parent.state !== 'ready')) { tree.drop(n); return false; } // the camera has moved on
-  const layer = layerFor(n);
-  if (layer === undefined) { tree.drop(n); return false; }
+/** Brings a tile's contents to the graphics card. */
+function show(n: Node, p: KeptTile, layer: number) {
   corner.set(0, 0, layer);
   for (const part of ['height', 'ground', 'cover'] as const) {
     const to = uniforms[part], from = new DataTexture(p[part], N, N, to.format as PixelFormat, to.type);
@@ -205,7 +267,17 @@ function upload(n: Node, time: number): boolean {
     renderer.copyTextureToTexture(from, to, null, corner);
     from.dispose();
   }
-  Object.assign(n, { state: 'ready', prepared: null, data: p.data, layer, readyAt: time, range: p.range, baseFt: p.baseFt, land: p.land, tries: 0 });
+  Object.assign(n, { data: p.data, layer, range: p.range, baseFt: p.baseFt, land: p.land });
+}
+
+function upload(n: Node, time: number): boolean {
+  const p = n.prepared;
+  if (!p || n.tree !== tree) return false; // from before the GPU's memory was lost
+  if (n.wanted < frame - 1 || (n.parent && n.parent.state !== 'ready')) { tree.drop(n); return false; } // the camera has moved on
+  const layer = layerFor(n);
+  if (layer === undefined) { tree.drop(n); return false; }
+  show(n, p, layer);
+  Object.assign(n, { state: 'ready', prepared: null, readyAt: time, tries: 0 });
   tell(n);
   return true;
 }
@@ -219,6 +291,11 @@ function stream(time: number, dt: number) {
     if (n.used < frame && n.wanted === frame) unseen.push(n);
     else if (upload(n, time)) left--;
   }
+  if (turning.length) turning = turning.filter((n) => {
+    if (n.was && time - n.was.since > CHANGE_SECONDS) { free.push(n.was.layer); n.was = null; }
+    return n.was;
+  });
+  if (behind) catchUp(time, most * 4);
   // Tiles out of view wait for a frame with nothing better to do.
   for (let spare = left === most ? Math.ceil(most / 2) : 0; spare > 0 && unseen.length;) if (upload(unseen.shift()!, time)) spare--;
   finished.unshift(...unseen);
@@ -247,7 +324,7 @@ function stream(time: number, dt: number) {
 /** Starts over with nothing loaded: at the start, and after a phone has taken the GPU's memory back. */
 function empty() {
   tree = new TileTree(ctx!.world.meta, tier.growTo);
-  finished.length = free.length = 0;
+  finished.length = free.length = remade.length = turning.length = 0;
   for (let i = uniforms.ground.image.depth - 1; i >= 0; i--) free.push(i);
 }
 
@@ -275,10 +352,11 @@ const view: View = {
 
 function look(dt: number) {
   const { camera, space } = ctx!, eye = camera.position;
-  const under = Math.max(0, service.elevFt(space.toWorld(eye.x, eye.z))) / FEET_PER_MILE * space.exaggeration;
+  const under = floorFt(space.toWorld(eye.x, eye.z), service.elevFt(space.toWorld(eye.x, eye.z))) / FEET_PER_MILE * space.exaggeration;
   frustum.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
   Object.assign(view, { frame, space, eyeX: eye.x, eyeZ: eye.z, eyeUp: Math.max(0.02, eye.y - under), reach });
   Object.assign(uniforms.eye.value, { x: eye.x, y: view.eyeUp, z: eye.z });
+  for (const h of hollows) { const at = space.toScene([h.x, h.y]); uniforms.hollow.value.set(at.x, at.z, dryRadius(h)); } // one so far
   const [x, y] = space.toWorld(eye.x, eye.z), lap = ctx!.world.meta.xMax - ctx!.world.meta.xMin;
   let dx = x - last.x;
   dx -= Math.round(dx / lap) * lap;
@@ -300,6 +378,9 @@ const terrain: ServiceLayer<Terrain> = {
     renderer = c.renderer;
     pads = [...padsOf(c.world).values()];
     hills = hillsIn(c.world);
+    hollows = knowHollows(c.world);
+    redate(story.now, true);
+    stopStory = story.on(redate);
     channels = new Channels(c.world);
     relief = new ReliefMap(c.world);
     beds = new Beds(c.world);
@@ -313,7 +394,7 @@ const terrain: ServiceLayer<Terrain> = {
       t.needsUpdate = true;
       return t;
     };
-    uniforms = { height: array(RedFormat, HalfFloatType), ground: array(RGBAFormat, UnsignedByteType), cover: array(RGFormat, UnsignedByteType), eye: uniform(new Vector3()).setGroup(renderGroup) };
+    uniforms = { height: array(RedFormat, HalfFloatType), ground: array(RGBAFormat, UnsignedByteType), cover: array(RGFormat, UnsignedByteType), eye: uniform(new Vector3()).setGroup(renderGroup), hollow: uniform(new Vector3()).setGroup(renderGroup) };
     empty();
     shop = new Workshop(c.quality.tier === 'high' ? 3 : 2, farmedOf(c.world));
     setLands(c.world);
@@ -329,7 +410,7 @@ const terrain: ServiceLayer<Terrain> = {
     look(dt);
     updateWays(ctx!, view.eyeUp);
     stream(time, dt);
-    late.ground = tree.missing;
+    late.ground = tree.missing + Number(behind);
     draw(time);
     // Too much for this device? Draw detail a little less far out, until it fits. This must not depend on what is
     // in view: everything round the camera stays loaded, so that turning it changes nothing on the ground.
@@ -343,6 +424,7 @@ const terrain: ServiceLayer<Terrain> = {
   dispose() {
     disposed = true;
     stopQuality();
+    stopStory();
     shop.dispose();
     mesh.removeFromParent();
     mesh.geometry.dispose();
