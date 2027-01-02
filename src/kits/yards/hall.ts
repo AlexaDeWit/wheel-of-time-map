@@ -10,12 +10,13 @@ import * as S from '../streets/stuffs';
 /** Feet from the ground to the floor of the room. */
 export const LIFT = 11;
 /** What only makes sense on the ground. */
-const GROUND = /door|steps|stairs|stall|awning|sign|bench|firewood|creeper|barrel|footing|skirt|plinth|talus|hitch|porch|kettle|rack|lantern|lamplight|shop|opening|portal|post$|table|rug|creel|bed$/;
+const GROUND = /door|steps|stairs|stall|awning|sign|bench|firewood|creeper|barrel|footing|skirt|plinth|talus|hitch|porch|kettle|rack|lantern|lamplight|shop|opening|portal|post$|table|rug|creel|bed$|lettering|:mark-/;
 /** Is it part of the walls or the roof, and not something that stands beside the house or at the foot of a wall? */
 const ofTheRoom = (p: Placed, { w, deep }: Plot) => {
   if (p.as) return true;
   const c = Math.abs(Math.cos(p.turn)), s = Math.abs(Math.sin(p.turn)), rx = (p.w * c + p.d * s) / 2, rz = (p.w * s + p.d * c) / 2;
-  return !GROUND.test(p.shape) && (p.up > 7 || (Math.abs(p.x) + rx < w / 2 + 1.6 && Math.abs(p.z) + rz < deep / 2 + 1.6));
+  // A house that is higher as a rule may have things that find no room on one floor.
+  return !GROUND.test(p.shape) && Math.min(p.w, p.h, p.d) > 0 && (p.up > 7 || (Math.abs(p.x) + rx < w / 2 + 1.6 && Math.abs(p.z) + rz < deep / 2 + 1.6));
 };
 /** Windows for the front, like those at the back, for a house whose front was all shop. */
 function lights(room: readonly Placed[], parts: readonly Placed[], { deep, w }: Plot): Placed[] {

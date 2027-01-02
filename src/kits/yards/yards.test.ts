@@ -42,6 +42,7 @@ describe('a market hall', () => {
     for (const house of kit.houses) for (const seed of [1, 2, 3]) {
       const plot = { ...plotFor(house, seed), storeys: 1, h: 10.5 }, all = onPosts(parts, raiseHouse(kit, house, plot, seed), plot, seed), room = all.filter((p) => !p.shape.startsWith('yards:'));
       for (const p of room) if (p.up >= LIFT && p.up < LIFT + 7 && !p.as) { const [rx, rz] = reach(p); expect(Math.abs(p.x) + rx, `${house.id} ${p.shape}`).toBeLessThan(plot.w / 2 + 1.7); expect(Math.abs(p.z) + rz, `${house.id} ${p.shape}`).toBeLessThan(plot.deep / 2 + 1.7); }
+      expect(all.filter((p) => !(Math.min(p.w, p.h, p.d) > 0)), house.id).toEqual([]);
       expect(all.filter((p) => /door|shop|portal|post$|table|steps/.test(p.shape)).map((p) => p.shape), house.id).toEqual([]);
     }
   });
