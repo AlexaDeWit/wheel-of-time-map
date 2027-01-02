@@ -1,7 +1,19 @@
-# Every pull request that is ready does all that a publish does before the map goes out, on GitHub's merge of its
-# branch and the newest main. So what would stop a publish stops the merge. main runs it again after each merge, as two
-# pull requests that are each fine can break together. Minutes are free here, because the repository is public.
-# publish.test.mjs fails if publish.yml does something that this leaves out.
+# Two sets of checks. What can't be undone once it is public, private details and book passages, is searched for in both.
+#
+# A pull request gets one machine for 10 minutes at most: the quick tests, and whether the built page opens and draws,
+# all on GitHub's merge of its branch and the newest main. It never bakes the world. It opens the one that main baked,
+# or, if it changes the land, the small test world.
+#
+# main gets everything: every test, the world baked and checked, and whether the finished site and the copy to download open
+# and draw. If that fails, only this version can't go out. The last good one still can, as publish.yml takes the site
+# that the newest green run here has staged.
+#
+# The account's other repositories share its limit of 40 jobs at once, so this one keeps well under 20. Ten pull requests
+# are checked at a time, each in a slot by the last digit of its number, and the others wait. A newer push stops the run
+# before it. main has one run at a time, for all that was merged since the last.
+#
+# These machines have no graphics card, so nothing here measures drawing. Before adding a check, read "What GitHub checks"
+# in docs/BUILD.md.
 name: check
 on:
   pull_request:
@@ -14,73 +26,101 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: check-${{ github.ref }}
+  group: check-${{ github.ref }}-${{ github.event_name }} # a run started by hand must not take the place of a merge's
   cancel-in-progress: ${{ github.event_name == 'pull_request' }} # main finishes, then takes the newest commit
 jobs:
-  tests:
-    if: ${{ !github.event.pull_request.draft }}
+  check:
+    if: ${{ github.event_name == 'pull_request' && !github.event.pull_request.draft }}
+    concurrency:
+      group: pull-${{ endsWith(github.event.pull_request.number, '1') && '1' || endsWith(github.event.pull_request.number, '2') && '2' || endsWith(github.event.pull_request.number, '3') && '3' || endsWith(github.event.pull_request.number, '4') && '4' || endsWith(github.event.pull_request.number, '5') && '5' || endsWith(github.event.pull_request.number, '6') && '6' || endsWith(github.event.pull_request.number, '7') && '7' || endsWith(github.event.pull_request.number, '8') && '8' || endsWith(github.event.pull_request.number, '9') && '9' || '0' }}
+      queue: max
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with: { persist-credentials: false }
+        with: { fetch-depth: 2, persist-credentials: false }
+      - id: plan
+        run: node tools/check/changed.mjs --plan
       - uses: ./.github/actions/setup
+        with: { python: '${{ steps.plan.outputs.python }}', browser: '${{ steps.plan.outputs.site }}' }
       - run: npm run typecheck
-      - run: npm test
-      - run: python3 tools/check/run.py --skip world # the rehearsal bakes and checks the whole world
-      - run: bash tools/branches/prune.test.sh
-  # The strict flight, over the small test world.
-  flight:
-    if: ${{ !github.event.pull_request.draft }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with: { persist-credentials: false }
-      - uses: ./.github/actions/setup
-      - run: npm run build
-      - run: npm run flight
-      - if: failure()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with: { name: flight, path: out/flight, if-no-files-found: ignore, retention-days: 3 }
-  # All of a publish but the last step: the real world, the search for anything private, the flight over the finished
-  # site and the copy to download.
-  rehearsal:
-    if: ${{ !github.event.pull_request.draft }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 330
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with: { persist-credentials: false }
-      - uses: ./.github/actions/setup
-      # Baking takes about ten minutes, so an unchanged world is kept. After a merge, main's is ready for the publish.
-      - id: baked
+      - if: steps.plan.outputs.site
+        id: world
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: public/world
-          key: world-${{ hashFiles('world/**/*.json', '!world/areas/STATUS.json', 'tools/bake/*.py', '!tools/bake/test_*.py', 'tools/check/world.py', 'tools/solve/banks.json', 'tools/requirements.txt', 'tools/roads/*', '!tools/roads/*.test.ts', 'src/contracts.ts', 'src/core/tiles.ts', 'src/core/pad*.ts', 'src/landmarks/*/pad.ts', 'src/landmarks/*/plan.ts', 'src/landmarks/*/index.ts', 'src/layers/landmarks/place.ts', 'src/landmarks/numbers.ts', 'src/layers/terrain/prepare.ts', 'src/layers/terrain/channels.ts', 'src/layers/terrain/relief.ts', 'src/layers/water/course.ts') }}
-      - if: ${{ !steps.baked.outputs.cache-hit }}
+          key: world-${{ hashFiles('world/**/*.json', '!world/areas/STATUS.json', '!world/trees.json', '!world/country.json', '!world/undergrowth.json', '!world/skeleton/globe.json', 'tools/bake/*.py', '!tools/bake/test_*.py', 'tools/check/world.py', 'tools/solve/banks.json', 'tools/requirements.txt', 'tools/roads/*', '!tools/roads/*.test.ts', 'src/contracts.ts', 'src/core/tiles.ts', 'src/core/pad*.ts', 'src/landmarks/*/pad.ts', 'src/landmarks/*/plan.ts', 'src/landmarks/*/index.ts', 'src/layers/landmarks/place.ts', 'src/landmarks/numbers.ts', 'src/layers/terrain/prepare.ts', 'src/layers/terrain/channels.ts', 'src/layers/terrain/beds.ts', 'src/layers/terrain/relief.ts', 'src/layers/water/course.ts') }}
+      # Searches the whole site, the gallery and its code for anything private and for book passages.
+      - run: npm run release -- --release 9999 --no-flight --world ${{ steps.world.outputs.cache-hit && 'world' || 'test-world' }}
+      - run: npx vitest run --exclude 'src/layers/settlements/layer*.test.ts'
+      - run: npx vitest run src/layers/settlements/layer ${{ !steps.plan.outputs.world && '--changed HEAD^1 --passWithNoTests' || '' }} # minutes long, so only when something in the towns or the world changed
+      - if: steps.plan.outputs.shapes
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: out/ranges
+          key: shapes-${{ hashFiles('tools/bake/*.py', '!tools/bake/test_*.py', 'tools/requirements.txt') }}-${{ github.sha }}
+          restore-keys: shapes-${{ hashFiles('tools/bake/*.py', '!tools/bake/test_*.py', 'tools/requirements.txt') }}-
+      - if: steps.plan.outputs.python
+        run: ${{ steps.plan.outputs.python }}
+      - if: steps.plan.outputs.site
+        run: node tools/flight/run.mjs --dir out/release/site --published
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with: { name: pictures, path: out/flight, if-no-files-found: ignore, retention-days: 3 }
+  tests:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with: { persist-credentials: false }
+      - uses: ./.github/actions/setup
+        with: { python: true }
+      - run: npm run typecheck
+      - run: npm test
+      - run: python3 tools/check/run.py --skip world # the whole world is baked and checked by the site job
+  # All of a publish but the last step. Pull requests can read the worlds that are saved here, and GitHub never lets main
+  # read what a pull request saved.
+  site:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 330 # room for the bake to grow: GitHub stops any job at 360
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with: { persist-credentials: false }
+      - uses: ./.github/actions/setup
+        with: { python: true, browser: true }
+      # All that the baked world is made from. tools/roads/inputs.test.ts fails if code is missing here, or if the two keys differ.
+      - id: world
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: public/world
+          key: world-${{ hashFiles('world/**/*.json', '!world/areas/STATUS.json', '!world/trees.json', '!world/country.json', '!world/undergrowth.json', '!world/skeleton/globe.json', 'tools/bake/*.py', '!tools/bake/test_*.py', 'tools/check/world.py', 'tools/solve/banks.json', 'tools/requirements.txt', 'tools/roads/*', '!tools/roads/*.test.ts', 'src/contracts.ts', 'src/core/tiles.ts', 'src/core/pad*.ts', 'src/landmarks/*/pad.ts', 'src/landmarks/*/plan.ts', 'src/landmarks/*/index.ts', 'src/layers/landmarks/place.ts', 'src/landmarks/numbers.ts', 'src/layers/terrain/prepare.ts', 'src/layers/terrain/channels.ts', 'src/layers/terrain/beds.ts', 'src/layers/terrain/relief.ts', 'src/layers/water/course.ts') }}
+      # When the world did change, the mountains and lowlands that were worked out before by the same code.
+      # Each file there is named after all it was made from, so an old one is never taken for a new one.
+      - if: "!steps.world.outputs.cache-hit"
+        id: shapes
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: out/ranges
+          key: shapes-${{ hashFiles('tools/bake/*.py', '!tools/bake/test_*.py', 'tools/requirements.txt') }}-${{ github.sha }}
+          restore-keys: shapes-${{ hashFiles('tools/bake/*.py', '!tools/bake/test_*.py', 'tools/requirements.txt') }}-
+      - if: "!steps.world.outputs.cache-hit"
         run: npm run bake
-      - if: ${{ !steps.baked.outputs.cache-hit }}
+      - if: "!steps.world.outputs.cache-hit"
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
-        with: { path: public/world, key: '${{ steps.baked.outputs.cache-primary-key }}' }
-      - run: |
-          live=$RUNNER_TEMP/live.json
-          code=$(curl -sS --retry 3 -o "$live" -w '%{http_code}' https://alexadewit.github.io/wheel-of-time-map/world/world.json)
-          case $code in 200) ;; 404) live= ;; *) echo "The live map answered $code."; exit 1 ;; esac # as publish.yml does
-          npm run release -- --release 9999 ${live:+--live "$live"}
-      - run: node tools/release/download.mjs
+        with: { path: public/world, key: '${{ steps.world.outputs.cache-primary-key }}' }
+      - if: "!steps.world.outputs.cache-hit"
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with: { path: out/ranges, key: '${{ steps.shapes.outputs.cache-primary-key }}' }
+      - run: npm run release -- --release 9999 --no-flight # publish.yml gives it its real number
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with: { name: staged, path: "out/release/site\nout/release/unnumbered.json", if-no-files-found: error, compression-level: 1, retention-days: 30 }
       - if: github.event_name == 'workflow_dispatch' # publish.yml shows it at /next/ when asked to
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with: { name: site, path: "dist\n!dist/test-world", retention-days: 7 }
+      - run: node tools/flight/run.mjs --dir out/release/site --published
+      - run: node tools/release/download.mjs
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with: { name: rehearsal, path: out/flight, if-no-files-found: ignore, retention-days: 3 }
-  # One result to wait for. On a draft it is skipped, which is no pass.
-  check:
-    needs: [tests, flight, rehearsal]
-    if: ${{ always() && !github.event.pull_request.draft }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - run: '[ "${{ needs.tests.result }} ${{ needs.flight.result }} ${{ needs.rehearsal.result }}" = "success success success" ]'
+        with: { name: pictures, path: out/flight, if-no-files-found: ignore, retention-days: 3 }
