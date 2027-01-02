@@ -180,6 +180,7 @@ Cloth seen from both sides needs two faces a little apart (`cloth()` does that),
 - **`battlement`** is a bay of parapet with its walk at y = 0 and its middle at z = 0. Put it 1.2 in from the wall's outer face, or 3 out on `corbels` for a tower whose top juts out.
 - **A round tower** is a `drum` and a `drum-top`. A drum 36 wide takes a top 42 wide, its floor 5 above its foot. Keep both in that proportion.
 - **A real way through:** `archway` has nothing in its opening. Put one at each end of a passage, and close the sides and the top in between with `box`. A `portcullis` hangs inside it and two `gate-leaf` stand folded against the sides.
+- **People who look on** at a race or a show go in the building's `crowd`, row by row. The gallery leaves them out.
 - **A hole in the ground can't be dug in the gallery.** For a moat, raise what is round it: a `terrace` carries the ground inside, and the land outside slopes up to the moat's edge. A ruin keeps terraces, and breaks what stands on them from there up.
 - **Cost:** a stretch of town wall with a gate and four towers comes to about 200 parts. Give what makes up the outline `seen: 0`, and dressing its own size.
 
@@ -281,11 +282,19 @@ Crystal and glass take the material `crystal`, plain or dyed (`crystal|red`, `cr
 
 People walk where `streets` in what a lone place returns says they can. Who they are is in `CAMPERS` in `townsfolk/who.ts`. The lake that freezes is a form in `src/core/reshape`.
 
-## The sisters' camps
+## Perrin's camps
 
-`src/kits/camp-sisters` has what the sisters who left the Tower live in: patched tents, walkways of planks, the Hall's pavilion, wagons on runners, brush shelters and a stockade. `settlements/sisters-camps.ts` lays out four places with them, each for its own chapters. A tent comes from the travelers' parts, and `tent()` in `scenes.ts` lays patches over it. For another army, use `tent-four`: four soldiers' tents in one part, so that fifty thousand men cost about 1,300 parts. `bivouac()` and `shelter()` do the same for men who have no tents.
+`src/kits/camp-perrin` adds what Perrin's people build for themselves: log huts, huts of woven boughs, the Mayeners' ruled lines of horses and fires, and a belt of sharpened stakes. All else comes from the travelers', the sisters' and the Aiel's parts. `settlements/perrins-camps.ts` lays out six places with them. For lancers of any nation call `lancers()` in `scenes.ts`, which takes the number of rows and how long they are, and leaves room in the middle for a lord's tents. `friends()` is the opposite: a fire and whoever likes each other.
 
-People walk where `streets` in what a lone place returns says they can. Who they are is in `CAMPERS` in `townsfolk/who.ts`. The lake that freezes is a form in `src/core/reshape`.
+Several peoples share these camps, and a place can only have one file of dress. So `people/folk/perrins-camp.ts` borrows looks from six of them, and `CAMPERS` says how common each is in each camp.
+
+The hollow in the Mountains of Mist is a form in `src/core/reshape`. `hollowFt` gives its height at any point, for whoever wants to put something more on its slopes.
+
+## The Shaido at Malden
+
+`src/kits/camp-shaido` is for a camp too large to pitch one tent at a time. `cluster()` in `scenes.ts` puts down five to seven of them at once, as a single part with one dye. Give it the share that should be the Aiel's own low tents, and the rest come out looted. A cluster lies flat, so use it only where the ground is nearly level: `valleyFt` in `src/core/reshape/malden.ts` keeps the valley floor within eight feet.
+
+It also has the aqueduct. `length()` lays 36 feet of it for any height you ask, from a roofed channel on the ground to arches of 150 feet, and `windmill()` sets a mill beside it. Hardan's mills in cloth and Jurador's salt pumps could use the same parts. `settlements/malden.ts` lays out both places.
 
 ## Luca's show
 
@@ -311,7 +320,25 @@ npx vitest run src/kits
 npx vite build && node tools/gallery/look.mjs out/look <kit>/<building> --yaw=30 --back=60 --at=0,8,20
 ```
 
-`look.mjs` takes pictures. `--yaw`, `--pitch` and `--back` take lists for several views, `--at` is the point to look at, `--ruin` takes a state, `--tier=low --size=390x844` is a phone. Look from the door, from the street and from the air, and look at every picture. Then have someone who didn't build it read the facts against the book.
+`look.mjs` takes pictures. `--yaw`, `--pitch` and `--back` take lists for several views, `--at` is the point to look at, `--ruin` takes a state, `--tier=low --size=390x844` is a phone. Then have someone who didn't build it read the facts against the book.
+
+### All round
+
+Nobody knows where a visitor will stand. They walk behind a thing, crouch under it and fly over it, so nothing is done until its maker has looked at it from all round:
+
+```
+npx vite build && node tools/gallery/round.mjs out/round common:well street:cart <kit>/<building>
+node tools/gallery/round.mjs out/round --page people tear/all
+```
+
+`round.mjs` draws one sheet for each model. On it are eight sides at the height of somebody's eyes, the view up from the ground, from right under it, from a roof and from the sky. Large things are also seen from close up, and what one can stand in from its middle. The last row is the simple form, which most visitors see first. It takes anything the gallery shows, a single part (`<kit>:<part>`) or a thing from a street (`street:<thing>`). Look at every picture on the sheet, and ask of each:
+
+- What holds this up? Each part has to touch another that stands, or the ground. A roof needs posts that reach it, a shaft a cart, a sign an arm.
+- Does the sky show where it shouldn't, between boards or under a ridge?
+- Has it a back, an underside and ends?
+- Would it work? A door needs room to open, a crank a hand's height, a wheel an axle.
+
+Put the sheet in front of you again after every change, and say in the pull request that you looked. Rooms have a tool of their own: see [ROOMS.md](ROOMS.md).
 
 ### No holes
 

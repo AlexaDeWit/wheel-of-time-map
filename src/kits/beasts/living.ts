@@ -16,7 +16,8 @@ export function dyeOf([mat, shade]: Paint): Dye {
     case 'sail': return near([0.8, 'undyed'], [0.55, 'palegray'], [0.4, 'gray'], [0, 'charcoal']);
     case 'sail|18': return near([1.2, 'undyed'], [0, 'tan']);
     case 'wood|15': return near([0.9, 'graybrown'], [0, 'darkbrown']);
-    case 'wood|11': case 'wood|13': return 'russet';
+    case 'wood|13': return near([0.74, 'russet'], [0, 'brown']);
+    case 'wood|11': return 'russet';
     case 'wood|18': case 'wood|14': return 'tan';
     case 'wood|10': return 'brown';
     case 'metal|16': return near([1, 'darksteel'], [0.7, 'charcoal'], [0, 'black']);

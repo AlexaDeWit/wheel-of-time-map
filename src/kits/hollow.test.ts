@@ -30,7 +30,7 @@ function look(name: string, parts: readonly Placed[], most: number, i: number, s
 }
 /** Kits are numbered as they came, and the number picks the sides a kit is seen from. Put a new kit's id at the end, or all after it in the
  *  alphabet are seen from other sides and old slits come up that are not yours. */
-const LAST = ['camp-sisters'];
+const LAST = ['camp-sisters', 'camp-perrin', 'camp-shaido'];
 const each = (what: (kit: CultureKit, i: number) => void) => { open.length = 0; let i = 0; for (const kit of [...allKits.filter((k) => !LAST.includes(k.id)), ...LAST.map((id) => allKits.find((k) => k.id === id)!)]) what(kit, i++); return open; };
 
 it('shows no building from the inside, whichever side one stands on', () => {

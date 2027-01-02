@@ -176,6 +176,31 @@
     "level": [160, 800],
     "hills": []
   },
+  "bethal-camp": {
+   "why": "One wooded hill with the Aiel on its crest, a meadow under it, and the third camp round its curve (TPoD 8 and 9). How high and how wide it is, is ours.",
+   "level": [1900, 4200],
+   "hills": [{"at": [0, 0], "rise": [[110, 92], [330, 58], [720, 0]]}, {"at": [-1500, -900], "rise": [[150, 60], [800, 0]]}, {"at": [1500, -500], "rise": [[150, 70], [900, 0]]}]
+  },
+  "abila-camp": {
+   "why": "A hill with a flat and rocky top, from which the other camps can be seen through the trees (WH 2). How high it is, is ours.",
+   "level": [3000, 5600],
+   "hills": [{"at": [0, 0], "rise": [[215, 74], [430, 0]]}]
+  },
+  "brytan-camp": {
+   "why": "What had been fields lies inside the stakes (CoT 5). That it is level is inferred.",
+   "level": [1100, 3200],
+   "hills": []
+  },
+  "jehannah-road-camp": {
+   "why": "From a hillside Perrin looks down on the whole camp (TGS 17). Where that hill is, and how high, is ours.",
+   "level": [1900, 4600],
+   "hills": [{"at": [-1750, 900], "rise": [[120, 105], [900, 0]]}]
+  },
+  "sword-arm-camp": {
+   "why": "Open ground with a steep hill by the western side of the camp, grass on its top and trees round its foot (ToM 18 and 24). How high it is, is ours.",
+   "level": [2100, 5200],
+   "hills": [{"at": [-1650, -700], "rise": [[85, 150], [470, 0]]}]
+  },
   "dumais-wells": {
    "why": "The plain rolls in long low ridges, and the wells lie low among them (LoC 55). The camp is on a hilltop south of the wells and less than a mile off. The graves are on a squat hill east of that one, on the next slope over, and all over the face of a ridge to the west (ACoS 1 and 2). How high each of them is, and the lesser hills round about, are ours.",
    "level": [1100, 3200],

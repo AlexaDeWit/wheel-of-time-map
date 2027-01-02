@@ -4,7 +4,7 @@ import type { Place } from '../../contracts';
 import type { Look } from '../../people/format';
 import { stateOf } from '../../story/changes';
 import { statusOf } from '../../story/towns';
-import { START, type When } from '../../story/when';
+import { START, type State, type When } from '../../story/when';
 import { cultureOf, type Culture } from '../settlements/kits';
 import { CAMPS } from '../settlements/camps';
 
@@ -23,7 +23,7 @@ const SETTLED: Record<string, readonly [subject: string, dress: string]> = {
   'alcair-dal': ['alcair-dal-fair', 'aiel'],
 };
 /** Nobody walks where a whole place has burned, or where a camp has moved on. */
-export const folkOf = (p: Pick<Place, 'id' | 'culture' | 'region' | 'type' | 'status'>, now: When = START): string | undefined => ['burnt', 'gone', 'left'].includes(stateOf(p.id, now)) ? undefined : p.id in CAMPS ? 'tuathaan' : p.id in SHOWS ? SHOWS[p.id].dress : p.id in CAMPERS ? (p.id === 'rebel-lake' && stateOf(p.id, now) !== 'met' ? undefined : 'tar-valon') : p.id in SETTLED ? (stateOf(SETTLED[p.id][0], now) === 'gone' ? undefined : SETTLED[p.id][1]) : EMPTY.has(statusOf(p, now)) ? undefined : OWN[p.id] ?? (statusOf(p, now) === 'inhabited' ? DRESS[cultureOf(p)] : undefined);
+export const folkOf = (p: Pick<Place, 'id' | 'culture' | 'region' | 'type' | 'status'>, now: When = START): string | undefined => p.id.startsWith('malden') && atMalden(p.id, now) ? atMalden(p.id, now)!.folk : p.id === 'malden-camp' || ['burnt', 'gone', 'left'].includes(stateOf(p.id, now)) ? undefined : p.id in CAMPS ? 'tuathaan' : p.id in SHOWS ? SHOWS[p.id].dress : p.id in CAMPERS ? (p.id === 'rebel-lake' && stateOf(p.id, now) !== 'met' ? undefined : CAMPERS[p.id].folk) : p.id in SETTLED ? (stateOf(SETTLED[p.id][0], now) === 'gone' ? undefined : SETTLED[p.id][1]) : EMPTY.has(statusOf(p, now)) ? undefined : OWN[p.id] ?? (statusOf(p, now) === 'inhabited' ? DRESS[cultureOf(p)] : undefined);
 
 export type Size = 'city' | 'town' | 'village';
 export const sizeOf = (p: Pick<Place, 'type'>): Size => (p.type === 'city' ? 'city' : p.type === 'town' || p.type === 'fortress' ? 'town' : 'village');
@@ -48,20 +48,45 @@ export const LATE = 0.12;
 export const outAt = (high: number): number => { const t = Math.min(1, Math.max(0, (high + 0.14) / 0.24)); return LATE + (1 - LATE) * t * t * (3 - 2 * t); };
 
 /** Strangers who hold a town: how many are out for each of its own people, how many of those still are, and whether they only stand and stare. */
-export interface Held { folk: string; /** By look, and how common each is. */ looks: Readonly<Record<string, number>>; share: number; locals: number; still?: true }
+export interface Held { folk: string; /** By look, and how common each is. */ looks: Readonly<Record<string, number>>; share: number; locals: number; still?: true; /** How full the streets are, where that isn't as usual. */ full?: number }
 const SEANCHAN = { folk: 'seanchan', looks: { soldier: 0.82, suldam: 0.18 } };
 // How many hold Amador is a guess (ACoS 26).
 // There are more Falmen than soldiers in the streets (TGH 29). On the last day the townsfolk are behind their shutters (TGH 46), and after it
 // they stand about dazed (TGH 48).
 const HELD: Held = { ...SEANCHAN, share: 0.16, locals: 1 }, FIGHT: Held = { ...SEANCHAN, share: 0.5, locals: 0.02 }, AFTER: Held = { ...SEANCHAN, share: 0, locals: 0.9, still: true };
-/** In the camps of the sisters nobody is a townsman. Novices far outnumber the rest before Tar Valon (CoT 17, TGS 8). In the snow too there are
+// In Ebou Dar people run from the lancers (ACoS 39), and trade goes on soon after. When the Return lands its people fill every street, and perhaps
+// one in five of them is a soldier (WH 16). Later most have gone on into the country (WH 18, CoT 1).
+const SETTLERS = { settler: 0.3, settlerwoman: 0.3, child: 0.13, elder: 0.05, noble: 0.02, soldier: 0.17, suldam: 0.03 };
+const EBOU_DAR: Partial<Record<State, Held>> = {
+  battle: { ...SEANCHAN, share: 0.3, locals: 0.05 }, 'as-drawn': { ...SEANCHAN, share: 0.12, locals: 1 },
+  return: { folk: 'seanchan', looks: SETTLERS, share: 1.6, locals: 1, full: 2 }, settled: { folk: 'seanchan', looks: SETTLERS, share: 0.25, locals: 1 },
+};
+/** In a camp nobody is a townsman. In those of the sisters novices far outnumber the rest before Tar Valon (CoT 17, TGS 8). In the snow too there are
  *  more novices than sisters, with soldiers all round them (TPoD 16, 19), and near Salidar there are hardly any but soldiers. */
 const CAMPERS: Record<string, Held> = {
   'rebel-siege-camp': { folk: 'tar-valon', looks: { novice: 0.55, sister: 0.14, accepted: 0.03, townswoman: 0.1, townsman: 0.08, warder: 0.1 }, share: 1, locals: 0 },
   'rebel-snow-camp': { folk: 'tar-valon', looks: { soldier: 0.38, novice: 0.24, sister: 0.16, accepted: 0.02, warder: 0.1, townswoman: 0.1 }, share: 1, locals: 0 },
   'rebel-lake': { folk: 'tar-valon', looks: { sister: 0.5, warder: 0.5 }, share: 1, locals: 0 },
   'salidar-camp': { folk: 'tar-valon', looks: { soldier: 0.94, warder: 0.03, sister: 0.03 }, share: 1, locals: 0 },
+  // Some twenty Shienarans, and a few others the map leaves out (TDR 1 and 2).
+  'mist-camp': { folk: 'shienar', looks: { soldier: 1 }, share: 1, locals: 0 },
+  // Nine hundred Mayeners, three hundred from the Two Rivers, servants and a few Aiel (TPoD 8). Then as many Ghealdanin again (WH 2).
+  'bethal-camp': { folk: 'perrins-camp', looks: { guardsman: 0.48, bowman: 0.3, servant: 0.12, maiden: 0.05, gaishain: 0.05 }, share: 1, locals: 0 },
+  'abila-camp': { folk: 'perrins-camp', looks: { guardsman: 0.34, lancer: 0.34, bowman: 0.18, servant: 0.06, maiden: 0.04, gaishain: 0.04 }, share: 1, locals: 0 },
+  'brytan-camp': { folk: 'perrins-camp', looks: { guardsman: 0.27, lancer: 0.27, bowman: 0.28, servant: 0.14, maiden: 0.02, gaishain: 0.02 }, share: 1, locals: 0 },
+  // Far more now are people who were prisoners in Malden than are soldiers (TGS 17, ToM 29).
+  'jehannah-road-camp': { folk: 'perrins-camp', looks: { refugee: 0.34, woman: 0.3, bowman: 0.09, guardsman: 0.07, lancer: 0.07, servant: 0.06, maiden: 0.05, child: 0.01, grandmother: 0.01 }, share: 1, locals: 0 },
+  // As many captives in white as Shaido, and it is those in white who are out and busy (KoD 5).
+  'malden-camp': { folk: 'aiel', looks: { gaishain: 0.58, woman: 0.13, warrior: 0.09, maiden: 0.08, craftsman: 0.04, elder: 0.03, girl: 0.03, boy: 0.02 }, share: 1, locals: 0 },
+  'sword-arm-camp': { folk: 'perrins-camp', looks: { refugee: 0.38, woman: 0.25, bowman: 0.1, guardsman: 0.08, lancer: 0.07, servant: 0.05, maiden: 0.05, child: 0.01, grandmother: 0.01 }, share: 1, locals: 0 },
 };
+/** Those who go to Malden's pumps all day long are captives, and nobody else walks its streets (CoT 9, KoD 28). When the Shaido have fled it is
+ *  Perrin's people who pack what is left, and the freed captives, who are far more (TGS 9). */
+const CARRIERS: Held = { folk: 'aiel', looks: { gaishain: 1 }, share: 1, locals: 0 }, LEAVING: Held = { folk: 'perrins-camp', looks: { refugee: 0.46, woman: 0.36, bowman: 0.09, lancer: 0.04, guardsman: 0.03, maiden: 0.02 }, share: 1, locals: 0 };
+function atMalden(place: string, now: When): Held | undefined {
+  const camp = stateOf('malden-camp', now), held = camp === 'as-drawn' || camp === 'mud';
+  return place === 'malden' ? (held && stateOf('malden', now) === 'taken' ? CARRIERS : undefined) : place !== 'malden-camp' ? undefined : held ? CAMPERS[place] : camp === 'left' ? LEAVING : undefined;
+}
 /** Once the army has moved up round the sisters. */
 const RINGED: Held = { folk: 'tar-valon', looks: { novice: 0.45, soldier: 0.2, sister: 0.12, accepted: 0.03, townswoman: 0.07, townsman: 0.05, warder: 0.08 }, share: 1, locals: 0 };
 /** Salidar while the sisters are there. Nobody else lives in it (TFoH 50, LoC prologue, 8). Most soldiers keep to their camps in the woods. */
@@ -79,7 +104,9 @@ export function heldAt(place: string, now: When = START): Held | undefined {
   if (place === 'salidar') return stateOf('salidar-folk', now) === 'gone' ? undefined : SISTERS;
   if (place in SHOWS) return SHOWS[place].held;
   if (place === 'amador') return stateOf('amador-held', now) === 'gone' ? undefined : HELD;
+  if (place.startsWith('malden')) return atMalden(place, now);
   if (place in CAMPERS) return stateOf(place, now) === 'ringed' ? RINGED : CAMPERS[place];
+  if (place === 'ebou-dar') return EBOU_DAR[stateOf('ebou-dar-held', now)];
   if (place !== 'falme') return undefined;
   const day = stateOf('falme-day', now);
   return day === 'battle' || day === 'fog' ? FIGHT : day === 'flight' ? AFTER : stateOf('falme-held', now) === 'gone' ? undefined : HELD;
