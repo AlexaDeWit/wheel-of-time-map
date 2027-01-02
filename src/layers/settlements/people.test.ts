@@ -13,7 +13,7 @@ it.each(Object.entries(TOLD))('has houses enough in %s for its people', (id, [cu
   const houses = planTown(place, { roads: [0.3, 2, 4], blocked: () => false }).homes.reduce((n, h) => n + h.count, 0);
   expect(people / houses, 'people to a house').toBeGreaterThan(3.5);
   expect(people / houses, 'people to a house').toBeLessThan(8);
-}, 60_000);
+});
 
 it.each([['seandar', 'seanchan'], ['chachin', 'kandori'], ['caemlyn', 'andoran'], ['tanchico', 'taraboner']])('has room in the ground for every street of %s', (id, culture) => {
   const place = { id, name: id, type: 'city', culture, importance: 1, status: 'inhabited', pos: [0, 0] } as unknown as Place, steps = paintSteps(planTown(place, { roads: [0.3, 2, 4], blocked: () => false }));
@@ -25,4 +25,4 @@ it.each([['seandar', 'seanchan'], ['chachin', 'kandori'], ['caemlyn', 'andoran']
   expect(out.n).toBeLessThan(near.room * 0.75);
   expect(out.refs).toBeLessThan(near.refs * 0.75);
   expect(out.most).toBeLessThanOrEqual(MOST);
-}, 60_000);
+});
