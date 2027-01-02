@@ -1,14 +1,17 @@
 // The skyline: pointed domes capped with gold, slender towers banded in stone lace, golden spires and weathervanes.
 import type { Forms } from '../format';
 import { lace, thin, type P } from '../altaran/curves';
-import { grand as ebou } from '../altaran/grand';
+import { grand as ebou, shard } from '../altaran/grand';
+import { turned } from '../domes';
 import type { Model, V } from '../model';
 
 const TAU = Math.PI * 2, KEEP = 1.3;
-/** Full and round over its foot, then drawn up quickly into a point. */
-const DOME: P[] = [[17.6, 0], [18.8, 1.6], [19.7, 4], [20, 7], [19.7, 10], [18.8, 13], [17.2, 16], [15, 18.8], [12.4, 21.2], [9.6, 23.3], [6.8, 25], [4.5, 26.6], [2.8, 28.4], [1.5, 30.6], [0.7, 33]], HIGH = 33, CAP = 8;
-const FEW = 12, FINE = 36, coarse = [0, 3, 5, 7, 8, 10, 14];
-const ribs = (m: Model) => { for (let k = 0; k < 12; k++) { const a = (k / 12) * TAU; for (let i = 1; i <= CAP; i++) { const p = (j: number, w: number): V => { const [r, y] = DOME[j]; return [(r + 0.16) * Math.cos(a + w / r), y, (r + 0.16) * Math.sin(a + w / r)]; }; m.at(0.9).quad(p(i - 1, 0.3), p(i - 1, -0.3), p(i, -0.3), p(i, 0.3)); } } };
+/** Upright at the foot, then straight up into a point, and nowhere wider than its wall: as the carved stone domes of old Cairo are. */
+const DOME: P[] = [[19.2, 0], [20, 0.5], [20, 2], [19.3, 6.4], [18.2, 10.8], [16.8, 15.2], [15, 19.6], [12.9, 24], [10.6, 28.2], [8.2, 32], [5.7, 35.6], [3.3, 38.8], [1.5, 41], [0.7, 42]];
+export const HIGH = 42; const CAP = 8;
+const FEW = 12, RIBS = 24, coarse = [0, 3, 5, 8, 10, 13];
+/** Round ribs side by side, from the moulding at its foot to the point. */
+const ribbed = (k: number, i: number) => (k < 3 ? 1 : i % 2 ? 1.02 : 0.9);
 /** A slender tower: foot, shaft, a little gallery, and a pointed head. */
 const TOWER: P[] = [[6.4, 0], [6.4, 3], [5.5, 4.4], [4.7, 66], [5.7, 68], [5.7, 69.2], [4.3, 69.2], [4.1, 80], [4.9, 81.2], [4.9, 82], [4.5, 82], [4.8, 84], [4.5, 86.4], [3.3, 89], [1.8, 91.4], [0.8, 94], [0, 97]];
 /** How wide its shaft is at a height, of a tower 97 high and 12.8 wide. */
@@ -16,13 +19,17 @@ export const shaftAt = (y: number) => 5.5 - ((y - 4.4) / 61.6) * 0.8;
 
 export const grand: Forms = {
   /** A white dome, and the gold over its upper part. Both turn plain together: see docs/KITS.md. */
-  dome: { size: [40, HIGH, 40], stretch: 2.8, keep: KEEP, fine: (m) => { m.at(1).lathe(DOME, FINE, DOME.slice(1).map((_, k) => 0.98 + 0.03 * Math.sin(k * 1.7))); ribs(m); }, plain: (m) => m.at(0.99).lathe(thin(DOME, coarse), FEW) },
+  dome: { size: [40, HIGH, 40], stretch: 2.8, keep: KEEP, fine: (m) => void turned(m.at(1), [...DOME, [0, HIGH]], { sides: RIBS * 2, swell: ribbed, tone: (k) => 0.98 + 0.03 * Math.sin(k * 1.7) }), plain: (m) => m.at(0.99).lathe(thin(DOME, coarse), FEW) },
   'dome-cap': {
     size: [40, HIGH, 40], stretch: 2.8, keep: KEEP,
-    fine: (m) => { const top = DOME.slice(CAP).map(([r, y]): P => [r + 0.28, y + 0.05]); m.at(1).lathe([[DOME[CAP][0] - 0.4, 21], [DOME[CAP][0] + 0.7, 21], [DOME[CAP][0] + 0.7, 21.7], ...top.slice(1), [0, HIGH + 0]], FINE, [0.7, 1.1, 0.95, 1, 1.05, 1, 1.05, 1]); for (let k = 0; k < 18; k++) { const a = ((k + 0.5) / 18) * TAU, at = (r: number, y: number, w: number): V => [r * Math.cos(a + w), y, r * Math.sin(a + w)]; m.at(1).lined((m) => m.tri(at(12.75, 21.1, 0.14), at(12.75, 21.1, -0.14), at(14.4, 19.5, 0))); } },
-    plain: (m) => m.at(1).lathe([[13.2, 21.1], [7.4, 25.1], [1.2, 33]], FEW),
+    fine: (m) => { // its lower edge is cut in points, one down each rib
+      const top = DOME.slice(CAP), n = RIBS * 2, at = (k: number, i: number, o = 0.3): V => { const a = (i / n) * TAU, r = (top[k][0] + o) * ribbed(9, i % n); return [r * Math.cos(a), top[k][1], -r * Math.sin(a)]; }, low = (i: number): V => { const [r, y] = DOME[CAP - 1], a = (i / n) * TAU, q = (r + 0.3) * ribbed(9, i % n); return [q * Math.cos(a), y + 0.6, -q * Math.sin(a)]; };
+      for (let i = 1; i < n; i += 2) m.at(1.03).tri(at(0, i - 1), low(i), at(0, i)).tri(at(0, i), low(i), at(0, (i + 1) % n));
+      turned(m.at(1), [...top.map(([r, y]): P => [r + 0.3, y]), [0, HIGH]], { sides: n, swell: (_, i) => ribbed(9, i), tone: (k) => 1 + 0.04 * (k % 2) });
+    },
+    plain: (m) => m.at(1).lathe([[11.2, 28.2], [6, 35.6], [1.2, HIGH]], FEW),
   },
-  'dome-broken': ebou['dome-broken'],
+  'dome-broken': shard([...DOME.slice(0, 12), [2.4, 39], [1.6, 40.2], [1, 41.2], [0.7, 42]], 40),
   /** The round wall under a dome, pierced all round with small stars of light. */
   drum: ebou['cupola-drum'],
   /** A golden spike on a ball. */

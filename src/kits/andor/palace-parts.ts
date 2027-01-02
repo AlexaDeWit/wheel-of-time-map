@@ -91,13 +91,19 @@ const balcony: Make = (m, rich) => {
 };
 
 // ---------- The skyline ----------
-const DOME: P[] = [[27.6, 0], [29.2, 3], [30, 7], [29.6, 11.5], [28, 16.5], [25.2, 21.5], [21.2, 26], [16, 30], [10.4, 33], [5.4, 35], [3, 36.4], [0, 36.8]], DH = 36.8;
-/** Gold leaf over sixteen swelling gores, with a rib between each pair. */
+/** The dome itself, as tall as it can be without a swell, and on its crown a lantern. The great dome of Florence taught us the outline. */
+const DOME: P[] = [[29.6, 0], [29.6, 1.4], [28.8, 1.6], [28.4, 7], [27, 13], [24.7, 19], [21.4, 25], [17, 30.6], [11.8, 35.4], [6.2, 39]], DH = 56;
+const LANTERN: P[] = [[6.6, 38.6], [6.6, 40], [4.2, 40.2], [4.2, 47], [5.6, 47.8], [5.6, 48.8], [3.8, 50.4], [1.6, 53], [0.6, 55.4], [0, DH]];
+/** Gold leaf in eight broad fields, a bold rib between each pair, and a little house of light on top. */
 const dome: Make = (m, rich) => {
-  if (!rich) return m.at(0.98).lathe([0, 2, 4, 6, 8, 11].map((i) => DOME[i]), 14, [1, 1, 0.99, 1, 1.03]);
-  const n = 48, at = (k: number, i: number, o = 0): V => { const a = ((i % n) / n) * TAU, [r, y] = DOME[k], q = r * (i % 3 ? 1 : 0.975) + o; return [q * Math.cos(a), y, q * Math.sin(a)]; };
-  for (let k = 1; k < DOME.length; k++) for (let i = 0; i < n; i++) { m.at(0.97 + 0.045 * (k % 2) + (i % 3 === 1 ? 0.03 : 0)); if (k < DOME.length - 1) m.quad(at(k - 1, i), at(k, i), at(k, i + 1), at(k - 1, i + 1)); else m.tri(at(k - 1, i), at(k, i), at(k - 1, i + 1)); }
-  for (let j = 0; j < 16; j++) { const a = (j / 16) * TAU; for (let k = 1; k < 10; k++) { const p = (i: number, w: number, o: number): V => { const [r, y] = DOME[i], b = a + w / r; return [(r + o) * Math.cos(b), y, (r + o) * Math.sin(b)]; }; m.at(1.12).quad(p(k - 1, 0.38, 0.25), p(k - 1, -0.38, 0.25), p(k, -0.38, 0.25), p(k, 0.38, 0.25)); } }
+  if (!rich) return m.at(0.98).lathe([...[0, 3, 5, 7, 9].map((i) => DOME[i]), [5, 48.4], [0, DH]], 12, [1, 1, 0.99, 1, 0.9, 1.03]);
+  m.at(1).lathe(DOME, 48, DOME.slice(1).map((_, k) => 0.97 + 0.045 * (k % 2)));
+  for (let j = 0; j < 8; j++) {
+    const a = ((j + 0.5) / 8) * TAU, c = Math.cos(a), s = Math.sin(a), at = (i: number, u: number, o: number): V => { const [r, y] = DOME[i]; return [(r + o) * c + u * s, y + o * 0.4, (r + o) * s - u * c]; };
+    for (let k = 3; k < DOME.length; k++) { const w = 1.5 - 0.1 * (k - 3), v = w - 0.1; m.at(1.14).quad(at(k - 1, -w, 1.1), at(k - 1, w, 1.1), at(k, v, 1.1), at(k, -v, 1.1)).at(0.72).quad(at(k - 1, w, 1.1), at(k - 1, w, -0.3), at(k, v, -0.3), at(k, v, 1.1)).quad(at(k - 1, -w, -0.3), at(k - 1, -w, 1.1), at(k, -v, 1.1), at(k, -v, -0.3)); }
+    const p = (u: number, y: number): V => [4.25 * c + u * s, y, 4.25 * s - u * c]; m.at(0.26).quad(p(-0.8, 41), p(0.8, 41), p(0.8, 45), p(-0.8, 45)).tri(p(-0.8, 45), p(0.8, 45), p(0, 46.2));
+  }
+  return m.at(1).lathe(LANTERN, 24, [1.05, 1, 0.95, 0.85, 1.08, 1, 1.05, 1, 1.05]);
 };
 /** The wall under a dome: a light between each pair of half columns. */
 const drum: Make = (m, rich) => {
