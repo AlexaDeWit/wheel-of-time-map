@@ -4,7 +4,7 @@ import { type Part, type Town } from './plan';
 import { SHAPE, Way } from '../../core/ways';
 import { type P2 } from './basics';
 import { isGround, paintSteps } from './paint';
-import { streamAt } from './emonds-field';
+import { streamAt } from './stream';
 import { BED_FT, closeUp, floorOf } from './close';
 import { Walkable } from './spot';
 import { charts, laid, rim } from './charts';

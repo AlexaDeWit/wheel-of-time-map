@@ -38,6 +38,8 @@ export class SkyClock {
     this.goal = this.days + (hour - this.hour) / 24;
     if (atOnce) this.days = this.goal;
   }
+  /** Turns the sky by so many days, whether it is held or not. */
+  turn(days: number) { this.days += days; if (this.goal !== null) this.goal += days; }
   /** Time passes again, from the hour it is. */
   release() { this.goal = null; }
   step(dt: number) {

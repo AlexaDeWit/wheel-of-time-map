@@ -1,0 +1,13 @@
+/* Layout only: every color and font comes from the style pack. The strip shares the look of a journey's. */
+.story-button svg, .story-strip svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.map-ui.has-story .extra .story-button { border-color: var(--ui-accent); }
+.map-ui.has-story :is(.where, .note) { display: none; }
+.map-ui .strip { flex-direction: column; gap: 8px; }
+.map-ui .strip > * { flex: 0 1 auto; }
+.story-strip .keys input { flex: 1; min-width: 0; height: 44px; margin: 0; accent-color: var(--ui-accent); }
+.story-strip .told:has(+ [hidden]) { padding-bottom: 4px; }
+.map-ui .story-strip .see { min-height: 32px; padding: 0; color: var(--ui-accent); }
+.story-strip .shelf { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; padding: 4px 14px 10px; }
+.story-strip .shelf p { width: 100%; }
+.map-ui .story-strip .open { padding: 0 14px; color: var(--ui-accent); border: 1px solid var(--ui-accent); border-radius: 6px; }
+.map-ui .story-strip .shut { padding: 0; color: var(--ui-muted); font-size: 14px; }

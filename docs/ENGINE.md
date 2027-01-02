@@ -31,6 +31,18 @@ The loader uses `public/world/world.json`, one file holding `World` with its `me
 
 Layers start at the same time, so `ctx.terrain.elevFt()` can return 0 or a coarse height at first. Re-seat things on `onRefine`. A layer's `update` runs only after its `init` resolves, so a layer that streams should resolve early. A layer that throws is reported and dropped, and the rest of the map carries on.
 
+## Time
+
+The whole map shows one date in the story. Everything that is true for only part of the books asks for it, and nothing else decides when it shows.
+
+1. Say what changes and when: one entry in `SUBJECTS` in `src/story/changes.ts`, such as `'stag-and-lion': { place: 'baerlon', turns: [{ from: at('EotW', 17), is: 'burnt', what, basis, src }] }`. `is` can be any word that your drawing knows.
+2. Draw it by that word: `stateOf('stag-and-lion', story.now)`, with `story` from `src/story/date.ts`. Without a turn yet it is `as-drawn`, or what `first` says.
+3. Change with it: `const off = story.on((now, settled) => { if (settled) … })`, and call `off()` in `dispose`. Until the date has `settled` it may run past a hundred chapters. Keep the old look until the new one is ready, as with anything that arrives late.
+
+Code in a worker can't import `date.ts`. Send the date along with the work, as `TownOrder.now` in `settlements/draft.ts` does. A town's plan finds it in `b.set.now`, and the town is laid out anew by itself when a subject of its `place` turns.
+
+The time strip, the card, search, labels and journeys follow from the same list. Spoilers, the kits' ready-made states and what still needs a date are in [TIME.md](TIME.md).
+
 ## Smooth motion
 
 One rule for every layer: **whatever changes in view changes gradually, and no frame carries a big piece of work.**
@@ -143,6 +155,7 @@ They are written in TSL, three.js's shader language in TypeScript. There is no G
 
 - `shade.water()` gets `s.shore` in **miles**, not samples: 0 at the shore, negative outwards. On a river it is the distance in from the nearer bank.
 - `flow` is 0 on seas and lakes. On a river it is 1 plus the miles downstream from the source, so `(flow, s.shore)` are coordinates that follow the current.
+- Lines only a few threads apart clash with the screen's own rows where water is seen edge-on, and show as great wavy bands. Woven draws a river's lines only where `seen()` from its `weave()` says threads are wide enough on screen, and broad sheets elsewhere.
 - **Roads are part of the land.** Within about 2 miles of the ground there is no road surface at all: the ground's own shader draws it, so it can't float, flicker or tear. `core/ways.ts` keeps plain shapes (a stretch, half its width and a kind: grass, trodden, water, dirt or paved). A layer hands them in with `layWays()`, which gives back what takes them off again. `core/waypaint.ts` sorts them into cells round the camera, and `s.ways(offset, rough)` gives a style the weight of each kind. Never lay a flat part over a road or street. Raised stones over the dirt are fine.
 - From 1.3 to 1.8 miles up the lines of `water/ribbons.ts` fade in over country roads, as threads for the far view. They call `shade.terrain()` with `s.baseColor` set to `roads.color` and biome `Beach`. `roads.dash` is in CSS pixels.
 - Rivers and roads keep their true width on the ground. Once that is under 1.7 CSS pixels they become a thread that wide, and grow fainter instead of wider. They keep one course from every height, to within about two pixels. A town only stays on its bank if it keeps its size on the ground too.
@@ -249,7 +262,8 @@ On the roads a second layer, `wayfarers.ts`, moves merchants' trains, farm carts
 
 - `homes.ts` lists the herds of places that are laid out by hand: the animal, how many, the ground they keep to, and how often they do what. Add a herd there, never as parts of a layout. Say in the comment what the books tell and what is ours.
 - `mind.ts` is pure and decides what each animal does next. It changes gait only at the end of a round and by way of standing, keeps animals apart and off ground that `free` refuses, and walks them at the pace of their legs.
-- Only the one place near the camera has its herds, and they go again when it is left.
+- `fields.ts` brings the beasts of the fields to life. `src/farmland/herds.ts` says which stand where near the camera, and they graze round those places, inside their own hedges.
+- A herd is there only while the camera is near. Each kind of animal is one `Crowd`, made in a worker, and all are measured from below the camera.
 
 ## Journeys
 
@@ -261,7 +275,7 @@ On the roads a second layer, `wayfarers.ts`, moves merchants' trains, farm carts
 - A stop the books only place `near` something is a ring, never a dot, and the strip says it is a guess.
 - `flight.follow(ride)` lets a layer steer, one pose a frame. A hand, a panel or another flight ends it, and the promise gives false. After a `flyTo()`, compare `flight.moves` to tell whether it was left alone.
 - To put controls beside search and news, use `src/layers/ui/slots.ts`.
-- A timeline may come later, so nothing here assumes that a place has one form: a stop knows its book and its `order`.
+- The map's date goes along: on `play` the world rewinds or runs on to where the road begins, and then time passes with the traveller (`datesOf()` in `books.ts`). See [TIME.md](TIME.md). When the journey is put away, the date stays.
 
 ## The Blight
 

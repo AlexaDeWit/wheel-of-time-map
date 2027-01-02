@@ -1,5 +1,5 @@
 // Every yarn on the loom. Each ground has two dyes that the weave alternates between.
-import { Biome, type Role, type StylePack } from '../../contracts';
+import { Biome, type Dye, type Role, type StylePack } from '../../contracts';
 import type { Herb } from '../../trees/herbs';
 import type { Species } from '../../trees/species';
 
@@ -23,6 +23,11 @@ export const roles: Record<Role, { dyes: Dyes; share: number }> = {
   glow: { dyes: ['#ffcf6b', '#ff9b45'], share: 0.3 }, trunk: { dyes: ['#5a2c24', '#4a2a2b'], share: 0.4 },
   leaf: { dyes: ['#265c45', '#668038'], share: 0.4 }, road: { dyes: ['#e6c280', '#d3a868'], share: 0.4 },
   sail: { dyes: ['#fff0d2', '#e8b95c'], share: 0.25 }, blighted: { dyes: ['#5a4030', '#40283a'], share: 0.4 },
+};
+
+/** Banners: the strongest yarn on the loom, so that they show over a whole city. */
+export const banners: Record<Dye, string> = {
+  red: '#b8201f', blue: '#2b5aa6', navy: '#1d3270', sky: '#5b9bcf', green: '#17603a', pale: '#a9c98c', gold: '#f0b429', white: '#fff3dc', silver: '#d5dee8', black: '#1d1822',
 };
 
 /** Trees: most of a kind, some of it, and its bark. The woods seen from above wear ground[Forest] and ground[Conifer], so these keep close to them. */
@@ -66,10 +71,9 @@ export const crops: StylePack['crops'] = {
   wheat: ['#d9a441', '#c48f38'], barley: ['#cbb45a', '#b39d4c'], oats: ['#c2b36c', '#a59a58'], fallow: ['#9d6844', '#84543a'], roots: ['#648647', '#516f3d'], hay: ['#9aa54a', '#84923f'], pasture: ['#7c9142', '#6b803b'],
   tabac: ['#4f7a3c', '#3d6236'], orchard: ['#75863f', '#627637'], olives: ['#a39a5c', '#8a8450'], vines: ['#8a6a45', '#5f7a3c'], peppers: ['#a8503a', '#5c7a3e'], flax: ['#6f86a8', '#6d8a5c'],
 };
-/** What stands in and round them. Black-faced sheep are the Two Rivers' (sources: world/farming.json). */
+/** What stands in and round them. */
 export const stock: StylePack['stock'] = {
   hedge: ['#49693a', '#5c7539', '#5a4439'], wall: ['#9c9384', '#a89a80', '#6f6a62'], rail: ['#8a6a48', '#7a5a3e', '#5f4733'], haycock: ['#cda64e', '#bd9a4c', '#a07f3e'],
-  sheep: ['#e6d9b8', '#d8c8a4', '#3a2f33'], cow: ['#7a4a34', '#3b3036', '#d9c7a0'], goat: ['#d9c9a6', '#8a6a50', '#332a2e'], horse: ['#7d4c33', '#4f3830', '#2e2529'],
 };
 /** What stands or runs between fields. */
 export const between = { balk: '#7f9346', hedge: '#3f5a30', wall: '#9c9384', rail: '#7a5a3e', lane: '#a97f54' } as const;

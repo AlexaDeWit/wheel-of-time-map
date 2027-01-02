@@ -102,9 +102,6 @@ const sun = (m: Model, R: number, x: number, y: number, z: number, rich: boolean
   const n = rich ? 16 : 7, k = rich ? 20 : 7; for (let i = 0; i < n; i++) { const a = (i / n) * TAU, far = R * (i % 2 && rich ? 0.76 : 1), w = rich ? 0.2 : 0.3, bend = rich ? 0.05 : 0, p = (r: number, t: number): V => lay(x + r * Math.cos(a + t), y + r * Math.sin(a + t), z); m.at(i % 2 ? 0.92 : 1.05).tri(p(R * 0.4, w), p(R * 0.4, -w), p(far * 0.72, bend + w * 0.45)).tri(p(far * 0.72, bend + w * 0.45), p(R * 0.4, -w), p(far * 0.72, bend - w * 0.3)).tri(p(far * 0.72, bend + w * 0.45), p(far * 0.72, bend - w * 0.3), p(far, -bend * 0.6)); } // rays that flare like flames
   for (let i = 0; i < k; i++) { const a = (i / k) * TAU, b = ((i + 1) / k) * TAU, r = R * 0.43; m.at(1.12).tri(lay(x, y, z + 0.02), lay(x + r * Math.cos(a), y + r * Math.sin(a), z + 0.01), lay(x + r * Math.cos(b), y + r * Math.sin(b), z + 0.01)); }
 };
-const FW = 18, FH = 10, blow = (u: number, v: number, o = 0): V => [FW * u, 0.4 + FH * v - 1.6 * u * u, 1.3 * Math.sin(u * 7) * u + o];
-/** Cloth in the wind from a mast at x = 0, seen from both sides. */
-const streaming = (m: Model, n: number, u0: number, u1: number, v0: number, v1: number, o: number, tone: number) => { for (let i = 0; i < n; i++) { const a = u0 + ((u1 - u0) * i) / n, b = u0 + ((u1 - u0) * (i + 1)) / n; m.at(tone + 0.08 * Math.cos(a * 7)); const t = o || 0.001; m.quad(blow(a, v0, t), blow(b, v0, t), blow(b, v1, t), blow(a, v1, t)).quad(blow(b, v0, -t), blow(a, v0, -t), blow(a, v1, -t), blow(b, v1, -t)); } };
 
 // ---------- The audience chamber ----------
 const bay = (m: Model, rich: boolean) => { m.at(1).slab(-4, 0, 0, 4, 12, 0.2).at(1.25).slab(-4, 11.3, 0, 4, 12, 0.6).slab(-4, 0, 0, 4, 1, 0.45); for (const x of [-4, 0]) for (const [y0, y1] of [[1.3, 4.4], [4.9, 11]]) { m.at(0.66); pane(m, x + 0.4, y0, x + 3.6, y1, 0.22); if (rich) m.at(1.12).slab(x + 0.75, y0 + 0.35, 0.2, x + 3.25, y1 - 0.35, 0.34); } };
@@ -162,15 +159,8 @@ export const fortress: Forms = {
   /** The stones round a slit that is a real opening. */
   'slit-frame': { size: [3.2, 10.6, 0.5], stretch: 1.3, ...two((m) => { m.at(1.12).slab(-1.5, 0.6, 0, -0.7, 10, 0.4).slab(0.7, 0.6, 0, 1.5, 10, 0.4).slab(-1.6, 9.8, 0, 1.6, 10.6, 0.5).slab(-1.6, 0, 0, 1.6, 0.7, 0.5); }) },
 
-  /** White cloth down a wall, 12 by 30, and on it the golden sun and the gold along its edges. */
-  'sun-cloth': { size: [12, 30, 0.9], stretch: [2, 2, 1.5], ...two((m, rich) => { const n = rich ? 12 : 3, z = (x: number) => 0.4 + 0.14 * Math.sin(x * 1.7); for (let i = 0; i < n; i++) { const a = -6 + (12 * i) / n, b = a + 12 / n; m.at(0.98 + 0.05 * Math.sin(a * 1.7)).quad([a, 0, z(a)], [b, 0, z(b)], [b, 29.4, z(b)], [a, 29.4, z(a)]); } m.at(0.6).beam([-6.6, 29.5, 0.4], [6.6, 29.5, 0.4], 0.5); }) },
-  'sun-gold': { size: [12, 30, 0.9], stretch: [2, 2, 1.5], keep: 1.2, ...two((m, rich) => { sun(m, 4.9, 0, 18.4, 0.66, rich); m.at(1); pane(m, -6, 0, -5.2, 29.4, 0.62); pane(m, 5.2, 0, 6, 29.4, 0.62); pane(m, -5.2, 0, 5.2, 1, 0.62); }) },
   /** The sun alone, gilded, over a gate. */
   'sun-disc': { size: [10, 10, 0.5], stretch: 2.2, keep: 0.8, ...two((m, rich) => sun(m, 5, 0, 5, 0.3, rich)) },
-  /** The same as a flag in the wind. Its mast is at x = 0, and is a part by itself. */
-  'sun-flag': { size: [18, 10.8, 2.6], stretch: 2, ...two((m, rich) => streaming(m, rich ? 14 : 4, 0, 1, 0, 1, 0, 1)) },
-  'sun-flag-gold': { size: [18, 10.8, 2.6], stretch: 2, keep: 1.2, ...two((m, rich) => { const n = rich ? 14 : 3; streaming(m, n, 0, 1, 0, 0.07, 0.09, 1); streaming(m, n, 0, 1, 0.93, 1, 0.09, 1); streaming(m, 1, 0.95, 1, 0.07, 0.93, 0.09, 1); for (const s of [1, -1]) sun(m, 3.7, 0, 0, 0, rich, (x, y) => { const p = blow(0.46 + (s * x) / FW, 0.5 + y / FH); return [p[0], p[1], p[2] + s * 0.1]; }); }) },
-  'flag-mast': { size: [1, 34, 1], stretch: 2, ...two((m, rich) => { m.lathe([[0.45, -1], [0.26, 33], [0.5, 33.4], [0, 34]], rich ? 8 : 4); }) },
   /** The Questioners' red crook, on a white disc over their door. */
   'crook-disc': { size: [9, 9, 0.5], stretch: 1.4, ...two((m, rich) => { m.at(1).plate(Array.from({ length: rich ? 28 : 10 }, (_, i): P => [4.5 * Math.cos((i / (rich ? 28 : 10)) * TAU), 4.5 + 4.5 * Math.sin((i / (rich ? 28 : 10)) * TAU)]), 0, 0.4); }) },
   crook: { size: [3.6, 7.6, 0.3], stretch: 1.4, ...two((m, rich) => { const n = rich ? 12 : 5; m.at(1).slab(-0.9, 0, 0, -0.35, 5.6, 0.25); for (let i = 0; i < n; i++) { const a = Math.PI - (i / n) * 4.2, b = Math.PI - ((i + 1) / n) * 4.2, p = (t: number, r: number): V => [0.72 + r * Math.cos(t), 5.6 + r * Math.sin(t), 0.25]; m.quad(p(a, 1.07), p(b, 1.07), p(b, 1.62), p(a, 1.62)); } }) },

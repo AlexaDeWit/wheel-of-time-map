@@ -23,14 +23,6 @@ const words = (rows: [y: number, from: number, to: number][], high: number): Pie
 }).flat(); });
 export const crown = (x: number, y: number, w: number, tone = 1.1): Piece[] => [[tone, [[x - w, y], [x + w, y], [x + w, y + w * 0.5], [x - w, y + w * 0.5]]], ...[-0.72, 0, 0.72].map((k): Piece => [tone * 1.1, [[x + (k - 0.28) * w, y + w * 0.45], [x + (k + 0.28) * w, y + w * 0.45], [x + k * w * 1.1, y + w * 1.15]]])];
 
-export const LION: Piece[] = [[1, [[-0.5, 0.55], [0.05, 0.5], [0.35, 1.2], [0.15, 1.55], [-0.2, 1.35]]], [1.05, disc(0.3, 1.68, 0.32, 9), 0.12], [0.85, disc(0.42, 1.68, 0.17, 7), 0.15], [1, bar([0.25, 1.3], [0.85, 1.5], 0.2, 0.13)], [1, bar([0.25, 1.1], [0.85, 1], 0.2, 0.13)], [1, bar([-0.35, 0.65], [-0.15, 0.08], 0.28, 0.16)], [1, bar([0, 0.65], [0.5, 0.2], 0.26, 0.15)], [1, bar([-0.45, 0.6], [-0.95, 0.9], 0.11)], [1, bar([-0.95, 0.9], [-0.8, 1.5], 0.11)], [1.1, disc(-0.78, 1.58, 0.14, 6)]];
-/** The White Lion at `k` times the size of a sign's. */
-export function lion(m: Model, k: number, flat = false) {
-  for (const [tone, points, out = 0.1] of LION) {
-    const at = points.map(([x, y]): P => [x * k, y * k]), z = out * 2.5;
-    if (flat) for (let i = 1; i < at.length - 1; i++) m.at(tone).tri([...at[0], z], [...at[i], z], [...at[i + 1], z]); else m.at(tone).plate(at, 0, z);
-  }
-}
 
 export const emblems: Forms = {
   // The Queen's Blessing: a man on his knees, a queen whose hand is on his head.

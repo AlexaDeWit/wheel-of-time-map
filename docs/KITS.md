@@ -15,7 +15,7 @@ The worked example is `src/kits/two-rivers/`. Read it beside this page. `src/kit
 | `src/kits/<culture>/houses.ts` | Ordinary houses, each with how common it is |
 | `src/kits/<culture>/<building>.ts` | One named building. Its `id` is that of its record in `research/structures/`, the catalogue of named buildings, which has a pull request of its own |
 | `src/kits/borderland/` | What Shienar, Arafel, Kandor and Saldaea share: big shingles, low eaves, hoardings, shutters. Not a kit: each of the four spreads `parts.ts` into its own parts and calls `build.ts` |
-| `src/kits/ships/` | Hulls (`hulls.ts`), whole moored ships (`moor.ts`: a Sea Folk raker, a Seanchan greatship, a fishing smack) and piers (`harbour.ts`). Not a kit: a kit with a harbour spreads their parts into its own |
+| `src/kits/ships/` | Every ship and boat (`vessels.ts`, put on the water by `afloat.ts`), docks and piers (`harbour.ts`), and whole ports for the map (`port.ts`). `hulls.ts` and `moor.ts` are an older set that Falme's and Bandar Eban's docks in the gallery use. A kit with a harbour spreads the parts into its own |
 | `src/kits/beasts/` | Every animal and creature, each pose a part. `place` and `herd` put them into any recipe. See [BEASTS.md](BEASTS.md) |
 | `src/kits/streets/` | Paving of separate stones, stalls, lamps, fountains and the rest of a street, for every people. Its buildings are samples. See "Streets" below |
 | `src/kits/common.ts` | Parts that could stand anywhere: benches, barrels, fences, a sign. Shared, so add to it in a small pull request of its own |
@@ -186,6 +186,15 @@ Cairhien (`src/kits/cairhien/`) proves towers and palaces that go up in steps. `
 - On a slope, `apart` gives each thing along the street its own ground. Paving has none yet: whoever lays it on the map seats every piece on `terrain.elevFt` and tilts it as the towns tilt their lanes.
 - A sample's id starts with `street-`, so that it can't hide a building of the catalogue.
 
+## Banners
+
+- **One drawing of each emblem.** `src/kits/heraldry/arms.ts` holds the banners of the nations and of the people in the story: what the books say of each, and where and when it flies. Never draw a second lion. A new bearer is an entry there, built from `beasts.ts`, `birds.ts` and `things.ts`.
+- **Put one up** with `heraldry/banner.ts`: `fly()` for a flag from a staff, `hang()` for one down a wall, `carve()` for the emblem alone in stone or metal, `board()` for a sign. They choose the parts and the dyes, and every kit has the parts.
+- **Dyes** are the style's `dyes`, as in the material `sail|red`. The names are in `contracts.ts`.
+- **Drawn for the eye far off:** a strong outline, limbs clear of the body, few dyes. Look at `heraldry/banner-all` in the gallery from 100 and from 600 feet.
+- **They are gone from any ruin.** Cloth does not outlast people.
+- A place that flew another banner at another time has both in `flies`. Each place now shows one of them.
+
 ## Houses under the grass
 
 The Ogier (`src/kits/ogier/`) live in mounds, among trees six hundred feet tall. They have no streets, so the kit has no ordinary houses: `ogier-house` is the one a stedding repeats, and `house()` in `build.ts` puts it up in any size.
@@ -240,17 +249,19 @@ npx vite build && node tools/gallery/look.mjs out/look <kit>/<building> --yaw=30
 
 **A named building.** `b.build(standing('winespring-inn'), x, z, turn)` stands it in a plan drawn by hand, as in `emonds-field.ts`. Parts with `seen: 0` are its outline and are seen from any distance in their plain form, so keep them few. `standing()` leaves out the flat yards, which would part from a slope: the plan lays its own.
 
-In a town that is laid out by the computer it needs no line at all: a building whose `place` is that town gets a plot with its front on a street, and one wider or deeper than 215 ft takes its ground before the streets, which end at it (`settlements/plots.ts`). If the books say where it stands, which building it is next to or how many there are, write that in `ADDRESS` in `settlements/addresses.ts`, in shares of the town's radius. `instead` names the town's plain palace or keep that it takes the place of. What no town can show yet, such as docks, is in `LEFT_OUT` there with the reason. The Black Tower is drawn by hand in `black-tower.ts`.
+In a town that is laid out by the computer it needs no line at all: a building whose `place` is that town gets a plot with its front on a street, and one wider or deeper than 215 ft takes its ground before the streets, which end at it (`settlements/plots.ts`). If the books say where it stands, which building it is next to or how many there are, write that in `ADDRESS` in `settlements/addresses.ts`, in shares of the town's radius. `instead` names the town's plain palace or keep that it takes the place of. What no town can show yet, such as docks, is in `LEFT_OUT` there with the reason. The Black Tower is drawn by hand in `black-tower.ts`. A building that stands for only part of the story gets a date: see [TIME.md](TIME.md).
 
 **A gate.** List it in `GATES` in `settlements/addresses.ts`, with how far its own stretch of wall reaches and the side of the town it is for. `ringWall()` in `settlements/plan.ts` puts it where the road crosses the wall, and the town's wall runs up to both its ends. Give the town's wall in `kits.ts` the height, thickness and stone that the gate has. A gate with a moat waits until its town has one.
 
 **On a foundation.** A palace that fills the middle of a city, or a building too wide for its slope, gets a seat in `SEATS` in `settlements/named.ts` instead: where it stands, which plain building it takes the place of, and a `plinth`, a level foundation with a stair. Its lawns and pools then lie level too. What is smaller than 60 ft in its outline comes in by its own size, so that thousands of parts cost little from afar. `heart` keeps the streets off it. Seandar is the example.
 
-**The Dragon's Fang.** `scrawl(parts)` in `src/kits/scrawl.ts` marks the front door of a building. In towns where the books speak of marked doors, `scrawled` in `PLACE` gives the share of houses that have one. Min foresees an inn in the Two Rivers with the mark inlaid on its door as a sign of hope (ToM 25): that waits for a map that can show other times.
+**The Dragon's Fang.** `scrawl(parts)` in `src/kits/scrawl.ts` marks the front door of a building. In towns where the books speak of marked doors, `scrawled` in `PLACE` gives the share of houses that have one. The marks come and go with the story: see [TIME.md](TIME.md). Min foresees an inn in the Two Rivers with the mark inlaid on its door as a sign of hope (ToM 25), which no date shows yet.
 
 **The ground.** All parts of a building stand on the ground under its middle. A shed, a well or a wall some way off would hang in the air or sink on a slope, so raise it in `b.apart(x, z, turn)`, which takes the ground at that point.
 
 **Where it runs.** Recipes are raised and parts modelled in the towns' worker, so `src/kits/` stays free of three.js, and the page gets each shape once. Anything the map imports from `settlements/plan.ts` or `dress.ts` would load every kit a second time: use `basics.ts` and `size.ts`. The pool makes room for new shapes by reusing those no town needs any more.
+
+**Ships and docks.** `world/harbours.json` says what lies at each port, with chapters, and `usual` what a town on the water gets of which no book tells. `tools/harbours` finds the water and lays everything out when the world is baked: see "Harbours" in `WORLD.md`. `ships/port.ts` raises it, and the towns draw it as a small town of its own, where each ship and each dock stands at the height of the water. A new kind of ship is an entry in `ships/vessels.ts` and a name in that file. Keep a port to about eight kinds: each takes up to ten of the pool's.
 
 **Gray and purple** (`murandian/stuffs.ts`). In the Woven style `stone` is warm, `metal` is gold, and the Blight's dye is brown. For a gray that reads as gray, dye stone with `Biome.Ice` and give it a shade of 0.4 to 0.6. For purple tile, take `Biome.BlastedLands` at a shade of 2.
 

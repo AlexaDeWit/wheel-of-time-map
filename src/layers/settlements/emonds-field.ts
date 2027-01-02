@@ -16,43 +16,19 @@
 import { Way } from '../../core/ways';
 import { EARTH, GRASS, REEDS, THATCH, WATER, WOODLAND, WORN, type Kit, type Mat } from './kits';
 import { choose, standing } from './dress';
+import { SOOT } from '../../kits/burnt';
+import { stateOf } from '../../story/changes';
+import { curve, SPRING, stream, streamAt } from './stream';
 import { armOf, floor, homeOf, Use, walk, type Builder, type P2 } from './plan';
 
 const TAU = Math.PI * 2;
-const SPRING: P2 = [-770, 6];
-/** The stream, and its width at each bend. It ends where the map's own river line takes over. */
-const STREAM: [x: number, z: number, wide: number][] = [
-  [...SPRING, 9], [-690, -10, 12], [-590, -34, 14], [-480, -22, 16], [-370, -46, 17], [-250, -30, 19], [-120, -4, 21], [0, 0, 22], [130, -22, 24], [270, 4, 25],
-  [420, 34, 27], [560, 14, 28], [700, -18, 34], [800, -14, 74], [890, 0, 92], [934, 2, 84], [956, -8, 34], [1014, -2, 25], [1080, 30, 29], [1240, 22, 31], [1420, 70, 32], [1600, 96, 34], [1780, 104, 36], [1930, 120, 36],
-];
 /** How its houses are built. */
-const DRESS = { kit: 'two-rivers', quarter: 'village' } as const;
+const KEPT = { kit: 'two-rivers', quarter: 'village' } as const;
 const MILL: P2 = [1000, 62];
 
-/** A smooth line through points, a step every few feet. */
-function curve<T extends number[]>(pts: T[], step: number): T[] {
-  const out: T[] = [];
-  for (let i = 1; i < pts.length; i++) {
-    const p = pts[Math.max(0, i - 2)], a = pts[i - 1], b = pts[i], q = pts[Math.min(pts.length - 1, i + 1)], n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / step));
-    for (let k = 0; k < n; k++) {
-      const t = k / n, t2 = t * t, t3 = t2 * t;
-      out.push(a.map((v, j) => 0.5 * (2 * v + (b[j] - p[j]) * t + (2 * p[j] - 5 * v + 4 * b[j] - q[j]) * t2 + (3 * v - p[j] - 3 * b[j] + q[j]) * t3)) as T);
-    }
-  }
-  out.push(pts[pts.length - 1]);
-  return out;
-}
-const stream = curve(STREAM, 26);
-/** The middle of the stream, and its width, at a distance east. */
-export function streamAt(x: number): { z: number; wide: number } {
-  let i = stream.findIndex((p) => p[0] >= x);
-  if (i <= 0) i = i < 0 ? stream.length - 1 : 1;
-  const [ax, az, aw] = stream[i - 1], [bx, bz, bw] = stream[i], t = Math.min(1, Math.max(0, (x - ax) / (bx - ax || 1)));
-  return { z: az + (bz - az) * t, wide: aw + (bw - aw) * t };
-}
-
 export function* emondsField(b: Builder, kit: Kit): Generator<void, P2> {
-  const { ground } = b, use = Use.Field;
+  const { ground } = b, use = Use.Field, { now } = b.set, DRESS = { ...KEPT, scrawled: stateOf('fang-two-rivers', now) === 'as-drawn' ? 1 / 10 : undefined };
+  if (stateOf('emonds-field-houses', now) === 'burnt') b.burning = 0.5;
   /** Details come in order: crops first, then trees, then the things in the yards. */
   const detail = (order: number, from: number) => { for (let i = from, last = 0; i < b.parts.length; i++) {
     const p = b.parts[i], q = b.parts[i - 1];
@@ -129,23 +105,23 @@ export function* emondsField(b: Builder, kit: Kit): Generator<void, P2> {
   // Bridges: two for people on foot, one for wagons.
   for (const x of [-560, -262]) {
     const s = streamAt(x);
-    b.build(standing('green-footbridges'), x, s.z, b.between(-0.1, 0.1));
+    b.build(standing('green-footbridges', b.set.now), x, s.z, b.between(-0.1, 0.1));
     lane([[x, s.z + s.wide / 2 + 10], [x + 14, 190]], 5); lane([[x, s.z - s.wide / 2 - 10], [x - 10, -184]], 5);
   }
-  b.build(standing('wagon-bridge'), 0, 0, (north + south) / 2);
+  b.build(standing('wagon-bridge', b.set.now), 0, 0, (north + south) / 2);
   yield;
 
   // The Winespring Inn, its stable and yard, and the old foundation with the oak.
   const east = Math.max(0, 250 / Math.tan(south)), ix = 66 + east, iz = 78, q = Math.PI / 2;
   // The gallery's model, its stable across the yard to the east. The ground between them is laid here, to lie with the slope.
-  b.build(standing('winespring-inn'), ix, iz, q);
+  b.build(standing('winespring-inn', b.set.now), ix, iz, q);
   ground.take(ix, iz, 62, 104, 0);
   const sx = ix + 92, sz = iz + 22; // the stableyard opens towards the stream
   b.add('strip', EARTH, Use.Ground, ix + 50, iz + 6, 0, 54, 1.5, 96, 0, 0.9);
   wall(b, ix + 24, iz - 48, sx + 14, iz - 48, 'stone'); b.add('block', 'wood', use, ix + 52, iz + 28, 0.3, 11, 4, 6); // a cart
   ground.take(sx, sz, 40, 104, 0); ground.take(ix + 50, iz + 6, 60, 104, 0);
   const fx = ix + 4, fz = iz + 158;
-  b.build(standing('winespring-foundation'), fx, fz, 0);
+  b.build(standing('winespring-foundation', b.set.now), fx, fz, 0);
   ground.take(fx, fz, 176, 176, 0);
 
   // Willows from the Green to the mill and beyond: hanging ones, and lopped ones where cattle graze.
@@ -164,14 +140,14 @@ export function* emondsField(b: Builder, kit: Kit): Generator<void, P2> {
   // Thane's mill: a weir holds back a pond, and a race turns the wheel. The race comes with the gallery's model.
   const [mx, mz] = MILL;
   b.add('block', 'stone', Use.Wall, 944, 4, 1.45, 104, 7, 9, 0, 0.85);
-  b.build(standing('thanes-mill'), mx, mz, 0);
+  b.build(standing('thanes-mill', b.set.now), mx, mz, 0);
   b.add('strip', EARTH, Use.Ground, mx + 16, mz + 32, 0, 84, 1.5, 28, 0, 0.9);
   ground.take(mx, mz, 84, 76, 0); lane([[mx, -44], [mx + 78, -20], [mx + 86, 90], [mx + 20, 104]], 12);
   b.add('bridge', 'wood', Use.Mark, mx + 80, streamAt(mx + 80).z, Math.PI / 2, 62, 11, 13);
 
   // The smithy at the northern edge, with Master Luhhan's house beside it.
   const [hx, hz] = along(north, 560, -66), yard = along(north, 560, -44);
-  b.build(standing('luhhans-forge'), hx, hz, north);
+  b.build(standing('luhhans-forge', b.set.now), hx, hz, north);
   b.add('strip', EARTH, Use.Ground, yard[0], yard[1], north, 100, 1.5, 42, 0, 0.9);
   ground.take(hx, hz, 116, 92, north);
   yield;
@@ -227,13 +203,15 @@ export function* emondsField(b: Builder, kit: Kit): Generator<void, P2> {
   yield;
 
   // Bel Tine: three stacks of logs almost as big as houses on cleared ground, and the Spring Pole.
-  const [px, pz] = along(north, 1080, -170);
+  // The pole is a black stump after Winternight (EotW 8).
+  const fair = stateOf('bel-tine', now), [px, pz] = along(north, 1080, -170);
   for (const [i, off] of [-62, 0, 62].entries()) {
     const x = px + off * Math.cos(north), z = pz + off * Math.sin(north);
-    b.add('strip', EARTH, Use.Ground, x, z, north, 64, 2, 110, 0, 0.9); b.add('logs', 'wood', Use.Mark, x, z, north + i * 0.2, 30, 26, 30, 0, 1);
+    b.add('strip', EARTH, Use.Ground, x, z, north, 64, 2, 110, 0, 0.9); if (fair !== 'gone') b.add('logs', 'wood', Use.Mark, x, z, north + i * 0.2, 30, 26, 30, 0, 1);
   }
   ground.take(px, pz, 220, 130, north);
-  b.add('tower', 'wood', Use.Mark, -690, 62, 0, 0.9, 10, 0.9, 0, 1.2);
+  if (fair === 'as-drawn') b.add('tower', 'wood', Use.Mark, -690, 62, 0, 0.9, 10, 0.9, 0, 1.2);
+  else if (fair === 'burnt') b.add('tower', SOOT, Use.Mark, -690, 62, 0, 0.9, 2.6, 0.9, 0, 0.1);
 
   // The Westwood, whose last trees stand among the houses on that side.
   const woods = (x: number, z: number) => Math.min(1, Math.max(0, (-x - 860 + 120 * Math.sin(z / 210)) / 620));

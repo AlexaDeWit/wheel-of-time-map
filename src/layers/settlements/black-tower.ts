@@ -1,4 +1,4 @@
-// The Black Tower, laid out by hand as it stood shortly before the Last Battle. Feet from the middle of its ground, x east
+// The Black Tower, laid out by hand as it grows: from a farm in the woods to how it stood shortly before the Last Battle. Feet from the middle of its ground, x east
 // and z south. What stood when is in `stages` in research/structures/black-tower.json.
 //
 // The novels tell of a square two miles on a side with a black wall fifty feet high and thirty thick, towers of a hundred
@@ -11,9 +11,10 @@ import { GRASS, type Kit } from './kits';
 import { kitOf } from '../../kits/found';
 import { BLACK, INK } from '../../kits/black-tower/stuffs';
 import { standing } from './dress';
+import { stateOf } from '../../story/changes';
 import { floor, homeOf, Use, walk, type Builder, type P2 } from './plan';
 
-const HALF = 5280, WALL = 50, THICK = 30, Q = Math.PI / 2, DRESS = { kit: 'black-tower', quarter: 'village' } as const;
+const HALF = 5280, THICK = 30, Q = Math.PI / 2, DRESS = { kit: 'black-tower', quarter: 'village' } as const;
 /** Its named buildings: x, z and turn. Fronts are towards the street or square that they stand on. */
 const STANDS: [id: string, x: number, z: number, turn: number][] = [
   ['taims-palace', 0, 620, 2 * Q], ['black-tower-foundations', -900, 560, 2 * Q], ['great-gathering', 420, 330, 2 * Q], ['logains-house', -1420, -1000, -Q],
@@ -28,9 +29,20 @@ export function* blackTower(b: Builder, _kit: Kit): Generator<void, P2> {
     for (const [x, z, turn] of walk(pts, () => 40)) if (dry(x, z)) b.ground.take(x, z, 44, width + 6, turn);
   };
 
+  const is = stateOf('black-tower', b.set.now);
+  if (is === 'gone') return [0, 0];
+  if (is === 'farm' || is === 'named') {
+    const id = is === 'farm' ? 'black-tower-farm' : 'black-tower-farm-named', [w, d] = kitOf('black-tower')!.buildings.find((k) => k.id === id)!.ground;
+    b.ground.take(0, 0, w, d, 0);
+    b.build(standing(id, b.set.now), 0, 0, 0);
+    return [0, d / 2 + 20];
+  }
+  // At first the wall is nowhere above fifteen feet and has no towers (WH prologue). How high it is in between is a guess.
+  const whole = is === 'walled', WALL = whole ? 50 : is === 'village' ? 13 : 26;
+
   // The wall, with the kit's gate in its north side.
-  const gate = kitOf('black-tower')!.buildings.find((g) => g.id === 'black-tower-gate-finished')!, half = gate.ground[0] / 2;
-  const tower = (x: number, z: number, w: number, h: number, turn: number) => { if (dry(x, z)) b.add('tower', BLACK, Use.Wall, x, z, turn, w, h, w, 0, INK); };
+  const gate = kitOf('black-tower')!.buildings.find((g) => g.id === (whole ? 'black-tower-gate-finished' : 'black-tower-gate'))!, half = gate.ground[0] / 2;
+  const tower = (x: number, z: number, w: number, h: number, turn: number) => { if (whole && dry(x, z)) b.add('tower', BLACK, Use.Wall, x, z, turn, w, h, w, 0, INK); };
   for (let side = 0; side < 4; side++) {
     const turn = side * Q, c = Math.cos(turn), s = Math.sin(turn), at = (u: number): P2 => [u * c + HALF * s, u * s - HALF * c], n = 36, run = (2 * HALF) / n;
     tower(...at(-HALF), 64, 100, turn);
@@ -45,7 +57,7 @@ export function* blackTower(b: Builder, _kit: Kit): Generator<void, P2> {
     }
     yield;
   }
-  b.build(standing(gate.id), 0, -HALF, Math.PI);
+  if (is !== 'village') b.build(standing(gate.id, b.set.now), 0, -HALF, Math.PI);
 
   // A broad street from the gate to the palace, and the rows across it.
   lane([[0, -HALF + 60], [0, 330]], 100);
@@ -54,12 +66,13 @@ export function* blackTower(b: Builder, _kit: Kit): Generator<void, P2> {
   lane([[-700, SOUTH], [700, SOUTH]], 30); lane([[-700, SOUTH], [-700, 330]], 30);
   yield;
   for (const [id, x, z, turn] of STANDS) {
+    if (id === 'black-tower-foundations' && !whole && is !== 'founded' || id === 'great-gathering' && !whole) continue;
     const [w, d] = kitOf('black-tower')!.buildings.find((k) => k.id === id)!.ground;
     b.ground.take(x, z, w, d, turn);
-    b.build(standing(id), x, z, turn);
+    b.build(standing(id, b.set.now), x, z, turn);
     yield;
   }
-  const houses = kitOf('black-tower')!.houses, [huts, whole] = [houses.filter((h) => h.id === 'bleached-hut'), houses.filter((h) => h.id !== 'bleached-hut')];
+  const houses = kitOf('black-tower')!.houses, [huts, full] = [houses.filter((h) => h.id === 'bleached-hut'), houses.filter((h) => h.id !== 'bleached-hut')];
   const row = function* (z: number, wide: number, reach: number, plot: number, from: typeof houses): Generator<void, void> {
     for (const side of [-1, 1]) {
       yield;
@@ -72,7 +85,7 @@ export function* blackTower(b: Builder, _kit: Kit): Generator<void, P2> {
       }
     }
   };
-  for (const z of STREETS) yield* row(z, 60, 1240, 62, whole);
+  for (const z of STREETS) yield* row(z, 60, 1240, 62, full);
   yield* row(SOUTH, 30, 680, 40, huts);
 
   // Trodden grass round the village, and the forest that is left inside the wall.
