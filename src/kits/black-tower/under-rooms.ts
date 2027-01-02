@@ -62,7 +62,7 @@ export const under: Inside = {
 
     // The chamber: a round dais of two steps at the far end, and hooks in the floor by the near wall.
     const g = r.on('chamber'), dx = g1 - 14.5; for (let k = 0; k < 2; k++) for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI, w = 2 * (12 - k * 1.6); g.put('box', GRAY, dx, k * 0.55, 43.5, { size: [w, 0.55 - i * 0.002, w * Math.tan(Math.PI / 24)], turn: a, shade: 0.5 + k * 0.08 }); }
-    g.put('heavy-chair', 'wood', dx, 1.1, 43.5, { turn: Q, shade: 0.7 }); for (const s of [-1, 1]) for (let i = 0; i < 4; i++) g.put('box', IRON, g0 + 3 + i * 3, 0, 43.5 + s * 19.6, { size: [0.3, 0.5, 0.3], shade: 1.4 });
+    g.put('heavy-chair', 'wood', dx, 1.1, 43.5, { turn: -Q, shade: 0.7 }); for (const s of [-1, 1]) for (let i = 0; i < 4; i++) g.put('box', IRON, g0 + 3 + i * 3, 0, 43.5 + s * 19.6, { size: [0.3, 0.5, 0.3], shade: 1.4 });
     for (const [x, z, t] of [[g0 + 12, 22, 0], [g0 + 34, 22, 0], [g0 + 12, 65, Math.PI], [g0 + 34, 65, Math.PI], [g1, 36, Q + Math.PI], [g1, 51, Q + Math.PI]] as const) sconce(r, g, x, z, t, LOW, 7, 2.6);
     for (const [x, z] of [[g0 + 4, 27], [g0 + 6.4, 25.6], [g1 - 4, 62]] as const) g.put('barrel', 'wood', x, 0, z, { shade: 0.8 }); g.put('crates', 'wood', g1 - 7, 0, 25.5, { shade: 0.8 }).put('common:rubble', EARTH, g0 + 5, 0, 61, { size: [7, 2.4, 5], shade: 0.55 });
 
