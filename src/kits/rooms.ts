@@ -54,12 +54,15 @@ interface Hole {
   out?: number;
 }
 export interface Window extends Hole { out: number; /** Panes across and up. */ panes?: readonly [number, number]; /** An opening with nothing in it, or only what `b` puts there. */ bare?: boolean }
+export interface LeafSign { part: string; mat: Mat; shade?: number; x?: number; y: number; out: number }
 export interface Door extends Hole {
   /** What swings in it: a part one foot thick or less, its back at z = 0, and how far its foot lies out from `at`. Only a door to the
    *  open air moves. One between rooms has none and stays open, unless `b` puts a closed one on the wall. */
   /** Great doors that nobody shuts: from how many feet outside one sees in. */
   stands?: number;
-  leaf?: { part: string; mat: Mat; shade?: number; out: number; size?: readonly [w: number, h: number]; /** The change in story/changes.ts that scrawls the Dragon's Fang on it, as in scrawl(). For a front door. */ mark?: string };
+  leaf?: { part: string; mat: Mat; shade?: number; out: number; size?: readonly [w: number, h: number]; /** The change in story/changes.ts that scrawls the Dragon's Fang on it, as in scrawl(). For a front door. */ mark?: string;
+    /** What is fixed to it, a little in front: its parts as placed on the leaf, x from the leaf's middle, y from its foot, and `out` from `at`. */ on?: readonly LeafSign[];
+    /** A second leaf, hinged on the other side. Each is half as wide as the door, and this one has its own signs. */ twin?: readonly LeafSign[] };
 }
 export interface Stairs { x: Span; z: Span; y: Span; /** The way one goes up. */ up: '+x' | '-x' | '+z' | '-z'; mat: Mat; shade?: number; /** Feet of stone or timber under the steps, if not all the way down. */ thick?: number;
   /** A ramp, or a landing if both ends are as high, and not steps. */ smooth?: boolean; /** A parapet along the sides that lie at the low and the high end of the other axis. */ rails?: readonly [boolean, boolean];

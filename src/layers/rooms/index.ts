@@ -65,7 +65,8 @@ class Inside {
   private readonly walls: { mesh: Solid; part: string }[] = [];
   /** The part somebody was in last. */
   private part = '';
-  private readonly leaves: Group[] = [];
+  /** For each gate its leaves: one, or two that swing apart. */
+  private readonly leaves: Group[][] = [];
   private readonly turning: { group: Group; seconds: number }[] = [];
   ready = false; gone = false;
   constructor(public house: House, private readonly drawn: RoomsDrawn, private readonly ctx: Ctx) {
@@ -77,7 +78,7 @@ class Inside {
     const turned = ({ at, seconds }: NonNullable<Skin['spin']>) => { const key = at.join(); let g = about.get(key); if (!g) { g = new Group(); g.position.set(...at); about.set(key, g); this.group.add(g); this.turning.push({ group: g, seconds }); } return g; };
     for (const s of drawn.skins) skin(s, s.spin ? turned(s.spin) : this.group);
     for (const s of drawn.panes) skin(s, this.group, true);
-    for (const { leaf, hinge } of drawn.gates) { const g = new Group(); g.position.set(...hinge); this.group.add(g); this.leaves.push(g); for (const s of leaf) skin(s, g); }
+    for (const gate of drawn.gates) this.leaves.push([gate, ...(gate.twin ? [gate.twin] : [])].map(({ leaf, hinge }) => { const g = new Group(); g.position.set(...hinge); this.group.add(g); for (const s of leaf) skin(s, g); return g; }));
     const shut = mask(false);
     for (const { part, at } of drawn.shells) this.walls.push({ part, mesh: add(new Mesh(new BufferGeometry().setAttribute('position', new BufferAttribute(at, 3)), shut), this.group, -99) });
     this.group.scale.setScalar(1 / MILE);
@@ -127,7 +128,7 @@ class Inside {
       const { open: was } = g;
       g.open = calm || g.stands ? (wants ? 1 : 0) : Math.min(1, Math.max(0, was + ((wants ? 1 : -1) * dt) / SWING));
       const t = g.open * g.open * (3 - 2 * g.open);
-      this.leaves[i].rotation.y = t * WIDE;
+      this.leaves[i].forEach((l, k) => { l.rotation.y = (k ? -t : t) * WIDE; });
       if (g.open > 0 && out > 0 && far < nearest) { nearest = far; seen = i; }
     });
     open.now = this.ready ? this.open : null;
