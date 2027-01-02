@@ -96,7 +96,7 @@ export function* laySteps(place: Place, town: Town, solid: (x: number, z: number
   const chief = stonesIn(place, SQUARE);
   // Large stones for a great square. Small ones would be too many to draw.
   if (chief && town.urban) for (const p of town.parts) if (p.mat === PAVING && isGround(p)) squares.push({ x: p.x, z: p.z, turn: p.turn, w: p.w, d: p.d, bare: p.bare, stones: { ...chief, kerb: undefined, drain: undefined, ...(p.bare !== undefined && { wear: 0 }), ...(Math.min(p.w, p.d) > 260 && { kind: 'block' }) }, seed: hashText(`${place.id} square ${p.x | 0}`) });
-  if (town.urban) for (const m of town.markets ?? []) { const q = boxOf(m.ring); squares.push({ ...q, w: q.long, d: q.wide, ring: m.ring, stones: chief && { ...chief, kerb: undefined, drain: undefined, ...(q.wide > 260 && { kind: 'block' as const }) }, seed: hashText(`${place.id} market ${q.x | 0}`) }); }
+  if (town.urban) for (const m of town.markets ?? []) { const q = boxOf(m.ring); squares.push({ ...q, w: q.long, d: q.wide, ring: m.ring, stones: m.way !== Way.Paved ? null : chief && { ...chief, kerb: undefined, drain: undefined, ...(q.wide > 260 && { kind: 'block' as const }) }, seed: hashText(`${place.id} market ${q.x | 0}`) }); }
   const named = (town.named ?? []).map((p) => ({ ...p, c: Math.cos(p.turn), s: Math.sin(p.turn) }));
   const kept = (x: number, z: number, room: number) => named.some((p) => Math.abs((x - p.x) * p.c + (z - p.z) * p.s) < p.w / 2 + room && Math.abs((z - p.z) * p.c - (x - p.x) * p.s) < p.d / 2 + room);
   const stand = (way: Line, width: number, seed: number, life: 'trade' | 'home' | 'none', busy: number, lit: boolean, stones: Stones | null, clear: (x: number, z: number) => boolean, only?: -1) => {

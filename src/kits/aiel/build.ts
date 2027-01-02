@@ -57,6 +57,11 @@ export function shell(b: Raise, { w, deep, h }: Box, { body, place = 'alone', pl
   garden(b, w - 3.4, deep - 3.4, h + 0.5);
   return s;
 }
+/** A small room on a roof, set back among the beds. `b` stands on the middle of that roof, and `way` says to which side. */
+export function onTop(b: Raise, { w, deep }: Pick<Box, 'w' | 'deep'>, body: Mat, way: number) {
+  const box = { w: w * 0.4, deep: deep * 0.5, h: 9 }, room = b.from(way * (w - box.w) * 0.42, 0, -(deep - box.deep) * 0.38), s = shell(room, box, { body, hidden: true });
+  entry(s.front, -way * box.w * 0.2, body, 6.4); gap(s.front, way * box.w * 0.24, 2.6, body, 0.8);
+}
 /** The front: a door, and narrow windows on both sides of it. */
 export function face(b: Raise, s: Sides, { w, deep, h }: Box, body: Mat, { side = true, place = 'alone' as Plot['place'] } = {}): number {
   const many = Math.max(3, Math.floor(w / 7)), xs = spread(many, w * 0.95), door = 1 + Math.floor(b.rng() * (many - 2)), high = Math.min(1.05, (h - 3.8) / 6.4);

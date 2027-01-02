@@ -5,11 +5,12 @@ import { chance, type V } from '../model';
 import { parts as streets } from '../streets/parts';
 import { form } from '../streets/stalls';
 import { cloth, TAU } from '../travelers/shapes';
+import { parts as west } from '../two-rivers/parts';
 import { boards, post, side, slope } from './shapes';
 import { tradeParts } from './trade-parts';
 
 export const parts: Forms = {
-  ...tradeParts, ...Object.fromEntries(['cart', 'hay', 'casks', 'sacks', 'beast-horse'].map((n) => [n, streets[n]])),
+  ...tradeParts, ...Object.fromEntries(['cart', 'hay', 'casks', 'sacks', 'beast-horse'].map((n) => [n, streets[n]])), ...Object.fromEntries(['curing-shed', 'barn-door'].map((n) => [n, west[n]])),
   // ---------- Round the yard ----------
   /** A bay of board fence. */
   boards: form([10, 5.6, 0.7], (m, rich) => {

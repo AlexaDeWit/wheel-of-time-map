@@ -1,7 +1,8 @@
 // Cold Rocks Hold: the clan chief's roof on the highest level, and a slice of the canyon wall below it.
 import type { Building, Raise } from '../format';
-import { SAYS, entry, face, gap, garden, shell } from './build';
+import { SAYS, entry, face, gap, garden, onTop, shell } from './build';
 import { jars } from './houses';
+import { AT, WORKS } from './own/work';
 import { BLUE, BRONZE, BROWN, CLAY, DUST, LINEN, ROCK, SCARLET, WOOD, tone } from './mats';
 
 const GRAY = tone(ROCK), TSR49 = [{ book: 'TSR', ch: 49 }], TSR50 = [{ book: 'TSR', ch: 50 }];
@@ -62,8 +63,10 @@ export function slope(b: Raise, { width, levels, above, rear }: Slope) {
     // Houses on both sides of the path, now and then an open bed.
     for (const [from, to] of [[-W / 2 + 2, x - 7], [x + 7, W / 2 - 2]]) for (let at = from; to - at > 24;) {
       const left = to - at, w = left < 50 ? left : b.between(35, 46), mid = at + w / 2, deep = STEP - 6; at += w + 1.5;
-      if (k > 0 && b.rng() < 0.2) { garden(up, w - 3, deep - 6, 0, mid, z - 13); up.from(mid, 0, z - 1).bays('rim', CLAY, w - 2, 0, { shade: 0.95 }); continue; }
+      if (k > 0 && b.rng() < 0.08) { AT[b.pick(WORKS)](up.from(mid, 0, z - 12)); continue; }
+      if (k > 0 && b.rng() < 0.13) { garden(up, w - 3, deep - 6, 0, mid, z - 13); up.from(mid, 0, z - 1).bays('rim', CLAY, w - 2, 0, { shade: 0.95 }); continue; }
       const body = b.rng() < 0.58 ? CLAY : ROCK, box = { w, deep, h: b.between(10.4, 11.6) }, house = up.from(mid, 0, z - 5 - deep / 2), s = shell(house, box, { body, hidden: true, tight: true }), door = face(house, s, box, body, { side: false });
+      if (b.rng() < 0.12) onTop(house.from(0, box.h, 0), box, body, b.pick([-1, 1]));
       if (b.rng() < 0.4) jars(b, s.front, door + 5, 1 + Math.floor(b.rng() * 2));
     }
     for (const [x0, x1] of [[-W / 2, x - 3], [x + 3, W / 2]]) if (k < levels - 1) up.from((x0 + x1) / 2, 0, next).bays('rubblework', ROCK, x1 - x0, 0, { size: [undefined, RISE], shade: GRAY * 1.1 });
@@ -77,5 +80,5 @@ export const climb: Building = {
     SAYS.walls, SAYS.roof, SAYS.strange, SAYS.windows, { what: 'The paths are narrow and paved with small stones, and some of the steeper are carved in steps.', basis: 'book', src: TSR50 },
     SAYS.ledges, SAYS.cells, { what: 'A stretch of five levels, with this many houses in these places.', basis: 'guess', why: 'It shows how a hold is put together. No stretch of it is described house by house, and the real climb has more levels.' },
   ],
-  build(b) { slope(b.from(0, 0, 88), { width: 172, levels: LEVELS, above: 130, rear: 3 }); b.put('boulder', ROCK, -58, 0, 86, { size: [18, 6, 13], turn: 0.3, seen: 0, shade: GRAY * 1.1 }); },
+  build(b) { slope(b.from(0, 0, 88), { width: 160, levels: LEVELS, above: 130, rear: 3 }); b.put('boulder', ROCK, -58, 0, 86, { size: [18, 6, 13], turn: 0.3, seen: 0, shade: GRAY * 1.1 }); },
 };

@@ -1,5 +1,5 @@
 // Ways to put Seanchan parts together. See parts.ts.
-import { EAVES } from '../../layers/settlements/plan';
+import { EAVES } from '../../layers/settlements/basics';
 import type { Mat } from '../../layers/settlements/kits';
 import { EAVE, SAG, type Plot, type Raise, type Say } from '../format';
 import type { HistorySource } from '../../contracts';

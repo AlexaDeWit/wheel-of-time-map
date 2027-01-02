@@ -2,9 +2,11 @@
 // like pieces of a quilt. And the streets of a hill town, which wind up round its top. Pure, like plan.ts. Feet from the
 // town's middle, x east and z south.
 import { Way } from '../../core/ways';
-import { PAVING } from './kits';
 import { Use, type P2 } from './basics';
+import { seeded } from './random';
+import { boxOf, over, type Market } from './grown';
 import type { Builder, Street } from './plan';
+import { goRound, groundFor } from './squares';
 
 const TAU = Math.PI * 2;
 /** About how wide a quarter is. */
@@ -29,10 +31,10 @@ function nearer(shape: P2[], [ax, az]: P2, [bx, bz]: P2, side: number, sides: nu
   return [out, from];
 }
 
-export interface Quilted { streets: Street[]; parks: Park[] }
+export interface Quilted { streets: Street[]; parks: Park[]; markets: Market[] }
 /** Streets for all the ground that `within` allows, out to `reach`. `loose` is 0 where the city is most crowded and 1 where it is least. */
 export function* quilt(b: Builder, reach: number, within: (x: number, z: number) => boolean, loose: (x: number, z: number) => number): Generator<void, Quilted> {
-  const { rng } = b, n = Math.ceil(reach / QUARTER) + 1, seeds = new Map<string, P2>(), streets: Street[] = [], parks: Park[] = [], p = Array.from({ length: 4 }, () => rng() * TAU);
+  const { rng } = b, n = Math.ceil(reach / QUARTER) + 1, seeds = new Map<string, P2>(), streets: Street[] = [], parks: Park[] = [], markets: Market[] = [], p = Array.from({ length: 4 }, () => rng() * TAU);
   for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) seeds.set(`${i}/${j}`, [(i + 0.5 * (j & 1) + b.between(-0.36, 0.36)) * QUARTER, (j + b.between(-0.36, 0.36)) * QUARTER]);
   /** Nothing runs quite straight, and neighbours bend alike. */
   const bent = ([x, z]: P2): P2 => [x + 150 * Math.sin(z / 1700 + p[0]) + 60 * Math.sin((x + z) / 900 + p[1]), z + 150 * Math.sin(x / 1900 + p[2]) + 60 * Math.sin((x - z) / 1000 + p[3])];
@@ -56,9 +58,10 @@ export function* quilt(b: Builder, reach: number, within: (x: number, z: number)
       const long = b.between(200, 420);
       const wide = b.between(300, 430), along: P2 = [long * Math.cos(turn), long * Math.sin(turn)];
       if (b.ground.free(...mid, 2 * (long + wide), 2 * wide, turn)) parks.push({ a: [mid[0] - along[0], mid[1] - along[1]], b: [mid[0] + along[0], mid[1] + along[1]], r: wide });
-    } else if (dice < 0.22 && within(...mid) && b.ground.free(...mid, 240, 190, turn)) { // and a market square others
-      b.add('strip', PAVING, Use.Ground, ...mid, turn || 0.01, 230, 1, 180, 0, 1);
-      b.ground.take(...mid, 230, 180, turn);
+    } else if (dice < 0.22 && within(...mid) && b.ground.free(...mid, 380, 280, turn)) { // and a market others
+      const own = seeded((i + n) * 1009 + j + n), ring = groundFor(own, mid, turn, 260 + 140 * own(), 170 + 100 * own());
+      markets.push({ ring, turn: boxOf(ring).turn, chief: false });
+      for (const [x, z] of over(ring, 14)) b.ground.take(x, z, 20, 20, 0);
     }
     const c = Math.cos(turn), s = Math.sin(turn), along = shape.map(([x, z]) => x * c + z * s), across = shape.map(([x, z]) => z * c - x * s), lo = Math.min(...across), hi = Math.max(...across);
     let last: [from: number, to: number, at: number] | undefined;
@@ -72,7 +75,7 @@ export function* quilt(b: Builder, reach: number, within: (x: number, z: number)
       last = [from, to, v];
     }
   }
-  return { streets, parks };
+  return { streets: goRound(streets, markets), parks, markets };
 }
 
 /** Streets that wind from a wall up to the top, all the same way round, with others that follow the hill between them. `out` and
