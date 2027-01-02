@@ -32,7 +32,7 @@ export const wall: Building = {
     { what: 'The channelers of the Shadow blew a wide gap in this wall. Kept as a ruin, it shows such gaps.', basis: 'book', src: book('ToM', 28) },
     { what: 'The bridge is of stone, and its last stretch is a drawbridge.', basis: 'guess', why: 'Nobody would leave a whole bridge standing so near the Blight.' },
     { what: 'The wall is 62 feet high and 24 thick, and the moat 96 feet wide.', basis: 'guess', why: 'No measure is given. Fal Dara’s wall is fifty feet, and Maradon is the greater city.' },
-    { what: 'Slate on the towers, the Silver Fish on dark blue over the gate, and the inner wall this close behind.', basis: 'guess', why: 'The colours are those of the banner in the Companion. The plan gives no distances, and both walls have to fit on one plot.' },
+    { what: 'Slate on the towers, the Silver Fish on dark blue over the gate, the inner wall this close behind, and the walls at the sides that close the court.', basis: 'guess', why: 'The colours are those of the banner in the Companion. The plan gives no distances, and both walls have to fit on one plot.' },
   ],
   build(b) {
     const city = b.from(0, DEEP, 0), up = LIP + FLAT;
@@ -65,7 +65,7 @@ export const wall: Building = {
       const inside = w.from(0, 0, -THICK, Math.PI); steps(inside, -150, 0, WALK); steps(inside, 62, 0, WALK);
       // The inner wall, with its square towers.
       const i = city.from(0, 0, INNER), h = gateway(i, 0, 20, 52, { k: 1.25 }); parapet(i, h.w, 52);
-      for (const s of [-1, 1]) { squareTower(i.from(0, 0, 5), s * (h.w / 2 + 14), 28, 30, 72, { gallery: false }); curtain(i, s * (h.w / 2 + 28 + X) / 2, X - h.w / 2 - 28, 42, { thick: 14 }); squareTower(i.from(0, 0, 5), s * 150, 26, 26, 62, { gallery: false }); lamp(i, s * (h.clear + 3), 9, 0.3); }
+      for (const s of [-1, 1]) { squareTower(i.from(0, 0, 5), s * (h.w / 2 + 14), 28, 30, 72, { gallery: false }); curtain(i, s * (h.w / 2 + 28 + X) / 2, X - h.w / 2 - 28, 42, { thick: 14 }); squareTower(i.from(0, 0, 5), s * 150, 26, 26, 62, { gallery: false }); lamp(i, s * (h.clear + 3), 9, 0.3); const deep = FACE - 3 - THICK - INNER; curtain(city.from(s * (X - 1), 0, INNER + deep / 2, (-s * Math.PI) / 2), 0, deep, 42, { thick: 14 }); }
     }, DIM * 1.08);
     fishFlag(city, 30, 148, FACE - 15, 0.4); fishFlag(city, -30, 148, FACE - 15, 0.4);
     // The court: horses, water, fires for the guard.

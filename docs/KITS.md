@@ -16,6 +16,7 @@ The worked example is `src/kits/two-rivers/`. Read it beside this page. `src/kit
 | `src/kits/<culture>/<building>.ts` | One named building. Its `id` is that of its record in `research/structures/`, the catalogue of named buildings, which has a pull request of its own |
 | `src/kits/borderland/` | What Shienar, Arafel, Kandor and Saldaea share: big shingles, low eaves, hoardings, shutters. Not a kit: each of the four spreads `parts.ts` into its own parts and calls `build.ts` |
 | `src/kits/ships/` | Hulls (`hulls.ts`), whole moored ships (`moor.ts`: a Sea Folk raker, a Seanchan greatship, a fishing smack) and piers (`harbour.ts`). Not a kit: a kit with a harbour spreads their parts into its own |
+| `src/kits/streets/` | Paving of separate stones, stalls, lamps, fountains and the rest of a street, for every people. Its buildings are samples. See "Streets" below |
 | `src/kits/common.ts` | Parts that could stand anywhere: benches, barrels, fences, a sign. Shared, so add to it in a small pull request of its own |
 | `src/kits/walls.ts` | The part of `common` that is for walls, towers and gates. See below |
 | `src/kits/format.ts`, `model.ts` | The types, `Raise` (places parts) and `Model` (builds a shape). Owned by the kit thread: ask before changing them |
@@ -119,6 +120,8 @@ For tile, slate or shingle, don't model a roof by hand. `pitched(cover, [bay, he
 
 The fish market, the guild hall of horses and the bank of birds (`tar-valon/free-parts.ts`) go on from there. `limb()` makes a neck or a leg from a few rows of numbers, and `side()` says where a fish's flank is, for its doors. Close both ends of a skin, or the sky shows through it.
 
+**A bridge that rises** (`tar-valon/bridge-parts.ts`). A part can't lean, so the arch is made of straight stretches, each with a slope and a bay of its own. Six slopes are enough: they meet at a degree or so, which nobody sees. `bridgeSpan(b, baysFor(feet))` in `tar-valon/bridge.ts` lays one over any width of water, with its road level with the ground at x = ± half its length, 60 feet wide. `{ far: true }` gives the same arch in two parts, for miles away. `bridgeGate()` and `harbor()` put up the rest. All of it is at book size, which is larger than the landmark that the map still shows: the walls are 170 feet high.
+
 **A gatehouse** comes from `arched()` in `andor/arch.ts`: give it a width, a height, a depth and the arch, and it cuts the vault through. The gates of Caemlyn and Lugard use it. `murandian/more.ts` shows a town wall with breaches in it.
 
 **Water that a ruin keeps** is a part whose name starts with `wild-`, such as `wild-river` at the ferry landing (`two-rivers/taren-ferry.ts`). A `strip` of water goes when the people do.
@@ -171,6 +174,16 @@ Cairhien (`src/kits/cairhien/`) proves towers and palaces that go up in steps. `
 - **Dark stone hides its own relief.** Give edges, sills and cornices a brightness near 1.5 and the wall near 1. The plain form needs the same, or the building changes tone as it comes near.
 - **A palace on a platform** stands on a `terrace`, in the frame `b.from(0, height, 0)`. Ruins then treat the platform's top as the ground.
 - **Ruins** keep only the lowest storey of a stack, broken: what stood on it is gone.
+
+## Streets
+`src/kits/streets/` paves and furnishes a street for any people. So far it shows only in the gallery.
+
+- `street(b, { people, quarter, line, width, life })` does all of it: `people.ts` says what each people lays for each quarter and what stands there, with its sources. `pave()` and `field()` in `lay.ts` lay only the stones, along a line or over a square. Both give back the corners of every piece, which the tests use.
+- There is no slab. Each stone stands half a foot deep in the land's own dirt road, which shows in the joints. Nothing may lie in the plane of the ground, or it flickers. Stones keep 1.5 ft inside the road's edge with a kerb and 3 ft without, since that edge wanders.
+- Any bed fits beside any other of its kind, and after half a turn: courses stick out at the sides by turns, by the same amount in every bed. In a bend each lane has its own number of single courses. `fan` runs in waves and needs a straight street: in a bend `sett` takes its place.
+- Stones go long before they are too small to see, and then the land's own road has to carry their colour.
+- On a slope, `apart` gives each thing along the street its own ground. Paving has none yet: whoever lays it on the map seats every piece on `terrain.elevFt` and tilts it as the towns tilt their lanes.
+- A sample's id starts with `street-`, so that it can't hide a building of the catalogue.
 
 ## Houses under the grass
 

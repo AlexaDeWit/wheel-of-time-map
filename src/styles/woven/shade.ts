@@ -311,10 +311,12 @@ function terrain(s: Surface): V4 {
   If(abs(s.shore).lessThan(7.4).and(steep.greaterThan(0)).and(abs(shore).div(steep).lessThan(w.size.mul(1.3))).and(b.notEqual(Biome.Beach)), () => { c.assign(gold); shine.assign(0.55); });
   if (s.ways) {
     // Near by each thread is of one dye, so that a road frays into the grass. Further off threads are wider than a path, which keeps its own edge.
-    const fine = float(1).sub(smoothstep(0.0004, 0.0012, w.size)).toVar(), lie = s.ways(w.to.mul(fine), w.hatch.sub(0.5).mul(2).mul(fine)).toVar(), worn = swell(w, 24).sub(0.5).mul(0.08).add(1).toVar();
-    If(dot(lie, vec4(1)).greaterThan(0.002), () => {
+    const fine = float(1).sub(smoothstep(0.0004, 0.0012, w.size)).toVar(), { lie, wet } = s.ways(w.to.mul(fine), w.hatch.sub(0.5).mul(2).mul(fine)), worn = swell(w, 24).sub(0.5).mul(0.08).add(1).toVar();
+    If(dot(lie, vec4(1)).add(wet).greaterThan(0.002), () => {
       const grass = mix(light(Biome.Grassland), dark(Biome.Grassland), drift.mul(0.5).add(0.15)), trodden = mix(light(Biome.City), dark(Biome.City), 0.35);
-      c.assign(c.mul(max(0, float(1).sub(dot(lie, vec4(1))))).add(grass.mul(lie.x)).add(trodden.mul(lie.y).add(dirt.mul(lie.z)).add(paved.mul(lie.w)).mul(worn)));
+      // Small water runs in slow sheets, and is darkest at its banks.
+      const sheet = sin(swell(w, 24, uTime.mul(0.03)).mul(22).sub(uTime.mul(0.5))).mul(0.5).add(0.5), stream = mix(dark(Biome.Shallows), light(Biome.Shallows), sheet.mul(0.6).mul(smoothstep(0.5, 1, wet)).add(0.1));
+      c.assign(c.mul(max(0, float(1).sub(dot(lie, vec4(1))).sub(wet))).add(stream.mul(wet)).add(grass.mul(lie.x)).add(trodden.mul(lie.y).add(dirt.mul(lie.z)).add(paved.mul(lie.w)).mul(worn)));
     });
   }
   const shown = sunlit(c, n, s.viewMiles, w.hatch).mul(w.bright).toVar();

@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { codeOf, emptied, fill, MADE, MOST, N, PIT, rounded, SHAPE, thinned, Way, WINDOWS, type Sheet } from './ways';
+import { codeOf, emptied, fill, HOLE, MADE, MOST, N, PIT, rounded, SHAPE, thinned, Way, WINDOWS, type Sheet } from './ways';
 
 const [NEAR, FAR] = WINDOWS, LAP = 21_900;
 const filled = (sheets: Sheet[], corner: [number, number], window: typeof NEAR | typeof FAR = NEAR) => { const out = emptied(window); for (const s = fill(out, corner, window, sheets, LAP); !s.next().done;); return out; };
@@ -16,7 +16,7 @@ it('lists a way in every cell it touches, in the order they lie', () => {
 });
 it('digs a hole through everything that lies there, also in the far window', () => {
   const both = [sheet([101, 199], [-2000, 0, 2000, 0, 75, PIT], [0, 0, 300, 0, 900, codeOf(Way.Paved, { over: true })])];
-  for (const [w, cell] of [[filled(both, [100, 200]), NEAR.cell], [filled(both, [100, 200], FAR), FAR.cell]] as const) expect(at(w, 6000, 6000, cell).map((o) => w.shapes[o + 5])).toEqual([Way.Paved, 4]);
+  for (const [w, cell] of [[filled(both, [100, 200]), NEAR.cell], [filled(both, [100, 200], FAR), FAR.cell]] as const) expect(at(w, 6000, 6000, cell).map((o) => w.shapes[o + 5])).toEqual([Way.Paved, HOLE]);
 });
 it('finds ways on the other side of the seam', () => {
   const w = filled([sheet([-10_949.5, 0], [0, 0, 500, 0, 15, codeOf(Way.Dirt)])], [10_949.5, 1]);

@@ -1,8 +1,10 @@
 // The whole layer over a made-up land, with no screen: which districts are drawn, and how.
+// These take minutes, and one file runs its tests one after another. So four files share them, each on a core of its own:
+// layer.1.test.ts and its neighbours run this one again with a share of their own. Each test belongs to exactly one.
 import neutral from '../../styles/neutral';
 import { readFileSync } from 'node:fs';
 import { MeshBasicMaterial, PerspectiveCamera, Scene, Vector3, Frustum, Matrix4, Sphere, type Mesh } from 'three/webgpu';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Ctx, Line, Place, World, XY } from '../../contracts';
 import { isFilled } from '../../core/pad';
 import { padsOf } from '../../core/pads';
@@ -15,6 +17,10 @@ import { Desk } from './desk';
 import { forms, uFine, EASE, Pool, RISEN, TREES, uBlocks, uSeen } from './pool';
 import { AT, BLOCK, LAYERED, PART, ROW } from './stock';
 import { SEEN } from './close';
+
+const SHARES = 4, share = (globalThis as { layerShare?: number }).layerShare ?? 0;
+let turn = 0;
+beforeEach(({ skip }) => skip(turn++ % SHARES !== share, 'in another share'));
 
 const MILE = 6000;
 const place = (id: string, pos: XY, culture: string, type = 'city'): Place => ({

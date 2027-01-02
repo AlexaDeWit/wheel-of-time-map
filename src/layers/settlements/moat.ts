@@ -37,14 +37,14 @@ export function digMoat(b: Builder, line: readonly P2[], { near, far, deep, wate
       if (bend > 0.4 && !wet(x, z)) b.pits.push({ a: [x - half * Math.cos(way), z - half * Math.sin(way)], b: [x + half * Math.cos(way), z + half * Math.sin(way)], half: half + OVER, square: true });
     }
     const [mx, mz] = [(line[i][0] + line[j][0]) / 2, (line[i][1] + line[j][1]) / 2];
-    const own = gate(mx, mz), low = own ? 0.3 : 0; // the gate's own bed and water lie just over these, which fill the joint
+    const own = gate(mx, mz), low = own ? 0.3 : 0; // the gate's own bed, water and stones lie just over these, which fill the joints
     const strip = (out: number, thick: number, high: number, up: number, mat: Mat, shade: number) => {
       pieces(out, ([ax, az], [cx, cz]) => b.add('rampart', mat, Use.Wall, (ax + cx) / 2, (az + cz) / 2, way, Math.hypot(cx - ax, cz - az), high, thick, up, shade));
     };
     strip(mid, half * 2 + 2, 1, -deep - 1 - low, GROUND, 0.72);
     if (water) strip(mid, half * 2 + 2, water, -deep - low, WATER, 0.75);
-    if (!own) strip(near - SIDE / 2, SIDE, deep + 0.4, -deep, mat, shade * 0.92);
-    if (!own) strip(far + SIDE / 2, SIDE, deep + KERB, -deep, mat, shade * 0.92);
+    strip(near - SIDE / 2 - low * 2, SIDE, deep + 0.4 - low * 3, -deep, mat, shade * 0.92);
+    strip(far + SIDE / 2 + low * 2, SIDE, own ? deep - 0.5 : deep + KERB, -deep, mat, shade * 0.92);
     pieces(mid, ([ax, az], [cx, cz]) => b.ground.take((ax + cx) / 2, (az + cz) / 2, Math.hypot(cx - ax, cz - az) + 10, half * 2 + 20, way));
   }
 }

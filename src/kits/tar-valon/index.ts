@@ -1,14 +1,19 @@
 // How Tar Valon builds where the Ogier did not, and one place where they did: the harbor quarter, the towns at the bridges,
-// Dorlan, and the farms. The Tower, the walls and the bridges are in src/landmarks/white-tower.
+// Dorlan, and the farms. Also the bridges, their gates and the two harbors, in full detail (bridge.ts, harbors.ts). The map
+// still draws those, the walls and the Tower from src/landmarks/white-tower.
 import type { CultureKit } from '../format';
+import { afloatParts, bridge, gate } from './bridge';
+import { bridgeParts } from './bridge-parts';
 import { cat } from './cat';
 import { country } from './country';
 import { freeHand, GILT, GREEN } from './free-hand';
 import { granary } from './granary';
+import { harborParts } from './harbor-parts';
+import { harbors } from './harbors';
 import { houses } from './houses';
 import { inns } from './inns';
 import { BRICK, BROWN, CAT, CREAM, GRAY, REDSTONE, WHITE } from './mats';
 import { parts } from './parts';
 
-const kit: CultureKit = { id: 'tar-valon', name: 'Tar Valon', people: 'tar-valon', lasts: [WHITE, 'stone', GRAY, BRICK, BROWN, CAT, REDSTONE, CREAM, GREEN, GILT], parts, houses, buildings: [...inns, cat, granary, ...freeHand, ...country] };
+const kit: CultureKit = { id: 'tar-valon', name: 'Tar Valon', people: 'tar-valon', lasts: [WHITE, 'stone', GRAY, BRICK, BROWN, CAT, REDSTONE, CREAM, GREEN, GILT], parts: { ...parts, ...bridgeParts, ...harborParts, ...afloatParts }, houses, buildings: [bridge, gate, ...harbors, ...inns, cat, granary, ...freeHand, ...country] };
 export default kit;
