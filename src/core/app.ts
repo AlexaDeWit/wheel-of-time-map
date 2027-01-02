@@ -7,7 +7,7 @@ import { Globe, globe, plainTable, useGlobe } from './globe';
 import { standingFt } from './ground';
 import { layers, terrain } from './layers';
 import { loadWorld } from './loader';
-import { Clock, late } from './motion';
+import { Clock, late, took } from './motion';
 import { Post } from './post';
 import { MOST_TILES, SlowFrameWatch, startQuality } from './quality';
 import { pickers } from './picked';
@@ -152,7 +152,9 @@ export async function startApp(root: HTMLElement, onLost: () => void, { times = 
     sceneUniforms.uOrigin.value.set(wrap(space.patternOrigin.x), wrap(space.patternOrigin.y));
 
     ctx.style.update?.(f);
+    const building = performance.now();
     for (const l of [...running]) if (l !== flight) update(l, f);
+    took(performance.now() - building);
 
     skipUnseen(scene, camera);
 

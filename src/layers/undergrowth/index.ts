@@ -7,6 +7,7 @@ import { Frustum, Matrix4, Vector2, Vector3, Vector4, type BufferGeometry, type 
 import { Loop, cos, float, int, length, mix, renderGroup, select, sin, smoothstep, uniform, uniformArray, vec3 } from 'three/tsl';
 import { Color } from 'three/webgpu';
 import { Biome, FEET_PER_MILE, type Ctx, type Layer, type Placing, type StylePack, type XY } from '../../contracts';
+import { deadline } from '../../core/motion';
 import { globe } from '../../core/globe';
 import { isFilled, type Pad } from '../../core/pad';
 import { padsOf } from '../../core/pads';
@@ -39,7 +40,7 @@ const VERGE = 3, BANK = 16;
 const WOOD = 0.35, EDGE = 0.12;
 const SHAPES = 3, FIELDS = 12;
 
-interface Patch { rank: number; i: number; j: number; key: number; slot: number; x: number; y: number; stale: boolean; full: boolean; elev: number }
+interface Patch { rank: number; i: number; j: number; key: number; slot: number; x: number; y: number; stale: boolean; /** Bit k for herb k. */ kinds: number; elev: number }
 
 /** uReach: miles from the eye to which each rank shows. */
 const uReach = uniformArray(Array.from({ length: RANKS }, () => 1), 'float').setGroup(renderGroup), uDetail = uniform(new Vector2()).setGroup(renderGroup);
@@ -67,7 +68,7 @@ const rooted = (pool: Picked): Placing => (p) => {
   return { fromEye: root.add(vec3(flat.x, flat.y.mul(stay).add(flat.x.mul(slope.x).add(flat.z.mul(slope.y)).mul(sceneUniforms.uExaggeration)), flat.z)), axes, seed: b.w, tint: tint.mul(b.z), local: at };
 };
 
-let ctx: Ctx, pool: Picked, material: Material | undefined, shapes: BufferGeometry[] = [], stops: (() => void)[] = [], pads: Pad[] = [], meadow: Meadow, fields: Fields, room: (p: XY, into: Room) => Room, some = false;
+let ctx: Ctx, pool: Picked, material: Material | undefined, shapes: BufferGeometry[] = [], stops: (() => void)[] = [], pads: Pad[] = [], meadow: Meadow, fields: Fields, room: (p: XY, into: Room) => Room;
 const patches = new Map<number, Patch>(), near: Room = { road: 0, water: 0, middle: 0 };
 let wanted: Patch[] = [], spot: XY = [Infinity, 0], height = 0;
 const out = new Float32Array(CELLS * CELLS * FIELDS), view = new Matrix4(), frustum = new Frustum(), at = new Vector3();
@@ -91,7 +92,7 @@ function grow(c: Patch) {
   const step = spacing() * 2 ** c.rank, size = across(c.rank), mid: XY = [c.x + size / 2, c.y + size / 2];
   const towns = [...footprints.values()].filter((t) => Math.abs(wrapNear(t.pos[0] - mid[0])) < size + t.fields && Math.abs(t.pos[1] - mid[1]) < size + t.fields), p: [number, number] = [0, 0], e: [number, number] = [0, 0];
   out.fill(0);
-  c.full = false; c.stale = false;
+  c.kinds = 0; c.stale = false;
   c.elev = ctx.terrain.elevFt(mid);
   for (let a = 0; a < CELLS; a++) for (let b = 0; b < CELLS; b++) {
     // Points that a higher rank has too are left to it.
@@ -115,7 +116,7 @@ function grow(c: Patch) {
     if (kind < 0) continue;
     const ft = ctx.terrain.elevFt(p), d = 3 * FT, rise = (dx: number, dy: number) => { e[0] = p[0] + dx * d; e[1] = p[1] + dy * d; return ctx.terrain.elevFt(e); }, slope = (v: number) => Math.min(1.2, Math.max(-1.2, v / 6));
     out.set([p[0] - c.x, ft * FT, c.y - p[1], crop ? crop.size * (0.88 + 0.24 * dice(i, j, 25)) : 0.72 + 0.5 * dice(i, j, 25), dice(i, j, 26) * 6.28, kind, 0.84 + 0.32 * dice(i, j, 27), Math.max(1e-4, dice(i, j, 28)), slope(rise(1, 0) - rise(-1, 0)), slope(rise(0, -1) - rise(0, 1)), c.rank, 0], (a * CELLS + b) * FIELDS);
-    c.full = true;
+    c.kinds |= 1 << kind;
   }
   pool.send(c.slot, out);
 }
@@ -134,7 +135,7 @@ function look() {
     for (let i = Math.floor((px - far) / size); i * size < px + far; i++) for (let j = Math.floor((py - far) / size); j * size < py + far; j++) {
       const key = ((i + 2 ** 23) * 2 ** 24 + j + 2 ** 23) * RANKS + rank;
       let c = patches.get(key);
-      if (!c) { c = { rank, i, j, key, slot: -1, x: i * size, y: j * size, stale: true, full: false, elev: 0 }; if (away(c) > 1.25) continue; patches.set(key, c); }
+      if (!c) { c = { rank, i, j, key, slot: -1, x: i * size, y: j * size, stale: true, kinds: 0, elev: 0 }; if (away(c) > 1.25) continue; patches.set(key, c); }
       if (c.stale) wanted.push(c);
     }
   }
@@ -166,22 +167,22 @@ const undergrowth: Layer = {
     const { camera, quality, renderer, flight, space } = ctx, [px, py] = flight.pos;
     for (let k = 0; k < RANKS; k++) uReach.array[k] = reach(k);
     uDetail.value.fromArray(DETAIL[quality.tier]).multiplyScalar(FT);
-    const until = performance.now() + (f.dt > 0.05 ? f.dt * 40 : SLICE_MS[quality.tier]);
+    const until = f.dt > 0.05 ? performance.now() + f.dt * 40 : deadline(SLICE_MS[quality.tier]);
     if (Math.hypot(px - spot[0], py - spot[1], camera.position.y - height) > across(0) / 4) look();
     while (wanted.length) { const c = wanted.pop()!; if (patches.has(c.key) && c.stale) grow(c); if (performance.now() > until) break; }
     const { rows } = pool, over = camera.position.y;
     space.toScene([px, py], 0, at);
     const ex = at.x - camera.position.x - px, ez = at.z - camera.position.z + py;
     frustum.setFromProjectionMatrix(view.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
-    some = false;
+    let kinds = 0;
     for (const c of patches.values()) {
       if (c.slot < 0) continue;
-      const o = c.slot * 4, on = c.full && Math.abs(over - c.elev * FT * space.exaggeration) < reach(c.rank) + 0.1;
+      const o = c.slot * 4, on = c.kinds > 0 && Math.abs(over - c.elev * FT * space.exaggeration) < reach(c.rank) + 0.1;
       rows[o] = c.x + ex; rows[o + 1] = -over; rows[o + 2] = ez - c.y; rows[o + 3] = +on;
-      some ||= on;
+      if (on) kinds |= c.kinds;
     }
     frustum.planes.forEach(({ normal: n, constant }, i) => sides[i].set(n.x, n.y, n.z, constant + n.dot(camera.position)));
-    if (some) pool.flush(renderer); else pool.rest();
+    if (kinds) { pool.flush(renderer); pool.only((k) => ((kinds >> Math.floor(k / SHAPES)) & 1) > 0); } else pool.rest();
   },
   restyle: dress,
   dispose() {
@@ -190,7 +191,7 @@ const undergrowth: Layer = {
     pool.dispose(ctx.renderer);
     material?.dispose();
     for (const s of shapes) s.dispose();
-    material = undefined; shapes = []; wanted = []; patches.clear(); spot = [Infinity, 0]; some = false;
+    material = undefined; shapes = []; wanted = []; patches.clear(); spot = [Infinity, 0];
   },
 };
 export default undergrowth;

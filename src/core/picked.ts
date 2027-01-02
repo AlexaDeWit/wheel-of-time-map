@@ -156,6 +156,8 @@ export class Picked {
     this.picks.array = new Uint32Array(0); // only the card ever reads or writes these
     this.chosen.array = new Int32Array(0);
   }
+  /** After flush(): leaves out the shapes that no slot in use can need. Each costs a draw call even if the card picks it for nothing. */
+  only(may: (shape: number) => boolean) { this.meshes.forEach((m, k) => { m.visible = may(k); }); }
   /** Draws nothing until the next flush(). */
   rest() { this.resting = true; for (const m of this.meshes) m.visible = false; this.triangles = 0; }
   /** How many of each shape the card picked last. Takes a frame or more to come back. */

@@ -27,6 +27,18 @@ export class Clock {
   }
 }
 
+/** What the layers may take in a frame together, in ms, and the least share of its own time that each keeps. */
+const ALL_MS = 9, LEAST = 0.35;
+let share = 1, usual = 0;
+/** When to stop building in this frame, by performance.now(): after `ms`, or sooner while the layers together take too long.
+ *  Low and fast over a rich country all of them have things to build at once, and each alone would keep to its time. */
+export const deadline = (ms: number): number => performance.now() + ms * share;
+/** Hears once a frame how long the layers took. */
+export function took(ms: number) {
+  usual += (Math.min(ms, 4 * ALL_MS) - usual) * 0.2; // one stall says little
+  share = Math.min(1, Math.max(LEAST, share * Math.min(1.05, Math.max(0.9, ALL_MS / (usual || 1)))));
+}
+
 /** Work that can wait, such as building things that will be needed soon. It may take until `until`, by
  *  performance.now(), in pieces of a millisecond or so. True if there is more to do. */
 export type Chore = (until: number) => boolean;
