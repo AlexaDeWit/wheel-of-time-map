@@ -73,10 +73,20 @@ const swordArm = (blade: number, ring: boolean) => (m: Model, rich: boolean) => 
   for (const q of [1, -1]) { const top = (t: number): V => { const [x, y] = on(t, 0, 0); return [x - q * 0.5 * s, y + q * 0.5 * c, 0]; }; for (const e of [1, -1]) { const a = edge(B, e * 2), b = edge(E, e * (blade > 30 ? 1.5 : 1.9)), d = top(B), g = top(E - (blade > 30 ? 0 : 1.4 * e)); m.at(e > 0 ? 1.04 : 0.9); if (q * e > 0) m.quad(a, b, g, d); else m.quad(b, a, d, g); } }
 };
 /** A palm and five fingers that hold a ball of ten feet from below. */
+/** A hand that clutches a ball of ten feet: four fingers close together behind it and the thumb in front, out of a wrist that slants. */
 const cup = (m: Model, rich: boolean) => {
-  const R = 5, at = (az: number, el: number, out: number): V => { const r = R + out; return [r * Math.cos(el) * Math.sin(az), 7.6 + r * Math.sin(el), r * Math.cos(el) * Math.cos(az)]; };
-  for (const [az, end, w, t0] of [[2.2, 0.35, 0.95, -1.3], [2.8, 0.55, 1, -1.3], [3.45, 0.5, 1, -1.3], [4.1, 0.2, 0.9, -1.3], [-0.5, 0.15, 1.1, -1.25]] as const) limb(m, Array.from({ length: rich ? 13 : 4 }, (_, i) => { const t = i / (rich ? 12 : 3); return at(az, t0 + (end - t0) * t, w * (0.9 - 0.25 * t)); }), (t) => w * (1.05 - 0.35 * t) * (rich ? 1 + 0.08 * Math.cos(t * TAU * 2.5) : 1), rich ? 11 : 4, 0.97 + 0.03 * w);
-  limb(m, rich ? [[0.3, 2.9, 0.4], [0, 1.6, -0.6], [-0.1, 0, -1.6], [-0.1, -2, -2.4]] : [[0.3, 2.9, 0.4], [-0.1, -2, -2.4]], (t) => 3.3 - 1.1 * t + 0.3 * Math.sin(t * 3), rich ? 18 : 6, 1);
+  const R = 5, Y = 7.6, n = rich ? 12 : 3, at = (az: number, el: number, out: number): V => { const r = R + out; return [r * Math.cos(el) * Math.sin(az), Y + r * Math.sin(el), r * Math.cos(el) * Math.cos(az)]; };
+  const bones = (t: number) => (rich ? 1 + 0.09 * Math.exp(-(((t - 0.36) / 0.07) ** 2)) + 0.07 * Math.exp(-(((t - 0.7) / 0.06) ** 2)) : 1);
+  for (const [az, end, w] of [[2.3, 0.72, 1.2], [2.84, 1.02, 1.3], [3.4, 0.98, 1.3], [3.96, 0.62, 1.1], [-0.55, 0.3, 1.45]] as const) {
+    const sides = rich ? 11 : 4, rings = Array.from({ length: n + 1 }, (_, i) => {
+      const t = i / n, a = az, el = -1 + (end + 1) * t, r = w * (1.12 - 0.3 * t) * bones(t) * (rich && i === n ? 0.62 : 1), c = at(a, el, w * (0.85 - 0.2 * t));
+      return Array.from({ length: sides }, (_, j): V => { const q = (j / sides) * TAU + 0.4, x = r * Math.cos(q), y = -r * 0.94 * Math.sin(q); return [c[0] + x * Math.cos(a) + y * Math.cos(el) * Math.sin(a), c[1] + y * Math.sin(el), c[2] - x * Math.sin(a) + y * Math.cos(el) * Math.cos(a)]; });
+    }), tip = at(az, end + 0.07, w * 0.6);
+    m.at(0.97 + 0.03 * w); for (let j = 0; j < sides; j++) { const k = (j + 1) % sides; for (let i = 1; i <= n; i++) m.quad(rings[i - 1][j], rings[i - 1][k], rings[i][k], rings[i][j]); m.tri(tip, rings[n][j], rings[n][k]); }
+  }
+  const sides = rich ? 28 : 7, palm = (rich ? [-1.5, -1.3, -1.1, -0.9, -0.74] : [-1.45, -0.8]).map((e): [number, number] => [(R + 1.7) * Math.cos(e), Y + (R + 1.7) * Math.sin(e)]);
+  m.at(1).lathe([[0, palm[0][1]], ...palm, [R * Math.cos(-0.72), Y + R * Math.sin(-0.72)]], sides);
+  limb(m, rich ? [[0, 2.6, 0], [-0.1, 1, -0.7], [-0.2, -1, -1.8], [-0.3, -3.5, -3]] : [[0, 2.6, 0], [-0.3, -3.5, -3]], (t) => 3.7 - 0.9 * Math.sin(Math.min(1, t * 1.5) * 1.57) + 0.3 * t, rich ? 18 : 6, 1);
 };
 /** A king or a queen of the river: a robe in folds, hands on the hilt of a sword that stands on its point. A hundred feet with the head. */
 const robe = (seed: number, worn: number) => (m: Model, rich: boolean) => {
@@ -112,7 +122,7 @@ export const carved: Forms = {
   'wild-head-woman': face({ hair: true, worn: 0.42, seed: 3 }, [9.6, 9, 12], (p) => { const [x, y, z] = pitch(-1.25)([p[0], p[1] - 5, p[2]]); return [x, y + 1.6, z]; }),
   'wild-head-king': face({ beard: true, band: true, seed: 4, worn: 0.15 }, [9, 10.4, 11]), 'wild-head-queen-river': face({ hair: true, band: true, seed: 6, worn: 0.15 }, [9.6, 10.4, 10.4]), 'wild-head-worn': face({ beard: true, worn: 0.75, seed: 7 }, [8.6, 10.4, 11]),
   'wild-shoulders': both([39, 19, 19.5], shoulders), 'wild-sword-arm': both([42, 27, 14], swordArm(44, false)), 'wild-sword-broken': both([26, 27, 14], swordArm(9, true)),
-  'wild-cup': both([14, 13, 14], cup, { stretch: 10 }), 'wild-ball': both([10, 10, 10], (m, rich) => { const n = rich ? 48 : 12, r = rich ? 22 : 7; m.at(1).lathe(Array.from({ length: r + 1 }, (_, i): [number, number] => [5 * Math.sin((i / r) * Math.PI), 5 - 5 * Math.cos((i / r) * Math.PI)]), n); }, { stretch: 10 }),
+  'wild-cup': both([14, 13, 14], cup, { stretch: 10 }), 'wild-ball': { size: [10, 10, 10], stretch: 10, fine: (m) => m.ball(0, 5, 0, 5, 40, 20), plain: (m) => m.ball(0, 5, 0, 5, 12, 6) },
   'wild-robe': both([34, 90, 22], robe(1, 0)), 'wild-robe-b': both([34, 90, 22], robe(4, 0.3)), 'wild-robe-worn': both([34, 90, 22], robe(7, 0.85)), 'wild-cliff': both([80, 124, 46], cliff, { stretch: 1.5 }), 'wild-slope': both([80, 120, 260], slope, { stretch: 1.6 }), 'wild-toes': both([21, 4, 12], toes, { stretch: 2.5 }),
 };
 export { roll, shift };

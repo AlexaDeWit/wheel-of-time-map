@@ -1,0 +1,936 @@
+{
+ "title": "Things of the One Power",
+ "structures": [
+  {
+   "id": "callandor",
+   "name": "Callandor in the Heart of the Stone",
+   "kind": "power object",
+   "place": "tear-city",
+   "people": "westlands",
+   "where": "Under the great dome of the Stone of Tear.",
+   "looks": [
+    {
+     "about": "as told",
+     "what": "Deep in Tear’s great fortress a crystal sword hangs in the air under a dome with its hilt down, and nothing holds it there. It turns slowly where it hangs.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "TDR",
+       "ch": 4
+      },
+      {
+       "book": "TDR",
+       "ch": 55
+      }
+     ]
+    },
+    {
+     "about": "as told",
+     "what": "Blade, guard and hilt are all as clear as glass, the blade has a slight curve, and light breaks in it into glitters. Yet it feels like steel in the hand.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "TDR",
+       "ch": 55
+      },
+      {
+       "book": "TSR",
+       "ch": 2
+      },
+      {
+       "book": "WH",
+       "ch": 35
+      }
+     ]
+    },
+    {
+     "about": "made up by us",
+     "what": "It measures a little over four feet from end to end.",
+     "basis": "guess",
+     "src": [],
+     "why": "No book measures it. The hilt is called long, so there is room on it for both hands."
+    },
+    {
+     "about": "our reading",
+     "what": "The hilt is at the height of a tall man’s chest.",
+     "basis": "inferred",
+     "src": [
+      {
+       "book": "TDR",
+       "ch": 55
+      }
+     ],
+     "why": "A man standing on the floor can take hold of it."
+    },
+    {
+     "about": "made up by us",
+     "what": "Only four of the polished redstone columns are here, and nothing of the dome.",
+     "basis": "guess",
+     "src": [],
+     "why": "They show how big the sword is. The hall itself belongs inside the Stone."
+    }
+   ],
+   "make": {
+    "how": "one-off",
+    "unique": [
+     "the crystal sword"
+    ]
+   },
+   "worth": 5,
+   "changes": [
+    {
+     "what": "Rand takes the sword out of the air, and the Stone falls.",
+     "src": [
+      {
+       "book": "TDR",
+       "ch": 55
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "callandor-in-the-floor",
+   "name": "Callandor driven into the floor",
+   "kind": "power object",
+   "place": "tear-city",
+   "people": "westlands",
+   "where": "In the floor under the dome of the Stone of Tear.",
+   "looks": [
+    {
+     "about": "as told",
+     "what": "Rand has driven the sword halfway into the floor under the dome, and there it stays when he leaves Tear.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "TSR",
+       "ch": 21
+      }
+     ]
+    },
+    {
+     "about": "as told",
+     "what": "Blade, guard and hilt are all as clear as glass, the blade has a slight curve, and light breaks in it into glitters. Yet it feels like steel in the hand.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "TDR",
+       "ch": 55
+      },
+      {
+       "book": "TSR",
+       "ch": 2
+      },
+      {
+       "book": "WH",
+       "ch": 35
+      }
+     ]
+    },
+    {
+     "about": "made up by us",
+     "what": "It measures a little over four feet from end to end.",
+     "basis": "guess",
+     "src": [],
+     "why": "No book measures it. The hilt is called long, so there is room on it for both hands."
+    },
+    {
+     "about": "made up by us",
+     "what": "Small cracks run through the floorstones round the blade.",
+     "basis": "guess",
+     "src": [],
+     "why": "The stones may just as well have closed on it without a mark."
+    }
+   ],
+   "make": {
+    "how": "one-off",
+    "unique": [
+     "the sword, sunk halfway"
+    ]
+   },
+   "worth": 5,
+   "changes": [
+    {
+     "what": "Rand drives it into the floor before he leaves for the Waste.",
+     "src": [
+      {
+       "book": "TSR",
+       "ch": 21
+      }
+     ]
+    },
+    {
+     "what": "It is gone from the Stone.",
+     "src": [
+      {
+       "book": "TPoD",
+       "ch": 27
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "callandor-on-its-stand",
+   "name": "Callandor on a stand from the High Lords",
+   "kind": "power object",
+   "place": "tear-city",
+   "people": "westlands",
+   "where": "In the rooms in the Stone where Rand sleeps.",
+   "looks": [
+    {
+     "about": "as told",
+     "what": "While Rand sleeps in the Stone the sword lies in his rooms, on a stand that is a man’s height and just as broad, all carving and gilt and set with gems.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "TSR",
+       "ch": 2
+      }
+     ]
+    },
+    {
+     "about": "as told",
+     "what": "Blade, guard and hilt are all as clear as glass, the blade has a slight curve, and light breaks in it into glitters. Yet it feels like steel in the hand.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "TDR",
+       "ch": 55
+      },
+      {
+       "book": "TSR",
+       "ch": 2
+      },
+      {
+       "book": "WH",
+       "ch": 35
+      }
+     ]
+    },
+    {
+     "about": "made up by us",
+     "what": "It measures a little over four feet from end to end.",
+     "basis": "guess",
+     "src": [],
+     "why": "No book measures it. The hilt is called long, so there is room on it for both hands."
+    },
+    {
+     "about": "made up by us",
+     "what": "The scrolls and the rising sun are ours.",
+     "basis": "guess",
+     "src": [],
+     "why": "The carving is told, and what it shows isn’t."
+    }
+   ],
+   "make": {
+    "how": "one-off",
+    "unique": [
+     "the carved stand"
+    ]
+   },
+   "worth": 3
+  },
+  {
+   "id": "redstone-doorway",
+   "name": "The twisted redstone doorway",
+   "kind": "power object",
+   "place": "rhuidean",
+   "people": "westlands",
+   "where": "In the plaza of Rhuidean. Its twin is in the Great Holding of the Stone.",
+   "looks": [
+    {
+     "about": "as told",
+     "what": "A tall doorframe of polished redstone stands on two corners, and no push will tip it over. Something is wrong with the way its sides meet, and the eye slides off whoever tries to follow them round.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "TSR",
+       "ch": 6
+      },
+      {
+       "book": "TSR",
+       "ch": 15
+      },
+      {
+       "book": "TSR",
+       "ch": 24
+      }
+     ]
+    },
+    {
+     "about": "as told",
+     "what": "There are two of them, one in the Stone of Tear and one in Rhuidean.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "TSR",
+       "ch": 15
+      },
+      {
+       "book": "TSR",
+       "ch": 24
+      },
+      {
+       "book": "TFoH",
+       "ch": 7
+      }
+     ]
+    },
+    {
+     "about": "made up by us",
+     "what": "Each side is a straight bar that makes a quarter turn on its way, and the two posts lean opposite ways.",
+     "basis": "guess",
+     "src": [],
+     "why": "The twist is told, and how it goes isn’t. This one makes the corners hard to believe from every side."
+    }
+   ],
+   "make": {
+    "how": "one-off",
+    "unique": [
+     "the twisted frame"
+    ]
+   },
+   "worth": 5,
+   "changes": [
+    {
+     "what": "The doorway leaves Rhuidean in a wagon.",
+     "src": [
+      {
+       "book": "TFoH",
+       "ch": 7
+      }
+     ]
+    },
+    {
+     "what": "It melts on the docks of Cairhien.",
+     "src": [
+      {
+       "book": "TFoH",
+       "ch": 53
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "red-crystal-chair",
+   "name": "A chair of red crystal",
+   "kind": "power object",
+   "place": "rhuidean",
+   "people": "westlands",
+   "where": "In the plaza of Rhuidean.",
+   "looks": [
+    {
+     "about": "as told",
+     "what": "It is a plain chair, such as might sit by any hearth, except that somebody made it out of red crystal and left it on the pavement in Rhuidean.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "TSR",
+       "ch": 58
+      },
+      {
+       "book": "TFoH",
+       "ch": 2
+      }
+     ]
+    },
+    {
+     "about": "made up by us",
+     "what": "Its shape, cut from a few thick slabs.",
+     "basis": "guess",
+     "src": [],
+     "why": "That it is a chair and plainly carved is all that is told."
+    }
+   ],
+   "make": {
+    "how": "one-off",
+    "unique": [
+     "the chair"
+    ]
+   },
+   "worth": 2
+  },
+  {
+   "id": "gray-rings",
+   "name": "Three joined gray rings",
+   "kind": "power object",
+   "place": "rhuidean",
+   "people": "westlands",
+   "where": "In the plaza of Rhuidean.",
+   "looks": [
+    {
+     "about": "as told",
+     "what": "Three rings of dull gray metal stand on edge, joined in the middle, and each is over two paces wide. A leather rope is strung round them, because nobody may go in without leave from the Wise Ones.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "TFoH",
+       "ch": 7
+      }
+     ]
+    },
+    {
+     "about": "our reading",
+     "what": "They meet at one point of each ring, like the leaves of a clover seen from above.",
+     "basis": "inferred",
+     "src": [
+      {
+       "book": "TFoH",
+       "ch": 7
+      }
+     ],
+     "why": "It is the plainest way for three to stand on edge and be joined in the middle."
+    }
+   ],
+   "make": {
+    "how": "one-off",
+    "unique": [
+     "the ring"
+    ]
+   },
+   "worth": 2
+  },
+  {
+   "id": "access-keys",
+   "name": "The two figurines with crystal balls",
+   "kind": "power object",
+   "place": "rhuidean",
+   "people": "westlands",
+   "where": "In the plaza of Rhuidean.",
+   "looks": [
+    {
+     "about": "as told",
+     "what": "They are a foot tall and made of shiny white stone, a bearded man and a woman, both in loose robes, with wise and quiet faces. Each of them lifts one hand with a ball of clear crystal in it.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "TSR",
+       "ch": 24
+      },
+      {
+       "book": "TSR",
+       "ch": 58
+      }
+     ]
+    },
+    {
+     "about": "as told",
+     "what": "Each is the key to a statue as big as a hill. His lies near Tremonsien in Cairhien, and hers on Tremalking, far out in the Sea Folk’s isles.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "TSR",
+       "ch": 58
+      },
+      {
+       "book": "WH",
+       "ch": 35
+      }
+     ]
+    },
+    {
+     "about": "made up by us",
+     "what": "They stand side by side on a stone here so that one can look at both.",
+     "basis": "guess",
+     "src": [],
+     "why": "In Rhuidean they lie among many other things."
+    }
+   ],
+   "make": {
+    "how": "one-off",
+    "unique": [
+     "man with a ball",
+     "woman with a ball"
+    ]
+   },
+   "worth": 4,
+   "changes": [
+    {
+     "what": "The woman’s key breaks when saidin has been cleansed.",
+     "src": [
+      {
+       "book": "WH",
+       "ch": 35
+      }
+     ]
+    },
+    {
+     "what": "Rand destroys the man’s key.",
+     "src": [
+      {
+       "book": "TGS",
+       "ch": 50
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bowl-of-the-winds",
+   "name": "The Bowl of the Winds",
+   "kind": "power object",
+   "place": "kins-farm",
+   "people": "westlands",
+   "where": "On the hilltop over the Kin’s farm.",
+   "looks": [
+    {
+     "about": "as told",
+     "what": "The crystal is thick, clear and heavy, a shallow dish over two feet wide, and its whole inside is carved with clouds.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "LoC",
+       "ch": 13
+      },
+      {
+       "book": "TPoD",
+       "ch": 5
+      }
+     ]
+    },
+    {
+     "about": "our reading",
+     "what": "The wrappings are spread out under it like a sheet.",
+     "basis": "inferred",
+     "src": [
+      {
+       "book": "TPoD",
+       "ch": 5
+      }
+     ],
+     "why": "It came up the hill in white cloth, and was used lying on the ground."
+    },
+    {
+     "about": "as told",
+     "what": "While the circle of women draws on it the crystal turns the blue of a pale sky, and the clouds in it begin to drift.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "TPoD",
+       "ch": 5
+      }
+     ]
+    }
+   ],
+   "make": {
+    "how": "one-off",
+    "unique": [
+     "the carved bowl"
+    ]
+   },
+   "worth": 4,
+   "changes": [
+    {
+     "what": "It lies in a storeroom in the Rahad until Mat’s party finds it.",
+     "src": [
+      {
+       "book": "ACoS",
+       "ch": 38
+      }
+     ]
+    },
+    {
+     "what": "A circle of women uses it on the hilltop.",
+     "src": [
+      {
+       "book": "TPoD",
+       "ch": 5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bowl-of-the-winds-after",
+   "name": "The Bowl of the Winds after it was used",
+   "kind": "power object",
+   "place": "kins-farm",
+   "people": "westlands",
+   "where": "On the hilltop over the Kin’s farm.",
+   "looks": [
+    {
+     "about": "as told",
+     "what": "The crystal is thick, clear and heavy, a shallow dish over two feet wide, and its whole inside is carved with clouds.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "LoC",
+       "ch": 13
+      },
+      {
+       "book": "TPoD",
+       "ch": 5
+      }
+     ]
+    },
+    {
+     "about": "our reading",
+     "what": "The wrappings are spread out under it like a sheet.",
+     "basis": "inferred",
+     "src": [
+      {
+       "book": "TPoD",
+       "ch": 5
+      }
+     ],
+     "why": "It came up the hill in white cloth, and was used lying on the ground."
+    },
+    {
+     "about": "as told",
+     "what": "When it is over the crystal is clear again, yet what was carved in it has changed from clouds to high waves.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "TPoD",
+       "ch": 5
+      }
+     ]
+    }
+   ],
+   "make": {
+    "how": "one-off",
+    "unique": [
+     "the bowl with waves"
+    ]
+   },
+   "worth": 2
+  },
+  {
+   "id": "eye-chamber",
+   "name": "The cavern of the Eye",
+   "kind": "chamber",
+   "place": "eye-of-the-world",
+   "people": "westlands",
+   "where": "Under the hill in the Green Man’s garden.",
+   "looks": [
+    {
+     "about": "our reading",
+     "what": "Living rock makes a dome over the pool, and clumps of crystal as tall as a man or as small as a fist grow out of it. Most of them glow. Some have gone dark.",
+     "basis": "inferred",
+     "src": [
+      {
+       "book": "EotW",
+       "ch": 50
+      }
+     ],
+     "why": "The dome, the glow and the dark ones are told. The sizes are ours."
+    },
+    {
+     "about": "as told",
+     "what": "The pool has the shape of an eye, and a walk about five paces wide goes round it between an edging of duller crystals and the wall.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "EotW",
+       "ch": 50
+      }
+     ]
+    },
+    {
+     "about": "made up by us",
+     "what": "How long the pool is, and how high the dome. The near half of the cavern is left away so that one can see in.",
+     "basis": "guess",
+     "src": [],
+     "why": "Neither is measured in the book."
+    },
+    {
+     "about": "as told",
+     "what": "What fills the pool has no ripple on it and is as clear as a spring, yet nobody can see the bottom. It is saidin, without the taint.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "EotW",
+       "ch": 50
+      }
+     ]
+    }
+   ],
+   "make": {
+    "how": "one-off",
+    "unique": [
+     "dome of rock",
+     "eye-shaped pool",
+     "crystal clumps"
+    ]
+   },
+   "worth": 5,
+   "changes": [
+    {
+     "what": "The pool is used up in the battle.",
+     "src": [
+      {
+       "book": "EotW",
+       "ch": 52
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "eye-chamber-empty",
+   "name": "The empty pool of the Eye",
+   "kind": "chamber",
+   "place": "eye-of-the-world",
+   "people": "westlands",
+   "where": "Under the hill in the Green Man’s garden.",
+   "looks": [
+    {
+     "about": "our reading",
+     "what": "Living rock makes a dome over the pool, and clumps of crystal as tall as a man or as small as a fist grow out of it. Most of them glow. Some have gone dark.",
+     "basis": "inferred",
+     "src": [
+      {
+       "book": "EotW",
+       "ch": 50
+      }
+     ],
+     "why": "The dome, the glow and the dark ones are told. The sizes are ours."
+    },
+    {
+     "about": "as told",
+     "what": "The pool has the shape of an eye, and a walk about five paces wide goes round it between an edging of duller crystals and the wall.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "EotW",
+       "ch": 50
+      }
+     ]
+    },
+    {
+     "about": "made up by us",
+     "what": "How long the pool is, and how high the dome. The near half of the cavern is left away so that one can see in.",
+     "basis": "guess",
+     "src": [],
+     "why": "Neither is measured in the book."
+    },
+    {
+     "about": "as told",
+     "what": "After the battle the pool is empty. A column of crystal stands in the middle of the basin, and steps go down to it.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "EotW",
+       "ch": 52
+      }
+     ]
+    }
+   ],
+   "make": {
+    "how": "one-off",
+    "unique": [
+     "empty basin",
+     "crystal column"
+    ]
+   },
+   "worth": 3
+  },
+  {
+   "id": "far-madding-guardian",
+   "name": "The floor of the Guardian",
+   "kind": "chamber",
+   "place": "far-madding",
+   "people": "westlands",
+   "where": "Under the dome of the Hall of the Counsels.",
+   "looks": [
+    {
+     "about": "as told",
+     "what": "Under the dome of the Hall of the Counsels the floor is a maze of blue and white tiles, polished smooth, with a red oval in the middle that comes to a point at both ends and has a yellow edge.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "WH",
+       "ch": 24
+      }
+     ]
+    },
+    {
+     "about": "as told",
+     "what": "Three women in white sit on stools by the wall, spread evenly round it. Beside each of them a disc of clouded crystal is let into the floor, a span wide, and in the disc a slender needle of clearer crystal points at the middle as long as nobody in the city channels.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "WH",
+       "ch": 24
+      }
+     ]
+    },
+    {
+     "about": "as told",
+     "what": "A metal collar with marks like a compass goes round each disc, and so the women can tell where the channeler is.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "WH",
+       "ch": 24
+      }
+     ]
+    },
+    {
+     "about": "made up by us",
+     "what": "The course of the maze is ours, and so is the width of the floor.",
+     "basis": "guess",
+     "src": [],
+     "why": "Nobody in the book walks it. The dome above is a hundred feet high."
+    }
+   ],
+   "make": {
+    "how": "one-off",
+    "unique": [
+     "maze of tiles",
+     "crystal disc with its wedge"
+    ]
+   },
+   "worth": 4
+  },
+  {
+   "id": "tremalking-statue",
+   "name": "The stone hand on Tremalking",
+   "kind": "statue",
+   "place": "tremalking",
+   "people": "westlands",
+   "where": "On a hill among fields on Tremalking.",
+   "looks": [
+    {
+     "about": "as told",
+     "what": "From the top of a hill rises a hand of stone fifty feet high, and it holds a ball of crystal as big as a house. Nobody on the isle ploughs this hill, though there are fields all round it.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "EotW",
+       "ch": 24
+      },
+      {
+       "book": "TPoD",
+       "ch": 1
+      }
+     ]
+    },
+    {
+     "about": "as told",
+     "what": "The woman that the hand belongs to lies in the hill. She is the twin of the man at Tremonsien.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "TSR",
+       "ch": 58
+      },
+      {
+       "book": "WH",
+       "ch": 35
+      }
+     ]
+    },
+    {
+     "about": "made up by us",
+     "what": "The hill is about fifty feet high, with a few stones showing.",
+     "basis": "guess",
+     "src": [],
+     "why": "Its height isn’t told."
+    }
+   ],
+   "make": {
+    "how": "one-off",
+    "unique": [
+     "the great hand",
+     "the crystal ball"
+    ]
+   },
+   "worth": 5,
+   "changes": [
+    {
+     "what": "The ball shines like the sun for hours, and then the hand and the hill are gone.",
+     "src": [
+      {
+       "book": "WH",
+       "ch": 35
+      },
+      {
+       "book": "KoD",
+       "ch": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "egwene-crystal",
+   "name": "The crystal on the slope of Merrilor",
+   "kind": "monument",
+   "place": "field-of-merrilor",
+   "people": "westlands",
+   "where": "On the slope where the Sharans broke through.",
+   "looks": [
+    {
+     "about": "as told",
+     "what": "A sheet of crystal covers the broken rock of the slope, and every crack in the ground is mended and brimful, like so many little rivers. Many of the Sharans who were here are still here, inside it.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "AMoL",
+       "ch": 37
+      }
+     ]
+    },
+    {
+     "about": "as told",
+     "what": "In the middle a column of crystal rises fifty feet, as thick as an old leatherleaf, with a fluted rod frozen in the heart of it. It is where Egwene died.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "AMoL",
+       "ch": 37
+      }
+     ]
+    },
+    {
+     "about": "as told",
+     "what": "Rougher crystal of many colours marks the spot where Taim stood.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "AMoL",
+       "ch": 37
+      }
+     ]
+    },
+    {
+     "about": "made up by us",
+     "what": "The rod is let out to the skin of the column here.",
+     "basis": "guess",
+     "src": [],
+     "why": "In the middle, where it belongs, nobody would see it on this map."
+    },
+    {
+     "about": "made up by us",
+     "what": "How far the crystal reaches, and how many people are in it.",
+     "basis": "guess",
+     "src": [],
+     "why": "Nobody in the book had time to measure or to count."
+    }
+   ],
+   "make": {
+    "how": "one-off",
+    "unique": [
+     "column of crystal",
+     "sheet of crystal",
+     "warrior in crystal"
+    ]
+   },
+   "worth": 5,
+   "changes": [
+    {
+     "what": "Nothing of it is there until the Last Battle.",
+     "src": [
+      {
+       "book": "AMoL",
+       "ch": 37
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
