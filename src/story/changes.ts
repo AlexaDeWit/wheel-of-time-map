@@ -144,6 +144,27 @@ export const SUBJECTS: Record<string, Subject> = {
     { from: at('TGS', 49), is: 'as-drawn', what: 'Great camps of the Tuatha’an have settled outside Ebou Dar. They take in travelers who come after the gates have closed.', basis: 'book', why: 'How many caravans, and on which side of the city, is a guess.', src: book('TGS', 49) },
   ] },
 
+  // ---------- Shayol Ghul and Thakan'dar
+  'thakandar-forge': { place: 'thakandar', turns: [
+    { from: at('AMoL', 23), is: 'fallen', what: 'The hearths of Thakan’dar have gone cold. The great forge has fallen in, and the pens beside it have been broken open.', basis: 'book', why: 'How it fell, and what is left standing, is a guess.', src: book('AMoL', 23) },
+  ] },
+  'thakandar-war': { place: 'thakandar', turns: [
+    { from: at('AMoL', 24), is: 'held', what: 'Seven walls of thorn stand one behind the other across the pass into Thakan’dar. Aiel and Tairens have pitched their tents under the mountain, and the fog is thinning.', basis: 'book', why: 'Where each wall and each tent stands is a guess.', src: book('AMoL', 24, 30, 33) },
+    { from: at('AMoL', 31), is: 'pressed', what: 'The walls of thorn have been broken through. Now they are holding the mouth of the pass from behind banks of earth, with bonfires burning all along them.', basis: 'book', src: book('AMoL', 31) },
+    { from: at('AMoL', 37), is: 'overrun', what: 'The pass is lost. The wind has torn the fog out of the valley, and under it the camp lies trampled.', basis: 'book', why: 'When each of the steamwagons broke down is inferred. The last of them lies near the foot of the path.', src: book('AMoL', 37, 44) },
+    { from: at('AMoL', 46), is: 'sprouting', what: 'There are small green plants in Thakan’dar, where nothing has ever grown.', basis: 'book', src: book('AMoL', 46) },
+    { from: at('AMoL', 'epilogue'), is: 'bloom', what: 'Thakan’dar is in flower. Grass has come up over the whole valley and hides the dropped spears, and the healers have a great tent at the foot of the mountain.', basis: 'book', why: 'Which flowers they are, and how far up the slopes they grow, is a guess.', src: book('AMoL', 'epilogue') },
+  ] },
+  'pit-of-doom': { place: 'shayol-ghul', turns: [
+    { from: at('AMoL', 25), is: 'nothing', what: 'The lake of fire under Shayol Ghul is gone, and so is its strange sky. The tunnel ends at a darkness that pulls the very air into itself.', basis: 'book', why: 'How that looks is hard to draw. The threads in it are ours.', src: book('AMoL', 25, 34, 49) },
+    { from: at('AMoL', 'epilogue'), is: 'sealed', what: 'The cave in the side of Shayol Ghul has closed. Its stone teeth have bitten together.', basis: 'book', src: book('AMoL', 'epilogue') },
+  ] },
+  'shayol-sky': { place: 'shayol-ghul', turns: [
+    { from: at('AMoL', 40), is: 'contested', what: 'White clouds have come up against the black over Shayol Ghul, and the two are turning round each other.', basis: 'book', why: 'How far they reach is a guess.', src: book('AMoL', 40, 45) },
+    { from: at('AMoL', 48), is: 'beam', what: 'A shaft of light stands on the top of Shayol Ghul and goes straight up into the sky. The tip of the mountain is melting, and every cloud is gone.', basis: 'book', src: book('AMoL', 48) },
+    { from: at('AMoL', 'epilogue'), is: 'clear', what: 'The sky over Shayol Ghul is clear.', basis: 'book', src: book('AMoL', 'epilogue') },
+  ] },
+
   // ---------- The Aiel Waste
   // The land itself follows this one: src/core/reshape/rhuidean.ts.
   rhuidean: { place: 'rhuidean', first: 'fog', turns: [

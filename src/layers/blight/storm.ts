@@ -1,4 +1,4 @@
-// The storm that always hangs over Shayol Ghul: how much of its gloom is over the camera, and its lightning, which the style's sky and light show.
+// The storm that hangs over Shayol Ghul until the last day: how much of its gloom is over the camera, and its lightning, which the style's sky and light show.
 //
 // From the books: gray clouds that roil like a sea turned over, a twilight that never ends, and blue and red flashes of
 // lightning that strikes upward, from the mountain and the valley into the clouds (LoC prologue, ToM and AMoL).
@@ -7,6 +7,11 @@ import { BufferAttribute, BufferGeometry, Color, Mesh, type Material } from 'thr
 import { FEET_PER_MILE as MILE, type Ctx, type Frame, type StylePack, type XY } from '../../contracts';
 import { standingFt } from '../../core/ground';
 import { warm } from '../../core/shader';
+import { stateOf } from '../../story/changes';
+import { story } from '../../story/date';
+
+/** Light burns the clouds away on the last day (AMoL 48). */
+const OVER = new Set(['beam', 'clear']), CALMING = 2.5; // seconds
 
 const EVERY = 6.5, LAST = 0.7;      // seconds between strikes, and how long one shows
 const CLOUD_FT = 23_000, WIDE = 280; // feet above the sea where a strike ends, in the lid of cloud, and its width at the foot in feet
@@ -55,7 +60,7 @@ export function makeStorm(ctx: Ctx): Storm | null {
   const at = ctx.world.places.find((p) => (p.landmark ?? p.id) === 'shayol-ghul')?.pos as XY | undefined;
   if (!at) return null;
   const lap = ctx.world.meta.xMax - ctx.world.meta.xMin, shapes = Array.from({ length: SHAPES }, (_, i) => bolt(i)), mesh = new Mesh<BufferGeometry, Material>(shapes[0].shape), flash = new Color(), made = new Color();
-  let dyes: { material: Material; light: Color }[] = [], ready = false, last = -1, foot = 0, now = shapes[0];
+  let dyes: { material: Material; light: Color }[] = [], ready = false, last = -1, foot = 0, now = shapes[0], calmed = -1;
   const still = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
   const where: [number, number] = [0, 0];
   mesh.frustumCulled = false;
@@ -70,15 +75,17 @@ export function makeStorm(ctx: Ctx): Storm | null {
   ctx.scene.add(mesh);
   return {
     restyle,
-    update({ time }) {
+    update({ dt, time }) {
+      const calm = OVER.has(stateOf('shayol-sky', story.now)) ? 1 : 0;
+      calmed = calmed < 0 ? calm : calmed + Math.max(-dt / CALMING, Math.min(dt / CALMING, calm - calmed));
       const [px, py] = ctx.flight.pos, dx = at[0] - px, away = Math.hypot(dx - Math.round(dx / lap) * lap, at[1] - py), up = ctx.camera.position.y - ctx.terrain.elevFt([px, py]) / MILE;
-      const u = ctx.style.uniforms as Partial<Record<string, { value: any }>>, gloom = gloomAt(away, up), { n, tall, light } = strikeAt(time);
+      const u = ctx.style.uniforms as Partial<Record<string, { value: any }>>, gloom = gloomAt(away, up) * (1 - calmed), { n, tall, light } = strikeAt(time);
       if (u.uStorm) u.uStorm.value = gloom;
       const dye = dyes[dice(n, 2) > 0.4 ? 0 : 1];
       flash.copy(dye.light).multiplyScalar(still?.matches ? 0 : 0.3 * light * gloom); // for those who ask for less motion only the bolt shows, not the flash
       u.uFlash?.value.set(flash.r, flash.g, flash.b);
       // Seen from as far as the mountain is, but not from so high that the land is a map.
-      mesh.visible = ready && light > 0 && away < 150 && up < 30;
+      mesh.visible = ready && !calmed && light > 0 && away < 150 && up < 30;
       if (!mesh.visible) return;
       if (n !== last) { // from the slopes, or anywhere along the valley to the east
         const valley = dice(n, 3) > 0.3, a = dice(n, 4) * Math.PI * 2, r = 2.4 + 2.2 * dice(n, 5);

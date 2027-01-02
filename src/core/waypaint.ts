@@ -54,8 +54,8 @@ export function updateWays({ camera, space, world: { meta } }: Pick<Ctx, 'camera
 
 // ---------- The shader ----------
 /** What lies on the ground at a point of the scene: how much grass, trodden earth, dirt road and paving, how much water,
- *  and how much stone of a known lightness, and how light all of it is together. The land itself is the rest. `offset` is miles east and north of the point, `rough` -1 to 1 pushes edges out or in by a foot. */
-export function waysAt(scene: V3, miles: F): (offset: V2, rough: F) => { lie: V4; wet: F; stone: V2 } {
+ *  and how much stone of a known lightness, and how light all of it is together. The land itself is the rest. Ground that roofs a pit over is not `open` to it. `offset` is miles east and north of the point, `rough` -1 to 1 pushes edges out or in by a foot. */
+export function waysAt(scene: V3, miles: F, open = true): (offset: V2, rough: F) => { lie: V4; wet: F; stone: V2 } {
   return (offset, rough) => {
     const at = scene.xz.add(vec2(offset.x, offset.y.negate())).toVar(), out = vec4(0).toVar(), wet = float(0).toVar(), stone = vec2(0).toVar();
     const pixel = sqrt(length(dFdx(scene.xz)).mul(length(dFdy(scene.xz)))).toVar(), soft = max(pixel.mul(0.7), 1.3 * FT).toVar();
@@ -73,7 +73,7 @@ export function waysAt(scene: V3, miles: F): (offset: V2, rough: F) => { lie: V4
           const along = e.zw.sub(e.xy).toVar(), len = max(length(along), 1e-7).toVar(), u = along.div(len).toVar(), q = p.sub(e.xy).toVar(), t = dot(q, u).toVar(), side = abs(q.x.mul(u.y).sub(q.y.mul(u.x))).toVar();
           const beyond = max(t.negate(), t.sub(len)).toVar();
           const within = s.x.sub(select(s.z.greaterThan(0.5), max(side, beyond.add(s.x)), length(vec2(side, max(beyond, 0))))).toVar(); // miles in from the edge
-          If(s.y.equal(HOLE), () => { Discard(within.greaterThan(0)); }).Else(() => {
+          If(s.y.equal(HOLE), () => { if (open) Discard(within.greaterThan(0)); }).Else(() => {
             const bent = within.add(wander.mul(min(s.x.mul(0.16), 3 * FT))).add(rough.mul(FT));
             const cover = smoothstep(soft.negate(), soft, bent).mul(min(1, s.x.div(soft))).mul(mix(narrow, 1, s.w));
             const is = (way: Way) => select(abs(s.y.sub(way)).lessThan(0.5), 1, 0);

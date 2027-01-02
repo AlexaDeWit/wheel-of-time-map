@@ -306,6 +306,19 @@ export interface Shade {
   /** Optional. A whole plume, p in vent radii across the view from the vent; miles is from the eye to the
    *  vent, the same for the whole plume. Alpha 0 or 1. */
   smoke?(p: Node<'vec2'>, miles: Node<'float'>, plume: Plume): Node<'vec4'>;
+  /** Optional. The inside of Shayol Ghul, which no daylight reaches. Alpha 1. */
+  pit?(f: PitFace): Node<'vec4'>;
+}
+export interface PitFace {
+  /** The rock, which has a pale light of its own; the molten lake and the flames over it; the sky that isn't the one outside; and the dark that takes its place. */
+  face: 'rock' | 'lake' | 'flame' | 'sky' | 'nothing';
+  /** In feet from the cave's mouth, y up. */
+  at: Node<'vec3'>; normal: Node<'vec3'>;
+  miles: Node<'float'>; /** From the eye. */ dir: Node<'vec3'>;
+  /** In a flame, 0 at its foot and 1 at its tip. */
+  up: Node<'float'>;
+  /** The lake no longer burns, so nothing is red from it. */
+  cold?: boolean;
 }
 export interface FogFace {
   /** In feet from the middle of the bank, y up, and the same laid flat along its face, for threads to follow. */

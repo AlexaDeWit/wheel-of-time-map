@@ -6,9 +6,14 @@ import { FEET_PER_MILE, type Ctx, type Layer, type XY } from '../../contracts';
 import { padsOf } from '../../core/pads';
 import type { Pad } from '../../core/pad';
 import { layGround } from '../../core/ground';
+import { layWays } from '../../core/ways';
 import { forget, wake } from '../../core/motion';
+import { openCave, type Cave } from '../../core/caves';
 import { Instances, warm, warmth } from '../../core/shader';
-import { groundData, type Ground, type PlacedLandmark, type Steps } from '../../landmarks/kit';
+import { groundData, type Ground, type Part, type PlacedLandmark, type Steps } from '../../landmarks/kit';
+import { stateOf } from '../../story/changes';
+import { story } from '../../story/date';
+import type { When } from '../../story/when';
 import { Footing, levelFor, milesTo, modelToWorld, standAt, worldToModel, type Level, type Stand } from './place';
 
 const RESEAT_EVERY = 0.5; // seconds, while tiles are streaming in
@@ -16,6 +21,8 @@ const PULL = 0.016;
 const found = import.meta.glob<{ default: PlacedLandmark }>('../../landmarks/*/index.ts');
 const folder = (id: string) => `../../landmarks/${id}/index.ts`;
 
+/** A landmark, or one part of it, which stands by itself. */
+type Model3D = Pick<PlacedLandmark, 'build' | 'sizeFt' | 'levelOverFt' | 'river' | 'dated'>;
 interface Model {
   object: Object3D; riders: Object3D[]; level: Level;
   /** Its height above the sea, which its riders were fitted to. */
@@ -26,12 +33,14 @@ interface Model {
   ready: boolean; gone: boolean;
 }
 interface Standing {
-  landmark: PlacedLandmark; stand: Stand; levelFt: number; stale: boolean; models: (Model | undefined)[];
+  landmark: Model3D; stand: Stand; levelFt: number; stale: boolean; models: (Model | undefined)[];
   /** On screen. After a change of style or quality this is the old model, until the new one is ready. */
   shown: Model | null;
   /** The model for this distance, the one to have ready for when the camera comes closer, and the distance in miles. */
   want: Level; ahead: Level; miles: number;
   pad?: Pad;
+  /** How the subjects that it goes by stand. */
+  look: string;
 }
 let ctx: Ctx;
 let all: Standing[] = [];
@@ -53,13 +62,14 @@ function free(m: Model) {
   });
 }
 /** Has every model built again. What is on screen stays there until its successor is ready. */
-function renew() {
-  job = null;
-  for (const s of all) {
+function renew(which = all) {
+  if (job && which.includes(job.of)) job = null;
+  for (const s of which) {
     for (const m of s.models) if (m && m !== s.shown) free(m);
     s.models = [];
   }
 }
+const lookNow = ({ dated = [] }: Model3D, now: When) => dated.map((id) => stateOf(id, now)).join();
 
 const groundOf = (s: Standing): Ground => ({ levelFt: s.levelFt, at: (x, z) => ctx.terrain.elevFt(modelToWorld(s.stand, x, z)) });
 function findLevel(s: Standing) {
@@ -75,7 +85,7 @@ function findLevel(s: Standing) {
 }
 
 function* build(s: Standing, level: Level): Steps<void> {
-  const made = s.landmark.build(level, ctx.style, ctx.quality.tier !== 'low'), object = 'next' in made ? yield* made : made, riders: Object3D[] = [];
+  const made = s.landmark.build(level, ctx.style, ctx.quality.tier !== 'low', story.now), object = 'next' in made ? yield* made : made, riders: Object3D[] = [];
   object.rotation.y = s.stand.turn;
   object.traverse((o) => { if (groundData(o).reseat) riders.push(o); });
   object.visible = false;
@@ -125,9 +135,10 @@ function workOn(until: number): boolean {
 
 const footings = new WeakMap<BufferGeometry, Footing>();
 const isFooting = (o: Object3D) => (o as Mesh).isMesh && !!groundData(o).exaggerated && !!(o as Mesh).geometry.index && ((o as Mesh).material as NodeMaterial).side !== DoubleSide; // fog is no footing
-function footingOf({ geometry: g }: Mesh): Footing {
+function footingOf(mesh: Mesh): Footing {
+  const { geometry: g } = mesh, { footing } = groundData(mesh);
   let f = footings.get(g);
-  if (!f) footings.set(g, (f = new Footing(g.attributes.position.array, g.index!.array)));
+  if (!f) footings.set(g, (f = new Footing(g.attributes.position.array, footing ?? g.index!.array)));
   return f;
 }
 /** The height of ground that a model has laid over the terrain, for the camera to stand on. */
@@ -146,6 +157,15 @@ function laidAt(p: XY): number | null {
   }
   return top;
 }
+/** The rooms in the ground that stand open now. */
+function caveAt(p: XY, ft: number): Cave | null {
+  const { xMin, xMax } = ctx.world.meta;
+  for (const s of all) for (const o of s.shown?.riders ?? []) {
+    const { cave } = groundData(o), c = cave?.(...worldToModel(s.stand, p, xMax - xMin), ft);
+    if (c) return c;
+  }
+  return null;
+}
 
 const landmarks: Layer = {
   name: 'landmarks',
@@ -157,19 +177,29 @@ const landmarks: Layer = {
       return path in found ? [{ pos: p.pos as XY, path, pad: padsOf(c.world).get(p.landmark ?? p.id) }] : [];
     });
     const lap = c.world.meta.xMax - c.world.meta.xMin, rivers = c.world.lines.filter((l) => l.type === 'river');
-    all = await Promise.all(wanted.map(async ({ pos, path, pad }): Promise<Standing> => {
-      const landmark = (await found[path]()).default;
-      return { landmark, stand: standAt(landmark, pos, rivers, lap), levelFt: 0, models: [], shown: null, stale: true, want: 2, ahead: 2, miles: Infinity, pad };
-    }));
+    const ways: (() => void)[] = [];
+    all = (await Promise.all(wanted.map(async ({ pos, path, pad }): Promise<Standing[]> => {
+      const landmark = (await found[path]()).default, stand = standAt(landmark, pos, rivers, lap);
+      if (landmark.ways) ways.push(layWays({ pos: stand.pos, ...landmark.ways }));
+      const on = (landmark: Model3D, stand: Stand): Standing => ({ landmark, stand, levelFt: 0, models: [], shown: null, stale: true, want: 2, ahead: 2, miles: Infinity, pad, look: lookNow(landmark, story.now) });
+      return [on(landmark, stand), ...(landmark.parts ?? []).map((part: Part) => on(part, { ...stand, pos: modelToWorld(stand, ...part.at) }))];
+    }))).flat();
     stops = [
+      ...ways,
       layGround(laidAt),
+      openCave(caveAt),
+      story.on((now, settled) => {
+        if (!settled) return; // while someone drags the strip, nothing is built
+        const other = all.filter((s) => s.look !== (s.look = lookNow(s.landmark, now)));
+        if (other.length) renew(other);
+      }),
       c.terrain.onRefine((x0, y0, x1, y1) => {
         for (const s of all) {
           const [x, y] = s.stand.pos, r = s.landmark.sizeFt / FEET_PER_MILE;
           if (y + r > y0 && y - r < y1 && [-lap, 0, lap].some((k) => x + k + r > x0 && x + k - r < x1)) s.stale = true;
         }
       }),
-      c.bus.on('quality', renew), // phones get lighter models
+      c.bus.on('quality', () => renew()), // phones get lighter models
     ];
   },
   update({ dt }) {
@@ -209,7 +239,7 @@ const landmarks: Layer = {
     const missing = job !== null || all.some((s) => !s.models[s.want]?.ready);
     if (missing !== counted) { warmth.waiting += missing ? 1 : -1; counted = missing; }
   },
-  restyle: renew,
+  restyle: () => renew(),
   dispose() { forget(workOn); renew(); if (counted) { warmth.waiting--; counted = false; } for (const s of all) if (s.shown) free(s.shown); for (const stop of stops) stop(); all = []; },
 };
 export default landmarks;
