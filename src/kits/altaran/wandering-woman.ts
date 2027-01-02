@@ -7,7 +7,7 @@ import { BRICK, PLASTER, TEAL } from './stuffs';
 const W = 92, D = 52, LOW = 15, UP = 11, FLOORS = 4, H = LOW + UP * (FLOORS - 1);
 
 export const inn: Building = {
-  id: 'wandering-woman', name: 'The Wandering Woman', place: 'ebou-dar', ground: [150, 210],
+  id: 'wandering-woman', name: 'The Wandering Woman', place: 'ebou-dar', ground: [150, 166],
   sign: { what: 'A roughly painted woman on the road, staff in hand, gazes ahead.', basis: 'book', src: [{ book: 'ACoS', ch: 22 }] },
   says: [
     { what: 'White and wide, the inn is on the Mol Hara, across the square from the palace. Its sign swings over an arched door.', basis: 'book', src: [{ book: 'LoC', ch: 47 }, { book: 'WH', ch: 18 }] },
@@ -18,8 +18,8 @@ export const inn: Building = {
     { what: 'It has four storeys, with balconies at the better rooms, and washing dries on its flat roof.', basis: 'guess', why: 'The books give no height. Houses in the city reach four storeys, and the roofs that are described are flat.' },
     { what: 'All sizes, and how the yard is laid out.', basis: 'guess', why: 'No measures are told.' },
   ],
-  build(b) {
-    const s = b.walls(W, D);
+  build(all) {
+    const b = all.from(0, 0, 20), s = b.walls(W, D);
     paved(b, PLASTER, 146, 34, 0, 0.78, 0, 43);
     b.put('yard', YARD, 0, 0, -58, { size: [132, 0.12, 82], seen: 0 });
     b.put('block', PLASTER, 0, 0, 0, { size: [W, H, D], seen: 0 });
