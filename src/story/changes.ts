@@ -229,8 +229,17 @@ export const SUBJECTS: Record<string, Subject> = {
     { from: at('LoC', 0), is: 'scarred', basis: 'inferred', why: 'The fires are long out by then.', src: book('TFoH', 48) },
   ] },
   salidar: { place: 'salidar', turns: [
-    { from: at('TFoH', 27), is: 'lived', what: 'Salidar stood empty for years. Now Aes Sedai who have fled the Tower are mending its houses and cleaning out its wells.', basis: 'book', src: book('TFoH', 27, 49) },
-    { from: at('LoC', 52), is: 'as-drawn', what: 'The Aes Sedai and their army have marched away from Salidar.', basis: 'book', why: 'That nobody stayed behind is a guess.', src: book('LoC', 52) },
+    { from: at('TFoH', 27), is: 'mending', what: 'Salidar stood empty for years, and the forest had grown through it. Now Aes Sedai who have fled the Tower are clearing it, laying new thatch and cleaning out its wells.', basis: 'book', src: book('TFoH', 26, 27, 49) },
+    { from: at('LoC', 0), is: 'lived', what: 'Fresh thatch covers all of Salidar, and its dirt streets are full from morning to night.', basis: 'book', src: book('LoC', 'prologue', 8) },
+    { from: at('LoC', 52), is: 'emptied', what: 'The Aes Sedai and their army have marched away from Salidar.', basis: 'book', why: 'That nobody stayed behind is a guess.', src: book('LoC', 52) },
+  ] },
+  'salidar-mending': { place: 'salidar', first: 'gone', turns: [
+    { from: at('TFoH', 27), is: 'as-drawn', basis: 'book', src: book('TFoH', 26) },
+    { from: at('LoC', 0), is: 'gone', basis: 'book', src: book('LoC', 'prologue') },
+  ] },
+  'salidar-folk': { place: 'salidar', first: 'gone', turns: [
+    { from: at('TFoH', 27), is: 'as-drawn', basis: 'book', src: book('TFoH', 26) },
+    { from: at('LoC', 52), is: 'gone', basis: 'book', src: book('LoC', 52) },
   ] },
   'kins-farm': { place: 'kins-farm', turns: [
     { from: at('TPoD', 6), is: 'burnt', what: 'The Kin got away in time. Where their farm stood there is burning rubble, and bare foundations.', basis: 'book', src: book('TPoD', 6) },
@@ -257,7 +266,7 @@ export const SUBJECTS: Record<string, Subject> = {
     { from: at('TPoD', 28), is: 'as-drawn', what: 'The Lion Throne is back in its place in Caemlyn, and the throne of Dragons is gone.', basis: 'book', why: 'This is the day when Elayne finds it so. Nobody tells when it was moved.', src: book('TPoD', 28) },
   ] },
   // Who stands at Elayne's door: src/kits/andor/palace-people.ts.
-  guardswomen: { place: 'caemlyn', first: 'gone', turns: [
+  guardswomen: { place: 'caemlyn', first: 'gone', aloft: true, turns: [
     { from: at('WH', 12), is: 'as-drawn', what: 'The Daughter-Heir has a guard of her own, all of them women. They wear red silk and lace, and a white plume on a wide hat.', basis: 'book', src: book('WH', 12) },
   ] },
   caemlyn: { place: 'caemlyn', turns: [

@@ -77,6 +77,31 @@ export const SWORD_AND_HAND: readonly Shape[] = [
   ...[6.05, 5.25, 4.45, 3.65].map((y, i) => rod([[6.3, y, 0.8], [4.9, y + 0.1, 0.84], [3.75 + 0.1 * Math.abs(i - 1), y, 0.72]], 1.1)), rod([[7.0, 6.1, 0.95], [5.8, 6.95, 0.85], [4.5, 7.05, 0.72]], 1),
   { at: [[9.0, 2.5], [9.8, 2.3], [10.2, 5.0], [9.5, 5.3]], tone: 0.62, ink: LINE },
 ];
+/** A bolt of lightning through (x, 0): a band of one width that turns sharp corners, with a point at each end. One off the middle leans outward, and ends in the hand: with three points below as well as above, the whole thing looked like an insect. */
+const thunder = (x: number, k: number): Shape => {
+  const line: readonly P[] = [[0.55, 5.2], [-0.4, 3.2], [0.5, 2.9], [-0.1, 1.2], ...(x ? [[0, -0.9]] as const : [[0.1, -1.2], [-0.5, -2.5], [0.45, -2.8], [-0.45, -4.9]] as const)], n = line.length;
+  const edge = (side: number) => line.map((b, i): P => {
+    if (i === 0 || i === n - 1) return b;
+    const way = ([p, q]: P, [u, v]: P): P => { const l = Math.hypot(u - p, v - q); return [(q - v) / l, (u - p) / l]; }, [a0, a1] = way(line[i - 1], b), [b0, b1] = way(b, line[i + 1]), m = (side * 0.28) / (1 + a0 * b0 + a1 * b1);
+    return [b[0] + (a0 + b0) * m, b[1] + (a1 + b1) * m];
+  });
+  return { at: [...edge(1), ...edge(-1).reverse().slice(1, -1)].map(([u, v]): P => [x * (1 + 0.4 * Math.max(0, v)) + u * k, v * k]), tone: 1.3, ink: 0.08 };
+};
+/** The mailed fist on the doors of Taim's palace, with three bolts of lightning in its grip. In feet, 4.7 wide and 9.4 high, its middle at x = 0 and its arm coming in from the right. */
+export const FIST_AND_LIGHTNING: readonly Shape[] = moved([
+  plain([[1.3, 0.9], [0.5, 1.35], [-0.8, 1.35], [-1.0, 0], [-0.8, -1.35], [0.5, -1.35], [1.3, -0.9]], 0.55),
+  thunder(-0.58, 0.92), thunder(0.58, 0.92), thunder(0, 1),
+  // the arm: the plates of the wrist, and a cuff that flares
+  { at: [[1.1, -0.8], [2.35, -1.2], [2.35, 1.2], [1.1, 0.8]], tone: 0.75, ink: 0.09 }, { at: [[1.55, -1.0], [1.8, -1.08], [1.8, 1.08], [1.55, 1.0]], tone: 1, ink: 0.06 }, { at: [[2.2, -1.35], [2.65, -1.45], [2.65, 1.45], [2.2, 1.35]], tone: 1.1, ink: 0.09 },
+  // four fingers over the bolts, each of three plates
+  ...[1.02, 0.34, -0.34, -1.0].flatMap((y, i): Shape[] => { const x = -1.2 + 0.08 * Math.abs(i - 1); return [rod([[0.95, y, 0.56], [-0.1, y + 0.03, 0.6], [x, y, 0.52]], 0.95), ...[-0.55, 0.25].map((u): Shape => ({ at: [[u - 0.05, y - 0.27], [u + 0.05, y - 0.27], [u + 0.05, y + 0.29], [u - 0.05, y + 0.29]], tone: 0.4, small: true }))]; }),
+], 0.97, -0.86, 4.54, -0.22);
+/** A fist shaken in the air, its fingers towards us and its thumb across them. The sleeve is another dye. */
+export const RAISED_FIST: readonly Shape[] = [
+  plain([[3.2, 0], [6.8, 0], [7.0, 2.2], [8.6, 4.0], [8.8, 7.0], [7.6, 8.4], [2.4, 8.4], [1.2, 7.0], [1.3, 4.0], [2.9, 2.2]], 0.85),
+  ...[2.3, 4.1, 5.9, 7.7].map((x, i) => rod([[x, 4.6, 1.5], [x, 6.6, 1.7], [x, 8.6 - 0.25 * Math.abs(i - 1.4), 1.5]], 1.05)),
+  rod([[8.9, 4.6, 1.5], [7.4, 3.7, 1.7], [4.6, 4.1, 1.5]], 1.15),
+];
 /** House Mitsobar's: a sword across an anchor. */
 export const ANCHOR_AND_SWORD: readonly Shape[] = [
   ...[0, Math.PI].map((a): Shape => ({ at: [...Array.from({ length: 8 }, (_, i) => polar(5, 9.1, a + (i / 7) * Math.PI, 1)), ...Array.from({ length: 8 }, (_, i) => polar(5, 9.1, a + Math.PI - (i / 7) * Math.PI, 0.5))], tone: 1 })),
