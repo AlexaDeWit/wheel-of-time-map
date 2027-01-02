@@ -41,19 +41,6 @@ const ramp = (m: Model, rich: boolean) => {
   m.at(1.08).quad(at(1, high + 6.5, r0 - 2), at(0.992, high + 6.5, r0 - 2), at(0.992, high + 6.5, r1 - wall), at(1, high + 6.5, r1 - wall));
 };
 
-/** The stooping Black Hawk, head down and wings swept back. Drawn for this map. */
-const hawk = (m: Model, rich: boolean) => {
-  m.at(1).plate([[0, 0.9], [0.5, 1.9], [0.42, 3.6], [0, 4.4], [-0.42, 3.6], [-0.5, 1.9]], 0, 0.12);
-  for (const s of [1, -1]) {
-    const w = ([[0.3, 1.9], [1.3, 2.3], [2.1, 3.5], [2.3, 5.4], [1.5, 4.5], [0.38, 3.4]] as [number, number][]).map(([x, y]): [number, number] => [s * x, y]);
-    m.at(1.15).plate(s > 0 ? w : w.reverse(), 0, 0.1);
-  }
-  m.at(1).plate([[0, 4.2], [0.6, 5.9], [0, 5.5], [-0.6, 5.9]], 0, 0.1).plate([[-0.34, 0.95], [-0.12, 0.42], [0.18, 0.05], [0.16, 0.5], [0.34, 0.95], [0, 1.3]], 0, 0.14);
-  if (!rich) return;
-  for (const s of [1, -1]) for (let i = 0; i < 4; i++) { const x = s * (0.8 + i * 0.42), y = 3.1 + i * 0.5; m.at(1.5).beam([x, y - 0.5, 0.12], [x + s * 0.16, y + 0.7, 0.12], 0.07, 0.07, false); }
-  for (const s of [1, -1]) m.at(1.5).beam([s * 0.12, 4.5, 0.12], [s * 0.34, 5.6, 0.12], 0.06, 0.06, false);
-  m.at(2.2).slab(-0.17, 0.72, 0.14, -0.07, 0.82, 0.18);
-};
 
 export const mine: Forms = {
   'spike-field': { size: [50, 6.2, 50], stretch: 1.5, fine: (m) => spikes(m, 9, 10, 0.48), plain: (m) => spikes(m, 5, 6, 0.62) },
@@ -86,18 +73,12 @@ export const mine: Forms = {
   },
   /** A long flag at a masthead. Pole and cloth are parts of their own. */
   pole: { size: [0.7, 22, 0.7], stretch: 1.6, fine: (m) => m.at(0.9).lathe([[0.3, -1], [0.17, 21], [0.34, 21.4], [0, 22]], 6), plain: (m) => m.at(0.9).lathe([[0.3, -1], [0.17, 21.5], [0, 22]], 4) },
-  pennant: {
-    size: [14, 4.4, 2.2], stretch: 1.6,
-    fine: (m) => { const n = 12, p = (i: number, s: number): V => { const t = i / n; return [14 * t, 2.2 + s * 2 * (1 - 0.72 * t) + 0.25 * Math.sin(t * 7), 0.95 * Math.sin(t * 9) * t]; }; for (let i = 0; i < n; i++) { m.at(0.96 + 0.16 * Math.sin(i * 1.6)).quad(p(i, -1), p(i + 1, -1), p(i + 1, 1), p(i, 1)).quad(p(i + 1, -1), p(i, -1), p(i, 1), p(i + 1, 1)); } },
-    plain: (m) => { const p = (i: number, s: number): V => { const t = i / 5; return [14 * t, 2.2 + s * 2 * (1 - 0.72 * t) + 0.25 * Math.sin(t * 7), 0.95 * Math.sin(t * 9) * t]; }; for (let i = 0; i < 5; i++) m.at(0.96).quad(p(i, -1), p(i + 1, -1), p(i + 1, 1), p(i, 1)).quad(p(i + 1, -1), p(i, -1), p(i, 1), p(i + 1, 1)); },
-  },
-  /** Cloth that hangs down a wall from a rod. The hawk goes in its middle, 4 up. */
+  /** Plain cloth that hangs down a wall from a rod. */
   banner: {
     size: [8, 16, 0.8], stretch: 1.5,
     fine: (m) => { const n = 8; for (let i = 0; i < n; i++) { const a = -4 + i, z = (u: number) => 0.34 + 0.14 * Math.sin(u * 1.9); for (let k = 0; k < 4; k++) m.at(0.97 + 0.07 * Math.sin(a * 1.9 + 1)).quad([a, 1.2 + k * 3.55, z(a)], [a + 1, 1.2 + k * 3.55, z(a + 1)], [a + 1, 4.75 + k * 3.55, z(a + 1)], [a, 4.75 + k * 3.55, z(a)]); if (i % 2 === 0) m.at(0.9).tri([a, 1.2, z(a)], [a + 1, 0, z(a + 1)], [a + 2, 1.2, z(a + 2)]); } m.at(0.5).beam([-4.4, 15.5, 0.4], [4.4, 15.5, 0.4], 0.4); },
     plain: (m) => m.at(0.96).quad([-4, 0.6, 0.36], [4, 0.6, 0.36], [4, 15.6, 0.36], [-4, 15.6, 0.36]),
   },
-  hawk: { size: [4.6, 6, 0.2], stretch: 2, fine: (m) => hawk(m, true), plain: (m) => hawk(m, false) },
   /** A lean-to forge: hearth, hood, anvil. The wall it leans on is behind it, and its shingles and fire are parts of their own. */
   forge: {
     size: [16, 16, 11], stretch: 1.3,

@@ -4,15 +4,16 @@ import type { Building, Raise } from '../format';
 import { curtain, gateway, parapet, roundTower, squareTower, steps } from '../shienar/forts';
 import { lamp, streetLamp } from '../borderland/build';
 import { book, grayed, horse, horsePost } from './build';
-import { BLUE, DIM, GRASS, GROUND, PAVING, ROOF, SILVER, SLATE, STONE, TRIM, WATER } from './stuffs';
+import { DIM, GRASS, GROUND, PAVING, ROOF, SLATE, STONE, TRIM, WATER } from './stuffs';
+import { fly, hang } from '../heraldry/banner';
 
 /** Half the width of it all; how deep the moat is and how high the water; the walk of the wall over the ground; where things lie
  *  along z: the wall's face, the moat's far lip, the inner wall's face, and both ends. */
 const X = 215, DEEP = 26, WET = 19, WALK = 62, FACE = 40, MOAT = 96, LIP = FACE + MOAT, FLAT = 50, SLOPE = 34, INNER = -150, BACK = -200, THICK = 24;
 
 /** The Silver Fish on dark blue, hung down a wall. `y` is the foot of the cloth. */
-export function fishBanner(wall: Raise, x: number, y: number, z: number, big = 1) { wall.put('banner', BLUE, x, y, z, { size: [8 * big, 16 * big, undefined], seen: 8, shade: 0.8 }).put('fishes', SILVER, x, y + 4.6 * big, z + 0.55, { size: [5 * big, 6.6 * big, undefined], seen: 5, shade: 1.1 }); }
-export function fishFlag(b: Raise, x: number, y: number, z: number, turn: number) { b.put('pole', 'wood', x, y, z, { size: [0.9, 28, 0.9], seen: 6 }); b.from(x, y + 22.4, z, turn).put('pennant', BLUE, 0, 0, 0, { seen: 6, shade: 0.8 }); }
+export function fishBanner(wall: Raise, x: number, y: number, z: number, big = 1) { hang(wall, 'saldaea', x, y, z, 16 * big, 0); }
+export function fishFlag(b: Raise, x: number, y: number, z: number, turn: number) { fly(b, 'saldaea', x, y, z, 10, { turn, staff: 28 }); }
 /** A round tower with a watch room under slate, inside its battlements. */
 function tower(b: Raise, x: number, z: number, thick: number, high: number) {
   roundTower(b, x, z, thick, high, { slits: 3 });
@@ -32,7 +33,7 @@ export const wall: Building = {
     { what: 'The channelers of the Shadow blew a wide gap in this wall. Kept as a ruin, it shows such gaps.', basis: 'book', src: book('ToM', 28) },
     { what: 'The bridge is of stone, and its last stretch is a drawbridge.', basis: 'guess', why: 'Nobody would leave a whole bridge standing so near the Blight.' },
     { what: 'The wall is 62 feet high and 24 thick, and the moat 96 feet wide.', basis: 'guess', why: 'No measure is given. Fal Dara’s wall is fifty feet, and Maradon is the greater city.' },
-    { what: 'Slate on the towers, the Silver Fish on dark blue over the gate, and the inner wall this close behind.', basis: 'guess', why: 'The colours are those of the banner in the Companion. The plan gives no distances, and both walls have to fit on one plot.' },
+    { what: 'Slate on the towers, the three Silver Fish on dark blue over the gate, and the inner wall this close behind.', basis: 'guess', why: 'The colours are those of the banner in the Companion. The plan gives no distances, and both walls have to fit on one plot.' },
   ],
   build(b) {
     const city = b.from(0, DEEP, 0), up = LIP + FLAT;

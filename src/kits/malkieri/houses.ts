@@ -4,6 +4,7 @@ import type { Mat } from '../../layers/settlements/kits';
 import { chimneys, house, lamps, rows, spot, strongDoor, type Main, type Side } from '../kandori/build';
 import { book, craneBanner } from './build';
 import { DEEP, GOLD, PALE, SLATE, STONE, TEAL, TRIM } from './stuffs';
+import { carve } from '../heraldry/banner';
 
 const PAINTS: readonly Mat[] = [TEAL, TEAL, DEEP, 'wood', 'wood'];
 const free = (p: Plot): Side[] => [...(p.place === 'alone' || p.place === 'left' ? ['left' as const] : []), ...(p.place === 'alone' || p.place === 'right' ? ['right' as const] : [])];
@@ -17,7 +18,7 @@ function home(b: Raise, p: Plot, lake: boolean) {
   walls.front.bays('band', STONE, p.w, floor + 0.1, { shade: TRIM });
   if (lake && p.storeys > 1) { const y = floor + 0.4, out = 5; walls.front.put('box', 'wood', 0, y, out / 2, { size: [p.w - 1, 0.5, out], seen: 4 }).put('box', 'wood', 0, y + 3.3, out - 0.3, { size: [p.w - 1, 0.35, 0.4], seen: 3, shade: 1.1 }); const posts = Math.round(p.w / 7); for (let i = 0; i <= posts; i++) walls.front.put('box', 'wood', (i / posts - 0.5) * (p.w - 1.6), 0, out - 0.3, { size: [0.55, y + 3.3, 0.55], seen: 4 }); }
   // A crane on the gable, as on the flag.
-  for (const k of free(p)) walls[k].put('crane', GOLD, 0, p.h + p.rise * 0.3, 0.1, { size: [5, 4.3, undefined], seen: 3 });
+  for (const k of free(p)) carve(walls[k], 'malkier', GOLD, 0, p.h + p.rise * 0.3, 0.1, 4.6, { seen: 3 });
   if (!lake && b.rng() < 0.3) craneBanner(walls.front, spot(p.w, n, (i0 + 1) % n) + p.w / n / 2, floor * 0.9, 0.5, 0.68);
   chimneys(b, m, [p.place === 'left' ? -0.28 : 0.28]);
 }

@@ -3,7 +3,8 @@ import type { House, Plot, Raise, Say } from '../format';
 import type { Mat } from '../../layers/settlements/kits';
 import { signs } from '../format';
 import { along, book, DARKSTONE, footed, HORSES, horsePost, keep, KEEPLIKE, lamps, LIKE_MARADON, LIT, openings, peppers, SHOOTING, SIZES, SLATED, spot, stacks, turret, TURRETS, wayIn, type Side } from './build';
-import { BLUE, COPPER, DARK, DIM, OCHRE, OXBLOOD, PINE, ROOF, SILVER, SLATE, STONE, TRIM } from './stuffs';
+import { COPPER, DARK, DIM, OCHRE, OXBLOOD, PINE, ROOF, SILVER, SLATE, STONE, TRIM } from './stuffs';
+import { hang } from '../heraldry/banner';
 
 const PAINTS: readonly Mat[] = ['wood', 'wood', OXBLOOD, PINE, OCHRE];
 const open = (p: Plot): Side[] => ['front', 'back', ...(p.place === 'alone' || p.place === 'left' ? ['left' as const] : []), ...(p.place === 'alone' || p.place === 'right' ? ['right' as const] : [])];
@@ -63,7 +64,7 @@ function lords(b: Raise, p: Plot) {
     b.put('turret', STONE, x, up - 24, z, { size: [11, 24, 11], seen: 0, shade: DIM * 1.1 }).put('pointed-dome', COPPER, x, up, z, { size: [13.4, 17.5, 13.4], seen: 0 }).put('finial', SILVER, x, up + 16.6, z, { size: [1.1, 5, 1.1], seen: 2 });
     turret(b, x, -z, p.h + 3.6);
   }
-  if (b.rng() < 0.5) { const x = p.w * 0.3; walls.front.put('banner', BLUE, x - p.w * 0.14, p.h - 20, 0.5, { size: [5.6, 13, undefined], shade: 0.8 }).put('fishes', SILVER, x - p.w * 0.14, p.h - 16.4, 1.05, { size: [3.7, 5.4, undefined], seen: 3 }); }
+  if (b.rng() < 0.5) { const x = p.w * 0.3; hang(walls.front, 'saldaea', x - p.w * 0.14, p.h - 20, 0.4, 12.5); }
   horsePost(b, 8, p.deep / 2 + 8);
   for (const s of [-1, 1]) b.put('chimney-stack', STONE, s * p.w * 0.12, p.h + p.rise * 0.72, 0, { size: [5.6, p.rise * 0.28 + 8, undefined], turn: Math.PI / 2, seen: 0, shade: DIM * 1.1 });
 }
