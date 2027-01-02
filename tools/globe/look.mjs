@@ -71,11 +71,9 @@ try {
     writeFileSync(`${out}/${name}.png`, await picture(page));
     console.log(name, JSON.stringify(calm));
     if (o.read && given === names[0]) await page.evaluate(() => {
-      document.querySelector('.story-button').click(); // the slider knows its end once the strip is open
-      const slider = document.querySelector('.story-strip input[type=range]');
+      const slider = document.querySelector('.loom input[type=range]');
       slider.value = slider.max;
       slider.dispatchEvent(new Event('input'));
-      document.querySelector('.story-button').click();
     });
   }
 } finally { await browser.close(); server.close(); }
