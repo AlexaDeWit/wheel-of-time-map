@@ -23,6 +23,7 @@ To add a fact, read the passage first. Then write one plain sentence that could 
 ## Judgement
 
 - **Nobody is a stand-in for a real people.** The books mix their sources, and so do we. When history fills a gap, match it on need (water, slope, trade, defence), take it from more than one place, and say which.
+- **Say Tuatha’an, or the Traveling People.** Not the other name that the novels use: in our world it is an old term for Travelling peoples, often said with contempt. Show them as those who meet them in the novels and come to know them do: the Way of the Leaf, the search for the song, their mending, music, painted wagons and welcome at the fire. The tales that villagers tell about them are prejudice in the books too, so don’t repeat them. Add nothing that the novels don’t have and that caricatures of real Travelling peoples do, such as hoop earrings, head scarves or fortune-telling. Where we learned from real craft, such as the building of living wagons, credit the people it comes from.
 - **Describe, don't rank.** Say what people do and what it means to them. Where the books only show outsiders' gossip, as with Shara and the Tuatha'an, say who is talking.
 - **Keep differences inside a nation.** The marriage knife is Ebou Dar's, not Altara's. The Two Rivers is not Caemlyn.
 - **Cruelty is said plainly and never decorated.** Slavery in Seanchan and Shara is stated. It is not scenery.

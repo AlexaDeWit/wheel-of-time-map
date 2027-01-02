@@ -189,6 +189,10 @@ export interface Building {
   /** What its sign shows, or null if it has none. */
   sign: Say | null;
   says: readonly Say[];
+  /** A gate with a moat before it. In the gallery the moat's bed is at 0 and the ground on both sides is raised. On the map
+   *  the moat is dug, so the whole goes down by `deep`. Along its z: the moat's two sides, and the middle of the town's wall. `water` is its depth.
+   *  What lies behind `back` stays out of the town, which has walls and houses of its own there. */
+  moat?: { deep: number; near: number; far: number; wall: number; water?: number; back?: number };
   build(b: Raise): void;
 }
 /** What comes in when a building is left alone: trees and creepers, or sand, scrub and wind, or what the Blight grows. See ruin.ts. */

@@ -1,0 +1,207 @@
+// People in the streets, near enough to be seen: who.ts says who they are and how many, rounds.ts where each one walks,
+// and src/people what they look like. Where somebody is follows from the clock, and who they are from where they live, so
+// nothing is kept of a street that is out of sight. docs/FIGURES.md
+import { Vector3 } from 'three/webgpu';
+import { FEET_PER_MILE, type Ctx, type Layer, type StylePack } from '../../contracts';
+import { standingFt } from '../../core/ground';
+import { warmth } from '../../core/shader';
+import type { Crowd, Person } from '../../people/crowd';
+import type { Folk, Look } from '../../people/format';
+import type { MoveName } from '../../people/moves';
+import { dressed, type Dressed } from '../../people/dresser';
+import { allStreets, type Streets } from '../settlements/footprint';
+import { hashText } from '../settlements/random';
+import { story } from '../../story/date';
+import { atDoor, peopled, standOf, stretches, type Does, type Loop, type Stand, type Stretch, type Walker } from './rounds';
+import { CROWD, folkOf, MAIN, meets, outAt, sizeOf, type Size } from './who';
+
+/** Of all in view at once. Over it, people show only from nearer by. */
+const MOST = { low: 250, mid: 600, high: 1500 } as const;
+/** Milliseconds a frame for putting people in new stretches, seconds between two looks round, and seconds in which they come. */
+const SLICE = 1.5, ROUND = 0.25, COME = 0.6;
+/** Heights of the ground read again in a frame. */
+const READS = 600;
+/** Side of a cell, in feet. */
+const CELL = 800;
+/** The tallest of them, and the most that a stretch reaches from its middle. */
+const TALL = 6.3, REACH = 420;
+
+/** People that come and go together: those of a stretch, or at the doors of a cell. */
+interface Group { town: Town; x: number; z: number; make(): Walker[]; folk: Walker[]; people: (Person | null)[]; /** The share of them that was out when it was made. */ out: number; here: number; live: boolean; /** Was it in front of the camera, and so drawn? */ seen: boolean }
+interface Town { on: Streets; dress: string; size: Size; /** Their miles from the scene's middle, in this frame. */ x: number; z: number; cells: Map<string, Group[]> | null }
+
+/** What is only loaded once somebody comes near a street. */
+type Kit = typeof import('./wardrobe');
+let ctx: Ctx, kit: Kit | null = null, asked = false, crowd: Crowd | null = null, gone = true;
+/** What was sewn, by people, and which of them can be drawn. */
+let sewn = new Map<string, Dressed>(), wanted = new Set<string>(), ready = new Set<string>();
+let towns = new Map<Streets, Town>(), live = new Set<Group>(), queue: Group[] = [], now = 0, wait = 0, grounds = 0, reads = 0, counted = false, stop: (() => void) | undefined;
+const ahead = new Vector3(), stand: Stand = { x: 0, z: 0, yaw: 0, a: 0, b: 0, k: 0 }, mid = { x: 0, y: 0, z: 0 };
+
+const onShow = () => { if (!document.hidden) now = Date.now() / 1000; };
+const outNow = (): number => { const to = ctx.style.uniforms.uWheelDir?.value as { y: number } | undefined; return to ? outAt(to.y) : 1; };
+
+// ---------- Their clothes ----------
+function load() {
+  if (asked) return;
+  asked = true;
+  const mine = ctx;
+  void import('./wardrobe').then((m) => { if (!gone && ctx === mine) kit = m; });
+}
+function sew(folk: string) {
+  const mine = ctx;
+  void dressed(folk).then((d) => { if (gone || ctx !== mine) return; sewn.set(folk, d); void open(ctx.style); });
+}
+/** Hands the crowd what it has not had yet. Nobody appears before their shaders are there. */
+async function open(style: StylePack) {
+  const bones = sewn.values().next().value?.bones;
+  if (!bones || !kit) return;
+  if (!crowd) {
+    const cloth = await kit.clothOf(style.id);
+    if (gone || ctx.style !== style) return;
+    crowd ??= new kit.Crowd(ctx, style, cloth, bones);
+  }
+  const mine = crowd;
+  for (const [id, { models }] of sewn) if (!ready.has(id)) void Promise.all(models.map((m) => mine.model(m))).then(() => { if (crowd === mine) ready.add(id); });
+}
+
+// ---------- Who is where ----------
+function townOf(on: Streets): Town | null {
+  const dress = folkOf(on.place, story.now);
+  return dress ? { on, dress, size: sizeOf(on.place), x: 0, z: 0, cells: null } : null;
+}
+function cellsOf(t: Town): Map<string, Group[]> {
+  const cells = new Map<string, Group[]>(), { walkable } = t.on, { ways, doors } = walkable.walk, seed = hashText(t.on.place.id), much = CROWD[t.size], solid = (x: number, z: number, room: number) => walkable.solid(x, z, room);
+  const put = (x: number, z: number, make: () => Walker[]) => { const key = `${Math.floor(x / CELL)}/${Math.floor(z / CELL)}`, g: Group = { town: t, x, z, make, folk: [], people: [], out: 0, here: 0, live: false, seen: false }, c = cells.get(key); if (c) c.push(g); else cells.set(key, [g]); };
+  for (const s of stretches(ways, seed)) put(s.x, s.z, ((s: Stretch) => () => peopled(s, s.width >= MAIN ? much.main * Math.min(2.2, Math.max(1, s.width / 45)) : much.lane, solid))(s));
+  if (much.door) for (let i = 0; i < doors.length; i += 3) { const [x, z, turn] = doors.subarray(i, i + 3); put(x, z, () => atDoor(x, z, turn, (seed + i * 7919) >>> 0, much.door, solid)); }
+  return cells;
+}
+const closets = new Map<string, { look: Look; moves: MoveName[]; to: number }[]>();
+const SUITS: Record<Does, readonly MoveName[]> = { walk: ['walk', 'carry', 'shoulder', 'staff'], stand: ['stand', 'guard', 'squat'], talk: ['talk'], listen: ['listen', 'stand'], work: ['hoe'] };
+/** Somebody of this people who does this, by how common their look is. */
+function person(folk: Folk, size: Size, { does, seed, go }: Walker): Person {
+  const amble = does !== 'walk' || go < 2.6, key = `${folk.id}/${size}/${does}/${amble}`;
+  let list = closets.get(key);
+  if (!list) {
+    let to = 0;
+    list = [];
+    // Those with no such habit stand there instead.
+    for (const suits of [SUITS[does], SUITS.stand]) { for (const look of folk.looks) { const moves = look.moves.filter((m) => suits.includes(m)); if (moves.length && meets(look, size) && (amble || look.build.frame !== 'child')) list.push({ look, moves, to: (to += look.weight ?? 1) }); } if (list.length) break; }
+    closets.set(key, list);
+  }
+  const draw = ((seed * 0.618034) % 1) * list.at(-1)!.to, { look, moves } = list.find((l) => l.to > draw) ?? list[0];
+  const move = moves[seed % moves.length], p = kit!.somebody(folk, look, seed, move);
+  if (does === 'walk') p.pace = go / kit!.strideOf(look.build.frame, p.tall);
+  return p;
+}
+function leave(g: Group) { for (const p of g.people) if (p) crowd?.remove(p); g.people = []; g.folk = []; g.live = false; g.here = 0; live.delete(g); }
+function come(g: Group) {
+  const { town } = g, folk = kit!.allFolk.find((f) => f.id === town.dress)!;
+  g.out = outNow(); g.folk = g.make().filter((w) => w.order < g.out); g.live = true; live.add(g);
+  g.people = g.folk.map((w) => { const p = person(folk, town.size, w); return crowd!.add({ ...p, here: 0, y: p.y }); });
+  g.folk.forEach((w, i) => { lifts.set(w, g.people[i]!.y); });
+}
+/** Feet that they stand above the ground, on clogs. */
+let lifts = new WeakMap<Walker, number>();
+
+/** Looks for the stretches within reach, nearest first. */
+function lookRound(reach: number) {
+  const { camera, world } = ctx, lap = world.meta.xMax - world.meta.xMin, known = new Set<Streets>();
+  camera.getWorldDirection(ahead);
+  queue = [];
+  const out = outNow();
+  for (const on of allStreets()) {
+    ctx.space.toScene(on.pos, 0, mid);
+    const dx = mid.x - camera.position.x, cx = -(dx - Math.round(dx / lap) * lap) * FEET_PER_MILE, cz = (camera.position.z - mid.z) * FEET_PER_MILE;
+    if (Math.hypot(cx, cz) > on.reach * 1.5 + reach + CELL) continue;
+    let t = towns.get(on);
+    if (!t) { const made = townOf(on); if (!made) continue; towns.set(on, (t = made)); }
+    known.add(on);
+    load();
+    if (!kit) continue;
+    if (!wanted.has(t.dress)) { wanted.add(t.dress); sew(t.dress); }
+    if (!crowd || !ready.has(t.dress)) continue;
+    const r = reach + REACH;
+    t.cells ??= cellsOf(t);
+    for (let i = Math.floor((cx - r) / CELL); i <= (cx + r) / CELL; i++) for (let j = Math.floor((cz - r) / CELL); j <= (cz + r) / CELL; j++) for (const g of t.cells.get(`${i}/${j}`) ?? []) {
+      const far = Math.hypot(g.x - cx, g.z - cz), behind = ((g.x - cx) * ahead.x + (g.z - cz) * ahead.z) < -REACH;
+      // Nobody goes home before the eyes of the one who looks.
+      if (g.live) { if (far > r * 1.15 || behind && Math.abs(g.out - out) > 0.1) leave(g); } else if (far < r) queue.push(g);
+    }
+  }
+  for (const on of towns.keys()) if (!known.has(on)) towns.delete(on);
+  for (const g of live) { const t = g.town; if (!known.has(t.on)) { leave(g); continue; } const [cx, cz] = from(t); if (Math.hypot(g.x - cx, g.z - cz) > (reach + REACH) * 1.15) leave(g); }
+  const near = (g: Group) => { const [cx, cz] = from(g.town); return (g.x - cx) ** 2 + (g.z - cz) ** 2; };
+  queue.sort((a, b) => near(b) - near(a)); // taken from the end
+}
+/** Where the camera is, in feet from the middle of a town. */
+function from(t: Town): [number, number] {
+  const { meta } = ctx.world, lap = meta.xMax - meta.xMin;
+  ctx.space.toScene(t.on.pos, 0, mid);
+  const dx = mid.x - ctx.camera.position.x;
+  return [-(dx - Math.round(dx / lap) * lap) * FEET_PER_MILE, (ctx.camera.position.z - mid.z) * FEET_PER_MILE];
+}
+/** Feet above the sea at a point of a loop. */
+function feetAt(t: Town, loop: Loop, i: number): number {
+  if (loop.read[i] === grounds || loop.read[i] >= 0 && reads >= READS) return loop.feet[i];
+  reads++;
+  loop.read[i] = grounds;
+  return (loop.feet[i] = standingFt(ctx.terrain, [t.on.pos[0] + loop.at[i * 2] / FEET_PER_MILE, t.on.pos[1] - loop.at[i * 2 + 1] / FEET_PER_MILE]));
+}
+const waits = (is: boolean) => { if (is !== counted) { warmth.waiting += is ? 1 : -1; counted = is; } };
+
+const townsfolk: Layer = {
+  name: 'townsfolk',
+  init(c) {
+    ctx = c;
+    gone = false;
+    now = Date.now() / 1000;
+    document.addEventListener('visibilitychange', onShow);
+    stop = c.terrain.onRefine(() => { grounds++; });
+  },
+  update({ dt }) {
+    now += dt;
+    const { camera, space, quality, terrain } = ctx, eye = camera.position, tall = camera.projectionMatrix.elements[5] * ctx.renderer.domElement.height / 2, full = (TALL * tall) / 2.5;
+    const up = eye.y * FEET_PER_MILE / space.exaggeration - Math.max(0, terrain.elevFt(space.toWorld(eye.x, eye.z))), reach = crowd ? crowd.reach(TALL) : full;
+    if (up > reach) { for (const g of live) leave(g); queue = []; waits(false); crowd?.update(camera, 0); return; }
+    if ((wait -= dt) <= 0) { wait = ROUND; lookRound(Math.sqrt(reach * reach - Math.max(0, up) ** 2)); }
+    if (crowd) for (const until = performance.now() + (dt > 0.05 ? dt * 60 : SLICE); queue.length && performance.now() < until;) { const g = queue.pop()!; if (!g.live) come(g); }
+    waits(queue.length > 0 || [...towns.values()].some((t) => !ready.has(t.dress)));
+    if (!crowd) return;
+    reads = 0;
+    camera.getWorldDirection(ahead);
+    for (const t of towns.values()) [t.x, t.z] = from(t);
+    for (const g of live) {
+      const { town } = g;
+      g.here = Math.min(1, g.here + dt / COME);
+      // Nobody reckons where those behind the camera are.
+      const ex = g.x - town.x, ez = g.z - town.z, seen = ex * ahead.x + ez * ahead.z > -REACH - 60;
+      if (!seen) { if (g.seen) for (const p of g.people) p!.here = 0; g.seen = false; continue; }
+      g.seen = true;
+      for (let i = 0; i < g.folk.length; i++) {
+        const w = g.folk[i], p = g.people[i]!, { loop } = w;
+        standOf(w, now, stand);
+        const y = feetAt(town, loop, stand.a), y1 = stand.k ? feetAt(town, loop, stand.b) : y;
+        p.x = stand.x - town.x; p.z = stand.z - town.z; p.yaw = stand.yaw; p.here = g.here;
+        p.y = (y + (y1 - y) * stand.k) * space.exaggeration - eye.y * FEET_PER_MILE + lifts.get(w)!;
+      }
+    }
+    crowd.at.copy(eye);
+    crowd.update(camera, dt);
+    // Slowly, so that nobody jumps in or out of sight.
+    const { people } = crowd.stats, most = MOST[quality.tier];
+    if (people > most) crowd.sparse = Math.min(4, crowd.sparse * (1 + 0.3 * dt)); else if (people < most * 0.8) crowd.sparse = Math.max(1, crowd.sparse * (1 - 0.15 * dt));
+  },
+  restyle(style) {
+    for (const g of live) leave(g);
+    crowd?.dispose(); crowd = null; ready = new Set();
+    void open(style);
+  },
+  dispose() {
+    gone = true; stop?.(); document.removeEventListener('visibilitychange', onShow); waits(false);
+    crowd?.dispose(); crowd = null; kit = null; asked = false;
+    sewn = new Map(); wanted = new Set(); ready = new Set(); towns = new Map(); live = new Set(); queue = []; lifts = new WeakMap(); closets.clear(); wait = 0;
+  },
+};
+export default townsfolk;

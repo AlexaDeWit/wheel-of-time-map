@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import type { Place } from '../../contracts';
 import { type Part, type Town } from './plan';
 import { SHAPE, Way } from '../../core/ways';
-import { type P2 } from './basics';
+import { walk, type P2 } from './basics';
+import { hillsOf, riseFt } from '../../core/hills';
 import { isGround, paintSteps } from './paint';
 import { streamAt } from './stream';
 import { BED_FT, closeUp, floorOf } from './close';
@@ -106,13 +107,54 @@ describe('recorded city plans', () => {
     for (const { pts } of c.avenues) for (const [x, z] of pts) expect(Math.hypot(x, z)).toBeLessThan(edge(Math.atan2(z, x)) * 1.04);
   });
   it.each([['caemlyn', 'andoran'], ['ebou-dar', 'altaran']])('bring the roads of the map to open gates along streets clear of houses in %s', (id, culture) => {
-    const roads = [-3.05, -2.52, -1.29, 0.06], R = radiusFt(place({ id })), parts = city(id, culture, { ...open, roads }), edge = rim(laid(charts[id], roads).outline);
+    const roads = [-3.05, -2.52, -1.29, 0.06], R = radiusFt(place({ id })), parts = city(id, culture, { ...open, roads }), chart = laid(charts[id], roads), edge = rim(chart.outline);
     for (const a of roads) {
       const c = Math.cos(a), s = Math.sin(a), far = (p: { x: number; z: number }) => Math.abs(p.z * c - p.x * s), on = (p: { x: number; z: number }) => p.x * c + p.z * s;
       expect(parts.filter((p) => (p.shape === 'curtain' || p.shape === 'rampart') && on(p) > 0 && far(p) < 20 && Math.hypot(p.x, p.z) > R * edge(a) * 0.9)).toHaveLength(0);
-      expect(parts.filter((p) => p.shape === 'body' && on(p) > 0 && on(p) < R * edge(a) && far(p) < 25)).toHaveLength(0);
+      const street = chart.avenues.find(({ gate, pts: [[x, z]] }) => gate && Math.abs(Math.atan2(z, x) - a) < 0.01)!.pts.map(([x, z]): P2 => [x * R, z * R]), bodies = parts.filter((p) => p.shape === 'body');
+      for (const [x, z] of walk(street, () => 100)) expect(bodies.filter((p) => Math.hypot(p.x - x, p.z - z) < 25)).toHaveLength(0);
     }
     expect(parts.some((p) => p.shape === 'rampart')).toBe(true);
+  });
+  it.each(Object.keys(charts))('let no tree or grass stand in the way at the gates of %s', (id) => {
+    const roads = [-3.05, -2.52, -1.29, 0.06], R = radiusFt(place({ id })), town = planTown(place({ id, type: 'city', importance: 1 }), { ...open, roads });
+    for (const { pts: [[x, z]] } of laid(charts[id], roads).avenues.filter((v) => v.gate)) {
+      const near = (p: { x: number; z: number }) => Math.hypot(p.x - x * R, p.z - z * R), a = Math.atan2(z, x), aside = (p: { x: number; z: number }) => Math.abs(p.z * Math.cos(a) - p.x * Math.sin(a));
+      expect(town.parts.filter((p) => p.shape.startsWith('tree-') && near(p) < 250 && aside(p) < 30)).toEqual([]);
+      expect(town.lanes.filter((l) => l.way === Way.Grass && l.over && l.pts.some(([u, v]) => near({ x: u, z: v }) < 200))).toEqual([]);
+    }
+  });
+  it('bring roads that arrive side by side in by one gate', () => {
+    const gates = (roads: number[]) => laid(charts.caemlyn, roads).avenues.filter((a) => a.gate);
+    expect(gates([-2.38, -2.36, -1.19, 0.03])).toHaveLength(5);
+    expect(gates([-2.38, -2.36, -1.19, 0.03])[0].pts).toEqual(gates([-2.38, -1.19, 0.03])[0].pts);
+  });
+  // EotW 39: Rand sits on the garden wall when Logain is brought in round the last curve before the gates.
+  it('let one on the garden wall of the Royal Palace see the last curve of the main street, the plaza and the gate', () => {
+    const roads = [-3.05, -2.52, -1.29, 0.06], R = radiusFt(place({ id: 'caemlyn' })), parts = city('caemlyn', 'andoran', { ...open, roads }), hills = hillsOf('caemlyn'), land = (x: number, z: number) => riseFt(hills, x, z), { avenues, inner } = laid(charts.caemlyn, roads);
+    const seats = parts.filter((p) => p.shape.endsWith(':cliff-wall') && Math.hypot(p.x - 470, p.z + 330) < 120);
+    const great = avenues.filter((v) => !v.planted && !v.gate).sort((p, q) => q.width - p.width)[0].pts.map(([x, z]): P2 => [x * R, z * R]);
+    const seen = (seat: Part, x: number, z: number, up: number) => {
+      const eye = land(0, 0) + seat.up + seat.h + 2.5, dx = x - seat.x, dz = z - seat.z, far = Math.hypot(dx, dz), top = land(x, z) + up, line = (t: number) => eye + (top - eye) * t;
+      for (let t = 0.03; t < 1; t += 0.02) if (land(seat.x + dx * t, seat.z + dz * t) > line(t)) return 'the hill';
+      for (const p of parts) {
+        const t = ((p.x - seat.x) * dx + (p.z - seat.z) * dz) / (far * far);
+        if (t * far < 30 || t > 1 - 12 / far || p.h < 2 || p.use === Use.Ground) continue;
+        // Half of what it covers of the line, seen from above.
+        const c = Math.abs(Math.cos(p.turn) * dz - Math.sin(p.turn) * dx) / far, s = Math.abs(Math.sin(p.turn) * dz + Math.cos(p.turn) * dx) / far;
+        if (Math.abs((p.x - seat.x) * dz - (p.z - seat.z) * dx) / far < (p.w * c + p.d * s) / 2 && land(p.x, p.z) + p.up + p.h > line(t)) return `${p.shape} at ${p.x.toFixed()}, ${p.z.toFixed()}`;
+      }
+      return 'nothing';
+    };
+    const last = great.filter(([x, z]) => Math.hypot(x, z) < 1500);
+    expect(last.length).toBeGreaterThan(6);
+    const hidden = (seat: Part, pts: P2[], up: number) => pts.flatMap(([x, z]) => { const by = seen(seat, x, z, up); return by === 'nothing' ? [] : [`${by} hides ${x.toFixed()}, ${z.toFixed()}`]; });
+    const best = seats.map((seat) => [...hidden(seat, [...last, [0, -560]], 6), ...hidden(seat, last.filter(([x]) => x > 700), 0.5)]).sort((a, b) => a.length - b.length); // riders all the way, and the very paving of the curve
+    expect(best[0]).toEqual([]);
+    // And it is a street that one could be brought in by: from a gate of the city to the one round the Inner City, and in by the gate there.
+    const [bx, bz] = avenues[0].pts.at(-1)!, wallAt = great.findIndex(([x, z]) => Math.hypot(x / R / inner!.rx, z / R / inner!.rz) < 1);
+    expect(Math.hypot(great[0][0] - bx * R, great[0][1] - bz * R)).toBeLessThan(80);
+    expect(inner!.gates.some((g) => Math.abs(Math.atan2(great[wallAt][1], great[wallAt][0]) - g) < 0.01)).toBe(true);
   });
   it('leave the wall open to the harbour', () => {
     const walls = city('tanchico', 'taraboner').filter((p) => p.shape === 'curtain');

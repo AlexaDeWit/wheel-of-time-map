@@ -4,6 +4,7 @@
 // Large ones take their ground before the streets are laid (plots.ts), the others a plot with its front on a street.
 import type { Place } from '../../contracts';
 import { allKits } from '../../kits/found';
+import type { Building } from '../../kits/format';
 import type { P2 } from './basics';
 import type { Mark } from './kits';
 import { hashText, seeded } from './random';
@@ -13,9 +14,10 @@ export interface Address { at?: P2; by?: 'water' | (string & {}); /** In radians
 
 export const ADDRESS: Record<string, Address> = {
   // Caemlyn. Its palace was modelled with north to the front.
-  'royal-palace-caemlyn': { at: [0.02, 0.6], turn: Math.PI, instead: 'palace' }, 'queens-blessing': { at: [-0.4, 0.06], seat: false }, 'crown-and-lion': { at: [0.4, 0.06] }, 'crown-of-roses': { at: [0.02, 0.27], seat: false },
-  'culains-hound': { at: [-0.47, 0.12] }, 'seven-striped-lass': { at: [-0.44, 0.2] }, 'dead-mans-breath': { at: [-0.5, 0.25] }, 'two-apples': { at: [-0.52, -0.03] }, 'silver-swan': { at: [0.3, 0.3], seat: false },
-  'red-bull': { at: [0.35, 0.12] }, 'lady-shiaines-house': { at: [0.35, -0.06] }, 'caemlyn-road-market': { at: [-0.68, 0.03] },
+  // Its front gate looks over the plaza where the great streets end.
+  'royal-palace-caemlyn': { at: [0, -0.00378], turn: Math.PI, instead: 'palace' }, 'queens-blessing': { at: [-0.45, -0.3], seat: false }, 'crown-and-lion': { at: [0.52, 0.1] }, 'crown-of-roses': { at: [-0.3, -0.36], seat: false },
+  'dusty-wheel': { at: [-0.3, 0.42] }, 'hoop-and-arrow': { at: [-0.2, 0.5] }, 'culains-hound': { at: [-0.78, 0.06] }, 'seven-striped-lass': { at: [-0.6, 0.15] }, 'dead-mans-breath': { at: [-0.7, 0.3] }, 'two-apples': { at: [-0.72, -0.14] }, 'silver-swan': { at: [0.34, 0.25], seat: false },
+  'red-bull': { at: [0.55, -0.1] }, 'caemlyn-waygate-cellar': { at: [0.206, -0.298], seat: false }, 'lady-shiaines-house': { at: [0.5, -0.32] }, 'caemlyn-road-market': { at: [-0.8, -0.72] },
   // Cairhien: the palace on the hill in the middle, the Foregate outside three walls.
   'sun-palace': { at: [0, 0], turn: 0, instead: 'sun-palace' }, 'barthanes-manor': { at: [0.3, -0.3], turn: 0 }, 'the-long-man': { at: [0.05, 0.14] }, 'topless-towers': { at: [-0.35, 0.3], turn: 0, times: 4 }, 'arilyns-palace': { turn: 0 }, 'cairhien-royal-library': { turn: 0 },
   'bunch-of-grapes': { at: [1.06, 0.03], seat: true }, 'foregate-hall': { at: [1.06, -0.15], seat: true }, 'foregate-house': { at: [1.06, 0.2], seat: true }, 'illuminators-house-cairhien': { at: [1.3, 0.05] },
@@ -50,36 +52,37 @@ export const ADDRESS: Record<string, Address> = {
 
 /** Buildings that no town shows yet, and why. */
 export const LEFT_OUT: Record<string, readonly string[]> = {
-  'belongs in the town’s own wall, or outside its gate': ['cairhien-walls', 'chachin-ringwalls', 'tanchico-ring-fort'],
-  'needs a moat, which its town has not': ['canluum-gate', 'maradon-wall'],
+  'belongs in the town’s own wall, or outside its gate': ['cairhien-walls', 'tanchico-ring-fort'],
   'belongs on or over the water': ['bandar-eban-docks', 'cairhien-docks', 'falme-docks', 'tear-docks', 'medo-docks', 'tear-shipyards', 'illian-shipyards', 'mayene-shipyard', 'illian-breakwater', 'causeway-northern-star', 'taren-ferry-landing', 'watchers-towers', 'far-madding-bridge', 'far-madding-bridge-fort',
     'carysford-bridge', 'illian-canal-bridge', 'bridge-of-flowers', 'ebou-dar-shop-bridge', 'ebou-dar-harbour-boats', 'illian-fishing-boats', 'illian-bumboats'],
-  'belongs in the Rahad, across the river': ['bowl-house', 'golden-crown-of-heaven'],
-  'is larger than the ground its place has on the map': ['kins-farm'],
   'is part of the Square of Tammaz': ['illian-kings-palace', 'illian-council-hall'],
   'stands among fields across the river, where its town has none': ['tar-valon-farm'],
-  'is drawn by the town itself': ['tar-valon-gate', 'tar-valon-bridge', 'northharbor', 'southharbor', 'harbor-granary', 'panarchs-circle', 'savion-amhara-statue', 'far-madding-countinghouses'],
+  'is drawn by the town itself': ['tar-valon-gate', 'tar-valon-bridge', 'northharbor', 'southharbor', 'harbor-granary', 'panarchs-circle', 'savion-amhara-statue', 'far-madding-countinghouses', 'bowl-house', 'golden-crown-of-heaven', 'kins-farm'],
   'shows another time': ['abila-burnt-house', 'abila-pulled-down'],
 };
 /** A gate from the kits that stands in its town's own wall. */
 interface Gate {
   id: string;
-  /** Half the length of the wall it brings, in feet from its middle, and how far the middle of that wall lies before its own. */
-  half: number; line: number;
+  /** Half the length of the wall it brings, in feet from its middle, and how far the middle of that wall lies before its own. A gate with a moat tells that itself. */
+  half: number; line?: number;
   /** The way out it is for, in radians clockwise from east: the gate that lies nearest takes it. Without, it stands at every gate that is left. */
   faces?: number;
 }
 const E = 0, S = Math.PI / 2, N = -Math.PI / 2;
 export const GATES: Record<string, { outer?: readonly Gate[]; inner?: readonly Gate[] }> = {
-  caemlyn: { outer: [{ id: 'caemlyn-gate', half: 148, line: 0 }], inner: [{ id: 'origan-gate', half: 123, line: 0, faces: N }] }, // no book says on which side the Origan Gate lies
+  caemlyn: { outer: [{ id: 'caemlyn-gate', half: 160, line: 0 }], inner: [{ id: 'origan-gate', half: 123, line: 0, faces: -2.36 }] }, // no book says on which side the Origan Gate lies
   'cairhien-city': { outer: [{ id: 'jangai-gate', half: 161, line: 0, faces: E }] }, // TFoH 46
   'ebou-dar': { outer: [{ id: 'moldine-gate', half: 165, line: 0, faces: S }] }, // ACoS 14
   lugard: { outer: [{ id: 'shilene-gate', half: 198, line: 0, faces: S }] }, // a guess: Shilen lies south
   baerlon: { outer: [{ id: 'baerlon-caemlyn-gate', half: 74, line: 14, faces: E }, { id: 'baerlon-gate', half: 74, line: 44, faces: N }] }, // the road to Caemlyn runs east, and Taren Ferry lies the other way
   'fal-dara': { outer: [{ id: 'fal-dara-gate', half: 172, line: 11 }] }, samara: { outer: [{ id: 'samara-gate', half: 144, line: 1 }] },
+  chachin: { outer: [{ id: 'chachin-ringwalls', half: 232 }] }, // two dozen bridges (NS 22)
+  canluum: { outer: [{ id: 'canluum-gate', half: 205 }] }, maradon: { outer: [{ id: 'maradon-wall', half: 215 }] }, // five bridges (NS 15), two gates, in the north and the south (Companion)
 };
-export interface InWall extends Gate { w: number; d: number }
-const sized = (list: readonly Gate[] = []) => list.map((g): InWall => { const [w, d] = allKits.flatMap((k) => k.buildings).find((b) => b.id === g.id)!.ground; return { ...g, w, d }; });
+export interface InWall extends Gate { line: number; w: number; d: number; moat?: Building['moat'] }
+const sized = (list: readonly Gate[] = []) => list.map((g): InWall => { const { ground: [w, d], moat } = allKits.flatMap((k) => k.buildings).find((b) => b.id === g.id)!; 
+  // Of a gate with a moat, the town may show only the front: see `standing` in dress.ts.
+  const back = moat?.back, deep = back === undefined ? d : d / 2 - back; return { ...g, w, d: deep, moat, line: moat ? moat.wall - (d - deep) / 2 : g.line ?? 0 }; });
 /** The gates for a town's outer wall, and for the wall of its inner city. */
 export const gatesOf = (place: string) => ({ outer: sized(GATES[place]?.outer), inner: sized(GATES[place]?.inner) });
 const inWalls = new Set(Object.values(GATES).flatMap((t) => [...t.outer ?? [], ...t.inner ?? []]).map((g) => g.id));
