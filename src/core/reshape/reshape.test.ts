@@ -79,8 +79,8 @@ describe('the ridge of Natrin’s Barrow', () => {
     for (let x = -180; x <= 180; x += 30) for (let z = -100; z <= 150; z += 25) expect(land(x, z).ft, `${x} ${z}`).toBe(5000);
     const { ring, levelFt } = natrinsBarrow.lake!, shore = ring();
     expect(levelFt).toBeLessThan(-400);
-    for (const [x, z] of shore) { expect(land(x, z).ft - 5000).toBeGreaterThanOrEqual(levelFt - 8); expect(land(x * 1.0 + (x + 150) * 0.15, z + (z - 3500) * 0.15).ft - 5000).toBeGreaterThan(levelFt); }
-    expect(land(-150, 3500).biome).toBe(Biome.Lake);
+    for (const [x, z] of shore) { expect(land(x, z).ft - 5000).toBeGreaterThanOrEqual(levelFt - 8); expect(land(x * 1.0 + (x + 150) * 0.15, z + (z - 3150) * 0.15).ft - 5000).toBeGreaterThan(levelFt); }
+    expect(land(-150, 3150).biome).toBe(Biome.Lake);
   });
   it('gives way to the land of the bake', () => expect(land(0, 12_000)).toEqual({ ft: 3000, biome: -1 }));
 });

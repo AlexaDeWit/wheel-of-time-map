@@ -10,8 +10,8 @@ import type { Form } from '.';
 const ss = (t: number) => { const c = Math.min(1, Math.max(0, t)); return c * c * (3 - 2 * c); };
 const NEAR = 7600, FAR = 11_500;
 /** The lake: its middle, how far its three sides are from there, and its level under the palace. */
-const LAKE = { x: -150, z: 3500, half: 860 };
-export const LAKE_FT = -520;
+const LAKE = { x: -150, z: 3150, half: 860 };
+export const LAKE_FT = -680;
 /** Towards the middle of each side. One of them lies along the palace's ridge. */
 const SIDES = [-Math.PI / 2, Math.PI / 6, (Math.PI * 5) / 6].map((a) => [Math.cos(a), Math.sin(a)] as const);
 /** Feet outside the shore, and less than 0 on the water. The corners are a little round. */
@@ -27,9 +27,9 @@ function ridge(x: number, z: number, [ax, az, bx, bz]: readonly number[], high: 
 const heightFt = (x: number, z: number): { ft: number; rock: boolean } => {
   const off = ashore(x, z), rough = 46 * noise(x / 1500, z / 1500, 63) + 16 * noise(x / 420, z / 420, 64), spot = Math.max(Math.abs(x) / 1.25, Math.abs(z - 20)), even = ss((spot - 190) / 260);
   const floor = LAKE_FT + (off < 0 ? Math.max(-90, off * 0.24) : 330 * (1 - Math.exp(-off / 1500)));
-  const own = ridge(x, z, [-1900, -260, 1700, 120], 0, 190, 0.5), behind = ridge(x, z, [-4200, -3000, 3300, -2500], 260, 350, 0.3), across = ridge(x, z, [-2600, 6900, 2900, 6700], -150, 500, 0.2);
+  const own = ridge(x, z, [-1900, -260, 1700, 120], 0, 190, 0.5), behind = ridge(x, z, [-4200, -3000, 3300, -2500], 260, 350, 0.3), across = ridge(x, z, [-2600, 6500, 2900, 6300], -230, 500, 0.24);
   const top = Math.max(own, behind, across), ft = Math.max(top, floor) + (off > 0 ? rough * even * ss(off / 500) : 0);
-  return { ft: ft * even, rock: top === own && own > -26 - 30 * noise(x / 260, z / 260, 65) };
+  return { ft: ft * even, rock: top === own && own > -18 - 70 * noise(x / 190, z / 190, 65) + Math.abs(x) / 16 };
 };
 const shore = () => Array.from({ length: 120 }, (_, i): [number, number] => {
   const a = (i / 120) * 2 * Math.PI, at = (r: number): [number, number] => [LAKE.x + r * Math.cos(a), LAKE.z + r * Math.sin(a)];

@@ -6,9 +6,9 @@ import { DARK } from './mats';
 
 const W: Mat = 'whitestone', IRON: Mat = 'wood';
 /** Each tower: how wide, how deep, how high, and its storeys. They end 330 feet up. */
-const TIERS = [[300, 150, 84, 4], [256, 122, 66, 4], [212, 96, 58, 3], [168, 74, 50, 3], [124, 54, 42, 2], [80, 36, 30, 1]] as const;
+const TIERS = [[236, 122, 84, 4], [214, 108, 66, 4], [192, 94, 58, 3], [170, 80, 50, 3], [148, 66, 42, 2], [126, 52, 30, 1]] as const;
 /** Feet between the middles of two windows. */
-const BAY = 30;
+const BAY = 24;
 
 export const barrow: Building = {
   id: 'natrins-barrow-palace', name: 'Natrin’s Barrow', place: 'natrins-barrow', ground: [440, 430], sign: null,
@@ -18,7 +18,7 @@ export const barrow: Building = {
     { what: 'Men with halberds walk the battlements. Lights show in windows from one end to the other.', basis: 'book', src: book(['TGS', 37]) },
     { what: 'Hunters ride in through the gates, women fetch water from the lake in buckets, and wood is cut near by.', basis: 'book', src: book(['TGS', 37]) },
     { what: 'Inside, the walls have arches of dark hardwood, and mother-of-pearl and gold are set into the marble of the floors.', basis: 'book', src: book(['ToM', 'prologue']) },
-    { what: 'It is some hundreds of feet high.', basis: 'inferred', src: book(['TGS', 37]), why: 'The book speaks of hundreds of feet of stone, and does not say in which direction.' },
+    { what: 'It is some hundreds of feet high.', basis: 'inferred', src: book(['TGS', 37]), why: 'The book counts its stone in hundreds of feet, and does not say in which direction.' },
     { what: 'That there are six towers, their sizes, the rows of windows, and gates that look down on the lake.', basis: 'guess', why: 'None of this is told. From across the lake Min can see both the gates and the people on the path to the water.' },
   ],
   build(b) {
@@ -51,6 +51,6 @@ export const barrow: Building = {
     gate.from(0, 40, 6).bays('battlement', W, 25, 0, { seen: 0 });
     for (const e of [-1, 1]) { gate.from(e * 7.5, 0.2, 5, e < 0 ? -1.2 : Math.PI + 1.2).put('gate-leaf', IRON, 3.6, 0, 0, { size: [7.2, 18, undefined], seen: 0 }); lamp(gate, e * 15, 13, 12.3); }
     // A tree being cut up for the hearths, and where the horses wait.
-    b.put('firewood', 'wood', 96, 0, 100, { size: [10, 6, undefined] }).put('firewood', 'wood', 112, 0, 102, { turn: 0.3 }).put('hitchrail', 'wood', -62, 0, 104).put('hitchrail', 'wood', -48, 0, 104).put('trough', 'stone', -55, 0, 112).put('well', 'stone', 60, 0, 122);
+    b.put('firewood', 'wood', 96, 0, 100, { size: [10, 6, undefined] }).put('firewood', 'wood', 112, 0, 102, { turn: 0.3 }).put('hitchrail', 'wood', -62, 0, 96).put('hitchrail', 'wood', -48, 0, 96).put('trough', 'stone', -55, 0, 104).put('well', 'stone', 60, 0, 122);
   },
 };
