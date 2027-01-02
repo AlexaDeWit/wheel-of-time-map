@@ -169,8 +169,7 @@ describe.runIf(dir && existsSync(`${dir}/world.json`))('on the roads of the worl
       expect(hits).toEqual([]);
     }
     expect(n).toBeGreaterThan(30_000);
-    console.log(`carts off the road: ${off} of ${rolling}`);
-    expect(off / rolling).toBeLessThan(0.25);
+    expect(off / rolling).toBeLessThan(0.2);
   }, 60_000);
   it('sends out flocks and peddlers among the carts, in the lane of a cart', () => {
     const seen: Record<string, number> = {};

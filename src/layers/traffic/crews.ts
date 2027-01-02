@@ -5,6 +5,7 @@ import { FEET_PER_MILE } from '../../contracts';
 import type { Crowd, Person } from '../../people/crowd';
 import { dressed, type Dressed } from '../../people/dresser';
 import type { MoveName } from '../../people/moves';
+import { shown } from '../../people/room';
 import { folkOf } from '../townsfolk/who';
 import { chance, ease } from './rounds';
 
@@ -80,8 +81,9 @@ export class Crews {
     if (!crowd) return;
     crowd.at.copy(camera.position); crowd.update(camera, this.dt);
     const { people } = crowd.stats, most = MOST[quality.tier];
+    shown.boats = Math.min(people, most);
     if (people > most) crowd.sparse = Math.min(4, crowd.sparse * (1 + 0.3 * this.dt)); else if (people < most * 0.8) crowd.sparse = Math.max(1, crowd.sparse * (1 - 0.15 * this.dt));
   }
   restyle(style: StylePack) { this.boats.clear(); this.crowd?.dispose(); this.crowd = null; this.ready = new Set(); void this.open(style); }
-  dispose() { this.gone = true; this.boats.clear(); this.crowd?.dispose(); this.crowd = null; }
+  dispose() { this.gone = true; shown.boats = 0; this.boats.clear(); this.crowd?.dispose(); this.crowd = null; }
 }

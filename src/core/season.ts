@@ -87,8 +87,13 @@ export function weatherAt(part: V2): { land: V4; more: V4 } {
 let last: readonly [Weather, readonly Patch[]] = [SUMMER, []];
 /** How hard the gale blows at a place, as things stand on the map this moment. */
 export const galeAt = (at: XY) => (last[0].gale ? weatherOver(last[0], at, last[1]).gale : 0);
-/** How bare the trees stand at a place at this moment, which tells how hard the winter is there. */
-export const bareAt = (at: XY) => (last[0].bare || last[1].length ? weatherOver(last[0], at, last[1]).bare : 0);
+/** How hard the winter is at a place at this moment. Snow tells, and bare trees do where no heat, autumn or failed spring has bared them. */
+export function winterAt(at: XY): number {
+  const [w, patches] = last;
+  if (!w.bare && !w.snow) return 0;
+  const { bare, snow } = weatherOver(w, at, patches);
+  return Math.max(snow, bare * (1 - Math.min(1, Math.max(4 * w.parch, w.gold, 2 * w.gloom))));
+}
 /** Once a frame. Returns the weather at the camera. */
 export function setWeather(w: Weather, origin: XY, eye: XY, patches: readonly Patch[] = []): Weather {
   uFrom.value.set(origin[0], origin[1], 0);

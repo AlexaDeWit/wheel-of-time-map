@@ -81,7 +81,7 @@ describe('a fleet', () => {
 
 describe('boats at their nets', () => {
   const wavy = new Course({ id: 'wavy', name: '', type: 'river', importance: 5, confidence: 'high', points: [[0, 0, 300, 0.2], [6, 1.5, 290, 0.2], [12, -1.5, 280, 0.2], [18, 1.5, 270, 0.2], [30, 1.5, 260, 0.2], [60, 1.5, 200, 0.2]] }, LAP, flat), water = new Track([{ course: wavy, from: 0, to: wavy.length }], LAP);
-  const moor = [{ s: 9, low: 1, high: 17, many: 40 }, { s: 40, low: 30, high: 55, many: 24 }], at = atOnce(berths(moor, () => true, (s) => groundAt(wavy, s, [{ s: 45, side: 1 }]), false, 0.4)), boats = new Fishing({ kind: 'fisher', track: water, count: at.length, out: 0, back: 0, slot: 0, seed: 0.4 }, at);
+  const moor = [{ s: 9, low: 1, high: 17, many: 40 }, { s: 40, low: 30, high: 55, many: 24 }], at = atOnce(berths(moor, () => true, (s) => groundAt(wavy, s, [{ s: 45, side: 1 }]), false, 0.4, (s, side) => { const p = wavy.place(s); return [p.x + p.nx * side * p.halfWidth, p.y + p.ny * side * p.halfWidth]; })), boats = new Fishing({ kind: 'fisher', track: water, count: at.length, out: 0, back: 0, slot: 0, seed: 0.4 }, at);
   it('lie in small groups, with long empty water between them', () => {
     const sizes = new Map<number, number>();
     for (const b of at) sizes.set(b.group, (sizes.get(b.group) ?? 0) + 1);
@@ -103,6 +103,22 @@ describe('boats at their nets', () => {
         if (i) { const b = boats.pose(i - 1, time, two); expect(Math.hypot(b.x - a.x, b.y - a.y) * 6000).toBeGreaterThan(24); }
         const c = boats.pose(i, time + 1, two); expect(Math.hypot(c.x - a.x, c.y - a.y) * 6000).toBeLessThan(1);
       });
+    }
+  });
+  it('row between the bank and the nets, however fast the hour changes', () => {
+    const was = {} as Pose, is = {} as Pose, mine = new Fishing(boats.fleet, at), dt = 0.1;
+    mine.work.share = 0;
+    at.forEach((_, i) => { mine.row(i, 0); expect(mine.pose(i, 0, is).work).toBe(0); });
+    mine.work.share = 1;
+    for (const i of [0, 7, 20]) {
+      mine.pose(i, 0, was);
+      for (let time = dt; time < 300; time += dt) {
+        mine.row(i, time); mine.pose(i, time, is);
+        expect(Math.hypot(is.x - was.x, is.y - was.y) * 6000).toBeLessThan(4.5 * dt);
+        expect(Math.abs(Math.atan2(Math.sin(is.heading - was.heading), Math.cos(is.heading - was.heading)))).toBeLessThan(0.6 * dt);
+        Object.assign(was, is);
+      }
+      expect(is.work).toBe(1);
     }
   });
   it('go out most at first and last light, by night only with lanterns, and less in a hard winter', () => {

@@ -17,6 +17,8 @@ const KINDS: Record<Rank, { /** Feet from the middle to their outer edge, out of
   cart: { edge: 26.2, out: -PACES.carts.out, half: PACES.carts.half[0], inner: 5.2, yields: ['train', 'rider'], from: 260 },
   'cart-home': { edge: 35.6, out: -PACES.carts.back, half: PACES.carts.half[1], inner: 3.9, yields: ['train', 'rider', 'cart'], from: 260 },
 };
+/** Feet within which anybody matters to anybody. */
+const FARTHEST = 20 + Math.max(...Object.values(KINDS).map((k) => k.from));
 /** Feet between two by which the one has made room. */
 const BY = 25;
 interface Mover { kind: Rank; side: 1 | -1; s: number; half: number; /** Feet a second, as the road runs. */ v: number; /** Feet from the middle of the road to its edge. */ wide: number; /** See Spot. */ there: number; gives: number; how: How }
@@ -24,7 +26,7 @@ const near = (off: number, from: number) => 1 - ease((off - BY) / (from - BY));
 
 /** All on one road near whoever looks, at one moment. Filled anew for each: `clear`, then `party` and `trip`, then `settle`. */
 export class Meeting {
-  private readonly all: Mover[] = []; private many = 0; private time = 0;
+  private readonly all: Mover[] = []; /** The same in order along the road. */ private readonly row: Mover[] = []; private many = 0; private time = 0;
   private readonly spot = {} as Spot; private readonly stand = {} as Stand;
   clear(time: number): void { this.many = 0; this.time = time; }
   private add(kind: Rank, side: 1 | -1, lo: number, hi: number, v: number, wide: number, there = 1, gives = 1): How {
@@ -46,20 +48,24 @@ export class Meeting {
   trip(t: Timetable, trip: Trip): How {
     const { road, pace, way } = t.office, q = t.at(trip, 0, 0, this.spot), carts = pace === PACES.carts, on = q.leg === 'back' ? -way : way, wide = road.place(Math.min(road.length, Math.max(0, q.s))).halfWidth * FEET_PER_MILE;
     const half = (carts ? LONG[cartOr(trip, t.office)] / 2 + 6 : 5) * FT, s = carts ? q.s : q.s - on * half;
-    const how = this.add(carts ? (q.leg === 'back' ? 'cart-home' : 'cart') : pace === PACES.far ? 'far' : 'near', carts ? -1 : 1, s - half, s + half, on * t.speed, wide, q.there, q.gives);
-    if (q.leg === 'rest') this.many--;
+    const how = this.add(carts ? (q.leg === 'back' ? 'cart-home' : 'cart') : pace === PACES.far ? 'far' : 'near', carts ? -1 : 1, s - half, s + half, on * t.speed, wide, q.leg === 'rest' ? 0 : q.there, q.gives); // whoever rests is out of the way, but those behind may not be there yet
     return how;
   }
   /** Works out who gives way, and how far they are at it. */
   settle(): void {
-    const { all, many } = this;
-    for (let i = 0; i < many; i++) {
-      const a = all[i], { yields, out, half, inner, from } = KINDS[a.kind];
+    const { all, many, row } = this;
+    row.length = many;
+    let longest = 0;
+    for (let i = 0; i < many; i++) { row[i] = all[i]; longest = Math.max(longest, all[i].half); }
+    row.sort((a, b) => a.s - b.s);
+    for (let i = 0, first = 0; i < many; i++) {
+      const a = row[i], { yields, out, half, inner, from } = KINDS[a.kind];
       if (!yields.length) continue;
       const room = lane(out, half, a.wide, 0) - inner; // feet from the middle that they leave free on an empty road
       let now = 1, soon = 1;
-      for (let j = 0; j < many; j++) {
-        const b = all[j], off = Math.abs(a.s - b.s) - a.half - b.half;
+      while (row[first].s < a.s - 2 * longest - FARTHEST) first++;
+      for (let j = first; j < many && row[j].s <= a.s + a.half + longest + FARTHEST; j++) {
+        const b = row[j], off = Math.abs(a.s - b.s) - a.half - b.half;
         if (b.side !== a.side || off > from + 20 || KINDS[b.kind].edge <= room || !yields.includes(b.kind)) continue;
         now *= 1 - b.there * near(off, from); soon *= 1 - b.there * near(Math.abs(a.s - b.s + a.v - b.v) - a.half - b.half, from);
       }

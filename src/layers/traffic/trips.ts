@@ -65,6 +65,8 @@ export interface Mover {
   readonly round?: { x: number; y: number; r: number };
   /** Share of them that are out at work, which follows the sky and the season. Set before asking for a pose. */
   readonly work?: { share: number };
+  /** Lets one go on towards where the hour wants it, no faster than it can be rowed. Once a frame, before its pose. */
+  row?(i: number, time: number): void;
   /** They fish by lantern. */
   readonly lantern?: boolean;
   /** Miles from the start of the track, near enough to tell who is in reach. */

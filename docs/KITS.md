@@ -315,7 +315,7 @@ npx vite build && node tools/gallery/look.mjs out/look <kit>/<building> --yaw=30
 
 ### No holes
 
-Only the front of a face is drawn, so a wall without an end, or a roof without an underside, is a hole that one looks straight through. `hollow.test.ts` walks round every building, near and from afar, looks up at it from the street, and walks round what ruin and fire leave of it, and names the part that shows its inside. Most of what it finds is one of these: Ships, wagons and the beasts that draw them belong to no building, so `src/layers/traffic/traffic.test.ts` walks round those, and there a hole as large as a hand is too much.
+Only the front of a face is drawn, so a wall without an end, or a roof without an underside, is a hole that one looks straight through. `hollow.test.ts` walks round every building, near and from afar, looks up at it from the street, and walks round what ruin and fire leave of it, and names the part that shows its inside. Ships, wagons and the beasts that draw them belong to no building, so `src/layers/traffic/traffic.test.ts` walks round those, and there a hole as large as a hand is too much. Most of what the tests find is one of these:
 
 - A wall or a beam needs both its ends and its top, unless another part always covers them. A wall that stands free needs a back.
 - A cloth, a shell or a flat leaf has two sides: wrap its drawing in `lined()`, or give `plate()` a back.

@@ -6,7 +6,7 @@ import { Biome, FEET_PER_MILE, type Ctx, type Layer, type Placing, type StylePac
 import { forget, wake } from '../../core/motion';
 import { isFilled } from '../../core/pad';
 import { padsOf } from '../../core/pads';
-import { bareAt, galeAt } from '../../core/season';
+import { galeAt, winterAt } from '../../core/season';
 import { eyed, instance, Instances, styledMaterial, surface, turned, warm, type F, type V3 } from '../../core/shader';
 import trade from '../../../world/trade.json';
 import { landings } from '../roads/landings';
@@ -136,7 +136,7 @@ export function* fleets(world: Ctx['world'], flat: { elevFt(p: XY): number }): G
       return p.halfWidth * 2 >= BOATS.wide && !isFilled(pads, p.x, p.y) && !ferries.some((f) => Math.abs(f - s) < BOATS.ferry) && !homes.some((h) => Math.hypot(h.pos[0] - p.x, h.pos[1] - p.y) < CLEAR);
     };
     yield* track.ready();
-    const all = yield* berths(list, free, ground, !ships.has(c.line.id), (seed += 0.137) % 1);
+    const all = yield* berths(list, free, ground, !ships.has(c.line.id), (seed += 0.137) % 1, (s, side) => { const p = c.place(Math.min(c.length, Math.max(0, s))); return [p.x + p.nx * side * p.halfWidth, p.y + p.ny * side * p.halfWidth]; });
     // A few at a time, so that only those of waters near by are looked at.
     for (let i = 0; i < all.length;) {
       let n = 1;
@@ -295,11 +295,12 @@ const traffic: Layer = {
       const come = Math.min(crowd.come, (one.come = Math.min(1, one.come + dt / COME)));
       if (altitudeMiles > seen + 4) continue;
       if (trips.round) { const { x, y, r } = trips.round, dx = x - ex - Math.round((x - ex) / lap) * lap; if (Math.hypot(dx, y - ey) > seen + 2 + r) continue; }
-      if (trips.work && trips.round) { const here: XY = [trips.round.x, trips.round.y]; trips.work.share = outNow(high, !!trips.lantern, bareAt(here), galeAt(here)); }
+      if (trips.work && trips.round) { const here: XY = [trips.round.x, trips.round.y]; trips.work.share = outNow(high, !!trips.lantern, winterAt(here), galeAt(here)); }
       for (let i = 0; i < fleet.count; i++) {
         const j = Math.min(rough.length / 2 - 1, Math.round(trips.roughly(i, now))) * 2, rx = rough[j] - ex, dx = rx - Math.round(rx / lap) * lap, dy = rough[j + 1] - ey;
         if (dx * dx + dy * dy > (seen + 2) ** 2) continue;
         pose.work = 1;
+        trips.row?.(i, now);
         trips.pose(i, now, pose);
         const ft = fleet.water ? fleet.water.course.waterFt(fleet.water.s) : pose.course.waterFt(pose.s);
         space.toScene([pose.x, pose.y], ft, at);

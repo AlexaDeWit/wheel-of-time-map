@@ -7,6 +7,8 @@ import type { Course } from '../water/course';
 import { APART, berth, chance, ease, lane as laneOf, SWING, type Skirt, type Stand } from './rounds';
 
 const FT = 1 / FEET_PER_MILE;
+/** Feet that the way to a rest and back may be longer where the road draws their lanes in. */
+const NARROWED = 16;
 /** How those of one sort go. Feet and seconds. Lanes are feet to the left of the middle of the road, seen from its start. */
 export interface Pace {
   mph: number;
@@ -83,7 +85,7 @@ export class Timetable {
     return this;
   }
   /** Seconds that they need beside the way out and back. */
-  private get spare() { const { out, back, rest, bend } = this.office.pace; return (bend ? Math.PI * bend : Math.abs(rest - out) + Math.abs(rest - back)) / this.speed + this.gateway; }
+  private get spare() { const { out, back, rest, bend } = this.office.pace; return (bend ? Math.PI * bend : Math.abs(rest - out) + Math.abs(rest - back) + NARROWED) / this.speed + this.gateway; }
   private most(j: number) { return ((this.turn * 2 ** j - this.spare) * this.speed * FT) / 2; }
   private least(j: number) { return this.most(j) - (this.places * this.tick * this.speed * FT) / 2; }
   /** Seconds to where a party turns. It goes over the way home just between two others. */
@@ -119,6 +121,8 @@ export class Timetable {
     // Their lanes here, which are on the road where it has room. Whoever walks rests beside it, nearer on a narrow one.
     const wide = road.place(Math.min(road.length, Math.max(0, gate + way * Math.min(room, Math.max(0, (t < homeward ? Math.min(t, far) : whole - t) * v * FT))))).halfWidth * FEET_PER_MILE;
     const back = laneOf(fixed.back, fixed.half[1], wide, how.by), pace = { out: laneOf(fixed.out, fixed.half[0], wide, how.by), back, rest: bend ? fixed.rest : Math.min(fixed.rest, Math.max(18.8, 18.8 + (wide - 15) * 2.4)) };
+    // Feet that they walk to their rest and back from it. Giving way narrows that, and never makes it longer.
+    const over = Math.abs(pace.rest - laneOf(fixed.out, fixed.half[0], wide, 0)), home = Math.abs(pace.rest - laneOf(fixed.back, fixed.half[1], wide, 0));
     // Feet out from the gate, feet left of the road's middle, and the way they face: along the road outwards, and to its left.
     let x: number, left: number, fx: number, fl = 0, walked = t * v, resting = false, leg: Leg = t < homeward ? 'out' : 'back', there = 1;
     if (t < gateway) { // round at the gate
@@ -140,7 +144,7 @@ export class Timetable {
         x += Math.sin(a) * r; left = pace.out + on * (1 - Math.cos(a)) * r; fx = Math.cos(a); fl = on * Math.sin(a);
         resting = a >= Math.PI; if (resting) walked = (far + gateway) * v + Math.PI * bend;
       } else {
-        const over = Math.abs(fixed.rest - fixed.out), home = Math.abs(fixed.rest - fixed.back), on = Math.sign(pace.rest - pace.out), still = (homeward - t) * v;
+        const on = Math.sign(pace.rest - pace.out), still = (homeward - t) * v;
         if (u < over) { there = 1 - ease(u / over); left = pace.out + ((pace.rest - pace.out) * u) / over; fx = 0; fl = on; }
         else if (still < home) { leg = 'back'; there = 1 - ease(still / home); left = pace.back + ((pace.rest - pace.back) * still) / home; fx = 0; fl = -on; }
         else { left = pace.rest; fx = 0; fl = -on; resting = true; walked = (far + gateway) * v + over; }
