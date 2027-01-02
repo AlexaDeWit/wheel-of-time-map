@@ -180,10 +180,6 @@
    "id": "portal-stone-hardan",
    "name": "The half-buried stone in Hardan",
    "kind": "portal stone",
-   "near": [
-    "hardan",
-    "kinslayers-dagger"
-   ],
    "people": "westlands",
    "where": "In a deep, round hollow on the hunters’ road through Hardan.",
    "looks": [
@@ -241,10 +237,6 @@
    "id": "portal-stone-tear",
    "name": "The Portal Stone on the hill near Tear",
    "kind": "portal stone",
-   "near": [
-    "tear-waygate",
-    "tear-city"
-   ],
    "people": "westlands",
    "where": "On a round hill in the grass, a ride out of Tear.",
    "looks": [
@@ -516,10 +508,6 @@
    "id": "caemlyn-road-hill-fort",
    "name": "The hill fort in the forest",
    "kind": "fort",
-   "near": [
-    "caemlyn-road",
-    "whitebridge"
-   ],
    "people": "westlands",
    "where": "In the forest north of the Caemlyn Road.",
    "looks": [
@@ -584,10 +572,6 @@
    "id": "leaning-tower-oak",
    "name": "The tower that leans on an oak",
    "kind": "tower",
-   "near": [
-    "caemlyn-road",
-    "whitebridge"
-   ],
    "people": "westlands",
    "where": "In the forest north of the Caemlyn Road.",
    "looks": [
@@ -634,9 +618,6 @@
    "id": "hardan-manor",
    "name": "A dead manor house in Hardan",
    "kind": "manor",
-   "near": [
-    "hardan"
-   ],
    "people": "westlands",
    "where": "On the road that the Hunt takes through Hardan.",
    "looks": [
@@ -772,9 +753,6 @@
    "id": "coremanda-arch",
    "name": "The arch of Coremanda",
    "kind": "arch",
-   "near": [
-    "caemlyn"
-   ],
    "people": "westlands",
    "where": "Beside the road from Caemlyn to Tar Valon.",
    "looks": [
@@ -874,9 +852,6 @@
    "id": "mountains-of-mist-remains",
    "name": "Half-buried halls in the Mountains of Mist",
    "kind": "ruin",
-   "near": [
-    "mountains-of-mist"
-   ],
    "people": "westlands",
    "where": "In the high valleys round Perrin’s winter camp.",
    "looks": [
@@ -1109,10 +1084,6 @@
    "id": "shiotan-queen",
    "name": "The fallen queen of Shiota",
    "kind": "statue",
-   "near": [
-    "venir-mountains",
-    "altara"
-   ],
    "people": "westlands",
    "where": "Among boulders below a mountain pass.",
    "looks": [
@@ -1183,10 +1154,6 @@
    "id": "altara-column-forest",
    "name": "The forest of columns",
    "kind": "ruin",
-   "near": [
-    "ebou-dar",
-    "kins-farm"
-   ],
    "people": "westlands",
    "where": "Near the Kin’s farm north of Ebou Dar.",
    "looks": [
@@ -1250,10 +1217,6 @@
    "id": "altara-statue-head",
    "name": "The stone giant up to his shoulders",
    "kind": "statue",
-   "near": [
-    "altara",
-    "salidar"
-   ],
    "people": "westlands",
    "where": "In forested hills on the way to Salidar.",
    "looks": [
@@ -1308,10 +1271,6 @@
    "id": "ghealdan-sword-arm",
    "name": "The arm with the sword",
    "kind": "statue",
-   "near": [
-    "ghealdan",
-    "jehannah-road"
-   ],
    "people": "westlands",
    "where": "In a meadow where Perrin’s people camp.",
    "looks": [
@@ -1370,10 +1329,6 @@
    "id": "maredo-stone-face",
    "name": "The stone face above the plain",
    "kind": "statue",
-   "near": [
-    "maredo-causeway",
-    "illian"
-   ],
    "people": "westlands",
    "where": "On a wooded hill, a night’s ride from Illian.",
    "looks": [
