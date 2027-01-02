@@ -58,3 +58,8 @@ it('leaves lands alone whose weather no book gives, and knows every state of the
   }
   for (const { place } of ALL.flatMap(patchesOn)) expect(posOf(place), place).toBeDefined();
 });
+it('keeps the Queen’s garden green through the first winter, and only that one', () => {
+  const kept = (when: number) => patchesOn(when).filter((p) => p.kind === 'tended').map((p) => p.place);
+  expect(kept(at('EotW', 40))).toEqual(['caemlyn']); expect(kept(at('EotW', 53))).toEqual([]); expect(kept(at('LoC', 9))).toEqual([]);
+  expect(over('caemlyn', at('EotW', 40)).dead).toBeGreaterThan(0.3); // the city round it is as brown as ever
+});
