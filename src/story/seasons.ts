@@ -28,7 +28,7 @@ export function weatherOn(now: When): Weather {
 }
 
 /** Places that go their own way, and how far round them. The distances are ours. */
-const ROUND: Record<string, { is: State | readonly State[]; kind: Patch['kind']; miles: number; /** The subject, if it isn't called the same. */ of?: string }> = {
+const ROUND: Record<string, { is: State | readonly State[]; kind: Patch['kind']; miles: number; /** The subject, if it isn't called the same. */ of?: string; /** Miles east and north from the place to its middle. */ by?: readonly [number, number] }> = {
   'hunger-cairhien': { is: 'idle', kind: 'idle', miles: 170 }, 'hunger-so-habor': { is: 'idle', kind: 'idle', miles: 26 },
   'farms-shaido': { is: 'burnt', kind: 'idle', miles: 110 }, 'farms-shienar': { is: 'burnt', kind: 'idle', miles: 100 },
   'merrilor-green': { is: 'green', kind: 'green', miles: 6 }, 'caemlyn-sky': { is: 'open', kind: 'open', miles: 24 }, 'falme-sky': { is: 'gray', kind: 'gray', miles: 30 },
@@ -36,7 +36,9 @@ const ROUND: Record<string, { is: State | readonly State[]; kind: Patch['kind'];
   'storm-tear': { is: 'storm', kind: 'storm', miles: 60 }, 'storm-two-rivers': { is: 'storm', kind: 'storm', miles: 45 },
   // It is never winter there while the Green Man lives. The leaves begin to fall on the afternoon after (EotW 52), and by the next morning they are down, in the middle of everybody else's spring.
   'garden-green': { of: 'green-mans-garden', is: ['as-drawn', 'oak', 'shedding'], kind: 'green', miles: 5 }, 'garden-fallen': { of: 'green-mans-garden', is: 'fallen', kind: 'fallen', miles: 5 },
+  // The Mora for some miles up from the ford. The Erinin below it runs as ever.
+  'mora-dammed': { is: 'dry', kind: 'drained', miles: 9.05, by: [4.6, 5.5] },
   'thakandar-war': { is: 'bloom', kind: 'green', miles: 11 },
 };
-export const patchesOn = (now: When): { place: string; kind: Patch['kind']; miles: number }[] =>
-  Object.entries(ROUND).filter(([id, { is, of = id }]) => [is].flat().includes(stateOf(of, now))).map(([id, { kind, miles, of = id }]) => ({ place: SUBJECTS[of].place, kind, miles }));
+export const patchesOn = (now: When): { place: string; kind: Patch['kind']; miles: number; by?: readonly [number, number] }[] =>
+  Object.entries(ROUND).filter(([id, { is, of = id }]) => [is].flat().includes(stateOf(of, now))).map(([id, { kind, miles, by, of = id }]) => ({ place: SUBJECTS[of].place, kind, miles, ...(by && { by }) }));

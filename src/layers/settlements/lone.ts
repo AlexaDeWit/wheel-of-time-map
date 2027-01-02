@@ -13,6 +13,7 @@ import { floorsOf, onFloor, standing } from './dress';
 import { dumaisWells } from './fields-of-battle';
 import { greenMansGarden } from './green-mans-garden';
 import { LONE } from './lone-places';
+import { merrilor } from './merrilor';
 import { sistersCamp } from './sisters-camps';
 import type { Builder, P2, Street } from './plan';
 import { hashText } from './random';
@@ -64,6 +65,7 @@ export function* lone(b: Builder, place: string): Generator<void, Found> {
   if (place === 'river-kings') return yield* kings(b);
   if (place === 'dumais-wells') return yield* dumaisWells(b);
   if (place.startsWith('rebel-') || place === 'salidar-camp') return yield* sistersCamp(b, place);
+  if (place === 'field-of-merrilor') return yield* merrilor(b);
   if (place === 'eye-of-the-world') return yield* greenMansGarden(b);
   for (const [k, [id, ...spot]] of stands.entries()) {
     yield;

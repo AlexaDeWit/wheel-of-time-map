@@ -10,6 +10,7 @@ import { emondsField } from './emonds-field';
 import { natrinsBarrow } from './natrins-barrow';
 import { eyeOfTheWorld } from './eye-of-the-world';
 import { rebelLake } from './rebel-lake';
+import { merrilor } from './merrilor';
 import { rhuidean } from './rhuidean';
 
 /** What a form is asked at one point, and answers in place. */
@@ -39,7 +40,7 @@ export interface Basin {
   levelFt: number; bedFt: number;
   full(state: State): boolean;
 }
-export const FORMS: Record<string, Form> = { rhuidean, 'emonds-field': emondsField, 'natrins-barrow': natrinsBarrow, 'eye-of-the-world': eyeOfTheWorld, 'rebel-lake': rebelLake };
+export const FORMS: Record<string, Form> = { rhuidean, 'emonds-field': emondsField, 'natrins-barrow': natrinsBarrow, 'eye-of-the-world': eyeOfTheWorld, 'rebel-lake': rebelLake, 'field-of-merrilor': merrilor };
 
 /** A form on the map, in miles, as a worker can be told of it. */
 export interface Shaped { place: string; x: number; y: number; baseFt: number; state: State }

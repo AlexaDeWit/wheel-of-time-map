@@ -42,11 +42,11 @@ export const LONE: Readonly<Record<string, Lone>> = {
   'tear-portal-stones': { radius: 160, stands: [['portal-stone-tear', 0, 0, 0]] },
   // On the lower slope that looks down into Rhuidean's valley (TSR 23). The place itself is the mountain's top.
   chaendaer: { radius: 150, from: [12000, 4000], stands: [['portal-stone-chaendaer', 0, 0, -1.4]] },
-  // Along the north side of the field (ToM 56).
-  // Egwene's crystal is on the slopes south-west of it (AMoL 37). How far off is a guess.
-  'field-of-merrilor': { radius: 1900, from: [3600, -9000], stands: [['merrilor-fortress', 0, 0, 0], ['egwene-crystal', -1500, 1700, 0.4]] },
   // By itself on its ridge (TGS 37): src/core/reshape/natrins-barrow.ts.
   'natrins-barrow': { radius: 260, stands: [['natrins-barrow-palace', 0, 0, 0]] },
+  // Two miles and more across, with Polov Heights beyond the river. What stands on it, and when, is in merrilor.ts, which measures
+  // from the place itself; this is the middle of it all.
+  'field-of-merrilor': { radius: 18_000, from: [-7000, -8500], stands: [], visit: 'Stand on the field' },
   'coremanda-arch': { radius: 130, stands: [['coremanda-arch', 0, 0, 0.5]] },
   'mountains-of-mist-ruins': { radius: 200, stands: [['mountains-of-mist-remains', 0, 0, 0.3]] },
   'shiotan-queen': { radius: 160, stands: [['shiotan-queen', 0, 0, 0]] },

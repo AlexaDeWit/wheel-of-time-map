@@ -29,7 +29,7 @@ const layer: Layer = {
     if (!to.dead) to.mild = as.mild;
     for (const k of KEYS) as[k] = towards(as[k], to[k], by);
     const now = patchesOn(story.now);
-    for (const { place, kind, miles } of now) if (!patches.has(place + kind)) { const at = ctx.world.places.find((p) => p.id === place); if (at) patches.set(place + kind, { pos: at.pos, kind, miles: 0, full: miles }); }
+    for (const { place, kind, miles, by: [east, north] = [0, 0] } of now) if (!patches.has(place + kind)) { const at = ctx.world.places.find((p) => p.id === place); if (at) patches.set(place + kind, { pos: [at.pos[0] + east, at.pos[1] + north], kind, miles: 0, full: miles }); }
     for (const [id, p] of patches) { p.miles = towards(p.miles, now.some((n) => n.place + n.kind === id) ? p.full : 0, by * p.full); if (!p.miles) patches.delete(id); }
     const here = setWeather(as, ctx.space.origin, ctx.flight.pos, [...patches.values()]), u = ctx.style.uniforms as Partial<Record<string, { value: number }>>;
     // Each time it starts to rain, it starts with a shower.
