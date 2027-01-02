@@ -82,7 +82,7 @@ describe('elevFt()', () => {
       // On a phone that shows 672 pixels a mile from a mile away.
       expect((gap / 6000) * 672 / Math.hypot(dx, dy, 0.05), `${x}, ${y}`).toBeLessThan(px);
     }
-  }, 30_000);
+  });
 });
 
 describe('the ground under Tar Valon', () => {

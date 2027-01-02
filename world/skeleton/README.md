@@ -8,6 +8,7 @@ python3 tools/solve/solve.py        # -> places.solved.json, solve-report.md (ab
 python3 tools/solve/skeleton.py     # -> geometry, places, lines, regions, meta
 python3 tools/solve/coasts.py       # -> coasts.json: the coasts in detail (about three minutes)
 python3 tools/globe/layout.py       # -> globe.json, globe-report.md: the same world on a sphere
+python3 tools/solve/plates.py       # -> isles.json: small islands of the open sea (seconds)
 ```
 
 To move only some places after new research, keep the rest where they are:
@@ -23,6 +24,7 @@ python3 tools/solve/solve.py --pin world/skeleton/places.solved.json --free baer
 | `tools/solve/speeds.json` | how many miles a day of travel is |
 | `tools/solve/banks.json` | which bank of its river a town stands on, and where the books say so. The checks hold both this skeleton and the baked world to it |
 | `tools/solve/shapes.json` | stand-ins for seas and for countries with no outline |
+| `tools/solve/plates.py` | the plates under the sea and the chains of small invented islands |
 | `tools/solve/design.py` | hand-drawn coasts, ranges, rivers, ground cover, hand moves with reasons, and invented details (`FILLS`) |
 
 - `x` runs from -16,950 to 4,950, so that no continent is cut by the seam.
