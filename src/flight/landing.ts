@@ -1,12 +1,12 @@
 // Going down to stand in a street, and up again.
 import { FEET_PER_MILE, type Ctx, type Place, type XY } from '../contracts';
-import { footprints, isBlocked, isBuilt, planned, plans, standingSpot, type Spot } from '../layers/settlements/footprint';
+import { footprints, isBuilt, planned, standingSpot, type Spot } from '../layers/settlements/footprint';
 import { CAMPS } from '../layers/settlements/camps';
 import { LONE } from '../layers/settlements/lone-places';
 import { isTown, radiusFt } from '../layers/settlements/size';
 import { isNamed } from '../story/changes';
 import { story } from '../story/date';
-import { AFOOT, type Rig } from './rig';
+import type { Rig } from './rig';
 import { clamp, RAD } from './view';
 
 const TOWNS = new Set(['city', 'town', 'village', 'farm', 'fortress', 'stedding']);
@@ -30,9 +30,6 @@ interface Wait { asked: XY; town: Place; there: boolean; left: number; askIn: nu
 export class Landing {
   private from = 1.2;   // height in miles to go back up to
   private wait: Wait | null = null;
-  private walking = false;
-  /** The plans that had come in when it last looked whether somebody stands in a house. */
-  private seen = 0;
 
   constructor(private readonly ctx: Ctx, private readonly rig: Rig) {}
 
@@ -77,7 +74,7 @@ export class Landing {
 
   /** `idle` is true while no hand is on the controls. */
   update(dt: number, idle: boolean) {
-    const { rig, wait } = this;
+    const { wait } = this;
     if (wait?.there) {
       if (!this.isOver(wait.town)) { this.cancel(); return; }
       wait.left -= dt;
@@ -89,14 +86,6 @@ export class Landing {
       this.wait = null;
       void this.down(goal, this.spotFor(goal)).then(wait.done);
       return;
-    }
-    // Someone who came down through a roof steps out into the street, and so does someone round whom a house has been built.
-    if (rig.clear >= AFOOT || this.seen !== plans.times) this.walking = false;
-    if (rig.clear < AFOOT && idle && !rig.travelling && !this.walking && !rig.within) {
-      this.walking = true;
-      this.seen = plans.times;
-      const out = isBlocked(rig.pos) ? rig.openNear(rig.pos, ASIDE / 2) : null;
-      if (out) void rig.flyTo(out, { land: rig.outlook(out, rig.heading), seconds: 0.8 });
     }
   }
 

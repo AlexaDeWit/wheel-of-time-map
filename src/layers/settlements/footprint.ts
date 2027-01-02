@@ -14,9 +14,7 @@ interface Ways { spot(p: XY): (Spot & { miles: number }) | null; blocked(p: XY):
 /** Where people can walk in a town or a stretch of country, in feet from `pos`. Each laying out makes a new one. */
 export interface Streets { place: Place; pos: XY; /** Feet to the last house. */ reach: number; walkable: Walkable }
 const ways = new Map<string, Ways>();
-export function setWays(id: string, w: Ways | null) { if (w) { ways.set(id, w); plans.times++; } else ways.delete(id); }
-/** Goes up with each plan of a town that comes in. */
-export const plans = { times: 0 };
+export function setWays(id: string, w: Ways | null) { if (w) ways.set(id, w); else ways.delete(id); }
 /** The towns that get built at all, once that is known. */
 export const planned: { ids: Set<string> | null } = { ids: null };
 /** Can one stand in the streets of this town now, with its houses round one? */
