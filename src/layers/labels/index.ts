@@ -4,6 +4,9 @@ import { Vector3 } from 'three/webgpu';
 import { FEET_PER_MILE, type Ctx, type Layer, type XY } from '../../contracts';
 import { isWater, lapDelta, reachOf, sureOfPosition, type Feature } from '../ui/feature';
 import { openFeature, openScene } from '../ui/open';
+import { onDoors, waysIn, type Front, type WayIn } from '../../core/doors';
+import { houses, outOf, type House } from '../../core/rooms';
+import { insideAt } from '../ui/inside';
 import { bent, globe } from '../../core/globe';
 import { standingFt } from '../../core/ground';
 import { floorFt } from '../../core/hollows';
@@ -24,9 +27,13 @@ interface Item {
   close?: Close;
   /** The mark of a scene, shown once the story has come to it. */
   scene?: Scene;
+  /** A way into a building or a cave, and how high over the sea its sill is. */
+  way?: WayIn; ft?: () => number;
   text: string; cls: string; fontPx: number; spacing: number;
   width: number;                       // of the text at fontPx, 0 until measured
   el?: HTMLElement; label?: HTMLElement; raised?: number;
+  /** There is something to go into at this place. */
+  opens?: boolean;
   on: boolean; offAt: number;
   // The last projection
   x: number; y: number; miles: number; angle: number; scale: number; lift: number;
@@ -83,11 +90,45 @@ function build(): Item[] {
   ];
 }
 
+/** The ways in by now, by building: towns lay out their houses as one comes near. One name for each, over the door that is nearest. */
+const ways = new Map<House | WayIn, Item>();
+/** How far off a door is named, in feet. */
+const DOOR_REACH = 4200;
+function findDoors() {
+  const { places, meta } = ctx.world, lap = meta.xMax - meta.xMin, list = new Map(waysIn().map((w) => [w.id, w])), now = new Set<House | WayIn>();
+  const name = (key: House | WayIn, w: WayIn, pos: XY, up: number, ft: () => number) => {
+    now.add(key);
+    const old = ways.get(key);
+    if (old?.way === w) { old.pos = pos; old.ft = ft; old.close!.up = up; return; }
+    const data = places.find((p) => p.id === w.place);
+    if (data) ways.set(key, make({ kind: 'place', data }, pos, 'place close way', 14, { way: w, ft, text: w.name, close: { name: w.name, x: 0, z: 0, up, reach: DOOR_REACH } }));
+  };
+  for (const house of houses) {
+    const w = list.get(house.id);
+    if (!w?.fronts.length) continue;
+    let front: Front = w.fronts[0], pos = front.at, least = Infinity, at2: XY = house.pos;
+    for (const f of w.fronts) { const p = outOf({ house }, f.at[0], f.at[2]), far = Math.hypot(lapDelta(ctx.flight.pos[0], p[0], lap), p[1] - ctx.flight.pos[1]); if (far < least - 1e-9) { least = far; front = f; pos = f.at; at2 = p; } }
+    name(house, w, at2, front.h + 3, () => house.elevFt() + pos[1]);
+  }
+  for (const w of list.values()) if (w.mouth) name(w, w, w.mouth.pos, 0, w.mouth.elevFt);
+  for (const key of ways.keys()) if (!now.has(key)) ways.delete(key); // `live` lets go of its name when it has faded
+}
+/** Puts the door mark by the names of places with something to go into. */
+function markPlaces() {
+  for (const it of items) {
+    if (it.of.kind !== 'place' || it.close) continue;
+    const opens = insideAt(ctx, it.of.data).length > 0;
+    if (opens === !!it.opens) continue;
+    it.opens = opens; it.width = 0;
+    it.label?.classList.toggle('door', opens);
+  }
+}
+
 /** Never NaN, which would leave a name stuck in the corner of the screen. */
 const groundFt = (p: XY) => floorFt(p, ctx.terrain.elevFt(p) || 0);
 
 /** The height of what a name belongs to. Over a hole deeper than the sea it stays level with the rim. */
-const nameFt = (it: Item) => { const ft = groundFt(it.pos) + (it.scene?.on ?? 0); return ft > 0 || it.of.kind !== 'place' ? ft : Math.max(0, it.of.data.elevFt); };
+const nameFt = (it: Item) => { if (it.ft) return it.ft(); const ft = groundFt(it.pos) + (it.scene?.on ?? 0); return ft > 0 || it.of.kind !== 'place' ? ft : Math.max(0, it.of.data.elevFt); };
 
 /** Works out where an item is on screen. False if it is behind the camera or well off the edge. */
 function project(it: Item): boolean {
@@ -141,18 +182,21 @@ function measure(it: Item) {
   const font = getComputedStyle(document.documentElement).getPropertyValue('--label-font') || 'sans-serif';
   pen.font = `600 ${it.fontPx}px ${font}`;
   const land = it.of.kind === 'region' && !isWater(it.of.data.type); // drawn in capitals
-  it.width = pen.measureText(land ? it.text.toUpperCase() : it.text).width + it.text.length * it.spacing * it.fontPx;
+  it.width = pen.measureText(land ? it.text.toUpperCase() : it.text).width + it.text.length * it.spacing * it.fontPx + (it.way || it.opens ? 1.07 * it.fontPx : 0);
 }
 
 function solve(altitude: number) {
   const ground = ((standingFt(ctx.terrain, ctx.flight.pos) || 0) / FEET_PER_MILE) * ctx.space.exaggeration, nearby = footReach(altitude - ground);
   const found: Candidate<Item>[] = [], [cx, cy] = ctx.flight.pos, lap = ctx.world.meta.xMax - ctx.world.meta.xMin;
-  for (const it of items) {
+  findDoors();
+  const doors = [...ways.values()], entered = new Set(doors.map((d) => d.text));
+  for (const it of [...items, ...doors]) {
+    if (it.close && !it.way && entered.has(it.text)) continue; // its door has the name
     if (it.of.kind === 'place' && (!isNamed(it.of.data.id, story.now) || (it.close && !isHere(it.close, story.now)) || (it.scene && !isTold(it.scene, story.now)))) continue;
     const mine = isPicked(it);
     let rank: number;
     // The flat distance is cheap and rules most items out before anything asks for the ground height.
-    if (nearby < Infinity ? it.of.kind === 'region' : it.close) continue;
+    if (nearby < Infinity ? it.of.kind === 'region' : it.close && !it.way) continue;
     const most = it.close ? it.close.reach / FEET_PER_MILE : Math.min(nearby, it.of.kind === 'region' ? 500 + altitude * 9 : reachMiles(it.importance, altitude) * (it.of.kind === 'line' ? 0.6 : 1));
     if (!mine && Math.hypot(lapDelta(cx, it.pos[0], lap), it.pos[1] - cy) > most) continue;
     if (!project(it)) continue;
@@ -199,6 +243,7 @@ function attach(it: Item) {
     it.el.className = `map-label ${it.cls}`;
     it.label = document.createElement('span');
     it.label.textContent = it.text;
+    if (it.way || it.opens) it.label.classList.add('door');
     it.label.style.fontSize = `${it.fontPx}px`;
     if (it.spacing) it.label.style.letterSpacing = `${it.spacing}em`;
     it.el.append(it.label);
@@ -243,7 +288,7 @@ function listenForTaps() {
   }, { signal });
 }
 
-const forgetWidths = () => { for (const it of items) it.width = 0; };
+const forgetWidths = () => { for (const it of [...items, ...ways.values()]) it.width = 0; };
 
 const labels: Layer = {
   name: 'labels',
@@ -253,7 +298,8 @@ const labels: Layer = {
     ctx.ui.prepend(box);
     items = build();
     listenForTaps();
-    stops = [ctx.bus.on('select', ({ placeId }) => {
+    markPlaces();
+    stops = [onDoors(markPlaces), story.on((_, settled) => { if (settled) markPlaces(); }), ctx.bus.on('select', ({ placeId }) => {
       picked = placeId;
       for (const it of live) it.el!.classList.toggle('picked', isPicked(it));
     })];
@@ -296,6 +342,7 @@ const labels: Layer = {
     for (const s of stops) s();
     for (const it of items) it.el?.remove();
     items = [];
+    ways.clear();
     live = new Set();
     box.remove();
   },

@@ -30,6 +30,7 @@ function faced(g: BufferGeometry, style: StylePack, face: CavernFace['face']): M
 
 const eye: PlacedLandmark = {
   id: 'eye-of-the-world', placeId: 'eye-of-the-world', sizeFt: 1_100, isGround: true, dated: ['eye-pool'],
+  mouths: [{ id: 'eye-corridor', name: 'The way down to the Eye', x: 0, z: ARCH_Z, up: 16 }],
   *build(level, style, rich = false, now) {
     const out = new Group(), inside = new Group();
     if (level) return out;

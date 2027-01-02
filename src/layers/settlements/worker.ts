@@ -14,7 +14,7 @@ port.onmessage = ({ data }) => {
 };
 /** Works for a few milliseconds, then looks for messages. The street in front of someone comes before a whole town. */
 turn.port1.onmessage = () => {
-  const [n, job] = [...todo].find(([, { order }]) => order.close || order.rooms) ?? [...todo][0] ?? [];
+  const [n, job] = [...todo].find(([, { order }]) => order.close || order.rooms || 'doors' in order) ?? [...todo][0] ?? [];
   if (n === undefined || !job) { awake = false; return; }
   try {
     for (const until = performance.now() + 8; performance.now() < until;) {

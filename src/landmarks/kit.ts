@@ -27,6 +27,8 @@ export interface PlacedLandmark extends Landmark {
   levelOverFt?: number;
   /** Buildings of a kit that stand in it and have an `inside`: docs/ROOMS.md. */
   rooms?: readonly LandmarkRooms[];
+  /** Caves that one can walk into, in feet in the model's own axes, `up` over the ground there to the top of the opening. */
+  mouths?: readonly { id: string; name: string; x: number; z: number; up: number }[];
   /** Terraces and quays of its own, far over the ground, that one can stand on. */
   decks?: readonly Deck[];
   /** span: moves to the nearest river, x running across it. face: turns so that -x looks at the river. */

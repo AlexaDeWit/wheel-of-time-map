@@ -1,4 +1,5 @@
 // Search by name. The books' names are hard to spell, so near misses count.
+import type { WayIn } from '../../core/doors';
 import { typeName, type Feature } from './feature';
 
 /** Lower case, no accents, no apostrophes, and hyphens as spaces: "al'Thor" and "althor" are the same. */
@@ -20,13 +21,15 @@ export function editsToPrefix(q: string, word: string): number {
   return Math.min(...row);
 }
 
-export interface Entry { feature: Feature; names: string[]; type: string }
-export interface Match { feature: Feature; /** Set when an alias matched, not the name. */ alias?: string }
+export interface Entry { feature: Feature; /** A building or cave within it that one can go into, and that the names are of. */ way?: WayIn; names: string[]; type: string }
+export interface Match { feature: Feature; way?: WayIn; /** Set when an alias matched, not the name. */ alias?: string }
 
 export const indexOf = (features: Feature[]): Entry[] => features.map((feature) => ({
   feature, type: plain(typeName(feature.data.type)),
   names: [feature.data.name, ...(feature.kind === 'place' ? feature.data.aliases : [])].map((n) => plain(n).replace(/^the /, '')),
 }));
+
+export const entryOf = (feature: Feature, way: WayIn): Entry => ({ feature, way, type: '', names: [plain(way.name).replace(/^the /, '')] });
 
 /** Lower is better. */
 function score(q: string, name: string): number {
@@ -54,7 +57,7 @@ export function find(index: Entry[], query: string, most = 30): Match[] {
     if (q.length >= 4 && e.type.startsWith(q)) best = Math.min(best, 3.8); // "stedding" lists them all
     if (best === Infinity) return [];
     const alias = which > 0 && e.feature.kind === 'place' ? e.feature.data.aliases[which - 1] : undefined;
-    return [{ feature: e.feature, alias, best }];
+    return [{ feature: e.feature, way: e.way, alias: e.way ? undefined : alias, best }];
   }).sort((a, b) => a.best - b.best || a.feature.data.importance - b.feature.data.importance || a.feature.data.name.localeCompare(b.feature.data.name))
-    .slice(0, most).map(({ feature, alias }) => ({ feature, alias }));
+    .slice(0, most).map(({ feature, way, alias }) => ({ feature, alias, ...(way && { way }) }));
 }

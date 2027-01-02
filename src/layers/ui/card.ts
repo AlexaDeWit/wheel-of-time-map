@@ -6,6 +6,7 @@ import { capital, subtitle, type Feature } from './feature';
 import { goTo, hasStreets, visitOf } from './goto';
 import { CAMPS } from '../settlements/camps';
 import { newsOf } from './news';
+import { stepInside } from './inside';
 import { goneOf, mayTell } from '../../story/changes';
 import { story } from '../../story/date';
 import { statusOf } from '../../story/towns';
@@ -78,6 +79,7 @@ export function drawCard(ctx: Ctx, f: Feature, close: () => void): HTMLElement[]
         // The card goes, so that it doesn't hide the street.
         place && !gone && hasStreets(f) && h('button', { class: 'main', onclick: () => { close(); void ctx.flight.land(place.pos); } },
           place.type === 'stedding' ? 'Stand among the trees' : place.type === 'farm' ? 'Stand in the farmyard' : place.id in CAMPS ? 'Stand by the fires' : visitOf(place.id) ?? 'Stand in the streets')),
+      place && !gone && stepInside(ctx, place, close),
       place && place.aliases.length > 0 && h('p', { class: 'quiet' }, `Also called ${place.aliases.join(', ')}.`),
       gone && block(gone.basis, HEADINGS[gone.basis], h('p', {}, gone.what!), !!gone.why && h('p', { class: 'quiet' }, gone.why), sources(gone.src)),
       block(basis ?? 'unsorted', `${gone ? 'Before that. ' : ''}${basis ? HEADINGS[basis] : 'What we know'}`,

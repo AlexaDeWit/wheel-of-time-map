@@ -3,8 +3,11 @@
 // by, close.ts has the kit build it in full.
 import type { Place } from '../../contracts';
 import { allKits, kitOf } from '../../kits/found';
-import type { CultureKit, House, Placed, Plot, Quarter } from '../../kits/format';
+import type { Building, CultureKit, House, Placed, Plot, Quarter } from '../../kits/format';
 import { plotFor, raiseBuilding, raiseHouse } from '../../kits/plots';
+import { wayInto } from '../../kits/rooms-drawn';
+import type { Inside } from '../../kits/rooms';
+import type { WayIn } from '../../core/doors';
 import { burnt } from '../../kits/burnt';
 import { scrawl } from '../../kits/scrawl';
 import { BLUE, BRICK, TILE } from '../../kits/tar-valon/mats';
@@ -150,6 +153,20 @@ export function floorsOf(id: string): Placed[] {
 /** Flat, broad and on the ground. */
 export const onFloor = (p: Placed): boolean => p.up < 0.9 && (p.shape.endsWith('yard') || p.shape === 'strip' || p.shape.endsWith(':box') && p.h < 1.2 && p.w * p.d > 330 && /^(road|leaf|metal)/.test(p.mat));
 
+/** Has it burned, by itself or with its town? */
+const fateOf = (it: Building, now?: When) => (it.place && !isDated(it.id) ? burnsWith(it.id, it.place, now, seeded(hashText(it.id))()) : null);
+/** Every building with rooms that are there to walk into at a date. */
+export function* waysInto(now: When): Generator<void, WayIn[]> {
+  const list: WayIn[] = [];
+  for (const kit of allKits) for (const it of kit.buildings) {
+    if (!it.inside || ['gone', 'burnt'].includes(stateOf(it.id, now)) || fateOf(it, now)) continue;
+    const way = wayInto(kit, it as typeof it & { inside: Inside }, now);
+    if (way) list.push(way);
+    yield;
+  }
+  return list;
+}
+
 /** A named building as it stands at a date, for `Builder.build()`. Its yards are left out: a flat sheet would part from a slope, so towns lay their own. */
 export function standing(id: string, now?: When): Placed[] {
   const is = stateOf(id, now);
@@ -162,7 +179,7 @@ export function standing(id: string, now?: When): Placed[] {
       parts = parts.filter((p) => p.z > (moat.back ?? -Infinity) && !MADE.test(p.shape) && !(p.shape.endsWith('strip') && p.z + p.d / 2 > moat.far + 1) && !(p.shape.endsWith('strip') && p.z - p.d / 2 < moat.near - 1)).map((p) => ({ ...p, z: p.z - middle, up: p.up - moat.deep }));
     }
     // It shares its town's fate, unless the story says something of its own about it.
-    const fate = it.place && !isDated(id) ? burnsWith(id, it.place, now, seeded(hashText(id))()) : null;
+    const fate = fateOf(it, now);
     if (is === 'burnt' || fate) return burnt(parts, undefined, fate?.walls ? 0.8 : 0);
     return it.inside && parts.length ? [...parts, { shape: 'block', mat: 'stone', use: Use.Wall, x: 0, z: 0, turn: 0, w: 0, h: 0, d: 0, up: 0, shade: 1, order: 0, rooms: id }] : parts; // its rooms, for Builder.build
   }

@@ -11,6 +11,8 @@ import { Raise, type Building, type CultureKit, type Placed } from './format';
 import { chance, Model } from './model';
 import { groinPieces } from './groins';
 import { ceilingAt, inBox, Rooms, spell, type Box, type Door, type Finish, type Inside, type Plan, type Room, type Span, type Stairs, type Window } from './rooms';
+import { HIGH_SILL } from '../core/rooms';
+import type { Front, WayIn } from '../core/doors';
 import { START, type When } from '../story/when';
 import { Use } from '../layers/settlements/basics';
 import { scrawl } from './scrawl';
@@ -458,6 +460,15 @@ export function* drawRooms(kit: CultureKit, { name, inside }: { name: string; in
     gates.push({ leaf: [...[...leaf.values()].map((o) => o.skin(hinge)), ...[...marks.values()].map((o) => ({ ...o.skin(hinge), when: d.leaf?.mark }))], hinge, part, ...(d.stands && { stands: d.stands }), turn: d.turn, at: [d.at[0] - d.out * s, d.y, d.at[1] + d.out * c], w: d.w, h: d.h });
   }
   return { name, skins: [...cloths.values()].map((c) => c.skin()), gates, plan, panes: [...panes.values()].map((c) => c.skin()), shells: [...shells].map(([p, at]) => ({ part: p, at: Float32Array.from(at) })), spell: spell(inside, now) };
+}
+
+/** What the map tells of a building with rooms before anybody is near: its name, its doors on the ground, and the rooms on its list. */
+export function wayInto(kit: CultureKit, { id, name, place, inside }: Building & { inside: Inside }, now: When = START): WayIn | null {
+  if (!place) return null;
+  const r = new Rooms(Raise.from(kit.id, kit.parts, common, 1));
+  inside.build(r, now);
+  const fronts = r.doors.filter((d) => d.out !== undefined && d.y <= HIGH_SILL).map((d): Front => ({ at: [d.at[0] - Math.sin(d.turn) * d.out!, d.y, d.at[1] + Math.cos(d.turn) * d.out!], turn: d.turn, h: d.h }));
+  return { id, name, place, rooms: r.rooms.filter((o) => o.spot).map((o) => o.name), fronts };
 }
 
 /** The building with this id that has an inside, and its kit. */

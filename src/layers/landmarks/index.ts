@@ -5,11 +5,12 @@ import { DoubleSide, NodeMaterial, type BufferGeometry, type Mesh, type Object3D
 import { FEET_PER_MILE, type Ctx, type Layer, type XY } from '../../contracts';
 import { padsOf } from '../../core/pads';
 import type { Pad } from '../../core/pad';
-import { layGround } from '../../core/ground';
+import { layGround, standingFt } from '../../core/ground';
 import { layWays } from '../../core/ways';
 import { forget, wake } from '../../core/motion';
 import { openCave, openDeck, type Cave } from '../../core/caves';
 import { layRooms } from '../../core/rooms';
+import { addCave } from '../../core/doors';
 import { Instances, warm, warmth } from '../../core/shader';
 import { deckUnder, groundData, type Ground, type Part, type PlacedLandmark, type Steps } from '../../landmarks/kit';
 import { stateOf } from '../../story/changes';
@@ -188,16 +189,17 @@ const landmarks: Layer = {
     // A place may name a landmark that nobody has modelled yet. That is normal. Without a name, its id will do.
     const wanted = c.world.places.flatMap((p) => {
       const path = folder(p.landmark ?? p.id);
-      return path in found ? [{ pos: p.pos as XY, path, pad: padsOf(c.world).get(p.landmark ?? p.id) }] : [];
+      return path in found ? [{ id: p.id, pos: p.pos as XY, path, pad: padsOf(c.world).get(p.landmark ?? p.id) }] : [];
     });
     const lap = c.world.meta.xMax - c.world.meta.xMin, rivers = c.world.lines.filter((l) => l.type === 'river');
     const ways: (() => void)[] = [], homes: (() => void)[] = [];
-    all = (await Promise.all(wanted.map(async ({ pos, path, pad }): Promise<Standing[]> => {
+    all = (await Promise.all(wanted.map(async ({ id: place, pos, path, pad }): Promise<Standing[]> => {
       const landmark = (await found[path]()).default, stand = standAt(landmark, pos, rivers, lap);
       if (landmark.ways) ways.push(layWays({ pos: stand.pos, ...landmark.ways }));
       const on = (landmark: Model3D, stand: Stand): Standing => ({ landmark, stand, levelFt: 0, models: [], shown: null, stale: true, want: 2, ahead: 2, miles: Infinity, pad, look: '' });
       const whole = on(landmark, stand);
-      for (const { id, x, y, z, turn, ground } of landmark.rooms ?? []) homes.push(layRooms({ id, pos: modelToWorld(stand, x, z), turn: turn - stand.turn, elevFt: () => baseOf(whole) + y, ground }));
+      for (const { id, x, y, z, turn, ground } of landmark.rooms ?? []) homes.push(layRooms({ id, place, pos: modelToWorld(stand, x, z), turn: turn - stand.turn, elevFt: () => baseOf(whole) + y, ground }));
+      for (const { id, name, x, z, up } of landmark.mouths ?? []) { const at = modelToWorld(stand, x, z); homes.push(addCave({ id, name, place, rooms: [], fronts: [], mouth: { pos: at, elevFt: () => (standingFt(c.terrain, at) || 0) + up } })); }
       return [whole, ...(landmark.parts ?? []).map((part: Part) => on(part, { ...stand, pos: modelToWorld(stand, ...part.at) }))];
     }))).flat();
     day = story.now; // it may have moved while the models loaded

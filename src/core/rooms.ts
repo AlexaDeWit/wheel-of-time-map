@@ -11,6 +11,8 @@ export interface House {
   id: string;
   /** Where x = 0, z = 0 of its recipe is, and how far it is turned, as in Builder.build. */
   pos: XY; turn: number;
+  /** The place on the map whose landmark it belongs to. A town's buildings leave it to their recipe. */
+  place?: string;
   /** Feet across it and from front to back, if it is large: its walls are then nearer than its middle. */
   ground?: readonly [w: number, d: number];
   /** Feet above the sea where its recipe has y = 0. Asked often, as the ground sharpens. */

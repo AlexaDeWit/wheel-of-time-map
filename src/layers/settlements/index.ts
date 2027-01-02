@@ -22,6 +22,7 @@ import { standAt } from '../landmarks/place';
 import { COUNTRY, FLOOR, SEEN, STONES_SEEN, Use } from './basics';
 import type { Neighbour } from './country';
 import { drawer, layRooms } from '../../core/rooms';
+import { setWaysIn } from '../../core/doors';
 import { dropFootprint, setFootprint, setWays } from './footprint';
 import { farmedOf, Tilth } from '../../farmland/tilth';
 import { bareFt, livedIn, suburbs, type Lived } from './lived';
@@ -86,7 +87,7 @@ interface TownState {
 
 const everywhere = (): Box => [-Infinity, -Infinity, Infinity, Infinity], nowhere = (): Box => [Infinity, Infinity, -Infinity, -Infinity];
 
-let ctx: Ctx, pool: Pool, desk: Desk, keys = 0, towns: TownState[] = [], stop: (() => void) | undefined;
+let ctx: Ctx, pool: Pool, desk: Desk, asking: ReturnType<Desk['doors']> | null = null, keys = 0, towns: TownState[] = [], stop: (() => void) | undefined;
 const at = new Vector3(), frustum = new Frustum(), ball = new Sphere();
 
 const models = import.meta.glob<{ default: Landmark }>('../../landmarks/*/index.ts');
@@ -579,12 +580,15 @@ const settlements: Layer = {
     if (island && models['../../landmarks/white-tower/index.ts']) island.level = true;
     desk = new Desk();
     drawer.of = (id, now) => { const by = desk, job = by.rooms(id, now); return { done: () => { by.waits(job); return job.done; }, cancel: () => by.cancel(job) }; };
+    asking = desk.doors(story.now);
     await desk.ready; // null where a worker does the work
     pool = new Pool(c, c.style);
     for (const key of USUAL) pool.kind(key);
     readLines(c);
     const offDate = story.on((now, settled) => {
       if (!settled) return; // time may run past a hundred chapters to get there
+      if (asking) desk.cancel(asking);
+      asking = desk.doors(now);
       for (const t of towns) {
         const look = lookAt(t.place, now);
         if (look === t.look) continue;
@@ -612,6 +616,7 @@ const settlements: Layer = {
   },
   update(f) {
     const { camera, space, quality } = ctx, k = pixels();
+    if (asking && !desk.waits(asking) && asking.done) { setWaysIn(asking.done.doors); asking = null; }
     roam();
     sightOf(camera, frustum);
     for (const t of towns) {

@@ -1,15 +1,18 @@
 // What the page and the worker that draws up towns say to each other.
+import type { WayIn } from '../../core/doors';
 import type { RoomsDrawn } from '../../kits/rooms-drawn';
 import type { CloseNumbers, CloseOrder, Draughtsman, Named, TownNumbers, TownOrder } from './draft';
 
-/** `rooms` is the id of a building in a kit, for what is inside it, and `now` the story's date. */
-export type Order = { town: TownOrder; close?: undefined; rooms?: undefined } | { close: CloseOrder; town?: undefined; rooms?: undefined } | { rooms: string; now: number; town?: undefined; close?: undefined };
+/** `rooms` is the id of a building in a kit, for what is inside it, and `now` the story's date. `doors` is a date too, and asks which buildings one can walk into then. */
+export type Order = { town: TownOrder; close?: undefined; rooms?: undefined } | { close: CloseOrder; town?: undefined; rooms?: undefined } | { rooms: string; now: number; town?: undefined; close?: undefined } | { doors: number; rooms?: undefined; town?: undefined; close?: undefined };
+export interface DoorList { doors: WayIn[] }
 export type ToWorker = { n: number; order: Order } | { cancel: number } | { drop: number };
 export type FromWorker = { n: number; done: unknown } | { n: number; error: string };
 
 /** The steps of an order. A town that this draughtsman doesn't know, because another one laid it out, comes first. */
-export function* carryOut(by: Draughtsman, order: Order, known?: Map<number, TownOrder>): Generator<void, TownNumbers | CloseNumbers | RoomsDrawn> {
+export function* carryOut(by: Draughtsman, order: Order, known?: Map<number, TownOrder>): Generator<void, TownNumbers | CloseNumbers | RoomsDrawn | DoorList> {
   if (order.rooms !== undefined) return yield* by.rooms(order.rooms, order.now);
+  if ('doors' in order) return { doors: yield* by.doors(order.doors) };
   const { town, close } = order;
   if (town) return yield* by.town(town);
   const again = by.has(close.key) ? undefined : known?.get(close.key);

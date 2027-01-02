@@ -1,7 +1,7 @@
 // Hands the drawing of towns to a worker. Where the browser refuses one, or it fails, the page does the same work a
 // little at a time.
 import type { CloseNumbers, CloseOrder, Draughtsman, Named, TownNumbers, TownOrder } from './draft';
-import { carryOut, type FromWorker, type Order, type ToWorker } from './orders';
+import { carryOut, type DoorList, type FromWorker, type Order, type ToWorker } from './orders';
 import { drawable } from '../../kits/geometry';
 import type { RoomsDrawn } from '../../kits/rooms-drawn';
 import { arrive } from './shapes';
@@ -40,6 +40,8 @@ export class Desk {
   close(close: CloseOrder): Job<CloseNumbers> { return this.ask({ close }) as Job<CloseNumbers>; }
   /** What is inside a building of a kit. */
   rooms(id: string, now: number): Job<RoomsDrawn> { return this.ask({ rooms: id, now }) as Job<RoomsDrawn>; }
+  /** Which buildings one can walk into at a date. */
+  doors(now: number): Job<DoorList> { return this.ask({ doors: now }) as Job<DoorList>; }
   private ask(order: Order): Job<unknown> {
     const job: Open = { n: this.count++, order, done: null, steps: null };
     this.open.set(job.n, job);

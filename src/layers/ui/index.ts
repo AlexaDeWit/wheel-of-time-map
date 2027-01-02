@@ -3,7 +3,8 @@ import type { Ctx, Layer, Region } from '../../contracts';
 import { drawCard, drawScene } from './card';
 import { h } from './dom';
 import { featuresOf, inRing, subtitle, type Feature } from './feature';
-import { find, indexOf, type Entry } from './find';
+import { entryOf, find, indexOf, type Entry, type Match } from './find';
+import { allInside } from './inside';
 import { goTo, goToTarget } from './goto';
 import { hours } from './hours';
 import { compareWith, lastSeen, markSeen, names, newsOf, type News } from './news';
@@ -26,7 +27,7 @@ const goneNow = (f: Feature) => (f.kind === 'place' ? goneOf(f.data.id, story.no
 let shownGone: ReturnType<typeof goneNow> = null;
 const named = (f: Feature) => f.kind !== 'place' || isNamed(f.data.id, story.now);
 let since = 0;
-let results: Feature[] = [];
+let results: Match[] = [];
 let active = -1;
 let stop = () => {};
 let untilWhere = 0;
@@ -67,17 +68,29 @@ function visit(f: Feature) {
   openFeature(ctx, f);
   void goTo(ctx, f);
 }
+/** Somewhere to go in: straight there, and in by the door. A cave is left to the visitor's own feet. */
+function pick({ feature, way }: Match) {
+  if (!way) { visit(feature); return; }
+  endSearch();
+  closeCard();
+  void ctx.flight.goInside(way.id);
+}
 function drawResults() {
   const asked = input.value.trim();
-  const matches = asked ? find(index, asked).filter((m) => named(m.feature)) : features.filter((f) => f.kind === 'place' && f.data.importance === 1).slice(0, 12).map((feature) => ({ feature, alias: undefined }));
-  results = matches.map((m) => m.feature);
+  const inside = allInside(ctx).map(({ way, place: data }) => entryOf({ kind: 'place', data }, way));
+  const begin: Match[] = asked ? [] : features.filter((f) => f.kind === 'place' && f.data.importance === 1).slice(0, 12).map((feature) => ({ feature }));
+  const open: Match[] = asked ? [] : inside.map(({ feature, way }) => ({ feature, way }));
+  const matches = asked ? find([...index, ...inside], asked).filter((m) => named(m.feature)) : [...open, ...begin];
+  results = matches;
   active = asked && results.length ? 0 : -1;
+  const line = (m: Match, i: number) => h('li', { id: `map-result-${i}`, role: 'option', 'aria-selected': String(i === active), onclick: () => pick(m) },
+    h('span', m.way ? { class: 'door' } : {}, m.way?.name ?? m.feature.data.name),
+    h('span', { class: 'quiet' }, m.way ? `Go inside, in ${m.feature.data.name.replace(/^The /, 'the ')}` : [m.alias && `also ${m.alias}`, subtitle(m.feature, ctx.world)].filter(Boolean).join(' \u00b7 ')));
+  const heading = (text: string) => h('li', { class: 'quiet', role: 'presentation' }, text);
   list.replaceChildren(
-    ...(asked ? [] : [h('li', { class: 'quiet', role: 'presentation' }, 'Good places to begin')]),
-    ...matches.map(({ feature, alias }, i) => h('li', {
-      id: `map-result-${i}`, role: 'option', 'aria-selected': String(i === active), onclick: () => visit(feature),
-    }, h('span', {}, feature.data.name), h('span', { class: 'quiet' }, [alias && `also ${alias}`, subtitle(feature, ctx.world)].filter(Boolean).join(' \u00b7 ')))),
-    ...(asked && !results.length ? [h('li', { class: 'quiet', role: 'presentation' }, 'Nothing by that name. Try fewer letters.')] : []),
+    ...(open.length ? [heading('Doors that are open to you')] : []), ...matches.slice(0, open.length).map(line),
+    ...(asked ? [] : [heading('Good places to begin')]), ...matches.slice(open.length).map((m, i) => line(m, i + open.length)),
+    ...(asked && !results.length ? [heading('Nothing by that name. Try fewer letters.')] : []),
   );
   list.scrollTop = 0;
   mark();
@@ -111,7 +124,7 @@ input.addEventListener('input', () => { if (list.hidden) startSearch(); else dra
 input.addEventListener('keydown', (e) => {
   e.stopPropagation(); // typing never flies the map
   if (e.key === 'Escape') endSearch();
-  else if (e.key === 'Enter') { if (results[active]) visit(results[active]); }
+  else if (e.key === 'Enter') { if (results[active]) pick(results[active]); }
   else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
     e.preventDefault();
     if (results.length) active = (active + (e.key === 'ArrowDown' ? 1 : active < 0 ? 0 : -1) + results.length) % results.length;
@@ -142,6 +155,7 @@ function openNews() {
       older.length > 0 && h('details', {}, h('summary', {}, 'Older news'), h('ul', {}, ...older.map(newsItem))),
       h('h3', {}, 'How to read the map'),
       h('p', {}, 'Where you see a filled dot, we are fairly sure of the spot. A ring means that the place is somewhere about there.'),
+      h('p', {}, h('span', { class: 'door' }, 'A little open door'), ' beside a name means that you can go inside. By the name of a town, it means that some building there is open to you.'),
       h('p', {}, 'The card for a place keeps four kinds of things apart. Some the books tell us, and some we worked out from what they tell. Others we imagined with the help of real history, and the rest we guessed.'),
       h('p', {}, `You are looking at release ${ctx.world.meta.release} of the map.`)),
   );
