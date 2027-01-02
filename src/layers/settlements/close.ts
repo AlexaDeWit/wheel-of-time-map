@@ -12,9 +12,10 @@ import { grownHouse, mended } from './years';
 import { burnt } from '../../kits/burnt';
 import { common } from '../../kits/common';
 import { kitOf } from '../../kits/found';
-import { Raise, type Form } from '../../kits/format';
+import { bigness, Raise, type Form } from '../../kits/format';
 import { behind, type Room } from '../../kits/yards/behind';
 import { cornered } from '../../kits/yards/corner';
+import { opened } from '../../kits/yards/open';
 import { topped } from '../../kits/yards/upper';
 import { parts as yards } from '../../kits/yards/parts';
 import { LIFT, onPosts } from '../../kits/yards/hall';
@@ -77,16 +78,17 @@ export function* closeUp(town: Town, homes: Home[], floored: Floored, { x0, z0, 
         // Many have grown a wing into the yard, or a lean-to along the back.
         const more = yard >= YARD ? added(h.dress, parts, lot, yard, Math.floor(seed * 1e9) + i) : undefined, house = [...parts];
         if (more) { taken = more.taken; parts.push(...more.parts); }
-        if (h.trade && !i) parts.push(...atTheDoor(yards, parts, lot, h.trade, Math.floor(seed * 1e9)));
-        // Last of all, or a wing would take the plaster for its own walls.
-        const top = upper ? topped(house, lot, upper, shade * upper.lit, formOf) : house, own = top.length, all = [...top, ...parts.slice(house.length)];
+        // After the wing, or that would take the plaster for its own walls, and a shop front for its windows.
+        const layers = upper ? topped(house, lot, upper, shade * upper.lit, formOf) : house, shop = h.trade && !i && !h.hall ? opened(layers, lot, h.trade, yards, formOf, Math.floor(seed * 1e9)) : undefined, top = shop?.parts ?? layers;
+        if (h.trade && !i) parts.push(...atTheDoor(yards, house, lot, h.trade, Math.floor(seed * 1e9), shop));
+        const own = top.length, all = [...top, ...parts.slice(house.length)];
         const walls = parts.find((p) => p.as === 'walls')!, roof = parts.find((p) => p.as === 'roof' && p.mat === tiles && !p.shape.endsWith(':gable-wall')), newer = h.hall ? undefined : mended(parts, tiles, seed, i), root = { x, z }, from = { x: h.x - v * s, z: h.z + v * c }, k = h.h / whole;
         const lit = (shade / walls.shade) * (grown.lit?.[0] ?? 1), tone = roof ? (between(0.94, 1.06) * h.tone / roof.shade) * (grown.lit?.[1] ?? 1) : 1;
-        for (const [nth, { as, foot: _, ...p }] of all.entries()) {
-          const big = [p.w, p.h, p.d].sort((a, b) => b - a), on = p.up >= whole - 0.1, roofing = as === 'roof';
-          out.push({ ...p, x: x + p.x * c - p.z * s, z: z + p.x * s + p.z * c, turn: p.turn + h.turn, root, from, seed, shade: p.shade * ((roofing || nth >= own) && p.mat === tiles ? tone * (newer?.at === p.x && roofing ? newer.shade : 1) : p.mat === body ? lit : 1),
-            seen: as ? 0 : Math.min(SEEN, p.seen || Math.sqrt(big[0] * big[1])),
-            far: as === 'walls' ? (top === house ? wall.far : { ...wall.far, h: p.h * k, up: p.up * k }) : roofing ? { h: p.h, up: p.up - whole + h.h, mat: h.roof, shade: h.tone } : { h: on ? p.h : p.h * k, up: on ? p.up - whole + h.h : p.up * k, mat: p.mat, shade: p.shade } });
+        for (let nth = 0; nth < all.length; nth++) { // they were made for this house alone, and a city has too many to copy each
+          const p = all[nth], { as, x: px, z: pz } = p, on = p.up >= whole - 0.1, roofing = as === 'roof';
+          out.push(Object.assign(p, { x: x + px * c - pz * s, z: z + px * s + pz * c, turn: p.turn + h.turn, root, from, seed, shade: p.shade * ((roofing || nth >= own) && p.mat === tiles ? tone * (newer?.at === p.x && roofing ? newer.shade : 1) : p.mat === body ? lit : 1),
+            seen: as ? 0 : Math.min(SEEN, p.seen || bigness(p.w, p.h, p.d)),
+            far: as === 'walls' ? (top === house || p.h === high ? wall.far : { ...wall.far, h: p.h * k, up: p.up * k }) : roofing ? { h: p.h, up: p.up - whole + h.h, mat: h.roof, shade: h.tone } : { h: on ? p.h : p.h * k, up: on ? p.up - whole + h.h : p.up * k, mat: p.mat, shade: p.shade } }));
         }
       } else {
         /** Something on the roof: it stands on the terrace's from afar. */

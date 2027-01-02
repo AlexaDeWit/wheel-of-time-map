@@ -15,6 +15,7 @@ import { GILT } from './free-hand';
 import { ringLamp, runner, sconce, stand, tapestry as hangs } from '../furniture/setting';
 import { DARK, REDSTONE, WHITE } from './mats';
 import { PAIR, SHAFT } from './tower-parts';
+import { household } from './tower-people';
 
 const Q = Math.PI / 2, IRON: Mat = `metal|${Biome.BlastedLands}`, LINEN: Mat = 'sail|white', GREEN: Mat = `stone|${Biome.Grassland}`, IVORY: Mat = `stone|${Biome.Ice}`, PINE: Mat = `wall|${Biome.Beach}`, STRIPED: Mat = 'wall', SILVER: Mat = 'sail|silver', GOLD: Mat = 'sail|gold', NAVY: Mat = 'sail|navy', RED: Mat = 'sail|red', LEAF: Mat = 'sail|green';
 /** The colors of the Ajahs as they are in here, on floors, chairs and walls: Blue, Green, Yellow, Red, White, Gray and Brown. */
@@ -313,7 +314,7 @@ function below(r: Rooms, now: number) {
   // The cells.
   const y = -40; r.room({ id: 'cells', name: 'The cells', part: 'cells', spot: [-22, -40, -Q], x: [-34, 74], z: [-46, -35], y: [y, y + 9.5], floor: rough, walls: rock, ceiling: { ...rock, shade: 0.5 } });
   way(r, -27, -34.5, 0, y, 7, 8.4);
-  const c = r.on('cells'); for (const x of [-4, 24, 52]) sconce(r, c, x, -35, TO.front, y, 6.4, 1.6); for (const x of [-22, 37, 64]) c.from(x, 0, -46, TO.back).put('door', DARK, 0, 0, 0, { size: [4, 7.4, undefined], shade: 0.7 }); for (const x of [-26, 10]) c.put('stool', 'wood', x, 0, -37); c.put('round-table', 'wood', 7, 0, -37.2, { size: [2.4, 2.4, 2.4], shade: 0.8 });
+  const c = r.on('cells'); for (const x of [-4, 24, 52]) sconce(r, c, x, -35, TO.front, y, 6.4, 1.6); for (const x of [-22, 37, 64]) c.from(x, 0, -46, TO.back).put('door', DARK, 0, 0, 0, { size: [4, 7.4, undefined], shade: 0.7 }); c.put('stool', 'wood', -26, 0, -37); c.put('long-bench', 'wood', 19, 0, -36.2, { shade: 0.85 }).put('round-table', 'wood', 13.6, 0, -36.8, { size: [2.4, 2.4, 2.4], shade: 0.8 }); lampOn(r, c, 13.6, 2.4, -36.8, y, 0.8);
   for (const [i, x] of [2, 20].entries()) {
     const id = `cell-${i + 1}`; r.room({ id, name: 'A cell', part: 'cells', x: [x - 4.6, x + 4.6], z: [-57, -46.6], y: [y, y + 8.6], floor: rough, walls: rock, ceiling: { ...rock, shade: 0.5 } }); r.door({ at: [x, -46.3], turn: 0, w: 8, h: 8, y, mat: 'stone', shade: 0.65 });
     const o = r.on(id), gone = i === 1 && now >= MELTED; for (const t of [-1, 1]) o.put(gone ? 'melted-bars' : 'cell-bars', IRON, x + t * 2.7, 0, -46.3, { size: [2.6, 8, undefined], shade: 1.2, turn: t > 0 ? 0 : Math.PI });
@@ -361,9 +362,10 @@ export const inside: Inside = {
     { what: 'Far below the ground three arches of silver touch on a silver ring, each just high enough to walk under, and the light between them flickers. This is where a novice is tested for Accepted.', basis: 'book', src: book('TGH', 23) },
     { what: 'In the bedrock under the Tower an oval ring balances on its narrow end with nothing to hold it up, and its colours never stay the same. Whoever wants the shawl has to step through it.', basis: 'book', src: book('NS', 9) },
     { what: 'Leane Sharif’s cell has iron bars, until the day they melt and run.', basis: 'book', src: book('TGS', 6) },
+    ...household.says,
     { what: 'Corridors and ramps wind up through the Tower in spirals. Ours is one square ramp from the lowest cellar to the Amyrlin’s floor.', basis: 'inferred', src: book('NS', 7, ['TDR', 13], ['TDR', 15]), why: 'People in the books climb them every day, and no book says how many there are or how they join.' },
     { what: 'The Hall lies at the end of the west wing, and its doors face east.', basis: 'inferred', src: book('TGS', 46), why: 'Through the hole in its far wall one sees Dragonmount, which lies west of the city.' },
     { what: 'How the other rooms lie to one another, the colours of carpets and hangings that nobody describes, and the great silver Flame on the Hall’s wall before the raid.', basis: 'guess', why: 'The books name these rooms and never draw a plan. We kept to the floors and the distances that people walk in them. Only the cells differ: in the book each is a cage of its own with room to walk round it, and they lie less deep.' },
   ],
-  build(r, now) { entrance(r); core(r); council(r, now); amyrlin(r, now); accepted(r); mistress(r); novices(r); kitchens(r); below(r, now); },
+  build(r, now) { entrance(r); core(r); council(r, now); amyrlin(r, now); accepted(r); mistress(r); novices(r); kitchens(r); below(r, now); household.build(r, now); },
 };

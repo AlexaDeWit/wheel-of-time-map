@@ -7,6 +7,7 @@ import { B, BONES, FRAMES, measures, type Frame } from './human';
 import { MOVES, gripOf, placeOf, strideOf, walks, type MoveName } from './moves';
 import { MOMENTS, type V } from './rig';
 import type { Skin } from './shape';
+import { alike, meet } from '../kits/flicker';
 
 /** The most triangles that a figure may have, close by, across a street and from afar. */
 const MOST = [10_200, 2400, 500];
@@ -21,6 +22,13 @@ const posed = (skin: Skin, frame: Frame, move: MoveName, i: number): V[] => Arra
   for (let k = 0; k < 4; k++) { const w = skin.shares[c * 4 + k]; if (w) moved(frame, move, i, skin.bones[c * 4 + k], p).forEach((v, j) => (out[j] += v * w)); }
   return out as unknown as V;
 });
+/** Where two cloths of a figure lie in one plane and would flicker, held as a movement has them. Ten times as large as life, as
+ *  meet() leaves out what is small on a building. */
+const fights = (skin: Skin, frame: Frame, move: MoveName, i: number): string[] => {
+  const at = posed(skin, frame, move, i), pos = [...skin.index].flatMap((c) => at[c].map((v) => v * 10)), paint = (k: number) => [...skin.index].map((c) => skin.paint[c * 2 + k]), dye = paint(0), found: string[] = [];
+  meet(pos, alike(paint(1), dye), (s, t, on) => found.push(`${SLOTS[dye[s * 3]] ?? DYES[dye[s * 3] - SLOTS.length]} and ${SLOTS[dye[t * 3]] ?? DYES[dye[t * 3] - SLOTS.length]} at ${on.at.map((v) => (v / 10).toFixed(2))}`));
+  return found;
+};
 const soles = (frame: Frame, move: MoveName, i: number) => ([[B.footL, 1], [B.footR, -1]] as const).map(([b, k]) => {
   const { tall: T, hips } = measures[frame];
   return [-0.03, 0.085].map((z) => moved(frame, move, i, b, [k * hips * T, 0, z * T]));
@@ -83,6 +91,7 @@ describe.each(allFolk.map((f) => [f.id, f] as const))('%s', (id, folk) => {
       expect(off, 'shares of the bones').toBeLessThan(1e-4);
       for (const ink of inks) { const slot = SLOTS[ink]; if (slot && slot !== 'skin' && slot !== 'hair') expect(look.dyes[slot], `the dye of slot ${slot}`).toBeTruthy(); }
       const all = posed(skin, frame, still, 5), low = Math.min(...all.map((p) => p[1]));
+      expect(fights(skin, frame, still, 5).slice(0, 5), `cloths in one plane, level ${level}`).toEqual([]);
       expect(low, 'sinks into the ground').toBeGreaterThan(-0.16 - (look.lift ?? 0) * 1.15);
       return Math.max(...all.map((p) => p[1]));
     });

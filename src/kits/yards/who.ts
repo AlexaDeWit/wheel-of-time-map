@@ -46,4 +46,5 @@ export function waysOf(kit?: string, quarter?: Quarter): Ways {
   }
   return out;
 }
+export const SHOPS_READ: HistorySource = { work: 'Researching the History of Shops in Britain', author: 'Jean Manco', url: 'https://www.buildinghistory.org/buildings/shops.shtml', note: 'Medieval shops had large windows without glass. At night shutters closed them, and by day the lower one could fold down into a counter and the upper one give shelter.' };
 export const READ: HistorySource = { work: 'From Medieval Burgage Plot to 18th-Century Inn: The Development of a Rye Street Corner, in Sussex Archaeological Collections 155', author: 'Andrew Margetts', url: 'https://discovery.ucl.ac.uk/10120393/1/SAC-155-Margetts-Rye%20streetcorner.pdf', note: 'Behind the houses of a small town on its hill lay rubbish pits, a well, fence posts between the plots and garden soil. Later the houses grew rear ranges and outbuildings into that room.' };

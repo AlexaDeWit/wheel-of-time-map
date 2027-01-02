@@ -214,7 +214,7 @@ Cairhien (`src/kits/cairhien/`) proves towers and palaces that go up in steps. `
 - It goes by what the ground shows there: kale and beanpoles where the land draws beds, a chopping block on bare earth. Nothing is in leaf that wouldn't be at the end of a long winter.
 - `wing(kit, parts, plot, yard, seed)` adds a wing or a lean-to to a finished house. It knows none of the peoples. It takes the courses off the house's own back wall, one of its windows and its roof, and lays them over something smaller, at half their size at the least. So name a window part something with `window`, `sash`, `slit`, `lattice`, `shutters` or `vent` in it and a door something with `door`, or a wing can't tell them from brick.
 - A wing keeps clear of the back door, under the ridge and within the yard. `yards.test.ts` tries every house of every kit.
-- **Trades.** `settlements/trades.ts` says who works where: bakers all over a town, smiths and stables on the roads, potters and tanners out at the edge, dyers by the water, stores where goods are unloaded, the town's weigher by its market, the guild hall near that, the Watch by the roads in. `WORK` in `work.ts` says what each trade hangs over its door, keeps in its yard and sets out in front. A new trade is an entry in both, and its tools are parts in `trade-parts.ts`.
+- **Trades.** `settlements/trades.ts` says who works where: bakers all over a town, smiths and stables on the roads, potters and tanners out at the edge, dyers by the water, stores where goods are unloaded, the town's weigher by its market, the guild hall near that, the Watch by the roads in. `WORK` in `work.ts` says what each trade hangs over its door, keeps in its yard and sets out in front. A new trade is an entry in both, and its tools are parts in `trade-parts.ts`. Smiths, bakers, weavers and six others show their work to the street: `opened()` in `open.ts` cuts a front room out of the finished house and lays the facing again round it, and `SHOPS` says what stands inside. It keeps clear of doors and posts, and a house without room for a shop stays as it was. In the gallery they are `yards/yards-shops`.
 - **Wells and washing places.** `settlements/commons.ts` gives a town its water: a well for so many houses, beside the street where there's room, the first of a village on its green, and a tank under a roof to wash in, by the water if there is any. `wells` in `streets/people.ts` says how a people raises a bucket. Villages often use a long pole. Places drawn by hand, such as Emond's Field, set out their own, and so do lands whose streets nobody has looked up yet. Tar Valon has its fountains and Malden its cistern, so they get none. The unnamed villages of the open country get wells, washing places and graveyards by the same rules, and `country.ts` adds them to its `details`. `atWell()` in `townsfolk/rounds.ts` puts people there by day, and knows where the crank and the linen are, so keep the two in step.
 - **Graveyards.** `commons.ts` also lays one just past the last houses and the wall, near a road, and up to five round a city: carved boards in a village, stones behind a wall in a town, and plain mounds in the Borderlands (`bare` in `streets/people.ts`). Places with fewer than twenty houses get none, and neither do those that get no wells. The books mention graveyards and hardly ever say where one is, so the places are ours. `gate` in `things.ts` keeps one open to walkers, and nothing is sown there.
 - **Market halls.** `onPosts()` in `hall.ts` takes one of a people's own houses, lifts it onto posts and puts a bell on the roof. A town whose streets have grown by themselves has one on its chief market, where there's room, and so has every cloth market in a city, and some of a city's other markets too.
@@ -320,7 +320,25 @@ npx vitest run src/kits
 npx vite build && node tools/gallery/look.mjs out/look <kit>/<building> --yaw=30 --back=60 --at=0,8,20
 ```
 
-`look.mjs` takes pictures. `--yaw`, `--pitch` and `--back` take lists for several views, `--at` is the point to look at, `--ruin` takes a state, `--tier=low --size=390x844` is a phone. Look from the door, from the street and from the air, and look at every picture. Then have someone who didn't build it read the facts against the book.
+`look.mjs` takes pictures. `--yaw`, `--pitch` and `--back` take lists for several views, `--at` is the point to look at, `--ruin` takes a state, `--tier=low --size=390x844` is a phone. Then have someone who didn't build it read the facts against the book.
+
+### All round
+
+Nobody knows where a visitor will stand. They walk behind a thing, crouch under it and fly over it, so nothing is done until its maker has looked at it from all round:
+
+```
+npx vite build && node tools/gallery/round.mjs out/round common:well street:cart <kit>/<building>
+node tools/gallery/round.mjs out/round --page people tear/all
+```
+
+`round.mjs` draws one sheet for each model. On it are eight sides at the height of somebody's eyes, the view up from the ground, from right under it, from a roof and from the sky. Large things are also seen from close up, and what one can stand in from its middle. The last row is the simple form, which most visitors see first. It takes anything the gallery shows, a single part (`<kit>:<part>`) or a thing from a street (`street:<thing>`). Look at every picture on the sheet, and ask of each:
+
+- What holds this up? Each part has to touch another that stands, or the ground. A roof needs posts that reach it, a shaft a cart, a sign an arm.
+- Does the sky show where it shouldn't, between boards or under a ridge?
+- Has it a back, an underside and ends?
+- Would it work? A door needs room to open, a crank a hand's height, a wheel an axle.
+
+Put the sheet in front of you again after every change, and say in the pull request that you looked. Rooms have a tool of their own: see [ROOMS.md](ROOMS.md).
 
 ### No holes
 

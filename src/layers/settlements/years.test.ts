@@ -55,7 +55,7 @@ describe.each([['caemlyn', 'city', 'andoran'], ['chachin', 'city', 'kandori'], [
   });
 });
 it('draws upper storeys in lighter stuff, out to the same far house', () => {
-  const town = made('caemlyn', 'city', 'andoran'), rows = town.homes.filter((h) => h.count > 2 && h.dress && !h.was).slice(0, 120);
+  const town = made('caemlyn', 'city', 'andoran'), rows = town.homes.filter((h) => h.count > 2 && h.dress && !h.was && !h.trade).slice(0, 120);
   let split = 0;
   for (const h of rows) {
     const by = new Map<object, Part[]>();
