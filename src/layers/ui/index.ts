@@ -31,7 +31,7 @@ let over: Region[] = [];
 
 const { root } = slots;
 const input = h('input', {
-  type: 'text', inputmode: 'search', enterkeyhint: 'go', placeholder: 'Find a place', 'aria-label': 'Search for a place', autocomplete: 'off',
+  type: 'text', inputmode: 'search', enterkeyhint: 'go', placeholder: 'Search', 'aria-label': 'Search for a place', autocomplete: 'off',
   autocorrect: 'off', spellcheck: 'false', role: 'combobox', 'aria-expanded': 'false', 'aria-controls': 'map-results', 'aria-autocomplete': 'list',
 });
 const clear = h('button', { class: 'icon', 'aria-label': 'Close search', hidden: true, onclick: () => endSearch() }, '\u2715');
