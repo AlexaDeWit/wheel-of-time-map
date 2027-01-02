@@ -112,8 +112,8 @@ function grow(c: Patch) {
   };
   c.stale = false;
   c.elev = ctx.terrain.elevFt(mid);
-  const all = standingIn(fields, c.plot, c.i, c.j, worked, c.tall).filter((s) => tilled(s) && free([s.x, s.y], 7)), need = Math.ceil(all.length / HELD);
-  const beasts = all.filter((s) => (BEASTS as readonly string[]).includes(s.kind));
+  const found = standingIn(fields, c.plot, c.i, c.j, worked, c.tall).filter((s) => tilled(s) && free([s.x, s.y], 7)), isBeast = (s: { kind: string }) => (BEASTS as readonly string[]).includes(s.kind), beasts = found.filter(isBeast);
+  const all = found.filter((s) => !isBeast(s)), need = Math.ceil(all.length / HELD);
   if (beasts.length) herds.set(keyOf(c), beasts.map(({ kind, x, y, turn, size, seed }) => ({ kind: kind as Beast, x, y, ft: ctx.terrain.elevFt([x, y]), turn, size, seed }))); else herds.delete(keyOf(c));
   while (c.slots.length > need) pool.give(c.slots.pop()!);
   while (c.slots.length < need) { const slot = pool.take(); if (slot < 0) break; c.slots.push(slot); }

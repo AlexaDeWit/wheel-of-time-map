@@ -249,7 +249,8 @@ On the roads a second layer, `wayfarers.ts`, moves merchants' trains, farm carts
 
 - `homes.ts` lists the herds of places that are laid out by hand: the animal, how many, the ground they keep to, and how often they do what. Add a herd there, never as parts of a layout. Say in the comment what the books tell and what is ours.
 - `mind.ts` is pure and decides what each animal does next. It changes gait only at the end of a round and by way of standing, keeps animals apart and off ground that `free` refuses, and walks them at the pace of their legs.
-- Only the one place near the camera has its herds, and they go again when it is left.
+- `fields.ts` brings the beasts of the fields to life. `src/farmland/herds.ts` says which stand where near the camera, and they graze round those places, inside their own hedges.
+- A herd is there only while the camera is near. Each kind of animal is one `Crowd`, made in a worker, and all are measured from below the camera.
 
 ## Journeys
 

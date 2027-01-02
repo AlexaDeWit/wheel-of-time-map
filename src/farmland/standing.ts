@@ -3,14 +3,14 @@
 import { FEET_PER_MILE, type World } from '../contracts';
 import type { Species } from '../trees/species';
 import type { Herb } from '../trees/herbs';
-import { BEASTS, CROPS, EDGES, LAND_CELL, LANDS, landMap, pick, type Crop, type Edge, type Land } from './crops';
+import { BEASTS, type Beast, CROPS, EDGES, LAND_CELL, LANDS, landMap, pick, type Crop, type Edge, type Land } from './crops';
 import { bend, fenced, isLane, LANE, lot, plotAt, sown, stray, unbend, type Plot } from './plots';
-import { sizeOfStock, type Stock } from './stock';
+import type { Stock } from './stock';
 
 const FT = 1 / FEET_PER_MILE, TAU = Math.PI * 2;
 /** Trees that stand in orchards and hedgerows. */
 export const TREES = ['fruit', 'olive', 'oak', 'ash'] as const satisfies readonly Species[];
-export type Kind = (typeof TREES)[number] | Stock;
+export type Kind = (typeof TREES)[number] | Stock | Beast;
 /** In map miles. `turn` is from east towards north, of what runs or looks along +x. */
 export interface Standing { kind: Kind; x: number; y: number; turn: number; size: number; shade: number; seed: number }
 
@@ -18,6 +18,8 @@ export interface Standing { kind: Kind; x: number; y: number; turn: number; size
 const APART = { orchard: 28, olives: 33, hay: 62 } as const;
 /** Feet from one piece of a hedge, wall or fence to the next. */
 export const PIECE = 12;
+/** Feet from nose to tail. */
+const LONG: Record<Beast, number> = { sheep: 4.2, cow: 7.6, goat: 3.8, horse: 7.8 };
 /** One piece of hedge in so many has a tree in it. */
 const HEDGEROW = 22;
 /** Feet of grass round a field, where the plough turns. As in the style's ground. */
@@ -128,7 +130,7 @@ export function standingIn(f: Fields, p: Plot, i: number, j: number, worked: (p:
     const wide = few ? 0.16 : 0.3, cx = x0 + (x1 - x0) * (0.3 + 0.4 * lot(seed, node, 17)), cy = y0 + (y1 - y0) * (0.3 + 0.4 * lot(seed, node, 18)), all: [number, number][] = [];
     const room = Math.min(cx - x0, x1 - cx, cy - y0, y1 - cy) - (BALK + 4) * FT;
     for (let k = 0; k < count; k++) {
-      const r = Math.min(room, Math.sqrt((k + 0.5) / count) * wide * Math.min(x1 - x0, y1 - y0) * (0.8 + 0.4 * own(40))), a = k * 2.39996 + turn, at = unbend(cx + r * Math.cos(a), cy + r * Math.sin(a)), space = sizeOfStock(kind)[0] * 1.15 * FT;
+      const r = Math.min(room, Math.sqrt((k + 0.5) / count) * wide * Math.min(x1 - x0, y1 - y0) * (0.8 + 0.4 * own(40))), a = k * 2.39996 + turn, at = unbend(cx + r * Math.cos(a), cy + r * Math.sin(a)), space = LONG[kind] * 1.15 * FT;
       if (all.some((o) => Math.hypot(o[0] - at[0], o[1] - at[1]) < space)) continue;
       all.push(at);
       add(kind, at, turn + (own(41) - 0.5) * 2.6, 0.84 + 0.24 * own(42));
