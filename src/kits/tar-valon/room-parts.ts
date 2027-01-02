@@ -91,7 +91,6 @@ const forms: Forms = {
   'tall-leaf': two([8, 16, 0.7], (m, rich) => { m.at(0.95).box(-4, 0, -0.25, 4, 16, 0.25); for (const s of [1, -1]) for (let j = 0; j < 4; j++) for (const x of [-1.9, 1.9]) { const z = s * 0.25; if (!rich) continue; const y = 0.6 + j * 3.8, a = s > 0 ? z : z - 0.1, b = s > 0 ? z + 0.1 : z; m.at(1.12); for (const [x0, y0, x1, y1] of [[x - 1.6, y, x + 1.6, y + 0.24], [x - 1.6, y + 3.2, x + 1.6, y + 3.44], [x - 1.6, y + 0.24, x - 1.36, y + 3.2], [x + 1.36, y + 0.24, x + 1.6, y + 3.2]]) m.box(x0, y0, a, x1, y1, b, s > 0 ? 'k' : 'f'); } }, 3),
   'leaf-flame': { size: [2.4, 4.2, 0.5], stretch: 2.5, fine: (m) => { for (const s of [1, -1]) { const p = flame(4.2), q = s > 0 ? p : [...p].reverse(); m.at(1.1); for (let i = 0; i < q.length; i++) { const a = q[i], b = q[(i + 1) % q.length]; m.tri([0, 1.5, s * 0.25], [a[0], a[1], s * 0.2], [b[0], b[1], s * 0.2]); } } }, plain: 'bare' },
   /** A flat door with a frame, for the outside of a wall. Nothing of it has a back. */
-  'flat-door': two([5, 8, 0.2], (m) => { for (let i = 0; i < 5; i++) { m.at(0.9 + 0.12 * chance(i, 12)); const x = -2.5 + i; m.quad([x, 0, 0.05], [x + 1, 0, 0.05], [x + 1, 8, 0.05], [x, 8, 0.05]); } m.at(0.5); for (const y of [1.4, 6.2]) m.quad([-2.3, y, 0.07], [1.9, y, 0.07], [1.9, y + 0.3, 0.07], [-2.3, y + 0.3, 0.07]); }, 2),
   /** The leaf of a door to a balcony, of small panes. */
   'glazed-leaf': { size: [4.8, 11.5, 0.24], stretch: 1.2, fine: (m) => { const X = 2.34, H = 11.4; for (const x of [-X, X - 0.3]) m.at(1).box(x, 0.06, 0, x + 0.3, H, 0.22); m.at(0.96).box(-X + 0.3, 0.06, 0, X - 0.3, 2.6, 0.22).at(1.05).box(-X + 0.3, 2.6, 0, X - 0.3, 2.9, 0.22).box(-X + 0.3, H - 0.3, 0, X - 0.3, H, 0.22); for (let i = 1; i < 4; i++) { const x = -X + i * X * 0.5; m.at(1).box(x - 0.06, 2.9, 0.05, x + 0.06, H - 0.3, 0.17, 'tb'); } for (let j = 1; j < 4; j++) m.at(1).box(-X + 0.3, 2.9 + j * 2.05 - 0.06, 0.05, X - 0.3, 2.9 + j * 2.05 + 0.06, 0.17, 'lr'); }, plain: (m) => m.at(0.8).box(-2.34, 0.06, 0, 2.34, 11.4, 0.2) },
   // ---------- The galleries ----------
@@ -170,5 +169,5 @@ const forms: Forms = {
   'oval-ring-a': { size: [3.4, 7.4, 0.36], stretch: 1.2, fine: oval(0), plain: oval(0) }, 'oval-ring-b': { size: [3.4, 7.4, 0.36], stretch: 1.2, fine: oval(1), plain: oval(1) }, 'oval-ring-c': { size: [3.4, 7.4, 0.36], stretch: 1.2, fine: oval(2), plain: oval(2) },
 };
 
-/** Rooms always draw the fine form, as nobody sees them from afar. Only the kitchen's door hangs outside too. */
-export const roomParts: Forms = Object.fromEntries(Object.entries(forms).map(([name, form]) => [name, name === 'flat-door' ? form : { ...form, plain: 'bare' as const }]));
+/** Rooms always draw the fine form, as nobody sees them from afar. */
+export const roomParts: Forms = Object.fromEntries(Object.entries(forms).map(([name, form]) => [name, { ...form, plain: 'bare' as const }]));

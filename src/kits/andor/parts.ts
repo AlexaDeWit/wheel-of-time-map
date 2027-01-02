@@ -58,7 +58,7 @@ const brick = (w: number, h: number): Form => ({
   },
 });
 /** Squared stone, its blocks cut back at the edges. */
-const ashlar = (w: number, rows: number): Form => ({
+const ashlar = (w: number, rows: number, deep = 0.05): Form => ({
   size: [w, (rows * 4) / 3, 0.35], stretch: 1.5, plain: 'bare',
   fine: (m) => {
     const E = w / 2;
@@ -69,7 +69,7 @@ const ashlar = (w: number, rows: number): Form => ({
         const long = w / n, a = -E + (i - (j % 2 ? 0.5 : 0.25)) * long, x0 = Math.max(-E, a), x1 = Math.min(E, a + long), e = 0.07, y1 = y + h;
         if (x1 - x0 < 0.2) continue;
         m.at(0.97 + 0.11 * (chance(i % n, j + 20) - 0.5)).quad([x0 + e, y + e, 0.2], [x1 - e, y + e, 0.2], [x1 - e, y1 - e, 0.2], [x0 + e, y1 - e, 0.2]);
-        m.at(0.76).quad([x0, y, 0.05], [x1, y, 0.05], [x1 - e, y + e, 0.2], [x0 + e, y + e, 0.2]).at(1.1).quad([x0 + e, y1 - e, 0.2], [x1 - e, y1 - e, 0.2], [x1, y1, 0.05], [x0, y1, 0.05]);
+        m.at(0.76).quad([x0, y, deep], [x1, y, deep], [x1 - e, y + e, 0.2], [x0 + e, y + e, 0.2]).at(1.1).quad([x0 + e, y1 - e, 0.2], [x1 - e, y1 - e, 0.2], [x1, y1, deep], [x0, y1, deep]);
       }
       y += h;
     }
@@ -83,7 +83,7 @@ export const parts: Forms = {
   // Houses are higher here than in the Two Rivers, and a fallen stack can stand 23 high.
   'chimney-brick': { ...west['chimney-brick'], stretch: [1.4, 2, 1.4] },
   /** For walls up to two storeys, and in larger pieces for high ones. */
-  brick: brick(10, 12), 'brick-high': brick(14, 16), ashlar: ashlar(10, 9), 'ashlar-high': ashlar(14, 12),
+  brick: brick(10, 12), 'brick-high': brick(14, 16), ashlar: ashlar(10, 9), 'ashlar-high': ashlar(14, 12), 'ashlar-flat': ashlar(10, 9, 0.2), 'ashlar-high-flat': ashlar(14, 12, 0.2),
   /** Cut stones up the corner of a wall, long and short by turns. x = 0 is their middle. */
   quoins: {
     size: [2.4, 15, 0.4], stretch: 1.5, plain: 'bare', keep: 2,

@@ -3,6 +3,7 @@ import { Biome } from '../../contracts';
 import type { Building } from '../format';
 import { book, chimneys, coachGate, hang, house, rows, SIZES, stable, unsigned, yardWall, YARD, type Main } from './inns';
 import { BRICK, DARK, RED, SLATE, TILE } from './mats';
+import { queensRooms } from './inn-rooms';
 import { dormer, entrance, lamp, vines } from './shell';
 
 const GALLERIED = { work: 'The George Inn, Southwark: list entry 1378357', author: 'Historic England', url: 'https://historicengland.org.uk/listing/the-list/list-entry/1378357', note: 'A coaching inn round a yard, three storeys with dormers, brick and timber under tile, with two tiers of open galleries along the upper floors.' };
@@ -20,8 +21,9 @@ const queens: Building = {
     { what: 'Open galleries along the back lead to the guest rooms.', basis: 'history', read: [GALLERIED], why: 'Inns round a yard were often built so, and this one is large and has its yard behind.' },
     SIZES,
   ],
+  inside: queensRooms,
   build(b) {
-    const at = b.from(0, 0, 58), m: Main = { w: 88, deep: 40, h: 34, storeys: 3, rise: 21, body: 'stone', skin: 'ashlar', trim: 'whitestone', roof: TILE, cover: 'tiles' }, w = house(at, m), N = 9;
+    const at = b.from(0, 0, 58), m: Main = { w: 88, deep: 40, h: 34, storeys: 3, rise: 21, body: 'stone', skin: 'ashlar', trim: 'whitestone', roof: TILE, cover: 'tiles', doors: { front: [0], back: [-8] } }, w = house(at, m), N = 9;
     const out = (k: number, i: number) => k === 1 && (i === 1 || i === 7); // two rooms with windows that hang over the street
     rows(w, m, 'front', N, (k, i) => (!k && i === 4) || out(k, i));
     for (const i of [1, 7]) w.front.put('oriel', 'wood', ((i + 0.5) / N - 0.5) * m.w * 0.96, 10.7, 0.15, { size: [7.9, 12, undefined], shade: 1.2 });
@@ -29,7 +31,7 @@ const queens: Building = {
     for (const x of [-41, 39.5, 41.8]) w.front.put('barrel', 'wood', x, 0, 2.3);
     b.put('yard', YARD, 0, 0, 86, { size: [92, 0.1, 22], seen: 0 });
     for (const k of ['left', 'right'] as const) rows(w, m, k, 3);
-    entrance(w.front, 0, 'whitestone', 11.2, 1.25);
+    entrance(w.front, 0, 'whitestone', 11.2, 1.25, true);
     for (const s of [-1, 1]) lamp(w.front, s * 5, 6);
     hang(w.front, 7.4, 11.2, [['queen-gown', RED, 1.35], ['queen-hair', 'metal', 1.05], ['two-faces', 'wall'], ['kneeler', DARK, 1.15]]);
     for (const x of [-32, -16, 0, 16, 32]) dormer(at, x, 0.24, { ...m, up: m.h }, TILE, TONE);
@@ -41,20 +43,20 @@ const queens: Building = {
     const back = w.back, floor = m.h / 3;
     for (const k of [1, 2]) for (let i = 0; i < 6; i++) { const x = -30 + i * 10.2; back.put('gallery', 'wood', x, k * floor, 0.2, { size: [10.2, floor, undefined], seen: 0 }); if (i % 2) back.put('door', 'wood', x, k * floor, 0.24, { size: [3.9, 7.2, undefined], shade: 1.1 }); else back.put('window-tall', 'wood', x, k * floor + 2.2, 0.22); }
     for (let i = 0; i <= 6; i++) back.put('box', 'wood', -35 + i * 10.2, 0, 5.5, { size: [0.8, floor - 0.8, 0.8], seen: 2, shade: 0.9 });
-    back.put('door', 'wood', -8, 0.4, 0.25, { size: [5, 7.8, undefined], shade: 1.2 }).put('steps', 'stone', -8, -0.5, 0.3);
+    back.put('flat-door', 'wood', -8, 0.7, 0.25, { size: [4.6, 7.5, undefined], shade: 1.2 }).put('steps', 'stone', -8, -0.5, 0.3);
     for (const x of [-32, -20, 4, 16, 27]) back.put('window-tall', 'wood', x, 2.8, 0.22);
     for (const x of [-26, -23.5]) back.put('barrel', 'wood', x, 0, 2.2);
     back.put('firewood', 'wood', 10, 0, 0.5, { size: [8, 3.6, undefined] });
 
     // The library, along one side of the yard.
-    const L: Main = { w: 44, deep: 24, h: 15, storeys: 1, rise: 12.5, body: 'stone', skin: 'ashlar', trim: 'whitestone', roof: TILE, cover: 'tiles' }, lib = b.from(-54, 0, 15, -Math.PI / 2), lw = house(lib, L);
-    for (let i = 0; i < 5; i++) { const x = -17 + i * 8.5; lw.back.put('surround', 'whitestone', x, 2.4, 0.15, { size: [5.6, 10.6, undefined] }).put('casement', 'wood', x, 3.3, 0.22, { size: [3.66, 7.9, undefined] }); if (i !== 2) lw.front.put('surround', 'whitestone', x, 2.4, 0.15, { size: [5.6, 10.6, undefined] }).put('casement', 'wood', x, 3.3, 0.22, { size: [3.66, 7.9, undefined] }); }
-    lw.front.put('door', 'wood', 0, 0.4, 0.25);
-    chimneys(lib, L, [0.3]);
+    const L: Main = { w: 44, deep: 24, h: 15, storeys: 1, rise: 12.5, body: 'stone', skin: 'ashlar', trim: 'whitestone', roof: TILE, cover: 'tiles', doors: { front: [0] } }, lib = b.from(-48, 0, 15, -Math.PI / 2), lw = house(lib, L);
+    for (let i = 0; i < 5; i++) { const x = -17 + i * 8.5; lw.back.put('surround', 'whitestone', x, 1.6, 0.15, { size: [5.6, 9.6, undefined] }).put('casement', 'wood', x, 2.37, 0.22, { size: [3.66, 7.15, undefined] }); if (i !== 2) lw.front.put('surround', 'whitestone', x, 1.6, 0.15, { size: [5.6, 9.6, undefined] }).put('casement', 'wood', x, 2.37, 0.22, { size: [3.66, 7.15, undefined] }); }
+    lw.front.put('flat-door', 'wood', 0, 0.7, 0.25, { size: [4.4, 7.5, undefined] }).put('steps', 'stone', 0, -0.4, 0.3, { size: [undefined, 1.1, undefined] });
+    chimneys(lib, L, [0.42]);
 
     // The yard: a wall with a way in for horses, the stable across it, and the run behind.
     yardWall(b, [66, 78], [66, -56], 'stone', 'ashlar'); yardWall(b, [66, -56], [52, -56], 'stone', 'ashlar'); coachGate(b, 55, 70, 'stone', 'ashlar', 'whitestone');
-    yardWall(b, [-66, -7], [-66, -56], 'stone', 'ashlar'); yardWall(b, [-52, -56], [-66, -56], 'stone', 'ashlar');
+    yardWall(b, [-59.2, -7], [-59.2, -56], 'stone', 'ashlar'); yardWall(b, [-52, -56], [-59.2, -56], 'stone', 'ashlar');
     yardWall(b, [-66, -76], [66, -76], BRICK, 'brick', 15);
     b.put('yard', YARD, 3, 0, -4, { size: [118, 0.1, 84], seen: 0 }).put('strip', YARD, 0, 0, -72.5, { size: [134, 0.14, 5.4], seen: 0 });
     const st = stable(b.from(0, 0, -56), 104, 27, 'ashlar', 'stone', false, [-0.3, 0, 0.3]);
