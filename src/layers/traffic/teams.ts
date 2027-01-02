@@ -9,13 +9,17 @@ import { ball, limb, skin } from '../../kits/travelers/shapes';
 import { alike, setApart } from '../../kits/flicker';
 import { Model, type V } from '../../kits/model';
 import { facing, type Cut } from './cut';
-import { CART, HOMES, INK, INKS, LAMP, WHEEL, type Team } from './rigs';
+import { BEARERS, CART, HOMES, INK, INKS, LAMP, RIDERS, WHEEL, type Team } from './rigs';
+import { seated, type Dress, type Seat } from './seated';
+import type { Dye } from '../../people/dyes';
+import type { Tailor } from '../../people/tailor';
+import { crook } from './crook';
 
-/** How a corner moves: [0] still; [1, height of the hip, side] a leg, in step with those of the same side, and for 2 twice as quick; [2, x, y of its hub] on a wheel. */
+/** How a corner moves: [0] still; [1, height of the hip, side] a leg, in step with those of the same side, and for 2 twice as quick; [2, x, y of its hub] on a wheel; [3, x, y] gives so many feet with each step, as a rider's back does. */
 type Move = readonly [number, number, number];
 const STILL: Move = [0, 0, 0];
 
-type Ink = (typeof INKS)[number];
+type Ink = Dye;
 
 /** One form of one team, as it is put together. */
 class Put {
@@ -51,19 +55,25 @@ function ox(p: Put, at: V, dye: Biome) {
   }, at, ([x, y, z]) => (y < 3.3 && Math.abs(z) > 0.3 && x < 2.2 ? [1, 3.6, x * z > 0 ? 1 : -1] : STILL));
   p.add(Biome.Beach, (m) => { for (const s of [-1, 1]) m.at(1.1).beam([3.4, 4.6, s * 0.3], [3.5, 4.9, s * 1.25], 0.2).beam([3.5, 4.9, s * 1.25], [3.8, 5.5, s * 1.4], 0.13); }, at);
 }
-/** Somebody in a cloak with the hood up. `sits` has the legs to the front, or else they are astride. */
-function person(p: Put, at: V, dye: Biome | Ink, how: 'sits' | 'rides') {
-  const n = p.rich ? 8 : 4, low = -0.5, k = 0.4;
-  p.add(dye, (m) => {
-    limb(m, [[-0.1, low, 0, how === 'rides' ? 1.15 : 0.85, 0.8], [0, k + 0.9, 0, 0.62, 0.5], [0, k + 1.7, 0, 0.72, 0.45], [0.05, k + 2.05, 0, 0.3, 0.28]], n, (u) => 0.85 + 0.3 * u);
-    ball(m, [0.02, k + 2.45, 0], [0.4, 0.45, 0.38], n, p.rich ? 5 : 3, 0.95);
-  }, at);
-  if (!p.rich) return;
-  p.add(Biome.Beach, (m) => ball(m, [0.22, k + 2.4, 0], [0.26, 0.32, 0.24], 6, 4, 1), at);
-  p.add(Biome.City, (m) => { // boots, and arms under the cloak
-    for (const s of [-1, 1]) { const z = how === 'rides' ? 1.15 : 0.35; m.at(0.8).beam([0.1, 0, s * z * 0.7], [how === 'rides' ? 0.5 : 1.5, -1, s * z], 0.42).beam([how === 'rides' ? 0.5 : 1.5, -1, s * z], [how === 'rides' ? 0.2 : 1.5, -2.5, s * z], 0.34); }
-  }, at);
+/** Somebody in the seat. Reins go from their hands, or from `one` of them, to `bits`, by way of `over` where the horse's neck is between. */
+function person(p: Put, dress: Dress, seat: Seat, bits: readonly V[], over?: V, one?: V) {
+  const { at, shade, dye, sway } = seated(dress, seat, p.rich ? 0 : 2);
+  sway.forEach(([x, y], i) => { p.at.push(at[i * 3], at[i * 3 + 1], at[i * 3 + 2]); p.shade.push(shade[i]); p.dye.push(INK + INKS.indexOf(dye[i])); p.move.push(3, x, y); });
+  if (p.rich) p.add('darkleather', (m) => { for (const b of bits) { const s = Math.sign(b[2]) || 1, hand = one ?? seat.hands[s > 0 ? 0 : 1], from: V = [hand[0] + 0.24, hand[1] - 0.1, hand[2]], line = over ? [from, [over[0], over[1], s * over[2]] as V, b] : [from, b]; for (let i = 1; i < line.length; i++) m.at(0.8).beam(line[i - 1], line[i], 0.05, 0.05, false); } });
 }
+const coat = (t: Tailor, hat?: 'brim' | 'slouch') => { t.flesh({ fists: true }).shirt('b').breeches('c', { to: 0.62 }).boots('darkleather').coat({ hem: 0.47, open: 8, belt: 'leather' }).hair('short'); return hat ? t.hat(hat, 'e') : t; };
+/** Riders, guards among them. The books only say that merchants have guards, so the clothes are ours. */
+const DRESSED: Record<(typeof RIDERS)[number], Dress> = {
+  rider: { build: { frame: 'man' }, dyes: { skin: 'skin2', hair: 'hairbrown', a: 'russet', c: 'darkbrown', d: 'blue' }, wear: (t) => coat(t).cloak('d', { hem: 0.4, open: 40 }) },
+  'rider-b': { build: { frame: 'man', girth: 1.1 }, dyes: { skin: 'skin3', hair: 'hairdark', a: 'graybrown', c: 'charcoal', d: 'darkgreen', e: 'brown' }, wear: (t) => coat(t, 'brim').beard('full').cloak('d', { hem: 0.4, open: 40, hood: 'none' }) },
+  'rider-c': { build: { frame: 'woman' }, dyes: { skin: 'skin2', hair: 'hairred', a: 'plum', c: 'graybrown', d: 'gray' }, wear: (t) => coat(t).hair('back').braid({ over: false }).cloak('d', { hem: 0.4, open: 40 }) },
+  'rider-d': { build: { frame: 'man' }, dyes: { skin: 'skin4', hair: 'hairblack', a: 'olive', c: 'darkbrown', d: 'graybrown' }, wear: (t) => coat(t).cloak('d', { hem: 0.4, open: 40, hood: 'up' }) },
+};
+const driver = (a: Dye, e: Dye, c: Dye, woman = false): Dress => ({ build: { frame: woman ? 'woman' : 'man', girth: 1.06 }, dyes: { skin: 'skin3', hair: woman ? 'hairdark' : 'hairbrown', a, c, e }, wear: (t) => (woman ? coat(t).hair('back').bun() : coat(t, 'brim')) });
+/** On a bench whose top is at a height, with the feet on a board before it. */
+const bench = (x: number, y: number, z: number, out = 1.45): Seat => ({ hips: [x, y + 0.34, z], feet: [[x + out, y - 1.3, z + 0.3], [x + out + 0.15, y - 1.3, z - 0.3]], hands: [[x + 1.05, y + 0.85, z + 0.2], [x + 1.05, y + 0.85, z - 0.2]], astride: false });
+/** The board for a driver's feet. */
+const footboard = (p: Put, x: number, y: number, z0: number, z1: number) => p.add(Biome.Hills, (m) => { m.at(0.8).box(x + 0.55, y - 1.68, z0, x + 2.05, y - 1.56, z1); for (const z of [z0 + 0.2, z1 - 0.2]) m.at(0.65).beam([x + 1.8, y - 1.66, z], [x + 0.1, y - 2, z], 0.16); });
 function wheel(p: Put, x: number, z: number, r: number, spokes: number) {
   p.add(Biome.City, (m) => {
     const n = p.rich ? 20 : 8, w = 0.16, at = (i: number, rr: number, s: number): V => [Math.cos((i / n) * 2 * Math.PI) * rr, Math.sin((i / n) * 2 * Math.PI) * rr, s * w];
@@ -100,8 +110,9 @@ function wagon(p: Put) {
     for (const x of [-0.3, 9, 18.3]) { m.at(0.6).beam([x - 2.8, 3.1, -2.6], [x - 2.8, 3.1, 2.6], 0.25); if (r) for (const s of [-1, 1]) limb(m, [[x + 1.5, 5.2, s * 1.9, 0.62, 1.15], [x + 1.9, 5.3, s * 1.9, 0.62, 1.15]], 8, 0.55); }
   });
   [-0.3, 9, 18.3].forEach((x, i) => { for (const s of [0, 1]) horse(p, [x, 0, s ? 1.9 : -1.9], i * 2 + s); });
-  person(p, [X + half - 0.3, rail + 0.6, 0.6], Biome.Forest, 'sits');
-  p.add(Biome.City, (m) => m.at(0.7).beam([X + half + 0.6, rail, -1.9], [LAMP.wagon[0], 12.4, 0], 0.16));
+  footboard(p, X + half, rail + 0.2, -2.3, 2.3);
+  person(p, driver('darkgreen', 'straw', 'darkbrown'), bench(X + half, rail + 0.2, 0.6), [[-1.6, 5.9, 1.3], [-1.6, 5.9, -1.3]]);
+  p.add(Biome.City, (m) => crook(m, [X + half + 0.7, rail, -2.1], [X + half + 1, 12.3, -1.1], LAMP.wagon!, 0.14, r));
 }
 function cart(p: Put) {
   const r = p.rich, X = -4.5;
@@ -109,17 +120,35 @@ function cart(p: Put) {
   p.add(Biome.Hills, (m) => {
     m.at(0.9).box(X - 4.2, CART, -2.3, X + 4, CART + 0.3, 2.3).at(0.6).beam([X, CART, -2.9], [X, CART, 2.9], 0.35);
     for (const s of [-1, 1]) { m.at(0.9).beam([X - 4.2, CART + 2.4, s * 2.5], [X + 4, CART + 2.4, s * 2.5], 0.22); for (let i = 0; i < (r ? 7 : 2); i++) { const x = X - 4 + (i * 7.8) / (r ? 6 : 1); m.at(0.85).beam([x, CART, s * 2.2], [x, CART + 2.4, s * 2.5], 0.2); } }
-    m.at(0.7).beam([X + 3.9, CART, 0], [LAMP.cart[0], 8.7, 0], 0.16);
+    crook(m, [X + 3.9, CART, 0], [-0.1, 8.5, 0], LAMP.cart!, 0.14, r);
     m.at(0.8).beam([X + 3.8, CART, 0], [9.4, 4.9, 0], 0.32).beam([8.4, 5, -2.6], [8.4, 5, 2.6], 0.42); // the pole and the yoke
   });
   p.add(Biome.Farmland, (m) => skin(m, r ? 10 : 5, r ? 6 : 3, (u, v) => { const a = u * 2 * Math.PI, b = v * Math.PI * 0.5; return [X + 3.9 * Math.cos(a) * Math.cos(b) ** 0.6, CART + 0.3 + 3.4 * Math.sin(b), 2.2 * Math.sin(a) * Math.cos(b) ** 0.6]; }, (u, v) => 0.85 + 0.2 * v + 0.08 * Math.sin(u * 40)));
   ox(p, [6, 0, -1.5], Biome.Hills); ox(p, [6, 0, 1.5], Biome.Steppe);
 }
-function rider(p: Put) {
-  horse(p, [0, 0, 0], 1);
-  p.add(Biome.City, (m) => m.at(0.7).box(-1, 5.5, -0.7, 0.9, 5.85, 0.7));
-  person(p, [-0.1, 6.2, 0], Biome.Ocean, 'rides');
-}
+/** The ankles of a rider, and the lantern's pole: from the stirrup, through the right hand, to its top. */
+const STIRRUP: V = [0.25, 3.8, 1.16], BUTT: V = [0.85, 3.5, 1.42], POLE: V = [1.45, 9.5, 0.86];
+const rider = (kind: (typeof RIDERS)[number]) => (p: Put) => {
+  const n = RIDERS.indexOf(kind), lit = n < BEARERS, held = (7.25 - BUTT[1]) / (POLE[1] - BUTT[1]), on = (t: number) => [0, 1, 2].map((k) => BUTT[k] + (POLE[k] - BUTT[k]) * t) as unknown as V;
+  horse(p, [0, 0, 0], [1, 3, 0, 5][n]);
+  p.add('leather', (m) => { // a seat between a low bow and a back, flaps, and the stirrups on their straps
+    const r = p.rich ? 10 : 4;
+    limb(m, [[-0.95, 5.95, 0, 0.36, 0.08], [-0.75, 5.8, 0, 0.5, 0.16], [-0.2, 5.68, 0, 0.5, 0.2], [0.45, 5.76, 0, 0.36, 0.2], [0.72, 6.02, 0, 0.2, 0.16]], r, (u) => 0.8 + 0.25 * u);
+    for (const s of [-1, 1]) {
+      limb(m, [[0.1, 5.6, s * 0.62, 0.1, 0.62], [0.15, 4.7, s * 0.98, 0.07, 0.62], [0.2, 4.1, s * 0.99, 0.05, 0.4]].map(([x, y, z, w, l]) => [x, y, z, l, w] as [number, number, number, number, number]), p.rich ? 8 : 4, 0.75);
+      if (!p.rich) continue;
+      const [x, y, z] = STIRRUP; m.at(0.55).beam([0.2, 4.9, s * 1.08], [x + 0.4, y + 0.3, s * (z + 0.06)], 0.1, 0.05);
+      for (const e of [-0.2, 0.24]) m.at(0.5).beam([x + 0.4, y + 0.32, s * (z + 0.06)], [x + 0.42, y - 0.27, s * (z + 0.06 + e)], 0.05, 0.12);
+      m.at(0.5).beam([x + 0.42, y - 0.29, s * (z - 0.16)], [x + 0.42, y - 0.29, s * (z + 0.32)], 0.06, 0.3);
+    }
+  });
+  if (p.rich) p.add('darkleather', (m) => m.at(0.8).beam([4.32, 5.95, -0.27], [4.32, 5.95, 0.27], 0.09).beam([4.32, 5.95, -0.24], [3.2, 7.3, -0.27], 0.06).beam([4.32, 5.95, 0.24], [3.2, 7.3, 0.27], 0.06));
+  if (lit) p.add('wood', (m) => crook(m, BUTT, POLE, LAMP[kind]!, 0.12, p.rich));
+  const rein: V = [1.25, 6.85, 0.16], hand = on(held);
+  // The left hand alone holds both reins when the right has the pole.
+  const bits: V[] = [[4.3, 5.95, 0.27], [4.3, 5.95, -0.27]], left: V = [rein[0], rein[1], lit ? -0.1 : -rein[2]];
+  person(p, DRESSED[kind], { hips: [-0.15, 6.12, 0], feet: [STIRRUP, [STIRRUP[0], STIRRUP[1], -STIRRUP[2]]], hands: [lit ? [hand[0] - 0.22, hand[1] - 0.05, hand[2] + 0.05] : rein, left], astride: true }, bits, [2.5, 6.3, 0.46], lit ? left : undefined);
+};
 const few = (i: number, seed: number) => { const v = Math.sin(i * 12.9898 + seed * 78.233) * 43758.5453; return v - Math.floor(v) - 0.5; };
 /** A small flock that fits the lane of a cart. Short legs step more often: `quick` times as a horse's do. */
 const flock = (beast: string, rows: number, [long, wide]: readonly [number, number], hip: number, quick: number, coats: readonly Biome[]) => (p: Put) => {
@@ -151,10 +180,11 @@ function peddler(p: Put) {
   p.add(Biome.City, (m) => {
     for (const s of [-1, 1]) m.at(0.5).beam([X + half, 3.2, s * 0.9], [17.8, 4.2, s * 0.9], 0.12, 0.12, false);
     for (const x of [6.6, 15.9]) { m.at(0.6).beam([x - 2.8, 3.1, -2.5], [x - 2.8, 3.1, 2.5], 0.25); if (r) for (const s of [-1, 1]) limb(m, [[x + 1.5, 5.2, s * 1.8, 0.62, 1.15], [x + 1.9, 5.3, s * 1.8, 0.62, 1.15]], 8, 0.55); }
-    m.at(0.7).beam([X + half - 0.6, rail, -2], [LAMP.peddler[0], 10.9, 0], 0.16);
+    crook(m, [X + half + 0.6, rail, -1.9], [X + half + 0.9, 10.9, -1], LAMP.peddler!, 0.14, r);
   });
   [6.6, 15.9].forEach((x, i) => { for (const s of [0, 1]) horse(p, [x, 0, s ? 1.8 : -1.8], i * 2 + s + 1); });
-  person(p, [X + half - 0.2, rail + 0.6, 0.4], Biome.Steppe, 'sits');
+  footboard(p, X + half, rail + 0.2, -2, 2);
+  person(p, driver('mustard', 'brown', 'graybrown'), bench(X + half, rail + 0.2, 0.4), [[5.3, 5.9, 1.2], [5.3, 5.9, -1.2]]);
 }
 /** Box, trim, roof, rims, spokes and every second spoke. The first is like the one that Mat meets (KoD 8), the second Raen's
  *  (EotW 25, TSR 41). The others are ours. */
@@ -176,8 +206,10 @@ const home = (kind: (typeof HOMES)[number]) => (p: Put) => {
   p.add(Biome.City, (m) => { m.at(0.8).beam([X + 7.2, 2.6, 0], [13.6, 3.3, 0], 0.28); m.at(0.6).beam([X + 9.6, 3, -2.4], [X + 9.6, 3, 2.4], 0.25); if (p.rich) for (const s of [-1, 1]) limb(m, [[11.3, 5.2, s * 1.8, 0.62, 1.15], [11.7, 5.3, s * 1.8, 0.62, 1.15]], 8, 0.6); });
   for (const s of [0, 1]) horse(p, [9.9, 0, s ? 1.8 : -1.8], n * 2 + s);
   // Two sit in front, in whatever colours they like best.
-  person(p, [X + 7.9, 5.95, 0.95], other === box ? trim : other, 'sits'); person(p, [X + 7.9, 5.9, -0.95], INKS[(n * 3 + 1) % 7], 'sits');
+  const reins: V[] = [[8.6, 5.9, 1.2], [8.6, 5.9, -1.2]];
+  person(p, driver(other === box ? trim : other, 'straw', INKS[(n * 3 + 2) % 7]), bench(X + 7.4, 5.35, 0.95, 1.05), reins); person(p, driver(INKS[(n * 3 + 1) % 7], 'straw', INKS[(n * 3 + 4) % 7], true), bench(X + 7.4, 5.35, -0.95, 1.05), []);
+  p.add(Biome.City, (m) => crook(m, [X + 6.95, 9.3, 0], [X + 7.5, 10.1, 0], LAMP[kind]!, 0.14, p.rich));
   if (n % 2 === 0) p.add(Biome.City, (m) => (p.rich ? mastiff.fine(m) : (mastiff.plain as (m: Model) => void)(m)), [1.5, 0, -5.1], ([x, y, z]) => (y < 1.1 && Math.abs(z) > 0.05 ? [1, 1.5, x * z > 0 ? 1 : -1] : STILL), 0.9);
 };
-const DRAW: Record<Team, (p: Put) => void> = { wagon, cart, rider, peddler, sheep: flock('sheep', 4, [5.2, 2], 1.6, 3, [Biome.Snow]), geese: flock('goose', 5, [2.9, 1.5], 0.66, 6, [Biome.Snow, Biome.Ice, Biome.Snow, Biome.Snow, Biome.Ice]), ...(Object.fromEntries(HOMES.map((h) => [h, home(h)])) as Record<(typeof HOMES)[number], (p: Put) => void>) };
+const DRAW: Record<Team, (p: Put) => void> = { wagon, cart, peddler, ...(Object.fromEntries(RIDERS.map((r) => [r, rider(r)])) as Record<(typeof RIDERS)[number], (p: Put) => void>), sheep: flock('sheep', 4, [5.2, 2], 1.6, 3, [Biome.Snow]), geese: flock('goose', 5, [2.9, 1.5], 0.66, 6, [Biome.Snow, Biome.Ice, Biome.Snow, Biome.Snow, Biome.Ice]), ...(Object.fromEntries(HOMES.map((h) => [h, home(h)])) as Record<(typeof HOMES)[number], (p: Put) => void>) };
 export const teamsOf = (kind: Team) => [true, false].map((rich) => { const p = new Put(rich); DRAW[kind](p); return p.cut(); }) as [ReturnType<Put['cut']>, ReturnType<Put['cut']>];
