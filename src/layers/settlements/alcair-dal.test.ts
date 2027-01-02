@@ -18,7 +18,7 @@ it('is empty but for its wall and ledge until the clans come, and after they go'
   const shapes = planTown(place, { roads: [], blocked: () => false, now: START }).parts.map((p) => p.shape);
   expect(shapes.some((s) => s.endsWith('speaking-ledge'))).toBe(true); expect(shapes.filter((s) => s.includes('rock-curl')).length).toBeGreaterThan(15);
 });
-it('fills for the gathering, and loses the Shaido and one in four of the others afterwards', () => {
+it('fills for the gathering, and loses a fourth of its crowd afterwards, the Shaido among them', () => {
   const first = tents(at('TSR', 49)), all = tents(at('TSR', 57)), after = tents(at('TSR', 58));
   expect(first).toBeGreaterThan(100); expect(first).toBeLessThan(all / 2); expect(all).toBeGreaterThan(550); expect(all - after).toBe(130);
   const bowl = inside(at('TSR', 57)).length, left = inside(at('TSR', 58)).length;
@@ -32,6 +32,9 @@ it('has everybody on ground that one can sit on, looking at the ledge, and nobod
     if (aloft) { expect(z).toBeLessThan(-LEDGE.front); expect(z).toBeGreaterThan(-LEDGE.front - LEDGE.deep); expect(Math.abs(x)).toBeLessThan(LEDGE.wide / 2); }
     else { expect(z > -LEDGE.front || Math.abs(x) > LEDGE.wide / 2 + 10).toBe(true); const to = Math.atan2(-x, -LEDGE.front - 12 - z); expect(Math.cos(to - yaw)).toBeGreaterThan(0.8); }
   }
+  const wide = posts(at('TSR', 57)).filter(([, x, z]) => z > 2100 && z < 2450 && Math.abs(x) > 500 && Math.abs(x) < 800);
+  expect(wide.length).toBe(600); // the Taardad, on level ground
+  for (const [, x, z] of wide) expect(Math.abs(bowlFt(x, z).ft - bowlFt(x + 6, z).ft), `${x} ${z}`).toBeLessThan(2);
   const before = posts(at('TSR', 57)).filter(([, x, z]) => Math.abs(z - GAP[1]) < 400 && Math.abs(x) < 120);
   expect(before.length).toBe(120); // the Shaido, with a way left open between them
   for (const [, x] of before) expect(Math.abs(x)).toBeGreaterThan(14);

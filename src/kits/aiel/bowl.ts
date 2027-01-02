@@ -60,7 +60,7 @@ export const speaking: Building = {
   id: 'alcair-dal-ledge', name: 'The ledge of Alcair Dal', place: 'alcair-dal', ground: [680, 720], sign: null,
   says: [
     { what: 'At the far end of a round canyon the gray wall curls over like a wave about to break.', basis: 'book', src },
-    { what: 'A deep ledge lies beneath it, about as high as a stirrup. What is said there is heard all round the bowl.', basis: 'book', src: [{ book: 'TSR', ch: 34 }, ...src] },
+    { what: 'A deep ledge lies beneath it, which a rider can step onto from the saddle. What is said there is heard all round the bowl.', basis: 'book', src: [{ book: 'TSR', ch: 34 }, ...src] },
     { what: 'How high the wall is and how broad the ledge.', basis: 'guess', why },
   ],
   build: farWall,

@@ -1,6 +1,6 @@
 // Alcair Dal, the Golden Bowl. Feet from the middle of the bowl, x east and z south.
 //
-// From the book: a canyon almost perfectly round, whose gray wall slopes all the way round but at the far end, where it curls inward like a
+// From the book: a canyon almost perfectly round, whose gray wall slopes on every side except one, opposite the way in, where it curls inward like a
 // wave. One comes in by a wide gorge with steep walls that winds into the mountains from a narrow gap. South of the gap is a long,
 // wide hollow with heights round it, among dry hills like a swell at sea. The mountains are no giants, but jagged slabs,
 // tumbled about (TSR 34, 57). Every measure in feet is ours, and so are the bends of the gorge, which way the bowl lies from the gap
