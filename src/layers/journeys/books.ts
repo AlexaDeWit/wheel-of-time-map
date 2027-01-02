@@ -2,6 +2,7 @@
 import type { Basis, Source, World, XY } from '../../contracts';
 import { plain } from '../ui/find';
 import { lapDelta, sureOfPosition } from '../ui/feature';
+import { dateOf, type When } from '../../story/when';
 import { mayRead, NOVELS, titleOf } from '../ui/reading';
 import type { Ways } from './ways';
 
@@ -20,6 +21,8 @@ export interface Stop {
   /** The books say where it is, and the map knows the place well. */
   sure: boolean;
   record: StopRecord; journey: Journey;
+  /** From coming here to leaving, on the map's date. Null in a book without dates. */
+  when: [from: When, to: When] | null;
   /** The way here from the stop before. None at the start, where the books lose sight of them, and where they
    *  crossed no ground. */
   way: XY[] | null;
@@ -81,6 +84,26 @@ export function travellers(b: Book): { name: string; stops: number; journeys: st
 }
 
 // ---------- Roads
+/** The chapters that tell of each stop of a road, as dates, turned into the time from coming to leaving. Chapters also look back
+ *  or ahead, so the stops that fit into the longest run forward set the date, and the others keep that of the stop before. */
+export function datesOf(records: Pick<StopRecord, 'src'>[]): ([from: When, to: When] | null)[] {
+  const told = records.map((r) => r.src.flatMap((s) => dateOf(s.book, s.ch) ?? []).sort((a, b) => a - b));
+  const run = told.map(() => 0), prev = told.map(() => -1);
+  let end = -1;
+  told.forEach((t, i) => {
+    if (!t.length) return;
+    run[i] = 1;
+    for (let k = 0; k < i; k++) if (run[k] && told[k][0] <= t[0] && run[k] + 1 > run[i]) { run[i] = run[k] + 1; prev[i] = k; }
+    if (end < 0 || run[i] > run[end]) end = i;
+  });
+  if (end < 0) return told.map(() => null);
+  const sets = new Set<number>();
+  for (let i = end; i >= 0; i = prev[i]) sets.add(i);
+  let now = told[Math.min(...sets)][0];
+  const from = told.map((t, i) => (sets.has(i) ? (now = t[0]) : now));
+  return from.map((f, i) => [f, told[i].filter((w) => w >= f && w <= (from[i + 1] ?? f)).at(-1) ?? f]);
+}
+
 /** By these one comes to a place without crossing the ground between. */
 const LEAPS = new Set<By | undefined>(['gateway', 'ways', 'portal-stone', 'power', 'dream']);
 const list = (names: string[]) => (names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0]);
@@ -121,9 +144,11 @@ export function roadOf(b: Book, person: string, upTo: string | null, world: Worl
         pos = along(ways.way(record.by, back ? to : from, back ? from : to), (i - first + 1) / (last - first + 2));
       }
       const on = before?.journey === journey && (all || journey.stops[journey.stops.indexOf(record) - 1] === before.record), moved = !!before && far(before.pos, pos) > 0.05;
-      road.stops.push({ title, pos, sure: !record.near && spots[0].sure, record, journey, way: on && moved && !LEAPS.has(record.by) ? ways.way(record.by, before.pos, pos) : null });
+      road.stops.push({ title, pos, sure: !record.near && spots[0].sure, record, journey, way: on && moved && !LEAPS.has(record.by) ? ways.way(record.by, before.pos, pos) : null, when: null });
     });
   }
+  const dates = datesOf(road.stops.map((s) => s.record));
+  road.stops.forEach((s, i) => { s.when = dates[i]; });
   return road;
 }
 
