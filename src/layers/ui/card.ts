@@ -4,6 +4,7 @@ import { h } from './dom';
 import { basisOf, cite, evidence, HEADINGS, positionNote, readThrough, webLink } from './facts';
 import { capital, subtitle, type Feature } from './feature';
 import { goTo, hasStreets } from './goto';
+import { CAMPS } from '../settlements/camps';
 import { newsOf } from './news';
 import { mayTell } from '../../story/changes';
 import { story } from '../../story/date';
@@ -72,7 +73,7 @@ export function drawCard(ctx: Ctx, f: Feature, close: () => void): HTMLElement[]
         h('button', { class: 'main', onclick: () => { void goTo(ctx, f); } }, 'Fly there'),
         // The card goes, so that it doesn't hide the street.
         place && hasStreets(f) && h('button', { class: 'main', onclick: () => { close(); void ctx.flight.land(place.pos); } },
-          place.type === 'stedding' ? 'Stand among the trees' : place.type === 'farm' ? 'Stand in the farmyard' : 'Stand in the streets')),
+          place.type === 'stedding' ? 'Stand among the trees' : place.type === 'farm' ? 'Stand in the farmyard' : place.id in CAMPS ? 'Stand by the fires' : 'Stand in the streets')),
       place && place.aliases.length > 0 && h('p', { class: 'quiet' }, `Also called ${place.aliases.join(', ')}.`),
       block(basis ?? 'unsorted', basis ? HEADINGS[basis] : 'What we know',
         look ? h('p', {}, look) : h('p', { class: 'quiet' }, 'No description found yet.'),

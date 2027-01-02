@@ -2,7 +2,7 @@
   "id": "tuathaan",
   "name": "The Tuatha’an",
   "regions": [],
-  "cultures": [],
+  "cultures": ["tuathaan"],
   "places": [],
   "details": [
     {"about": "homes", "what": "They live in house-wagons, lacquered in every bright colour there is, and call no place home.", "basis": "book", "src": [{"book": "EotW", "ch": 25}]},
@@ -20,6 +20,6 @@
     {"what": "Camps kept well away from walled towns.", "basis": "inferred", "src": [{"book": "EotW", "ch": 25}], "why": "They are unwelcome in many places.", "drawn": []}
   ],
   "open": [
-    "Their caravans travel the map's roads, but have no place of their own, so no card shows this yet. A camp that moves between visits would give them one."
+    "Their caravans travel the map's roads and camp where the novels have them, each while the story has them there. Nothing shows yet of the music and the dancing."
   ]
 }

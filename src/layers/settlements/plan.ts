@@ -14,6 +14,7 @@ import { cultureOf, GRASS, GROUND, kits, own, PAVING, type Kit, type Look, type 
 export type { Mat };
 import { EAVES, FLOOR, SEEN, THICK, Use, USES, walk, YARD, type P2 } from './basics';
 export { EAVES, FLOOR, THICK, Use, USES, walk, YARD, type P2 };
+import { CAMPS } from './camps';
 import { isDrawn, isStedding, isTown, radiusFt, sizeOf } from './size';
 export { isDrawn, isStedding, isTown, radiusFt };
 import { alThorFarm } from './al-thor-farm';
@@ -37,6 +38,7 @@ import type { When } from '../../story/when';
 import { Way } from '../../core/ways';
 import { hold } from './hold';
 import { kinsFarm } from './kins-farm';
+import { tuathaanCamp } from './tuathaan-camp';
 import { rahad } from './rahad';
 import { digMoat, type Pit } from './moat';
 import { inPark, outside, plant, quilt, spiral, type Park } from './quilt';
@@ -651,6 +653,7 @@ export function* planSteps(place: Place, set: Setting, R = radiusFt(place)): Gen
   if (isDrawn(place)) { const stand = yield* drawn[place.id](b, kit); return done([], false, stand ?? undefined); }
   if (isStedding(place)) { const { stand, streets, clear } = yield* stedding(b, place, R); return { ...done(streets, false, stand), clear }; }
   if (kit.layout === 'hold' && !ruined) { const { stand, streets } = yield* hold(b, place.id, hashText(place.id), R * 1.4); return done(streets, false, stand); }
+  if (place.id in CAMPS) { const { stand, streets } = yield* tuathaanCamp(b, place.id); return done(streets, false, stand); }
   if (place.type === 'inn') {
     house(b, kit, kit, 0, 0, 0, 76, 40, 3, Use.Mark); house(b, kit, kit, 58, 44, Math.PI / 2, 60, 28, 1, Use.House); house(b, kit, kit, -52, 50, Math.PI / 2, 44, 24, 1, Use.House);
     return done();
