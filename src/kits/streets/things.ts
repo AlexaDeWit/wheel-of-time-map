@@ -35,7 +35,7 @@ const blades = (b: Raise) => lay(b, 'blades', S.STEEL, 0, 0, 0);
 const GOODS = [fruit, bread, bolts, pots, fruit];
 const barrow = (b: Raise, load: (b: Raise) => void) => { lay(b, 'barrow', S.ASH, 0, 0, 0); load(b.from(-0.4, 2.3, 0)); };
 /** Goods made for a counter of 8 by 3, as many as go on a barrow. */
-const few = (name: string, dye: Dye) => (b: Raise) => lay(b, name, dye, 0, 0, 0, { size: [6.2, undefined, 2.35] });
+const few = (name: string, dye: Dye) => (b: Raise) => lay(b, name, dye, 0, 0, 0, { size: [5.5, undefined, 2.3] });
 const flame = (b: Raise, x: number, y: number, z: number, k = 1) => b.put('flame', 'glow', x, y, z, { size: [0.8 * k, 1.5 * k, 0.8 * k], seen: 1.5 });
 /** A closed chair at rest, its poles beside it in their loops, and the small pennant of a House if it has one. */
 export function sedan(b: Raise, dye: Dye, gilt: Dye) { lay(b, 'sedan-chair', dye, 0, 0, 0, { seen: 4 }); lay(b, 'chair-curtains', S.LINEN, 0, 3.15, 0); lay(b, 'chair-poles', gilt, 0, 2, 0); }
@@ -71,7 +71,7 @@ export const THINGS = {
   fish: { long: 12.5, deep: 7.8, put: (b, w) => stall(b, w, fish) },
   /** Goods on a table under the sky. */
   tray: { long: 10, deep: 4, put: (b, w) => stall(b, w, b.pick(GOODS), false) },
-  barrow: { long: 10, deep: 4.2, put: (b) => { const d = b.pick(GREENS); barrow(b, (at) => { lay(at, 'produce', d, 0, -0.35, 0, { size: [6.2, undefined, 2.35] }); lay(at, 'produce-b', b.pick(GREENS), 0, -0.35, 0, { size: [6.2, undefined, 2.35] }); }); } },
+  barrow: { long: 10, deep: 4.2, put: (b) => { const d = b.pick(GREENS); barrow(b, (at) => { lay(at, 'produce', d, 0, -0.35, 0, { size: [5.5, undefined, 2.3] }); lay(at, 'produce-b', b.pick(GREENS), 0, -0.35, 0, { size: [5.5, undefined, 2.3] }); }); } },
   /** Hot pies off a charcoal grill. */
   pies: { long: 10, deep: 4.2, put: (b) => barrow(b, (at) => { lay(at, 'grill', S.IRON, -1.1, 0, 0); at.put('flame', 'glow', -1.1, 0.72, 0, { size: [1.15, 1, 1.15], shade: 0.35, seen: 0.6 }); lay(at, 'pie-stack', S.ORANGE, 1.5, 0, 0, { shade: 0.9 }); }) },
   grinder: { long: 10, deep: 4.2, put: (b) => barrow(b, (at) => { few('blades', S.STEEL)(at); }) },
@@ -113,7 +113,7 @@ export const THINGS = {
   lamp: { long: 2.5, deep: 2.2, put: (b) => { lay(b, 'lamp-post', S.IRON, 0, 0, 0, { seen: 5 }); flame(b, 0, 10.25, 0, 0.72); } },
   /** One so tall that it takes a ladder to light it. */
   'tall-lamp': { long: 2.5, deep: 2.2, put: (b) => { lay(b, 'lamp-pole', S.IRON, 0, 0, 0, { seen: 6 }); flame(b, 0, 13.25, 0); } },
-  'wall-fountain': { long: 8, deep: 4, put: (b, w) => { const at = b.from(0, 0, -2); lay(at, 'wall-fountain', w.stone, 0, 0, 0); lay(at, 'bronze-fish', S.BRONZE, 0, 3.6, 0.1); lay(at, 'spout', S.WATER, 0, 1.75, 1.95, { size: [undefined, undefined, 0.86], shade: 1.15 }); lay(at, 'basin-water', S.WATER, 0, 1.6, 1.75, { size: [9.9, undefined, 9.9], seen: 2 }); } },
+  'wall-fountain': { long: 8, deep: 4, put: (b, w) => { const at = b.from(0, 0, -2); lay(at, 'wall-fountain', w.stone, 0, 0, 0); lay(at, 'bronze-fish', S.BRONZE, 0, 3.6, 0.1); lay(at, 'spout', S.WATER, 0, 1.75, 1.95, { size: [undefined, undefined, 0.86], shade: 1.15 }); at.put('box', S.WATER[0], 0, 1.5, 1.7, { size: [5.6, 0.12, 2.6], seen: 2, shade: 1 }); } },
   pump: { long: 4.5, deep: 5, put: (b) => lay(b, 'pump', S.OAK, 0, 0, 0) },
   /** A well under a small roof, with a roller and a crank. */
   well: { long: 7.6, deep: 7, put: (b, w) => { const dye = b.rng() < 0.5 ? S.OLD : S.OAK; lay(b, 'well-ring', w.stone, 0, 0, 0, { seen: 4 }); lay(b, 'well-frame', S.OAK, 0, 2.9, 0, { seen: 3 }); lay(b, 'well-roof', dye, 0, 7.5, 0, { seen: 6, shade: b.between(0.9, 1.1) }); } },

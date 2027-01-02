@@ -353,7 +353,7 @@ Only the front of a face is drawn, so a wall without an end, or a roof without a
 
 ### Nothing floats
 
-Every part stands on the ground or touches one that is held up. `held.test.ts` asks that of every building and lane, near by and in the simple form. Parts touch when they come within three inches of each other, or seven in the simple form, which is only seen from far off. It names the part, the building, and how wide the gap is. Most of what it finds is one of these:
+Every part stands on the ground or touches one that is held up. `held.test.ts` asks that of every building, ordinary house, lane, yard and thing in the street, near by and in the simple form. Parts touch when they come within three inches of each other, or seven in the simple form, which is only seen from far off. It names the part, the building, and how wide the gap is. Most of what it finds is one of these:
 
 - A roof, a rail or a sign that stops short of its posts. Run the post up into what it carries.
 - Something hung on a wall, with air behind it. Parts for walls start at z = 0 and are often put a little in front of the wall, so let the frame, the hook or the arm reach back to z = -0.35 or further. The wall hides the rest.

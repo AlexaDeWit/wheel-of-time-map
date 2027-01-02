@@ -182,7 +182,7 @@ export const borderland: Forms = {
   /** Cloth on two poles over a shop's front. */
   awning: {
     size: [9, 4, 5.5], stretch: [1.5, 1.3, 1.3],
-    fine: (m) => { for (let i = 0; i < 6; i++) { const a = -4.5 + i * 1.5, b = a + 1.5, sag = (v: number) => -0.25 * Math.sin(v * Math.PI); m.at(i % 2 ? 0.86 : 1.04); for (let k = 0; k < 3; k++) { const p = (x: number, j: number): V => [x, 3.9 - 1.7 * (j / 3) + sag(j / 3), 5.2 * (j / 3)]; m.quad(p(a, k + 1), p(b, k + 1), p(b, k), p(a, k)).quad(p(b, k + 1), p(a, k + 1), p(a, k), p(b, k)); } m.quad([a, 1.5, 5.25], [b, 1.5, 5.25], [b, 2.2, 5.2], [a, 2.2, 5.2]).tri([a, 1.5, 5.25], [a + 0.75, 1.15, 5.25], [b, 1.5, 5.25]); } },
+    fine: (m) => { for (let i = 0; i < 6; i++) { const a = -4.5 + i * 1.5, b = a + 1.5, sag = (v: number) => -0.25 * Math.sin(v * Math.PI); m.at(i % 2 ? 0.86 : 1.04); for (let k = 0; k < 3; k++) { const p = (x: number, j: number): V => [x, 3.9 - 1.7 * (j / 3) + sag(j / 3), 5.2 * (j / 3)]; m.quad(p(a, k + 1), p(b, k + 1), p(b, k), p(a, k)).quad(p(b, k + 1), p(a, k + 1), p(a, k), p(b, k)); } m.quad([a, 1.5, 5.25], [b, 1.5, 5.25], [b, 2.2, 5.2], [a, 2.2, 5.2]).tri([a, 1.5, 5.25], [a + 0.75, 1.15, 5.25], [b, 1.5, 5.25]); } m.at(0.6).beam([-4.5, 3.85, -0.15], [4.5, 3.85, -0.15], 0.25, 0.7, false); },
     plain: (m) => m.at(0.94).quad([-4.5, 2.1, 5.2], [4.5, 2.1, 5.2], [4.5, 3.9, 0], [-4.5, 3.9, 0]).quad([4.5, 2.1, 5.2], [-4.5, 2.1, 5.2], [-4.5, 3.9, 0], [4.5, 3.9, 0]).quad([-4.5, 1.3, 5.25], [4.5, 1.3, 5.25], [4.5, 2.1, 5.2], [-4.5, 2.1, 5.2]),
   },
   /** Hay built up round a pole, bulging and then drawn in to a point that sheds the rain. */

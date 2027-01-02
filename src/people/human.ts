@@ -89,8 +89,8 @@ export function pose(j: Joints, frame: Frame, s: Stance) {
   const ahead = Math.max(...thighs), behind = Math.min(...thighs, ahead - 2);
   j.set(B.front, turn(-ahead)).set(B.back, turn(-behind));
   j.set(B.frontLow, turn(-Math.max(...shins, Math.min(ahead * 0.5, 12)))).set(B.backLow, turn(-Math.max(-34, Math.min(...shins) * 0.75)));
-  const [c0, c1] = s.cape ?? [2, 2];
-  j.set(B.cape, turn(c0)).set(B.capeLow, turn(Math.max(c1, -behind * 0.7)));
+  const [c0, c1] = s.cape ?? [2, 2]; // from a bent back a cloak hangs out over the hips
+  j.set(B.cape, turn(c0 + (old ? 11 : 0))).set(B.capeLow, turn(Math.max(c1, -behind * 0.7)));
 
   const right = grip(j, B.handR, T), left = grip(j, B.handL, T), t = s.tool ?? {};
   if (t.both) { const y = unit(sub(right, left)), x = unit(add([1, 0, 0], y, -dot([1, 0, 0], y))); j.set(B.tool, carry([0, 1, 0], [1, 0, 0], y, x), right); }

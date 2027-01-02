@@ -1,9 +1,15 @@
 import { afterAll, expect, it } from 'vitest';
 import { allKits } from './all';
-import type { Placed } from './format';
+import { common } from './common';
+import { Raise, type Placed } from './format';
 import { afloat } from './held';
 import { KNOWN } from './held-known';
-import { lane, quartersOf, raiseBuilding } from './plots';
+import { lane, plotFor, quartersOf, raiseBuilding, raiseHouse } from './plots';
+import { WAYS } from './streets/people';
+import { THINGS } from './streets/things';
+import { behind } from './yards/behind';
+import { waysOf } from './yards/who';
+import { TRADES } from './yards/work';
 
 // The roof of a farm well once hung in the air above its posts. Every part has to stand on the ground or touch something that is
 // held up, near by and in the simple form that is seen from afar.
@@ -42,6 +48,23 @@ it.each(Array.from({ length: TURNS }, (_, i) => [i]))('holds up every part of ev
     ...quartersOf(kit).flatMap((q) => look(`a lane of ${kit.id}, ${q}`, lane(kit, 200, 7, q))),
   ] : []))).toEqual([]);
 }, 120_000);
+const formsOf = (id: string) => allKits.find((k) => k.id === id)!.parts;
+it('holds up every part of every ordinary house', () => {
+  expect(allKits.flatMap((kit) => kit.houses.flatMap((h) => look(`${kit.id}/${h.id}`, raiseHouse(kit, h, plotFor(h, 1), 1))))).toEqual([]);
+}, 60_000);
+it('holds up everything that stands in a street', () => {
+  const ways = [WAYS.andoran, WAYS.domani], put = (name: keyof typeof THINGS, i: number) => { const b = Raise.from('streets', formsOf('streets'), common, i + 1); THINGS[name].put(b, ways[i]); return b.parts; };
+  expect((Object.keys(THINGS) as (keyof typeof THINGS)[]).flatMap((name) => ways.flatMap((_, i) => look(`street:${name}`, put(name, i))))).toEqual([]);
+}, 60_000);
+it('holds up everything in the yards behind the houses, for every trade', () => {
+  const yard = (kit: string, seed: number, trade?: (typeof TRADES)[number]) => {
+    const b = Raise.from('yards', formsOf('yards'), common, seed);
+    behind(b, { w: 30 + 3 * (seed % 4), deep: 40, ways: waysOf(kit), grows: (['grass', 'beds', 'earth'] as const)[seed % 3], body: 'stone', roof: 'roof', sides: { left: true, right: true, back: true }, taken: [], trade });
+    expect(b.parts.length, kit).toBeGreaterThan(0);
+    return look(`a yard of ${kit}, ${trade ?? 'no trade'}`, b.parts);
+  };
+  expect(['two-rivers', 'shienar', 'altaran', 'tear'].flatMap((kit, k) => [...[1, 2, 3, 4, 5, 6].flatMap((s) => yard(kit, s)), ...TRADES.flatMap((t) => yard(kit, k + 1, t))])).toEqual([]);
+}, 60_000);
 afterAll(() => {
   // Only said, not failed: somebody may mend one while another pull request waits.
   const mended = [...KNOWN].filter((name) => !found.has(name));
