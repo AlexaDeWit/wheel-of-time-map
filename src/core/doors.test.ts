@@ -49,7 +49,7 @@ describe('what one can go into', () => {
     expect(find(index, 'winespring')[0].way).toBe(way); expect(find(index, 'emonds')[0].way).toBeUndefined();
   });
   it('names a few rooms and counts the rest', () => {
-    expect(roomsOf({ rooms: [] })).toBe(''); expect(roomsOf({ rooms: ['A', 'B'] })).toBe('A, B');
+    expect(roomsOf({ rooms: [] })).toBe(''); expect(roomsOf({ rooms: ['The guard hall', 'The Heart'] })).toBe('The guard hall, the Heart');
     expect(roomsOf({ rooms: ['A', 'B', 'C', 'D', 'E', 'F', 'G'] })).toBe('A, B, C, D and 3 more rooms');
   });
 });

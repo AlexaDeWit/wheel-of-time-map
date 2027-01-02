@@ -78,8 +78,8 @@ function goThrough() {
 }
 /** Seconds that somebody waits over a town for a building to be there, and at its door for the rooms. */
 const FOR_HOUSE = 40, FOR_ROOMS = 20;
-/** Feet from a door at which one is set down before going in. */
-const BEFORE = [14, 18, 24, 32, 11, 9];
+/** Feet from a door at which one is set down before going in: past its steps, if it has many. */
+const BEFORE = [14, 18, 24, 32, 40, 48, 56, 64, 11, 9];
 let until: { met: () => boolean; left: number; done: (met: boolean) => void } | null = null;
 const wait = (met: () => boolean, left: number) => new Promise<boolean>((done) => { until?.done(false); until = { met, left, done }; });
 /** To a building's door from anywhere on the map, and in. */

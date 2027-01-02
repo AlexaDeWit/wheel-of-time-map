@@ -4,7 +4,7 @@ import { drawCard, drawScene } from './card';
 import { h } from './dom';
 import { featuresOf, inRing, subtitle, type Feature } from './feature';
 import { entryOf, find, indexOf, type Entry, type Match } from './find';
-import { allInside } from './inside';
+import { allInside, sorted } from './inside';
 import { goTo, goToTarget } from './goto';
 import { hours } from './hours';
 import { compareWith, lastSeen, markSeen, names, newsOf, type News } from './news';
@@ -75,20 +75,26 @@ function pick({ feature, way }: Match) {
   closeCard();
   void ctx.flight.goInside(way.id);
 }
+/** How many ways in are listed before somebody asks for all of them. */
+const SOME = 5;
+let unfolded = false;
+/** The White Tower, in White Tower. */
+const sameName = ({ feature, way }: Match) => way?.name.replace(/^The /, '') === feature.data.name.replace(/^The /, '');
 function drawResults() {
   const asked = input.value.trim();
-  const inside = allInside(ctx).map(({ way, place: data }) => entryOf({ kind: 'place', data }, way));
+  const inside = sorted(allInside(ctx), ctx).map(({ way, place: data }) => entryOf({ kind: 'place', data }, way));
   const begin: Match[] = asked ? [] : features.filter((f) => f.kind === 'place' && f.data.importance === 1).slice(0, 12).map((feature) => ({ feature }));
-  const open: Match[] = asked ? [] : inside.map(({ feature, way }) => ({ feature, way }));
+  const open: Match[] = asked ? [] : inside.slice(0, unfolded ? undefined : SOME).map(({ feature, way }) => ({ feature, way })), rest = asked ? 0 : inside.length - open.length;
   const matches = asked ? find([...index, ...inside], asked).filter((m) => named(m.feature)) : [...open, ...begin];
   results = matches;
   active = asked && results.length ? 0 : -1;
   const line = (m: Match, i: number) => h('li', { id: `map-result-${i}`, role: 'option', 'aria-selected': String(i === active), onclick: () => pick(m) },
     h('span', m.way ? { class: 'door' } : {}, m.way?.name ?? m.feature.data.name),
-    h('span', { class: 'quiet' }, m.way ? `Go inside, in ${m.feature.data.name.replace(/^The /, 'the ')}` : [m.alias && `also ${m.alias}`, subtitle(m.feature, ctx.world)].filter(Boolean).join(' \u00b7 ')));
+    h('span', { class: 'quiet' }, m.way && !sameName(m) ? m.feature.data.name : [m.alias && `also ${m.alias}`, subtitle(m.feature, ctx.world)].filter(Boolean).join(' \u00b7 ')));
   const heading = (text: string) => h('li', { class: 'quiet', role: 'presentation' }, text);
   list.replaceChildren(
     ...(open.length ? [heading('Doors that are open to you')] : []), ...matches.slice(0, open.length).map(line),
+    ...(rest ? [h('li', { role: 'presentation' }, h('button', { class: 'more', onclick: () => { unfolded = true; drawResults(); input.focus(); } }, `Show all ${inside.length} doors`))] : []),
     ...(asked ? [] : [heading('Good places to begin')]), ...matches.slice(open.length).map((m, i) => line(m, i + open.length)),
     ...(asked && !results.length ? [heading('Nothing by that name. Try fewer letters.')] : []),
   );
@@ -107,6 +113,7 @@ function startSearch() {
   ctx.flight.enabled = false;
   root.classList.add('searching');
   list.hidden = clear.hidden = false;
+  unfolded = false;
   input.setAttribute('aria-expanded', 'true');
   drawResults();
 }

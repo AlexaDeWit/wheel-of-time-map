@@ -73,6 +73,7 @@
   content: ''; display: inline-block; width: 0.72em; height: 0.95em; margin-right: 0.35em; vertical-align: -0.1em; background: currentColor;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 24'%3E%3Cpath d='M0 24V9a9 9 0 0 1 18 0v15h-2.6V9A6.4 6.4 0 0 0 2.6 9v15zM5 7.5l6.5 3V24L5 21.6z'/%3E%3C/svg%3E") center / contain no-repeat;
 }
+.map-ui .top .more { padding: 0; text-align: left; color: var(--ui-accent); }
 .map-ui .inside ul { margin-top: 6px; }
 .map-ui .inside li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
 .map-ui .inside .quiet { flex-basis: 100%; order: 3; }

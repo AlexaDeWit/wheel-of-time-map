@@ -13,6 +13,11 @@ export const allInside = ({ world: { places } }: Ctx): { way: WayIn; place: Plac
   const place = places.find((p) => p.id === way.place);
   return place && isNamed(place.id, story.now) ? [{ way, place }] : [];
 });
+/** With the best known first as seen from high up, and the nearest first to somebody who has come down. */
+export function sorted<T extends { place: Place }>(list: readonly T[], { flight, world: { meta } }: Pick<Ctx, 'flight' | 'world'>): T[] {
+  const [x, y] = flight.pos, lap = meta.xMax - meta.xMin, far = (p: Place) => Math.hypot(lapDelta(x, p.pos[0], lap), p.pos[1] - y), high = flight.altitudeMiles > 60;
+  return [...list].sort((a, b) => (high ? a.place.importance - b.place.importance : 0) || far(a.place) - far(b.place));
+}
 export function insideAt({ world: { places, meta } }: Pick<Ctx, 'world'>, place: Place): WayIn[] {
   const lap = meta.xMax - meta.xMin;
   return waysInAt(place, places, isTown(place) ? radiusFt(place) / FEET_PER_MILE : 0, (a, b) => Math.hypot(lapDelta(a[0], b[0], lap), b[1] - a[1]))
@@ -21,7 +26,8 @@ export function insideAt({ world: { places, meta } }: Pick<Ctx, 'world'>, place:
 
 /** Few enough names to read at a glance, and how many more there are. */
 const FEW = 4;
-export function roomsOf({ rooms }: Pick<WayIn, 'rooms'>): string {
+export function roomsOf({ rooms: all }: Pick<WayIn, 'rooms'>): string {
+  const rooms = all.map((name, i) => (i ? name.replace(/^(The|A|An) /, (the) => the.toLowerCase()) : name));
   if (!rooms.length) return '';
   const more = rooms.length - FEW;
   return more > 1 ? `${rooms.slice(0, FEW).join(', ')} and ${more} more rooms` : rooms.join(', ');
