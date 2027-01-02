@@ -3,6 +3,7 @@
 //
 // Light is worked out once for each corner and never changes: how much day reaches it from the windows and doors of its own
 // room, how much lamplight, and what stands between. The style gives both their colours, and the hour dims the day.
+import { alike, setApart } from './flicker';
 import type { Mat } from '../layers/settlements/kits';
 import { kitOf } from './found';
 import { common } from './common';
@@ -302,7 +303,7 @@ export function* drawRooms(kit: CultureKit, { name, inside }: { name: string; in
     bar(h.trim!, Math.max(0, k.from - 0.55), h.h, -0.17, Math.min(long, k.to + 0.55), h.h + 0.5, 0.05, 1.04, f);
   });
   const shapes = new Map<string, { pos: number[]; shade: number[]; size: readonly [number, number, number] }>();
-  const shapeOf = (name: string) => { let o = shapes.get(name); if (!o) { const form = formOf(name), m = modelled(form.fine); shapes.set(name, (o = { pos: m.pos, shade: m.shade, size: form.size })); } return o; };
+  const shapeOf = (name: string) => { let o = shapes.get(name); if (!o) { const form = formOf(name), m = modelled(form.fine); shapes.set(name, (o = { pos: setApart(m.pos, alike(m.shade)), shade: m.shade, size: form.size })); } return o; };
   const stretched = (name: string, w: number, h: number, d: number) => { const o = shapeOf(name), k = [w / o.size[0], h / o.size[1], d / o.size[2]]; return { pos: o.pos.map((v, i) => v * k[i % 3]), shade: o.shade }; };
   for (const [i, p] of b.parts.entries()) {
     if (!p.shape.includes(':')) throw new Error(`${p.shape} can't be used in a room: take a part from a kit`);

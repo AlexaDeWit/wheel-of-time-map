@@ -6,7 +6,7 @@ import { GRASS, PALE, PAVING, RODS, ROOF, SLATE, STONE, TRIM, WATER } from './st
 
 const N = 12, R = 47;
 export const crowning: Building = {
-  id: 'crowning-stone', name: 'The Crowning Stone', place: null, ground: [190, 190], sign: null,
+  id: 'crowning-stone', name: 'The Crowning Stone', place: 'seven-towers', ground: [190, 190], sign: null,
   says: [
     { what: 'The Great Lords of Malkier chose each king. Every lord laid a coloured rod on the Crowning Stone.', basis: 'book', src: book('EotW', 47, ['Companion', 'Crowning Stone']) },
     { what: 'Cowin Gemallan lost to al’Akir by two rods and never forgot it. His treason opened Malkier to the Shadow.', basis: 'book', src: book('EotW', 47) },

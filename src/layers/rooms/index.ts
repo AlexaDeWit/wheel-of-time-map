@@ -4,7 +4,7 @@
 // depth buffer where the world may not show: from outside that is what one sees through an open door, and from inside it is
 // everything but the openings. Nothing is switched when somebody crosses the sill, as both masks leave the same picture there.
 import { AlwaysDepth, LessDepth, BufferAttribute, BufferGeometry, Group, Mesh, NodeMaterial, Vector3 } from 'three/webgpu';
-import { Discard, Fn, attribute, cameraProjectionMatrix, dot, max, mix, positionGeometry, sin, uniform, varying, vec2, vec3, vec4 } from 'three/tsl';
+import { Discard, Fn, attribute, cameraProjectionMatrix, dot, min, mix, positionGeometry, sin, uniform, varying, vec2, vec3, vec4 } from 'three/tsl';
 import { FEET_PER_MILE as MILE, type Ctx, type Layer, type Placing, type Role, type StylePack } from '../../contracts';
 import { drawer, houses, into, open, past, type Drawing, type House, type Open } from '../../core/rooms';
 import { columnOf, modelAt, sceneUniforms, still, toClip, warm, warmth, type F, type V2, type V3 } from '../../core/shader';
@@ -32,7 +32,7 @@ const place = (glow: boolean): Placing => (p) => {
  *  Otherwise all walls lie right before the eye, so that nothing but their openings shows the world. */
 function mask(outside: boolean): NodeMaterial {
   const m = new NodeMaterial(), at = toClip(modelAt(positionGeometry)).toVar() as any;
-  m.vertexNode = outside ? at : vec4(at.xy, at.w.mul(1e-6), at.w);
+  m.vertexNode = outside ? at : vec4(at.xy, at.w.mul(1 - 1e-6), at.w);
   if (!outside) m.fragmentNode = vec4(0);
   else {
     const p = varying(positionGeometry), deep = varying(at.w) as unknown as F, from = dot(uEye.sub(uSill), uWay);
@@ -42,7 +42,7 @@ function mask(outside: boolean): NodeMaterial {
       return vec4(0);
     })();
     const share = from.div(dot(uEye.sub(p), uWay));
-    m.depthNode = max(columnOf(cameraProjectionMatrix, 2).z.negate().add(columnOf(cameraProjectionMatrix, 3).z.div(deep.mul(share))), 1e-6);
+    m.depthNode = min(columnOf(cameraProjectionMatrix, 2).z.negate().add(columnOf(cameraProjectionMatrix, 3).z.div(deep.mul(share))), 1 - 1e-6);
   }
   m.colorWrite = false;
   m.depthFunc = outside ? LessDepth : AlwaysDepth;

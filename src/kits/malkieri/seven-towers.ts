@@ -21,7 +21,7 @@ export function seamless(b: Raise) {
   return { walk, top: walk + 107 };
 }
 export const tower: Building = {
-  id: 'seven-towers', name: 'One of the Seven Towers', place: null, ground: [330, 330], sign: null,
+  id: 'seven-towers', name: 'One of the Seven Towers', place: 'seven-towers', ground: [330, 330], sign: null,
   says: [
     { what: 'Seven towers stood in the city of Malkier, so high that they brushed the clouds. Banners with the Golden Crane flew at their tops.', basis: 'book', src: V },
     { what: 'They overtopped anything in Cairhien.', basis: 'book', src: book('KoD', 9) },
@@ -58,7 +58,7 @@ export const tower: Building = {
 
 const S = book('EotW', 48, ['EotW', 49]);
 export const broken: Building = {
-  id: 'seven-towers-broken', name: 'A broken tower of Malkier', place: null, ground: [460, 460], sign: null,
+  id: 'seven-towers-broken', name: 'A broken tower of Malkier', place: 'seven-towers', ground: [460, 460], sign: null,
   says: [
     { what: 'Of the Seven Towers only stumps are left. In the evening Rand takes them for jagged hills, until the sun shows what they are.', basis: 'book', src: S },
     { what: 'Lakes lie all round the towers like many strings of beads. In the morning the water is smooth and blue.', basis: 'book', src: S },

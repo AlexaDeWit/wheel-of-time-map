@@ -4,7 +4,8 @@
 //
 // A town is split into districts, and each picks its own detail. Far off, a few big shapes stand for many
 // houses. Nearer, every terrace is there at its own size. Within a short walk, close.ts builds the real thing.
-import { Frustum, Matrix4, Sphere, Vector3 } from 'three/webgpu';
+import { Frustum, Sphere, Vector3 } from 'three/webgpu';
+import { sightOf } from '../../core/view';
 import { deadline } from '../../core/motion';
 import { bent } from '../../core/globe';
 import { FEET_PER_MILE, type Ctx, type Harbour, type Landmark, type Layer, type Place, type World, type XY } from '../../contracts';
@@ -83,7 +84,7 @@ interface TownState {
 const everywhere = (): Box => [-Infinity, -Infinity, Infinity, Infinity], nowhere = (): Box => [Infinity, Infinity, -Infinity, -Infinity];
 
 let ctx: Ctx, pool: Pool, desk: Desk, keys = 0, towns: TownState[] = [], stop: (() => void) | undefined;
-const at = new Vector3(), frustum = new Frustum(), view = new Matrix4(), ball = new Sphere();
+const at = new Vector3(), frustum = new Frustum(), ball = new Sphere();
 
 const models = import.meta.glob<{ default: Landmark }>('../../landmarks/*/index.ts');
 /** The ground each landmark's model keeps to itself. `whole`: it may be all there is of its place. */
@@ -255,7 +256,6 @@ function seatOne(t: TownState, b: Stock, i: number, box?: Box, drowned = false) 
   };
   own[r + 1] = slope(own[r], own[r + 2]);
   own[lean] = slope(own[lean - 1], own[lean + 1]);
-  if (b.layered[i]) { own[e + 1] = own[e]; own[e + 2] = own[r + 1]; own[e + 3] = own[lean]; }
 }
 
 /** Blocks sent ahead in a frame, of 3 KB each. */
@@ -596,7 +596,7 @@ const settlements: Layer = {
   update(f) {
     const { camera, space, quality } = ctx, k = pixels();
     roam();
-    frustum.setFromProjectionMatrix(view.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+    sightOf(camera, frustum);
     for (const t of towns) {
       space.toScene(t.pos, t.elevFt, at);
       bent(at);

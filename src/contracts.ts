@@ -280,9 +280,10 @@ export interface Surface {
   bare?: { much: Node<'float'>; round: Node<'float'>; lap: Node<'float'> };
   /** Roads, streets and trodden ground, which are part of the land: how much of grass, trodden earth, dirt road and paving
    *  (x, y, z, w) lies there, and how much small water, such as a village stream or a canal.
+   *  `garden` is how much yard or bed there is, what grows in it (Grows in core/ways.ts), and how light that is, 0 to 1.
    *  `stone` is paving whose lightness is known: how much of it, and that times how light it is, 0 to 1. The land itself is the rest. Ask once. `offset` is miles east and north of the point, for a
    *  style whose threads have one colour each. `rough`, from -1 to 1, moves the edge in or out by a foot. */
-  ways?(offset: Node<'vec2'>, rough: Node<'float'>): { lie: Node<'vec4'>; wet: Node<'float'>; stone: Node<'vec2'> };
+  ways?(offset: Node<'vec2'>, rough: Node<'float'>): { lie: Node<'vec4'>; wet: Node<'float'>; stone: Node<'vec2'>; garden: Node<'vec3'> };
   viewMiles: Node<'float'>;
   biomeA: Node<'int'>; biomeB: Node<'int'>; biomeMix: Node<'float'>;
   baseColor: Node<'vec3'>;  // biomeColor of A and B, already mixed
@@ -337,6 +338,8 @@ export type Placing = (position: Node<'vec3'>) => {
   tint?: Node<'vec3'>;
   /** For what is in a room, and lit by no sun: how much day comes in there, and how much light of fires and lamps, about 1 for plenty. */
   indoors?: Node<'vec2'>;
+  /** How far it comes first where it shares a plane with another: docs/ENGINE.md, "Depth". Worked out from `axes` and `seed` if left out. */
+  first?: Node<'float'>;
   /** The position in the model that its cloth goes by, if that is not the one given. */
   local?: Node<'vec3'>;
 };

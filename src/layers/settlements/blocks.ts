@@ -1,24 +1,20 @@
 // What stands for many houses from far off. Houses are never drawn wider than they are. Instead, where they come
 // to a few pixels, the houses of a small piece of town give way to one plain block that covers as much ground as
 // they do, in their place, and farther off so do the blocks of a larger piece. Pure, like plan.ts.
-import { EAVES, Use, YARD } from './basics';
+import { EAVES, Use } from './basics';
 import type { Home, Part } from './plan';
-import { GRASS } from './kits';
 
 /** Pieces along a district's side: near, and farther off. */
 const PIECES = [[Use.Quarter, 5], [Use.Ward, 2]] as const;
 type Blocked = (x: number, z: number) => boolean;
-/** Height of the grass under a block, above the ground. */
-const GRASS_FT = 2.5;
 
 /** One block for some houses: their ground, their mean height, and the roof and the wall that most of it has. */
-function block(homes: Home[], use: Use, thick: number): Part[] {
+function block(homes: Home[], use: Use): Part[] {
   const big = homes.reduce((a, b) => (b.w * b.deep > a.w * a.deep ? b : a)), c = Math.cos(big.turn), s = Math.sin(big.turn);
-  let area = 0, grass = 0, high = 0, rise = 0, x = 0, z = 0, u0 = Infinity, u1 = -Infinity, v0 = Infinity, v1 = -Infinity, tone = 0;
+  let area = 0, high = 0, rise = 0, x = 0, z = 0, u0 = Infinity, u1 = -Infinity, v0 = Infinity, v1 = -Infinity, tone = 0;
   for (const h of homes) {
     const a = h.w * h.deep, back = (h.d - h.deep) / 2, hc = Math.cos(h.turn), hs = Math.sin(h.turn), hx = h.x - back * hs, hz = h.z + back * hc; // the house stands at the front of its plot
     area += a; high += h.h * a; rise += h.rise * a; tone += h.tone * a; x += hx * a; z += hz * a;
-    if (h.d - h.deep >= YARD) grass += h.w * (h.d - h.deep);
     const du = (Math.abs(hc * c + hs * s) * h.w + Math.abs(hs * c - hc * s) * h.deep) / 2, dv = (Math.abs(hs * c - hc * s) * h.w + Math.abs(hc * c + hs * s) * h.deep) / 2, u = hx * c + hz * s, v = hz * c - hx * s;
     u0 = Math.min(u0, u - du); u1 = Math.max(u1, u + du); v0 = Math.min(v0, v - dv); v1 = Math.max(v1, v + dv);
   }
@@ -35,8 +31,7 @@ function block(homes: Home[], use: Use, thick: number): Part[] {
   if (use === Use.Quarter) {
     out.push(part('body', big.body, wide, high, narrow, 0, big.shade));
     if (big.kind !== 'flat' && big.kind !== 'stack') out.push(part('gable', big.roof, wide * EAVES, rise, narrow, high, tone));
-  } else out.push(part('block', big.roof, wide, high + rise * 0.5, narrow, 0, tone));
-  if (grass > 0) { const more = Math.min(Math.sqrt((area + grass) / area), 1 / less); out.push(part('strip', GRASS, wide * more, thick + GRASS_FT - 2, narrow * more, 0, 0.92)); }
+  } else out.push({ ...part('block', big.roof, wide, high + rise * 0.5, narrow, 0, tone), late: 0.5 }); // in front of a quarter of its very size
   return out;
 }
 
@@ -53,7 +48,7 @@ export function loose(parts: Part[]): Home[] {
 
 /** Does a block reach over water, though its houses don't? */
 function wades(parts: Part[], homes: Home[], blocked: Blocked): boolean {
-  const p = { ...parts[0], w: Math.max(...parts.map((q) => q.w)), d: Math.max(...parts.map((q) => q.d)) }; // with its eaves and its grass
+  const p = { ...parts[0], w: Math.max(...parts.map((q) => q.w)), d: Math.max(...parts.map((q) => q.d)) }; // with its eaves
   const nu = Math.ceil(p.w / 50), nv = Math.ceil(p.d / 50), c = Math.cos(p.turn), s = Math.sin(p.turn);
   for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) {
     const u = (i / nu - 0.5) * p.w, v = (j / nv - 0.5) * p.d;
@@ -62,16 +57,16 @@ function wades(parts: Part[], homes: Home[], blocked: Blocked): boolean {
   return false;
 }
 /** One block for these houses, or one for each half of them while it would lie across a river. */
-function dry(homes: Home[], use: Use, thick: number, blocked: Blocked): Part[] {
-  const whole = block(homes, use, thick);
+function dry(homes: Home[], use: Use, blocked: Blocked): Part[] {
+  const whole = block(homes, use);
   if (homes.length < 2 || !wades(whole, homes, blocked)) return whole;
   const wide = (of: (h: Home) => number) => Math.max(...homes.map(of)) - Math.min(...homes.map(of)), of = wide((h) => h.x) > wide((h) => h.z) ? (h: Home) => h.x : (h: Home) => h.z;
   const list = [...homes].sort((a, b) => of(a) - of(b)), half = list.length >> 1;
-  return [...dry(list.slice(0, half), use, thick, blocked), ...dry(list.slice(half), use, thick, blocked)];
+  return [...dry(list.slice(0, half), use, blocked), ...dry(list.slice(half), use, blocked)];
 }
 
-/** The blocks that stand for a district's houses from far off. `thick` is the height of its floor. */
-export function* blocks(homes: Home[], x0: number, z0: number, size: number, thick: number, blocked: Blocked): Generator<void, Part[]> {
+/** The blocks that stand for a district's houses from far off. */
+export function* blocks(homes: Home[], x0: number, z0: number, size: number, blocked: Blocked): Generator<void, Part[]> {
   const out: Part[] = [];
   for (const [use, n] of PIECES) {
     const by = new Map<number, Home[]>(), step = size / n;
@@ -81,7 +76,7 @@ export function* blocks(homes: Home[], x0: number, z0: number, size: number, thi
     }
     yield;
     let done = 0;
-    for (const list of by.values()) { if (++done % 8 === 0) yield; out.push(...dry(list, use, thick, blocked)); }
+    for (const list of by.values()) { if (++done % 8 === 0) yield; out.push(...dry(list, use, blocked)); }
   }
   return out;
 }

@@ -7,6 +7,7 @@ import type { Part } from '../layers/settlements/plan';
 import { seeded, type Rng } from '../layers/settlements/random';
 import type { Shape } from '../layers/settlements/shapes';
 import { sizeOf as treeSize, type Species } from '../trees/species';
+import { lateness } from './late';
 import type { Model } from './model';
 import type { Inside } from './rooms';
 import { treesOf } from './trees';
@@ -76,19 +77,19 @@ interface Roof { w: number; deep: number; rise: number; up: number; as?: 'roof';
 /** Puts parts in place. Feet, in a frame of its own: x along the front, y up, z out towards the street. */
 export class Raise {
   private constructor(readonly parts: Placed[], readonly rng: Rng, private readonly seed: number, private readonly kit: string, private readonly forms: Forms, private readonly shared: Forms,
-    private readonly x: number, private readonly y: number, private readonly z: number, private readonly turned: number, private readonly foot?: Placed['foot']) {}
-  static from(kit: string, forms: Forms, shared: Forms, seed: number): Raise { const rng = seeded(seed); return new Raise([], rng, rng(), kit, forms, shared, 0, 0, 0, 0); }
+    private readonly x: number, private readonly y: number, private readonly z: number, private readonly turned: number, private readonly late: ReturnType<typeof lateness>, private readonly foot?: Placed['foot']) {}
+  static from(kit: string, forms: Forms, shared: Forms, seed: number): Raise { const rng = seeded(seed); return new Raise([], rng, rng(), kit, forms, shared, 0, 0, 0, 0, lateness()); }
 
   /** The same building, seen from another point and turned. A quarter turn takes what faced the street to face -x. */
   from(x: number, y: number, z: number, turn = 0): Raise {
     const c = Math.cos(this.turned), s = Math.sin(this.turned);
-    return new Raise(this.parts, this.rng, this.seed, this.kit, this.forms, this.shared, this.x + x * c - z * s, this.y + y, this.z + x * s + z * c, this.turned + turn, this.foot);
+    return new Raise(this.parts, this.rng, this.seed, this.kit, this.forms, this.shared, this.x + x * c - z * s, this.y + y, this.z + x * s + z * c, this.turned + turn, this.late, this.foot);
   }
   /** The same for something that stands by itself, such as a barn across a yard. On the map it follows the ground under its
    *  own middle, where all else stands on that under the middle of the building. */
   apart(x: number, z: number, turn = 0): Raise {
     const at = this.from(x, 0, z, turn);
-    return new Raise(this.parts, this.rng, this.seed, this.kit, this.forms, this.shared, at.x, at.y, at.z, at.turned, { x: at.x, z: at.z });
+    return new Raise(this.parts, this.rng, this.seed, this.kit, this.forms, this.shared, at.x, at.y, at.z, at.turned, this.late, { x: at.x, z: at.z });
   }
   /** The four walls of a box w by d: x along each wall as one faces it, z out of it. */
   walls(w: number, d: number): Record<'front' | 'back' | 'left' | 'right', Raise> {
@@ -102,9 +103,10 @@ export class Raise {
     const plain = !(name in this.forms) && !(name in this.shared) && isPlain(name);
     const own = plain ? [1, 1, 1] : this.sizeOf(name), [w, h, d] = own.map((v, i) => size?.[i] ?? v);
     const c = Math.cos(this.turned), s = Math.sin(this.turned), big = [w, h, d].sort((a, b) => b - a);
+    const shape = (plain ? name : `${name in this.forms ? this.kit : 'common'}:${name}`) as Shape;
     this.parts.push({
-      shape: (plain ? name : `${name in this.forms ? this.kit : 'common'}:${name}`) as Shape, mat, use: Use.Wall, as, order: 0,
-      x: this.x + x * c - z * s, z: this.z + x * s + z * c, up: this.y + y, turn: this.turned + turn, w, h, d, shade,
+      shape, mat, use: Use.Wall, as, order: 0,
+      x: this.x + x * c - z * s, z: this.z + x * s + z * c, up: this.y + y, turn: this.turned + turn, w, h, d, shade, late: this.late(`${shape} ${mat}`, w, h, d),
       seen: as ? 0 : seen ?? Math.sqrt(big[0] * big[1]),
       ...(this.foot && { foot: this.foot }), ...(when && { when }),
       seed: this.seed, // one for the whole building: a style picks a dye by it, and the bays of a wall must match
