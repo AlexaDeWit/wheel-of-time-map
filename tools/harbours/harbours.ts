@@ -10,7 +10,8 @@ import { isTown, radiusFt } from '../../src/layers/settlements/size';
 import { standAt } from '../../src/layers/landmarks/place';
 import { whiteBridge } from '../../src/landmarks/white-bridge/plan';
 import { Course } from '../../src/layers/water/course';
-import { Ground } from '../roads/roads';
+import { Ground } from '../roads/ground';
+import type { Kept } from '../roads/kept';
 
 type Many = Partial<Record<Name, number>>;
 export interface Port { docks: 'stone' | 'wood'; /** The river it lies on, where the nearest one is another. */ river?: string; piers?: number; long?: number; /** Docks run round the inside of Tar Valon's two harbours. */ ring?: boolean; tied?: Many; anchor?: Many; sailing?: Many; boats?: Many }
@@ -203,22 +204,39 @@ export function waterAt(ctx: Ctx, ground: Ground, place: Place, all: Line[], riv
 
 /** Peoples who keep off the water, or whose places nobody lives in. */
 const NONE = /aiel|trolloc|blight/;
-export function run(from: string, root: string, only?: string[]) {
+/** Miles round a port within which a line may matter to it. */
+const NEAR = 30;
+/** The world as one port sees it: what is said of the place but not how, and the lines that come near. */
+function seenFrom({ id, type, pos, status, culture, landmark, importance }: Place, world: World, tower?: Place) {
+  const lap = world.meta.xMax - world.meta.xMin;
+  const lines = world.lines.filter((l) => {
+    if (l.type !== 'river' && l.type !== 'road') return false;
+    const xs = l.points.map((p) => p[0]), ys = l.points.map((p) => p[1]), x0 = Math.min(...xs) - NEAR, x1 = Math.max(...xs) + NEAR;
+    return Math.min(...ys) - NEAR < pos[1] && Math.max(...ys) + NEAR > pos[1] && [-lap, 0, lap].some((k) => x0 < pos[0] + k && x1 > pos[0] + k);
+  }).map((l) => ({ id: l.id, type: l.type, importance: l.importance, points: l.points }) as Line);
+  return { place: { id, type, pos, status, culture, landmark, importance } as Place, world: { meta: { xMin: world.meta.xMin, xMax: world.meta.xMax }, places: [], regions: [], lines } as unknown as World, tower: tower?.pos };
+}
+export function run(kept: Kept, from: string, root: string, only?: string[]) {
   const file = `${root}/world.json`, world = JSON.parse(readFileSync(file, 'utf8')) as World;
   if (world.meta.maxZoom < 4) { console.log('The world is too coarse for harbours, so it gets none.'); return; }
-  const ports = JSON.parse(readFileSync(`${from}/harbours.json`, 'utf8')) as Ports, ground = new Ground(root, world), ctx = { world, terrain: terrainOf(ground) } as Ctx;
+  const ports = JSON.parse(readFileSync(`${from}/harbours.json`, 'utf8')) as Ports, ground = new Ground(root, world), terrain = terrainOf(ground), white = world.places.find((p) => p.id === 'white-tower');
   const out: Harbour[] = [], wrong: string[] = [];
   for (const id of Object.keys(ports)) if (id !== 'usual' && !world.places.some((p) => p.id === id)) wrong.push(`${id} is not a place of this world`);
   for (const place of world.places) {
     if (only && !only.includes(place.id)) continue;
     const told = ports[place.id], port = told ?? (['city', 'town', 'village'].includes(place.type) && place.status === 'inhabited' && !place.landmark && !NONE.test(place.culture) ? ports.usual[place.type as 'city'] : undefined);
     if (!port || !isTown(place)) { if (told) wrong.push(`${place.id} is no town`); continue; }
-    const water = waterAt(ctx, ground, place, world.lines, port.river), tower = world.places.find((p) => p.id === 'white-tower');
-    if (!water) { if (told) wrong.push(`${place.id} has no water near it`); continue; }
-    const { harbour, left } = port.ring && tower ? ringed(place.id, port, [(tower.pos[0] - place.pos[0]) * FEET_PER_MILE, (place.pos[1] - tower.pos[1]) * FEET_PER_MILE], water) : layPort(place.id, port, water);
+    const seen = { port, ...seenFrom(place, world, port.ring ? white : undefined) }, laid = kept.of(`harbour ${place.id}`, seen, ground, () => {
+      const { port, place, world, tower } = seen, water = waterAt({ world, terrain } as Ctx, ground, place, world.lines, port.river);
+      if (!water) return null;
+      const done = port.ring && tower ? ringed(place.id, port, [(tower[0] - place.pos[0]) * FEET_PER_MILE, (place.pos[1] - tower[1]) * FEET_PER_MILE], water) : layPort(place.id, port, water);
+      return { ...done, river: water.river, across: water.across };
+    });
+    if (!laid) { if (told) wrong.push(`${place.id} has no water near it`); continue; }
+    const { harbour, left, river, across } = laid;
     if (told && (port.piers ?? 0) > 0 && !harbour.piers.length) wrong.push(`${place.id} has no room for a dock`);
     if (harbour.piers.length || harbour.ships.length) out.push(harbour);
-    if (told || harbour.ships.length) console.log(`${place.id}: ${water.river ? `river, ${Math.round(water.across)} ft` : 'open water'}, ${harbour.piers.length} docks, ${harbour.ships.length} ships and boats${Object.keys(left).length ? `, no room for ${JSON.stringify(left)}` : ''}`);
+    if (told || harbour.ships.length) console.log(`${place.id}: ${river ? `river, ${Math.round(across)} ft` : 'open water'}, ${harbour.piers.length} docks, ${harbour.ships.length} ships and boats${Object.keys(left).length ? `, no room for ${JSON.stringify(left)}` : ''}`);
   }
   // A place that has moved elsewhere must not hold up the whole map.
   for (const w of wrong) console.log(`Warning: harbours: ${w}`);
