@@ -1,6 +1,8 @@
 // Hangs the Ways on the map by one of their gates, for src/flight to walk about in. No three.js.
 import { FEET_PER_MILE as MILE, type XY } from '../../contracts';
 import { outOf, type Entrance, type Open } from '../../core/rooms';
+import { stateOf } from '../../story/changes';
+import type { When } from '../../story/when';
 import { GATES, gateOf, ground, spotBy } from './net';
 
 /** A gate on the map. */
@@ -16,4 +18,10 @@ export function hang({ place, pos, turn: way, front, w, h, elevFt }: Gate, lap: 
       own: { pace: 1.9, name, ground: (x, z, eye, from) => ground(x, z, eye, from, gate.open > 0 ? { place, w: gate.w } : undefined) },
     },
   };
+}
+/** The places whose Waygates lead in here, and whether one can be opened from a side at a date. */
+export const LEADS_IN: readonly string[] = GATES.map((g) => g.gate.place);
+export function opensAt(place: string, from: 'outside' | 'inside', now: When): boolean {
+  const is = stateOf(place, now);
+  return is !== 'walled' && is !== 'dead' && !(is === 'locked' && from === 'inside');
 }

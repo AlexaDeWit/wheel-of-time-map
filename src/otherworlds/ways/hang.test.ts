@@ -4,7 +4,8 @@ import { Globe, plainTable } from '../../core/globe';
 import { into, open, outOf } from '../../core/rooms';
 import { Indoors } from '../../flight/indoors';
 import { Rig, type Steer } from '../../flight/rig';
-import { hang, type Gate } from './hang';
+import { at, START } from '../../story/when';
+import { hang, LEADS_IN, opensAt, type Gate } from './hang';
 
 const meta = { xMin: -10950, xMax: 10950, yMin: -5000, yMax: 5000, equatorY: 0, start: { pos: [0, 0], altitudeMiles: 10, headingDeg: 0, pitchDeg: -40 } } as unknown as WorldMeta;
 const idle: Steer = { ahead: 0, side: 0, turn: 0, climb: 0, nod: 0, fast: 1 };
@@ -25,6 +26,12 @@ beforeEach(() => {
 afterEach(() => { open.now = open.next = null; open.indoors = false; open.close = 0; });
 
 describe('a Waygate', () => {
+  it('opens as the story has it', () => {
+    for (const p of LEADS_IN) expect(opensAt(p, 'outside', START), p).toBe(true);
+    const m = 'manetheren-waygate', f = 'fal-dara-waygate';
+    expect([at('TSR', 26), at('TSR', 27), at('TSR', 42), at('TSR', 53)].map((w) => opensAt(m, 'inside', w))).toEqual([true, false, true, false]);
+    expect(opensAt(m, 'outside', at('TSR', 27))).toBe(true); expect([at('EotW', 45), at('EotW', 53)].map((w) => opensAt(f, 'inside', w))).toEqual([true, false]);
+  });
   it('lets one in from the front and out again', () => {
     expect(open.indoors).toBe(false); go(1, 6); expect(open.indoors).toBe(true);
     rig.heading += 180; go(1, 14); expect(open.indoors).toBe(false);

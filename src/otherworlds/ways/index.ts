@@ -17,7 +17,7 @@ import { SLABS } from '../../layers/settlements/waygate-folds';
 import { stateOf } from '../../story/changes';
 import { story } from '../../story/date';
 import { at as when } from '../../story/when';
-import { hang, type Gate as OnMap } from './hang';
+import { hang, opensAt, type Gate as OnMap } from './hang';
 import { GATES, regions, whereIs } from './net';
 import { spread, type Piece } from './spread';
 
@@ -80,11 +80,7 @@ function sheet(veil: boolean): Mesh {
 interface Gate extends OnMap { /** How its slab is stretched. */ k: readonly [number, number, number] }
 let ctx: Ctx, gates: Gate[] = [], named: ReturnType<typeof regions>, nameOf = (place: string) => place;
 const gateAt = (place: string) => gates.find((g) => g.place === place)!;
-/** Can it be opened from a side? */
-function opens(place: string, from: 'outside' | 'inside'): boolean {
-  const is = stateOf(place, story.now);
-  return is !== 'walled' && is !== 'dead' && !(is === 'locked' && from === 'inside');
-}
+const opens = (place: string, from: 'outside' | 'inside') => opensAt(place, from, story.now);
 /** The same for the gate that the Ways hang by. Whoever came in by a gate that is then locked has left it open behind them. */
 const stillOpens = (place: string) => opens(place, 'inside') || (place === came && stateOf(place, story.now) === 'locked');
 const isCut = (place: string) => stateOf(place, story.now) === 'broken';

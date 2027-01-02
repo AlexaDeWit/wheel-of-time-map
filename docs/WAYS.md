@@ -14,7 +14,7 @@ The rest is invented. The books give a journey of a day or two and say that neig
 
 ## Which gates open when
 
-`opens()` in `src/otherworlds/ways/index.ts` reads the states in `src/story/changes.ts`.
+`opensAt()` in `src/otherworlds/ways/hang.ts` reads the states in `src/story/changes.ts`.
 
 - **Manetheren** can't be opened from within once Loial has locked it (TSR 27 to 42), unless one came in by it, and not at all after its leaves are gone (TSR 53).
 - **Fal Dara** has a hole burned through it from EotW 45, so it is always open, until masons shut it in (EotW 53).
