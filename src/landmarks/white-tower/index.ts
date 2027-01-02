@@ -9,10 +9,10 @@
 // The bridges are longer here, up to 1.6 miles against the novels' "nearly a mile", because the guide's plan
 // draws the river that wide.
 // Ours: the streets between the avenues, which building stands where, and the look of each one.
-import { IcosahedronGeometry, Matrix4, SphereGeometry, Vector3 } from 'three/webgpu';
+import { IcosahedronGeometry, Matrix4, Vector3 } from 'three/webgpu';
 import { Biome, FEET_PER_MILE as MILE } from '../../contracts';
 import {
-  east, farEast, farWest, groveAt, GROUNDS, HARBOURS, LAKE_NORTH, LAKE_SOUTH, NORTH, QUAY_FT, rim, SHELLS, shore, shoreTurns, SOUTH, SPANS, TOWERS, wallRuns, west,
+  east, farEast, farWest, groveAt, GROUNDS, HARBOURS, LAKE_NORTH, LAKE_SOUTH, NORTH, QUAY_FT, rim, shore, shoreTurns, SOUTH, SPANS, TOWER_TURN, TOWERS, wallRuns, west,
 } from './plan';
 import { at, bar, block, drum, Kit, mix, noise, patch, random, smooth, turned, type PlacedLandmark } from '../kit';
 
@@ -23,23 +23,22 @@ const inland = (x: number, z: number) => (z < NORTH || z > SOUTH ? -1 : Math.min
 
 const raise = (line: Vector3[], y: number) => line.map((p) => p.clone().setY(y));
 
+/** The Tower, looking the way the kit's does (settlements/tower-grounds.ts). Near by that one stands round this, and holes are
+ *  torn in it, so only a thinner shaft is left here, for whoever looks before the town is there. */
 function theTower(kit: Kit, sides: number, near: boolean) {
-  const profile: [number, number][] = [[178, 0], [178, 14], [150, 18]];
-  for (let i = 1; i <= 8; i++) profile.push([100 + 50 * (1 - i / 8) ** 1.6, 18 + 552 * (i / 8)]);
-  profile.push([112, 576], [112, 594], [106, 600], [104, 590], [0, 590]);
+  const less = near ? 24 : 4, profile: [number, number][] = near ? [[150 - less, 0]] : [[178, 0], [178, 14], [150 - less, 18]];
+  for (let i = near ? 1 : 0; i <= 8; i++) { const q = (100 / 150) ** (i / 8); profile.push([150 * q - less, 18 + (552 * (1 - q)) * 3]); }
+  if (!near) profile.push([110, 572], [110, 590]);
+  profile.push([0, near ? 570 : 588]);
   kit.add('whitestone', turned(profile, sides));
+  if (near) return;
+  const put = (x: number, z: number): [number, number, number, number] => { const c = Math.cos(TOWER_TURN), s = Math.sin(TOWER_TURN); return [x * c - z * s, 0, x * s + z * c, -TOWER_TURN]; };
   for (const s of [-1, 1]) {
-    kit.add('whitestone', block(330, 150, 150, 0.97), at(s * 270, 0, 0));
-    kit.add('whitestone', block(150, 175, 330, 0.95), at(s * 470, 0, 0));
-    kit.add('whitestone', turned([[70, 0], [62, 215], [70, 222], [66, 236], [40, 262], [0, 274]], Math.max(8, sides / 2)), at(s * 470, 0, 0));
-    if (near) for (const e of [-1, 1]) kit.add('whitestone', turned([[40, 0], [35, 185], [41, 190], [0, 222]], 10), at(s * 470, 0, e * 165));
+    kit.add('whitestone', block(330, 148, 186, 1), at(...put(s * 284, 0)));
+    kit.add('whitestone', turned([[40, 148], [45, 170], [34, 205], [0, 238]], sides), at(...put(s * 384, 0)));
+    for (const e of [-1, 1]) kit.add('whitestone', turned([[24, 0], [23, 180], [29, 181], [0, 242]], sides / 2), at(...put(s * 450, e * 95)));
   }
-  if (!near) return;
-  kit.add('whitestone', block(420, 110, 260, 0.96), at(0, 0, 900)); // the Library
-  kit.add('whitestone', turned([[120, 110], [118, 130], [90, 165], [45, 186], [0, 192]], 20), at(0, 0, 900));
-  for (const [x, z, w, d] of [[-900, -500, 420, 90], [900, -500, 420, 90], [-1_050, 520, 90, 420], [1_050, 520, 90, 420], [0, -1_100, 640, 90]]) kit.add('whitestone', block(w, 55, d, 0.95), at(x, 0, z));
-  const g = GROUNDS.half * MILE, cz = GROUNDS.z * MILE;
-  kit.add('whitestone', bar([[-g, -g], [g, -g], [g, g], [-g, g], [-g, -g]].map(([x, z]) => new Vector3(x, 14, z + cz)), 14, 30));
+  kit.add('whitestone', block(330, 98, 200, 1), at(...put(0, -230)));
 }
 
 /** The bridges and their gates from far off: a pale ribbon from bank to bank, as high as the kit's. */
@@ -94,30 +93,17 @@ const whiteTower: PlacedLandmark = {
         const y = Math.min(a.y, b.y) * 0.82;
         kit.add('whitestone', bar(Array.from({ length: 7 }, (_, k) => a.clone().lerp(b, k / 6).setY(y + 26 * Math.sin(Math.PI * k / 6))), 12, 7));
       }
-      const shellShape = new SphereGeometry(1, rich ? 14 : 6, rich ? 5 : 2, 0, 2 * Math.PI, 0, Math.PI / 2);
-      for (const [i, { x: X, z: Z, turn }] of SHELLS.entries()) {
-        const x = X * MILE, z = Z * MILE;
-        for (let k = 0; k < 4; k++) { // four shells, or four breaking waves, one behind the other
-          const size = mix(125, 60, k / 3), off = (k - 1.5) * 62;
-          const m = i % 2 ? at(0, 0, off, 0, size, size * 1.35, size * 0.9) : at(off, 0, 0, 0, size * 0.9, size * 0.95, 130);
-          kit.add('whitestone', shellShape, new Matrix4().multiplyMatrices(at(x, 0, z, turn), m));
-        }
-      }
     }
 
-    // The Grove's Great Trees, and trees in the Tower grounds.
+    // The Grove's Great Trees from far off. Near by they are the Ogier kit's own.
     yield;
     const trees: Matrix4[] = [];
-    for (let i = 0; i < [rich ? 1_500 : 108, 50, 16][level]; i++) {
-      const a = rnd() * 2 * Math.PI, d = Math.sqrt(rnd()), wide = mix(110, 210, rnd()) * (near && rich ? 0.75 : 1.2);
+    for (let i = 0; i < [0, 50, 16][level]; i++) {
+      const a = rnd() * 2 * Math.PI, d = Math.sqrt(rnd()), wide = mix(110, 210, rnd()) * 1.2;
       const [x, z] = groveAt(a, d);
       if (inland(x, z) > 0.05) trees.push(at(x * MILE, 120, z * MILE, a, wide, mix(130, 210, rnd()), wide));
     }
-    if (near) for (let i = 0; i < (rich ? 110 : 30); i++) {
-      const x = mix(-0.92, 0.92, rnd()) * GROUNDS.half * MILE, z = (GROUNDS.z + mix(-0.92, 0.92, rnd()) * GROUNDS.half) * MILE;
-      if (Math.abs(x) > 80 && (Math.abs(x) > 700 || (Math.abs(z) > 330 && Math.hypot(x, z - 900) > 330))) trees.push(at(x, 26, z, i, 34, 34, 34));
-    }
-    kit.crowd('leaf', new IcosahedronGeometry(1, 0), trees);
+    if (!near) kit.crowd('leaf', new IcosahedronGeometry(1, 0), trees);
 
     const out = yield* kit.build(style);
     if (level === 2) return out;
