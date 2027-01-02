@@ -48,16 +48,16 @@ export const reach = (w: number) => w * EAVES;
 
 const src = (book: string, ch: number | string) => ({ book, ch });
 export const BOOK = {
-  harbor: { what: 'Round Southharbor people built what the Ogier did not, and tried to equal them: statues in niches, cupolas on the roofs, worked cornices and carved friezes, even on inns for sailors and on chandlers’ shops.', basis: 'book', src: [src('TDR', 30)] },
+  harbor: { what: 'Round Southharbor people built what the Ogier did not, and tried to equal them, with statues in niches, cupolas on the roofs, worked cornices and carved friezes, even on inns for sailors and on chandlers’ shops.', basis: 'book', src: [src('TDR', 30)] },
   leaves: { what: 'One frieze of white stone, cut as huge grape leaves, runs up where two buildings join. Mat climbs it.', basis: 'book', src: [src('TDR', 30)] },
-  roofs: { what: 'Tiled roofs that slope only a little.', basis: 'book', src: [src('TDR', 30)] },
+  roofs: { what: 'The tiled roofs slope only a little.', basis: 'book', src: [src('TDR', 30)] },
   bridges: { what: 'Bridges cross over the streets there, many of them wooden, none higher than the fourth storey.', basis: 'book', src: [src('TDR', 30)] },
   cobbles: { what: 'The streets by the harbor are cobbled.', basis: 'book', src: [src('TDR', 30), src('TDR', 31)] },
   inns: { what: 'Even the city’s inns, stables and plain dwellings carry carvings fit for a palace.', basis: 'book', src: [src('NS', 4), src('TDR', 11)] },
 } satisfies Record<string, Say>;
 export const GUESS = {
-  white: { what: 'White stone, or brick between white corners.', basis: 'guess', why: 'The books call the city and its harbor walls white, and do not say what these newer houses are made of.' },
-  shells: { what: 'Scallop shells over the windows, running waves and rope cut in stone.', basis: 'guess', why: 'Ogier buildings in the city look like shells and waves, so those who copied them might have begun there.' },
+  white: { what: 'The walls are white stone, or brick between white corners.', basis: 'guess', why: 'The books call the city and its harbor walls white, and do not say what these newer houses are made of.' },
+  shells: { what: 'There are scallop shells over the windows, and running waves and rope cut in the stone.', basis: 'guess', why: 'Ogier buildings in the city look like shells and waves, so those who copied them might have begun there.' },
   size: { what: 'Its size, its storeys, and where doors, windows and chimneys stand.', basis: 'guess', why: 'The books give none of these.' },
 } satisfies Record<string, Say>;
 export const unsigned = (what: string): Say => ({ what, basis: 'guess', why: 'The books never describe this sign, so the picture is ours and comes from the name.' });

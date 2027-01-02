@@ -53,7 +53,7 @@ const tarValon = scene('tar-valon', 'A crossing in Tar Valon', [150, 110], says(
   for (const x of [-1, 1]) for (const z of [-1, 1]) { at(b, 'tall-lamp', 'tar-valon', x * 21.5, z * 21.5, 0, 0.14); at(b, 'stone-bench', 'tar-valon', x * 34, z * 17.5, z > 0 ? Math.PI : 0, 0.16); at(b, 'tub', 'tar-valon', x * 42, z * 17, 0, 0.16); }
   at(b, 'pies', 'tar-valon', -16, 14, 0.4, 0.14); at(b, 'sedan', 'tar-valon', 44, -7, 0.08, 0.16); at(b, 'barrow', 'tar-valon', -52, 10, 2.9, 0.16);
 });
-const caemlyn = scene('caemlyn', 'A boulevard in the New City of Caemlyn', [170, 92], says('andoran', { what: 'Stone benches under the trees.', basis: 'guess', why: 'The book gives the trees. Benches are ours.' }), (b) => {
+const caemlyn = scene('caemlyn', 'A boulevard in the New City of Caemlyn', [170, 92], says('andoran', { what: 'There are stone benches under the trees.', basis: 'guess', why: 'The book gives the trees. Benches are ours.' }), (b) => {
   dirt(b, flat(84), 90);
   pave(b, flat(84), 88, { ...WAYS.andoran.paved.inner, open: 20 });
   for (let i = 0; i < 5; i++) b.tree(-68 + i * 34, 0, b.between(26, 34), { kind: 'oak' });
@@ -63,7 +63,7 @@ const caemlyn = scene('caemlyn', 'A boulevard in the New City of Caemlyn', [170,
 const market = scene('caemlyn-market', 'A farmers’ market outside the gates of Caemlyn', [150, 84], [
   { what: 'Farmers sell from stalls along the road outside the gates, with calves, pigs, sheep, goats and fowl in pens and cages.', basis: 'book', src: [{ book: 'EotW', ch: 35 }, { book: 'TDR', ch: 45 }, { book: 'LoC', ch: 45 }] },
   { what: 'The ground is bare earth.', basis: 'inferred', src: [{ book: 'KoD', ch: 13 }], why: 'The streets of Low Caemlyn, all round, are dirt.' },
-  { what: 'Hurdles for pens, a board for notices, a pump.', basis: 'history', why: 'The books speak of pens and cages and not of how they are made. Woven hurdles penned sheep at real markets. The board and the pump are ours.', read: [READ.shops] }, SPOT], (b) => {
+  { what: 'Hurdles make the pens, and there are a board for notices and a pump.', basis: 'history', why: 'The books speak of pens and cages and not of how they are made. Woven hurdles penned sheep at real markets. The board and the pump are ours.', read: [READ.shops] }, SPOT], (b) => {
   ground(b, 0, 0, 148, 82);
   street(b, { people: 'andoran', quarter: 'outer', line: flat(72), width: 50, stones: null, life: 'trade', busy: 0.92 });
   for (const [x, z] of [[-48, 33], [-30, 33], [30, -33]] as const) { for (const s of [-1, 1]) { for (const k of [-4, 4]) lay(b, 'hurdle', S.ASH, x + k, 0, z + s * 5); lay(b, 'hurdle', S.ASH, x + s * 8, 0, z, { size: [9.6, undefined, undefined], turn: Math.PI / 2 }); } b.put('yard', GROUND, x, 0.02, z, { size: [15, 0.1, 9], seen: 0 }); }
@@ -115,7 +115,7 @@ const farMadding = scene('far-madding', 'The Amhara Market in Far Madding', [110
 });
 const PAST: Say = { what: 'Some old roads keep much of their paving, broken and uneven. Of others only edges of stone stand out of the packed dirt. At least one is older than the nations it ran through.', basis: 'book', src: [{ book: 'TFoH', ch: 23 }, { book: 'TGS', ch: 20 }, { book: 'LoC', ch: 47 }, { book: 'CoT', ch: 1 }, { book: 'KoD', ch: 'Prologue' }] };
 const silkPath = scene('silk-path', 'The old road from the Jangai Pass', [190, 160], [
-  { what: 'A road of broad white stones, fifty paces wide. Many stand up at a corner or have sunk at one end.', basis: 'book', src: [{ book: 'TFoH', ch: 23 }] }, PAST, SPOT], (b) => { ground(b, 0, 0, 188, 156); pave(b, flat(92), 150, { kind: 'broad', mat: S.WHITE[0], shade: 0.9, wear: 0.95, weeds: 0.1 }); });
+  { what: 'Broad white stones pave a road fifty paces wide. Many have tipped, one corner in the air, or sunk at one end.', basis: 'book', src: [{ book: 'TFoH', ch: 23 }] }, PAST, SPOT], (b) => { ground(b, 0, 0, 188, 156); pave(b, flat(92), 150, { kind: 'broad', mat: S.WHITE[0], shade: 0.9, wear: 0.95, weeds: 0.1 }); });
 const pines = scene('pine-road', 'An ancient road among the pines', [170, 110], [
   { what: 'Its stones are shattered, whole stretches are gone, and young pines grow up between them.', basis: 'book', src: [{ book: 'TGS', ch: 20 }, { book: 'TGS', ch: 27 }] }, PAST, ours('Further on only corners of stones show in the earth.', 'The books say this of other roads, such as the one to Lugard. This sample shows both states on one road.'), SPOT], (b) => {
   const line: P2[] = [[-82, 14], [-10, 6], [82, -18]]; dirt(b, line, 34);

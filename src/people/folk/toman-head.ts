@@ -12,7 +12,7 @@ const folk: Folk = {
       id: 'dockman', name: 'A man of the docks', build: { frame: 'man', girth: 1.06 }, tall: [5.5, 6], weight: 2, where: 'town', moves: ['shoulder', 'walk'],
       dyes: { a: ['brown', 'gray', 'russet', 'navy'], c: ['graybrown', 'gray'], d: ['red', 'yellow', 'sky'] },
       wear: (t) => t.flesh().shirt('undyed', { sleeves: { loose: 0.1 } }).breeches('c', { baggy: 0.05, to: 0.62 }).boots('leather').vest('a', { hem: 0.29, open: 8 }).scrolls('d', { off: 0.1, n: 1, low: 0.72, high: 0.8 }).hair('short').sack('undyed'),
-      says: [book('Dockmen and sailors wear roughly embroidered shirts and long vests down to the knee.', 'TGH 29'), guess('The needlework is drawn on the vest.', 'The vest hides the shirt.')],
+      says: [book('Dockmen and sailors wear shirts with rough embroidery, and their vests reach the knee.', 'TGH 29'), guess('The needlework is drawn on the vest.', 'The vest hides the shirt.')],
     },
     {
       id: 'townsman', name: 'A well-to-do townsman', build: { frame: 'man' }, tall: [5.5, 6], weight: 1.5, where: 'town', moves: ['stand', 'walk', 'talk'],
@@ -30,7 +30,7 @@ const folk: Folk = {
       id: 'farmer', name: 'A farmer', build: { frame: 'man' }, tall: [5.5, 6], weight: 2.5, moves: ['walk', 'stand', 'talk'],
       dyes: { c: ['graybrown', 'brown', 'gray'], e: ['brown', 'charcoal'], f: ['red', 'blue'] },
       wear: (t) => t.flesh().breeches('c', { baggy: 0.05, to: 0.62 }).boots('leather').coat({ hem: 0.3, ink: 'tan', flare: 0.12, trim: 'cream', loose: 0.09 }).scrolls('f', { off: 0.165, n: 1, low: 0.69, high: 0.79, wide: 46 }).furCollar('cream').hair('short').hat('leather', 'e'),
-      says: [book('Two visitors dress as country folk in long sheepskin coats with the fleece turned in, and bright red spirals stitched across the breast. A borrowed coat has blue ones.', 'TGH 42', 'TGH 44'), guess('The cap.', 'The books don\'t say.')],
+      says: [book('Two visitors dress as country folk in long coats of sheepskin, fleece on the inside, with spirals in bright red stitched across the breast. A borrowed coat has blue ones.', 'TGH 42', 'TGH 44'), guess('The cap.', 'The books don\'t say.')],
     },
     {
       id: 'farmwife', name: 'A farmwife', build: { frame: 'woman' }, tall: [5.1, 5.6], weight: 2.5, moves: ['stand', 'walk', 'talk'],

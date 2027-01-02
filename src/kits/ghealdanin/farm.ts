@@ -10,7 +10,7 @@ export const farm: Building = {
     { what: 'The walls of house and barn are rough stone.', basis: 'inferred', src: SRC, why: 'So they are at the one farm seen up close, after its roofs had burned.' },
     { what: 'The wall of a pen comes up to a man’s chest. One is large enough that a few people can’t hold all of it against a dozen. It has a gate.', basis: 'book', src: SRC },
     { what: 'In the summer that lasts too long there is little stock left, and many farms stand empty or burned. This one is shown in a better year.', basis: 'book', src: SRC },
-    { what: 'Thatch on the barn too.', basis: 'inferred', src: SRC, why: 'A barn that burned lost its whole roof to the fire.' },
+    { what: 'The barn is thatched too.', basis: 'inferred', src: SRC, why: 'A barn that burned lost its whole roof to the fire.' },
     { what: 'Slits that let the hay breathe, the shelter in the pen, haystacks, and how the yard is laid out.', basis: 'guess', why: 'The books only show that house, barn and pen stand together.' }, SAYS.upland, SAYS.sizes,
   ],
   build(b) {

@@ -56,7 +56,7 @@ describe('cards', () => {
   it('says when the books were not read directly', () => {
     const own = { book: 'TGH', ch: 1 }, via = { ...own, via: 'https://a.org' };
     expect(readThrough([own])).toBe('');
-    expect(readThrough([via])).toContain('not in the books');
+    expect(readThrough([via])).toContain('not from the books');
     expect(readThrough([own, via])).toContain('Some of this');
   });
   it('says how rough a position is', () => {

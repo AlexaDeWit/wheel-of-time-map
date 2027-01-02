@@ -1,8 +1,5 @@
 {
-  "note": "Merchants' wagon trains with mounted guards, farmers' ox-carts and lone riders travel the roads at their true size and pace, with lanterns at night. The books tell of them on several of these roads. How many there are, and each single one, is ours.",
-  "at": [
-    "four-kings",
-    "canluum",
-    "lugard"
-  ]
+  "note": "Merchants’ trains go by with their hired guards, farmers bring their ox-carts, and here and there a rider goes alone. All of them light lanterns at night. The books tell of such traffic on several of these roads. Each traveller is ours.",
+  "at": ["four-kings", "canluum", "lugard"],
+  "release": 26
 }

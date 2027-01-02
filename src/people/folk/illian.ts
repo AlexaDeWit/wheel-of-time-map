@@ -24,13 +24,13 @@ const folk: Folk = {
       id: 'dockman', name: 'A sailor ashore', build: { frame: 'man', girth: 1.1 }, tall: [5.4, 6], weight: 2, where: 'town', moves: ['shoulder', 'walk'],
       dyes: { a: ['graybrown', 'blue', 'russet'], c: ['undyed', 'gray', 'brown'] },
       wear: (t) => t.flesh().shirt('undyed', { sleeves: { to: 0.62, loose: 0.06 } }).breeches('c', { baggy: 0.09, to: 0.86 }).barefoot().vest('a').hair('short').beard('shaven-lip').sack('undyed'),
-      says: [book('In an inn by the docks there are men in plain workmen\'s coats and vests, and some with the bare feet of sailors.', 'TDR 42'), guess('The sack.', 'Somebody has to unload the ships.')],
+      says: [book('In an inn by the docks there are men in the plain coats and vests of workmen, and some go barefoot, as sailors do.', 'TDR 42'), guess('The sack.', 'Somebody has to unload the ships.')],
     },
     {
       id: 'merchant', name: 'A merchant', build: { frame: 'man', girth: 1.18, belly: 0.7 }, tall: [5.4, 5.9], weight: 0.8, where: 'city', moves: ['stand', 'talk', 'walk'],
       dyes: { a: ['brown', 'charcoal', 'navy', 'gray'], d: ['gold', 'cream'] },
       wear: (t) => t.flesh().shirt('white').breeches('charcoal', { to: 0.62 }).boots('black').coat({ hem: 0.35, flare: 0.16, sleeves: { cuff: 'd' } }).hair('full').beard('shaven-lip'),
-      says: [book('Six merchants abroad wear somber coats and dresses with only a touch of embroidery.', 'WH 26')],
+      says: [book('Six merchants abroad wear somber coats and dresses, hardly embroidered at all.', 'WH 26')],
     },
     {
       id: 'lady', name: 'A lady', build: { frame: 'woman' }, tall: [5.1, 5.6], weight: 0.4, where: 'city', moves: ['stand', 'walk'],

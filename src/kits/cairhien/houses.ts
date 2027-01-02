@@ -5,10 +5,10 @@ import type { House, Plot, Raise, Say } from '../format';
 export const CITY: Say[] = [
   { what: 'Stone, on paved streets that cross at right angles, over hills cut into straight terraces.', basis: 'book', src: [{ book: 'TGH', ch: 25 }] },
   { what: 'All ornament is straight lines and sharp angles.', basis: 'book', src: [{ book: 'TGH', ch: 25 }] },
-  { what: 'Slate roofs, or dark tile.', basis: 'inferred', src: [{ book: 'TGH', ch: 30 }, { book: 'LoC', ch: 18 }], why: 'Slate is told of one inn and dark tile of one palace.' },
+  { what: 'The roofs are slate, or dark tile.', basis: 'inferred', src: [{ book: 'TGH', ch: 30 }, { book: 'LoC', ch: 18 }], why: 'Slate is told of one inn and dark tile of one palace.' },
   { what: 'Shops have small signs and put no wares outside.', basis: 'book', src: [{ book: 'TGH', ch: 25 }] },
-  { what: 'Tall narrow windows, angular balconies and broad steps.', basis: 'inferred', src: [{ book: 'TFoH', ch: 31 }, { book: 'LoC', ch: 25 }], why: 'Told of merchants’ houses and small palaces. Plain houses get plainer ones.' },
-  { what: 'Flat roofs behind a parapet on some.', basis: 'guess', why: 'The books speak of slate and tile seen from above, and of plain squares and rectangles seen from the street. A low roof and a flat one both fit.' },
+  { what: 'The windows are tall and narrow, the balconies angular and the steps broad.', basis: 'inferred', src: [{ book: 'TFoH', ch: 31 }, { book: 'LoC', ch: 25 }], why: 'Told of merchants’ houses and small palaces. Plain houses get plainer ones.' },
+  { what: 'Some have flat roofs behind a parapet.', basis: 'guess', why: 'The books speak of slate and tile seen from above, and of plain squares and rectangles seen from the street. A low roof and a flat one both fit.' },
   { what: 'The mouldings, square chimneys and how the rooms lie.', basis: 'guess', why: 'No house is described inside and out.' },
 ];
 const all = ['front', 'back', 'left', 'right'] as const;
@@ -75,11 +75,11 @@ const fits = { w: [24, 34], deep: [32, 42], bodies: ['stone', DARK, 'stone'], qu
 const LOW = [0.19, 0.21] as const;
 
 const VILLAGE: Say[] = [
-  { what: 'Square stone houses on exact plots along a few straight streets, on a hill cut into terraces.', basis: 'book', src: [{ book: 'TGH', ch: 20 }] },
+  { what: 'The square stone houses keep to exact plots along a few straight streets, on a hill cut into terraces.', basis: 'book', src: [{ book: 'TGH', ch: 20 }] },
   { what: 'Their doors are split, so that the upper half can stand open.', basis: 'book', src: [{ book: 'TGH', ch: 20 }] },
-  { what: 'An exact garden behind each.', basis: 'book', src: [{ book: 'TGH', ch: 20 }] },
+  { what: 'Each has an exact garden behind it.', basis: 'book', src: [{ book: 'TGH', ch: 20 }] },
   { what: 'Farmhouses are plain, of dark stone, and each farm’s buildings form a square.', basis: 'book', src: [{ book: 'ACoS', ch: 4 }] },
-  { what: 'Slate roofs.', basis: 'inferred', src: [{ book: 'TFoH', ch: 31 }, { book: 'TGH', ch: 30 }], why: 'Told of the small town of Eianrod and of the city.' },
+  { what: 'The roofs are slate.', basis: 'inferred', src: [{ book: 'TFoH', ch: 31 }, { book: 'TGH', ch: 30 }], why: 'Told of the small town of Eianrod and of the city.' },
   { what: 'Two storeys at most, and the beds of the garden.', basis: 'guess', why: 'The books give neither.' },
 ];
 

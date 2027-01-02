@@ -52,7 +52,7 @@ function seat(frame: Frame, move: 'sit' | 'ride'): Model {
   return { id: `seat/${frame}/${move}`, tall: T, levels: [skin, skin, skin] };
 }
 
-const HEAD: Record<Basis, string> = { book: 'From the books', inferred: 'Follows from the books', history: 'Imagined from history', guess: 'Imagined for this map' };
+const HEAD: Record<Basis, string> = { book: 'From the books', inferred: 'Worked out from the books', history: 'Imagined from history', guess: 'Our own guess' };
 async function start() {
   const style = await loadStyle(params.get('style')), { quality } = startQuality(params.get('tier')), cloth = await clothOf(style.id);
   applyCss(style, document.documentElement);

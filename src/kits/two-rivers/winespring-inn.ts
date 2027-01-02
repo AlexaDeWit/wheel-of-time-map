@@ -7,7 +7,7 @@ const LOW = { w: 78, d: 38, h: 12 }, UP = { w: 86, d: 46, h: 11 }, RISE = 24, EA
 
 export const inn: Building = {
   id: 'winespring-inn', name: 'The Winespring Inn', place: 'emonds-field', ground: [142, 236],
-  sign: { what: 'A spring leaping out of a rock.', basis: 'guess', why: 'The books never say what the sign shows. The inn has its name from the Winespring, which rises from a stone outcrop on the Green.' },
+  sign: { what: 'A spring leaps out of a rock.', basis: 'guess', why: 'The books never say what the sign shows. The inn has its name from the Winespring, which rises from a stone outcrop on the Green.' },
   says: [
     { what: 'The lower floor is river rock, on a foundation of older stone that some say came from the mountains.', basis: 'book', src: [{ book: 'EotW', ch: 1 }] },
     { what: 'A whitewashed second floor juts out over the lower one all the way round.', basis: 'book', src: [{ book: 'EotW', ch: 1 }, { book: 'TSR', ch: 29 }] },

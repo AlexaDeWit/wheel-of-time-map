@@ -85,17 +85,18 @@ export const DECK = 11;
 const arch = (m: Model, rich: boolean) => {
   const e = ALONG / 2, w = WIDE / 2, n = rich ? 16 : 6, o = 20.5, spring = 1.5, rise = 6, p = (i: number): P => { const t = -1 + (2 * i) / n; return [t * o, spring + rise * Math.sqrt(Math.max(0, 1 - t * t * 0.96)) - rise * 0.2]; };
   for (const s of [1, -1]) {
-    const f = (a: V, b: V, c: V, d: V) => (s > 0 ? m.quad(a, b, c, d) : m.quad(d, c, b, a)), z = s * w;
+    const f = (a: V, b: V, c: V, d: V) => (s > 0 ? m.quad(a, b, c, d) : m.quad(c, b, a, d)), z = s * w;
     m.at(0.96); f([-e, -6, z], [-o, -6, z], [-o, DECK, z], [-e, DECK, z]); f([o, -6, z], [e, -6, z], [e, DECK, z], [o, DECK, z]);
     for (let i = 0; i < n; i++) { const [ax, ay] = p(i), [bx, by] = p(i + 1); m.at(0.96); f([ax, ay, z], [bx, by, z], [bx, DECK, z], [ax, DECK, z]); if (rich) { m.at(1.02 + 0.08 * (i % 2)); f([ax + 0.06, ay, z + s * 0.25], [bx - 0.06, by, z + s * 0.25], [bx - 0.06 + 0.05 * bx, by + 1.6, z + s * 0.25], [ax + 0.06 + 0.05 * ax, ay + 1.6, z + s * 0.25]); } }
     // the pointed feet of the piers, half on each bay
-    for (const k of [1, -1]) { const q = (u: number, y: number, d: number): V => [k * (e - u), y, z + s * d]; m.at(1.02); const g = (a: V, b: V, c: V, d: V) => (s * k > 0 ? m.quad(b, a, d, c) : m.quad(a, b, c, d)); g(q(4.5, -6, 0), q(0, -6, 5), q(0, 3.6, 5), q(4.5, 3.6, 0)); m.at(1.1); if (s * k > 0) m.tri(q(0, 3.6, 5), q(4.5, 3.6, 0), q(0, 6.4, 0)); else m.tri(q(4.5, 3.6, 0), q(0, 3.6, 5), q(0, 6.4, 0)); }
-    m.at(1.05).box(-e, DECK - 0.9, s > 0 ? w : -w - 0.5, e, DECK - 0.2, s > 0 ? w + 0.5 : -w, rich ? 'lr' : 'lrb');
-    if (rich) for (let i = 0; i < 9; i++) { const a = -e + (i * ALONG) / 9; m.at(1 + 0.08 * chance(i, s + 7)).box(a + 0.04, DECK, s > 0 ? w - 1.6 : -w, a + ALONG / 9 - 0.04, DECK + 1.9, s > 0 ? w : -w + 1.6, 'b'); } else m.at(1.03).box(-e, DECK, s > 0 ? w - 1.6 : -w, e, DECK + 1.9, s > 0 ? w : -w + 1.6, 'blr');
+    for (const k of [1, -1]) { const q = (u: number, y: number, d: number): V => [k * (e - u), y, z + s * d]; m.at(1.02); const g = (a: V, b: V, c: V, d: V) => (s * k > 0 ? m.quad(a, b, c, d) : m.quad(c, b, a, d)); g(q(4.5, -6, 0), q(0, -6, 5), q(0, 3.6, 5), q(4.5, 3.6, 0)); m.at(1.1); if (s * k > 0) m.tri(q(4.5, 3.6, 0), q(0, 3.6, 5), q(0, 6.4, 0)); else m.tri(q(0, 3.6, 5), q(4.5, 3.6, 0), q(0, 6.4, 0)); }
+    m.at(1.05).box(-e, DECK - 0.9, s > 0 ? w : -w - 0.5, e, DECK - 0.2, s > 0 ? w + 0.5 : -w, rich ? '' : 'b');
+    if (rich) for (let i = 0; i < 9; i++) { const a = -e + (i * ALONG) / 9; m.at(1 + 0.08 * chance(i, s + 7)).box(a + 0.04, DECK, s > 0 ? w - 1.6 : -w, a + ALONG / 9 - 0.04, DECK + 1.9, s > 0 ? w : -w + 1.6, 'b'); } else m.at(1.03).box(-e, DECK, s > 0 ? w - 1.6 : -w, e, DECK + 1.9, s > 0 ? w : -w + 1.6, 'b');
     for (let j = 0; rich && j < 4; j++) { m.at(0.72); f([-e, j * 2.6 + 0.4, z + s * 0.03], [-o, j * 2.6 + 0.4, z + s * 0.03], [-o, j * 2.6 + 0.52, z + s * 0.03], [-e, j * 2.6 + 0.52, z + s * 0.03]); f([o, j * 2.6 + 0.4, z + s * 0.03], [e, j * 2.6 + 0.4, z + s * 0.03], [e, j * 2.6 + 0.52, z + s * 0.03], [o, j * 2.6 + 0.52, z + s * 0.03]); }
   }
   m.at(0.5); for (let i = 0; i < n; i++) { const [ax, ay] = p(i), [bx, by] = p(i + 1); m.quad([bx, by, w], [ax, ay, w], [ax, ay, -w], [bx, by, -w]); } const y0 = p(0)[1]; m.quad([-o, -6, w], [-o, -6, -w], [-o, y0, -w], [-o, y0, w]).quad([o, -6, -w], [o, -6, w], [o, y0, w], [o, y0, -w]);
-  m.at(0.9).quad([-e, DECK, w], [e, DECK, w], [e, DECK, -w], [-e, DECK, -w]);
+  m.at(0.9).quad([-e, DECK, w], [e, DECK, w], [e, DECK, -w], [-e, DECK, -w]).at(0.85).box(-e, -6, -w, e, DECK, w, 'fktb'); // its ends, where the bridge stops
+  for (const k of [1, -1]) for (const s of [1, -1]) { const q = (y: number, d: number): V => [k * e, y, s * (w + d)]; if (s * k > 0) m.quad(q(-6, 5), q(-6, 0), q(3.6, 0), q(3.6, 5)).tri(q(3.6, 5), q(3.6, 0), q(6.4, 0)); else m.quad(q(-6, 0), q(-6, 5), q(3.6, 5), q(3.6, 0)).tri(q(3.6, 0), q(3.6, 5), q(6.4, 0)); }
 };
 /** Savion Amhara in marble, twice as high as a man: fur-trimmed robes, chains of office and a diadem. Her right hand holds a
  *  sword whose point rests between her feet, and her left points far off. She looks along +z. */

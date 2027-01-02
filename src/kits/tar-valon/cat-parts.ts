@@ -7,12 +7,16 @@ const TAU = Math.PI * 2, smooth = (t: number) => t * t * (3 - 2 * t);
 /** Values at evenly spaced points, joined smoothly. */
 export const along = (list: readonly number[], t: number) => { const u = Math.min(list.length - 1.0001, Math.max(0, t * (list.length - 1))), i = Math.floor(u); return list[i] + (list[i + 1] - list[i]) * smooth(u - i); };
 /** A closed skin over a grid of points, its faces turned outwards whichever way the grid runs. */
-export function skin(m: Model, nu: number, nv: number, at: (u: number, v: number) => V, tone: (i: number, j: number) => number) {
+export function skin(m: Model, nu: number, nv: number, at: (u: number, v: number) => V, tone: (i: number, j: number) => number, folds = false) {
   const t = new Model();
   for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) t.at(tone(i, j)).quad(at(i / nu, j / nv), at((i + 1) / nu, j / nv), at((i + 1) / nu, (j + 1) / nv), at(i / nu, (j + 1) / nv));
   let v = 0;
   for (let i = 0; i < t.pos.length; i += 9) { const [a, b, c, d, e, f, g, h, k] = t.pos.slice(i, i + 9); v += a * (e * k - f * h) - b * (d * k - f * g) + c * (d * h - e * g); }
-  for (let i = 0; i < t.pos.length; i += 9) { const p = [0, 3, 6].map((o) => t.pos.slice(i + o, i + o + 3) as unknown as V); m.at(t.shade[i / 3]); if (v > 0) m.tri(p[0], p[1], p[2]); else m.tri(p[0], p[2], p[1]); }
+  for (let i = 0; i < t.pos.length; i += 9) { const p = [0, 3, 6].map((o) => t.pos.slice(i + o, i + o + 3) as unknown as V); m.at(t.shade[i / 3]); if (v > 0) m.tri(p[0], p[1], p[2]); else m.tri(p[0], p[2], p[1]);
+    // Where the body turns more sharply than it is wide, its inner flank folds over and faces the wrong way. There it gets both faces.
+    const c = Math.floor(i / 18 / nv) / nu, e = at(c, 0), f = at(c, 1), [a, b, d] = p, n = [(b[1] - a[1]) * (d[2] - a[2]) - (b[2] - a[2]) * (d[1] - a[1]), 0, (b[0] - a[0]) * (d[1] - a[1]) - (b[1] - a[1]) * (d[0] - a[0])];
+    if (folds && (n[0] * (a[0] - (e[0] + f[0]) / 2) + n[2] * (a[2] - (e[2] + f[2]) / 2)) * (v > 0 ? 1 : -1) < -1e-6) { if (v > 0) m.tri(p[0], p[2], p[1]); else m.tri(p[0], p[1], p[2]); }
+  }
 }
 export const ball = (m: Model, [cx, cy, cz]: V, [rx, ry, rz]: V, nu: number, nv: number, tone: (i: number, j: number) => number = () => m.tone) => skin(m, nu, nv, (u, v) => { const a = u * TAU, b = (v - 0.5) * Math.PI; return [cx + rx * Math.cos(b) * Math.cos(a), cy + ry * Math.sin(b), cz + rz * Math.cos(b) * Math.sin(a)]; }, tone);
 
@@ -33,7 +37,7 @@ function body(m: Model, nu: number, nv: number, cut: (t: number) => number = () 
     const s = spine(u), k = end(u), a = Math.PI * v, c = Math.cos(a), h = Math.sin(a), e = 2 / POW, out = Math.sign(c) * Math.abs(c) ** e * s.wide * k, up = Math.abs(h) ** e * s.high * (0.35 + 0.65 * k) * cut(u);
     return [s.x + s.nx * out, k > 0 ? up : Math.min(up, 2), s.z + s.nz * out];
   };
-  skin(m, nu, nv, at, (i, j) => coat((i + 0.5) / nu, (j + 0.5) / nv));
+  skin(m, nu, nv, at, (i, j) => coat((i + 0.5) / nu, (j + 0.5) / nv), true);
 }
 /** The tail: from the rump round the front, under the chin. */
 function tail(m: Model, nu: number, nv: number) {

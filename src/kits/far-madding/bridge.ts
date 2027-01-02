@@ -41,17 +41,17 @@ function gate(b: Raise) {
   up.put('strip', PAVING, 0, 0, -14, { size: [26, 0.14, 88], seen: 0 });
 }
 const FORT: Say[] = [
-  { what: 'A mound of close-fitted stone five spans high, with soldiers on towers at its corners. A large door plated with iron is at the end nearest the bridge.', basis: 'book', src: book(23) },
+  { what: 'Soldiers watch from towers at the corners of a mound of close-fitted stone, five spans high. A large door plated with iron is at the end nearest the bridge.', basis: 'book', src: book(23) },
   { what: 'The Wall Guards come out of it to seal swords and search packhorses before anyone may cross.', basis: 'book', src: book(23) },
-  { what: 'A village of gray stone houses stands opposite, between the road and the water. Only the fort is shown here.', basis: 'book', src: book(23) },
+  { what: 'A village of gray stone houses lies opposite, between the road and the water. Only the fort is shown here.', basis: 'book', src: book(23) },
   { what: 'A span is two paces, so the fort is thirty feet high.', basis: 'inferred', src: book(23), why: 'Five spans, at the measure this map uses throughout.' },
   { what: 'Round towers, its ground plan, and the battlements.', basis: 'guess', why: 'Only its height, its corner towers and its door are told.' },
 ];
 export const bridge: Building = {
   id: 'far-madding-bridge', name: 'The bridge to the Caemlyn Gate', place: 'far-madding', ground: [430, 4900], sign: null,
   says: [
-    { what: 'Flat, as wide as the road, straight as an arrow and perhaps three quarters of a mile long. The stone copings would stop a wagon but would hide no attacker.', basis: 'book', src: book(23) },
-    { what: 'Tall towers stand on both sides of the gate, which is strapped with iron. This one is the Caemlyn Gate, on the north of the island.', basis: 'book', src: book(23, 35) },
+    { what: 'The bridge is flat, as wide as the road, straight as an arrow and perhaps three quarters of a mile long. Its stone copings would stop a wagon but would hide no attacker.', basis: 'book', src: book(23) },
+    { what: 'Tall towers flank the gate, which is strapped with iron. This one is the Caemlyn Gate, on the north of the island.', basis: 'book', src: book(23, 35) },
     { what: 'High walls studded with towers go round the whole island. There are two more such bridges.', basis: 'book', src: book(23) },
     ...FORT,
     { what: 'The other two lead to the Tear Gate and the Illian Gate.', basis: 'inferred', src: book(22, 23, 32), why: 'Three bridges, and three gates that are named.' },
@@ -66,6 +66,6 @@ export const bridge: Building = {
   },
 };
 export const bridgeFort: Building = {
-  id: 'far-madding-bridge-fort', name: 'The fort at the end of the bridge', place: 'far-madding', ground: [340, 400], sign: null, says: [...FORT, { what: 'The low arches of the bridge.', basis: 'guess', why: 'How it stands in the lake is not told.' }],
+  id: 'far-madding-bridge-fort', name: 'The fort at the end of the bridge', place: 'far-madding', ground: [340, 400], sign: null, says: [...FORT, { what: 'The arches of the bridge are low.', basis: 'guess', why: 'How it stands in the lake is not told.' }],
   build(b) { const at = b.from(-20, 0, -30); at.put('strip', WATER, 30, 0, -75, { size: [300, 0.3, 150], seen: 0 }); for (let i = 0; i < 3; i++) at.from(0, 0, -25 - i * 50, Math.PI / 2).put('span', STONE, 0, 0, 0, { seen: 0, shade: GRAY * 1.04 }); at.put('strip', PAVING, 0, DECK, -75, { size: [28.6, 0.14, 150], seen: 0 }); shore(at); },
 };

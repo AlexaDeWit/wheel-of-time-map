@@ -22,7 +22,7 @@ const pane = (m: Model, x0: number, y0: number, x1: number, y1: number, z: numbe
 /** A stone scroll: a ribbon that winds in on itself, standing out from z0 to z1. It starts at the angle `a0`. */
 function scroll(m: Model, x: number, y: number, r: number, a0: number, turn: 1 | -1, z0: number, z1: number, n = 14, wide = 0.27, tone = 1) {
   const p = (i: number, q: number, z: number): V => { const t = i / n, a = a0 + turn * t * 9.2, k = r * (1 - 0.8 * t); return [x + k * q * Math.cos(a), y + k * q * Math.sin(a), z]; };
-  const face = (a: V, b: V, c: V, d: V) => (turn > 0 ? m.quad(a, b, c, d) : m.quad(d, c, b, a));
+  const face = (a: V, b: V, c: V, d: V) => (turn > 0 ? m.quad(a, b, c, d) : m.quad(c, b, a, d));
   for (let i = 0; i < n; i++) { const w = 1 - wide * (1 + i / n); m.at(1.16 * tone); face(p(i, w, z1), p(i, 1, z1), p(i + 1, 1, z1), p(i + 1, w, z1)); m.at(0.85 * tone); face(p(i, 1, z1), p(i, 1, z0), p(i + 1, 1, z0), p(i + 1, 1, z1)); }
 }
 /** How high a gable stands so far from its middle, under a roof from Raise.roof(). Shares of its width and height. */
@@ -45,7 +45,7 @@ function courses(m: Model, w: number, h: number, high: number, long: number, rou
 function gable(m: Model, rich: boolean) {
   const top = (x: number) => GH * rake(x / GW) - 0.5, wide = 2.5, e = GW / 2;
   for (const s of [1, -1]) {
-    const q = (x: number, d: number, z: number): V => [s * x, top(x) - d, z], face = (a: V, b: V, c: V, d: V) => (s > 0 ? m.quad(a, b, c, d) : m.quad(d, c, b, a));
+    const q = (x: number, d: number, z: number): V => [s * x, top(x) - d, z], face = (a: V, b: V, c: V, d: V) => (s > 0 ? m.quad(a, b, c, d) : m.quad(c, b, a, d));
     const X = e - 0.1; // the lower edge stops where it meets the eaves
     m.at(rich ? 0.62 : 0.86); face(q(0, wide, 0.3), q(X, wide, 0.3), q(X, 0, 0.3), q(0, 0, 0.3));
     m.at(0.55); face(q(0, wide, 0), q(X, wide, 0), q(X, wide, 0.3), q(0, wide, 0.3));
@@ -73,7 +73,7 @@ const window = (w: number, h: number, n: number, transom: number | null, hood: b
 /** One lintel cut to a low point, on stone jambs. Wide enough for a door of 4. */
 function doorway(m: Model, rich: boolean) {
   for (const s of [-1, 1]) { const a = s < 0 ? -3.1 : 2; if (rich) for (let j = 0; j < 5; j++) { const o = j % 2 ? 0 : 0.35; m.at(0.98 + 0.09 * chance(j, s + 12)).slab(s < 0 ? a - o + 0.2 : a, j * 1.34 - (j ? 0 : 0.8), 0, s < 0 ? a + 1.1 : a + 0.9 + o, j * 1.34 + 1.31, 0.55); } else m.at(1.02).slab(a, -0.8, 0, a + 1.1, 6.7, 0.5); }
-  for (const s of [-1, 1]) { const q = (x: number, y: number, z: number): V => [s * x, y, z], face = (a: V, b: V, c: V, d: V) => (s > 0 ? m.quad(a, b, c, d) : m.quad(d, c, b, a)); m.at(1.08); face(q(0, 7.5, 0.58), q(2, 6.7, 0.58), q(3.2, 8.7, 0.58), q(0, 8.7, 0.58)); face(q(2, 6.7, 0.58), q(3.2, 6.7, 0.58), q(3.2, 8.7, 0.58), q(3.19, 8.7, 0.58)); m.at(0.6); face(q(0, 7.5, 0), q(2, 6.7, 0), q(2, 6.7, 0.58), q(0, 7.5, 0.58)); }
+  for (const s of [-1, 1]) { const q = (x: number, y: number, z: number): V => [s * x, y, z], face = (a: V, b: V, c: V, d: V) => (s > 0 ? m.quad(a, b, c, d) : m.quad(c, b, a, d)); m.at(1.08); face(q(0, 7.5, 0.58), q(2, 6.7, 0.58), q(3.2, 8.7, 0.58), q(0, 8.7, 0.58)); face(q(2, 6.7, 0.58), q(3.2, 6.7, 0.58), q(3.2, 8.7, 0.58), q(3.19, 8.7, 0.58)); m.at(0.6); face(q(0, 7.5, 0), q(2, 6.7, 0), q(2, 6.7, 0.58), q(0, 7.5, 0.58)); }
   m.at(1.12).slab(-3.5, 8.7, 0, 3.5, 9.1, 0.95);
   if (rich) for (const s of [1, -1] as const) scroll(m, s * 1.45, 8.05, 0.42, s > 0 ? 3.1 : 0, s > 0 ? -1 : 1, 0.58, 0.7, 10);
 }
@@ -99,7 +99,7 @@ const carved = (m: Model, rich: boolean) => {
 /** A gabled porch of stone with a bench of shade in it. y = 0 is the floor, and its front stands 6 out. */
 const porch = (m: Model, rich: boolean) => {
   const W = 4.6, D = 6, H = 8.4, P = 12.6, o = 2.3, t = 7;
-  for (const s of [-1, 1]) { const q = (x: number, y: number, z: number): V => [s * x, y, z], face = (a: V, b: V, c: V, d: V) => (s > 0 ? m.quad(a, b, c, d) : m.quad(d, c, b, a));
+  for (const s of [-1, 1]) { const q = (x: number, y: number, z: number): V => [s * x, y, z], face = (a: V, b: V, c: V, d: V) => (s > 0 ? m.quad(a, b, c, d) : m.quad(c, b, a, d));
     m.at(1); face(q(W, -1, D), q(W, -1, 0), q(W, H, 0), q(W, H, D)); face(q(o, -1, D), q(W, -1, D), q(W, H, D), q(o, t, D)); face(q(0, t + 0.9, D), q(o, t, D), q(W, H, D), q(0, P - 0.3, D));
     m.at(0.5); face(q(o, -1, 0), q(o, -1, D), q(o, t, D), q(o, t, 0)); m.at(0.4); face(q(0, t + 0.9, 0), q(o, t, 0), q(o, t, D), q(0, t + 0.9, D));
     const k = rich ? 5 : 1; for (let i = 0; i < k; i++) { const a = i / k, b = (i + 1) / k, y = (u: number) => P - (P - H + 0.55) * u, l = rich ? 0.16 : 0.1, x = (u: number) => (W + 0.6) * u; m.at(0.68 + 0.05 * (i % 2)); face(q(x(b), y(b) + l, D + 0.5), q(x(b), y(b) + l, 0), q(x(a), y(a) + 0.02, 0), q(x(a), y(a) + 0.02, D + 0.5)); m.at(0.45); face(q(x(b), y(b) - 0.1, D + 0.5), q(x(b), y(b) - 0.1, 0), q(x(b), y(b) + l, 0), q(x(b), y(b) + l, D + 0.5)); }
@@ -163,7 +163,7 @@ export const parts: Forms = {
   crates: {
     size: [5, 5.4, 2.8], stretch: 1.5,
     fine: (m) => { for (const [x0, y0, x1, y1, z] of [[-2.5, 0, 0.1, 2.5, 2.8], [0.2, 0, 2.5, 2.1, 2.5], [-1.9, 2.5, 0.9, 5.2, 2.5]]) { m.at(0.8).box(x0, y0, 0, x1, y1, z, 'b'); for (let i = 0; i < 3; i++) { const h = (y1 - y0) / 3; m.at(0.96 + 0.14 * chance(i, x0 + 7)).slab(x0, y0 + i * h + 0.05, z, x1, y0 + (i + 1) * h - 0.05, z + 0.08); } for (const x of [x0, x1 - 0.3]) m.at(0.66).slab(x, y0, z + 0.08, x + 0.3, y1, z + 0.16); } },
-    plain: (m) => { m.at(0.94).box(-2.5, 0, 0, 0.1, 2.5, 2.85, 'bk').box(0.2, 0, 0, 2.5, 2.1, 2.6, 'bk').box(-1.9, 2.5, 0, 0.9, 5.2, 2.6, 'bk'); },
+    plain: (m) => { m.at(0.94).box(-2.5, 0, 0, 0.1, 2.5, 2.85, 'b').box(0.2, 0, 0, 2.5, 2.1, 2.6, 'b').box(-1.9, 2.5, 0, 0.9, 5.2, 2.6, 'b'); },
   },
   /** For the palaces: hedges, statues of nobody, flags, and the three stars of the realm to sew on them. */
   ...from(andor, 'dormer dormer-roof chimney-stack'), spire: borderland.spire, mast: banners.mast, bed: domaniGrounds.bed, soil: domaniGrounds.soil, 'iron-gate': domaniGrounds['iron-gate'],

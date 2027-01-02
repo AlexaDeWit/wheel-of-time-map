@@ -6,7 +6,7 @@ import { BOOK, GUESS, HERB, PALE, dress, entry, hipSlope, hipped, lamp, pitched,
 
 const SAYS: Say[] = [
   BOOK.roofs, BOOK.walls, BOOK.clogs,
-  { what: 'Buildings stand cramped along winding streets.', basis: 'book', src: [{ book: 'TGS', ch: 42 }] },
+  { what: 'Buildings crowd along winding streets.', basis: 'book', src: [{ book: 'TGS', ch: 42 }] },
   GUESS.curve, GUESS.openings,
   { what: 'Most houses slope in on all four sides; those in a row share one long roof.', basis: 'guess', why: 'Corners that turn up need a roof that comes down on every side. A few roofs rise to a point, which the books tell of too.' },
 ];
@@ -69,8 +69,8 @@ export const houses: House[] = [
   {
     id: 'farmhouse', name: 'Farmhouse', weight: 1, quarter: ['village'], shape: 'hip', bodies: ['stone'], ...fits, w: [28, 38], storeys: [1, 1], roofs: [TILE, SLATE],
     says: [
-      { what: 'Small, cramped and built of rough stone, badly run down.', basis: 'book', src: [{ book: 'TSR', ch: 18 }, { book: 'TSR', ch: 22 }] },
-      { what: 'Roofs like those of the city, with gaps in them.', basis: 'guess', why: 'The books never say what covers a farmhouse.' }, GUESS.openings,
+      { what: 'The houses are small and cramped, of rough stone, and badly run down.', basis: 'book', src: [{ book: 'TSR', ch: 18 }, { book: 'TSR', ch: 22 }] },
+      { what: 'The roofs are like those of the city, with gaps in them.', basis: 'guess', why: 'The books never say what covers a farmhouse.' }, GUESS.openings,
     ], build(b, p) { house(b, p, { farm: true }); },
   },
 ];

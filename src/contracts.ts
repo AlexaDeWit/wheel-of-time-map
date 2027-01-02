@@ -149,6 +149,8 @@ export interface World {
   lanes?: { id: string; points: XY[] }[];
   /** Fields where wagons and riders turn round, kept clear of trees and houses: a middle and a radius in miles. From the bake too. */
   clearings?: [x: number, y: number, radius: number][];
+  /** Shores that people fish from, and their boats: x and y of the shore in miles, then for each boat how far east and north of there it lies, in hundredths of a mile. From the bake too (tools/roads/shoals.ts). */
+  shoals?: number[][];
 }
 
 // ---------- Runtime services ----------
@@ -244,6 +246,8 @@ export interface StylePack {
   herbs: Record<Herb, readonly [blades: string, others: string, accent: string]>;
   /** What stands in and round the fields, as in src/farmland/stock.ts: its body, that of some, and its face and legs. */
   stock: Record<Stock, readonly [body: string, others: string, accent: string]>;
+  /** The same for whatever looks different in a late winter: bare trees, dead grass. */
+  winter?: Partial<Record<Species | Herb | Stock, readonly [string, string, string]>>;
   /** What grows in the Blight, by part, as in src/layers/blight/plants.ts, and the lights that drift over it by night. */
   blight: Record<'blade' | 'sawleaf' | 'leaf' | 'yellow' | 'black' | 'bloom' | 'heart' | 'vine' | 'light' | 'blue' | 'red' | 'stone' | 'gleam', string>;
   roads: { color: string; dash?: [number, number] };

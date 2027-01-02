@@ -29,7 +29,7 @@ const scales = (i: number, j: number) => 0.95 + 0.11 * ((i + j) % 2) + 0.03 * Ma
 const fish = (nu: number, nv: number, torn: (u: number) => number = () => 1) => (m: Model) => skin(m, nu, nv, (u, v) => { const p = scale(u, v * TAU); return [p[0], p[1] > 2 ? 2 + (p[1] - 2) * torn(u) : p[1], p[2]]; }, nu > 30 ? scales : () => 1);
 /** Rays of a fin from a root to a rim, with skin between them. */
 function fin(m: Model, root: (t: number) => V, rim: (t: number) => V, n: number, rich: boolean) {
-  for (let i = 0; i < n; i++) { const a = root(i / n), b = root((i + 1) / n), c = rim((i + 1) / n), d = rim(i / n); m.at(rich ? 0.86 + 0.08 * (i % 2) : 0.9).quad(a, b, c, d).quad(d, c, b, a); }
+  for (let i = 0; i < n; i++) { const a = root(i / n), b = root((i + 1) / n), c = rim((i + 1) / n), d = rim(i / n); m.at(rich ? 0.86 + 0.08 * (i % 2) : 0.9).quad(a, b, c, d).quad(c, b, a, d); }
   if (rich) for (let i = 0; i <= n; i++) m.at(1.06).beam(root(i / n), rim(i / n), 0.9, 0.9, true);
 }
 const fins = (rich: boolean) => (m: Model) => {
@@ -39,7 +39,7 @@ const fins = (rich: boolean) => (m: Model) => {
   for (const s of [1, -1] as const) fin(m, (t) => { const q = side(0.31 + 0.03 * t, 9 + 5 * t, s); return [q.x, 9 + 5 * t, q.z - s * 0.5]; }, (t) => { const q = side(0.42, 10, s); return [q.x - 6 + 4 * Math.sin(t * Math.PI), 7.5 + 11 * t, q.z + s * 3.6]; }, rich ? 7 : 2, rich);
 };
 /** Bands that lie round a fish, a little proud of its skin. */
-const stripes = (n: number, sides: number) => (m: Model) => { for (let k = 0; k < n; k++) { const mid = 0.2 + (0.62 * k) / (n - 1), at = (u: number, v: number): V => scale(u, -0.35 + v * (Math.PI + 0.7), 0.34); for (let i = 0; i < sides; i++) { const a = i / sides, b = (i + 1) / sides, w = (v: number) => 0.019 * (0.45 + 0.8 * Math.sin(v * Math.PI)); m.at(1); const q = [at(mid - w(a), a), at(mid + w(a), a), at(mid + w(b), b), at(mid - w(b), b)] as const; m.quad(q[3], q[2], q[1], q[0]).quad(q[0], q[1], q[2], q[3]); } } };
+const stripes = (n: number, sides: number) => (m: Model) => { for (let k = 0; k < n; k++) { const mid = 0.2 + (0.62 * k) / (n - 1), at = (u: number, v: number): V => scale(u, -0.35 + v * (Math.PI + 0.7), 0.34); for (let i = 0; i < sides; i++) { const a = i / sides, b = (i + 1) / sides, w = (v: number) => 0.019 * (0.45 + 0.8 * Math.sin(v * Math.PI)); m.at(1); const q = [at(mid - w(a), a), at(mid + w(a), a), at(mid + w(b), b), at(mid - w(b), b)] as const; m.quad(q[2], q[1], q[0], q[3]).quad(q[0], q[1], q[2], q[3]); } } };
 /** Lips, the edge of the gills, and a ring round each eye. */
 const face = (rich: boolean) => (m: Model) => {
   const n = rich ? 14 : 3, o = 14;

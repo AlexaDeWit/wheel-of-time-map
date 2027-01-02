@@ -11,7 +11,7 @@ const ROCK = `stone|${Biome.Ice}` as const, OLIVE = `leaf|${Biome.Swamp}` as con
 export const farm: Building = {
   id: 'kins-farm', name: 'The Kin’s farm', place: 'kins-farm', ground: [1000, 970], sign: null,
   says: [
-    { what: 'More than a dozen large buildings, plastered white under flat roofs, in a broad hollow among three low hills.', basis: 'book', src: [{ book: 'TPoD', ch: 4 }] },
+    { what: 'More than a dozen large buildings, white with plaster under flat roofs, share a broad hollow among three low hills.', basis: 'book', src: [{ book: 'TPoD', ch: 4 }] },
     { what: 'Four great tall barns are built into the side of the highest hill. That hill is flat on top, and drops in steep cliffs beyond them.', basis: 'book', src: [{ book: 'TPoD', ch: 4 }, { book: 'TPoD', ch: 6 }] },
     { what: 'A second hill is like a funnel turned over and pushed to one side. Lookouts sit there.', basis: 'book', src: [{ book: 'TPoD', ch: 4 }, { book: 'TPoD', ch: 5 }] },
     { what: 'Olive groves lie to the north and east, and climb the slopes. A few tall trees shade the farmyard, with ducks, hens, and black goats with short horns.', basis: 'book', src: [{ book: 'TPoD', ch: 4 }, { book: 'TPoD', ch: 5 }] },

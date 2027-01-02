@@ -16,10 +16,10 @@ export function shed(b: Raise, w: number, deep: number, h: number, body: typeof 
 
 export const windsFavor: Building = {
   id: 'winds-favor', name: 'The Wind’s Favor', place: 'bandar-eban', ground: [96, 150],
-  sign: { what: 'A fine banner with the inn’s name, which flaps against the front. Ours adds a ship under full sail.', basis: 'guess', why: 'The banner and the name on it are in the book. The ship is ours, from the name.', src: book(['TGS', 31]) },
+  sign: { what: 'The inn’s name is on a fine banner that flaps against the front. Ours adds a ship under full sail.', basis: 'guess', why: 'The banner and the name on it are in the book. The ship is ours, from the name.', src: book(['TGS', 31]) },
   says: [
-    { what: 'A front of inlaid wood.', basis: 'book', src: book(['TGS', 31]) },
-    { what: 'It stands halfway from the rich quarter to the docks.', basis: 'inferred', src: book(['TGS', 31]), why: 'Cadsuane reaches it halfway down to the docks. Where she set out from is not said.' },
+    { what: 'The front is of inlaid wood.', basis: 'book', src: book(['TGS', 31]) },
+    { what: 'It is halfway from the rich quarter to the docks.', basis: 'inferred', src: book(['TGS', 31]), why: 'Cadsuane reaches it halfway down to the docks. Where she set out from is not said.' },
     { what: 'The street door opens on a muddy entry where clogs are left. From there one steps up into the inn.', basis: 'book', src: book(['TGS', 31]) },
     { what: 'Inside are white tablecloths, a polished floor and still-life paintings, and no musician is ever hired.', basis: 'book', src: book(['TGS', 31]) },
     WALK, SQUARE, FLAT,
@@ -49,9 +49,9 @@ export const windsFavor: Building = {
 
 export const chandler: Building = {
   id: 'gulls-feast', name: 'The chandler’s shop in the Gull’s Feast', place: 'bandar-eban', ground: [64, 100],
-  sign: { what: 'Three lit candles on a banner.', basis: 'guess', why: 'The shop is in the book and its banner is not.' },
+  sign: { what: 'Three candles burn on the banner.', basis: 'guess', why: 'The shop is in the book and its banner is not.' },
   says: [
-    { what: 'A narrow building: the shop, a stair on the right, and two rooms above.', basis: 'book', src: book(['TGS', 32]) },
+    { what: 'The building is narrow, with the shop below, a stair on the right, and two rooms above.', basis: 'book', src: book(['TGS', 32]) },
     { what: 'A small alcove at the front sells candles of every size and shape. Behind it are the dipping barrels.', basis: 'book', src: book(['TGS', 32]) },
     { what: 'A back room gives on an alley.', basis: 'book', src: book(['TGS', 32]) },
     { what: 'Under a rug in the front is a trapdoor to a stone cellar with two cells, where Lady Chadmar kept prisoners. Nothing shows of it outside, so nothing of it is drawn.', basis: 'book', src: book(['TGS', 32]) },
@@ -76,19 +76,19 @@ export const chandler: Building = {
   },
 };
 
-const WHITEWASH: Say = { what: 'Washed a crisp white, with wooden pillars along the landing at the top of its steps.', basis: 'book', src: book(['TGS', 29], ['TGS', 32]) };
+const WHITEWASH: Say = { what: 'It is washed a crisp white, and wooden pillars line the landing at the top of its steps.', basis: 'book', src: book(['TGS', 29], ['TGS', 32]) };
 export const mansion: Building = {
   id: 'chadmar-mansion', name: 'Lady Chadmar’s mansion', place: 'bandar-eban', ground: [300, 410],
-  sign: { what: 'A banner of brilliant gold and black, on a tall mast over the roof, for House Chadmar.', basis: 'book', src: book(['TGS', 29]) },
+  sign: { what: 'Over the roof a banner of brilliant gold and black flies from a tall mast, for House Chadmar.', basis: 'book', src: book(['TGS', 29]) },
   says: [
-    { what: 'Nearly a palace. The homes of the Council of Merchants are said to outdo the king’s own.', basis: 'book', src: book(['TGS', 29]) },
+    { what: 'It is nearly a palace. The homes of the Council of Merchants are said to outdo the king’s own.', basis: 'book', src: book(['TGS', 29]) },
     WHITEWASH,
-    { what: 'On the floor above is a sitting room with four broad windows, each large enough to walk through.', basis: 'book', src: book(['TGS', 29]) },
-    { what: 'Iron gates and wide grounds, a drive up to the door, empty flower beds, and lawns more brown than green.', basis: 'book', src: book(['TGS', 29]) },
-    { what: 'Rows of Aryth yews at the sides of the lawn, cut in the shapes of fanciful animals.', basis: 'book', src: book(['TGS', 29], ['TGS', 32]) },
-    { what: 'Round the back, past the stable, is the gatekeeper’s cottage: one storey of painted yellow wood under thatch.', basis: 'book', src: book(['TGS', 37]) },
-    { what: 'White marble in the entry, and a sitting room beside it in deep reds.', basis: 'book', src: book(['TGS', 37]) },
-    { what: 'Two pale towers with slender, pointed domes.', basis: 'inferred', src: book(['CoT', 'prologue'], ['TGS', 29]), why: 'Lady Osana’s lodge has them, and is said to fit among the palaces of Bandar Eban. This house is nearly one.' },
+    { what: 'On the floor above is a sitting room with four broad windows, so large that one could walk out through any of them.', basis: 'book', src: book(['TGS', 29]) },
+    { what: 'Iron gates open on wide grounds, where a drive leads up to the door past empty flower beds and lawns more brown than green.', basis: 'book', src: book(['TGS', 29]) },
+    { what: 'Along both sides of the lawn are Aryth yews, clipped into fanciful animals.', basis: 'book', src: book(['TGS', 29], ['TGS', 32]) },
+    { what: 'Round the back, past the stable, the gatekeeper has a cottage, one storey of painted yellow wood under thatch.', basis: 'book', src: book(['TGS', 37]) },
+    { what: 'The entry is white marble, and the sitting room beside it is in deep reds.', basis: 'book', src: book(['TGS', 37]) },
+    { what: 'It has two pale towers with slender, pointed domes.', basis: 'inferred', src: book(['CoT', 'prologue'], ['TGS', 29]), why: 'Lady Osana’s lodge has them, and is said to fit among the palaces of Bandar Eban. This house is nearly one.' },
     { what: 'A third storey, two wings, and which beasts the yews are.', basis: 'guess', why: 'The books tell of two floors and of no plan.' },
   ],
   build(b) {

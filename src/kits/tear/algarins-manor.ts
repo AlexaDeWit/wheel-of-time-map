@@ -35,11 +35,11 @@ export const manor: Building = {
     { what: 'Windows that once looked on fields now look on bare courtyards with a few benches, and the greatest is paved with stone. One bench is painted red and another green.', basis: 'book', src: [{ book: 'CoT', ch: 23 }] },
     { what: 'A roofed walk with fat green columns runs above one court, and is the only way between two parts of the house.', basis: 'book', src: [{ book: 'CoT', ch: 23 }] },
     { what: 'Cornices inside are carved and painted red, blue or yellow. One large room has six casements painted yellow.', basis: 'book', src: [{ book: 'CoT', ch: 23 }, { book: 'KoD', ch: 18 }] },
-    { what: 'Large, sturdy barns and stables stand near it, with board walls under thatch.', basis: 'book', src: [{ book: 'KoD', ch: 19 }] },
+    { what: 'Large, sturdy barns and stables are near it, with board walls under thatch.', basis: 'book', src: [{ book: 'KoD', ch: 19 }] },
     { what: 'Ploughed fields come close to the house on every side, and no tree grows within half a mile.', basis: 'book', src: [{ book: 'CoT', ch: 23 }, { book: 'KoD', ch: 18 }] },
     { what: 'The same paint on the cornices outside, one colour to a wing.', basis: 'guess', why: 'The book tells of it indoors. A family that painted every beam would hardly stop at the door.' },
     { what: 'The wings, their order and their walls: rough stone first, then squared stone, then wood.', basis: 'guess', why: 'No plan or material is told. Each generation here built as it could pay.' },
-    { what: 'A corner room under a pointed roof.', basis: 'guess', why: 'Some roofs in the city rise to a point. One fits a house with a square library.' },
+    { what: 'The corner room is under a pointed roof.', basis: 'guess', why: 'Some roofs in the city rise to a point. One fits a house with a square library.' },
     BOOK.roofs, GUESS.curve, GUESS.openings,
   ],
   build(b) {

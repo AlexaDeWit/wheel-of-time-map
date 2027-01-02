@@ -19,7 +19,7 @@ const gateArch = (m: Model, rich: boolean) => {
   const n = rich ? 10 : 5, [W, H] = FACE, t = 2, line = arch(WAY, SPRING, RISE, n), right = line.slice(0, (line.length + 1) / 2);
   for (const s of [1, -1]) for (const face of [1, -1]) {
     m.at(face > 0 ? 1 : 0.86);
-    const q = (a: P, b: P, c: P, d: P) => { const v = ([x, y]: P): V => [s * x, y, face > 0 ? t : 0], [A, B, C, D] = [a, b, c, d].map(v); if (s * face > 0) m.quad(A, B, C, D); else m.quad(D, C, B, A); };
+    const q = (a: P, b: P, c: P, d: P) => { const v = ([x, y]: P): V => [s * x, y, face > 0 ? t : 0], [A, B, C, D] = [a, b, c, d].map(v); if (s * face > 0) m.quad(A, B, C, D); else m.quad(C, B, A, D); };
     for (let i = 1; i < right.length; i++) { const [a, b] = [right[i - 1], right[i]]; q([a[0], a[1]], [W / 2, a[1]], [W / 2, b[1]], [b[0], b[1]]); }
     q([0, SPRING + RISE], [W / 2, SPRING + RISE], [W / 2, H], [0, H]);
   }
@@ -34,7 +34,7 @@ const gateArch = (m: Model, rich: boolean) => {
 /** A bay of the passage: both its sides and the vault above, seen from within. */
 const passage = (m: Model, rich: boolean) => {
   const n = rich ? 8 : 4, D = 12, w = WAY - 0.5, line = arch(w, SPRING, RISE - 0.4, n), rib = arch(w - 1.6, SPRING, RISE - 1.6, n);
-  for (let i = 1; i < line.length; i++) { const [a, b] = [line[i - 1], line[i]], low = b[1] <= SPRING || a[1] < SPRING; m.at(low ? 0.9 : 0.78 - 0.006 * (Math.max(a[1], b[1]) - SPRING)).quad([a[0], a[1], -D / 2], [a[0], a[1], D / 2], [b[0], b[1], D / 2], [b[0], b[1], -D / 2]); }
+  for (let i = 1; i < line.length; i++) { const [a, b] = [line[i - 1], line[i]], low = b[1] <= SPRING || a[1] < SPRING; m.at(low ? 0.9 : 0.78 - 0.006 * (Math.max(a[1], b[1]) - SPRING)).lined((m) => m.quad([a[0], a[1], -D / 2], [a[0], a[1], D / 2], [b[0], b[1], D / 2], [b[0], b[1], -D / 2]), 1.1); }
   if (!rich) return;
   for (const z of [-D / 2, D / 2 - 1]) for (let i = 1; i < rib.length; i++) {
     const [a, b, c, d] = [rib[i - 1], rib[i], line[i], line[i - 1]];
@@ -104,7 +104,7 @@ const knoll = (m: Model, rich: boolean) => {
 const crag = (m: Model, rich: boolean) => {
   const n = rich ? 12 : 3, rows = rich ? 4 : 1, W = 50, H = 50, z = (i: number, j: number) => (i === 0 || i === n ? 2 : 1 + 5 * chance(Math.floor(i / 2), 7) + (i % 2 ? 2.5 : 0)) + (1 - j / rows) * 5, X = (i: number) => -W / 2 + (i * W) / n;
   for (let i = 0; i < n; i++) { for (let j = 0; j < rows; j++) { const y = (k: number) => (k ? (k * H) / rows : -2), a = z(i, j), b = z(i + 1, j); m.at(0.9 + 0.16 * (i % 2) + 0.06 * chance(i, j)).quad([X(i), y(j), a], [X(i + 1), y(j), b], [X(i + 1), y(j + 1), z(i + 1, j + 1)], [X(i), y(j + 1), z(i, j + 1)]); } m.at(1.06).quad([X(i), H, z(i, rows)], [X(i + 1), H, z(i + 1, rows)], [X(i + 1), H, -12], [X(i), H, -12]); }
-  for (const s of [-1, 1]) { const q: V[] = [[s * W / 2, -2, 7], [s * W / 2, -2, -12], [s * W / 2, H, -12], [s * W / 2, H, 2]]; m.at(0.85); if (s > 0) m.quad(q[0], q[1], q[2], q[3]); else m.quad(q[3], q[2], q[1], q[0]); }
+  for (const s of [-1, 1]) { const q: V[] = [[s * W / 2, -2, 7], [s * W / 2, -2, -12], [s * W / 2, H, -12], [s * W / 2, H, 2]]; m.at(0.85); if (s > 0) m.quad(q[0], q[1], q[2], q[3]); else m.quad(q[2], q[1], q[0], q[3]); }
 };
 const CROWNS = [[0, 11, 0, 5.4, 4.4], [4, 9, 2, 4, 3.2], [-4, 9.4, 1.5, 4.2, 3.2], [0.5, 8.8, -4, 4, 3]] as const;
 
@@ -125,7 +125,7 @@ export const outdoors: Forms = {
   /** A lady's parasol on a tall staff, a little tipped. */
   parasol: form([7, 9, 7], (m, rich) => {
     const n = rich ? 12 : 6, p = (i: number, k: number): V => { const a = (i / n) * TAU, r = [0, 2.2, 3.4][k], x = r * Math.cos(a); return [x, [9, 8.3, 7][k] - x * 0.12, r * Math.sin(a)]; };
-    for (let i = 0; i < n; i++) { m.at(rich && i % 2 ? 1.08 : 0.94).tri(p(i, 0), p(i + 1, 1), p(i, 1)).quad(p(i, 1), p(i + 1, 1), p(i + 1, 2), p(i, 2)).at(0.65).tri(p(i, 0), p(i, 1), p(i + 1, 1)).quad(p(i, 2), p(i + 1, 2), p(i + 1, 1), p(i, 1)); }
+    for (let i = 0; i < n; i++) { m.at(rich && i % 2 ? 1.08 : 0.94).tri(p(i, 0), p(i + 1, 1), p(i, 1)).quad(p(i, 1), p(i + 1, 1), p(i + 1, 2), p(i, 2)).at(0.65).tri(p(i, 0), p(i, 1), p(i + 1, 1)).quad(p(i + 1, 2), p(i + 1, 1), p(i, 1), p(i, 2)); }
     m.at(0.6).beam([0, 0, 0], [0, 8.9, 0], 0.16, 0.16, false);
   }, { keep: 0.6 }),
   /** A noble's coach, without its horses: the body is one dye, and wheels, poles and seat another. Both go in one place. */
@@ -145,8 +145,8 @@ export const outdoors: Forms = {
   ferry: form([26, 7.6, 7], (m, rich) => {
     const n = rich ? 12 : 5, half = (x: number) => 3.4 * Math.sqrt(Math.max(0.02, 1 - Math.abs(x / 13) ** 3)), top = (x: number) => 2 + 1.5 * (x / 13) ** 4, X = (i: number) => -13 + (26 * i) / n;
     for (let i = 0; i < n; i++) { const a = X(i), b = X(i + 1); for (const s of [1, -1]) { const [l, r] = s > 0 ? [a, b] : [b, a]; m.at(0.95).quad([l, -0.6, s * half(l) * 0.8], [r, -0.6, s * half(r) * 0.8], [r, top(r), s * half(r)], [l, top(l), s * half(l)]).at(0.6).quad([r, 0.8, s * half(r) * 0.86], [l, 0.8, s * half(l) * 0.86], [l, top(l), s * half(l) * 0.94], [r, top(r), s * half(r) * 0.94]).at(1.1).quad([l, top(l), s * half(l)], [r, top(r), s * half(r)], [r, top(r), s * half(r) * 0.94], [l, top(l), s * half(l) * 0.94]); } m.at(0.75).quad([a, 0.8, half(a) * 0.86], [b, 0.8, half(b) * 0.86], [b, 0.8, -half(b) * 0.86], [a, 0.8, -half(a) * 0.86]); }
-    m.at(1).box(-5.5, 0.8, -2.1, 2.5, 6.6, 2.1, 'bt'); if (!rich) return;
-    for (const z of [1, -1]) for (const x of [-4, -1.5, 1]) { const q: V[] = [[x - 0.7, 3.8, z * 2.14], [x + 0.7, 3.8, z * 2.14], [x + 0.7, 5.6, z * 2.14], [x - 0.7, 5.6, z * 2.14]]; m.at(0.35); if (z > 0) m.quad(q[0], q[1], q[2], q[3]); else m.quad(q[1], q[0], q[3], q[2]); }
+    m.at(1).box(-5.5, 0.8, -2.1, 2.5, 6.6, 2.1, 'b'); if (!rich) return;
+    for (const z of [1, -1]) for (const x of [-4, -1.5, 1]) { const q: V[] = [[x - 0.7, 3.8, z * 2.14], [x + 0.7, 3.8, z * 2.14], [x + 0.7, 5.6, z * 2.14], [x - 0.7, 5.6, z * 2.14]]; m.at(0.35); if (z > 0) m.quad(q[0], q[1], q[2], q[3]); else m.quad(q[2], q[1], q[0], q[3]); }
     for (const s of [-1, 1]) m.at(0.85).beam([2, 2.2, s * 2.7], [11.5, 2.9, s * 1.6], 0.16);
   }, { keep: 0.5 }),
   'ferry-roof': form([26, 7.6, 7], (m, rich) => { const n = rich ? 6 : 2, y = (z: number) => 6.5 + 1.1 * (1 - (z / 2.6) ** 2); for (let i = 0; i < n; i++) { const a = 2.6 - (i * 5.2) / n, b = a - 5.2 / n; m.at(rich && i % 2 ? 1.06 : 0.96).quad([-6, y(a), a], [3, y(a), a], [3, y(b), b], [-6, y(b), b]).at(0.85).quad([3, 6.5, a], [3, 6.5, b], [3, y(b), b], [3, y(a), a]).quad([-6, 6.5, b], [-6, 6.5, a], [-6, y(a), a], [-6, y(b), b]); } }, { keep: 0.5 }),

@@ -31,7 +31,7 @@ const BW = 30, MERLONS = 4;
 /** Chest-high, with teeth to stand behind, and a row of slots below for the beams of a wooden gallery. */
 const battlement = (m: Model, rich: boolean) => {
   const t = 1.1, each = BW / MERLONS, wide = each * 0.56;
-  m.at(0.98).box(-BW / 2, -0.6, -t, BW / 2, 3.9, t, rich ? 'b' : 'blr');
+  m.at(0.98).box(-BW / 2, -0.6, -t, BW / 2, 3.9, t, 'b');
   for (let i = 0; i < MERLONS; i++) {
     const x = -BW / 2 + (i + 0.5) * each, a = x - wide / 2, b = x + wide / 2;
     m.at(1).box(a, 3.9, -t, b, 7, t, 'b');
@@ -48,7 +48,7 @@ const R = 16, DH = 50;
 /** The shaft of a round tower, wider at its foot. */
 const drum = (m: Model, rich: boolean) => {
   const n = rich ? 24 : 12, course = 2.5;
-  m.at(1).lathe([[R + 2, -6], [R + 2, 0], [R, 8], [R, DH]], n, [0.9, 0.95, 1]);
+  m.at(1).lathe([[R + 2, -6], [R + 2, 0], [R, 8], [R, DH], [0, DH]], n, [0.9, 0.95, 1, 1.05]);
   if (!rich) return;
   for (let j = 0; j < (DH - 8) / course; j++) for (let i = 0; i < n; i++) {
     if (chance(i, j + 31) > 0.21) continue;
@@ -64,7 +64,7 @@ const crest = (m: Model, rich: boolean) => {
   for (let i = 0; i < TEETH; i++) {
     const t0 = (i + 0.21) / TEETH, t1 = (i + 0.79) / TEETH, top = 11.8, a = (t: number, y: number, r: number) => round(t, y, r);
     m.at(1).quad(a(t0, 8.6, out), a(t1, 8.6, out), a(t1, top, out), a(t0, top, out));
-    if (!rich) { m.at(0.85).quad(a(t1, 8.6, inner), a(t0, 8.6, inner), a(t0, top, out), a(t1, top, out)); continue; }
+    if (!rich) { m.at(0.85).quad(a(t1, 8.6, inner), a(t0, 8.6, inner), a(t0, top, out), a(t1, top, out)).tri(a(t1, 8.6, out), a(t1, 8.6, inner), a(t1, top, out)).tri(a(t0, 8.6, inner), a(t0, 8.6, out), a(t0, top, out)); continue; }
     m.at(0.8).quad(a(t1, 8.6, inner), a(t0, 8.6, inner), a(t0, top, inner), a(t1, top, inner));
     m.at(1.1).quad(a(t0, top, out), a(t1, top, out), a(t1, top, inner), a(t0, top, inner));
     m.at(0.85).quad(a(t1, 8.6, out), a(t1, 8.6, inner), a(t1, top, inner), a(t1, top, out)).quad(a(t0, 8.6, inner), a(t0, 8.6, out), a(t0, top, out), a(t0, top, inner));
@@ -181,7 +181,7 @@ export const walls: Forms = {
   /** A flight of stone steps along a wall, rising towards +x. Put a block under any but the lowest. */
   'wall-stair': {
     size: [16, 12, 5], stretch: [1.5, 1.5, 1.4],
-    fine: (m) => { for (let i = 0; i < 16; i++) { const x = -8 + i, y = (i + 1) * 0.75; m.at(1.04).quad([x, y, 5], [x + 1, y, 5], [x + 1, y, 0], [x, y, 0]).at(0.68).quad([x, y - 0.75, 0], [x, y - 0.75, 5], [x, y, 5], [x, y, 0]).at(0.95).quad([x, -1, 5], [x + 1, -1, 5], [x + 1, y, 5], [x, y, 5]); } m.at(0.95).quad([8, -1, 5], [8, -1, 0], [8, 12, 0], [8, 12, 5]); },
-    plain: (m) => m.at(0.95).quad([-8, 0.4, 5], [8, 12, 5], [8, 12, 0], [-8, 0.4, 0]).quad([-8, -1, 5], [8, -1, 5], [8, 12, 5], [-8, 0.4, 5]).quad([8, -1, 5], [8, -1, 0], [8, 12, 0], [8, 12, 5]).quad([-8, -1, 0], [-8, -1, 5], [-8, 0.4, 5], [-8, 0.4, 0]),
+    fine: (m) => { for (let i = 0; i < 16; i++) { const x = -8 + i, y = (i + 1) * 0.75; m.at(1.04).quad([x, y, 5], [x + 1, y, 5], [x + 1, y, 0], [x, y, 0]).at(0.68).quad([x, y - 0.75, 0], [x, y - 0.75, 5], [x, y, 5], [x, y, 0]).at(0.95).quad([x, -1, 5], [x + 1, -1, 5], [x + 1, y, 5], [x, y, 5]); } m.at(0.95).quad([8, -1, 5], [8, -1, 0], [8, 12, 0], [8, 12, 5]); for (let i = 0; i < 16; i++) { const x = -8 + i, y = (i + 1) * 0.75; m.at(0.85).quad([x + 1, -1, 0], [x, -1, 0], [x, y, 0], [x + 1, y, 0]); } },
+    plain: (m) => m.at(0.95).quad([-8, 0.4, 5], [8, 12, 5], [8, 12, 0], [-8, 0.4, 0]).quad([-8, -1, 5], [8, -1, 5], [8, 12, 5], [-8, 0.4, 5]).quad([8, -1, 5], [8, -1, 0], [8, 12, 0], [8, 12, 5]).quad([-8, -1, 0], [-8, -1, 5], [-8, 0.4, 5], [-8, 0.4, 0]).at(0.85).quad([8, -1, 0], [-8, -1, 0], [-8, 0.4, 0], [8, 12, 0]),
   },
 };

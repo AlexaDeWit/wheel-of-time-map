@@ -57,14 +57,15 @@ const AW = 12, DEEP = 9;
 function walk(m: Model, rich: boolean) {
   const spring = 11, r = 5.2, n = rich ? 6 : 2, zf = DEEP - 0.3, zb = DEEP - 1.7, H = 17.2, mid = DEEP - 1, pts: P[] = [[0.8, spring]];
   for (let i = 1; i <= n; i++) { const a = (i / n) * (Math.PI / 2); pts.push([6 - r * Math.cos(a), spring + r * Math.sin(a)]); }
-  m.at(1).box(-6, -0.5, 0, 6, 0.5, DEEP, 'lrkb').at(1.05).box(-6, H, 0, 6, 18, DEEP + 0.3, 'lrk').at(0.45).quad([-6, 0.5, 0.06], [6, 0.5, 0.06], [6, H, 0.06], [-6, H, 0.06]).at(0.6).quad([-6, H, 0], [6, H, 0], [6, H, zb], [-6, H, zb]);
+  m.at(1).box(-6, -0.5, 0, 6, 0.5, DEEP).at(1.05).box(-6, H, 0, 6, 18, DEEP + 0.3).at(0.45).quad([-6, 0.5, 0.06], [6, 0.5, 0.06], [6, H, 0.06], [-6, H, 0.06]).at(0.9).quad([6, 0.5, 0], [-6, 0.5, 0], [-6, H, 0], [6, H, 0]).at(0.6).quad([-6, H, 0], [6, H, 0], [6, H, zb], [-6, H, zb]);
   for (const s of [-1, 1]) {
     const q = (a: V, b: V, c: V, d: V) => (s > 0 ? m.quad(a, b, c, d) : m.quad(b, a, d, c));
     m.at(1); q([0, spring, zf], [s * 0.8, spring, zf], [s * 0.8, H, zf], [0, H, zf]); m.at(0.7); q([s * 0.8, spring, zb], [0, spring, zb], [0, H, zb], [s * 0.8, H, zb]);
     for (let i = 1; i < pts.length; i++) {
       const [[ax, ay], [bx, by]] = [pts[i - 1], pts[i]];
       m.at(1); q([s * ax, ay, zf], [s * bx, by, zf], [s * bx, H, zf], [s * ax, H, zf]); m.at(0.74); q([s * ax, ay, zb], [s * bx, by, zb], [s * bx, by, zf], [s * ax, ay, zf]);
-      if (rich) { m.at(0.68); q([s * bx, by, zb], [s * ax, ay, zb], [s * ax, H, zb], [s * bx, H, zb]); m.at(1.07); q([s * ax, ay, zf + 0.15], [s * bx, by, zf + 0.15], [s * bx, by + 0.7, zf + 0.15], [s * ax, ay + 0.7, zf + 0.15]); }
+      m.at(0.68); q([s * bx, by, zb], [s * ax, ay, zb], [s * ax, H, zb], [s * bx, H, zb]);
+      if (rich) { m.at(1.07); q([s * ax, ay, zf + 0.15], [s * bx, by, zf + 0.15], [s * bx, by + 0.7, zf + 0.15], [s * ax, ay + 0.7, zf + 0.15]); }
     }
   }
   if (!rich) { m.at(1).box(-0.6, 0.5, mid - 0.6, 0.6, spring, mid + 0.6, 'tb'); return; }
@@ -136,7 +137,7 @@ const GW = 56, GH = 48, GD = 30, WAY = 13, SPRING = 17;
 const gatehouse: Make = (m, rich) => {
   const n = rich ? 18 : 5, p = (k: number, r: number, z: number): V => { const a = (k / n) * Math.PI; return [-r * Math.cos(a), SPRING + r * Math.sin(a), z]; };
   for (const s of [1, -1]) {
-    const z = (s * GD) / 2, q = (a: V, b: V, c: V, d: V) => (s > 0 ? m.quad(a, b, c, d) : m.quad(d, c, b, a)); m.at(1);
+    const z = (s * GD) / 2, q = (a: V, b: V, c: V, d: V) => (s > 0 ? m.quad(a, b, c, d) : m.quad(c, b, a, d)); m.at(1);
     for (const [a, b] of [[-GW / 2, -WAY], [WAY, GW / 2]]) { q([a, -1, z], [b, -1, z], [b, SPRING, z], [a, SPRING, z]); q([a, SPRING, z], [b, SPRING, z], [b, GH, z], [a, GH, z]); }
     for (let i = 0; i < n; i++) { const a = p(i, WAY, z), b = p(i + 1, WAY, z); q(a, b, [b[0], GH, z], [a[0], GH, z]); }
     for (const [r, far, o] of rich ? [[WAY, WAY + 1.4, 1.3], [WAY + 1.4, WAY + 2.8, 0.8], [WAY + 2.8, WAY + 3.5, 1.2]] : [[WAY, WAY + 3.4, 0.9]]) {
@@ -177,7 +178,7 @@ const VW = 112, VL = 26, VR = 28, FLAT = 13, SKIN = 2;
 const vault: Make = (m, rich) => {
   const n = rich ? 12 : 5, out = (i: number, k: number): P => { const a = (i / n) * (Math.PI / 2); return [FLAT + (VW / 2 - FLAT - k) * Math.cos(a), (VR - k) * Math.sin(a)]; };
   for (const s of [-1, 1]) for (let i = 0; i < n; i++) {
-    const [a, b, c, d] = [out(i, 0), out(i + 1, 0), out(i, SKIN), out(i + 1, SKIN)], q = (e: V, f: V, g: V, h: V) => (s > 0 ? m.quad(e, f, g, h) : m.quad(h, g, f, e)), L = VL / 2;
+    const [a, b, c, d] = [out(i, 0), out(i + 1, 0), out(i, SKIN), out(i + 1, SKIN)], q = (e: V, f: V, g: V, h: V) => (s > 0 ? m.quad(e, f, g, h) : m.quad(g, f, e, h)), L = VL / 2;
     m.at(0.92 + 0.07 * (i % 2)); q([s * a[0], a[1], L], [s * a[0], a[1], -L], [s * b[0], b[1], -L], [s * b[0], b[1], L]);
     m.at(0.8 + 0.06 * (i % 2)); q([s * d[0], d[1], L], [s * d[0], d[1], -L], [s * c[0], c[1], -L], [s * c[0], c[1], L]);
     if (rich) { m.at(1.06); const r = (o: number, w: number) => { const t = (p: P): P => [p[0] + (p[0] > FLAT ? o : 0), p[1] + o]; const [e, f] = o > 0 ? [t(a), t(b)] : [t(c), t(d)]; if (o > 0) q([s * e[0], e[1], L], [s * e[0], e[1], L - w], [s * f[0], f[1], L - w], [s * f[0], f[1], L]); else q([s * f[0], f[1], L], [s * f[0], f[1], L - w], [s * e[0], e[1], L - w], [s * e[0], e[1], L]); }; r(0.5, 2.4); r(-0.5, 2.4); }
@@ -216,7 +217,7 @@ const RC = 44, COLS = 11;
 /** Half a round court, cut three storeys high into the palace: the solid behind it and the curved wall, which faces +z. */
 const cut: Make = (m, rich) => {
   const n = rich ? 24 : 8, H = 54, p = (i: number, r: number, y: number): V => { const a = Math.PI + (i / n) * Math.PI; return [r * Math.cos(a), y, r * Math.sin(a)]; };
-  for (let i = 0; i < n; i++) { m.at(0.97).quad(p(i, RC, -1), p(i + 1, RC, -1), p(i + 1, RC, H), p(i, RC, H)); const a = p(i, RC, H), b = p(i + 1, RC, H); m.at(1).quad(a, b, [b[0], H, -48], [a[0], H, -48]); }
+  for (let i = 0; i < n; i++) { m.at(0.97).lined((m) => m.quad(p(i, RC, -1), p(i + 1, RC, -1), p(i + 1, RC, H), p(i, RC, H)), 0.95); const a = p(i, RC, H), b = p(i + 1, RC, H); m.at(1).quad(a, b, [b[0], H, -48], [a[0], H, -48]); }
   for (let f = 0; f < 3; f++) {
     for (const [y0, y1, o, t] of [[16.4, 18, 1, 1.05], [f ? 1.8 : 0, f ? 2.4 : 1.6, 0.7, 1]]) for (let i = 0; i < n; i++) { const [a, b] = [f * 18 + y0, f * 18 + y1]; m.at(t).quad(p(i, RC - o, a), p(i + 1, RC - o, a), p(i + 1, RC - o, b), p(i, RC - o, b)); if (rich) m.at(1.08).quad(p(i, RC - o, b), p(i + 1, RC - o, b), p(i + 1, RC, b), p(i, RC, b)).at(0.6).quad(p(i, RC, a), p(i + 1, RC, a), p(i + 1, RC - o, a), p(i, RC - o, a)); }
     for (let j = 0; j < 8; j++) { // windows, and a door in the middle below
@@ -281,7 +282,7 @@ export const palaceParts: Forms = {
   'vault-end': both([VW, VR, 3], 1.15, (m, rich) => {
     const n = rich ? 12 : 5, p: P[] = []; for (let i = 0; i <= n; i++) { const a = (i / n) * (Math.PI / 2); p.push([FLAT + (VW / 2 - FLAT - 1) * Math.cos(a), (VR - 1) * Math.sin(a)]); } const all: P[] = [...p, ...[...p].reverse().map(([x, y]): P => [-x, y])];
     m.at(0.98).plate(all, 0, 1.5).at(0.98); for (let i = 1; i < all.length - 1; i++) m.tri([...all[0], -1.5], [...all[i + 1], -1.5], [...all[i], -1.5]);
-    for (const s of [1, -1]) { const c = oval(0, 13, 7, 7, rich ? 20 : 7), o = oval(0, 13, 8.4, 8.4, rich ? 20 : 7); for (let i = 0; i < c.length; i++) { const j = (i + 1) % c.length, z = s * 1.9, q = [[...o[i], z], [...o[j], z], [...c[j], z], [...c[i], z]] as unknown as [V, V, V, V], t = [[0, 13, s * 1.6], [...c[i], s * 1.6], [...c[j], s * 1.6]] as unknown as [V, V, V]; m.at(1.05); if (s > 0) m.quad(...q); else m.quad(q[3], q[2], q[1], q[0]); m.at(0.24); if (s > 0) m.tri(...t); else m.tri(t[2], t[1], t[0]); } }
+    for (const s of [1, -1]) { const c = oval(0, 13, 7, 7, rich ? 20 : 7), o = oval(0, 13, 8.4, 8.4, rich ? 20 : 7); for (let i = 0; i < c.length; i++) { const j = (i + 1) % c.length, z = s * 1.9, q = [[...o[i], z], [...o[j], z], [...c[j], z], [...c[i], z]] as unknown as [V, V, V, V], t = [[0, 13, s * 1.6], [...c[i], s * 1.6], [...c[j], s * 1.6]] as unknown as [V, V, V]; m.at(1.05); if (s > 0) m.quad(...q); else m.quad(q[2], q[1], q[0], q[3]); m.at(0.24); if (s > 0) m.tri(...t); else m.tri(t[2], t[1], t[0]); } }
   }),
   /** The Lion in moonstones on a field of rubies, over the head of whoever sits there. */
   'throne-rubies': both([4, 4.4, 0.3], 1.2, (m, rich) => m.at(1).plate(round(3.9, 2.2, rich ? 10 : 4), 0, 0.15)),
@@ -290,13 +291,13 @@ export const palaceParts: Forms = {
   'round-court': both([88, 54, 48], 1.05, cut), 'half-ring': both([92, 18, 46], 1.05, halfRing), 'oval-ring': both([95, 15, 71], 1.1, ovalRing),
   /** A two-wheeled cart with its shafts on the ground. */
   'yard-cart': both([13, 5, 6], 1.3, (m, rich) => {
-    const n = rich ? 14 : 6, b = (x0: number, x1: number, z: number, y: number, h: number) => { const t = (x: number) => 2.6 + x * 0.12; m.quad([x0, t(x0) + y, z], [x1, t(x1) + y, z], [x1, t(x1) + y + h, z], [x0, t(x0) + y + h, z]).quad([x0, t(x0) + y + h, z], [x1, t(x1) + y + h, z], [x1, t(x1) + y, z], [x0, t(x0) + y, z]); };
-    m.at(0.95).quad([-4.5, 2.1, 1.9], [4, 3.1, 1.9], [4, 3.1, -1.9], [-4.5, 2.1, -1.9]).at(0.7).quad([-4.5, 2.1, -1.9], [4, 3.1, -1.9], [4, 3.1, 1.9], [-4.5, 2.1, 1.9]); for (const z of [-1.9, 1.9]) { m.at(1); b(-4.5, 4, z, 0, 1.7); m.at(0.85).beam([-4.4, 2.1, z * 0.7], [-6.5, 0.2, z * 0.7], 0.3, 0.3, false); }
-    for (const z of [-2.5, 2.5]) for (let i = 0; i < n; i++) { const p = (k: number, r: number): V => [0.3 + r * Math.cos((k / n) * TAU), 2.2 + r * Math.sin((k / n) * TAU), z]; m.at(0.8).quad(p(i, 2.2), p(i + 1, 2.2), p(i + 1, 1.8), p(i, 1.8)).quad(p(i, 1.8), p(i + 1, 1.8), p(i + 1, 2.2), p(i, 2.2)); if (rich && i % 2) m.at(0.9).beam([0.3, 2.2, z], p(i, 1.9), 0.18, 0.18, false); }
+    const n = rich ? 14 : 6, b = (x0: number, x1: number, z: number, y: number, h: number) => { const t = (x: number) => 2.6 + x * 0.12; m.quad([x0, t(x0) + y, z], [x1, t(x1) + y, z], [x1, t(x1) + y + h, z], [x0, t(x0) + y + h, z]).quad([x1, t(x1) + y + h, z], [x1, t(x1) + y, z], [x0, t(x0) + y, z], [x0, t(x0) + y + h, z]); };
+    m.at(0.95).quad([-4.5, 2.1, 1.9], [4, 3.1, 1.9], [4, 3.1, -1.9], [-4.5, 2.1, -1.9]).at(0.7).quad([4, 3.1, -1.9], [4, 3.1, 1.9], [-4.5, 2.1, 1.9], [-4.5, 2.1, -1.9]); for (const z of [-1.9, 1.9]) { m.at(1); b(-4.5, 4, z, 0, 1.7); m.at(0.85).beam([-4.4, 2.1, z * 0.7], [-6.5, 0.2, z * 0.7], 0.3, 0.3, false); }
+    for (const z of [-2.5, 2.5]) for (let i = 0; i < n; i++) { const p = (k: number, r: number): V => [0.3 + r * Math.cos((k / n) * TAU), 2.2 + r * Math.sin((k / n) * TAU), z]; m.at(0.8).quad(p(i, 2.2), p(i + 1, 2.2), p(i + 1, 1.8), p(i, 1.8)).quad(p(i + 1, 1.8), p(i + 1, 2.2), p(i, 2.2), p(i, 1.8)); if (rich && i % 2) m.at(0.9).beam([0.3, 2.2, z], p(i, 1.9), 0.18, 0.18, false); }
   }),
   /** Two bowls, one over the other, for the middle of a basin, and the water that runs from each. */
   'fountain-bowls': both([14, 12, 14], 2, (m, rich) => m.at(1).lathe(rich ? [[2.4, 0], [2.2, 1], [1.2, 1.8], [1.1, 4], [3.6, 5], [6.6, 6], [7, 6.6], [6.5, 6.6], [3, 5.9], [0.9, 5.8], [0.7, 9], [2, 9.5], [3.4, 10.1], [3.1, 10.2], [0.6, 9.8], [0.4, 11.4], [0, 12]] : [[2.3, 0], [1.1, 4], [7, 6.5], [0.9, 5.8], [0.7, 9], [3.4, 10.1], [0, 12]], rich ? 16 : 7)),
-  'fountain-falls': both([14, 12, 14], 2, (m, rich) => { const n = rich ? 16 : 8; for (const [r, y0, y1] of [[7.05, 1.4, 6.7], [3.45, 6.3, 10.25]]) for (let i = 0; i < n; i++) { const a = (i / n) * TAU, w = rich ? 0.1 : 0.16, p = (b: number, k: number, y: number): V => [k * Math.cos(b), y, k * Math.sin(b)], q: [V, V, V, V] = [p(a + w, r + 0.5, y0), p(a - w, r + 0.5, y0), p(a - w * 0.8, r, y1), p(a + w * 0.8, r, y1)]; m.at(1).quad(...q).quad(q[3], q[2], q[1], q[0]); } m.at(0.95).lathe([[6.5, 6.35], [0, 6.35]], n).lathe([[3.1, 10.12], [0, 10.12]], n); }),
+  'fountain-falls': both([14, 12, 14], 2, (m, rich) => { const n = rich ? 16 : 8; for (const [r, y0, y1] of [[7.05, 1.4, 6.7], [3.45, 6.3, 10.25]]) for (let i = 0; i < n; i++) { const a = (i / n) * TAU, w = rich ? 0.1 : 0.16, p = (b: number, k: number, y: number): V => [k * Math.cos(b), y, k * Math.sin(b)], q: [V, V, V, V] = [p(a + w, r + 0.5, y0), p(a - w, r + 0.5, y0), p(a - w * 0.8, r, y1), p(a + w * 0.8, r, y1)]; m.at(1).quad(...q).quad(q[2], q[1], q[0], q[3]); } m.at(0.95).lathe([[6.5, 6.35], [0, 6.35]], n).lathe([[3.1, 10.12], [0, 10.12]], n); }),
   'paving-rings': { ...both([1, 0.1, 1], Infinity, rings(9)) },
   // In a ruin these keep their shape as long as the wall behind them stands.
   'bay-upper-broken': both([BW, BH, 1.5], 1.45, upper, 0.8), 'bay-ground-broken': both([BW, BH, 1.5], 1.45, ground, 0.8), 'bay-screen-broken': both([BW, BH, 1.5], 1.45, screened, 0.8),

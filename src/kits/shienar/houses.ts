@@ -11,11 +11,11 @@ const SAYS: Say[] = [
   { what: 'Chimneys are turned with an edge to the slope, so that snow parts on it.', basis: 'guess', why: 'The book says only that they are angled. They could also lean.' },
   { what: 'The door comes out through the low eaves in a porch of its own, and the rooms under the roof have dormers.', basis: 'guess', why: 'With the eaves that low there is no other way in from the street, and no other light upstairs.' },
   { what: 'One roof in three is slate, as on the towns of the map.', basis: 'guess', why: 'The books tell of wood alone. In a town that expects fire arrows, some who can pay would choose stone.' },
-  { what: 'Small windows and a sturdy door.', basis: 'inferred', src: [{ book: 'ToM', ch: 24 }], why: 'Told of Maradon in Saldaea, and called usual for the cities of the Borderlands.' },
-  { what: 'Thick shutters, and iron straps on the door.', basis: 'guess', why: 'They go with such windows and doors. No book tells of them in Shienar.' },
+  { what: 'The windows are small and the door sturdy.', basis: 'inferred', src: [{ book: 'ToM', ch: 24 }], why: 'Told of Maradon in Saldaea, and called usual for the cities of the Borderlands.' },
+  { what: 'The shutters are thick, and the door has iron straps.', basis: 'guess', why: 'They go with such windows and doors. No book tells of them in Shienar.' },
   { what: 'Stone or board walls, and a hatch high in the gable where winter stores go in.', basis: 'guess', why: 'The walls of houses are never described.' },
 ];
-const SHOP: Say = { what: 'Shopkeepers stand out under awnings in front of their shops.', basis: 'book', src: [{ book: 'TGH', ch: 3 }] };
+const SHOP: Say = { what: 'Shopkeepers are out under the awnings of their shops.', basis: 'book', src: [{ book: 'TGH', ch: 3 }] };
 
 /** Also for farms, where it is part of something larger (`part`) and no town's plain house turns into it. */
 export function house(b: Raise, p: Plot, { shop = false, part = false } = {}) {

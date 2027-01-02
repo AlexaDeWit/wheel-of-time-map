@@ -19,7 +19,7 @@ export const grand: Forms = {
   dome: { size: [40, HIGH, 40], stretch: 2.8, keep: KEEP, fine: (m) => { m.at(1).lathe(DOME, FINE, DOME.slice(1).map((_, k) => 0.98 + 0.03 * Math.sin(k * 1.7))); ribs(m); }, plain: (m) => m.at(0.99).lathe(thin(DOME, coarse), FEW) },
   'dome-cap': {
     size: [40, HIGH, 40], stretch: 2.8, keep: KEEP,
-    fine: (m) => { const top = DOME.slice(CAP).map(([r, y]): P => [r + 0.28, y + 0.05]); m.at(1).lathe([[DOME[CAP][0] - 0.4, 21], [DOME[CAP][0] + 0.7, 21], [DOME[CAP][0] + 0.7, 21.7], ...top.slice(1), [0, HIGH + 0]], FINE, [0.7, 1.1, 0.95, 1, 1.05, 1, 1.05, 1]); for (let k = 0; k < 18; k++) { const a = ((k + 0.5) / 18) * TAU, at = (r: number, y: number, w: number): V => [r * Math.cos(a + w), y, r * Math.sin(a + w)]; m.at(1).tri(at(12.75, 21.1, 0.14), at(12.75, 21.1, -0.14), at(14.4, 19.5, 0)); } },
+    fine: (m) => { const top = DOME.slice(CAP).map(([r, y]): P => [r + 0.28, y + 0.05]); m.at(1).lathe([[DOME[CAP][0] - 0.4, 21], [DOME[CAP][0] + 0.7, 21], [DOME[CAP][0] + 0.7, 21.7], ...top.slice(1), [0, HIGH + 0]], FINE, [0.7, 1.1, 0.95, 1, 1.05, 1, 1.05, 1]); for (let k = 0; k < 18; k++) { const a = ((k + 0.5) / 18) * TAU, at = (r: number, y: number, w: number): V => [r * Math.cos(a + w), y, r * Math.sin(a + w)]; m.at(1).lined((m) => m.tri(at(12.75, 21.1, 0.14), at(12.75, 21.1, -0.14), at(14.4, 19.5, 0))); } },
     plain: (m) => m.at(1).lathe([[13.2, 21.1], [7.4, 25.1], [1.2, 33]], FEW),
   },
   'dome-broken': ebou['dome-broken'],

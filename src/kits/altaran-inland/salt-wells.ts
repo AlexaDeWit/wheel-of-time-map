@@ -12,11 +12,11 @@ function town(b: Raise, w: number, d: number, h: number, rise: number, sides: re
 }
 export const saltWells: Building = {
   id: 'twelve-salt-wells', name: 'The Twelve Salt Wells', place: 'jurador', ground: [170, 130],
-  sign: { what: 'Twelve wells in a ring round a heap of salt.', basis: 'guess', why: 'The books never describe this sign. The picture comes from the name.' },
+  sign: { what: 'Twelve wells make a ring round a heap of salt.', basis: 'guess', why: 'The books never describe this sign. The picture comes from the name.' },
   says: [
-    { what: 'A large inn of stone. A narrow stable is jammed in between it and the shop of a rug maker.', basis: 'book', src: [{ book: 'KoD', ch: 6 }] },
+    { what: 'This is a large inn of stone, and a narrow stable has been jammed in between it and the shop of a rug maker.', basis: 'book', src: [{ book: 'KoD', ch: 6 }] },
     { what: 'The town’s inns have roofs of reddish tile.', basis: 'book', src: [{ book: 'KoD', ch: 6 }] },
-    { what: 'Two storeys, and iron screens on the lower windows.', basis: 'inferred', src: [{ book: 'CoT', ch: 29 }, { book: 'KoD', ch: 6 }], why: 'Nearly all of Jurador is so.' },
+    { what: 'It has two storeys, and iron screens on the lower windows.', basis: 'inferred', src: [{ book: 'CoT', ch: 29 }, { book: 'KoD', ch: 6 }], why: 'Nearly all of Jurador is so.' },
     { what: 'The yard, the rugs hung out, where doors and windows are, and all sizes.', basis: 'guess', why: 'None is told.' },
   ],
   build(b) {

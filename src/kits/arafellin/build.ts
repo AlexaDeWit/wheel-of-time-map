@@ -11,10 +11,10 @@ export { along, lamp, lamps, SIDES, spot, strongDoor };
 export type { Main, Side, Walls };
 
 export const UNTOLD: Say = { what: 'No book describes an ordinary house in Arafel. This one is our invention.', basis: 'guess', why: 'We built on what its neighbours are told to have: strong walls with few openings as in Shienar and Kandor, and steep roofs for the snow.' };
-export const BRICKS: Say = { what: 'Yellow brick.', basis: 'inferred', src: book('TGH', 22), why: 'One fireplace in Tifan’s Well is built of it. We let a country that burns yellow brick build walls and chimneys of it too.' };
+export const BRICKS: Say = { what: 'The brick is yellow.', basis: 'inferred', src: book('TGH', 22), why: 'One fireplace in Tifan’s Well is built of it. We let a country that burns yellow brick build walls and chimneys of it too.' };
 export const LIT: Say = { what: 'A lamp burns outside all night.', basis: 'inferred', src: book('Companion', 'Arafel'), why: 'Every street of every village, town and city in the Borderlands must be lit. Where the lamps hang is not told.' };
-export const RINGING: Say = { what: 'Small bells under the eaves and at the door.', basis: 'guess', why: 'Arafellin wear bells in their braids, and their capital is named for ten thousand of them. We let their houses ring as well.' };
-export const ROSES: Say = { what: 'Roses on the wall, red and white.', basis: 'guess', why: 'They are the sign of the country. That people grow them at home is ours.' };
+export const RINGING: Say = { what: 'Small bells hang under the eaves and at the door.', basis: 'guess', why: 'Arafellin wear bells in their braids, and their capital is named for ten thousand of them. We let their houses ring as well.' };
+export const ROSES: Say = { what: 'Roses, red and white, decorate the wall.', basis: 'guess', why: 'They are the sign of the country. That people grow them at home is ours.' };
 export const SIZES: Say = { what: 'Its exact size, and where its doors, windows and chimneys stand.', basis: 'guess', why: 'The books give none of these.' };
 
 export const PAINTS: readonly Mat[] = ['wood', 'wood', PINE, SEA, ROSE];

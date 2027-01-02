@@ -1,1 +1,5 @@
-{ "note": "The great oak beside the Winespring Inn now looks its age: a bole thirty paces round, heavy limbs and roots, in the broken ring of the old foundation, with tables under it.", "at": ["emonds-field"] }
+{
+  "note": "The great oak beside the Winespring Inn looks its age, thirty paces round and heavy in the limb. It grows in the broken ring of the old foundation, with tables in its shade.",
+  "at": ["emonds-field"],
+  "release": 25
+}

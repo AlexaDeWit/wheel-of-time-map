@@ -52,25 +52,35 @@ const fitted = (c: Cover, area: number): Cover => { const k = Math.sqrt(Math.max
 /** Ridge tiles from a to b, each lapping the one below. */
 function cap(m: Model, a: V, b: V, r: number) {
   const n = Math.min(14, Math.max(2, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) / 2.2))), at = (t: number, up: number): V => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t + up, a[2] + (b[2] - a[2]) * t];
-  for (let i = 0; i < n; i++) m.at(0.86 + 0.08 * (i % 2)).beam(at(i / n, 0.16), at((i + 1) / n, 0.04), r, r * 1.7, i === 0);
+  for (let i = 0; i < n; i++) m.at(0.86 + 0.08 * (i % 2)).beam(at(i / n, 0.16), at((i + 1) / n, 0.04), r, r * 1.7, i === 0 || i === n - 1);
 }
 const under = (m: Model, x: number, y: number, z0: number, z1: number) => m.at(0.5).quad([-x, y, z0], [x, y, z0], [x, y, z1], [-x, y, z1]);
+/** Shuts both ends of a pitched roof where it reaches out past the walls, between its slope and what closes it from below.
+ *  The gable itself is the building's: see `gable-wall`. */
+export const shutEaves = (m: Model, w: number, h: number, d: number): Model => {
+  const z = d / 2 / EAVE, y = h * (1 - 1 / EAVE);
+  for (const x of [1, -1]) for (const s of [1, -1]) { const a: V = [(x * w) / 2, 0, (s * d) / 2], b: V = [(x * w) / 2, 0, s * z], c: V = [(x * w) / 2, y, s * z]; m.at(0.6); if (x * s > 0) m.tri(a, b, c); else m.tri(a, c, b); }
+  return m;
+};
 const STRETCH = [1.45, 1.5, 1.5] as const;
+
+/** The underside of two plain slopes, for an end that stands out beyond the gable. */
+export const inside = (m: Model, w: number, h: number, d: number): Model => m.at(0.5).quad([w / 2, h, 0], [w / 2, 0, d / 2], [-w / 2, 0, d / 2], [-w / 2, h, 0]).quad([-w / 2, h, 0], [-w / 2, 0, -d / 2], [w / 2, 0, -d / 2], [w / 2, h, 0]);
 
 /** A bay of pitched roof, and its end piece with a board down the gable's edge. Put them in a kit as `name` and
  *  `name-end`. `size` is the width of a bay, the height and the whole depth over both eaves. */
 export function pitched(cover: Cover, [w, h, d]: readonly [number, number, number]): { bay: Form; end: Form } {
   cover = fitted(cover, 2 * w * Math.hypot(h, d / 2));
   const make = (end: boolean) => (m: Model) => {
-    under(m, w / 2, 0.02, -d / 2, d / 2);
+    shutEaves(under(m, w / 2, 0.02, -d / 2, d / 2), w, h, d);
     for (const s of [1, -1]) {
       slope(m, cover, [0, h, 0], [0, -h, (s * d) / 2], [s, 0, 0], () => w / 2, s + 2);
       if (end) m.at(0.55).beam([w / 2 + 0.2, h + 0.05, 0], [w / 2 + 0.2, -0.15, s * (d / 2 + 0.05)], 0.9, 0.35);
     }
     cap(m, [-w / 2, h + 0.1, 0], [w / 2, h + 0.1, 0], 0.75);
   };
-  const plain = (m: Model) => under(m.at(0.93).quad([-w / 2, 0, d / 2], [w / 2, 0, d / 2], [w / 2, h, 0], [-w / 2, h, 0]).quad([w / 2, 0, -d / 2], [-w / 2, 0, -d / 2], [-w / 2, h, 0], [w / 2, h, 0]), w / 2, 0.02, -d / 2, d / 2);
-  return { bay: { size: [w, h, d], stretch: STRETCH, fine: make(false), plain }, end: { size: [w, h, d], stretch: STRETCH, fine: make(true), plain } };
+  const plain = (m: Model) => shutEaves(under(m.at(0.93).quad([-w / 2, 0, d / 2], [w / 2, 0, d / 2], [w / 2, h, 0], [-w / 2, h, 0]).quad([w / 2, 0, -d / 2], [-w / 2, 0, -d / 2], [-w / 2, h, 0], [w / 2, h, 0]), w / 2, 0.02, -d / 2, d / 2), w, h, d);
+  return { bay: { size: [w, h, d], stretch: STRETCH, fine: make(false), plain }, end: { size: [w, h, d], stretch: STRETCH, fine: make(true), plain: (m) => { plain(m); inside(m, w, h, d); } } };
 }
 
 /** The towns' plain hip roof as shares of its size: where its eaves are, how far they hang, and half its ridge. */

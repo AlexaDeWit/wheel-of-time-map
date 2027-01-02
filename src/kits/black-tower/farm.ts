@@ -20,10 +20,10 @@ const LED: Say = { what: 'A dirt track leads here through the forest, a few mile
 export const before: Building = {
   id: 'black-tower-farm', name: 'The farm, when Taim first saw it', place: 'black-tower', ground: [320, 320], sign: null,
   says: [
-    { what: 'A clearing with forest all round. Here Rand kept the men who wanted to learn to channel, with their families.', basis: 'book', src: book('LoC', 3) },
+    { what: 'Forest closes in all round the clearing. Here Rand kept the men who wanted to learn to channel, with their families.', basis: 'book', src: book('LoC', 3) },
     { what: 'The farmhouse sprawls, two storeys of weathered wood under thatch, which was being mended.', basis: 'book', src: book('LoC', 3) },
     { what: 'The large barn leans so that one can see it.', basis: 'book', src: book('LoC', 3) },
-    { what: 'Two dun cows in a pen of rails, black goats on tethers, hens, a high-wheeled cart, a well, and two lines of washing.', basis: 'book', src: book('LoC', 3) },
+    { what: 'Two dun cows share a pen of rails, and black goats are tethered. There are hens, a high-wheeled cart, a well, and two lines of washing.', basis: 'book', src: book('LoC', 3) },
     { what: 'They practised on a clear patch of hard red clay beyond the barn, with a few weeds on it.', basis: 'book', src: book('LoC', 11) },
     LED, { what: 'Props hold the barn up.', basis: 'guess', why: 'Something has to. The book says only that it leans.' }, SIZES,
   ],

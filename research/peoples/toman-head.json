@@ -5,14 +5,14 @@
   "cultures": ["toman-head"],
   "places": [],
   "details": [
-    {"about": "homes", "what": "A village on Toman Head covers a hillside below a paved square. Its houses are of stone, flat-roofed and mostly one storey high.", "basis": "book", "src": [{"book": "TGH", "ch": 41}]},
-    {"about": "homes", "what": "On Almoth Plain almost every building is of stone under white plaster, round a green with a well.", "basis": "book", "src": [{"book": "TGH", "ch": 29}]},
-    {"about": "homes", "what": "Falme is dark stone under slate. Most of it is squat, wide and one storey high, and its tallest houses stand at the top of the town.", "basis": "book", "src": [{"book": "TGH", "ch": 29}, {"book": "TGH", "ch": 45}, {"book": "TGS", "ch": 35}]},
-    {"about": "power", "what": "No crown rules here. Each town has its own mayor and council, and looks no further.", "basis": "book", "src": [{"book": "TGH", "ch": 5}]},
-    {"about": "dress", "what": "In Falme people wear finely embroidered cloaks, while farm folk come in coats of fleece.", "basis": "book", "src": [{"book": "TGH", "ch": 43}]},
-    {"about": "work", "what": "Falme lives by the sea. Its own craft are few and small, sharp in the bow and with slanted sails.", "basis": "book", "src": [{"book": "TGH", "ch": 29}]},
-    {"about": "neighbours", "what": "Tarabon and Arad Doman both claim the plain, and neither holds it.", "basis": "book", "src": [{"book": "TGH", "ch": 9}, {"book": "World"}]},
-    {"about": "neighbours", "what": "The Seanchan landed here first because nobody stood ready to stop them.", "basis": "inferred", "src": [{"book": "TGH", "ch": 5}, {"book": "TGH", "ch": 29}], "why": "The towns answer to no one, so there is no army to call."}
+    {"about": "homes", "what": "On Toman Head a village covers a hillside, with a paved square above it. The houses are of stone and have flat roofs, and most are one storey high.", "basis": "book", "src": [{"book": "TGH", "ch": 41}]},
+    {"about": "homes", "what": "On Almoth Plain almost every building is of stone under white plaster, and stands around a green with a well.", "basis": "book", "src": [{"book": "TGH", "ch": 29}]},
+    {"about": "homes", "what": "Falme is dark stone under slate. Most of it is squat and wide and no more than one storey high, and the tallest houses stand at the top of the town.", "basis": "book", "src": [{"book": "TGH", "ch": 29}, {"book": "TGH", "ch": 45}, {"book": "TGS", "ch": 35}]},
+    {"about": "power", "what": "No crown rules here. A town has its mayor and its council, and looks no further.", "basis": "book", "src": [{"book": "TGH", "ch": 5}]},
+    {"about": "dress", "what": "In Falme people wear cloaks with fine embroidery. Farm folk come in coats of fleece.", "basis": "book", "src": [{"book": "TGH", "ch": 43}]},
+    {"about": "work", "what": "Falme lives by the sea. Yet it has few craft of its own, and they are small ones, with sharp bows and slanted sails.", "basis": "book", "src": [{"book": "TGH", "ch": 29}]},
+    {"about": "neighbours", "what": "Tarabon claims the plain, and so does Arad Doman, and neither holds it.", "basis": "book", "src": [{"book": "TGH", "ch": 9}, {"book": "World"}]},
+    {"about": "neighbours", "what": "This is where the Seanchan landed first, for nobody here stood ready to stop them.", "basis": "inferred", "src": [{"book": "TGH", "ch": 5}, {"book": "TGH", "ch": 29}], "why": "The towns answer to no one, so there is no army to call."}
   ],
   "above": [
     {"what": "Stone villages climbing low hills to a square at the top.", "basis": "book", "src": [{"book": "TGH", "ch": 41}], "drawn": []},

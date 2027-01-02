@@ -92,14 +92,14 @@ function farm(b: Raise, p: Plot) {
 }
 
 const CITY: Say[] = [
-  { what: 'Gray stone under tiles of blue, red, purple or green.', basis: 'book', src: book('TFoH', 11) },
-  { what: 'Many of the broad streets are unpaved and all of them dusty. Inns, stables and horse lots nearly outnumber the houses and shops.', basis: 'book', src: book('TFoH', 11) },
-  { what: 'Shutters and doors painted in many colours.', basis: 'guess', why: 'The books give colour to the roofs and the signs. A town that likes bright roofs may like bright shutters.' },
+  { what: 'The houses are gray stone, under tiles of blue, red, purple or green.', basis: 'book', src: book('TFoH', 11) },
+  { what: 'Every one of the broad streets is dusty, and many were never paved. Inns, stables and horse lots nearly outnumber the houses and shops.', basis: 'book', src: book('TFoH', 11) },
+  { what: 'Shutters and doors are painted in many colours.', basis: 'guess', why: 'The books give colour to the roofs and the signs. A town that likes bright roofs may like bright shutters.' },
   SIZES,
 ];
 const HILLS: Say[] = [
-  { what: 'Deep gray stone, each house with one prominent chimney.', basis: 'book', src: book('TGS', 27) },
-  { what: 'Peaked roofs of tan tile, sloped for snowy winters. On several, men are replacing what the winter broke.', basis: 'book', src: book('TGS', 27) },
+  { what: 'The stone is a deep gray, and each house has one prominent chimney.', basis: 'book', src: book('TGS', 27) },
+  { what: 'The peaked roofs of tan tile are sloped for snowy winters. On several, men are replacing what the winter broke.', basis: 'book', src: book('TGS', 27) },
   { what: 'Some houses have an upper floor.', basis: 'book', src: book('TGS', 28) },
   { what: 'Other villages in the hills look like Hinderstap.', basis: 'inferred', src: book('TGS', 27), why: 'It is the only one whose houses are described.' },
   { what: 'Chimneys outside the gable or through the ridge, and firewood stacked behind.', basis: 'guess', why: 'So that neighbours differ, in a place with long winters.' },
@@ -115,8 +115,8 @@ export const houses: House[] = [
     id: 'murandian-farm', name: 'Hill farm', weight: 2, quarter: ['village'], bodies: [STONE], roofs: [TAN], pitch: [0.78, 0.9], w: [54, 68], deep: [20, 25], storeys: [1, 1],
     says: [
       { what: 'Farms south of Lugard have low houses and barns of gray stone, as often on a hillside as on the flat, and pastures without fences.', basis: 'book', src: book('ACoS', 12) },
-      { what: 'Roofs of tan tile, as in Hinderstap.', basis: 'guess', why: 'The roofs of the farms are not told.' },
-      { what: 'House and barn under one roof.', basis: 'guess', why: 'In hill country it saves a wall, and keeps the cattle near in a land of cattle raids.' },
+      { what: 'The roofs are tan tile, as in Hinderstap.', basis: 'guess', why: 'The roofs of the farms are not told.' },
+      { what: 'House and barn share one roof.', basis: 'guess', why: 'In hill country it saves a wall, and keeps the cattle near in a land of cattle raids.' },
       SIZES,
     ],
     build: farm,

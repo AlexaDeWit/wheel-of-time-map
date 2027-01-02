@@ -1,1 +1,5 @@
-{ "note": "The woods have real trees: oaks with spreading boughs, tall pines, skirted firs, willows and ten more kinds. Each land grows the trees the books name for it, and a guess where they name none.", "at": ["al-thor-farm"] }
+{
+  "note": "The woods have grown up into oaks and tall pines, skirted firs, willows and ten kinds besides. Where the books name a land’s trees, those grow there. Elsewhere we planted what the country seemed to ask for.",
+  "at": ["al-thor-farm"],
+  "release": 25
+}

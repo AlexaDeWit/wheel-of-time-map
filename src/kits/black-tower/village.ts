@@ -7,7 +7,7 @@ const ALL = ['front', 'back', 'left', 'right'] as const;
 interface Hall { w: number; d: number; h: number; rise: number; mat: Mat; face: string; shade?: number; roof?: 'thatch' | 'shingles' | 'none'; tone?: number }
 /** A plain building on a stone footing, faced all round, under a peaked roof. */
 export function hall(b: Raise, { w, d, h, rise, mat, face, shade = 1, roof = 'thatch', tone = 1 }: Hall) {
-  const walls = b.walls(w, d); b.put('body', mat, 0, 0, 0, { size: [w, h, d], seen: 0, shade });
+  const walls = b.walls(w, d); b.put('block', mat, 0, 0, 0, { size: [w, h, d], seen: 0, shade });
   for (const k of ALL) { const wide = k === 'front' || k === 'back' ? w : d, rows = Math.max(1, Math.round((h - 1.5) / 9.5)); for (let i = 0; i < rows; i++) walls[k].bays(face, mat, wide, 1.5 + (i * (h - 1.5)) / rows, { size: [undefined, (h - 1.5) / rows], seen: 0, shade }); walls[k].bays('footing', 'stone', wide, 0, { size: [undefined, 1.7], shade: 0.8 }); }
   if (roof !== 'none') b.roof(roof === 'thatch' ? 'thatch' : 'tiles', roof === 'thatch' ? THATCH : OAK, { w, deep: d, rise, up: h, shade: tone }).gables(mat, { w, deep: d, rise, up: h, shade });
   return walls;
@@ -30,10 +30,10 @@ export const barracks: Building = {
     { what: 'Five large, blocky barracks of stone stood here in the first winter, each for a hundred Soldiers.', basis: 'book', src: WINTER },
     { what: 'Two more had scaffolding round them and were nearly ready for their thatch.', basis: 'book', src: WINTER },
     { what: 'Smaller buildings of stone, close to a dozen, housed ten Dedicated each.', basis: 'book', src: WINTER },
-    { what: 'They stand along streets as wide as those of Tar Valon.', basis: 'book', src: WINTER },
+    { what: 'These buildings line streets as wide as those of Tar Valon.', basis: 'book', src: WINTER },
     { what: 'Windmills outside the village pump the water for its fountains.', basis: 'book', src: [{ book: 'Companion', note: 'Black Tower' }] },
     { what: 'Some months later there were still five thick barracks near the middle of the village, and a dozen smaller ones.', basis: 'book', src: book('ToM', 46) },
-    { what: 'Gray stone, and one building of each kind drawn close together, with a windmill beside them.', basis: 'guess', why: 'The books name no colour, and don’t say which stood next to which. This shows one of everything in little room.' },
+    { what: 'In gray stone, one building of each kind is drawn close together with the others, with a windmill beside them.', basis: 'guess', why: 'The books name no colour, and don’t say which stood next to which. This shows one of everything in little room.' },
     SIZES,
   ],
   build(b) {
@@ -50,11 +50,11 @@ export const barracks: Building = {
 export const logains: Building = {
   id: 'logains-house', name: 'Logain’s house', place: 'black-tower', ground: [90, 110], sign: null,
   says: [
-    { what: 'An ordinary wooden house of two storeys on one of the narrower side streets.', basis: 'book', src: WINTER },
+    { what: 'This wooden house of two storeys is an ordinary one, on one of the narrower side streets.', basis: 'book', src: WINTER },
     { what: 'The door, the shutters and the window frames are red. Plain curtains hang behind panes of poor glass.', basis: 'book', src: WINTER },
     { what: 'The guidebook calls it a small stone farmhouse of one storey. The novel is followed here.', basis: 'book', src: [{ book: 'Companion', note: 'Black Tower' }, ...WINTER] },
     { what: 'The roof is thatch.', basis: 'inferred', src: book('ToM', 46), why: 'The other houses of the village have it. This one’s roof is not described.' },
-    { what: 'The yard behind it, and the brick chimney.', basis: 'guess', why: 'The books mention neither.' },
+    { what: 'The yard behind the house and the brick chimney.', basis: 'guess', why: 'The books mention neither.' },
     SIZES,
   ],
   build(b) {
@@ -68,12 +68,12 @@ export const logains: Building = {
 
 export const gathering: Building = {
   id: 'great-gathering', name: 'The Great Gathering', place: 'black-tower', ground: [140, 130],
-  sign: { what: 'People in a ring, holding hands.', basis: 'guess', why: 'The books never describe this sign, so the picture is ours and comes from the name.' },
+  sign: { what: 'People hold hands in a ring.', basis: 'guess', why: 'The books never describe this sign, so the picture is ours and comes from the name.' },
   says: [
     { what: 'An inn in what had been a warehouse, with two storeys. Rooms for guests and private dining are planned upstairs, and aren’t ready.', basis: 'book', src: book('AMoL', 3) },
     { what: 'Lind Taglien keeps it.', basis: 'book', src: book('AMoL', 3) },
     { what: 'It has a porch on an unpaved street that rain turns to mud.', basis: 'book', src: book('AMoL', 2, ['AMoL', 3]) },
-    { what: 'A roof of solid wood, with a chimney of brick.', basis: 'inferred', src: book('AMoL', 14), why: 'The book gives these to a large, inn-like building of two storeys, and doesn’t name it.' },
+    { what: 'The roof is solid wood, and the chimney brick.', basis: 'inferred', src: book('AMoL', 14), why: 'The book gives these to a large, inn-like building of two storeys, and doesn’t name it.' },
     { what: 'Boarded walls, wide doors where goods went in, and few windows upstairs.', basis: 'guess', why: 'This is how a warehouse would look. The book tells more of the inside.' },
     SIZES,
   ],
@@ -93,7 +93,7 @@ export const gathering: Building = {
 export const cottage: Building = {
   id: 'black-tower-cottage', name: 'A hut in the Black Tower village', place: 'black-tower', ground: [80, 90], sign: null,
   says: [
-    { what: 'A small hut on the south side of the village, its white wood bleached and its thatch worn.', basis: 'book', src: book('ToM', 56) },
+    { what: 'The hut is small and on the south side of the village, its white wood bleached and its thatch worn.', basis: 'book', src: book('ToM', 56) },
     { what: 'Pevara and Tarna shared one of them when they came for the Red Ajah.', basis: 'book', src: book('ToM', 53, ['ToM', 56]) },
     { what: 'The garden, the washing and the hens.', basis: 'guess', why: 'Families live in the village, and the farm before it kept hens. No yard is described.' },
     SIZES,

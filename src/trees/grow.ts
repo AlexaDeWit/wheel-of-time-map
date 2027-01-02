@@ -1,17 +1,28 @@
 // Trees on the graphics card: their shapes, their colours, and how the detail of one level eases out of the one before.
-import { BufferAttribute, BufferGeometry, Color, Vector3 } from 'three/webgpu';
-import { attribute, clamp, cos, float, floor, mix, mod, select, sin, smoothstep, uniformArray, vec3, int } from 'three/tsl';
+import { BufferAttribute, BufferGeometry, Color, Vector4 } from 'three/webgpu';
+import { attribute, clamp, cos, float, floor, fract, mix, mod, select, sin, smoothstep, uniformArray, vec3, vertexIndex, int } from 'three/tsl';
 import type { StylePack } from '../contracts';
+import { uHere } from '../core/season';
 import { sceneUniforms, type F, type V3, type V4 } from '../core/shader';
 import { CORNER, cutPlain, cutTree, DYES, LEVEL, SPECIES, type Species } from './species';
 import { STOCK } from '../farmland/stock';
 import { cutHerb, HERBS, type Herb } from './herbs';
-import { TAU, type Level, type Packed } from './sheets';
+import { LEAF, TAU, type Level, type Packed } from './sheets';
 
-/** Of each species the leaves, the leaves of some of its trees, and the bark. Then the same of herbs: blades, the blades of some, and flowers or stalks. Last of what stands in fields. */
-const dyes = Array.from({ length: (SPECIES.length + HERBS.length + STOCK.length) * 3 }, () => new Vector3()), uDyes = uniformArray(dyes, 'vec3'), made = new Color();
+/** All that wears dyes, in this order on the graphics card. */
+const GROWN = [...SPECIES, ...HERBS, ...STOCK] as const, ALL = GROWN.length * 3;
+/** What a late winter does beside its dyes: 1 these drop their leaves, 2 these aren't sown yet. Oaks are bare too in the winter of the
+ *  opening: the woods north of the Taren are bare but for pine, fir, leatherleaf, spicewood and laurel (EotW 13), though later
+ *  books count oak among the evergreens (TPoD 23). */
+const WEARS: Partial<Record<(typeof GROWN)[number], 1 | 2>> = { oak: 1, 'ancient-oak': 1, ash: 1, paperbark: 1, sourgum: 1, willow: 1, fruit: 1, corn: 2, tabac: 2, greens: 2, peppers: 2, flax: 2 };
+/** Of each species the leaves, the leaves of some of its trees, and the bark. Then the same of herbs: blades, the blades of some, and flowers or stalks. Then of what
+ *  stands in fields. After them all of it again as winter has it. The fourth number is from WEARS. */
+const dyes = Array.from({ length: ALL * 2 }, (_, i) => new Vector4(0, 0, 0, WEARS[GROWN[Math.floor(i / 3) % GROWN.length]] ?? 0)), uDyes = uniformArray(dyes, 'vec4'), made = new Color();
 /** Takes the colours of trees from a style. */
-export function dyeTrees(style: StylePack) { [...SPECIES.map((s) => style.trees[s]), ...HERBS.map((h) => style.herbs[h]), ...STOCK.map((k) => style.stock[k])].forEach((own, i) => own.forEach((hex, k) => { made.set(hex); dyes[i * 3 + k].set(made.r, made.g, made.b); })); }
+export function dyeTrees(style: StylePack) {
+  const own = { ...style.trees, ...style.herbs, ...style.stock }, cold = { ...own, ...style.winter };
+  [own, cold].forEach((set, w) => GROWN.forEach((name, i) => set[name].forEach((hex, k) => { made.set(hex); const d = dyes[w * ALL + i * 3 + k]; d.set(made.r, made.g, made.b, d.w); })));
+}
 
 export function geometry({ at, out, tone, from, dye }: Packed): BufferGeometry {
   return new BufferGeometry().setAttribute('position', new BufferAttribute(at, 3)).setAttribute('normal', new BufferAttribute(out, 3))
@@ -44,9 +55,21 @@ export function grownTree(p: V3, away: F, boughs: F, leaves: F, seed: F): { at: 
   const level = floor(dye.div(LEVEL)).toVar() as F, kind = dye.sub(level.mul(LEVEL)).toVar() as F, bark = mod(kind, DYES), which = floor(kind.div(DYES)).mul(3);
   const reach = select(level.greaterThan(1.5), leaves, boughs).mul(spread(seed)) as F;
   const much = select(level.lessThan(0.5), 1, float(1).sub(smoothstep(WHOLE, 1, away.div(reach)))).toVar() as F;
-  const at = mix(from.xyz, p, much).toVar() as V3;
-  const colour = (k: F | number) => uDyes.element(int(which.add(k))) as unknown as V3;
-  return { at, tint: select(bark.greaterThan(0.5), colour(2), select(seed.greaterThan(0.62), colour(1), colour(0))).mul(mix(from.w, band, much)) as V3 };
+  const wears = (uDyes.element(int(which)) as unknown as V4).w.toVar() as F, leafy = bark.lessThan(0.5);
+  // Each has its own day. Here and there a tuft stays fresh (EotW 1).
+  const late = fract(seed.mul(7.31)).toVar(), cold = smoothstep(late.mul(0.7), late.mul(0.7).add(0.3), uHere).mul(select(wears.lessThan(0.5).and(late.greaterThan(0.94)), 0.35, 1)).toVar() as F;
+  const grown = mix(from.xyz, p, much).toVar() as V3;
+  // A bare tree has the same triangles. Of each, one corner stays where the leaves were and two draw back to the trunk, lower
+  // down, so that it is a branch. From afar they draw back less, or thin branches would be lost between two pixels. Under
+  // one's eyes those of the cloth thin out to nothing, and each leaf is a twig instead.
+  const leaf = fract(kind).greaterThan(LEAF / 2), tip = int(vertexIndex).mod(int(3)).equal(int(0)), home = select(leaf, from.xyz, grown).toVar() as V3;
+  const thick = smoothstep(leaves, boughs.mul(1.6), away), thin = smoothstep(WHOLE * 0.5, 1, away.div(leaves.mul(spread(seed))));
+  const foot = home.sub(vec3(0, 0.55, 0)).mul(mix(vec3(0.03, 0.07, 0.03).mul(thin), vec3(0.5, 0.6, 0.5), thick)).add(vec3(0, 0.38, 0));
+  const fork = select(leaf, mix(vec3(home.x.mul(0.1), home.y.mul(0.6).add(0.12), home.z.mul(0.1)), home, 0.55).add(grown.sub(home).mul(0.14)), foot);
+  const bare = mix(grown, select(tip, grown, fork), cold);
+  const at = select(wears.greaterThan(1.5), grown.mul(float(1).sub(cold)), select(wears.greaterThan(0.5).and(leafy), bare, grown)).toVar() as V3;
+  const colour = (k: F | number) => { const i = int(which.add(k)).toVar(); return mix((uDyes.element(i) as unknown as V4).xyz, (uDyes.element(i.add(ALL)) as unknown as V4).xyz, cold) as unknown as V3; };
+  return { at, tint: select(leafy.not(), colour(2), select(seed.greaterThan(0.62), colour(1), colour(0))).mul(mix(from.w, band, much)) as V3 };
 }
 /** How far its own change is from the usual distance. The card's choice of level must use the same. */
 export const spread = (seed: F): F => float(1).sub(seed.mul(0.25));

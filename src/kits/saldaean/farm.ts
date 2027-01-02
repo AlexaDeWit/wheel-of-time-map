@@ -17,7 +17,7 @@ export const farm: Building = {
     { what: 'Trollocs raid the north as a matter of course, and in bad years whole villages are lost.', basis: 'book', src: book('LoC', 'prologue', ['TSR', 32]) },
     { what: 'Farms do stand alone here. Mazrim Taim was given one of the seals by an old farmer a few days’ ride from the Blight.', basis: 'book', src: book('LoC', 2) },
     { what: 'Ice peppers grow nowhere but in this country. They are long, white and very hot.', basis: 'book', src: book('Companion', 'ice pepper') },
-    { what: 'Sheep for wool, and horses for the light cavalry.', basis: 'inferred', src: book('Companion', 'Saldaea', ['CoT', 24]), why: 'The country has a large trade in wool and a great many horsemen. No such farm is shown.' },
+    { what: 'The sheep are for wool, and the horses for the light cavalry.', basis: 'inferred', src: book('Companion', 'Saldaea', ['CoT', 24]), why: 'The country has a large trade in wool and a great many horsemen. No such farm is shown.' },
     LIKE_MARADON,
     { what: 'A tower house and a long stable that close the yard between them, a wall on the other sides, and paddocks outside it.', basis: 'guess', why: 'A lone farm here needs something to hold until help comes.' },
     { what: 'The ditches run in straight reaches with a footbridge of planks.', basis: 'guess', why: 'The book names them and says no more.' }, SIZES,

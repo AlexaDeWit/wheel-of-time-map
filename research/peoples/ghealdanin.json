@@ -5,11 +5,11 @@
   "cultures": ["ghealdanin"],
   "places": [],
   "details": [
-    {"about": "homes", "what": "Towns are walled, and built of stone and slate.", "basis": "book", "src": [{"book": "World"}, {"book": "TPoD", "ch": 7}]},
-    {"about": "power", "what": "The Crown High Council of nobles has a strong voice in who rules, and can unseat a ruler.", "basis": "book", "src": [{"book": "TFoH", "ch": 39}, {"book": "Companion"}]},
-    {"about": "customs", "what": "One who marries a commoner gives up any claim to the throne.", "basis": "book", "src": [{"book": "TFoH", "ch": 39}]},
-    {"about": "work", "what": "Mines are its wealth, alum above all, with timber and furs.", "basis": "book", "src": [{"book": "Companion"}]},
-    {"about": "neighbours", "what": "Because alum fixes dye in cloth, the weavers of its neighbours depend on it.", "basis": "inferred", "src": [{"book": "Companion"}], "why": "Ghealdan sells alum, and several lands around it live by weaving and dyeing. The use of alum is real-world craft."}
+    {"about": "homes", "what": "A town here has a wall, and is built of stone and slate.", "basis": "book", "src": [{"book": "World"}, {"book": "TPoD", "ch": 7}]},
+    {"about": "power", "what": "The nobles have a Crown High Council. It has much to say about who rules, and it can unseat a ruler too.", "basis": "book", "src": [{"book": "TFoH", "ch": 39}, {"book": "Companion"}]},
+    {"about": "customs", "what": "Whoever marries a commoner gives up any claim to the throne.", "basis": "book", "src": [{"book": "TFoH", "ch": 39}]},
+    {"about": "work", "what": "The country’s wealth is in its mines, and in alum above all. It sells timber and furs as well.", "basis": "book", "src": [{"book": "Companion"}]},
+    {"about": "neighbours", "what": "Alum fixes dye in cloth. So the weavers of the lands around depend on Ghealdan.", "basis": "inferred", "src": [{"book": "Companion"}], "why": "Ghealdan sells alum, and several lands around it live by weaving and dyeing. The use of alum is real-world craft."}
   ],
   "above": [
     {"what": "Slate roofs inside town walls.", "basis": "book", "src": [{"book": "TPoD", "ch": 7}], "drawn": []},

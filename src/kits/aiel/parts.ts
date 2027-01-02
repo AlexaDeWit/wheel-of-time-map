@@ -11,7 +11,7 @@ import { rhuidean } from './rhuidean-parts';
 
 const TAU = Math.PI * 2;
 /** A leaf or a cloth, seen from both sides. */
-const sheet = (m: Model, a: V, b: V, c: V, d: V, back = 0.85) => { const t = m.tone; return m.quad(a, b, c, d).at(t * back).quad(d, c, b, a).at(t); };
+const sheet = (m: Model, a: V, b: V, c: V, d: V, back = 0.85) => { const t = m.tone; return m.quad(a, b, c, d).at(t * back).quad(c, b, a, d).at(t); };
 const both = (m: Model, a: V, b: V, c: V) => m.tri(a, b, c).tri(c, b, a);
 
 /** Large bricks laid flat, here and there one that stands out. */
@@ -83,7 +83,7 @@ function boulder(m: Model, n: number) {
   for (let i = 0; i < n; i++) m.at(1.15).tri([0, 6, 0], p(3, i + 1), p(3, i));
 }
 /** Steps cut in the rock, rising away from the street. The cheeks are rough. */
-const carved = (m: Model, n: number) => { for (let i = 0; i < n; i++) { const y0 = (i * 13) / n, y1 = ((i + 1) * 13) / n, z = 6.5 - (i * 13) / n, e = 13 / n; m.at(0.72).quad([-2.5, i ? y0 : -1, z], [2.5, i ? y0 : -1, z], [2.5, y1, z], [-2.5, y1, z]).at(1.14).quad([-2.5, y1, z], [2.5, y1, z], [2.5, y1, z - e], [-2.5, y1, z - e]); for (const s of [1, -1]) { const a: V = [2.5 * s, -1, z], b: V = [2.5 * s, -1, z - e], c: V = [2.5 * s, y1, z - e], d: V = [2.5 * s, y1, z]; m.at(0.85); if (s > 0) m.quad(a, b, c, d); else m.quad(d, c, b, a); } } };
+const carved = (m: Model, n: number) => { for (let i = 0; i < n; i++) { const y0 = (i * 13) / n, y1 = ((i + 1) * 13) / n, z = 6.5 - (i * 13) / n, e = 13 / n; m.at(0.72).quad([-2.5, i ? y0 : -1, z], [2.5, i ? y0 : -1, z], [2.5, y1, z], [-2.5, y1, z]).at(1.14).quad([-2.5, y1, z], [2.5, y1, z], [2.5, y1, z - e], [-2.5, y1, z - e]); for (const s of [1, -1]) { const a: V = [2.5 * s, -1, z], b: V = [2.5 * s, -1, z - e], c: V = [2.5 * s, y1, z - e], d: V = [2.5 * s, y1, z]; m.at(0.85); if (s > 0) m.quad(a, b, c, d); else m.quad(c, b, a, d); } } };
 const flags = (m: Model) => { for (let j = 0; j < 2; j++) for (let i = 0; i < 4; i++) { const w = 2.5, x = -5 + i * w + (j ? 0 : 0), a = 0.14 * chance(i, j + 130), b = 0.14 * chance(i, j + 131); m.at(0.9 + 0.2 * chance(i, j + 132)).box(x + 0.1 + a, 0, j * 2 - 1.95 + b, x + w - 0.1 - b, 0.28, j * 2 - 0.08 - a, 'b'); } };
 
 /** Earth heaped over a roof of poles, and worn by the wind. */

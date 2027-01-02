@@ -38,7 +38,7 @@ export function ramp(m: Model, rich: boolean) {
   const L = 75, W = 27, n = rich ? 30 : 1, y = (t: number) => TOP * (1 - t), z = (t: number) => -L + 2 * L * t;
   for (let i = 0; i < n; i++) { const a = i / n, b = (i + 1) / n; m.at(rich ? 0.95 + 0.08 * (i % 2) : 0.99).quad([-W, y(b), z(b)], [W, y(b), z(b)], [W, y(a), z(a)], [-W, y(a), z(a)]); }
   for (const s of [-1, 1]) {
-    const [l, r] = s > 0 ? [W, W + 4] : [-W - 4, -W], q = (x: number, face: 1 | -1, t: number) => { const c: V[] = [[x, -1, L], [x, -1, -L], [x, TOP + 4, -L], [x, 4, L]]; m.at(t); if (face > 0) m.quad(c[0], c[1], c[2], c[3]); else m.quad(c[3], c[2], c[1], c[0]); };
+    const [l, r] = s > 0 ? [W, W + 4] : [-W - 4, -W], q = (x: number, face: 1 | -1, t: number) => { const c: V[] = [[x, -1, L], [x, -1, -L], [x, TOP + 4, -L], [x, 4, L]]; m.at(t); if (face > 0) m.quad(c[0], c[1], c[2], c[3]); else m.quad(c[2], c[1], c[0], c[3]); };
     q(r, 1, 1); q(l, -1, 0.94); m.at(1.06).quad([l, 4, L], [r, 4, L], [r, TOP + 4, -L], [l, TOP + 4, -L]).at(1).quad([l, -1, L], [r, -1, L], [r, 4, L], [l, 4, L]);
   }
 }

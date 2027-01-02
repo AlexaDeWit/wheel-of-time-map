@@ -48,4 +48,4 @@ Good first steps, in order:
 1. Ways of life on place and nation cards. Done.
 2. The Aiel at Cold Rocks Hold, as the worked example. The general `hold` layout has crops on the canyon floor and bare rock above. The text has the reverse: an open floor, with roof gardens climbing halfway up both sides (TSR 49).
 3. Borderland towns: cleared ground, lit streets, signal towers.
-4. The Tuatha'an, who have no place on the map: a camp that is somewhere else on each visit.
+4. The Tuatha'an travel the roads (`src/layers/traffic`) and camp where the novels have them (`src/layers/settlements/tuathaan-camp.ts`): music and dancing round their fires.

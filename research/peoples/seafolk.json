@@ -6,14 +6,14 @@
   "cultures": ["seafolk"],
   "places": [],
   "details": [
-    {"about": "homes", "what": "A ship is home. Children are born on the water, and go ashore as little as they can.", "basis": "book", "src": [{"book": "TSR", "ch": 19}, {"book": "Companion"}]},
-    {"about": "power", "what": "Women lead: a Sailmistress her ship, a Wavemistress her clan and the Mistress of the Ships them all.", "basis": "book", "src": [{"book": "TSR", "ch": 19}, {"book": "Companion"}]},
-    {"about": "dress", "what": "Rank shows in earrings, in a fine chain hung with medallions, and in the tiers of a fringed parasol.", "basis": "book", "src": [{"book": "TSR", "ch": 19}, {"book": "LoC", "ch": 5}, {"book": "KoD", "ch": 20}]},
-    {"about": "customs", "what": "Tattoos on the hands show clan and rank. A new “salt name” marks a person’s character or a great deed.", "basis": "book", "src": [{"book": "TPoD", "ch": 5}, {"book": "Companion"}]},
-    {"about": "customs", "what": "Passage is not sold but given, and a gift of equal worth is given back.", "basis": "book", "src": [{"book": "TSR", "ch": 19}]},
-    {"about": "work", "what": "Their rakers are the fastest ships afloat. They carry silk, porcelain and ivory, and keep their Windfinders’ skill secret.", "basis": "book", "src": [{"book": "TSR", "ch": 19}, {"book": "TSR", "ch": 20}, {"book": "Companion"}]},
-    {"about": "death", "what": "Those who die are given to the sea. To be buried on land is thought a terrible thing.", "basis": "book", "src": [{"book": "TSR", "ch": 19}, {"book": "Companion"}]},
-    {"about": "neighbours", "what": "On the islands the farming and glassmaking are done by the Amayar. Sea Folk governors stay near the ports.", "basis": "book", "src": [{"book": "World"}]}
+    {"about": "homes", "what": "Their home is a ship. Their children are born on the water, and they go ashore as little as they can.", "basis": "book", "src": [{"book": "TSR", "ch": 19}, {"book": "Companion"}]},
+    {"about": "power", "what": "Women lead. A Sailmistress has her ship, a Wavemistress has her clan, and the Mistress of the Ships rules them all.", "basis": "book", "src": [{"book": "TSR", "ch": 19}, {"book": "Companion"}]},
+    {"about": "dress", "what": "You can tell rank by the earrings, by the medallions on a fine chain, and by the tiers of a fringed parasol.", "basis": "book", "src": [{"book": "TSR", "ch": 19}, {"book": "LoC", "ch": 5}, {"book": "KoD", "ch": 20}]},
+    {"about": "customs", "what": "The tattoos on their hands show clan and rank. They take a “salt name” too, for the kind of person they are, or for a great deed.", "basis": "book", "src": [{"book": "TPoD", "ch": 5}, {"book": "Companion"}]},
+    {"about": "customs", "what": "They don’t sell passage. It is a gift, and a gift of equal worth is given in return.", "basis": "book", "src": [{"book": "TSR", "ch": 19}]},
+    {"about": "work", "what": "No ship afloat is faster than one of their rakers. Silk, porcelain and ivory go in the holds, and what their Windfinders can do they keep to themselves.", "basis": "book", "src": [{"book": "TSR", "ch": 19}, {"book": "TSR", "ch": 20}, {"book": "Companion"}]},
+    {"about": "death", "what": "They give their dead to the sea. To be buried on land is thought a terrible thing.", "basis": "book", "src": [{"book": "TSR", "ch": 19}, {"book": "Companion"}]},
+    {"about": "neighbours", "what": "On their islands it is the Amayar who farm and make the glass. The Sea Folk governors stay near the ports.", "basis": "book", "src": [{"book": "World"}]}
   ],
   "above": [
     {"what": "Ships of four classes, from darters with one or two masts to great rakers with three.", "basis": "book", "src": [{"book": "World"}, {"book": "TSR", "ch": 19}], "drawn": []},

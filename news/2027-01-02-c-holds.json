@@ -1,1 +1,3 @@
-{ "note": "Cold Rocks Hold lies hidden in its buttes, as in the books: a dark, winding cleft opens into a canyon with roofs and gardens stacked up both walls. How many roofs there are is a guess. Twelve more holds follow its pattern, and their canyons are invented.", "at": ["cold-rocks-hold", "smoke-springs-hold"] }
+{ "note": "Cold Rocks Hold is well hidden. As in the books, a dark cleft winds in among the buttes and opens on a canyon, with roofs and gardens stacked up both walls. We guessed at the number of roofs. Twelve more holds follow its pattern, in canyons of our own.", "at": ["cold-rocks-hold", "smoke-springs-hold"],
+  "release": 31
+}

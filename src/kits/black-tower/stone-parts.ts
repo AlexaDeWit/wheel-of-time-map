@@ -18,7 +18,7 @@ const doubleArch = (m: Model, rich: boolean) => {
   }
   m.at(0.7); for (const s of [1, -1]) { const x = s * open, a: V = [x, -1, s * z], b: V = [x, -1, -s * z]; m.quad(b, a, [x, spring, s * z], [x, spring, -s * z]); }
   for (let i = 1; i < q.length; i++) { const [ax, ay] = q[i - 1], [bx, by] = q[i]; m.at(0.6).quad([bx, by, z], [ax, ay, z], [ax, ay, -z], [bx, by, -z]); }
-  m.at(1.06).quad([-w / 2, walk, z], [w / 2, walk, z], [w / 2, walk, -z], [-w / 2, walk, -z]);
+  m.at(1.06).quad([-w / 2, walk, z], [w / 2, walk, z], [w / 2, walk, -z], [-w / 2, walk, -z]).at(0.9).box(-w / 2, -1, -z, w / 2, walk, z, 'fktb');
   // The keel between the arches, and the spike that hangs from its middle.
   m.at(0.85).box(-0.9, spring - 1.6, -z, 0.9, spring + 0.6, z, 'tkf');
   m.at(1).lathe(rich ? [[0, tip], [0.75, tip + 1.2], [1.95, tip + 3.2], [3, tip + 4.4], [3.75, tip + 4.8], [3.75, tip + 5.8], [2.85, tip + 6.2], [2.85, tip + 9], [0, tip + 11]] : [[0, tip], [3.45, tip + 5], [2.85, tip + 9], [0, tip + 11]], rich ? 8 : 5, rich ? [1.2, 1.1, 1, 1.3, 1.5, 1.2, 1, 1.1] : [1.1, 1.2, 1], 0, 0);
@@ -79,7 +79,7 @@ const weeds = (m: Model, rich: boolean) => { const n = rich ? 30 : 16; for (let 
 /** A roof on four posts, for two men to stand under on the wall. */
 const post = (m: Model, rich: boolean) => {
   for (const x of [-3.4, 3.4]) for (const z of [-3.4, 3.4]) m.at(0.85).box(x - 0.3, 0, z - 0.3, x + 0.3, 7.4, z + 0.3, 'tb');
-  const e = 5, y = 7, p: V[] = [[-e, y, e], [e, y, e], [e, y, -e], [-e, y, -e]]; for (let i = 0; i < 4; i++) m.at(i % 2 ? 0.95 : 1.05).tri(p[i], p[(i + 1) % 4], [0, 10, 0]); m.at(0.45).quad(p[3], p[2], p[1], p[0]);
+  const e = 5, y = 7, p: V[] = [[-e, y, e], [e, y, e], [e, y, -e], [-e, y, -e]]; for (let i = 0; i < 4; i++) m.at(i % 2 ? 0.95 : 1.05).tri(p[i], p[(i + 1) % 4], [0, 10, 0]); m.at(0.45).quad(p[2], p[1], p[0], p[3]);
   if (!rich) return;
   for (let i = 0; i < 4; i++) for (let k = 1; k < 5; k++) { const a = p[i], b = p[(i + 1) % 4], t = k / 5, at = (v: V): V => [v[0] * t, 10 - 3 * t + 0.07, v[2] * t]; m.at(0.6).beam(at(a), at(b), 0.16, 0.2, false); }
   for (const s of [-1, 1]) m.at(1).box(s * 3.4 - 0.12, 0.6, -3.1, s * 3.4 + 0.12, 3.2, 3.1); m.at(0.9).box(-3.1, 0.6, -3.5, 3.1, 1, -3.3);

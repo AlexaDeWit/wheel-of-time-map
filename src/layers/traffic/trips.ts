@@ -18,6 +18,8 @@ const LANES = { first: 0.12, step: 0.13, berth: 0.78 };
 /** Miles from one berth to the next. */
 const APART = 0.08;
 
+/** Water at a place along a course. */
+export interface Afloat { course: Pick<Course, 'waterFt'>; s: number }
 export interface Fleet {
   kind: Kind; track: Track; count: number;
   /** Miles an hour on the way out and on the way back. */
@@ -30,7 +32,7 @@ export interface Fleet {
   /** A ferry: it keeps its bow one way, as both its ends are alike, and lies at the bank for so many seconds. */
   ferry?: number;
   /** Whose water it floats on, where the track is not a river's own line. */
-  water?: { course: Course; s: number };
+  water?: Afloat;
 }
 /** How a vessel lies. Written over at each call. */
 export interface Pose {
@@ -44,7 +46,9 @@ export interface Pose {
 
 /** Anything that is somewhere at every moment: a fleet under way, or boats at their nets. */
 export interface Mover {
-  readonly fleet: Fleet;
+  readonly fleet: Pick<Fleet, 'kind' | 'count' | 'seed' | 'ferry'> & { track: Pick<Track, 'rough'>; water?: Afloat };
+  /** All of them keep within so many miles of a place. */
+  readonly round?: { x: number; y: number; r: number };
   /** Miles from the start of the track, near enough to tell who is in reach. */
   roughly(i: number, time: number): number;
   pose(i: number, time: number, out: Pose): Pose;
