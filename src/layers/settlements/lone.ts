@@ -14,6 +14,7 @@ import { floorsOf, onFloor, standing } from './dress';
 import { dumaisWells } from './fields-of-battle';
 import { greenMansGarden } from './green-mans-garden';
 import { LONE } from './lone-places';
+import { merrilor } from './merrilor';
 import type { Builder, P2 } from './plan';
 import { hashText } from './random';
 
@@ -62,6 +63,7 @@ export function* lone(b: Builder, place: string): Generator<void, Found> {
   const { stands, radius, open, road, left, dig } = LONE[place], clear: Found['clear'] = [], dug = dig && (!dig.after || stateOf(dig.after, b.set.now) === 'gone');
   if (place === 'river-kings') return yield* kings(b);
   if (place === 'dumais-wells') return yield* dumaisWells(b);
+  if (place === 'field-of-merrilor') return yield* merrilor(b);
   if (place === 'eye-of-the-world') return yield* greenMansGarden(b);
   for (const [k, [id, ...spot]] of stands.entries()) {
     yield;

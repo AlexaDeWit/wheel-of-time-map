@@ -376,6 +376,36 @@ export const SUBJECTS: Record<string, Subject> = {
     { from: at('LoC', 54), is: 'mending', what: 'Scaffolds stand round the burned granaries of Cairhien. They are being built up again, though hardly anyone seems to be at work.', basis: 'book', why: 'Which of them come first is a guess.', src: book('LoC', 54) },
   ] },
 
+  // ---------- The Field of Merrilor, where the last book begins and nearly ends
+  'merrilor-heights': { place: 'field-of-merrilor', turns: [
+    { from: at('AMoL', 37), is: 'scarred', basis: 'book', why: 'The book tells of craters and torn earth on the western slope, and of a part of Dashar Knob’s top that was sheared off. Which pieces are gone is a guess.', src: book('AMoL', 37) },
+    { from: at('AMoL', 48), is: 'fallen', what: 'Across the river from Merrilor, Polov Heights has caved in on itself. Where a whole plateau was there is a wide bed of broken ground, and those who died up there are buried under it.', basis: 'book', why: 'How deep it sank, and that some of its edge still holds, is a guess.', src: book('AMoL', 48) },
+  ] },
+  'mora-dammed': { place: 'field-of-merrilor', first: 'gone', weather: true, turns: [
+    { from: at('AMoL', 37), is: 'dry', what: 'Somebody has dammed the Mora a few leagues above Merrilor. Little is left of it but mud, and the Trollocs can walk across.', basis: 'book', src: book('AMoL', 36, 37) },
+    { from: at('AMoL', 43), is: 'gone', what: 'The dam upstream has burst, and the Mora comes down on Merrilor in one brown wave.', basis: 'book', src: book('AMoL', 43) },
+  ] },
+  'merrilor-camps': { place: 'field-of-merrilor', first: 'gone', turns: [
+    { from: at('ToM', 53), is: 'gathering', what: 'Rand wants to meet Egwene on the Field of Merrilor, and Egwene has asked one ruler after another to be there and to bring an army. The White Tower’s soldiers hold the east side, behind a new palisade, and nobody has pitched a tent too close to an old enemy.', basis: 'book', why: 'The book places the Tower’s camp, the Dragonsworn, the Illianers and the Tairens. The others stand where we found room.', src: book('ToM', 27, 53, 56) },
+    { from: at('ToM', 'epilogue'), is: 'arrived', what: 'Rand has come to Merrilor with the Borderlanders, and he sleeps in a new camp on the field.', basis: 'book', why: 'Where on the field he camps is a guess.', src: book('ToM', 56, 'epilogue') },
+    { from: at('AMoL', 'prologue'), is: 'crowded', what: 'Tens of thousands of Aiel are camping on the open ground near the middle of the Field of Merrilor, in low tents.', basis: 'book', why: 'We draw far fewer tents than they would need.', src: book('AMoL', 'prologue') },
+    { from: at('AMoL', 5), is: 'meeting', what: 'The Murandians have turned up at Merrilor after all, and the Tairens and the Illianers are camping close together. Rand has put up a huge pavilion on the ground he kept empty in the middle of the field. Where he walks, the brown grass turns green.', basis: 'book', why: 'The camps stand on the sides that the armies come from. How far out they are is a guess.', src: book('AMoL', 5) },
+    { from: at('AMoL', 8), is: 'few', what: 'The armies have left Merrilor for the war. Rand still has his tents there, and wagons come and go with stores.', basis: 'inferred', why: 'The armies leave in this chapter and the next. Rand keeps returning to the field in the chapters after it, and later we hear that it has been used for supplies. His camp is in the north of the field by then, but just where is a guess.', src: book('AMoL', 8, 9, 16, 32) },
+    { from: at('AMoL', 24), is: 'stores', basis: 'inferred', why: 'By now Rand has gone north.', src: book('AMoL', 23, 32) },
+    { from: at('AMoL', 36), is: 'host', what: 'Every army that can still fight has come back to Merrilor. Farmers cut stakes for the palisade, and the Seanchan have pitched their tents below Dashar Knob. Mat has chosen this field, and he means to fight on it.', basis: 'book', why: 'Which camp is where, and the lines of stakes along the river, are guesses.', src: book('AMoL', 32, 36, 37) },
+    { from: at('AMoL', 37), is: 'battle', what: 'The Last Battle has come to Merrilor. Fires burn on the slope of Polov Heights and along the bogs, and the house that Mat gave his orders from is in flames.', basis: 'book', why: 'The fight is told in one long chapter and the map has one date for it, so it shows things together that happened hours apart. The Seanchan have left their camp, and that the tents still stand is a guess. So is the fire at the palisade.', src: book('AMoL', 37) },
+    { from: at('AMoL', 44), is: 'won', what: 'The fighting at Merrilor is over. People walk over the field looking for the living, and many of the carts that carried the dragons are broken.', basis: 'book', why: 'The gaps in the palisade are ours, and so are the empty tents below Dashar Knob.', src: book('AMoL', 41, 44, 48) },
+    { from: at('AMoL', 'epilogue'), is: 'after', what: 'On the south side of Merrilor the Seanchan have made a new camp. Fireworks burst over it in the evening.', basis: 'book', why: 'The rows of graves are ours. In the book many of the dead are still unburied that evening, and we don’t draw them.', src: book('AMoL', 'epilogue') },
+  ] },
+  'merrilor-pavilion': { place: 'field-of-merrilor', first: 'gone', turns: [
+    { from: at('AMoL', 5), is: 'as-drawn', basis: 'book', src: book('AMoL', 5) },
+    { from: at('AMoL', 7), is: 'open', basis: 'book', src: book('AMoL', 7) },
+    { from: at('AMoL', 8), is: 'gone', basis: 'guess', why: 'No book says when it was taken down.', src: [] },
+  ] },
+  'merrilor-grove': { place: 'field-of-merrilor', first: 'gone', turns: [
+    { from: at('AMoL', 7), is: 'as-drawn', what: 'While the rulers argued in the pavilion, a dozen huge trees grew up round it, each of them hundreds of feet tall.', basis: 'book', why: 'How they stand round the pavilion is a guess.', src: book('AMoL', 7) },
+  ] },
+
   // ---------- Falme: how it was held, the day that ended it, and a meeting there much later
   'falme-held': { place: 'falme', first: 'gone', turns: [
     { from: at('TGH', 29), is: 'as-drawn', what: 'Falme has been conquered from the sea. The Seanchan came over the ocean in more than two hundred great ships, and a golden hawk flies from the roof of the largest house, where the High Lord Turak lives. In the streets people bow when a soldier goes by.', basis: 'book', src: book('TGH', 29, 42) },

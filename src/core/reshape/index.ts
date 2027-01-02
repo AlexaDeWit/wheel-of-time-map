@@ -7,6 +7,7 @@ import { FEET_PER_MILE } from '../../contracts';
 import type { State } from '../../story/when';
 import { tileSize, type TileId } from '../tiles';
 import { eyeOfTheWorld } from './eye-of-the-world';
+import { merrilor } from './merrilor';
 import { rhuidean } from './rhuidean';
 
 /** What a form is asked at one point, and answers in place. */
@@ -34,7 +35,7 @@ export interface Basin {
   levelFt: number; bedFt: number;
   full(state: State): boolean;
 }
-export const FORMS: Record<string, Form> = { rhuidean, 'eye-of-the-world': eyeOfTheWorld };
+export const FORMS: Record<string, Form> = { rhuidean, 'eye-of-the-world': eyeOfTheWorld, 'field-of-merrilor': merrilor };
 
 /** A form on the map, in miles, as a worker can be told of it. */
 export interface Shaped { place: string; x: number; y: number; baseFt: number; state: State }
