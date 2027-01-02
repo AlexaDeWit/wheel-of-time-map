@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import type { Line, Place, Region, World } from '../../contracts';
+import type { HistorySource, Line, Place, Region, Source, World } from '../../contracts';
 import { basisOf, cite, positionNote, readThrough } from './facts';
 import { inRing, lapDelta, type Feature } from './feature';
 import { editsToPrefix, find, indexOf, plain } from './find';
 import { hasStreets } from './goto';
 import { compareWith, names, newsOf } from './news';
 import { peoples, peoplesOf, sorted, titleOf, TOPICS } from './peoples';
+import { openOnly } from './reading';
 
 const place = (name: string, more: Partial<Place> = {}): Place => ({
   id: plain(name).replace(/ /g, '-'), name, aliases: [], type: 'town', region: null, pos: [0, 0], posErr: 5, elevFt: 0, area: 'a', importance: 3,
@@ -52,6 +53,13 @@ describe('cards', () => {
     expect(c[1].recalled).toBe(true);
     expect(c[2].links).toEqual([]);
     expect(c[3]).toMatchObject({ notes: [], links: [{ label: 'a.org' }] });
+  });
+  it('names no chapter of a novel that is still shut', () => {
+    const src: (Source | HistorySource)[] = [{ book: 'TGH', ch: 47 }, { book: 'AMoL', ch: 5 }, { book: 'NS', ch: 2 }, { book: 'Companion' }, { work: 'A history of bridges', note: '' }];
+    const left = (upTo: string | null) => openOnly(src, upTo).map((s) => ('book' in s ? s.book : s.work));
+    expect(left(null)).toEqual(['Companion', 'A history of bridges']);
+    expect(left('TSR')).toEqual(['TGH', 'Companion', 'A history of bridges']);
+    expect(left('AMoL')).toHaveLength(5);
   });
   it('says when the books were not read directly', () => {
     const own = { book: 'TGH', ch: 1 }, via = { ...own, via: 'https://a.org' };

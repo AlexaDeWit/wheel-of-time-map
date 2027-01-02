@@ -10,9 +10,10 @@ The whole map has one date, and it opens on the morning when Rand and Tam take t
 
 ## Spoilers
 
-`story.now` never passes the last book that the visitor has opened, which is the same setting as "I have finished" in the journeys (`src/layers/ui/reading.ts`). Opening the next book is always the visitor's own act. Until then **nothing may hint at it**: no name, count, mark, search result, place card or news. Of an unopened book only its title shows, and only the next one's. Text about a place must be true at the opening, or be dated. The card holds back what we noted from a novel that isn't open.
+`story.now` never passes the last book that the visitor has opened, which is the same setting as "I have finished" in the journeys (`src/layers/ui/reading.ts`). Opening the next book is always the visitor's own act. Until then **nothing may hint at it**: no name, count, mark, search result, place card or news. Of an unopened book only its title shows, and only the next one's. Text about a place must be true at the opening, or be dated. The card names no chapter of a novel that isn't open, and says only that some of its sources are still to come.
 
 - A name that comes with the story goes in `NAMED` in `changes.ts`, and one that goes with its place in `FORGOTTEN`. Labels, search, cards and "What's new" then leave the place out until its day, and the notes on our work there until its last change has come.
+- A place whose name is known, but whose description tells what somebody only finds out later, gets a plainer one in `src/story/held.ts` until that chapter's book is open. So has Rhuidean, whose fog hides what is in it.
 - A note in `news/` about something from later in the story must not give it away. Name in `at` the place it is about, and if the place itself is no secret, say only that there is more to find as the story goes on.
 
 ## Dating something
@@ -100,7 +101,7 @@ Chapters are from `changes` in `research/`. Read them in the novel first.
 - **Ground:** the edge of the Blight moves (TSR 17, TGS 22).
 - **Towns:** the Stag and Lion at twice its size, the other towns of Kandor (ToM epilogue, AMoL 9).
 - **Buildings:** the White Tower's are done: the practice yard, the student quarters and the raid. Repairs to it in the last two books are not, nor is the Sun Palace under scaffolding (CoT prologue).
-- **Camps:** those of the Tuatha'an have their dates (`src/layers/settlements/camps.ts` says where their circles stand, `changes.ts` when), and so have the sisters' (`sisters-camps.ts`) and Luca's show (`show.ts`). Still to do: the two Aiel camps on Chaendaer, which its card already tells of (TSR 23).
+- **Camps:** those of the Tuatha'an have their dates (`src/layers/settlements/camps.ts` says where their circles stand, `changes.ts` when), and so have the sisters' (`sisters-camps.ts`) and Luca's show (`show.ts`). Still to do: the two Aiel camps on Chaendaer, which its card tells of once The Shadow Rising is open (TSR 23).
 - **Waygates:** Fal Dara, Tear and Manetheren have theirs (`src/layers/settlements/waygates.ts`). The one in Caemlyn, when it breaks open (AMoL prologue), is still to do.
 - **Who holds what:** the Seanchan, the Shaido, the Dragon's banners. Show it in the land and on the streets, never as coloured territory.
 - **Earlier Ages:** not begun.
