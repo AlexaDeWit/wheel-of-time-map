@@ -41,6 +41,7 @@ export function inRing(x: number, y: number, ring: XY[], lap: number): boolean {
 
 const WORDS: Record<string, string> = {
   'former-nation': 'fallen nation', 'island-group': 'islands', 'portal-stone': 'Portal Stone', waygate: 'Waygate', blight: 'Blight', other: '',
+  battlefield: 'open country', // the word would give a battle away before its book
 };
 export const typeName = (type: string) => WORDS[type] ?? type.replace(/-/g, ' ');
 export const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);

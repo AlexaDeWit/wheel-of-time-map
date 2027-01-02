@@ -3,6 +3,7 @@ import { FEET_PER_MILE, type World, type XY } from '../../contracts';
 import { codeOf, thinned, Way, type Sheet } from '../../core/ways';
 import { charts } from '../settlements/charts';
 import { cultureOf, kits } from '../settlements/kits';
+import { LONE } from '../settlements/lone-places';
 import { isTown, radiusFt } from '../settlements/size';
 import type { Course } from '../water/course';
 
@@ -20,10 +21,11 @@ export function sheetsOf(roads: readonly Course[]): Sheet[] {
   }));
 }
 
-/** Towns whose streets are laid out by a plan of their own, where the country road ends at the edge: see `joined` in plan.ts. */
+/** Towns whose streets are laid out by a plan of their own, where the country road ends at the edge: see `joined` in plan.ts. What stands alone has
+ *  no streets, and the road runs on past it. */
 export function planned({ places, meta }: World): { pos: XY; r: number }[] {
   const moved = (meta as { relief?: { cities?: Record<string, number[]> } }).relief?.cities ?? {};
-  return places.filter((p) => isTown(p) && (charts[p.id] || kits[cultureOf(p)].layout === 'grid')).map((p) => ({ pos: moved[p.id] ? [moved[p.id][0], moved[p.id][1]] as XY : p.pos, r: radiusFt(p) / FEET_PER_MILE }));
+  return places.filter((p) => isTown(p) && !(p.id in LONE) && (charts[p.id] || kits[cultureOf(p)].layout === 'grid')).map((p) => ({ pos: moved[p.id] ? [moved[p.id][0], moved[p.id][1]] as XY : p.pos, r: radiusFt(p) / FEET_PER_MILE }));
 }
 /** Stretches of a road inside circles, in miles along. */
 export function inside(c: Course, circles: readonly { pos: XY; r: number }[], lap: number): [number, number][] {
