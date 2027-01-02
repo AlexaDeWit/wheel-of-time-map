@@ -119,3 +119,9 @@ export const DRAGON_GOLD_OVER: readonly Shape[] = [
     return { at: [n(1, 0.1), n(0, 0.42), n(-1, 0.1), n(0, -0.16)], tone: 0.95 }; }),
   { at: ring(3.2, 7.75, 0.34, 8), tone: 1.3, ink: 0.1 }, rod([[1.2, 8.1, 0.2], [0.3, 9.0, 0.14], [0.9, 9.8, 0.02]]), rod([[3.9, 8.5, 0.4], [4.6, 9.4, 0.26], [5.7, 10, 0.02]], 1.1),
 ];
+/** A spread wing that grows to the left from (0, 0), five long feathers, about 4.5 wide. */
+const wing = (x: number, y: number, s: 1 | -1): Shape[] => [0, 1, 2, 3, 4].map((i): Shape => plain([[x, y + 0.5 - i * 0.28, 1], [x - s * (1.7 - i * 0.12), y + 2.0 - i * 0.62], [x - s * (4.5 - i * 0.62), y + 2.9 - i * 1.0, 1], [x - s * (2.5 - i * 0.3), y + 0.7 - i * 0.66]], 0.8 + i * 0.06));
+/** A war hammer that flies: a wing on each side of its head. */
+export const WINGED_HAMMER: readonly Shape[] = [...wing(4.3, 6.2, 1), ...wing(5.7, 6.2, -1), { at: [[4.6, 0], [5.4, 0], [5.4, 6], [4.6, 6]], tone: 0.72, ink: LINE }, { at: [[3.2, 5.7], [6.8, 5.7], [7.1, 6.1], [7.1, 7.9], [6.8, 8.3], [3.2, 8.3], [2.9, 7.9], [2.9, 6.1]], tone: 1.08, ink: LINE }, fine([[3.6, 6, 0.1], [3.6, 8, 0.1]]), fine([[6.4, 6, 0.1], [6.4, 8, 0.1]])];
+/** An open hand with a wing on each side. */
+export const WINGED_HAND: readonly Shape[] = [...wing(4, 3.4, 1), ...wing(6, 3.4, -1), ...moved(HAND, 0.62, 1.9, 1.6)];
