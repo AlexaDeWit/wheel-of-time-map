@@ -4,7 +4,7 @@ import type { Mat } from '../../layers/settlements/kits';
 import type { Form, Forms, How, Raise } from '../format';
 import { Model, type V } from '../model';
 import { ARMS, armsOf, type Bearer, type Layer } from './arms';
-import { flats, moved, side, type Drawing, type Flat, type P, type Shape } from './draw';
+import { flats, INK, moved, side, type Drawing, type Flat, type P, type Shape } from './draw';
 
 /** Real proportions of a flag and of a banner that hangs, in feet. */
 const FLAG = [18, 12] as const, HUNG = [8, 15] as const;
@@ -75,6 +75,14 @@ export const banners: Forms = { 'banner-staff': { size: [1.2, 34, 1.2], stretch:
 export function board(d: Drawing, high: number, x = 0, y = 0): Form {
   const { shapes, h } = trimmed(d), k = high / h;
   return form([2.6, 2.2, 0.2], flatly((r, g) => flats(moved(shapes, k, x, y), g, r).map((f) => ({ ...f, up: f.level * 0.004 }))), [0.012, 0.04], 0.3, 1.2);
+}
+/** A drawing in feet, cast in metal: each shape stands `proud` feet out from the one below it, with sides that go back to the wall, or without them if `flat`. `size` is that of the drawing, from y = 0 and with its middle at x = 0. */
+export function cast(d: Drawing, [w, h]: P, { proud = 0.05, flat = false } = {}): Form {
+  const face = flatly((r, g) => flats(d, g, r).map((f) => ({ ...f, up: f.level * proud })));
+  return form([w, h, 0.05 + d.length * proud], (m, rich, gap) => {
+    face(m, rich, gap); if (!rich || flat) return;
+    for (const { corners: [, a, b], tone, level } of flats(d, gap, true)) if (tone === INK) { const z = 0.05 + level * proud; m.at(0.6).quad([...a, 0], [...b, 0], [...b, z], [...a, z]); } // the dark line is a shape's outermost edge
+  }, [0.02, 0.06], 1, 1.4);
 }
 /** A flag from a staff at (x, y, z), y being its foot. It streams along +x, `high` feet from edge to edge. The staff is yours to put up, unless you ask for one: then (x, y, z) is its foot, `staff` feet below its top. */
 export function fly(b: Raise, who: Bearer, x: number, y: number, z: number, high = 12, { turn = 0, seen = 0, staff, of = 'wood', when }: Pick<How, 'turn' | 'seen' | 'when'> & { staff?: number; of?: Mat } = {}): void {

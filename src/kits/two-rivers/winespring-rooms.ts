@@ -6,36 +6,14 @@
 // beyond that, and the little dining room, are ours.
 import { Biome } from '../../contracts';
 import { DARK, type Mat } from '../../layers/settlements/kits';
-import type { Raise } from '../format';
+import { candle, fire, hung, IRON, lamp, library, LINEN, PEWTER, Q, shut, TO } from '../furniture/setting';
 import type { Finish, Inside, Rooms, Span } from '../rooms';
 
-const IRON: Mat = `metal|${Biome.BlastedLands}`, PEWTER: Mat = `metal|${Biome.Ice}`, LINEN: Mat = 'sail|white', Q = Math.PI / 2;
-/** Which way a thing looks whose back is to that wall. */
-const TO = { back: 0, front: Math.PI, east: Q, west: -Q } as const;
 /** Floors and ceilings, of the cellar, the ground floor and upstairs. */
 const DOWN: Span = [-7.5, 0], LOW: Span = [1, 11], UP: Span = [12.8, 22.3];
 const plaster: Finish = { mat: 'whitestone', shade: 0.94 }, boards: Finish = { mat: 'wood', lay: 'boards', shade: 1.12 }, rock: Finish = { mat: 'stone', lay: 'blocks', shade: 0.84 }, flags: Finish = { mat: 'stone', lay: 'slabs', shade: 0.86 };
 
-/** A candle that burns. */
-const candle = (r: Rooms, b: Raise, x: number, y: number, z: number, floor: number, strength = 0.35) => { b.put('candlestick', 'metal', x, y, z, { shade: 0.8 }).put('candle-flame', 'glow', x, y + 0.95, z); r.light(x, floor + y + 1.3, z, strength); };
-/** An oil lamp on a table or a shelf. */
-const lamp = (r: Rooms, b: Raise, x: number, y: number, z: number, floor: number, strength = 0.8) => { b.put('oil-lamp', 'metal', x, y, z, { shade: 0.85 }).put('lamp-glass', 'glow', x, y + 0.66, z); r.light(x, floor + y + 1.5, z, strength); };
-/** One on a chain from a ceiling `high` above the floor. */
-const hung = (r: Rooms, b: Raise, x: number, z: number, floor: number, high: number, long = 3, strength = 1.1) => { b.put('hanging-lamp', IRON, x, high - long, z, { size: [undefined, long], shade: 1.2 }).put('lamp-glass', 'glow', x, high - long + 0.45 * (long / 3), z); r.light(x, floor + high - long + 0.2, z, strength); };
-/** A hearth with a fire in it, its back to a wall. */
-const fire = (r: Rooms, b: Raise, part: 'great-hearth' | 'small-hearth', x: number, z: number, turn: number, floor: number, strength: number, size?: readonly [number?, number?, number?]) => {
-  const at = b.from(x, 0, z, turn), great = part === 'great-hearth';
-  at.put(part, 'stone', 0, 0, 0, { size, shade: 0.9 }).put('fire-logs', 'wood', 0, 0.3, great ? 1.7 : 1, { size: great ? [7, 1.9, 2.1] : [2.5, 1.1, 1.15], shade: 0.8 }).put('flames', 'glow', 0, great ? 1.5 : 1, great ? 1.9 : 1.1, { size: great ? [6.6, 2.9, 1.6] : [2.3, 1.7, 0.9] }).put('flames', 'glow', great ? 0.5 : 0.1, great ? 1.3 : 0.9, great ? 1.4 : 0.8, { size: great ? [5.6, 3.1, 1.3] : [1.9, 1.5, 0.7], turn: Math.PI, shade: 0.8 }).put('flames', 'glow', great ? -0.8 : -0.2, 0.7, great ? 2.5 : 1.5, { size: great ? [4.6, 1.9, 0.9] : [1.7, 1.1, 0.5], shade: 0.95 });
-  const out = great ? 4.1 : 2.3, within = great ? 2.1 : 1.3;
-  r.light(x - within * Math.sin(turn), floor + (great ? 3 : 2), z + within * Math.cos(turn), great ? 1.3 : 0.5); // on the stones behind it
-  r.light(x - out * Math.sin(turn), floor + (great ? 2.4 : 1.7), z + out * Math.cos(turn), strength);
-};
-/** Books on a set of shelves, in a few dyes. */
-const library = (b: Raise, rows: number) => { const dyes: Mat[] = ['sail|red', 'sail|navy', 'sail|green', `leaf|${Biome.Steppe}`, 'sail|blue', DARK]; for (let i = 0; i < rows; i++) for (let k = 0; k < 2; k++) for (let j = 0; j < 2; j++) b.put('books', dyes[(i * 3 + k * 2 + j) % dyes.length], -1.2 + k * 2.3 + j * 0.16, 0.2 + i * 1.5, 0.2 + j * 0.04, { size: [2, 0.95 + 0.1 * j], shade: 0.8 }); };
 const window = (r: Rooms, x: number, z: number, turn: number, wide = false, up = false) => r.window({ at: [x, z], turn, w: wide ? 2.86 : 2.6, h: wide ? 4.17 : 4, y: up ? 15.5 : 3.8, out: 0.35, mat: 'whitestone', trim: 'wood', panes: [3, 4] });
-/** A door that is shut, for rooms we know nothing of. */
-const shut = (b: Raise, x: number, z: number, turn: number) => b.from(x, 0, z, turn).put('door', 'wood', 0, 0, 0, { size: [4.2, 7.2], shade: 1.05 });
-
 function guestRoom(r: Rooms, id: string, [x0, x1]: Span, dye: Mat, other: Mat, mirrored: boolean) {
   const b = r.on(id), floor = UP[0], s = mirrored ? -1 : 1, bed = mirrored ? x0 : x1, cold = mirrored ? x1 : x0; // the bed stands across from the fire
   fire(r, b, 'small-hearth', cold, 13, mirrored ? TO.east : TO.west, floor, 1.3);
@@ -60,6 +38,7 @@ export const inside: Inside = {
     { what: 'A tabac canister and a clock stand on the mantel.', basis: 'book', src: [{ book: 'EotW', ch: 2 }, { book: 'TSR', ch: 29 }] },
     { what: 'The kitchen has two iron stoves and more than one hearth. A lamp hangs over the cellar stairs beside its door.', basis: 'book', src: [{ book: 'EotW', ch: 2 }, { book: 'TSR', ch: 30 }] },
     { what: 'Upstairs a narrow hallway leads past the guest rooms, with their small fireplaces, feather beds and white curtains.', basis: 'book', src: [{ book: 'EotW', ch: 7 }, { book: 'TSR', ch: 44 }] },
+    { what: 'The guests in the chairs, and who cooks and carries.', basis: 'inferred', src: [{ book: 'EotW', ch: 2 }], why: 'The Village Council sits before this fire on the day before Bel Tine, and the innkeeper’s wife carries in the bread. The people you meet are nobody in particular.' },
     { what: 'The small dining room, the pantry and the closed doors upstairs, what fills the shelves, the food and the games on the tables, and where each piece of furniture has its place.', basis: 'guess', why: 'The books mention few things in these rooms, and seldom say where they are.' },
   ],
   build(r) {
@@ -93,9 +72,23 @@ export const inside: Inside = {
     r.climb({ x: [-20, -16], z: [-5.5, 4.3], y: [DOWN[0], 1], up: '-z', mat: 'stone', shade: 0.85 });
     r.well({ x: [-20, -16], z: [-5.5, 4.3], y: [DOWN[1], 1], mat: 'stone', shade: 0.8 });
 
-    common(r); kitchen(r); cellar(r); dining(r); upstairs(r);
+    common(r); kitchen(r); cellar(r); dining(r); upstairs(r); company(r);
   },
 };
+
+/** Who is there. Nobody of them is a person of the novels. */
+function company(r: Rooms) {
+  const GUEST = 'two-rivers/guest', OLD = 'two-rivers/councilman', WOMAN = 'two-rivers/goodmother', at = (x: number, z: number) => Math.atan2(-x, z);
+  // Chairs by the fire, where the Council sits. One is free.
+  for (const [look, x, z, turn] of [[OLD, 10.6, -3.6, -2.15], [GUEST, 9.3, -0.4, -1.85], [OLD, 9.3, 6.4, -1.3], [GUEST, 10.6, 9.6, -1]] as const) r.who('common', look, 'sit', x, z, turn, { seat: 1.5 });
+  // A game of stones, and supper.
+  r.who('common', GUEST, 'lean', -10.2, 12.7, Math.PI, { seat: 1.5 }); r.who('common', GUEST, 'lean', -10.2, 8.1, 0, { seat: 1.5 }); r.who('common', GUEST, 'stand', -14, 7.4, at(1, 0.6));
+  r.who('common', GUEST, 'lean', -6.4, 3.9, Math.PI, { seat: 1.5, hours: 'night' }); r.who('common', GUEST, 'lean', -10.7, 3.9, Math.PI, { seat: 1.5, hours: 'night' });
+  for (const a of [0.4, 4.4]) r.who('common', GUEST, 'lean', 5.6 + 2.5 * Math.cos(a), 13.4 + 2.5 * Math.sin(a), at(-Math.cos(a), -Math.sin(a)), { seat: 1.5 });
+  r.who('common', 'two-rivers/girl', 'stand', -6.6, -12.4, Math.PI);
+  r.goes('kitchen', 'two-rivers/tray', 'carry', [[-23.4, -9.5, 8], [-13.6, -9.5], [-2.6, -7.5], [-2.6, 5.6, 7]]);
+  r.who('kitchen', WOMAN, 'knead', -32, -8.2, -Q); r.who('kitchen', WOMAN, 'knead', -27.3, 0.3, 0);
+}
 
 function common(r: Rooms) {
   const b = r.on('common'), floor = LOW[0];

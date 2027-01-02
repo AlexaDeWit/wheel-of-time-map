@@ -10,11 +10,15 @@ export const SECTORS = 24;
 export const sector = (a: number) => ((Math.floor((a / (2 * Math.PI)) * SECTORS) % SECTORS) + SECTORS) % SECTORS;
 /** Where to stand in a town, and which way to look: 0 north, a quarter turn east. */
 export interface Spot { pos: XY; headingDeg: number }
-interface Ways { spot(p: XY): (Spot & { miles: number }) | null; blocked(p: XY): boolean; streets?: Streets }
+interface Ways { spot(p: XY): (Spot & { miles: number }) | null; blocked(p: XY): boolean; streets?: Streets; /** Do its houses stand yet? A plan is there before them. */ built?(): boolean }
 /** Where people can walk in a town or a stretch of country, in feet from `pos`. Each laying out makes a new one. */
 export interface Streets { place: Place; pos: XY; /** Feet to the last house. */ reach: number; walkable: Walkable }
 const ways = new Map<string, Ways>();
 export function setWays(id: string, w: Ways | null) { if (w) ways.set(id, w); else ways.delete(id); }
+/** The towns that get built at all, once that is known. */
+export const planned: { ids: Set<string> | null } = { ids: null };
+/** Can one stand in the streets of this town now, with its houses round one? */
+export const isBuilt = (id: string): boolean => { const w = ways.get(id); return !!w && (w.built?.() ?? true); };
 /** Those of all towns that are laid out. */
 export function* allStreets(): Generator<Streets> { for (const { streets } of ways.values()) if (streets) yield streets; }
 /** The open point nearest to `p` on a street or square of the town there, at least 15 ft from any wall, looking
