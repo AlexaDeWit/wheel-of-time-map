@@ -5,9 +5,9 @@ import type { Building, Raise, Say } from '../format';
 import { barn, book, chimneys, entry, GRAY, hall, lamp, MARBLE, PAVING, rows, SAYS, STONE, wagonGate, type Hall } from './build';
 
 const ROW: Say[] = [
-  { what: 'Palaces larger and smaller than the First Counsel’s run along the Heights on both sides of hers. Each has a high wall, except where the ground drops to the water in a sheer bluff.', basis: 'book', src: book(25) },
+  { what: 'Palaces larger and smaller than the First Counsel’s run along the Heights on both sides of hers. Each has a high wall, except along the edge of the bluff, high over the lake.', basis: 'book', src: book(25) },
   SAYS.stone,
-  { what: 'White marble for the columns alone.', basis: 'inferred', src: book(24, 25), why: 'The Hall and the Barsalla palace are white all over. A family of less weight would show as much of it as it could pay for.' },
+  { what: 'White marble for the columns alone.', basis: 'guess', why: 'No book says what the neighbours are built of. We kept a palace white all over for the First Counsel.' },
 ];
 /** A high garden wall of large stones, from a to b. It has a coping on top, and stones on its `faces`: 0 is the outer one. */
 function high(b: Raise, [ax, az]: readonly [number, number], [bx, bz]: readonly [number, number], faces: readonly number[]) {

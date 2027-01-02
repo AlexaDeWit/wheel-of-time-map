@@ -20,8 +20,8 @@ const inCity = () => town.homes.filter((h) => Math.hypot(h.x, h.z) < R * 1.1), v
 it('has Savion Amhara three quarters of a mile from the Tear Gate, with her left hand towards it', () => {
   const [savion] = named('savion-amhara-statue'), gate = named('far-madding-gate').find((g) => g.x > 1000)!;
   expect(Math.hypot(gate.x - savion.x, gate.z - savion.z)).toBeGreaterThan(4300); expect(Math.hypot(gate.x - savion.x, gate.z - savion.z)).toBeLessThan(4700);
-  const hand = Math.atan2(2.2, 3.4) + savion.turn; // her finger in the model: see civic-parts.ts
-  expect(Math.cos(hand - Math.atan2(gate.z - savion.z, gate.x - savion.x))).toBeGreaterThan(0.995);
+  const hand = Math.atan2(2.2, 2.3) + savion.turn; // from her shoulder to her finger in the model: see civic-parts.ts
+  expect(Math.cos(hand - Math.atan2(gate.z - savion.z, gate.x - savion.x))).toBeGreaterThan(0.998);
 });
 it('has three markets for strangers, each on the straight street in from a gate', () => {
   const [plaza, ...markets] = town.markets!;
@@ -51,10 +51,10 @@ it('has palaces large and small in a row on the Heights, over the bluff', () => 
   expect(row).toHaveLength(7);
   for (const p of row) {
     expect(riseFt(hills, p.x, p.z), p.id).toBeGreaterThan(48);
-    const back = Math.hypot(p.x, p.z) + p.d / 2; expect(back).toBeLessThan(8490);
-    expect(riseFt(hills, (p.x * 8600) / Math.hypot(p.x, p.z), (p.z * 8600) / Math.hypot(p.x, p.z)), 'below the bluff').toBe(0);
+    const back = Math.hypot(p.x, p.z) + p.d / 2; expect(back).toBeLessThan(8610);
+    expect(riseFt(hills, (p.x * 8700) / Math.hypot(p.x, p.z), (p.z * 8700) / Math.hypot(p.x, p.z)), 'below the bluff').toBe(0);
   }
-  expect(inCity().filter((h) => h.x > 8480 && Math.abs(h.z) < 1500)).toEqual([]);
+  expect(inCity().filter((h) => h.x > 8590 && Math.abs(h.z) < 1500)).toEqual([]);
 });
 it('has a village at the end of the Caemlyn bridge, on the other side of the road from the fort', () => {
   const end = bridgesOfIsle('far-madding')[0], from = end.z - end.longFt / 2;

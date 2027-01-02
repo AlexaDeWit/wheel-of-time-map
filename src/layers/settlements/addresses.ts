@@ -51,8 +51,8 @@ export const ADDRESS: Record<string, Address> = {
   // Far Madding: the Hall in the middle, the Heights over the water.
   'hall-of-the-counsels': { at: [0, 0], turn: 0, instead: 'keep' }, 'einion-avharin-statue': { at: [0, -0.6], turn: 0 }, 'golden-wheel': { at: [0.08, -0.55] },
   // Savion stands 4,500 feet inside the Tear Gate, turned so that her left hand points at it. The Counsel's Head looks over the third market.
-  'savion-amhara-statue': { at: [0.3103, 0.3447], turn: 0.264, seat: true }, 'counsels-head': { at: [-0.3332, 0.3994] }, 'heart-of-the-plain': { at: [0.42, -0.62] }, // two miles on foot from there (WH 32)
-  'great-palace-far-madding': { at: [0.9914, 0.0733], also: [[0.9929, -0.0486]] }, 'small-palace-far-madding': { at: [0.9932, 0.0411], also: [[0.9940, -0.0163], [0.9908, -0.0808], [0.9885, 0.1055]], seat: true }, 'zerams-boot-shop': { at: [-0.58, 0.64], seat: false }, 'three-ladies-of-maredo': { by: 'heart-of-the-plain' }, 'barsalla-palace': { at: [0.9940, 0.0124] },
+  'savion-amhara-statue': { at: [0.319, 0.354], turn: 0.06, seat: true }, 'counsels-head': { at: [-0.3332, 0.3994] }, 'heart-of-the-plain': { at: [0.42, -0.62] }, // two miles on foot from there (WH 32)
+  'great-palace-far-madding': { at: [1.0057, 0.0744], also: [[1.0072, -0.0493]] }, 'small-palace-far-madding': { at: [1.0075, 0.0417], also: [[1.0083, -0.0165], [1.0051, -0.0820], [1.0027, 0.1070]], seat: true }, 'zerams-boot-shop': { at: [-0.58, 0.64], seat: false }, 'three-ladies-of-maredo': { by: 'heart-of-the-plain' }, 'barsalla-palace': { at: [1.0083, 0.0126] },
   // Most are on the great streets, three of them on the Street of Joy.
   'far-madding-watchstand': { at: [0.1, 0.11], also: [[0.17, 0.19], [0.24, 0.265], [0.47, 0.52], [0.56, 0.62], [0, -0.2], [0, -0.4], [0, -0.8], [-0.2, 0.222], [-0.5, 0.555], [0.5, 0.05], [-0.5, -0.1], [-0.3, -0.45]] },
   // Tanchico, west to east: the Calpene, the Maseta, the Verana. The hill of the palace is in the easternmost.

@@ -19,7 +19,7 @@ import { seeded } from './random';
 export const WIDE = 92, MIDDLE = 12, ARCH = 40;
 /** What sets how far its lanes lie apart, in feet, with blocks longer than in other towns. And how deep a house goes with its half of the alley
  *  behind it: an island has no room for yards. */
-export const DEEP = 54, LONG = 4.6, PLOT = 43;
+export const DEEP = 54, LONG = 4.6, PLOT = 38;
 /** Rows of houses at the most. */
 export const ROWS = 32_000;
 /** A mile on this map is 6,000 feet. Savion Amhara points at a gate three quarters of a mile away. */
@@ -51,14 +51,14 @@ export function greatStreets(R: number, edge: (a: number) => number, gates: read
   };
 }
 /** Headings in radians between which the Heights end in their bluff, clockwise from east, and feet from the middle where it begins and is over. */
-const BLUFF = { from: -0.3, to: 0.3, near: 8480, far: 8640 };
+const BLUFF = { from: -0.3, to: 0.3, near: 8600, far: 8690 };
 /** Nobody builds on the bluff. The palaces along its edge are in addresses.ts, and the land is in world/hills.json. */
 export function keepBluff(b: Builder): void {
   for (let a = BLUFF.from; a <= BLUFF.to; a += 0.007) b.ground.take(((BLUFF.near + BLUFF.far) / 2) * Math.cos(a), ((BLUFF.near + BLUFF.far) / 2) * Math.sin(a), BLUFF.far - BLUFF.near, 64, a);
 }
 /** The row of trees. It breaks off every few hundred feet, where carts cross over. */
 export function plantRow(b: Builder, { planted }: GreatStreets): void {
-  for (const pts of planted) for (const [i, [x, z]] of [...walk(pts, () => 34)].entries()) if (i && i % 15 > 1 && !b.set.blocked(x, z)) b.tree(Use.Field, x, z, 30);
+  for (const pts of planted) for (const [i, [x, z]] of [...walk(pts, () => 34)].entries()) if (i && i % 15 > 1 && !b.set.blocked(x, z)) b.tree(Use.Field, x, z, 30, 'ash');
 }
 
 /** Feet from the road to its first houses, and its lanes: how far beyond the end of the bridge each one is, where it leaves the road, which bends away, and where it ends before the water. */
@@ -70,6 +70,8 @@ export function spitVillage(b: Builder, kit: Kit, look: Look): void {
   /** u out along the road from the end of the bridge, v from the road towards the water. */
   const at = (u: number, v: number): P2 => { const r = longFt / 2 + u; return [x + r * c - v * s, z + r * s + v * c]; };
   const bend = (v: number, k: number) => 26 * Math.sin(v / 170 + k * 2.1), lane = (pts: P2[], wide: number) => { const dry = pts.filter((p) => !b.set.blocked(...p)); if (dry.length > 1) { b.lane(dry, wide, Way.Dirt); for (const [px, pz, turn] of walk(dry, () => 24)) b.ground.take(px, pz, 24, wide, turn); } };
+  // The bridge lays its own stretch of road, which ends a little short of where the country's road begins.
+  lane([at(205, 0), at(270, 0), at(340, 0)], 30);
   const ways = LANES.map(([u, from, long], k) => ({ u, k, from, long }));
   for (const { u, k, from, long } of ways) lane(Array.from({ length: 13 }, (_, i) => { const v = from + (i / 12) * (long - from); return at(u + bend(v, k), v); }), 15);
   lane(Array.from({ length: 9 }, (_, i) => at(190 + (i / 8) * 490 + bend(330, 0), 430 + 22 * Math.sin(i))), 12);

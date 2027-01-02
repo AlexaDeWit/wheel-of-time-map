@@ -45,7 +45,7 @@ function gate(b: Raise, deck = DECK) {
 const FORT: Say[] = [
   { what: 'Soldiers watch from towers at the corners of a mound of close-fitted stone, five spans high. A large door plated with iron is at the end nearest the bridge.', basis: 'book', src: book(23) },
   { what: 'The Wall Guards come out of it to seal swords and search packhorses before anyone may cross.', basis: 'book', src: book(23) },
-  { what: 'A village of gray stone houses lies opposite, between the road and the water. Only the fort is shown here.', basis: 'book', src: book(23) },
+  { what: 'Across the road lie the gray houses of a village, with the water behind them. The fort stands alone here, and the map has the village too.', basis: 'book', src: book(23) },
   { what: 'A span is two paces, so the fort is thirty feet high.', basis: 'inferred', src: book(23), why: 'Five spans, at the measure this map uses throughout.' },
   { what: 'Round towers, its ground plan, and the battlements.', basis: 'guess', why: 'Only its height, its corner towers and its door are told.' },
 ];
