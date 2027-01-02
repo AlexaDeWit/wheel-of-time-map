@@ -13,11 +13,12 @@
 // garden behind; common grazing on the green; a track round it past the doors; a weir, pond and race at the mill; willows lopped above the
 // reach of cattle. Sources: Historic England, "Introductions to Heritage Assets", on medieval settlements
 // and on mills; Wikipedia, "Pollarding". Which house stands where, the smithy's place and all distances are guesses.
-import { EARTH, GRASS, PAVING, REEDS, THATCH, WATER, WOODLAND, WORN, type Kit, type Mat } from './kits';
+import { Way } from '../../core/ways';
+import { EARTH, GRASS, REEDS, THATCH, WATER, WOODLAND, WORN, type Kit, type Mat } from './kits';
 import { choose, standing } from './dress';
 import { SOOT } from '../../kits/burnt';
 import { stateOf } from '../../story/changes';
-import { fields, floor, homeOf, Use, walk, type Builder, type P2 } from './plan';
+import { armOf, floor, homeOf, Use, walk, type Builder, type P2 } from './plan';
 
 const TAU = Math.PI * 2;
 const SPRING: P2 = [-770, 6];
@@ -68,20 +69,29 @@ export function* emondsField(b: Builder, kit: Kit): Generator<void, P2> {
   // The three roads, along whatever headings the map gives them. South is the Old Road, west the Quarry Road.
   const heading = (want: number) => b.set.roads.filter((a) => Math.cos(a - want) > 0.6).sort((p, q) => Math.cos(q - want) - Math.cos(p - want))[0] ?? want;
   const north = heading(-Math.PI / 2), south = heading(Math.PI / 2), west = heading(Math.PI - 0.15);
-  const along = (a: number, r: number, off = 0): P2 => [r * Math.cos(a) - off * Math.sin(a), r * Math.sin(a) + off * Math.cos(a)];
+  /** A point `r` feet from the bridge on the road that leaves in this direction, as the map draws it, and `off` feet to its side. */
+  const along = (a: number, r: number, off = 0): P2 => {
+    const arm = armOf(b.set, a), i = arm?.findIndex(([x, z]) => Math.hypot(x, z) >= r) ?? -1;
+    if (!arm || i < 1) return [r * Math.cos(a) - off * Math.sin(a), r * Math.sin(a) + off * Math.cos(a)];
+    const [px, pz] = arm[i - 1], [qx, qz] = arm[i], p = Math.hypot(px, pz), t = (r - p) / (Math.hypot(qx, qz) - p || 1), len = Math.hypot(qx - px, qz - pz) || 1;
+    return [px + (qx - px) * t - (off * (qz - pz)) / len, pz + (qz - pz) * t + (off * (qx - px)) / len];
+  };
+  /** The same road from `from` to `to` feet out. */
+  const road = (a: number, from: number, to: number, off = 0) => { const n = Math.ceil((to - from) / 60); return Array.from({ length: n + 1 }, (_, i) => along(a, from + ((to - from) * i) / n, off)); };
+  const roads = [...road(north, 0, 1500), ...road(south, 0, 1500), ...road(west, 0, 1700)];
+  /** Is this within so many feet of the middle of one of them? */
+  const inRoad = (x: number, z: number, room: number) => roads.some(([u, v], i) => { if (!i) return false; const [pu, pv] = roads[i - 1], dx = u - pu, dz = v - pv, t = Math.min(1, Math.max(0, ((x - pu) * dx + (z - pv) * dz) / (dx * dx + dz * dz || 1))); return dx * dx + dz * dz < 1e4 && Math.hypot(x - pu - t * dx, z - pv - t * dz) < room; });
   /** Ground kept open for the Green, from the road to the western houses. */
-  const inGreen = (x: number, z: number) => { const a = z < 0 ? north : south, road = (z * Math.cos(a)) / Math.sin(a); return x < road - 8 && Math.abs((x + 420) / 420) ** 7 + Math.abs((z - 3) / 192) ** 7 < 1; };
+  const inGreen = (x: number, z: number) => { const a = z < 0 ? north : south; return x < along(a, Math.abs(z / Math.sin(a)))[0] - 8 && Math.abs((x + 420) / 420) ** 7 + Math.abs((z - 3) / 192) ** 7 < 1; };
   const lane = (pts: P2[], width: number, draw = true) => {
-    for (const [x, z, turn] of walk(curve(pts, 60), () => 24)) {
-      if (draw) b.add('strip', PAVING, Use.Ground, x, z, turn, 27, 3, width, 0, 1);
-      ground.take(x, z, 30, width + 8, turn);
-    }
+    if (draw) b.lane(pts, width);
+    for (const [x, z, turn] of walk(curve(pts, 60), () => 24)) ground.take(x, z, 30, width + 8, turn);
   };
   const NORTH_BACK: P2[] = [[-900, -372], [-640, -398], [-380, -384], [-160, -400], along(north, 392)], SOUTH_BACK: P2[] = [[-860, 392], [-620, 408], [-380, 398], [-180, 410], along(south, 420)];
   const MILL_LANE: P2[] = [along(north, 74), [210, -92], [420, -58], [640, -112], [860, -84], [MILL[0], -44]];
-  lane([along(north, 20), along(north, 300), along(north, 900), along(north, 1500)], 24);
-  lane([along(south, 20), along(south, 300), along(south, 900), along(south, 1500)], 24);
-  lane([along(west, 40), along(west, 500), along(west, 1000), along(west, 1700)], 20);
+  lane(road(north, 20, 1500), 26);
+  lane(road(south, 20, 1500), 26);
+  lane(road(west, 40, 1700), 22);
   // A cart track goes all round the Green, past every door.
   const ROUND: P2[] = [along(north, 196, -6), [-420, -189], [-770, -184], [-818, -168], [-832, -120], [-834, 130], [-818, 176], [-770, 192], [-420, 197], along(south, 204, 6)];
   lane(ROUND, 11);
@@ -95,8 +105,7 @@ export function* emondsField(b: Builder, kit: Kit): Generator<void, P2> {
   // The stream and its banks.
   for (let i = 1; i < stream.length; i++) {
     const [ax, az, aw] = stream[i - 1], [bx, bz, bw] = stream[i], x = (ax + bx) / 2, z = (az + bz) / 2, wide = (aw + bw) / 2, len = Math.hypot(bx - ax, bz - az), turn = Math.atan2(bz - az, bx - ax);
-    b.add('strip', x < -60 ? GRASS : REEDS, Use.Ground, x, z, turn, len * 1.2, 2.2, wide + 12, 0, 0.8);
-    b.add('strip', WATER, Use.Ground, x, z, turn, len + 1 + wide * 0.14, 3.6, wide, 0, b.between(0.94, 1.1));
+    for (const [way, width] of [[Way.Trodden, wide + 5], [Way.Water, wide]] as const) b.lanes.push({ pts: [[ax, az], [bx, bz]], width, way }); // mud along the water's edge
     ground.take(x, z, len * 1.2, wide + 16, turn);
   }
   // The Winespring, from its low outcrop.
@@ -147,7 +156,7 @@ export function* emondsField(b: Builder, kit: Kit): Generator<void, P2> {
   for (const [x, z, turn] of walk(stream.map((p): P2 => [p[0], p[1]]), () => b.between(24, 52))) for (const side of [-1, 1]) {
     if (x < -735 || b.rng() < (x < 0 ? 0.42 : 0.24) || Math.abs(x) < 34 || [-560, -262].some((v) => Math.abs(x - v) < 20) || (x > 930 && x < 1060)) continue;
     const off = side * (streamAt(x).wide / 2 + b.between(9, 17)), px = x - off * Math.sin(turn), pz = z + off * Math.cos(turn), big = b.between(20, 34);
-    if ([north, south, west].some((a) => px * Math.cos(a) + pz * Math.sin(a) > 0 && Math.abs(pz * Math.cos(a) - px * Math.sin(a)) < 20)) continue; // not in the road
+    if (inRoad(px, pz, 22)) continue; // not in the road
     if (x > 200 && b.rng() < 0.55) b.add('tree-willow', 'tree', use, px, pz, b.rng() * TAU, 15, 21, 15); // lopped
     else b.tree(use, px, pz, big, 'willow');
     ground.take(px, pz, 14, 14, 0);
@@ -210,9 +219,9 @@ export function* emondsField(b: Builder, kit: Kit): Generator<void, P2> {
   row([[-838, 176], [-846, 0], [-838, -170]], [-1], [16, 44], 0.06, 4);                // the west end
   yield;
   row(NORTH_BACK, [-1, 1], [34, 90], 0.16); row(SOUTH_BACK, [-1, 1], [34, 90], 0.18);
-  row([along(north, 80), along(north, 900)], [-1, 1], [30, 86], 0.16, 24); row([along(south, 300), along(south, 860)], [-1, 1], [34, 100], 0.2, 24);
+  row(road(north, 80, 900), [-1, 1], [30, 86], 0.16, 24); row(road(south, 300, 860), [-1, 1], [34, 100], 0.2, 24);
   yield;
-  row([along(west, 860), along(west, 1420)], [-1, 1], [50, 150], 0.28, 20); row(MILL_LANE, [-1], [40, 110], 0.2);
+  row(road(west, 860, 1420), [-1, 1], [50, 150], 0.28, 20); row(MILL_LANE, [-1], [40, 110], 0.2);
   row([[-650, -430], [-690, -640]], [-1, 1], [50, 90], 0.2, 14); row([[-475, 440], [-440, 680]], [-1, 1], [50, 90], 0.2, 14);
   // Beyond the mill, apart from everyone, the house for people whose sickness can spread.
   from = b.parts.length;
@@ -266,13 +275,7 @@ export function* emondsField(b: Builder, kit: Kit): Generator<void, P2> {
   herd(46, 420, 250, 110, 5, () => 'whitestone');
   detail(0.8, from);
 
-  // Hedged fields to the north, south and east. The forest keeps the west.
-  const { set } = b, blocked = (x: number, z: number) => set.blocked(x, z)
-    || (x < -780 && Math.abs(z) < -x * 1.35) || ((x + 380) / 900) ** 2 + (z / 780) ** 2 < 1 || (x > -100 && Math.abs(z - streamAt(x).z) < 120)
-    || Math.hypot(x - px, z - pz) < 260 || Math.hypot(x - 420, z - 250) < 260;
-  from = b.parts.length;
-  yield* fields(b.on({ ...set, blocked }), { ...kit, fields: { ...kit.fields, reach: 16, hedge: 'leaf' } }, 270, () => 1, [north, south, west], false);
-  for (const p of b.parts.slice(from)) p.order *= 0.2; // first of all, since they are the largest
+  // Fields lie to the north, south and east, in the land itself: `keepClear` in world/farming.json says where not.
   return [-300, 74]; // on the Green, looking along it
 }
 

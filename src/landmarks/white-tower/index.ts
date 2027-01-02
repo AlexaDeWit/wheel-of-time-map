@@ -1,5 +1,5 @@
 // Tar Valon, with the White Tower at its middle: the island, the river round it, the Shining Walls, both
-// harbours, the six bridges with their towns, and the Ogier Grove. plan.ts holds where things lie.
+// harbours, the six bridges, and the Ogier Grove. plan.ts holds where things lie.
 // From the books: a thick bone-white shaft of almost a hundred spans (a span is six feet, though the 1997 guide
 // says 500 ft), 300 ft across at the foot. Walls of silver-streaked white stone with towers all along them, and
 // the tallest towers at the six bridge gates. Bridges of stone lace that leap to the far bank without a pier,
@@ -8,12 +8,12 @@
 // The bridges are longer here, up to 1.6 miles against the novels' "nearly a mile", because the guide's plan
 // draws the river that wide.
 // Ours: the streets between the avenues, which building stands where, and the look of each one.
-import { CylinderGeometry, IcosahedronGeometry, Matrix4, SphereGeometry, Vector3 } from 'three/webgpu';
+import { IcosahedronGeometry, Matrix4, SphereGeometry, Vector3 } from 'three/webgpu';
 import { Biome, FEET_PER_MILE as MILE } from '../../contracts';
 import {
   BRIDGES, east, farEast, farWest, groveAt, GROUNDS, HARBOURS, LAKE_NORTH, LAKE_SOUTH, NORTH, QUAY_FT, rim, SHELLS, SOUTH, TOWERS, west,
 } from './plan';
-import { at, bar, block, cone, drum, flat, Kit, mix, noise, patch, random, smooth, turned, type PlacedLandmark, type Steps } from '../kit';
+import { at, bar, block, drum, Kit, mix, noise, patch, random, smooth, turned, type PlacedLandmark, type Steps } from '../kit';
 
 const flatAt = ([x, z]: readonly number[]) => new Vector3(x * MILE, 0, z * MILE);
 const shore = (turn: number) => rim(east, west, NORTH, SOUTH, turn);
@@ -34,7 +34,6 @@ function evenly(line: Vector3[], count: number): Vector3[] {
   });
 }
 /** A house's walls: a block with neither floor nor top, since neither is ever seen. */
-const shell = () => flat(new CylinderGeometry(Math.SQRT1_2, Math.SQRT1_2, 1, 4, 1, true).rotateY(Math.PI / 4).translate(0, 0.5, 0));
 const raise = (line: Vector3[], y: number) => line.map((p) => p.clone().setY(y));
 
 function theTower(kit: Kit, sides: number, near: boolean) {
@@ -129,21 +128,6 @@ const whiteTower: PlacedLandmark = {
         }
       }
     }
-
-    // The bridge towns. The city's own houses are in the settlements layer, in tar-valon.ts.
-    yield;
-    const walls: Matrix4[] = [], halls: Matrix4[] = [];
-    const house = (x: number, z: number, turn: number, w: number, h: number, d: number) => (level < 2 && rnd() < 0.3 ? halls : walls).push(at(x, -4, z, turn, w, h, d)); // white stone or tiled
-    if (level < 2) for (const { gate, end } of BRIDGES) for (let i = 0; i < [rich ? 260 : 90, 12][level]; i++) {
-      const out = Math.sign(end[0]), r = 0.42 * Math.sqrt(rnd()), a = rnd() * 2 * Math.PI, X = end[0] + out * 0.3 + r * Math.cos(a), Z = end[1] + r * Math.sin(a);
-      const way = (end[1] - gate[1]) / (end[0] - gate[0]);
-      if ((out > 0 ? X - farEast(Z) : farWest(Z) - X) < 0.05 || Math.abs(Z - end[1] - (X - end[0]) * way) < 0.018) continue;
-      const w = near ? 1 : 3.4;
-      house(X * MILE, Z * MILE, Math.atan(-way), w * mix(36, 64, rnd()), mix(20, 34, rnd()), w * mix(28, 40, rnd()));
-    }
-    kit.crowd('whitestone', block(1, 1, 1, 0.9), halls);
-    kit.crowd('wall', shell(), walls);
-    kit.crowd('roof', cone(0.76, 0.42, 4).rotateY(Math.PI / 4).translate(0, 0.98, 0), walls);
 
     // The Grove's Great Trees, and trees in the Tower grounds.
     yield;

@@ -13,7 +13,7 @@ const place = (culture: string, type: string, id = `${culture}-${type}`): Place 
 const lay = (p: Place, now?: number) => planTown(p, { roads: [0, 2.5], blocked: () => false, now });
 /** Some of a town's houses as they stand near by. */
 function near(town: ReturnType<typeof lay>, some = 50) {
-  const steps = closeUp(town, town.homes.filter((_, i) => i % Math.ceil(town.homes.length / some) === 0), floorOf([]), { x0: -1e5, z0: -1e5, x1: 1e5, z1: 1e5 }, []);
+  const steps = closeUp(town, town.homes.filter((_, i) => i % Math.ceil(town.homes.length / some) === 0), floorOf([]), { x0: -1e5, z0: -1e5, x1: 1e5, z1: 1e5 });
   for (;;) { const s = steps.next(); if (s.done) return s.value.filter((p) => p.root); }
 }
 const PEOPLES = (Object.keys(kits) as Culture[]).filter((c) => dressOf(place(c, 'village')));

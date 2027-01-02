@@ -3,80 +3,45 @@
 // behind it, as on the long narrow plots of medieval towns.
 // Nothing may switch on while people fly towards it. So the houses start out as exactly the terrace they
 // replace (`far`) and ease into their own shape, and every detail (`seen`) grows in by its own size on screen.
-// Floors and paving are thin here, so that people could walk on them. Same rules as plan.ts: pure and repeatable.
+// Streets and trodden ground are the land's own: see paint.ts. Same rules as plan.ts: pure and repeatable.
 import { grownTo, kindFor } from './trees';
-import { BRICK, CROPS, DARK, GRASS, GROUND, LANE, THATCH, WATER } from './kits';
+import { BRICK, CROPS, DARK, GRASS, GROUND, THATCH } from './kits';
 import { choose, houseOf, raised } from './dress';
 import { burnt } from '../../kits/burnt';
-import { EAVES, SEEN, THICK, Use, walk, YARD } from './basics';
+import { EAVES, SEEN, THICK, Use, YARD } from './basics';
 export { SEEN };
 import type { Home, Part, Town } from './plan';
-import { hashText, seedAt, seeded } from './random';
+import { hashText, seeded } from './random';
 import type { Shape } from './shapes';
 
 /** Feet from the town's centre. */
 export interface Cell { x0: number; z0: number; x1: number; z1: number }
-/** Side of a floor tile: this or a little less, so that whole tiles fill a district. */
-const TILE = 200;
-/** Height of the trodden ground, the paving and the water above the land, in feet. */
-export const FLOOR_FT = 0.5, PAVED_FT = 0.9, WATER_FT = 1.1;
-/** What ground that is not there from afar starts out as. */
-const trodden = (tile: Part | undefined) => ({ seed: tile && seedAt(tile), on: tile, far: { h: THICK + 0.3, up: 0, mat: tile?.mat ?? GROUND, shade: tile?.shade ?? 1 } });
+/** Height of beds and of the water above the land, in feet. */
+export const BED_FT = 0.9;
 
-/** What a town's floor is at a point: a tile, or true where a landmark lays it. */
-export type Floored = (x: number, z: number) => Part | boolean | undefined;
-/** Finds the floor tile at a point, or within 32 ft of it. Built once for a town. */
-export function floorOf(parts: Part[]): (x: number, z: number) => Part | undefined {
+/** Is a point on a town's floor? */
+export type Floored = (x: number, z: number) => boolean;
+/** Built once for a town: on one of its floor tiles, or within 32 ft of one? */
+export function floorOf(parts: Part[]): Floored {
   const steps = floorSteps(parts);
   for (;;) { const s = steps.next(); if (s.done) return s.value; }
 }
 /** The same, a little at a time. */
-export function* floorSteps(parts: Part[]): Generator<void, (x: number, z: number) => Part | undefined> {
-  const STEP = 64, on = new Map<number, Part[]>(), key = (i: number, j: number) => i * 65536 + j;
+export function* floorSteps(parts: Part[]): Generator<void, Floored> {
+  const STEP = 64, on = new Set<number>(), key = (i: number, j: number) => i * 65536 + j;
   let n = 0;
   for (const p of parts) if (p.shape === 'floor') {
     if (++n % 200 === 0) yield;
-    for (let i = Math.round((p.x - p.w / 2) / STEP); i <= Math.round((p.x + p.w / 2) / STEP); i++) for (let j = Math.round((p.z - p.d / 2) / STEP); j <= Math.round((p.z + p.d / 2) / STEP); j++) { const list = on.get(key(i, j)); if (list) list.push(p); else on.set(key(i, j), [p]); }
+    for (let i = Math.round((p.x - p.w / 2) / STEP); i <= Math.round((p.x + p.w / 2) / STEP); i++) for (let j = Math.round((p.z - p.d / 2) / STEP); j <= Math.round((p.z + p.d / 2) / STEP); j++) on.add(key(i, j));
   }
-  return (x, z) => {
-    let best: Part | undefined, least = Infinity;
-    for (const p of on.get(key(Math.round(x / STEP), Math.round(z / STEP))) ?? []) {
-      const off = Math.max(Math.abs(x - p.x) / p.w, Math.abs(z - p.z) / p.d);
-      if (off < least) { least = off; best = p; }
-    }
-    return best;
-  };
+  return (x, z) => on.has(key(Math.round(x / STEP), Math.round(z / STEP)));
 }
 
-/** `tiles` are the town's floor tiles, or at least those of this piece. */
-export function* closeUp(town: Town, homes: Home[], floored: Floored, { x0, z0, x1, z1 }: Cell, tiles = town.parts.filter((p) => p.shape === 'floor')): Generator<void, Part[]> {
+export function* closeUp(town: Town, homes: Home[], floored: Floored, { x0, z0, x1, z1 }: Cell): Generator<void, Part[]> {
   const out: Part[] = [], rng = seeded(hashText(`${x0},${z0}`)), between = (a: number, b: number) => a + (b - a) * rng();
-  const add = (shape: Shape, mat: Part['mat'], use: Use, x: number, z: number, turn: number, w: number, h: number, d: number, up = 0, shade = between(0.9, 1.08), more: Pick<Part, 'seen' | 'far' | 'seed' | 'on'> = {}) => out.push({ shape, mat, use, x, z, turn, w, h, d, up, shade, order: 0, ...more });
-  const tileAt = (x: number, z: number) => { const t = floored(x, z); return typeof t === 'object' ? t : undefined; };
+  const add = (shape: Shape, mat: Part['mat'], use: Use, x: number, z: number, turn: number, w: number, h: number, d: number, up = 0, shade = between(0.9, 1.08), more: Pick<Part, 'seen' | 'far' | 'seed'> = {}) => out.push({ shape, mat, use, x, z, turn, w, h, d, up, shade, order: 0, ...more });
   const inside = (x: number, z: number) => x >= x0 && x < x1 && z >= z0 && z < z1;
 
-  if (town.urban) {
-    // Each tile seen from afar, cut smaller so that it follows the ground. The pieces keep its dye.
-    for (const p of tiles) if (inside(p.x, p.z)) {
-      const n = Math.ceil(p.w / TILE), size = p.w / n;
-      for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
-        const x = p.x + (i + 0.5) * size - p.w / 2, z = p.z + (j + 0.5) * size - p.d / 2;
-        add('floor', p.mat, Use.Ground, x, z, 0, size * 1.005, FLOOR_FT, size * 1.005, 0, 0.9 + 0.14 * (Math.sin(x / 310) * Math.cos(z / 270)), { seed: seedAt(p), on: p, far: { h: p.h, up: p.up, mat: p.mat, shade: p.shade } });
-      }
-    }
-    yield;
-    let seen = 0;
-    for (const st of town.streets) {
-      if (++seen % 12 === 0) yield;
-      if (!st.pts.some(([x, z]) => x > x0 - 700 && x < x1 + 700 && z > z0 - 700 && z < z1 + 700)) continue;
-      for (const [x, z, turn] of walk(st.pts, () => 48)) if (inside(x, z) && !town.blocked(x, z)) {
-        if (!floored(x, z)) continue;
-        const tile = tileAt(x, z);
-        if (st.canal) add('strip', WATER, Use.Ground, x, z, turn, 53, WATER_FT, st.width * 0.72, 0, 1, { on: tile, far: { h: THICK + 2, up: 0, mat: WATER, shade: 1 } });
-        else add('strip', LANE, Use.Ground, x, z, turn, 51, PAVED_FT + (st.width > 30 ? 0.1 : 0), st.width, 0, 0.97, trodden(tile));
-      }
-    }
-  }
   yield;
 
   let n = 0;
@@ -128,7 +93,7 @@ export function* closeUp(town: Town, homes: Home[], floored: Floored, { x0, z0, 
       if (yard < YARD) continue;
       // The plot behind: grass, a kitchen garden or bare earth, with a wall, a shed, sometimes a tree.
       const mid = -h.d / 2 + yard / 2, [yx, yz] = at(u, mid), dice = rng(), ash = !!h.was?.ash, crop = ash ? GROUND : dice < 0.55 ? GRASS : dice < 0.8 ? CROPS[Math.floor(rng() * CROPS.length)] : GROUND;
-      add('strip', crop, Use.Ground, yx, yz, h.turn, plot, town.urban ? PAVED_FT + 0.2 : 1.9, yard, 0, between(0.82, 1) * (ash ? 0.3 : 1), { seed, on: tileAt(yx, yz), far: { h: THICK + 0.6, up: 0, mat: ash ? GROUND : GRASS, shade: h.yard } });
+      add('strip', crop, Use.Ground, yx, yz, h.turn, plot, BED_FT + 0.2, yard, 0, between(0.82, 1) * (ash ? 0.3 : 1), { seed, far: { h: THICK + 0.6, up: 0, mat: ash ? GROUND : GRASS, shade: h.yard } });
       const [wx, wz] = at(u + plot / 2, mid), [bx, bz] = at(u, -h.d / 2);
       add('block', stony, Use.Wall, wx, wz, h.turn, 1.2, 5.5, yard, 0, 0.85, { seen: 5 });
       add('block', stony, Use.Wall, bx, bz, h.turn, plot, 5.5, 1.2, 0, 0.85, { seen: 5 });
@@ -150,7 +115,7 @@ export function* closeUp(town: Town, homes: Home[], floored: Floored, { x0, z0, 
       const x = i * BED, z = j * BED;
       if (!floored(x, z) || town.blocked(x, z) || !town.free(x, z, BED, BED, 0)) continue;
       const plot = Math.sin(i * 0.9 + 1.7 * Math.sin(j * 0.5)) + Math.cos(j * 0.7), crop = plot > 0.5 ? CROPS[Math.abs(i * 7 + j * 3) % CROPS.length] : GRASS;
-      add('strip', crop, Use.Ground, x, z, 0, BED, PAVED_FT + 0.15, BED, 0, between(0.84, 0.98), trodden(tileAt(x, z)));
+      add('strip', crop, Use.Ground, x, z, 0, BED, BED_FT, BED, 0, between(0.84, 0.98), { seen: BED / 4 });
       if (rng() < 0.16) tree(x + between(-9, 9), z + between(-9, 9), between(18, 30));
     }
   }
