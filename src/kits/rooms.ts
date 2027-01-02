@@ -34,7 +34,7 @@ export interface Room {
   /** Rooms of one part are drawn together, and only with those no more than two doors away. For buildings with very many rooms. */
   part?: string;
   /** Where one is set down who picks this room from the list, and which way one looks, as for a door. Only rooms with a spot are listed. */
-  spot?: readonly [x: number, z: number, turn: number];
+  spot?: readonly [x: number, z: number, turn: number, /** The floor one comes to, if not the room's own: a gallery's. */ y?: number];
 }
 /** A hole through a wall. It cuts every wall that runs along it within REACH feet, and gets sides of its own between them. */
 interface Hole {

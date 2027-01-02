@@ -23,7 +23,7 @@ const TO = { back: 0, front: Math.PI, east: Q, west: -Q } as const;
 
 // ---------- What changes, and when ----------
 /** Elaida takes the Amyrlin's rooms, moves out of them, and Egwene sits in them. Before her the raid opens the Hall to the sky. */
-const ELAIDA = at('TSR', 47), MOVED = at('ACoS', 'prologue'), MELTED = at('TGS', 6), RAID = at('TGS', 40), EGWENE = at('TGS', 46), BLUE = at('ToM', 'prologue'), GLAZED = at('ToM', 3), SETTLED = at('ToM', 33), SEAT_GONE = at('AMoL', 32);
+const ELAIDA = at('TSR', 47), MOVED = at('ACoS', 'prologue'), MELTED = at('TGS', 6), RAID = at('TGS', 40), EGWENE = at('TGS', 46), BLUE = at('ToM', 'prologue'), GLAZED = at('ToM', 3), SETTLED = at('ToM', 5), RUGS = at('ToM', 33), SEAT_GONE = at('AMoL', 32);
 
 // ---------- Finishes ----------
 const marble: Finish = { mat: WHITE, shade: 1, size: 4 }, plain: Finish = { mat: WHITE, shade: 0.96, size: 3.2 }, slabs: Finish = { mat: IVORY, lay: 'slabs', shade: 0.8, size: 3 }, pale: Finish = { mat: WHITE, lay: 'slabs', shade: 0.94, size: 3.4 }, rock: Finish = { mat: 'stone', lay: 'blocks', shade: 0.66, size: 2.4 }, rough: Finish = { mat: 'stone', lay: 'slabs', shade: 0.62, size: 3 }, scrubbed: Finish = { mat: 'wood', lay: 'boards', shade: 1.35 }, boards: Finish = { mat: 'wood', lay: 'boards', shade: 0.9 };
@@ -181,8 +181,9 @@ function amyrlin(r: Rooms, now: number) {
     } else if (egwene) {
       const late = now >= SETTLED;
       desk.put(late ? 'carved-table' : 'trestle-table', 'wood', 0, 0, 0, { shade: 1.15, size: [late ? 8.6 : 6.4, undefined, late ? 4.2 : 3] }).put('high-chair', 'wood', 0, 0, -3.8, { shade: 1.1 }).put('inkstand', SILVER, -1.6, 2.55, 0).put('open-book', LINEN, 0.3, 2.55, -0.6, { turn: Math.PI });
-      if (late) { for (const px of [-3.4, 3.4]) { desk.put('bearer-lamp', 'metal', px, 2.55, 0, { shade: 1.15 }).put('candle-flame', 'glow', px, 4.15, 0.03, { size: [0.2, 0.5, 0.2] }); r.light(-214.3 + px, HIGH + 5.2, -79, 1); } for (const z of [-88, -82, -76]) books(s, -192, z, TO.east, 5, 5.4); s.put('rug', LEAF, -214, 0, -70.6, { size: [15, undefined, 9], shade: 1 }); }
-      else { lampOn(r, desk, 2.4, 2.55, 0.3, 0, 0); r.light(-211.9, HIGH + 4, -79.4, 1.2); s.put('shelves', 'wood', -192, 0, -84, { turn: Q }); }
+      for (const px of late ? [-3.4, 3.4] : [-2.5, 2.5]) { desk.put('bearer-lamp', 'metal', px, 2.55, 0, { shade: 1.15 }).put('candle-flame', 'glow', px, 4.15, 0.03, { size: [0.2, 0.5, 0.2] }); r.light(-214.3 + px, HIGH + 5.2, -79, 1); }
+      if (late) for (const z of [-88, -82, -76]) books(s, -192, z, TO.east, 5, 5.4); else s.put('shelves', 'wood', -192, 0, -84, { turn: Q });
+      if (now >= RUGS) { s.put('rug', LEAF, -214, 0, -70.6, { size: [15, undefined, 9], shade: 1 }); }
       for (const px of [-2.2, 2.2]) desk.put('chair', 'wood', px, 0, 5, { turn: Math.PI + px * 0.1 });
     } else {
       // Siuan Sanche, a fisherman's daughter from Tear.
@@ -231,7 +232,7 @@ function gallery(r: Rooms, id: string, name: string, part: string, s: 1 | -1, k:
 }
 function accepted(r: Rooms) {
   const cells = [[3, -1], [5, -1], [4, 1]] as const, { b, y, x } = gallery(r, 'accepted', 'The Accepted’s gallery', 'accepted', -1, 4, { mat: GRASS, shade: 0.9, size: 6 }, cells);
-  r.rooms[r.rooms.length - 1].spot = [-214, -26, Q];
+  r.rooms[r.rooms.length - 1].spot = [-214, -26, Q, y];
   way(r, -210.5, -25, Q, HIGH, 7, 8.6); // from the Amyrlin's corridor
   for (const [px, pz, k] of [[-284, -12, 1], [-264, 9, 1.2], [-246, -10, 0.9], [-300, 12, 0.8], [-228, 12, 1]] as const) b.put('bush', 'leaf', px, 0, pz, { size: [8 * k, 9 * k, 8 * k], turn: px, shade: 0.7 });
   for (const [px, pz] of [[-274, 2], [-255, -3]] as const) b.put('bench', WHITE, px, 0, pz, { turn: px });
@@ -280,7 +281,7 @@ function kitchens(r: Rooms) {
   r.room({ id: 'kitchen-way', name: 'The way to the kitchens', part: 'kitchen', x: [-34, 123], z: [-50, -35], y: [0, 12], floor: pale, walls: plain, ceiling: plain });
   way(r, -27, -34.5, 0, 0, 9, 10);
   const w = r.on('kitchen-way'); for (let i = 0; i < 6; i++) sconce(r, w, -10 + i * 24, -50, TO.back, 0, 7, 1.7);
-  r.room({ id: 'kitchen', name: 'The main kitchen', part: 'kitchen', spot: [128, -56, -Q], x: [124, 210], z: [-92, -21], y: [0, 22], floor: slabs, walls: { ...plain, size: 4 }, ceiling: { ...plain, shade: 0.9, size: 5 } });
+  r.room({ id: 'kitchen', name: 'The main kitchen', part: 'kitchen', spot: [131, -48, -Q], x: [124, 210], z: [-92, -21], y: [0, 22], floor: slabs, walls: { ...plain, size: 4 }, ceiling: { ...plain, shade: 0.9, size: 5 } });
   way(r, 123.5, -42, Q, 0, 8, 10);
   r.door({ at: [YARD_DOOR.x, -93.5], turn: Math.PI, w: YARD_DOOR.w, h: YARD_DOOR.h, y: 0.3, out: 1.6, mat: WHITE, trim: 'wood', leaf: { part: 'door-leaf', mat: 'wood', out: 1, size: [YARD_DOOR.w, YARD_DOOR.h], shade: 1.1 } });
   for (const i of [1, 2, 3]) r.window({ at: [bayAt(i), z0 + 1.5], turn: Math.PI, w: 8.4, h: 13, y: 4, out: 1.35, mat: WHITE, panes: [4, 5] });
@@ -329,7 +330,7 @@ function below(r: Rooms, now: number) {
   const a = -60; r.room({ id: 'arches-way', name: 'Far below the Tower', part: 'arches', x: [-71, -35], z, y: [a, a + 14], floor: rough, walls: { ...rock, shade: 0.8 }, ceiling: rock });
   r.door({ at: [west, -27], turn: Q, w: 10, h: 12, y: a, mat: 'stone', shade: 0.75 });
   const ring = (x: number, R: number, flat: number): [number, number][] => Array.from({ length: 24 }, (_, i): [number, number] => { const t = flat + ((Math.PI * 2 - 2 * flat) * i) / 23; return [x + R * Math.cos(t), -27 + R * Math.sin(t)]; }), smooth: Finish = { mat: `stone|${Biome.Ice}`, shade: 0.94, size: 3.4 };
-  r.room({ id: 'arches', name: 'The chamber of the silver arches', part: 'arches', spot: [-76, -27, Q], plan: ring(-102, 30, 0.24), y: [a, a + 16], floor: { ...smooth, shade: 0.8, size: 3 }, walls: smooth, ceiling: smooth, vault: { rise: 15 } });
+  r.room({ id: 'arches', name: 'A round chamber, far below', part: 'arches', spot: [-76, -27, Q], plan: ring(-102, 30, 0.24), y: [a, a + 16], floor: { ...smooth, shade: 0.8, size: 3 }, walls: smooth, ceiling: smooth, vault: { rise: 15 } });
   r.door({ at: [-72, -27], turn: Q, w: 11, h: 12.5, y: a, mat: 'stone', shade: 0.9 });
   const h = r.on('arches-way'); for (const t of [-1, 1]) { h.from(-69.9, 0, -27 + t * 6.2, t > 0 ? 0 : Math.PI).put('tall-leaf', 'wood', 3.1 * t, 0, 0, { size: [5.8, 12.6, 0.8], shade: 0.7 }); } sconce(r, h, -50, -34, TO.back, a, 7, 1.8); sconce(r, h, -50, -20, TO.front, a, 7, 1.8);
   const o = r.on('arches').from(-102, 0, -27); o.put('silver-ring', `glow|${Biome.Ice}`, 0, 0, 0, { shade: 0.58, size: [10.4, 0.5, 10.4] });
@@ -341,14 +342,14 @@ function below(r: Rooms, now: number) {
   // And at the very bottom, where an Accepted is tested for the shawl.
   const d = -80; r.room({ id: 'ring-way', name: 'The lowest cellar', part: 'oval', x: [-151, -35], z, y: [d, d + 10], floor: rough, walls: rock, ceiling: { ...rock, shade: 0.5 } });
   r.door({ at: [west, -27], turn: Q, w: 8, h: 9, y: d, mat: 'stone', shade: 0.7 }); const v = r.on('ring-way'); for (let i = 0; i < 5; i++) sconce(r, v, -46 - i * 23, i % 2 ? -34 : -20, i % 2 ? TO.back : TO.front, d, 6.6, 1.5);
-  r.room({ id: 'oval', name: 'The chamber of the oval ring', part: 'oval', spot: [-156, -27, Q], plan: ring(-180, 28, 0.25), y: [d, d + 15], floor: { ...marble, size: 3, shade: 0.9 }, walls: marble, ceiling: marble, vault: { rise: 11 } });
+  r.room({ id: 'oval', name: 'The lowest chamber', part: 'oval', spot: [-156, -27, Q], plan: ring(-180, 28, 0.25), y: [d, d + 15], floor: { ...marble, size: 3, shade: 0.9 }, walls: marble, ceiling: marble, vault: { rise: 11 } });
   r.door({ at: [-152, -27], turn: Q, w: 8, h: 9, y: d, mat: WHITE });
   const u = r.on('oval').from(-180, 0, -27); for (const [i, m] of ([`glow|${Biome.Ocean}`, `glow|${Biome.Grassland}`, `glow|${Biome.Rock}`] as Mat[]).entries()) u.put(`oval-ring-${'abc'[i]}`, m, 0, 0, 0, { turn: Q, shade: 0.9 });
   r.light(-174, d + 4, -27, 1.6); r.light(-186, d + 4, -27, 1.6); for (let i = 0; i < 12; i++) { const t = 0.5 + (i / 11) * (Math.PI * 2 - 1); stand(r, r.on('oval'), -180 + 21 * Math.cos(t), -27 + 21 * Math.sin(t), t + Q, d, 2.6); }
 }
 
 export const inside: Inside = {
-  turns: [ELAIDA, MOVED, MELTED, RAID, EGWENE, BLUE, GLAZED, SETTLED, SEAT_GONE],
+  turns: [ELAIDA, MOVED, MELTED, RAID, EGWENE, BLUE, GLAZED, SETTLED, RUGS, SEAT_GONE],
   says: [
     { what: 'In the corridors the floor tiles repeat the colours of the seven Ajahs, and lamps with mirrors behind their flames light the way between white walls and hangings.', basis: 'book', src: book('NS', 3, ['TDR', 13], ['CoT', 21]) },
     { what: 'The Hall of the Tower is a round room under a great dome. A platform with stairs along its front runs round it and holds the Sitters’ chairs, three to an Ajah, each painted in the colour it speaks for.', basis: 'book', src: book('ACoS', 32, ['TGS', 46]) },
@@ -358,7 +359,7 @@ export const inside: Inside = {
     { what: 'The Amyrlin’s study has a hearth of golden marble from Kandor, polished redstone on the floor, and walls of a pale striped wood with beasts and birds carved in it that nobody has ever met. Its tall windows look down on a garden that is hers alone.', basis: 'book', src: book('TDR', 12) },
     { what: 'What else is in there tells who sits in it. Siuan Sanche hung up one small drawing of fishing boats and worked at a plain table.', basis: 'book', src: book('TDR', 12) },
     { what: 'Elaida brought in a table carved with rings linked by threes, and lined up her lacquer boxes on it. Later she moved higher up the Tower and left these rooms bare.', basis: 'book', src: book('TFoH', 'prologue', ['LoC', 7], ['CoT', 21]) },
-    { what: 'Egwene began with little more than a desk. By and by two bronze women came to stand on it, holding up flames, and green and gold rugs covered the floor.', basis: 'book', src: book('TGS', 'epilogue', ['ToM', 33]) },
+    { what: 'Egwene began with a desk and two bronze lamps on it, each a woman with a flame between her hands. By and by there were shelves of books, and rugs of green and gold.', basis: 'book', src: book('TGS', 'epilogue', ['ToM', 5], ['ToM', 33]) },
     { what: 'A novice sleeps in a little white room without a window, in a bed built against the wall. There is a stool with three legs, and the floorboards are almost white from her own scrubbing.', basis: 'book', src: book('TDR', 13) },
     { what: 'The Accepted have more space, a small rug and a fire of their own.', basis: 'book', src: book('TDR', 16) },
     { what: 'Dark panels and plain, stout furniture fill the small study of the Mistress of Novices. Hardly any gilt is left on the frame of her mirror, and generations of girls in trouble have stared at it.', basis: 'book', src: book('NS', 5, ['TFoH', 15], ['KoD', 'prologue']) },
@@ -368,7 +369,7 @@ export const inside: Inside = {
     { what: 'Leane Sharif’s cell has iron bars, until the day they melt and run.', basis: 'book', src: book('TGS', 6) },
     { what: 'Corridors and ramps wind up through the Tower in spirals. Ours is one square ramp from the lowest cellar to the Amyrlin’s floor.', basis: 'inferred', src: book('NS', 7, ['TDR', 13], ['TDR', 15]), why: 'People in the books climb them every day, and no book says how many there are or how they join.' },
     { what: 'The Hall lies at the end of the west wing, and its doors face east.', basis: 'inferred', src: book('TGS', 46), why: 'Through the hole in its far wall one sees Dragonmount, which lies west of the city.' },
-    { what: 'How the other rooms lie to one another, the colours of carpets and hangings that nobody describes, and the great silver Flame on the Hall’s wall before the raid.', basis: 'guess', why: 'The books name these rooms and never draw a plan. We kept to the floors and the distances that people walk in them.' },
+    { what: 'How the other rooms lie to one another, the colours of carpets and hangings that nobody describes, and the great silver Flame on the Hall’s wall before the raid.', basis: 'guess', why: 'The books name these rooms and never draw a plan. We kept to the floors and the distances that people walk in them. Only the cells differ: in the book each is a cage of its own with room to walk round it, and they lie less deep.' },
   ],
   build(r, now) { entrance(r); core(r); council(r, now); amyrlin(r, now); accepted(r); mistress(r); novices(r); kitchens(r); below(r, now); },
 };

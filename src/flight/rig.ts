@@ -221,6 +221,8 @@ export class Rig {
   }
   /** Can the ground at a screen point be held and dragged? Not in the sky, nor close to the horizon, nor in a room. */
   holds(sx: number, sy: number) { return !this.within && ray(this.lens, this.heading, this.pitch, sx, sy).up < -FLAT; }
+  /** Forgets the ground that the camera kept its height over. */
+  letGo() { this.hold = this.keep = null; }
   /** Moves the map by a drag at a screen point, in radians of view to the right and down, without holding the ground.
    *  Where the ground can't be held, the map moves as fast as at the furthest point where it can. */
   slide(sx: number, sy: number, right: number, down: number) {

@@ -56,7 +56,7 @@ export function outOf({ house: { pos, turn } }: Pick<Open, 'house'>, x: number, 
 export const headingOf = ({ house }: Pick<Open, 'house'>, turn: number): number => ((180 + ((house.turn + turn) * 180) / Math.PI) % 360 + 360) % 360;
 
 /** Is a door so high up, as on a balcony, that one comes to it from the air? */
-export const isHigh = (g: Entrance) => g.at[1] > 24;
+export const HIGH_SILL = 24, isHigh = (g: Entrance) => g.at[1] > HIGH_SILL;
 /** How far a point is out through a doorway, past the plane where the outside ends. Less than nothing is inside. `off` is how far
  *  it is to the side of the doorway's edge, 0 within it. */
 export function past(g: Entrance, x: number, z: number): { out: number; off: number } {
@@ -67,8 +67,8 @@ export function past(g: Entrance, x: number, z: number): { out: number; off: num
 export function isInside({ plan, gates }: Open, x: number, z: number, y: number): boolean {
   if (roomAt(plan, x, z, y)) return true;
   const f = footing(plan, x, z, y);
-  if (!f || y > f.top + 1) return false; // over the roof
-  return (!f.out && !roofless(plan, x, z, y)) || gates.some((g) => { const { out, off } = past(g, x, z); return off === 0 && out < 0; });
+  if (!f || y > f.top + 1 || roofless(plan, x, z, y)) return false; // over the roof
+  return !f.out || gates.some((g) => { const { out, off } = past(g, x, z); return off === 0 && out < 0; });
 }
 /** Over a court that is open to the sky. */
 const roofless = (plan: Plan, x: number, z: number, y: number) => plan.rooms.some((r) => r.sky && y > r.y[1] + 1.2 && holds(r.corners, x, z));

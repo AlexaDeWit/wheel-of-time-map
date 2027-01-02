@@ -32,7 +32,7 @@ Write in `says` what the books tell and what is ours, as for any building. The g
 
 ## Great buildings
 
-The White Tower has thirty rooms in `src/kits/tar-valon/tower-rooms.ts`, and needed more than an inn does.
+The White Tower has more than thirty rooms in `src/kits/tar-valon/tower-rooms.ts`, and needed more than an inn does.
 
 - **Ceilings.** `vault: { rise }` lays a dome over a round or many-sided room, and with `along: 'x'` or `'z'` a barrel over a long one. `y` ends where the vault springs. `sky: true` leaves the ceiling out, for a court.
 - **Doors.** `arch` gives a hole a round head that high. `stands` is the angle in degrees at which the outer leaves always stay open. A door with `out` may open high up, as onto a balcony. Whoever walks out of it is in the air, and can come in again the same way. Windows with `bare` have neither bars nor sill, for a hole that somebody has blown in a wall.
@@ -40,7 +40,7 @@ The White Tower has thirty rooms in `src/kits/tar-valon/tower-rooms.ts`, and nee
 - **Floors.** `lay` also takes `'slabs'`, `'tiles'` and `'diamonds'`, the last two with the colours in `mats`, in turn.
 - **Parts.** Give rooms that are seen together the same `part`. Only parts within two doors of a visitor are drawn, so put a corridor between two rich ones.
 - **Dates.** `build(r, now)` gets the story's date. List in `turns` every date on which something in there changes, and the rooms are built afresh when it passes one. Furniture may change and so may windows. The rooms and doors stay where they are, and a test holds you to it.
-- **The list of rooms.** A building with more than a handful shows a button that lists the rooms with a `spot: [x, z, turn]`, and takes people there.
+- **The list of rooms.** A building with more than a handful shows a button that lists the rooms with a `spot: [x, z, turn]`, and takes people there. A fourth number is the height of a gallery to land on. Name a room for what somebody sees in it, as the list shows all names at every date.
 
 Walking is quicker under a high ceiling, or the Tower's halls would take minutes to cross.
 
@@ -100,4 +100,4 @@ Each sets one down on the doorstep of the nearest door, behind a short veil. A n
 
 ## Left to do
 
-Doors between rooms don't move, and people and animals don't come in. From outside, windows are painted and show nothing of the rooms.
+Doors between rooms don't move, and people and animals don't come in. In a court with galleries only one of them can be walked on, and whoever rises from below goes through the others. From outside, windows are painted and show nothing of the rooms.

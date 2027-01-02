@@ -42,7 +42,7 @@ Falme uses nearly all of this, so it is the one to copy from. Its subjects begin
 
 ## The seasons
 
-Rooms have dates too. An `inside` lists them in its `turns` and furnishes itself for the day: see [ROOMS.md](ROOMS.md). `src/kits/tar-valon/tower-rooms.ts` has nine.
+Rooms have dates too. An `inside` lists them in its `turns` and furnishes itself for the day: see [ROOMS.md](ROOMS.md). `src/kits/tar-valon/tower-rooms.ts` has ten.
 
 Each subject in `changes.ts` with `weather: true` is about the weather, and `src/story/seasons.ts` says what each of its states does to the land: dead grass, bare trees, idle fields, snow, scorched leaves, autumn colours, dry rivers, cloud, rain. Where two hold at once, the worse counts. The `season` layer lets it all come and go over a few seconds, and `src/core/season.ts` hands it to the shaders: `weatherAt(part)` for a place on the ground or water, `uHere` and `uHereToo` for plants and roofs, which only show near the camera. Nothing is laid out or built again for it.
 
