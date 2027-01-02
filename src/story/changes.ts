@@ -626,6 +626,45 @@ SUBJECTS['illuminators-house-cairhien'] = { place: 'cairhien-city', turns: [{ fr
 for (const id of ['bunch-of-grapes', 'foregate-hall', 'foregate-house']) SUBJECTS[id] = { place: 'cairhien-city', turns: SUBJECTS.foregate.turns.filter((t) => t.is === 'burnt').map(({ what: _, ...t }) => t) };
 SUBJECTS.sidon = { place: 'sidon', turns: SUBJECTS['sidon-inn'].turns.map(({ what: _, ...t }) => t) };
 
+// Who is in the rooms of the White Tower: src/kits/tar-valon/tower-people.ts.
+SUBJECTS['tower-petitioners'] = { place: 'tar-valon', turns: [{ from: at('TSR', 47), is: 'gone', place: 'white-tower', basis: 'inferred', why: 'After that day no book shows anybody who comes to ask the Tower for help.', src: book('TSR', 47) }] };
+SUBJECTS['tower-without-shawls'] = { place: 'tar-valon', turns: [{ from: at('CoT', 0), is: 'gone', basis: 'book', src: book('CoT', 'prologue') }] };
+SUBJECTS['tower-divided'] = { place: 'tar-valon', first: 'gone', turns: [
+  { from: at('CoT', 0), is: 'as-drawn', place: 'white-tower', what: 'In the White Tower no sister leaves the quarters of her Ajah without her shawl any more, and few go alone. Their Warders walk behind them with swords on.', basis: 'book', src: book('CoT', 'prologue') },
+  { from: at('ToM', 0), is: 'gone', basis: 'inferred', why: 'The two halves of the Tower have joined again at the end of the book before.', src: book('TGS', 'epilogue') },
+] };
+SUBJECTS['tower-mended'] = { place: 'tar-valon', first: 'gone', turns: [
+  { from: at('ToM', 0), is: 'as-drawn', place: 'white-tower', what: 'There are blue shawls in the White Tower again. Sisters who were enemies last week share its corridors, though outside the Hall they still gather by Ajah.', basis: 'book', src: book('ToM', 3) },
+  { from: at('AMoL', 0), is: 'gone', place: 'white-tower', what: 'The White Tower has gone quiet. Most of its sisters have left with the Amyrlin for the Field of Merrilor, and the servants have the corridors to themselves.', basis: 'book', why: 'That the servants stay is inferred. Some of them are sent back and forth to fetch things.', src: book('AMoL', 'prologue', 5) },
+] };
+SUBJECTS['tower-full'] = { place: 'tar-valon', turns: [{ from: at('AMoL', 0), is: 'gone', basis: 'inferred', why: 'Many novices and Accepted go along to the camp at Merrilor.', src: book('AMoL', 5) }] };
+SUBJECTS['tower-amyrlins-rooms'] = { place: 'tar-valon', turns: [
+  { from: at('ACoS', 0), is: 'gone', basis: 'book', src: book('ACoS', 'prologue') },
+  { from: at('TGS', 46), is: 'as-drawn', basis: 'book', src: book('TGS', 46) },
+  { from: at('AMoL', 0), is: 'gone', basis: 'book', src: book('AMoL', 5) },
+] };
+SUBJECTS['tower-cell-watched'] = { place: 'tar-valon', first: 'gone', turns: [
+  { from: at('KoD', 24), is: 'as-drawn', place: 'white-tower', what: 'In the cells under the White Tower two sisters sit on a bench before one of the doors, and a Warder keeps them company. Leane Sharif is behind it.', basis: 'book', src: book('KoD', 24) },
+  { from: at('TGS', 46), is: 'gone', basis: 'book', src: book('TGS', 46) },
+] };
+SUBJECTS['tower-hall-sits'] = { place: 'tar-valon', first: 'gone', turns: [
+  { from: at('TGS', 46), is: 'as-drawn', place: 'white-tower', what: 'Eleven Sitters have taken their places in the Hall of the Tower, and seven chairs stay empty. The wind comes in through the hole that the raid left and pulls at their shawls.', basis: 'book', src: book('TGS', 46) },
+  { from: at('TGS', 47), is: 'gone', basis: 'book', src: book('TGS', 47) },
+] };
+
+// Who is in the keep of Fal Dara: src/kits/shienar/keep-people.ts.
+SUBJECTS['keep-lived-in'] = { place: 'fal-dara', turns: [{ from: at('AMoL', 13), is: 'gone', basis: 'book', src: book('AMoL', 13) }] };
+SUBJECTS['keep-riders'] = { place: 'fal-dara', turns: [
+  { from: at('EotW', 48), is: 'gone', what: 'The halls of Fal Dara keep are half empty. Lord Agelmar and his soldiers have ridden out to Tarwin’s Gap, and hardly anybody there expects to win.', basis: 'book', why: 'How empty the halls are is inferred.', src: book('EotW', 46, 47) },
+  { from: at('EotW', 53), is: 'as-drawn', basis: 'book', src: book('EotW', 53) },
+  { from: at('AMoL', 13), is: 'gone', basis: 'book', src: book('AMoL', 13) },
+] };
+SUBJECTS['keep-amyrlins-visit'] = { place: 'fal-dara', first: 'gone', turns: [
+  { from: at('TGH', 4), is: 'as-drawn', what: 'The Amyrlin Seat is a guest in Fal Dara keep, and sisters in their shawls fill the women’s apartments.', basis: 'book', src: book('TGH', 4) },
+  { from: at('TGH', 12), is: 'gone', basis: 'book', src: book('TGH', 12) },
+] };
+SUBJECTS['keep-cells-guarded'] = { place: 'fal-dara', turns: [{ from: at('TGH', 6), is: 'gone', basis: 'book', src: book('TGH', 6) }] };
+
 // The Stone of Tear: where the crystal sword is, and what else changes in its rooms. One thing each, as a room shows what is there at a date.
 SUBJECTS['stone-held-by-aiel'] = { place: 'stone-of-tear', first: 'gone', turns: [{ from: at('TDR', 56), is: 'as-drawn', basis: 'book', src: book('TDR', 56) }, { from: at('TSR', 21), is: 'gone', basis: 'inferred', why: 'They go with Rand.', src: book('TSR', 21) }] };
 SUBJECTS['stone-card-game'] = { place: 'stone-of-tear', first: 'gone', turns: [{ from: at('TSR', 2), is: 'as-drawn', what: 'A hundred feet below Rand’s rooms in the Stone, young lords of Tear play cards with Mat, night after night. Most of their silver ends up with him.', basis: 'book', src: book('TSR', 2) }, { from: at('TSR', 21), is: 'gone', basis: 'inferred', why: 'Mat leaves the Stone with Rand.', src: book('TSR', 21) }] };

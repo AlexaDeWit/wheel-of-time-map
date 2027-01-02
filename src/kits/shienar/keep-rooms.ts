@@ -9,6 +9,7 @@ import { CROPS, DARK, WATER, type Mat } from '../../layers/settlements/kits';
 import type { Raise } from '../format';
 import type { Finish, Inside, Rooms, Span } from '../rooms';
 import { hawkBanner } from './forts';
+import { garrison } from './keep-people';
 
 const Q = Math.PI / 2, IRON: Mat = `metal|${Biome.BlastedLands}`, STEEL: Mat = `metal|${Biome.Ice}`, LINEN: Mat = 'sail|white', GOLD: Mat = 'sail|gold', RED: Mat = 'sail|red', BLACK: Mat = 'sail|black', NAVY: Mat = 'sail|navy', GREEN: Mat = 'sail|green', PALE: Mat = 'sail|pale', SACK: Mat = `sail|${Biome.Steppe}`, TILED: Mat = `stone|${Biome.Ocean}`, WHITE: Mat = 'whitestone', STONE: Mat = `stone|${Biome.Ice}`;
 /** Which way a thing looks whose back is to that wall: `back` is the one towards -z. */
@@ -275,9 +276,10 @@ export const inside: Inside = {
     { what: 'Rush torches light the storerooms deep below, with their grain sacks, racks of turnips and beets, wine, ale and salted beef.', basis: 'book', src: [{ book: 'TGH', ch: 3 }] },
     { what: 'The cells are under the women’s apartments. A guardroom strewn with straw leads to a wide hall with iron grilles on either side.', basis: 'book', src: [{ book: 'TGH', ch: 3 }] },
     { what: 'After the Trollocs’ raid the walls of the guardroom are daubed with lines in blood.', basis: 'book', src: [{ book: 'TGH', ch: 6 }] },
+    ...garrison.says,
     { what: 'Somebody scrubs the walls once the hunt for the Horn has left.', basis: 'guess', why: 'The books never return to the cells.' },
     { what: 'Nothing burns in there any more once Fal Dara is given up.', basis: 'inferred', src: [{ book: 'AMoL', ch: 13 }], why: 'Everybody has gone south.' },
     { what: 'Which room lies where, how large each is, the infirmary’s remedies, the kitchen, the soldiers’ sleeping hall and the covered way between the two apartments.', basis: 'guess', why: 'The books tell what the rooms hold, and hardly ever how one gets from one to the next.' },
   ],
-  build(r, now) { const f = new Fires(r, now < LEFT); hall(r, f); lords(r, f, now); men(r, f, now); court(r, f, now); below(r, f, now); women(r, f, now); },
+  build(r, now) { const f = new Fires(r, now < LEFT); hall(r, f); lords(r, f, now); men(r, f, now); court(r, f, now); below(r, f, now); women(r, f, now); garrison.build(r, now); },
 };
