@@ -3,6 +3,7 @@ import { PerspectiveCamera } from 'three/webgpu';
 import type { Ctx, Flight, ServiceLayer, XY } from '../contracts';
 import { globe } from '../core/globe';
 import { open as house } from '../core/rooms';
+import { bound } from '../core/bound';
 import { caveAt, deckAt } from '../core/caves';
 import { standingFt } from '../core/ground';
 import { isBlocked } from '../layers/settlements/footprint';
@@ -158,6 +159,8 @@ const flight: ServiceLayer<FlightService> = {
       if (led) { const { done } = led; led = null; done(true); }
       rig.step(dt, steer);
     }
+    const down = landing.goal; // further on than the trip, which ends above the town
+    bound.to = down ? { pos: down, up: rig.groundAt(down) + MIN_CLEAR } : rig.destination;
     indoors.settle();
     if (indoors.pressed && !leaving) { takeOver(); void outside(); }
     notice.update(dt, landing.waitsFor?.name);
@@ -175,6 +178,6 @@ const flight: ServiceLayer<FlightService> = {
     controls.update(rig.heading, rig.clear < AFOOT, house.indoors);
   },
   restyle() {},
-  dispose() { off.abort(); controls.dispose(); door.dispose(); notice.dispose(); },
+  dispose() { bound.to = null; off.abort(); controls.dispose(); door.dispose(); notice.dispose(); },
 };
 export default flight;

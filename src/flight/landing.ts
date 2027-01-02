@@ -47,6 +47,9 @@ export class Landing {
   /** The town that somebody is over and waits to be set down in. */
   get waitsFor(): Place | null { return this.wait?.there ? this.wait.town : null; }
 
+  /** Where somebody will be set down who is on the way there or waits for it. */
+  get goal(): XY | null { return this.wait && this.goalAt(this.wait.asked).p; }
+
   /** Without a point: the chief town near the middle of the screen, else the ground there. */
   land(p?: XY): Promise<void> {
     const { rig } = this;
