@@ -17972,6 +17972,66 @@
    ]
   },
   {
+   "id": "malden-camp",
+   "name": "The Shaido camp at Malden",
+   "kind": "place",
+   "type": "other",
+   "region": "altara",
+   "importance": 3,
+   "status": "inhabited",
+   "look": "A hundred thousand Shaido have come to Malden, with as many captives in white, and hardly one of them sleeps inside the walls. Their own tents are low and dark. The rest are loot, peaked and walled and of every color there is, and crooked lanes wander among them all for more than a mile on every side of the town. Sevanna’s tent is red, and taller than any Aiel has a use for.",
+   "terrain": "Cleared farmland in a valley, between a ridge with trees along its top and another that is bare.",
+   "src": [
+    {
+     "book": "CoT",
+     "ch": 8
+    },
+    {
+     "book": "CoT",
+     "ch": 9
+    },
+    {
+     "book": "KoD",
+     "ch": 5
+    },
+    {
+     "book": "KoD",
+     "ch": 28
+    }
+   ],
+   "confidence": "medium",
+   "stated": true,
+   "files": [
+    "heartlands-south"
+   ]
+  },
+  {
+   "id": "malden-windmills",
+   "name": "The windmills above Malden",
+   "kind": "place",
+   "type": "other",
+   "region": "altara",
+   "importance": 5,
+   "status": "inhabited",
+   "look": "Malden drinks from a lake five miles off. The water comes over the hills in a roofed channel of gray stone, which strides across the valleys on high arches and lies along the ridges no higher than a man’s shoulder. In a clearing on one of those ridges it passes between four tall windmills, and their pale sails can be seen from a long way away.",
+   "terrain": "Long ridges one behind another, some wooded and some bare, with farms and rail fences between them.",
+   "src": [
+    {
+     "book": "CoT",
+     "ch": 8
+    },
+    {
+     "book": "KoD",
+     "ch": 26
+    }
+   ],
+   "confidence": "medium",
+   "stated": true,
+   "files": [
+    "heartlands-south"
+   ]
+  },
+  {
    "id": "malkier",
    "name": "Malkier",
    "kind": "region",

@@ -285,6 +285,12 @@ Several peoples share these camps, and a place can only have one file of dress. 
 
 The hollow in the Mountains of Mist is a form in `src/core/reshape`. `hollowFt` gives its height at any point, for whoever wants to put something more on its slopes.
 
+## The Shaido at Malden
+
+`src/kits/camp-shaido` is for a camp too large to pitch one tent at a time. `cluster()` in `scenes.ts` puts down five to seven of them at once, as a single part with one dye. Give it the share that should be the Aiel's own low tents, and the rest come out looted. A cluster lies flat, so use it only where the ground is nearly level: `valleyFt` in `src/core/reshape/malden.ts` keeps the valley floor within eight feet.
+
+It also has the aqueduct. `length()` lays 36 feet of it for any height you ask, from a roofed channel on the ground to arches of 150 feet, and `windmill()` sets a mill beside it. Hardan's mills in cloth and Jurador's salt pumps could use the same parts. `settlements/malden.ts` lays out both places.
+
 ## Limits the tests hold
 
 | What | At most |

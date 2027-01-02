@@ -32,6 +32,7 @@ import { bareFt } from './lived';
 import { hashText, seeded, type Rng } from './random';
 import { fallen, left, living, TOMAN_GATE, type Laid } from './stedding';
 import { lone } from './lone';
+import { overRoofs } from './malden';
 import { LONE } from './lone-places';
 import { rhuidean } from './rhuidean';
 import { shanties } from './shanties';
@@ -794,6 +795,7 @@ function* layOut(place: Place, set: Setting, R: number): Generator<void, Town> {
   const wall = { ...kit.wall, ...mine.wall };
   const gated = ruined ? undefined : gatesOf(place.id);
   if (walled) for (const [i, share] of (mine.walls ?? [1]).entries()) ringWall(b, kit, i ? { ...wall, height: wall.height * 1.1 } : wall, R * share, edge, gates, square, ruined || (place.id === 'lugard' && i > 0), undefined, chart?.water, i ? [] : gated?.outer, plots, box, i ? undefined : fate.breach);
+  if (place.id === 'malden') overRoofs(b);
   if (mine.inner?.wall && !charts[place.id]?.inner) ringWall(b, kit, { ...wall, mat: mine.inner.wall, height: wall.height * 1.15 }, R * mine.inner.radius, edge, gates, square, ruined);
   const oval = chart?.inner && { x: chart.inner.at[0] * R, z: chart.inner.at[1] * R, rx: chart.inner.rx * R, rz: chart.inner.rz * R };
   /** 0 in the middle of the inner city, 1 at its wall. */

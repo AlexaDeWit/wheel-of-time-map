@@ -18,6 +18,8 @@ const FIRES: readonly Fire[] = [
   { place: 'dumais-wells', during: 'battle', at: [-184, -30], wide: 15, up: 10 },
   // At Merrilor the house of command below the Knob, the grass on the slope of the Heights and along the bogs, and the palisade.
   ...([[7990, -170, 14], [-7700, -2700, 34], [-9250, 1700, 30], [12_340, -1200, 16]] as const).map(([x, z, wide]): Fire => ({ place: 'field-of-merrilor', subject: 'merrilor-camps', during: 'battle', at: [x, z], wide, up: 6 })),
+  // Among the tents at Malden, on the side that the fighting came from and north and south of the town.
+  ...([[-5100, 300, 20], [-4300, -2100, 15], [-3900, 2300, 24], [-700, -4400, 18], [900, 4700, 22]] as const).map(([x, z, wide]): Fire => ({ place: 'malden-camp', during: 'battle', at: [x, z], wide, up: 4 })),
 ];
 let ctx: Ctx, anchors = new Anchors(), stop = () => {};
 const group = new Group();

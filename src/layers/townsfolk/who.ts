@@ -19,7 +19,7 @@ const EMPTY = new Set<Place['status']>(['abandoned', 'ruined', 'destroyed']);
 /** Ruins that people move into, by the subject in changes.ts that says when, and their dress. */
 const SETTLED: Record<string, readonly [subject: string, dress: string]> = { rhuidean: ['rhuidean-folk', 'aiel'] };
 /** Nobody walks where a whole place has burned, or where a camp has moved on. */
-export const folkOf = (p: Pick<Place, 'id' | 'culture' | 'region' | 'type' | 'status'>, now: When = START): string | undefined => ['burnt', 'gone'].includes(stateOf(p.id, now)) ? undefined : p.id in CAMPS ? 'tuathaan' : p.id in CAMPERS ? ((p.id === 'rebel-lake' && stateOf(p.id, now) !== 'met') || stateOf(p.id, now) === 'left' ? undefined : CAMPERS[p.id].folk) : p.id in SETTLED ? (stateOf(SETTLED[p.id][0], now) === 'gone' ? undefined : SETTLED[p.id][1]) : EMPTY.has(statusOf(p, now)) ? undefined : OWN[p.id] ?? (statusOf(p, now) === 'inhabited' ? DRESS[cultureOf(p)] : undefined);
+export const folkOf = (p: Pick<Place, 'id' | 'culture' | 'region' | 'type' | 'status'>, now: When = START): string | undefined => ['burnt', 'gone'].includes(stateOf(p.id, now)) ? undefined : p.id in CAMPS ? 'tuathaan' : p.id.startsWith('malden') && atMalden(p.id, now) ? atMalden(p.id, now)!.folk : p.id === 'malden-camp' ? undefined : p.id in CAMPERS ? ((p.id === 'rebel-lake' && stateOf(p.id, now) !== 'met') || stateOf(p.id, now) === 'left' ? undefined : CAMPERS[p.id].folk) : p.id in SETTLED ? (stateOf(SETTLED[p.id][0], now) === 'gone' ? undefined : SETTLED[p.id][1]) : EMPTY.has(statusOf(p, now)) ? undefined : OWN[p.id] ?? (statusOf(p, now) === 'inhabited' ? DRESS[cultureOf(p)] : undefined);
 
 export type Size = 'city' | 'town' | 'village';
 export const sizeOf = (p: Pick<Place, 'type'>): Size => (p.type === 'city' ? 'city' : p.type === 'town' || p.type === 'fortress' ? 'town' : 'village');
@@ -63,12 +63,22 @@ const CAMPERS: Record<string, Held> = {
   'brytan-camp': { folk: 'perrins-camp', looks: { guardsman: 0.27, lancer: 0.27, bowman: 0.28, servant: 0.14, maiden: 0.02, gaishain: 0.02 }, share: 1, locals: 0 },
   // Far more now are people who were prisoners in Malden than are soldiers (TGS 17, ToM 29).
   'jehannah-road-camp': { folk: 'perrins-camp', looks: { refugee: 0.34, woman: 0.3, bowman: 0.09, guardsman: 0.07, lancer: 0.07, servant: 0.06, maiden: 0.05, child: 0.01, grandmother: 0.01 }, share: 1, locals: 0 },
+  // As many captives in white as Shaido, and it is those in white who are out and busy (KoD 5).
+  'malden-camp': { folk: 'aiel', looks: { gaishain: 0.58, woman: 0.13, warrior: 0.09, maiden: 0.08, craftsman: 0.04, elder: 0.03, girl: 0.03, boy: 0.02 }, share: 1, locals: 0 },
   'sword-arm-camp': { folk: 'perrins-camp', looks: { refugee: 0.38, woman: 0.25, bowman: 0.1, guardsman: 0.08, lancer: 0.07, servant: 0.05, maiden: 0.05, child: 0.01, grandmother: 0.01 }, share: 1, locals: 0 },
 };
+/** Those who go to Malden's pumps all day long are captives, and nobody else walks its streets (CoT 9, KoD 28). When the Shaido have fled it is
+ *  Perrin's people who pack what is left, and the freed captives, who are far more (TGS 9). */
+const CARRIERS: Held = { folk: 'aiel', looks: { gaishain: 1 }, share: 1, locals: 0 }, LEAVING: Held = { folk: 'perrins-camp', looks: { refugee: 0.46, woman: 0.36, bowman: 0.09, lancer: 0.04, guardsman: 0.03, maiden: 0.02 }, share: 1, locals: 0 };
+function atMalden(place: string, now: When): Held | undefined {
+  const camp = stateOf('malden-camp', now), held = camp === 'as-drawn' || camp === 'mud';
+  return place === 'malden' ? (held && stateOf('malden', now) === 'taken' ? CARRIERS : undefined) : place !== 'malden-camp' ? undefined : held ? CAMPERS[place] : camp === 'left' ? LEAVING : undefined;
+}
 /** Once the army has moved up round the sisters. */
 const RINGED: Held = { folk: 'tar-valon', looks: { novice: 0.45, soldier: 0.2, sister: 0.12, accepted: 0.03, townswoman: 0.07, townsman: 0.05, warder: 0.08 }, share: 1, locals: 0 };
 export function heldAt(place: string, now: When = START): Held | undefined {
   if (place === 'amador') return stateOf('amador-held', now) === 'gone' ? undefined : HELD;
+  if (place.startsWith('malden')) return atMalden(place, now);
   if (place in CAMPERS) return stateOf(place, now) === 'ringed' ? RINGED : CAMPERS[place];
   if (place !== 'falme') return undefined;
   const day = stateOf('falme-day', now);

@@ -401,6 +401,13 @@ export const SUBJECTS: Record<string, Subject> = {
     { from: at('TGS', 44), is: 'as-drawn', what: 'The great stone arm by the Jehannah Road has company. Perrin has camped at the foot of it, and his following has grown to the size of a city.', basis: 'book', why: 'This chapter only names the place. What the camp is like comes from the book after it.', src: book('TGS', 44) },
     { from: at('ToM', 40), is: 'gone', what: 'The grass beside the stone arm is trampled and bare. Perrin’s people have all gone through gateways.', basis: 'book', src: book('ToM', 40) },
   ] },
+  'malden-camp': { place: 'malden-camp', first: 'gone', turns: [
+    { from: at('CoT', 8), is: 'as-drawn', what: 'Perrin’s scouts have found the Shaido. There are so many tents round the town of Malden that they cover the valley, from a mile and more on one side of its walls to a mile and more on the other.', basis: 'book', src: book('CoT', 8) },
+    { from: at('KoD', 0), is: 'mud', what: 'With the snow gone the lanes of the Shaido camp run with mud, and the looted wagons have their wheels back.', basis: 'inferred', why: 'The mud is in the book. That somebody put the wheels back on is ours.', src: book('KoD', 'prologue', 5) },
+    { from: at('KoD', 29), is: 'battle', what: 'Fire is falling on the tents round Malden. Perrin has come down from the western ridge, and the Seanchan from the north and the south along with him.', basis: 'book', why: 'How many tents are lost is a guess.', src: book('KoD', 29, 30) },
+    { from: at('TGS', 9), is: 'left', what: 'The Shaido have fled from Malden, and a hundred thousand of their captives are going home. Whatever tents were still good have been packed on wagons. The rest lies in the mud.', basis: 'book', src: book('TGS', 9) },
+    { from: at('TGS', 17), is: 'spoiled', what: 'Nobody is left outside Malden. The ground is trodden bare for a mile round the walls and covered with rubbish.', basis: 'inferred', why: 'Perrin’s people are a week away by then, and the book never goes back to look.', src: book('TGS', 9, 17) },
+  ] },
   // ---------- The sisters who left the White Tower
   'salidar-camp': { place: 'salidar-camp', first: 'gone', turns: [
     { from: at('LoC', 0), is: 'as-drawn', what: 'The woods near Salidar are full of soldiers. Forges have been set up in the open, and Gareth Bryne has recruiters out looking for more men.', basis: 'book', src: book('LoC', 'prologue', 7, 8, 15, 38, 39) },
@@ -570,7 +577,7 @@ for (const [id, s] of Object.entries(SUBJECTS)) if (!s.weather && !s.aloft) { co
 export const lookOf = (place: string, now: When) => (byPlace.get(place) ?? []).map((id) => stateOf(id, now)).join();
 
 /** Names that come with the story, and when. Before that, no name, search result or news tells of the place. */
-const NAMED: Record<string, When> = { 'black-tower': at('LoC', 42), 'raens-camp': at('EotW', 25), 'two-rivers-camp': at('TSR', 41), 'almizar-camps': at('KoD', 12), 'mist-camp': at('TDR', 1), 'bethal-camp': at('TPoD', 8), 'abila-camp': at('WH', 2), 'brytan-camp': at('CoT', 5), 'jehannah-road-camp': at('TGS', 17), 'sword-arm-camp': at('TGS', 44), 'salidar-camp': at('LoC', 0), 'rebel-snow-camp': at('TPoD', 15), 'rebel-lake': at('TPoD', 17), 'rebel-siege-camp': at('TPoD', 30), 'ebou-dar-camps': at('TGS', 49) };
+const NAMED: Record<string, When> = { 'black-tower': at('LoC', 42), 'raens-camp': at('EotW', 25), 'two-rivers-camp': at('TSR', 41), 'almizar-camps': at('KoD', 12), 'mist-camp': at('TDR', 1), 'bethal-camp': at('TPoD', 8), 'abila-camp': at('WH', 2), 'brytan-camp': at('CoT', 5), 'jehannah-road-camp': at('TGS', 17), 'sword-arm-camp': at('TGS', 44), 'malden-camp': at('CoT', 8), 'salidar-camp': at('LoC', 0), 'rebel-snow-camp': at('TPoD', 15), 'rebel-lake': at('TPoD', 17), 'rebel-siege-camp': at('TPoD', 30), 'ebou-dar-camps': at('TGS', 49) };
 /** Places that leave not even a name behind when they go. Nor does a camp that has moved on. */
 const FORGOTTEN = new Set([...Object.keys(NAMED), 'shadar-logoth-waygate']);
 export const isNamed = (place: string, now: When) => (NAMED[place] ?? -Infinity) <= now && (!FORGOTTEN.has(place) || stateOf(place, now) !== 'gone');

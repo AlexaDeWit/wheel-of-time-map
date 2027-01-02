@@ -84,6 +84,8 @@ MOVE = {
     "brytan-camp": ([-926.78, -1228.95], "In the fields of Brytan, with the village's few houses close by on the far side from the Aiel. Which fields they are is ours.", 50),
     "jehannah-road-camp": ([-918, -1040.5], "A short way from the Jehannah Road, a week out of Malden. The exact spot is ours.", 50),
     "sword-arm-camp": ([-1084.753, -977.947], "Beside the stone arm with the sword.", 60),
+    "malden-camp": ([-900.39, -1200.15], "All round Malden, a mile and more from its walls on every side. Which side of the town Sevanna's tent is on is ours.", 50),
+    "malden-windmills": ([-897.08, -1198.83], "On the second ridge east of Malden, where the aqueduct crosses it on its way from the lake. How far that is, is ours.", 50),
     "rebel-snow-camp": ([-545, -915], "In the north of Murandy, a long morning's slow ride south of a lake where the nobles of Andor and Murandy came to talk. The exact spot is ours.", 40),
     "rebel-lake": ([-546, -903], "A long morning's slow ride north of the sisters' camp, and near enough to Andor for nobles of both lands to come. The exact spot is ours.", 40),
     "rebel-siege-camp": ([-7.7, -4.2], "Halfway between Tar Valon and Dragonmount, where the plain is still level. We measure from the walls to the foot of the mountain.", 2),
@@ -678,7 +680,7 @@ CULTURE = {  # region -> building kit
     "tear": "tairen", "toman-head": "toman-head", "aiel-waste": "aiel", "shara": "sharan", "seanchan": "seanchan", "seanchan-north": "seanchan", "seanchan-south": "seanchan",
     "sea-folk-islands": "seafolk", "aile-somera": "seafolk", "aile-jafar": "seafolk", "aile-dashar": "seafolk", "great-blight": "shadow", "blasted-lands": "shadow",
 }
-CULTURE_OF = {"mist-camp": "shienaran", "bethal-camp": "two-rivers", "abila-camp": "two-rivers", "brytan-camp": "two-rivers", "jehannah-road-camp": "two-rivers", "sword-arm-camp": "two-rivers", "rebel-siege-camp": "tar-valon", "rebel-snow-camp": "tar-valon", "rebel-lake": "murandian", "salidar-camp": "tar-valon", "raens-camp": "tuathaan", "two-rivers-camp": "tuathaan", "almizar-camps": "tuathaan", "ebou-dar-camps": "tuathaan", "mayene": "mayener", "shadar-logoth": "aridhol", "tremalking": "seafolk", "qaim": "seafolk", "cindaking": "seafolk", "far-madding": "generic", "manetheren-city": "generic", "londaren-cor": "generic"}
+CULTURE_OF = {"mist-camp": "shienaran", "bethal-camp": "two-rivers", "abila-camp": "two-rivers", "brytan-camp": "two-rivers", "jehannah-road-camp": "two-rivers", "sword-arm-camp": "two-rivers", "malden-camp": "aiel", "malden-windmills": "altaran", "rebel-siege-camp": "tar-valon", "rebel-snow-camp": "tar-valon", "rebel-lake": "murandian", "salidar-camp": "tar-valon", "raens-camp": "tuathaan", "two-rivers-camp": "tuathaan", "almizar-camps": "tuathaan", "ebou-dar-camps": "tuathaan", "mayene": "mayener", "shadar-logoth": "aridhol", "tremalking": "seafolk", "qaim": "seafolk", "cindaking": "seafolk", "far-madding": "generic", "manetheren-city": "generic", "londaren-cor": "generic"}
 LANDMARK = {"white-tower": "white-tower", "tar-valon": "tar-valon", "dragonmount": "dragonmount", "stone-of-tear": "stone-of-tear", "whitebridge": "white-bridge", "shayol-ghul": "shayol-ghul",
             "tower-of-ghenjei": "tower-of-ghenjei"}
 
@@ -834,6 +836,12 @@ FILLS = {
     ],
     "sword-arm-camp": [
         ("How many tents there are, where each people has its own, and how high the hill is.", "The book gives the arm, the stream, the hill on the western side and a city's worth of people. We show some of the tents.", None),
+    ],
+    "malden-camp": [
+        ("How many tents there are, where the lanes run, and which side of the town Sevanna's tent is on.", "The books give the number of people and how far the tents reach. They mention crooked muddy streets and draw none of them. We show some tens of thousands of tents.", None),
+    ],
+    "malden-windmills": [
+        ("How high the ridges and the arches are, what the mills do, and how many of them are on the nearer ridge.", "The books give four mills on the ridge where the aqueduct can be opened, some more on the one before it, and a lake five miles from the town. We have the mills pumping from wells.", None),
     ],
     "rebel-siege-camp": [
         ("Where each tent, walkway and wagon is, how far the camp reaches, and how many tents the army has.", "The books tell of tents of every kind round the Hall's pavilion, of each Ajah keeping together, and of horses and wagons in rings about them. They draw no plan.", None),

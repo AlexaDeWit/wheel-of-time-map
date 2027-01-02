@@ -73,6 +73,10 @@ export const LONE: Readonly<Record<string, Lone>> = {
   'rebel-snow-camp': { radius: 1500, stands: [], visit: 'Stand among the tents' },
   'rebel-lake': { radius: 2700, stands: [], visit: 'Stand by the lake' },
   'salidar-camp': { radius: 1700, stands: [], visit: 'Stand by the fires' },
+  // Tents for more than a mile round the walls of Malden, and the aqueduct that comes down to the town from the east. Both are in
+  // malden.ts, and both measure from the middle of the town. `open` is small, as farms were there before the Shaido came.
+  'malden-camp': { radius: 7800, from: [2340, -900], open: 300, stands: [], visit: 'Stand by the red tent' },
+  'malden-windmills': { radius: 14_600, from: [-3220, 2720], open: 300, stands: [], visit: 'Stand by the windmills' },
   // The clearing in the Green Man's garden, with a hill north of it that ends in a cliff. All of it is in green-mans-garden.ts.
   'eye-of-the-world': { radius: 950, stands: [], visit: 'Stand before the arch' },
   // Nobody in the books comes to one. Their gates look away from the Blight, which lies north.
