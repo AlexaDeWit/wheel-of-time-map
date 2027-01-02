@@ -14,6 +14,7 @@ Write `src/people/folk/<id>.ts`, one file for each people. It is found by itself
 - `skin` and `hair` list dyes. One that is named twice is twice as common.
 - Each look has a `build`, a height, the `moves` that suit it (the first is its pose for pictures), dyes for its slots `a` to `f`, and `wear`, which dresses it from the skin out.
 - A people needs a man, a woman, somebody old and a child. `weight` says how common a look is in a street, 0 keeps it out of them for somebody who is only found indoors, and `where` keeps it to towns or to cities. Somebody must walk and somebody stand in a village too. Then name the people in `DRESS` in `src/layers/townsfolk/who.ts`, or its streets stay empty. A city that dresses unlike its land, as Ebou Dar does, goes in `OWN` there.
+- The household of one great building can be a file of its own, such as `white-tower.ts`. Give every look in it `weight: 0`, and leave it out of `DRESS`.
 - `says` tells readers where each detail comes from: `book('…', 'TDR 48')`, `inferred('…', 'why', 'TDR 48')` or `guess('…', 'why')`, in your own words. Say what one person wears as one person's, not as the whole people's. Have somebody who didn't write it check every line against the novels. The first ten peoples had 38 lines or garments wrong or too strong.
 
 The garments are the methods of `Tailor` in `tailor.ts`. Three things to know:
