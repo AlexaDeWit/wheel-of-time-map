@@ -2,6 +2,7 @@
 import type { Ctx, Place, XY } from '../contracts';
 import { footprints, isBlocked, standingSpot, type Spot } from '../layers/settlements/footprint';
 import { CAMPS } from '../layers/settlements/camps';
+import { LONE } from '../layers/settlements/lone-places';
 import { isTown } from '../layers/settlements/size';
 import { isNamed } from '../story/changes';
 import { story } from '../story/date';
@@ -104,7 +105,7 @@ export class Landing {
     const { rig } = this, aim = rig.isSky(0, 0) ? rig.pos : rig.grip(0, 0).p;
     return this.townNear(aim, clamp(rig.clear * 0.5, 1, 400))?.pos ?? aim;
   }
-  private townNear(p: XY, miles: number, fits: (t: Place) => boolean = (t) => TOWNS.has(t.type) || (t.id in CAMPS && isNamed(t.id, story.now))): Place | null {
+  private townNear(p: XY, miles: number, fits: (t: Place) => boolean = (t) => TOWNS.has(t.type) || (t.id in CAMPS && isNamed(t.id, story.now)) || !!LONE[t.id]?.visit): Place | null {
     let best: Place | null = null, rank = Infinity;
     for (const t of this.ctx.world.places) {
       if (!fits(t)) continue;

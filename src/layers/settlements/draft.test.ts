@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Ctx, Line, Place } from '../../contracts';
 import { Biome } from '../../contracts';
 import { Draughtsman, type TownNumbers, type TownOrder } from './draft';
-import { carryOut, inOne } from './orders';
+import { carryOut, inOne, packed } from './orders';
 import { AT, PART, RISES } from './stock';
 import { settingOf, survey } from './site';
 
@@ -39,6 +39,13 @@ describe('drafts of towns', () => {
     expect(buffer.byteLength).toBe(0);
     expect(town.districts.length).toBeGreaterThan(10);
     expect(sent).toEqual(town);
+  });
+  it('bring their shapes apart from the numbers, as those are kept when the town is gone', () => {
+    const town = all(new Draughtsman().town(order())), [copy, buffers] = packed(town), shapes = Object.values(copy.shapes!);
+    expect(shapes.length).toBeGreaterThan(0);
+    for (const { fine } of shapes) expect(fine.at.buffer).toBe(buffers[1]);
+    for (const { far } of copy.districts) expect(far.data.buffer).toBe(buffers[0]);
+    expect(copy).toEqual(town);
   });
   it('can be taken up by another who has not laid out the town', () => {
     const known = new Map([[1, order()]]), first = new Draughtsman(), town = all(carryOut(first, { town: order() })) as TownNumbers;
