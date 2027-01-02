@@ -503,13 +503,14 @@ export class Rig {
       if (within || this.hold < AFOOT) this.stride(vx * dt, vy * dt); else { const was = this.pos; this.pace = null; this.go(vx * dt, vy * dt); this.keepIn(was); }
       // Ride over the land at a steady height, looking a second ahead so that hills lift the camera gently.
       const at = (t: number) => this.groundFt([this.pos[0] + vx * t, this.pos[1] + vy * t]);
-      const ground = this.shown(within ? at(0) : Math.max(at(0), at(0.5), at(1))); // a floor is level, and stairs are short
+      const under = this.cave(this.pos) !== null, far = under ? 0.25 : 1;
+      const ground = this.shown(within ? at(0) : Math.max(at(0), at(far / 2), at(far))); // a floor is level, and stairs are short
       const was = this.hold;
       // On foot, looking up is no reason to take off, but one may sink the last few feet.
       const next = free ? was + (v.climb + Math.min(0, v.ahead * Math.sin(this.pitch * RAD))) * pace * dt : scaled(was, v.climb * CLIMB * dt);
       this.hold = clamp(next, MIN_CLEAR, within ? Math.max(MIN_CLEAR, quarters!.top - ground) : CEILING);
       if (v.climb && !free) this.lean(was, this.hold);
-      this.y = base + (ground - base) * ease(dt, within ? 0.1 : 0.6) + this.hold;
+      this.y = base + (ground - base) * ease(dt, within ? 0.1 : under ? 0.25 : 0.6) + this.hold;
       if (this.y >= CEILING) this.hold = Math.min(this.hold, CEILING - ground);
     }
     this.stayAboveGround(dt);

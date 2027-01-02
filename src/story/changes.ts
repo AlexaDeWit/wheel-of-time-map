@@ -289,6 +289,9 @@ export const SUBJECTS: Record<string, Subject> = {
     { from: at('EotW', 53), is: 'fallen', what: 'With the Green Man dead his garden is dying. By morning the trees are all but bare, and their leaves lie almost knee-deep. Only the oak has kept half of its own, and the flowers round its foot are fresh, for Loial has sung to it.', basis: 'book', src: book('EotW', 53) },
     { from: at('TGH', 0), is: 'lost', what: 'The Blight has closed over the Green Man’s garden. His oak is still green, with a ring of grass and flowers at its foot.', basis: 'inferred', why: 'The travellers see the Blight where the garden was as soon as they are over the hill, and Loial has made the oak safe from it. No one in the books comes back to look.', src: book('EotW', 53) },
   ] },
+  'eye-pool': { place: 'eye-of-the-world', turns: [
+    { from: at('EotW', 52), is: 'empty', what: 'The pool under the Green Man’s hill is empty. A column of crystal is left in the middle, and steps lead to it.', basis: 'book', why: 'How deep the pool is, and which way the steps run, is a guess.', src: book('EotW', 52) },
+  ] },
 
   // ---------- Elsewhere in the Westlands
   'dumais-wells': { place: 'dumais-wells', turns: [
