@@ -87,7 +87,7 @@ describe('woods', () => {
   });
   it('are written down with what they rest on', () => {
     const file = 'world/skeleton/regions.json', ids: string[] = existsSync(file) ? [...readFileSync(file, 'utf8').matchAll(/"id":\s*"([^"]+)"/g)].map((m) => m[1]) : [];
-    ids.push('stedding', 'abandoned-stedding'); // made by steddingWoods()
+    ids.push('stedding', 'abandoned-stedding', 'eye-of-the-world'); // made by steddingWoods() and gardenWood()
     for (const [id, r] of Object.entries(woods.regions)) {
       expect(ids, id).toContain(id);
       expect(Object.keys(r.trees).filter((s) => !(SPECIES as readonly string[]).includes(s)), id).toEqual([]);

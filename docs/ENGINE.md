@@ -87,7 +87,7 @@ One rule for every layer: **whatever changes in view changes gradually, and no f
 Two things shape the land after the bake, and both may depend on the date.
 
 - **A hole** is one line in `src/core/hollows.ts`. It opens when its place is `gone`.
-- **Anything else** is a `Form` in `src/core/reshape/`. Its `shape()` gets the height at a point, in feet from the middle of the place, with the state that the place is in, and answers with the height that it should have. It may also name a lake, which fills and drains by itself. `rhuidean.ts` there is the example: a valley, its mountains, and what the story does to both. Add yours to `FORMS`, and its subject to `src/story/changes.ts`.
+- **Anything else** is a `Form` in `src/core/reshape/`. Its `shape()` gets the height at a point, in feet from the middle of the place, with the state that the place is in, and answers with the height that it should have, and if you like with the kind of ground and how much of it is wood. It may also name a lake, which fills and drains by itself. `rhuidean.ts` there is the example: a valley, its mountains, and what the story does to both. Add yours to `FORMS`, and its subject to `src/story/changes.ts`.
 
 Each form stands alone in the country round it, so bring its height back to the land's own before `reach` ends. The baking of the roads knows nothing of forms yet. None has a road within 30 miles. Should one come near, give `tools/roads/ground.ts` the forms as they stand at the opening, and count them in the name of each tile. The bake loads `index.ts` and the forms all the same, so a new form bakes the world again, and its file goes in both cache keys of `.github/workflows/check.yml`. A test tells you if you forget. `dated.ts` is kept apart so that a new chapter in the story doesn't.
 
@@ -329,6 +329,7 @@ The books give its look in EotW 48 and 49, TGS 22, the epilogue of ToM and AMoL 
 - `src/trees/` and the vegetation layer have its two kinds of tree.
 - `storm.ts` in the same layer hangs the storm over Shayol Ghul. It sets `uStorm` and `uFlash`, two more style uniforms, and draws lightning that strikes upward (LoC prologue, AMoL 37). One strike comes every few seconds and dies away softly. Keep it so: fast flashes can harm people. How far the gloom reaches is ours.
 - `lurker.ts` there is what rolls over in the Thousand Lakes after dusk (EotW 48). It picks a spot near the viewer only while it is under water, so it always rises and sinks. Its size and how often it shows itself are ours.
+- `garden.ts` there keeps all of this out of the Green Man's garden while he lives: no plant of the Blight, no reek, and butterflies that follow the viewer about. The garden's land is a form, `src/core/reshape/eye-of-the-world.ts`, whose `trees` says how much of it is wood. What stands in it is `src/layers/settlements/green-mans-garden.ts`, from the kit `green-man`, and its own trees and flowers are under `eye-of-the-world` in `world/trees.json` and `world/undergrowth.json`. How it changes in EotW 51, 53 and after is the subject `green-mans-garden` in `changes.ts`.
 - `src/landmarks/shayol-ghul/` is the mountain with Thakan'dar, its valley, to the east. Every height and width is ours.
 
 ## Kits of building parts

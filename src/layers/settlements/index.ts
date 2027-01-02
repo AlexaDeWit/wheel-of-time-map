@@ -181,7 +181,7 @@ function* layOut(t: TownState): Generator<boolean, void> {
   t.pos = [t.place.pos[0] + shift[0] / FEET_PER_MILE, t.place.pos[1] - shift[1] / FEET_PER_MILE];
   // The country round a town that moved to its bank makes way for it.
   if (!t.country && Math.hypot(was[0] - t.pos[0], was[1] - t.pos[1]) > 0.02) for (const s of squares.values()) if (Math.hypot(s.pos[0] - t.pos[0], s.pos[1] - t.pos[1]) < (t.R * 3 + COUNTRY + 9000) / FEET_PER_MILE) { abandon(s); s.stale = true; }
-  if (!t.port) setFootprint(t.place.id, { pos: t.pos, houses: built / FEET_PER_MILE, fields: t.reach / FEET_PER_MILE, toward, ...(spots && { spots: spots.map((s) => ({ x: s.x / FEET_PER_MILE, y: -s.z / FEET_PER_MILE, r: s.r / FEET_PER_MILE })) }) });
+  if (!t.port) setFootprint(t.place.id, { pos: t.pos, houses: built / FEET_PER_MILE, fields: t.reach / FEET_PER_MILE, toward, ...(spots && { spots: spots.map((s) => ({ x: s.x / FEET_PER_MILE, y: -s.z / FEET_PER_MILE, r: s.r / FEET_PER_MILE, ...(s.grassy && { grassy: true }) })) }) });
   const walkable = new Walkable(walk);
   const from = ([x, y]: XY): [number, number] => {
     const lap = ctx.world.meta.xMax - ctx.world.meta.xMin, far = x - t.pos[0];

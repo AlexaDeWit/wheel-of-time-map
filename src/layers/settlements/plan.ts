@@ -130,7 +130,7 @@ export interface Town {
   /** A place to stand that is better than any street. */
   stand?: P2;
   /** For a town in a wood: circles round all that stands there. Wild trees grow everywhere else in it. */
-  clear?: { x: number; z: number; r: number }[];
+  clear?: { x: number; z: number; r: number; /** Trees keep off it, but not grass and flowers. */ grassy?: boolean }[];
 }
 
 const TAU = Math.PI * 2, STOREY = 11;

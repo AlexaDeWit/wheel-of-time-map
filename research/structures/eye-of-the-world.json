@@ -1,0 +1,161 @@
+{
+ "title": "The Green Man’s garden, round the Eye of the World",
+ "structures": [
+  {
+   "id": "green-mans-garden",
+   "name": "The Green Man’s garden",
+   "kind": "garden",
+   "place": "eye-of-the-world",
+   "people": "westlands",
+   "where": "In the Blight, among the foothills below the Mountains of Dhoom.",
+   "looks": [
+    {
+     "about": "as told",
+     "what": "A tall arch of plain white stone opens in the side of a hill. Its keystone bears the old sign of the Aes Sedai, a circle parted by a winding line, with one half rough and the other smooth. Behind it a passage goes gently down to the Eye of the World.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "EotW",
+       "ch": 50
+      }
+     ]
+    },
+    {
+     "about": "as told",
+     "what": "The Green Man has the shape of a man and is made of vines and leaves, with grass for hair and hazelnuts for eyes. He stands as far over an Ogier as an Ogier does over people. A brown scar runs up his cheek and over his head.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "EotW",
+       "ch": 49
+      }
+     ]
+    },
+    {
+     "about": "as told",
+     "what": "Roses climb in among the apple blossom, and there is a sweetberry bush beside the arch.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "EotW",
+       "ch": 50
+      }
+     ]
+    },
+    {
+     "about": "as told",
+     "what": "Past the arch the land climbs through flowering bushes, ever steeper, to a hilltop that ends in a smooth drop of about a hundred feet.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "EotW",
+       "ch": 51
+      }
+     ]
+    },
+    {
+     "about": "made up by us",
+     "what": "How high the arch and the hill are, how wide the garden is, and where each tree and flower grows.",
+     "basis": "guess",
+     "src": [],
+     "why": "The book gives no measure for them."
+    }
+   ],
+   "make": {
+    "how": "one-off",
+    "unique": [
+     "white arch with its keystone",
+     "the Green Man",
+     "hill with a sheer back"
+    ]
+   },
+   "worth": 5,
+   "changes": [
+    {
+     "what": "The Green Man is killed, and an oak grows where he falls.",
+     "src": [
+      {
+       "book": "EotW",
+       "ch": 50
+      }
+     ]
+    },
+    {
+     "what": "The trees have dropped their leaves overnight.",
+     "src": [
+      {
+       "book": "EotW",
+       "ch": 53
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "green-mans-oak",
+   "name": "The Green Man’s oak",
+   "kind": "garden",
+   "place": "eye-of-the-world",
+   "people": "westlands",
+   "where": "In the clearing before the arch, where the Green Man fell.",
+   "looks": [
+    {
+     "about": "as told",
+     "what": "Where the Green Man fell an oak stands that looks five hundred years old. Its trunk is as big round as a house, and it fills half the clearing.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "EotW",
+       "ch": 50
+      },
+      {
+       "book": "EotW",
+       "ch": 52
+      }
+     ]
+    },
+    {
+     "about": "as told",
+     "what": "A ring of flowers and grass is left round its foot. Loial has sung to it, so that the Blight can’t have it.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "EotW",
+       "ch": 53
+      }
+     ]
+    },
+    {
+     "about": "as told",
+     "what": "Across the clearing gapes the blackened pit that Moiraine opened under Aginor. A heap of fungus and small plants is all there is of Balthamel.",
+     "basis": "book",
+     "src": [
+      {
+       "book": "EotW",
+       "ch": 50
+      },
+      {
+       "book": "EotW",
+       "ch": 52
+      }
+     ]
+    },
+    {
+     "about": "made up by us",
+     "what": "Where in the clearing each of them is.",
+     "basis": "guess",
+     "src": [],
+     "why": "The book only says what is there."
+    }
+   ],
+   "make": {
+    "how": "one-off",
+    "unique": [
+     "the oak on its web of roots",
+     "the burnt pit"
+    ]
+   },
+   "worth": 4
+  }
+ ]
+}

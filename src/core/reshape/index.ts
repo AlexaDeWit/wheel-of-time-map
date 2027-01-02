@@ -6,6 +6,7 @@
 import { FEET_PER_MILE } from '../../contracts';
 import type { State } from '../../story/when';
 import { tileSize, type TileId } from '../tiles';
+import { eyeOfTheWorld } from './eye-of-the-world';
 import { rhuidean } from './rhuidean';
 
 /** What a form is asked at one point, and answers in place. */
@@ -14,6 +15,8 @@ export interface Ground {
   ft: number;
   /** The kind of ground (Biome), or -1 to leave it. Set it only where the form alone makes the land. */
   biome: number;
+  /** What share of that ground is wood, 0 to 1. Without it nothing grows there. */
+  trees?: number;
 }
 export interface Form {
   /** Nothing farther than this from its middle is touched, in feet. */
@@ -31,7 +34,7 @@ export interface Basin {
   levelFt: number; bedFt: number;
   full(state: State): boolean;
 }
-export const FORMS: Record<string, Form> = { rhuidean };
+export const FORMS: Record<string, Form> = { rhuidean, 'eye-of-the-world': eyeOfTheWorld };
 
 /** A form on the map, in miles, as a worker can be told of it. */
 export interface Shaped { place: string; x: number; y: number; baseFt: number; state: State }

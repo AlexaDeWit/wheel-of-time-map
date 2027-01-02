@@ -173,6 +173,13 @@ export const SUBJECTS: Record<string, Subject> = {
     { from: at('ToM', 48), is: 'clean', what: 'The great plaza of Rhuidean has been swept clean. Families have cleared much of the rubble out of the streets round it too, though a large part of the city still shows its scars.', basis: 'book', src: book('ToM', 48) },
   ] },
 
+  // ---------- The garden in the Blight. The land follows this one too: src/core/reshape/eye-of-the-world.ts.
+  'green-mans-garden': { place: 'eye-of-the-world', turns: [
+    { from: at('EotW', 51), is: 'oak', what: 'The Green Man is gone. Where he fell an oak spreads over half the clearing, as thick as if it had been growing for five centuries, and not far from it a black pit smokes in the grass.', basis: 'book', why: 'Where in the clearing each of them is, is a guess.', src: book('EotW', 50, 52) },
+    { from: at('EotW', 53), is: 'fallen', what: 'With the Green Man dead his garden is dying. The trees have dropped their leaves overnight, and they lie almost knee-deep. Only the oak has kept half of its own, and the flowers round its foot are fresh, for Loial has sung to it.', basis: 'book', src: book('EotW', 53) },
+    { from: at('TGH', 0), is: 'lost', what: 'The Blight has closed over the Green Man’s garden. His oak is still green, in a ring of grass not much wider than its own shade.', basis: 'inferred', why: 'The travelers see the Blight where the garden was as soon as they are over the hill, and Loial has made the oak safe from it. No one in the books comes back to look.', src: book('EotW', 53) },
+  ] },
+
   // ---------- Elsewhere in the Westlands
   'dumais-wells': { place: 'dumais-wells', turns: [
     { from: at('LoC', 55), is: 'battle', what: 'Aes Sedai have drawn up their wagons round the copse at Dumai’s Wells, and the Shaido come at them from every side. Many of the wagons are burning, and outside their ring the ground has been torn open.', basis: 'book', why: 'How many wagons there are, and which of them burn, is a guess.', src: book('LoC', 55) },

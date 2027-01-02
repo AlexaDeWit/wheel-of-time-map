@@ -11,6 +11,7 @@ import { stateOf } from '../../story/changes';
 import { digPit } from './dig';
 import { standing } from './dress';
 import { dumaisWells } from './fields-of-battle';
+import { greenMansGarden } from './green-mans-garden';
 import { LONE } from './lone-places';
 import type { Builder, P2 } from './plan';
 import { hashText } from './random';
@@ -32,13 +33,14 @@ const only = (p: Placed) => p.shape !== 'strip' && !/:wild-door/.test(p.shape);
 const sunk = (parts: readonly Placed[], deep: number) => parts.filter((p) => !p.shape.startsWith('tree-')).map((p) => ({ ...p, up: p.up - deep }));
 
 /** Where somebody lands, and the ground that the wood keeps clear of, if not all of it. */
-export interface Found { stand: P2; clear?: { x: number; z: number; r: number }[] }
+export interface Found { stand: P2; clear?: { x: number; z: number; r: number; /** Trees keep off it, but not grass and flowers. */ grassy?: boolean }[] }
 
 /** Trees and low green things don't wait to be near: they are what a clearing looks like from above. */
 export function* lone(b: Builder, place: string): Generator<void, Found> {
   const { stands, radius, left, dig } = LONE[place], clear: Found['clear'] = [], open = dig && (!dig.after || stateOf(dig.after, b.set.now) === 'gone');
   if (place === 'river-kings') return yield* kings(b);
   if (place === 'dumais-wells') return yield* dumaisWells(b);
+  if (place === 'eye-of-the-world') return yield* greenMansGarden(b);
   for (const [k, [id, x, z, turn]] of stands.entries()) {
     yield;
     const again = k > 0 && id === stands[0][0];
