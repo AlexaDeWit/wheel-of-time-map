@@ -9,7 +9,7 @@ import { boxOf } from './grown';
 import type { Part, Town } from './plan';
 
 /** A way through a town, or the strip of green along one. */
-export interface Lane { pts: P2[]; width: number; way: Way; /** Lies over every road. */ over?: boolean; /** Trodden ground where nothing grows: no yard or bed reaches over it. */ worn?: boolean; /** Burned over: nothing but ashes. */ ash?: boolean; /** How light its stones are. */ stone?: number; /** The quarter whose paving it has. */ quarter?: Quarter }
+export interface Lane { pts: P2[]; width: number; way: Way; /** Lies over every road. */ over?: boolean; /** Trodden ground where nothing grows: no yard or bed reaches over it. */ worn?: boolean; /** Burned over: nothing but ashes. */ ash?: boolean; /** Too few use it for anyone to be seen there. */ lonely?: boolean; /** How light its stones are. */ stone?: number; /** The quarter whose paving it has. */ quarter?: Quarter }
 
 /** Patches of bare earth lie over the grass, and have no corners. */
 const LIES: ReadonlyMap<Mat, { way: Way; patch?: true }> = new Map([

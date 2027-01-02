@@ -68,7 +68,8 @@ export function* foregate(b: Builder, kit: Kit, look: Look, half: number, is: St
   const all = yield* clear([...spokes, ...lanes.map((s) => ({ ...s, quarter: 'outer' as const }))], plots);
   for (const s of all) for (const [x, z, turn] of walk(s.pts, () => 20)) b.ground.take(x, z, 20, s.width * 0.9, turn);
   for (const s of all) b.lane(s.pts, s.width + 120, Way.Trodden, false, whole ? 'worn' : 'ash');
-  if (!whole) for (const s of all) b.lane(s.pts, s.width, Way.Dirt);
+  // Between the fire and the huts few have any reason to leave the roads from the gates.
+  if (!whole) for (const s of all) { b.lane(s.pts, s.width, Way.Dirt); if (is === 'burnt' && s.width < 38) b.lanes.at(-1)!.lonely = true; }
 
   // Houses shoulder to shoulder, none of them quite in line.
   const people: Kit = { ...kit, dress: kit.dress && { ...kit.dress, quarter: 'outer', houses: undefined, bodies: undefined, roofs: undefined } }, chance = seeded(hashText('huts')), camp = (q: number, r: number) => q + (r - q) * chance();

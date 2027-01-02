@@ -6,6 +6,7 @@ import { at } from '../../story/when';
 import { Use } from './basics';
 import { closeUp, floorOf } from './close';
 import { planTown, type Setting, type Town } from './plan';
+import { walkOf } from './spot';
 
 const place = { id: 'cairhien-city', name: 'Cairhien', type: 'city', culture: 'cairhienin', importance: 5, status: 'inhabited', region: null, pos: [0, 0] } as unknown as Place;
 const river = (x: number) => x < -11_250 && x > -13_050, set: Setting = { roads: [0.3, 2, 4.4], blocked: river, shore: { angle: Math.PI, distance: 11_250 } };
@@ -55,6 +56,11 @@ describe('the Foregate', () => {
     expect(shelters(huts).filter((p) => !outside(p))).toEqual([]);
     expect(huts.homes.filter((h) => outside(h) && !h.was?.ash)).toEqual([]);
     expect(ash.streets.filter((s) => s.pts.some(([x, z]) => outside({ x, z })))).toEqual([]); // nobody sells anything there
+  });
+  it('is all but empty until the huts go up', () => {
+    const ways = (t: Town) => { const w = walkOf(t).ways; let feet = 0; for (let i = 0; i < w.length; i += 5) if (outside({ x: w[i], z: w[i + 1] })) feet += Math.hypot(w[i + 2] - w[i], w[i + 3] - w[i + 1]); return feet; };
+    expect(ways(ash)).toBeLessThan(ways(huts) * 0.1);
+    expect(ways(ash)).toBeGreaterThan(0);
   });
   it('loses its fences and sheds in the fire', () => {
     const sheds = (t: Town) => { const some = t.homes.filter(outside).slice(0, 60), steps = closeUp(t, some, floorOf([]), { x0: -1e5, z0: -1e5, x1: 1e5, z1: 1e5 }); for (;;) { const s = steps.next(); if (s.done) return s.value.filter((p) => p.shape === 'body' && p.mat === 'wood' && p.h === 8).length; } };
