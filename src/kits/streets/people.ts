@@ -30,6 +30,8 @@ export interface Ways {
   cloth: readonly (readonly [Dye, Dye])[];
   /** How a bucket comes up in its towns, repeated to weight it. A roof keeps the snow out, if it doesn't say. Villages have poles too: see settlements/commons.ts. */
   wells?: readonly ThingName[];
+  /** Do they bury their dead with nothing set up over them? */
+  bare?: true;
   /** The stone that benches, troughs and fountains are cut from. */
   stone: Dye;
   says: readonly Say[];
@@ -142,7 +144,7 @@ export const WAYS = {
     says: [book('Lugard is dirty. Many of its broad streets are not paved, all are dusty, and wagons have left their ruts.', ['TFoH', 11]), guess('Those that are paved are in poor repair.', 'The same chapter shows its walls falling down, and a king whom few obey.')],
   },
   kandori: {
-    paved: { village: null, outer: null, city: st('sett', S.GRAY, 0.15, { kerb: true }), inner: st('block', S.PALE, 0.05, { kerb: true }) }, trade: [...MARKET, 'sedan'], home: HOME, lamps: 60, cloth: [[S.RED, S.BLUE], [S.GREEN, S.OCHRE], [S.BLUE, S.LINEN]], stone: S.PALE,
+    bare: true, paved: { village: null, outer: null, city: st('sett', S.GRAY, 0.15, { kerb: true }), inner: st('block', S.PALE, 0.05, { kerb: true }) }, trade: [...MARKET, 'sedan'], home: HOME, lamps: 60, cloth: [[S.RED, S.BLUE], [S.GREEN, S.OCHRE], [S.BLUE, S.LINEN]], stone: S.PALE,
     says: [
       book('Canluum and Chachin are paved with stone, and the Visitor’s Yard of Chachin’s palace is smooth.', ['NS', 15], ['NS', 22]),
       book('Armed lamplighters go round Canluum at night so that no lamp goes out.', ['NS', 19]),
@@ -150,7 +152,7 @@ export const WAYS = {
     ],
   },
   shienaran: {
-    paved: { village: null, outer: st('fist', S.GRAY, 0.3), city: st('fist', S.GRAY, 0.2, { kerb: true }), inner: st('block', S.GRAY, 0.2) }, trade: ['stall', 'sacks', 'barrels', 'blades', 'pots'], home: ['firewood', 'firewood', 'bench', 'trough'], lamps: 45, cloth: [[S.LINEN, S.LINEN], [S.LINEN, S.OCHRE]], stone: S.GRAY,
+    bare: true, paved: { village: null, outer: st('fist', S.GRAY, 0.3), city: st('fist', S.GRAY, 0.2, { kerb: true }), inner: st('block', S.GRAY, 0.2) }, trade: ['stall', 'sacks', 'barrels', 'blades', 'pots'], home: ['firewood', 'firewood', 'bench', 'trough'], lamps: 45, cloth: [[S.LINEN, S.LINEN], [S.LINEN, S.OCHRE]], stone: S.GRAY,
     says: [
       book('Fal Dara has streets paved with stone, a first court of big blocks and a yard of rough ones.', ['EotW', 46], ['TGH', 3], ['TGH', 9]),
       book('By law the streets are lit all night, so that no shadow is left for a Myrddraal.', ['TGH', 3]),
@@ -158,11 +160,11 @@ export const WAYS = {
     ],
   },
   arafellin: {
-    paved: { village: null, outer: null, city: st('fan', S.GRAY, 0.15, { kerb: true }), inner: st('block', S.PALE, 0.05, { kerb: true }) }, trade: MARKET, home: HOME, lamps: 50, cloth: [[S.RED, S.LINEN], [S.LINEN, S.BLUE]], stone: S.PALE,
+    bare: true, paved: { village: null, outer: null, city: st('fan', S.GRAY, 0.15, { kerb: true }), inner: st('block', S.PALE, 0.05, { kerb: true }) }, trade: MARKET, home: HOME, lamps: 50, cloth: [[S.RED, S.LINEN], [S.LINEN, S.BLUE]], stone: S.PALE,
     says: [guess('Small cut stones in waves, with many lamps.', 'No street in Arafel is described. The lamps follow the law against shadows in the lands beside it.')],
   },
   saldaean: {
-    paved: { village: null, outer: null, city: st('cobble', S.GRAY, 0.4), inner: st('sett', S.GRAY, 0.2, { kerb: true }) }, trade: ['stall', 'sacks', 'hay', 'blades', 'cloth'], home: ['rail', 'trough', 'hitch', 'firewood'], lamps: 50, cloth: [[S.RED, S.OCHRE], [S.LINEN, S.RED]], stone: S.GRAY,
+    bare: true, paved: { village: null, outer: null, city: st('cobble', S.GRAY, 0.4), inner: st('sett', S.GRAY, 0.2, { kerb: true }) }, trade: ['stall', 'sacks', 'hay', 'blades', 'cloth'], home: ['rail', 'trough', 'hitch', 'firewood'], lamps: 50, cloth: [[S.RED, S.OCHRE], [S.LINEN, S.RED]], stone: S.GRAY,
     says: [book('Maradon is cobbled, up to the foot of its walls. Its streets are narrow and wind in odd ways.', ['ToM', 24], ['ToM', 28], ['ToM', 32]), guess('Rails and troughs for horses all along.', 'Saldaeans are known for their horsemen. The books show none of these in the street.')],
   },
   'far-madding': {
