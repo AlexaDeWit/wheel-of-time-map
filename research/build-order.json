@@ -1,6 +1,6 @@
 {
   "kits": [
-    {"people": "altaran", "value": 389,
+    {"people": "altaran", "value": 418,
      "new_parts": ["plaster", "brick", "rubble", "ashlar", "timber", "flat-roof", "tiles", "thatch", "slates", "arch", "door", "double-door", "window-arched", "shutters", "screen", "balcony", "steps", "column", "well", "awning", "canal-steps", "lantern", "stone-wall"],
      "have": [],
      "buildings": [
@@ -18,6 +18,7 @@
        {"id": "salidar-house", "value": 10, "unique": 0},
        {"id": "yearly-brawl", "value": 10, "unique": 0},
        {"id": "chelsaine-palace", "value": 9, "unique": 0},
+       {"id": "mol-hara", "value": 17, "unique": 1},
        {"id": "ebou-dar-palace", "value": 8, "unique": 0},
        {"id": "golden-barge-inn", "value": 8, "unique": 0},
        {"id": "jurador-salt-house", "value": 8, "unique": 0},
@@ -30,12 +31,14 @@
        {"id": "ebou-dar-shop", "value": 10, "unique": 1},
        {"id": "malden-fortress", "value": 10, "unique": 1},
        {"id": "moldine-gate", "value": 9, "unique": 1},
+       {"id": "circuit-of-heaven", "value": 8, "unique": 1},
        {"id": "marriage-knife", "value": 4, "unique": 0},
        {"id": "queens-glory", "value": 4, "unique": 0},
        {"id": "southern-hoop", "value": 4, "unique": 0},
        {"id": "stranded-goose", "value": 4, "unique": 0},
        {"id": "twelve-salt-wells", "value": 4, "unique": 0},
        {"id": "kins-farm", "value": 6, "unique": 1},
+       {"id": "circuit-of-the-sun", "value": 4, "unique": 1},
        {"id": "ebou-dar-shop-bridge", "value": 8, "unique": 3},
        {"id": "golden-ducks", "value": 2, "unique": 0},
        {"id": "old-sheep", "value": 2, "unique": 0},
