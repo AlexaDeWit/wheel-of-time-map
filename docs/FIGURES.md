@@ -1,0 +1,57 @@
+# People
+
+Small, true-size people in each land's dress, for the map's streets. They stand in a gallery of their own, `people.html`, and not yet on the map. Code in `src/people/`, colors in `src/styles/<id>/cloth.ts`. Nobody is a named character or a likeness, and dress comes from the novels, never from the TV series.
+
+## Look at them
+
+Run `npm run build`, then `node tools/gallery/look.mjs OUT --page people tear/all`. Items are `<people>/all`, `<people>/street`, `<people>/<look>`, `moves/<frame>` and `crowd/500`, `2000` or `5000`. `--level 1` or `2` shows a plainer degree of detail from close by: always look at all three.
+
+## Add a people
+
+Write `src/people/folk/<id>.ts`, one file for each people. It is found by itself.
+
+- `people` is the id of its record in `research/peoples/`.
+- `skin` and `hair` list dyes. One that is named twice is twice as common.
+- Each look has a `build`, a height, the `moves` that suit it (the first is its pose for pictures), dyes for its slots `a` to `f`, and `wear`, which dresses it from the skin out.
+- A people needs a man, a woman, somebody old and a child. `weight` says how common a look is in a street.
+- `says` tells readers where each detail comes from: `book('…', 'TDR 48')`, `inferred('…', 'why', 'TDR 48')` or `guess('…', 'why')`, in your own words. Say what one person wears as one person's, not as the whole people's. Have somebody who didn't write it check every line against the novels. The first ten peoples had 38 lines or garments wrong or too strong.
+
+The garments are the methods of `Tailor` in `tailor.ts`. Three things to know:
+
+- Call `breeches` before boots, coats and long shirts, which then make room for them.
+- Heights are shares of a grown man's: knee 0.28, hip 0.53, waist 0.61, shoulder 0.81. They fit any frame.
+- All cloth round the trunk shares one grid of columns and rows, so that no layer shows through the next. Use `wrap` for a new garment.
+
+## Movements
+
+`moves.ts` has thirteen: stand, talk, listen, walk, carry, shoulder, staff, guard, sit, squat, hoe, hammer, ride. Each is a stance for each moment of a round. `human.ts` turns a stance into bones, and keeps the feet where they are put. Hands hold what they carry by two bones, `tool` and `load`, and skirts and cloaks have bones of their own. For somebody who sits or rides, `seatOf` gives the height of the seat.
+
+## Put them somewhere
+
+```ts
+const crowd = new Crowd(ctx, style, await clothOf(style.id), humanBones());
+crowd.at.set(x, y, z);                       // miles
+crowd.model(modelOf(folk, look));            // once for each look
+const who = crowd.add({ ...somebody(folk, look, seed, 'walk'), x, z, yaw });   // feet from crowd.at; keep its own y, which stands it on its clogs
+who.z += speedOf(look, who, 'walk') * dt;    // feet don't slide at this speed
+crowd.update(camera, dt);                    // each frame
+```
+
+`Crowd` knows nothing of human bones. It takes any table that `bake` in `rig.ts` makes, so animals can use it. Don't export anything named `then` from a module: it can't be imported lazily then.
+
+## What they cost
+
+The graphics card bends the figures, so a walker costs the page a few numbers a frame. A look is at most 9,000 triangles close by, 2,400 across a street and 500 from afar, and the tests hold it to that. Half of the looks are below 6,100, 1,400 and 300.
+
+| In view, high tier | Triangles | Draw calls | Page's own work |
+| --- | --- | --- | --- |
+| 472 people of ten lands | 0.70 million | 115 | 0.6 ms |
+| 2,822 people of ten lands | 1.60 million | 168 | 1.7 ms |
+
+These were measured at 1280 by 800 without a graphics card, so they say nothing of frame rates. One town's people are a tenth of the looks, and so of the draw calls: 50 people in a street of Cairhien took 17.
+
+## Left out
+
+- Seanchan *damane* and *da'covale*, whom the Seanchan hold as property.
+- Faces that differ by people: Saldaean eyes and noses, for one.
+- Horses, which are made with the animals. Riders sit on a trestle until then.

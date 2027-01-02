@@ -1,12 +1,13 @@
 // Pictures of the building gallery, in dist/. Run npm run build first. See docs/KITS.md.
 //   node tools/gallery/look.mjs OUT two-rivers/winespring-inn [--back 60] [--yaw 30] [--pitch 10] [--at 0,8,20] [--tier high] [--size 1280x800] [--ruin buried] [--panel]
+//   --page people takes them of people.html, and --level 0, 1 or 2 shows one degree of detail from any distance: two-rivers/all, two-rivers/street or two-rivers/farmer. See docs/FIGURES.md.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { launch, picture } from '../browser.mjs';
 import { serve } from '../smoothness/serve.mjs';
 
-const o = { type: 'string' }, { values: a, positionals: [out, ...ids] } = parseArgs({ allowPositionals: true, options: { back: o, yaw: o, pitch: o, at: o, tier: { ...o, default: 'high' }, size: { ...o, default: '1280x800' }, ruin: o, panel: { type: 'boolean' } } });
+const o = { type: 'string' }, { values: a, positionals: [out, ...ids] } = parseArgs({ allowPositionals: true, options: { back: o, yaw: o, pitch: o, at: o, tier: { ...o, default: 'high' }, size: { ...o, default: '1280x800' }, ruin: o, level: o, page: { ...o, default: 'gallery' }, panel: { type: 'boolean' } } });
 mkdirSync(out, { recursive: true });
 const [width, height] = a.size.split('x').map(Number), server = await serve('dist'), browser = await launch();
 let bad = 0;
@@ -21,7 +22,7 @@ try {
     window.requestAnimationFrame = (f) => { drawn().then(() => raf(f)); return 0; };
     Object.defineProperty(document, 'hidden', { get: () => true });
   });
-  await page.goto(`${server.url}gallery.html?tier=${a.tier}&item=${ids[0]}`);
+  await page.goto(`${server.url}${a.page}.html?tier=${a.tier}&item=${ids[0]}${a.level ? `&level=${a.level}` : ''}`);
   await page.waitForFunction(() => window.__gallery, null, { timeout: 90_000 });
   for (const id of ids) {
     const views = Math.max(1, ...['back', 'yaw', 'pitch', 'at'].map((k) => a[k]?.split(k === 'at' ? ';' : ',').length ?? 1));
