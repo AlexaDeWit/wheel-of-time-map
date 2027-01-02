@@ -17,7 +17,7 @@ import { begun, nameless, type Fate } from '../../kits/aiel/palaces';
 import { BROWN, CRYSTAL, DEEP, GOLD, GREEN, IRON, LINEN, MARBLE, RED, ROCK } from '../../kits/aiel/mats';
 import { kitOf } from '../../kits/found';
 import { Raise } from '../../kits/format';
-import { Way } from '../../core/ways';
+import { paving, Rim, Way } from '../../core/ways';
 import { hash } from '../../core/noise';
 import { stateOf } from '../../story/changes';
 import { standing } from './dress';
@@ -53,13 +53,15 @@ const riftAway = (x: number, z: number) => Math.min(...RIFT.slice(1).map((p, i) 
 /** Chance of its own for everything that has a name here, so that no change in one thing moves another. */
 const raise = (what: string) => Raise.from('aiel', kit.parts, common, hashText(`rhuidean ${what}`));
 
+/** Its paving. That the stones are so large is ours. */
+const STREET = paving({ light: 0.9, kind: 'broad', rim: Rim.Kerb }), FLOOR = paving({ light: 0.8, kind: 'block', rim: Rim.Field }), PALE = paving({ light: 0.95, kind: 'broad', rim: Rim.Field });
 export function* rhuidean(b: Builder): Generator<void, { streets: Street[]; stand: P2 }> {
   const { now } = b.set, lake = stateOf('rhuidean', now) !== 'fog', settled = stateOf('rhuidean-folk', now) === 'as-drawn', wet = stateOf('rhuidean-fountains', now) === 'as-drawn', healed = lake && stateOf('avendesora', now) === 'as-drawn', plaza = stateOf('rhuidean-plaza', now);
   const dry = (x: number, z: number) => !b.set.blocked(x, z), apart = (x: number, z: number, room: number) => !lake || riftAway(x, z) > room;
 
   // ---------- The streets, and the paving that lies under everything
-  const streets: Street[] = [], street = (pts: P2[], width: number) => { streets.push({ pts, width, canal: false, way: Way.Paved, stone: 0.9 }); b.lanes.push({ pts, width: STRIP * (width / BROAD), way: Way.Dirt, over: true }); for (const [x, z, turn] of walk(pts, () => 60)) b.ground.take(x, z, 64, width + 16, turn); };
-  b.lanes.push({ pts: [[-4, 0], [4, 0]], width: R * 1.87, way: Way.Paved, stone: 0.8 }, { pts: [[-4, 0], [4, 0]], width: PLAZA * 2, way: Way.Paved, stone: 0.95 });
+  const streets: Street[] = [], street = (pts: P2[], width: number) => { streets.push({ pts, width, canal: false, way: Way.Paved, stone: STREET }); b.lanes.push({ pts, width: STRIP * (width / BROAD), way: Way.Dirt, over: true }); for (const [x, z, turn] of walk(pts, () => 60)) b.ground.take(x, z, 64, width + 16, turn); };
+  b.lanes.push({ pts: [[-4, 0], [4, 0]], width: R * 1.87, way: Way.Paved, stone: FLOOR }, { pts: [[-4, 0], [4, 0]], width: PLAZA * 2, way: Way.Paved, stone: PALE });
   b.ground.take(0, 0, PLAZA * 1.5, PLAZA * 1.5, 0);
   for (let i = 0; i < 72; i++) b.ground.take(...on((i / 72) * TAU, PLAZA * 0.86), PLAZA * 0.3, PLAZA * 0.3, (i / 72) * TAU);
   const outward = (a: number, from: number) => Array.from({ length: 9 }, (_, i) => on(a, from + ((edge(a) + 60 - from) * i) / 8));

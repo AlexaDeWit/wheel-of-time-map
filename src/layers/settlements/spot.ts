@@ -26,8 +26,6 @@ export interface Walk {
   stand?: readonly [number, number];
   /** Five for each stretch of its streets and paths: both ends, and the width. One that begins where the last one ends goes on from it. */
   ways: Float32Array<ArrayBuffer>;
-  /** For each of those, 1 where laying.ts lays stones, on which people stand a little higher. */
-  stony: Uint8Array<ArrayBuffer>;
   /** Outside towns, three for each house: the middle of its front wall, and the way that looks. */
   doors: Float32Array<ArrayBuffer>;
   /** Five for each thing that somebody sells from: x, z, the way its front looks, the feet it stands above the ground, and its depth. */
@@ -77,18 +75,18 @@ export function* walkSteps(town: Town): Generator<void, Walk> {
   each((cell, n) => { held[next[cell]++] = n; });
   yield;
   // The same curves that paint.ts draws.
-  const ways: number[] = [], stony: number[] = [], doors: number[] = [];
+  const ways: number[] = [], doors: number[] = [];
   // Nobody walks on a stream or a pond, nor along the bare bank that is drawn beneath it.
   const wet = new Set(town.lanes.filter((l) => l.way === Way.Water).map((l) => String(l.pts)));
   for (const st of [...town.streets.filter((s) => !s.canal), ...town.lanes.filter((l) => l.way !== Way.Grass && !l.ash && !l.lonely && !wet.has(String(l.pts)))]) {
     if (++n % 20 === 0) yield;
     let run: XY[] = [];
-    const end = () => { const out: number[] = []; if (run.length > 1) thinned(run, st.width, 0, out, town.radius > 3000 ? st.width * 0.1 : undefined); for (let i = 0; i < out.length; i += 6) { ways.push(out[i], out[i + 1], out[i + 2], out[i + 3], st.width); stony.push('stone' in st && st.stone !== undefined ? 1 : 0); } run = []; };
+    const end = () => { const out: number[] = []; if (run.length > 1) thinned(run, st.width, 0, out, town.radius > 3000 ? st.width * 0.1 : undefined); for (let i = 0; i < out.length; i += 6) ways.push(out[i], out[i + 1], out[i + 2], out[i + 3], st.width); run = []; };
     for (const p of rounded(st.pts)) if (town.blocked(p[0], p[1]) || town.floored?.(p[0], p[1]) === false) end(); else run.push(p);
     end();
   }
   if (!town.urban) for (const h of town.homes) if (!h.was) doors.push(h.x - (h.d / 2) * Math.sin(h.turn), h.z + (h.d / 2) * Math.cos(h.turn), h.turn);
-  return { solid, grid: [i0, j0, wide, deep], from, held, open: new Float32Array(open), stand: town.stand, ways: new Float32Array(ways), stony: new Uint8Array(stony), doors: new Float32Array(doors) };
+  return { solid, grid: [i0, j0, wide, deep], from, held, open: new Float32Array(open), stand: town.stand, ways: new Float32Array(ways), doors: new Float32Array(doors) };
 }
 
 export class Walkable {

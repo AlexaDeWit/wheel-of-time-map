@@ -1,11 +1,14 @@
-// That the stones and the things on a town's streets lie where they should: on the streets, clear of houses and of each other.
+// That the paving and the things on a town's streets lie where they should: on the streets, clear of houses and of each other.
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { Place } from '../../contracts';
-import { Way } from '../../core/ways';
+import { hillsOf, riseFt } from '../../core/hills';
+import { COURSES, Way } from '../../core/ways';
 import { THINGS, type Thing } from '../../kits/streets/things';
-import { boxes, keepers, laySteps, paves, reached, stonesOfDistrict, thingsIn } from './laying';
+import { runs } from './paint';
+import { boxes, keepers, laySteps, thingsIn } from './laying';
 import { madeOf, stonesIn } from './paved';
-import { planTown, type Part, type Setting } from './plan';
+import { planTown, type Setting } from './plan';
 import { Walkable, walkOf } from './spot';
 import { atStall, onBench, type Walker } from '../townsfolk/rounds';
 
@@ -14,28 +17,13 @@ const place = (o: Partial<Place>) => ({ id: 'somewhere', name: 'Somewhere', type
 const open: Setting = { roads: [0, 2.5], blocked: (x, z) => x < -700 && z > 400 };
 const made = (p: Place) => { const town = planTown(p, open), houses = new Walkable(walkOf(town)); return { town, houses, laying: all(laySteps(p, town, (x, z, r) => houses.solid(x, z, r)))! }; };
 const ALL = { x0: -5000, z0: -5000, x1: 5000, z1: 5000 };
-const key = (p: Part) => `${p.shape} ${p.x.toFixed(3)} ${p.z.toFixed(3)}`;
 
 describe.each([['baerlon', 'town', 'andoran'], ['falme', 'town', 'toman-head'], ['darein', 'village', 'tar-valon'], ['fal-dara', 'fortress', 'shienaran']])('the streets of %s', (id, type, culture) => {
-  const p = place({ id, type: type as Place['type'], culture }), { town, houses, laying } = made(p), stones = all(stonesOfDistrict(laying, ALL, town)), beds = stones.filter((s) => !/:(kerb|drain|weeds)$/.test(s.shape));
-  const paved = laying.stretches.filter((s) => s.stones);
-  it('have stones, on paved ground and on dry land alone', () => {
-    expect(beds.length).toBeGreaterThan(300);
-    expect(beds.filter((b) => open.blocked(b.x, b.z)).map(key)).toEqual([]);
-    expect(beds.filter((b) => !laying.squares.some((q) => Math.hypot(q.x - b.x, q.z - b.z) < (q.w + q.d) / 2) && !paved.some((s) => s.way.off(b.x, b.z) < s.width / 2)).map(key)).toEqual([]);
-    for (const s of town.streets) expect(s.way === Way.Paved, `${s.width}`).toBe(!!stonesIn(p, s));
-  });
-  it('have hardly a bed that lies on another', () => {
-    let over = 0;
-    const by = [...beds].sort((a, b) => a.x - b.x);
-    for (let i = 0; i < by.length; i++) for (let j = i + 1; j < by.length && by[j].x - by[i].x < 4; j++) if (Math.hypot(by[i].x - by[j].x, by[i].z - by[j].z) < Math.min(by[i].w, by[i].d, by[j].w, by[j].d) * 0.45) over++;
-    expect(over / beds.length).toBeLessThan(0.004);
-  });
-  it('are the same however the town is cut up', () => {
-    const cut = [[-5000, 0], [0, 5000]].flatMap(([x0, x1]) => [[-5000, 130], [130, 5000]].flatMap(([z0, z1]) => all(stonesOfDistrict(laying, { x0, z0, x1, z1 }, town)))).map(key).sort();
-    expect(cut).toEqual(stones.map(key).sort());
-    expect(paves(laying, ALL)).toBe(true);
-    expect(paves(laying, { x0: 9000, z0: 9000, x1: 9900, z1: 9900 })).toBe(false);
+  const p = place({ id, type: type as Place['type'], culture }), { town, houses, laying } = made(p);
+  it('have the stones that are known of their people, as paint and never as parts', () => {
+    expect(town.streets.some((s) => s.way === Way.Paved)).toBe(true);
+    for (const s of town.streets) { const stones = stonesIn(p, s); expect(s.way === Way.Paved, `${s.width}`).toBe(!!stones); if (stones) expect(COURSES[(s.stone! >> 6) & 15]).toBe(stones.kind); }
+    expect(all(thingsIn(laying, ALL)).filter((q) => COURSES.some((c) => q.shape.includes(`:${c}-`))).map((q) => q.shape)).toEqual([]);
   });
   it('have things along them, clear of houses, and room in the middle', () => {
     expect(laying.things.length).toBeGreaterThan(30);
@@ -59,21 +47,6 @@ describe.each([['baerlon', 'town', 'andoran'], ['falme', 'town', 'toman-head'], 
   });
 });
 
-describe('the great avenues of Caemlyn', () => {
-  const { town, laying } = (() => { const p = place({ id: 'caemlyn', type: 'city' }), town = planTown(p, { roads: [0, 1.57, 3.14, -1.57], blocked: () => false }); return { town, laying: all(laySteps(p, town, () => false))! }; })();
-  const beds = all(stonesOfDistrict(laying, { x0: -900, z0: -900, x1: 900, z1: 900 }, town)).filter((s) => !/:(kerb|drain|weeds)$/.test(s.shape)), planted = laying.stretches.filter((s) => s.street.open);
-  it('leave the strip for the trees in their middle free of stones, up to where they meet', () => {
-    expect(planted.length).toBeGreaterThan(3);
-    for (const b of beds) for (const s of planted) if (s.way.off(b.x, b.z) < s.street.open! / 2 && Math.min(...[s.way.at(0), s.way.at(s.way.length)].map((e) => Math.hypot(e.x - b.x, e.z - b.z))) > s.street.open! / 2) expect(laying.stretches.some((o) => o !== s && o.width > s.width && o.way.off(b.x, b.z) < o.width / 2), key(b)).toBe(true);
-  });
-  it('have stones all over where they meet and where they part', () => {
-    const by = new Set(beds.map((b) => `${Math.floor(b.x / 20)} ${Math.floor(b.z / 20)}`)), near = (x: number, z: number) => [-1, 0, 1].some((i) => [-1, 0, 1].some((j) => by.has(`${Math.floor(x / 20) + i} ${Math.floor(z / 20) + j}`)));
-    const bare: string[] = [];
-    for (let x = -850; x <= 850; x += 17) for (let z = -850; z <= 850; z += 17) { const on = planted.filter((s) => s.way.off(x, z) < s.width / 2 - 8); if (on.length && on.every((s) => s.way.off(x, z) > s.street.open! / 2 + 8 || on.length > 2) && !near(x, z)) bare.push(`${x} ${z}`); }
-    expect(bare).toEqual([]);
-  });
-});
-
 describe('the markets of Abila and Tear', () => {
   const at = (o: Partial<Place>) => { const p = place(o), town = planTown(p, { roads: [0, 1.57, 3.14, -1.57], blocked: () => false }); return { town, laying: all(laySteps(p, town, () => false))! }; };
   const tear = at({ id: 'tear-city', type: 'city', culture: 'tairen' }), abila = at({ id: 'abila', culture: 'altaran' });
@@ -86,20 +59,36 @@ describe('the markets of Abila and Tear', () => {
       near.forEach((a, i) => { for (let j = i + 1; j < near.length && near[j].x - a.x < 3; j++) expect(Math.hypot(near[j].x - a.x, near[j].z - a.z), `${a.name} ${near[j].name}`).toBeGreaterThan(Math.min((THINGS[a.name] as Thing).deep, (THINGS[near[j].name] as Thing).deep) * 0.5); });
     }
   });
-  it('reach every corner of a great square that nobody sells in, and show the pattern in its paving', () => {
-    const p = place({ id: 'tar-valon', type: 'city', culture: 'tar-valon' }), town = planTown(p, { roads: [0, 2.5], blocked: () => false }), laying = all(laySteps(p, { ...town, streets: [] }, () => false))!, bare = laying.squares.filter((q) => q.bare !== undefined), asked = new Set<string>();
-    reached(laying, 275, (x, z) => asked.add(`${Math.floor(x / 1100)}/${Math.floor(z / 1100)}`));
+  it('leave a great square alone that nobody sells in, and show the pattern in its paving', () => {
+    const p = place({ id: 'tar-valon', type: 'city', culture: 'tar-valon' }), town = planTown(p, { roads: [0, 2.5], blocked: () => false }), laying = all(laySteps(p, { ...town, streets: [] }, () => false))!, bare = laying.squares.filter((q) => q.bare !== undefined);
     expect(bare.length).toBe(5);
-    for (const { x, z, w, d } of bare) for (const u of [-0.49, 0, 0.49]) for (const v of [-0.49, 0, 0.49]) expect(asked).toContain(`${Math.floor((x + u * w) / 1100)}/${Math.floor((z + v * d) / 1100)}`);
     expect(laying.things.filter((t) => bare.some((q) => Math.abs(q.x - t.x) < q.w / 2 && Math.abs(q.z - t.z) < q.d / 2))).toEqual([]);
-    const shades = all(stonesOfDistrict(laying, { x0: 300, z0: 300, x1: 900, z1: 900 }, town)).map((s) => s.shade), dark = shades.filter((s) => s < 0.5).length;
-    expect(dark).toBeGreaterThan(40);
-    expect(dark).toBeLessThan(shades.length * 0.25);
+    expect(town.lanes.filter((l) => l.over && l.stone !== undefined && l.stone >> 10 < 25).length).toBeGreaterThan(8);
+  });
+  it('have great blocks on the avenues of Tar Valon, and stones on both sides up to the houses', () => {
+    const { town } = at({ id: 'tar-valon', type: 'city', culture: 'tar-valon' }), avenues = town.lanes.filter((l) => l.worn && l.width > 90);
+    expect(avenues.length).toBeGreaterThan(8);
+    expect(avenues.filter((l) => l.way !== Way.Paved || l.stone === undefined)).toEqual([]);
+    for (const l of avenues) expect(runs(town, l.pts).length, String(l.pts)).toBe(1); // one that starts out in the river is never painted
   });
   it('stand on stones inside the walls of Tear, with mud outside', () => {
     const paved = tear.town.streets.filter((s) => s.way === Way.Paved), dirt = tear.town.streets.filter((s) => s.way === Way.Dirt), out = (s: { pts: readonly (readonly [number, number])[] }) => Math.hypot(...s.pts[s.pts.length >> 1]);
     expect(Math.min(paved.length, dirt.length)).toBeGreaterThan(5);
     expect(Math.max(...paved.map(out))).toBeLessThan(tear.town.radius * 0.75);
+  });
+});
+
+describe('courts and squares round a great building', () => {
+  const PLACES = JSON.parse(readFileSync('world/skeleton/places.json', 'utf8')) as Place[];
+  it.each(['caemlyn', 'far-madding', 'star-juggler-village'])('lie on the land of %s and not in the air over its hill', (id) => {
+    const { parts, details, lanes } = planTown(PLACES.find((p) => p.id === id)!, { roads: [0, 1.57, 3.14, -1.57], blocked: () => false }), land = (x: number, z: number) => riseFt(hillsOf(id), x, z), adrift: string[] = [];
+    for (const p of [...parts, ...details]) {
+      if (!p.root || p.h > 1.5 || p.up > 1 || p.w * p.d < 600) continue;
+      const c = Math.cos(p.turn), s = Math.sin(p.turn);
+      for (const [u, v] of [[-0.5, -0.5], [0.5, -0.5], [0.5, 0.5], [-0.5, 0.5]]) { const off = land(p.x + u * p.w * c - v * p.d * s, p.z + u * p.w * s + v * p.d * c) - land(p.root.x, p.root.z); if (Math.abs(off) > 1.5) adrift.push(`${p.shape} ${p.x | 0} ${p.z | 0} ${off.toFixed(1)}`); }
+    }
+    expect(adrift).toEqual([]);
+    expect(lanes.some((l) => l.lonely && l.over && l.way === Way.Paved && l.stone !== undefined)).toBe(true);
   });
 });
 

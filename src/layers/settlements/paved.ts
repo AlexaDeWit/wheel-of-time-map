@@ -5,7 +5,7 @@
 // Baerlon have flagstones and its others are mud (EotW 15), and in Aringill the main streets are paved (TDR 40). So a town that
 // the books say nothing of has stones on its broad streets and dirt in its lanes, which is inferred.
 import type { Place } from '../../contracts';
-import { Way } from '../../core/ways';
+import { Cut, paving, Rim, Way } from '../../core/ways';
 import type { Quarter } from '../../kits/format';
 import type { Stones } from '../../kits/streets/lay';
 import { stonesOf, WAYS, type People } from '../../kits/streets/people';
@@ -67,14 +67,14 @@ export function quarterOf({ id, type }: Pick<Place, 'id' | 'type'>, width: numbe
 }
 /** What a town's squares are paved with is what its broadest street would be. */
 export const SQUARE: Pick<Street, 'width' | 'quarter' | 'canal'> = { width: 99, canal: false, quarter: 'city' };
-/** How light stones look beside the palest there are, by what they are cut from. */
+/** How light stones look beside the palest there are, by what they are cut from. The ground's shader draws them from what toldOf() says. */
 const LIGHT: Record<string, number> = { whitestone: 0.95, [YELLOW[0]]: 0.55 };
-export const lightOf = (stones: Stones | null): number | undefined => (stones ? Math.min(0.95, (stones.shade ?? 1) * (LIGHT[stones.mat] ?? 1)) : undefined);
+export const toldOf = (stones: Stones | null): number | undefined => stones ? paving({ kind: stones.kind, wear: stones.wear ?? 0.2, light: Math.min(0.95, (stones.shade ?? 1) * (LIGHT[stones.mat] ?? 1)), cut: stones.mat === 'whitestone' ? Cut.White : stones.mat === YELLOW[0] ? Cut.Yellow : Cut.Gray, rim: stones.kerb ? Rim.Kerb : stones.drain ? Rim.Drain : Rim.None }) : undefined;
 /** Says of each street what it is made of, where its plan doesn't. */
 export function madeOf(place: Where, streets: readonly Street[], inner: (x: number, z: number) => boolean = () => false): Street[] {
   const middle = ({ pts }: Street) => pts[pts.length >> 1], edge = place.id in EDGE ? EDGE[place.id] * Math.max(...streets.map((s) => Math.hypot(...middle(s)))) : Infinity;
   return streets.map((s) => {
     const [x, z] = middle(s), quarter = s.quarter ?? quarterOf(place, s.width, inner(x, z)), stones = s.width < BROAD && Math.hypot(x, z) > edge ? null : stonesIn(place, { ...s, quarter });
-    return s.canal ? s : { ...s, quarter, way: s.way ?? (stones ? Way.Paved : Way.Dirt), stone: s.stone ?? lightOf(stones) };
+    return s.canal ? s : { ...s, quarter, way: s.way ?? (stones ? Way.Paved : Way.Dirt), stone: s.stone ?? toldOf(stones) };
   });
 }

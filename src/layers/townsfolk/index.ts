@@ -76,8 +76,6 @@ function townOf(on: Streets): Town | null {
   const dress = folkOf(on.place, story.now);
   return dress ? { on, dress, now: story.now, met: metAt(on), held: heldAt(on.place.id, story.now), size: sizeOf(on.place), x: 0, z: 0, plan: null, making: null } : null;
 }
-/** How high the stones of a street stand out of the ground, in feet: see standing() in kits/streets/street.ts. */
-const STONES = 0.15;
 /** What makes a group: a stretch of street, a door, a stall, a bench, a fire, somebody on guard or a gathering. A cell holds numbers that say which, and the
  *  groups themselves from when somebody comes near: a great city has tens of thousands. */
 type Cells = Map<string, number[] | Group[]>;
@@ -93,10 +91,10 @@ function groupsAt({ cells, group }: Plan, key: string): Group[] {
 }
 /** Sorts a town's people into cells, some at a time. */
 function* planOf(t: Town): Generator<void, Plan> {
-  const cells = new Map<string, number[]>(), { walkable } = t.on, { ways, stony, doors, stalls, benches, posts } = walkable.walk, seed = hashText(t.on.place.id), few = fullness(t.on.place), much = t.on.place.id in CAMPS ? { main: CAMPED, lane: CAMPED, door: 0 } : CROWD[t.size], solid = (x: number, z: number, room: number) => walkable.solid(x, z, room);
+  const cells = new Map<string, number[]>(), { walkable } = t.on, { ways, doors, stalls, benches, posts } = walkable.walk, seed = hashText(t.on.place.id), few = fullness(t.on.place), much = t.on.place.id in CAMPS ? { main: CAMPED, lane: CAMPED, door: 0 } : CROWD[t.size], solid = (x: number, z: number, room: number) => walkable.solid(x, z, room);
   let n = 0;
   const put = (x: number, z: number, which: number) => { const key = `${Math.floor(x / CELL)}/${Math.floor(z / CELL)}`, c = cells.get(key); if (c) c.push(which); else cells.set(key, [which]); return ++n % 500 === 0; };
-  const streets = yield* stretchSteps(ways, seed, stony), fires = ways.length ? circlesOf(t.on.place.id) : [];
+  const streets = yield* stretchSteps(ways, seed), fires = ways.length ? circlesOf(t.on.place.id) : [];
   for (const [k, s] of streets.entries()) if (put(s.x, s.z, k * SORTS)) yield;
   if (much.door) for (let i = 0; i < doors.length; i += 3) if (put(doors[i], doors[i + 1], i * SORTS + 1)) yield;
   if (stalls) for (let i = 0; i < stalls.length; i += 5) if (put(stalls[i], stalls[i + 1], i * SORTS + 2)) yield;
@@ -109,7 +107,7 @@ function* planOf(t: Town): Generator<void, Plan> {
   return { cells, group(which) {
     const i = Math.floor(which / SORTS);
     switch (which % SORTS) {
-      case 0: { const s = streets[i]; return make(s.x, s.z, () => peopled(s, few * (s.width >= MAIN ? much.main * Math.min(2.2, Math.max(1, s.width / 45)) : much.lane), solid), s.stony ? STONES : 0); }
+      case 0: { const s = streets[i]; return make(s.x, s.z, () => peopled(s, few * (s.width >= MAIN ? much.main * Math.min(2.2, Math.max(1, s.width / 45)) : much.lane), solid)); }
       case 1: { const [x, z, turn] = doors.subarray(i, i + 3); return make(x, z, () => atDoor(x, z, turn, (seed + i * 7919) >>> 0, much.door, solid)); }
       case 2: { const [x, z, turn, up, deep] = stalls!.subarray(i, i + 5); return make(x, z, () => atStall(x, z, turn, deep, (seed + i * 6271) >>> 0, solid), up); }
       case 3: { const [x, z, turn, up] = benches!.subarray(i, i + 4); return make(x, z, () => onBench(x, z, turn, (seed + i * 5443) >>> 0), up); }

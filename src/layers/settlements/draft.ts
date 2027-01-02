@@ -6,7 +6,7 @@ import { statusOf } from '../../story/towns';
 import { FEET_PER_MILE, type Place } from '../../contracts';
 import { blocks, loose } from './blocks';
 import { closeUp, floorSteps, type Cell, type Floored } from './close';
-import { boxes, keepers, laySteps, paves, reached, stonesOfDistrict, thingsIn, type Laying } from './laying';
+import { boxes, keepers, laySteps, thingsIn, type Laying } from './laying';
 import { countrySteps, type Spot } from './country';
 import { sector, SECTORS } from './footprint';
 import { isGround, paintSteps } from './paint';
@@ -25,7 +25,7 @@ import type { When } from '../../story/when';
 /** What is asked for. A town goes by the number in `key`, a new one each time it is laid out. */
 export interface TownOrder { key: number; place: Place; site: Site; /** The map's date. */ now?: When; /** From so far off that no house shows, nor the smaller blocks: they stay here. */ distant?: boolean }
 /** `wet` are `n` by `n` points of the district's square, 1 where there is water now. Without it, the plan's own word holds. */
-export interface CloseOrder { key: number; district: number; /** Its paving instead: see laying.ts. */ stones?: true; wet?: { n: number; at: Uint8Array } }
+export interface CloseOrder { key: number; district: number; wet?: { n: number; at: Uint8Array } }
 
 /** Feet from the town's centre: the middle of a district, and half its side. */
 export interface Square { x: number; z: number; half: number }
@@ -35,8 +35,6 @@ export interface DistrictNumbers extends Square {
   amount: [number, number];
   /** Is there something that close() draws more finely? */
   lived: boolean;
-  /** Has it paving? */
-  paved: boolean;
 }
 /** `keys` and `mats` are what the numbers name: a shape with its material, and a material. */
 export interface Named { keys: string[]; mats: string[];
@@ -130,7 +128,7 @@ export class Draughtsman {
     for (const p of plan.parts) { if (++n % 2000 === 0) yield; const to = find(p.x, p.z, p.use === Use.Field ? size * 6 : size); if (isGround(p)) to.floor = true; else to.part.push(p); }
     for (const h of plan.homes) { if (++n % 2000 === 0) yield; find(h.x, h.z, size).homes.push(h); }
     for (const p of plan.details) { if (++n % 2000 === 0) yield; find(p.x, p.z, size).details.push(p); }
-    if (laying) reached(laying, size / 4, (x, z, thing) => { if (plan.blocked(x, z)) return; const c = find(x, z, size); if (thing) c.things = true; });
+    if (laying) for (const { x, z } of laying.things) if (!plan.blocked(x, z)) find(x, z, size).things = true;
     for (const { part, homes, details, floor, things, ...square } of by.values()) {
       yield;
       const rest = part.filter((p) => p.use === Use.House && !p.home).map((p): Part => ({ ...p, use: Use.Wall, order: 0 }));
@@ -142,17 +140,17 @@ export class Draughtsman {
       districts.push({ ...square, homes, rest });
       part.push(...more);
       const sent = distant ? part.filter((p) => p.use !== Use.House && p.use !== Use.Quarter) : part;
-      out.push({ ...square, far: yield* numberSteps(sent, this.keys, this.mats), houses, fields, ground, others, amount, lived: homes.length > 0 || details.length > 0 || !!things || (plan.urban && !!floor), paved: !!laying && square.half === size / 2 /* not the large ones, which hold fields alone */ && paves(laying, cellOf(square)) });
+      out.push({ ...square, far: yield* numberSteps(sent, this.keys, this.mats), houses, fields, ground, others, amount, lived: homes.length > 0 || details.length > 0 || !!things || (plan.urban && !!floor) });
     }
     return out;
   }
 
   /** One district of a town that has been laid out, as from its streets. */
-  *close({ key, district, stones, wet }: CloseOrder): Generator<void, CloseNumbers> {
+  *close({ key, district, wet }: CloseOrder): Generator<void, CloseNumbers> {
     const { plan, floored, laying, districts } = this.kept.get(key)!, { x, z, half, homes, rest } = districts[district];
     const cell = (v: number) => Math.min(wet!.n - 1, Math.max(0, Math.floor((v / half + 1) / 2 * wet!.n)));
     const town = wet ? { ...plan, blocked: (px: number, pz: number) => wet.at[cell(pz - z) * wet.n + cell(px - x)] === 1 || plan.blocked(px, pz) } : plan;
-    const square = cellOf({ x, z, half }), parts = stones ? yield* stonesOfDistrict(laying!, square, town) : [...yield* closeUp(town, homes, floored, square), ...(laying ? yield* thingsIn(laying, square) : []), ...rest.map((p) => ({ ...p }))];
+    const square = cellOf({ x, z, half }), parts = [...yield* closeUp(town, homes, floored, square), ...(laying ? yield* thingsIn(laying, square) : []), ...rest.map((p) => ({ ...p }))];
     yield;
     const stock = yield* numberSteps(parts, this.keys, this.mats);
     return { ...(yield* this.named([stock])), stock };

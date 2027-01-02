@@ -21,7 +21,7 @@ import { theTower, type Hall, type Hurt } from '../../kits/tar-valon/tower';
 import { MONUMENTS, ONE_OFFS, queen } from '../../kits/tar-valon/wonders';
 import { BRIDGES, GROVE, GROUNDS, inland, SHELLS, SQUARES, SQUARE_FT, TOWER_TURN } from '../../landmarks/white-tower/plan';
 import type { Species } from '../../trees/species';
-import { Way } from '../../core/ways';
+import { paving, Rim, Way } from '../../core/ways';
 import { stateOf } from '../../story/changes';
 import { GRASS, PAVING } from './kits';
 import { Use, type Builder, type P2 } from './plan';
@@ -72,6 +72,8 @@ const inRing = (x: number, z: number) => { let odd = false; for (let i = 0; i < 
 /** Ways and lawns lie here, where no house does. */
 export const green = (x: number, z: number) => Math.max(Math.abs(x), Math.abs(z - GROUNDS.z * MILE)) < HALF + BAND || Math.hypot((x / MILE - GROVE.x) / GROVE.rx, (z / MILE - GROVE.z) / GROVE.rz) < 1.1;
 
+/** The darker stone in the Great Square. */
+const RAYS = paving({ light: 0.34, kind: 'block', rim: Rim.Field });
 /** What a thing is seen from: its outline from so many feet of it, and never for more than `most`. */
 const far = (parts: Placed[], most: number, by = 4): Placed[] => parts.map((p) => (p.seen ? p : { ...p, seen: Math.max(41, Math.min(most, by * Math.sqrt(p.w * p.h), by * Math.sqrt(p.d * p.h))) }));
 /** What lies flat is as wide as it is deep. */
@@ -86,7 +88,7 @@ export function* towerGrounds(b: Builder): Generator<void, void> {
   const pave = (x0: number, z0: number, x1: number, z1: number, bare = 0) => { b.add('strip', PAVING, Use.Ground, (x0 + x1) / 2, (z0 + z1) / 2, 0, x1 - x0, 0.5, z1 - z0); b.parts[b.parts.length - 1].bare = bare; };
   const E = HALF + BAND; pave(-E, TOP - BAND, E, TOP); pave(-E, FOOT, E, FOOT + BAND); pave(-E, TOP, -HALF, FOOT); pave(HALF, TOP, E, FOOT); pave(-WING, -WING, HALF, FOOT, Q / 2);
   // Darker stone runs out from the stairs in seven rays, and in rings across them. All of that is a guess.
-  const inSquare = (x: number, z: number) => x < HALF - 60 && z < FOOT - 60 && x > -WING + 60 && z > -WING + 60, dark = (pts: P2[], width: number) => { let run: P2[] = []; for (const p of [...pts, null]) if (p && inSquare(...p)) run.push(p); else { if (run.length > 1) b.lanes.push({ pts: run, width, way: Way.Paved, over: true, stone: 0.3 }); run = []; } };
+  const inSquare = (x: number, z: number) => x < HALF - 60 && z < FOOT - 60 && x > -WING + 60 && z > -WING + 60, dark = (pts: P2[], width: number) => { let run: P2[] = []; for (const p of [...pts, null]) if (p && inSquare(...p)) run.push(p); else { if (run.length > 1) b.lanes.push({ pts: run, width, way: Way.Paved, over: true, stone: RAYS }); run = []; } };
   for (let i = 0; i < 7; i++) { const a = Q / 2 + (i - 3) * 0.26; dark(Array.from({ length: 24 }, (_, k): P2 => [(330 + k * 100) * Math.cos(a), (330 + k * 100) * Math.sin(a)]), 12); }
   for (const r of [420, 800, 1180, 1560, 1940]) dark(Array.from({ length: 49 }, (_, k): P2 => { const a = Q / 2 + (k / 48 - 0.5) * 2.2; return [r * Math.cos(a), r * Math.sin(a)]; }), r === 420 ? 34 : 16);
   for (const { pts, width, way } of PATHS) b.lane(pts, width, way, true);

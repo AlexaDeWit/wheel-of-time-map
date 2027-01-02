@@ -20,8 +20,10 @@ export interface Street {
   /** Keeps free some of its sides: feet along it. */
   but?: (s: number, side: -1 | 1) => boolean;
 }
-/** What the things along a street stand on: a little lower than the tops of its stones, so that none seems to hover. */
-export const standing = (stones: Stones | null) => (stones ? KINDS[stones.kind].rise * 0.8 : 0.04);
+/** Feet: the things along a town's street stand just clear of the ground. */
+export const UP = 0.04;
+/** What they stand on where the stones are models, as in the gallery: a little lower than the tops, so that none seems to hover. */
+export const standing = (stones: Stones | null) => (stones ? KINDS[stones.kind].rise * 0.8 : UP);
 
 /** Puts one thing down at a point, with its front turned to the line. It follows the ground under it. */
 export function at(b: Raise, name: ThingName, people: People, x: number, z: number, turn: number, y = 0) { (THINGS[name] as Thing).put(b.apart(x, z, turn).from(0, y, 0), WAYS[people]); }

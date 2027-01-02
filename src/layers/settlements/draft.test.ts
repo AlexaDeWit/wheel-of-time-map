@@ -3,7 +3,6 @@ import type { Ctx, Line, Place } from '../../contracts';
 import { Biome } from '../../contracts';
 import { Draughtsman, type TownNumbers, type TownOrder } from './draft';
 import { carryOut, inOne, packed } from './orders';
-import { AT, PART, RISES, useIn } from './stock';
 import { settingOf, survey } from './site';
 
 const city = { id: 'baerlon', name: 'Baerlon', type: 'town', region: null, pos: [0, 0], importance: 1, status: 'inhabited', culture: 'andoran' } as unknown as Place;
@@ -17,19 +16,6 @@ function all<T>(steps: Generator<unknown, T>): T { for (;;) { const s = steps.ne
 const order = (key = 1): TownOrder => ({ key, place: city, site: all(survey(ctx, [0, 0], 1500, [{ x: 100, z: 0, r: 50 }], true)).site });
 
 describe('drafts of towns', () => {
-  it('lay no stone on water that was not known when the town was laid out', () => {
-    const by = new Draughtsman(), town = all(by.town(order())), at = town.districts.findIndex((d) => d.paved && d.houses > 10), n = 24;
-    const ground = (wet?: Uint8Array) => { const { stock: { n: count, data } } = all(by.close({ key: 1, district: at, stones: true, wet: wet && { n, at: wet } })); let k = 0; for (let i = 0; i < count; i++) if (useIn(data[i * PART + AT.what]) === RISES) k++; return k; };
-    expect(ground(new Uint8Array(n * n))).toBe(ground());
-    expect(ground(new Uint8Array(n * n).fill(1))).toBeLessThan(ground() * 0.1);
-  });
-  it('lay each stone once, and not again for the large districts that hold fields', () => {
-    const by = new Draughtsman(), town = all(by.town({ ...order(), place: { ...city, id: 'caemlyn', type: 'city' } as Place })), paved = town.districts.filter((d) => d.paved);
-    expect(paved.length).toBeGreaterThan(5);
-    expect(new Set(paved.map((d) => d.half)).size).toBe(1);
-    expect(new Set(paved.map((d) => `${d.x} ${d.z}`)).size).toBe(paved.length);
-    expect(Math.max(...town.districts.map((d) => d.half))).toBeGreaterThan(paved[0].half);
-  });
   it('know the ground from a few samples of it', () => {
     const { blocked } = settingOf(order().site);
     expect([blocked(-1800, 0), blocked(1700, 0), blocked(100, 20), blocked(-600, 600)]).toEqual([true, true, true, false]);

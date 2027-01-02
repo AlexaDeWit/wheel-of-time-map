@@ -34,13 +34,13 @@ describe.each(Object.keys(KINDS) as Paving[])('%s', (kind) => {
   const k = KINDS[kind];
   it('has teeth at its sides that lock into any other bed of its kind, turned or not', () => {
     // Where a course starts at the left is where it ends at the right, and after half a turn as well.
-    const ends = (salt: number, state: State) => { const rows = new Map<number, [number, number]>(), deep = k.d / k.rows; for (const s of stones(k, salt, state)) { const z = (s.at[0][1] + s.at[2][1]) / 2 - ('swing' in k ? k.swing * Math.cos((((s.at[0][0] + s.at[1][0]) / 2) / k.w) * 2 * Math.PI) : 0), j = Math.round((z + k.d / 2) / deep - 0.5), r = rows.get(j) ?? [Infinity, -Infinity]; rows.set(j, [Math.min(r[0], s.at[0][0], s.at[3][0]), Math.max(r[1], s.at[1][0], s.at[2][0])]); } return rows; };
+    const ends = (salt: number, state: State) => { const rows = new Map<number, [number, number]>(), deep = k.d / k.rows; for (const s of stones(k, salt, state)) { const z = (s.at[0][1] + s.at[2][1]) / 2, j = Math.round((z + k.d / 2) / deep - 0.5), r = rows.get(j) ?? [Infinity, -Infinity]; rows.set(j, [Math.min(r[0], s.at[0][0], s.at[3][0]), Math.max(r[1], s.at[1][0], s.at[2][0])]); } return rows; };
     const [a, b] = [ends(1, 'whole'), ends(2, 'whole')];
     expect(a.size).toBe(k.rows);
     for (const [j, [, right]] of a) {
       const gap = (left: number) => left + k.w - right; // what lies between this course and the next bed's
       expect(gap(b.get(j)![0])).toBeGreaterThan(0); expect(gap(b.get(j)![0])).toBeLessThan(k.joint * 2.5 + 0.08);
-      if (!('swing' in k)) { const turned = -b.get(k.rows - 1 - j)![1]; expect(gap(turned)).toBeGreaterThan(0); expect(gap(turned)).toBeLessThan(k.joint * 2.5 + 0.08); }
+      const turned = -b.get(k.rows - 1 - j)![1]; expect(gap(turned)).toBeGreaterThan(0); expect(gap(turned)).toBeLessThan(k.joint * 2.5 + 0.08);
     }
   });
   it.each(Object.entries(LINES))('lies %s without a piece over another or outside the street', (_, line) => {
@@ -58,7 +58,7 @@ describe.each(Object.keys(KINDS) as Paving[])('%s', (kind) => {
   }, 20_000);
   it('covers a square without a gap', () => {
     const laid = field(raise(), 0, 0, 60, 45, of(kind)), area = laid.reduce((s, p) => s + Math.hypot(p[1][0] - p[0][0], p[1][1] - p[0][1]) * Math.hypot(p[3][0] - p[0][0], p[3][1] - p[0][1]), 0);
-    expect(worst(laid)).toBeLessThan(0.001); expect(area).toBeCloseTo(60 * ('swing' in k ? 43 : 45), 3); // waves reach a foot over both ends
+    expect(worst(laid)).toBeLessThan(0.001); expect(area).toBeCloseTo(60 * 45, 3);
   });
   it('has its foot under the ground and its top above it, so that nothing lies in the plane of the ground', () => {
     for (const state of ['whole', 'worn', 'broken'] as const) for (const s of stones(k, 3, state)) for (const h of s.high) expect(h).toBeGreaterThan(0.05);
