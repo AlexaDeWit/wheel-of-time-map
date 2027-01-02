@@ -31,6 +31,7 @@ export interface WorldMeta {
   equatorY: number;
   minZoom: 0; maxZoom: number;
   release: number;                     // goes up by one with every publish
+  page?: string;                       // the script of the page it was published with: see core/fresh
   tiles: Record<string, string>;       // "z/tx/ty" -> content hash, or a place in a pack once published:
                                        // read it with tileSource() in core/tiles. Depth differs by area and by spot
   /** Feet from valley floor to crest in low country, one byte of `unitFt` a point, `cell` miles apart from
