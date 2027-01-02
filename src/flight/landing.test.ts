@@ -105,13 +105,6 @@ describe('streets', () => {
     await play(rig, l, 6);
     expect(rig.clear).toBeCloseTo(MIN_CLEAR, 5);
   });
-  it('lets someone out of a house that is built round them', async () => {
-    const rig = rigAt([300, 0], MIN_CLEAR, isBlocked), l = new Landing({ world: { places } } as unknown as Ctx, rig);
-    await play(rig, l, 1);
-    setWays('hamlet', { blocked: (p) => from(p, [300, 0]) < 0.02, spot: ways.spot });
-    await play(rig, l, 2);
-    expect(from(rig.pos, [300, 0])).toBeGreaterThan(0.02);
-  });
   it('lets go when a hand takes over while waiting', async () => {
     const rig = rigAt([300, -1], 2), l = new Landing({ world: { places } } as unknown as Ctx, rig);
     let done = false;
@@ -246,11 +239,10 @@ describe('streets', () => {
     await trip;
     expect(Math.abs(Math.sin((rig.heading * Math.PI) / 180))).toBeGreaterThan(0.97);
   });
-  it('puts someone who came down through a roof into the street', async () => {
+  it('never moves anyone by itself who looks round inside a building', async () => {
     setWays('hamlet', { blocked: (p) => from(p, [300, 0]) < 0.02, spot: ways.spot });
-    const rig = rigAt([300, 0], MIN_CLEAR, isBlocked), l = new Landing({ world: { places } } as unknown as Ctx, rig);
-    await play(rig, l, 2);
-    expect(from(rig.pos, [300, 0])).toBeGreaterThan(0.02);
-    expect(from(rig.pos, [300, 0])).toBeLessThan(0.03);
+    const rig = rigAt([300, 0], 3 * MIN_CLEAR, isBlocked), l = new Landing({ world: { places } } as unknown as Ctx, rig), was = [...rig.pos, rig.y];
+    for (let i = 0; i < 120; i++) { const busy = i < 40; if (busy) rig.look(2, 0.5); l.update(1 / 60, !busy); rig.step(1 / 60, still); } // the right button goes up after 40 frames
+    expect([...rig.pos, rig.y]).toEqual(was);
   });
 });
