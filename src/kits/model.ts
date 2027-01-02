@@ -78,5 +78,13 @@ export class Model {
     for (let i = from, to = this.pos.length; i < to; i += 9) for (const k of [0, 6, 3]) { this.pos.push(this.pos[i + k], this.pos[i + k + 1], this.pos[i + k + 2]); this.shade.push(this.shade[(i + k) / 3] * back); }
     return this;
   }
+  /** What is truly round in what `draw` adds: `out` gives the direction that its skin faces at a point. Anything else has flat
+   *  faces. Only worth it for what shines, such as a ball of crystal, as on cloth nobody can tell. */
+  curved(out: (at: V) => V, draw: (m: this) => void): this { const from = this.pos.length; draw(this); this.curves.push({ from, to: this.pos.length, out }); return this; }
+  readonly curves: { from: number; to: number; out: (at: V) => V }[] = [];
+  /** A smooth ball round a point. */
+  ball(x: number, y: number, z: number, r: number, sides = 32, rows = 16): this {
+    return this.curved((p) => [p[0] - x, p[1] - y, p[2] - z], (m) => m.lathe(Array.from({ length: rows + 1 }, (_, i): [number, number] => [i % rows ? r * Math.sin((i / rows) * Math.PI) : 0, y - r * Math.cos((i / rows) * Math.PI)]), sides, undefined, x, z));
+  }
   get triangles(): number { return this.pos.length / 9; }
 }
