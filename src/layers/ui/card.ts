@@ -85,7 +85,7 @@ export function drawCard(ctx: Ctx, f: Feature, close: () => void): HTMLElement[]
       history.length > 0 && block('history', HEADINGS.history,
         h('p', { class: 'quiet' }, 'The books are silent here, so we made something up that fits, and took real places for a model.'), fillList(history)),
       guesses.length > 0 && block('guess', guesses.length > 1 ? 'Our own guesses' : HEADINGS.guess,
-        h('p', { class: 'quiet' }, 'The books are silent here too, and this is only what seems likely to us.'), fillList(guesses.map(why))),
+        h('p', { class: 'quiet' }, 'The books are silent here, and this is only what seems likely to us.'), fillList(guesses.map(why))),
       waysOfLife(f),
       place && h('p', { class: 'quiet' }, positionNote(place)),
       news.length > 0 && h('div', {}, h('h3', {}, 'What we have done here'), h('ul', {}, ...news.map((n) => h('li', {}, n.note))))),

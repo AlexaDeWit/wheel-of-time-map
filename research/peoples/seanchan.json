@@ -7,8 +7,8 @@
   "details": [
     {"about": "power", "what": "From the Crystal Throne in Seandar an Empress rules. Her children contend for it, and assassination is nothing unusual.", "basis": "book", "src": [{"book": "Companion"}]},
     {"about": "power", "what": "Everyone has an exact place, from the Blood at the top down to the da’covale, who are property. Yet there are some who are owned and still hold great power.", "basis": "book", "src": [{"book": "Companion"}, {"book": "WH", "ch": 14}]},
-    {"about": "dress", "what": "The Blood shave their scalps and lacquer their long nails, and the more of it is done the higher they stand.", "basis": "book", "src": [{"book": "TGH", "ch": 34}, {"book": "TPoD", "ch": 24}, {"book": "WH", "ch": 14}]},
-    {"about": "homes", "what": "In the rooms of the Blood there is little, and all of it is fine. There are painted screens, which fold.", "basis": "book", "src": [{"book": "TGH", "ch": 34}]},
+    {"about": "dress", "what": "The Blood shave their scalps and lacquer their long nails, and the more of both, the higher the rank.", "basis": "book", "src": [{"book": "TGH", "ch": 34}, {"book": "TPoD", "ch": 24}, {"book": "WH", "ch": 14}]},
+    {"about": "homes", "what": "The rooms of the Blood are bare, and what is in them is fine. There are painted folding screens.", "basis": "book", "src": [{"book": "TGH", "ch": 34}]},
     {"about": "customs", "what": "A woman who can channel is put on a leash, as damane, and struck out of her family’s records. The Seanchan don’t count her as a person.", "basis": "book", "src": [{"book": "TSR", "ch": "glossary"}, {"book": "Companion"}]},
     {"about": "customs", "what": "Their word for honour is sei’taer, which means “straight eyes”. Whoever has it can look anyone in the face.", "basis": "book", "src": [{"book": "Companion"}]},
     {"about": "feasts", "what": "The damane make Sky Lights, and to Seanchan eyes no fireworks are as fine.", "basis": "book", "src": [{"book": "Companion"}]},

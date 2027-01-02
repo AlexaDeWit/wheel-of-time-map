@@ -1,6 +1,6 @@
 // How Tar Valon builds where the Ogier did not, and one place where they did: the harbor quarter, the towns at the bridges,
-// Dorlan, and the farms. Also the bridges, their gates and the two harbors, in full detail (bridge.ts, harbors.ts). The map
-// still draws those, the walls and the Tower from src/landmarks/white-tower.
+// Dorlan, and the farms. Also the bridges, their gates and the two harbors (bridge.ts, harbors.ts), which the map stands in
+// settlements/shining-walls.ts. From far off src/landmarks/white-tower draws those, and it always draws the Tower.
 import type { CultureKit } from '../format';
 import { afloatParts, bridge, gate } from './bridge';
 import { bridgeParts } from './bridge-parts';

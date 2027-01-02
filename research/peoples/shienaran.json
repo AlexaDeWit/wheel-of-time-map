@@ -7,7 +7,7 @@
   "details": [
     {"about": "homes", "what": "The roofs are shingled and steep, and come down nearly to the ground, with the chimneys set at a slant, so that the snow slides off.", "basis": "book", "src": [{"book": "EotW", "ch": 46}, {"book": "TGH", "ch": 3}]},
     {"about": "town", "what": "Around Fal Dara a full mile is kept bare, and nothing can creep up to the wall unseen. Inside a town nobody may hide their face, and that is the law in all the Borderlands.", "basis": "book", "src": [{"book": "EotW", "ch": 46}, {"book": "NS", "ch": 15}, {"book": "Companion"}]},
-    {"about": "town", "what": "All night lamps burn in every street and alley, here and in the other Borderlands, for it is out of shadows that Myrddraal come.", "basis": "book", "src": [{"book": "NS", "ch": 15}, {"book": "NS", "ch": 19}]},
+    {"about": "town", "what": "Lamps burn all night in every street and alley, here and in the other Borderlands, for it is out of shadows that Myrddraal come.", "basis": "book", "src": [{"book": "NS", "ch": 15}, {"book": "NS", "ch": 19}]},
     {"about": "power", "what": "There is a king, and he rules from Fal Moran. In a great house it is the shatayan who runs the household.", "basis": "book", "src": [{"book": "Companion"}]},
     {"about": "dress", "what": "A fighting man shaves his head, all but the topknot.", "basis": "book", "src": [{"book": "EotW", "ch": 46}]},
     {"about": "customs", "what": "The baths are large and tiled, and everyone shares them. Rank stays at the door.", "basis": "book", "src": [{"book": "TGH", "ch": 2}]},

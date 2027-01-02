@@ -11,7 +11,7 @@
     {"about": "dress", "what": "A widow wears white.", "basis": "book", "src": [{"book": "World"}]},
     {"about": "work", "what": "The carters walk beside their oxen, and carry long goads of a pale, ridged wood.", "basis": "book", "src": [{"book": "TDR", "ch": 48}]},
     {"about": "work", "what": "In the south are the olive groves, which belong to the High Lords and not to those who work them. And Tear is famous for its horses.", "basis": "book", "src": [{"book": "TSR", "ch": 22}, {"book": "LoC", "ch": 20}, {"book": "World"}]},
-    {"about": "neighbours", "what": "Illian is the old enemy. The Aiel they fear, and hate.", "basis": "book", "src": [{"book": "Companion"}, {"book": "TSR", "ch": 3}]}
+    {"about": "neighbours", "what": "Illian is the old enemy. They fear the Aiel, and hate them.", "basis": "book", "src": [{"book": "Companion"}, {"book": "TSR", "ch": 3}]}
   ],
   "above": [
     {"what": "Muddy lanes outside the wall, under slate and tile roofs with sharp corners.", "basis": "book", "src": [{"book": "TDR", "ch": 48}], "drawn": []},

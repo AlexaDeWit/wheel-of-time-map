@@ -43,22 +43,22 @@ export function banner(b: Raise, x: number, y: number, z: number, turn = 0) {
 }
 const WALLS = 170, T = 50;
 /** A length of the Shining Walls, its outer face at z = 0 and looking to +z. */
-function shining(b: Raise, x: number, w: number) {
-  const at = b.from(x, 0, -T / 2); at.put('block', WHITE, 0, 0, 0, { size: [w, WALLS, T], seen: 0 });
+function shining(b: Raise, x: number, w: number, sink: number) {
+  const at = b.from(x, 0, -T / 2); at.put('block', WHITE, 0, -sink, 0, { size: [w, WALLS + sink, T], seen: 0 });
   for (const [side, out] of [['front', 1], ['back', 0]] as const) {
     const f = at.walls(w, T)[side]; for (const y of [0, 85]) f.bays('ashlar-vast', WHITE, w, y, { size: [undefined, 85, undefined], seen: 2, shade: 1.02 });
     f.bays('veins', SILVER, w, 88, { z: 0.62, size: [undefined, 72, undefined], seen: 0 });
     f.bays('veins', SILVER, w, 8, { z: 0.62, size: [undefined, 72, undefined], seen: 0, shade: 0.92 });
-    if (out) { f.from(0, 0, 0).bays('batter', WHITE, w, 0, { size: [undefined, 13, 6], seen: 0 }); f.from(0, WALLS, -1.6).bays('battlement', WHITE, w, 0, { size: [undefined, 8.4, 3.2], seen: 0 }); } else f.put('box', WHITE, 0, WALLS, -1, { size: [w, 3.6, 2], seen: 0 });
+    if (out) { f.from(0, -sink, 0).bays('batter', WHITE, w, 0, { size: [undefined, 13, 6], seen: 0 }); f.from(0, WALLS, -1.6).bays('battlement', WHITE, w, 0, { size: [undefined, 8.4, 3.2], seen: 0 }); } else f.put('box', WHITE, 0, WALLS, -1, { size: [w, 3.6, 2], seen: 0 });
   }
 }
 /** The gate with its two great towers and a length of wall on both sides. The bridge comes to it from +z, and z = 0 is the
- *  face of the wall. */
-export function bridgeGate(b: Raise, reach = 360) {
-  const at = b.from(0, 0, -WAY.D / 2), X = WAY.W / 2 + 46; at.put('bridge-arch', WHITE, 0, 0, 0, { seen: 0 });
+ *  face of the wall. `reach` is half its length. Its feet stand `sink` lower than the street, in the river. */
+export function bridgeGate(b: Raise, reach = 360, sink = 0) {
+  const at = b.from(0, 0, -WAY.D / 2), X = WAY.W / 2 + 46; at.put('bridge-arch', WHITE, 0, 0, 0, { seen: 0 }); if (sink) at.put('block', WHITE, 0, -sink, 0, { size: [WAY.W, sink, WAY.D], seen: 0 });
   for (const s of [0, Math.PI]) { const f = at.from(0, 0, 0, s).from(0, 0, WAY.D / 2); f.put('flame', WHITE, 0, 104, 0.1, { seen: 3, shade: 1.06 }); f.from(0, WALLS, -1.6).bays('battlement', WHITE, 106, 0, { size: [undefined, 8.4, 3.2], seen: 0 }); f.put('veins', SILVER, 0, 92, 0.15, { size: [84, 70, undefined], seen: 0 }); }
   for (const s of [-1, 1]) {
-    riverTower(b, s * X, -14); const w = reach - X, mid = s * (X + w / 2); shining(b, mid, w); riverTower(b, s * (reach - 46), -18, 0.6, 0.97);
+    riverTower(b, s * X, -14, 1, 1 + sink / 206, -sink); const w = reach - X, mid = s * (X + w / 2); shining(b, mid, w, sink); riverTower(b, s * (reach - (sink ? 0 : 46)), -18, 0.6, 0.97 + sink / 206, -sink);
     banner(b, s * X, 221, -14, -0.35);
     const open = b.from(s * WAY.R, 0, -WAY.D - 1, Math.atan2(-0.97, s * 0.24)); open.put('bridge-gate-leaf', 'wood', 15.8, 0, 0, { seen: 0 }).put('bridge-gate-straps', BRONZE, 15.8, 0, 0, { seen: 0, shade: 0.75 });
   }

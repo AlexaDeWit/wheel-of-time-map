@@ -6,7 +6,7 @@
   "places": [],
   "details": [
     {"about": "homes", "what": "On Toman Head a village covers a hillside, with a paved square above it. The houses are of stone and have flat roofs, and most are one storey high.", "basis": "book", "src": [{"book": "TGH", "ch": 41}]},
-    {"about": "homes", "what": "On Almoth Plain almost everything is built of stone, under white plaster, and stands around a green with a well.", "basis": "book", "src": [{"book": "TGH", "ch": 29}]},
+    {"about": "homes", "what": "On Almoth Plain almost every building is of stone under white plaster, and stands around a green with a well.", "basis": "book", "src": [{"book": "TGH", "ch": 29}]},
     {"about": "homes", "what": "Falme is dark stone under slate. Most of it is squat and wide and no more than one storey high, and the tallest houses stand at the top of the town.", "basis": "book", "src": [{"book": "TGH", "ch": 29}, {"book": "TGH", "ch": 45}, {"book": "TGS", "ch": 35}]},
     {"about": "power", "what": "No crown rules here. A town has its mayor and its council, and looks no further.", "basis": "book", "src": [{"book": "TGH", "ch": 5}]},
     {"about": "dress", "what": "In Falme people wear cloaks with fine embroidery. Farm folk come in coats of fleece.", "basis": "book", "src": [{"book": "TGH", "ch": 43}]},

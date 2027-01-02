@@ -11,7 +11,7 @@
     {"about": "customs", "what": "It is a crime here to channel, and any woman who trained in the White Tower is an outlaw.", "basis": "book", "src": [{"book": "TFoH", "ch": 9}, {"book": "TFoH", "ch": 18}, {"book": "Companion"}]},
     {"about": "dress", "what": "Countrymen dress in plain black, and button it to the neck.", "basis": "book", "src": [{"book": "ACoS", "ch": 14}]},
     {"about": "work", "what": "The main crafts are weaving, and the dyeing of cloth.", "basis": "book", "src": [{"book": "Companion"}]},
-    {"about": "neighbours", "what": "White-walled Ebou Dar, next door, is quick to quarrel. Here they dress soberly, and build their halls of timber.", "basis": "inferred", "src": [{"book": "ACoS", "ch": 14}, {"book": "TFoH", "ch": 13}], "why": "Our comparison of two descriptions."}
+    {"about": "neighbours", "what": "White-walled Ebou Dar, next door, is quick to quarrel. Amadicians dress soberly, and build their halls of timber.", "basis": "inferred", "src": [{"book": "ACoS", "ch": 14}, {"book": "TFoH", "ch": 13}], "why": "Our comparison of two descriptions."}
   ],
   "above": [
     {"what": "Timber manors with red tiles and balconies, perched on old stone walls.", "basis": "book", "src": [{"book": "TFoH", "ch": 13}], "drawn": []},
