@@ -79,7 +79,7 @@ describe('grown tiles', () => {
       const ids = [{ z, tx: -1, ty }, { z, tx: 0, ty }] as const;
       west = growTile(ids[0], west, false, undefined, water); east = growTile(ids[1], east, false, undefined, water);
       expectSameEdge(west, east, 1);
-      const counts = [west, east].map(({ biome }, k) => biome.reduce((sum, b, n) => (b !== Biome.Lake ? sum : [sum[0] + 1, sum[1] + (wet(...at(ids[k], n)) ? 0 : 1)]), [0, 0]));
+      const counts = [west, east].map(({ biome }, k) => biome.reduce((sum, b, n) => { const w = wet(...at(ids[k], n)); return [sum[0] + Number(w), sum[1] + Number(w !== (b === Biome.Lake))]; }, [0, 0]));
       for (const [all, astray] of counts) { expect(all).toBeGreaterThan(0); expect(astray).toBe(0); }
     }
   });

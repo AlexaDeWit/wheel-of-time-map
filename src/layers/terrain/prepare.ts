@@ -131,11 +131,11 @@ const AS_STEEP = [1, 0.08] as const;
  *  depth together, within 5 miles, come to about the relief asked for. terrain.test.ts holds it there. */
 const LOW_ROUGH = 0.0065, HILLY_FT = 300;
 
-/** Which samples lie outside every lake, where the outlines are known. The parent's are too far apart to follow a shore, and
- *  land that took its kind from one of them would be painted as water, with trees standing in it. */
-function ashore({ z, tx, ty }: TileId, water?: Water): (n: number) => boolean {
+/** Which samples lie in a lake, by its outline: null where no outline is known. The parent's are too far apart to follow a
+ *  shore. Land that took its kind from one in the lake would be painted as water, and the Blight's plants would stand in the lake. */
+function lakeAt({ z, tx, ty }: TileId, water?: Water): ((n: number) => boolean) | null {
   const size = tileSize(z), floor = water && lakeFloors(water.lakes, tx * size, (ty + 1) * size, size / CELLS);
-  return floor ? (n) => floor[n] === DRY : () => false;
+  return floor ? (n) => floor[n] < DRY : null;
 }
 /** How far to look for land, each way, from a sample of the parent and from halfway to the next. The border reaches that far. */
 const BESIDE = [[0, -1, 1], [0, 1]] as const;
@@ -170,15 +170,15 @@ export function growTile(id: TileId, from: Grown, plain = false, relief?: Relief
   const cellFt = 4 * (tileSize(id.z) / CELLS) * FEET_PER_MILE, height = 24_000 * (cellFt / 24_000) ** 0.9;
   const parentFt = cellFt / 2; // between two of the parent's samples
   const [gain, usual] = LOW[Math.round(Math.log2(24_000 / cellFt))] ?? AS_STEEP;
-  const size = tileSize(id.z), step = size / CELLS, dry = ashore(id, water);
+  const size = tileSize(id.z), step = size / CELLS, inLake = lakeAt(id, water);
   for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
     const n = r * N + c, i = c - 1, j = r - 1, gi = id.tx * CELLS + i, gj = (id.ty + 1) * CELLS - j;
     // Between samples, borders between kinds of ground take either side, which frays them.
     let pick = (oy + 1 + (j >> 1) + (j & 1 && hash(gi, gj, id.z) < 0.5 ? 1 : 0)) * N
       + ox + 1 + (i >> 1) + (i & 1 && hash(gi, gj, id.z + 50) < 0.5 ? 1 : 0);
-    if (p.biome[pick] === Biome.Lake && dry(n)) pick = landNear(p.biome, (oy + 1 + (j >> 1)) * N + ox + 1 + (i >> 1), i & 1, j & 1, Math.floor(hash(gi, gj, id.z + 150) * 7), pick);
+    if (p.biome[pick] === Biome.Lake && inLake && !inLake(n)) pick = landNear(p.biome, (oy + 1 + (j >> 1)) * N + ox + 1 + (i >> 1), i & 1, j & 1, Math.floor(hash(gi, gj, id.z + 150) * 7), pick);
     const b = p.biome[pick];
-    d.biome[n] = b;
+    d.biome[n] = inLake?.(n) ? Biome.Lake : b; // its height doesn't matter: carve() lays the bed
     d.guess[n] = guessUp[n];
     let wave = 0;
     if (roughUp[n] > 0 || treesUp[n] > 0) wave = noise(gi / 4, gj / 4, id.z);

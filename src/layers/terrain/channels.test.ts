@@ -92,16 +92,15 @@ describe.each(['public/test-world', ...(process.env.BAKE ? [process.env.BAKE] : 
   }, 180_000);
 
   // The test world's baked tiles draw their lake a little larger than its outline, which takes two depths to mend.
-  it.each([7, 9])('paints no land beside a lake as water, at depth %i', (z) => {
+  it.each([7, 9])('paints the whole of a lake as water and nothing beside it, at depth %i', (z) => {
     const size = tileSize(z), step = size / (N - 3), wrong: string[] = [];
     let lake = 0;
     for (const r of world.regions) if (r.type === 'lake') for (const ring of r.rings) {
       const [tx, ty] = [0, 1].map((k) => Math.floor((ring[0][k] + ring[1][k]) / 2 / size)), rings = channels.near({ z, tx, ty })!.lakes.map((l) => l.ring), { biome } = make({ z, tx, ty });
       biome.forEach((b, n) => {
-        if (b !== Biome.Lake) return;
         const x = tx * size + ((n % N) - 1) * step, y = (ty + 1) * size - (Math.floor(n / N) - 1) * step;
-        lake++;
-        if (rings.every((l) => milesOutside(l, x, y) > 1e-6)) wrong.push(`${r.id} at ${x}, ${y}`);
+        const off = Math.min(...rings.map((l) => milesOutside(l, x, y)));
+        if (b === Biome.Lake) { lake++; if (off > 1e-6) wrong.push(`${r.id}: painted at ${x}, ${y}`); } else if (!off) wrong.push(`${r.id}: land at ${x}, ${y}`);
       });
     }
     expect(lake).toBeGreaterThan(0);
