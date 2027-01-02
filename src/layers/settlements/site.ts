@@ -206,7 +206,7 @@ const inRiver = (rivers: Stretch[], x: number, z: number) => rivers.some((s) => 
 
 /** The ground of a square of open country round `pos`. `filled`: a landmark lays its own ground or water there. */
 export function* surveyCountry(ctx: Ctx, pos: XY, level: number, once: boolean, near: Neighbour[], clear: Clear[], filled: (p: XY) => boolean, steads: Stead[]): Generator<void, { site: Site; shift: [number, number] }> {
-  const lines = linesNear(ctx, pos, COUNTRY * 0.75), half = COUNTRY / 2, n = 80, ground = new Uint8Array(n * n);
+  const lines = linesNear(ctx, pos, COUNTRY * 0.75), { clearings = [], meta: { xMin, xMax } } = ctx.world, lap = xMax - xMin, half = COUNTRY / 2, n = 80, ground = new Uint8Array(n * n);
   for (let j = 0; j < n; j++) {
     for (let i = 0; i < n; i++) {
       const p: XY = [pos[0] + (((i + 0.5) / n) * 2 - 1) * half / FEET_PER_MILE, pos[1] - (((j + 0.5) / n) * 2 - 1) * half / FEET_PER_MILE], biome = coverAt(ctx.terrain, p)?.biome ?? Biome.Grassland;
@@ -214,7 +214,7 @@ export function* surveyCountry(ctx: Ctx, pos: XY, level: number, once: boolean, 
     }
     yield;
   }
-  return { shift: [0, 0], site: { roads: [], drowned: false, rivers: lines.filter((s) => s.type === 'river'), clear, half, n, ground, country: { level, once, lines: lines.filter((s) => s.type === 'road' || s.type === 'river'), near, steads: steads.map((s) => ({ kind: s.kind, x: (s.x - pos[0]) * FEET_PER_MILE, z: (pos[1] - s.y) * FEET_PER_MILE, R: s.built * FEET_PER_MILE, turn: -s.turn })) }, trees: treesRound(ctx, pos, half) } };
+  return { shift: [0, 0], site: { roads: [], drowned: false, rivers: lines.filter((s) => s.type === 'river'), clear, half, n, ground, country: { level, once, fields: clearings.map(([x, y, r]) => ({ x: (x - pos[0] - Math.round((x - pos[0]) / lap) * lap) * FEET_PER_MILE, z: (pos[1] - y) * FEET_PER_MILE, r: r * FEET_PER_MILE })).filter((f) => Math.hypot(f.x, f.z) < COUNTRY), lines: lines.filter((s) => s.type === 'road' || s.type === 'river'), near, steads: steads.map((s) => ({ kind: s.kind, x: (s.x - pos[0]) * FEET_PER_MILE, z: (pos[1] - s.y) * FEET_PER_MILE, R: s.built * FEET_PER_MILE, turn: -s.turn })) }, trees: treesRound(ctx, pos, half) } };
 }
 
 export function settingOf({ bank, roads, arms, shore, drowned, rivers, clear, half, n, ground, trees }: Site): Setting & { biome(x: number, z: number): number } {
