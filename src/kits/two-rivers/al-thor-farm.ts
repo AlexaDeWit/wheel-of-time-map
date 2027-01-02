@@ -45,9 +45,11 @@ export const farm: Building = {
     const pen = b.apart(62, 36), side = pen.walls(48, 40);
     for (const k of all) {
       if (k !== 'left') { side[k].bays('stone-wall', 'stone', k === 'right' ? 40 : 48, 0, { seen: 0 }); continue; }
-      for (const x of [-14, 14]) side.left.put('stone-wall', 'stone', x, 0, 0, { size: [10, undefined, undefined], seen: 0 });
+      for (const x of [-14.5, 14.5]) side.left.put('stone-wall', 'stone', x, 0, 0, { size: [10, undefined, undefined], seen: 0 });
       for (const x of [-4.5, 4.5]) side.left.put('fence', 'wood', x, 0, 0);
     }
+    for (const z of [-20, 20]) for (const x of [-24, 24]) pen.put('wall-head', 'stone', x, 0, z, { seen: 0 });
+    for (const z of [-9.6, 9.6]) pen.put('wall-head', 'stone', -24, 0, z, { seen: 0 });
     const shed = b.apart(56, -6), S = { w: 26, d: 14, h: 8, rise: 11 };
     for (const x of [-12, 0, 12]) for (const z of [-6, 6]) shed.put('box', 'wood', x, -1, z, { size: [0.9, S.h + 2, 0.9], seen: 0, shade: 0.85 });
     shed.roof('thatch', THATCH, { w: S.w, deep: S.d, rise: S.rise, up: S.h }).gables('wood', { w: S.w, deep: S.d, rise: S.rise, up: S.h });

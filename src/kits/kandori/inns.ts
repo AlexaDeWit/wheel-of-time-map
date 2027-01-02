@@ -150,7 +150,7 @@ const whiteTower: Building = {
   build(b) {
     b.put('yard', GROUND, 0, 0, 10, { size: [146, 0.1, 132], seen: 0 });
     const at = b.from(0, 0, -36), m: Main = { w: 64, deep: 34, h: 11.6, storeys: 1, rise: 0, body: 'stone', roof: RED }, w = at.walls(m.w, m.deep), n = 7;
-    at.put('body', 'stone', 0, 0, 0, { size: [m.w, m.h - 1, m.deep], seen: 0 });
+    at.put('block', 'stone', 0, 0, 0, { size: [m.w, m.h - 1, m.deep], seen: 0 });
     for (const k of ['front', 'back', 'left', 'right'] as const) {
       w[k].bays('ashlar', 'stone', along(k, m), 0, { size: [undefined, m.h], seen: 0 }); w[k].bays('footing', 'stone', along(k, m), 0, { size: [undefined, 2], shade: 1.07 });
       w[k].put('box', 'stone', 0, m.h - 1, -0.75, { size: [along(k, m), 1, 1.5], seen: 0 });

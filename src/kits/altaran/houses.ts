@@ -87,7 +87,7 @@ export const houses: House[] = [
     build(b, p) {
       const s = shell(b, p, { wall: 2.5, shade: 0.88 }), d = entry(b, p, s);
       windows(b, p, s, (k, i) => k === 0 && i === d.at);
-      for (const [side, wide] of free(p, s)) if (b.rng() < 0.75) side.put('peel', BRICK, b.between(-0.25, 0.25) * wide, b.between(-1, p.h - 9), 0.02, { size: [b.between(9, 12), b.between(8.5, 10), undefined], shade: 0.95 });
+      for (const [side, wide] of free(p, s)) if (b.rng() < 0.75) side.put('peel', BRICK, b.between(-0.25, 0.25) * wide, b.between(-1, p.h - 10), 0.02, { size: [b.between(9, 12), b.between(8.5, 10), undefined], shade: 0.95 });
       aloft(b, p);
     },
   },
@@ -131,6 +131,6 @@ export function tenement(b: Raise, p: Plot, lived: boolean, entry: Mat = 'wood')
     side.put('gap', p.body, x, k * one + one * 0.26, 0.1, { size: [undefined, tall, undefined], shade: 0.88 });
     if (lived && k > 0 && b.rng() < 0.28 && side !== s.left && side !== s.right) side.put('laundry', 'sail', x, k * one + one * 0.26 - 2.4, 0.3, { size: [Math.min(7.5, wide / n - 0.5), undefined, undefined], shade: b.between(0.72, 1) });
   }
-  for (const [side, wide] of free(p, s)) for (let i = 0; i < wide / 10; i++) side.put('peel', BRICK, b.between(-0.5, 0.5) * (wide - 19), ((i + b.rng() * 0.8) / (wide / 10)) * (p.h - 14), 0.03 + i * 0.012, { size: [b.between(13, 19), b.between(12, 20), undefined], shade: b.between(0.78, 0.92) });
+  for (const [side, wide] of free(p, s)) for (let i = 0; i < wide / 10; i++) { const x = b.between(-0.5, 0.5) * (wide - 19), y = Math.min(p.h - 9, ((i + b.rng() * 0.8) / (wide / 10)) * (p.h - 14)), w = b.between(13, 19), h = Math.min(b.between(12, 20), p.h - y); side.put('peel', BRICK, x, y, 0.03 + i * 0.012, { size: [w, h, undefined], shade: b.between(0.78, 0.92) }); }
   b.put('hatch', 'wood', p.w * 0.2, p.h + 0.2, 0, { shade: 0.8 });
 }

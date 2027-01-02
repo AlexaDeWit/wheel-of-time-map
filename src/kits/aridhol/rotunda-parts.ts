@@ -19,7 +19,7 @@ function gore(m: Model, rich: boolean, door: boolean) {
     for (let j = 0; j < k; j++) { const y = (s: number, u: number) => lo(s) + (24 - lo(s)) * u, u = j / k, v = (j + 1) / k, tone = rich ? 0.94 + 0.12 * chance(i * 5 + j, 3) : 0.98; m.at(tone).quad(at(a, R, y(a, u)), at(b, R, y(b, u)), at(b, R, y(b, v)), at(a, R, y(a, v))).at(tone * 0.76).quad(at(b, R - 9, y(b, u)), at(a, R - 9, y(a, u)), at(a, R - 9, y(a, v)), at(b, R - 9, y(b, v))); }
     if (open) m.at(0.6).quad(at(b, R, lo(b)), at(a, R, lo(a)), at(a, R - 9, lo(a)), at(b, R - 9, lo(b)));
   }
-  if (door) for (const s of [-1, 1]) { const q = [at(s * W, R, -1), at(s * W, R - 9, -1), at(s * W, R - 9, 9), at(s * W, R, 9)]; m.at(0.7); if (s < 0) m.quad(q[0], q[1], q[2], q[3]); else m.quad(q[1], q[0], q[3], q[2]); }
+  if (door) for (const s of [-1, 1]) { const q = [at(s * W, R, -1), at(s * W, R - 9, -1), at(s * W, R - 9, 9), at(s * W, R, 9)]; m.at(0.7); if (s < 0) m.quad(q[0], q[1], q[2], q[3]); else m.quad(q[2], q[1], q[0], q[3]); }
   // The shell. Inside it has coffers, each a step back from its frame.
   for (let j = 0; j < rows; j++) {
     const t = (LAST * j) / rows, u = (LAST * (j + 1)) / rows, [r0, y0] = curve(t), [r1, y1] = curve(u), i0 = r0 - thick(t) * Math.cos(t), i1 = r1 - thick(u) * Math.cos(u), h0 = y0 - thick(t) * Math.sin(t) * 0.9, h1 = y1 - thick(u) * Math.sin(u) * 0.9;

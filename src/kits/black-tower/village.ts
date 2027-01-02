@@ -7,7 +7,7 @@ const ALL = ['front', 'back', 'left', 'right'] as const;
 interface Hall { w: number; d: number; h: number; rise: number; mat: Mat; face: string; shade?: number; roof?: 'thatch' | 'shingles' | 'none'; tone?: number }
 /** A plain building on a stone footing, faced all round, under a peaked roof. */
 export function hall(b: Raise, { w, d, h, rise, mat, face, shade = 1, roof = 'thatch', tone = 1 }: Hall) {
-  const walls = b.walls(w, d); b.put('body', mat, 0, 0, 0, { size: [w, h, d], seen: 0, shade });
+  const walls = b.walls(w, d); b.put('block', mat, 0, 0, 0, { size: [w, h, d], seen: 0, shade });
   for (const k of ALL) { const wide = k === 'front' || k === 'back' ? w : d, rows = Math.max(1, Math.round((h - 1.5) / 9.5)); for (let i = 0; i < rows; i++) walls[k].bays(face, mat, wide, 1.5 + (i * (h - 1.5)) / rows, { size: [undefined, (h - 1.5) / rows], seen: 0, shade }); walls[k].bays('footing', 'stone', wide, 0, { size: [undefined, 1.7], shade: 0.8 }); }
   if (roof !== 'none') b.roof(roof === 'thatch' ? 'thatch' : 'tiles', roof === 'thatch' ? THATCH : OAK, { w, deep: d, rise, up: h, shade: tone }).gables(mat, { w, deep: d, rise, up: h, shade });
   return walls;

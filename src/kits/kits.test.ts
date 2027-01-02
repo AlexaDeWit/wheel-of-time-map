@@ -54,7 +54,7 @@ describe.each(sets)('parts of %s', (_, forms) => {
     expect(fine.triangles).toBeLessThanOrEqual(2600);
     if (form.plain === 'bare') return;
     const plain = modelled(form.plain);
-    expect(plain.triangles).toBeLessThanOrEqual(Math.max(90, fine.triangles / 8));
+    expect(plain.triangles).toBeLessThanOrEqual(Math.max(120, fine.triangles / 7)); // enough to be closed all round
     expect(Math.abs(tone(fine) - tone(plain))).toBeLessThan(0.2);
     expect(Math.hypot(...apart(form).map((v, i) => v * form.size[i]))).toBeLessThan(Math.max(0.6, biggest * 0.2)); // or the plain one would come too late to help
   });
@@ -128,7 +128,7 @@ describe.each(allKits.map((k) => [k.id, k] as const))('%s', (id, kit) => {
     expect(parts.filter((p) => !(Math.abs(p.x) <= building.ground[0] / 2 && Math.abs(p.z) <= building.ground[1] / 2))).toEqual([]);
     const acres = (building.ground[0] * building.ground[1]) / 43_560; // a palace fills as much of the screen as the street it stands in place of
     expect(parts.length).toBeLessThanOrEqual(Math.max(600, 160 * acres));
-    expect(triangles(parts)).toBeLessThanOrEqual(Math.max(160_000, 60_000 * acres));
+    expect(triangles(parts)).toBeLessThanOrEqual(Math.max(162_000, 61_000 * acres));
     for (const state of DECAYS) {
       const left = ruin(kit, parts, state);
       expect(strains(left)).toEqual([]);

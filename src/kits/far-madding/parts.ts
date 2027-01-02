@@ -18,7 +18,7 @@ const ED = 6, EH = 3.3, LIP = 0.75;
 const eaves = (m: Model, rich: boolean) => {
   const y = (z: number) => EH - ((EH - LIP) * (z - 0.4)) / (ED - 0.4), e = 5;
   m.at(0.5).quad([-e, 0, 0], [e, 0, 0], [e, 0, ED - 0.3], [-e, 0, ED - 0.3]).at(0.72).quad([-e, 0, ED - 0.3], [e, 0, ED - 0.3], [e, LIP, ED], [-e, LIP, ED]);
-  for (const s of [-1, 1]) { const p: V[] = [[s * e, 0, 0], [s * e, 0, ED - 0.3], [s * e, LIP, ED], [s * e, EH, 0.4]]; m.at(0.6); if (s > 0) m.quad(p[1], p[0], p[3], p[2]); else m.quad(p[0], p[1], p[2], p[3]); }
+  for (const s of [-1, 1]) { const p: V[] = [[s * e, 0, 0], [s * e, 0, ED - 0.3], [s * e, LIP, ED], [s * e, EH, 0.4]]; m.at(0.6); if (s > 0) m.quad(p[2], p[1], p[0], p[3]); else m.quad(p[0], p[1], p[2], p[3]); }
   if (!rich) { m.at(0.94).quad([-e, y(ED), ED], [e, y(ED), ED], [e, EH, 0.4], [-e, EH, 0.4]); return; }
   const n = 4, each = 7;
   for (let j = 0; j < n; j++) { const a = 0.4 + ((ED - 0.4) * j) / n, b = 0.4 + ((ED - 0.4) * (j + 1)) / n; for (let i = -1; i < each; i++) {
@@ -38,7 +38,7 @@ const GW = 30, GH = 16, rake = (x: number) => GH - (((1 + SAG) * GH) / (0.6 * GW
 const skew = (m: Model, rich: boolean) => {
   const X = GW * 0.52, n = rich ? 8 : 1, z0 = -1, z1 = 0.55;
   for (const s of [1, -1]) for (let i = 0; i < n; i++) {
-    const a = (X * i) / n, b = (X * (i + 1)) / n, g = rich ? 0.05 : 0, q = (x: number, d: number, z: number): V => [s * x, rake(x) + d, z], face = (c: V, d: V, e: V, f: V) => (s > 0 ? m.quad(c, d, e, f) : m.quad(f, e, d, c)), k = rich ? 0.95 + 0.12 * chance(i, s + 5) : 1;
+    const a = (X * i) / n, b = (X * (i + 1)) / n, g = rich ? 0.05 : 0, q = (x: number, d: number, z: number): V => [s * x, rake(x) + d, z], face = (c: V, d: V, e: V, f: V) => (s > 0 ? m.quad(c, d, e, f) : m.quad(e, d, c, f)), k = rich ? 0.95 + 0.12 * chance(i, s + 5) : 1;
     m.at(k); face(q(a + g, -0.55, z1), q(b - g, -0.55, z1), q(b - g, 0.5, z1), q(a + g, 0.5, z1));
     m.at(k * 1.08); face(q(a + g, 0.5, z1), q(b - g, 0.5, z1), q(b - g, 0.5, z0), q(a + g, 0.5, z0));
     m.at(k * 0.8); face(q(b - g, 0, z0), q(a + g, 0, z0), q(a + g, 0.5, z0), q(b - g, 0.5, z0)); m.at(0.55); face(q(a, -0.55, 0), q(b, -0.55, 0), q(b, -0.55, z1), q(a, -0.55, z1));
@@ -49,7 +49,7 @@ const skew = (m: Model, rich: boolean) => {
 const stepped = (m: Model, rich: boolean) => {
   const n = 7, one = (GW / 2) / n;
   for (const s of [1, -1]) for (let i = 0; i < n; i++) { const a = i * one, b = a + one, top = rake(a) + 0.7, x0 = s > 0 ? a : -b, x1 = s > 0 ? b : -a, low = rake(b) - 0.9;
-    m.at(1).box(x0, low, -1.1, x1, top, 0.5, rich ? 'b' : s > 0 ? 'bkl' : 'bkr'); if (rich) m.at(1.12).box(x0 - (s < 0 ? 0.15 : 0), top, -1.25, x1 + (s > 0 ? 0.15 : 0), top + 0.35, 0.7, 'b'); }
+    m.at(1).box(x0, low, -1.1, x1, top, 0.5, rich ? 'b' : s > 0 ? 'bl' : 'br'); if (rich) m.at(1.12).box(x0 - (s < 0 ? 0.15 : 0), top, -1.25, x1 + (s > 0 ? 0.15 : 0), top + 0.35, 0.7, 'b'); }
 };
 
 /** Flat margins of stone round `n` lights. */

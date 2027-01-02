@@ -103,6 +103,8 @@ export const village: Building = {
     const pen = b.from(-116, 0, 48, 0.1), side = pen.walls(40, 32);
     for (const k of ['front', 'back', 'left'] as const) side[k].bays('stone-wall', 'stone', k === 'left' ? 32 : 40, 0, { seen: 0 });
     for (const x of [-11.5, 11.5]) side.right.bays('stone-wall', 'stone', 9, 0, { z: 0 }), side.right.put('fence', 'wood', x * 0.4, 0, 0);
+    for (const z of [-16, 16]) for (const x of [-20, 20]) pen.put('wall-head', 'stone', x, 0, z, { seen: 0 });
+    for (const z of [-7.4, 7.4]) pen.put('wall-head', 'stone', 20, 0, z, { seen: 0 });
     for (const [x, z, a] of [[30, 60, 1.6], [-34, -70, 0]] as const) b.from(x, 0, z, a).put('firewood', 'wood', 0, 0, 0);
     b.from(22, 0, 84).put('hayrick', THATCH, 0, 0, 0).put('hayrick', THATCH, -62, 0, 4, { size: [11, 12, 11] });
   },

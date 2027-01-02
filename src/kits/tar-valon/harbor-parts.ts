@@ -29,6 +29,7 @@ function ring(m: Model, rich: boolean) {
       m.at(0.94 + 0.12 * chance(i, j + 322)); face(x + 0.15, y + 0.2, o, x + w - 0.15, y + high - 0.2, o); m.at(0.7); face(x + 0.15, y + 0.2, 0, x + w - 0.15, y + 0.2, o);
     }
   }
+  m.at(0.95).quad([L, -10, T], [L, -10, -T], [L, WALL, -T], [L, WALL, T]).quad([-L, -10, -T], [-L, -10, T], [-L, WALL, T], [-L, WALL, -T]); // its ends, for a wall that has lost its neighbour
   // Teeth towards the river (-z), and a plain rail towards the harbor.
   m.at(1).box(-L, WALL, -T - 1, L, WALL + 4.4, -T + 2, 'blr').box(-L, WALL, T - 1.6, L, WALL + 3.6, T, 'blr');
   const teeth = rich ? 16 : 8; for (let i = 0; i < teeth; i++) { const w = RING / teeth, x = -L + (i + 0.5) * w, k = w * 0.29; m.at(1.02).box(x - k, WALL + 4.4, -T - 1, x + k, WALL + 8.6, -T + 2, rich ? 'b' : 'blr'); if (rich) m.at(0.2).quad([x + 0.3, WALL + 5, -T - 1.1], [x - 0.3, WALL + 5, -T - 1.1], [x - 0.3, WALL + 7.8, -T - 1.1], [x + 0.3, WALL + 7.8, -T - 1.1]); }
@@ -49,10 +50,10 @@ function shed(m: Model, rich: boolean) {
   for (const s of [1, -1]) {
     for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
       const a = -L + (i * RING) / cols, b = a + RING / cols, t0 = j / rows, t1 = (j + 1) / rows, up = rich ? 0.35 : 0, q: V[] = [[a, y(t1) + up, s * Z * t1], [b, y(t1) + up, s * Z * t1], [b, y(t0), s * Z * t0], [a, y(t0), s * Z * t0]];
-      m.at(rich ? 0.98 + 0.24 * chance(i * 3 + j, s + 340) : 1.08); if (s > 0) m.quad(q[0], q[1], q[2], q[3]); else m.quad(q[1], q[0], q[3], q[2]);
+      m.at(rich ? 0.98 + 0.24 * chance(i * 3 + j, s + 340) : 1.08); if (s > 0) m.quad(q[0], q[1], q[2], q[3]); else m.quad(q[2], q[1], q[0], q[3]);
     }
-    if (rich) for (let j = 1; j < rows; j++) { const t = j / rows, z = s * Z * t, top = y(t) + 0.35, q: V[] = [[-L, y(t) - 0.1, z], [L, y(t) - 0.1, z], [L, top, z], [-L, top, z]]; m.at(0.6); if (s > 0) m.quad(q[0], q[1], q[2], q[3]); else m.quad(q[1], q[0], q[3], q[2]); } // the edge of each course
-    const u: V[] = [[-L, y(1) - 0.2, s * Z], [L, y(1) - 0.2, s * Z], [L, y(0) - 0.4, 0], [-L, y(0) - 0.4, 0]]; m.at(0.5); if (s > 0) m.quad(u[1], u[0], u[3], u[2]); else m.quad(u[0], u[1], u[2], u[3]);
+    if (rich) for (let j = 1; j < rows; j++) { const t = j / rows, z = s * Z * t, top = y(t) + 0.35, q: V[] = [[-L, y(t) - 0.1, z], [L, y(t) - 0.1, z], [L, top, z], [-L, top, z]]; m.at(0.6); if (s > 0) m.quad(q[0], q[1], q[2], q[3]); else m.quad(q[2], q[1], q[0], q[3]); } // the edge of each course
+    const u: V[] = [[-L, y(1) - 0.2, s * Z], [L, y(1) - 0.2, s * Z], [L, y(0) - 0.4, 0], [-L, y(0) - 0.4, 0]]; m.at(0.5); if (s > 0) m.quad(u[2], u[1], u[0], u[3]); else m.quad(u[0], u[1], u[2], u[3]);
     m.at(0.9); if (s > 0) m.quad([-L, y(1) - 0.3, Z], [L, y(1) - 0.3, Z], [L, y(1) + 0.4, Z], [-L, y(1) + 0.4, Z]); else m.quad([L, y(1) - 0.3, -Z], [-L, y(1) - 0.3, -Z], [-L, y(1) + 0.4, -Z], [L, y(1) + 0.4, -Z]);
     const e = s * L, g: V[] = [[e, y(1), -Z], [e, y(1), Z], [e, y(0), 0]]; m.at(0.8); if (s > 0) m.tri(g[1], g[0], g[2]); else m.tri(g[0], g[1], g[2]);
   }
@@ -84,7 +85,7 @@ function gateStraps(m: Model, rich: boolean) {
 }
 function stairs(m: Model, rich: boolean) { // 30 wide, down from the street to the wharf, towards +z; a low wall on each side
   const rise = STREET - QUAY, n = rich ? 20 : 5, run = 28 / n; for (let i = 0; i < n; i++) { const y = rise * (1 - i / n), z = i * run; m.at(1.04).quad([-15, y, z + run], [15, y, z + run], [15, y, z], [-15, y, z]).at(0.72).quad([-15, y - rise / n, z + run], [15, y - rise / n, z + run], [15, y, z + run], [-15, y, z + run]); }
-  for (const s of [-1, 1]) { const a = s > 0 ? 15 : -17.4, b = a + 2.4, q = (x: number): V[] => [[x, 0, 0], [x, 0, 29], [x, 2.6, 29], [x, rise + 2.6, 0]], [l, r] = [q(a), q(b)]; m.at(0.97).quad(l[0], l[1], l[2], l[3]).quad(r[1], r[0], r[3], r[2]).at(1.08).quad(l[2], r[2], r[3], l[3]).at(0.9).quad(l[1], r[1], r[2], l[2]); }
+  for (const s of [-1, 1]) { const a = s > 0 ? 15 : -17.4, b = a + 2.4, q = (x: number): V[] => [[x, 0, 0], [x, 0, 29], [x, 2.6, 29], [x, rise + 2.6, 0]], [l, r] = [q(a), q(b)]; m.at(0.97).quad(l[0], l[1], l[2], l[3]).quad(r[2], r[1], r[0], r[3]).at(1.08).quad(l[2], r[2], r[3], l[3]).at(0.9).quad(l[1], r[1], r[2], l[2]); }
 }
 const two = (size: Form['size'], draw: (m: Model, rich: boolean) => void, more: Partial<Form> = {}): Form => ({ size, stretch: 1.35, fine: (m) => draw(m, true), plain: (m) => draw(m, false), ...more });
 const WAY = { W: RING, H: WALL - STREET, D: THICK, R: 15.2, RISE: 15, SPRING: 17, ring: 4 }, RED = { W: 50, H: 44, D: 5, R: 15, RISE: 15, SPRING: 17, ring: 4.5, deep: 0.8 };
