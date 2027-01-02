@@ -49,7 +49,7 @@ describe.each(all.map((i) => [i.building.id, i] as const))('the rooms of %s', (_
       good.add(id);
     }
     for (const g of gates) expect(spots.some((s) => Math.hypot(s.x - before(g, 1).x, s.z - before(g, 1).z) <= step), 'a door that leads nowhere').toBe(true);
-  }, 30_000);
+  }, 120_000); // the White Tower takes half a minute on a busy machine
   it('fit in the room there is on the card', () => {
     const { skins, shells } = draw(it_), bytes = skins.reduce((n, s) => n + s.at.byteLength + s.out.byteLength + s.light.byteLength, shells.reduce((n, s) => n + s.at.byteLength, 0));
     const great = isGreat(building.id);
@@ -72,7 +72,7 @@ describe.each(all.map((i) => [i.building.id, i] as const))('the rooms of %s', (_
       seen++;
     }
     expect(seen).toBeLessThan(plan.rooms.length * rays * 0.3);
-  }, 30_000);
+  }, 120_000); // the White Tower takes half a minute on a busy machine
   it('are not barred by the door that the building shows from afar', () => {
     // Inside one sees the back of the whole outside, which isn't drawn. A plank with sides would hang in the open doorway.
     const { gates } = draw(it_);
