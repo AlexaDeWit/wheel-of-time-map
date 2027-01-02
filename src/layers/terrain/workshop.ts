@@ -1,5 +1,7 @@
 // Runs work() off the page's thread, or on it if the browser refuses a worker.
 import { work, type KeptJob, type KeptTile } from './keep';
+import { settle } from './prepare';
+import type { Farmed } from '../../farmland/tilth';
 import TileWorker from './worker?worker&inline';
 
 interface Waiting { job: KeptJob; yes(p: KeptTile): void; no(e: Error): void }
@@ -9,7 +11,7 @@ export class Workshop {
   private readonly waiting = new Map<number, Waiting>();
   private count = 0;
 
-  constructor(size: number) {
+  constructor(size: number, private readonly farmed: Farmed) {
     try {
       for (let i = 0; i < size; i++) {
         const slot = { worker: new TileWorker(), busy: 0 };
@@ -21,6 +23,7 @@ export class Workshop {
           if (data.done) w.yes(data.done); else w.no(new Error(data.error));
         };
         slot.worker.onerror = () => this.fallBack();
+        slot.worker.postMessage({ farmed });
         this.workers.push(slot);
       }
     } catch { this.fallBack(); }
@@ -47,6 +50,7 @@ export class Workshop {
   }
 
   private fallBack() {
+    settle(this.farmed);
     for (const { worker } of this.workers) worker.terminate();
     this.workers.length = 0;
     for (const [n, w] of this.waiting) this.onPage(n, w);
