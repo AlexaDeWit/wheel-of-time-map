@@ -19,7 +19,7 @@ export const theHall: Building = {
     { what: 'Glass doors open from the Counsels’ chamber to the colonnade.', basis: 'book', src: book(34) },
     { what: 'Inside, the dome rises a hundred feet or more above a balcony with a gilded rail. Below it lie three crystal discs in the floor, part of the device that guards the city.', basis: 'book', src: book(24) },
     { what: 'The dome is 212 feet across, and the whole Hall some 200 feet high.', basis: 'inferred', src: book(24), why: 'Half a ball that is a hundred feet high is two hundred feet wide.' },
-    { what: 'Sixty-four columns to a level, the heights of the levels, and the size of the plaza.', basis: 'guess', why: 'None of these is told. The countinghouses round the plaza stand by themselves in the gallery.' },
+    { what: 'Sixty-four columns to a level, the heights of the levels, and the size of the plaza.', basis: 'guess', why: 'None of these is told. In the gallery the countinghouses have a page of their own.' },
   ],
   build(b) {
     b.put('plaza', MARBLE, 0, 0, 0, { seen: 0, shade: 0.94 });
@@ -56,7 +56,7 @@ export const barsalla: Building = {
     { what: 'A cube of white marble that fills most of its walled grounds. Walks with tall columns go round it on both levels.', basis: 'book', src: book(25) },
     { what: 'A high wall goes round it, except where the Heights end and a sheer bluff drops to the water. Larger and smaller palaces lie to both sides.', basis: 'book', src: book(25) },
     { what: 'The stable is low, and tucked against the front wall in a corner.', basis: 'book', src: book(25) },
-    { what: 'A low rail along the edge of the bluff. The bluff itself is not shown.', basis: 'guess', why: 'The gallery has flat ground.' },
+    { what: 'A low rail along the edge of the bluff. The bluff itself is only on the map.', basis: 'guess', why: 'The gallery has flat ground.' },
     { what: 'How many columns, how wide and how high, and a flat roof.', basis: 'guess', why: 'The novel says cube, and gives no measures.' },
   ],
   build(b) {

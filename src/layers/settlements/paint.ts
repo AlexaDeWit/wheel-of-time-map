@@ -33,11 +33,12 @@ export function runs(town: Pick<Town, 'blocked' | 'floored'>, pts: readonly P2[]
 /** Feet along a piece of town that says from afar how green it is, and between the spots where beds are looked for. */
 const PIECE = 512, LOOK = 64;
 /** The yards behind the houses, and how green each piece of town is with them and its beds. */
-function* gardens({ homes, parts, lanes, beds, free, blocked, floored }: Pick<Town, 'homes' | 'parts' | 'lanes' | 'beds' | 'free' | 'blocked' | 'floored'>, out: number[]): Generator<void, void> {
+function* gardens({ homes, parts, lanes, beds, free, blocked, floored, alleys }: Pick<Town, 'homes' | 'parts' | 'alleys' | 'lanes' | 'beds' | 'free' | 'blocked' | 'floored'>, out: number[]): Generator<void, void> {
   const green = new Map<number, number>(), add = (x: number, z: number, area: number) => { const k = Math.floor(z / PIECE) * 4096 + Math.floor(x / PIECE); green.set(k, (green.get(k) ?? 0) + area / PIECE ** 2); };
   let n = 0;
   for (const h of homes) {
     if (++n % 1000 === 0) yield;
+    if (alleys && h.dress?.quarter !== 'village') continue;
     const deep = h.d - h.deep, c = Math.cos(h.turn), s = Math.sin(h.turn), back = -h.deep / 2, x = h.x - back * s, z = h.z + back * c, run = h.w / 2;
     if (deep < YARD) continue;
     out.push(x - run * c, z - run * s, x + run * c, z + run * s, deep / 2, plotsOf(h.was?.ash ? 0 : h.count, h.yard));
@@ -83,7 +84,7 @@ function swept({ x, z, w, d, turn }: { x: number; z: number; w: number; d: numbe
   }
 }
 /** Six numbers a shape: see SHAPE in core/ways.ts. */
-export function* paintSteps(town: Pick<Town, 'radius' | 'homes' | 'beds' | 'free' | 'named' | 'urban' | 'stone' | 'parts' | 'streets' | 'lanes' | 'markets' | 'blocked' | 'floored' | 'pits'>): Generator<void, Float32Array<ArrayBuffer>> {
+export function* paintSteps(town: Pick<Town, 'alleys' | 'radius' | 'homes' | 'beds' | 'free' | 'named' | 'urban' | 'stone' | 'parts' | 'streets' | 'lanes' | 'markets' | 'blocked' | 'floored' | 'pits'>): Generator<void, Float32Array<ArrayBuffer>> {
   const out: number[] = [], rows = new Map<string, Part[]>();
   let n = 0;
   for (const p of town.parts) {

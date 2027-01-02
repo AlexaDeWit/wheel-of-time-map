@@ -102,8 +102,8 @@ export interface Roads {
   sides: [P2[], P2[]];
 }
 /** Lays the roads to the gates, `main` feet wide, and the market where they meet. `heart` is how much room is wanted there, as a radius. `round`: something
- *  stands in the middle, and the market lies all round it. `meet` is where they meet, if that isn't in the middle: a big square then, about as broad as it is long. */
-export function roadsOf(b: Builder, R: number, edge: (a: number) => number, gates: readonly number[], armAt: (g: number) => P2[] | undefined, arms: readonly Arm[], heart: number, round: boolean, main: number, meet?: readonly [number, number]): Roads {
+ *  stands in the middle, and the market lies all round it, in a true circle if that is `exact`. `meet` is where they meet, if that isn't in the middle: a big square then, about as broad as it is long. */
+export function roadsOf(b: Builder, R: number, edge: (a: number) => number, gates: readonly number[], armAt: (g: number) => P2[] | undefined, arms: readonly Arm[], heart: number, round: boolean, main: number, meet?: readonly [number, number], exact = false): Roads {
   const { rng } = b, near = meet ? [meet[0], meet[1]] as P2 : arms.length && !round && Math.hypot(...arms[0].pts[0]) < R * 0.35 ? arms[0].pts[0] : [0, 0] as P2, at: P2 = [near[0], near[1]];
   const outer = (g: number): P2 => [R * edge(g) * 1.02 * Math.cos(g), R * edge(g) * 1.02 * Math.sin(g)];
   const all = gates.map((g): P2[] => {
@@ -123,7 +123,7 @@ export function roadsOf(b: Builder, R: number, edge: (a: number) => number, gate
   if (round) {
     // All the way round what stands in the middle. Each half runs from where one road comes in to where the other does.
     const [p, q] = [ways[0], ways[1]].map((w) => { const hit = even(w, 12).find((v) => len(v, at) > heart)!; return Math.atan2(hit[1] - at[1], hit[0] - at[0]); }), turn = (((q - p) % TAU) + TAU) % TAU, bump = rng() * TAU;
-    for (const [k, sweep] of [[0, turn], [1, turn - TAU]] as const) for (let i = 0; i <= 14; i++) { const a = p + (sweep * i) / 14, r = heart * (i % 14 ? 1 + 0.07 * Math.sin(3 * a + bump) : 1); sides[k].push([at[0] + r * Math.cos(a), at[1] + r * Math.sin(a)]); }
+    for (const [k, sweep] of [[0, turn], [1, turn - TAU]] as const) for (let i = 0; i <= 14; i++) { const a = p + (sweep * i) / 14, r = heart * (i % 14 && !exact ? 1 + 0.07 * Math.sin(3 * a + bump) : 1); sides[k].push([at[0] + r * Math.cos(a), at[1] + r * Math.sin(a)]); }
   } else {
     // How far it reaches to either side of the road, from one end (0) to the other (1).
     const room = Math.PI * heart * heart * 0.8, far = Math.sqrt(room) * (dice < 0.4 ? b.between(0.95, 1.2) : dice < 0.7 ? b.between(0.75, 0.95) : b.between(0.6, 0.7)), wide = room / (2 * far), lean = meet ? 0.5 : b.pick([0.5, 0.78, 0.22, 0.9, 0.1]), flat = (t: number) => Math.min(1, Math.min(t, 1 - t) / 0.09);
@@ -153,9 +153,19 @@ export interface Fabric {
   canals?: number;
   /** How many squares it has besides the chief one. */
   squares: number;
+  /** How long a block is for its depth, if not as in other towns. */
+  long?: number;
+  /** What a book tells of its great streets. */
+  great?: Great;
+}
+/** Great streets as somebody told of them, in place of the roads as they come in, and the squares that they run through. */
+export interface Great {
+  streets: readonly Street[];
+  /** Where the street comes into each square and leaves it, and how wide the square is across it. */
+  squares: readonly { ends: readonly [P2, P2]; wide: number }[];
 }
 /** Cuts all the ground of a town into blocks. */
-export function* grown(b: Builder, { ways, at, sides, market }: Roads, { main, deep, rim, walled, canals = 0, squares }: Fabric): Generator<void, Grown> {
+export function* grown(b: Builder, { ways, at, sides, market }: Roads, { main, deep, rim, walled, canals = 0, squares, great, long = 2.9 }: Fabric): Generator<void, Grown> {
   const { rng } = b, n = Math.max(48, Math.min(220, Math.round(rim(0) / 60))), streets: Street[] = [], edge: P2[] = Array.from({ length: n }, (_, i) => { const a = (i / n) * TAU; return [rim(a) * Math.cos(a), rim(a) * Math.sin(a)]; });
   const whole: Block = { ring: edge, wide: edge.map(() => (walled ? 14 : -1)) };
   const inOnly = (w: P2[]) => { // from the middle to the edge of town, and not beyond
@@ -163,7 +173,7 @@ export function* grown(b: Builder, { ways, at, sides, market }: Roads, { main, d
     for (let i = 1; i < pts.length; i++) { const hit = crossing(edge, pts[i - 1], pts[i]); if (hit) { out.push(hit); return out; } out.push(pts[i]); }
     return out;
   };
-  for (const w of ways) streets.push({ pts: w, width: main, canal: false });
+  streets.push(...(great?.streets ?? ways.map((w): Street => ({ pts: w, width: main, canal: false }))));
   let blocks: Block[] = [whole];
   // The road through the town, with the market as its widest part.
   const [one, two] = [inOnly(ways[0]), inOnly(ways[1])], through = sides.map((side) => { // from one end of it to the other, by this side of the market
@@ -183,17 +193,29 @@ export function* grown(b: Builder, { ways, at, sides, market }: Roads, { main, d
     blocks.splice(k, 1, ...cut(blocks[k], path, path.slice(1).map(() => main)));
   }
 
+  const markets = [market];
+  // A square that a great street runs through is cut from the blocks on both its sides.
+  for (const { ends: [p, q], wide } of great?.squares ?? []) {
+    const long = len(p, q), nx = (-(q[1] - p[1]) / long) * (wide / 2), nz = ((q[0] - p[0]) / long) * (wide / 2), out = ([x, z]: P2, s: number): P2 => [x + nx * s, z + nz * s];
+    for (const s of [-1, 1]) {
+      const inner: P2 = [(p[0] + q[0]) / 2 + (nx * s) / 2, (p[1] + q[1]) / 2 + (nz * s) / 2], k = blocks.findIndex((c) => inRing(c.ring, ...inner));
+      if (k < 0) continue;
+      const path: P2[] = even([p, out(p, s), out(q, s), q], 60), halves = cut(blocks[k], path, path.slice(1).map(() => 0));
+      blocks.splice(k, 1, halves.find((h) => !inRing(h.ring, ...inner)) ?? halves[0]);
+    }
+    markets.push({ ring: [out(p, 1), out(q, 1), out(q, -1), out(p, -1)], turn: Math.atan2(q[1] - p[1], q[0] - p[0]), chief: false });
+  }
+
   const done: Block[] = [];
   let steps = 0;
   while (blocks.length) {
     if (++steps % 12 === 0) yield;
-    const block = blocks.pop()!, { ring } = block, box = boxOf(ring), D = deep(box.x, box.z), along = box.long / (D * 2.9), across = box.wide / (D * 2.1);
+    const block = blocks.pop()!, { ring } = block, box = boxOf(ring), D = deep(box.x, box.z), along = box.long / (D * long), across = box.wide / (D * 2.1);
     if (Math.max(along, across) < 1.45 || areaOf(ring) < D * D * 5.5) { done.push(block); continue; }
-    const halves = lane(b, block, box, along >= across, D, canals) ?? lane(b, block, box, along < across, D, canals);
+    const halves = lane(b, block, box, along >= across, D, canals, long) ?? lane(b, block, box, along < across, D, canals, long);
     if (!halves) { done.push(block); continue; }
     streets.push(halves.street); blocks.push(...halves.two);
   }
-  const markets = [market];
   yield;
   // Smaller squares, on corners by the great streets: a block that stayed open.
   const boxes = new Map<Block, ReturnType<typeof boxOf>>();
@@ -226,8 +248,8 @@ function inset({ ring, wide }: Block): P2[] {
   return ring.map(([px, pz], i): P2 => { const far = Math.hypot(px - x, pz - z), by = Math.max(0, wide[i], wide[(i + ring.length - 1) % ring.length]) / 2 - 2; return [px + ((x - px) / far) * by, pz + ((z - pz) / far) * by]; });
 }
 /** A lane through a block, across its length or along it: bent a little, and clear of its other sides. */
-function lane(b: Builder, block: Block, box: ReturnType<typeof boxOf>, across: boolean, D: number, canals: number): { street: Street; two: [Block, Block] } | undefined {
-  const { ring } = block, axis = box.turn + (across ? 0 : Math.PI / 2), size = across ? box.long : box.wide, unit = across ? D * 2.9 : D * 2.1;
+function lane(b: Builder, block: Block, box: ReturnType<typeof boxOf>, across: boolean, D: number, canals: number, far = 2.9): { street: Street; two: [Block, Block] } | undefined {
+  const { ring } = block, axis = box.turn + (across ? 0 : Math.PI / 2), size = across ? box.long : box.wide, unit = across ? D * far : D * 2.1;
   for (let tries = 0; tries < 9; tries++) {
     const t = (size < unit * 2.6 ? b.between(-0.09, 0.09) : b.between(-0.2, 0.2)) * (1 + tries * 0.12), way = axis + Math.PI / 2 + b.between(-0.14, 0.14), px = box.x + t * size * Math.cos(axis), pz = box.z + t * size * Math.sin(axis), c = Math.cos(way), s = Math.sin(way), hits: number[] = [];
     for (let i = 0; i < ring.length; i++) { const u = (ring[i][0] - px) * s - (ring[i][1] - pz) * c, [nx, nz] = ring[(i + 1) % ring.length], v = (nx - px) * s - (nz - pz) * c; if (u > 0 !== v > 0) { const k = u / (u - v); hits.push((ring[i][0] + (nx - ring[i][0]) * k - px) * c + (ring[i][1] + (nz - ring[i][1]) * k - pz) * s); } }

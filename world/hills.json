@@ -15,12 +15,10 @@
     ]
   },
   "far-madding": {
-    "why": "The Heights, at one end of the island, are the only ground in the city that comes near to being a hill, and fall to the water in a bluff (WH 25). That they lie in the east, and how high they are, is ours. The rest of the island is level with its bridges.",
+    "why": "The Heights, at one end of the island, are the only ground in the city that comes near to being a hill, and fall to the water in a bluff (WH 25). That they lie in the east, how high they are, and that the city wall runs between the foot of the bluff and the lake, is ours. The rest of the island is level with its bridges.",
     "level": [8500, 9800],
     "over": {"lake": "far-madding-lake", "ft": 11},
-    "hills": [
-      {"at": [6650, -450], "rise": [[500, 52], [1500, 40], [2600, 0]]}
-    ]
+    "hills": [{"at": [7600, 80], "rise": [[1100, 52], [1900, 36], [3000, 0]], "bluff": [8600, 8680]}]
   },
   "falme": {
     "why": "High cliffs run out on both sides of the harbour's mouth, and the Watchers' towers stand on top of one (TGH 29). The town climbs the hollow behind. How high the cliffs are and how far they run is ours.",

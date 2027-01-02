@@ -303,7 +303,7 @@
        {"id": "tower-west-stable", "value": 4, "unique": 0},
        {"id": "tremalking-splice", "value": 4, "unique": 0},
        {"id": "upriver-run", "value": 2, "unique": 0}]},
-    {"people": "far-madding", "value": 108,
+    {"people": "far-madding", "value": 116,
      "new_parts": ["deep-eaves", "blind-wall", "courtyard-wall", "statue"],
      "have": ["ashlar", "slates", "door", "window", "chimney", "cobbles"],
      "buildings": [
@@ -314,6 +314,8 @@
        {"id": "far-madding-gate", "value": 10, "unique": 0},
        {"id": "golden-wheel", "value": 8, "unique": 0},
        {"id": "far-madding-bridge-fort", "value": 6, "unique": 0},
+       {"id": "great-palace-far-madding", "value": 4, "unique": 0},
+       {"id": "small-palace-far-madding", "value": 4, "unique": 0},
        {"id": "far-madding-watchstand", "value": 6, "unique": 1},
        {"id": "far-madding-bridge", "value": 8, "unique": 2},
        {"id": "barsalla-palace", "value": 6, "unique": 2},
