@@ -9,6 +9,166 @@
  ],
  "features": [
   {
+   "id": "coremanda-arch",
+   "name": "The arch of Coremanda",
+   "kind": "place",
+   "type": "ruin",
+   "region": "andor",
+   "importance": 4,
+   "status": "ruined",
+   "rel": [
+    {
+     "to": "tar-valon-road",
+     "how": "near"
+    }
+   ],
+   "terrain": "In sight of the Tar Valon Road.",
+   "look": "An arch of huge, finely worked stones. Its carving has worn until nobody can read it. Some say it was the gate of a great city, others a monument to a battle.",
+   "src": [
+    {
+     "book": "ACoS",
+     "ch": 1
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "tremonsien-statue",
+   "name": "The buried giant of Tremonsien",
+   "kind": "place",
+   "type": "monument",
+   "region": "cairhien",
+   "importance": 3,
+   "status": "unknown",
+   "rel": [
+    {
+     "to": "tremonsien",
+     "how": "near"
+    }
+   ],
+   "terrain": "A great pit that the king’s diggers have cut into the hills.",
+   "look": "A bearded man of stone as big as a hill, under the ground but for his face and the hand that holds a crystal ball twenty paces across.",
+   "src": [
+    {
+     "book": "TGH",
+     "ch": 20
+    },
+    {
+     "book": "TGH",
+     "ch": 21
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "portal-stone-hardan",
+   "name": "Portal Stone in the hollow",
+   "kind": "place",
+   "type": "portal-stone",
+   "region": "hardan",
+   "importance": 4,
+   "status": "unknown",
+   "rel": [
+    {
+     "to": "hardan",
+     "how": "in"
+    }
+   ],
+   "terrain": "A deep, nearly round hollow.",
+   "look": "A fallen stone column, half buried, with worn marks on it. Rand, Loial and Hurin fall asleep beside it and wake in another world.",
+   "src": [
+    {
+     "book": "TGH",
+     "ch": 11
+    },
+    {
+     "book": "TGH",
+     "ch": 13
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "hardan-manor",
+   "name": "Dead manor house in Hardan",
+   "kind": "place",
+   "type": "ruin",
+   "region": "hardan",
+   "importance": 5,
+   "status": "abandoned",
+   "rel": [
+    {
+     "to": "hardan",
+     "how": "in"
+    }
+   ],
+   "terrain": "Open, rolling grassland that was once farms.",
+   "look": "A square of plastered brick round courtyards, two storeys at the most. Most of the plaster has gone, and brush grows inside.",
+   "src": [
+    {
+     "book": "TGH",
+     "ch": 10
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "leaning-tower-oak",
+   "name": "The tower that leans on an oak",
+   "kind": "place",
+   "type": "ruin",
+   "region": "andor",
+   "importance": 5,
+   "status": "ruined",
+   "rel": [
+    {
+     "to": "shadar-logoth",
+     "how": "direction",
+     "dir": "E"
+    }
+   ],
+   "terrain": "Thick forest.",
+   "look": "A lone stone tower with a broken top, brown with moss. The roots of the huge oak it leans on are slowly pushing it over.",
+   "src": [
+    {
+     "book": "EotW",
+     "ch": 23
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
+   "id": "caemlyn-road-hill-fort",
+   "name": "The hill fort in the forest",
+   "kind": "place",
+   "type": "ruin",
+   "region": "andor",
+   "importance": 4,
+   "status": "ruined",
+   "rel": [
+    {
+     "to": "shadar-logoth",
+     "how": "direction",
+     "dir": "E"
+    }
+   ],
+   "terrain": "A hilltop under thick forest.",
+   "look": "Stone ramparts round the top of a hill, and roofless stone houses inside. Trees and old creeper have all of it. Nobody says who built it.",
+   "src": [
+    {
+     "book": "EotW",
+     "ch": 23
+    }
+   ],
+   "confidence": "high",
+   "stated": true
+  },
+  {
    "id": "worlds-end-cliff-top",
    "name": "World's End",
    "kind": "place",
