@@ -22,7 +22,7 @@ import './story.css';
 const icon = (path: string) => `<svg viewBox="0 0 24 24" aria-hidden="true">${path}</svg>`;
 const BACK = icon('<path d="M7 5v14M19 5l-9 7 9 7z"/>'), ON = icon('<path d="M17 5v14M5 5l9 7-9 7z"/>'), UP = icon('<path d="M6 15l6-6 6 6"/>'), DOWN = icon('<path d="M6 9l6 6 6-6"/>'), LOCK = icon('<path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3"/>');
 const OPENING = 'Tomorrow is Bel Tine, and by rights it ought to be spring, yet the winter won\u2019t let go. Rand and Tam are taking the cart to Emond\u2019s Field.';
-const WIDE: Room = { gap: 20, push: 130, tail: 56, weight: 3 }, MIDDLE: Room = { gap: 22, push: 60, tail: 64, weight: 2 }, NARROW: Room = { gap: 18, push: 90, tail: 34, weight: 1 };
+const WIDE: Room = { gap: 20, push: 130, tail: 92, weight: 3 }, MIDDLE: Room = { gap: 22, push: 60, tail: 64, weight: 2 }, NARROW: Room = { gap: 18, push: 90, tail: 34, weight: 1 };
 
 const kept = (key: string) => { try { return localStorage.getItem(key); } catch { return null; } };
 const keep = (key: string, value: string) => { try { localStorage.setItem(key, value); } catch { /* blocked: it is forgotten */ } };
@@ -122,7 +122,7 @@ function weave() {
   more.insertAdjacentHTML('afterbegin', LOCK);
   more.title = `The story past here is hidden. ${says}`;
   more.setAttribute('aria-label', more.title);
-  more.style.setProperty('--middle', `${Math.min(open + left / 2, width - 22)}px`);
+  more.style.setProperty('--middle', `${Math.min(Math.max(open + left / 2, open + 24), width)}px`);
 }
 let said = '';
 /** All that hangs on the date. */
