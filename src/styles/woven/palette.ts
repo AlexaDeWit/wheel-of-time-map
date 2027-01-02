@@ -57,6 +57,13 @@ export const pit = {
   lake: ['#1c1013', '#4a1716', '#96291b', '#d4552a', '#f29a3e', '#ffdc84'],
   sky: ['#120b12', '#8f1f1c', '#d8a02c', '#c4411f', '#2a141a', '#e9c25a'], dark: '#040306', thread: '#a9977f',
 } as const;
+/** Under the Green Man's hill: white walls with flecks of many colours, a floor like oiled slate, living rock, and crystals in a light like a late afternoon's. The pool goes from its shore to its depths. */
+export const cavern = {
+  wall: ['#a9a097', '#d3cabb', '#f4eddd'], flecks: ['#c2563f', '#d99a35', '#4f8f63', '#3f78a8', '#7a5499', '#c8688a', '#e8d27a', '#3f9a97'], slate: '#4b525c', sheen: '#c9cdd0',
+  rock: ['#2b211d', '#4d3c31', '#7b6048', '#b08a5f', '#dfb97f'],
+  crystal: [['#8d6c48', '#f2cf8a', '#fff4d2'], ['#8a5a4c', '#efab84', '#ffe6cf'], ['#68727f', '#b9cfdc', '#f3fbff'], ['#6b3a26', '#b9683a', '#f5b45c']], dull: '#6f665e',
+  pool: ['#b6d3cd', '#6fa6ad', '#3d7288', '#234a66', '#122a45', '#081327'], glint: '#ffe9b8',
+} as const;
 /** The sky over Shayol Ghul, from the horizon up: gray cloud on cloud, and what its light does to every dye. */
 export const storm = { sheets: ['#7b6a68', '#554b56', '#6c6270', '#3f3743', '#574d5c', '#2b2530'], light: '#a19aaa', cloud: '#443c49' } as const;
 

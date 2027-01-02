@@ -30,6 +30,7 @@ describe('landing', () => {
     expect(from(await landAt([0, 0]), [0, 0])).toBeGreaterThan(0.2);
     expect(from(await landAt([0, 0], [0, -0.13]), [0, 0])).toBeGreaterThan(0.2);
     expect(from(await landAt([100, -1506.3]), [100, -1505.9])).toBeGreaterThan(0.8);
+    expect(from(await landAt([100, -1505.9]), [100, -1505.9])).toBeLessThan(0.03); // on the terrace of the Stone
   });
 });
 

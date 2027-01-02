@@ -5,6 +5,7 @@
 import type { Mat } from '../layers/settlements/kits';
 import type { Raise, Say } from './format';
 import type { When } from '../story/when';
+import { groinAt, type Groins } from './groins';
 
 export type Span = readonly [from: number, to: number];
 /** How a floor, a wall or a ceiling is laid. */
@@ -27,8 +28,8 @@ export interface Room {
   /** Its floor and its ceiling, or where its walls end if that is a vault. */
   y: Span;
   floor: Finish; walls: Finish; ceiling: Finish;
-  /** The ceiling rises so many feet over the walls: as a dome over any plan, or as a barrel along x or z over a box. */
-  vault?: { rise: number; along?: 'x' | 'z' };
+  /** The ceiling rises so many feet over the walls: as a dome over any plan, as a barrel along x or z over a box, or over a square hall as a vault on columns. */
+  vault?: { rise: number; along?: 'x' | 'z'; groins?: Groins };
   /** A court: no ceiling, and the real sky over it. Make it as high as the galleries that one can walk on. Whoever rises out of it is outside. */
   sky?: boolean;
   /** Rooms of one part are drawn together, and only with those no more than two doors away. For buildings with very many rooms. */
@@ -131,6 +132,7 @@ export function rampAt(s: Stairs, x: number, z: number): number {
 export function ceilingAt({ corners, y, vault, sky }: Pick<Plan['rooms'][number], 'corners' | 'y' | 'vault' | 'sky'>, x: number, z: number): number {
   if (sky) return Infinity;
   if (!vault) return y[1];
+  if (vault.groins) { const at = (k: 0 | 1) => { const all = corners.map((c) => c[k]); return (Math.min(...all) + Math.max(...all)) / 2; }; return y[1] + groinAt(vault.groins, x - at(0), z - at(1)); }
   const xs = corners.map((c) => c[0]), zs = corners.map((c) => c[1]), u = (2 * x - Math.min(...xs) - Math.max(...xs)) / (Math.max(...xs) - Math.min(...xs)), v = (2 * z - Math.min(...zs) - Math.max(...zs)) / (Math.max(...zs) - Math.min(...zs));
   return y[1] + vault.rise * Math.sqrt(Math.max(0, 1 - (vault.along === 'x' ? v * v : vault.along === 'z' ? u * u : u * u + v * v)));
 }

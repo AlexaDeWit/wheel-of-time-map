@@ -87,7 +87,9 @@ export class Rig {
     /** Is there a house or a wall here? Asked only on foot. */
     private readonly built: (p: XY) => boolean = () => false,
     /** The cave at a point, for an eye at this height. */
-    private readonly under: Under = () => null) {
+    private readonly under: Under = () => null,
+    /** The height of a deck far over the ground at a point, such as a terrace of the Stone of Tear, from wherever one asks. */
+    private readonly deckFt: (p: XY) => number | null = () => null) {
     const { start } = meta;
     this.pos = start.pos;
     this.y = start.altitudeMiles;
@@ -102,6 +104,11 @@ export class Rig {
   private cave(p: XY) {
     return Math.abs(this.lapDelta(this.pos[0], p[0])) + Math.abs(p[1] - this.pos[1]) < 0.07 ? this.under(p, (this.y * FEET_PER_MILE) / EXAGGERATION) : null;
   }
+  /** Has the camera come into a cave or over a deck since it was last asked, or left one? What counts as the ground is another then, and it stays where it is. */
+  private changed(): boolean { const now = this.cave(this.pos) !== null, was = this.caved; this.caved = now; if (now === was) return false; this.hold = this.keep = null; return true; }
+  private caved = false;
+  /** The ground at a point that one is coming to. The edge of a deck is no hill to be lifted over. */
+  private ahead(p: XY) { return (this.cave(p) !== null) === this.caved ? this.groundFt(p) : this.groundFt(this.pos); }
   /** Is there something here that stops one on foot? */
   private blocked(p: XY): boolean {
     const cave = this.cave(p);
@@ -344,7 +351,7 @@ export class Rig {
     } else this.moveTo(...go(end ? 1 : at.along));
     const up = at.span / 1.6 - NEAR;
     // A landing counts from the ground, asked anew each frame because it sharpens on the way.
-    if (trip.lands) this.y = trip.ground0 + (this.shown(this.groundFt(go(1))) - trip.ground0) * smooth(trip.t) + up;
+    if (trip.lands) this.y = trip.ground0 + (this.shown(this.deckFt(go(1)) ?? this.groundFt(go(1))) - trip.ground0) * smooth(trip.t) + up;
     else this.y = end ? trip.alt1 : up;
     this.y = Math.min(CEILING, this.y);
     if (!end) { // rise early for hills on the way
@@ -506,20 +513,23 @@ export class Rig {
       glide.y *= keep;
       if (Math.hypot(glide.x, glide.y) < this.clear * 0.01) glide.x = glide.y = 0;
     }
+    this.changed();
     if (within || this.clear < AFOOT) this.hold ??= this.clear; // stay with the ground while its detail arrives
     if (vx || vy || v.climb || (this.hold !== null && (within || this.hold < AFOOT))) {
       this.hold ??= this.clear;
-      const base = this.y - this.hold;
+      let base = this.y - this.hold;
       if (within || this.hold < AFOOT) this.stride(vx * dt, vy * dt); else { const was = this.pos; this.pace = null; this.go(vx * dt, vy * dt); this.keepIn(was); }
+      if (this.changed()) base = this.y - (this.hold = this.clear);
       // Ride over the land at a steady height, looking a second ahead so that hills lift the camera gently.
-      const at = (t: number) => this.groundFt([this.pos[0] + vx * t, this.pos[1] + vy * t]);
-      const ground = this.shown(within ? at(0) : Math.max(at(0), at(0.5), at(1))); // a floor is level, and stairs are short
+      const at = (t: number) => this.ahead([this.pos[0] + vx * t, this.pos[1] + vy * t]);
+      const under = this.cave(this.pos) !== null, far = under ? 0.25 : 1;
+      const ground = this.shown(within ? at(0) : Math.max(at(0), at(far / 2), at(far))); // a floor is level, and stairs are short
       const was = this.hold;
       // On foot, looking up is no reason to take off, but one may sink the last few feet.
       const next = free ? was + (v.climb + Math.min(0, v.ahead * Math.sin(this.pitch * RAD))) * pace * dt : scaled(was, v.climb * CLIMB * dt);
       this.hold = clamp(next, MIN_CLEAR, within ? Math.max(MIN_CLEAR, quarters!.top - ground) : CEILING);
       if (v.climb && !free) this.lean(was, this.hold);
-      this.y = base + (ground - base) * ease(dt, within ? 0.1 : 0.6) + this.hold;
+      this.y = base + (ground - base) * ease(dt, within ? 0.1 : under ? 0.25 : 0.6) + this.hold;
       if (this.y >= CEILING) this.hold = Math.min(this.hold, CEILING - ground);
     }
     this.stayAboveGround(dt);
@@ -528,6 +538,7 @@ export class Rig {
   /** Free flight: straight ahead, sideways and straight up, as fast as the height allows. */
   private soar(dt: number) {
     const { v, clear, globe } = this, h = this.heading * RAD, p = this.pitch * RAD;
+    this.changed();
     let keep = this.keep ?? clear;
     if (clear > keep) keep += (clear - keep) * ease(dt, 0.5); // the land falls away
     const pace = (keep + WALK) * SPEED * dt, ahead = v.ahead * pace, side = v.side * pace, room = Math.max(0, CEILING - this.y), up = Math.min(room, v.climb * pace + ahead * Math.sin(p));
@@ -547,9 +558,10 @@ export class Rig {
     this.go(east, north, true);
     this.keepIn(stood);
     this.y = Math.min(CEILING, y);
+    if (this.changed()) keep = this.clear;
     this.keep = keep = Math.max(MIN_CLEAR, Math.min(keep + up, CEILING - this.shown(this.groundFt(this.pos)))); // or the speed would grow without end up there
     // Hills in the way lift one over them, gently and a little ahead of time.
-    const soon = 0.6 / dt, ahead1 = this.groundFt([this.pos[0] + east * soon, this.pos[1] + north * soon]);
+    const soon = 0.6 / dt, ahead1 = this.ahead([this.pos[0] + east * soon, this.pos[1] + north * soon]);
     const floor = this.shown(Math.max(this.groundFt(this.pos), ahead1)) + keep * 0.6;
     if (this.y < floor) this.y += (floor - this.y) * ease(dt, 0.35);
     this.hold = this.pace = null;
