@@ -15,8 +15,19 @@ const INTO = 2.5;
 const REST = 10;
 /** Share of the way from the middle of a river to its bank: the first lane, the step to the next, and the berths. */
 const LANES = { first: 0.12, step: 0.13, berth: 0.78 };
-/** Miles from one berth to the next. */
-const APART = 0.08;
+/** Miles from one berth to the next along the river, and the least that it may be across the water: on the inside of a bend they
+ *  would bunch up. */
+const APART = 0.08, BUNCH = 0.6 * APART;
+/** Miles from an end of a track to its first `many` berths. All who lie at that town from that side find the same ones. */
+function berthsAt(track: Track, far: boolean, many: number): number[] {
+  const out: number[] = [], lie: [number, number][] = [], most = track.length * 0.2;
+  for (let d = 0; out.length < many; d += APART) {
+    if (d >= most) { out.push(most); continue; }
+    const p = track.at(far ? track.length - d : d), off = (far ? -1 : 1) * LANES.berth * p.half, x = p.x + p.nx * off, y = p.y + p.ny * off;
+    if (lie.every(([a, b]) => Math.hypot(a - x, b - y) > BUNCH)) { out.push(d); lie.push([x, y]); }
+  }
+  return out;
+}
 
 /** Water at a place along a course. */
 export interface Afloat { course: Pick<Course, 'waterFt'>; s: number }
@@ -98,16 +109,18 @@ export class Trips implements Mover {
   }
   roughly(i: number, time: number): number {
     this.stage(i, time);
-    const { track: { length }, out, back } = this.fleet, from = this.start(i), d = made(this.t, length - 2 * from, this.home ? back : out);
-    return this.home ? length - from - d : from + d;
+    const { track: { length }, out, back } = this.fleet, from = this.start(i, 0), to = length - this.start(i, 1), d = made(this.t, to - from, this.home ? back : out);
+    return this.home ? to - d : from + d;
   }
 
-  /** Miles from either end of the track to its berth. */
-  private start(i: number) { return Math.min(this.fleet.track.length * 0.2, this.berth(i)); }
-  private berth(i: number) {
-    const { count, ferry } = this.fleet, n = this.berths, k = i % n;
-    return ferry === undefined ? ((this.fleet.taken ?? 0) + (i < count - (count % n) ? k : n + k)) * APART : 0; // the last few get berths of their own, next to the first few
+  /** Miles to its berth from the start of the track (0) or from its end (1). */
+  private start(i: number, end: 0 | 1): number {
+    const { track, count, ferry, taken: before = 0 } = this.fleet, n = this.berths, k = i % n, last = count - (count % n);
+    if (ferry !== undefined) return 0;
+    this.moored ??= [berthsAt(track, false, before + n + (count % n)), berthsAt(track, true, before + n + (count % n))];
+    return this.moored[end][before + (i < last ? k : n + k)]; // the last few get berths of their own, next to the first few
   }
+  private moored?: [number[], number[]];
   /** Miles left of the middle, as one goes out, for a vessel `d` miles along on the way out (1) or back (-1). */
   private side(d: number, half: number, on: number): number {
     const { slot, ferry } = this.fleet;
@@ -130,7 +143,7 @@ export class Trips implements Mover {
 
   pose(i: number, time: number, out: Pose): Pose {
     const { fleet } = this, { track: { length }, ferry } = fleet, on = this.stage(i, time), { t } = this, mph = on < 0 ? fleet.back : fleet.out;
-    this.from = this.start(i); this.to = length - this.from;
+    this.from = this.start(i, 0); this.to = length - this.start(i, 1);
     this.ferryLane = ferry === undefined ? 0 : (i - (fleet.count - 1) / 2) * 0.045;
     const miles = this.to - this.from, d = made(t, miles, mph), at = on < 0 ? this.to - d : this.from + d, all = taken(miles, mph), [x, y] = this.point(at, on);
     out.heading = this.headingAt(at, ferry === undefined ? on : 1);
