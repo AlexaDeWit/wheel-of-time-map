@@ -108,15 +108,16 @@ export class Tailor {
   }
   /** Where the sleeves put on so far end. */
   private readonly ends: number[] = [];
-  /** A sleeve or a hose over part of a limb. `more` is how far it stands off at each share of the way. A whole sleeve is closed
+  /** `tuck` keeps the last of it close, as it goes into a boot without coming through.
+   *  A sleeve or a hose over part of a limb. `more` is how far it stands off at each share of the way. A whole sleeve is closed
    *  at both ends, and no two may close in one plane, or they flicker: one that goes over another starts higher up by its own
    *  thickness, and ends a little sooner, which lets the cuff under it show. */
-  private limb(which: 'arm' | 'leg', from: number, to: number, more: number | ((t: number) => number), paint: Paint | ((u: number, v: number) => Paint), rows = 9) {
+  private limb(which: 'arm' | 'leg', from: number, to: number, more: number | ((t: number) => number), paint: Paint | ((u: number, v: number) => Paint), rows = 9, tuck = false) {
     const { s, b } = this, off = typeof more === 'number' ? () => more : more;
     const cap = which === 'arm' && from === 0, start = cap ? (-0.5 * off(0)) / ((b.m.arm + b.m.fore) * this.T) : from;
     if (cap) { while (this.ends.some((e) => Math.abs(e - to) < 0.025)) to -= 0.03; this.ends.push(to); }
     for (const k of [1, -1] as const) {
-      const part = which === 'arm' ? b.arm(k) : b.leg(k), n = this.n(rows, 4, 2), along = cap ? [start, 0.035, ...(this.near ? [0.09] : []), ...steps(0.16, to, n).flatMap((t, i) => (i === n && this.level === 1 && to > 0.9 ? [to - 0.09, t] : [t]))] : steps(from, to, n), path = along.flatMap((t) => (which === 'arm' ? b.armPath(k, t, t, 0) : b.legPath(k, t, t, 0)));
+      const part = which === 'arm' ? b.arm(k) : b.leg(k), n = this.n(rows, 4, 2), along = cap ? [start, 0.035, ...(this.near ? [0.09] : []), ...steps(0.16, to, n).flatMap((t, i) => (i === n && this.level === 1 && to > 0.9 ? [to - 0.09, t] : [t]))] : steps(from, to, n).flatMap((t, i) => (tuck && i === n && this.level === 1 ? [to - 0.04, t] : [t])), path = along.flatMap((t) => (which === 'arm' ? b.armPath(k, t, t, 0) : b.legPath(k, t, t, 0)));
       s.tube(path, (i) => { const at = along[Math.round(i * (along.length - 1))], r = (which === 'arm' ? b.armAt(at) : b.legAt(at)) + off(at); return cap ? r * Math.min(1, 0.5 + 0.5 * Math.sqrt(Math.max(0, at) / 0.13)) : r; }, this.n(12, 6, 3), { weigh: part.hold, caps: cap, paint: typeof paint === 'function' ? (u, _, __, r) => { const i = Math.min(along.length - 1, Math.max(1, r - (cap ? 0 : -1))); return paint(u, ((along[i - 1] + along[i]) / 2 - from) / (to - from)); } : paint });
     }
   }
@@ -227,7 +228,7 @@ export class Tailor {
     const { b, s } = this;
     this.trousers = to > 0.9 && !tied; this.ankles = !this.trousers && to > 0.7; this.full = baggy;
     s.net(this.rows(0.455, 0.62).map((y) => this.ring.map((d) => b.trunk(y, d * RAD, 0.012 + baggy * 0.35))), { round: true, weigh: b.trunkHold, paint: ink });
-    this.limb('leg', 0.02, to, (t) => 0.018 + baggy * (t < 0.15 ? 0.5 + t * 3 : tied || to < 0.8 ? Math.min(1, (to - t) * 7 + 0.1) : 1), (u, v) => (stitch && this.level < 2 && Math.floor(u * 12) % 6 === (this.near ? 3 : 2) && (v * 14) % 2 < 1.5 ? stitch : [ink, 1 + 0.05 * Math.cos(u * 30) * Math.min(1, baggy * 8)]), 11);
+    this.limb('leg', 0.02, to, (t) => 0.018 + baggy * (t < 0.15 ? 0.5 + t * 3 : tied || to < 0.8 ? Math.min(1, Math.max(0, to - t - 0.035) * 7 + 0.1) : 1), (u, v) => (stitch && this.level < 2 && Math.floor(u * 12) % 6 === (this.near ? 3 : 2) && (v * 14) % 2 < 1.5 ? stitch : [ink, 1 + 0.05 * Math.cos(u * 30) * Math.min(1, baggy * 8)]), 11, to < 0.8);
     return this;
   }
   /** Hose and short leggings are breeches. Boots reach up to `to`, the knee being 0.28, and go on after the breeches. */
