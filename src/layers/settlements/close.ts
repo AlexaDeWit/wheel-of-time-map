@@ -107,8 +107,8 @@ export function* closeUp(town: Town, homes: Home[], floored: Floored, { x0, z0, 
       }
       if (yard < YARD || (h.was?.ash && !h.was.body.includes('stone'))) continue; // where a whole town burned, only what belongs to stone houses still stands
       // The plot behind, whose walls and sheds are older than whatever was rebuilt in front. The ground itself shows what grows there: see paint.ts.
-      const grows = growsIn(h.yard, i), b = Raise.from('yards', yards, common, Math.floor(seed * 1e9) + i * 31);
-      const free = behind(b, { w: plot, deep: yard, ways: h.was || town.empty ? { ...ways, keeps: {} } : ways, grows: h.was?.ash || grows >= BARE ? 'earth' : grows < LAWN || town.empty ? 'grass' : 'beds', body: h.body, roof: h.roof, sides: { left: i === 0, right: true, back: true }, taken, trade: i || h.was ? undefined : h.trade });
+      const grows = growsIn(h.yard, i), paved = town.alleys && h.dress?.quarter !== 'village', b = Raise.from('yards', yards, common, Math.floor(seed * 1e9) + i * 31);
+      const free = behind(b, { w: plot, deep: yard, ways: h.was || town.empty ? { ...ways, keeps: {} } : ways, grows: h.was?.ash || paved || grows >= BARE ? 'earth' : grows < LAWN || town.empty ? 'grass' : 'beds', body: h.body, roof: h.roof, sides: { left: i === 0, right: true, back: true }, taken, trade: i || h.was ? undefined : h.trade });
       const feet = new Map<object, { x: number; z: number }>(), put = (px: number, pz: number) => at(u + px, yard - h.d / 2 + pz);
       for (const { as: __, foot, ...p } of b.parts) {
         const [px, pz] = put(p.x, p.z);
@@ -116,7 +116,7 @@ export function* closeUp(town: Town, homes: Home[], floored: Floored, { x0, z0, 
         if (foot && !root) { const [x, z] = put(foot.x, foot.z); feet.set(foot, (root = { x, z })); }
         out.push({ ...p, x: px, z: pz, turn: p.turn + h.turn, ...(p.seen && { seen: Math.min(SEEN, p.seen) }), ...(root && { root }) });
       }
-      if (free && !h.was?.ash) tree(...put(free.x, free.z), free.wide);
+      if (free && !h.was?.ash && !paved) tree(...put(free.x, free.z), free.wide);
     }
   }
   function tree(x: number, z: number, w: number) {

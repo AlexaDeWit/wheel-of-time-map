@@ -63,7 +63,7 @@ const avharin: Building = {
     b.put('strip', PAVING, 0, 0, -46, { size: [326, 0.12, 324], seen: 0 }).put('strip', PAVING, 0, 0, 162, { size: [84, 0.1, 92], seen: 0, shade: 0.94 });
     const at = b.from(0, 0, -46); for (let i = 0; i < 3; i++) at.put('terrace', STONE, 0, 0, 0, { size: [48 - i * 7, 0.9 * (i + 1), 48 - i * 7], seen: 0, shade: GRAY * (1.1 + 0.08 * i) });
     at.put('terrace-plinth', MARBLE, 0, 2.7, 0, { seen: 0, shade: 0.95 });
-    at.put('einion', MARBLE, 0, 17.7, 0, { seen: 0 });
+    at.put('einion', MARBLE, 0, 17.7, 0, { seen: 0, turn: Math.PI }); // towards the gate, with the trees and the rest of the city behind her
     for (const [x, z, t] of [[-34, 0, Math.PI / 2], [34, 0, -Math.PI / 2], [-16, 36, 0], [16, 36, 0], [-16, -36, 0], [16, -36, 0]] as const) at.put('bench', STONE, x, 0, z, { turn: t, size: [7, undefined, undefined], shade: GRAY * 1.1 });
     for (let i = 0; i < 9; i++) { const z = 122 + i * 10.4; b.put('winter-tree', 'trunk', 0, 0.2, z, { turn: i * 1.9, size: [b.between(10.5, 14), b.between(17, 23), 12], seen: 0 }); b.put('block', STONE, 0, 0, z, { size: [3.6, 0.9, 3.6], seen: 2, shade: GRAY }); }
     for (const s of [-1, 1]) { b.put('block', STONE, s * 103, 0, 114, { size: [114, 3, 1.8], seen: 0, shade: GRAY * 0.96 }); b.from(s * 103, 0, 114.9).bays('band', STONE, 114, 2.5, { shade: GRAY * 1.14 }); b.put('block', STONE, s * 44, 0, 114, { size: [3.4, 7, 3.4], seen: 0, shade: GRAY * 1.05 }); lamp(b.from(s * 44, 0, 115.7), 0, 5); }

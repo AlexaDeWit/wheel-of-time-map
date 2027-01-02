@@ -49,7 +49,12 @@ export const ADDRESS: Record<string, Address> = {
   'woman-of-tanchico': { at: [0.03, 0.72] }, 'tremalking-splice': { at: [0.06, 0.74] }, 'great-fish-market': { at: [0.14, 0.56], seat: false },
   'blue-cat': { at: [0.1, -0.2], seat: false }, 'golden-birds-bank': { at: [0.13, 0.05] }, 'kandori-guild-hall': { at: [-0.1, 0.12], seat: false }, 'upriver-run': { at: [-0.05, -0.62] },
   // Far Madding: the Hall in the middle, the Heights over the water.
-  'hall-of-the-counsels': { at: [0, 0], turn: 0, instead: 'keep' }, 'einion-avharin-statue': { at: [0, -0.6] }, 'golden-wheel': { at: [0.08, -0.55] }, 'zerams-boot-shop': { at: [-0.58, 0.64], seat: false }, 'three-ladies-of-maredo': { by: 'heart-of-the-plain' }, 'barsalla-palace': { at: [0.75, 0] }, 'far-madding-watchstand': { times: 5 },
+  'hall-of-the-counsels': { at: [0, 0], turn: 0, instead: 'keep' }, 'einion-avharin-statue': { at: [0, -0.6], turn: 0 }, 'golden-wheel': { at: [0.08, -0.55] },
+  // Savion stands 4,500 feet inside the Tear Gate, turned so that her left hand points at it. The Counsel's Head looks over the third market.
+  'savion-amhara-statue': { at: [0.3103, 0.3447], turn: 0.264, seat: true }, 'counsels-head': { at: [-0.3332, 0.3994] }, 'heart-of-the-plain': { at: [0.42, -0.62] }, // two miles on foot from there (WH 32)
+  'great-palace-far-madding': { at: [0.9914, 0.0733], also: [[0.9929, -0.0486]] }, 'small-palace-far-madding': { at: [0.9932, 0.0411], also: [[0.9940, -0.0163], [0.9908, -0.0808], [0.9885, 0.1055]], seat: true }, 'zerams-boot-shop': { at: [-0.58, 0.64], seat: false }, 'three-ladies-of-maredo': { by: 'heart-of-the-plain' }, 'barsalla-palace': { at: [0.9940, 0.0124] },
+  // Most are on the great streets, three of them on the Street of Joy.
+  'far-madding-watchstand': { at: [0.1, 0.11], also: [[0.17, 0.19], [0.24, 0.265], [0.47, 0.52], [0.56, 0.62], [0, -0.2], [0, -0.4], [0, -0.8], [-0.2, 0.222], [-0.5, 0.555], [0.5, 0.05], [-0.5, -0.1], [-0.3, -0.45]] },
   // Tanchico, west to east: the Calpene, the Maseta, the Verana. The hill of the palace is in the easternmost.
   'panarchs-palace': { at: [0.68, 0.18], instead: 'palace' }, 'carridins-palace-tanchico': { at: [0.82, 0.05] }, 'liandrins-house-tanchico': { at: [0.55, 0.05] }, 'garden-of-silver-breezes': { at: [-0.5, 0.05] }, 'three-plum-court': { at: [-0.5, 0.2] },
   'fortress-of-the-light': { at: [0, 0], instead: 'keep' }, 'seranda-palace': { at: [0.9, -0.95] }, 'amadician-merchant-house': { seat: true },
@@ -74,7 +79,7 @@ export const LEFT_OUT: Record<string, readonly string[]> = {
   'is laid out by hand with its village or farm': ['goose-and-pipe', 'white-boar', 'aybara-farm', 'aybara-graves', 'al-seen-farm', 'whitecloak-camp-watch-hill',
     'little-tower', 'salidar-old-inn', 'salidar-kitchens', 'salidar-wash-yard', 'salidar-stable', 'nynaeves-house-salidar', 'logains-house-salidar'],
   'is laid out by hand with the White Tower, its grounds, the Grove and the squares': ['white-tower', 'white-tower-holed', 'tower-library', 'tower-north-gate', 'tower-practice-yard', 'tower-palace-works', 'tower-water-garden', 'tower-spring-garden', 'tower-west-stable', 'tower-barracks', 'grove-waygate', 'tar-valon-squares', 'tar-valon-snail-house', 'tar-valon-scallop-hall', 'tar-valon-wind-cliff', 'tar-valon-breakers'],
-  'is drawn by the town itself': ['tar-valon-gate', 'tar-valon-bridge', 'northharbor', 'southharbor', 'harbor-granary', 'panarchs-circle', 'savion-amhara-statue', 'far-madding-countinghouses', 'seven-towers-broken', 'bowl-house', 'golden-crown-of-heaven', 'mol-hara', 'ebou-dar-shop-bridge', 'ebou-dar-harbour-boats', 'kins-farm', 'bowl-of-the-winds', 'redstone-doorway', 'red-crystal-chair', 'gray-rings', 'access-keys', 'dumais-wells-ring', 'dumais-wells-camp',
+  'is drawn by the town itself': ['tar-valon-gate', 'tar-valon-bridge', 'northharbor', 'southharbor', 'harbor-granary', 'panarchs-circle', 'far-madding-countinghouses', 'seven-towers-broken', 'bowl-house', 'golden-crown-of-heaven', 'mol-hara', 'ebou-dar-shop-bridge', 'ebou-dar-harbour-boats', 'kins-farm', 'bowl-of-the-winds', 'redstone-doorway', 'red-crystal-chair', 'gray-rings', 'access-keys', 'dumais-wells-ring', 'dumais-wells-camp',
     'merrilor-pavilion', 'merrilor-palisade', 'merrilor-command-post', 'rebel-hall', 'rebel-study', 'rebel-quarter', 'rebel-stockade', 'rebel-snow-tents', 'frozen-lake-pavilion', 'salidar-army',
     'mountain-huts', 'winged-guards-lines', 'perrins-tent', 'wise-ones-tents', 'brytan-stakes'],
   'is drawn by the garden itself': ['green-mans-garden', 'green-mans-oak'],

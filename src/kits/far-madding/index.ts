@@ -10,7 +10,8 @@ import { ownParts } from './own/parts';
 import { range } from './own/range';
 import { inns } from './inns';
 import { stand, statue } from './market';
+import { palaces } from './palaces';
 import { parts } from './parts';
 
-const kit: CultureKit = { id: 'far-madding', name: 'Far Madding', people: 'far-madding', lasts: [STONE, MARBLE, 'stone'], parts: { ...parts, ...avharinParts, ...ownParts }, houses: [...houses, ...range], buildings: [...inns, bootShop, theHall, barsalla, statue, stand, bridge, cityGate, bridgeFort, ...onTheSquares] };
+const kit: CultureKit = { id: 'far-madding', name: 'Far Madding', people: 'far-madding', lasts: [STONE, MARBLE, 'stone'], parts: { ...parts, ...avharinParts, ...ownParts }, houses: [...houses, ...range], buildings: [...inns, bootShop, theHall, barsalla, ...palaces, statue, stand, bridge, cityGate, bridgeFort, ...onTheSquares] };
 export default kit;
