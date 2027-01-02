@@ -4,7 +4,7 @@
   "scenes": [
     {"at": "fortress-of-the-light", "spot": "audience chamber", "ch": "prologue", "what": "Niall hears Byar's tale of Falme and plans to let the false Dragon run so that nations will turn to him.", "weight": 3, "state": "intact; tattered banners, quiet power"},
     {"at": "fortress-of-the-light", "spot": "Carridin's rooms", "ch": "prologue", "what": "A Myrddraal orders Carridin to kill Rand al'Thor, on pain of his family's lives.", "weight": 3, "state": "intact"},
-    {"at": "mountain-watch-slope", "ch": 1, "what": "Perrin and Shienarans meet Leya the Tinker and guide her in as ravens pass over.", "weight": 2, "state": "late winter, snow patches on the heights"},
+    {"at": "mountain-watch-slope", "ch": 1, "what": "Perrin and Shienarans meet Leya of the Tuatha’an and guide her in as ravens pass over.", "weight": 2, "state": "late winter, snow patches on the heights"},
     {"at": "perrins-winter-camp", "ch": 2, "what": "Leya is brought to Moiraine; Min sees her death coming, and Rand storms out to be alone.", "weight": 3, "state": "snug winter camp, patches of snow"},
     {"at": "rands-hidden-vale", "ch": 2, "what": "Rand and Perrin talk of men dying in his name; Rand's grip on the Power brings an earthquake.", "weight": 4, "state": "late low sun; ground heaving, then dust in the air"},
     {"at": "perrins-winter-camp", "spot": "Moiraine's hut", "ch": 3, "what": "Moiraine weighs the killings and false rumours from the plain and refuses to let Rand go.", "weight": 2, "state": "shaken; cold evening"},

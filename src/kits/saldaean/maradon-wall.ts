@@ -1,5 +1,5 @@
 // The north gate of Maradon: the moat with the river in it, the bridge, the wall, and the great court behind.
-// The bed of the moat is at y = 0, because a hole can't be dug. The ground on both sides is raised.
+// The bed of the moat is at y = 0, and the ground on both sides is raised. On the map the moat is dug: see `moat` in format.ts.
 import type { Building, Raise } from '../format';
 import { curtain, gateway, parapet, roundTower, squareTower, steps } from '../shienar/forts';
 import { lamp, streetLamp } from '../borderland/build';
@@ -22,7 +22,7 @@ function tower(b: Raise, x: number, z: number, thick: number, high: number) {
 }
 
 export const wall: Building = {
-  id: 'maradon-wall', name: 'The north gate of Maradon', place: 'maradon', ground: [430, 440], sign: null,
+  id: 'maradon-wall', name: 'The north gate of Maradon', place: 'maradon', ground: [430, 440], sign: null, moat: { deep: DEEP, near: FACE, far: LIP, wall: FACE - 3 - THICK / 2, water: WET },
   says: [
     { what: 'A moat runs round the whole city, filled by the River Arinelle. Trollocs crossed it on rafts.', basis: 'book', src: book('Companion', 'Maradon', ['ToM', 28]) },
     { what: 'Only two gates lead in, one in the north wall and one in the south.', basis: 'book', src: book('Companion', 'Maradon') },
@@ -33,7 +33,7 @@ export const wall: Building = {
     { what: 'The channelers of the Shadow blew a wide gap in this wall. Kept as a ruin, it shows such gaps.', basis: 'book', src: book('ToM', 28) },
     { what: 'The bridge is of stone, and its last stretch is a drawbridge.', basis: 'guess', why: 'Nobody would leave a whole bridge standing so near the Blight.' },
     { what: 'The wall is 62 feet high and 24 thick, and the moat 96 feet wide.', basis: 'guess', why: 'No measure is given. Fal Dara’s wall is fifty feet, and Maradon is the greater city.' },
-    { what: 'Slate on the towers, the three Silver Fish on dark blue over the gate, and the inner wall this close behind.', basis: 'guess', why: 'The colours are those of the banner in the Companion. The plan gives no distances, and both walls have to fit on one plot.' },
+    { what: 'Slate on the towers, the three Silver Fish on dark blue over the gate, the inner wall this close behind, and the walls at the sides that close the court.', basis: 'guess', why: 'The colours are those of the banner in the Companion. The plan gives no distances, and both walls have to fit on one plot.' },
   ],
   build(b) {
     const city = b.from(0, DEEP, 0), up = LIP + FLAT;
@@ -66,7 +66,7 @@ export const wall: Building = {
       const inside = w.from(0, 0, -THICK, Math.PI); steps(inside, -150, 0, WALK); steps(inside, 62, 0, WALK);
       // The inner wall, with its square towers.
       const i = city.from(0, 0, INNER), h = gateway(i, 0, 20, 52, { k: 1.25 }); parapet(i, h.w, 52);
-      for (const s of [-1, 1]) { squareTower(i.from(0, 0, 5), s * (h.w / 2 + 14), 28, 30, 72, { gallery: false }); curtain(i, s * (h.w / 2 + 28 + X) / 2, X - h.w / 2 - 28, 42, { thick: 14 }); squareTower(i.from(0, 0, 5), s * 150, 26, 26, 62, { gallery: false }); lamp(i, s * (h.clear + 3), 9, 0.3); }
+      for (const s of [-1, 1]) { squareTower(i.from(0, 0, 5), s * (h.w / 2 + 14), 28, 30, 72, { gallery: false }); curtain(i, s * (h.w / 2 + 28 + X) / 2, X - h.w / 2 - 28, 42, { thick: 14 }); squareTower(i.from(0, 0, 5), s * 150, 26, 26, 62, { gallery: false }); lamp(i, s * (h.clear + 3), 9, 0.3); const deep = FACE - 3 - THICK - INNER; curtain(city.from(s * (X - 1), 0, INNER + deep / 2, (-s * Math.PI) / 2), 0, deep, 42, { thick: 14 }); }
     }, DIM * 1.08);
     fishFlag(city, 30, 148, FACE - 15, 0.4); fishFlag(city, -30, 148, FACE - 15, 0.4);
     // The court: horses, water, fires for the guard.

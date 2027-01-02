@@ -3,7 +3,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { Biome, FEET_PER_MILE, type Ctx, type Harbour, type Line, type Place, type World, type XY } from '../../src/contracts';
 import { SHIPS, type Name } from '../../src/kits/ships/vessels';
-import { HARBOURS as RINGS, QUAY_FT } from '../../src/landmarks/white-tower/plan';
+import { HARBOURS as RINGS, QUAY_FT, WALL, WHARF_FT } from '../../src/landmarks/white-tower/plan';
 import { hashText, seeded } from '../../src/layers/settlements/random';
 import { distance, linesNear, standing, type Stretch } from '../../src/layers/settlements/stand';
 import { isTown, radiusFt } from '../../src/layers/settlements/size';
@@ -105,20 +105,17 @@ export function layPort(id: string, port: Port, water: Water): { harbour: Harbou
   return { harbour, left };
 }
 
-/** Tar Valon's harbours: one long wharf round the inside of each, and ships moored to it by the stern. */
+/** Tar Valon's harbours: ships moored by the stern to the wharf round the inside of each. The town brings the
+ *  wharf itself: src/kits/tar-valon/harbors.ts. */
 function ringed(id: string, port: Port, from: [number, number], water: Water): { harbour: Harbour; left: Many } {
-  const rng = seeded(hashText(`harbour/${id}`)), loose = layPort(id, { ...port, tied: {}, piers: 0 }, water), { harbour } = loose, names = list(port.tied), WALL = 24, WIDE = 30;
-  harbour.roofed = true; harbour.downFt = QUAY_FT;
+  const rng = seeded(hashText(`harbour/${id}`)), loose = layPort(id, { ...port, tied: {}, piers: 0 }, water), { harbour } = loose, names = list(port.tied), EDGE = WALL.thick / 2 + WHARF_FT;
+  harbour.downFt = QUAY_FT;
   RINGS.forEach((h, k) => {
     const X = from[0] + h.x * FEET_PER_MILE, Z = from[1] + h.z * FEET_PER_MILE, R = h.r * FEET_PER_MILE, at = (a: number, r: number): [number, number] => [X + r * Math.sin(a), Z + h.out * r * Math.cos(a)];
-    const r = R - WALL - WIDE / 2, n = 34, first = 0.24, one = (2 * Math.PI - 2 * first) / n;
-    for (let i = 0; i < n; i++) {
-      const [ax, az] = at(first + i * one, r), [bx, bz] = at(first + (i + 1) * one, r);
-      harbour.piers.push([Math.round(ax), Math.round(az), Math.round(Math.atan2(bz - az, bx - ax) * 1000) / 1000, Math.round(Math.hypot(bx - ax, bz - az)) + 4, WIDE]);
-    }
+    const first = 0.24;
     const mine = names.filter((_, i) => i % 2 === k);
     mine.sort(() => rng() - 0.5).forEach((name, i) => {
-      const a = first + 0.14 + ((i + 0.3 + 0.4 * rng()) / mine.length) * (2 * Math.PI - 2 * first - 0.28), [x, z] = at(a, R - WALL - WIDE - 6 - halves(name)[0]), [cx, cz] = [X - x, Z - z];
+      const a = first + 0.14 + ((i + 0.3 + 0.4 * rng()) / mine.length) * (2 * Math.PI - 2 * first - 0.28), [x, z] = at(a, R - EDGE - 6 - halves(name)[0]), [cx, cz] = [X - x, Z - z];
       harbour.ships.push([name, Math.round(x), Math.round(z), Math.round(Math.atan2(cz, cx) * 1000) / 1000, 'furled']);
     });
   });

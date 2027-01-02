@@ -53,6 +53,16 @@ How far all this goes depends on the kind of coast, in `KINDS`. `COASTS` in `too
 
 To look at one land and leave `coasts.json` alone: `python3 tools/solve/coasts.py --only westlands --picture out/coast.png --box -2000 -1950 -900 -1150`. Its rings land beside the picture.
 
+## Seanchan
+
+The 1997 guide says that Seanchan is about 4,000 leagues from north to south and 1,500 wide (chapter 15). That is 16,000 book miles on a world that measures 10,950 from pole to pole, so the length can't be true. What the figure is there to say can be kept:
+
+- **Larger than the main continent.** The guide says much larger. South of the Blight ours is 1.2 times as large by true area on the globe. Measured roughly on the guide's own world map it is 1.2 to 1.4 times, depending on how that map is read.
+- **Taller than wide.** About 7,950 miles by 6,000. The width is the stated one, and holds at one latitude only. Below it the land narrows to long capes: an even trim of the south looked squat. The guide's map draws it 1.67 times as tall as wide, which at this width would run into the ice.
+- **On both sides of the equator**, from about 69 degrees north to 62 south.
+- **A long voyage away**: see `world/skeleton/globe-report.md`.
+
+How far south it may reach was weighed against the guide's world map, which shows wide sea before the ice. There it ends well north of the southern end of the Land of the Madmen. In ours most of the south does too, but the longest cape reaches about 265 miles further and the next about 65: Alexandra chose this shape from three, and length was worth more than that detail. That map is no single projection. Its squares are even all the way up, unlike Mercator's, and the northern lands fit its scale bar as it stands. But read that way the southern ice would begin at 89 degrees. Read as Mercator it begins at 66, the Land of the Madmen gets nearly its stated size, and Seanchan ends near 53. As it stands, it ends near 62 to 64. Our longest cape reaches 62 and the next 58, and the rest of the south ends near 47. The ice lies within 500 miles of the Land of the Madmen, as the guide says, and further back elsewhere (`ICE` in `tools/solve/design.py`). Its edge is invention. In the first version the ice covered Seanchan's southern cape.
 ## Islands of the open sea
 
 The 1997 guide says that many more small and middling islands lie sprinkled over the ocean than the named ones, known to the Sea Folk alone (`sea-folk-islands` in `research/far-lands.json`). It doesn't say where. So `tools/solve/plates.py` places about a hundred, and every one is our invention: empty, without a name, none much more than ten miles wide. There are few on purpose. Alexandra asked for the small islands of the Pacific, and from orbit the oceans still look empty.

@@ -66,7 +66,7 @@ MOVE = {
     "stedding-qichen": ([770, 700], "North end of the Spine."), "stedding-sanshen": ([785, 640], "North end of the Spine, apart from Qichen."),
     "stedding-taijing": ([632, -985], "In the southern Spine."), "stedding-kolomon": ([645, -1060], "Between Taijing and Daiting."), "stedding-daiting": ([655, -1180], "North of Shangtai."),
     "stedding-cantoine": ([570, -985], "West of Taijing, north of the Iralell."), "stedding-shangtai": ([652, -1262], "East side of the Spine, level with Haddon Mirk."), "stedding-shangtai-waygate": ([652.8, -1260.7], "Just outside the stedding."),
-    "tsofu-waygate": ([288.5, -344], "Just outside the stedding."), "jangai-pass": ([738, -110], "Just south of Kinslayer's Dagger."),
+    "caemlyn-waygate": ([-237.4, -737.8], "In the New City, which has grown over the old Ogier grove outside the walls of the Inner City. Which part of the New City is a guess.", 3), "tsofu-waygate": ([288.5, -344], "Just outside the stedding."), "jangai-pass": ([738, -110], "Just south of Kinslayer's Dagger."),
     "chaendaer": ([1011.4, -268.9], "The mountain on the west side of Rhuidean's valley. Rand walks down from it to the city in the later part of an afternoon.", 15), "imre-stand": ([985, -238], "A day by wagon north-west of Rhuidean."),
     "cold-rocks-hold": ([862, -84], "Twelve days by wagon north-west of Rhuidean."), "comarda-hold": ([845, -60], "North-west of Cold Rocks."),
     # The west and the south
@@ -97,7 +97,7 @@ MOVE = {
     "sharan-trade-town-1": ([2197, 650], "The trade towns stand along the Cliffs of Dawn. Their spacing is a guess."), "sharan-trade-town-2": ([2107, 470], "The trade towns stand along the Cliffs of Dawn. Their spacing is a guess."),
     "sharan-trade-town-3": ([2057, 320], "The trade towns stand along the Cliffs of Dawn. Their spacing is a guess."), "sharan-trade-town-4": ([2016, 170], "The trade towns stand along the Cliffs of Dawn. Their spacing is a guess."),
     "sharan-trade-town-5": ([1914, 20], "The trade towns stand along the Cliffs of Dawn. Their spacing is a guess."), "sharan-trade-town-6": ([1795, -130], "The trade towns stand along the Cliffs of Dawn. Their spacing is a guess."),
-    "marendalar": ([-12120, -2800], "Matching it to the unnamed island on the guide's map is a guess."), "seanchan-western-island": ([-15430, -1550], "Off the west coast."), "seanchan-southwestern-island": ([-15570, -6450], "Off the south-west coast."),
+    "marendalar": ([-12120, -2800], "Matching it to the unnamed island on the guide's map is a guess."), "seanchan-western-island": ([-15430, -1550], "Off the west coast."), "seanchan-southwestern-island": ([-15230, -5840], "Off the south-west coast."),
     "tower-of-ghenjei": ([-925, -505], "On the eastern side of the Arinelle, back from the water."),
     "manetheren-city": ([-1312, -645], "In the Mountains of Mist, at the head of the Manetherendrelle."),
     "manetheren-waygate": ([-1310.5, -643], "By the ruined city, at the head of the Manetherendrelle."),
@@ -108,6 +108,7 @@ MOVE = {
     "takisrom": ([-13558, -885], "On the dividing channel, east of Imfaral."),
     "towers-of-midnight": ([-13742.7, -791], "On open ground south of Imfaral, whose hills lie to the north. The books put the towers at the city and don't say on which side, or how far off.", 213),
     "shara-pass": ([1860, -53], "A way through the Cliffs of Dawn."), "merinloe": ([-10850, -4480], "By the eastern coast of Seanchan."),
+    "maram-kashor": ([-11920, -5800], "An island at the very southeastern tip of Seanchan (TGS prologue). Its size and shape are ours.", 200),
 }
 
 # ---- Land -------------------------------------------------------------------------------------
@@ -142,7 +143,7 @@ ISLANDS = {
     "far-aryth-isles-1": (P("far-aryth-isles"), 50, 30, 10), "far-aryth-isles-2": (P("far-aryth-isles", -95, 40), 30, 18, 50), "far-aryth-isles-3": (P("far-aryth-isles", 80, -60), 26, 17, -30),
     "dhoom-isle-1": ([-1290, 838], 24, 12, 0), "dhoom-isle-2": ([-1350, 850], 17, 9, 10), "dhoom-isle-3": ([-1412, 844], 11, 7, -10),
     "finger-rock-1": ([-1852, -1752], 8, 4, 55), "finger-rock-2": ([-1868, -1778], 6, 3, 50), "finger-rock-3": ([-1888, -1802], 4, 2.5, 50),
-    "marendalar": (P("marendalar"), 170, 95, 60), "seanchan-western-island": (P("seanchan-western-island"), 110, 60, 80), "seanchan-southwestern-island": (P("seanchan-southwestern-island"), 120, 70, 10),
+    "marendalar": (P("marendalar"), 170, 95, 60), "maram-kashor": (P("maram-kashor"), 90, 50, 20), "seanchan-western-island": (P("seanchan-western-island"), 110, 60, 80), "seanchan-southwestern-island": (P("seanchan-southwestern-island"), 120, 70, 10),
     "seanchan-northwest-isles-1": ([-15920, 50], 60, 34, 40), "seanchan-northwest-isles-2": ([-15990, 145], 38, 22, 70),
     "seanchan-northeast-isles-1": ([-12270, 950], 58, 30, -20), "seanchan-northeast-isles-2": ([-12165, 890], 40, 22, 10), "seanchan-northeast-isles-3": ([-12230, 1040], 26, 15, 50),
     "seanchan-channel-islands-1": ([-13965, -2400], 26, 14, 60), "seanchan-channel-islands-2": ([-13931, -2334], 18, 10, 60),
@@ -156,16 +157,22 @@ REDRAWN = {
                        [-14000, -1860], [-14130, -2339], [-14428, -2828], [-14700, -2560], [-14600, -2050], [-14400, -1650], [-14290, -1100], [-14060, -420], [-13890, -60], [-13760, 330],   # Imfaral's arm
                        [-14040, 60], [-14250, -330], [-14480, -640], [-14620, -1020], [-14690, -1650], [-14850, -2150], [-15060, -2780], [-15385, -3378], [-15500, -3030], [-15248, -2079], [-15190, -1400], [-14984, -772], [-15210, -330]],
     "seanchan-south": [[-12732, 472], [-12400, 250], [-12130, 420], [-11832, 323], [-12010, 60], [-12270, -330], [-11960, -330], [-12080, -640], [-12430, -930], [-12383, -1221], [-12334, -1570], [-12635, -2216],
-                       [-13087, -2957], [-12988, -3305], [-12500, -3200], [-12042, -3243], [-11992, -3498], [-12494, -4015], [-12395, -4371], [-12200, -4080], [-11849, -3791], [-11154, -4313], [-10656, -4474], [-10989, -5239],
-                       [-10786, -5494], [-11274, -5958], [-11560, -6160], [-11850, -6235], [-12112, -6340], [-12400, -5900], [-12700, -5480], [-13080, -5180], [-13060, -5480], [-12880, -5900], [-12420, -6380], [-12515, -6737], [-13100, -6480],
-                       [-13716, -6132], [-13990, -5620], [-14267, -5582], [-14167, -6134], [-13767, -6739], [-14400, -6420], [-14900, -6420], [-15218, -6250], [-15600, -6160], [-15950, -6230], [-16119, -6305],
-                       [-16019, -5593], [-16369, -5388], [-16569, -4577], [-16319, -4224], [-15970, -4122], [-15870, -4440], [-15400, -4520], [-14960, -4400], [-14822, -3962], [-15000, -4040], [-15330, -4150], [-15600, -3980],
+                       [-13087, -2957], [-12988, -3305], [-12500, -3200], [-12042, -3243], [-11992, -3498], [-12494, -4015], [-12395, -4371], [-12200, -4080], [-11849, -3791], [-11154, -4313], [-10656, -4474], [-11000, -4950], [-11350, -5330], [-11780, -5620], [-12150, -5780], [-12420, -5560], [-12740, -5350], [-13080, -5180], [-13060, -5480], [-12960, -5880], [-12760, -6300], [-12680, -6660], [-13000, -6430], [-13400, -6120], [-13760, -5850], [-13990, -5620], [-14267, -5582], [-14220, -5950], [-14080, -6280], [-13980, -6560], [-14350, -6230], [-14700, -5900], [-15100, -5620], [-15550, -5330], [-15950, -5090], [-16280, -4860],
+                       [-16569, -4577], [-16319, -4224], [-15970, -4122], [-15870, -4440], [-15400, -4520], [-14960, -4400], [-14822, -3962], [-15000, -4040], [-15330, -4150], [-15600, -3980],
                        [-15775, -3800], [-15826, -3620], [-15400, -3560], [-14950, -3330], [-14500, -3060], [-13989, -2798], [-13741, -1996], [-13439, -1346], [-13188, -696]],
     "land-of-the-madmen": [[-1696, -4998], [-1480, -4860], [-1330, -4700], [-1096, -4648], [-900, -4740], [-640, -4560], [-296, -4448], [-60, -4600], [90, -4800], [260, -4720], [404, -4640], [650, -4780], [903, -4848],
                            [1000, -5050], [1180, -5120], [1303, -5348], [1190, -5520], [960, -5600], [1010, -5780], [1103, -5898], [880, -6010], [502, -6048], [330, -6240], [60, -6300], [-248, -6448], [-480, -6330],
                            [-620, -6110], [-898, -5999], [-1090, -6050], [-1350, -5860], [-1548, -5699], [-1420, -5480], [-1600, -5300]],
 }
-ICE = {"northern-ice-cap": (1500, 2435), "southern-ice-cap": (-8520, -6890)}
+# id: (pole, edge from west to east). Both ends of an edge meet at the seam, so they lie equally far south.
+# The guide puts the southern ice within 500 miles of the Land of the Madmen. Elsewhere it lies further back. Its bays and
+# tongues are ours: the guide's map shows only that the edge waves, and that wide open sea parts it from Seanchan.
+ICE = {
+    "northern-ice-cap": (2435, [[-16950, 1500], [4950, 1500]]),
+    "southern-ice-cap": (-8520, [[-16950, -7160], [-16200, -7260], [-15400, -7190], [-14700, -7430], [-13900, -7400], [-13100, -7480], [-12300, -7390], [-11500, -7360], [-10600, -7150], [-9700, -7230],
+                                 [-8800, -7080], [-7900, -7190], [-7000, -7120], [-6000, -7260], [-5000, -7130], [-4100, -7200], [-3200, -7050], [-2400, -7090], [-1500, -6960], [-700, -6930], [-100, -6915],
+                                 [500, -6960], [1300, -7050], [2100, -6990], [2900, -7140], [3800, -7060], [4500, -7200], [4950, -7160]]),
+}
 
 # What kind of coast a stretch is. tools/solve/coasts.py draws the line, and lists the kinds. Where nothing is said here,
 # ranges near the sea give drowned valleys, or fjords in the far north and south, and lower country gives bays and beaches.
@@ -480,6 +487,7 @@ GROUND = [  # name, biome, trees, edge, ring or region id
     ("seanchan-equator", "Desert", 0, 200, [[-15900, -3400], [-14200, -3300], [-14000, -4000], [-15900, -4100]]),
     ("seanchan-plains", "Grassland", .15, 250, [[-16600, -4100], [-14000, -3400], [-10600, -3700], [-10600, -5600], [-13300, -5600], [-16500, -5500]]),
     ("seanchan-south", "Conifer", .5, 200, [[-16500, -5500], [-13300, -5600], [-10700, -5600], [-12400, -6750], [-13800, -6750], [-16200, -6300]]),
+    ("maram-kashor-ground", "Steppe", .15, 8, [[-12040, -5890], [-11920, -5910], [-11800, -5830], [-11800, -5710], [-11900, -5700], [-12040, -5790]]),  # dry, with towering lumma trees (TGS prologue)
     ("mad-lands", "Steppe", .05, 200, [[-1700, -5000], [-300, -4450], [900, -4850], [1300, -5350], [1000, -5900], [-1550, -5700]]),
     ("mad-lands-ash", "BlastedLands", 0, 150, [[-900, -5000], [1000, -4900], [900, -6050], [-900, -6000]]),
     ("southern-sea-folk-isles", "Jungle", .7, 10, [[1200, -2800], [1650, -2800], [1650, -3100], [1200, -3100]]),
@@ -593,6 +601,21 @@ STEDDING = { # what src/layers/settlements/stedding.ts makes up, by status
                   "The books tell little of stedding that the Ogier left, but every one has a Waygate just outside. Ituralde's has massive oaks, and we give the others the same. None that people visit is said to have Great Trees, so we draw none.", None),
     "blighted": ("The bare humps where houses were, and on which side the Waygate stands.", "The books say only that the Blight swallowed it, and when.", None),
 }
+# The same for regions, each with its basis. Why Seanchan has this size: "Seanchan" in docs/WORLD.md.
+REGION_FILLS = {
+    "seanchan": [
+        {"what": "It is drawn about 7,950 miles from north to south, half of what it is told to be.",
+         "why": "The guide gives about 4,000 leagues, or 16,000 miles. That is further than from pole to pole. So we kept what the figure is there to say: a land larger than the main continent, taller than it is wide, and on both sides of the equator. "
+                "Its full width of 1,500 leagues is kept, and open sea lies before the ice, as on the guide's world map. The guide calls it much larger than the main continent. Ours is about a fifth larger, south of the Blight.",
+         "basis": "inferred", "src": [{"book": "World", "ch": 15}, {"book": "Map", "note": "1997 Guide world map; coarse reading, rounded"}]},
+        {"what": "How the south narrows, and the shape and length of its capes.",
+         "why": "The guide's maps show capes and deep gulfs there, but on a land of another shape. These are our own.", "basis": "guess", "src": []},
+    ],
+    "southern-ice-cap": [
+        {"what": "Every bay and tongue of the ice edge.",
+         "why": "The guide says only that the ice comes within 500 miles of the Land of the Madmen. Its map shows wide open sea between the ice and Seanchan, and so does ours.", "basis": "guess", "src": []},
+    ],
+}
 # Every city of Seanchan without words of its own in FILLS. settlements/named.ts seats the houses.
 BLOOD = [("The two houses of the Blood, and how every house here looks.", "The books say that the Blood rule here, and never describe a house or a palace in Seanchan.", None)]
 FILLS = {
@@ -636,12 +659,12 @@ FILLS = {
          "The books give broad avenues, crowded side streets and buildings in the shapes of waves and birds, but not where the houses are.", None),
     ],
     "caemlyn": [
-        ("The exact line of the wall, the side streets, every house, and where each gate stands. Gates are where this map's roads arrive, so there is one more than the sources show.",
-         "The sources give the general form, the named gates, the boulevards and the Inner City.", None),
-        ("The farmland, orchards and villages inside the wall, between crowded quarters along the boulevards.",
-         "The sources give a wall of more than 24 miles round 300,000 people. That is far more land than their houses fill, and Constantinople too kept fields and pasture between its inner and outer walls.",
-         {"work": "History of Urbanization and the Missing Ecology", "author": "Thomas Elmqvist, Charles L. Redman, Stephan Barthel and Robert Costanza", "note": "Box 2.1, the green common between the walls of Constantinople",
-          "url": "https://www.robertcostanza.com/wp-content/uploads/2017/02/2013_Elmquist_et-al._CBO_Chapter2.pdf"}),
+        ("The exact line of the walls, every side street and house, the hills' exact heights, and where each gate stands. Gates are where this map's roads arrive.",
+         "The sources give a great circle of wall, five gates, boulevards that all lead to the Inner City, a New City whose streets run every which way, and an Inner City on the hills in the middle whose streets curve with the land and wind in on the Palace.", None),
+        ("The large walled gardens, yards and orchards behind the houses, the parks of the New City, and the green belt inside the wall.",
+         "The sources give a wall of more than 24 miles round 300,000 people, which is more land than their houses would fill, and call the city crowded all the same. So the streets are built up, and the spare ground lies behind the houses and along the wall.", None),
+        ("The course of the main street from the New City to the Palace, and the open slope that keeps it in view from the garden wall.",
+         "Rand, on the garden wall, sees the procession round a last curve and go in at the Palace gate. The books say that the Inner City was laid out for such views, and that what stands in them is low.", None),
     ],
     "cairhien-city": [
         ("The width of the streets and blocks, and how the Sun Palace steps up to its middle. The city is drawn on level ground.",

@@ -18,7 +18,7 @@ function ring(m: Model, rich: boolean) {
   m.at(0.99).box(-L, -10, -T, L, WALL, T, 'btlr').at(1.05).quad([-L, WALL, T], [L, WALL, T], [L, WALL, -T], [-L, WALL, -T]);
   for (const s of [1, -1]) {
     const face = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: number) => (s > 0 ? m.quad([x0, y0, T + z0], [x1, y0, T + z0], [x1, y1, T + z1], [x0, y1, T + z1]) : m.quad([x1, y0, -T - z0], [x0, y0, -T - z0], [x0, y1, -T - z1], [x1, y1, -T - z1]));
-    m.at(0.96); face(-L, -10, 6, L, 24, 0); // it spreads at the foot
+    m.at(0.96); face(-L, -10, 2.4, L, 24, 0); // it spreads at the foot
     for (const y of rich ? [62, 112, 160] : [160]) { m.at(0.74); face(-L, y - 1.6, 0, L, y, 2.2); m.at(1.07); face(-L, y, 2.2, L, y + 3, 2.2); m.at(1.1); face(-L, y + 3, 2.2, L, y + 3.5, 0); }
     if (!rich) continue;
     const rows = 24, high = (WALL - 26) / rows;
@@ -41,10 +41,10 @@ function quay(m: Model, rich: boolean) {
 }
 /** A shed of posts under shingles, 34 deep. Its foot is the wharf. */
 function shed(m: Model, rich: boolean) {
-  const L = RING / 2, Z = 17, eave = 13, rise = 9, bays = rich ? 10 : 5, w = RING / bays;
+  const L = RING / 2, Z = 17, eave = 13, rise = 9, bays = 10, w = RING / bays;
   for (let i = 0; i < bays; i++) for (const z of [-14, 14]) { const x = -L + (i + 0.5) * w; m.at(0.82).box(x - 0.55, 0, z - 0.55, x + 0.55, eave, z + 0.55, 'tb'); if (rich) for (const s of [-1, 1]) m.at(0.75).beam([x, 8.6, z], [x + s * 3.8, 12.4, z], 0.55, 0.45, false); }
   for (const z of [-14, 14]) m.at(0.86).box(-L, eave - 1, z - 0.5, L, eave, z + 0.5, 'lr');
-  if (rich) for (let i = 0; i < bays; i++) { const x = -L + (i + 0.5) * w; m.at(0.7).box(x - 0.35, eave - 0.8, -14, x + 0.35, eave, 14, 'fk').beam([x, eave, 0], [x, eave + rise, 0], 0.6, 0.6, false); }
+  if (rich) for (let i = 0; i < bays; i++) { const x = -L + (i + 0.5) * w; m.at(0.7).box(x - 0.35, eave - 0.8, -14, x + 0.35, eave, 14, 'fk'); }
   const rows = rich ? 9 : 1, cols = rich ? 30 : 1, y = (t: number) => eave - 1 + (rise + 1) * (1 - t);
   for (const s of [1, -1]) {
     for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {

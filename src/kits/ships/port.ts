@@ -20,15 +20,14 @@ function look(b: Raise, name: Name): Look {
   const dark = LARGE.has(name) || b.rng() < 0.3;
   return { wood: dark ? TARRED : b.pick([BROWN, OAK, GRAY]), shade: dark ? b.between(1.5, 2.1) : b.between(0.82, 1.15), band: b.rng() < 0.85 && `${name}-band` in kit.parts ? b.pick([PAINT.white, PAINT.green, PAINT.blue, PAINT.teal, PAINT.red]) : undefined, bandShade: b.between(0.85, 1.1), cloth: SEA_FOLK.has(name) ? CANVAS : FLAX, spars: PINE };
 }
-export function raisePort({ place, docks, roofed, piers, ships }: Harbour): Placed[] {
+export function raisePort({ place, docks, piers, ships }: Harbour): Placed[] {
   let seed = 7;
   for (const c of place) seed = (seed * 31 + c.charCodeAt(0)) % 1_000_003;
   const b = Raise.from(kit.id, kit.parts, common, seed), stone = docks === 'stone', mat = stone ? STONE : GRAY;
   for (const [x, z, turn, long, wide] of piers) {
     // It stands at the height of the water off its far end. Its land end is buried in the bank.
     const c = Math.cos(turn), s = Math.sin(turn), end = b.apart(x + c * long * 0.9, z + s * long * 0.9, turn), at = end.from(-long * 0.9, 0, 0);
-    pierOut(at, long, mat, { part: stone ? 'dock-stone' : 'pier-deck', wide, wood: GRAY, crane: !roofed && long > 130 && b.rng() < 0.6 ? long * b.between(0.45, 0.75) : null, shade: stone ? 0.95 : 0.85 });
-    if (roofed) at.from(long / 2, 8, 0).bays('pier-roof', GRAY, long, 0, { seen: 0, shade: 0.9, size: [undefined, undefined, wide] });
+    pierOut(at, long, mat, { part: stone ? 'dock-stone' : 'pier-deck', wide, wood: GRAY, crane: long > 130 && b.rng() < 0.6 ? long * b.between(0.45, 0.75) : null, shade: stone ? 0.95 : 0.85 });
   }
   for (const [kind, x, z, turn, way] of ships) {
     const name = kind as Name, at = b.apart(x, z, turn);

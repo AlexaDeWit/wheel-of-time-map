@@ -1,13 +1,14 @@
-// The streets and houses of Tar Valon. Its landmark model brings the island, the walls, the Tower, the tall
-// buildings and the bridges, and white-tower/plan.ts says where the avenues, the Grove and the Tower grounds
-// lie. This file fills what is between them.
+// The streets and houses of Tar Valon. Its landmark model brings the island, the Tower and the tall buildings, and
+// white-tower/plan.ts says where the avenues, the Grove and the Tower grounds lie. This file fills what is between
+// them, and shining-walls.ts puts the wall, the bridges and the harbors round it.
 // From the books: a city of white stone and slender towers, laid out by Ogier, with broad avenues and crowded
 // side streets, busy with trade from the harbours. That the lanes follow the shore, and every house here, is ours.
-import { east, GROUNDS, inGrounds, inGrove, NORTH, onStreet, SHELLS, SOUTH, TOWERS, west } from '../../landmarks/white-tower/plan';
+import { east, GROUNDS, inGrounds, inGrove, inHarbour, NORTH, onStreet, SHELLS, SOUTH, TOWERS, west } from '../../landmarks/white-tower/plan';
 import { type Kit } from './kits';
 import { house, type Builder, type P2, type Street } from './plan';
 import { addressed } from './addresses';
 import { clear as cut, seatOnStreets, type Plot } from './plots';
+import { shiningWalls } from './shining-walls';
 
 const MILE = 6000;
 /** Feet: how deep a terrace is with its yards, a lane's width, the strip along the wall, half an avenue. */
@@ -18,7 +19,7 @@ const CROSS = 1100;
 /** Is this inside the walls and outside the Grove and the Tower grounds? */
 export function built(x: number, z: number): boolean {
   const X = x / MILE, Z = z / MILE, off = QUAY / MILE;
-  return Z > NORTH + 0.06 && Z < SOUTH - 0.05 && X < east(Z) - off && X > west(Z) + off && !inGrounds(X, Z, 0.012) && !inGrove(X, Z, 1.03);
+  return Z > NORTH + 0.06 && Z < SOUTH - 0.05 && X < east(Z) - off && X > west(Z) + off && !inGrounds(X, Z, 0.012) && !inGrove(X, Z, 1.03) && !inHarbour(X, Z, off);
 }
 /** The landmark's own buildings, as boxes in feet. */
 const GREAT = [...TOWERS.map((t) => ({ x: t.x * MILE, z: t.z * MILE, turn: 0, w: t.w * 2.5, d: t.w * 2.5 })), ...SHELLS.map((s) => ({ x: s.x * MILE, z: s.z * MILE, turn: 0, w: 400, d: 400 }))];
@@ -71,6 +72,7 @@ export function* tarValon(b: Builder, kit: Kit, R: number, plots: Plot[]): Gener
       }
     }
   }
+  yield* shiningWalls(b);
   return { streets: yield* cut(streets, plots), floored: built, solid: GREAT };
 }
 

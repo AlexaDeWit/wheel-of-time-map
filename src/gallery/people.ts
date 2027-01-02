@@ -62,7 +62,7 @@ async function start() {
 
   const tags = el('div', '', root), panel = el('div', '', root), bar = el('div', '', root), list = el('nav'), about = el('div'), buttons = new Map<string, HTMLButtonElement>();
   panel.id = 'panel'; bar.id = 'bar';
-  el('h1', 'People', panel); el('p', 'How each land dresses, as the novels tell it, made at true size for the map. They are nobody in particular, and they don’t walk its streets yet.', panel);
+  el('h1', 'People', panel); el('p', 'How each land dresses, as the novels tell it, made at true size for the map. They are nobody in particular, and you can meet them in its streets.', panel);
   Object.assign(el('a', 'Buildings', el('p', 'See also: ', panel)), { href: 'gallery.html' });
   panel.append(list, about);
   let group = '', now = items[0], walkers: { p: Person; speed: number; until: number }[] = [], spots: { x: number; z: number }[] = [];

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import farming from '../../world/farming.json';
 import type { World } from '../contracts';
 import { CROPS, LANDS, landMap, LAND_CELL, pick } from './crops';
-import { bend, FIELD, middleAt, plotAt, plotsOf, unbend } from './plots';
+import { bend, FIELD, middleAt, plotAt, plotsOf, seedOf, unbend, WAVES } from './plots';
 import { packGrowth } from '../layers/terrain/prepare';
 import { farmedOf, needOf, peopleOf, Tilth } from './tilth';
 
@@ -19,6 +19,20 @@ describe('fields', () => {
   });
   it('find their way back from the bent pattern', () => {
     for (const [x, y] of [[-370.2, 55.7], [1023.9, -2000.4], [3.01, 0.02]]) { const [u, v] = bend(x, y), [bx, by] = unbend(u, v); expect(Math.hypot(bx - x, by - y)).toBeLessThan(1e-7); }
+  });
+  it('bend by the very waves that the ground\'s shader uses', () => {
+    const wave = (v: number) => WAVES.reduce((n, [long, far]) => n + far * Math.sin((v / long) * 2 * Math.PI), 0);
+    for (let k = 0; k < 2000; k++) {
+      const x = Math.sin(k * 1.7) * 16_000, y = Math.cos(k * 2.3) * 9_000, [u, v] = bend(x, y);
+      expect(Math.hypot(u - x - wave(y), v - y - wave(x))).toBeLessThan(1e-6); // miles
+    }
+  });
+  it('are the same whether one is looked up or the whole square mile is cut', () => {
+    for (let k = 0; k < 500; k++) {
+      const { i, j, plot, u, v } = plotAt(Math.sin(k * 1.7) * 900, Math.cos(k * 2.3) * 900), same = plotsOf(i, j).find((p) => u >= p.x0 && u < p.x0 + p.w && v >= p.y0 && v < p.y0 + p.h)!;
+      expect(plot.seed).toBe(seedOf(i, j));
+      expect(plot).toEqual(same);
+    }
   });
   it('have the middle that middleAt says', () => {
     const mid = { u: 0, v: 0 };

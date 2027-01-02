@@ -26,7 +26,13 @@ export const farm: Building = {
     b.put('yard', LANE, -22, 0, -38, { size: [88, 0.1, 74], seen: 0 }).put('yard', YARD, -4, 0, 62, { size: [190, 0.1, 42], seen: 0 });
     const shelter = b.from(-40, 0, -62, -0.45), s = hall(shelter, { w: 22, deep: 12, h: 7.4, storeys: 1, rise: 9.6, roof: THATCH }); s.back.put('box', 'stone', 0, 0, 0.1, { size: [8, 5.4, 0.4], shade: 0.35 });
     b.put('trough', 'stone', -4, 0, -58, { turn: 0.5 });
-    for (let i = 0; i < 13; i++) { const a = b.between(0, 6.28), r = 28 * Math.sqrt(b.rng()), k = b.between(0.76, 1.08); b.put('goat', b.pick(['whitestone', 'wall', 'wood', 'stone']), -18 + r * Math.cos(a), 0, -34 + r * 0.8 * Math.sin(a), { size: [4.4 * k, 4.1 * k, 1.1 * k], turn: b.between(0, 6.28), shade: b.between(0.85, 1.05) }); }
+    const goats: [number, number][] = []; // no two in the same spot
+    for (let tries = 0; goats.length < 13 && tries < 400; tries++) {
+      const a = b.between(0, 6.28), r = 28 * Math.sqrt(b.rng()), x = -18 + r * Math.cos(a), z = -34 + r * 0.8 * Math.sin(a), k = b.between(0.76, 1.08);
+      if (goats.some(([u, v]) => Math.hypot(u - x, v - z) < 5.5)) continue;
+      goats.push([x, z]);
+      b.put('goat', b.pick(['whitestone', 'wall', 'wood', 'stone']), x, 0, z, { size: [4.4 * k, 4.1 * k, 1.1 * k], turn: b.between(0, 6.28), shade: b.between(0.85, 1.05) });
+    }
     for (const [x, z, k] of [[62, -18, 1], [84, -32, 0.85], [64, -46, 0.9]]) b.put('haystack', THATCH, x, 0, z, { size: [16 * k, 14 * k, 16 * k], seen: 0 });
     b.put('well', 'stone', -12, 0, 62);
   },

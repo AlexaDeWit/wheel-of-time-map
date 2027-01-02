@@ -76,9 +76,12 @@ export function decodeTile(png: Uint8Array): TileData {
 export type Heights = Pick<TileData, 'heightFt'> | { steps: Uint16Array; zeroFt: number; stepFt: number };
 /** Height at a world point inside the tile, bilinear. */
 export function sampleHeightFt(t: TileId, d: Heights, x: number, y: number): number {
-  const size = tileSize(t.z), step = size / (TILE_SAMPLES - 1), last = TILE_STRIDE - 2;
-  const u = (x - t.tx * size) / step + 1, v = ((t.ty + 1) * size - y) / step + 1;
-  const c = Math.min(last, Math.max(0, Math.floor(u))), r = Math.min(last, Math.max(0, Math.floor(v)));
+  const size = tileSize(t.z), step = size / (TILE_SAMPLES - 1);
+  return heightAt(d, (x - t.tx * size) / step + 1, ((t.ty + 1) * size - y) / step + 1);
+}
+/** The same, `u` samples from the western and `v` from the northern rim of the tile's border. */
+export function heightAt(d: Heights, u: number, v: number): number {
+  const last = TILE_STRIDE - 2, c = Math.min(last, Math.max(0, Math.floor(u))), r = Math.min(last, Math.max(0, Math.floor(v)));
   const fu = Math.min(1, Math.max(0, u - c)), fv = Math.min(1, Math.max(0, v - r));
   const i = r * TILE_STRIDE + c, packed = 'steps' in d, h = packed ? d.steps : d.heightFt;
   const at = (h[i] * (1 - fu) + h[i + 1] * fu) * (1 - fv) + (h[i + TILE_STRIDE] * (1 - fu) + h[i + TILE_STRIDE + 1] * fu) * fv;
