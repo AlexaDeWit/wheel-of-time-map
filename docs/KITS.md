@@ -283,7 +283,7 @@ Crystal and glass take the material `crystal`, plain or dyed (`crystal|red`, `cr
 | Triangles in it, if all of it were drawn fine at once | 162,000, or 61,000 for each acre |
 | Kinds (a part in a material) that a street of ordinary houses needs | 32 |
 
-Each kind costs a draw call and a place in the pool, and two if it has a plain form. Something small, of 120 triangles at most, can go without one: `small` in `streets/stalls.ts` makes both forms the same, and then it counts once. A part borrowed from another kit counts once too if it says whose it is, with `of`. So prefer a dye to a new role: all dyed materials (`role|biome`) count as one. Crystal is the exception and keeps its own.
+Each kind costs a draw call and a place in the pool, and two if it has a plain form. Where the plain form would hardly save anything, in a part of 120 triangles at most, the rich one is drawn from any way off and the part counts once. `small` in `streets/stalls.ts` makes such a part. A part borrowed from another kit counts once too if it says whose it is, with `of`. So prefer a dye to a new role: all dyed materials (`role|biome`) count as one. Crystal is the exception and keeps its own.
 
 ## Checking your work
 
