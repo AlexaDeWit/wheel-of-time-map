@@ -46,11 +46,13 @@ export function peopleOf(place: Pick<Place, 'id' | 'culture' | 'region' | 'type'
 }
 /** Far Madding's state is not recorded, and people live there. */
 export const LIVES: ReadonlySet<Place['status']> = new Set<Place['status']>(['inhabited', 'unknown']);
+/** Places whose streets lie as somebody left them. Some of these were lived in earlier in the story: see story/towns.ts. */
+export const LAID: ReadonlySet<Place['status']> = new Set<Place['status']>([...LIVES, 'abandoned']);
 type Where = Pick<Place, 'id' | 'culture' | 'region' | 'type' | 'status'>;
 /** The stones of a street, or null for none. */
 export function stonesIn(place: Where, { width, quarter, way, canal }: Pick<Street, 'width' | 'quarter' | 'way' | 'canal'>): Stones | null {
   const people = peopleOf(place);
-  if (!people || canal || (way !== undefined && way !== Way.Paved) || !LIVES.has(place.status)) return null;
+  if (!people || canal || (way !== undefined && way !== Way.Paved) || !LAID.has(place.status)) return null;
   const told = TOLD[place.id];
   if (told) return width >= BROAD ? told.broad : told.lanes;
   return stonesOf(people, quarter ?? quarterOf(place, width, false));

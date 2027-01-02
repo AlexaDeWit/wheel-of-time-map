@@ -131,4 +131,12 @@ const board = scene('paving', 'Nine kinds of paving, from new to broken', [150, 
   ground(b, 0, 0, 148, 72);
   (Object.keys(KINDS) as Paving[]).forEach((kind, i) => ['a', 'b', 'worn', 'worn-b', 'broken'].forEach((state, j) => { const k = KINDS[kind], x = -65 + i * 16.2; lay(b, `${kind}-${state}`, dyes[kind], x, 0, 30 - j * 15 + (j ? 0 : 0), { size: [Math.min(k.w * 1.35, 15), undefined, Math.min(k.d * 1.4, 13.4)], seen: 1.1 }); }));
 });
-export const scenes: Building[] = [board, tarValon, caemlyn, market, cairhien, tear, illian, falme, tanchico, bandarEban, ebouDar, rahad, falDara, farMadding, silkPath, pines];
+const wells = scene('water', 'Three wells and a washing place', [110, 40], [
+  { what: 'People carry water home from wells, in hamlets and in cities alike.', basis: 'book', src: [{ book: 'TGH', ch: 29 }, { book: 'TGH', ch: 30 }, { book: 'TFoH', ch: 30 }, { book: 'CoT', ch: 16 }] },
+  { what: 'A bucket comes up on a roller under a small roof, or on a long pole with a weight at its butt.', basis: 'history', why: 'The books speak of copings and buckets, and not of how a bucket was raised. Both ways are old.', read: [READ.wells, READ.sweep] },
+  { what: 'In the south it hangs from a bow of iron with a wheel in it, and poles stand mostly in villages.', basis: 'guess', why: 'No book says who raises water in which way. We shared them out so that lands differ.' },
+  { what: 'Clothes are washed in a long tank of stone under a roof.', basis: 'history', why: 'The books are full of laundresses and hardly say where a town washed. French towns built such places.', read: [READ.washing] }, SPOT], (b) => {
+  ground(b, 0, 0, 108, 38);
+  at(b, 'well', 'andoran', -42, 0, 0.1); at(b, 'bow-well', 'altaran', -20, 0, 0); at(b, 'sweep-well', 'murandian', 3, 0, 0); at(b, 'washing', 'andoran', 36, 0, 0);
+});
+export const scenes: Building[] = [board, wells, tarValon, caemlyn, market, cairhien, tear, illian, falme, tanchico, bandarEban, ebouDar, rahad, falDara, farMadding, silkPath, pines];
