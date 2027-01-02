@@ -226,6 +226,13 @@ A folder in `src/landmarks`, with the same name as `landmark` on its place. A pl
 
 Write `build` as a generator (`*build`) and `yield` in its loops, every half millisecond or so, with `yield* kit.build(style)` and `yield* patch(...)`. The layer builds it between frames, and the next finer model before the camera gets there. Tests use `buildNow()` and `seatNow()`.
 
+A landmark can have more, all of it in `PlacedLandmark` in `kit.ts`. Shayol Ghul uses every one.
+
+- **`dated`** names the subjects in `src/story/changes.ts` that it goes by. `build` gets the date as `now`, and the model is built again when one of them turns. The old one stands until the new one is ready.
+- **`parts`** are pieces with a middle and a size of their own, so that a cave or a camp is only there from close by. They are built, seated and dated like a whole landmark. If a part lays finer ground over the coarse ground of the whole, sink the coarse ground a little under it, and give both the same fixed height to stand on: two that each look for the ground beneath them part ways when the terrain sharpens.
+- **`ways`** are paths for the ground to paint, in the shapes of `src/core/ways.ts`. They go on the terrain and on every `patch()` but fog.
+- **A cave** is an opening in the ground (`hole` of a patch, and a `Way.Pit` shape for what lies beneath it) with a room behind. Ground that should close over the room again has `roofs: true`. `groundData(room).cave` says where its floor, roof and walls are, and the camera then walks in, keeps under the roof and stops at the rock (`src/core/caves.ts`). What daylight never reaches takes `Shade.pit`, which has a light of its own. A style without it gets plain stone and glow.
+
 ## Towns and trees
 
 - `culture` on a place picks a kit in `src/layers/settlements/kits.ts`. An unknown one falls back to the region's kit, then to `generic`. A people with finished houses in `src/kits` lends its plain walls and roofs from those (`lookOf()` in `dress.ts`), so the two can't drift apart. What the books say about one town goes in `own` in the same file.
@@ -327,9 +334,9 @@ The books give its look in EotW 48 and 49, TGS 22, the epilogue of ToM and AMoL 
 - The style draws the sick ground: in Woven `fester()` in `shade.ts`. It gives the air its reek by `uFoul`, a style uniform that the layer sets to how much of the country round the camera is Blight. A style without that uniform has clear air.
 - `src/layers/blight/` grows what stands underfoot, and sends swarms of green lights over the trees at night (AMoL 34). Its dyes are `blight` in every style. That they lean towards the viewer, throb and creep is ours, and so is the pulsing glow of the ground's veins.
 - `src/trees/` and the vegetation layer have its two kinds of tree.
-- `storm.ts` in the same layer hangs the storm over Shayol Ghul. It sets `uStorm` and `uFlash`, two more style uniforms, and draws lightning that strikes upward (LoC prologue, AMoL 37). One strike comes every few seconds and dies away softly. Keep it so: fast flashes can harm people. How far the gloom reaches is ours.
+- `storm.ts` in the same layer hangs the storm over Shayol Ghul. It sets `uStorm` and `uFlash`, two more style uniforms, and draws lightning that strikes upward (LoC prologue, AMoL 37). One strike comes every few seconds and dies away softly. Keep it so: fast flashes can harm people. The storm ends with the light of AMoL 48. How far the gloom reaches is ours.
 - `lurker.ts` there is what rolls over in the Thousand Lakes after dusk (EotW 48). It picks a spot near the viewer only while it is under water, so it always rises and sinks. Its size and how often it shows itself are ours.
-- `src/landmarks/shayol-ghul/` is the mountain with Thakan'dar, its valley, to the east. Every height and width is ours.
+- `src/landmarks/shayol-ghul/` is the mountain with Thakan'dar, its valley, to the east. `shape.ts` and `hollow.ts` have the sums for the slope, the path, the pass and the cave, and the other files build from them. The books tell of each thing there and give few measures: every height, length and width is ours unless a comment names a chapter. The violet barrier before the cave stands only in the wolf dream (AMoL 49), so the map has none.
 
 ## Kits of building parts
 

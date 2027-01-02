@@ -17,7 +17,9 @@ function go(ctx: Ctx, pos: XY, height: number) {
 
 /** Places with streets, or at least lanes, to stand in. */
 const STREETS = new Set(['city', 'town', 'village', 'farm', 'fortress', 'stedding']);
-export const hasStreets = (f: Feature) => f.kind === 'place' && (STREETS.has(f.data.type) || f.data.id in CAMPS || !!LONE[f.data.id]?.visit);
+/** What the button says at a place without streets that one can still come down to. */
+export const visitOf = (id: string) => (id === 'shayol-ghul' ? 'Stand before the cave' : LONE[id]?.visit);
+export const hasStreets = (f: Feature) => f.kind === 'place' && (STREETS.has(f.data.type) || f.data.id in CAMPS || !!visitOf(f.data.id));
 
 export function goTo(ctx: Ctx, f: Feature) {
   const { meta } = ctx.world, lap = meta.xMax - meta.xMin;

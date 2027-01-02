@@ -26,6 +26,7 @@ Add a subject to `SUBJECTS` in `src/story/changes.ts`, with its chapters read in
 - **Anything else in a town**: ask `stateOf('<subject>', b.set.now)` in its plan. Draw on every chance number as before, so that nothing else moves.
 - **The ground itself**: a hole goes in `src/core/hollows.ts`, and opens when its place is `gone`. The terrain makes the tiles that it touches again, and the sea stays out of it however deep it is. Ask `floorFt()` for the ground that one can come down to, never `Math.max(0, elevFt())`.
 - **The ground, in any other way**: a `Form` in `src/core/reshape/`, which gets the state of its subject and can have a lake. Rhuidean's valley is one. See "Ground that changes" in [ENGINE.md](ENGINE.md).
+- **A landmark**, or a part of one: name its subjects in `dated`. Shayol Ghul has four. See "Landmarks" in [ENGINE.md](ENGINE.md).
 - **Another layer**: ask `stateOf('<subject>', story.now)` and listen with `story.on()`.
 
 A town is laid out anew when something dated about it changes, and the old one stands until the new one is ready.
@@ -63,7 +64,7 @@ What the books say, in order:
 | KoD 13 | Heavy rain at Caemlyn, and rain in Tear and Tar Valon. | KoD 13, 18, 20, 24, 35 |
 | TGS 0 | The land is brown again, seed doesn't sprout, and cloud covers it all. | TGS prologue, 1, 8, 30, 32 |
 | ToM 1 | Leaves come, but yellow, and fruit withers. From ToM 33 the sky is open round Caemlyn. | ToM 1, 17, 33, 44, 47 |
-| AMoL 1 | Nothing buds or grows, but for the grass at Merrilor from AMoL 7. The clouds burn away in AMoL 48. | AMoL 1, 7, 13, 16, 48, epilogue |
+| AMoL 1 | Nothing buds or grows, but for the grass at Merrilor from AMoL 7. The clouds burn away in AMoL 48, and by the epilogue Thakan'dar is green. | AMoL 1, 7, 13, 16, 48, epilogue |
 
 Much of it is inferred. The books show a few places at a time and we let all the Westlands follow. Snow gives way to rain between Abila, Malden and So Habor, which are white, and Far Madding, which has only patches of it. The winter of the opening is milder towards the southern sea. Lands beyond the Westlands stay as they are, because the books hardly ever give their weather. Oaks are bare in winter, though a later book counts them among the evergreens (TPoD 23). How wide the mud lies along a river is ours, and so is the distance that hunger reaches round Cairhien. Nobody tells when the land grew green after the Last Battle, so the map leaves it brown.
 

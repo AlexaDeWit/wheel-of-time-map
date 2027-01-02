@@ -3,9 +3,8 @@ import type { Basis, Ctx, Fill, HistorySource, Source } from '../../contracts';
 import { h } from './dom';
 import { basisOf, cite, evidence, HEADINGS, positionNote, readThrough, webLink } from './facts';
 import { capital, subtitle, type Feature } from './feature';
-import { goTo, hasStreets } from './goto';
+import { goTo, hasStreets, visitOf } from './goto';
 import { CAMPS } from '../settlements/camps';
-import { LONE } from '../settlements/lone-places';
 import { newsOf } from './news';
 import { goneOf, mayTell } from '../../story/changes';
 import { story } from '../../story/date';
@@ -76,7 +75,7 @@ export function drawCard(ctx: Ctx, f: Feature, close: () => void): HTMLElement[]
         h('button', { class: 'main', onclick: () => { void goTo(ctx, f); } }, 'Fly there'),
         // The card goes, so that it doesn't hide the street.
         place && !gone && hasStreets(f) && h('button', { class: 'main', onclick: () => { close(); void ctx.flight.land(place.pos); } },
-          place.type === 'stedding' ? 'Stand among the trees' : place.type === 'farm' ? 'Stand in the farmyard' : place.id in CAMPS ? 'Stand by the fires' : LONE[place.id]?.visit ?? 'Stand in the streets')),
+          place.type === 'stedding' ? 'Stand among the trees' : place.type === 'farm' ? 'Stand in the farmyard' : place.id in CAMPS ? 'Stand by the fires' : visitOf(place.id) ?? 'Stand in the streets')),
       place && place.aliases.length > 0 && h('p', { class: 'quiet' }, `Also called ${place.aliases.join(', ')}.`),
       gone && block(gone.basis, HEADINGS[gone.basis], h('p', {}, gone.what!), !!gone.why && h('p', { class: 'quiet' }, gone.why), sources(gone.src)),
       block(basis ?? 'unsorted', `${gone ? 'Before that. ' : ''}${basis ? HEADINGS[basis] : 'What we know'}`,
